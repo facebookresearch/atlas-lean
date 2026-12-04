@@ -24,7 +24,9 @@ import Mathlib.Tactic.NormNum
 * A root site `0` that replaces itself and site `1`, each with probability `1 / 2` per step, while
   site `1` never reproduces: the ancestral walk is absorbed at `0`, its stationary distribution is
   the point mass at `0`, and the mutation-weighted reproductive value tends to `(2, 0)` as
-  `u → 0⁺`; at `u = 1` it is `1 / (N d°_i) = (1, 1)`.
+  `u → 0⁺`; at `u = 1` it is `1 / (N d°_i) = (1, 1)`. For `0 < u ≤ 1` the resolvent
+  `u (1 - (1 - u) A)⁻¹` is `!![1, 0; 1 - u, u]`, so `z^mut = ((2 - u) / 2, u / 2)`, and the series
+  `∑ₜ u (1 - u)ᵗ (Aᵗ) 1 0` sums to `1 - u`.
 -/
 
 open Filter Matrix Topology Domains.Biology.Ecology.MutationWeightedReproductiveValue
@@ -105,5 +107,39 @@ example : Tendsto (mutationWeightedReproductiveValue rootRepl) (𝓝[>] 0) (𝓝
   funext i
   rw [deathProb_rootRepl]
   norm_num
+
+/-- For the root model and `0 < u`, the resolvent `u (1 - (1 - u) A)⁻¹` is
+`!![1, 0; 1 - u, u]`. -/
+private theorem resolvent_rootRepl {u : ℝ} (hu0 : 0 < u) :
+    u • (1 - (1 - u) • ancestralWalk rootRepl)⁻¹ = !![1, 0; 1 - u, u] := by
+  have hu : u ≠ 0 := hu0.ne'
+  have hinv : (1 - (1 - u) • ancestralWalk rootRepl)⁻¹ = !![1 / u, 0; (1 - u) / u, 1] := by
+    refine Matrix.inv_eq_right_inv ?_
+    rw [ancestralWalk_rootRepl]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+    · exact mul_inv_cancel₀ hu
+    · rw [div_eq_mul_inv]
+      ring
+  rw [hinv]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+  · exact mul_inv_cancel₀ hu
+  · field_simp
+
+/-- For the root model and `0 < u ≤ 1`, `z^mut = ((2 - u) / 2, u / 2)`, and the series
+`∑ₜ u (1 - u)ᵗ (Aᵗ) 1 0` of item 4 sums to the `(1, 0)` entry `1 - u` of the resolvent. -/
+example {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) :
+    meanFirstMutationWeight rootRepl u = ![(2 - u) / 2, u / 2] ∧
+      HasSum (fun t : ℕ => u * (1 - u) ^ t * (ancestralWalk rootRepl ^ t) 1 0) (1 - u) := by
+  obtain ⟨-, -, -, h4, -⟩ := mutationWeightedReproductiveValue_spec (N := 2)
+    rootRepl_nonneg fun i => by rw [deathProb_rootRepl]; norm_num
+  refine ⟨?_, ?_⟩
+  · funext i
+    simp only [meanFirstMutationWeight, resolvent_rootRepl hu0]
+    fin_cases i <;> simp [Fin.sum_univ_two] <;> ring
+  · have h := h4 u hu0 hu1 1 0
+    rw [resolvent_rootRepl hu0] at h
+    simpa using h
 
 end DomainsTest.Biology.Ecology.MutationWeightedReproductiveValue

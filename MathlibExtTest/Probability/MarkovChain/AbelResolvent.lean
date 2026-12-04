@@ -20,9 +20,14 @@ import Mathlib.Tactic.NormNum
 * The swap chain on two states is periodic (`P ^ 2 = 1`), so its powers do not converge, yet its
   Abel resolvent converges, as `u → 0⁺`, to the matrix with all entries `1 / 2`, the matrix whose
   rows are its unique stationary distribution.
+* Every real vector of total mass `1` that the swap chain fixes is uniform, nonnegative or not
+  (`eq_of_vecMul_eq_self_of_reachable`).
 * The identity chain on two states, in which neither state reaches the other, has two different
   stationary distributions: the reachability hypothesis of
   `existsUnique_stationary_of_reachable` cannot be dropped.
+* `Matrix.exists_pow_apply_pos_iff_reflTransGen` both ways: the path `1 → 0` of the swap chain
+  gives a positive power, and in the chain `!![1/2, 1/2; 0, 1]`, where state `1` is absorbing, no
+  power has a positive `(1, 0)` entry.
 -/
 
 open Filter Matrix Topology MathlibExt.Probability.AbelResolvent
@@ -42,6 +47,11 @@ private theorem swapChain_reachable (i : Fin 2) :
   · exact Relation.ReflTransGen.refl
   · exact Relation.ReflTransGen.single (by norm_num [swapChain])
 
+/-- Every state of the swap chain reaches `0` with positive probability. -/
+private theorem swapChain_pow_pos (i : Fin 2) : ∃ n, 0 < (swapChain ^ n) i 0 :=
+  (Matrix.exists_pow_apply_pos_iff_reflTransGen
+    (fun _ _ => nonneg_of_mem_rowStochastic swapChain_mem) i 0).2 (swapChain_reachable i)
+
 /-- The swap chain is periodic: its square is the identity. -/
 example : swapChain ^ 2 = 1 := by
   ext i j
@@ -49,7 +59,34 @@ example : swapChain ^ 2 = 1 := by
 
 /-- The swap chain has exactly one stationary distribution. -/
 example : ∃! π : Fin 2 → ℝ, (∀ i, 0 ≤ π i) ∧ ∑ i, π i = 1 ∧ π ᵥ* swapChain = π :=
-  existsUnique_stationary_of_reachable swapChain_mem swapChain_reachable
+  existsUnique_stationary_of_reachable swapChain_mem swapChain_pow_pos
+
+/-- A real vector of total mass `1` fixed by the swap chain is uniform; it is not assumed
+nonnegative. -/
+example (w : Fin 2 → ℝ) (hw : w ᵥ* swapChain = w) (hw1 : ∑ i, w i = 1) :
+    w = fun _ => 1 / 2 := by
+  refine eq_of_vecMul_eq_self_of_reachable swapChain_mem swapChain_pow_pos hw hw1 ?_
+    (by norm_num [Fin.sum_univ_two])
+  ext i
+  fin_cases i <;> norm_num [vecMul, dotProduct, Fin.sum_univ_two, swapChain]
+
+private noncomputable def absorbedChain : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, 1 / 2; 0, 1]
+
+/-- In `absorbedChain` state `1` is absorbing: no power has a positive `(1, 0)` entry. -/
+example : ¬ ∃ n, 0 < (absorbedChain ^ n) 1 0 := by
+  rw [Matrix.exists_pow_apply_pos_iff_reflTransGen (fun i j => by
+    fin_cases i <;> fin_cases j <;> norm_num [absorbedChain])]
+  intro h
+  have key : ∀ b, Relation.ReflTransGen (fun a b => 0 < absorbedChain a b) 1 b → b = 1 := by
+    intro b hb
+    induction hb with
+    | refl => rfl
+    | @tail b c _ hbc ih =>
+      subst ih
+      fin_cases c
+      · norm_num [absorbedChain] at hbc
+      · rfl
+  exact absurd (key 0 h) (by decide)
 
 /-- Every stationary distribution of the swap chain is uniform. -/
 private theorem swapChain_stationary (w : Fin 2 → ℝ) (hw1 : ∑ i, w i = 1)

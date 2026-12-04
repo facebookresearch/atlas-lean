@@ -47,9 +47,10 @@ mutation-weighted reproductive value is `π^mut_i = z^mut_i / d°_i`
 ## Main results
 
 * `mutationWeightedReproductiveValue_spec`: for nonnegative replacement weights `e` on
-  `N ≥ 1` sites with every death probability `d°_i` positive, `A` is stochastic; if some site
-  can propagate its offspring to every site (through replacements of positive probability), `A`
-  has exactly one stationary distribution `z`; `πᵢ = zᵢ / d°_i` solves the balance equation
+  `N ≥ 1` sites with every `d°_i = ∑ⱼ e j i` positive (in the model, the probability that the
+  individual at `i` dies), `A` is stochastic; if some site can propagate its offspring to every
+  site (through replacements of positive probability), `A` has exactly one stationary
+  distribution `z`; `πᵢ = zᵢ / d°_i` solves the balance equation
   `πᵢ = (1 - d°_i) πᵢ + ∑ⱼ e°_ij πⱼ`; for `0 < u ≤ 1` the series `∑ₜ u (1 - u)ᵗ (Aᵗ)ⱼᵢ`
   converges to `u ((1 - (1 - u) A)⁻¹)ⱼᵢ`, whose rows, and `z^mut`, are probability
   distributions; when some site propagates to every site, `z^mut → z` and `π^mut → π` as
@@ -58,15 +59,17 @@ mutation-weighted reproductive value is `π^mut_i = z^mut_i / d°_i`
 
 The limit `u → 0⁺` is the Abel limit of the ancestral walk
 (`MathlibExt.Probability.AbelResolvent.tendsto_smul_inv_one_sub_smul_nhdsGT_zero`), which needs
-no aperiodicity, and the convergence of the series is the Neumann series of `(1 - u) A`, whose
-row sums are `1 - u < 1` (`MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one`).
+no aperiodicity; the uniqueness of `z` rests on the maximum principle `Matrix.eq_of_harmonic`.
+The convergence of the series is the Neumann series of `(1 - u) A`, whose row sums are
+`1 - u < 1` (`MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one`).
 
 ## References
 
 * A. McAvoy and J. Wakeley, *Evaluating the structure-coefficient theorem of evolutionary game
   theory*, Proc. Natl. Acad. Sci. USA 119 (2022), e2119656119,
-  <https://doi.org/10.1073/pnas.2119656119>, section "Reproductive value and identity by
-  descent", Eqs. (6)–(8), and SI Appendix, section SI.1.
+  <https://doi.org/10.1073/pnas.2119656119>, section "Modeling population dynamics" (Eq. (6),
+  `e_ij` and `d_i`), section "Reproductive value and identity by descent" (Eqs. (7) and (8)), and
+  SI Appendix, section SI.1.
 -/
 
 @[expose] public section
@@ -77,8 +80,8 @@ namespace Domains.Biology.Ecology.MutationWeightedReproductiveValue
 
 variable {N : ℕ}
 
--- The death probability `d°_i = ∑ⱼ e°_ji` of site `i`: the total weight `∑ⱼ e j i` of the
--- replacements of the individual at `i`.
+-- The total weight `d°_i = ∑ⱼ e j i` of the replacements of the individual at site `i`; in the
+-- model, the probability that it dies.
 def deathProb (e : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) : ℝ :=
   ∑ j, e j i
 
@@ -165,7 +168,8 @@ theorem hasSum_ancestralWalk_pow {e : Matrix (Fin N) (Fin N) ℝ} (he : ∀ i j,
 /-- **Ancestral-walk properties of the mutation-weighted reproductive value.** Let
 `e : Matrix (Fin N) (Fin N) ℝ` be nonnegative, with `N ≥ 1`; in the model, `e i j` is the
 probability that the individual at site `i` replaces the one at site `j` in one step. Suppose that
-every death probability `d°_i = ∑ⱼ e j i` (`deathProb e i`) is positive, and let
+every `d°_i = ∑ⱼ e j i` (`deathProb e i`; in the model, the probability that the individual at
+`i` dies) is positive, and let
 `A = ancestralWalk e`, `z^mut = meanFirstMutationWeight e` and
 `π^mut = mutationWeightedReproductiveValue e`. Then:
 
@@ -192,9 +196,9 @@ game theory*, Proc. Natl. Acad. Sci. USA 119 (2022), e2119656119, section "Repro
 identity by descent", Eqs. (7) and (8) and the limits stated after them. The propagation
 hypothesis reads their condition, in the section "Modeling population dynamics", that at least
 one individual can propagate its offspring throughout the population, as chains of replacements
-of positive probability. Items 2 and 7 use `MathlibExt.Probability.AbelResolvent`; item 4 is
-the Neumann series `MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one` for
-`(1 - u) A`. -/
+of positive probability. Items 2 and 7 use `MathlibExt.Probability.AbelResolvent`, whose
+uniqueness of `z` rests on the maximum principle `Matrix.eq_of_harmonic`; item 4 is the Neumann
+series `MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one` for `(1 - u) A`. -/
 theorem mutationWeightedReproductiveValue_spec [NeZero N] {e : Matrix (Fin N) (Fin N) ℝ}
     (he : ∀ i j, 0 ≤ e i j) (hd : ∀ i, 0 < deathProb e i) :
     ((∀ i j, 0 ≤ ancestralWalk e i j) ∧ ∀ i, ∑ j, ancestralWalk e i j = 1) ∧
@@ -242,7 +246,8 @@ theorem mutationWeightedReproductiveValue_spec [NeZero N] {e : Matrix (Fin N) (F
       ∃! z : Fin N → ℝ, (∀ i, 0 ≤ z i) ∧ ∑ i, z i = 1 ∧ z ᵥ* ancestralWalk e = z := by
     rintro ⟨k, hk⟩
     exact MathlibExt.Probability.AbelResolvent.existsUnique_stationary_of_reachable hA
-      (r := k) fun j => reflTransGen_ancestralWalk hd (hk j)
+      (r := k) fun j => (Matrix.exists_pow_apply_pos_iff_reflTransGen
+        (fun a b => nonneg_of_mem_rowStochastic hA) j k).2 (reflTransGen_ancestralWalk hd (hk j))
   -- the sum of `z^mut` over the sites
   have hsum_entry : ∀ (M : Matrix (Fin N) (Fin N) ℝ), M ∈ rowStochastic ℝ (Fin N) →
       ∑ i, 1 / (N : ℝ) * ∑ j, M j i = 1 := by
