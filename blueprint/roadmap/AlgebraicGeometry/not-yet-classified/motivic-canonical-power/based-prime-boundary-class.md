@@ -16,4 +16,4 @@ The integral Euler class d of the reduced permutation bundle is ell-torsion. The
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Theorem6.14 and Lemma6.15; for ell=2 Lemma6.5.
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Theorem 6.14 and Lemma 6.15; for ell=2 Lemma 6.5.
