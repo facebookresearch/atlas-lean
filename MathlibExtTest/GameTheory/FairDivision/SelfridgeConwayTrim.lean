@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.FairDivision.SelfridgeConwayTrim
-public import MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayCuts
+public import MathlibExtTest.GameTheory.FairDivision.CutAndChoose
+import MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayCuts
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -24,28 +25,34 @@ The cake is cut into `[0, 1/3]`, `(1/3, 2/3]`, `(2/3, 1]` (`thirds`, the `unif` 
 * **Tie boundary.** `unif` values all three pieces at `1/3`. Every piece is largest, the runner-up
   value equals it, and there is no trim: the trim point is the right end and the trimmings are
   empty, for every named piece.
--/
+* **Query provenance.** In the strict case, for any valuation, the trim point is an answer of
+  `RWValuation.cut` from the left end of the piece to the runner-up value
+  (`trimPoint_eq_cut_of_lt`).
 
-@[expose] public section
+`thirds`, the values and trim point of the strict case, and the provenance check are the only
+public declarations; the protocol tests reuse them.
+-/
 
 open MeasureTheory Set
 open MathlibExt.GameTheory.FairDivision.RobertsonWebb
 open MathlibExt.GameTheory.FairDivision.SelfridgeConway
+open MathlibExtTest.GameTheory.FairDivision.CutAndChoose
 open MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayCuts
 
 namespace MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayTrim
 
 /-- The cake cut into thirds. -/
-noncomputable def thirds : ThreePieces :=
+@[expose] public noncomputable def thirds : ThreePieces :=
   ⟨true, 0, 1 / 3, 2 / 3, 1⟩
 
-theorem trisection_unif_cake : trisection unif true 0 1 = thirds :=
+public theorem trisection_unif_cake : trisection unif true 0 1 = thirds :=
   unif_trisection_cake.1
 
 theorem thirds_isOrdered : thirds.IsOrdered := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [thirds]
 
-theorem pieceValues_rightHalf_thirds : pieceValues rightHalf thirds = ![0, 1 / 3, 2 / 3] := by
+public theorem pieceValues_rightHalf_thirds :
+    pieceValues rightHalf thirds = ![0, 1 / 3, 2 / 3] := by
   funext m
   rw [pieceValues_eq]
   fin_cases m
@@ -59,7 +66,7 @@ theorem pieceValues_rightHalf_thirds : pieceValues rightHalf thirds = ![0, 1 / 3
     rw [rightHalf_eval (by norm_num) (by norm_num) le_rfl]
     norm_num
 
-theorem pieceValues_unif_thirds : pieceValues unif thirds = fun _ => 1 / 3 := by
+public theorem pieceValues_unif_thirds : pieceValues unif thirds = fun _ => 1 / 3 := by
   funext m
   rw [← trisection_unif_cake]
   exact measureReal_trisection_cake unif m
@@ -83,10 +90,10 @@ theorem runnerUp_rightHalf_thirds : runnerUp (pieceValues rightHalf thirds) 2 = 
   norm_num [runnerUp]
 
 /-- **Strict case.** `rightHalf` trims its largest piece `(2/3, 1]` at `5/6`. -/
-theorem trimPoint_rightHalf_thirds : trimPoint rightHalf thirds 2 = 5 / 6 := by
+public theorem trimPoint_rightHalf_thirds : trimPoint rightHalf thirds 2 = 5 / 6 := by
   unfold trimPoint
   rw [runnerUp_rightHalf_thirds, ite_eq_left (by rw [pieceValues_rightHalf_thirds]; norm_num)]
-  change cutFrom rightHalf (2 / 3) (1 / 3) = 5 / 6
+  change rightHalf.cutFrom (2 / 3) (1 / 3) = 5 / 6
   rw [rightHalf_cutFrom_of_half_le (by norm_num) (by norm_num) (by norm_num)]
   norm_num
 
@@ -145,5 +152,23 @@ theorem no_trim_unif_thirds (k : Fin 3) :
   exact ⟨hk, hn, trimPoint_of_not_lt unif thirds k hn,
     trimmings_eq_empty_of_not_lt unif thirds k hn,
     trimmedPiece_eq_piece_of_not_lt unif thirds k hn⟩
+
+/-- **Query provenance.** When the named piece is strictly better than the runner-up, the trim
+point is the Robertson–Webb cut response from the piece's left end to the runner-up value. -/
+public theorem trimPoint_eq_cut_of_lt (W : RWValuation) {D : ThreePieces} {k : Fin 3}
+    (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀) (h1 : D.x₃ ≤ 1) (hk : IsLargest (pieceValues W D) k)
+    (hlt : runnerUp (pieceValues W D) k < pieceValues W D k) :
+    ∃ hx hα, trimPoint W D k = W.cut (D.left k) (runnerUp (pieceValues W D) k) hx hα := by
+  have hl0 := h0.trans (ThreePieces.x₀_le_left hD k)
+  have hr1 := (ThreePieces.right_le_x₃ hD k).trans h1
+  have hx : D.left k ∈ Icc (0 : ℝ) 1 := ⟨hl0, (ThreePieces.left_le_right hD k).trans hr1⟩
+  have hβ := runnerUp_le _ hk
+  rw [pieceValues_eq] at hβ
+  have hα : runnerUp (pieceValues W D) k ∈ Icc (0 : ℝ) (W.eval (D.left k) 1) :=
+    ⟨runnerUp_nonneg W D k, hβ.trans (W.eval_mono_right hr1)⟩
+  refine ⟨hx, hα, ?_⟩
+  unfold trimPoint
+  rw [ite_eq_left hlt]
+  exact W.cutFrom_eq_cut hx hα
 
 end MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayTrim
