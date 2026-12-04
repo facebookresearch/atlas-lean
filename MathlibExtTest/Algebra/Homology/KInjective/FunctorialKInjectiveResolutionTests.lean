@@ -14,6 +14,8 @@ module
 import MathlibExt.Algebra.Homology.KInjective.FunctorialResolution
 import MathlibExtTest.Algebra.Homology.KInjective.UnboundedIntegerComplex
 meta import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+import Mathlib.Data.ZMod.Basic
 
 noncomputable section
 
@@ -170,5 +172,156 @@ example : homotopic (ModuleCat.{0} ℤ) (ComplexShape.up ℤ)
 example : MorphismProperty.IsStableUnderFilteredColimits.{0, 0}
     (HomologicalComplex.quasiIso (ModuleCat.{0} ℤ) (ComplexShape.up ℤ)) := by
   infer_instance
+
+/-- The nonsplit integral sequence has multiplication by two followed by reduction modulo two. -/
+private def doubleInt : ModuleCat.of ℤ ℤ ⟶ ModuleCat.of ℤ ℤ :=
+  ModuleCat.ofHom ((2 : ℤ) • LinearMap.id)
+
+private def modTwo : ModuleCat.of ℤ ℤ ⟶ ModuleCat.of ℤ (ZMod 2) :=
+  ModuleCat.ofHom {
+    toFun := fun x => (x : ZMod 2)
+    map_add' := Int.cast_add
+    map_smul' := fun n x => by
+      change (Int.castAddHom (ZMod 2)) (n • x) =
+        n • (Int.castAddHom (ZMod 2)) x
+      simp only [map_zsmul] }
+
+private theorem raw_modTwo_one : modTwo (1 : ℤ) = (1 : ZMod 2) := rfl
+
+private theorem raw_modTwo_one_nonzero : modTwo (1 : ℤ) ≠ 0 := by
+  rw [raw_modTwo_one]
+  norm_num
+
+private theorem doubleInt_comp_modTwo : doubleInt ≫ modTwo = 0 := by
+  apply ModuleCat.hom_ext
+  ext x
+  change ((2 * x : ℤ) : ZMod 2) = 0
+  simp
+
+private def nonsplitTerm (n : ℤ) : ModuleCat.{0} ℤ :=
+  if n = 0 then ModuleCat.of ℤ ℤ else
+    if n = 1 then ModuleCat.of ℤ ℤ else
+      if n = 2 then ModuleCat.of ℤ (ZMod 2) else 0
+
+private def nonsplitDifferential (n : ℤ) : nonsplitTerm n ⟶ nonsplitTerm (n + 1) := by
+  by_cases h0 : n = 0
+  · subst n
+    simpa [nonsplitTerm] using doubleInt
+  by_cases h1 : n = 1
+  · subst n
+    simpa [nonsplitTerm] using modTwo
+  exact 0
+
+private theorem nonsplitDifferential_sq (n : ℤ) :
+    nonsplitDifferential n ≫ nonsplitDifferential (n + 1) = 0 := by
+  by_cases h0 : n = 0
+  · subst n
+    simpa [nonsplitDifferential] using doubleInt_comp_modTwo
+  by_cases h1 : n = 1
+  · subst n
+    simp [nonsplitDifferential]
+  simp [nonsplitDifferential, h0, h1]
+
+/-- The actual three-term acyclic complex `ℤ --2--> ℤ --> ℤ/2`, with zero terms elsewhere. -/
+def nonsplitAcyclicComplex : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
+  CochainComplex.of nonsplitTerm nonsplitDifferential nonsplitDifferential_sq
+
+private theorem nonsplit_d_zero : nonsplitAcyclicComplex.d 0 1 = doubleInt := by
+  simpa [nonsplitAcyclicComplex, nonsplitDifferential, nonsplitTerm] using
+    CochainComplex.of_d nonsplitTerm nonsplitDifferential 0
+
+private theorem nonsplit_d_one : nonsplitAcyclicComplex.d 1 2 = modTwo := by
+  simpa [nonsplitAcyclicComplex, nonsplitDifferential, nonsplitTerm] using
+    CochainComplex.of_d nonsplitTerm nonsplitDifferential 1
+
+private theorem nonsplit_d_two : nonsplitAcyclicComplex.d 2 3 = 0 := by
+  simpa [nonsplitAcyclicComplex, nonsplitDifferential] using
+    (CochainComplex.of_d nonsplitTerm nonsplitDifferential 2)
+
+private theorem nonsplitAcyclicComplex_acyclic : nonsplitAcyclicComplex.Acyclic := by
+  intro n
+  by_cases h0 : n = 0
+  · subst n
+    rw [HomologicalComplex.exactAt_iff' (i := (-1)) (k := 1) (by simp) (by simp)]
+    dsimp [nonsplitAcyclicComplex, nonsplitTerm, nonsplitDifferential,
+      HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', CochainComplex.of.d]
+    apply (ShortComplex.moduleCat_exact_iff _).2
+    intro x hx
+    change (2 : ℤ) * x = 0 at hx
+    have hx0 : x = 0 := (mul_eq_zero.mp hx).resolve_left (by norm_num)
+    subst x
+    exact ⟨0, by simp⟩
+  by_cases h1 : n = 1
+  · subst n
+    rw [HomologicalComplex.exactAt_iff' (i := 0) (k := 2) (by simp) (by simp)]
+    dsimp [nonsplitAcyclicComplex, nonsplitTerm, nonsplitDifferential,
+      HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', CochainComplex.of.d]
+    apply (ShortComplex.moduleCat_exact_iff _).2
+    intro x hx
+    change (x : ZMod 2) = 0 at hx
+    obtain ⟨y, hy⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd x 2).1 hx
+    exact ⟨y, by simpa [doubleInt] using hy.symm⟩
+  by_cases h2 : n = 2
+  · subst n
+    rw [HomologicalComplex.exactAt_iff' (i := 1) (k := 3) (by simp) (by simp)]
+    dsimp [nonsplitAcyclicComplex, nonsplitTerm, nonsplitDifferential,
+      HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', CochainComplex.of.d]
+    apply (ShortComplex.moduleCat_exact_iff _).2
+    intro x hx
+    obtain ⟨y, hy⟩ := ZMod.intCast_surjective x
+    exact ⟨y, by simpa [modTwo] using hy⟩
+  apply HomologicalComplex.ExactAt.of_isZero
+  simpa [nonsplitAcyclicComplex, nonsplitTerm, h0, h1, h2] using
+    (isZero_zero (ModuleCat.{0} ℤ))
+
+private theorem zmodTwoToInt_zero (g : ModuleCat.of ℤ (ZMod 2) ⟶ ModuleCat.of ℤ ℤ) : g = 0 := by
+  apply ModuleCat.hom_ext
+  ext x
+  have hx : (2 : ℤ) • x = 0 := by
+    change (2 : ZMod 2) * x = 0
+    simp
+  have hg : (2 : ℤ) * g.hom x = 0 := by
+    simpa using congrArg g.hom hx
+  exact (mul_eq_zero.mp hg).resolve_left (by norm_num)
+
+private theorem nonsplitIdentity_not_nullHomotopic :
+    ¬ Nonempty (Homotopy (𝟙 nonsplitAcyclicComplex) 0) := by
+  rintro ⟨h⟩
+  have hcomponent := h.comm 2
+  have hback : h.hom 2 1 = 0 := by
+    change (h.hom 2 1 : ModuleCat.of ℤ (ZMod 2) ⟶ ModuleCat.of ℤ ℤ) = 0
+    exact zmodTwoToInt_zero _
+  rw [HomologicalComplex.dNext_eq h.hom
+      (show (ComplexShape.up ℤ).Rel 2 3 by simp),
+    HomologicalComplex.prevD_eq h.hom
+      (show (ComplexShape.up ℤ).Rel 1 2 by simp)] at hcomponent
+  have hzero : 𝟙 (ModuleCat.of ℤ (ZMod 2)) = 0 := by
+    simpa [HomologicalComplex.id_f, HomologicalComplex.zero_f, nonsplitAcyclicComplex,
+      nonsplitTerm, nonsplit_d_one, nonsplit_d_two, hback] using hcomponent
+  have hvalue := ConcreteCategory.congr_hom hzero (1 : ZMod 2)
+  norm_num at hvalue
+
+private def nonsplitAttachment : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
+  (CochainComplex.killMapsObjectFunctor (ModuleCat.{0} ℤ) Unit
+    (fun _ => nonsplitAcyclicComplex)).obj nonsplitAcyclicComplex
+
+private def nonsplitAttachmentUnit : nonsplitAcyclicComplex ⟶ nonsplitAttachment :=
+  (CochainComplex.killMapsObjectInclusion (ModuleCat.{0} ℤ) Unit
+    (fun _ => nonsplitAcyclicComplex)).app nonsplitAcyclicComplex
+
+example : modTwo (1 : ℤ) ≠ 0 ∧ nonsplitAcyclicComplex.Acyclic ∧
+    ¬ Nonempty (Homotopy (𝟙 nonsplitAcyclicComplex) 0) :=
+  ⟨raw_modTwo_one_nonzero, nonsplitAcyclicComplex_acyclic,
+    nonsplitIdentity_not_nullHomotopic⟩
+
+example : QuasiIso nonsplitAttachmentUnit :=
+  CochainComplex.killMapsObjectInclusion_quasiIso (ModuleCat.{0} ℤ) Unit
+    (fun _ => nonsplitAcyclicComplex) (fun _ => nonsplitAcyclicComplex_acyclic)
+    nonsplitAcyclicComplex
+
+example : homotopic (ModuleCat.{0} ℤ) (ComplexShape.up ℤ)
+    ((𝟙 nonsplitAcyclicComplex) ≫ nonsplitAttachmentUnit) 0 :=
+  CochainComplex.killMapsObjectInclusion_kills_map (ModuleCat.{0} ℤ) Unit
+    (fun _ => nonsplitAcyclicComplex) nonsplitAcyclicComplex () (𝟙 _)
 
 end CochainComplex.KInjectiveTests

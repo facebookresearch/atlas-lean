@@ -38,7 +38,7 @@ public import MathlibExt.CategoryTheory.Abelian.GrothendieckCategory.BoundedSize
 public import MathlibExt.Algebra.Homology.KInjective.Enlargement
 public import MathlibExt.CategoryTheory.FunctorialKInjective
 public import MathlibExt.CategoryTheory.SmallObject.FunctorialIteration
-public import MathlibExt.Algebra.Homology.OfFunctor
+public import MathlibExt.Algebra.Homology.ExactColimits
 public import MathlibExt.Algebra.Homology.HomologicalComplex.SplitExact
 public import MathlibExt.Algebra.Homology.CyclicComplexHomology
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Kernels
@@ -83,7 +83,9 @@ parts of the source.
 
 ## References
 
-* [Stacks Project, Tags 079I, 079M and 079P](https://stacks.math.columbia.edu/tag/079I)
+* [Stacks Project, Tag 079I](https://stacks.math.columbia.edu/tag/079I)
+* [Stacks Project, Tag 079M](https://stacks.math.columbia.edu/tag/079M)
+* [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 * C. Serpé, *Resolution of unbounded complexes in Grothendieck categories*,
   J. Pure Appl. Algebra 177 (2003), 103–112, https://doi.org/10.1016/S0022-4049(02)00075-0.
 -/
@@ -102,20 +104,12 @@ variable (C : Type u) [Category.{v} C] [Abelian C]
 /-- A functorial resolution of every integer-indexed complex, extending the existing
 `MathlibExt.FunctorialKInjective` functor/unit/quasi-isomorphism/K-injectivity data.
 Its natural unit is additionally monic in every degree and every target term is injective.
-These are earned properties of the construction of Stacks Tag 079P. -/
+Stacks Tag 079P supplies such a resolution in every Grothendieck abelian category. -/
 structure FunctorialKInjectiveResolution extends MathlibExt.FunctorialKInjective C where
   /-- Every degree component of the natural resolution unit is a monomorphism. -/
   mono_f (M : CochainComplex C ℤ) (n : ℤ) : Mono ((unit.app M).f n)
   /-- Every term of the chosen target complex is an injective object. -/
   injective (M : CochainComplex C ℤ) (n : ℤ) : Injective ((functor.obj M).X n)
-
-/-- The natural resolution inclusion is the unit of the underlying functorial K-injective model. -/
-abbrev FunctorialKInjectiveResolution.inclusion (R : FunctorialKInjectiveResolution C) :
-    𝟭 (CochainComplex C ℤ) ⟶ R.functor := R.unit
-
-/-- Every complex produced by a functorial K-injective resolution is K-injective. -/
-theorem FunctorialKInjectiveResolution.isKInjective (R : FunctorialKInjectiveResolution C)
-    (M : CochainComplex C ℤ) : (R.functor.obj M).IsKInjective := R.kInjective M
 
 /-- The combined successor inclusion is a quasi-isomorphism if the two
 functorial inclusions are quasi-isomorphisms. -/
@@ -142,82 +136,6 @@ private theorem mappingConeInr_id_mono (K : CochainComplex C ℤ) :
 
 variable [IsGrothendieckAbelian.{w} C]
 
-section PureColimitData
-
-omit [IsGrothendieckAbelian.{w} C]
-
-/-- Read a diagram of complexes as a complex of diagrams using the existing `ofFunctor`:
-its degree `n` is `A ⋙ eval C (ComplexShape.up ℤ) n`, with pointwise differentials. -/
-noncomputable abbrev complexDiagram
-    {J : Type*} [SmallCategory J]
-    (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) :
-    CochainComplex (J ⥤ C) ℤ := HomologicalComplex.ofFunctor A
-
-/-- The functoriality of `complexDiagram` on morphisms of diagrams. -/
-noncomputable def complexDiagramMap
-    {J : Type*} [SmallCategory J]
-    {A B : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)} (α : A ⟶ B) :
-    complexDiagram C A ⟶ complexDiagram C B where
-  f n := {
-    app := fun j => (α.app j).f n
-    naturality := by
-      intro i j f
-      exact congrArg (fun g => (HomologicalComplex.eval C (ComplexShape.up ℤ) n).map g)
-        (α.naturality f) }
-  comm' := by
-    intro n m h
-    ext j
-    exact (α.app j).comm n m
-
-/-- The termwise `colim` presentation is identified with the existing degreewise colimit
-by identities in each degree. No new colimit construction is used. -/
-noncomputable def complexDiagramTermwiseIso
-    {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
-    (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) :
-    ((colim (J := J) (C := C)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj (complexDiagram C A) ≅
-      (HomologicalComplex.coconeOfHasColimitEval A).pt := by
-  refine HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _) ?_
-  intro n m hnm
-  simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
-  apply colimit.hom_ext
-  intro j
-  simp [HomologicalComplex.coconeOfHasColimitEval, complexDiagram,
-    HomologicalComplex.ofFunctor]
-
-/-- Transport the native degreewise colimit cocone along the identity-degree comparison
-with its termwise `colim` presentation. The legs retain the native degreewise `colimit.ι`. -/
-noncomputable abbrev complexDiagramCocone
-    {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
-    (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) : Cocone A :=
-  (HomologicalComplex.coconeOfHasColimitEval A).extend
-    (complexDiagramTermwiseIso C A).inv
-
-/-- Transport of the existing degreewise colimit universal property. -/
-noncomputable def complexDiagramCoconeColim
-    {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
-    (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) :
-    IsColimit (complexDiagramCocone C A) :=
-  IsColimit.extendIso (complexDiagramTermwiseIso C A).inv
-    (HomologicalComplex.isColimitCoconeOfHasColimitEval A)
-
-/-- The native degreewise colimit agrees with the colimit of the original complex diagram. -/
-noncomputable def complexDiagramCoconeIso
-    {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
-    (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) :
-    ((colim (J := J) (C := C)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj (complexDiagram C A) ≅ colimit A :=
-  IsColimit.coconePointUniqueUpToIso (complexDiagramCoconeColim C A) (colimit.isColimit A)
-
-private lemma complexDiagramCocone_ι_comp_iso
-    {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
-    (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) (j : J) :
-    (complexDiagramCocone C A).ι.app j ≫ (complexDiagramCoconeIso C A).hom =
-      colimit.ι A j :=
-  (complexDiagramCoconeColim C A).comp_coconePointUniqueUpToIso_hom (colimit.isColimit A) j
-
-end PureColimitData
-
 omit [IsGrothendieckAbelian.{w} C] in
 /-- Colimits of a small diagram preserve quasi-isomorphisms when colimits of that
 shape are exact in the abelian target category. No filteredness is required. -/
@@ -226,82 +144,31 @@ theorem quasiIso_colimMap
     [HasExactColimitsOfShape J C]
     (A B : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) (α : A ⟶ B)
     (hα : ∀ j, QuasiIso (α.app j)) : QuasiIso (colim.map α) := by
-  let G : (J ⥤ C) ⥤ C := colim
-  let ψ := complexDiagramMap C α
-  have hψ : QuasiIso ψ := by
-    rw [HomologicalComplex.quasiIso_iff_evaluation]
+  rw [HomologicalComplex.quasiIso_iff]
+  intro n
+  rw [HomologicalComplex.quasiIsoAt_iff_isIso_homologyMap]
+  let H := HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n
+  let β := Functor.whiskerRight α H
+  let : ∀ j, IsIso (β.app j) := fun j => by
+    let : QuasiIso (α.app j) := hα j
+    change IsIso (HomologicalComplex.homologyMap (α.app j) n)
+    infer_instance
+  let : IsIso β := inferInstance
+  let eA := preservesColimitIso H A
+  let eB := preservesColimitIso H B
+  have hcomm : H.map (colim.map α) ≫ eB.hom = eA.hom ≫ colim.map β := by
+    apply (isColimitOfPreserves H (colimit.isColimit A)).hom_ext
     intro j
-    change QuasiIso (α.app j)
-    exact hα j
-  let : QuasiIso ψ := hψ
-  have hmap : QuasiIso ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map ψ) := by
-    let : G.Additive := ⟨by
-      intro X Y f g
-      apply colimit.hom_ext
-      intro j
-      change colimit.ι X j ≫ colim.map (f + g) =
-        colimit.ι X j ≫ (colim.map f + colim.map g)
-      rw [colimit.ι_map, Preadditive.comp_add, colimit.ι_map, colimit.ι_map]
-      simp⟩
-    let : G.PreservesHomology := by infer_instance
-    exact HomologicalComplex.quasiIso_map_of_preservesHomology ψ G
-  let eA := complexDiagramCoconeIso C A
-  let eB := complexDiagramCoconeIso C B
-  have hcomm : eA.hom ≫ colim.map α =
-      ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map ψ) ≫ eB.hom := by
-    apply (complexDiagramCoconeColim C A).hom_ext
-    intro j
-    have hlegA : (complexDiagramCocone C A).ι.app j ≫ eA.hom = colimit.ι A j := by
-      exact complexDiagramCocone_ι_comp_iso C A j
-    have hlegB : (complexDiagramCocone C B).ι.app j ≫ eB.hom = colimit.ι B j := by
-      exact complexDiagramCocone_ι_comp_iso C B j
-    have hnat : (complexDiagramCocone C A).ι.app j ≫
-        (G.mapHomologicalComplex (ComplexShape.up ℤ)).map ψ =
-        α.app j ≫ (complexDiagramCocone C B).ι.app j := by
-      ext n
-      let αn : (A ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) n) ⟶
-          (B ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) n) :=
-        { app := fun j => (α.app j).f n
-          naturality := by
-            intro i j f
-            exact congrArg (fun φ => φ.f n) (α.naturality f) }
-      simp only [HomologicalComplex.comp_f]
-      dsimp only [complexDiagramCocone, complexDiagramTermwiseIso,
-        HomologicalComplex.Hom.isoOfComponents, HomologicalComplex.coconeOfHasColimitEval,
-        complexDiagramMap, G, ψ, complexDiagram, HomologicalComplex.ofFunctor,
-        Cocone.extend, CategoryTheory.Functor.mapHomologicalComplex,
-        Iso.refl, Functor.const]
-      dsimp only [NatTrans.comp_app, HomologicalComplex.comp_f]
-      have hι := colimit.ι_map αn j
-      change colimit.ι (A ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) n) j ≫
-        (colim.map αn) = (α.app j).f n ≫
-          colimit.ι (B ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) n) j at hι
-      simpa only [colim_obj, αn, Category.comp_id, Category.id_comp] using hι
-    calc
-      (complexDiagramCocone C A).ι.app j ≫ eA.hom ≫ colim.map α =
-          colimit.ι A j ≫ colim.map α := by
-            calc
-              (complexDiagramCocone C A).ι.app j ≫ (eA.hom ≫ colim.map α) =
-                  ((complexDiagramCocone C A).ι.app j ≫ eA.hom) ≫ colim.map α :=
-                    (Category.assoc _ _ _).symm
-              _ = _ := congrArg (fun t => t ≫ colim.map α) hlegA
-      _ = α.app j ≫ colimit.ι B j := colimit.ι_map _ _
-      _ = (complexDiagramCocone C A).ι.app j ≫
-            (G.mapHomologicalComplex (ComplexShape.up ℤ)).map ψ ≫ eB.hom := by
-            calc
-              α.app j ≫ colimit.ι B j =
-                  α.app j ≫ ((complexDiagramCocone C B).ι.app j ≫ eB.hom) :=
-                congrArg (fun t => α.app j ≫ t) hlegB.symm
-              _ = (α.app j ≫ (complexDiagramCocone C B).ι.app j) ≫ eB.hom :=
-                (Category.assoc _ _ _).symm
-              _ = ((complexDiagramCocone C A).ι.app j ≫
-                  (G.mapHomologicalComplex (ComplexShape.up ℤ)).map ψ) ≫ eB.hom :=
-                congrArg (fun t => t ≫ eB.hom) hnat.symm
-              _ = _ := Category.assoc _ _ _
-  let he : Arrow.mk ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map ψ) ≅
-      Arrow.mk (colim.map α) := Arrow.isoMk eA eB hcomm
-  let : QuasiIso ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map ψ) := hmap
-  exact quasiIso_of_arrow_mk_iso _ _ he
+    simp only [Functor.mapCocone_ι_app, ← H.map_comp, colimit.ι_map]
+    simp only [H.map_comp, Category.assoc, ι_preservesColimitIso_hom,
+      colimit.ι_map, Functor.whiskerRight_app]
+  have hiso : IsIso (H.map (colim.map α) ≫ eB.hom) := by
+    rw [hcomm]
+    infer_instance
+  let : IsIso (H.map (colim.map α) ≫ eB.hom) := hiso
+  have hfinal := IsIso.of_isIso_comp_right (H.map (colim.map α)) eB.hom
+  change IsIso (H.map (colim.map α))
+  exact hfinal
 
 omit [IsGrothendieckAbelian.{w} C] in
 /-- A coproduct of quasi-isomorphisms is a quasi-isomorphism, when coproducts of the
@@ -361,15 +228,13 @@ open MorphismProperty in
 unit of their composite transfinite iteration is a quasi-isomorphism. The stage order has
 bottom and the required ordinal colimits; exact filtered colimits control limit stages. -/
 theorem iterateCompositeFunctorInclusion_quasiIso
-    [IsGrothendieckAbelian.{w} (CochainComplex C ℤ)]
-    [CategoryTheory.Limits.HasColimitsOfSize.{w, w} (CochainComplex C ℤ)]
     (M N : CochainComplex C ℤ ⥤ CochainComplex C ℤ)
     (ηM : 𝟭 (CochainComplex C ℤ) ⟶ M)
     (ηN : 𝟭 (CochainComplex C ℤ) ⟶ N)
     (hM : ∀ X, QuasiIso (ηM.app X)) (hN : ∀ X, QuasiIso (ηN.app X))
     (κ : Cardinal.{w}) [OrderBot κ.ord.ToType] (X : CochainComplex C ℤ) :
-    QuasiIso ((iterateFunctorialStepInclusion (M ⋙ N)
-      (composeFunctorialInclusions M N ηM ηN) κ).app X) := by
+    QuasiIso (((SmallObject.SuccStruct.ofNatTrans
+      (composeFunctorialInclusions M N ηM ηN)).ιIteration κ.ord.ToType).app X) := by
   let D := CochainComplex C ℤ
   let η := composeFunctorialInclusions M N ηM ηN
   let S := CategoryTheory.SmallObject.SuccStruct.ofNatTrans η
@@ -389,10 +254,10 @@ theorem iterateCompositeFunctorInclusion_quasiIso
   have hfinal : Q (E.map (S.ιIteration κ.ord.ToType)) := by
     exact MorphismProperty.transfiniteCompositionsOfShape_le
       Q κ.ord.ToType _ hcomp.map.mem
-  change QuasiIso ((iterateFunctorialStepInclusion (M ⋙ N)
-      (composeFunctorialInclusions M N ηM ηN) κ).app X)
+  change QuasiIso (((SmallObject.SuccStruct.ofNatTrans
+      (composeFunctorialInclusions M N ηM ηN)).ιIteration κ.ord.ToType).app X)
   change QuasiIso ((S.ιIteration κ.ord.ToType).app X) at hfinal
-  simpa [iterateFunctorialStepInclusion, iterateFunctorialStep, S, η,
+  simpa [S, η,
     CategoryTheory.SmallObject.SuccStruct.ofNatTrans] using hfinal
 
 /-- The functorial injective enlargement from Tag 079N, used as the second
@@ -617,7 +482,7 @@ noncomputable def killMapsObjectFunctor (I : Type w)
     (K : I → CochainComplex C ℤ) : CochainComplex C ℤ ⥤ CochainComplex C ℤ := by
   let cell (i : I) : K i ⟶ CochainComplex.mappingCone (𝟙 (K i)) :=
     CochainComplex.mappingCone.inr (𝟙 (K i))
-  letI : ∀ {X S : CochainComplex C ℤ} (πX : X ⟶ S),
+  let : ∀ {X S : CochainComplex C ℤ} (πX : X ⟶ S),
       HasColimitsOfShape (Discrete (SmallObject.FunctorObjIndex cell πX))
         (CochainComplex C ℤ) := by
     intro X S πX
@@ -631,7 +496,7 @@ noncomputable def killMapsObjectInclusion (I : Type w)
     𝟭 (CochainComplex C ℤ) ⟶ killMapsObjectFunctor C I K := by
   let cell (i : I) : K i ⟶ CochainComplex.mappingCone (𝟙 (K i)) :=
     CochainComplex.mappingCone.inr (𝟙 (K i))
-  letI : ∀ {X S : CochainComplex C ℤ} (πX : X ⟶ S),
+  let : ∀ {X S : CochainComplex C ℤ} (πX : X ⟶ S),
       HasColimitsOfShape (Discrete (SmallObject.FunctorObjIndex cell πX))
         (CochainComplex C ℤ) := by
     intro X S πX
@@ -654,6 +519,7 @@ noncomputable def killMapsObjectInclusion (I : Type w)
       (G.map (Z.map f)).left at hleft
   exact hleft
 
+omit [IsGrothendieckAbelian.{w} C] in
 @[simp] private lemma nativeTerminalArrow_obj (X : CochainComplex C ℤ) :
     (CategoryTheory.originalTerminalArrowFunctor
       (isZero_zero (CochainComplex C ℤ))).obj X =
@@ -664,7 +530,7 @@ noncomputable def killMapsObjectInclusion (I : Type w)
 
 /-- The native cell-unit arrow agrees, through the functorially induced target
 isomorphism, with the native small-object inclusion at the literal zero arrow. -/
-noncomputable def killMapsObjectInclusionArrowIso (I : Type w)
+private noncomputable def killMapsObjectInclusionArrowIso (I : Type w)
     (K : I → CochainComplex C ℤ) (X : CochainComplex C ℤ)
     [∀ {Y S : CochainComplex C ℤ} (πY : Y ⟶ S),
       HasColimitsOfShape (Discrete (SmallObject.FunctorObjIndex
@@ -746,9 +612,9 @@ lemma killMapsObjectInclusion_mono (I : Type w)
   have hη : Mono ((killMapsObjectInclusion C I K).app X) := by
     let e := killMapsObjectInclusionArrowIso C I K X
     have hfac := e.hom.w
-    letI : Mono e.hom.right := inferInstance
-    letI : Mono e.hom.left := inferInstance
-    letI : Mono (SmallObject.ιFunctorObj cell
+    let : Mono e.hom.right := inferInstance
+    let : Mono e.hom.left := inferInstance
+    let : Mono (SmallObject.ιFunctorObj cell
       (0 : X ⟶ (0 : CochainComplex C ℤ))) := hι
     have hcomp : Mono (e.hom.left ≫
         (Arrow.mk (SmallObject.ιFunctorObj cell
@@ -756,7 +622,7 @@ lemma killMapsObjectInclusion_mono (I : Type w)
       change Mono (e.hom.left ≫ SmallObject.ιFunctorObj cell
         (0 : X ⟶ (0 : CochainComplex C ℤ)))
       infer_instance
-    letI := hcomp
+    let := hcomp
     exact mono_of_mono_fac hfac.symm
   have hEval : Mono ((HomologicalComplex.eval C (ComplexShape.up ℤ) n).map
       ((killMapsObjectInclusion C I K).app X)) :=
@@ -772,8 +638,6 @@ lemma killMapsObjectInclusion_mono_complex (I : Type w)
   exact killMapsObjectInclusion_mono C I K X n
 
 private theorem iterateCompositeFunctor_term_injective
-    [IsGrothendieckAbelian.{w} (CochainComplex C ℤ)]
-    [CategoryTheory.Limits.HasColimitsOfSize.{w, w} (CochainComplex C ℤ)]
     (M : CochainComplex C ℤ ⥤ CochainComplex C ℤ)
     (ηM : 𝟭 (CochainComplex C ℤ) ⟶ M)
     (hM : ∀ X, Mono (ηM.app X))
@@ -782,15 +646,15 @@ private theorem iterateCompositeFunctor_term_injective
     (G : C) (hG : IsSeparator G)
     (hGcard : Cardinal.mk (Shrink.{w} (Subobject G)) < κ)
     (Base : CochainComplex C ℤ) (n : ℤ) :
-    Injective (((iterateFunctorialStep (M ⋙ functorialInjectiveStep C)
+    Injective ((((SmallObject.SuccStruct.ofNatTrans
       (composeFunctorialInclusions M (functorialInjectiveStep C) ηM
-        (functorialInjectiveStepInclusion C)) κ).obj Base).X n) := by
+        (functorialInjectiveStepInclusion C))).iteration κ.ord.ToType).obj Base).X n) := by
   let D := CochainComplex C ℤ
   let NR := (exists_functorialInjectiveEnlargement C).some
   let N := NR.functor
   let ηN := NR.inclusion
   let η := composeFunctorialInclusions M N ηM ηN
-  let R := iterateFunctorialStep (M ⋙ N) η κ
+  let R := (SmallObject.SuccStruct.ofNatTrans η).iteration κ.ord.ToType
   let S := CategoryTheory.SmallObject.SuccStruct.ofNatTrans η
   let T := S.iterationFunctor κ.ord.ToType
   let E := (CategoryTheory.evaluation D D).obj Base ⋙
@@ -1022,28 +886,28 @@ theorem killMapsObjectInclusion_quasiIso (I : Type w)
     (HomologicalComplex.quasiIso_iff_acyclic_cokernel _).1 hcop
   let : Mono (SmallObject.ιFunctorObj cell πX) := by
     have hmono := killMapsObjectInclusion_mono_complex C I K X
-    letI := hmono
+    let := hmono
     let e := killMapsObjectInclusionArrowIso C I K X
     have hfac := e.inv.w
-    letI : Mono e.inv.right := inferInstance
-    letI : Mono e.inv.left := inferInstance
-    letI : Mono ((killMapsObjectInclusion C I K).app X) := hmono
+    let : Mono e.inv.right := inferInstance
+    let : Mono e.inv.left := inferInstance
+    let : Mono ((killMapsObjectInclusion C I K).app X) := hmono
     have hcomp : Mono (e.inv.left ≫
         (Arrow.mk ((killMapsObjectInclusion C I K).app X)).hom) := by
       change Mono (e.inv.left ≫ (killMapsObjectInclusion C I K).app X)
       infer_instance
-    letI := hcomp
+    let := hcomp
     exact mono_of_mono_fac hfac.symm
   have hpushCoker : (cokernel (SmallObject.ιFunctorObj cell πX)).Acyclic := by
     intro n
     let sq := (IsPushout.of_hasPushout
       (SmallObject.functorObjTop cell πX) (SmallObject.functorObjLeft cell πX)).flip
-    letI := isIso_cokernel_map_of_isPushout sq
+    let := isIso_cokernel_map_of_isPushout sq
     exact (hcopcoker n).of_iso (asIso (cokernel.map _ _ _ _ sq.w))
   have hqi : QuasiIso (SmallObject.ιFunctorObj cell πX) :=
     (HomologicalComplex.quasiIso_iff_acyclic_cokernel _).2 hpushCoker
   let e := killMapsObjectInclusionArrowIso C I K X
-  letI : QuasiIso (SmallObject.ιFunctorObj cell πX) := hqi
+  let : QuasiIso (SmallObject.ιFunctorObj cell πX) := hqi
   exact quasiIso_of_arrow_mk_iso _ _ e.symm
 
 /-- Every integer-indexed cochain complex in a Grothendieck abelian category has a
@@ -1069,9 +933,9 @@ theorem exists_functorial_quasiIso_isKInjective :
   let : OrderBot κ.ord.ToType := WellFoundedLT.toOrderBot _
   let : NoMaxOrder κ.ord.ToType := Cardinal.noMaxOrder hκreg.aleph0_le
   let : IsCardinalFiltered κ.ord.ToType κ := inferInstance
-  let T := iterateFunctorialStep (F ⋙ N) (composeFunctorialInclusions F N ηF ηN) κ
-  let ηT := iterateFunctorialStepInclusion (F ⋙ N)
-    (composeFunctorialInclusions F N ηF ηN) κ
+  let S := SmallObject.SuccStruct.ofNatTrans (composeFunctorialInclusions F N ηF ηN)
+  let T := S.iteration κ.ord.ToType
+  let ηT := S.ιIteration κ.ord.ToType
   have hFmono (X : CochainComplex C ℤ) : Mono ((ηF.app X)) := by
     exact killMapsObjectInclusion_mono_complex C I K X
   have hNmono (X : CochainComplex C ℤ) : Mono ((ηN.app X)) :=
@@ -1102,8 +966,6 @@ theorem exists_functorial_quasiIso_isKInjective :
       (composeFunctorialInclusions F N ηF ηN)
       (fun Y => composeFunctorialInclusions_mono F N ηF ηN hFmono hNmono Y)
       κ (K i) X hKi g
-    let S := CategoryTheory.SmallObject.SuccStruct.ofNatTrans
-      (composeFunctorialInclusions F N ηF ηN)
     let Tj := S.iterationFunctor κ.ord.ToType
     let u : j ⟶ Order.succ j := homOfLE (Order.le_succ j)
     have hj : ¬ IsMax j := by
@@ -1207,7 +1069,7 @@ theorem exists_functorial_quasiIso_isKInjective :
         isKInjective_of_small_boundedAbove_acyclic (T.obj X)
           (fun n => hterm X n) (hvanish X) }
     mono_f := fun X n => by
-      letI : Mono (ηT.app X) := hTmono X
+      let : Mono (ηT.app X) := hTmono X
       exact (HomologicalComplex.eval C (ComplexShape.up ℤ) n).map_mono (ηT.app X)
     injective := hterm }⟩
 
