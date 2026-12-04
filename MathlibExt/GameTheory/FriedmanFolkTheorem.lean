@@ -29,13 +29,16 @@ the other players and of the past, in every later period.
 
 * `value_nashReversionProfile_nil`: for every `0 ≤ δ < 1` the expected normalized payoff of the
   profile from the empty history is exactly `x i`.
-* `nashReversionProfile_isSubgamePerfect`: if after every lottery outcome `ω` and every action
-  `b` the one-period gain from deviating is at most the discounted loss of reversion,
+* `nashReversionProfile_isSubgamePerfect`: for `0 ≤ δ < 1` and a mixed stage equilibrium `α`,
+  if after every lottery outcome `ω` and for every action `b ≠ r ω i` of every player `i` the
+  one-period gain from deviating is at most the discounted loss of reversion,
   `(1 - δ) * (u i (update (r ω) i b) - u i (r ω)) ≤ δ * (x i - e i)`, the profile is subgame
   perfect against arbitrary behavior-strategy deviations at every history.
-* `isSubgamePerfect_nashReversionProfile_iff`: for a mixed stage equilibrium `α`, this
-  realization-by-realization condition is also necessary, so averaging the incentive over the
-  lottery is not enough.
+* `incentive_of_isSubgamePerfect`: for `0 ≤ δ < 1`, this realization-by-realization condition
+  is necessary for subgame perfection, without assuming that `α` is an equilibrium.
+* `isSubgamePerfect_nashReversionProfile_iff`: for `0 ≤ δ < 1` and a mixed stage equilibrium
+  `α`, subgame perfection holds exactly when the condition does, so averaging the incentive over
+  the lottery is not enough.
 * `friedman_folk_theorem`: if `e i < x i` for every player, there is `δ₀ ∈ [0, 1)` such that
   for every `δ₀ < δ < 1` the profile is subgame perfect with expected normalized payoff `x`.
 * `friedman_folk_theorem_convexHull`: every vector of the convex hull of the pure stage payoff
@@ -222,16 +225,19 @@ theorem value_nashReversionProfile {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) 
     (sum_promisedValueAfter G L r α δ i) (abs_promisedValue_le G L r α i)
     (oneShotValue_nashReversionProfile G L r α δ i)
 
-/-- The expected normalized payoff of the whole game is exactly the target payoff. -/
+/-- For `0 ≤ δ < 1`, the expected normalized payoff of the whole game is exactly the target
+payoff. -/
 theorem value_nashReversionProfile_nil {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (i : ι) :
     value G L δ (nashReversionProfile r α) i [] = targetPayoff G L r i := by
   rw [(value_nashReversionProfile G L r α hδ0 hδ1 i).1]
   simp [promisedValue, isCooperative_nil]
 
-/-- **Nash reversion is subgame perfect** when, after every lottery outcome `ω` and for every
-action `b` of every player `i`, the normalized one-period gain from deviating to `b` is at most
-the discounted loss `δ * (x i - e i)` of reverting to the stage equilibrium. Deviations are
-arbitrary behavior strategies of the whole game, and the punishment phase is checked as well. -/
+/-- **Nash reversion is subgame perfect.** Let `α` be a mixed Nash equilibrium of the stage game
+and `0 ≤ δ < 1`. Suppose that after every lottery outcome `ω` and for every action `b ≠ r ω i`
+of every player `i`, the normalized one-period gain from deviating to `b` is at most the
+discounted loss `δ * (x i - e i)` of reverting to the stage equilibrium. Then the profile is
+subgame perfect. Deviations are arbitrary behavior strategies of the whole game, and the
+punishment phase is checked as well. -/
 theorem nashReversionProfile_isSubgamePerfect (hα : IsMixedNash G.payoff α) {δ : ℝ}
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (hinc : ∀ i ω b, b ≠ r ω i →
@@ -258,10 +264,11 @@ theorem nashReversionProfile_isSubgamePerfect (hα : IsMixedNash G.payoff α) {�
     simp only [promisedValueAfter, hc, ↓reduceIte]
     nlinarith [hα i (τ h ω)]
 
-/-- **The incentive condition is necessary.** If Nash reversion is subgame perfect, then after
-every lottery outcome `ω`, deviating once from the recommendation to any other action `b` and
-being punished forever does not pay. The condition is checked for each realized recommendation,
-including recommendations of probability zero, not on average over the lottery. -/
+/-- **The incentive condition is necessary.** Let `0 ≤ δ < 1`. If Nash reversion is subgame
+perfect, then after every lottery outcome `ω`, deviating once from the recommendation to any
+other action `b ≠ r ω i` and being punished forever does not pay. The condition is checked for
+each realized recommendation, including recommendations of probability zero, not on average over
+the lottery; `α` need not be an equilibrium. -/
 theorem incentive_of_isSubgamePerfect {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (hspe : IsSubgamePerfect G L δ (nashReversionProfile r α)) (i : ι) (ω : Ω) (b : A i)
     (hb : b ≠ r ω i) :

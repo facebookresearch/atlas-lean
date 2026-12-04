@@ -25,6 +25,13 @@ import Mathlib.Tactic
 * A game with a costly punishment action in which a player's minmax value `-1` is below their
   Nash payoff `1`. Nash reversion supports the non-pure target `(7/2, 3/2)`, but not a target
   that gives player `0` the payoff `0`, strictly above minmax and below the Nash payoff.
+* The endpoint `δ = 1`, outside the theorems' range `0 ≤ δ < 1`: every finite-horizon payoff,
+  `value` and `valueAfter` is `0`, so every profile passes the subgame-perfection comparison.
+  Nash reversion in the prisoner's dilemma then has value `0`, not its target `3/2`, and for the
+  below-Nash target the incentive inequality would read `0 ≤ -1`.
+
+Infinite-horizon values, subgame perfection and the incentive condition are stated for
+`0 ≤ δ < 1`, as in the theorems they instantiate.
 -/
 
 namespace MathlibExtTest.GameTheory.FriedmanFolkTheorem
@@ -108,8 +115,9 @@ theorem pd_value (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     hδ0 hδ1, pd_target_zero, pd_target_one]
   exact ⟨rfl, rfl⟩
 
-/-- **The exact threshold.** Nash reversion with the fair coin is subgame perfect exactly when
-`4/5 ≤ δ`. The binding constraint is player `0` after heads, where defecting gains `5 - 3`. -/
+/-- **The exact threshold.** For `0 ≤ δ < 1`, Nash reversion with the fair coin is subgame
+perfect exactly when `4/5 ≤ δ`. The binding constraint is player `0` after heads, where
+defecting gains `5 - 3`. -/
 theorem pd_isSubgamePerfect_iff (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     IsSubgamePerfect pd fairCoin δ (nashReversionProfile recommend defect) ↔ 4 / 5 ≤ δ := by
   rw [isSubgamePerfect_nashReversionProfile_iff _ _ _ _ pd_isMixedNash_defect hδ0 hδ1]
@@ -128,8 +136,8 @@ theorem pd_isSubgamePerfect_iff (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
       nlinarith
 
 /-- **Punishment is absorbing.** Player `0` defected after heads (the earlier period, listed
-last), and both players then cooperated. Every player's expected normalized payoff is still the
-stage Nash payoff `1`. -/
+last), and both players then cooperated. For `0 ≤ δ < 1`, every player's expected normalized
+payoff is still the stage Nash payoff `1`. -/
 theorem pd_value_after_deviation (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (i : Fin 2) :
     value pd fairCoin δ (nashReversionProfile recommend defect) i
       [(true, ![false, false]), (true, ![true, false])] = 1 := by
@@ -307,7 +315,7 @@ def suckerRecommend : Bool → (∀ _ : Fin 2, Fin 3) := fun _ => ![0, 1]
 
 /-- **Strictly individually rational but below the Nash payoff.** The target of
 `suckerRecommend` gives player `0` the payoff `0`: strictly above the minmax value `-1`, but
-below the Nash payoff `1`. Nash reversion does not support it at any discount factor: defecting
+below the Nash payoff `1`. Nash reversion does not support it for any `0 ≤ δ < 1`: defecting
 gains `1` today and reversion raises player `0`'s continuation payoff. -/
 theorem sucker_target_not_supported (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     targetPayoff punish fairCoin suckerRecommend 0 = 0 ∧
@@ -324,5 +332,75 @@ theorem sucker_target_not_supported (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
   linarith
 
 end Minmax
+
+section EndpointOne
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*} [∀ i, Fintype (A i)]
+  {Ω : Type*} [Fintype Ω]
+
+/-- At `δ = 1` every finite-horizon expected normalized payoff is `0`: the factor `1 - δ`
+vanishes. -/
+private theorem horizonValue_at_one (G : StrategicGame ι A) (L : StdSimplex ℝ Ω)
+    (ρ : Profile A Ω) (i : ι) (T : ℕ) (h : History A Ω) : horizonValue G L 1 ρ i T h = 0 := by
+  induction T generalizing h with
+  | zero => rfl
+  | succ T ih =>
+    simp only [horizonValue_succ, horizonValueAfter, ih]
+    simp
+
+private theorem value_at_one (G : StrategicGame ι A) (L : StdSimplex ℝ Ω) (ρ : Profile A Ω)
+    (i : ι) (h : History A Ω) : value G L 1 ρ i h = 0 := by
+  unfold value
+  simp only [horizonValue_at_one]
+  exact tendsto_nhds_unique (tendsto_nhds_limUnder ⟨0, tendsto_const_nhds⟩) tendsto_const_nhds
+
+private theorem valueAfter_at_one (G : StrategicGame ι A) (L : StdSimplex ℝ Ω)
+    (ρ : Profile A Ω) (i : ι) (h : History A Ω) (ω : Ω) : valueAfter G L 1 ρ i h ω = 0 := by
+  have hA : ∀ T, horizonValueAfter G L 1 ρ i T h ω = 0 := by
+    intro T
+    simp only [horizonValueAfter, horizonValue_at_one]
+    simp
+  unfold valueAfter
+  simp only [hA]
+  exact tendsto_nhds_unique (tendsto_nhds_limUnder ⟨0, tendsto_const_nhds⟩) tendsto_const_nhds
+
+/-- At `δ = 1` every profile passes the subgame-perfection comparison, since all `valueAfter`s
+are `0`. -/
+private theorem isSubgamePerfect_at_one (G : StrategicGame ι A) (L : StdSimplex ℝ Ω)
+    (ρ : Profile A Ω) : IsSubgamePerfect G L 1 ρ := fun i τ h ω => by
+  rw [valueAfter_at_one, valueAfter_at_one]
+
+/-- **The endpoint `δ = 1` is excluded for a reason.** At `δ = 1`, Nash reversion in the
+fair-coin prisoner's dilemma passes the subgame-perfection comparison but has value `0`, not its
+target `3/2`; and Nash reversion to the below-Nash target `suckerRecommend` also passes it, while
+the incentive inequality for the sucker recommendation would read `0 ≤ -1`. So the conclusions of
+`value_nashReversionProfile_nil` and `incentive_of_isSubgamePerfect` fail at `δ = 1`. -/
+theorem endpoint_one :
+    IsSubgamePerfect pd fairCoin 1 (nashReversionProfile recommend defect) ∧
+      value pd fairCoin 1 (nashReversionProfile recommend defect) 0 [] = 0 ∧
+      value pd fairCoin 1 (nashReversionProfile recommend defect) 0 [] ≠
+        targetPayoff pd fairCoin recommend 0 ∧
+      IsSubgamePerfect punish fairCoin 1 (nashReversionProfile suckerRecommend punishNash) ∧
+      (1 - 1) * (punish.payoff 0 (Function.update (suckerRecommend true) 0 1) -
+          punish.payoff 0 (suckerRecommend true)) = 0 ∧
+      1 * (targetPayoff punish fairCoin suckerRecommend 0 -
+          expectedPayoff punish.payoff punishNash 0) = -1 ∧
+      ¬ (1 - 1) * (punish.payoff 0 (Function.update (suckerRecommend true) 0 1) -
+          punish.payoff 0 (suckerRecommend true)) ≤
+        1 * (targetPayoff punish fairCoin suckerRecommend 0 -
+          expectedPayoff punish.payoff punishNash 0) := by
+  have ht : targetPayoff punish fairCoin suckerRecommend 0 = 0 := by
+    simp [targetPayoff, suckerRecommend, punish, punishTable]
+  have hr : 1 * (targetPayoff punish fairCoin suckerRecommend 0 -
+      expectedPayoff punish.payoff punishNash 0) = -1 := by
+    rw [ht, punish_nash_payoff]; norm_num
+  have hl : (1 - 1 : ℝ) * (punish.payoff 0 (Function.update (suckerRecommend true) 0 1) -
+      punish.payoff 0 (suckerRecommend true)) = 0 := by ring
+  refine ⟨isSubgamePerfect_at_one _ _ _, value_at_one _ _ _ _ _, ?_,
+    isSubgamePerfect_at_one _ _ _, hl, hr, ?_⟩
+  · rw [value_at_one, pd_target_zero]; norm_num
+  · rw [hl, hr]; norm_num
+
+end EndpointOne
 
 end MathlibExtTest.GameTheory.FriedmanFolkTheorem

@@ -13,6 +13,7 @@ import Mathlib.Tactic
 
 /-! Week 13 course exercises on Nash reversion with a public lottery, checked as corollaries of
 `MathlibExt.GameTheory.FriedmanFolkTheorem` against arbitrary behavior-strategy deviations.
+All equilibrium and normalized-payoff conclusions below use `0 ≤ δ < 1`.
 
 * E13.1: the prisoner's dilemma `(5, 3, 1, 0)` with a public lottery recommending `(C, C)` with
   probability `3/4` and `(D, C)` with probability `1/4`. The target is `(7/2, 9/4)`; the four
@@ -26,7 +27,7 @@ import Mathlib.Tactic
   `δ = 1/4` her actual incentive fails.
 * E13.3: chicken. Going straight with probability `1/2` is a mixed equilibrium with payoff `2`.
   Reversion to it sustains `(3, 3)` exactly when `1/2 ≤ δ`, and the target `(7/2, 2)` is not
-  sustained by reversion to it for any `δ < 1`.
+  sustained by reversion to it for any `0 ≤ δ < 1`.
 
 Players `1` and `2` of the exercises are the indices `0` and `1` (E13.1, E13.3) or `false` and
 `true` (E13.2).
@@ -62,9 +63,9 @@ noncomputable def deviateOnce {ι : Type*} {A : ι → Type*} {Ω : Type*}
     | [] => StdSimplex.single b
     | p :: t => σ i (p :: t) ω'
 
-/-- **One-time deviation from Nash reversion.** If player `i` plays `b ≠ r ω i` after the draw
-`ω` at the start of the game and then follows the profile, her expected normalized payoff after
-that draw is `(1 - δ) * u_i(update (r ω) i b) + δ * e_i`. -/
+/-- **One-time deviation from Nash reversion.** For `0 ≤ δ < 1`, suppose player `i` plays
+`b ≠ r ω i` after the first draw `ω` and then follows the profile. The expected normalized
+payoff after that draw is `(1 - δ) * u_i(update (r ω) i b) + δ * e_i`. -/
 theorem valueAfter_deviateOnce {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*}
     [∀ i, Fintype (A i)] {Ω : Type*} [Fintype Ω] (G : StrategicGame ι A) (L : StdSimplex ℝ Ω)
     (r : Ω → ∀ i, A i) (α : ∀ i, StdSimplex ℝ (A i)) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
@@ -156,7 +157,7 @@ theorem e131_inequalities (δ : ℝ) :
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [rec, pd] <;> constructor <;> intro h <;> norm_num at h ⊢ <;>
     linarith
 
-/-- Part 3: Nash reversion is subgame perfect exactly when `8/13 ≤ δ`. -/
+/-- Part 3: for `0 ≤ δ < 1`, Nash reversion is subgame perfect exactly when `8/13 ≤ δ`. -/
 theorem e131_isSubgamePerfect_iff (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     IsSubgamePerfect pd lot δ (nashReversionProfile rec defect) ↔ 8 / 13 ≤ δ := by
   rw [isSubgamePerfect_nashReversionProfile_iff _ _ _ _ pd_isMixedNash hδ0 hδ1]
@@ -433,8 +434,8 @@ theorem e132_target :
   constructor <;> simp [targetPayoff, lot2, coin_weights, rec2, g2, prof, u1, u2, U, D, cL] <;>
     norm_num
 
-/-- Part 3: Nash reversion to `(D, R)` with the two-draw lottery is subgame perfect exactly when
-`2/3 ≤ δ`. -/
+/-- Part 3: for `0 ≤ δ < 1`, Nash reversion to `(D, R)` with the two-draw lottery is subgame
+perfect exactly when `2/3 ≤ δ`. -/
 theorem e132_isSubgamePerfect_iff (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     IsSubgamePerfect g2 lot2 δ (nashReversionProfile rec2 drMixed) ↔ 2 / 3 ≤ δ := by
   rw [isSubgamePerfect_nashReversionProfile_iff _ _ _ _ drMixed_isMixedNash hδ0 hδ1]
@@ -555,7 +556,8 @@ noncomputable def lot3 : StdSimplex ℝ Bool := coin (1 / 2) (by norm_num) (by n
 
 def recSS : Bool → (∀ _ : Fin 2, Bool) := fun _ => ![false, false]
 
-/-- Part 2: reversion to the mixed equilibrium sustains `(3, 3)` exactly when `1/2 ≤ δ`. -/
+/-- Part 2: for `0 ≤ δ < 1`, reversion to the mixed equilibrium sustains `(3, 3)` exactly
+when `1/2 ≤ δ`. -/
 theorem e133_isSubgamePerfect_iff (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     IsSubgamePerfect chicken lot3 δ (nashReversionProfile recSS half) ↔ 1 / 2 ≤ δ := by
   rw [isSubgamePerfect_nashReversionProfile_iff _ _ _ _ e133_isMixedNash hδ0 hδ1]

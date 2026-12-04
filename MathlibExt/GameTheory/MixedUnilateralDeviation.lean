@@ -28,9 +28,10 @@ is a mixed Nash equilibrium of its finite payoff table.
 
 ## References
 
-* M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT Press, 1994, Definition 32.3
-  (mixed strategy Nash equilibrium) and Lemma 33.2 (a mixed profile is an equilibrium iff no
-  pure action of a player beats it).
+* M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT Press, 1994, pp. 32–33,
+  Definition 32.3 (mixed strategy Nash equilibrium) and the remark after it: a Nash equilibrium,
+  played as degenerate mixed strategies, is a mixed strategy Nash equilibrium
+  (`isMixedNash_single_of_isNash`).
 -/
 
 @[expose] public section
