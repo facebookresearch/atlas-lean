@@ -119,7 +119,8 @@ private theorem decay_true_better_false : StrategyBetter decayPresence true fals
 private noncomputable def indicatorTrue (b : Bool) : ℝ := if b then 1 else 0
 
 /-- The indicator of `true` is an evolutionary fitness of the two-strategy model. -/
-private theorem decay_isEvolutionaryFitness : IsEvolutionaryFitness decayPresence indicatorTrue := by
+private theorem decay_isEvolutionaryFitness :
+    IsEvolutionaryFitness decayPresence indicatorTrue := by
   intro v w h
   cases v <;> cases w <;> norm_num [indicatorTrue] at h
   exact decay_true_better_false
@@ -166,8 +167,11 @@ private lemma nullPresence_of_mem (n : ℕ) {s : Set Bool} (hs : false ∈ s) :
 private lemma nullPresence_le_one (n : ℕ) (s : Set Bool) : nullPresence n s ≤ 1 :=
   (measure_mono (subset_univ s)).trans (nullPresence_of_mem n (mem_univ false)).le
 
+/-- The neighbourhood `{true}` of `true` is null for the point mass at `false`. -/
+example : Measure.dirac false ({true} : Set Bool) = 0 := by simp
+
 /-- The ratio `nullDensity n false / nullDensity n true = 2⁻¹ ^ n` tends to `0` uniformly on the
-neighbourhoods `{true}` and `{false}`, but `{true}` is null for the point mass at `false`. -/
+neighbourhoods `{true}` and `{false}`. -/
 example : ∀ ε > 0, ∀ᶠ n in atTop, ∀ v' ∈ ({true} : Set Bool), ∀ w' ∈ ({false} : Set Bool),
     nullDensity n w' / nullDensity n v' < ε := by
   intro ε hε
