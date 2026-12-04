@@ -15,8 +15,8 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.CommMon_
 # Representable presheaves of rings
 
 For a ring-valued presheaf with an actual `RepresentableBy R` datum, addition, zero and negation
-are those of the native represented additive group; multiplication and unit are those of the
-native represented monoid. Distributivity is transported through the representation. Scalar
+are those of the represented additive group; multiplication and unit are those of the
+represented monoid. Distributivity is transported through the representation. Scalar
 commutativity is not required. The value universe of the represented presheaf is independent of the
 category's object and morphism universes; for presheaves valued in the morphism universe, the
 ring-valued Yoneda comparison uses the original representation in both directions.
@@ -37,11 +37,10 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCat
 
 namespace RingObj
 
-/-- A ring-valued presheaf `F` represented by `R` in a braided Cartesian category gives `R` its
-native internal ring. Addition is `α⁻¹(α(fst)+α(snd))`, multiplication is
-`α⁻¹(α(fst)*α(snd))`, zero and unit are the represented zero and unit, and negation is the
-represented negation. These satisfy the additive-group, commutativity, monoid and two
-distributivity laws. The presheaf value universe is independent of the category universes. -/
+/-- For a ring-valued presheaf `F` and representation `α : (F ⋙ forget _).RepresentableBy R`
+in a braided Cartesian category, the ring on `R` has addition `α⁻¹(α(fst)+α(snd))`,
+multiplication `α⁻¹(α(fst)*α(snd))`, zero `α⁻¹(0)`, unit `α⁻¹(1)` and represented negation.
+The presheaf value universe is independent of the category universes. -/
 @[reducible]
 def ofRepresentableBy (R : C) (F : Cᵒᵖ ⥤ RingCat.{w})
     (α : (F ⋙ forget _).RepresentableBy R) : RingObj R := by
@@ -118,9 +117,9 @@ lemma homEquiv_one (R : C) (F : Cᵒᵖ ⥤ RingCat.{w})
   change F.map (toUnit X).op (α.homEquiv' (α.homEquiv'.symm 1)) = 1
   rw [Equiv.apply_symm_apply, map_one]
 
-/-- For a ring-valued presheaf `F` represented by `R` in a braided Cartesian category, the
-bijection at `X` is a ring equivalence `(X ⟶ R) ≃+* F.obj (op X)`. It has forward map
-`α.homEquiv'` and inverse `α.homEquiv'.symm`, for the constructed native ring on `R`. -/
+/-- For a ring-valued presheaf `F` represented by `R` in a braided Cartesian category, the ring
+equivalence `(X ⟶ R) ≃+* F.obj (op X)` for `ofRepresentableBy R F α` has forward map
+`α.homEquiv'` and inverse `α.homEquiv'.symm`. -/
 def homRingEquiv (R : C) (F : Cᵒᵖ ⥤ RingCat.{w})
     (α : (F ⋙ forget _).RepresentableBy R) (X : C) :
     letI := ofRepresentableBy R F α
@@ -131,9 +130,9 @@ def homRingEquiv (R : C) (F : Cᵒᵖ ⥤ RingCat.{w})
       map_add' := homEquiv_add R F α
       map_mul' := homEquiv_mul R F α }
 
-/-- When `F` has values in the morphism universe and represents `R`, its ring-valued Yoneda
-comparison has forward component `α.homEquiv'` and inverse `α.homEquiv'.symm`. Restrictions
-commute with these components by the `RepresentableBy` naturality law. -/
+/-- For a ring presheaf `F` valued in the morphism universe and represented by `R` in a braided
+Cartesian category, the isomorphism `yonedaRingObj R ≅ F` for `ofRepresentableBy R F α` has
+forward component `α.homEquiv'` and inverse `α.homEquiv'.symm`. -/
 def yonedaIso (R : C) (F : Cᵒᵖ ⥤ RingCat.{v})
     (α : (F ⋙ forget _).RepresentableBy R) :
     letI := ofRepresentableBy R F α
@@ -147,9 +146,9 @@ end RingObj
 
 namespace CommRingObj
 
-/-- A commutative ring-valued presheaf `F` represented by `R` in a braided Cartesian category
-gives the native represented ring on `R` commutative multiplication. Its operations are those
-of `RingObj.ofRepresentableBy R (F ⋙ forget₂ CommRingCat RingCat) α`. -/
+/-- For a commutative ring presheaf `F` represented by `R` in a braided Cartesian category, the
+commutative ring on `R` has the operations of
+`RingObj.ofRepresentableBy R (F ⋙ forget₂ CommRingCat RingCat) α`. -/
 @[reducible]
 def ofRepresentableBy (R : C) (F : Cᵒᵖ ⥤ CommRingCat.{w})
     (α : (F ⋙ forget _).RepresentableBy R) : CommRingObj R := by
@@ -158,9 +157,9 @@ def ofRepresentableBy (R : C) (F : Cᵒᵖ ⥤ CommRingCat.{w})
     IsCommMonObj.ofRepresentableBy R (F ⋙ forget₂ CommRingCat CommMonCat) α
   exact { toRingObj := inferInstance, toIsCommMonObj := inferInstance }
 
-/-- For a commutative ring presheaf represented by `R` in a braided Cartesian category, with
-values in the morphism universe, its commutative-ring-valued Yoneda comparison has forward
-component `α.homEquiv'` and inverse `α.homEquiv'.symm`, commuting with every restriction. -/
+/-- For a commutative ring presheaf `F` valued in the morphism universe and represented by `R`
+in a braided Cartesian category, the isomorphism `yonedaCommRingObj R ≅ F` for
+`ofRepresentableBy R F α` has forward component `α.homEquiv'` and inverse `α.homEquiv'.symm`. -/
 def yonedaIso (R : C) (F : Cᵒᵖ ⥤ CommRingCat.{v})
     (α : (F ⋙ forget _).RepresentableBy R) :
     letI := ofRepresentableBy R F α
@@ -171,9 +170,9 @@ def yonedaIso (R : C) (F : Cᵒᵖ ⥤ CommRingCat.{v})
       RingObj.homRingEquiv R (F ⋙ forget₂ CommRingCat RingCat) α X.unop))
     (fun f ↦ CommRingCat.hom_ext (RingHom.ext (α.homEquiv_unop_comp f)))
 
-/-- Bundle the native internal commutative ring on `R` represented by a commutative-ring
-presheaf `F` in a braided Cartesian category. The carrier remains `R`; the value universe is
-independent of both category universes, and its operations are those of `ofRepresentableBy`. -/
+/-- For a commutative ring presheaf `F` represented by `R` in a braided Cartesian category,
+the bundled commutative ring has carrier `R` and structure `ofRepresentableBy R F α`.
+The presheaf value universe is independent of both category universes. -/
 @[simps! X]
 def catOfRepresentableBy (R : C) (F : Cᵒᵖ ⥤ CommRingCat.{w})
     (α : (F ⋙ forget _).RepresentableBy R) : CommRingObjCat C where

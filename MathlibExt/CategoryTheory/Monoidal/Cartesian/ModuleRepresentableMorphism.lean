@@ -37,17 +37,18 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCat
   (ρ : (Q.presheaf ⋙ forget Ab).RepresentableBy N)
 
 omit [CartesianMonoidalCategory C] [BraidedCategory C] in
-/-- For a morphism `φ : P ⟶ Q` of module presheaves with represented carriers `M,N`, the
-carrier arrow `M ⟶ N` is `ρ⁻¹(φ_M(β(𝟙 M)))`. This requires only an ordinary category and the
-two carrier representations, not a represented scalar ring or Cartesian products. -/
+/-- For a morphism `φ : P ⟶ Q` of module presheaves over `A` with carrier representations
+`β : (P.presheaf ⋙ forget Ab).RepresentableBy M` and
+`ρ : (Q.presheaf ⋙ forget Ab).RepresentableBy N` in an ordinary category, the carrier arrow
+`M ⟶ N` is `ρ⁻¹(φ_M(β(𝟙 M)))`. -/
 def representedModuleHom (φ : P ⟶ Q) : M ⟶ N :=
   let t : P.presheaf ⟶ Q.presheaf := (PresheafOfModules.toPresheaf A).map φ
   ρ.homEquiv'.symm (t.app (op M) (β.homEquiv' (𝟙 M)))
 
 omit [CartesianMonoidalCategory C] [BraidedCategory C] in
-/-- For the carrier map represented by `φ : P ⟶ Q` and any parameter arrow `x : X ⟶ M`,
-`ρ(x ≫ representedModuleHom φ) = φ_X(β(x))`. Only the ordinary category, module-presheaf
-morphism, and its two carrier representations are required. -/
+/-- For `φ : P ⟶ Q` over `A` with carrier representations `β,ρ` in an ordinary category and
+`x : X ⟶ M`, the represented arrow satisfies
+`ρ(x ≫ representedModuleHom φ) = φ_X(β(x))`. -/
 lemma homEquiv_comp_representedModuleHom (φ : P ⟶ Q) {X : C} (x : X ⟶ M) :
     let t : P.presheaf ⟶ Q.presheaf := (PresheafOfModules.toPresheaf A).map φ
     ρ.homEquiv' (x ≫ representedModuleHom M N A P Q β ρ φ) =
@@ -60,10 +61,10 @@ lemma homEquiv_comp_representedModuleHom (φ : P ⟶ Q) {X : C} (x : X ⟶ M) :
     simpa using β.homEquiv'_comp x (𝟙 M)
   rw [h, NatTrans.naturality_apply]
 
-/-- Over a represented ring presheaf in a braided Cartesian category, a morphism `φ : P ⟶ Q`
-between represented module presheaves gives an internal linear map. Its carrier is
-`ρ⁻¹(φ_M(β(𝟙 M)))`; addition and scalar multiplication are preserved because the original
-component maps are linear. The scalar and module value universes remain independent. -/
+/-- For a ring presheaf `A` represented by `R` and `A`-module presheaves `P,Q` represented by
+`M,N` in a braided Cartesian category, the internal linear map of `φ : P ⟶ Q` from
+`catOfRepresentableBy R M A P α β` to `catOfRepresentableBy R N A Q α ρ` has carrier
+`ρ⁻¹(φ_M(β(𝟙 M)))`. Scalar and module value universes are independent. -/
 def homOfRepresentableBy (φ : P ⟶ Q) :
     letI := RingObj.ofRepresentableBy R A α
     catOfRepresentableBy R M A P α β ⟶ catOfRepresentableBy R N A Q α ρ := by
@@ -112,7 +113,7 @@ lemma homOfRepresentableBy_id :
 
 /-- In a braided Cartesian category over a represented ring presheaf, the internal arrow of a
 composite `φ ≫ ψ` of represented module-presheaf morphisms is the composite of the represented
-internal arrows, in the same order. Each arrow retains its identity-point reconstruction. -/
+internal arrows, in the same order. -/
 lemma homOfRepresentableBy_comp (L : C) (S : PresheafOfModules.{wM} A)
     (ε : (S.presheaf ⋙ forget Ab).RepresentableBy L) (φ : P ⟶ Q) (ψ : Q ⟶ S) :
     letI := RingObj.ofRepresentableBy R A α

@@ -72,8 +72,10 @@ example {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (e : F ≅ G) (R : RingObjCat 
   ⟨Functor.mapRingObjNatIso_hom_app_hom e R, Functor.mapRingObjNatIso_inv_app_hom e R⟩
 
 example {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (e : F ≅ G) (R : CommRingObjCat C) :
-    ((Functor.mapCommRingObjNatIso e).inv.app R).hom = e.inv.app R.X :=
-  Functor.mapCommRingObjNatIso_inv_app_hom e R
+    ((Functor.mapCommRingObjNatIso e).hom.app R).hom = e.hom.app R.X ∧
+      ((Functor.mapCommRingObjNatIso e).inv.app R).hom = e.inv.app R.X :=
+  ⟨Functor.mapCommRingObjNatIso_hom_app_hom e R,
+    Functor.mapCommRingObjNatIso_inv_app_hom e R⟩
 
 /-- The inverse component composes with the forward one to the identity ring arrow. -/
 example {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (e : F ≅ G) (R : RingObjCat C) :

@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Ring.MinimalAxioms
 /-!
 # Pointwise rings in functor categories
 
-A ring-valued functor gives its underlying type-valued functor the native pointwise ring-object
+A ring-valued functor gives its underlying type-valued functor the pointwise ring-object
 structure. Conversely, an internal ring in a type-valued functor category supplies ordinary rings
 on its original component types and ring homomorphisms on its original restriction functions.
 All operations are evaluations of the internal arrows. For commutative rings the same carriers
@@ -37,9 +37,8 @@ variable {C : Type u} [Category.{v} C]
 
 namespace RingObj
 
-/-- A functor `F : C ⥤ RingCat` equips `F ⋙ forget RingCat` with the native internal ring
-whose zero, addition, negation, unit and multiplication are pointwise those of `F.obj X`.
-Naturality is given by the original ring homomorphisms. Both distributivity laws are retained. -/
+/-- For a functor `F : C ⥤ RingCat`, the internal ring on `F ⋙ forget RingCat` has pointwise
+zero, addition, negation, unit and multiplication from `F.obj X`. -/
 @[reducible]
 def ofFunctor (F : C ⥤ RingCat.{w}) : RingObj (F ⋙ forget RingCat) where
   zero :=
@@ -71,9 +70,9 @@ def ofFunctor (F : C ⥤ RingCat.{w}) : RingObj (F ⋙ forget RingCat) where
 
 variable (S : C ⥤ Type w) [RingObj S]
 
-/-- For an internal ring `S` in `C ⥤ Type w`, its original component type at `X` has ring
-operations obtained by evaluating the internal zero, addition, negation, unit and multiplication
-arrows. The internal ring diagrams supply the ordinary ring laws. -/
+/-- For an internal ring `S` in `C ⥤ Type w`, the ring on `S.obj X` has zero, addition,
+negation, unit and multiplication obtained by evaluating the corresponding internal arrows
+at `X`. -/
 @[reducible]
 def componentRing (X : C) : Ring (S.obj X) := by
   letI : Zero (S.obj X) := ⟨(AddMonObj.zero (X := S)).app X PUnit.unit⟩
@@ -93,9 +92,8 @@ def componentRing (X : C) : Ring (S.obj X) := by
 
 attribute [local instance] componentRing
 
-/-- For an internal ring `S : C ⥤ Type w`, the ring-valued functor has original carrier
-`S.obj X` at `X` and original restriction function `S.map f` at `f`. Its operations are the
-evaluated internal operations; identities and composition are the original functor laws. -/
+/-- For an internal ring `S : C ⥤ Type w`, the ring-valued functor has carrier `S.obj X`,
+operations from `componentRing S X` and restriction function `S.map f`. -/
 @[simps! obj_carrier map_hom_apply]
 def componentFunctor : C ⥤ RingCat.{w} where
   obj X := RingCat.of (S.obj X)
@@ -112,14 +110,13 @@ def componentFunctor : C ⥤ RingCat.{w} where
   map_id X := RingCat.hom_ext (RingHom.ext (fun x ↦ congrArg (fun f ↦ f x) (S.map_id X)))
   map_comp f g := RingCat.hom_ext (RingHom.ext (fun x ↦ congrArg (fun h ↦ h x) (S.map_comp f g)))
 
-/-- For an internal ring `S` in a type-valued functor category, the recovered ring-valued functor
-forgets to `S` through identity functions in both directions, commuting with its restrictions. -/
+/-- For an internal ring `S : C ⥤ Type w`, the isomorphism
+`componentFunctor S ⋙ forget RingCat ≅ S` has identity component functions in both directions. -/
 def componentCarrierIso : componentFunctor S ⋙ forget RingCat ≅ S :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (by intros; rfl)
 
-/-- An internal ring morphism `f : R ⟶ S` in a type-valued functor category induces ring maps
-with original component functions `f.hom.app X`. Their naturality is the original naturality of
-`f.hom`; both component ring structures are evaluations of the internal structures. -/
+/-- For an internal ring morphism `f : R ⟶ S` in `C ⥤ Type w`, the transformation
+`componentFunctor R.X ⟶ componentFunctor S.X` has component function `f.hom.app X`. -/
 @[simps! app_hom_apply]
 def componentHom {R S : RingObjCat (C ⥤ Type w)} (f : R ⟶ S) :
     componentFunctor R.X ⟶ componentFunctor S.X where
@@ -134,9 +131,9 @@ def componentHom {R S : RingObjCat (C ⥤ Type w)} (f : R ⟶ S) :
 
 end RingObj
 
-/-- Component recovery for internal rings in a type-valued functor category sends each ring to
-its original component rings and each internal ring arrow to its component functions.
-Identities and compositions are retained componentwise. -/
+/-- The component-recovery functor `RingObjCat (C ⥤ Type w) ⥤ (C ⥤ RingCat)` has object
+assignment `R ↦ RingObj.componentFunctor R.X` and morphism assignment
+`f ↦ RingObj.componentHom f`. -/
 @[simps! obj map]
 def RingObj.componentCatFunctor : RingObjCat (C ⥤ Type w) ⥤ (C ⥤ RingCat.{w}) where
   obj R := RingObj.componentFunctor R.X
@@ -151,8 +148,8 @@ abbrev RingObjCat.ofFunctor (F : C ⥤ RingCat.{w}) : RingObjCat (C ⥤ Type w) 
 
 namespace CommRingObj
 
-/-- A commutative ring-valued functor gives its underlying functor the pointwise native ring
-structure and pointwise commutative multiplication, with unchanged carriers and restrictions. -/
+/-- For a functor `F : C ⥤ CommRingCat`, the internal commutative ring on
+`F ⋙ forget CommRingCat` has the pointwise operations of `F.obj X`. -/
 @[reducible]
 def ofFunctor (F : C ⥤ CommRingCat.{w}) : CommRingObj (F ⋙ forget CommRingCat) :=
   letI : RingObj (F ⋙ forget CommRingCat) :=
@@ -161,9 +158,8 @@ def ofFunctor (F : C ⥤ CommRingCat.{w}) : CommRingObj (F ⋙ forget CommRingCa
 
 variable (S : C ⥤ Type w) [CommRingObj S]
 
-/-- For an internal commutative ring `S` in `C ⥤ Type w`, the component ring
-`RingObj.componentRing S X` on the original type `S.obj X` is commutative, by evaluating the
-internal commutativity diagram at `X`. -/
+/-- For an internal commutative ring `S : C ⥤ Type w`, the commutative ring on `S.obj X` has
+the operations of `RingObj.componentRing S X`. -/
 @[reducible]
 def componentCommRing (X : C) : CommRing (S.obj X) :=
   letI := RingObj.componentRing S X
@@ -172,8 +168,7 @@ def componentCommRing (X : C) : CommRing (S.obj X) :=
 attribute [local instance] componentCommRing
 
 /-- For an internal commutative ring `S : C ⥤ Type w`, the commutative-ring-valued functor has
-original carrier `S.obj X` and restriction function `S.map f`; its ring maps are those of
-`RingObj.componentFunctor S`, with evaluated internal operations. -/
+carrier `S.obj X`, operations from `componentCommRing S X` and restriction function `S.map f`. -/
 @[simps! obj_carrier map_hom_apply]
 def componentFunctor : C ⥤ CommRingCat.{w} where
   obj X := CommRingCat.of (S.obj X)
@@ -182,9 +177,8 @@ def componentFunctor : C ⥤ CommRingCat.{w} where
   map_comp f g := CommRingCat.hom_ext (RingHom.ext (fun x ↦
     congrArg (fun h ↦ h x) (S.map_comp f g)))
 
-/-- Component recovery for internal commutative rings in a type-valued functor category sends an
-internal ring arrow `f` to the ring maps with original component functions `f.hom.app X`, as for
-`RingObj.componentHom`; identities and compositions are retained componentwise. -/
+/-- The component-recovery functor `CommRingObjCat (C ⥤ Type w) ⥤ (C ⥤ CommRingCat)` has object
+assignment `R ↦ componentFunctor R.X` and morphism component function `f.hom.app X`. -/
 @[simps! obj map_app_hom_apply]
 def componentCatFunctor : CommRingObjCat (C ⥤ Type w) ⥤ (C ⥤ CommRingCat.{w}) where
   obj R := componentFunctor R.X

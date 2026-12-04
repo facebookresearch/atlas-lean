@@ -59,7 +59,7 @@ example (φ : (ModuleObj.yonedaModuleFunctor R).obj M ⟶ (ModuleObj.yonedaModul
     (φ.app (Opposite.op X) x : X ⟶ N.X) = x ≫ (φ.app (Opposite.op M.X) (𝟙 M.X) : M.X ⟶ N.X) :=
   ModuleObj.yonedaModule_identity_value R φ x
 
-/-- Linear maps correspond to Yoneda morphisms through the native fully faithful equivalence. -/
+/-- Linear maps correspond to Yoneda morphisms through the fully faithful equivalence. -/
 example (f : M ⟶ N) :
     (ModuleObj.yonedaModuleFunctorFullyFaithful R).homEquiv f =
       (ModuleObj.yonedaModuleFunctor R).map f := rfl

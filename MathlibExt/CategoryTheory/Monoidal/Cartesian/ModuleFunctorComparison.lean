@@ -46,11 +46,10 @@ instance mapModuleObj_additive (F : C ⥤ D) [F.Monoidal] (R : RingObjCat C) :
     change F.map (f.hom + g.hom) = F.map f.hom + F.map g.hom
     exact F.map_add' f.hom g.hom
 
-/-- Between strong monoidal functors `F,G` of braided Cartesian categories, a natural
-transformation `α` induces a transformation from the `F`-transport of `R`-modules to the
-`G`-transport restricted along the ring component `α.app R.X`. The module component is
-`α.app M.X`, with scalar equation `F(γ) ≫ α_M = (α_R ⊗ α_M) ≫ G(γ)` after tensor comparisons,
-and it preserves zero and addition. Its naturality is the original carrier naturality square. -/
+/-- For strong monoidal `F,G : C ⥤ D` between braided Cartesian categories, `α : F ⟶ G` and
+`R : RingObjCat C`, the transformation
+`F.mapModuleObj R ⟶ G.mapModuleObj R ⋙ restrictScalars (α.app R.X)` has carrier component
+`α.app M.X` at `M`. -/
 @[simps! app_hom]
 def mapModuleObjNatTrans {F G : C ⥤ D} [F.Monoidal] [G.Monoidal]
     (α : F ⟶ G) (R : RingObjCat C) :
@@ -80,10 +79,10 @@ def mapModuleObjNatTrans {F G : C ⥤ D} [F.Monoidal] [G.Monoidal]
     apply ModuleObjCat.hom_ext
     exact α.naturality f.hom
 
-/-- For a natural isomorphism `e : F ≅ G` between strong monoidal functors of braided Cartesian
-categories, the `F`-transport of `R`-modules is isomorphic to the `G`-transport restricted along
-`e.hom.app R.X`. The two carrier components are `e.hom.app M.X` and `e.inv.app M.X`; both inverse
-and naturality equations hold in the category of modules over the transported `F`-ring. -/
+/-- For strong monoidal `F,G : C ⥤ D` between braided Cartesian categories, `e : F ≅ G` and
+`R : RingObjCat C`, the isomorphism
+`F.mapModuleObj R ≅ G.mapModuleObj R ⋙ restrictScalars (e.hom.app R.X)` has forward carrier
+`e.hom.app M.X` and inverse carrier `e.inv.app M.X` at `M`. -/
 @[simps! hom_app_hom inv_app_hom]
 def mapModuleObjNatIso {F G : C ⥤ D} [F.Monoidal] [G.Monoidal]
     (e : F ≅ G) (R : RingObjCat C) :

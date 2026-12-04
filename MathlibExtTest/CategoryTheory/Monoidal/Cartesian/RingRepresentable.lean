@@ -67,9 +67,10 @@ example (G : Cᵒᵖ ⥤ CommRingCat.{w}) (β : (G ⋙ forget CommRingCat).Repre
   CommRingObj.catOfRepresentableBy_X R G β
 
 example (G : Cᵒᵖ ⥤ CommRingCat.{v}) (β : (G ⋙ forget CommRingCat).RepresentableBy R) (X : Cᵒᵖ)
-    (a : X.unop ⟶ R) :
+    (a : X.unop ⟶ R) (y : G.obj X) :
     letI := CommRingObj.ofRepresentableBy R G β
-    (CommRingObj.yonedaIso R G β).hom.app X a = β.homEquiv' a := rfl
+    (CommRingObj.yonedaIso R G β).hom.app X a = β.homEquiv' a ∧
+      (CommRingObj.yonedaIso R G β).inv.app X y = β.homEquiv'.symm y := ⟨rfl, rfl⟩
 
 end Represented
 

@@ -60,9 +60,9 @@ vector `x : X.unop ⟶ M.X` in its module presheaf is exactly `f.unop ≫ x`. -/
 lemma yonedaModule_map (M : ModuleObjCat R) {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : X.unop ⟶ M.X) :
     ((yonedaModule R M).map f x : Y.unop ⟶ M.X) = f.unop ≫ x := rfl
 
-/-- In a braided Cartesian category, the module-valued Yoneda functor sends an internal
-`R`-module `M` to the module presheaf of its generalized vectors, and a linear arrow `f` to
-`x ↦ x ≫ f.hom` at every parameter object. Identity and composition are preserved. -/
+/-- For an internal ring `R` in a braided Cartesian category, the functor
+`ModuleObjCat R ⥤ PresheafOfModules (yonedaRingObj R)` has object assignment `M ↦ yonedaModule R M`
+and morphism component function `x ↦ x ≫ f.hom`. -/
 def yonedaModuleFunctor : ModuleObjCat R ⥤ PresheafOfModules.{v} (yonedaRingObj R) where
   obj := yonedaModule R
   map {M N} f :=
@@ -75,8 +75,7 @@ def yonedaModuleFunctor : ModuleObjCat R ⥤ PresheafOfModules.{v} (yonedaRingOb
   map_comp f g := by ext X x; exact (Category.assoc _ _ _).symm
 
 /-- For a morphism `φ` between module-valued Yoneda presheaves in a braided Cartesian category,
-its component values are `φ_X(x) = x ≫ φ_M(𝟙 M)`. Naturality at the vector arrow `x` supplies
-this identity, with no closedness or additional limits. -/
+its component values satisfy `φ_X(x) = x ≫ φ_M(𝟙 M)`. -/
 lemma yonedaModule_identity_value {M N : ModuleObjCat R}
     (φ : (yonedaModuleFunctor R).obj M ⟶ (yonedaModuleFunctor R).obj N) {X : C} (x : X ⟶ M.X) :
     (φ.app (op X) x : X ⟶ N.X) = x ≫ (φ.app (op M.X) (𝟙 M.X) : M.X ⟶ N.X) := by
@@ -85,10 +84,8 @@ lemma yonedaModule_identity_value {M N : ModuleObjCat R}
     x ≫ (φ.app (op M.X) (𝟙 M.X) : M.X ⟶ N.X) at h
   simpa only [Category.comp_id] using h
 
-/-- The module-valued Yoneda functor for an internal ring in a braided Cartesian category is
-fully faithful. Its preimage of `φ` has carrier `φ.app (op M.X) (𝟙 M.X)`; component linearity
-yields internal addition and scalar compatibility. Mapping that preimage recovers `φ`, and
-recovering the image of an internal linear map gives the original map. -/
+/-- Full faithfulness data for `yonedaModuleFunctor R`, for an internal ring `R` in a braided
+Cartesian category. The preimage of `φ` has carrier `φ.app (op M.X) (𝟙 M.X)`. -/
 def yonedaModuleFunctorFullyFaithful : (yonedaModuleFunctor R).FullyFaithful where
   preimage {M N} φ := ModuleObjCat.Hom.ofPointLaws (φ.app (op M.X) (𝟙 M.X) : M.X ⟶ N.X)
     (fun {X} x y ↦ by
@@ -103,9 +100,9 @@ def yonedaModuleFunctorFullyFaithful : (yonedaModuleFunctor R).FullyFaithful whe
     exact (yonedaModule_identity_value R φ x).symm
   preimage_map f := ModuleObjCat.hom_ext (Category.id_comp f.hom)
 
-/-- The underlying type-valued presheaf of the module-valued Yoneda presheaf of `M` is
-represented by its original carrier `M.X`, with identity equivalence on every generalized-vector
-type. This is actual `RepresentableBy` data, not an assumed existential representation. -/
+/-- For an internal `R`-module `M` in a braided Cartesian category, the representation of
+`(yonedaModule R M).presheaf ⋙ forget Ab` by `M.X` has identity equivalence on each
+`X ⟶ M.X`. -/
 def yonedaModuleRepresentableBy (M : ModuleObjCat R) :
     ((yonedaModule R M).presheaf ⋙ forget Ab).RepresentableBy M.X where
   homEquiv {X} := Equiv.refl (X ⟶ M.X)
