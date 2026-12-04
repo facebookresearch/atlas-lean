@@ -22,7 +22,62 @@ import Domains.Biology.Ecology.KellyBetHedging
 /-!
 # Growth-optimal state-dependent behavior in a binary choice model
 
-DRAFT
+In each generation of a population, every individual observes information `s` about the
+environment, takes action `a` with probability `f s` and action `b` otherwise, leaves `x_a` or
+`x_b` offspring, and dies; offspring inherit the behavior `f`. The offspring numbers are shared by
+all individuals of a generation (systematic risk), so the lineage of a behavior grows by the
+factor `f s * x_a + (1 - f s) * x_b` in each generation (`lineageSize`), and its growth rate is the
+expected log fitness `α(f) = E[log (f(S) x_a + (1 - f(S)) x_b)]` (`growthRate`).
+
+When the state of the environment is stationary and ergodic and the offspring numbers are i.i.d.
+over generations given the states, `(1 / T) log n_T → α(f)` almost surely, so the behavior with the
+largest growth rate takes over. A behavior maximizes `α` exactly when, for almost every observed
+information, it maximizes the expected log fitness under the conditional law of the offspring
+numbers (`expectedLogFitness`), and these maximizers are explicit (`growthOptimalChoices`): `1` if
+`E[x_b / x_a | S] < 1`, `0` if `E[x_a / x_b | S] < 1`, and otherwise the roots of
+`E[(x_a - x_b) / (f x_a + (1 - f) x_b) | S] = 0`. With no information this is the constant
+bet-hedging optimum, and in the river–plateau example it is probability matching. For independent
+generations that are not identically distributed, time-averaged expectations play this role for
+constant behaviors.
+
+## Main definitions
+
+* `lineageSize`: the size of a lineage after `T` generations.
+* `growthRate`: the growth rate `α(f)` of a behavior.
+* `expectedLogFitness`: the expected log fitness of a choice under a law of the offspring numbers.
+* `growthOptimalChoices`: the explicit growth-optimal choices for such a law.
+
+## Main results
+
+* `lo_zhang_growth_optimal_behavior`.
+
+## Implementation notes
+
+* The environment is a state process given by an ergodic map `T` of a probability space
+  `(X, μX)`, with independent noise of law `ν` in each generation: generation `t` has the state
+  `T^[t] x` and the offspring numbers `xa (T^[t] x, ω t)` and `xb (T^[t] x, ω t)`, for `(x, ω)`
+  drawn from `μX ⊗ ν^ℕ`. The map `Prod.map T shift` is ergodic for `μX ⊗ ν^ℕ`, by Kolmogorov's
+  zero-one law applied to the sections of an invariant set (`ergodic_prodMap_shift`), and the
+  growth rate follows from Birkhoff's pointwise ergodic theorem,
+  `MathlibExt.Dynamics.Ergodic.BirkhoffWanted.birkhoff_pointwise_ergodic`, with the Bernoulli shift
+  of `MathlibExt.Dynamics.Ergodic.BernoulliShift`.
+* Conditional expectations given the information are integrals against Mathlib's regular
+  conditional distribution `ProbabilityTheory.condDistrib`.
+* The explicit choices come from the concavity of `c ↦ log (c x_a + (1 - c) x_b)`: tangent lines
+  decide the maximizers, Fatou's lemma handles the endpoints, and a measurable growth-optimal
+  behavior is the supremum of the rationals `c` at which the conditional expectation of
+  `(x_a - x_b) / (c x_a + (1 - c) x_b)` is positive.
+* The river–plateau example is the two-environment Kelly bet-hedging model with the diagonal
+  fitness matrix `c • 1`, whose Kelly fraction is the probability of the first state
+  (`Domains.Biology.Ecology.KellyBetHedging.growthRate_two_le_kellyFraction`).
+* For independent generations, the growth rate comes from the strong law for nonnegative,
+  non-identically distributed variables, `ProbabilityTheory.ae_tendsto_sum_div_sum_integral`,
+  applied to the positive and negative parts of the log fitness.
+
+## References
+
+* A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
+  iScience 24(8) (2021), 102853.
 -/
 
 @[expose] public section
@@ -38,24 +93,63 @@ section Model
 
 variable {Ω 𝒮 : Type*} [MeasurableSpace Ω]
 
-/-- **Lineage size in the binary choice model of Bayesian behavior.** -/
+/-- **Lineage size in the binary choice model.** Starting from `n₀` individuals, if the individuals
+of generation `t` (for `t = 0, 1, …`) take action `a` with probability `c t`, and the offspring
+numbers of that generation are `xa t` for action `a` and `xb t` for action `b`, the lineage size
+after `T` generations is `n₀ * ∏_{t < T} (c t * xa t + (1 - c t) * xb t)`.
+
+This is the large-population form of the lineage: all individuals of a generation share its
+offspring numbers, and the fraction of them taking action `a` is taken to be `c t`. The source
+obtains the product from the law of large numbers over the individuals of each generation; here it
+is the definition.
+
+Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
+iScience 24(8) (2021), 102853, STAR Methods, equations (7) and (10). -/
 noncomputable def lineageSize (n₀ : ℝ) (c xa xb : ℕ → ℝ) (T : ℕ) : ℝ :=
   n₀ * ∏ t ∈ Finset.range T, (c t * xa t + (1 - c t) * xb t)
 
-/-- **Growth rate of a behavior in the binary choice model of Bayesian behavior.** -/
+/-- **Growth rate of a behavior in the binary choice model.** For a measure `μ` on `Ω`, information
+`S : Ω → 𝒮`, offspring numbers `xa xb : Ω → ℝ` of the actions `a` and `b`, and a behavior
+`f : 𝒮 → ℝ`, giving the probability of action `a` for each information, the growth rate is
+`∫ log (f (S ω) * xa ω + (1 - f (S ω)) * xb ω) dμ(ω)`. Mathlib's conventions apply:
+`Real.log 0 = 0`, `Real.log x = Real.log |x|`, and the integral of a non-integrable function is
+`0`.
+
+Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
+iScience 24(8) (2021), 102853, equations (1) and (13). -/
 noncomputable def growthRate (μ : Measure Ω) (S : Ω → 𝒮) (xa xb : Ω → ℝ) (f : 𝒮 → ℝ) : ℝ :=
   ∫ ω, Real.log (f (S ω) * xa ω + (1 - f (S ω)) * xb ω) ∂μ
 
-/-- **Expected log fitness of a choice in the binary choice model of Bayesian behavior.** -/
+/-- **Expected log fitness of a choice in the binary choice model.** For a measure `κ` on `ℝ × ℝ`,
+standing for the law of the offspring numbers `(x_a, x_b)` of the actions `a` and `b`, and a number
+`c`, standing for the probability of action `a`, it is `∫ log (c * y.1 + (1 - c) * y.2) dκ(y)`.
+Mathlib's conventions apply: `Real.log 0 = 0`, `Real.log x = Real.log |x|`, and the integral of a
+non-integrable function is `0`.
+
+Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
+iScience 24(8) (2021), 102853, STAR Methods, equations (14) and (18). -/
 noncomputable def expectedLogFitness (κ : Measure (ℝ × ℝ)) (c : ℝ) : ℝ :=
   ∫ y, Real.log (c * y.1 + (1 - c) * y.2) ∂κ
 
-/-- **Explicit growth-optimal choices in the binary choice model of Bayesian behavior.** -/
+/-- **Explicit growth-optimal choices in the binary choice model.** For a measure `κ` on `ℝ × ℝ`,
+standing for the law of the offspring numbers `(x_a, x_b)`, the set is
+* `{1}` if `∫⁻ ofReal (y.2 / y.1) dκ(y) < 1`;
+* otherwise `{0}` if `∫⁻ ofReal (y.1 / y.2) dκ(y) < 1`;
+* otherwise the set of `c ∈ [0, 1]` at which `y ↦ (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)` is
+  `κ`-integrable with integral `0`.
+
+The two lower integrals take values in `[0, ∞]`, `ENNReal.ofReal` sends negative numbers to `0`,
+and Mathlib's convention `x / 0 = 0` applies.
+
+Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
+iScience 24(8) (2021), 102853, equations (2) and (3), and STAR Methods, equations (15), (16), (19)
+and (20). -/
 noncomputable def growthOptimalChoices (κ : Measure (ℝ × ℝ)) : Set ℝ :=
   if ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1 then {1}
   else if ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ < 1 then {0}
-  else {c ∈ Icc (0 : ℝ) 1 | Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)) κ ∧
-    ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ = 0}
+  else {c ∈ Icc (0 : ℝ) 1 |
+    Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)) κ ∧
+      ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ = 0}
 
 end Model
 
@@ -178,9 +272,8 @@ private lemma integrable_log_mix (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
     (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) :
     Integrable (fun y : ℝ × ℝ => Real.log (c * y.1 + (1 - c) * y.2)) κ := by
-  refine (h1.abs.add h2.abs).mono'
-    (by fun_prop : Measurable fun y : ℝ × ℝ => Real.log (c * y.1 + (1 - c) * y.2)).aestronglyMeasurable
-    ?_
+  refine (h1.abs.add h2.abs).mono' (by fun_prop : Measurable fun y : ℝ × ℝ =>
+    Real.log (c * y.1 + (1 - c) * y.2)).aestronglyMeasurable ?_
   filter_upwards [hpos] with y hy
   rw [Real.norm_eq_abs]
   exact abs_log_mix_le hy.1 hy.2 hc.1 hc.2
@@ -263,7 +356,8 @@ private lemma expectedLogFitness_lt_one [IsProbabilityMeasure κ]
     (hA : ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1)
     (hc1 : c ≠ 1) : expectedLogFitness κ c < expectedLogFitness κ 1 := by
   obtain ⟨hint, heq⟩ := integrable_ratio_of_lintegral_ne_top (u := fun y => y.1)
-    (v := fun y => y.2) measurable_fst measurable_snd hpos (ne_top_of_lt (hA.trans ENNReal.one_lt_top))
+    (v := fun y => y.2) measurable_fst measurable_snd hpos
+    (ne_top_of_lt (hA.trans ENNReal.one_lt_top))
   have hlt : ∫ y, y.2 / y.1 ∂κ < 1 := by
     rw [heq]
     simpa using (ENNReal.toReal_lt_toReal (ne_top_of_lt (hA.trans ENNReal.one_lt_top))
@@ -1638,7 +1732,6 @@ private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     simp only [isMaxOn_iff]
     refine forall₂_congr fun c' hc' => ?_
     rw [hE c' hc', hE c hc]
-
   · -- the log growth of a constant behavior follows its time-averaged expected log fitness
     have hgrowth : ∀ c ∈ Icc (0 : ℝ) 1, ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ ω ∂P,
         (∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) ∧
@@ -1722,8 +1815,66 @@ end Parts
 
 /-! ### The theorem -/
 
-/-- DRAFT -/
-theorem growthOptimal_behavior_selected
+/-- **Lo–Zhang selection of growth-optimal behavior in the binary choice model.** Let `T` be an
+ergodic map of a probability space `(X, μX)`, the state process, and `ν` a probability measure on a
+space `A`, the law of each generation's noise. Generation `t` has the state `T^[t] x` and the noise
+`ω t`, for `(x, ω)` drawn from `μX ⊗ ν^ℕ`, so the states are stationary and ergodic, and the
+offspring numbers `xa (T^[t] x, ω t)` of action `a` and `xb (T^[t] x, ω t)` of action `b`, shared
+by the whole generation, are i.i.d. over generations given the states. Let `S : X → 𝒮`,
+`xa, xb : X × A → ℝ` be measurable, with `xa` and `xb` positive `μX ⊗ ν`-almost everywhere and with
+integrable logarithms; individuals of generation `t` observe the information `S (T^[t] x)`. A
+behavior is a measurable `f : 𝒮 → ℝ` with values in `[0, 1]`; its growth rate `α(f)` is
+`growthRate` under `μX ⊗ ν`, and `n^f_N` is its `lineageSize` after `N` generations from `n₀`
+individuals. Write `κ s` for the conditional law `condDistrib` of `(xa, xb)` given the information
+`s`, under `μX ⊗ ν`. Then:
+
+* **Growth rate.** For every behavior `f` and `n₀ > 0`, almost surely `(1 / N) log n^f_N → α(f)`.
+* **Selection.** For finitely many behaviors `F i`, with initial sizes `n₀ i > 0`, if
+  `α(F i) < α(F i₀)` for every `i ≠ i₀`, then almost surely the share
+  `n^{F i₀}_N / ∑ i, n^{F i}_N` of `F i₀` tends to `1`.
+* **Conditional maximization.** A behavior `f` maximizes `α` over all behaviors exactly when, for
+  `μX.map S`-almost every `s`, `f s` maximizes `expectedLogFitness (κ s)` over `[0, 1]`; and a
+  behavior maximizing `α` exists.
+* **Explicit choices.** For `μX.map S`-almost every `s`, the maximizers of
+  `expectedLogFitness (κ s)` over `[0, 1]` form the nonempty set `growthOptimalChoices (κ s)`,
+  which has at most one point when `κ s {y | y.1 ≠ y.2} ≠ 0`; and `E[x_b / x_a | s] < 1` and
+  `E[x_a / x_b | s] < 1`, the lower integrals against `κ s`, never hold together.
+* **No information.** The maximizers of `α` over the constant behaviors form the set
+  `growthOptimalChoices` of the law of `(xa, xb)` under `μX ⊗ ν`; and if `S` is constant, equal to
+  `s₀`, a behavior `f` maximizes `α` exactly when `f s₀` lies in this set.
+* **Probability matching.** Let `E` be a measurable set of states, `p = μX.real E` and `c > 0`, and
+  let the offspring numbers in generation `t` be `x_a = c` and `x_b = 0` if `T^[t] x ∈ E`, and
+  `x_a = 0` and `x_b = c` otherwise. For a constant behavior `f ∈ [0, 1]` with `0 < f` if `0 < p`
+  and `f < 1` if `p < 1`, and `n₀ > 0`, almost surely
+  `(1 / N) log n^f_N → p log (f c) + (1 - p) log ((1 - f) c)`; if `f = 0` and `0 < p`, or `f = 1`
+  and `p < 1`, the lineage is almost surely `0` from some generation on; and among the former
+  behaviors, `f = p` alone has the largest limit.
+* **Independent generations.** Let `ya t` and `yb t` be the offspring numbers of generation `t` on
+  a probability space, measurable and positive almost surely, with `log (ya t)` and `log (yb t)`
+  square-integrable. For `N ≥ 1`, the time-averaged law `ν_N` is the average over `t < N` of the
+  laws of `(ya t, yb t)`, and its lower integrals are the time averages of the generations' ones.
+  The constant behaviors `c ∈ [0, 1]` maximizing the time-averaged expected log fitness
+  `(1 / N) ∑_{t < N} E[log (c ya t + (1 - c) yb t)]` form the nonempty set
+  `growthOptimalChoices ν_N`. If moreover the generations are independent and the second moments
+  of `log (ya t)` and `log (yb t)` are at most one constant `C`, then for every constant behavior
+  `c` and `n₀ > 0`, almost surely `(1 / N) log n^c_N` minus the time-averaged expected log fitness
+  of `c` tends to `0`; and if from some `N` on the time-averaged expected log fitness of `c'` is at
+  least `δ > 0` below that of `c`, then almost surely `n^{c'}_N / n^c_N → 0`, for any initial sizes
+  `n₀' > 0` of `c'` and `n₀ > 0` of `c`.
+
+Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
+iScience 24(8) (2021), 102853: the growth rate and the selection of the behavior with the largest
+growth rate, equation (1) and the paragraph after it, and STAR Methods, Assumptions 1–4 and
+equations (10)–(13); the conditional maximization and the explicit choices, equations (2) and (3)
+and STAR Methods, Proposition 2 and equations (17)–(20); the constant behavior, STAR Methods,
+Proposition 1 and equations (14)–(16); probability matching, the river–plateau example after
+Proposition 1; independent generations, STAR Methods, Proposition 3 and equations (23)–(28), which
+assume α-mixing states and limits of the time averages, stated here for independent generations,
+time averages over each horizon `N` and a uniform bound on the second moments. Derived here: the
+existence of a growth-optimal behavior, the nonemptiness and uniqueness of the explicit choices and
+the exclusion of the first and third cases, and the extinction of the choices `0` and `1` in the
+river–plateau example. -/
+theorem lo_zhang_growth_optimal_behavior
     {X A 𝒮 : Type*} [MeasurableSpace X] [MeasurableSpace A] [MeasurableSpace 𝒮]
     {μX : Measure X} [IsProbabilityMeasure μX] {T : X → X} (hT : Ergodic T μX)
     (ν : Measure A) [IsProbabilityMeasure ν] {S : X → 𝒮} (hS : Measurable S)
