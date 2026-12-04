@@ -112,9 +112,9 @@ private theorem exists_extension {V A ι : Type*} [MeasurableSpace V] [Measurabl
         simpa only [u, d, h₀, sub_zero] using hFu x d (Finset.mem_insert_self d s)⟩
   exact ⟨N, fun i => congrArg Prod.snd (hFe i)⟩
 
-/-- For mechanisms on the product of two finite sets of values, with independent probability
-laws on them, the optimal revenue is at most twice the separate revenue of the two laws pushed
-forward to `ℝ≥0`. -/
+/-- For finite sets `s` and `t` of values and probability laws `μ` on `s` and `ν` on `t`, the
+optimal revenue under `μ.prod ν` over mechanisms on `s × t`, which are IC and IR only on those
+reports, is at most twice the separate revenue of the pushforwards of `μ` and `ν` to `ℝ≥0`. -/
 theorem finite_optimalRevenue_prod_le_two_separateRevenue (s t : Finset ℝ≥0)
     (μ : Measure ↥s) (ν : Measure ↥t) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     MeasurableSellingMechanism.optimalRevenue
@@ -146,7 +146,9 @@ theorem finite_optimalRevenue_prod_le_two_separateRevenue (s t : Finset ℝ≥0)
     M.positiveRevenue ((μ.map Subtype.val).prod (ν.map Subtype.val))) N).trans
       (optimalRevenue_prod_le_two_separateRevenue _ _)
 
-/-- The finite-support bound for the supremum of signed expected payments. -/
+/-- For finite sets `s` and `t` of values and probability laws `μ` on `s` and `ν` on `t`, the
+supremum of signed expected revenues under `μ.prod ν` of mechanisms on `s × t` is at most
+twice the separate revenue of the pushforwards of `μ` and `ν` to `ℝ≥0`. -/
 theorem finite_iSup_expectedRevenue_prod_le_two_separateRevenue (s t : Finset ℝ≥0)
     (μ : Measure ↥s) (ν : Measure ↥t) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     (⨆ M : MeasurableSellingMechanism (fun (z : ↥s × ↥t) => twoGoodValue (z.1, z.2)),

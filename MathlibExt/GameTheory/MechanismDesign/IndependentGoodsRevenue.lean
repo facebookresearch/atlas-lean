@@ -133,8 +133,8 @@ private theorem firstRegion_le (M : MeasurableSellingMechanism twoGoodValue) (μ
   rw [scalar_optimalRevenue_eq_monopolyRevenue] at h
   exact h.trans (add_le_add le_rfl (le_iSup (postedRevenue μ) y))
 
-/-- Under independent probability laws, the positive-part revenue of every measurable
-two-good mechanism is at most twice the sum of the two monopoly revenues. -/
+/-- For probability laws `μ` and `ν` on `ℝ≥0`, the positive-part revenue of every measurable
+two-good mechanism under `μ.prod ν` is at most `2 * (monopolyRevenue μ + monopolyRevenue ν)`. -/
 theorem positiveRevenue_prod_le (M : MeasurableSellingMechanism twoGoodValue) (μ ν : Measure ℝ≥0)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     M.positiveRevenue (μ.prod ν) ≤ 2 * (monopolyRevenue μ + monopolyRevenue ν) := by
@@ -165,8 +165,8 @@ theorem positiveRevenue_prod_le (M : MeasurableSellingMechanism twoGoodValue) (�
       add_le_add h₁ h₂
     _ = _ := by rw [two_mul, add_add_add_comm]
 
-/-- For independent nonnegative values and one additive buyer, optimal two-good revenue is at
-most twice the sum of the scalar monopoly revenues. This is the monopoly-price form of
+/-- For probability laws `μ` and `ν` on `ℝ≥0`, the optimal two-good revenue under `μ.prod ν`
+is at most `2 * (monopolyRevenue μ + monopolyRevenue ν)`: the monopoly-price form of
 `optimalRevenue_prod_le_two_mul_add_optimalRevenue`. -/
 theorem optimalRevenue_prod_le (μ ν : Measure ℝ≥0) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] :
@@ -174,9 +174,10 @@ theorem optimalRevenue_prod_le (μ ν : Measure ℝ≥0) [IsProbabilityMeasure �
       2 * (monopolyRevenue μ + monopolyRevenue ν) :=
   iSup_le fun M => positiveRevenue_prod_le M μ ν
 
-/-- **Hart–Nisan, Theorem 1.** For one additive buyer whose two item values are independent,
-the optimal two-good revenue is at most twice the sum of the optimal one-good revenues. Optima
-are over measurable direct mechanisms (`MeasurableSellingMechanism`). -/
+/-- **Hart–Nisan, Theorem 1.** For probability laws `μ` and `ν` on `ℝ≥0`, the optimal revenue
+from one additive buyer with values distributed as `μ.prod ν` is at most twice the sum of the
+optimal one-good revenues under `μ` and `ν`. Optima are over measurable direct mechanisms
+(`MeasurableSellingMechanism`). -/
 theorem optimalRevenue_prod_le_two_mul_add_optimalRevenue (μ ν : Measure ℝ≥0)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     MeasurableSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤
@@ -207,8 +208,8 @@ noncomputable def separatePrices (s t : ℝ≥0) : MeasurableSellingMechanism tw
     simp only [twoGoodValue]
     linarith
 
-/-- For each pair of item prices, the corresponding mechanism earns the sum of the two
-posted-price revenues. -/
+/-- For probability laws `μ` and `ν` on `ℝ≥0`, the mechanism with prices `s` and `t` earns
+`postedRevenue μ s + postedRevenue ν t` under `μ.prod ν`. -/
 theorem separatePrices_positiveRevenue (μ ν : Measure ℝ≥0) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (s t : ℝ≥0) :
     (separatePrices s t).positiveRevenue (μ.prod ν) = postedRevenue μ s + postedRevenue ν t := by
@@ -230,11 +231,13 @@ theorem separatePrices_positiveRevenue (μ ν : Measure ℝ≥0) [IsProbabilityM
   simp only [lintegral_const, measure_univ, mul_one]
   exact congrArg₂ (· + ·) (postedPrice_positiveRevenue μ s) (postedPrice_positiveRevenue ν t)
 
-/-- Separate revenue is the supremum of the revenues of separately posted nonnegative prices. -/
+/-- Separate revenue: the supremum, over pairs of prices, of the positive-part revenue of
+`separatePrices` under `μ.prod ν`. -/
 noncomputable def separateRevenue (μ ν : Measure ℝ≥0) : ℝ≥0∞ :=
   ⨆ p : ℝ≥0 × ℝ≥0, (separatePrices p.1 p.2).positiveRevenue (μ.prod ν)
 
-/-- Under probability laws, separate revenue is the sum of the two monopoly revenues. -/
+/-- For probability laws `μ` and `ν` on `ℝ≥0`, `separateRevenue μ ν` is
+`monopolyRevenue μ + monopolyRevenue ν`. -/
 theorem separateRevenue_eq_add (μ ν : Measure ℝ≥0) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] : separateRevenue μ ν = monopolyRevenue μ + monopolyRevenue ν := by
   simp only [separateRevenue, separatePrices_positiveRevenue]
@@ -248,8 +251,8 @@ theorem separateRevenue_eq_add (μ ν : Measure ℝ≥0) [IsProbabilityMeasure �
   symm
   exact ENNReal.iSup_add_iSup (fun p q => ⟨(p.1, q.2), le_rfl⟩)
 
-/-- **Hart–Nisan inequality:** separate selling guarantees at least half of the optimum for
-one additive buyer with two independent nonnegative values. -/
+/-- **Hart–Nisan inequality.** For probability laws `μ` and `ν` on `ℝ≥0`, the optimal two-good
+revenue under `μ.prod ν` is at most twice the separate revenue. -/
 theorem optimalRevenue_prod_le_two_separateRevenue (μ ν : Measure ℝ≥0)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     MeasurableSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤
@@ -257,14 +260,16 @@ theorem optimalRevenue_prod_le_two_separateRevenue (μ ν : Measure ℝ≥0)
   rw [separateRevenue_eq_add]
   exact optimalRevenue_prod_le μ ν
 
-/-- Separate prices are among the admissible mechanisms. -/
+/-- For any measures `μ` and `ν` on `ℝ≥0`, separate revenue is at most the optimal two-good
+revenue under `μ.prod ν`. -/
 theorem separateRevenue_le_optimalRevenue (μ ν : Measure ℝ≥0) :
     separateRevenue μ ν ≤ MeasurableSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) :=
   iSup_le fun p => le_iSup
     (fun M : MeasurableSellingMechanism twoGoodValue => M.positiveRevenue (μ.prod ν))
     (separatePrices p.1 p.2)
 
-/-- The Hart–Nisan inequality for the supremum of signed expected payments. -/
+/-- For probability laws `μ` and `ν` on `ℝ≥0`, the supremum of signed expected revenues of
+measurable two-good mechanisms under `μ.prod ν` is at most twice the separate revenue. -/
 theorem iSup_expectedRevenue_prod_le_two_separateRevenue (μ ν : Measure ℝ≥0)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     (⨆ M : MeasurableSellingMechanism twoGoodValue, M.expectedRevenue (μ.prod ν)) ≤
