@@ -30,7 +30,7 @@ namespace MetaMathlibExt.RankinBoundNebentypus
 
 variable {N : ℕ} {k : ℤ}
 
--- `ε(d)` has absolute value `1` for `γ ∈ Γ₀(N)` with lower right entry `d`.
+/-- `ε(d)` has absolute value `1` for `γ ∈ Γ₀(N)` with lower right entry `d`. -/
 theorem norm_eps_eq_one (ε : DirichletCharacter ℂ N) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
     ‖ε ((γ 1 1 : ℤ) : ZMod N)‖ = 1 := by
   have hc : ((γ 1 0 : ℤ) : ZMod N) = 0 := (Gamma0_mem).1 hγ
@@ -44,7 +44,7 @@ theorem norm_eps_eq_one (ε : DirichletCharacter ℂ N) {γ : SL(2, ℤ)} (hγ :
   have := DirichletCharacter.unit_norm_eq_one ε hu.unit
   rwa [IsUnit.unit_spec] at this
 
--- A form of type `(k, ε)` has `f(z) conj(f(z)) yᵏ` invariant under `Γ₀(N)`.
+/-- A form of type `(k, ε)` has `f(z) conj(f(z)) yᵏ` invariant under `Γ₀(N)`. -/
 theorem rankinInvariant_of_hasNebentypus {ε : DirichletCharacter ℂ N}
     {f : ModularForm (Gamma1 N) k} (hf : ModularForm.HasNebentypus ε f) {g : ℍ → ℂ}
     (hg : g = ⇑f) : RankinGamma1.RankinInvariant N k g g := by
@@ -70,7 +70,7 @@ theorem rankinInvariant_of_hasNebentypus {ε : DirichletCharacter ℂ N}
       (D ^ k * (starRingEnd ℂ) D ^ k) * (f z * (starRingEnd ℂ) (f z) * ((z.im : ℝ) : ℂ) ^ k) /
       (Complex.normSq D : ℂ) ^ k by ring, he, hmul, one_mul, mul_div_cancel_left₀ _ hnk]
 
--- `L(χ₀, x)` for the principal character, at real `x > 1`, is a real number `≥ 1`.
+/-- `L(χ₀, x)` for the principal character, at real `x > 1`, is a real number `≥ 1`. -/
 theorem exists_LSeries_one_eq [NeZero N] {x : ℝ} (hx : 1 < x) :
     ∃ Z : ℝ, 1 ≤ Z ∧ LSeries (fun n => (1 : DirichletCharacter ℂ N) n) x = Z := by
   classical
@@ -104,9 +104,9 @@ theorem exists_LSeries_one_eq [NeZero N] {x : ℝ} (hx : 1 < x) :
 
 variable [NeZero N]
 
--- **The Rankin–Selberg bound.** For a cusp form `g` on `Γ₁(N)` of weight `k ≥ 1` with
--- `g ḡ yᵏ` invariant under `Γ₀(N)`, `∑ |c_n|² n^{-σ}` converges for `σ > k` and is at most
--- `C/(σ - k)` for `k < σ ≤ k + 1`.
+/-- **The Rankin–Selberg bound.** For a cusp form `g` on `Γ₁(N)` of weight `k ≥ 1` with
+`g ḡ yᵏ` invariant under `Γ₀(N)`, `∑ |c_n|² n^{-σ}` converges for `σ > k` and is at most
+`C/(σ - k)` for `k < σ ≤ k + 1`. -/
 theorem rankinSelberg_bound (hk : 1 ≤ k) (g : CuspForm (Gamma1 N) k)
     (hinv : RankinGamma1.RankinInvariant N k g g) :
     (∀ σ : ℝ, (k : ℝ) < σ → Summable fun n : ℕ => ‖qCoeff g n‖ ^ 2 * (n : ℝ) ^ (-σ)) ∧
@@ -181,7 +181,7 @@ theorem rankinSelberg_bound (hk : 1 ≤ k) (g : CuspForm (Gamma1 N) k)
   rw [hσk, le_div_iff₀ (by linarith)]
   nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hZ1) hS0) (by linarith : (0 : ℝ) ≤ t - 1)]
 
--- A nonzero cusp form on `Γ₁(N)` has a nonzero `q`-coefficient of positive index.
+/-- A nonzero cusp form on `Γ₁(N)` has a nonzero `q`-coefficient of positive index. -/
 theorem exists_qCoeff_ne_zero {k : ℤ} (g : CuspForm (Gamma1 N) k) (hg : (⇑g : ℍ → ℂ) ≠ 0) :
     ∃ n : ℕ, n ≠ 0 ∧ qCoeff g n ≠ 0 := by
   have h1 : (1 : ℝ) ∈ ((Gamma1 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
@@ -242,7 +242,7 @@ theorem rankin_bound_of_hasNebentypus {k : ℕ} (hk : 1 ≤ k) (ε : DirichletCh
   exact RankinPrimeBound.prime_sum_bound hk (b := fun p => ε (p : ZMod N) * (p : ℂ) ^ (k - 1))
     (c := qCoeff f) ha hb hn₀ hc₀ hsum ⟨C, hC⟩
 
--- `Rankin511` holds: Rankin's bound in weight one, with the convergence of its series.
+/-- `Rankin511` holds: Rankin's bound in weight one, with the convergence of its series. -/
 theorem rankin511 : IrreducibilityWeightOne.Rankin511 := by
   intro N _ ε f hcusp hf0 hfε a ha
   obtain ⟨h1, C, hC⟩ := rankin_bound_of_hasNebentypus (k := 1) le_rfl ε f hcusp hf0 hfε a
