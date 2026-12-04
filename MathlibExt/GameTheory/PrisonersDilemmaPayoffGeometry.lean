@@ -25,9 +25,10 @@ against any mixed strategy of the opponent, defecting earns at least `P`. Mutual
 ## Convention
 
 `StrategicGame.minmaxPayoff` is the convention of `MathlibExt.GameTheory.PayoffGeometry`: the
-opponent mixes and the player best-responds. It is not the deterministic-punishment minmax of
-Osborne and Rubinstein §8.5 (`StrategicGame.pureMinmaxPayoff`), although for every payoff table
-with `S ≤ P ≤ T` both equal `P`.
+opponent mixes and the player best-responds (the minimax value of Fudenberg and Maskin, 1986).
+It is not the deterministic-punishment minmax of Osborne and Rubinstein §8.5
+(`StrategicGame.pureMinmaxPayoff`), although for every payoff table with `S ≤ P ≤ T` both
+equal `P`.
 
 ## Main results
 
