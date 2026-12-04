@@ -55,8 +55,7 @@ variable {G H F}
 
 attribute [reassoc] counit_app comultiplication_app
 
-/-- Transport `(A,a)` to `(F A, F(a) ≫ λ_A)`; its counit and coassociativity
-laws follow from the comparison laws and those of `A`. -/
+/-- Transport of the coalgebra `(A,a)` to `(F A, F(a) ≫ λ_A)`. -/
 def liftObj (M : CoEMBaseChange G H F) (A : G.Coalgebra) : H.Coalgebra where
   A := F.obj A.A
   a := F.map A.a ≫ M.comparison.app A.A
@@ -85,8 +84,7 @@ def liftMap (M : CoEMBaseChange G H F) {A B : G.Coalgebra} (f : A ⟶ B) :
     rw [Category.assoc, ← hnat, ← F.map_comp_assoc, f.h,
       F.map_comp, Category.assoc]
 
-/-- Coalgebra transport sends `(A,a)` to `(F A,F(a) ≫ λ_A)` and `f` to `F(f)`.
-It preserves identities and composition by the corresponding laws of `F`. -/
+/-- Coalgebra transport sends `(A,a)` to `(F A,F(a) ≫ λ_A)` and `f` to `F(f)`. -/
 def lift (M : CoEMBaseChange G H F) : G.Coalgebra ⥤ H.Coalgebra where
   obj := M.liftObj
   map := M.liftMap
@@ -122,8 +120,7 @@ def liftIdIso (G : Comonad C) : (id G).lift ≅ 𝟭 G.Coalgebra :=
 variable {E : Type u₃} [Category.{v₃} E]
 variable {K : Comonad E} {Q : D ⥤ E}
 
-/-- Compose comparisons with component `Q(λ_X) ≫ ν_(F X)` and carrier `F ⋙ Q`.
-The counit and comultiplication equations follow from those of the two comparisons. -/
+/-- The composite comparison has carrier `F ⋙ Q` and component `Q(λ_X) ≫ ν_(F X)`. -/
 def comp (M : CoEMBaseChange G H F) (N : CoEMBaseChange H K Q) :
     CoEMBaseChange G K (F ⋙ Q) where
   comparison :=
@@ -231,8 +228,7 @@ def hcomp (α : TwoCell M₁ M₂) (β : TwoCell N₁ N₂) :
     rw [← hnat, ← Q₂.map_comp_assoc, α.compatibility_app, Q₂.map_comp]
     simp only [Category.assoc]
 
-/-- A compatible transformation lifts with component carrier map `α_(A.A)`.
-Its coalgebra square is the compatibility square composed with the naturality square at `A.a`. -/
+/-- A compatible transformation lifts with carrier component `α_(A.A)` at `A`. -/
 def lift (α : TwoCell M N) : M.lift ⟶ N.lift where
   app A :=
     { f := α.carrier.app A.A
@@ -284,8 +280,8 @@ end TwoCell
 
 /-- Given `adj : F ⊣ Q`, the lifts are adjoint if its unit and counit are compatible squares:
 `G(η_X) = η_(G X) ≫ (M.comp N).λ_X` and
-`(N.comp M).λ_Y ≫ H(ε_Y) = ε_(H Y)`. The lifted unit and counit have those carrier components,
-and both triangle identities are inherited from `adj`. -/
+`(N.comp M).λ_Y ≫ H(ε_Y) = ε_(H Y)`. The lifted unit and counit have carrier
+components `η_A` and `ε_B`. -/
 def liftAdjunction {Q : D ⥤ C} (M : CoEMBaseChange G H F) (N : CoEMBaseChange H G Q)
     (adj : F ⊣ Q)
     (unitCompatibility : ∀ X,
@@ -359,8 +355,7 @@ def id (G : Comonad C) : StrongCoEMBaseChange G G (𝟭 C) where
       infer_instance
     exact NatIso.isIso_of_isIso_app _
 
-/-- Strong comparisons compose with carrier component `Q(λ_X) ≫ ν_(F X)`;
-the inherited invertibility proves invertibility of this composite. -/
+/-- Strong comparisons compose with carrier component `Q(λ_X) ≫ ν_(F X)`. -/
 def comp {E : Type u₃} [Category.{v₃} E] {K : Comonad E} {Q : D ⥤ E}
     (M : StrongCoEMBaseChange G H F) (N : StrongCoEMBaseChange H K Q) :
     StrongCoEMBaseChange G K (F ⋙ Q) where

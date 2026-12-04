@@ -35,8 +35,9 @@ universe v₁ v₂ v₃ v₄ v₅ v₆ u₁ u₂ u₃ u₄ u₅ u₆
 variable {C : Type u₁} [Category.{v₁} C]
 variable {D : Type u₂} [Category.{v₂} D]
 
-/-- A copresentation of `U : D ⥤ C` consists of a comonad `G : Comonad C`,
+/-- A copresentation of `U : D ⥤ C` specifies a comonad `G : Comonad C`,
 an equivalence `e : D ≌ G.Coalgebra`, and a natural isomorphism `e.functor ⋙ G.forget ≅ U`.
+Unlike comonadicity alone, this datum retains that particular comonad and equivalence.
 The equivalence includes its inverse, unit, counit, and triangle identities. -/
 structure EilenbergMooreCopresentation (U : D ⥤ C) where
   /-- The comonad on the carrier category. -/
@@ -64,8 +65,7 @@ def adjunction (P : EilenbergMooreCopresentation U) : U ⊣ P.cofree :=
 theorem isLeftAdjoint (P : EilenbergMooreCopresentation U) : U.IsLeftAdjoint :=
   P.adjunction.isLeftAdjoint
 
-/-- The carrier functor of an explicit copresentation is faithful, transported along
-`P.forgetIso` from the faithful equivalence and the coalgebra forgetful functor. -/
+/-- The carrier functor of an explicit copresentation is faithful. -/
 theorem faithful (P : EilenbergMooreCopresentation U) : U.Faithful := by
   let : P.equivalence.functor.IsEquivalence := P.equivalence.isEquivalence_functor
   exact Functor.Faithful.of_iso P.forgetIso
@@ -75,9 +75,14 @@ theorem reflectsIsomorphisms (P : EilenbergMooreCopresentation U) : U.ReflectsIs
   let : P.equivalence.functor.IsEquivalence := P.equivalence.isEquivalence_functor
   exact reflectsIsomorphisms_of_iso P.forgetIso
 
-/-- Carrier-cosplitness is invariant under a natural isomorphism `F ≅ G`: the split
-injection `ι` becomes `ι ≫ α.inv.app X`, and its two retractions are conjugated by `α`. -/
-theorem isCosplitPairOfIso {F G : D ⥤ C} (α : F ≅ G)
+end EilenbergMooreCopresentation
+
+namespace Functor
+
+/-- If `α : F ≅ G` and the images of `f,g` under `G` have a split equalizer, then their
+images under `F` have one. Its injection is `ι ≫ α.inv.app X`, its left retraction is
+`α.hom.app X ≫ r`, and its right retraction is `α.hom.app Y ≫ s ≫ α.inv.app X`. -/
+theorem isCosplitPair_of_iso {F G : D ⥤ C} (α : F ≅ G)
     {X Y : D} (f g : X ⟶ Y) [G.IsCosplitPair f g] : F.IsCosplitPair f g := by
   let ι := HasSplitEqualizer.equalizerι (G.map f) (G.map g)
   let q := HasSplitEqualizer.isSplitEqualizer (G.map f) (G.map g)
@@ -107,6 +112,12 @@ theorem isCosplitPairOfIso {F G : D ⥤ C} (α : F ≅ G)
     simp only [Category.assoc]
     rw [reassoc_of% q.top_rightRetraction]
 
+end Functor
+
+namespace EilenbergMooreCopresentation
+
+variable {U : D ⥤ C}
+
 /-- For independently sized categories and a copresentation `P` of `U`, `U` creates
 an equalizer of any `f,g` whose images under `U` have a split equalizer. -/
 @[implicit_reducible]
@@ -115,7 +126,7 @@ def createsCosplitEqualizer (P : EilenbergMooreCopresentation U)
     CreatesLimit (parallelPair f g) U := by
   letI : P.equivalence.functor.IsEquivalence := P.equivalence.isEquivalence_functor
   letI : (P.equivalence.functor ⋙ P.comonad.forget).IsCosplitPair f g :=
-    isCosplitPairOfIso P.forgetIso f g
+    Functor.isCosplitPair_of_iso P.forgetIso f g
   letI : P.comonad.forget.IsCosplitPair
       (P.equivalence.functor.map f) (P.equivalence.functor.map g) := by
     change (P.equivalence.functor ⋙ P.comonad.forget).IsCosplitPair f g
@@ -203,8 +214,7 @@ def carrierIso (R : StrongBaseChange P Q F H) : H ⋙ V ≅ U ⋙ F :=
     (Functor.associator H Q.equivalence.functor Q.comonad.forget).symm ≪≫
     Functor.isoWhiskerRight R.liftIso Q.comonad.forget ≪≫
     Functor.associator P.equivalence.functor R.comonadComparison.lift Q.comonad.forget ≪≫
-    Functor.isoWhiskerLeft P.equivalence.functor
-      (eqToIso R.comonadComparison.lift_comp_forget) ≪≫
+    Functor.isoWhiskerLeft P.equivalence.functor (Iso.refl _) ≪≫
     (Functor.associator P.equivalence.functor P.comonad.forget F).symm ≪≫
     Functor.isoWhiskerRight P.forgetIso F
 

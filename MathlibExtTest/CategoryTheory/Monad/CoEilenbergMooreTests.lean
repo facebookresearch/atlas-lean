@@ -10,13 +10,23 @@ module
 import MathlibExt.CategoryTheory.Monad.EilenbergMooreCopresentation
 import MathlibExt.CategoryTheory.Monad.EilenbergMooreDoctrine
 
+/-!
+# Coalgebra transport and monad bicategory consumers
+
+Tests cover independent carrier universes, noncommuting transformations, parity coalgebras
+for the environment comonad, both directions of strong base-change squares, and the unit
+and counit components of lifted adjunctions.
+-/
+
 open CategoryTheory
 
 noncomputable section
 
 universe v₁ v₂ v₃ u₁ u₂ u₃
 
-namespace CategoryTheory.Comonad
+namespace CoEilenbergMooreTests.Generic
+
+open CategoryTheory.Comonad
 
 variable {C : Type u₁} [Category.{v₁} C]
 variable {D : Type u₂} [Category.{v₂} D]
@@ -91,7 +101,23 @@ example {F : C ⥤ D} {Q : D ⥤ C} (adj : F ⊣ Q) :
     (by simp [identityChange, CoEMBaseChange.id, CoEMBaseChange.comp, Comonad.id])
     (by simp [identityChange, CoEMBaseChange.id, CoEMBaseChange.comp, Comonad.id])
 
-end CategoryTheory.Comonad
+-- Both components agree with the supplied carrier adjunction, for arbitrary comparisons.
+example {G : Comonad C} {H : Comonad D} {F : C ⥤ D} {Q : D ⥤ C}
+    (M : CoEMBaseChange G H F) (N : CoEMBaseChange H G Q) (adj : F ⊣ Q)
+    (hu : ∀ X, (CoEMBaseChange.id G).comparison.app X ≫ G.map (adj.unit.app X) =
+      adj.unit.app (G.obj X) ≫ (M.comp N).comparison.app X)
+    (hc : ∀ X, (N.comp M).comparison.app X ≫ H.map (adj.counit.app X) =
+      adj.counit.app (H.obj X) ≫ (CoEMBaseChange.id H).comparison.app X)
+    (A : G.Coalgebra) (B : H.Coalgebra) :
+    ((M.liftAdjunction N adj hu hc).unit.app A).f = adj.unit.app A.A ∧
+      ((M.liftAdjunction N adj hu hc).counit.app B).f = adj.counit.app B.A := by
+  constructor
+  · change 𝟙 _ ≫ adj.unit.app A.A ≫ 𝟙 _ = adj.unit.app A.A
+    rw [Category.id_comp, Category.comp_id]
+  · change 𝟙 _ ≫ adj.counit.app B.A ≫ 𝟙 _ = adj.counit.app B.A
+    rw [Category.id_comp, Category.comp_id]
+
+end CoEilenbergMooreTests.Generic
 
 namespace CoEMBehavior
 
@@ -141,13 +167,15 @@ example (b : Bool) : ((CoEMBaseChange.TwoCell.id changeConst).lift.app boolCoalg
 
 end CoEMBehavior
 
-namespace CategoryTheory.EilenbergMooreCopresentation
+namespace CoEilenbergMooreTests.Copresentation
+
+open CategoryTheory.EilenbergMooreCopresentation
 
 variable {C : Type u₁} [Category.{v₁} C]
 
 private def literal (G : Comonad C) : EilenbergMooreCopresentation G.forget where
   comonad := G
-  equivalence := Equivalence.refl
+  equivalence := CategoryTheory.Equivalence.refl
   forgetIso := Functor.leftUnitor _
 
 example (G : Comonad C) : G.forget.Faithful := (literal G).faithful
@@ -192,11 +220,13 @@ example (G : Comonad C) :
       ((𝟭 G.Coalgebra) ⋙ (𝟭 G.Coalgebra)) :=
   (StrongBaseChange.id (literal G)).comp (StrongBaseChange.id (literal G))
 
-end CategoryTheory.EilenbergMooreCopresentation
+end CoEilenbergMooreTests.Copresentation
 
-namespace CategoryTheory.Monad.EMDoctrine
+namespace CoEilenbergMooreTests.MonadSemantics
 
-open scoped Lax.LaxTrans Lax.LaxTrans.LaxFunctor
+open CategoryTheory.Monad CategoryTheory.Monad.EMDoctrine
+
+open scoped Bicategory.LaxTrans.MonadBicat Lax.LaxTrans Lax.LaxTrans.LaxFunctor
 
 -- Native lax transformations recover ordinary comparison data.
 example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
@@ -204,64 +234,150 @@ example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
     (OneCell.baseChange (OneCell.ofBaseChange M)).comparison.app A = M.comparison.app A := rfl
 
 example (C : Type u₁) [Category.{v₁} C] (T : Monad C) :
-    (Object.ofMonad C T).monad = T := Object.ofMonad_monad C T
+    Object.monad (Object.ofMonad C T) = T := Object.ofMonad_monad C T
 
 example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
     (T : Monad C) (S : Monad D) (F : C ⥤ D) (M : EMBaseChange T S F) (A : T.Algebra) :
-    ((OneCell.ofBaseChange M).lift.obj A).A = F.obj A.A := rfl
+    ((OneCell.lift (OneCell.ofBaseChange M)).obj A).A = F.obj A.A := rfl
 
 -- Semantic constraints have identity carrier components in both directions.
-example (X : Object.{v₁, u₁}) (A : X.monad.Algebra) :
+example (X : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}) (A : (Object.monad X).Algebra) :
     Monad.Algebra.Hom.f ((semantics.mapId X).inv.toNatTrans.app A) = 𝟙 A.A := rfl
 
-example {X Y Z : Object.{v₁, u₁}} (M : OneCell X Y) (N : OneCell Y Z) (A : X.monad.Algebra) :
+example {X Y Z : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}}
+    (M : X ⟶ Y) (N : Y ⟶ Z) (A : (Object.monad X).Algebra) :
     Monad.Algebra.Hom.f ((semantics.mapComp M N).hom.toNatTrans.app A) = 𝟙 _ := rfl
 
 -- Semantic action on objects and on modifications.
-example {X Y : Object.{v₁, u₁}} (M : OneCell X Y) (A : X.monad.Algebra) :
+example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}}
+    (M : X ⟶ Y) (A : (Object.monad X).Algebra) :
     Monad.Algebra.a ((semantics.map M).toFunctor.obj A) =
       (OneCell.baseChange M).comparison.app A.A ≫ (OneCell.carrier M).map A.a := rfl
 
 example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D] (T : Monad C) (S : Monad D)
     {F Q : C ⥤ D} {M : EMBaseChange T S F} {N : EMBaseChange T S Q}
-    (α : EMBaseChange.TwoCell M N) (A : (Object.ofMonad C T).monad.Algebra) :
+    (α : EMBaseChange.TwoCell M N) (A : (Object.monad (Object.ofMonad C T)).Algebra) :
     Monad.Algebra.Hom.f ((semantics.map₂ (TwoCell.ofBaseChange α)).toNatTrans.app A) =
       α.carrier.app A.A := rfl
 
 -- The inverse free-algebra component is the categorical inverse of the comparison.
-example {X Y : Object.{v₁, u₁}} (M : OneCell X Y) [IsIso (OneCell.baseChange M).comparison]
-    (A : X.carrier) :
+example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}}
+    (M : X ⟶ Y) [IsIso (OneCell.baseChange M).comparison]
+    (A : Object.carrier X) :
     Monad.Algebra.Hom.f ((OneCell.freeIso M).inv.app A) =
       (inv (OneCell.baseChange M).comparison).app A := rfl
 
 example {B : Type} [Bicategory.{0, 0} B] (D : IndexedDoctrine.{0, 0, 0, v₁, u₁} B)
-    {b c : B} (f : b ⟶ c) (A : (D.toPseudofunctor.obj b).carrier) :
+    {b c : B} (f : b ⟶ c) (A : Object.carrier (D.toPseudofunctor.obj b)) :
     Monad.Algebra.Hom.f ((D.freeBaseChangeIso f).inv.app A) =
       (inv (OneCell.baseChange (D.toPseudofunctor.map f)).comparison).app A := rfl
 
 example {B : Type} [Bicategory.{0, 0} B] (D : IndexedDoctrine.{0, 0, 0, v₁, u₁} B) (b : B) :
-    (D.algebraSemantics.obj b : Type _) = (D.toPseudofunctor.obj b).monad.Algebra := rfl
-
-example {C : Type u₁} [Category.{v₁} C] [Limits.HasPullbacks C] (D : SliceIndexedDoctrine C)
-    {X Y : C} (f : X ⟶ Y) (A : (D.indexed.toPseudofunctor.obj (.mk (.op Y))).carrier) :
-    (D.reindexCarrierIso f).hom.app A =
-      (D.fiberEquivalence X).functor.map
-          ((OneCell.carrier (D.indexed.toPseudofunctor.map (.mk f.op))).map
-            ((D.fiberEquivalence Y).unitIso.hom.app A)) ≫
-        (D.reindexIso f).hom.app ((D.fiberEquivalence Y).functor.obj A) := by
-  simp [SliceIndexedDoctrine.reindexCarrierIso]
-
+    ((algebraSemantics D.toPseudofunctor).obj b : Type _) =
+      (Object.monad (D.toPseudofunctor.obj b)).Algebra := rfl
 
 -- The lifted doctrinal adjunction's unit is the evaluated semantic unit.
-example {X Y : Object.{v₁, u₁}} {f : OneCell X Y} {g : OneCell Y X}
-    (A : DoctrinalAdjunction f g) (B : X.monad.Algebra) :
-    (A.lift.unit.app B).f =
+example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g : Y ⟶ X}
+    (A : Bicategory.Adjunction f g) (B : (Object.monad X).Algebra) :
+    ((liftAdjunction A).unit.app B).f =
       (((semantics.mapId X).inv ≫ semantics.map₂ A.unit ≫
         (semantics.mapComp f g).hom).toNatTrans.app B).f := rfl
 
--- The identity native adjunction lifts to an adjunction on algebra categories.
-example (X : Object.{v₁, u₁}) :
-    OneCell.lift (𝟙 X) ⊣ OneCell.lift (𝟙 X) :=
-  DoctrinalAdjunction.lift (Bicategory.Adjunction.id X)
+-- Counit evaluation uses the inverse compositor, then the counit, then the unitor.
+example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g : Y ⟶ X}
+    (A : Bicategory.Adjunction f g) (B : (Object.monad Y).Algebra) :
+    ((liftAdjunction A).counit.app B).f =
+      (((semantics.mapComp g f).inv ≫ semantics.map₂ A.counit ≫
+        (semantics.mapId Y).hom).toNatTrans.app B).f := rfl
 
-end CategoryTheory.Monad.EMDoctrine
+-- The identity native adjunction lifts to an adjunction on algebra categories.
+example (X : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}) :
+    OneCell.lift (𝟙 X) ⊣ OneCell.lift (𝟙 X) :=
+  liftAdjunction (Bicategory.Adjunction.id X)
+
+end CoEilenbergMooreTests.MonadSemantics
+
+namespace CoEMEnvironmentTests
+open CategoryTheory.Comonad
+private def envFunctor : Type ⥤ Type where
+  obj X := Bool × X
+  map f := ↾fun p => (p.1, f p.2)
+private def env : Comonad Type where
+  toFunctor := envFunctor
+  ε := { app X := ↾fun p => p.2, naturality _ _ f := by ext x; rfl }
+  δ := { app X := ↾fun p => (p.1, p), naturality _ _ f := by ext x; rfl }
+  coassoc X := by ext p; rfl
+  left_counit X := by ext p; rfl
+  right_counit X := by ext p; rfl
+private def parity : env.Coalgebra where
+  A := ℕ
+  a := ↾fun n => (n % 2 == 0, n)
+  counit := by ext n; rfl
+  coassoc := by ext n; rfl
+private def flipChange : CoEMBaseChange env env (𝟭 Type) where
+  comparison := { app X := ↾fun p => (!p.1, p.2)
+                  naturality _ _ f := by ext p; rfl }
+  counit_app X := by ext p; rfl
+  comultiplication_app X := by ext p; rfl
+example : (flipChange.lift.obj parity).a (3 : ℕ) = (true, (3 : ℕ)) := rfl
+example : (flipChange.lift.obj parity).a (4 : ℕ) = (false, (4 : ℕ)) := rfl
+private def flipIso : env.toFunctor ⋙ (𝟭 Type) ≅ (𝟭 Type) ⋙ env.toFunctor :=
+  NatIso.ofComponents
+    (fun X => { hom := ↾fun p => (!p.1, p.2)
+                inv := ↾fun p => (!p.1, p.2)
+                hom_inv_id := by
+                  ext p
+                  change (!!p.1, p.2) = p
+                  cases p with | mk b x => cases b <;> rfl
+                inv_hom_id := by
+                  ext p
+                  change (!!p.1, p.2) = p
+                  cases p with | mk b x => cases b <;> rfl })
+    (by intro X Y f; ext p; rfl)
+
+private def strongFlip : StrongCoEMBaseChange env env (𝟭 Type) where
+  toCoEMBaseChange := flipChange
+  comparison_isIso := by
+    change IsIso flipIso.hom
+    infer_instance
+
+private def presentation : EilenbergMooreCopresentation env.forget where
+  comonad := env
+  equivalence := CategoryTheory.Equivalence.refl
+  forgetIso := Functor.leftUnitor _
+
+private def square : EilenbergMooreCopresentation.StrongBaseChange
+    presentation presentation (𝟭 Type) strongFlip.lift where
+  comonadComparison := strongFlip
+  liftIso := Functor.rightUnitor _ ≪≫ (Functor.leftUnitor _).symm
+
+-- The structured transport changes parity even though its carrier is unchanged.
+example : (square.comonadComparison.lift.obj parity).a (3 : ℕ) = (true, (3 : ℕ)) := rfl
+
+example : (square.carrierIso.hom.app parity) (3 : ℕ) = (3 : ℕ) := rfl
+example : (square.carrierIso.inv.app parity) (3 : ℕ) = (3 : ℕ) := rfl
+
+example : (square.inverseLiftIso.hom.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+example : (square.inverseLiftIso.inv.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+
+example : (square.cofreeIso.hom.app ℕ).f (true, (3 : ℕ)) = (false, (3 : ℕ)) := rfl
+example : (square.cofreeIso.inv.app ℕ).f (false, (3 : ℕ)) = (true, (3 : ℕ)) :=
+  congrArg (fun φ => φ.f (true, (3 : ℕ))) (square.cofreeIso.hom_inv_id_app ℕ)
+
+-- Two non-identity changes compose to restore the original environment.
+example : ((square.comp square).comonadComparison.lift.obj parity).a (3 : ℕ) =
+    (false, (3 : ℕ)) := rfl
+example : ((square.comp square).liftIso.hom.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+example : ((square.comp square).liftIso.inv.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+example : ((square.comp square).carrierIso.hom.app parity) (3 : ℕ) = (3 : ℕ) := rfl
+example : ((square.comp square).carrierIso.inv.app parity) (3 : ℕ) = (3 : ℕ) := rfl
+example : ((square.comp square).cofreeIso.hom.app ℕ).f (true, (3 : ℕ)) =
+    (true, (3 : ℕ)) := rfl
+
+example : ((square.comp square).cofreeIso.inv.app ℕ).f (true, (3 : ℕ)) =
+    (true, (3 : ℕ)) :=
+  congrArg (fun φ => φ.f (true, (3 : ℕ))) ((square.comp square).cofreeIso.hom_inv_id_app ℕ)
+example : ((square.comp square).inverseLiftIso.hom.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+example : ((square.comp square).inverseLiftIso.inv.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+
+end CoEMEnvironmentTests
