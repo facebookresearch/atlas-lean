@@ -42,17 +42,17 @@ such as `ℝ^d`, for derivatives.
 * `eventually_clipTerm_ratio_eq_and_hasFDerivAt`: where one of the first two cases holds with
   strict inequality at `θ₀` and `θ ↦ r_t(θ)` is continuous at `θ₀`, the term is constant near
   `θ₀`, so its derivative at `θ₀` is zero.
-
-## Further results
-
-* `hasGradientAt_clipTerm_ratio`: the last result with the gradient, in a real Hilbert space such
-  as `ℝ^d`.
-* `ratio_self`: `r_t(θold) = 1` when `π_θold(a_t | s_t) ≠ 0`.
 * `ae_forall_pos_of_map_eq_compProd`: if each action `a_t` is drawn, given the state `s_t`, from
   the law with mass function or density `π_θold(· | s_t)` with respect to a reference measure
   (the counting measure on a finite set, or Lebesgue measure on `ℝ^m`), then almost surely
   `π_θold(a_t | s_t) > 0` for every `t`, since a mass function or a density vanishes only on a set
   of probability zero.
+
+## Further results
+
+* `hasGradientAt_clipTerm_ratio`: `eventually_clipTerm_ratio_eq_and_hasFDerivAt` with the
+  gradient, in a real Hilbert space such as `ℝ^d`.
+* `ratio_self`: `r_t(θold) = 1` when `π_θold(a_t | s_t) ≠ 0`.
 * `clippedSurrogate_le_conservativeSurrogate`, `clippedSurrogate_self`,
   `clippedSurrogate_eventuallyEq` and `hasFDerivAt_clippedSurrogate_iff`: each term is at most
   `r_t(θ) Â_t`, so `L^CLIP ≤ L^CPI`; when every `π_θold(a_t | s_t)` is nonzero, the two agree at
@@ -285,13 +285,24 @@ section Sampling
 
 variable [MeasurableSpace S] [MeasurableSpace A]
 
--- The setting's almost-sure event. Let `ν` be a reference measure on the actions (the counting
--- measure on a finite set, or Lebesgue measure on `ℝ^m`), `(x, b) ↦ π_θold(b | x)` jointly
--- measurable, and `κ` the policy at `θold` as a kernel, `κ x` having mass function or density
--- `π_θold(· | x)` with respect to `ν`. If, for each `t` of a countable batch, the measurable random
--- state and action `(s t, a t)` have as joint law a law `μ t` of states composed with `κ`, that is,
--- the action is drawn from `π_θold(· | s_t)`, then almost surely `π_θold(a_t | s_t) > 0` for every
--- `t`.
+/-- **Sampled PPO actions have positive old-policy mass or density almost surely.** Let $S$ and
+$A$ be measurable spaces of states and actions, $\nu$ a measure on $A$ (such as the counting
+measure on a finite set, or Lebesgue measure on $\mathbb{R}^m$), `π θ s a` a real function standing
+for the probability mass or the density $\pi_\theta(a \mid s)$ of a policy, $\theta_{\mathrm{old}}$
+a parameter such that $(s, b) \mapsto \pi_{\theta_{\mathrm{old}}}(b \mid s)$ is measurable, and
+$\kappa$ a kernel from $S$ to $A$ such that, for every state $s$, $\kappa(s)$ is the measure with
+density $b \mapsto \max(\pi_{\theta_{\mathrm{old}}}(b \mid s), 0)$ with respect to $\nu$. Let $P$ be
+a measure on a measurable space $\Omega$ and, for each $t$ of a countable set, let
+$s_t : \Omega \to S$ and $a_t : \Omega \to A$ be measurable maps such that the image of $P$ under
+$\omega \mapsto (s_t(\omega), a_t(\omega))$ is $\mu_t \otimes \kappa$ for a measure $\mu_t$ on $S$,
+that is, the action is drawn from $\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t)$. Then for
+$P$-almost every $\omega$, $\pi_{\theta_{\mathrm{old}}}(a_t(\omega) \mid s_t(\omega)) > 0$ for every
+$t$.
+
+Source: Y. Wang, H. He and X. Tan, *Truly Proximal Policy Optimization*, Proceedings of the 35th
+Conference on Uncertainty in Artificial Intelligence (UAI 2019), PMLR 115, Section 4, which samples
+the actions as $a_t \sim \pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t)$; the source does not state
+this result. -/
 theorem ae_forall_pos_of_map_eq_compProd {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [Countable T] {π : Θ → S → A → ℝ} {θold : Θ} (hπ : Measurable (Function.uncurry (π θold)))
     {ν : Measure A} {κ : Kernel S A}
