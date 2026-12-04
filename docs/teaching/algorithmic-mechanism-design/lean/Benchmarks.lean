@@ -83,8 +83,11 @@ theorem ex13_2_queries
 optimal for a prior concentrated on `(1, 1)` is no prior-free approximation of `F⁽²⁾`. -/
 theorem ex13_3_converse_fails :
     ¬ IsNormalized F2 (postedPrices (ι := Fin 2)) {FinitePrior.pure ![10, 0]} ∧
-      ∀ β, ¬ IsPriorFreeApprox β F2 (fun b : Fin 2 → ℝ => priceRevenue b 1) :=
-  ⟨benchmark_two_not_isNormalized, not_isPriorFreeApprox_of_point_mass.2⟩
+    IsPriorIndependentApprox 1 (fun b : Fin 2 → ℝ => priceRevenue b 1) postedPrices
+      {FinitePrior.pure ![1, 1]} ∧
+    ∀ β, ¬ IsPriorFreeApprox β F2 (fun b : Fin 2 → ℝ => priceRevenue b 1) :=
+  ⟨benchmark_two_not_isNormalized, priceRevenue_one_isPriorIndependentApprox_point_mass,
+    not_isPriorFreeApprox_priceRevenue_one⟩
 
 /-! ## Week 14. The RSOP frontier, two bids -/
 
