@@ -161,7 +161,8 @@ lemma cloneSize_halfNoise (c : Cell) :
 
 /-- At time `log 2`, each daughter's single new mutation is carried by exactly one cell:
 `S₁(log 2) = 2`. -/
-example : pureBirth.siteFrequencySpectrum halfNoise (Real.log 2) 1 = 2 := by
+lemma siteFrequencySpectrum_halfNoise_one :
+    pureBirth.siteFrequencySpectrum halfNoise (Real.log 2) 1 = 2 := by
   have hf : (fun c : Cell ↦ if c.2 ≠ [] ∧ pureBirth.cloneSize halfNoise (Real.log 2) c =
       ((1 : ℕ) : ℕ∞) then (newMutations halfNoise c : ℝ≥0∞) else 0) =
       fun c ↦ if c = (0, [false]) ∨ c = (0, [true]) then 1 else 0 := by
@@ -204,6 +205,17 @@ example : Domains.Biology.CancerGenomics.BirthDeathTumourTree.popSize 1 pureBirt
     exact Set.toFinite _
   have h := pureBirth.population_eq_popSize hfin
   rw [population_halfNoise] at h
+  exact_mod_cast h.symm
+
+-- With finitely many cells alive, `S₁(log 2)` is the `ℕ`-valued `sfsNewCount` of the tumour tree.
+example : Domains.Biology.CancerGenomics.BirthDeathTumourTree.sfsNewCount 1 pureBirth.divisionRate
+    pureBirth.deathRate (Real.log 2) 1 halfNoise = 2 := by
+  have hfin : {c : Cell | IsAlive 1 pureBirth.divisionRate pureBirth.deathRate halfNoise
+      (Real.log 2) c}.Finite := by
+    rw [aliveSet_halfNoise]
+    exact Set.toFinite _
+  have h := pureBirth.siteFrequencySpectrum_eq_sfsNewCount le_rfl hfin
+  rw [siteFrequencySpectrum_halfNoise_one] at h
   exact_mod_cast h.symm
 
 -- The founder's clone is the `ℕ`-valued `familySize` `2`.

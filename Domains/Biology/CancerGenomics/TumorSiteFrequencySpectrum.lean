@@ -43,10 +43,10 @@ expressions:
   limits of eqs. (24) and (25): the series is asymptotic to `(1 / q₀) / (j (j+1))` as `j → ∞`, and
   to `1 / j` as `p₀ → 1`;
 * the link with Kendall's law of the linear birth–death process with rates `r₀` and `d₀`
-  (`MathlibExt.Probability.LinearBirthDeath`): its extinction probability `α(t)` tends to `p₀`, and
-  its conditional mean given a positive value is `(e^{λ₀ t} - p₀) / q₀` (eq. (17)), equal to `N` at
-  `t_N`; `LinearBirthDeath.one_sub_extinctionProb_of_ne` gives `1 - α(t)` in closed form
-  (eq. (44)).
+  (`MathlibExt.Probability.LinearBirthDeath`): its conditional mean given a positive value is
+  `(e^{λ₀ t} - p₀) / q₀` (eq. (17)), equal to `N` at `t_N`. Its extinction probability `α(t)`
+  tends to `d₀ / r₀ = p₀` (`LinearBirthDeath.tendsto_extinctionProb_of_lt`, eq. (1)), and
+  `LinearBirthDeath.one_sub_extinctionProb_of_ne` gives `1 - α(t)` in closed form (eq. (44)).
 
 The stochastic statements themselves are in
 `WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`.
@@ -158,16 +158,6 @@ theorem fixedTime_spec {N : ℕ} (hN : 1 ≤ N) :
     linarith [hq.1, hp.1]
   rw [fixedTime, mul_div_cancel₀ _ hl, exp_log hpos, add_sub_cancel_right,
     mul_div_cancel_left₀ _ hq.1.ne']
-
-/-- Kendall's extinction probability `α(t)` of the linear birth–death process with division rate
-`r₀` and death rate `d₀` tends to `p₀ = d₀ / r₀` as `t → ∞`.
-
-Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1, eq. (1). -/
-theorem tendsto_kendall_extinctionProb :
-    Tendsto (MathlibExt.Probability.LinearBirthDeath.extinctionProb P.divisionRate P.deathRate)
-      atTop (𝓝 P.extinctionProb) :=
-  MathlibExt.Probability.LinearBirthDeath.tendsto_extinctionProb_of_lt P.deathRate_nonneg
-    P.deathRate_lt_divisionRate
 
 /-- For `t ≥ 0`, Kendall's law `pₙ(t)` of the linear birth–death process with rates `r₀` and `d₀`
 satisfies `∑ₙ n pₙ(t) / (1 - p₀(t)) = (e^{λ₀ t} - p₀) / q₀` (eq. (17)).
