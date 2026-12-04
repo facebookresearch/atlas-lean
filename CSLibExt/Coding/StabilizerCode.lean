@@ -27,28 +27,34 @@ namespace Cslib.CodingTheory.StabilizerCode
 
 set_option autoImplicit false
 
-/-- The `j`-th signed Pauli generator. -/
+/-- The `j`-th generator `c j • X^(a j) Z^(b j)`, a Pauli operator scaled by an arbitrary complex
+number. -/
 noncomputable def generator {n r : ℕ} (a b : Fin r → Fin n → ZMod 2) (c : Fin r → ℂ) (j : Fin r) :
     Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ :=
   c j • pauli (a j) (b j)
 
-/-- The product of the generators indexed by `T`, in index order. -/
+/-- For `T ⊆ {0, …, r - 1}`, the product of the generators `g j` with `j ∈ T` in increasing
+order of `j`; the empty product is `1`. -/
 noncomputable def groupElem {n r : ℕ} (a b : Fin r → Fin n → ZMod 2) (c : Fin r → ℂ)
     (T : Finset (Fin r)) : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ :=
   (List.ofFn fun j => if j ∈ T then generator a b c j else 1).prod
 
-/-- The stabilizer group as a finset of subset products. -/
+/-- The finite set of distinct index-ordered subset products of the generators; it is the group
+they generate when the generators are commuting involutions (the stabilizer group of a nonzero
+code needs in addition that `-1` is not in it). -/
 noncomputable def stabilizerGroup {n r : ℕ} (a b : Fin r → Fin n → ZMod 2) (c : Fin r → ℂ) :
     Finset (Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) := by
   classical
   exact Finset.univ.image (groupElem a b c)
 
-/-- The common `+1` eigenspace of the generators. -/
+/-- The common `+1` eigenspace `{ψ | g j ψ = ψ for all j}` of the generators; the whole space
+when `r = 0`. -/
 noncomputable def codeSpace {n r : ℕ} (a b : Fin r → Fin n → ZMod 2) (c : Fin r → ℂ) :
     Submodule ℂ ((Fin n → ZMod 2) → ℂ) :=
   ⨅ j, LinearMap.ker (Matrix.toLin' (generator a b c j) - LinearMap.id)
 
-/-- The group-average projector onto the code space. -/
+/-- The average of the distinct subset products of the generators; for commuting involutions it
+is the orthogonal projector onto the code space. -/
 noncomputable def codeProjector {n r : ℕ} (a b : Fin r → Fin n → ZMod 2) (c : Fin r → ℂ) :
     Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ :=
   ((stabilizerGroup a b c).card : ℂ)⁻¹ • ∑ s ∈ stabilizerGroup a b c, s
@@ -70,7 +76,7 @@ private theorem ofFn_prod_mul {M : Type*} [Monoid M] {r : ℕ} (f g h : Fin r �
       ih _ _ _ (fun i => hp i.succ) (fun i j => hc i.succ j.succ)
     rw [Commute.mul_mul_mul_comm hmid _ _, hp 0, hIH]
 
-/-- Subset products multiply by symmetric difference. -/
+/-- For commuting involutive generators, subset products multiply by symmetric difference. -/
 theorem groupElem_mul {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ}
     (hsq : ∀ j, generator a b c j * generator a b c j = 1)
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k)) (T T' : Finset (Fin r)) :
@@ -244,7 +250,7 @@ private theorem generator_comm_dots {n r : ℕ} {a b : Fin r → Fin n → ZMod 
     add_comm (b k) (b j)] at hcommE
   have hentry := congrFun (congrFun hcommE (a j + a k)) 0
   simp only [Matrix.smul_apply, smul_eq_mul, pauli, Matrix.of_apply, zero_add,
-    eq_self_iff_true, if_true, dotProduct_zero, sign_zero, mul_one] at hentry
+    eq_self_iff_true, ite_true, dotProduct_zero, sign_zero, mul_one] at hentry
   have hs : c j * c k ≠ 0 := mul_ne_zero (hcz j) (hcz k)
   have hsign : sign ((b j) ⬝ᵥ (a k)) = sign ((b k) ⬝ᵥ (a j)) :=
     mul_left_cancel₀ hs hentry
@@ -322,9 +328,9 @@ private theorem sum_split_succ {n : ℕ} {M : Type*} [AddCommMonoid M] (F : Fin 
   have h1 : (∑ j ∈ T, F j) = ∑ j : Fin (n + 1), (if j ∈ T then F j else 0) := by
     have hsub : (∑ j ∈ T, (if j ∈ T then F j else 0))
         = ∑ j : Fin (n + 1), (if j ∈ T then F j else 0) :=
-      Finset.sum_subset (Finset.subset_univ T) (fun j _ hj => if_neg hj)
+      Finset.sum_subset (Finset.subset_univ T) (fun j _ hj => ite_eq_right hj)
     rw [← hsub]
-    exact Finset.sum_congr rfl (fun j hj => (if_pos hj).symm)
+    exact Finset.sum_congr rfl (fun j hj => (ite_eq_left hj).symm)
   rw [h1, Fin.sum_univ_succ]
   have hfun : (fun i : Fin n => if i.succ ∈ T then F i.succ else 0)
       = (fun i => if i ∈ T' then F i.succ else 0) := by
@@ -334,9 +340,9 @@ private theorem sum_split_succ {n : ℕ} {M : Type*} [AddCommMonoid M] (F : Fin 
   have hcongr : (∑ i : Fin n, (if i ∈ T' then F i.succ else 0)) = ∑ i ∈ T', F i.succ := by
     have hsub : (∑ i ∈ T', (if i ∈ T' then F i.succ else 0))
         = ∑ i : Fin n, (if i ∈ T' then F i.succ else 0) :=
-      Finset.sum_subset (Finset.subset_univ T') (fun i _ hi => if_neg hi)
+      Finset.sum_subset (Finset.subset_univ T') (fun i _ hi => ite_eq_right hi)
     rw [← hsub]
-    exact Finset.sum_congr rfl (fun i hi => if_pos hi)
+    exact Finset.sum_congr rfl (fun i hi => ite_eq_left hi)
   rw [hcongr]
 
 /-- A subset product is a nonzero scalar times the summed Pauli. -/
@@ -439,15 +445,15 @@ private theorem sums_eq_zero_of_groupElem_eq_one {n r : ℕ} {a b : Fin r → Fi
   rw [hσeq] at h1
   have hentry := congrFun (congrFun h1 (∑ j ∈ T, a j)) 0
   simp only [Matrix.smul_apply, smul_eq_mul, pauli, Matrix.of_apply, zero_add,
-    eq_self_iff_true, if_true, dotProduct_zero, sign_zero, mul_one,
+    eq_self_iff_true, ite_true, dotProduct_zero, sign_zero, mul_one,
     Matrix.one_apply] at hentry
   by_cases hA0 : (∑ j ∈ T, a j) = 0
-  · rw [if_pos hA0] at hentry
+  · rw [ite_eq_left hA0] at hentry
     rw [hA0, hentry, one_smul] at h1
     have hBv : ∀ v : Fin n → ZMod 2, sign ((∑ j ∈ T, b j) ⬝ᵥ v) = 1 := by
       intro v
       have hv := congrFun (congrFun h1 v) v
-      simp only [pauli, Matrix.of_apply, add_zero, eq_self_iff_true, if_true,
+      simp only [pauli, Matrix.of_apply, add_zero, eq_self_iff_true, ite_true,
         Matrix.one_apply] at hv
       exact hv
     have hB0 : (∑ j ∈ T, b j) = 0 := by
@@ -470,7 +476,7 @@ private theorem sums_eq_zero_of_groupElem_eq_one {n r : ℕ} {a b : Fin r → Fi
       rw [hBe] at hi
       simpa using hi
     exact ⟨hA0, hB0⟩
-  · rw [if_neg hA0] at hentry
+  · rw [ite_eq_right hA0] at hentry
     exact absurd hentry hσne
 
 /-- A subset product commutes with `y` when every generator does. -/
@@ -630,7 +636,7 @@ private theorem trace_pauli_eq_zero_of_ne {n : ℕ} (A B : Fin n → ZMod 2)
         rw [add_zero]
         exact hcon.symm
       exact add_left_cancel_iff.mp hAA
-    exact Finset.sum_eq_zero (fun v _ => if_neg (hneg v))
+    exact Finset.sum_eq_zero (fun v _ => ite_eq_right (hneg v))
   rw [htr]
   rcases h with hA | hB
   · exact hcase A hA
@@ -639,7 +645,7 @@ private theorem trace_pauli_eq_zero_of_ne {n : ℕ} (A B : Fin n → ZMod 2)
       have hif : ∀ v : Fin n → ZMod 2, (if v = v + 0 then sign (B ⬝ᵥ v) else 0)
           = sign (B ⬝ᵥ v) := by
         intro v
-        rw [add_zero, if_pos rfl]
+        rw [add_zero, ite_eq_left rfl]
       simp only [hif]
       have hex : ∃ c ∈ (⊤ : Cslib.CodingTheory.LinearCode (ZMod 2) (Fin n)),
           c ⬝ᵥ B ≠ 0 := by
@@ -661,12 +667,13 @@ private theorem trace_pauli_eq_zero_of_ne {n : ℕ} (A B : Fin n → ZMod 2)
           = (if v ∈ (⊤ : Cslib.CodingTheory.LinearCode (ZMod 2) (Fin n))
             then sign (v ⬝ᵥ B) else 0) := by
         intro v
-        rw [if_pos Submodule.mem_top, dotProduct_comm]
+        rw [ite_eq_left Submodule.mem_top, dotProduct_comm]
       rw [Finset.sum_congr rfl (fun v _ => hcongr v)]
       exact hsum
     · exact hcase A hA0
 
-/-- Independent generators give `2 ^ r` distinct products. -/
+/-- Commuting involutive generators with linearly independent binary labels give `2 ^ r`
+distinct products. -/
 theorem card_stabilizerGroup {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ}
     (hsq : ∀ j, generator a b c j * generator a b c j = 1)
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k))
@@ -689,7 +696,7 @@ theorem card_stabilizerGroup {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c :
   rw [hG, Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_finset,
     Fintype.card_fin]
 
-/-- The code projector is Hermitian. -/
+/-- For commuting involutive generators, the code projector is Hermitian. -/
 theorem conjTranspose_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ}
     (hsq : ∀ j, generator a b c j * generator a b c j = 1)
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k)) :
@@ -710,7 +717,7 @@ theorem conjTranspose_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 
   congr 1
   exact Finset.sum_congr rfl (fun s hs => hH s hs)
 
-/-- The code projector is idempotent. -/
+/-- For commuting involutive generators, the code projector is idempotent. -/
 theorem codeProjector_mul_self {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ}
     (hsq : ∀ j, generator a b c j * generator a b c j = 1)
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k)) :
@@ -743,7 +750,7 @@ theorem codeProjector_mul_self {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c
     _ = ((stabilizerGroup a b c).card : ℂ)⁻¹ * 1 := by rw [inv_mul_cancel₀ hN]
     _ = ((stabilizerGroup a b c).card : ℂ)⁻¹ := mul_one _
 
-/-- The code projector projects onto the code space. -/
+/-- For commuting involutive generators, the range of the code projector is the code space. -/
 theorem range_toLin'_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ}
     (hsq : ∀ j, generator a b c j * generator a b c j = 1)
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k)) :
@@ -817,7 +824,8 @@ theorem range_toLin'_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2
     rw [← hPy]
     exact LinearMap.mem_range.mpr ⟨y, rfl⟩
 
-/-- Commuting independent signed Pauli generators number at most `n`. -/
+/-- Commuting involutive generators with linearly independent binary labels number at most
+`n`. -/
 theorem le_of_linearIndependent {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ}
     (hsq : ∀ j, generator a b c j * generator a b c j = 1)
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k))
@@ -857,7 +865,8 @@ theorem le_of_linearIndependent {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {
   rw [Fintype.card_fin] at hdual
   omega
 
-/-- The trace of the code projector is `2 ^ (n - r)`. -/
+/-- For commuting involutive generators with linearly independent binary labels, the trace of
+the code projector is `2 ^ (n - r)`. -/
 theorem trace_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ}
     (hsq : ∀ j, generator a b c j * generator a b c j = 1)
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k))
@@ -878,14 +887,14 @@ theorem trace_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : 
     obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp hs
     by_cases hT : T = ∅
     · subst hT
-      rw [groupElem_empty, if_pos rfl, Matrix.trace_one, hcard2]
+      rw [groupElem_empty, ite_eq_left rfl, Matrix.trace_one, hcard2]
       norm_cast
     · have hne : groupElem a b c T ≠ 1 := by
         intro hcon
         apply hT
         obtain ⟨hA, hB⟩ := sums_eq_zero_of_groupElem_eq_one hsq hcomm T hcon
         exact eq_empty_of_sums_eq_zero _ _ hind T hA hB
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       obtain ⟨σ, hσne, hσeq⟩ := groupElem_eq_smul_pauli hsq hcomm T
       have hAB : (∑ j ∈ T, a j) ≠ 0 ∨ (∑ j ∈ T, b j) ≠ 0 := by
         by_contra hcon
@@ -905,9 +914,9 @@ theorem trace_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : 
     trans ∑ s ∈ stabilizerGroup a b c, (if s = 1 then (2 : ℂ) ^ n else 0)
     · exact Finset.sum_congr rfl (fun s hs => htr s hs)
     · rw [Finset.sum_eq_single 1]
-      · rw [if_pos rfl]
+      · rw [ite_eq_left rfl]
       · intro s _ hs1
-        exact if_neg hs1
+        exact ite_eq_right hs1
       · intro hcon
         exact absurd h1mem hcon
   have h2n : (2 : ℂ) ^ n = (2 : ℂ) ^ (n - r) * (2 : ℂ) ^ r := by
@@ -962,7 +971,8 @@ theorem finrank_stabilizerCode {n r : ℕ} (a b : Fin r → Fin n → ZMod 2) (c
   have hfin_cast := htrace.symm.trans (hce.trans hcast)
   exact Nat.cast_injective (R := ℂ) hfin_cast
 
-/-- The two `X^a Z^b` carriers on main agree. -/
+/-- The Pauli operator `X^a Z^b` with phase `sign (b ⬝ᵥ v)` and the matrix with phase
+`(-1)^(b ⬝ᵥ v)` are equal: both send `|v⟩` to `(-1)^(b · v) |v + a⟩`. -/
 theorem pauli_eq_pauliXZ {n : ℕ} (a b : Fin n → ZMod 2) :
     pauli a b = MathlibExt.Quantum.PauliXZ.pauliXZ a b :=
   pauli_eq_pauliXZ_aux a b
