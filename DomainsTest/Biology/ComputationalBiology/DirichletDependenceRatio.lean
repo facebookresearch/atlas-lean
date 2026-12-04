@@ -128,6 +128,37 @@ example : empiricalMI colU colV (by rw [gapFreeCount_colU_colV]; norm_num) = log
   norm_num [ENNReal.toReal_div, h2]
   ring
 
+/-- The dependence ratio of the correlated pair at `λ = 3`, `λ' = 1`: the pair counts
+`(1, 0, 0, 1)` give `1/20` (`1/18` with `λ' = 2`), the column counts `(1, 1)` and `(1, 1)` give
+`3/14` each, and `R = (1/20) / (3/14)² = 49/45`. -/
+example : dependenceRatio 3 1 colU colV = 49 / 45 := by
+  have gamma_eight : Gamma 8 = 5040 := by
+    rw [gamma_succ_nat 7 8 (by norm_num)]; norm_num [Nat.factorial]
+  have h00 : pairCount colU colV (0, 0) = 1 := by decide
+  have h01 : pairCount colU colV (0, 1) = 0 := by decide
+  have h10 : pairCount colU colV (1, 0) = 0 := by decide
+  have h11 : pairCount colU colV (1, 1) = 1 := by decide
+  have f0 : firstCount colU colV 0 = 1 := by decide
+  have f1 : firstCount colU colV 1 = 1 := by decide
+  have s0 : secondCount colU colV 0 = 1 := by decide
+  have s1 : secondCount colU colV 1 = 1 := by decide
+  simp only [dependenceRatio, dirichletMarginal, Fintype.sum_prod_type, Fintype.prod_prod_type,
+    Fin.sum_univ_two, Fin.prod_univ_two, h00, h01, h10, h11, f0, f1, s0, s1]
+  norm_num [gamma_one, gamma_two, gamma_three, gamma_four, gamma_six, gamma_eight]
+
+/-- On the gap-free sequences of the first fixture the second column is the constant residue
+`1`, so the empirical mutual information is `0`, although the empirical joint distribution
+`(2/3, 1/3)` on the pairs `(0, 1)` and `(1, 1)` is not a point mass. -/
+example : empiricalMI colX colY (by rw [gapFreeCount_colX_colY]; norm_num) = 0 := by
+  have h00 : pairCount colX colY (0, 0) = 0 := by decide
+  have h01 : pairCount colX colY (0, 1) = 2 := by decide
+  have h10 : pairCount colX colY (1, 0) = 0 := by decide
+  have h11 : pairCount colX colY (1, 1) = 1 := by decide
+  rw [empiricalMI, InformationTheory.mutualInfo_eq_sum]
+  simp only [empiricalJoint, PMF.ofFintype_apply, Fin.sum_univ_two, h00, h01, h10, h11,
+    gapFreeCount_colX_colY]
+  norm_num [ENNReal.toReal_div]
+
 /-- The Gamma-function formula of the dependence ratio, with `|A|² = 4` pair cells. -/
 example : dependenceRatio 3 1 colX colY =
     (Gamma (2 ^ 2 * 1) / Gamma (3 + 2 ^ 2 * 1) *
@@ -138,7 +169,8 @@ example : dependenceRatio 3 1 colX colY =
   rw [dependenceRatio_eq, gapFreeCount_colX_colY]
   norm_num
 
-/-- With two residues the column and pair priors are consistent exactly when `λ = 2 λ'`. -/
+/-- With two residues, `λ = 2` and `λ' = 1` satisfy `λ = 2 λ'`, so summing the pair model over the
+second column gives the single-column model with `λ = 2` for every sample. -/
 example : (∀ (N : ℕ) (s : Fin N → Fin 2),
       ∑ t : Fin N → Fin 2, dirichletMarginal (fun _ : Fin 2 × Fin 2 => (1 : ℝ))
         (fun p => #{k | (s k, t k) = p}) =
