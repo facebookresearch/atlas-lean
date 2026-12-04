@@ -30,3 +30,5 @@ L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace)
 - [Sobolev foundations](sobolev-foundations/README.md)
 
 - [Besov and bessel potential spaces](besov-and-bessel-potential-spaces/README.md)
+
+- [Smooth function spaces](smooth-function-spaces/README.md)
