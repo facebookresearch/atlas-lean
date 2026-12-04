@@ -43,6 +43,18 @@ theorem root_curve_example :
     (e₀ := -1) (e₁ := 2) (e₂ := 1) (μ₀ := 3) one_pos (by norm_num) (by norm_num)
   exact ⟨lam, lam', h1, h2, h3, by rw [h4]; norm_num⟩
 
+-- A family with non-unit `a₁ = 4` and `a₂ = 3`: on the boundary at `μ = 1` (`12 = 3 · 4`) a root
+-- curve passes through `2i` with `Re λ'(1) = -(1 · 4 + 3 · 2 + 1) / (2 (4 + 3²)) = -11/26`.
+example : ∃ (lam : ℝ → ℂ) (lam' : ℂ),
+    (∀ᶠ μ in nhds 1, lam μ ^ 3 + ((3 + (μ - 1) * 1 : ℝ) : ℂ) * lam μ ^ 2 +
+      ((4 + (μ - 1) * 2 : ℝ) : ℂ) * lam μ + ((12 + (μ - 1) * (-1) : ℝ) : ℂ) = 0) ∧
+    lam 1 = 2 * Complex.I ∧ HasDerivAt lam lam' 1 ∧ lam'.re = -11 / 26 := by
+  obtain ⟨lam, lam', h1, h2, h3, h4⟩ := exists_root_curve_affine (a₀ := 12) (a₁ := 4) (a₂ := 3)
+    (e₀ := -1) (e₁ := 2) (e₂ := 1) (μ₀ := 1) (by norm_num) (by norm_num) (by norm_num)
+  have hs : √(4 : ℝ) = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)
+  exact ⟨lam, lam', h1, by rw [h2, hs]; norm_num, h3, by rw [h4]; norm_num⟩
+
 -- `z³ + z² + z + 2` (with `1 · 1 < 2`) has a root in the right half-plane.
 example : ∃ z : ℂ, z ^ 3 + ((1 : ℝ) : ℂ) * z ^ 2 + ((1 : ℝ) : ℂ) * z + ((2 : ℝ) : ℂ) = 0 ∧
     0 < z.re :=

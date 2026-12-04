@@ -23,9 +23,10 @@ Direct evaluations of the definitions of
 `Domains.Biology.Epidemiology.IncidenceDrivenVaccinationGame` at parameter sets with distinct,
 non-unit values: `PB = (μ, β, ν, k, δ, θ, γ) = (2, 4, 1/2, 3, 1/8, 1/4, 1/16)` (so `𝓡₀ = 8/5`,
 `p_c = 3/8`, `γ_c = 3/32`, `p* = 1/3`, `I* = 1/30`), `PC` with `δ = 1/4`, `γ = 3/64` (so
-`p⁰ = 3/8`), `PA` with `θ = 3/4`, `δ = 1/4`, `γ = 0` (so `W = 12129/5000`), and three
-parameter sets around the push threshold `γ̄ = 7/8` for the linear stability of `E^P`, checked
-from the roots of the characteristic polynomial.
+`p⁰ = 3/8`), `PA` with `θ = 3/4`, `δ = 1/4`, `γ = 0` (so `W = 12129/5000`), `PG` with
+`ν = 1/3`, `γ = 1/18` (so `q₃ = 1/2 ≠ p* = 1/3` and `W = 1991/441`), and three parameter sets
+around the push threshold `γ̄ = 7/8` for the linear stability of `E^P`, checked from the roots of
+the characteristic polynomial.
 -/
 
 @[expose] public noncomputable section
@@ -78,6 +79,7 @@ theorem linCharpoly_eq_charpoly (P : Params) (x : Fin 3 → ℝ) :
 private def PB : Params := ⟨2, 4, 1 / 2, 3, 1 / 8, 1 / 4, 1 / 16⟩
 private def PC : Params := ⟨2, 6, 1 / 2, 3, 1 / 4, 1 / 4, 3 / 64⟩
 private def PA : Params := ⟨2, 4, 1 / 2, 3, 1 / 4, 3 / 4, 0⟩
+private def PG : Params := ⟨2, 4, 1 / 3, 3, 1 / 8, 1 / 4, 1 / 18⟩
 private def xs : Fin 3 → ℝ := ![1 / 2, 1 / 5, 1 / 4]
 
 /-! ### Parameters and the vector field -/
@@ -222,6 +224,28 @@ example : hopfIndex PA = 12129 / 5000 := by
     rw [h1, h2, h3, hu, hI]; norm_num [PA]
   rw [hopfIndex, hX, Real.sqrt_sq (by norm_num), h1, h3, hu, hI]
   norm_num [PA]
+
+-- `PG` has `γ = 1/18 ≠ 0`, so `q₃ = 1/2` differs from `p* = 1/3`: `I* = 1/14`, `q₁ = 16/7`,
+-- `q₂ = 2/3` and `q₁ q₂ q₃ (q₁ q₃ + θ μ p* β I*) = (20/21)²`, so `W = 1991/441`.
+example : hopfIndex PG = 1991 / 441 := by
+  have hu : endemicUptake PG = 1 / 3 := by
+    have h : (PG.δ + PG.θ * PG.μ * criticalCoverage PG) ^ 2 + 4 * PG.γ * (1 + PG.θ * PG.μ) =
+        (2 / 3) ^ 2 := by norm_num [PG, criticalCoverage, R0]
+    unfold endemicUptake
+    rw [h, Real.sqrt_sq (by norm_num)]
+    norm_num [PG, criticalCoverage, R0]
+  have hI : endemicEquilibrium PG 1 = 1 / 14 := by
+    change PG.μ / (PG.ν + PG.μ) * (criticalCoverage PG - endemicUptake PG) = _
+    rw [hu]; norm_num [PG, criticalCoverage, R0]
+  have h1 : q1 PG = 16 / 7 := by rw [q1, hI]; norm_num [PG]
+  have h2 : q2 PG = 2 / 3 := by rw [q2, hI]; norm_num [PG]
+  have h3 : q3 PG = 1 / 2 := by rw [q3, hu]; norm_num [PG]
+  have hX : q1 PG * q2 PG * q3 PG *
+      (q1 PG * q3 PG + PG.θ * PG.μ * endemicUptake PG * (PG.β * endemicEquilibrium PG 1)) =
+      (20 / 21) ^ 2 := by
+    rw [h1, h2, h3, hu, hI]; norm_num [PG]
+  rw [hopfIndex, hX, Real.sqrt_sq (by norm_num), h1, h3, hu, hI]
+  norm_num [PG]
 
 /-! ### The Jacobian matrix -/
 

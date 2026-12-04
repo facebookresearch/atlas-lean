@@ -74,7 +74,8 @@ large `k` (Section 5) are not formalized here.
 ## Main results
 
 * `equilibria`: the three equilibria, their thresholds and their linear stability.
-* `endemic_stability`: the Routh–Hurwitz criterion at `E*` and its stability for `W ≥ 0`.
+* `endemic_stability`: the Routh–Hurwitz criterion at `E*`, stable for `W > 0` and for `W = 0`
+  except at one switching rate.
 * `hopf_bifurcation`: the stability switches at `k₁ < k₂`, the Hopf eigenvalue conditions and,
   assuming `HopfBifurcationTheorem 3`, the periodic solutions near `E*`.
 * `IsLinearlyStable.exists_decay`: exponential convergence near a linearly stable equilibrium.
@@ -1068,8 +1069,8 @@ theorem equilibria (P : Params) (hP : P.Admissible) (hR : 1 < R0 P) :
   · obtain ⟨-, hp, hp1, -⟩ := endemic_pos hP hR h
     exact ⟨hp, hp1⟩
 
-/-- **Linear stability of the endemic equilibrium for `W ≥ 0`** (Della Marca, d'Onofrio, Sensi
-and Sottile, Theorem 2, first part). Let `P` be admissible parameters with `𝓡₀ > 1` and
+/-- **Routh–Hurwitz analysis of the endemic equilibrium for `W ≥ 0`** (Della Marca, d'Onofrio,
+Sensi and Sottile, Theorem 2, first part). Let `P` be admissible parameters with `𝓡₀ > 1` and
 `γ < γ_c`, so that `I* > 0`, and let `W = hopfIndex P`.
 
 1. `I* > 0`, `0 < p* < 1` and `q₁, q₂, q₃ > 0`.
