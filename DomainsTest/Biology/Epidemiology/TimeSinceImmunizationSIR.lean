@@ -36,9 +36,9 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 * Non-solutions that fail one clause of `Model.IsSolution`: the susceptible equation (an extra
   unit rate), the infected equation (`I(t) = t` in a model without infection), the recovered and
   the vaccinated boundary conditions (one extra individual at every age), the susceptible
-  equation at time `0` only and at time `3/2` only (an extra dose at that time), and the infected
-  equation at time `0` only and at time `3/2` only (a jump of `I` there, in a model with
-  `ρ_S = θ = 0` and no reinfection).
+  equation at time `0` only (an extra dose at that time) and at time `3/2` only (a jump of `S`
+  there), and the infected equation at time `0` only and at time `3/2` only (a jump of `I` there,
+  in a model with `ρ_S = θ = 0` and no reinfection).
 -/
 
 @[expose] public section
@@ -621,16 +621,18 @@ example : ¬ M₁.IsSolution pz (3 / 2) X₁ := by
   have := (uniqueDiffOn_Icc (by norm_num : (0 : ℝ) < 3 / 2) 0 mem_Icc_zero).eq_deriv _ h1 h2
   simp [pz, p₁, Fin.sum_univ_two] at this
 
-/-- The first dosing rate of `X₁` with an extra dose at time `3/2` only. -/
-noncomputable def pe : Fin 2 → ℝ → ℝ :=
-  ![fun t => t ^ 2 + if t = 3 / 2 then 1 else 0, fun t => t ^ 3]
+/-- `X₁` with one extra susceptible at time `3/2` only: only the susceptible equation fails, at
+time `3/2`. -/
+noncomputable def N₆ : Trajectory 2 :=
+  { X₁ with S := fun t => S₁ t + kink t + if t = 3 / 2 then 1 else 0 }
 
-example : ¬ M₁.IsSolution pe (3 / 2) X₁ := by
+example : ¬ M₁.IsSolution p₁ (3 / 2) N₆ := by
   intro h
-  have h1 := h.hasDerivWithinAt_S (3 / 2) mem_Icc_end
-  have h2 := isSolution_X₁.hasDerivWithinAt_S (3 / 2) mem_Icc_end
-  have := (uniqueDiffOn_Icc (by norm_num : (0 : ℝ) < 3 / 2) (3 / 2) mem_Icc_end).eq_deriv _ h1 h2
-  simp [pe, p₁, Fin.sum_univ_two] at this
+  refine jump_right (f := fun t => N₆.S t - X₁.S t) (by norm_num) (fun x hx => ?_) ?_
+    (((h.hasDerivWithinAt_S (3 / 2) mem_Icc_end).continuousWithinAt).sub
+      (isSolution_X₁.hasDerivWithinAt_S (3 / 2) mem_Icc_end).continuousWithinAt)
+  · simp [N₆, X₁, hx.2.ne]
+  · simp [N₆, X₁]
 
 /-- `M₁` without infectivity, recovery, or reinfection. -/
 noncomputable def M₁z : Model 2 :=

@@ -47,7 +47,8 @@ choice is `ρ_R(τ) = ρ_R⁻ + (ρ_S - ρ_R⁻) Φ(τ / T_R)` with `Φ(s) = (4 
   along the trajectory. The source's controls are nonnegative; no result here needs it.
 * The results that differentiate under the integral sign or follow characteristics ask the
   densities to be continuously differentiable on `ℝ²` and the residual susceptibilities to be
-  continuous.
+  continuous; mass balance and the casualty formulas also ask the window ends `T_R`, `T_j` to be
+  nonnegative.
 
 ## Main definitions
 
@@ -65,8 +66,9 @@ choice is `ρ_R(τ) = ρ_R⁻ + (ρ_S - ρ_R⁻) Φ(τ / T_R)` with `Φ(s) = (4 
   derivative `-μ I`; `Model.IsSolution.totalPopulation_sub_eq_integral`: the casualties between
   `t₀` and `t₁` are `∫_{t₀}^{t₁} μ I`.
 * `Model.IsSolution.R_eq_of_lt`, `R_eq_of_le`, `V_eq_of_lt`, `V_eq_of_le`: the densities along
-  characteristics, e.g. `V_j(t, τ) = p_j(t - τ) exp(-∫₀^τ ρ_j(s) I(t - τ + s) ds)` for `τ < t`;
-  `Model.IsSolution.hasDerivWithinAt_S_delay`: the delayed return fluxes into `S`.
+  characteristics, e.g. `V_j(t, τ) = p_j(t - τ) exp(-∫₀^τ ρ_j(s) I(t - τ + s) ds)` for
+  `0 ≤ τ < t ≤ Tend`; `Model.IsSolution.hasDerivWithinAt_S_delay`: the delayed return fluxes
+  into `S` at times after every window end.
 * `Model.IsSolution.sir`: without vaccines, reinfection and return flux, `(S, I)` solves the
   classical SIR equations with removal rate `θ + μ`.
 * `Model.IsSolution.one_lt_reproductionNumber_iff`, `reproductionNumber_lt_one_iff`: for
