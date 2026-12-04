@@ -31,9 +31,9 @@ Consider the system `ẋ = A x + G f(H x)` with measured output `y = C x`, where
   `ż = M z + (M L + J) y + N G f(v)`,   `v = H x̂ + K (y - C x̂)`,   `x̂ = z + L y`,
 
 where `J, L ∈ ℝ^{n_x × n_y}` and `K ∈ ℝ^{k × n_y}` are gains, `M = A - L C A - J C` and
-`N = 1 - L C` (`field`, `estimate`, `innovation`). The error `e = x - x̂` obeys
+`N = 1 - L C` (`field`, `estimate`, `observerArgument`). The error `e = x - x̂` obeys
 `ė = M e + N G (f(H x) - f(v))` (`hasDerivWithinAt_error`), and `H x - v = (H - K C) e`
-(`mulVec_sub_innovation`).
+(`mulVec_sub_observerArgument`).
 
 Suppose `‖f(H x(t)) - f(v(t))‖_V² ≤ ‖(H - K C) e(t)‖_W²` for all `t ≥ 0`, where
 `‖a‖_V² = aᵀ V a` and `‖b‖_W² = bᵀ W b`, the weight `V` is positive definite and `W` is any square
@@ -202,26 +202,26 @@ def estimate [Fintype ny] (L : Matrix nx ny ℝ) (z : nx → ℝ) (y : ny → �
   z + L *ᵥ y
 
 /-- The argument `v = H x̂ + K (y - C x̂)` at which the observer evaluates the nonlinearity, where
-`x̂ = z + L y` is the estimate (`estimate L z y`), `y` the measured output, `C` the output matrix
-and `K` the innovation gain. -/
-def innovation [Fintype nx] [Fintype ny] (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ)
+`x̂ = z + L y` is the estimate (`estimate L z y`), `y` the measured output, `C` the output matrix,
+`y - C x̂` the innovation and `K` its gain. -/
+def observerArgument [Fintype nx] [Fintype ny] (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ)
     (K : Matrix nk ny ℝ) (L : Matrix nx ny ℝ) (z : nx → ℝ) (y : ny → ℝ) : nk → ℝ :=
   H *ᵥ estimate L z y + K *ᵥ (y - C *ᵥ estimate L z y)
 
 /-- The right-hand side `ż = M z + (M L + J) y + N G f(v)` of the observer for the system
 `ẋ = A x + G f(H x)` with measured output `y = C x`, where `J`, `L` and `K` are the gains,
 `M = A - L C A - J C`, `N = 1 - L C` and `v = H x̂ + K (y - C x̂)` with `x̂ = z + L y`
-(`innovation H C K L z y`). -/
+(`observerArgument H C K L z y`). -/
 def field [Fintype nx] [Fintype ny] [Fintype nf] [DecidableEq nx] (A : Matrix nx nx ℝ)
     (G : Matrix nx nf ℝ) (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ) (J L : Matrix nx ny ℝ)
     (K : Matrix nk ny ℝ) (f : (nk → ℝ) → nf → ℝ) (y : ny → ℝ) (z : nx → ℝ) : nx → ℝ :=
   (A - L * C * A - J * C) *ᵥ z + ((A - L * C * A - J * C) * L + J) *ᵥ y +
-    ((1 - L * C) * G) *ᵥ f (innovation H C K L z y)
+    ((1 - L * C) * G) *ᵥ f (observerArgument H C K L z y)
 
 /-- The left side `Mᵀ P + P M + P N G V⁻¹ Gᵀ Nᵀ P + (H - K C)ᵀ W (H - K C)` of the algebraic
 Riccati inequality of the observer with gains `J`, `L`, `K`, Lyapunov matrix `P` and weights `V`
-and `W`, where `M = A - L C A - J C`, `N = 1 - L C` and `V⁻¹` is Mathlib's inverse of a matrix
-(`0` when `V` is singular). For `V = 1` and `W = ℓ² 1` it is
+and `W`, where `M = A - L C A - J C`, `N = 1 - L C` and `V⁻¹` is the inverse of `V`, taken to be
+`0` when `V` is singular. For `V = 1` and `W = ℓ² 1` it is
 `Mᵀ P + P M + P N G Gᵀ Nᵀ P + ℓ² (H - K C)ᵀ (H - K C)` (`riccatiMatrix_one_smul_one`). -/
 noncomputable def riccatiMatrix [Fintype nx] [Fintype ny] [Fintype nf] [Fintype nk]
     [DecidableEq nx] [DecidableEq nf] (A : Matrix nx nx ℝ)
@@ -242,10 +242,10 @@ theorem riccatiMatrix_one_smul_one [Fintype nx] [Fintype ny] [Fintype nf] [Finty
   simp [riccatiMatrix, Matrix.mul_smul, Matrix.smul_mul]
 
 -- `H x - v = (H - K C) (x - x̂)` for the output `y = C x`.
-theorem mulVec_sub_innovation [Fintype nx] [Fintype ny] (H : Matrix nk nx ℝ) (C : Matrix ny nx ℝ)
-    (K : Matrix nk ny ℝ) (L : Matrix nx ny ℝ) (x z : nx → ℝ) :
-    H *ᵥ x - innovation H C K L z (C *ᵥ x) = (H - K * C) *ᵥ (x - estimate L z (C *ᵥ x)) := by
-  simp only [innovation, estimate, sub_mulVec, mulVec_sub, mulVec_add, mulVec_mulVec,
+theorem mulVec_sub_observerArgument [Fintype nx] [Fintype ny] (H : Matrix nk nx ℝ)
+    (C : Matrix ny nx ℝ) (K : Matrix nk ny ℝ) (L : Matrix nx ny ℝ) (x z : nx → ℝ) :
+    H *ᵥ x - observerArgument H C K L z (C *ᵥ x) = (H - K * C) *ᵥ (x - estimate L z (C *ᵥ x)) := by
+  simp only [observerArgument, estimate, sub_mulVec, mulVec_sub, mulVec_add, mulVec_mulVec,
     Matrix.sub_mul, Matrix.mul_assoc]
   abel
 
@@ -258,7 +258,8 @@ theorem hasDerivWithinAt_error [Fintype nx] [Fintype ny] [Fintype nf] [Decidable
     (hz : HasDerivWithinAt z (field A G H C J L K f (C *ᵥ x t) (z t)) s t) :
     HasDerivWithinAt (fun τ => x τ - estimate L (z τ) (C *ᵥ x τ))
       ((A - L * C * A - J * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t)) +
-        ((1 - L * C) * G) *ᵥ (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t)))) s t := by
+        ((1 - L * C) * G) *ᵥ (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t))))
+      s t := by
   have h := hx.sub (hz.add (hasDerivWithinAt_mulVec L (hasDerivWithinAt_mulVec C hx)))
   convert h using 1
   · rfl
@@ -298,12 +299,13 @@ private theorem dotProduct_deriv_le {n p q : Type*} [Fintype n] [Fintype p] [Fin
   rw [hL, hR]
   linarith
 
-/-- **Quadratic Lyapunov decay for a linear system with a quadratically constrained input.**
-Let `e` solve `ė = M e + B w(t)` on `[0, ∞)` (right derivative at `0`), where the input satisfies
-`w(t)ᵀ V w(t) ≤ (Γ e(t))ᵀ W (Γ e(t))` for all `t ≥ 0`. If `P` and `V` are positive definite and
-`Mᵀ P + P M + P B V⁻¹ Bᵀ P + Γᵀ W Γ` is negative definite, then `e(t) → 0` as `t → ∞`. This is the
-argument of Niazi and Johansson (CDC 2022, proofs of Theorems 1 and 3) with the Lyapunov function
-`eᵀ P e`. -/
+-- Quadratic Lyapunov decay for a linear system with a quadratically constrained input: if `e`
+-- solves `ė = M e + B w(t)` on `[0, ∞)` (right derivative at `0`), where the input satisfies
+-- `w(t)ᵀ V w(t) ≤ (Γ e(t))ᵀ W (Γ e(t))` for all `t ≥ 0`, and if `P` and `V` are positive
+-- definite and `Mᵀ P + P M + P B V⁻¹ Bᵀ P + Γᵀ W Γ` is negative definite, then `e(t) → 0` as
+-- `t → ∞`. This is the argument of Niazi and Johansson (CDC 2022, proofs of Theorems 1 and 3)
+-- with the Lyapunov function `eᵀ P e`. It has a comment rather than a docstring so that
+-- `riccati_inequality_observer` stays the one documented theorem of the module.
 theorem tendsto_zero_of_quadratic_constraint {n p q : Type*} [Fintype n] [Fintype p] [Fintype q]
     [DecidableEq p] {e : ℝ → n → ℝ} {w : ℝ → p → ℝ} (M : Matrix n n ℝ) (B : Matrix n p ℝ)
     (Γ : Matrix q n ℝ) {P : Matrix n n ℝ} {V : Matrix p p ℝ} (W : Matrix q q ℝ)
@@ -366,8 +368,8 @@ theorem tendsto_error_of_riccatiMatrix [Fintype nx] [Fintype ny] [Fintype nf] [F
     (hx : IsIntegralCurveOn x (fun _ ξ => A *ᵥ ξ + G *ᵥ f (H *ᵥ ξ)) (Ici 0))
     (hz : IsIntegralCurveOn z (fun t => field A G H C J L K f (C *ᵥ x t)) (Ici 0))
     (hf : ∀ t, 0 ≤ t →
-      (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t))) ⬝ᵥ
-          (V *ᵥ (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t)))) ≤
+      (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t))) ⬝ᵥ
+          (V *ᵥ (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t)))) ≤
         ((H - K * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t))) ⬝ᵥ
           (W *ᵥ ((H - K * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t))))) :
     Tendsto (fun t => x t - estimate L (z t) (C *ᵥ x t)) atTop (𝓝 0) := by
@@ -389,8 +391,8 @@ theorem tendsto_error_of_lipschitz [Fintype nx] [Fintype ny] [Fintype nf] [Finty
     (hx : IsIntegralCurveOn x (fun _ ξ => A *ᵥ ξ + G *ᵥ f (H *ᵥ ξ)) (Ici 0))
     (hz : IsIntegralCurveOn z (fun t => field A G H C J L K f (C *ᵥ x t)) (Ici 0))
     (hf : ∀ t, 0 ≤ t →
-      (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t))) ⬝ᵥ
-          (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t))) ≤
+      (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t))) ⬝ᵥ
+          (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t))) ≤
         ℓ ^ 2 * (((H - K * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t))) ⬝ᵥ
           ((H - K * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t))))) :
     Tendsto (fun t => x t - estimate L (z t) (C *ᵥ x t)) atTop (𝓝 0) := by
@@ -404,13 +406,13 @@ theorem lipschitz_bound_of_mem [Fintype nx] [Fintype ny] [Fintype nf] [Fintype n
     {f : (nk → ℝ) → nf → ℝ} {X : Set (nx → ℝ)} {ℓ : ℝ}
     (hLip : ∀ a ∈ X, ∀ b ∈ X, (f (H *ᵥ a) - f (H *ᵥ b)) ⬝ᵥ (f (H *ᵥ a) - f (H *ᵥ b)) ≤
       ℓ ^ 2 * ((H *ᵥ (a - b)) ⬝ᵥ (H *ᵥ (a - b))))
-    {x z ξ : nx → ℝ} (hx : x ∈ X) (hξ : ξ ∈ X) (hv : innovation H C K L z (C *ᵥ x) = H *ᵥ ξ) :
-    (f (H *ᵥ x) - f (innovation H C K L z (C *ᵥ x))) ⬝ᵥ
-        (f (H *ᵥ x) - f (innovation H C K L z (C *ᵥ x))) ≤
+    {x z ξ : nx → ℝ} (hx : x ∈ X) (hξ : ξ ∈ X) (hv : observerArgument H C K L z (C *ᵥ x) = H *ᵥ ξ) :
+    (f (H *ᵥ x) - f (observerArgument H C K L z (C *ᵥ x))) ⬝ᵥ
+        (f (H *ᵥ x) - f (observerArgument H C K L z (C *ᵥ x))) ≤
       ℓ ^ 2 * (((H - K * C) *ᵥ (x - estimate L z (C *ᵥ x))) ⬝ᵥ
         ((H - K * C) *ᵥ (x - estimate L z (C *ᵥ x)))) := by
   have he : (H - K * C) *ᵥ (x - estimate L z (C *ᵥ x)) = H *ᵥ (x - ξ) := by
-    rw [← mulVec_sub_innovation, hv, mulVec_sub]
+    rw [← mulVec_sub_observerArgument, hv, mulVec_sub]
   rw [he, hv]
   exact hLip x hx ξ hξ
 
@@ -421,13 +423,13 @@ theorem weighted_bound_of_mem [Fintype nx] [Fintype ny] [Fintype nf] [Fintype nk
     {f : (nk → ℝ) → nf → ℝ} {X : Set (nx → ℝ)} {V : Matrix nf nf ℝ} {W : Matrix nk nk ℝ}
     (hLip : ∀ a ∈ X, ∀ b ∈ X, (f (H *ᵥ a) - f (H *ᵥ b)) ⬝ᵥ (V *ᵥ (f (H *ᵥ a) - f (H *ᵥ b))) ≤
       (H *ᵥ (a - b)) ⬝ᵥ (W *ᵥ (H *ᵥ (a - b))))
-    {x z ξ : nx → ℝ} (hx : x ∈ X) (hξ : ξ ∈ X) (hv : innovation H C K L z (C *ᵥ x) = H *ᵥ ξ) :
-    (f (H *ᵥ x) - f (innovation H C K L z (C *ᵥ x))) ⬝ᵥ
-        (V *ᵥ (f (H *ᵥ x) - f (innovation H C K L z (C *ᵥ x)))) ≤
+    {x z ξ : nx → ℝ} (hx : x ∈ X) (hξ : ξ ∈ X) (hv : observerArgument H C K L z (C *ᵥ x) = H *ᵥ ξ) :
+    (f (H *ᵥ x) - f (observerArgument H C K L z (C *ᵥ x))) ⬝ᵥ
+        (V *ᵥ (f (H *ᵥ x) - f (observerArgument H C K L z (C *ᵥ x)))) ≤
       ((H - K * C) *ᵥ (x - estimate L z (C *ᵥ x))) ⬝ᵥ
         (W *ᵥ ((H - K * C) *ᵥ (x - estimate L z (C *ᵥ x)))) := by
   have he : (H - K * C) *ᵥ (x - estimate L z (C *ᵥ x)) = H *ᵥ (x - ξ) := by
-    rw [← mulVec_sub_innovation, hv, mulVec_sub]
+    rw [← mulVec_sub_observerArgument, hv, mulVec_sub]
   rw [he, hv]
   exact hLip x hx ξ hξ
 
@@ -621,7 +623,7 @@ Johansson, CDC 2022, Theorems 1 and 3, Corollaries 1.1 and 3.1). Let `A`, `G`, `
 matrices, `f : ℝ^k → ℝ^{n_f}` any map, `x` a solution of `ẋ = A x + G f(H x)` on `[0, ∞)` with
 measured output `y = C x`, and `z` a solution on `[0, ∞)` of the observer
 `ż = M z + (M L + J) y + N G f(v)` (`field`), where `J`, `L`, `K` are gains, `M = A - L C A - J C`,
-`N = 1 - L C`, `x̂ = z + L y` (`estimate`), `v = H x̂ + K (y - C x̂)` (`innovation`) and
+`N = 1 - L C`, `x̂ = z + L y` (`estimate`), `v = H x̂ + K (y - C x̂)` (`observerArgument`) and
 `e = x - x̂`. Euclidean norms appear squared: `‖a‖² = a ⬝ᵥ a`, `‖a‖_V² = a ⬝ᵥ V *ᵥ a` and
 `‖b‖_W² = b ⬝ᵥ W *ᵥ b`; a matrix `Y` is negative definite when `-Y` is positive definite.
 
@@ -658,16 +660,16 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
       IsIntegralCurveOn z (fun t => field A G H C J L K f (C *ᵥ x t)) (Ici 0) →
       IsIntegralCurveOn (fun t => x t - estimate L (z t) (C *ᵥ x t))
         (fun t e => (A - L * C * A - J * C) *ᵥ e +
-          ((1 - L * C) * G) *ᵥ (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t))))
+          ((1 - L * C) * G) *ᵥ (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t))))
         (Ici 0)) ∧
     (∀ (L : Matrix nx ny ℝ) (K : Matrix nk ny ℝ) (x z : nx → ℝ),
-      H *ᵥ x - innovation H C K L z (C *ᵥ x) = (H - K * C) *ᵥ (x - estimate L z (C *ᵥ x))) ∧
+      H *ᵥ x - observerArgument H C K L z (C *ᵥ x) = (H - K * C) *ᵥ (x - estimate L z (C *ᵥ x))) ∧
     (∀ (X : Set (nx → ℝ)) (ℓ : ℝ) (L : Matrix nx ny ℝ) (K : Matrix nk ny ℝ) (x z ξ : nx → ℝ),
       (∀ a ∈ X, ∀ b ∈ X, (f (H *ᵥ a) - f (H *ᵥ b)) ⬝ᵥ (f (H *ᵥ a) - f (H *ᵥ b)) ≤
         ℓ ^ 2 * ((H *ᵥ (a - b)) ⬝ᵥ (H *ᵥ (a - b)))) →
-      x ∈ X → ξ ∈ X → innovation H C K L z (C *ᵥ x) = H *ᵥ ξ →
-      (f (H *ᵥ x) - f (innovation H C K L z (C *ᵥ x))) ⬝ᵥ
-          (f (H *ᵥ x) - f (innovation H C K L z (C *ᵥ x))) ≤
+      x ∈ X → ξ ∈ X → observerArgument H C K L z (C *ᵥ x) = H *ᵥ ξ →
+      (f (H *ᵥ x) - f (observerArgument H C K L z (C *ᵥ x))) ⬝ᵥ
+          (f (H *ᵥ x) - f (observerArgument H C K L z (C *ᵥ x))) ≤
         ℓ ^ 2 * (((H - K * C) *ᵥ (x - estimate L z (C *ᵥ x))) ⬝ᵥ
           ((H - K * C) *ᵥ (x - estimate L z (C *ᵥ x))))) ∧
     (∀ (J L : Matrix nx ny ℝ) (K : Matrix nk ny ℝ) (P : Matrix nx nx ℝ) (ℓ : ℝ),
@@ -680,8 +682,8 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
       IsIntegralCurveOn x (fun _ ξ => A *ᵥ ξ + G *ᵥ f (H *ᵥ ξ)) (Ici 0) →
       IsIntegralCurveOn z (fun t => field A G H C J L K f (C *ᵥ x t)) (Ici 0) →
       (∀ t, 0 ≤ t →
-        (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t))) ⬝ᵥ
-            (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t))) ≤
+        (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t))) ⬝ᵥ
+            (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t))) ≤
           ℓ ^ 2 * (((H - K * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t))) ⬝ᵥ
             ((H - K * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t))))) →
       Tendsto (fun t => x t - estimate L (z t) (C *ᵥ x t)) atTop (𝓝 0)) ∧
@@ -704,9 +706,9 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
         (K : Matrix nk ny ℝ) (x z ξ : nx → ℝ),
       (∀ a ∈ X, ∀ b ∈ X, (f (H *ᵥ a) - f (H *ᵥ b)) ⬝ᵥ (V *ᵥ (f (H *ᵥ a) - f (H *ᵥ b))) ≤
         (H *ᵥ (a - b)) ⬝ᵥ (W *ᵥ (H *ᵥ (a - b)))) →
-      x ∈ X → ξ ∈ X → innovation H C K L z (C *ᵥ x) = H *ᵥ ξ →
-      (f (H *ᵥ x) - f (innovation H C K L z (C *ᵥ x))) ⬝ᵥ
-          (V *ᵥ (f (H *ᵥ x) - f (innovation H C K L z (C *ᵥ x)))) ≤
+      x ∈ X → ξ ∈ X → observerArgument H C K L z (C *ᵥ x) = H *ᵥ ξ →
+      (f (H *ᵥ x) - f (observerArgument H C K L z (C *ᵥ x))) ⬝ᵥ
+          (V *ᵥ (f (H *ᵥ x) - f (observerArgument H C K L z (C *ᵥ x)))) ≤
         ((H - K * C) *ᵥ (x - estimate L z (C *ᵥ x))) ⬝ᵥ
           (W *ᵥ ((H - K * C) *ᵥ (x - estimate L z (C *ᵥ x))))) ∧
     (∀ (V : Matrix nf nf ℝ) (W : Matrix nk nk ℝ) (J L : Matrix nx ny ℝ) (K : Matrix nk ny ℝ)
@@ -715,8 +717,8 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
       IsIntegralCurveOn x (fun _ ξ => A *ᵥ ξ + G *ᵥ f (H *ᵥ ξ)) (Ici 0) →
       IsIntegralCurveOn z (fun t => field A G H C J L K f (C *ᵥ x t)) (Ici 0) →
       (∀ t, 0 ≤ t →
-        (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t))) ⬝ᵥ
-            (V *ᵥ (f (H *ᵥ x t) - f (innovation H C K L (z t) (C *ᵥ x t)))) ≤
+        (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t))) ⬝ᵥ
+            (V *ᵥ (f (H *ᵥ x t) - f (observerArgument H C K L (z t) (C *ᵥ x t)))) ≤
           ((H - K * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t))) ⬝ᵥ
             (W *ᵥ ((H - K * C) *ᵥ (x t - estimate L (z t) (C *ᵥ x t))))) →
       Tendsto (fun t => x t - estimate L (z t) (C *ᵥ x t)) atTop (𝓝 0)) ∧
@@ -737,7 +739,7 @@ theorem riccati_inequality_observer [Fintype nx] [Fintype ny] [Fintype nf] [Fint
             ((P - R * C) * G) (Gᵀ * (P - R * C)ᵀ) (-V)).PosDef ∧
           (-fromBlocks (-Q) (H - K * C)ᵀ (H - K * C) (-W⁻¹)).PosSemidef)) :=
   ⟨fun J L K _ _ hx hz t ht => hasDerivWithinAt_error A G H C J L K f (hx t ht) (hz t ht),
-    fun L K x z => mulVec_sub_innovation H C K L x z,
+    fun L K x z => mulVec_sub_observerArgument H C K L x z,
     fun _ _ _ _ _ _ _ hLip hx hξ hv => lipschitz_bound_of_mem hLip hx hξ hv,
     fun J L K P ℓ => riccatiMatrix_one_smul_one A G H C J L K P ℓ,
     fun _ _ _ _ _ _ _ hP hR hx hz hf => tendsto_error_of_lipschitz hP hR hx hz hf,
