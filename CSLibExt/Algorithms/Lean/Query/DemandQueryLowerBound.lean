@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Query.BundleQuery
-public import MathlibExt.GameTheory.MechanismDesign.BundleRepresentation
-public import Mathlib.Data.Finset.Powerset
-public import Mathlib.Logic.Equiv.Fin.Basic
+import MathlibExt.GameTheory.MechanismDesign.BundleRepresentation
+import Mathlib.Data.Finset.Powerset
+import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Tactic.Linarith
 
@@ -31,15 +31,16 @@ Let `A` be any deterministic adaptive value-query algorithm that answers the dem
 prices `2` correctly for *every* normalized monotone valuation (`CorrectOn`). Along the actual
 run of `A` against `baseVal`, a hidden bundle that is neither queried nor output agrees with the
 base on the whole transcript, so the run against it returns the same output
-(`BundleQuery.eval_eq_of_agree`), which is not its demand. Hence every nonempty bundle is queried
-or output (`mem_queries_or_eq_eval`), in particular every `k`-bundle.
+(`Cslib.Query.BundleQuery.eval_eq_of_agree`), which is not its demand. Hence every nonempty
+bundle is queried or output (`mem_queries_or_eq_eval`), in particular every `k`-bundle.
 
 ## Main results
 
 * `choose_sub_one_le_card_queries`: the base run asks at least `choose (2k) k - 1` distinct
   bundles, hence `choose_sub_one_le_countQueries` queries.
-* `two_pow_sub_one_le_card_queries`: at least `2 ^ k - 1`, via `two_pow_le_choose`, which
-  injects `Fin k → Fin 2` into the `k`-bundles by choosing one item from each pair.
+* `two_pow_sub_one_le_card_queries`: at least `2 ^ k - 1`, via a private lemma
+  `2 ^ k ≤ choose (2k) k` that injects `Fin k → Fin 2` into the `k`-bundles by choosing one
+  item from each pair.
 * `two_pow_sub_two_le_card_queries`: the same argument over all nonempty hidden bundles gives
   `2 ^ m - 2` distinct queries for any `m`.
 * `five_le_card_queries_four`: on four goods the six pairs force at least five queries.
@@ -49,7 +50,7 @@ or output (`mem_queries_or_eq_eval`), in particular every `k`-bundle.
 No bound for randomized or approximate algorithms is claimed.
 -/
 
-namespace BundleQuery
+namespace Cslib.Query.BundleQuery
 
 open Cslib MathlibExt.GameTheory.MechanismDesign
 
@@ -180,7 +181,7 @@ theorem two_pow_sub_two_le_card_queries {A : FreeM (ValueQuery m V) (Bundle m)}
 
 /-- Paired-item injection: choosing one item from each of the `k` pairs `{i, k + i}` gives
 `2 ^ k` distinct `k`-bundles of `2k` goods. -/
-theorem two_pow_le_choose (k : ℕ) : 2 ^ k ≤ (2 * k).choose k := by
+private theorem two_pow_le_choose (k : ℕ) : 2 ^ k ≤ (2 * k).choose k := by
   classical
   let e : Fin 2 × Fin k ≃ Fin (2 * k) := finProdFinEquiv
   let f : (Fin k → Fin 2) → Bundle (2 * k) := fun b => Finset.univ.image fun i => e (b i, i)
@@ -225,4 +226,4 @@ theorem choose_sub_one_le_card_queries_of_priced {k : ℕ} (hk : 1 ≤ k)
     (2 * k).choose k - 1 ≤ (queries baseVal (A twoPrices)).toFinset.card :=
   choose_sub_one_le_card_queries hk (hA twoPrices)
 
-end BundleQuery
+end Cslib.Query.BundleQuery

@@ -15,11 +15,11 @@ import Mathlib.Tactic.NormNum
 
 /-! # Tests for value and demand queries and the demand-query lower bound -/
 
-namespace BundleQuery.Tests
+namespace Cslib.Query.BundleQuery.Tests
 
-open Cslib BundleQuery MathlibExt.GameTheory.MechanismDesign
+open Cslib Cslib.Query.BundleQuery MathlibExt.GameTheory.MechanismDesign
 
-/-! ### Week 3: both queries on a small table -/
+/-! ### Value and demand queries on a small table -/
 
 /-- Two goods: singletons worth `3`, the pair worth `3`. -/
 def v2 : Bundle 2 → ℤ := fun S => if S = ∅ then 0 else 3
@@ -63,7 +63,7 @@ example : IsDemand (SingleMinded.value ({0, 1} : Bundle 2) 5) (fun _ => 3)
     (singleMindedDemand {0, 1} 5 fun _ => 3) :=
   isDemand_singleMindedDemand (by decide) 5 fun _ => by norm_num
 
-/-! ### Week 13: four goods, six candidate pairs -/
+/-! ### Simulating a demand query by value queries: four goods, six candidate pairs -/
 
 example : demandSet (baseVal (m := 2 * 2) (V := ℤ)) twoPrices = Finset.univ := by decide
 example : demandSet (hiddenVal (V := ℤ) ({2, 3} : Bundle (2 * 2))) twoPrices = {{2, 3}} := by
@@ -114,7 +114,10 @@ example (A : FreeM (ValueQuery (2 * 3) ℚ) (Bundle (2 * 3))) (hA : CorrectOn A 
   have := choose_sub_one_le_card_queries (k := 3) (by norm_num) hA
   simpa [Nat.choose] using this
 
-example : 2 ^ 3 - 1 ≤ (2 * 3).choose 3 - 1 := Nat.sub_le_sub_right (two_pow_le_choose 3) 1
+/-- The exported exponential form at `k = 3`. -/
+example (A : FreeM (ValueQuery (2 * 3) ℚ) (Bundle (2 * 3))) (hA : CorrectOn A twoPrices) :
+    7 ≤ (queries baseVal A).toFinset.card := by
+  simpa using two_pow_sub_one_le_card_queries (k := 3) (by norm_num) hA
 
 /-! ### Boundaries of the construction -/
 
@@ -127,4 +130,4 @@ example : ¬ IsNormalizedMonotone (hiddenVal (V := ℤ) (∅ : Bundle 2)) := fun
 example : ¬ Monotone (fun S : Bundle 2 => 2 * (S.card : ℤ) + if S = {0} then 3 else 0) :=
   fun h => absurd (h (show ({0} : Bundle 2) ≤ {0, 1} by decide)) (by decide)
 
-end BundleQuery.Tests
+end Cslib.Query.BundleQuery.Tests
