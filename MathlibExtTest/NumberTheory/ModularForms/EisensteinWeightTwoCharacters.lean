@@ -29,6 +29,16 @@ public import MathlibExt.NumberTheory.ModularForms.EisensteinWeightTwoCharacters
 open CongruenceSubgroup EisensteinSeries ModularForm
 open scoped MatrixGroups ModularForm
 
+/-! ### Change of group -/
+
+-- A form for `Γ(2)` invariant under `Γ₀(2)` is a form for `Γ₀(2)` with the same values.
+example {k : ℤ} (f : ModularForm Γ(2) k) (hf : ∀ γ ∈ Gamma0 2, ⇑f ∣[k] γ = ⇑f)
+    (τ : UpperHalfPlane) :
+    let g : ModularForm (Gamma0 2) k := ModularForm.ofSlashInvariant f hf
+    g τ = f τ := by
+  intro g
+  exact congrFun (ModularForm.coe_ofSlashInvariant f hf) τ
+
 /-! ### Rescaling -/
 
 -- Rescaling by `1` does not change the values.
@@ -66,6 +76,8 @@ example {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (T : CharacterTripl
 example {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (T : CharacterTriple N χ)
     (hχ : χ (-1) = -1) : eisensteinTwoCharacter T = 0 :=
   (hasNebentypus_eisensteinTwoCharacter T).eq_zero_of_ne (by rw [hχ]; norm_num)
+
+-- For the remaining character-coefficient examples, assume `χ (-1) = 1` and `(u, v) ≠ (1, 1)`.
 
 -- For `t = 1`, the coefficient of `q` is `1`.
 example {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (T : CharacterTriple N χ)

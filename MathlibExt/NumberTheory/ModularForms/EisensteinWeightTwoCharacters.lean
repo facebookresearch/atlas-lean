@@ -108,10 +108,11 @@ Both forms are finite combinations of the forms `℘_w = WLight.weierstrassTorsi
 
 ## Construction
 
-The weight `W(w₀, w₁) = ψ(w₀ / v) φ⁻¹(w₁)`, supported on `v ∣ w₀`, changes by `ψ φ (d)` under
-`γ ∈ Γ₀(u v)` acting on the labels, so `∑_{w ≠ 0} W(w) ℘_w` is a modular form for `Γ₁(u v)` with
-nebentypus `ψ φ` (`WLight.weierstrassTorsion_smul`). Its coefficients in `q_{u v}` follow from
-`WLight.weierstrassTorsionCoeff`: the sums over `w₁` are Gauss sums `g(φ⁻¹)`
+The weight `W(w₀, w₁) = ψ(w₀ / v) φ⁻¹(w₁)`, supported on `v ∣ w₀`, satisfies
+`W(w γ⁻¹) = (ψ φ)(d) W(w)` for `γ ∈ Γ₀(u v)` with lower right entry `d`, where `w γ⁻¹` is the
+action of `γ⁻¹` on the labels (`WLight.labelVecMul`). So `∑_{w ≠ 0} W(w) ℘_w` is a modular form
+for `Γ₁(u v)` with nebentypus `ψ φ` (`WLight.weierstrassTorsion_smul`). Its coefficients in
+`q_{u v}` follow from `WLight.weierstrassTorsionCoeff`: the sums over `w₁` are Gauss sums `g(φ⁻¹)`
 (`gaussSum_mulShift_of_isPrimitive`), the parity `ψ(-1) φ(-1) = 1` matches the terms with
 `d ≡ w₀` and `d ≡ -w₀`, and for `(u, v) ≠ (1, 1)` the terms with `d ≡ 0` cancel. Dividing by
 `2 u² g(φ⁻¹)`, which is nonzero (`DirichletCharacter.norm_gaussSum_stdAddChar`), and rescaling
@@ -920,7 +921,8 @@ private lemma sum_divisors_ite_dvd (a b r : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (
     have : r = a * m * (b * k) := by rw [← hk, Nat.mul_div_cancel' hdr]
     exact ⟨m * k, by rw [this]; ring⟩
 
-/-- **The character coefficient identity.** For `r ≠ 0`,
+/-- **The character coefficient identity.** Let `ψ` and `φ` be primitive Dirichlet characters
+modulo `u` and `v` with `ψ φ` even (`ψ(-1) φ(-1) = 1`) and `(u, v) ≠ (1, 1)`. For `r ≠ 0`,
 `∑_w W(w) c_w(r) = 2 u² g(φ⁻¹) σ₁^{ψ,φ}(r / (u v))` if `u v ∣ r`, and `0` otherwise. -/
 private lemma sum_charWeight_mul_coeff {u v : ℕ} [NeZero u] [NeZero v]
     (ψ : DirichletCharacter ℂ u) (φ : DirichletCharacter ℂ v)
