@@ -44,7 +44,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedSingleUnit.lean",
-      "published_sha256": "80ad97115fb3b39a6c366f3e832b6ac74f34e5bb3b41396b413552ee6b95eb65",
+      "published_sha256": "443d0e05078899db6e6fca5d9d51c142239a41187516510f180e8d51d8ff472e",
       "classification": "adapted generic cycle and unit normalization from the six credited AxiomMath/Stacks files",
       "has_imported_legacy_origin_row": false
     },
@@ -80,7 +80,7 @@
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelResolutionTests.lean",
-      "published_sha256": "d53ec5ea880aa54ce942be667d4439e7bec9f3f7199b3ca83f62d85f786203c4",
+      "published_sha256": "e2e9fdc3bcbcfa5ab034d909e09e05fd82b9d3ae4ffb5c2ce3c0a2571cacaa8b",
       "classification": "authored native-chosen injective-model, independent-unit reader, scalar and universe inference tests",
       "has_imported_legacy_origin_row": false
     }
