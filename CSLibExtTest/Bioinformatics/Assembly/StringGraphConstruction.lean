@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.StringGraphConstruction
+public import CSLibExt.Bioinformatics.Assembly.StringGraphConstruction
 
 /-!
 # Tests for the external-memory string graph construction
 
-Concrete checks of every definition of
-`Domains.Biology.ComputationalBiology.StringGraphConstruction`. On the reads `x = 123`, `y = 234`
+Concrete checks of every public definition of
+`Cslib.Bioinformatics.Assembly.StringGraphConstruction`. On the reads `x = 123`, `y = 234`
 and `w = 345` over `ℕ` (`R3`), the arc `(x, y, 2)` is an arc of the string graph and the arc
 `(x, w, 1)` is reducible through `y`. On `R3' = {12, 23, 34}`, the triple `(12, 34, 0)` is not an
 arc although a path from `12` to `34` spells `12`. On `R4 = {123, 343, 356}`, the arc
@@ -30,9 +30,9 @@ the arcs entering `w`.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.ComputationalBiology.StringGraphConstruction
+namespace CSLibExtTest.Bioinformatics.Assembly.StringGraphConstruction
 
-open Domains.Biology.ComputationalBiology.StringGraphConstruction
+open Cslib.Bioinformatics.Assembly.StringGraphConstruction
 open Cslib.Bioinformatics.Assembly.SuffixPrefixMatch
 
 /-- **Three overlapping reads.** The read set `{123, 234, 345}`.
@@ -278,4 +278,4 @@ example : reduceArcs 1 (intervalTest Lr3)
       ([([2, 3, 4], [3, 4, 5], 2)], 1) := by
   decide
 
-end DomainsTest.Biology.ComputationalBiology.StringGraphConstruction
+end CSLibExtTest.Bioinformatics.Assembly.StringGraphConstruction
