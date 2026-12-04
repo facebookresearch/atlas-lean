@@ -49,37 +49,6 @@ public theorem_wanted rLucasPolynomial_eq_sum_roots {K : Type*} [Field K] {r : �
     rLucasPolynomial r s x y n
       = ∑ k, α k ^ n * ((s + 1) * α k - s * x) / ((r + 1) * α k - r * x)
 
-/-- **Binet formula for the r-Fibonacci polynomials with one double zero.** Let $K$ be a field
-of characteristic zero, let $r \ge 1$ be a natural number, and let $x, y, \alpha \in K$. Let
-$\beta_1, \dots, \beta_{r-1} \in K$ be pairwise distinct and all different from $\alpha$, put
-$\tilde P(t) = \prod_{k=1}^{r-1} (t - \beta_k)$, and suppose that
-$t^{r+1} - x t^r - y = (t - \alpha)^2 \tilde P(t)$ as polynomials over $K$. Then for every
-natural number $n$ the $r$-Fibonacci polynomial $U^{(r)}$ satisfies
-$$
-U^{(r)}_{n+1}(x, y) = \frac{\alpha^{n+r-1}}{\tilde P(\alpha)}
-\Bigl((n + r) - \frac{\alpha \tilde P'(\alpha)}{\tilde P(\alpha)}\Bigr) +
-\sum_{k=1}^{r-1} \frac{\beta_k^{n+1}}{(r+1)\beta_k - r x}.
-$$
-
-The paper's hypothesis $y = -\frac{1}{r}\bigl(\frac{rx}{r+1}\bigr)^{r+1}$ (which makes
-$\alpha = rx/(r+1)$ the double zero) is replaced by the factorization it yields.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 1 (`integers-2025-A38-thm-1`). -/
-public theorem_wanted rFibonacciPolynomial_eq_of_double_root {K : Type*} [Field K]
-    [CharZero K] {r : ℕ} (hr : 1 ≤ r) (x y α : K) (β : Fin (r - 1) → K)
-    (hβ : Function.Injective β) (hβα : ∀ k, β k ≠ α)
-    (hP : (Polynomial.X ^ (r + 1) - Polynomial.C x * Polynomial.X ^ r - Polynomial.C y
-      : Polynomial K) = (Polynomial.X - Polynomial.C α) ^ 2 *
-        ∏ k, (Polynomial.X - Polynomial.C (β k))) (n : ℕ) :
-    rFibonacciPolynomial r x y (n + 1)
-      = α ^ (n + r - 1) / (∏ k, (Polynomial.X - Polynomial.C (β k))).eval α *
-          ((n + r : K) - α * (Polynomial.derivative
-              (∏ k, (Polynomial.X - Polynomial.C (β k)))).eval α /
-            (∏ k, (Polynomial.X - Polynomial.C (β k))).eval α)
-        + ∑ k, β k ^ (n + 1) / ((r + 1) * β k - r * x)
-
 /-- **Binet formula for the $r$-Lucas polynomials (one double zero).** Let $K$ be a field of
 characteristic zero, let $r \ge 1$ and $s$ be natural numbers, and let $x, y, \alpha \in K$ with
 $\alpha \ne 0$. Suppose that $t^{r+1} - x t^r - y = (t - \alpha)^2 \tilde P(t)$ in $K[t]$, where
