@@ -27,10 +27,10 @@ against `C` and `d` for `D` against `D`. An individual whose partner has died su
 step with the loner probability `a₀`, and a dead individual stays dead. The joint state
 (individual alive, partner alive) is a Markov chain whose transitions change with the actions:
 `stepKernel` is its transition kernel for one step and `stateLaw` its law after a number of
-steps. The switching strategy `switchStrategy n i` (`S_i`) cooperates in the first `n - i` steps
-of the game and defects in the last `i`, and `survivalProb a b c d a₀ n j i` is the payoff
-`A(S_j; S_i)`: the probability that an individual playing `S_j` against a partner playing `S_i`
-is alive after the `n` steps.
+steps. For `i ≤ n`, the switching strategy `switchStrategy n i` (`S_i`) cooperates in the first
+`n - i` steps of the game and defects in the last `i`, and `survivalProb a b c d a₀ n j i` is the
+payoff `A(S_j; S_i)`: the probability that an individual playing `S_j` against a partner playing
+`S_i` is alive after the `n` steps.
 
 ## Main definitions
 
@@ -100,16 +100,16 @@ iterated survival game", Journal of Mathematical Biology 82 (2021), Article 17, 
 strategies $S_i$ and the display (1)). -/
 def switchStrategy (n i k : ℕ) : Action := if k < n - i then .C else .D
 
-/-- **One step of the iterated survival game.** The state is the pair (individual alive, partner
-alive) of booleans. In a step in which the individual plays `x` and the partner plays `y`, from
-the state in which both are alive the next state is the pair of two independent survival
-indicators: its law is the product of the Bernoulli law of parameter `survival a b c d x y`, the
-probability that the individual survives, and that of parameter `survival a b c d y x`, the
-probability that the partner survives, where `survival a b c d` gives `a` for $C$ against $C$,
-`b` for $C$ against $D$, `c` for $D$ against $C$ and `d` for $D$ against $D$. A lone survivor,
-individual or partner, survives with the loner probability `a₀` whatever it plays, and a dead
-player stays dead. Every survival probability lies in `unitInterval`, so this is a Markov
-kernel.
+/-- **One step of the iterated survival game.** The state is the pair of booleans (individual
+alive, partner alive), `true` meaning alive. In a step in which the individual plays `x` and the
+partner plays `y`, from the state in which both are alive the next state is the pair of two
+independent survival indicators: its law is the product of the Bernoulli law of parameter
+`survival a b c d x y`, the probability that the individual survives, and that of parameter
+`survival a b c d y x`, the probability that the partner survives, where `survival a b c d`
+gives `a` for $C$ against $C$, `b` for $C$ against $D$, `c` for $D$ against $C$ and `d` for $D$
+against $D$. A lone survivor, individual or partner, survives with the loner probability `a₀`
+whatever it plays, and a dead player stays dead. Every survival probability lies in
+`unitInterval`, so this is a Markov kernel.
 
 Source: O. Salagnac and J. Wakeley, Journal of Mathematical Biology 82 (2021), Article 17,
 Sect. 1 (Table 1; survival is independent across the two players and across the steps) and
@@ -302,7 +302,7 @@ variable {a b c d a₀ : I}
 
 -- A game of three stretches: `m₁` steps of `C` against `C`, then `m₂` steps of `x` against `y`,
 -- then `m₃` steps of `D` against `D`.
-private lemma stateLaw_threePhase {f p : ℕ → Action} {x y : Action} {m₁ m₂ m₃ : ℕ}
+private lemma stateLaw_three_phases {f p : ℕ → Action} {x y : Action} {m₁ m₂ m₃ : ℕ}
     (h₁ : ∀ k, k < m₁ → f k = .C ∧ p k = .C)
     (h₂ : ∀ k, m₁ ≤ k → k < m₁ + m₂ → f k = x ∧ p k = y)
     (h₃ : ∀ k, m₁ + m₂ ≤ k → k < m₁ + m₂ + m₃ → f k = .D ∧ p k = .D) :
@@ -354,7 +354,7 @@ lemma survivalProb_of_le (a b c d a₀ : I) {n i j : ℕ} (hij : i ≤ j) (hjn :
   have e₁ : i + m₂ + m₁ - (i + m₂) = m₁ := by omega
   have e₂ : i + m₂ - i = m₂ := by omega
   rw [e₁, e₂, survivalProb_eq_add, show i + m₂ + m₁ = m₁ + m₂ + i by omega]
-  rw [stateLaw_threePhase (x := .D) (y := .C)
+  rw [stateLaw_three_phases (x := .D) (y := .C)
     (fun k hk => ⟨switchStrategy_of_lt (by omega), switchStrategy_of_lt (by omega)⟩)
     (fun k hk hk' => ⟨switchStrategy_of_le (by omega), switchStrategy_of_lt (by omega)⟩)
     (fun k hk hk' => ⟨switchStrategy_of_le (by omega), switchStrategy_of_le (by omega)⟩)]
@@ -377,7 +377,7 @@ lemma survivalProb_of_ge (a b c d a₀ : I) {n i j : ℕ} (hji : j ≤ i) (hin :
   have e₁ : j + m₂ + m₁ - (j + m₂) = m₁ := by omega
   have e₂ : j + m₂ - j = m₂ := by omega
   rw [e₁, e₂, survivalProb_eq_add, show j + m₂ + m₁ = m₁ + m₂ + j by omega]
-  rw [stateLaw_threePhase (x := .C) (y := .D)
+  rw [stateLaw_three_phases (x := .C) (y := .D)
     (fun k hk => ⟨switchStrategy_of_lt (by omega), switchStrategy_of_lt (by omega)⟩)
     (fun k hk hk' => ⟨switchStrategy_of_lt (by omega), switchStrategy_of_le (by omega)⟩)
     (fun k hk hk' => ⟨switchStrategy_of_le (by omega), switchStrategy_of_le (by omega)⟩)]
@@ -411,7 +411,7 @@ private lemma switchStrategy_min (n j : ℕ) : switchStrategy n (min j n) = swit
   apply propext
   omega
 
--- Strategies `S_j` with `j ≥ n` all defect at every step of a game of `n` steps.
+-- An index above `n` acts as `n`: in a game of `n` steps, `S_j` with `j ≥ n` defects at every step.
 lemma survivalProb_min (a b c d a₀ : I) (n j i : ℕ) :
     survivalProb a b c d a₀ n (min j n) (min i n) = survivalProb a b c d a₀ n j i := by
   simp only [survivalProb, switchStrategy_min]
