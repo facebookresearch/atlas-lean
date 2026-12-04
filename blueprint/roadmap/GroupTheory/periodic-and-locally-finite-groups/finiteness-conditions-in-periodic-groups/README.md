@@ -11,3 +11,5 @@
 ## Subtopics
 
 - [Generalized periodic elements](generalized-periodic-elements/README.md)
+
+- [Finite groups are torsion groups](finite-groups-are-torsion.md)

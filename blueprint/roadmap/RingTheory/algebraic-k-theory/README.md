@@ -14,3 +14,5 @@ Exact sequences, projective modules and stable categories give complementary con
 - [Computations](computations/README.md)
 
 - [Milnor symbols and quadratic forms](milnor-symbols/README.md)
+
+- [Mennicke symbols](mennicke-symbols/README.md)

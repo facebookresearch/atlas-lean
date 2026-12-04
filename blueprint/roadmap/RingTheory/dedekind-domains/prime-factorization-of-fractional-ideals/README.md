@@ -16,3 +16,7 @@
 - [Vanishing multiplicity of a prime factor](count-normalized-factors-eq-zero-iff.md)
 - [Fractional ideals have finite support](count-eq-zero-for-all-but-finitely-many.md)
 - [Ideal multiplicity is unchanged by localization at a maximal ideal](emultiplicity-maximal-ideal-map-eq.md)
+
+- [S-integer localizations](s-integer-localizations/README.md)
+
+- [Principal powers and coprime fractions](principal-powers-and-coprime-fractions/README.md)

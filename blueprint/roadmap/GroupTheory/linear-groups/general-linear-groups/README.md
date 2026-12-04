@@ -8,3 +8,5 @@
 - [Stable subspaces under `GL_n(K)`](submodule-eq-bot-or-eq-top-of-forall-mul.md)
 - [Std Rep](std-rep.md)
 - [Std Rep apply](std-rep-apply.md)
+
+- [Matrix group foundations](matrix-group-foundations/README.md)

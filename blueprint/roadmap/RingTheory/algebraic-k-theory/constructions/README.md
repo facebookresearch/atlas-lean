@@ -26,3 +26,5 @@ The statements below develop constructions.
 - [Quillen Q agrees with the ring plus-space model](quillen-ring-plus-space-comparison.md)
 - [Regular-ring K agrees with coherent G](regular-ring-k-g-comparison.md)
 - [The simplicial spectral sequence for KH](kh-simplicial-spectral-sequence.md)
+
+- [Stable matrix inputs](stable-matrix-inputs/README.md)

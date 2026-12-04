@@ -30,3 +30,5 @@ same for all bases, plays the role of the dimension.
 ## Sources
 
 - S. Axler, *Linear Algebra Done Right*, 4th ed., 2.35, with 2.9, 2.22, 2.25, 2.34, 2.36, 2.37, 2.39 and 3.70 (version read: the open-access PDF dated 4 November 2026).
+
+- [An injective linear preimage is finite dimensional](finite-dimensional-injective-preimage.md)
