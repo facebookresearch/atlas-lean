@@ -24,3 +24,5 @@ The statements below develop morava power operations.
 - [Critical weights and Frobenius congruences](critical-weights-and-congruences/README.md)
 
 - [Deformation sheaves and power operations](deformation-sheaf-comparison/README.md)
+
+- [Flat Morava module proof inputs](flat-module-proof/README.md)

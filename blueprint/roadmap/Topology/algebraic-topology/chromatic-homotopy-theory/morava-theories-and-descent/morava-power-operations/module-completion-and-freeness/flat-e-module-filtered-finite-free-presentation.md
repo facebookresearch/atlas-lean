@@ -4,7 +4,7 @@ An $E$-module $M$ is flat iff it is equivalent to $\operatorname{hocolim}_{\math
 
 ## Proof sketch
 
-For the forward implication take fibrant-cofibrant finite-free modules mapping to $M$ and form the full topological comma category. Finite equations among elements of $\pi_*M$ factor through free finite systems by flatness. Applied also to higher homotopies of maps from finite-free objects, this gives common targets and the sphere-extension property. The canonical diagram recovers $M$ because every homotopy class has a finite-free representative and every relation is killed at a later object. Conversely filtered homotopy commutes with the diagram and finite-free homotopy is flat, so the colimit is flat.
+For the forward direction, use the named finite-relation factorization on both parity components and realize its matrices by finite-free E-modules. In the specified cofibrant/fibrant module slice, the first factorization kills the projected sphere relation. The remaining mapping-fiber class is a boundary from a suspended finite-free source; adding that source as a summand kills the chosen-nullhomotopy obstruction. The resulting finite-free comma category is homotopy filtered. The separate admitted model/enriched-bar comparison must then show that its canonical diagram realizes M. Conversely, the actual filtered homotopy-colimit/homotopy-group comparison makes its homotopy a filtered colimit of finite-free coefficient modules, hence flat. No arbitrary projectively-cofibrant structure-map or unproved ordinary-poset replacement is used.
 
 ## Depends on
 
@@ -19,10 +19,13 @@ For the forward implication take fibrant-cofibrant finite-free modules mapping t
 - [The enriched bar in the tensored module model](../../../../../../CategoryTheory/enriched-categories/topological-categories/enriched-bar-in-tensored-category.md)
 - [The model and replacement hypotheses for a derived bar](../../../../../../CategoryTheory/enriched-categories/topological-categories/enriched-bar-cofibrancy-hypotheses.md)
 - [Finite-free module homotopy is an equivalence](finite-free-module-homotopy-equivalence.md)
+- [Flat E-modules factor finite-free homotopy relations](../flat-module-proof/flat-module-homotopy-relation-factorization.md)
+- [Flatness kills the comma-category sphere obstruction](../flat-module-proof/flat-comma-sphere-obstruction-killing.md)
+- [The flat finite-free module comma category is homotopy filtered](../flat-module-proof/flat-finite-free-comma-homotopy-filtered.md)
 
 ## Expansion
 
-full flatness relation criterion and enriched comma-category sphere-extension proof: Rezk states the theorem and sketches this route; precise linear-relation/homotopy-colimit supports must be supplied or kept as not_ready by root.
+Complete the named actual EKMM mapping/function-model and enriched-bar/filtered-homotopy-colimit reconstruction comparisons. The finite-relation and sphere-extension arguments are decomposed below; the full hocolim end state is retained.
 
 ## Sources
 
