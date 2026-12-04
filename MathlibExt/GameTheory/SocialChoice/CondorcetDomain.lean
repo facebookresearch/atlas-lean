@@ -38,7 +38,8 @@ theorem IsCondorcetDomain.mono {X : Type*} {D E : Set (StrictTotalOrder X)}
   fun n ho P hP => hE n ho P fun i => hDE (hP i)
 
 /-- If each admissible ballot is single-peaked on the same linear axis, the domain is a
-Condorcet domain. Source: Black's single-peaked majority theorem; Karpov et al. (2026), §1. -/
+Condorcet domain. Source: D. Black, *On the Rationale of Group Decision-making* (1948);
+Karpov et al. (2026), §1. -/
 theorem isCondorcetDomain_of_singlePeaked {X : Type*} [LinearOrder X]
     {D : Set (StrictTotalOrder X)}
     (hD : ∀ r ∈ D, IsSinglePeaked (fun _ : Unit => r)) : IsCondorcetDomain D := by
@@ -47,7 +48,8 @@ theorem isCondorcetDomain_of_singlePeaked {X : Type*} [LinearOrder X]
   exact majorityPrefers_trans_of_singlePeaked P hSP (by simpa using ho) hab hbc
 
 /-- A domain on three alternatives containing all three cyclic rotations cannot be a Condorcet
- domain: the three-voter obstruction witnesses nontransitivity. -/
+domain: the three-voter obstruction witnesses nontransitivity.
+Source: Nisan (2007), *Algorithmic Game Theory*, §9.2.1 (Condorcet's paradox). -/
 theorem not_isCondorcetDomain_of_cyclic {D : Set (StrictTotalOrder (Fin 3))}
     (hD : ∀ i, CondorcetCycle.cycOrder i ∈ D) : ¬ IsCondorcetDomain D := by
   intro h

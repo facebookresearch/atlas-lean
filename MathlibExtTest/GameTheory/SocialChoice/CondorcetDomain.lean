@@ -57,8 +57,8 @@ private theorem axes_domain :
   · obtain rfl : r = backward := hr
     exact backward_sp
 
-/-- A certified lower bound, not a claim of extremality: two distinct orders on nine alternatives
-form a domain admitting every odd electorate. -/
+/-- Two distinct orders on nine alternatives form a domain for every odd electorate. This is a
+small example of the definition, not evidence about the largest such domain. -/
 public theorem exists_two_order_domain_nine :
     ∃ r s : StrictTotalOrder (Fin 9), r ≠ s ∧ IsCondorcetDomain ({r, s} : Set _) :=
   ⟨forward, backward, axes_differ, axes_domain⟩
