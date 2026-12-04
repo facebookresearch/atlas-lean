@@ -40,30 +40,31 @@ namespace CStarModule.ContinuousMap.ScalarMultiplier
 universe uX uB uE
 variable {X : Type uX} [TopologicalSpace X] [CompactSpace X]
 variable {B : Type uB} [NonUnitalCStarAlgebra B]
-local notation "CB" => C(X, B)
-variable [PartialOrder CBᵐᵒᵖ] [StarOrderedRing CBᵐᵒᵖ]
+variable [PartialOrder (C(X, B))ᵐᵒᵖ] [StarOrderedRing (C(X, B))ᵐᵒᵖ]
 variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℂ E]
-  [SMul CBᵐᵒᵖ E] [CStarModule CBᵐᵒᵖ E] [CompleteSpace E]
+  [SMul (C(X, B))ᵐᵒᵖ E] [CStarModule (C(X, B))ᵐᵒᵖ E] [CompleteSpace E]
 
 /-- Pointwise scalar weighting of a continuous coefficient function. -/
-def coefficientWeight (f : C(X, ℂ)) (b : CB) : CB where
+def coefficientWeight (f : C(X, ℂ)) (b : (C(X, B))) : (C(X, B)) where
   toFun s := f s • b s
   continuous_toFun := f.continuous.smul b.continuous
 
 @[simp]
-theorem coefficientWeight_apply (f : C(X, ℂ)) (b : CB) (s : X) :
+theorem coefficientWeight_apply (f : C(X, ℂ)) (b : (C(X, B))) (s : X) :
     coefficientWeight f b s = f s • b s := rfl
 
 /-- A scalar function and a module vector have a value with the stated full inner products. -/
 theorem exists_value (f : C(X, ℂ)) (x : E) :
     ∃ y : E, ∀ (z : E) (s : X),
-      CStarModule.rightInner (B := CB) z y s = f s • CStarModule.rightInner (B := CB) z x s := by
-  obtain ⟨v, b, hx⟩ := CStarModule.exists_right_factor_of_starOrderedRing (B := CB) (E := E) x
+      CStarModule.rightInner (B := (C(X, B))) z y s = f s • CStarModule.rightInner (B
+        := (C(X, B))) z x s := by
+  obtain ⟨v, b, hx⟩ := CStarModule.exists_right_factor_of_starOrderedRing (B := (C(X,
+    B))) (E := E) x
   refine ⟨v <• coefficientWeight f b, ?_⟩
   intro z s
   simp only [hx, CStarModule.rightInner_right_smul]
-  change CStarModule.rightInner (B := CB) z v s * (f s • b s) =
-    f s • (CStarModule.rightInner (B := CB) z v s * b s)
+  change CStarModule.rightInner (B := (C(X, B))) z v s * (f s • b s) =
+    f s • (CStarModule.rightInner (B := (C(X, B))) z v s * b s)
   exact mul_smul_comm _ _ _
 
 /-- Scalar multiplication on a right module over the continuous coefficient algebra. -/
@@ -71,20 +72,21 @@ def apply (f : C(X, ℂ)) (x : E) : E := Classical.choose (exists_value f x)
 
 /-- The coefficient-valued inner product characterizes the scalar-function action. -/
 theorem rightInner_apply (f : C(X, ℂ)) (x z : E) (s : X) :
-    CStarModule.rightInner (B := CB) z (apply f x) s =
-      f s • CStarModule.rightInner (B := CB) z x s := Classical.choose_spec (exists_value f x) z s
+    CStarModule.rightInner (B := (C(X, B))) z (apply f x) s =
+      f s • CStarModule.rightInner (B := (C(X, B))) z x s := Classical.choose_spec
+        (exists_value f x) z s
 
 private theorem value_unique (f : C(X, ℂ)) (x y : E)
-    (hy : ∀ (z : E) (s : X), CStarModule.rightInner (B := CB) z y s =
-      f s • CStarModule.rightInner (B := CB) z x s) : y = apply f x := by
-  apply CStarModule.ext_rightInner (B := CB)
+    (hy : ∀ (z : E) (s : X), CStarModule.rightInner (B := (C(X, B))) z y s =
+      f s • CStarModule.rightInner (B := (C(X, B))) z x s) : y = apply f x := by
+  apply CStarModule.ext_rightInner (B := (C(X, B)))
   intro z
   apply _root_.ContinuousMap.ext
   intro s
   exact (hy z s).trans (rightInner_apply f x z s).symm
 
 /-- The action sends a factorization x = v·b to v·(f·b). -/
-theorem apply_factor (f : C(X, ℂ)) (x v : E) (b : CB) (hx : x = v <• b) :
+theorem apply_factor (f : C(X, ℂ)) (x v : E) (b : (C(X, B))) (hx : x = v <• b) :
     apply f x = v <• coefficientWeight f b := by
   symm
   apply value_unique
@@ -110,7 +112,7 @@ theorem apply_smul (f : C(X, ℂ)) (c : ℂ) (x : E) : apply f (c • x) = c •
   rw [mul_comm]
 
 /-- Scalar-function action commutes with the right coefficient action. -/
-theorem apply_right_smul (f : C(X, ℂ)) (x : E) (b : CB) :
+theorem apply_right_smul (f : C(X, ℂ)) (x : E) (b : (C(X, B))) :
     apply f (x <• b) = apply f x <• b := by
   symm
   apply value_unique
@@ -120,43 +122,43 @@ theorem apply_right_smul (f : C(X, ℂ)) (x : E) (b : CB) :
 
 /-- Moving scalar-function action to the first inner-product argument conjugates the scalar. -/
 theorem rightInner_apply_left (f : C(X, ℂ)) (x y : E) (s : X) :
-    CStarModule.rightInner (B := CB) (apply f x) y s =
-      star (f s) • CStarModule.rightInner (B := CB) x y s := by
+    CStarModule.rightInner (B := (C(X, B))) (apply f x) y s =
+      star (f s) • CStarModule.rightInner (B := (C(X, B))) x y s := by
   calc
-    CStarModule.rightInner (B := CB) (apply f x) y s =
-        star (CStarModule.rightInner (B := CB) y (apply f x) s) := by
-      exact (congrArg (fun g : CB => g s) (CStarModule.star_rightInner (B := CB) y
+    CStarModule.rightInner (B := (C(X, B))) (apply f x) y s =
+        star (CStarModule.rightInner (B := (C(X, B))) y (apply f x) s) := by
+      exact (congrArg (fun g : (C(X, B)) => g s) (CStarModule.star_rightInner (B := (C(X, B))) y
         (apply f x))).symm
-    _ = star (f s • CStarModule.rightInner (B := CB) y x s) := by rw [rightInner_apply]
-    _ = star (f s) • CStarModule.rightInner (B := CB) x y s := by
+    _ = star (f s • CStarModule.rightInner (B := (C(X, B))) y x s) := by rw [rightInner_apply]
+    _ = star (f s) • CStarModule.rightInner (B := (C(X, B))) x y s := by
       rw [star_smul]
       exact congrArg (fun b : B => star (f s) • b)
-        (congrArg (fun g : CB => g s) (CStarModule.star_rightInner (B := CB) y x))
+        (congrArg (fun g : (C(X, B)) => g s) (CStarModule.star_rightInner (B := (C(X, B))) y x))
 
 /-- The self inner product scales pointwise by star(f(s))·f(s). -/
 theorem selfGram_apply (f : C(X, ℂ)) (x : E) (s : X) :
-    CStarModule.rightInner (B := CB) (apply f x) (apply f x) s =
-      (star (f s) * f s) • CStarModule.rightInner (B := CB) x x s := by
+    CStarModule.rightInner (B := (C(X, B))) (apply f x) (apply f x) s =
+      (star (f s) * f s) • CStarModule.rightInner (B := (C(X, B))) x x s := by
   rw [rightInner_apply, rightInner_apply_left, smul_smul, mul_comm]
 
 /-- The module norm of f·x is bounded by the supremum norm of f times the norm of x. -/
 theorem norm_apply_le (f : C(X, ℂ)) (x : E) : ‖apply f x‖ ≤ ‖f‖ * ‖x‖ := by
-  have hp : ∀ s, ‖CStarModule.rightInner (B := CB) (apply f x) (apply f x) s‖ ≤
+  have hp : ∀ s, ‖CStarModule.rightInner (B := (C(X, B))) (apply f x) (apply f x) s‖ ≤
       (‖f‖ * ‖x‖) ^ 2 := by
     intro s
     rw [selfGram_apply, norm_smul, norm_mul, norm_star]
     have hf : ‖f s‖ ≤ ‖f‖ := f.norm_coe_le_norm s
-    have hx : ‖CStarModule.rightInner (B := CB) x x s‖ ≤ ‖x‖ ^ 2 := by
-      rw [← CStarModule.norm_rightInner_self (B := CB)]
-      exact (CStarModule.rightInner (B := CB) x x).norm_coe_le_norm s
+    have hx : ‖CStarModule.rightInner (B := (C(X, B))) x x s‖ ≤ ‖x‖ ^ 2 := by
+      rw [← CStarModule.norm_rightInner_self (B := (C(X, B)))]
+      exact (CStarModule.rightInner (B := (C(X, B))) x x).norm_coe_le_norm s
     calc
-      (‖f s‖ * ‖f s‖) * ‖CStarModule.rightInner (B := CB) x x s‖ ≤
+      (‖f s‖ * ‖f s‖) * ‖CStarModule.rightInner (B := (C(X, B))) x x s‖ ≤
           (‖f‖ * ‖f‖) * (‖x‖ * ‖x‖) :=
         mul_le_mul (mul_le_mul hf hf (norm_nonneg _) (norm_nonneg _))
           (by simpa only [pow_two] using hx) (norm_nonneg _) (mul_nonneg (norm_nonneg
             _) (norm_nonneg _))
       _ = (‖f‖ * ‖x‖) ^ 2 := by ring
-  have hq : ‖CStarModule.rightInner (B := CB) (apply f x) (apply f x)‖ ≤ (‖f‖ * ‖x‖) ^ 2 :=
+  have hq : ‖CStarModule.rightInner (B := (C(X, B))) (apply f x) (apply f x)‖ ≤ (‖f‖ * ‖x‖) ^ 2 :=
     (_root_.ContinuousMap.norm_le _ (sq_nonneg _)).2 hp
   rw [CStarModule.norm_rightInner_self] at hq
   have h := Real.sqrt_le_sqrt hq

@@ -36,13 +36,12 @@ namespace CStarModule.ContinuousMap.ScalarMultiplier
 universe uX uB uE
 variable {X : Type uX} [TopologicalSpace X] [CompactSpace X]
 variable {B : Type uB} [NonUnitalCStarAlgebra B]
-local notation "CB" => C(X, B)
-variable [PartialOrder CBᵐᵒᵖ] [StarOrderedRing CBᵐᵒᵖ]
+variable [PartialOrder (C(X, B))ᵐᵒᵖ] [StarOrderedRing (C(X, B))ᵐᵒᵖ]
 variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℂ E]
-  [SMul CBᵐᵒᵖ E] [CStarModule CBᵐᵒᵖ E] [CompleteSpace E]
+  [SMul (C(X, B))ᵐᵒᵖ E] [CStarModule (C(X, B))ᵐᵒᵖ E] [CompleteSpace E]
 
 /-- The scalar-function operator with the conjugated function as its adjoint. -/
-def operator (f : C(X, ℂ)) : CStarModule.AdjointableOperator.End CB E where
+def operator (f : C(X, ℂ)) : CStarModule.AdjointableOperator.End (C(X, B)) E where
   toContinuousLinearMap := continuousLinearMap f
   adjoint := continuousLinearMap (star f)
   isAdjointPair' := (CStarModule.AdjointableOperator.isAdjointPair_iff_adjoint_inner _ _).2 (by
@@ -55,7 +54,7 @@ def operator (f : C(X, ℂ)) : CStarModule.AdjointableOperator.End CB E where
 theorem operator_apply (f : C(X, ℂ)) (x : E) : operator f x = apply f x := rfl
 
 /-- The operator commutes with the given right coefficient action. -/
-theorem operator_right_smul (f : C(X, ℂ)) (x : E) (b : CB) :
+theorem operator_right_smul (f : C(X, ℂ)) (x : E) (b : (C(X, B))) :
     operator f (x <• b) = operator f x <• b := apply_right_smul f x b
 
 /-- The operator satisfies the scalar-function supremum-norm bound on each vector. -/
@@ -68,7 +67,7 @@ theorem operator_star (f : C(X, ℂ)) : star (operator (E := E) f) = operator (E
   rfl
 
 /-- The scalar-function representation on the given right module. -/
-def starAlgHom : C(X, ℂ) →⋆ₐ[ℂ] CStarModule.AdjointableOperator.End CB E where
+def starAlgHom : C(X, ℂ) →⋆ₐ[ℂ] CStarModule.AdjointableOperator.End (C(X, B)) E where
   toFun := operator
   map_zero' := by
     ext x

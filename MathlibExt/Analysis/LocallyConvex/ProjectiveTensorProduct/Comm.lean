@@ -30,7 +30,7 @@ noncommutative factor algebras with the given compatible scalar actions.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 noncomputable section
-open scoped TensorProduct Topology
+open scoped TensorProduct Topology NNReal
 namespace TensorProduct.Projective
 universe uK uE uF
 

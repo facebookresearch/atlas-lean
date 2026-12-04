@@ -26,7 +26,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 noncomputable section
 
-open scoped TensorProduct Topology BigOperators
+open scoped TensorProduct Topology BigOperators NNReal
 
 namespace TensorProduct.Projective
 
@@ -41,12 +41,16 @@ private def binaryBoundFactorSeminorm : ∀ i, Seminorm 𝕜 (BinaryFactors E F 
   | .inl _ => p.comp (ULift.moduleEquiv : ULift.{uF} E ≃ₗ[𝕜] E).toLinearMap
   | .inr _ => q.comp (ULift.moduleEquiv : ULift.{uE} F ≃ₗ[𝕜] F).toLinearMap
 
-local instance : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) := fun i =>
+private instance binaryBoundFactorGroup :
+    ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) := fun i =>
   AddGroupSeminorm.toSeminormedAddCommGroup
     (binaryBoundFactorSeminorm 𝕜 E F p q i).toAddGroupSeminorm
-local instance : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) := fun i =>
+attribute [local instance] binaryBoundFactorGroup
+
+private instance binaryBoundFactorSpace : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) := fun i =>
   { toModule := binaryFactorsModule 𝕜 E F i
     norm_smul_le := fun c v => (map_smul_eq_mul (binaryBoundFactorSeminorm 𝕜 E F p q i) c v).le }
+attribute [local instance] binaryBoundFactorSpace
 
 private theorem binaryBound_norm_product (m : ∀ i, BinaryFactors E F i) :
     (∏ i, ‖m i‖) = p (m (.inl ())).down * q (m (.inr ())).down := by
