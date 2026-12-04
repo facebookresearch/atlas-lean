@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.FiniteIndependentGoodsRevenue
+public import MathlibExt.GameTheory.MechanismDesign.IndependentGoodsRevenue
 public import MathlibExtTest.GameTheory.MechanismDesign.ScalarSellingRevenue
 public import Mathlib.Tactic.NormNum
 
@@ -120,33 +120,3 @@ example : diagonalLaw ({2} ×ˢ {2}) ≠
 /-- The adjusted scalar payment can be negative even when the original rule never subsidizes. -/
 example : (firstGoodSlice (separatePrices 1 1) 2).payment 0 = -1 := by
   norm_num [firstGoodSlice, separatePrices, postedPrice]
-
-private noncomputable def support : Finset ℝ≥0 := {1, 2}
-private noncomputable def low : ↥support := ⟨1, by simp [support]⟩
-private noncomputable def high : ↥support := ⟨2, by simp [support]⟩
-private noncomputable def finiteX : Measure ↥support := twoPoint low high (1 / 2) (1 / 2)
-private noncomputable def finiteY : Measure ↥support := twoPoint low high (1 / 4) (3 / 4)
-private instance : IsProbabilityMeasure finiteX := twoPoint_probability _ _ (by norm_num)
-private instance : IsProbabilityMeasure finiteY := twoPoint_probability _ _ (by norm_num)
-
-private lemma finite_laws :
-    finiteX.map Subtype.val = lawX ∧ finiteY.map Subtype.val = lawY := by
-  classical
-  constructor <;> apply Measure.ext <;> intro s hs
-  · rw [Measure.map_apply measurable_subtype_coe hs, finiteX, lawX, twoPoint_apply _ _ _ _ hs,
-      twoPoint_apply _ _ _ _ (measurable_subtype_coe hs)]
-    simp only [mem_preimage, low, high]
-  · rw [Measure.map_apply measurable_subtype_coe hs, finiteY, lawY, twoPoint_apply _ _ _ _ hs,
-      twoPoint_apply _ _ _ _ (measurable_subtype_coe hs)]
-    simp only [mem_preimage, low, high]
-
-/-- The same mechanism bound with only the four supported reports admissible. -/
-example :
-    (⨆ M : MeasurableSellingMechanism (fun z : ↥support × ↥support => twoGoodValue (z.1, z.2)),
-      M.expectedRevenue (finiteX.prod finiteY)) ≤ 5 := by
-  have h := finite_iSup_expectedRevenue_prod_le_two_separateRevenue support support finiteX finiteY
-  rw [finite_laws.1, finite_laws.2, separateRevenue_eq_add, lawX_monopoly, lawY_monopoly] at h
-  have h₅ : 2 * (1 + ((3 / 2 : ℝ≥0) : ℝ≥0∞)) = 5 := by
-    exact_mod_cast (show (2 : ℝ≥0) * (1 + 3 / 2) = 5 by norm_num)
-  rw [h₅] at h
-  exact h
