@@ -68,6 +68,14 @@ noncomputable def law : WindowLaw (Fin 4) where
     simp only [integral_count, Fin.sum_univ_two, Fin.sum_univ_four]
     norm_num [tbl]
 
+/-- A density of total mass `1/2` is not a `WindowLaw`. -/
+example : ¬ ∃ P : WindowLaw (Fin 1), P.ref = Measure.count ∧ ∀ x y s, P.dens x y s = 1 / 8 := by
+  rintro ⟨P, hr, hd⟩
+  have h := P.total
+  rw [hr] at h
+  simp only [integral_count, Fin.sum_univ_two, Fin.sum_univ_one, hd] at h
+  norm_num at h
+
 private theorem law_dens (x : Fin 4) (y s : Fin 2) : law.dens x y s = tbl x y s / 26 := rfl
 
 private theorem law_ref : law.ref = Measure.count := rfl
@@ -313,6 +321,13 @@ example : lowerTailPValue (fun x : ℝ => (x - 4) ^ 2) ![1, 3, 5, 7] 5 = 1 / 2 �
 `1`. -/
 example : upperTailPValue (fun x : ℝ => (x - 4) ^ 2) ![1, 3, 5, 7] 5 = 1 / 2 := by
   rw [upperTailPValue_eq (by norm_num)]
+  simp only [Finset.card_filter, Fin.sum_univ_four]
+  norm_num
+
+/-- The upper-tail p-value at `7` (statistic `9`, the largest held-out statistic) is `1 - 4/4 = 0`,
+by unfolding. -/
+example : upperTailPValue (fun x : ℝ => (x - 4) ^ 2) ![1, 3, 5, 7] 7 = 0 := by
+  unfold upperTailPValue lowerTailPValue ProbabilityTheory.empCDF
   simp only [Finset.card_filter, Fin.sum_univ_four]
   norm_num
 
