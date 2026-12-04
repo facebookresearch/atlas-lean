@@ -149,12 +149,17 @@ most $\bar P(q) < 1$. So the supremum over mechanisms is 1 and is not attained.
   (module `.../VirtualSurplus.lean`).
 - `MD.myersonPayment_eq_sum_of_step`, `MD.myersonPayment_eq_sum_of_step_of_forall` (module
   `.../MyersonPaymentStep.lean`): threshold payments of step allocations.
-- The $n$-bidder attainment statement (Theorem 6.2 as optimality over all BIC, interim IR
-  mechanisms) is the roadmap node "Optimal auctions for regular distributions" in
-  `GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/`.
+- The nearest graph node to the $n$-bidder attainment statement is the roadmap node "Optimal
+  auctions for regular distributions" in
+  `GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/`. Its scope is narrower
+  than Theorem 6.2: values with continuous positive densities on bounded intervals, and optimality
+  among dominant-strategy incentive-compatible, individually rational mechanisms, not among all
+  BIC, interim IR mechanisms.
 
 ### Companion proofs
 
-The following links identify exact source revisions. Read each theorem with its stated hypotheses.
+The following links identify exact source revisions. Each item gives the status of its pull
+request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
+pull request are not on `main`. Read each theorem with its stated hypotheses.
 
-- [UniformTwoOptimalRevenue](https://github.com/facebookresearch/atlas-lean/blob/ea55206fe24ca52c2041ed90c88c1bc2be5a7735/MathlibExt/GameTheory/MechanismDesign/UniformTwoOptimalRevenue.lean) ([PR #19092](https://github.com/facebookresearch/atlas-lean/pull/19092)): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.virtualValue_unitUniform`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_revenue_le`. This covers the unit-uniform virtual value and a bound over all admissible two-bidder rules.
+- [UniformTwoOptimalRevenue](https://github.com/facebookresearch/atlas-lean/blob/767a6c1aa179d6a2583f84f87b11743e4d1e0ec1/MathlibExt/GameTheory/MechanismDesign/UniformTwoOptimalRevenue.lean) ([PR #19092](https://github.com/facebookresearch/atlas-lean/pull/19092), merged into `main` on 2026-12-04 as commit `767a6c1a`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.virtualValue_unitUniform`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_revenue_le`. This covers the unit-uniform virtual value and a bound over all admissible two-bidder rules.

@@ -143,6 +143,8 @@ with ratio above 2.13, so the supremum of the family is not the worst case.
 
 ### Companion proofs
 
-The following links identify exact source revisions. Read each theorem with its stated hypotheses.
+The following links identify exact source revisions. Each item gives the status of its pull
+request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
+pull request are not on `main`. Read each theorem with its stated hypotheses.
 
-- [PersonalizedReserveApprox](https://github.com/facebookresearch/atlas-lean/blob/4da483876c28e618e027dab7f610914f6ed8e341/MathlibExt/GameTheory/MechanismDesign/PersonalizedReserveApprox.lean) ([PR #19188](https://github.com/facebookresearch/atlas-lean/pull/19188)): `MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.integral_revenue_le_two_mul_monopolyReserve`. This covers the factor-two personalized-reserve result for independent regular positive continuous densities on compact nonnegative intervals.
+- [PersonalizedReserveApprox](https://github.com/facebookresearch/atlas-lean/blob/4da483876c28e618e027dab7f610914f6ed8e341/MathlibExt/GameTheory/MechanismDesign/PersonalizedReserveApprox.lean) ([PR #19188](https://github.com/facebookresearch/atlas-lean/pull/19188), open on 2026-12-04, not on `main`): `MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.integral_revenue_le_two_mul_monopolyReserve`. This covers the factor-two personalized-reserve result for independent regular positive continuous densities on compact nonnegative intervals.

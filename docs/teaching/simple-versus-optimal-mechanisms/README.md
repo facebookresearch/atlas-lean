@@ -100,14 +100,30 @@ Locators in J (arXiv v2 pagination):
 ## Lean cross-references
 
 Baseline cross-references use ATLAS `main` at `94ece870a2df1888045955a872d11be5df4d69f3`.
-Each unit’s **Companion proofs** section links additional declarations at exact public revisions.
-The linked pull requests distinguish those revisions from changes already on `main`. Abbreviations:
+Each unit’s **Companion proofs** section links additional declarations at exact revisions of pull
+requests; see [Companion link status](#companion-link-status). Abbreviations:
 `MD` = `MathlibExt.GameTheory.MechanismDesign`, `S` = `MD.SingleParameter`. A cross-reference says
 how the declaration's hypotheses compare with the unit's statement; a mismatch (compact support,
 continuous density, a strict acceptance rule) is part of the reference.
 
 Mathlib names (`MeasureTheory.Measure.pi_pi`, `ProbabilityTheory.cdf_eq_real`) refer to the
 Mathlib revision pinned by that commit.
+
+### Companion link status
+
+Checked on 2026-12-04 against `main` at `44c09f89f015`. Of the 28 linked pull requests, #19089,
+#19092, #19117, and #19198 had merged into `main`, and their items link the file at the merge commit
+(`7d148ee7`, `767a6c1a`, `8e1289d5`, and `ec774c5f`). The other 24 were open, 17 of them stacked on
+other pull-request branches rather than on `main`, so their declarations were not on `main`. Each
+open item links the exact revision checked for this course; an item says when its pull request has
+later commits. Merging this guide does not put the declarations of an open pull request on `main`,
+and the Unit 14 exercise needs an open pull request (#19203).
+
+To refresh an item, read the pull request's state and latest commit. If it merged, link the same
+path at the merge commit, compile a client that imports the module and `#check`s every name the
+item lists, and mark the item merged with the date. If it is still open, keep the link, or move it
+to the latest commit after the same compile check, and update the date. If it closed without
+merging, remove the item and every statement that relies on it.
 
 ## Unit map
 
@@ -121,7 +137,7 @@ Mathlib revision pinned by that commit.
 | 6 | [Incentive compatibility, virtual surplus and the optimal auction](unit-06-ic-virtual-surplus-and-the-optimal-auction.md) | 1, 5 |
 | 7 | [Ex ante relaxation](unit-07-ex-ante-relaxation.md) | 5, 6 |
 | 8 | [A constructive constant-factor bound for anonymous pricing](unit-08-constructive-ap-bound.md) | 3, 5, 7 |
-| 9 | [Hartline–Roughgarden: anonymous reserves and monopoly reserves](unit-09-hartline-roughgarden.md) | 4, 6, 7 |
+| 9 | [Hartline–Roughgarden: anonymous reserves and monopoly reserves](unit-09-hartline-roughgarden.md) | 2, 4, 6, 7, 8 |
 | 10 | [The sharp ex ante bound](unit-10-sharp-ex-ante-bound.md) | 7, 8 |
 | 11 | [Tight gaps among simple mechanisms](unit-11-tight-simple-mechanism-gaps.md) | 4, 5, 10 |
 | 12 | [The tight optimal-auction gap for anonymous pricing](unit-12-tight-optimal-auction-gap.md) | 6, 11 |
