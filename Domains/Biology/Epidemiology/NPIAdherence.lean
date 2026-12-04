@@ -378,4 +378,154 @@ theorem exists_isSolution {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 ≤ β) (hγ 
     rw [payoff_sub]
     simpa using this
 
+/-! ### Linearization -/
+
+-- Proof-only: the model's field on `Fin 3 → ℝ` (coordinates `S, I, x`).
+private def field (β γ μ δ p ξ c q ν : ℝ) (X : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  ![μ * (1 - q) - transmissionFactor p (X 2) * β * X 0 * X 1 - (μ + ν) * X 0 +
+      δ * (1 - X 0 - X 1),
+    transmissionFactor p (X 2) * β * X 0 * X 1 - (γ + μ) * X 1,
+    X 2 * (1 - X 2) * ((1 - p) * ξ * transmissionFactor p (X 2) * β * X 1 - c)]
+
+-- Proof-only: the Jacobian matrix of `field` at `(S, I, x)`, for any real parameters.
+private def jacobian (β γ μ δ p ξ c ν S I x : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![-(transmissionFactor p x * β * I) - (μ + ν) - δ, -(transmissionFactor p x * β * S) - δ,
+      (1 - p) * β * S * I;
+    transmissionFactor p x * β * I, transmissionFactor p x * β * S - (γ + μ),
+      -((1 - p) * β * S * I);
+    0, x * (1 - x) * ((1 - p) * ξ * transmissionFactor p x * β),
+      (1 - 2 * x) * ((1 - p) * ξ * transmissionFactor p x * β * I - c) -
+        x * (1 - x) * ((1 - p) ^ 2 * ξ * β * I)]
+
+-- For any real parameters, `field` is differentiable at every point, with Jacobian `jacobian`.
+private theorem hasFDerivAt_field (β γ μ δ p ξ c q ν : ℝ) (X : Fin 3 → ℝ) :
+    HasFDerivAt (field β γ μ δ p ξ c q ν)
+      (LinearMap.toContinuousLinearMap
+        (Matrix.toLin' (jacobian β γ μ δ p ξ c ν (X 0) (X 1) (X 2)))) X := by
+  have h0 := hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 3) X
+  have h1 := hasFDerivAt_apply (𝕜 := ℝ) (1 : Fin 3) X
+  have h2 := hasFDerivAt_apply (𝕜 := ℝ) (2 : Fin 3) X
+  have hb : HasFDerivAt (fun Y : Fin 3 → ℝ => p * Y 2 + (1 - Y 2))
+      (p • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) 2 -
+        ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) 2) X := by
+    convert (h2.const_mul p).add (h2.const_sub 1) using 1
+  apply hasFDerivAt_pi'.2
+  intro i
+  fin_cases i
+  · change HasFDerivAt (fun Y : Fin 3 → ℝ => μ * (1 - q) - (p * Y 2 + (1 - Y 2)) * β * Y 0 * Y 1 -
+      (μ + ν) * Y 0 + δ * (1 - Y 0 - Y 1)) _ X
+    convert ((((((hb.mul_const β).mul h0).mul h1).const_sub (μ * (1 - q))).sub
+      (h0.const_mul (μ + ν))).add ((h0.const_sub 1).sub h1 |>.const_mul δ)) using 1
+    ext v
+    simp [jacobian, transmissionFactor, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_three]
+    ring
+  · change HasFDerivAt (fun Y : Fin 3 → ℝ => (p * Y 2 + (1 - Y 2)) * β * Y 0 * Y 1 -
+      (γ + μ) * Y 1) _ X
+    convert (((hb.mul_const β).mul h0).mul h1).sub (h1.const_mul (γ + μ)) using 1
+    ext v
+    simp [jacobian, transmissionFactor, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_three]
+    ring
+  · change HasFDerivAt (fun Y : Fin 3 → ℝ => Y 2 * (1 - Y 2) *
+      ((1 - p) * ξ * (p * Y 2 + (1 - Y 2)) * β * Y 1 - c)) _ X
+    convert (h2.mul (h2.const_sub 1)).mul
+      ((((hb.const_mul ((1 - p) * ξ)).mul_const β).mul h1).sub_const c) using 1
+    ext v
+    simp [jacobian, transmissionFactor, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_three]
+    ring
+
+-- Proof-only: the strict Routh–Hurwitz test for a real `3 × 3` matrix in terms of its trace,
+-- the sum of its principal `2 × 2` minors and its determinant.
+private theorem isHurwitz_of_routhHurwitz (A : Matrix (Fin 3) (Fin 3) ℝ)
+    (h₂ : 0 < -(A 0 0 + A 1 1 + A 2 2)) (h₀ : 0 < -A.det)
+    (h₁ : -A.det < -(A 0 0 + A 1 1 + A 2 2) *
+      (A 0 0 * A 1 1 - A 0 1 * A 1 0 + (A 0 0 * A 2 2 - A 0 2 * A 2 0) +
+        (A 1 1 * A 2 2 - A 1 2 * A 2 1))) :
+    A.IsHurwitz := by
+  intro z hz
+  rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
+    Matrix.det_fin_three] at hz
+  have hroot : z ^ 3 + ((-(A 0 0 + A 1 1 + A 2 2) : ℝ) : ℂ) * z ^ 2 +
+      ((A 0 0 * A 1 1 - A 0 1 * A 1 0 + (A 0 0 * A 2 2 - A 0 2 * A 2 0) +
+        (A 1 1 * A 2 2 - A 1 2 * A 2 1) : ℝ) : ℂ) * z + ((-A.det : ℝ) : ℂ) = 0 := by
+    rw [Matrix.det_fin_three]
+    simp [Matrix.algebraMap_matrix_apply] at hz
+    push_cast
+    linear_combination hz
+  exact (MetaMathlibExt.routhHurwitzCubic_iff _ _ _).2 ⟨h₂, h₀, h₁⟩ z hroot
+
+-- The sup distance on `ℝ × ℝ × ℝ` is the sup norm on `Fin 3 → ℝ`.
+private theorem dist_eq_norm_vec (a b c a' b' c' : ℝ) :
+    dist (a, b, c) (a', b', c') = ‖![a, b, c] - ![a', b', c']‖ := by
+  have hd : dist (a, b, c) (a', b', c') = max |a - a'| (max |b - b'| |c - c'|) := by
+    simp [Prod.dist_eq, Real.dist_eq]
+  rw [hd]
+  apply le_antisymm
+  · refine max_le ?_ (max_le ?_ ?_)
+    · simpa using norm_le_pi_norm (![a, b, c] - ![a', b', c']) 0
+    · simpa using norm_le_pi_norm (![a, b, c] - ![a', b', c']) 1
+    · simpa using norm_le_pi_norm (![a, b, c] - ![a', b', c']) 2
+  · refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i => ?_
+    fin_cases i <;> simp [Real.norm_eq_abs]
+
+-- Along a solution (any real parameters), `t ↦ (S t, I t, x t)` solves `X' = field X` at every
+-- `t ≥ 0`.
+private theorem IsSolution.hasDerivAt_vec {β γ μ δ p ξ c q ν : ℝ} {S I x : ℝ → ℝ}
+    (h : IsSolution β γ μ δ p ξ c q ν S I x) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (fun s => ![S s, I s, x s]) (field β γ μ δ p ξ c q ν ![S t, I t, x t]) t := by
+  refine hasDerivAt_pi.2 fun i => ?_
+  fin_cases i
+  · simpa [field] using h.hasDerivAt_susceptible t ht
+  · simpa [field] using h.hasDerivAt_infected t ht
+  · have := h.hasDerivAt_adherence t ht
+    rw [payoff_sub] at this
+    simpa [field] using this
+
+-- Proof-only (any real parameters): an equilibrium at which the Jacobian is Hurwitz is
+-- Lyapunov stable and attracts every solution that starts close enough to it (Lyapunov's
+-- indirect method, `globalSolution_decay_of_hasFDerivAt`).
+private theorem stable_of_isHurwitz {β γ μ δ p ξ c q ν S₀ I₀ x₀ : ℝ}
+    (heq : IsSolution β γ μ δ p ξ c q ν (fun _ => S₀) (fun _ => I₀) (fun _ => x₀))
+    (hH : (jacobian β γ μ δ p ξ c ν S₀ I₀ x₀).IsHurwitz) :
+    (∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+      dist (S 0, I 0, x 0) (S₀, I₀, x₀) < η →
+        ∀ t, 0 ≤ t → dist (S t, I t, x t) (S₀, I₀, x₀) < ε) ∧
+    ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+      dist (S 0, I 0, x 0) (S₀, I₀, x₀) < η →
+        Tendsto (fun t => (S t, I t, x t)) atTop (𝓝 (S₀, I₀, x₀)) := by
+  have hf : field β γ μ δ p ξ c q ν ![S₀, I₀, x₀] = 0 := by
+    obtain ⟨h1, h2, h3⟩ := isSolution_const_iff.1 heq
+    funext i
+    fin_cases i <;> simp [field, h1, h2, h3]
+  have hJ := hasFDerivAt_field β γ μ δ p ξ c q ν ![S₀, I₀, x₀]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two] at hJ
+  obtain ⟨δ₀, C, α, hδ₀, hC, hα, hdecay⟩ :=
+    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hf hJ hH
+  have key : ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+      dist (S 0, I 0, x 0) (S₀, I₀, x₀) < δ₀ → ∀ t, 0 ≤ t →
+        dist (S t, I t, x t) (S₀, I₀, x₀) ≤
+          C * exp (-(α * t)) * dist (S 0, I 0, x 0) (S₀, I₀, x₀) := by
+    intro S I x h h0 t ht
+    rw [dist_eq_norm_vec] at h0 ⊢
+    rw [dist_eq_norm_vec]
+    exact hdecay (fun s => ![S s, I s, x s]) (fun s hs => h.hasDerivAt_vec hs) h0 t ht
+  refine ⟨fun ε hε => ⟨min δ₀ (ε / C), lt_min hδ₀ (div_pos hε hC), fun S I x h h0 t ht => ?_⟩,
+    δ₀, hδ₀, fun S I x h h0 => ?_⟩
+  · have h1 := key S I x h (h0.trans_le (min_le_left _ _)) t ht
+    have hexp : exp (-(α * t)) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
+    have h2 : dist (S 0, I 0, x 0) (S₀, I₀, x₀) < ε / C := h0.trans_le (min_le_right _ _)
+    calc dist (S t, I t, x t) (S₀, I₀, x₀)
+        ≤ C * exp (-(α * t)) * dist (S 0, I 0, x 0) (S₀, I₀, x₀) := h1
+      _ ≤ C * 1 * dist (S 0, I 0, x 0) (S₀, I₀, x₀) := by gcongr
+      _ < C * 1 * (ε / C) := by gcongr
+      _ = ε := by field_simp
+  · rw [tendsto_iff_dist_tendsto_zero]
+    have hlim : Tendsto (fun t => C * exp (-(α * t)) * dist (S 0, I 0, x 0) (S₀, I₀, x₀))
+        atTop (𝓝 0) := by
+      have he : Tendsto (fun t => exp (-(α * t))) atTop (𝓝 0) :=
+        Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hα)
+      simpa using (he.const_mul C).mul_const (dist (S 0, I 0, x 0) (S₀, I₀, x₀))
+    refine squeeze_zero' (Eventually.of_forall fun t => dist_nonneg) ?_ hlim
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    exact key S I x h h0 t ht
+
 end Domains.Biology.Epidemiology.NPIAdherence
