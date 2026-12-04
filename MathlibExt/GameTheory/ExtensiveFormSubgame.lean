@@ -245,7 +245,7 @@ theorem payoffLaw_decision (i : ι) (h : I i) (next : A i h → ExtensiveFormGam
   simp only [payoffLaw, pureDistribution, behaviorDistribution, PMF.pure_bind]
   exact PMF.map_comp _ _ _
 
-/-- If the payoff vector is a point mass `v`, every player's expected payoff is read off `v`. -/
+/-- If the payoff vector has law concentrated at `v`, every player's expected payoff is `v i`. -/
 theorem expectedPayoff_eq_of_map_eq_pure [∀ i h, Fintype (A i h)] {t : ExtensiveFormGame ι I A}
     {law : PMF t.Leaf} {v : ι → ℝ} (h : law.map t.leafPayoff = PMF.pure v) (i : ι) :
     t.expectedPayoff law i = v i := by
