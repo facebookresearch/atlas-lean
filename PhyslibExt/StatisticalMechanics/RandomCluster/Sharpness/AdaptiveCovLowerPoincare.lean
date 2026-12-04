@@ -91,6 +91,26 @@ noncomputable def boxReveal (μ : ConfigSpace (Sym2 W) → ℝ)
 
 /-! ## B. Covariance bounds -/
 
+/-- Let `W` be finite with decidable equality, let `edge` send the pairs of `W` injectively to
+  nearest-neighbour edges `s(endU e, endV e)` of `ℤ^d`, let `l` list every pair, and let each
+  `disc₀ k` contain the vertex boundary of the box of radius `k`. Suppose `o ∉ disc₀ k` for every
+  `k : ℕ`, and `o ∈ box d (k - 1)` for every `k ≥ 1`. Then for `1 ≤ k ≤ n` the tree `crossTree`
+  started from `disc₀ k` evaluates to `crossInd edge o n`. -/
+private lemma evalR_crossTree_eq_crossInd {edge : Sym2 W → Sym2 (Site d)}
+    (hinj : Function.Injective edge) {endU endV : Sym2 W → Site d}
+    (hcoh : ∀ e, edge e = s(endU e, endV e))
+    (hadj : ∀ e, (hypercubicLattice d).Adj (endU e) (endV e)) (o : Site d) (l : List (Sym2 W))
+    (hl : ∀ e, e ∈ l) (disc₀ : ℕ → Finset (Site d))
+    (hdisc₀sup : ∀ k, ∀ b ∈ vertexBoundary d k, b ∈ disc₀ k) (hoB : ∀ k, o ∉ disc₀ k)
+    (ho : ∀ k : ℕ, 1 ≤ k → o ∈ box d (k - 1)) (n : ℕ) (k : ↥(Finset.Icc 1 n)) :
+    (crossTree endU endV o (vertexBoundary d n) l (disc₀ (k : ℕ))).evalR = crossInd edge o n := by
+  classical
+  funext ω
+  obtain ⟨hk1, hkn⟩ := Finset.mem_Icc.mp k.2
+  rw [evalR_crossTree_connected (E := Sym2 W) (d := d) hinj hcoh hadj (k : ℕ) n hk1 hkn o
+    (ho (k : ℕ) hk1) l hl (disc₀ (k : ℕ)) (hdisc₀sup (k : ℕ)) (hoB (k : ℕ)) ω]
+  simp [crossInd, crossEvent, Set.indicator_apply]
+
 lemma acl_fk_q2_hcov_crossTree
     (G : SimpleGraph W) [DecidableRel G.Adj] {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     {edge : Sym2 W → Sym2 (Site d)} (hinj : Function.Injective edge)
@@ -120,25 +140,12 @@ lemma acl_fk_q2_hcov_crossTree
   set R : ↥(Finset.Icc 1 n) → Sym2 W → ℝ :=
     fun k e => boxReveal μ edge endU endV (k : ℕ) e with hRdef
   have hpos : ∀ ω, 0 < μ ω := fun ω => fkMass_pos G hp hp1 (by norm_num) ω
-  have hf : Monotone f := by
-    rw [hf0, crossInd]
-    exact (connectedToSet_increasing edge o (vertexBoundary d n)).indicator_monotone
+  have hf : Monotone f :=
+    (connectedToSet_increasing edge o (vertexBoundary d n)).indicator_monotone
   have hidem : ∀ ω, f ω * f ω = f ω := by
     intro ω; rw [hf0, crossInd, Set.indicator_apply]; split_ifs <;> norm_num
-  have hTf : ∀ k, (Tf k).evalR = f := by
-    intro k
-    funext ω
-    have hk1 : 1 ≤ (k : ℕ) := (Finset.mem_Icc.mp k.2).1
-    have hkn : (k : ℕ) ≤ n := (Finset.mem_Icc.mp k.2).2
-    have heval := evalR_crossTree_connected (E := Sym2 W) (d := d) hinj hcoh hadj
-      (k : ℕ) n hk1 hkn o (ho (k : ℕ) hk1) l hl (disc₀ (k : ℕ))
-      (hdisc₀sup (k : ℕ)) (hoB (k : ℕ)) ω
-    rw [hTfdef, heval, hf0, crossInd]
-    by_cases hconn : ConnectedToSet d (liftCfg edge ω) o (vertexBoundary d n)
-    · have hmem : ω ∈ crossEvent edge o (vertexBoundary d n) := hconn
-      rw [ite_eq_left hconn, Set.indicator_of_mem hmem]
-    · have hmem : ω ∉ crossEvent edge o (vertexBoundary d n) := hconn
-      rw [ite_eq_right hconn, Set.indicator_of_notMem hmem]
+  have hTf : ∀ k, (Tf k).evalR = f :=
+    evalR_crossTree_eq_crossInd hinj hcoh hadj o l hl disc₀ hdisc₀sup hoB ho n
   have hreach : ∀ k e, revealmentMu μ (Tf k) e ≤ R k e := by
     intro k e
     rw [hTfdef, hRdef]
@@ -263,26 +270,13 @@ lemma acl_fk_q2_poincare_adaptive
   classical
   have hne : Nonempty (↥(Finset.Icc 1 n)) :=
     ⟨⟨1, by rw [Finset.mem_Icc]; exact ⟨le_refl 1, hn⟩⟩⟩
-  set f : ConfigSpace (Sym2 W) → ℝ := crossInd edge o n with hf0
+  set f : ConfigSpace (Sym2 W) → ℝ := crossInd edge o n
   set Tf : ↥(Finset.Icc 1 n) → DecisionTree (Sym2 W) :=
-    fun k => crossTree endU endV o (vertexBoundary d n) l (disc₀ (k : ℕ)) with hTfdef
-  have hf : Monotone f := by
-    rw [hf0, crossInd]
-    exact (connectedToSet_increasing edge o (vertexBoundary d n)).indicator_monotone
-  have hTf : ∀ k, (Tf k).evalR = f := by
-    intro k
-    funext ω
-    have hk1 : 1 ≤ (k : ℕ) := (Finset.mem_Icc.mp k.2).1
-    have hkn : (k : ℕ) ≤ n := (Finset.mem_Icc.mp k.2).2
-    have heval := evalR_crossTree_connected (E := Sym2 W) (d := d) hinj hcoh hadj
-      (k : ℕ) n hk1 hkn o (ho (k : ℕ) hk1) l hl (disc₀ (k : ℕ))
-      (hdisc₀sup (k : ℕ)) (hoB (k : ℕ)) ω
-    rw [hTfdef, heval, hf0, crossInd]
-    by_cases hconn : ConnectedToSet d (liftCfg edge ω) o (vertexBoundary d n)
-    · have hmem : ω ∈ crossEvent edge o (vertexBoundary d n) := hconn
-      rw [ite_eq_left hconn, Set.indicator_of_mem hmem]
-    · have hmem : ω ∉ crossEvent edge o (vertexBoundary d n) := hconn
-      rw [ite_eq_right hconn, Set.indicator_of_notMem hmem]
+    fun k => crossTree endU endV o (vertexBoundary d n) l (disc₀ (k : ℕ))
+  have hf : Monotone f :=
+    (connectedToSet_increasing edge o (vertexBoundary d n)).indicator_monotone
+  have hTf : ∀ k, (Tf k).evalR = f :=
+    evalR_crossTree_eq_crossInd hinj hcoh hadj o l hl disc₀ hdisc₀sup hoB ho n
   have hpos : ∀ ω, 0 < fkMass G p 2 ω :=
     fun ω => fkMass_pos G hp hp1 (by norm_num) ω
   have hμ1 : ∑ ω, fkMass G p 2 ω = 1 :=

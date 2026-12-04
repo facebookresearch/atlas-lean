@@ -62,27 +62,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Total symmetric peak height over compositions with a fixed number of parts.** For
-$n, k \ge 0$ let $\mathrm{hsp}(n, k)$ be the sum, over all compositions $c$ of $n$ with exactly
-$k$ parts, of the symmetric peak height sum of the sequence of parts of $c$. If $k > 3$, then
-for every $n \ge 0$
-$$
-\mathrm{hsp}(n, k) = (k - 2) \sum_{m=2}^{n-k+1} \sum_{b=1}^{\min(m-1,\, t_m)}
-\binom{n - 2b - m - 1}{k - 4} (m - b),
-\qquad t_m = \left\lfloor \frac{n - m - k + 3}{2} \right\rfloor,
-$$
-where an empty sum is $0$.
-
-Source: Walaa Asakly and Noor Kezil, *The Heights of Symmetric Peaks and the Depths of
-Symmetric Valleys over Compositions of an Integer*, INTEGERS 26 (2026), Article A65,
-Theorem 2(a) (`integers-2026-A65-thm-2`). -/
-public theorem_wanted symmetricPeakHeightSum_compositions_length (n k : ℕ) (hk : 3 < k) :
-    ∑ c ∈ Finset.univ.filter (fun c : Composition n => c.length = k),
-        symmetricPeakHeightSum c.blocks =
-      (k - 2) * ∑ m ∈ Finset.Icc 2 (n - k + 1),
-        ∑ b ∈ Finset.Icc 1 (min (m - 1) ((n - m - k + 3) / 2)),
-          (n - 2 * b - m - 1).choose (k - 4) * (m - b)
-
 /-- **Total depth of symmetric valleys over compositions with $k > 3$ parts.** For natural
 numbers $n$ and $k$ with $k > 3$, the sum, over all compositions $c$ of $n$ with exactly $k$
 parts, of the total depth of the symmetric valleys of the sequence of parts of $c$ equals
