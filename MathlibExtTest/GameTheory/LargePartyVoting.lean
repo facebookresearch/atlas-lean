@@ -18,6 +18,8 @@ open MathlibExt.GameTheory.SimpleGame
 open MathlibExt.GameTheory.WeightedVoting
 open MathlibExt.GameTheory.LargePartyVoting
 
+private abbrev TestOrder (m : ℕ) := Fin (Fintype.card (Fin (m + 1))) ≃ Fin (m + 1)
+
 /-! ### `m = 3`: Example 294.1 -/
 
 -- For `m = 3` the game is `[3; 2, 1, 1, 1]`, Example 294.1 with the large party first.
@@ -46,10 +48,10 @@ example : shapleyFormula (largePartyGame 3 (by norm_num)) 0 ≠ 2 / 5 := by
 
 -- For `m = 3`, enumerating all `24` orders of `[3; 2, 1, 1, 1]` finds the large party pivotal in
 -- `12`, which is `4! − 2 · 3!`.
-example : ((univ : Finset (Order 3)).filter fun e =>
+example : ((univ : Finset (TestOrder 3)).filter fun e =>
     ∑ j ∈ predecessors e 0, largePartyWeights 3 j < 3 ∧
       3 ≤ ∑ j ∈ predecessors e 0, largePartyWeights 3 j + largePartyWeights 3 0).card = 12 := by
-  decide
+  decide +kernel
 
 -- For `m = 2` every party has one seat and the quota is `2`: this is `[2; 1, 1, 1]`, and the
 -- enumeration of its `6` orders finds party `0` pivotal in `2`, matching `(m − 1)/(m + 1) = 1/3`.
@@ -60,10 +62,10 @@ example : largePartyGame 2 (by norm_num) = weightedGame ![1, 1, 1] 2 (by norm_nu
   revert i
   decide
 
-example : ((univ : Finset (Order 2)).filter fun e =>
+example : ((univ : Finset (TestOrder 2)).filter fun e =>
     ∑ j ∈ predecessors e 0, largePartyWeights 2 j < 2 ∧
       2 ≤ ∑ j ∈ predecessors e 0, largePartyWeights 2 j + largePartyWeights 2 0).card = 2 := by
-  decide
+  decide +kernel
 
 example : shapleyFormula (largePartyGame 2 (by norm_num)) 0 = 1 / 3 := by
   rw [shapleyFormula_largePartyGame_zero]
@@ -76,19 +78,38 @@ example : shapleyFormula (largePartyGame 1 (by norm_num)) 0 = 0 := by
   rw [shapleyFormula_largePartyGame_zero]
   norm_num
 
+-- With `m = 1`, enumerate the two orders independently: none makes the weightless voter pivotal.
+example : ((univ : Finset (TestOrder 1)).filter fun e =>
+    ∑ j ∈ predecessors e 0, largePartyWeights 1 j < 1 ∧
+      1 ≤ ∑ j ∈ predecessors e 0, largePartyWeights 1 j + largePartyWeights 1 0).card = 0 := by
+  decide +kernel
+
+example : (pivotalOrders (largePartyGame 1 (by norm_num)) 0).card = 0 := by
+  rw [card_pivotalOrders_largePartyGame]
+  decide
+
+example : shapleyFormula (largePartyGame 1 (by norm_num)) (1 : Fin 2) = 1 := by
+  simpa using shapleyFormula_largePartyGame_succ (m := 1) (by decide) 0
+
+-- This client needs only the explicit order type, not a production shorthand.
+example {m : ℕ} (hm : 0 < m) (e : Fin (Fintype.card (Fin (m + 1))) ≃ Fin (m + 1)) :
+    IsPivotal (largePartyGame m hm) ↑(predecessors e 0) 0 ↔
+      0 < (e.symm 0 : ℕ) ∧ (e.symm 0 : ℕ) < m :=
+  isPivotal_largePartyGame_iff hm e
+
 -- Party `0` in first position is not pivotal.
-example (e : Order 3) (h : (e.symm 0 : ℕ) = 0) :
+example (e : TestOrder 3) (h : (e.symm 0 : ℕ) = 0) :
     ¬ IsPivotal (largePartyGame 3 (by norm_num)) ↑(predecessors e 0) 0 := by
   rw [isPivotal_largePartyGame_iff]
   omega
 
 -- Party `0` in last position is not pivotal, and in position `1` it is.
-example (e : Order 3) (h : (e.symm 0 : ℕ) = 3) :
+example (e : TestOrder 3) (h : (e.symm 0 : ℕ) = 3) :
     ¬ IsPivotal (largePartyGame 3 (by norm_num)) ↑(predecessors e 0) 0 := by
   rw [isPivotal_largePartyGame_iff]
   omega
 
-example (e : Order 3) (h : (e.symm 0 : ℕ) = 1) :
+example (e : TestOrder 3) (h : (e.symm 0 : ℕ) = 1) :
     IsPivotal (largePartyGame 3 (by norm_num)) ↑(predecessors e 0) 0 := by
   rw [isPivotal_largePartyGame_iff]
   omega

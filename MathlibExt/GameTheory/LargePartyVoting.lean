@@ -57,7 +57,7 @@ noncomputable def largePartyGame (m : ℕ) (hm : 0 < m) : CoopGame (Fin (m + 1))
 variable {m : ℕ}
 
 /-- A coalition of small parties holds one seat per member. -/
-theorem sum_largePartyWeights_of_notMem {P : Finset (Fin (m + 1))} (hP : (0 : Fin (m + 1)) ∉ P) :
+private theorem sum_largePartyWeights_of_notMem {P : Finset (Fin (m + 1))} (hP : (0 : Fin (m + 1)) ∉ P) :
     ∑ j ∈ P, largePartyWeights m j = P.card := by
   rw [card_eq_sum_ones]
   exact sum_congr rfl fun j hj => by
@@ -78,7 +78,7 @@ theorem isPivotal_largePartyGame_iff (hm : 0 < m)
 
 /-- Party `0` is pivotal exactly when its predecessors are neither no party nor all small
 parties. -/
-theorem isPivotal_largePartyGame_iff_predecessors (hm : 0 < m)
+private theorem isPivotal_largePartyGame_iff_predecessors (hm : 0 < m)
     (e : Fin (Fintype.card (Fin (m + 1))) ≃ Fin (m + 1)) :
     IsPivotal (largePartyGame m hm) ↑(predecessors e 0) 0 ↔
       predecessors e 0 ≠ ∅ ∧ predecessors e 0 ≠ univ.erase 0 := by
@@ -97,11 +97,10 @@ theorem isPivotal_largePartyGame_iff_predecessors (hm : 0 < m)
     · rwa [hcard] at hlt
     · exact absurd (eq_of_subset_of_card_le hsub heq.ge) hne
 
-/-- Orders of the `m + 1` parties, as used by `predecessors`. -/
-abbrev Order (m : ℕ) : Type := Fin (Fintype.card (Fin (m + 1))) ≃ Fin (m + 1)
+-- Local shorthand for the order type used in the counting proof.
+private abbrev PartyOrder (m : ℕ) : Type := Fin (Fintype.card (Fin (m + 1))) ≃ Fin (m + 1)
 
-/-- **Party `0` is pivotal in `(m + 1)! − 2 · m!` orders**: it is first in `m!` orders and last in
-`m!` orders. -/
+/-- **Party `0` is pivotal in `(m + 1)! − 2 · m!` orders** of the large-party game. -/
 theorem card_pivotalOrders_largePartyGame (hm : 0 < m) :
     (pivotalOrders (largePartyGame m hm) 0).card = (m + 1).factorial - 2 * m.factorial := by
   classical
@@ -111,20 +110,20 @@ theorem card_pivotalOrders_largePartyGame (hm : 0 < m) :
     rw [card_empty, card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin] at this
     omega
   -- Orders in which party `0` comes first, and in which it comes last.
-  have hfirst : (univ.filter fun e : Order m => predecessors e 0 = ∅).card =
+  have hfirst : (univ.filter fun e : PartyOrder m => predecessors e 0 = ∅).card =
       m.factorial := by
     rw [← Fintype.card_subtype, card_orders_predecessors_eq 0 ∅ (notMem_empty 0)]
     simp
-  have hlast : (univ.filter fun e : Order m => predecessors e 0 = univ.erase 0).card =
+  have hlast : (univ.filter fun e : PartyOrder m => predecessors e 0 = univ.erase 0).card =
       m.factorial := by
     rw [← Fintype.card_subtype, card_orders_predecessors_eq 0 _ (notMem_erase 0 univ),
       card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
     simp
-  have hall : (univ : Finset (Order m)).card = (m + 1).factorial := by
+  have hall : (univ : Finset (PartyOrder m)).card = (m + 1).factorial := by
     rw [card_univ, Fintype.card_equiv (Fintype.equivFin (Fin (m + 1))).symm]
     simp only [Fintype.card_fin]
   have hsplit := card_filter_add_card_filter_not
-    (s := (univ : Finset (Order m)))
+    (s := (univ : Finset (PartyOrder m)))
     (fun e => predecessors e 0 = ∅ ∨ predecessors e 0 = univ.erase 0)
   rw [filter_or,
     card_union_of_disjoint (disjoint_filter.mpr fun e _ h1 h2 => hne (h1.symm.trans h2)),
@@ -137,7 +136,7 @@ theorem card_pivotalOrders_largePartyGame (hm : 0 < m) :
   rw [hpiv, two_mul, ← hsplit, Nat.add_sub_cancel_left]
 
 /-- **The large party's power in Example 295.3 is `(m − 1)/(m + 1)`** (Osborne and Rubinstein
-1994, Example 295.3), from the count of orders in which it is neither first nor last. -/
+1994, Example 295.3). -/
 theorem shapleyFormula_largePartyGame_zero (hm : 0 < m) :
     shapleyFormula (largePartyGame m hm) 0 = ((m : ℝ) - 1) / (m + 1) := by
   rw [shapleyFormula_eq_card_pivotalOrders_div (v := largePartyGame m hm) isZeroOne_weightedGame
@@ -152,7 +151,7 @@ theorem shapleyFormula_largePartyGame_zero (hm : 0 < m) :
   ring
 
 /-- Swapping two small parties does not change the seats. -/
-theorem largePartyWeights_swap {i j : Fin (m + 1)} (hi : i ≠ 0) (hj : j ≠ 0) (x : Fin (m + 1)) :
+private theorem largePartyWeights_swap {i j : Fin (m + 1)} (hi : i ≠ 0) (hj : j ≠ 0) (x : Fin (m + 1)) :
     largePartyWeights m (Equiv.swap i j x) = largePartyWeights m x := by
   rcases eq_or_ne x i with rfl | hxi
   · simp [Equiv.swap_apply_left, largePartyWeights, hi, hj]
@@ -161,7 +160,7 @@ theorem largePartyWeights_swap {i j : Fin (m + 1)} (hi : i ≠ 0) (hj : j ≠ 0)
   rw [Equiv.swap_apply_of_ne_of_ne hxi hxj]
 
 /-- **Swapping two small parties leaves every worth unchanged.** -/
-theorem largePartyGame_charFun_swap_image (hm : 0 < m) {i j : Fin (m + 1)} (hi : i ≠ 0)
+private theorem largePartyGame_charFun_swap_image (hm : 0 < m) {i j : Fin (m + 1)} (hi : i ≠ 0)
     (hj : j ≠ 0) (S : Set (Fin (m + 1))) :
     (largePartyGame m hm).charFun (Equiv.swap i j '' S) = (largePartyGame m hm).charFun S := by
   obtain ⟨T, rfl⟩ := S.toFinite.exists_finset_coe
@@ -169,8 +168,7 @@ theorem largePartyGame_charFun_swap_image (hm : 0 < m) {i j : Fin (m + 1)} (hi :
     weightedGame_charFun_coe, sum_map]
   simp only [Equiv.coe_toEmbedding, largePartyWeights_swap hi hj]
 
-/-- **Each small party's power in Example 295.3 is `2/(m (m + 1))`.** The Shapley value is symmetric
-under swaps of small parties and the powers add up to the grand coalition's worth `1`. -/
+/-- **Each small party's power in Example 295.3 is `2/(m (m + 1))`.** -/
 theorem shapleyFormula_largePartyGame_succ (hm : 0 < m) (k : Fin m) :
     shapleyFormula (largePartyGame m hm) k.succ = 2 / ((m : ℝ) * (m + 1)) := by
   have hsym (j : Fin m) : shapleyFormula (largePartyGame m hm) j.succ =
