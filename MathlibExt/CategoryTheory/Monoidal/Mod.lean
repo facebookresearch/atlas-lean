@@ -12,17 +12,18 @@ Author: @toskua, Avocado
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Mod
+public import MathlibExt.AlgebraicTopology.SpectraSource.CategoryTheory.Monoidal.Mod.Comap
 
 /-!
-# General acted-category extensionality and `Mod.comap` coherence
+# General acted-category extensionality and `Mod.comap` identity coherence
 
 Pinned `CategoryTheory.ModObj.ext` is restricted to self-action `X : C`,
 while `ModObj` itself permits a general acted category `D`.
 This file adds the smallest general version; it makes no upstream
 subsumption claim.
 
-It also provides generic identity and composition coherence for `Mod.comap`,
-with underlying-cell computation lemmas.
+It also provides identity coherence for `Mod.comap`, with underlying-cell
+computation lemmas. Restriction along inverse pairs uses the canonical Comap owner.
 -/
 
 @[expose] public section
@@ -91,67 +92,6 @@ theorem Mod.comapIdIso_hom_app_hom {A : C} [MonObj A] (M : Mod D A) :
 @[to_additive (attr := simp) AddMod.comapIdIso_inv_app_hom]
 theorem Mod.comapIdIso_inv_app_hom {A : C} [MonObj A] (M : Mod D A) :
     (Mod.comapIdIso.inv.app M).hom = 𝟙 M.X :=
-  rfl
-
-/-- Composition coherence for `Mod.comap`: restriction along `f ≫ g` factors
-through the separate restrictions. -/
-@[to_additive]
-def Mod.comapCompIso {A B E : C} [MonObj A] [MonObj B] [MonObj E]
-    (f : A ⟶ B) (g : B ⟶ E) [IsMonHom f] [IsMonHom g] :
-    (Mod.comap (D := D) (f ≫ g) : Mod D E ⥤ Mod D A) ≅
-      Mod.comap g ⋙ Mod.comap f :=
-  NatIso.ofComponents
-    (fun M =>
-      Iso.mk
-        (Mod.Hom.mk' (𝟙 M.X) (by
-          change (MonoidalCategory.MonoidalLeftAction.actionHomLeft
-              (f ≫ g) M.X ≫ (M.mod).smul) ≫ 𝟙 M.X =
-            MonoidalCategory.MonoidalLeftAction.actionHomRight
-              A (𝟙 M.X) ≫
-              (MonoidalCategory.MonoidalLeftAction.actionHomLeft
-                f M.X ≫
-                (MonoidalCategory.MonoidalLeftAction.actionHomLeft
-                  g M.X ≫ (M.mod).smul))
-          simp [MonoidalCategory.MonoidalLeftAction.actionHomRight_id,
-            MonoidalCategory.MonoidalLeftAction.comp_actionHomLeft]))
-        (Mod.Hom.mk' (𝟙 M.X) (by
-          change (MonoidalCategory.MonoidalLeftAction.actionHomLeft
-              f M.X ≫
-              (MonoidalCategory.MonoidalLeftAction.actionHomLeft
-                g M.X ≫ (M.mod).smul)) ≫ 𝟙 M.X =
-            MonoidalCategory.MonoidalLeftAction.actionHomRight
-              A (𝟙 M.X) ≫
-              (MonoidalCategory.MonoidalLeftAction.actionHomLeft
-                (f ≫ g) M.X ≫ (M.mod).smul)
-          simp [MonoidalCategory.MonoidalLeftAction.actionHomRight_id,
-            MonoidalCategory.MonoidalLeftAction.comp_actionHomLeft]))
-        (by
-          apply Mod.hom_ext
-          change (𝟙 M.X ≫ 𝟙 M.X) = 𝟙 M.X
-          exact Category.comp_id _)
-        (by
-          apply Mod.hom_ext
-          change (𝟙 M.X ≫ 𝟙 M.X) = 𝟙 M.X
-          exact Category.comp_id _))
-    (fun {X Y} h => by
-      apply Mod.hom_ext
-      change h.hom ≫ 𝟙 Y.X = 𝟙 X.X ≫ h.hom
-      simp)
-
-/-- Underlying-cell computation for the forward direction of `Mod.comapCompIso`. -/
-@[to_additive (attr := simp)]
-theorem Mod.comapCompIso_hom_app_hom {A B E : C} [MonObj A] [MonObj B]
-    [MonObj E] (f : A ⟶ B) (g : B ⟶ E) [IsMonHom f] [IsMonHom g]
-    (M : Mod D E) :
-    ((Mod.comapCompIso f g).hom.app M).hom = 𝟙 M.X :=
-  rfl
-
-/-- Underlying-cell computation for the inverse direction of `Mod.comapCompIso`. -/
-@[to_additive (attr := simp) AddMod.comapCompIso_inv_app_hom]
-theorem Mod.comapCompIso_inv_app_hom {A B E : C} [MonObj A] [MonObj B]
-    [MonObj E] (f : A ⟶ B) (g : B ⟶ E) [IsMonHom f] [IsMonHom g]
-    (M : Mod D E) :
-    ((Mod.comapCompIso f g).inv.app M).hom = 𝟙 M.X :=
   rfl
 
 end CategoryTheory
