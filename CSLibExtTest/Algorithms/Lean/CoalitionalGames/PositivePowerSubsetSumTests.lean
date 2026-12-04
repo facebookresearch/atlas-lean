@@ -28,6 +28,9 @@ namespace Cslib.Algorithms.Lean.CoalitionalGames.PositivePowerSubsetSumTests
 #check @positivePowerCapped_ret_iff
 #check @capped_operands_lt
 #check @bitCharge_le
+#check @removeAt_of_length_le
+#check @positivePower_ret_of_quota_zero
+#check @not_capped_operands_lt_of_quota_zero
 
 /-! ### Equal weights and a quota above the total -/
 
@@ -72,5 +75,30 @@ example : (positivePowerCapped [100, 3, 7] 10 ⟨1, by decide⟩).time =
       (otherWeights (capWeights [100, 3, 7] 10) (capEquiv [100, 3, 7] 10 ⟨1, by decide⟩))
         (10 - 1)).time + 2 :=
   positivePowerCapped_time _ _ _
+
+/-! ### Domain boundaries -/
+
+/-- An out-of-range position removes nothing: `removeAt [7] 1` is the junk value `(0, [7])`,
+after one counted step. -/
+example : (removeAt [7] 1).ret = (0, [7]) ∧ (removeAt [7] 1).time = 1 := by decide
+
+example : (removeAt [7] 1).ret = (0, [7]) := (removeAt_of_length_le [7] 1 (by decide)).1
+
+/-- A valid position is removed: `removeAt [7, 8] 1 = (8, [7])` after two counted steps. -/
+example : (removeAt [7, 8] 1).ret = (8, [7]) ∧ (removeAt [7, 8] 1).time = 2 := by decide
+
+/-- The degenerate quota `0` answers `true` for `w = [7]`, `i = 0`, although the interval
+`[0 - 7, 0)` contains no natural number: the interval reading needs `q > 0`. -/
+example : (positivePower [7] 0 ⟨0, by decide⟩).ret = true :=
+  positivePower_ret_of_quota_zero _ _
+
+example : ¬ ∃ z : ℕ, 0 - 7 ≤ z ∧ z < 0 := by
+  rintro ⟨z, -, hz⟩
+  exact Nat.not_lt_zero z hz
+
+/-- The strict operand bound needs `q > 0`: at `q = 0` the saved sum `0` is not below `2 q`. -/
+example : ∃ z ∈ (Cslib.Algorithms.Lean.ExactSubsetSum.exactSubsetSumSums [3] (0 - 1)).ret,
+    ¬ z < 2 * 0 :=
+  not_capped_operands_lt_of_quota_zero [3]
 
 end Cslib.Algorithms.Lean.CoalitionalGames.PositivePowerSubsetSumTests
