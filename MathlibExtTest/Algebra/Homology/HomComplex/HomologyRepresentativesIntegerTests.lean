@@ -586,4 +586,116 @@ example : offImage.r = 0 ∧ offImage.s = 0 := by
   exact ⟨(NatS.X₂.isZero_extend_X e (-1) outside).eq_of_src _ _,
     (NatS.X₃.isZero_extend_X e (-1) outside).eq_of_src _ _⟩
 
+
+-- The same nonzero split diagram is now evaluated at e(0), independently of its splitting maps.
+private abbrev imageDiagram : ShortComplex C :=
+  extended.map (HomologicalComplex.eval C (.up ℤ) (e.f 0))
+private abbrev imageSplit : imageDiagram.Splitting :=
+  HomologicalComplex.extendDiagramSplitting NatS NatSplits e (e.f 0)
+private abbrev imageLeft : imageDiagram.X₁ ≅ NatU.X 0 := NatU.extendXIso e rfl
+private abbrev imageMiddle : imageDiagram.X₂ ≅ (NatU ⊞ NatU).X 0 :=
+  (NatU ⊞ NatU).extendXIso e rfl
+private abbrev imageCompare : imageDiagram ≅ NatS.map (HomologicalComplex.eval C (.up ℕ) 0) :=
+  NatS.mapNatIso (e.extendFunctorCompEvalIso C (rfl : e.f 0 = e.f 0))
+private abbrev natCoordinate : NatU.X 0 ≅ Z :=
+  HomologicalComplex.singleObjXSelf (.up ℕ) 0 Z
+private abbrev natUnit : Z ⟶ NatU.X 0 := natCoordinate.inv
+private abbrev rawImageLeft : Z ⟶ imageDiagram.X₂ :=
+  natUnit ≫ (biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ imageMiddle.inv
+private abbrev rawImageSection : Z ⟶ imageDiagram.X₃ := natUnit ≫ imageLeft.inv
+
+private lemma imageSplit_formula : imageSplit = (NatSplits 0).ofIso imageCompare.symm := by
+  classical
+  let h : ∃ n : ℕ, e.f n = e.f 0 := ⟨0, rfl⟩
+  have hn : Classical.choose h = 0 := e.injective_f (Classical.choose_spec h)
+  dsimp only [imageSplit]
+  unfold HomologicalComplex.extendDiagramSplitting
+  simp only [dif_pos h, hn]
+  rfl
+
+private lemma image_r : imageSplit.r ≫ imageLeft.hom =
+    imageMiddle.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 := by
+  have hr : imageSplit.r = imageMiddle.hom ≫
+      (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 ≫ imageLeft.inv := by
+    rw [imageSplit_formula]
+    rfl
+  let t := imageMiddle.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0
+  have hc : (imageMiddle.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 ≫
+      imageLeft.inv) ≫ imageLeft.hom = t :=
+    (congrArg (fun m => m ≫ imageLeft.hom)
+      (Category.assoc imageMiddle.hom _ imageLeft.inv).symm).trans
+        ((Category.assoc t imageLeft.inv imageLeft.hom).trans
+          ((congrArg (fun m => t ≫ m) imageLeft.inv_hom_id).trans (Category.comp_id t)))
+  exact (congrArg (fun m => m ≫ imageLeft.hom) hr).trans hc
+
+private lemma image_s : imageSplit.s ≫ imageMiddle.hom =
+    imageLeft.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 := by
+  have hs : imageSplit.s = imageLeft.hom ≫
+      (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫ imageMiddle.inv := by
+    rw [imageSplit_formula]
+    rfl
+  let t := imageLeft.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0
+  have hc : (imageLeft.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫
+      imageMiddle.inv) ≫ imageMiddle.hom = t :=
+    (congrArg (fun m => m ≫ imageMiddle.hom)
+      (Category.assoc imageLeft.hom _ imageMiddle.inv).symm).trans
+        ((Category.assoc t imageMiddle.inv imageMiddle.hom).trans
+          ((congrArg (fun m => t ≫ m) imageMiddle.inv_hom_id).trans (Category.comp_id t)))
+  exact (congrArg (fun m => m ≫ imageMiddle.hom) hs).trans hc
+
+example : imageSplit.r ≫ imageLeft.hom =
+    imageMiddle.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 := image_r
+
+example : imageSplit.s ≫ imageMiddle.hom =
+    imageLeft.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 := image_s
+
+private lemma rawImageLeft_value :
+    (rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom ≫ natCoordinate.hom).hom (1 : ℤ) =
+      (1 : ℤ) := by
+  have hr := congrArg (fun m => rawImageLeft ≫ m) image_r
+  have hb : (biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫
+      (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 (NatU.X 0) :=
+    by simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
+      HomologicalComplex.congr_hom (biprod.inl_fst (X := NatU) (Y := NatU)) 0
+  have h : rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom = natUnit := by
+    simpa only [rawImageLeft, Category.assoc, Iso.inv_hom_id_assoc, hb,
+      Category.comp_id] using hr
+  have hunit : (rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom) ≫
+      natCoordinate.hom = 𝟙 Z :=
+    (congrArg (fun m => m ≫ natCoordinate.hom) h).trans natCoordinate.inv_hom_id
+  simpa only [Category.assoc, ConcreteCategory.id_apply] using
+    ConcreteCategory.congr_hom hunit (1 : ℤ)
+
+private lemma rawImageSection_value :
+    (rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 ≫ natCoordinate.hom).hom (1 : ℤ) =
+        (1 : ℤ) := by
+  have hs := congrArg (fun m => rawImageSection ≫ m ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0) image_s
+  have hb : (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 (NatU.X 0) :=
+    by simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
+      HomologicalComplex.congr_hom (biprod.inr_snd (X := NatU) (Y := NatU)) 0
+  have h : rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = natUnit := by
+    simpa only [rawImageSection, Category.assoc, Iso.inv_hom_id_assoc, hb,
+      Category.comp_id] using hs
+  have hunit : (rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0) ≫ natCoordinate.hom = 𝟙 Z :=
+    (congrArg (fun m => m ≫ natCoordinate.hom) h).trans natCoordinate.inv_hom_id
+  simpa only [Category.assoc, ConcreteCategory.id_apply] using
+    ConcreteCategory.congr_hom hunit (1 : ℤ)
+
+example : (rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom ≫ natCoordinate.hom).hom
+      (1 : ℤ) = (1 : ℤ) ∧
+    (rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom ≫ natCoordinate.hom).hom (1 : ℤ) ≠ 0 := by
+  exact ⟨rawImageLeft_value, by rw [rawImageLeft_value]; norm_num⟩
+
+example : (rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+    (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 ≫ natCoordinate.hom).hom
+      (1 : ℤ) = (1 : ℤ) ∧
+    (rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 ≫ natCoordinate.hom).hom (1 : ℤ) ≠ 0 := by
+  exact ⟨rawImageSection_value, by rw [rawImageSection_value]; norm_num⟩
+
 end HomologyRepresentativesIntegerTests
