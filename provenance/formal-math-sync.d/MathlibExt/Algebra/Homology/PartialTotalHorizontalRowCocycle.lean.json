@@ -1,0 +1,3 @@
+{"rows": [
+  {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/PartialTotalHorizontalRowCocycle.lean", "published_sha256": "3939f98fd323d6314779950996416b333e0879ec35af782dcb3c091147d3d6f9", "rationale": "The original horizontal row cocycle, shift and induced homology maps retain their statements, hypotheses, proofs, worlds and source credits. Remove only the compatibility alias for the generated homology-map equation; the canonical generated equation remains available and its actual caller is migrated.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "af97157dd036abdadcc5611c673e35b2230a2dddade00b0b9ec4d7a1b22519b0"}
+]}

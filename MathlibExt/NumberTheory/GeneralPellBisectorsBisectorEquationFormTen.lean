@@ -42,18 +42,14 @@ private theorem succ_two (m : ℕ) :
 /-- Norm identity for the `d = 2` negative Pell sequences. -/
 private theorem norm_two (k : ℕ) :
     negPellF 2 k ^ 2 - 2 * negPellG 2 k ^ 2 = (-1 : ℤ) ^ k := by
-  induction k with
-  | zero =>
-    obtain ⟨hF0, hG0⟩ := negPellF_zero_negPellG_zero 2
-    rw [hF0, hG0]
-    norm_num
-  | succ m ih =>
-    obtain ⟨hF, hG⟩ := succ_two m
-    have hpow : (-1 : ℤ) ^ (m + 1) = -(-1 : ℤ) ^ m := by
-      rw [pow_succ]
-      ring
-    rw [hF, hG, hpow]
-    linear_combination -ih
+  exact negPell_norm_of_solvable 2 ⟨1, 1, by norm_num⟩ k
+
+/-- For odd `k`, the `d = 2` negative Pell sequences satisfy `f_k ^ 2 + 1 = 2 * g_k ^ 2`. -/
+private theorem odd_sq_add_one_two {k : ℕ} (hk : Odd k) :
+    negPellF 2 k ^ 2 + 1 = 2 * negPellG 2 k ^ 2 := by
+  have h := norm_two k
+  rw [hk.neg_one_pow] at h
+  linear_combination h
 
 /-- **Bisector-equation solutions from the powers of $1 + \sqrt{2}$.** The least solution of
 $x^2 - 2 y^2 = -1$ in positive integers is $(1, 1)$; define integers $f_k$ and $g_k$ by
@@ -73,14 +69,6 @@ public theorem bisector_equation_form_ten (n : ℕ) (hn : 0 < n) :
   have h2n : 2 * n - 1 + 1 = 2 * n := by omega
   have hoA : Odd (2 * n - 1) := ⟨n - 1, by omega⟩
   have hoB : Odd (2 * n + 1) := ⟨n, by omega⟩
-  have hA : negPellF 2 (2 * n - 1) ^ 2 - 2 * negPellG 2 (2 * n - 1) ^ 2 = -1 := by
-    have h := norm_two (2 * n - 1)
-    rw [hoA.neg_one_pow] at h
-    exact h
-  have hB : negPellF 2 (2 * n + 1) ^ 2 - 2 * negPellG 2 (2 * n + 1) ^ 2 = -1 := by
-    have h := norm_two (2 * n + 1)
-    rw [hoB.neg_one_pow] at h
-    exact h
   have hC := (succ_two (2 * n - 1)).1
   rw [h2n] at hC
   have hD := succ_two (2 * n)
@@ -90,10 +78,8 @@ public theorem bisector_equation_form_ten (n : ℕ) (hn : 0 < n) :
   have e2 : negPellF 2 (2 * n + 1) + negPellF 2 (2 * n) =
       2 * negPellG 2 (2 * n + 1) := by
     linear_combination hD.1 - 2 * hD.2
-  have e3 : negPellF 2 (2 * n - 1) ^ 2 + 1 = 2 * negPellG 2 (2 * n - 1) ^ 2 := by
-    linear_combination hA
-  have e4 : negPellF 2 (2 * n + 1) ^ 2 + 1 = 2 * negPellG 2 (2 * n + 1) ^ 2 := by
-    linear_combination hB
+  have e3 := odd_sq_add_one_two hoA
+  have e4 := odd_sq_add_one_two hoB
   have g1 : (negPellF 2 (2 * n - 1) - negPellF 2 (2 * n)) ^ 2 =
       4 * negPellG 2 (2 * n - 1) ^ 2 := by
     rw [e1]
