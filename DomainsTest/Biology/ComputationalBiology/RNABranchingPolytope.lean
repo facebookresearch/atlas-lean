@@ -167,4 +167,40 @@ example : Set.ncard {t | numEdges t = 5 ∧
     countVector t = ((1 : ℝ), (((5 : ℕ) : ℝ) + 1) / 2, (0 : ℝ))} = 2 := by
   rw [ncard_trees_eq_catalan (by decide), show (5 - 1) / 2 = 2 from rfl, catalan_two]
 
+/-! ### Direct evaluations of the definitions -/
+
+example : countVector (starTree 3) = ((3 : ℝ), (3 : ℝ), (0 : ℝ)) := by
+  simp [countVector, rootDegree, nonRootCount, numVerticesWithChildren, starTree, leaf]
+
+example : numEdges (pathTree 3) = 3 := by
+  simp [numEdges, pathTree, leaf, Cslib.Algorithms.Lean.EulerTourTree.Tree.size]
+
+example : nonRootCount 0 (broomTree 5) = 4 := by
+  simp [nonRootCount, numVerticesWithChildren, broomTree, leaf]
+
+example : countVector (starTree 5) ∈ rnaPolytope 5 :=
+  subset_convexHull ℝ _ ⟨starTree 5,
+    by simp [numEdges, starTree, leaf, Cslib.Algorithms.Lean.EulerTourTree.Tree.size], rfl⟩
+
+/-- With only the multiloop helix weight `a₂ = 1`, the broom with five edges has energy
+`c₂ + a₂ (4 + 1) = 5`: its one multiloop has four children. -/
+example : loopEnergy 0 0 1 0 0 (broomTree 5) = 5 := by
+  have he : numEdges (broomTree 5) = 5 := by
+    simp [numEdges, broomTree, leaf, Cslib.Algorithms.Lean.EulerTourTree.Tree.size]
+  rw [loopEnergy, he, show Finset.Icc 2 5 = {2, 3, 4, 5} by decide]
+  simp [Finset.sum_insert, nonRootCount, numVerticesWithChildren, broomTree, leaf]
+  norm_num
+
+example : ((1 : ℝ), (4 : ℝ), (1 : ℝ)) ∉ branchingInequalities 5 := by
+  rintro ⟨-, -, h, -⟩
+  norm_num at h
+
+example : ((1 : ℝ), (4 : ℝ), (-1 : ℝ)) ∉ branchingInequalities 5 := by
+  rintro ⟨-, -, -, h, -⟩
+  norm_num at h
+
+example : ((1 : ℝ), (0 : ℝ), (0 : ℝ)) ∈
+    normalCone {((0 : ℝ), (0 : ℝ), (0 : ℝ)), (1, 0, 0)} (0, 0, 0) := by
+  rintro y (rfl | rfl) <;> norm_num [dot]
+
 end DomainsTest.Biology.ComputationalBiology.RNABranchingPolytope
