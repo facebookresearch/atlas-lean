@@ -353,8 +353,8 @@ theorem matchingPennies_feasible_iff (p : Finset (Fin 2) × Finset (Fin 2)) :
       simp [matchingPenniesOracle]
     exact ⟨_, _, _, _, (matchingPenniesOracle_lawful.sound _ _ _ hw).ratCast⟩
 
-/-- The enumeration returns the uniform witness, and the returned weights are a Nash
-equilibrium with both expected payoffs `0`. -/
+/-- Support enumeration on matching pennies returns the uniform strategies, which form a Nash
+equilibrium. -/
 theorem matchingPennies_enumeration_isBimatrixNash :
     ∃ (σ : StdSimplex ℝ (Fin 2)) (τ : StdSimplex ℝ (Fin 2)),
       (∀ i, σ.weights i = 1 / 2) ∧ (∀ j, τ.weights j = 1 / 2) ∧
