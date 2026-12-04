@@ -21,6 +21,10 @@ import MathlibExt.Analysis.ODE.LaSalle
 import MathlibExt.Analysis.ODE.CompactSublevel
 import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.Analysis.ODE.TubeBootstrap
+import Domains.Biology.Epidemiology.BehavioralFeedbackSIR.Basic
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Algebra.Order.Monovary
+import Mathlib.Order.Monotone.Monovary
 import Domains.Biology.Dynamics.PlanarStability
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -79,9 +83,10 @@ In the rescaled variables `S̃ = ε S`, `c̃ = c / ε` and the slow time `τ = �
   (3) for the full model on a slow-time window `[0, T]` along whose reduced slow flow `S̄` (A4),
   `g'(γ / cs) > 0` and `h'(u I_e) < 0` hold at `cs = c S̄`, solutions exist for small `ε`, and
   `|S̃ - S̄| ≤ C ε` and `(I, β)` is within `C (e^{-κ τ / ε} + ε)` of the quasi-steady state at
-  `cs = c S̄(τ)`; (4) the contact rate tends to `γ / cs` for every `u > 0`, and the contact rate
-  after a step of `u` from a steady state depends only on the ratio of the new to the old value
-  of `u`; (5) `u = h⁻¹(g(γ / cs)) / I*` puts the endemic level at `I* > 0`.
+  `cs = c S̄(τ)`, a weaker form of the source's Tikhonov statement (Proposition 2); (4) the
+  contact rate tends to `γ / cs` for every `u > 0`, and the contact rate after a step of `u` from
+  a steady state depends only on the ratio of the new to the old value of `u`; (5)
+  `u = h⁻¹(g(γ / cs)) / I*` puts the endemic level at `I* > 0`.
 * `tikhonov_approximation`: item (3) on its own.
 
 ## Proofs
@@ -143,36 +148,36 @@ infectives and the contact rate `(I, β)` satisfy `I' = (cs β - γ) I` and
 
 Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2, Section III.A, (6). -/
 structure IsSolution (g h : ℝ → ℝ) (cs γ α u : ℝ) (I β : ℝ → ℝ) : Prop where
-  /-- Infectives grow at the per-capita rate `cs β - γ`. -/
+  /-- `I' = (cs β - γ) I` at every `t ≥ 0`. -/
   hasDerivAt_infected : ∀ t, 0 ≤ t → HasDerivAt I ((cs * β t - γ) * I t) t
-  /-- The contact rate relaxes towards the level where `g(β) = h(u I)`. -/
+  /-- `β' = -α (g(β) - h(u I))` at every `t ≥ 0`. -/
   hasDerivAt_contactRate : ∀ t, 0 ≤ t → HasDerivAt β (-α * (g (β t) - h (u * I t))) t
 
-/-- **Solution of the full adaptive-contact-rate SIR model in slow time.** In the rescaled
-susceptibles `S̃ = ε S`, the rescaled infection coefficient `c̃ = c / ε` and the slow time
-`τ = ε t`, the model `S' = -c β S I`, `I' = c β S I - γ I`, `β' = -α (g(β) - h(u I))` reads
-`S̃' = -c̃ β S̃ I`, `ε I' = (c̃ S̃ β - γ) I`, `ε β' = -α (g(β) - h(u I))`. This predicate states
-these equations for `(S̃, I, β)`, with `c` standing for `c̃`, at every `τ ∈ [0, T]`, with
-derivatives within `[0, T]` (one-sided at the ends); the quotients by `ε` follow `x / 0 = 0`.
+/-- **Solution of the full adaptive-contact-rate SIR model in slow time.** For responses `g` and
+`h`, an infection coefficient `c`, a removal rate `γ`, an adaptation speed `α`, a perception
+parameter `u`, a time-scale ratio `ε` and a horizon `T`, the functions `(S, I, β)` satisfy
+`S' = -c β S I`, `I' = (c S β - γ) I / ε` and `β' = -α (g(β) - h(u I)) / ε` at every
+`τ ∈ [0, T]`, with derivatives within `[0, T]` (one-sided at the ends); the quotients by `ε`
+follow `x / 0 = 0`. In the module documentation's notation, `S` is the rescaled susceptibles `S̃`,
+`c` the rescaled coefficient `c̃` and `τ` the slow time.
 
 Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2, Section II.B, (1)–(5), and
 Section III.C, (8), whose first equation is printed without its minus sign. -/
 structure IsFullSolution (g h : ℝ → ℝ) (c γ α u ε T : ℝ) (S I β : ℝ → ℝ) : Prop where
-  /-- The rescaled susceptibles decrease at the rate `c β S I`. -/
+  /-- `S' = -c β S I` at every `τ ∈ [0, T]`, within `[0, T]`. -/
   hasDerivWithinAt_susceptible :
     ∀ τ ∈ Icc 0 T, HasDerivWithinAt S (-(c * β τ * S τ * I τ)) (Icc 0 T) τ
-  /-- Infectives grow at the per-capita rate `(c S β - γ) / ε`. -/
+  /-- `I' = (c S β - γ) I / ε` at every `τ ∈ [0, T]`, within `[0, T]`. -/
   hasDerivWithinAt_infected :
     ∀ τ ∈ Icc 0 T, HasDerivWithinAt I ((c * S τ * β τ - γ) * I τ / ε) (Icc 0 T) τ
-  /-- The contact rate relaxes at the rate `α / ε` towards the level where `g(β) = h(u I)`. -/
+  /-- `β' = -α (g(β) - h(u I)) / ε` at every `τ ∈ [0, T]`, within `[0, T]`. -/
   hasDerivWithinAt_contactRate :
     ∀ τ ∈ Icc 0 T, HasDerivWithinAt β (-α * (g (β τ) - h (u * I τ)) / ε) (Icc 0 T) τ
 
 /-- **Endemic infective level of the reduced adaptive-contact-rate SIR model.**
-`I_e = h⁻¹(g(γ / cs)) / u`, where `h⁻¹ = Function.invFunOn h (Ici 0)` is the inverse of `h` on
-`[0, ∞)`: at `y` it is some `x ≥ 0` with `h x = y` when one exists (the only one when `h` is
-injective on `[0, ∞)`), and an unspecified real number otherwise. Divisions follow
-`x / 0 = 0`.
+`I_e = h⁻¹(g(γ / cs)) / u`, where `h⁻¹ = Function.invFunOn h (Ici 0)`: at `y` it is some
+`x ≥ 0` with `h x = y` when one exists, and an unspecified real number otherwise. Divisions
+follow `x / 0 = 0`.
 
 Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2, Section III.B, Theorem 1. -/
 noncomputable def endemicInfected (g h : ℝ → ℝ) (cs γ u : ℝ) : ℝ :=
@@ -182,8 +187,9 @@ noncomputable def endemicInfected (g h : ℝ → ℝ) (cs γ u : ℝ) : ℝ :=
 noncomputable def vectorField (g h : ℝ → ℝ) (cs γ α u : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![(cs * x 1 - γ) * x 0, -α * (g (x 1) - h (u * x 0))]
 
--- The Jacobian matrix of `vectorField` at the state `(I, β)`, with the derivative of `h` taken
--- within `[0, ∞)`.
+-- The matrix `[[cs β - γ, cs I], [α u h'(u I), -α g'(β)]]` at the state `(I, β)`, with `h'` the
+-- derivative of `h` within `[0, ∞)`. For `u ≥ 0`, it is the Jacobian matrix of `vectorField`
+-- within the half-space `I ≥ 0` where `g` and `h` are differentiable.
 noncomputable def jacobian (g h : ℝ → ℝ) (cs γ α u I β : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![cs * β - γ, cs * I; α * u * derivWithin h (Ici 0) (u * I), -(α * deriv g β)]
 
@@ -191,21 +197,18 @@ variable {g h : ℝ → ℝ} {cs γ α u : ℝ}
 
 /-! ### The endemic level -/
 
-/-- Under (A2) and (A4), `h⁻¹(g(γ / cs))` is a positive solution of `h x = g(γ / cs)`. -/
-private lemma invFunOn_spec (hanti : StrictAntiOn h (Ici 0))
-    (hA4 : g (γ / cs) ∈ interior (h '' Ici 0)) :
-    0 < Function.invFunOn h (Ici 0) (g (γ / cs)) ∧
-      h (Function.invFunOn h (Ici 0) (g (γ / cs))) = g (γ / cs) := by
-  have hex : ∃ a ∈ Ici (0 : ℝ), h a = g (γ / cs) := interior_subset hA4
-  set J := Function.invFunOn h (Ici 0) (g (γ / cs)) with hJdef
-  have hJ0 : 0 ≤ J := Function.invFunOn_mem hex
-  have hJ : h J = g (γ / cs) := Function.invFunOn_eq hex
-  refine ⟨lt_of_le_of_ne hJ0 fun h0 => ?_, hJ⟩
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior _ hA4
-  have hmem : g (γ / cs) + ε / 2 ∈ h '' Ici 0 := by
+/-- For `h` strictly decreasing on `[0, ∞)` and `y` in the interior of `h '' [0, ∞)`, the value
+`Function.invFunOn h (Ici 0) y` is a positive solution of `h x = y`. -/
+private lemma invFunOn_spec (hanti : StrictAntiOn h (Ici 0)) {y : ℝ}
+    (hy : y ∈ interior (h '' Ici 0)) :
+    0 < Function.invFunOn h (Ici 0) y ∧ h (Function.invFunOn h (Ici 0) y) = y := by
+  have hex : ∃ a ∈ Ici (0 : ℝ), h a = y := interior_subset hy
+  have hJ : h (Function.invFunOn h (Ici 0) y) = y := Function.invFunOn_eq hex
+  refine ⟨lt_of_le_of_ne (Function.invFunOn_mem hex) fun h0 => ?_, hJ⟩
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior _ hy
+  have hmem : y + ε / 2 ∈ h '' Ici 0 := by
     refine interior_subset (hball ?_)
-    rw [Metric.mem_ball, Real.dist_eq]
-    rw [abs_of_pos (by linarith : (0 : ℝ) < g (γ / cs) + ε / 2 - g (γ / cs))]
+    rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (by linarith : (0 : ℝ) < y + ε / 2 - y)]
     linarith
   obtain ⟨x, hx, hxe⟩ := hmem
   have hle : h x ≤ h 0 := hanti.antitoneOn (mem_Ici.2 le_rfl) hx (mem_Ici.1 hx)
@@ -232,36 +235,41 @@ private lemma contDiff_logField (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h
 
 /-! ### The Lyapunov function -/
 
-/-- The logarithmic part `Φ(p) = ∫_{log (J / u)}^p (h(J) - h(u e^q)) dq`. -/
-private noncomputable def lyapPhi (h : ℝ → ℝ) (u J : ℝ) (p : ℝ) : ℝ :=
-  ∫ q in log (J / u)..p, (h J - h (u * exp q))
+/-- `F(x) = ∫₀ˣ h(u e^q) dq`. -/
+private noncomputable def primH (h : ℝ → ℝ) (u x : ℝ) : ℝ := ∫ q in (0 : ℝ)..x, h (u * exp q)
 
-/-- The Lyapunov function `W(p, β) = Φ(p) + cs / (2 α) (β - γ / cs)²` in the coordinates
-`(log I, β)`. -/
+private lemma hasDerivAt_primH (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (x : ℝ) :
+    HasDerivAt (primH h u) (h (u * exp x)) x := by
+  have hc : Continuous fun q : ℝ => h (u * exp q) :=
+    hh.continuousOn.comp_continuous (by fun_prop) fun q => mem_Ici.2 (by positivity)
+  exact (hc.integral_hasStrictDerivAt 0 x).hasDerivAt
+
+/-- `Φ(p) = k (p - L) - F(p) + F(L)`, for a level `k` and a base point `L`. -/
+private noncomputable def lyapPhi (h : ℝ → ℝ) (u k L p : ℝ) : ℝ :=
+  k * (p - L) - primH h u p + primH h u L
+
+/-- `W(p, β) = Φ(p) + cs / (2 α) (β - γ / cs)²` in the coordinates `(log I, β)`, with `Φ` at
+level `h(J)` and base point `log (J / u)`. -/
 private noncomputable def lyap (h : ℝ → ℝ) (cs γ α u J : ℝ) (x : ℝ × ℝ) : ℝ :=
-  lyapPhi h u J x.1 + cs / (2 * α) * (x.2 - γ / cs) ^ 2
+  lyapPhi h u (h J) (log (J / u)) x.1 + cs / (2 * α) * (x.2 - γ / cs) ^ 2
 
-private lemma continuous_phiIntegrand (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 ≤ u) (J : ℝ) :
-    Continuous fun q : ℝ => h J - h (u * exp q) :=
-  continuous_const.sub (hh.continuousOn.comp_continuous (by fun_prop)
-    fun q => mem_Ici.2 (by positivity))
+private lemma hasDerivAt_lyapPhi (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (k L p : ℝ) :
+    HasDerivAt (lyapPhi h u k L) (k - h (u * exp p)) p :=
+  (((((hasDerivAt_id' p).sub_const L).const_mul k).sub (hasDerivAt_primH hh hu0 p)).add_const
+    (primH h u L)).congr_deriv (by ring)
 
-private lemma hasDerivAt_lyapPhi (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (J p : ℝ) :
-    HasDerivAt (lyapPhi h u J) (h J - h (u * exp p)) p :=
-  ((continuous_phiIntegrand hh hu0 J).integral_hasStrictDerivAt _ p).hasDerivAt
+private lemma deriv_lyapPhi (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (k L : ℝ) :
+    deriv (lyapPhi h u k L) = fun p => k - h (u * exp p) :=
+  funext fun p => (hasDerivAt_lyapPhi hh hu0 k L p).deriv
 
-private lemma deriv_lyapPhi (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (J : ℝ) :
-    deriv (lyapPhi h u J) = fun p => h J - h (u * exp p) :=
-  funext fun p => (hasDerivAt_lyapPhi hh hu0 J p).deriv
+private lemma differentiable_lyapPhi (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (k L : ℝ) :
+    Differentiable ℝ (lyapPhi h u k L) :=
+  fun p => (hasDerivAt_lyapPhi hh hu0 k L p).differentiableAt
 
-private lemma differentiable_lyapPhi (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (J : ℝ) :
-    Differentiable ℝ (lyapPhi h u J) :=
-  fun p => (hasDerivAt_lyapPhi hh hu0 J p).differentiableAt
-
-private lemma lyapPhi_log (u J : ℝ) : lyapPhi h u J (log (J / u)) = 0 := by
+private lemma lyapPhi_self (u k L : ℝ) : lyapPhi h u k L L = 0 := by
   simp [lyapPhi]
 
-/-- The integrand is increasing and vanishes at `log (J / u)`. -/
+/-- For `h` strictly decreasing on `[0, ∞)` and `u > 0`, `q ↦ h(J) - h(u e^q)` is monotone. -/
 private lemma phiIntegrand_monotone (hanti : StrictAntiOn h (Ici 0)) (hu : 0 < u) (J : ℝ) :
     Monotone fun q : ℝ => h J - h (u * exp q) := by
   intro a b hab
@@ -291,45 +299,49 @@ private lemma phiIntegrand_neg (hanti : StrictAntiOn h (Ici 0)) (hu : 0 < u) {J 
   linarith
 
 private lemma lyapPhi_strictMonoOn (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
-    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) : StrictMonoOn (lyapPhi h u J) (Ici (log (J / u))) := by
+    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) :
+    StrictMonoOn (lyapPhi h u (h J) (log (J / u))) (Ici (log (J / u))) := by
   refine strictMonoOn_of_deriv_pos (convex_Ici _)
-    (differentiable_lyapPhi hh hu.le J).continuous.continuousOn fun q hq => ?_
+    (differentiable_lyapPhi hh hu.le (h J) (log (J / u))).continuous.continuousOn fun q hq => ?_
   rw [interior_Ici] at hq
   rw [deriv_lyapPhi hh hu.le]
   exact phiIntegrand_pos hanti hu hJ hq
 
 private lemma lyapPhi_strictAntiOn (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
-    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) : StrictAntiOn (lyapPhi h u J) (Iic (log (J / u))) := by
+    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) :
+    StrictAntiOn (lyapPhi h u (h J) (log (J / u))) (Iic (log (J / u))) := by
   refine strictAntiOn_of_deriv_neg (convex_Iic _)
-    (differentiable_lyapPhi hh hu.le J).continuous.continuousOn fun q hq => ?_
+    (differentiable_lyapPhi hh hu.le (h J) (log (J / u))).continuous.continuousOn fun q hq => ?_
   rw [interior_Iic] at hq
   rw [deriv_lyapPhi hh hu.le]
   exact phiIntegrand_neg hanti hu hJ hq
 
 private lemma lyapPhi_pos (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
-    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) {p : ℝ} (hp : p ≠ log (J / u)) : 0 < lyapPhi h u J p := by
+    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) {p : ℝ} (hp : p ≠ log (J / u)) :
+    0 < lyapPhi h u (h J) (log (J / u)) p := by
   rcases lt_or_gt_of_ne hp with hp | hp
   · have := lyapPhi_strictAntiOn hh hanti hu hJ (mem_Iic.2 hp.le) (mem_Iic.2 le_rfl) hp
-    rwa [lyapPhi_log] at this
+    rwa [lyapPhi_self] at this
   · have := lyapPhi_strictMonoOn hh hanti hu hJ (mem_Ici.2 le_rfl) (mem_Ici.2 hp.le) hp
-    rwa [lyapPhi_log] at this
+    rwa [lyapPhi_self] at this
 
 private lemma lyapPhi_nonneg (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
-    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (p : ℝ) : 0 ≤ lyapPhi h u J p := by
+    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (p : ℝ) : 0 ≤ lyapPhi h u (h J) (log (J / u)) p := by
   by_cases hp : p = log (J / u)
-  · rw [hp, lyapPhi_log]
+  · rw [hp, lyapPhi_self]
   · exact (lyapPhi_pos hh hanti hu hJ hp).le
 
-/-- Coercivity of `Φ`: it grows at least linearly away from `log (J / u)`. -/
+/-- For `h` `C¹` and strictly decreasing on `[0, ∞)`, `u > 0` and `J > 0`, `Φ` (at level `h(J)`
+and base point `log (J / u)`) grows at least linearly away from `log (J / u)`. -/
 private lemma lyapPhi_coercive (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) :
-    ∃ m > 0, ∀ p, m * (|p - log (J / u)| - 1) ≤ lyapPhi h u J p := by
+    ∃ m > 0, ∀ p, m * (|p - log (J / u)| - 1) ≤ lyapPhi h u (h J) (log (J / u)) p := by
   set pe := log (J / u)
   set φ := fun q : ℝ => h J - h (u * exp q) with hφ
   have hφp : 0 < φ (pe + 1) := phiIntegrand_pos hanti hu hJ (by linarith)
   have hφn : φ (pe - 1) < 0 := phiIntegrand_neg hanti hu hJ (by linarith)
   have hmono := phiIntegrand_monotone hanti hu J
-  have hdiff := differentiable_lyapPhi hh hu.le J
+  have hdiff := differentiable_lyapPhi hh hu.le (h J) (log (J / u))
   refine ⟨min (φ (pe + 1)) (-φ (pe - 1)), lt_min hφp (by linarith), fun p => ?_⟩
   set m := min (φ (pe + 1)) (-φ (pe - 1))
   have hm1 : m ≤ φ (pe + 1) := min_le_left _ _
@@ -338,9 +350,9 @@ private lemma lyapPhi_coercive (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : Strict
   rcases le_total (pe + 1) p with hp | hp
   · -- right branch
     have key := (convex_Ici (pe + 1)).mul_sub_le_image_sub_of_le_deriv
-      (f := lyapPhi h u J) hdiff.continuous.continuousOn hdiff.differentiableOn
+      (f := lyapPhi h u (h J) (log (J / u))) hdiff.continuous.continuousOn hdiff.differentiableOn
         (C := φ (pe + 1)) ?_ (pe + 1) (mem_Ici.2 le_rfl) p (mem_Ici.2 hp) hp
-    · have h0 : 0 ≤ lyapPhi h u J (pe + 1) := lyapPhi_nonneg hh hanti hu hJ _
+    · have h0 : 0 ≤ lyapPhi h u (h J) (log (J / u)) (pe + 1) := lyapPhi_nonneg hh hanti hu hJ _
       have habs : |p - pe| = p - pe := abs_of_nonneg (by linarith)
       rw [habs]
       nlinarith
@@ -351,9 +363,9 @@ private lemma lyapPhi_coercive (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : Strict
   · rcases le_total p (pe - 1) with hp' | hp'
     · -- left branch
       have key := (convex_Iic (pe - 1)).image_sub_le_mul_sub_of_deriv_le
-        (f := lyapPhi h u J) hdiff.continuous.continuousOn hdiff.differentiableOn
+        (f := lyapPhi h u (h J) (log (J / u))) hdiff.continuous.continuousOn hdiff.differentiableOn
           (C := φ (pe - 1)) ?_ p (mem_Iic.2 hp') (pe - 1) (mem_Iic.2 le_rfl) hp'
-      · have h0 : 0 ≤ lyapPhi h u J (pe - 1) := lyapPhi_nonneg hh hanti hu hJ _
+      · have h0 : 0 ≤ lyapPhi h u (h J) (log (J / u)) (pe - 1) := lyapPhi_nonneg hh hanti hu hJ _
         have habs : |p - pe| = pe - p := by rw [abs_of_nonpos (by linarith)]; ring
         rw [habs]
         nlinarith
@@ -366,7 +378,8 @@ private lemma lyapPhi_coercive (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : Strict
       have h0 := lyapPhi_nonneg hh hanti hu hJ p
       nlinarith
 
-/-- The derivative of `W`. -/
+/-- The linear map `(v₁, v₂) ↦ (h(J) - h(u e^p)) v₁ + cs / (2 α) · 2 (β - γ / cs) v₂` at
+`x = (p, β)`. -/
 private noncomputable def lyapDeriv (h : ℝ → ℝ) (cs γ α u J : ℝ) (x : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ :=
   (h J - h (u * exp x.1)) • ContinuousLinearMap.fst ℝ ℝ ℝ +
     (cs / (2 * α) * (2 * (x.2 - γ / cs))) • ContinuousLinearMap.snd ℝ ℝ ℝ
@@ -374,9 +387,9 @@ private noncomputable def lyapDeriv (h : ℝ → ℝ) (cs γ α u J : ℝ) (x : 
 private lemma hasFDerivAt_lyap (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) {J : ℝ}
     (x : ℝ × ℝ) :
     HasFDerivAt (lyap h cs γ α u J) (lyapDeriv h cs γ α u J x) x := by
-  have h1 : HasFDerivAt (fun y : ℝ × ℝ => lyapPhi h u J y.1)
+  have h1 : HasFDerivAt (fun y : ℝ × ℝ => lyapPhi h u (h J) (log (J / u)) y.1)
       ((h J - h (u * exp x.1)) • ContinuousLinearMap.fst ℝ ℝ ℝ) x :=
-    (hasDerivAt_lyapPhi hh hu0 J x.1).comp_hasFDerivAt x hasFDerivAt_fst
+    (hasDerivAt_lyapPhi hh hu0 (h J) (log (J / u)) x.1).comp_hasFDerivAt x hasFDerivAt_fst
   have hd : HasDerivAt (fun z : ℝ => cs / (2 * α) * (z - γ / cs) ^ 2)
       (cs / (2 * α) * (2 * (x.2 - γ / cs))) x.2 := by
     have := (((hasDerivAt_id x.2).sub_const (γ / cs)).pow 2).const_mul (cs / (2 * α))
@@ -387,7 +400,8 @@ private lemma differentiable_lyap (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤
     Differentiable ℝ (lyap h cs γ α u J) :=
   fun x => (hasFDerivAt_lyap hh hu0 x).differentiableAt
 
-/-- The orbital derivative of `W`: `Ẇ = -cs (β - γ / cs) (g(β) - g(γ / cs))`. -/
+/-- For `cs ≠ 0`, `α ≠ 0` and `h(J) = g(γ / cs)`, the orbital derivative of `W` along
+`logField` is `-cs (β - γ / cs) (g(β) - g(γ / cs))`. -/
 private lemma lyapDeriv_logField (hcs : cs ≠ 0) (hα : α ≠ 0) {J : ℝ} (hJe : h J = g (γ / cs))
     (x : ℝ × ℝ) :
     lyapDeriv h cs γ α u J x (logField g h cs γ α u x) =
@@ -399,18 +413,12 @@ private lemma lyapDeriv_logField (hcs : cs ≠ 0) (hα : α ≠ 0) {J : ℝ} (hJ
   field_simp
   ring
 
-private lemma mul_sub_nonneg_of_monotone (hmono : StrictMono g) (a b : ℝ) :
-    0 ≤ (a - b) * (g a - g b) := by
-  rcases le_total a b with hab | hab
-  · exact mul_nonneg_of_nonpos_of_nonpos (by linarith)
-      (by linarith [hmono.monotone hab])
-  · exact mul_nonneg (by linarith) (by linarith [hmono.monotone hab])
-
 private lemma lyapDeriv_logField_nonpos (hmono : StrictMono g) (hcs : 0 < cs) (hα : 0 < α)
     {J : ℝ} (hJe : h J = g (γ / cs)) (x : ℝ × ℝ) :
     lyapDeriv h cs γ α u J x (logField g h cs γ α u x) ≤ 0 := by
   rw [lyapDeriv_logField hcs.ne' hα.ne' hJe]
-  have := mul_sub_nonneg_of_monotone hmono x.2 (γ / cs)
+  have := (hmono.monotone.monovary monotone_id).sub_mul_sub_nonneg x.2 (γ / cs)
+  simp only [id] at this
   nlinarith
 
 private lemma lyapDeriv_logField_eq_zero_iff (hmono : StrictMono g) (hcs : 0 < cs) (hα : 0 < α)
@@ -456,7 +464,7 @@ private lemma lyap_pos (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h
     linarith
 
 private lemma lyap_eq (u J : ℝ) : lyap h cs γ α u J (log (J / u), γ / cs) = 0 := by
-  simp [lyap, lyapPhi_log]
+  simp [lyap, lyapPhi_self]
 
 private lemma isCompact_lyap_sublevel (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hanti : StrictAntiOn h (Ici 0))
@@ -472,7 +480,7 @@ private lemma isCompact_lyap_sublevel (hh : ContDiffOn ℝ 1 h (Ici 0))
     simp only [mem_ofPred_eq] at hx
     have hq : 0 ≤ cs / (2 * α) * (x.2 - γ / cs) ^ 2 := by positivity
     have hφ := lyapPhi_nonneg hh hanti hu hJ x.1
-    have h1 : lyapPhi h u J x.1 ≤ c := by unfold lyap at hx; linarith
+    have h1 : lyapPhi h u (h J) (log (J / u)) x.1 ≤ c := by unfold lyap at hx; linarith
     have h2 : cs / (2 * α) * (x.2 - γ / cs) ^ 2 ≤ c := by unfold lyap at hx; linarith
     have hc1 : |x.1 - pe| ≤ 1 + c / m := by
       have := hcoer x.1
@@ -497,7 +505,9 @@ private lemma isCompact_lyap_sublevel (hh : ContDiffOn ℝ 1 h (Ici 0))
 
 /-! ### Well-posedness -/
 
-/-- Global forward existence in the coordinates `(log I, β)`, inside a sublevel set of `W`. -/
+/-- For `g` `C¹` and strictly increasing, `h` `C¹` and strictly decreasing on `[0, ∞)`,
+`cs, α, u, J > 0` and `h(J) = g(γ / cs)`: from every `y₀` with `W(y₀) ≤ c` there is a solution
+on `[0, ∞)` in the coordinates `(log I, β)` that stays in `{W ≤ c}`. -/
 private lemma exists_logSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ}
@@ -547,45 +557,21 @@ private lemma eq_of_locallyLipschitz {F : ℝ × ℝ → ℝ × ℝ} (hF : Local
     (fun t ht => Or.inr ⟨t, Ico_subset_Icc_self ht, rfl⟩) h0
   exact this ⟨hT, le_rfl⟩
 
-/-- The infectives of a solution keep the sign of `I(0) > 0`: a zero at `t₁` would force `I = 0` on
-`[0, t₁]` by backward uniqueness for the linear equation `I' = (cs β - γ) I`. -/
+/-- The infectives of a solution with `I(0) > 0` stay positive, as
+`I(t) = I(0) e^{∫₀ᵗ (cs β - γ)}`. -/
 private lemma IsSolution.infected_pos {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β)
     (hI0 : 0 < I 0) : ∀ t, 0 ≤ t → 0 < I t := by
-  have hcI : ∀ t, ContinuousOn I (Icc 0 t) := fun t s hs =>
-    (hsol.hasDerivAt_infected s hs.1).continuousAt.continuousWithinAt
-  have hne : ∀ t, 0 ≤ t → I t ≠ 0 := by
-    intro t₁ ht₁ hz
-    have hcβ : ContinuousOn β (Icc 0 t₁) := fun s hs =>
-      (hsol.hasDerivAt_contactRate s hs.1).continuousAt.continuousWithinAt
-    obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
-      ((continuousOn_const.mul hcβ).sub continuousOn_const : ContinuousOn (fun s => cs * β s - γ)
-        (Icc 0 t₁))
-    have hlip : ∀ t ∈ Ioc 0 t₁, LipschitzOnWith (Real.toNNReal M)
-        (fun y => (cs * β t - γ) * y) univ := by
-      intro t ht
-      refine LipschitzOnWith.of_dist_le_mul fun x _ y _ => ?_
-      rw [Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul]
-      have h1 : |cs * β t - γ| ≤ M := by
-        have := hM t (Ioc_subset_Icc_self ht)
-        rwa [Real.norm_eq_abs] at this
-      exact mul_le_mul_of_nonneg_right (h1.trans (Real.le_coe_toNNReal M)) (abs_nonneg _)
-    have key := ODE_solution_unique_of_mem_Icc_left (v := fun t y => (cs * β t - γ) * y)
-      (s := fun _ => univ) (g := fun _ => (0 : ℝ)) hlip (hcI t₁)
-      (fun t ht => (hsol.hasDerivAt_infected t (le_of_lt ht.1)).hasDerivWithinAt)
-      (fun _ _ => trivial) continuousOn_const
-      (fun t _ => by simpa using hasDerivWithinAt_const t (Iic t) (0 : ℝ))
-      (fun _ _ => trivial) hz
-    have := key ⟨le_rfl, ht₁⟩
-    simp only at this
-    linarith
   intro t ht
-  by_contra hneg
-  push Not at hneg
-  obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht (hcI t) ⟨hneg, hI0.le⟩
-  exact hne s hs.1 hs0
+  rw [Domains.Biology.Epidemiology.BehavioralFeedbackSIR.eq_mul_exp_integral_of_right
+    (k := fun s => cs * β s - γ) (t₀ := 0) (T := t)
+    (fun s hs => ((continuousAt_const.mul (hsol.hasDerivAt_contactRate s hs.1).continuousAt).sub
+      continuousAt_const).continuousWithinAt)
+    (fun s hs => (hsol.hasDerivAt_infected s hs.1).continuousAt.continuousWithinAt)
+    (fun s hs => (hsol.hasDerivAt_infected s hs.1).hasDerivWithinAt) t ⟨ht, le_rfl⟩]
+  positivity
 
-/-- While `I > 0`, the pair `(log I, β)` solves the reduced model in the coordinates
-`(log I, β)`. -/
+/-- For a solution with `I(0) > 0`, the pair `(log I, β)` solves the reduced model in the
+coordinates `(log I, β)` on `[0, ∞)`. -/
 private lemma hasDerivAt_log_of_isSolution {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β)
     (hI0 : 0 < I 0) :
     ∀ t, 0 ≤ t → HasDerivAt (fun s => (log (I s), β s))
@@ -599,8 +585,8 @@ private lemma hasDerivAt_log_of_isSolution {I β : ℝ → ℝ} (hsol : IsSoluti
   convert h1.prodMk (hsol.hasDerivAt_contactRate t ht) using 1
   simp [logField, exp_log hpos]
 
-/-- Two solutions of the model with the same initial state, with `I(0) > 0`, agree for
-`t ≥ 0`. -/
+/-- For `g` `C¹`, `h` `C¹` on `[0, ∞)` and `u > 0`, two solutions of the model with the same
+initial state, with `I(0) > 0`, agree for `t ≥ 0`. -/
 private lemma isSolution_unique (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hu : 0 < u) {I β I' β' : ℝ → ℝ} (h₁ : IsSolution g h cs γ α u I β)
     (h₂ : IsSolution g h cs γ α u I' β') (hI0 : 0 < I 0) (hI : I 0 = I' 0) (hβ : β 0 = β' 0) :
@@ -616,8 +602,9 @@ private lemma isSolution_unique (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h
   refine ⟨?_, hk.2⟩
   rw [← exp_log (h₁.infected_pos hI0 t ht), ← exp_log (h₂.infected_pos hI0' t ht), hk.1]
 
-/-- A solution of the model with `I(0) > 0` is the image of the solution in the coordinates
-`(log I, β)`: `I(t) = e^{p(t)}`, and `W(p(t), β(t)) ≤ W(p(0), β(0))`. -/
+/-- Under the hypotheses of `exists_logSolution`, a solution of the model with `I(0) > 0` is the
+image of a solution `(p, β)` in the coordinates `(log I, β)`: `I(t) = e^{p(t)}`, and
+`W(p(t), β(t)) ≤ W(p(0), β(0))`. -/
 private lemma exists_logSolution_of_isSolution (hg : ContDiff ℝ 1 g)
     (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0))
     (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs))
@@ -634,8 +621,9 @@ private lemma exists_logSolution_of_isSolution (hg : ContDiff ℝ 1 g)
 
 /-! ### Global asymptotic stability -/
 
-/-- LaSalle's principle in the coordinates `(log I, β)`: every forward solution in a sublevel set
-of `W` tends to `(log (J / u), γ / cs)`. -/
+/-- LaSalle's principle in the coordinates `(log I, β)`, under the hypotheses of
+`exists_logSolution`: every forward solution in a sublevel set of `W` tends to
+`(log (J / u), γ / cs)`. -/
 private lemma logSolution_tendsto (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α)
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) {x : ℝ → ℝ × ℝ} {c : ℝ}
@@ -682,7 +670,9 @@ private lemma logSolution_tendsto (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1
   rw [mem_singleton_iff, ← hφ0]
   exact Prod.ext hp (hβ 0 le_rfl)
 
-/-- Lyapunov stability of the equilibrium in the coordinates `(log I, β)`. -/
+/-- For `h` `C¹` and strictly decreasing on `[0, ∞)`, `cs, α, u, J > 0` and `r > 0`, there is
+`δ > 0` such that every curve continuous on `[0, ∞)`, along which `W` stays at most its initial
+value, that starts within `δ` of `(log (J / u), γ / cs)` stays within `r` of it. -/
 private lemma logSolution_stable (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) {r : ℝ} (hr : 0 < r) :
     ∃ δ > 0, ∀ x : ℝ → ℝ × ℝ, ContinuousOn x (Ici 0) →
@@ -719,7 +709,8 @@ private lemma logSolution_stable (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : Stri
   have h2 := hxW s hs.1
   linarith
 
-/-- Every solution with `I(0) > 0` tends to the endemic state `(J / u, γ / cs)`. -/
+/-- Under the hypotheses of `exists_logSolution`, every solution with `I(0) > 0` tends to the
+endemic state `(J / u, γ / cs)`. -/
 private lemma tendsto_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α)
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) {I β : ℝ → ℝ}
@@ -737,7 +728,8 @@ private lemma tendsto_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ
   obtain ⟨h1, h2⟩ := hrep t ht
   simp [h1, h2]
 
-/-- Lyapunov stability of the endemic state `(J / u, γ / cs)`. -/
+/-- Under the hypotheses of `exists_logSolution`, the endemic state `(J / u, γ / cs)` is Lyapunov
+stable. -/
 private lemma stable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α)
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) :
@@ -777,7 +769,8 @@ private lemma stable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 
 
 /-! ### Linearization -/
 
--- On the half-space `I ≥ 0`, the field `vectorField` has the Jacobian matrix `jacobian`.
+-- For `u ≥ 0`, `g` differentiable at `β` and `h` differentiable within `[0, ∞)` at `u I`,
+-- `vectorField` has the derivative `jacobian` at `(I, β)` within the half-space `I ≥ 0`.
 private lemma hasFDerivWithinAt_vectorField (hu : 0 ≤ u) {I β : ℝ} (hg : DifferentiableAt ℝ g β)
     (hh : DifferentiableWithinAt ℝ h (Ici 0) (u * I)) :
     HasFDerivWithinAt (vectorField g h cs γ α u)
@@ -808,7 +801,8 @@ private lemma hasFDerivWithinAt_vectorField (hu : 0 ≤ u) {I β : ℝ} (hg : Di
     simp [jacobian, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_two]
     ring
 
--- At a state with `I > 0`, `vectorField` is differentiable with Jacobian matrix `jacobian`.
+-- For `u > 0`, `I > 0`, `g` differentiable at `β` and `h` differentiable within `[0, ∞)` at
+-- `u I`, `vectorField` has the derivative `jacobian` at `(I, β)`.
 private lemma hasFDerivAt_vectorField (hu : 0 < u) {I β : ℝ} (hI : 0 < I)
     (hg : DifferentiableAt ℝ g β) (hh : DifferentiableWithinAt ℝ h (Ici 0) (u * I)) :
     HasFDerivAt (vectorField g h cs γ α u)
@@ -838,8 +832,8 @@ private lemma hasDerivAt_vec_of_isSolution {I β : ℝ → ℝ} (hsol : IsSoluti
   · simpa [vectorField] using hsol.hasDerivAt_infected t ht
   · simpa [vectorField] using hsol.hasDerivAt_contactRate t ht
 
-/-- Local exponential stability of the endemic state `(J / u, γ / cs)` when `g'(γ / cs) > 0` and
-`h'(J) < 0`. -/
+/-- For `g` `C¹`, `h` `C¹` on `[0, ∞)`, `cs, α, u, J > 0`, `h(J) = g(γ / cs)`, `g'(γ / cs) > 0`
+and `h'(J) < 0`, the endemic state `(J / u, γ / cs)` is locally exponentially stable. -/
 private lemma exponentiallyStable_of_isSolution (hg : ContDiff ℝ 1 g)
     (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJe : h J = g (γ / cs))
@@ -880,7 +874,8 @@ private lemma exponentiallyStable_of_isSolution (hg : ContDiff ℝ 1 g)
 
 /-! ### The disease-free state -/
 
-/-- If an endemic level `J` exists, the disease-free contact rate exceeds `γ / cs`. -/
+/-- For `g` strictly increasing, `h` strictly decreasing on `[0, ∞)` and `cs > 0`: if
+`h(J) = g(γ / cs)` for some `J > 0` and `g(βd) = h(0)`, then `cs βd - γ > 0`. -/
 private lemma diseaseFree_rate_pos (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0))
     (hcs : 0 < cs) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) {βd : ℝ} (hd : g βd = h 0) :
     0 < cs * βd - γ := by
@@ -890,7 +885,8 @@ private lemma diseaseFree_rate_pos (hmono : StrictMono g) (hanti : StrictAntiOn 
   have h3 := (div_lt_iff₀ hcs).1 h2
   linarith
 
-/-- Exponential growth of the infectives while the per-capita growth rate stays above `κ`. -/
+/-- For a solution with `I > 0` on `[0, ∞)`, if `cs β - γ ≥ κ` on `[0, T]`, then
+`I(T) ≥ I(0) e^{κ T}`. -/
 private lemma infected_ge_exp {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β)
     (hpos : ∀ t, 0 ≤ t → 0 < I t) {κ T : ℝ} (hT : 0 ≤ T)
     (hκ : ∀ t ∈ Icc 0 T, κ ≤ cs * β t - γ) : I 0 * exp (κ * T) ≤ I T := by
@@ -912,7 +908,8 @@ private lemma infected_ge_exp {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ 
   rw [exp_add, exp_log (hpos 0 le_rfl), exp_log (hpos T hT)] at h2
   exact h2
 
-/-- Existence of a solution through every state with `I > 0`. -/
+/-- Under the hypotheses of `exists_logSolution`, there is a solution through every state with
+`I > 0`. -/
 private lemma exists_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ}
@@ -922,7 +919,7 @@ private lemma exists_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h
     (y₀ := (log I₀, β₀))
   exact ⟨_, _, isSolution_of_logSolution hxd, by simp [hx0, exp_log hI₀], by simp [hx0]⟩
 
-/-- Escape from the disease-free state `(0, βd)`: for `0 < κ < cs βd - γ` and
+/-- Escape from the disease-free state `(0, βd)`: for `cs > 0`, `0 < κ < cs βd - γ` and
 `r = (cs βd - γ - κ) / cs`, every solution with `I(0) > 0` grows at least like `I(0) e^{κ t}` while
 it stays within `r` of `(0, βd)`, and it leaves that neighbourhood. -/
 private lemma diseaseFree_escape (hcs : 0 < cs) {βd κ : ℝ} (hκ0 : 0 < κ)
@@ -955,7 +952,8 @@ private lemma diseaseFree_escape (hcs : 0 < cs) {βd κ : ℝ} (hκ0 : 0 < κ)
   have h4 : I 0 * (κ * T) = r := by rw [hT]; field_simp
   nlinarith
 
-/-- The Jacobian at the disease-free state `(0, βd)` has the eigenvalue `cs βd - γ`. -/
+/-- The matrix `jacobian` at `(0, βd)` has the eigenvalue `cs βd - γ` (a point of the spectrum of
+its complexification). -/
 private lemma mem_spectrum_jacobian_diseaseFree (βd : ℝ) :
     ((cs * βd - γ : ℝ) : ℂ) ∈ spectrum ℂ ((jacobian g h cs γ α u 0 βd).map (algebraMap ℝ ℂ)) := by
   rw [MathlibExt.Biology.Dynamics.PlanarStability.mem_spectrum_iff_isCharRoot,
@@ -982,8 +980,10 @@ private lemma isSolution_rescale {u₁ u₂ : ℝ} (hu₂ : u₂ ≠ 0) {I β : 
     rw [this]
     exact hsol.hasDerivAt_contactRate t ht
 
-/-- Fold-change detection: the contact rate after a step `u₁ ↦ q u₁` from the steady state of
-`u₁` is the same as after a step `u₂ ↦ q u₂` from the steady state of `u₂`. -/
+/-- Fold-change detection: for `g` `C¹`, `h` `C¹` on `[0, ∞)`, `J = h⁻¹(g(γ / cs)) > 0` and
+`u₁, u₂, q > 0`, solutions with perception parameters `q u₁` and `q u₂` that start at
+`I = J / u₁` and `I = J / u₂` with the same contact rate have the same contact rate at every
+`t ≥ 0`. -/
 private lemma contactRate_eq_of_foldChange (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hJ : 0 < Function.invFunOn h (Ici 0) (g (γ / cs))) {u₁ u₂ q : ℝ} (hu₁ : 0 < u₁)
     (hu₂ : 0 < u₂) (hq : 0 < q) {I₁ β₁ I₂ β₂ : ℝ → ℝ}
@@ -1007,35 +1007,12 @@ of `f(0) > 0`. -/
 private lemma pos_of_linear {f a : ℝ → ℝ} {T : ℝ} (ha : ContinuousOn a (Icc 0 T))
     (hf : ∀ τ ∈ Icc 0 T, HasDerivWithinAt f (a τ * f τ) (Icc 0 T) τ) (h0 : 0 < f 0) :
     ∀ τ ∈ Icc 0 T, 0 < f τ := by
-  have hcf : ContinuousOn f (Icc 0 T) := fun τ hτ => (hf τ hτ).continuousWithinAt
-  have hne : ∀ t ∈ Icc 0 T, f t ≠ 0 := by
-    intro t₁ ht₁ hz
-    obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
-      (ha.mono (Icc_subset_Icc_right ht₁.2))
-    have hlip : ∀ t ∈ Ioc 0 t₁, LipschitzOnWith (Real.toNNReal M) (fun y => a t * y) univ := by
-      intro t ht
-      refine LipschitzOnWith.of_dist_le_mul fun x _ y _ => ?_
-      rw [Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul]
-      have h1 : |a t| ≤ M := by
-        have := hM t (Ioc_subset_Icc_self ht)
-        rwa [Real.norm_eq_abs] at this
-      exact mul_le_mul_of_nonneg_right (h1.trans (Real.le_coe_toNNReal M)) (abs_nonneg _)
-    have key := ODE_solution_unique_of_mem_Icc_left (v := fun t y => a t * y)
-      (s := fun _ => univ) (g := fun _ => (0 : ℝ)) hlip (hcf.mono (Icc_subset_Icc_right ht₁.2))
-      (fun t ht => (hf t ⟨ht.1.le, ht.2.trans ht₁.2⟩).mono_of_mem_nhdsWithin
-        (mem_of_superset (Icc_mem_nhdsLE ht.1) (Icc_subset_Icc_right (ht.2.trans ht₁.2))))
-      (fun _ _ => trivial) continuousOn_const
-      (fun t _ => by simpa using hasDerivWithinAt_const t (Iic t) (0 : ℝ))
-      (fun _ _ => trivial) hz
-    have := key ⟨le_rfl, ht₁.1⟩
-    simp only at this
-    linarith
-  intro t ht
-  by_contra hneg
-  push Not at hneg
-  obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht.1 (hcf.mono (Icc_subset_Icc_right ht.2))
-    ⟨hneg, h0.le⟩
-  exact hne s ⟨hs.1, hs.2.trans ht.2⟩ hs0
+  intro τ hτ
+  rw [Domains.Biology.Epidemiology.BehavioralFeedbackSIR.eq_mul_exp_integral_of_right ha
+    (fun t ht => (hf t ht).continuousWithinAt)
+    (fun t ht => (hf t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsGE_of_mem ht)) τ hτ]
+  positivity
 
 /-- The compartments of a solution of the full model with `S(0) > 0` and `I(0) > 0` stay positive
 on `[0, T]`. -/
@@ -1064,24 +1041,15 @@ private lemma IsFullSolution.pos {c ε T : ℝ} {S I β : ℝ → ℝ}
 private noncomputable def qssLevel (g h : ℝ → ℝ) (γ σ : ℝ) : ℝ :=
   Function.invFunOn h (Ici 0) (g (γ / σ))
 
-/-- The inverse of `h` on `[0, ∞)` is continuous at the interior points of its range. -/
+/-- For `h` strictly decreasing on `[0, ∞)`, `Function.invFunOn h (Ici 0)` is continuous at every
+interior point of `h '' [0, ∞)`. -/
 private lemma continuousAt_invFunOn (hanti : StrictAntiOn h (Ici 0)) {y₀ : ℝ}
     (hy₀ : y₀ ∈ interior (h '' Ici 0)) :
     ContinuousAt (Function.invFunOn h (Ici 0)) y₀ := by
+  have hspec : ∀ y ∈ interior (h '' Ici 0),
+      0 < Function.invFunOn h (Ici 0) y ∧ h (Function.invFunOn h (Ici 0) y) = y :=
+    fun y hy => invFunOn_spec hanti hy
   set hinv := Function.invFunOn h (Ici 0)
-  have hspec : ∀ y ∈ interior (h '' Ici 0), 0 < hinv y ∧ h (hinv y) = y := by
-    intro y hy
-    have hex : ∃ a ∈ Ici (0 : ℝ), h a = y := interior_subset hy
-    refine ⟨lt_of_le_of_ne (Function.invFunOn_mem hex) fun h0 => ?_, Function.invFunOn_eq hex⟩
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior _ hy
-    have hmem : y + ε / 2 ∈ h '' Ici 0 := by
-      refine interior_subset (hball ?_)
-      rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (by linarith : (0 : ℝ) < y + ε / 2 - y)]
-      linarith
-    obtain ⟨x, hx, hxe⟩ := hmem
-    have hle : h x ≤ h 0 := hanti.antitoneOn (mem_Ici.2 le_rfl) hx (mem_Ici.2 (mem_Ici.1 hx))
-    rw [h0, Function.invFunOn_eq hex] at hle
-    linarith
   obtain ⟨hx₀, hhx₀⟩ := hspec y₀ hy₀
   set x₀ := hinv y₀
   rw [Metric.continuousAt_iff]
@@ -1128,7 +1096,7 @@ private lemma hasDerivAt_qssLevel (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1
     (hA4 : g (γ / σ) ∈ interior (h '' Ici 0)) (hh' : deriv h (qssLevel g h γ σ) ≠ 0) :
     HasDerivAt (qssLevel g h γ)
       ((deriv h (qssLevel g h γ σ))⁻¹ * (deriv g (γ / σ) * (-(γ / σ ^ 2)))) σ := by
-  obtain ⟨hJ, hJe⟩ := invFunOn_spec (cs := σ) hanti hA4
+  obtain ⟨hJ, hJe⟩ := invFunOn_spec hanti hA4
   have hinv : HasDerivAt (Function.invFunOn h (Ici 0)) (deriv h (qssLevel g h γ σ))⁻¹
       (g (γ / σ)) := by
     refine HasDerivAt.of_local_left_inverse (f := h) (continuousAt_invFunOn hanti hA4) ?_ hh' ?_
@@ -1163,41 +1131,34 @@ private lemma exists_pos_on_cthickening {f : ℝ → ℝ} {s t : Set ℝ} (hs : 
   obtain ⟨ρ, hρ, hρU⟩ := hs.exists_cthickening_subset_open hU hsU
   exact ⟨f x₀ / 2, half_pos hm₀, ρ, hρ, fun x hx => (hρU hx).1, fun x hx => (hρU hx).2.le⟩
 
-/-- Mean-value bounds: if `m ≤ f'` and `|f'| ≤ M` on `[x - ρ, x + ρ]`, then for `|b| ≤ ρ`,
-`m b² ≤ b (f (x + b) - f x)` and `|f (x + b) - f x| ≤ M |b|`. -/
+/-- Mean-value bounds: if `f` is differentiable on `[x - ρ, x + ρ]` with `m ≤ f'` and `|f'| ≤ M`
+there, then for `|b| ≤ ρ`, `m b² ≤ b (f (x + b) - f x)` and `|f (x + b) - f x| ≤ M |b|`. -/
 private lemma mvt_bounds {f : ℝ → ℝ} {x ρ m M : ℝ}
     (hd : ∀ y ∈ Icc (x - ρ) (x + ρ), HasDerivAt f (deriv f y) y)
     (hm : ∀ y ∈ Icc (x - ρ) (x + ρ), m ≤ deriv f y)
     (hM : ∀ y ∈ Icc (x - ρ) (x + ρ), |deriv f y| ≤ M) {b : ℝ} (hb : |b| ≤ ρ) :
     m * b ^ 2 ≤ b * (f (x + b) - f x) ∧ |f (x + b) - f x| ≤ M * |b| := by
-  rcases lt_trichotomy b 0 with hb0 | hb0 | hb0
-  · have hsub : Icc (x + b) x ⊆ Icc (x - ρ) (x + ρ) := fun y hy =>
-      ⟨by linarith [hy.1, neg_abs_le b], by linarith [hy.2, abs_nonneg b, le_abs_self b]⟩
-    obtain ⟨ξ, hξ, hξe⟩ := exists_deriv_eq_slope f (by linarith : x + b < x)
-      (fun y hy => (hd y (hsub hy)).continuousAt.continuousWithinAt)
-      (fun y hy => (hd y (hsub (Ioo_subset_Icc_self hy))).differentiableAt.differentiableWithinAt)
-    have hξK := hsub (Ioo_subset_Icc_self hξ)
-    have hbne : b ≠ 0 := hb0.ne
-    have heq : f (x + b) - f x = deriv f ξ * b := by
-      rw [hξe, show x - (x + b) = -b by ring]; field_simp; ring
-    rw [heq]
-    refine ⟨by nlinarith [hm ξ hξK], ?_⟩
-    rw [abs_mul]
-    exact mul_le_mul_of_nonneg_right (hM ξ hξK) (abs_nonneg b)
-  · simp [hb0]
-  · have hsub : Icc x (x + b) ⊆ Icc (x - ρ) (x + ρ) := fun y hy =>
-      ⟨by linarith [hy.1, abs_nonneg b, le_abs_self b], by linarith [hy.2, le_abs_self b]⟩
-    obtain ⟨ξ, hξ, hξe⟩ := exists_deriv_eq_slope f (by linarith : x < x + b)
-      (fun y hy => (hd y (hsub hy)).continuousAt.continuousWithinAt)
-      (fun y hy => (hd y (hsub (Ioo_subset_Icc_self hy))).differentiableAt.differentiableWithinAt)
-    have hξK := hsub (Ioo_subset_Icc_self hξ)
-    have hbne : b ≠ 0 := hb0.ne'
-    have heq : f (x + b) - f x = deriv f ξ * b := by
-      rw [hξe, show x + b - x = b by ring]; field_simp
-    rw [heq]
-    refine ⟨by nlinarith [hm ξ hξK], ?_⟩
-    rw [abs_mul]
-    exact mul_le_mul_of_nonneg_right (hM ξ hξK) (abs_nonneg b)
+  have hD : Convex ℝ (Icc (x - ρ) (x + ρ)) := convex_Icc (x - ρ) (x + ρ)
+  have hρ : 0 ≤ ρ := (abs_nonneg b).trans hb
+  have hx : x ∈ Icc (x - ρ) (x + ρ) := ⟨by linarith, by linarith⟩
+  have hxb : x + b ∈ Icc (x - ρ) (x + ρ) :=
+    ⟨by linarith [neg_abs_le b], by linarith [le_abs_self b]⟩
+  have hle := hD.mul_sub_le_image_sub_of_le_deriv
+    (fun y hy => (hd y hy).continuousAt.continuousWithinAt)
+    (fun y hy => (hd y (interior_subset hy)).differentiableAt.differentiableWithinAt)
+    (fun y hy => hm y (interior_subset hy))
+  refine ⟨?_, ?_⟩
+  · rcases le_total 0 b with hb0 | hb0
+    · have h1 := hle x hx (x + b) hxb (by linarith)
+      rw [add_sub_cancel_left] at h1
+      nlinarith
+    · have h1 := hle (x + b) hxb x hx (by linarith)
+      rw [sub_add_cancel_left] at h1
+      nlinarith
+  · have := hD.norm_image_sub_le_of_norm_hasDerivWithin_le (f' := deriv f)
+      (fun y hy => (hd y hy).hasDerivWithinAt)
+      (fun y hy => by rw [Real.norm_eq_abs]; exact hM y hy) hx hxb
+    simpa [Real.norm_eq_abs] using this
 
 /-- Uniform constants for the quasi-steady states on an interval `[σlo, σhi]` of `cs`. -/
 private structure QssRegion (g h : ℝ → ℝ) (γ u σlo σhi ρ mg Mg mh Mh ML L0 : ℝ) : Prop where
@@ -1220,7 +1181,8 @@ private structure QssRegion (g h : ℝ → ℝ) (γ u σlo σhi ρ mg Mg mh Mh M
     mh * a ^ 2 ≤ a * (h (qssLevel g h γ σ) - h (qssLevel g h γ σ * exp a)) ∧
       |h (qssLevel g h γ σ) - h (qssLevel g h γ σ * exp a)| ≤ Mh * |a|
 
-/-- Along a continuous path `σ̄ = c S̄` of positive values at which (A4) and the derivative
+/-- For `g` `C¹`, `h` `C¹` and strictly decreasing on `[0, ∞)`, `u, c > 0` and `T ≥ 0`: along a
+path `σ̄ = c S̄`, with `S̄` continuous and positive on `[0, T]`, at which (A4) and the derivative
 conditions hold, the quasi-steady states have uniform constants on an interval containing the
 path with a margin `δ > 0`. -/
 private lemma exists_qssRegion (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
@@ -1264,7 +1226,7 @@ private lemma exists_qssRegion (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h 
     have hcJ : ContinuousAt (qssLevel g h γ) σ₀ :=
       ContinuousAt.comp (g := Function.invFunOn h (Ici 0)) (f := fun σ => g (γ / σ))
         (continuousAt_invFunOn hanti hA) hc1
-    have hJ0 : 0 < qssLevel g h γ σ₀ := (invFunOn_spec (cs := σ₀) hanti hA).1
+    have hJ0 : 0 < qssLevel g h γ σ₀ := (invFunOn_spec hanti hA).1
     have hc3 : ContinuousAt (fun σ => deriv h (qssLevel g h γ σ)) σ₀ :=
       (hdh.continuousAt (Ioi_mem_nhds hJ0)).comp hcJ
     filter_upwards [Ioi_mem_nhds h0, hc1.preimage_mem_nhds (isOpen_interior.mem_nhds hA),
@@ -1294,7 +1256,7 @@ private lemma exists_qssRegion (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h 
   have hKpos : ∀ σ ∈ Icc σlo σhi, 0 < σ := fun σ hσ => (hKU hσ).1
   -- the quasi-steady level on `K`
   have hJspec : ∀ σ ∈ Icc σlo σhi, 0 < qssLevel g h γ σ ∧ h (qssLevel g h γ σ) = g (γ / σ) :=
-    fun σ hσ => invFunOn_spec (cs := σ) hanti (hKU hσ).2.1
+    fun σ hσ => invFunOn_spec hanti (hKU hσ).2.1
   have hJcont : ContinuousOn (qssLevel g h γ) (Icc σlo σhi) := by
     intro σ hσ
     have hdiv : ContinuousAt (fun σ : ℝ => γ / σ) σ :=
@@ -1466,25 +1428,14 @@ private lemma exists_qssRegion (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h 
 
 /-! ### The local Lyapunov function -/
 
-/-- `F(x) = ∫₀ˣ h(u e^q) dq`. -/
-private noncomputable def primH (h : ℝ → ℝ) (u x : ℝ) : ℝ := ∫ q in (0 : ℝ)..x, h (u * exp q)
-
-private lemma hasDerivAt_primH (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (x : ℝ) :
-    HasDerivAt (primH h u) (h (u * exp x)) x := by
-  have hc : Continuous fun q : ℝ => h (u * exp q) :=
-    hh.continuousOn.comp_continuous (by fun_prop) fun q => mem_Ici.2 (by positivity)
-  exact (hc.integral_hasStrictDerivAt 0 x).hasDerivAt
-
-/-- The local Lyapunov function near the quasi-steady state of `cs = σ`, in the coordinates
-`(p, β) = (log I, β)`: with `L = log (J(σ) / u)`, `a = p - L` and `b = β - γ / σ`,
-`V = g(γ / σ) a - F(p) + F(L) + σ / (2 α) b² + η a b`. -/
+/-- `V(σ, p, β) = Φ(p) + σ / (2 α) b² + η a b` in the coordinates `(p, β) = (log I, β)`, with
+`Φ` at level `g(γ / σ)` and base point `L = log (J(σ) / u)`, `a = p - L` and `b = β - γ / σ`. -/
 private noncomputable def lyapV (g h : ℝ → ℝ) (γ α u η σ p β : ℝ) : ℝ :=
-  g (γ / σ) * (p - log (qssLevel g h γ σ / u)) - primH h u p +
-    primH h u (log (qssLevel g h γ σ / u)) + σ / (2 * α) * (β - γ / σ) ^ 2 +
+  lyapPhi h u (g (γ / σ)) (log (qssLevel g h γ σ / u)) p + σ / (2 * α) * (β - γ / σ) ^ 2 +
     η * (p - log (qssLevel g h γ σ / u)) * (β - γ / σ)
 
-/-- The derivative of `V` along a curve `(σ, p, β)`, at a time where `σ ≠ 0` and
-`L = log (J(σ) / u)` is differentiable at `σ`. -/
+/-- For `g` `C¹`, `h` `C¹` on `[0, ∞)` and `u > 0`, the derivative of `V` along a curve
+`(σ, p, β)`, at a time where `σ ≠ 0` and `L = log (J(σ) / u)` is differentiable at `σ`. -/
 private lemma hasDerivWithinAt_lyapV (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hu : 0 < u) {η : ℝ} {σf pf βf : ℝ → ℝ} {σ' p' β' L' τ : ℝ} {s : Set ℝ}
     (hσ : HasDerivWithinAt σf σ' s τ) (hp : HasDerivWithinAt pf p' s τ)
@@ -1595,8 +1546,10 @@ private lemma quadratic_bounds_of_deriv {ψ φ : ℝ → ℝ} {ρ m M : ℝ}
     simp only [h0] at h1 h2
     constructor <;> linarith
 
-/-- The algebraic core of the frozen orbital derivative: with `mg b² ≤ b Δg`, `|Δg| ≤ Mg |b|`,
-`mh a² ≤ a Δh` and the choice of `η`, `-σ b Δg + η σ b² - α η a (Δg + Δh) ≤ -κ₀ (a² + b²)`. -/
+/-- The algebraic core of the frozen orbital derivative: for `σ ∈ [σlo, σhi]` with `σlo > 0`,
+`α, mg, mh > 0`, `η ≥ 0` with `η (σhi + α Mg² / (2 mh)) ≤ σlo mg / 2`, `mg b² ≤ b Δg`,
+`|Δg| ≤ Mg |b|` and `mh a² ≤ a Δh`, we have
+`-σ b Δg + η σ b² - α η a (Δg + Δh) ≤ -min (σlo mg / 2) (α η mh / 2) (a² + b²)`. -/
 private lemma frozen_le {σ σlo σhi α η mg Mg mh a b Δg Δh : ℝ} (hσ : σ ∈ Icc σlo σhi)
     (hlo : 0 < σlo) (hα : 0 < α) (hmg : 0 < mg) (hmh : 0 < mh) (hη : 0 ≤ η)
     (hηle : η * (σhi + α * Mg ^ 2 / (2 * mh)) ≤ σlo * mg / 2)
@@ -1644,8 +1597,9 @@ private lemma frozen_le {σ σlo σhi α η mg Mg mh a b Δg Δh : ℝ} (hσ : �
   nlinarith [mul_le_mul_of_nonneg_right h3 hb2, mul_le_mul_of_nonneg_right hκ1 hb2,
     mul_le_mul_of_nonneg_right hκ2 ha2]
 
-/-- `V` is comparable to `a² + b²` near the quasi-steady state of `cs = σ ∈ [σlo, σhi]`, for
-`|a| ≤ ρ` and `0 ≤ η ≤ min (mh / 2) (σlo / (2 α))`. -/
+/-- For `h` `C¹` on `[0, ∞)`, `u, α > 0`, `σ ∈ [σlo, σhi]`, `|a| ≤ ρ` and
+`0 ≤ η ≤ min (mh / 2) (σlo / (2 α))`, `V` at `(L + a, γ / σ + b)` lies between
+`min (mh / 2) (σlo / (2 α)) / 2 (a² + b²)` and `(Mh / 2 + σhi / (2 α) + η) (a² + b²)`. -/
 private lemma lyapV_bounds (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 < u) (hα : 0 < α)
     {σlo σhi ρ mg Mg mh Mh ML L0 η : ℝ} (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0)
     (hη0 : 0 ≤ η) (hη : η ≤ min (mh / 2) (σlo / (2 * α))) {σ : ℝ} (hσ : σ ∈ Icc σlo σhi)
@@ -1676,7 +1630,7 @@ private lemma lyapV_bounds (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 < u) (hα :
   have hΦ := quadratic_bounds_of_deriv hderiv (by simp) (fun r hr => R.hBound σ hσ r hr) ha
   have hV : lyapV g h γ α u η σ (L + a) (γ / σ + b) =
       (g (γ / σ) * a - primH h u (L + a) + primH h u L) + σ / (2 * α) * b ^ 2 + η * a * b := by
-    simp only [lyapV]
+    simp only [lyapV, lyapPhi]
     ring
   rw [hV]
   -- `Mh ≥ 0`
@@ -1710,7 +1664,7 @@ private lemma lyapV_bounds (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 < u) (hα :
     nlinarith [le_abs_self (η * a * b), mul_nonneg hMh hb2, mul_nonneg h0 ha2,
       mul_nonneg hη0 (add_nonneg ha2 hb2)]
 
-/-- The algebraic identity behind `V' = D / ε + A σ'`. -/
+/-- The algebraic identity behind `V' = D / ε + A σ'`, for `σ, ε, α ≠ 0`. -/
 private lemma lyapV_deriv_identity {gd gs Δg Δh σ σ' a b ε α η γ L' : ℝ} (hσ : σ ≠ 0)
     (hε : ε ≠ 0) (hα : α ≠ 0) :
     gd * (-(γ * σ') / σ ^ 2) * a + gs * (σ * b / ε - L' * σ') - (gs - Δh) * (σ * b / ε) +
@@ -1725,7 +1679,8 @@ private lemma lyapV_deriv_identity {gd gs Δg Δh σ σ' a b ε α η γ L' : �
   field_simp
   ring
 
-/-- The bound `|A| ≤ M_A (|a| + |b|)` on the `σ'`-coefficient of `V'`. -/
+/-- The bound `|A| ≤ M_A (|a| + |b|)` on the `σ'`-coefficient `A` of `V'`, for `0 < σlo ≤ σ`,
+`α > 0`, `η ≥ 0`, `|g'(γ / σ)| ≤ Mg`, `|L'| ≤ ML` and `|b| ≤ ρ`. -/
 private lemma abs_lyapV_slope_le {gd σ σlo α η γ L' a b ρ Mg ML : ℝ} (hσlo : 0 < σlo)
     (hσ : σlo ≤ σ) (hα : 0 < α) (hη : 0 ≤ η) (hgd : |gd| ≤ Mg) (hL' : |L'| ≤ ML)
     (hb : |b| ≤ ρ) :
@@ -1781,9 +1736,10 @@ private lemma abs_lyapV_slope_le {gd σ σlo α η γ L' a b ρ Mg ML : ℝ} (h�
   have k2 := mul_nonneg (add_nonneg c1 c5) habs_b
   linarith
 
-/-- Along a solution of the full model with `S, I > 0`, at a time where `σ = c S` lies in
-`[σlo, σhi]` and `|a|, |b| ≤ ρ`, and for `η` as in `frozen_le`,
-`V' ≤ -(κ₀ / ε) (a² + b²) + M_V (|a| + |b|)`. -/
+/-- For `g` `C¹`, `h` `C¹` on `[0, ∞)`, `u, α, c, ε > 0` and `η ≥ 0` as in `frozen_le`: along a
+solution of the full model, at a time `τ ∈ [0, T]` with `S, I > 0`, `σ = c S ∈ [σlo, σhi]` and
+`|a|, |b| ≤ ρ`, the function `V` has a derivative `V' ≤ -(κ₀ / ε) (a² + b²) + M_V (|a| + |b|)`
+within `[0, T]`, with `κ₀ = min (σlo mg / 2) (α η mh / 2)` and the explicit constant `M_V`. -/
 private lemma lyapV_deriv_le (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 < u)
     (hα : 0 < α) {c : ℝ} (hc : 0 < c) {σlo σhi ρ mg Mg mh Mh ML L0 η : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) (hη0 : 0 ≤ η)
@@ -1896,43 +1852,30 @@ private lemma lyapV_deriv_le (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (I
 
 /-! ### Comparison estimates -/
 
-/-- If `Y' ≤ -λ Y + G` on `[t₁, t₂]` with `λ > 0` and `G ≥ 0`, then
-`Y(t) ≤ |Y(t₁)| e^{-λ (t - t₁)} + G / λ`. -/
-private lemma le_of_deriv_le_decay {Y Y' : ℝ → ℝ} {t₁ t₂ lam G : ℝ} (hlam : 0 < lam)
-    (hG : 0 ≤ G) (hY : ∀ t ∈ Icc t₁ t₂, HasDerivWithinAt Y (Y' t) (Icc t₁ t₂) t)
-    (hbound : ∀ t ∈ Ico t₁ t₂, Y' t ≤ -lam * Y t + G) :
+/-- Grönwall's inequality with a decay rate: if `Y` has a derivative `d` within `[t₁, t₂]` at
+every `t ∈ [t₁, t₂]`, with `d ≤ -λ Y(t) + G` for `t < t₂`, where `λ > 0` and `G ≥ 0`, then
+`Y(t) ≤ |Y(t₁)| e^{-λ (t - t₁)} + G / λ` on `[t₁, t₂]`. -/
+private lemma le_of_deriv_le_decay {Y : ℝ → ℝ} {t₁ t₂ lam G : ℝ} (hlam : 0 < lam) (hG : 0 ≤ G)
+    (hY : ∀ t ∈ Icc t₁ t₂, ∃ d, HasDerivWithinAt Y d (Icc t₁ t₂) t ∧
+      (t < t₂ → d ≤ -lam * Y t + G)) :
     ∀ t ∈ Icc t₁ t₂, Y t ≤ |Y t₁| * exp (-lam * (t - t₁)) + G / lam := by
+  choose! Y' hY' hb using hY
   intro t ht
-  refine le_of_forall_pos_le_add fun δ hδ => ?_
-  have hB : ∀ x, HasDerivAt (fun r => |Y t₁| * exp (-lam * (r - t₁)) + G / lam + δ)
-      (|Y t₁| * (exp (-lam * (x - t₁)) * (-lam))) x := by
-    intro x
-    have := ((((hasDerivAt_id' x).sub_const t₁).const_mul (-lam)).exp.const_mul
-      |Y t₁|).add_const (G / lam) |>.add_const δ
-    convert this using 1
-    ring
-  have key := image_le_of_deriv_right_lt_deriv_boundary' (a := t₁) (b := t₂) (f := Y)
-    (f' := Y') (fun x hx => (hY x hx).continuousWithinAt)
-    (fun x hx => (hY x (Ico_subset_Icc_self hx)).mono_of_mem_nhdsWithin
-      (Icc_mem_nhdsGE_of_mem hx))
-    (B := fun r => |Y t₁| * exp (-lam * (r - t₁)) + G / lam + δ)
-    (B' := fun x => |Y t₁| * (exp (-lam * (x - t₁)) * (-lam)))
-    (by simp only [sub_self, mul_zero, exp_zero, mul_one]
-        linarith [le_abs_self (Y t₁), div_nonneg hG hlam.le])
-    (fun x _ => (hB x).continuousAt.continuousWithinAt)
-    (fun x _ => (hB x).hasDerivWithinAt) (fun x hx hxB => by
-      have h1 := hbound x hx
-      rw [hxB] at h1
-      have : -lam * (|Y t₁| * exp (-lam * (x - t₁)) + G / lam + δ) + G =
-          |Y t₁| * (exp (-lam * (x - t₁)) * (-lam)) - lam * δ := by
-        field_simp
-        ring
-      rw [this] at h1
-      linarith [mul_pos hlam hδ]) ht
+  have key := le_gronwallBound_of_liminf_deriv_right_le (f := Y) (f' := Y') (δ := |Y t₁|)
+    (K := -lam) (ε := G) (fun x hx => (hY' x hx).continuousWithinAt)
+    (fun x hx _r hr => ((hY' x (Ico_subset_Icc_self hx)).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsGE_of_mem hx)).liminf_right_slope_le hr)
+    (le_abs_self _) (fun x hx => hb x (Ico_subset_Icc_self hx) hx.2) t ht
+  rw [gronwallBound_of_K_ne_0 (neg_ne_zero.2 hlam.ne')] at key
+  have h1 : G / -lam * (exp (-lam * (t - t₁)) - 1) = G / lam * (1 - exp (-lam * (t - t₁))) := by
+    rw [div_neg]; ring
+  have h2 : G / lam * (1 - exp (-lam * (t - t₁))) ≤ G / lam :=
+    mul_le_of_le_one_right (div_nonneg hG hlam.le) (by linarith [exp_pos (-lam * (t - t₁))])
   linarith
 
-/-- If `|f'| ≤ K |f| + A e^{-λ (t - t₁)} + G` on `[t₁, t₂]`, with `K, A, G ≥ 0` and `λ > 0`,
-then `|f(t)| ≤ (|f(t₁)| + A / λ + G (t - t₁)) e^{K (t - t₁)}`. -/
+/-- If `f` has the derivative `f'` within `[t₁, t₂]` on `[t₁, t₂]` and
+`|f'| ≤ K |f| + A e^{-λ (t - t₁)} + G` on `[t₁, t₂)`, with `K, A, G ≥ 0` and `λ > 0`, then
+`|f(t)| ≤ (|f(t₁)| + A / λ + G (t - t₁)) e^{K (t - t₁)}` on `[t₁, t₂]`. -/
 private lemma abs_le_of_decaying_forcing {f f' : ℝ → ℝ} {t₁ t₂ K A G lam : ℝ} (hK : 0 ≤ K)
     (hA : 0 ≤ A) (hG : 0 ≤ G) (hlam : 0 < lam)
     (hf : ∀ t ∈ Icc t₁ t₂, HasDerivWithinAt f (f' t) (Icc t₁ t₂) t)
@@ -2011,14 +1954,6 @@ private lemma abs_le_of_decaying_forcing {f f' : ℝ → ℝ} {t₁ t₂ K A G l
     rw [hδdef]; field_simp
   linarith
 
-/-- `|e^x - e^y| ≤ e^M |x - y|` for `x, y ≤ M`. -/
-private lemma abs_exp_sub_exp_le {x y M : ℝ} (hx : x ≤ M) (hy : y ≤ M) :
-    |exp x - exp y| ≤ exp M * |x - y| := by
-  have := (convex_Iic M).norm_image_sub_le_of_norm_hasDerivWithin_le (f := exp) (f' := exp)
-    (fun z _ => (hasDerivAt_exp z).hasDerivWithinAt)
-    (fun z hz => by rw [Real.norm_eq_abs, abs_of_pos (exp_pos z)]; exact exp_le_exp.2 hz) hy hx
-  simpa [Real.norm_eq_abs] using this
-
 /-- The logarithm of the quasi-steady level is `ML`-Lipschitz on the region. -/
 private lemma abs_log_qssLevel_sub_le {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) {σ₁ σ₂ : ℝ} (h₁ : σ₁ ∈ Icc σlo σhi)
@@ -2038,7 +1973,10 @@ private lemma abs_log_qssLevel_sub_le {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
   have := (convex_Icc σlo σhi).norm_image_sub_le_of_norm_hasDerivWithin_le hd hb h₂ h₁
   simpa [Real.norm_eq_abs] using this
 
-/-- The slow error: `|σ' - σ̄'| ≤ K₁ |σ - σ̄| + K₂ (|a| + |b|)` near the quasi-steady state. -/
+/-- The slow error: for `u, c > 0`, `S, S̄, I > 0`, `σ = c S` and `σ̄ = c S̄` in `[σlo, σhi]` and
+`|a| ≤ ρ`, the rates `σ' = -c² β S I` and `σ̄' = -c² β_e S̄ I_e` satisfy
+`|σ' - σ̄'| ≤ K₁ |σ - σ̄| + K₂ (|a| + |b|)`, with `K₁ = c e^{L0 + ρ} |γ| ML` and
+`K₂ = c e^{L0 + ρ} (|γ| + σhi)`. -/
 private lemma abs_slow_deriv_sub_le (hu : 0 < u) {c : ℝ} (hc : 0 < c)
     {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ} (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0)
     {S Sb I β : ℝ} (hS : 0 < S) (hSb : 0 < Sb) (hI : 0 < I) (hK : c * S ∈ Icc σlo σhi)
@@ -2072,7 +2010,12 @@ private lemma abs_slow_deriv_sub_le (hu : 0 < u) {c : ℝ} (hc : 0 < c)
   have hLb0 : |Lb| ≤ L0 := R.logBound σb hKb
   have hLa : L + a ≤ L0 + ρ := by linarith [le_abs_self L, le_abs_self a]
   have hLb' : Lb ≤ L0 + ρ := by linarith [le_abs_self Lb, R.ρpos]
-  have hexp := abs_exp_sub_exp_le hLa hLb'
+  have hexp : |exp (L + a) - exp Lb| ≤ exp (L0 + ρ) * |L + a - Lb| := by
+    have := (convex_Iic (L0 + ρ)).norm_image_sub_le_of_norm_hasDerivWithin_le (f := exp)
+      (f' := exp) (fun z _ => (hasDerivAt_exp z).hasDerivWithinAt)
+      (fun z hz => by rw [Real.norm_eq_abs, abs_of_pos (exp_pos z)]; exact exp_le_exp.2 hz)
+      hLb' hLa
+    simpa [Real.norm_eq_abs] using this
   have hLip := abs_log_qssLevel_sub_le R hK hKb
   have hexpa : exp (L + a) ≤ exp (L0 + ρ) := exp_le_exp.2 hLa
   have hEpos : 0 < exp (L0 + ρ) := exp_pos _
@@ -2109,15 +2052,8 @@ private lemma abs_slow_deriv_sub_le (hu : 0 < u) {c : ℝ} (hc : 0 < c)
         mul_le_mul_of_nonneg_left hfin hc.le
     _ = _ := by ring
 
-/-- `le_of_deriv_le_decay` with the derivative given pointwise. -/
-private lemma le_of_deriv_le_decay' {Y : ℝ → ℝ} {t₁ t₂ lam G : ℝ} (hlam : 0 < lam)
-    (hG : 0 ≤ G) (hY : ∀ t ∈ Icc t₁ t₂, ∃ d, HasDerivWithinAt Y d (Icc t₁ t₂) t ∧
-      (t < t₂ → d ≤ -lam * Y t + G)) :
-    ∀ t ∈ Icc t₁ t₂, Y t ≤ |Y t₁| * exp (-lam * (t - t₁)) + G / lam := by
-  choose! Y' hY' hb using hY
-  exact le_of_deriv_le_decay hlam hG hY' fun t ht => hb t (Ico_subset_Icc_self ht) ht.2
-
-/-- From `a² + b² ≤ X e^{-λ s} + Y` to `|a| + |b| ≤ √(2X) e^{-λ s / 2} + √(2Y)`. -/
+/-- For `X, Y ≥ 0`, from `a² + b² ≤ X e^{-λ s} + Y` to
+`|a| + |b| ≤ √(2X) e^{-λ s / 2} + √(2Y)`. -/
 private lemma abs_add_abs_le_of_sq {a b X Y lam s : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y)
     (h : a ^ 2 + b ^ 2 ≤ X * exp (-lam * s) + Y) :
     |a| + |b| ≤ √(2 * X) * exp (-(lam / 2) * s) + √(2 * Y) := by
@@ -2147,9 +2083,12 @@ private lemma QssRegion.Mh_pos {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
 
 /-! ### After the initial layer -/
 
-/-- While a solution of the full model stays near the quasi-steady states on `[τ₁, t]` (with
-`σ = c S` in `[σlo, σhi]` and `|a|, |b| ≤ ρ`), the Lyapunov function decays to `O(ε²)` at the
-fast rate, and so do the deviations `a² + b²`. -/
+/-- For `g`, `h`, `u`, `α`, `c` and `ε` as in `lyapV_deriv_le`, `η > 0` as in `frozen_le` and
+`lyapV_bounds`, `κ₀`, `c₁`, `c₂` and `M_V` the constants of `lyapV_bounds` and `lyapV_deriv_le`,
+and `λ = κ₀ / (2 ε c₂)`: if a solution of the full model with
+`S, I > 0` on `[0, T]` has `σ = c S ∈ [σlo, σhi]` and `|a|, |b| ≤ ρ` on `[τ₁, t]`, then there
+`a² + b² ≤ (|V(τ₁)| e^{-λ (s - τ₁)} + ε M_V² / (κ₀ λ)) / c₁`, which is `O(ε²)` after a time of
+order `ε`. -/
 private lemma phase2_lyap (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 < u)
     (hα : 0 < α) {c : ℝ} (hc : 0 < c) {σlo σhi ρ mg Mg mh Mh ML L0 η : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) (hη0 : 0 < η)
@@ -2192,7 +2131,7 @@ private lemma phase2_lyap (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 
     rw [add_sub_cancel, add_sub_cancel]
   have hVb : ∀ s ∈ Icc τ₁ t, lyapV g h γ α u η (c * S s) (log (I s)) (β s) ≤
       |V₁| * exp (-lam * (s - τ₁)) + G / lam := by
-    refine le_of_deriv_le_decay' (Y := fun s => lyapV g h γ α u η (c * S s) (log (I s)) (β s))
+    refine le_of_deriv_le_decay (Y := fun s => lyapV g h γ α u η (c * S s) (log (I s)) (β s))
       hlampos hGnn ?_
     intro s hs
     have hs0 := hsub hs
@@ -2235,8 +2174,11 @@ private lemma phase2_lyap (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 
   rw [le_div_iff₀ hc₁pos]
   linarith [hVb s hs]
 
-/-- While a solution of the full model stays near the quasi-steady states on `[τ₁, t]` (slow
-error below `δ`, `|a|, |b| < ρ`), the slow error stays `O(|σ(τ₁) - σ̄(τ₁)| + ε)`. -/
+/-- For `u, c > 0` and a solution of the full model with `S, I > 0` on `[0, T]`: if on `[τ₁, t]`
+both `σ = c S` and `σ̄ = c S̄` lie in `[σlo, σhi]`, `|a| ≤ ρ` and
+`|a| + |b| ≤ A₀ e^{-(λ / 2) (s - τ₁)} + G₀`, then there
+`|σ - σ̄| ≤ (|σ(τ₁) - σ̄(τ₁)| + K₂ A₀ / (λ / 2) + K₂ G₀ (s - τ₁)) e^{K₁ (s - τ₁)}`, with `K₁` and
+`K₂` as in `abs_slow_deriv_sub_le`. -/
 private lemma phase2_slow (hu : 0 < u) {c : ℝ} (hc : 0 < c) {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) {K₁ K₂ A₀ G₀ lam : ℝ}
     (hK₁ : K₁ = c * exp (L0 + ρ) * |γ| * ML) (hK₂ : K₂ = c * exp (L0 + ρ) * (|γ| + σhi))
@@ -2284,10 +2226,11 @@ private lemma phase2_slow (hu : 0 < u) {c : ℝ} (hc : 0 < c) {σlo σhi ρ mg M
     (mul_nonneg hK₂nn hA₀) (mul_nonneg hK₂nn hG₀) (half_pos hlam) hd hb
   exact this
 
-/-- After the initial layer: if at `τ₁` a solution of the full model is near the
-quasi-steady state (slow error below `δ`, `|a|, |b| < ρ`) and the smallness conditions hold,
-then it stays near the quasi-steady states on `[τ₁, T]`, with the bounds of `phase2_lyap` and
-`phase2_slow`. -/
+/-- After the initial layer, in the setting of `phase2_lyap` and `phase2_slow`, along a reduced
+slow flow `σ̄ = c S̄` that stays at distance at least `δ > 0` inside `[σlo, σhi]`: if at
+`τ₁ ∈ [0, T]` a solution of the full model with `S, I > 0` on `[0, T]` has slow error below `δ`
+and `|a|, |b| < ρ`, and two smallness conditions on `V(τ₁)`, `ε` and the slow error at `τ₁` hold,
+then on `[τ₁, T]` it stays in the region, with the bounds of `phase2_lyap` and `phase2_slow`. -/
 private lemma phase2 (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 < u)
     (hα : 0 < α) {c : ℝ} (hc : 0 < c) {σlo σhi ρ mg Mg mh Mh ML L0 η : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) (hη0 : 0 < η)
@@ -2705,11 +2648,13 @@ private lemma phase2_core (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 
     have := mul_le_mul_of_nonneg_right hsqrtV (exp_pos (-(k * (τ - τ₁) / ε))).le
     linarith
 
-/-- After the initial layer, with explicit constants: there are `r₁ > 0`, `k > 0` and
-`C_A` such that for every `E₁ ≥ 0` there are `ε₂ > 0`, `C_S` and `C_G` with: for `ε ∈ (0, ε₂)`,
-if a solution of the full model has slow error at most `ε E₁` and deviations `|a|, |b| ≤ r₁` at
-`τ₁`, then on `[τ₁, T]` it stays in the region, with slow error at most `C_S ε` and
-`|a| + |b| ≤ C_A e^{-k (τ - τ₁) / ε} + C_G ε`. -/
+/-- After the initial layer, with explicit constants: for `g` `C¹`, `h` `C¹` on `[0, ∞)`,
+`u, α, c > 0` and a reduced slow flow `σ̄ = c S̄` that stays at distance at least `δ > 0` inside
+`[σlo, σhi]`, there are `r₁ > 0`, `k > 0` and
+`C_A ≥ 0` such that for every `E₁ ≥ 0` there are `ε₂ > 0` and `C_S, C_G ≥ 0` with: for
+`ε ∈ (0, ε₂)` and `t ≤ T`, if a solution of the full model on `[0, t]` with `S, I > 0` has slow
+error at most `ε E₁` and deviations `|a|, |b| ≤ r₁` at `τ₁ ∈ [0, t]`, then on `[τ₁, t]` it stays in
+the region, with slow error at most `C_S ε` and `|a| + |b| ≤ C_A e^{-k (τ - τ₁) / ε} + C_G ε`. -/
 private lemma phase2_simple (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 < u)
     (hα : 0 < α) {c : ℝ} (hc : 0 < c) {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) {T : ℝ} {Sbar : ℝ → ℝ}
@@ -2845,10 +2790,12 @@ private lemma hasDerivWithinAt_comp_mul {F : ℝ → ℝ} {F' ε T t : ℝ} (hε
   have := h1.scomp t h2 fun s hs => mem_Ici.2 (mul_le_mul_of_nonneg_left (mem_Ici.1 hs) hε.le)
   simpa [smul_eq_mul, Function.comp_def] using this
 
-/-- The initial layer: for `ε C₁ < 1`, on every fast window `[0, s₂] ⊆ [0, s₁]` with
-`ε s₂ ≤ T`, a solution of the full model with `S, I > 0`, `c S(0) = σ₀` and
-`(log I(0), β(0)) = x(0)` stays, in fast time, within `ε C₁` of `(σ₀, x)`, where `x` solves the
-reduced model frozen at `cs = σ₀` in the coordinates `(log I, β)`. -/
+/-- The initial layer: for `g` `C¹`, `h` `C¹` on `[0, ∞)`, `u > 0`, a solution `x` on `[0, ∞)`
+of the reduced model frozen at `cs = σ₀` in the coordinates `(log I, β)`, and `s₁ ≥ 0`, there is
+`C₁ ≥ 0` such that for `ε > 0` with `ε C₁ < 1`, on every fast window `[0, s₂] ⊆ [0, s₁]` with
+`ε s₂ ≤ T`, a solution of the full model with `S, I > 0` on `[0, T]`, `c S(0) = σ₀` and
+`(log I(0), β(0)) = x(0)` stays, at the fast time `s = τ / ε`, within `ε C₁` of `(σ₀, x(s))` in
+each coordinate. -/
 private lemma phase1 (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 < u)
     {c σ₀ : ℝ} {x : ℝ → ℝ × ℝ}
     (hx : ∀ s, 0 ≤ s → HasDerivAt x (logField g h σ₀ γ α u (x s)) s) {s₁ : ℝ} (hs₁ : 0 ≤ s₁) :
@@ -2958,8 +2905,9 @@ private lemma phase1 (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (
 
 /-! ### The Tikhonov estimates -/
 
-/-- From the deviations and the slow error to the distance from the quasi-steady state of the
-reduced slow flow. -/
+/-- For `u > 0`, `I > 0`, `c S` and `c S̄` in `[σlo, σhi]`, `|a| + |b| ≤ X` and
+`|c S - c S̄| ≤ Y`, the distance of `(I, β)` from the quasi-steady state at `cs = c S̄` is at most
+`e^{L0 + X} (X + ML Y) + X + |γ| / σlo² Y`. -/
 private lemma dist_qss_le {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) (hu : 0 < u) {c S Sb I β X Y : ℝ}
     (hI : 0 < I) (hK : c * S ∈ Icc σlo σhi) (hKb : c * Sb ∈ Icc σlo σhi)
@@ -2990,7 +2938,13 @@ private lemma dist_qss_le {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     have hLa : L + a ≤ L0 + X := by
       linarith [le_abs_self L, R.logBound _ hK, le_abs_self a]
     have hLb : Lb ≤ L0 + X := by linarith [le_abs_self Lb, R.logBound _ hKb]
-    refine (abs_exp_sub_exp_le hLa hLb).trans (mul_le_mul_of_nonneg_left ?_ (exp_pos _).le)
+    have hexp : |exp (L + a) - exp Lb| ≤ exp (L0 + X) * |L + a - Lb| := by
+      have := (convex_Iic (L0 + X)).norm_image_sub_le_of_norm_hasDerivWithin_le (f := exp)
+        (f' := exp) (fun z _ => (hasDerivAt_exp z).hasDerivWithinAt)
+        (fun z hz => by rw [Real.norm_eq_abs, abs_of_pos (exp_pos z)]; exact exp_le_exp.2 hz)
+        hLb hLa
+      simpa [Real.norm_eq_abs] using this
+    refine hexp.trans (mul_le_mul_of_nonneg_left ?_ (exp_pos _).le)
     calc |L + a - Lb| = |a + (L - Lb)| := by ring_nf
       _ ≤ |a| + |L - Lb| := abs_add_le _ _
       _ ≤ X + ML * Y := add_le_add ha (hLip.trans (mul_le_mul_of_nonneg_left hY hML))
@@ -3014,7 +2968,8 @@ private lemma dist_qss_le {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
   have h4 : 0 ≤ |γ| / σlo ^ 2 * Y := by have := R.pos; positivity
   exact max_le (by linarith) (by linarith)
 
-/-- The slope of the reduced slow flow `σ̄ = c S̄` is at most `c |γ| e^{L0}`. -/
+/-- For `u, c > 0`, along a solution `S̄` of the reduced slow equation on `[0, T]` with
+`σ̄ = c S̄ ∈ [σlo, σhi]`, `|σ̄(τ) - σ̄(0)| ≤ c |γ| e^{L0} τ`. -/
 private lemma abs_cSbar_sub_le {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) (hu : 0 < u) {c T : ℝ} (hc : 0 < c)
     {Sbar : ℝ → ℝ}
@@ -3048,7 +3003,9 @@ private lemma abs_cSbar_sub_le {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     ⟨le_rfl, hτ.1.trans hτ.2⟩ hτ
   simpa [Real.norm_eq_abs, abs_of_nonneg hτ.1] using this
 
-/-- In the initial layer: the estimates at `τ = ε s ≤ ε s₁` from the bounds of `phase1`. -/
+/-- In the initial layer `τ ≤ ε s₁`: from the bounds of `phase1` at `τ` and
+`|c S̄(τ) - σ₀| ≤ M_s τ`, bounds on `|S - S̄|`, on the distance of `(I, β)` from the quasi-steady
+state at `cs = c S̄`, and on `|S|`, `|log I|` and `|β|`. -/
 private lemma layer_estimates {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) (hu : 0 < u) {c σ₀ C₁ Bx Ms s₁ ε τ : ℝ}
     (hc : 0 < c) (hεC₁ : ε * C₁ < 1) (hMs : 0 ≤ Ms) (hτs₁ : τ ≤ ε * s₁) {x : ℝ × ℝ}
@@ -3104,7 +3061,9 @@ private lemma layer_estimates {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     rw [abs_of_pos (mul_pos hc hS)] at this
     nlinarith
 
-/-- After the initial layer: the estimates at `τ ≥ τ₁` from the bounds of `phase2_simple`. -/
+/-- After the initial layer `τ ≥ τ₁`: from the bounds of `phase2_simple` at `τ`, bounds on
+`|S - S̄|`, on the distance of `(I, β)` from the quasi-steady state at `cs = c S̄`, and on `|S|`,
+`|log I|` and `|β|`. -/
 private lemma outer_estimates {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) (hu : 0 < u) {c k CA CG CS ε τ τ₁ : ℝ}
     (hc : 0 < c) (hk : 0 < k) (hε : 0 < ε) (hε1 : ε ≤ 1) (hCA : 0 ≤ CA) (hCG : 0 ≤ CG)
@@ -3175,8 +3134,9 @@ private lemma abs_div_sub_div_le {γ σ₁ σ₂ m : ℝ} (hm : 0 < m) (h₁ : m
         div_le_div_of_nonneg_left (by positivity) (by positivity) hden
     _ = |γ| / m ^ 2 * |σ₁ - σ₂| := by ring
 
-/-- The Tikhonov estimates, for the solutions of the full model on `[0, t]`, `t ≤ T`, with
-constants uniform in `t`, together with a uniform bound on the solutions. -/
+/-- Under the hypotheses of `tikhonov_approximation`: the estimates of that theorem for the
+solutions of the full model on `[0, t]`, `t ≤ T`, with constants uniform in `t`, together with a
+uniform bound on `|S|`, `|log I|` and `|β|`. -/
 private lemma tikhonov_bounds {c : ℝ} (hc : 0 < c) (hα : 0 < α) (hu : 0 < u)
     (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) {T : ℝ} (hT : 0 < T) {Sbar : ℝ → ℝ}
@@ -3475,8 +3435,9 @@ private lemma isFullSolution_of_log {c ε t : ℝ} {y : ℝ → ℝ × ℝ × �
   · exact ((h2 τ hτ).exp).hasDerivWithinAt.congr_deriv (by simp only [fullLogField]; ring)
   · exact (h3 τ hτ).hasDerivWithinAt.congr_deriv (by simp only [fullLogField])
 
-/-- Existence of a solution of the full model on `[0, T]`, given a priori bounds on the
-solutions on the subintervals `[0, t]`. -/
+/-- For `g` `C¹`, `h` `C¹` on `[0, ∞)`, `u > 0`, `T ≥ 0` and `I₀ > 0`: if every solution of the
+full model on `[0, t]`, `t ∈ [0, T]`, from `(S₀, I₀, β₀)` has `|S|, |log I|, |β| ≤ B`, then the
+full model has a solution on `[0, T]` from `(S₀, I₀, β₀)`. -/
 private lemma exists_isFullSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hu : 0 < u) {c ε T : ℝ} (hT : 0 ≤ T) {S₀ I₀ β₀ B : ℝ} (hI₀ : 0 < I₀)
     (hbound : ∀ t ∈ Icc 0 T, ∀ S I β : ℝ → ℝ, IsFullSolution g h c γ α u ε t S I β →
@@ -3519,6 +3480,8 @@ private lemma exists_isFullSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ
     exact max_le b1 (max_le b2 b3)
   exact ⟨_, _, _, hsol T (hIv 0 hIv0 T hTI), hinit.1, hinit.2.1, hinit.2.2⟩
 
+/-! ### The Tikhonov approximation -/
+
 /-- **Tikhonov approximation of the adaptive-contact-rate SIR model on a finite window.** Let
 `c, γ, α, u > 0`, let `g : ℝ → ℝ` be `C¹` and strictly increasing on `ℝ`, and let `h : ℝ → ℝ` be
 `C¹` and strictly decreasing on `[0, ∞)`. Let `T > 0` and let `S̄` solve the reduced slow equation
@@ -3531,13 +3494,18 @@ private lemma exists_isFullSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ
 solution on `[0, T]` with initial state `(S̄(0), I₀, β₀)`, and every such solution satisfies, for
 every `τ ∈ [0, T]`, `|S̃(τ) - S̄(τ)| ≤ C ε` and
 `dist ((I(τ), β(τ)), (I_e, β_e)) ≤ C (e^{-κ τ / ε} + ε)` (maximum distance), with `(I_e, β_e)`
-taken at `cs = c S̄(τ)`.
+taken at `cs = c S̄(τ)`. This bounds only the distance from the quasi-steady state, and `ε₀`, `C`
+and `κ` depend on `(I₀, β₀)`; it does not compare `(I, β)` with a solution of the reduced model
+during the initial layer.
 
-Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2, Section III.C, Proposition 2 (from
-Khalil, Nonlinear Systems, 3rd ed., Theorem 11.1, and Theorem 1), with the reduced slow
-equation (9); the derivative conditions and the initial-layer term `C e^{-κ τ / ε}` are not
-stated in the source, and the existence of solutions is standard; not stated in the cited
-source. -/
+Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2, Section III.C: a weaker form of
+Proposition 2, for the slow-time model (8) and the reduced slow equation (9), which the source
+derives from Khalil, Nonlinear Systems, 3rd ed., Theorem 11.1, and its Theorem 1. Proposition 2
+states, with one `ε*` for all initial values `(I₀, β₀)`, that `S̃ - S̄ = O(ε)` and that `I` and
+`β` are within `O(ε)` of the solution of the reduced model (6) taken at the fast time `τ / ε`,
+uniformly on `[0, T]`, the initial layer included; this theorem does not state that comparison or
+that uniformity. The derivative conditions are not stated in the source, and the existence of
+solutions is standard; not stated in the cited source. -/
 theorem tikhonov_approximation {c : ℝ} (hc : 0 < c) (hα : 0 < α) (hu : 0 < u)
     (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) {T : ℝ} (hT : 0 < T) {Sbar : ℝ → ℝ}
@@ -3563,7 +3531,7 @@ theorem tikhonov_approximation {c : ℝ} (hc : 0 < c) (hα : 0 < α) (hu : 0 < u
   exact exists_isFullSolution hg hh hu hT.le hI₀ fun t ht S I β hsol hS0 hI0 hβ0 τ hτ =>
     (hbd ε hε t ht S I β hsol hS0 hI0 hβ0 τ hτ).2.2
 
-/-! ### The page -/
+/-! ### The main theorem -/
 
 /-- **Contact-rate regulation in the adaptive-contact-rate SIR model.**
 Let `cs, γ, α, u > 0`, let `g : ℝ → ℝ` be `C¹` and strictly increasing on `ℝ`, and let `h : ℝ → ℝ`
@@ -3579,7 +3547,8 @@ of the statement, under (A4), and item 3 the third.
    the spectrum of its complexification). For every `κ` with `0 < κ < cs βd - γ`, with
    `r = (cs βd - γ - κ) / cs`: every solution with `I(0) > 0` has `I(0) e^{κ T} ≤ I(T)` whenever
    it stays within `r` of `(0, βd)` on `[0, T]`, and is farther than `r` from `(0, βd)` at some
-   time `t ≥ 0`; and for every `δ > 0` some solution starts within `δ` of `(0, βd)`.
+   time `t ≥ 0`; and for every `δ > 0` some solution starts within `δ` of `(0, βd)` and is
+   farther than `r` from it at some time `t ≥ 0`.
 2. (The endemic state.) Assume (A4): `g(γ / cs)` lies in the interior of `h '' [0, ∞)`. Let
    `I_e = h⁻¹(g(γ / cs)) / u` (`endemicInfected`, with `h⁻¹ = Function.invFunOn h (Ici 0)`).
    Then `I_e > 0`, `γ / cs > 0` and `h(u I_e) = g(γ / cs)`; a state `(I, β)` with `I > 0` is a
@@ -3599,7 +3568,10 @@ of the statement, under (A4), and item 3 the third.
    slow time (`IsFullSolution`, `S̃' = -c β S̃ I`, `ε I' = (c S̃ β - γ) I`,
    `ε β' = -α (g(β) - h(u I))`) has a solution on `[0, T]` with initial state `(S̄(0), I₀, β₀)`,
    and every such solution satisfies, for every `τ ∈ [0, T]`, `|S̃(τ) - S̄(τ)| ≤ C ε` and
-   `dist ((I(τ), β(τ)), (I_e, γ / cs)) ≤ C (e^{-κ τ / ε} + ε)` at `cs = c S̄(τ)`.
+   `dist ((I(τ), β(τ)), (I_e, γ / cs)) ≤ C (e^{-κ τ / ε} + ε)` at `cs = c S̄(τ)`. This is weaker
+   than the source's Tikhonov statement, Proposition 2, which compares `(I, β)` with the solution
+   of the reduced model on the fast time scale to within `O(ε)` on all of `[0, T]`, the initial
+   layer included, with one `ε*` for all initial values.
 4. (Adaptation and fold-change detection.) Under (A4), for every `u' > 0` the contact rate of
    every solution with perception parameter `u'` and `I(0) > 0` tends to `γ / cs`. For
    `u₁, u₂, q > 0`, a solution with perception parameter `q u₁` starting at
@@ -3613,13 +3585,16 @@ Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2. The model is (6) of 
 Item 1 is Proposition 1 (Section III.A), stated as exponential instability of the disease-free
 state, which its proof derives from the eigenvalue `cs βd - γ > 0` of the Jacobian. Item 2 is
 Theorem 1 (Section III.B), which states uniqueness, global asymptotic stability and local
-exponential stability under (A1)–(A4) alone. Item 3 is Proposition 2 (Section III.C), for the
-slow-time model (8) and the reduced slow equation (9), which it derives from Khalil, Nonlinear
-Systems, 3rd ed., Theorem 11.1, and Theorem 1; the derivative conditions and the initial-layer
-term `C e^{-κ τ / ε}` are not stated in the source. Item 4 is Sections IV.A.1 and IV.A.3 and
-Theorem 2 of Section IV.B, with its definition of fold-change detection. Item 5 is
-Proposition 3 (Section IV.C). The escape bounds of item 1, the existence, uniqueness and
-positivity of solutions in item 2 and the existence of solutions in item 3 are standard; not
+exponential stability under (A1)–(A4) alone; the positivity of `I` is part of the source's
+statement in Section III.A that (6) is positive, i.e., that the orthant is forward invariant,
+whose part about `β` is false: a solution with `I(0) > 0` and `β(0) ≥ 0` can reach `β < 0`.
+Item 3 is a weaker form of Proposition 2 (Section III.C), for the slow-time model (8) and the
+reduced slow equation (9), which the source derives from Khalil, Nonlinear Systems, 3rd ed.,
+Theorem 11.1, and its Theorem 1; see `tikhonov_approximation` for what Proposition 2 states
+beyond item 3. The derivative conditions in item 3 are not stated in the source. Item 4 is
+Sections IV.A.1 and IV.A.3 and Theorem 2 of Section IV.B, with its definition of fold-change
+detection. Item 5 is Proposition 3 (Section IV.C). The escape bounds of item 1, the existence and
+uniqueness of solutions in item 2 and the existence of solutions in item 3 are standard; not
 stated in the cited source. -/
 theorem contactRate_regulation (hcs : 0 < cs) (hγ : 0 < γ) (hα : 0 < α) (hu : 0 < u)
     (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g)
