@@ -26,7 +26,8 @@ integral is the expected revenue. The two benchmarks are suprema of these integr
 
 Both are `iSup`s in `ℝ`, which are junk (`0`) on unbounded families. When values are almost
 surely nonnegative and each coordinate is integrable, every revenue is between `0` and
-the sum of the coordinate integrals, so the families are bounded and the benchmarks are their least upper bounds
+the sum of the coordinate integrals. Thus the families are bounded, and the benchmarks are
+their least upper bounds
 (`isLUB_anonymousReserveBenchmark`, `isLUB_personalizedReserveBenchmark`). No density,
 regularity, independence or bounded support is assumed for these statements.
 
