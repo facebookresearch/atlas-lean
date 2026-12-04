@@ -35,9 +35,16 @@ example : ¬ IsSmoothBoundedDomain (∅ : Set (EuclideanSpace ℝ (Fin 3))) :=
 example : ¬ IsSmoothBoundedDomain (univ : Set (EuclideanSpace ℝ (Fin 3))) :=
   fun h => NormedSpace.unbounded_univ ℝ (EuclideanSpace ℝ (Fin 3)) h.isBounded
 
-/-- The zero function is a test function supported in any set, even the empty set. -/
-example : IsTestFunction (∅ : Set (EuclideanSpace ℝ (Fin 3) × ℝ)) 0 :=
+/-- The zero function is a space-time test function supported in any set, even the empty set. -/
+example : IsSpaceTimeTestFunction (∅ : Set (EuclideanSpace ℝ (Fin 3) × ℝ)) 0 :=
   ⟨contDiff_const, HasCompactSupport.zero, by simp⟩
+
+/-- A nonzero constant has noncompact support, so it is not a space-time test function. -/
+example : ¬ IsSpaceTimeTestFunction (univ : Set (EuclideanSpace ℝ (Fin 3) × ℝ)) (fun _ => 1) := by
+  rintro ⟨-, h, -⟩
+  have hc : IsCompact (univ : Set (EuclideanSpace ℝ (Fin 3) × ℝ)) := by
+    simpa [HasCompactSupport, tsupport, Function.support] using h
+  exact noncompact_univ _ hc
 
 /-- The cylinder contains interior times and excludes the final time. -/
 example : ((0 : EuclideanSpace ℝ (Fin 3)), (1 / 2 : ℝ)) ∈
@@ -56,7 +63,7 @@ example : volume (cylinder (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1) 1) <
 
 /-- The zero function lies in `W₀` and has zero weak derivatives on the unit-ball cylinder. -/
 example : MemNeumannH2 (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1) 0 ∧
-    HasNeumannLaplacian (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1) 1 0 0 0 ∧
+    HasNeumannLaplacian (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1) 1 0 (fun _ => 0) 0 ∧
     HasWeakTimeDerivInitial (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1) 1 0 0 0 ∧
     HasWeakTimeDerivTerminal (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1) 1 0 0 0 :=
   ⟨memNeumannH2_zero _, hasNeumannLaplacian_zero _ _, hasWeakTimeDerivInitial_zero _ _,

@@ -55,17 +55,17 @@ exactly when `ū` is the pointwise projection of `-b₀⁻¹ d` onto the box, wh
 
 ## Conventions
 
-* Space is `ℝ³ = EuclideanSpace ℝ (Fin 3)`; functions on `Q` are plain functions on `ℝ³ × ℝ`, and
-  every condition is invariant under changes on null sets of `Q`, except that `φ` is required to
-  be continuous on `Q̄` (the regularity `φ ∈ C⁰(Q̄)` of the source) and is evaluated at `t = T`.
+* Space is `ℝ³ = EuclideanSpace ℝ (Fin 3)`; functions on `Q` are plain functions on `ℝ³ × ℝ`.
+  `φ` is required to be continuous on `Q̄` (the regularity `φ ∈ C⁰(Q̄)` of the source) and is
+  evaluated at `t = T`.
 * Weak derivatives are those of `MathlibExt.Analysis.PDE.NeumannCylinder`: a strong solution has
-  time derivatives in `L²(Q)` with the initial values, spatial gradients in `L²(Q)` and Neumann
-  Laplacians in `L²(Q)` (so each component lies in `H¹(0, T; L²(Ω)) ∩ L²(0, T; W₀)`), with
-  `μ, σ ∈ L^∞(Q)`, and the equations hold almost everywhere in `Q`.
+  time derivatives in `L²(Q)` with the initial values, spatial weak partial derivatives in `L²(Q)`
+  and Neumann Laplacians in `L²(Q)`, with `μ, σ ∈ L^∞(Q)`, and the equations hold almost
+  everywhere in `Q`.
 * The singular interval `(r₋, r₊)` has endpoints in `EReal`, so `r₋ = -∞` or `r₊ = +∞` is
-  allowed. `F₁` takes values in `[0, +∞]`, and `F = F₁ + F₂` is `Model.F`, real-valued and smooth
-  on `(r₋, r₊)` under (S1)–(S2); `F'`, `F''`, `F⁽³⁾` are `deriv` and `iteratedDeriv` of it. A
-  strong solution keeps `φ(Q̄)` inside `(r₋, r₊)`, the separation property (2.39) of the source.
+  allowed. `F₁` takes values in `[0, +∞]`, `F = F₁ + F₂` is `Model.F`, and `F'`, `F''`, `F⁽³⁾`
+  are `deriv` and `iteratedDeriv` of it. A strong solution is required to keep `φ(Q̄)` inside
+  `(r₋, r₊)`, the separation property (2.39) of the source.
 * Controls are pairs of functions. `L^∞(Q)²` carries the maximum of the two `L^∞` norms
   (`Model.supNorm`), and `‖h‖²_{L²(Q)²} = ∫_Q (h₁² + h₂²)` (`Model.l2NormSq`).
 
@@ -87,6 +87,7 @@ open scoped ContDiff RealInnerProductSpace ENNReal
 namespace Domains.Biology.CancerGenomics.ChemotacticTumourControl
 
 open MathlibExt.Analysis.PDE.NeumannCylinder
+open MathlibExt.Analysis.PDE.EllipticRegularityWanted (MemH1On)
 
 /-- **Physical space of the chemotactic tumour model.** Euclidean three-space
 `ℝ³ = EuclideanSpace ℝ (Fin 3)`, in which the tissue domain `Ω` lies.
@@ -162,10 +163,8 @@ def Q : Set SpaceTime := cylinder M.Ω M.T
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Section 2, (S2). -/
 def interval : Set ℝ := {r | M.rMinus < (r : EReal) ∧ (r : EReal) < M.rPlus}
 
-/-- **Real-valued double-well potential.** `F(r) = F₁(r) + F₂(r)`, with `F₁(r) ∈ [0, +∞]` read as
-a real number (`+∞` is read as `0`, which only happens outside `(r₋, r₊)` under
-`Model.Assumptions`). Its derivatives `F'`, `F''`, `F⁽³⁾` on `(r₋, r₊)` enter the state,
-linearized, adjoint and second-order systems.
+/-- **Real-valued double-well potential.** `F(r) = F₁(r) + F₂(r)`, where `F₁(r) ∈ [0, +∞]` is read
+as a real number by `ENNReal.toReal`, so the value `+∞` is read as `0`.
 
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Section 2, (W2) and (S1). -/
 noncomputable def F (r : ℝ) : ℝ := (M.F₁ r).toReal + M.F₂ r
@@ -177,14 +176,14 @@ Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, (1.2) and (1.4).
 def coupling (μ φ σ : ℝ) : ℝ := σ + M.χ * (1 - φ) - μ
 
 /-- **Assumptions of the chemotactic tumour control problem.** `Ω ⊂ ℝ³` is a smooth bounded
-domain and `T > 0`; (W1) `α, β, χ > 0`; (S1) `F₁ : ℝ → [0, +∞]` is convex and lower semicontinuous
-with `F₁(0) = 0`, and `F₂ ∈ C⁵(ℝ)` has a Lipschitz derivative; (S2) `-∞ ≤ r₋ < 0 < r₊ ≤ +∞` and
-`F₁` is finite and `C⁵` on `(r₋, r₊)`; (S3) `F'(r) → +∞` as `r → r₊` and `F'(r) → -∞` as
-`r → r₋` within `(r₋, r₊)`; (W3), (W4), (S4) `P, 𝕙 ∈ C³(ℝ) ∩ W^{3,∞}(ℝ)` are nonnegative (so
-bounded and Lipschitz) and `𝕙 > 0` on `(r₋, r₊)`; (2.33) `μ₀, σ₀ ∈ H¹(Ω) ∩ L^∞(Ω)` and
-`φ₀ ∈ W₀`; (2.34) `φ₀` is continuous on `Ω̄` with `r₋ < min φ₀ ≤ max φ₀ < r₊`. (W2) follows from
-(S1). Convexity of `F₁` is `F₁(a x + b y) ≤ a F₁(x) + b F₁(y)` for `a, b ≥ 0`, `a + b = 1`, with
-`0 · ∞ = 0`.
+domain and `T > 0`; (W1) `α, β, χ > 0`; (W2), (S1) `F₁ : ℝ → [0, +∞]` is convex and lower
+semicontinuous with `F₁(0) = 0`, and `F₂ ∈ C⁵(ℝ)` (`C¹` in (W2)) has a Lipschitz derivative; (S2)
+`-∞ ≤ r₋ < 0 < r₊ ≤ +∞` and `F₁` is finite and `C⁵` on `(r₋, r₊)`; (S3) `F'(r) → +∞` as `r → r₊`
+and `F'(r) → -∞` as `r → r₋` within `(r₋, r₊)`; (W3), (W4) `P` and `𝕙` are nonnegative, bounded
+and Lipschitz; (S4) `P, 𝕙 ∈ C³(ℝ)` with `P⁽ᵏ⁾, 𝕙⁽ᵏ⁾` bounded for `k ≤ 3` (`W^{3,∞}(ℝ)`) and
+`𝕙 > 0` on `(r₋, r₊)`; (2.33) `μ₀, σ₀ ∈ H¹(Ω) ∩ L^∞(Ω)` (`MemH1On`) and `φ₀ ∈ W₀`
+(`MemNeumannH2`); (2.34) `φ₀` is continuous on `Ω̄` with `φ₀(Ω̄) ⊆ (r₋, r₊)`. Convexity of `F₁` is
+`F₁(a x + b y) ≤ a F₁(x) + b F₁(y)` for `a, b ≥ 0`, `a + b = 1`, with `0 · ∞ = 0`.
 
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Section 1 and Section 2, (W1)–(W4),
 (S1)–(S4), (2.33)–(2.34). -/
@@ -228,20 +227,24 @@ structure Assumptions : Prop where
   P_contDiff : ContDiff ℝ 3 M.P
   /-- (S4) `P, P', P'', P⁽³⁾` are bounded. -/
   P_bounded : ∀ k ≤ 3, ∃ C : ℝ, ∀ r, |iteratedDeriv k M.P r| ≤ C
+  /-- (W3) `P` is Lipschitz. -/
+  P_lipschitz : ∃ K, LipschitzWith K M.P
   /-- (W4) `𝕙 ≥ 0`. -/
   h_nonneg : ∀ r, 0 ≤ M.h r
   /-- (S4) `𝕙 ∈ C³(ℝ)`. -/
   h_contDiff : ContDiff ℝ 3 M.h
   /-- (S4) `𝕙, 𝕙', 𝕙'', 𝕙⁽³⁾` are bounded. -/
   h_bounded : ∀ k ≤ 3, ∃ C : ℝ, ∀ r, |iteratedDeriv k M.h r| ≤ C
+  /-- (W4) `𝕙` is Lipschitz. -/
+  h_lipschitz : ∃ K, LipschitzWith K M.h
   /-- (S4) `𝕙 > 0` on `(r₋, r₊)`. -/
   h_pos : ∀ r ∈ M.interval, 0 < M.h r
   /-- (2.33) `μ₀ ∈ H¹(Ω)`. -/
-  μ₀_memH1 : ∃ G, HasWeakGradient M.Ω M.μ₀ G
+  μ₀_memH1 : MemH1On M.Ω M.μ₀
   /-- (2.33) `μ₀ ∈ L^∞(Ω)`. -/
   μ₀_bdd : MemLp M.μ₀ ⊤ (volume.restrict M.Ω)
   /-- (2.33) `σ₀ ∈ H¹(Ω)`. -/
-  σ₀_memH1 : ∃ G, HasWeakGradient M.Ω M.σ₀ G
+  σ₀_memH1 : MemH1On M.Ω M.σ₀
   /-- (2.33) `σ₀ ∈ L^∞(Ω)`. -/
   σ₀_bdd : MemLp M.σ₀ ⊤ (volume.restrict M.Ω)
   /-- (2.33) `φ₀ ∈ W₀`. -/
@@ -252,22 +255,23 @@ structure Assumptions : Prop where
   φ₀_mem : ∀ x ∈ closure M.Ω, M.φ₀ x ∈ M.interval
 
 /-- **Strong solution of the chemotactic tumour state system.** `(μ, φ, σ)` is a strong solution
-for the control `u = (u₁, u₂)` if there are time derivatives `μₜ, φₜ, σₜ`, spatial gradients and
-Neumann Laplacians `Lμ, Lφ, Lσ` (`HasWeakTimeDerivInitial` with the initial data `μ₀, φ₀, σ₀`,
-`HasNeumannLaplacian`) such that almost everywhere in `Q`
+for the control `u = (u₁, u₂)` if there are time derivatives `μₜ, φₜ, σₜ`, spatial weak partial
+derivatives and Neumann Laplacians `Lμ, Lφ, Lσ` (`HasWeakTimeDerivInitial` with the initial data
+`μ₀, φ₀, σ₀`, `HasNeumannLaplacian`) such that almost everywhere in `Q`
 `α μₜ + φₜ - Lμ = P(φ) (σ + χ (1 - φ) - μ) - 𝕙(φ) u₁`,
 `β φₜ - Lφ + F'(φ) = μ + χ σ`,
 `σₜ - Lσ = -χ Lφ - P(φ) (σ + χ (1 - φ) - μ) + u₂`,
 and moreover `μ, σ ∈ L^∞(Q)`, `φ` is continuous on `Q̄` and `φ(Q̄) ⊆ (r₋, r₊)`. The
-homogeneous Neumann conditions (1.5) are part of `HasNeumannLaplacian`.
+homogeneous Neumann conditions (1.5) enter through the Neumann identity of
+`HasNeumannLaplacian`.
 
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, (1.2)–(1.6), and Theorem 2.3,
 (2.35)–(2.37) and (2.39). -/
 def IsStateSolution (u : Control) (μ φ σ : SpaceTime → ℝ) : Prop :=
-  (∃ μt φt σt Lμ Lφ Lσ : SpaceTime → ℝ, ∃ Gμ Gφ Gσ : SpaceTime → Space,
+  (∃ μt φt σt Lμ Lφ Lσ : SpaceTime → ℝ, ∃ Dμ Dφ Dσ : Fin 3 → SpaceTime → ℝ,
     HasWeakTimeDerivInitial M.Ω M.T μ μt M.μ₀ ∧ HasWeakTimeDerivInitial M.Ω M.T φ φt M.φ₀ ∧
-    HasWeakTimeDerivInitial M.Ω M.T σ σt M.σ₀ ∧ HasNeumannLaplacian M.Ω M.T μ Gμ Lμ ∧
-    HasNeumannLaplacian M.Ω M.T φ Gφ Lφ ∧ HasNeumannLaplacian M.Ω M.T σ Gσ Lσ ∧
+    HasWeakTimeDerivInitial M.Ω M.T σ σt M.σ₀ ∧ HasNeumannLaplacian M.Ω M.T μ Dμ Lμ ∧
+    HasNeumannLaplacian M.Ω M.T φ Dφ Lφ ∧ HasNeumannLaplacian M.Ω M.T σ Dσ Lσ ∧
     ∀ᵐ z ∂(volume.restrict M.Q),
       M.α * μt z + φt z - Lμ z = M.P (φ z) * M.coupling (μ z) (φ z) (σ z) - M.h (φ z) * u.1 z ∧
       M.β * φt z - Lφ z + deriv M.F (φ z) = μ z + M.χ * σ z ∧
@@ -282,16 +286,16 @@ almost everywhere in `Q`
 `α μₜ + φₜ - Lμ = P(φ̄)(σ - χ φ - μ) + P'(φ̄)(σ̄ + χ(1 - φ̄) - μ̄) φ - 𝕙'(φ̄) ū₁ φ + f₁`,
 `β φₜ - Lφ - μ = χ σ - F''(φ̄) φ + f₂`,
 `σₜ - Lσ + χ Lφ = -P(φ̄)(σ - χ φ - μ) - P'(φ̄)(σ̄ + χ(1 - φ̄) - μ̄) φ + f₃`.
-This is the system (4.6)–(4.10) of the source with `λ₁ = 1`, `λ₄ = 0` and the sources
+It encodes the source's system (4.6)–(4.10) with `λ₁ = 1`, `λ₄ = 0` and the sources
 `-λ₂ 𝕙(φ̄) h₁ + λ₃ f₁`, `λ₃ f₂`, `λ₂ h₂ + λ₃ f₃` written as `f₁, f₂, f₃`.
 
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Section 4, (4.6)–(4.10) and
 Lemma 4.1. -/
 def IsAuxLinearSolution (ū : Control) (μb φb σb f₁ f₂ f₃ μ φ σ : SpaceTime → ℝ) : Prop :=
-  ∃ μt φt σt Lμ Lφ Lσ : SpaceTime → ℝ, ∃ Gμ Gφ Gσ : SpaceTime → Space,
+  ∃ μt φt σt Lμ Lφ Lσ : SpaceTime → ℝ, ∃ Dμ Dφ Dσ : Fin 3 → SpaceTime → ℝ,
     HasWeakTimeDerivInitial M.Ω M.T μ μt 0 ∧ HasWeakTimeDerivInitial M.Ω M.T φ φt 0 ∧
-    HasWeakTimeDerivInitial M.Ω M.T σ σt 0 ∧ HasNeumannLaplacian M.Ω M.T μ Gμ Lμ ∧
-    HasNeumannLaplacian M.Ω M.T φ Gφ Lφ ∧ HasNeumannLaplacian M.Ω M.T σ Gσ Lσ ∧
+    HasWeakTimeDerivInitial M.Ω M.T σ σt 0 ∧ HasNeumannLaplacian M.Ω M.T μ Dμ Lμ ∧
+    HasNeumannLaplacian M.Ω M.T φ Dφ Lφ ∧ HasNeumannLaplacian M.Ω M.T σ Dσ Lσ ∧
     ∀ᵐ z ∂(volume.restrict M.Q),
       M.α * μt z + φt z - Lμ z = M.P (φb z) * (σ z - M.χ * φ z - μ z) +
         deriv M.P (φb z) * M.coupling (μb z) (φb z) (σb z) * φ z - deriv M.h (φb z) * ū.1 z * φ z +
@@ -444,25 +448,27 @@ noncomputable def l2NormSq (k : Control) : ℝ := ∫ z in M.Q, (k.1 z ^ 2 + k.2
 /-- **Adjoint system of the tumour control problem.** For a control `ū` with state
 `(μ̄, φ̄, σ̄)`, `(p, q, r)` solves the adjoint system (5.4)–(5.8) if: `p, r ∈ L^∞(Q)` have time
 derivatives `pₜ, rₜ` with zero terminal values (`α p(T) = 0`, `r(T) = 0`) and Neumann Laplacians
-`Lp, Lr` with spatial gradients `∇p, ∇r`; `q` has a spatial gradient `∇q` and
+`Lp, Lr` with spatial weak partial derivatives `Dᵢp, Dᵢr`; `q` has spatial weak partial derivatives
+`Dᵢq` and
 `q ∈ L^∞(0, T; L²(Ω))`; almost everywhere in `Q`
 `-α pₜ - Lp - q + P(φ̄)(p - r) = 0` and `-rₜ - Lr - χ q - P(φ̄)(p - r) = 0`; and (5.4) with
-`(p + β q)(T) = b₂ (φ̄(T) - φ̂_Ω)` holds weakly: for every test function `ψ` supported in
-`ℝ³ × (0, ∞)`,
-`∫_Q (p + β q) ∂ₜψ + ∫_Q ∇q · ∇ₓψ - χ ∫_Q ∇r · ∇ₓψ + ∫_Q c ψ
+`(p + β q)(T) = b₂ (φ̄(T) - φ̂_Ω)` holds weakly: for every space-time test function `ψ` supported
+in `ℝ³ × (0, ∞)`, with `∂ᵢψ(z) = Dψ(z)(eᵢ, 0)` and `∂ₜψ(z) = Dψ(z)(0, 1)`,
+`∫_Q (p + β q) ∂ₜψ + ∫_Q ∑ᵢ Dᵢq ∂ᵢψ - χ ∫_Q ∑ᵢ Dᵢr ∂ᵢψ + ∫_Q c ψ
   = b₁ ∫_Q (φ̄ - φ̂_Q) ψ + b₂ ∫_Ω (φ̄(·, T) - φ̂_Ω) ψ(·, T)`,
 with `c = F''(φ̄) q + 𝕙'(φ̄) ū₁ p - P'(φ̄)(σ̄ + χ(1 - φ̄) - μ̄)(p - r) + χ P(φ̄)(p - r)`.
 
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Section 5, (5.4)–(5.8) and
 Theorem 5.2 (the weak form of the first equation). -/
 def IsAdjointSolution (c : CostData) (ū : Control) (μb φb σb p q r : SpaceTime → ℝ) : Prop :=
-  (∃ pt rt Lp Lr : SpaceTime → ℝ, ∃ Gp Gq Gr : SpaceTime → Space,
+  (∃ pt rt Lp Lr : SpaceTime → ℝ, ∃ Dp Dq Dr : Fin 3 → SpaceTime → ℝ,
     HasWeakTimeDerivTerminal M.Ω M.T p pt 0 ∧ HasWeakTimeDerivTerminal M.Ω M.T r rt 0 ∧
-    HasNeumannLaplacian M.Ω M.T p Gp Lp ∧ HasNeumannLaplacian M.Ω M.T r Gr Lr ∧
-    HasWeakSpatialGradient M.Ω M.T q Gq ∧
-    (∀ ψ : SpaceTime → ℝ, IsTestFunction (univ ×ˢ Ioi 0) ψ →
+    HasNeumannLaplacian M.Ω M.T p Dp Lp ∧ HasNeumannLaplacian M.Ω M.T r Dr Lr ∧
+    HasWeakSpatialPartials M.Ω M.T q Dq ∧
+    (∀ ψ : SpaceTime → ℝ, IsSpaceTimeTestFunction (univ ×ˢ Ioi 0) ψ →
       (∫ z in M.Q, (p z + M.β * q z) * fderiv ℝ ψ z (0, 1)) +
-          (∫ z in M.Q, fderiv ℝ ψ z (Gq z, 0)) - M.χ * (∫ z in M.Q, fderiv ℝ ψ z (Gr z, 0)) +
+          (∫ z in M.Q, ∑ i, Dq i z * fderiv ℝ ψ z (EuclideanSpace.single i 1, 0)) -
+          M.χ * (∫ z in M.Q, ∑ i, Dr i z * fderiv ℝ ψ z (EuclideanSpace.single i 1, 0)) +
           (∫ z in M.Q, (iteratedDeriv 2 M.F (φb z) * q z + deriv M.h (φb z) * ū.1 z * p z -
             deriv M.P (φb z) * M.coupling (μb z) (φb z) (σb z) * (p z - r z) +
             M.χ * M.P (φb z) * (p z - r z)) * ψ z) =
@@ -531,8 +537,9 @@ def criticalCone (c : CostData) (B : ControlBox) (ū : Control) (φb p r : Space
 `b₀ ‖k‖²_{L²(Q)²} + ∫_Q 2 P'(φ̄) ξ (θ - η)(p - r) - ∫_Q 2 𝕙'(φ̄) ξ k₁ p
  + ∫_Q (b₁ + P''(φ̄)(σ̄ + χ(1 - φ̄) - μ̄)(p - r) - 2 χ P'(φ̄)(p - r) - 𝕙''(φ̄) ū₁ p
  - F⁽³⁾(φ̄) q) ξ²`.
-This is `D²J_red(ū)[k, k] = b₁ ∫_Q (φ̄ - φ̂_Q) ψ + b₁ ∫_Q ξ² + b₀ ∫_Q |k|²` of (6.1)–(6.3), where
-`ψ` is the bilinearized solution, after inserting the identity (6.4) for `b₁ ∫_Q (φ̄ - φ̂_Q) ψ`.
+This expression is obtained from `D²J_red(ū)[k, k] = b₁ ∫_Q (φ̄ - φ̂_Q) ψ + b₁ ∫_Q ξ² + b₀ ∫_Q |k|²`
+of (6.1)–(6.3), with `ψ` the bilinearized solution, by substituting (6.4) for
+`b₁ ∫_Q (φ̄ - φ̂_Q) ψ`.
 
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Section 6, (6.1)–(6.4). -/
 noncomputable def secondVariation (c : CostData) (ū : Control) (μb φb σb p q r : SpaceTime → ℝ)
@@ -650,7 +657,8 @@ theorem lower_mem_admissibleControls {B : ControlBox} (hB : B.Assumptions M) :
     B.lower ∈ M.admissibleControls B :=
   ⟨hB.lower₁, hB.lower₂, hB.le.mono fun _ hz => ⟨⟨le_rfl, hz.1⟩, le_rfl, hz.2⟩⟩
 
-/-- **The tumour cost is nonnegative.** Under (C1), `J(φ, u) ≥ 0` for every `φ` and every `u`.
+/-- **The tumour cost is nonnegative.** Under (C1)–(C2) (`CostData.Assumptions`),
+`J(φ, u) ≥ 0` for every `φ` and every `u`.
 
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, (1.1) and the proof of
 Theorem 3.1 ("`J` is nonnegative"). -/
@@ -670,11 +678,12 @@ theorem cost_nonneg {c : CostData} (hc : c.Assumptions M) (φ : SpaceTime → �
   simp only [cost]
   linarith
 
-/-- **Exact second-order expansion of the tumour cost.** For square-integrable data,
+/-- **Exact second-order expansion of the tumour cost.** If `φ - φ̂_Q`, `v`, `u₁`, `u₂`, `k₁`, `k₂`
+belong to `L²(Q)` and the final-time slices `φ(·, T) - φ̂_Ω` and `v(·, T)` belong to `L²(Ω)`, then
 `J(φ + v, u + k) = J(φ, u) + DJ(φ, u)[v, k] + D²J[(v, k), (v, k)] / 2`, where
 `DJ(φ, u)[v, k] = b₁ ∫_Q (φ - φ̂_Q) v + b₂ ∫_Ω (φ(·, T) - φ̂_Ω) v(·, T) + b₀ ∫_Q u · k` and
-`D²J[(v, k), (v, k)] = b₁ ∫_Q v² + b₂ ∫_Ω v(·, T)² + b₀ ∫_Q |k|²`. The cost is quadratic, so
-the expansion has no remainder; for `b₂ = 0` the second-order term is (6.1).
+`D²J[(v, k), (v, k)] = b₁ ∫_Q v² + b₂ ∫_Ω v(·, T)² + b₀ ∫_Q |k|²`, with no remainder; for
+`b₂ = 0` the second-order term is (6.1).
 
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, (1.1), (6.1) and (6.3). -/
 theorem cost_add (c : CostData) {φ v : SpaceTime → ℝ} {u k : Control}
@@ -951,10 +960,11 @@ theorem satisfiesVariationalInequality_iff (hΩ : Bornology.IsBounded M.Ω) {B :
     rw [hz1, hz2]
     exact add_nonneg (vi_aux' hb₀ hBz.1 hu.1.1 hu.1.2) (vi_aux' hb₀ hBz.2 hu.2.1 hu.2.2)
 
-/-- **Box variational inequalities give the `L²` projection.** Under the hypotheses of
-`satisfiesVariationalInequality_iff`, if `ū` satisfies the variational inequality then `ū`
-minimizes `‖u + b₀⁻¹ d‖²_{L²(Q)²}` over `u ∈ U_ad`: `ū` is the `L²(Q)²`-orthogonal projection of
-`-b₀⁻¹ d` onto `U_ad`.
+/-- **Box variational inequalities give the `L²` projection.** Let `Ω` be bounded, `B` satisfy
+(C3), `b₀ > 0`, `d = (d₁, d₂) ∈ L²(Q)²` and `ū ∈ U_ad`, and let `ū` satisfy the variational
+inequality `∫_Q (d + b₀ ū) · (u - ū) ≥ 0` for all `u ∈ U_ad`. Then for every `u ∈ U_ad`,
+`∫_Q ((ū₁ + b₀⁻¹ d₁)² + (ū₂ + b₀⁻¹ d₂)²) ≤ ∫_Q ((u₁ + b₀⁻¹ d₁)² + (u₂ + b₀⁻¹ d₂)²)`:
+`ū` is the `L²(Q)²`-orthogonal projection of `-b₀⁻¹ d` onto `U_ad`.
 
 Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Theorem 5.4 (last statement). -/
 theorem integral_sq_le_of_satisfiesVariationalInequality (hΩ : Bornology.IsBounded M.Ω)
