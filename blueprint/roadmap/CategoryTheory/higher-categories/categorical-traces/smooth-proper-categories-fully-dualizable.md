@@ -21,7 +21,7 @@ two-dimensional dualizability precisely for saturated categories.
 
 ## Proof depends on
 
-- [Compactly generated linear categories are dualizable](../../monoidal-categories/derived-morita-theory/stable-linear-categories/compact-generated-linear-categories-dualizable.md)
+- [Compactly generated linear categories are dualizable](../../monoidal-categories/higher-algebra/derived-morita-theory/stable-linear-categories/compact-generated-linear-categories-dualizable.md)
 
 ## Sources
 

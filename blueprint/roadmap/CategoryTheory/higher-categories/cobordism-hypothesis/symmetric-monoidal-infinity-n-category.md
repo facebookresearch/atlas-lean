@@ -9,7 +9,7 @@ coherent tensor operations.
 
 ## Depends on
 
-- [Symmetric monoidal infinity-category](../../monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
+- [Symmetric monoidal infinity-category](../../monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
 
 ## Sources
 

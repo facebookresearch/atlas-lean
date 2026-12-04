@@ -8,7 +8,7 @@ smoothness assumption makes the diagonal a perfect bimodule.
 ## Depends on
 
 - [Smooth DG categories](../../enriched-categories/dg-noncommutative-geometry/smooth-dg-category.md)
-- [Bimodule object in higher algebra](../../monoidal-categories/derived-morita-theory/tensor-products-and-bimodules/bimodule-object.md)
+- [Bimodule object in higher algebra](../../monoidal-categories/higher-algebra/derived-morita-theory/tensor-products-and-bimodules/bimodule-object.md)
 
 ## Sources
 
