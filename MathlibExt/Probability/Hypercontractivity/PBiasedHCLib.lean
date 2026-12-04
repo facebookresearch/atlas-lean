@@ -113,6 +113,26 @@ theorem hclib_w_pos {q t : ℝ} (hq1 : 1 ≤ q) : 0 < 1 + (q - 1) * t ^ 2 := by
   have : 0 ≤ (q - 1) * t ^ 2 := mul_nonneg (by linarith) (sq_nonneg t)
   linarith
 
+/-- For `q ≥ 1` and any `p`, `t ↦ (1 + (q-1)t²)^p` has derivative
+`p (1 + (q-1)x²)^(p-1) (q-1)(2x)` at every `x`. -/
+private theorem hclib_hasDerivAt_w_rpow {q : ℝ} (hq1 : 1 ≤ q) (p x : ℝ) :
+    HasDerivAt (fun t => (1 + (q - 1) * t ^ 2) ^ p)
+      (p * (1 + (q - 1) * x ^ 2) ^ (p - 1) * ((q - 1) * (2 * x))) x := by
+  have h : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
+  have inner : HasDerivAt (fun t : ℝ => 1 + (q - 1) * t ^ 2) ((q - 1) * (2 * x)) x := by
+    simpa using (h.const_mul (q - 1)).const_add 1
+  exact (inner.rpow_const (p := p) (Or.inl (hclib_w_pos hq1).ne')).congr_deriv (by ring)
+
+/-- For `-1 < x < 1` and any `p`, `s ↦ (1 + s)^p` has derivative `p (1 + x)^(p-1)` at `x`, and
+`s ↦ (1 - s)^p` has derivative `-p (1 - x)^(p-1)` at `x`. -/
+private theorem hclib_hasDerivAt_one_add_one_sub_rpow {x : ℝ} (hx : x ∈ Ioo (-1) 1) (p : ℝ) :
+    HasDerivAt (fun s => (1 + s) ^ p) (p * (1 + x) ^ (p - 1)) x ∧
+      HasDerivAt (fun s => (1 - s) ^ p) (-(p * (1 - x) ^ (p - 1))) x := by
+  have h1 : (0 : ℝ) < 1 + x := by linarith [hx.1]
+  have h2 : (0 : ℝ) < 1 - x := by linarith [hx.2]
+  exact ⟨(((hasDerivAt_id' x).const_add 1).rpow_const (Or.inl h1.ne')).congr_deriv (by ring),
+    (((hasDerivAt_id' x).const_sub 1).rpow_const (Or.inl h2.ne')).congr_deriv (by ring)⟩
+
 /-- `hclib_K q` is convex on `[-1, 1]`, given the bracket inequality. -/
 theorem hclib_convexOn_K {q : ℝ} (hq2 : 2 ≤ q) (Hbr : hclib_BracketResidue q) :
     ConvexOn ℝ (Set.Icc (-1 : ℝ) 1) (hclib_K q) := by
@@ -135,51 +155,27 @@ theorem hclib_convexOn_K {q : ℝ} (hq2 : 2 ≤ q) (Hbr : hclib_BracketResidue q
         - (q / 2) * (q - 1) * ((1 + t) ^ (q - 2) + (1 - t) ^ (q - 2)))
   · intro x hx
     rw [hint] at hx
-    obtain ⟨hl, hr⟩ := Set.mem_Ioo.mp hx
-    have hwx : 0 < 1 + (q - 1) * x ^ 2 := hclib_w_pos (t := x) hq1
-    have h1 : (0 : ℝ) < 1 + x := by linarith
-    have h2 : (0 : ℝ) < 1 - x := by linarith
-    have dA : HasDerivAt (fun t => (1 + (q - 1) * t ^ 2) ^ (q / 2))
-        ((q / 2) * (1 + (q - 1) * x ^ 2) ^ (q / 2 - 1) * ((q - 1) * (2 * x))) x := by
-      have inner : HasDerivAt (fun t : ℝ => 1 + (q - 1) * t ^ 2) ((q - 1) * (2 * x)) x := by
-        have h : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
-        simpa using (h.const_mul (q - 1)).const_add 1
-      have := inner.rpow_const (p := q / 2) (Or.inl hwx.ne')
-      convert this using 1; ring
-    have d1 : HasDerivAt (fun s => (1 + s) ^ q) (1 * q * (1 + x) ^ (q - 1)) x :=
-      ((hasDerivAt_id x).const_add (1 : ℝ)).rpow_const (Or.inl h1.ne')
-    have d2 : HasDerivAt (fun s => (1 - s) ^ q) (-1 * q * (1 - x) ^ (q - 1)) x :=
-      ((hasDerivAt_id x).const_sub (1 : ℝ)).rpow_const (Or.inl h2.ne')
-    have D := dA.sub ((d1.add d2).div_const 2)
+    have d := hclib_hasDerivAt_one_add_one_sub_rpow hx q
+    have D := (hclib_hasDerivAt_w_rpow hq1 (q / 2) x).sub ((d.1.add d.2).div_const 2)
     convert D.hasDerivWithinAt using 1
     · rfl
     ring
   · intro x hx
     rw [hint] at hx
-    obtain ⟨hl, hr⟩ := Set.mem_Ioo.mp hx
-    have hwx : 0 < 1 + (q - 1) * x ^ 2 := hclib_w_pos (t := x) hq1
-    have h1 : (0 : ℝ) < 1 + x := by linarith
-    have h2 : (0 : ℝ) < 1 - x := by linarith
     have eA : HasDerivAt (fun t => q * (q - 1) * t * (1 + (q - 1) * t ^ 2) ^ (q / 2 - 1))
         (q * (q - 1) * (1 + (q - 1) * x ^ 2) ^ (q / 2 - 2) * (1 + (q - 1) ^ 2 * x ^ 2)) x := by
-      have inner : HasDerivAt (fun t : ℝ => 1 + (q - 1) * t ^ 2) ((q - 1) * (2 * x)) x := by
-        have h : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
-        simpa using (h.const_mul (q - 1)).const_add 1
-      have hpow := inner.rpow_const (p := q / 2 - 1) (Or.inl hwx.ne')
       have hlin : HasDerivAt (fun t : ℝ => q * (q - 1) * t) (q * (q - 1)) x := by
         simpa using (hasDerivAt_id x).const_mul (q * (q - 1))
-      have D := hlin.mul hpow
+      have D := hlin.mul (hclib_hasDerivAt_w_rpow hq1 (q / 2 - 1) x)
       convert D using 1
       set w := 1 + (q - 1) * x ^ 2 with hwdef
       have hh1 : w ^ (q / 2 - 1) = w ^ (q / 2 - 2) * w := by
-        rw [show (q / 2 - 1) = (q / 2 - 2) + 1 by ring, Real.rpow_add hwx, Real.rpow_one]
+        rw [show (q / 2 - 1) = (q / 2 - 2) + 1 by ring, Real.rpow_add (hclib_w_pos hq1),
+          Real.rpow_one]
       have hh2 : w ^ (q / 2 - 1 - 1) = w ^ (q / 2 - 2) := by congr 1; ring
       rw [hh1, hh2, hwdef]; ring
-    have e1 : HasDerivAt (fun s => (1 + s) ^ (q - 1)) (1 * (q - 1) * (1 + x) ^ (q - 1 - 1)) x :=
-      ((hasDerivAt_id x).const_add (1 : ℝ)).rpow_const (Or.inl h1.ne')
-    have e2 : HasDerivAt (fun s => (1 - s) ^ (q - 1)) (-1 * (q - 1) * (1 - x) ^ (q - 1 - 1)) x :=
-      ((hasDerivAt_id x).const_sub (1 : ℝ)).rpow_const (Or.inl h2.ne')
-    have E := eA.sub ((e1.sub e2).const_mul (q / 2))
+    have e := hclib_hasDerivAt_one_add_one_sub_rpow hx (q - 1)
+    have E := eA.sub ((e.1.sub e.2).const_mul (q / 2))
     convert E.hasDerivWithinAt using 1
     rw [show q - 1 - 1 = q - 2 by ring]
     ring
