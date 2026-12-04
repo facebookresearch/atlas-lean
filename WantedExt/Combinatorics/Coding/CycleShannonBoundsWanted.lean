@@ -303,15 +303,6 @@ Source: BPZ, arXiv:2607.29681, nineteen-cycle construction in dimension 16384. -
 theorem_wanted bpz2026CycleNineteenConstruction :
   ∃ A : Finset (Fin 16384 → ZMod 19), IsCycleCode 19 A ∧ A.card = bpzC19Pi4096.code.toNat
 
-/-- **Buys–Polak–Zuiddam lower bound for the capacity of the eleven-cycle.** Let $c$ be the code
-coordinate of the fifty-eight-block eleven-cycle profile $\pi_{58}$ of Buys–Polak–Zuiddam. Then
-$\max(c, 0)^{1/174}$ is at most the Shannon capacity of the $11$-cycle, as an inequality in
-$[0, \infty]$.
-
-Source: BPZ, arXiv:2607.29681, exact eleven-cycle root rate. -/
-theorem_wanted bpz2026CycleElevenLowerBound :
-  ENNReal.rpow (bpzC11Pi58.code.toNat : ENNReal) ((174 : ℝ)⁻¹) ≤ shannonCapacityCycle 11
-
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the 13-cycle.** Let $c$ be the code
 coordinate of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$.
 Then $M^{1/432}$ is at most the Shannon capacity of the $13$-cycle, as an inequality in
@@ -339,13 +330,5 @@ Source: BPZ, arXiv:2607.29681, exact nineteen-cycle root rate. -/
 theorem_wanted bpz2026CycleNineteenLowerBound :
   ENNReal.rpow (bpzC19Pi4096.code.toNat : ENNReal) ((16384 : ℝ)⁻¹) ≤ shannonCapacityCycle 19
 
-/-- **Buys–Polak–Zuiddam lower bound for the capacity of the 23-cycle.** Let $c$ be the code
-coordinate of BPZ's final twenty-three-cycle profile after nine squarings, and let
-$M = \max(c, 0)$. Then $M^{1/2048}$ is at most the Shannon capacity of the $23$-cycle, as an
-inequality in $[0, \infty]$.
-
-Source: BPZ, arXiv:2607.29681, exact twenty-three-cycle root rate. -/
-theorem_wanted bpz2026CycleTwentyThreeLowerBound :
-  ENNReal.rpow (bpzC23Pi512.code.toNat : ENNReal) ((2048 : ℝ)⁻¹) ≤ shannonCapacityCycle 23
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted

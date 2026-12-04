@@ -34,3 +34,10 @@
 - [Payoffs in the symmetrized game depend only on marginals](dot-product-symmetrize-mul-vec.md)
 - [A mixed strategy with pure marginals is a point mass](eq-single-of-marginals.md)
 - [Evolutionarily stable states of the symmetrized role game, 0 < ρ < 1](is-ess-symmetrize-iff.md)
+
+## Two strategies of a symmetric game, and evolutionary stability
+
+- [Dominance of one strategy over another in a symmetric game](dominates.md)
+- [Bistable pair of strategies of a symmetric game](bistable.md)
+- [Coexisting pair of strategies of a symmetric game](coexist.md)
+- [Evolutionarily stable strategy of a symmetric game](is-evolutionarily-stable.md)

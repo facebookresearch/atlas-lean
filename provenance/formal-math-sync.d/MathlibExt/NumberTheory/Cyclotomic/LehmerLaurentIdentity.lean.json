@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Cyclotomic/LehmerLaurentIdentity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9fb12bef53d869ee2882f78e55f5f06a1d5923ad18edcb1ca84555dc9c07127b", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 963526ea3 (Keep one natDegree_realCyclotomicPolynomial); Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d8de5f81818bc2eb18c2870860fc48b430130f8439286e844f3dd995b8bf9370"}
+  ]
+}

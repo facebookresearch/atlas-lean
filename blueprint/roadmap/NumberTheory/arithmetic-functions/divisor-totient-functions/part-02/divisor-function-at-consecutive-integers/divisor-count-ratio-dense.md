@@ -6,4 +6,4 @@ This page records the statement as a proposition. Its resolution: [Ratios of con
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #964, https://www.erdosproblems.com/964.
+- T. F. Bloom, Erdős Problems, Problem #964, https://www.erdosproblems.com/964 (accessed 2026-11-29).

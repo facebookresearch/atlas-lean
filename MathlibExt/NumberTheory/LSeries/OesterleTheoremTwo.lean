@@ -16,7 +16,7 @@ public import MathlibExt.NumberTheory.LSeries.OesterleTheoremTwoClosing
 
 Let `M > 0`, `γ(s) = M^s Γ(s)²` and `Ψ = Σ ψ_n n^{-s}` satisfy Oesterlé's conditions (C1) and (C4).
 There is a constant `c > 0`, depending only on `M` and `Ψ`, such that for every fundamental
-discriminant `D = -d` with `d > 4` and every Dirichlet series `G` satisfying (C1)–(C4),
+discriminant `D = -d` with `d > 4` and every Dirichlet series `G` satisfying (C1)–(C3),
 `min(1, ∏_{p ∈ P(d)} |G_p(1)|/(1 + p^{-1})) log d ≤ c h(D)`.
 
 ## Proof

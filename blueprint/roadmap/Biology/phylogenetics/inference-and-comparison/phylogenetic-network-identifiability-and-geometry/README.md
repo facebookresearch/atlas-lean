@@ -7,3 +7,4 @@ Distance and Markov-model identifiability of level-1 networks, recombination sta
 - [Pairwise homoplasy index test for recombination](pairwise-homoplasy-index-test-for-recombination/README.md)
 - [Wald space and information geometry of phylogenetic trees](wald-space-information-geometry/README.md)
 - [Recombination detection by substitution density](recombination-detection-by-substitution-density/README.md)
+- [Polynomial-time geodesics in tree space (Owen–Provan)](polynomial-time-geodesics-in-bhv-tree-space-owen-provan-gtp-algorithm.md)
