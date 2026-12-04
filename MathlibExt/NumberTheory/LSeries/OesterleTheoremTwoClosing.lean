@@ -11,7 +11,6 @@ module
 public import MathlibExt.NumberTheory.LSeries.OesterleClosingInequalities
 public import MathlibExt.NumberTheory.LSeries.OesterleProductComparison
 public import MathlibExt.NumberTheory.LSeries.OesterleNonSmoothPart
-import all MathlibExt.NumberTheory.LSeries.OesterleClosingRatio
 
 /-!
 # Closing the proof of Oesterlé's Théorème 2
@@ -29,20 +28,6 @@ namespace OesterleFundamentalIdentity
 open Complex Set Filter Topology
 open scoped LSeries.notation
 
--- Two integrands that agree on `Re s > 3/2` have the same integral on `Re s = σ > 3/2`.
-private lemma oesterleIntegral_congr {d M σ : ℝ} {ψ : ℕ → ℂ} {H₁ H₂ : ℂ → ℂ} (hσ : 3 / 2 < σ)
-    (hH : ∀ s : ℂ, 3 / 2 < s.re → H₁ s = H₂ s) :
-    oesterleIntegral d M ψ H₁ σ = oesterleIntegral d M ψ H₂ σ := by
-  have hfun : oesterleIntegrand d M ψ H₁ σ = oesterleIntegrand d M ψ H₂ σ := by
-    funext t
-    have hre : 3 / 2 < ((σ : ℂ) + t * I).re := by
-      simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
-        sub_self, add_zero]
-      exact hσ
-    simp only [oesterleIntegrand, hH _ hre]
-  simp only [oesterleIntegral, hfun]
-
--- `(1 + x)/(1 - x) ≤ (1 + x)^3` for `0 ≤ x ≤ 1/2`.
 -- Combining (3.5.5), (3.5.6) and `α₅/α₆ ≤ 1 + c₇`.
 private lemma closing_combine {a5 a6 c1n c5 Lg A Q h c7 J : ℝ} (h6 : 0 < a6) (hr : a5 / a6 ≤ 1 + c7)
     (h55 : J ≤ c5 * a5 * h * Q) (h56 : c1n * a6 * Lg * A ≤ J) (hc5 : 0 ≤ c5) (hh : 0 ≤ h)
@@ -55,22 +40,33 @@ private lemma closing_combine {a5 a6 c1n c5 Lg A Q h c7 J : ℝ} (h6 : 0 < a6) (
   have h2 : (c1n * Lg * A) * a6 ≤ (c5 * (1 + c7) * h * Q) * a6 := by nlinarith [h1]
   exact le_of_mul_le_mul_right h2 h6
 
+-- `(1 + x)/(1 - x) ≤ (1 + x)^3` for `0 ≤ x ≤ 1/2`.
 private lemma ratio_le_cube {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 1 / 2) :
     (1 + x) / (1 - x) ≤ (1 + x) ^ 3 := by
   rw [div_le_iff₀ (by linarith)]
   nlinarith [mul_nonneg hx0 hx0, mul_nonneg (mul_nonneg hx0 hx0) hx0]
 
 
-/-- **Closing the proof of Théorème 2.** Let `M > 0`, `γ(s) = M^s Γ(s)²` and `Ψ = L(ψ, ·)` satisfy
-the hypotheses of the evaluation of `J(U)` (`Ψ'` its holomorphic extension to an open
-`W ⊇ {Re s ≥ 1}` with `γΨ'` of rapid decay, `Ψ' = (s - 1) Ψ₁`, `Ψ₁(1) ≠ 0`, `σ > 3/2`,
-`0 < η ≤ 1/4`, `η' > 0`), Oesterlé's condition (C1) on `ψ`, and let `Ψ` converge absolutely on
-`Re s > 1`. Let `c₁ = M Ψ₁(1)` and `c₅ = (2π⁴/3) M^{3/2}`. There are `λ₀`, `c₇` with `c₇(λ) → 0`
-and `κ(λ) ≥ 1` such that for every `λ ≥ λ₀`, every fundamental discriminant `-d` with `d > 4` and
-every `G = ∑ g_n n^{-s} = ∏_p G_p` satisfying (C1)–(C3) (in the forms of Oesterlé's fundamental
-identity and of the bound for `J(U*)`), with `h = h(-d)` and `P(d)` the primes dividing `d` other
-than the largest,
-`min(1, ∏_{p ∈ P(d)} |G_p(1)|/(1 + p^{-1})) log d ≤ sup(λ, (c₅/|c₁|)(1 + c₇(λ)) κ(λ)) h`.
+/-- **Closing the proof of Théorème 2.** Let `M > 0`, `γ(s) = M^s Γ(s)²` and `Ψ = L(ψ, ·)`, and
+assume the hypotheses of the evaluation of `J(U)`: `Ψ'` agrees with `Ψ` on `Re s > 1` and is
+defined on an open set `W ⊇ {Re s ≥ 1}`, `γΨ'` is of rapid decay in the vertical strips of
+`Re s ≥ 1`, `Ψ' = (s - 1) Ψ₁` on `W` with `Ψ₁` holomorphic on `W` and `Ψ₁(1) ≠ 0`, `σ > 3/2`,
+`0 < η ≤ 1/4`, `η' > 0` and the rectangle `[1 - η, σ] × [-η', η']` lies in `W`. Assume also
+Oesterlé's condition (C1) on `ψ`, `|ψ_n n^{-1/2}| ≤ z_n` with `z_n` the coefficients of `ζ(2s)²`,
+and that `Ψ` converges absolutely on `Re s > 1`. Let `c₁ = M Ψ₁(1)` and `c₅ = (2π⁴/3) M^{3/2}`.
+
+There are `λ₀`, a function `c₇` with `c₇(λ) → 0` as `λ → ∞` and a function `κ` with `κ(λ) ≥ 1`
+for `λ ≥ λ₀` such that the following holds for every `λ ≥ λ₀`. Let `-d` be a fundamental
+discriminant with `d > 4`, `h = h(-d)` and `P(d)` the set of primes dividing `d` other than the
+largest. Let `G = ∑ g_n n^{-s}` and `F` satisfy:
+* `G` converges absolutely on `Re s > 3/2` and equals `∏_p G_p` there, where `G_p` are Oesterlé's
+  Euler factors with parameters `α_p, β_p, α'_p, β'_p` of absolute value at most `√p` (C2);
+* `|g_n n^{-1/2}| ≤ (b ⍟ b)(n)` for `n ≥ 1`, where `b` are the coefficients of the series of the
+  reduced forms of discriminant `-d` (C1);
+* `F` is entire, `F(s) = d^s M^s Γ(s)² Ψ(s) G(s)` for `Re s > 3/2`, `F` is of rapid decay in every
+  vertical strip, `F(2 - s) = F(s)`, and `F = (s - 1)³ F₁` with `F₁` entire.
+
+Then `min(1, ∏_{p ∈ P(d)} |G_p(1)|/(1 + p^{-1})) log d ≤ sup(λ, (c₅/|c₁|)(1 + c₇(λ)) κ(λ)) h`.
 The statement is existential; the proof gives the constants explicitly (`κ` is the constant `2`).
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
@@ -164,7 +160,7 @@ theorem oesterle_theorem_two_closing {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' �
   obtain ⟨-, hJ, -⟩ := oesterle_fundamental_identity (d := (d : ℝ)) hd0 hM hψs hg hprod hC2 F
     hFd hFeq hFdec hsymm hzero ⟨W, Ψ', hWo, hsub, hΨ'd, hΨ'eq, hdec⟩ hσ
   have hJU := (hJ U hU1).2.2
-  have hbr := oesterleIntegral_congr (d := (d : ℝ)) (M := M) (ψ := ψ) hσ
+  have hbr := oesterleIntegral_congr (d := (d : ℝ)) (M := M) (ψ := ψ) (a := 3 / 2) hσ
     (fun s hs => lSeries_sub_partialEuler_eq_lSeries_nonSmooth hg hprod hC2 U hs)
   have hJJ : ‖oesterleIntegral d M ψ (partialEuler α β α' β' U) σ‖ =
       ‖oesterleIntegral (d : ℝ) M ψ
