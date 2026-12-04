@@ -42,6 +42,11 @@ parts of the transition matrix of `π` (`CSLibExt.Bioinformatics.Motifs.PatternC
   `λ^{ℓ - m} C(ℓ - m - α, k) O(ν^{α/(k+1)})` of `P(N_ℓ = k)` for `ℓ ≥ m + α` when
   `‖P̃ⁿ w - Π w‖ ≤ K νⁿ ‖w‖` for all `n` and `w`, with `0 ≤ ν < 1`.
 
+The binomial coefficients are corrected from the source's printed ones: `P_{k,ℓ-m}(α)` uses the
+derived Newton coefficients `C(ℓ - m - α, r)`, that is `C(i - α - j, j' - j)` at `i = ℓ - m`,
+`j = 0` and `j' = r`. This corrects the misprinted `C(ℓ - m - α - k + j', k)` of Corollary 11 and
+`C(i - α - k + j' - j, k - j)` of Proposition 10 of the source, which are wrong for `k ≥ 1`.
+
 ## References
 
 * G. Nuel and J.-G. Dumas, *Sparse approaches for the exact distribution of patterns in long state
@@ -62,10 +67,7 @@ variable {A σ : Type*} {m : ℕ}
 starting function `μ` on the words of length `m` and transition weights `π(c, b)` from a context `c`
 of `m` letters to a letter `b`, `sourceProb μ π x` is
 `μ(x₁ ⋯ x_m) ∏_{i=m+1}^{ℓ} π(x_{i-m} ⋯ x_{i-1}, xᵢ)` for a text `x = x₁ ⋯ x_ℓ` with `ℓ ≥ m`, and `0`
-for a text shorter than `m`. When `μ` and every `π(c, ·)` are nonnegative with sum `1`, these
-numbers are nonnegative (`sourceProb_nonneg`) and sum to `1` over the texts of each length `ℓ ≥ m`
-(`sum_sourceProb_words`): they are the probabilities `P(X₁ ⋯ X_ℓ = x)` of the homogeneous order-`m`
-Markov chain with starting distribution `μ` and transition probabilities `π`.
+for a text shorter than `m`.
 
 Source: G. Nuel and J.-G. Dumas, arXiv:1006.3246v4 (2012), Section 2.3 (`μ(a) = P(X₁ᵐ = a)` and
 `π(a, b) = P(Xᵢ = b | X_{i-m}^{i-1} = a)`). -/
@@ -451,6 +453,10 @@ starting function, `π` transition weights, `λ > 0` (the argument `lam`) and `m
 `P_{k,ℓ-m}(α) = λ^{ℓ - m} ∑_{r ≤ k} C(ℓ - m - α, r) (u ⬝ D^r_k(α + r))` is
 `partialRecursionApprox u P Q 𝟏 λ (ℓ - m) k α`.
 
+Corrected from the source's printed coefficients: `P_{k,ℓ-m}(α)` uses the derived Newton
+coefficients `C(ℓ - m - α, r)`, correcting the misprinted `C(ℓ - m - α - k + j', k)` of
+Corollary 11 and `C(i - α - k + j' - j, k - j)` of Proposition 10.
+
 Source: G. Nuel and J.-G. Dumas, arXiv:1006.3246v4 (2012), Section 3, Proposition 10 and
 Corollary 11. -/
 theorem abs_countProb_sub_partialRecursionApprox_le {M : DFA A σ} {W : Language A}
@@ -476,6 +482,10 @@ function, `π` transition weights and `λ > 0` (the argument `lam`), and suppose
 `|P(N_ℓ = k) - P_{k,ℓ-m}(α)| ≤ λ^{ℓ - m} C(ℓ - m - α, k) c ν^{α/(k+1)}` for all `α ≥ α₀` and
 `ℓ ≥ m + α`, where `P_{k,ℓ-m}(α) = partialRecursionApprox u P Q 𝟏 λ (ℓ - m) k α`.
 
+Corrected from the source's printed coefficients: `P_{k,ℓ-m}(α)` uses the derived Newton
+coefficients `C(ℓ - m - α, r)`, correcting the misprinted `C(ℓ - m - α - k + j', k)` of
+Corollary 11.
+
 Source: G. Nuel and J.-G. Dumas, arXiv:1006.3246v4 (2012), Section 3, Corollary 11. -/
 theorem exists_abs_countProb_sub_partialRecursionApprox_le {M : DFA A σ} {W : Language A}
     (hrec : M.accepts = (⊤ : Language A) * W) (hM : IsNonAmbiguous M m)
@@ -500,6 +510,10 @@ theorem exists_abs_countProb_sub_partialRecursionApprox_le {M : DFA A σ} {W : L
 such that, for all `α ≥ α₀` and `ℓ ≥ m + α` with `P(N_ℓ = k) > 0`, the relative error
 `|(P_{k,ℓ-m}(α) - P(N_ℓ = k)) / P(N_ℓ = k)|` is at most
 `λ^{ℓ - m} / P(N_ℓ = k) · C(ℓ - m - α, k) · c ν^{α/(k+1)}`.
+
+Corrected from the source's printed coefficients: `P_{k,ℓ-m}(α)` uses the derived Newton
+coefficients `C(ℓ - m - α, r)`, correcting the misprinted `C(ℓ - m - α - k + j', k)` of
+Corollary 11.
 
 Source: G. Nuel and J.-G. Dumas, arXiv:1006.3246v4 (2012), Section 3, Corollary 11. -/
 theorem exists_abs_div_countProb_le {M : DFA A σ} {W : Language A}
