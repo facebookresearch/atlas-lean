@@ -46,7 +46,7 @@ The case `μ = 0`, `θ = 0` of Theorem 4.1 is proved as
 
 @[expose] public section
 
-namespace WantedExt.Biology.SitewiseLuriaDelbruckWanted
+namespace WantedExt.Biology.CancerGenomics.SitewiseLuriaDelbruckWanted
 
 open MeasureTheory Filter Topology
 open scoped unitInterval NNReal BoundedContinuousFunction
@@ -86,4 +86,4 @@ public theorem_wanted tendsto_siteFrequencySpectrum (s : ℕ → ℕ) (hs : Tend
         yuleLaw (Fin (s n)) (μ n) {ω | siteFrequencySpectrum (mutantCount (u n) n ω) ∈ U})
       atTop (𝓝 1)
 
-end WantedExt.Biology.SitewiseLuriaDelbruckWanted
+end WantedExt.Biology.CancerGenomics.SitewiseLuriaDelbruckWanted

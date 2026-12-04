@@ -94,6 +94,10 @@ example : shiftLaw (Fin 2) μ₀ {ξ | ξ [true] 0 = 0} = ENNReal.ofReal (7 / 10
   rw [shiftLaw_coord, shiftPMF_apply]
   norm_num [μ₀]
 
+example : shiftLaw (Fin 2) μ₀ {ξ | ξ [true] 0 = 0} ≠ 1 := by
+  rw [shiftLaw_coord, shiftPMF_apply]
+  norm_num [μ₀, ENNReal.ofReal_eq_one]
+
 example : yuleLaw (Fin 2) μ₀ {ω | ω.2 [false, true] 1 = 2} = ENNReal.ofReal (1 / 10) := by
   rw [yuleLaw_coord, shiftPMF_apply]
   norm_num [μ₀]
