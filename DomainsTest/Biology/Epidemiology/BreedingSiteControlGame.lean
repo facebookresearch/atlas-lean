@@ -19,7 +19,9 @@ import Mathlib.Tactic.Linarith
 `rc = 3/10`, `rd = 1`, `m = 1/3`) has `N = 5`, `α = 1/6`, `B = 8/15`, `C = 7/100`,
 `B² - 4 C = 1/225`, and `rc / rd = 3/10 = (B + √(B² - 4 C)) / 2` is a Hopf point: `E05` is
 `(9/5, 9/10, 3/8)` and its eigenvalues are `-3` and `±i`, so `ω = 1`. With `k = 5` instead,
-`B² < 4 C` and `E05` is linearly stable. Other parameter sets exercise the boundary equilibria. -/
+`B² < 4 C` and `E05` is linearly stable; with `rc = 7/20` instead, `rc / rd` lies between the larger
+root `3/10` of `f` and `α Kmax (1 - 1/N) = 2/5`, and `E05` is linearly stable. Other parameter sets
+exercise the boundary equilibria and show that the `E03` and Hopf clauses need `N > 1`. -/
 
 open Polynomial Real
 
@@ -138,16 +140,19 @@ example : (linCharpoly (vectorField hopfParams) (interiorEquilibrium hopfParams)
   rw [omega_hopfParams] at hmult
   simpa using hmult
 
-/-- Along the imitation rate, the eigenvalue curve through `i` crosses with positive speed. -/
-example : ∃ (lam : ℝ → ℂ) (lam' : ℂ), lam 48 = Complex.I ∧ HasDerivAt lam lam' 48 ∧
-    0 < lam'.re := by
-  obtain ⟨-, -, -, -, ⟨lam, lam', -, h0, hd, hre⟩, -⟩ :=
+/-- Along the imitation rate, a curve of eigenvalues of the linearization at `E05` passes through
+`i` at `k = 48` and crosses the imaginary axis there with positive speed. -/
+example : ∃ (lam : ℝ → ℂ) (lam' : ℂ),
+    (∀ᶠ κ in nhds (48 : ℝ), (linCharpoly (vectorField { hopfParams with k := κ })
+      (interiorEquilibrium hopfParams)).IsRoot (lam κ)) ∧
+    lam 48 = Complex.I ∧ HasDerivAt lam lam' 48 ∧ 0 < lam'.re := by
+  obtain ⟨-, -, -, -, ⟨lam, lam', hroot, h0, hd, hre⟩, -⟩ :=
     (hopf_oscillations hopfParams hopfParams_admissible).2.2.2.2.2.2.2
       hopf_hyps_hopfParams.1 hopf_hyps_hopfParams.2 (Or.inl hopf_point_hopfParams)
   have hk : hopfParams.k = 48 := rfl
   rw [omega_hopfParams, hk] at h0
-  rw [hk] at hd
-  exact ⟨lam, lam', by simpa using h0, hd, hre⟩
+  rw [hk] at hd hroot
+  exact ⟨lam, lam', hroot, by simpa using h0, hd, hre⟩
 
 /-- **Periodic orbits from the Hopf theorem.** Assuming `HopfBifurcationTheorem 3`, there are an
 imitation rate in `(47, 49)` and a periodic solution with period within `1` of `2π` that stays
@@ -191,6 +196,81 @@ example : IsLinearlyStable stableParams (interiorEquilibrium stableParams) := by
   · rw [hB, hC]; norm_num
   · rw [hα, hN]; norm_num [stableParams, hopfParams]
   · rw [hα, hN]; norm_num [stableParams, hopfParams]
+
+/-! ### The sign clause and the `B² ≥ 4 C` clause -/
+
+/-- For `stableParams`, `f(3/10) = (3/10)² - (8/15)(3/10) + 16/75 = 43/300 > 0`, so by the sign
+clause the Routh–Hurwitz quantity `a₂ a₁ - a₀` at `E05` is positive. -/
+example : let χ := (LinearMap.toMatrix' (fderiv ℝ (vectorField stableParams)
+      (interiorEquilibrium stableParams) : (Fin 3 → ℝ) →ₗ[ℝ] Fin 3 → ℝ)).charpoly
+    0 < χ.coeff 2 * χ.coeff 1 - χ.coeff 0 := by
+  have hN : offspringNumber stableParams = 5 := offspringNumber_hopfParams
+  have hα : alpha stableParams = 1 / 6 := alpha_hopfParams
+  have hB : quadraticB stableParams = 8 / 15 := quadraticB_hopfParams
+  have hC : quadraticC stableParams = 16 / 75 := by
+    rw [quadraticC, hα, hN]
+    norm_num [stableParams, hopfParams]
+  have h := (hopf_oscillations stableParams stableParams_admissible).2.2.2.2.1
+    (by rw [hN]; norm_num)
+  intro χ
+  have hf : (stableParams.rc / stableParams.rd) ^ 2 -
+      quadraticB stableParams * (stableParams.rc / stableParams.rd) + quadraticC stableParams =
+        43 / 300 := by
+    rw [hB, hC]
+    norm_num [stableParams, hopfParams]
+  rw [hf, sign_pos (by norm_num : (0 : ℝ) < 43 / 300)] at h
+  exact sign_eq_one_iff.1 h
+
+/-- At the Hopf point of `hopfParams`, `f(3/10) = 0`, so by the sign clause `a₂ a₁ = a₀` at
+`E05`. -/
+example : let χ := (LinearMap.toMatrix' (fderiv ℝ (vectorField hopfParams)
+      (interiorEquilibrium hopfParams) : (Fin 3 → ℝ) →ₗ[ℝ] Fin 3 → ℝ)).charpoly
+    χ.coeff 2 * χ.coeff 1 = χ.coeff 0 := by
+  have h := (hopf_oscillations hopfParams hopfParams_admissible).2.2.2.2.1
+    (by rw [offspringNumber_hopfParams]; norm_num)
+  intro χ
+  have hf : (hopfParams.rc / hopfParams.rd) ^ 2 -
+      quadraticB hopfParams * (hopfParams.rc / hopfParams.rd) + quadraticC hopfParams = 0 := by
+    rw [quadraticB_hopfParams, quadraticC_hopfParams]
+    norm_num [hopfParams]
+  rw [hf, sign_zero] at h
+  exact sub_eq_zero.1 (sign_eq_zero_iff.1 h)
+
+/-- `hopfParams` with the cost of control `rc = 7/20`. -/
+noncomputable def costParams : Params := { hopfParams with rc := 7 / 20 }
+
+lemma costParams_admissible : costParams.Admissible :=
+  hopfParams_admissible.with_rc (by norm_num)
+
+/-- For `costParams`, `B² - 4 C = 1/225`, and by the `B² ≥ 4 C` clause the roots of `f` are
+`x₁ = 7/30` and `x₂ = 3/10`. -/
+example : quadraticB costParams ^ 2 - 4 * quadraticC costParams = 1 / 225 ∧
+    ∀ y : ℝ, y ^ 2 - quadraticB costParams * y + quadraticC costParams = 0 ↔
+      y = 7 / 30 ∨ y = 3 / 10 := by
+  have hB : quadraticB costParams = 8 / 15 := quadraticB_hopfParams
+  have hC : quadraticC costParams = 7 / 100 := quadraticC_hopfParams
+  have hsq : √(quadraticB costParams ^ 2 - 4 * quadraticC costParams) = 1 / 15 :=
+    sqrt_disc_hopfParams
+  obtain ⟨hroots, -, -⟩ :=
+    (hopf_oscillations costParams costParams_admissible).2.2.2.2.2.2.1 (by rw [hB, hC]; norm_num)
+  refine ⟨by rw [hB, hC]; norm_num, fun y => ?_⟩
+  rw [hroots y, hsq, hB]
+  norm_num
+
+/-- For `costParams`, `rc / rd = 7/20` lies in `(x₂, α Kmax (1 - 1/N)) = (3/10, 2/5)`, so by the
+`B² ≥ 4 C` clause `E05` is linearly stable. -/
+example : IsLinearlyStable costParams (interiorEquilibrium costParams) := by
+  have hN : offspringNumber costParams = 5 := offspringNumber_hopfParams
+  have hα : alpha costParams = 1 / 6 := alpha_hopfParams
+  have hB : quadraticB costParams = 8 / 15 := quadraticB_hopfParams
+  have hC : quadraticC costParams = 7 / 100 := quadraticC_hopfParams
+  have hsq : √(quadraticB costParams ^ 2 - 4 * quadraticC costParams) = 1 / 15 :=
+    sqrt_disc_hopfParams
+  obtain ⟨-, -, hstab⟩ :=
+    (hopf_oscillations costParams costParams_admissible).2.2.2.2.2.2.1 (by rw [hB, hC]; norm_num)
+  refine hstab (Or.inr ⟨?_, ?_⟩)
+  · rw [hsq, hB]; norm_num [costParams, hopfParams]
+  · rw [hα, hN]; norm_num [costParams, hopfParams]
 
 /-! ### The boundary equilibria -/
 
@@ -302,8 +382,9 @@ example : offspringNumber lowParams < 1 ∧ 4 * quadraticC lowParams < quadratic
   rw [hsq, hα, offspringNumber_lowParams]
   norm_num [lowParams]
 
-/-- **No Hopf bifurcation without `N > 1`.** For `lowParams`, `E05 = (1, 1/2, 2)` lies outside the
-state space and no eigenvalue of the linearization there is on the imaginary axis. -/
+/-- **At `lowParams` (`N = 1/2`) no eigenvalue at `E05` is imaginary.** `E05 = (1, 1/2, 2)` lies
+outside the state space, and no eigenvalue of the linearization at `E05` lies on the imaginary
+axis, although the other hypotheses of the Hopf clause hold (the example above). -/
 example : interiorEquilibrium lowParams = ![1, 1 / 2, 2] ∧ ∀ y : ℝ,
     ¬ (linCharpoly (vectorField lowParams) (interiorEquilibrium lowParams)).IsRoot
       ((y : ℂ) * Complex.I) := by

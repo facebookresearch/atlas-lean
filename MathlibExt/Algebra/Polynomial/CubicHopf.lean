@@ -28,8 +28,9 @@ import Mathlib.Tactic.Positivity
 
 A monic real cubic `X³ + a₂ X² + a₁ X + a₀` with `a₂, a₀ > 0` has all its roots in the open left
 half-plane exactly when `a₀ < a₂ a₁` (`MetaMathlibExt.routhHurwitzCubic_iff`). On the boundary
-`a₀ = a₂ a₁` it factors as `(X + a₂) (X² + a₁)` (`cubic_eq_mul`), so for `a₁ > 0` its roots are
-`-a₂` and the pure imaginary pair `±iω`, `ω = √a₁`, and `iω` is a simple root (`roots_of_eq_mul`).
+`a₀ = a₂ a₁`, with `a₁ ≥ 0` and `ω = √a₁`, it factors over `ℂ` as `(X + a₂) (X - iω) (X + iω)`
+(`cubic_eq_mul`), so for `a₁ > 0` its roots are `-a₂` and the pure imaginary pair `±iω`, and `iω`
+is a simple root (`roots_of_eq_mul`).
 When `a₀` depends on a parameter `μ` and equals `a₂ a₁` at `μ₀`, the root `iω` moves along a curve
 that is differentiable at `μ₀`, whose real part has derivative `a₀'(μ₀) / (2 (a₁ + a₂²))` there
 (`exists_root_curve`). These are the eigenvalue conditions of the Hopf bifurcation theorem (Hopf
