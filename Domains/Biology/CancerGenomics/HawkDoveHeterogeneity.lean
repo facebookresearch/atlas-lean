@@ -142,19 +142,16 @@ noncomputable def payoff (v c : ℝ) (n : ℕ) (x α β : ι → ℝ) : ℝ :=
   ∑ I, x I * typePayoff v c n x α β I
 
 /-- **The heterogeneous hawk–dove game.** The payoff `U(α, β)` of `payoff v c n x` on strategies
-`α, β : ι → unitInterval`, which give the probability of aggression toward each type. Its
-evolutionarily stable strategies in the sense of
-`MathlibExt.GameTheory.EvolutionaryGame.IsEvolutionarilyStable` are those of the source.
+`α, β : ι → unitInterval`, which give the probability of aggression toward each type.
 
 Source: Laruelle et al., Bull. Math. Biol. 85 (2023) 72, PMC10279587,
 Eqs. (3)–(4). -/
 noncomputable def game (v c : ℝ) (n : ℕ) (x : ι → ℝ) (α β : ι → unitInterval) : ℝ :=
   payoff v c n x (fun i => (α i : ℝ)) (fun i => (β i : ℝ))
 
-/-- **Gain from aggression toward a type.** The coefficient
-`f_J(β) = (c / 2) (n x J / (n - 1)) (v / c (1 - 1 / n) - ∑ K, x K β K + β J / n)` of the
-aggression `α J` in the payoff `U(α, β)` against opponents using `β` (`payoff_eq`): a best
-response attacks type `J` fully when `f_J(β) > 0` and not at all when `f_J(β) < 0`.
+/-- **Gain from aggression toward a type.** For opponents using `β`,
+`f_J(β) = (c / 2) (n x J / (n - 1)) (v / c (1 - 1 / n) - ∑ K, x K β K + β J / n)`, the function
+`f_J` of Eq. (5) of the source. With Lean's `t / 0 = 0` it is `0` when `n = 1`.
 
 Source: Laruelle et al., Bull. Math. Biol. 85 (2023) 72, PMC10279587,
 Eq. (5). -/
@@ -162,17 +159,17 @@ noncomputable def aggressionGain (v c : ℝ) (n : ℕ) (x β : ι → ℝ) (J : 
   c / 2 * ((n : ℝ) * x J / ((n : ℝ) - 1)) *
     (v / c * (1 - 1 / (n : ℝ)) - ∑ K, x K * β K + β J / (n : ℝ))
 
-/-- **Threshold for the best-off type.** `x̄_A = (1 - v / c) (1 - 1 / n)`: for `x_A < x̄_A` the
-evolutionarily stable strategy of the two-type game in which type A is best off leaves A
-unattacked and attacks type B with probability `alphaB2 < 1`, which reaches `1` at `x_A = x̄_A`.
+/-- **Threshold for the best-off type.** `x̄_A = (1 - v / c) (1 - 1 / n)`, the threshold on the
+proportion `x_A` of type A in Eq. (2) of the source. With Lean's `t / 0 = 0`, `v / c` is `0`
+when `c = 0` and `1 / n` is `0` when `n = 0`.
 
 Source: Laruelle et al., Bull. Math. Biol. 85 (2023) 72, PMC10279587,
 Eq. (2). -/
 noncomputable def xbarA (n : ℕ) (v c : ℝ) : ℝ := (1 - v / c) * (1 - 1 / (n : ℝ))
 
-/-- **Threshold for the worst-off type.** `x̄_E = (v / c) (1 - 1 / n)`: with three types, an
-evolutionarily stable strategy with `U_A > U_B > U_E` needs `x_E < x̄_E`; at it the aggression
-`alphaB3` on type B reaches `0`.
+/-- **Threshold for the worst-off type.** `x̄_E = (v / c) (1 - 1 / n)`, the threshold on the
+proportion `x_E` of type E in Proposition 1 of the source. With Lean's `t / 0 = 0`, `v / c` is
+`0` when `c = 0` and `1 / n` is `0` when `n = 0`.
 
 Source: Laruelle et al., Bull. Math. Biol. 85 (2023) 72, PMC10279587,
 Proposition 1. -/
@@ -193,9 +190,8 @@ Sect. 3, 3-type population game. -/
 def threeTypeProportions (xA xE : ℝ) : Fin 3 → ℝ := ![xA, 1 - xA - xE, xE]
 
 /-- **Aggression on B with two types.** `α_B = ((n - 1) / (n - n x_A - 1)) (v / c)`, the
-aggression on type B at the evolutionarily stable strategy `(0, α_B)` of the two-type game for
-`x_A < x̄_A` (`twoType_isEvolutionarilyStable_iff`); it reaches `1` at `x_A = x̄_A`. With Lean's
-`t / 0 = 0` it is `0` when `n - n x_A - 1 = 0`.
+aggression on type B in the display before Eq. (2) of the source. With Lean's `t / 0 = 0` it is
+`0` when `n - n x_A - 1 = 0` or `c = 0`.
 
 Source: Laruelle et al., Bull. Math. Biol. 85 (2023) 72, PMC10279587,
 Sect. 3, the display before Eq. (2). -/
@@ -203,10 +199,8 @@ noncomputable def alphaB2 (n : ℕ) (v c xA : ℝ) : ℝ :=
   ((n : ℝ) - 1) / ((n : ℝ) - n * xA - 1) * (v / c)
 
 /-- **Aggression on B with three types.** `α_B = ((n - 1) v / c - n x_E) / (n - n x_A - n x_E - 1)`,
-the aggression on type B at the evolutionarily stable strategy `(0, α_B, 1)` of the three-type
-game with `U_A > U_B > U_E`. When `n - n x_A - n x_E - 1 ≠ 0` it is `1` exactly at
-`x_A = x̄_A` and `0` exactly at `x_E = x̄_E` (`alphaB3_eq_one_iff`, `alphaB3_eq_zero_iff`); with
-Lean's `t / 0 = 0` it is `0` when `n - n x_A - n x_E - 1 = 0`.
+the aggression on type B of Eq. (6) of the source, for types A, B, E in proportions `x_A`,
+`1 - x_A - x_E` and `x_E`. With Lean's `t / 0 = 0` it is `0` when `n - n x_A - n x_E - 1 = 0`.
 
 Source: Laruelle et al., Bull. Math. Biol. 85 (2023) 72, PMC10279587,
 Eq. (6). -/
@@ -226,23 +220,21 @@ noncomputable def alphaAHigh (n : ℕ) (v c xA : ℝ) : ℝ :=
   if xA ≤ xbarA n v c + 1 / (n : ℝ) then 0
   else (((n : ℝ) - 1) * v / c - n * (1 - xA)) / (n * xA - 1)
 
-/-- **Best-off payoff with two types.** The payoff of the best-off type A at the evolutionarily
-stable strategy of the two-type game for `x_A < x̄_A`:
-`U_A**(x_A) = (v / 2) (1 - v / c) + (v² / (2 c)) (2 n (1 - x_A) - 1) / (n - n x_A - 1)`
-(`typePayoff_twoType_eq_bestOffPayoffTwo`). It is defined for all real `x_A`; with Lean's
-`t / 0 = 0` its last term is `0` when `n - n x_A - 1 = 0`.
+/-- **Best-off payoff with two types.** The function
+`U_A**(x_A) = (v / 2) (1 - v / c) + (v² / (2 c)) (2 n (1 - x_A) - 1) / (n - n x_A - 1)`, the
+first case of Eq. (2) of the source. It is defined for all real `x_A`; with Lean's `t / 0 = 0`
+its last term is `0` when `n - n x_A - 1 = 0`.
 
 Source: Laruelle et al., Bull. Math. Biol. 85 (2023) 72, PMC10279587,
 Eq. (2), first case. -/
 noncomputable def bestOffPayoffTwo (n : ℕ) (v c xA : ℝ) : ℝ :=
   v / 2 * (1 - v / c) + v ^ 2 / (2 * c) * ((2 * (n : ℝ) * (1 - xA) - 1) / ((n : ℝ) - n * xA - 1))
 
-/-- **Best-off payoff with three types.** The payoff of the best-off type A at the evolutionarily
-stable strategy of the three-type game with `U_A > U_B > U_E`:
+/-- **Best-off payoff with three types.** The function
 `U_A***(x_A, x_E) = (v / 2) (1 - v / c) + (v² / (2 c)) (2 n (1 - x_A - x_E) - 1) / D -
-(v / 2) n x_E / (D (n - 1))` with `D = n - n x_A - n x_E - 1`
-(`typePayoff_threeType_eq_bestOffPayoffThree`). With Lean's `t / 0 = 0` both fractions are `0`
-when `D = 0`.
+(v / 2) n x_E / (D (n - 1))` with `D = n - n x_A - n x_E - 1`, Eq. (7) of the source. It is
+defined for all real `x_A`, `x_E`; with Lean's `t / 0 = 0` both fractions are `0` when `D = 0`,
+and the last one is `0` when `n = 1`.
 
 Source: Laruelle et al., Bull. Math. Biol. 85 (2023) 72, PMC10279587,
 Eq. (7). -/
@@ -540,7 +532,7 @@ theorem one_lt_of_isEvolutionarilyStable (hn : 2 ≤ n) (hc : 0 < c) (hx : ∑ K
 
 /-! ### The homogeneous population -/
 
-/-- **Homogeneous hawk–dove game.** For a resource of value `v > 0` and a fighting cost `c > v`,
+/- **Homogeneous hawk–dove game.** For a resource of value `v > 0` and a fighting cost `c > v`,
 the aggression level `α ∈ [0, 1]` is an evolutionarily stable strategy of the game with payoff
 `u(a, b) = (v / 2) (1 - b) + (c / 2) (v / c - b) a` if and only if `α = v / c`.
 
@@ -1481,11 +1473,13 @@ theorem typePayoff_threeType_lt_twoType (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c
   where A earns `U_A**(x_A)`; `U_A**` is strictly increasing and strictly convex on `x_A < x̄_A`,
   and `α_B = 1` at `x_A = x̄_A`.
 * Three types A, B, E with at least one cell of each type: there is an evolutionarily stable
-  strategy with `U_A > U_B > U_E` if and only if `x_A < x̄_A` and `x_E < x̄_E`; at each such
-  strategy A earns `U_A***(x_A, x_E)`, which is strictly increasing in `x_A` and strictly
-  decreasing in `x_E`. For `x_A > x̄_A`, the strategy `(α_A, 1, 1)` of `alphaAHigh` is
-  evolutionarily stable with `U_A > U_B = U_E`, `(α_A, 1)` is evolutionarily stable in the
-  two-type game with the same `x_A`, and the A-cells and B-cells earn what they earn there.
+  strategy with `U_A > U_B > U_E` if and only if `x_A < x̄_A` and `x_E < x̄_E`, and the
+  evolutionarily stable strategies with `U_A > U_B > U_E` are then exactly `(0, α_B, 1)`,
+  `α_B = ((n - 1) v / c - n x_E) / (n - n x_A - n x_E - 1)`; at each such strategy A earns
+  `U_A***(x_A, x_E)`, which is strictly increasing in `x_A` and strictly decreasing in `x_E`.
+  For `x_A > x̄_A`, the strategy `(α_A, 1, 1)` of `alphaAHigh` is evolutionarily stable with
+  `U_A > U_B = U_E`, `(α_A, 1)` is evolutionarily stable in the two-type game with the same
+  `x_A`, and the A-cells and B-cells earn what they earn there.
 * For `y < x̄_A` and `0 < x_E < x̄_E`, `U_A***(y, x_E) < U_A**(y)`.
 
 Source: Laruelle et al., Bull. Math. Biol. 85 (2023) 72, PMC10279587,
@@ -1520,6 +1514,18 @@ theorem bestOffPayoff_twoType_vs_threeType (hn : 2 ≤ n) (hv : 0 < v) (hvc : v 
             typePayoff v c n (threeTypeProportions xA xE) (fun i => (s i : ℝ))
               (fun i => (s i : ℝ)) 0) ↔
         xA < xbarA n v c ∧ xE < xbarE n v c) ∧
+      (∀ s : Fin 3 → unitInterval,
+        (EvolutionaryGame.IsEvolutionarilyStable (game v c n (threeTypeProportions xA xE)) s ∧
+          typePayoff v c n (threeTypeProportions xA xE) (fun i => (s i : ℝ))
+              (fun i => (s i : ℝ)) 2 <
+            typePayoff v c n (threeTypeProportions xA xE) (fun i => (s i : ℝ))
+              (fun i => (s i : ℝ)) 1 ∧
+          typePayoff v c n (threeTypeProportions xA xE) (fun i => (s i : ℝ))
+              (fun i => (s i : ℝ)) 1 <
+            typePayoff v c n (threeTypeProportions xA xE) (fun i => (s i : ℝ))
+              (fun i => (s i : ℝ)) 0) ↔
+          xA < xbarA n v c ∧ xE < xbarE n v c ∧
+            (s 0 : ℝ) = 0 ∧ (s 1 : ℝ) = alphaB3 n v c xA xE ∧ (s 2 : ℝ) = 1) ∧
       (∀ s : Fin 3 → unitInterval,
         (EvolutionaryGame.IsEvolutionarilyStable (game v c n (threeTypeProportions xA xE)) s ∧
           typePayoff v c n (threeTypeProportions xA xE) (fun i => (s i : ℝ))
@@ -1577,7 +1583,8 @@ theorem bestOffPayoff_twoType_vs_threeType (hn : 2 ≤ n) (hv : 0 < v) (hvc : v 
     exact ⟨h0, h1, fun s => ⟨twoType_isEvolutionarilyStable_iff hn hv hvc hA hxA s,
       fun hs0 hs1 => typePayoff_twoType_eq_bestOffPayoffTwo hn hc.ne' hD s hs0 hs1⟩⟩
   · intro xA xE hA hB hE
-    refine ⟨threeType_exists_isEvolutionarilyStable_iff hn hv hvc hA hB hE, fun s hs => ?_,
+    refine ⟨threeType_exists_isEvolutionarilyStable_iff hn hv hvc hA hB hE,
+      threeType_isEvolutionarilyStable_iff hn hv hvc hA hB hE, fun s hs => ?_,
       fun hxA s s' h0 h1 h2 h0' h1' => ?_⟩
     · obtain ⟨hxa, hxe, a0, a1, a2⟩ :=
         (threeType_isEvolutionarilyStable_iff hn hv hvc hA hB hE s).1 hs
