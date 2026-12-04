@@ -13,13 +13,14 @@ None.
 ## Proof depends on
 
 - [Kakutani fixed-point theorem](../../../../Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md)
+- [Fixed-point representation of a functional variational inequality](fixed-point-representation-of-a-functional-variational-inequality.md)
 
 ## Proof sketch
 
 A proof must:
 
 - use that $\partial f$ is a maximal monotone map, so that for $c > 0$ the resolvent $(I + c\,\partial f)^{-1}$ is single valued and continuous from $\mathbb{R}^n$ onto $\{v : \partial f(v) \ne \emptyset\} \subseteq \operatorname{dom} f$;
-- show that $\bar v$ solves the variational inequality exactly when $\bar v$ is a fixed point of $M = (I + c\,\partial f)^{-1} \circ (I - cF)$;
+- show, by the [fixed-point representation](fixed-point-representation-of-a-functional-variational-inequality.md), that $\bar v$ solves the variational inequality exactly when $\bar v$ is a fixed point of $M = (I + c\,\partial f)^{-1} \circ (I - cF)$;
 - note that $M$ is continuous and maps the nonempty compact convex set $\operatorname{cl}(\operatorname{dom} f)$ into itself, and apply the [Kakutani fixed-point theorem](../../../../Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md) to $M$ viewed as a correspondence with single-point values.
 
 ## Sources
