@@ -21,4 +21,4 @@ Compute Bmu_ell as O(−ell) on P∞ minus its zero section, apply Thom localiza
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Proposition 6.1, Corollary 6.2, Lemmas 6.3–6.15 and Theorem 6.16.
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Proposition 6.1, Corollary 6.2, Lemmas 6.3–6.5, Proposition 6.6, Lemmas 6.7–6.9, Theorem 6.10, Lemmas 6.11–6.13, Theorem 6.14, Lemma 6.15 and Theorem 6.16.

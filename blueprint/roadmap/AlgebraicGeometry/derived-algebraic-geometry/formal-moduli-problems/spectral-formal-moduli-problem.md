@@ -9,7 +9,7 @@ distinct from the simplicial-commutative-ring version.
 ## Depends on
 
 - [Formal moduli problem over a field](formal-moduli-problem.md)
-- [Algebra for an infinity-operad](../../../CategoryTheory/monoidal-categories/infinity-operads/operadic-algebra.md)
+- [Algebra for an infinity-operad](../../../CategoryTheory/monoidal-categories/higher-algebra/infinity-operads/operadic-algebra.md)
 - [Limit in an infinity-category](../../../CategoryTheory/higher-categories/infinity-category-theory/limits-and-kan-extensions/infinity-limit.md)
 
 ## Sources
