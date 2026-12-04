@@ -51,8 +51,9 @@ cumulative score of `MathlibExt.GameTheory.CumulativeBestResponse`.
   at least `T / 2 - 1` against action `1`; the losses lie in `[0, 1]`.
 * `isFTL_smul_add_iff`: FTL is invariant under `loss t i ↦ c * loss t i + d t` with `c > 0`.
 * `isFictitiousPlay_iff`: fictitious play is FTL for both players.
-* `IsRowFPStep.isMaxOn_cumScore`: the row move of fictitious play is a cumulative-score leader,
-  hence a best response to the empirical distribution of past column moves.
+* `IsRowFPStep.isMaxOn_cumScore`: the row move of fictitious play is a cumulative-score leader;
+  after at least one round it is hence a best response to the empirical distribution of past
+  column moves (`IsRowFPStep.isBestResponse_empirical`).
 
 ## References
 
@@ -229,29 +230,34 @@ theorem isFTL_ftlTwo (loss : ℕ → Fin 2 → ℝ) : IsFTL loss (ftlTwo loss) :
 
 /-! ### A bounded adversary with linear FTL regret -/
 
-/-- The losses `(1/2, 0), (0, 1), (1, 0), (0, 1), (1, 0), …`. -/
+/-- The two-action losses `(1/2, 0), (0, 1), (1, 0), (0, 1), (1, 0), …`: `(1/2, 0)` in round `0`,
+`(0, 1)` in the odd rounds and `(1, 0)` in the positive even rounds. -/
 noncomputable def adversarialLoss (t : ℕ) : Fin 2 → ℝ :=
   if t = 0 then ![1 / 2, 0] else if t % 2 = 1 then ![0, 1] else ![1, 0]
 
-/-- The first round of the adversarial sequence. -/
+/-- In round `0` the loss sequence `adversarialLoss` charges `(1/2, 0)`. -/
 theorem adversarialLoss_zero : adversarialLoss 0 = ![1 / 2, 0] := rfl
 
-/-- The odd rounds of the adversarial sequence charge action `1`. -/
+/-- In the odd rounds the loss sequence `adversarialLoss` charges `(0, 1)`: loss `1` to action `1`
+only. -/
 theorem adversarialLoss_odd (k : ℕ) : adversarialLoss (2 * k + 1) = ![0, 1] := by
   have : (2 * k + 1) % 2 = 1 := by omega
   simp [adversarialLoss, this]
 
-/-- The positive even rounds of the adversarial sequence charge action `0`. -/
+/-- In the positive even rounds the loss sequence `adversarialLoss` charges `(1, 0)`: loss `1` to
+action `0` only. -/
 theorem adversarialLoss_even (k : ℕ) : adversarialLoss (2 * k + 2) = ![1, 0] := by
   have : (2 * k + 2) % 2 = 0 := by omega
   simp [adversarialLoss, this]
 
-/-- The adversarial losses lie in `[0, 1]`. -/
+/-- Every loss of the sequence `adversarialLoss` lies in `[0, 1]`. -/
 theorem adversarialLoss_mem_Icc (t : ℕ) (i : Fin 2) : adversarialLoss t i ∈ Set.Icc 0 1 := by
   unfold adversarialLoss
   split_ifs <;> fin_cases i <;> norm_num
 
-/-- Closed form of the cumulative losses at odd and even times. -/
+/-- **Cumulative losses of `adversarialLoss`.** For every `k`, the cumulative losses of actions
+`0` and `1` before round `2 k + 1` are `k + 1/2` and `k`, and before round `2 k + 2` they are
+`k + 1/2` and `k + 1`. -/
 theorem cumLoss_adversarialLoss (k : ℕ) :
     (cumLoss adversarialLoss (2 * k + 1) 0 = k + 1 / 2 ∧
       cumLoss adversarialLoss (2 * k + 1) 1 = k) ∧
@@ -283,8 +289,9 @@ theorem cumLoss_adversarialLoss (k : ℕ) :
     · rw [hodd, e1]; simp
     · rw [hodd, e2]; simp
 
-/-- Every FTL player against `adversarialLoss` plays action `1` at odd times and `0` at positive
-even times: the leaders after the first round are strict, so tie-breaking is irrelevant. -/
+/-- On the two-action loss sequence `adversarialLoss` = `(1/2, 0), (0, 1), (1, 0), (0, 1), …`, every
+FTL player plays action `1` at odd times and `0` at positive even times: the leaders after the first
+round are strict, so tie-breaking is irrelevant. -/
 theorem IsFTL.adversarialLoss_play {a : ℕ → Fin 2} (ha : IsFTL adversarialLoss a) (k : ℕ) :
     a (2 * k + 1) = 1 ∧ a (2 * k + 2) = 0 := by
   obtain ⟨⟨h0, h1⟩, h0', h1'⟩ := cumLoss_adversarialLoss k
@@ -300,7 +307,8 @@ theorem IsFTL.adversarialLoss_play {a : ℕ → Fin 2} (ha : IsFTL adversarialLo
     rw [ha1, h0', h1'] at this
     linarith
 
-/-- Every FTL player loses `1` in every round after the first. -/
+/-- On the two-action loss sequence `adversarialLoss` = `(1/2, 0), (0, 1), (1, 0), (0, 1), …`, every
+FTL player loses `1` in every round after the first. -/
 theorem IsFTL.adversarialLoss_loss_eq_one {a : ℕ → Fin 2} (ha : IsFTL adversarialLoss a)
     {t : ℕ} (ht : 0 < t) : adversarialLoss t (a t) = 1 := by
   obtain ⟨k, rfl | rfl⟩ : ∃ k, t = 2 * k + 1 ∨ t = 2 * k + 2 := by
@@ -312,7 +320,8 @@ theorem IsFTL.adversarialLoss_loss_eq_one {a : ℕ → Fin 2} (ha : IsFTL advers
   · rw [(ha.adversarialLoss_play k).2, adversarialLoss_even]
     simp
 
-/-- Every FTL player loses at least `T - 1` in the first `T` rounds. -/
+/-- On the two-action loss sequence `adversarialLoss` = `(1/2, 0), (0, 1), (1, 0), (0, 1), …`, every
+FTL player loses at least `T - 1` in the first `T` rounds. -/
 theorem IsFTL.adversarialLoss_algLoss_ge {a : ℕ → Fin 2} (ha : IsFTL adversarialLoss a)
     (T : ℕ) : (T : ℝ) - 1 ≤ algLoss adversarialLoss a T := by
   induction T with
@@ -325,7 +334,8 @@ theorem IsFTL.adversarialLoss_algLoss_ge {a : ℕ → Fin 2} (ha : IsFTL adversa
       push_cast
       linarith
 
-/-- The fixed action `1` loses at most `T / 2` in the first `T` rounds. -/
+/-- On the two-action loss sequence `adversarialLoss` = `(1/2, 0), (0, 1), (1, 0), (0, 1), …`, the
+fixed action `1` loses at most `T / 2` in the first `T` rounds. -/
 theorem cumLoss_adversarialLoss_one_le (T : ℕ) :
     cumLoss adversarialLoss T 1 ≤ (T : ℝ) / 2 := by
   rcases Nat.even_or_odd' T with ⟨k, rfl | rfl⟩
@@ -338,9 +348,10 @@ theorem cumLoss_adversarialLoss_one_le (T : ℕ) :
     push_cast
     linarith
 
-/-- **FTL has linear regret against a bounded adversary.** On the losses `adversarialLoss`, all in
-`[0, 1]`, every FTL player, with any tie-breaking, has external regret at least `T / 2 - 1` after
-`T` rounds against the fixed action `1`. -/
+/-- **FTL has linear regret against a bounded adversary.** On the two-action loss sequence
+`adversarialLoss` = `(1/2, 0), (0, 1), (1, 0), (0, 1), …`, all in `[0, 1]`, every FTL player, with
+any tie-breaking, has external regret at least `T / 2 - 1` after `T` rounds against the fixed action
+`1`. -/
 theorem IsFTL.adversarialLoss_regret_ge {a : ℕ → Fin 2} (ha : IsFTL adversarialLoss a) (T : ℕ) :
     (T : ℝ) / 2 - 1 ≤ regret adversarialLoss a T 1 := by
   have := ha.adversarialLoss_algLoss_ge T
