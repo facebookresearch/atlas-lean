@@ -44,10 +44,10 @@ better than some measurable neighbourhood of `w`; and `J : V → ℝ` is an evol
   measurable neighbourhood whose presence tends to `0`.
 * `IsEvolutionaryFitness.tendsto_measure_zero`: if moreover `V` is compact, the presence of every
   set whose closure contains no global maximiser of the fitness tends to `0`.
-* `strategyBetter_of_density_ratio`: for presences `μ t = μstar.withDensity (η t)`, if the ratio
-  `η t w' / η t v'` tends to `0` uniformly for `v'` in a measurable neighbourhood `Ov` of `v` with
-  `μstar Ov ≠ 0` and `w'` in a neighbourhood of `w`, and `μstar` is finite on some neighbourhood
-  of `w`, then `v` is better than `w`.
+* `strategyBetter_of_density_ratio`: on a space whose open sets are measurable, for presences
+  `μ t = μstar.withDensity (η t)`, if the ratio `η t w' / η t v'` tends to `0` uniformly for `v'`
+  in a measurable neighbourhood `Ov` of `v` with `μstar Ov ≠ 0` and `w'` in a neighbourhood of
+  `w`, and `μstar` is finite on some neighbourhood of `w`, then `v` is better than `w`.
 
 ## Implementation notes
 
@@ -385,12 +385,13 @@ theorem IsEvolutionaryFitness.tendsto_measure_zero [CompactSpace V] {J : V → �
 variable [OpensMeasurableSpace V]
 
 /-- **Density-ratio criterion for the ranking of strategies.** Let `μ t = μstar.withDensity (η t)`
-for a fixed measure `μstar` on a topological space `V` of strategies and densities
-`η t : V → ℝ≥0∞`. Let `Ov` be a measurable neighbourhood of `v` with `μstar Ov ≠ 0` and `Ow` a
-neighbourhood of `w`, and let `μstar` be finite on some neighbourhood of `w`. If `η t w' / η t v'`
-tends to `0` as `t → ∞` uniformly in `v' ∈ Ov` and `w' ∈ Ow` (for every `ε > 0`, eventually along
-`atTop` `η t w' / η t v' < ε` for all such `v'` and `w'`, the quotient taken in `ℝ≥0∞`, where
-`a / 0 = ∞` for `a ≠ 0`, `0 / 0 = 0` and `a / ∞ = 0`), then the strategy `v` is better than `w`.
+for a fixed measure `μstar` on a topological space `V` of strategies whose open sets are
+measurable, and densities `η t : V → ℝ≥0∞`. Let `Ov` be a measurable neighbourhood of `v` with
+`μstar Ov ≠ 0` and `Ow` a neighbourhood of `w`, and let `μstar` be finite on some neighbourhood of
+`w`. If `η t w' / η t v'` tends to `0` as `t → ∞` uniformly in `v' ∈ Ov` and `w' ∈ Ow` (for every
+`ε > 0`, eventually along `atTop` `η t w' / η t v' < ε` for all such `v'` and `w'`, the quotient
+taken in `ℝ≥0∞`, where `a / 0 = ∞` for `a ≠ 0`, `0 / 0 = 0` and `a / ∞ = 0`), then the strategy
+`v` is better than `w`.
 
 Source: O. Kuzenkov and A. Morozov, Bull. Math. Biol. 81 (2019), 4675–4700, Theorem 1 and its
 proof in Appendix A, which gets `μstar Ov ≠ 0` from the standing assumption of Definition 4 and
