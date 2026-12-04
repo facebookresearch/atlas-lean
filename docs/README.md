@@ -37,6 +37,8 @@ into detail.
 
 ## Records and guides
 
+- [Matching markets](teaching/matching-markets.md): a semester on blocking pairs, deferred acceptance, housing trades and contracts, with a reproducible capstone.
+
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
 - [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
 
