@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Probability.Independence.Basic
+public import MathlibExt.Analysis.InnerProductSpace.DirichletSpectrum
 public import MathlibExt.Probability.Process.PoissonPointProcess
 
 /-!
@@ -48,17 +49,18 @@ behind the limit laws. The six limit theorems of the source are stated in
   `waitingTime`, `firstMutationDistance`: `σ_k` and `D_{i,j}` of a sample.
 * `MuchLess`, `MuchGreater`, `AsympLE`, `AsympIncreasing`: the asymptotic relations `≪`, `≫`,
   `≲` and the standing assumption `μ_1 ≲ μ_2 ≲ ⋯`.
-* `beta`, `kappa`, `ballVolume`: the time scales `β_k`, `κ_j` and the unit-ball volume `γ_d`;
-  `fillingThreshold`, `sweepThreshold`, `nucleationThreshold`, `nucleationSet`: the thresholds
-  that separate the regimes.
+* `beta`, `kappa`: the time scales `β_k`, `κ_j`; `fillingThreshold`, `sweepThreshold`,
+  `nucleationThreshold`, `nucleationSet`: the thresholds that separate the regimes.
 * `volumeApprox`: the deterministic volumes `v_j(t)`; `nucleationLimit`, `radiusCDF`: the limit
-  laws of the waiting time and of the distance between mutations.
+  laws of the waiting time and of the distance between mutations. All three use the volume `γ_d`
+  of the open unit ball of `ℝᵈ`, which is `EuclideanLaplacian.unitBallVolume d`.
 
 ## Main results
 
-* `torusDist_eq`, `isGreatest_torusDist`: the distance formula and the maximal distance
-  `√d L / 2`; `typeAtLeast_eq_cube`: a type-`k` mutation fills the torus within time
-  `√d L / (2 α)`; `typeAtLeast_succ_subset`, `typeAtLeast_mono`, `firstTime_le_firstTime_succ`.
+* `torusDist_eq`, `isGreatest_torusDist`, `torusDist_zero_half`: the distance formula and the
+  maximal distance `√d L / 2`, attained by the sites `0` and `(L/2, …, L/2)`;
+  `typeAtLeast_eq_cube`: a type-`k` mutation fills the torus within time `√d L / (2 α)`;
+  `typeAtLeast_succ_subset`, `typeAtLeast_mono`, `firstTime_le_firstTime_succ`.
 * `muchLess_nucleationThreshold_iff` (Lemma 2 of the source) and `mem_nucleationSet_of_le`
   (equation (8)).
 * `volumeApprox_eq`: the closed form of `v_j`; `exp_neg_integral_beta`: the nucleation exponent
@@ -79,6 +81,7 @@ behind the limit laws. The six limit theorems of the source are stated in
 
 open MeasureTheory ProbabilityTheory Filter Set Topology
 open scoped ENNReal NNReal Nat
+open EuclideanLaplacian (unitBallVolume)
 
 namespace Domains.Biology.CancerGenomics.SpatialMutationModel
 
@@ -129,28 +132,40 @@ theorem torusDist_triangle (L : ℝ) (x y z : Fin d → ℝ) :
     torusDist L x z ≤ torusDist L x y + torusDist L y z :=
   dist_triangle _ _ _
 
+/- `√(∑ᵢ (L/2)²) = √d L / 2`, the sum over `d` coordinates. -/
+private theorem sqrt_sum_half_sq {L : ℝ} (hL : 0 < L) :
+    √(∑ _i : Fin d, (L / 2) ^ 2) = √d * L / 2 := by
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq (by positivity)]
+  ring
+
+/-- **Torus distance from `0` to `(L/2, …, L/2)`.** For `L > 0`, the sites `0` and
+`(L/2, …, L/2)` are at torus distance `√d L / 2`.
+
+Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
+J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 3, equation (12). -/
+theorem torusDist_zero_half {L : ℝ} (hL : 0 < L) :
+    torusDist L 0 (fun _ : Fin d => L / 2) = √d * L / 2 := by
+  rw [torusDist_eq, ← sqrt_sum_half_sq hL]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Pi.zero_apply, zero_sub, AddCircle.coe_neg, norm_neg, AddCircle.norm_half_period_eq,
+    abs_of_pos hL]
+
 /-- **Maximal distance on the torus** (equation (12) of the source). For `L > 0`, every two sites
-of the cube `[0, L)ᵈ` are at torus distance at most `√d L / 2`, and the sites `0` and
-`(L/2, …, L/2)` are at exactly this distance.
+of the cube `[0, L)ᵈ` are at torus distance at most `√d L / 2`, and two sites of the cube are at
+exactly this distance.
 
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 3, equation (12). -/
 theorem isGreatest_torusDist {L : ℝ} (hL : 0 < L) :
     IsGreatest {r | ∃ x ∈ cube d L, ∃ y ∈ cube d L, torusDist L x y = r} (√d * L / 2) := by
-  have hsum : √(∑ _i : Fin d, (L / 2) ^ 2) = √d * L / 2 := by
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq (by positivity)]
-    ring
   constructor
   · refine ⟨0, fun i _ => ⟨le_rfl, hL⟩, fun _ => L / 2,
       fun i _ => ⟨by positivity, by linarith⟩, ?_⟩
-    rw [torusDist_eq, ← hsum]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Pi.zero_apply, zero_sub, AddCircle.coe_neg, norm_neg, AddCircle.norm_half_period_eq,
-      abs_of_pos hL]
+    exact torusDist_zero_half hL
   · rintro r ⟨x, -, y, -, rfl⟩
-    rw [torusDist_eq, ← hsum]
+    rw [torusDist_eq, ← sqrt_sum_half_sq hL]
     refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ => ?_)
     have h := AddCircle.norm_le_half_period L (x := ((x i - y i : ℝ) : AddCircle L)) hL.ne'
     rw [abs_of_pos hL] at h
@@ -400,14 +415,6 @@ J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 2, equat
 noncomputable def kappa (d : ℕ) (α : ℕ → ℝ) (μ : ℕ → ℕ → ℝ) (j N : ℕ) : ℝ :=
   (μ N j * α N ^ d) ^ (-1 / ((d : ℝ) + 1))
 
-/-- **Volume of the unit ball** `γ_d`: the Lebesgue measure of the open unit ball of `ℝᵈ`
-(`EuclideanSpace ℝ (Fin d)`).
-
-Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
-J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 2. -/
-noncomputable def ballVolume (d : ℕ) : ℝ :=
-  (volume (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal
-
 /-- **Torus-filling threshold** `α / N^{(d+1)/d}` (real power).
 
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
@@ -438,41 +445,47 @@ def nucleationSet (d : ℕ) (α : ℕ → ℝ) (μ : ℕ → ℕ → ℝ) : Set 
   {j | 2 ≤ j ∧ MuchLess (fun N => μ N j) (nucleationThreshold d α μ (j - 1))}
 
 /-- **Nucleation tail function.** `exp(-γ_d^{k-1} (d!)^{k-1} t^{(k-1)d+k} / ((k-1)d+k)!)`, the
-right-hand side of Theorems 3 and 4 of the source.
+right-hand side of Theorems 3 and 4 of the source, where `γ_d` is the volume
+`EuclideanLaplacian.unitBallVolume d` of the open unit ball of `ℝᵈ`.
 
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Theorem 3. -/
 noncomputable def nucleationLimit (d k : ℕ) (t : ℝ) : ℝ :=
-  Real.exp (-(ballVolume d ^ (k - 1) * (d ! : ℝ) ^ (k - 1) / (((k - 1) * d + k)! : ℝ) *
+  Real.exp (-(unitBallVolume d ^ (k - 1) * (d ! : ℝ) ^ (k - 1) / (((k - 1) * d + k)! : ℝ) *
     t ^ ((k - 1) * d + k)))
 
 /-- **Radius distribution function.**
 `F_d(s) = ∫_0^∞ γ_d min(t, s)^d exp(-γ_d t^{d+1} / (d+1)) dt` (Bochner integral over `t > 0`),
-the right-hand side of Theorems 5 and 6 of the source.
+the right-hand side of Theorems 5 and 6 of the source, where `γ_d` is the volume
+`EuclideanLaplacian.unitBallVolume d` of the open unit ball of `ℝᵈ`.
 
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Theorem 5. -/
 noncomputable def radiusCDF (d : ℕ) (s : ℝ) : ℝ :=
-  ∫ t in Ioi 0, ballVolume d * min t s ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1)))
+  ∫ t in Ioi 0,
+    unitBallVolume d * min t s ^ d * Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1)))
 
 /-- **Deterministic volume approximations** `v_j(t)` (equation (6) of the source). `v_0(t) = N`
-and `v_{j+1}(t) = ∫_0^t μ_{j+1} v_j(r) γ_d (α (t - r))^d dr` (interval integral).
+and `v_{j+1}(t) = ∫_0^t μ_{j+1} v_j(r) γ_d (α (t - r))^d dr` (interval integral), where `γ_d`
+is the volume `EuclideanLaplacian.unitBallVolume d` of the open unit ball of `ℝᵈ`.
 
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 2.3, equation (6). -/
 noncomputable def volumeApprox (d : ℕ) (N α : ℝ) (μ : ℕ → ℝ) : ℕ → ℝ → ℝ
   | 0, _ => N
   | j + 1, t => ∫ r in (0 : ℝ)..t,
-      μ (j + 1) * volumeApprox d N α μ j r * ballVolume d * (α * (t - r)) ^ d
+      μ (j + 1) * volumeApprox d N α μ j r * unitBallVolume d * (α * (t - r)) ^ d
 
 /-! ### Algebra of the time scales -/
 
-/-- **The unit ball has positive volume.** `0 < γ_d`.
+/-- **The unit ball has positive volume.** `0 < γ_d`, where `γ_d` is the volume
+`EuclideanLaplacian.unitBallVolume d` of the open unit ball of `ℝᵈ`.
 
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 2. -/
-theorem ballVolume_pos (d : ℕ) : 0 < ballVolume d :=
-  ENNReal.toReal_pos (Metric.measure_ball_pos _ _ one_pos).ne' measure_ball_lt_top.ne
+theorem unitBallVolume_pos (d : ℕ) : 0 < unitBallVolume d := by
+  rw [unitBallVolume, measureReal_def]
+  exact ENNReal.toReal_pos (Metric.measure_ball_pos _ _ one_pos).ne' measure_ball_lt_top.ne
 
 private theorem log_beta {α : ℕ → ℝ} {μ : ℕ → ℕ → ℝ} {k N : ℕ}
     (hX : 0 < (N : ℝ) * α N ^ ((k - 1) * d) * ∏ i ∈ Finset.Icc 1 k, μ N i) :
@@ -693,18 +706,18 @@ private theorem integral_pow_mul_sub_pow (a n : ℕ) (t : ℝ) :
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 2.3. -/
 theorem volumeApprox_eq (d : ℕ) (N α : ℝ) (μ : ℕ → ℝ) (j : ℕ) (t : ℝ) :
-    volumeApprox d N α μ j t = ballVolume d ^ j * (d ! : ℝ) ^ j / ((j * (d + 1))! : ℝ) *
+    volumeApprox d N α μ j t = unitBallVolume d ^ j * (d ! : ℝ) ^ j / ((j * (d + 1))! : ℝ) *
       (∏ i ∈ Finset.Icc 1 j, μ i) * N * α ^ (j * d) * t ^ (j * (d + 1)) := by
   induction j generalizing t with
   | zero => simp [volumeApprox]
   | succ j ih =>
     rw [volumeApprox]
     simp_rw [ih]
-    have h : (fun r : ℝ => μ (j + 1) * (ballVolume d ^ j * (d ! : ℝ) ^ j /
+    have h : (fun r : ℝ => μ (j + 1) * (unitBallVolume d ^ j * (d ! : ℝ) ^ j /
         ((j * (d + 1))! : ℝ) * (∏ i ∈ Finset.Icc 1 j, μ i) * N * α ^ (j * d) *
-        r ^ (j * (d + 1))) * ballVolume d * (α * (t - r)) ^ d) =
-        fun r => (μ (j + 1) * (ballVolume d ^ j * (d ! : ℝ) ^ j / ((j * (d + 1))! : ℝ) *
-          (∏ i ∈ Finset.Icc 1 j, μ i) * N * α ^ (j * d)) * ballVolume d * α ^ d) *
+        r ^ (j * (d + 1))) * unitBallVolume d * (α * (t - r)) ^ d) =
+        fun r => (μ (j + 1) * (unitBallVolume d ^ j * (d ! : ℝ) ^ j / ((j * (d + 1))! : ℝ) *
+          (∏ i ∈ Finset.Icc 1 j, μ i) * N * α ^ (j * d)) * unitBallVolume d * α ^ d) *
           (r ^ (j * (d + 1)) * (t - r) ^ d) := by
       funext r; rw [mul_pow]; ring
     rw [h, intervalIntegral.integral_const_mul, integral_pow_mul_sub_pow,
@@ -726,14 +739,14 @@ J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 2.3. -/
 theorem integral_rate_mul_volumeApprox (d : ℕ) (N α : ℝ) (μ : ℕ → ℝ) {k : ℕ} (hk : 1 ≤ k)
     (t : ℝ) :
     ∫ r in (0 : ℝ)..t, μ k * volumeApprox d N α μ (k - 1) r =
-      ballVolume d ^ (k - 1) * (d ! : ℝ) ^ (k - 1) / (((k - 1) * d + k)! : ℝ) *
+      unitBallVolume d ^ (k - 1) * (d ! : ℝ) ^ (k - 1) / (((k - 1) * d + k)! : ℝ) *
         (∏ i ∈ Finset.Icc 1 k, μ i) * N * α ^ ((k - 1) * d) * t ^ ((k - 1) * d + k) := by
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   simp only [show m + 1 - 1 = m by omega]
   simp_rw [volumeApprox_eq]
-  have h : (fun r : ℝ => μ (m + 1) * (ballVolume d ^ m * (d ! : ℝ) ^ m / ((m * (d + 1))! : ℝ) *
+  have h : (fun r : ℝ => μ (m + 1) * (unitBallVolume d ^ m * (d ! : ℝ) ^ m / ((m * (d + 1))! : ℝ) *
       (∏ i ∈ Finset.Icc 1 m, μ i) * N * α ^ (m * d) * r ^ (m * (d + 1)))) =
-      fun r => (μ (m + 1) * (ballVolume d ^ m * (d ! : ℝ) ^ m / ((m * (d + 1))! : ℝ) *
+      fun r => (μ (m + 1) * (unitBallVolume d ^ m * (d ! : ℝ) ^ m / ((m * (d + 1))! : ℝ) *
         (∏ i ∈ Finset.Icc 1 m, μ i) * N * α ^ (m * d))) * r ^ (m * (d + 1)) := by
     funext r; ring
   rw [h, intervalIntegral.integral_const_mul, integral_pow,
@@ -780,10 +793,10 @@ theorem exp_neg_integral_beta {α : ℕ → ℝ} {μ : ℕ → ℕ → ℝ} {N :
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 2.2, equation (4). -/
 theorem integral_ballRate (d : ℕ) (μ α t : ℝ) :
-    ∫ r in (0 : ℝ)..t, μ * ballVolume d * (α * r) ^ d =
-      ballVolume d / (d + 1) * μ * α ^ d * t ^ (d + 1) := by
-  have h : (fun r : ℝ => μ * ballVolume d * (α * r) ^ d) =
-      fun r => (μ * ballVolume d * α ^ d) * r ^ d := by
+    ∫ r in (0 : ℝ)..t, μ * unitBallVolume d * (α * r) ^ d =
+      unitBallVolume d / (d + 1) * μ * α ^ d * t ^ (d + 1) := by
+  have h : (fun r : ℝ => μ * unitBallVolume d * (α * r) ^ d) =
+      fun r => (μ * unitBallVolume d * α ^ d) * r ^ d := by
     funext r; rw [mul_pow]; ring
   rw [h, intervalIntegral.integral_const_mul, integral_pow, zero_pow (Nat.succ_ne_zero d),
     sub_zero]
@@ -796,8 +809,8 @@ Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing m
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 2.5. -/
 theorem integral_ballRate_kappa {α : ℕ → ℝ} {μ : ℕ → ℕ → ℝ} {j N : ℕ} (hμ : 0 < μ N j)
     (hα : 0 < α N) (s : ℝ) :
-    ∫ r in (0 : ℝ)..(kappa d α μ j N * s), μ N j * ballVolume d * (α N * r) ^ d =
-      ballVolume d / (d + 1) * s ^ (d + 1) := by
+    ∫ r in (0 : ℝ)..(kappa d α μ j N * s), μ N j * unitBallVolume d * (α N * r) ^ d =
+      unitBallVolume d / (d + 1) * s ^ (d + 1) := by
   rw [integral_ballRate, mul_pow]
   have hc : 0 < μ N j * α N ^ d := by positivity
   have hk : kappa d α μ j N ^ (d + 1) = (μ N j * α N ^ d)⁻¹ := by
@@ -810,11 +823,11 @@ theorem integral_ballRate_kappa {α : ℕ → ℝ} {μ : ℕ → ℕ → ℝ} {j
 /-! ### The limit law of the distance between mutations -/
 
 private theorem hasDerivAt_radius (d : ℕ) (t : ℝ) :
-    HasDerivAt (fun t : ℝ => -Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))))
-      (ballVolume d * t ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1)))) t := by
-  have hg : HasDerivAt (fun t : ℝ => -(ballVolume d * t ^ (d + 1) / (d + 1)))
-      (-(ballVolume d * t ^ d)) t := by
-    have := (((hasDerivAt_pow (d + 1) t).const_mul (ballVolume d)).div_const
+    HasDerivAt (fun t : ℝ => -Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))))
+      (unitBallVolume d * t ^ d * Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1)))) t := by
+  have hg : HasDerivAt (fun t : ℝ => -(unitBallVolume d * t ^ (d + 1) / (d + 1)))
+      (-(unitBallVolume d * t ^ d)) t := by
+    have := (((hasDerivAt_pow (d + 1) t).const_mul (unitBallVolume d)).div_const
       ((d : ℝ) + 1)).neg
     refine this.congr_deriv ?_
     simp only [Nat.add_sub_cancel]
@@ -825,21 +838,21 @@ private theorem hasDerivAt_radius (d : ℕ) (t : ℝ) :
   ring
 
 private theorem tendsto_radius (d : ℕ) :
-    Tendsto (fun t : ℝ => -Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1)))) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun t : ℝ => ballVolume d * t ^ (d + 1) / (d + 1)) atTop atTop := by
-    have := (tendsto_pow_atTop (Nat.succ_ne_zero d)).const_mul_atTop (ballVolume_pos d)
+    Tendsto (fun t : ℝ => -Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1)))) atTop (𝓝 0) := by
+  have h1 : Tendsto (fun t : ℝ => unitBallVolume d * t ^ (d + 1) / (d + 1)) atTop atTop := by
+    have := (tendsto_pow_atTop (Nat.succ_ne_zero d)).const_mul_atTop (unitBallVolume_pos d)
     exact this.atTop_div_const (by positivity)
   have := (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).neg
   simpa using this
 
 private theorem radiusDensity_nonneg (d : ℕ) {t : ℝ} (ht : 0 ≤ t) :
-    0 ≤ ballVolume d * t ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) := by
-  have := ballVolume_pos d
+    0 ≤ unitBallVolume d * t ^ d * Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))) := by
+  have := unitBallVolume_pos d
   positivity
 
 private theorem integrableOn_radiusDensity (d : ℕ) :
-    IntegrableOn (fun t : ℝ => ballVolume d * t ^ d *
-      Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1)))) (Ioi 0) :=
+    IntegrableOn (fun t : ℝ => unitBallVolume d * t ^ d *
+      Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1)))) (Ioi 0) :=
   integrableOn_Ioi_deriv_of_nonneg (by fun_prop) (fun t _ => hasDerivAt_radius d t)
     (fun t ht => radiusDensity_nonneg d (le_of_lt ht)) (tendsto_radius d)
 
@@ -849,8 +862,8 @@ private theorem integrableOn_radiusDensity (d : ℕ) :
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 2.5. -/
 theorem integral_radiusDensity (d : ℕ) :
-    ∫ t in Ioi 0, ballVolume d * t ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) =
-      1 := by
+    ∫ t in Ioi 0, unitBallVolume d * t ^ d *
+      Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))) = 1 := by
   rw [integral_Ioi_of_hasDerivAt_of_tendsto (by fun_prop) (fun t _ => hasDerivAt_radius d t)
     (integrableOn_radiusDensity d) (tendsto_radius d)]
   simp [zero_pow (Nat.succ_ne_zero d)]
@@ -869,7 +882,7 @@ theorem tendsto_radiusCDF_atTop (d : ℕ) : Tendsto (radiusCDF d) atTop (𝓝 1)
     refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
     have ht' : 0 ≤ t := le_of_lt ht
     have hmin : 0 ≤ min t s := le_min ht' hs
-    have := ballVolume_pos d
+    have := unitBallVolume_pos d
     rw [Real.norm_of_nonneg (by positivity)]
     gcongr
     exact min_le_left _ _
