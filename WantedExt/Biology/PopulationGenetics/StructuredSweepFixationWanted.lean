@@ -145,8 +145,8 @@ theorem_wanted conditionedSolution_unique {Ω₁ Ω₂ : Type*} {m₁ : Measurab
 /-- **Existence of the solution with founder in colony `ι`** (Theorem 1 b)). Let `b` and `ρ`
 form a migration model, let `α > 0` and `μ > 0`, and let `ι` be a colony. Then there are a
 probability space, a filtration and a process on it that is an entrance law from `0` for (2.5)
-and the limit, in finite-dimensional distributions, of solutions of (2.5) started at `ε e_ι` as
-`ε → 0⁺` (`IsFounderSolution`).
+and the limit, in finite-dimensional distributions, of solutions of (2.5) started at `ε e_ι` for
+`0 < ε ≤ 1` as `ε → 0⁺` (`IsFounderSolution`).
 
 Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
 allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769,
