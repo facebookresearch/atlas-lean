@@ -38,27 +38,31 @@ comparison per weight, and then runs `positivePowerAt` on the list that the capp
 
 ## Bit model
 
-Numbers are natural numbers in binary; `Nat.size m` is the bit length of `m`. Every counted event
-is assigned a fixed charge, by the group it belongs to:
+Numbers are natural numbers in binary; `Nat.size m` is the bit length of `m`, with the convention
+`Nat.size 0 = 0` (a width, not the length of a written numeral). Every counted event is assigned a
+charge according to its group:
 
-* a capping comparison of `wⱼ` with `q` is assigned `size wⱼ + size q`;
-* a countdown step of the removal of position `i` is assigned `size n`; the counters it tests have
-  values at most `i < n` (for a valid position `i`);
+* a capping comparison of `wⱼ` with `q` is assigned its operands' widths `size wⱼ + size q`, so
+  this charge depends on the weight compared;
+* a countdown step of the removal of position `i` is assigned the fixed width `size n`; the counters
+  it tests have values at most `i < n` (for a valid position `i`);
 * every counted event of the subset-sum phase, and the final addition and comparison, is assigned
-  `size (2 q)`. This includes the subset-sum phase's initial and phase assignment events, which
-  neither compare nor add numbers. For the events that do compare or add, `capped_operands_lt`
-  (for `q > 0`) shows that their operands are below `2 q`, which is what justifies this width.
+  the fixed width `size (2 q)`. This includes the subset-sum phase's initial and phase assignment
+  events, which neither compare nor add numbers. For the events that do compare or add,
+  `capped_operands_lt` (for `q > 0`) shows that their operands are below `2 q`, which is what
+  justifies this width.
 
-Following a list cell, reading an entry, allocating a cell and the address arithmetic behind
-them are not charged, nor is anything outside the counted events, and the charge of an event does
-not depend on its actual operands. The total `bitCharge` is at
-most
+In the countdown and subset-sum groups the charge per event is this fixed width, whatever the
+event's actual operands; only the number of events depends on the input. Following a list cell,
+reading an entry, allocating a cell and the address arithmetic behind them are not charged, nor is
+anything outside the counted events. The total `bitCharge` is at most
 
 `∑ⱼ size wⱼ + n · size q + n · size n + (n + 3 + (7 n + 1) q) · size (2 q)`  (`bitCharge_le`).
 
 This is a bound on charges in a stated model, composed from the proved event counts and the
 proved operand bound, not a Turing-machine running time. It is still pseudo-polynomial: the
-factor `q` is the value of the quota, exponential in its bit length
+factor `q` is the value of the quota, which can be as large as `2 ^ size q`; on the powers-of-two
+family the underlying procedure makes at least `2 ^ k - 1` counted events
 (`positivePower_time_ge_powers_of_two`). The countdown counters need their own `size n` charge:
 for `q = 1` and `n = 5` the counter `4` is not below `2 q`.
 -/
