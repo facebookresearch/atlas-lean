@@ -124,14 +124,6 @@ theorem isBounded_outerTriRegion (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
   refine ⟨5 * S + 2 * δ, fun p hp => ?_⟩
   obtain ⟨hc1, hc2, hc3⟩ := hp
   have hS6 : (0:ℝ) < 6 * S := by linarith
-  have hpos : (0:ℝ) < 6 * S + 2 * δ := by linarith
-  have hsum : (6 * S + 2 * δ) * p 1 ≤ (6 * S + 2 * δ) * (4 * S) := by
-    linarith [hc2, hc3]
-  have h1hi : p 1 ≤ 4 * S := le_of_mul_le_mul_left hsum hpos
-  have hSd : (0:ℝ) ≤ (6 * S + δ) * (p 1 + 2 * S) :=
-    mul_nonneg (by linarith) (by linarith)
-  have h2' : (6 * S) * p 0 ≤ (6 * S) * (3 * S) := by linarith [hc2, hSd]
-  have h0hi : p 0 ≤ 3 * S := le_of_mul_le_mul_left h2' hS6
   have hSd2 : (0:ℝ) ≤ δ * (p 1 + 2 * S) :=
     mul_nonneg (le_of_lt hδ) (by linarith)
   have h3' : (6 * S) * (-3 * S - 2 * δ) ≤ (6 * S) * p 0 := by
@@ -367,7 +359,6 @@ private theorem seg_triCD_triDA_inter (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
       linarith [e1]
     have e1'' : 4 * c - 2 * d + 2 * a - 4 * b = 0 :=
       mul_left_cancel₀ (ne_of_gt hS) e1'
-    have hbd : b + d = 1 := by linarith [e1'', hab, hcd]
     have ha : a = d := by linarith
     have hc : c = b := by linarith
     rw [ha, hc] at e0
@@ -435,7 +426,6 @@ private theorem seg_mem_AC_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
       have hprod : (0:ℝ) ≤ (36 * S ^ 2 + 12 * S * δ) * a :=
         mul_nonneg hpos2 ha
       linarith [h0S, h1S, habS2, habSd, hprod]
-    have h0Sn := congrArg (fun x : ℝ => (-6 * S) * x) h0
     have h1Sd := congrArg (fun x : ℝ => δ * x) h1
     have hle3 : -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ := by
       have hprod : (0:ℝ) ≤ (36 * S ^ 2 + 12 * S * δ) * b :=
@@ -493,7 +483,6 @@ private theorem seg_mem_CD_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
         = 1 * (6 * S ^ 2 - 2 * S * δ) := by rw [hab]
     have heq : 6 * S * p 0 + (6 * S + δ) * p 1 = 6 * S ^ 2 - 2 * S * δ := by
       linarith [h0S, h1S, habR]
-    have h0Sn := congrArg (fun x : ℝ => (-6 * S) * x) h0
     have h1Sd := congrArg (fun x : ℝ => δ * x) h1
     have habR3 : (a + b) * (18 * S ^ 2 + 10 * S * δ)
         = 1 * (18 * S ^ 2 + 10 * S * δ) := by rw [hab]
@@ -557,7 +546,6 @@ private theorem seg_mem_DA_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
       have hprod : (0:ℝ) ≤ (36 * S ^ 2 + 12 * S * δ) * b :=
         mul_nonneg hpos2 hb
       linarith [h0S, h1S, habR, hprod]
-    have h0Sn := congrArg (fun x : ℝ => (-6 * S) * x) h0
     have h1Sd := congrArg (fun x : ℝ => δ * x) h1
     have habR3 : (a + b) * (18 * S ^ 2 + 10 * S * δ)
         = 1 * (18 * S ^ 2 + 10 * S * δ) := by rw [hab]
