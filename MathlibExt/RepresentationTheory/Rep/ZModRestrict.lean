@@ -11,9 +11,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.RepresentationTheory.Rep.Basic
-public import MathlibExt.RepresentationTheory.TorsionModP
+public import MathlibExt.RepresentationTheory.Rep.ToZMod
 
 /-!
 # Integral scalar restriction of residue-ring representations
@@ -68,7 +67,7 @@ For g∈G and x in the coefficient carrier, the action satisfies
 theorem zmodRestrictInt_action (n : ℕ) (A : Rep.{v} (ZMod n) G)
     (g : G) (x : zmodRestrictInt n A) :
     (zmodRestrictInt n A).ρ g x = A.ρ g x := by
-  letI : Module (ZMod 0) A := (show Module ℤ A from inferInstance)
+  let _ : Module (ZMod 0) A := (show Module ℤ A from inferInstance)
   exact Rep.toZMod_apply 0 A.ρ g x
 
 /-- Let n∈ℕ, G a group in universe u and A a ZMod n-representation

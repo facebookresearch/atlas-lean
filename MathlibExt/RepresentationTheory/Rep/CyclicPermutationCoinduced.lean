@@ -121,7 +121,6 @@ noncomputable def cyclicPermutationCoinducedLinearEquiv
     change F.1 ((h : G) * s) = A.ρ h (F.1 s) at hF
     change A.ρ g (A.ρ s⁻¹ (F.1 s)) = F.1 g
     rw [← mul_apply_eq_comp, ← map_mul]
-    change A.ρ (g * s⁻¹) (F.1 s) = F.1 g
     rw [← show (h : G) = g * s⁻¹ from rfl, ← hF, hgs]
 
 /-- Let k be a commutative ring and G a group in universe u,
