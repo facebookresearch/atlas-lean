@@ -21,9 +21,9 @@ public import CSLibExt.Algorithms.Lean.MDP.BellmanConsistentDistributionShift
   masses then exhibit both conventions: the ratio `0 / 0` at `false` gives `0`, and a positive
   numerator over a zero denominator gives `⊤`.
 * The linear class cannot be dropped from `bellmanConsistentDistributionShift_le_of_linear`:
-  `coinMDP` is linear in the constant feature `1`, the feature covariance under every `μ` is the
-  identity of size one, with eigenvalue `1`, and `‖φ‖² = 1`, so for a linear class the
-  coefficient is at most `1`. Yet for the class `{bump}`, which is not linear, and the data
+  `coinMDP` is linear in the constant feature `1`, the feature covariance `weightedGram` under
+  every `μ` is the identity of size one, with spectrum `{1}`, and `‖φ‖² = 1`, so for a linear
+  class the coefficient is at most `1`. Yet for the class `{bump}`, which is not linear, and the data
   distribution `μ` at `false`, the coefficient at the normalized discounted occupancy of the
   policy from `false` is `⊤`.
 -/
@@ -33,6 +33,7 @@ public import CSLibExt.Algorithms.Lean.MDP.BellmanConsistentDistributionShift
 namespace Cslib.Algorithms.Lean.MarkovDecision.Simplex.BellmanConsistentDistributionShiftTest
 
 open Cslib.Algorithms.Lean.MarkovDecision Cslib.Algorithms.Lean.MarkovDecision.Simplex
+open MathlibExt.Probability.Statistics.GLM.IRLS
 open scoped ENNReal
 open Matrix
 
@@ -117,19 +118,25 @@ theorem coinMDP_reward (s : Bool) (a : Unit) : coinMDP.reward s a = oneFeature s
 theorem oneFeature_dotProduct (s : Bool) (a : Unit) : oneFeature s a ⬝ᵥ oneFeature s a ≤ 1 := by
   simp [oneFeature, dotProduct]
 
--- Every eigenvalue of the feature covariance is `1`: it is the trace of the `1 × 1` matrix.
-theorem eigenvalues_featureCovariance_oneFeature (μ : PMF (Bool × Unit)) (i : Fin 1) :
-    1 ≤ (isHermitian_featureCovariance oneFeature μ).eigenvalues i := by
-  have htr := (isHermitian_featureCovariance oneFeature μ).trace_eq_sum_eigenvalues
+-- The feature covariance under every `μ` is the `1 × 1` identity, whose spectrum is `{1}`.
+theorem weightedGram_oneFeature (μ : PMF (Bool × Unit)) :
+    weightedGram (Matrix.of fun (p : Bool × Unit) (i : Fin 1) => oneFeature p.1 p.2 i)
+      (fun p => (μ p).toReal) = 1 := by
   have hsum : ∑ p : Bool × Unit, (μ p).toReal = 1 := by
     rw [← ENNReal.toReal_sum fun p _ => μ.apply_ne_top p,
       ← tsum_fintype (L := .unconditional _), μ.tsum_coe, ENNReal.toReal_one]
-  have hone : (featureCovariance oneFeature μ).trace = 1 := by
-    simp only [featureCovariance, trace_sum, trace_smul, smul_eq_mul]
-    simp [trace, oneFeature, hsum]
-  rw [hone, Fin.sum_univ_one] at htr
-  rw [Subsingleton.elim i 0]
-  exact le_of_eq (by simpa using htr)
+  ext i j
+  rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
+  simp only [weightedGram, Matrix.mul_apply, transpose_apply, Matrix.of_apply, oneFeature,
+    diagonal_apply, mul_ite, mul_zero]
+  simpa using hsum
+
+theorem spectrum_weightedGram_oneFeature (μ : PMF (Bool × Unit)) :
+    ∀ x ∈ spectrum ℝ (weightedGram (Matrix.of fun (p : Bool × Unit) (i : Fin 1) =>
+      oneFeature p.1 p.2 i) fun p => (μ p).toReal), 1 ≤ x := by
+  rw [weightedGram_oneFeature, spectrum.one_eq]
+  intro x hx
+  rw [Set.mem_singleton_iff.mp hx]
 
 /-- The policy's state-action occupancy from `false` charges `(true, ())`. -/
 theorem occupancyPMF_true_ne_zero :
@@ -208,7 +215,7 @@ example (F : Set (Bool × Unit → ℝ)) (hF : F ⊆ Function.uncurry '' linearQ
     (ν μ : PMF (Bool × Unit)) :
     bellmanConsistentDistributionShift coinMDP (1 / 2) ν μ F unitPolicy ≤ ENNReal.ofReal (1 / 1) :=
   bellmanConsistentDistributionShift_le_of_linear oneFeature ![0] (fun _ => ![1 / 2])
-    coinMDP_prob coinMDP_reward hF μ one_pos (eigenvalues_featureCovariance_oneFeature μ)
+    coinMDP_prob coinMDP_reward hF μ one_pos (spectrum_weightedGram_oneFeature μ)
     oneFeature_dotProduct unitPolicy ν
 
 end Cslib.Algorithms.Lean.MarkovDecision.Simplex.BellmanConsistentDistributionShiftTest
