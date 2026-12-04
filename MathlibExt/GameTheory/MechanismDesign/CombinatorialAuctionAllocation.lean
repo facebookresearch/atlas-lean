@@ -23,7 +23,7 @@ disjoint bundles, items may stay unallocated and bidders may get the empty bundl
 reports a valuation `b i : Finset M → ℝ` of its own bundle; no monotonicity or normalization is
 assumed.
 
-*Winner determination* (Blumrosen and Nisan 2007, Definitions 11.2 and 11.4) asks for a feasible
+*Winner determination* (Blumrosen and Nisan 2007, Definition 11.2) asks for a feasible
 allocation maximizing the reported welfare `∑ i, b i (A.bundle i)`. There are finitely many
 feasible allocations and the empty allocation is one of them, so an optimum exists; `allocate b`
 is one, chosen among the actual feasible allocations, with no selector assumed.
@@ -44,7 +44,7 @@ to the general VCG mechanism.
 
 * L. Blumrosen and N. Nisan, "Combinatorial auctions", Chapter 11 of N. Nisan, T. Roughgarden,
   É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge University Press,
-  2007, Definitions 11.1, 11.2 and 11.4.
+  2007, Definitions 11.1 and 11.2.
 * T. Roughgarden, CS364A: Algorithmic Game Theory, Stanford University, Fall 2013, Lecture 7,
   §2.
 -/
@@ -177,7 +177,7 @@ theorem welfare_outcomeValuation {ι M : Type*} [Fintype ι] (b : ι → Finset 
   rfl
 
 /-- **Optimal allocation.** The feasible allocation `A` maximizes the reported welfare among all
-feasible allocations (Blumrosen and Nisan 2007, Definition 11.4). -/
+feasible allocations (Blumrosen and Nisan 2007, Definition 11.2). -/
 def IsOptimal {ι M : Type*} [Fintype ι] (b : ι → Finset M → ℝ) (A : Allocation ι M) : Prop :=
   ∀ B : Allocation ι M, ∑ i, b i (B.bundle i) ≤ ∑ i, b i (A.bundle i)
 
