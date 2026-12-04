@@ -285,16 +285,16 @@ theorem quasiIso_totalMap_boundedSignedAugmentation (b : ℤ) :
   let s := (ComplexShape.down ℤ).ε b
   let F := HomologicalComplex.differentialUnitFunctorNat C s
   let e := HomologicalComplex.differentialUnitIsoNat C s
-  let _ : QuasiIso φ := by
+  have hφ : QuasiIso φ := by
     change QuasiIso (HomologicalComplex.restrictionMap
       (Q.augmentationBicomplexMap.f (b + p)) ComplexShape.embeddingDownNatToInt)
     exact Q.quasiIso_restricted_augmentationBicomplexMap_column (b + p)
   change QuasiIso (F.map φ)
-  let _ : QuasiIso (F.map φ ≫ e.hom.app _) := by
+  have hcomp : QuasiIso (F.map φ ≫ e.hom.app _) := by
     rw [e.hom.naturality φ]
     change QuasiIso (e.hom.app _ ≫ φ)
-    exact quasiIso_comp (e.hom.app _) φ
-  exact quasiIso_of_comp_right (F.map φ) (e.hom.app _)
+    exact quasiIso_comp (e.hom.app _) φ (hφ' := hφ)
+  exact quasiIso_of_comp_right (F.map φ) (e.hom.app _) (hφφ' := hcomp)
 
 /-- The restricted total's vertical sign is the sign at the original integer degree. -/
 theorem boundedVerticalSign (b : ℤ) (p : ℕ) :
@@ -418,10 +418,10 @@ private theorem boundedTotalXInverseLeg_at_range
         ((boundedSignedBicomplexFunctor b).obj K).ιTotal
           (ComplexShape.down ℕ) p q n hpq := by
   unfold boundedTotalXInverseLeg
-  rw [dif_neg (by omega : ¬ b + (p : ℤ) < b),
-    dif_neg (by omega : ¬ (q : ℤ) < 0)]
-  rw [show b + (p : ℤ) - b = (p : ℤ) by omega]
-  simp only [Int.toNat_natCast, HomologicalComplex₂.XXIsoOfEq_rfl,
+  rw [dite_eq_right (by omega : ¬ b + (p : ℤ) < b),
+    dite_eq_right (by omega : ¬ (q : ℤ) < 0)]
+  simp only [show b + (p : ℤ) - b = (p : ℤ) by omega,
+    Int.toNat_natCast, HomologicalComplex₂.XXIsoOfEq_rfl,
     Iso.refl_hom, Category.id_comp]
 
 private def boundedTotalXInverse
@@ -537,7 +537,8 @@ private theorem d₁_boundedTotalXMap
         (hBelow (b + ((0 : ℕ) : ℤ) - 1) q (by omega)).eq_of_tgt _ _
       have htotal : K.d₁ (ComplexShape.down ℤ) (b + ((0 : ℕ) : ℤ)) q (b + j) = 0 := by
         rw [K.d₁_eq' (ComplexShape.down ℤ)
-          (ComplexShape.down_mk _ _ (by omega)) q (b + j),
+          (ComplexShape.down_mk (b + ((0 : ℕ) : ℤ))
+            (b + ((0 : ℕ) : ℤ) - 1) (by omega)) q (b + j),
           hd, zero_comp, smul_zero]
       rw [htotal, comp_zero]
   | succ p =>
@@ -578,7 +579,8 @@ private theorem d₂_boundedTotalXMap
         (hNeg (b + p) (((0 : ℕ) : ℤ) - 1) (by omega)).eq_of_tgt _ _
       have htotal : K.d₂ (ComplexShape.down ℤ) (b + p) ((0 : ℕ) : ℤ) (b + j) = 0 := by
         rw [K.d₂_eq' (ComplexShape.down ℤ) (b + p)
-          (ComplexShape.down_mk _ _ (by omega)) (b + j),
+          (ComplexShape.down_mk ((0 : ℕ) : ℤ)
+            (((0 : ℕ) : ℤ) - 1) (by omega)) (b + j),
           hd, zero_comp, smul_zero]
       rw [htotal, comp_zero]
   | succ q =>
@@ -684,7 +686,11 @@ theorem boundedTotalXMap_naturality
   rw [← Category.assoc, ι_boundedTotalXMap_coordinate, Category.assoc,
     HomologicalComplex₂.ιTotal_map]
   rw [HomologicalComplex₂.ιTotal_map_assoc, ι_boundedTotalXMap_coordinate]
-  rw [← Category.assoc, boundedSignedCellIso_naturality]
+  simpa only [Category.assoc] using
+    congrArg (fun f => f ≫ L.ιTotal (ComplexShape.down ℤ)
+      (b + p) q (b + n) (by
+        change (b + (p : ℤ)) + (q : ℤ) = b + n
+        omega)) (boundedSignedCellIso_naturality φ b p q).symm
 
 theorem boundedTotalRestrictionIso_hom_f
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
