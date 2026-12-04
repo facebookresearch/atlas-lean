@@ -24,8 +24,11 @@ import Mathlib.Data.Nat.PrimeFin
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Data.ZMod.Basic
+import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Positivity
 import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryFortyOne
 import MathlibExt.NumberTheory.ArithmeticFunction.UnitaryConvolution
@@ -53,6 +56,14 @@ import MathlibExt.NumberTheory.PrimitivePrimeDivisorPowSubOne
   biunitary divisor sum is multiplicative, and its value at an odd prime power is even.
 * `four_le_factorization_two_of_biunitaryTriperfect`: a positive integer `N` with `σ**(N) = 3N`
   and `3 ≤ N.factorization 3` satisfies `4 ≤ N.factorization 2`.
+* `not_seven_le_and_factorization_three_eq_three`: a positive integer `N` with `σ**(N) = 3N`
+  and `3 ≤ N.factorization 3` does not have both `7 ≤ N.factorization 2` and
+  `N.factorization 3 = 3` (Lemma 12).
+* `not_seven_le_and_factorization_three_eq_four`: a positive integer `N` with `σ**(N) = 3N`
+  and `3 ≤ N.factorization 3` does not have both `7 ≤ N.factorization 2` and
+  `N.factorization 3 = 4` (Lemma 13). Since `σ**(3 ^ 4) = 2 ^ 4 * 7`, lower bounds for the
+  normalized sums force `7`, `5` and `13`, in turn, to occur exactly squared, and then `5 ^ 3`
+  divides `σ**(7 ^ 2) * σ**(13 ^ 2)`, hence `N`.
 * `eq_2160_of_factorization_two_eq_four`: a positive integer `N` with `σ**(N) = 3N`, exact
   exponent four at two and exponent three or four at three equals `2160` (Lemma 14). After
   removing the factor `2 ^ 4`, the multiplicativity of `σ**` and the parity of `σ**` at odd
@@ -67,10 +78,14 @@ Here `σ**` is the biunitary divisor sum.
 
 * Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
   Journal of Integer Sequences 28 (2025), Article 25.4.5, pp. 1–15, Lemmas 2, 3, 6 (pp. 4–5),
-  9, 11 and 14. The proof of Lemma 6 uses Equation (2) and Lemma 4.
+  9, 11, 13 (p. 9) and 14. The proof of Lemma 6 uses Equation (2) and Lemma 4.
   https://cs.uwaterloo.ca/journals/JIS/VOL28/Yamada/yamada13.pdf
 * Charles R. Wall, *Bi-unitary perfect numbers*, Proceedings of the American Mathematical
-  Society 33 (1972), 39–42, for the prime-power formula recalled in Yamada’s Section 2.
+  Society 33 (1972), 39–42, for coprime multiplicativity and the prime-power formula recalled in
+  Yamada’s Section 2.
+* The exponent-three exclusion follows Yamada, Lemma 12 (pp. 8–9), Equations (10)–(12).
+* The two-prime result for powers of 13 follows Yamada, Lemma 8 (IV) (p. 6), and uses
+  Equation (2) and the primitive plus divisors of Lemma 5.
 * A. S. Bang, *Taltheoretiske Undersøgelser*, Tidsskrift for Mathematik, 5th series,
   4 (1886), 70–80 and 130–137, for the primitive divisor theorem in Yamada’s Lemma 4.
   Yamada also credits K. Zsigmondy, *Zur Theorie der Potenzreste*, Monatshefte für Mathematik
@@ -79,6 +94,7 @@ Here `σ**` is the biunitary divisor sum.
   Kreisteilungspolynome und ihre Anwendungen auf einige zahlentheoretische Probleme, I*,
   Journal für die reine und angewandte Mathematik 187 (1950), 169–182. See also Harold N.
   Shapiro, *Introduction to the Theory of Numbers*, John Wiley and Sons (1983), Theorem 6.4A.1.
+* The exponent-five exclusion follows Yamada, Lemma 10 (pp. 7–8), Equations (4)–(5).
 -/
 
 namespace MetaMathlibExt
@@ -415,7 +431,10 @@ private theorem mul_mem_biunitaryDivisors_mul {m n d1 d2 : ℕ} (hm : m ≠ 0) (
   rw [e1, e2, mul_one] at hsplit
   exact hsplit.symm
 
-private theorem sigmaBiunitary_mul_of_coprime {m n : ℕ} (hmn : m.Coprime n) :
+/-- **Coprime multiplicativity of the biunitary divisor sum.** For coprime natural numbers
+$m$ and $n$, the biunitary divisor sum satisfies $\sigma^{**}(mn) =
+\sigma^{**}(m)\sigma^{**}(n)$. -/
+public theorem sigmaBiunitary_mul_of_coprime {m n : ℕ} (hmn : m.Coprime n) :
     sigmaBiunitary (m * n) = sigmaBiunitary m * sigmaBiunitary n := by
   rcases eq_or_ne m 0 with rfl | hm
   · simp
@@ -495,8 +514,10 @@ private theorem sigmaBiunitary_thirteen : sigmaBiunitary 13 = 14 := by decide
 
 private theorem sigmaBiunitary_oneSixtyNine : sigmaBiunitary 169 = 170 := by decide
 
--- Split the unomitted terms into a lower geometric block and its translate.
-private theorem sigmaBiunitary_prime_pow_eq_mul_sum {p : ℕ} (hp : p.Prime) (g : ℕ) (hg : 0 < g) :
+/-- **Factorization of the biunitary divisor sum of a prime power.** For a prime $p$ and
+positive exponent $g$, the sum equals the product of $p^{\lfloor g/2\rfloor+1}+1$ and the
+geometric sum from exponent $0$ through $\lfloor (g-1)/2\rfloor$. -/
+public theorem sigmaBiunitary_prime_pow_eq_mul_sum {p : ℕ} (hp : p.Prime) (g : ℕ) (hg : 0 < g) :
     sigmaBiunitary (p ^ g) = (p ^ (g / 2 + 1) + 1) * ∑ i ∈ range ((g + 1) / 2), p ^ i := by
   let n := g / 2 + 1
   let k := (g + 1) / 2
@@ -923,6 +944,86 @@ private theorem prime_dvd_of_sigmaBiunitary_prime_pow (N p q : ℕ) (hN : N ≠ 
     (fun hqdiv => hq3 ((Nat.dvd_prime (by decide : Nat.Prime 3)).mp hqdiv |>.resolve_left
       hq.ne_one))
 
+/-- **No biunitary triperfect number divisible by $27$ is exactly divisible by $2^5$.** Let $N$
+be a biunitary triperfect number, that is, a positive integer with $\sigma^{**}(N) = 3N$, where
+$\sigma^{**}$ is the biunitary divisor sum. If $3^3$ divides $N$, then the exact power of $2$
+dividing $N$ is not $2^5$.
+
+Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
+Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 10 (`jis-2025-25.4.5-lem-10`). -/
+public theorem factorization_two_ne_five_of_biunitaryTriperfect (N : ℕ) (hN : 0 < N)
+    (hσ : sigmaBiunitary N = 3 * N) (hf : 3 ≤ N.factorization 3) :
+    N.factorization 2 ≠ 5 := by
+  intro he
+  have h2sum : sigmaBiunitary (2 ^ N.factorization 2) = 63 := by
+    rw [he, sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_two _ (by decide)]
+    norm_num [Finset.sum_range_succ]
+  have h2 : (sigmaBiunitary (2 ^ N.factorization 2) : ℚ) /
+      (2 : ℚ) ^ N.factorization 2 = 63 / 32 := by
+    rw [h2sum, he]
+    norm_num
+  have h7p : Nat.Prime 7 := by decide
+  have h5p : Nat.Prime 5 := by decide
+  have h7dvd : 7 ∣ N := prime_dvd_of_sigmaBiunitary_prime_pow N 2 7 hN.ne' hσ
+    Nat.prime_two h7p (by decide) (by rw [h2sum]; decide)
+  have bound := sigmaBiunitary_ratio_list_bound N hN.ne' hσ
+  have he7 : N.factorization 7 = 2 := by
+    by_contra hne
+    have h3 := (sigmaBiunitary_prime_pow_div_ge 3 _ Nat.prime_three (by omega)).2.2 hf
+    have h7 := (sigmaBiunitary_prime_pow_div_ge 7 _ h7p
+      (h7p.factorization_pos_of_dvd hN.ne' h7dvd)).2.1 hne
+    have h := bound [(2, 63 / 32), (3, 112 / 81), (7, 8 / 7)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl
+        · exact h2.ge
+        · convert h3 using 1; norm_num
+        · convert h7 using 1; norm_num)
+    norm_num at h
+  have h7sum : sigmaBiunitary (7 ^ N.factorization 7) = 50 := by
+    rw [he7, sigmaBiunitary_prime_pow_two 7 h7p]
+    norm_num
+  have h25σ : 25 ∣ sigmaBiunitary N := by
+    apply dvd_trans _ (sigmaBiunitary_ordProj_dvd N 7 hN.ne' h7p)
+    rw [h7sum]
+    decide
+  have h25 : 25 ∣ N := (by decide : Nat.Coprime 25 3).dvd_of_dvd_mul_left (hσ ▸ h25σ)
+  have h5ge : 2 ≤ N.factorization 5 := (h5p.pow_dvd_iff_le_factorization hN.ne').mp h25
+  by_cases hf4 : N.factorization 3 = 4
+  · have h5even := two_dvd_sigmaBiunitary_odd_prime_pow 5 (N.factorization 5)
+      h5p (by decide) (by omega)
+    have h64 : 64 ∣ sigmaBiunitary N := by
+      simpa using sigmaBiunitary_divisibility_list N hN.ne' [(3, 16), (7, 2), (5, 2)]
+        (by decide) (by decide) (by
+          intro x hx
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+          rcases hx with rfl | rfl | rfl
+          · rw [hf4, sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_three _ (by decide)]
+            norm_num [Finset.sum_range_succ]
+          · rw [h7sum]
+            decide
+          · exact h5even)
+    have hd : 64 ∣ N := (by decide : Nat.Coprime 64 3).dvd_of_dvd_mul_left (hσ ▸ h64)
+    have hle := (Nat.prime_two.pow_dvd_iff_le_factorization (k := 6) hN.ne').mp hd
+    omega
+  · have h3 := sigmaBiunitary_three_ratio (N.factorization 3) hf hf4
+    have h7 : (sigmaBiunitary (7 ^ N.factorization 7) : ℚ) /
+        (7 : ℚ) ^ N.factorization 7 = 50 / 49 := by
+      rw [h7sum, he7]
+      norm_num
+    have h5 := (sigmaBiunitary_prime_pow_div_ge 5 (N.factorization 5) h5p (by omega)).1
+    have h := bound [(2, 63 / 32), (3, 1066 / 729), (7, 50 / 49), (5, 26 / 25)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl | rfl
+        · exact h2.ge
+        · exact h3
+        · exact h7.ge
+        · convert h5 using 1; norm_num)
+    norm_num at h
+
 private theorem factorization_seven_eq_two (N : ℕ) (hN : N ≠ 0)
     (hσ : sigmaBiunitary N = 3 * N)
     (h2 : (sigmaBiunitary (2 ^ N.factorization 2) : ℚ) /
@@ -994,7 +1095,7 @@ public theorem factorization_two_ne_six_of_biunitaryTriperfect (N : ℕ) (hN : 0
   have h3 : (112 / 81 : ℚ) ≤ (sigmaBiunitary (3 ^ N.factorization 3) : ℚ) /
       (3 : ℚ) ^ N.factorization 3 := by
     have h := (sigmaBiunitary_prime_pow_div_ge 3 (N.factorization 3) (by decide) (by omega)).2.2 hf
-    norm_num at h
+    norm_num1 at h
     exact h
   have h7dvd : 7 ∣ N := prime_dvd_of_sigmaBiunitary_prime_pow N 2 7 hN.ne' hσ
     (by decide) (by decide) (by decide) (by rw [he, sigmaBiunitary_sixtyFour]; decide)
@@ -1105,6 +1206,112 @@ public theorem factorization_two_ne_six_of_biunitaryTriperfect (N : ℕ) (hN : 0
       · exact h13)
   norm_num at h
 
+/-- **No biunitary triperfect number has $3$-exponent $3$ and $2$-exponent at least $7$.** Let
+$N$ be a positive integer with $\sigma^{**}(N) = 3N$, where $\sigma^{**}$ is the biunitary divisor
+sum, and let $e$ and $f$ be the exponents of $2$ and $3$ in the prime factorization of $N$. If
+$f \ge 3$, then $e \ge 7$ and $f = 3$ do not both hold.
+
+Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
+Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 12 (`jis-2025-25.4.5-lem-12`). -/
+public theorem not_seven_le_and_factorization_three_eq_three (N : ℕ) (hN : 0 < N)
+    (hσ : sigmaBiunitary N = 3 * N) (hf : 3 ≤ N.factorization 3) :
+    ¬ (7 ≤ N.factorization 2 ∧ N.factorization 3 = 3) := by
+  rintro ⟨he, hf3le⟩
+  have hf3 : N.factorization 3 = 3 := le_antisymm hf3le.le hf
+  have h2 : (495 / 256 : ℚ) ≤ (sigmaBiunitary (2 ^ N.factorization 2) : ℚ) /
+      (2 : ℚ) ^ N.factorization 2 := by
+    have h := (sigmaBiunitary_prime_pow_div_ge_of_two_mul_sub_one_le 2 4 _
+      Nat.prime_two (by decide) (by simpa using he)).1
+    rw [sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_two _ (by decide)] at h
+    norm_num [Finset.sum_range_succ] at h ⊢
+    exact h
+  have hσ3 : sigmaBiunitary (3 ^ N.factorization 3) = 40 := by
+    rw [hf3, show (3 : ℕ) ^ 3 = 27 by decide, sigmaBiunitary_twentySeven]
+  have h3 : (sigmaBiunitary (3 ^ N.factorization 3) : ℚ) /
+      (3 : ℚ) ^ N.factorization 3 = 40 / 27 := by
+    rw [hσ3, hf3]
+    norm_num
+  have bound := sigmaBiunitary_ratio_list_bound N hN.ne' hσ
+  have divides := sigmaBiunitary_divisibility_list N hN.ne'
+  have force {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq3 : q ≠ 3)
+      (hd : q ∣ sigmaBiunitary (p ^ N.factorization p)) : 0 < N.factorization q :=
+    hq.factorization_pos_of_dvd hN.ne'
+      (prime_dvd_of_sigmaBiunitary_prime_pow N p q hN.ne' hσ hp hq hq3 hd)
+  have h5p : Nat.Prime 5 := by decide
+  have h13p : Nat.Prime 13 := by decide
+  have h17p : Nat.Prime 17 := by decide
+  have he5 : N.factorization 5 = 2 := by
+    by_contra hne
+    have h5pos := force Nat.prime_three h5p (by decide) (by rw [hσ3]; decide)
+    have h5 := (sigmaBiunitary_prime_pow_div_ge 5 _ h5p h5pos).2.1 hne
+    have h := bound [(2, 495 / 256), (3, 40 / 27), (5, 6 / 5)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl
+        · exact h2
+        · exact h3.ge
+        · convert h5 using 1; norm_num)
+    norm_num at h
+  have hσ5 : sigmaBiunitary (5 ^ N.factorization 5) = 26 := by
+    rw [he5, show (5 : ℕ) ^ 2 = 25 by decide, sigmaBiunitary_twentyFive]
+  have h5 : (sigmaBiunitary (5 ^ N.factorization 5) : ℚ) /
+      (5 : ℚ) ^ N.factorization 5 = 26 / 25 := by
+    rw [hσ5, he5]
+    norm_num
+  have he13 : N.factorization 13 = 2 := by
+    by_contra hne
+    have h13pos := force h5p h13p (by decide) (by rw [hσ5]; decide)
+    have h13 := (sigmaBiunitary_prime_pow_div_ge 13 _ h13p h13pos).2.1 hne
+    have h := bound [(2, 495 / 256), (3, 40 / 27), (5, 26 / 25), (13, 14 / 13)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl | rfl
+        · exact h2
+        · exact h3.ge
+        · exact h5.ge
+        · convert h13 using 1; norm_num)
+    norm_num at h
+  have hσ13 : sigmaBiunitary (13 ^ N.factorization 13) = 170 := by
+    rw [he13, show (13 : ℕ) ^ 2 = 169 by decide, sigmaBiunitary_oneSixtyNine]
+  have h13 : (sigmaBiunitary (13 ^ N.factorization 13) : ℚ) /
+      (13 : ℚ) ^ N.factorization 13 = 170 / 169 := by
+    rw [hσ13, he13]
+    norm_num
+  have he17 : N.factorization 17 = 2 := by
+    by_contra hne
+    have h17pos := force h13p h17p (by decide) (by rw [hσ13]; decide)
+    have h17 := (sigmaBiunitary_prime_pow_div_ge 17 _ h17p h17pos).2.1 hne
+    have h := bound [(2, 495 / 256), (3, 40 / 27), (5, 26 / 25), (13, 170 / 169), (17, 18 / 17)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl | rfl | rfl
+        · exact h2
+        · exact h3.ge
+        · exact h5.ge
+        · exact h13.ge
+        · convert h17 using 1; norm_num)
+    norm_num at h
+  have hσ17 : sigmaBiunitary (17 ^ N.factorization 17) = 290 := by
+    rw [he17, sigmaBiunitary_prime_pow_eq_mul_sum h17p _ (by decide)]
+    norm_num [Finset.sum_range_succ]
+  have h : 125 ∣ sigmaBiunitary N := by
+    simpa using divides [(3, 5), (13, 5), (17, 5)] (by decide) (by decide) (by
+      intro x hx
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl | rfl
+      · rw [hσ3]
+        decide
+      · rw [hσ13]
+        decide
+      · rw [hσ17]
+        decide)
+  have hd : 125 ∣ N := (by decide : Nat.Coprime 125 3).dvd_of_dvd_mul_left (hσ ▸ h)
+  have hle := (h5p.pow_dvd_iff_le_factorization (k := 3) hN.ne').mp hd
+  omega
+
 private theorem exists_prime_ge_seven_dvd_sigmaBiunitary_prime_pow_aux {p g : ℕ}
     (hp : p.Prime) (hodd : p ≠ 2) (hg : 4 ≤ g) :
     ∃ q, q.Prime ∧ q ∣ sigmaBiunitary (p ^ g) ∧ 7 ≤ q := by
@@ -1168,6 +1375,187 @@ private theorem exists_prime_dvd_sigmaBiunitary_thirteen_pow {g : ℕ} (hg : 1 �
     refine ⟨q, hqprime, hdvd, ?_⟩
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨by omega, by omega, by omega, hq13⟩
+
+-- The two exceptional candidate primes have orders 40 and 21, respectively.
+private theorem orderOf_thirteen_zmod_fortyOne : orderOf (13 : ZMod 41) = 40 := by
+  refine orderOf_eq_of_pow_and_pow_div_prime (by decide) ?_
+  intro p hp hd
+  rcases hp.dvd_mul.mp (show p ∣ 2 ^ 3 * 5 from hd) with h | h
+  · have hp2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h)
+    subst p
+    decide
+  · have hp5 := (Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 5)).mp h
+    subst p
+    decide
+
+private theorem orderOf_thirteen_zmod_fiveHundredFortySeven :
+    orderOf (13 : ZMod 547) = 21 := by
+  refine orderOf_eq_of_pow_and_pow_div_prime (by decide) ?_
+  intro p hp hd
+  rcases hp.dvd_mul.mp (show p ∣ 3 * 7 from hd) with h | h
+  · have hp3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h
+    subst p
+    decide
+  · have hp7 := (Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 7)).mp h
+    subst p
+    decide
+
+private theorem dvd_thirteen_pow_add_one_iff {p t : ℕ} :
+    p ∣ 13 ^ t + 1 ↔ (13 : ZMod p) ^ t = -1 := by
+  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one,
+    eq_neg_iff_add_eq_zero]
+
+private theorem not_dvd_twelve_of_prime_ne_two_ne_three {p : ℕ} (hp : p.Prime)
+    (h2 : p ≠ 2) (h3 : p ≠ 3) : ¬ p ∣ 12 := by
+  intro hd
+  rcases hp.dvd_mul.mp (show p ∣ 2 ^ 2 * 3 from hd) with h | h
+  · exact h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
+  · exact h3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h)
+
+private theorem dvd_thirteen_geom_sum_iff {p s : ℕ} (hp : p.Prime) (hp12 : ¬ p ∣ 12) :
+    p ∣ (∑ i ∈ range s, (13 : ℕ) ^ i) ↔ (13 : ZMod p) ^ s = 1 := by
+  have hn : (∑ i ∈ range s, (13 : ℕ) ^ i) * 12 + 1 = 13 ^ s := geom_sum_mul_add 12 s
+  have hsum : (↑(∑ i ∈ range s, (13 : ℕ) ^ i) : ZMod p) * 12 + 1 = 13 ^ s := by
+    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat] using
+      congrArg (fun n : ℕ => (n : ZMod p)) hn
+  have hprod : p ∣ (∑ i ∈ range s, (13 : ℕ) ^ i) * 12 ↔ (13 : ZMod p) ^ s = 1 := by
+    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_mul, Nat.cast_ofNat, ← hsum, add_eq_right]
+  exact ⟨fun h => hprod.mp (dvd_mul_of_dvd_left h _),
+    fun h => (hp.dvd_mul.mp (hprod.mpr h)).resolve_right hp12⟩
+
+private theorem dvd_thirteen_geom_sum_iff_of_cast_eq_one {p s : ℕ} (h : (13 : ZMod p) = 1) :
+    p ∣ (∑ i ∈ range s, (13 : ℕ) ^ i) ↔ p ∣ s := by
+  rw [← ZMod.natCast_eq_zero_iff, ← ZMod.natCast_eq_zero_iff s p]
+  simp [Nat.cast_sum, h]
+
+-- Primitive plus divisors exclude 2, 3 and 7. A factor 41 can be replaced by 14281.
+private theorem exists_prime_dvd_thirteen_pow_add_one {t : ℕ} (ht : 2 ≤ t) :
+    ∃ p, p.Prime ∧ p ∣ 13 ^ t + 1 ∧ p ∉ ({2, 3, 7, 41, 547} : Finset ℕ) := by
+  obtain ⟨p, hp, hmod⟩ := exists_primitivePrimeDivisor_pow_add_one 13 t (by decide) (by omega)
+    (fun h => (by decide : (13 : ℕ) ≠ 2) h.1) (fun h => (by omega : t ≠ 1) h.1)
+  have hpdvd : p ∣ 13 ^ t + 1 := by exact_mod_cast hp.dvd
+  have hge := le_of_mod_eq_one hp.prime hmod
+  have hp7 : p ≠ 7 := by
+    rintro rfl
+    exact hp.not_dvd_of_lt (s := 1) (by decide) (by omega) (by decide)
+  have hneg := dvd_thirteen_pow_add_one_iff.mp hpdvd
+  have h2t : orderOf (13 : ZMod p) ∣ 2 * t :=
+    orderOf_dvd_of_pow_eq_one (by rw [mul_comm, pow_mul, hneg, neg_one_sq])
+  by_cases hp41 : p = 41
+  · subst p
+    rw [orderOf_thirteen_zmod_fortyOne] at h2t
+    have hnot : ¬ 40 ∣ t := by
+      rw [← orderOf_thirteen_zmod_fortyOne, orderOf_dvd_iff_pow_eq_one, hneg]
+      decide
+    have ht40 : t = 40 * (t / 40) + 20 := by omega
+    refine ⟨14281, (by norm_num : Nat.Prime 14281), dvd_thirteen_pow_add_one_iff.mpr ?_, by decide⟩
+    have hperiod : (13 : ZMod 14281) ^ 40 = 1 := by
+      rw [show (13 : ZMod 14281) = ((13 : ℕ) : ZMod 14281) by rfl, ← Nat.cast_pow]
+      exact (ZMod.natCast_eq_natCast_iff' (13 ^ 40) 1 14281).mpr (by norm_num)
+    conv_lhs => rw [ht40, pow_add, pow_mul]
+    rw [hperiod, one_pow, one_mul]
+    exact dvd_thirteen_pow_add_one_iff.mp (by norm_num : 14281 ∣ 13 ^ 20 + 1)
+  · have hp547 : p ≠ 547 := by
+      rintro rfl
+      rw [orderOf_thirteen_zmod_fiveHundredFortySeven] at h2t
+      have hd : 21 ∣ t := by omega
+      rw [← orderOf_thirteen_zmod_fiveHundredFortySeven, orderOf_dvd_iff_pow_eq_one, hneg] at hd
+      exact (by decide : (-1 : ZMod 547) ≠ 1) hd
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+    exact ⟨p, hp.prime, hpdvd, by omega, by omega, hp7, hp41, hp547⟩
+
+-- At an even index, the lower block inherits a divisor of 13^(s/2) + 1. At an odd
+-- index divisible by 3, use 61; otherwise every prime of the lower block is allowed.
+private theorem exists_prime_dvd_thirteen_geom_sum {s : ℕ} (hs : 3 ≤ s) :
+    ∃ p, p.Prime ∧ p ∣ (∑ i ∈ range s, (13 : ℕ) ^ i) ∧
+      p ∉ ({2, 3, 7, 41, 547} : Finset ℕ) := by
+  by_cases he : Even s
+  · obtain ⟨t, rfl⟩ := he
+    obtain ⟨p, hp, hd, hgood⟩ := exists_prime_dvd_thirteen_pow_add_one (by omega : 2 ≤ t)
+    have hne : p ≠ 2 ∧ p ≠ 3 :=
+      ⟨fun h => hgood (by simp [h]), fun h => hgood (by simp [h])⟩
+    refine ⟨p, hp, (dvd_thirteen_geom_sum_iff hp
+      (not_dvd_twelve_of_prime_ne_two_ne_three hp hne.1 hne.2)).mpr ?_, hgood⟩
+    rw [← two_mul, mul_comm, pow_mul, dvd_thirteen_pow_add_one_iff.mp hd, neg_one_sq]
+  · have hodd := Nat.not_even_iff_odd.mp he
+    by_cases h3 : 3 ∣ s
+    · refine ⟨61, by decide, (dvd_thirteen_geom_sum_iff (by decide) (by decide)).mpr ?_,
+        by decide⟩
+      obtain ⟨k, rfl⟩ := h3
+      rw [pow_mul, show (13 : ZMod 61) ^ 3 = 1 by decide, one_pow]
+    · have hsum : (∑ i ∈ range s, (13 : ℕ) ^ i) ≠ 1 := by
+        rw [show s = s - 1 + 1 by omega, Finset.sum_range_succ]
+        have hp : 1 < (13 : ℕ) ^ (s - 1) := Nat.one_lt_pow (by omega) (by decide)
+        omega
+      obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd hsum
+      have hp2 : p ≠ 2 := by
+        rintro rfl
+        exact hodd.not_two_dvd_nat ((dvd_thirteen_geom_sum_iff_of_cast_eq_one (by decide)).mp hd)
+      have hp3 : p ≠ 3 := by
+        rintro rfl
+        exact h3 ((dvd_thirteen_geom_sum_iff_of_cast_eq_one (by decide)).mp hd)
+      have hpow := (dvd_thirteen_geom_sum_iff hp
+        (not_dvd_twelve_of_prime_ne_two_ne_three hp hp2 hp3)).mp hd
+      have horder := orderOf_dvd_of_pow_eq_one hpow
+      have hp7 : p ≠ 7 := by
+        rintro rfl
+        rw [orderOf_eq_prime (by decide : (13 : ZMod 7) ^ 2 = 1) (by decide)] at horder
+        exact hodd.not_two_dvd_nat horder
+      have hp41 : p ≠ 41 := by
+        rintro rfl
+        rw [orderOf_thirteen_zmod_fortyOne] at horder
+        exact hodd.not_two_dvd_nat ((by decide : 2 ∣ 40).trans horder)
+      have hp547 : p ≠ 547 := by
+        rintro rfl
+        rw [orderOf_thirteen_zmod_fiveHundredFortySeven] at horder
+        exact h3 ((by decide : 3 ∣ 21).trans horder)
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨p, hp, hd, hp2, hp3, hp7, hp41, hp547⟩
+
+/-- **Two prime factors of the biunitary divisor sum of $13^g$.** For every integer $g \ge 2$, the
+biunitary divisor sum $\sigma^{**}(13^g)$ has two distinct prime factors $q_1$ and $q_2$, neither
+of which lies in $\{2, 3, 41, 547\}$.
+
+Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
+Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 8 (IV) (`jis-2025-25.4.5-lem-8`). -/
+public theorem exists_two_primes_dvd_sigmaBiunitary_thirteen_pow (g : ℕ) (hg : 2 ≤ g) :
+    ∃ q₁ q₂, q₁ ≠ q₂ ∧ q₁.Prime ∧ q₂.Prime ∧ q₁ ∣ sigmaBiunitary (13 ^ g) ∧
+      q₂ ∣ sigmaBiunitary (13 ^ g) ∧ q₁ ∉ ({2, 3, 41, 547} : Finset ℕ) ∧
+      q₂ ∉ ({2, 3, 41, 547} : Finset ℕ) := by
+  rcases (by omega : g = 2 ∨ g = 3 ∨ g = 4 ∨ 5 ≤ g) with rfl | rfl | rfl | h5
+  · rw [show (13 : ℕ) ^ 2 = 169 by decide, sigmaBiunitary_oneSixtyNine]
+    exact ⟨5, 17, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  · rw [sigmaBiunitary_thirteen_cubed]
+    exact ⟨5, 7, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  · rw [sigmaBiunitary_prime_pow_eq_mul_sum (by decide : Nat.Prime 13) 4 (by decide)]
+    refine ⟨7, 157, by decide, by decide, by decide, ?_, ?_, by decide, by decide⟩ <;>
+      norm_num [Finset.sum_range_succ]
+  · let t := g / 2 + 1
+    let s := (g + 1) / 2
+    obtain ⟨p, hp, hpdvd, hpgood⟩ := exists_prime_dvd_thirteen_pow_add_one
+      (show 2 ≤ t by dsimp [t]; omega)
+    obtain ⟨q, hq, hqdvd, hqgood⟩ := exists_prime_dvd_thirteen_geom_sum
+      (show 3 ≤ s by dsimp [s]; omega)
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hpgood hqgood ⊢
+    have hpq : p ≠ q := by
+      rintro rfl
+      have hpneg := dvd_thirteen_pow_add_one_iff.mp hpdvd
+      have hpone := (dvd_thirteen_geom_sum_iff hp
+        (not_dvd_twelve_of_prime_ne_two_ne_three hp hpgood.1 hpgood.2.1)).mp hqdvd
+      have ht : t = s + (t - s) := by dsimp [s, t]; omega
+      rw [ht, pow_add, hpone, one_mul] at hpneg
+      have hd := dvd_thirteen_pow_add_one_iff.mpr hpneg
+      have hd14 : p ∣ 14 := by
+        rcases (show t - s = 0 ∨ t - s = 1 by dsimp [s, t]; omega) with h | h
+        · rw [h, pow_zero] at hd
+          exact hd.trans (by decide : 2 ∣ 14)
+        · simpa only [h, pow_one] using hd
+      rcases hp.dvd_mul.mp (show p ∣ 2 * 7 from hd14) with h | h
+      · exact hpgood.1 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
+      · exact hpgood.2.2.1 ((Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 7)).mp h)
+    rw [sigmaBiunitary_prime_pow_eq_mul_sum (by decide : Nat.Prime 13) g (by omega)]
+    exact ⟨p, q, hpq, hp, hq, dvd_mul_of_dvd_left hpdvd _, dvd_mul_of_dvd_right hqdvd _,
+      ⟨hpgood.1, hpgood.2.1, hpgood.2.2.2⟩, ⟨hqgood.1, hqgood.2.1, hqgood.2.2.2⟩⟩
 
 private theorem exists_eq_prime_pow_mul {N p : ℕ} (hN : 0 < N) (hp : p.Prime) :
     ∃ m : ℕ, N = p ^ N.factorization p * m ∧ ¬ p ∣ m ∧ m ≠ 0 := by
@@ -2105,5 +2493,113 @@ public theorem eq_2160_of_factorization_two_eq_four (N : ℕ) (hN : 0 < N)
       exact Nat.not_even_iff_odd.mpr hso (even_sigmaBiunitary_of_odd_pos hmo (by omega))
     rw [hm1, sigmaBiunitary_one] at hratio
     omega
+
+/-- **No biunitary triperfect number has $3$-exponent $4$ and $2$-exponent at least $7$.** Let
+$N$ be a positive integer with $\sigma^{**}(N) = 3N$, where $\sigma^{**}$ is the biunitary divisor
+sum, and let $e$ and $f$ be the exponents of $2$ and $3$ in the prime factorization of $N$. If
+$f \ge 3$, then $e \ge 7$ and $f = 4$ do not both hold.
+
+Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
+Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 13 (`jis-2025-25.4.5-lem-13`). -/
+public theorem not_seven_le_and_factorization_three_eq_four (N : ℕ) (hN : 0 < N)
+    (hσ : sigmaBiunitary N = 3 * N) (hf : 3 ≤ N.factorization 3) :
+    ¬ (7 ≤ N.factorization 2 ∧ N.factorization 3 = 4) := by
+  rintro ⟨he, hf4⟩
+  have h2 : (495 / 256 : ℚ) ≤ (sigmaBiunitary (2 ^ N.factorization 2) : ℚ) /
+      (2 : ℚ) ^ N.factorization 2 := by
+    have h := (sigmaBiunitary_prime_pow_div_ge_of_two_mul_sub_one_le 2 4 _
+      Nat.prime_two (by decide) (by simpa using he)).1
+    rw [sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_two _ (by decide)] at h
+    norm_num [Finset.sum_range_succ] at h ⊢
+    exact h
+  have hσ3 : sigmaBiunitary (3 ^ N.factorization 3) = 112 := by
+    have h := sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_three _
+      (lt_of_lt_of_le (by decide : 0 < 3) hf)
+    rw [hf4] at h ⊢
+    norm_num [Finset.sum_range_succ] at h
+    exact h
+  have h3 : (sigmaBiunitary (3 ^ N.factorization 3) : ℚ) /
+      (3 : ℚ) ^ N.factorization 3 = 112 / 81 := by
+    rw [hσ3, hf4]
+    norm_num
+  have bound := sigmaBiunitary_ratio_list_bound N hN.ne' hσ
+  have divides := sigmaBiunitary_divisibility_list N hN.ne'
+  have hpos {p : ℕ} (hp : p.Prime) (hd : p ∣ N) : 0 < N.factorization p :=
+    hp.factorization_pos_of_dvd hN.ne' hd
+  have force {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq3 : q ≠ 3)
+      (hd : q ∣ sigmaBiunitary (p ^ N.factorization p)) : q ∣ N :=
+    prime_dvd_of_sigmaBiunitary_prime_pow N p q hN.ne' hσ hp hq hq3 hd
+  have h7p : Nat.Prime 7 := by decide
+  have h5p : Nat.Prime 5 := by decide
+  have h13p : Nat.Prime 13 := by decide
+  have he7 : N.factorization 7 = 2 := by
+    by_contra hne
+    have h7 := (sigmaBiunitary_prime_pow_div_ge 7 _ h7p
+      (hpos h7p (force Nat.prime_three h7p (by decide) (by rw [hσ3]; decide)))).2.1 hne
+    have h := bound [(2, 495 / 256), (3, 112 / 81), (7, 8 / 7)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl
+        · exact h2
+        · exact h3.ge
+        · convert h7 using 1; norm_num)
+    norm_num at h
+  have hσ7 : sigmaBiunitary (7 ^ N.factorization 7) = 50 := by
+    rw [he7, sigmaBiunitary_prime_pow_eq_mul_sum h7p _ (by decide)]
+    norm_num [Finset.sum_range_succ]
+  have h7 : (sigmaBiunitary (7 ^ N.factorization 7) : ℚ) /
+      (7 : ℚ) ^ N.factorization 7 = 50 / 49 := by
+    rw [hσ7, he7]
+    norm_num
+  have he5 : N.factorization 5 = 2 := by
+    by_contra hne
+    have h5 := (sigmaBiunitary_prime_pow_div_ge 5 _ h5p
+      (hpos h5p (force h7p h5p (by decide) (by rw [hσ7]; decide)))).2.1 hne
+    have h := bound [(2, 495 / 256), (3, 112 / 81), (7, 50 / 49), (5, 6 / 5)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl | rfl
+        · exact h2
+        · exact h3.ge
+        · exact h7.ge
+        · convert h5 using 1; norm_num)
+    norm_num at h
+  have hσ5 : sigmaBiunitary (5 ^ N.factorization 5) = 26 := by
+    rw [he5, show (5 : ℕ) ^ 2 = 25 by decide, sigmaBiunitary_twentyFive]
+  have h5 : (sigmaBiunitary (5 ^ N.factorization 5) : ℚ) /
+      (5 : ℚ) ^ N.factorization 5 = 26 / 25 := by
+    rw [hσ5, he5]
+    norm_num
+  have he13 : N.factorization 13 = 2 := by
+    by_contra hne
+    have h13 := (sigmaBiunitary_prime_pow_div_ge 13 _ h13p
+      (hpos h13p (force h5p h13p (by decide) (by rw [hσ5]; decide)))).2.1 hne
+    have h := bound [(2, 495 / 256), (3, 112 / 81), (7, 50 / 49), (5, 26 / 25), (13, 14 / 13)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl | rfl | rfl
+        · exact h2
+        · exact h3.ge
+        · exact h7.ge
+        · exact h5.ge
+        · convert h13 using 1; norm_num)
+    norm_num at h
+  have hσ13 : sigmaBiunitary (13 ^ N.factorization 13) = 170 := by
+    rw [he13, show (13 : ℕ) ^ 2 = 169 by decide, sigmaBiunitary_oneSixtyNine]
+  have h : 125 ∣ sigmaBiunitary N := by
+    simpa using divides [(7, 25), (13, 5)] (by decide) (by decide) (by
+      intro x hx
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl
+      · rw [hσ7]
+        decide
+      · rw [hσ13]
+        decide)
+  have hd : 125 ∣ N := (by decide : Nat.Coprime 125 3).dvd_of_dvd_mul_left (hσ ▸ h)
+  have hle := (h5p.pow_dvd_iff_le_factorization (k := 3) hN.ne').mp hd
+  omega
 
 end MetaMathlibExt
