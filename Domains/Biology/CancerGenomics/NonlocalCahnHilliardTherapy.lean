@@ -787,11 +787,11 @@ def IsMaxRegSolution (ρΩ : (ℝ^N) → ℝ) (p ρ s τ : ℝ) (u v : ℝ → (
       (𝓝[Ico 0 τ] t) (𝓝 0)) ∧
     φ.val 0 =ᵐ[volume.restrict M.Ω] φ₀ ∧ σ.val 0 =ᵐ[volume.restrict M.Ω] σ₀
 
-/-- **Linearised system around a state.** Around `(φ̄, μ̄, σ̄)` with control `ū`, for
-perturbations `(du, dv)` (the source's `(h, k)`), the fields `ξ, η, ϱ` with gradient fields
-`Dξ, Dη, Dϱ` satisfy: `ξ, ϱ` lie in the weak class and `η` in `L^∞(0,T; L²(Ω)) ∩
-L²(0,T; H¹(Ω))`; `η = A F''(φ̄) ξ + B a ξ - B J ∗ ξ` a.e. on `Q_T`; for every time test
-function `θ` on `(0, T)` and test function `ζ`, with
+/-- **Linearised system around a state.** Around `(φ̄, μ̄, σ̄)` with control `ū` (the system for
+`χ = 0`, as in Section 5), for perturbations `(du, dv)` (the source's `(h, k)`), the fields
+`ξ, η, ϱ` with gradient fields `Dξ, Dη, Dϱ` satisfy: `ξ, ϱ` lie in the weak class and `η` in
+`L^∞(0,T; L²(Ω)) ∩ L²(0,T; H¹(Ω))`; `η = A F''(φ̄) ξ + B a ξ - B J ∗ ξ` a.e. on `Q_T`;
+for every time test function `θ` on `(0, T)` and test function `ζ`, with
 `L = P'(φ̄)(σ̄ - μ̄) ξ + P(φ̄)(ϱ - η)`, the integrands are integrable on `Q_T` and
 `∫ (-ξ ζ θ' + (⟪∇η, ∇ζ⟫ - (L - h'(φ̄) ū ξ - h(φ̄) du) ζ) θ) = 0`,
 `∫ (-ϱ ζ θ' + (⟪∇ϱ, ∇ζ⟫ - (-L + dv) ζ) θ) = 0`; and `‖ξ(t)‖_{L²(Ω)}, ‖ϱ(t)‖_{L²(Ω)} → 0` as
@@ -1198,13 +1198,16 @@ def IsOptimalControl (φ₀ σ₀ : (ℝ^N) → ℝ) (ub vb : ℝ → (ℝ^N) �
     ∀ u ∈ C.Uad M, ∀ v ∈ C.Vad M, ∀ φ μ σ : SpaceTimeField N,
       M.IsStrongSolution u v φ₀ σ₀ φ μ σ → C.cost M φb.val σb.val ub vb ≤ C.cost M φ.val σ.val u v
 
-/-- **Adjoint system, weak solution.** Around `(φ̄, μ̄, σ̄)` with control `ū`, the adjoint fields
-`p, r` with gradient fields `Dp, Dr` lie in the weak class, and, with `q` eliminated through
-(5.24) and (5.29), `⟨q, z⟩ = ⟪∇p, ∇z⟫ + (P(φ̄)(p - r), z)`:
+/-- **Adjoint system, weak solution.** Around `(φ̄, μ̄, σ̄)` with control `ū` (the system for
+`χ = 0`, as in Section 5), the adjoint fields `p, r` with gradient fields `Dp, Dr` lie in the
+weak class, and, with `q` eliminated through (5.24) and (5.29),
+`⟨q, z⟩ = ⟪∇p, ∇z⟫ + (P(φ̄)(p - r), z)`:
+
 * for every test function `w`, the adjoint weight `z_w = adjointWeight φ̄(t) w` has a weak
   gradient `Z t` on `Ω` for a.e. `t`, and for every time test function `θ` the integrand
-  `p w θ' + (⟪∇p, Z⟫ + P(φ̄)(p - r) z_w - P'(φ̄)(σ̄ - μ̄)(p - r) w + p h'(φ̄) ū w -
-  α_Q(φ̄ - φ_Q) w) θ` is integrable on `Q_T` with integral `0` (equations (5.23) and (5.28));
+  `p w θ' + (⟪∇p, Z⟫ + P(φ̄)(p - r) z_w - P'(φ̄)(σ̄ - μ̄)(p - r) w +`
+  `p h'(φ̄) ū w - α_Q(φ̄ - φ_Q) w) θ` is integrable on `Q_T` with integral `0` (equations
+  (5.23) and (5.28));
 * for all `θ, w`, `r w θ' + (⟪∇r, ∇w⟫ - P(φ̄)(p - r) w - β_Q(σ̄ - σ_Q) w) θ` is integrable on `Q_T`
   with integral `0` (equations (5.25) and (5.30));
 * `p(T) = α_Ω(φ̄(T) - φ_Ω)` and `r(T) = β_Ω(σ̄(T) - σ_Ω)` a.e. on `Ω`.
