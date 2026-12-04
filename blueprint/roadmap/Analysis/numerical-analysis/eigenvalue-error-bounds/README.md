@@ -24,6 +24,7 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 
 ## Spectral projectors from an internal sum of generalized eigenspaces
 
+- [Spectral projector onto a generalized eigenspace](projector.md)
 - [Projector apply mem](projector-apply-mem.md)
 - [Projector eq self of mem](projector-eq-self-of-mem.md)
 - [Projector eq zero of mem](projector-eq-zero-of-mem.md)
