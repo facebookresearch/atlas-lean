@@ -22,3 +22,7 @@ Group axioms and homomorphisms, subgroups and their lattice, cosets and index, n
 - [Cosets, index and normality](cosets-index-and-normality/README.md)
 - [Cyclic groups](cyclic-groups/README.md)
 - [Direct products and standard examples](products-and-standard-examples/README.md)
+
+## Further constructions and comparisons
+
+- [Diagram lemmas](diagram-lemmas/README.md)

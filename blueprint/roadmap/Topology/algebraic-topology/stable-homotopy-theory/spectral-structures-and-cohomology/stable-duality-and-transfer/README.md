@@ -13,3 +13,7 @@ The statements below develop stable duality and transfer.
 - [Pushforward of the fiberwise suspension spectrum](fiberwise-suspension-pushforward.md)
 - [Spectra parametrized by a space](parametrized-spectra.md)
 - [The fiberwise suspension spectrum](fiberwise-suspension-spectrum.md)
+
+- [The Becker–Gottlieb transfer](becker-gottlieb-transfer.md)
+- [The looped Kahn–Priddy transfer section](kahn-priddy-looped-transfer-section.md)
+- [The ordinary-cohomology Euler characteristic of transfer](transfer-euler-characteristic.md)

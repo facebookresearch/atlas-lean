@@ -44,3 +44,9 @@ Consequently $H$ is compact: one member of an open cover contains the origin and
 Sources: [Frédéric Paulin, *Topologie, analyse et calcul différentiel*, E.92, pp. 281–282; solution, pp. 295–296](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=295); [Allen Hatcher, *Algebraic Topology*, Example 1.25, p. 49](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=58).
 
 - [Serre fibrations](serre-fibrations/README.md)
+
+## Further constructions and comparisons
+
+- [Goodwillie calculus](goodwillie-calculus/README.md)
+- [Iterated loop spaces](iterated-loop-spaces/README.md)
+- [Rational homotopy and completion](rational-homotopy-theory/README.md)
