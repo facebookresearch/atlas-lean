@@ -11,6 +11,12 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 import MathlibExt.Analysis.ODE.LaSalle
 import MathlibExt.Analysis.ODE.CompactSublevel
 import MathlibExt.Analysis.ODE.LinearizedStability
@@ -45,6 +51,14 @@ structure IsSolution (g h : ℝ → ℝ) (cs γ α u : ℝ) (I β : ℝ → ℝ)
 /-- **Endemic infective level of the reduced adaptive-contact-rate SIR model.** -/
 noncomputable def endemicInfected (g h : ℝ → ℝ) (cs γ u : ℝ) : ℝ :=
   Function.invFunOn h (Ici 0) (g (γ / cs)) / u
+
+-- The reduced field on `Fin 2 → ℝ`, with `x 0 = I` and `x 1 = β`.
+noncomputable def vectorField (g h : ℝ → ℝ) (cs γ α u : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+  ![(cs * x 1 - γ) * x 0, -α * (g (x 1) - h (u * x 0))]
+
+-- The Jacobian matrix of `vectorField` at the state `(I, β)`.
+noncomputable def jacobian (g h : ℝ → ℝ) (cs γ α u I β : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![cs * β - γ, cs * I; α * u * deriv h (u * I), -(α * deriv g β)]
 
 variable {g h : ℝ → ℝ} {cs γ α u : ℝ}
 
@@ -579,5 +593,361 @@ private lemma stable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 
   have := hrΨ (hδ'stab x hxcont hW hx0d t ht)
   obtain ⟨h1, h2⟩ := hrep t ht
   simpa [h1, h2, exp_log hJu] using this
+
+/-! ### Linearization -/
+
+-- The field `vectorField` is differentiable with Jacobian matrix `jacobian`.
+private lemma hasFDerivAt_vectorField {I β : ℝ} (hg : DifferentiableAt ℝ g β)
+    (hh : DifferentiableAt ℝ h (u * I)) :
+    HasFDerivAt (vectorField g h cs γ α u)
+      (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian g h cs γ α u I β))) ![I, β] := by
+  have hX := hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 2) (![I, β] : Fin 2 → ℝ)
+  have hB := hasFDerivAt_apply (𝕜 := ℝ) (1 : Fin 2) (![I, β] : Fin 2 → ℝ)
+  apply hasFDerivAt_pi'.2
+  intro i
+  fin_cases i
+  · change HasFDerivAt (fun x => vectorField g h cs γ α u x 0) _ _
+    simp only [vectorField, Matrix.cons_val_zero]
+    convert ((hB.const_mul cs).sub_const γ).mul hX using 1
+    ext v
+    simp [jacobian, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_two]
+    ring
+  · change HasFDerivAt (fun x => vectorField g h cs γ α u x 1) _ _
+    simp only [vectorField, Matrix.cons_val_one, Matrix.cons_val_zero]
+    have hg' := hg.hasDerivAt.comp_hasFDerivAt (![I, β] : Fin 2 → ℝ) hB
+    have hh' := hh.hasDerivAt.comp_hasFDerivAt (![I, β] : Fin 2 → ℝ) (hX.const_mul u)
+    have key := (hg'.sub hh').const_mul (-α)
+    simp only [Function.comp_def] at key
+    convert key using 1
+    ext v
+    simp [jacobian, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_two]
+    ring
+
+private lemma norm_vec_two (a b : ℝ) : ‖(![a, b] : Fin 2 → ℝ)‖ = max |a| |b| := by
+  apply le_antisymm
+  · refine (pi_norm_le_iff_of_nonneg (le_max_of_le_left (abs_nonneg a))).2 fun i => ?_
+    fin_cases i <;> simp [Real.norm_eq_abs]
+  · refine max_le ?_ ?_
+    · simpa [Real.norm_eq_abs] using norm_le_pi_norm (![a, b] : Fin 2 → ℝ) 0
+    · simpa [Real.norm_eq_abs] using norm_le_pi_norm (![a, b] : Fin 2 → ℝ) 1
+
+private lemma dist_eq_norm_vec_two (a b c d : ℝ) :
+    dist (a, b) (c, d) = ‖(![a, b] : Fin 2 → ℝ) - ![c, d]‖ := by
+  have : (![a, b] : Fin 2 → ℝ) - ![c, d] = ![a - c, b - d] := by
+    ext i; fin_cases i <;> simp
+  rw [this, norm_vec_two, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
+
+private lemma hasDerivAt_vec_of_isSolution {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β)
+    {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (fun s => (![I s, β s] : Fin 2 → ℝ)) (vectorField g h cs γ α u ![I t, β t]) t := by
+  refine hasDerivAt_pi.2 fun i => ?_
+  fin_cases i
+  · simpa [vectorField] using hsol.hasDerivAt_infected t ht
+  · simpa [vectorField] using hsol.hasDerivAt_contactRate t ht
+
+/-- Local exponential stability of the endemic state `(J / u, γ / cs)` when `g'(γ / cs) > 0` and
+`h'(J) < 0`. -/
+private lemma exponentiallyStable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
+    (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJe : h J = g (γ / cs))
+    (hg' : 0 < deriv g (γ / cs)) (hh' : deriv h J < 0) (hJ : 0 < J) :
+    ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ I β : ℝ → ℝ, IsSolution g h cs γ α u I β →
+      dist (I 0, β 0) (J / u, γ / cs) < δ → ∀ t, 0 ≤ t →
+        dist (I t, β t) (J / u, γ / cs) ≤
+          C * exp (-(μ * t)) * dist (I 0, β 0) (J / u, γ / cs) := by
+  have huJ : u * (J / u) = J := mul_div_cancel₀ J hu.ne'
+  have hf : vectorField g h cs γ α u ![J / u, γ / cs] = 0 := by
+    ext i
+    fin_cases i
+    · simp [vectorField, mul_div_cancel₀ γ hcs.ne']
+    · simp [vectorField, huJ, hJe]
+  have hfA := hasFDerivAt_vectorField (cs := cs) (γ := γ) (α := α) (u := u) (I := J / u)
+    (β := γ / cs) (hg.differentiable one_ne_zero (γ / cs))
+    (hh.differentiable one_ne_zero (u * (J / u)))
+  set A := jacobian g h cs γ α u (J / u) (γ / cs)
+  have hA : A.IsHurwitz := by
+    rw [MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos]
+    have htr : A.trace = -(α * deriv g (γ / cs)) := by
+      simp [A, jacobian, Matrix.trace_fin_two, mul_div_cancel₀ γ hcs.ne']
+    have hdet : A.det = -(cs * (J / u) * (α * u * deriv h J)) := by
+      simp [A, jacobian, Matrix.det_fin_two, mul_div_cancel₀ γ hcs.ne', huJ]
+    rw [htr, hdet]
+    constructor
+    · have := mul_pos hα hg'
+      linarith
+    · have h1 : 0 < cs * (J / u) * (α * u) := by positivity
+      nlinarith
+  obtain ⟨δ, C, μ, hδ, hC, hμ, hdecay⟩ :=
+    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hf hfA hA
+  refine ⟨δ, C, μ, hδ, hC, hμ, fun I β hsol h0 t ht => ?_⟩
+  rw [dist_eq_norm_vec_two] at h0 ⊢
+  rw [dist_eq_norm_vec_two]
+  exact hdecay (fun s => ![I s, β s]) (fun s hs => hasDerivAt_vec_of_isSolution hsol hs) h0 t ht
+
+/-! ### The disease-free state -/
+
+/-- If an endemic level `J` exists, the disease-free contact rate exceeds `γ / cs`. -/
+private lemma diseaseFree_rate_pos (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0))
+    (hcs : 0 < cs) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) {βd : ℝ} (hd : g βd = h 0) :
+    0 < cs * βd - γ := by
+  have h1 : h J < h 0 := hanti (mem_Ici.2 le_rfl) (mem_Ici.2 hJ.le) hJ
+  rw [hJe, ← hd] at h1
+  have h2 : γ / cs < βd := hmono.lt_iff_lt.1 h1
+  have h3 := (div_lt_iff₀ hcs).1 h2
+  linarith
+
+/-- Exponential growth of the infectives while the per-capita growth rate stays above `κ`. -/
+private lemma infected_ge_exp {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β)
+    (hpos : ∀ t, 0 ≤ t → 0 < I t) {κ T : ℝ} (hT : 0 ≤ T)
+    (hκ : ∀ t ∈ Icc 0 T, κ ≤ cs * β t - γ) : I 0 * exp (κ * T) ≤ I T := by
+  have hd : ∀ t, 0 ≤ t → HasDerivAt (fun s => log (I s)) (cs * β t - γ) t := by
+    intro t ht
+    have := (hsol.hasDerivAt_infected t ht).log (hpos t ht).ne'
+    convert this using 1
+    field_simp [(hpos t ht).ne']
+  have key := (convex_Icc 0 T).mul_sub_le_image_sub_of_le_deriv (f := fun s => log (I s))
+    (fun t ht => (hd t ht.1).continuousAt.continuousWithinAt)
+    (fun t ht => (hd t (interior_subset ht).1).differentiableAt.differentiableWithinAt)
+    (C := κ) (fun t ht => by
+      rw [(hd t (interior_subset ht).1).deriv]
+      exact hκ t (interior_subset ht)) 0 (left_mem_Icc.2 hT) T (right_mem_Icc.2 hT) hT
+  have h1 : log (I 0) + κ * T ≤ log (I T) := by
+    simp only [sub_zero] at key
+    linarith
+  have h2 := exp_le_exp.2 h1
+  rw [exp_add, exp_log (hpos 0 le_rfl), exp_log (hpos T hT)] at h2
+  exact h2
+
+/-- Existence of a solution through every state with `I > 0`. -/
+private lemma exists_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h) (hmono : StrictMono g)
+    (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ}
+    (hJ : 0 < J) (hJe : h J = g (γ / cs)) {I₀ β₀ : ℝ} (hI₀ : 0 < I₀) :
+    ∃ I β : ℝ → ℝ, IsSolution g h cs γ α u I β ∧ I 0 = I₀ ∧ β 0 = β₀ := by
+  obtain ⟨x, hx0, -, hxd⟩ := exists_logSolution hg hh hmono hanti hcs hα hu hJ hJe le_rfl
+    (y₀ := (log I₀, β₀))
+  exact ⟨_, _, isSolution_of_logSolution hxd, by simp [hx0, exp_log hI₀], by simp [hx0]⟩
+
+/-- Escape from the disease-free state `(0, βd)`: with `κ = (cs βd - γ) / 2` and
+`r = κ / cs`, every solution with `I(0) > 0` grows at least like `I(0) e^{κ t}` while it stays
+within `r` of `(0, βd)`, and it leaves that neighbourhood. -/
+private lemma diseaseFree_escape (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
+    (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α)
+    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) {βd : ℝ} (hd : g βd = h 0)
+    {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β) (hI0 : 0 < I 0) :
+    (∀ T, 0 ≤ T → (∀ t ∈ Icc 0 T, dist (I t, β t) (0, βd) ≤ (cs * βd - γ) / (2 * cs)) →
+      I 0 * exp ((cs * βd - γ) / 2 * T) ≤ I T) ∧
+    ∃ t, 0 ≤ t ∧ (cs * βd - γ) / (2 * cs) < dist (I t, β t) (0, βd) := by
+  have hlam := diseaseFree_rate_pos hmono hanti hcs hJ hJe hd
+  set r := (cs * βd - γ) / (2 * cs) with hr
+  set κ := (cs * βd - γ) / 2 with hκ
+  have hκpos : 0 < κ := by positivity
+  have hrpos : 0 < r := by positivity
+  obtain ⟨x, -, -, -, hrep⟩ :=
+    exists_logSolution_of_isSolution hg hh hmono hanti hcs hα hu hJ hJe hsol hI0
+  have hpos : ∀ t, 0 ≤ t → 0 < I t := fun t ht => by rw [(hrep t ht).1]; exact exp_pos _
+  have hgrow : ∀ T, 0 ≤ T → (∀ t ∈ Icc 0 T, dist (I t, β t) (0, βd) ≤ r) →
+      I 0 * exp (κ * T) ≤ I T := by
+    intro T hT hball
+    refine infected_ge_exp hsol hpos hT fun t ht => ?_
+    have h1 : dist (β t) βd ≤ r := le_trans (le_max_right _ _) (hball t ht)
+    rw [Real.dist_eq, abs_le] at h1
+    have h2 : cs * r = κ := by rw [hr, hκ]; field_simp
+    nlinarith
+  refine ⟨hgrow, ?_⟩
+  by_contra hcon
+  push Not at hcon
+  set T := r / (κ * I 0) with hT
+  have hT0 : 0 ≤ T := by positivity
+  have h1 := hgrow T hT0 fun t ht => hcon t ht.1
+  have h2 : I T ≤ r := by
+    have := le_trans (le_max_left _ _) (hcon T hT0)
+    rw [Real.dist_eq, sub_zero] at this
+    exact le_trans (le_abs_self _) this
+  have h3 : 1 + κ * T ≤ exp (κ * T) := by linarith [add_one_le_exp (κ * T)]
+  have h4 : I 0 * (κ * T) = r := by rw [hT]; field_simp
+  nlinarith
+
+/-- The Jacobian at the disease-free state `(0, βd)` has the eigenvalue `cs βd - γ`. -/
+private lemma mem_spectrum_jacobian_diseaseFree (βd : ℝ) :
+    ((cs * βd - γ : ℝ) : ℂ) ∈ spectrum ℂ ((jacobian g h cs γ α u 0 βd).map (algebraMap ℝ ℂ)) := by
+  rw [MathlibExt.Biology.Dynamics.PlanarStability.mem_spectrum_iff_isCharRoot,
+    MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot]
+  simp only [jacobian, Matrix.trace_fin_two, Matrix.det_fin_two, Matrix.of_apply,
+    Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
+    Matrix.cons_val_fin_one]
+  push_cast
+  ring
+
+/-! ### Fold-change detection -/
+
+/-- Rescaling: if `(I, β)` solves the model with perception `u₁`, then `((u₁ / u₂) I, β)` solves
+it with perception `u₂`. -/
+private lemma isSolution_rescale {u₁ u₂ : ℝ} (hu₂ : u₂ ≠ 0) {I β : ℝ → ℝ}
+    (hsol : IsSolution g h cs γ α u₁ I β) :
+    IsSolution g h cs γ α u₂ (fun t => u₁ / u₂ * I t) β := by
+  constructor
+  · intro t ht
+    convert (hsol.hasDerivAt_infected t ht).const_mul (u₁ / u₂) using 1
+    ring
+  · intro t ht
+    have : u₂ * (u₁ / u₂ * I t) = u₁ * I t := by field_simp
+    rw [this]
+    exact hsol.hasDerivAt_contactRate t ht
+
+/-- Fold-change detection: the contact rate after a step `u₁ ↦ q u₁` from the steady state of
+`u₁` is the same as after a step `u₂ ↦ q u₂` from the steady state of `u₂`. -/
+private lemma contactRate_eq_of_foldChange (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
+    {u₁ u₂ q : ℝ} (hu₁ : u₁ ≠ 0) (hu₂ : u₂ ≠ 0) (hq : q ≠ 0) {I₁ β₁ I₂ β₂ : ℝ → ℝ}
+    (h₁ : IsSolution g h cs γ α (q * u₁) I₁ β₁) (h₂ : IsSolution g h cs γ α (q * u₂) I₂ β₂)
+    (hI₁ : I₁ 0 = endemicInfected g h cs γ u₁) (hI₂ : I₂ 0 = endemicInfected g h cs γ u₂)
+    (hβ : β₁ 0 = β₂ 0) : ∀ t, 0 ≤ t → β₁ t = β₂ t := by
+  have hs := isSolution_rescale (mul_ne_zero hq hu₂) h₁
+  have key := isSolution_unique hg hh hs h₂ (by
+    simp only [hI₁, hI₂, endemicInfected]
+    field_simp) hβ
+  exact fun t ht => (key t ht).2
+
+/-! ### The page -/
+
+/-- **Stability, adaptation and set point of the reduced adaptive-contact-rate SIR model.** -/
+theorem contactRate_regulation (hcs : 0 < cs) (hγ : 0 < γ) (hα : 0 < α) (hu : 0 < u)
+    (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h) (hmono : StrictMono g)
+    (hanti : StrictAntiOn h (Ici 0)) :
+    -- 1. the disease-free state, when an endemic steady state exists
+    ((∃ I β, 0 < I ∧ vectorField g h cs γ α u ![I, β] = 0) →
+      ∀ βd, vectorField g h cs γ α u ![0, βd] = 0 →
+        HasFDerivAt (vectorField g h cs γ α u)
+          (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian g h cs γ α u 0 βd)))
+          ![0, βd] ∧
+        0 < cs * βd - γ ∧
+        ((cs * βd - γ : ℝ) : ℂ) ∈ spectrum ℂ ((jacobian g h cs γ α u 0 βd).map (algebraMap ℝ ℂ)) ∧
+        (∀ I β, IsSolution g h cs γ α u I β → 0 < I 0 →
+          (∀ T, 0 ≤ T → (∀ t ∈ Icc 0 T, dist (I t, β t) (0, βd) ≤ (cs * βd - γ) / (2 * cs)) →
+            I 0 * exp ((cs * βd - γ) / 2 * T) ≤ I T) ∧
+          ∃ t, 0 ≤ t ∧ (cs * βd - γ) / (2 * cs) < dist (I t, β t) (0, βd)) ∧
+        ∀ δ > 0, ∃ I β, IsSolution g h cs γ α u I β ∧ dist (I 0, β 0) (0, βd) < δ ∧
+          ∃ t, 0 ≤ t ∧ (cs * βd - γ) / (2 * cs) < dist (I t, β t) (0, βd)) ∧
+    -- 2, 4 and 5, under (A4)
+    (g (γ / cs) ∈ interior (h '' Ici 0) →
+      0 < endemicInfected g h cs γ u ∧ 0 < γ / cs ∧
+      h (u * endemicInfected g h cs γ u) = g (γ / cs) ∧
+      (∀ I β, 0 < I →
+        (vectorField g h cs γ α u ![I, β] = 0 ↔ I = endemicInfected g h cs γ u ∧ β = γ / cs)) ∧
+      (∀ I₀ β₀, 0 < I₀ → ∃ I β, IsSolution g h cs γ α u I β ∧ I 0 = I₀ ∧ β 0 = β₀) ∧
+      (∀ I β I' β', IsSolution g h cs γ α u I β → IsSolution g h cs γ α u I' β' →
+        I 0 = I' 0 → β 0 = β' 0 → ∀ t, 0 ≤ t → I t = I' t ∧ β t = β' t) ∧
+      (∀ I β, IsSolution g h cs γ α u I β → 0 < I 0 → ∀ t, 0 ≤ t → 0 < I t) ∧
+      (∀ ε > 0, ∃ δ > 0, ∀ I β, IsSolution g h cs γ α u I β →
+        dist (I 0, β 0) (endemicInfected g h cs γ u, γ / cs) < δ →
+          ∀ t, 0 ≤ t → dist (I t, β t) (endemicInfected g h cs γ u, γ / cs) < ε) ∧
+      (∀ I β, IsSolution g h cs γ α u I β → 0 < I 0 →
+        Tendsto (fun t => (I t, β t)) atTop (𝓝 (endemicInfected g h cs γ u, γ / cs))) ∧
+      (0 < deriv g (γ / cs) → deriv h (u * endemicInfected g h cs γ u) < 0 →
+        ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ I β, IsSolution g h cs γ α u I β →
+          dist (I 0, β 0) (endemicInfected g h cs γ u, γ / cs) < δ → ∀ t, 0 ≤ t →
+            dist (I t, β t) (endemicInfected g h cs γ u, γ / cs) ≤
+              C * exp (-(μ * t)) * dist (I 0, β 0) (endemicInfected g h cs γ u, γ / cs)) ∧
+      (∀ u' > 0, ∀ I β, IsSolution g h cs γ α u' I β → 0 < I 0 →
+        Tendsto β atTop (𝓝 (γ / cs))) ∧
+      (∀ u₁ u₂ q : ℝ, 0 < u₁ → 0 < u₂ → 0 < q → ∀ I₁ β₁ I₂ β₂ : ℝ → ℝ,
+        IsSolution g h cs γ α (q * u₁) I₁ β₁ → IsSolution g h cs γ α (q * u₂) I₂ β₂ →
+        I₁ 0 = endemicInfected g h cs γ u₁ → β₁ 0 = γ / cs →
+        I₂ 0 = endemicInfected g h cs γ u₂ → β₂ 0 = γ / cs → ∀ t, 0 ≤ t → β₁ t = β₂ t) ∧
+      ∀ Istar > 0, 0 < Function.invFunOn h (Ici 0) (g (γ / cs)) / Istar ∧
+        endemicInfected g h cs γ (Function.invFunOn h (Ici 0) (g (γ / cs)) / Istar) = Istar) := by
+  constructor
+  · -- item 1
+    rintro ⟨Ie, βe, hIe, hfe⟩ βd hfd
+    have hfe0 := congr_fun hfe 0
+    have hfe1 := congr_fun hfe 1
+    have hfd1 := congr_fun hfd 1
+    simp only [vectorField, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply] at hfe0 hfe1 hfd1
+    have hβe : βe = γ / cs := by
+      rcases mul_eq_zero.1 hfe0 with h1 | h1
+      · field_simp; linarith
+      · exact absurd h1 hIe.ne'
+    have hJe : h (u * Ie) = g (γ / cs) := by
+      rw [← hβe]
+      rcases mul_eq_zero.1 hfe1 with h1 | h1
+      · exact absurd h1 (by linarith)
+      · linarith
+    have hJ : 0 < u * Ie := mul_pos hu hIe
+    have hd : g βd = h (u * 0) := by
+      rcases mul_eq_zero.1 hfd1 with h1 | h1
+      · exact absurd h1 (by linarith)
+      · linarith
+    rw [mul_zero] at hd
+    refine ⟨hasFDerivAt_vectorField (hg.differentiable one_ne_zero _)
+      (hh.differentiable one_ne_zero _), diseaseFree_rate_pos hmono hanti hcs hJ hJe hd,
+      mem_spectrum_jacobian_diseaseFree βd,
+      fun I β hsol hI0 => diseaseFree_escape hg hh hmono hanti hcs hα hu hJ hJe hd hsol hI0,
+      fun δ hδ => ?_⟩
+    obtain ⟨I, β, hsol, hI0, hβ0⟩ := exists_isSolution hg hh hmono hanti hcs hα hu hJ hJe
+      (I₀ := min (δ / 2) 1) (β₀ := βd) (lt_min (half_pos hδ) one_pos)
+    refine ⟨I, β, hsol, ?_, (diseaseFree_escape hg hh hmono hanti hcs hα hu hJ hJe hd hsol
+      (by rw [hI0]; exact lt_min (half_pos hδ) one_pos)).2⟩
+    rw [Prod.dist_eq, hI0, hβ0, dist_self, Real.dist_eq, sub_zero,
+      abs_of_pos (lt_min (half_pos hδ) one_pos)]
+    exact max_lt (lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ)) hδ
+  · intro hA4
+    obtain ⟨hJ, hJe⟩ := invFunOn_spec hanti hA4
+    set J := Function.invFunOn h (Ici 0) (g (γ / cs)) with hJdef
+    have hIe : endemicInfected g h cs γ u = J / u := rfl
+    have huIe : u * endemicInfected g h cs γ u = J := by rw [hIe]; field_simp
+    refine ⟨by rw [hIe]; positivity, by positivity, by rw [huIe, hJe], ?_, ?_, ?_, ?_, ?_, ?_,
+      ?_, ?_, ?_, ?_⟩
+    · -- unique positive steady state
+      intro I β hI
+      constructor
+      · intro hf
+        have hf0 := congr_fun hf 0
+        have hf1 := congr_fun hf 1
+        simp only [vectorField, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply]
+          at hf0 hf1
+        have hβ : β = γ / cs := by
+          rcases mul_eq_zero.1 hf0 with h1 | h1
+          · field_simp; linarith
+          · exact absurd h1 hI.ne'
+        refine ⟨?_, hβ⟩
+        have hh' : h (u * I) = h J := by
+          rw [hJe, ← hβ]
+          rcases mul_eq_zero.1 hf1 with h1 | h1
+          · exact absurd h1 (by linarith)
+          · linarith
+        have := hanti.injOn (mem_Ici.2 (mul_pos hu hI).le) (mem_Ici.2 hJ.le) hh'
+        rw [hIe, ← this]
+        field_simp
+      · rintro ⟨rfl, rfl⟩
+        ext i
+        fin_cases i
+        · simp [vectorField, mul_div_cancel₀ γ hcs.ne']
+        · simp [vectorField, huIe, hJe]
+    · intro I₀ β₀ hI₀
+      exact exists_isSolution hg hh hmono hanti hcs hα hu hJ hJe hI₀
+    · intro I β I' β' h₁ h₂ hI hβ
+      exact isSolution_unique hg hh h₁ h₂ hI hβ
+    · intro I β hsol hI0 t ht
+      obtain ⟨x, -, -, -, hrep⟩ :=
+        exists_logSolution_of_isSolution hg hh hmono hanti hcs hα hu hJ hJe hsol hI0
+      rw [(hrep t ht).1]
+      exact exp_pos _
+    · rw [hIe]
+      exact stable_of_isSolution hg hh hmono hanti hcs hα hu hJ hJe
+    · intro I β hsol hI0
+      rw [hIe]
+      exact tendsto_of_isSolution hg hh hmono hanti hcs hα hu hJ hJe hsol hI0
+    · intro hg' hh'
+      rw [huIe] at hh'
+      rw [hIe]
+      exact exponentiallyStable_of_isSolution hg hh hcs hα hu hJe hg' hh' hJ
+    · intro u' hu' I β hsol hI0
+      exact (continuous_snd.tendsto _).comp
+        (tendsto_of_isSolution hg hh hmono hanti hcs hα hu' hJ hJe hsol hI0)
+    · intro u₁ u₂ q hu₁ hu₂ hq I₁ β₁ I₂ β₂ h₁ h₂ hI₁ hβ₁ hI₂ hβ₂
+      exact contactRate_eq_of_foldChange hg hh hu₁.ne' hu₂.ne' hq.ne' h₁ h₂ hI₁ hI₂
+        (by rw [hβ₁, hβ₂])
+    · intro Istar hIstar
+      refine ⟨by positivity, ?_⟩
+      simp only [endemicInfected, ← hJdef]
+      field_simp
 
 end Domains.Biology.Epidemiology.AdaptiveContactRateSIR
