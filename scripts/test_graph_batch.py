@@ -3852,6 +3852,97 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(commit, result.stdout)
 
+    def test_every_command_reads_the_resolved_list_of_the_main_it_checks(self) -> None:
+        # The review's case: a batch is made while a claim's merge is listed as resolved, and the listing is withdrawn
+        # on main while that batch is open. base, make and verify of the batch then all refuse alike, by the list of the
+        # main they check, though the claim lies before the batch's through. A valid batch listed too still counts.
+        commit, through = self.batch_on_main()
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #9 from someone/batch-1", commit)
+        direct = self.git("rev-parse", "HEAD")
+        self.bodies["9"] = "Graph: batch\n"
+        bad, merge = self.land_head(10, batch.refresh_subject(commit, through) + "\n", "Docs-only correction.\n")
+        valid = f"{direct} A valid batch, listed to check that it still counts."
+        self.resolve(11, f"{merge} A documentation pull request whose head copied a refresh's subject.", valid)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+        later = self.merge(12, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_resolution"))
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        made = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", later)
+        self.assertEqual(self.tool("verify", made).returncode, 0)
+        self.resolve(13, valid)
+        for args in (("base",), ("make",), ("verify", made)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{merge} merged {bad}, whose message is a refresh's, but its re-check fails", result.stderr)
+
+    def test_a_runners_merge_configuration_changes_no_merge(self) -> None:
+        # The review's case: with merge.default=union, git merges the batch's digest lines with main's, so the refresh
+        # looked needless, and once landed failed its re-check. Every setting that changes a merge is pinned and the
+        # attributes come from the tree alone, so a runner with union as its default driver, renormalization, another
+        # conflict style, attributes from outside the tree or a merge driver nothing names gets the same refresh,
+        # verify and base, a landed refresh listed as resolved included. A driver a merge would run, or attributes in
+        # $GIT_DIR/info/attributes, stop the tool instead, even for a listed merge.
+        commit, _ = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        refreshed, description = self.refresh(commit)
+        union = self.root.parent / f"{self.root.name}-union-attributes"
+        union.write_text("* merge=union\n")
+        self.addCleanup(union.unlink, True)
+
+        def stored(kind: str, data: str) -> str:
+            command = ["hash-object", "-w", "--stdin"] if kind == "blob" else ["mktree"]
+            return subprocess.run(["git", "-C", str(self.root), *command], input=data, capture_output=True, text=True,
+                                  check=True).stdout.strip()
+
+        elsewhere = stored("tree", f"100644 blob {stored('blob', '* merge=union\n')}\t.gitattributes\n")
+        for key, value in (("merge.default", "union"), ("merge.renormalize", "true"), ("core.autocrlf", "true"),
+                           ("merge.conflictStyle", "diff3"), ("core.attributesFile", str(union)),
+                           ("attr.tree", elsewhere), ("merge.unused.driver", "false")):
+            self.git("config", key, value)
+        hostile = {**os.environ, "GIT_ATTR_SOURCE": elsewhere}
+        self.assertEqual(self.conflicted(main, commit), [])
+        result = self.tool("refresh", commit, env=hostile)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        again = re.search(r"Committed the refresh as ([0-9a-f]{40})", result.stdout).group(1)
+        self.assertEqual(self.git("rev-parse", f"{again}^{{tree}}"), self.git("rev-parse", f"{refreshed}^{{tree}}"))
+        self.assertEqual(result.stdout.replace(again, refreshed), description)
+        result = self.tool("verify", refreshed, env=hostile)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        land = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        self.resolve(11, f"{land} A valid refresh, listed to check that it still counts.")
+        for env in (hostile, None):
+            result = self.tool("base", env=env)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(f"Last batch: {commit}", result.stdout)
+        self.git("config", "merge.text.driver", "true")
+        result = self.tool("base", env=hostile)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("git's configuration defines the merge driver text, which a merge would run instead of git's "
+                      "own", result.stderr)
+        self.git("config", "--unset", "merge.text.driver")
+        info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
+        info.parent.mkdir(parents=True, exist_ok=True)
+        info.write_text("# A comment is no attribute.\n* merge=union\n")
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{info} sets attributes, which git applies to every merge above the tree's own", result.stderr)
+        info.write_text("# A comment is no attribute.\n")
+        self.assertEqual(self.tool("base").returncode, 0)
+        # A driver the tree's own attributes name is one a merge would run: refused too, while merge.unused stays
+        # harmless.
+        self.merge(12, lambda: self.write("blueprint/.gitattributes", "*.md merge=custom\n"), "Graph: none\n")
+        self.git("config", "merge.custom.driver", "true")
+        check = "batch.merge_outside(batch.commit_of('HEAD')); print('outside: nothing')"
+        result = self.tool("base", setup=check)
+        self.assertIn("defines the merge driver custom, which a merge would run", result.stderr)
+        self.git("config", "--unset", "merge.custom.driver")
+        self.assertIn("outside: nothing", self.tool("base", setup=check).stdout)
+
     def test_a_head_with_a_refresh_subject_that_is_no_refresh_is_refused(self) -> None:
         # Its subject names another batch, or a main commit no later than the batch's own: no refresh, for refresh and
         # verify alike. And refresh refuses a head that is no batch at all.

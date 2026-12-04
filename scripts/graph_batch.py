@@ -67,9 +67,11 @@ merge into main gives. verify takes such a head too: it checks the batch as abov
 refresh writes, tree and message, with the one function refresh uses (see check_refresh), and the merge as the scoped
 check reads it; and a batch merged through such a refresh counts as merged, while base, make and verify stop on any
 merged head after the last batch's `Graph-sync-through:` commit whose message's first line is a refresh's subject but
-that fails that check, unless scripts/graph-batch-resolved.txt, a code-owned list, names its merge with a reason (see
-refresh_claim, merged_batch, resolved_merges, last_batch). Every merge the tool computes pins git's rename settings
-(MERGE_SETTINGS), so a runner's configuration does not change its results.
+that fails that check, unless scripts/graph-batch-resolved.txt, a code-owned list read from the main being checked,
+names its merge with a reason (see refresh_claim, merged_batch, resolved_merges, last_batch). Every git command the
+tool runs reads git's defaults for the settings that change a merge or a checkout (see pin_git), and every merge takes
+attributes from the tree alone and refuses a configured merge driver it would reach (see merge_run), so a runner's
+configuration does not change its results.
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
@@ -117,11 +119,24 @@ RESOLVED_PATH = "scripts/graph-batch-resolved.txt"
 RESOLVED_LINE = re.compile(r"([0-9a-f]{40}) (\S.*)")
 # What a refusal of the batch, or of its refresh, asks of whoever runs the tool.
 NEW_BATCH = "make a new batch from a fresh main"
-# The rename settings of every merge the tool computes (merge_tree, split_conflicts), git's own defaults given
-# explicitly, so that a runner's configuration (merge.renames, merge.directoryRenames, merge.renameLimit, and
-# diff.renames and diff.renameLimit behind them) cannot change a merge's tree or its conflicts. Every diff it reads
-# passes --no-renames.
-MERGE_SETTINGS = ("-c", "merge.renames=true", "-c", "merge.directoryRenames=conflict", "-c", "merge.renameLimit=7000")
+# Every setting of git's configuration that changes what `git merge-tree` writes, given explicitly as git's own
+# default, so that a runner's configuration cannot change a merge's tree or its conflicts (merge_run): rename detection
+# (merge.renames, merge.directoryRenames, merge.renameLimit, and diff.renames and diff.renameLimit behind them),
+# renormalization (merge.renormalize, and core.autocrlf and core.eol behind it), the driver of a file with no merge
+# attribute (merge.default), the conflict style, and the attributes file outside the tree (core.attributesFile).
+# merge-tree reads no diff.algorithm, and every diff the tool reads passes --no-renames.
+MERGE_CONFIG = (("merge.renames", "true"), ("merge.directoryRenames", "conflict"), ("merge.renameLimit", "7000"),
+                ("merge.renormalize", "false"), ("merge.default", "text"), ("merge.conflictStyle", "merge"),
+                ("core.attributesFile", "/dev/null"))
+MERGE_SETTINGS = tuple(part for key, value in MERGE_CONFIG for part in ("-c", f"{key}={value}"))
+# The settings that change how git checks a tree out and compares files with it, git's defaults on Linux: line ends
+# (core.autocrlf, core.eol) and the attributes of a tree that is not the one checked out (attr.tree; empty, it names
+# none). With MERGE_CONFIG, every git command the tool and the sync it runs read them after the runner's own
+# (pin_git), so that verify's checkouts and scoped checks are every runner's.
+CHECKOUT_CONFIG = (("core.autocrlf", "false"), ("core.eol", "lf"), ("attr.tree", ""))
+# The merge drivers a merge reaches by name whatever the attributes say: merge.default's and git's own, which a
+# configured driver of the same name would replace (merge_outside).
+BUILTIN_DRIVERS = frozenset({"text", "binary", "union"})
 # The docstring baseline the scoped sync writes: {"docstrings": {declaration: digest}}, one line a declaration, which a
 # batch's pull request and main both add lines to (merge_digests).
 DIGESTS_PATH = "scripts/wiki-sync.json"
@@ -206,6 +221,11 @@ class BatchError(RuntimeError):
     def __init__(self, why: str, advice: str = "", joint: str = "; ") -> None:
         super().__init__(f"{why}{joint}{advice}" if advice else why)
         self.why = why
+
+
+class RunnerError(BatchError):
+    """What stops the tool for a reason of the runner's, not of the commits it checks (merge_outside): never a merged
+    claim's problem, so that it stops base, make and verify alike, even for a merge listed as resolved."""
 
 
 def git(*args: str, data: bytes | None = None) -> bytes:
@@ -376,6 +396,8 @@ def refresh_problem(commit: str, through: str, chain: tuple[tuple[str, str], ...
     each check merges whole trees."""
     try:
         check_refresh(commit, through, list(chain))
+    except RunnerError:
+        raise
     except BatchError as error:
         return error.why
     except (sync.GitError, subprocess.CalledProcessError) as error:
@@ -431,14 +453,16 @@ def batch_range(commit: str, head: str) -> tuple[str, str] | None:
     return (refreshed[1], refreshed[2]) if (refreshed := refresh_links(commit, head)) else None
 
 
-def merged_batch(commit: str, head: str, strict: bool = True) -> tuple[str, str, str] | None:
+def merged_batch(commit: str, head: str, strict: bool = True,
+                 checked: str | None = None) -> tuple[str, str, str] | None:
     """(the batch, its base, the commit it brought the graph up to) when *commit*, the head of a merged pull request, is
     a batch (batch_of), or a refresh of one whose trees are exactly what refresh writes (refresh_links, check_refresh),
     which merges the batch as it is; None when it is neither and its first line is not a refresh's (refresh_claim), as
     for an ordinary pull request. BatchError, naming the merge, for a merged head whose first line is a refresh's but
     which is no refresh of a batch of main, or whose re-check fails, its message included: no batch can then tell where
     the last one ended, so base, make and verify stop (they fail closed). None for it instead when its merge is listed
-    as resolved (resolved_merges), or when not *strict*, for a caller that only counts batches (merged_batches)."""
+    as resolved (resolved_merges) in the list of *checked*, the main being checked (*head* by default), whatever part
+    of its history *head* is, or when not *strict*, for a caller that only counts batches (merged_batches)."""
     if found := batch_of(commit, head):
         return commit, *found
     if refresh_claim(commit) is None:
@@ -451,7 +475,7 @@ def merged_batch(commit: str, head: str, strict: bool = True) -> tuple[str, str,
         if (problem := refresh_problem(batch, through, tuple(chain))) is None:
             return batch, base, through
     merge = merge_commits(head).get(commit, "a merge of main")
-    if not strict or merge in resolved_merges(head):
+    if not strict or merge in resolved_merges(checked or head):
         return None
     raise BatchError(f"{merge} merged {commit}, whose message is a refresh's, but its re-check fails: {problem}. Until "
                      "that merge is resolved, no batch can tell where the last one ended: if it is understood, add "
@@ -491,19 +515,21 @@ def batch_heads(head: str, since: str | None = None) -> list[str]:
     return [commit for commit in batch_candidates(head) if commit in merged]
 
 
-def last_batch(head: str) -> tuple[str, str, str] | None:
+def last_batch(head: str, checked: str | None = None) -> tuple[str, str, str] | None:
     """The newest batch merged into *head*, as (its commit, its base, the commit it brought the graph up to): the head
     of a merged pull request (batch_heads) that is a batch, or a refresh of one (merged_batch, which fails closed on a
     merged refresh that its re-check refuses). Each batch is made on a main that holds the one before, and a refresh is
     a child of its batch, so the first in topological order is the newest. Before it returns the batch, every head
     merged after the batch's `Graph-sync-through:` commit is re-checked too, those merged before the batch itself
     included, which the walk stops short of: one that fails closed stops base and make as it stops verify. The list of
-    resolved merges is read first, so a malformed one stops them too (resolved_merges)."""
-    resolved_merges(head)
+    resolved merges is that of *checked*, the main being checked (*head* by default; verify passes its main when it
+    reads the batches before the one it checks), read first, so a malformed one stops them too (resolved_merges)."""
+    checked = checked or head
+    resolved_merges(checked)
     for commit in batch_heads(head):
-        if found := merged_batch(commit, head):
+        if found := merged_batch(commit, head, checked=checked):
             for later in batch_heads(head, found[2]):
-                merged_batch(later, head)
+                merged_batch(later, head, checked=checked)
             return found
     return None
 
@@ -1920,11 +1946,68 @@ def digest_merge(base: str, commit: str, onto: str) -> DigestMerge:
     return merge_digests(*texts.values())
 
 
+@functools.cache
+def configured_drivers() -> frozenset[str]:
+    """The names of the merge drivers git's configuration defines (merge.<name>.driver), every scope included."""
+    result = subprocess.run(["git", "-C", str(wiki.ROOT), "config", "--name-only", "--get-regexp",
+                             r"^merge\..*\.driver$"], capture_output=True, text=True)
+    return frozenset(key[len("merge."):-len(".driver")] for key in result.stdout.split())
+
+
+@functools.cache
+def named_drivers(tree: str) -> frozenset[str]:
+    """The merge drivers the .gitattributes files of *tree* name (`merge=<name>`), in an attribute or a macro."""
+    listing = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", tree).split(b"\0")
+    paths = [os.fsdecode(path) for path in listing if path == b".gitattributes" or path.endswith(b"/.gitattributes")]
+    return frozenset(token[len("merge="):] for data in blobs([f"{tree}:{path}" for path in paths]).values() if data
+                     for token in data.decode("utf-8", "replace").split() if token.startswith("merge="))
+
+
+def merge_outside(ours: str) -> None:
+    """RunnerError when something outside the tree could still change a merge into *ours* that merge_run pins: an
+    attribute that $GIT_DIR/info/attributes sets, which git reads above any other attributes whatever the command line
+    says, or a merge driver git's configuration defines under a name the merge reaches, git's own (BUILTIN_DRIVERS) or
+    one that the .gitattributes files of *ours* name, which git would run instead of its own. A driver nothing
+    names is harmless."""
+    path = Path(git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes").decode().strip())
+    if path.is_file() and any(line.strip() and not line.lstrip().startswith("#")
+                              for line in path.read_text(encoding="utf-8", errors="replace").splitlines()):
+        raise RunnerError(f"{path} sets attributes, which git applies to every merge above the tree's own: the tool "
+                          "merges with the tree's attributes alone, so empty that file, or run the tool from another "
+                          "clone")
+    if (drivers := configured_drivers()) and (reached := sorted(drivers & (BUILTIN_DRIVERS | named_drivers(ours)))):
+        raise RunnerError(f"git's configuration defines the merge driver{'s' * (len(reached) > 1)} "
+                          f"{', '.join(reached)}, which a merge would run instead of git's own: run the tool where "
+                          f"{'they are' if len(reached) > 1 else 'it is'} not configured")
+
+
+def pin_git() -> None:
+    """Make every git command the tool runs from now on, and those of the sync it runs, read MERGE_CONFIG and
+    CHECKOUT_CONFIG after the runner's configuration (GIT_CONFIG_COUNT, which only an explicit `git -c` outranks),
+    with no system attributes (GIT_ATTR_NOSYSTEM) and no other tree's (GIT_ATTR_SOURCE unset): main calls it first."""
+    count = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
+    for at, (key, value) in enumerate((*MERGE_CONFIG, *CHECKOUT_CONFIG), count):
+        os.environ[f"GIT_CONFIG_KEY_{at}"], os.environ[f"GIT_CONFIG_VALUE_{at}"] = key, value
+    os.environ["GIT_CONFIG_COUNT"] = str(count + len(MERGE_CONFIG) + len(CHECKOUT_CONFIG))
+    os.environ["GIT_ATTR_NOSYSTEM"] = "1"
+    os.environ.pop("GIT_ATTR_SOURCE", None)
+
+
+def merge_run(ours: str, theirs: str, *options: str) -> subprocess.CompletedProcess:
+    """`git merge-tree --write-tree` of *theirs* into *ours*, the one way the tool merges (merge_tree, split_conflicts),
+    so that every runner gets the same tree and conflicts: with MERGE_SETTINGS; with the attributes of *ours*'s tree
+    alone (--attr-source, over any attr.tree or GIT_ATTR_SOURCE; no system attributes, no core.attributesFile); and
+    with git's own merge drivers, unless merge_outside refuses."""
+    merge_outside(ours)
+    return subprocess.run(["git", "-C", str(wiki.ROOT), *MERGE_SETTINGS, f"--attr-source={ours}", "merge-tree",
+                           "--write-tree", "--no-messages", *options, ours, theirs], capture_output=True,
+                          env={**os.environ, "GIT_ATTR_NOSYSTEM": "1"})
+
+
 def merge_tree(onto: str, commit: str) -> tuple[bool, str, list[str]]:
     """Whether `git merge-tree` merges *commit* into *onto* cleanly, the tree it writes, and the files it cannot
-    merge."""
-    result = subprocess.run(["git", "-C", str(wiki.ROOT), *MERGE_SETTINGS, "merge-tree", "--write-tree",
-                             "--no-messages", "--name-only", "-z", onto, commit], capture_output=True)
+    merge (merge_run)."""
+    result = merge_run(onto, commit, "--name-only", "-z")
     if result.returncode not in (0, 1):
         raise BatchError(f"git merge-tree could not merge {commit} into {onto}: "
                          + result.stderr.decode("utf-8", "replace").strip())
@@ -2053,12 +2136,12 @@ def split_conflicts(head: str, commit: str, released: list[Released]) -> list[st
         lines[at[0]] = lines[at[0]] + b" "
         edited = git("hash-object", "-w", "--stdin", data=b"".join(lines)).decode().strip()
         trial = local_commit(tree_with(head, {path: edited}), [head], f"A change to the row of {item.article}")
-        result = subprocess.run(["git", "-C", str(wiki.ROOT), *MERGE_SETTINGS, "merge-tree", "--write-tree",
-                                 "--no-messages", trial, commit], capture_output=True, text=True)
+        result = merge_run(trial, commit)
         if result.returncode == 1:
             found.append(item.article)
         elif result.returncode:
-            raise BatchError(f"git merge-tree could not try the split of {item.article}: {result.stderr.strip()}")
+            raise BatchError(f"git merge-tree could not try the split of {item.article}: "
+                             + result.stderr.decode("utf-8", "replace").strip())
     return found
 
 
@@ -2575,11 +2658,12 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
                          "up-to-date checkout of main")
     base, through = found
     # Every batch or refresh merged since the batch was made, as base and make read them: one whose re-check fails stops
-    # verify too, unless its merge is listed as resolved (merged_batch), and so does a malformed list.
+    # verify too, unless its merge is listed as resolved (merged_batch), and so does a malformed list. The list is this
+    # main's for the merges before the batch's through as well, as base and make read it.
     resolved_merges(head)
     for merged in batch_heads(head, through):
         merged_batch(merged, head)
-    if (last := last_batch(through)) is not None and not is_ancestor(base, last[2]):
+    if (last := last_batch(through, checked=head)) is not None and not is_ancestor(base, last[2]):
         raise BatchError(f"the batch starts at {base}, after {last[2]}, where the last batch before it ended: it skips "
                          "the Lean merged in between")
     indexes = (lean_index(base), lean_index(through)) if plan is None or links is None else None
@@ -3291,6 +3375,7 @@ def main(argv: list[str]) -> int:
     basing = commands.add_parser("base", help="print the last batch and where the next one starts")
     basing.add_argument("rev", nargs="?", default="HEAD", metavar="REV")
     options = parser.parse_args(argv)
+    pin_git()
     try:
         return {"make": make, "verify": run_verify, "refresh": run_refresh, "base": run_base}[options.command](options)
     except (BatchError, sync.GitError, ValueError) as error:
