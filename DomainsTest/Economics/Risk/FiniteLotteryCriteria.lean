@@ -17,11 +17,11 @@ import Mathlib.Analysis.Convex.Mul
 Exercises for `Domains.Economics.Risk.FiniteLotteryCriteria`, each going from a computation to
 the general criterion and then to a separating boundary case.
 
-* Risk aversion: an affine utility meets the Jensen bound with equality; the square of
-  nonnegative wealth prefers the fair `0`/`2` coin to its sure mean `1`, so it is neither risk
-  averse nor (by the binary-lottery necessity) concave there; the concave `w ↦ -w ^ 2` satisfies
-  the bound; sure, zero-mass and constant-wealth lotteries meet it with equality for every
-  utility, so they cannot witness strict risk aversion.
+* Risk aversion: an affine utility meets the Jensen bound with equality. For the fair `0`/`2`
+  lottery the expected square of wealth exceeds the square of its mean, so the square is not
+  risk averse and hence not concave on `[0, ∞)`. The concave `w ↦ -w ^ 2` satisfies the bound.
+  A sure outcome and its zero-mass two-state encoding meet the bound with equality for every
+  utility; constant wealth on the fair coin gives equality for the square.
 * First-order dominance on the prizes `0 < 1 < 2` (`Fin 3`): the fair endpoints `0`/`2` and the
   sure middle `1` have the same mean but crossing CDFs, so neither dominates the other and two
   threshold utilities rank them in opposite ways; moving the low half of the fair lottery from
@@ -74,7 +74,7 @@ theorem not_isRiskAverseOn_sq : ¬ IsRiskAverseOn (Set.Ici 0) (fun w : ℝ => w 
   rw [expectedUtility_sq_endpointWealth, mean_endpointWealth] at key
   norm_num at key
 
-/-- Hence, through the binary-lottery necessity, the square is not concave on `[0, ∞)`. -/
+/-- The square is not concave on `[0, ∞)`: concavity would imply weak risk aversion there. -/
 example : ¬ ConcaveOn ℝ (Set.Ici 0) (fun w : ℝ => w ^ 2) := fun h =>
   not_isRiskAverseOn_sq ((isRiskAverseOn_iff_concaveOn (convex_Ici 0)).mpr h)
 
