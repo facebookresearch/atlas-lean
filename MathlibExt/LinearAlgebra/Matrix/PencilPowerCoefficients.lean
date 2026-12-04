@@ -49,6 +49,13 @@ distribution of pattern counts, where `λ⁻¹ P` and `λ⁻¹ Q` are the normal
 counting parts of a transition matrix. As in their proof, the rate `ν` enters through
 `P̃ⁱ w = P̃^∞ w + O(νⁱ)`.
 
+The binomial coefficients are corrected from the source's printed ones. The weight of
+`D^{j'}_k(α + j')` in `D^j_k(i)` is the derived Newton coefficient `C(i - α - j, j' - j)`, which is
+`C(n, r)` in the first item (`i = α + j + n`, `j' = j + r`) and `C(n - α, r)` in
+`partialRecursionApprox` (`i = n`, `j = 0`, `j' = r`). This corrects the misprinted
+`C(i - α - k + j' - j, k - j)` of Proposition 10 and `C(ℓ - m - α - k + j', k)` of Corollary 11 of
+the source, which are wrong for `k ≥ 1`.
+
 ## References
 
 * G. Nuel and J.-G. Dumas, *Sparse approaches for the exact distribution of patterns in long state
@@ -561,6 +568,10 @@ every `n : ℕ` and every vector `w`, where `0 ≤ ν < 1`. Then for every `k : 
 `‖D^j_k(α + j + n) - ∑_{r=0}^{k-j} C(n, r) D^{j+r}_k(α + j + r)‖ ≤ C(n, k - j) c ν^{α/(k+1)}`, where
 `D^j_k` are the iterated backward differences of `F_k(i) = [yᵏ] (P + y Q)ⁱ v`.
 
+This is Proposition 10 at `i = α + j + n`, corrected from the source's printed coefficients: the
+weight of `D^{j'}_k(α + j')` is the derived Newton coefficient `C(i - α - j, j' - j) = C(n, r)` for
+`j' = j + r`, correcting the misprinted `C(i - α - k + j' - j, k - j)` of the source.
+
 Source: G. Nuel and J.-G. Dumas, arXiv:1006.3246v4 (2012), Section 3, Proposition 10. -/
 theorem exists_norm_pencilDiff_sub_sum_le (P Q Pl : Matrix ι ι ℝ) (v : ι → ℝ) {K ν : ℝ}
     (hν0 : 0 ≤ ν) (hν1 : ν < 1)
@@ -602,6 +613,10 @@ indexed by a finite type, a real vector `v`, a real number `λ` (the argument `l
 `D^r_k` are the iterated backward differences of `F_k(i) = [yᵏ] (P̃ + y Q̃)ⁱ v` with `P̃ = λ⁻¹ P`
 and `Q̃ = λ⁻¹ Q`.
 
+This is the main term `P_{k,n}(α)` of Corollary 11 (with `n = ℓ - m`), corrected from the source's
+printed coefficients: it uses the derived Newton coefficients `C(n - α, r)`, correcting the
+misprinted `C(ℓ - m - α - k + j', k)` of the source.
+
 Source: G. Nuel and J.-G. Dumas, arXiv:1006.3246v4 (2012), Section 3, Corollary 11. -/
 noncomputable def partialRecursionApprox (u : ι → ℝ) (P Q : Matrix ι ι ℝ) (v : ι → ℝ)
     (lam : ℝ) (n k α : ℕ) : ℝ :=
@@ -635,6 +650,10 @@ real square matrices indexed by a finite type, `λ > 0` (the argument `lam`) and
 `P̃ = λ⁻¹ P` and `Q̃ = λ⁻¹ Q`. If `‖D^k_k(i) - D^k_k(α + k)‖ ≤ ε` for every `i ≥ α + k`, then
 `|λⁿ (u ⬝ F_k(n)) - partialRecursionApprox u P Q v λ n k α| ≤ λⁿ (∑_q |u_q|) C(n - α, k) ε`.
 
+Corrected from the source's printed coefficients: `partialRecursionApprox` uses the derived Newton
+coefficients `C(n - α, r)`, correcting the misprinted `C(ℓ - m - α - k + j', k)` of Corollary 11
+(here `n = ℓ - m`).
+
 Source: G. Nuel and J.-G. Dumas, arXiv:1006.3246v4 (2012), Section 3, Corollary 11. -/
 theorem abs_sub_partialRecursionApprox_le (u : ι → ℝ) (P Q : Matrix ι ι ℝ) (v : ι → ℝ)
     {lam : ℝ} (hlam : 0 < lam) {n k α : ℕ} (hα : α ≤ n) {ε : ℝ}
@@ -659,6 +678,10 @@ and `Q̃ = λ⁻¹ Q`. If `‖P̃ⁿ w - Π w‖ ≤ K νⁿ ‖w‖` for every 
 `0 ≤ ν < 1`, then for every `k : ℕ` there are `c ≥ 0` and `α₀` such that
 `|λⁿ (u ⬝ F_k(n)) - partialRecursionApprox u P Q v λ n k α| ≤ λⁿ C(n - α, k) c ν^{α/(k+1)}` for all
 `α ≥ α₀` and `n ≥ α`.
+
+Corrected from the source's printed coefficients: `partialRecursionApprox` uses the derived Newton
+coefficients `C(n - α, r)`, correcting the misprinted `C(ℓ - m - α - k + j', k)` of Corollary 11
+(here `n = ℓ - m`).
 
 Source: G. Nuel and J.-G. Dumas, arXiv:1006.3246v4 (2012), Section 3, Corollary 11. -/
 theorem exists_abs_sub_partialRecursionApprox_le (u : ι → ℝ) (P Q Pl : Matrix ι ι ℝ)
