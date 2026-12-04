@@ -194,24 +194,6 @@ theorem outerTriInterior_subset_region (S δ : ℝ) :
   obtain ⟨h1, h2, h3⟩ := hp
   exact ⟨le_of_lt h1, le_of_lt h2, le_of_lt h3⟩
 
-/-- The origin lies strictly inside the outer triangle. -/
-theorem zero_mem_outerTriInterior (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
-    (hδS : δ < S) : !₂[0, 0] ∈ outerTriInterior S δ := by
-  have c0 : (!₂[0, 0] : plane) 0 = 0 := by simp
-  have c1 : (!₂[0, 0] : plane) 1 = 0 := by simp
-  show -2 * S < (!₂[0, 0] : plane) 1 ∧
-    6 * S * (!₂[0, 0] : plane) 0 + (6 * S + δ) * (!₂[0, 0] : plane) 1 <
-      6 * S ^ 2 - 2 * S * δ ∧
-    -6 * S * (!₂[0, 0] : plane) 0 + δ * (!₂[0, 0] : plane) 1 <
-      18 * S ^ 2 + 10 * S * δ
-  rw [c0, c1]
-  refine ⟨by linarith, ?_, ?_⟩
-  · have h3 : (0:ℝ) < 3 * S - δ := by linarith
-    have hpos := mul_pos hS h3
-    linarith [hpos]
-  · have hpos2 : (0:ℝ) < 18 * S ^ 2 + 10 * S * δ := by positivity
-    linarith [hpos2]
-
 /-- The explicit outer-triangle region has nonempty interior. -/
 theorem interiorNonempty_outerTriRegion (S δ : ℝ) (hS : 0 < S)
     (hδ : 0 < δ) : (interior (outerTriRegion S δ)).Nonempty := by
@@ -364,8 +346,8 @@ private theorem seg_triAC_triCD_inter (S δ : ℝ) (hS : 0 < S) :
   ext p
   constructor
   · rintro ⟨hAC, hCD⟩
-    obtain ⟨a, b, ha, hb, hab, rfl⟩ := hAC
-    obtain ⟨c, d, hc, hd, hcd, heq⟩ := hCD
+    obtain ⟨a, b, -, -, hab, rfl⟩ := hAC
+    obtain ⟨c, d, -, hd, hcd, heq⟩ := hCD
     have e0 : c * (3 * S) + d * (-3 * S - δ)
         = a * (-3 * S - 2 * δ) + b * (3 * S) :=
       congrArg (fun q : plane => q 0) heq
@@ -403,8 +385,8 @@ private theorem seg_triCD_triDA_inter (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
   ext p
   constructor
   · rintro ⟨hCD, hDA⟩
-    obtain ⟨a, b, ha, hb, hab, rfl⟩ := hCD
-    obtain ⟨c, d, hc, hd, hcd, heq⟩ := hDA
+    obtain ⟨a, b, ha, -, hab, rfl⟩ := hCD
+    obtain ⟨c, d, -, -, hcd, heq⟩ := hDA
     have e0 : c * (-3 * S - δ) + d * (-3 * S - 2 * δ)
         = a * (3 * S) + b * (-3 * S - δ) :=
       congrArg (fun q : plane => q 0) heq
@@ -443,8 +425,8 @@ private theorem seg_triDA_triAC_inter (S δ : ℝ) (hS : 0 < S) :
   ext p
   constructor
   · rintro ⟨hDA, hAC⟩
-    obtain ⟨a, b, ha, hb, hab, rfl⟩ := hDA
-    obtain ⟨c, d, hc, hd, hcd, heq⟩ := hAC
+    obtain ⟨a, b, ha, -, hab, rfl⟩ := hDA
+    obtain ⟨c, d, -, -, hcd, heq⟩ := hAC
     have e1 : c * (-2 * S) + d * (-2 * S)
         = a * (4 * S) + b * (-2 * S) :=
       congrArg (fun q : plane => q 1) heq
@@ -1156,105 +1138,6 @@ theorem boundedWorkspace_vertexCount {obs : List Poly}
   simp [Workspace.vertexCount_eq, boundedWorkspace_outer,
     boundedWorkspace_holes, outerTriPoly_vertices]
 
-/-- For every whole-plane query there is an enclosing bounded
-workspace in general position whose holes are the obstacles, with
-three extra vertices of overhead. -/
-theorem exists_boundedWorkspace {obs : List Poly}
-    (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
-    {qI qG : plane} (hqI : qI ∈ planeFree obs)
-    (hqG : qG ∈ planeFree obs) :
-    ∃ W : Workspace, W.holes = obs ∧ W.GeneralPosition ∧
-      W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
-      qI ∈ W.freeSpace ∧ qG ∈ W.freeSpace := by
-  set cl : List ℝ := (obs.map Poly.vertices).flatten.map (fun p => p 0) ++
-    (obs.map Poly.vertices).flatten.map (fun p => p 1) ++
-    [qI 0, qI 1, qG 0, qG 1] with hcl
-  obtain ⟨R₀, hR₀⟩ := exists_forall_mem_abs_lt cl
-  have hmem_fl : ∀ P ∈ obs, ∀ v ∈ P.vertices,
-      v ∈ (obs.map Poly.vertices).flatten := by
-    intro P hP v hv
-    rw [List.mem_flatten]
-    exact ⟨P.vertices, List.mem_map.mpr ⟨P, hP, rfl⟩, hv⟩
-  have hmem_x : ∀ P ∈ obs, ∀ v ∈ P.vertices, v 0 ∈ cl := by
-    intro P hP v hv
-    rw [hcl, List.mem_append, List.mem_append]
-    exact Or.inl (Or.inl (List.mem_map.mpr ⟨v, hmem_fl P hP v hv, rfl⟩))
-  have hmem_y : ∀ P ∈ obs, ∀ v ∈ P.vertices, v 1 ∈ cl := by
-    intro P hP v hv
-    rw [hcl, List.mem_append, List.mem_append]
-    exact Or.inl (Or.inr (List.mem_map.mpr ⟨v, hmem_fl P hP v hv, rfl⟩))
-  have hmem_qI0 : qI 0 ∈ cl := by simp [hcl]
-  have hmem_qI1 : qI 1 ∈ cl := by simp [hcl]
-  have hmem_qG0 : qG 0 ∈ cl := by simp [hcl]
-  have hmem_qG1 : qG 1 ∈ cl := by simp [hcl]
-  have hR₀pos : 0 < R₀ :=
-    lt_of_le_of_lt (abs_nonneg (qI 0)) (hR₀ _ hmem_qI0)
-  have hbnd : ∀ P ∈ obs, ∀ v ∈ P.vertices,
-      |v 0| < R₀ ∧ |v 1| < R₀ := by
-    intro P hP v hv
-    exact ⟨hR₀ _ (hmem_x P hP v hv), hR₀ _ (hmem_y P hP v hv)⟩
-  have hqI0lt : |qI 0| < R₀ := hR₀ _ hmem_qI0
-  have hqI1lt : |qI 1| < R₀ := hR₀ _ hmem_qI1
-  have hqG0lt : |qG 0| < R₀ := hR₀ _ hmem_qG0
-  have hqG1lt : |qG 1| < R₀ := hR₀ _ hmem_qG1
-  have hS : 0 < 4 * (R₀ + 1) + 4 := by linarith
-  have hδ : (0 : ℝ) < 1 := zero_lt_one
-  have hδS : (1 : ℝ) < 4 * (R₀ + 1) + 4 := by linarith
-  have hverts : ∀ P ∈ obs, ∀ v ∈ P.vertices,
-      |v 0| ≤ (R₀ + 1) + 1 ∧ |v 1| ≤ (R₀ + 1) + 1 := by
-    intro P hP v hv
-    obtain ⟨h0, h1⟩ := hbnd P hP v hv
-    constructor <;> linarith
-  refine ⟨boundedWorkspace hdis hS hδ hδS hverts, ?_, ?_, ?_, ?_, ?_⟩
-  · exact boundedWorkspace_holes hdis hS hδ hδS hverts
-  · have htri : generalPositionOf [triA (4 * (R₀ + 1) + 4) 1,
-        triC (4 * (R₀ + 1) + 4), triD (4 * (R₀ + 1) + 4) 1] := by
-      unfold generalPositionOf xCoordsOf
-      rw [List.map_cons, List.map_cons, List.map_cons, List.map_nil,
-        triA_x, triC_x, triD_x, List.pairwise_cons, List.pairwise_cons]
-      refine ⟨?_, ?_, List.pairwise_singleton _ _⟩
-      · intro b hb
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-        rcases hb with rfl | rfl
-        · linarith
-        · linarith
-      · intro b hb
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-        linarith
-    have hcross : ∀ v ∈ [triA (4 * (R₀ + 1) + 4) 1,
-        triC (4 * (R₀ + 1) + 4), triD (4 * (R₀ + 1) + 4) 1],
-        ∀ w ∈ (obs.map Poly.vertices).flatten, v 0 ≠ w 0 := by
-      intro v hv w hw
-      have hw0mem : w 0 ∈ cl := by
-        rw [hcl, List.mem_append, List.mem_append]
-        exact Or.inl (Or.inl (List.mem_map.mpr ⟨w, hw, rfl⟩))
-      have hwb := hR₀ _ hw0mem
-      rw [abs_lt] at hwb
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl
-      · rw [triA_x]; linarith
-      · rw [triC_x]; linarith
-      · rw [triD_x]; linarith
-    have hGPW := pairwise_xCoords_append htri hGP hcross
-    exact hGPW
-  · exact boundedWorkspace_vertexCount hdis hS hδ hδS hverts
-  · have hqI0le : |qI 0| ≤ (4 * (R₀ + 1) + 4) / 4 := by
-      linarith
-    have hqI1le : |qI 1| ≤ (4 * (R₀ + 1) + 4) / 4 := by
-      linarith
-    refine ⟨?_, ?_⟩
-    · exact mem_interior_outerTriPoly_of_quarterBox _ _ hS hδ hδS
-        hqI0le hqI1le
-    · exact hqI
-  · have hqG0le : |qG 0| ≤ (4 * (R₀ + 1) + 4) / 4 := by
-      linarith
-    have hqG1le : |qG 1| ≤ (4 * (R₀ + 1) + 4) / 4 := by
-      linarith
-    refine ⟨?_, ?_⟩
-    · exact mem_interior_outerTriPoly_of_quarterBox _ _ hS hδ hδS
-        hqG0le hqG1le
-    · exact hqG
-
 /-- For nonnegative `c`, clamp a real into `[-c, c]`.
 For negative `c` the value is the constant `-c`. -/
 private def clamp01 (c x : ℝ) : ℝ := max (-c) (min c x)
@@ -1393,16 +1276,23 @@ private theorem clamp_mem_boundedWorkspace {obs : List Poly}
   · rw [boundedWorkspace_holes]
     exact clamp_mem_planeFree hpstr hp
 
-/-- Whole-plane connectivity reduces to bounded-workspace
-connectivity: for every query pair some enclosing workspace in
-general position, with three extra vertices, has the same
-path-connectedness answer. -/
-theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
+/-- Common enclosing-workspace construction for a query pair: a radius
+bounding every obstacle vertex and query coordinate, the bounded
+workspace at that radius in general position with three extra
+vertices, clamp invariance of the queries, and the comparisons between
+its free space and the whole-plane free space. -/
+private theorem exists_enclosing_workspace {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
     {qI qG : plane} :
-    ∃ W : Workspace, W.holes = obs ∧ W.GeneralPosition ∧
+    ∃ (R₀ : ℝ) (W : Workspace), W.holes = obs ∧ W.GeneralPosition ∧
       W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
-      (JoinedIn (planeFree obs) qI qG ↔ JoinedIn W.freeSpace qI qG) := by
+      clampPlane (R₀ + 1) qI = qI ∧ clampPlane (R₀ + 1) qG = qG ∧
+      (∀ p ∈ planeFree obs, clampPlane (R₀ + 1) p ∈ W.freeSpace) ∧
+      W.freeSpace ⊆ planeFree obs ∧
+      (∀ q ∈ planeFree obs, |q 0| ≤ R₀ + 1 → |q 1| ≤ R₀ + 1 →
+        q ∈ W.freeSpace) ∧
+      |qI 0| ≤ R₀ + 1 ∧ |qI 1| ≤ R₀ + 1 ∧
+      |qG 0| ≤ R₀ + 1 ∧ |qG 1| ≤ R₀ + 1 := by
   set cl : List ℝ := (obs.map Poly.vertices).flatten.map (fun p => p 0) ++
     (obs.map Poly.vertices).flatten.map (fun p => p 1) ++
     [qI 0, qI 1, qG 0, qG 1] with hcl
@@ -1494,19 +1384,57 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
     intro x hx
     obtain ⟨-, hx2⟩ := hx
     exact hx2
-  have hiff : JoinedIn (planeFree obs) qI qG ↔
-      JoinedIn (boundedWorkspace hdis hS hδ hδS hverts).freeSpace qI qG := by
-    constructor
-    · intro hJ
-      obtain ⟨γ, hγ⟩ := hJ
-      have hγ' : JoinedIn (boundedWorkspace hdis hS hδ hδS hverts).freeSpace
-          (clampPlane (R₀ + 1) qI) (clampPlane (R₀ + 1) qG) :=
-        ⟨γ.map (continuous_clampPlane _), fun t => by
-          exact clamp_mem_boundedWorkspace hdis hS hδ hδS hverts (hγ t) hpstr⟩
-      rwa [hqIfix, hqGfix] at hγ'
-    · intro hJ
-      exact hJ.mono hsub
-  exact ⟨_, hWh, hGPW, hcount, hiff⟩
+  refine ⟨R₀, boundedWorkspace hdis hS hδ hδS hverts, hWh, hGPW, hcount,
+    hqIfix, hqGfix, ?_, hsub, ?_, ?_, ?_, ?_, ?_⟩
+  · intro p hp
+    exact clamp_mem_boundedWorkspace hdis hS hδ hδS hverts hp hpstr
+  · intro q hq hq0 hq1
+    have hq0le : |q 0| ≤ (4 * R₀ + 4) / 4 := by linarith
+    have hq1le : |q 1| ≤ (4 * R₀ + 4) / 4 := by linarith
+    exact ⟨mem_interior_outerTriPoly_of_quarterBox _ _ hS hδ hδS
+      hq0le hq1le, hq⟩
+  · exact le_trans (le_of_lt hqI0lt) (by linarith)
+  · exact le_trans (le_of_lt hqI1lt) (by linarith)
+  · exact le_trans (le_of_lt hqG0lt) (by linarith)
+  · exact le_trans (le_of_lt hqG1lt) (by linarith)
+
+/-- For every whole-plane query there is an enclosing bounded
+workspace in general position whose holes are the obstacles, with
+three extra vertices of overhead. -/
+theorem exists_boundedWorkspace {obs : List Poly}
+    (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
+    {qI qG : plane} (hqI : qI ∈ planeFree obs)
+    (hqG : qG ∈ planeFree obs) :
+    ∃ W : Workspace, W.holes = obs ∧ W.GeneralPosition ∧
+      W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
+      qI ∈ W.freeSpace ∧ qG ∈ W.freeSpace := by
+  obtain ⟨_R₀, W, hWh, hGPW, hcount, -, -, -, -, hmem, hqI0, hqI1, hqG0,
+    hqG1⟩ := exists_enclosing_workspace hdis hGP
+  exact ⟨W, hWh, hGPW, hcount, hmem qI hqI hqI0 hqI1,
+    hmem qG hqG hqG0 hqG1⟩
+
+/-- Whole-plane connectivity reduces to bounded-workspace
+connectivity: for every query pair some enclosing workspace in
+general position, with three extra vertices, has the same
+path-connectedness answer. -/
+theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
+    (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
+    {qI qG : plane} :
+    ∃ W : Workspace, W.holes = obs ∧ W.GeneralPosition ∧
+      W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
+      (JoinedIn (planeFree obs) qI qG ↔ JoinedIn W.freeSpace qI qG) := by
+  obtain ⟨R₀, W, hWh, hGPW, hcount, hqIfix, hqGfix, hclamp, hsub, -,
+    -, -, -, -⟩ := exists_enclosing_workspace hdis hGP
+  refine ⟨W, hWh, hGPW, hcount, ?_⟩
+  constructor
+  · intro hJ
+    obtain ⟨γ, hγ⟩ := hJ
+    have hγ' : JoinedIn W.freeSpace (clampPlane (R₀ + 1) qI)
+        (clampPlane (R₀ + 1) qG) :=
+      ⟨γ.map (continuous_clampPlane _), fun t => hclamp _ (hγ t)⟩
+    rwa [hqIfix, hqGfix] at hγ'
+  · intro hJ
+    exact hJ.mono hsub
 
 /-- Whole-plane connectivity is decided by the incidence graph of
 the vertical decomposition of an enclosing bounded workspace. -/
