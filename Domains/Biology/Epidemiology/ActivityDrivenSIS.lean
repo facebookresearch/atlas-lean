@@ -20,7 +20,78 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Degree-based mean-field threshold of the activity-driven SIS epidemic
 
-TODO
+In the activity-driven SIS (A-SIS) epidemic of Hota, Sneh and Gupta, each of `n` nodes is
+susceptible or infected, and the nodes are grouped into degree classes. At each step a node of
+class `d` activates with probability `π_{d,S}` if it is susceptible and `π_{d,X}` if it is
+infected, and an active node of degree `deg d` connects to `deg d` of the other `n - 1` nodes,
+chosen uniformly; infection passes along each edge with probability `β`, and an infected node
+recovers with probability `δ`. With `m_d` the fraction of the nodes in class `d` and
+`d̄ = deg d / (n - 1)`, the degree-based mean-field (DBMF) approximation updates the infected
+fractions `x_d` by (`Parameters.dbmfMap`)
+
+  `x_d ↦ (1 - δ) x_d + (1 - x_d) ∑_t B_{dt} x_t`, with
+  `B_{dt} = n m_t β [1 - (1 - π_{d,S} d̄) (1 - π_{t,X} t̄)]`,
+
+and its threshold matrix is `F = (1 - δ) I + B` (`Parameters.thresholdMatrix`). The spectral
+radius `ρ(F)` is `spectralRadius ℂ (F.map (algebraMap ℝ ℂ))`, the largest modulus of a complex
+eigenvalue of `F`, as in `MathlibExt.LinearAlgebra.Matrix.MMatrix`. The classes form any finite
+type `ι`, with degrees `deg : ι → ℕ` (distinct classes may have the same degree), and
+`d_avg = ∑_d m_d deg d` and `d_max = max_d deg d` are `Parameters.avgDegree` and
+`Parameters.maxDegree`.
+
+## Main results
+
+* `dbmf_threshold`: let `0 < δ ≤ 1`, `β > 0`, `0 < π_{d,S} ≤ 1` and `0 < π_{d,X} ≤ 1`, let every
+  `m_d > 0` with `∑_d m_d = 1`, every `deg d < n`, and `β n (d_avg + d_max) / (n - 1) ≤ 1`.
+  Then the box `[0, 1]^ι` is invariant. If `ρ(F) ≤ 1`, then `0` is the only equilibrium in the
+  box, it is Lyapunov stable relative to the box, and it attracts every orbit starting in the
+  box. If `ρ(F) > 1`, then the equilibria in the box are exactly `0` and one `x*` with
+  `0 < x*_d < 1` for every class, and if moreover `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, then
+  `x*` is Lyapunov stable and attracts every orbit starting in the box at a state other than `0`.
+
+## Proof
+
+* Each row sum of `B` is at most `β n (d_avg + d_max) / (n - 1) ≤ 1`, so `f` maps the box into
+  itself. If some class has positive degree, then `B_{dt} > 0` unless `deg d = deg t = 0`, so
+  `F` is irreducible and `Matrix.IsIrreducible.perron_frobenius` gives positive Perron vectors.
+* Below the threshold, a positive left eigenvector `w` of `F` for an eigenvalue `r` with
+  `r ≤ ρ(F) ≤ 1` (`Matrix.le_spectralRadius_of_smul_le_mulVec`) gives
+  `w ⬝ f(x) = r (w ⬝ x) - ∑_d w_d x_d (B x)_d`. So `V(x) = w ⬝ x` does not increase on the box
+  and decreases strictly in two steps away from `0`, and as the box is compact every orbit from
+  it tends to `0`. If every degree is `0`, then `f(x) = (1 - δ) x` and `w = 1` serves.
+* Above the threshold, a positive right eigenvector `v` of `F` for an eigenvalue `r > 1` makes
+  `ε v`, for small `ε > 0`, a subsolution of `g(x)_d = (B x)_d / (δ + (B x)_d)`, which is monotone
+  on `x ≥ 0` and has the same fixed points as `f` there; the increasing iterates of `g` from `ε v`
+  converge to an equilibrium `x*` with `0 < x* < 1`. A nonzero equilibrium in the box is
+  positive, and since `g(c x) > c g(x)` for `0 < c < 1` and `B x > 0`, two positive equilibria
+  are equal.
+* The extra condition makes `f` monotone on the box. Since `f(c x*) ≥ c x*` for `0 ≤ c ≤ 1` and
+  `f((1 + s) x*) ≤ (1 + s) x*` for `s ≥ 0`, each order interval `[(1 - s) x*, (1 + s) x*]` with
+  `0 < s ≤ 1/2` and `(1 + s) x* ≤ 1` is invariant, which gives Lyapunov stability. Two steps
+  take a nonzero state of the box to a positive one, which lies between `c x*` (for some
+  `c > 0`) and `1`; the iterates of `c x*` and of `1` converge monotonically to equilibria other
+  than `0`, hence to `x*`.
+
+## Differences from the source
+
+* The source's Proposition 4.4 assumes `β (d_avg + d_max) ≤ 1`, and `δ + β (d_avg + d_max) ≤ 1`
+  for the stability of `x*`; its proof bounds the row sums of `B` by `β (d + d_avg)`, replacing
+  `n / (n - 1)` by `1`. With that factor kept, as here, the bound is exact. The test file has an
+  example where `β (d_avg + d_max) ≤ 1` and the box is not invariant.
+* The source's degrees are those of the nodes, in `{1, 2, …, d_max}` (its Section 2), so every
+  `m_d` is positive. Here every `m_d > 0` is assumed and degree `0` is allowed. Without
+  `m_d > 0` the endemic equilibrium need not attract every nonzero state of the box (test file:
+  a class with no nodes).
+* Equilibria are those in the box, and Lyapunov stability of `0` is relative to the box: in the
+  test file's example with `ρ(F) = 1`, orbits from negative states near `0` leave the unit ball.
+  `β ≤ 1` is not assumed.
+
+## References
+
+* A. R. Hota, T. Sneh and K. Gupta, *Impacts of game-theoretic activation on epidemic spread over
+  dynamical networks*, SIAM J. Control Optim. 60 (2022), S92–S118; arXiv:2011.00445v2: Section 2
+  (degrees and their fractions), Definitions 4.1 and 4.3 (the model and its DBMF approximation
+  (4.3)), Proposition 4.4, and Appendix A (Theorem A.2 and the proof of Proposition 4.4 in A.2.2).
 -/
 
 @[expose] public section
@@ -30,51 +101,77 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.ActivityDrivenSIS
 
-/-- **Parameters of the activity-driven SIS epidemic.** TODO -/
+/-- **Parameters of the activity-driven SIS epidemic.** For a type `ι` of degree classes: the
+number `n` of nodes; the parameters `β` and `δ`, which the model reads as the infection
+probability along an edge and the recovery probability; and for each class `d`, the degree
+`deg d` of its nodes, the fraction `m d` of the nodes in it, and the parameters `πS d` and
+`πX d`, which the model reads as the activation probabilities `π_{d,S}` of its susceptible nodes
+and `π_{d,X}` of its infected nodes. Any values are allowed; each theorem states the hypotheses
+it uses.
+
+Source: A. R. Hota, T. Sneh and K. Gupta, "Impacts of game-theoretic activation on epidemic
+spread over dynamical networks", arXiv:2011.00445v2, Section 2 (the degrees `d ∈ 𝒟` and their
+fractions `m_d`), Definition 4.1 (`β` and `δ`) and Definition 4.3 (`π_{d,S}` and `π_{d,X}`). -/
 structure Parameters (ι : Type*) where
-  /-- The number of nodes `n`. -/
+  /-- The number `n` of nodes. -/
   n : ℕ
-  /-- The infection probability `β` along an edge. -/
+  /-- The parameter `β`, read as the infection probability along an edge. -/
   β : ℝ
-  /-- The recovery probability `δ`. -/
+  /-- The parameter `δ`, read as the recovery probability. -/
   δ : ℝ
   /-- The degree of the nodes of each class. -/
   deg : ι → ℕ
   /-- The fraction `m_d` of the nodes in each class. -/
   m : ι → ℝ
-  /-- The activation probability `π_{d,S}` of a susceptible node of each class. -/
+  /-- The parameter `π_{d,S}` of each class, read as the activation probability of its
+  susceptible nodes. -/
   πS : ι → ℝ
-  /-- The activation probability `π_{d,X}` of an infected node of each class. -/
+  /-- The parameter `π_{d,X}` of each class, read as the activation probability of its infected
+  nodes. -/
   πX : ι → ℝ
 
 namespace Parameters
 
 variable {ι : Type*} [Fintype ι] (P : Parameters ι)
 
--- `d̄ = d / (n - 1)` for the degree `d` of class `i` (`0` when `n = 1`, as `x / 0 = 0`).
-noncomputable def degFrac (i : ι) : ℝ := P.deg i / (P.n - 1)
+-- `d̄ = deg d / (n - 1)` in `ℝ` for class `d` (`0` when `n = 1`, as `x / 0 = 0`).
+noncomputable def degFrac (d : ι) : ℝ := P.deg d / (P.n - 1)
 
--- The infection matrix `B_{dt} = n m_t β [1 - (1 - π_{d,S} d̄) (1 - π_{t,X} t̄)]`.
+-- The matrix `B` with `B_{dt} = n m_t β [1 - (1 - π_{d,S} d̄) (1 - π_{t,X} t̄)]`.
 noncomputable def infectionMatrix : Matrix ι ι ℝ := fun d t =>
   P.n * P.m t * P.β * (1 - (1 - P.πS d * P.degFrac d) * (1 - P.πX t * P.degFrac t))
 
-/-- **Degree-based mean-field map of the activity-driven SIS epidemic.** TODO -/
+/-- **Degree-based mean-field map of the activity-driven SIS epidemic.** For parameters `P` and
+`x : ι → ℝ`, read as the infected fractions `x_d` of the classes, the next state has entries
+`(1 - δ) x_d + (1 - x_d) ∑_t n m_t β [1 - (1 - π_{d,S} d̄) (1 - π_{t,X} t̄)] x_t`, where
+`d̄ = deg d / (n - 1)`, with `n` and the degrees cast to `ℝ` and the convention `x / 0 = 0` (so
+`d̄ = 0` when `n = 1`). The map is defined on all of `ℝ^ι`.
+
+Source: A. R. Hota, T. Sneh and K. Gupta, arXiv:2011.00445v2, Definition 4.3, equation (4.3),
+with activation probabilities constant in time. -/
 noncomputable def dbmfMap (x : ι → ℝ) : ι → ℝ := fun d =>
   (1 - P.δ) * x d + (1 - x d) * (P.infectionMatrix *ᵥ x) d
 
-/-- **Threshold matrix of the activity-driven SIS epidemic.** TODO -/
+/-- **Threshold matrix of the activity-driven SIS epidemic.** For parameters `P`, the matrix `F`
+with entries `F_{dt} = δ_{dt} (1 - δ) + n m_t β [1 - (1 - π_{d,S} d̄) (1 - π_{t,X} t̄)]`, where
+`δ_{dt}` is the Kronecker delta and `d̄ = deg d / (n - 1)` is as in `dbmfMap`.
+
+Source: A. R. Hota, T. Sneh and K. Gupta, arXiv:2011.00445v2, Proposition 4.4 (the matrix
+`F`). -/
 noncomputable def thresholdMatrix [DecidableEq ι] : Matrix ι ι ℝ :=
   (1 - P.δ) • (1 : Matrix ι ι ℝ) + P.infectionMatrix
 
--- The average degree `d_avg = ∑_d m_d d`.
+-- The average degree `d_avg = ∑_d m_d deg d`.
 noncomputable def avgDegree : ℝ := ∑ d, P.m d * P.deg d
 
--- The maximum degree `d_max` (`0` when there is no class).
+-- The largest degree `d_max = max_d deg d` (`0` when `ι` is empty).
 def maxDegree : ℕ := Finset.univ.sup P.deg
 
 /-! ### The standing hypotheses and the entries of `B` -/
 
--- The hypotheses of the threshold theorem, gathered for the proofs.
+-- The standing hypotheses of `dbmf_threshold`: `0 < δ ≤ 1`, `β > 0`, `0 < π_{d,S} ≤ 1`,
+-- `0 < π_{d,X} ≤ 1`, every `m_d > 0` with `∑_d m_d = 1`, every `deg d < n`, and
+-- `β n (d_avg + d_max) / (n - 1) ≤ 1`.
 private structure Hyps : Prop where
   δ_pos : 0 < P.δ
   δ_le_one : P.δ ≤ 1
@@ -90,10 +187,12 @@ private structure Hyps : Prop where
 
 variable {P}
 
+-- Under `Hyps`, a class `i` gives `1 ≤ n`.
 private theorem Hyps.one_le_n (h : Hyps P) (i : ι) : (1 : ℝ) ≤ P.n := by
   have := h.deg_lt i
   exact_mod_cast Nat.one_le_of_lt this
 
+-- Under `Hyps`, `0 ≤ d̄ ≤ 1` for every class, and `d̄ > 0` when `deg d ≥ 1`.
 private theorem Hyps.degFrac_nonneg (h : Hyps P) (i : ι) : 0 ≤ P.degFrac i :=
   div_nonneg (Nat.cast_nonneg _) (sub_nonneg.2 (h.one_le_n i))
 
@@ -109,11 +208,12 @@ private theorem Hyps.degFrac_pos (h : Hyps P) {i : ι} (hi : 1 ≤ P.deg i) : 0 
   have h2 : (P.deg i : ℝ) + 1 ≤ P.n := by exact_mod_cast this
   exact div_pos (by linarith) (by linarith)
 
+-- `d̄ = 0` when `deg d = 0` (any parameters).
 omit [Fintype ι] in
 private theorem degFrac_eq_zero {i : ι} (hi : P.deg i = 0) : P.degFrac i = 0 := by
   simp [degFrac, hi]
 
--- `a = π_{d,S} d̄` and `b = π_{t,X} t̄` lie in `[0, 1]`.
+-- Under `Hyps`, `π_{d,S} d̄` and `π_{d,X} d̄` lie in `[0, 1]`.
 private theorem Hyps.aS_mem (h : Hyps P) (i : ι) :
     0 ≤ P.πS i * P.degFrac i ∧ P.πS i * P.degFrac i ≤ 1 :=
   ⟨mul_nonneg (h.πS_pos i).le (h.degFrac_nonneg i),
@@ -124,9 +224,12 @@ private theorem Hyps.bX_mem (h : Hyps P) (i : ι) :
   ⟨mul_nonneg (h.πX_pos i).le (h.degFrac_nonneg i),
     (mul_le_of_le_one_left (h.degFrac_nonneg i) (h.πX_le_one i)).trans (h.degFrac_le_one i)⟩
 
+-- Under `Hyps`, `n m_t β > 0`.
 private theorem Hyps.coeff_pos (h : Hyps P) (t : ι) : 0 < (P.n : ℝ) * P.m t * P.β :=
   mul_pos (mul_pos (by linarith [h.one_le_n t]) (h.m_pos t)) h.β_pos
 
+-- Under `Hyps`, `0 ≤ B_{dt} ≤ n m_t β (d̄ + t̄)`, and `B_{dt} > 0` when `deg d ≥ 1` or
+-- `deg t ≥ 1`.
 private theorem Hyps.infectionMatrix_nonneg (h : Hyps P) (d t : ι) :
     0 ≤ P.infectionMatrix d t := by
   obtain ⟨ha0, ha1⟩ := h.aS_mem d
@@ -158,12 +261,14 @@ private theorem Hyps.infectionMatrix_pos (h : Hyps P) {d t : ι}
   · have hb : 0 < P.πX t * P.degFrac t := mul_pos (h.πX_pos t) (h.degFrac_pos ht)
     nlinarith
 
+-- `B_{dt} = 0` when `deg d = deg t = 0` (any parameters).
 omit [Fintype ι] in
 private theorem infectionMatrix_eq_zero {d t : ι} (hd : P.deg d = 0) (ht : P.deg t = 0) :
     P.infectionMatrix d t = 0 := by
   simp [infectionMatrix, degFrac_eq_zero hd, degFrac_eq_zero ht]
 
--- Row sums of `B` are at most `β n (d_avg + d_max) / (n - 1)`, hence at most `1`.
+-- Under `Hyps`, each row sum of `B` is at most `β n (d_avg + d_max) / (n - 1)`, hence at
+-- most `1`.
 private theorem Hyps.sum_infectionMatrix_le (h : Hyps P) (d : ι) :
     ∑ t, P.infectionMatrix d t ≤ P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) := by
   calc ∑ t, P.infectionMatrix d t
@@ -190,11 +295,13 @@ private theorem Hyps.sum_infectionMatrix_le_one (h : Hyps P) (d : ι) :
 
 /-! ### Invariance of the box -/
 
+-- Membership in the box `[0, 1]^ι`.
 omit [Fintype ι] in
 private theorem mem_box_iff {x : ι → ℝ} : x ∈ Icc (0 : ι → ℝ) 1 ↔ ∀ d, 0 ≤ x d ∧ x d ≤ 1 := by
   simp only [Set.mem_Icc, Pi.le_def, Pi.zero_apply, Pi.one_apply]
   exact ⟨fun h d => ⟨h.1 d, h.2 d⟩, fun h => ⟨fun d => (h d).1, fun d => (h d).2⟩⟩
 
+-- Under `Hyps`, `B x ≥ 0` for `x ≥ 0`, and `(B x)_d ≤ ∑_t B_{dt}` for `x` in the box.
 private theorem Hyps.mulVec_nonneg (h : Hyps P) {x : ι → ℝ} (hx : 0 ≤ x) (d : ι) :
     0 ≤ (P.infectionMatrix *ᵥ x) d :=
   Finset.sum_nonneg fun t _ => mul_nonneg (h.infectionMatrix_nonneg d t) (hx t)
@@ -205,6 +312,7 @@ private theorem Hyps.mulVec_le (h : Hyps P) {x : ι → ℝ} (hx : x ∈ Icc (0 
   exact Finset.sum_le_sum fun t _ =>
     mul_le_of_le_one_right (h.infectionMatrix_nonneg d t) (hx t).2
 
+-- Under `Hyps`, `f` maps the box into itself.
 private theorem Hyps.mapsTo (h : Hyps P) :
     MapsTo P.dbmfMap (Icc (0 : ι → ℝ) 1) (Icc (0 : ι → ℝ) 1) := by
   intro x hx
@@ -225,6 +333,7 @@ private theorem Hyps.mapsTo (h : Hyps P) :
 
 /-! ### The map, the threshold matrix and irreducibility -/
 
+-- `f(0) = 0`, and `f` is continuous (any parameters).
 private theorem dbmfMap_zero : P.dbmfMap 0 = 0 := by
   funext d
   simp [dbmfMap]
@@ -236,6 +345,7 @@ private theorem continuous_dbmfMap : Continuous P.dbmfMap := by
   exact (continuous_const.mul (continuous_apply d)).add
     ((continuous_const.sub (continuous_apply d)).mul hB)
 
+-- If every degree is `0`, then `B = 0` and `f(x) = (1 - δ) x` (any other parameters).
 omit [Fintype ι] in
 private theorem infectionMatrix_eq_zero_of_forall (h0 : ∀ d, P.deg d = 0) :
     P.infectionMatrix = 0 := by
@@ -249,6 +359,7 @@ private theorem dbmfMap_of_forall (h0 : ∀ d, P.deg d = 0) (x : ι → ℝ) :
 
 variable [DecidableEq ι]
 
+-- The entries of `F`, `F x = (1 - δ) x + B x`, and `f(x) = F x - x ∘ (B x)` (any parameters).
 omit [Fintype ι] in
 private theorem thresholdMatrix_apply (d t : ι) :
     P.thresholdMatrix d t = (if d = t then 1 - P.δ else 0) + P.infectionMatrix d t := by
@@ -258,7 +369,7 @@ private theorem thresholdMatrix_mulVec (x : ι → ℝ) :
     P.thresholdMatrix *ᵥ x = (1 - P.δ) • x + P.infectionMatrix *ᵥ x := by
   simp [thresholdMatrix, Matrix.add_mulVec, Matrix.smul_mulVec]
 
--- `f(x) = F x - x ∘ (B x)`.
+-- `f(x) = F x - x ∘ (B x)` (any parameters).
 private theorem dbmfMap_eq_sub (x : ι → ℝ) :
     P.dbmfMap x = P.thresholdMatrix *ᵥ x - fun d => x d * (P.infectionMatrix *ᵥ x) d := by
   funext d
@@ -266,6 +377,7 @@ private theorem dbmfMap_eq_sub (x : ι → ℝ) :
     smul_eq_mul]
   ring
 
+-- Under `Hyps`, `0 ≤ B ≤ F` entrywise.
 private theorem Hyps.thresholdMatrix_nonneg (h : Hyps P) (d t : ι) :
     0 ≤ P.thresholdMatrix d t := by
   rw [thresholdMatrix_apply]
@@ -277,8 +389,8 @@ private theorem Hyps.infectionMatrix_le_thresholdMatrix (h : Hyps P) (d t : ι) 
   rw [thresholdMatrix_apply]
   split_ifs <;> linarith [h.δ_le_one]
 
--- With a class of positive degree, `F` is irreducible: `F_{dt} > 0` unless both degrees are
--- `0`, and then `(F²)_{dt} ≥ F_{dp} F_{pt} > 0`.
+-- Under `Hyps`, with a class `p` of positive degree, `F` is irreducible: `F_{dt} > 0` unless both
+-- degrees are `0`, and then `(F²)_{dt} ≥ F_{dp} F_{pt} > 0`.
 private theorem Hyps.isIrreducible (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p) :
     P.thresholdMatrix.IsIrreducible := by
   have hF : ∀ {d t : ι}, 1 ≤ P.deg d ∨ 1 ≤ P.deg t → 0 < P.thresholdMatrix d t := fun hdt =>
@@ -295,7 +407,8 @@ private theorem Hyps.isIrreducible (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p) :
 
 /-! ### Perron–Frobenius vectors of `F` -/
 
--- The spectral radius is at most `r ≥ 0` when every eigenvalue has modulus at most `r`.
+-- The spectral radius of a real matrix is at most `r ≥ 0` when every complex eigenvalue has
+-- modulus at most `r`.
 private theorem spectralRadius_le_ofReal {K : Matrix ι ι ℝ} {r : ℝ} (hr : 0 ≤ r)
     (h : ∀ μ : ℂ, (μ • (1 : Matrix ι ι ℂ) - K.map Complex.ofReal).det = 0 → ‖μ‖ ≤ r) :
     spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) ≤ ENNReal.ofReal r := by
@@ -311,7 +424,8 @@ private theorem spectralRadius_le_ofReal {K : Matrix ι ι ℝ} {r : ℝ} (hr : 
     exact ENNReal.coe_le_coe.2 h1
   · simp
 
--- For `ρ(F) ≤ 1`, a positive left eigenvector `w` of `F` with eigenvalue `r ≤ 1`.
+-- Under `Hyps`, with a class of positive degree and `ρ(F) ≤ 1`: a positive left eigenvector `w`
+-- of `F` for an eigenvalue `r ≤ 1`.
 private theorem Hyps.exists_left_perron (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
     (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
     ∃ r : ℝ, ∃ w : ι → ℝ, r ≤ 1 ∧ (∀ d, 0 < w d) ∧ P.thresholdMatrixᵀ *ᵥ w = r • w := by
@@ -324,7 +438,8 @@ private theorem Hyps.exists_left_perron (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg 
   rw [transpose_map, spectralRadius_transpose] at hle
   exact ENNReal.ofReal_le_one.1 (hle.trans hρ)
 
--- For `ρ(F) > 1`, a positive right eigenvector `v` of `F` with eigenvalue `r > 1`.
+-- Under `Hyps`, with a class of positive degree and `ρ(F) > 1`: a positive right eigenvector `v`
+-- of `F` for an eigenvalue `r > 1`.
 private theorem Hyps.exists_right_perron (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
     (hρ : 1 < spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ))) :
     ∃ r : ℝ, ∃ v : ι → ℝ, 1 < r ∧ (∀ d, 0 < v d) ∧ P.thresholdMatrix *ᵥ v = r • v := by
@@ -333,7 +448,7 @@ private theorem Hyps.exists_right_perron (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg
   exact ⟨r, v, ENNReal.one_lt_ofReal.1 (hρ.trans_le (spectralRadius_le_ofReal hr.le hbound)),
     hv, hFv⟩
 
--- With every degree `0`, `F = (1 - δ) I` has spectral radius `1 - δ ≤ 1`.
+-- Under `Hyps`, for nonempty `ι` with every degree `0`: `F = (1 - δ) I`, so `ρ(F) = 1 - δ ≤ 1`.
 private theorem Hyps.spectralRadius_le_one_of_forall (h : Hyps P) [Nonempty ι]
     (h0 : ∀ d, P.deg d = 0) :
     spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1 := by
@@ -351,20 +466,14 @@ private theorem Hyps.spectralRadius_le_one_of_forall (h : Hyps P) [Nonempty ι]
 
 /-! ### Below the threshold: a linear Lyapunov function -/
 
--- `w ⬝ f(x) = (Fᵀ w) ⬝ x - ∑_d w_d x_d (B x)_d`.
+-- `w ⬝ f(x) = (Fᵀ w) ⬝ x - ∑_d w_d x_d (B x)_d` (any parameters).
 private theorem dotProduct_dbmfMap (w x : ι → ℝ) :
     w ⬝ᵥ P.dbmfMap x =
       (P.thresholdMatrixᵀ *ᵥ w) ⬝ᵥ x - ∑ d, w d * (x d * (P.infectionMatrix *ᵥ x) d) := by
   rw [dbmfMap_eq_sub, dotProduct_sub, dotProduct_mulVec, mulVec_transpose]
   rfl
 
-omit [DecidableEq ι] in
-private theorem exists_pos_of_ne_zero {x : ι → ℝ} (hx : 0 ≤ x) (hx0 : x ≠ 0) :
-    ∃ t, 0 < x t := by
-  by_contra hc
-  push Not at hc
-  exact hx0 (funext fun d => le_antisymm (hc d) (hx d))
-
+-- Under `Hyps`, `(B x)_d > 0` when `x ≥ 0`, `x_t > 0`, and `deg d ≥ 1` or `deg t ≥ 1`.
 omit [DecidableEq ι] in
 private theorem Hyps.mulVec_pos (h : Hyps P) {x : ι → ℝ} (hx : 0 ≤ x) {d t : ι}
     (hdt : 1 ≤ P.deg d ∨ 1 ≤ P.deg t) (ht : 0 < x t) : 0 < (P.infectionMatrix *ᵥ x) d :=
@@ -372,19 +481,15 @@ private theorem Hyps.mulVec_pos (h : Hyps P) {x : ι → ℝ} (hx : 0 ≤ x) {d 
     (Finset.single_le_sum (f := fun s => P.infectionMatrix d s * x s)
       (fun s _ => mul_nonneg (h.infectionMatrix_nonneg d s) (hx s)) (Finset.mem_univ t))
 
-omit [DecidableEq ι] in
-private theorem dotProduct_nonneg_of_nonneg {w x : ι → ℝ} (hw : ∀ d, 0 < w d) (hx : 0 ≤ x) :
-    0 ≤ w ⬝ᵥ x :=
-  Finset.sum_nonneg fun d _ => mul_nonneg (hw d).le (hx d)
-
+-- `w ⬝ x > 0` when every `w_d > 0`, `x ≥ 0` and some `x_t > 0`.
 omit [DecidableEq ι] in
 private theorem dotProduct_pos_of_pos {w x : ι → ℝ} (hw : ∀ d, 0 < w d) (hx : 0 ≤ x) {t : ι}
     (ht : 0 < x t) : 0 < w ⬝ᵥ x :=
   (mul_pos (hw t) ht).trans_le (Finset.single_le_sum (f := fun d => w d * x d)
     (fun d _ => mul_nonneg (hw d).le (hx d)) (Finset.mem_univ t))
 
--- For `ρ(F) ≤ 1` there is `w > 0` with `w ⬝ f(x) ≤ w ⬝ x` on the box and
--- `w ⬝ f(f(x)) < w ⬝ x` for `x ≠ 0` there.
+-- Under `Hyps`, for nonempty `ι` and `ρ(F) ≤ 1`: some `w > 0` has `w ⬝ f(x) ≤ w ⬝ x` for `x` in the
+-- box and `w ⬝ f(f(x)) < w ⬝ x` for `x ≠ 0` in the box.
 private theorem Hyps.exists_weight (h : Hyps P) [Nonempty ι]
     (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
     ∃ w : ι → ℝ, (∀ d, 0 < w d) ∧
@@ -402,7 +507,7 @@ private theorem Hyps.exists_weight (h : Hyps P) [Nonempty ι]
         mul_nonneg (hw d).le (mul_nonneg (hx.1 d) (h.mulVec_nonneg hx.1 d))
     have hdec : ∀ x ∈ Icc (0 : ι → ℝ) 1, w ⬝ᵥ P.dbmfMap x ≤ w ⬝ᵥ x := fun x hx => by
       rw [key]
-      nlinarith [hφ x hx, dotProduct_nonneg_of_nonneg hw hx.1]
+      nlinarith [hφ x hx, dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hx.1]
     have hstr : ∀ x ∈ Icc (0 : ι → ℝ) 1, ∀ q, 1 ≤ P.deg q → 0 < x q →
         w ⬝ᵥ P.dbmfMap x < w ⬝ᵥ x := by
       intro x hx q hq hxq
@@ -412,14 +517,14 @@ private theorem Hyps.exists_weight (h : Hyps P) [Nonempty ι]
             (fun d _ => mul_nonneg (hw d).le (mul_nonneg (hx.1 d) (h.mulVec_nonneg hx.1 d)))
             (Finset.mem_univ q))
       rw [key]
-      nlinarith [dotProduct_nonneg_of_nonneg hw hx.1]
+      nlinarith [dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hx.1]
     refine ⟨w, hw, hdec, fun x hx hx0 => ?_⟩
     have hfx := h.mapsTo hx
     by_cases hq : ∃ q, 1 ≤ P.deg q ∧ 0 < x q
     · obtain ⟨q, hq, hxq⟩ := hq
       exact (hdec _ hfx).trans_lt (hstr x hx q hq hxq)
     · push Not at hq
-      obtain ⟨t, ht⟩ := exists_pos_of_ne_zero hx.1 hx0
+      obtain ⟨-, t, ht⟩ := Pi.lt_def.1 (lt_of_le_of_ne hx.1 (Ne.symm hx0))
       have hxp : x p = 0 := le_antisymm (hq p hp) (hx.1 p)
       have hfp : 0 < P.dbmfMap x p := by
         simp only [dbmfMap, hxp, mul_zero, sub_zero, one_mul, zero_add]
@@ -431,16 +536,17 @@ private theorem Hyps.exists_weight (h : Hyps P) [Nonempty ι]
     have hδ1 := h.δ_le_one
     refine ⟨fun _ => 1, fun _ => one_pos, fun x hx => ?_, fun x hx hx0 => ?_⟩
     · rw [dbmfMap_of_forall h0, dotProduct_smul, smul_eq_mul]
-      nlinarith [dotProduct_nonneg_of_nonneg (fun _ => one_pos) hx.1]
+      nlinarith [dotProduct_nonneg_of_nonneg (fun _ => zero_le_one) hx.1]
     · rw [dbmfMap_of_forall h0, dbmfMap_of_forall h0, smul_smul, dotProduct_smul, smul_eq_mul]
-      obtain ⟨t, ht⟩ := exists_pos_of_ne_zero hx.1 hx0
+      obtain ⟨-, t, ht⟩ := Pi.lt_def.1 (lt_of_le_of_ne hx.1 (Ne.symm hx0))
       have hpos := dotProduct_pos_of_pos (fun _ => one_pos) hx.1 ht
       have : (1 - P.δ) * (1 - P.δ) < 1 := by nlinarith
       nlinarith
 
 omit [Fintype ι] [DecidableEq ι] in
--- Discrete Lyapunov convergence: on a compact invariant set, a continuous `V` that does not
--- increase along `g` and decreases strictly in two steps away from `p` forces every orbit to `p`.
+-- Discrete Lyapunov convergence: let `g` be continuous on a Hausdorff space and map a compact
+-- set `K` into itself, and let `V` be continuous with `V (g y) ≤ V y` for `y ∈ K` and
+-- `V (g (g y)) < V y` for `y ∈ K`, `y ≠ p`. Then every orbit of `g` from `K` tends to `p`.
 private theorem tendsto_iterate_of_lyapunov {E : Type*} [TopologicalSpace E] [T2Space E]
     {K : Set E} (hK : IsCompact K) {g : E → E} (hg : Continuous g) (hgK : MapsTo g K K)
     {V : E → ℝ} (hV : Continuous V) {p : E} (hdec : ∀ y ∈ K, V (g y) ≤ V y)
@@ -467,8 +573,8 @@ private theorem tendsto_iterate_of_lyapunov {E : Type*} [TopologicalSpace E] [T2
       ((hy.continuousAt_comp (hV.comp (hg.comp hg)).continuousAt).clusterPt.mono hlim2)
   exact (hstrict y hyK hne).ne (e2.trans e1.symm)
 
--- Below the threshold: `0` is the only equilibrium in the box, it is Lyapunov stable
--- relative to the box, and it attracts every orbit from the box.
+-- Under `Hyps`, for nonempty `ι` and `ρ(F) ≤ 1`: `0` is the only equilibrium in the box, it is
+-- Lyapunov stable relative to the box, and it attracts every orbit from the box.
 private theorem Hyps.below (h : Hyps P) [Nonempty ι]
     (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
     (∀ x ∈ Icc (0 : ι → ℝ) 1, P.dbmfMap x = x ↔ x = 0) ∧
@@ -495,7 +601,7 @@ private theorem Hyps.below (h : Hyps P) [Nonempty ι]
     have hk : P.dbmfMap^[k] x ∈ Icc (0 : ι → ℝ) 1 := h.mapsTo.iterate k hx
     have hnorm : ‖P.dbmfMap^[k] x‖ ≤ (w ⬝ᵥ P.dbmfMap^[k] x) / w d0 := by
       refine (pi_norm_le_iff_of_nonneg
-        (div_nonneg (dotProduct_nonneg_of_nonneg hw hk.1) hc.le)).2 fun d => ?_
+        (div_nonneg (dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hk.1) hc.le)).2 fun d => ?_
       rw [Real.norm_eq_abs, abs_of_nonneg (hk.1 d), le_div_iff₀ hc]
       calc P.dbmfMap^[k] x d * w d0 ≤ w d * P.dbmfMap^[k] x d := by
             rw [mul_comm]; exact mul_le_mul_of_nonneg_right (hd0 d) (hk.1 d)
@@ -515,15 +621,18 @@ private theorem Hyps.below (h : Hyps P) [Nonempty ι]
 
 /-! ### Above the threshold: the endemic equilibrium -/
 
+-- Under `Hyps`, `x ≤ y` gives `B x ≤ B y`.
 omit [DecidableEq ι] in
 private theorem Hyps.mulVec_mono (h : Hyps P) {x y : ι → ℝ} (hxy : x ≤ y) (d : ι) :
     (P.infectionMatrix *ᵥ x) d ≤ (P.infectionMatrix *ᵥ y) d :=
   Finset.sum_le_sum fun t _ => mul_le_mul_of_nonneg_left (hxy t) (h.infectionMatrix_nonneg d t)
 
--- The map `g(x)_d = (B x)_d / (δ + (B x)_d)`, whose fixed points with `x ≥ 0` are those of `f`.
+-- The map `g(x)_d = (B x)_d / (δ + (B x)_d)` (any parameters).
 private noncomputable def fixMap (x : ι → ℝ) : ι → ℝ := fun d =>
   (P.infectionMatrix *ᵥ x) d / (P.δ + (P.infectionMatrix *ᵥ x) d)
 
+-- Under `Hyps`, for `x ≥ 0`: `0 ≤ g(x) < 1`, `g` is monotone from `x` and continuous at `x`, and
+-- `f x = x ↔ g x = x`.
 omit [DecidableEq ι] in
 private theorem Hyps.fixMap_nonneg (h : Hyps P) {x : ι → ℝ} (hx : 0 ≤ x) : 0 ≤ P.fixMap x :=
   fun d => div_nonneg (h.mulVec_nonneg hx d) (by linarith [h.mulVec_nonneg hx d, h.δ_pos])
@@ -574,8 +683,9 @@ private theorem Hyps.dbmfMap_eq_self_iff (h : Hyps P) {x : ι → ℝ} (hx : 0 �
     simp only [dbmfMap]
     linarith
 
--- Above the threshold, `g` has a fixed point in `(0, 1)^ι`: the increasing limit of the
--- iterates of `g` from `ε v`, for a positive Perron vector `v` and small `ε > 0`.
+-- Under `Hyps`, with a class of positive degree and `ρ(F) > 1`: `f` has a fixed point in
+-- `(0, 1)^ι`, the increasing limit of the iterates of `g` from `ε v` for a positive Perron
+-- vector `v` of `F` and a small `ε > 0`.
 private theorem Hyps.exists_endemic (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
     (hρ : 1 < spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ))) :
     ∃ xs : ι → ℝ, (∀ d, 0 < xs d ∧ xs d < 1) ∧ P.dbmfMap xs = xs := by
@@ -648,7 +758,8 @@ private theorem Hyps.exists_endemic (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
     exact h.fixMap_lt_one hxs_nonneg d
 
 omit [DecidableEq ι] in
--- A nonzero fixed point of `f` in the box is positive, and so is `B` applied to it.
+-- Under `Hyps`, with a class of positive degree: a nonzero fixed point `z` of `f` in the box has
+-- `z > 0` and `B z > 0`.
 private theorem Hyps.pos_of_fixed (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p) {z : ι → ℝ}
     (hz : z ∈ Icc (0 : ι → ℝ) 1) (hfz : P.dbmfMap z = z) (hz0 : z ≠ 0) :
     (∀ d, 0 < z d) ∧ ∀ d, 0 < (P.infectionMatrix *ᵥ z) d := by
@@ -657,7 +768,7 @@ private theorem Hyps.pos_of_fixed (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p) {z 
     simp only [dbmfMap] at this
     linarith
   have hq : ∃ q, 1 ≤ P.deg q ∧ 0 < z q := by
-    obtain ⟨t, ht⟩ := exists_pos_of_ne_zero hz.1 hz0
+    obtain ⟨-, t, ht⟩ := Pi.lt_def.1 (lt_of_le_of_ne hz.1 (Ne.symm hz0))
     by_cases htd : 1 ≤ P.deg t
     · exact ⟨t, htd, ht⟩
     · refine ⟨p, hp, lt_of_le_of_ne (hz.1 p) fun hzp => ?_⟩
@@ -672,7 +783,8 @@ private theorem Hyps.pos_of_fixed (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p) {z 
   linarith [hB d]
 
 omit [DecidableEq ι] in
--- `g` is strictly subhomogeneous, so of two positive fixed points each lies above the other.
+-- Under `Hyps`, for nonempty `ι`: if `z > 0` and `z' > 0` are fixed points of `g` and `B z' > 0`,
+-- then `z' ≤ z`, as `g(c z') > c g(z')` for `0 < c < 1`.
 private theorem Hyps.le_of_fixMap (h : Hyps P) [Nonempty ι] {z z' : ι → ℝ}
     (hz : ∀ d, 0 < z d) (hz' : ∀ d, 0 < z' d) (hgz : P.fixMap z = z)
     (hgz' : P.fixMap z' = z') (hBz' : ∀ d, 0 < (P.infectionMatrix *ᵥ z') d) : z' ≤ z := by
@@ -709,7 +821,8 @@ private theorem Hyps.le_of_fixMap (h : Hyps P) [Nonempty ι] {z z' : ι → ℝ}
       exact div_lt_div_of_pos_left (mul_pos hc hs) (by positivity) (by nlinarith)
     linarith
 
--- Above the threshold: exactly two equilibria in the box, `0` and a positive `xs`.
+-- Under `Hyps`, with a class of positive degree and `ρ(F) > 1`: the equilibria in the box are
+-- exactly `0` and one `xs` with `0 < xs < 1`.
 private theorem Hyps.above (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
     (hρ : 1 < spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ))) :
     ∃ xs : ι → ℝ, (∀ d, 0 < xs d ∧ xs d < 1) ∧
@@ -736,7 +849,7 @@ private theorem Hyps.above (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
 /-! ### Above the threshold: monotonicity and global attraction -/
 
 omit [DecidableEq ι] in
--- Under `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, `f` is monotone on the box.
+-- Under `Hyps` and `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, `f` is monotone on the box.
 private theorem Hyps.monotone_on_box (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) {x y : ι → ℝ}
     (hx : x ∈ Icc (0 : ι → ℝ) 1) (hy : y ∈ Icc (0 : ι → ℝ) 1) (hxy : x ≤ y) :
@@ -751,6 +864,8 @@ private theorem Hyps.monotone_on_box (h : Hyps P)
   simp only [Pi.one_apply] at h2
   nlinarith
 
+-- Under `Hyps` and `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, `x ≤ y` in the box gives
+-- `f^[k] x ≤ f^[k] y`.
 omit [DecidableEq ι] in
 private theorem Hyps.iterate_mono (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) {x y : ι → ℝ}
@@ -763,7 +878,7 @@ private theorem Hyps.iterate_mono (h : Hyps P)
     exact h.monotone_on_box hE (h.mapsTo.iterate k hx) (h.mapsTo.iterate k hy) ih
 
 omit [DecidableEq ι] in
--- `f(c x) ≥ c f(x)` for `0 ≤ c ≤ 1` and `x` in the box.
+-- Under `Hyps`, `f(c x) ≥ c f(x)` for `0 ≤ c ≤ 1` and `x` in the box.
 private theorem Hyps.smul_le_dbmfMap_smul (h : Hyps P) {x : ι → ℝ} (hx : x ∈ Icc (0 : ι → ℝ) 1)
     {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) : c • P.dbmfMap x ≤ P.dbmfMap (c • x) := by
   intro d
@@ -773,7 +888,7 @@ private theorem Hyps.smul_le_dbmfMap_smul (h : Hyps P) {x : ι → ℝ} (hx : x 
   nlinarith
 
 omit [DecidableEq ι] in
--- `f((1 + s) xs) ≤ (1 + s) xs` at an equilibrium `xs ≥ 0`, for `s ≥ 0`.
+-- Under `Hyps`, `f((1 + s) xs) ≤ (1 + s) xs` for `s ≥ 0` and an equilibrium `xs ≥ 0`.
 private theorem Hyps.dbmfMap_smul_le (h : Hyps P) {xs : ι → ℝ} (hxs : 0 ≤ xs)
     (hfxs : P.dbmfMap xs = xs) {s : ℝ} (hs : 0 ≤ s) :
     P.dbmfMap ((1 + s) • xs) ≤ (1 + s) • xs := by
@@ -786,7 +901,8 @@ private theorem Hyps.dbmfMap_smul_le (h : Hyps P) {xs : ι → ℝ} (hxs : 0 ≤
   nlinarith
 
 omit [DecidableEq ι] in
--- Two steps of `f` make every nonzero state of the box positive.
+-- Under `Hyps`, `δ + β n (d_avg + d_max) / (n - 1) ≤ 1` and with a class of positive degree,
+-- two steps of `f` take every nonzero state of the box to a positive one.
 private theorem Hyps.pos_iterate_two (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) {p : ι}
     (hp : 1 ≤ P.deg p) {y : ι → ℝ} (hy : y ∈ Icc (0 : ι → ℝ) 1) (hy0 : y ≠ 0) (d : ι) :
@@ -816,11 +932,13 @@ private theorem Hyps.pos_iterate_two (h : Hyps P)
   · obtain ⟨q, hq, hyq⟩ := hq
     exact step y hy q hq hyq p
   · push Not at hq
-    obtain ⟨t, ht⟩ := exists_pos_of_ne_zero hy.1 hy0
+    obtain ⟨-, t, ht⟩ := Pi.lt_def.1 (lt_of_le_of_ne hy.1 (Ne.symm hy0))
     have hyp : y p = 0 := le_antisymm (hq p hp) (hy.1 p)
     simp only [dbmfMap, hyp, mul_zero, sub_zero, one_mul, zero_add]
     exact h.mulVec_pos hy.1 (Or.inl hp) ht
 
+-- Under `Hyps` and `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, the iterates from a state `z` of
+-- the box increase if `z ≤ f z` and decrease if `f z ≤ z`.
 omit [DecidableEq ι] in
 private theorem Hyps.monotone_iterate (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) {z : ι → ℝ}
@@ -838,9 +956,10 @@ private theorem Hyps.antitone_iterate (h : Hyps P)
     exact h.iterate_mono hE (h.mapsTo hz) hz hfz j
 
 omit [DecidableEq ι] in
--- Under the extra condition, the endemic equilibrium attracts every nonzero orbit of the box:
--- after two steps the orbit lies between the iterates of `c xs` and of `1`, which converge
--- monotonically to equilibria other than `0`, hence to `xs`.
+-- Under `Hyps`, `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, with a class of positive degree and
+-- `xs` with `0 < xs < 1` whose equilibria in the box are exactly `0` and `xs`: every orbit from
+-- a nonzero state of the box tends to `xs`. After two steps the orbit lies between the iterates
+-- of `c xs` and of `1`, which converge monotonically to equilibria other than `0`.
 private theorem Hyps.tendsto_endemic (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) {p : ι}
     (hp : 1 ≤ P.deg p) {xs : ι → ℝ} (hxs : ∀ d, 0 < xs d ∧ xs d < 1)
@@ -921,7 +1040,8 @@ private theorem Hyps.tendsto_endemic (h : Hyps P)
   simp only [Function.iterate_succ_apply]
 
 omit [DecidableEq ι] in
--- Under the extra condition, the endemic equilibrium is Lyapunov stable: the order interval
+-- Under `Hyps`, `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, for nonempty `ι` and an equilibrium
+-- `xs` with `0 < xs < 1`: `xs` is Lyapunov stable, as the order interval
 -- `[(1 - s) xs, (1 + s) xs]` is invariant and contains a ball around `xs`.
 private theorem Hyps.stable_endemic (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) [Nonempty ι]
@@ -987,7 +1107,31 @@ end Parameters
 
 open Parameters
 
-/-- **Threshold theorem for the activity-driven SIS DBMF map.** TODO -/
+/-- **Spectral threshold for the activity-driven SIS DBMF map.** Let `P` be parameters of the
+activity-driven SIS epidemic on a finite type `ι` of degree classes, with `0 < δ ≤ 1`, `β > 0`,
+`0 < π_{d,S} ≤ 1` and `0 < π_{d,X} ≤ 1`, fractions `m_d > 0` with `∑_d m_d = 1`, degrees
+`deg d < n`, and `β n (d_avg + d_max) / (n - 1) ≤ 1`, where `d_avg = ∑_d m_d deg d`
+(`avgDegree`) and `d_max` is the largest degree (`maxDegree`). Let `f` be the DBMF map
+(`dbmfMap`), `F` the threshold matrix (`thresholdMatrix`), and `ρ(F)` the largest modulus of a
+complex eigenvalue of `F` (`spectralRadius ℂ (F.map (algebraMap ℝ ℂ))`). Then `f` maps the box
+`[0, 1]^ι` into itself, and:
+
+1. if `ρ(F) ≤ 1`, then `0` is the only `x` in the box with `f x = x`; for every `ε > 0` there is
+   `η > 0` such that every orbit `k ↦ f^[k] x` with `x` in the box and `‖x‖ < η` (the sup norm)
+   has `‖f^[k] x‖ < ε` for all `k`; and every orbit starting in the box tends to `0`;
+2. if `ρ(F) > 1`, then there is `x*` with `0 < x*_d < 1` for every class `d` such that the `x`
+   in the box with `f x = x` are exactly `0` and `x*`; and if moreover
+   `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, then for every `ε > 0` there is `η > 0` such that
+   every `x : ι → ℝ` with `‖x - x*‖ < η` has `‖f^[k] x - x*‖ < ε` for all `k`, and every orbit
+   starting in the box at a state other than `0` tends to `x*`.
+
+Source: A. R. Hota, T. Sneh and K. Gupta, arXiv:2011.00445v2, Proposition 4.4, for the DBMF
+approximation (4.3) of Definition 4.3 with the degrees and fractions of Section 2. The source
+states it under `β (d_avg + d_max) ≤ 1` and, for the stability of `x*`, under
+`δ + β (d_avg + d_max) ≤ 1`, for degrees in `{1, 2, …, d_max}`; its proof (Appendix A.2.2)
+reduces it to Theorem A.2 after bounding the row sums of `F - (1 - δ) I` with `n / (n - 1)`
+replaced by `1`. The factor `n / (n - 1)` in the two conditions and classes of degree `0` are not
+in the source, which does not define its stability notions. -/
 theorem dbmf_threshold {ι : Type*} [Fintype ι] [DecidableEq ι] (P : Parameters ι)
     (hδ : 0 < P.δ) (hδ1 : P.δ ≤ 1) (hβ : 0 < P.β)
     (hπS : ∀ d, 0 < P.πS d ∧ P.πS d ≤ 1) (hπX : ∀ d, 0 < P.πX d ∧ P.πX d ≤ 1)
