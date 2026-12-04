@@ -93,15 +93,13 @@ class is not identified.
 |---|---|
 | JQ, arXiv:1811.00763, §1 | improves the upper bound to $C^*$; "Whether our upper bound of $C^* \approx 2.62$ is tight or not remains unknown"; best lower bound 2.15 |
 | Jin, Lu, Qi, Tang, Xiao, ACM SIGecom Exchanges 17(2), Oct. 2019, §4 | "the final answer sits in the range of [2.15, 2.62]"; neither bound believed tight; conjecture that the worst case has infinitely many buyers |
-| Feng and Jin, *Beyond Regularity: Simple versus Optimal Mechanisms, Revisited*, arXiv:2411.03583v1 (Nov. 2024), §1.1 | lists the uniform-reserve approximation of Myerson for asymmetric regular buyers as $[0.3817, 0.4630]$, i.e. $\mathrm{OPT}/\mathrm{AR} \in [2.1598, 2.6199]$ to four digits, and calls the tight bound open (a preprint: it reports status, it settles nothing) |
+| Feng and Jin, *Beyond Regularity: Simple versus Optimal Mechanisms, Revisited*, arXiv:2411.03583v1 (Nov. 2024), §1.1 | lists the worst-case ratio $\inf \mathrm{AR}/\mathrm{OPT}$ of the uniform reserve to Myerson's auction for asymmetric regular buyers as $[0.3817, 0.4630]$, the four-digit roundings of $1/C^* \approx 0.381656$ and $1/2.1596 \approx 0.46305$, and calls the tight bound open; in the direction of this unit this is $2.1596 \lesssim \sup \mathrm{OPT}/\mathrm{AR} \le C^*$, not the reciprocals of the rounded endpoints (a preprint: it reports status, it settles nothing) |
 
 No source found states a resolution of the question, an improvement of either bound, or a proof or
 disproof that triangular instances are extremal.
 
 If the question is settled later, Propositions 15.1 and 15.2 and the bounds above remain correct
-statements, and the frontier moves to another explicitly sourced open comparison, for example
-SPM vs OPM, listed in J's Table 2 as $[e/(e-1), C^*]$, or OPT vs SPM for asymmetric values, listed in
-Table 1 as $[\alpha, \beta]$.
+statements.
 
 ## Problems
 
@@ -152,6 +150,8 @@ three-bidder instance, $\sup_r\mathrm{AR}(r; I_N) = 1.00022$ at $N = 10^3$ and $
 
 ### Companion proofs
 
-The following links identify exact source revisions. Read each theorem with its stated hypotheses.
+The following links identify exact source revisions. Each item gives the status of its pull
+request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
+pull request are not on `main`. Read each theorem with its stated hypotheses.
 
-- [UniformTwoReserve](https://github.com/facebookresearch/atlas-lean/blob/9323f8fa1e1602ef1200dd590ed08be58d0d034b/MathlibExt/GameTheory/MechanismDesign/UniformTwoReserve.lean) ([PR #19117](https://github.com/facebookresearch/atlas-lean/pull/19117)): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwoReserveRevenue_le`. This covers one specified environment, not the triangular-extremality conjecture.
+- [UniformTwoReserve](https://github.com/facebookresearch/atlas-lean/blob/8e1289d5dcd65c9fdafb4cf4e1643f920d631054/MathlibExt/GameTheory/MechanismDesign/UniformTwoReserve.lean) ([PR #19117](https://github.com/facebookresearch/atlas-lean/pull/19117), merged into `main` on 2026-12-04 as commit `8e1289d5`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwoReserveRevenue_le`. This covers one specified environment, not the triangular-extremality conjecture.

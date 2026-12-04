@@ -30,30 +30,30 @@ map $p \mapsto \mu([p,\infty))$ is nonincreasing and left-continuous, so the sup
 $\mu([v(q),\infty)) \ge q$, and $v(1) = \ell$. The **raw revenue curve** is $P(q) = q\,v(q)$.
 
 A single agent who must receive the item with ex ante probability exactly $q$ can be served by a
-lottery over posted prices. The **price-lottery curve** $P^L$ is the least concave function on
+lottery over posted prices. The **price-lottery curve** $\bar P$ is the least concave function on
 $[0,1]$ lying above the no-sale point $(0,0)$ and the points $(\mu([p,\infty)),\ p\,\mu([p,\infty)))$, $p \ge 0$;
 the no-sale point is included explicitly because an unbounded support has no price above it, and it
-makes $P^L(0) = 0$ in every case (a nonnegative concave function on $(0,1]$ extended by 0 at 0 stays
+makes $\bar P(0) = 0$ in every case (a nonnegative concave function on $(0,1]$ extended by 0 at 0 stays
 concave). By Jensen, any
-randomization over prices with ex ante sale probability $q$ earns at most $P^L(q)$; Unit 7, Lemma 7.1,
+randomization over prices with ex ante sale probability $q$ earns at most $\bar P(q)$; Unit 7, Lemma 7.1,
 shows that every single-agent IC and IR mechanism earns at most what such a randomization earns.
 
-**Proposition 5.0.** $P \le P^L$ on $(0,1]$, with equality on $(0,1]$ if and only if $P$ is concave there.
+**Proposition 5.0.** $P \le \bar P$ on $(0,1]$, with equality on $(0,1]$ if and only if $P$ is concave there.
 
 *Proof.* If $\mu([v(q),\infty)) = q$, the point $(q, P(q))$ is the price point of $v(q)$. Otherwise $v(q) = c$
 is an atom with $t = \mu((c,\infty)) \le q < \mu([c,\infty))$, and $(q, cq)$ lies on the segment from
 $(t, ct)$ to $(\mu([c,\infty)),\ c\,\mu([c,\infty)))$; the first end is a limit of price points (prices
-decreasing to $c$) or $(0,0)$ when $t = 0$, and $P^L$ is concave and continuous on $(0,1)$, so
-$P(q) \le P^L(q)$. Conversely, every price point satisfies $p\,s \le s\,v(s) = P(s)$ with
+decreasing to $c$) or $(0,0)$ when $t = 0$, and $\bar P$ is concave and continuous on $(0,1)$, so
+$P(q) \le \bar P(q)$. Conversely, every price point satisfies $p\,s \le s\,v(s) = P(s)$ with
 $s = \mu([p,\infty))$, because $p$ itself sells with probability $s$; so a concave $P$ (extended by
-$\lim_{q\to0^+}P \ge 0$ at 0) is a concave majorant and $P^L \le P$. If $P = P^L$ on $(0,1]$, $P$ is concave
-because $P^L$ is. $\square$
+$\lim_{q\to0^+}P \ge 0$ at 0) is a concave majorant and $\bar P \le P$. If $P = \bar P$ on $(0,1]$, $P$ is concave
+because $\bar P$ is. $\square$
 
 So the two curves coincide exactly for regular laws, and differ for every irregular law, continuous or
 not: a law with a continuous positive density on an interval whose virtual value decreases somewhere
-has a non-concave $P$ (Proposition 5.3) and a concave $P^L$. At atoms, for example:
+has a non-concave $P$ (Proposition 5.3) and a concave $\bar P$. At atoms, for example:
 for the uniform law on $\{1, 2\}$, $P(q) = 2q$ on $(0, 1/2]$ and $P(q) = q$ on $(1/2, 1]$ (a drop
-from $1$ to $1/2$ at $q = 1/2$), while $P^L$ is the concave interpolation of $(0,0)$, $(1/2, 1)$,
+from $1$ to $1/2$ at $q = 1/2$), while $\bar P$ is the concave interpolation of $(0,0)$, $(1/2, 1)$,
 $(1, 1)$.
 
 **Regular** means $P$ is concave on $(0,1]$. This is the class of HR, A, J and JQ; replacing $P$ by
@@ -85,8 +85,9 @@ For the last claim: with an interval support and no atom below the top, $\mu([x,
 every $x > p$ (the interval $[p, x)$ carries positive mass, or $x$ exceeds the top), while
 $\mu([p,\infty)) = s$; hence $v(s) = p$. $\square$
 
-So a discrete regular law is a point mass, and the triangular laws of A and J (continuous part
-plus an atom at the top) are regular.
+So a discrete regular law is a point mass. Lemma 5.1 gives only necessary conditions; that the
+triangular laws of A and J (continuous part plus an atom at the top) are regular is Boundary
+example 4.
 
 ### 5.3 Chord and tangent bounds
 
@@ -168,8 +169,8 @@ hypothesis.
 
 **5.4 (proof).** Prove Proposition 5.3 and the implication MHR $\Rightarrow$ regular.
 
-**5.5 (higher level).** For the uniform law on $\{1,2\}$ compute $P$ and $P^L$, show that the
-revenue-maximizing single-agent mechanism at ex ante probability $q = 3/4$ earns $P^L(3/4)$, and
+**5.5 (higher level).** For the uniform law on $\{1,2\}$ compute $P$ and $\bar P$, show that the
+revenue-maximizing single-agent mechanism at ex ante probability $q = 3/4$ earns $\bar P(3/4)$, and
 describe it as a lottery over prices.
 
 ## Worked solutions
@@ -182,9 +183,9 @@ nondecreasing. $h(v) = (1/v^2)/(1/v) = 1/v$, strictly decreasing: not MHR.
 **5.3, 5.4.** In §5.2 and §5.4.
 
 **5.5.** Knots: price 2 sells with probability $1/2$ (revenue 1); price 1 sells with probability 1
-(revenue 1). $P^L$ is $2q$ on $[0,1/2]$ and $1$ on $[1/2,1]$. At $q = 3/4$: post 2 with
+(revenue 1). $\bar P$ is $2q$ on $[0,1/2]$ and $1$ on $[1/2,1]$. At $q = 3/4$: post 2 with
 probability $1/2$ and 1 with probability $1/2$; sale probability $\tfrac12\cdot\tfrac12 + \tfrac12\cdot1 = \tfrac34$,
-revenue $\tfrac12\cdot1 + \tfrac12\cdot1 = 1 = P^L(3/4)$, while $P(3/4) = 3/4$. No IC mechanism does
+revenue $\tfrac12\cdot1 + \tfrac12\cdot1 = 1 = \bar P(3/4)$, while $P(3/4) = 3/4$. No IC mechanism does
 better by the Jensen bound of §5.1.
 
 ## Lean cross-references (ATLAS at `94ece870`)
@@ -207,8 +208,11 @@ the polygon as well. A result of Units 8 to 12 stated over `FiniteValuePrior` ca
 
 ### Companion proofs
 
-The following links identify exact source revisions. Read each theorem with its stated hypotheses.
+The following links identify exact source revisions. Each item gives the status of its pull
+request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
+pull request are not on `main`. Read each theorem with its stated hypotheses.
 
-- [ThresholdChordPricing](https://github.com/facebookresearch/atlas-lean/blob/232cb198ad553d8df342b48dcc522553da279f60/MathlibExt/GameTheory/MechanismDesign/ThresholdChordPricing.lean) ([PR #19122](https://github.com/facebookresearch/atlas-lean/pull/19122)): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.quantilePrice`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.revenueCurve`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsRegular`. This covers raw concavity on (0,1]; zero allocation is not the limiting price revenue at infinity.
-- [MonotoneHazardRegularity](https://github.com/facebookresearch/atlas-lean/blob/33f6149d181e95c7b9ae99f411415d53e32b2868/MathlibExt/GameTheory/MechanismDesign/MonotoneHazardRegularity.lean) ([PR #19198](https://github.com/facebookresearch/atlas-lean/pull/19198)): `MathlibExt.GameTheory.MechanismDesign.SingleParameter.strictMonoOn_virtualValue_of_monotoneOn_hazard`. This covers positive density and survival; the accompanying truncated-law example separates the converse.
-- [DiscreteBernoulliPricing](https://github.com/facebookresearch/atlas-lean/blob/63df20ce585e41b65a1b020503a3501153c8808b/MathlibExt/GameTheory/MechanismDesign/DiscreteBernoulliPricing.lean) ([PR #19270](https://github.com/facebookresearch/atlas-lean/pull/19270)): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.geometricBernoulli_polygonal_boundary`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.exists_geometricBernoulli_sequentialBenchmark_gt_mul_anonymous`. This covers a family with concave price-lottery polygons but unbounded loss from a common offer.
+- [ThresholdChordPricing](https://github.com/facebookresearch/atlas-lean/blob/232cb198ad553d8df342b48dcc522553da279f60/MathlibExt/GameTheory/MechanismDesign/ThresholdChordPricing.lean) ([PR #19122](https://github.com/facebookresearch/atlas-lean/pull/19122), open on 2026-12-04, not on `main`; the link is the revision checked
+  for this course, and the pull request has later commits): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.quantilePrice`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.revenueCurve`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsRegular`. This covers raw concavity on (0,1]; zero allocation is not the limiting price revenue at infinity.
+- [MonotoneHazardRegularity](https://github.com/facebookresearch/atlas-lean/blob/ec774c5fb55bf64ab1a3de95faa49ca2f7d13e49/MathlibExt/GameTheory/MechanismDesign/MonotoneHazardRegularity.lean) ([PR #19198](https://github.com/facebookresearch/atlas-lean/pull/19198), merged into `main` on 2026-12-04 as commit `ec774c5f`): `MathlibExt.GameTheory.MechanismDesign.SingleParameter.strictMonoOn_virtualValue_of_monotoneOn_hazard`. This covers positive density and survival; the accompanying truncated-law example separates the converse.
+- [DiscreteBernoulliPricing](https://github.com/facebookresearch/atlas-lean/blob/63df20ce585e41b65a1b020503a3501153c8808b/MathlibExt/GameTheory/MechanismDesign/DiscreteBernoulliPricing.lean) ([PR #19270](https://github.com/facebookresearch/atlas-lean/pull/19270), open on 2026-12-04, not on `main`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.geometricBernoulli_polygonal_boundary`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.exists_geometricBernoulli_sequentialBenchmark_gt_mul_anonymous`. This covers a family with concave price-lottery polygons but unbounded loss from a common offer.

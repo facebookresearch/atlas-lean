@@ -116,6 +116,8 @@ at the price.
 
 ### Companion proofs
 
-The following links identify exact source revisions. Read each theorem with its stated hypotheses.
+The following links identify exact source revisions. Each item gives the status of its pull
+request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
+pull request are not on `main`. Read each theorem with its stated hypotheses.
 
-- [AnonymousPostedPrice](https://github.com/facebookresearch/atlas-lean/blob/815910e15ec47df835d5496abf728cfb43cc5ffd/MathlibExt/GameTheory/MechanismDesign/AnonymousPostedPrice.lean) ([PR #19089](https://github.com/facebookresearch/atlas-lean/pull/19089)): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousSaleProbability_eq`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.expectedAnonymousRevenue_eq`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.expectedAnonymousRevenue_eq_cdf`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_anonymousReceipt_le_of_coupling`. A bid equal to the price accepts; refusal means a bid strictly below the price. The CDF form assumes no atom at the offered price.
+- [AnonymousPostedPrice](https://github.com/facebookresearch/atlas-lean/blob/7d148ee745eca0b044671ee45d4dc00e10f506c0/MathlibExt/GameTheory/MechanismDesign/AnonymousPostedPrice.lean) ([PR #19089](https://github.com/facebookresearch/atlas-lean/pull/19089), merged into `main` on 2026-12-04 as commit `7d148ee7`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousSaleProbability_eq`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.expectedAnonymousRevenue_eq`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.expectedAnonymousRevenue_eq_cdf`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_anonymousReceipt_le_of_coupling`. A bid equal to the price accepts; refusal means a bid strictly below the price. The CDF form assumes no atom at the offered price.
