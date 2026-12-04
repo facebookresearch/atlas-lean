@@ -183,6 +183,41 @@ PY
 done
 
 reset_fixture
+if ! (cd "$TMP_ROOT/repo" && python3 scripts/check_lake_surface.py) \
+  >"$TMP_ROOT/output.log" 2>&1; then
+  cat "$TMP_ROOT/output.log" >&2
+  fail "valid manifest before duplicate-package check failed"
+fi
+python3 - "$TMP_ROOT/repo/lake-manifest.json" <<'PY'
+import copy
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+manifest = json.loads(path.read_text())
+packages = manifest["packages"]
+names = [package["name"] for package in packages]
+assert len(names) == len(set(names))
+original = copy.deepcopy(packages)
+duplicate = copy.deepcopy(next(package for package in packages if package["name"] == "aesop"))
+packages.append(duplicate)
+assert packages[:-1] == original
+assert set(package["name"] for package in packages) == set(names)
+assert len(packages) == len(original) + 1
+path.write_text(json.dumps(manifest))
+PY
+status=0
+(cd "$TMP_ROOT/repo" && python3 scripts/check_lake_surface.py) \
+  >"$TMP_ROOT/output.log" 2>&1 || status=$?
+[[ "$status" -eq 1 ]] || fail "duplicate manifest package returned $status instead of 1"
+grep -Fxq 'FAIL [build surface]: root manifest dependency set does not match pinned dependencies' \
+  "$TMP_ROOT/output.log" || fail "duplicate manifest package reported the wrong failure"
+if grep -Fq 'ok [build surface]:' "$TMP_ROOT/output.log"; then
+  fail "duplicate manifest package also reported success"
+fi
+
+reset_fixture
 printf '%s\n' '@[default_target] lean_exe Archive where' '  root := `v1.Archived' \
   >"$TMP_ROOT/repo/lakefile.lean"
 expect_failure "archived Lean lakefile target" 'build surface'
