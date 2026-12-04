@@ -58,6 +58,9 @@ private def checkMatches (as : List ℕ) (t : ℕ) : Bool :=
 #guard decodeSS (encodeSS [0, 2, 0] 0) = some ([0, 2, 0], 0)
 #guard decodeSS (encodeSS [] 7) = some ([], 7)
 #guard decodeSS (encodeSS [255, 1] 256) = some ([255, 1], 256)
+
+-- Four powers of two with target 15: the target frame and the four item frames occupy 33 bits.
+example : (encodeSS [1, 2, 4, 8] 15).length = 33 := by decide +kernel
 -- Non-canonical blocks (non-empty, ending in `false`) and malformed inputs do not parse.
 #guard decodeSS (delimit [false] ++ delimit [true]) = none
 #guard decodeSS (delimit [true] ++ delimit [true, false]) = none
