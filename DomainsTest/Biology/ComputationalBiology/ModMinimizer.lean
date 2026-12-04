@@ -225,10 +225,21 @@ theorem hasDensity_f0 : HasDensity f0 1 := by
     norm_num
   rwa [h1] at h
 
-example : HasRandomDensity (fun _ : Unit => f0) 1 := by
+/-- The family made of `f0` alone, drawn uniformly, has density `1`. -/
+theorem hasRandomDensity_f0 : HasRandomDensity (fun _ : Unit => f0) 1 := by
   unfold HasRandomDensity
   simp only [Finset.expect_const Finset.univ_nonempty]
   exact hasDensity_f0
+
+/-- Negative test: the density of `f0` is not `0`, since a limit is unique. -/
+example : ¬ HasDensity f0 0 := fun h => by
+  have := tendsto_nhds_unique h hasDensity_f0
+  norm_num at this
+
+/-- Negative test: the family made of `f0` alone does not have density `0`. -/
+example : ¬ HasRandomDensity (fun _ : Unit => f0) 0 := fun h => by
+  have := tendsto_nhds_unique h hasRandomDensity_f0
+  norm_num at this
 
 /-- Theorem 1 for `w = 2`, `k = 3`, `r = 1`, so `t = 1 + (2 mod 2) = 1`. -/
 example : HasDensity (modMinimizer (k := 3) (by norm_num : 0 < 2) ord1)
