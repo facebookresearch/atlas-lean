@@ -4,7 +4,7 @@ Let lambda be the dual tautological line over CP^infinity and p a prime. Its pth
 
 ## Proof sketch
 
-Multiplication by p on U(1) has kernel C_p. Its classifying-space homotopy fiber is BC_p, and the circle bundle classified by lambda^p is that fiber. The disk bundle retracts to the base, so the actual disk/sphere quotient gives the cofiber. Tensor powers of the line define the formal p-series, and zero-section pullback of its Thom class is exactly that Euler class.
+Use the explicit inverse-p associated relation (v·a,z)~(v,a^(-p)z). The map [v]→[v,1] identifies the sphere bundle with S_infinity/C_p, whose contractible covering sphere and CW lens structure give the cyclic classifier. The supplied equivariant disk/sphere cylinder retract gives the genuine homotopy cofiber. Radial disk contraction gives the middle CP^infinity_+ term and the based zero-section map from that plus domain, sending its added point to the Thom basepoint. No based zero section from projective space at its ordinary base line is asserted. The actual complex-linear tensor-power classifier and normalized Thom pullback identify the zero-section Euler map with the formal p-series in the chosen degree-zero coordinate.
 
 ## Depends on
 
@@ -13,12 +13,17 @@ Multiplication by p on U(1) has kernel C_p. Its classifying-space homotopy fiber
 
 ## Proof depends on
 
+
 - [line power thom isomorphism](line-power-thom-isomorphism.md)
 
-## Expansion
 
-circle-cover classifying-space fiber andactualdisk/sphere cofiber. Source-specific classifier/cofiber supplied; use the admitted ordinarybundle/classifying model, not an unrelated virtual Thom-spectrum statement.
+- [line power sphere lens homeomorphism](../../../../complex-oriented-cohomology/projective-line-thom-models/line-power-sphere-lens-homeomorphism.md)
+- [infinite lens cyclic classifier](../../../../complex-oriented-cohomology/projective-line-thom-models/infinite-lens-cyclic-classifier.md)
+- [line power disk sphere homotopy cofiber](../../../../complex-oriented-cohomology/projective-line-thom-models/line-power-disk-sphere-homotopy-cofiber.md)
+- [pulled back line power thom class](../../../../complex-oriented-cohomology/projective-line-thom-models/pulled-back-line-power-thom-class.md)
 
 ## Sources
 
 - C.Rezk, The congruence criterion for power operations in MoravaE-theory, HHA11(2)(2009)327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Lemma3.11,p337–338, cofiber BC_p≃S(lambda^p)→BS1→(BS1)^(lambda^p).
+- M.F.Atiyah, Thom complexes, Proceedings of the London Mathematical Society(3)11(1961)291–310. — [checked edition](https://doi.org/10.1112/plms/s3-11.1.291), §4 pp.303–304, Proposition4.3; §2 pp.296–297, actual finite Thom disk/sphere model.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press2002; checked author book edition. — [checked edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Example0.6 pp.6–7; Examples1B.3–4 p.88; Example2.43 p.146; homotopy-extension criterion p.14 and Proposition0.17 pp.15–16.

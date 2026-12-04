@@ -4,7 +4,7 @@ Let lambda be the dual tautological line over CP^infinity, chosen so that its or
 
 ## Proof sketch
 
-Adams II Example2.4 proves the universal disk/circle collapse equivalence: the universal circle bundle is contractible and the disk bundle retracts onto BU(1). To use the projective convention, identify this universal line with lambda through the classifying equivalence, transport the complex fiber orientation, and choose the class restricting to the coefficient unit. The classifier of a tensor-inverse line is the inversion map on BU(1): c_1^E(lambda^*)=[-1]_F(c_1^E(lambda)). A Hermitian anti-linear fiber identification is not used as an orientation-preserving comparison. The exact classifier/orientation transport remains an explicit construction obligation.
+Use the source-defined dual line. Atiyah's finite projective homeomorphism is explicitly [v,phi(v)], complex-linear on each fiber. The stage-colimit theorem gives the infinite based projective model with the added last coordinate. After relabeling that coordinate as the base coordinate, the selected fiber is t→[t:1] with positive complex orientation. The literal zero section is the unbased projective shift; its cohomology map has domain CP^infinity_+. Adding that disjoint point makes the shift homotopy based for the Euler-coordinate comparison. The explicit unitary correction gives [Us] as a based representative at the projective base line, without identifying it with the literal zero section. Pulling back the chosen orientation class therefore gives the normalized universal Thom class with the same Euler coordinate. Pullbacks along a specified metric line classifier preserve the normalized fiber class. No anti-linear identification is used.
 
 ## Depends on
 
@@ -12,10 +12,14 @@ Adams II Example2.4 proves the universal disk/circle collapse equivalence: the u
 - [thom space](../../../../complex-oriented-cohomology/thom-space.md)
 - [orientation formal group law](../../../../complex-oriented-cohomology/orientation-formal-group-law.md)
 
-## Expansion
+## Proof depends on
 
-Universal BU(1) bundle compared with the dual tautological projective convention, including complex fiber orientation and inverse-line classifier. Adams proves the disk/circle collapse model; the exact convention/normalization comparison is required before this constructor is ready. The formal inverse records the effect of switching to the tautological line.
+- [finite dual line thom projective homeomorphism](../../../../complex-oriented-cohomology/projective-line-thom-models/finite-dual-line-thom-projective-homeomorphism.md)
+- [line power thom stage colimit](../../../../complex-oriented-cohomology/projective-line-thom-models/line-power-thom-stage-colimit.md)
+- [dual thom fiber and zero section coordinate](../../../../complex-oriented-cohomology/projective-line-thom-models/dual-thom-fiber-and-zero-section-coordinate.md)
 
 ## Sources
 
 - J.F.Adams, Stable Homotopy and Generalised Homology, UniversityofChicagoPress1974, originalauthorbookscan. — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-ocr.pdf), PartIIExample2.4,p38, the actual MU(1)/disc-circle collapse model; orientation normalization(2.1),pp37–38.
+- M.F.Atiyah, Thom complexes, Proceedings of the London Mathematical Society(3)11(1961)291–310. — [checked edition](https://doi.org/10.1112/plms/s3-11.1.291), §4 pp.303–304, Proposition4.3; §2 pp.296–297, actual finite Thom disk/sphere model.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press2002; checked author book edition. — [checked edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Example0.6 pp.6–7; Examples1B.3–4 p.88; Example2.43 p.146; homotopy-extension criterion p.14 and Proposition0.17 pp.15–16.
