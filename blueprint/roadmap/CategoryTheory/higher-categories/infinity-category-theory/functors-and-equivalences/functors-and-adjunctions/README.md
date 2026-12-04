@@ -16,3 +16,7 @@ The chapters and statements below develop functors and adjunctions.
 - [Right adjoint relative to a base infinity-category](relative-right-adjoint.md)
 
 - [Relative right adjoints for locally cocartesian fibrations](locally-cocartesian-relative-right-adjoint.md)
+
+- [A relative counit can be chosen strictly over the base](relative-counit-rectification.md)
+
+- [Relative adjunctions are preserved by base change](relative-adjunction-base-change.md)

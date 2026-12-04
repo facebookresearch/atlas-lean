@@ -19,3 +19,7 @@ The chapters and statements below develop fibrations and straightening.
 - [Unstraightening commutes with base change](unstraightening-base-change.md)
 
 - [Locally cocartesian fibration](locally-cocartesian-fibration.md)
+
+- [Mapping-space fibres detect locally cocartesian edges](locally-cocartesian-mapping-fiber.md)
+
+- [Cartesian edges are detected by coherent mapping-space pullbacks](cartesian-edge-mapping-space-criterion.md)

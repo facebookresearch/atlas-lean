@@ -11,3 +11,11 @@ The statements below develop model structures and fibrations.
 - [Contravariant model structure over a simplicial set](right-fibration-model-structure.md)
 - [Marked anodyne morphism](marked-anodyne-morphism.md)
 - [Space-valued straightening is a Quillen equivalence](unmarked-straightening-quillen-equivalence.md)
+
+- [Products preserve categorical equivalences](categorical-equivalences-preserved-by-products.md)
+
+- [Functor objects preserve categorical fibrations](functor-objects-preserve-categorical-fibrations.md)
+
+- [An equivalence edge permits the relative outer-horn lift](outer-horn-lift-along-equivalence.md)
+
+- [Products with a simplicial set preserve inner anodyne extensions](inner-anodyne-products.md)

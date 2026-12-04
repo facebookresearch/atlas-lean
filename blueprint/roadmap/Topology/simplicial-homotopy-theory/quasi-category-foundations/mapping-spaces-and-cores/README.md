@@ -20,3 +20,11 @@ For a quasicategory C, define its maximal Kan core as the simplicial subset whos
 
 - André Joyal, *Quasi-categories and Kan complexes*, Journal of Pure and Applied Algebra 175 (2002), pp. 207–222.
 - Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT.pdf), Princeton University Press, 2009, Propositions 1.2.4.3 and 1.2.5.3 and Lemma 2.4.6.2. The pointwise functor-equivalence criterion follows from Proposition 3.1.2.1(2), applied to C -> Δ[0], and Proposition 2.4.1.5.
+
+- [Right mapping-space model](right-mapping-space.md)
+
+- [Inner fibrations induce Kan fibrations on right mapping spaces](right-mapping-space-inner-fibration.md)
+
+- [Equivalences are cartesian and cocartesian over equivalences](equivalences-are-cartesian-and-cocartesian.md)
+
+- [Function complexes with Kan target are Kan](kan-function-complex.md)
