@@ -100,12 +100,6 @@ private lemma sine_identity (a b : ℝ) :
   linear_combination (Real.sin b)^2 * Real.sin_sq_add_cos_sq a -
     (Real.sin a)^2 * Real.sin_sq_add_cos_sq b
 
-private lemma sin_pos {a : ℝ} (ha : 0 < a) (ha' : a ≤ Real.pi / 2) : 0 < Real.sin a :=
-  Real.sin_pos_of_pos_of_lt_pi ha (by linarith [Real.pi_pos])
-
-private lemma cos_nonneg {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ Real.pi / 2) : 0 ≤ Real.cos a :=
-  Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], ha'⟩
-
 private lemma angle_le_of_cos_le
     {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     {x y : V} {b : ℝ} (hb : 0 ≤ b) (hb' : b ≤ Real.pi)
@@ -124,11 +118,11 @@ private lemma cap_estimate {V : Type*} [NormedAddCommGroup V] [InnerProductSpace
   have hA0 : 0 < A := ha.trans_le haA
   have hb0 : 0 ≤ A - a := sub_nonneg.mpr haA
   have hb' : A - a ≤ Real.pi / 2 := by linarith
-  have sa := sin_pos ha ha'
-  have sA := sin_pos hA0 hA
+  have sa := Real.sin_pos_of_pos_of_lt_pi ha (lt_of_le_of_lt ha' (by linarith [Real.pi_pos]))
+  have sA := Real.sin_pos_of_pos_of_lt_pi hA0 (lt_of_le_of_lt hA (by linarith [Real.pi_pos]))
   have sb := Real.sin_nonneg_of_nonneg_of_le_pi hb0 (by linarith [Real.pi_pos])
-  have ca := cos_nonneg ha.le ha'
-  have cb := cos_nonneg hb0 hb'
+  have ca := Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], ha'⟩
+  have cb := Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], hb'⟩
   have ht : 0 < ‖w‖ := sA.trans_le hw
   have hid := sine_identity a (A - a)
   have hadd : a + (A - a) = A := by ring
@@ -184,7 +178,7 @@ private lemma outside_of_inner
     (ha : 0 < a) (ha' : a ≤ Real.pi / 2) (hw0 : w ≠ 0) (hw : ‖w‖ < 1)
     (hi : Real.sin a ≤ ⟪w, u⟫) :
     ¬ |angle (normalize w) u - Real.pi / 2| ≤ a := by
-  have sa := sin_pos ha ha'
+  have sa := Real.sin_pos_of_pos_of_lt_pi ha (lt_of_le_of_lt ha' (by linarith [Real.pi_pos]))
   have ht := norm_pos_iff.mpr hw0
   have hc : Real.cos (Real.pi / 2 - a) < Real.cos (angle w u) := by
     rw [Real.cos_pi_div_two_sub, cos_angle, hu, mul_one]
@@ -251,7 +245,8 @@ private lemma signed_maximum
     have hb := he (Function.update e i (!(e i))) (Finset.mem_univ _)
     rw [hflip] at hb
     have hb2 := pow_le_pow_left₀ (norm_nonneg _) hb 2
-    have sa := sin_pos (ha i hi) (ha' i hi)
+    have sa := Real.sin_pos_of_pos_of_lt_pi (ha i hi)
+      (lt_of_le_of_lt (ha' i hi) (by linarith [Real.pi_pos]))
     simp only [norm_sub_pow_two_real, norm_smul, hf, Real.norm_eq_abs,
       abs_of_pos sa, real_inner_smul_right, mul_one] at hb2
     norm_num at hb2
@@ -286,8 +281,10 @@ private lemma minimal_excess
         ⟨hi, fun j hj => Finset.card_le_one.mp hh' j hj i hi⟩
       rw [he] at ht
       have hi : i ∈ s := hts' hi
-      have sai : 0 < Real.sin (a i) := sin_pos (ha i hi)
-        ((Finset.single_le_sum (fun i hi => (ha i hi).le) hi).trans hA)
+      have sai : 0 < Real.sin (a i) := Real.sin_pos_of_pos_of_lt_pi (ha i hi)
+        (lt_of_le_of_lt
+          ((Finset.single_le_sum (fun i hi => (ha i hi).le) hi).trans hA)
+          (by linarith [Real.pi_pos]))
       simp [norm_smul, hu i hi, Real.norm_eq_abs, abs_of_pos sai] at ht
   refine ⟨t, hts', htcard, ht, fun i hi => ?_⟩
   have hle : ‖∑ j ∈ t.erase i, Real.sin (a j) • u j‖ ≤
@@ -386,7 +383,8 @@ private lemma width_bound
       have := hvmax j hj
       change Real.sin (a j) ≤ ⟪w, v j⟫ at this
       rw [he, inner_zero_left] at this
-      exact (not_le_of_gt (sin_pos (ha j hj) (ha' j hj))) this
+      exact (not_le_of_gt (Real.sin_pos_of_pos_of_lt_pi (ha j hj)
+        (lt_of_le_of_lt (ha' j hj) (by linarith [Real.pi_pos])))) this
     have hw : 1 ≤ ‖w‖ := by
       by_contra hnw
       obtain ⟨i, hi, hzi⟩ := hvc (normalize w) (norm_normalize hw0)
@@ -406,7 +404,8 @@ private lemma width_bound
     have hz : ‖z‖ = 1 := norm_normalize (by
       intro he
       rw [he, norm_zero] at ht
-      exact (not_lt_of_ge (sin_pos ht0 htA).le) ht)
+      exact (not_lt_of_ge (Real.sin_pos_of_pos_of_lt_pi ht0
+        (lt_of_le_of_lt htA (by linarith [Real.pi_pos]))).le) ht)
     have hcaps : ∀ i ∈ t, angle z (v i) + a i ≤ ∑ j ∈ t, a j := by
       intro i hi
       have h := (cap_estimate (hvnorm i (hts hi)) (ha i (hts hi))
@@ -474,7 +473,8 @@ private lemma subset_norm_bound {V : Type*} [NormedAddCommGroup V] [InnerProduct
   have hw0 : (∑ i ∈ q, Real.sin (a i) • u i) ≠ 0 := by
     intro he
     rw [he, norm_zero] at hq
-    exact (not_lt_of_ge (sin_pos hq0 hqA).le) hq
+    exact (not_lt_of_ge (Real.sin_pos_of_pos_of_lt_pi hq0
+      (lt_of_le_of_lt hqA (by linarith [Real.pi_pos]))).le) hq
   apply unshrinkable_strict (unshrinkable_subset hc hqs) hqne (norm_normalize hw0)
   intro i hi
   have h := cap_estimate_strict (hu i (hqs hi)) (ha i (hqs hi))
@@ -495,7 +495,8 @@ private lemma tight_erase
   have hw0 : (∑ i ∈ s, Real.sin (a i) • u i) ≠ 0 := by
     intro he
     rw [he, norm_zero] at hw
-    exact (ne_of_gt (sin_pos hA0 hA)) hw.symm
+    exact (ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hA0
+      (lt_of_le_of_lt hA (by linarith [Real.pi_pos])))) hw.symm
   have hb := subset_norm_bound ha hu hA hc
   by_contra hn
   push Not at hn
@@ -516,9 +517,10 @@ private lemma two_tight_angles
     (hab : a + b ≤ Real.pi / 2) (hp : ‖p‖ = Real.sin a) (hq : ‖q‖ = Real.sin b)
     (hpq : ‖p + q‖ = Real.sin (a + b)) :
     angle (p + q) p = b ∧ angle (p + q) q = a ∧ angle p q = a + b := by
-  have sa := sin_pos ha (by linarith)
-  have sb := sin_pos hb (by linarith)
-  have sab := sin_pos (add_pos ha hb) hab
+  have sa := Real.sin_pos_of_pos_of_lt_pi ha (by linarith [Real.pi_pos])
+  have sb := Real.sin_pos_of_pos_of_lt_pi hb (by linarith [Real.pi_pos])
+  have sab := Real.sin_pos_of_pos_of_lt_pi (add_pos ha hb)
+    (lt_of_le_of_lt hab (by linarith [Real.pi_pos]))
   have p0 : p ≠ 0 := norm_pos_iff.mp (by simpa [hp] using sa)
   have q0 : q ≠ 0 := norm_pos_iff.mp (by simpa [hq] using sb)
   have pq0 : p + q ≠ 0 := norm_pos_iff.mp (by simpa [hpq] using sab)
@@ -702,15 +704,17 @@ private lemma tight_coplanar {V : Type*} [NormedAddCommGroup V] [InnerProductSpa
     have hai := ha i hi
     have hsum : A + a i = ∑ j ∈ s, a j := Finset.sum_erase_add _ _ hi
     have hp : ‖p‖ = Real.sin A := htight
-    have sai : 0 < Real.sin (a i) := sin_pos hai (by linarith)
+    have sai : 0 < Real.sin (a i) := Real.sin_pos_of_pos_of_lt_pi hai (by linarith [Real.pi_pos])
     have hq : ‖q‖ = Real.sin (a i) := by simp [q, norm_smul, hu i hi, Real.norm_eq_abs, abs_of_pos sai]
     have hpq : ‖p + q‖ = Real.sin (A + a i) := by
       rw [hsum]
       have he : p + q = ∑ j ∈ s, Real.sin (a j) • u j := Finset.sum_erase_add _ _ hi
       rw [he, hw]
-    have hp0 : p ≠ 0 := norm_pos_iff.mp (by rw [hp]; exact sin_pos hA0 htA)
+    have hp0 : p ≠ 0 := norm_pos_iff.mp (by
+      rw [hp]; exact Real.sin_pos_of_pos_of_lt_pi hA0
+        (lt_of_le_of_lt htA (by linarith [Real.pi_pos])))
     have hpq0 : p + q ≠ 0 := norm_pos_iff.mp (by
-      rw [hpq]; exact sin_pos (add_pos hA0 hai) (by linarith))
+      rw [hpq]; exact Real.sin_pos_of_pos_of_lt_pi (add_pos hA0 hai) (by linarith [Real.pi_pos]))
     obtain ⟨hangp, hangq, _⟩ := two_tight_angles hA0 hai (by linarith) hp hq hpq
     have hangui : angle (p + q) (u i) = A := by
       simpa only [q, angle_smul_right_of_pos _ _ sai] using hangq
@@ -777,7 +781,8 @@ private lemma equality_coplanar {V : Type*} [NormedAddCommGroup V] [InnerProduct
     have hh := hmax j hj
     change Real.sin (a j) ≤ ⟪w, v j⟫ at hh
     rw [he, inner_zero_left] at hh
-    exact (not_le_of_gt (sin_pos (ha j hj) (ha' j hj))) hh
+    exact (not_le_of_gt (Real.sin_pos_of_pos_of_lt_pi (ha j hj)
+      (lt_of_le_of_lt (ha' j hj) (by linarith [Real.pi_pos])))) hh
   have hw : 1 ≤ ‖w‖ := by
     by_contra hh
     obtain ⟨i, hi, hzi⟩ := hvc (normalize w) (norm_normalize hw0)
@@ -1013,8 +1018,8 @@ private lemma pair_angle_bound {V : Type*} [NormedAddCommGroup V] [InnerProductS
     exact (Finset.sum_le_sum_of_subset_of_nonneg hp (fun k hk _ => (ha k hk).le)).trans hA
   have h := subset_norm_bound ha hu hA hc {i, j} hp
   simp only [Finset.sum_pair hij] at h
-  have sa := sin_pos (ha i hi) (by linarith [ha j hj])
-  have sb := sin_pos (ha j hj) (by linarith [ha i hi])
+  have sa := Real.sin_pos_of_pos_of_lt_pi (ha i hi) (by linarith [Real.pi_pos, ha j hj])
+  have sb := Real.sin_pos_of_pos_of_lt_pi (ha j hj) (by linarith [Real.pi_pos, ha i hi])
   have hab0 : 0 < a i + a j := add_pos (ha i hi) (ha j hj)
   have hsq := pow_le_pow_left₀ (norm_nonneg _) h 2
   simp only [norm_add_pow_two_real, norm_smul, Real.norm_eq_abs, abs_of_pos sa,
