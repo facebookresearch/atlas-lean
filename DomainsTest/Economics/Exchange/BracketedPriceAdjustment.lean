@@ -25,14 +25,17 @@ namespace MathlibExtTest.Economics.Exchange.BracketedPriceAdjustment
 /-! ## An analytic two-consumer economy with genuine optimal demands
 
 Both consumers have utility `y₀ y₁` on the nonnegative orthant; consumer `0` owns one unit of
-good `0`, consumer `1` one unit of good `1`. At prices `(q, 1)` with wealth `w ≥ 0` the bundle
-`(w/(2q), w/2)` is utility maximizing. The first good's excess demand is `1/(2q) - 1/2`, which is
-positive at `q = 1/2`, negative at `q = 2`, and vanishes only at `q = 1`. -/
+good `0`, consumer `1` one unit of good `1`. At prices `(q, 1)` with `q > 0` and wealth `w ≥ 0` the
+bundle `(w/(2q), w/2)` is utility maximizing. For `q > 0` the first good's excess demand is
+`1/(2q) - 1/2`, which is positive at `q = 1/2`, negative at `q = 2`, and vanishes only at
+`q = 1`. -/
 
 /-- The utility `y₀ y₁`. -/
 def prodUtility (y : Fin 2 → ℝ) : ℝ := y 0 * y 1
 
-/-- Half of wealth is spent on each good. -/
+/-- The bundle `(w/(2q), w/2)`. For `q > 0` it spends half of the wealth `w` on each good at
+prices `(q, 1)` (`dotProduct_halfDemand`); for `q > 0` and `w ≥ 0` it is utility maximizing
+(`isMarshallianDemand_halfDemand`). -/
 noncomputable def halfDemand (q w : ℝ) : Fin 2 → ℝ := ![w / (2 * q), w / 2]
 
 theorem dotProduct_halfDemand {q : ℝ} (hq : 0 < q) (w : ℝ) :
@@ -42,7 +45,8 @@ theorem dotProduct_halfDemand {q : ℝ} (hq : 0 < q) (w : ℝ) :
   field_simp
   ring
 
-/-- `(w/(2q), w/2)` maximizes `y₀ y₁` over nonnegative bundles with `q y₀ + y₁ ≤ w`. -/
+/-- For `q > 0` and `w ≥ 0`, `(w/(2q), w/2)` maximizes `y₀ y₁` over nonnegative bundles with
+`q y₀ + y₁ ≤ w`. -/
 theorem isMarshallianDemand_halfDemand {q w : ℝ} (hq : 0 < q) (hw : 0 ≤ w) :
     _root_.Economics.Consumer.IsMarshallianDemand prodUtility {z | 0 ≤ z} (normalizedPrice q) w
       (halfDemand q w) := by
@@ -67,7 +71,8 @@ def econ : ExchangeEconomy (Fin 2) (Fin 2) where
   endowment := ![![1, 0], ![0, 1]]
   utility := fun _ => prodUtility
 
-/-- The optimal selection at relative price `q`, with endowment wealth `q e₀ + e₁`. -/
+/-- The selection at relative price `q`, with endowment wealth `q e₀ + e₁`; it is optimal for
+every `q > 0` (`sel_opt`). -/
 noncomputable def sel (q : ℝ) (i : Fin 2) : Fin 2 → ℝ :=
   halfDemand q (q * econ.endowment i 0 + econ.endowment i 1)
 
@@ -192,8 +197,8 @@ theorem econ_not_individual_signs : ¬ ∀ i, econ.endowment i 0 < sel (1 / 2) i
 /-! ## The source form: individual signs and monotone preferences
 
 Two consumers each own `(1, 1)` and have utility `y₀ y₁`, which is monotone on the nonnegative
-orthant. Each consumer's excess demand for good `0` is `1/(2q) - 1/2`: strictly positive at
-`q = 1/2` and strictly negative at `q = 2` for every consumer. -/
+orthant. For `q > 0` each consumer's excess demand for good `0` is `1/(2q) - 1/2`: strictly
+positive at `q = 1/2` and strictly negative at `q = 2` for every consumer. -/
 
 /-- `y₀ y₁` strictly increases when both goods strictly increase from a nonnegative bundle. -/
 theorem prodUtility_mono (y y' : Fin 2 → ℝ) (hy : 0 ≤ y) (hlt : ∀ l, y l < y' l) :
@@ -210,7 +215,8 @@ def econSym : ExchangeEconomy (Fin 2) (Fin 2) where
   endowment := fun _ => ![1, 1]
   utility := fun _ => prodUtility
 
-/-- The optimal selection of `econSym`: wealth `q + 1`, half spent on each good. -/
+/-- The selection of `econSym`: wealth `q + 1`; for `q > 0` half of it is spent on each good and
+the bundle is optimal (`selSym_opt`). -/
 noncomputable def selSym (q : ℝ) (_ : Fin 2) : Fin 2 → ℝ := halfDemand q (q * 1 + 1)
 
 theorem selSym_opt {q : ℝ} (hq : 0 < q) (i : Fin 2) :
@@ -235,6 +241,20 @@ theorem selSym_excess {q : ℝ} (hq : 0 < q) (i : Fin 2) :
   simp only [selSym, halfDemand, econSym, Matrix.cons_val_zero]
   field_simp
   ring
+
+/-- At the unnormalized price vector `(2, 2)`, consumer `0` of the induced demand-form economy
+demands `(1, 1)`: the relative price passed to `selSym` is `2 / 2 = 1`. -/
+theorem econSym_selectionEconomy_demand_two_two :
+    (econSym.selectionEconomy selSym).demand 0 ![2, 2] = ![1, 1] := by
+  funext l
+  fin_cases l <;> norm_num [ExchangeEconomy.selectionEconomy, selSym, halfDemand]
+
+/-- Control for the regression: evaluating the selection at `p 0 = 2` instead of `p 0 / p 1 = 1`
+gives a different bundle, so the regression detects that mistake. -/
+theorem selSym_two_ne : selSym 2 0 ≠ ![1, 1] := by
+  intro h
+  have := congrFun h 0
+  norm_num [selSym, halfDemand] at this
 
 /-- **Exercise (source form).** Every consumer's excess demand for good `0` is strictly positive
 at `1/2` and strictly negative at `2`, preferences are monotone, and only the first good's demand
