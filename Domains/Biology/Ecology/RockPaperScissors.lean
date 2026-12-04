@@ -40,9 +40,9 @@ when every `zᵢ > 0` and `∑ zᵢ = 1`.
 
 ## Implementation notes
 
-A point with every coordinate positive is a rest point of the replicator equation exactly when
-every payoff `(A z)ᵢ` equals the mean payoff (`Replicator.isRestPoint_iff`), that is, when the
-three payoffs are equal. Let
+A point `z` of the interior of `S₃` (every `zᵢ > 0` and `∑ zᵢ = 1`) is a rest point of the
+replicator equation exactly when every payoff `(A z)ᵢ` equals the mean payoff
+(`Replicator.isRestPoint_iff`), that is, as `∑ zᵢ = 1`, when the three payoffs are equal. Let
 
   `n₁ = a₂ a₃ + a₃ b₂ + b₂ b₃`, `n₂ = a₃ a₁ + a₁ b₃ + b₃ b₁`, `n₃ = a₁ a₂ + a₂ b₁ + b₁ b₂`.
 
@@ -80,7 +80,8 @@ private lemma rpsMatrix_mulVec (a b y : Fin 3 → ℝ) :
   ext i
   fin_cases i <;> simp [rpsMatrix, mulVec, dotProduct, Fin.sum_univ_three, sub_eq_add_neg]
 
--- For all real `a` and `b`, the unnormalized weights `nᵢ` of the interior rest point.
+-- For all real `a` and `b`, the weights `nᵢ`; for `aᵢ, bᵢ > 0`, `n / ∑ⱼ nⱼ` is the interior rest
+-- point.
 private def restWeight (a b : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![a 1 * a 2 + a 2 * b 1 + b 1 * b 2, a 2 * a 0 + a 0 * b 2 + b 2 * b 0,
     a 0 * a 1 + a 1 * b 0 + b 0 * b 1]
