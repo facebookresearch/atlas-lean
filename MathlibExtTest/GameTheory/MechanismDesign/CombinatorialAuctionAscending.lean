@@ -207,6 +207,32 @@ example (T : Bool → Finset Bool) (hT : Set.univ.PairwiseDisjoint T) :
     ∑ i, twoV i (T i) ≤ ∑ i, twoV i (twoS2.held i) + 1 * Fintype.card Bool :=
   sum_le_sum_held_add (by norm_num) twoValid twoTerminal T hT
 
+/-! ### The error counts goods, not bidders -/
+
+/-- One bidder values each of three goods at one, additively. -/
+private noncomputable def lowBids (_ : Unit) (S : Finset (Fin 3)) : ℝ := ∑ _j ∈ S, (1 : ℝ)
+
+private theorem lowBids_gs (i : Unit) : IsGrossSubstitutes (lowBids i) :=
+  isGrossSubstitutes_sum fun _ => (1 : ℝ)
+
+/-- At tick size two all initial asks exceed the item values, so there are no bids. Giving the
+bidder all three goods is feasible and beats this terminal outcome by more than `ε · #bidders`. -/
+example : IsTerminal lowBids 2 initial ∧
+    Set.univ.PairwiseDisjoint (fun _ : Unit => (univ : Finset (Fin 3))) ∧
+    (∑ i, lowBids i ((initial : State Unit (Fin 3)).held i)) + 2 * Fintype.card Unit <
+      ∑ i, lowBids i univ := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro i
+    apply (mem_demand_sum_iff _ _ _).2
+    constructor
+    · intro j hj
+      simp [initial] at hj
+    · intro j _
+      norm_num [askPrice, price, initial]
+  · intro i _ j _ hij
+    exact (hij (Subsingleton.elim i j)).elim
+  · norm_num [lowBids, initial]
+
 -- Only the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms valid_of_step
 #print axioms wellFounded_step
