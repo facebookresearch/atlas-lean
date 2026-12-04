@@ -430,8 +430,7 @@ theorem length_lt_div_of_nodup {A : Type u} [Fintype A] {ws : List (List A)}
       Real.logb (Fintype.card A) ws.flatten.length) :
     (ws.length : ℝ) < ws.flatten.length /
       ((1 - phraseCountEps (Fintype.card A) ws.flatten.length) *
-        Real.logb (Fintype.card A) ws.flatten.length) := by
-  exact length_lt_div_of_forall_mul_le
-    (mul_length_le_of_nodup (two_le_of_pos_mul_logb hpos) hws) hpos
+        Real.logb (Fintype.card A) ws.flatten.length) :=
+  length_lt_div_of_forall_mul_le (mul_length_le_of_nodup (two_le_of_pos_mul_logb hpos) hws) hpos
 
 end MathlibExt.InformationTheory.DistinctParsing

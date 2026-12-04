@@ -102,16 +102,6 @@ theorem posterior_eq_cond (r : Setoid Ω) (A : Set Ω) (ω : Ω) :
     ENNReal.toReal_inv, posterior, Set.inter_comm, div_eq_inv_mul]
   rfl
 
-omit [Finite Ω] in
-open Classical in
--- The real measure of a set on a finite space is the sum of the masses of its points.
-private theorem measureReal_eq_sum_ite [Fintype Ω] [IsFiniteMeasure μ] (S : Set Ω) :
-    μ.real S = ∑ x, if x ∈ S then μ.real {x} else 0 := by
-  rw [← Finset.sum_filter, sum_measureReal_singleton]
-  congr 1
-  ext x
-  simp
-
 open Classical in
 /-- **The tower step of the agreement theorem.** Let `r` be finer than `s`. If the posterior of
 `A` for partition `r` equals `a` throughout the `s`-cell of `ω`, then
