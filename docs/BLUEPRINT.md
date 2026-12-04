@@ -308,7 +308,10 @@ Move it with `autoform move`, which rewrites the links. In the same PR, change
 module or folder, list the page on its new folder page, and, across subjects,
 move its annotation to the new subject's links file, which `autoform move` does
 not do. A move into a card inside the page's topic leaves the taxonomy as it is;
-record it in the PR's fragment of the move ledger instead ([Cards](#cards)).
+record it in the PR's fragment of the move ledger instead ([Cards](#cards)). A
+folder that a placement names with `"folder"` keeps its name: a PR that moves,
+renames or deletes it changes that key in the same PR, as the sync and the
+batch stop on a named folder that is not there, and a test checks it.
 
 To regroup an overfull folder, `scripts/regroup_folder.py` takes these steps
 for a whole group of entries: `nest FOLDER ENTRY... --title TITLE` moves the
@@ -1035,17 +1038,36 @@ head or a batch that git cannot merge into `main` in any other file; for a
 refresh of a refresh, also a digest that the batch and `main` had changed alike
 by the head's own refresh and that `main` changes after it, and a tree other
 than the one the head's own merge into `main` gives: make a new batch then.
-`verify` on the new head checks the batch as before, and that
-each refresh is exactly what `refresh` writes, computed by the same function,
-and runs the scoped check on the merge; a batch merged through such a refresh
-counts as merged. **Publishing a refresh:** its first parent is the pull
-request's head, so the push fast-forwards the branch without force, as an
-update of `<branch> ^<head>`; its second is the commit of `main`, so the pull
-request, measured from its merge base with `main`, shows only the batch's
-changes and the regenerated digests. Its author and committer are whoever runs
-`refresh`, as for `make`. The comment that `--keys-file` writes goes with the
-push. The push dismisses the approvals: the code owner approves the new head
-once its reviewer has run `verify` on it and read the digests taken from `main`.
+`verify` on the new head checks the batch as before, checks that each refresh
+is exactly what `refresh` writes, tree and message, computed by the same
+function, and runs the scoped check on the newest refresh, or on its merge into
+a newer `main`. A batch merged through such a refresh counts as merged. A merged
+head whose message's first line is a refresh's subject, `Refresh the graph-sync
+batch <12 hex> with main at <12 hex>`, but that fails that check stops `base`,
+`make` and `verify`, naming its merge, wherever it lands after the last batch's
+`Graph-sync-through:` commit. Once that merge is understood, a reviewed pull
+request adds its full commit name, a space and the reason to the code-owned
+`scripts/graph-batch-resolved.txt`, and the three pass over it, as the list on
+the `main` being checked says; a malformed line there stops them too. Every git
+command the tool runs reads git's own defaults for the settings that change a
+merge or a checkout, and its merges take attributes from the tree alone. It
+refuses to merge with a configured merge driver that a merge would use, and to
+run at all when `$GIT_DIR/info/attributes` has a line that is neither blank
+nor a comment, as git applies that file above the tree's own attributes, so a
+runner's configuration does not change what it certifies. Verify from a clone
+whose `info/attributes` has none, or comment its lines out. The tool needs git
+2.43 or later, for the `--attr-source` its merges pass, and refuses an older
+git first; a failure of git itself stops it as the runner's, never as a merged
+claim's. **Publishing a
+refresh:** its first parent is the pull request's current head, so pushing it
+to the pull request's branch is a fast-forward that needs no force; its second
+parent is the commit of `main` it merges, so the pull request, whose changes
+GitHub shows from its merge base with `main`, shows only the batch's changes and
+the regenerated digests. Push it as `refresh` wrote it: a refresh whose message
+was edited is refused. Its author and committer are whoever runs `refresh`, as
+for `make`. The comment that `--keys-file` writes goes with the push. The push
+dismisses the approvals: the code owner approves the new head once its reviewer
+has run `verify` on it and read the digests taken from `main`.
 
 ### Mathlib-credited pages
 
