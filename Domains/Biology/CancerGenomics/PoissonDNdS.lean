@@ -79,25 +79,33 @@ transcription-coupled repair. The joint likelihood is a Poisson log-linear model
 * `card_trinucleotideClass`: there are `192` trinucleotide classes.
 * `countLaw_real_singleton`, `countLaw_real_singleton_pos_iff`, `log_countLaw_real_singleton`:
   the probability of a count vector, and the log-likelihood as its logarithm.
-* `eq_of_mean_eq`: identifiability of `(t, r, ω)` from the means.
-* `log_mean`, `logLik_eq_glm_poissonLogLik`: the Poisson log-linear form with offsets
-  `log L c`; `isMaxOn_logLik_iff_glm`: maximum likelihood estimates are Poisson regression
-  estimates; `eq_of_isMaxOn_logLik`: there is at most one.
+* `eq_of_mean_eq`: identifiability of `(t, r, ω)` from the means when every class has a
+  synonymous site and every impact has a site in some class.
+* `log_mean`: for a cell `c = (i, k)` with a site, the log-linear form
+  `log μ c = log L c + log t + log r_i + log ω_k` with offset `log L c`.
+* `logLik_eq_glm_poissonLogLik`, `isMaxOn_logLik_iff_glm`, `eq_of_isMaxOn_logLik`: when every
+  cell has a site, the log-likelihood is a Poisson regression log-likelihood with offsets
+  `log L c`, maximum likelihood estimates are Poisson regression estimates, and there is at most
+  one.
 * `isMaxOn_logLik_hypothesis_iff`: under a hypothesis `g`, a parameter is a maximum likelihood
   estimate if and only if it fits each class total and each total of a group of impacts other
   than that of `s`; `isMaxOn_logLik_iff`, `isMaxOn_logLik_truncating_iff`,
   `isMaxOn_logLik_neutral_iff` specialize it.
-* `sum_count_eq_mul_neutralExpected`, `omega_eq_div_neutralExpected`: at the maximum likelihood
-  estimate, `ω̂_k` is the ratio of the observed to the neutrally expected number of mutations of
-  impact `k`.
-* `neutral_mle`, `exists_isMaxOn_logLik_neutral_iff`: under neutrality the estimates are
-  `t̂ = N_{i₀} / Λ_{i₀}` and `r̂_i = (N_i / Λ_i) / (N_{i₀} / Λ_{i₀})` (class totals `N_i` of the
-  counts and `Λ_i` of the sites), which exist exactly when every class has a mutation.
+* `sum_count_eq_mul_neutralExpected`, `omega_eq_div_neutralExpected`: at a maximum likelihood
+  estimate over all parameters, the observed number of mutations of impact `k` is `ω̂_k` times
+  the neutrally expected one, so `ω̂_k` is their ratio when impact `k` has a site in some class.
+* `neutral_mle`, `exists_isMaxOn_logLik_neutral_iff`: under neutrality, when every class has a
+  site (`Λ_i > 0`), the estimates are `t̂ = N_{i₀} / Λ_{i₀}` and
+  `r̂_i = (N_i / Λ_i) / (N_{i₀} / Λ_{i₀})` (class totals `N_i` of the counts and `Λ_i` of the
+  sites), which exist exactly when every class has a mutation.
 * `isMaxOn_logLik_withRates_iff`, `withRates_mle`, `withRates_neutral_mle`: with the relative
-  rates held fixed, the estimates are `t̂ = n_s / E_s(r)`, `ω̂_k = (n_k / E_k(r)) / (n_s / E_s(r))`
-  and, under neutrality, `t̂ = N / E(r)`, with `E_k(r) = ∑_i r_i L (i, k)`.
+  rates held fixed, the estimates are `t̂ = n_s / E_s(r)` when `E_s(r) > 0`, and then
+  `ω̂_k = (n_k / E_k(r)) / (n_s / E_s(r))` for each `k` with `E_k(r) > 0`; under neutrality,
+  `t̂ = N / E(r)` when `E(r) > 0`. Here `E_k(r) = ∑_i r_i L (i, k)`, `E(r) = ∑_k E_k(r)`,
+  `n_k = ∑_i n (i, k)` and `N = ∑_k n_k`.
 * `lrtStatistic_nonneg`, `lrtStatistic_eq_sum`: the likelihood ratio statistic of nested
-  hypotheses is nonnegative, and at the estimates it is `2 ∑_c n c log (μ̂₁ c / μ̂₀ c)`.
+  hypotheses with a nonempty null hypothesis is nonnegative, and, for hypotheses given by
+  groupings, at their estimates it is `2 ∑_c n c log (μ̂₁ c / μ̂₀ c)`.
 
 The chi-square limit of the statistic is stated in
 `WantedExt.Biology.CancerGenomics.PoissonDNdSWanted`.
