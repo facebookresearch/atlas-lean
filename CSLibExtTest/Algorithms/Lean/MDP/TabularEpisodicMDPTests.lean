@@ -16,13 +16,20 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 
 * The trajectory law of a one-stage process gives the sequence `(x, y)` the mass
   `P_0(y | x, π_0(x))`, and the value of a policy over one stage is the reward it collects.
-* A two-stage process on two states and two actions whose stages differ: at stage `0`, action
-  `true` earns `0` and moves to the state `true`, action `false` earns `1 / 4` and moves to a
-  uniformly drawn state; at stage `1` the state `true` earns `1`. The policy that always plays
-  `false` has value `3 / 4` at stage `0`, the optimal value at stage `0` is `1`, the optimal
-  action values at stage `0` are `1` for `true` and `3 / 4` for `false`, and every policy that
-  plays `true` at stage `0` is optimal at every stage; `exists_value_eq_optimalValue` gives an
-  optimal policy too. The process is not stationary.
+* A two-stage process on two states and two actions whose rewards and kernels both depend on the
+  stage: at stage `0`, action `true` earns `0` and moves to the state `true`, action `false` earns
+  `1 / 4` and moves to a uniformly drawn state; at stage `1` the state `true` earns `1`, action
+  `true` moves to a uniformly drawn state and action `false` moves to the state `true`.
+  - Returns of given paths: under the policy that always plays `false`, the path
+    `(false, true, false)` from stage `0` has return `1 / 4 + 1 = 5 / 4`, and the path
+    `(true, false)` from stage `1` has return `1`, the stage-`1` reward, not the stage-`0` one.
+  - Path masses: under the policy that always plays `true`, the path `(false, false, false)` from
+    stage `0` has mass `0` and the path `(false, true, false)` has mass `1 / 2`, so the same action
+    has different kernels at the two stages.
+  - Values: the policy that always plays `false` has value `3 / 4` at stage `0`, the optimal value
+    at stage `0` is `1`, the optimal action values at stage `0` are `1` for `true` and `3 / 4` for
+    `false`, and every policy that plays `true` at stage `0` is optimal at every stage;
+    `exists_value_eq_optimalValue` gives an optimal policy too. The process is not stationary.
 * A process with the same reward and kernel at every stage is stationary, and its optimal values
   are the finite-horizon values of the Markov decision process of its stages.
 * With a state, a stage and no action there is no policy: the optimal value is `0`, and so is the
@@ -69,22 +76,53 @@ example (π : Fin 1 → Bool → Unit) (x : Bool) :
 
 /-! ## Two stages with stage-dependent rewards and kernels -/
 
-/-- Two stages on two states and two actions. At stage `0`, action `true` earns `0` and moves to
-`true`, and action `false` earns `1 / 4` and moves to a uniformly drawn state. At stage `1`, the
-state `true` earns `1` and the state `false` earns `0`, whatever the action, and the next state
-is drawn as at stage `0`. -/
+/-- Two stages on two states and two actions, whose rewards and kernels both depend on the stage.
+At stage `0`, action `true` earns `0` and moves to `true`, and action `false` earns `1 / 4` and
+moves to a uniformly drawn state. At stage `1`, the state `true` earns `1` and the state `false`
+earns `0`, whatever the action, and the kernels of the two actions are swapped: action `true`
+moves to a uniformly drawn state and action `false` moves to `true`. -/
 noncomputable def twoStage : CountableEpisodicMDP Bool Bool 2 where
   reward h x a := if (h : ℕ) = 0 then (if a then 0 else 1 / 4) else (if x then 1 else 0)
   reward_mem_Icc h x a := by split_ifs <;> norm_num
-  trans _ _ a := if a then PMF.pure true else PMF.uniformFintype Bool
+  trans h _ a := if (h : ℕ) = 0 then (if a then PMF.pure true else PMF.uniformFintype Bool)
+    else (if a then PMF.uniformFintype Bool else PMF.pure true)
 
 lemma twoStage_reward_zero (x a : Bool) : twoStage.reward 0 x a = if a then 0 else 1 / 4 := rfl
 
 lemma twoStage_reward_one (x a : Bool) : twoStage.reward 1 x a = if x then 1 else 0 := rfl
 
-lemma twoStage_trans_toReal (h : Fin 2) (x a y : Bool) :
-    (twoStage.trans h x a y).toReal = if a then (if y then 1 else 0) else 1 / 2 := by
+lemma twoStage_trans_zero_toReal (x a y : Bool) :
+    (twoStage.trans 0 x a y).toReal = if a then (if y then 1 else 0) else 1 / 2 := by
   cases a <;> cases y <;> simp [twoStage, PMF.pure_apply]
+
+/-- Under the policy that always plays `false`, the return of the path `(false, true, false)` from
+stage `0` is the stage-`0` reward `1 / 4` of action `false` plus the stage-`1` reward `1` of the
+state `true`; the last state earns nothing. -/
+example : twoStage.trajectoryReturn (fun _ _ => false) 2 0 rfl ![false, true, false] = 5 / 4 := by
+  rw [CountableEpisodicMDP.trajectoryReturn, Fin.sum_univ_two]
+  norm_num [twoStage]
+
+/-- With one step left, from stage `1`, the return of the path `(true, false)` under the same
+policy is the stage-`1` reward `1` of the state `true`, not the stage-`0` reward `1 / 4` of action
+`false`. -/
+example : twoStage.trajectoryReturn (fun _ _ => false) 1 1 rfl ![true, false] = 1 := by
+  rw [CountableEpisodicMDP.trajectoryReturn, Fin.sum_univ_one]
+  simp [twoStage]
+
+/-- Under the policy that always plays `true`, the first transition, at stage `0`, reaches `true`
+for sure: the path `(false, false, false)` from stage `0` has mass `0`. -/
+example : twoStage.trajectoryLaw (fun _ _ => true) 2 0 rfl false ![false, false, false] = 0 := by
+  simp only [CountableEpisodicMDP.trajectoryLaw, twoStage]
+  simp [PMF.pure_map, PMF.map_bind, PMF.bind_apply, PMF.pure_apply, tsum_fintype, funext_iff,
+    Fin.forall_fin_succ]
+
+/-- The second transition, at stage `1`, under the same action `true`, is uniform: the path
+`(false, true, false)` from stage `0` has mass `1 / 2`, where the stage-`0` kernel at both stages
+would give it mass `0`. -/
+example : twoStage.trajectoryLaw (fun _ _ => true) 2 0 rfl false ![false, true, false] = 2⁻¹ := by
+  simp only [CountableEpisodicMDP.trajectoryLaw, twoStage]
+  simp [PMF.pure_map, PMF.map_bind, PMF.bind_apply, PMF.pure_apply, tsum_fintype, funext_iff,
+    Fin.forall_fin_succ]
 
 /-- The value at stage `1` of every policy is the reward of the state. -/
 lemma twoStage_value_one (π : Fin 2 → Bool → Bool) (x : Bool) :
@@ -99,7 +137,7 @@ lemma twoStage_value_one (π : Fin 2 → Bool → Bool) (x : Bool) :
 lemma twoStage_actionValue_zero (π : Fin 2 → Bool → Bool) (x a : Bool) :
     twoStage.actionValue π 0 x a = if a then 1 else 3 / 4 := by
   rw [(twoStage.value_bellman π).1 0 x a]
-  simp only [twoStage_reward_zero, twoStage_trans_toReal, Fintype.sum_bool]
+  simp only [twoStage_reward_zero, twoStage_trans_zero_toReal, Fintype.sum_bool]
   rw [show (Fin.succ 0 : Fin 3) = 1 from rfl, twoStage_value_one, twoStage_value_one]
   cases a <;> norm_num
 
@@ -121,7 +159,7 @@ lemma twoStage_optimalValue_two (x : Bool) : twoStage.optimalValue 2 x = 0 :=
 lemma twoStage_optimalActionValue_zero (x a : Bool) :
     twoStage.optimalActionValue 0 x a = if a then 1 else 3 / 4 := by
   rw [twoStage.optimalValue_bellman.2.1 0 x a]
-  simp only [twoStage_reward_zero, twoStage_trans_toReal, Fintype.sum_bool]
+  simp only [twoStage_reward_zero, twoStage_trans_zero_toReal, Fintype.sum_bool]
   rw [show (Fin.succ 0 : Fin 3) = 1 from rfl, twoStage_optimalValue_one,
     twoStage_optimalValue_one]
   cases a <;> norm_num
@@ -149,7 +187,8 @@ example (π : Fin 2 → Bool → Bool) (hπ : ∀ x, π 0 x = true) (h : Fin 3) 
 example : ∃ π : Fin 2 → Bool → Bool, ∀ h x, twoStage.value π h x = twoStage.optimalValue h x :=
   twoStage.exists_value_eq_optimalValue
 
-/-- The two stages have different rewards, so the process is not stationary. -/
+/-- The two stages have different rewards, so the process is not stationary; their kernels differ
+too, as the path masses above show. -/
 example : ¬ twoStage.IsStationary := by
   rw [CountableEpisodicMDP.isStationary_iff]
   intro hs
