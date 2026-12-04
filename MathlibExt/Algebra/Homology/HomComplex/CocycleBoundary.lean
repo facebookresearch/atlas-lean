@@ -44,7 +44,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 namespace Cocycle
 variable {K L M : CochainComplex C ℤ} {q : ℤ}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let C be preadditive, K,M integer cochain complexes and q ∈ ℤ. For a degree-q cocycle z from K
 to M[1], let ẑ : K → (M[1])[q] be its corresponding cochain map. Removing the target shift gives
 a degree-(q+1) cocycle to M whose corresponding map is ẑ followed by the inverse shift-add
@@ -60,6 +59,7 @@ theorem equivHomShift_symm_rightUnshift
   apply Cocycle.ext
   ext p r hpr
   rw [equivHomShift_apply]
+  dsimp only [Cocycle.rightUnshift]
   change (z.val.rightUnshift (q + 1) rfl).v p r hpr =
     ((Cochain.ofHom (equivHomShift.symm z ≫
       (CategoryTheory.shiftFunctorAdd' (CochainComplex C ℤ) 1 q (q + 1)
@@ -86,7 +86,6 @@ theorem equivHomShift_symm_postcomp_rightUnshift
   rw [equivHomShift_symm_rightUnshift, equivHomShift_symm_postcomp]
   exact Category.assoc _ _ _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let C be preadditive, K,L,M integer cochain complexes, q ∈ ℤ, z a degree-q cocycle K → L and a a
 degree-one cocycle L → M. Postcomposing z with the cochain map L → M[1] represented by a and
 then removing the target shift gives the homogeneous cochain z.comp(a) of degree q+1. There is
@@ -95,12 +94,14 @@ retained. -/
 theorem postcomp_equivHomShift_rightUnshift
     {K L M : CochainComplex C ℤ} {q : ℤ} (z : Cocycle K L q) (a : Cocycle L M 1) :
     ((z.postcomp (equivHomShift.symm a)).rightUnshift (q + 1) rfl).val = z.val.comp a.val rfl := by
+  dsimp only [Cocycle.rightUnshift, Cocycle.postcomp]
   change (z.val.comp (Cochain.ofHom (equivHomShift.symm a)) (add_zero q)).rightUnshift
       (q + 1) rfl = z.val.comp a.val rfl
   rw [Cochain.rightUnshift_comp _ _ (add_zero q) (q + 1) rfl 1 (zero_add 1)]
   have h := congrArg Subtype.val (equivHomShift.apply_symm_apply a)
-  change (Cochain.ofHom (equivHomShift.symm a)).rightUnshift 1 (zero_add 1) = a.val at h
-  rw [h]
+  have h' : (Cochain.ofHom (equivHomShift.symm a)).rightUnshift 1 (zero_add 1) = a.val := by
+    simpa only [equivHomShift_apply, Cocycle.rightUnshift, Cocycle.mk, Cocycle.ofHom] using h
+  rw [h']
 
 end Cocycle
 end CocycleShift
@@ -190,8 +191,6 @@ section Single
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 namespace Cochain
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex, and a,q ∈ ℤ.
 A map f : Z → K^{q+a} defines a degree-q cochain from Z[0] to K[a]. Removing the target shift
 produces exactly the degree-(q+a) cochain from Z[0] to K defined by the same map f. -/
@@ -203,9 +202,7 @@ theorem fromSingleMk_rightUnshift (Z : C) (K : CochainComplex C ℤ) (a q : ℤ)
   apply (fromSingleEquiv (X := Z) (K := K) (p := 0) (q := q + a)
     (n := q + a) (zero_add (q + a))).injective
   rw [fromSingleEquiv_fromSingleMk]
-  change (HomologicalComplex.singleObjXSelf (.up ℤ) 0 Z).inv ≫
-    ((fromSingleMk (X := Z) (K := K⟦a⟧) (p := 0) (q := q) (n := q) f (zero_add q)).rightUnshift
-      (q + a) rfl).v 0 (q + a) (zero_add (q + a)) = f
+  rw [fromSingleEquiv_apply]
   rw [rightUnshift_v _ (q + a) rfl 0 (q + a) (zero_add (q + a)) q (zero_add q)]
   rw [fromSingleMk_v]
   simp [CochainComplex.shiftFunctorObjXIso]
