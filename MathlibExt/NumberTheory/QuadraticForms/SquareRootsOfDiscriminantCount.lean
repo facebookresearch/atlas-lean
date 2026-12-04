@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.QuadraticForms.SplitPrimeClassNumberBound
-import all MathlibExt.NumberTheory.QuadraticForms.SplitPrimeClassNumberBound
 public import MathlibExt.NumberTheory.LSeries.QuadraticZetaQuotientCoefficients
 
 /-!
@@ -37,11 +36,16 @@ open Finset AbsMoebiusKronecker
 
 namespace SquareRootCount
 
+-- Throughout, `D` is an integer with `D ≡ 0` or `1 (mod 4)` (the hypothesis `h4` of the lemmas
+-- below, satisfied by every discriminant), and `p` denotes a prime. The definitions accept any
+-- `D`, but the discriminant identity, the change of variables and the root counts need `h4`.
+
 -- The shift `ε = D mod 2` and the constant `κ = (ε - D)/4`.
 private def eps (D : ℤ) : ℤ := D % 2
 private def kap (D : ℤ) : ℤ := (D % 2 - D) / 4
 
--- The polynomial `c² + εc + κ` of discriminant `D`, over `ℤ` and over a ring.
+-- The polynomial `c² + εc + κ`, of discriminant `D` when `D ≡ 0, 1 (mod 4)`, over `ℤ` and over a
+-- ring.
 private def gZ (D c : ℤ) : ℤ := c ^ 2 + eps D * c + kap D
 private def g {R : Type*} [CommRing R] (D : ℤ) (x : R) : R := x ^ 2 + (eps D : R) * x + (kap D : R)
 
@@ -362,9 +366,7 @@ discriminant and `n ≥ 1`. Then the number of residues `β` modulo `2n` with `�
 `ν_D(n)`, where `ν_D = |μ| ⋆ χ_D` is the Dirichlet convolution of the absolute value of the Möbius
 function with the Kronecker symbol `χ_D(n) = (D/n)` (`AbsMoebiusKronecker.nu`).
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §1.3, the proof of (1.3.2) (p. 311): the count of
-the `β` modulo `2n`, with the local counts recomputed. -/
+Source: the count is worked out here. -/
 theorem card_filter_sq_sub_dvd_eq_nu {D : ℤ} (hD : IsFundamentalDiscriminant D) {n : ℕ}
     (hn : n ≠ 0) :
     (((Finset.range (2 * n)).filter fun b : ℕ => (4 * n : ℤ) ∣ (b : ℤ) ^ 2 - D).card : ℤ) =
