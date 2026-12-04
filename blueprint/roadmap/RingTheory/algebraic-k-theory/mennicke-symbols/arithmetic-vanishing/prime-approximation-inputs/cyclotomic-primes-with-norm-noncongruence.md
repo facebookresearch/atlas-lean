@@ -15,6 +15,7 @@ The nontrivial finite Galois extension $F(\zeta_m)/F$ has a nonidentity automorp
 - [Chebotarev density theorem](../../../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/chebotarev-density-theorem.md)
 - [Arithmetic Frobenius acts by the residue norm on prime-to-residue roots](frobenius-on-prime-to-residue-roots-of-unity.md)
 - [A primitive-root generated extension is finite Galois](primitive-root-generated-extension-is-galois.md)
+- [Finitely many primes contain a nonzero ideal](../../../../dedekind-domains/prime-factorization-of-fractional-ideals/finite-set-of-is-prime-and-le.md)
 
 ## Sources
 

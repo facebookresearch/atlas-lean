@@ -17,6 +17,8 @@ Every local factor is open and only finitely many finite factors differ from the
 - [The local integral units are open](../../../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/is-open-local-integral-unit-subgroup.md)
 - [Formula for the adelic norm](../../../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/adelic-norm-apply.md)
 - [Principal-unit congruence subgroups are open](principal-unit-congruence-subgroups-open.md)
+- [Finitely many primes contain a nonzero ideal](../../../../dedekind-domains/prime-factorization-of-fractional-ideals/finite-set-of-is-prime-and-le.md)
+- [Finite completion base change](../../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/completion-tensor-product-alg-equiv.md), for the finite-dimensional completion over $\mathbb Q_p$, using finite base change and the surjective projection to a completion factor
 
 ## Sources
 

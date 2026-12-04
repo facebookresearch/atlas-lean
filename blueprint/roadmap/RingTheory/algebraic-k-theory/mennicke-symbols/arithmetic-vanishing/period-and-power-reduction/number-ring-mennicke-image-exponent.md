@@ -19,6 +19,7 @@ For each prime $p$, use the two-prime representative. The residue-unit homomorph
 - [A comaximal ideal product is its intersection](coprime-ideal-product-intersection.md)
 - [Units of a finite group with zero have one fewer element](../field-and-norm-inputs/finite-group-with-zero-unit-cardinality.md)
 - [The integer powers of a group element that equal the identity are the multiples of its order](../../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md)
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../../../../GroupTheory/group-basics/lagrange-theorem.md)
 
 ## Sources
 

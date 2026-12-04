@@ -28,7 +28,10 @@ Put $m=p^n$. Work throughout with the unit ideal, so both elementary coefficient
 - [Local norm groups give open unit cosets](../prime-approximation-inputs/local-norm-unit-coset-openness.md)
 - [Archimedean norm-residue symbols](../local-norm-residue-symbols/archimedean-norm-residue-symbol.md)
 - [Prime-to-residue-characteristic roots of unity reduce injectively](../field-and-norm-inputs/tame-roots-of-unity-reduce-injectively.md)
+- [Finitely many primes contain a nonzero ideal](../../../../dedekind-domains/prime-factorization-of-fractional-ideals/finite-set-of-is-prime-and-le.md)
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../../../../GroupTheory/group-basics/lagrange-theorem.md)
+- [Finite completion base change](../../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/completion-tensor-product-alg-equiv.md), for the finite-dimensional completion over $\mathbb Q_p$, using finite base change and the surjective projection to a completion factor
 
 ## Sources
 
-- H. Bass, J. Milnor and J.-P. Serre, Solution of the congruence subgroup problem for SL_n (n≥3) and Sp_2n (n≥2), Publications Mathématiques de l’IHÉS33(1967),59–137 — [checked source](https://www.numdam.org/item/PMIHES_1967__33__59_0.pdf), Theorem3.5, unit ideal, printed pp.75–77; explicit derived local-generator/prime-approximation route retaining every actual reciprocity input.
+- H. Bass, J. Milnor and J.-P. Serre, Solution of the congruence subgroup problem for SL_n (n≥3) and Sp_2n (n≥2), Publications Mathématiques de l’IHÉS33(1967),59–137 — [checked source](https://www.numdam.org/item/PMIHES_1967__33__59_0.pdf), Theorem3.5, unit ideal, printed pp.74–77; explicit derived local-generator/prime-approximation route retaining every actual reciprocity input.

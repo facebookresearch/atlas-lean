@@ -24,6 +24,7 @@ e P_1$. The signed progression theorem gives $a_1\equiv a'\pmod{b'A}$ with $a_1A
 - [The absolute norm of a principal ideal](../../../../dedekind-domains/ideal-absolute-norm-principal.md)
 - [Elementary pair moves preserve relative unimodularity](../../elementary-pair-moves-preserve-unimodularity.md)
 - [A number field has a finite place above each rational prime](finite-place-above-a-rational-prime.md)
+- [Finitely many primes contain a nonzero ideal](../../../../dedekind-domains/prime-factorization-of-fractional-ideals/finite-set-of-is-prime-and-le.md)
 
 ## Sources
 
