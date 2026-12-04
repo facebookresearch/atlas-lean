@@ -507,7 +507,10 @@ private theorem irwinSum_hasSum_prefix (b d : ℕ) (hb : 1 < b) (hd : d < b)
         ∑ n ∈ Finset.Ico 1 (b ^ (l - 1)),
           if digitCount b d n = k then (1 : ℝ) / n else 0 := by
       refine Finset.sum_congr rfl fun n hn => ?_
-      simp [f₁, hn]
+      dsimp only [f₁]
+      by_cases hq : digitCount b d n = k
+      · rw [ite_eq_left ⟨hn, hq⟩, ite_eq_left hq]
+      · rw [ite_eq_right (fun h => hq h.2), ite_eq_right hq]
     rwa [heq] at hs
   have h2_each : ∀ n ∈ Finset.Ico (b ^ (l - 1)) (b ^ l),
       HasSum (fun m : ℕ => if digitCount b d n ≤ k then leadingReciprocalTerm b d k n m else 0)
@@ -887,7 +890,6 @@ private theorem irwinSum_succ_lt (b d k : ℕ) (hb : 1 < b) (hd : d < b)
     · exact le_rfl
   have hlt1 : g 1 < f 1 := by
     dsimp [f, g]
-    rw [ite_eq_left (le_refl 1), ite_eq_left (le_refl 1)]
     exact Finset.sum_lt_sum_of_nonempty ⟨1, Finset.mem_Ico.mpr ⟨le_rfl, hb⟩⟩ (hterm_lt 1 le_rfl)
   have htsum : (∑' m, g m) < ∑' m, f m :=
     Summable.tsum_lt_tsum_of_nonneg hg_nonneg hle hlt1 hf.summable
