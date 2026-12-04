@@ -76,7 +76,8 @@ welfare `unitDemandWelfare w A` unfolds to `∑ i, unitDemand (w i) (A i)`, the 
 `maxWelfare`, so only the bundling of feasibility differs. -/
 theorem isGreatest_unitDemandWelfareValues_maxWelfare {ι M : Type*} [Fintype ι] [Fintype M]
     (w : ι → M → ℝ) :
-    IsGreatest (unitDemandWelfareValues w) (maxWelfare fun i => unitDemand (w i)) :=
+    IsGreatest (unitDemandWelfare w '' {A | Set.univ.PairwiseDisjoint A})
+      (maxWelfare fun i => unitDemand (w i)) :=
   ⟨⟨(allocate _).bundle, (allocate _).disjoint, welfare_allocate _⟩, by
     rintro _ ⟨A, hA, rfl⟩
     exact welfare_le_maxWelfare (fun i => unitDemand (w i)) ⟨A, hA⟩⟩
@@ -85,7 +86,7 @@ theorem isGreatest_unitDemandWelfareValues_maxWelfare {ι M : Type*} [Fintype ι
 matching is `maxWelfare` of the corresponding unit-demand profile. -/
 theorem isGreatest_matchingWeightValues_maxWelfare {ι M : Type*} [Fintype ι] [Fintype M]
     (w : ι → M → ℝ) :
-    IsGreatest (matchingWeightValues w) (maxWelfare fun i => unitDemand (w i)) :=
+    IsGreatest (matchingWeight w '' {B | IsMatching B}) (maxWelfare fun i => unitDemand (w i)) :=
   (isGreatest_unitDemandWelfare_iff w _).1 (isGreatest_unitDemandWelfareValues_maxWelfare w)
 
 /-- **Unit-demand VCG payments are matching pivots.** If `x` is the maximum weight of a
@@ -93,7 +94,7 @@ matching of the bidders other than `i`, bidder `i` pays `x` minus the others' we
 chosen allocation. -/
 theorem vcgPayment_unitDemand_eq {ι M : Type*} [Fintype ι] [DecidableEq ι] [Fintype M]
     (w : ι → M → ℝ) (i : ι) {x : ℝ}
-    (hx : IsGreatest (matchingWeightValues fun j : {j // j ≠ i} => w j) x) :
+    (hx : IsGreatest (matchingWeight (fun j : {j // j ≠ i} => w j) '' {B | IsMatching B}) x) :
     vcgPayment (fun j => unitDemand (w j)) i =
       x - ∑ j ∈ univ.erase i, unitDemand (w j) ((allocate fun j => unitDemand (w j)).bundle j) := by
   rw [vcgPayment_eq, (isGreatest_matchingWeightValues_maxWelfare
@@ -289,7 +290,8 @@ example : vcgPayment conflictV 1 = 1 := by
 
 /-- The same payment through the matching bridge: the others' maximum matching weight is `3`. -/
 example : vcgPayment conflictV 1 = 1 := by
-  have hx : IsGreatest (matchingWeightValues fun j : {j // j ≠ (1 : Fin 2)} => conflictW j) 3 := by
+  have hx : IsGreatest
+      (matchingWeight (fun j : {j // j ≠ (1 : Fin 2)} => conflictW j) '' {B | IsMatching B}) 3 := by
     have := isGreatest_matchingWeightValues_maxWelfare fun j : {j // j ≠ (1 : Fin 2)} => conflictW j
     rwa [show (maxWelfare fun j : {j // j ≠ (1 : Fin 2)} => unitDemand (conflictW j)) = 3 from
       conflict_others 1] at this
