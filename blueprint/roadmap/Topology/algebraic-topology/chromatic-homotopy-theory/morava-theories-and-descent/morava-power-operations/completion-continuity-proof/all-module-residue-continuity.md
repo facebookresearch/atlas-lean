@@ -18,9 +18,11 @@ For a finite free N expand T_m(N) by the exponential comparison over every tuple
 - [weight approximation sifted colimits](../algebraic-approximation/weight-approximation-sifted-colimits.md)
 - [approximation exponential comparison](../algebraic-approximation/approximation-exponential-comparison.md)
 
-## Expansion
+- [Explicit reflexive graded free presentation](../../../../../../Algebra/modules/graded-module-constructions/graded-free-presentations/reflexive-free-coequalizer.md)
 
-Every graded module has a reflexive presentation by free graded modules with arbitrary homogeneous basis sets. The source reduces to this actual algebraic presentation. The finite ideal-quotient presentation is not by itself its general proof; reuse Root ordinary/graded free-presentation inputs.
+## Construction support
+
+The explicit free evaluation on all homogeneous elements, its free cover of the degreewise kernel, and the common section of the two relation maps supply the required reflexive presentation. The linked construction retains all integer degrees and arbitrary generator sets. The rank-one, exponential and sifted-colimit proof inputs remain required.
 
 ## Sources
 
