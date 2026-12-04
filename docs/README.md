@@ -37,6 +37,7 @@ into detail.
 
 ## Records and guides
 
+- [Bayesian data analysis](teaching/bayesian-data-analysis.md): an upper-division course on predicting two trials, checking their observation model, and sharing information across groups.
 - [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
 - [provenance/](provenance/): where moved or reused code came from.
 - [teaching/](teaching/): teaching examples, and reading guides that map
