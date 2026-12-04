@@ -593,4 +593,278 @@ theorem fixationProb_le_one_sub_pow_div (hξ : IsAbsorbing N ξ) {α : ℝ} (hα
   rw [hsum]
   exact div_le_div_of_nonneg_right (by linarith) hden.le
 
+/-! ### Monotonicity in the initial state -/
+
+-- The cast `Fin.ofNat (N + 1)` is monotone on `0, …, N`.
+private theorem ofNat_le_ofNat_succ {k : ℕ} (hk : k < N) :
+    Fin.ofNat (N + 1) k ≤ Fin.ofNat (N + 1) (k + 1) := by
+  rw [Fin.le_iff_val_le_val, Fin.val_ofNat, Fin.val_ofNat, Nat.mod_eq_of_lt (by omega),
+    Nat.mod_eq_of_lt (by omega)]
+  omega
+
+private theorem ofNat_self : Fin.ofNat (N + 1) N = Fin.last N := by
+  ext
+  simp
+
+-- A row of a binomial chain against `v` is the binomial expectation of `v` at `ξ i`.
+private theorem sum_matrix_mul_eq (i : Fin (N + 1)) (v : Fin (N + 1) → ℝ) :
+    ∑ j, matrix N ξ i j * v j =
+      (fun q => ∑ k ∈ range (N + 1),
+        (N.choose k : ℝ) * q ^ k * (1 - q) ^ (N - k) * v (Fin.ofNat (N + 1) k)) (ξ i) :=
+  sum_matrix_mul i v
+
+/-- **The `n`-step probabilities of reaching `N` increase with the initial state.** If `ξ` makes
+the binomial chain on `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`)
+and is monotone, then for every `n ∈ ℕ`, `i ↦ Pⁿ(i, N)` is monotone, where `P = matrix N ξ`.
+
+Source: derived here, by induction on `n`, from the stochastic monotonicity of the binomial laws
+(`ProbabilityTheory.monotoneOn_sum_binomial_mul`); the source, T. Chumley, O. Aydogmus,
+A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016), Proposition 3.6(ii), states this
+stochastic monotonicity of the chain. -/
+theorem monotone_pow_apply_last (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) (n : ℕ) :
+    Monotone fun i => (matrix N ξ ^ n) i (Fin.last N) := by
+  induction n with
+  | zero =>
+    intro i i' hii'
+    simp only [pow_zero, Matrix.one_apply]
+    by_cases hi : i = Fin.last N
+    · have : i' = Fin.last N := le_antisymm (Fin.le_last _) (hi ▸ hii')
+      simp [hi, this]
+    · simp only [hi, ite_false]
+      split_ifs <;> norm_num
+  | succ n ih =>
+    intro i i' hii'
+    simp only [pow_succ', Matrix.mul_apply]
+    rw [sum_matrix_mul_eq i, sum_matrix_mul_eq i']
+    refine ProbabilityTheory.monotoneOn_sum_binomial_mul (fun k hk => ?_) (hξ.mem_Icc i)
+      (hξ.mem_Icc i') (hmono hii')
+    exact ih (ofNat_le_ofNat_succ hk)
+
+/-- **The fixation probability increases with the initial state.** If `ξ` makes the binomial
+chain on `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`) and is
+monotone, then `fixationProb N ξ` is monotone.
+
+Source: derived here, as the limit of the monotone functions
+`MathlibExt.Probability.BinomialChain.monotone_pow_apply_last`. -/
+theorem monotone_fixationProb (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) :
+    Monotone (fixationProb N ξ) := fun i i' hii' =>
+  le_of_tendsto_of_tendsto' (tendsto_pow_apply_last hξ i) (tendsto_pow_apply_last hξ i')
+    fun n => monotone_pow_apply_last hξ hmono n hii'
+
+-- The fixation probability, read on `0, …, N`, is nondecreasing and rises from `0` to `1`.
+private theorem fixationProb_ofNat_mono (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) :
+    ∀ k < N, fixationProb N ξ (Fin.ofNat (N + 1) k) ≤
+      fixationProb N ξ (Fin.ofNat (N + 1) (k + 1)) :=
+  fun _ hk => monotone_fixationProb hξ hmono (ofNat_le_ofNat_succ hk)
+
+private theorem fixationProb_ofNat_lt (hξ : IsAbsorbing N ξ) :
+    fixationProb N ξ (Fin.ofNat (N + 1) 0) < fixationProb N ξ (Fin.ofNat (N + 1) N) := by
+  rw [ofNat_self, fixationProb_last hξ, show Fin.ofNat (N + 1) 0 = 0 from rfl, fixationProb_zero hξ]
+  exact zero_lt_one
+
+/-- **The fixation probability increases strictly with the initial state.** If `ξ` makes the
+binomial chain on `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`) and
+is strictly increasing, then `fixationProb N ξ` is strictly increasing on `{0, …, N}`.
+
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
+Corollary 3.7(ii); derived here from the first-step equations `p i = E[p(X') | X = i]` at every
+state and the strict increase of binomial expectations of a nondecreasing nonconstant function
+(`ProbabilityTheory.strictMonoOn_sum_binomial_mul`). -/
+theorem strictMono_fixationProb (hξ : IsAbsorbing N ξ) (hmono : StrictMono ξ) :
+    StrictMono (fixationProb N ξ) := by
+  intro i i' hii'
+  rw [fixationProb_eq_sum hξ i, fixationProb_eq_sum hξ i', sum_matrix_mul_eq i,
+    sum_matrix_mul_eq i']
+  exact ProbabilityTheory.strictMonoOn_sum_binomial_mul (fixationProb_ofNat_mono hξ hmono.monotone)
+    (fixationProb_ofNat_lt hξ) (hξ.mem_Icc i) (hξ.mem_Icc i') (hmono hii')
+
+/-! ### Smooth dependence on the success probabilities -/
+
+-- The core computation: the derivatives of the fixation probabilities along a differentiable
+-- family of success probabilities vanish at `0` and `N` and solve
+-- `D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j` at the interior states, where `Φ` is the binomial
+-- expectation of the fixation probability at `t₀`.
+private theorem exists_hasDerivAt_fixationProb_eq {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
+    {ξ' : Fin (N + 1) → ℝ} (hev : ∀ᶠ t in 𝓝 t₀, IsAbsorbing N (ξ t))
+    (hξ' : ∀ i, HasDerivAt (fun t => ξ t i) (ξ' i) t₀) :
+    ∃ D : Fin (N + 1) → ℝ, (∀ i, HasDerivAt (fun t => fixationProb N (ξ t) i) (D i) t₀) ∧
+      D 0 = 0 ∧ D (Fin.last N) = 0 ∧
+      ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N →
+        D i = (∑ k ∈ range N, (fixationProb N (ξ t₀) (Fin.ofNat (N + 1) (k + 1)) -
+            fixationProb N (ξ t₀) (Fin.ofNat (N + 1) k)) *
+            (N * ((N - 1).choose k : ℝ) * ξ t₀ i ^ k * (1 - ξ t₀ i) ^ (N - 1 - k))) * ξ' i +
+          ∑ j, matrix N (ξ t₀) i j * D j := by
+  have hent : ∀ x y : Fin (N + 1),
+      ∃ d, HasDerivAt (fun t => matrix N (ξ t) x y) d t₀ := fun x y =>
+    ⟨_, (((hξ' x).pow (y : ℕ)).const_mul (N.choose y : ℝ)).mul
+      (((hξ' x).const_sub 1).pow (N - y))⟩
+  choose P' hP' using hent
+  have hev' : ∀ᶠ t in 𝓝 t₀, matrix N (ξ t) ∈ Matrix.rowStochastic ℝ (Fin (N + 1)) ∧
+      (∀ b ∈ (({0, Fin.last N} : Finset (Fin (N + 1))) : Set (Fin (N + 1))),
+        matrix N (ξ t) b b = 1) ∧
+      ∀ x ∉ (({0, Fin.last N} : Finset (Fin (N + 1))) : Set (Fin (N + 1))),
+        ∃ n, ∃ b ∈ (({0, Fin.last N} : Finset (Fin (N + 1))) : Set (Fin (N + 1))),
+          0 < (matrix N (ξ t) ^ n) x b := by
+    filter_upwards [hev] with t ht
+    refine ⟨matrix_mem_rowStochastic ht.mem_Icc, fun b hb => absorbing_pair ht b
+      (Finset.mem_coe.mp hb), fun x hx => ?_⟩
+    obtain ⟨n, b, hb, hpos⟩ := reaches_pair ht x (fun h => hx (Finset.mem_coe.mpr h))
+    exact ⟨n, b, Finset.mem_coe.mpr hb, hpos⟩
+  obtain ⟨D, hD, hDB, hDeq⟩ := Matrix.hasDerivAt_limUnder_pow_apply
+    (P := fun t => matrix N (ξ t)) (z := Fin.last N) (by simp) hev' hP'
+  refine ⟨D, hD, hDB 0 (by simp), hDB _ (by simp), fun i hi0 hiN => ?_⟩
+  have hiB : i ∉ (({0, Fin.last N} : Finset (Fin (N + 1))) : Set (Fin (N + 1))) := by
+    simp only [coe_insert, coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    exact ⟨fun h => by simp [h] at hi0, fun h => by simp [h] at hiN⟩
+  rw [hDeq i hiB]
+  congr 1
+  -- the source term, computed in two ways
+  set p := fixationProb N (ξ t₀) with hp
+  have h1 : HasDerivAt (fun t => ∑ y, matrix N (ξ t) i y * p y) (∑ y, P' i y * p y) t₀ :=
+    HasDerivAt.fun_sum fun y _ => (hP' i y).mul_const (p y)
+  have h2 := (ProbabilityTheory.hasDerivAt_sum_binomial_mul N (fun k => p (Fin.ofNat (N + 1) k))
+    (ξ t₀ i)).comp t₀ (hξ' i)
+  have h2' : HasDerivAt (fun t => ∑ y, matrix N (ξ t) i y * p y)
+      ((∑ k ∈ range N, (p (Fin.ofNat (N + 1) (k + 1)) - p (Fin.ofNat (N + 1) k)) *
+        (N * ((N - 1).choose k : ℝ) * ξ t₀ i ^ k * (1 - ξ t₀ i) ^ (N - 1 - k))) * ξ' i) t₀ := by
+    refine h2.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => ?_)
+    exact sum_matrix_mul (ξ := ξ t) i p
+  exact h1.unique h2'
+
+/-- **The fixation probability depends differentiably on the success probabilities.** Let
+`t ↦ ξ t` be a family of success probabilities of binomial chains on `{0, …, N}` that are
+absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`) for every `t` near `t₀`, with
+`t ↦ ξ t i` differentiable at `t₀` for every state `i`. Then for every state `i`,
+`t ↦ fixationProb N (ξ t) i` is differentiable at `t₀`.
+
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
+proof of Corollary 3.7(i), by the implicit function theorem; derived here from the
+differentiability of absorption probabilities (`Matrix.hasDerivAt_limUnder_pow_apply`). -/
+theorem exists_hasDerivAt_fixationProb {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
+    {ξ' : Fin (N + 1) → ℝ} (hev : ∀ᶠ t in 𝓝 t₀, IsAbsorbing N (ξ t))
+    (hξ' : ∀ i, HasDerivAt (fun t => ξ t i) (ξ' i) t₀) (i : Fin (N + 1)) :
+    ∃ D, HasDerivAt (fun t => fixationProb N (ξ t) i) D t₀ := by
+  obtain ⟨D, hD, -⟩ := exists_hasDerivAt_fixationProb_eq hev hξ'
+  exact ⟨D i, hD i⟩
+
+/-- **Raising the success probabilities raises the fixation probability.** Let `t ↦ ξ t` be a
+family of success probabilities of binomial chains on `{0, …, N}` that are absorbing
+(`MathlibExt.Probability.BinomialChain.IsAbsorbing`) for every `t` near `t₀`, such that
+`t ↦ ξ t i` has derivative `ξ' i` at `t₀` for every state `i` and `ξ t₀` is monotone. If
+`ξ' k ≥ 0` at every interior state `0 < k < N` and `ξ' k₀ > 0` at some interior state `k₀`, then
+at every interior state `i`, `t ↦ fixationProb N (ξ t) i` has a positive derivative at `t₀`.
+
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
+Corollary 3.7(i) and its proof, through a coupling (their Proposition 5.2, after O'Brien); derived
+here without a coupling: the derivatives vanish at `0` and `N` and satisfy
+`D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j` with `Φ' > 0`
+(`ProbabilityTheory.deriv_sum_binomial_mul_pos`), so they are superharmonic and lie above `0`
+(`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`), and every interior state moves to `k₀`
+in one step. -/
+theorem exists_hasDerivAt_fixationProb_pos {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
+    {ξ' : Fin (N + 1) → ℝ} (hev : ∀ᶠ t in 𝓝 t₀, IsAbsorbing N (ξ t))
+    (hξ' : ∀ i, HasDerivAt (fun t => ξ t i) (ξ' i) t₀) (hmono : Monotone (ξ t₀))
+    (hnonneg : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N → 0 ≤ ξ' k)
+    {k₀ : Fin (N + 1)} (hk₀0 : 0 < (k₀ : ℕ)) (hk₀N : (k₀ : ℕ) < N) (hk₀ : 0 < ξ' k₀)
+    {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ)) (hiN : (i : ℕ) < N) :
+    ∃ D, HasDerivAt (fun t => fixationProb N (ξ t) i) D t₀ ∧ 0 < D := by
+  have hξ₀ : IsAbsorbing N (ξ t₀) := hev.self_of_nhds
+  obtain ⟨D, hD, hD0, hDN, hDeq⟩ := exists_hasDerivAt_fixationProb_eq hev hξ'
+  set S : Fin (N + 1) → ℝ := fun k => (∑ m ∈ range N, (fixationProb N (ξ t₀)
+      (Fin.ofNat (N + 1) (m + 1)) - fixationProb N (ξ t₀) (Fin.ofNat (N + 1) m)) *
+      (N * ((N - 1).choose m : ℝ) * ξ t₀ k ^ m * (1 - ξ t₀ k) ^ (N - 1 - m))) * ξ' k with hS
+  have hΦ : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N →
+      0 < ∑ m ∈ range N, (fixationProb N (ξ t₀) (Fin.ofNat (N + 1) (m + 1)) -
+        fixationProb N (ξ t₀) (Fin.ofNat (N + 1) m)) *
+        (N * ((N - 1).choose m : ℝ) * ξ t₀ k ^ m * (1 - ξ t₀ k) ^ (N - 1 - m)) := fun k hk0 hkN =>
+    ProbabilityTheory.deriv_sum_binomial_mul_pos (fixationProb_ofNat_mono hξ₀ hmono)
+      (fixationProb_ofNat_lt hξ₀) (hξ₀.interior k hk0 hkN).1 (hξ₀.interior k hk0 hkN).2
+  have hS0 : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N → 0 ≤ S k := fun k hk0 hkN =>
+    mul_nonneg (hΦ k hk0 hkN).le (hnonneg k hk0 hkN)
+  have hSk₀ : 0 < S k₀ := mul_pos (hΦ k₀ hk₀0 hk₀N) hk₀
+  -- the derivatives are nonnegative: they are superharmonic and vanish at `0` and `N`
+  have hDnonneg : ∀ x, 0 ≤ D x := by
+    intro x
+    have key := Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic
+      (matrix_mem_rowStochastic hξ₀.mem_Icc) (absorbing_pair hξ₀) (reaches_pair hξ₀) (u := D)
+      (fun y hy => by
+        obtain ⟨hy0, hyN⟩ := lt_of_not_mem_pair hy
+        have := hDeq y hy0 hyN
+        linarith [hS0 y hy0 hyN]) x
+    rw [sum_pair hξ₀.zero_ne_last, hD0, hDN, mul_zero, mul_zero, add_zero] at key
+    exact key
+  have hDk₀ : S k₀ ≤ D k₀ := by
+    rw [hDeq k₀ hk₀0 hk₀N]
+    have := sum_nonneg fun j (_ : j ∈ univ) => mul_nonneg
+      ((matrix_mem_rowStochastic hξ₀.mem_Icc).1 k₀ j) (hDnonneg j)
+    linarith
+  refine ⟨D i, hD i, ?_⟩
+  rw [hDeq i hi0 hiN]
+  have hsingle : matrix N (ξ t₀) i k₀ * D k₀ ≤ ∑ j, matrix N (ξ t₀) i j * D j :=
+    single_le_sum (f := fun j => matrix N (ξ t₀) i j * D j) (fun j _ => mul_nonneg
+      ((matrix_mem_rowStochastic hξ₀.mem_Icc).1 i j) (hDnonneg j)) (mem_univ k₀)
+  have hpos : 0 < matrix N (ξ t₀) i k₀ * D k₀ :=
+    mul_pos (matrix_pos hξ₀ hi0 hiN k₀) (hSk₀.trans_le hDk₀)
+  linarith [hS0 i hi0 hiN]
+
+/-- **Lowering the success probabilities lowers the fixation probability.** Let `t ↦ ξ t` be a
+family of success probabilities of binomial chains on `{0, …, N}` that are absorbing
+(`MathlibExt.Probability.BinomialChain.IsAbsorbing`) for every `t` near `t₀`, such that
+`t ↦ ξ t i` has derivative `ξ' i` at `t₀` for every state `i` and `ξ t₀` is monotone. If
+`ξ' k ≤ 0` at every interior state `0 < k < N` and `ξ' k₀ < 0` at some interior state `k₀`, then
+at every interior state `i`, `t ↦ fixationProb N (ξ t) i` has a negative derivative at `t₀`.
+
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
+Corollary 3.7(i); derived here as
+`MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_pos`, with the subharmonic
+comparison (`Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic`). -/
+theorem exists_hasDerivAt_fixationProb_neg {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
+    {ξ' : Fin (N + 1) → ℝ} (hev : ∀ᶠ t in 𝓝 t₀, IsAbsorbing N (ξ t))
+    (hξ' : ∀ i, HasDerivAt (fun t => ξ t i) (ξ' i) t₀) (hmono : Monotone (ξ t₀))
+    (hnonpos : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N → ξ' k ≤ 0)
+    {k₀ : Fin (N + 1)} (hk₀0 : 0 < (k₀ : ℕ)) (hk₀N : (k₀ : ℕ) < N) (hk₀ : ξ' k₀ < 0)
+    {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ)) (hiN : (i : ℕ) < N) :
+    ∃ D, HasDerivAt (fun t => fixationProb N (ξ t) i) D t₀ ∧ D < 0 := by
+  have hξ₀ : IsAbsorbing N (ξ t₀) := hev.self_of_nhds
+  obtain ⟨D, hD, hD0, hDN, hDeq⟩ := exists_hasDerivAt_fixationProb_eq hev hξ'
+  set S : Fin (N + 1) → ℝ := fun k => (∑ m ∈ range N, (fixationProb N (ξ t₀)
+      (Fin.ofNat (N + 1) (m + 1)) - fixationProb N (ξ t₀) (Fin.ofNat (N + 1) m)) *
+      (N * ((N - 1).choose m : ℝ) * ξ t₀ k ^ m * (1 - ξ t₀ k) ^ (N - 1 - m))) * ξ' k with hS
+  have hΦ : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N →
+      0 < ∑ m ∈ range N, (fixationProb N (ξ t₀) (Fin.ofNat (N + 1) (m + 1)) -
+        fixationProb N (ξ t₀) (Fin.ofNat (N + 1) m)) *
+        (N * ((N - 1).choose m : ℝ) * ξ t₀ k ^ m * (1 - ξ t₀ k) ^ (N - 1 - m)) := fun k hk0 hkN =>
+    ProbabilityTheory.deriv_sum_binomial_mul_pos (fixationProb_ofNat_mono hξ₀ hmono)
+      (fixationProb_ofNat_lt hξ₀) (hξ₀.interior k hk0 hkN).1 (hξ₀.interior k hk0 hkN).2
+  have hS0 : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N → S k ≤ 0 := fun k hk0 hkN =>
+    mul_nonpos_of_nonneg_of_nonpos (hΦ k hk0 hkN).le (hnonpos k hk0 hkN)
+  have hSk₀ : S k₀ < 0 := mul_neg_of_pos_of_neg (hΦ k₀ hk₀0 hk₀N) hk₀
+  -- the derivatives are nonpositive: they are subharmonic and vanish at `0` and `N`
+  have hDnonpos : ∀ x, D x ≤ 0 := by
+    intro x
+    have key := Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic
+      (matrix_mem_rowStochastic hξ₀.mem_Icc) (absorbing_pair hξ₀) (reaches_pair hξ₀) (u := D)
+      (fun y hy => by
+        obtain ⟨hy0, hyN⟩ := lt_of_not_mem_pair hy
+        have := hDeq y hy0 hyN
+        linarith [hS0 y hy0 hyN]) x
+    rw [sum_pair hξ₀.zero_ne_last, hD0, hDN, mul_zero, mul_zero, add_zero] at key
+    exact key
+  have hDk₀ : D k₀ ≤ S k₀ := by
+    rw [hDeq k₀ hk₀0 hk₀N]
+    have := sum_nonpos fun j (_ : j ∈ univ) => mul_nonpos_of_nonneg_of_nonpos
+      ((matrix_mem_rowStochastic hξ₀.mem_Icc).1 k₀ j) (hDnonpos j)
+    linarith
+  refine ⟨D i, hD i, ?_⟩
+  rw [hDeq i hi0 hiN]
+  have hsingle : ∑ j, matrix N (ξ t₀) i j * D j ≤ matrix N (ξ t₀) i k₀ * D k₀ := by
+    have := sum_le_sum_of_subset_of_nonneg (f := fun j => -(matrix N (ξ t₀) i j * D j))
+      (subset_univ {k₀}) fun j _ _ => neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos
+        ((matrix_mem_rowStochastic hξ₀.mem_Icc).1 i j) (hDnonpos j))
+    simp only [sum_singleton, sum_neg_distrib] at this
+    linarith
+  have hneg : matrix N (ξ t₀) i k₀ * D k₀ < 0 :=
+    mul_neg_of_pos_of_neg (matrix_pos hξ₀ hi0 hiN k₀) (hDk₀.trans_lt hSk₀)
+  linarith [hS0 i hi0 hiN]
+
 end MathlibExt.Probability.BinomialChain
