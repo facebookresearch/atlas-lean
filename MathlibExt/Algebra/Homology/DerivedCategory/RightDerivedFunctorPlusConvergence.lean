@@ -184,6 +184,34 @@ theorem rightDerivedFunctorPlus_outgoing_eq_zero
   exact (F.isZero_rightDerivedFunctorPlus_page_of_below_bound K b r hr
     (p + r) (q - r + 1) hq).eq_of_tgt _ _
 
+private def kernelGradedIsoOfIndicesEq
+    (Y : Abelian.SpectralObject D EInt) (n : ℤ)
+    {i₁ i₂ j₁ j₂ : EInt} (h : i₁ ≤ i₂) (h' : j₁ ≤ j₂)
+    (hi : i₁ = j₁) (hj : i₂ = j₂) :
+    Y.stableIntervalKernelGraded n h ≅ Y.stableIntervalKernelGraded n h' := by
+  subst j₁
+  subst j₂
+  exact Iso.refl _
+
+private theorem kernelGradedIsoOfIndicesEq_naturality
+    {Y Z : Abelian.SpectralObject D EInt} (φ : Y ⟶ Z) (n : ℤ)
+    {i₁ i₂ j₁ j₂ : EInt} (h : i₁ ≤ i₂) (h' : j₁ ≤ j₂)
+    (hi : i₁ = j₁) (hj : i₂ = j₂) :
+    φ.stableIntervalKernelGradedMap n h ≫ (kernelGradedIsoOfIndicesEq Z n h h' hi hj).hom =
+      (kernelGradedIsoOfIndicesEq Y n h h' hi hj).hom ≫ φ.stableIntervalKernelGradedMap n h' := by
+  subst j₁
+  subst j₂
+  simp only [kernelGradedIsoOfIndicesEq, Iso.refl_hom, Category.comp_id, Category.id_comp]
+
+private theorem isoTrans_naturality
+    {A₁ A₂ B₁ B₂ T₁ T₂ : D}
+    {f : A₁ ⟶ A₂} {g : B₁ ⟶ B₂} {h : T₁ ⟶ T₂}
+    (e₁ : A₁ ≅ B₁) (e₂ : A₂ ≅ B₂) (t₁ : B₁ ≅ T₁) (t₂ : B₂ ≅ T₂)
+    (he : f ≫ e₂.hom = e₁.hom ≫ g) (ht : g ≫ t₂.hom = t₁.hom ≫ h) :
+    f ≫ (e₂ ≪≫ t₂).hom = (e₁ ≪≫ t₁).hom ≫ h := by
+  simp only [Iso.trans_hom]
+  rw [← Category.assoc, he, Category.assoc, ht, ← Category.assoc]
+
 /-- Once the omitted endpoint intervals vanish, the actual page is the
 associated graded of the actual `RF(K)` restriction filtration. -/
 def rightDerivedFunctorPlusPageGradedIso
@@ -201,8 +229,13 @@ def rightDerivedFunctorPlusPageGradedIso
     (F.isZero_rightDerivedFunctorPlus_upperInterval K (p + q - 1) (q + r - 1) (by omega))
   have hcut : p + q - p + 1 = q + 1 := by omega
   have hcut' : p + q - (p + 1) + 1 = q := by omega
-  simpa only [rightDerivedFunctorPlusGraded, stableIntervalKernelGraded, Y, hcut, hcut'] using
-    (F.rightDerivedFunctorPlusPageIntervalIso K r hr p q ≪≫ e)
+  exact (F.rightDerivedFunctorPlusPageIntervalIso K r hr p q ≪≫ e) ≪≫
+    kernelGradedIsoOfIndicesEq Y (p + q)
+      (show (q : EInt) ≤ ((q + 1 : ℤ) : EInt) by simp)
+      (show ((p + q - (p + 1) + 1 : ℤ) : EInt) ≤
+        ((p + q - p + 1 : ℤ) : EInt) by simp; omega)
+      (congrArg (fun i : ℤ => (i : EInt)) hcut'.symm)
+      (congrArg (fun i : ℤ => (i : EInt)) hcut.symm)
 
 /-- The canonical starting page after all incoming differentials have vanished. -/
 def rightDerivedFunctorPlusPageTowerStart (p : ℤ) : ℤ := max 2 (p + 1)
@@ -286,11 +319,9 @@ def rightDerivedFunctorPlusPageInfinityGradedIso
 theorem rightDerivedFunctorPlusFiltration_zero
     (K : DerivedCategory.Plus C) (n : ℤ) :
     F.rightDerivedFunctorPlusFiltration K n 0 = ⊤ := by
-  change (F.rightDerivedFunctorPlusSpectralObject K).stableIntervalKernelFiltration
-    n ((n + 1 : ℤ) : EInt) = ⊤
   exact (F.rightDerivedFunctorPlusSpectralObject K).stableIntervalKernelFiltration_eq_top
-    n ((n + 1 : ℤ) : EInt)
-    (F.isZero_rightDerivedFunctorPlus_upperInterval K n (n + 1) (by omega))
+    n ((n - 0 + 1 : ℤ) : EInt)
+    (F.isZero_rightDerivedFunctorPlus_upperInterval K n (n - 0 + 1) (by omega))
 
 /-- The actual lower bound gives a zero endpoint on every total-degree diagonal. -/
 theorem rightDerivedFunctorPlusFiltration_upperEndpoint
@@ -442,10 +473,18 @@ theorem rightDerivedFunctorPlusPageGradedIso_naturality
     rw [← Category.assoc, hpage, Category.assoc, hgraded, ← Category.assoc]
   have hcut : p + q - p + 1 = q + 1 := by omega
   have hcut' : p + q - (p + 1) + 1 = q := by omega
-  simpa [rightDerivedFunctorPlusPageGradedIso, rightDerivedFunctorPlusGradedMap,
-    rightDerivedFunctorPlusGraded, rightDerivedFunctorPlusFiltration,
-    stableIntervalKernelGraded, eY, eZ, gY, gZ, Y, Z, φ,
-    hcut, hcut', Category.assoc] using hraw
+  let hcutLE : ((p + q - (p + 1) + 1 : ℤ) : EInt) ≤
+      ((p + q - p + 1 : ℤ) : EInt) := by simp; omega
+  let tY := kernelGradedIsoOfIndicesEq Y (p + q) h₁₂ hcutLE
+    (congrArg (fun i : ℤ => (i : EInt)) hcut'.symm)
+    (congrArg (fun i : ℤ => (i : EInt)) hcut.symm)
+  let tZ := kernelGradedIsoOfIndicesEq Z (p + q) h₁₂ hcutLE
+    (congrArg (fun i : ℤ => (i : EInt)) hcut'.symm)
+    (congrArg (fun i : ℤ => (i : EInt)) hcut.symm)
+  have htransport : φ.stableIntervalKernelGradedMap (p + q) h₁₂ ≫ tZ.hom =
+      tY.hom ≫ F.rightDerivedFunctorPlusGradedMap f (p + q) p :=
+    kernelGradedIsoOfIndicesEq_naturality φ (p + q) h₁₂ hcutLE _ _
+  exact isoTrans_naturality (eY ≪≫ gY) (eZ ≪≫ gZ) tY tZ hraw htransport
 
 /-- The genuine infinity-to-graded comparison is natural on any common lower-bound domain. -/
 @[reassoc]
@@ -478,9 +517,16 @@ theorem rightDerivedFunctorPlusPageInfinityGradedIso_naturality
     (fun k hk => F.rightDerivedFunctorPlusPageTower_outgoing L b p q k hk)
   have hpage := F.rightDerivedFunctorPlusPageGradedIso_naturality
     f b (a + N) (by omega) p q (by omega) (by omega)
-  dsimp only [rightDerivedFunctorPlusPageInfinityMap, rightDerivedFunctorPlusPageInfinityGradedIso,
-    rightDerivedFunctorPlusPageTowerStart, Iso.trans_hom]
-  rw [← Category.assoc, hlimit, Category.assoc, hpage, ← Category.assoc]
+  exact isoTrans_naturality
+    ((F.rightDerivedFunctorPlusSpectralSequence K).inversePageInfinityIsoAt a ha (p, q)
+      (F.rightDerivedFunctorPlusPageTower_incoming K p q) N
+      (fun k hk => F.rightDerivedFunctorPlusPageTower_outgoing K b p q k hk))
+    ((F.rightDerivedFunctorPlusSpectralSequence L).inversePageInfinityIsoAt a ha (p, q)
+      (F.rightDerivedFunctorPlusPageTower_incoming L p q) N
+      (fun k hk => F.rightDerivedFunctorPlusPageTower_outgoing L b p q k hk))
+    (F.rightDerivedFunctorPlusPageGradedIso K b (a + N) (by omega) p q (by omega) (by omega))
+    (F.rightDerivedFunctorPlusPageGradedIso L b (a + N) (by omega) p q (by omega) (by omega))
+    hlimit hpage
 
 end CategoryTheory.Functor
 
