@@ -12,6 +12,7 @@ public import MathlibExt.Probability.MarkovChain.AbelResolvent
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 
 import Domains.Economics.InputOutput.LeontiefNeumann
+import MathlibExt.LinearAlgebra.Matrix.PowApplyPos
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Topology.Algebra.Order.Field
