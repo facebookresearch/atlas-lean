@@ -1,0 +1,129 @@
+{
+  "boundary": "Sullivan ordinary-coefficient minimal-model construction",
+  "sources": [
+    {
+      "citation": "Dennis Sullivan, Infinitesimal computations in topology, Publications Mathématiques de l’IHÉS 47 (1977), 269–331.",
+      "url": "https://www.numdam.org/item/PMIHES_1977__47__269_0.pdf",
+      "locator": "§1, field and graded-commutativity convention in footnote 6, p. 277; §2, p. 278.",
+      "settlement": "Published paper; original source text and the stated construction/proof passages read."
+    }
+  ],
+  "source_rows": [
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/graded-commutative-q-algebra.md",
+      "locator": "§1, field and graded-commutativity convention in footnote 6, p. 277; §2, p. 278."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/nonnegative-commutative-cochain-algebra.md",
+      "locator": "§1, p. 277; §2, pp. 278–279, together with the cohomological grading convention."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/commutative-cochain-algebra-map.md",
+      "locator": "§3, algebraic maps, pp. 283–285; §5, ordinary-coefficient cohomology maps, pp. 288–289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/free-graded-commutative-algebra.md",
+      "locator": "§2, free connected algebras and footnote 7, pp. 278–279; notation explained in the examples on p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/free-graded-algebra-map-extension.md",
+      "locator": "§2, freeness of the algebras, pp. 278–279; §3, maps determined on generators, p. 283."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/graded-derivation.md",
+      "locator": "§1, differential and derivation conventions, p. 277; §3, p. 283."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/derivation-extension-from-generators.md",
+      "locator": "§2, differentials on free generators, pp. 278–280; §5, adjoining generators with prescribed differential, pp. 288–289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/odd-derivation-square.md",
+      "locator": "§2, use of d²=0 in the structure equations, pp. 279–280; §5, pp. 288–289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/linear-cochain-algebra-extension.md",
+      "locator": "§2, untwisted linear extensions, pp. 280–281; §5, adding and killing classes, pp. 288–289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/linear-extension-map-obstruction.md",
+      "locator": "Proposition 3.1, p. 283; ordinary-coefficient construction, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/algebra-and-generators/cohomologically-connected-algebra.md",
+      "locator": "§5, the H⁰ ground-field hypothesis starting the induction, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/closed-generator-extension-cohomology.md",
+      "locator": "§5, 'add' cohomology to make the map onto, pp. 288–289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/kernel-killing-cohomology.md",
+      "locator": "§5, kernel killing in degree k+2, pp. 288–289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/decomposable-degree-bound.md",
+      "locator": "§2, minimal condition, pp. 278–279; §5, degree-by-degree minimal construction, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/sequential-union-cochain-algebra.md",
+      "locator": "§5, both unions in the construction, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/cohomology-sequential-union.md",
+      "locator": "§5, justification of the repeated-kernel union and final union, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/repeated-kernel-killing.md",
+      "locator": "§5, 'again, and again, and again' when degree-one terms occur, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/sullivan-extension-sequence.md",
+      "locator": "§2, generalized nilpotent extensions, p. 281; §3, ordered generator extensions, p. 283; §5, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/minimality-of-stage-union.md",
+      "locator": "§2, minimal and generalized nilpotent conditions, pp. 278–281; §5, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/cohomology-model-stage.md",
+      "locator": "§5, the induction hypothesis and its starting stage, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/advance-cohomology-model-stage.md",
+      "locator": "§5, complete degree-by-degree construction, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/ordinary-coefficient-minimal-model.md",
+      "locator": "§5, first case, pp. 288–289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/ordinary-coefficient-minimal-model-existence.md",
+      "locator": "§5, First Case (ordinary coefficients), pp. 288–289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/simply-connected-stage-kernel.md",
+      "locator": "§5, distinction between the degree-one repeat and the other cases, p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/finite-graded-free-algebra-components.md",
+      "locator": "§2, positive free connected algebras, pp. 278–279; §5, finite-degree construction on p. 289."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/rational-homotopy-theory/sullivan-model-constructions/cohomology-and-induction/simply-connected-finite-type-minimal-model.md",
+      "locator": "§2, nilpotent criterion and the no-degree-one case, p. 281; §5, degree-by-degree construction and finite-step criterion, p. 289."
+    }
+  ],
+  "native_reuse": [
+    "MathlibExt.Algebra.Homology.DGAlgebra",
+    "CochainComplex",
+    "HomologicalComplex.QuasiIso"
+  ],
+  "construction_guards": [
+    "Cohomological differential degree+1",
+    "Nonnegative target algebra with H0 identified by the unit",
+    "Ordinary coefficient construction includes repeated degree-one kernel killing",
+    "No singular cochain/relative cohomology construction",
+    "No Charles cup or cellular approximation claim"
+  ]
+}

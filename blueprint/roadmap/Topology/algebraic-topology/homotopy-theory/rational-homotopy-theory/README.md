@@ -16,3 +16,4 @@ The statements below develop rational homotopy theory.
 - [Sullivan’s polynomial differential forms](sullivan-polynomial-forms.md)
 - [The polynomial de Rham comparison](sullivan-polynomial-de-rham-comparison.md)
 - [The rational loop Hurewicz primitive comparison](rational-loop-hurewicz-primitives.md)
+- [Sullivan model constructions](sullivan-model-constructions/README.md)

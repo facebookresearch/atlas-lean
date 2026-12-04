@@ -1,0 +1,15 @@
+# Algebras and free generators
+
+- [Nonnegative graded-commutative rational algebras](graded-commutative-q-algebra.md)
+- [Nonnegative commutative cochain algebras](nonnegative-commutative-cochain-algebra.md)
+- [Maps of commutative cochain algebras](commutative-cochain-algebra-map.md)
+- [Free graded-commutative algebras in positive degrees](free-graded-commutative-algebra.md)
+- [Maps from a free graded-commutative algebra](free-graded-algebra-map-extension.md)
+- [Graded derivations](graded-derivation.md)
+- [Derivations on a free graded-commutative algebra](derivation-extension-from-generators.md)
+- [The square of a degree-one derivation](odd-derivation-square.md)
+- [Linear extensions by positive generators](linear-cochain-algebra-extension.md)
+- [Extending a map over new generators](linear-extension-map-obstruction.md)
+- [Cohomologically connected cochain algebras](cohomologically-connected-algebra.md)
+- [Free graded-commutative extensions over an algebra](free-graded-algebra-extension.md)
+- [Differentials on a free graded-commutative extension](differential-on-free-extension.md)
