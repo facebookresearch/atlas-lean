@@ -68,6 +68,23 @@ noncomputable def P₂ : Params where
   Vc_pos := by norm_num
   Vc_lt := by norm_num
 
+/-- Parameters `ε = 1/10`, `α = 1/2`, `d = 2`, `p_r = 1/4`, `M = 1`, `V_c = 1/2`, with `α ≠ d`. -/
+noncomputable def P₃ : Params where
+  ε := 1 / 10
+  α := 1 / 2
+  d := 2
+  pr := 1 / 4
+  M := 1
+  Vc := 1 / 2
+  ε_nonneg := by norm_num
+  α_nonneg := by norm_num
+  d_pos := by norm_num
+  pr_nonneg := by norm_num
+  pr_lt_one := by norm_num
+  M_pos := one_pos
+  Vc_pos := by norm_num
+  Vc_lt := by norm_num
+
 /-! ### Vector fields and the boundary control -/
 
 example : drift P₁ (1 / 4, 1 / 4) = (1 / 8, 1 / 16) := by
@@ -139,6 +156,29 @@ example : adjointRate P₁ (1 / 4, 1 / 4) 0 (1, 0) = (-1 / 4, 1 / 4) := by
 example : adjointRate P₁ (1 / 4, 1 / 4) 1 (1, 0) ≠ (-1 / 4, 1 / 4) := by
   simp only [adjointRate, P₁, ne_eq, Prod.mk.injEq]
   norm_num
+
+/-! ### Distinct parameters and nonzero terms -/
+
+example : doseField P₃ (1 / 4, 1 / 4) = (-5 / 8, 1 / 8) := by
+  simp only [doseField, P₃, Prod.mk.injEq]
+  norm_num
+
+example : boundaryControl P₃ (1 / 4, 1 / 4) = 5 / 16 := by
+  norm_num [boundaryControl, P₃]
+
+example : lineA P₃ = 31 / 40 ∧ lineB P₃ = 7 / 8 ∧ lineC P₃ = 23 / 40 := by
+  norm_num [lineA, lineB, lineC, P₃]
+
+example : drift P₂ (1 / 4, 0) = (1 / 16, 1 / 8) := by
+  simp only [drift, P₂, Prod.mk.injEq]
+  norm_num
+
+example : adjointRate P₁ (1 / 4, 1 / 4) 1 (0, 1) = (-7 / 8, -1 / 8) := by
+  simp only [adjointRate, P₁, Prod.mk.injEq]
+  norm_num
+
+example : hamiltonian P₁ 0 (1, 0) (1 / 4, 1 / 4) 2 = -7 / 8 := by
+  norm_num [hamiltonian, switchingFunction, drift, doseField, P₁]
 
 /-! ### Admissible doses, trajectories and the critical volume -/
 
@@ -343,42 +383,78 @@ private theorem le_of_ae_false {a b : ℝ} (h : ∀ᵐ t, t ∈ Ioo a b → Fals
   rw [Real.volume_Ioo, ENNReal.ofReal_eq_zero] at this
   exact hab (by linarith)
 
-/-- A constant dose `1`, neither `0` nor `M = 2` nor `u_p(0, 0) = 0`, has no switching structure
-on `[0, 1]`. -/
-example : ¬ HasSwitchingStructure P₁ (fun _ => 1) (fun _ => ((0 : ℝ), (0 : ℝ))) 1 := by
-  rintro ⟨n, τ, hτ, h0, hT, harcs, hp, -, hY⟩
+/-- A dose that never equals `0` or `M`, and never equals `u_p` at a state on the critical line,
+has no switching structure on `[0, T]` with `T > 0`. -/
+private theorem not_hasSwitchingStructure {P : Params} {u : ℝ → ℝ} {x : ℝ → ℝ × ℝ} {T : ℝ}
+    (hT : 0 < T) (hM : ∀ t, u t ≠ P.M) (h0 : ∀ t, u t ≠ 0)
+    (hp : ∀ t, u t ≠ boundaryControl P (x t) ∨ tumourVolume (x t) ≠ P.Vc) :
+    ¬ HasSwitchingStructure P u x T := by
+  rintro ⟨n, τ, hτ, hτ0, hτT, harcs, hpa, hvol, hY⟩
   have step : ∀ i ≤ 2 * n + 1, τ (i + 1) ≤ τ i := by
     intro i hi
     rcases Nat.even_or_odd i with ⟨k, rfl⟩ | ⟨k, rfl⟩
     · rcases lt_or_ge k n with hk | hk
       · refine le_of_ae_false ?_
         filter_upwards [(harcs k hk).1] with t ht hmem
-        have := ht (by rwa [show k + k = 2 * k by ring] at hmem)
-        norm_num [P₁] at this
+        exact hM t (ht (by rwa [show k + k = 2 * k by ring] at hmem))
       · have hk' : k = n := by omega
         subst hk'
         refine le_of_ae_false ?_
-        filter_upwards [hp] with t ht hmem
-        have := ht (by rwa [show k + k = 2 * k by ring] at hmem)
-        norm_num [boundaryControl] at this
+        filter_upwards [hpa] with t ht hmem
+        have hmem' : t ∈ Ioo (τ (2 * k)) (τ (2 * k + 1)) := by
+          rwa [show k + k = 2 * k by ring] at hmem
+        rcases hp t with h | h
+        · exact h (ht hmem')
+        · exact h (hvol t hmem')
     · rcases lt_or_ge k n with hk | hk
       · refine le_of_ae_false ?_
         filter_upwards [(harcs k hk).2] with t ht hmem
-        have := ht (by rwa [show 2 * k + 1 + 1 = 2 * k + 2 by ring] at hmem)
-        norm_num at this
+        exact h0 t (ht (by rwa [show 2 * k + 1 + 1 = 2 * k + 2 by ring] at hmem))
       · have hk' : k = n := by omega
         subst hk'
         refine le_of_ae_false ?_
         filter_upwards [hY] with t ht hmem
-        have := ht (by rwa [show 2 * k + 1 + 1 = 2 * k + 2 by ring] at hmem)
-        norm_num [P₁] at this
+        exact hM t (ht (by rwa [show 2 * k + 1 + 1 = 2 * k + 2 by ring] at hmem))
   have hall : ∀ i ≤ 2 * n + 2, τ i ≤ τ 0 := by
     intro i hi
     induction i with
     | zero => exact le_rfl
     | succ i ih => exact (step i (by omega)).trans (ih (by omega))
   have := hall (2 * n + 2) le_rfl
-  rw [hT, h0] at this
-  norm_num at this
+  rw [hτT, hτ0] at this
+  linarith
+
+/-- On the critical line at `(1/4, 1/4)`, where `u_p = 3/4`, holding `u_p` on `[0, 1]` is the
+structure `u_p` (`n = 0`, no final maximal-dose arc). -/
+example : HasSwitchingStructure P₁ (fun _ => 3 / 4) (fun _ => ((1 : ℝ) / 4, (1 : ℝ) / 4)) 1 := by
+  refine ⟨0, fun k => if k = 0 then 0 else 1, fun i j hij => ?_, by simp, by simp,
+    fun k hk => absurd hk (Nat.not_lt_zero k), ae_of_all _ fun t _ => ?_, fun t _ => ?_,
+    ae_of_all _ fun t ht => ?_⟩
+  · simp only
+    split_ifs <;> first | (exfalso; omega) | norm_num
+  · norm_num [boundaryControl, P₁]
+  · norm_num [tumourVolume, P₁]
+  · simp at ht
+
+/-- A constant dose `1`, neither `0` nor `M = 2` nor `u_p(0, 0) = 0`, has no switching structure
+on `[0, 1]`. -/
+example : ¬ HasSwitchingStructure P₁ (fun _ => 1) (fun _ => ((0 : ℝ), (0 : ℝ))) 1 :=
+  not_hasSwitchingStructure one_pos (fun _ => by norm_num [P₁]) (fun _ => by norm_num)
+    (fun _ => Or.inl (by norm_num [boundaryControl]))
+
+/-- On the critical line at `(1/4, 1/4)`, where `u_p = 3/4`, the constant dose `1` has no
+switching structure on `[0, 1]`. -/
+example : ¬ HasSwitchingStructure P₁ (fun _ => 1) (fun _ => ((1 : ℝ) / 4, (1 : ℝ) / 4)) 1 :=
+  not_hasSwitchingStructure one_pos (fun _ => by norm_num [P₁]) (fun _ => by norm_num)
+    (fun _ => Or.inl (by norm_num [boundaryControl, P₁]))
+
+example : boundaryControl P₁ (1 / 8, 1 / 8) = 9 / 8 := by
+  norm_num [boundaryControl, P₁]
+
+/-- At `(1/8, 1/8)` the dose `9/8` equals `u_p`, but the state is off the critical line, so the
+constant dose `9/8` has no switching structure on `[0, 1]`. -/
+example : ¬ HasSwitchingStructure P₁ (fun _ => 9 / 8) (fun _ => ((1 : ℝ) / 8, (1 : ℝ) / 8)) 1 :=
+  not_hasSwitchingStructure one_pos (fun _ => by norm_num [P₁]) (fun _ => by norm_num)
+    (fun _ => Or.inr (by norm_num [tumourVolume, P₁]))
 
 end DomainsTest.Biology.CancerGenomics.InducedResistanceDosing
