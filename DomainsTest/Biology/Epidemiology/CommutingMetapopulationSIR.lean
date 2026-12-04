@@ -19,7 +19,9 @@ Two cities, a capital `0` whose residents stay at home and a satellite `1` half 
 spend the day in the capital: populations `n = (1, 1)`, commuting matrix
 `P = [[1, 0], [1/2, 1/2]]`, infection rates `β = (2, 1)`, recovery rate `γ = 1` and `μ = 0`. These
 parameters are admissible and city `0` is a capital in the sense of the metropolitan hypothesis:
-non-vacuity witnesses for `Parameters.IsAdmissible` and for that hypothesis. The disease-free state
+non-vacuity witnesses for `Parameters.IsAdmissible` and for that hypothesis. At `α = 1/2` the vector
+field at the state `S = (1/2, 1)`, `I = (1/2, 0)`, `R = (0, 0)` is computed by hand, with the
+effective daytime prevalences `I^eff = (1/3, 0)`. The disease-free state
 lies in `C` and solves the switched model for all parameters, switching times and values of the
 switch, and for `μ = 1` and every real `r` the infection-free curve `S_i = 1 - r e^{-t}`, `I_i = 0`,
 `R_i = r e^{-t}` is a solution, which for `r = 1/2` starts in `C` and is not constant. For the two
@@ -61,6 +63,21 @@ theorem twoCities_isMetropolitan : IsMetropolitan twoCities 0 := by
   · fin_cases j <;> simp_all [twoCities]
   · fin_cases i <;> fin_cases j <;> simp_all
 
+/-- For the two cities and the switch at `1/2`, at the state `S = (1/2, 1)`, `I = (1/2, 0)`,
+`R = (0, 0)`, the effective daytime populations are `(3/2, 1/2)`, the effective daytime prevalences
+`(1/3, 0)`, and the vector field is `((-5/12, -1/12, 1/2), (-1/6, 1/6, 0))`. -/
+example : (∀ j, effectivePopulation twoCities j = ![3 / 2, 1 / 2] j) ∧
+    (∀ j, effectivePrevalence twoCities ![1 / 2, 0] j = ![1 / 3, 0] j) ∧
+    field twoCities (1 / 2) ![![1 / 2, 1 / 2, 0], ![1, 0, 0]] =
+      ![![-5 / 12, -1 / 12, 1 / 2], ![-1 / 6, 1 / 6, 0]] := by
+  refine ⟨fun j => ?_, fun j => ?_, ?_⟩
+  · fin_cases j <;> norm_num [effectivePopulation, twoCities, Fin.sum_univ_two]
+  · fin_cases j <;> norm_num [effectivePrevalence, effectivePopulation, twoCities, Fin.sum_univ_two]
+  · ext i c
+    fin_cases i <;> fin_cases c <;>
+      norm_num [field, dayForce, effectivePrevalence, effectivePopulation, twoCities,
+        Fin.sum_univ_two]
+
 /-- The disease-free state `S_i = 1`, `I_i = R_i = 0` lies in `C`, for every finite set of
 cities. -/
 theorem dfe_mem_simplex {ι : Type*} [Fintype ι] : (dfe : ι → Fin 3 → ℝ) ∈ simplex ι := by
@@ -73,6 +90,7 @@ of cities, switching times and values of the switch. -/
 theorem dfe_isSwitchedSolution {ι : Type*} [Fintype ι] (p : Parameters ι) (t a : ℕ → ℝ) :
     IsSwitchedSolution p t a fun _ => dfe := by
   intro k s _
+  dsimp only
   rw [field_dfe]
   exact hasDerivWithinAt_const _ _ _
 
@@ -83,6 +101,7 @@ theorem infectionFree_isSwitchedSolution {ι : Type*} [Fintype ι] (p : Paramete
     (hμ : p.μ = 1) (r : ℝ) (t a : ℕ → ℝ) :
     IsSwitchedSolution p t a fun s _ => ![1 - r * Real.exp (-s), 0, r * Real.exp (-s)] := by
   intro k s _
+  dsimp only
   have he : HasDerivAt (fun s : ℝ => Real.exp (-s)) (-Real.exp (-s)) s := by
     have := (Real.hasDerivAt_exp (-s)).comp s (hasDerivAt_neg s)
     simpa [Function.comp_def] using this
@@ -110,7 +129,8 @@ theorem infectionFree_isSwitchedSolution {ι : Type*} [Fintype ι] (p : Paramete
     ring
 
 /-- The infection-free curve with `r = 1/2` starts in `C` and is not constant. -/
-example : (fun _ : Fin 2 => ![1 - 1 / 2 * Real.exp (-0), 0, 1 / 2 * Real.exp (-0)]) ∈ simplex (Fin 2) ∧
+example :
+    (fun _ : Fin 2 => ![1 - 1 / 2 * Real.exp (-0), 0, 1 / 2 * Real.exp (-0)]) ∈ simplex (Fin 2) ∧
     (fun _ : Fin 2 => ![1 - 1 / 2 * Real.exp (-1), 0, 1 / 2 * Real.exp (-1)]) ≠
       fun _ : Fin 2 => ![1 - 1 / 2 * Real.exp (-0), 0, 1 / 2 * Real.exp (-0)] := by
   refine ⟨fun i => ⟨fun c => ?_, by norm_num⟩, fun h => ?_⟩
@@ -126,7 +146,7 @@ example : (fun _ : Fin 2 => ![1 - 1 / 2 * Real.exp (-0), 0, 1 / 2 * Real.exp (-0
 /-- For the two cities and `α = 1/2`, the row sums of `F V⁻¹` are `2` and `5/4`. -/
 example : (∑ l, (newInfectionMatrix twoCities (1 / 2) * (transferMatrix twoCities)⁻¹) 0 l = 2) ∧
     ∑ l, (newInfectionMatrix twoCities (1 / 2) * (transferMatrix twoCities)⁻¹) 1 l = 5 / 4 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, hrow, -⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, hrow, -⟩ :=
     reproduction_number_bounds twoCities_isAdmissible (α := 1 / 2) ⟨by norm_num, by norm_num⟩
   rw [hrow, hrow]
   norm_num [isolatedR0, twoCities, Fin.sum_univ_two]
@@ -137,7 +157,7 @@ example : 5 / 4 ≤ NextGenerationMatrix.R0 (newInfectionMatrix twoCities (1 / 2
       (transferMatrix twoCities) ∧
     NextGenerationMatrix.R0 (newInfectionMatrix twoCities (1 / 2)) (transferMatrix twoCities) ≤
       11 / 6 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hlo, -, -, -, hmetro⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hlo, -, -, -, hmetro⟩ :=
     reproduction_number_bounds twoCities_isAdmissible (α := 1 / 2) ⟨by norm_num, by norm_num⟩
   obtain ⟨-, -, hup⟩ := hmetro 0 twoCities_isMetropolitan
   refine ⟨le_trans (Finset.le_inf' _ _ fun i _ => ?_) hlo, hup.trans ?_⟩

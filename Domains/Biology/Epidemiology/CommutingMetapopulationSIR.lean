@@ -10,6 +10,8 @@ module
 
 public import Domains.Biology.Epidemiology.NextGenerationMatrix
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.ODE.Basic
+public import Mathlib.LinearAlgebra.Matrix.Symmetrizable
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -17,7 +19,7 @@ import MathlibExt.Analysis.ODE.PolyhedralInvariant
 import MathlibExt.LinearAlgebra.Matrix.SpectralRadiusBounds
 
 /-!
-# Reproduction-number bounds for the day–night commuting metapopulation SIR model
+# Day–night commuting metapopulation SIR model
 
 `K` cities, here a finite type `ι`, have populations `n_i` and a commuting matrix
 `P = (p_ij)`: `p_ij` is the fraction of the residents of city `i` who spend the day in city `j`,
@@ -28,7 +30,9 @@ effective daytime population `P_j^eff = ∑_k p_kj n_k` and the effective daytim
 susceptible, infectious and recovered residents of city `i` follow
 
   `S_i' = μ - α β_i S_i I_i - (1 - α) S_i ∑_j β_j p_ij I_j^eff - μ S_i`,
+
   `I_i' = α β_i S_i I_i + (1 - α) S_i ∑_j β_j p_ij I_j^eff - (γ + μ) I_i`,
+
   `R_i' = γ I_i - μ R_i`
 
 (`field`), where `β_i` is the infection rate of city `i`, `γ` the recovery rate and `μ` the
@@ -49,10 +53,12 @@ For admissible parameters (`Parameters.IsAdmissible`: `n > 0`, `P` row-stochasti
   `ℱ_i = α β_i S_i I_i + (1 - α) S_i ∑_j β_j p_ij I_j^eff` and other transfers
   `𝒱_i = (γ + μ) I_i`, whose Jacobians there are
   `F = α diag(β) + (1 - α) P diag(β_j / P_j^eff) Pᵀ diag(n)` and `V = (γ + μ) 1`;
-* `F ≥ 0`, `V` is a nonsingular M-matrix, `F V⁻¹ = (γ + μ)⁻¹ F`, every complex eigenvalue of
-  `F V⁻¹` is real (`n_i F_il = n_l F_li`, so `Matrix.im_eq_zero_of_mem_spectrum_of_weighted_symm`
-  applies), and the `i`-th row sum of `F V⁻¹` is `α R_0^i + (1 - α) ∑_k p_ik R_0^k`, where
-  `R_0^i = β_i / (γ + μ)` is the reproduction number of city `i` in isolation;
+* `F ≥ 0`, `V` is a nonsingular M-matrix, `F V⁻¹ = (γ + μ)⁻¹ F`, `F V⁻¹` is positively
+  symmetrizable (`Matrix.IsPosSymmetrizable`), with the weights `n`, as `n_i F_il = n_l F_li`, so
+  every complex eigenvalue of `F V⁻¹` is real
+  (`Matrix.IsPosSymmetrizable.im_eq_zero_of_mem_spectrum`), and the `i`-th row sum of `F V⁻¹` is
+  `α R_0^i + (1 - α) ∑_k p_ik R_0^k`, where `R_0^i = β_i / (γ + μ)` is the reproduction number of
+  city `i` in isolation;
 * the basic reproduction number `R₀ = ρ(F V⁻¹)` (`NextGenerationMatrix.R0`) lies between the least
   and the largest of these row sums (`Matrix.ofReal_inf'_rowSum_le_spectralRadius`,
   `Matrix.spectralRadius_le_ofReal_sup'_rowSum`), so between `min_i R_0^i` and `max_i R_0^i`;
@@ -61,7 +67,7 @@ For admissible parameters (`Parameters.IsAdmissible`: `n > 0`, `P` row-stochasti
   `d_i = α β_i + (1 - α) p_ii β_i (1 - δ_ic)` plus the matrix
   `(1 - α) (β_c / P_c^eff) u (n ⊙ u)ᵀ` of rank at most one, `u_i = p_ic`; so, with
   `ξ = max_i d_i`, `ξ / (γ + μ) ≤ R₀ ≤ (ξ + (1 - α) (β_c / P_c^eff) ∑_i n_i p_ic²) / (γ + μ)`,
-  by the diagonal entries of `F V⁻¹` (`Matrix.ofReal_le_spectralRadius_of_nonneg`) and by
+  by the diagonal entries of `F V⁻¹` (`Matrix.ofReal_diag_le_spectralRadius_of_nonneg`) and by
   `Matrix.spectralRadius_diagonal_add_smul_vecMulVec_le`.
 
 Lean's convention `x / 0 = 0` applies to `P_j^eff = 0`.
@@ -155,7 +161,9 @@ susceptible, infectious and recovered fractions of the residents of city `i`, th
 side of
 
   `S_i' = μ - a β_i S_i I_i - (1 - a) S_i ∑_j β_j p_ij I_j^eff - μ S_i`,
+
   `I_i' = a β_i S_i I_i + (1 - a) S_i ∑_j β_j p_ij I_j^eff - (γ + μ) I_i`,
+
   `R_i' = γ I_i - μ R_i`,
 
 where `I_j^eff = (∑_k p_kj I_k n_k) / P_j^eff` is the effective daytime prevalence of city `j`
@@ -175,18 +183,17 @@ noncomputable def field (p : Parameters ι) (a : ℝ) (x : ι → Fin 3 → ℝ)
 
 /-- **Solutions of the switched day–night model.** Given times `t k` and values `a k`, the switch
 takes the value `a k` on the interval `[t k, t (k + 1)]`. A curve `x` solves the switched model if
-on each such interval it solves the system `x' = field p (a k) x`, with derivatives within the
-interval, one-sided at its ends. When `t k < t (k + 1) < t (k + 2)`, the derivative at
-`t (k + 1)` within the first of these intervals is a left derivative, given by the value `a k`, and
-within the second a right derivative, given by `a (k + 1)`: the value of the switch at the
-instant `t (k + 1)` plays no role. The source's day–night switch, `1` at night and `0` by day, is
-the case `a k ∈ {0, 1}`.
+on each such interval it is an integral curve (`IsIntegralCurveOn`) of the field `field p (a k)`:
+it solves the system `x' = field p (a k) x`, with derivatives within the interval, one-sided at
+its ends. When `t k < t (k + 1) < t (k + 2)`, the derivative at `t (k + 1)` within the first of
+these intervals is a left derivative, given by the value `a k`, and within the second a right
+derivative, given by `a (k + 1)`: the value of the switch at the instant `t (k + 1)` plays no
+role. The source's day–night switch, `1` at night and `0` by day, takes values `a k ∈ {0, 1}`.
 
 Source: M. S. Aronna and L. M. Moschen, Infect. Dis. Model. 9 (2024) 1198–1222, model (1) and the
 proof of Proposition B.1, with `α` constant on intervals. -/
 def IsSwitchedSolution (p : Parameters ι) (t a : ℕ → ℝ) (x : ℝ → ι → Fin 3 → ℝ) : Prop :=
-  ∀ k, ∀ s ∈ Icc (t k) (t (k + 1)),
-    HasDerivWithinAt x (field p (a k) (x s)) (Icc (t k) (t (k + 1))) s
+  ∀ k, IsIntegralCurveOn x (fun _ => field p (a k)) (Icc (t k) (t (k + 1)))
 
 -- The set `C` of states with nonnegative entries and `S_i + I_i + R_i = 1` in every city.
 def simplex (ι : Type*) : Set (ι → Fin 3 → ℝ) :=
@@ -527,14 +534,19 @@ theorem newInfectionMatrix_mul_inv_nonneg (hp : p.IsAdmissible) {a : ℝ} (ha : 
   rw [newInfectionMatrix_mul_inv hp]
   exact mul_nonneg (inv_nonneg.2 hp.γ_add_μ_pos.le) (newInfectionMatrix_nonneg hp ha i l)
 
--- Every complex eigenvalue of `F V⁻¹` is real: `diag(n) F V⁻¹` is symmetric.
+-- `F V⁻¹` is positively symmetrizable, with the weights `n`: `diag(n) F V⁻¹` is symmetric.
+theorem isPosSymmetrizable_newInfectionMatrix_mul_inv (hp : p.IsAdmissible) (a : ℝ) :
+    Matrix.IsPosSymmetrizable (newInfectionMatrix p a * (transferMatrix p)⁻¹) := by
+  refine isPosSymmetrizable_iff.2 ⟨p.n, hp.n_pos, IsSymm.ext fun i l => ?_⟩
+  rw [diagonal_mul, diagonal_mul, newInfectionMatrix_mul_inv hp]
+  simp only [Matrix.smul_apply, smul_eq_mul]
+  linear_combination (p.γ + p.μ)⁻¹ * n_mul_newInfectionMatrix p a l i
+
+-- Every complex eigenvalue of `F V⁻¹` is real.
 theorem im_eq_zero_of_mem_spectrum (hp : p.IsAdmissible) (a : ℝ) {z : ℂ}
     (hz : z ∈ spectrum ℂ ((newInfectionMatrix p a * (transferMatrix p)⁻¹).map (algebraMap ℝ ℂ))) :
-    z.im = 0 := by
-  refine Matrix.im_eq_zero_of_mem_spectrum_of_weighted_symm hp.n_pos (fun i l => ?_) hz
-  rw [newInfectionMatrix_mul_inv hp]
-  simp only [Matrix.smul_apply, smul_eq_mul]
-  linear_combination (p.γ + p.μ)⁻¹ * n_mul_newInfectionMatrix p a i l
+    z.im = 0 :=
+  (isPosSymmetrizable_newInfectionMatrix_mul_inv hp a).im_eq_zero_of_mem_spectrum hz
 
 omit [DecidableEq ι] in
 -- The reproduction numbers of the isolated cities are nonnegative.
@@ -730,7 +742,7 @@ theorem R0_mem_Icc_of_isMetropolitan [Nonempty ι] (hp : p.IsAdmissible) {a : �
       mul_nonneg (mul_nonneg (inv_nonneg.2 hg.le) hcoef)
         (mul_nonneg (hp.P_nonneg i₀ c) (mul_nonneg (hp.n_pos i₀).le (hp.P_nonneg i₀ c)))
     linarith
-  have hlow := Matrix.ofReal_le_spectralRadius_of_nonneg hK i₀
+  have hlow := Matrix.ofReal_diag_le_spectralRadius_of_nonneg hK i₀
   rw [R0_eq_toReal]
   refine ⟨hdiag.trans ((ENNReal.ofReal_le_iff_le_toReal hne).1 hlow), ?_⟩
   have hnn : 0 ≤ ξ / g + g⁻¹ * coef * ∑ i, p.n i * p.P i c ^ 2 :=
@@ -747,10 +759,11 @@ end Proofs
 
 /-! ### The main theorem -/
 
-/-- **Reproduction-number bounds for the day–night commuting metapopulation SIR model.** Let the
-set `ι` of cities be finite and nonempty, let the parameters `p` satisfy the standing hypotheses
-(`Parameters.IsAdmissible`: populations `n_i > 0`, a row-stochastic commuting matrix `P = (p_ij)`,
-`β_i, γ, μ ≥ 0` and `γ + μ > 0`), and let `α ∈ [0, 1]` be the fraction of time spent at home.
+/-- **Invariance, next-generation matrix and reproduction-number bounds of the day–night commuting
+metapopulation SIR model.** Let the set `ι` of cities be finite and nonempty, let the parameters
+`p` satisfy the standing hypotheses (`Parameters.IsAdmissible`: populations `n_i > 0`, a
+row-stochastic commuting matrix `P = (p_ij)`, `β_i, γ, μ ≥ 0` and `γ + μ > 0`), and let
+`α ∈ [0, 1]` be the fraction of time spent at home.
 Write `P_j^eff = ∑_k p_kj n_k` and `I_j^eff = (∑_k p_kj I_k n_k) / P_j^eff` for the effective
 daytime population and prevalence of city `j` (with `x / 0 = 0`), `R_0^i = β_i / (γ + μ)` for the
 reproduction number of city `i` in isolation, `C` for the set of states whose entries are
@@ -770,7 +783,9 @@ write `ℱ_i(S, I) = α β_i S_i I_i + (1 - α) S_i ∑_j β_j p_ij I_j^eff` for
 4. `F` is the derivative of `I ↦ ℱ(1, I)` at `I = 0`, and `V` that of `𝒱`;
 5. `F` is entrywise nonnegative and `V` is a nonsingular M-matrix;
 6. `F V⁻¹ = (γ + μ)⁻¹ F`;
-7. every complex eigenvalue of `F V⁻¹` is real;
+7. `F V⁻¹` is positively symmetrizable (`Matrix.IsPosSymmetrizable`: some `w` with positive
+   entries has `w_i (F V⁻¹)_il = w_l (F V⁻¹)_li` for all `i` and `l`), and every complex eigenvalue
+   of `F V⁻¹` is real;
 8. the `i`-th row sum of `F V⁻¹` is `α R_0^i + (1 - α) ∑_k p_ik R_0^k`;
 9. `min_i [α R_0^i + (1 - α) ∑_k p_ik R_0^k] ≤ R₀ ≤ max_i [α R_0^i + (1 - α) ∑_k p_ik R_0^k]`;
 10. `min_i R_0^i ≤ R₀ ≤ max_i R_0^i`;
@@ -799,6 +814,7 @@ theorem reproduction_number_bounds [DecidableEq ι] [Nonempty ι] {p : Parameter
         (LinearMap.toContinuousLinearMap (Matrix.toLin' (transferMatrix p))) 0 ∧
       (∀ i l, 0 ≤ newInfectionMatrix p α i l) ∧ (transferMatrix p).IsNonsingularMMatrix ∧
       newInfectionMatrix p α * (transferMatrix p)⁻¹ = (p.γ + p.μ)⁻¹ • newInfectionMatrix p α ∧
+      Matrix.IsPosSymmetrizable (newInfectionMatrix p α * (transferMatrix p)⁻¹) ∧
       (∀ z ∈ spectrum ℂ ((newInfectionMatrix p α * (transferMatrix p)⁻¹).map (algebraMap ℝ ℂ)),
         z.im = 0) ∧
       (∀ i, ∑ l, (newInfectionMatrix p α * (transferMatrix p)⁻¹) i l =
@@ -828,7 +844,8 @@ theorem reproduction_number_bounds [DecidableEq ι] [Nonempty ι] {p : Parameter
   refine ⟨fun t a x ht ha hx h₀ k => mapsTo_simplex hp ht ha hx h₀ k, field_dfe p,
     field_infected p, hasFDerivAt_newInfections p α, hasFDerivAt_transfers p,
     newInfectionMatrix_nonneg hp hα, isNonsingularMMatrix_smul_one hp.γ_add_μ_pos,
-    newInfectionMatrix_mul_inv hp α, fun z hz => im_eq_zero_of_mem_spectrum hp α hz,
+    newInfectionMatrix_mul_inv hp α, isPosSymmetrizable_newInfectionMatrix_mul_inv hp α,
+    fun z hz => im_eq_zero_of_mem_spectrum hp α hz,
     sum_newInfectionMatrix_mul_inv hp α, h9, h10, h11, h12, fun c hc => ?_⟩
   obtain ⟨h13, h14⟩ := R0_mem_Icc_of_isMetropolitan hp hα hc
   exact ⟨newInfectionMatrix_eq_of_isMetropolitan hp hc α, h13, h14⟩
