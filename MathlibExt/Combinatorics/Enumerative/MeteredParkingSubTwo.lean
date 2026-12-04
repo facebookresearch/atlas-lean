@@ -31,10 +31,11 @@ import MathlibExt.Combinatorics.Enumerative.PollakPartialParkingFunctions
 
 For `2 < m ≤ n + 1`, a preference word `f : Fin m → Fin n` succeeds under the `(m - 2)`-metered
 parking scheme precisely when its middle subword `w = (f 1, ..., f (m - 2))` admits a parking
-shuffle parameter `k`, its low subword below `k` admits a nested shuffle parameter `j`, and the
-endpoints `f 0` and `f (m - 1)` satisfy the two-regime condition of Daugherty, Harris, Klein, and
-McClinton (Theorem 4). Summing the valid endpoint pairs over the shuffle decompositions of `w` and
-its low subword yields the closed formula for `meteredParkingCount (m - 2) m n` (Theorem 5).
+shuffle parameter `k`, a nested parameter `j` is chosen by cases (`j = 0` when `m = n + 1`, and a
+nested shuffle parameter `j` for the low subword below `k` when `m ≤ n`), and the endpoints `f 0`
+and `f (m - 1)` satisfy the two-regime condition of Daugherty, Harris, Klein, and McClinton
+(Theorem 4). Summing the valid endpoint pairs over these shuffle decompositions yields the closed
+formula for `meteredParkingCount (m - 2) m n` (Theorem 5).
 
 ## References
 
@@ -161,7 +162,7 @@ private theorem sub_two_high_occupied {r n k : ℕ} {w : Fin (r + 1) → Fin n}
   obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hs
   exact ⟨i, hi⟩
 
--- In the `f 0 < j` regime with `m ≤ n`, no car parks in spot `k - 1`.
+-- In the `f 0 < j` regime with `m ≤ n`, none of the first `m - 1` cars parks in spot `k - 1`.
 private theorem sub_two_k_sub_one_not_mem {r n k j : ℕ} (hmn : r + 3 ≤ n)
     (hjIcc : j ∈ Finset.Icc 1 (k - 1)) (g : Fin (r + 2) → Fin n) (w : Fin (r + 1) → Fin n)
     (hw : ∀ i, (g i.succ : ℕ) = (w i : ℕ)) (hsh : IsParkingShuffle (r + 1) n k w)
