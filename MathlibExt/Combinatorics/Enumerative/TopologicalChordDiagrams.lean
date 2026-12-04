@@ -13,6 +13,7 @@ public import Mathlib.Data.Nat.Choose.Central
 public import Mathlib.Logic.Equiv.Fin.Rotate
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.LinearChordBubbles
+public import MathlibExt.Combinatorics.Enumerative.PartitionGenus
 public import MathlibExt.Combinatorics.Enumerative.Stirling
 
 /-!
@@ -35,11 +36,23 @@ and `HarerZagier.chordFormula g` the Harer–Zagier form
 The closed form of `𝐂_g` and the integrality of `κ_g(n)` are stated in
 `WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted`.
 
+A partial chord diagram is also a set partition of `{0, …, n - 1}` into blocks of size at most
+`2`, the cycles of `σ`, so `MathlibExt.Combinatorics.Enumerative.PartitionGenus` applies to it.
+`PartialChordDiagram.genus_eq_setPartitionGenus` proves `σ.genus = setPartitionGenus σ.1`, and
+`HarerZagier.chordCount_eq_partitionGenusCount` proves
+`chordCount g m = partitionGenusCount (2 * m) (Multiset.replicate m 2) g`. The definitions here
+are kept as separate decidable definitions for computation: the tests evaluate `genus` and
+`chordCount` by `decide`, and the two theorems transfer results between them and the
+`PartitionGenus` definitions.
+
 ## Main results
 
 * `PartialChordDiagram.arcCount_le`: a diagram on `n` vertices has at most `n` chords.
 * `PartialChordDiagram.boundaryCount_eq_cycleQuotientCount`: the boundary count is the number of
   cycles of `γ ∘ σ`, fixed points included.
+* `PartialChordDiagram.genus_eq_setPartitionGenus` and
+  `HarerZagier.chordCount_eq_partitionGenusCount`: the genus and `c_g(m)` agree with
+  `MetaMathlibExt.setPartitionGenus` and `MetaMathlibExt.partitionGenusCount`.
 * `HarerZagier.kappa_eq_zero_of_lt`, `HarerZagier.kappa_eq_zero_of_le`,
   `HarerZagier.kappa_nonneg` and `HarerZagier.kappa_pos`: `κ_g(n)` is `0` for `n < 2g` and for
   `n ≥ 3g`, is nonnegative, and is positive for `g ≥ 1` and `2g ≤ n < 3g`.
@@ -50,6 +63,8 @@ The closed form of `𝐂_g` and the integrality of `κ_g(n)` are stated in
   (2016), Section 2 and Theorems 2 and 3.
 * J. Harer and D. Zagier, *The Euler characteristic of the moduli space of curves*,
   Invent. Math. 85 (1986).
+* R. Coquereaux and J.-B. Zuber, *Counting partitions by genus: a compendium of results*,
+  Journal of Integer Sequences 27 (2024), Article 24.2.6, Section 2.4.
 -/
 
 @[expose] public section
@@ -66,6 +81,30 @@ numbers them `1, …, n`.
 Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
 arXiv:1606.06956 (2016), Section 2 (diagrams). -/
 abbrev PartialChordDiagram (n : ℕ) : Type := {σ : Equiv.Perm (Fin n) // σ * σ = 1}
+
+-- Two points in one cycle of an involution are equal or swapped by it.
+private theorem sameCycle_of_mul_self {n : ℕ} {τ : Equiv.Perm (Fin n)} (hτ : τ * τ = 1)
+    {x y : Fin n} (h : τ.SameCycle x y) : y = x ∨ y = τ x := by
+  obtain ⟨k, rfl⟩ := h.exists_nat_pow_eq
+  have h2 : τ ^ 2 = 1 := by rw [sq]; exact hτ
+  obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' k
+  · left
+    rw [pow_mul, h2, one_pow, Equiv.Perm.one_apply]
+  · right
+    rw [pow_succ, pow_mul, h2, one_pow, one_mul]
+
+-- An involution is an increasing-cycle permutation: its cycles have at most two points.
+private theorem isIncreasingCyclePerm_of_mul_self {n : ℕ} {τ : Equiv.Perm (Fin n)}
+    (hτ : τ * τ = 1) : IsIncreasingCyclePerm τ := by
+  intro x y hx hxy
+  rcases sameCycle_of_mul_self hτ hxy with rfl | rfl
+  · exact hx
+  · exact le_rfl
+
+private theorem card_parts_eq_cycleQuotientCount {n : ℕ} (π : Equiv.Perm (Fin n)) :
+    π.partition.parts.card = cycleQuotientCount π := by
+  simp only [cycleQuotientCount_eq, Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType,
+    Equiv.Perm.parts_partition, Multiset.card_add, Multiset.card_replicate]
 
 namespace PartialChordDiagram
 
@@ -157,6 +196,47 @@ theorem boundaryCount_eq_cycleQuotientCount (σ : PartialChordDiagram n) :
   rw [boundaryCount, ← card_least_eq_cycleQuotientCount]
   simp_rw [forall_pow_le_iff]
 
+/-- **The genus of a partial chord diagram is its genus as a set partition**: for every partial
+chord diagram `σ`, `σ.genus = MetaMathlibExt.setPartitionGenus σ.1`, the genus of the involution
+`σ` read as the set partition whose blocks are its cycles (its chords and unpaired vertices).
+With `a = σ.arcCount` the involution has `n - a` cycles and `σ⁻¹ = σ`, so both sides are
+`(a + 1 - σ.boundaryCount) / 2`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2 (the genus of a diagram); R. Coquereaux and J.-B. Zuber,
+*Counting partitions by genus: a compendium of results*, Journal of Integer Sequences 27 (2024),
+Article 24.2.6, Section 2.4 (the genus of a set partition). -/
+theorem genus_eq_setPartitionGenus (σ : PartialChordDiagram n) :
+    σ.genus = setPartitionGenus σ.1 := by
+  have hσσ (i : Fin n) : σ.1 (σ.1 i) = i := by
+    rw [← Equiv.Perm.mul_apply, σ.2, Equiv.Perm.one_apply]
+  have hleast : σ.1.partition.parts.card = #{i | i ≤ σ.1 i} := by
+    rw [card_parts_eq_cycleQuotientCount, ← card_least_eq_cycleQuotientCount]
+    congr 1
+    refine filter_congr fun i _ => ⟨fun h => h (σ.1 i) (Equiv.Perm.SameCycle.refl _ i).apply_right,
+      fun h j hj => ?_⟩
+    rcases sameCycle_of_mul_self σ.2 hj with rfl | rfl
+    · exact le_rfl
+    · exact h
+  have hswap : #{i | σ.1 i < i} = σ.arcCount := by
+    unfold arcCount
+    refine card_nbij' σ.1 σ.1 (fun i hi => ?_) (fun i hi => ?_) (fun i _ => hσσ i)
+      (fun i _ => hσσ i)
+    · simp only [mem_coe, mem_filter, mem_univ, true_and] at hi ⊢
+      rw [hσσ]
+      exact hi
+    · simp only [mem_coe, mem_filter, mem_univ, true_and] at hi ⊢
+      rw [hσσ]
+      exact hi
+  have hsplit := card_filter_add_card_filter_not (s := (univ : Finset (Fin n)))
+    fun i => i ≤ σ.1 i
+  simp only [not_le, card_univ, Fintype.card_fin] at hsplit
+  have hb : (finRotate n * σ.1⁻¹).partition.parts.card = σ.boundaryCount := by
+    rw [inv_eq_of_mul_eq_one_right σ.2, card_parts_eq_cycleQuotientCount]
+    exact (boundaryCount_eq_cycleQuotientCount σ).symm
+  rw [genus, setPartitionGenus, hleast, hb, ← hswap]
+  omega
+
 end PartialChordDiagram
 
 namespace HarerZagier
@@ -170,6 +250,69 @@ arXiv:1606.06956 (2016), Section 2 (the numbers `c_g(n)`). -/
 def chordCount (g m : ℕ) : ℕ :=
   (univ.filter fun σ : PartialChordDiagram (2 * m) =>
     IsLinearChordDiagram m σ.1 ∧ σ.genus = g).card
+
+-- A permutation of `Fin (2 * m)` is a linear chord diagram exactly when its cycle type is `m`
+-- copies of `2`.
+open Equiv.Perm in
+private theorem isLinearChordDiagram_iff_cycleType {m : ℕ} (π : Equiv.Perm (Fin (2 * m))) :
+    IsLinearChordDiagram m π ↔ π.cycleType = Multiset.replicate m 2 := by
+  have hsum := π.sum_cycleType
+  constructor
+  · intro h
+    have hs : π.support = univ := eq_univ_of_forall fun i => mem_support.mpr (h i).1
+    have hpow : π ^ 2 = 1 := Equiv.ext fun i => (h i).2
+    have htype := cycleType_of_pow_prime_eq_one hpow
+    rw [htype, hs] at hsum
+    simp at hsum
+    rwa [show π.cycleType.card = m by omega] at htype
+  · intro h
+    have hpow : π ^ 2 = 1 := pow_prime_eq_one_iff.mpr fun c hc =>
+      Multiset.eq_of_mem_replicate (h ▸ hc)
+    have hs : π.support = univ := by
+      apply eq_univ_of_card
+      simp [← hsum, h, mul_comm]
+    intro i
+    exact ⟨mem_support.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
+
+-- The same condition read on the set partition of the cycles: `m` blocks of size `2`.
+private theorem isLinearChordDiagram_iff_parts {m : ℕ} (π : Equiv.Perm (Fin (2 * m))) :
+    IsLinearChordDiagram m π ↔ π.partition.parts = Multiset.replicate m 2 := by
+  rw [isLinearChordDiagram_iff_cycleType]
+  constructor
+  · intro h
+    have hs : #π.support = 2 * m := by
+      rw [← Equiv.Perm.sum_cycleType, h, Multiset.sum_replicate, smul_eq_mul, mul_comm]
+    rw [Equiv.Perm.parts_partition, h, hs, Fintype.card_fin, Nat.sub_self,
+      Multiset.replicate_zero, add_zero]
+  · intro h
+    rw [← Equiv.Perm.filter_parts_partition_eq_cycleType, h]
+    exact Multiset.filter_eq_self.mpr fun a ha => (Multiset.eq_of_mem_replicate ha).ge
+
+/-- **`c_g(m)` counts set partitions into blocks of size `2` by genus**: for all `g` and `m`,
+`chordCount g m = MetaMathlibExt.partitionGenusCount (2 * m) (Multiset.replicate m 2) g`. A linear
+chord diagram on `2m` vertices is the set partition of `{0, …, 2m - 1}` into its `m` chords,
+encoded by the increasing-cycle permutation whose cycles are the chords (the involution itself),
+and by `PartialChordDiagram.genus_eq_setPartitionGenus` the two genera agree.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2 (the numbers `c_g(n)`); R. Coquereaux and J.-B. Zuber,
+*Counting partitions by genus: a compendium of results*, Journal of Integer Sequences 27 (2024),
+Article 24.2.6, Section 2.4 (the numbers `C_{n,[α]}^{(g)}`). -/
+theorem chordCount_eq_partitionGenusCount (g m : ℕ) :
+    chordCount g m = partitionGenusCount (2 * m) (Multiset.replicate m 2) g := by
+  unfold chordCount partitionGenusCount
+  refine card_bij (fun σ _ => σ.1) (fun σ hσ => ?_) (fun σ _ τ _ h => Subtype.ext h)
+    (fun τ hτ => ?_)
+  · simp only [mem_filter, mem_univ, true_and] at hσ ⊢
+    exact ⟨isIncreasingCyclePerm_of_mul_self σ.2, (isLinearChordDiagram_iff_parts σ.1).mp hσ.1,
+      σ.genus_eq_setPartitionGenus.symm.trans hσ.2⟩
+  · simp only [mem_filter, mem_univ, true_and] at hτ
+    have hD := (isLinearChordDiagram_iff_parts τ).mpr hτ.2.1
+    have hττ : τ * τ = 1 := Equiv.ext fun i => by
+      rw [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, (hD i).2]
+    refine ⟨⟨τ, hττ⟩, ?_, rfl⟩
+    simp only [mem_filter, mem_univ, true_and]
+    exact ⟨hD, (PartialChordDiagram.genus_eq_setPartitionGenus ⟨τ, hττ⟩).trans hτ.2.2⟩
 
 /-- **Chord-diagram generating function `𝐂_g(x)`** (Li–Reidys 2016, Section 2):
 `∑_m c_g(m) xᵐ`.

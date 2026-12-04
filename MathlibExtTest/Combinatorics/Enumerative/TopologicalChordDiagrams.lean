@@ -18,8 +18,9 @@ Concrete positive and negative checks of every definition in
 `MathlibExt.Combinatorics.Enumerative.TopologicalChordDiagrams`: the crossing diagram
 `(0, 2), (1, 3)` of genus `1`, the nested diagram `(0, 3), (1, 2)` of genus `0`, diagrams on `3`
 vertices with one chord or none, the boundary count against `MetaMathlibExt.cycleQuotientCount`,
-the counts `c_g(m)` and their series, `κ_g(n)` for `g ≤ 3`, the central binomial series and the
-Harer–Zagier series.
+the genus against `MetaMathlibExt.setPartitionGenus`, the counts `c_g(m)` against
+`MetaMathlibExt.partitionGenusCount` and their series, `κ_g(n)` for `g ≤ 3`, the central binomial
+series and the Harer–Zagier series.
 -/
 
 @[expose] public section
@@ -79,6 +80,17 @@ example : single.genus = 0 := by decide
 example : empty3.genus = 0 := by decide
 example : crossing.genus ≠ 0 := by decide
 
+example : setPartitionGenus crossing.1 = 1 := by
+  rw [← PartialChordDiagram.genus_eq_setPartitionGenus]
+  decide
+
+example : setPartitionGenus nested.1 = 0 := by
+  rw [← PartialChordDiagram.genus_eq_setPartitionGenus]
+  decide
+
+example : empty3.genus = 0 :=
+  (PartialChordDiagram.genus_eq_setPartitionGenus empty3).trans (setPartitionGenus_one 3)
+
 /-! ### Counts of linear chord diagrams and their series -/
 
 example : chordCount 1 2 = 1 := by decide +kernel
@@ -86,6 +98,14 @@ example : chordCount 0 2 = 2 := by decide +kernel
 example : chordCount 0 1 = 1 := by decide +kernel
 example : chordCount 1 1 = 0 := by decide +kernel
 example : chordCount 0 0 = 1 := by decide +kernel
+
+example : partitionGenusCount (2 * 2) (Multiset.replicate 2 2) 1 = 1 := by
+  rw [← chordCount_eq_partitionGenusCount]
+  decide +kernel
+
+example : partitionGenusCount (2 * 2) (Multiset.replicate 2 2) 0 = 2 := by
+  rw [← chordCount_eq_partitionGenusCount]
+  decide +kernel
 
 example : PowerSeries.coeff 2 (chordSeries 0) = 2 := by
   rw [chordSeries, PowerSeries.coeff_mk]

@@ -25,10 +25,10 @@ import Mathlib.Tactic.Ring
 Concrete positive and negative checks of every definition in
 `Domains.Biology.ComputationalBiology.TopologicalRNAStructures`: the arc-length and stack-length
 conditions and shapes on diagrams with `3`, `4` and `8` nucleotides (the crossing diagram
-`(0, 2), (1, 3)`, the nested stack `(0, 3), (1, 2)`, a diagram with a stack of two crossing
-arcs), the counts `d_g(n, l)` and `s_g(m)`, the polynomials `𝐀`, `𝐁` and the discriminant for
-several `(λ, r)`, the substitution arguments, the shape polynomial, the coefficient and value
-maps, the singularity `ρ` for `(λ, r) = (1, 1)` and `(2, 1)`, the constants `μ = 1/3` and
+`(0, 2), (1, 3)`, the nested stack `(0, 3), (1, 2)`, a diagram with a stack of two arcs enclosing
+two crossing arcs), the counts `d_g(n, l)` and `s_g(m)`, the polynomials `𝐀`, `𝐁` and the
+discriminant for several `(λ, r)`, the substitution arguments, the shape polynomial, the coefficient
+and value maps, the singularity `ρ` for `(λ, r) = (1, 1)` and `(2, 1)`, the constants `μ = 1/3` and
 `σ² = 1/18` for `λ = r = 1`, and the distribution function of the normalized number of arcs.
 -/
 

@@ -37,10 +37,10 @@ have length at least `r`. Here:
 * `polyA`, `polyB` and `discriminant` are the polynomials `𝐀 = 1 - x²y + (x²y)^r`,
   `𝐁 = (1 - x)𝐀 + (x²y)^r ∑_{i=0}^{λ-2} xⁱ` and `𝐁² - 4(x²y)^r 𝐀`, and `shapeArgument` and
   `chordArgument` are the two substitution arguments of the shape decomposition;
-* `rho`, `theta`, `arcMean` and `arcVariance` are the dominant singularity `ρ(y)`,
-  `θ(s) = ρ(eˢ)` and the constants `μ`, `σ²` of the central limit theorem, and `coeffAt`,
-  `genFunValue` and `normalizedArcCDF` evaluate `[xⁿ] 𝐃_g(x, y)`, `𝐃_g(x, y)` and the
-  distribution function of the normalized number of arcs.
+* `rho`, `theta`, `arcMean` and `arcVariance` are the least positive root `ρ(y)` of the
+  discriminant (the source's dominant singularity), `θ(s) = ρ(eˢ)` and the constants `μ`, `σ²` of
+  the central limit theorem, and `coeffAt`, `genFunValue` and `normalizedArcCDF` evaluate
+  `[xⁿ] 𝐃_g(x, y)`, `𝐃_g(x, y)` and the distribution function of the normalized number of arcs.
 
 The chord-diagram series `𝐂_g` and its Harer–Zagier form are
 `MetaMathlibExt.HarerZagier.chordSeries` and `MetaMathlibExt.HarerZagier.chordFormula`. The
