@@ -196,12 +196,22 @@ example (D : E 2 → ℝ) (ρ T : ℝ) (hT : 0 < T) (R : ℝ → E 2 → ℝ) :
 example : LogEntropyFinite (ball (0 : E 2) 1) (fun _ => 1 / 2) := by
   have : IsFiniteMeasure (volume.restrict (ball (0 : E 2) 1)) :=
     isFiniteMeasure_restrict.2 (volume_ball_ne_top 2)
-  exact ⟨ae_of_all _ fun _ => by norm_num, integrable_const _⟩
+  exact ⟨aestronglyMeasurable_const, ae_of_all _ fun _ => by norm_num, integrable_const _⟩
+
+/-- Data of finite log-entropy is admissible `L²` data: the condition includes measurability, so
+`u₀ ∈ L²(Ω)` follows from `0 < u₀ < 1` on a domain of finite measure. -/
+example (v : E 2 → ℝ) (hv : LogEntropyFinite (ball (0 : E 2) 1) v) :
+    MemLp v 2 (volume.restrict (ball (0 : E 2) 1)) := by
+  have : IsFiniteMeasure (volume.restrict (ball (0 : E 2) 1)) :=
+    isFiniteMeasure_restrict.2 (volume_ball_ne_top 2)
+  refine MemLp.of_bound hv.1 1 (hv.2.1.mono fun x hx => ?_)
+  rw [Real.norm_eq_abs, abs_of_pos hx.1]
+  exact hx.2.le
 
 /-- Data vanishing on a set of positive measure has infinite log-entropy (`|ln 0| = ∞`), even
 though Lean's `Real.log 0 = 0`. -/
 example : ¬ LogEntropyFinite (ball (0 : E 2) 1) (fun _ => 0) := by
-  rintro ⟨h, -⟩
+  rintro ⟨-, h, -⟩
   have h0 : ∀ᵐ x ∂(volume.restrict (ball (0 : E 2) 1)), False := h.mono fun x hx => lt_irrefl _ hx.1
   rw [Filter.eventually_false_iff_eq_bot, ae_eq_bot, Measure.restrict_eq_zero] at h0
   exact volume_ball_ne_zero 2 h0
