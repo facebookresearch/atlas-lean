@@ -47,10 +47,10 @@ imposed as the source's proofs of its Theorems 2.1 and 2.2 impose them:
   on `[0, T] × [0, ∞)`, its strip function (the source's `u_{1+3k}, u_{2+3k}, u_{3+3k}` of
   (4.47)). The strip function of strip `0` has inflow `(S_b, I_b, R_b)`; that of strip `j + 1` has
   as inflow the jump applied to the value of the strip function of strip `j` at the vaccination
-  age `ā_{j+1}` (the source's (4.50)). For increasing positive vaccination ages, the values of
-  `(S, I, R)` at `ā_{j+1}` are the jump applied to their limits along the characteristic that
-  reaches `ā_{j+1}` from below (`IsAgeTargetedSolution.jump_at_age`). The force of infection is
-  that of the whole density `I`;
+  age `ā_{j+1}` (the source's (4.50)). For increasing positive vaccination ages and every time
+  `0 < t ≤ T`, the values of `(S, I, R)` at `ā_{j+1}` are the jump applied to their limits along
+  the characteristic that reaches `ā_{j+1}` from below (`IsAgeTargetedSolution.jump_at_age`). The
+  force of infection is that of the whole density `I`;
 * for the time-targeted policy, set `t̄₀ = 0`. On each slab `[t̄_k, t̄_{k+1})` (the last one
   `[t̄_N, T]`), the solution is the time-shifted density of a solution on
   `[0, t̄_{k+1} - t̄_k] × [0, ∞)` (on `[0, T - t̄_N] × [0, ∞)` for the last), its slab function,
