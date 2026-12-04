@@ -49,16 +49,20 @@ contiguous substring of `y`. `pre_k(S)` and `suf_k(S)` are `S.take k` and
 * `eq_of_isMaximalUnitig_of_not_infix` (derived): if `G_basic(sp_k(X))` has no circular unitig, two
   maximal unitigs whose spellings are not substrings of `X` are equal.
 * `kmers_getElem?_add`, `kmers_getElem?_sub` (Lemma A.1), `enters_through_ends` and
-  `two_le_length_of_isUnsafe` (Lemma A.2 (iv) and (i)): the walk `kmers k S` of a string follows a
-  unitig it meets, so it enters or leaves the unitig only through its own first or last `k`-mer.
+  `two_le_length_of_isUnsafe` (Lemma A.2 (iv) and (i)): the walk `kmers k S` of a string whose
+  `k`-mers are vertices follows a unitig `w` it meets, so if `S` shares a `k`-mer with `w` but
+  `spell w` is not a substring of `S`, then `pre_k(S) = xᵢ` for some `1 ≤ i ≤ m` or
+  `suf_k(S) = xⱼ` for some `j ≤ m - 1`; an unsafe unitig has at least two vertices.
 
 ## Implementation notes
 
 * The source works over the alphabet `{A, C, G, T}`; here any alphabet with decidable equality
   will do. The results assume `1 ≤ k`.
-* The source's corollary also says that the condition of Corollary 1 holds for at most one unitig;
-  `eq_of_isMaximalUnitig_of_not_infix` states this (derived) for maximal unitigs of a graph with no
-  circular unitig.
+* The source's corollary also says that the condition of Corollary 1 holds for at most one unitig.
+  As stated this fails: `G_basic(sp_2(ACGAC))` is one circular unitig, and its unitigs
+  `CG → GA → AC → CG` and `GA → AC → CG → GA` both spell strings that are not substrings of `ACGAC`
+  (see the tests). `eq_of_isMaximalUnitig_of_not_infix` states the claim (derived) for maximal
+  unitigs of a graph with no circular unitig.
 * The genomic mechanism the source describes (a repeat whose copy boundaries are not sequenced)
   and its remedies are not formalized.
 
@@ -525,8 +529,9 @@ doi:10.1101/gr.276601.122, Methods (Preliminaries: Strings; Safety of unitigs). 
 def kmerSet (k : ℕ) (𝒮 : Finset (List α)) : Finset (List α) :=
   𝒮.biUnion fun S => (kmers k S).toFinset
 
-/-- **Number of occurrences.** `occ y x` is `occ_y(x)`, the number of positions `i` with `x = y[i, i
-+ |x|)`, overlapping occurrences counted: the number of entries of `kmers |x| y` equal to `x`.
+/-- **Number of occurrences.** `occ y x` is `occ_y(x)`, the number of positions `i` with
+`x = y[i, i + |x|)`, overlapping occurrences counted: the number of entries of `kmers |x| y` equal
+to `x`.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
@@ -536,7 +541,10 @@ def occ (y x : List α) : ℕ := (kmers x.length y).count x
 /-- **Periodic cycle.** A walk `w = (x₀, …, xₙ)` is a simple periodic cycle when for some `i` with
 `0 < i ≤ n - 1` the vertices `x₀, …, x_{i-1}` are pairwise distinct and `x_j = x_{j mod i}` for
 every `j ≤ n`: the walk goes around the simple cycle `(x₀, …, x_i)`, `x_i = x₀`, and keeps on
-looping around it, the last round possibly partial.
+looping around it, the last round possibly partial. The source's formal clause takes
+`0 ≤ i ≤ n - 1` and asks that `x_{i+1}, …, x_n` repeat `x₀, …, x_i`; it is read here with the cycle
+closing at `x_i = x₀`, so a walk that goes once around a cycle (`x_n = x₀`) is no periodic cycle and
+can be a circular unitig, the kind that the source's Theorem 2 rules out by hypothesis.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
@@ -1132,8 +1140,8 @@ overlap in at least `k - 1` positions, `s₁ + (k - 1) ≤ r₂`.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
-doi:10.1101/gr.276601.122, Methods (Safety of unitigs: consecutive intervals overlap by at least `k
-- 1`). -/
+doi:10.1101/gr.276601.122, Methods (Safety of unitigs: consecutive intervals overlap by at least
+`k - 1`). -/
 def ReadLink (k : ℕ) (r s : ℕ × ℕ) : Prop :=
   r.1 ≤ s.1 ∧ r.2 ≤ s.2 ∧ s.1 + (k - 1) ≤ r.2
 

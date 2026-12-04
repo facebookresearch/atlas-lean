@@ -232,6 +232,13 @@ example : ¬UnsafeCase 2 ([[2, 0], [0, 1]] : List (List (Fin 4))) [2, 0, 1] := b
 example : UnsafeCase 2 ([[2, 1], [1, 0]] : List (List (Fin 4))) [1, 0, 0, 0] := by
   decide
 
+-- Case 3 counts the occurrences of the last `k`-mer `AC` of `AACAC` (twice), not of its first
+-- `AA`: the unitig `AC → CA` of `G_basic(sp_2(AACAC))` is safe and in none of the cases.
+example : IsUnitig (kmerSet 2 {[0, 0, 1, 0, 1]}) [[0, 1], [1, 0]] ∧
+    ¬IsUnsafe {[0, 0, 1, 0, 1]} [[0, 1], [1, 0]] ∧
+    ¬UnsafeCase 2 ([[0, 1], [1, 0]] : List (List (Fin 4))) [0, 0, 1, 0, 1] := by
+  decide
+
 -- Case 4 needs exactly two occurrences: `GG` occurs three times in `GGGGAAA`, and `AA` three
 -- times in `GGGAAAA`.
 example : ¬UnsafeCase 2 ([[2, 2], [2, 2], [0, 0], [0, 0]] : List (List (Fin 4)))
@@ -249,6 +256,14 @@ example : UnsafeCase 2 ([[2, 0], [0, 2], [2, 0]] : List (List (Fin 4))) [0, 2, 0
 
 example : IsUnitig (kmerSet 2 {[0, 2, 0, 2]}) [[2, 0], [0, 2], [2, 0]] ∧
     IsUnsafe {[0, 2, 0, 2]} [[2, 0], [0, 2], [2, 0]] := by
+  decide
+
+-- Case 4 with `i < j`: `ACGACG` starts at `x₁ = AC` and ends at `x₂ = CG`, twice each; the unitig
+-- `GA → AC → CG → GA` of `G_basic(sp_2(ACGACG))` spells `GACGA`.
+example : UnsafeCase 2 ([[2, 0], [0, 1], [1, 2], [2, 0]] : List (List (Fin 4)))
+      [0, 1, 2, 0, 1, 2] ∧
+    IsUnitig (kmerSet 2 {[0, 1, 2, 0, 1, 2]}) [[2, 0], [0, 1], [1, 2], [2, 0]] ∧
+    IsUnsafe {[0, 1, 2, 0, 1, 2]} [[2, 0], [0, 1], [1, 2], [2, 0]] := by
   decide
 
 
