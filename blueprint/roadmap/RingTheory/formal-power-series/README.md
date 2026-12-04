@@ -26,3 +26,4 @@ Rings of formal power series in one or several variables and Hahn series, with f
 - [Marked deformation of a finite-height formal group](lubin-tate-deformation.md)
 
 - [Formal group cocycles](formal-group-cocycles/README.md)
+- [Weierstrass preparation and division](weierstrass-preparation-and-division/README.md)

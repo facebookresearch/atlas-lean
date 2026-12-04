@@ -9,3 +9,4 @@ Projective-space cohomology, the dual-line Thom and circle-cofiber calculations,
 - [A regular leading coefficient gives a regular power series](regular-leading-coefficient-power-series.md)
 - [The distinguished p-series coefficient quotient](p-series-distinguished-coefficient-quotient.md)
 - [The actual cyclic E-cochain Gysin computation](cyclic-cochain-gysin-computation.md)
+- [The Morava coefficient ring has regular p](morava-coefficient-p-regularity.md)

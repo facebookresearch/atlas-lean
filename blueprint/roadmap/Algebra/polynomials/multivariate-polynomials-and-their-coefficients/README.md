@@ -1,4 +1,4 @@
-# Multivariate polynomials and their coefficients
+# Multivariate polynomials, power series and coefficients
 
 - [A finite quotient of a two-variable integer polynomial ring](a-finite-quotient-of-a-two-variable-integer-poly/README.md)
 - [Partial derivatives of homogeneous polynomials](partial-derivatives-of-homogeneous-polynomials/README.md)
@@ -14,3 +14,4 @@
 - [Irreducibility over the algebraic closure persists under generic specialization](exists-ne-zero-and-forall-irreducible-ma.md)
 - [Polynomial expansion is finite and flat of rank a power](finite-and-flat-and-finrank-expand-eq-po.md)
 - [Rigidity of a binary rational polynomial under a dilation](exists-eq-c-mul-x-add-x-pow-of-total-deg.md)
+- [Multivariable formal power series and scalar multiplication](multivariable-power-series/README.md)

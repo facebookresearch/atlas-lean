@@ -4,16 +4,16 @@ For the universal deformation coefficient ring R=E0 and its formal group F of re
 
 ## Proof sketch
 
-The coefficient ring is complete Noetherian local. The finite-height residue series is a unit times x^(p^n). Weierstrass preparation makes [p]_F a unit times a monic degree-p^n polynomial with lower coefficients in the maximalideal, and division gives the displayed unique remainder basis. The same finite-free kernel computation appears in Strickland’s actual map-of-formal-groups proof. Its scheme convention uses complete Noetherian bases; here that hypothesis is satisfied by E0, not silently generalized to all complete bases.
+The Lubin–Tate coefficient ring is complete Noetherian local, and the finite-height residue $p$-series has order $p^n$ with a unit leading coefficient. Apply the complete-local Weierstrass quotient monomial-basis theorem to $[p]_F$. It identifies the quotient with a monic degree-$p^n$ polynomial quotient and transports the basis $1,x,\ldots,x^{p^n-1}$. The supplied algebraic theorem requires adic completeness and nonzero residue, and preserves the residue leading unit. No coordinate normalization to $x^{p^n}$ is used.
 
 ## Depends on
 
 - [morava e infinity realization](../../morava-theory-constructions/spectral-realizations-and-actions/morava-e-infinity-realization.md)
 - [lubin tate deformation representability](../../../../../../RingTheory/formal-power-series/lubin-tate-deformation-representability.md)
 
-## Expansion
+## Proof depends on
 
-completeNoetherianWeierstrass preparation/division in the stated coefficientmodel. Exact distinguished-unit and quotientbasis route retained; a native/generic Weierstrass model must be represented beforethis local proof input is considered closed.
+- [weierstrass quotient monomial basis](../../../../../../RingTheory/formal-power-series/weierstrass-preparation-and-division/weierstrass-quotient-monomial-basis.md)
 
 ## Sources
 
