@@ -34,7 +34,8 @@ The hash of a text (`textHash`) spells the walk of the fingerprints of its `m`-m
 DNA letters are `Fin 4` in the order A, C, G, T, as elsewhere in `CSLibExt`. The bisulfite code
 `bsCode` sends C and T to `0` (`false`) and G and A to `1` (`true`); `bsHash w P` is the XOR of the
 codes of the length-`w` blocks `P[i w .. i w + w - 1]`, `i = 0, …, ⌈m/w⌉ - 2`, and of the last
-block `P[m - w .. m - 1]`, which may overlap the one before it.
+block `P[m - w .. m - 1]`, which may overlap the one before it. Bit strings are XORed with
+`List.zipWith xor`, whose result is as long as the shorter argument.
 
 ## Main results
 
@@ -53,15 +54,15 @@ block `P[m - w .. m - 1]`, which may overlap the one before it.
   mismatches change at most `2 k` fingerprint bits, so a search with up to `k` mismatches only
   visits the radius-`2 k` Hamming ball around `bsHash w P`.
 * `isHammingAware_bsHash`: for `0 < w ≤ m`, the bisulfite hash is Hamming-aware (Definition 3)
-  with the bitwise XOR `xorBits` as operation and `|Z(k)| ≤ 3^k w^k`.
+  with the bitwise XOR `List.zipWith xor` as operation and `|Z(k)| ≤ 3^k w^k`.
 
 ## Scope
 
 Definition 3 asks for `|Z(k)| ∈ O(c^k w^k)` and for an operation `φ` computable in `O(w)` time.
 `IsHammingAware m w h φ C c` takes `φ` as a parameter and fixes the constants: `|Z(k)| ≤
 C c^k w^k` for every `k`. The running time of `φ` is not part of the predicate; the operation used
-here, `xorBits`, is one Boolean operation per bit. The radius-`2 k` Hamming ball contains every
-fingerprint at `k` mismatches, but it has `∑_{j ≤ 2k} C(w, j)` elements, which grows like
+here, `List.zipWith xor`, is one Boolean operation per bit. The radius-`2 k` Hamming ball contains
+every fingerprint at `k` mismatches, but it has `∑_{j ≤ 2k} C(w, j)` elements, which grows like
 `w^{2k}`, so the witness set `Z(k)` of `isHammingAware_bsHash` is smaller: XORs of at most `k`
 patterns of one or two bits, one for each mismatch. Not covered: the succinct index over
 `textHash` and the dB-hash query time.
@@ -324,15 +325,6 @@ theorem matchAt_textHash {m w : ℕ} {h : List α → List Bool} (hh : IsDeBruij
 
 /-! ### Hamming-aware hash functions -/
 
-/-- **Bitwise XOR of bit strings.** Bit `i` of `xorBits x y` is `x[i] ⊕ y[i]`; the result is
-as long as the shorter argument.
-
-Source: N. Prezza, F. Vezzi, M. Käller and A. Policriti, "Fast, accurate, and lightweight
-analysis of BS-treated reads with ERNE 2", *BMC Bioinformatics* 17 (Suppl 4) (2016) 69,
-Methods, "Definitions".
-https://doi.org/10.1186/s12859-016-0910-3 -/
-def xorBits (x y : List Bool) : List Bool := List.zipWith xor x y
-
 /-- **Hamming-aware hash, with explicit constants.** A map `h` from words to bit strings is
 Hamming-aware for length-`m` words and length-`w` fingerprints, with operation `φ` and constants
 `C` and `c`, when there are sets `Z k` of bit strings of length `w` with `|Z k| ≤ C c^k w^k` such
@@ -382,7 +374,7 @@ Methods, "A Hamming/bisulfite-aware de Bruijn hash function", Definition 4.
 https://doi.org/10.1186/s12859-016-0910-3 -/
 def bsHash (w : ℕ) (P : List (Fin 4)) : List Bool :=
   ((List.range (P.length ⌈/⌉ w - 1)).map fun i => bsEncode ((P.drop (i * w)).take w)).foldr
-    xorBits (bsEncode (P.drop (P.length - w)))
+    (List.zipWith xor) (bsEncode (P.drop (P.length - w)))
 
 /-- An XOR of the values of `f` along a list, starting from `x`. -/
 private def xorFold (L : List ℕ) (f : ℕ → Bool) (x : Bool) : Bool :=
@@ -454,24 +446,26 @@ private theorem getD_of_lt {l : List Bool} {b : ℕ} (hb : b < l.length) :
     l.getD b false = l[b] := by
   simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hb]
 
-private theorem getD_xorBits {x y : List Bool} {b : ℕ} (hx : b < x.length) (hy : b < y.length) :
-    (xorBits x y).getD b false = (x.getD b false ^^ y.getD b false) := by
-  rw [getD_of_lt (by simp [xorBits]; omega), getD_of_lt hx, getD_of_lt hy]
-  simp [xorBits]
+private theorem getD_zipWith_xor {x y : List Bool} {b : ℕ} (hx : b < x.length)
+    (hy : b < y.length) :
+    (List.zipWith xor x y).getD b false = (x.getD b false ^^ y.getD b false) := by
+  rw [getD_of_lt (by simp; omega), getD_of_lt hx, getD_of_lt hy]
+  simp
 
-private theorem foldr_xorBits {L : List (List Bool)} {init : List Bool} {w : ℕ}
+private theorem foldr_zipWith_xor {L : List (List Bool)} {init : List Bool} {w : ℕ}
     (hL : ∀ l ∈ L, l.length = w) (hi : init.length = w) :
-    (L.foldr xorBits init).length = w ∧ ∀ b < w, (L.foldr xorBits init).getD b false =
-      L.foldr (fun l acc => l.getD b false ^^ acc) (init.getD b false) := by
+    (L.foldr (List.zipWith xor) init).length = w ∧
+      ∀ b < w, (L.foldr (List.zipWith xor) init).getD b false =
+        L.foldr (fun l acc => l.getD b false ^^ acc) (init.getD b false) := by
   induction L with
   | nil => exact ⟨hi, fun _ _ => rfl⟩
   | cons l L ih =>
     obtain ⟨ih1, ih2⟩ := ih fun z hz => hL z (by simp [hz])
     have hl := hL l (by simp)
     refine ⟨?_, fun b hb => ?_⟩
-    · simp [xorBits, ih1, hl]
+    · simp [ih1, hl]
     · simp only [List.foldr_cons]
-      rw [getD_xorBits (by omega) (by omega), ih2 b hb]
+      rw [getD_zipWith_xor (by omega) (by omega), ih2 b hb]
 
 private theorem getD_bsEncode_block (P : List (Fin 4)) {a w b : ℕ} (hb : b < w) :
     (bsEncode ((P.drop a).take w)).getD b false = (bsEncode P).getD (a + b) false := by
@@ -501,7 +495,7 @@ private theorem bsHash_spec {w : ℕ} {P : List (Fin 4)} (hw : w ≤ P.length) :
   have hinit : (bsEncode (P.drop (P.length - w))).length = w := by
     simp only [bsEncode, List.length_map, List.length_drop]
     omega
-  obtain ⟨h1, h2⟩ := foldr_xorBits hblocks hinit
+  obtain ⟨h1, h2⟩ := foldr_zipWith_xor hblocks hinit
   refine ⟨h1, fun b hb => ?_⟩
   have hl : (bsEncode P).length = P.length := by simp [bsEncode]
   rw [bsHash, h2 b hb, List.foldr_map, bit, hl]
@@ -792,15 +786,15 @@ private theorem sum_choose_le (n k : ℕ) :
     _ ≤ n ^ i * k.choose i := Nat.le_mul_of_pos_right _ (Nat.choose_pos hik)
 
 /-- **The bisulfite hash is Hamming-aware.** For `0 < w ≤ m`, `bsHash w` is Hamming-aware on
-words of length `m` with the bitwise XOR `xorBits` as operation and `|Z(k)| ≤ 3^k w^k`; each
-`Z(k)` is made of XORs of at most `k` patterns of one or two bits, one for each mismatch.
+words of length `m` with the bitwise XOR `List.zipWith xor` as operation and `|Z(k)| ≤ 3^k w^k`;
+each `Z(k)` is made of XORs of at most `k` patterns of one or two bits, one for each mismatch.
 
 Source: N. Prezza, F. Vezzi, M. Käller and A. Policriti, "Fast, accurate, and lightweight
 analysis of BS-treated reads with ERNE 2", *BMC Bioinformatics* 17 (Suppl 4) (2016) 69,
 Methods, "A Hamming/bisulfite-aware de Bruijn hash function", after Definition 4.
 https://doi.org/10.1186/s12859-016-0910-3 -/
 theorem isHammingAware_bsHash {m w : ℕ} (hw : 0 < w) (hwm : w ≤ m) :
-    IsHammingAware m w (bsHash w) xorBits 1 3 := by
+    IsHammingAware m w (bsHash w) (List.zipWith xor) 1 3 := by
   refine ⟨fun k => (Hamming.ball (fun _ => false) k).image (change m w), ?_, ?_, ?_⟩
   · intro k z hz
     obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp hz
@@ -890,12 +884,12 @@ theorem isHammingAware_bsHash {m w : ℕ} (hw : 0 < w) (hwm : w ≤ m) :
           rw [Finset.card_map, Finset.card_map]
         _ ≤ k := by omega
     · -- the fingerprint of `P'` is that of `P` XOR the change
-      have hlen : (xorBits (bsHash w P) (change m w x)).length = w := by
-        simp [xorBits, hsP.1, change]
+      have hlen : (List.zipWith xor (bsHash w P) (change m w x)).length = w := by
+        simp [hsP.1, change]
       apply ext_getD (by rw [hsP'.1, hlen])
       intro b hb
       rw [hsP'.1] at hb
-      rw [getD_xorBits (by omega) (by simp [change]; omega), hsP'.2 b hb, hsP.2 b hb]
+      rw [getD_zipWith_xor (by omega) (by simp [change]; omega), hsP'.2 b hb, hsP.2 b hb]
       have hz : (change m w x).getD b false = (u ⟨b, hb⟩ ^^ d (m - w + b) ^^
           (decide (m - (m ⌈/⌉ w - 1) * w ≤ b) &&
             d (m - w + (b - (m - (m ⌈/⌉ w - 1) * w))))) := by
