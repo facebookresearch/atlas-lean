@@ -12,11 +12,13 @@ For $s=t$ this is the conditional expectation of an $\mathcal F_s$-measurable va
 
 - [Rate matrix](../rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 - [Canonical finite-chain path](ctmc-path.md)
+- [Natural filtration of a process](../../../stochastic-calculus/blumenthal-zero-one-law/natural-filtration.md)
 - [Transition matrix](../the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
 - [Conditional expectation](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 
+- [Joint measurability of the path](measurable-ctmc-path-uncurry.md), in particular measurability at each fixed time.
 - [Finite-dimensional distributions](ctmc-input-measure-real-ctmc-path-fdd.md)
 - [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
 - [Uniqueness of the conditional expectation](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)
