@@ -43,7 +43,8 @@ one of them is reported is `1 - (1 - p) ^ N` (`measureReal_biUnion_eq`), and sin
 at least `1 - (1 - p) ^ m` (`one_sub_pow_le_measureReal_biUnion`). The theorem
 `fragment_seeding_sensitivity` collects these statements for a window of length `L ≥ l₀`. The
 bound can be strict: for `l₀ = 4` and the window `Q[0..3]`, `m = 1` but `N = 2`, and for
-`p = 1 / 2` the probability is `3 / 4`, not `1 / 2` (`minContained_lt_card_containedFragments`).
+`p = 1 / 2`, `1 - (1 - p) ^ N = 3 / 4` exceeds `1 - (1 - p) ^ m = 1 / 2`
+(`minContained_four_four_lt_card_containedFragments`).
 
 **Merging.** Hits of the consecutive fragments `i, …, j` at the reference begin positions
 `pos i, …, pos j` are merged into one local alignment segment when these positions are
@@ -72,7 +73,7 @@ interior fragment are (`isMergeableRun_iff`), and the begin positions of a merge
 * `measureReal_biUnion_eq`, `one_sub_pow_le_measureReal_biUnion`: the probability that some
   contained fragment is reported is `1 - (1 - p) ^ N ≥ 1 - (1 - p) ^ m`.
 * `fragment_seeding_sensitivity`: the statements together, for a window of length `L ≥ l₀`.
-* `minContained_lt_card_containedFragments`: an example where `N > m`.
+* `minContained_four_four_lt_card_containedFragments`: an example where `N > m`.
 * `segmentScore_eq`, `isMergeableRun_iff`, `IsMergeableRun.pos_le`: merging.
 
 ## Implementation notes
@@ -169,7 +170,8 @@ theorem containedFragments_eq_Ico {h a L : ℕ} (hh : 0 < h) :
   omega
 
 /-- **Number of contained fragments.** For a fragment length `h > 0`, the window of length `L` at
-`a` contains `⌊(a + L) / h⌋ - ⌈a / h⌉` fragments, where `⌈a / h⌉ = ⌊(a + h - 1) / h⌋`.
+`a` contains `⌊(a + L) / h⌋ - ⌈a / h⌉` fragments (natural-number subtraction), where
+`⌈a / h⌉ = ⌊(a + h - 1) / h⌋`.
 
 Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
 for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
@@ -203,7 +205,8 @@ theorem div_le_card_containedFragments {h a L : ℕ} (hh : 0 < h) :
     omega
 
 /-- **Upper bound on the number of contained fragments.** For a fragment length `h > 0`, a
-window of length `L` contains at most `⌊(L + 1 - h) / h⌋ + 1` fragments.
+window of length `L` contains at most `⌊(L + 1 - h) / h⌋ + 1` fragments (natural-number
+subtraction).
 
 Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
 for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
@@ -241,7 +244,8 @@ theorem card_containedFragments_of_dvd {h a L : ℕ} (hh : 0 < h) (ha : h ∣ a)
   omega
 
 /-- **The guaranteed number of fragments is positive.** For `2 ≤ l₀ ≤ L`,
-`⌊(L + 1 - l₀ / 2) / (l₀ / 2)⌋ ≥ 1`.
+`⌊(L + 1 - l₀ / 2) / (l₀ / 2)⌋ ≥ 1`, where `l₀ / 2` is the integer division `⌊l₀ / 2⌋` and the
+subtraction is natural-number subtraction.
 
 Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
 for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
@@ -252,7 +256,8 @@ theorem one_le_minContained {l₀ L : ℕ} (hl₀ : 2 ≤ l₀) (hL : l₀ ≤ L
 
 /-- **Every window contains the guaranteed number of fragments.** For `2 ≤ l₀`, every window of
 length `L` contains at least `⌊(L + 1 - l₀ / 2) / (l₀ / 2)⌋` fragments of length `l₀ / 2`, whatever
-its start `a`.
+its start `a`, where `l₀ / 2` is the integer division `⌊l₀ / 2⌋` and the subtraction is
+natural-number subtraction.
 
 Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
 for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
@@ -262,14 +267,13 @@ theorem minContained_le_card_containedFragments {l₀ a L : ℕ} (hl₀ : 2 ≤ 
   div_le_card_containedFragments (by omega)
 
 /-- **The guaranteed bound can be strict.** For `l₀ = 4` the window `Q[0..3]` of length `4`
-contains the `2` fragments `Q[0..1]` and `Q[2..3]` while `⌊(4 + 1 - 2) / 2⌋ = 1`, and with
-`p = 1 / 2` the probability `1 - (1 - p) ^ 2 = 3 / 4` that one of two fragments is reported
-exceeds the bound `1 - (1 - p) ^ 1 = 1 / 2`.
+contains the `2` fragments `Q[0..1]` and `Q[2..3]` while `⌊(4 + 1 - 2) / 2⌋ = 1`, and for
+`p = 1 / 2`, `1 - (1 - p) ^ 2 = 3 / 4` exceeds `1 - (1 - p) ^ 1 = 1 / 2`.
 
 Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
 for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
 Section 2.1.1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
-theorem minContained_lt_card_containedFragments :
+theorem minContained_four_four_lt_card_containedFragments :
     minContained 4 4 = 1 ∧ (containedFragments (4 / 2) 0 4).card = 2 ∧
       1 - (1 - 1 / 2 : ℝ) ^ (containedFragments (4 / 2) 0 4).card = 3 / 4 ∧
       1 - (1 - 1 / 2 : ℝ) ^ minContained 4 4 = 1 / 2 := by
@@ -402,7 +406,7 @@ measurable event `E t` of probability `p`. Then the number `N` of these fragment
 `1 ≤ m ≤ N` for `m = ⌊(L - l₀ / 2 + 1) / (l₀ / 2)⌋`; each of them has length `l₀ / 2` and aligns
 end to end, by a block of consecutive columns of `A`, to an infix of `Y`, hence to a substring of
 `R`; and the probability that at least one of them is reported is
-`1 - (1 - p) ^ N ≥ 1 - (1 - p) ^ m`.
+`1 - (1 - p) ^ N ≥ 1 - (1 - p) ^ m`. Here `l₀ / 2` is the integer division `⌊l₀ / 2⌋`.
 
 Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
 for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
