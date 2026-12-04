@@ -175,9 +175,9 @@ noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : �
     intro n
     have hfg : ModularForm.HasNebentypus ε (f.1 + g.1) := (f + g).2
     simp only [Submodule.coe_add]
-    rw [qCoeff_add, ModularForm.qCoeff_heckeTGamma1 hp hpN hfg,
+    rw [DeligneSerre67.qCoeff_add, ModularForm.qCoeff_heckeTGamma1 hp hpN hfg,
       ModularForm.qCoeff_heckeTGamma1 hp hpN f.2, ModularForm.qCoeff_heckeTGamma1 hp hpN g.2,
-      qCoeff_add, qCoeff_add]
+      DeligneSerre67.qCoeff_add, DeligneSerre67.qCoeff_add]
     split_ifs <;> ring
   map_smul' c f := by
     apply Subtype.ext
