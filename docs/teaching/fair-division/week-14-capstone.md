@@ -14,7 +14,20 @@
 - a three-agent run with a strict trim, checked by `runB_isLegal` and `runB_fair`, followed by the general every-run envy guarantee (week 12);
 - the two-room rent at prices `(7/10, 3/10)` for threshold tenants `4/5` and `3/5`, proved directly from `mem_priceSimplex` and `thresholdDemand` (week 13).
 
-A teaching client may import test modules; production modules of the library must not. Check the file with `lake env lean docs/teaching/examples/FairDivision.lean` after building its imports with `lake build`.
+A teaching client may import test modules; production modules must not. From the repository root, build the imported modules (the default `lake build` does **not** include the test library), then run the reference:
+
+```sh
+lake build +MathlibExtTest.GameTheory.FairDivision.PositiveGoods \
+  +MathlibExtTest.GameTheory.FairDivision.DraftExercises \
+  +MathlibExtTest.GameTheory.FairDivision.CakeDivisionExercises \
+  +MathlibExtTest.GameTheory.FairDivision.SelfridgeConway \
+  +MathlibExtTest.GameTheory.FairDivision.RentalHarmony \
+  +MathlibExt.GameTheory.FairDivision.RoundRobin \
+  +MathlibExt.GameTheory.FairDivision.TwoAgentEFX \
+  +MathlibExt.GameTheory.FairDivision.MaxNashWelfareSource \
+  +MathlibExt.GameTheory.MechanismDesign.WalrasianWelfare
+lake env lean docs/teaching/examples/FairDivision.lean
+```
 
 ## The assignment
 
