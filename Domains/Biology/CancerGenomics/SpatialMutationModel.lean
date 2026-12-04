@@ -312,7 +312,8 @@ def IsMutationProcess {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (L c : 
   ∀ H : ℝ, P.map (fun ω => (η ω).restrict {p | p.2 ≤ H}) =
     MathlibExt.Probability.PoissonPointProcess.poissonPointProcess (horizonIntensity d L c H)
 
-/-- **Side length of the torus.** `L = N^{1/d}` (real power), so that `Lᵈ = N`.
+/-- **Side length of the torus.** `L = N^{1/d}`, the real power `(N : ℝ) ^ (d : ℝ)⁻¹`; for
+`d = 0` the exponent is `0`, so `torusSide 0 N = 1`.
 
 Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
 J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Section 1. -/

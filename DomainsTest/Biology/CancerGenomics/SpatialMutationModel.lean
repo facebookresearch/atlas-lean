@@ -20,9 +20,11 @@ import Mathlib.Tactic.Linarith
 
 Concrete positive and negative examples for every definition of
 `Domains.Biology.CancerGenomics.SpatialMutationModel`: torus geometry on the circle of length
-`1`, a single type-`1` mutation event in dimensions `1` and `0`, the zero mutation process (the
-only Poisson process with an explicit law here) against a Dirac process, the asymptotic
-relations on `1`, `N` and `N³`, and closed values of the time scales, thresholds and limit laws.
+`1`, mutation events in dimensions `1` and `0` (with exact first times, first sites and
+distances for a type-`1` event at `(0, 1)` and a type-`2` event at `(1/4, 2)`), the zero mutation
+process (the only Poisson process with an explicit law here) against a Dirac process and against
+a positive rate, the asymptotic relations on `1`, `N` and `N³`, and closed values of the time
+scales, thresholds and limit laws, including a split form of the radius distribution function.
 -/
 
 @[expose] public section
@@ -437,5 +439,340 @@ example : volumeApprox 2 1 1 (fun _ => 1) 1 1 ≠ 1 := by
   have := Real.pi_gt_three
   intro h
   linarith
+
+/-! ### Two events in dimension `1`: type `1` at `(0, 1)` and type `2` at `(1/4, 2)` -/
+
+noncomputable def ev2 : ℕ → Set (SpaceTime 1) := fun i =>
+  if i = 1 then {((0 : Fin 1 → ℝ), (1 : ℝ))}
+  else if i = 2 then {((fun _ => 1 / 4 : Fin 1 → ℝ), (2 : ℝ))} else ∅
+
+theorem norm_coe_small {r : ℝ} (h : |r| < 1 / 2) : ‖(r : AddCircle (1 : ℝ))‖ = |r| := by
+  simp only [AddCircle.norm_eq, inv_one, one_mul, mul_one]
+  have hr : round r = 0 := by
+    rw [round_eq_zero_iff]
+    rw [abs_lt] at h
+    exact ⟨by linarith, h.2⟩
+  rw [hr, Int.cast_zero, sub_zero]
+
+theorem torusDist_one (x c : Fin 1 → ℝ) :
+    torusDist 1 x c = ‖((x 0 - c 0 : ℝ) : AddCircle (1 : ℝ))‖ := by
+  rw [torusDist_eq, Fin.sum_univ_one, Real.sqrt_sq (norm_nonneg _)]
+
+theorem zero_mem_cube : (0 : Fin 1 → ℝ) ∈ cube 1 1 := fun _ _ => ⟨le_rfl, one_pos⟩
+
+theorem quarter_mem_cube : (fun _ => 1 / 4 : Fin 1 → ℝ) ∈ cube 1 1 :=
+  fun _ _ => ⟨by norm_num, by norm_num⟩
+
+/- The region of one event `(c, s)`: sites of `[0, 1)` within distance `t - s` of `c`. -/
+def eventBall (c : Fin 1 → ℝ) (s t : ℝ) : Set (Fin 1 → ℝ) :=
+  {x | x ∈ cube 1 1 ∧ s ≤ t ∧ torusDist 1 x c ≤ 1 * (t - s)}
+
+theorem eq_of_torusDist_eq_zero {x c : Fin 1 → ℝ} (hx : x ∈ cube 1 1) (hc : c ∈ cube 1 1)
+    (h : torusDist 1 x c = 0) : x = c := by
+  rw [torusDist_one, norm_eq_zero, AddCircle.coe_eq_zero_iff] at h
+  obtain ⟨n, hn⟩ := h
+  have hx0 := hx 0 (mem_univ _)
+  have hc0 := hc 0 (mem_univ _)
+  rw [zsmul_eq_mul, mul_one] at hn
+  have h1 : (n : ℝ) < 1 := by linarith [hx0.2, hc0.1]
+  have h2 : (-1 : ℝ) < n := by linarith [hx0.1, hc0.2]
+  have hn0 : n = 0 := by
+    have : n < 1 := by exact_mod_cast h1
+    have : -1 < n := by exact_mod_cast h2
+    omega
+  subst hn0
+  funext i
+  have hi : i = 0 := Subsingleton.elim i 0
+  subst hi
+  push_cast at hn
+  linarith
+
+theorem volume_eventBall_pos_iff {c : Fin 1 → ℝ} (hc : c ∈ cube 1 1) {s t : ℝ} :
+    0 < volume (eventBall c s t) ↔ s < t := by
+  constructor
+  · intro h
+    by_contra hst
+    push Not at hst
+    have hsub : eventBall c s t ⊆ {c} := by
+      rintro x ⟨hx, hst', hd⟩
+      have ht : t = s := le_antisymm hst hst'
+      subst ht
+      have h0 : torusDist 1 x c = 0 :=
+        le_antisymm (by simpa using hd) (by rw [torusDist]; exact dist_nonneg)
+      exact eq_of_torusDist_eq_zero hx hc h0
+    exact h.ne' (measure_mono_null hsub (measure_singleton c))
+  · intro hst
+    have hc0 := hc 0 (mem_univ _)
+    have hδpos : 0 < min (min (t - s) (1 - c 0)) (1 / 2) :=
+      lt_min (lt_min (by linarith) (by linarith [hc0.2])) (by norm_num)
+    have hδ1 : min (min (t - s) (1 - c 0)) (1 / 2) ≤ t - s :=
+      (min_le_left _ _).trans (min_le_left _ _)
+    have hδ2 : min (min (t - s) (1 - c 0)) (1 / 2) ≤ 1 - c 0 :=
+      (min_le_left _ _).trans (min_le_right _ _)
+    have hδ3 : min (min (t - s) (1 - c 0)) (1 / 2) ≤ 1 / 2 := min_le_right _ _
+    have hU : IsOpen {x : Fin 1 → ℝ |
+        x 0 ∈ Ioo (c 0) (c 0 + min (min (t - s) (1 - c 0)) (1 / 2))} :=
+      isOpen_Ioo.preimage (continuous_apply 0)
+    have hne : {x : Fin 1 → ℝ |
+        x 0 ∈ Ioo (c 0) (c 0 + min (min (t - s) (1 - c 0)) (1 / 2))}.Nonempty :=
+      ⟨fun _ => c 0 + min (min (t - s) (1 - c 0)) (1 / 2) / 2, by
+        constructor <;> simp only <;> linarith⟩
+    refine (hU.measure_pos volume hne).trans_le (measure_mono ?_)
+    rintro x ⟨hx1, hx2⟩
+    refine ⟨fun i _ => ?_, hst.le, ?_⟩
+    · have hi : i = 0 := Subsingleton.elim i 0
+      subst hi
+      exact ⟨by linarith [hc0.1], by linarith⟩
+    · rw [torusDist_one, norm_coe_small (by rw [abs_lt]; constructor <;> linarith),
+        abs_of_pos (by linarith)]
+      linarith
+
+theorem sInf_eventBall {c : Fin 1 → ℝ} (hc : c ∈ cube 1 1) {s : ℝ} (hs : 0 ≤ s) :
+    sInf {t : ℝ | 0 < t ∧ 0 < volume (eventBall c s t)} = s := by
+  have h : {t : ℝ | 0 < t ∧ 0 < volume (eventBall c s t)} = Ioi s := by
+    ext t
+    simp only [mem_ofPred_eq, mem_Ioi, volume_eventBall_pos_iff hc]
+    exact ⟨fun h => h.2, fun h => ⟨lt_of_le_of_lt hs h, h⟩⟩
+  rw [h, csInf_Ioi]
+
+theorem typeAtLeast_ev2_one (t : ℝ) : typeAtLeast 1 1 ev2 1 t = eventBall 0 1 t := by
+  ext x
+  constructor
+  · rintro ⟨hx, p, hp, hpt, -, hd⟩
+    simp only [ev2] at hp
+    subst hp
+    exact ⟨hx, hpt, hd⟩
+  · rintro ⟨hx, ht, hd⟩
+    exact ⟨hx, ((0 : Fin 1 → ℝ), (1 : ℝ)), by simp [ev2], ht,
+      zero_mem_cube, hd⟩
+
+theorem torusDist_quarter_zero :
+    torusDist 1 (fun _ => 1 / 4 : Fin 1 → ℝ) 0 = 1 / 4 := by
+  rw [torusDist_one]
+  simp only [Pi.zero_apply, sub_zero]
+  rw [norm_coe_small (by rw [abs_of_pos (by norm_num)]; norm_num), abs_of_pos (by norm_num)]
+
+theorem quarter_mem_ev2_one : (fun _ => 1 / 4 : Fin 1 → ℝ) ∈ typeAtLeast 1 1 ev2 1 2 := by
+  rw [typeAtLeast_ev2_one]
+  refine ⟨quarter_mem_cube, by norm_num, ?_⟩
+  rw [torusDist_quarter_zero]
+  norm_num
+
+theorem typeAtLeast_ev2_two (t : ℝ) :
+    typeAtLeast 1 1 ev2 2 t = eventBall (fun _ => 1 / 4) 2 t := by
+  ext x
+  constructor
+  · rintro ⟨hx, p, hp, hpt, -, hd⟩
+    simp only [ev2] at hp
+    subst hp
+    exact ⟨hx, hpt, hd⟩
+  · rintro ⟨hx, ht, hd⟩
+    exact ⟨hx, ((fun _ => 1 / 4 : Fin 1 → ℝ), (2 : ℝ)), by simp [ev2],
+      ht, quarter_mem_ev2_one, hd⟩
+
+theorem firstTime_ev2_one : firstTime 1 1 ev2 1 = 1 := by
+  rw [firstTime]
+  simp_rw [typeAtLeast_ev2_one]
+  exact sInf_eventBall zero_mem_cube zero_le_one
+
+theorem firstTime_ev2_two : firstTime 1 1 ev2 2 = 2 := by
+  rw [firstTime]
+  simp_rw [typeAtLeast_ev2_two]
+  exact sInf_eventBall quarter_mem_cube (by norm_num)
+
+example : firstTime 1 1 ev2 1 = 1 := firstTime_ev2_one
+
+example : firstTime 1 1 ev2 2 = 2 := firstTime_ev2_two
+
+example : firstTime 1 1 ev2 2 ≠ 1 := by rw [firstTime_ev2_two]; norm_num
+
+theorem firstSite_ev2_one : firstSite 1 1 ev2 1 = 0 := by
+  have h : ∃ y, (y, firstTime 1 1 ev2 1) ∈ ev2 1 ∧
+      y ∈ typeAtLeast 1 1 ev2 (1 - 1) (firstTime 1 1 ev2 1) :=
+    ⟨0, by simp [ev2, firstTime_ev2_one], zero_mem_cube⟩
+  have hs := (Classical.epsilon_spec h).1
+  change (firstSite 1 1 ev2 1, firstTime 1 1 ev2 1) ∈ ev2 1 at hs
+  simp only [ev2] at hs
+  exact congrArg Prod.fst hs
+
+theorem firstSite_ev2_two : firstSite 1 1 ev2 2 = fun _ => 1 / 4 := by
+  have h : ∃ y, (y, firstTime 1 1 ev2 2) ∈ ev2 2 ∧
+      y ∈ typeAtLeast 1 1 ev2 (2 - 1) (firstTime 1 1 ev2 2) :=
+    ⟨fun _ => 1 / 4, by simp [ev2, firstTime_ev2_two], by
+      rw [firstTime_ev2_two]; exact quarter_mem_ev2_one⟩
+  have hs := (Classical.epsilon_spec h).1
+  change (firstSite 1 1 ev2 2, firstTime 1 1 ev2 2) ∈ ev2 2 at hs
+  simp only [ev2] at hs
+  exact congrArg Prod.fst hs
+
+example : firstSite 1 1 ev2 2 = fun _ => 1 / 4 := firstSite_ev2_two
+
+example : firstSite 1 1 ev2 2 ≠ firstSite 1 1 ev2 1 := by
+  rw [firstSite_ev2_one, firstSite_ev2_two]
+  intro h
+  have := congrFun h 0
+  norm_num at this
+
+theorem mutationDistance_ev2 : mutationDistance 1 1 ev2 1 2 = 1 / 4 := by
+  rw [mutationDistance, firstSite_ev2_one, firstSite_ev2_two, torusDist, dist_comm]
+  exact torusDist_quarter_zero
+
+example : mutationDistance 1 1 ev2 1 2 = 1 / 4 := mutationDistance_ev2
+
+example : mutationDistance 1 1 ev2 1 2 ≠ 0 := by rw [mutationDistance_ev2]; norm_num
+
+noncomputable def η2 : ℕ → ℕ → Unit → Measure (SpaceTime 1) := fun _ i _ =>
+  if i = 1 then Measure.dirac ((0 : Fin 1 → ℝ), (1 : ℝ))
+  else if i = 2 then Measure.dirac ((fun _ => 1 / 4 : Fin 1 → ℝ), (2 : ℝ)) else 0
+
+theorem atoms_η2 (N : ℕ) : (fun i => atoms (η2 N i ())) = ev2 := by
+  funext i
+  ext p
+  by_cases h1 : i = 1
+  · subst h1
+    simp only [η2, ev2, ite_true, atoms, mem_ofPred_eq, mem_singleton_iff]
+    rw [Measure.dirac_apply' _ (measurableSet_singleton p)]
+    simp [Set.indicator, eq_comm]
+  · by_cases h2 : i = 2
+    · subst h2
+      simp only [η2, ev2, show (2 : ℕ) ≠ 1 by decide, ite_false, ite_true, atoms, mem_ofPred_eq,
+        mem_singleton_iff]
+      rw [Measure.dirac_apply' _ (measurableSet_singleton p)]
+      simp [Set.indicator, eq_comm]
+    · simp [η2, ev2, h1, h2, atoms]
+
+example : firstMutationDistance (fun _ => 1) η2 1 1 2 () = 1 / 4 := by
+  rw [firstMutationDistance, atoms_η2, show torusSide 1 1 = 1 by simp [torusSide]]
+  exact mutationDistance_ev2
+
+example : firstMutationDistance (fun _ => 1) η2 1 1 2 () ≠ 0 := by
+  rw [firstMutationDistance, atoms_η2, show torusSide 1 1 = 1 by simp [torusSide],
+    mutationDistance_ev2]
+  norm_num
+
+/-! ### A positive rate excludes the zero process -/
+
+theorem horizonIntensity_mass_one : horizonIntensity 1 1 1 1 univ = 1 := by
+  rw [horizonIntensity, smul_apply, ← univ_prod_univ, Measure.prod_prod, Measure.pi_univ]
+  simp only [Measure.restrict_apply MeasurableSet.univ, univ_inter, Real.volume_Ico,
+    Real.volume_Icc, Finset.univ_unique, Finset.prod_singleton]
+  norm_num
+
+example : ¬ IsMutationProcess (Measure.dirac ()) 1 1
+    (fun _ : Unit => (0 : Measure (SpaceTime 1))) := by
+  intro h
+  have h1 := h 1
+  rw [Measure.map_const] at h1
+  have hA : MeasurableSet {m : Measure (SpaceTime 1) | m univ = 0} :=
+    Measure.measurable_coe MeasurableSet.univ (measurableSet_singleton 0)
+  have hlaw := MathlibExt.Probability.PoissonPointProcess.map_apply_eq_poissonMeasure
+    (horizonIntensity 1 1 1 1) (B := univ) MeasurableSet.univ
+  have hev := congrArg (fun m => m {0}) hlaw
+  rw [Measure.map_apply (Measure.measurable_coe MeasurableSet.univ) (measurableSet_singleton 0),
+    Measure.map_apply Measurable.of_discrete (measurableSet_singleton 0)] at hev
+  have hpre : (Nat.cast : ℕ → ENNReal) ⁻¹' {0} = {0} := by
+    ext n
+    simp
+  rw [hpre, poissonMeasure_singleton, horizonIntensity_mass_one] at hev
+  have h2 := congrArg (fun m => m {m : Measure (SpaceTime 1) | m univ = 0}) h1
+  simp only [measure_univ, one_smul, Measure.dirac_apply' _ hA] at h2
+  change _ = MathlibExt.Probability.PoissonPointProcess.poissonPointProcess
+    (horizonIntensity 1 1 1 1) ((fun η : Measure (SpaceTime 1) => η univ) ⁻¹' {0}) at h2
+  rw [hev] at h2
+  simp [Set.indicator] at h2
+  have h3 := (ENNReal.ofReal_eq_one.1 h2.symm)
+  rw [Real.exp_eq_one_iff] at h3
+  norm_num at h3
+
+/-! ### Discriminating values of the limit laws -/
+
+example : nucleationLimit 2 2 1 = Real.exp (-(Real.pi / 12)) := by
+  rw [nucleationLimit, ballVolume_two]
+  congr 1
+  norm_num [Nat.factorial]
+  ring
+
+theorem hasDerivAt_tail (d : ℕ) (t : ℝ) :
+    HasDerivAt (fun t : ℝ => -Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))))
+      (ballVolume d * t ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1)))) t := by
+  have hg : HasDerivAt (fun t : ℝ => -(ballVolume d * t ^ (d + 1) / (d + 1)))
+      (-(ballVolume d * t ^ d)) t := by
+    have := (((hasDerivAt_pow (d + 1) t).const_mul (ballVolume d)).div_const
+      ((d : ℝ) + 1)).neg
+    refine this.congr_deriv ?_
+    simp only [Nat.add_sub_cancel]
+    push_cast
+    field_simp
+  have := ((Real.hasDerivAt_exp _).comp t hg).neg
+  refine this.congr_deriv ?_
+  ring
+
+theorem integrableOn_density (d : ℕ) :
+    IntegrableOn (fun t : ℝ => ballVolume d * t ^ d *
+      Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1)))) (Ioi 0) := by
+  have h1 : Tendsto (fun t : ℝ => ballVolume d * t ^ (d + 1) / (d + 1)) atTop atTop :=
+    ((tendsto_pow_atTop (Nat.succ_ne_zero d)).const_mul_atTop (ballVolume_pos d)).atTop_div_const
+      (by positivity)
+  have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).neg
+  refine integrableOn_Ioi_deriv_of_nonneg (by fun_prop) (fun t _ => hasDerivAt_tail d t)
+    (fun t ht => ?_) (by simpa using h2)
+  have := ballVolume_pos d
+  have ht' : 0 ≤ t := le_of_lt ht
+  positivity
+
+/-- **Split form of the radius distribution function.** For `s ≥ 0`,
+`F_d(s) = 1 - e^{-γ_d s^{d+1} / (d+1)} + γ_d s^d ∫_s^∞ e^{-γ_d t^{d+1} / (d+1)} dt`. -/
+theorem radiusCDF_eq (d : ℕ) {s : ℝ} (hs : 0 ≤ s) :
+    radiusCDF d s = 1 - Real.exp (-(ballVolume d * s ^ (d + 1) / (d + 1))) +
+      ballVolume d * s ^ d * ∫ t in Ioi s, Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) := by
+  have hγ := ballVolume_pos d
+  have hcont : Continuous fun t : ℝ =>
+      ballVolume d * min t s ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) := by
+    fun_prop
+  have hint1 : IntegrableOn (fun t : ℝ =>
+      ballVolume d * min t s ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))))
+      (Ioc 0 s) := (hcont.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  have hint2 : IntegrableOn (fun t : ℝ =>
+      ballVolume d * min t s ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))))
+      (Ioi s) := by
+    refine Integrable.mono' ((integrableOn_density d).mono_set (Ioi_subset_Ioi hs))
+      hcont.aestronglyMeasurable ?_
+    refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
+    have ht' : s < t := ht
+    rw [min_eq_right ht'.le, Real.norm_of_nonneg
+      (mul_nonneg (mul_nonneg hγ.le (pow_nonneg hs d)) (Real.exp_pos _).le)]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ hs ht'.le d) hγ.le) (Real.exp_pos _).le
+  have hdisj : Disjoint (Ioc 0 s) (Ioi s) :=
+    disjoint_left.2 fun t h1 h2 => (not_lt.2 h1.2) h2
+  rw [radiusCDF, ← Ioc_union_Ioi_eq_Ioi hs, setIntegral_union hdisj measurableSet_Ioi hint1 hint2]
+  have h1 : ∫ t in Ioc 0 s, ballVolume d * min t s ^ d *
+      Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) =
+        1 - Real.exp (-(ballVolume d * s ^ (d + 1) / (d + 1))) := by
+    rw [setIntegral_congr_fun measurableSet_Ioc (fun t (ht : t ∈ Ioc 0 s) =>
+      (show ballVolume d * min t s ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) =
+        ballVolume d * t ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) by
+          rw [min_eq_left ht.2])),
+      ← intervalIntegral.integral_of_le hs,
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hasDerivAt_tail d t)
+        (by apply Continuous.intervalIntegrable; fun_prop)]
+    simp [zero_pow (Nat.succ_ne_zero d)]
+    ring
+  have h2 : ∫ t in Ioi s, ballVolume d * min t s ^ d *
+      Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) =
+        ballVolume d * s ^ d *
+          ∫ t in Ioi s, Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) := by
+    rw [← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioi fun t ht => by
+      simp only [min_eq_right (le_of_lt (mem_Ioi.1 ht))]
+  rw [h1, h2]
+
+example : radiusCDF 2 1 ≥ 1 - Real.exp (-(Real.pi / 3)) := by
+  rw [radiusCDF_eq 2 zero_le_one, ballVolume_two]
+  have : 0 ≤ ∫ t in Ioi (1 : ℝ), Real.exp (-(Real.pi * t ^ (2 + 1) / (2 + 1))) :=
+    setIntegral_nonneg measurableSet_Ioi fun t _ => (Real.exp_pos _).le
+  have hπ := Real.pi_pos
+  norm_num
+  nlinarith
 
 end DomainsTest.Biology.CancerGenomics.SpatialMutationModel
