@@ -9,10 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.IsothermalTheorem
+public import MathlibExt.Combinatorics.Sequences.Unimodal
+public import MathlibExt.Order.SequenceChord
 public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 public import MathlibExt.Probability.MarkovChain.BirthDeathAbsorption
 public import Mathlib.Basic.Real.Basic
-import MathlibExt.Order.SequenceChord
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -33,7 +34,7 @@ probability `α i` (`up`) and down with probability `β i` (`down`), and `gameMa
 transition matrix of this birth–death chain on `{0, …, N}`. Writing `r i = f i / g i` (`ratio`),
 the probability that `A` fixes from `i` individuals is `π i = S i / S N` (`fixation`), where `S`
 is the scale function `MathlibExt.Probability.BirthDeathChain.scale` of the chain, whose
-increments are `∏_{k ≤ j} r k⁻¹`; the definitions accept any real parameters, and these readings
+increments are `∏_{1 ≤ k ≤ j} r k⁻¹`; the definitions accept any real parameters, and these readings
 of them need the hypotheses above.
 
 Under those hypotheses `ratio` is a ratio of two affine functions of `i`, so `r i - 1` changes
@@ -55,7 +56,8 @@ follows from the comparison of a sequence with the chord through its endpoints
   arXiv:1805.00117 (2018), Sections 2 and 3 and Appendix A; published as J. Math. Biol. 78
   (2019), 1033–1065.
 * C. Taylor, D. Fudenberg, A. Sasaki and M. A. Nowak, *Evolutionary game dynamics in finite
-  populations*, Bull. Math. Biol. 66 (2004), 1621–1644.
+  populations*, Bull. Math. Biol. 66 (2004), 1621–1644, where the eight evolutionary scenarios
+  are classified.
 -/
 
 @[expose] public section
@@ -102,56 +104,48 @@ process in evolutionary games with two strategies: graph shapes and large popula
 asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (9). -/
 noncomputable def ratio (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ := fitA N a b w i / fitB N c d w i
 
-/-- **Up-step probability of the two-strategy Moran game.** From `i` individuals of type `A`, one
-individual reproduces with probability proportional to its fitness and one dies uniformly at
-random, so for positive pay-offs, an intensity of selection `w ∈ [0, 1]` and `N ≥ 2` the number
-of `A` individuals increases by one with probability
-`α i = i f i / (i f i + (N - i) g i) · (N - i) / N`. The definition accepts any real parameters,
-with Lean's convention `x / 0 = 0`.
+/-- **Up-step weight of the two-strategy Moran game.** With `i` individuals of type `A`,
+`α i = i f i / (i f i + (N - i) g i) · (N - i) / N`, where `f` is `fitA N a b w` and `g` is
+`fitB N c d w`. The definition accepts any real parameters, with Lean's convention `x / 0 = 0`;
+the model's states are `0 ≤ i ≤ N`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
-asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (5). -/
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (4). -/
 noncomputable def up (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
   (i : ℝ) * fitA N a b w i / ((i : ℝ) * fitA N a b w i + ((N : ℝ) - i) * fitB N c d w i) *
     (((N : ℝ) - i) / N)
 
-/-- **Down-step probability of the two-strategy Moran game.** From `i` individuals of type `A`,
-one individual reproduces with probability proportional to its fitness and one dies uniformly at
-random, so for positive pay-offs, an intensity of selection `w ∈ [0, 1]` and `N ≥ 2` the number
-of `A` individuals decreases by one with probability
-`β i = (N - i) g i / (i f i + (N - i) g i) · i / N`. The definition accepts any real parameters,
-with Lean's convention `x / 0 = 0`.
+/-- **Down-step weight of the two-strategy Moran game.** With `i` individuals of type `A`,
+`β i = (N - i) g i / (i f i + (N - i) g i) · i / N`, where `f` is `fitA N a b w` and `g` is
+`fitB N c d w`. The definition accepts any real parameters, with Lean's convention `x / 0 = 0`;
+the model's states are `0 ≤ i ≤ N`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
-asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (6). -/
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (5). -/
 noncomputable def down (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
   ((N : ℝ) - i) * fitB N c d w i / ((i : ℝ) * fitA N a b w i + ((N : ℝ) - i) * fitB N c d w i) *
     ((i : ℝ) / N)
 
-/-- **Transition matrix of the two-strategy Moran game.** On the states `{0, 1, …, N}`, the
-number of individuals of type `A` moves from `i` to `i + 1` with probability `α i` (`up`), to
-`i - 1` with probability `β i` (`down`), stays at `i` with probability `1 - α i - β i`, and moves
-nowhere else; the endpoints `0` and `N` absorb. The definition accepts any real parameters; for
-positive pay-offs `a`, `b`, `c`, `d`, an intensity of selection `w ∈ [0, 1]` and `N ≥ 2` it is a
-stochastic matrix.
+/-- **Step matrix of the two-strategy Moran game.** The matrix
+`MathlibExt.Probability.BirthDeathChain.prob` of the birth–death chain on the states
+`{0, 1, …, N}` whose up- and down-step weights are `α` (`up`) and `β` (`down`): its entry at
+`(i, j)` is `α i` for `j = i + 1`, `β i` for `j + 1 = i`, `1 - α i - β i` for `j = i` and `0`
+otherwise. The definition accepts any real parameters.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
-asymptotics", arXiv:1805.00117 (2018), Section 2, Eqs. (5)–(7). -/
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eqs. (4), (5) and the unnumbered
+`P_{i → i} = 1 - α_i - β_i` between them. -/
 noncomputable def gameMatrix (N : ℕ) (a b c d w : ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   Matrix.of (prob (up N a b c d w) (down N a b c d w) N)
 
-/-- **Fixation probability of `A` in the two-strategy Moran game.** From `i` individuals of type
-`A`, `π i = S i / S N`, where `S` is the scale function
-`MathlibExt.Probability.BirthDeathChain.scale` of the chain,
-`S i = ∑_{k < i} ∏_{m=1}^{k} β m / α m` with `β m / α m = r m⁻¹`; so `π 0 = 0`, `π N = 1` and
-`π 1 = (1 + ∑_{j=1}^{N-1} ∏_{k=1}^{j} r k⁻¹)⁻¹`. The definition accepts any real parameters, with
-Lean's convention `x / 0 = 0`; for positive pay-offs, `w ∈ [0, 1]` and `N ≥ 2` it is the
-probability that the type `A` fixes, that is, the limit of the probability that the chain
-`gameMatrix N a b c d w` started at `i` is at `N` after `n` steps
-(`moranGame_fixation_graph_shapes`).
+/-- **Normalized scale function of the two-strategy Moran game.** `π i = S i / S N`, where `S` is
+the scale function `MathlibExt.Probability.BirthDeathChain.scale` of the chain with up- and
+down-step weights `α` (`up`) and `β` (`down`), that is, `S i = ∑_{k < i} ∏_{m=1}^{k} β m / α m`.
+The definition accepts any real parameters, with Lean's convention `x / 0 = 0`; the model's
+states are `0 ≤ i ≤ N`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
@@ -159,21 +153,27 @@ asymptotics", arXiv:1805.00117 (2018), Section 2, Eqs. (11) and (12). -/
 noncomputable def fixation (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
   scale (up N a b c d w) (down N a b c d w) i / scale (up N a b c d w) (down N a b c d w) N
 
-/-- **Increments of the fixation probability of the two-strategy Moran game.** The discrete
-derivative `d i = π i - π (i-1)` of the fixation probability `π` (`fixation`) of the type `A`,
-with the truncated subtraction of `ℕ`, so that its value at `i = 0` is `π 0 - π 0 = 0`.
+/-- **Increments of the normalized scale function of the two-strategy Moran game.** The discrete
+derivative `d i = π i - π (i-1)` of `π` (`fixation`), with the truncated subtraction of `ℕ`, so
+that its value at `i = 0` is `π 0 - π 0 = 0`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
-asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (8). -/
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (7). -/
 noncomputable def increment (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
   fixation N a b c d w i - fixation N a b c d w (i - 1)
 
 variable {N : ℕ} {a b c d w : ℝ}
 
-/-! ### The model is a birth–death chain with absorbing endpoints -/
+/-! ### The model is a birth–death chain with absorbing endpoints
 
--- The fitness of an `A` individual is positive at the states `1 ≤ i ≤ N`.
+Throughout this section the model's hypotheses are in force wherever a statement needs them:
+`N ≥ 2`, pay-offs `a`, `b`, `c`, `d` positive and an intensity of selection `w` with
+`0 ≤ w ≤ 1`.
+-/
+
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the fitness of an `A` individual is
+-- positive at the states `1 ≤ i ≤ N`.
 theorem fitA_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ}
     (hi0 : 1 ≤ i) (hiN : i ≤ N) : 0 < fitA N a b w i := by
   have hN1 : (1 : ℝ) < N := by exact_mod_cast hN.trans_eq' (by norm_num)
@@ -201,7 +201,8 @@ theorem fitA_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 :
       unfold fitA
       linarith
 
--- The fitness of a `B` individual is positive at the states `0 ≤ i ≤ N - 1`.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the fitness of a `B` individual is positive
+-- at the states `0 ≤ i ≤ N - 1`.
 theorem fitB_pos (hN : 2 ≤ N) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ}
     (hiN : i < N) : 0 < fitB N c d w i := by
   have hN1 : (1 : ℝ) < N := by exact_mod_cast hN.trans_eq' (by norm_num)
@@ -225,7 +226,8 @@ theorem fitB_pos (hN : 2 ≤ N) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w) (hw1 :
       unfold fitB
       linarith
 
--- The total weight `i f i + (N - i) g i` of the reproduction step is positive at every state.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the total weight `i f i + (N - i) g i` of
+-- the reproduction step is positive at every state `i ≤ N`.
 theorem denom_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w)
     (hw1 : w ≤ 1) {i : ℕ} (hiN : i ≤ N) :
     0 < (i : ℝ) * fitA N a b w i + ((N : ℝ) - i) * fitB N c d w i := by
@@ -247,17 +249,18 @@ theorem denom_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 
       have hlt' : (i : ℝ) < N := by exact_mod_cast hlt
       nlinarith
 
--- The up-step probability vanishes at the two absorbing states.
+-- The up-step weight vanishes at the two endpoints, for any parameters.
 @[simp] theorem up_zero : up N a b c d w 0 = 0 := by simp [up]
 
 @[simp] theorem up_last : up N a b c d w N = 0 := by simp [up]
 
--- The down-step probability vanishes at the two absorbing states.
+-- The down-step weight vanishes at the two endpoints, for any parameters.
 @[simp] theorem down_zero : down N a b c d w 0 = 0 := by simp [down]
 
 @[simp] theorem down_last : down N a b c d w N = 0 := by simp [down]
 
--- The up- and down-step probabilities are positive at the interior states.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the up- and down-step weights are positive
+-- at the interior states `0 < i < N`.
 theorem up_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w)
     (hw1 : w ≤ 1) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) : 0 < up N a b c d w i := by
   have hf := fitA_pos (a := a) (b := b) (w := w) hN ha hb hw0 hw1 hi0 hiN.le
@@ -280,7 +283,8 @@ theorem down_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 <
   unfold down
   positivity
 
--- The up- and down-step probabilities are nonnegative at every state.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the up- and down-step weights are
+-- nonnegative at every state `i ≤ N`.
 theorem up_nonneg (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w)
     (hw1 : w ≤ 1) {i : ℕ} (hiN : i ≤ N) : 0 ≤ up N a b c d w i := by
   rcases Nat.eq_zero_or_pos i with rfl | hi0
@@ -297,7 +301,8 @@ theorem down_nonneg (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 
   · simp
   · exact (down_pos hN ha hb hc hd hw0 hw1 hi0 hlt).le
 
--- The chain stays put with a nonnegative probability: `α i + β i ≤ 1` at every state.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the two step weights sum to at most `1` at
+-- every state `i ≤ N`, so the chain stays put with a nonnegative probability.
 theorem up_add_down_le_one (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hiN : i ≤ N) :
     up N a b c d w i + down N a b c d w i ≤ 1 := by
@@ -316,8 +321,8 @@ theorem up_add_down_le_one (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
   nlinarith [sq_nonneg ((i : ℝ)), sq_nonneg ((N : ℝ) - i), mul_pos hi0' hf,
     mul_pos (sub_pos.2 hlt') hg]
 
--- The relative fitness turns the down-step probability into the up-step probability:
--- `r i β i = α i` at the interior states.
+-- For `N ≥ 2`, positive `c`, `d` and `0 ≤ w ≤ 1`, the relative fitness turns the down-step
+-- weight into the up-step weight: `r i β i = α i` at the states `i < N`.
 theorem ratio_mul_down (hN : 2 ≤ N) (hc : 0 < c) (hd : 0 < d)
     (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hiN : i < N) :
     ratio N a b c d w i * down N a b c d w i = up N a b c d w i := by
@@ -325,7 +330,8 @@ theorem ratio_mul_down (hN : 2 ≤ N) (hc : 0 < c) (hd : 0 < d)
   unfold ratio up down
   field_simp
 
--- The ratio of the down- and up-step probabilities is `r i⁻¹` at the interior states.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the ratio of the down- and up-step weights
+-- is `r i⁻¹` at the interior states `0 < i < N`.
 theorem down_div_up (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
     down N a b c d w i / up N a b c d w i = (ratio N a b c d w i)⁻¹ := by
@@ -334,24 +340,32 @@ theorem down_div_up (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 
   have hr := ratio_mul_down (a := a) (b := b) hN hc hd hw0 hw1 hiN
   rw [← hr, mul_comm, ← div_div, div_self hdown.ne', one_div]
 
-/-! ### The chain, its absorbing endpoints and its fixation probability -/
+/-! ### The chain, its absorbing endpoints and its fixation probability
 
--- The state `0`, where the type `A` is absent, absorbs.
+Throughout this section the model's hypotheses are in force wherever a statement needs them:
+`N ≥ 2`, pay-offs `a`, `b`, `c`, `d` positive and an intensity of selection `w` with
+`0 ≤ w ≤ 1`.
+-/
+
+-- The state `0`, where the type `A` is absent, absorbs: this holds for any parameters, since
+-- both step weights vanish there.
 theorem gameMatrix_zero_zero : gameMatrix N a b c d w 0 0 = 1 := by
   change prob (up N a b c d w) (down N a b c d w) N 0 0 = 1
   rw [prob_zero up_zero down_zero]
   simp
 
--- The state `N`, where the type `A` is fixed, absorbs.
+-- The state `N`, where the type `A` is fixed, absorbs: this holds for any parameters, since
+-- both step weights vanish there.
 theorem gameMatrix_last_last : gameMatrix N a b c d w (Fin.last N) (Fin.last N) = 1 := by
   change prob (up N a b c d w) (down N a b c d w) N (Fin.last N) (Fin.last N) = 1
   rw [prob_last up_last down_last]
   simp
 
--- The fixation probability vanishes when the type `A` is absent.
+-- The normalized scale function vanishes at `0`, for any parameters.
 theorem fixation_zero : fixation N a b c d w 0 = 0 := by simp [fixation, scale_zero]
 
--- One increment of the fixation probability: `π (i+1) - π i = ρ i / S N`.
+-- One increment of the normalized scale function, for any parameters:
+-- `π (i+1) - π i = ρ i / S N`.
 theorem fixation_succ_sub (i : ℕ) :
     fixation N a b c d w (i + 1) - fixation N a b c d w i =
       rho (up N a b c d w) (down N a b c d w) i /
@@ -367,88 +381,38 @@ variable (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0
 
 include hN ha hb hc hd hw0 hw1
 
--- The up- and down-step probabilities are positive at the interior states.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the up- and down-step weights are positive
+-- at the interior states, as `MathlibExt.Probability.BirthDeathChain` asks of a birth–death
+-- chain.
 theorem up_down_pos : ∀ m, 0 < m → m < N → 0 < up N a b c d w m ∧ 0 < down N a b c d w m :=
   fun _ hm0 hmN => ⟨up_pos hN ha hb hc hd hw0 hw1 hm0 hmN, down_pos hN ha hb hc hd hw0 hw1 hm0 hmN⟩
 
--- The transition matrix of the game is stochastic.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the up- and down-step weights are
+-- nonnegative and sum to at most `1` at every state `i ≤ N`.
+theorem up_down_le : ∀ i ≤ N, 0 ≤ up N a b c d w i ∧ 0 ≤ down N a b c d w i ∧
+    up N a b c d w i + down N a b c d w i ≤ 1 := fun _ hiN =>
+  ⟨up_nonneg hN ha hb hc hd hw0 hw1 hiN, down_nonneg hN ha hb hc hd hw0 hw1 hiN,
+    up_add_down_le_one hN ha hb hc hd hw0 hw1 hiN⟩
+
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the step matrix of the game is stochastic.
 theorem gameMatrix_mem_rowStochastic :
-    gameMatrix N a b c d w ∈ Matrix.rowStochastic ℝ (Fin (N + 1)) := by
-  rw [Matrix.mem_rowStochastic_iff_sum]
-  constructor
-  · intro i j
-    have hiN : (i : ℕ) ≤ N := Nat.lt_succ_iff.1 i.2
-    change 0 ≤ prob (up N a b c d w) (down N a b c d w) N i j
-    unfold prob
-    split_ifs
-    · exact up_nonneg hN ha hb hc hd hw0 hw1 hiN
-    · exact down_nonneg hN ha hb hc hd hw0 hw1 hiN
-    · linarith [up_add_down_le_one hN ha hb hc hd hw0 hw1 hiN]
-    · exact le_rfl
-  · intro i
-    have hiN : (i : ℕ) ≤ N := Nat.lt_succ_iff.1 i.2
-    change ∑ j, prob (up N a b c d w) (down N a b c d w) N i j = 1
-    rcases Nat.eq_zero_or_pos (i : ℕ) with hi0 | hi0
-    · have hi : i = 0 := Fin.ext hi0
-      subst hi
-      rw [Finset.sum_congr rfl fun j _ => prob_zero up_zero down_zero j]
-      simp
-    rcases eq_or_lt_of_le hiN with hiN' | hlt
-    · have hi : i = Fin.last N := Fin.ext (by simpa using hiN')
-      subst hi
-      rw [Finset.sum_congr rfl fun j _ => prob_last up_last down_last j]
-      simp
-    · have := sum_prob_mul (a := up N a b c d w) (b := down N a b c d w) i hi0 hlt (fun _ => 1)
-      simpa using this
+    gameMatrix N a b c d w ∈ Matrix.rowStochastic ℝ (Fin (N + 1)) :=
+  of_prob_mem_rowStochastic (up_down_le hN ha hb hc hd hw0 hw1) up_zero down_zero up_last down_last
 
--- From every state with at least one `A` individual, the chain reaches the state `N` with
--- positive probability.
-theorem exists_pow_pos_last (i : Fin (N + 1)) (hi : 0 < (i : ℕ)) :
-    ∃ n, 0 < (gameMatrix N a b c d w ^ n) i (Fin.last N) := by
-  have hP := gameMatrix_mem_rowStochastic hN ha hb hc hd hw0 hw1
-  suffices key : ∀ k, ∀ i : Fin (N + 1), (i : ℕ) + k = N → 0 < (i : ℕ) →
-      0 < (gameMatrix N a b c d w ^ k) i (Fin.last N) from
-    ⟨N - (i : ℕ), key _ i (by omega) hi⟩
-  intro k
-  induction k with
-  | zero =>
-    intro i hik _
-    have : i = Fin.last N := Fin.ext (by simpa using hik)
-    subst this
-    simp
-  | succ k ih =>
-    intro i hik hi0
-    have hiN : (i : ℕ) < N := by omega
-    set j : Fin (N + 1) := ⟨(i : ℕ) + 1, by omega⟩ with hj
-    have hjk : (j : ℕ) + k = N := by simp [hj]; omega
-    have hstep : 0 < gameMatrix N a b c d w i j := by
-      have hval : prob (up N a b c d w) (down N a b c d w) N i j = up N a b c d w i := by
-        unfold prob
-        simp [hj]
-      change 0 < prob (up N a b c d w) (down N a b c d w) N i j
-      rw [hval]
-      exact up_pos hN ha hb hc hd hw0 hw1 hi0 hiN
-    have hrest := ih j hjk (by simp [hj])
-    rw [pow_succ', Matrix.mul_apply]
-    calc (0 : ℝ) < gameMatrix N a b c d w i j * (gameMatrix N a b c d w ^ k) j (Fin.last N) :=
-          mul_pos hstep hrest
-      _ ≤ ∑ l, gameMatrix N a b c d w i l * (gameMatrix N a b c d w ^ k) l (Fin.last N) :=
-          Finset.single_le_sum
-            (f := fun l => gameMatrix N a b c d w i l * (gameMatrix N a b c d w ^ k) l (Fin.last N))
-            (fun l _ => mul_nonneg (Matrix.nonneg_of_mem_rowStochastic hP)
-              (Matrix.nonneg_of_mem_rowStochastic (pow_mem hP k))) (Finset.mem_univ j)
-
--- The scale function of the chain is positive at the states `1 ≤ i ≤ N`.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the scale function of the chain is positive
+-- at the states `1 ≤ i ≤ N`.
 theorem scale_pos_of_le {i : ℕ} (hi0 : 0 < i) (hiN : i ≤ N) :
     0 < scale (up N a b c d w) (down N a b c d w) i :=
   scale_pos (up_down_pos hN ha hb hc hd hw0 hw1) hi0 hiN
 
--- The fixation probability is one when the type `A` is already fixed.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the normalized scale function takes the
+-- value `1` at `N`.
 theorem fixation_last : fixation N a b c d w N = 1 := by
   have := scale_pos_of_le hN ha hb hc hd hw0 hw1 (i := N) (by omega) le_rfl
   simp [fixation, div_self this.ne']
 
--- The increments of the fixation probability are positive at the states `0 ≤ i < N`.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the increments of the normalized scale
+-- function are positive at the states `0 ≤ i < N`.
 theorem fixation_lt_succ {i : ℕ} (hi : i < N) :
     fixation N a b c d w i < fixation N a b c d w (i + 1) := by
   have hrho := rho_pos (up_down_pos hN ha hb hc hd hw0 hw1) hi
@@ -458,77 +422,26 @@ theorem fixation_lt_succ {i : ℕ} (hi : i < N) :
     rw [this]; positivity
   linarith
 
--- The fixation probability solves the first-step equations at the interior states.
-theorem fixation_harmonic (i : Fin (N + 1)) (hi0 : i ≠ 0) (hiN : i ≠ Fin.last N) :
-    fixation N a b c d w i =
-      ∑ j, gameMatrix N a b c d w i j * fixation N a b c d w j := by
-  have hi0' : 0 < (i : ℕ) := Nat.pos_of_ne_zero fun h => hi0 (Fin.ext h)
-  have hiN' : (i : ℕ) < N := lt_of_le_of_ne (Nat.lt_succ_iff.1 i.2) fun h => hiN (Fin.ext h)
-  have hsum := sum_prob_mul (a := up N a b c d w) (b := down N a b c d w) i hi0' hiN'
-    (fun n => fixation N a b c d w n)
-  have hup := up_pos hN ha hb hc hd hw0 hw1 hi0' hiN'
-  obtain ⟨p, hp⟩ : ∃ p, (i : ℕ) = p + 1 := ⟨(i : ℕ) - 1, by omega⟩
-  -- the balance `α i (π (i+1) - π i) = β i (π i - π (i-1))`
-  have hbal : up N a b c d w i * (fixation N a b c d w ((i : ℕ) + 1) - fixation N a b c d w i) =
-      down N a b c d w i * (fixation N a b c d w i - fixation N a b c d w ((i : ℕ) - 1)) := by
-    have h1 := fixation_succ_sub (N := N) (a := a) (b := b) (c := c) (d := d) (w := w) (i : ℕ)
-    have h2 := fixation_succ_sub (N := N) (a := a) (b := b) (c := c) (d := d) (w := w) p
-    rw [hp] at h1 ⊢
-    rw [Nat.add_sub_cancel, h1, h2]
-    have hrho : rho (up N a b c d w) (down N a b c d w) (p + 1) =
-        rho (up N a b c d w) (down N a b c d w) p *
-          (down N a b c d w (p + 1) / up N a b c d w (p + 1)) := rho_succ _ _ p
-    rw [hrho, ← hp]
-    field_simp
-  change fixation N a b c d w (i : ℕ) = ∑ j, prob (up N a b c d w) (down N a b c d w) N i j *
-    fixation N a b c d w (j : ℕ)
-  rw [hsum]
-  linarith [hbal]
-
 -- **The fixation probability of the chain.** For `N ≥ 2` individuals, positive pay-offs and an
 -- intensity of selection `w ∈ [0, 1]`, the probability that the chain `gameMatrix N a b c d w`
 -- started at `i` individuals of type `A` is at the state `N` after `n` steps converges, as
 -- `n → ∞`, to `fixation N a b c d w i`. Since the state `N` absorbs, that `n`-step probability is
 -- the probability that `A` has fixed by time `n`, so its limit is the probability that `A` fixes
--- (Souza, Ferreira and Neves 2018, Section 2, Eqs. (10)–(12)).
+-- (Souza, Ferreira and Neves 2018, Section 2, Eqs. (6) and (10)–(12)).
 theorem tendsto_pow_gameMatrix_last (i : Fin (N + 1)) :
     Tendsto (fun n => (gameMatrix N a b c d w ^ n) i (Fin.last N)) atTop
-      (𝓝 (fixation N a b c d w i)) := by
-  have hP := gameMatrix_mem_rowStochastic hN ha hb hc hd hw0 hw1
-  have hzz := gameMatrix_last_last (N := N) (a := a) (b := b) (c := c) (d := d) (w := w)
-  have hne : (0 : Fin (N + 1)) ≠ Fin.last N := by
-    intro h
-    have := congrArg Fin.val h
-    simp at this
-    omega
-  have hlim := Matrix.limUnder_pow_apply_eq_of_harmonic hP (B := {0, Fin.last N})
-    (by
-      rintro x (rfl | rfl)
-      · exact gameMatrix_zero_zero
-      · exact hzz)
-    (by
-      intro x hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
-      obtain ⟨n, hn⟩ := exists_pow_pos_last hN ha hb hc hd hw0 hw1 x
-        (Nat.pos_of_ne_zero fun h => hx.1 (Fin.ext h))
-      exact ⟨n, Fin.last N, by simp, hn⟩)
-    (z := Fin.last N) (by simp)
-    (φ := fun j => fixation N a b c d w (j : ℕ))
-    (by
-      intro x hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
-      exact fixation_harmonic hN ha hb hc hd hw0 hw1 x hx.1 hx.2)
-    (by simpa using fixation_last hN ha hb hc hd hw0 hw1)
-    (by
-      rintro x (rfl | rfl) hx
-      · simpa using fixation_zero (N := N) (a := a) (b := b) (c := c) (d := d) (w := w)
-      · exact absurd rfl hx) i
-  have htend := Matrix.tendsto_pow_apply_of_absorbing hP hzz i
-  rwa [hlim] at htend
+      (𝓝 (fixation N a b c d w i)) :=
+  tendsto_pow_apply_last (by omega) (up_down_le hN ha hb hc hd hw0 hw1)
+    (up_down_pos hN ha hb hc hd hw0 hw1) up_zero down_zero up_last down_last i
 
 end Chain
 
-/-! ### The relative fitness crosses `1` at most once -/
+/-! ### The relative fitness crosses `1` at most once
+
+Throughout this section the model's hypotheses are in force wherever a statement needs them:
+`N ≥ 2`, pay-offs `a`, `b`, `c`, `d` positive and an intensity of selection `w` with
+`0 ≤ w ≤ 1`.
+-/
 
 -- The difference of the two fitnesses is an affine function of `i`.
 theorem fitA_sub_fitB_eq (hN : 2 ≤ N) (i : ℕ) :
@@ -538,12 +451,6 @@ theorem fitA_sub_fitB_eq (hN : 2 ≤ N) (i : ℕ) :
   have hden : (N : ℝ) - 1 ≠ 0 := by intro h; linarith [h]
   unfold fitA fitB
   field_simp
-  ring
-
--- The cast of `N - 1` to the reals.
-theorem cast_pred (hN : 2 ≤ N) : ((N - 1 : ℕ) : ℝ) = (N : ℝ) - 1 := by
-  have : (1 : ℕ) ≤ N := by omega
-  push_cast [Nat.cast_sub this]
   ring
 
 -- If the fitness of `A` exceeds that of `B` at both `1` and `N - 1`, it does so at every
@@ -559,7 +466,7 @@ theorem fitB_lt_fitA_of_ends (hN : 2 ≤ N) (h1 : fitB N c d w 1 < fitA N a b w 
     linarith
   have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
   have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
-  rw [cast_pred hN] at hend
+  rw [Nat.cast_pred (by omega : 0 < N)] at hend
   set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
   rcases le_or_gt 0 s with hsp | hsn
   · nlinarith
@@ -577,7 +484,7 @@ theorem fitA_lt_fitB_of_ends (hN : 2 ≤ N) (h1 : fitA N a b w 1 < fitB N c d w 
     linarith
   have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
   have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
-  rw [cast_pred hN] at hend
+  rw [Nat.cast_pred (by omega : 0 < N)] at hend
   set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
   rcases le_or_gt 0 s with hsp | hsn
   · nlinarith
@@ -609,7 +516,7 @@ theorem fitA_sub_fitB_strictAnti (hN : 2 ≤ N) (h1 : fitB N c d w 1 < fitA N a 
   have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
   have hj := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN j
   have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
-  rw [cast_pred hN] at hend
+  rw [Nat.cast_pred (by omega : 0 < N)] at hend
   set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
   have hsneg : s < 0 := by nlinarith
   nlinarith
@@ -639,7 +546,7 @@ theorem fitA_sub_fitB_strictMono (hN : 2 ≤ N) (h1 : fitA N a b w 1 < fitB N c 
   have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
   have hj := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN j
   have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
-  rw [cast_pred hN] at hend
+  rw [Nat.cast_pred (by omega : 0 < N)] at hend
   set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
   have hspos : 0 < s := by nlinarith
   nlinarith
@@ -734,9 +641,15 @@ theorem exists_pivot_coordination (h1 : ratio N a b c d w 1 < 1)
       exact absurd ((ratio_lt_one_iff hN hc hd hw0 hw1 hmN).2 hcon) (not_lt.2 hmr)
     linarith
 
-/-! ### The increments of the fixation probability -/
+/-! ### The increments of the normalized scale function
 
--- The recursion `d (i+1) = r i⁻¹ d i` of the increments of the fixation probability.
+Throughout this section the model's hypotheses are in force wherever a statement needs them:
+`N ≥ 2`, pay-offs `a`, `b`, `c`, `d` positive and an intensity of selection `w` with
+`0 ≤ w ≤ 1`.
+-/
+
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the recursion `d (i+1) = r i⁻¹ d i` of the
+-- increments, at the interior states `0 < i < N`.
 theorem increment_succ {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
     fixation N a b c d w (i + 1) - fixation N a b c d w i =
       (ratio N a b c d w i)⁻¹ * (fixation N a b c d w i - fixation N a b c d w (i - 1)) := by
@@ -751,8 +664,9 @@ theorem increment_succ {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
     down_div_up hN ha hb hc hd hw0 hw1 hi0 hiN]
   ring
 
--- Where `r i > 1` the increments decrease, where `r i < 1` they increase, and where `r i ≤ 1`
--- they do not decrease.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, at an interior state where `r i > 1` the
+-- increments decrease, where `r i < 1` they increase, and where `r i ≤ 1` they do not
+-- decrease.
 theorem increment_lt_of_one_lt_ratio {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
     (hr : 1 < ratio N a b c d w i) :
     fixation N a b c d w (i + 1) - fixation N a b c d w i <
@@ -811,9 +725,15 @@ theorem increment_le_of_one_le_ratio {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
     rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN, ← heq]
     simp
 
-/-! ### The closed form, the neutral case and frequency-independent fitness -/
+/-! ### The closed form, the neutral case and frequency-independent fitness
 
--- The increments `ρ k` of the scale function are the products `∏_{m=1}^{k} r m⁻¹`.
+Throughout this section the model's hypotheses are in force wherever a statement needs them:
+`N ≥ 2`, pay-offs `a`, `b`, `c`, `d` positive and an intensity of selection `w` with
+`0 ≤ w ≤ 1`.
+-/
+
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the increments `ρ k` of the scale function
+-- are the products `∏_{m=1}^{k} r m⁻¹`, for `k < N`.
 theorem rho_eq_prod {k : ℕ} (hk : k < N) :
     rho (up N a b c d w) (down N a b c d w) k =
       ∏ m ∈ Finset.Icc 1 k, (ratio N a b c d w m)⁻¹ := by
@@ -823,7 +743,8 @@ theorem rho_eq_prod {k : ℕ} (hk : k < N) :
     rw [rho_succ, ih (by omega), Finset.prod_Icc_succ_top (by omega),
       down_div_up hN ha hb hc hd hw0 hw1 (by omega) hk]
 
--- The scale function at `N`: `S N = 1 + ∑_{j=1}^{N-1} ∏_{k=1}^{j} r k⁻¹`.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the scale function at `N` is
+-- `S N = 1 + ∑_{j=1}^{N-1} ∏_{k=1}^{j} r k⁻¹`.
 theorem scale_eq_sum_prod :
     scale (up N a b c d w) (down N a b c d w) N =
       1 + ∑ j ∈ Finset.Icc 1 (N - 1), ∏ k ∈ Finset.Icc 1 j, (ratio N a b c d w k)⁻¹ := by
@@ -837,7 +758,7 @@ theorem scale_eq_sum_prod :
   exact Finset.sum_congr rfl fun j hj => rho_eq_prod hN ha hb hc hd hw0 hw1
     (by simp only [Finset.mem_Ico] at hj; omega)
 
--- The fixation probability of a single `A` individual, `ρ_A = π 1`.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the closed form of `ρ_A = π 1`.
 theorem fixation_one_eq :
     fixation N a b c d w 1 =
       (1 + ∑ j ∈ Finset.Icc 1 (N - 1), ∏ k ∈ Finset.Icc 1 j, (ratio N a b c d w k)⁻¹)⁻¹ := by
@@ -845,13 +766,14 @@ theorem fixation_one_eq :
   unfold fixation
   rw [scale_one, inv_eq_one_div]
 
--- In the neutral case `w = 0` every relative fitness is `1`.
+-- At `w = 0` every relative fitness is `1`, for any `N` and any pay-offs.
 omit hN ha hb hc hd hw0 hw1 in
 theorem ratio_eq_one_of_neutral (hw : w = 0) {i : ℕ} : ratio N a b c d w i = 1 := by
   subst hw
   simp [ratio, fitA, fitB]
 
--- In the neutral case the fixation probability is `i / N`.
+-- For `N ≥ 2`, positive pay-offs and `w = 0`, the normalized scale function is `i / N` at the
+-- states `i ≤ N`.
 theorem fixation_eq_of_neutral (hw : w = 0) {i : ℕ} (hi : i ≤ N) :
     fixation N a b c d w i = (i : ℝ) / N := by
   have hrho : ∀ k, k < N → rho (up N a b c d w) (down N a b c d w) k = 1 := by
@@ -867,7 +789,8 @@ theorem fixation_eq_of_neutral (hw : w = 0) {i : ℕ} (hi : i ≤ N) :
   unfold fixation
   rw [hscale i hi, hscale N le_rfl]
 
--- With frequency-independent fitness (`a = b` and `c = d`) every relative fitness is the same.
+-- For `N ≥ 2` and frequency-independent fitness (`a = b` and `c = d`), every relative fitness
+-- equals `r 1`.
 omit ha hc hw0 hw1 in
 theorem ratio_eq_of_freqIndep (hab : a = b) (hcd : c = d) (i : ℕ) :
     ratio N a b c d w i = ratio N a b c d w 1 := by
@@ -918,45 +841,39 @@ theorem fixation_one_eq_moranFixation (hab : a = b) (hcd : c = d)
   unfold fixation WantedExt.Biology.Ecology.IsothermalTheoremWanted.moranFixation
   rw [scale_one, hscale, one_div, inv_div]
 
-/-! ### The shape of the graph in each evolutionary scenario -/
+/-! ### The shape of the graph in each evolutionary scenario
 
--- In the dominance scenario `B ←← A` the increments strictly increase: the graph is convex.
-theorem increments_strictMono_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
-    (h2 : ratio N a b c d w (N - 1) < 1) {j k : ℕ} (hjk : j < k) (hk : k < N) :
-    fixation N a b c d w (j + 1) - fixation N a b c d w j <
-      fixation N a b c d w (k + 1) - fixation N a b c d w k := by
-  have step : ∀ l, l + 1 < N → fixation N a b c d w (l + 1) - fixation N a b c d w l <
-      fixation N a b c d w (l + 2) - fixation N a b c d w (l + 1) := by
-    intro l hl
-    have := lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega) hl
-      (ratio_lt_one_of_ends hN hc hd hw0 hw1 h1 h2 (by omega) hl)
-    simpa using this
-  calc fixation N a b c d w (j + 1) - fixation N a b c d w j
-      < fixation N a b c d w (j + 2) - fixation N a b c d w (j + 1) := step j (by omega)
-    _ ≤ fixation N a b c d w (k + 1) - fixation N a b c d w k :=
-        MathlibExt.Order.SequenceChord.increments_le_of_step_le
-          (π := fun n => fixation N a b c d w n) (lo := 0) (N := N)
-          (fun l _ hl => (step l hl).le) (Nat.zero_le _) (by omega) hk
+Throughout this section the model's hypotheses are in force wherever a statement needs them:
+`N ≥ 2`, pay-offs `a`, `b`, `c`, `d` positive and an intensity of selection `w` with
+`0 ≤ w ≤ 1`.
+-/
 
--- In the dominance scenario `B →→ A` the increments strictly decrease: the graph is concave.
-theorem increments_strictAnti_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
-    (h2 : 1 < ratio N a b c d w (N - 1)) {j k : ℕ} (hjk : j < k) (hk : k < N) :
-    fixation N a b c d w (k + 1) - fixation N a b c d w k <
-      fixation N a b c d w (j + 1) - fixation N a b c d w j := by
-  have step : ∀ l, l + 1 < N → fixation N a b c d w (l + 2) - fixation N a b c d w (l + 1) <
-      fixation N a b c d w (l + 1) - fixation N a b c d w l := by
-    intro l hl
-    have := increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega) hl
-      (one_lt_ratio_of_ends hN hc hd hw0 hw1 h1 h2 (by omega) hl)
-    simpa using this
-  calc fixation N a b c d w (k + 1) - fixation N a b c d w k
-      ≤ fixation N a b c d w (j + 2) - fixation N a b c d w (j + 1) :=
-        MathlibExt.Order.SequenceChord.increments_le_of_step_ge
-          (π := fun n => fixation N a b c d w n) (lo := 0) (hi := N - 1)
-          (fun l _ hl => (step l (by omega)).le) (Nat.zero_le _) (by omega) (by omega)
-    _ < fixation N a b c d w (j + 1) - fixation N a b c d w j := step j (by omega)
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the dominance scenario `B ←← A` the
+-- increments strictly increase: the graph is convex.
+theorem increments_strictMonoOn_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
+    (h2 : ratio N a b c d w (N - 1) < 1) :
+    StrictMonoOn (fun k => fixation N a b c d w (k + 1) - fixation N a b c d w k) (Set.Iio N) := by
+  refine strictMonoOn_of_lt_succ Set.ordConnected_Iio fun x _ _ hsx => ?_
+  simp only [Order.succ_eq_add_one] at hsx ⊢
+  have hx : x + 1 < N := Set.mem_Iio.1 hsx
+  have := lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 (i := x + 1) (by omega) hx
+    (ratio_lt_one_of_ends hN hc hd hw0 hw1 h1 h2 (by omega) hx)
+  simpa using this
 
--- The increments of the fixation probability in terms of its values.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the dominance scenario `B →→ A` the
+-- increments strictly decrease: the graph is concave.
+theorem increments_strictAntiOn_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
+    (h2 : 1 < ratio N a b c d w (N - 1)) :
+    StrictAntiOn (fun k => fixation N a b c d w (k + 1) - fixation N a b c d w k) (Set.Iio N) := by
+  refine strictAntiOn_of_succ_lt Set.ordConnected_Iio fun x _ _ hsx => ?_
+  simp only [Order.succ_eq_add_one] at hsx ⊢
+  have hx : x + 1 < N := Set.mem_Iio.1 hsx
+  have := increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 (i := x + 1) (by omega) hx
+    (one_lt_ratio_of_ends hN hc hd hw0 hw1 h1 h2 (by omega) hx)
+  simpa using this
+
+-- The increments of the normalized scale function in terms of its values, for any
+-- parameters.
 omit hN ha hb hc hd hw0 hw1 in
 theorem increment_eq (i : ℕ) :
     increment N a b c d w i = fixation N a b c d w i - fixation N a b c d w (i - 1) := rfl
@@ -965,95 +882,88 @@ omit hN ha hb hc hd hw0 hw1 in
 theorem increment_succ_eq (i : ℕ) :
     increment N a b c d w (i + 1) = fixation N a b c d w (i + 1) - fixation N a b c d w i := rfl
 
--- In the dominance scenario `B ←← A` the graph lies strictly below the neutral line `i / N`.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the dominance scenario `B ←← A` the
+-- graph lies strictly below the neutral line `i / N`.
 theorem fixation_lt_div_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
     (h2 : ratio N a b c d w (N - 1) < 1) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
     fixation N a b c d w i < (i : ℝ) / N := by
   have hNpos : (0 : ℝ) < N := by
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
-  have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_strictMono
+  have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_strictMonoOn
     (π := fun n => fixation N a b c d w n) (N := N) fixation_zero
-    (fun j k hjk hk => increments_strictMono_of_dominance_B hN ha hb hc hd hw0 hw1 h1 h2 hjk hk)
-    hi0 hiN
+    (increments_strictMonoOn_of_dominance_B hN ha hb hc hd hw0 hw1 h1 h2) hi0 hiN
   rw [fixation_last hN ha hb hc hd hw0 hw1, mul_one] at hchord
   rw [lt_div_iff₀ hNpos]
   linarith
 
--- In the dominance scenario `B →→ A` the graph lies strictly above the neutral line `i / N`.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the dominance scenario `B →→ A` the
+-- graph lies strictly above the neutral line `i / N`.
 theorem div_lt_fixation_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
     (h2 : 1 < ratio N a b c d w (N - 1)) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
     (i : ℝ) / N < fixation N a b c d w i := by
   have hNpos : (0 : ℝ) < N := by
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
-  have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_strictAnti
+  have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_strictAntiOn
     (π := fun n => fixation N a b c d w n) (N := N) fixation_zero
-    (fun j k hjk hk => increments_strictAnti_of_dominance_A hN ha hb hc hd hw0 hw1 h1 h2 hjk hk)
-    hi0 hiN
+    (increments_strictAntiOn_of_dominance_A hN ha hb hc hd hw0 hw1 h1 h2) hi0 hiN
   rw [fixation_last hN ha hb hc hd hw0 hw1, mul_one] at hchord
   rw [div_lt_iff₀ hNpos]
   linarith
 
--- In the coexistence case the increments first decrease and then increase: they form a valley
--- with pivot `m - 1`, where `m` is the first interior state with `r m ≤ 1`.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the coexistence case the increments first
+-- decrease and then increase: their negatives are unimodal with pivot `m - 1`, where `m` is the
+-- first interior state with `r m ≤ 1`.
 theorem increments_valley_of_coexistence {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
     (hlt : ∀ i, 1 ≤ i → i < m → 1 < ratio N a b c d w i) (hle : ratio N a b c d w m ≤ 1)
     (hgt : ∀ i, m < i → i < N → ratio N a b c d w i < 1) :
-    (∀ p q, p ≤ q → q ≤ m - 1 → fixation N a b c d w (q + 1) - fixation N a b c d w q ≤
-        fixation N a b c d w (p + 1) - fixation N a b c d w p) ∧
-      (∀ p q, m - 1 ≤ p → p ≤ q → q < N → fixation N a b c d w (p + 1) - fixation N a b c d w p ≤
-        fixation N a b c d w (q + 1) - fixation N a b c d w q) := by
-  constructor
-  · refine fun p q hpq hq => MathlibExt.Order.SequenceChord.increments_le_of_step_ge
-      (π := fun n => fixation N a b c d w n) (lo := 0) (hi := m - 1) (fun l _ hl => ?_)
-      (Nat.zero_le _) hpq hq
-    have := increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega)
-      (by omega) (hlt (l + 1) (by omega) (by omega))
-    simpa using this.le
-  · refine fun p q hmp hpq hq => MathlibExt.Order.SequenceChord.increments_le_of_step_le
-      (π := fun n => fixation N a b c d w n) (lo := m - 1) (N := N) (fun l hl hlN => ?_)
-      hmp hpq hq
-    have hr : ratio N a b c d w (l + 1) ≤ 1 := by
-      rcases Nat.lt_or_ge m (l + 1) with hml | hml
-      · exact (hgt (l + 1) hml (by omega)).le
-      · have : l + 1 = m := by omega
-        rw [this]
+    MathlibExt.Combinatorics.Sequences.Unimodal.IsUnimodal
+      (fun k => -(fixation N a b c d w (k + 1) - fixation N a b c d w k)) (N - 1) := by
+  refine ⟨m - 1, by omega, fun i hi => ?_, fun i hmi hi => ?_⟩
+  · have := increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 (i := i + 1) (by omega)
+      (by omega) (hlt (i + 1) (by omega) (by omega))
+    simp only
+    simp only [Nat.add_sub_cancel] at this
+    linarith
+  · have hr : ratio N a b c d w (i + 1) ≤ 1 := by
+      rcases Nat.lt_or_ge m (i + 1) with hmi' | hmi'
+      · exact (hgt (i + 1) hmi' (by omega)).le
+      · obtain rfl : i + 1 = m := by omega
         exact hle
-    have := le_increment_of_ratio_le_one hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega)
+    have := le_increment_of_ratio_le_one hN ha hb hc hd hw0 hw1 (i := i + 1) (by omega)
       (by omega) hr
-    simpa using this
+    simp only
+    simp only [Nat.add_sub_cancel] at this
+    linarith
 
--- In the coordination case the increments first increase and then decrease: they form a hill
--- with pivot `m - 1`, where `m` is the first interior state with `r m ≥ 1`.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the coordination case the increments
+-- first increase and then decrease: they are unimodal with pivot `m - 1`, where `m` is the
+-- first interior state with `r m ≥ 1`.
 theorem increments_hill_of_coordination {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
     (hlt : ∀ i, 1 ≤ i → i < m → ratio N a b c d w i < 1) (hle : 1 ≤ ratio N a b c d w m)
     (hgt : ∀ i, m < i → i < N → 1 < ratio N a b c d w i) :
-    (∀ p q, p ≤ q → q ≤ m - 1 → fixation N a b c d w (p + 1) - fixation N a b c d w p ≤
-        fixation N a b c d w (q + 1) - fixation N a b c d w q) ∧
-      (∀ p q, m - 1 ≤ p → p ≤ q → q < N → fixation N a b c d w (q + 1) - fixation N a b c d w q ≤
-        fixation N a b c d w (p + 1) - fixation N a b c d w p) := by
-  constructor
-  · refine fun p q hpq hq => MathlibExt.Order.SequenceChord.increments_le_of_step_le
-      (π := fun n => fixation N a b c d w n) (lo := 0) (N := m) (fun l _ hl => ?_)
-      (Nat.zero_le _) hpq (by omega)
-    have := lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega)
-      (by omega) (hlt (l + 1) (by omega) (by omega))
-    simpa using this.le
-  · refine fun p q hmp hpq hq => MathlibExt.Order.SequenceChord.increments_le_of_step_ge
-      (π := fun n => fixation N a b c d w n) (lo := m - 1) (hi := N - 1) (fun l hl hlN => ?_)
-      hmp hpq (by omega)
-    have hr : 1 ≤ ratio N a b c d w (l + 1) := by
-      rcases Nat.lt_or_ge m (l + 1) with hml | hml
-      · exact (hgt (l + 1) hml (by omega)).le
-      · have hlm : l + 1 = m := by omega
-        rw [hlm]
+    MathlibExt.Combinatorics.Sequences.Unimodal.IsUnimodal
+      (fun k => fixation N a b c d w (k + 1) - fixation N a b c d w k) (N - 1) := by
+  refine ⟨m - 1, by omega, fun i hi => ?_, fun i hmi hi => ?_⟩
+  · have := lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 (i := i + 1) (by omega)
+      (by omega) (hlt (i + 1) (by omega) (by omega))
+    simp only
+    simp only [Nat.add_sub_cancel] at this
+    linarith
+  · have hr : 1 ≤ ratio N a b c d w (i + 1) := by
+      rcases Nat.lt_or_ge m (i + 1) with hmi' | hmi'
+      · exact (hgt (i + 1) hmi' (by omega)).le
+      · obtain rfl : i + 1 = m := by omega
         exact hle
-    have := increment_le_of_one_le_ratio hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega)
+    have := increment_le_of_one_le_ratio hN ha hb hc hd hw0 hw1 (i := i + 1) (by omega)
       (by omega) hr
-    simpa using this
+    simp only
+    simp only [Nat.add_sub_cancel] at this
+    linarith
 
--- The neutral line crossed at most once, downwards, in the coexistence case.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the neutral line is crossed at most once,
+-- downwards, in the coexistence case.
 theorem fixation_lt_div_of_coexistence (h1 : 1 < ratio N a b c d w 1)
     (h2 : ratio N a b c d w (N - 1) < 1) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
     (hlt : fixation N a b c d w j < (j : ℝ) / N) : fixation N a b c d w k < (k : ℝ) / N := by
@@ -1062,16 +972,14 @@ theorem fixation_lt_div_of_coexistence (h1 : 1 < ratio N a b c d w 1)
     linarith
   obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
     exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
-  obtain ⟨hdec, hinc⟩ :=
-    increments_valley_of_coexistence hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
+  have hv := increments_valley_of_coexistence hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
   have hlast := fixation_last hN ha hb hc hd hw0 hw1
   have hstart : (N : ℝ) * fixation N a b c d w j < j * fixation N a b c d w N := by
     rw [hlast, mul_one]
     rw [lt_div_iff₀ hNpos] at hlt
     linarith
   have := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_valley
-    (π := fun n => fixation N a b c d w n) (N := N) (m := m - 1) fixation_zero hdec hinc
-    hj hjk hk hstart
+    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero hv hj hjk hk hstart
   rw [hlast, mul_one] at this
   rw [lt_div_iff₀ hNpos]
   linarith
@@ -1084,21 +992,20 @@ theorem fixation_le_div_of_coexistence (h1 : 1 < ratio N a b c d w 1)
     linarith
   obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
     exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
-  obtain ⟨hdec, hinc⟩ :=
-    increments_valley_of_coexistence hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
+  have hv := increments_valley_of_coexistence hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
   have hlast := fixation_last hN ha hb hc hd hw0 hw1
   have hstart : (N : ℝ) * fixation N a b c d w j ≤ j * fixation N a b c d w N := by
     rw [hlast, mul_one]
     rw [le_div_iff₀ hNpos] at hle
     linarith
   have := MathlibExt.Order.SequenceChord.mul_le_mul_of_increments_valley
-    (π := fun n => fixation N a b c d w n) (N := N) (m := m - 1) fixation_zero hdec hinc
-    hj hjk hk hstart
+    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero hv hj hjk hk hstart
   rw [hlast, mul_one] at this
   rw [le_div_iff₀ hNpos]
   linarith
 
--- The neutral line crossed at most once, upwards, in the coordination case.
+-- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the neutral line is crossed at most once,
+-- upwards, in the coordination case.
 theorem div_lt_fixation_of_coordination (h1 : ratio N a b c d w 1 < 1)
     (h2 : 1 < ratio N a b c d w (N - 1)) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
     (hlt : (j : ℝ) / N < fixation N a b c d w j) : (k : ℝ) / N < fixation N a b c d w k := by
@@ -1107,16 +1014,14 @@ theorem div_lt_fixation_of_coordination (h1 : ratio N a b c d w 1 < 1)
     linarith
   obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
     exists_pivot_coordination hN hc hd hw0 hw1 h1 h2
-  obtain ⟨hinc, hdec⟩ :=
-    increments_hill_of_coordination hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
+  have hu := increments_hill_of_coordination hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
   have hlast := fixation_last hN ha hb hc hd hw0 hw1
   have hstart : (j : ℝ) * fixation N a b c d w N < N * fixation N a b c d w j := by
     rw [hlast, mul_one]
     rw [div_lt_iff₀ hNpos] at hlt
     linarith
   have := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_hill
-    (π := fun n => fixation N a b c d w n) (N := N) (m := m - 1) fixation_zero hinc hdec
-    hj hjk hk hstart
+    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero hu hj hjk hk hstart
   rw [hlast, mul_one] at this
   rw [div_lt_iff₀ hNpos]
   linarith
@@ -1129,21 +1034,39 @@ theorem div_le_fixation_of_coordination (h1 : ratio N a b c d w 1 < 1)
     linarith
   obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
     exists_pivot_coordination hN hc hd hw0 hw1 h1 h2
-  obtain ⟨hinc, hdec⟩ :=
-    increments_hill_of_coordination hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
+  have hu := increments_hill_of_coordination hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
   have hlast := fixation_last hN ha hb hc hd hw0 hw1
   have hstart : (j : ℝ) * fixation N a b c d w N ≤ N * fixation N a b c d w j := by
     rw [hlast, mul_one]
     rw [div_le_iff₀ hNpos] at hle
     linarith
   have := MathlibExt.Order.SequenceChord.mul_le_mul_of_increments_hill
-    (π := fun n => fixation N a b c d w n) (N := N) (m := m - 1) fixation_zero hinc hdec
-    hj hjk hk hstart
+    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero hu hj hjk hk hstart
   rw [hlast, mul_one] at this
   rw [div_le_iff₀ hNpos]
   linarith
 
-/-! ### The theorem -/
+/-! ### An example where the graph crosses the neutral line at `N - 1` -/
+
+-- With `N = 3`, `w = 1` and the pay-off matrix `!![23/4, 33/4; 10, 1]` the invasion scenario is
+-- `B →← A` with `ρ_A > 1/N` and `ρ_B > 1/N`, and the graph crosses the neutral line at
+-- `N - 1 = 2`: the crossing index of item 7 of `moranGame_fixation_graph_shapes` can be `N - 1`,
+-- which the source's range `{2, …, N-2}` excludes.
+omit hN ha hb hc hd hw0 hw1 in
+theorem crossing_at_pred_example :
+    1 < ratio 3 (23 / 4) (33 / 4) 10 1 1 1 ∧ ratio 3 (23 / 4) (33 / 4) 10 1 1 2 < 1 ∧
+      1 / (3 : ℝ) < fixation 3 (23 / 4) (33 / 4) 10 1 1 1 ∧
+      1 / (3 : ℝ) < 1 - fixation 3 (23 / 4) (33 / 4) 10 1 1 2 ∧
+      fixation 3 (23 / 4) (33 / 4) 10 1 1 2 < 2 / (3 : ℝ) := by
+  norm_num [ratio, fixation, scale, rho, up, down, fitA, fitB, Finset.sum_range_succ,
+    Finset.prod_range_succ]
+
+/-! ### The theorem
+
+Throughout this section the model's hypotheses are in force wherever a statement needs them:
+`N ≥ 2`, pay-offs `a`, `b`, `c`, `d` positive and an intensity of selection `w` with
+`0 ≤ w ≤ 1`.
+-/
 
 /-- **Fixation probability of the two-strategy Moran game and its graph shapes.**
 A population of `N ≥ 2` individuals of types `A` and `B` plays the game with
@@ -1152,9 +1075,10 @@ the relative fitness `ratio N a b c d w`, `π` for `fixation N a b c d w`, `dπ`
 `increment N a b c d w`, and `ρ_A = π 1`, `ρ_B = 1 - π (N-1)` for the fixation probabilities of
 single mutants, whose neutral value is `1 / N`. Then, in the order of the conjuncts:
 
-1. `π i` is the probability that `A` fixes from `i` individuals: the probability that the chain
-   `gameMatrix N a b c d w` started at `i` is at the state `N` after `n` steps converges to
-   `π i`; moreover `π 0 = 0`, `π N = 1`, and `dπ (i+1) = r i⁻¹ dπ i` for `1 ≤ i < N`.
+1. The step matrix `gameMatrix N a b c d w` is stochastic, and `π i` is the probability that
+   `A` fixes from `i` individuals: the probability that the chain started at `i` is at the state
+   `N` after `n` steps converges to `π i`; moreover `π 0 = 0`, `π N = 1`, and
+   `dπ (i+1) = r i⁻¹ dπ i` for `1 ≤ i < N`.
 2. `ρ_A = (1 + ∑_{j=1}^{N-1} ∏_{k=1}^{j} r k⁻¹)⁻¹`.
 3. In the neutral case `w = 0`, `π i = i / N` for every `i ≤ N`.
 4. With frequency-independent fitness, `a = b` and `c = d`, and `r 1 ≠ 1`, `ρ_A` is the fixation
@@ -1185,17 +1109,22 @@ single mutants, whose neutral value is `1 / N`. Then, in the order of the conjun
    throughout.
 9. Without its last condition the inflection point need not be unique: if `dπ (i+1) < dπ i` for
    `i ≤ j` and `dπ i < dπ (i+1)` for `i > j`, both `j` and `j + 1` satisfy the first two
-   conditions of item 7.
+   conditions of item 7; and this happens, for `N = 3`, `w = 1` and the pay-off matrix
+   `!![1, 2; 2, 1]`, where both `1` and `2` satisfy those two conditions.
+10. The crossing index of item 7 reaches `N - 1`: for `N = 3`, `w = 1` and the pay-off matrix
+   `!![23/4, 33/4; 10, 1]`, the invasion scenario is `r 1 > 1 > r 2` with `ρ_A > 1/3` and
+   `ρ_B > 1/3`, and `π i ≥ i / 3` for `i < 2` while `π i < i / 3` for `2 ≤ i < 3`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
-asymptotics", arXiv:1805.00117 (2018), Section 2 (the model, the recursion, Eqs. (11)–(13) and
-Theorem 1, which is Theorem 1 of C. Taylor, D. Fudenberg, A. Sasaki and M. A. Nowak, "Evolutionary
-game dynamics in finite populations", Bull. Math. Biol. 66 (2004), 1621–1644) and Section 3
-(Propositions 1–4), with Appendix A for the proofs; the range of `ī` is `{2, …, N-1}`, where the
-source prints `{2, …, N-2}`. -/
+asymptotics", arXiv:1805.00117 (2018), Section 2 (the model, Eqs. (2)–(13), and Theorem 1, a
+result of C. Taylor, D. Fudenberg, A. Sasaki and M. A. Nowak, "Evolutionary game dynamics in
+finite populations", Bull. Math. Biol. 66 (2004), 1621–1644) and Section 3 (Propositions 1–4),
+with Appendix A for the proofs; the range of `ī` is `{2, …, N-1}`, where the source prints
+`{2, …, N-2}`. The two examples of items 9 and 10 are added here. -/
 theorem moranGame_fixation_graph_shapes :
-    (∀ i : Fin (N + 1), Tendsto (fun n => (gameMatrix N a b c d w ^ n) i (Fin.last N)) atTop
+    gameMatrix N a b c d w ∈ Matrix.rowStochastic ℝ (Fin (N + 1)) ∧
+      (∀ i : Fin (N + 1), Tendsto (fun n => (gameMatrix N a b c d w ^ n) i (Fin.last N)) atTop
         (𝓝 (fixation N a b c d w i))) ∧
       fixation N a b c d w 0 = 0 ∧ fixation N a b c d w N = 1 ∧
       (∀ i, 1 ≤ i → i < N →
@@ -1285,19 +1214,28 @@ theorem moranGame_fixation_graph_shapes :
         (fixation N a b c d w 1 < 1 / (N : ℝ) →
           1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1) →
           ∀ i, 1 ≤ i → i < N → fixation N a b c d w i < (i : ℝ) / N)) ∧
-    ∀ j, 1 ≤ j → j + 1 < N →
+    (∀ j, 1 ≤ j → j + 1 < N →
       (∀ i, 1 ≤ i → i ≤ j → increment N a b c d w (i + 1) < increment N a b c d w i) →
       (∀ i, j < i → i < N → increment N a b c d w i < increment N a b c d w (i + 1)) →
       ((∀ i, 1 ≤ i → i < j → increment N a b c d w (i + 1) < increment N a b c d w i) ∧
           ∀ i, j < i → i < N → increment N a b c d w i < increment N a b c d w (i + 1)) ∧
         (∀ i, 1 ≤ i → i < j + 1 → increment N a b c d w (i + 1) < increment N a b c d w i) ∧
           ∀ i, j + 1 < i → i < N →
-            increment N a b c d w i < increment N a b c d w (i + 1) := by
+            increment N a b c d w i < increment N a b c d w (i + 1)) ∧
+    ((∀ i : ℕ, 1 ≤ i → i < 1 → increment 3 1 2 2 1 1 (i + 1) < increment 3 1 2 2 1 1 i) ∧
+        (∀ i : ℕ, 1 < i → i < 3 → increment 3 1 2 2 1 1 i < increment 3 1 2 2 1 1 (i + 1)) ∧
+        (∀ i : ℕ, 1 ≤ i → i < 2 → increment 3 1 2 2 1 1 (i + 1) < increment 3 1 2 2 1 1 i) ∧
+        ∀ i : ℕ, 2 < i → i < 3 → increment 3 1 2 2 1 1 i < increment 3 1 2 2 1 1 (i + 1)) ∧
+    1 < ratio 3 (23 / 4) (33 / 4) 10 1 1 1 ∧ ratio 3 (23 / 4) (33 / 4) 10 1 1 2 < 1 ∧
+      1 / (3 : ℝ) < fixation 3 (23 / 4) (33 / 4) 10 1 1 1 ∧
+      1 / (3 : ℝ) < 1 - fixation 3 (23 / 4) (33 / 4) 10 1 1 2 ∧
+      (∀ i : ℕ, 1 ≤ i → i < 2 → (i : ℝ) / 3 ≤ fixation 3 (23 / 4) (33 / 4) 10 1 1 i) ∧
+      ∀ i : ℕ, 2 ≤ i → i < 3 → fixation 3 (23 / 4) (33 / 4) 10 1 1 i < (i : ℝ) / 3 := by
   have hNpos : (0 : ℝ) < N := by
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
   have hcastN : ((N - 1 : ℕ) : ℝ) / N = 1 - 1 / N := by
-    rw [cast_pred hN]
+    rw [Nat.cast_pred (by omega : 0 < N)]
     field_simp
   have hcast1 : ((1 : ℕ) : ℝ) / N = 1 / N := by norm_num
   -- the shapes in the dominance scenarios
@@ -1317,7 +1255,8 @@ theorem moranGame_fixation_graph_shapes :
       fun i hi0 hiN => ?_⟩
     exact increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 hi0 hiN
       (one_lt_ratio_of_ends hN hc hd hw0 hw1 h1 h2 hi0 hiN)
-  refine ⟨fun i => tendsto_pow_gameMatrix_last hN ha hb hc hd hw0 hw1 i, fixation_zero,
+  refine ⟨gameMatrix_mem_rowStochastic hN ha hb hc hd hw0 hw1,
+    fun i => tendsto_pow_gameMatrix_last hN ha hb hc hd hw0 hw1 i, fixation_zero,
     fixation_last hN ha hb hc hd hw0 hw1,
     fun i hi0 hiN => increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN,
     fixation_one_eq hN ha hb hc hd hw0 hw1,
@@ -1521,24 +1460,34 @@ theorem moranGame_fixation_graph_shapes :
       rw [hcastN] at this
       linarith
   · -- the first two conditions alone do not determine the inflection point
-    intro j hj1 hjN hdec hinc
-    exact ⟨⟨fun i hi0 hij => hdec i hi0 (by omega), hinc⟩,
-      fun i hi0 hij => hdec i hi0 (by omega), fun i hij hiN => hinc i (by omega) hiN⟩
+    refine ⟨fun j hj1 hjN hdec hinc =>
+      ⟨⟨fun i hi0 hij => hdec i hi0 (by omega), hinc⟩,
+        fun i hi0 hij => hdec i hi0 (by omega), fun i hij hiN => hinc i (by omega) hiN⟩, ?_, ?_⟩
+    · -- and for `N = 3`, `w = 1` and the pay-off matrix `!![1, 2; 2, 1]` they do not: both `1`
+      -- and `2` satisfy them, since `d 2 < d 1` and `d 2 < d 3`
+      have h21 : increment 3 1 2 2 1 1 2 < increment 3 1 2 2 1 1 1 := by
+        norm_num [increment, fixation, scale, rho, up, down, fitA, fitB, Finset.sum_range_succ,
+          Finset.prod_range_succ]
+      have h23 : increment 3 1 2 2 1 1 2 < increment 3 1 2 2 1 1 3 := by
+        norm_num [increment, fixation, scale, rho, up, down, fitA, fitB, Finset.sum_range_succ,
+          Finset.prod_range_succ]
+      refine ⟨fun i hi0 hi1 => absurd hi1 (by omega), fun i hi1 hi3 => ?_,
+        fun i hi0 hi2 => ?_, fun i hi2 hi3 => absurd hi3 (by omega)⟩
+      · obtain rfl : i = 2 := by omega
+        exact h23
+      · obtain rfl : i = 1 := by omega
+        exact h21
+    · -- the crossing index reaches `N - 1`, for `N = 3`, `w = 1` and `!![23/4, 33/4; 10, 1]`
+      obtain ⟨hr1, hr2, hA, hB, h2⟩ := crossing_at_pred_example
+      refine ⟨hr1, hr2, hA, hB, fun i hi0 hi2 => ?_, fun i hi2 hi3 => ?_⟩
+      · obtain rfl : i = 1 := by omega
+        push_cast
+        linarith
+      · obtain rfl : i = 2 := by omega
+        push_cast
+        linarith
 
 end Scenarios
 
-/-! ### An example where the graph crosses the neutral line at `N - 1` -/
-
--- With `N = 3`, `w = 1` and the pay-off matrix `!![23/4, 33/4; 10, 1]` the invasion scenario is
--- `B →← A` with `ρ_A > 1/N` and `ρ_B > 1/N`, and the graph crosses the neutral line at
--- `N - 1 = 2`: the crossing index of item 7 of `moranGame_fixation_graph_shapes` can be `N - 1`,
--- which the source's range `{2, …, N-2}` excludes.
-theorem crossing_at_pred_example :
-    1 < ratio 3 (23 / 4) (33 / 4) 10 1 1 1 ∧ ratio 3 (23 / 4) (33 / 4) 10 1 1 2 < 1 ∧
-      1 / (3 : ℝ) < fixation 3 (23 / 4) (33 / 4) 10 1 1 1 ∧
-      1 / (3 : ℝ) < 1 - fixation 3 (23 / 4) (33 / 4) 10 1 1 2 ∧
-      fixation 3 (23 / 4) (33 / 4) 10 1 1 2 < 2 / (3 : ℝ) := by
-  norm_num [ratio, fixation, scale, rho, up, down, fitA, fitB, Finset.sum_range_succ,
-    Finset.prod_range_succ]
 
 end Domains.Biology.Ecology.MoranGameGraphShapes
