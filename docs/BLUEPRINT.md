@@ -892,7 +892,9 @@ on the list that no such line names, or that names no planned page, changes
 nothing: with none held, the commit, its message and the description are as
 without `--held`. Every batch trailer, base, through, release or held, is read
 from the commit's trailer block, its last paragraph, as git reads it: a line
-that looks like a trailer anywhere else in the message is prose.
+that looks like a trailer anywhere else in the message is prose, and a block
+with a `Graph-sync-` key in any other spelling than `make`'s, which git reads
+in any case, holds no trailer.
 
 When a candidate is gone or deprecated on `main` when the batch is made, as a
 later pull request in the batch renamed it, the batch also withholds what the pull requests

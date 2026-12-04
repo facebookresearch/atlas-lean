@@ -977,8 +977,20 @@ class HeldLists(unittest.TestCase):
             batch.held_trailers(spaced)
         with self.assertRaisesRegex(batch.BatchError, "Graph-sync-release trailer cannot be read"):
             batch.release_trailers(canonical.replace(release, release + "\u3000"))
-        # Git reads the same block from each.
         environment = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+        # Git reads a key in any case: a block with a batch key spelt otherwise, or with a `Graph-sync-` key make never
+        # writes, holds no trailer here, though git reads one there.
+        for line in (f"Graph-Sync-Held: {one}", f"graph-sync-held: {one}", f"GRAPH-SYNC-RELEASE: {release}",
+                     f"Graph-sync-Through: {through}", f"Graph-sync-hold: {one}"):
+            with self.subTest(line=line):
+                text = canonical + line + "\n"
+                self.assertEqual(batch.trailer_lines(text), [])
+                self.assertEqual((batch.trailers(text), batch.release_trailers(text), batch.held_trailers(text)),
+                                 ({}, [], []))
+                parsed = subprocess.run(["git", "interpret-trailers", "--parse"], input=text.encode(),
+                                        capture_output=True, check=True, env=environment).stdout.decode()
+                self.assertEqual(parsed.split("\n")[:-1], block.splitlines() + [line])
+        # Git reads the same block from each of these.
         for text in (canonical, moved, middle, mixed, alone, spaced, *separated.values()):
             with self.subTest(git=text):
                 parsed = subprocess.run(["git", "interpret-trailers", "--parse"], input=text.encode(),
@@ -3557,6 +3569,41 @@ class Batches(unittest.TestCase):
                 said = self.tool("base")
                 self.assertEqual(f"The next batch starts from {through}." in said.stdout, batch_too,
                                  said.stdout + said.stderr)
+                self.git("reset", "-q", "--hard", through)
+
+    def test_a_batch_key_in_another_case_holds_no_trailer(self) -> None:
+        # r33's control: on a tree where make linked both pages, a hold trailer for one of them is refused, whichever
+        # case its key is in, as git reads it in any; so is a second through in another case. The canonical spelling
+        # fails the scoped check, as the plan then holds the page; any other leaves no batch, to verify and to base.
+        held, other, idle = self.held_pages()
+        through = self.git("rev-parse", "HEAD")
+        self.description("--base", self.base)
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", through)
+        tree = self.git("rev-parse", f"{commit}^{{tree}}")
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+        cases = ((f"Graph-sync-held: {held}", "Graph-sync-held", [held]),
+                 (f"Graph-Sync-Held: {held}", "Graph-sync-held", [held]),
+                 (f"graph-sync-held: {held}", "Graph-sync-held", [held]),
+                 (f"Graph-Sync-Through: {self.base}", "Graph-sync-through", [through, self.base]))
+        for number, (line, key, git_reads) in enumerate(cases, 71):
+            with self.subTest(line=line):
+                forged = self.git("commit-tree", tree, "-p", through, "-m", f"{message}\n{line}")
+                self.assertEqual(self.git("log", "-1", f"--format=%(trailers:key={key},valueonly)", forged).split(),
+                                 git_reads)
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                if line.startswith("Graph-sync-held"):
+                    self.assertIn("the scoped check does not find the batch's wiki", result.stderr)
+                    continue
+                self.assertIn(f"{forged} is not a batch of this checkout's main", result.stderr)
+                self.git("switch", "-q", "-c", f"batch-{number}", forged)
+                self.git("switch", "-q", "main")
+                self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-{number}",
+                         f"batch-{number}")
+                self.bodies[str(number)] = "Graph: batch\n"
+                said = self.tool("base")
+                self.assertNotIn(f"The next batch starts from {through}.", said.stdout, said.stdout + said.stderr)
                 self.git("reset", "-q", "--hard", through)
 
     def test_a_hold_trailer_outside_the_trailer_block_holds_nothing(self) -> None:

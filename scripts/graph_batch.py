@@ -170,6 +170,10 @@ RELEASE = re.compile(r"(af_[0-9a-f]{24})@([1-9][0-9]{0,8}):([^\s,=:]+)=([^\s,]+(
 HELD_TRAILER = "Graph-sync-held"
 # A line of a hold list: an article id, maybe followed by blanks and a `#` comment.
 HELD_LINE = re.compile(r"(af_[0-9a-f]{24})(?:[ \t]+#.*)?")
+# The batch's trailer keys, spelt as make writes them, and the prefix, in any case, that a key a batch's trailer block
+# may hold only as one of them (trailer_lines).
+BATCH_TRAILERS = frozenset({BASE_TRAILER, THROUGH_TRAILER, RELEASE_TRAILER, HELD_TRAILER})
+TRAILER_FAMILY = "graph-sync-"
 # The first line of a batch commit's message, followed by the first 12 digits of the commit it was made on.
 SUBJECT = "Sync the graph with the Lean merged up to "
 # The first line of a refresh's message (refresh_subject): then the first 12 digits of the batch, " with main at " and
@@ -353,11 +357,21 @@ def trailer_lines(message: str) -> list[str]:
     may also read a last paragraph that mixes prose with trailers, when one of them is a trailer git itself writes,
     such as `Signed-off-by:`: here such a paragraph holds no trailer, so a batch whose trailers it holds is no batch,
     and verify refuses it. Pure, and so free of the runner's `trailer.*` and `core.commentChar` settings, which git's
-    own parser follows."""
+    own parser follows.
+
+    Git reads a trailer's key in any case: `graph-sync-held:` is a hold to it. A block with a `Graph-sync-` key in any
+    case that is not one of the batch's own keys, spelt as make spells it (BATCH_TRAILERS), a variant spelling or a
+    key make never writes, holds no trailer either, so that no reader takes a hold or a release that git reads for one
+    it ignores."""
     lines = message.rstrip(GIT_SPACE).split("\n")
     blank = max((number for number, line in enumerate(lines) if not line.strip(GIT_SPACE)), default=None)
     block = [line.rstrip(GIT_SPACE) for line in lines[blank + 1:]] if blank is not None else []
-    return block if block and all(TRAILER_LINE.fullmatch(line) for line in block) else []
+    if not block or not all(TRAILER_LINE.fullmatch(line) for line in block):
+        return []
+    keys = [line.partition(":")[0] for line in block]
+    if any(key.lower().startswith(TRAILER_FAMILY) and key not in BATCH_TRAILERS for key in keys):
+        return []
+    return block
 
 
 def trailers(message: str) -> dict[str, str]:
