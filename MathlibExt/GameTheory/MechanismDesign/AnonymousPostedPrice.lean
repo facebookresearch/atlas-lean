@@ -16,13 +16,14 @@ public import Mathlib.Probability.CDF
 
 /-! # Revenue at an anonymous posted price
 
-A seller offers one item at the same price to every bidder. The first bidder willing
-to pay that price wins; the identity and order of the bidders do not affect the total
-payment. Acceptance at equality matters: the probability of no sale involves the
-*strict* lower tail of each value, even if the marginal law has a point mass at the price.
+A seller offers one item at the same price to every bidder. The seller collects that price
+once if any bidder accepts, regardless of who receives the item. Acceptance at equality
+matters: the probability of no sale involves the *strict* lower tail of each value,
+even if the marginal law has a point mass at the price.
 
-Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous
-pricing”, *Games and Economic Behavior* 118 (2019), §2 (anonymous pricing).
+Source for the mechanism: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions
+vs. anonymous pricing”, *Games and Economic Behavior* 118 (2019), §2. Here the sale event and
+its expected receipt are derived for arbitrary real marginal probability laws.
 -/
 
 open Set MeasureTheory
@@ -90,8 +91,8 @@ theorem anonymousReceipt_mono {ι : Type*} {p : ℝ} (hp : 0 ≤ p) :
   · simp only [anonymousReceipt, ite_eq_right h]
     split <;> simp [hp]
 
-/-- On a common probability space, raising all buyers' values almost surely raises
-expected revenue at the same nonnegative price. This comparison does not require independent
+/-- Raising all buyers' values almost surely under a coupling cannot reduce expected revenue
+at the same nonnegative price. This comparison does not require independent
 buyers on either side of the coupling. -/
 theorem integral_anonymousReceipt_le_of_coupling {ι Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {X Y : Ω → ι → ℝ} {p : ℝ} (hp : 0 ≤ p)
