@@ -54,9 +54,9 @@ theorem isDictator_iff_eq_ballot {X V : Type*} (F : SocialWelfareFunction X V) (
   · intro h p a b hab
     rwa [h]
 
-/-- **Arrow's theorem** for a finite nonempty electorate and at least three alternatives:
-on the unrestricted domain of strict total orders, IIA and unanimity on identical ballots
-force the social ranking to equal one fixed voter's ballot at every profile.
+/-- **Finite-alternative case of Arrow's theorem.** On a finite set of at least three alternatives
+and a finite nonempty electorate, IIA and unanimity on identical ballots force the social
+ranking to equal one fixed voter's ballot at every unrestricted strict-order profile.
 Source: Nisan (2007), §9.2.3, Theorem 9.3. -/
 theorem exists_eq_ballot_of_unanimous_of_isIIA {X V : Type*} [Finite X] [Finite V] [Nonempty V]
     (hX : ∃ a b c : X, a ≠ b ∧ a ≠ c ∧ b ≠ c) (F : SocialWelfareFunction X V)
