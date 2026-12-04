@@ -40,7 +40,9 @@ namespace WantedExt.Biology.CancerGenomics.NonlocalCahnHilliardNutrientWanted
 /-- **Well-posedness of weak solutions of the nonlocal Cahn–Hilliard–nutrient tumour model**
 (Frigeri, Lam and Rocca, Theorems 2.1 and 2.2). Let `p` be the data of the model (`Params`), with
 domain `Ω` a bounded connected `C²` domain of `ℝ³` (`IsBoundedC2Domain`), constants `A > 0`,
-`B > 0`, chemotaxis parameter `χ ≥ 0`, and a time horizon `T > 0`. Write `Q = (0, T) × Ω`, `μ` for
+`B > 0`, chemotaxis parameter `χ ≥ 0`, and a time horizon `T > 0`. The source states a bounded
+domain; the `C²` boundary given by `IsBoundedC2Domain` is the regularity convention of this
+statement. Write `Q = (0, T) × Ω`, `μ` for
 the chemical potential and `S` for the source term of a weak solution (`Params.IsWeakSolution`),
 `E` for the free energy (`Params.freeEnergy`) and `D` for the dissipation density
 `m(φ) |∇μ|² + n(φ) |∇(σ + χ (1 - φ))|² + P(φ) (σ + χ (1 - φ) - μ)²` (`Params.dissipation`).

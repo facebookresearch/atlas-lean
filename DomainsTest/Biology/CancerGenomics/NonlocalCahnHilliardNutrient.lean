@@ -30,6 +30,7 @@ not vacuous.
 -/
 
 open MeasureTheory Set Filter Topology
+open scoped ContDiff
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
 open Domains.Biology.CancerGenomics.NonlocalCahnHilliardNutrient
 
@@ -162,6 +163,96 @@ theorem witness_freeEnergy :
   simp only [witness]
   ring
 
+theorem witness_cylinder_real :
+    volume.real (Ioo (0 : ℝ) 1 ×ˢ witness.Ω) = volume.real witness.Ω := by
+  rw [Measure.real, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo]
+  simp [Measure.real]
+
+theorem partialDeriv_const (c : ℝ) (i : Fin 3) :
+    partialDeriv i (fun _ : E 3 => c) = fun _ => 0 := by
+  funext x
+  simp [partialDeriv]
+
+/-- The squared `H¹` norm of the constant `1` on the unit ball is the volume of the ball. -/
+theorem witness_h1NormSq_one : h1NormSq witness.Ω (fun _ => 1) = volume.real witness.Ω := by
+  simp [h1NormSq, partialDeriv_const]
+
+/-- The dual `H¹` norm of the zero function is `0`. -/
+theorem witness_h1DualNorm_zero : h1DualNorm witness.Ω (fun _ => 0) = 0 := by
+  have hne : ({ζ | ContDiff ℝ ∞ ζ ∧ h1NormSq witness.Ω ζ ≤ 1} : Set (E 3 → ℝ)).Nonempty :=
+    ⟨fun _ => 0, contDiff_const, by simp [h1NormSq, partialDeriv_const]⟩
+  simp only [h1DualNorm, zero_mul, integral_zero]
+  rw [hne.image_const, csSup_singleton]
+
+/-- The dual `H¹` norm of the constant `1` on the unit ball is at least `|Ω| / (1 + |Ω|) > 0`:
+the set of integrals is bounded above by `(|Ω| + 1) / 2`, and the constant test function
+`1 / (1 + |Ω|)` has squared `H¹` norm at most `1`. -/
+theorem witness_h1DualNorm_one_ge :
+    volume.real witness.Ω / (1 + volume.real witness.Ω) ≤ h1DualNorm witness.Ω (fun _ => 1) := by
+  obtain ⟨V, hV⟩ : ∃ V, volume.real witness.Ω = V := ⟨_, rfl⟩
+  have hV0 : 0 ≤ V := hV ▸ measureReal_nonneg
+  have hfin : IsFiniteMeasure (volume.restrict witness.Ω) :=
+    ⟨by rw [Measure.restrict_apply_univ]; exact measure_ball_lt_top⟩
+  have hint : ∀ f : E 3 → ℝ, Continuous f → IntegrableOn f witness.Ω := fun f hf =>
+    (hf.continuousOn.integrableOn_compact (isCompact_closedBall (0 : E 3) 1)).mono_set
+      Metric.ball_subset_closedBall
+  rw [hV]
+  refine le_csSup ⟨(V + 1) / 2, ?_⟩ ⟨fun _ => 1 / (1 + V), ⟨contDiff_const, ?_⟩, ?_⟩
+  · rintro _ ⟨ζ, ⟨hζ, hn⟩, rfl⟩
+    have hc : Continuous ζ := hζ.continuous
+    have hd : ∀ i : Fin 3, Continuous (partialDeriv i ζ) := fun i =>
+      (hζ.continuous_fderiv (by simp)).clm_apply continuous_const
+    have hsq : ∫ x in witness.Ω, ζ x ^ 2 ≤ 1 := by
+      refine le_trans (setIntegral_mono (hint (fun x => ζ x ^ 2) (hc.pow 2))
+        (hint (fun x => ζ x ^ 2 + ∑ i, partialDeriv i ζ x ^ 2)
+          ((hc.pow 2).add (continuous_finsetSum _ fun i _ => (hd i).pow 2)))
+        fun x => ?_) hn
+      have := Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => sq_nonneg (partialDeriv i ζ x)
+      linarith
+    have hle : ∫ x in witness.Ω, 1 * ζ x ≤ ∫ x in witness.Ω, (1 + ζ x ^ 2) / 2 :=
+      setIntegral_mono (hint (fun x => 1 * ζ x) (continuous_const.mul hc))
+        (hint (fun x => (1 + ζ x ^ 2) / 2) ((continuous_const.add (hc.pow 2)).div_const 2))
+        fun x => by nlinarith [sq_nonneg (ζ x - 1)]
+    have heq : ∫ x in witness.Ω, (1 + ζ x ^ 2) / 2 = (V + ∫ x in witness.Ω, ζ x ^ 2) / 2 := by
+      rw [integral_div, integral_add (integrable_const 1) (hint (fun x => ζ x ^ 2) (hc.pow 2)),
+        setIntegral_const, hV, smul_eq_mul, mul_one]
+    change ∫ x in witness.Ω, 1 * ζ x ≤ (V + 1) / 2
+    linarith
+  · have hpos : 0 < 1 + V := by linarith
+    have h : h1NormSq witness.Ω (fun _ => 1 / (1 + V)) = V / (1 + V) ^ 2 := by
+      simp only [h1NormSq, partialDeriv_const]
+      simp [hV]
+      field_simp
+    rw [h, div_le_one (by positivity)]
+    nlinarith
+  · change ∫ x in witness.Ω, 1 * (1 / (1 + V)) = V / (1 + V)
+    rw [setIntegral_const, hV, smul_eq_mul]
+    ring
+
+/-- The steady state `φ ≡ 1`, `σ ≡ 2`, with chemical potential `μ ≡ 2` and zero gradients,
+satisfies the norm bounds `NormsLE` on `[0, 1]` with `R = 4 |Ω|`. -/
+theorem witness_normsLE :
+    witness.NormsLE 1 (4 * volume.real witness.Ω) (fun _ _ => 1) (fun _ _ => 2)
+      (fun _ _ _ => 0) (fun _ _ _ => 0) (fun _ _ _ => 0) := by
+  have hV : 0 ≤ volume.real witness.Ω := measureReal_nonneg
+  have hμ : witness.chemicalPotential (fun _ => 1) (fun _ => 2) = fun _ => 2 := by
+    rw [Params.chemicalPotential_const, deriv_witness_Ψ]
+    funext x
+    norm_num [witness]
+  refine ⟨fun _ _ => ?_, ?_, ?_, ?_⟩
+  · simp only [one_pow, setIntegral_const, smul_eq_mul, mul_one]
+    linarith
+  · simp only [one_pow, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      Finset.sum_const_zero, add_zero, setIntegral_const, smul_eq_mul, mul_one,
+      witness_cylinder_real]
+    linarith
+  · simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, Finset.sum_const_zero,
+      add_zero, setIntegral_const, smul_eq_mul, witness_cylinder_real]
+    linarith
+  · simp only [hμ, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      Finset.sum_const_zero, add_zero, setIntegral_const, smul_eq_mul, witness_cylinder_real]
+    linarith
+
 /-- The steady state satisfies every conclusion of the existence theorem. -/
 theorem witness_existence_conclusions (T : ℝ) :
     IntegrableOn (witness.dissipation (fun _ _ => 1) (fun _ _ => 2) (fun _ _ _ => 0)
@@ -207,9 +298,7 @@ theorem not_isWeakSolution_of_source_ne_zero :
     funext x
     simp only [Params.source, Params.chemicalPotential_const, deriv_witness_Ψ]
     norm_num [witness]
-  have hQ : volume.real (Ioo (0 : ℝ) 1 ×ˢ witness.Ω) = volume.real witness.Ω := by
-    rw [Measure.real, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo]
-    simp [Measure.real]
+  have hQ := witness_cylinder_real
   have hpos : 0 < volume.real witness.Ω :=
     ENNReal.toReal_pos (Metric.measure_ball_pos volume 0 one_pos).ne' witness_measure_ne_top
   simp only [hsrc, mul_one, mul_zero, zero_sub, setIntegral_const, smul_eq_mul] at heq
