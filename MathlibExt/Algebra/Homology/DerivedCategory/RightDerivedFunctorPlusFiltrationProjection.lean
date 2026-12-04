@@ -62,17 +62,26 @@ theorem rightDerivedFunctorPlusPageInfinityGradedIso_inv_π
     omega
   letI := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
   let S := F.rightDerivedFunctorPlusSpectralSequence K
+  letI : HasLimit (S.inversePageTower a ha (p, q)
+      (F.rightDerivedFunctorPlusPageTower_incoming K p q)) := by
+    simpa only [S, a, rightDerivedFunctorPlusPageTower] using
+      F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
   let eN := S.inversePageInfinityIsoAt a ha (p, q)
     (F.rightDerivedFunctorPlusPageTower_incoming K p q) N
     (fun j hj => F.rightDerivedFunctorPlusPageTower_outgoing K b p q j hj)
   let eG := F.rightDerivedFunctorPlusPageGradedIso K b (a + N) (by omega)
     p q (by omega) (by omega)
-  change (eN ≪≫ eG).inv ≫
+  have hN : eN.inv ≫ limit.π (F.rightDerivedFunctorPlusPageTower K p q) (op k) =
+      (F.rightDerivedFunctorPlusPageTower K p q).map (homOfLE hk).op := by
+    simpa only [eN, S, a, rightDerivedFunctorPlusPageTower] using
+      S.inversePageInfinityIsoAt_inv_π a ha (p, q)
+        (F.rightDerivedFunctorPlusPageTower_incoming K p q) N
+        (fun j hj => F.rightDerivedFunctorPlusPageTower_outgoing K b p q j hj) k hk
+  have hπ : (eN ≪≫ eG).inv ≫
       limit.π (F.rightDerivedFunctorPlusPageTower K p q) (op k) =
-    eG.inv ≫ (F.rightDerivedFunctorPlusPageTower K p q).map (homOfLE hk).op
-  simp only [Iso.trans_inv, Category.assoc]
-  rw [S.inversePageInfinityIsoAt_inv_π a ha (p, q)
-    (F.rightDerivedFunctorPlusPageTower_incoming K p q) N
-    (fun j hj => F.rightDerivedFunctorPlusPageTower_outgoing K b p q j hj) k hk]
+      eG.inv ≫ (F.rightDerivedFunctorPlusPageTower K p q).map (homOfLE hk).op := by
+    simp only [Iso.trans_inv, Category.assoc]
+    rw [hN]
+  simpa only [rightDerivedFunctorPlusPageInfinityGradedIso, S, eN, eG, a, N] using hπ
 
 end CategoryTheory.Functor

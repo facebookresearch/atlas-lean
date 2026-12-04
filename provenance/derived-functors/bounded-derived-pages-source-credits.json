@@ -36,7 +36,7 @@
     {
       "module": "MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusFiltrationProjection",
       "source_sha256": "96a4b8d2a6bfb5f2fcc8a03d284c133c18d749eb502b9499d030e6226ca4e271",
-      "published_sha256": "c3c88b052fa83c2fcaf0f00adbd7e5e0cf4431f4d2ddb588892aabf419ed3e59",
+      "published_sha256": "276ff3d90cb6c7de0068dcafcdef86720456e66804541c415b08bd6e1464003c",
       "original_notice": "Original authorship notice retained",
       "source_commit": null
     },
