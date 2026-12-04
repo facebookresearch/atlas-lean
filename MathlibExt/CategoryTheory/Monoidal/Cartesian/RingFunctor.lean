@@ -8,13 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.CategoryTheory.Monoidal.CommMon_
 public import Mathlib.CategoryTheory.Monoidal.Ring
 public import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
 
 /-!
 # Transport of internal rings
 
-A strong monoidal functor between braided Cartesian categories sends the native additive group and
+A strong monoidal functor between braided Cartesian categories sends the additive group and
 multiplicative monoid of an internal ring to their image structures. Both distributivity laws are
 transported. The braiding of a Cartesian category is necessarily the canonical swap, and the
 compatibility of the given monoidal structure of the functor with these swaps follows from its
@@ -48,8 +49,11 @@ monoidal functor `F` satisfies `μ[F,X,Y] ≫ F.map (β_ X Y).hom = (β_ (F.obj 
 lemma Monoidal.μ_map_braiding (F : C ⥤ D) [F.Monoidal] (X Y : C) :
     LaxMonoidal.μ F X Y ≫ F.map (β_ X Y).hom =
       (β_ (F.obj X) (F.obj Y)).hom ≫ LaxMonoidal.μ F Y X := by
-  rw [← cancel_mono (Monoidal.μIso F Y X).inv]
-  ext <;> simp [← F.map_comp]
+  let braided := Braided.ofChosenFiniteProducts F
+  have hMonoidal : braided.toMonoidal = ‹F.Monoidal› := Subsingleton.elim _ _
+  have hBraiding := braided.braided X Y
+  rw [hMonoidal] at hBraiding
+  exact hBraiding
 
 omit [BraidedCategory C] [BraidedCategory D] in
 /-- For strong monoidal `F` between Cartesian categories, if `m : A ⊗ B ⟶ B` distributes over
@@ -124,12 +128,10 @@ lemma map_distrib_right (F : C ⥤ D) [F.Monoidal]
     CartesianMonoidalCategory.whiskerRight_snd_assoc, CartesianMonoidalCategory.comp_lift_assoc,
     CartesianMonoidalCategory.comp_lift, ← F.map_comp] using congrArg F.map h
 
-/-- For `F : C ⥤ D` strong monoidal between braided Cartesian categories, transport the native
-`RingObj R` to `F.obj R`, with no braided-functor hypothesis. Its zero and unit are
-`ε[F] ≫ F.map ζ[R]` and `ε[F] ≫ F.map η[R]`; addition and multiplication are
-`μ[F,R,R] ≫ F.map σ[R]` and `μ[F,R,R] ≫ F.map μ[R]`; negation is `F.map AddGrpObj.neg`. The
-additive group is commutative, multiplication is unital and associative, and both distributivity
-laws hold. -/
+/-- For a strong monoidal `F : C ⥤ D` between braided Cartesian categories and `RingObj R`,
+the ring on `F.obj R` has zero `ε[F] ≫ F.map ζ[R]`, unit `ε[F] ≫ F.map η[R]`, addition
+`μ[F,R,R] ≫ F.map σ[R]`, multiplication `μ[F,R,R] ≫ F.map μ[R]` and negation
+`F.map AddGrpObj.neg`. -/
 @[reducible]
 def ringObjObj (F : C ⥤ D) [F.Monoidal] (R : C) [RingObj R] : RingObj (F.obj R) := by
   letI : AddGrpObj (F.obj R) := addGrpObjObj (F := F)
@@ -146,22 +148,20 @@ def ringObjObj (F : C ⥤ D) [F.Monoidal] (R : C) [RingObj R] : RingObj (F.obj R
       mul_add := map_distrib_left F μ[R] σ[R] (RingObj.mul_add R)
       add_mul := map_distrib_right F σ[R] μ[R] σ[R] (RingObj.add_mul R) }
 
-/-- For a strong monoidal `F` between braided Cartesian categories, the image of
-`CommRingObj R` is its transported native ring with commutative multiplication. Its operations
-are the same `ε[F]`/`μ[F,R,R]` formulas as for `ringObjObj`. -/
+/-- For a strong monoidal `F : C ⥤ D` between braided Cartesian categories and `CommRingObj R`,
+the commutative ring on `F.obj R` has the operations of `ringObjObj F R`. -/
 @[reducible]
 def commRingObjObj (F : C ⥤ D) [F.Monoidal] (R : C) [CommRingObj R] : CommRingObj (F.obj R) := by
   letI : RingObj (F.obj R) := ringObjObj F R
-  letI : IsCommMonObj (F.obj R) := by
-    constructor
-    change (β_ (F.obj R) (F.obj R)).hom ≫ LaxMonoidal.μ F R R ≫ F.map μ[R] =
-      LaxMonoidal.μ F R R ≫ F.map μ[R]
-    rw [← Monoidal.μ_map_braiding_assoc, ← F.map_comp, IsCommMonObj.mul_comm]
+  letI : F.LaxBraided :=
+    { toLaxMonoidal := inferInstance
+      braided := Monoidal.μ_map_braiding F }
+  letI : IsCommMonObj (F.obj R) := isCommMonObj_obj (F := F)
   exact { toRingObj := inferInstance, toIsCommMonObj := inferInstance }
 
-/-- For strong monoidal `F` between braided Cartesian categories, the functor
-`RingObjCat C ⥤ RingObjCat D` sends `(R, its native ring)` to `(F.obj R, ringObjObj F R)` and
-sends `f` to carrier `F.map f.hom`. It preserves identities and composition. -/
+/-- For a strong monoidal `F : C ⥤ D` between braided Cartesian categories, the functor
+`RingObjCat C ⥤ RingObjCat D` has object carrier `F.obj R.X`, ring structure `ringObjObj F R.X`
+and morphism carrier `F.map f.hom`. -/
 @[simps, implicit_reducible]
 def mapRingObj (F : C ⥤ D) [F.Monoidal] : RingObjCat C ⥤ RingObjCat D where
   obj R := { X := F.obj R.X, ringObj := ringObjObj F R.X }
@@ -173,9 +173,9 @@ def mapRingObj (F : C ⥤ D) [F.Monoidal] : RingObjCat C ⥤ RingObjCat D where
   map_id R := RingObjCat.hom_ext (F.map_id R.X)
   map_comp f g := RingObjCat.hom_ext (F.map_comp f.hom g.hom)
 
-/-- For strong monoidal `F` between braided Cartesian categories, the functor on
-commutative ring objects has carrier action `R ↦ F.obj R.X`, `f ↦ F.map f.hom`, with the image
-operations of `commRingObjObj`. Identities and composition are preserved. -/
+/-- For a strong monoidal `F : C ⥤ D` between braided Cartesian categories, the functor
+`CommRingObjCat C ⥤ CommRingObjCat D` has object carrier `F.obj R.X`, ring structure
+`commRingObjObj F R.X` and morphism carrier `F.map f.hom`. -/
 @[simps, implicit_reducible]
 def mapCommRingObj (F : C ⥤ D) [F.Monoidal] : CommRingObjCat C ⥤ CommRingObjCat D where
   obj R := { X := F.obj R.X, commRingObj := commRingObjObj F R.X }
@@ -197,18 +197,18 @@ lemma isRingHom_app {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (α : F ⟶ G) (R 
   { toIsAddMonHom := fAdd.isAddMonHom_hom
     toIsMonHom := fMul.isMonHom_hom }
 
-/-- Between strong monoidal functors of braided Cartesian categories, a natural transformation `α`
-gives a natural transformation on internal rings. Its carrier component at `R` is `α.app R.X`;
-addition, zero, multiplication and unit are preserved by the Cartesian monoidal compatibility. -/
+/-- For strong monoidal functors `F,G : C ⥤ D` between braided Cartesian categories and a natural
+transformation `α : F ⟶ G`, the transformation `F.mapRingObj ⟶ G.mapRingObj` has carrier
+component `α.app R.X` at `R`. -/
 @[simps, implicit_reducible]
 def mapRingObjNatTrans {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (α : F ⟶ G) :
     F.mapRingObj ⟶ G.mapRingObj where
   app R := { hom := α.app R.X, isRingHom := isRingHom_app α R }
   naturality _ _ f := RingObjCat.hom_ext (α.naturality f.hom)
 
-/-- Between strong monoidal functors of braided Cartesian categories, a natural transformation `α`
-gives a transformation on commutative internal rings with carrier component `α.app R.X`. Its
-naturality square is the original square at the carrier of each internal ring morphism. -/
+/-- For strong monoidal functors `F,G : C ⥤ D` between braided Cartesian categories and a natural
+transformation `α : F ⟶ G`, the transformation `F.mapCommRingObj ⟶ G.mapCommRingObj` has carrier
+component `α.app R.X` at `R`. -/
 @[simps!]
 def mapCommRingObjNatTrans {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (α : F ⟶ G) :
     F.mapCommRingObj ⟶ G.mapCommRingObj where
@@ -217,9 +217,9 @@ def mapCommRingObjNatTrans {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (α : F ⟶
       isRingHom := isRingHom_app α ((CommRingObjCat.forget₂RingObjCat C).obj R) }
   naturality _ _ f := CommRingObjCat.hom_ext (α.naturality f.hom)
 
-/-- A natural isomorphism `e : F ≅ G` between strong monoidal functors of braided Cartesian
-categories gives a natural ring isomorphism with forward carrier `e.hom.app R.X` and inverse carrier
-`e.inv.app R.X`. Both naturality and inverse laws are the original component laws. -/
+/-- For strong monoidal functors `F,G : C ⥤ D` between braided Cartesian categories and a natural
+isomorphism `e : F ≅ G`, the isomorphism `F.mapRingObj ≅ G.mapRingObj` has forward carrier
+`e.hom.app R.X` and inverse carrier `e.inv.app R.X` at `R`. -/
 @[simps! hom_app_hom inv_app_hom]
 def mapRingObjNatIso {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (e : F ≅ G) :
     F.mapRingObj ≅ G.mapRingObj where
@@ -236,10 +236,9 @@ def mapRingObjNatIso {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (e : F ≅ G) :
     apply RingObjCat.hom_ext
     exact e.inv_hom_id_app R.X
 
-/-- A natural isomorphism `e : F ≅ G` between strong monoidal functors of braided Cartesian
-categories gives a commutative-ring isomorphism with the original forward and inverse carrier
-components. Their two composites are identity carriers, and their naturality squares are the
-original ones. -/
+/-- For strong monoidal functors `F,G : C ⥤ D` between braided Cartesian categories and a natural
+isomorphism `e : F ≅ G`, the isomorphism `F.mapCommRingObj ≅ G.mapCommRingObj` has forward carrier
+`e.hom.app R.X` and inverse carrier `e.inv.app R.X` at `R`. -/
 @[simps! hom_app_hom inv_app_hom]
 def mapCommRingObjNatIso {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (e : F ≅ G) :
     F.mapCommRingObj ≅ G.mapCommRingObj where

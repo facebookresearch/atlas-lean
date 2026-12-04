@@ -15,9 +15,9 @@ public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Module
 /-!
 # Transport of additive internal modules
 
-A strong monoidal functor between braided Cartesian categories transports the native additive
+A strong monoidal functor between braided Cartesian categories transports the additive
 group, scalar action and both distributivity laws of an internal module. The scalar ring is the
-native transported ring. The braidings of Cartesian categories are the canonical swaps; no
+transported ring. The braidings of Cartesian categories are the canonical swaps; no
 braided-functor hypothesis, closedness or additional limits are assumed. The functor on modules
 sends each linear carrier arrow to its image under the ambient functor.
 -/
@@ -36,11 +36,9 @@ universe v₁ v₂ u₁ u₂
 variable {C : Type u₁} [Category.{v₁} C] [CartesianMonoidalCategory C] [BraidedCategory C]
   {D : Type u₂} [Category.{v₂} D] [CartesianMonoidalCategory D] [BraidedCategory D]
 
-/-- For strong monoidal `F` between braided Cartesian categories, an internal `R`-module `M`
-gives an internal module over `ringObjObj F R` on `F.obj M`. Its additive operations are the
-native image additive group, and its scalar arrow is `μ[F,R,M] ≫ F.map γ[R,M]`. The action is
-unital and associative and distributes over addition of vectors and of scalars. The scalar ring
-need not be commutative. -/
+/-- For a strong monoidal `F : C ⥤ D` between braided Cartesian categories, `R : RingObjCat C`
+and `M : ModuleObjCat R.X`, the module on `F.obj M.X` over `(F.mapRingObj.obj R).X` has image
+additive group and scalar arrow `μ[F,R.X,M.X] ≫ F.map γ[R.X,M.X]`. -/
 @[reducible]
 def moduleObjObj (F : C ⥤ D) [F.Monoidal] (R : RingObjCat C) (M : ModuleObjCat R.X) :
     ModuleObj (F.mapRingObj.obj R).X (F.obj M.X) := by
@@ -60,10 +58,9 @@ def moduleObjObj (F : C ⥤ D) [F.Monoidal] (R : RingObjCat C) (M : ModuleObjCat
       add_smul := map_distrib_right F σ[R.X] γ[R.X, M.X] σ[M.X]
         (ModuleObj.add_smul R.X M.X) }
 
-/-- For strong monoidal `F` between braided Cartesian categories and an internal ring
-`R`, transport sends `ModuleObjCat R.X` to modules over `(F.mapRingObj.obj R).X`. Objects have
-carrier `F.obj M.X`, native image addition and action `μ[F,R.X,M.X] ≫ F.map γ[R.X,M.X]`.
-Linear arrows have carrier `F.map f.hom`; identities and composition are preserved. -/
+/-- For a strong monoidal `F : C ⥤ D` between braided Cartesian categories and `R : RingObjCat C`,
+the functor `ModuleObjCat R.X ⥤ ModuleObjCat (F.mapRingObj.obj R).X` has object carrier
+`F.obj M.X`, module structure `moduleObjObj F R M` and morphism carrier `F.map f.hom`. -/
 @[simps, implicit_reducible]
 def mapModuleObj (F : C ⥤ D) [F.Monoidal] (R : RingObjCat C) :
     ModuleObjCat R.X ⥤ ModuleObjCat (F.mapRingObj.obj R).X where

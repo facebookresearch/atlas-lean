@@ -17,7 +17,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Presheaf
 
 A module presheaf over a represented ring presheaf supplies an internal module on its representing
 carrier. The scalar action is determined by the two representations at `R ⊗ M`, and addition is
-the native represented additive group. The unit, associativity and both distributivity laws are
+the represented additive group. The unit, associativity and both distributivity laws are
 transported through the representing bijections. No commutativity of the scalar ring, closed
 structure, sheaf condition or additional limit is required. The ring and module value universes
 are independent of each other and of the category universes.
@@ -40,9 +40,9 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCat
   (β : (P.presheaf ⋙ forget Ab).RepresentableBy M)
 
 omit [BraidedCategory C] in
-/-- For a represented ring presheaf `A` and a represented `A`-module presheaf `P`, the scalar
-arrow `R ⊗ M ⟶ M` is `β⁻¹(α(fst R M) • β(snd R M))`. This requires only chosen Cartesian
-products and the two actual representations, with independently sized scalar and module values. -/
+/-- For a ring presheaf `A` represented by `R` and an `A`-module presheaf `P` represented by `M`
+in a Cartesian category, the scalar arrow `R ⊗ M ⟶ M` is
+`β⁻¹(α(fst R M) • β(snd R M))`. Scalar and module value universes are independent. -/
 def representedScalarAction : R ⊗ M ⟶ M :=
   β.homEquiv'.symm (α.homEquiv' (fst R M) • β.homEquiv' (snd R M))
 
@@ -59,12 +59,10 @@ lemma homEquiv_representedScalarAction {X : C} (r : X ⟶ R) (x : X ⟶ M) :
   rw [representedScalarAction, β.homEquiv'_comp, Equiv.apply_symm_apply, hmap,
     ← α.homEquiv'_comp, ← β.homEquiv'_comp, lift_fst, lift_snd]
 
-/-- For ring and module presheaves `A,P` represented by `R,M` in a braided Cartesian category,
-`M` has native internal module structure over `RingObj.ofRepresentableBy R A α`. Addition,
-zero and negation are those of the represented additive group. Its scalar arrow is
-`β⁻¹(α(fst R M) • β(snd R M))`, with unit and associativity and both vector and scalar
-distributivity laws. Scalar and module value universes are independent; the ring need not
-commute. -/
+/-- For a ring presheaf `A` represented by `R` and an `A`-module presheaf `P` represented by `M`
+in a braided Cartesian category, the module on `M` over `RingObj.ofRepresentableBy R A α` has
+represented addition, zero and negation and scalar arrow `β⁻¹(α(fst R M) • β(snd R M))`.
+Scalar and module value universes are independent. -/
 @[reducible]
 def ofRepresentableBy :
     letI := RingObj.ofRepresentableBy R A α
@@ -140,9 +138,9 @@ def ofRepresentableBy :
         apply β.homEquiv'.injective
         rw [hsmul, RingObj.homEquiv_add, hβadd, hsmul, hsmul, _root_.add_smul] }
 
-/-- For `A,P` represented by `R,M` in a braided Cartesian category, the bundled module has
-carrier `M`, represented native addition and action `β⁻¹(α(fst) • β(snd))`, over the native
-represented ring on `R`. Its data retain the supplied representations and their value universes. -/
+/-- For a ring presheaf `A` represented by `R` and an `A`-module presheaf `P` represented by `M`
+in a braided Cartesian category, the bundled module over `RingObj.ofRepresentableBy R A α` has
+carrier `M` and structure `ofRepresentableBy R M A P α β`. -/
 @[implicit_reducible]
 def catOfRepresentableBy :
     letI := RingObj.ofRepresentableBy R A α
@@ -176,10 +174,10 @@ lemma homEquiv_smul {X : C} (r : X ⟶ R) (x : X ⟶ M) :
   let := ofRepresentableBy R M A P α β
   exact homEquiv_representedScalarAction R M A P α β r x
 
-/-- For `A,P` represented by `R,M` in a braided Cartesian category, the bijection at `X` is a
-semilinear equivalence over the ring equivalence `RingObj.homRingEquiv R A α X`, for the
-constructed internal module. Its forward map is `β.homEquiv'`, inverse is `β.homEquiv'.symm`,
-and inverse scalar map is the inverse ring equivalence. The value universes are independent. -/
+/-- For `A,P` represented by `R,M` in a braided Cartesian category, the semilinear equivalence
+from `X ⟶ M` to `P.presheaf.obj (op X)` over `RingObj.homRingEquiv R A α X` for
+`ofRepresentableBy R M A P α β` has forward map `β.homEquiv'` and inverse `β.homEquiv'.symm`.
+The inverse scalar map is the inverse ring equivalence; the value universes are independent. -/
 def homSemilinearEquiv (X : C) :
     letI := RingObj.ofRepresentableBy R A α
     letI := ofRepresentableBy R M A P α β

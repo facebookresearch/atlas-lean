@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Presheaf
 /-!
 # Pointwise modules in presheaf categories
 
-For a ring presheaf `R`, ordinary presheaves of `R`-modules and native internal modules over its
+For a ring presheaf `R`, ordinary presheaves of `R`-modules and internal modules over its
 pointwise internal ring have the same original component carriers and restriction maps. The two
 functors below retain zero, addition, negation, scalar multiplication and all semilinear
 restrictions. The unit and counit use identity component functions in both directions.
@@ -36,10 +36,9 @@ variable {C : Type u} [Category.{v} C] (R : Cᵒᵖ ⥤ RingCat.{w})
 
 attribute [local instance] RingObj.ofFunctor
 
-/-- For an ordinary module presheaf `M` over `R`, the underlying functor
-`M.presheaf ⋙ forget Ab` has native internal module structure over `RingObj.ofFunctor R`.
-All group operations and the scalar action are pointwise the original operations; the action
-satisfies its unit, associativity and two distributivity laws. -/
+/-- For a module presheaf `M : PresheafOfModules R`, the internal module on
+`M.presheaf ⋙ forget Ab` over `RingObj.ofFunctor R` has pointwise zero, addition, negation
+and scalar action from `M.obj X`. -/
 @[reducible]
 def ofPresheaf (M : PresheafOfModules.{w} R) :
     ModuleObj (R ⋙ forget RingCat) (M.presheaf ⋙ forget Ab) where
@@ -76,9 +75,9 @@ def ofPresheaf (M : PresheafOfModules.{w} R) :
     exact _root_.add_smul (show R.obj X from x.1.1) (show R.obj X from x.1.2)
       (show M.obj X from x.2)
 
-/-- The internalization functor on ordinary module presheaves keeps carrier
-`M.presheaf ⋙ forget Ab` and the pointwise module operations. A morphism `f` has component
-carrier `f.app X`. Identity and composition are retained componentwise. -/
+/-- The functor `PresheafOfModules R ⥤ ModuleObjCat (R ⋙ forget RingCat)` has object carrier
+`M.presheaf ⋙ forget Ab`, module structure `ofPresheaf R M` and morphism component function
+`f.app X`. -/
 @[simps! obj_X map_hom_app]
 def presheafToInternal : PresheafOfModules.{w} R ⥤ ModuleObjCat (R ⋙ forget RingCat) where
   obj M := { X := M.presheaf ⋙ forget Ab, moduleObj := ofPresheaf R M }
@@ -96,9 +95,9 @@ def presheafToInternal : PresheafOfModules.{w} R ⥤ ModuleObjCat (R ⋙ forget 
   map_id M := ModuleObjCat.hom_ext (by ext X x; rfl)
   map_comp f g := ModuleObjCat.hom_ext (by ext X x; rfl)
 
-/-- For an internal module `M` over the pointwise ring of `R`, its component type `M.X.obj X`
-has the additive group obtained by evaluating its internal zero, addition and negation. The
-internal group and commutativity laws give an ordinary additive commutative group. -/
+/-- For `M : ModuleObjCat (R ⋙ forget RingCat)`, the additive commutative group on `M.X.obj X`
+has zero, addition and negation obtained by evaluating the corresponding internal arrows
+at `X`. -/
 @[reducible]
 def componentAddCommGroup (M : ModuleObjCat (R ⋙ forget RingCat)) (X : Cᵒᵖ) :
     AddCommGroup (M.X.obj X) := by
@@ -116,9 +115,9 @@ def componentAddCommGroup (M : ModuleObjCat (R ⋙ forget RingCat)) (X : Cᵒᵖ
 
 attribute [local instance] componentAddCommGroup
 
-/-- For an internal module over the pointwise ring of `R`, its component module has scalar
-operation `r • x = γ[R,M.X].app X (r,x)`. The internal action and distributivity diagrams supply
-the ordinary module laws, on the original component type and the original scalar ring. -/
+/-- For `M : ModuleObjCat (R ⋙ forget RingCat)`, the module on `M.X.obj X` over `R.obj X` has
+scalar operation `r • x = γ[R ⋙ forget RingCat,M.X].app X (r,x)` and additive structure
+`componentAddCommGroup R M X`. -/
 @[reducible]
 def componentModule (M : ModuleObjCat (R ⋙ forget RingCat)) (X : Cᵒᵖ) :
     Module (R.obj X) (M.X.obj X) := by
@@ -136,10 +135,9 @@ def componentModule (M : ModuleObjCat (R ⋙ forget RingCat)) (X : Cᵒᵖ) :
 
 attribute [local instance] componentModule
 
-/-- Recover an ordinary module presheaf from an internal module over the pointwise ring of `R`.
-Its modules have original carriers `M.X.obj X`, evaluated group and action operations, and
-semilinear restrictions with original functions `M.X.map f`, along the original ring maps
-`R.map f`. Identities and compositions are inherited from `M.X`. -/
+/-- For `M : ModuleObjCat (R ⋙ forget RingCat)`, the module presheaf over `R` has carrier
+`M.X.obj X`, operations from `componentAddCommGroup R M X` and `componentModule R M X`, and
+restriction function `M.X.map f` along the ring map `R.map f`. -/
 def presheafOfInternal (M : ModuleObjCat (R ⋙ forget RingCat)) : PresheafOfModules.{w} R where
   obj X := ModuleCat.of (R.obj X) (M.X.obj X)
   map {_ _} f :=
@@ -162,8 +160,8 @@ lemma presheafOfInternal_map_apply (M : ModuleObjCat (R ⋙ forget RingCat)) {X 
     (f : X ⟶ Y) (x : M.X.obj X) : (presheafOfInternal R M).map f x = M.X.map f x :=
   rfl
 
-/-- For internal modules over the pointwise ring of `R`, an internal linear arrow `f` has
-linear component maps `f.hom.app X`, commuting with every original restriction function. -/
+/-- For an internal linear arrow `f : M ⟶ N` over the pointwise ring of `R`, the transformation
+`presheafOfInternal R M ⟶ presheafOfInternal R N` has component function `f.hom.app X`. -/
 def presheafHomOfInternal {M N : ModuleObjCat (R ⋙ forget RingCat)} (f : M ⟶ N) :
     presheafOfInternal R M ⟶ presheafOfInternal R N where
   app X := ModuleCat.ofHom
@@ -177,18 +175,17 @@ def presheafHomOfInternal {M N : ModuleObjCat (R ⋙ forget RingCat)} (f : M ⟶
     intro x
     exact congrArg (fun h ↦ h x) (f.hom.naturality g)
 
-/-- The component-recovery functor takes an internal module to its original component modules
-and restrictions, and an internal linear arrow `f` to the linear component functions
-`f.hom.app X`. Identity and composition are retained componentwise. -/
+/-- The functor `ModuleObjCat (R ⋙ forget RingCat) ⥤ PresheafOfModules R` has object assignment
+`M ↦ presheafOfInternal R M` and morphism assignment `f ↦ presheafHomOfInternal R f`. -/
 def internalToPresheaf : ModuleObjCat (R ⋙ forget RingCat) ⥤ PresheafOfModules.{w} R where
   obj := presheafOfInternal R
   map := presheafHomOfInternal R
   map_id M := by ext X x; rfl
   map_comp f g := by ext X x; rfl
 
-/-- For an internal module over the pointwise ring of `R`, recovery followed by internalization
-is isomorphic to it through identity carrier functions in both directions. The comparison
-retains zero, addition and scalar action; both composites are identities. -/
+/-- For `M : ModuleObjCat (R ⋙ forget RingCat)`, the isomorphism
+`M ≅ (presheafToInternal R).obj ((internalToPresheaf R).obj M)` has identity carrier functions
+in both directions. -/
 def pointwiseInternalIso (M : ModuleObjCat (R ⋙ forget RingCat)) :
     M ≅ (presheafToInternal R).obj ((internalToPresheaf R).obj M) :=
   let e : M.X ≅ ((presheafToInternal R).obj ((internalToPresheaf R).obj M)).X :=
@@ -201,9 +198,9 @@ def pointwiseInternalIso (M : ModuleObjCat (R ⋙ forget RingCat)) :
       { toIsAddMonHom := { zero_hom := by ext X x; rfl, add_hom := by ext X x; rfl }
         toIsModHom := { smul_hom := by ext X x; rfl } })
 
-/-- For an ordinary `R`-module presheaf, internalization followed by recovery is isomorphic to it
-through identity linear component maps in both directions, commuting with every semilinear
-restriction. -/
+/-- For `M : PresheafOfModules R`, the isomorphism
+`(internalToPresheaf R).obj ((presheafToInternal R).obj M) ≅ M` has identity component functions
+in both directions. -/
 def pointwisePresheafIso (M : PresheafOfModules.{w} R) :
     (internalToPresheaf R).obj ((presheafToInternal R).obj M) ≅ M where
   hom :=
@@ -221,9 +218,9 @@ def pointwisePresheafIso (M : PresheafOfModules.{w} R) :
   hom_inv_id := by ext X x; rfl
   inv_hom_id := by ext X x; rfl
 
-/-- Internal modules over `RingObj.ofFunctor R` and ordinary module presheaves over `R` are
-equivalent via component recovery and internalization. Both comparison directions have identity
-carrier functions; the unit and counit are natural, inverse, and satisfy the triangle law. -/
+/-- The equivalence `ModuleObjCat (R ⋙ forget RingCat) ≌ PresheafOfModules R` has functor
+`internalToPresheaf R`, inverse `presheafToInternal R`, unit components `pointwiseInternalIso R`
+and counit components `pointwisePresheafIso R`, with identity carrier functions. -/
 def pointwiseEquivalence : ModuleObjCat (R ⋙ forget RingCat) ≌ PresheafOfModules.{w} R where
   functor := internalToPresheaf R
   inverse := presheafToInternal R

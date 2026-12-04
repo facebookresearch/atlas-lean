@@ -14,9 +14,9 @@ public import Mathlib.CategoryTheory.Monoidal.Mod
 # Transport of monoid actions
 
 For monoidal categories with independent object and morphism universes, a lax monoidal functor
-`F` sends an action `γ : R ⊗ X ⟶ X` to `μ[F,R,X] ≫ F.map γ`. The acting monoid is the native
+`F` sends an action `γ : R ⊗ X ⟶ X` to `μ[F,R,X] ≫ F.map γ`. The acting monoid is Mathlib's
 image monoid. A fully faithful oplax monoidal functor pulls back an action by taking the preimage
-of `δ[F,R,X] ≫ γ`; its acting monoid is the native pulled-back monoid.
+of `δ[F,R,X] ≫ γ`; its acting monoid is Mathlib's pulled-back monoid.
 -/
 
 @[expose] public section
@@ -33,10 +33,9 @@ universe v₁ v₂ u₁ u₂
 variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C]
   {D : Type u₂} [Category.{v₂} D] [MonoidalCategory D]
 
-/-- For a lax monoidal functor `F : C ⥤ D` and a monoid `R` acting on `X` in the monoidal
-category `C`, the image action on `F.obj X` is `μ[F,R,X] ≫ F.map γ[R,X]`, over the native image
-monoid `F.obj R`. Its unit law is `(η[F.obj R] ▷ F.obj X) ≫ γ = (λ_ _).hom`, and its associative
-law is `(μ[F.obj R] ▷ F.obj X) ≫ γ = (α_ _ _ _).hom ≫ (F.obj R ◁ γ) ≫ γ`. -/
+/-- For a lax monoidal functor `F : C ⥤ D` between monoidal categories, a monoid `R` and an
+`R`-action on `X`, the action on `F.obj X` over `monObjObj (F := F) R` has arrow
+`μ[F,R,X] ≫ F.map γ[R,X]`. -/
 @[reducible]
 def mapModObj (F : C ⥤ D) [F.LaxMonoidal]
     (R X : C) [MonObj R] [ModObj R X] : ModObj (F.obj R) (F.obj X) where
@@ -81,10 +80,9 @@ lemma mapModObj_hom (F : C ⥤ D) [F.LaxMonoidal]
   exact (LaxMonoidal.μ_natural_right_assoc F R f
     (F.map (ModObj.smul (M := R) (X := Y)))).symm
 
-/-- For a fully faithful oplax monoidal `F : C ⥤ D`, a monoid on `F.obj R` and an action
-on `F.obj X` give an action on `X` over `hF.monObj R`, with arrow
-`hF.preimage (δ[F,R,X] ≫ γ[F.obj R,F.obj X])`. The unit and associativity laws are those of
-`ModObj`; no Cartesian or braided structure is required. -/
+/-- For a fully faithful oplax monoidal `F : C ⥤ D` between monoidal categories, a monoid on
+`F.obj R` and an action on `F.obj X`, the action on `X` over `hF.monObj R` has arrow
+`hF.preimage (δ[F,R,X] ≫ γ[F.obj R,F.obj X])`. -/
 @[reducible]
 def FullyFaithful.pullbackModObj {F : C ⥤ D} [F.OplaxMonoidal] (hF : F.FullyFaithful)
     (R X : C) [MonObj (F.obj R)] [ModObj (F.obj R) (F.obj X)] :
