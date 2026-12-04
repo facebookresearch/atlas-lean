@@ -31,7 +31,7 @@ $\mathrm{TP} = \emptyset$). The read is assigned to a node minimizing $\mathrm{P
 
 ## Proof depends on
 
-- [Lowest common ancestors via range minimum queries](../../../../../../ComputerScience/data-structures/range-query-structures/advanced-data-structures/lowest-common-ancestors-via-range-minimum.md)
+- [Lowest common ancestors from Euler-tour depth minima](../../../../../../ComputerScience/data-structures/range-query-structures/advanced-data-structures/lowest-common-ancestors-from-euler-tour-depth-minima.md), for the correctness of the reduction. The linear preprocessing in property 4 also needs a linear-preprocessing RMQ structure.
 
 ## Expansion
 
