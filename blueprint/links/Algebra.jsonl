@@ -3627,3 +3627,6 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-module-constructions/periodic-graded-tensor-parity-comparison.md"}], "id": "af_6d56cbe2182e828e5fa05107"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/categories-of-algebraic-structures/modules/ordinary-module-tensor-category/README.md"}], "id": "af_83c030f7b4ef13f94cc09279"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-module-constructions/README.md"}], "id": "af_45c05ce2fd8fc1674bb2112f"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/completion-proof-support/finite-presentation-tensor-products.md"}], "id": "af_5d1b0c1d9c9f5c1f0fdbc01a", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/completion-proof-support/noetherian-flat-module-products.md"}], "id": "af_8f911fc23aff0053316ed7e5", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/completion-proof-support/README.md"}], "id": "af_bcbea865cb6747097be4c676"}

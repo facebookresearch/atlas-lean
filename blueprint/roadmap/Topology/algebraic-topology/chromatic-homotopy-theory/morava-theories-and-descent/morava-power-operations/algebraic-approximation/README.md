@@ -16,3 +16,6 @@ Source-scoped constructions and proof inputs for Rezk’s Morava E power operati
 - [The weight functor is the Kan extension of its finite-free restriction](weight-approximation-finite-free-density.md)
 - [The natural map from algebraic to spectral weight-m powers](weight-approximation-natural-map.md)
 - [The weight approximation preserves filtered colimits and reflexive coequalizers](weight-approximation-sifted-colimits.md)
+
+- [The completed Honda power-operation approximation is a monad](completed-honda-power-approximation-monad.md)
+- [Completed power weights preserve sifted colimits](completed-honda-power-approximation-sifted-colimits.md)

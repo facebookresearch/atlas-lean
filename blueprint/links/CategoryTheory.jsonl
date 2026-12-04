@@ -11244,3 +11244,9 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/monads/ordinary-monads-and-algebras/README.md"}], "id": "af_2af4103883043b2d861bc7aa"}
 {"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/adjunctions-and-kan-extensions/ordinary-reflective-categories/README.md"}], "id": "af_e8f5dba8e4903e40bb81e71d"}
 {"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/categories-and-functors/full-subcategories/README.md"}], "id": "af_beb17fbb3eeacc001e678554"}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/monads/reflective-monad-descent/reflector-equivalence.md"}], "id": "af_dfddd14b3527b8cc253df860", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/monads/reflective-monad-descent/reflector-colimit-equivalences.md"}], "id": "af_45b804457d1f94235af9338b", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/monads/reflective-monad-descent/reflective-monad-descent.md"}], "id": "af_18bb35b848e37f886394ae9b", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/monads/reflective-monad-descent/reflection-of-a-monad-algebra.md"}], "id": "af_bd762c706820a1dfb148ed24", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/monads/reflective-monad-descent/reflected-algebra-category-equivalence.md"}], "id": "af_7654c1ef5343b1fcacd02839", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/monads/reflective-monad-descent/README.md"}], "id": "af_dba3860ef3a2f972683e737e"}

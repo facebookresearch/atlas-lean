@@ -21,3 +21,5 @@ Monads and comonads, their Eilenberg–Moore and Kleisli categories, monadicity 
 - [Monads and algebras: a curriculum guide](curriculum/README.md)
 
 - [Ordinary monads and algebras](ordinary-monads-and-algebras/README.md)
+
+- [Descent of monads through reflective inclusions](reflective-monad-descent/README.md)
