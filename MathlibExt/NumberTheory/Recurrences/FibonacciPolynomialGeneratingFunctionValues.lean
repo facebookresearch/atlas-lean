@@ -860,7 +860,7 @@ private lemma lucasPolyGenFun_reflect {a b : ℕ} (ha : 0 < a) (hb : 0 < b) {q :
   ring
 
 private lemma fibPolyGenFun_of_pos_leading {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hba : b ∣ a)
-    {u v : ℤ[X]} (hu0 : u ≠ 0) (hv0 : v ≠ 0) (hu_pos : 0 < u.leadingCoeff)
+    {u v : ℤ[X]} (_hu0 : u ≠ 0) (hv0 : v ≠ 0) (hu_pos : 0 < u.leadingCoeff)
     (hv_pos : 0 < v.leadingCoeff) (hcop_c : IsCoprime u.content v.content)
     (hcop_q : IsCoprime (u.map (Int.castRingHom ℚ)) (v.map (Int.castRingHom ℚ)))
     {P : ℤ[X]}
@@ -1017,7 +1017,7 @@ private lemma fibPolyGenFun_mem_forward {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (h
         leadingCoeff_map_of_injective Int.cast_injective] at hlead
       have hlead' : u'.leadingCoeff * (-C (b : ℤ) * u).leadingCoeff =
           v'.leadingCoeff * v.leadingCoeff := by
-        apply Int.cast_injective (R := ℚ)
+        apply (Int.cast_injective (α := ℚ))
         push_cast
         simpa only [eq_intCast] using hlead
       have hbu_pos : 0 < (-C (b : ℤ) * u).leadingCoeff := by
