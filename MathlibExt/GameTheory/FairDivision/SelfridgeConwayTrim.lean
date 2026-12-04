@@ -102,7 +102,7 @@ piece `k` to the runner-up value `β` when piece `k` is strictly better than the
 the right end of piece `k` (no trim) otherwise. -/
 noncomputable def trimPoint (W : RWValuation) (D : ThreePieces) (k : Fin 3) : ℝ :=
   if runnerUp (pieceValues W D) k < pieceValues W D k then
-    cutFrom W (D.left k) (runnerUp (pieceValues W D) k)
+    W.cutFrom (D.left k) (runnerUp (pieceValues W D) k)
   else D.right k
 
 /-- The pieces after trimming piece `k` at `z`: piece `k` becomes the cell from its left end to
@@ -170,21 +170,21 @@ theorem trimmedPiece_self_union_trimmings (hz : D.left k ≤ z) (hz' : z ≤ D.r
   rw [trimmedPiece_self]
   exact cell_union_Ioc _ hz hz'
 
-theorem pairwise_disjoint_trimmedPiece (hD : D.IsOrdered) (hz : z ≤ D.right k) :
+theorem pairwise_disjoint_trimmedPiece (h12 : D.x₁ ≤ D.x₂) (hz : z ≤ D.right k) :
     Pairwise (Disjoint on trimmedPiece D k z) := by
   intro i j hij
-  exact ((ThreePieces.pairwise_disjoint_piece hD hij).mono_left
+  exact ((ThreePieces.pairwise_disjoint_piece h12 hij).mono_left
     (trimmedPiece_subset_piece hz i)).mono_right (trimmedPiece_subset_piece hz j)
 
 /-- No trimmed piece meets the trimmings. -/
-theorem disjoint_trimmedPiece_trimmings (hD : D.IsOrdered) (hz : D.left k ≤ z)
-    (hz' : z ≤ D.right k) (m : Fin 3) : Disjoint (trimmedPiece D k z m) (trimmings D k z) := by
+theorem disjoint_trimmedPiece_trimmings (h12 : D.x₁ ≤ D.x₂) (hz : D.left k ≤ z) (m : Fin 3) :
+    Disjoint (trimmedPiece D k z m) (trimmings D k z) := by
   by_cases h : m = k
   · subst h
     rw [trimmedPiece_self]
     exact disjoint_cell_Ioc _ _ _ _
   · rw [trimmedPiece_of_ne D z h]
-    exact (ThreePieces.pairwise_disjoint_piece hD h).mono_right (trimmings_subset_piece hz)
+    exact (ThreePieces.pairwise_disjoint_piece h12 h).mono_right (trimmings_subset_piece hz)
 
 /-- **Nothing is lost by trimming.** The three trimmed pieces and the trimmings cover the
 divided interval. -/
@@ -238,7 +238,7 @@ theorem trimPoint_mem (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀) (h1 : D.x₃ ≤ 1)
   split_ifs with hlt
   · have hβ := runnerUp_le _ hk
     rw [pieceValues_eq] at hβ
-    obtain ⟨ha, hb, -⟩ := cutFrom_spec_of_le W (h0.trans (ThreePieces.x₀_le_left hD k))
+    obtain ⟨ha, hb, -⟩ := W.cutFrom_spec_of_le (h0.trans (ThreePieces.x₀_le_left hD k))
       (ThreePieces.left_le_right hD k) ((ThreePieces.right_le_x₃ hD k).trans h1)
       (runnerUp_nonneg W D k) hβ
     exact ⟨ha, hb⟩
@@ -253,7 +253,7 @@ theorem eval_trimPoint (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀) (h1 : D.x₃ ≤ 1
   unfold trimPoint
   split_ifs with hlt
   · rw [pieceValues_eq] at hβ
-    exact (cutFrom_spec_of_le W (h0.trans (ThreePieces.x₀_le_left hD k))
+    exact (W.cutFrom_spec_of_le (h0.trans (ThreePieces.x₀_le_left hD k))
       (ThreePieces.left_le_right hD k) ((ThreePieces.right_le_x₃ hD k).trans h1)
       (runnerUp_nonneg W D k) hβ).2.2
   · rw [← pieceValues_eq]
