@@ -9,22 +9,23 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.SmallEtaleTorsionCoefficients
+public import MathlibExt.AlgebraicGeometry.SmallEtaleKummerFunctoriality
 public import MathlibExt.AlgebraicGeometry.ProEtaleCohomologyFunctoriality
 
 /-!
 # Functoriality of étale cohomology in the scheme
 
-For a morphism of schemes `g : Y ⟶ X`, base change along `g` is a continuous, representably
-flat functor `X.Etale ⥤ Y.Etale` between the small étale sites. It gives the direct image
-`pushforward g` and an exact inverse image `pullback g ⊣ pushforward g` on main's étale coefficient
-sheaves `SmallEtaleTorsionCoefficients.Coefficients`. Inverse image carries the constant sheaf on a
-module `M` to the constant sheaf on `M` (`constantSheafPullbackIso`), so étale cohomology, main's
-`Ext` from the constant sheaf `ℤ`, has a pullback map `cohomologyPullback g` for every map of
-coefficients `g⁻¹ F ⟶ G`, and `constantCohomologyPullback g` for constant coefficients.
+For a morphism of schemes `g : Y ⟶ X`, base change along `g`
+(`SmallEtaleKummerFunctoriality.baseChange`) is a continuous, representably flat functor
+`X.Etale ⥤ Y.Etale` between the small étale sites (`baseChange_isContinuous`). It gives the direct
+image `SmallEtaleKummerFunctoriality.pushforward g` and an exact inverse image
+`pullback g ⊣ pushforward g` on the étale coefficient sheaves
+`SmallEtaleTorsionCoefficients.Coefficients`. Inverse image carries the constant sheaf on a module
+`M` to the constant sheaf on `M` (`constantSheafPullbackIso`), so étale cohomology, `Ext` from the
+constant sheaf `ℤ`, has a pullback map `cohomologyPullback g` for every map of coefficients
+`g⁻¹ F ⟶ G`, and `constantCohomologyPullback g` for constant coefficients.
 
-This follows main's `ProEtaleCohomologyFunctoriality` for the small pro-étale site. The base change
-functor and its continuity and flatness are private here: they restate `smallEtaleBaseChange` of the
-open pull requests #12678/#12713, to which this file will switch once those merge.
+This follows `ProEtaleCohomologyFunctoriality` for the small pro-étale site.
 -/
 
 public noncomputable section
@@ -36,18 +37,11 @@ namespace MathlibExt.AlgebraicGeometry.EtaleCohomologyFunctoriality
 open CategoryTheory CategoryTheory.Limits Opposite
 open _root_.AlgebraicGeometry _root_.AlgebraicGeometry.Scheme
 open MathlibExt.AlgebraicGeometry.SmallEtaleTorsionCoefficients
+open MathlibExt.AlgebraicGeometry.SmallEtaleKummerFunctoriality (baseChange pushforward)
 open MathlibExt.AlgebraicGeometry.ProEtaleCohomologyFunctoriality (flatLanExact)
 
--- Base change along `g` on the small étale sites (étale maps are stable under base change). It is
--- the functor `smallEtaleBaseChange` of the open pull requests #12678/#12713, kept private here.
-private def baseChange {Y X : Scheme.{0}} (g : Y ⟶ X) : X.Etale ⥤ Y.Etale := by
-  let : MorphismProperty.HasPullbacksAlong (@Etale : MorphismProperty Scheme.{0}) g :=
-    ⟨fun _ _ ↦ inferInstance⟩
-  let : MorphismProperty.IsStableUnderBaseChangeAlong (@Etale : MorphismProperty Scheme.{0}) g :=
-    ⟨fun pb hf ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hf⟩
-  exact MorphismProperty.Over.pullback (@Etale : MorphismProperty Scheme.{0}) ⊤ g
-
-private instance baseChangeFiniteLimits {Y X : Scheme.{0}} (g : Y ⟶ X) :
+/-- Base change along a morphism of schemes preserves finite limits. -/
+instance baseChange_preservesFiniteLimits {Y X : Scheme.{0}} (g : Y ⟶ X) :
     PreservesFiniteLimits (baseChange g) := by
   have : PreservesFiniteLimits (baseChange g ⋙ Etale.forget Y) :=
     inferInstanceAs (PreservesFiniteLimits (Etale.forget X ⋙ Over.pullback g))
@@ -57,7 +51,9 @@ private instance baseChangeFiniteLimits {Y X : Scheme.{0}} (g : Y ⟶ X) :
 private instance baseChangeFlat {Y X : Scheme.{0}} (g : Y ⟶ X) :
     RepresentablyFlat (baseChange g) := flat_of_preservesFiniteLimits _
 
-private instance baseChangeContinuous {Y X : Scheme.{0}} (g : Y ⟶ X) :
+/-- Base change along a morphism of schemes `g : Y ⟶ X`, `U ↦ U ×_X Y`, is continuous for the
+small étale topologies. -/
+instance baseChange_isContinuous {Y X : Scheme.{0}} (g : Y ⟶ X) :
     (baseChange g).IsContinuous X.smallEtaleTopology Y.smallEtaleTopology := by
   let F : ∀ S : Scheme.{0}, S.Etale ⥤ Over S := fun S ↦
     MorphismProperty.Over.forget (@Etale : MorphismProperty Scheme.{0}) ⊤ S
@@ -81,14 +77,6 @@ private instance baseChangeContinuous {Y X : Scheme.{0}} (g : Y ⟶ X) :
   have : (F Y).IsLocallyFaithful (K Y) := inferInstanceAs ((Etale.forget Y).IsLocallyFaithful _)
   rw [Functor.mem_restrictedTopology_iff, ← Sieve.functorPushforward_comp]
   exact h.cover_preserve hR
-
-/-- Direct image: restriction along base change. -/
-def pushforward {Y X : Scheme.{0}} (g : Y ⟶ X) : Coefficients Y ⥤ Coefficients X :=
-  (baseChange g).sheafPushforwardContinuous (ModuleCat.{1} Scalar)
-    X.smallEtaleTopology Y.smallEtaleTopology
-
-instance pushforwardAdditive {Y X : Scheme.{0}} (g : Y ⟶ X) : (pushforward g).Additive where
-  map_add := rfl
 
 /-- Inverse image: left Kan extension along base change, followed by sheafification. -/
 def pullback {Y X : Scheme.{0}} (g : Y ⟶ X) : Coefficients X ⥤ Coefficients Y :=
@@ -139,20 +127,19 @@ def constantSheafPullbackIso {Y X : Scheme.{0}} (g : Y ⟶ X) :
     (IsTerminal.isTerminalObj (baseChange g) _ terminalIsTerminal)
   a.leftAdjointUniq b
 
-/-- The inverse image of main's constant sheaf `ℤ` (`constantUnit`) is `constantUnit`. -/
+/-- The inverse image of the constant sheaf `ℤ` (`constantUnit`) is `constantUnit`. -/
 def constantUnitPullbackIso {Y X : Scheme.{0}} (g : Y ⟶ X) :
     (pullback g).obj (constantUnit X) ≅ constantUnit Y :=
   (constantSheafPullbackIso g).app (ModuleCat.of Scalar Scalar)
 
+/-- The inverse of `constantUnitPullbackIso` is the component at `ℤ` of the inverse of
+`constantSheafPullbackIso`. -/
+theorem constantUnitPullbackIso_inv {Y X : Scheme.{0}} (g : Y ⟶ X) :
+    (constantUnitPullbackIso g).inv =
+      (constantSheafPullbackIso g).inv.app (ModuleCat.of Scalar Scalar) := by
+  rfl
+
 section Isomorphism
-
-private instance etaleHasPullbacksAlong {Y X : Scheme.{0}} (g : Y ⟶ X) :
-    MorphismProperty.HasPullbacksAlong (@Etale : MorphismProperty Scheme.{0}) g :=
-  ⟨fun _ _ ↦ inferInstance⟩
-
-private instance etaleStableAlong {Y X : Scheme.{0}} (g : Y ⟶ X) :
-    MorphismProperty.IsStableUnderBaseChangeAlong (@Etale : MorphismProperty Scheme.{0}) g :=
-  ⟨fun pb hf ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hf⟩
 
 -- Base change along `𝟙 X` is the identity: `U ×_X X ≅ U`.
 private def baseChangeId (X : Scheme.{0}) : baseChange (𝟙 X) ≅ 𝟭 X.Etale := by
@@ -170,21 +157,19 @@ private def baseChangeId (X : Scheme.{0}) : baseChange (𝟙 X) ≅ 𝟭 X.Etale
         Limits.pullback.fst V.hom (𝟙 X) = Limits.pullback.fst U.hom (𝟙 X) ≫ f.left
     exact Limits.pullback.lift_fst _ _ _
 
--- Base change along a composite is the composite of base changes.
-private def baseChangeComp {Z Y X : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X) :
-    baseChange (f ≫ g) ≅ baseChange g ⋙ baseChange f :=
-  MorphismProperty.Over.pullbackComp f g
-
 -- For `α : Y ≅ X`, base change along `α.inv` and `α.hom` are inverse equivalences of small étale
 -- sites.
 private def baseChangeEquivalence {Y X : Scheme.{0}} (α : Y ≅ X) : Y.Etale ≌ X.Etale :=
   CategoryTheory.Equivalence.mk (baseChange α.inv) (baseChange α.hom)
     ((baseChangeId Y).symm ≪≫ MorphismProperty.Over.pullbackCongr α.hom_inv_id.symm ≪≫
-      baseChangeComp α.hom α.inv)
-    ((baseChangeComp α.inv α.hom).symm ≪≫ MorphismProperty.Over.pullbackCongr α.inv_hom_id ≪≫
-      baseChangeId X)
+      MorphismProperty.Over.pullbackComp α.hom α.inv)
+    ((MorphismProperty.Over.pullbackComp α.inv α.hom).symm ≪≫
+      MorphismProperty.Over.pullbackCongr α.inv_hom_id ≪≫ baseChangeId X)
 
-private def baseChangeAdjunction {Y X : Scheme.{0}} (α : Y ≅ X) :
+/-- For an isomorphism of schemes `α : Y ≅ X`, base change along `α⁻¹` is left adjoint to base
+change along `α`: the two are inverse equivalences of the small étale sites, with unit and counit
+built from `U ×_X X ≅ U` and base change along composites. -/
+def baseChangeAdjunction {Y X : Scheme.{0}} (α : Y ≅ X) :
     baseChange α.inv ⊣ baseChange α.hom :=
   (baseChangeEquivalence α).toAdjunction
 
@@ -197,6 +182,50 @@ def pullbackIsoPushforwardInv {Y X : Scheme.{0}} (α : Y ≅ X) :
   (pullbackAdjunction α.hom).leftAdjointUniq
     ((baseChangeAdjunction α).sheafPushforwardContinuous
       (E := ModuleCat.{1} Scalar) Y.smallEtaleTopology X.smallEtaleTopology)
+
+/-- **The comparison `M_Y ≅ α⁻¹ M_X ≅ (α⁻¹)_* M_X`, on adjuncts.** For an isomorphism of schemes
+`α : Y ≅ X` and a `Scalar`-module `N`, the map from the constant sheaf `N` on `Y` to the direct
+image along `α⁻¹` of the constant sheaf `N` on `X`, given by `constantSheafPullbackIso` and
+`pullbackIsoPushforwardInv`, has as adjunct at the base change of the terminal object the
+restriction along the counit of `baseChangeAdjunction` of the constant section at the terminal
+object. -/
+theorem homEquiv_constantSheafPullbackIso_inv {Y X : Scheme.{0}} (α : Y ≅ X)
+    (N : ModuleCat.{1} Scalar) :
+    (constantSheafAdj Y.smallEtaleTopology (ModuleCat.{1} Scalar)
+      (IsTerminal.isTerminalObj (baseChange α.hom) _ terminalIsTerminal)).homEquiv _ _
+      ((constantSheafPullbackIso α.hom).inv.app N ≫
+        (pullbackIsoPushforwardInv α).hom.app
+          ((constantSheaf X.smallEtaleTopology (ModuleCat.{1} Scalar)).obj N)) =
+      (toSheafify X.smallEtaleTopology ((Functor.const X.Etaleᵒᵖ).obj N)).app (op (⊤_ X.Etale)) ≫
+        ((presheafToSheaf X.smallEtaleTopology _).obj ((Functor.const X.Etaleᵒᵖ).obj N)).obj.map
+          ((baseChangeAdjunction α).counit.app (⊤_ X.Etale)).op := by
+  let a := (constantSheafAdj X.smallEtaleTopology (ModuleCat.{1} Scalar)
+    (terminalIsTerminal (C := X.Etale))).comp (pullbackAdjunction α.hom)
+  let b := constantSheafAdj Y.smallEtaleTopology (ModuleCat.{1} Scalar)
+    (IsTerminal.isTerminalObj (baseChange α.hom) _ terminalIsTerminal)
+  let adj' := (baseChangeAdjunction α).sheafPushforwardContinuous
+    (E := ModuleCat.{1} Scalar) Y.smallEtaleTopology X.smallEtaleTopology
+  let T' := (baseChange α.hom).obj (⊤_ X.Etale)
+  have e1 : (constantSheafPullbackIso α.hom).inv.app N = (b.leftAdjointUniq a).hom.app N :=
+    Adjunction.leftAdjointUniq_inv_app a b N
+  have e2 := Adjunction.unit_leftAdjointUniq_hom_app b a N
+  have e3 : (pullbackAdjunction α.hom).unit.app ((constantSheaf X.smallEtaleTopology _).obj N) ≫
+      (pushforward α.hom).map ((pullbackIsoPushforwardInv α).hom.app
+        ((constantSheaf X.smallEtaleTopology _).obj N)) =
+        adj'.unit.app ((constantSheaf X.smallEtaleTopology _).obj N) :=
+    Adjunction.unit_leftAdjointUniq_hom_app (pullbackAdjunction α.hom) adj' _
+  have e5 : ((sheafSections Y.smallEtaleTopology (ModuleCat.{1} Scalar)).obj (op T')).map
+      ((pullbackIsoPushforwardInv α).hom.app ((constantSheaf X.smallEtaleTopology _).obj N)) =
+      ((sheafSections X.smallEtaleTopology (ModuleCat.{1} Scalar)).obj (op (⊤_ X.Etale))).map
+        ((pushforward α.hom).map ((pullbackIsoPushforwardInv α).hom.app
+          ((constantSheaf X.smallEtaleTopology _).obj N))) :=
+    rfl
+  rw [Adjunction.homEquiv_naturality_right, e1, Adjunction.homEquiv_unit, e2]
+  simp only [a, Adjunction.comp_unit_app, constantSheafAdj, constantPresheafAdj_unit_app,
+    Category.id_comp, Category.assoc]
+  erw [e5, ← Functor.map_comp, e3]
+  simp only [evaluation_obj_map, sheafificationAdjunction_unit_app]
+  congr 1
 
 end Isomorphism
 
@@ -221,6 +250,21 @@ def constantCohomologyPullback (g : Y ⟶ X) (M : ModuleCat.{1} Scalar) (n : ℕ
       Abelian.Ext.{2} (constantUnit Y)
         ((constantSheaf Y.smallEtaleTopology (ModuleCat.{1} Scalar)).obj M) n :=
   cohomologyPullback g ((constantSheafPullbackIso g).hom.app M) n
+
+/-- `cohomologyPullback g c n` sends a class `x` to `ℤ_Y ≅ g⁻¹ ℤ_X`, then `g⁻¹ x`, then `c`. -/
+theorem cohomologyPullback_apply (g : Y ⟶ X) {F : Coefficients X} {G : Coefficients Y}
+    (c : (pullback g).obj F ⟶ G) (n : ℕ) (x : Abelian.Ext.{2} (constantUnit X) F n) :
+    cohomologyPullback g c n x =
+      (Abelian.Ext.mk₀ (constantUnitPullbackIso g).inv).comp
+        ((Abelian.Ext.mapExactFunctor (pullback g) x).comp (Abelian.Ext.mk₀ c) (add_zero n))
+        (zero_add n) := by
+  rfl
+
+/-- `constantCohomologyPullback g M n` is `cohomologyPullback g` along `g⁻¹ M ≅ M`. -/
+theorem constantCohomologyPullback_eq (g : Y ⟶ X) (M : ModuleCat.{1} Scalar) (n : ℕ) :
+    constantCohomologyPullback g M n =
+      cohomologyPullback g ((constantSheafPullbackIso g).hom.app M) n := by
+  rfl
 
 /-- Composing a class with a map of coefficients `f : F' ⟶ F` before the pullback is pulling back
 along `g⁻¹ f ≫ c`. -/
