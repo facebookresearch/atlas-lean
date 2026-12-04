@@ -25,17 +25,6 @@ local notation "State" n:max => EuclideanSpace ℂ (Fin n)
 local notation "Companion" n:max => WithLp 2 (State n × State n)
 local notation "Block" n:max => WithLp 2 (ℂ × State (2 * n - 1))
 
-private theorem line_projection {n : ℕ} {v : State n} (hv : ‖v‖ = 1) (w : State n) :
-    (ℂ ∙ v).starProjection w = inner ℂ v w • v := by
-  apply Submodule.eq_starProjection_of_mem_of_inner_eq_zero
-  · exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
-  · intro u hu
-    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hu
-    rw [inner_smul_right, mul_eq_zero]
-    right
-    rw [inner_eq_zero_symm, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hv]
-    simp
-
 section Nondegenerate
 
 private noncomputable def eigenvector : State 2 := EuclideanSpace.single 0 1
@@ -210,14 +199,16 @@ private theorem trial_inner :
 private theorem trial_projection_norm : ‖(ℂ ∙ trialVector).starProjection eigenvector‖ = 3 / 5 := by
   have hinner : inner ℂ trialVector eigenvector = ((3 / 5 : ℝ) : ℂ) := by
     rw [← inner_conj_symm, trial_inner, Complex.conj_ofReal]
-  rw [line_projection trialVector_norm, hinner, norm_smul, trialVector_norm, mul_one,
+  rw [Submodule.starProjection_unit_singleton ℂ trialVector_norm, hinner, norm_smul,
+    trialVector_norm, mul_one,
     Complex.norm_real, Real.norm_eq_abs]
   norm_num
 
 private theorem distance_of_trial : ‖trialVector - (ℂ ∙ eigenvector).starProjection trialVector‖ =
     4 / 5 := by
   have hnorm : ‖(ℂ ∙ eigenvector).starProjection trialVector‖ = 3 / 5 := by
-    rw [line_projection eigenvector_norm, trial_inner, norm_smul, eigenvector_norm, mul_one,
+    rw [Submodule.starProjection_unit_singleton ℂ eigenvector_norm, trial_inner, norm_smul,
+      eigenvector_norm, mul_one,
       Complex.norm_real, Real.norm_eq_abs]
     norm_num
   have h := Submodule.norm_sq_eq_add_norm_sq_starProjection trialVector (ℂ ∙ eigenvector)

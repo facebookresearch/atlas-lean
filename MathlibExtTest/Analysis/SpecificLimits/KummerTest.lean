@@ -23,10 +23,6 @@ private theorem reciprocal_unit_tendsto :
     Tendsto (fun n : ℕ ↦ ∑ _j ∈ Finset.Icc 1 n, (1 : ℝ) / 1) atTop atTop := by
   simpa using (tendsto_natCast_atTop_atTop (R := ℝ))
 
-private theorem not_summable_unit : ¬ Summable (fun _ : ℕ ↦ (1 : ℝ)) := by
-  apply (not_summable_iff_tendsto_nat_atTop_of_nonneg (fun _ ↦ zero_le_one)).2
-  simpa using (tendsto_natCast_atTop_atTop (R := ℝ))
-
 -- The auxiliary weights may have a negative initial term. The lower bound is attained on the tail.
 private theorem geometric_half_summable : Summable (fun n : ℕ ↦ (1 / 2 : ℝ) ^ n) := by
   let z (n : ℕ) : ℝ := if n = 0 then -1 else 1
@@ -58,7 +54,8 @@ private theorem geometric_two_not_summable : ¬ Summable (fun n : ℕ ↦ (2 : �
 private theorem zero_balance : (¬ Summable (fun _ : ℕ ↦ (1 : ℝ))) ∧
     (∀ᶠ _ : ℕ in atTop, (1 : ℝ) * (1 / 1) - 1 ≤ 0) ∧
     (¬ ∃ d : ℝ, 0 < d ∧ ∀ᶠ _ : ℕ in atTop, (1 : ℝ) * (1 / 1) - 1 ≤ -d) := by
-  refine ⟨not_summable_unit, Eventually.of_forall fun _ ↦ by norm_num, ?_⟩
+  refine ⟨(summable_const_iff (1 : ℝ)).not.mpr one_ne_zero,
+    Eventually.of_forall fun _ ↦ by norm_num, ?_⟩
   rintro ⟨d, hd, h⟩
   obtain ⟨_, hzero⟩ := h.exists
   norm_num at hzero
@@ -77,7 +74,8 @@ private theorem zero_terms : (¬ ∀ n : ℕ, 0 < (fun _ : ℕ ↦ (0 : ℝ)) n)
 private theorem negative_weights : (¬ ∀ᶠ n : ℕ in atTop, 0 < -(n : ℝ)) ∧
     (∀ᶠ n : ℕ in atTop, (1 : ℝ) ≤ -(n : ℝ) * (1 / 1) - -((n + 1 : ℕ) : ℝ)) ∧
     ¬ Summable (fun _ : ℕ ↦ (1 : ℝ)) := by
-  refine ⟨?_, Eventually.of_forall fun n ↦ ?_, not_summable_unit⟩
+  refine ⟨?_, Eventually.of_forall fun n ↦ ?_,
+    (summable_const_iff (1 : ℝ)).not.mpr one_ne_zero⟩
   · intro h
     obtain ⟨n, hn⟩ := h.exists
     exact (not_lt_of_ge (neg_nonpos.mpr (Nat.cast_nonneg n))) hn

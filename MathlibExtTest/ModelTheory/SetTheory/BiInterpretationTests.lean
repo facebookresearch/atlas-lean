@@ -83,8 +83,6 @@ example : ¬constantCoding.RoundTrip constantCoding (fun _ => true) := by
 private abbrev oneElement : MembershipStructure :=
   ⟨Unit, membershipStructure (fun _ _ => False)⟩
 
-local instance : setMembershipLanguage.Structure oneElement := oneElement.str
-
 private abbrev singletonCoding : ModelCoding oneElement oneElement where
   arity := 0
   domain _ := True

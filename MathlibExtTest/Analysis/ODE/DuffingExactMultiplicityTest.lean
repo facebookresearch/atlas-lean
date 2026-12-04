@@ -19,7 +19,7 @@ open scoped Topology
 private theorem frequency_bound : (1 : ℝ) < (Real.pi / 1) ^ 2 + 1 ^ 2 / 4 := by
   nlinarith [Real.pi_gt_three, sq_nonneg (Real.pi - 3)]
 
--- Above the threshold, any periodic solution is the same negative unstable solution.
+-- Above the threshold, there is a unique negative unstable periodic solution.
 private theorem above_threshold : ∃! x : ℝ → ℝ,
     DuffingPeriodicSolution 1 1 1 (fun _ ↦ 1) x ∧
       (∀ t, x t < 0) ∧ ¬ DuffingLyapunovStable 1 1 (fun _ ↦ 1) x := by
