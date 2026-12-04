@@ -44,6 +44,11 @@ below the maximum if there is one. Uniqueness of sets of P-positions, `IsPPositi
 applies because every move of the playable graph lowers the total number of tokens
 (`slowANimReducedGraphMove_wellFounded`).
 
+Two supporting lemmas are public for reuse, for $n \ge 2$ and $A = \{n - 1\}$:
+`slowANim_n_sub_one_one_le_of_eq_zero` (a reduced position with a nonempty stack has at most one
+empty stack) and `slowANim_n_sub_one_option_cases` (the residue and the number of odd stacks of
+the reduction of each option, by Lemmas 4, 5 and 6).
+
 ## References
 
 * Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
@@ -87,10 +92,14 @@ private theorem oddCount_eq_of_forall_odd {n : ℕ} {p : Fin n → ℕ} (h : ∀
     (Finset.univ.filter fun i => Odd (p i)).card = n := by
   rw [Finset.filter_true_of_mem fun i _ => h i, Finset.card_univ, Fintype.card_fin]
 
+end slowANimAllButOne
+
+open slowANimAllButOne
+
 -- For `n ≥ 2`, a reduced position of Slow {n - 1}-Nim with a nonempty stack has at most one
 -- empty stack: two empty stacks would leave at most `(n - 2) M` tokens, below the NIRB bound
 -- `(n - 1) M`, where `M ≥ 1` is the maximum.
-private theorem one_le_of_eq_zero {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
+public theorem slowANim_n_sub_one_one_le_of_eq_zero {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     (hp : SlowANimReduced {n - 1} p) (hpos : ∃ i, 1 ≤ p i) {z : Fin n} (hz : p z = 0)
     {i : Fin n} (hi : i ≠ z) : 1 ≤ p i := by
   by_contra h
@@ -126,10 +135,13 @@ private theorem one_le_of_eq_zero {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     omega
   omega
 
--- For `n ≥ 2`, the two kinds of options of a reduced position `p` of Slow {n - 1}-Nim, obtained
--- by playing on a set `S` of `n - 1` nonempty stacks and omitting the stack `j`: by Lemma 5 when
--- the option is reduced, and otherwise by Lemma 6, with `p j` maximal by Lemma 4.
-private theorem option_facts {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
+-- Options on all stacks but one in Slow {n - 1}-Nim, for `n ≥ 2`. Let `p` be reduced, with
+-- residue `s` of its total modulo `2 (n - 1)` and `o` odd stacks, let `S` be a set of `n - 1`
+-- nonempty stacks, omitting the stack `j`, and let `s'` and `o'` be those of the reduction of
+-- the option played on `S`. Either that option is reduced and Lemma 5 gives `s'` and `o'`, or it
+-- is not, `p j` is the maximum of `p` (Lemma 4), and Lemma 6 gives the parity of `p j` and the
+-- values of `s'` and `o'`, in terms of the number `a ≥ 1` of maximal stacks when `s ≡ 0 mod n - 1`.
+public theorem slowANim_n_sub_one_option_cases {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     (hp : SlowANimReduced {n - 1} p) {S : Finset (Fin n)} (hS : S.card = n - 1)
     (hSp : ∀ i ∈ S, 1 ≤ p i) {j : Fin n} (hj : j ∉ S) {s o s' o' : ℕ}
     (hs : (∑ i, p i) % (2 * (n - 1)) = s)
@@ -137,9 +149,11 @@ private theorem option_facts {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     (hs' : (∑ i, slowANimReduction {n - 1} (slowANimAfter p S) i) % (2 * (n - 1)) = s')
     (ho' : (Finset.univ.filter fun i =>
       Odd (slowANimReduction {n - 1} (slowANimAfter p S) i)).card = o') :
-    ((s < n - 1 → s' = s + (n - 1)) ∧ (n - 1 ≤ s → s' = s - (n - 1)) ∧
+    (SlowANimReduced {n - 1} (slowANimAfter p S) ∧
+        (s < n - 1 → s' = s + (n - 1)) ∧ (n - 1 ≤ s → s' = s - (n - 1)) ∧
         (p j % 2 = 1 → o' = n - o + 1) ∧ (p j % 2 = 0 → o' = n - o - 1)) ∨
-      (p j = Finset.univ.sup p ∧ (s < n - 1 → p j % 2 = 0) ∧ (n - 1 ≤ s → p j % 2 = 1) ∧
+      (¬ SlowANimReduced {n - 1} (slowANimAfter p S) ∧ p j = Finset.univ.sup p ∧
+        (s < n - 1 → p j % 2 = 0) ∧ (n - 1 ≤ s → p j % 2 = 1) ∧
         (s ≠ 0 → s ≠ n - 1 → o' = n - o ∧ (s < n - 1 → s' = s + (n - 1) - 1) ∧
           (n - 1 < s → s' = s - n)) ∧
         ∃ a, 1 ≤ a ∧ (s = 0 → a ≤ n - o ∧ a ≤ n - 2 ∧ s' = n - 1 - 1 - a ∧ o' = n - o - a) ∧
@@ -155,7 +169,7 @@ private theorem option_facts {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     rw [slowANimReduction_eq_self_of_reduced hred] at hs' ho'
     rw [hs, hs', ho', ho] at h5
     obtain ⟨h1, h2⟩ := h5
-    refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
+    refine ⟨hred, fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
     · rw [h1, ite_eq_left h]
     · rw [h1, ite_eq_right (by omega)]
     · rw [h2, ite_eq_left (Nat.odd_iff.mpr h)]
@@ -179,7 +193,7 @@ private theorem option_facts {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     obtain ⟨hE, hO, hne, hz⟩ := h6
     have hα : 1 ≤ (Finset.univ.filter fun i => p i = Finset.univ.sup p).card :=
       Finset.card_pos.mpr ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hjM⟩⟩
-    refine ⟨hjM, fun h => ?_, fun h => ?_, fun h0 hk => ?_,
+    refine ⟨hred, hjM, fun h => ?_, fun h => ?_, fun h0 hk => ?_,
       _, hα, fun h0 => (hz (by rw [h0, Nat.zero_mod])).2.1 h0,
       fun hk => (hz (by rw [hk, Nat.mod_self])).2.2 hk⟩
     · rw [hjM]
@@ -197,6 +211,8 @@ private theorem option_facts {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
       · rw [hs'', ite_eq_left h]
       · rw [hs'', ite_eq_right (by omega)]
         omega
+
+namespace slowANimAllButOne
 
 -- The pattern of the P-positions, in terms of the residue `s` and the odd count `o`.
 private def Cond (n s o : ℕ) : Prop :=
@@ -369,8 +385,8 @@ private theorem not_cond_of_move {n : ℕ} (hn : 2 ≤ n) {p q : Fin n → ℕ}
   have hole : o ≤ n := ho ▸ oddCount_le p
   have hon : o = n → p j % 2 = 1 := fun h =>
     Nat.odd_iff.mp (odd_of_oddCount_eq (ho.trans h) j)
-  rcases option_facts hn hp hScard hSp hj hs ho hs' ho' with
-    ⟨h1, h2, h3, h4⟩ | ⟨-, hE, -, hne, a, ha, h0, hk⟩
+  rcases slowANim_n_sub_one_option_cases hn hp hScard hSp hj hs ho hs' ho' with
+    ⟨-, h1, h2, h3, h4⟩ | ⟨-, -, hE, -, hne, a, ha, h0, hk⟩
   · exact not_cond_of_reduced_option hn hslt hx h1 h2 h3 h4
   · exact not_cond_of_not_reduced_option hn hslt hole hx hE hon hne ha h0 hk
 
@@ -412,7 +428,7 @@ private theorem exists_move_cond {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
         (s + 3 = 2 * n ∧ (p j = 0 ∨ p j ≠ Finset.univ.sup p ∨ ∀ i, p i = p j))) := by
     by_cases hz : ∃ z, p z = 0
     · obtain ⟨z, hz⟩ := hz
-      refine ⟨z, fun i hi => one_le_of_eq_zero hn hp hpos hz hi, ?_⟩
+      refine ⟨z, fun i hi => slowANim_n_sub_one_one_le_of_eq_zero hn hp hpos hz hi, ?_⟩
       by_cases hC : s + 3 = 2 * n
       · exact Or.inr (Or.inr ⟨hC, Or.inl hz⟩)
       · refine Or.inl ⟨hC, ?_, by rw [hz]⟩
@@ -456,8 +472,8 @@ private theorem exists_move_cond {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
   have hon : o = n → p j % 2 = 1 := fun h =>
     Nat.odd_iff.mp (odd_of_oddCount_eq (ho.trans h) j)
   have hreg := region_of_not_cond hn hslt hpar hx
-  rcases option_facts hn hp hScard hSp hjS hs ho hs' ho' with
-    ⟨h1, h2, h3, h4⟩ | ⟨hjM, hE, hO, hne, a, ha, h0, hk⟩
+  rcases slowANim_n_sub_one_option_cases hn hp hScard hSp hjS hs ho hs' ho' with
+    ⟨-, h1, h2, h3, h4⟩ | ⟨-, hjM, hE, hO, hne, a, ha, h0, hk⟩
   · refine cond_of_reduced_option hn hpar hpar' hreg ?_ h1 h2 h3 h4
     rcases hchoice with h | ⟨hC, hall⟩ | ⟨hC, -⟩
     · exact Or.inl h
@@ -476,7 +492,6 @@ private theorem exists_move_cond {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
 
 end slowANimAllButOne
 
-open slowANimAllButOne in
 /-- **A kernel for the playable graph of Slow $\{n-1\}$-Nim.** Let $n \ge 2$ and $A = \{n - 1\}$.
 For a reduced position $q$ of Slow $A$-Nim on $n$ stacks, let $s$ be the remainder of
 $\sum_i q_i$ modulo $2(n - 1)$ and let $o$ be the number of stacks of $q$ of odd height. The set
@@ -505,7 +520,6 @@ public theorem slowANimReduced_n_sub_one_isPPositionSet (n : ℕ) (hn : 2 ≤ n)
     exact ⟨⟨slowANimReduction {n - 1} q, slowANimReduced_slowANimReduction hA q⟩,
       ⟨q, hq, rfl⟩, hcond⟩
 
-open slowANimAllButOne in
 /-- **P-positions of the reduced game of Slow $\{n-1\}$-Nim.** Let $n \ge 2$ and $A = \{n - 1\}$,
 and let $\tilde P$ be a set of P-positions of the playable game graph of Slow $A$-Nim on $n$
 stacks: no move of that graph joins two elements of $\tilde P$, and every reduced position
