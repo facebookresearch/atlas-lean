@@ -37,10 +37,6 @@ postcomposition with degree-zero Ext classes. The object universe of
 `C` is independent of `v`.
 -/
 
-/-
-Authorship of the adapted portions: @toskua, @junekim623.
--/
-
 @[expose] public section
 
 open CategoryTheory Limits
@@ -92,9 +88,7 @@ lemma sc_g_apply (y : ↥(((mappedCocomplex X R).sc n).X₂)) :
 
 /-- Let `C` be abelian with hom-set universe `v`, `X : C`, and
 `I` an injective resolution of `Y`. The incoming differential of the mapped degree-`n` short
-complex is postcomposition with `d_I(prev(n),n)`. In degree zero,
-this map is zero because the nonnegative cochain shape has no
-incoming differential. -/
+complex is postcomposition with `d_I(prev(n),n)`. -/
 lemma sc_f_apply (t : ↥(((mappedCocomplex X R).sc n).X₁)) :
     ((mappedCocomplex X R).sc n).f t =
       (((t : X ⟶ R.cocomplex.X ((ComplexShape.up ℕ).prev n)) ≫
@@ -180,9 +174,12 @@ noncomputable def cocycleToExt :
         (R.add_extMk a.val b.val (n + 1) rfl a.property b.property).symm }
 
 /-- Let `C` be abelian with hom-set universe `v`, let `X : C`, and let `I` be a supplied
-injective resolution of `Y`. The incoming Hom-complex differential factors through the
-cocycle subgroup, giving the boundary map from its preceding term
-to the degree-`n` cocycles. -/
+injective resolution of `Y`. For `n : ℕ`, factor the incoming differential through the
+native kernel defining the degree-`n` cocycles. On a preceding-term morphism
+`t : X → I^(prev n)`, this map is the cocycle `t ≫ d_I(prev n,n)`; the cocycle
+condition is the zero composite of two successive differentials. This construction
+uses the given resolution and does not require category-wide injective resolutions
+or a choice of Ext universe. -/
 noncomputable def cyclesLiftMap :
     ((mappedCocomplex X R).sc n).X₁ ⟶ cocyclesObj X R n :=
   (cocycleIsKernel X R n).lift
@@ -567,11 +564,16 @@ noncomputable def gammaMapData {Y' : C} (R' : InjectiveResolution Y')
     intro c
     exact R.extMk_comp_mk₀ c.val (n + 1) rfl c.property φ
 
-/-- Let `C` be abelian with hom-set universe `v`, category-wide injective resolutions and
-Ext in universe `v`. Let `X : C` and let `I` be a supplied injective resolution of `Y`.
-For a resolution lift over `g : Y → Y′`, the additive
-comparisons intertwine the derived coefficient map with
-`a ↦ a.comp(Ext.mk₀(g))` on `Ext^n(X,Y)`. -/
+/-- Let `C` be abelian with hom-set universe `v`, category-wide injective resolutions,
+and Ext in universe `v`; its object universe is independent of `v`. Let `X,Y,Y′ : C`,
+let `I` be an injective resolution of `Y`, and let `I′` be an injective resolution of `Y′`.
+For `g : Y → Y′`, let `φ : I → I′` be a resolution morphism over `g`, so that
+`I.ι ≫ φ.hom = (CochainComplex.single₀ C).map g ≫ I′.ι`.
+
+For `n : ℕ` and an element `a` of `Rⁿ Hom_C(X,-)(Y)`, the additive comparison for `I′`
+sends the derived coefficient image of `a` to the comparison for `I` followed by
+postcomposition with `Ext.mk₀ g`. Thus it gives the equality in `Extⁿ(X,Y′)` stated
+below. Both supplied resolutions and the morphism over `g` are part of the data. -/
 theorem rightDerivedCoyonedaObjAddEquiv_naturality {Y' : C}
     (R' : InjectiveResolution Y') {g : Y ⟶ Y'}
     (φ : _root_.CategoryTheory.InjectiveResolution.Hom R R' g)
@@ -661,10 +663,6 @@ end CategoryTheory.Abelian
 
 end
 
-
-/-
-Authors of the representative calculation: @toskua and Avocado.
--/
 
 @[expose] public section
 noncomputable section
