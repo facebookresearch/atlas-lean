@@ -15,6 +15,7 @@ Distribution-free and semiparametric methods: empirical distribution functions (
 - [Kernel smoothing at a continuity point](kernel-bias/README.md)
 - [Latent homophily and contagion with an observed tie](latent-homophily-and-contagion-with-an-observed/README.md)
 - [Kaplan–Meier martingale remainder and bootstrap](kaplan-meier-martingale-remainder-and-bootstrap/README.md)
+- [Kendall tau-a](kendall-tau-a/README.md)
 - [Log-rank test](log-rank-test/README.md)
 - [Mean waiting times](mean-waiting-times/README.md)
 - [Nelson–Aalen estimator and Greenwood's formula](nelson-aalen-estimator-and-greenwood-s-formula/README.md)
