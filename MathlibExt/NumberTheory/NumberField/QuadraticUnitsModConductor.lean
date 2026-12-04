@@ -133,6 +133,14 @@ private theorem sum_mul_eq_two_cases {α : Type*} [DecidableEq α] (S : Finset �
     obtain ⟨hey, hfy⟩ := mul_eq_one.mp (show e y * f y = 1 by omega)
     exact Or.inl ⟨x, y, hxy, rfl, hex, hey, hfx, hfy⟩
 
+/-- A multiset whose only distinct element is `P`, with multiplicity `k`, is `k` copies of `P`. -/
+private theorem eq_replicate_of_toFinset_eq_singleton {α : Type*} [DecidableEq α]
+    {F : Multiset α} {P : α} {k : ℕ} (hS : F.toFinset = {P}) (hk : F.count P = k) :
+    F = Multiset.replicate k P := by
+  have hP : ∀ b ∈ F, b = P := fun b hb => by simpa [hS] using Multiset.mem_toFinset.mpr hb
+  rw [← hk, Multiset.count_eq_card.mpr fun b hb => (hP b hb).symm]
+  exact Multiset.eq_replicate_of_mem hP
+
 /-- **Decomposition of a rational prime in a quadratic field.** Let $K$ be a number field with
 $[K : \mathbb{Q}] = 2$, with ring of integers $\mathcal{O}_K$ (`integralClosure ℤ K`), and let
 $p$ be a prime number. Then the prime factorization of $p\mathcal{O}_K$
@@ -219,21 +227,10 @@ theorem normalizedFactors_span_natCast_of_finrank_eq_two (hK : Module.finrank �
     · rw [hN P (by simp [hS]), hfP, pow_one]
     · rw [hN Q (by simp [hS]), hfQ, pow_one]
   · refine Or.inr (Or.inl ⟨P, ?_, ?_⟩)
-    · rw [← Multiset.replicate_one, Multiset.eq_replicate]
-      refine ⟨?_, fun b hb => ?_⟩
-      · rw [← hcard, hS, Finset.sum_singleton]
-        exact heP
-      · have : b ∈ F.toFinset := Multiset.mem_toFinset.mpr hb
-        rwa [hS, Finset.mem_singleton] at this
+    · exact eq_replicate_of_toFinset_eq_singleton (k := 1) hS heP
     · rw [hN P (by simp [hS]), hfP]
   · refine Or.inr (Or.inr ⟨P, ?_, ?_⟩)
-    · rw [show ({P, P} : Multiset (Ideal (integralClosure ℤ K))) = Multiset.replicate 2 P from rfl,
-        Multiset.eq_replicate]
-      refine ⟨?_, fun b hb => ?_⟩
-      · rw [← hcard, hS, Finset.sum_singleton]
-        exact heP
-      · have : b ∈ F.toFinset := Multiset.mem_toFinset.mpr hb
-        rwa [hS, Finset.mem_singleton] at this
+    · exact eq_replicate_of_toFinset_eq_singleton (k := 2) hS heP
     · rw [hN P (by simp [hS]), hfP, pow_one]
 
 open scoped Classical in
@@ -360,6 +357,15 @@ private theorem exists_mem_primeFactors_natCast_mem {P : Ideal (integralClosure 
       exact ⟨p, Nat.mem_primeFactors.mpr ⟨hp.1, dvd_mul_of_dvd_right hp.2.1 a, hab⟩, hpP⟩
 
 open scoped Classical in
+/-- For `m ≠ 0`, the distinct prime factors of `m𝒪_K` are the prime ideals containing `m`. -/
+private theorem mem_toFinset_normalizedFactors_span_natCast {m : ℕ} (hm : m ≠ 0)
+    {P : Ideal (integralClosure ℤ K)} :
+    P ∈ (normalizedFactors (Ideal.span {(m : integralClosure ℤ K)})).toFinset ↔
+      P.IsPrime ∧ (m : integralClosure ℤ K) ∈ P := by
+  rw [Multiset.mem_toFinset, Ideal.mem_normalizedFactors_iff (span_natCast_ne_bot hm),
+    Ideal.span_singleton_le_iff_mem]
+
+open scoped Classical in
 /-- For `n ≠ 0`, the distinct prime factors of `n𝒪_K` are the union of the prime factors of
 `p𝒪_K` over the rational prime divisors `p` of `n`. -/
 private theorem toFinset_normalizedFactors_span_natCast {n : ℕ} (hn : n ≠ 0) :
@@ -367,20 +373,14 @@ private theorem toFinset_normalizedFactors_span_natCast {n : ℕ} (hn : n ≠ 0)
       n.primeFactors.biUnion fun p =>
         (normalizedFactors (Ideal.span {(p : integralClosure ℤ K)})).toFinset := by
   ext P
-  simp only [Multiset.mem_toFinset, Finset.mem_biUnion]
-  rw [Ideal.mem_normalizedFactors_iff (span_natCast_ne_bot hn), Ideal.span_singleton_le_iff_mem]
+  rw [Finset.mem_biUnion, mem_toFinset_normalizedFactors_span_natCast hn]
   constructor
   · rintro ⟨hP, h⟩
     obtain ⟨p, hp, hpP⟩ := exists_mem_primeFactors_natCast_mem hP n hn h
-    refine ⟨p, hp, ?_⟩
-    rw [Ideal.mem_normalizedFactors_iff
-      (span_natCast_ne_bot (K := K) (Nat.prime_of_mem_primeFactors hp).ne_zero),
-      Ideal.span_singleton_le_iff_mem]
-    exact ⟨hP, hpP⟩
+    exact ⟨p, hp, (mem_toFinset_normalizedFactors_span_natCast
+      (Nat.pos_of_mem_primeFactors hp).ne').2 ⟨hP, hpP⟩⟩
   · rintro ⟨p, hp, hP⟩
-    rw [Ideal.mem_normalizedFactors_iff
-      (span_natCast_ne_bot (K := K) (Nat.prime_of_mem_primeFactors hp).ne_zero),
-      Ideal.span_singleton_le_iff_mem] at hP
+    rw [mem_toFinset_normalizedFactors_span_natCast (Nat.pos_of_mem_primeFactors hp).ne'] at hP
     refine ⟨hP.1, ?_⟩
     obtain ⟨m, rfl⟩ := Nat.dvd_of_mem_primeFactors hp
     rw [Nat.cast_mul]
@@ -396,10 +396,8 @@ private theorem pairwiseDisjoint_normalizedFactors (n : ℕ) :
   have hq' : q.Prime := Nat.prime_of_mem_primeFactors hq
   rw [Function.onFun, Finset.disjoint_left]
   intro P hPp hPq
-  rw [Multiset.mem_toFinset, Ideal.mem_normalizedFactors_iff (span_natCast_ne_bot hp'.ne_zero),
-    Ideal.span_singleton_le_iff_mem] at hPp
-  rw [Multiset.mem_toFinset, Ideal.mem_normalizedFactors_iff (span_natCast_ne_bot hq'.ne_zero),
-    Ideal.span_singleton_le_iff_mem] at hPq
+  rw [mem_toFinset_normalizedFactors_span_natCast hp'.ne_zero] at hPp
+  rw [mem_toFinset_normalizedFactors_span_natCast hq'.ne_zero] at hPq
   have hcop : IsCoprime (p : ℤ) (q : ℤ) :=
     Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hp' hq').mpr hpq)
   obtain ⟨u, v, huv⟩ := hcop.map (Int.castRingHom (integralClosure ℤ K))
