@@ -20,3 +20,8 @@ The statements below develop rost varieties.
 - [Cyclic Severi–Brauer norm varieties](severi-brauer-norm-variety.md)
 - [Rosts DN degree theorem](rost-dn-degree-theorem.md)
 - [The Severi–Brauer variety of a cyclic symbol](cyclic-symbol-severi-brauer-variety.md)
+
+## Further constructions and results
+
+- [Cyclic cover invariants](cyclic-cover-invariants/README.md)
+- [Finite geometric induction](finite-geometric-induction/README.md)

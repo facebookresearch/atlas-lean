@@ -43,3 +43,4 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 - [Prismatic and syntomic cohomology](prismatic-and-syntomic-cohomology/README.md)
 
 - [K-theory of schemes](algebraic-k-theory/README.md)
+- [Intersection theory](intersection-theory/README.md)

@@ -1,21 +1,21 @@
 # Stable noncommutative motives
 
-For a commutative ring R, define $\mathrm{SH}_{nc}(R)$ by the sphere-inversion
-stabilization of $\mathcal H_{nc}(R)$. It is equivalently $\mathrm{Sp}(\mathcal
-H_{nc}(R))$, and also the corresponding stable weakly excisive presentation after
-inverting the image of $\mathbb A^1/\mathbf G_m$.
+For a commutative ring R, define $\mathrm{SH}_{nc}(R)$ by the sphere-inversion stabilization of $\mathcal H_{nc}(R)$. It is equivalently $\mathrm{Sp}(\mathcal H_{nc}(R))$, and also the corresponding stable weakly excisive presentation after inverting the image of $\mathbb A^1/\mathbf G_m$.
 
 ## Construction
 
-After stabilization excision and weak excision agree. Use the P¹
-semiorthogonal-decomposition exact sequence to identify the appropriate suspended
-noncommutative sphere with the unit and obtain the stable equivalence. The earlier claim
-that H_nc itself is stable is explicitly corrected by the source.
+Pass first to the stable spectral excision presentation. The projective-line localization sequence gives a unit cofiber for one section. The infinity restriction and that section are sections of the same projection; the source cofiber-of-a-section lemma identifies their cofibers after stabilization. Thus the image of the motivic affine-line sphere is the unit. This proves the sphere-inversion/spectrum equivalence of BH15.11 and does not assert unstable H_nc stability.
 
 ## Depends on
 
 - [Noncommutative motivic spaces](noncommutative-motivic-space.md)
 
+## Proof depends on
+
+- [The projective-line perfect decomposition](noncommutative-unit-comparison/perfect-projective-line-semiorthogonal-decomposition.md)
+- [Noncommutative Nisnevich-local spectra](noncommutative-unit-comparison/noncommutative-nisnevich-spectra.md)
+
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), Lemma 15.11(1)–(2) and its proof; Remark 15.12.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Lemmas15.10–15.11 and Remark15.12, complete stabilized section/cofiber proof.
+- Robalo, Erratum to the 2014 thesis and the 2015 Advances article — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robalo15a.pdf), Description of the corrected stability error.

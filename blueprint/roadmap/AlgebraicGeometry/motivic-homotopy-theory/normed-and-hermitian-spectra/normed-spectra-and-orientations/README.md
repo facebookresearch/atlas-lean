@@ -27,3 +27,7 @@ The statements below develop normed spectra and orientations.
 - [The normed KGL spectrum](normed-kgl-spectrum.md)
 - [The normed MGL spectrum](normed-mgl-spectrum.md)
 - [Witt spectrum periodicity](kw-periodicity.md)
+
+## Further constructions and results
+
+- [Noncommutative unit comparison](noncommutative-unit-comparison/README.md)

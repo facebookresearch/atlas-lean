@@ -15,3 +15,5 @@ crossing $xy = t^e$, are here too.
 - [Resolution of singularities of quasi-projective varieties](resolution-of-singularities-of-quasi-projective-varieties.md)
 - [Functorial resolution of schemes of finite type in characteristic zero](functorial-resolution-of-schemes-of-finite-type.md)
 - [Resolution of the crossing xy = t^e](crossing-resolution-proper/README.md)
+
+## Further constructions and results
