@@ -56,6 +56,23 @@ private def driverRepeat : driver.Occurrence := some ⟨true, none⟩
 private theorem driver_sameCell : driver.SameCell driver.root driverRepeat :=
   ⟨⟨1, false⟩, rfl, rfl⟩
 
+-- The instance must synthesize for a variable tree, not only after reducing a particular tree.
+example (t : Game) : Nonempty (Fintype t.Occurrence) := ⟨inferInstance⟩
+
+-- The root and the later decision carry the same label but are distinct occurrences.
+example : ¬ driver.IsPerfectInformation := by
+  intro h
+  have heq := h driver.root driverRepeat driver_sameCell
+  cases heq
+
+-- The tail on its own has just one decision occurrence, even though it has two terminal histories.
+example : driverTail.IsPerfectInformation := by
+  rintro (_ | ⟨a, ⟨⟩⟩) (_ | ⟨b, ⟨⟩⟩) ⟨x, hx, hy⟩
+  · rfl
+  · cases hy
+  · cases hx
+  · cases hx
+
 -- The whole game cuts no cell and is a subgame.
 example : driver.NoCellCut driver.root := driver.noCellCut_root
 example : driver.IsSubgameRoot driver.root := driver.isSubgameRoot_root
