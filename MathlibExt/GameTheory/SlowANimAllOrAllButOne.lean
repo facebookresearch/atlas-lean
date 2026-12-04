@@ -9,11 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.SlowANim
-import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.SlowANimIsPPositionSetExtend
 import MathlibExt.GameTheory.SlowANimGeneralReduction
 import MathlibExt.GameTheory.SlowANimPlayableGraph
-import MathlibExt.GameTheory.SlowANimReducedOptions
+import all MathlibExt.GameTheory.SlowANimReducedOptions
 import MathlibExt.GameTheory.SlowANimReductionCap
 import all MathlibExt.GameTheory.SlowANimAllButOne
 
@@ -44,9 +43,9 @@ $n - 1$ stacks, whose P-positions Theorem 6 gives
 (`slowANimReduced_n_sub_one_isPPositionSet`), the added moves on all stacks, and the set $Q$ of
 the positions with $s = n - 2$ and $o = n$. For $n \ge 2$ both games have the same reduced
 positions and the same reductions, as their least move size is $n - 1$
-(`slowANimReduced_n_sub_one_n_iff`, `slowANimReduction_n_sub_one_n`). A move on all stacks from a
-reduced position that needs reduction has the same reduction as the move that omits a maximal
-stack, so it is a move of Slow $\{n - 1\}$-Nim in the playable graph.
+(`slowANimReduced_n_sub_one_n_iff`, `slowANimReduction_n_sub_one_n`). For $n \ge 2$, a move on
+all stacks from a reduced position that needs reduction has the same reduction as the move that
+omits a maximal stack, so it is a move of Slow $\{n - 1\}$-Nim in the playable graph.
 
 Supporting lemmas, public for reuse: `IsPPositionSet.preimage` (a set of P-positions pulled back
 along a surjection is one for the pulled-back moves), `slowANimReduction_eq_of_reduced_iff` (for
@@ -144,37 +143,22 @@ public theorem mem_slowANimMoves_n_sub_one_n_iff {n : ℕ} (hn : 1 ≤ n) {p q :
 
 namespace slowANimAllOrAllButOne
 
--- Playing on all `n` stacks, all nonempty, removes `n` tokens and changes every parity.
+-- Playing on all `n` stacks lowers each by one: with all of them nonempty, it removes `n` tokens
+-- and changes every parity (`lower_sum` and `lower_odds` of `SlowANimReducedOptions`).
+private theorem after_univ_eq {n : ℕ} (p : Fin n → ℕ) : slowANimAfter p Finset.univ = lower p := by
+  funext i
+  simp [slowANimAfter, lower]
+
 private theorem sum_after_univ {n : ℕ} {p : Fin n → ℕ} (hpos : ∀ i, 1 ≤ p i) :
     (∑ i, slowANimAfter p Finset.univ i) + n = ∑ i, p i := by
-  have h := sum_slowANimAfter_add_card p Finset.univ fun i _ => hpos i
-  rwa [Finset.card_univ, Fintype.card_fin] at h
+  rw [after_univ_eq]
+  exact lower_sum hpos
 
 private theorem oddCount_after_univ {n : ℕ} {p : Fin n → ℕ} (hpos : ∀ i, 1 ≤ p i) :
     (Finset.univ.filter fun i => Odd (slowANimAfter p Finset.univ i)).card =
       n - (Finset.univ.filter fun i => Odd (p i)).card := by
-  have hf : (Finset.univ.filter fun i => Odd (slowANimAfter p Finset.univ i)) =
-      Finset.univ.filter fun i => ¬ Odd (p i) := by
-    apply Finset.filter_congr
-    intro i _
-    have := hpos i
-    simp only [slowANimAfter, Finset.mem_univ, ite_true, Nat.odd_iff]
-    omega
-  have hc := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i => Odd (p i))
-  rw [Finset.card_univ, Fintype.card_fin] at hc
-  rw [hf]
-  omega
-
--- The residue modulo `B > 0` of `x` when that of `x + d` is `s`, for `d ≤ B`.
-private theorem residue_of_add {x d B s : ℕ} (hB : 0 < B) (hdB : d ≤ B) (h : (x + d) % B = s) :
-    (s < d → x % B = s + B - d) ∧ (d ≤ s → x % B = s - d) := by
-  have hr := Nat.mod_lt x hB
-  have hmod : (x % B + d) % B = s := by rw [Nat.mod_add_mod]; exact h
-  rcases Nat.lt_or_ge (x % B + d) B with hlt | hge
-  · rw [Nat.mod_eq_of_lt hlt] at hmod
-    constructor <;> intro <;> omega
-  · rw [Nat.mod_eq_sub_mod hge, Nat.mod_eq_of_lt (by omega)] at hmod
-    constructor <;> intro <;> omega
+  rw [after_univ_eq]
+  exact lower_odds hpos
 
 -- For `n ≥ 2`, the residue and the number of odd stacks after playing on all stacks.
 private theorem after_univ_facts {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ} (hpos : ∀ i, 1 ≤ p i)
@@ -183,11 +167,16 @@ private theorem after_univ_facts {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ} (h
     (hs' : (∑ i, slowANimAfter p Finset.univ i) % (2 * (n - 1)) = s')
     (ho' : (Finset.univ.filter fun i => Odd (slowANimAfter p Finset.univ i)).card = o') :
     (s < n → s' = s + n - 2) ∧ (n ≤ s → s' = s - n) ∧ o' = n - o := by
-  have h := residue_of_add (x := ∑ i, slowANimAfter p Finset.univ i) (d := n)
-    (B := 2 * (n - 1)) (s := s) (by omega) (by omega) (by rw [sum_after_univ hpos]; exact hs)
-  rw [hs'] at h
-  refine ⟨fun hlt => by rw [h.1 hlt]; omega, fun hle => h.2 hle, ?_⟩
-  rw [← ho', ← ho, oddCount_after_univ hpos]
+  have hloss : ((∑ i, slowANimAfter p Finset.univ i) + n) % (2 * (n - 1)) = s := by
+    rw [sum_after_univ hpos]
+    exact hs
+  have hslt : s < 2 * (n - 1) := hs ▸ Nat.mod_lt _ (by omega)
+  refine ⟨fun hlt => ?_, fun hle => ?_, ?_⟩
+  · rw [← hs']
+    exact residue_after_loss hloss (by omega) (Or.inr (by omega))
+  · rw [← hs']
+    exact residue_after_loss hloss (by omega) (Or.inl (by omega))
+  · rw [← ho', ← ho, oddCount_after_univ hpos]
 
 -- For `n ≥ 2` and a reduced position `p` of Slow {n - 1}-Nim with every stack nonempty, if the
 -- option played on all stacks is not reduced, then the total of `p` is `(n - 1) M`, where `M` is
@@ -220,8 +209,8 @@ private theorem total_of_not_reduced {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ
     omega
   omega
 
--- In that case, the reduction of the option played on all stacks is also the reduction of the
--- option that omits a maximal stack: both chop at `M - 2` (Lemmas 3 and 6).
+-- For `n ≥ 2` and such `p`, if the option played on all stacks is not reduced, then its reduction
+-- is also that of the option that omits a maximal stack: both chop at `M - 2` (Lemmas 3 and 6).
 private theorem reduction_of_not_reduced {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     (hp : SlowANimReduced {n - 1} p) (hpos : ∀ i, 1 ≤ p i)
     (hq : ¬ SlowANimReduced {n - 1} (slowANimAfter p Finset.univ)) :
@@ -428,19 +417,14 @@ private theorem after_univ_of_q {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     obtain ⟨j, -, hj⟩ :=
       Finset.exists_mem_eq_sup Finset.univ ⟨⟨0, by omega⟩, Finset.mem_univ _⟩ p
     have hlow := le_sum_of_pos hpos j
-    obtain ⟨k, hk⟩ : ∃ k, n - 1 = k := ⟨_, rfl⟩
-    rw [hk] at htot hs
-    rcases Nat.even_or_odd (Finset.univ.sup p) with ⟨m, hm⟩ | ⟨m, hm⟩
-    · have h0 : (∑ i, p i) % (2 * k) = 0 := by
-        rw [htot, hm, show k * (m + m) = 2 * k * m by ring]
-        exact Nat.mul_mod_right _ _
-      have hk1 : k = 1 := by omega
+    -- The residue of `(n - 1) M` is `0` or `n - 1`, by the parity of `M` (`total_residue`).
+    have hr := total_residue (k := n - 1) (M := Finset.univ.sup p) (t := 0) (by omega)
+    rw [Nat.add_zero, ← htot, hs] at hr
+    rcases hr with ⟨-, h0⟩ | ⟨-, h1⟩
+    · have hk1 : n - 1 = 1 := by omega
       rw [hk1, Nat.one_mul] at htot
       omega
-    · have h1 : (∑ i, p i) % (2 * k) = k := by
-        rw [htot, hm, show k * (2 * m + 1) = k + 2 * k * m by ring,
-          Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
-      omega
+    · omega
   refine ⟨hpos, hred, ?_⟩
   generalize hs' : (∑ i, slowANimAfter p Finset.univ i) % (2 * (n - 1)) = s'
   generalize ho' : (Finset.univ.filter fun i => Odd (slowANimAfter p Finset.univ i)).card = o'
