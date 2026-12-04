@@ -65,11 +65,12 @@ the baseline. The private counting arguments adapt those behind `IsForward.hasDe
   once in `c`, and `E(c) = 1 / u(c)` otherwise.
 * `expect_selectedCount_minimizerScheme` (Lemma 3 of the source): the expected number of
   positions that the random minimizer selects in `s` is `1 + E_0(s)`.
-* `energy_eq_of_not_hasRepeatedTmer`, `expect_selectedCount_of_forall_not_hasRepeatedTmer`,
-  `tendsto_expect_specificDensity_of_forall_not_hasRepeatedTmer`: a context with `w + 1`
-  distinct `k`-mers has the baseline energy `2 / (w + 1)`; when every context of `s` does, the
-  random minimizer selects `1 + 2m / (w + 1)` positions in expectation, and along strings of
-  growing length with that property its expected specific density tends to `2 / (w + 1)`.
+* `expect_selectedCount_of_forall_not_hasRepeatedTmer`,
+  `tendsto_expect_specificDensity_of_forall_not_hasRepeatedTmer`: when every context of `s` has
+  `w + 1` distinct `k`-mers, and so, by `expect_charged_of_not_hasRepeatedTmer`, the baseline
+  energy `2 / (w + 1)`, the random minimizer selects `1 + 2m / (w + 1)` positions in expectation,
+  and along strings of growing length with that property its expected specific density tends to
+  `2 / (w + 1)`.
 * `isEnergySaver_iff`, `isEnergySpender_iff`: a context is a saver exactly when its last `k`-mer
   is repeated and it has more than `(w + 1) / 2` distinct `k`-mers, and a spender exactly when
   its last `k`-mer occurs once and it has fewer than `w + 1` distinct `k`-mers, or its last
@@ -100,9 +101,7 @@ variable {α : Type*}
 
 /-- **Context of a string at a start.** For a string `s` of length `m + (w + k - 1)` and a start
 `i < m`, the context `c_i` is the substring `s[i..i+w+k)` of `w + k` characters, the map
-`j ↦ s (i + j)`. Its first window is the window `W_i` of `s` and its second window is `W_{i+1}`
-(`firstWindow_context`, `secondWindow_context`), and `s` has the `m` contexts
-`c_0, …, c_{m-1}`.
+`j ↦ s (i + j)`.
 
 Source: H. Zheng, C. Kingsford, G. Marçais, "Sequence-specific minimizers via polar sets",
 *Bioinformatics* 37 (Supplement 1) (2021) i187–i195, Section 2.2.3, Definition 4.
@@ -600,19 +599,6 @@ public theorem expect_selectedCount_minimizerScheme [Fintype α] [DecidableEq α
     Nat.cast_zero, initialEnergy, energy]
   rw [Finset.expect_sum_comm]
 
-/-- **Baseline energy.** For a finite alphabet `α`, `w ≥ 1` and a context `c` of `w + k`
-characters whose `w + 1` `k`-mers are distinct, the energy of `c` is the baseline
-`2 / (w + 1)`.
-
-Source: H. Zheng, C. Kingsford, G. Marçais, "Sequence-specific minimizers via polar sets",
-*Bioinformatics* 37 (Supplement 1) (2021) i187–i195, Section 2.2.3, after Lemma 4 (the
-baseline).
-https://doi.org/10.1093/bioinformatics/btab313 -/
-public theorem energy_eq_of_not_hasRepeatedTmer [Fintype α] [DecidableEq α] {w k : ℕ}
-    (hw : 0 < w) (c : Fin (w + k) → α) (hc : ¬ HasRepeatedTmer c k) :
-    energy hw c = 2 / ((w : ℝ) + 1) :=
-  expect_charged_of_not_hasRepeatedTmer hw c hc
-
 /-- **Selected positions at the baseline.** For a finite alphabet `α`, `w ≥ 1` and a string `s`
 of length `m + (w + k - 1)` in each of whose `m` contexts the `w + 1` `k`-mers are distinct, the
 random minimizer selects in expectation `1 + m · 2 / (w + 1)` distinct positions of `s`.
@@ -626,8 +612,9 @@ public theorem expect_selectedCount_of_forall_not_hasRepeatedTmer [Fintype α] [
     (hs : ∀ i (hi : i < m), ¬ HasRepeatedTmer (context s i hi) k) :
     𝔼 π : Equiv.Perm (Fin k → α), (selectedCount (minimizerScheme hw (randomOrder π)) s : ℝ) =
       1 + m * (2 / ((w : ℝ) + 1)) := by
-  rw [expect_selectedCount_minimizerScheme, initialEnergy,
-    Finset.sum_congr rfl (fun (i : Fin m) _ => energy_eq_of_not_hasRepeatedTmer hw _ (hs i.1 i.2)),
+  have hE : ∀ i : Fin m, energy hw (context s i i.2) = 2 / ((w : ℝ) + 1) :=
+    fun i => expect_charged_of_not_hasRepeatedTmer hw _ (hs i.1 i.2)
+  rw [expect_selectedCount_minimizerScheme, initialEnergy, Finset.sum_congr rfl (fun i _ => hE i),
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 /-- **Specific density at the baseline.** For a finite alphabet `α`, `w ≥ 1` and strings `S m`
