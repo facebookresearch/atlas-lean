@@ -431,6 +431,80 @@ class InTopic(unittest.TestCase):
                 self.assertEqual(batch.in_topic(page, "Algebra/groups", "Sylow theorems"), expected)
 
 
+class TopicFolder(unittest.TestCase):
+    def test_a_topic_s_named_folder_is_its_topic_folder(self) -> None:
+        field, title = "TheoryOfComputation/pseudorandomness-and-one-way-functions", \
+            "Inaccessible entropy and universal one-way hashing"
+        whole, cut = "inaccessible-entropy-and-universal-one-way-hashing", batch.wiki.slugify(title)
+        page = f"{field}/{whole}/enhanced-target-collision-resistance.md"
+        for check in (batch.in_topic, batch.in_topic_folder):
+            with self.subTest(check=check.__name__):
+                # Without the folder, the title's slug, as before; with it, that folder and no other.
+                self.assertFalse(check(page, field, title))
+                self.assertTrue(check(page, field, title, whole))
+                # The named folder is one folder, right in the field: a folder of its name in a part is another.
+                self.assertFalse(check(f"{field}/part-02/{whole}/x.md", field, title, whole))
+                self.assertFalse(check(f"{field}/{cut}/x.md", field, title, whole))
+                self.assertTrue(check(f"{field}/{cut}/x.md", field, title))
+        # A topic of one page sits right in the field, unless its placements name a folder: then it is in it too.
+        self.assertTrue(batch.in_topic(f"{field}/x.md", field, title))
+        self.assertFalse(batch.in_topic(f"{field}/x.md", field, title, whole))
+
+
+class FolderSurvives(unittest.TestCase):
+    def test_a_new_placement_names_its_topic_s_folder(self) -> None:
+        plan = batch.PlacementPlan(added=[batch.Placement("MathlibExt/New", "Field/f", "Topic", "#1", "named-folder"),
+                                          batch.Placement("MathlibExt/Other", "Field/f", "Short", "#2")])
+        self.assertEqual(plan.entries(),
+                         {"MathlibExt/New": {"to": "Field/f", "title": "Topic", "folder": "named-folder"},
+                          "MathlibExt/Other": {"to": "Field/f", "title": "Short"}})
+        text = ('{\n "schema": "atlas-wiki-taxonomy/v1",\n "subjects": {},\n "placements": {\n'
+                '  "MathlibExt/Old": {"to": "Field/f", "title": "Topic", "folder": "named-folder"}\n'
+                ' },\n "mathlib_exclusions": {}\n}\n')
+        edited = json.loads(batch.edit_placements(text, plan.entries(), ["MathlibExt/Old"]))
+        self.assertEqual(batch.wiki.topic_folders(edited["placements"]), {("Field/f", "Topic"): "named-folder"})
+
+
+class CarriedFolders(unittest.TestCase):
+    def test_a_live_placement_takes_over_the_folder_of_a_dropped_one(self) -> None:
+        topic = {"to": "Field/f", "title": "Topic"}
+        placements = {"MathlibExt/Gone": {**topic, "folder": "home"}, "MathlibExt/Stays": topic,
+                      "MathlibExt/Other": {"to": "Field/f", "title": "Other", "folder": "away"}}
+        carried = batch.carried_folders(placements, ["MathlibExt/Gone", "MathlibExt/Other"], {})
+        # The topic that keeps a placement keeps its folder on it; one with none left has no pages to move.
+        self.assertEqual([(key, entry) for key, entry, _ in carried],
+                         [("MathlibExt/Stays", {**topic, "folder": "home"})])
+        self.assertIn("now names the folder `home` of topic 'Topic'", carried[0][2])
+        # A surviving or added placement that names the folder is enough.
+        self.assertEqual(batch.carried_folders(placements, ["MathlibExt/Gone"],
+                                               {"MathlibExt/New": {**topic, "folder": "home"}}), [])
+        self.assertEqual(batch.carried_folders({**placements, "MathlibExt/Stays": {**topic, "folder": "home"}},
+                                               ["MathlibExt/Gone"], {}), [])
+        # The edit drops the gone placement for good and rewrites the live one: the gone module places nothing more.
+        plan = batch.PlacementPlan(dropped=["MathlibExt/Gone"],
+                                   carried={"MathlibExt/Stays": {**topic, "folder": "home"}})
+        text = ('{\n "schema": "atlas-wiki-taxonomy/v1",\n "subjects": {},\n "placements": {\n'
+                '  "MathlibExt/Gone": {"to": "Field/f", "title": "Topic", "folder": "home"},\n'
+                '  "MathlibExt/Stays": {"to": "Field/f", "title": "Topic"}\n'
+                ' },\n "mathlib_exclusions": {}\n}\n')
+        edited = json.loads(batch.edit_placements(text, *plan.edits()))["placements"]
+        self.assertEqual(edited, {"MathlibExt/Stays": {**topic, "folder": "home"}})
+
+
+class FolderChecks(unittest.TestCase):
+    def test_edited_placements_are_checked_with_the_subjects_before_any_write(self) -> None:
+        text = ('{\n "schema": "atlas-wiki-taxonomy/v1",\n "subjects": {"Algebra": {"fields": [{"slug": "groups", '
+                '"title": "Groups", "subfields": [{"slug": "sub", "title": "Sub"}]}]}},\n "placements": {\n'
+                '  "MathlibExt/B": {"to": "Algebra/groups", "title": "B"}\n },\n "mathlib_exclusions": {}\n}\n')
+        for spot in ({"to": "Algebra/groups", "title": "Topic", "folder": "sub"},
+                     {"to": "Algebra/groups", "title": "Groups", "folder": "elsewhere"}):
+            with self.subTest(spot=spot), self.assertRaises(SystemExit):
+                batch.edit_placements(text, {"MathlibExt/New": spot}, [])
+        fine = {"to": "Algebra/groups", "title": "Topic", "folder": "elsewhere"}
+        edited = json.loads(batch.edit_placements(text, {"MathlibExt/New": fine}, []))
+        self.assertEqual(edited["placements"]["MathlibExt/New"], fine)
+
+
 class Fields(unittest.TestCase):
     def test_fields_and_subfields(self) -> None:
         taxonomy = {"subjects": {"Algebra": {"fields": [{"slug": "groups", "subfields": [{"slug": "finite"}]},
@@ -1698,6 +1772,147 @@ class Batches(unittest.TestCase):
         self.assertEqual(sorted(self.git("diff", "--name-only", "HEAD^", "HEAD").splitlines()),
                          ["blueprint/links/Algebra.jsonl", "blueprint/roadmap/Algebra/groups/group-basics/README.md",
                           "blueprint/roadmap/Algebra/groups/group-basics/cosets.md", "scripts/wiki-sync.json"])
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_make_stops_on_a_folder_that_does_not_exist(self) -> None:
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics-home"
+        self.merge(1, lambda: (self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)),
+                               self.write(".gitignore",
+                                          "__pycache__/\nblueprint/roadmap/Algebra/groups/group-basics-home/\n")),
+                   "Graph: none\n")
+        # A folder page Git ignores is no folder page: make stops before it writes anything.
+        self.write("blueprint/roadmap/Algebra/groups/group-basics-home/README.md", "# Group basics\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("names the folder 'group-basics-home', which is no folder right in Algebra/groups",
+                      result.stdout + result.stderr)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        # The sync reads it so too, in the checkout: the page is on the disk, but Git does not track it.
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        with patch.object(sync.wiki, "ROOT", self.root), \
+                patch.object(sync.wiki, "ROADMAP", self.root / "blueprint/roadmap"):
+            self.assertEqual(len(sync.missing_named_folders(taxonomy)), 1)
+        # The folder the topic's pages are in already: make goes on, with nothing to sync.
+        taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics"
+        self.merge(2, lambda: self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)), "Graph: none\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Nothing to sync", result.stdout)
+        # A folder page a sparse checkout leaves out is none here either: make stops before it writes.
+        readme = "blueprint/roadmap/Algebra/groups/group-basics/README.md"
+        self.git("update-index", "--skip-worktree", readme)
+        (self.root / readme).unlink()
+        self.merge(3, self.cosets, "Graph: none\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("names the folder 'group-basics', which is no folder right in", result.stdout + result.stderr)
+        self.assertNotIn("Scoped to the changes", result.stdout)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.git("update-index", "--no-skip-worktree", readme)
+        self.git("checkout", "--", readme)
+        # With it, the batch writes the new page in the named folder, and verify agrees.
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/group-basics/cosets.md").is_file())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_card_is_no_folder_a_placement_names(self) -> None:
+        # The batch reads from Git at its head whether a named folder is a card, as the sync reads it on the disk.
+        self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
+        rows = (self.root / "blueprint/links/Algebra.jsonl").read_text()
+        card = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/editor-home/README.md"}],
+                "id": "af_" + "e" * 24, "extensions": {sync.OWN: {"card": {"main": "af_" + "1" * 24}}}}
+        self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+        head = self.commit("a card")
+        named = {("Algebra/groups", "Group basics"): "editor-home"}
+        with patch.object(batch.wiki, "ROOT", self.root):
+            self.assertIn("which is a card", batch.missing_folders(head, named)[0])
+            self.assertEqual(batch.missing_folders(head, {("Algebra/groups", "Group basics"): "group-basics"}), [])
+        # The rows are read as the sync reads them: over the links folder's defaults, which are no row, and with the
+        # subject as Autoform finds it, however its path is spelt.
+        defaults = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/README.md"}]}
+        self.write("blueprint/links/_defaults.json", json.dumps(defaults, indent=2) + "\n")
+        for uri in ("../roadmap/Algebra/groups/./editor-home/README.md",
+                    "../roadmap/Algebra/groups/editor%2Dhome/README.md"):
+            card["subject"][0]["uri"] = uri
+            self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+            head = self.commit(f"a card at {uri}")
+            with patch.object(batch.wiki, "ROOT", self.root):
+                self.assertIn("which is a card", batch.missing_folders(head, named)[0], uri)
+                self.assertEqual(batch.missing_folders(head, {("Algebra/groups", "Group basics"): "group-basics"}), [])
+        # A row that holds a line separator in a string, or spells its keys with escapes, is one row all the same.
+        card["subject"][0]["uri"] = "../roadmap/Algebra/groups/editor-home/README.md"
+        card["title"] = "Editor\u2028home"
+        written = json.dumps(card, ensure_ascii=False).replace('"card"', '"c\\u0061rd"')
+        self.write("blueprint/links/Algebra.jsonl", rows + written + "\n")
+        head = self.commit("a card spelt otherwise")
+        with patch.object(batch.wiki, "ROOT", self.root):
+            self.assertIn("which is a card", batch.missing_folders(head, named)[0])
+        # A card's own row says so: defaults that give every row a card make none of them one.
+        del card["extensions"]
+        card["label"] = "card"
+        defaults["extensions"] = {sync.OWN: {"card": {"main": "af_" + "1" * 24}}}
+        self.write("blueprint/links/_defaults.json", json.dumps(defaults) + "\n")
+        self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+        head = self.commit("no card")
+        with patch.object(batch.wiki, "ROOT", self.root):
+            self.assertEqual(batch.missing_folders(head, named), [])
+
+    def test_new_pages_of_a_topic_go_in_the_folder_its_placements_name(self) -> None:
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "editor-home"
+        groups = self.root / "blueprint/roadmap/Algebra/groups/README.md"
+
+        def name_the_folder() -> None:
+            self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
+            groups.write_text(groups.read_text() + "- [Editor home](editor-home/README.md)\n")
+            self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
+            self.write(".gitignore", "__pycache__/\n.scratch/\n")
+        named = self.merge(1, name_the_folder, "Graph: none\n")
+        lagrange = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        self.merge(2, lambda: (self.cosets(), lagrange.write_text(lagrange.read_text() + "\nA remark.\n")),
+                   "Graph: none\n")
+        # A pull request's check reads the named folder in its base's own tree, wherever the scratch folder is.
+        scratch = self.root / ".scratch"
+        scratch.mkdir()
+        command = [sys.executable, "scripts/sync_wiki.py", "declarations", "--check", "--base", named]
+        checks = [subprocess.run(command, cwd=self.root, capture_output=True, text=True,
+                                 env={**os.environ, "TMPDIR": str(where)}) for where in (scratch, self.root.parent)]
+        self.assertNotIn("names the folder 'editor-home'", checks[0].stdout + checks[0].stderr)
+        self.assertEqual(checks[0].returncode, checks[1].returncode, checks[0].stdout + checks[0].stderr)
+        # The module's first page stays where it is; its new one goes in the named folder.
+        result = self.tool("make", "--base", self.base, env={**os.environ, "TMPDIR": str(scratch)})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/editor-home/cosets.md").is_file())
+        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md").is_file())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_named_folder_keeps_the_module_folders_laid_out_in_it(self) -> None:
+        # A directory placed as a topic whose placements name an existing folder: each module's pages go in a folder
+        # of its own within it, as the full generation lays them out, not all right in it.
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/groups", "title": "Ring facts",
+                                                              "folder": "editor-home"}
+        groups = self.root / "blueprint/roadmap/Algebra/groups/README.md"
+
+        def name_the_folder() -> None:
+            self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Ring facts\n")
+            groups.write_text(groups.read_text() + "- [Ring facts](editor-home/README.md)\n")
+            self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
+        self.merge(1, name_the_folder, "Graph: none\n")
+        self.merge(2, lambda: (self.module("MathlibExt/Algebra/Rings/Units.lean", ["unit_one", "unit_mul"]),
+                               self.module("MathlibExt/Algebra/Rings/Ideals.lean", ["ideal_zero", "ideal_add"])),
+                   "Graph: new\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        home = self.root / "blueprint/roadmap/Algebra/groups/editor-home"
+        written = sorted(path.relative_to(home).as_posix() for path in home.rglob("*.md") if path.name != "README.md")
+        self.assertEqual(len(written), 4, written)
+        self.assertTrue(all("/" in path for path in written), written)
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
