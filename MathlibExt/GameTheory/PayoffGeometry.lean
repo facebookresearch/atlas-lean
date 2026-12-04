@@ -37,11 +37,12 @@ set). This file sets out the payoff geometry used by repeated-game arguments.
   choose independent mixed strategies (a product, not a correlated punishment), player `i`
   then best-responds, and the opponents minimise that best-response value. Player `i`'s own
   entry of the profile is ignored (`bestResponseValue_update`). The infimum is attained
-  (`exists_minmaxProfile`), and player `i` can always secure it with a pure action
-  (`exists_pure_le_minmaxPayoff`). `pureMinmaxPayoff` is the pure-opponent variant, which can
-  only be larger (`minmaxPayoff_le_pureMinmaxPayoff`), and `maxminPayoff` is the security level
-  that player `i` can guarantee by committing to a mixed strategy first, which can only be
-  smaller (`maxminPayoff_le_minmaxPayoff`).
+  (`exists_minmaxProfile`), and against every profile of the others player `i` has a pure action
+  securing it (`exists_minmaxPayoff_le_pureExpectedPayoff`, quantified `∀ σ, ∃ a`).
+  `pureMinmaxPayoff` is the pure-opponent variant, which can only be larger
+  (`minmaxPayoff_le_pureMinmaxPayoff`), and `maxminPayoff` is the security level that player `i`
+  can guarantee by committing to a mixed strategy first, which can only be smaller
+  (`maxminPayoff_le_minmaxPayoff`).
 * **Nash payoffs are individually rational.** Every mixed Nash equilibrium gives each player at
   least the minmax payoff (`minmaxPayoff_le_of_isMixedNash`), and likewise for pure Nash
   equilibria (`minmaxPayoff_le_payoff_of_isNash`). Weak and strict individual rationality
@@ -54,6 +55,15 @@ set). This file sets out the payoff geometry used by repeated-game arguments.
 
 ## References
 
+* D. Fudenberg and E. Maskin, *The folk theorem in repeated games with discounting or with
+  incomplete information*, Econometrica 54 (1986), 533–554, §2: p. 536 defines player `j`'s
+  minimax value `v_j*` as the minimum, over mixed strategies of the other players chosen
+  independently, of `j`'s best-response payoff, and notes that in any equilibrium `j`'s expected
+  payoff is at least `v_j*`; its footnote 8 notes that with three or more players a correlated
+  punishment can hold `j` lower, so max-min and min-max can differ, and rules correlated
+  punishments out. p. 537 takes the feasible set to be the convex hull of the pure payoff vectors
+  (players may use a public randomizing device) and calls the feasible payoffs that strictly
+  exceed the minimax point in every coordinate individually rational.
 * R. Gibbons, *Game Theory for Applied Economists*, Princeton University Press (1992), §2.3.B
   (feasible payoffs as convex combinations of the pure-strategy payoff vectors with real
   weights, and the Nash payoff `e` that Friedman's theorem requires to be strictly exceeded).
@@ -61,8 +71,8 @@ set). This file sets out the payoff geometry used by repeated-game arguments.
   §8.3 takes feasible payoff profiles with rational weights, and §8.5 defines the minmax payoff
   with deterministic punishments (`pureMinmaxPayoff` here), noting that letting the punishers
   mix, independently or with correlation, changes the set of enforceable payoff profiles. The
-  real weights and the minmax against independently mixing opponents used here are this file's
-  convention, not Osborne and Rubinstein's.
+  real weights and the minmax against independently mixing opponents used here follow Fudenberg
+  and Maskin and Gibbons, not Osborne and Rubinstein.
 -/
 
 @[expose] public section
@@ -234,10 +244,12 @@ theorem pureExpectedPayoff_le_bestResponseValue (G : StrategicGame ι A) (i : ι
     pureExpectedPayoff G.payoff σ i a ≤ G.bestResponseValue i σ :=
   le_sup' (fun b => pureExpectedPayoff G.payoff σ i b) (mem_univ a)
 
-/-- Some pure action attains the best-response value. -/
-theorem exists_pureExpectedPayoff_eq_bestResponseValue (G : StrategicGame ι A) (i : ι)
-    (σ : ∀ j, StdSimplex ℝ (A j)) :
-    ∃ a : A i, pureExpectedPayoff G.payoff σ i a = G.bestResponseValue i σ := by
+/-- **Pure best responses exist.** For every mixed profile `σ`, some pure action of player `i`
+(depending on `σ`) attains the best-response value against `σ₋ᵢ`. -/
+theorem exists_pureExpectedPayoff_eq_bestResponseValue (G : StrategicGame ι A) (i : ι) :
+    ∀ σ : ∀ j, StdSimplex ℝ (A j),
+      ∃ a : A i, pureExpectedPayoff G.payoff σ i a = G.bestResponseValue i σ := by
+  intro σ
   obtain ⟨a, -, ha⟩ := exists_mem_eq_sup' (univ_nonempty_iff.2 (G.strategy_nonempty i))
     fun b => pureExpectedPayoff G.payoff σ i b
   exact ⟨a, ha.symm⟩
@@ -315,11 +327,16 @@ theorem continuous_bestResponseValue (G : StrategicGame ι A) (i : ι) :
   refine Continuous.finset_sup'_apply _ fun a _ => ?_
   exact (continuous_expectedPayoff G.payoff i).comp (continuous_id.update i continuous_const)
 
-/-- **Mixed minmax payoff** of player `i`: the other players mix independently to minimise the
-best-response value of player `i`, `min_{σ₋ᵢ} max_{aᵢ} U_i(aᵢ, σ₋ᵢ)`. -/
+/-- **Mixed minmax payoff** of player `i`: the infimum, over profiles `σ` in which the other
+players mix independently, of player `i`'s best-response value,
+`min_{σ₋ᵢ} max_{aᵢ} U_i(aᵢ, σ₋ᵢ)`. The entry `σ i` does not matter (`bestResponseValue_update`)
+and the infimum is attained (`exists_minmaxProfile`). This is the minimax value `v_i*` of
+Fudenberg and Maskin (1986, §2, p. 536); it excludes correlated punishments. -/
 noncomputable def minmaxPayoff (G : StrategicGame ι A) (i : ι) : ℝ :=
   ⨅ σ : (∀ j, StdSimplex ℝ (A j)), G.bestResponseValue i σ
 
+/-- The best-response values of player `i` are bounded below (by the smallest table entry of
+`i`), so the infimum defining `minmaxPayoff` is a genuine greatest lower bound. -/
 theorem bddBelow_range_bestResponseValue (G : StrategicGame ι A) (i : ι) :
     BddBelow (Set.range (G.bestResponseValue i)) :=
   ⟨_, by rintro _ ⟨σ, rfl⟩; exact G.inf'_payoff_le_bestResponseValue i σ⟩
@@ -340,8 +357,9 @@ theorem le_minmaxPayoff (G : StrategicGame ι A) (i : ι) {c : ℝ}
   have := G.nonempty_mixedProfile
   le_ciInf h
 
-/-- **The minmax payoff is attained.** Some independent mixed profile of the other players holds
-player `i`'s best-response value down to the minmax payoff. -/
+/-- **The minmax payoff is attained.** There is a profile `σ` (of which only the independent mixed
+strategies of the other players matter) at which player `i`'s best-response value equals the
+minmax payoff. -/
 theorem exists_minmaxProfile (G : StrategicGame ι A) (i : ι) :
     ∃ σ : ∀ j, StdSimplex ℝ (A j), G.bestResponseValue i σ = G.minmaxPayoff i := by
   have hne : Nonempty (∀ j, StdSimplex ℝ (A j)) := G.nonempty_mixedProfile
@@ -350,31 +368,39 @@ theorem exists_minmaxProfile (G : StrategicGame ι A) (i : ι) :
   refine ⟨σ, le_antisymm (G.le_minmaxPayoff i fun τ => hσ (Set.mem_univ τ)) ?_⟩
   exact G.minmaxPayoff_le_bestResponseValue i σ
 
-/-- **Punishment.** The other players can choose independent mixed strategies against which
-no mixed strategy of player `i` earns more than the minmax payoff. -/
+/-- **Punishment** (`∃ σ, ∀ τ`). There is a single profile `σ` of independent mixed strategies
+of the other players such that every mixed strategy `τ` of player `i` earns at most the minmax
+payoff against it. -/
 theorem exists_forall_expectedPayoff_update_le_minmaxPayoff (G : StrategicGame ι A) (i : ι) :
     ∃ σ : ∀ j, StdSimplex ℝ (A j), ∀ τ : StdSimplex ℝ (A i),
       expectedPayoff G.payoff (Function.update σ i τ) i ≤ G.minmaxPayoff i := by
   obtain ⟨σ, hσ⟩ := G.exists_minmaxProfile i
   exact ⟨σ, fun τ => hσ ▸ G.expectedPayoff_update_le_bestResponseValue i σ τ⟩
 
-/-- **Minmax guarantee.** Against any independent mixed strategies of the other players,
-player `i` has a pure action that earns at least the minmax payoff (a pure best response does,
-by `exists_pureExpectedPayoff_eq_bestResponseValue`). -/
-theorem exists_pure_le_minmaxPayoff (G : StrategicGame ι A) (i : ι)
-    (σ : ∀ j, StdSimplex ℝ (A j)) :
-    ∃ a : A i, G.minmaxPayoff i ≤ pureExpectedPayoff G.payoff σ i a := by
+/-- **Minmax guarantee** (`∀ σ, ∃ a`). For every profile `σ` of independent mixed strategies of
+the other players there is a pure action `a` of player `i`, depending on `σ`, that earns at least
+the minmax payoff against it: a pure best response
+(`exists_pureExpectedPayoff_eq_bestResponseValue`) does. The order of the quantifiers cannot be
+swapped in general: in matching pennies no single pure action secures the minmax payoff `0`
+against every `σ`. -/
+theorem exists_minmaxPayoff_le_pureExpectedPayoff (G : StrategicGame ι A) (i : ι) :
+    ∀ σ : ∀ j, StdSimplex ℝ (A j),
+      ∃ a : A i, G.minmaxPayoff i ≤ pureExpectedPayoff G.payoff σ i a := by
+  intro σ
   obtain ⟨a, ha⟩ := G.exists_pureExpectedPayoff_eq_bestResponseValue i σ
   exact ⟨a, ha ▸ G.minmaxPayoff_le_bestResponseValue i σ⟩
 
 /-- **Nash payoffs are at least the minmax payoffs.** In a mixed Nash equilibrium of a finite
-game, every player's expected payoff is at least the player's mixed minmax payoff. -/
+game, every player's expected payoff is at least the player's mixed minmax payoff (the stage-game
+case of the bound noted by Fudenberg and Maskin, 1986, §2, p. 536). The reverse inequality fails
+in general. -/
 theorem minmaxPayoff_le_of_isMixedNash (G : StrategicGame ι A) {σ : ∀ j, StdSimplex ℝ (A j)}
     (hσ : IsMixedNash G.payoff σ) (i : ι) : G.minmaxPayoff i ≤ expectedPayoff G.payoff σ i :=
   (G.minmaxPayoff_le_bestResponseValue i σ).trans
     ((G.isMixedNash_iff_bestResponseValue_le σ).1 hσ i)
 
-/-- **Pure Nash payoffs are at least the minmax payoffs.** -/
+/-- **Pure Nash payoffs are at least the minmax payoffs.** At a pure Nash equilibrium `a`, each
+player's table payoff is at least the player's mixed minmax payoff. -/
 theorem minmaxPayoff_le_payoff_of_isNash (G : StrategicGame ι A) {a : ∀ j, A j}
     (ha : G.IsNash a) (i : ι) : G.minmaxPayoff i ≤ G.payoff i a := by
   refine (G.minmaxPayoff_le_bestResponseValue i fun j => StdSimplex.single (a j)).trans ?_
@@ -383,7 +409,11 @@ theorem minmaxPayoff_le_payoff_of_isNash (G : StrategicGame ι A) {a : ∀ j, A 
 
 /-! ### Pure minmax and maxmin conventions -/
 
-/-- **Pure minmax payoff** of player `i`: the other players choose a pure profile. -/
+/-- **Pure minmax payoff** of player `i`: `min_{a₋ᵢ} max_{aᵢ} u_i(aᵢ, a₋ᵢ)`, where the other
+players are restricted to pure actions (deterministic punishments). Player `i`'s own entry of
+the minimizing profile `a` is overwritten by `Function.update a i b` and so does not matter. This
+is the convention of Osborne and Rubinstein §8.5. It is never below the mixed minmax payoff
+(`minmaxPayoff_le_pureMinmaxPayoff`) and can be strictly above it, as in matching pennies. -/
 noncomputable def pureMinmaxPayoff (G : StrategicGame ι A) (i : ι) : ℝ :=
   (univ : Finset (∀ j, A j)).inf' (univ_nonempty_iff.2 (@Pi.instNonempty _ _ G.strategy_nonempty))
     fun a => (univ : Finset (A i)).sup' (univ_nonempty_iff.2 (G.strategy_nonempty i))
@@ -399,9 +429,11 @@ theorem minmaxPayoff_le_pureMinmaxPayoff (G : StrategicGame ι A) (i : ι) :
   rw [pureMinmaxPayoff, ha, ← bestResponseValue_single]
   exact G.minmaxPayoff_le_bestResponseValue i _
 
-/-- **Maxmin (security) payoff** of player `i`: the largest expected payoff player `i` can
-guarantee by committing to a mixed strategy before the others choose independent mixed
-strategies. -/
+/-- **Maxmin (security) payoff** of player `i`: `sup_τ inf_σ U_i(τ, σ₋ᵢ)`, the largest expected
+payoff player `i` can guarantee by committing to a mixed strategy `τ` before the others choose
+independent mixed strategies. It is at most the minmax payoff (`maxminPayoff_le_minmaxPayoff`);
+the two can differ when there are three or more players (Fudenberg and Maskin, 1986, p. 536,
+footnote 8). -/
 noncomputable def maxminPayoff (G : StrategicGame ι A) (i : ι) : ℝ :=
   ⨆ τ : StdSimplex ℝ (A i),
     ⨅ σ : (∀ j, StdSimplex ℝ (A j)), expectedPayoff G.payoff (Function.update σ i τ) i
@@ -434,10 +466,12 @@ def IsIndividuallyRational (G : StrategicGame ι A) (x : ι → ℝ) : Prop :=
   ∀ i, G.minmaxPayoff i ≤ x i
 
 /-- A payoff vector is strictly individually rational when it gives every player more than the
-mixed minmax payoff. -/
+mixed minmax payoff, as in Fudenberg and Maskin's individually rational set (1986, p. 537). -/
 def IsStrictlyIndividuallyRational (G : StrategicGame ι A) (x : ι → ℝ) : Prop :=
   ∀ i, G.minmaxPayoff i < x i
 
+/-- Strict individual rationality implies weak individual rationality; the converse fails, for
+example at a Nash payoff equal to the minmax payoff. -/
 theorem IsStrictlyIndividuallyRational.isIndividuallyRational {G : StrategicGame ι A}
     {x : ι → ℝ} (h : G.IsStrictlyIndividuallyRational x) : G.IsIndividuallyRational x :=
   fun i => (h i).le

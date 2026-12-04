@@ -298,6 +298,25 @@ theorem matchingPennies_minmaxPayoff_lt_pureMinmaxPayoff :
   rw [matchingPennies_minmaxPayoff, matchingPennies_pureMinmaxPayoff]
   norm_num
 
+/-- The minmax guarantee in matching pennies: against every `σ` some pure action earns at least
+`0`. -/
+example : ∀ σ : Fin 2 → StdSimplex ℝ Bool,
+    ∃ a : Bool, 0 ≤ pureExpectedPayoff matchingPennies.payoff σ 0 a := by
+  intro σ
+  obtain ⟨a, ha⟩ := matchingPennies.exists_minmaxPayoff_le_pureExpectedPayoff 0 σ
+  exact ⟨a, matchingPennies_minmaxPayoff ▸ ha⟩
+
+/-- **Swapped quantifiers fail.** No single pure action of player `0` secures the minmax payoff
+against every `σ`: the opponent's mismatching point mass holds it to `-1 < 0`. So the `∀ σ, ∃ a`
+order of `exists_minmaxPayoff_le_pureExpectedPayoff` cannot be strengthened to `∃ a, ∀ σ`. -/
+theorem matchingPennies_not_exists_forall_minmaxPayoff_le :
+    ¬ ∃ a : Bool, ∀ σ : Fin 2 → StdSimplex ℝ Bool,
+      matchingPennies.minmaxPayoff 0 ≤ pureExpectedPayoff matchingPennies.payoff σ 0 a := by
+  rintro ⟨a, ha⟩
+  have h := ha fun j => StdSimplex.single ((fun _ : Fin 2 => !a) j)
+  rw [pureExpectedPayoff_single, matchingPennies_minmaxPayoff] at h
+  cases a <;> simp [matchingPennies, Function.update] at h <;> norm_num at h
+
 /-! ### Minmax profiles, Nash payoffs and domination -/
 
 /-- Player 0 is paid when player 1 plays `true`; player 1 is paid for playing `true` and again
@@ -374,6 +393,11 @@ theorem generous_isNash : generous.IsNash generousNash := by
 theorem generous_minmax_lt_nash : generous.minmaxPayoff 0 < generous.payoff 0 generousNash := by
   rw [generous_minmaxPayoff_zero]
   simp [generous, generousNash]
+
+/-- **The reversed inequality fails.** Nash payoffs need not be at most the minmax payoffs. -/
+theorem not_forall_isNash_payoff_le_minmaxPayoff :
+    ¬ ∀ a : Fin 2 → Bool, generous.IsNash a → ∀ i, generous.payoff i a ≤ generous.minmaxPayoff i :=
+  fun h => absurd (h generousNash generous_isNash 0) (not_le.2 generous_minmax_lt_nash)
 
 /-- `(1/2, 3/2)` is feasible and strictly individually rational, but does not dominate the Nash
 payoff `(1, 1)` of `generousNash`. -/
