@@ -130,17 +130,6 @@ lemma trivial_act [J.HasSheafCompose (forget (ModuleCat.{w} R))] (U : Cᵒᵖ) (
 noncomputable def sectionEquiv (s : M ≅ M) (U : Cᵒᵖ) : M.obj.obj U ≃ₗ[R] M.obj.obj U :=
   (((sheafToPresheaf J _).mapIso s).app U).toLinearEquiv
 
--- `sectionEquiv s U` is `s` on sections over `U`.
-@[simp]
-lemma sectionEquiv_apply (s : M ≅ M) (U : Cᵒᵖ) (m : M.obj.obj U) :
-    sectionEquiv s U m = (s.hom.hom.app U).hom m := rfl
-
--- `sectionEquiv s` commutes with restriction.
-lemma sectionEquiv_naturality (s : M ≅ M) {U V : Cᵒᵖ} (f : U ⟶ V) (m : M.obj.obj U) :
-    sectionEquiv s V ((M.obj.map f).hom m) = (M.obj.map f).hom (sectionEquiv s U m) := by
-  simp only [sectionEquiv_apply]
-  exact congrArg (fun φ ↦ ModuleCat.Hom.hom φ m) (s.hom.hom.naturality f)
-
 /-- The **twist** `P^s` of an `M`-torsor `P` by an automorphism `s` of `M`: the same sheaf of sets,
 on which `m` acts as `p ↦ p · s(m)`. -/
 noncomputable def twist (T : SheafTorsor M) (s : M ≅ M) : SheafTorsor M where
@@ -148,7 +137,10 @@ noncomputable def twist (T : SheafTorsor M) (s : M ≅ M) : SheafTorsor M where
   act U p m := T.act U p (sectionEquiv s U m)
   act_zero U p := by simp only [map_zero, T.act_zero]
   act_add U p m m' := by simp only [map_add, T.act_add]
-  act_map f p m := by rw [T.act_map, sectionEquiv_naturality]
+  act_map f p m := by
+    rw [T.act_map]
+    congr 1
+    exact (NatTrans.naturality_apply s.hom.hom f m).symm
   bijective U p := (T.bijective U p).comp (sectionEquiv s U).bijective
   locallyNonempty := T.locallyNonempty
 

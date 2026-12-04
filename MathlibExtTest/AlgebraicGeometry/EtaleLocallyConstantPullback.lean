@@ -34,4 +34,13 @@ example (U : Y.Etaleᵒᵖ) (m : M) :
       (ULift.up (LocallyConstant.const _ m))) = ULift.up (LocallyConstant.const _ m) :=
   pushforwardSectionsEquiv_locallyConstantPushforwardIso_inv α M U _
 
+/-- `locallyConstantPushforwardIso` itself sends the constant function on the base change to the
+constant function. -/
+example (U : Y.Etaleᵒᵖ) (m : M) :
+    (((locallyConstantPushforwardIso α M).hom.hom.app U).hom
+      ((pushforwardSectionsEquiv α _ U).symm (ULift.up (LocallyConstant.const _ m)))).down =
+      LocallyConstant.const _ m := by
+  rw [locallyConstantPushforwardIso_hom_app]
+  rfl
+
 end EtaleLocallyConstantPullbackTest

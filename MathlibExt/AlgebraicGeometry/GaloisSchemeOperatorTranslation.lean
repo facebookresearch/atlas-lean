@@ -76,27 +76,20 @@ def galoisSchemeOperatorOver :
     ((galoisSchemeOperator_snd_assoc A.model K σ (fieldMap k K)).trans
       (congrArg (sndA ≫ ·) (specσ_comp_fieldMap K σ)))
 
--- The `A`-component of a morphism `x` to `A_K` is the left of its transpose.
-lemma transpose_left {U : Over (Spec (.of K))} (x : U ⟶ AK) :
-    (((Over.mapPullbackAdj (fieldMap k K)).homEquiv U A.model).symm x).left = x.left ≫ fstA :=
-  Over.mapPullbackAdj_homEquiv_symm_apply_left _ x
-
 -- `α` fixes the transpose of the identity.
 lemma transpose_one : galoisSchemeOperatorOver K A σ ≫ eAs (𝟙 AK) = eAs (𝟙 AK) :=
   Over.OverMorphism.ext <| (congrArg (galoisSchemeOperator A.model K σ ≫ ·)
-    ((transpose_left K A (𝟙 AK)).trans (Category.id_comp _))).trans
+    ((Over.mapPullbackAdj_homEquiv_symm_apply_left (fieldMap k K) (𝟙 AK)).trans
+      (Category.id_comp _))).trans
     ((galoisSchemeOperator_fst A.model K σ).trans
-      ((transpose_left K A (𝟙 AK)).trans (Category.id_comp _)).symm)
+      ((Over.mapPullbackAdj_homEquiv_symm_apply_left (fieldMap k K) (𝟙 AK)).trans
+        (Category.id_comp _)).symm)
 
 -- The transpose of the constant map with value a point `c`.
 lemma transpose_toUnit_left (c : 𝟙_ (Over (Spec (.of K))) ⟶ AK) :
     (eAs (toUnit AK ≫ c)).left = sndA ≫ c.left ≫ fstA :=
-  (transpose_left K A (toUnit AK ≫ c)).trans (Category.assoc _ _ _)
-
--- The `A`-component of `σb`.
-lemma galoisConjugatePoint_left_fst (b : 𝟙_ (Over (Spec (.of K))) ⟶ AK) :
-    (galoisConjugatePoint K A σ b).left ≫ fstA = specσ ≫ b.left ≫ fstA :=
-  pullback.lift_fst _ _ _
+  (Over.mapPullbackAdj_homEquiv_symm_apply_left (fieldMap k K) (toUnit AK ≫ c)).trans
+    (Category.assoc _ _ _)
 
 -- `α` takes the transpose of the constant map `b` to that of `σb`.
 lemma transpose_toUnit_conj (b : 𝟙_ (Over (Spec (.of K))) ⟶ AK) :
@@ -105,20 +98,16 @@ lemma transpose_toUnit_conj (b : 𝟙_ (Over (Spec (.of K))) ⟶ AK) :
   apply Over.OverMorphism.ext
   have e2 := transpose_toUnit_left K A b
   have e3 := galoisSchemeOperator_snd_assoc A.model K σ (b.left ≫ fstA)
-  have e4 := galoisConjugatePoint_left_fst K A σ b
+  have e4 : (galoisConjugatePoint K A σ b).left ≫ fstA = specσ ≫ b.left ≫ fstA :=
+    pullback.lift_fst _ _ _
   have e5 := transpose_toUnit_left K A (galoisConjugatePoint K A σ b)
   exact ((congrArg (galoisSchemeOperator A.model K σ ≫ ·) e2).trans e3).trans
     ((congrArg (sndA ≫ ·) e4.symm).trans e5.symm)
 
--- A translation is the product of the identity and a constant map.
-lemma mulRight_hom_eq (c : 𝟙_ (Over (Spec (.of K))) ⟶ AK) :
-    (GrpObj.mulRight c).hom = 𝟙 AK * (toUnit AK ≫ c) :=
-  (GrpObj.mulRight_hom c).trans (Hom.mul_def _ _).symm
-
 -- The transpose of a translation is a product of transposes.
 lemma transpose_mulRight_eq (c : 𝟙_ (Over (Spec (.of K))) ⟶ AK) :
     eAs (GrpObj.mulRight c).hom = eAs (𝟙 AK) * eAs (toUnit AK ≫ c) :=
-  (congrArg (fun t => eAs t) (mulRight_hom_eq K A c)).trans
+  (congrArg (fun t => eAs t) ((GrpObj.mulRight_hom c).trans (Hom.mul_def _ _).symm)).trans
     ((Over.mapPullbackAdj (fieldMap k K)).homEquiv_symm_mul _ _)
 
 -- The transposes of `t_{σb}` and of `t_b` differ by `α`.
@@ -140,9 +129,10 @@ theorem galoisSchemeOperator_comm_mulRight (b : 𝟙_ (Over (Spec (.of K))) ⟶ 
   apply pullback.hom_ext
   · exact (Category.assoc _ _ _).trans
       ((congrArg (_ ≫ ·) (galoisSchemeOperator_fst A.model K σ)).trans
-      ((transpose_left K A _).symm.trans
+      ((Over.mapPullbackAdj_homEquiv_symm_apply_left (fieldMap k K) _).symm.trans
       ((congrArg Over.Hom.left (transpose_mulRight K A σ b)).trans
-      ((congrArg (galoisSchemeOperator A.model K σ ≫ ·) (transpose_left K A _)).trans
+      ((congrArg (galoisSchemeOperator A.model K σ ≫ ·)
+        (Over.mapPullbackAdj_homEquiv_symm_apply_left (fieldMap k K) _)).trans
       (Category.assoc _ _ _).symm))))
   · exact (Category.assoc _ _ _).trans
       ((congrArg (_ ≫ ·) (galoisSchemeOperator_snd A.model K σ)).trans
