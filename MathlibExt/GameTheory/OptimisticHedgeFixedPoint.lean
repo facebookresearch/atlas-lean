@@ -28,9 +28,11 @@ with `w_{-1} = w_0`. Its duality gap is `DG(p, q) = max_j (Aᵀ p)_j - min_i (A 
 
 This file proves a fixed-point fact, not a convergence rate: a profile of mixed strategies at
 which both payoff vectors are constant (an equalizing, hence Nash, profile) is fixed by OMWU for
-every step size, so its duality gap is `0` at every time; conversely an interior profile fixed
-by one step with `η ≠ 0` is equalizing. Matching pennies at the uniform profile is the instance;
-non-uniform starts in the same game move at the first step and have positive gap.
+every step size, so its duality gap is `0` at every time; conversely an interior profile that one
+step from `(w, w)` (current and previous profile both `w`) with `η ≠ 0` returns unchanged is
+equalizing. Matching pennies at the uniform profile is the instance. Some non-uniform starts in
+the same game move at the first step, and the start `(uniform, (2/3, 1/3))` has gap `1 / 3`
+(pure starts, by contrast, stay put: multiplicative updates preserve supports).
 
 ## Main results
 
@@ -38,8 +40,9 @@ non-uniform starts in the same game move at the first step and have positive gap
   duality gap `0` at every time.
 * `omwu_one`, `omwu_succ_succ`: the optimistic recursion with `w_{-1} = w_0`.
 * `dualityGap_nonneg`: the duality gap of mixed strategies is nonnegative.
-* `equalizing_of_omwuStep_eq`, `dualityGap_eq_zero_of_omwuStep_eq`: interior one-step fixed
-  points are equalizing, with duality gap `0`.
+* `Equalizing.deviation_eq`: equalizing profiles are Nash equilibria.
+* `equalizing_of_omwuStep_eq`, `dualityGap_eq_zero_of_omwuStep_eq`: an interior profile fixed by
+  one step from `(w, w)` is equalizing, with duality gap `0`.
 * `Examples.pennies_uniform`: matching pennies from the uniform profile, all times, all step
   sizes.
 * `Examples.pennies_moves_row`, `Examples.pennies_moves_col`,
@@ -134,8 +137,8 @@ theorem expWeight_const {d : ℕ} {p g : Fin d → ℝ} (hp : ∑ i, p i = 1) {c
   rw [expWeight, hs, hg i, mul_div_cancel_right₀ _ (exp_pos c).ne']
 
 /-- A profile of mixed strategies is **equalizing** when the row loss vector `A q` and the column
-payoff vector `Aᵀ p` are both constant. Such a profile is a Nash equilibrium: every pure deviation
-of either player earns the same. -/
+payoff vector `Aᵀ p` are both constant. Such a profile is a Nash equilibrium: no unilateral
+deviation changes either player's expected payoff (`Equalizing.deviation_eq`). -/
 def Equalizing (A : Fin m → Fin n → ℝ) (w : (Fin m → ℝ) × (Fin n → ℝ)) : Prop :=
   (∀ i, 0 ≤ w.1 i) ∧ (∀ j, 0 ≤ w.2 j) ∧ (∑ i, w.1 i = 1) ∧ (∑ j, w.2 j = 1) ∧
     (∃ v, ∀ i, rowLoss A w.2 i = v) ∧ (∃ v, ∀ j, colGain A w.1 j = v)
@@ -156,6 +159,17 @@ theorem omwu_of_equalizing {A : Fin m → Fin n → ℝ} {w : (Fin m → ℝ) ×
     | zero => rfl
     | succ t ih => simp only [omwuPairs, ih, omwuStep_of_equalizing hw η]
   simp [omwu, this]
+
+/-- **Equalizing profiles are Nash equilibria**: against an equalizing `(p, q)`, every mixed
+deviation `p'` of the row player and every mixed deviation `q'` of the column player gives the
+same expected payoff `pᵀ A q`. -/
+theorem Equalizing.deviation_eq {A : Fin m → Fin n → ℝ} {w : (Fin m → ℝ) × (Fin n → ℝ)}
+    (hw : Equalizing A w) {p' : Fin m → ℝ} {q' : Fin n → ℝ} (hp' : ∑ i, p' i = 1)
+    (hq' : ∑ j, q' j = 1) :
+    ∑ i, p' i * rowLoss A w.2 i = ∑ i, w.1 i * rowLoss A w.2 i ∧
+      ∑ j, q' j * colGain A w.1 j = ∑ j, w.2 j * colGain A w.1 j := by
+  obtain ⟨-, -, hp, hq, ⟨v, hv⟩, ⟨v', hv'⟩⟩ := hw
+  simp only [hv, hv', ← sum_mul, hp, hq, hp', hq', and_self]
 
 /-- At an equalizing profile the two constant values agree and the duality gap is `0`. -/
 theorem dualityGap_of_equalizing [NeZero m] [NeZero n] {A : Fin m → Fin n → ℝ}
