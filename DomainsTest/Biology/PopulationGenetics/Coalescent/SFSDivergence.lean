@@ -19,6 +19,7 @@ public section
 open Finset MeasureTheory
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open VariableSFS KingmanBlockCounting
+open Domains.Biology.PopulationGenetics.Coalescent.SFSClassLength
 open Domains.Biology.PopulationGenetics.Coalescent.SFSDivergence
 
 namespace DomainsTest.Biology.PopulationGenetics.Coalescent.SFSDivergence

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.SFSDivergence
+import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
 import MathlibExt.InformationTheory.FiniteEntropy
 
 /-! # Direction and reference length for two nonconstant three-leaf laws
@@ -23,6 +24,8 @@ public noncomputable section
 open Finset MeasureTheory InformationTheory
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open VariableSFS KingmanBlockCounting
+open Domains.Biology.PopulationGenetics.Coalescent.SFSClassLength
+open Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra (admissible_sizeFn)
 open Domains.Biology.PopulationGenetics.Coalescent.SFSDivergence
 
 namespace DomainsTest.Biology.PopulationGenetics.Coalescent.SFSDivergenceDirection
@@ -52,7 +55,7 @@ local notation "ζ" => PiecewiseHistory.sizeFn (model true)
 
 private theorem clock (b : Bool) : cumRate (model b).sizeFn (family.start 1) = Real.log 2 := by
   simpa [model, family, BottleneckFamily.duration, BottleneckFamily.epsilon, cumRate] using
-    family.bottleneckClock (fun _ => b)
+    family.cumRate_start_eq_add_duration_div (fun _ => b)
 
 private theorem waits (b : Bool) (m : ℕ) (hm : 2 ≤ m) :
     (m.choose 2 : ℝ) * firstCoalMean (model b).sizeFn m = 1 +
@@ -120,7 +123,7 @@ private theorem lengths (b : Bool) :
       (firstCoalMean (model b).sizeFn 2 + firstCoalMean (model b).sizeFn 3) ∧
     classLength (model b).sizeFn 3 2 = 3 / 2 *
       (firstCoalMean (model b).sizeFn 2 - firstCoalMean (model b).sizeFn 3) := by
-  obtain ⟨h3, h2⟩ := three_epochs (piecewise_admissible (model b) (by decide))
+  obtain ⟨h3, h2⟩ := three_epochs (admissible_sizeFn (model b) (by decide))
   constructor <;> rw [classLength, variableSFS, show (Icc 2 3 : Finset ℕ) = {2, 3} by decide,
     sum_pair (by decide), h2, h3] <;> norm_num [sfsKernel, Nat.choose]
   ring
