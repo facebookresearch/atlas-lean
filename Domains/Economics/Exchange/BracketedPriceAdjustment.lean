@@ -61,12 +61,12 @@ The root itself comes from `MetaMathlibExt.bisection_approximate_root_with_rate`
   signs imply the aggregate ones by summing over the finite, nonempty set of consumers.
 
 This is a scalar sign-bracketing method for two goods. It is not a multi-good tâtonnement
-theorem: nothing here says that a price process `p ↦ p + h · z(p)` converges. Theorem 6.10 of
-Codenotti and Varadarajan (Algorithmic Game Theory, Chapter 6), a discrete, oracle-based,
-polynomial-time guarantee for computing a weak approximate equilibrium, is neither used nor
-claimed. The bisection only queries the sign of `Z₁`, a sign oracle in the sense of Boyd and
-Vandenberghe's bisection for quasiconvex problems (§4.2.5, Algorithm 4.1); no feasibility oracle
-or monotonicity of `Z₁` is used, and the limit need not be the only equilibrium price.
+theorem: nothing here says that a price process `p ↦ p + h · z(p)` converges. For WGS markets,
+Theorem 6.10 of Codenotti and Varadarajan (Algorithmic Game Theory, Chapter 6) gives a discrete
+oracle-based polynomial-time algorithm whose output sequence contains a weak approximate
+equilibrium price. Here bisection queries only the sign of `Z₁`; Boyd and Vandenberghe's
+Algorithm 4.1 (§4.2.5) uses a feasibility oracle instead. No monotonicity of `Z₁` is required,
+and different bisection runs may converge to different equilibrium prices.
 
 ## References
 
@@ -324,8 +324,8 @@ are needed and budget exhaustion is a hypothesis.
 
 These hypotheses imply those of `bisection_isWalrasianEquilibrium_with_rate` on `[q₀, q₁]`:
 continuity of each selection gives continuity of aggregate excess demand, strict signs give the
-weak ones, and the conditions at all positive prices restrict to the interval. The equilibrium is
-the limit of any bisection run on that interval. -/
+weak ones, and the conditions at all positive prices restrict to the interval. Each bisection
+run on that interval converges to an equilibrium; its limit may depend on the run. -/
 theorem exists_isWalrasianEquilibrium_of_two_good_sign_change [Fintype I]
     (E : ExchangeEconomy I (Fin 2))
     (x : ℝ → I → Fin 2 → ℝ)
@@ -431,9 +431,9 @@ theorem locallyNonsatiated_of_lt_of_forall_lt {L : Type*} [Fintype L] {u : (L �
 /-- **Two-good existence, source form (Osborne–Rubinstein, Proposition 10.2).** Let `E` be a
 two-good preference-form exchange economy with finitely many consumers, at least one, each with a
 utility locally nonsatiated on the nonnegative orthant, and let `x q i` be a selection of
-utility-maximizing bundles at endowment wealth for every relative price `q > 0` (when demand is
-single-valued, as in the source, this is the demand function) whose demand for good 1 is
-continuous in `q` on the positive reals; continuity of the demand for good 2 is not assumed. If
+utility-maximizing bundles at endowment wealth for every relative price `q > 0`. Only the selected
+quantity of good 1 must be continuous in `q` on the positive reals. Demand need not be unique,
+and continuity of the selected quantity of good 2 is not assumed. If
 at common relative prices `0 < q₀ < q₁` *every* consumer's excess demand for good 1 is strictly
 positive at `q₀` and strictly negative at `q₁`, then some `c` with `q₀ < c < q₁` makes
 `((c, 1), x c)` a Walrasian equilibrium in which both goods clear, and so does `(t • (c, 1), x c)`
