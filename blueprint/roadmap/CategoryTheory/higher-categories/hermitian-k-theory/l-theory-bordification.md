@@ -15,6 +15,7 @@ spectrum.
 - [The L-theory spectrum of a Poincare category](l-theory-spectrum.md)
 - [Metabolic Poincare categories](metabolic-poincare-category.md)
 - [Bordification of an additive hermitian invariant](hermitian-additive-bordification.md)
+- [Additive and Verdier-localising hermitian invariants](poincare-category-constructions/additive-hermitian-invariant.md)
 
 ## Proof depends on
 

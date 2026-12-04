@@ -12,11 +12,13 @@ theorem to identify the two maps and their fiber.
 
 - [The Grothendieck-Witt spectrum of a Poincare category](grothendieck-witt-spectrum.md)
 - [Connective K-theory of a small stable infinity-category](../algebraic-k-theory/stable-categorical-k-theory/categorical-k-invariants/connective-k-theory-of-stable-categories.md)
+- [Shifting a Poincaré structure](duality-and-forms/shifted-poincare-structure.md)
 
 ## Proof depends on
 
 - [Grothendieck–Witt of hyperbolic and metabolic categories](hyperbolic-metabolic-gw-comparison.md)
 - [Additivity of the Grothendieck–Witt spectrum](grothendieck-witt-additivity.md)
+- [The split metabolic Poincaré–Verdier sequence](duality-and-forms/metabolic-split-poincare-verdier-sequence.md)
 
 ## Sources
 

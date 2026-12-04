@@ -18,6 +18,8 @@ For Q1 spans [X←W→Y], use p(span)=fib(W→X) and i(T)=[0←T→T]. Their hyp
 ## Proof depends on
 
 - [Additivity of the Grothendieck–Witt spectrum](grothendieck-witt-additivity.md)
+- [The split metabolic Poincaré–Verdier sequence](duality-and-forms/metabolic-split-poincare-verdier-sequence.md)
+- [Group-like additive hermitian invariants](poincare-category-constructions/group-like-additive-hermitian-invariant.md)
 
 ## Sources
 

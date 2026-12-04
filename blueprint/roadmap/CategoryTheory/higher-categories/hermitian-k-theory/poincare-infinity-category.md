@@ -14,6 +14,14 @@ perfectness condition is the source's nondegeneracy requirement.
 
 - [Stable Infinity Category](../../../Topology/not-yet-classified/stable-infinity-category-models/stable-infinity-category.md)
 - [The mapping spectrum of a stable ∞-category](../stable-infinity-categories/mapping-spectrum.md)
+- [Reduced quadratic functors on a stable category](quadratic-structures/reduced-quadratic-functor.md)
+- [Symmetric bilinear spectrum-valued functors](quadratic-structures/symmetric-bilinear-functor.md)
+- [Perfect symmetric bilinear functors](duality-and-forms/perfect-symmetric-bilinear-functor.md)
+- [Coherent perfect dualities on stable infinity-categories](duality-and-forms/coherent-perfect-stable-duality.md)
+
+## Proof depends on
+
+- [Perfect bilinear structures and coherent dualities](duality-and-forms/perfect-bilinear-coherent-duality-equivalence.md)
 
 ## Sources
 

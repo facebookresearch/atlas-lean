@@ -13,10 +13,12 @@ bordism-invariant G are contractible, giving the universal factorization.
 
 - [Bordification of an additive hermitian invariant](hermitian-additive-bordification.md)
 - [Metabolic Poincare categories](metabolic-poincare-category.md)
+- [Additive and Verdier-localising hermitian invariants](poincare-category-constructions/additive-hermitian-invariant.md)
 
 ## Proof depends on
 
 - [Hyperbolic and forgetful maps](hyperbolic-forgetful-maps.md)
+- [The metabolic projection of a hyperbolic category splits](duality-and-forms/metabolic-hyperbolic-split-projection.md)
 
 ## Sources
 

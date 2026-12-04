@@ -13,6 +13,11 @@ restriction supplies the operators.
 ## Depends on
 
 - [Poincare infinity-categories](poincare-infinity-category.md)
+- [Cotensoring a hermitian category](hermitian-diagrams-and-cobordism/hermitian-cotensor.md)
+
+## Proof depends on
+
+- [Limits and colimits of quadratic functors](quadratic-structures/quadratic-functor-category-stability.md)
 
 ## Sources
 
