@@ -1,0 +1,23 @@
+# Finite Teichmuller–Verschiebung expansion
+
+For a prime p, r≥0, a commutative ring A and x∈W_p(A), $rho_r(x)=sum_{j=0}^{r−1}rho_r(V^j([a_j]))$, where a_j is coordinate j of x.
+
+## Proof sketch
+
+In universal rational polynomial coefficients, the ghost components of the sum are the first r Witt polynomials of x, so triangular ghost equations identify the first r coordinates. These are integral polynomial identities; inject the integer polynomial ring into the rational one and evaluate at the coefficients in A.
+
+## Depends on
+
+- [The additive Witt Verschiebung](witt-verschiebung-additive-map.md)
+- [The multiplicative Teichmuller lift](witt-teichmuller-multiplicative-lift.md)
+- [The first-n-coordinate Witt ring homomorphism](witt-truncation-ring-homomorphism.md)
+
+## Proof depends on
+
+- [The Witt ghost homomorphism](witt-ghost-ring-homomorphism.md)
+- [The Witt homomorphism induced by a ring homomorphism](witt-vector-ring-homomorphism.md)
+
+## Sources
+
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Verschiebung.lean), Ghost shift39–67; Illusie preliminary0 formula1.1.10, p506.
+- Illusie, Complexe de de Rham-Witt et cohomologie cristalline, Annales scientifiques de l’E.N.S. 12 (1979), 501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary chapter0, section1.1 (1.1.5–1.1.10) and section1.3; I.Proposition1.6 and Lemma1.7, pp545–546.
