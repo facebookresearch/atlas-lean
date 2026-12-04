@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Source credits for augmented strict projective comparisons, their relative endpoint homotopy category, canonical augmentation-fixed comparison class, and genuine nonsplit/positive-kernel clients.",
+  "description": "Source credits for augmented strict projective comparisons, relative endpoint homotopy classes, additive functor transport, and actual nonsplit/positive-kernel/universe-lift clients.",
   "mathlib": {
     "repository": "https://github.com/leanprover-community/mathlib4",
     "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -97,8 +97,14 @@
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/ChainComplex/StrictProjectiveShortComplexComparisonTests.lean",
-      "published_sha256": "862e6d34d7f2aa6a75ef6d881b0e243f0ed68313c07d2c32ae2f540d173dc54b",
+      "published_sha256": "4076c65381ad048e4f7064433e7e695b12e0e4799a897acd42b164a13a44c095",
       "classification": "authored concrete strict/relative comparison client; adapted augmentation QI portions retain the authentic Mathlib notice",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/EndpointHomotopyFunctor.lean",
+      "published_sha256": "9798fbf19fbe3f080f4cdc02fed152afc14c3f8f29f7eb28ab0ca20ad0d29df8",
+      "classification": "authored relative quotient functor and actual augmentation-class transport using native Mathlib APIs",
       "has_imported_legacy_origin_row": false
     }
   ],

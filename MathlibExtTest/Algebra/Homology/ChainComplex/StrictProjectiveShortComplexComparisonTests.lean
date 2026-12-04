@@ -19,6 +19,8 @@ module
 import MathlibExt.Algebra.Homology.ChainComplex.ProjectiveShortComplexComparison
 import MathlibExt.Algebra.Homology.ChainComplex.ProjectiveRelativeComparisonHomotopy
 import MathlibExt.Algebra.Homology.ChainComplex.ProjectiveEndpointComparisonClass
+import MathlibExt.Algebra.Homology.ShortComplex.EndpointHomotopyFunctor
+import Mathlib.Algebra.Category.ModuleCat.Ulift
 import Mathlib.Algebra.Homology.HomologicalComplexBiprod
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
 import Mathlib.Algebra.Category.ModuleCat.Projective
@@ -840,5 +842,151 @@ example : upperComparison.τ₂ ≠ lowerComparison.τ₂ ∧
     rfl
   · rw [lowerComparison_zero_reader]
     rfl
+
+-- The actual source and target universes differ. The functor and raw target
+-- units are fixed before forming any mapped representative or comparison class.
+private abbrev LiftedC := ModuleCat.{1} ℤ
+private abbrev universeLift : C ⥤ LiftedC := ModuleCat.uliftFunctor.{1, 0, 0} ℤ
+private abbrev liftComplex := universeLift.mapHomologicalComplex (ComplexShape.down ℕ)
+private abbrev liftedRow := S.map liftComplex
+private def liftedRawLeft : liftedRow.X₂.X 0 := ULift.up rawLeft
+private def liftedRawRight : liftedRow.X₂.X 0 := ULift.up rawRight
+private def liftedLeftUnit : liftedRow.X₁.X 0 := ULift.up (1 : ℤ)
+
+private lemma universeLift_map_apply {X Y : C} (f : X ⟶ Y) (x : X) :
+    (universeLift.map f).hom (ULift.up x) = ULift.up (f.hom x) := rfl
+
+private abbrev liftedRepresentative : liftedRow ⟶ liftedRow :=
+  (liftComplex.mapShortComplex).map comparison
+private abbrev sourcePrescribedAugmentation :=
+  middleAug ≫ (ChainComplex.single₀ C).map four
+private abbrev sourceComparisonClass :=
+  (ShortComplex.endpointHomotopyQuotient C (ComplexShape.down ℕ)).map comparison
+private abbrev liftedComparisonClass :=
+  (ShortComplex.endpointHomotopyFunctor universeLift (ComplexShape.down ℕ)).map
+    sourceComparisonClass
+private abbrev zeroLiftedComparisonClass :=
+  (ShortComplex.endpointHomotopyQuotient LiftedC (ComplexShape.down ℕ)).map
+    (0 : liftedRow ⟶ liftedRow)
+private abbrev liftedSingletonIso :=
+  (HomologicalComplex.singleMapHomologicalComplex universeLift (ComplexShape.down ℕ) 0).app Z
+private abbrev liftedAugmentation := liftComplex.map middleAug ≫ liftedSingletonIso.hom
+private abbrev liftedPrescribedAugmentation :=
+  liftedAugmentation ≫ (ChainComplex.single₀ LiftedC).map (universeLift.map four)
+
+private lemma sourceComparisonClass_mem :
+    sourceComparisonClass ∈ ChainComplex.augmentedEndpointComparisonClasses S S
+      ((ChainComplex.single₀ C).map four) (𝟙 right) middleAug sourcePrescribedAugmentation :=
+  ⟨comparison, comparison_left, comparison_right, comparison_augmentation, rfl⟩
+
+private lemma lifted_prescribed_augmentation :
+    liftComplex.map sourcePrescribedAugmentation ≫ liftedSingletonIso.hom =
+      liftedPrescribedAugmentation := by
+  have h : liftComplex.map ((ChainComplex.single₀ C).map four) ≫ liftedSingletonIso.hom =
+      liftedSingletonIso.hom ≫ (ChainComplex.single₀ LiftedC).map (universeLift.map four) :=
+    (HomologicalComplex.singleMapHomologicalComplex universeLift
+      (ComplexShape.down ℕ) 0).hom.naturality four
+  change liftComplex.map (middleAug ≫ (ChainComplex.single₀ C).map four) ≫
+    liftedSingletonIso.hom =
+      (liftComplex.map middleAug ≫ liftedSingletonIso.hom) ≫
+        (ChainComplex.single₀ LiftedC).map (universeLift.map four)
+  rw [Functor.map_comp, Category.assoc, h, ← Category.assoc]
+
+private lemma liftedComparisonClass_mem :
+    liftedComparisonClass ∈ ChainComplex.augmentedEndpointComparisonClasses
+      liftedRow liftedRow (liftComplex.map ((ChainComplex.single₀ C).map four))
+      (liftComplex.map (𝟙 right)) liftedAugmentation liftedPrescribedAugmentation := by
+  have h := ChainComplex.map_mem_augmentedEndpointComparisonClasses universeLift S S
+    ((ChainComplex.single₀ C).map four) (𝟙 right) middleAug sourcePrescribedAugmentation
+    sourceComparisonClass sourceComparisonClass_mem
+  change liftedComparisonClass ∈ ChainComplex.augmentedEndpointComparisonClasses
+    liftedRow liftedRow (liftComplex.map ((ChainComplex.single₀ C).map four))
+      (liftComplex.map (𝟙 right)) liftedAugmentation
+      (liftComplex.map sourcePrescribedAugmentation ≫ liftedSingletonIso.hom) at h
+  rw [lifted_prescribed_augmentation] at h
+  exact h
+
+private lemma liftedComparisonClass_eq :
+    liftedComparisonClass =
+      (ShortComplex.endpointHomotopyQuotient LiftedC (ComplexShape.down ℕ)).map
+        liftedRepresentative := rfl
+
+private lemma lifted_left_unit_value :
+    (liftedRepresentative.τ₁.f 0).hom liftedLeftUnit = ULift.up (4 : ℤ) := by
+  change (universeLift.map (comparison.τ₁.f 0)).hom (ULift.up (1 : ℤ)) = ULift.up (4 : ℤ)
+  rw [universeLift_map_apply]
+  have h : comparison.τ₁.f 0 = four := by
+    simpa only [ChainComplex.single₀_map_f_zero] using
+      congrArg (fun f : left ⟶ left => f.f 0) comparison_left
+  rw [h, four_apply]
+  norm_num
+
+private lemma lifted_middle_left_value :
+    (liftedRepresentative.τ₂.f 0).hom liftedRawLeft = ULift.up ((4, 0) : ℤ × ℤ) := by
+  change (universeLift.map (comparison.τ₂.f 0)).hom (ULift.up rawLeft) =
+    ULift.up ((4, 0) : ℤ × ℤ)
+  rw [universeLift_map_apply, comparison_left_value]
+
+private lemma lifted_middle_right_value :
+    (liftedRepresentative.τ₂.f 0).hom liftedRawRight = ULift.up ((1, 1) : ℤ × ℤ) := by
+  change (universeLift.map (comparison.τ₂.f 0)).hom (ULift.up rawRight) =
+    ULift.up ((1, 1) : ℤ × ℤ)
+  rw [universeLift_map_apply, comparison_right_value]
+
+private lemma liftedRepresentative_middle_nonzero : liftedRepresentative.τ₂ ≠ 0 := by
+  intro h
+  have hz : (liftedRepresentative.τ₂.f 0).hom liftedRawLeft = 0 := by
+    rw [h]
+    rfl
+  have hv := congrArg (fun x : ULift (ℤ × ℤ) => x.down.1)
+    (lifted_middle_left_value.symm.trans hz)
+  change (4 : ℤ) = 0 at hv
+  norm_num at hv
+
+private lemma liftedRepresentative_middle_nonidentity :
+    liftedRepresentative.τ₂ ≠ 𝟙 liftedRow.X₂ := by
+  intro h
+  have hv := congrArg
+    (fun f : liftedRow.X₂ ⟶ liftedRow.X₂ => (f.f 0).hom liftedRawLeft) h
+  rw [lifted_middle_left_value, HomologicalComplex.id_f, ModuleCat.hom_id,
+    LinearMap.id_apply] at hv
+  have hx := congrArg (fun x : ULift (ℤ × ℤ) => x.down.1) hv
+  change (4 : ℤ) = 1 at hx
+  norm_num at hx
+
+private lemma liftedComparisonClass_nonzero :
+    liftedComparisonClass ≠ zeroLiftedComparisonClass := by
+  intro h
+  rw [liftedComparisonClass_eq] at h
+  have hleft : liftedRepresentative.τ₁ = 0 := by
+    have hrel := (ShortComplex.endpointHomotopyQuotient_map_eq_iff LiftedC
+      (ComplexShape.down ℕ) liftedRepresentative (0 : liftedRow ⟶ liftedRow)).mp h
+    simpa only [ShortComplex.zero_τ₁] using hrel.1
+  have hz : (liftedRepresentative.τ₁.f 0).hom liftedLeftUnit = 0 := by
+    rw [hleft]
+    rfl
+  have hv := congrArg ULift.down (lifted_left_unit_value.symm.trans hz)
+  change (4 : ℤ) = 0 at hv
+  norm_num at hv
+
+/-- Actual universe lift from integer modules in universe zero to universe
+one preserves the augmentation-fixed comparison class. Its mapped strict
+representative has scalar-four and cross-one values on independently fixed
+units, is not the identity, and is not in the zero strict-map class. The
+class distinction uses the actual quotient endpoint relation and value four,
+without a supplied faithfulness or nonzero-class assumption. -/
+example : (liftedRepresentative.τ₁.f 0).hom liftedLeftUnit = ULift.up (4 : ℤ) ∧
+    (liftedRepresentative.τ₂.f 0).hom liftedRawLeft = ULift.up ((4, 0) : ℤ × ℤ) ∧
+    (liftedRepresentative.τ₂.f 0).hom liftedRawRight = ULift.up ((1, 1) : ℤ × ℤ) ∧
+    liftedRepresentative.τ₂ ≠ 0 ∧
+    liftedRepresentative.τ₂ ≠ 𝟙 liftedRow.X₂ ∧
+    liftedComparisonClass ∈ ChainComplex.augmentedEndpointComparisonClasses
+      liftedRow liftedRow (liftComplex.map ((ChainComplex.single₀ C).map four))
+      (liftComplex.map (𝟙 right)) liftedAugmentation liftedPrescribedAugmentation ∧
+    liftedComparisonClass ≠ zeroLiftedComparisonClass := by
+  exact ⟨lifted_left_unit_value, lifted_middle_left_value, lifted_middle_right_value,
+    liftedRepresentative_middle_nonzero, liftedRepresentative_middle_nonidentity,
+    liftedComparisonClass_mem,
+    liftedComparisonClass_nonzero⟩
 
 end StrictProjectiveShortComplexComparisonTests
