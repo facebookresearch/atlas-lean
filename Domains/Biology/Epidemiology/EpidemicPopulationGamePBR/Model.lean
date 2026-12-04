@@ -14,7 +14,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.Fin.Basic
 public import Domains.Biology.Epidemiology.SEIRGlobalStability
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 import MathlibExt.Analysis.Calculus.DotProductGradient
@@ -236,10 +235,16 @@ best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.1547
 2 (the choice `C(q β⃗ + r̄ - c̃(Ī))`). -/
 noncomputable def payoffBase [NeZero n] : Fin n → ℝ := P.rbar - P.ctilde P.Ibar
 
--- The epidemic part of the storage function, in the scaled variables `𝓘 = 𝓑 I`, `𝓡 = 𝓑 R`:
--- `𝒮 = (𝓘 - 𝓘̂) + 𝓘̂ log (𝓘̂ / 𝓘) + (𝓡 - 𝓡̂)² / (2 γ) + υ² (𝓑 - β̄)² / 2` with
--- `𝓘̂ = η (𝓑 - σ)` and `𝓡̂ = (1 - η) (𝓑 - σ)` (any real arguments; Lean's conventions).
-private noncomputable def epgStorage (I R B : ℝ) : ℝ :=
+/-- **Storage function of the epidemic part.** For parameters `P` and reals `I`, `R` and `𝓑`, the
+value `𝒮(I, R, 𝓑) = g(𝓘̂, 𝓘) + (𝓡 - 𝓡̂)² / (2 γ) + υ² (𝓑 - β̄)² / 2` in the scaled variables
+`𝓘 = 𝓑 I` and `𝓡 = 𝓑 R`, where `𝓘̂ = η (𝓑 - σ)`, `𝓡̂ = (1 - η) (𝓑 - σ)` and
+`g(a, u) = u - a - a log (u / a)` is the Volterra function `volterra`. Lean's conventions for `log`
+and division apply at all real arguments.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix B, (27).
+-/
+noncomputable def epgStorage (I R B : ℝ) : ℝ :=
   volterra (P.η * (B - P.σ)) (B * I) + 1 / (2 * P.γ) * (B * R - (1 - P.η) * (B - P.σ)) ^ 2 +
     P.υ ^ 2 / 2 * (B - P.βbar) ^ 2
 
@@ -266,9 +271,19 @@ theorem choice_payoff [NeZero n] {Q : (Fin n → ℝ) → ℝ} (hQ : IsAdmissibl
     ring
   rw [h, choice_add_const hQ]
 
--- The derivative of `𝒮` along the closed loop (any set `s` of times, at a time with `I > 0`,
--- `𝓑 > 0` and `𝓑 > σ`, for `γ, ω > 0` and `κ ≠ 0`).
-private theorem hasDerivWithinAt_epgStorage {I R B : ℝ → ℝ} {Bdot : ℝ} {s : Set ℝ} {t : ℝ}
+/-- **Derivative of the epidemic storage function along the closed loop.** Let the parameters `P`
+satisfy `γ > 0`, `ω > 0` and `κ ≠ 0`, and let `I`, `R`, `𝓑 : ℝ → ℝ`, a set `s` and a time `t` with
+`I(t) > 0`, `𝓑(t) > 0` and `σ < 𝓑(t)` be such that, within `s` at `t`,
+`İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R` and `𝓑` has derivative `Ḃ`. Then
+`τ ↦ 𝒮(I(τ), R(τ), 𝓑(τ))` (`Parameters.epgStorage`) has derivative
+`-(𝓑 I - η (𝓑 - σ))² - (ω / γ) (𝓑 R - (1 - η) (𝓑 - σ))² - (G(I, R, 𝓑) / κ) Ḃ` within `s` at `t`,
+where `G` is the planner's rate `Parameters.plannerRate`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix B, the
+epidemic part of the relation (28). The identity for the epidemic part alone is not stated in the
+cited source. -/
+theorem hasDerivWithinAt_epgStorage {I R B : ℝ → ℝ} {Bdot : ℝ} {s : Set ℝ} {t : ℝ}
     (hI : HasDerivWithinAt I ((B t * (1 - I t - R t) - P.σ) * I t) s t)
     (hR : HasDerivWithinAt R (P.γ * I t - P.ω * R t) s t) (hB : HasDerivWithinAt B Bdot s t)
     (hIt : 0 < I t) (hBt : 0 < B t) (hBσ : P.σ < B t) (hγ : 0 < P.γ) (hω : 0 < P.ω)
@@ -516,30 +531,10 @@ private theorem B_le {t : ℝ} (ht : 0 ≤ t) : P.β ⬝ᵥ x t ≤ ∑ i, P.β 
 private theorem B_gt {t : ℝ} (ht : 0 ≤ t) : P.σ < P.β ⬝ᵥ x t := h.hσB.trans_le (h.hB t ht)
 
 -- Under the standing hypotheses, `I t > 0` for `t ≥ 0`.
-private theorem I_pos {t : ℝ} (ht : 0 ≤ t) : 0 < I t := by
-  have hcB := h.continuousOn_B
-  have hne : ∀ τ, 0 ≤ τ → I τ ≠ 0 := by
-    intro τ hτ hzero
-    rcases hτ.eq_or_lt with h0 | h0
-    · subst h0; exact h.hI0.ne' hzero
-    have hall := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul (I := Ioi 0) isPreconnected_Ioi
-      (g := fun τ => P.β ⬝ᵥ x τ * (1 - I τ - R τ) - P.σ) (d := I)
-      (((hcB.mono Ioi_subset_Ici_self).mul ((continuousOn_const.sub
-        (h.continuousOn_I.mono Ioi_subset_Ici_self)).sub
-        (h.continuousOn_R.mono Ioi_subset_Ici_self))).sub continuousOn_const)
-      (fun s hs => (h.sol.infected s (le_of_lt hs)).hasDerivAt (Ici_mem_nhds hs)) h0 hzero
-    -- then `I 0 = 0` by right continuity
-    have hc : ContinuousWithinAt I (Ioi 0) 0 :=
-      (h.continuousOn_I 0 self_mem_Ici).mono Ioi_subset_Ici_self
-    have hlim : Tendsto I (𝓝[>] 0) (𝓝 0) :=
-      tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun s hs => (hall s hs).symm)
-    have := tendsto_nhds_unique hc.tendsto hlim
-    exact h.hI0.ne' this
-  by_contra hneg
-  push Not at hneg
-  have hcont : ContinuousOn I (Icc 0 t) := h.continuousOn_I.mono Icc_subset_Ici_self
-  obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht hcont ⟨hneg, h.hI0.le⟩
-  exact hne s hs.1 hs0
+private theorem I_pos {t : ℝ} (ht : 0 ≤ t) : 0 < I t :=
+  pos_of_hasDerivWithinAt_eq_mul (g := fun τ => P.β ⬝ᵥ x τ * (1 - I τ - R τ) - P.σ)
+    ((h.continuousOn_B.mul ((continuousOn_const.sub h.continuousOn_I).sub
+      h.continuousOn_R)).sub continuousOn_const) (fun τ hτ => h.sol.infected τ hτ) h.hI0 ht
 
 private theorem B_ge {t : ℝ} (ht : 0 ≤ t) :
     Finset.univ.inf' Finset.univ_nonempty P.β ≤ P.β ⬝ᵥ x t := by

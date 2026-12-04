@@ -15,6 +15,8 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.MeanValue
+import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
+import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic
 
 /-!
@@ -32,6 +34,10 @@ Three elementary tools for the long-time behaviour of solutions of differential 
   on every interval where `g ≥ ε`, and `g ≥ 0` grows at most linearly, then `g → 0`.
 * `hasDerivAt_extend`: a curve with derivatives within `[0, ∞)` on `[0, ∞)`, continued linearly
   to negative times, has two-sided derivatives on `[0, ∞)`.
+* `pos_of_hasDerivWithinAt_eq_mul`: a solution of `ḋ = g(t) d` on `[0, ∞)` with `g` continuous
+  there and `d 0 > 0` stays positive.
+* `le_sub_of_deriv_le`, `norm_sub_le_of_deriv`: bounds on right derivatives on `[0, ∞)` give a
+  linear drop and a Lipschitz bound in time.
 
 ## References
 
@@ -203,5 +209,65 @@ theorem hasDerivAt_extend {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   · refine ((hX t ht).hasDerivAt (Ici_mem_nhds hpos)).congr_of_eventuallyEq ?_
     filter_upwards [lt_mem_nhds hpos] with s hs
     simp [hs.le]
+
+/-- **Positive solutions of a scalar linear equation on a half-line.** Let `d g : ℝ → ℝ`, with `g`
+continuous on `[0, ∞)` and `d` having derivative `g t * d t` within `[0, ∞)` at every `t ≥ 0`. If
+`d 0 > 0`, then `d t > 0` for every `t ≥ 0`.
+
+Source: derived here. -/
+theorem pos_of_hasDerivWithinAt_eq_mul {d g : ℝ → ℝ} (hg : ContinuousOn g (Ici 0))
+    (hd : ∀ t, 0 ≤ t → HasDerivWithinAt d (g t * d t) (Ici 0) t) (h0 : 0 < d 0) {t : ℝ}
+    (ht : 0 ≤ t) : 0 < d t := by
+  have hcont : ContinuousOn d (Ici 0) := fun τ hτ => (hd τ hτ).continuousWithinAt
+  have hne : ∀ τ, 0 ≤ τ → d τ ≠ 0 := by
+    intro τ hτ hzero
+    rcases hτ.eq_or_lt with h0' | h0'
+    · subst h0'; exact h0.ne' hzero
+    have hall := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul (I := Ioi 0) isPreconnected_Ioi
+      (g := g) (d := d) (hg.mono Ioi_subset_Ici_self)
+      (fun s hs => (hd s (le_of_lt hs)).hasDerivAt (Ici_mem_nhds hs)) h0' hzero
+    -- then `d 0 = 0` by right continuity
+    have hc : ContinuousWithinAt d (Ioi 0) 0 := (hcont 0 self_mem_Ici).mono Ioi_subset_Ici_self
+    have hlim : Filter.Tendsto d (𝓝[>] 0) (𝓝 0) :=
+      tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun s hs => (hall s hs).symm)
+    exact h0.ne' (tendsto_nhds_unique hc.tendsto hlim)
+  by_contra hneg
+  push Not at hneg
+  obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht (hcont.mono Icc_subset_Ici_self) ⟨hneg, h0.le⟩
+  exact hne s hs.1 hs0
+
+/-- **A uniform bound on right derivatives gives a linear drop.** Let `f w : ℝ → ℝ` and
+`c s t : ℝ` with `0 ≤ s ≤ t`. If `f` has derivative `w τ` within `[0, ∞)` at every `τ ≥ 0`, and
+`w τ ≤ -c` for `τ ∈ [s, t]`, then `f t ≤ f s - c (t - s)`.
+
+Source: derived here (a case of Mathlib's `image_le_of_deriv_right_le_deriv_boundary`). -/
+theorem le_sub_of_deriv_le {f w : ℝ → ℝ} {c s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t)
+    (hf : ∀ τ, 0 ≤ τ → HasDerivWithinAt f (w τ) (Ici 0) τ)
+    (hb : ∀ τ ∈ Icc s t, w τ ≤ -c) :
+    f t ≤ f s - c * (t - s) := by
+  have hcont : ContinuousOn f (Icc s t) := fun τ hτ =>
+    ((hf τ (hs.trans hτ.1)).continuousWithinAt).mono (fun _ hu => hs.trans hu.1)
+  have := image_le_of_deriv_right_le_deriv_boundary (f := f) (f' := w) hcont
+    (fun τ hτ => (hf τ (hs.trans hτ.1)).mono (Ici_subset_Ici.2 (hs.trans hτ.1)))
+    (B := fun τ => f s - c * (τ - s)) (B' := fun _ => -c) (by simp)
+    (by fun_prop) (fun τ _ => by
+      simpa using ((hasDerivAt_id τ).sub_const s).const_mul c |>.const_sub (f s)
+        |>.hasDerivWithinAt)
+    (fun τ hτ => hb τ ⟨hτ.1, hτ.2.le⟩) ⟨hst, le_rfl⟩
+  simpa using this
+
+/-- **A bound on right derivatives gives a Lipschitz bound in time.** Let `E` be a real normed
+space, `f f' : ℝ → E` and `M s t : ℝ` with `0 ≤ s ≤ t`. If `f` has derivative `f' τ` within
+`[0, ∞)` at every `τ ≥ 0`, and `‖f' τ‖ ≤ M` for `τ ≥ 0`, then `‖f t - f s‖ ≤ M (t - s)`.
+
+Source: derived here (a case of Mathlib's `norm_image_sub_le_of_norm_deriv_right_le_segment`). -/
+theorem norm_sub_le_of_deriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f f' : ℝ → E} {M s t : ℝ} (hf : ∀ τ, 0 ≤ τ → HasDerivWithinAt f (f' τ) (Ici 0) τ)
+    (hM : ∀ τ, 0 ≤ τ → ‖f' τ‖ ≤ M) (hs : 0 ≤ s) (hst : s ≤ t) :
+    ‖f t - f s‖ ≤ M * (t - s) :=
+  norm_image_sub_le_of_norm_deriv_right_le_segment
+    (fun τ hτ => ((hf τ (hs.trans hτ.1)).continuousWithinAt).mono (fun _ hu => hs.trans hu.1))
+    (fun τ hτ => (hf τ (hs.trans hτ.1)).mono (Ici_subset_Ici.2 (hs.trans hτ.1)))
+    (fun τ hτ => hM τ (hs.trans hτ.1)) t ⟨hst, le_rfl⟩
 
 end MathlibExt.Analysis.ODE.BarrierDissipation
