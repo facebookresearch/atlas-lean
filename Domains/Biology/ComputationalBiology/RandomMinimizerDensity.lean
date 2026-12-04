@@ -37,7 +37,7 @@ collision count `Cslib.Bioinformatics.Sketching.MinHash.card_minHash_collision`.
 is charged exactly when its first or its last `k`-mer is the smallest, so with probability
 `2 / (w + 1)`. With `I` the event that a uniformly random context has a repeated `k`-mer, the
 density `d` of the random minimizer then satisfies `(1 - P(I)) · 2 / (w + 1) ≤ d ≤ P(I) +
-2 / (w + 1)`, and `P(I) ≤ (w + 1) ^ (-(1 + ε))` when `k > (3 + ε) log_σ (w + 1)`.
+2 / (w + 1)`, and `P(I) ≤ (w + 1) ^ (-(1 + ε))` when `σ ≥ 2` and `k > (3 + ε) log_σ (w + 1)`.
 
 ## Main results
 
