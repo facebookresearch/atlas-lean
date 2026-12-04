@@ -167,7 +167,7 @@ example : ¬ IsMinOn (fun q : ℝ × ℝ ↦ logKillHamiltonian P₁ (fun _ ↦ 
     switchingPotentials_p₁.1, switchingPotentials_p₁.2]
   norm_num
 
-/-- A costate `(1, 0, 0)`, for which `Φ_u = -1`. -/
+/-- A costate `(1, 0, 0)`, for which `Φ_u = -1` at `P₁` and `w₁`. -/
 def p₂ : Fin 3 → ℝ := ![1, 0, 0]
 
 /-- Singular case of the log-kill model: at `w₁`, `p₂` the switching function `1 + Φ_u` vanishes,

@@ -38,8 +38,9 @@ potentials are `Φ_u = -α x λ_x - κ y λ_y + ψ x λ_z` and `Φ_v = ν y λ_y
 
 `H = ℓ + A u + B v + Φ_u u / (1 + u) + Φ_v v / (1 + v) + p ⬝ F(w, 0, 0)`,
 
-so in each dose `H` is a constant plus a linear term plus a saturating term, whose minimizers on
-an interval `Real.saturatingArgmin` describes.
+so in each dose `H` is a constant plus a linear term plus a saturating term. For `A > 0` and
+`u_max ≥ 0`, `Real.saturatingArgmin` describes its minimizers in `u` on `[0, u_max]`, and likewise
+in `v` for `B > 0` and `v_max ≥ 0`.
 
 ## Main results
 
@@ -52,10 +53,11 @@ an interval `Real.saturatingArgmin` describes.
   interior regime `∂H/∂u` vanishes at `u*` and `∂²H/∂u² > 0` on `[0, u_max]`: the strict
   Legendre condition.
 * `deriv_hamiltonian_chemo`, `deriv_deriv_hamiltonian_chemo` (and `_immuno`):
-  `∂H/∂u = A + Φ_u / (1 + u)²` and `∂²H/∂u² = -2 Φ_u / (1 + u)³`.
+  `∂H/∂u = A + Φ_u / (1 + u)²` and `∂²H/∂u² = -2 Φ_u / (1 + u)³` for `u ≠ -1`, and likewise in
+  `v` for `v ≠ -1`.
 * `continuous_saturatingArgmin_switchingPotentialU`,
-  `continuous_saturatingArgmin_switchingPotentialV`: along continuous state and costate
-  trajectories the minimizing doses depend continuously on time.
+  `continuous_saturatingArgmin_switchingPotentialV`: for `A, B > 0` and `u_max, v_max ≥ 0`, along
+  continuous state and costate trajectories the minimizing doses depend continuously on time.
 * `logKillHamiltonian_eq`, `isMinOn_logKillHamiltonian_iff`: in the control-affine (log-kill)
   model, with exposure terms linear in the doses and the same cost, the Hamiltonian is affine in
   each dose, with slopes the switching functions `A + Φ_u` and `B + Φ_v`, and a pair of doses
@@ -293,15 +295,15 @@ theorem hamiltonian_pointwise_minimizers (P : Params) (ℓ : (Fin 3 → ℝ) →
     · rw [deriv_deriv_hamiltonian_immuno P ℓ A B w p u (by linarith [hv.1])]
       exact div_pos (by linarith) (pow_pos (by linarith [hv.1]) 3)
 
--- Along continuous state and costate trajectories `w`, `p`, the minimizing chemotherapy dose
--- `t ↦ u*(t)` is continuous.
+-- For `A > 0` and `u_max ≥ 0`, along continuous state and costate trajectories `w`, `p`, the
+-- minimizing chemotherapy dose `t ↦ u*(t)` is continuous.
 theorem continuous_saturatingArgmin_switchingPotentialU (P : Params) {A uMax : ℝ} (hA : 0 < A)
     (huMax : 0 ≤ uMax) {w p : ℝ → Fin 3 → ℝ} (hw : Continuous w) (hp : Continuous p) :
     Continuous fun t ↦ Real.saturatingArgmin A (switchingPotentialU P (w t) (p t)) uMax :=
   (Real.continuous_saturatingArgmin hA huMax).comp (by unfold switchingPotentialU; fun_prop)
 
--- Along continuous state and costate trajectories `w`, `p`, the minimizing immunotherapy dose
--- `t ↦ v*(t)` is continuous.
+-- For `B > 0` and `v_max ≥ 0`, along continuous state and costate trajectories `w`, `p`, the
+-- minimizing immunotherapy dose `t ↦ v*(t)` is continuous.
 theorem continuous_saturatingArgmin_switchingPotentialV (P : Params) {B vMax : ℝ} (hB : 0 < B)
     (hvMax : 0 ≤ vMax) {w p : ℝ → Fin 3 → ℝ} (hw : Continuous w) (hp : Continuous p) :
     Continuous fun t ↦ Real.saturatingArgmin B (switchingPotentialV P (w t) (p t)) vMax :=

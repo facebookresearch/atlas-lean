@@ -112,8 +112,8 @@ example : saturatingArgmin 1 (-9 / 4) 1 = min 1 (max 0 (-1 + √(-(-9 / 4) / 1))
   saturatingArgmin_eq_min_max one_pos zero_le_one
 
 /-- The projection formula for `b > 0`, where `√(-b / a) = 0`: the minimizer is `0`. -/
-example : min (1 : ℝ) (max 0 (-1 + √(-2 / 1))) = 0 := by
-  rw [Real.sqrt_eq_zero'.2 (by norm_num)]
+example : saturatingArgmin 1 2 1 = 0 := by
+  rw [saturatingArgmin_eq_min_max one_pos zero_le_one, Real.sqrt_eq_zero'.2 (by norm_num)]
   norm_num
 
 /-- Continuity in `b`. -/

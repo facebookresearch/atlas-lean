@@ -134,11 +134,11 @@ noncomputable def saturatingArgmin (a b M : ℝ) : ℝ :=
 
 variable {a b c M u : ℝ}
 
--- The regime `b ≥ -a`.
+-- In the regime `b ≥ -a`, `saturatingArgmin a b M = 0`.
 theorem saturatingArgmin_of_neg_le (h : -a ≤ b) : saturatingArgmin a b M = 0 :=
   ite_eq_left h
 
--- The regime `b ≤ -a (1 + M)²`.
+-- For `a > 0` and `M ≥ 0`, in the regime `b ≤ -a (1 + M)²`, `saturatingArgmin a b M = M`.
 theorem saturatingArgmin_of_le (ha : 0 < a) (hM : 0 ≤ M) (h : b ≤ -a * (1 + M) ^ 2) :
     saturatingArgmin a b M = M := by
   unfold saturatingArgmin
@@ -148,12 +148,13 @@ theorem saturatingArgmin_of_le (ha : 0 < a) (hM : 0 ≤ M) (h : b ≤ -a * (1 + 
     nlinarith [sq_nonneg M]
   · rfl
 
--- The interior regime `-a (1 + M)² < b < -a`.
+-- In the interior regime `-a (1 + M)² < b < -a`, `saturatingArgmin a b M = -1 + √(-b / a)`.
 theorem saturatingArgmin_of_lt_of_lt (h₁ : -a * (1 + M) ^ 2 < b) (h₂ : b < -a) :
     saturatingArgmin a b M = -1 + √(-b / a) := by
   rw [saturatingArgmin, ite_eq_right (not_le.2 h₂), ite_eq_right (not_le.2 h₁)]
 
--- In the interior regime, `m = -1 + √(-b / a)` lies in `(0, M)` and `b = -a (1 + m)²`.
+-- For `a > 0` and `M ≥ 0`, in the interior regime, `m = -1 + √(-b / a)` lies in `(0, M)` and
+-- `b = -a (1 + m)²`.
 private theorem interior_facts (ha : 0 < a) (hM : 0 ≤ M) (h₁ : -a * (1 + M) ^ 2 < b) (h₂ : b < -a) :
     0 < -1 + √(-b / a) ∧ -1 + √(-b / a) < M ∧ b = -a * (1 + (-1 + √(-b / a))) ^ 2 := by
   have hgt : 1 < -b / a := by rw [lt_div_iff₀ ha]; linarith
@@ -171,7 +172,7 @@ theorem saturating_sub_saturating (a b : ℝ) {u u' : ℝ} (hu : 1 + u ≠ 0) (h
   field_simp
   ring
 
--- If `b ≤ -a (1 + m)²` then `f` is strictly decreasing on `[0, m]`.
+-- If `a > 0` and `b ≤ -a (1 + m)²`, then `f` is strictly decreasing on `[0, m]`.
 theorem strictAntiOn_saturating {m : ℝ} (ha : 0 < a) (hb : b ≤ -a * (1 + m) ^ 2) :
     StrictAntiOn (fun u ↦ a * u + b * (u / (1 + u))) (Icc 0 m) := by
   intro u hu u' hu' huu'
@@ -185,7 +186,7 @@ theorem strictAntiOn_saturating {m : ℝ} (ha : 0 < a) (hb : b ≤ -a * (1 + m) 
   simp only
   linarith
 
--- If `m ≥ 0` and `-a (1 + m)² ≤ b` then `f` is strictly increasing on `[m, ∞)`.
+-- If `a > 0`, `m ≥ 0` and `-a (1 + m)² ≤ b`, then `f` is strictly increasing on `[m, ∞)`.
 theorem strictMonoOn_saturating {m : ℝ} (ha : 0 < a) (hm : 0 ≤ m) (hb : -a * (1 + m) ^ 2 ≤ b) :
     StrictMonoOn (fun u ↦ a * u + b * (u / (1 + u))) (Ici m) := by
   intro u hu u' hu' huu'
@@ -200,7 +201,7 @@ theorem strictMonoOn_saturating {m : ℝ} (ha : 0 < a) (hm : 0 ≤ m) (hb : -a *
   simp only
   linarith
 
--- The minimizer lies in `[0, M]`.
+-- For `a > 0` and `M ≥ 0`, `saturatingArgmin a b M` lies in `[0, M]`.
 theorem saturatingArgmin_mem_Icc (ha : 0 < a) (hM : 0 ≤ M) : saturatingArgmin a b M ∈ Icc 0 M := by
   by_cases h₂ : -a ≤ b
   · rw [saturatingArgmin_of_neg_le h₂]
@@ -213,7 +214,7 @@ theorem saturatingArgmin_mem_Icc (ha : 0 < a) (hM : 0 ≤ M) : saturatingArgmin 
   rw [saturatingArgmin_of_lt_of_lt h₁ h₂]
   exact ⟨hpos.le, hlt.le⟩
 
--- `f` is strictly decreasing on `[0, saturatingArgmin a b M]`.
+-- For `a > 0` and `M ≥ 0`, `f` is strictly decreasing on `[0, saturatingArgmin a b M]`.
 theorem strictAntiOn_saturating_argmin (ha : 0 < a) (hM : 0 ≤ M) :
     StrictAntiOn (fun u ↦ a * u + b * (u / (1 + u))) (Icc 0 (saturatingArgmin a b M)) := by
   by_cases h₂ : -a ≤ b
@@ -227,7 +228,7 @@ theorem strictAntiOn_saturating_argmin (ha : 0 < a) (hM : 0 ≤ M) :
   rw [saturatingArgmin_of_lt_of_lt h₁ h₂]
   exact strictAntiOn_saturating ha hb.le
 
--- `f` is strictly increasing on `[saturatingArgmin a b M, M]`.
+-- For `a > 0` and `M ≥ 0`, `f` is strictly increasing on `[saturatingArgmin a b M, M]`.
 theorem strictMonoOn_saturating_argmin (ha : 0 < a) (hM : 0 ≤ M) :
     StrictMonoOn (fun u ↦ a * u + b * (u / (1 + u))) (Icc (saturatingArgmin a b M) M) := by
   by_cases h₂ : -a ≤ b
