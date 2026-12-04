@@ -37,11 +37,16 @@ maximum principle for subharmonic functions does the rest.
 * `BirthDeathChain.matrix`, `BirthDeathChain.IsAbsorbingChain`, `BirthDeathChain.fixationProb`:
   the birth–death chain as a matrix, the conditions that make it a stochastic matrix with absorbing
   endpoints, and its fixation probability at `N`.
-* `BirthDeathChain.fixationProb_eq_firstStep`: the fixation probability solves the first-step
-  equations at the interior states.
-* `BirthDeathChain.fixationProb_le_succ_of_down_pos`,
-  `BirthDeathChain.fixationProb_le_succ_of_up_pos`: it increases with the initial state when the
-  down-step (resp. up-step) probabilities are positive at the interior states.
+* `BirthDeathChain.IsAbsorbingChain.matrix_mem_rowStochastic`: under these conditions the matrix is
+  stochastic.
+* `BirthDeathChain.IsAbsorbingChain.fixationProb_eq_firstStep`: the fixation probability solves
+  the first-step equations at the interior states.
+* `BirthDeathChain.IsAbsorbingChain.eq_fixationProb_of_up_pos`: for `N ≠ 0` and positive up-step
+  probabilities at the interior states, it is the only solution with the boundary values `0` at
+  `0` and `1` at `N`.
+* `BirthDeathChain.IsAbsorbingChain.fixationProb_le_succ_of_down_pos`,
+  `BirthDeathChain.IsAbsorbingChain.fixationProb_le_succ_of_up_pos`: it increases with the initial
+  state when the down-step (resp. up-step) probabilities are positive at the interior states.
 * `BirthDeathChain.fixationProb_comp_le_of_comparison`,
   `BirthDeathChain.le_fixationProb_comp_of_comparison`: the comparison bounds.
 
@@ -160,14 +165,19 @@ variable {a b : ℕ → ℝ} {N : ℕ}
 /-- **The transition matrix of a birth–death chain.** On the states `Fin (N + 1)`, the matrix with
 entries `BirthDeathChain.prob a b N`: from `i` to `i + 1` with weight `a i`, to `i - 1` with
 weight `b i`, from `i` to itself with weight `1 - a i - b i`, and `0` elsewhere (a step that would
-leave `{0, …, N}` is dropped). -/
+leave `{0, …, N}` is dropped).
+
+Source: derived here, the matrix of `BirthDeathChain.prob`. -/
 noncomputable def matrix (a b : ℕ → ℝ) (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   Matrix.of (prob a b N)
 
 /-- **Birth–death chain with absorbing endpoints.** The conditions on the up-step weights `a` and
 the down-step weights `b` that make `BirthDeathChain.matrix a b N` a stochastic matrix whose
 endpoints `0` and `N` absorb: `a i ≥ 0`, `b i ≥ 0` and `a i + b i ≤ 1` for `i ≤ N`, no step from
-`0` (`a 0 = b 0 = 0`) and no step from `N` (`a N = b N = 0`). -/
+`0` (`a 0 = b 0 = 0`) and no step from `N` (`a N = b N = 0`).
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Section 2.1 (birth–death processes, whose endpoints absorb). -/
 structure IsAbsorbingChain (a b : ℕ → ℝ) (N : ℕ) : Prop where
   up_nonneg : ∀ i ≤ N, 0 ≤ a i
   down_nonneg : ∀ i ≤ N, 0 ≤ b i
@@ -181,7 +191,11 @@ structure IsAbsorbingChain (a b : ℕ → ℝ) (N : ℕ) : Prop where
 entry `(Pⁿ)(i, N)` of the `n`-th power of `P = BirthDeathChain.matrix a b N`, as a limit of Lean's
 `limUnder` (which takes a junk value when the limit does not exist); for `i > N`, the value at
 `N`. When `BirthDeathChain.IsAbsorbingChain a b N` holds, the limit exists and is the probability
-that the chain started at `i` is absorbed at `N` (`Matrix.tendsto_pow_apply_of_absorbing`). -/
+that the chain started at `i` is absorbed at `N` (`Matrix.tendsto_pow_apply_of_absorbing`).
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Section 2.1 (`π_i`); D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*,
+2nd ed. (2017), Section 9.2 (absorption probabilities as limits). -/
 noncomputable def fixationProb (a b : ℕ → ℝ) (N i : ℕ) : ℝ :=
   limUnder atTop fun n => (matrix a b N ^ n) ⟨min i N, by omega⟩ (Fin.last N)
 

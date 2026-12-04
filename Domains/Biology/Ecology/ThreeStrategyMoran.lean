@@ -102,7 +102,10 @@ open MathlibExt.Probability MathlibExt.Biology.PopulationGenetics
 /-- **States of the three-strategy Moran process.** For a population of `N` individuals of the
 types `0`, `1` and `2` (A, B and C), the count vectors `x : Fin 3 → ℕ` with
 `x 0 + x 1 + x 2 = N`: the state `(i, j)` of `Λ_N = {(i, j) : i + j ≤ N}`, with `i` individuals
-of type A, `j` of type B and `N - i - j` of type C, is `x = (i, j, N - i - j)`. -/
+of type A, `j` of type B and `N - i - j` of type C, is `x = (i, j, N - i - j)`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Section 2.3, the state space `Λ_N`. -/
 abbrev State (N : ℕ) := {x : Fin 3 → ℕ // ∑ k, x k = N}
 
 instance (N : ℕ) : Fintype (State N) :=
@@ -118,7 +121,10 @@ noncomputable def totalFitness (x : Fin 3 → ℕ) : ℝ := ∑ k, (x k : ℝ) *
 size `N`, the weight `p^{kl}(x) = (xₖ φₖ(x) / S(x)) (x_l / N)`, with `S(x) = ∑ₘ xₘ φₘ(x)`, of
 choosing an individual of type `k` to reproduce (with probability proportional to its fitness)
 and, independently and uniformly, an individual of type `l` to die. Lean's division gives `0` when
-`S(x) = 0` or `N = 0`. -/
+`S(x) = 0` or `N = 0`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(17)–(19). -/
 noncomputable def replaceProb (x : Fin 3 → ℕ) (k l : Fin 3) : ℝ :=
   (x k : ℝ) * φ k x / totalFitness φ x * ((x l : ℝ) / N)
 
@@ -139,7 +145,10 @@ noncomputable def moveProb (x : Fin 3 → ℕ) : ℝ :=
 in which an offspring of type `k` replaces an individual of type `l ≠ k` has the weight
 `replaceProb φ N x k l`, and the counts stay as they are with the remaining weight
 `1 - ∑_{k ≠ l} replaceProb φ N x k l`; when `PositiveFitness φ N` holds, this is a stochastic
-matrix (`transition_mem_rowStochastic`). -/
+matrix (`transition_mem_rowStochastic`).
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(18)–(20). -/
 noncomputable def transition : Matrix (State N) (State N) ℝ := fun x y =>
   (if y = x then 1 - moveProb φ N x else 0) +
     ∑ k, ∑ l ∈ univ.erase k, if (y : Fin 3 → ℕ) = replace x k l then replaceProb φ N x k l else 0
@@ -154,7 +163,10 @@ entry `Pⁿ(x, vertex N k)` of the `n`-th power of `P = transition φ N`, at the
 does not exist). When `PositiveFitness φ N` holds, `P` is a stochastic matrix in which
 `vertex N k` absorbs, `Pⁿ(x, vertex N k)` is the probability that type `k` has fixed by step `n`,
 and the limit exists (`fixationProb_tendsto`): `fixationProb φ N k x` is then the probability that
-type `k` fixes, starting from `x` (`α`, `β` and `γ` for `k = 0, 1, 2`). -/
+type `k` fixes, starting from `x` (`α`, `β` and `γ` for `k = 0, 1, 2`).
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Section 2.3 (`α_{ij}`, `β_{ij}`, `γ_{ij}`). -/
 noncomputable def fixationProb (k : Fin 3) (x : State N) : ℝ :=
   limUnder atTop fun n => (transition φ N ^ n) x (vertex N k)
 
@@ -162,7 +174,10 @@ noncomputable def fixationProb (k : Fin 3) (x : State N) : ℝ :=
 `upProb φ N k x = ∑_{l ≠ k} p^{kl}(x)`, the total weight of the steps from the counts `x` that raise
 the number of individuals of type `k`; for `k = 0` it is `Z⁺ = p^{AB} + p^{AC}`. When
 `PositiveFitness φ N` holds and `x` is a state, it is the probability that one step raises that
-number (`sum_filter_transition_up`). -/
+number (`sum_filter_transition_up`).
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(27). -/
 noncomputable def upProb (k : Fin 3) (x : Fin 3 → ℕ) : ℝ :=
   ∑ l ∈ univ.erase k, replaceProb φ N x k l
 
@@ -170,12 +185,18 @@ noncomputable def upProb (k : Fin 3) (x : Fin 3 → ℕ) : ℝ :=
 `downProb φ N k x = ∑_{l ≠ k} p^{lk}(x)`, the total weight of the steps from the counts `x` that
 lower the number of individuals of type `k`; for `k = 0` it is `Z⁻ = p^{BA} + p^{CA}`. When
 `PositiveFitness φ N` holds and `x` is a state, it is the probability that one step lowers that
-number (`sum_filter_transition_down`). -/
+number (`sum_filter_transition_down`).
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(27). -/
 noncomputable def downProb (k : Fin 3) (x : Fin 3 → ℕ) : ℝ :=
   ∑ l ∈ univ.erase k, replaceProb φ N x l k
 
 /-- **Positive fitnesses of a three-strategy Moran process.** The fitness functions `φ` are positive
-for every type present in a state of `N` individuals in which at least two types are present. -/
+for every type present in a state of `N` individuals in which at least two types are present.
+
+Source: derived here; the pay-off fitnesses (16) of Ferreira and Neves satisfy it
+(`positiveFitness_payoff`). -/
 def PositiveFitness : Prop :=
   ∀ x : State N, ∀ k l : Fin 3, k ≠ l → 0 < x.1 k → 0 < x.1 l → 0 < φ k x
 
@@ -686,7 +707,10 @@ theorem eq_fixationProb_of_boundary (hφ : PositiveFitness φ N) (k : Fin 3)
 /-- **Interior points of a region of the three-strategy Moran mesh.** A state `x` is an interior
 point of a set `R` of states when all three types are present in `x` and each of its six neighbours
 on the mesh `Λ_N`, the states `x_{k ← l}` (`k ≠ l`) reached when an offspring of type `k` replaces
-an individual of type `l`, lies in `R`; the other states of `R` are its border points. -/
+an individual of type `l`, lies in `R`; the other states of `R` are its border points.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Section 2.3, before Proposition 1. -/
 def IsMeshInterior (R : Set (State N)) (x : State N) : Prop :=
   (∀ m, 0 < x.1 m) ∧ ∀ k l : Fin 3, k ≠ l → moveTo x k l ∈ R
 
@@ -1081,25 +1105,37 @@ theorem upProb_le_upProb_iff (hφ : PositiveFitness φ N) {k : Fin 3} {x y : Sta
 /-- **Comparison chains of the three-strategy Moran process.** For a type `k` and `i ∈ ℕ`,
 `lowUp φ N k i` is the minimum of `upProb φ N k x` over the states `x` with `x k = i`
 (for `k = 0`: `a_i^low = min_j Z⁺_{ij}`), and `0` when there is no such state (`i > N`, as
-`⨅` over an empty index is `0` in `ℝ`). -/
+`⨅` over an empty index is `0` in `ℝ`).
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(40). -/
 noncomputable def lowUp (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
   ⨅ x : {x : State N // x.1 k = i}, upProb φ N k x
 
 /-- **Down-steps of the lower three-strategy Moran comparison chain.** For a type `k` and `i ∈ ℕ`,
 `lowDown φ N k i` is the maximum of `downProb φ N k x` over the states `x` with `x k = i` (for
-`k = 0`: `b_i^low = max_j Z⁻_{ij}`), and `0` when there is no such state. -/
+`k = 0`: `b_i^low = max_j Z⁻_{ij}`), and `0` when there is no such state.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(40). -/
 noncomputable def lowDown (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
   ⨆ x : {x : State N // x.1 k = i}, downProb φ N k x
 
 /-- **Up-steps of the upper three-strategy Moran comparison chain.** For a type `k` and `i ∈ ℕ`,
 `highUp φ N k i` is the maximum of `upProb φ N k x` over the states `x` with `x k = i` (for `k = 0`:
-`a_i^up = max_j Z⁺_{ij}`), and `0` when there is no such state. -/
+`a_i^up = max_j Z⁺_{ij}`), and `0` when there is no such state.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(41). -/
 noncomputable def highUp (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
   ⨆ x : {x : State N // x.1 k = i}, upProb φ N k x
 
 /-- **Down-steps of the upper three-strategy Moran comparison chain.** For a type `k` and `i ∈ ℕ`,
 `highDown φ N k i` is the minimum of `downProb φ N k x` over the states `x` with `x k = i` (for
-`k = 0`: `b_i^up = min_j Z⁻_{ij}`), and `0` when there is no such state. -/
+`k = 0`: `b_i^up = min_j Z⁻_{ij}`), and `0` when there is no such state.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(41). -/
 noncomputable def highDown (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
   ⨅ x : {x : State N // x.1 k = i}, downProb φ N k x
 
@@ -1593,7 +1629,10 @@ is the reward of an individual of type `k` from an interaction with one of type 
 intensity `w` and a population of `N` individuals, the fitness of type `k` at the counts `x` is
 `1 - w + w ∑_l M k l (x l - δ_{kl}) / (N - 1)`, with `δ_{kl} = 1` if `l = k` and `0` otherwise:
 for the types A, B and C (`k = 0, 1, 2`) at the state `(i, j)`, the fitnesses `f_{ij}`, `g_{ij}`
-and `h_{ij}` of Ferreira and Neves's (16). Lean's division gives the value `1 - w` for `N = 1`. -/
+and `h_{ij}` of Ferreira and Neves's (16). Lean's division gives the value `1 - w` for `N = 1`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(16). -/
 noncomputable def payoffFitness (M : Matrix (Fin 3) (Fin 3) ℝ) (w : ℝ) (N : ℕ) :
     Fin 3 → (Fin 3 → ℕ) → ℝ :=
   fun k x => 1 - w + w * (∑ l, M k l * ((x l : ℝ) - if l = k then 1 else 0)) / ((N : ℝ) - 1)
