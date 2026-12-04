@@ -1,9 +1,9 @@
 # The symmetric functions property
 
-Let $\mathcal E$ be a cartesian closed category with finite limits, and let $R$ be a commutative ring
-object containing $\mathbb Q$. An object $M$ has the **symmetric functions property** if for every
-$n\geq1$ and every map $\tau:D^n\to M$ that is symmetric, invariant under every permutation of the
-$n$ coordinates, there is a unique map $t:D_n\to M$ with
+Let $\mathcal E$ be a cartesian closed category with finite limits and $R$ a commutative ring object.
+An object $M$ has the **symmetric functions property** if for every $n\geq1$ and every map
+$\tau:D^n\to M$ that is symmetric, invariant under every permutation of the $n$ coordinates, there is
+a unique map $t:D_n\to M$ with
 
 $$
 \tau(d_1,\dots,d_n)=t(d_1+\dots+d_n)\qquad\text{for all }(d_1,\dots,d_n)\in D^n ,
