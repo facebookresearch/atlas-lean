@@ -41,12 +41,6 @@ namespace CuspForm
 
 variable {N : ℕ} {k : ℤ}
 
-private lemma qCoeff_add (F G : CuspForm (Gamma0 N) k) (n : ℕ) :
-    qCoeff ⇑(F + G) n = qCoeff ⇑F n + qCoeff ⇑G n := by
-  rw [FunLike.coe_add]
-  simp only [qCoeff]
-  rw [ModularForm.qExpansion_add one_pos (one_mem_strictPeriods_Gamma0 N), map_add]
-
 private lemma qCoeff_heckeULin_rescaleLin [NeZero N] {R d p : ℕ} (h : d * R ∣ N) (hpN : p ∣ N)
     (hp0 : p ≠ 0) (g : CuspForm (Gamma0 R) k) (n : ℕ) :
     qCoeff ⇑(heckeULin k hpN (rescaleLin h k g)) n =
@@ -88,7 +82,12 @@ private lemma heckeULin_rescaleLin_add [NeZero N] {R d p : ℕ} [NeZero R] (hp :
       rescaleLin h k (heckeTLin k hp hpR g) := by
   refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma0 N) fun n => ?_
   have hcop : Nat.Coprime d p := ((Nat.Prime.coprime_iff_not_dvd hp).2 hpd).symm
-  rw [qCoeff_add, qCoeff_heckeULin_rescaleLin h hpN hp.ne_zero, qCoeff_rescaleLin,
+  rw [FunLike.coe_add, ModularFormClass.qCoeff_add
+      (ModularFormClass.analyticAt_cuspFunction_zero (heckeULin k hpN (rescaleLin h k g)) one_pos
+        (one_mem_strictPeriods_Gamma0 N))
+      (ModularFormClass.analyticAt_cuspFunction_zero (rescaleLin h' k g) one_pos
+        (one_mem_strictPeriods_Gamma0 N)),
+    qCoeff_heckeULin_rescaleLin h hpN hp.ne_zero, qCoeff_rescaleLin,
     qCoeff_rescaleLin, coe_heckeTLin_apply,
     qCoeff_heckeT _ (one_mem_strictPeriods_Gamma0 R) hp.ne_zero, coeffHeckeT_apply]
   by_cases hd : d ∣ n
