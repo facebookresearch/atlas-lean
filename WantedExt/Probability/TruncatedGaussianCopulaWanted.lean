@@ -35,7 +35,7 @@ open MeasureTheory Set Filter Topology
 
 /-- Theorem 1: the iid sign-product expectation for two distinct observed coordinates of a
 truncated Gaussian copula is the difference of the two four-dimensional Gaussian orthants. -/
-public theorem_wanted populationTau_eq_bridge {p : ℕ} (P : Measure (Fin p → ℝ))
+public theorem_wanted kendallTau_observedLaw_eq_bridge {p : ℕ} (P : Measure (Fin p → ℝ))
     [IsProbabilityMeasure P] {f S} (h : IsCopulaLaw P f S) {j k : Fin p} (hjk : j ≠ k)
     {c d : ℝ} (hc : 0 < c) (hd : 0 < d) :
     kendallTau (observedLaw P j k c d) = bridge (f j c) (f k d) (S j k)
