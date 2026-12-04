@@ -4,7 +4,7 @@ A nonunital stable ∞-operad O⊗→N Surj is corepresentable: operations with 
 
 ## Depends on
 
-- [Infinity-operad in the finite-pointed-set presentation](../../../monoidal-categories/infinity-operads/infinity-operad.md)
+- [Infinity-operad in the finite-pointed-set presentation](../../../monoidal-categories/higher-algebra/infinity-operads/infinity-operad.md)
 - [Presentability and stability of spectrum objects](../../stable-infinity-categories/spectrum-objects-presentable-stable.md)
 - [Kappa-compact object in an infinity-category](../../../accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/kappa-compact-object.md)
 
