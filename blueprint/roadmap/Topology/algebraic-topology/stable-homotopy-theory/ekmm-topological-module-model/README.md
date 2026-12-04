@@ -9,3 +9,5 @@ The linear-isometries S-module and R-module models, their topological enrichment
 - [The topological model structure on EKMM R-modules](ekmm-module-topological-model-structure.md)
 - [A proper simplicial EKMM module](proper-simplicial-ekmm-module.md)
 - [Proper EKMM module realization preserves equivalences](proper-ekmm-module-realization-invariance.md)
+
+- [Carrier foundations](carrier-foundations/README.md)
