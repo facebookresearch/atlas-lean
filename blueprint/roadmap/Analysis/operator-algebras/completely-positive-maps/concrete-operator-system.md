@@ -36,3 +36,7 @@ C*-algebra.
 
 - Vern Paulsen, Completely Bounded Maps and Operator Algebras, Cambridge Studies in Advanced Mathematics 78, Cambridge University Press, 2002.
 - Kenneth R. Davidson and Matthew Kennedy, The Choquet boundary of an operator system, Duke Mathematical Journal 164 (2015), 2989–3004.
+
+- Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Tensor products of operator systems, Journal of Functional Analysis 261 (2011), 267–299, DOI 10.1016/j.jfa.2011.03.014; arXiv:0910.2210v3 fixed author version — [source edition](https://arxiv.org/pdf/0910.2210v3), §2, concrete operator systems and induced matrix cones; Theorem2.3.
+- Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Quotients, exactness, and nuclearity in the operator system category, Advances in Mathematics 235 (2013), 321–360, DOI 10.1016/j.aim.2012.05.025; arXiv:1008.2811v2 fixed author version — [source edition](https://arxiv.org/pdf/1008.2811v2), §2, concrete-system/matrix-order conventions.
+- Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Tensor products of operator systems, Journal of Functional Analysis 261 (2011), 267–299, DOI 10.1016/j.jfa.2011.03.014; arXiv:0910.2210 0910.2210v3 fixed author version — [source edition](https://arxiv.org/pdf/0910.2210v3), §2, concrete operator systems and induced matrix cones; Theorem2.3.

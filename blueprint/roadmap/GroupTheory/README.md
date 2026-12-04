@@ -119,3 +119,7 @@ Frobenius groups to highly homogeneous and cofinitary groups on infinite sets, a
 - [Not yet classified](not-yet-classified/README.md)
 - [Groups, subgroups and quotients](group-basics/README.md)
 - [Semigroups and monoids](semigroups-and-monoids/README.md)
+
+## Further constructions and comparisons
+
+- [Topological group theory](topological-group-theory/README.md)

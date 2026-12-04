@@ -1,18 +1,10 @@
 # The nonnegative self-adjoint square root
 
-Every nonnegative densely defined self-adjoint A on an arbitrary complex Hilbert space
-has a unique nonnegative self-adjoint B with B^2=A as operators, including equality of
-domains. If P_A is its representing PVM, B=integral sqrt(max(lambda,0)) dP_A and
-D(B)={x:integral lambda d mu_x<infinity}.
+Every nonnegative densely defined self-adjoint A on an arbitrary complex Hilbert space has a unique nonnegative self-adjoint B with B^2=A as operators, including equality of domains. If P_A is its representing PVM, B=integral sqrt(max(lambda,0)) dP_A and D(B)={x:integral lambda d mu_x<infinity}.
 
 ## Proof sketch
 
-A negative bounded spectral cut would contradict nonnegativity, so P_A is supported
-on[0,infinity). The real integral theorem defines B, and the norm identity/cut
-approximation identifies D(B²) with the lambda²-integrable domain of A. For uniqueness
-take the PVM of any nonnegative self-adjoint candidate B; pushing it forward under t↦t²
-gives a representing PVM of A. The square map is injective on[0,infinity), so unique
-spectral resolution recovers B.
+A negative bounded spectral cut would contradict nonnegativity, so P_A is supported $on[0,infinity)$. The real integral theorem defines B, and the norm identity/cut approximation identifies D(B²) with the lambda²-integrable domain of A. For uniqueness take the PVM of any nonnegative self-adjoint candidate B; pushing it forward under t↦t² gives a representing PVM of A. The square map is injective $on[0,infinity)$, so unique spectral resolution recovers B.
 
 ## Depends on
 
