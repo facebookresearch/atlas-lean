@@ -20,6 +20,15 @@ open MathlibExt.GameTheory.MechanismDesign
 open MathlibExt.GameTheory.MechanismDesign.RandomSampling
 open MathlibExt.GameTheory.MechanismDesign.DigitalGoods
 
+open scoped ENNReal
+
+/-! The sampling law, including both realizations with an empty side. -/
+
+example (S : Finset (Fin 2)) : uniformRealization S = (4 : ℝ≥0∞)⁻¹ := by
+  change ((Fintype.card (Finset (Fin 2)) : ℝ≥0∞))⁻¹ = _
+  rw [Fintype.card_finset, Fintype.card_fin]
+  norm_num
+
 /-! The frontier profile `(10, 3)`: exactly a quarter of `F⁽²⁾`. -/
 
 example : expectedRevenue ![(10 : ℝ), 3] = 3 / 2 := by
@@ -42,7 +51,7 @@ example : F2 ![(5 : ℝ), 5] = 10 := by
   rw [(expectedRevenue_of_eq (y := 5) (by norm_num)).2, (expectedRevenue_of_eq (by norm_num)).1]
   norm_num
 
--- A zero bid: the expected revenue is zero and so is `F⁽²⁾`.
+-- With bids `(7, 0)`, both expected revenue and `F⁽²⁾` are zero.
 example : expectedRevenue ![(7 : ℝ), 0] = 0 := by
   rw [expectedRevenue_fin_two]
   norm_num
@@ -74,7 +83,37 @@ example : samplePrice ({0, 1} : Finset (Fin 2)) ![4, 2] = some 4 := by
     rcases hj with rfl | rfl <;> norm_num
   rw [hp, le_antisymm hle (hg.2 h4)]
 
-/-! Realized against expected utility, through the mechanism of each realization. -/
+/-! Signed bids: receipts are not floored at zero, unlike the benchmark. -/
+
+example : revenue ({0} : Finset (Fin 2)) ![-1, -1] = -2 ∧
+    revenue ({1} : Finset (Fin 2)) ![-1, -1] = -2 := by
+  have h0 : ({0} : Finset (Fin 2))ᶜ = {1} := by decide
+  have h1 : ({1} : Finset (Fin 2))ᶜ = {0} := by decide
+  norm_num [revenue, Fin.sum_univ_two, pay, facedPrice, h0, h1]
+
+example : expectedRevenue ![(-1 : ℝ), -1] = -1 ∧ F2 ![(-1 : ℝ), -1] = 0 ∧
+    ¬ F2 ![(-1 : ℝ), -1] ≤ 4 * expectedRevenue ![(-1 : ℝ), -1] := by
+  have hrev : expectedRevenue ![(-1 : ℝ), -1] = -1 := by
+    rw [expectedRevenue_fin_two]
+    norm_num
+  have hw : (winners ![(-1 : ℝ), -1] (-1) : ℝ) = 2 := by
+    rw [winners_eq_sum, Fin.sum_univ_two]
+    norm_num
+  have hF : F2 ![(-1 : ℝ), -1] = 0 := by
+    apply benchmark_eq_of le_rfl _ (Or.inl rfl)
+    intro i _
+    fin_cases i <;>
+      (change priceRevenue ![(-1 : ℝ), -1] (-1) ≤ 0; rw [priceRevenue, hw]; norm_num)
+  exact ⟨hrev, hF, by rw [hrev, hF]; norm_num⟩
+
+-- Zero-bid normalization does not extend to signed reports.
+example : facedPrice ({0} : Finset (Fin 2)) ![0, -1] 0 = some (-1) ∧
+    alloc ({0} : Finset (Fin 2)) ![0, -1] 0 = 1 ∧
+    pay ({0} : Finset (Fin 2)) ![0, -1] 0 = -1 := by
+  have h : ({0} : Finset (Fin 2))ᶜ = {1} := by decide
+  simp [alloc, pay, facedPrice, h]
+
+/-! Realized utilities, through the mechanism of each realization. -/
 
 -- Bidder `0` with value `10` is offered `3` whenever it is split from bidder `1`.
 example : (mechanism ({0} : Finset (Fin 2))).utility 0 10 ![10, 3] = 7 := by
@@ -120,6 +159,11 @@ example : RandomizedMechanism.IsUniversallyTruthful (rsop (ι := Fin 5)) quasili
   rsop_isUniversallyTruthful
 example (b : Fin 2 → ℝ) (hb : ∀ i, 0 ≤ b i) : F2 b ≤ 4 * expectedRevenue b :=
   fourfold_of_card_le_two le_rfl b hb
+
+-- Check the quantified proposition, not its truth.
+example : FourfoldBound ↔
+    ∀ (n : ℕ) (b : Fin n → ℝ), (∀ i, 0 ≤ b i) → F2 b ≤ 4 * expectedRevenue b :=
+  Iff.rfl
 
 /-! Pricing a bidder from its own side is not truthful: with one bidder, posting the
 optimal price of the bidder's own sample charges its bid. -/
