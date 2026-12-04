@@ -19,7 +19,7 @@ import Mathlib.Tactic.LinearCombination
 proves that it computes the polynomial-level CRC `Cslib.CodingTheory.CRC.encode` over
 `F₂ = ZMod 2`.
 
-An `r`-bit register value `c` holds the polynomial `regPoly r c`, in which bit `i` of `c` is the
+An `r`-bit register value `c` holds the polynomial `regPoly r c`, in which bit `i` of `c`, for `i < r`, is the
 coefficient of `X^(r - 1 - i)`, and a reflected generator `P < 2^r` stands for the generator
 `X^r + regPoly r P` of degree `r`. An octet string stands for `bytesPoly bytes`: the octets in
 order, each least significant bit first, so bit 0 of the first octet is the coefficient of the highest power in the fixed-width encoding.
@@ -44,7 +44,7 @@ namespace Cslib.CodingTheory.CRC
 
 open Polynomial
 
-/-- The polynomial over `F₂` held by an `r`-bit reflected register `c`: bit `i` of `c` is the
+/-- The polynomial over `F₂` held by an `r`-bit reflected register `c`: bit `i` of `c`, for `i < r`, is the
 coefficient of `X^(r - 1 - i)`. Bit 0 is the coefficient of `X^(r - 1)`, the highest fixed-width slot, and the other `r - 1` bits are
 the register `c / 2` of width `r - 1`. -/
 noncomputable def regPoly : ℕ → ℕ → (ZMod 2)[X]
@@ -57,7 +57,7 @@ noncomputable def bytesPoly : List UInt8 → (ZMod 2)[X]
   | [] => 0
   | b :: bs => X ^ (8 * bs.length) * regPoly 8 b.toNat + bytesPoly bs
 
-/-- Read the low bit as the coefficient of the highest power and recurse on the remaining bits. -/
+/-- Read the low bit as the coefficient of the highest slot `X^r` (zero when the bit is clear) and recurse on the remaining bits. -/
 theorem regPoly_succ (r c : ℕ) :
     regPoly (r + 1) c = (if c % 2 = 1 then X ^ r else 0) + regPoly r (c / 2) := rfl
 
@@ -235,7 +235,7 @@ theorem bytesPoly_append (bs₁ bs₂ : List UInt8) :
     ring
 
 /-- **The register over an octet string**: from the register `c` below `2^r`, with generator below `2^r`, the `k` octets of `bytes` give
-`(X^(8k) · c + X^r · bytesPoly bytes) mod g`. -/
+`(X^(8k) · regPoly r c + X^r · bytesPoly bytes) mod g`. -/
 theorem regPoly_crcReg {r P c : ℕ} (hP : P < 2 ^ r) (hc : c < 2 ^ r) (bytes : List UInt8) :
     regPoly r (crcReg P c bytes) =
       (X ^ (8 * bytes.length) * regPoly r c + X ^ r * bytesPoly bytes) %
