@@ -36,8 +36,9 @@ Euclidean norm of a row `U i` is that of `WithLp.toLp 2 (U i)` in `EuclideanSpac
 
 The rank is at least the rank of `B` (`Matrix.rank_le_boundedFactorizationRank`, for finitely
 many columns), it decreases as `β` grows (`Matrix.boundedFactorizationRank_anti`), the zero
-matrix has rank `0` for every `β ≥ 0` (`Matrix.boundedFactorizationRank_zero`), and a finite
-rank is attained by some factorization (`Matrix.exists_of_boundedFactorizationRank_ne_top`).
+matrix has rank `0` for every `β ≥ 0` (`Matrix.boundedFactorizationRank_zero`) and is the only
+matrix of rank `0` (`Matrix.eq_zero_of_boundedFactorizationRank_eq_zero`), and a finite rank is
+attained by some factorization (`Matrix.exists_of_boundedFactorizationRank_ne_top`).
 
 ## References
 
@@ -169,6 +170,17 @@ theorem boundedFactorizationRank_zero (hβ : 0 ≤ β) :
       rw [h1, h2, WithLp.toLp_zero, norm_zero, zero_mul]
       exact hβ
   simpa using h
+
+-- A matrix of rank `0` is zero: it is the product of two matrices with no columns.
+theorem eq_zero_of_boundedFactorizationRank_eq_zero (h : B.boundedFactorizationRank β = 0) :
+    B = 0 := by
+  obtain ⟨k, hk, U, V, hB, -⟩ := exists_of_boundedFactorizationRank_ne_top (h ▸ ENat.zero_ne_top)
+  rw [h] at hk
+  have hk0 : k = 0 := by exact_mod_cast hk.symm
+  subst hk0
+  rw [hB]
+  ext i j
+  simp [Matrix.mul_apply]
 
 -- A larger bound `β'` admits more factorizations, so the rank can only decrease.
 theorem boundedFactorizationRank_anti {β' : ℝ} (h : β ≤ β') :

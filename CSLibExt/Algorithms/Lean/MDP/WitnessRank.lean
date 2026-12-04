@@ -47,16 +47,43 @@ policies are computed in `M` by backward induction. One model `M⋆` is the true
   matrices `B` indexed by `𝓜` with `κ 𝓔_B ≤ B ≤ 𝒲` entrywise; `maxWitnessRank` is its maximum
   over the steps.
 
+## Main results
+
+* `witnessedMisfit_eq_iSup_jointLaw`: for countably many contexts and actions and a class of
+  bounded measurable test functions, `𝒲` is the integral probability metric between the joint
+  laws of `((x_h, a_h), (r, x'))` under `M'` and under `M⋆`, which share the law of
+  `(x_h, a_h)`.
+* `witnessedMisfit_eq_integral_totalVariationDist`: for countably many contexts and actions and
+  the class of all measurable test functions bounded by `1`, `𝒲` equals the average over `x_h` of
+  the per-context suprema, and both equal the average of
+  `‖R'∘P' - R⋆∘P⋆‖_TV = 2 sup_B |(R'∘P')(B) - (R⋆∘P⋆)(B)|`.
+* `witnessedMisfit_le_avgPerContextMisfit`: for countably many contexts and test functions
+  bounded by a common constant, `𝒲` is at most the average of the per-context suprema;
+  `exists_witnessedMisfit_lt_avgPerContextMisfit`: for a two-element symmetric class it can be
+  `0` while that average is `2`.
+* `avgBellmanError_le_witnessedMisfit`: for countably many contexts, finitely many actions, an
+  optimal policy `π'` of `M'` and a step `h < H`, `𝓔_B ≤ 𝒲` whenever `𝓕` contains a function
+  equal to `r + V_{M'}(x')` for rewards `r ∈ [0, 1]`; `isBellmanDominated_of_forall_mem`: so a
+  symmetric finite class of functions bounded by `2` that contains such a function for every
+  model of `𝓜`, each with an optimal policy, satisfies Bellman domination.
+* `IsBellmanDominated.witnessedMisfit_mem_witnessMatrices`: under Bellman domination, for a step
+  `h < H` and `κ ∈ [0, 1]`, every `𝒲(M, M', h)` is real, the real matrix of these misfits lies
+  in `𝒩_{κ,h}`, and the minimum defining the witness rank is attained.
+
 ## Implementation notes
 
 * Steps are numbered from `0`: step `h` of this file, at which the context `x_h` has been reached
   after `h` transitions, is step `h + 1` of the source's numbering `1, …, H`.
 * Contexts are discrete: initial and transition laws are probability mass functions. The results
   that need it assume that `X` is countable with measurable singletons, so that every function
-  on contexts is measurable. Rewards are real with arbitrary laws on `[0, 1]`.
+  on contexts is measurable and a test function can be chosen separately at each context. Rewards
+  are real with arbitrary laws on `[0, 1]`.
 * The optimal policies `π_M` enter the definitions as arguments: `pol M` is the policy used for
   the model `M`, and the results that need it assume `pol M` greedy for `Q_M`. The source's
   `π_M` is the greedy policy `argmax_a Q_M(x, a)` and leaves ties open.
+* Test functions are defined for every real reward, so the source's `r + V_M(x')`, unbounded in
+  `r`, is not bounded by `2` on its whole domain; the results on Bellman domination take any
+  function equal to it for rewards in `[0, 1]`, where every reward law is concentrated.
 * The source also assumes that the total reward is at most `1` almost surely; no definition or
   result here needs it.
 
@@ -67,7 +94,6 @@ Decision Processes: PAC bounds and Exponential Improvements over Model-free Appr
 Conference on Learning Theory (COLT 2019), PMLR 99:2898–2933; arXiv:1811.08540v3, Sections 2.1
 and 2.2, Definition 3 with Eqs. (2)–(4), Assumption 2 and Definition 5.
 -/
-
 @[expose] public section
 
 set_option autoImplicit false
