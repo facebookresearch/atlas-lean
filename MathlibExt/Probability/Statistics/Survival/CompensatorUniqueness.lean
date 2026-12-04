@@ -296,13 +296,13 @@ private theorem exists_bound_Iic {f : ℝ → ℝ} (hf : LocallyBoundedVariation
 
 /-- **Uniqueness of compensators for a single-jump history.**
 
-Let `ℱ` be a filtration on `ℝ` and `X` a random time such that `{X > s}` is an `ℱ s`-event and
-every `ℱ s`-event either contains `{X > s}` or misses it (nothing is learned before exit; for the
-censoring model these are `measurableSet_obsTime_le_history` and `history_inter_or_subset`). Let
-`A` and `A'` be two compensators of the same process `N`: both are predictable (`A t` is
-`ℱ_{t-}`-measurable) and stopped at `X`, almost every path is of finite variation on compact
-intervals and tends to `0` at `-∞`, and both `N - A`, `N - A'` are martingales. Then `A` and
-`A'` are indistinguishable. -/
+On a finite measure space, let `ℱ` be a filtration on `ℝ` and `X` a random time such that
+`{X > s}` is an `ℱ s`-event and every `ℱ s`-event either contains `{X > s}` or misses it (nothing
+is learned before exit; for the censoring model these are `measurableSet_obsTime_le_history` and
+`history_inter_or_subset`). Let `A` and `A'` be two compensators of the same process `N`: both
+are predictable (`A t` is `ℱ_{t-}`-measurable) and stopped at `X`, almost every path is of finite
+variation on compact intervals and tends to `0` at `-∞`, and both `N - A`, `N - A'` are
+martingales. Then `A` and `A'` are indistinguishable. -/
 theorem ae_forall_eq_of_isCompensator {ℱ : Filtration ℝ m0} {N A A' : ℝ → Ω → ℝ}
     (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω})
     (hpast : ∀ s (B : Set Ω), MeasurableSet[ℱ s] B →
@@ -428,7 +428,11 @@ theorem ae_forall_eq_of_isCompensator_history {A A' : ℝ → Ω → ℝ}
     (fun _ _ hB => history_inter_or_subset hT hC hB) hA hA' hApred hA'pred hAstop hA'stop
     hAfv hA'fv hAlim hA'lim
 
-/-- The compensator `A(t) = Λ((-∞, t ∧ X])` is stopped at the exit time `X`. -/
+/-- The compensator is stopped at the exit time `X`: for any measure `Λ` on `ℝ` (in the model,
+the hazard measure of the failure-time law; nothing here requires that),
+`A(t) = ∫_{(-∞, t]} Y dΛ`, computed in `[0, ∞]` and read as a real number with `A(t) = 0` if it is
+infinite (by `compensator_eq`, the mass `Λ((-∞, t ∧ X])` read the same way), satisfies
+`A(t) = A(t ∧ X)`. -/
 theorem compensator_min_obsTime (Λ : Measure ℝ) (t : ℝ) (ω : Ω) :
     compensator T C Λ t ω = compensator T C Λ (min t (obsTime T C ω)) ω := by
   rw [compensator_eq, compensator_eq, min_assoc, min_self]

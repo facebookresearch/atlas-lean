@@ -11,12 +11,27 @@ module
 public import MathlibExt.NumberTheory.TruncatedLogDiscriminant
 import Mathlib.Algebra.GCDMonoid.Finset
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.NumberTheory.Bertrand
 import Mathlib.RingTheory.Polynomial.Basic
 
 /-!
-# Positivity of the truncated logarithmic resultant
+# Positivity and nonsquare discriminants of truncated logarithmic polynomials
 
-The resultant product for the truncated logarithmic polynomial is positive in every positive degree.
+The resultant product for the truncated logarithmic polynomial is positive in every positive
+natural degree. For positive natural degrees congruent to $0$, $2$, or $3$ modulo $4$, the rational
+discriminant is not a square. In degrees congruent to $2$ or $3$ it is negative, and in degrees
+congruent to $0$ a prime from Bertrand's postulate gives the monomial reduction obstruction.
+
+## References
+
+* John Cullinan and Rylan Gajek-Leonard, *On the Discriminants of Truncated Logarithmic
+  Polynomials*, INTEGERS **25** (2025), Article A39, pp. 1–12, Equation (6) and Lemma 1
+  (pp. 5–6), and Proposition 1 (p. 6).
+* M.K. Shokri, J. Shaffaf, and R. Taleb, *Galois groups of Taylor polynomials of some elementary
+  functions*, International Journal of Number Theory **15** (2019), pp. 1127–1141, Theorem 3.1
+  (earlier Galois-group result, cited by Cullinan and Gajek-Leonard).
+* `MathlibExt.NumberTheory.TruncatedLogDiscriminant`: the signed-resultant identity and the
+  existing even-degree obstruction via reduction modulo a prime.
 -/
 
 namespace MetaMathlibExt
@@ -158,10 +173,7 @@ public theorem truncatedLogResultantProduct_pos {n : ℕ} (hn : 1 ≤ n) :
     have hpos : 0 < ((1 - z) * g.eval z).re := by
       rw [hscaled, mul_left_comm, ← Complex.ofReal_natCast, re_ofReal_mul]
       have hlcm : 0 < (truncatedLogLcm n : ℝ) := by
-        have hlcm : truncatedLogLcm n ≠ 0 := by
-          rw [truncatedLogLcm, Finset.lcm_ne_zero_iff]
-          exact fun j hj => Nat.ne_of_gt (Finset.mem_Icc.mp hj).1
-        exact_mod_cast Nat.pos_of_ne_zero hlcm
+        exact_mod_cast Nat.pos_of_ne_zero (truncatedLogLcm_ne_zero n)
       exact mul_pos hlcm ((mul_pos (by positivity) hdiff).trans_le hbound)
     refine ⟨?_, fun him => ?_⟩
     · intro heq
@@ -189,5 +201,44 @@ public theorem truncatedLogResultantProduct_pos {n : ℕ} (hn : 1 ≤ n) :
       exact Complex.pos_iff.mpr ⟨(hfactor w hw).2 him, him.symm⟩
   have hre := (Complex.pos_iff.mp hpos).1
   exact_mod_cast (show (0 : ℝ) < (truncatedLogResultantProduct n : ℝ) by simpa using hre)
+
+/-- **Nonsquare discriminants of $F_n$ for positive $n \equiv 0, 2, 3 \pmod 4$.** Let
+$F_n(x) = 1 + x + x^2/2 + \cdots + x^n/n$ be the truncated logarithmic polynomial and let
+$n \ge 1$ be a natural number with $n \equiv 0$, $2$ or $3 \pmod 4$. Then the discriminant of
+$F_n$ is not a square in $\mathbb{Q}$.
+
+Source: Cullinan and Gajek-Leonard, *On the Discriminants of Truncated
+Logarithmic Polynomials*, INTEGERS 25 (2025), Article A39, Proposition 1
+(`integers-2025-A39-prop-1`). -/
+public theorem not_isSquare_discr_truncatedLog_of_mod_four {n : ℕ} (hn : 1 ≤ n)
+    (h : n % 4 = 0 ∨ n % 4 = 2 ∨ n % 4 = 3) :
+    ¬ IsSquare (truncatedLogPolynomial n).discr := by
+  rcases h with h₀ | hneg
+  · obtain ⟨p, hp, hlt, hle⟩ := Nat.exists_prime_lt_and_le_two_mul (n / 2) (by omega)
+    have hpn : p < n := by
+      rcases hp.eq_two_or_odd with hp₂ | hpodd <;> omega
+    have he : Even n := Nat.even_iff.mpr (by omega)
+    exact not_isSquare_discr_truncatedLog_of_even hp he hpn (by omega)
+  · have hsign : Odd (n * (n - 1) / 2) := by
+      rcases hneg with h₂ | h₃
+      · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = 4 * k + 2 := ⟨n / 4, by omega⟩
+        rw [show 4 * k + 2 - 1 = 4 * k + 1 by omega,
+          show (4 * k + 2) * (4 * k + 1) = 2 * ((2 * k + 1) * (4 * k + 1)) by ring,
+          Nat.mul_div_cancel_left _ (by decide)]
+        exact (show Odd (2 * k + 1) from ⟨k, rfl⟩).mul ⟨2 * k, by omega⟩
+      · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = 4 * k + 3 := ⟨n / 4, by omega⟩
+        rw [show 4 * k + 3 - 1 = 4 * k + 2 by omega,
+          show (4 * k + 3) * (4 * k + 2) = 2 * ((4 * k + 3) * (2 * k + 1)) by ring,
+          Nat.mul_div_cancel_left _ (by decide)]
+        exact (show Odd (4 * k + 3) from ⟨2 * k + 1, by omega⟩).mul ⟨k, rfl⟩
+    have hP : (0 : ℚ) < (truncatedLogResultantProduct n : ℚ) := by
+      exact_mod_cast truncatedLogResultantProduct_pos hn
+    have hnQ : (0 : ℚ) < (n : ℚ) := by exact_mod_cast (show 0 < n by omega)
+    have hL : (0 : ℚ) < (truncatedLogLcm n : ℚ) := by
+      exact_mod_cast Nat.pos_of_ne_zero (truncatedLogLcm_ne_zero n)
+    have hprod : (truncatedLogPolynomial n).discr * (truncatedLogLcm n : ℚ) ^ (n - 1) < 0 := by
+      rw [discr_truncatedLog_mul_lcm (by omega), hsign.neg_one_pow]
+      exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by norm_num) hnQ) hP
+    exact fun hs ↦ hprod.not_ge (mul_nonneg hs.nonneg (pow_nonneg hL.le _))
 
 end MetaMathlibExt

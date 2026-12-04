@@ -6,4 +6,4 @@ decomposition property (MJD) but not the additive Jordan decomposition property 
 at most $B$.
 
 A. W. Hales and I. B. S. Passi asked whether only finitely many isomorphism classes of finite
-$2$-groups $G$ have MJD but not AJD for $\mathbb{Z}[G]$; a bound on the orders is equivalent.
+$2$-groups $G$ have MJD but not AJD for $\mathbb{Z}[G]$.
