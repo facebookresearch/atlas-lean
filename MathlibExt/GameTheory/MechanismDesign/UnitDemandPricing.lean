@@ -55,8 +55,8 @@ ordinary inverse. The buyer purchases at zero utility and breaks ties in the sel
 * `RegularValues.expectedRevenue_le_copies`: the copies bound, for every real price vector.
 * `RegularValues.integral_copies_le_of_cutoff`, `RegularValues.noSaleProb_mul_sum_le`
   (Lemma 8), `RegularValues.mul_one_sub_noSaleProb_le` (Lemma 7).
-* `RegularValues.expectedRevenue_le_three_mul_reservePrice`: Theorem 14; `chk_theorem14` adds
-  the paper's nonnegative values.
+* `RegularValues.expectedRevenue_le_three_mul_reservePrice`: CHK Theorem 14 for a calibrated
+  virtual reserve. It does not require the paper's nonnegative lower support bounds.
 * `RegularValues.expectedRevenue_le_three_mul_of_cutoff_half` and
   `RegularValues.exists_cutoff_noSaleProb_eq_half`: Theorem 14 with a generalized inverse for
   a nonempty finite item set. On an empty market every pricing has zero revenue.
@@ -116,7 +116,8 @@ theorem Chooses.unique {p v : ι → ℝ} {i j : ι} (hi : Chooses p v i) (hj : 
   rcases hj.2 i hne with g1 | ⟨g1, g2 | ⟨g2, g3⟩⟩ <;>
   first | linarith | exact absurd (h3.trans g3) (lt_irrefl _)
 
-/-- Some item is affordable exactly when the buyer buys one. -/
+/-- On a finite linearly ordered item set, if some price is at most its item’s value,
+then the buyer chooses an item. -/
 theorem exists_chooses [Finite ι] {p v : ι → ℝ} (h : ∃ j, p j ≤ v j) :
     ∃ i, Chooses p v i := by
   have := Fintype.ofFinite ι
@@ -241,22 +242,20 @@ theorem measurable_revenue [Fintype ι] (p : ι → ℝ) : Measurable (revenue p
 
 end Choice
 
-/-! ### Independent regular values -/
+/-! ### Regular marginal value laws -/
 
 section Values
 
 variable {ι : Type*} {f : ι → ℝ → ℝ} {a b : ι → ℝ}
 
-/-- **Independent regular values** (CHK 2008, §2). Item `i`'s value is absolutely continuous
-on a bounded support `[a i, b i]`, `a i < b i`, with a density `f i` that is integrable on the
-support, positive on its interior `(a i, b i)`, with `∫ f i = 1`, and whose virtual valuation
-`t - (1 - F t) / f t` is nondecreasing on the interior (Definition 4). Nothing is assumed at the
-two endpoints, which are null: the density may vanish or jump there, and the virtual valuation
-may tend to `-∞` at `a i` (as for `F t = t²` on `[0, 1]`). The density need not be continuous:
-regularity forces continuity only off a countable set. Unbounded supports are not covered (the
-paper's ranges `[ℓᵢ, hᵢ]` are bounded). The joint law is the product `Measure.pi (valueLaw f a b)`.
-The paper's values are nonnegative (`0 ≤ a i`); no result needs that, so it is a hypothesis
-only of `chk_theorem14`. -/
+/-- **Regular marginal value laws** (CHK 2008, §2, Definition 4). For each item `i`, the
+support interval has finite endpoints `a i < b i`. Its density `f i` is integrable there,
+positive on the open interior and has integral one. Its virtual valuation `t - (1 - F t) / f t`
+is nondecreasing on the interior. No endpoint value of the density is prescribed; in particular
+it may vanish at the lower endpoint, as for `F t = t²` on `[0, 1]`.
+
+These conditions apply to each marginal separately. The joint law used in `expectedRevenue` and
+`noSaleProb` is the product of those marginals. -/
 structure RegularValues (f : ι → ℝ → ℝ) (a b : ι → ℝ) : Prop where
   lt : ∀ i, a i < b i
   integrableOn : ∀ i, IntegrableOn (f i) (Icc (a i) (b i))
@@ -608,9 +607,8 @@ noncomputable def copiesVirtualSurplus (h : RegularValues f a b)
 
 variable [DecidableEq ι]
 
-/-- **Conditioning on the other coordinates.** Under a finite product of probability laws,
-`E[g] = E_w[E_s[g(w with coordinate i set to s)]]`. -/
-theorem integral_eq_integral_update (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
+/- For integrable `g`, first average over an independent replacement of coordinate `i`. -/
+private theorem integral_eq_integral_update (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
     (i : ι) {g : (ι → ℝ) → ℝ} (hg : Integrable g (Measure.pi ν)) :
     ∫ v, g v ∂(Measure.pi ν) = ∫ w, (∫ s, g (update w i s) ∂(ν i)) ∂(Measure.pi ν) := by
   have hmp := measurePreserving_update_pi ν i
@@ -624,7 +622,7 @@ theorem integral_eq_integral_update (ν : ι → Measure ℝ) [∀ j, IsProbabil
   rw [integral_map hmp.measurable.aemeasurable hfm]
   exact integral_prod _ hF
 
-theorem integrable_integral_update (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
+private theorem integrable_integral_update (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
     (i : ι) {g : (ι → ℝ) → ℝ} (hg : Integrable g (Measure.pi ν)) :
     Integrable (fun w => ∫ s, g (update w i s) ∂(ν i)) (Measure.pi ν) :=
   ((measurePreserving_update_pi ν i).integrable_comp_of_integrable hg).integral_prod_left
@@ -773,11 +771,10 @@ theorem measurableSet_noSale [Countable ι] (p : ι → ℝ) :
 
 variable [LinearOrder ι]
 
-/-- **Pointwise cutoff bound.** If the virtual price `ν ≥ 0` is posted by cutoffs `p` and no
-value sits exactly at its cutoff, the copies auction of *any* prices `q` has virtual surplus at
-most `∑ᵢ φᵢ(vᵢ) 1{vᵢ ≥ pᵢ} + ν 1{no item is affordable at p}`: its winner's virtual value is
-either one of the nonnegative accepted terms or at most `ν` (CHK 2008, Corollaries 3 and 6 with
-the virtual-surplus form of Lemma 9). -/
+/-- **Pointwise cutoff bound.** Let `p` post a common virtual price `ν ≥ 0` for regular item
+values. Suppose every `vᵢ` is strictly inside its support `(aᵢ, bᵢ)` and `vᵢ ≠ pᵢ` for every
+item. At that profile, the copies auction for any real price vector `q` has virtual surplus at
+most `∑ᵢ φᵢ(vᵢ) 1{pᵢ ≤ vᵢ} + ν 1{all vᵢ < pᵢ}` (CHK 2008, Corollaries 3 and 6 and Lemma 9). -/
 theorem copiesVirtualSurplus_le_of_cutoff (h : RegularValues f a b) {ν : ℝ} (hν : 0 ≤ ν)
     {p : ι → ℝ} (hc : IsVirtualCutoff h ν p) (q v : ι → ℝ)
     (hv : ∀ i, v i ∈ Ioo (a i) (b i)) (hvp : ∀ i, v i ≠ p i) :
@@ -1189,12 +1186,11 @@ theorem expectedRevenue_nonneg [LinearOrder ι] {p : ι → ℝ} (hp : ∀ i, 0 
 
 variable [LinearOrder ι]
 
-/-- **Theorem 14 of CHK 2008** (arXiv:0808.1671v1, §3.1). Let the unit-demand buyer's item
-values be independent and regular in the sense of `RegularValues`, and let `ν₁/₂` be a virtual
-price whose reserve prices leave every item unsold with probability one half,
-`χ(r(ν₁/₂)) = 1/2` (such `ν₁/₂` need not exist; see `exists_cutoff_noSaleProb_eq_half`). With
-`ν = max(0, ν₁/₂)`, the pricing `p = r(ν)` earns at least a third of the expected revenue of every
-real item-price vector `q`, the buyer choosing as in `Chooses` under both. -/
+/-- **Chawla–Hartline–Kleinberg, Theorem 14** (arXiv:0808.1671v1, §3.1). For one unit-demand
+buyer with independent regular item values, suppose a virtual price `ν₁/₂` satisfies
+`χ(r(ν₁/₂)) = 1/2`. The prices `r(max(0, ν₁/₂))` then earn at least one third of the expected
+revenue of every real item-price vector `q`, under the same buyer-choice rule. The paper assumes
+nonnegative values; this bound does not require nonnegative lower support endpoints. -/
 theorem expectedRevenue_le_three_mul_reservePrice (ν₁₂ : ℝ)
     (hν₁₂ : noSaleProb f a b (fun i => h.reservePrice i ν₁₂) = 1 / 2) (q : ι → ℝ) :
     expectedRevenue f a b q ≤
@@ -1588,18 +1584,6 @@ theorem exists_half_and_three_mul_of_strictMono [Nonempty ι]
   exact ⟨ν₁₂, hν, h.expectedRevenue_le_three_mul_reservePrice ν₁₂ hν⟩
 
 end RegularValues
-
-/-- **CHK 2008, Theorem 14, as stated.** One unit-demand buyer with nonnegative, independent,
-regular item values; `ν₁/₂` with `χ(r(ν₁/₂)) = 1/2`; the pricing `r(max(0, ν₁/₂))` is a
-3-approximation to the optimal item pricing: every real price vector earns at most three times
-as much. Nonnegativity of the values is the paper's premise; the proof does not use it
-(`RegularValues.expectedRevenue_le_three_mul_reservePrice`). -/
-@[nolint unusedArguments]
-theorem chk_theorem14 (h : RegularValues f a b) (_hnonneg : ∀ i, 0 ≤ a i) (ν₁₂ : ℝ)
-    (hν₁₂ : noSaleProb f a b (fun i => h.reservePrice i ν₁₂) = 1 / 2) (q : ι → ℝ) :
-    expectedRevenue f a b q ≤
-      3 * expectedRevenue f a b (fun i => h.reservePrice i (max 0 ν₁₂)) :=
-  h.expectedRevenue_le_three_mul_reservePrice ν₁₂ hν₁₂ q
 
 end Corollaries
 
