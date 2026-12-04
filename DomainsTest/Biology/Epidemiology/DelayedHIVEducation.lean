@@ -244,6 +244,14 @@ example : Q.charMatrix 1 2 3 4 5 0 4 2 = 31 * 5 := by
   norm_num [Params.charMatrix, Q]
 example : Q.charMatrix 1 2 3 4 5 0 4 4 = 23 * 1 + 29 * 2 + 31 * 3 - (2 + 3) := by
   norm_num [Params.charMatrix, Q]
+example : Q.charMatrix 1 2 3 4 5 0 0 3 = -49 := by norm_num [Params.charMatrix, Params.γ, Q]
+example : Q.charMatrix 1 2 3 4 5 0 1 1 = -(2 + 29 * 5) := by norm_num [Params.charMatrix, Q]
+example : Q.charMatrix 1 2 3 4 5 0 1 3 = 17 := by norm_num [Params.charMatrix, Q]
+example : Q.charMatrix 1 2 3 4 5 0 2 0 = 19 * 4 := by norm_num [Params.charMatrix, Q]
+example : Q.charMatrix 1 2 3 4 5 0 2 2 = -(2 + 31 * 5) := by norm_num [Params.charMatrix, Q]
+example : Q.charMatrix 1 2 3 4 5 0 3 3 = -11 := by norm_num [Params.charMatrix, Q]
+example : Q.charMatrix 1 2 3 4 5 0 4 0 = 23 * 5 := by norm_num [Params.charMatrix, Q]
+example : Q.charMatrix 1 2 3 4 5 0 4 1 = 29 * 5 := by norm_num [Params.charMatrix, Q]
 example : Q.charMatrix 1 2 3 4 5 0 0 1 = 0 := by
   norm_num [Params.charMatrix, Q]
 
