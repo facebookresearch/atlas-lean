@@ -146,7 +146,7 @@ theorem quasiIso_colimMap
     (hα : ∀ j, QuasiIso (α.app j)) : QuasiIso (colim.map α) := by
   rw [quasiIso_iff]
   intro n
-  rw [HomologicalComplex.quasiIsoAt_iff_isIso_homologyMap]
+  rw [quasiIsoAt_iff_isIso_homologyMap]
   let H := HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n
   let β := Functor.whiskerRight α H
   let : ∀ j, IsIso (β.app j) := fun j => by
