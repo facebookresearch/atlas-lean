@@ -14,7 +14,8 @@ public import MathlibExt.Probability.FiniteProbability
 # Standardization by the sample standard deviation
 
 Unlike `MathlibExt.Probability.FiniteProbability.standardize`, these z-scores use
-Bessel's correction: the sum of squared deviations is divided by `n − 1`, not `n`.
+Bessel's correction: the sum of squared deviations is divided by `n − 1`, not `n`, so they are
+`√((n − 1) / n)` times the standardization (`sampleZScore_eq_mul_standardize`).
 A matrix is treated as one sample indexed by row-column pairs.
 -/
 
@@ -64,5 +65,26 @@ theorem sampleZScore_const_mul (x : ι → ℝ) {a : ℝ} (ha : 0 < a) :
   rw [sampleZScore, hm, hv, ← mul_sub, Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le,
     mul_div_mul_left _ _ ha.ne']
   rfl
+
+-- The sample z-score with divisor `n - 1` is `√((n - 1) / n)` times `standardize`, the z-score with
+-- divisor `n`, with no hypothesis: for data of variance `0`, a singleton included, both are `0`.
+theorem sampleZScore_eq_mul_standardize (x : ι → ℝ) (i : ι) :
+    sampleZScore x i = √((Fintype.card ι - 1) / Fintype.card ι) * standardize x i := by
+  rcases eq_or_ne (sampleVar x) 0 with h | h
+  · simp [sampleZScore, standardize, sub_sampleMean_eq_zero_of_sampleVar_eq_zero h i]
+  rw [sampleZScore, standardize, sampleVarUnbiased_eq_mul_sampleVar]
+  rcases eq_or_ne ((Fintype.card ι : ℝ) - 1) 0 with h1 | h1
+  · simp [h1]
+  have : Nonempty ι := ⟨i⟩
+  have hG : (1 : ℝ) ≤ Fintype.card ι := by exact_mod_cast Fintype.card_pos
+  have h1' : 0 < (Fintype.card ι : ℝ) - 1 := lt_of_le_of_ne (by linarith) (Ne.symm h1)
+  have hs : 0 < sampleVar x := lt_of_le_of_ne (by unfold sampleVar; positivity) (Ne.symm h)
+  have hq : 0 < (Fintype.card ι : ℝ) / (Fintype.card ι - 1) := by positivity
+  have hinv : ((Fintype.card ι : ℝ) - 1) / Fintype.card ι =
+      ((Fintype.card ι : ℝ) / (Fintype.card ι - 1))⁻¹ := (inv_div _ _).symm
+  rw [Real.sqrt_mul hq.le, hinv, Real.sqrt_inv]
+  have : √((Fintype.card ι : ℝ) / (Fintype.card ι - 1)) ≠ 0 := (Real.sqrt_pos.mpr hq).ne'
+  have : √(sampleVar x) ≠ 0 := (Real.sqrt_pos.mpr hs).ne'
+  field_simp
 
 end MathlibExt.Probability.FiniteProbability
