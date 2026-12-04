@@ -25,9 +25,10 @@ policy `π : StochasticPolicy S A`, this file defines two maps on Q-functions `Q
 
 The main result, `stateActionKernel_mulVec_apply`, gives the two forms of `P^π Q`:
 `(P^π Q)(x, a) = ∑ x', ∑ a', P(x' | x, a) π(a' | x') Q(x', a') = ∑ x', P(x' | x, a) (𝔼_π Q)(x')`.
-So `(T^π Q)(x, a)` is the action value `qValue M γ (𝔼_π Q) x a` of the state function `𝔼_π Q`
-(`stochQBellman_apply`). When `M` is stochastic, `stateActionKernel_mem` shows that `P^π` is a
-row-stochastic matrix: its entries are nonnegative and each of its rows sums to `1`.
+When `M` is stochastic, `stateActionKernel_mem` shows that `P^π` is a row-stochastic matrix: its
+entries are nonnegative and each of its rows sums to `1`. A bridge lemma, `stochQBellman_apply`,
+writes `(T^π Q)(x, a)` as the action value `qValue M γ (𝔼_π Q) x a` of the state function
+`𝔼_π Q`.
 
 Neither the definitions nor `stateActionKernel_mulVec_apply` need the transition values to be
 stochastic, the discount to lie in `[0, 1)` or the states and actions to be nonempty. Norms and
@@ -99,7 +100,7 @@ $(\mathbb{E}_\pi Q)(x') = \sum_{a'} \pi(a' \mid x')\, Q(x', a')$.
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient
 Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29
 (NIPS 2016), arXiv:1606.02647v2: Section 1 defines $P^\pi$ by the first double sum, and Section 2
-writes $\mathbb{E}_\pi Q$. -/
+writes $\mathbb{E}_\pi Q$. The source does not state the second form. -/
 theorem stateActionKernel_mulVec_apply (M : MDP S A ℝ) (π : StochasticPolicy S A)
     (Q : S × A → ℝ) (x : S) (a : A) :
     (stateActionKernel M π *ᵥ Q) (x, a) =
