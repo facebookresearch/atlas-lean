@@ -49,6 +49,8 @@ example : RowLT (([3, 1, 2], 4) : List ℕ × ℕ) ([4, 1, 2], 0) := by
 example : IsBOSSMatrix 3 fig := by decide
 -- Wrong order `K`.
 example : ¬ IsBOSSMatrix 2 fig := by decide
+-- A label shorter than `K`.
+example : ¬ IsBOSSMatrix 3 [(([1, 2] : List ℕ), 0)] := by decide
 -- Swapping rows `3` and `4` (the two rows of `GAC`) breaks the tie order.
 example : ¬ IsBOSSMatrix 3 [([3, 1, 2], 4), ([3, 1, 2], 3)] := by decide
 -- A left-to-right sorted list is not sorted right to left.
@@ -201,6 +203,8 @@ example : HasSources fig [2, 3, 1] := by decide
 -- The row label `$$$` has no in-neighbour.
 example : ¬ HasSources fig [0] := by decide
 example : ¬ HasSources fig [] := by decide
+-- The only row `([0, 1], 2)` leads to `[1, 2]`, not to its own label `[0, 1]`.
+example : ¬ HasSources [(([0, 1] : List ℕ), 2)] [1] := by decide
 
 /-! ### The reduction on the running example -/
 

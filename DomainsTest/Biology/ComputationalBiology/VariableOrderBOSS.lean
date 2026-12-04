@@ -30,6 +30,7 @@ open MetaMathlibExt.VariableOrderBOSS Cslib.Bioinformatics.Assembly.DeBruijn Sym
 
 example : toNat G = 3 := by decide
 example : toNat sentinel = 0 := by decide
+example : toNat A = 1 ∧ toNat C = 2 ∧ toNat T = 4 := by decide
 example : sentinel < A := by decide
 example : A < C ∧ C < G ∧ G < T := by decide
 example : ¬ T < G := by decide
