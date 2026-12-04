@@ -142,15 +142,19 @@ private def S : ShortComplex C := ShortComplex.mk timesThree quotientThree (by
 private theorem short_exact : S.ShortExact := by
   refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
   · apply (ShortComplex.moduleCat_exact_iff S).2
+    change ∀ x : ℤ, (x : ZMod 3) = 0 → ∃ y : ℤ, 3 * y = x
     intro x hx
     have hcast : (x : ZMod 3) = 0 := hx
     obtain ⟨y, hy⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd x 3).1 hcast
     exact ⟨y, hy.symm⟩
   · apply (ModuleCat.mono_iff_injective timesThree).2
+    change Function.Injective (fun x : ℤ => 3 * x)
     intro x y hxy
     change 3 * x = 3 * y at hxy
     omega
-  · exact (ModuleCat.epi_iff_surjective quotientThree).2 ZMod.intCast_surjective
+  · apply (ModuleCat.epi_iff_surjective quotientThree).2
+    change Function.Surjective (fun x : ℤ => (x : ZMod 3))
+    exact ZMod.intCast_surjective
 
 private theorem hom_to_integer_zero (f : Q ⟶ Z) : f = 0 := by
   apply ModuleCat.hom_ext
