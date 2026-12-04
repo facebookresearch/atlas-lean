@@ -40,6 +40,10 @@ of constructibility are requested in
 `MathlibExt.AlgebraicGeometry.ConstructibleComplexesLocalSystemCokernel`, and
 `localSystem_kernel`, which is proved in
 `MathlibExt.AlgebraicGeometry.ConstructibleComplexesLocalSystemKernel`.
+The preservation of finite-rank local systems (`scalarExtension_localSystem`) and of
+bounded algebraic constructibility (`constructible_scalarExtension`) under scalar
+extension is proved in
+`MathlibExt.AlgebraicGeometry.ConstructibleComplexesConstructibleScalarExtension`.
 
 ## References
 

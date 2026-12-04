@@ -4,8 +4,10 @@
 - [The transition semigroup of a finite continuous-time Markov chain](the-transition-semigroup-of-a-finite-continuous/README.md)
 - [Finite continuous-time Markov chains as path processes](finite-continuous-time-markov-chains-as-path-pro/README.md)
 - [Hitting times of finite continuous-time Markov chains](hitting-times-of-finite-continuous-time-markov-c/README.md)
+- [The law of the jump chain of a finite continuous-time Markov chain](the-law-of-the-jump-chain-of-a-finite-continuous/README.md)
 - [Stationarity and detailed balance for finite continuous-time Markov chains](stationarity-and-detailed-balance-for-finite-con/README.md)
 - [The sticky (equal-input) kernel on a finite state space](the-sticky-equal-input-kernel-on-a-finite-state/README.md)
+- [Equal jump rates on a finite state space](equal-jump-rates-on-a-finite-state-space/README.md)
 
 ## Related topics
 

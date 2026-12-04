@@ -26,7 +26,8 @@ subsequence of terms with indices `j*n`, and offset `k` means indices
 `ℚ`; its negative-index convention is the standard one used in the
 paper.  The Lucas extension uses `L_{-m} = (-1)^m * L_m`.
 Signed values are needed for the `n = 0` case of Theorem 3 and for
-negative offsets in Theorem 5.
+negative offsets in Theorem 5 (`lucas_step_offset_sury_fib_sum`, now proved in
+`MathlibExt.NumberTheory.Recurrences.SuryIdentityExtensionsLucasStepOffsetSuryFibSum`).
 -/
 module
 
@@ -34,51 +35,12 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.Recurrences.FibonacciStepSuryIdentity
 public import MathlibExt.NumberTheory.Recurrences.SuryIdentityExtensions
 public import MathlibExt.NumberTheory.Recurrences.SuryIdentityExtensionsFibStepOffsetSurySum
+public import MathlibExt.NumberTheory.Recurrences.SuryIdentityExtensionsLucasStepOffsetSuryFibSum
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.Recurrences.SuryIdentityExtensionsWanted
-
-/-- **Offset form of Sury's identity for a second-order recurrence.** Let $c_1, c_2$ be rational
-numbers with $c_2 \neq 0$, and let $(X_n)_{n \in \mathbb{Z}}$ be a sequence of rational numbers
-with $X_{n+2} = c_1 X_{n+1} + c_2 X_n$ for all integers $n$. Let $k$ be an integer with
-$X_k \neq 0$ and $X_{k-1} \neq 0$. Then for every natural number $n$,
-$$X_0 X_{n+2} - X_1 X_{n+1} = \frac{X_0 X_2 - X_1^2}{X_k}
-\sum_{i=0}^{n} \left(\frac{-c_2 X_{k-1}}{X_k}\right)^{n-i} X_{i+k}.$$
-
-The offset $k$ may be negative; requiring the recurrence at every integer index encodes the
-paper's backward extension of the sequence, which uses $c_2 \neq 0$.
-
-Source: Gregory Dresden and Xiaoya Gao, "Further Extensions of Sury's Identity", Theorem 2. -/
-theorem_wanted second_order_recurrence_offset_sury_sum
-    (X : ℤ → ℚ) (c₁ c₂ : ℚ)
-    (hc₂ : c₂ ≠ 0)
-    (hrec : ∀ n : ℤ, X (n + 2) = c₁ * X (n + 1) + c₂ * X n)
-    (k : ℤ) (hXk : X k ≠ 0) (hXk_pred : X (k - 1) ≠ 0)
-    (n : ℕ) :
-    X 0 * X ((n : ℤ) + 2) - X 1 * X ((n : ℤ) + 1) =
-      ((X 0 * X 2 - X 1 ^ 2) / X k) *
-        ∑ i ∈ Finset.range (n + 1),
-          (-c₂ * X (k - 1) / X k) ^ (n - i) * X ((i : ℤ) + k)
-
-/-- **Offset step extension of Sury's identity, Lucas form.** Let $F_n$ and $L_n$ be the
-Fibonacci and Lucas numbers at integer indices. For all natural numbers $j$ and $n$ and every
-integer $k$ with $|k| < j$,
-$$F_{j(n+1)} = \frac{F_j}{L_k} \sum_{i=0}^{n}
-\left(\frac{(-1)^k L_{j-k}}{L_k}\right)^{n-i} L_{ji+k}.$$
-
-Source: Gregory Dresden and Xiaoya Gao, "Further Extensions of Sury's Identity", Theorem 5, formula
-(54). -/
-theorem_wanted lucas_step_offset_sury_fib_sum
-    (j : ℕ) (k : ℤ) (n : ℕ)
-    (hjk : |k| < (j : ℤ)) :
-    fibAtInt ((j : ℤ) * ((n : ℤ) + 1)) =
-      (fibAtInt (j : ℤ) / lucasAtInt k) *
-        ∑ i ∈ Finset.range (n + 1),
-          ((-1 : ℚ) ^ k * lucasAtInt ((j : ℤ) - k) / lucasAtInt k) ^
-              (n - i) *
-            lucasAtInt ((j : ℤ) * (i : ℤ) + k)
 
 end MathlibExt.NumberTheory.Recurrences.SuryIdentityExtensionsWanted

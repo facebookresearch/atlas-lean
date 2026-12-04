@@ -43,7 +43,8 @@ similarity (`0 < a` and `b = 0`). Main results:
 
 namespace MeasureTheory
 
-/-- Mean of an affine image: `∫ (a * X + b) = a * ∫ X + b`, for every `a`. -/
+/-- Mean of an affine image: for a probability measure `μ` and an integrable `X`,
+`∫ (a * X + b) = a * ∫ X + b`, for every `a`. -/
 theorem integral_const_mul_add_const {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ]
     {X : Ω → ℝ} {a b : ℝ} (hX : Integrable X μ) :
@@ -66,8 +67,8 @@ end MeasureTheory
 
 namespace ProbabilityTheory
 
-/-- Variance of an affine image: `Var[a * X + b] = a ^ 2 * Var[X]`.
-Holds for every `a`. -/
+/-- Variance of an affine image: for a probability measure `μ` and an a.e. strongly measurable
+`X`, `Var[a * X + b] = a ^ 2 * Var[X]`. Holds for every `a`. -/
 theorem variance_const_mul_add_const {Ω : Type*} [MeasurableSpace Ω]
     {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ]
     {X : Ω → ℝ} {a b : ℝ}

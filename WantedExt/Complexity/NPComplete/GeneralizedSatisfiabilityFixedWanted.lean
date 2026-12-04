@@ -22,12 +22,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Logics.Propositional.CNF.Semantics
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Data.ZMod.Defs
-public import WantedExt.Complexity.NPComplete.GeneralizedSatisfiabilityWanted
+public import CSLibExt.Complexity.NPComplete.GeneralizedSatisfiabilityFixedDefs
 
 @[expose] public section
 
@@ -53,8 +48,13 @@ having at most one negated literal per clause, (4) each `Rᵢ` is logically "equ
 some conjunctive normal form expression having at most one un-negated literal per clause,
 (5) each `Rᵢ` is logically "equivalent" to some conjunctive normal form expression having at
 most 2 literals per clause, or (6) each `Rᵢ` is the "solution set" for some system of linear
-equations over `GF[2]`. This module states the NP-complete half: for every fixed `S` for
-which none of (1)-(6) holds, the problem is NP-complete.
+equations over `GF[2]`. This module states the NP-complete half: for every fixed sequence `S`
+of nonempty relations for which none of (1)-(6) holds, the problem is NP-complete. Schaefer
+applies the six-way test to nonempty relations (the nonemptiness condition of his Lemma 4.3).
+With an empty relation allowed, the statement would imply P = NP: for the empty unary relation
+and the ternary relation `{FFF, FTT, TFT}` none of (1)-(6) holds, yet every instance that uses
+the empty relation is unsatisfiable and every other instance is satisfied by the all-false
+assignment, so the problem over that sequence is solvable in polynomial time.
 
 A relation is given as in GENERALIZED SATISFIABILITY, by its arity `k` and the list of its tuples
 (`true` for `T`). Its coordinates are the variables `0, ..., k - 1`: a CNF expression (ATLAS's CNF
@@ -75,69 +75,13 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- A relation `R ⊆ {T, F}^k`: its arity `k` and the list of its tuples. -/
-abbrev Relation := ℕ × List (List Bool)
-
-/-- The relations are well formed: every arity is positive and every tuple of a relation has
-its arity as length. -/
-def RelationsWellFormed (S : List Relation) : Prop :=
-  ∀ r ∈ S, 0 < r.1 ∧ ∀ u ∈ r.2, u.length = r.1
-
-/-- The tuple `(t(0), ..., t(k - 1))` of values of the coordinates of `r` belongs to `r`. -/
-def Holds (r : Relation) (t : ℕ → Bool) : Prop :=
-  (List.range r.1).map t ∈ r.2
-
-/-- `φ` is a CNF expression over the coordinates `0, ..., k - 1` of `r` that is logically
-equivalent to `r`. -/
-def IsEquivalentCNF (r : Relation) (φ : CNF) : Prop :=
-  (∀ C ∈ φ, ∀ l ∈ C, l.1 < r.1) ∧ ∀ t : ℕ → Bool, Holds r t ↔ φ.Satisfies t
-
-/-- `r` is the solution set of a system `A x = b` of linear equations over `GF[2]` in the
-coordinates of `r`. -/
-def IsAffine (r : Relation) : Prop :=
-  ∃ (m : ℕ) (A : Matrix (Fin m) (Fin r.1) (ZMod 2)) (b : Fin m → ZMod 2),
-    ∀ t : ℕ → Bool, Holds r t ↔ A *ᵥ (fun j => if t j then 1 else 0) = b
-
-/-- One of Schaefer's six alternatives holds for `S`. -/
-def SchaeferCondition (S : List Relation) : Prop :=
-  (∀ r ∈ S, List.replicate r.1 true ∈ r.2) ∨
-    (∀ r ∈ S, List.replicate r.1 false ∈ r.2) ∨
-    (∀ r ∈ S, ∃ φ, IsEquivalentCNF r φ ∧ ∀ C ∈ φ, C.countP (fun l => !l.2) ≤ 1) ∨
-    (∀ r ∈ S, ∃ φ, IsEquivalentCNF r φ ∧ ∀ C ∈ φ, C.countP (fun l => l.2) ≤ 1) ∨
-    (∀ r ∈ S, ∃ φ, IsEquivalentCNF r φ ∧ ∀ C ∈ φ, C.length ≤ 2) ∨
-    ∀ r ∈ S, IsAffine r
-
-/-- An instance for the fixed sequence `S`: the number `n` of variables (variables
-`0, ..., n - 1`) and the collections `C₁, ..., Cₘ`, each a list of tuples of variables. -/
-abbrev GeneralizedSatisfiabilityFixedInstance := ℕ × List (List (List ℕ))
-
-/-- The GENERALIZED SATISFIABILITY instance obtained by pairing each `Cᵢ` with `Rᵢ`. -/
-def toInstance (S : List Relation) (j : GeneralizedSatisfiabilityFixedInstance) :
-    GeneralizedSatisfiability.GeneralizedSatisfiabilityInstance :=
-  (j.1, List.zipWith (fun r C => (r.1, r.2, C)) S j.2)
-
-/-- Well-formedness of an instance: there is one collection per relation of `S`, and the
-paired GENERALIZED SATISFIABILITY instance is well formed. -/
-def WellFormed (S : List Relation) (j : GeneralizedSatisfiabilityFixedInstance) : Prop :=
-  j.2.length = S.length ∧ GeneralizedSatisfiability.WellFormed (toInstance S j)
-
-open Classical in
-/-- GENERALIZED SATISFIABILITY with the relation sequence fixed to `S`, as a decision problem
-over bitstrings. -/
-noncomputable def generalizedSatisfiabilityFixedDec (S : List Relation) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GeneralizedSatisfiabilityFixedInstance) x with
-  | some j => decide (WellFormed S j ∧
-      GeneralizedSatisfiability.GeneralizedSatisfiabilityFeasible (toInstance S j))
-  | none => false
-
 /-- **GENERALIZED SATISFIABILITY, FIXED NON-SCHAEFER RELATIONS is NP-complete.** For every
-fixed well-formed sequence `S` of relations satisfying none of Schaefer's six alternatives,
-GENERALIZED SATISFIABILITY over `S` is NP-complete. Source: Garey and Johnson (1979), [LO6];
-Schaefer (1978). -/
+fixed well-formed sequence `S` of nonempty relations satisfying none of Schaefer's six
+alternatives, GENERALIZED SATISFIABILITY over `S` is NP-complete. Source: Garey and Johnson
+(1979), [LO6]; Schaefer (1978), Theorem 2.1 and the nonemptiness condition of Lemma 4.3. -/
 public theorem_wanted generalizedSatisfiabilityFixed_npComplete (S : List Relation)
-    (_hS : RelationsWellFormed S) (_hSchaefer : ¬ SchaeferCondition S) :
+    (_hS : RelationsWellFormed S) (_hNonempty : ∀ r ∈ S, r.2 ≠ [])
+    (_hSchaefer : ¬ SchaeferCondition S) :
     generalizedSatisfiabilityFixedDec S ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
         L ∈ MetaMathlibExt.ComplexityTheory.NP →
