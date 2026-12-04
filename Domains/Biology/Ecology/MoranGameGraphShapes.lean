@@ -915,9 +915,9 @@ theorem div_lt_fixation_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
   linarith
 
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the coexistence case the increments first
--- decrease and then increase: their negatives are unimodal, the pivot of the statement being
--- `m - 1` for an interior state `m` with `r > 1` below it and `r ≤ 1` at it and `r < 1` above
--- it.
+-- decrease and then increase: their negatives are unimodal. The proof takes the pivot `m - 1`,
+-- for an interior state `m` with `r > 1` below it, `r ≤ 1` at it and `r < 1` above it; the
+-- statement only asserts that some pivot exists.
 theorem increments_valley_of_coexistence {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
     (hlt : ∀ i, 1 ≤ i → i < m → 1 < ratio N a b c d w i) (hle : ratio N a b c d w m ≤ 1)
     (hgt : ∀ i, m < i → i < N → ratio N a b c d w i < 1) :
@@ -941,9 +941,9 @@ theorem increments_valley_of_coexistence {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
     linarith
 
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the coordination case the increments
--- first increase and then decrease: they are unimodal, the pivot of the statement being
--- `m - 1` for an interior state `m` with `r < 1` below it and `r ≥ 1` at it and `r > 1` above
--- it.
+-- first increase and then decrease: they are unimodal. The proof takes the pivot `m - 1`, for
+-- an interior state `m` with `r < 1` below it, `r ≥ 1` at it and `r > 1` above it; the
+-- statement only asserts that some pivot exists.
 theorem increments_hill_of_coordination {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
     (hlt : ∀ i, 1 ≤ i → i < m → ratio N a b c d w i < 1) (hle : 1 ≤ ratio N a b c d w m)
     (hgt : ∀ i, m < i → i < N → 1 < ratio N a b c d w i) :
@@ -1097,9 +1097,9 @@ single mutants, whose neutral value is `1 / N`. Then, in the order of the conjun
    quantities is at its threshold, the signs are one of the eight combinations listed in the
    last conjunct of this item: the two dominance scenarios, the three with `r 1 > 1 > r (N-1)`
    and the three with `r 1 < 1 < r (N-1)`.
-6. In the dominance scenarios, `π i < i / N` for `1 ≤ i < N` and `dπ` increases when `r 1 < 1`
-   and `r (N-1) < 1` (a convex graph), and `π i > i / N` with `dπ` decreasing when `r 1 > 1` and
-   `r (N-1) > 1` (a concave graph).
+6. In the dominance scenarios: if `r 1 < 1` and `r (N-1) < 1`, then `π i < i / N` and
+   `dπ i < dπ (i+1)` for `1 ≤ i < N` (a convex graph); if `r 1 > 1` and `r (N-1) > 1`, then
+   `π i > i / N` and `dπ (i+1) < dπ i` for `1 ≤ i < N` (a concave graph).
 7. If `r 1 > 1 > r (N-1)` (the coexistence scenarios) there is exactly one `i*` with
    `1 ≤ i* < N`, `dπ (i+1) < dπ i` for `1 ≤ i < i*`, `dπ i < dπ (i+1)` for `i* < i < N` and
    `dπ i* ≤ dπ (i*+1)`: the graph is concave and then convex. With `ρ_A > 1/N` and
