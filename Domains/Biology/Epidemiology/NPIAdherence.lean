@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
@@ -743,5 +743,50 @@ private theorem not_stable_of_infection_grows {β γ μ δ p ξ c q ν S₀ : �
     refine ⟨?_, hIt⟩
     nlinarith [mul_nonneg hIt0 (by linarith : (0 : ℝ) ≤ transmissionFactor p (x t) * β * S t -
       (γ + μ) - G₀ / 2)]
+
+/-! ### The no-adherence endemic equilibrium at and above the threshold -/
+
+-- Along a solution (any real parameters), a nonnegative initial adherence share stays
+-- nonnegative: `x' = k(t) x` with `k` continuous, and zero is the only solution through a zero.
+private theorem IsSolution.adherence_nonneg {β γ μ δ p ξ c q ν : ℝ} {S I x : ℝ → ℝ}
+    (h : IsSolution β γ μ δ p ξ c q ν S I x) (h0 : 0 ≤ x 0) {t : ℝ} (ht : 0 ≤ t) :
+    0 ≤ x t := by
+  by_contra hneg
+  push Not at hneg
+  have hxc : ∀ r, 0 ≤ r → ContinuousAt x r := fun r hr =>
+    (h.hasDerivAt_adherence r hr).continuousAt
+  have hIc : ∀ r, 0 ≤ r → ContinuousAt I r := fun r hr =>
+    (h.hasDerivAt_infected r hr).continuousAt
+  obtain ⟨s, hs, hxs⟩ : ∃ s ∈ Icc 0 t, x s = 0 :=
+    intermediate_value_Icc' ht (fun r hr => (hxc r hr.1).continuousWithinAt) ⟨hneg.le, h0⟩
+  let k : ℝ → ℝ := fun r => (1 - x r) * ((1 - p) * ξ * transmissionFactor p (x r) * β * I r - c)
+  have hkc : ContinuousOn k (Icc s t) := by
+    intro r hr
+    have h1 := hxc r (hs.1.trans hr.1)
+    have h2 := hIc r (hs.1.trans hr.1)
+    simp only [k, transmissionFactor]
+    exact (((continuousAt_const.sub h1).mul ((((continuousAt_const.mul
+      ((continuousAt_const.mul h1).add (continuousAt_const.sub h1))).mul continuousAt_const).mul
+      h2).sub continuousAt_const))).continuousWithinAt
+  obtain ⟨K, hK⟩ := isCompact_Icc.exists_bound_of_continuousOn hkc
+  have heq := ODE_solution_unique_of_mem_Icc_right (v := fun r y => k r * y)
+    (s := fun _ => univ) (K := K.toNNReal) (f := x) (g := fun _ => (0 : ℝ))
+    (fun r hr => LipschitzOnWith.of_dist_le_mul fun y _ y' _ => by
+      rw [Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul]
+      exact mul_le_mul_of_nonneg_right ((hK r (Ico_subset_Icc_self hr)).trans
+        (Real.le_coe_toNNReal K)) (abs_nonneg _))
+    (fun r hr => (hxc r (hs.1.trans hr.1)).continuousWithinAt)
+    (fun r hr => by
+      have := (h.hasDerivAt_adherence r (hs.1.trans hr.1)).hasDerivWithinAt (s := Ici r)
+      rw [payoff_sub] at this
+      convert this using 1
+      simp only [k]
+      ring)
+    (fun _ _ => trivial) continuousOn_const
+    (fun r _ => by simpa using hasDerivWithinAt_const r (Ici r) (0 : ℝ))
+    (fun _ _ => trivial) hxs
+  have := heq ⟨hs.2, le_rfl⟩
+  simp only at this
+  linarith
 
 end Domains.Biology.Epidemiology.NPIAdherence
