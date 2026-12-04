@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Topology.DSpace
+import Mathlib.Topology.DiscreteSubset
 
 /-!
 # Tests for D-spaces
