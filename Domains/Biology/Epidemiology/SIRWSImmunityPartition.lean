@@ -55,7 +55,8 @@ equilibrium unstable when an eigenvalue there has positive real part (Section 2.
 equilibrium converges to it exponentially, by Lyapunov's indirect method
 (`IsLinearlyStable.exists_decay`).
 
-**Results.** `equilibria_and_routhHurwitz_stability` states the source's results of Section 2: the
+**Results.** For admissible parameters (`β, γ, μ, κ, ν > 0` and `α > 1`),
+`equilibria_and_routhHurwitz_stability` states the source's results of Section 2: the
 disease-free equilibrium `(1, 0, 0)` is the only equilibrium with `I = 0` and, for `R₀ ≤ 1`, the
 only one in the feasible region; for `R₀ > 1` the endemic equilibrium `endemicEquilibrium p` is the
 only other one there, and it is positive. The disease-free equilibrium is linearly stable for
@@ -177,8 +178,8 @@ def IsLinearlyUnstable (p : Params) (x : Fin 3 → ℝ) : Prop :=
 
 -- The Routh–Hurwitz function `y = a₁ a₂ - a₃`, where `λ³ + a₁ λ² + a₂ λ + a₃` is the
 -- characteristic polynomial of the linearization of `vectorField p` at `endemicEquilibrium p`. For
--- `R₀ > 1`, where the source defines `y_ν(α)` (Eq. (11)), it is that function of `α`, with the
--- other parameters fixed.
+-- admissible parameters with `R₀ > 1`, where the source defines `y_ν(α)` (Eq. (11)), it is that
+-- function of `α`, with the other parameters fixed.
 noncomputable def stabilityFunction (p : Params) : ℝ :=
   (linearization p (endemicEquilibrium p)).charpoly.coeff 2 *
       (linearization p (endemicEquilibrium p)).charpoly.coeff 1 -
@@ -186,20 +187,22 @@ noncomputable def stabilityFunction (p : Params) : ℝ :=
 
 /-! ### Elementary facts -/
 
--- The admissibility hypotheses, unpacked for `positivity` and `linarith`.
+-- For admissible parameters, the admissibility hypotheses, unpacked for `positivity` and
+-- `linarith`.
 lemma Params.Admissible.facts {p : Params} (hp : p.Admissible) :
     0 < p.β ∧ 0 < p.γ ∧ 0 < p.μ ∧ 0 < p.κ ∧ 1 < p.α ∧ 0 < p.ν :=
   ⟨hp.β_pos, hp.γ_pos, hp.μ_pos, hp.κ_pos, hp.one_lt_α, hp.ν_pos⟩
 
--- `ω > 1`.
+-- For admissible parameters, `ω > 1`.
 lemma one_lt_omega {p : Params} (hp : p.Admissible) : 1 < omega p := by
   have h := hp.one_lt_α
   rw [omega, one_lt_div (by linarith)]
   linarith
 
+-- For admissible parameters, `ω > 0`.
 lemma omega_pos {p : Params} (hp : p.Admissible) : 0 < omega p := one_pos.trans (one_lt_omega hp)
 
--- `1 / (α κ) + 1 / (ω κ) = 1 / κ`.
+-- For admissible parameters, `1 / (α κ) + 1 / (ω κ) = 1 / κ`.
 lemma inv_add_inv_omega {p : Params} (hp : p.Admissible) :
     1 / (p.α * p.κ) + 1 / (omega p * p.κ) = 1 / p.κ := by
   have h := hp.one_lt_α
@@ -209,7 +212,7 @@ lemma inv_add_inv_omega {p : Params} (hp : p.Admissible) :
   field_simp
   ring
 
--- `α ω = α + ω`.
+-- For admissible parameters, `α ω = α + ω`.
 lemma alpha_mul_omega {p : Params} (hp : p.Admissible) : p.α * omega p = p.α + omega p := by
   have h1 : p.α - 1 ≠ 0 := by linarith [hp.one_lt_α]
   rw [omega]
@@ -225,14 +228,15 @@ lemma sum_vectorField (p : Params) (x : Fin 3 → ℝ) :
   simp [vectorField]
   ring
 
--- `R₀` is the spectral radius of the next-generation matrix `F V⁻¹`, `F = (β)`, `V = (γ + μ)`.
+-- For admissible parameters, `R₀` is the spectral radius of the next-generation matrix `F V⁻¹`,
+-- `F = (β)`, `V = (γ + μ)`.
 lemma nextGenerationMatrix_R0_eq {p : Params} (hp : p.Admissible) :
     MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0
       (p.β • (1 : Matrix (Fin 1) (Fin 1) ℝ)) ((p.γ + p.μ) • 1) = R0 p :=
   MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0_smul_one_of_nonneg hp.β_pos.le
     (add_pos hp.γ_pos hp.μ_pos)
 
--- `R₀ < 1`, `R₀ > 1` and `R₀ ≤ 1` in terms of `β`.
+-- For admissible parameters, `R₀ < 1`, `R₀ > 1` and `R₀ ≤ 1` in terms of `β` (these three lemmas).
 lemma R0_lt_one_iff {p : Params} (hp : p.Admissible) : R0 p < 1 ↔ p.β < p.γ + p.μ := by
   rw [R0, div_lt_one (add_pos hp.γ_pos hp.μ_pos)]
 
@@ -297,7 +301,8 @@ private lemma charpoly_of_shape (M : Matrix (Fin 3) (Fin 3) ℝ) (h12 : M 1 2 = 
   simp [h12]
   ring
 
--- The complex eigenvalues of a real `3 × 3` matrix are the roots of its characteristic polynomial.
+-- The complex eigenvalues of a real `3 × 3` matrix whose characteristic polynomial is
+-- `X³ + a₁ X² + a₂ X + a₃` are the roots of that cubic.
 private lemma mem_spectrum_iff_of_charpoly {M : Matrix (Fin 3) (Fin 3) ℝ} {a₁ a₂ a₃ : ℝ}
     (h : M.charpoly = X ^ 3 + C a₁ * X ^ 2 + C a₂ * X + C a₃) (z : ℂ) :
     z ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ↔
@@ -329,7 +334,7 @@ lemma vectorField_eq_zero_iff (p : Params) (x : Fin 3 → ℝ) :
     · simpa [vectorField] using h1
     · simpa [vectorField] using h2
 
--- An equilibrium with `I = 0` is `(1, 0, 0)`.
+-- For admissible parameters, an equilibrium with `I = 0` is `(1, 0, 0)`.
 lemma eq_diseaseFree_of_infected_eq_zero {p : Params} (hp : p.Admissible) {x : Fin 3 → ℝ}
     (hx : vectorField p x = 0) (hI : x 1 = 0) : x = ![1, 0, 0] := by
   obtain ⟨h0, -, h2⟩ := (vectorField_eq_zero_iff p x).1 hx
@@ -353,8 +358,9 @@ lemma eq_diseaseFree_of_infected_eq_zero {p : Params} (hp : p.Admissible) {x : F
   funext i
   fin_cases i <;> simp [hS, hI, hR]
 
--- The coefficients of the quadratic `A I² + B I + C` that `ω κ` times the `R` equation becomes
--- once `S = (γ + μ) / β` and `R` solves the `S` equation, and its discriminant.
+-- The coefficients of the quadratic `A I² + B I + C` that, for admissible parameters, `ω κ` times
+-- the `R` equation becomes once `S = (γ + μ) / β` and `R` solves the `S` equation
+-- (`vectorField_recoveredOf`), and its discriminant.
 private noncomputable def quadA (p : Params) : ℝ := p.β * p.ν * (p.γ + p.μ)
 
 private noncomputable def quadB (p : Params) : ℝ := c₂ p - c₁ p * p.ν
@@ -364,7 +370,8 @@ private noncomputable def quadC (p : Params) : ℝ :=
 
 private noncomputable def disc (p : Params) : ℝ := (c₁ p * p.ν + c₂ p) ^ 2 + c₃ p * p.ν
 
--- The value of `R` at which the `S` equation vanishes, for `S = (γ + μ) / β`.
+-- For admissible parameters, the value of `R` at which the `S` equation vanishes, for
+-- `S = (γ + μ) / β` (`vectorField_recoveredOf`).
 private noncomputable def recoveredOf (p : Params) (I : ℝ) : ℝ :=
   ((omega p * p.κ + p.μ) * (1 - (p.γ + p.μ) / p.β) - (p.γ + p.μ + omega p * p.κ) * I) /
     (omega p * p.κ)
@@ -385,7 +392,7 @@ private lemma c₂_pos {p : Params} (hp : p.Admissible) : 0 < c₂ p := by
   unfold c₂
   positivity
 
--- The discriminant, `(c₁ ν + c₂)² + c₃ ν = B² - 4 A C`.
+-- For admissible parameters, the discriminant `(c₁ ν + c₂)² + c₃ ν` is `B² - 4 A C`.
 private lemma disc_eq {p : Params} (hp : p.Admissible) :
     disc p = quadB p ^ 2 - 4 * quadA p * quadC p := by
   have hβ := hp.β_pos.ne'
@@ -398,7 +405,7 @@ private lemma endemicInfected_eq (p : Params) :
   unfold endemicInfected quadB quadA disc
   ring
 
--- The root formula of a quadratic.
+-- For `a ≠ 0` and `s² = b² - 4 a c`, `(-b + s) / (2 a)` is a root of `a x² + b x + c`.
 private lemma quadratic_root {a b c s : ℝ} (ha : a ≠ 0) (hs : s ^ 2 = b ^ 2 - 4 * a * c) :
     a * ((-b + s) / (2 * a)) ^ 2 + b * ((-b + s) / (2 * a)) + c = 0 := by
   have h : a * ((-b + s) / (2 * a)) ^ 2 + b * ((-b + s) / (2 * a)) + c =
@@ -407,8 +414,8 @@ private lemma quadratic_root {a b c s : ℝ} (ha : a ≠ 0) (hs : s ^ 2 = b ^ 2 
     ring
   rw [h, hs, sub_self, zero_div]
 
--- At `S = (γ + μ) / β` and `R = recoveredOf p I`, the `S` and `I` equations hold, and `ω κ` times
--- the `R` component is `A I² + B I + C`.
+-- For admissible parameters, at `S = (γ + μ) / β` and `R = recoveredOf p I` the `S` and `I`
+-- equations hold, and `ω κ` times the `R` component is `A I² + B I + C`.
 private lemma vectorField_recoveredOf {p : Params} (hp : p.Admissible) (I : ℝ) :
     vectorField p ![(p.γ + p.μ) / p.β, I, recoveredOf p I] 0 = 0 ∧
     vectorField p ![(p.γ + p.μ) / p.β, I, recoveredOf p I] 1 = 0 ∧
@@ -431,8 +438,8 @@ private lemma vectorField_recoveredOf {p : Params} (hp : p.Admissible) (I : ℝ)
     field_simp
     ring
 
--- An equilibrium with `I ≠ 0` has `S = (γ + μ) / β`, `R = recoveredOf p I`, and `I` solves the
--- quadratic.
+-- For admissible parameters, an equilibrium with `I ≠ 0` has `S = (γ + μ) / β`,
+-- `R = recoveredOf p I`, and `I` solves the quadratic.
 private lemma equilibrium_of_infected_ne_zero {p : Params} (hp : p.Admissible) {x : Fin 3 → ℝ}
     (hx : vectorField p x = 0) (hI : x 1 ≠ 0) :
     x = ![(p.γ + p.μ) / p.β, x 1, recoveredOf p (x 1)] ∧
@@ -460,7 +467,7 @@ private lemma equilibrium_of_infected_ne_zero {p : Params} (hp : p.Admissible) {
   rw [← hx', hx, Pi.zero_apply, mul_zero] at h
   exact h.symm
 
--- For `R₀ > 1`, `C < 0`.
+-- For admissible parameters with `R₀ > 1`, `C < 0`.
 private lemma quadC_neg {p : Params} (hp : p.Admissible) (h : 1 < R0 p) : quadC p < 0 := by
   obtain ⟨hβ, hγ, hμ, hκ, hα, hν⟩ := hp.facts
   have hα0 : 0 < p.α := by linarith
@@ -471,7 +478,7 @@ private lemma quadC_neg {p : Params} (hp : p.Admissible) (h : 1 < R0 p) : quadC 
     positivity
   linarith
 
--- For `R₀ ≤ 1`, `B > 0` and `C ≥ 0`.
+-- For admissible parameters with `R₀ ≤ 1`, `B > 0` and `C ≥ 0` (these two lemmas).
 private lemma quadB_pos_of_R0_le_one {p : Params} (hp : p.Admissible) (h : R0 p ≤ 1) :
     0 < quadB p := by
   have hd : p.β - (p.γ + p.μ) ≤ 0 := by linarith [(R0_le_one_iff hp).1 h]
@@ -494,7 +501,8 @@ private lemma quadC_nonneg_of_R0_le_one {p : Params} (hp : p.Admissible) (h : R0
   rw [e]
   exact this
 
--- For `C < 0` the discriminant exceeds `B²`, so `√disc > |B|`.
+-- For admissible parameters with `R₀ > 1`, `C < 0`, so the discriminant exceeds `B²` and
+-- `√disc > |B|`.
 private lemma abs_quadB_lt_sqrt_disc {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
     |quadB p| < √(disc p) := by
   have hlt : quadB p ^ 2 < disc p := by
@@ -514,13 +522,13 @@ private lemma disc_nonneg_of_one_le_R0 {p : Params} (hp : p.Admissible) (h : 1 �
   unfold disc c₃
   positivity
 
--- For `disc ≥ 0`, `I*` is a root of the quadratic.
+-- For admissible parameters with `disc ≥ 0`, `I*` is a root of the quadratic.
 private lemma quad_endemicInfected {p : Params} (hp : p.Admissible) (hd : 0 ≤ disc p) :
     quadA p * endemicInfected p ^ 2 + quadB p * endemicInfected p + quadC p = 0 := by
   rw [endemicInfected_eq]
   exact quadratic_root (quadA_pos hp).ne' (by rw [Real.sq_sqrt hd, disc_eq hp])
 
--- For `disc ≥ 0`, the endemic equilibrium is an equilibrium.
+-- For admissible parameters with `disc ≥ 0`, the endemic equilibrium is an equilibrium.
 private lemma vectorField_endemicEquilibrium_of_disc {p : Params} (hp : p.Admissible)
     (hd : 0 ≤ disc p) : vectorField p (endemicEquilibrium p) = 0 := by
   obtain ⟨h0, h1, h2⟩ := vectorField_recoveredOf hp (endemicInfected p)
@@ -534,7 +542,8 @@ private lemma vectorField_endemicEquilibrium_of_disc {p : Params} (hp : p.Admiss
   · rw [hq] at h2
     exact (mul_eq_zero.1 h2).resolve_left hωκ
 
--- At an equilibrium with `I > 0`, `W = 1 - S - I - R` and `R` are positive:
+-- For admissible parameters, at an equilibrium with `I > 0`, `W = 1 - S - I - R` and `R` are
+-- positive:
 -- `W ((α κ + μ) (ω κ + μ) + μ ν β I) = α κ γ I` and `α κ R = (ω κ + μ + ν β I) W`.
 private lemma recovered_pos_and_waning_pos {p : Params} (hp : p.Admissible) {x : Fin 3 → ℝ}
     (hx : vectorField p x = 0) (hI : 0 < x 1) : 0 < x 2 ∧ 0 < 1 - x 0 - x 1 - x 2 := by
@@ -584,7 +593,7 @@ private lemma mem_spectrum_diseaseFree (p : Params) (z : ℂ) :
     eval_sub, eval_X, eval_C, mul_eq_zero, sub_eq_zero, or_assoc]
   rfl
 
--- For `R₀ < 1` the disease-free equilibrium is linearly stable.
+-- For admissible parameters with `R₀ < 1`, the disease-free equilibrium is linearly stable.
 lemma isLinearlyStable_diseaseFree {p : Params} (hp : p.Admissible) (h : R0 p < 1) :
     IsLinearlyStable p ![1, 0, 0] := by
   obtain ⟨hβ, hγ, hμ, hκ, hα, hν⟩ := hp.facts
@@ -602,7 +611,7 @@ lemma isLinearlyStable_diseaseFree {p : Params} (hp : p.Admissible) (h : R0 p < 
     have : 0 < p.α * p.κ + p.μ := by positivity
     linarith
 
--- For `R₀ > 1` the disease-free equilibrium is linearly unstable.
+-- For admissible parameters with `R₀ > 1`, the disease-free equilibrium is linearly unstable.
 lemma isLinearlyUnstable_diseaseFree {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
     IsLinearlyUnstable p ![1, 0, 0] :=
   ⟨((p.β - (p.γ + p.μ) : ℝ) : ℂ), (mem_spectrum_diseaseFree p _).2 (Or.inl rfl), by
@@ -615,8 +624,9 @@ lemma isLinearlyUnstable_diseaseFree {p : Params} (hp : p.Admissible) (h : 1 < R
 noncomputable def endemicWaning (p : Params) : ℝ :=
   1 - endemicEquilibrium p 0 - endemicEquilibrium p 1 - endemicEquilibrium p 2
 
--- The source's coefficients `a₁, a₂, a₃` of the characteristic polynomial at the endemic
--- equilibrium (Eq. (10)), with `I = I*` and `W = W*` (`charpoly_linearization_endemicEquilibrium`).
+-- The source's coefficients `a₁, a₂, a₃` (Eq. (10)), with `I = I*` and `W = W*`; for admissible
+-- parameters they are the coefficients of the characteristic polynomial at the endemic equilibrium
+-- (`charpoly_linearization_endemicEquilibrium`).
 noncomputable def charCoeff₁ (p : Params) : ℝ :=
   p.β * endemicInfected p * (1 + p.ν) + (p.α * p.κ + omega p * p.κ + 2 * p.μ)
 
@@ -629,8 +639,8 @@ noncomputable def charCoeff₃ (p : Params) : ℝ :=
     (p.γ + p.μ) * p.β * p.ν * endemicInfected p + p.γ * (p.α * p.κ + omega p * p.κ + p.μ) +
     omega p * p.κ * p.β * p.ν * endemicWaning p)
 
--- The characteristic polynomial of the linearization at the endemic equilibrium is
--- `λ³ + a₁ λ² + a₂ λ + a₃`.
+-- For admissible parameters, the characteristic polynomial of the linearization at the endemic
+-- equilibrium is `λ³ + a₁ λ² + a₂ λ + a₃`.
 lemma charpoly_linearization_endemicEquilibrium {p : Params} (hp : p.Admissible) :
     (linearization p (endemicEquilibrium p)).charpoly =
       X ^ 3 + C (charCoeff₁ p) * X ^ 2 + C (charCoeff₂ p) * X + C (charCoeff₃ p) := by
@@ -667,13 +677,14 @@ lemma charpoly_linearization_endemicEquilibrium {p : Params} (hp : p.Admissible)
   simp only [map_add, map_mul, map_neg, map_sub]
   ring
 
--- `y = a₁ a₂ - a₃`.
+-- For admissible parameters, `y = a₁ a₂ - a₃`.
 lemma stabilityFunction_eq {p : Params} (hp : p.Admissible) :
     stabilityFunction p = charCoeff₁ p * charCoeff₂ p - charCoeff₃ p := by
   rw [stabilityFunction, charpoly_linearization_endemicEquilibrium hp]
   simp [coeff_X, coeff_C, coeff_X_pow]
 
--- For `R₀ > 1`: `I* > 0`, `W* > 0`, and the coefficients are positive.
+-- For admissible parameters with `R₀ > 1`, the endemic equilibrium is an equilibrium with `I* > 0`,
+-- `R* > 0` and `W* > 0` (`endemic_facts`), and `a₁, a₂, a₃ > 0` (`coef_pos`).
 private lemma endemic_facts {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
     vectorField p (endemicEquilibrium p) = 0 ∧ 0 < endemicInfected p ∧
       0 < endemicEquilibrium p 2 ∧ 0 < endemicWaning p := by
@@ -702,7 +713,8 @@ private lemma coef_pos {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
   · unfold charCoeff₃
     positivity
 
--- The complex eigenvalues at the endemic equilibrium are the roots of `λ³ + a₁ λ² + a₂ λ + a₃`.
+-- For admissible parameters, the complex eigenvalues at the endemic equilibrium are the roots of
+-- `λ³ + a₁ λ² + a₂ λ + a₃`.
 private lemma mem_spectrum_endemic_iff {p : Params} (hp : p.Admissible) (z : ℂ) :
     z ∈ spectrum ℂ ((linearization p (endemicEquilibrium p)).map (algebraMap ℝ ℂ)) ↔
       z ^ 3 + (charCoeff₁ p : ℂ) * z ^ 2 + (charCoeff₂ p : ℂ) * z + (charCoeff₃ p : ℂ) = 0 :=
@@ -741,8 +753,9 @@ private lemma eq_mul_of_root_re_eq_zero {a₁ a₂ a₃ : ℝ} (h₃ : a₃ ≠ 
     rw [this] at hre'
     linarith
 
--- Routh–Hurwitz at the endemic equilibrium: stability iff `y > 0`, an eigenvalue of positive real
--- part if `y < 0`, and the eigenvalues `-a₁` and the simple pair `±i√a₂` if `y = 0`.
+-- Routh–Hurwitz at the endemic equilibrium, for admissible parameters with `R₀ > 1`: stability iff
+-- `y > 0`, an eigenvalue of positive real part if `y < 0`, and the eigenvalues `-a₁` and the simple
+-- pair `±i√a₂` if `y = 0` (these three lemmas).
 private lemma isLinearlyStable_endemic_iff {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
     IsLinearlyStable p (endemicEquilibrium p) ↔ 0 < stabilityFunction p := by
   obtain ⟨h₁, -, h₃⟩ := coef_pos hp h
@@ -790,7 +803,7 @@ private lemma hopf_endemic {p : Params} (hp : p.Admissible) (h : 1 < R0 p)
 
 /-! ### The forward bifurcation at `R₀ = 1` -/
 
--- A real cubic with `a₃ < 0` has a positive real root.
+-- A monic real cubic with `a₃ < 0` has a positive real root.
 private lemma exists_root_re_pos {a₁ a₂ a₃ : ℝ} (h₃ : a₃ < 0) :
     ∃ z : ℂ, z ^ 3 + (a₁ : ℂ) * z ^ 2 + (a₂ : ℂ) * z + (a₃ : ℂ) = 0 ∧ 0 < z.re := by
   set f : ℝ → ℝ := fun t => t ^ 3 + a₁ * t ^ 2 + a₂ * t + a₃ with hf
@@ -830,14 +843,16 @@ private lemma exists_root_re_pos {a₁ a₂ a₃ : ℝ} (h₃ : a₃ < 0) :
   have : ((f t : ℝ) : ℂ) = 0 := by rw [hft]; simp
   simpa [hf] using this
 
--- The parameters `p` with transmission rate `b`.
+-- The parameters `p` with transmission rate `b`: admissible when `p` is and `b > 0`, with
+-- `R₀ = b / (γ + μ)`.
 private lemma admissible_withβ {p : Params} (hp : p.Admissible) {b : ℝ} (hb : 0 < b) :
     ({ p with β := b } : Params).Admissible :=
   ⟨hb, hp.γ_pos, hp.μ_pos, hp.κ_pos, hp.one_lt_α, hp.ν_pos⟩
 
 private lemma R0_withβ (p : Params) (b : ℝ) : R0 { p with β := b } = b / (p.γ + p.μ) := rfl
 
--- The endemic equilibrium as a function of `β`, near `β = γ + μ`.
+-- The endemic equilibrium as a function of `β`; for admissible parameters it is continuous at
+-- `β = γ + μ`, where `I* = 0`.
 private lemma endemicInfected_withβ (p : Params) (b : ℝ) :
     endemicInfected { p with β := b } =
       (√((p.μ * (b - (p.γ + p.μ)) * p.ν + c₂ p) ^ 2 +
@@ -874,7 +889,8 @@ private lemma continuousAt_endemicEquilibrium_withβ {p : Params} (hp : p.Admiss
   · exact ((continuousAt_const.mul (continuousAt_const.sub
       (continuousAt_const.div continuousAt_id hb0))).sub (continuousAt_const.mul hI)).div_const _
 
--- The branch of endemic equilibria passes through the disease-free equilibrium at `β = γ + μ`.
+-- For admissible parameters, the branch of endemic equilibria passes through the disease-free
+-- equilibrium at `β = γ + μ`.
 private lemma tendsto_endemicEquilibrium_withβ {p : Params} (hp : p.Admissible) :
     Tendsto (fun b => endemicEquilibrium { p with β := b }) (𝓝 (p.γ + p.μ)) (𝓝 ![1, 0, 0]) := by
   have hb0 : (p.γ + p.μ) ≠ 0 := (add_pos hp.γ_pos hp.μ_pos).ne'
@@ -885,7 +901,8 @@ private lemma tendsto_endemicEquilibrium_withβ {p : Params} (hp : p.Admissible)
   rw [← hval]
   exact tendsto_pi_nhds.2 fun i => (continuousAt_endemicEquilibrium_withβ hp i).tendsto
 
--- Just above the threshold the endemic equilibrium is positive and linearly stable.
+-- For admissible parameters, just above the threshold the endemic equilibrium has `I > 0` and is
+-- linearly stable.
 private lemma eventually_isLinearlyStable_withβ {p : Params} (hp : p.Admissible) :
     ∀ᶠ b in 𝓝[>] (p.γ + p.μ), 0 < endemicEquilibrium { p with β := b } 1 ∧
       IsLinearlyStable { p with β := b } (endemicEquilibrium { p with β := b }) := by
@@ -932,7 +949,8 @@ private lemma eventually_isLinearlyStable_withβ {p : Params} (hp : p.Admissible
   rw [stabilityFunction_eq hpb]
   exact hYb
 
--- Just below the threshold the endemic branch is an unstable equilibrium with `I < 0`.
+-- For admissible parameters, just below the threshold the endemic branch is a linearly unstable
+-- equilibrium with `I < 0`.
 private lemma eventually_isLinearlyUnstable_withβ {p : Params} (hp : p.Admissible) :
     ∀ᶠ b in 𝓝[<] (p.γ + p.μ),
       vectorField { p with β := b } (endemicEquilibrium { p with β := b }) = 0 ∧
@@ -1020,8 +1038,9 @@ private lemma eventually_isLinearlyUnstable_withβ {p : Params} (hp : p.Admissib
 -- The source's `η = κ (α + ω)`, Eq. (12).
 private noncomputable def eta (p : Params) : ℝ := p.κ * (p.α + omega p)
 
--- The source's `Î = β I*` and `â₁, â₂, â₃` as functions of `t = η`, with the parameters other than
--- `α` taken from `p` (Section 2.2.1).
+-- The source's `Î` and `â₁, â₂, â₃` as functions of `t` (Section 2.2.1), with the parameters other
+-- than `α` taken from `p`; for admissible parameters, at `t = η` they are `β I*` and `a₁, a₂, a₃`
+-- (`hat_eq`).
 private noncomputable def hatC₂ (p : Params) (t : ℝ) : ℝ :=
   (p.γ + p.μ) * t + p.μ * (p.γ + p.μ) + p.κ * t
 
@@ -1089,7 +1108,8 @@ private lemma hat_eq {p : Params} (hp : p.Admissible) :
       ring
     rw [e]
 
--- The characteristic polynomial and `y` depend on `α` only through `η`.
+-- For admissible parameters, the characteristic polynomial and `y` depend on `α` only through `η`
+-- (these two lemmas).
 private lemma charpoly_endemic_hat {p : Params} (hp : p.Admissible) :
     (linearization p (endemicEquilibrium p)).charpoly =
       X ^ 3 + C (hatA₁ p (eta p)) * X ^ 2 + C (hatA₂ p (eta p)) * X + C (hatA₃ p (eta p)) := by
@@ -1101,7 +1121,8 @@ private lemma stabilityFunction_eq_hatY {p : Params} (hp : p.Admissible) :
   obtain ⟨-, h1, h2, h3⟩ := hat_eq hp
   rw [stabilityFunction_eq hp, h1, h2, h3, hatY]
 
--- The parameters `p` with full-immunity factor `a`.
+-- The parameters `p` with full-immunity factor `a`: admissible when `p` is and `a > 1`; `ŷ` does
+-- not depend on `α`, and for `a > 1`, `η = κ a² / (a - 1)`.
 private lemma admissible_withα {p : Params} (hp : p.Admissible) {a : ℝ} (ha : 1 < a) :
     ({ p with α := a } : Params).Admissible :=
   ⟨hp.β_pos, hp.γ_pos, hp.μ_pos, hp.κ_pos, ha, hp.ν_pos⟩
@@ -1115,7 +1136,8 @@ private lemma eta_withα (p : Params) {a : ℝ} (ha : 1 < a) :
   field_simp
   ring
 
--- `α + ω = α ω = α² / (α - 1)`, at least `4` with equality only at `α = 2`.
+-- For `κ > 0` and `a > 1`, with `ω = a / (a - 1)`: `κ (a + ω) = κ a ω = κ a² / (a - 1)`, which is
+-- at least `4 κ`, with equality only at `a = 2`.
 private lemma eta_facts (κ : ℝ) (hκ : 0 < κ) {a : ℝ} (ha : 1 < a) :
     κ * (a + a / (a - 1)) = κ * a ^ 2 / (a - 1) ∧ κ * (a * (a / (a - 1))) = κ * a ^ 2 / (a - 1) ∧
       4 * κ ≤ κ * a ^ 2 / (a - 1) ∧ (κ * a ^ 2 / (a - 1) = 4 * κ ↔ a = 2) := by
@@ -1139,7 +1161,7 @@ private lemma eta_facts (κ : ℝ) (hκ : 0 < κ) {a : ℝ} (ha : 1 < a) :
       norm_num
       ring
 
--- `η` maps `(1, ∞)` onto `[4 κ, ∞)`.
+-- For `κ > 0`, `a ↦ κ a² / (a - 1)` maps `(1, ∞)` onto `[4 κ, ∞)`.
 private lemma image_eta (κ : ℝ) (hκ : 0 < κ) :
     (fun a => κ * a ^ 2 / (a - 1)) '' Ioi 1 = Ici (4 * κ) := by
   ext t
@@ -1218,7 +1240,7 @@ private lemma analyticAt_sqrt {v : ℝ} (hv : 0 < v) : AnalyticAt ℝ Real.sqrt 
   filter_upwards [lt_mem_nhds hs] with t ht
   exact (Real.sqrt_sq ht.le).symm
 
--- For `R₀ > 1`, `ŷ` is analytic at every `t > 0`.
+-- For admissible parameters with `R₀ > 1`, `ŷ` is analytic at every `t > 0`.
 private lemma analyticAt_hatY {p : Params} (hp : p.Admissible) (h : 1 < R0 p) {t₀ : ℝ}
     (ht₀ : 0 < t₀) : AnalyticAt ℝ (hatY p) t₀ := by
   obtain ⟨hβ, hγ, hμ, hκ, hα, hν⟩ := hp.facts
@@ -1309,7 +1331,7 @@ private lemma isLocalExtr_comp {g e : ℝ → ℝ} {a₀ : ℝ} (hg : AnalyticAt
 
 /-! ### The equilibria in the feasible region -/
 
--- For `R₀ ≤ 1` every equilibrium with `I ≥ 0` is disease-free.
+-- For admissible parameters with `R₀ ≤ 1`, every equilibrium with `I ≥ 0` is disease-free.
 private lemma eq_diseaseFree_of_R0_le_one {p : Params} (hp : p.Admissible) (h : R0 p ≤ 1)
     {x : Fin 3 → ℝ} (hx : vectorField p x = 0) (hI : 0 ≤ x 1) : x = ![1, 0, 0] := by
   rcases hI.lt_or_eq with hI | hI
@@ -1322,7 +1344,8 @@ private lemma eq_diseaseFree_of_R0_le_one {p : Params} (hp : p.Admissible) (h : 
     linarith
   · exact eq_diseaseFree_of_infected_eq_zero hp hx hI.symm
 
--- For `R₀ > 1` every equilibrium with `I > 0` is the endemic equilibrium.
+-- For admissible parameters with `R₀ > 1`, every equilibrium with `I > 0` is the endemic
+-- equilibrium.
 private lemma eq_endemicEquilibrium {p : Params} (hp : p.Admissible) (h : 1 < R0 p)
     {x : Fin 3 → ℝ} (hx : vectorField p x = 0) (hI : 0 < x 1) : x = endemicEquilibrium p := by
   obtain ⟨hx', hq⟩ := equilibrium_of_infected_ne_zero hp hx hI.ne'
@@ -1366,7 +1389,7 @@ private lemma continuous_hatY (p : Params) : Continuous (hatY p) := by
   unfold hatY hatA₁ hatA₂ hatA₃ hatI hatC₂ hatC₃
   fun_prop
 
--- `a ↦ y` is continuous on `(1, ∞)`.
+-- For admissible parameters, `a ↦ y` (with `α = a`) is continuous on `(1, ∞)`.
 private lemma continuousOn_stabilityFunction {p : Params} (hp : p.Admissible) :
     ContinuousOn (fun a => stabilityFunction { p with α := a }) (Ioi 1) := by
   have h : ContinuousOn (fun a => hatY p (p.κ * a ^ 2 / (a - 1))) (Ioi 1) := by
@@ -1403,11 +1426,13 @@ private lemma isLocalExtr_stabilityFunction {p : Params} (hp : p.Admissible) (h 
 
 /-! ### The extremum at the symmetric partition is strict -/
 
--- `y` is not constant near `α = 2`: as a function of `η` it is analytic on `(0, ∞)`, and it is at
--- least `(μ + κ) η² - O(η)` on the range `[4 κ, ∞)` of `η`, so it is not constant on `(0, ∞)`, and
--- by the isolated zeros of `ŷ - ŷ(4 κ)` it differs from `ŷ(4 κ)` near `4 κ`, except at `4 κ`.
+-- For admissible parameters with `R₀ > 1`, `y` is not constant near `α = 2`: as a function of `η`
+-- it is analytic on `(0, ∞)`, and it is at least `(μ + κ) η² - O(η)` on the range `[4 κ, ∞)` of
+-- `η`, so it is not constant on `(0, ∞)`, and by the isolated zeros of `ŷ - ŷ(4 κ)` it differs from
+-- `ŷ(4 κ)` near `4 κ`, except at `4 κ`.
 
--- For `a > 1` and `R₀ > 1`: `0 < Î(η(a)) < β`, as `Î = β I*` and `0 < I* < 1`.
+-- For admissible parameters with `R₀ > 1`, and `a > 1`: `0 < Î(η(a)) < β`, as `Î = β I*` and
+-- `0 < I* < 1`.
 private lemma hatI_eta_mem {p : Params} (hp : p.Admissible) (h : 1 < R0 p) {a : ℝ} (ha : 1 < a) :
     0 < hatI p (p.κ * a ^ 2 / (a - 1)) ∧ hatI p (p.κ * a ^ 2 / (a - 1)) < p.β := by
   have hpa := admissible_withα hp ha
@@ -1424,7 +1449,7 @@ private lemma hatI_eta_mem {p : Params} (hp : p.Admissible) (h : 1 < R0 p) {a : 
   rw [e]
   exact ⟨mul_pos hp.β_pos hI', by nlinarith [hp.β_pos]⟩
 
--- For `R₀ > 1`, `t > 0` and `0 < Î(t) ≤ β`:
+-- For admissible parameters with `R₀ > 1`, and `t > 0` with `0 < Î(t) ≤ β`:
 -- `ŷ(t) ≥ (μ + κ) t² - β (γ + μ + κ) t - β (2 ν β (γ + μ) + (γ + μ) μ)`.
 private lemma hatY_ge {p : Params} (hp : p.Admissible) (h : 1 < R0 p) {t : ℝ} (ht : 0 < t)
     (hI : 0 < hatI p t) (hIβ : hatI p t ≤ p.β) :
@@ -1464,7 +1489,7 @@ private lemma hatY_ge {p : Params} (hp : p.Admissible) (h : 1 < R0 p) {t : ℝ} 
   rw [hQ'] at h3
   nlinarith
 
--- For `R₀ > 1`, `ŷ` takes a value other than `ŷ(4 κ)` at some `t > 0`.
+-- For admissible parameters with `R₀ > 1`, `ŷ` takes a value other than `ŷ(4 κ)` at some `t > 0`.
 private lemma exists_hatY_ne {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
     ∃ t, 0 < t ∧ hatY p t ≠ hatY p (4 * p.κ) := by
   obtain ⟨hβ, hγ, hμ, hκ, hα, hν⟩ := hp.facts
@@ -1500,8 +1525,9 @@ private lemma exists_hatY_ne {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
   rw [hK] at h3
   nlinarith
 
--- For `R₀ > 1`, `ŷ - ŷ(4 κ)` has no zero in a punctured neighborhood of `4 κ`: by the isolated
--- zeros of the analytic `ŷ`, as `ŷ` is analytic on `(0, ∞)` and not constant there.
+-- For admissible parameters with `R₀ > 1`, `ŷ - ŷ(4 κ)` has no zero in a punctured neighborhood of
+-- `4 κ`: by the isolated zeros of the analytic `ŷ`, as `ŷ` is analytic on `(0, ∞)` and not constant
+-- there.
 private lemma eventually_ne_hatY {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
     ∀ᶠ t in 𝓝[≠] (4 * p.κ), hatY p t ≠ hatY p (4 * p.κ) := by
   have hκ4 : 0 < 4 * p.κ := by linarith [hp.κ_pos]
@@ -1517,7 +1543,7 @@ private lemma eventually_ne_hatY {p : Params} (hp : p.Admissible) (h : 1 < R0 p)
     exact hne (heq ht₀)
   · exact hne.mono fun t ht => sub_ne_zero.1 ht
 
--- For `R₀ > 1`, `y(α) ≠ y(2)` for every `α ≠ 2` close enough to `2`.
+-- For admissible parameters with `R₀ > 1`, `y(α) ≠ y(2)` for every `α ≠ 2` close enough to `2`.
 private lemma eventually_stabilityFunction_ne {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
     ∀ᶠ a in 𝓝[≠] (2 : ℝ),
       stabilityFunction { p with α := a } ≠ stabilityFunction { p with α := 2 } := by
