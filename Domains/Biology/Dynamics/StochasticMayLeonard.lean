@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Distributions.Poisson.Basic
 import Mathlib.Analysis.PSeries
-import MathlibExt.Probability.Distributions.PoissonGamma
+import MathlibExt.Probability.Distributions.ZeroTruncatedPoisson
 
 /-!
 # Stationary distributions of stochastic May–Leonard models
@@ -42,16 +42,20 @@ For `Ω > 0`, `r > 0` and `α, β ≥ 0`, this file proves their Propositions 1 
 * `rateConstants b d α β Ω`: their rate constants. The general variance model is
   `rateConstants (r + d) d α β Ω` and the minimal model `rateConstants r 0 α β Ω`.
 * `stationaryLaws κ`: the probability laws on `ℕ³` that solve the stationary chemical master
-  equation `StochasticCRNErgodicity.IsStationaryMasterSolution` of the network.
-* `extinctionLaw`, `survivorLaw r Ω i`: the point mass at `(0, 0, 0)` and the single-species law
-  `(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1)) δ(N_{i+1}) δ(N_{i+2})` of species `i`.
+  equation `StochasticCRNErgodicity.IsStationaryMasterSolution` of the network, which is the
+  master equation of its stochastic mass-action chain when `κ ≥ 0`.
+* `extinctionLaw`, `survivorWeight r Ω i`: the point mass at `(0, 0, 0)` and the single-species
+  weights `(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1)) δ(N_{i+1}) δ(N_{i+2})`, `N_i ≥ 1`, of species `i`.
+* `deathRate d α β Ω x i`: the rate `x_i (d + (x_i - 1 + α x_{i+1} + β x_{i+2}) / Ω)` at which
+  species `i` loses individuals at the state `x`.
 * `meanField r α β Ω`: the right-hand side of the mean-field equations.
 
 ## Main results
 
-* `extinction_and_persistence`: the mean-field equations of both models, Proposition 1 (unique
-  stationary law and almost sure extinction) and Proposition 2 (the stationary laws are the
-  mixtures of four distinct extremal laws, three of them zero-truncated Poisson).
+* `extinction_and_persistence`: for `Ω > 0`, `r > 0` and `α, β ≥ 0`, the mean-field equations of
+  both models; Proposition 1 for `d > 0` (unique stationary law and almost sure extinction); and
+  Proposition 2 for `α + β > 0` (the stationary laws of the minimal model are the mixtures of four
+  distinct extremal laws, three of them zero-truncated Poisson).
 
 ## Implementation notes
 
@@ -113,38 +117,47 @@ open MathlibExt.Biology.Dynamics.ComplexBalanced MathlibExt.Biology.Dynamics.Sys
   MathlibExt.Biology.Dynamics.StochasticCRNRegeneration
   Domains.Biology.Dynamics.StochasticCRNAbsorption
 
--- The reactions of species `i`: birth, individual death, homocidal competition, and heterocidal
--- competition with species `i + 1` and with species `i + 2`.
+/-- **Reactions of the stochastic May–Leonard networks.** The index type of the reactions of
+`network`: for each species `i : Fin 3`, the five reactions `birth i`, `death i`, `homocidal i`,
+`killedByNext i` and `killedBySecond i`, which `network` makes birth `A_i → 2 A_i`, individual
+death `A_i → ∅`, homocidal competition `2 A_i → A_i`, and heterocidal competition
+`A_i + A_{i+1} → A_{i+1}` and `A_i + A_{i+2} → A_{i+2}` (indices mod 3).
+
+Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Eqs. (6)–(10). -/
 inductive Reaction : Type
+  /-- The birth `A_i → 2 A_i` of species `i`. -/
   | birth (i : Fin 3)
+  /-- The individual death `A_i → ∅` of species `i`. -/
   | death (i : Fin 3)
+  /-- The homocidal competition `2 A_i → A_i` of species `i`. -/
   | homocidal (i : Fin 3)
+  /-- The heterocidal competition `A_i + A_{i+1} → A_{i+1}`: species `i + 1` kills species `i`. -/
   | killedByNext (i : Fin 3)
+  /-- The heterocidal competition `A_i + A_{i+2} → A_{i+2}`: species `i + 2` kills species `i`. -/
   | killedBySecond (i : Fin 3)
 
 -- `Reaction` as five copies of `Fin 3`.
-def Reaction.equivSum : Reaction ≃ Fin 3 ⊕ Fin 3 ⊕ Fin 3 ⊕ Fin 3 ⊕ Fin 3 where
-  toFun
-    | .birth i => .inl i
-    | .death i => .inr (.inl i)
-    | .homocidal i => .inr (.inr (.inl i))
-    | .killedByNext i => .inr (.inr (.inr (.inl i)))
-    | .killedBySecond i => .inr (.inr (.inr (.inr i)))
-  invFun
-    | .inl i => .birth i
-    | .inr (.inl i) => .death i
-    | .inr (.inr (.inl i)) => .homocidal i
-    | .inr (.inr (.inr (.inl i))) => .killedByNext i
-    | .inr (.inr (.inr (.inr i))) => .killedBySecond i
-  left_inv r := by cases r <;> rfl
-  right_inv s := by rcases s with i | i | i | i | i <;> rfl
-
-instance : Fintype Reaction := Fintype.ofEquiv _ Reaction.equivSum.symm
+instance : Fintype Reaction :=
+  Fintype.ofEquiv (Fin 3 ⊕ Fin 3 ⊕ Fin 3 ⊕ Fin 3 ⊕ Fin 3)
+    { toFun := fun
+        | .inl i => .birth i
+        | .inr (.inl i) => .death i
+        | .inr (.inr (.inl i)) => .homocidal i
+        | .inr (.inr (.inr (.inl i))) => .killedByNext i
+        | .inr (.inr (.inr (.inr i))) => .killedBySecond i
+      invFun := fun
+        | .birth i => .inl i
+        | .death i => .inr (.inl i)
+        | .homocidal i => .inr (.inr (.inl i))
+        | .killedByNext i => .inr (.inr (.inr (.inl i)))
+        | .killedBySecond i => .inr (.inr (.inr (.inr i)))
+      left_inv := fun s => by rcases s with i | i | i | i | i <;> rfl
+      right_inv := fun r => by cases r <;> rfl }
 
 theorem sum_reaction {M : Type*} [AddCommMonoid M] (f : Reaction → M) :
     ∑ r, f r = ∑ i, (f (.birth i) + f (.death i) + f (.homocidal i) + f (.killedByNext i) +
       f (.killedBySecond i)) := by
-  rw [← Equiv.sum_comp Reaction.equivSum.symm]
+  refine (Finset.sum_map _ _ _).trans ?_
   simp only [Fintype.sum_sum_type, Finset.sum_add_distrib, add_assoc]
   rfl
 
@@ -201,13 +214,6 @@ private theorem prod_descFactorial_pair (x : Fin 3 → ℕ) (i j : Fin 3) (hij :
       x i * x j := by
   fin_cases i <;> fin_cases j <;> simp_all [Fin.prod_univ_three, Pi.single_apply] <;> ring
 
-private theorem cast_descFactorial_two (n : ℕ) :
-    ((n.descFactorial 2 : ℕ) : ℝ) = n * ((n : ℝ) - 1) := by
-  rcases n with _ | n
-  · simp
-  · simp [Nat.descFactorial_succ]
-    ring
-
 private theorem add_one_ne (i : Fin 3) : i + 1 ≠ i := by fin_cases i <;> decide
 
 private theorem add_two_ne (i : Fin 3) : i + 2 ≠ i := by fin_cases i <;> decide
@@ -239,7 +245,7 @@ theorem propensity_death : propensity network κ (.death i) x = κ (.death i) * 
 theorem propensity_homocidal :
     propensity network κ (.homocidal i) x = κ (.homocidal i) * (x i * ((x i : ℝ) - 1)) := by
   change κ (.homocidal i) * ∏ s, ((x s).descFactorial ((Pi.single i 2 : Fin 3 → ℕ) s) : ℝ) = _
-  rw [prod_descFactorial_single, cast_descFactorial_two]
+  rw [prod_descFactorial_single, Nat.cast_descFactorial_two]
 
 theorem propensity_killedByNext :
     propensity network κ (.killedByNext i) x = κ (.killedByNext i) * (x i * x (i + 1)) := by
@@ -369,7 +375,13 @@ private theorem inflow_killedBySecond :
 
 end Inflow
 
--- The total death rate `N_i (d + (N_i - 1 + α N_{i+1} + β N_{i+2}) / Ω)` of species `i`.
+/-- **Death rate of species `i` in the stochastic May–Leonard models.** For a death rate `d`,
+competition coefficients `α`, `β`, a system size `Ω`, a state `x ∈ ℕ³` and a species `i`, the
+number `x_i (d + (x_i - 1 + α x_{i+1} + β x_{i+2}) / Ω)`. Lean's `x / 0 = 0` applies when
+`Ω = 0`.
+
+Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Appendix B, Eq. (B1), where
+it is the rate at which species `i` loses individuals at the state `x`. -/
 noncomputable def deathRate (d α β Ω : ℝ) (x : Fin 3 → ℕ) (i : Fin 3) : ℝ :=
   x i * (d + ((x i : ℝ) - 1 + α * x (i + 1) + β * x (i + 2)) / Ω)
 
@@ -452,11 +464,14 @@ private theorem exists_pos_of_ne_zero {x : Fin 3 → ℕ} (hx : x ≠ 0) : ∃ j
   push Not at h
   exact hx (funext fun s => by have := h s; rw [Pi.zero_apply]; omega)
 
-/-- **Set of stationary distributions of a stochastic May–Leonard network.** For rate constants
-`κ`, the functions `π : ℕ³ → ℝ` that are nonnegative, sum to `1` (`HasSum π 1`) and solve the
-stationary chemical master equation of `network` with mass-action propensities
-(`StochasticCRNErgodicity.IsStationaryMasterSolution`): at every state the probability flux out
-equals the flux in.
+/-- **Probability solutions of the stationary master equation of a May–Leonard network.** For rate
+constants `κ`, the functions `π : ℕ³ → ℝ` that are nonnegative, sum to `1` (`HasSum π 1`) and
+solve the stationary chemical master equation of `network` with the mass-action propensities
+`λ_r(x) = κ_r ∏_s x_s (x_s - 1) ⋯ (x_s - src_s + 1)`
+(`StochasticCRNErgodicity.IsStationaryMasterSolution`): at every state `x`,
+`π(x) ∑_r λ_r(x) = ∑_r π(w_r) λ_r(w_r)`, over the reactions `r` that lead to `x` from a state
+`w_r`. The equation is defined for all real `κ`; it is the master equation of the network's
+stochastic mass-action chain when `κ ≥ 0`.
 
 Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Appendix B, Eq. (B1),
 where a stationary distribution solves `dp/dt = 0`. -/
@@ -586,36 +601,37 @@ private theorem sum_rotate {M : Type*} [AddCommMonoid M] (f : Fin 3 → M) (i : 
     ∑ j, f j = f i + f (i + 1) + f (i + 2) := by
   fin_cases i <;> simp [Fin.sum_univ_three] <;> abel
 
-/-- **Survivor law of species `i` in the minimal May–Leonard model.** The function on `ℕ³` that
-is `(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1))` when `N_i ≥ 1` and `N_{i+1} = N_{i+2} = 0`, and `0` at
-every other state: `(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1)) δ(N_{i+1}) δ(N_{i+2})` for `N_i ≥ 1`. Its
-denominator vanishes only when `r Ω = 0`, where Lean's `x / 0 = 0` applies.
+/-- **Single-species weights of species `i` in the minimal May–Leonard model.** For real `r`, `Ω`
+and a species `i`, the function on `ℕ³` that is `(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1))` when
+`N_i ≥ 1` and `N_{i+1} = N_{i+2} = 0`, and `0` at every other state:
+`(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1)) δ(N_{i+1}) δ(N_{i+2})` for `N_i ≥ 1`. Its denominator vanishes
+only when `r Ω = 0`, where Lean's `x / 0 = 0` applies.
 
 Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Proposition 2,
 Eq. (15). -/
-noncomputable def survivorLaw (r Ω : ℝ) (i : Fin 3) : (Fin 3 → ℕ) → ℝ := fun x =>
+noncomputable def survivorWeight (r Ω : ℝ) (i : Fin 3) : (Fin 3 → ℕ) → ℝ := fun x =>
   if 1 ≤ x i ∧ x (i + 1) = 0 ∧ x (i + 2) = 0 then
     (r * Ω) ^ x i / ((x i).factorial * (Real.exp (r * Ω) - 1)) else 0
 
-theorem survivorLaw_single (r Ω : ℝ) (i : Fin 3) (n : ℕ) :
-    survivorLaw r Ω i (Pi.single i n) =
+theorem survivorWeight_single (r Ω : ℝ) (i : Fin 3) (n : ℕ) :
+    survivorWeight r Ω i (Pi.single i n) =
       if 1 ≤ n then (r * Ω) ^ n / (n.factorial * (Real.exp (r * Ω) - 1)) else 0 := by
-  simp [survivorLaw, add_one_ne i, add_two_ne i]
+  simp [survivorWeight, add_one_ne i, add_two_ne i]
 
-theorem survivorLaw_eq_zero {r Ω : ℝ} {i : Fin 3} {x : Fin 3 → ℕ}
-    (h : 1 ≤ x (i + 1) ∨ 1 ≤ x (i + 2)) : survivorLaw r Ω i x = 0 := by
-  unfold survivorLaw
+theorem survivorWeight_eq_zero {r Ω : ℝ} {i : Fin 3} {x : Fin 3 → ℕ}
+    (h : 1 ≤ x (i + 1) ∨ 1 ≤ x (i + 2)) : survivorWeight r Ω i x = 0 := by
+  unfold survivorWeight
   rw [ite_eq_right]
   intro h'
   omega
 
-theorem survivorLaw_zero (r Ω : ℝ) (i : Fin 3) : survivorLaw r Ω i 0 = 0 := by
-  simp [survivorLaw]
+theorem survivorWeight_zero (r Ω : ℝ) (i : Fin 3) : survivorWeight r Ω i 0 = 0 := by
+  simp [survivorWeight]
 
-theorem survivorLaw_nonneg {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) (x : Fin 3 → ℕ) :
-    0 ≤ survivorLaw r Ω i x := by
+theorem survivorWeight_nonneg {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) (x : Fin 3 → ℕ) :
+    0 ≤ survivorWeight r Ω i x := by
   have hE : 0 < Real.exp (r * Ω) - 1 := by linarith [Real.add_one_lt_exp hc.ne']
-  unfold survivorLaw
+  unfold survivorWeight
   split_ifs
   · positivity
   · exact le_rfl
@@ -630,8 +646,8 @@ private theorem eq_single_of {x : Fin 3 → ℕ} {i : Fin 3} (h1 : x (i + 1) = 0
     · simp [add_one_ne i, h1]
     · simp [add_two_ne i, h2]
 
-theorem hasSum_survivorLaw {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
-    HasSum (survivorLaw r Ω i) 1 := by
+theorem hasSum_survivorWeight {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
+    HasSum (survivorWeight r Ω i) 1 := by
   have hE : Real.exp (r * Ω) - 1 ≠ 0 := by linarith [Real.add_one_lt_exp hc.ne']
   have hinj : Function.Injective (fun n : ℕ => (Pi.single i n : Fin 3 → ℕ)) :=
     fun a b h => by simpa using congrFun h i
@@ -650,12 +666,12 @@ theorem hasSum_survivorLaw {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
     have := h0.div_const (Real.exp (r * Ω) - 1)
     rw [div_self hE] at this
     refine this.congr_fun fun n => ?_
-    simp only [Function.comp, survivorLaw_single]
+    simp only [Function.comp, survivorWeight_single]
     split_ifs
     · rw [div_div]
     · simp
   · intro x hx
-    apply survivorLaw_eq_zero (i := i)
+    apply survivorWeight_eq_zero (i := i)
     by_contra h
     push Not at h
     exact hx ⟨x i, (eq_single_of (by omega) (by omega)).symm⟩
@@ -709,27 +725,27 @@ theorem master_single {r α β Ω : ℝ} {p : (Fin 3 → ℕ) → ℝ}
   simp only [Nat.zero_sub, Nat.cast_zero, mul_zero, add_zero, zero_add] at h
   linarith
 
--- For `Ω > 0`, the survivor law of species `i` solves the master equation of the minimal model:
+-- For `Ω > 0`, the weights of species `i` solve the master equation of the minimal model:
 -- on the axis of `i` by detailed balance `r n π(n) = (n + 1) n π(n + 1) / Ω`; off it both sides
 -- vanish.
-theorem isStationaryMasterSolution_survivorLaw {r α β Ω : ℝ} (hΩ : 0 < Ω) (i : Fin 3) :
-    IsStationaryMasterSolution network (rateConstants r 0 α β Ω) (survivorLaw r Ω i) := by
+theorem isStationaryMasterSolution_survivorWeight {r α β Ω : ℝ} (hΩ : 0 < Ω) (i : Fin 3) :
+    IsStationaryMasterSolution network (rateConstants r 0 α β Ω) (survivorWeight r Ω i) := by
   rw [isStationaryMasterSolution_iff]
   intro x
   by_cases hoff : 1 ≤ x (i + 1) ∨ 1 ≤ x (i + 2)
   · -- off the axis: every term vanishes
-    rw [survivorLaw_eq_zero hoff, zero_mul]
+    rw [survivorWeight_eq_zero hoff, zero_mul]
     symm
     refine Finset.sum_eq_zero fun j _ => ?_
-    have h1 : survivorLaw r Ω i (x + Pi.single j 1) = 0 := by
-      apply survivorLaw_eq_zero
+    have h1 : survivorWeight r Ω i (x + Pi.single j 1) = 0 := by
+      apply survivorWeight_eq_zero
       rcases hoff with h | h
       · left; simp only [Pi.add_apply]; omega
       · right; simp only [Pi.add_apply]; omega
-    have h2 : survivorLaw r Ω i (x - Pi.single j 1) * (r * ((x j - 1 : ℕ) : ℝ)) = 0 := by
+    have h2 : survivorWeight r Ω i (x - Pi.single j 1) * (r * ((x j - 1 : ℕ) : ℝ)) = 0 := by
       by_cases hj : x j - 1 = 0
       · rw [hj]; simp
-      · rw [survivorLaw_eq_zero, zero_mul]
+      · rw [survivorWeight_eq_zero, zero_mul]
         rcases hoff with h | h
         · left
           by_cases hji : j = i + 1
@@ -752,12 +768,12 @@ theorem isStationaryMasterSolution_survivorLaw {r α β Ω : ℝ} (hΩ : 0 < Ω)
     have e2 : ∀ m : ℕ, (Pi.single i m : Fin 3 → ℕ) (i + 2) = 0 := fun m => by
       simp [add_two_ne i]
     have e0 : ∀ m : ℕ, (Pi.single i m : Fin 3 → ℕ) i = m := fun m => by simp
-    have q1 : survivorLaw r Ω i (Pi.single i n + Pi.single (i + 1) 1) = 0 :=
-      survivorLaw_eq_zero (Or.inl (by simp [add_one_ne i]))
-    have q2 : survivorLaw r Ω i (Pi.single i n + Pi.single (i + 2) 1) = 0 :=
-      survivorLaw_eq_zero (Or.inr (by simp [add_two_ne i]))
-    rw [e0, e1, e2, q1, q2, single_sub_single, single_add_single, survivorLaw_single,
-      survivorLaw_single, survivorLaw_single]
+    have q1 : survivorWeight r Ω i (Pi.single i n + Pi.single (i + 1) 1) = 0 :=
+      survivorWeight_eq_zero (Or.inl (by simp [add_one_ne i]))
+    have q2 : survivorWeight r Ω i (Pi.single i n + Pi.single (i + 2) 1) = 0 :=
+      survivorWeight_eq_zero (Or.inr (by simp [add_two_ne i]))
+    rw [e0, e1, e2, q1, q2, single_sub_single, single_add_single, survivorWeight_single,
+      survivorWeight_single, survivorWeight_single]
     simp only [deathRate, e0, e1, e2, Nat.zero_sub, Nat.cast_zero, mul_zero, zero_mul,
       add_zero, zero_add]
     rcases Nat.lt_or_ge n 1 with h0 | h1
@@ -779,10 +795,10 @@ theorem isStationaryMasterSolution_survivorLaw {r α β Ω : ℝ} (hΩ : 0 < Ω)
         field_simp
         ring
 
-theorem survivorLaw_mem_stationaryLaws {r α β Ω : ℝ} (hr : 0 < r) (hΩ : 0 < Ω) (i : Fin 3) :
-    survivorLaw r Ω i ∈ stationaryLaws (rateConstants r 0 α β Ω) :=
-  ⟨survivorLaw_nonneg (mul_pos hr hΩ) i, hasSum_survivorLaw (mul_pos hr hΩ) i,
-    isStationaryMasterSolution_survivorLaw hΩ i⟩
+theorem survivorWeight_mem_stationaryLaws {r α β Ω : ℝ} (hr : 0 < r) (hΩ : 0 < Ω) (i : Fin 3) :
+    survivorWeight r Ω i ∈ stationaryLaws (rateConstants r 0 α β Ω) :=
+  ⟨survivorWeight_nonneg (mul_pos hr hΩ) i, hasSum_survivorWeight (mul_pos hr hΩ) i,
+    isStationaryMasterSolution_survivorWeight hΩ i⟩
 
 -- A birth–death balance with nonnegative injections `f` (`r, Ω > 0`): if `a ≥ 0` is summable and,
 -- for `n ≥ 1`, `a n (r n + n (n - 1) / Ω) = a (n - 1) r (n - 1) + a (n + 1) (n + 1) n / Ω + f n`,
@@ -864,9 +880,9 @@ private theorem fin3_cases (k s : Fin 3) : s = k ∨ s = k + 1 ∨ s = k + 2 := 
   fin_cases k <;> fin_cases s <;> decide
 
 -- Two cyclically adjacent species are present (in `Fin 3`, any two species are adjacent).
-def IsMixed (x : Fin 3 → ℕ) : Prop := ∃ k, 1 ≤ x k ∧ 1 ≤ x (k + 1)
+private def IsMixed (x : Fin 3 → ℕ) : Prop := ∃ k, 1 ≤ x k ∧ 1 ≤ x (k + 1)
 
-theorem trichotomy (x : Fin 3 → ℕ) :
+private theorem trichotomy (x : Fin 3 → ℕ) :
     x = 0 ∨ IsMixed x ∨ ∃ i, 1 ≤ x i ∧ x (i + 1) = 0 ∧ x (i + 2) = 0 := by
   rcases Nat.eq_zero_or_pos (x 0) with h0 | h0 <;> rcases Nat.eq_zero_or_pos (x 1) with h1 | h1 <;>
     rcases Nat.eq_zero_or_pos (x 2) with h2 | h2
@@ -879,10 +895,10 @@ theorem trichotomy (x : Fin 3 → ℕ) :
   · right; left; exact ⟨0, h0, h1⟩
   · right; left; exact ⟨0, h0, h1⟩
 
-theorem survivorLaw_eq_zero_of_isMixed {r Ω : ℝ} {x : Fin 3 → ℕ} (hx : IsMixed x) (j : Fin 3) :
-    survivorLaw r Ω j x = 0 := by
+private theorem survivorWeight_eq_zero_of_isMixed {r Ω : ℝ} {x : Fin 3 → ℕ} (hx : IsMixed x)
+    (j : Fin 3) : survivorWeight r Ω j x = 0 := by
   obtain ⟨k, hk, hk1⟩ := hx
-  apply survivorLaw_eq_zero
+  apply survivorWeight_eq_zero
   rcases fin3_cases k j with rfl | rfl | rfl
   · exact Or.inl hk1
   · right; rwa [add_one_add_two]
@@ -898,7 +914,7 @@ private theorem eq_single_add_single {x : Fin 3 → ℕ} {k : Fin 3} (h0 : x k =
 
 -- For `r, Ω > 0`, `α, β ≥ 0` and `α + β > 0`, a stationary law of the minimal model vanishes at
 -- every state with at least two species present.
-theorem eq_zero_of_isMixed {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
+private theorem eq_zero_of_isMixed {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hαβ : 0 < α + β) (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ}
     (hp : p ∈ stationaryLaws (rateConstants r 0 α β Ω)) {x : Fin 3 → ℕ} (hx : IsMixed x) :
     p x = 0 := by
@@ -995,69 +1011,70 @@ theorem eq_zero_of_isMixed {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ
         rw [this]
         positivity
 
-theorem survivorLaw_single_one {r Ω : ℝ} (i : Fin 3) :
-    survivorLaw r Ω i (Pi.single i 1) = r * Ω / (Real.exp (r * Ω) - 1) := by
-  rw [survivorLaw_single]; simp
+theorem survivorWeight_single_one {r Ω : ℝ} (i : Fin 3) :
+    survivorWeight r Ω i (Pi.single i 1) = r * Ω / (Real.exp (r * Ω) - 1) := by
+  rw [survivorWeight_single]; simp
 
-private theorem survivorLaw_single_one_pos {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
-    0 < survivorLaw r Ω i (Pi.single i 1) := by
-  rw [survivorLaw_single_one]
+private theorem survivorWeight_single_one_pos {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
+    0 < survivorWeight r Ω i (Pi.single i 1) := by
+  rw [survivorWeight_single_one]
   have : 0 < Real.exp (r * Ω) - 1 := by linarith [Real.add_one_lt_exp hc.ne']
   positivity
 
-theorem survivorLaw_of_ne {r Ω : ℝ} {i j : Fin 3} (hij : j ≠ i) {x : Fin 3 → ℕ} (hx : 1 ≤ x i) :
-    survivorLaw r Ω j x = 0 := by
-  apply survivorLaw_eq_zero
+theorem survivorWeight_of_ne {r Ω : ℝ} {i j : Fin 3} (hij : j ≠ i) {x : Fin 3 → ℕ} (hx : 1 ≤ x i) :
+    survivorWeight r Ω j x = 0 := by
+  apply survivorWeight_eq_zero
   rcases fin3_cases j i with h | h | h
   · exact absurd h.symm hij
   · exact Or.inl (h ▸ hx)
   · exact Or.inr (h ▸ hx)
 
 -- The weight of species `i` in a stationary law of the minimal model.
-noncomputable def axisWeight (r Ω : ℝ) (p : (Fin 3 → ℕ) → ℝ) (i : Fin 3) : ℝ :=
-  p (Pi.single i 1) / survivorLaw r Ω i (Pi.single i 1)
+private noncomputable def axisWeight (r Ω : ℝ) (p : (Fin 3 → ℕ) → ℝ) (i : Fin 3) : ℝ :=
+  p (Pi.single i 1) / survivorWeight r Ω i (Pi.single i 1)
 
 -- For `r, Ω > 0` and `α, β ≥ 0`: on the axis of species `i`, a stationary law of the minimal model
--- is a multiple of the survivor law of `i`.
-theorem single_eq_axisWeight_mul {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
+-- is a multiple of the single-species weights of `i`.
+private theorem single_eq_axisWeight_mul {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ} (hp : p ∈ stationaryLaws (rateConstants r 0 α β Ω))
     (i : Fin 3) (m : ℕ) :
-    p (Pi.single i (m + 1)) = axisWeight r Ω p i * survivorLaw r Ω i (Pi.single i (m + 1)) := by
+    p (Pi.single i (m + 1)) = axisWeight r Ω p i * survivorWeight r Ω i (Pi.single i (m + 1)) := by
   have hc : 0 < r * Ω := mul_pos hr hΩ
-  have hq := (axis_balance hr hα hβ hΩ (survivorLaw_mem_stationaryLaws (α := α) (β := β) hr hΩ i)
+  have hq := (axis_balance hr hα hβ hΩ (survivorWeight_mem_stationaryLaws (α := α) (β := β) hr hΩ i)
     i).2
   have hpb := (axis_balance hr hα hβ hΩ hp i).2
   induction m with
   | zero =>
     unfold axisWeight
-    rw [div_mul_cancel₀ _ (survivorLaw_single_one_pos hc i).ne']
+    rw [div_mul_cancel₀ _ (survivorWeight_single_one_pos hc i).ne']
   | succ m ih =>
     have hA : (((m + 1 : ℕ) : ℝ) + 1) * ((m + 1 : ℕ) : ℝ) / Ω ≠ 0 := by positivity
     have h1 := hpb (m + 1)
     have h2 := hq (m + 1)
     rw [ih] at h1
     have : p (Pi.single i (m + 1 + 1)) =
-        axisWeight r Ω p i * (survivorLaw r Ω i (Pi.single i (m + 1)) * (r * ((m + 1 : ℕ) : ℝ))) /
+        axisWeight r Ω p i *
+          (survivorWeight r Ω i (Pi.single i (m + 1)) * (r * ((m + 1 : ℕ) : ℝ))) /
           ((((m + 1 : ℕ) : ℝ) + 1) * ((m + 1 : ℕ) : ℝ) / Ω) := by
       rw [eq_div_iff hA, h1]; ring
     rw [this, ← h2]
     field_simp
 
 -- For `r, Ω > 0`, `α, β ≥ 0` and `α + β > 0`, a stationary law of the minimal model is
--- `p 0 δ₀ + ∑_i wᵢ πᵢ` with the weights `wᵢ = axisWeight r Ω p i`.
-theorem eq_decomposition {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : 0 < α + β)
-    (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ} (hp : p ∈ stationaryLaws (rateConstants r 0 α β Ω))
-    (x : Fin 3 → ℕ) :
-    p x = p 0 * extinctionLaw x + ∑ i, axisWeight r Ω p i * survivorLaw r Ω i x := by
+-- `p 0 δ₀ + ∑_i wᵢ πᵢ`, with `πᵢ` the weights of species `i` and `wᵢ = axisWeight r Ω p i`.
+private theorem eq_decomposition {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (hαβ : 0 < α + β) (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ}
+    (hp : p ∈ stationaryLaws (rateConstants r 0 α β Ω)) (x : Fin 3 → ℕ) :
+    p x = p 0 * extinctionLaw x + ∑ i, axisWeight r Ω p i * survivorWeight r Ω i x := by
   rcases trichotomy x with rfl | hmix | ⟨i, hi, h1, h2⟩
-  · simp [extinctionLaw, survivorLaw_zero]
+  · simp [extinctionLaw, survivorWeight_zero]
   · have hx0 : x ≠ 0 := by
       obtain ⟨k, hk, -⟩ := hmix
       rintro rfl; simp at hk
     rw [eq_zero_of_isMixed hr hα hβ hαβ hΩ hp hmix]
-    simp [extinctionLaw, hx0, survivorLaw_eq_zero_of_isMixed hmix]
+    simp [extinctionLaw, hx0, survivorWeight_eq_zero_of_isMixed hmix]
   · have hx0 : x ≠ 0 := by rintro rfl; simp at hi
-    rw [Finset.sum_eq_single i (fun j _ hj => by rw [survivorLaw_of_ne hj hi, mul_zero])
+    rw [Finset.sum_eq_single i (fun j _ hj => by rw [survivorWeight_of_ne hj hi, mul_zero])
       (fun h => absurd (Finset.mem_univ i) h)]
     have hx := eq_single_of h1 h2
     obtain ⟨m, hm⟩ : ∃ m, x i = m + 1 := ⟨x i - 1, by omega⟩
@@ -1067,17 +1084,17 @@ theorem eq_decomposition {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ :
 
 private theorem axisWeight_nonneg {r Ω : ℝ} (hc : 0 < r * Ω) {p : (Fin 3 → ℕ) → ℝ}
     (hp0 : ∀ x, 0 ≤ p x) (i : Fin 3) : 0 ≤ axisWeight r Ω p i :=
-  div_nonneg (hp0 _) (survivorLaw_single_one_pos hc i).le
+  div_nonneg (hp0 _) (survivorWeight_single_one_pos hc i).le
 
-theorem weights_sum {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : 0 < α + β)
+private theorem weights_sum {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : 0 < α + β)
     (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ} (hp : p ∈ stationaryLaws (rateConstants r 0 α β Ω)) :
     p 0 + ∑ i, axisWeight r Ω p i = 1 := by
   have hc : 0 < r * Ω := mul_pos hr hΩ
   have h1 : HasSum (fun x => p 0 * extinctionLaw x) (p 0 * 1) :=
     (hasSum_ite_eq (0 : Fin 3 → ℕ) (1 : ℝ)).mul_left (p 0)
-  have h2 : HasSum (fun x => ∑ i, axisWeight r Ω p i * survivorLaw r Ω i x)
+  have h2 : HasSum (fun x => ∑ i, axisWeight r Ω p i * survivorWeight r Ω i x)
       (∑ i, axisWeight r Ω p i * 1) :=
-    hasSum_sum fun i _ => (hasSum_survivorLaw hc i).mul_left _
+    hasSum_sum fun i _ => (hasSum_survivorWeight hc i).mul_left _
   have h3 := h1.add h2
   have h4 : HasSum p (p 0 * 1 + ∑ i, axisWeight r Ω p i * 1) :=
     h3.congr_fun fun x => eq_decomposition hr hα hβ hαβ hΩ hp x
@@ -1104,13 +1121,13 @@ theorem convex_stationaryLaws (κ : Reaction → ℝ) : Convex ℝ (stationaryLa
 theorem stationaryLaws_eq_convexHull {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hαβ : 0 < α + β) (hΩ : 0 < Ω) :
     stationaryLaws (rateConstants r 0 α β Ω) = convexHull ℝ
-      {extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} := by
+      {extinctionLaw, survivorWeight r Ω 0, survivorWeight r Ω 1, survivorWeight r Ω 2} := by
   have hc : 0 < r * Ω := mul_pos hr hΩ
   apply le_antisymm
   · intro p hp
     set w : Fin 4 → ℝ := ![p 0, axisWeight r Ω p 0, axisWeight r Ω p 1, axisWeight r Ω p 2]
     set z : Fin 4 → (Fin 3 → ℕ) → ℝ :=
-      ![extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2]
+      ![extinctionLaw, survivorWeight r Ω 0, survivorWeight r Ω 1, survivorWeight r Ω 2]
     have hw0 : ∀ j ∈ (univ : Finset (Fin 4)), 0 ≤ w j := fun j _ => by
       fin_cases j
       · exact hp.1 0
@@ -1122,7 +1139,7 @@ theorem stationaryLaws_eq_convexHull {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 �
         Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       linarith
     have hz : ∀ j ∈ (univ : Finset (Fin 4)), z j ∈
-        ({extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} :
+        ({extinctionLaw, survivorWeight r Ω 0, survivorWeight r Ω 1, survivorWeight r Ω 2} :
           Set ((Fin 3 → ℕ) → ℝ)) := fun j _ => by
       fin_cases j <;> simp [z]
     have hmem := (convex_convexHull ℝ _).sum_mem hw0 hw1
@@ -1136,8 +1153,8 @@ theorem stationaryLaws_eq_convexHull {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 �
     ring
   · refine convexHull_min ?_ (convex_stationaryLaws _)
     simp only [Set.insert_subset_iff, Set.singleton_subset_iff]
-    exact ⟨extinctionLaw_mem_stationaryLaws r 0 α β Ω, survivorLaw_mem_stationaryLaws hr hΩ 0,
-      survivorLaw_mem_stationaryLaws hr hΩ 1, survivorLaw_mem_stationaryLaws hr hΩ 2⟩
+    exact ⟨extinctionLaw_mem_stationaryLaws r 0 α β Ω, survivorWeight_mem_stationaryLaws hr hΩ 0,
+      survivorWeight_mem_stationaryLaws hr hΩ 1, survivorWeight_mem_stationaryLaws hr hΩ 2⟩
 
 private theorem eq_zero_of_mem_openSegment {μ ν₁ ν₂ : (Fin 3 → ℕ) → ℝ} (h₁ : ∀ x, 0 ≤ ν₁ x)
     (h₂ : ∀ x, 0 ≤ ν₂ x) (hμ : μ ∈ openSegment ℝ ν₁ ν₂) {x : Fin 3 → ℕ} (hx : μ x = 0) :
@@ -1154,7 +1171,7 @@ private theorem eq_zero_of_mem_openSegment {μ ν₁ ν₂ : (Fin 3 → ℕ) →
 theorem extremePoints_stationaryLaws {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hαβ : 0 < α + β) (hΩ : 0 < Ω) :
     (stationaryLaws (rateConstants r 0 α β Ω)).extremePoints ℝ =
-      {extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} := by
+      {extinctionLaw, survivorWeight r Ω 0, survivorWeight r Ω 1, survivorWeight r Ω 2} := by
   have hc : 0 < r * Ω := mul_pos hr hΩ
   apply le_antisymm
   · rw [stationaryLaws_eq_convexHull hr hα hβ hαβ hΩ]
@@ -1168,9 +1185,9 @@ theorem extremePoints_stationaryLaws {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 �
     funext x
     rw [eq_decomposition hr hα hβ hαβ hΩ hν x]
     simp [hw, h1]
-  -- a stationary law with no mass at `0` and at the `e_j`, `j ≠ i`, is the survivor law of `i`
+  -- a stationary law with no mass at `0` and at the `e_j`, `j ≠ i`, is the weights of `i`
   have hq : ∀ i, ∀ ν ∈ stationaryLaws (rateConstants r 0 α β Ω), ν 0 = 0 →
-      (∀ j, j ≠ i → ν (Pi.single j 1) = 0) → ν = survivorLaw r Ω i := fun i ν hν h0 h => by
+      (∀ j, j ≠ i → ν (Pi.single j 1) = 0) → ν = survivorWeight r Ω i := fun i ν hν h0 h => by
     have hw : ∀ j, j ≠ i → axisWeight r Ω ν j = 0 := fun j hj => by simp [axisWeight, h j hj]
     have h1 := weights_sum hr hα hβ hαβ hΩ hν
     rw [h0, zero_add, Finset.sum_eq_single i (fun j _ hj => hw j hj)
@@ -1179,13 +1196,13 @@ theorem extremePoints_stationaryLaws {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 �
     rw [eq_decomposition hr hα hβ hαβ hΩ hν x, h0, zero_mul, zero_add,
       Finset.sum_eq_single i (fun j _ hj => by rw [hw j hj, zero_mul])
         (fun h => absurd (Finset.mem_univ i) h), h1, one_mul]
-  have hqi : ∀ i, survivorLaw r Ω i ∈
+  have hqi : ∀ i, survivorWeight r Ω i ∈
       (stationaryLaws (rateConstants r 0 α β Ω)).extremePoints ℝ := fun i => by
-    refine mem_extremePoints.2 ⟨survivorLaw_mem_stationaryLaws hr hΩ i,
+    refine mem_extremePoints.2 ⟨survivorWeight_mem_stationaryLaws hr hΩ i,
       fun ν₁ h₁ ν₂ h₂ hμ => ?_⟩
-    have h0 : survivorLaw r Ω i 0 = 0 := survivorLaw_zero r Ω i
-    have hz : ∀ j, j ≠ i → survivorLaw r Ω i (Pi.single j 1) = 0 := fun j hj =>
-      survivorLaw_of_ne (Ne.symm hj) (by simp)
+    have h0 : survivorWeight r Ω i 0 = 0 := survivorWeight_zero r Ω i
+    have hz : ∀ j, j ≠ i → survivorWeight r Ω i (Pi.single j 1) = 0 := fun j hj =>
+      survivorWeight_of_ne (Ne.symm hj) (by simp)
     exact ⟨hq i ν₁ h₁ (eq_zero_of_mem_openSegment h₁.1 h₂.1 hμ h0).1
         fun j hj => (eq_zero_of_mem_openSegment h₁.1 h₂.1 hμ (hz j hj)).1,
       hq i ν₂ h₂ (eq_zero_of_mem_openSegment h₁.1 h₂.1 hμ h0).2
@@ -1201,53 +1218,40 @@ theorem extremePoints_stationaryLaws {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 �
   exact ⟨hδ ν₁ h₁ fun j => (eq_zero_of_mem_openSegment h₁.1 h₂.1 hμ (hz j)).1,
     hδ ν₂ h₂ fun j => (eq_zero_of_mem_openSegment h₁.1 h₂.1 hμ (hz j)).2⟩
 
-theorem extinctionLaw_ne_survivorLaw (r Ω : ℝ) (i : Fin 3) :
-    extinctionLaw ≠ survivorLaw r Ω i := fun h => by
+theorem extinctionLaw_ne_survivorWeight (r Ω : ℝ) (i : Fin 3) :
+    extinctionLaw ≠ survivorWeight r Ω i := fun h => by
   have := congrFun h 0
-  simp [extinctionLaw, survivorLaw_zero] at this
+  simp [extinctionLaw, survivorWeight_zero] at this
 
-theorem survivorLaw_ne {r Ω : ℝ} (hc : 0 < r * Ω) {i j : Fin 3} (hij : i ≠ j) :
-    survivorLaw r Ω i ≠ survivorLaw r Ω j := fun h => by
+theorem survivorWeight_ne {r Ω : ℝ} (hc : 0 < r * Ω) {i j : Fin 3} (hij : i ≠ j) :
+    survivorWeight r Ω i ≠ survivorWeight r Ω j := fun h => by
   have h' := congrFun h (Pi.single i 1)
-  rw [survivorLaw_of_ne (Ne.symm hij) (by simp)] at h'
-  exact (survivorLaw_single_one_pos hc i).ne' h'
+  rw [survivorWeight_of_ne (Ne.symm hij) (by simp)] at h'
+  exact (survivorWeight_single_one_pos hc i).ne' h'
 
 theorem ncard_four {r Ω : ℝ} (hc : 0 < r * Ω) :
-    ({extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} :
+    ({extinctionLaw, survivorWeight r Ω 0, survivorWeight r Ω 1, survivorWeight r Ω 2} :
       Set ((Fin 3 → ℕ) → ℝ)).ncard = 4 := by
-  have h1 : extinctionLaw ∉ ({survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} :
+  have h1 : extinctionLaw ∉ ({survivorWeight r Ω 0, survivorWeight r Ω 1, survivorWeight r Ω 2} :
       Set ((Fin 3 → ℕ) → ℝ)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨extinctionLaw_ne_survivorLaw r Ω 0, extinctionLaw_ne_survivorLaw r Ω 1,
-      extinctionLaw_ne_survivorLaw r Ω 2⟩
-  have h2 : survivorLaw r Ω 0 ∉ ({survivorLaw r Ω 1, survivorLaw r Ω 2} :
+    exact ⟨extinctionLaw_ne_survivorWeight r Ω 0, extinctionLaw_ne_survivorWeight r Ω 1,
+      extinctionLaw_ne_survivorWeight r Ω 2⟩
+  have h2 : survivorWeight r Ω 0 ∉ ({survivorWeight r Ω 1, survivorWeight r Ω 2} :
       Set ((Fin 3 → ℕ) → ℝ)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨survivorLaw_ne hc (by decide), survivorLaw_ne hc (by decide)⟩
+    exact ⟨survivorWeight_ne hc (by decide), survivorWeight_ne hc (by decide)⟩
   rw [Set.ncard_insert_of_notMem h1, Set.ncard_insert_of_notMem h2,
-    Set.ncard_pair (survivorLaw_ne hc (by decide))]
+    Set.ncard_pair (survivorWeight_ne hc (by decide))]
 
 open MeasureTheory ProbabilityTheory in
--- For `r Ω > 0`, the survivor law on its axis is the Poisson law `Po(r Ω)` conditioned on `N ≥ 1`.
-theorem survivorLaw_single_eq_cond {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) (n : ℕ) :
-    survivorLaw r Ω i (Pi.single i n) =
+-- For `r Ω > 0`, the weights of species `i` on its axis are the masses of the Poisson law
+-- `Po(r Ω)` conditioned on `N ≥ 1`.
+theorem survivorWeight_single_eq_cond {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) (n : ℕ) :
+    survivorWeight r Ω i (Pi.single i n) =
       ((poissonMeasure (Real.toNNReal (r * Ω)))[|Set.Ici 1]).real {n} := by
-  have hcoe : ((Real.toNNReal (r * Ω) : NNReal) : ℝ) = r * Ω := Real.coe_toNNReal _ hc.le
-  rw [survivorLaw_single, measureReal_def, cond_apply measurableSet_Ici, ENNReal.toReal_mul,
-    ENNReal.toReal_inv, ← measureReal_def, ← measureReal_def, poissonMeasure_real_Ici]
-  simp only [Finset.sum_range_one, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, mul_one,
-    hcoe]
-  split_ifs with hn
-  · rw [Set.inter_eq_right.2 (Set.singleton_subset_iff.2 hn), poissonMeasure_real_singleton,
-      hcoe, Real.exp_neg]
-    have h1 : Real.exp (r * Ω) - 1 ≠ 0 := by linarith [Real.add_one_lt_exp hc.ne']
-    have h2 : Real.exp (r * Ω) ≠ 0 := (Real.exp_pos _).ne'
-    have h3 : 1 - (Real.exp (r * Ω))⁻¹ ≠ 0 := by
-      rw [sub_ne_zero, ne_comm, inv_ne_one]
-      exact (Real.one_lt_exp_iff.2 hc).ne'
-    field_simp
-  · rw [Set.inter_singleton_eq_empty.2 (by simpa using hn)]
-    simp
+  rw [poissonMeasure_cond_real_Ici_one_singleton (Real.toNNReal_pos.2 hc), survivorWeight_single,
+    Real.coe_toNNReal _ hc.le]
 
 /-- **Mean-field vector field of the May–Leonard models.** For a growth rate `r`, competition
 coefficients `α`, `β` and a system size `Ω`, the map
@@ -1405,15 +1409,23 @@ open MeasureTheory ProbabilityTheory in
   of its stochastic mass-action chain almost surely reaches `(0, 0, 0)` at a finite time and stays
   there.
 * *Single-species persistence (Proposition 2).* If `α + β > 0`, the stationary distributions of
-  the minimal model are exactly the convex combinations of `δ_{(0,0,0)}` and the survivor laws of
-  the three species; these four are distinct and are exactly its extremal stationary
-  distributions; and on the axis of species `i` the survivor law of `i` is the zero-truncated
-  Poisson law with parameter `r Ω`, the Poisson law `Po(r Ω)` conditioned on `N ≥ 1`.
+  the minimal model are exactly the convex combinations of `δ_{(0,0,0)}` and the single-species
+  laws `survivorWeight r Ω i` of the three species; these four are distinct and are exactly its
+  extremal stationary distributions; and on the axis of species `i`, `survivorWeight r Ω i` is
+  the zero-truncated Poisson law with parameter `r Ω`, the Poisson law `Po(r Ω)` conditioned on
+  `N ≥ 1`.
+
+Here a stationary distribution is a probability solution of the stationary master equation
+(`stationaryLaws`).
 
 Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Eqs. (3)–(15) and
-Propositions 1–2, with proofs in Appendices B–C. The almost sure extinction is the reading of
-Proposition 1 given after it, proved here by a Foster–Lyapunov argument; the hypothesis
-`α + β > 0` is added here. -/
+Propositions 1–2, with proofs in Appendices B–C. Three points are stated here in corrected or
+completed form. The almost sure extinction is the reading of Proposition 1 that the source gives
+after it, proved here by a Foster–Lyapunov argument. The hypothesis `α + β > 0` is added: without
+competition, products of single-species laws are stationary too. The source's Proposition 2 speaks
+of "four distinct stationary distributions", and its remark after Appendix C of "the only possible
+stationary distributions", which their mixtures, stationary too, contradict as written; the
+convex-hull and extremal form here is the corrected statement. -/
 theorem extinction_and_persistence {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hΩ : 0 < Ω) :
     (∀ d N, network.massActionField (rateConstants (r + d) d α β Ω) N = meanField r α β Ω N) ∧
@@ -1426,12 +1438,12 @@ theorem extinction_and_persistence {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ 
           (rateConstants_nonneg (add_nonneg hr.le hd.le) hd.le hα hβ hΩ.le)).path x₀ ω t = 0) ∧
     (0 < α + β →
       stationaryLaws (rateConstants r 0 α β Ω) = convexHull ℝ
-        {extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} ∧
+        {extinctionLaw, survivorWeight r Ω 0, survivorWeight r Ω 1, survivorWeight r Ω 2} ∧
       (stationaryLaws (rateConstants r 0 α β Ω)).extremePoints ℝ =
-        {extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} ∧
-      ({extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} :
+        {extinctionLaw, survivorWeight r Ω 0, survivorWeight r Ω 1, survivorWeight r Ω 2} ∧
+      ({extinctionLaw, survivorWeight r Ω 0, survivorWeight r Ω 1, survivorWeight r Ω 2} :
         Set ((Fin 3 → ℕ) → ℝ)).ncard = 4 ∧
-      ∀ i n, survivorLaw r Ω i (Pi.single i n) =
+      ∀ i n, survivorWeight r Ω i (Pi.single i n) =
         ((poissonMeasure (Real.toNNReal (r * Ω)))[|Set.Ici 1]).real {n}) := by
   have hc : 0 < r * Ω := mul_pos hr hΩ
   refine ⟨fun d N => ?_, fun N => ?_, fun d hd => ⟨?_, fun x₀ => ?_⟩, fun hαβ => ⟨?_, ?_, ?_, ?_⟩⟩
@@ -1442,6 +1454,6 @@ theorem extinction_and_persistence {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ 
   · exact stationaryLaws_eq_convexHull hr hα hβ hαβ hΩ
   · exact extremePoints_stationaryLaws hr hα hβ hαβ hΩ
   · exact ncard_four hc
-  · exact fun i n => survivorLaw_single_eq_cond hc i n
+  · exact fun i n => survivorWeight_single_eq_cond hc i n
 
 end Domains.Biology.Dynamics.StochasticMayLeonard
