@@ -6,7 +6,7 @@ $$
 s=(q+x)\bmod 8,\qquad D=M(r,0,M(e,s,q)).
 $$
 
-For any common initial word and any finite sequence of sampled inputs, assume the combinational output has settled to the indicated $D$ before each rising edge and meets the register's hold requirement. Then the register outputs, including that initial word, equal the states of the [accumulator instruction recurrence](accumulator-instruction-step.md) at every edge. This is equality of sampled words, not of continuous-time waveforms.
+For any common initial word and any finite sequence of sampled inputs, assume the combinational output has settled to the indicated $D$ by the start of each register setup window and remains there through its hold window. Then the register outputs, including that initial word, equal the states of the [accumulator instruction recurrence](accumulator-instruction-step.md) at every edge. This is equality of sampled words, not of continuous-time waveforms.
 
 ## Wire the feedback before tracing it
 
