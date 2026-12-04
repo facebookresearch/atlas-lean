@@ -35,7 +35,7 @@ mixtures, and it multiplies the mean of every law by `b`.
 
 ## Main results
 
-* `binomialThinning_singleton`: the mass formula above.
+* `binomialThinning_singleton`: the mass formula `P(ỹ = k) = ∑ₙ ν{n} · C(n, k) bᵏ (1 - b)ⁿ⁻ᵏ`.
 * `hasLaw_binomialThinning`: if `(y, ỹ)` has law `ν ⊗ₘ binomialKernel b`, then `ỹ` has law
   `binomialThinning b ν`.
 * `binomialThinning_poissonMeasure`: **Poisson thinning.** `Poisson(a)` thins to `Poisson(b a)`.
@@ -72,8 +72,8 @@ open scoped ENNReal NNReal Nat unitInterval ProbabilityTheory
 
 namespace ProbabilityTheory
 
-/-- The binomial kernel on `ℕ` with retention probability `b ∈ [0, 1]`: a count `n` goes to the
-law `Binomial(n, b)` of the number of `n` items kept when each is kept independently with
+/-- The binomial kernel on `ℕ` with retention probability `b ∈ [0, 1]`, endpoints included: the
+kernel `n ↦ Binomial(n, b)` that sends a count `n` to the binomial law with `n` trials and success
 probability `b`. -/
 noncomputable def binomialKernel (b : I) : Kernel ℕ ℕ :=
   Kernel.ofFunOfCountable fun n => binomial n b
@@ -85,11 +85,10 @@ theorem binomialKernel_apply (b : I) (n : ℕ) : binomialKernel b n = binomial n
 instance isMarkovKernel_binomialKernel (b : I) : IsMarkovKernel (binomialKernel b) :=
   ⟨fun n => inferInstanceAs (IsProbabilityMeasure (binomial n b))⟩
 
-/-- **Binomial thinning** of a measure `ν` on `ℕ` with retention probability `b ∈ [0, 1]`: the
-composition `binomialKernel b ∘ₘ ν`. For a law `ν`, it is the law of the thinned count `ỹ` when
-`y ~ ν` and `ỹ ∣ y ~ Binomial(y, b)`. Thinning with `b = 1` keeps every item, so the thinned
-measure is `ν`; with `b = 0` it keeps none, so the thinned measure is `ν(ℕ) • δ₀`, all of the
-mass of `ν` at `0`, which is the point mass at `0` when `ν` is a probability measure. -/
+/-- **Binomial thinning** of a measure `ν` on `ℕ` with retention probability `b ∈ [0, 1]`,
+endpoints included: the composition `binomialKernel b ∘ₘ ν`, which sends a set `A ⊆ ℕ` to
+`∫⁻ n, Binomial(n, b) A ∂ν`. The measure `ν` is arbitrary; it need not be finite or a probability
+measure. -/
 noncomputable def binomialThinning (b : I) (ν : Measure ℕ) : Measure ℕ :=
   binomialKernel b ∘ₘ ν
 
@@ -102,8 +101,9 @@ theorem binomialThinning_singleton (b : I) (ν : Measure ℕ) (k : ℕ) :
     lintegral_countable']
   exact tsum_congr fun n => mul_comm _ _
 
-/-- The second marginal of the joint law `ν ⊗ₘ binomialKernel b` of a count and its binomial
-thinning is the binomial thinning of `ν`. -/
+/-- For every s-finite measure `ν` on `ℕ` (`SFinite ν`; every `σ`-finite measure is s-finite) and
+every `b ∈ [0, 1]`, the second marginal of the joint measure `ν ⊗ₘ binomialKernel b` of a count and
+its binomial thinning is the binomial thinning of `ν`. -/
 theorem snd_compProd_binomialKernel (b : I) (ν : Measure ℕ) [SFinite ν] :
     (ν ⊗ₘ binomialKernel b).snd = binomialThinning b ν :=
   Measure.snd_compProd ν (binomialKernel b)
@@ -122,8 +122,8 @@ theorem hasLaw_binomialThinning {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Mea
 
 /-- **Binomial thinning of a Poisson law.** For every rate `a ≥ 0` and every `b ∈ [0, 1]`, if
 `y ~ Poisson(a)` and `ỹ ∣ y ~ Binomial(y, b)`, then `ỹ ~ Poisson(a b)`. The endpoint
-probabilities and rate zero are included: `b = 0` or `a = 0` gives `Poisson(0)`, the point mass
-at `0`, and `b = 1` gives `Poisson(a)`.
+probabilities and rate zero are included: `b = 0` or `a = 0` gives `Poisson(0)`, and `b = 1` gives
+`Poisson(a)`.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Lemma 1. -/
@@ -135,8 +135,9 @@ theorem binomialThinning_poissonMeasure (a : ℝ≥0) (b : I) :
   rw [← h, ← snd_compProd_binomialKernel]
   rfl
 
-/-- One term of the negative binomial thinning sum at the count `m + k`, regrouped as the target
-mass at `k` times the mass at `m` of a negative binomial law with size `θ + k`. -/
+/-- For size `θ > 0`, mean `μ ≥ 0` and `b ∈ [0, 1]`, one term of the negative binomial thinning sum
+at the count `m + k`, regrouped as the target mass at `k` times the mass at `m` of a negative
+binomial law with size `θ + k`. -/
 private theorem negBinomialReal_add_mul_binomial {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) (b : I)
     (k m : ℕ) :
     negBinomialReal θ μ (m + k) *
@@ -219,8 +220,8 @@ theorem hasSum_negBinomialReal_mul_binomial {θ μ : ℝ} (hθ : 0 < θ) (hμ : 
 /-- **Binomial thinning of a negative binomial law.** For size `θ > 0`, mean `μ ≥ 0` and
 `b ∈ [0, 1]`, if `y` is negative binomial with size `θ` and mean `μ`, with mass
 `NB(k; θ, μ) = θ⁽ᵏ⁾ / k! · (θ / (θ + μ)) ^ θ · (μ / (θ + μ)) ^ k`, and `ỹ ∣ y ~ Binomial(y, b)`,
-then `ỹ` is negative binomial with the same size `θ` and mean `b μ`. For `b = 0` or `μ = 0` the
-result is the point mass at `0`.
+then `ỹ` is negative binomial with the same size `θ` and mean `b μ`. The endpoints are included:
+for `b = 0` or `μ = 0` the result is the negative binomial law with size `θ` and mean `0`.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910); after Lemma 1 the main text places its generalization to negative
@@ -244,8 +245,8 @@ theorem binomialThinning_sum {ι : Type*} (b : I) (ν : ι → Measure ℕ) :
     binomialThinning b (Measure.sum ν) = Measure.sum fun i => binomialThinning b (ν i) :=
   Measure.bind_sum ν (binomialKernel b) (Kernel.aemeasurable _)
 
-/-- **Thinning commutes with scalar multiples.** For every `c ∈ [0, ∞]`,
-`binomialThinning b (c • ν) = c • binomialThinning b ν`. -/
+/-- **Thinning commutes with scalar multiples.** For every measure `ν` on `ℕ`, every `b ∈ [0, 1]`
+and every `c ∈ [0, ∞]`, `binomialThinning b (c • ν) = c • binomialThinning b ν`. -/
 theorem binomialThinning_smul (b : I) (c : ℝ≥0∞) (ν : Measure ℕ) :
     binomialThinning b (c • ν) = c • binomialThinning b ν :=
   Measure.bind_smul c ν (Kernel.aemeasurable _)
@@ -269,7 +270,8 @@ theorem binomialThinning_sum_smul_negBinomialMeasure {ι : Type*} (b : I) (w : �
   funext i
   rw [binomialThinning_smul, binomialThinning_negBinomialMeasure (hθ i) (hμ i)]
 
-/-- **Mean of a binomial law in `ℝ≥0∞`.** `∫⁻ k, k ∂Binomial(n, b) = b n`. -/
+/-- **Mean of a binomial law in `ℝ≥0∞`.** For every `n` and every `b ∈ [0, 1]`,
+`∫⁻ k, k ∂Binomial(n, b) = b n`. -/
 theorem lintegral_natCast_binomial (n : ℕ) (b : I) :
     ∫⁻ k, (k : ℝ≥0∞) ∂binomial n b = ENNReal.ofReal b * n := by
   have hX : HasLaw (fun k : ℕ => (k : ℝ)) ((binomial n b).map (Nat.cast : ℕ → ℝ))
