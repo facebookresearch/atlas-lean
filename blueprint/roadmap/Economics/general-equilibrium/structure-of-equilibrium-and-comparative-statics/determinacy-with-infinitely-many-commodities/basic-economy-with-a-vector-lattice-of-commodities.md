@@ -12,6 +12,8 @@ An exchange economy $\mathcal{E}$ has $m$ consumers, a commodity space $X$ and a
 
 A *feasible allocation* of $\bar e$ is a profile $x \in X_+^m$ with $\sum_i x_i = \bar e$. Here $P(\bar e) \subseteq X^m$ is the set of feasible Pareto optimal allocations of $\bar e$, $P'(\bar e)$ the subset of those with every $x_i \ne 0$, and $P_i(\bar e)$ and $P_i'(\bar e)$ their projections onto the $i$-th coordinate. An *equilibrium* of $\mathcal{E}$ is a feasible allocation $x$ and a nonzero price $p \in X^*_+$ such that each $x_i$ maximizes $U_i$ over $\{y \in X_+ : p \cdot y \le p \cdot e_i\}$.
 
+The source uses equilibrium without a formal definition; it characterizes it, through the welfare theorems, as a Pareto optimal allocation with a supporting price that satisfies the budget equations $p \cdot (x_i - e_i) = 0$. The standard competitive definition above is supplied here as a convention; its equivalence with that characterization is the source's and is not proved on this site.
+
 ## Depends on
 
 None.
