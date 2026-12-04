@@ -44,8 +44,9 @@ namespace WantedExt.Biology.CancerGenomics.ElasticPhaseFieldTumourControlWanted
 (`P.IsWeakSolution w X`), and any two weak solutions `X`, `X'` for `w` have `φ`, `μ`, `σ` and every
 displacement component `u i` equal almost everywhere on `Q = (0, T) × Ω`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), Theorem 1. -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Theorem 1.
+-/
 theorem_wanted existsUnique_weakSolution {d : ℕ} (P : ControlProblem d) (hP : P.Assumptions)
     {w : Control d} (hw : P.Admissible w) :
     (∃ X, P.IsWeakSolution w X) ∧
@@ -60,8 +61,9 @@ the hypotheses (A1)–(A8) together with the domain hypotheses and the control b
 (`P.Assumptions`). Then there are an admissible control `w` and a weak solution `X` for `w` that
 minimize the cost over all admissible controls and their weak solutions (`P.IsOptimal w X`).
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), Theorem 2, with the admissible sets (2.2) and (5.1). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Theorem 2,
+with the admissible sets (2.2) and (5.1). -/
 theorem_wanted exists_isOptimal {d : ℕ} (P : ControlProblem d) (hP : P.Assumptions) :
     ∃ w X, P.IsOptimal w X
 
@@ -80,8 +82,9 @@ the hypotheses (A1)–(A8) together with the domain hypotheses and the control b
 * if `γ₃ > 0` and `γ₅ > 0`, then for almost every `t ∈ (0, T)`, `w₃(t) = 0` exactly when
   `∫_Ω h(φ(t, x)) r(t, x) dx ≥ -γ₅`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), Theorems 3, 6 and 7, (4.1)–(4.2), (4.15)–(4.16) and (5.3)–(5.4). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Theorems 3,
+6 and 7, (4.1)–(4.2), (4.15)–(4.16) and (5.3)–(5.4). -/
 theorem_wanted isOptimal_adjoint_firstOrder_sparsity {d : ℕ} (P : ControlProblem d)
     (hP : P.Assumptions) {w : Control d} {X : State d} (hw : P.IsOptimal w X) :
     (∃ Y, P.IsAdjoint w X Y) ∧
@@ -103,8 +106,9 @@ Then there is `γ⋆ > 0` such that for every `γ₄ > γ⋆`, every optimal con
 `X`) of the problem `P` with `γ₄` in place of its weight has `w₂ = 0` almost everywhere on
 `(0, T)`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), Corollary 5.1 and its proof. -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Corollary
+5.1 and its proof. -/
 theorem_wanted exists_gamma₄_isOptimal_w₂_eq_zero {d : ℕ} (P : ControlProblem d)
     (hP : P.Assumptions) (hγ₂ : 0 < P.γ₂) :
     ∃ γStar > 0, ∀ γ₄ > γStar, ∀ (w : Control d) (X : State d),
@@ -117,8 +121,9 @@ theorem_wanted exists_gamma₄_isOptimal_w₂_eq_zero {d : ℕ} (P : ControlProb
 `w` (with weak solution `X`) of the problem `P` with `γ₅` in place of its weight has `w₃ = 0`
 almost everywhere on `(0, T)`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), Corollary 5.1 and its proof. -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Corollary
+5.1 and its proof. -/
 theorem_wanted exists_gamma₅_isOptimal_w₃_eq_zero {d : ℕ} (P : ControlProblem d)
     (hP : P.Assumptions) (hγ₃ : 0 < P.γ₃) (hβ : 0 < P.β) :
     ∃ γStar > 0, ∀ γ₅ > γStar, ∀ (w : Control d) (X : State d),
