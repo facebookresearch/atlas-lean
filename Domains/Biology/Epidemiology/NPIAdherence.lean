@@ -556,4 +556,192 @@ private theorem isHurwitz_partial {a m g e f h : ℝ} (ha : 0 < a) (hm : 0 ≤ m
       mul_nonneg (mul_nonneg hm hm) hh.le, mul_nonneg (mul_nonneg ha.le hm) hg.le,
       mul_pos (mul_pos hh he) hf, mul_pos (mul_pos ha hh) hh, mul_nonneg (mul_nonneg hm hh.le) hh.le]
 
+/-! ### Instability by escape -/
+
+-- Proof-only: if `u' ≥ κ u` on `[0, ∞)` with `κ > 0` and `u 0 > 0`, then `u` exceeds any `r`.
+private theorem exists_le_of_growth {u u' : ℝ → ℝ} {κ : ℝ} (hκ : 0 < κ) (hu0 : 0 < u 0)
+    (hd : ∀ t, 0 ≤ t → HasDerivAt u (u' t) t) (hg : ∀ t, 0 ≤ t → κ * u t ≤ u' t) (r : ℝ) :
+    ∃ t, 0 ≤ t ∧ r ≤ u t := by
+  have hle : ∀ t, 0 ≤ t → exp (κ * t) * u 0 ≤ u t := by
+    intro t ht
+    have := le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => -u s) (u' := fun s => -u' s)
+      (a := -κ) (fun s hs => (hd s hs).neg.hasDerivWithinAt)
+      (fun s hs => by nlinarith [hg s hs]) ht
+    simp only [neg_neg, mul_neg] at this
+    linarith
+  set t := max 0 (r / (κ * u 0)) with htdef
+  have ht : 0 ≤ t := le_max_left _ _
+  refine ⟨t, ht, ?_⟩
+  have h1 := hle t ht
+  have h2 : (1 + κ * t) * u 0 ≤ exp (κ * t) * u 0 :=
+    mul_le_mul_of_nonneg_right (by linarith [add_one_le_exp (κ * t)]) hu0.le
+  have h3 : r ≤ κ * t * u 0 := by
+    have : r / (κ * u 0) ≤ t := le_max_right _ _
+    rw [div_le_iff₀ (mul_pos hκ hu0)] at this
+    linarith
+  nlinarith
+
+-- Proof-only (any real parameters): escape. If for every `η > 0` some solution starting in the
+-- feasible region within `η` of `E` carries a function `u` with `u 0 > 0`, `u' ≥ κ u` (`κ > 0`)
+-- and `u ≤ dist (S, I, x) E` at every time at which the solution is within `r > 0` of `E`, then
+-- `E` is not Lyapunov stable for the solutions starting in the feasible region.
+private theorem not_stable_of_escape {β γ μ δ p ξ c q ν : ℝ} {E : ℝ × ℝ × ℝ} {r κ : ℝ}
+    (hr : 0 < r) (hκ : 0 < κ)
+    (hsol : ∀ η > 0, ∃ S I x u u' : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x ∧
+      (0 ≤ S 0 ∧ 0 ≤ I 0 ∧ S 0 + I 0 ≤ 1 ∧ 0 ≤ x 0 ∧ x 0 ≤ 1) ∧
+      dist (S 0, I 0, x 0) E < η ∧ 0 < u 0 ∧ (∀ t, 0 ≤ t → HasDerivAt u (u' t) t) ∧
+      ∀ t, 0 ≤ t → dist (S t, I t, x t) E < r →
+        κ * u t ≤ u' t ∧ u t ≤ dist (S t, I t, x t) E) :
+    ¬ ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+      (0 ≤ S 0 ∧ 0 ≤ I 0 ∧ S 0 + I 0 ≤ 1 ∧ 0 ≤ x 0 ∧ x 0 ≤ 1) →
+      dist (S 0, I 0, x 0) E < η → ∀ t, 0 ≤ t → dist (S t, I t, x t) E < ε := by
+  intro hstab
+  obtain ⟨η, hη, hηr⟩ := hstab r hr
+  obtain ⟨S, I, x, u, u', hS, hfeas, hdist, hu0, hd, hgrow⟩ := hsol η hη
+  have hin := hηr S I x hS hfeas hdist
+  obtain ⟨t, ht, hrt⟩ := exists_le_of_growth hκ hu0 hd (fun t ht => (hgrow t ht (hin t ht)).1) r
+  linarith [(hgrow t ht (hin t ht)).2, hin t ht]
+
+-- `|a - a'|`, `|b - b'|` and `|c - c'|` are at most the sup distance of the triples.
+private theorem abs_sub_le_dist (a b c a' b' c' : ℝ) :
+    |a - a'| ≤ dist (a, b, c) (a', b', c') ∧ |b - b'| ≤ dist (a, b, c) (a', b', c') ∧
+      |c - c'| ≤ dist (a, b, c) (a', b', c') := by
+  simp only [Prod.dist_eq, Real.dist_eq]
+  exact ⟨le_max_left _ _, (le_max_left _ _).trans (le_max_right _ _),
+    (le_max_right _ _).trans (le_max_right _ _)⟩
+
+-- Proof-only (`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1`): if `(S₀, I₀)` is feasible and the
+-- payoff difference `(1 - p) ξ β I₀ - c` of the point `(S₀, I₀, 0)` is positive, adherence grows
+-- near it, so `(S₀, I₀, 0)` is not Lyapunov stable for the solutions starting in the feasible
+-- region.
+private theorem not_stable_of_adherence_grows {β γ μ δ p ξ c q ν S₀ I₀ : ℝ} (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (hp : 0 ≤ p) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+    (hν : 0 ≤ ν) (hS₀ : 0 ≤ S₀) (hI₀ : 0 ≤ I₀) (hSI₀ : S₀ + I₀ ≤ 1)
+    (hD : 0 < (1 - p) * ξ * β * I₀ - c) :
+    ¬ ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+      (0 ≤ S 0 ∧ 0 ≤ I 0 ∧ S 0 + I 0 ≤ 1 ∧ 0 ≤ x 0 ∧ x 0 ≤ 1) →
+      dist (S 0, I 0, x 0) (S₀, I₀, 0) < η →
+        ∀ t, 0 ≤ t → dist (S t, I t, x t) (S₀, I₀, 0) < ε := by
+  set D₀ := (1 - p) * ξ * β * I₀ - c
+  let g : ℝ × ℝ × ℝ → ℝ := fun X => (1 - p) * ξ * transmissionFactor p X.2.2 * β * X.2.1 - c
+  have hg : Continuous g := by simp only [g, transmissionFactor]; fun_prop
+  have hgE : D₀ / 2 < g (S₀, I₀, 0) := by simp [g, transmissionFactor, D₀]; linarith
+  obtain ⟨r₁, hr₁, hball⟩ := Metric.eventually_nhds_iff.1
+    (hg.continuousAt.eventually (lt_mem_nhds hgE))
+  set r := min r₁ (1 / 2) with hrdef
+  have hr : 0 < r := lt_min hr₁ (by norm_num)
+  refine not_stable_of_escape (r := r) (κ := D₀ / 4) hr (by linarith) fun η hη => ?_
+  set η' := min (η / 2) (r / 2) with hη'def
+  have hη' : 0 < η' := lt_min (by linarith) (by linarith)
+  have hη'1 : η' ≤ 1 := (min_le_right _ _).trans (by linarith [min_le_right r₁ (1 / 2 : ℝ)])
+  obtain ⟨S, I, x, hS0, hI0, hx0, hsol, hfeas⟩ :=
+    exists_isSolution hβ hγ hμ hδ hp hq0 hq1 hν hS₀ hI₀ hSI₀ hη'.le hη'1 (ξ := ξ) (c := c)
+  refine ⟨S, I, x, x, _, hsol, ?_, ?_, by rw [hx0]; exact hη', hsol.hasDerivAt_adherence, ?_⟩
+  · rw [hS0, hI0, hx0]; exact ⟨hS₀, hI₀, hSI₀, hη'.le, hη'1⟩
+  · rw [hS0, hI0, hx0]
+    have : dist (S₀, I₀, η') (S₀, I₀, (0 : ℝ)) = η' := by
+      simp [Prod.dist_eq, abs_of_pos hη', hη'.le]
+    rw [this]
+    exact (min_le_left _ _).trans_lt (by linarith)
+  · intro t ht hdt
+    obtain ⟨-, -, -, hxt0, -⟩ := hfeas t ht
+    have hxt : |x t - 0| ≤ dist (S t, I t, x t) (S₀, I₀, 0) := (abs_sub_le_dist _ _ _ _ _ _).2.2
+    rw [sub_zero, abs_of_nonneg hxt0] at hxt
+    have hxr : x t < 1 / 2 := by
+      linarith [min_le_right r₁ (1 / 2 : ℝ)]
+    have hgt := hball (hdt.trans_le (min_le_left _ _))
+    simp only [g] at hgt
+    refine ⟨?_, hxt⟩
+    rw [payoff_sub]
+    nlinarith [mul_nonneg hxt0 (sub_nonneg.2 hxr.le)]
+
+-- Proof-only (`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1`): if `(S₀, I₀)` is feasible and the
+-- payoff difference `(1 - p) ξ p β I₀ - c` of the point `(S₀, I₀, 1)` is negative, adherence
+-- falls near it, so `(S₀, I₀, 1)` is not Lyapunov stable for the solutions starting in the
+-- feasible region.
+private theorem not_stable_of_adherence_falls {β γ μ δ p ξ c q ν S₀ I₀ : ℝ} (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (hp : 0 ≤ p) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+    (hν : 0 ≤ ν) (hS₀ : 0 ≤ S₀) (hI₀ : 0 ≤ I₀) (hSI₀ : S₀ + I₀ ≤ 1)
+    (hD : (1 - p) * ξ * p * β * I₀ - c < 0) :
+    ¬ ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+      (0 ≤ S 0 ∧ 0 ≤ I 0 ∧ S 0 + I 0 ≤ 1 ∧ 0 ≤ x 0 ∧ x 0 ≤ 1) →
+      dist (S 0, I 0, x 0) (S₀, I₀, 1) < η →
+        ∀ t, 0 ≤ t → dist (S t, I t, x t) (S₀, I₀, 1) < ε := by
+  set D₁ := (1 - p) * ξ * p * β * I₀ - c
+  let g : ℝ × ℝ × ℝ → ℝ := fun X => (1 - p) * ξ * transmissionFactor p X.2.2 * β * X.2.1 - c
+  have hg : Continuous g := by simp only [g, transmissionFactor]; fun_prop
+  have hgE : g (S₀, I₀, 1) < D₁ / 2 := by simp [g, transmissionFactor, D₁]; linarith
+  obtain ⟨r₁, hr₁, hball⟩ := Metric.eventually_nhds_iff.1
+    (hg.continuousAt.eventually (gt_mem_nhds hgE))
+  set r := min r₁ (1 / 2) with hrdef
+  have hr : 0 < r := lt_min hr₁ (by norm_num)
+  refine not_stable_of_escape (r := r) (κ := -D₁ / 4) hr (by linarith) fun η hη => ?_
+  set η' := min (η / 2) (r / 2) with hη'def
+  have hη' : 0 < η' := lt_min (by linarith) (by linarith)
+  have hη'1 : η' ≤ 1 := (min_le_right _ _).trans (by linarith [min_le_right r₁ (1 / 2 : ℝ)])
+  obtain ⟨S, I, x, hS0, hI0, hx0, hsol, hfeas⟩ :=
+    exists_isSolution hβ hγ hμ hδ hp hq0 hq1 hν hS₀ hI₀ hSI₀ (by linarith : (0 : ℝ) ≤ 1 - η')
+      (by linarith : 1 - η' ≤ 1) (ξ := ξ) (c := c)
+  refine ⟨S, I, x, fun t => 1 - x t, fun t => -(x t * (1 - x t) *
+      (payoffAdherent β ξ p c (I t) (x t) - payoffNonadherent β ξ p (I t) (x t))), hsol, ?_, ?_,
+    by simp only [hx0]; linarith, fun t ht => (hsol.hasDerivAt_adherence t ht).const_sub 1, ?_⟩
+  · rw [hS0, hI0, hx0]; exact ⟨hS₀, hI₀, hSI₀, by linarith, by linarith⟩
+  · rw [hS0, hI0, hx0]
+    have : dist (S₀, I₀, 1 - η') (S₀, I₀, (1 : ℝ)) = η' := by
+      simp [Prod.dist_eq, abs_of_pos hη', hη'.le]
+    rw [this]
+    exact (min_le_left _ _).trans_lt (by linarith)
+  · intro t ht hdt
+    obtain ⟨-, -, -, -, hxt1⟩ := hfeas t ht
+    have hxt : |x t - 1| ≤ dist (S t, I t, x t) (S₀, I₀, 1) := (abs_sub_le_dist _ _ _ _ _ _).2.2
+    rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 hxt1)] at hxt
+    have hxr : 1 / 2 < x t := by
+      linarith [min_le_right r₁ (1 / 2 : ℝ)]
+    have hgt := hball (hdt.trans_le (min_le_left _ _))
+    simp only [g] at hgt
+    refine ⟨?_, hxt⟩
+    beta_reduce
+    rw [payoff_sub]
+    nlinarith [mul_nonneg (sub_nonneg.2 hxt1) (by linarith : (0 : ℝ) ≤ x t - 1 / 2)]
+
+-- Proof-only (`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1`): if `0 < S₀ ≤ 1` and the infection
+-- growth rate `β S₀ - (γ + μ)` at `(S₀, 0, 0)` is positive, infection grows near it, so
+-- `(S₀, 0, 0)` is not Lyapunov stable for the solutions starting in the feasible region.
+private theorem not_stable_of_infection_grows {β γ μ δ p ξ c q ν S₀ : ℝ} (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (hp : 0 ≤ p) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+    (hν : 0 ≤ ν) (hS₀ : 0 < S₀) (hS₁ : S₀ ≤ 1) (hR : 0 < β * S₀ - (γ + μ)) :
+    ¬ ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+      (0 ≤ S 0 ∧ 0 ≤ I 0 ∧ S 0 + I 0 ≤ 1 ∧ 0 ≤ x 0 ∧ x 0 ≤ 1) →
+      dist (S 0, I 0, x 0) (S₀, 0, 0) < η →
+        ∀ t, 0 ≤ t → dist (S t, I t, x t) (S₀, 0, 0) < ε := by
+  set G₀ := β * S₀ - (γ + μ)
+  let g : ℝ × ℝ × ℝ → ℝ := fun X => transmissionFactor p X.2.2 * β * X.1 - (γ + μ)
+  have hg : Continuous g := by simp only [g, transmissionFactor]; fun_prop
+  have hgE : G₀ / 2 < g (S₀, 0, 0) := by simp [g, transmissionFactor, G₀]; linarith
+  obtain ⟨r₁, hr₁, hball⟩ := Metric.eventually_nhds_iff.1
+    (hg.continuousAt.eventually (lt_mem_nhds hgE))
+  refine not_stable_of_escape (r := r₁) (κ := G₀ / 2) hr₁ (by linarith) fun η hη => ?_
+  set η' := min (η / 2) (S₀ / 2) with hη'def
+  have hη' : 0 < η' := lt_min (by linarith) (by linarith)
+  have hη'S : η' ≤ S₀ / 2 := min_le_right _ _
+  obtain ⟨S, I, x, hS0, hI0, hx0, hsol, hfeas⟩ :=
+    exists_isSolution hβ hγ hμ hδ hp hq0 hq1 hν (by linarith : (0 : ℝ) ≤ S₀ - η') hη'.le
+      (by linarith : S₀ - η' + η' ≤ 1) le_rfl zero_le_one (ξ := ξ) (c := c)
+  refine ⟨S, I, x, I, _, hsol, ?_, ?_, by rw [hI0]; exact hη', hsol.hasDerivAt_infected, ?_⟩
+  · rw [hS0, hI0, hx0]; exact ⟨by linarith, hη'.le, by linarith, le_rfl, zero_le_one⟩
+  · rw [hS0, hI0, hx0]
+    have : dist (S₀ - η', η', (0 : ℝ)) (S₀, (0 : ℝ), (0 : ℝ)) = η' := by
+      simp [Prod.dist_eq, abs_of_pos hη', hη'.le]
+    rw [this]
+    exact (min_le_left _ _).trans_lt (by linarith)
+  · intro t ht hdt
+    obtain ⟨-, hIt0, -, -, -⟩ := hfeas t ht
+    have hIt : |I t - 0| ≤ dist (S t, I t, x t) (S₀, 0, 0) := (abs_sub_le_dist _ _ _ _ _ _).2.1
+    rw [sub_zero, abs_of_nonneg hIt0] at hIt
+    have hgt := hball hdt
+    simp only [g] at hgt
+    refine ⟨?_, hIt⟩
+    nlinarith [mul_nonneg hIt0 (by linarith : (0 : ℝ) ≤ transmissionFactor p (x t) * β * S t -
+      (γ + μ) - G₀ / 2)]
+
 end Domains.Biology.Epidemiology.NPIAdherence
