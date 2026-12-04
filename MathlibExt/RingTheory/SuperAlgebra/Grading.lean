@@ -161,6 +161,126 @@ theorem proj_zero_add_proj_one (𝒜 : ZMod 2 → Submodule R A) [GradedAlgebra 
 
 end GradedAlgebra
 
+namespace GradedAlgebra
+
+variable {R : Type u} [CommRing R] {A : Type v} [Ring A] [Algebra R A]
+variable (𝒜 : ZMod 2 → Submodule R A) [GradedAlgebra 𝒜]
+
+private theorem signProjection_of_mem {i : ZMod 2} {x : A} (hx : x ∈ 𝒜 i) :
+    (GradedAlgebra.proj 𝒜 0 - GradedAlgebra.proj 𝒜 1) x = (-1 : ℤˣ) ^ i • x := by
+  rcases ZMod.eq_zero_or_one i with rfl | rfl
+  · simp only [LinearMap.sub_apply, GradedAlgebra.proj_apply,
+      DirectSum.decompose_of_mem_same 𝒜 hx,
+      DirectSum.decompose_of_mem_ne 𝒜 hx zero_ne_one, sub_zero, uzpow_zero, one_smul]
+  · simp only [LinearMap.sub_apply, GradedAlgebra.proj_apply,
+      DirectSum.decompose_of_mem_same 𝒜 hx,
+      DirectSum.decompose_of_mem_ne 𝒜 hx one_ne_zero, zero_sub, uzpow_one,
+      Units.neg_smul, one_smul]
+
+/-- For an associative unital algebra over a commutative ring `R` with an arbitrary
+native `ZMod 2` grading `𝒜`, the grade involution is `x ↦ proj 𝒜 0 x - proj 𝒜 1 x`.
+It is an `R`-algebra endomorphism. No eigenspace identification, cancellation of
+two or inverse of two is required; the native grading is retained in characteristic two. -/
+def gradeInvolution : A →ₐ[R] A := by
+  have hs {i : ZMod 2} {x : A} (hx : x ∈ 𝒜 i) :
+      (GradedAlgebra.proj 𝒜 0 - GradedAlgebra.proj 𝒜 1) x = (-1 : ℤˣ) ^ i • x := by
+    rcases ZMod.eq_zero_or_one i with rfl | rfl
+    · simp only [LinearMap.sub_apply, GradedAlgebra.proj_apply,
+        DirectSum.decompose_of_mem_same 𝒜 hx,
+        DirectSum.decompose_of_mem_ne 𝒜 hx zero_ne_one, sub_zero, uzpow_zero, one_smul]
+    · simp only [LinearMap.sub_apply, GradedAlgebra.proj_apply,
+        DirectSum.decompose_of_mem_same 𝒜 hx,
+        DirectSum.decompose_of_mem_ne 𝒜 hx one_ne_zero, zero_sub, uzpow_one,
+        Units.neg_smul, one_smul]
+  refine AlgHom.ofLinearMap (GradedAlgebra.proj 𝒜 0 - GradedAlgebra.proj 𝒜 1) ?_ ?_
+  · simpa only [uzpow_zero, one_smul] using hs (SetLike.one_mem_graded 𝒜)
+  · intro x y
+    induction x using DirectSum.Decomposition.inductionOn 𝒜 with
+    | zero => simp
+    | homogeneous a =>
+        rename_i i
+        induction y using DirectSum.Decomposition.inductionOn 𝒜 with
+        | zero => simp
+        | homogeneous b =>
+            rename_i j
+            rw [hs (SetLike.mul_mem_graded a.property b.property),
+              hs a.property, hs b.property]
+            have h11 : (1 + 1 : ZMod 2) = 0 := rfl
+            rcases ZMod.eq_zero_or_one i with rfl | rfl <;>
+              rcases ZMod.eq_zero_or_one j with rfl | rfl <;>
+              simp [h11, neg_mul, mul_neg]
+        | add x y hx hy => simp only [mul_add, map_add, hx, hy]
+    | add x y hx hy => simp only [add_mul, map_add, hx, hy]
+
+/-- The native grade involution has the projection-difference formula over every
+commutative scalar ring, with no assumption on characteristic. -/
+theorem gradeInvolution_apply (x : A) :
+    gradeInvolution 𝒜 x = GradedAlgebra.proj 𝒜 0 x - GradedAlgebra.proj 𝒜 1 x := rfl
+
+/-- On an element of native degree `i`, the grade involution acts by Mathlib's
+sign `(-1 : ℤˣ)^i`; this does not identify the degree piece with an eigenspace. -/
+theorem gradeInvolution_of_mem {i : ZMod 2} {x : A} (hx : x ∈ 𝒜 i) :
+    gradeInvolution 𝒜 x = (-1 : ℤˣ) ^ i • x :=
+  signProjection_of_mem 𝒜 hx
+
+/-- The grade involution of an arbitrary native `ZMod 2` grading is involutive,
+including in characteristic two. -/
+theorem gradeInvolution_involutive : Function.Involutive (gradeInvolution 𝒜) := by
+  intro x
+  induction x using DirectSum.Decomposition.inductionOn 𝒜 with
+  | zero => simp
+  | homogeneous a =>
+      rename_i i
+      have h := gradeInvolution_of_mem 𝒜 a.property
+      rcases ZMod.eq_zero_or_one i with rfl | rfl
+      · simp only [uzpow_zero, one_smul] at h
+        rw [h, h]
+      · simp only [uzpow_one, Units.neg_smul, one_smul] at h
+        rw [h, map_neg, h, neg_neg]
+  | add x y hx hy => simp only [map_add, hx, hy]
+
+/-- The grade involution as a native graded algebra endomorphism of the supplied
+family `𝒜`; it preserves each actual degree piece even in characteristic two. -/
+def gradeInvolutionHom : 𝒜 →ₐᵍ[R] 𝒜 where
+  __ := gradeInvolution 𝒜
+  map_mem := by
+    intro i x hx
+    change gradeInvolution 𝒜 x ∈ 𝒜 i
+    rw [gradeInvolution_of_mem 𝒜 hx]
+    rcases ZMod.eq_zero_or_one i with rfl | rfl
+    · simpa only [uzpow_zero, one_smul] using hx
+    · simpa only [uzpow_one, Units.neg_smul, one_smul] using (𝒜 1).neg_mem hx
+
+/-- The underlying algebra map of the native graded grade involution is exactly
+`GradedAlgebra.gradeInvolution 𝒜`. -/
+theorem gradeInvolutionHom_toAlgHom :
+    (gradeInvolutionHom 𝒜).toAlgHom = gradeInvolution 𝒜 := rfl
+
+end GradedAlgebra
+
+namespace GradedAlgHom
+
+variable {R : Type u} [CommRing R]
+variable {A : Type v} [Ring A] [Algebra R A] {B : Type w} [Ring B] [Algebra R B]
+variable {𝒜 : ZMod 2 → Submodule R A} {ℬ : ZMod 2 → Submodule R B}
+variable [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
+
+/-- A native graded algebra map between arbitrary `ZMod 2` gradings intertwines
+their grade involutions. No eigenspace splitting or two-cancellation is assumed. -/
+theorem map_gradeInvolution (f : 𝒜 →ₐᵍ[R] ℬ) (x : A) :
+    f (GradedAlgebra.gradeInvolution 𝒜 x) = GradedAlgebra.gradeInvolution ℬ (f x) := by
+  induction x using DirectSum.Decomposition.inductionOn 𝒜 with
+  | zero => simp
+  | homogeneous a =>
+      rename_i i
+      have hfa : f (a : A) ∈ ℬ i := f.map_mem a.property
+      rw [GradedAlgebra.gradeInvolution_of_mem 𝒜 a.property,
+        GradedAlgebra.gradeInvolution_of_mem ℬ hfa]
+      rcases ZMod.eq_zero_or_one i with rfl | rfl <;> simp
+  | add x y hx hy => simp only [map_add, hx, hy]
+
+end GradedAlgHom
+
 namespace AlgHom
 
 variable {R : Type u} [CommRing R] {A : Type v} [Ring A] [Algebra R A]
@@ -268,3 +388,117 @@ theorem map_parity (f : p.parityPiece →ₐᵍ[R] q.parityPiece) (x : A) :
   | add x y hx hy => simp only [map_add, hx, hy]
 
 end GradedAlgHom
+
+namespace GradedAlgebra
+
+variable {R : Type u} [CommSemiring R] {A : Type v} [Ring A] [Algebra R A]
+
+/-- The Koszul signed commutation law for a `ZMod 2` submodule family `𝒜`:
+`x*y = (-1 : ℤˣ)^(i*j) • (y*x)` for `x ∈ 𝒜 i` and `y ∈ 𝒜 j`.
+For a native graded algebra this is graded commutativity. It does not assert
+odd-square-zero in characteristic two. -/
+def IsSupercommutative (𝒜 : ZMod 2 → Submodule R A) : Prop :=
+  ∀ ⦃i j : ZMod 2⦄ ⦃x y : A⦄, x ∈ 𝒜 i → y ∈ 𝒜 j →
+    x * y = (-1 : ℤˣ) ^ (i * j) • (y * x)
+
+end GradedAlgebra
+
+namespace GradedAlgebra
+
+variable (R : Type u) (A : Type v) [CommSemiring R] [Semiring A] [Algebra R A]
+
+/-- The trivial native `ZMod 2` grading of an associative unital `R`-algebra:
+all elements have degree zero and the degree-one submodule is zero. This
+construction needs only a commutative scalar semiring and works in every characteristic. -/
+def trivialGrading (i : ZMod 2) : Submodule R A := if i = 0 then ⊤ else ⊥
+
+/-- The trivial family is a native direct-sum algebra grading, using the degree-zero
+inclusion as the decomposition and no inverse of two. -/
+instance trivialGradingGradedAlgebra : GradedAlgebra (trivialGrading R A) := by
+  letI : SetLike.GradedMonoid (trivialGrading R A) :=
+    { one_mem := by simp [trivialGrading]
+      mul_mem := fun i j x y hx hy ↦ by
+        by_cases hi : i = 0
+        · by_cases hj : j = 0
+          · subst i
+            subst j
+            simp [trivialGrading]
+          · have hy0 : y = 0 := by simpa [trivialGrading, hj] using hy
+            simpa only [hy0, mul_zero] using (trivialGrading R A (i + j)).zero_mem
+        · have hx0 : x = 0 := by simpa [trivialGrading, hi] using hx
+          simpa only [hx0, zero_mul] using (trivialGrading R A (i + j)).zero_mem }
+  let e : A →ₗ[R] trivialGrading R A 0 :=
+    (LinearMap.id : A →ₗ[R] A).codRestrict _ (fun x ↦ by simp [trivialGrading])
+  let d := (DirectSum.lof R (ZMod 2) (fun i ↦ trivialGrading R A i) 0).comp e
+  letI : DirectSum.Decomposition (trivialGrading R A) :=
+    DirectSum.Decomposition.ofLinearMap _ d (by
+      apply LinearMap.ext
+      intro x
+      simp [d, e]) (by
+      apply DirectSum.linearMap_ext
+      intro i
+      rcases ZMod.eq_zero_or_one i with rfl | rfl
+      · apply LinearMap.ext
+        intro x
+        have he : e (x : A) = x := Subtype.ext rfl
+        simp only [LinearMap.comp_apply, DirectSum.coeLinearMap_lof, LinearMap.id_apply]
+        change (DirectSum.lof R (ZMod 2) (fun i ↦ trivialGrading R A i) 0) (e (x : A)) =
+          (DirectSum.lof R (ZMod 2) (fun i ↦ trivialGrading R A i) 0) x
+        rw [he]
+      · apply LinearMap.ext
+        intro x
+        have hx : (x : A) = 0 := by simpa [trivialGrading] using x.property
+        have hs : x = 0 := Subtype.ext hx
+        rw [hs]
+        simp [d, e])
+  exact { toGradedMonoid := inferInstance, toDecomposition := inferInstance }
+
+end GradedAlgebra
+
+namespace GradedAlgebra
+
+variable {R : Type u} [CommSemiring R] {A : Type v} [CommRing A] [Algebra R A]
+
+/-- The trivial grading of a commutative `R`-algebra satisfies the Koszul sign law:
+its odd piece is zero, so only the ordinary even-even commutativity case remains.
+No two-cancellation or inverse of two is needed. -/
+theorem trivialGrading_sign {i j : ZMod 2} {x y : A}
+    (hx : x ∈ trivialGrading R A i) (hy : y ∈ trivialGrading R A j) :
+    x * y = (-1 : ℤˣ) ^ (i * j) • (y * x) := by
+  rcases ZMod.eq_zero_or_one i with rfl | rfl <;>
+    rcases ZMod.eq_zero_or_one j with rfl | rfl
+  · simpa using mul_comm x y
+  · have hy0 : y = 0 := by simpa [trivialGrading] using hy
+    simp [hy0]
+  · have hx0 : x = 0 := by simpa [trivialGrading] using hx
+    simp [hx0]
+  · have hx0 : x = 0 := by simpa [trivialGrading] using hx
+    simp [hx0]
+
+end GradedAlgebra
+
+namespace AlgHom
+
+variable {R : Type u} [CommRing R] {A : Type v} [Ring A] [Algebra R A]
+
+/-- An `R`-algebra augmentation that vanishes on the actual native odd piece
+is a graded map to the trivial scalar grading. The source grading is arbitrary;
+parity-invariance alone is not substituted for odd-piece vanishing in characteristic two. -/
+def toTriviallyGradedHom (𝒜 : ZMod 2 → Submodule R A) [GradedAlgebra 𝒜]
+    (ε : A →ₐ[R] R) (hodd : ∀ x ∈ 𝒜 1, ε x = 0) :
+    𝒜 →ₐᵍ[R] GradedAlgebra.trivialGrading R R where
+  __ := ε
+  map_mem := by
+    intro i x hx
+    change ε x ∈ GradedAlgebra.trivialGrading R R i
+    rcases ZMod.eq_zero_or_one i with rfl | rfl
+    · simp [GradedAlgebra.trivialGrading]
+    · simpa [GradedAlgebra.trivialGrading] using hodd x hx
+
+/-- The trivially graded adaptation keeps the literal augmentation as its
+underlying `R`-algebra map. -/
+theorem toTriviallyGradedHom_toAlgHom (𝒜 : ZMod 2 → Submodule R A) [GradedAlgebra 𝒜]
+    (ε : A →ₐ[R] R) (hodd : ∀ x ∈ 𝒜 1, ε x = 0) :
+    (toTriviallyGradedHom 𝒜 ε hodd).toAlgHom = ε := rfl
+
+end AlgHom
