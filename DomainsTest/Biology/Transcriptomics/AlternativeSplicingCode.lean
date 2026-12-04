@@ -349,4 +349,41 @@ example : asCode skip donorT [d20, d25] ≠ asCode accS skip [a45, a50] := by
   simp [asCode, structureString, h₁, h₂, h₃, h₄, delimitedEncode, delimitedWord,
     Nat.toDigits_eq_ite]
 
+section Nested
+
+set_option synthInstance.maxSize 4096
+
+/-- Nested donor and acceptor variation: `skip` uses the outer pair `d20`, `a50` and `overT` the
+inner pair `d25`, `a45`, which makes an AS event between the common sites `t10` and `p60`. -/
+example : IsASEvent lo hi skip overT t10 p60 [d20, d25, a45, a50] := by
+  unfold IsASEvent IsAltSpliceSite IsVariable
+  decide
+
+/-- The structures are ordered by their first site, not their last: nested donor and acceptor
+variation has the code `1^4-,2^3-`, whichever transcript comes first. -/
+example : asCode skip overT [d20, d25, a45, a50] = ['1', '^', '4', '-', ',', '2', '^', '3', '-'] ∧
+    asCode overT skip [d20, d25, a45, a50] = ['1', '^', '4', '-', ',', '2', '^', '3', '-'] := by
+  have h₁ : structureTokens skip [d20, d25, a45, a50] = [(1, .donor), (4, .acceptor)] := by
+    decide
+  have h₂ : structureTokens overT [d20, d25, a45, a50] = [(2, .donor), (3, .acceptor)] := by
+    decide
+  simp [asCode, structureString, h₁, h₂, delimitedEncode, delimitedWord, Nat.toDigits_eq_ite]
+
+/-- The region clause of an AS event reads the transcripts themselves, not the extended ones: the
+second transcript starts inside the exon `[30, 40]` of the first, so the variable donor `d20` and
+acceptor `a30` lie before its first site, and the run before the common donor `d40` holds no
+alternative splice site and is no event. -/
+example : ¬ IsASEvent lo hi [t10, d20, a30, d40, a50, p60] [⟨32, .tss⟩, d40, a50, p60] lo d40
+    [t10, d20, a30, ⟨32, .tss⟩] := by
+  unfold IsASEvent IsAltSpliceSite IsVariable
+  decide
+
+/-- The same failure with the transcripts exchanged: out of position order, the maximality clause
+fails alone in the second transcript. -/
+example : ¬ IsASEvent lo hi skip [a30, t10, d20, a40, a50, p60] d20 a50 [a40] := by
+  unfold IsASEvent IsAltSpliceSite IsVariable
+  decide
+
+end Nested
+
 end DomainsTest.Biology.Transcriptomics.AlternativeSplicingCode
