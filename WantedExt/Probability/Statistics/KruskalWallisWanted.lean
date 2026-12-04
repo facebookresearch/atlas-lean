@@ -39,6 +39,8 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import MathlibExt.Probability.Distributions.ChiSquare
 public import MathlibExt.Probability.Statistics.KruskalWallisBounds
+public import MathlibExt.Probability.Statistics.KruskalWallisDistributionFree
+public import MathlibExt.Probability.Statistics.KruskalWallisVariance
 public import MathlibExt.Probability.Statistics.KruskalWallisRankSumMoments
 public import MathlibExt.Probability.Statistics.Measurement.Scales
 
@@ -64,41 +66,6 @@ noncomputable alias permAverage := MathlibExt.Probability.Statistics.KruskalWall
   (since := "2026-12-01")]
 alias rankSum_moments := MathlibExt.Probability.Statistics.KruskalWallis.rankSum_moments
 
-/-- **Null mean and variance of `H`.** For an assignment `g` of
-`N ≥ 2` positions to `C` samples of sizes `n_i ≥ 1`, under the uniform law on rankings,
-`E H = C - 1` and
-`Var H = 2 (C - 1) - 2 (3C² - 6C + N (2C² - 6C + 1)) / (5 N (N + 1)) - (6/5) ∑_i 1 / n_i`.
-
-Sources: W. H. Kruskal, "A nonparametric test for the several sample problem", Ann. Math. Statist.
-23 (1952) 525–540, p. 526 and p. 535, equations (6.2)–(6.5). -/
-public theorem_wanted kruskalWallis_mean_variance (g : Fin N → Fin C) (hN : 2 ≤ N)
-    (hn : ∀ i, 0 < sampleSize g i) :
-    KruskalWallis.permAverage (kruskalWallis g) = C - 1 ∧
-      KruskalWallis.permAverage (fun σ => (kruskalWallis g σ - (C - 1)) ^ 2) =
-        2 * (C - 1) - 2 * (3 * C ^ 2 - 6 * C + N * (2 * C ^ 2 - 6 * C + 1)) / (5 * N * (N + 1)) -
-          6 / 5 * ∑ i, 1 / (sampleSize g i : ℝ)
-
-/-- **Distribution-freeness.** Let `μ`
-be a probability measure, `X_1, …, X_N : Ω → ℝ` independent measurable random variables with a
-common law (`X_k` and `X_l` have the same law for all `k, l`) that has no atoms, and `g` an
-assignment of the `N` positions to `C` samples. For every real `h`, the probability that the
-ranks `sampleRank (fun j => X_j) k = 1 + #{j | X_j < X_k}` are `σ k + 1` for a permutation `σ` of
-`Fin N` whose Kruskal–Wallis statistic is
-`h` equals the number of permutations `σ` with `H(σ) = h`, divided by `N!`. (The ranks form a
-permutation almost surely, so this is the law of `H` of the sample ranks.)
-
-Sources: W. H. Kruskal and W. A. Wallis, "Use of ranks in one-criterion variance analysis", J. Amer.
-Statist. Assoc. 47 (1952) 583–621, Section 1; W. H. Kruskal, "A nonparametric test for the several
-sample problem", Ann. Math. Statist. 23 (1952) 525–540, p. 525. -/
-public theorem_wanted kruskalWallis_distributionFree {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Fin N → Ω → ℝ) (hX : ∀ k, Measurable (X k))
-    (hind : iIndepFun X μ) (hid : ∀ k l, μ.map (X k) = μ.map (X l))
-    (hcont : ∀ k, NoAtoms (μ.map (X k))) (g : Fin N → Fin C) (h : ℝ) :
-    μ.real {ω | ∃ σ : Equiv.Perm (Fin N), (∀ k, (σ k : ℕ) + 1 = sampleRank (fun j => X j ω) k) ∧
-        kruskalWallis g σ = h} =
-      ((Finset.univ.filter fun σ : Equiv.Perm (Fin N) => kruskalWallis g σ = h).card : ℝ) /
-        N.factorial
-
 /-- **The chi-square limit.** Let `C ≥ 2`, and for each `m` let `g m` be
 an assignment of `N_m` positions to `C` samples of sizes `n_i(m)`, with `N_m → ∞` and
 `n_i(m) / N_m → ν_i > 0` for every `i`. Then under the uniform law on rankings, the Kruskal–Wallis
@@ -115,5 +82,17 @@ public theorem_wanted tendsto_kruskalWallis_chiSquare (hC : 2 ≤ C) (Nm : ℕ �
     (f : BoundedContinuousFunction ℝ ℝ) :
     Tendsto (fun m => KruskalWallis.permAverage (fun σ => f (kruskalWallis (g m) σ))) atTop
       (𝓝 (∫ x, f x ∂(chiSquareMeasure (C - 1))))
+
+/-- The distribution-free law, now proved in the Kruskal–Wallis library. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_distributionFree
+  (since := "2026-12-02")]
+alias kruskalWallis_distributionFree :=
+  MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_distributionFree
+
+/-- The null mean and variance, now proved in the Kruskal–Wallis library. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_mean_variance
+  (since := "2026-12-02")]
+alias kruskalWallis_mean_variance :=
+  MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_mean_variance
 
 end WantedExt.Probability.Statistics.KruskalWallisWanted
