@@ -93,8 +93,8 @@ noncomputable def horizontalCompleteTotalFiltrationNatRestrictionIso
       (n : ℤ) (Int.natCast_nonneg n))
     (by
       intro n m f
-      change canonicalCompletedMap K
-          (WithBotTop.coe_monotone (Int.ofNat_le.mpr f.le)) ≫
+      change K.partialTotalEIntFiltration.map
+          (homOfLE (WithBotTop.coe_monotone (Int.ofNat_le.mpr f.le))) ≫
           (horizontalCompleteFilteredTotalComplexFiniteIso K
             (m : ℤ) (Int.natCast_nonneg m)).hom =
         (horizontalCompleteFilteredTotalComplexFiniteIso K

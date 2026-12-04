@@ -55,7 +55,7 @@ private theorem canonicalInclusion_top
   have hid : homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top) = 𝟙 (⊤ : EInt) :=
     Subsingleton.elim _ _
   dsimp only [partialTotalEIntFiltrationι]
-  erw [hid, Functor.map_id, canonicalTopChart_hom K, Category.id_comp]
+  erw [hid, CategoryTheory.Functor.map_id, canonicalTopChart_hom K, Category.id_comp]
 
 private theorem canonicalInclusion_coe_of_nonneg
     (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
@@ -99,14 +99,34 @@ noncomputable def horizontalCompleteFilteredTotalComplexMapOfBicomplexData
         refine ⟨eK.hom ≫ K.partialTotalHom f a.toNat ≫ eL.inv, ?_⟩
         have hiK : partialTotalEIntFiltrationι K (a : EInt) =
             eK.hom ≫ K.partialTotalι a.toNat := by
-          have hraw := canonicalInclusion_coe_of_nonneg K a ha
-          erw [K.partialTotalToTotal_app] at hraw
-          exact hraw
+          have hmap : K.partialTotalEIntFiltration.map
+                (homOfLE (show (a : EInt) ≤ ⊤ from le_top)) =
+              CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
+                (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a := by
+            simpa only [partialTotalEIntFiltration] using
+              CategoryTheory.Functor.nonnegativeEIntExtension_map_to_top
+                K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a
+          have htop : (eqToIso K.partialTotalEIntFiltration_obj_top).hom =
+              𝟙 (K.total (ComplexShape.down ℕ)) := rfl
+          dsimp only [partialTotalEIntFiltrationι]
+          erw [hmap, htop, Category.comp_id,
+            CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
+            K.partialTotalToTotal_app]
         have hiL : partialTotalEIntFiltrationι L (a : EInt) =
             eL.hom ≫ L.partialTotalι a.toNat := by
-          have hraw := canonicalInclusion_coe_of_nonneg L a ha
-          erw [L.partialTotalToTotal_app] at hraw
-          exact hraw
+          have hmap : L.partialTotalEIntFiltration.map
+                (homOfLE (show (a : EInt) ≤ ⊤ from le_top)) =
+              CategoryTheory.Functor.nonnegativeIntToTopMap L.partialTotalFunctor
+                (L.total (ComplexShape.down ℕ)) L.partialTotalToTotal a := by
+            simpa only [partialTotalEIntFiltration] using
+              CategoryTheory.Functor.nonnegativeEIntExtension_map_to_top
+                L.partialTotalFunctor (L.total (ComplexShape.down ℕ)) L.partialTotalToTotal a
+          have htop : (eqToIso L.partialTotalEIntFiltration_obj_top).hom =
+              𝟙 (L.total (ComplexShape.down ℕ)) := rfl
+          dsimp only [partialTotalEIntFiltrationι]
+          erw [hmap, htop, Category.comp_id,
+            CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
+            L.partialTotalToTotal_app]
         rw [hiK, hiL]
         simp only [Category.assoc, Iso.inv_hom_id_assoc, K.partialTotalHom_ι_naturality]
       · refine ⟨0, ?_⟩
@@ -118,7 +138,23 @@ noncomputable def horizontalCompleteFilteredTotalComplexMapOfBicomplexData
         rw [hi, zero_comp, zero_comp]
   | top =>
       refine ⟨total.map f (ComplexShape.down ℕ), ?_⟩
-      rw [canonicalInclusion_top K, canonicalInclusion_top L]
+      have hiK : partialTotalEIntFiltrationι K ⊤ =
+          𝟙 (K.total (ComplexShape.down ℕ)) := by
+        have hid : homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top) = 𝟙 (⊤ : EInt) :=
+          Subsingleton.elim _ _
+        have htop : (eqToIso K.partialTotalEIntFiltration_obj_top).hom =
+            𝟙 (K.total (ComplexShape.down ℕ)) := rfl
+        dsimp only [partialTotalEIntFiltrationι]
+        erw [hid, CategoryTheory.Functor.map_id, htop, Category.id_comp]
+      have hiL : partialTotalEIntFiltrationι L ⊤ =
+          𝟙 (L.total (ComplexShape.down ℕ)) := by
+        have hid : homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top) = 𝟙 (⊤ : EInt) :=
+          Subsingleton.elim _ _
+        have htop : (eqToIso L.partialTotalEIntFiltration_obj_top).hom =
+            𝟙 (L.total (ComplexShape.down ℕ)) := rfl
+        dsimp only [partialTotalEIntFiltrationι]
+        erw [hid, CategoryTheory.Functor.map_id, htop, Category.id_comp]
+      rw [hiK, hiL]
       simp only [Category.comp_id, Category.id_comp]
 
 /-- For a morphism f:K→L of bicomplexes of shape (down ℕ,down ℕ) in a preadditive category with a
