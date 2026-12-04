@@ -18,9 +18,15 @@ public import Mathlib.CategoryTheory.MorphismProperty.WeakFactorizationSystem
 /-!
 # The ordinary Reedy model with exactly its needed boundary shapes
 
-The original category, degree, boundary maps and coefficient factories are retained.
-Only the actual latching and matching shape (co)limits used by these constructions
-are required.
+For a Reedy index, weak equivalences of diagrams are objectwise, cofibrations are
+classified by relative latching maps, and fibrations by relative matching maps.
+The model structure uses only the model structure of the coefficient category and
+the indicated boundary (co)limits. Chosen functorial factorizations of coefficients
+induce functorial factorizations of diagrams separately.
+
+## References
+
+* [M. Hovey, *Model Categories*, Theorem 5.2.5](https://doi.org/10.1090/surv/063)
 -/
 
 @[expose] public section
@@ -307,12 +313,10 @@ variable {J : Type uJ} [Category.{vJ} J]
   {C : Type uC} [Category.{vC} C]
   [∀ j, HasLimitsOfShape (r.Matching j) C] [∀ j, HasColimitsOfShape (r.Latching j) C]
   [HasPushouts C] [HasPullbacks C]
-  {P Q : MorphismProperty C} [IsWeakFactorizationSystem P Q] (F : FactorizationData P Q)
+  {P Q : MorphismProperty C} [IsWeakFactorizationSystem P Q]
 
-include F
-
-/-- An original source weak factorization system induces the full Reedy corner weak
-factorization system. -/
+/-- A coefficient weak factorization system induces a weak factorization system on diagrams,
+with left class defined by latching corners and right class by matching corners. -/
 theorem cornerWfs : IsWeakFactorizationSystem (CategoryTheory.ReedyStructure.latchingClass r P)
     (CategoryTheory.ReedyStructure.matchingClass r Q) := by
   let : P.IsStableUnderRetracts := by
@@ -323,7 +327,8 @@ theorem cornerWfs : IsWeakFactorizationSystem (CategoryTheory.ReedyStructure.lat
     infer_instance
   let : HasFactorization (CategoryTheory.ReedyStructure.latchingClass r P)
       (CategoryTheory.ReedyStructure.matchingClass r Q) :=
-    ⟨fun f => ⟨CategoryTheory.ReedyStructure.DegreeFactorization.classifiedFactor r f F⟩⟩
+    ⟨fun f => ⟨CategoryTheory.ReedyStructure.DegreeFactorization.classifiedFactor r f
+      (MorphismProperty.factorizationData P Q)⟩⟩
   exact IsWeakFactorizationSystem.mk' _ _ (fun i p hi hp =>
     CategoryTheory.ReedyStructure.Lifting.hasLiftingProperty (r := r)
       (fun j => hasLiftingProperty_of_wfs _ _ (hi j) (hp j)))
@@ -373,10 +378,9 @@ theorem matchingClass_trivialFibrations :
 end Matching
 
 variable [∀ j, HasLimitsOfShape (r.Matching j) C] [∀ j, HasColimitsOfShape (r.Latching j) C]
-  (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C))
-  (Ff : FunctorialFactorizationData (trivialCofibrations C) (fibrations C))
 
-/-- The actual original source factories and corner lifting construct the ordinary Reedy model. -/
+/-- The Reedy model structure for diagrams in a model category, with objectwise weak
+equivalences and relative latching and matching classes. -/
 @[instance_reducible]
 def modelCategory : ModelCategory (J ⥤ C) := by
   letI : CategoryWithCofibrations (J ⥤ C) := ⟨CategoryTheory.ReedyStructure.latchingClass r
@@ -390,14 +394,14 @@ def modelCategory : ModelCategory (J ⥤ C) := by
       (CategoryTheory.ReedyStructure.matchingClass r (fibrations C) ⊓ (weakEquivalences
         C).functorCategory J)
     rw [← matchingClass_trivialFibrations]
-    exact cornerWfs r Fc.factorizationData
+    exact cornerWfs r
   letI : IsWeakFactorizationSystem (trivialCofibrations (J ⥤ C)) (fibrations (J ⥤ C)) := by
     change IsWeakFactorizationSystem
       (CategoryTheory.ReedyStructure.latchingClass r (cofibrations C) ⊓ (weakEquivalences
         C).functorCategory J)
       (CategoryTheory.ReedyStructure.matchingClass r (fibrations C))
     rw [← latchingClass_trivialCofibrations]
-    exact cornerWfs r Ff.factorizationData
+    exact cornerWfs r
   letI : (weakEquivalences (J ⥤ C)).HasTwoOutOfThreeProperty :=
     inferInstanceAs ((weakEquivalences C).functorCategory J).HasTwoOutOfThreeProperty
   exact ModelCategory.mk' (J ⥤ C)
@@ -405,25 +409,25 @@ def modelCategory : ModelCategory (J ⥤ C) := by
 /-- The constructed model weak equivalences are the unchanged original objectwise source weak
 maps. -/
 theorem weakEquivalences_eq :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     weakEquivalences (J ⥤ C) = (weakEquivalences C).functorCategory J := rfl
 
 /-- The constructed model cofibrations are precisely the actual original latching-corner
 cofibrations. -/
 theorem cofibrations_eq :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     cofibrations (J ⥤ C) = CategoryTheory.ReedyStructure.latchingClass r (cofibrations C) := rfl
 
 /-- The constructed model fibrations are precisely the actual original matching-corner
 fibrations. -/
 theorem fibrations_eq :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     fibrations (J ⥤ C) = CategoryTheory.ReedyStructure.matchingClass r (fibrations C) := rfl
 
 /-- The constructed model trivial cofibrations are precisely the actual original source trivial
 latching corners. -/
 theorem trivialCofibrations_eq :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     trivialCofibrations (J ⥤ C) = CategoryTheory.ReedyStructure.latchingClass r
       (trivialCofibrations C) :=
   (latchingClass_trivialCofibrations r).symm
@@ -431,17 +435,21 @@ theorem trivialCofibrations_eq :
 /-- The constructed model trivial fibrations are precisely the actual original source trivial
 matching corners. -/
 theorem trivialFibrations_eq :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     trivialFibrations (J ⥤ C) = CategoryTheory.ReedyStructure.matchingClass r (trivialFibrations
       C) :=
   (matchingClass_trivialFibrations r).symm
 
+variable
+  (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C))
+  (Ff : FunctorialFactorizationData (trivialCofibrations C) (fibrations C))
+
 /-- The original source cofibration factory constructs the whole actual functorial Reedy
 cofibration factor. -/
 def cofibrantFactorizationData :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     FunctorialFactorizationData (cofibrations (J ⥤ C)) (trivialFibrations (J ⥤ C)) := by
-  letI := modelCategory r Fc Ff
+  letI := modelCategory (C := C) r
   change FunctorialFactorizationData (CategoryTheory.ReedyStructure.latchingClass r (cofibrations
     C))
     (CategoryTheory.ReedyStructure.matchingClass r (fibrations C) ⊓ (weakEquivalences
@@ -452,9 +460,9 @@ def cofibrantFactorizationData :
 /-- The original source fibration factory constructs the whole actual functorial Reedy fibration
 factor. -/
 def fibrantFactorizationData :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     FunctorialFactorizationData (trivialCofibrations (J ⥤ C)) (fibrations (J ⥤ C)) := by
-  letI := modelCategory r Fc Ff
+  letI := modelCategory (C := C) r
   change FunctorialFactorizationData
     (CategoryTheory.ReedyStructure.latchingClass r (cofibrations C) ⊓ (weakEquivalences
       C).functorCategory J)
@@ -465,10 +473,10 @@ def fibrantFactorizationData :
 /-- The original source factories construct the full model, its five actual classes and both
 original functorial factors. -/
 theorem constructs :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     ∃ (c : FunctorialFactorizationData (cofibrations (J ⥤ C)) (trivialFibrations (J ⥤ C)))
       (f : FunctorialFactorizationData (trivialCofibrations (J ⥤ C)) (fibrations (J ⥤ C))),
-      c = cofibrantFactorizationData r Fc Ff ∧ f = fibrantFactorizationData r Fc Ff ∧
+      c = cofibrantFactorizationData r Fc ∧ f = fibrantFactorizationData r Ff ∧
       weakEquivalences (J ⥤ C) = (weakEquivalences C).functorCategory J ∧
       cofibrations (J ⥤ C) = CategoryTheory.ReedyStructure.latchingClass r (cofibrations C) ∧
       fibrations (J ⥤ C) = CategoryTheory.ReedyStructure.matchingClass r (fibrations C) ∧
@@ -476,9 +484,9 @@ theorem constructs :
         (trivialCofibrations C) ∧
       trivialFibrations (J ⥤ C) = CategoryTheory.ReedyStructure.matchingClass r
         (trivialFibrations C) := by
-  exact ⟨cofibrantFactorizationData r Fc Ff, fibrantFactorizationData r Fc Ff, rfl, rfl,
-    weakEquivalences_eq r Fc Ff, cofibrations_eq r Fc Ff, fibrations_eq r Fc Ff,
-    trivialCofibrations_eq r Fc Ff, trivialFibrations_eq r Fc Ff⟩
+  exact ⟨cofibrantFactorizationData r Fc, fibrantFactorizationData r Ff, rfl, rfl,
+    weakEquivalences_eq r, cofibrations_eq r, fibrations_eq r,
+    trivialCofibrations_eq r, trivialFibrations_eq r⟩
 
 end HomotopicalAlgebra.ReedyModel
 
@@ -494,13 +502,11 @@ variable {J : Type uJ} [Category.{vJ} J]
   {D : Type uD} [LinearOrder D] [WellFoundedLT D] (r : CategoryTheory.ReedyStructure J D)
   {C : Type uC} [Category.{vC} C] [ModelCategory C]
   [∀ j, HasLimitsOfShape (r.Matching j) C] [∀ j, HasColimitsOfShape (r.Latching j) C]
-  (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C))
-  (Ff : FunctorialFactorizationData (trivialCofibrations C) (fibrations C))
   {X Y : J ⥤ C} (f : X ⟶ Y)
 
 /-- The actual Reedy weak equivalences are exactly the original component weak equivalences. -/
 theorem weakEquivalence_iff_source :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     WeakEquivalence f ↔ ∀ j : J, WeakEquivalence (f.app j) := by
   simp only [HomotopicalAlgebra.weakEquivalence_iff]
   rfl
@@ -508,7 +514,7 @@ theorem weakEquivalence_iff_source :
 /-- The actual Reedy cofibrations are exactly the original source cofibrations of every latching
 corner. -/
 theorem cofibration_iff_source :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     Cofibration f ↔ ∀ j : J, Cofibration (CategoryTheory.ReedyStructure.latchingCorner r f j) := by
   simp only [HomotopicalAlgebra.cofibration_iff]
   rfl
@@ -516,7 +522,7 @@ theorem cofibration_iff_source :
 /-- The actual Reedy fibrations are exactly the original source fibrations of every matching
 corner. -/
 theorem fibration_iff_source :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     Fibration f ↔ ∀ j : J, Fibration (CategoryTheory.ReedyStructure.matchingCorner r f j) := by
   simp only [HomotopicalAlgebra.fibration_iff]
   rfl
@@ -524,18 +530,18 @@ theorem fibration_iff_source :
 /-- The actual Reedy trivial cofibrations are exactly the original source trivial latching
 corners. -/
 theorem trivialCofibration_iff_source :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     trivialCofibrations (J ⥤ C) f ↔
       ∀ j : J, trivialCofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f j) := by
-  rw [trivialCofibrations_eq r Fc Ff]
+  rw [trivialCofibrations_eq r]
   rfl
 
 /-- The actual Reedy trivial fibrations are exactly the original source trivial matching corners. -/
 theorem trivialFibration_iff_source :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     trivialFibrations (J ⥤ C) f ↔
       ∀ j : J, trivialFibrations C (CategoryTheory.ReedyStructure.matchingCorner r f j) := by
-  rw [trivialFibrations_eq r Fc Ff]
+  rw [trivialFibrations_eq r]
   rfl
 
 section Latching
@@ -549,7 +555,7 @@ variable
 
 /-- Any original full caller latching boundary recognizes the same actual Reedy cofibration. -/
 theorem cofibration_iff_chosen :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     cofibrations (J ⥤ C) f ↔ ∀ j : J, cofibrations C
       (r.latchingCornerWith f j (cX j) (hX j) (cY j) (hY j) (cP j) (hP j)) := by
   change (∀ j : J, cofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f j)) ↔ _
@@ -560,10 +566,10 @@ theorem cofibration_iff_chosen :
 /-- Any original full caller latching boundary recognizes the same actual Reedy trivial
 cofibration. -/
 theorem trivialCofibration_iff_chosen :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     trivialCofibrations (J ⥤ C) f ↔ ∀ j : J, trivialCofibrations C
       (r.latchingCornerWith f j (cX j) (hX j) (cY j) (hY j) (cP j) (hP j)) := by
-  rw [trivialCofibrations_eq r Fc Ff]
+  rw [trivialCofibrations_eq r]
   exact forall_congr' (fun j => (CategoryTheory.ReedyStructure.latchingCornerWith_mem_iff r f j
     (trivialCofibrations C)
     (cX j) (hX j) (cY j) (hY j) (cP j) (hP j)).symm)
@@ -581,7 +587,7 @@ variable
 
 /-- Any original full caller matching boundary recognizes the same actual Reedy fibration. -/
 theorem fibration_iff_chosen :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     fibrations (J ⥤ C) f ↔ ∀ j : J, fibrations C
       (r.matchingCornerWith f j (cX j) (hX j) (cY j) (hY j) (cP j) (hP j)) := by
   change (∀ j : J, fibrations C (CategoryTheory.ReedyStructure.matchingCorner r f j)) ↔ _
@@ -592,10 +598,10 @@ theorem fibration_iff_chosen :
 /-- Any original full caller matching boundary recognizes the same actual Reedy trivial
 fibration. -/
 theorem trivialFibration_iff_chosen :
-    letI := modelCategory r Fc Ff
+    letI := modelCategory (C := C) r
     trivialFibrations (J ⥤ C) f ↔ ∀ j : J, trivialFibrations C
       (r.matchingCornerWith f j (cX j) (hX j) (cY j) (hY j) (cP j) (hP j)) := by
-  rw [trivialFibrations_eq r Fc Ff]
+  rw [trivialFibrations_eq r]
   exact forall_congr' (fun j => (CategoryTheory.ReedyStructure.matchingCornerWith_mem_iff r f j
     (trivialFibrations C)
     (cX j) (hX j) (cY j) (hY j) (cP j) (hP j)).symm)
@@ -678,32 +684,32 @@ variable {J : Type uJ} [Category.{vJ} J]
 
 /-- The model's entire cofibration middle functor is the original constructed Arrow functor. -/
 theorem cofibrantFactorizationData_Z :
-    (cofibrantFactorizationData r Fc Ff).Z =
+    (cofibrantFactorizationData r Fc).Z =
       CategoryTheory.ReedyStructure.FunctorialConstruction.middle r Fc := rfl
 
 /-- The model's entire cofibration left natural map is the original constructed source map. -/
 theorem cofibrantFactorizationData_i :
-    (cofibrantFactorizationData r Fc Ff).i =
+    (cofibrantFactorizationData r Fc).i =
       CategoryTheory.ReedyStructure.FunctorialConstruction.left r Fc := rfl
 
 /-- The model's entire cofibration right natural map is the original constructed target map. -/
 theorem cofibrantFactorizationData_p :
-    (cofibrantFactorizationData r Fc Ff).p =
+    (cofibrantFactorizationData r Fc).p =
       CategoryTheory.ReedyStructure.FunctorialConstruction.right r Fc := rfl
 
 /-- The model's entire fibration middle functor is the original constructed Arrow functor. -/
 theorem fibrantFactorizationData_Z :
-    (fibrantFactorizationData r Fc Ff).Z =
+    (fibrantFactorizationData r Ff).Z =
       CategoryTheory.ReedyStructure.FunctorialConstruction.middle r Ff := rfl
 
 /-- The model's entire fibration left natural map is the original constructed source map. -/
 theorem fibrantFactorizationData_i :
-    (fibrantFactorizationData r Fc Ff).i =
+    (fibrantFactorizationData r Ff).i =
       CategoryTheory.ReedyStructure.FunctorialConstruction.left r Ff := rfl
 
 /-- The model's entire fibration right natural map is the original constructed target map. -/
 theorem fibrantFactorizationData_p :
-    (fibrantFactorizationData r Fc Ff).p =
+    (fibrantFactorizationData r Ff).p =
       CategoryTheory.ReedyStructure.FunctorialConstruction.right r Ff := rfl
 
 end HomotopicalAlgebra.ReedyModel
@@ -713,56 +719,10 @@ end HomotopicalAlgebra.ReedyModel
 namespace HomotopicalAlgebra.ReedyStructure
 
 open CategoryTheory Limits MorphismProperty
-open scoped CategoryTheory.ReedyStructure
-
 variable {J : Type uJ} [Category.{vJ} J]
   {D : Type uD} [LinearOrder D] [WellFoundedLT D]
   {inverse direct : MorphismProperty J}
   [inverse.IsMultiplicative] [direct.IsMultiplicative]
-
-/-- Present native Reedy data with the unchanged original degree and complete chosen factor maps. -/
-abbrev withOriginalDegree (s : HomotopicalAlgebra.ReedyStructure inverse direct (WithBot D))
-    (degree : J → D) (hdegree : ∀ j : J, s.deg j = (degree j : WithBot D))
-    (factor : ∀ {i j : J} (f : i ⟶ j), inverse.MapFactorizationData direct f) :
-    CategoryTheory.ReedyStructure J D where
-  degree := degree
-  direct := direct
-  inverse := inverse
-  direct_multiplicative := inferInstance
-  inverse_multiplicative := inferInstance
-  native := s
-  native_degree := hdegree
-  factor := factor
-
-section OriginalDegree
-
-variable (s : HomotopicalAlgebra.ReedyStructure inverse direct (WithBot D))
-  (degree : J → D) (hdegree : ∀ j : J, s.deg j = (degree j : WithBot D))
-  (factor : ∀ {i j : J} (f : i ⟶ j), inverse.MapFactorizationData direct f)
-  {C : Type uC} [Category.{vC} C] [ModelCategory C]
-  [∀ j, HasLimitsOfShape ((s.withOriginalDegree degree hdegree factor).Matching j) C]
-  [∀ j, HasColimitsOfShape ((s.withOriginalDegree degree hdegree factor).Latching j) C]
-  (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C))
-  (Ff : FunctorialFactorizationData (trivialCofibrations C) (fibrations C))
-
-/-- The native general model construction retains every original degree, boundary and factory. -/
-@[instance_reducible]
-def modelCategoryWithOriginalDegree : ModelCategory (J ⥤ C) :=
-  ReedyModel.modelCategory (s.withOriginalDegree degree hdegree factor) Fc Ff
-
-/-- The native construction retains the full original functorial cofibration factor record. -/
-def cofibrantFactorizationDataWithOriginalDegree :
-    letI := s.modelCategoryWithOriginalDegree degree hdegree factor Fc Ff
-    FunctorialFactorizationData (cofibrations (J ⥤ C)) (trivialFibrations (J ⥤ C)) :=
-  ReedyModel.cofibrantFactorizationData (s.withOriginalDegree degree hdegree factor) Fc Ff
-
-/-- The native construction retains the full original functorial fibration factor record. -/
-def fibrantFactorizationDataWithOriginalDegree :
-    letI := s.modelCategoryWithOriginalDegree degree hdegree factor Fc Ff
-    FunctorialFactorizationData (trivialCofibrations (J ⥤ C)) (fibrations (J ⥤ C)) :=
-  ReedyModel.fibrantFactorizationData (s.withOriginalDegree degree hdegree factor) Fc Ff
-
-end OriginalDegree
 
 section NativeDegree
 
@@ -774,58 +734,22 @@ variable [OrderBot D] [SuccOrder D]
   (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C))
   (Ff : FunctorialFactorizationData (trivialCofibrations C) (fibrations C))
 
-/-- The general Reedy model category on Mathlib's native Reedy data and the given coefficient
-factories. -/
-@[instance_reducible]
-def modelCategory : ModelCategory (J ⥤ C) :=
-  ReedyModel.modelCategory (CategoryTheory.ReedyStructure.ofCanonical s) Fc Ff
+/-- The Reedy model structure obtained from Mathlib's native Reedy data. -/
+abbrev modelCategory : ModelCategory (J ⥤ C) :=
+  ReedyModel.modelCategory (CategoryTheory.ReedyStructure.ofCanonical s)
 
-/-- The native general model's complete chosen cofibration factor, with all original natural
-maps. -/
-def cofibrantFactorizationData :
-    letI := s.modelCategory Fc Ff
+/-- The cofibration–trivial fibration factory for diagrams indexed by a native Reedy structure. -/
+abbrev cofibrantFactorizationData :
+    letI := s.modelCategory (C := C)
     FunctorialFactorizationData (cofibrations (J ⥤ C)) (trivialFibrations (J ⥤ C)) :=
-  ReedyModel.cofibrantFactorizationData (CategoryTheory.ReedyStructure.ofCanonical s) Fc Ff
+  ReedyModel.cofibrantFactorizationData (CategoryTheory.ReedyStructure.ofCanonical s) Fc
 
-/-- The native general model's complete chosen fibration factor, with all original natural maps. -/
-def fibrantFactorizationData :
-    letI := s.modelCategory Fc Ff
+/-- The trivial cofibration–fibration factory for diagrams indexed by a native Reedy structure. -/
+abbrev fibrantFactorizationData :
+    letI := s.modelCategory (C := C)
     FunctorialFactorizationData (trivialCofibrations (J ⥤ C)) (fibrations (J ⥤ C)) :=
-  ReedyModel.fibrantFactorizationData (CategoryTheory.ReedyStructure.ofCanonical s) Fc Ff
+  ReedyModel.fibrantFactorizationData (CategoryTheory.ReedyStructure.ofCanonical s) Ff
 
 end NativeDegree
 
 end HomotopicalAlgebra.ReedyStructure
-
-namespace HomotopicalAlgebra.ReedyModel
-
-open CategoryTheory Limits MorphismProperty
-
-variable {J : Type uJ} [Category.{vJ} J]
-  {D : Type uD} [LinearOrder D] [WellFoundedLT D] (r : CategoryTheory.ReedyStructure J D)
-  {C : Type uC} [Category.{vC} C] [ModelCategory C]
-  [∀ j, HasLimitsOfShape (r.Matching j) C]
-  [∀ j, HasColimitsOfShape (r.Latching j) C]
-  (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C))
-  (Ff : FunctorialFactorizationData (trivialCofibrations C) (fibrations C))
-
-/-- The native presentation reconstructs exactly the original complete Reedy interface. -/
-theorem nativeInterface_eq :
-    r.toCanonical.withOriginalDegree r.degree r.native_degree r.factor = r := rfl
-
-/-- The general native construction gives the same full model dictionary for the original data. -/
-theorem modelCategory_eq_native :
-    r.toCanonical.modelCategoryWithOriginalDegree r.degree r.native_degree r.factor Fc Ff =
-      modelCategory r Fc Ff := rfl
-
-/-- The general native construction retains the entire originally supplied cofibration factory. -/
-theorem cofibrantFactorizationData_eq_native :
-    r.toCanonical.cofibrantFactorizationDataWithOriginalDegree
-        r.degree r.native_degree r.factor Fc Ff = cofibrantFactorizationData r Fc Ff := rfl
-
-/-- The general native construction retains the entire originally supplied fibration factory. -/
-theorem fibrantFactorizationData_eq_native :
-    r.toCanonical.fibrantFactorizationDataWithOriginalDegree
-        r.degree r.native_degree r.factor Fc Ff = fibrantFactorizationData r Fc Ff := rfl
-
-end HomotopicalAlgebra.ReedyModel

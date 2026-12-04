@@ -11,12 +11,11 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.FramingEndpoints
 public import MathlibExt.AlgebraicTopology.SimplexCategory.Reedy
 
 /-!
-# Actual finite free endpoint boundaries
+# Reedy boundaries of free and cofree replacement-frame endpoints
 
-In positive degree, the original free cosimplicial endpoint cocone is
-already its latching colimit. Dually, the original cofree simplicial
-endpoint cone is already its matching limit. The universal maps retain
-every original vertex and every original comparison triangle.
+In positive degree the free cosimplicial endpoint is its latching colimit,
+and the cofree simplicial endpoint is its matching limit. The universal
+maps are determined by the vertex inclusion or projection at degree zero.
 -/
 
 @[expose] public section
@@ -28,9 +27,11 @@ noncomputable section
 universe uC vC
 
 open CategoryTheory Limits Simplicial
-open SimplexCategory.ReedyBoundaries
+open CategoryTheory.SimplicialObject.CofreeMatching (cofree)
 
 namespace HomotopicalAlgebra.FramingEndpoints
+
+local notation "Δop" => SimplicialObject.reedyStructure
 
 /-- Every original vertex determines its actual positive-degree latching object. -/
 def latchingVertex (j : SimplexCategory) (hj : 0 < j.len) (g : ⦋0⦌ ⟶ j) :
@@ -58,31 +59,31 @@ theorem latchingVertexComparison_map (j : SimplexCategory) (hj : 0 < j.len)
 /-- Every original vertex determines its actual positive-degree matching object in the opposite
   simplex category. -/
 def matchingVertex (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len) (g : j ⟶ Opposite.op ⦋0⦌) :
-    SimplexCategory.reedyOp.Matching j := by
+    (Δop).Matching j := by
   let _ : Mono g.unop :=
     SimplexCategory.mono_iff_injective.mpr (fun x y _ => @Subsingleton.elim (Fin 1) inferInstance
       x y)
-  exact SimplexCategory.reedyOp.matchingMk g
-    ((SimplexCategory.reedyOp_inverse g).2 inferInstance) hj
+  exact (Δop).matchingMk g
+    ((SimplicialObject.reedyStructure_inverse_iff g).2 inferInstance) hj
 
 /-- Each original lower projection gives its actual matching comparison triangle. -/
 def matchingVertexComparison (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len)
-    (a : SimplexCategory.reedyOp.Matching j)
-    (h : SimplexCategory.reedyOp.matchingTarget a ⟶ Opposite.op ⦋0⦌) :
-    a ⟶ matchingVertex j hj (SimplexCategory.reedyOp.matchingArrow a ≫ h) := by
+    (a : (Δop).Matching j)
+    (h : (Δop).matchingTarget a ⟶ Opposite.op ⦋0⦌) :
+    a ⟶ matchingVertex j hj ((Δop).matchingArrow a ≫ h) := by
   let _ : Mono h.unop :=
     SimplexCategory.mono_iff_injective.mpr (fun x y _ => @Subsingleton.elim (Fin 1) inferInstance
       x y)
   exact ObjectProperty.homMk
-    (Under.homMk ⟨h, (SimplexCategory.reedyOp_inverse h).2 inferInstance⟩ (by
-      apply WideSubcategory.hom_ext SimplexCategory.reedyOp.inverse
+    (Under.homMk ⟨h, (SimplicialObject.reedyStructure_inverse_iff h).2 inferInstance⟩ (by
+      apply WideSubcategory.hom_ext (Δop).inverse
       rfl))
 
 /-- The matching comparison retains the same original projection map. -/
 theorem matchingVertexComparison_map (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len)
-    (a : SimplexCategory.reedyOp.Matching j)
-    (h : SimplexCategory.reedyOp.matchingTarget a ⟶ Opposite.op ⦋0⦌) :
-    SimplexCategory.reedyOp.matchingComparison (matchingVertexComparison j hj a h) = h := rfl
+    (a : (Δop).Matching j)
+    (h : (Δop).matchingTarget a ⟶ Opposite.op ⦋0⦌) :
+    (Δop).matchingComparison (matchingVertexComparison j hj a h) = h := rfl
 
 variable {C : Type uC} [Category.{vC} C]
 
@@ -134,7 +135,7 @@ def leftFreeLatchingIsColimit (X : C) (j : SimplexCategory) (hj : 0 < j.len) :
 /-- The actual positive-degree free latching map is the isomorphism of those same complete colimits.
 -/
 theorem leftFreeLatchingMap_isIso (X : C) (j : SimplexCategory) (hj : 0 < j.len) :
-    IsIso (cosimplicialLatchingMap (leftFree.obj X) j) :=
+    IsIso (ReedyStructure.latchingMap SimplexCategory.reedy (leftFree.obj X) j) :=
   ((colimit.isColimit (SimplexCategory.reedy.latchingDiagram (leftFree.obj X)
     j)).coconePointUniqueUpToIso
     (leftFreeLatchingIsColimit X j hj)).isIso_hom
@@ -149,14 +150,14 @@ variable [HasFiniteLimits C]
 -/
 @[reassoc]
 theorem rightFree_map_π (X : C) {i j : SimplexCategoryᵒᵖ} (f : i ⟶ j) (g : j ⟶ Opposite.op ⦋0⦌) :
-    (rightFree.obj X).map f ≫ Pi.π (fun _ : j ⟶ Opposite.op ⦋0⦌ => X) g =
+    ((cofree 0).obj X).map f ≫ Pi.π (fun _ : j ⟶ Opposite.op ⦋0⦌ => X) g =
       Pi.π (fun _ : i ⟶ Opposite.op ⦋0⦌ => X) (f ≫ g) := by
-  simp [rightFree, evaluationRightAdjoint]
+  simp [cofree, evaluationRightAdjoint]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The whole original positive-degree cofree endpoint cone is its actual matching limit. -/
 def rightFreeMatchingIsLimit (X : C) (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len) :
-    IsLimit (SimplexCategory.reedyOp.matchingCone (rightFree.obj X) j) where
+    IsLimit ((Δop).matchingCone ((cofree 0).obj X) j) where
   lift s := Pi.lift (fun g : j ⟶ Opposite.op ⦋0⦌ =>
     s.π.app (matchingVertex j hj g) ≫
       Pi.π (fun _ : (Opposite.op ⦋0⦌ : SimplexCategoryᵒᵖ) ⟶ Opposite.op ⦋0⦌ => X) (𝟙 (Opposite.op
@@ -168,14 +169,14 @@ def rightFreeMatchingIsLimit (X : C) (j : SimplexCategoryᵒᵖ) (hj : 0 < j.uno
         s.π.app (matchingVertex j hj g) ≫
           Pi.π (fun _ : (Opposite.op ⦋0⦌ : SimplexCategoryᵒᵖ) ⟶ Opposite.op ⦋0⦌ => X) (𝟙
             (Opposite.op ⦋0⦌))) ≫
-        (rightFree.obj X).map (SimplexCategory.reedyOp.matchingArrow a)) ≫
-          Pi.π (fun _ : SimplexCategory.reedyOp.matchingTarget a ⟶ Opposite.op ⦋0⦌ => X) h =
-      s.π.app a ≫ Pi.π (fun _ : SimplexCategory.reedyOp.matchingTarget a ⟶ Opposite.op ⦋0⦌ => X) h
+        ((cofree 0).obj X).map ((Δop).matchingArrow a)) ≫
+          Pi.π (fun _ : (Δop).matchingTarget a ⟶ Opposite.op ⦋0⦌ => X) h =
+      s.π.app a ≫ Pi.π (fun _ : (Δop).matchingTarget a ⟶ Opposite.op ⦋0⦌ => X) h
     rw [Category.assoc, rightFree_map_π, Pi.lift_comp_π]
     have hn := s.π.naturality (matchingVertexComparison j hj a h)
     change 𝟙 s.pt ≫ s.π.app
-        (matchingVertex j hj (SimplexCategory.reedyOp.matchingArrow a ≫ h)) =
-      s.π.app a ≫ (rightFree.obj X).map h at hn
+        (matchingVertex j hj ((Δop).matchingArrow a ≫ h)) =
+      s.π.app a ≫ ((cofree 0).obj X).map h at hn
     rw [Category.id_comp] at hn
     have hc := congrArg (fun m => m ≫
       Pi.π (fun _ : (Opposite.op ⦋0⦌ : SimplexCategoryᵒᵖ) ⟶ Opposite.op ⦋0⦌ => X) (𝟙 (Opposite.op
@@ -186,7 +187,7 @@ def rightFreeMatchingIsLimit (X : C) (j : SimplexCategoryᵒᵖ) (hj : 0 < j.uno
     apply Pi.hom_ext
     intro g
     have hn := hm (matchingVertex j hj g)
-    change m ≫ (rightFree.obj X).map g = s.π.app (matchingVertex j hj g) at hn
+    change m ≫ ((cofree 0).obj X).map g = s.π.app (matchingVertex j hj g) at hn
     have hc := congrArg (fun k => k ≫
       Pi.π (fun _ : (Opposite.op ⦋0⦌ : SimplexCategoryᵒᵖ) ⟶ Opposite.op ⦋0⦌ => X) (𝟙 (Opposite.op
         ⦋0⦌))) hn
@@ -197,9 +198,9 @@ def rightFreeMatchingIsLimit (X : C) (j : SimplexCategoryᵒᵖ) (hj : 0 < j.uno
 /-- The actual positive-degree cofree matching map is the isomorphism of those same complete limits.
 -/
 theorem rightFreeMatchingMap_isIso (X : C) (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len) :
-    IsIso (simplicialMatchingMap (rightFree.obj X) j) :=
+    IsIso (ReedyStructure.matchingMap Δop ((cofree 0).obj X) j) :=
   ((rightFreeMatchingIsLimit X j hj).conePointUniqueUpToIso
-    (limit.isLimit (SimplexCategory.reedyOp.matchingDiagram (rightFree.obj X) j))).isIso_hom
+    (limit.isLimit ((Δop).matchingDiagram ((cofree 0).obj X) j))).isIso_hom
 
 end Matching
 

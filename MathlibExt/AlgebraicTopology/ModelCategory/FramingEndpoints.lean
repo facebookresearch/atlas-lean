@@ -7,18 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.AlgebraicTopology.SimplicialObject.Basic
+public import MathlibExt.AlgebraicTopology.SimplicialObject.ReedyCofreeMatchingLifting
 public import Mathlib.CategoryTheory.Adjunction.Evaluation
 public import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
 
 /-!
-# Original endpoint diagrams for functorial framings
+# Free and cofree endpoints for replacement frames
 
-The evaluation adjoints use the actual finite coproducts and products of
-the original coefficient category. Their fold and diagonal keep every
-original map, and are naturally isomorphisms in degree zero. The degree-zero maps
-are the actual identity-labelled summand inclusion and factor projection. These
-endpoints are used by the original Reedy frame construction.
+The evaluation adjoints at degree zero are built from finite coproducts and
+products. The fold to the constant cosimplicial object and the diagonal from
+the constant simplicial object are natural isomorphisms in degree zero, with
+inverse or forward maps given by the identity-indexed inclusion or projection.
+These supply the endpoint maps for frames on cofibrant and fibrant replacements.
 -/
 
 @[expose] public section
@@ -30,6 +30,7 @@ noncomputable section
 universe uC vC
 
 open CategoryTheory Limits Simplicial
+open CategoryTheory.SimplicialObject.CofreeMatching (cofree)
 
 namespace HomotopicalAlgebra.FramingEndpoints
 
@@ -106,29 +107,26 @@ section Right
 variable [HasFiniteLimits C]
 
 /-- The finite original opposite-simplex Hom sets provide the actual finite powers. -/
-instance homProducts (a b : SimplexCategoryᵒᵖ) : HasProductsOfShape (a ⟶ b) C := by
+local instance homProducts (a b : SimplexCategoryᵒᵖ) : HasProductsOfShape (a ⟶ b) C := by
   let : Finite (a ⟶ b) :=
     Finite.of_injective (fun f : a ⟶ b ↦ f.unop) (fun _ _ h ↦ Quiver.Hom.unop_inj h)
   let : Fintype (a ⟶ b) := Fintype.ofFinite _
   exact hasLimitsOfShape_of_hasFiniteLimits C (Discrete (a ⟶ b))
 
-/-- The original evaluation-right-adjoint simplicial diagram of finite powers of an object. -/
-abbrev rightFree : C ⥤ SimplicialObject C := evaluationRightAdjoint C (Opposite.op ⦋0⦌)
-
 /-- The original finite-power diagonal from the same object's constant simplicial diagram. -/
-def simplicialDiagonal : SimplicialObject.const C ⟶ rightFree (C := C) where
+def simplicialDiagonal : SimplicialObject.const C ⟶ cofree (C := C) 0 where
   app X :=
     { app j := Pi.lift (fun _ : j ⟶ Opposite.op ⦋0⦌ => 𝟙 X)
       naturality j k f := by
         apply Pi.hom_ext
         intro g
-        simp [rightFree, evaluationRightAdjoint] }
+        simp [cofree, evaluationRightAdjoint] }
   naturality X Y f := by
     apply NatTrans.ext
     funext j
     apply Pi.hom_ext
     intro g
-    simp [rightFree, evaluationRightAdjoint]
+    simp [cofree, evaluationRightAdjoint]
 
 /-- Every original factor projection recovers the identity from the original diagonal. -/
 @[reassoc]
@@ -141,7 +139,7 @@ theorem simplicialDiagonal_π (X : C) (j : SimplexCategoryᵒᵖ) (g : j ⟶ Opp
 set_option backward.isDefEq.respectTransparency false in
 /-- The original right endpoint diagram is naturally the original object in degree zero. -/
 def rightDegreeZeroIso :
-    rightFree (C := C) ⋙ (evaluation SimplexCategoryᵒᵖ C).obj (Opposite.op ⦋0⦌) ≅ 𝟭 C :=
+    cofree (C := C) 0 ⋙ (evaluation SimplexCategoryᵒᵖ C).obj (Opposite.op ⦋0⦌) ≅ 𝟭 C :=
   NatIso.ofComponents
     (fun X =>
       { hom := Pi.π
@@ -159,7 +157,7 @@ def rightDegreeZeroIso :
         inv_hom_id := simplicialDiagonal_π X (Opposite.op ⦋0⦌) (𝟙 (Opposite.op ⦋0⦌)) })
     (by
       intro X Y f
-      simp [rightFree, evaluationRightAdjoint])
+      simp [cofree, evaluationRightAdjoint])
 
 /-- The degree-zero isomorphism retains the original identity-labelled factor projection. -/
 theorem rightDegreeZeroIso_hom (X : C) :
