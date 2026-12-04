@@ -24,7 +24,7 @@ versions).
 
 The proof follows §4.1: fix the second value `y`, subtract the expected value `y · q₂(x, y)`
 of the second good from the payment to obtain a one-good mechanism, and bound the regions
-`x ≥ y` and `y ≥ x` separately, counting the diagonal in both. That separate selling attains
+`x ≥ y` and `y ≥ x` separately, counting the diagonal in both. That separate revenue equals
 the sum of the two one-good revenues is also from the source (§2.2, p. 10). This file's own
 contributions are the Lean formulation of separate revenue as a supremum over explicit
 posted-price mechanisms, and the treatment of possibly infinite revenues as a bound on a sum of
