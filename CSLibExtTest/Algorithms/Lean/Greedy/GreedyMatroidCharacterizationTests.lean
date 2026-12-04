@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.Greedy.GreedyMatroidCharacterization
 public meta import CSLibExt.Algorithms.Lean.Greedy.GreedyMatroidCharacterization
+import CSLibExt.Algorithms.Lean.Greedy.GreedyAudit
 public import Mathlib.Combinatorics.Matroid.Constructions
 
 /-!
@@ -109,7 +110,7 @@ theorem pairOrSingleton_greedy_value :
   rw [pairOrSingleton_greedy_ret]
   decide
 
-/-- The compiled run returns `{c}` and charges one tick per listed element. -/
+/-- The scan charges one tick per listed element, three in all. -/
 example : (matroidGreedy pairOrSingleton [0, 1, 2]).time = 3 :=
   matroidGreedy_time pairOrSingleton [0, 1, 2]
 
@@ -147,13 +148,16 @@ theorem pairOrSingleton_not_greedyOptimal_of_augment : ¬ GreedyOptimal pairOrSi
     (augment_of_greedyOptimal pairOrSingleton_isIndepSystem h (I := {0}) (J := {1, 2})
       (by decide) (by decide) (by decide))
 
-/-- No matroid on `Fin 3` with ground set `Set.univ` has the independent sets accepted by
-`pairOrSingleton`, by `greedyOptimal_iff_exists_matroid`. -/
+/-- No matroid on `Fin 3` has the independent sets accepted by `pairOrSingleton`: every
+singleton is accepted, so the ground set would have to be `Set.univ`. -/
 theorem pairOrSingleton_not_matroid :
-    ¬ ∃ M : Matroid (Fin 3), M.E = Set.univ ∧
-      ∀ S : Finset (Fin 3), M.Indep ↑S ↔ pairOrSingleton S = true := fun h =>
-  pairOrSingleton_not_greedyOptimal
-    ((greedyOptimal_iff_exists_matroid pairOrSingleton_isIndepSystem).2 h)
+    ¬ ∃ M : Matroid (Fin 3), ∀ S : Finset (Fin 3), M.Indep ↑S ↔ pairOrSingleton S = true := by
+  rintro ⟨M, hM⟩
+  have hall : ∀ i : Fin 3, pairOrSingleton {i} = true := by decide
+  have hE : M.E = Set.univ := Set.eq_univ_of_forall fun i =>
+    ((hM {i}).2 (hall i)).subset_ground (by simp)
+  exact pairOrSingleton_not_greedyOptimal
+    ((greedyOptimal_iff_exists_matroid pairOrSingleton_isIndepSystem).2 ⟨M, hE, hM⟩)
 
 /-! ## A matroid: the uniform matroid of rank two on `Fin 3` -/
 
@@ -187,7 +191,11 @@ theorem atMostTwo_greedyOptimal : GreedyOptimal atMostTwo :=
 /-- Weights `5, 4, 4`, with a tie between `1` and `2`. -/
 def tieWeight (i : Fin 3) : ℕ := if i = 0 then 5 else 4
 
-/-- Both orders of the tied pair are valid listings. -/
+/-- Neither tie order repeats an element. -/
+theorem tieListings_nodup :
+    ([0, 1, 2] : List (Fin 3)).Nodup ∧ ([0, 2, 1] : List (Fin 3)).Nodup := by decide
+
+/-- Both orders of the tied pair have nonincreasing weights. -/
 theorem tieListings_sorted :
     ([0, 1, 2] : List (Fin 3)).Pairwise (fun a b => tieWeight b ≤ tieWeight a) ∧
       ([0, 2, 1] : List (Fin 3)).Pairwise fun a b => tieWeight b ≤ tieWeight a := by
@@ -199,7 +207,7 @@ theorem tieListings_cover :
       ∀ x : Fin 3, x ∈ ([0, 2, 1] : List (Fin 3)) := by
   decide
 
-/-- The two tie-breaks give different bases of the same weight `9`. -/
+/-- The two tie-breaks give different sets of the same weight `9`. -/
 theorem tieWeight_greedy_ret :
     (matroidGreedy atMostTwo [0, 1, 2]).ret = {0, 1} ∧
       (matroidGreedy atMostTwo [0, 2, 1]).ret = {0, 2} ∧
@@ -230,7 +238,9 @@ theorem tieWeight_optimal_right :
 
 /-- On the matroid, the bad family's weights `3, 2, 2` give greedy value `5` (the base
 `{c, a}`), above every set that `pairOrSingleton` accepts. -/
-example : ∑ x ∈ (matroidGreedy atMostTwo [0, 1, 2]).ret, pairWeight x = 5 := by decide
+example : (matroidGreedy atMostTwo [0, 1, 2]).ret = {0, 1} ∧
+    ∑ x ∈ (matroidGreedy atMostTwo [0, 1, 2]).ret, pairWeight x = 5 ∧
+    ∀ I : Finset (Fin 3), pairOrSingleton I = true → ∑ x ∈ I, pairWeight x < 5 := by decide
 
 /-! ## A negative singleton: bases versus independent sets -/
 
@@ -271,8 +281,9 @@ theorem negSingleton_not_indep_optimal :
   absurd (h ∅ ((acceptAll_iff ∅).1 rfl)) (by rw [negSingleton_ret]; decide)
 
 /-- The nonnegativity hypothesis of `matroidGreedy_int_optimal` fails here. -/
-theorem negWeight_not_nonneg : ¬ ∀ x ∈ freeUnit.E, 0 ≤ negWeight x := fun h =>
-  absurd (h () (by simp [freeUnit])) (by decide)
+theorem negWeight_not_nonneg : ¬ ∀ x ∈ freeUnit.E, 0 ≤ negWeight x := fun hw =>
+  negSingleton_not_indep_optimal ((matroidGreedy_int_optimal acceptAll_iff negWeight hw
+    (es := [()]) (fun x => by simp [freeUnit]) (by decide)).2)
 
 #print axioms pairOrSingleton_not_greedyOptimal
 #print axioms pairOrSingleton_not_greedyOptimal_of_augment
