@@ -157,6 +157,9 @@ THROUGH_TRAILER = "Graph-sync-through"
 TRAILER = re.compile(rf"({BASE_TRAILER}|{THROUGH_TRAILER}): ([0-9a-f]{{40}})")
 # A line of a commit message's trailer block (trailer_lines): a key of letters, digits and `-`, a colon, its value.
 TRAILER_LINE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*:.*")
+# The characters git's isspace takes as white space (sane_ctype in git's ctype.c), the only ones a blank line holds and
+# the only ones trimmed off a trailer, its value or a message: no other character, U+00A0 or U+3000 among them, is.
+GIT_SPACE = " \t\r\n"
 RELEASE_TRAILER = "Graph-sync-release"
 # A release, as --release and the `Graph-sync-release:` trailer write it: a planned page's article id, the number of the
 # pull request that narrows the page and links it, the declaration it links the page to (STATING), and the declarations
@@ -345,12 +348,15 @@ def trailer_lines(message: str) -> list[str]:
     release_trailers, held_trailers): its last paragraph, after a blank line, when each of its lines is a `Key: value`
     trailer, as make writes it; none when the message has one paragraph or its last one holds anything else. Git reads
     that block alike (`git interpret-trailers --parse`, `%(trailers)`); a trailer-shaped line anywhere else in the
-    message is prose to both. Git may also read a last paragraph that mixes prose with trailers, when one of them is a
-    trailer git itself writes, such as `Signed-off-by:`: here such a paragraph holds no trailer, so a batch whose
-    trailers it holds is no batch, and verify refuses it."""
-    lines = message.rstrip().split("\n")
-    blank = max((number for number, line in enumerate(lines) if not line.strip()), default=None)
-    block = [line.rstrip() for line in lines[blank + 1:]] if blank is not None else []
+    message is prose to both. Lines and white space are git's, byte for byte: a line ends at a line feed only, and a
+    blank line holds only GIT_SPACE, so a line of U+00A0 or U+3000 is text, which joins the paragraphs around it. Git
+    may also read a last paragraph that mixes prose with trailers, when one of them is a trailer git itself writes,
+    such as `Signed-off-by:`: here such a paragraph holds no trailer, so a batch whose trailers it holds is no batch,
+    and verify refuses it. Pure, and so free of the runner's `trailer.*` and `core.commentChar` settings, which git's
+    own parser follows."""
+    lines = message.rstrip(GIT_SPACE).split("\n")
+    blank = max((number for number, line in enumerate(lines) if not line.strip(GIT_SPACE)), default=None)
+    block = [line.rstrip(GIT_SPACE) for line in lines[blank + 1:]] if blank is not None else []
     return block if block and all(TRAILER_LINE.fullmatch(line) for line in block) else []
 
 
@@ -377,7 +383,7 @@ def batch_of(commit: str, head: str) -> tuple[str, str] | None:
     if len(parents) != 1 or not found or parents[0] != found[THROUGH_TRAILER]:
         return None
     base, through = found[BASE_TRAILER], found[THROUGH_TRAILER]
-    if message.splitlines()[0] != f"{SUBJECT}{through[:12]}":
+    if message.split("\n", 1)[0] != f"{SUBJECT}{through[:12]}":
         return None
     if base not in mainline(head) or through not in mainline(head) or not is_ancestor(base, through):
         return None
@@ -1251,15 +1257,15 @@ class Release:
 def parse_release(value: str) -> Release:
     """The release that *value* writes, as --release and the `Graph-sync-release:` trailer write it; ValueError when it
     writes none, names a declaration twice, or releases the declaration it names as the one that states the page."""
-    match = RELEASE.fullmatch(value.strip())
+    match = RELEASE.fullmatch(value.strip(GIT_SPACE))
     if match is None:
-        raise ValueError(f"`{value.strip()}` is not a release: write `af_<24 hexadecimal digits>@<pull request>:"
+        raise ValueError(f"`{value.strip(GIT_SPACE)}` is not a release: write `af_<24 hexadecimal digits>@<pull request>:"
                          "<the declaration that states the page>=<declaration>[,<declaration>...]`")
     stating, names = match.group(3), tuple(match.group(4).split(","))
     if len(set(names)) != len(names):
-        raise ValueError(f"`{value.strip()}` names a declaration twice")
+        raise ValueError(f"`{value.strip(GIT_SPACE)}` names a declaration twice")
     if stating in names:
-        raise ValueError(f"`{value.strip()}` releases `{stating}`, the declaration it names as the one that states the "
+        raise ValueError(f"`{value.strip(GIT_SPACE)}` releases `{stating}`, the declaration it names as the one that states the "
                          "page: that one stays withheld, for the split pull request to link the page to")
     return Release(match.group(1), int(match.group(2)), stating, names)
 
@@ -1311,10 +1317,10 @@ def held_trailers(message: str) -> list[str]:
     for line in trailer_lines(message):
         key, colon, value = line.partition(":")
         if colon and key == HELD_TRAILER:
-            if not ARTICLE_ID.fullmatch(value.strip()):
-                raise BatchError(f"the batch's {HELD_TRAILER} trailer cannot be read: `{value.strip()[:80]}` is no "
+            if not ARTICLE_ID.fullmatch(value.strip(GIT_SPACE)):
+                raise BatchError(f"the batch's {HELD_TRAILER} trailer cannot be read: `{value.strip(GIT_SPACE)[:80]}` is no "
                                  "article id")
-            found.append(value.strip())
+            found.append(value.strip(GIT_SPACE))
     return found
 
 
