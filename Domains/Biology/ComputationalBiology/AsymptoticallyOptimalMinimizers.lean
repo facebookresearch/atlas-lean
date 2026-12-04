@@ -23,8 +23,8 @@ least size of a universal set.
 The single theorem `universalSets_minimizerDensity` states:
 
 * every density `d` of a local scheme satisfies `1 / w ≤ d ≤ 1`;
-* a minimizers scheme compatible with a universal set `U` has a density `d ≤ |U| / σ ^ k`
-  (Lemma 1 of the source);
+* a minimizers scheme compatible with a universal set `U`, stated as the base mod-minimizer
+  `modMinimizer (t := k)`, has a density `d ≤ |U| / σ ^ k` (Lemma 1 of the source);
 * `β_w(D_{k,σ}) ≥ σ ^ k / w` (Proposition 1 of the source);
 * there are universal sets `U_k` with `|U_k| / σ ^ k → 1 / w`, and injective orders compatible with
   them whose minimizers schemes have densities tending to `1 / w` (Theorem 1 of the source, stated
@@ -51,11 +51,11 @@ size `σ ≥ 2` and a window size `w ≥ 1`:
 1. for every word length `k`, every local scheme `f` on windows of `w + k - 1` characters and every
    density `d` of `f`, `1 / w ≤ d ≤ 1`;
 2. for every `k`, every universal set `U` of `k`-mers and every order `ord` compatible with `U`, the
-   minimizers scheme of `ord` has a density `d` with `d ≤ |U| / σ ^ k`;
+   minimizers scheme `modMinimizer (t := k) hw ord` has a density `d` with `d ≤ |U| / σ ^ k`;
 3. for every `k`, `β_w(D_{k,σ}) ≥ σ ^ k / w`;
 4. there are universal sets `U_k`, injective orders `ord_k` on `k`-mers compatible with `U_k`, and
-   densities `d_k` of the minimizers schemes of `ord_k` with `|U_k| / σ ^ k → 1 / w` and
-   `d_k → 1 / w` as `k → ∞`.
+   densities `d_k` of the minimizers schemes `modMinimizer (t := k) hw ord_k` with
+   `|U_k| / σ ^ k → 1 / w` and `d_k → 1 / w` as `k → ∞`.
 
 Source: G. Marçais, D. DeBlasio, C. Kingsford, "Asymptotically optimal minimizers schemes",
 *Bioinformatics* 34(13) (2018) i13–i22, Section 2.1.3 (trivial bounds), Lemma 1 (Sections 2.2.1
@@ -67,11 +67,13 @@ public theorem universalSets_minimizerDensity [Fintype α] (hσ : 2 ≤ Fintype.
       1 / (w : ℝ) ≤ d ∧ d ≤ 1) ∧
     (∀ (k : ℕ) (U : Finset (Fin k → α)) (ord : (Fin k → α) → ℝ), IsUniversalSet w U →
       IsCompatible U ord →
-        ∃ d, HasDensity (minimizerScheme hw ord) d ∧ d ≤ U.card / (Fintype.card α : ℝ) ^ k) ∧
+        ∃ d, HasDensity (modMinimizer (k := k) hw ord) d ∧
+          d ≤ U.card / (Fintype.card α : ℝ) ^ k) ∧
     (∀ k : ℕ, (Fintype.card α : ℝ) ^ k / w ≤ minUniversalSize α w k) ∧
     ∃ (U : ∀ k, Finset (Fin k → α)) (ord : ∀ k, (Fin k → α) → ℝ) (d : ℕ → ℝ),
       (∀ k, IsUniversalSet w (U k)) ∧ (∀ k, Function.Injective (ord k)) ∧
-      (∀ k, IsCompatible (U k) (ord k)) ∧ (∀ k, HasDensity (minimizerScheme hw (ord k)) (d k)) ∧
+      (∀ k, IsCompatible (U k) (ord k)) ∧
+      (∀ k, HasDensity (modMinimizer (k := k) hw (ord k)) (d k)) ∧
       Tendsto (fun k => ((U k).card : ℝ) / (Fintype.card α : ℝ) ^ k) atTop (𝓝 (1 / w)) ∧
       Tendsto d atTop (𝓝 (1 / w)) := by
   have : Nonempty α := Fintype.card_pos_iff.mp (by omega)
