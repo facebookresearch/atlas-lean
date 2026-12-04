@@ -405,8 +405,10 @@ against `scripts/taxonomy.json` as the worktree has it:
 1. An existing folder: the page goes there.
 2. A field or subfield of the taxonomy: the page goes in its folder, made if
    the wiki lacks it.
-3. The folder of a topic that a placement defines, `<to>/<slugify(title)>` with
-   `generate_wiki.slugify`: if a part of the `<to>` folder holds that folder,
+3. The folder of a topic that a placement defines, `<to>/<folder>` when a
+   placement of the topic names one with its `folder` key, else
+   `<to>/<slugify(title)>` with `generate_wiki.slugify`: if a part of the `<to>`
+   folder holds that folder,
    the page goes there; if the `<to>` folder, or one of its parts, holds a page
    at that path (a topic written as one page), the page goes beside it.
    Otherwise `<to>` must be a field or subfield of the taxonomy, or the row is
