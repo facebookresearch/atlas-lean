@@ -89,23 +89,23 @@ private def matchingCoordinate {n m : ℕ} {A : C}
   d ≫ matchingπ ((cofree n).obj A) m (imageMatchingIndex θ hθ) ≫
     projection n A (imageMatchingIndex θ hθ).obj.right (factorThruImage θ).op
 
+/-- For a matching index `a : matchingIndex m` and any `r : ⦋n⦌ ⟶ a.obj.right.unop`, the
+composite `r ≫ a.obj.hom.unop : ⦋n⦌ ⟶ ⦋m⦌` is not epi, since it factors through the proper
+face `a.obj.hom.unop` of `⦋m⦌`. -/
+private theorem not_epi_comp_matchingIndex {n m : ℕ} (a : matchingIndex m)
+    (r : ⦋n⦌ ⟶ a.obj.right.unop) : ¬ Epi (r ≫ a.obj.hom.unop) := by
+  intro he
+  let _ : Epi a.obj.hom.unop := epi_of_epi r a.obj.hom.unop
+  exact (Nat.not_le_of_lt a.property.2) (SimplexCategory.len_le_of_epi a.obj.hom.unop)
+
 private theorem matchingCoordinate_factor {n m : ℕ} {A : C}
     (b : C) (d : b ⟶ matchingObject ((cofree (C := C) n).obj A) m)
     (a : matchingIndex m) (r : ⦋n⦌ ⟶ a.obj.right.unop) :
-    matchingCoordinate b d (r ≫ a.obj.hom.unop) (by
-      intro he
-      let _ : Epi (r ≫ a.obj.hom.unop) := he
-      let _ : Epi a.obj.hom.unop := epi_of_epi r a.obj.hom.unop
-      have hl := SimplexCategory.len_le_of_epi a.obj.hom.unop
-      exact (Nat.not_le_of_lt a.property.2) hl) =
+    matchingCoordinate b d (r ≫ a.obj.hom.unop) (not_epi_comp_matchingIndex a r) =
         d ≫ matchingπ ((cofree n).obj A) m a ≫
           projection n A (a.obj.right) r.op := by
   let θ := r ≫ a.obj.hom.unop
-  have hθ : ¬ Epi θ := by
-    intro he
-    let _ : Epi θ := he
-    let _ : Epi a.obj.hom.unop := epi_of_epi r a.obj.hom.unop
-    exact (Nat.not_le_of_lt a.property.2) (SimplexCategory.len_le_of_epi a.obj.hom.unop)
+  have hθ : ¬ Epi θ := not_epi_comp_matchingIndex a r
   let g := imageToFactor θ hθ a r rfl
   have hd := congrArg (fun f => d ≫ f) (limit.w (matchingDiagram ((cofree n).obj A) m) g)
   have hr : factorThruImage θ ≫ g.hom.right.unop = r := image.fac_lift _
@@ -120,6 +120,19 @@ private theorem matchingCoordinate_factor {n m : ℕ} {A : C}
     exact hr
   rw [hro] at hπ
   exact hπ.symm
+
+/-- For an object `A` of a category `C` with finite limits and a non-epi `θ : ⦋n⦌ ⟶ ⦋m⦌`,
+the coordinate of the cofree matching map at the image matching index of `θ` and the
+corestriction `factorThruImage θ` is the projection at `θ`. -/
+private theorem cofree_matching_projection_image {n m : ℕ} (A : C) (θ : ⦋n⦌ ⟶ ⦋m⦌)
+    (hθ : ¬ Epi θ) :
+    matchingMap ((cofree n).obj A) m ≫ matchingπ ((cofree n).obj A) m (imageMatchingIndex θ hθ) ≫
+      projection n A (imageMatchingIndex θ hθ).obj.right (factorThruImage θ).op =
+        projection n A (op ⦋m⦌) θ.op := by
+  have hf : (image.ι θ).op ≫ (factorThruImage θ).op = θ.op :=
+    Quiver.Hom.unop_inj (image.fac θ)
+  exact (cofree_matching_projection n m A (imageMatchingIndex θ hθ) (factorThruImage θ).op).trans
+    (congrArg (projection n A (op ⦋m⦌)) hf)
 
 variable [ModelCategory C]
 
@@ -172,25 +185,8 @@ theorem cofreeMap_reedy_trivialFibration {A B : C} (p : A ⟶ B)
       have hπ := congrArg
         (fun t => t ≫ matchingπ ((cofree n).obj A) m (imageMatchingIndex θ.unop hθ) ≫
           projection n A (imageMatchingIndex θ.unop hθ).obj.right (factorThruImage θ.unop).op) hb
-      have he := cofree_matching_projection n m A (imageMatchingIndex θ.unop hθ)
-        (factorThruImage θ.unop).op
-      have hf : (image.ι θ.unop).op ≫ (factorThruImage θ.unop).op = θ := by
-        apply Quiver.Hom.unop_inj
-        exact image.fac θ.unop
-      have he' : top ≫ matchingMap ((cofree n).obj A) m ≫
-          matchingπ ((cofree n).obj A) m (imageMatchingIndex θ.unop hθ) ≫
-            projection n A (imageMatchingIndex θ.unop hθ).obj.right (factorThruImage θ.unop).op =
-              top ≫ projection n A (op ⦋m⦌) θ := by
-        exact congrArg (fun f => top ≫ f)
-          (he.trans (congrArg (projection n A (op ⦋m⦌)) hf))
-      have hπ' : top ≫ projection n A (op ⦋m⦌) θ = i ≫ matchingCoordinate V b1 θ.unop hθ := by
-        have hnorm : top ≫ matchingMap ((cofree n).obj A) m ≫
-            matchingπ ((cofree n).obj A) m (imageMatchingIndex θ.unop hθ) ≫
-              projection n A (imageMatchingIndex θ.unop hθ).obj.right (factorThruImage θ.unop).op =
-                i ≫ matchingCoordinate V b1 θ.unop hθ := by
-          simpa only [Category.assoc, matchingCoordinate, b1] using hπ
-        exact he'.symm.trans hnorm
-      exact hπ'.symm
+      have he := congrArg (fun t => top ≫ t) (cofree_matching_projection_image A θ.unop hθ)
+      simpa only [Category.assoc, matchingCoordinate, b1, he, Quiver.Hom.op_unop] using hπ.symm
   · apply pullback.hom_ext
     · apply projection_hom_ext n B (op ⦋m⦌)
       intro θ
@@ -223,15 +219,11 @@ theorem cofreeMap_reedy_trivialFibration {A B : C} (p : A ⟶ B)
           (f := matchingMap Y m) (g := (matchingObjectFunctor m).map f))
         let a := imageMatchingIndex θ.unop hθ
         let r := (factorThruImage θ.unop).op
-        have he := cofree_matching_projection n m B a r
-        have hf : a.obj.hom ≫ r = θ := by
-          apply Quiver.Hom.unop_inj
-          exact image.fac θ.unop
         have hπ := congrArg
           (fun t => t ≫ matchingπ ((cofree n).obj B) m a ≫ projection n B a.obj.right r) hb
         have hL : b0 ≫ matchingMap ((cofree n).obj B) m ≫ matchingπ ((cofree n).obj B) m a ≫
             projection n B a.obj.right r = b0 ≫ projection n B (op ⦋m⦌) θ :=
-          congrArg (fun t => b0 ≫ t) (he.trans (congrArg (projection n B (op ⦋m⦌)) hf))
+          congrArg (fun t => b0 ≫ t) (cofree_matching_projection_image B θ.unop hθ)
         have hR : b1 ≫ (matchingObjectFunctor m).map f ≫ matchingπ ((cofree n).obj B) m a ≫
             projection n B a.obj.right r = matchingCoordinate V b1 θ.unop hθ ≫ p := by
           have hm' := matchingObjectFunctor_map_π m f a
@@ -269,14 +261,8 @@ theorem cofreeMap_reedy_trivialFibration {A B : C} (p : A ⟶ B)
           simpa only [Category.assoc] using he
         exact he'.trans (hm'.trans (lift_projection (a.obj.hom ≫ r)))
       apply hleft.trans
-      have hn : ¬ Epi (r.unop ≫ a.obj.hom.unop) := by
-        intro h
-        let _ : Epi (r.unop ≫ a.obj.hom.unop) := h
-        let _ : Epi a.obj.hom.unop := epi_of_epi r.unop a.obj.hom.unop
-        exact (Nat.not_le_of_lt a.property.2) (SimplexCategory.len_le_of_epi a.obj.hom.unop)
       dsimp only [coordinate]
-      have hn' : ¬ Epi (a.obj.hom ≫ r).unop := by
-        simpa only [unop_comp] using hn
+      have hn' : ¬ Epi (a.obj.hom ≫ r).unop := not_epi_comp_matchingIndex a r.unop
       rw [dite_eq_right hn']
       have hfac : matchingCoordinate V b1 (a.obj.hom ≫ r).unop hn' =
           b1 ≫ matchingπ ((cofree n).obj A) m a ≫ projection n A a.obj.right r := by
