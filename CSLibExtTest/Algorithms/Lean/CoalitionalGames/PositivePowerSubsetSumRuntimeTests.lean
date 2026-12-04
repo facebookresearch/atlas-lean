@@ -53,7 +53,8 @@ private def runAll : IO Unit := do
   -- The reduced PARTITION instances [4; 3, 1, 1, 1, 1] and [5; 3, 3, 2, 1], last voter.
   check "mm-3111" [3, 1, 1, 1, 1] 4 4 true 73
   check "mm-332" [3, 3, 2, 1] 5 3 false 40
-  -- Powers of two: exponential in the bit length, k = 6.
+  -- Powers-of-two family, k = 6: checks the numeric inequality 2 ^ 6 - 1 ≤ events for this
+  -- implementation, not an asymptotic rate.
   let w := 1 :: powersOfTwo 6
   if h : 0 < w.length then
     let r := positivePower w (2 ^ 6) ⟨0, h⟩
@@ -89,6 +90,19 @@ private def runAll : IO Unit := do
       throw (IO.userError "boundary: counter charge not above the 2q charge")
     IO.println s!"boundary: positive={r.ret}, events={r.time}, bitCharge={c}"
 
+private def runBoundaries : IO Unit := do
+  -- Out-of-range removal returns the junk value (0, w) after w.length steps.
+  let r := removeAt [7] 1
+  unless r.ret == (0, [7]) && r.time == 1 do
+    throw (IO.userError s!"removeAt out of range: got {r.ret}, {r.time}")
+  -- The degenerate quota 0 answers true, although [0, 0) holds no sum.
+  let v : List ℕ := [7]
+  if h : 0 < v.length then
+    let p := positivePower v 0 ⟨0, h⟩
+    unless p.ret == true do throw (IO.userError "quota 0: expected true")
+    IO.println s!"boundaries: removeAt [7] 1 = {r.ret}, quota 0 answer = {p.ret}"
+
 #eval runAll
+#eval runBoundaries
 
 end Cslib.Algorithms.Lean.CoalitionalGames.PositivePowerSubsetSumRuntimeTests
