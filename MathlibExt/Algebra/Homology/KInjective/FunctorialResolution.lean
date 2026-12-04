@@ -144,7 +144,7 @@ theorem quasiIso_colimMap
     [HasExactColimitsOfShape J C]
     (A B : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) (α : A ⟶ B)
     (hα : ∀ j, QuasiIso (α.app j)) : QuasiIso (colim.map α) := by
-  rw [HomologicalComplex.quasiIso_iff]
+  rw [quasiIso_iff]
   intro n
   rw [HomologicalComplex.quasiIsoAt_iff_isIso_homologyMap]
   let H := HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n
