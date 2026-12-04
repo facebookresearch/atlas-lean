@@ -21,8 +21,8 @@ import Mathlib.Tactic.Linarith
 
 /-! # Myerson's optimal single-item auction: the regular case
 
-There are `n` bidders with independent private values; bidder `i`'s value has a continuous
-positive density `f i` on `[0, h i]`, `h i > 0`, normalized to mass one, and the virtual value
+There are `n` bidders with independent private values; bidder `i`'s value has a continuous,
+strictly positive density `f i` on `[0, h i]`, `h i > 0`, of mass one, and the virtual value
 `φᵢ(t) = t - (1 - Fᵢ(t)) / fᵢ(t)` (`SingleParameter.virtualValue`) is nondecreasing on
 `[0, h i]` (regularity). The seller's value is `0`. This is Myerson's model with supports
 `[aᵢ, bᵢ]` specialized to the lower endpoint `aᵢ = 0`: Myerson's payment integrates the
@@ -34,20 +34,24 @@ A *score auction* (`scoreAlloc`, `scorePay`) gives the item to the bidder whose 
 `σ i (b i)` is positive and maximal, breaking ties between equal scores by the least index (a
 rule that depends on the scores only, never on the raw own report); if no score is positive
 the item is withheld. The winner pays Myerson's payment
-`b i * xᵢ(b) - ∫₀^{b i} xᵢ(z, b₋ᵢ) dz` (`myersonPayment`). For measurable nondecreasing scores
-we prove feasibility at every profile, measurability of the allocation and payments,
-integrability of the payments jointly and in every legal own-report slice, DSIC, ex-post IR
-and normalization as a `QuasilinearMechanism`, Bayesian incentive compatibility and interim
-IR, hence admissibility (`isFeasibleBICIR_scoreAuction`).
+`b i * xᵢ(b) - ∫₀^{b i} xᵢ(z, b₋ᵢ) dz` (`myersonPayment`). For every score function the
+allocation is feasible at every profile, and the auction is ex-post individually rational and
+normalized on nonnegative reports; for nondecreasing scores it is DSIC on nonnegative values and
+reports. For measurable, nondecreasing scores and the product law above, we prove measurability
+of the allocation and payments, integrability of the payments jointly and at every legal fixed
+own report in `[0, h i]`, Bayesian incentive compatibility and interim individual rationality,
+hence membership in the benchmark class `IsFeasibleBICIR` (`isFeasibleBICIR_scoreAuction`).
 
 The *virtual-score auction* `optimalAlloc`/`optimalPay` uses the scores
-`score i z = φᵢ(clamp z)`, Myerson's virtual value of the report clamped to the support. It is
-optimal (Myerson 1981, §§4–5; Roughgarden, CS364A Lecture 5, §3, proves optimality among
-DSIC auctions): no feasible Bayesian incentive-compatible interim individually rational
-mechanism with integrable payments under the same product law earns more expected revenue
-(`integral_sum_pay_le_optimal`, `isGreatest_optimalRevenue`). The proof reduces both
-mechanisms to expected virtual surplus
-with the revenue identity (4.12) `SingleParameter.integral_sum_payment_eq`
+`score i z = φᵢ(clamp z)`, Myerson's virtual value of the report clamped to the support. Under
+the product law above and regularity it is optimal (Myerson 1981, §§4–5; Roughgarden, CS364A
+Lecture 5, §3, proves optimality among DSIC auctions): no mechanism in `IsFeasibleBICIR` earns
+more expected revenue (`integral_sum_pay_le_optimal`), and the auction attains the greatest
+revenue in that class (`isGreatest_optimalRevenue`). `IsFeasibleBICIR` asks for a measurable
+allocation that is feasible at every profile, payments integrable jointly and at every legal
+fixed own report in `[0, h i]`, Bayesian incentive compatibility on `[0, h i]` and interim
+individual rationality, all under the same product law. The proof reduces both mechanisms to
+expected virtual surplus with the revenue identity (4.12) `SingleParameter.integral_sum_payment_eq`
 (`integral_sum_scorePay_eq`) and maximizes virtual surplus pointwise over the feasible set
 (`sum_mul_le_sum_mul_scoreWinAlloc`, `integral_sum_pay_le_scorePay`).
 
@@ -140,7 +144,8 @@ theorem scoreWinAlloc_mem_feasibleSet {n : ℕ} (s : Fin n → ℝ) :
     rw [Finset.sum_eq_zero fun j _ => scoreWinAlloc_of_not_isScoreWinner (hw j)]
     exact zero_le_one
 
-/-- The score-based allocation attains `max 0 (maxⱼ sⱼ)`: it dominates every score and `0`. -/
+/-- The surplus `∑ⱼ sⱼ xⱼ` of the score-based allocation is nonnegative and at least every
+score `sₖ`. -/
 theorem le_sum_mul_scoreWinAlloc {n : ℕ} (s : Fin n → ℝ) :
     0 ≤ ∑ j, s j * scoreWinAlloc s j ∧ ∀ k, s k ≤ ∑ j, s j * scoreWinAlloc s j := by
   by_cases hpos : ∃ j, 0 < s j
@@ -171,8 +176,9 @@ theorem sum_mul_le_sum_mul_scoreWinAlloc {n : ℕ} (s q : Fin n → ℝ) (hq : q
     _ = M * ∑ j, q j := (Finset.mul_sum _ _ _).symm
     _ ≤ M := mul_le_of_le_one_right hM0 hq.2
 
-/-- The score-based allocation maximizes the virtual surplus `dotProduct s` over the feasible
-set, so it is a selection `opt` in the sense of `monotone_allocation_of_monotone_virtualValue`. -/
+/-- The score-based allocation maximizes the score-weighted surplus `dotProduct s` over the
+feasible set, so it is a selection `opt` in the sense of
+`monotone_allocation_of_monotone_virtualValue`. -/
 theorem isMaxOn_scoreWinAlloc {n : ℕ} (s : Fin n → ℝ) :
     IsMaxOn (dotProduct s) (feasibleSet (Fin n)) (scoreWinAlloc s) :=
   isMaxOn_iff.2 fun q hq => sum_mul_le_sum_mul_scoreWinAlloc s q hq
@@ -202,7 +208,8 @@ theorem scoreWinAlloc_update_mono {n : ℕ} (s : Fin n → ℝ) (i : Fin n) {σ 
 
 /-! ### Clamping and virtual scores -/
 
-/-- Clamp a report to `[0, h]`. -/
+/-- Clamp a report to `[0, h]`: `max 0 (min h z)`, which lies in `[0, h]` when `0 ≤ h`
+(`clampValue_mem`). -/
 def clampValue (h z : ℝ) : ℝ := max 0 (min h z)
 
 theorem clampValue_mem {h : ℝ} (hh : 0 ≤ h) (z : ℝ) : clampValue h z ∈ Icc 0 h :=
@@ -223,7 +230,8 @@ noncomputable def score {n : ℕ} (f : Fin n → ℝ → ℝ) (h : Fin n → ℝ
     (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) (i : Fin n) (z : ℝ) : ℝ :=
   virtualValue (f i) 0 (h i) (hf1 i) (clampValue (h i) z)
 
-/-- The virtual value is continuous on the support. -/
+/-- For a density that is continuous and strictly positive on `[a, b]`, `a < b`, with mass one,
+the virtual value is continuous on `[a, b]`. -/
 private theorem continuousOn_virtualValue {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     (hfc : ContinuousOn f (Icc a b)) (hfpos : ∀ t ∈ Icc a b, 0 < f t)
     (hf1 : ∫ t in a..b, f t = 1) :
@@ -261,7 +269,9 @@ theorem monotone_score (hh : ∀ i, 0 < h i)
     Monotone (score f h hf1 i) := fun _ _ hzz =>
   hreg i (clampValue_mem (hh i).le _) (clampValue_mem (hh i).le _) (monotone_clampValue _ hzz)
 
-/-- The scores are bounded. -/
+/-- **Bounded scores.** If bidder `i`'s value density is continuous and strictly positive on
+`[0, h i]`, `h i > 0`, with mass one, its virtual score is bounded over all real reports (a
+report is clamped to the support before its virtual value is taken). -/
 theorem exists_abs_score_le (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) (i : Fin n) :
     ∃ C, ∀ z, |score f h hf1 i z| ≤ C := by
@@ -308,19 +318,12 @@ theorem scoreAlloc_congr {t t' : Fin n → ℝ} (h : ∀ j, σ j (t j) = σ j (t
   unfold scoreAlloc
   rw [show (fun j => σ j (t j)) = fun j => σ j (t' j) from funext h]
 
-theorem scores_update (t : Fin n → ℝ) (i : Fin n) (z : ℝ) :
-    (fun j => σ j (update t i z j)) = update (fun j => σ j (t j)) i (σ i z) := by
-  funext j
-  by_cases hj : j = i
-  · subst hj; simp only [update_self]
-  · simp only [update_of_ne hj]
-
 /-- **Monotone own-report allocation** for nondecreasing scores, over all real reports. -/
 theorem monotone_scoreAlloc_update (hσm : ∀ j, Monotone (σ j)) (t : Fin n → ℝ) (i : Fin n) :
     Monotone fun z => scoreAlloc σ (update t i z) i := by
   intro z z' hzz
   simp only [scoreAlloc]
-  rw [scores_update, scores_update]
+  rw [funext (Function.apply_update σ t i z), funext (Function.apply_update σ t i z')]
   exact scoreWinAlloc_update_mono _ i (hσm i hzz)
 
 theorem measurable_scoreAlloc (hσ : ∀ j, Measurable (σ j)) (i : Fin n) :
@@ -366,7 +369,9 @@ theorem score_utility_nonneg (t : Fin n → ℝ) (i : Fin n) {v : ℝ} (hv : 0 �
   rw [score_utility_eq]
   exact intervalIntegral.integral_nonneg hv fun y _ => (scoreAlloc_mem_Icc _ _).1
 
-/-- **Ex-post dominant-strategy incentive compatibility** over all nonnegative reports. -/
+/-- **Ex-post dominant-strategy incentive compatibility** for nondecreasing scores: with the
+other reports fixed, a bidder of nonnegative value `v` gains nothing by reporting any other
+nonnegative bid `b'`. -/
 theorem score_dsic (hσm : ∀ j, Monotone (σ j)) (t : Fin n → ℝ) (i : Fin n) {v b' : ℝ}
     (hv : 0 ≤ v) (hb' : 0 ≤ b') :
     v * scoreAlloc σ (update t i b') i - scorePay σ (update t i b') i ≤
@@ -390,7 +395,8 @@ theorem scoreMechanism_isIndividuallyRational : (scoreMechanism σ).IsIndividual
 theorem scoreMechanism_isNormalized : (scoreMechanism σ).IsNormalized :=
   fun i b _ => scorePay_update_zero b i
 
-/-- A parametric integral over a measurably moving interval is measurable. -/
+/-- For jointly measurable `F` and measurable endpoints `lo, hi`, the integral of `F (x, z)`
+over `(lo x, hi x]` is measurable in `x`. -/
 theorem measurable_setIntegral_Ioc {α : Type*} [MeasurableSpace α] {F : α × ℝ → ℝ}
     (hF : Measurable F) {lo hi : α → ℝ} (hlo : Measurable lo) (hhi : Measurable hi) :
     Measurable fun x => ∫ z in Ioc (lo x) (hi x), F (x, z) := by
@@ -444,11 +450,8 @@ theorem abs_scorePay_le (t : Fin n → ℝ) (i : Fin n) : |scorePay σ t i| ≤ 
   obtain ⟨b1, b2⟩ := abs_le.1 h2
   exact abs_le.2 ⟨by linarith, by linarith⟩
 
-theorem measurable_update_const (i : Fin n) (s : ℝ) :
-    Measurable fun t : Fin n → ℝ => update t i s :=
-  measurable_update'.comp (measurable_id.prodMk measurable_const)
-
-/-- The lowest type gets zero interim utility, under every law. -/
+/-- Type zero gets zero interim utility, for any measure `μ` on profiles (a report of `0` pays
+`0`). -/
 theorem score_truthfulUtility_zero (μ : Measure (Fin n → ℝ)) (i : Fin n) :
     truthfulUtility (interimAlloc μ (scoreAlloc σ) i) (interimPayment μ (scorePay σ) i) 0 = 0 := by
   unfold truthfulUtility interimPayment
@@ -463,15 +466,17 @@ section Law
 variable {n : ℕ} {f : Fin n → ℝ → ℝ} {h : Fin n → ℝ}
 
 variable (f h) in
-/-- The bidders' value laws are probability measures. -/
-theorem isProbabilityMeasure_valueLaw_zero (hh : ∀ i, 0 < h i)
+/- The bidders' value laws are probability measures (`isProbabilityMeasure_valueLaw` at each
+bidder). -/
+private theorem isProbabilityMeasure_valueLaw_zero (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) (j : Fin n) :
     IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) :=
   isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1 j)
 
-/-- Almost every profile lies in the support box. -/
+/-- Under the product of value laws with continuous, strictly positive densities of mass one
+on `[0, h i]`, `h i > 0`, the `i`-th coordinate lies in `[0, h i]` almost surely. -/
 theorem ae_mem_Icc (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) (i : Fin n) :
@@ -492,7 +497,9 @@ theorem ae_mem_Icc (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0
 
 variable {σ : Fin n → ℝ → ℝ}
 
-/-- **Integrable payments.** -/
+/-- **Integrable payments.** For measurable scores, the payments of the score auction are
+integrable under the product of value laws with continuous, strictly positive densities of mass
+one on `[0, h i]`, `h i > 0`. -/
 theorem integrable_scorePay (hσ : ∀ j, Measurable (σ j)) (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -506,7 +513,10 @@ theorem integrable_scorePay (hσ : ∀ j, Measurable (σ j)) (hh : ∀ i, 0 < h 
   have h2 : |t i| ≤ h i := abs_le.2 ⟨by linarith [ht.1, (hh i).le], ht.2⟩
   linarith
 
-/-- **Integrable payments in every own-report slice.** -/
+/-- **Integrable payments in every own-report slice.** For measurable scores and every fixed
+real own report `s`, the payment of bidder `i` is integrable in the other reports under the
+product of value laws with continuous, strictly positive densities of mass one on `[0, h i]`,
+`h i > 0`. -/
 theorem integrable_scorePay_update (hσ : ∀ j, Measurable (σ j)) (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -514,12 +524,16 @@ theorem integrable_scorePay_update (hσ : ∀ j, Measurable (σ j)) (hh : ∀ i,
     Integrable (fun t => scorePay σ (update t i s) i) (Measure.pi (valueLaw f (fun _ => 0) h)) := by
   have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
   refine Integrable.of_bound
-    ((measurable_scorePay hσ i).comp (measurable_update_const i s)).aestronglyMeasurable
+    ((measurable_scorePay hσ i).comp
+      (measurable_update_left (X := fun _ : Fin n => ℝ) (a := i) (x := s))).aestronglyMeasurable
     (2 * |s|) (ae_of_all _ fun t => ?_)
   rw [Real.norm_eq_abs]
   have := abs_scorePay_le (σ := σ) (update t i s) i
   rwa [update_self] at this
 
+/-- For measurable scores and every fixed real own report `s`, the allocation of bidder `i`
+is integrable in the other reports under the product of value laws with continuous, strictly
+positive densities of mass one on `[0, h i]`, `h i > 0`. -/
 theorem integrable_scoreAlloc_update (hσ : ∀ j, Measurable (σ j)) (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -528,13 +542,16 @@ theorem integrable_scoreAlloc_update (hσ : ∀ j, Measurable (σ j)) (hh : ∀ 
       (Measure.pi (valueLaw f (fun _ => 0) h)) := by
   have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
   refine Integrable.of_bound
-    ((measurable_scoreAlloc hσ i).comp (measurable_update_const i s)).aestronglyMeasurable 1
+    ((measurable_scoreAlloc hσ i).comp
+      (measurable_update_left (X := fun _ : Fin n => ℝ) (a := i) (x := s))).aestronglyMeasurable 1
     (ae_of_all _ fun t => ?_)
   have hz := scoreAlloc_mem_Icc (σ := σ) (update t i s) i
   rw [Real.norm_eq_abs]
   exact abs_le.2 ⟨by linarith [hz.1], hz.2⟩
 
-/-- **Bayesian incentive compatibility** of a score auction on `[0, h i]`. -/
+/-- **Bayesian incentive compatibility** of a score auction with measurable, nondecreasing
+scores, on `[0, h i]`, under the product of value laws with continuous, strictly positive
+densities of mass one on `[0, h i]`, `h i > 0`. -/
 theorem score_bic (hσ : ∀ j, Measurable (σ j)) (hσm : ∀ j, Monotone (σ j))
     (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -556,7 +573,9 @@ theorem score_bic (hσ : ∀ j, Measurable (σ j)) (hσm : ∀ j, Monotone (σ j
     integral_const_mul, integral_const_mul] at key
   exact key
 
-/-- **Interim individual rationality** of a score auction. -/
+/-- **Interim individual rationality** of a score auction with measurable scores: every
+nonnegative truthful type gets nonnegative interim utility under the product of value laws with
+continuous, strictly positive densities of mass one on `[0, h i]`, `h i > 0`. -/
 theorem score_interimIR (hσ : ∀ j, Measurable (σ j)) (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -579,7 +598,8 @@ integrable payments** under the product of the bidders' value laws on `[0, h i]`
 measurable allocation rule `p`, feasible for a single item at every profile; a payment rule
 `x`, integrable jointly and in every legal own-report slice; Bayesian incentive compatibility
 of the interim rules on `[0, h i]` against truthful opponents; and nonnegative interim
-utility for every type in `[0, h i]`. -/
+utility for every type in `[0, h i]`. The predicate constrains only the mechanism `(p, x)`;
+the density assumptions on `f` and `h` are separate hypotheses of the theorems that use it. -/
 structure IsFeasibleBICIR (p x : (Fin n → ℝ) → Fin n → ℝ) : Prop where
   measurable_alloc : ∀ i, Measurable fun t => p t i
   alloc_mem : ∀ t, p t ∈ feasibleSet (Fin n)
@@ -593,8 +613,9 @@ structure IsFeasibleBICIR (p x : (Fin n → ℝ) → Fin n → ℝ) : Prop where
     (interimAlloc (Measure.pi (valueLaw f (fun _ => 0) h)) p i)
     (interimPayment (Measure.pi (valueLaw f (fun _ => 0) h)) x i) s
 
-/-- **Admissibility of score auctions**: every score auction with measurable nondecreasing
-scores belongs to the benchmark class. -/
+/-- **Admissibility of score auctions.** Under independent values with continuous, strictly
+positive densities of mass one on `[0, h i]`, `h i > 0`, every score auction with measurable,
+nondecreasing scores belongs to the benchmark class `IsFeasibleBICIR`. -/
 theorem isFeasibleBICIR_scoreAuction (hσ : ∀ j, Measurable (σ j))
     (hσm : ∀ j, Monotone (σ j)) (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
@@ -608,7 +629,9 @@ theorem isFeasibleBICIR_scoreAuction (hσ : ∀ j, Measurable (σ j))
   bic := score_bic hσ hσm hh hfc hfpos hf1
   interimIR i _ hs := score_interimIR hσ hh hfc hfpos hf1 i hs.1
 
-/-- Virtual surplus of a measurable allocation rule with values in `[0, 1]` is integrable. -/
+/-- Under the product of value laws with continuous, strictly positive densities of mass one
+on `[0, h i]`, `h i > 0`, the virtual surplus of a measurable allocation rule with values in
+`[0, 1]` is integrable. -/
 theorem integrable_sum_virtualValue_mul (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -635,8 +658,10 @@ theorem integrable_sum_virtualValue_mul (hh : ∀ i, 0 < h i)
   filter_upwards [ae_mem_Icc hh hfc hfpos hf1 i] with t ht
   rw [score_of_mem i ht]
 
-/-- **Revenue of a score auction** equals its expected virtual surplus (Myerson's identity
-(4.12) with zero lowest-type utility). -/
+/-- **Revenue of a score auction.** For measurable, nondecreasing scores and independent
+values with continuous, strictly positive densities of mass one on `[0, h i]`, `h i > 0`, the
+expected revenue equals the expected virtual surplus (Myerson's identity (4.12) with zero
+lowest-type utility). -/
 theorem integral_sum_scorePay_eq (hσ : ∀ j, Measurable (σ j)) (hσm : ∀ j, Monotone (σ j))
     (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -650,9 +675,10 @@ theorem integral_sum_scorePay_eq (hσ : ∀ j, Measurable (σ j)) (hσm : ∀ j,
     (score_bic hσ hσm hh hfc hfpos hf1)]
   rw [Finset.sum_eq_zero fun i _ => score_truthfulUtility_zero _ i, sub_zero]
 
-/-- **Optimality criterion.** If a score auction with measurable nondecreasing scores
-maximizes virtual surplus over the feasible set at almost every profile, then no mechanism in
-the benchmark class earns more expected revenue. -/
+/-- **Optimality criterion.** Under independent values with continuous, strictly positive
+densities of mass one on `[0, h i]`, `h i > 0`: if a score auction with measurable,
+nondecreasing scores maximizes virtual surplus over the feasible set at almost every profile,
+then no mechanism in the benchmark class `IsFeasibleBICIR` earns more expected revenue. -/
 theorem integral_sum_pay_le_scorePay (hσ : ∀ j, Measurable (σ j))
     (hσm : ∀ j, Monotone (σ j)) (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
@@ -733,7 +759,8 @@ theorem monotone_optimalAlloc_update (hh : ∀ i, 0 < h i)
     (fun _ => isMaxOn_scoreWinAlloc _)
   intro z z' hzz
   simp only [optimalAlloc, scoreAlloc]
-  rw [scores_update, scores_update]
+  rw [funext (Function.apply_update (score f h hf1) t i z),
+    funext (Function.apply_update (score f h hf1) t i z')]
   exact hm hzz
 
 theorem measurable_optimalAlloc (hh : ∀ i, 0 < h i)
@@ -764,14 +791,17 @@ theorem optimalMechanism_isIndividuallyRational :
 theorem optimalMechanism_isNormalized : (optimalMechanism f h hf1).IsNormalized :=
   scoreMechanism_isNormalized
 
-/-- **Integrable payments of the virtual-score auction.** -/
+/-- **Integrable payments of the virtual-score auction** under the product of value laws with
+continuous, strictly positive densities of mass one on `[0, h i]`, `h i > 0`. -/
 theorem integrable_optimalPay (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) (i : Fin n) :
     Integrable (fun t => optimalPay f h hf1 t i) (Measure.pi (valueLaw f (fun _ => 0) h)) :=
   integrable_scorePay (fun j => (continuous_score hh hfc hfpos j).measurable) hh hfc hfpos hf1 i
 
-/-- **Integrable payments of the virtual-score auction in every own-report slice.** -/
+/-- **Integrable payments of the virtual-score auction in every own-report slice**: for every
+fixed real own report, under the product of value laws with continuous, strictly positive
+densities of mass one on `[0, h i]`, `h i > 0`. -/
 theorem integrable_optimalPay_update (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) (i : Fin n) (s : ℝ) :
@@ -780,7 +810,9 @@ theorem integrable_optimalPay_update (hh : ∀ i, 0 < h i)
   integrable_scorePay_update (fun j => (continuous_score hh hfc hfpos j).measurable)
     hh hfc hfpos hf1 i s
 
-/-- **Bayesian incentive compatibility** of the virtual-score auction on `[0, h i]`. -/
+/-- **Bayesian incentive compatibility** of the virtual-score auction on `[0, h i]`, under
+independent values with continuous, strictly positive densities of mass one on `[0, h i]`,
+`h i > 0`, and nondecreasing virtual values on the supports (regularity). -/
 theorem optimal_bic (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hreg : ∀ i, MonotoneOn (virtualValue (f i) 0 (h i) (hf1 i)) (Icc 0 (h i))) (i : Fin n) :
@@ -791,7 +823,9 @@ theorem optimal_bic (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 
   score_bic (fun j => (continuous_score hh hfc hfpos j).measurable) (monotone_score hh hreg)
     hh hfc hfpos hf1 i
 
-/-- **Admissibility**: the virtual-score auction belongs to the benchmark class. -/
+/-- **Admissibility.** Under independent values with continuous, strictly positive densities
+of mass one on `[0, h i]`, `h i > 0`, and nondecreasing virtual values on the supports
+(regularity), the virtual-score auction belongs to the benchmark class `IsFeasibleBICIR`. -/
 theorem isFeasibleBICIR_optimal (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -800,7 +834,10 @@ theorem isFeasibleBICIR_optimal (hh : ∀ i, 0 < h i)
   isFeasibleBICIR_scoreAuction (fun j => (continuous_score hh hfc hfpos j).measurable)
     (monotone_score hh hreg) hh hfc hfpos hf1
 
-/-- **Revenue of the virtual-score auction** equals its expected virtual surplus. -/
+/-- **Revenue of the virtual-score auction.** Under independent values with continuous,
+strictly positive densities of mass one on `[0, h i]`, `h i > 0`, and nondecreasing virtual
+values on the supports (regularity), the expected revenue equals the expected virtual
+surplus. -/
 theorem integral_sum_optimalPay_eq (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -811,8 +848,22 @@ theorem integral_sum_optimalPay_eq (hh : ∀ i, 0 < h i)
   integral_sum_scorePay_eq (fun j => (continuous_score hh hfc hfpos j).measurable)
     (monotone_score hh hreg) hh hfc hfpos hf1
 
-/-- On the support box the virtual-score auction maximizes virtual surplus over the
-feasible set. -/
+/-- **Pointwise virtual-surplus maximization.** At every profile `t` with `t i ∈ [0, h i]` for
+every bidder, the virtual-score auction maximizes the virtual surplus
+`∑ i, φᵢ(t i) * q i` over the feasible allocations `q`. -/
+theorem sum_mul_le_sum_mul_optimalAlloc {t : Fin n → ℝ} (ht : ∀ i, t i ∈ Icc 0 (h i))
+    {q : Fin n → ℝ} (hq : q ∈ feasibleSet (Fin n)) :
+    ∑ i, virtualValue (f i) 0 (h i) (hf1 i) (t i) * q i ≤
+      ∑ i, virtualValue (f i) 0 (h i) (hf1 i) (t i) * optimalAlloc f h hf1 t i := by
+  have e : ∀ q : Fin n → ℝ, ∑ i, virtualValue (f i) 0 (h i) (hf1 i) (t i) * q i =
+      ∑ i, score f h hf1 i (t i) * q i :=
+    fun q => Finset.sum_congr rfl fun i _ => by rw [score_of_mem i (ht i)]
+  rw [e q, e (optimalAlloc f h hf1 t)]
+  exact sum_mul_le_sum_mul_scoreWinAlloc _ _ hq
+
+/-- At almost every profile under the product of value laws with continuous, strictly positive
+densities of mass one on `[0, h i]`, `h i > 0`, the virtual-score auction maximizes virtual
+surplus over the feasible set (`sum_mul_le_sum_mul_optimalAlloc` on the support box). -/
 theorem ae_sum_mul_le_optimalAlloc (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) :
@@ -820,17 +871,15 @@ theorem ae_sum_mul_le_optimalAlloc (hh : ∀ i, 0 < h i)
       ∑ i, virtualValue (f i) 0 (h i) (hf1 i) (t i) * q i ≤
         ∑ i, virtualValue (f i) 0 (h i) (hf1 i) (t i) * optimalAlloc f h hf1 t i := by
   filter_upwards [ae_all_iff.2 (ae_mem_Icc hh hfc hfpos hf1)] with t ht q hq
-  have e : ∀ q : Fin n → ℝ, ∑ i, virtualValue (f i) 0 (h i) (hf1 i) (t i) * q i =
-      ∑ i, score f h hf1 i (t i) * q i :=
-    fun q => Finset.sum_congr rfl fun i _ => by rw [score_of_mem i (ht i)]
-  rw [e q, e (optimalAlloc f h hf1 t)]
-  exact sum_mul_le_sum_mul_scoreWinAlloc _ _ hq
+  exact sum_mul_le_sum_mul_optimalAlloc ht hq
 
-/-- **Myerson's optimal auction (regular case).** Under independent values with continuous
-positive normalized densities on `[0, h i]` and nondecreasing virtual values, no feasible
-Bayesian incentive-compatible, interim individually rational mechanism with integrable
-payments under the same product law earns more expected revenue than the virtual-score
-auction (Myerson 1981, Lemma 3 and §5; Roughgarden CS364A Lecture 5, §3, for DSIC auctions). -/
+/-- **Myerson's optimal auction (regular case).** Under independent values with continuous,
+strictly positive densities of mass one on `[0, h i]`, `h i > 0`, and nondecreasing virtual
+values on the supports, no mechanism in `IsFeasibleBICIR` earns more expected revenue than the
+virtual-score auction. `IsFeasibleBICIR` asks for a measurable feasible allocation, payments
+integrable jointly and at every legal fixed own report, Bayesian incentive compatibility and
+interim individual rationality, all under the same product law (Myerson 1981, Lemma 3 and §5;
+Roughgarden CS364A Lecture 5, §3, for DSIC auctions). -/
 theorem integral_sum_pay_le_optimal (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -841,8 +890,11 @@ theorem integral_sum_pay_le_optimal (hh : ∀ i, 0 < h i)
   integral_sum_pay_le_scorePay (fun j => (continuous_score hh hfc hfpos j).measurable)
     (monotone_score hh hreg) hh hfc hfpos hf1 (ae_sum_mul_le_optimalAlloc hh hfc hfpos) hadm
 
-/-- **Optimal revenue as a greatest element**: the virtual-score auction's expected revenue is
-the greatest expected revenue over the benchmark class, and it is attained in the class. -/
+/-- **Optimal revenue as a greatest element.** Under independent values with continuous,
+strictly positive densities of mass one on `[0, h i]`, `h i > 0`, and nondecreasing virtual
+values on the supports (regularity), the virtual-score auction's expected revenue is the
+greatest expected revenue over the benchmark class `IsFeasibleBICIR`, and the auction attains
+it. -/
 theorem isGreatest_optimalRevenue (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)

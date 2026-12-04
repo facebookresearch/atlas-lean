@@ -37,11 +37,17 @@ These results do not construct an optimal multi-bidder auction.
 
 ## References
 
-* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §6,
-  (6.1)–(6.5), in the discrete tail-quantile form.
-* J. D. Hartline and A. R. Karlin, "Profit maximization in mechanism design", Chapter 13 of
-  N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
-  Cambridge University Press, 2007 (ironing of the revenue curve).
+* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §6, in the
+  discrete tail-quantile form: (6.1)–(6.5) construct the ironed value; the summation by parts,
+  the ironing inequality and its pooling equality correspond to (6.9), (6.12) and (6.13); and
+  `IsLeastConcaveMajorant.slope_eq_of_gap` corresponds to the argument before (6.13) that the
+  convex hull is flat where it lies strictly below the cumulative virtual value.
+* J. D. Hartline, *Mechanism Design and Approximation*, Chapter 3: the quantile `1 - F(v)`
+  (Definition 3.3.6), the ironed revenue curve as the concave hull of the price-posting revenue
+  curve with the ironed virtual values as its slopes (Definition 3.3.8), and the bound of the
+  virtual surplus by the ironed virtual surplus with its equality case (Theorem 3.3.9). These are
+  the continuous counterparts of `sum_slope_sub_sum_rawSlope`,
+  `AreIronedVirtualValues.sum_rawSlope_le` and `AreIronedVirtualValues.sum_rawSlope_eq`.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleParameter
@@ -885,7 +891,11 @@ theorem IsIncentiveCompatible.sum_mass_mul_payment_le_ironed {x p bar : Fin (n +
   h.sum_mass_mul_payment_le.trans
     (by linarith [hbar.sum_rawSlope_le h.monotone])
 
-/-- Equality case of `IsIncentiveCompatible.sum_mass_mul_payment_le_ironed`. -/
+/-- **Equality in the ironed revenue bound.** If every adjacent downward incentive constraint
+binds (`Uᵢ₊₁ = Uᵢ + (vᵢ₊₁ - vᵢ) xᵢ`) and the allocation is constant across every interior knot
+where the least concave majorant lies strictly above the revenue curve, the expected payment
+equals the ironed virtual surplus minus the lowest type's utility. Incentive compatibility is not
+assumed. -/
 theorem sum_mass_mul_payment_eq_ironed {x p bar : Fin (n + 1) → ℝ}
     (hbar : P.AreIronedVirtualValues bar)
     (hbind : ∀ i : Fin n, P.value i.succ * x i.succ - p i.succ =
