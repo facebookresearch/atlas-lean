@@ -15,3 +15,6 @@ The statements below develop quasi categories and functors.
 - [Simplicial model category](simplicial-model-category.md)
 - [The homotopy category of a simplicial set](homotopy-category.md)
 - [The simplicially enriched Yoneda lemma](simplicial-enriched-yoneda.md)
+
+- [Edge homotopy categories](edge-homotopy-categories/README.md)
+- [The homotopy category of a quasi-category is its edge category](quasi-category-edge-homotopy-category-comparison.md)

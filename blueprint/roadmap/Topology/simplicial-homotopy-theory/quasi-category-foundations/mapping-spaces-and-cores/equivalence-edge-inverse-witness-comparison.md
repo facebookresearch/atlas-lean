@@ -18,6 +18,13 @@ those triangles impose the two inverse equations in hC.
 - [Is Equivalence](../../../not-yet-classified/edge-equivalence/is-equivalence.md)
 - [The homotopy category of a simplicial set](../quasi-categories-and-functors/homotopy-category.md)
 
+## Proof depends on
+
+- [The homotopy category of a quasi-category is its edge category](../quasi-categories-and-functors/quasi-category-edge-homotopy-category-comparison.md)
+- [Every edge-category morphism is represented by an edge](../quasi-categories-and-functors/edge-homotopy-categories/edge-homotopy-category-edge-representatives.md)
+- [Equality of edge classes is parallel-edge homotopy](../quasi-categories-and-functors/edge-homotopy-categories/edge-class-equality-criterion.md)
+- [A factorization of edge classes supplies a triangle](../quasi-categories-and-functors/edge-homotopy-categories/triangle-from-edge-class-factorization.md)
+
 ## Sources
 
 - Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge University Press (2022) — [checked edition](https://emilyriehl.github.io/files/elements.pdf), Lemma 1.1.12 and Definition 1.1.13.
