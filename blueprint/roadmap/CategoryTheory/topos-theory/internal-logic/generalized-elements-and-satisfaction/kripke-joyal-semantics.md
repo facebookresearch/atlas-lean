@@ -7,18 +7,8 @@ $\alpha:U\to X$ of $\mathcal E$. For an arrow $f:U'\to U$, the composite $\alpha
 same element at the later stage $U'$. Generalized elements of $X\times Y$ at stage $U$ correspond to
 pairs of generalized elements of $X$ and of $Y$ at stage $U$, by composing with the two projections.
 
-**Formulas and their extensions.** The Mitchell–Bénabou language of $\mathcal E$ has the objects
-of $\mathcal E$ as types. Its terms are built from variables of each type, pairing, composition
-with arrows of $\mathcal E$, evaluation, membership and $\lambda$-abstraction; a term of type $X$
-whose free variables have types $Y_1,\dots,Y_n$ is interpreted as an arrow
-$Y_1\times\dots\times Y_n\to X$. Formulas are the terms of type $\Omega$, among them the equations
-$\sigma=\tau$ between terms of the same type. Formulas are closed under $\wedge$, $\vee$,
-$\Rightarrow$ and $\neg$, interpreted by the internal Heyting algebra operations of $\Omega$, and
-under $\forall y$ and $\exists y$ for a variable $y$ of any type, interpreted through the right and
-left adjoints to pulling back subobjects along a product projection. The *extension*
-$\{x\mid\varphi(x)\}\rightarrowtail X$ of a formula $\varphi(x)$ whose only free variable $x$
-has type $X$ is the subobject of $X$ classified by the interpretation $X\to\Omega$ of $\varphi$;
-similarly $\{(x,y)\mid\varphi(x,y)\}\rightarrowtail X\times Y$ for two free variables, and so on.
+**Formulas.** Formulas $\varphi(x)$ are those of the Mitchell–Bénabou language of $\mathcal E$,
+and $\{x\mid\varphi(x)\}\rightarrowtail X$ is the extension of $\varphi$.
 
 **Forcing.** For a generalized element $\alpha:U\to X$ and a formula $\varphi(x)$ with one free
 variable $x$ of type $X$, the stage $U$ *forces* $\varphi(\alpha)$, written $U\Vdash\varphi(\alpha)$,
@@ -35,14 +25,14 @@ when $\alpha=\beta$.
 ## Depends on
 
 - [Elementary topos](../../elementary-toposes/is-topos.md)
+- [The Mitchell–Bénabou language of a topos](mitchell-benabou-language.md)
 
 ## Proof depends on
 
 ## Sources
 
 - S. Mac Lane and I. Moerdijk, *Sheaves in Geometry and Logic: A First Introduction to Topos Theory*,
-  Universitext, Springer, 1992, [doi:10.1007/978-1-4612-0927-0](https://doi.org/10.1007/978-1-4612-0927-0), §VI.5 (the Mitchell–Bénabou language, the
-  interpretation of its terms and formulas, and the extension (4)); §VI.6, the definition (1) of
+  Universitext, Springer, 1992, [doi:10.1007/978-1-4612-0927-0](https://doi.org/10.1007/978-1-4612-0927-0), §VI.6, the definition (1) of
   forcing, its forms for several and for no free variables, and (3).
 - A. Kock, *Synthetic Differential Geometry*, 2nd ed., LMS Lecture Note Series 333,
   Cambridge University Press, 2006, §II.1, Definition 1.1 and (1.2)–(1.3), for generalized elements and

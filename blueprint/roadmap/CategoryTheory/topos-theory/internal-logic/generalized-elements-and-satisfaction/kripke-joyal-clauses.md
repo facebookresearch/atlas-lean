@@ -32,6 +32,7 @@ disjunction.
 ## Depends on
 
 - [The Kripke–Joyal forcing relation](kripke-joyal-semantics.md)
+- [The Mitchell–Bénabou language of a topos](mitchell-benabou-language.md)
 - [Elementary topos](../../elementary-toposes/is-topos.md)
 
 ## Proof depends on
