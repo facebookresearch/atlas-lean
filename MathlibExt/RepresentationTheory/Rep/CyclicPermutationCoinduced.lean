@@ -144,8 +144,8 @@ theorem cyclicPermutationCoinducedLinearEquiv_apply
     unfold cyclicPermutationCoinducedLinearEquiv
     rfl
 
-/-- Let `k` be a commutative ring, `G` a group, and `A` a representation with the
-original group and coefficient-carrier universe. For a surjective character
+/-- Let `k G : Type u`, with `k` a commutative ring and `G` a group, and let
+`A : Rep.{u} k G`. For a surjective character
 `χ : G → Multiplicative (ZMod ℓ)`, the inverse coinduction comparison evaluates a
 coinduced function at the chosen lift of `i`, then acts by the inverse of that lift. -/
 @[simp]
@@ -200,9 +200,10 @@ theorem cyclicPermutationCoinducedIso_hom_apply
       cyclicPermutationCoinducedLinearEquiv
     rfl
 
-/-- For a surjective character and the original group/coefficient universe, the
-inverse representation isomorphism evaluates the coinduced function at the chosen
-character lift and applies the inverse lift action. -/
+/-- Let `k G : Type u`, with `k` a commutative ring and `G` a group, and let
+`A : Rep.{u} k G`. For a surjective character, the inverse representation
+isomorphism evaluates the coinduced function at the chosen character lift and
+applies the inverse lift action. -/
 @[simp]
 theorem cyclicPermutationCoinducedIso_inv_apply
     (ell : ℕ) (chi : G →* Multiplicative (ZMod ell))

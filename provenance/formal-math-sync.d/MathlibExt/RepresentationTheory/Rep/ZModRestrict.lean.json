@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RepresentationTheory/Rep/ZModRestrict.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "31ce4e4e88d56b102f006cc282dca15918f8a05e7554d2ca762b6f8ed861a637", "rationale": "Atlas mathematical documentation presents residue-to-integer restriction for representations, morphisms and isomorphisms with original actions, independent universes and modulus-zero scope. The redundant integer-scalar formula is private and uses the native Mathlib cast law; genuine representation constructions and original legal credits remain. Remove the unused private scalar-action restatement while retaining the native integral action and maps.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "d1d3f35ed88fb982a98771b509322f999d058b1e3bf7307b75233e58ca98160c"}
+  ]
+}

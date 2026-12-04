@@ -79,7 +79,6 @@ noncomputable def zmodRestrictIntTensorIso
 /-- For representations `A`, `B` of a group `G` over `ZMod n` with coefficient
 carriers in universe zero, the forward tensor comparison sends `x ⊗ₜ[ℤ] y` to
 `x ⊗ₜ[ZMod n] y` for every `x ∈ A`, `y ∈ B`. This holds for every `n : ℕ`. -/
-@[simp]
 theorem zmodRestrictIntTensorIso_hom_tmul
     (n : ℕ) (A B : Rep.{0} (ZMod n) G) (x : A) (y : B) :
     @DFunLike.coe
@@ -97,7 +96,6 @@ theorem zmodRestrictIntTensorIso_hom_tmul
 /-- For representations `A`, `B` of a group `G` over `ZMod n` with coefficient
 carriers in universe zero, the inverse tensor comparison sends `x ⊗ₜ[ZMod n] y` to
 `x ⊗ₜ[ℤ] y` for every `x ∈ A`, `y ∈ B`. This holds for every `n : ℕ`. -/
-@[simp]
 theorem zmodRestrictIntTensorIso_inv_tmul
     (n : ℕ) (A B : Rep.{0} (ZMod n) G) (x : A) (y : B) :
     @DFunLike.coe
