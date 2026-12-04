@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/HomComplex/HomologyRepresentatives.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "8d1a781f2674986fc87adbd110ede03639434de6fa64d7ac6a3dc7378b9250a1",
-      "rationale": "Identify Hom-complex cocycle classes with their shifted homotopy classes, retaining the actual single-source, homology and triangle-boundary comparisons. Use canonical cocycle-class names, the existing two-variable HomComplex.map with identity source map, the native integral Linear.homCongr, and the native liftCycles_shift_homologyπ with the same signed shifts and index transport. Remove unused Ext-stack imports and deprecated spellings after checking Main and the owned dependent callers. Import the native cochain-complex homology-shift module directly for its shift and cycle-projection interfaces.",
+      "published_sha256": "00315a661691646e941800d6d26aba641883fb5f409f8c478370f1bd89598d57",
+      "rationale": "Identify Hom-complex cocycle classes with their shifted homotopy classes, retaining the actual single-source, homology and triangle-boundary comparisons. Use canonical cocycle-class names, the existing two-variable HomComplex.map with identity source map, the native integral Linear.homCongr, and the native liftCycles_shift_homologyπ with the same signed shifts and index transport. Remove unused Ext-stack imports and deprecated spellings after checking Main and the owned dependent callers. Import the native cochain-complex homology-shift module directly for its shift and cycle-projection interfaces. Reassociate the native shifted cycle projection before matching its inverse shift component. Identify the native functor-shift inverse component explicitly from the ShiftSequence definition before composing its actual cycle-projection equation.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "a5059a5b436435ca922cfffdfcb7bcebf132db81e0f66a4b467c387f0f56baa0"
     }
