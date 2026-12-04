@@ -114,7 +114,7 @@ example : ∫ x, x ∂chainAgePosterior 70 34 1.6 34 1.6 30 40 45 = 592000 / 108
   norm_num
 
 /-- The three-lesion mean is not the two-lesion mean at the last diagnosis age with the pooled
-counts: `592000/10881 ≠ 70 · 64 / 81.2`. -/
+counts: `592000/10881 ≠ 70 · 64 / 80.6`. -/
 example : ∫ x, x ∂chainAgePosterior 70 34 1.6 34 1.6 30 40 45 ≠
     ∫ x, x ∂agePosterior 70 34 1.6 45 30 := by
   rw [integral_chainAgePosterior (by norm_num) (by norm_num) (by norm_num) (by norm_num)

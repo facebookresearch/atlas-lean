@@ -13,9 +13,10 @@ import MathlibExt.Probability.Distributions.BetaVariance
 /-!
 # Tests for the variance of the beta law and beta-function ratios
 
-The ratio `B(2, 2) / B(1, 1) = 1/6`; the uniform-prior beta-binomial mass `1/3` and the zero mass of
-an impossible count through the beta-function form; and the variances of `Beta(1, 1)` and
-`Beta(2, 3)`, the first of which differs from the Bernoulli variance `1/4` of its mean.
+The ratio `B(2, 2) / B(1, 1) = 1/6`; the uniform-prior beta-binomial mass `1/3` through the
+beta-function form; the zero mass of an impossible count, by evaluating `betaBinomialPMF` directly;
+and the variances of `Beta(1, 1)` and `Beta(2, 3)`, the first of which differs from the Bernoulli
+variance `1/4` of its mean.
 -/
 
 open MeasureTheory ProbabilityTheory
