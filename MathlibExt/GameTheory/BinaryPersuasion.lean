@@ -37,7 +37,7 @@ and then convex, a downplaying policy (state `false` always announced) is optima
 * E. Kamenica and M. Gentzkow, "Bayesian persuasion", American Economic Review 101 (2011),
   2590–2615.
 * S. Pathak and A. A. Kulkarni, "A Scalable Bayesian Persuasion Framework for Epidemic Containment
-  on Heterogeneous Networks", arXiv:2207.11578 (2022), Section 2.2 and Section 6.3.
+  on Heterogeneous Networks", arXiv:2207.11578 (2022), Section 2.2 and Appendix A.3.
 -/
 
 @[expose] public section
@@ -77,8 +77,8 @@ def prob (π : Policy) : Bool → Bool → ℝ
 /-- **Relabelled policy.** The policy obtained by exchanging the names of the two states and of
 the two signals.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Proposition 1 (the symmetry between
-a state and its complement in a two-state system). -/
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), compare Proposition 1 (which
+relabels only the signals of a two-state system). -/
 def swap (π : Policy) : Policy :=
   ⟨π.stayFalse, π.stayTrue, π.stayFalse_mem, π.stayTrue_mem⟩
 
@@ -86,14 +86,14 @@ def swap (π : Policy) : Policy :=
 probability in both states: `π(true | true) = π(true | false)`, that is,
 `stayTrue + stayFalse = 1`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.2, Eq. (nodisc)
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.2, Eq. (4)
 (`π(s = A | r = A) = π(s = A | r = B)`, the policies with `p_a + p_b = 1`). -/
 def IsUninformative (π : Policy) : Prop :=
   π.stayTrue + π.stayFalse = 1
 
 /-- **Full disclosure.** The policy that always announces the true state.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.2, Eq. (fulldisc)
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.2, Eq. (3)
 (`π(s = A | r = A) = 1`, `π(s = B | r = B) = 1`). -/
 def fullDisclosure : Policy :=
   ⟨1, 1, ⟨zero_le_one, le_rfl⟩, ⟨zero_le_one, le_rfl⟩⟩
@@ -101,7 +101,7 @@ def fullDisclosure : Policy :=
 /-- **Exaggeration.** A policy exaggerates the state `true` when it always announces `true` in the
 state `true`; in the state `false` it may announce `true` with some nonnegative probability.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 4.2, Eq. (exag) (the high
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 4.2, Eq. (10) (the high
 state is always signalled correctly, the low state is signalled as high "with some non-negative
 probability"). -/
 def IsExaggeration (π : Policy) : Prop :=
@@ -110,7 +110,7 @@ def IsExaggeration (π : Policy) : Prop :=
 /-- **Downplay.** A policy downplays the state `true` when it always announces `false` in the
 state `false`; in the state `true` it may announce `false` with some nonnegative probability.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 4.2, Eq. (down) (the low
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 4.2, Eq. (11) (the low
 state is always signalled correctly, the high state is signalled as low "with some non-negative
 probability"). -/
 def IsDownplay (π : Policy) : Prop :=
@@ -165,7 +165,7 @@ theorem Policy.prob_mem_Icc (π : Policy) (s ω : Bool) : π.prob s ω ∈ Icc (
 
 /-- **Signal probability of `true`.** `ℙ(true) = p stayTrue + (1 - p) (1 - stayFalse)`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3 (the denominators
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3 (the denominators
 of the posteriors). -/
 theorem signalProb_true (p : ℝ) (π : Policy) :
     signalProb p π true = p * π.stayTrue + (1 - p) * (1 - π.stayFalse) := by
@@ -173,7 +173,7 @@ theorem signalProb_true (p : ℝ) (π : Policy) :
 
 /-- **Signal probability of `false`.** `ℙ(false) = p (1 - stayTrue) + (1 - p) stayFalse`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3 (the denominators
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3 (the denominators
 of the posteriors). -/
 theorem signalProb_false (p : ℝ) (π : Policy) :
     signalProb p π false = p * (1 - π.stayTrue) + (1 - p) * π.stayFalse := by
@@ -250,7 +250,7 @@ theorem sum_signalProb_mul_posterior (hp : p ∈ Icc (0 : ℝ) 1) :
 `∑_ω ℙ(ω) ∑ₛ π(s | ω) F s ω = ∑ₛ ℙ(s) (μₛ F s true + (1 - μₛ) F s false)`, where `μₛ` is the
 posterior after `s`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1 (the identity
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1 (the identity
 `𝔼_{ι, ι_S} b(𝓔_k(x); ι) = 𝔼_{ι, ι_S} b̃(𝓔_k(x); μ_π, ι_S)`). -/
 theorem sum_stateProb_mul_sum (hp : p ∈ Icc (0 : ℝ) 1) (F : Bool → Bool → ℝ) :
     ∑ ω, stateProb p ω * ∑ s, π.prob s ω * F s ω =
@@ -521,7 +521,7 @@ and some `t ≥ p`, which an exaggerating policy realizes, and maximizes over th
 
 Source: E. Kamenica and M. Gentzkow, "Bayesian persuasion", Amer. Econ. Rev. 101 (2011),
 2590–2615 (concavification); S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Theorem 3 and
-its proof in Section 6.4 (when the objective is first strictly convex and then strictly concave in
+its proof in Appendix A.4 (when the objective is first strictly convex and then strictly concave in
 the belief, the optimal policy generates the posterior `0`, so `π(ι_S = h | ι = h) = 1`). -/
 theorem exists_isExaggeration_forall_value_le {O : ℝ → ℝ} (hO : ContinuousOn O (Icc 0 1))
     {m : ℝ} (hm : m ∈ Icc (0 : ℝ) 1) (hcvx : ConvexOn ℝ (Icc 0 m) O)
@@ -582,9 +582,9 @@ theorem exists_isExaggeration_forall_value_le {O : ℝ → ℝ} (hO : Continuous
 with the prior `1 - p` and the objective `μ ↦ O (1 - μ)`, leaves the value unchanged:
 `value (1 - p) π.swap (O ∘ (1 - ·)) = value p π O`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Proposition 1 and its proof in
-Section 6.4 (the symmetry between the policies `(a, b)` and `(1 - a, 1 - b)` of a two-state
-system). -/
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), compare Proposition 1 and its proof
+in Appendix A.4, which relabel only the signals, taking the policy `(a, b)` to `(1 - a, 1 - b)`;
+here the states are relabelled as well. -/
 theorem value_swap (π : Policy) (O : ℝ → ℝ) :
     value (1 - p) π.swap (fun μ => O (1 - μ)) = value p π O := by
   have hs : ∀ s, signalProb (1 - p) π.swap s = signalProb p π (!s) := by
@@ -628,7 +628,7 @@ announced) has the largest value among all policies.
 
 Source: E. Kamenica and M. Gentzkow, "Bayesian persuasion", Amer. Econ. Rev. 101 (2011),
 2590–2615 (concavification); S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Theorem 3 and
-its proof in Section 6.4 (when the objective is first strictly concave and then strictly convex in
+its proof in Appendix A.4 (when the objective is first strictly concave and then strictly convex in
 the belief, the optimal policy generates the posterior `1`, so `π(ι_S = l | ι = l) = 1`). -/
 theorem exists_isDownplay_forall_value_le {O : ℝ → ℝ} (hO : ContinuousOn O (Icc 0 1))
     {m : ℝ} (hm : m ∈ Icc (0 : ℝ) 1) (hccv : ConcaveOn ℝ (Icc 0 m) O)

@@ -17,7 +17,9 @@ The policy `π₁ = (2/3, 1/4)` at the prior `p = 1/4` sends `true` with probabi
 `false` with probability `13/48`, with posteriors `8/35` and `4/13`; for `O μ = μ²` its value is
 `35/48 (8/35)² + 13/48 (4/13)² = 29/455`, below the full-disclosure value `1/4` and above the
 no-disclosure value `1/16`. The relabelled policy `(1/4, 2/3)` at the prior `3/4` has the same
-value for `μ ↦ (1 - μ)²`. -/
+value for `μ ↦ (1 - μ)²`. The policy `(1/2, 1)` downplays but does not exaggerate, `(1, 1/2)`
+exaggerates but does not downplay, and the uninformative `(1/3, 2/3)` does neither. At the prior
+`0`, full disclosure sends `true` with probability `0` and the posterior after it is `0`. -/
 
 @[expose] public section
 
@@ -95,5 +97,24 @@ example : value (1 / 4) π₁ (fun μ => μ * (1 - μ)) ≤ 1 / 4 * (1 - 1 / 4) 
   have hb' : b = 1 - a := by linarith
   subst hb'
   nlinarith [mul_nonneg (mul_nonneg ha hb) (sq_nonneg (x - y))]
+
+/-- The downplaying policy `(1/2, 1)` does not exaggerate, and the exaggerating policy `(1, 1/2)`
+does not downplay. -/
+example : ¬ (⟨1 / 2, 1, by norm_num, by norm_num⟩ : Policy).IsExaggeration ∧
+    ¬ (⟨1, 1 / 2, by norm_num, by norm_num⟩ : Policy).IsDownplay := by
+  simp only [Policy.IsExaggeration, Policy.IsDownplay]
+  norm_num
+
+/-- The uninformative policy `(1/3, 2/3)` neither exaggerates nor downplays. -/
+example : ¬ (⟨1 / 3, 2 / 3, by norm_num, by norm_num⟩ : Policy).IsExaggeration ∧
+    ¬ (⟨1 / 3, 2 / 3, by norm_num, by norm_num⟩ : Policy).IsDownplay := by
+  simp only [Policy.IsExaggeration, Policy.IsDownplay]
+  norm_num
+
+/-- At the prior `0`, full disclosure sends `true` with probability `0`, and the posterior after
+that signal is `0`. -/
+example : signalProb 0 Policy.fullDisclosure true = 0 ∧
+    posterior 0 Policy.fullDisclosure true = 0 := by
+  simp [posterior, signalProb_true, Policy.fullDisclosure, Policy.prob]
 
 end MathlibExtTest.GameTheory.BinaryPersuasion

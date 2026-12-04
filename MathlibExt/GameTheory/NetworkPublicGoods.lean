@@ -52,7 +52,7 @@ the players of a set `S` exert `e` and all others free-ride (`specializedProfile
   networks: Efficiency and effort of specialized equilibria", Journal of Mathematical Economics 79
   (2018), 125–139.
 * S. Pathak and A. A. Kulkarni, "A Scalable Bayesian Persuasion Framework for Epidemic Containment
-  on Heterogeneous Networks", arXiv:2207.11578 (2022), Section 2.1, Lemma 1 and Section 6.1.
+  on Heterogeneous Networks", arXiv:2207.11578 (2022), Section 2.1, Lemma 1 and Appendix A.1.
 -/
 
 @[expose] public section
@@ -90,7 +90,7 @@ at least `e`, and every player with positive effort has closed-neighbourhood eff
 this is the per-player form of `(A + I) x ≥ e 𝟙` and `xᵀ ((A + I) x - e 𝟙) = 0` for the adjacency
 matrix `A` of `G`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1, Eq. (LCP)
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1, Eq. (12)
 (`x* ≥ 0`, `(A_G + I_n) x* ≥ v*`, `(x*)ᵀ ((A_G + I_n) x* - v*) = 0`). -/
 def IsComplementary (e : ℝ≥0) (x : V → ℝ≥0) : Prop :=
   ∀ k, (e : ℝ) ≤ closedEffort G x k ∧ (x k = 0 ∨ closedEffort G x k = e)
@@ -98,7 +98,7 @@ def IsComplementary (e : ℝ≥0) (x : V → ℝ≥0) : Prop :=
 /-- **Tight profile.** A profile `x` is tight at `e` when every closed-neighbourhood effort equals
 `e`, that is, `(A + I) x = e 𝟙`: every constraint of `IsComplementary` holds with equality.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1, proof of Lemma 2
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1, proof of Lemma 2
 (in a distributed equilibrium `𝓔_k(x) = e*` for every `k`). -/
 def IsTight (e : ℝ≥0) (x : V → ℝ≥0) : Prop :=
   ∀ k, closedEffort G x k = e
@@ -129,7 +129,7 @@ def aggregateEffort (x : V → ℝ≥0) : ℝ :=
 
 /-- **Aggregate benefit.** The total benefit `∑_k b (𝓔_k(x))` of a profile.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1, Eq. (eqobj2) and
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1, Eq. (13) and
 Lemma 2 (`B(x) := ∑_{k ∈ V} b(x_k + ∑_{j ∈ N_k} x_j)`). -/
 def aggregateBenefit (b : ℝ → ℝ) (x : V → ℝ≥0) : ℝ :=
   ∑ k, b (closedEffort G x k)
@@ -176,7 +176,7 @@ theorem closedEffort_update [DecidableEq V] (x : V → ℝ≥0) (k : V) (t : ℝ
 /-- **Closed-neighbourhood effort as a sum over all players.** `𝓔_i(x)` is the sum of `x k` over
 the players `k` equal or adjacent to `i`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1 (the vector
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1 (the vector
 `(A_G + I_n) x` of closed-neighbourhood efforts). -/
 theorem closedEffort_eq_sum_ite [DecidableEq V] (x : V → ℝ≥0) (i : V) :
     closedEffort G x i = ∑ k, if k = i ∨ G.Adj i k then (x k : ℝ) else 0 := by
@@ -199,7 +199,7 @@ theorem closedEffort_eq_sum_ite [DecidableEq V] (x : V → ℝ≥0) (i : V) :
 /-- **Symmetry of the closed-neighbourhood pairing.** For profiles `x` and `y`,
 `∑_k y k 𝓔_k(x) = ∑_k x k 𝓔_k(y)`, because `A + I` is symmetric.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1 (the symmetric matrix
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1 (the symmetric matrix
 `A_G + I_n` of the equilibrium conditions). -/
 theorem sum_mul_closedEffort_comm (x y : V → ℝ≥0) :
     ∑ k, (y k : ℝ) * closedEffort G x k = ∑ k, (x k : ℝ) * closedEffort G y k := by
@@ -290,8 +290,8 @@ player who exerts positive effort.
 
 Source: Y. Bramoullé and R. Kranton, "Public goods in networks", J. Econ. Theory 135 (2007),
 478–494; S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.1 (the best response
-`x_k = e* - ∑_{j ∈ N_k} x_j` when `∑_{j ∈ N_k} x_j ≤ e*`, and `x_k = 0` otherwise) and Section 6.1,
-Eq. (LCP). -/
+`x_k = e* - ∑_{j ∈ N_k} x_j` when `∑_{j ∈ N_k} x_j ≤ e*`, and `x_k = 0` otherwise) and Appendix A.1,
+Eq. (12). -/
 theorem isNash_game_iff [DecidableEq V] {b : ℝ → ℝ} {c : ℝ} {e : ℝ≥0}
     (hb : StrictConcaveOn ℝ (Set.Ici 0) b)
     (hmax : ∀ t, 0 ≤ t → b t - c * t ≤ b e - c * e) (x : V → ℝ≥0) :
@@ -549,7 +549,7 @@ theorem isGreatest_aggregateEffort [DecidableEq V] (e : ℝ≥0) {S : Finset V}
 /-- **Positive efforts meet the unilateral effort.** In a solution of the equilibrium conditions,
 every player with positive effort has closed-neighbourhood effort exactly `e`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1, Eq. (LCP) and the proof
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1, Eq. (12) and the proof
 of Lemma 2. -/
 theorem IsComplementary.closedEffort_eq {e : ℝ≥0} {x : V → ℝ≥0} (hx : IsComplementary G e x)
     {k : V} (hk : x k ≠ 0) : closedEffort G x k = e :=
@@ -558,7 +558,7 @@ theorem IsComplementary.closedEffort_eq {e : ℝ≥0} {x : V → ℝ≥0} (hx : 
 /-- **Distributed equilibria are tight.** A distributed solution of the equilibrium conditions has
 every closed-neighbourhood effort equal to `e`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1, proof of Lemma 2
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1, proof of Lemma 2
 (in a distributed equilibrium `𝓔_k(x) = e*` for every `k`). -/
 theorem IsComplementary.isTight {e : ℝ≥0} {x : V → ℝ≥0} (hx : IsComplementary G e x)
     (hd : IsDistributed x) : IsTight G e x :=
@@ -566,14 +566,14 @@ theorem IsComplementary.isTight {e : ℝ≥0} {x : V → ℝ≥0} (hx : IsComple
 
 /-- **Tight profiles are equilibria.** A tight profile satisfies the equilibrium conditions.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1, Eq. (LCP). -/
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1, Eq. (12). -/
 theorem IsTight.isComplementary {e : ℝ≥0} {x : V → ℝ≥0} (hx : IsTight G e x) :
     IsComplementary G e x :=
   fun k => ⟨(hx k).ge, Or.inr (hx k)⟩
 
 /-- **Scaling of closed-neighbourhood efforts.** `𝓔_k(a • x) = a 𝓔_k(x)`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1 (the linear map
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1 (the linear map
 `x ↦ (A_G + I_n) x`). -/
 theorem closedEffort_smul (a : ℝ≥0) (x : V → ℝ≥0) (k : V) :
     closedEffort G (a • x) k = a * closedEffort G x k := by
@@ -582,7 +582,7 @@ theorem closedEffort_smul (a : ℝ≥0) (x : V → ℝ≥0) (k : V) :
 /-- **Scaling of the equilibrium conditions.** For `a ≠ 0`, `a • x` solves the equilibrium
 conditions for `a e` exactly when `x` solves them for `e`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.2, proof of Theorem 1,
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.2, proof of Theorem 1,
 part 2 (the equilibrium efforts are proportional to `e*`). -/
 theorem isComplementary_smul {a e : ℝ≥0} (ha : a ≠ 0) {x : V → ℝ≥0} :
     IsComplementary G (a * e) (a • x) ↔ IsComplementary G e x := by
@@ -593,7 +593,7 @@ theorem isComplementary_smul {a e : ℝ≥0} (ha : a ≠ 0) {x : V → ℝ≥0} 
 
 /-- **Scaling of tight profiles.** If `x` is tight at `e`, then `a • x` is tight at `a e`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.2, proof of Theorem 1,
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.2, proof of Theorem 1,
 part 2 (`x* = (A_G + I_n)⁻¹ e*` is proportional to `e*`). -/
 theorem IsTight.smul {e : ℝ≥0} {x : V → ℝ≥0} (hx : IsTight G e x) (a : ℝ≥0) :
     IsTight G (a * e) (a • x) := by
@@ -602,7 +602,7 @@ theorem IsTight.smul {e : ℝ≥0} {x : V → ℝ≥0} (hx : IsTight G e x) (a :
 
 /-- **Scaling of the aggregate effort.** `∑_k (a • x) k = a ∑_k x k`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.2, proof of Theorem 1,
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.2, proof of Theorem 1,
 part 2 (the aggregate effort `e* ∑_k ∑_j m_{kj}`). -/
 theorem aggregateEffort_smul (a : ℝ≥0) (x : V → ℝ≥0) :
     aggregateEffort (a • x) = a * aggregateEffort x := by
@@ -611,7 +611,7 @@ theorem aggregateEffort_smul (a : ℝ≥0) (x : V → ℝ≥0) :
 /-- **Zero unilateral effort.** For the unilateral effort `0`, the only solution of the equilibrium
 conditions is the zero profile.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1, Eq. (LCP) with
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1, Eq. (12) with
 `v* = 0`. -/
 theorem IsComplementary.eq_zero {x : V → ℝ≥0} (hx : IsComplementary G 0 x) : x = 0 := by
   funext k
@@ -629,7 +629,7 @@ theorem IsComplementary.eq_zero {x : V → ℝ≥0} (hx : IsComplementary G 0 x)
 solutions of the equilibrium conditions form a compact subset of `V → ℝ≥0`: they are cut out by
 closed conditions, and every effort lies in `[0, e]`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.1, Eq. (LCP) (the
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.1, Eq. (12) (the
 equilibria as the solutions of a linear complementarity problem). -/
 theorem isCompact_setOf_isComplementary (e : ℝ≥0) :
     IsCompact {x : V → ℝ≥0 | IsComplementary G e x} := by
@@ -660,8 +660,8 @@ aggregate effort of a solution of the equilibrium conditions exists and equals
 `minAggregateEffort G * e`, a constant depending only on `G` times `e`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Theorem 1, part 2 (the minimum
-`m(G) · e*` with `m(G)` depending only on `G`) and its proof in Section 6.2 (the equilibrium efforts
-are proportional to `e*`). -/
+`m(G) · e*` with `m(G)` depending only on `G`) and its proof in Appendix A.2 (the equilibrium
+efforts are proportional to `e*`). -/
 theorem isLeast_aggregateEffort (e : ℝ≥0) :
     IsLeast (aggregateEffort '' {x | IsComplementary G e x}) (minAggregateEffort G * e) := by
   classical
