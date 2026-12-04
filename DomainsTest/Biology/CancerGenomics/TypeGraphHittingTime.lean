@@ -19,10 +19,10 @@ import Mathlib.Tactic.NormNum
 
 A three-type model on the complete acyclic graph `0 → 1`, `0 → 2`, `1 → 2` (two root-to-target
 paths) with root rates `α = 2`, `β = 1`, an intermediate type of fitness `0`, a target of fitness
-`1` and unit transition rates: its event rates and successors, paths, path weights, total weights
+`1` and unit transition rates: its event rates and successors, path weights, total weights
 (`φ_2 = 2`), growth amplitudes, centring, approximation, changed seeding rates and standing
 assumptions; explicit step sequences for the population and the hitting time; the function
-of equation (4); the binomial–Erlang mixture; and the path-graph model.
+of equation (4); and the path-graph model.
 -/
 
 @[expose] public section
@@ -90,32 +90,7 @@ example : eventSucc (Sum.inr (Sum.inl (1 : Fin 3))) ![3, 0, 0] = ![3, 0, 0] := b
   funext i
   fin_cases i <;> simp [eventSucc]
 
-/-! ### Paths and weights -/
-
-example : [0, 1, 2] ∈ pathsBetween G3 0 2 := by
-  rw [mem_pathsBetween]
-  refine ⟨?_, by decide, rfl, rfl⟩
-  simp only [List.isChain_cons_cons, List.isChain_singleton, and_true]
-  exact ⟨by decide, by decide⟩
-
-example : [0, 2] ∈ pathsBetween G3 0 2 := by
-  rw [mem_pathsBetween]
-  refine ⟨?_, by decide, rfl, rfl⟩
-  simp only [List.isChain_cons_cons, List.isChain_singleton, and_true]
-  decide
-
-/-- A list against the edges is not a path. -/
-example : [0, 2, 1] ∉ pathsBetween G3 0 1 := by
-  rw [mem_pathsBetween]
-  rintro ⟨h, -⟩
-  simp only [List.isChain_cons_cons] at h
-  exact absurd h.2.1 (by decide)
-
-/-- A list with the wrong first vertex is not a path from the root. -/
-example : [1, 2] ∉ pathsBetween G3 0 2 := by
-  rw [mem_pathsBetween]
-  rintro ⟨-, -, h, -⟩
-  exact absurd h (by decide)
+/-! ### Path weights -/
 
 example : M3.tailWeight [1, 2] = 1 := by
   norm_num [Model.tailWeight, Model.rootFitness, Model.fitness, M3]
@@ -355,52 +330,7 @@ example : Tendsto (hittingLimit 2 1 3) atTop (𝓝 ((1 / 2) ^ 3)) :=
 example : Tendsto (hittingLimit 2 1 3) atBot (𝓝 1) :=
   tendsto_hittingLimit_atBot (by norm_num) (by norm_num) 3
 
-/-! ### The binomial–Erlang mixture -/
-
-lemma erlangMeasure_zero (r : ℝ) : erlangMeasure 0 r = Measure.dirac 0 := by
-  have hm : Measurable fun x : Fin 0 → ℝ => ∑ i, x i :=
-    Finset.measurable_sum _ fun i _ => measurable_pi_apply i
-  ext s hs
-  rw [erlangMeasure, Measure.pi_of_empty, Measure.map_apply hm hs,
-    Measure.dirac_apply' _ (hm hs), Measure.dirac_apply' _ hs]
-  have hiff : ∀ y : Fin 0 → ℝ, y ∈ (fun x : Fin 0 → ℝ => ∑ i, x i) ⁻¹' s ↔ (0 : ℝ) ∈ s :=
-    fun y => by rw [Set.mem_preimage, Fin.sum_univ_zero]
-  simp only [Set.indicator, Pi.one_apply]
-  split_ifs with h1 h2 h2
-  · rfl
-  · exact absurd ((hiff _).mp h1) h2
-  · exact absurd ((hiff _).mpr h2) h1
-  · rfl
-
-example (p r : ℝ) : binomialErlangMeasure 0 p r = Measure.dirac 0 := by
-  simp [binomialErlangMeasure, erlangMeasure_zero]
-
-example : IsProbabilityMeasure (binomialErlangMeasure 4 (1 / 2) 3) :=
-  isProbabilityMeasure_binomialErlangMeasure 4 (by norm_num) (by norm_num) (by norm_num)
-
-lemma erlangMeasure_one_singleton : erlangMeasure 1 1 {0} = 0 := by
-  have hm : Measurable fun x : Fin 1 → ℝ => ∑ i, x i :=
-    Finset.measurable_sum _ fun i _ => measurable_pi_apply i
-  rw [erlangMeasure, Measure.map_apply hm (measurableSet_singleton 0)]
-  have hs : (fun x : Fin 1 → ℝ => ∑ i, x i) ⁻¹' {0} = Set.univ.pi fun _ => {0} := by
-    ext x
-    simp [Fin.forall_fin_one]
-  have := isProbabilityMeasure_expMeasure (r := 1) one_pos
-  rw [hs, Measure.pi_pi]
-  have : expMeasure 1 {0} = 0 := by
-    unfold expMeasure
-    exact withDensity_absolutelyContinuous _ _ Real.volume_singleton
-  simp [this]
-
-/-- With success probability `1` the mixture has no atom at `0`. -/
-example : binomialErlangMeasure 1 1 1 {0} = 0 := by
-  simp [binomialErlangMeasure, Finset.sum_range_succ, erlangMeasure_one_singleton]
-
 /-! ### The path graph -/
-
-example : (pathGraph 2).Adj 0 1 := by decide
-
-example : ¬ (pathGraph 2).Adj 0 2 := by decide
 
 /-- Division rates `(2, 1, 1, …)`. -/
 def aP : ℕ → ℝ≥0 := fun i => if i = 0 then 2 else 1

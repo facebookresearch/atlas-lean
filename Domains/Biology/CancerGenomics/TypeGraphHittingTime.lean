@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Digraph.FiniteDAG
+public import MathlibExt.Combinatorics.Digraph.PathsBetween
+public import MathlibExt.Probability.Distributions.BinomialErlang
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.EventJumpHold
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Distributions.Exponential
-import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -68,8 +68,11 @@ equation (4), `((λ/α) / (1 + e^{λ t}) + β/α)^z`, is `hittingLimit`.
   type graph whose root is not the target, replacing the target seeding rates `ν(x, N)` by
   `s(x)` gives `φ_N = ∑_{x → N} Φ_x s(x)`, and along seeding rates `s_k → 0` with `λ > 0` and
   `φ_N > 0` for every `k`, the centring `μ` tends to `∞`.
-* `isProbabilityMeasure_binomialErlangMeasure`: for `0 ≤ p ≤ 1` and `r > 0`, the mixture of
-  Erlang laws of rate `r` with binomial shape is a probability measure.
+
+The paths between two vertices and the path graph are `Digraph.pathsBetween` and
+`Digraph.pathGraph` (`MathlibExt.Combinatorics.Digraph.PathsBetween`), and the binomial–Erlang
+law of Theorem 3 is `ProbabilityTheory.binomialErlangMeasure`
+(`MathlibExt.Probability.Distributions.BinomialErlang`).
 
 The almost sure growth of the non-target types (Theorem 3 of the source) and the limit law of
 the centred hitting time as the target seeding rates tend to `0` (Theorem 1) are stated in
@@ -146,49 +149,6 @@ Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e10
 Theorem 1, equation (4) (right-hand side). -/
 def hittingLimit (a b : ℝ) (z : ℕ) (t : ℝ) : ℝ :=
   ((a - b) / a / (1 + Real.exp ((a - b) * t)) + b / a) ^ z
-
-/-- **Erlang law.** For `k ∈ ℕ` and a rate `r`, the law of the sum of `k` independent
-exponential random variables of rate `r`: the image of the product of `k` copies of
-`expMeasure r` under `x ↦ ∑ i, x i`. For `k = 0` it is the image of the one-point product
-measure under the zero map.
-
-Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866,
-Materials and methods, Theorem 3 (`W` is a sum of independent exponential variables). -/
-def erlangMeasure (k : ℕ) (r : ℝ) : Measure ℝ :=
-  (Measure.pi fun _ : Fin k => expMeasure r).map fun x => ∑ i, x i
-
-/-- **Binomial–Erlang mixture.** For `z ∈ ℕ`, a success probability `p` and a rate `r`, the
-mixture `∑_{k=0}^{z} C(z, k) p^k (1 - p)^{z-k} · erlangMeasure k r` of Erlang laws with binomial
-weights. Each weight enters through `ENNReal.ofReal`, so a negative weight counts as `0`.
-
-Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866,
-Materials and methods, Theorem 3 (`W` is a sum of `K` independent exponential variables with
-parameter `λ/α`, where `K` is binomial with `z` trials and success probability `λ/α`). -/
-def binomialErlangMeasure (z : ℕ) (p r : ℝ) : Measure ℝ :=
-  ∑ k ∈ range (z + 1),
-    ENNReal.ofReal ((z.choose k : ℝ) * p ^ k * (1 - p) ^ (z - k)) • erlangMeasure k r
-
-/-- **Paths between two vertices.** For a digraph `G` on a finite type and vertices `a`, `b`,
-the finite set of duplicate-free vertex lists `p = (p₁, …, p_{l+1})` with `p₁ = a`,
-`p_{l+1} = b` and an edge `p_i → p_{i+1}` of `G` for every `i ≤ l` (the lists of
-`Digraph.paths` with first vertex `a` and last vertex `b`).
-
-Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866, General
-framework (the path set `P_{1,N}`) and Materials and methods (the path sets `P_{1,x}`). -/
-def pathsBetween {V : Type*} [Finite V] (G : Digraph V) (a b : V) : Finset (List V) :=
-  (Digraph.finite_paths (G := G)).subset
-    (t := {p | p ∈ G.paths ∧ p.head? = some a ∧ p.getLast? = some b}) (fun _ hp => hp.1)
-    |>.toFinset
-
-/-- **Path graph.** The digraph on `Fin (n + 1)` whose only edges are `i → i + 1`.
-
-Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866, General
-framework (the path graph, Fig 2). -/
-def pathGraph (n : ℕ) : Digraph (Fin (n + 1)) where
-  Adj i j := (j : ℕ) = i + 1
-
-instance (n : ℕ) : DecidableRel (pathGraph n).Adj := fun i j =>
-  inferInstanceAs (Decidable ((j : ℕ) = i + 1))
 
 namespace Model
 
@@ -303,7 +263,7 @@ the target.
 Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866, General
 framework, equation (3), and Materials and methods (`φ_x`). -/
 def totalWeight (M : Model V) (x : V) : ℝ :=
-  ∑ p ∈ pathsBetween M.graph M.root x, M.pathWeight p
+  ∑ p ∈ M.graph.pathsBetween M.root x, M.pathWeight p
 
 /-- **Growth amplitude of a type.** `Φ_1 = 1` at the root and `Φ_x = φ_x / (λ - λ(x))` at every
 other vertex (the source uses it for the non-target types). Division by `0` gives `0`.
@@ -367,7 +327,7 @@ rates `b i` and transition rate `u i` out of each vertex `i` (used on the edge `
 Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866, General
 framework (the running path-graph example). -/
 def pathModel (n : ℕ) (a b u : ℕ → ℝ≥0) : Model (Fin (n + 2)) where
-  graph := pathGraph (n + 1)
+  graph := Digraph.pathGraph (n + 1)
   root := 0
   target := Fin.last (n + 1)
   birth i := a i
@@ -375,59 +335,9 @@ def pathModel (n : ℕ) (a b u : ℕ → ℝ≥0) : Model (Fin (n + 2)) where
   trans i _ := u i
 
 instance (n : ℕ) (a b u : ℕ → ℝ≥0) : DecidableRel (pathModel n a b u).graph.Adj :=
-  inferInstanceAs (DecidableRel (pathGraph (n + 1)).Adj)
+  inferInstanceAs (DecidableRel (Digraph.pathGraph (n + 1)).Adj)
 
 variable {V : Type*}
-
-/-- **Membership in a path set.** For a digraph `G` on a finite vertex type and vertices `a`,
-`b`, a list `p` lies in `pathsBetween G a b` exactly when consecutive vertices of `p` are joined
-by edges of `G`, `p` has no repeated vertex, its first vertex is `a` and its last vertex is `b`.
-
-Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866, General
-framework (the path set `P_{1,N}`). -/
-theorem mem_pathsBetween [Finite V] {G : Digraph V} {a b : V} {p : List V} :
-    p ∈ pathsBetween G a b ↔
-      p.IsChain G.Adj ∧ p.Nodup ∧ p.head? = some a ∧ p.getLast? = some b := by
-  rw [pathsBetween, Set.Finite.mem_toFinset]
-  simp [Digraph.paths, and_assoc]
-
-/-- **Paths from a vertex to itself.** For every digraph `G` on a finite type and every vertex
-`a`, the only path from `a` to `a` is the one-vertex list `[a]`.
-
-Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866, General
-framework (paths have distinct vertices). -/
-theorem pathsBetween_self [Finite V] (G : Digraph V) (a : V) : pathsBetween G a a = {[a]} := by
-  ext p
-  rw [mem_pathsBetween, Finset.mem_singleton]
-  constructor
-  · rintro ⟨-, hnd, hh, hl⟩
-    rcases p with _ | ⟨c, q⟩
-    · simp at hh
-    · have hc : c = a := by simpa using hh
-      subst hc
-      rcases q with _ | ⟨d, q'⟩
-      · rfl
-      · exfalso
-        rw [List.getLast?_cons_cons] at hl
-        exact (List.nodup_cons.mp hnd).1 (List.mem_of_getLast? hl)
-  · rintro rfl
-    exact ⟨List.isChain_singleton a, List.nodup_singleton a, rfl, by simp⟩
-
-private theorem reflTransGen_of_mem_of_getLast? {R : V → V → Prop} :
-    ∀ {l : List V} {x y : V}, l.IsChain R → y ∈ l → l.getLast? = some x →
-      Relation.ReflTransGen R y x
-  | [], _, _, _, hy, _ => by simp at hy
-  | [c], x, y, _, hy, hl => by
-      simp only [List.mem_singleton] at hy
-      simp only [List.getLast?_singleton, Option.some.injEq] at hl
-      rw [hy, hl]
-  | c :: d :: l, x, y, hch, hy, hl => by
-      rw [List.isChain_cons_cons] at hch
-      rw [List.getLast?_cons_cons] at hl
-      rcases List.mem_cons.mp hy with rfl | hy
-      · exact Relation.ReflTransGen.head hch.1
-          (reflTransGen_of_mem_of_getLast? hch.2 (by simp) hl)
-      · exact reflTransGen_of_mem_of_getLast? hch.2 hy hl
 
 namespace Model
 
@@ -473,7 +383,7 @@ itself is the one-vertex path, of weight `1`.
 Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866, General
 framework, equations (2)–(3), and Materials and methods (`Φ_1 = 1`). -/
 theorem totalWeight_root (M : Model V) : M.totalWeight M.root = 1 := by
-  simp [totalWeight, pathsBetween_self, pathWeight]
+  simp [totalWeight, Digraph.pathsBetween_self, pathWeight]
 
 /-- **Last-edge recursion for total weights.** For a model `M` whose type graph is acyclic, and
 every vertex `y` other than the root,
@@ -489,15 +399,15 @@ theorem totalWeight_eq_sum_parents (M : Model V) [DecidableRel M.graph.Adj]
     (hG : M.graph.IsAcyclic) {y : V} (hy : y ≠ M.root) :
     M.totalWeight y = ∑ x ∈ M.graph.parentsOf y, M.growthAmplitude x * M.trans x y := by
   have hR : ∀ x ∈ M.graph.parentsOf y, M.growthAmplitude x * M.trans x y =
-      ∑ q ∈ pathsBetween M.graph M.root x, M.pathWeight (q ++ [y]) := by
+      ∑ q ∈ M.graph.pathsBetween M.root x, M.pathWeight (q ++ [y]) := by
     intro x _
     by_cases hxr : x = M.root
-    · rw [hxr, pathsBetween_self, Finset.sum_singleton]
+    · rw [hxr, Digraph.pathsBetween_self, Finset.sum_singleton]
       simp [growthAmplitude, pathWeight, tailWeight]
-    · have hsum : ∀ q ∈ pathsBetween M.graph M.root x, M.pathWeight (q ++ [y]) =
+    · have hsum : ∀ q ∈ M.graph.pathsBetween M.root x, M.pathWeight (q ++ [y]) =
           M.pathWeight q * ((M.trans x y : ℝ) / (M.rootFitness - M.fitness x)) := by
         intro q hq
-        obtain ⟨-, -, hh, hl⟩ := mem_pathsBetween.mp hq
+        obtain ⟨-, -, hh, hl⟩ := Digraph.mem_pathsBetween.mp hq
         rcases q with _ | ⟨c, _ | ⟨d, q'⟩⟩
         · simp at hh
         · simp only [List.head?_cons, Option.some.injEq] at hh
@@ -512,17 +422,18 @@ theorem totalWeight_eq_sum_parents (M : Model V) [DecidableRel M.graph.Adj]
       simp only [growthAmplitude, hxr, ↓reduceIte, totalWeight]
       ring
   have hL : M.totalWeight y = ∑ xq ∈ (M.graph.parentsOf y).sigma
-      (fun x => pathsBetween M.graph M.root x), M.pathWeight (xq.2 ++ [y]) := by
+      (fun x => M.graph.pathsBetween M.root x), M.pathWeight (xq.2 ++ [y]) := by
     rw [totalWeight]
     symm
     refine Finset.sum_nbij' (fun xq => xq.2 ++ [y])
       (fun p => ⟨p.dropLast.getLastD y, p.dropLast⟩) ?_ ?_ ?_ ?_ ?_
     · rintro ⟨x, q⟩ hxq
-      rw [Finset.mem_sigma, Digraph.mem_parentsOf, mem_pathsBetween] at hxq
-      obtain ⟨hxy, hch, hnd, hh, hl⟩ := hxq
+      rw [Finset.mem_sigma, Digraph.mem_parentsOf] at hxq
+      obtain ⟨hxy, hq⟩ := hxq
+      obtain ⟨hch, hnd, hh, hl⟩ := Digraph.mem_pathsBetween.mp hq
       have hyq : y ∉ q := fun hyq =>
-        hG y (Relation.TransGen.tail' (reflTransGen_of_mem_of_getLast? hch hyq hl) hxy)
-      refine mem_pathsBetween.mpr ⟨?_, ?_, ?_, List.getLast?_concat⟩
+        hG y (Relation.TransGen.tail' (Digraph.reflTransGen_of_mem_pathsBetween hq hyq) hxy)
+      refine Digraph.mem_pathsBetween.mpr ⟨?_, ?_, ?_, List.getLast?_concat⟩
       · refine hch.append (List.isChain_singleton y) ?_
         intro x' hx' y' hy'
         rw [hl, Option.mem_def, Option.some_inj] at hx'
@@ -536,7 +447,7 @@ theorem totalWeight_eq_sum_parents (M : Model V) [DecidableRel M.graph.Adj]
       · rw [List.head?_append, hh]
         rfl
     · intro p hp
-      obtain ⟨hch, hnd, hh, hl⟩ := mem_pathsBetween.mp hp
+      obtain ⟨hch, hnd, hh, hl⟩ := Digraph.mem_pathsBetween.mp hp
       have hp_eq : p.dropLast ++ [y] = p := List.dropLast_append_getLast? y hl
       rw [← hp_eq] at hch hnd hh
       rcases hq : p.dropLast with _ | ⟨c, q'⟩
@@ -551,14 +462,14 @@ theorem totalWeight_eq_sum_parents (M : Model V) [DecidableRel M.graph.Adj]
           rw [Digraph.mem_parentsOf]
           exact (List.isChain_append.mp hch).2.2 _ hx y rfl
         · simp only [List.getLastD_eq_getLast?, hx, Option.getD_some]
-          refine mem_pathsBetween.mpr ⟨hch.left_of_append, hnd.of_append_left, ?_, hx⟩
+          refine Digraph.mem_pathsBetween.mpr ⟨hch.left_of_append, hnd.of_append_left, ?_, hx⟩
           simpa using hh
     · rintro ⟨x, q⟩ hxq
-      rw [Finset.mem_sigma, mem_pathsBetween] at hxq
+      rw [Finset.mem_sigma, Digraph.mem_pathsBetween] at hxq
       obtain ⟨-, -, -, -, hl⟩ := hxq
       simp only [List.dropLast_concat, List.getLastD_eq_getLast?, hl, Option.getD_some]
     · intro p hp
-      obtain ⟨-, -, -, hl⟩ := mem_pathsBetween.mp hp
+      obtain ⟨-, -, -, hl⟩ := Digraph.mem_pathsBetween.mp hp
       exact List.dropLast_append_getLast? y hl
     · intro _ _
       rfl
@@ -566,19 +477,6 @@ theorem totalWeight_eq_sum_parents (M : Model V) [DecidableRel M.graph.Adj]
   exact (Finset.sum_congr rfl hR).symm
 
 end Model
-
-/-- **The path graph is acyclic.** For every `n`, the path graph on `Fin (n + 1)`, with edges
-`i → i + 1`, has no directed cycle.
-
-Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866, General
-framework (the path graph, Fig 2, in the acyclic setting). -/
-theorem pathGraph_isAcyclic (n : ℕ) : (pathGraph n).IsAcyclic := by
-  have key : ∀ a b, Relation.TransGen (pathGraph n).Adj a b → (a : ℕ) < b := by
-    intro a b h
-    induction h with
-    | single hab => simp only [pathGraph] at hab; omega
-    | tail _ hbc ih => simp only [pathGraph] at hbc; omega
-  exact fun v hv => lt_irrefl _ (key v v hv)
 
 private theorem prod_shift_aux (f g : ℕ → ℝ) : ∀ n : ℕ,
     (∏ j ∈ range n, f j / g j) * f n = f 0 * ∏ j ∈ range n, f (j + 1) / g j
@@ -663,42 +561,6 @@ Theorem 1 and the discussion of the centring term `μ` (case `β = 0`, `z = 1`).
 theorem hittingLimit_zero_one_zero {a : ℝ} (ha : 0 < a) : hittingLimit a 0 1 0 = 1 / 2 := by
   norm_num [hittingLimit, ha.ne']
 
-/-- **Erlang laws are probability measures.** For every `k ∈ ℕ` and every rate `r > 0`, the law
-of the sum of `k` independent exponential variables of rate `r` is a probability measure.
-
-Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866,
-Materials and methods, Theorem 3 (`W` is a sum of independent exponential variables). -/
-theorem isProbabilityMeasure_erlangMeasure (k : ℕ) {r : ℝ} (hr : 0 < r) :
-    IsProbabilityMeasure (erlangMeasure k r) := by
-  have := isProbabilityMeasure_expMeasure hr
-  unfold erlangMeasure
-  infer_instance
-
-/-- **The binomial–Erlang mixture is a probability measure.** For every `z ∈ ℕ`, every success
-probability `0 ≤ p ≤ 1` and every rate `r > 0`, the mixture
-`∑_{k=0}^{z} C(z, k) p^k (1 - p)^{z-k} · erlangMeasure k r` has total mass `1`.
-
-Source: M. D. Nicholson, T. Antal, *PLoS Computational Biology* 15(4) (2019) e1006866,
-Materials and methods, Theorem 3 (the law of `W`). -/
-theorem isProbabilityMeasure_binomialErlangMeasure (z : ℕ) {p r : ℝ} (hp0 : 0 ≤ p)
-    (hp1 : p ≤ 1) (hr : 0 < r) : IsProbabilityMeasure (binomialErlangMeasure z p r) := by
-  constructor
-  have hq : 0 ≤ 1 - p := by linarith
-  have hw : ∀ k ∈ range (z + 1), 0 ≤ (z.choose k : ℝ) * p ^ k * (1 - p) ^ (z - k) :=
-    fun k _ => by positivity
-  have hsum : ∑ k ∈ range (z + 1), (z.choose k : ℝ) * p ^ k * (1 - p) ^ (z - k) = 1 := by
-    calc ∑ k ∈ range (z + 1), (z.choose k : ℝ) * p ^ k * (1 - p) ^ (z - k)
-        = ∑ m ∈ range (z + 1), p ^ m * (1 - p) ^ (z - m) * (z.choose m : ℝ) :=
-          Finset.sum_congr rfl fun k _ => by ring
-      _ = (p + (1 - p)) ^ z := (add_pow p (1 - p) z).symm
-      _ = 1 := by rw [add_sub_cancel, one_pow]
-  have hE : ∀ k, erlangMeasure k r Set.univ = 1 := fun k => by
-    have := isProbabilityMeasure_erlangMeasure k hr
-    exact measure_univ
-  simp only [binomialErlangMeasure, FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul,
-    Pi.smul_apply, smul_eq_mul, hE, mul_one]
-  rw [← ENNReal.ofReal_sum_of_nonneg hw, hsum, ENNReal.ofReal_one]
-
 namespace Model
 
 /-- **Growth amplitudes on the path graph.** For the path-graph model with division rates `a`,
@@ -723,11 +585,11 @@ theorem growthAmplitude_pathModel (n : ℕ) (a b u : ℕ → ℝ≥0) (k : Fin (
     have hpar : (pathModel n a b u).graph.parentsOf ⟨k + 1, hk⟩ = {⟨k, hk'⟩} := by
       ext x
       rw [Digraph.mem_parentsOf, Finset.mem_singleton]
-      simp only [pathModel, pathGraph, Fin.ext_iff]
+      simp only [pathModel, Digraph.pathGraph, Fin.ext_iff]
       omega
     simp only [growthAmplitude, hne, ↓reduceIte]
-    rw [totalWeight_eq_sum_parents _ (pathGraph_isAcyclic _) hne, hpar, Finset.sum_singleton,
-      ih hk', Finset.prod_range_succ]
+    rw [totalWeight_eq_sum_parents _ (Digraph.pathGraph_isAcyclic _) hne, hpar,
+      Finset.sum_singleton, ih hk', Finset.prod_range_succ]
     simp only [pathModel, rootFitness, fitness, Fin.val_zero]
     ring
 
@@ -751,9 +613,9 @@ theorem totalWeight_pathModel_target (n : ℕ) (a b u : ℕ → ℝ≥0) :
   have hpar : (pathModel n a b u).graph.parentsOf (Fin.last (n + 1)) = {⟨n, hn⟩} := by
     ext x
     rw [Digraph.mem_parentsOf, Finset.mem_singleton]
-    simp only [pathModel, pathGraph, Fin.ext_iff, Fin.val_last]
+    simp only [pathModel, Digraph.pathGraph, Fin.ext_iff, Fin.val_last]
     omega
-  rw [totalWeight_eq_sum_parents _ (pathGraph_isAcyclic _) hne, hpar, Finset.sum_singleton,
+  rw [totalWeight_eq_sum_parents _ (Digraph.pathGraph_isAcyclic _) hne, hpar, Finset.sum_singleton,
     growthAmplitude_pathModel]
   exact prod_shift_aux (fun j => (u j : ℝ))
     (fun j => ((a 0 : ℝ) - b 0) - ((a (j + 1) : ℝ) - b (j + 1))) n
@@ -936,9 +798,8 @@ theorem totalWeight_withSeeding_target (M : Model V) [DecidableRel M.graph.Adj]
     unfold totalWeight
     refine Finset.sum_congr rfl fun q hq => ?_
     refine M.pathWeight_withSeeding s q fun hmem => ?_
-    obtain ⟨hch, -, -, hl⟩ := mem_pathsBetween.mp hq
     exact hG _ (Relation.TransGen.tail'
-      (reflTransGen_of_mem_of_getLast? hch (List.mem_of_mem_tail hmem) hl) hx)
+      (Digraph.reflTransGen_of_mem_pathsBetween hq (List.mem_of_mem_tail hmem)) hx)
   have hΦ : (M.withSeeding s).growthAmplitude x = M.growthAmplitude x := by
     unfold growthAmplitude
     rw [htw]
