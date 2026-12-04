@@ -22,7 +22,7 @@ closure. All perturbations supported in the pattern preserve nonsingularity exac
 original matrix is nonsingular and the closure contains every row. Because the criterion depends
 only on which entries vanish, the nonnegativity assumption of the source is not needed.
 
-Based on this repository's formalization of David Hartman and Milan Hladík's paper
+Based on an earlier formalization of David Hartman and Milan Hladík's paper
 *Regularity radius: properties, approximation and a not a priori exponential algorithm*,
 Electron. J. Linear Algebra 33 (2018), 122–136, Theorem 3.2 (arXiv:1806.09988v1), in
 `FormalizedPapers/LinearAlgebra/HartmanHladik2018/RegularityRadius/Finiteness.lean`.
