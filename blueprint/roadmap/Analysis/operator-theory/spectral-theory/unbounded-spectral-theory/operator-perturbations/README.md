@@ -17,3 +17,5 @@ Closed operator graph families, relative perturbations, sectorial form represent
 - [Unitary transport and rellich crossings](unitary-transport-and-rellich-crossings/README.md)
 
 - [Rellich eigenvalue crossings](rellich-eigenvalue-crossings/README.md)
+
+- [Analytic projection evolution](analytic-projection-evolution/README.md)
