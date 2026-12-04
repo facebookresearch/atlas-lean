@@ -95,7 +95,9 @@ noncomputable def economy : ExchangeEconomy (Fin 2) (Fin 2) where
   endowment := ![![2, 0], ![0, 2]]
   utility := fun _ => utility
 
-/-- At prices `(a,b) > 0`, consumer 0 demands `(1,a/b)` and consumer 1 demands `(b/a,1)`. -/
+/-- Two consumers with geometric-mean utility own `(2,0)` and `(0,2)`, respectively. At prices
+`(a,b)` with `a,b > 0`, their bundles maximize utility on their respective endowment budgets
+if and only if consumer 0 receives `(1,a/b)` and consumer 1 receives `(b/a,1)`. -/
 theorem demands_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : Fin 2 → Fin 2 → ℝ) :
     (∀ i, _root_.Economics.Consumer.IsMarshallianDemand (economy.utility i) {z | 0 ≤ z}
       ![a, b] (![a, b] ⬝ᵥ economy.endowment i) (x i)) ↔ x = ![![1, a / b], ![b / a, 1]] := by
@@ -124,7 +126,8 @@ theorem demands_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : Fin 2 → Fin 2 �
         fin_cases j <;> norm_num [cobbDouglasDemand] <;> field_simp [ha.ne', hb.ne']]
   exact (forall_congr' hdem).trans funext_iff.symm
 
-/-- The two consumers each consume `(1,1)` at the numeraire prices `(1,1)`. -/
+/-- For two consumers with geometric-mean utility and endowments `(2,0)` and `(0,2)`, prices
+`(1,1)` and the allocation giving each consumer `(1,1)` form a Walrasian equilibrium. -/
 theorem unit_equilibrium : economy.IsWalrasianEquilibrium ![1, 1] (fun _ => ![1, 1]) := by
   let p : Fin 2 → ℝ := ![1, 1]
   let x : Fin 2 → Fin 2 → ℝ := fun _ => ![1, 1]
@@ -141,9 +144,9 @@ theorem unit_equilibrium : economy.IsWalrasianEquilibrium ![1, 1] (fun _ => ![1,
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num [x]
 
-/-- With strictly positive prices any competitive equilibrium has equal prices and assigns
-`(1,1)` to both consumers. Conversely every positively scaled copy of `(1,1)` supports that
-allocation. No statement about price uniqueness is made before normalization. -/
+/-- In the two-consumer geometric-mean economy with endowments `(2,0)` and `(0,2)`, let `a,b > 0`.
+Prices `(a,b)` and allocation `x` form a Walrasian equilibrium if and only if `a = b` and both
+consumers receive `(1,1)`. -/
 theorem equilibrium_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : Fin 2 → Fin 2 → ℝ) :
     economy.IsWalrasianEquilibrium ![a, b] x ↔ a = b ∧ x = fun _ => ![1, 1] := by
   constructor
@@ -165,11 +168,12 @@ theorem equilibrium_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : Fin 2 → Fin
     rw [← hp]
     exact (economy.isWalrasianEquilibrium_smul_iff ha _ _).2 unit_equilibrium
 
-/-- A competitive equilibrium in this economy cannot have a zero price. On either boundary
-ray, the consumer endowed with the priced good can keep two units of it and take enough of
-the free good to improve on any proposed bundle (Example 10.3). -/
+/-- Both prices are strictly positive in every Walrasian equilibrium of the two-consumer
+geometric-mean economy with endowments `(2,0)` and `(0,2)`. -/
 theorem prices_pos {p : Fin 2 → ℝ} {x : Fin 2 → Fin 2 → ℝ}
     (h : economy.IsWalrasianEquilibrium p x) : ∀ j, 0 < p j := by
+  -- On either boundary ray the owner of the priced good can keep both units of it and take
+  -- enough of the free good to improve strictly while remaining within the endowment budget.
   intro j
   by_contra! hz
   have hzero := le_antisymm hz (h.1 j)
@@ -201,7 +205,9 @@ theorem prices_pos {p : Fin 2 → ℝ} {x : Fin 2 → Fin 2 → ℝ}
     have hlt := Real.sqrt_lt_sqrt hv (by linarith : v < 2 * (v + 1))
     exact (not_lt_of_ge hopt) hlt
 
-/-- All equilibrium prices, with neither positivity nor normalization assumed in advance. -/
+/-- In the two-consumer geometric-mean economy with endowments `(2,0)` and `(0,2)`, prices `p`
+and allocation `x` form a Walrasian equilibrium if and only if `p = t(1,1)` for some `t > 0` and
+each consumer receives `(1,1)`. No sign or normalization hypothesis on `p` is required. -/
 theorem equilibrium_ray_iff (p : Fin 2 → ℝ) (x : Fin 2 → Fin 2 → ℝ) :
     economy.IsWalrasianEquilibrium p x ↔
       (∃ t : ℝ, 0 < t ∧ p = t • ![1, 1]) ∧ x = fun _ => ![1, 1] := by
