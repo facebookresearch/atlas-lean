@@ -59,7 +59,9 @@ instance smallEtaleCoefficientStalkFamily_reflectsIsomorphisms.{w} (X : Scheme.{
   haveI : ∀ p : P.FullSubcategory,
       IsIso ((p.obj.sheafFiber (A := AddCommGrpCat.{max u w})).map a) := by
     intro p
-    obtain ⟨x, rfl⟩ := p.property
+    obtain ⟨x, hx⟩ := (ObjectProperty.ofObj_iff
+      (smallEtaleCoefficientPointAt.{u, w} X) p.obj).mp p.property
+    rw [← hx]
     change IsIso (((evaluation (Discrete X) AddCommGrpCat.{max u w}).obj ⟨x⟩).map
       ((smallEtaleCoefficientStalkFamily.{u, w} X).map a))
     infer_instance
