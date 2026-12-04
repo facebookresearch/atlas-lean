@@ -14,6 +14,7 @@ import Mathlib.Tactic.NormNum
 namespace MathlibExtTest.GameTheory.MechanismDesign.FiniteBundleRevenue
 
 open Finset Convexity MathlibExt.GameTheory.MechanismDesign
+open MathlibExt.GameTheory.FairDivision.Indivisible (bundleValue)
 open MathlibExt.GameTheory.MechanismDesign.FiniteBundleRevenue
 open MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue (postedPayment postedRevenue)
 
@@ -89,6 +90,42 @@ example : itemPrice tiePrices
 
 private noncomputable def prior : StdSimplex ℝ Unit := .single ()
 private noncomputable def valuation (_ : Unit) : BundleValuation Bool := complements
+
+private noncomputable def partialType (_ : Unit) : BundleValuation Bool :=
+  BundleValuation.ofAdditive (fun g ↦ if g then 3 else 0) (by intro g; cases g <;> norm_num)
+
+private theorem partialType_choice : itemChoice (fun _ ↦ 1) (partialType ()) = {true} := by
+  have h := itemChoice_utility (fun _ ↦ 1) (partialType ()) {true}
+  rcases subsets_bool (itemChoice (fun _ ↦ 1) (partialType ())) with hS | hS | hS | hS
+  all_goals
+    first
+    | exact hS
+    | rw [hS] at h
+      norm_num [partialType, BundleValuation.ofAdditive, bundleValue,
+        itemPrice, Fintype.univ_bool] at h
+
+-- Item pricing returns the actual partial allocation, not just the right total payment.
+example : itemMechanism partialType (fun _ ↦ 1) (fun _ ↦ ()) =
+    (StdSimplex.single (fun g : Bool ↦ if g then some () else none), fun _ ↦ 1) := by
+  simp [itemMechanism, partialType_choice, bundleLottery, itemPrice]
+
+private noncomputable def zeroType (_ : Unit) : BundleValuation Bool :=
+  BundleValuation.ofAdditive (fun _ ↦ 0) (fun _ ↦ le_rfl)
+
+-- Selling for free at total indifference must allocate all goods, not the empty bundle.
+example : bundleMechanism zeroType 0 (fun _ ↦ ()) =
+    (StdSimplex.single (fun _ : Bool ↦ some ()), fun _ ↦ 0) := by
+  simp [bundleMechanism, bundleLottery, postedPayment, zeroType, BundleValuation.ofAdditive,
+    bundleValue]
+
+-- Strictly positive surplus also trades; the no-sale branch never allocates or charges.
+example : bundleMechanism valuation 4 (fun _ ↦ ()) =
+    (StdSimplex.single (fun _ : Bool ↦ some ()), fun _ ↦ 4) := by
+  norm_num [bundleMechanism, bundleLottery, postedPayment, valuation, complements]
+
+example : bundleMechanism valuation 6 (fun _ ↦ ()) =
+    (StdSimplex.single (fun _ : Bool ↦ none), fun _ ↦ 0) := by
+  norm_num [bundleMechanism, bundleLottery, postedPayment, valuation, complements]
 
 -- Equality at the grand-bundle price charges the price and is in unrestricted OPT's domain.
 example : 5 ∈ feasibleRevenues valuation prior := by
