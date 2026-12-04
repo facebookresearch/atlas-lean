@@ -15,6 +15,7 @@ public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Order.Real
 
 import MathlibExt.Probability.FiniteMarkovChainConvergence
+import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 import Mathlib.Analysis.Normed.Group.Continuity
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.LinearCombination
@@ -26,28 +27,36 @@ import Mathlib.Topology.Order.Compact
 
 Let `P` be a row-stochastic matrix on a finite state space `S`
 (`P ∈ Matrix.rowStochastic ℝ S`). For `0 < u ≤ 1` the matrix `1 - (1 - u) • P` is invertible, and
-the *Abel resolvent* `u • (1 - (1 - u) • P)⁻¹` is again row-stochastic. By the Neumann series it
-is the Abel mean `∑ₜ u (1 - u)ᵗ Pᵗ` of the powers of `P`; the proofs here use only its defining
-equation `(1 - (1 - u) • P) * R = u • 1`.
+the *Abel resolvent* `u • (1 - (1 - u) • P)⁻¹` is again row-stochastic. It is the Abel mean
+`∑ₜ u (1 - u)ᵗ Pᵗ` of the powers of `P`, by the Neumann series of `(1 - u) • P`, a nonnegative
+matrix with row sums `1 - u < 1` (`MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one`,
+in `Domains/Economics/InputOutput/LeontiefNeumann.lean`). The proofs here do not use the series,
+only the resolvent's defining equation `(1 - (1 - u) • P) * R = u • 1`.
 
 The Abel resolvent converges, as `u → 0⁺`, to the matrix all of whose rows equal the stationary
 distribution of `P` whenever that distribution is unique. Unlike the powers `Pⁿ`, it needs no
 aperiodicity: for the two-state swap chain `Pⁿ` oscillates, while the Abel resolvent converges to
 the matrix with all entries `1 / 2`. The proof is by compactness: every cluster point of the Abel
 resolvent is row-stochastic and each of its rows is stationary. Uniqueness holds, for instance,
-when some state can be reached from every state along transitions of positive probability; then
-every harmonic function of `P` is constant (a maximum principle).
+when some state `r` is reached from every state `i` with positive probability, `0 < (P ^ n) i r`
+for some `n`: then every harmonic function of `P` is constant, by the maximum principle
+`Matrix.eq_of_harmonic`.
 
 ## Main results
 
-* `isCompact_rowStochastic`: the row-stochastic matrices form a compact set.
-* `isUnit_one_sub_smul_of_mem_rowStochastic`: `1 - c • P` is invertible for `|c| < 1`.
+* `Matrix.isCompact_rowStochastic`: the row-stochastic matrices form a compact set.
+* `Matrix.isUnit_one_sub_smul_of_mem_rowStochastic`: `1 - c • P` is invertible for a
+  row-stochastic `P` and `|c| < 1`.
+* `Matrix.exists_pow_apply_pos_iff_reflTransGen`: for an entrywise nonnegative real matrix `M`,
+  some power `M ^ n` has a positive `(i, j)` entry iff `j` is reached from `i` along positive
+  entries of `M`.
 * `smul_inv_one_sub_smul_mem_rowStochastic`: for `0 < u ≤ 1` the Abel resolvent
   `u • (1 - (1 - u) • P)⁻¹` is row-stochastic.
 * `vecMul_smul_inv_one_sub_smul_eq_self`: for `0 < u ≤ 1` a stationary vector of `P` is
   stationary for the Abel resolvent.
-* `eq_of_mulVec_eq_self_of_reachable`: if some state `r` can be reached from every state along
-  transitions of positive probability, every function `h` with `P *ᵥ h = h` is constant.
+* `eq_of_mulVec_eq_self_of_reachable`: if some state `r` is reached from every state with
+  positive probability (`∀ i, ∃ n, 0 < (P ^ n) i r`), every function `h` with `P *ᵥ h = h` is
+  constant; this is the case `B = {r}` of the maximum principle `Matrix.eq_of_harmonic`.
 * `eq_of_vecMul_eq_self_of_reachable`, `existsUnique_stationary_of_reachable`: under the same
   hypothesis, any two vectors `w` of total mass `1` with `w ᵥ* P = w` agree, so `P` has exactly
   one stationary distribution.
@@ -67,7 +76,7 @@ every harmonic function of `P` is constant (a maximum principle).
 
 open Filter Matrix Topology
 
-namespace MathlibExt.Probability.AbelResolvent
+namespace Matrix
 
 variable {S : Type*} [Fintype S] [DecidableEq S] {P : Matrix S S ℝ}
 
@@ -131,6 +140,50 @@ theorem isUnit_one_sub_smul_of_mem_rowStochastic (hP : P ∈ rowStochastic ℝ S
   have hi : (x - y) i = 0 := abs_nonpos_iff.mp ((hi₀ i).trans hzero)
   simpa [sub_eq_zero] using hi
 
+/-- **Positive entries of the powers of a nonnegative matrix.** For an entrywise nonnegative real
+matrix `M` over a finite index type and indices `i`, `j`, some power `M ^ n` has a positive
+`(i, j)` entry iff `j` is reached from `i` along positive entries of `M`:
+`(∃ n, 0 < (M ^ n) i j) ↔ Relation.ReflTransGen (fun a b => 0 < M a b) i j`.
+
+Source: derived here, by induction on `n` and on the path. `Matrix.pow_apply_pos_iff_nonempty_path`
+states the same for each `n` and the paths of length `n` in `Matrix.toQuiver M`. -/
+theorem exists_pow_apply_pos_iff_reflTransGen {M : Matrix S S ℝ} (hM : ∀ i j, 0 ≤ M i j)
+    (i j : S) : (∃ n, 0 < (M ^ n) i j) ↔ Relation.ReflTransGen (fun a b => 0 < M a b) i j := by
+  constructor
+  · rintro ⟨n, hn⟩
+    induction n generalizing j with
+    | zero =>
+      rw [pow_zero, Matrix.one_apply] at hn
+      split_ifs at hn with h
+      · exact h ▸ .refl
+      · exact absurd hn (lt_irrefl 0)
+    | succ n ih =>
+      rw [pow_succ, Matrix.mul_apply, Finset.sum_pos_iff_of_nonneg fun l _ =>
+        mul_nonneg (pow_apply_nonneg hM n i l) (hM l j)] at hn
+      obtain ⟨l, -, hl⟩ := hn
+      have h₁ : 0 < (M ^ n) i l := (pow_apply_nonneg hM n i l).lt_of_ne fun h => by
+        rw [← h, zero_mul] at hl
+        exact lt_irrefl 0 hl
+      have h₂ : 0 < M l j := (hM l j).lt_of_ne fun h => by
+        rw [← h, mul_zero] at hl
+        exact lt_irrefl 0 hl
+      exact (ih l h₁).tail h₂
+  · intro h
+    induction h with
+    | refl => exact ⟨0, by simp⟩
+    | @tail b c _ hbc ih =>
+      obtain ⟨n, hn⟩ := ih
+      refine ⟨n + 1, ?_⟩
+      rw [pow_succ, Matrix.mul_apply]
+      exact (mul_pos hn hbc).trans_le (Finset.single_le_sum (f := fun k => (M ^ n) i k * M k c)
+        (fun k _ => mul_nonneg (pow_apply_nonneg hM n i k) (hM k c)) (Finset.mem_univ b))
+
+end Matrix
+
+namespace MathlibExt.Probability.AbelResolvent
+
+variable {S : Type*} [Fintype S] [DecidableEq S] {P : Matrix S S ℝ}
+
 /-- `(1 - (1 - u) • P)⁻¹` is a genuine inverse for `0 < u ≤ 1`. -/
 private theorem isUnit_det_one_sub_smul (hP : P ∈ rowStochastic ℝ S) {u : ℝ} (hu0 : 0 < u)
     (hu1 : u ≤ 1) : IsUnit (1 - (1 - u) • P).det :=
@@ -170,8 +223,9 @@ private theorem resolvent_eq_right (hP : P ∈ rowStochastic ℝ S) {u : ℝ} (h
 and its rows sum to `1`.
 
 Source: derived here. The entries of `M = (1 - (1 - u) • P)⁻¹` satisfy
-`M i j = 1 i j + (1 - u) ∑ₖ P i k M k j`, and at a row `i` where a column of `M` is smallest this
-forces `u M i j ≥ 0`; the row sums follow from `(1 - (1 - u) • P) *ᵥ 1 = u • 1`.
+`M i j = 1 i j + (1 - u) ∑ₖ P i k M k j`; if column `j` of `M` is smallest at row `i₀`, this
+forces `u M i₀ j ≥ 0`, so the column is nonnegative. The row sums follow from
+`(1 - (1 - u) • P) *ᵥ 1 = u • 1`.
 `Matrix.inv_one_sub_nonneg` proves the nonnegativity of `(1 - K)⁻¹` for an entrywise nonnegative
 `K` of spectral radius below `1`. -/
 theorem smul_inv_one_sub_smul_mem_rowStochastic (hP : P ∈ rowStochastic ℝ S) {u : ℝ}
@@ -228,52 +282,23 @@ theorem vecMul_smul_inv_one_sub_smul_eq_self (hP : P ∈ rowStochastic ℝ S) {u
   rw [hπu, smul_vecMul] at h
   exact smul_right_injective _ hu0.ne' h
 
-/-- A `P`-harmonic function keeps a maximal value along a transition of positive probability. -/
-private theorem eq_of_le_of_mulVec_eq_self (hP : P ∈ rowStochastic ℝ S) {h : S → ℝ}
-    (hh : P *ᵥ h = h) {a b : S} (hmax : ∀ k, h k ≤ h a) (hab : 0 < P a b) : h b = h a := by
-  have h1 : ∑ k, P a k * h k = h a := by
-    simpa [mulVec, dotProduct] using congrFun hh a
-  have hsum : ∑ k, P a k * (h a - h k) = 0 := by
-    rw [Finset.sum_congr rfl fun k _ => mul_sub (P a k) (h a) (h k), Finset.sum_sub_distrib,
-      ← Finset.sum_mul, sum_row_of_mem_rowStochastic hP, one_mul, h1, sub_self]
-  have hterm := (Finset.sum_eq_zero_iff_of_nonneg fun k _ =>
-    mul_nonneg (nonneg_of_mem_rowStochastic hP) (sub_nonneg.2 (hmax k))).1 hsum b
-      (Finset.mem_univ b)
-  rcases mul_eq_zero.1 hterm with h0 | h0
-  · exact absurd h0 hab.ne'
-  · linarith
-
-/-- A `P`-harmonic function keeps a maximal value along paths of positive probability. -/
-private theorem eq_of_reflTransGen_of_mulVec_eq_self (hP : P ∈ rowStochastic ℝ S) {h : S → ℝ}
-    (hh : P *ᵥ h = h) {a : S} (hmax : ∀ k, h k ≤ h a) {b : S}
-    (hab : Relation.ReflTransGen (fun x y => 0 < P x y) a b) : h b = h a := by
-  induction hab with
-  | refl => rfl
-  | @tail b c _ hbc ih =>
-    have hmax' : ∀ k, h k ≤ h b := fun k => ih ▸ hmax k
-    exact (eq_of_le_of_mulVec_eq_self hP hh hmax' hbc).trans ih
-
 /-- **Harmonic functions of a stochastic matrix with a state reachable from all are constant.**
-Let `P` be row-stochastic and `r` a state that can be reached from every state along transitions of
-positive probability (`Relation.ReflTransGen (fun a b => 0 < P a b) i r` for every `i`). If
-`P *ᵥ h = h`, then `h i = h r` for every state `i`.
+Let `P` be row-stochastic and `r` a state reached from every state with positive probability: for
+every state `i` there is `n` with `0 < (P ^ n) i r`. If `P *ᵥ h = h`, then `h i = h r` for every
+state `i`.
 
-Source: derived here, by the maximum principle: the maximum and the minimum of `h` both
-propagate along positive transitions to `r`; compare Levin, Peres and Wilmer, Lemma 1.16, for
-irreducible chains. -/
+Source: the case `B = {r}` of the maximum principle `Matrix.eq_of_harmonic`, which compares `h`
+with the constant function `h r`; compare Levin, Peres and Wilmer, Lemma 1.16, for irreducible
+chains. -/
 theorem eq_of_mulVec_eq_self_of_reachable (hP : P ∈ rowStochastic ℝ S) {r : S}
-    (hr : ∀ i, Relation.ReflTransGen (fun a b => 0 < P a b) i r) {h : S → ℝ}
-    (hh : P *ᵥ h = h) (i : S) : h i = h r := by
-  have : Nonempty S := ⟨r⟩
-  obtain ⟨a, ha⟩ := Finite.exists_max h
-  obtain ⟨b, hb⟩ := Finite.exists_max fun k => -h k
-  have hneg : P *ᵥ (-h) = -h := by rw [mulVec_neg, hh]
-  have hra : h r = h a := eq_of_reflTransGen_of_mulVec_eq_self hP hh ha (hr a)
-  have hrb : (-h) r = (-h) b := eq_of_reflTransGen_of_mulVec_eq_self hP hneg hb (hr b)
-  have h1 := ha i
-  have h2 := hb i
-  simp only [Pi.neg_apply] at hrb
-  linarith
+    (hr : ∀ i, ∃ n, 0 < (P ^ n) i r) {h : S → ℝ} (hh : P *ᵥ h = h) (i : S) : h i = h r := by
+  refine Matrix.eq_of_harmonic hP (B := {r}) (f := h) (g := fun _ => h r)
+    (fun x _ => ?_) (fun x _ => ?_) (fun x _ => ?_) (fun b hb => ?_) i
+  · obtain ⟨n, hn⟩ := hr x
+    exact ⟨n, r, Set.mem_singleton r, hn⟩
+  · simpa [mulVec, dotProduct] using (congrFun hh x).symm
+  · rw [← Finset.sum_mul, sum_row_of_mem_rowStochastic hP, one_mul]
+  · rw [Set.mem_singleton_iff.1 hb]
 
 /-- A cluster point of a function that converges is its limit. -/
 private theorem eq_of_mapClusterPt_of_tendsto {α X : Type*} [TopologicalSpace X] [T2Space X]
@@ -351,16 +376,16 @@ theorem tendsto_smul_inv_one_sub_smul_nhdsGT_zero (hP : P ∈ rowStochastic ℝ 
   simp [hrow i]
 
 /-- **Unique stationary vector of a stochastic matrix with a state reachable from all.** Let `P`
-be row-stochastic and `r` a state that can be reached from every state along transitions of
-positive probability. Any two vectors `w`, `w'` of total mass `1` with `w ᵥ* P = w` and
-`w' ᵥ* P = w'` are equal; they need not be nonnegative.
+be row-stochastic and `r` a state reached from every state with positive probability: for every
+state `i` there is `n` with `0 < (P ^ n) i r`. Any two vectors `w`, `w'` of total mass `1` with
+`w ᵥ* P = w` and `w' ᵥ* P = w'` are equal; they need not be nonnegative.
 
 Source: derived here: a cluster point `L` of the Abel resolvent at `0⁺` has `P * L = L`, so its
 columns are harmonic and hence constant (`eq_of_mulVec_eq_self_of_reachable`), and
 `w = w ᵥ* L` is the common row of `L`. Compare Levin, Peres and Wilmer, Corollary 1.17, for
 irreducible chains. -/
 theorem eq_of_vecMul_eq_self_of_reachable (hP : P ∈ rowStochastic ℝ S) {r : S}
-    (hr : ∀ i, Relation.ReflTransGen (fun a b => 0 < P a b) i r) {w w' : S → ℝ}
+    (hr : ∀ i, ∃ n, 0 < (P ^ n) i r) {w w' : S → ℝ}
     (hw : w ᵥ* P = w) (hw1 : ∑ i, w i = 1) (hw' : w' ᵥ* P = w') (hw1' : ∑ i, w' i = 1) :
     w = w' := by
   have hev := eventually_resolvent_mem hP
@@ -401,16 +426,16 @@ theorem eq_of_vecMul_eq_self_of_reachable (hP : P ∈ rowStochastic ℝ S) {r : 
   rw [key w hw hw1, key w' hw' hw1']
 
 /-- **Unique stationary distribution of a stochastic matrix with a state reachable from all.**
-Let `P` be row-stochastic and `r` a state that can be reached from every state along transitions of
-positive probability. Then `P` has exactly one stationary distribution: one `π` with `π ≥ 0`,
-`∑ i, π i = 1` and `π ᵥ* P = π`.
+Let `P` be row-stochastic and `r` a state reached from every state with positive probability: for
+every state `i` there is `n` with `0 < (P ^ n) i r`. Then `P` has exactly one stationary
+distribution: one `π` with `π ≥ 0`, `∑ i, π i = 1` and `π ᵥ* P = π`.
 
 Source: existence is `MathlibExt.Probability.FiniteMarkovChainConvergence.exists_stationary`;
 uniqueness is `eq_of_vecMul_eq_self_of_reachable`. Compare Levin, Peres and Wilmer,
 Corollary 1.17, for irreducible chains, and
 `MathlibExt.Probability.FiniteMarkovChainConvergence.stationary_unique`, for primitive ones. -/
 theorem existsUnique_stationary_of_reachable (hP : P ∈ rowStochastic ℝ S) {r : S}
-    (hr : ∀ i, Relation.ReflTransGen (fun a b => 0 < P a b) i r) :
+    (hr : ∀ i, ∃ n, 0 < (P ^ n) i r) :
     ∃! π : S → ℝ, (∀ i, 0 ≤ π i) ∧ ∑ i, π i = 1 ∧ π ᵥ* P = π := by
   have : Nonempty S := ⟨r⟩
   obtain ⟨π, hπ0, hπ1, hπP⟩ :=
