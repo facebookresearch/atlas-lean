@@ -35,7 +35,7 @@ a low-rank MDP of dimension `d` if every `T h` admits one. Vectors of `ℝ^d` ar
 * `AdmitsLowRankDecomposition T d`: every `T(· | x, a)` is a probability measure and `T` has a
   low-rank decomposition of dimension `d`.
 * `IsLowRankMDP T d`: every stage of the process admits a low-rank decomposition of dimension `d`.
-* `IsRealizable T Φ Υ`: finite classes `Φ` and `Υ` contain the two embeddings of a low-rank
+* `IsLowRankRealizable T Φ Υ`: finite classes `Φ` and `Υ` contain the two embeddings of a low-rank
   decomposition of every stage (Assumption 1 of the source).
 * `stateActionLaw T x₀ a₀ π h`: the state-action distribution `d^π_h` of a policy `π`, the law of
   `(x_h, a_h)` when `π` is executed.
@@ -196,7 +196,7 @@ Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural 
 Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Section 2, Assumption 1
 ($\phi^\star_h \in \Phi$ and $\mu^\star_h \in \Upsilon$ for every $h$) and the finiteness of the
 classes stated after it. -/
-def IsRealizable [MeasurableSpace A] {H d : ℕ} (T : Fin H → Kernel (S × A) S)
+def IsLowRankRealizable [MeasurableSpace A] {H d : ℕ} (T : Fin H → Kernel (S × A) S)
     (Φ : Set (S × A → EuclideanSpace ℝ (Fin d))) (Υ : Set (Fin d → SignedMeasure S)) : Prop :=
   (∀ h xa, IsProbabilityMeasure (T h xa)) ∧ Φ.Finite ∧ Υ.Finite ∧
     ∀ h, ∃ φ ∈ Φ, ∃ μ ∈ Υ, IsLowRankDecomposition (T h) φ μ
@@ -207,9 +207,10 @@ theorem IsLowRankMDP.isMarkovKernel [MeasurableSpace A] {H d : ℕ}
   ⟨(hT h).1⟩
 
 -- A process realizable by finite classes is a low-rank MDP.
-theorem IsRealizable.isLowRankMDP [MeasurableSpace A] {H d : ℕ} {T : Fin H → Kernel (S × A) S}
-    {Φ : Set (S × A → EuclideanSpace ℝ (Fin d))} {Υ : Set (Fin d → SignedMeasure S)}
-    (hT : IsRealizable T Φ Υ) : IsLowRankMDP T d := fun h => by
+theorem IsLowRankRealizable.isLowRankMDP [MeasurableSpace A] {H d : ℕ}
+    {T : Fin H → Kernel (S × A) S} {Φ : Set (S × A → EuclideanSpace ℝ (Fin d))}
+    {Υ : Set (Fin d → SignedMeasure S)}
+    (hT : IsLowRankRealizable T Φ Υ) : IsLowRankMDP T d := fun h => by
   obtain ⟨φ, -, μ, -, hd⟩ := hT.2.2.2 h
   exact ⟨hT.1 h, φ, μ, hd⟩
 
