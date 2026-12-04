@@ -177,14 +177,19 @@ noncomputable def response (s : S) (u : EuclideanSpace ℝ (J ⊕ L) × Euclidea
   M.responseVector u s
 
 omit [DecidableEq S] [Fintype S] in
-/-- The incidence design reuses exactly the intercept coordinates selected by the two labels. -/
+/-- Row `s` of the response at `u` is
+`fixed s + (u.1 (.inl (subject s)) + u.1 (.inr (site s))) + u.2 s`: its fixed predictor, the
+subject and site intercepts selected by its two labels, and its own residual. -/
 theorem response_apply (s : S) (u : EuclideanSpace ℝ (J ⊕ L) × EuclideanSpace ℝ S) :
     M.response s u = M.fixed s + (u.1 (.inl (M.subject s)) + u.1 (.inr (M.site s))) + u.2 s := by
   simp [response, responseVector, fixed, fixedDesign, coefficients, incidence, Matrix.mulVec,
     dotProduct, Fintype.sum_sum_type, Fintype.sum_option, ite_mul, eq_comm, add_comm]
 
-/-- Full multivariate law under the specified Gaussian product measure, not an inference from
-covariance alone. This specializes the Gaussian response theorem to the incidence design. -/
+/-- Under `noiseLaw`, the group intercepts `u.1 ~ N(0, G)` and the residuals `u.2 ~ N(0, R)` are
+independent, where `G = groupCov` and `R = errorCov` are diagonal with nonnegative variance
+components (zero allowed). Then `responseVector u = Xβ + Z u.1 + u.2` has the full multivariate
+law `N(Xβ, ZGZᵀ + R)`, where `X = fixedDesign`, `β = coefficients` and `Z = incidence`. This
+specializes the Gaussian response theorem; the law is not inferred from the covariance alone. -/
 theorem map_responseVector : M.noiseLaw.map M.responseVector =
     multivariateGaussian (toEuclideanLin M.fixedDesign M.coefficients) M.marginalCov :=
   map_mixedModel_response Prod.fst Prod.snd measurable_fst measurable_snd
