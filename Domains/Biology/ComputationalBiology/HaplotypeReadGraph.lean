@@ -27,8 +27,8 @@ formalizes the read graph of Eriksson et al. and proves its main properties.
 
 ## Main results
 
-* `existsUnique_containsRead_of_isPathBetween`: for a valid read set, every path of the read
-  graph from the source to the sink determines exactly one haplotype containing all of its
+* `existsUnique_containsRead_of_isPathBetween`: for every haplotype length, every path of the
+  read graph from the source to the sink determines exactly one haplotype containing all of its
   reads.
 * `isExplainingSet_iff_forall_read` and `isExplainingSet_iff_forall_vertex`: for a valid read
   set, the completely consistent haplotypes explain the reads if and only if every read vertex
@@ -809,9 +809,9 @@ section Haplotypes
 
 variable [DecidableEq α] {R : Finset (AlignedRead α)} {n : ℕ}
 
-/-- **Each source-to-sink path spells one haplotype.** Let `R` be a finite set of aligned reads
-that is valid for the haplotype length `n`, and let `p` be a path of `readGraph R n` from
-`source` to `sink`. Then exactly one haplotype `h : Fin n → α` contains every read `r` whose
+/-- **Each source-to-sink path spells one haplotype.** Let `R` be a finite set of aligned reads,
+let `n` be a haplotype length, and let `p` be a path of `readGraph R n` from `source` to
+`sink`. Then exactly one haplotype `h : Fin n → α` contains every read `r` whose
 vertex `read r` lies on `p`.
 
 Source: N. Eriksson, L. Pachter, Y. Mitsuya, S.-Y. Rhee, C. Wang, B. Gharizadeh, M. Ronaghi,

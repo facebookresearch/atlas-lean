@@ -215,4 +215,25 @@ example : ¬ fwd3.splitGraph.Adj (Sum.inr 0) (Sum.inr 1) := by
   · cases ha
   · cases hb
 
+/-! ### Further checks -/
+
+/-- The path `0 → 1 → 2 → 3` on `Fin 4` with the extra arc `0 → 3`. -/
+def chain4 : Digraph (Fin 4) := ⟨fun a b => (b : ℕ) = a + 1 ∨ (a = 0 ∧ b = 3)⟩
+
+/-- Arcs of `chain4` are decidable. -/
+instance : DecidableRel chain4.Adj := fun a b =>
+  inferInstanceAs (Decidable ((b : ℕ) = a + 1 ∨ (a = 0 ∧ b = 3)))
+
+/-- The arc `0 → 3` is removed: the walk `0 → 1 → 2 → 3` joins its ends through `1`. -/
+example : ¬ chain4.transReduction.Adj 0 3 := by
+  rintro ⟨-, h⟩
+  exact h ⟨1, Relation.TransGen.single (by decide),
+    (Relation.TransGen.single (show chain4.Adj 1 2 by decide)).tail (by decide)⟩
+
+/-- A walk that repeats vertices is no path, so `[0, 1, 0, 1]` is no cover even in the complete
+digraph on `Fin 2`. -/
+example : ¬ (⊤ : Digraph (Fin 2)).IsSTPathCover 0 1 {[0, 1, 0, 1]} := by
+  rintro ⟨hp, -⟩
+  exact absurd (hp _ (Finset.mem_singleton_self _)).2 (by decide)
+
 end SourceSinkPathCoverTest
