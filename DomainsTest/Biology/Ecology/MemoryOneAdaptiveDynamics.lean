@@ -23,18 +23,23 @@ import Mathlib.Tactic.NormNum
   does not change: at `(1/2, 3/4, 1/4, 1/2)` with `b = 2`, `c = 1`, `ṗ_CD = ṗ_DC`.
 * The time-reversal duality needs equal gains from switching: for `(R, S, T, P) = (1, 0, 0, 0)`
   and `q = (1/2, 1/3, 1/4, 1/5)`, `ṗ_CC` at `q̃` differs from `ṗ_DD` at `q`.
+* With one round of memory, the memory-n adaptive dynamics of uniformly random play in that
+  donation game also moves down every coordinate at rate `1/4`.
 -/
 
 namespace DomainsTest.Biology.Ecology.MemoryOneAdaptiveDynamics
 
 open Domains.Biology.Ecology.MemoryOneQuadraticRatio
 open Domains.Biology.Ecology.MemoryOneAdaptiveDynamics
+open Domains.Biology.Ecology.MemoryNAdaptiveDynamics (IsInterior)
 
+-- No hypotheses beyond the bounds: a vector with every entry in `(0, 1)` is interior.
 private theorem isInterior_of_mem {p : Fin 4 → ℝ} (h : ∀ i, 0 < p i ∧ p i < 1) : IsInterior p :=
   fun i => ⟨(h i).1, (h i).2⟩
 
 /- Uniformly random play in the donation game with `b = 2`, `c = 1`. -/
-example : adaptiveDynamics (2 - 1) (-1) 2 0 ![1 / 2, 1 / 2, 1 / 2, 1 / 2] = fun _ => -1 / 4 := by
+private theorem adaptiveDynamics_uniform :
+    adaptiveDynamics (2 - 1) (-1) 2 0 ![1 / 2, 1 / 2, 1 / 2, 1 / 2] = fun _ => -1 / 4 := by
   have hq : IsInterior ![(1 / 2 : ℝ), 1 / 2, 1 / 2, 1 / 2] :=
     isInterior_of_mem fun i => by fin_cases i <;> norm_num
   have hD : commonDenominator ![(1 / 2 : ℝ), 1 / 2, 1 / 2, 1 / 2] = 1 := by
@@ -44,6 +49,19 @@ example : adaptiveDynamics (2 - 1) (-1) 2 0 ![1 / 2, 1 / 2, 1 / 2, 1 / 2] = fun 
   rw [hD, one_mul] at h
   rw [h]
   fin_cases k <;> norm_num [rescaledField, coefF₁, coefG₁, coefH₁, coefF₂, coefG₂, coefH₂]
+
+/- With one round of memory, the memory-n adaptive dynamics of uniformly random play. -/
+open Domains.Biology.Ecology in
+example (h : MemoryNAdaptiveDynamics.History 0) :
+    MemoryNAdaptiveDynamics.adaptiveDynamics (2 - 1) (-1) 2 0 (fun _ => 1 / 2) h = -1 / 4 := by
+  have hq : IsInterior ![(1 / 2 : ℝ), 1 / 2, 1 / 2, 1 / 2] :=
+    isInterior_of_mem fun i => by fin_cases i <;> norm_num
+  have hfun : (fun _ : MemoryNAdaptiveDynamics.History 0 => (1 / 2 : ℝ)) =
+      fun x => ![(1 / 2 : ℝ), 1 / 2, 1 / 2, 1 / 2] (x 0) := by
+    funext x
+    generalize x 0 = o
+    fin_cases o <;> rfl
+  rw [hfun, adaptiveDynamics_comp_apply_zero _ _ _ _ hq, adaptiveDynamics_uniform]
 
 /- The equalizer `(3/4, 1/2, 1/2, 1/4)` of the donation game with `b = 3`, `c = 1` is a rest
 point. -/
