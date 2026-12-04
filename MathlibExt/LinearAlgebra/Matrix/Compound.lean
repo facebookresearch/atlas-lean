@@ -19,7 +19,7 @@ increasing order. The individual minors are defined for arbitrary linearly order
 the exterior-power interpretation below, which represents the induced map on the `k`th exterior
 power, requires the additional finite-index hypotheses stated there.
 
-The exterior-power proof is adapted from the repository's formalization of Kamio, Koizumi, and Nakazawa,
+The exterior-power proof is adapted from an earlier formalization of Kamio, Koizumi, and Nakazawa,
 *Quadratic residues and domino tilings* (2023), <https://arxiv.org/abs/2311.13597>.
 -/
 

@@ -37,8 +37,7 @@ That agreement is outside this formalization.
 A generated run includes an initially feasible point and witnesses that both searches accept
 at each nonterminal step. The results do not establish existence of such a run from an
 arbitrary feasible start or general termination of both line searches. The positivity clause
-of Theorem 3.1 is outside the formalized conclusion. The scalar library test has an empty
-active set, so the nonempty active-index Newton branch is unexercised by that test.
+of Theorem 3.1 is outside the formalized conclusion.
 -/
 
 @[expose] public section
