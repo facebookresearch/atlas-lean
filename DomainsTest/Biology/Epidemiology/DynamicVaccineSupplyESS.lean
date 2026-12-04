@@ -16,6 +16,8 @@ import Domains.Biology.Epidemiology.DynamicVaccineSupplyESS
 Witnesses for every regime of `esss_classification`, with `M = 1` influencer and `k = 0` unless
 stated otherwise:
 
+* the rates `λ = 2`, `r = b = ν_b = 1`, `d = ν_e = 0` give `ρ = 1`, and with the costs below the
+  non-vaccinating response is a self-eradicating ESSS (item 1 at `ρ = 1`);
 * the rates `λ = r = b = ν_b = 1`, `d = ν_e = 0` give `ρ = 1/2 < 1`; with
   `c_{v_1} = c_{v_2} = c̄_{v_2} = 1`, `c_i = 0` and `c_f = 0`, `h(0, 0) = 2 > 0`, and the
   non-vaccinating response is a self-eradicating ESSS (item 1); with `c_{v_1} = 0`, `c_f = 1` and
@@ -71,6 +73,9 @@ example : affineBestResponses 0 7 = Icc 0 1 := by
 
 -- The rates `λ = r = b = ν_b = 1`, `d = ν_e = 0`.
 noncomputable def P₀ : Params := ⟨1, 1, 1, 0, 1, 0⟩
+
+-- The rates `λ = 2`, `r = b = ν_b = 1`, `d = ν_e = 0`, for which `ρ = 1`.
+noncomputable def P₃ : Params := ⟨2, 1, 1, 0, 1, 0⟩
 
 -- The rates `λ = 4`, `r = d = 0`, `b = 1`, `ν_b = 3`, `ν_e = 1`.
 noncomputable def P₁ : Params := ⟨4, 0, 1, 0, 3, 1⟩
@@ -252,12 +257,27 @@ example (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) (hx0 : x 0 = 0) (hx1 : x 1
   rw [bestResponses_eq_one hneg] at hbest
   exact one_ne_zero (Set.singleton_eq_singleton_iff.1 hbest)
 
+-- Item 1 at `ρ = 1`: for `P₃`, `C₀`, the non-vaccinating response is a self-eradicating ESSS.
+example : ∃ x : Fin 3 → ℝ, x 0 = 0 ∧ x 1 = 0 ∧ IsESSS P₃ C₀ 0 (fc 0) x ∧ fc 0 (x 0) (x 1) = 0 :=
+  (esss_classification P₃ C₀ (by norm_num [P₃]) (by norm_num [P₃]) (by norm_num [P₃])
+    (by norm_num [P₃]) (by norm_num [P₃]) (by norm_num [P₃]) (by norm_num [C₀])
+    (by norm_num [C₀])).1 0 (by norm_num [rho, P₃])
+    (by norm_num [incentive, infectionProb, avail, PrematureVaccineESS.sideEffectCost,
+      toPrematureCosts, P₃, C₀])
+
+-- At `ρ = 1` the disease-free state `(0, 0, 1/2)` is an attractor of the non-vaccinating response.
+example : IsAttractorOf (field P₃ (fun _ _ => 0)) ![0, 0, etaStar P₃] :=
+  isAttractorOf_zero_of_rho_eq_one (by norm_num [P₃]) (by norm_num [P₃]) (by norm_num [P₃])
+    (by norm_num [P₃]) (by norm_num [P₃]) (by norm_num [P₃]) (by norm_num [rho, P₃])
+
+example : etaStar P₃ = 1 / 2 := by norm_num [etaStar, P₃]
+
 -- Items 2 and 3: for `P₁`, `C₁`, a non-vaccinating and an eradicating ESSS coexist.
 example : (∃ x : Fin 3 → ℝ, x 0 = thetaNV P₁ ∧ x 1 = 0 ∧ IsESSS P₁ C₁ 0 (fc 0) x) ∧
     ∃ β, 0 ≤ β ∧ ∃ x : Fin 3 → ℝ, x 0 = 0 ∧ x 1 = psiE P₁ ∧ IsESSS P₁ C₁ 0 (fc β) x := by
   have h := (esss_classification P₁ C₁ (by norm_num [P₁]) (by norm_num [P₁])
     (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁])
-    (by norm_num [C₁]) (by norm_num [C₁])).2 (by norm_num [rho, P₁])
+    (by norm_num [C₁]) (by norm_num [C₁])).2.1 (by norm_num [rho, P₁])
   obtain ⟨x, hx0, hx1, hx, -⟩ := h.1 0 (by rw [hI_P₁_C₁]; norm_num)
   obtain ⟨β, hβ, y, hy0, hy1, hy, -⟩ :=
     h.2.1 0 hV_P₁_C₁ (by norm_num [threshold, thetaNV, rho, P₁])
@@ -268,7 +288,7 @@ example : (∃ x : Fin 3 → ℝ, x 0 = thetaNV P₂ ∧ x 1 = 0 ∧ IsESSS P₂
     ∃ β, 0 ≤ β ∧ ∃ x : Fin 3 → ℝ, x 0 = thetaO P₂ ∧ x 1 = psiO P₂ ∧ IsESSS P₂ C₁ 0 (fc β) x := by
   have h := (esss_classification P₂ C₁ (by norm_num [P₂]) (by norm_num [P₂])
     (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [P₂])
-    (by norm_num [C₁]) (by norm_num [C₁])).2 (by norm_num [rho, P₂])
+    (by norm_num [C₁]) (by norm_num [C₁])).2.1 (by norm_num [rho, P₂])
   obtain ⟨x, hx0, hx1, hx, -⟩ := h.1 0 (by rw [hI_P₂_C₁]; norm_num)
   obtain ⟨β, hβ, y, hy0, hy1, hy, -⟩ :=
     h.2.2.1 0 (by rw [hVo_P₂_C₁]; norm_num) (by norm_num [threshold, thetaNV, rho, P₂])
@@ -278,7 +298,7 @@ example : (∃ x : Fin 3 → ℝ, x 0 = thetaNV P₂ ∧ x 1 = 0 ∧ IsESSS P₂
 example : ∀ β, 0 ≤ β → ∀ x, ¬ IsESSS P₂ C₃ 0 (fc β) x := by
   have h := (esss_classification P₂ C₃ (by norm_num [P₂]) (by norm_num [P₂])
     (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [P₂])
-    (by norm_num [C₃]) (by norm_num [C₃])).2 (by norm_num [rho, P₂])
+    (by norm_num [C₃]) (by norm_num [C₃])).2.1 (by norm_num [rho, P₂])
   have hT : threshold P₂ = 8 / 3 := by norm_num [threshold, thetaNV, rho, P₂]
   have hνe : P₂.νe = 0 := rfl
   have h1 : P₂.νe ≠ threshold P₂ := by rw [hT, hνe]; norm_num
@@ -297,7 +317,7 @@ example : ∀ β, 0 ≤ β → ∀ x, ¬ IsESSS P₂ C₃ 0 (fc β) x := by
 example : CompleteEradication P₁ C₂ 0 := by
   have h := (esss_classification P₁ C₂ (by norm_num [P₁]) (by norm_num [P₁])
     (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁])
-    (by norm_num [C₂]) (by norm_num [C₂])).2 (by norm_num [rho, P₁])
+    (by norm_num [C₂]) (by norm_num [C₂])).2.1 (by norm_num [rho, P₁])
   have hT : threshold P₁ = 0 := by norm_num [threshold, thetaNV, rho, P₁]
   have hνe : P₁.νe = 1 := rfl
   exact (h.2.2.2.2.2.1 0 (by rw [hT, hνe]; norm_num)).2
@@ -308,7 +328,7 @@ example : CompleteEradication P₁ C₂ 0 := by
 example : CompleteEradication P₁ C₄ 1 ∧ ¬ CompleteEradication P₁ C₄ 0 := by
   have h := (esss_classification P₁ C₄ (by norm_num [P₁]) (by norm_num [P₁])
     (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁])
-    (by norm_num [C₄]) (by norm_num [C₄])).2 (by norm_num [rho, P₁])
+    (by norm_num [C₄]) (by norm_num [C₄])).2.1 (by norm_num [rho, P₁])
   have hT : threshold P₁ = 0 := by norm_num [threshold, thetaNV, rho, P₁]
   have hνe : P₁.νe = 1 := rfl
   obtain ⟨-, -, -, -, -, kbar, hkM, ⟨hv, hi⟩, -, hCE⟩ :=
@@ -329,5 +349,16 @@ example : CompleteEradication P₁ C₄ 1 ∧ ¬ CompleteEradication P₁ C₄ 0
     · linarith
     · rfl
   exact ⟨(hCE 1).2 (by rw [hk]), fun h0 => by have := (hCE 0).1 h0; rw [hk] at this; omega⟩
+
+-- Item 9: the stating theorem itself gives rates and costs for which a non-vaccinating ESSS
+-- coexists with an eradicating one, and others for which it coexists with a co-occurring one.
+example : ∃ (P : Params) (C : Costs) (k : ℕ), 1 < rho P ∧
+    (∃ x : Fin 3 → ℝ, x 0 = thetaNV P ∧ x 1 = 0 ∧ IsESSS P C k (fc 0) x) ∧
+    ∃ β, 0 ≤ β ∧ ∃ x : Fin 3 → ℝ, x 0 = thetaO P ∧ x 1 = psiO P ∧ IsESSS P C k (fc β) x := by
+  obtain ⟨P, C, k, -, hρ, ⟨x, hx0, hx1, hx, -⟩, β, hβ, y, hy0, hy1, hy, -⟩ :=
+    (esss_classification P₁ C₁ (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁])
+      (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [C₁])
+      (by norm_num [C₁])).2.2.2
+  exact ⟨P, C, k, hρ, ⟨x, hx0, hx1, hx⟩, β, hβ, y, hy0, hy1, hy⟩
 
 end DomainsTest.Biology.Epidemiology.DynamicVaccineSupplyESS
