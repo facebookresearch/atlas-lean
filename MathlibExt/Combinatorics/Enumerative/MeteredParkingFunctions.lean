@@ -78,29 +78,47 @@ private theorem foldl_append_singleton_suffix {α β : Type*} (next : List β �
     obtain ⟨tail, h, hlen⟩ := ih (out ++ [next out a])
     exact ⟨next out a :: tail, by simpa [List.append_assoc] using h, by simp [hlen]⟩
 
+/-- Running the metered scheme on `p ++ q` extends the outcome on `p` by a list of exactly
+`q.length` further entries. -/
+private theorem meteredOutcome_append (t n : ℕ) (p q : List ℕ) :
+    ∃ tail, meteredOutcome t n (p ++ q) = meteredOutcome t n p ++ tail ∧
+      tail.length = q.length := by
+  unfold meteredOutcome
+  rw [List.foldl_append]
+  apply foldl_append_singleton_suffix
+
+/-- For `i ≤ prefs.length`, the metered outcome of the first `i` arrivals has length `i`. -/
+private theorem length_meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
+    (meteredOutcome t n (prefs.take i)).length = i := by
+  obtain ⟨tail, htail, hlen⟩ := meteredOutcome_append t n [] (prefs.take i)
+  rw [List.nil_append] at htail
+  rw [htail, List.length_append, hlen, List.length_take, min_eq_left hi]
+  exact Nat.zero_add i
+
+/-- **Metered outcomes on a prefix.** If `i` is at most the number of preferences, the outcome
+of the first `i` arrivals agrees with the prefix of length `i` of the full outcome. -/
+public theorem meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
+    meteredOutcome t n (prefs.take i) = (meteredOutcome t n prefs).take i := by
+  obtain ⟨tail, htail, _⟩ := meteredOutcome_append t n (prefs.take i) (prefs.drop i)
+  rw [List.take_append_drop] at htail
+  rw [htail, List.take_left' (length_meteredOutcome_take t n i prefs hi)]
+
 private theorem getElem?_meteredOutcome {t n i : ℕ} (prefs : List ℕ) (hi : i < prefs.length) :
     let out := meteredOutcome t n (prefs.take i)
     (meteredOutcome t n prefs)[i]? = some ((List.range' prefs[i] (n - prefs[i])).find?
       (fun s => decide (s ∉ (out.drop (out.length - t)).filterMap id))) := by
   dsimp only
   let out := meteredOutcome t n (prefs.take i)
-  let next (out : List (Option ℕ)) (a : ℕ) :=
-    (List.range' a (n - a)).find? (fun s => decide (s ∉ (out.drop (out.length - t)).filterMap id))
-  obtain ⟨tail, hout, hlen⟩ := foldl_append_singleton_suffix next (prefs.take i) []
-  have hi' : out.length = i := by
-    change out = [] ++ tail at hout
-    simpa [hout, List.length_take, Nat.min_eq_left (Nat.le_of_lt hi)] using hlen
-  have hsplit : (prefs.take i ++ [prefs[i]]) ++ prefs.drop (i + 1) = prefs := by
-    rw [← List.take_succ_eq_append_getElem hi, List.take_append_drop]
-  obtain ⟨rest, hrest, _⟩ :=
-    foldl_append_singleton_suffix next (prefs.drop (i + 1)) (out ++ [next out prefs[i]])
-  have hwhole : meteredOutcome t n prefs = (out ++ [next out prefs[i]]) ++ rest := by
-    conv_lhs => rw [← hsplit]
-    simp only [meteredOutcome, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    exact hrest
-  change (meteredOutcome t n prefs)[i]? = some (next out prefs[i])
-  rw [hwhole, List.append_assoc, List.getElem?_append_right (by omega : out.length ≤ i),
-    show i - out.length = 0 by omega]
+  let next := (List.range' prefs[i] (n - prefs[i])).find?
+    (fun s => decide (s ∉ (out.drop (out.length - t)).filterMap id))
+  have hstep : meteredOutcome t n (prefs.take i ++ [prefs[i]]) = out ++ [next] := by
+    rw [meteredOutcome, List.foldl_concat]
+    rfl
+  have hout : out.length = i := length_meteredOutcome_take t n i prefs hi.le
+  change (meteredOutcome t n prefs)[i]? = some next
+  rw [← List.getElem?_take_of_lt (l := meteredOutcome t n prefs) (Nat.lt_succ_self i),
+    ← meteredOutcome_take t n (i + 1) prefs hi, List.take_succ_eq_append_getElem hi,
+    hstep, List.getElem?_append_right hout.le, hout, Nat.sub_self]
   rfl
 
 /-- **Displacement bound in the metered scheme.** Let $t$, $m$, $n$ be natural numbers, let
@@ -246,15 +264,10 @@ private theorem meteredOutcome_spot_spec {t n b s : ℕ} {prefs : List ℕ} (hb 
     exact of_decide_eq_true hpass
   refine ⟨hlo, by omega, ?_⟩
   intro a hab htab ha
-  obtain ⟨tail, hout, hlen⟩ := foldl_append_singleton_suffix next (prefs.take b) []
-  change out = [] ++ tail at hout
-  have houtlen : out.length = b := by
-    simpa only [hout, List.nil_append, List.length_take, Nat.min_eq_left hb.le] using hlen
-  obtain ⟨rest, hrest, _⟩ := foldl_append_singleton_suffix next (prefs.drop b) out
-  have hfull : meteredOutcome t n prefs = out ++ rest := by
-    conv_lhs => rw [← List.take_append_drop b prefs]
-    simpa only [meteredOutcome, out, List.foldl_append, next] using hrest
-  rw [hfull, List.getElem?_append_left (by omega : a < out.length)] at ha
+  have houtlen : out.length = b := length_meteredOutcome_take t n b prefs hb.le
+  rw [← List.getElem?_take_of_lt (l := meteredOutcome t n prefs) hab,
+    ← meteredOutcome_take t n b prefs hb.le] at ha
+  change out[a]? = some (some s) at ha
   have hrecent : (out.drop (out.length - t))[a - (out.length - t)]? = some (some s) := by
     simpa only [List.getElem?_drop, Nat.add_sub_of_le (by omega : out.length - t ≤ a)] using ha
   exact hfresh (List.mem_filterMap.mpr ⟨some s, List.mem_of_getElem? hrecent, rfl⟩)
@@ -430,26 +443,7 @@ public def meteredLuckyCount {m n : ℕ} (t : ℕ) (f : Fin m → Fin n) : ℕ :
 
 private theorem length_meteredOutcome (t n : ℕ) (prefs : List ℕ) :
     (meteredOutcome t n prefs).length = prefs.length := by
-  obtain ⟨tail, htail, hlen⟩ := foldl_append_singleton_suffix
-    (fun (out : List (Option ℕ)) a => (List.range' a (n - a)).find?
-      (fun s => decide (s ∉ (out.drop (out.length - t)).filterMap id))) prefs []
-  simpa only [meteredOutcome, htail, List.nil_append] using hlen
-
-/-- **Metered outcomes on a prefix.** If `i` is at most the number of preferences, the outcome
-of the first `i` arrivals agrees with the prefix of length `i` of the full outcome. -/
-public theorem meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
-    meteredOutcome t n (prefs.take i) = (meteredOutcome t n prefs).take i := by
-  let out := meteredOutcome t n (prefs.take i)
-  obtain ⟨tail, htail, _⟩ := foldl_append_singleton_suffix
-    (fun (hist : List (Option ℕ)) a => (List.range' a (n - a)).find?
-      (fun s => decide (s ∉ (hist.drop (hist.length - t)).filterMap id))) (prefs.drop i) out
-  have hfull : meteredOutcome t n prefs = out ++ tail := by
-    conv_lhs => rw [← List.take_append_drop i prefs]
-    simpa only [meteredOutcome, List.foldl_append, out] using htail
-  have hlen : out.length = i := by
-    simp only [out, length_meteredOutcome, List.length_take, min_eq_left hi]
-  change out = (meteredOutcome t n prefs).take i
-  rw [hfull, ← hlen, List.take_append_of_le_length le_rfl, List.take_length]
+  simpa only [List.take_length] using length_meteredOutcome_take t n prefs.length prefs le_rfl
 
 private theorem meteredLuckyCount_eq_iff {m n t : ℕ} (f : Fin m → Fin n) :
     meteredLuckyCount t f = m ↔
