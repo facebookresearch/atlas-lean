@@ -29,9 +29,9 @@ quasilinear utility it is nonmanipulable (Definition 4) when no type gains by mi
 
 Theorem 3: choose, for each type, an outcome maximizing `g θ ·`, and pay the agent the silent
 component `v` of the chosen outcome. The resulting mechanism is nonmanipulable, maximizes `g`
-at every type and so maximizes the expected objective over *all* outcome rules, and is built
-with `O(|Θ| |O|)` operations; so the threshold problem (Definition 5) for deterministic
-mechanisms with payments is decided by one construction and one comparison.
+at every type and hence maximizes its weighted sum over all outcome rules for nonnegative weights.
+For a probability distribution this sum is expected welfare. The threshold problem (Definition 5)
+then takes `O(|Θ| |O|)` arithmetic operations, including the final comparison.
 
 This file formalizes the theorem for explicit tables indexed by `Fin n` (types) and
 `Fin (m + 1)` (outcomes, nonempty by construction), with values in any linearly ordered
@@ -47,19 +47,19 @@ commutative ring `α` (for example `ℚ` or `ℝ`).
   `v (chosen θ)` to the agent, equivalently the charge `-v (chosen θ)` (`mechanism_charge`).
 * When the objective is supplied as a table `g` instead of `v`, `recoverV` reconstructs `v`
   from a reference type and `checkGeneralizedWelfare` decides the promise
-  `IsGeneralizedWelfare` exactly (`checkGeneralizedWelfare_iff`); `samdDecideG_eq_true_iff`
-  is a total specification that also holds off the promise.
+  `IsGeneralizedWelfare` exactly. For nonnegative weights, `samdDecideG_eq_true_iff` says the
+  answer is true exactly when the promise holds and a truthful mechanism reaches the threshold.
 * Costs are counted in Cslib's `TimeM` monad with cost `ℕ × ℕ`: the first coordinate counts
   comparisons of two values of `α`, the second counts ring operations (additions,
   subtractions, multiplications) on values of `α`. Table lookups, index manipulation and
   constructing results are free. `samdDecideT_time` is the exact count
   `(n * m + 1, n * (m + 1) + 2 * n)`.
 
-These counts are in the unit-cost arithmetic model. They are not a bit-complexity bound:
-a single comparison of binary rationals has a cost that grows with their bit lengths, and the
-expected value accumulates sums whose bit length grows with `n`. The bit-level cost of the same
-procedure on binary-encoded rationals is proved in
-`CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.BitCost`.
+The counts treat each arithmetic operation as one step. Comparing binary rationals can require
+reading many digits, and the numerators and denominators of partial sums may grow with `n`.
+The count also treats looking up an entry as free: it does not charge for reading a serial
+encoding of the input tables or for writing the result.
+No bit-complexity bound is proved here.
 
 Outside the theorem: when the objective is given succinctly (for example as a program rather
 than as a table), evaluating `g` may itself be expensive, and nothing here bounds that cost.
@@ -193,15 +193,15 @@ end Argmax
 variable {α : Type} [CommRing α] [LinearOrder α] [IsStrictOrderedRing α] {n m : ℕ}
 
 /-- An explicit single-agent instance with a generalized social welfare objective
-(Conitzer–Sandholm Definitions 1, 2 and 5): utility table `u`, silent-agent table `v`, prior
-weights and threshold. Nonnegativity of the prior is a hypothesis of the theorems that need it;
-normalization is never needed. -/
+(Conitzer–Sandholm Definitions 1, 2 and 5): utility table `u`, silent-agent table `v`, type
+weights and threshold. Weighted optimality requires nonnegative weights; their weighted sum is
+an expected objective when they also sum to one. -/
 structure Instance (α : Type*) (n m : ℕ) where
   /-- Agent utility `u θ o` for type `θ` and outcome `o`. -/
   u : Fin n → Fin (m + 1) → α
   /-- Value `v o` of outcome `o` to the silent agents. -/
   v : Fin (m + 1) → α
-  /-- Prior weight of each type. -/
+  /-- Weight of each type; a prior distribution when nonnegative with sum one. -/
   prior : Fin n → α
   /-- Threshold `G` of the decision problem. -/
   threshold : α
@@ -236,7 +236,7 @@ gains by reporting another type. -/
 def IsNonmanipulable (u : Fin n → Fin (m + 1) → α) (M : DetMech α n m) : Prop :=
   ∀ θ θ' : Fin n, agentUtility u M θ θ' ≤ agentUtility u M θ θ
 
-/-- Expected objective `∑ θ, γ θ * g θ (o θ)` of an outcome rule. Payments do not enter. -/
+/-- Weighted sum of outcome scores; an expectation for nonnegative weights summing to one. -/
 def expectedValue (prior : Fin n → α) (g : Fin n → Fin (m + 1) → α)
     (o : Fin n → Fin (m + 1)) : α :=
   ∑ θ, prior θ * g θ (o θ)
@@ -292,15 +292,15 @@ theorem mechanism_isNonmanipulable (I : Instance α n m) :
     (fun θ o => objective_le_chosen I θ o)
   simpa [mechanism] using h
 
-/-- **Conitzer–Sandholm Theorem 3, expected optimality.** With nonnegative prior weights, no
-outcome rule (nonmanipulable or not) has a larger expected objective. -/
+/-- With nonnegative weights, no outcome rule has a larger weighted objective than the rowwise
+maximizer. This bounds expected welfare when those weights sum to one (Conitzer–Sandholm, Thm 3). -/
 theorem expectedValue_le_chosen (I : Instance α n m) (hp : ∀ θ, 0 ≤ I.prior θ)
     (o : Fin n → Fin (m + 1)) :
     expectedValue I.prior (objective I) o ≤ expectedValue I.prior (objective I) (chosen I) :=
   sum_le_sum fun θ _ => mul_le_mul_of_nonneg_left (objective_le_chosen I θ (o θ)) (hp θ)
 
-/-- The threshold problem (Conitzer–Sandholm Definition 5) for deterministic mechanisms with
-payments: some nonmanipulable mechanism has expected objective at least the threshold. -/
+/-- Some truthful deterministic mechanism reaches the threshold in weighted objective. For a
+probability distribution this is the expected-objective threshold of Conitzer–Sandholm Def. 5. -/
 def SAMDYes (I : Instance α n m) : Prop :=
   ∃ M : DetMech α n m, IsNonmanipulable I.u M ∧
     I.threshold ≤ expectedValue I.prior (objective I) M.outcome
@@ -363,7 +363,7 @@ structure GInstance (α : Type*) (n m : ℕ) where
   u : Fin n → Fin (m + 1) → α
   /-- Objective table. -/
   g : Fin n → Fin (m + 1) → α
-  /-- Prior weight of each type. -/
+  /-- Weight of each type; a prior distribution when nonnegative with sum one. -/
   prior : Fin n → α
   /-- Threshold of the decision problem. -/
   threshold : α
@@ -379,7 +379,7 @@ theorem GInstance.objective_toInstance (J : GInstance α n m) (θ₀ : Fin n)
   funext θ o
   exact (eq_add_recoverV J.u J.g θ₀ h θ o).symm
 
-/-- The threshold problem for an objective given as a table. -/
+/-- Some truthful deterministic rule has `∑ θ, p θ * g θ (o θ) ≥ G`, with no promise on `g`. -/
 def GInstance.SAMDYes (J : GInstance α n m) : Prop :=
   ∃ M : DetMech α n m, IsNonmanipulable J.u M ∧
     J.threshold ≤ expectedValue J.prior J.g M.outcome
@@ -388,8 +388,8 @@ def GInstance.SAMDYes (J : GInstance α n m) : Prop :=
 def samdDecideG (J : GInstance α n m) (θ₀ : Fin n) : Bool :=
   checkGeneralizedWelfare J.u J.g θ₀ && samdDecide (J.toInstance θ₀)
 
-/-- Total specification, on and off the promise: `true` exactly when the objective is a
-generalized social welfare function for `u` and the instance is a yes-instance. -/
+/-- For a reference type and nonnegative type weights, the checker returns `true` exactly when
+`g` has a welfare decomposition and some truthful mechanism reaches the weighted threshold. -/
 theorem samdDecideG_eq_true_iff (J : GInstance α n m) (θ₀ : Fin n) (hp : ∀ θ, 0 ≤ J.prior θ) :
     samdDecideG J θ₀ = true ↔ IsGeneralizedWelfare J.u J.g ∧ J.SAMDYes := by
   simp only [samdDecideG, Bool.and_eq_true, checkGeneralizedWelfare_iff]
@@ -437,7 +437,7 @@ def rowT (I : Instance α n m) (θ : Fin n) : TimeM Cost (Fin (m + 1) × α × �
   let o ← firstArgmaxT g
   pure (o, I.v o, g o)
 
-/-- Process every type. -/
+/-- At each type return the first maximizing outcome, payment to the agent, and score, in order. -/
 def rowsT (I : Instance α n m) : TimeM Cost (Fin n → Fin (m + 1) × α × α) :=
   tabulateT (rowT I)
 
@@ -454,7 +454,7 @@ def weightedSumT : {k : ℕ} → (Fin k → α) → (Fin k → α) → TimeM Cos
     TimeM.tick (0, 2)
     pure (p 0 * w 0 + s)
 
-/-- The counted decision procedure: construct, accumulate the expected objective, compare. -/
+/-- Compare the weighted score to the threshold; it is an expectation for probability weights. -/
 def samdDecideT (I : Instance α n m) : TimeM Cost Bool := do
   let r ← rowsT I
   let e ← weightedSumT I.prior (fun θ => (r θ).2.2)
