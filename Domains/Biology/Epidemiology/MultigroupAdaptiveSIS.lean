@@ -10,7 +10,7 @@ module
 
 public import Domains.Biology.Ecology.LevinsNetwork
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
-import MathlibExt.Analysis.ODE.LyapunovStability
+import MathlibExt.LinearAlgebra.Matrix.SpectralRadiusMulComm
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Matrix.Normed
@@ -38,9 +38,10 @@ next-generation matrix is `F = (β_ij z^DFE_ij / δ_i)` (`Params.nextGenMatrix`)
 next-generation number `ρ(M V⁻¹)` of `Domains.Biology.Epidemiology.NextGenerationMatrix` with
 `M_ij = β_ij z^DFE_ij` and `V = diag(δ_i)` (`Params.R0`).
 
-A solution (`Params.IsSolution`) is a trajectory in the feasible region `[0, 1]^{n + n²}` with
-right derivatives given by the model at every `t ≥ 0`; an equilibrium (`Params.IsEquilibrium`) is
-a feasible state at which every right-hand side vanishes.
+A solution (`Params.IsSolution`) is a trajectory in the feasible region `[0, 1]^{n + n²}`,
+differentiable at every `t > 0` and right-differentiable at `0`, with derivative given by the model;
+an equilibrium (`Params.IsEquilibrium`) is a feasible state at which every right-hand side
+vanishes.
 
 ## Main result
 
@@ -64,12 +65,13 @@ a feasible state at which every right-hand side vanishes.
 * if the awareness functions are continuous on `[0, 1]³`, every `f^cr_ij` is positive there, and
   the minimum row sum or the minimum column sum of `F` exceeds `1`, then `R₀ > 1`
   (`Params.one_lt_R0_of_sum`) and there is an equilibrium with every prevalence positive
-  (`Params.exists_endemic_of_one_lt_R0`, which assumes only `R₀ > 1`).
+  (`Params.exists_endemic_of_one_lt_R0`, with `R₀ > 1` in place of the sum condition).
 
 ## Implementation
 
 Below the threshold, `diag(δ) - Mᵀ` is a nonsingular M-matrix and `u = (diag(δ) - Mᵀ)⁻¹ 𝟙 > 0`
-gives the Lyapunov function `∑_i u_i y_i`, which decays while every `z_ij ≤ z^DFE_ij + η`;
+gives the Lyapunov function `∑_i u_i y_i`, which decays while every `z_ij ≤ z^DFE_ij + η`, for
+small `η > 0`;
 monotone awareness gives `ż_ij ≤ -(ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0)) (z_ij - z^DFE_ij)`.
 Above the threshold, the moduli of an eigenvector of `(M V⁻¹)ᵀ` for an eigenvalue of modulus
 `q > 1` give `w ≥ 0`, `w ≠ 0`, with `wᵀ M ≥ q (w ⊙ δ)ᵀ`, and `∑_i w_i y_i` grows exponentially
@@ -99,8 +101,8 @@ namespace Domains.Biology.Epidemiology.MultigroupAdaptiveSIS
 
 open MathlibExt.Biology.Epidemiology MathlibExt.Biology.Ecology
 
-/-- **Parameters of the multigroup adaptive NIMFA model** on a finite set `ι` of `n` communities
-of equal size (Achterberg, Sensi and Sottile 2025, Section 2): curing rates `δ_i > 0`; infection
+/-- **Parameters of the multigroup adaptive NIMFA model** for communities of equal size indexed
+by `ι` (Achterberg, Sensi and Sottile 2025, Section 2): curing rates `δ_i > 0`; infection
 rates `β_ij` from community `j` to community `i`, forming an irreducible matrix
 (`Matrix.IsIrreducible`: every `β_ij ≥ 0`, and for all `i, j` there is a chain
 `i = k₀, …, k_m = j` with `m ≥ 1` and every `β_{k_l k_{l+1}} > 0`); link-breaking rates
@@ -189,9 +191,10 @@ noncomputable def nextGenMatrix : Matrix ι ι ℝ :=
   of fun i j => p.β i j / p.δ i * p.zDFE i j
 
 /-- **Solution of the multigroup adaptive NIMFA model.** `(y, z)` is a solution on `[0, ∞)`: the
-state `(y(t), z(t))` is feasible for every `t ≥ 0`, and at every `t ≥ 0` each prevalence `y_i` and
-each link density `z_ij` has right derivative (derivative within `[0, ∞)`) given by
-`prevalenceRate` and `linkRate` at `(y(t), z(t))`. -/
+state `(y(t), z(t))` is feasible for every `t ≥ 0`, and each prevalence `y_i` and each link density
+`z_ij` is differentiable at every `t > 0` and right-differentiable at `0` (derivative within
+`[0, ∞)` at every `t ≥ 0`), with derivative given by `prevalenceRate` and `linkRate` at
+`(y(t), z(t))`. -/
 structure IsSolution (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ) : Prop where
   /-- The state stays feasible. -/
   feasible : ∀ t, 0 ≤ t → IsFeasible (y t) (z t)
@@ -275,29 +278,10 @@ theorem nextGenMatrix_eq : p.nextGenMatrix = (diagonal p.δ)⁻¹ * p.infectionM
   ext i j
   simp [nextGenMatrix, infectionMatrix, diagonal_mul, div_eq_inv_mul, mul_assoc]
 
-/-- `ρ(V⁻¹ F) = ρ(F V⁻¹)` for invertible `V`. -/
-private theorem spectralRadius_inv_mul {F V : Matrix ι ι ℝ} (hV : IsUnit V) :
-    spectralRadius ℂ ((V⁻¹ * F).map (algebraMap ℝ ℂ)) =
-      spectralRadius ℂ ((F * V⁻¹).map (algebraMap ℝ ℂ)) := by
-  set f := (algebraMap ℝ ℂ).mapMatrix (m := ι)
-  have hdet : IsUnit V.det := (Matrix.isUnit_iff_isUnit_det _).1 hV
-  have hW : IsUnit (f V) := hV.map f
-  have hinv : f V⁻¹ = (f V)⁻¹ :=
-    (Matrix.inv_eq_left_inv (by rw [← map_mul, Matrix.nonsing_inv_mul _ hdet, map_one])).symm
-  have hσ : spectrum ℂ (f (V⁻¹ * F)) = spectrum ℂ (f (F * V⁻¹)) := by
-    have h : f (V⁻¹ * F) = ((hW.unit⁻¹ : (Matrix ι ι ℂ)ˣ) : Matrix ι ι ℂ) * f (F * V⁻¹) *
-        ((hW.unit : (Matrix ι ι ℂ)ˣ) : Matrix ι ι ℂ) := by
-      rw [Matrix.coe_units_inv, IsUnit.unit_spec, map_mul, map_mul, hinv]
-      simp [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).1 hW)]
-    rw [h, spectrum.units_conjugate']
-  simp only [f, RingHom.mapMatrix_apply] at hσ
-  simp only [spectralRadius, quasispectrum_eq_spectrum_union_zero, hσ]
-
 theorem R0_eq_spectralRadius :
     p.R0 = (spectralRadius ℂ (p.nextGenMatrix.map (algebraMap ℝ ℂ))).toReal := by
-  have hV : IsUnit (diagonal p.δ) :=
-    (isNonsingularMMatrix_diagonal p.δ_pos).isUnit
-  rw [R0, NextGenerationMatrix.R0, nextGenMatrix_eq, spectralRadius_inv_mul hV]
+  rw [R0, NextGenerationMatrix.R0, nextGenMatrix_eq, Matrix.map_mul, Matrix.map_mul,
+    Matrix.spectralRadius_mul_comm]
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem infectionMatrix_nonneg (i j : ι) : 0 ≤ p.infectionMatrix i j :=
@@ -540,7 +524,8 @@ private theorem le_linkRate_of_mono
 
 omit [DecidableEq ι] in
 variable {p} in
-/-- A weighted total prevalence `∑_i w_i y_i` has right derivative `∑_i w_i ẏ_i`. -/
+/-- A weighted total prevalence `∑_i w_i y_i` of a solution has derivative `∑_i w_i ẏ_i` within
+`[0, ∞)` at every `t ≥ 0`. -/
 private theorem IsSolution.hasDerivWithinAt_sum {y : ℝ → ι → ℝ} {z : ℝ → ι → ι → ℝ}
     (hs : p.IsSolution y z) (w : ι → ℝ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt (fun s => ∑ i, w i * y s i)
@@ -590,8 +575,9 @@ private theorem exists_lyapunov_vector (hR : p.R0 < 1) :
   exact pos_of_mul_pos_right (by linarith : 0 < p.δ k * u k) (p.δ_pos k).le
 
 omit [DecidableEq ι] in
-/-- With `uᵀ (M - diag δ) = -𝟙ᵀ` and link densities at most `z^DFE + η`, where `η` is small
-enough, the weighted prevalence rate is at most `-(1/2) ∑_k y_k`. -/
+/-- With `u > 0`, `uᵀ (M - diag δ) = -𝟙ᵀ`, and `η` with `η ∑_j u_j β_jk ≤ 1/2` for every `k`: at
+a feasible state with link densities at most `z^DFE + η`, the weighted prevalence rate
+`∑_i u_i ẏ_i` is at most `-(1/2) ∑_k y_k`. -/
 private theorem weighted_rate_le {u : ι → ℝ} (hu : ∀ i, 0 < u i)
     (hcol : ∀ k, ∑ j, u j * p.infectionMatrix j k = p.δ k * u k - 1)
     {η : ℝ} (hη : ∀ k, η * ∑ j, u j * p.β j k ≤ 1 / 2)
@@ -638,8 +624,9 @@ private theorem weighted_rate_le {u : ι → ℝ} (hu : ∀ i, 0 < u i)
     _ = -(1 / 2) * ∑ k, y k := by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- Continuity of the awareness functions at zero prevalence makes the relaxation targets and
-rates at awareness level `(η, η, η)` tend to `z^DFE` and to positive limits as `η → 0`. -/
+/-- If the awareness functions are continuous at `0` within `[0, 1]³`, then for every `θ > 0`
+there is `η ∈ (0, 1]` such that every relaxation target at the awareness level `(η, η, η)` lies
+within `θ` of `z^DFE` and every relaxation rate at that level is positive. -/
 private theorem exists_level_near_zero [Finite ι]
     (hcont : ∀ i j, ContinuousWithinAt (p.fbr i j) (Icc 0 1) 0 ∧
       ContinuousWithinAt (p.fcr i j) (Icc 0 1) 0) {θ : ℝ} (hθ : 0 < θ) :
@@ -678,7 +665,8 @@ private theorem exists_level_near_zero [Finite ι]
 omit [DecidableEq ι] in
 variable {p} in
 /-- Under monotone awareness every solution satisfies
-`z_ij(t) - z^DFE_ij ≤ e^{-a_ij t} (z_ij(0) - z^DFE_ij)`. -/
+`z_ij(t) - z^DFE_ij ≤ e^{-a_ij t} (z_ij(0) - z^DFE_ij)` for `t ≥ 0`, with
+`a_ij = ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0)`. -/
 private theorem IsSolution.sub_zDFE_le
     (hmono : ∀ i j, MonotoneOn (p.fbr i j) (Icc 0 1) ∧ AntitoneOn (p.fcr i j) (Icc 0 1))
     {y : ℝ → ι → ℝ} {z : ℝ → ι → ι → ℝ} (hs : p.IsSolution y z) {t : ℝ} (ht : 0 ≤ t)
@@ -712,8 +700,10 @@ private theorem IsSolution.le_sub_relaxTarget
 
 omit [DecidableEq ι] in
 variable {p} in
-/-- While the link densities stay below `z^DFE + η` after time `T ≥ 0`, with `η` small, the
-weighted prevalence `L = ∑ u_k y_k` decays: `L(t) ≤ e^{-κ (t - T)} L(T)`. -/
+/-- With `u > 0`, `uᵀ (M - diag δ) = -𝟙ᵀ`, and `η` with `η ∑_j u_j β_jk ≤ 1/2` for every `k`:
+while the link densities of a solution stay below `z^DFE + η` after time `T ≥ 0`, the weighted
+prevalence `L = ∑ u_k y_k` satisfies `L(t) ≤ e^{-κ (t - T)} L(T)` for `t ≥ T`, with
+`κ = 1 / (2 (1 + ∑_k u_k))`. -/
 private theorem IsSolution.weighted_le {u : ι → ℝ} (hu : ∀ i, 0 < u i)
     (hcol : ∀ k, ∑ j, u j * p.infectionMatrix j k = p.δ k * u k - 1)
     {η : ℝ} (hη : ∀ k, η * ∑ j, u j * p.β j k ≤ 1 / 2)
@@ -738,7 +728,7 @@ private theorem IsSolution.weighted_le {u : ι → ℝ} (hu : ∀ i, 0 < u i)
     nlinarith
   linarith
 
--- Item 1 of the main theorem: global stability below the threshold.
+-- Item 6 of the main theorem: global stability below the threshold.
 theorem isStableDFE_and_isGloballyAttractingDFE [Nonempty ι]
     (hmono : ∀ i j, MonotoneOn (p.fbr i j) (Icc 0 1) ∧ AntitoneOn (p.fcr i j) (Icc 0 1))
     (hcont : ∀ i j, ContinuousWithinAt (p.fbr i j) (Icc 0 1) 0 ∧
@@ -1624,9 +1614,10 @@ communities and `p` parameters of the model (`Params`: curing rates `δ_i > 0`; 
    `f^cr_ij` is positive on `[0, 1]³`, and every row sum of `F` exceeds `1` or every column sum
    of `F` exceeds `1`, then there is an equilibrium `(y, z)` with every `y_i > 0`.
 
-Solutions (`Params.IsSolution`) are trajectories in the feasible region `[0, 1]^{n + n²}` with right
-derivatives given by the model at every `t ≥ 0`, and equilibria (`Params.IsEquilibrium`) are
-feasible states at which every right-hand side vanishes. -/
+Solutions (`Params.IsSolution`) are trajectories in the feasible region `[0, 1]^{n + n²}`,
+differentiable at every `t > 0` and right-differentiable at `0`, with derivative given by the
+model; equilibria (`Params.IsEquilibrium`) are feasible states at which every right-hand side
+vanishes. -/
 theorem reproductionNumber_and_equilibria [Nonempty ι] [DecidableEq ι] (p : Params ι) :
     (∀ z : ι → ι → ℝ, p.IsEquilibrium 0 z ↔ z = p.zDFE) ∧
     p.R0 = (spectralRadius ℂ (p.nextGenMatrix.map (algebraMap ℝ ℂ))).toReal ∧

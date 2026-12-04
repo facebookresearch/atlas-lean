@@ -30,17 +30,18 @@ awareness `1` (`params b`):
 * for `b = 1/4`, `R₀ = 1/2 < 1`, and the main theorem gives a Lyapunov stable disease-free
   equilibrium attracting every solution; the constant disease-free trajectory is a solution;
 * for `b = 1`, `R₀ = 2`: `y = (1/5, 1/5)`, `z_ij = 5/8` is an equilibrium with positive
-  prevalences, and the constant trajectory at it is a solution; `y = (1/2, 1/2)`, `z_ij = 1` is
-  not an equilibrium;
+  prevalences, and the constant trajectory at it is a solution, so the disease-free equilibrium
+  does not attract every solution; `y = (1/2, 1/2)`, `z_ij = 1` is not an equilibrium;
 * for every `b > 0`, every feasible state is the initial state of a solution (the field is
   polynomial and points inward on the feasible box), so for `b = 1` the main theorem shows that
   the disease-free equilibrium is not Lyapunov stable.
 
 Positive link creation cannot be dropped from item 8: in `paramsC`, two communities with
-`β = [[10, 1], [4, 0]]`, curing rates `1`, rates `ζ = ξ = 1`, `f^br_21 = 1`,
+`β = [[10, 1], [4, 1/2]]`, curing rates `1`, rates `ζ = ξ = 1`, `f^br_21 = 1`,
 `f^cr_21(a, c, d) = max 0 (1 - 2 c)` and `f^br = 0`, `f^cr = 1` on the other links, the awareness
-functions are continuous and monotone, every row sum of `F` exceeds `1` (they are `11` and `2`),
-and no equilibrium has both prevalences positive, while `y = (9/10, 0)` is an equilibrium.
+functions are continuous and monotone, every row sum and every column sum of `F` exceeds `1` (the
+row sums are `11` and `5/2`, the column sums `12` and `3/2`), and no equilibrium has both
+prevalences positive, while `y = (9/10, 0)` is an equilibrium.
 -/
 
 open Set Matrix Filter
@@ -162,11 +163,20 @@ example : ∃ (y : Fin 2 → ℝ) (z : Fin 2 → Fin 2 → ℝ),
   norm_num
 
 /-- The constant trajectory at the endemic equilibrium of `b = 1` is a solution. -/
-example : (params 1 one_pos).IsSolution (fun _ _ => 1 / 5) (fun _ _ _ => 5 / 8) := by
+theorem params_one_isSolution_endemic :
+    (params 1 one_pos).IsSolution (fun _ _ => 1 / 5) (fun _ _ _ => 5 / 8) := by
   obtain ⟨hfeas, hy, hz⟩ := params_one_isEquilibrium
   refine ⟨fun _ _ => hfeas, fun t _ i => ?_, fun t _ i j => ?_⟩
   · rw [hy i]; exact hasDerivWithinAt_const t _ _
   · rw [hz i j]; exact hasDerivWithinAt_const t _ _
+
+/-- For `b = 1`, the disease-free equilibrium does not attract every solution: the constant
+trajectory at `y = (1/5, 1/5)`, `z_ij = 5/8` does not tend to it. -/
+example : ¬ (params 1 one_pos).IsGloballyAttractingDFE := by
+  intro h
+  have hy := tendsto_const_nhds_iff.1 (h _ _ params_one_isSolution_endemic).1
+  have := congrFun hy 0
+  norm_num at this
 
 /-- `y = (1/2, 1/2)` with every link density `1` is not an equilibrium for `b = 1`. -/
 example : ¬ (params 1 one_pos).IsEquilibrium (fun _ => 1 / 2) (fun _ _ => 1) := by
@@ -274,15 +284,15 @@ community `0` to community `1`, `1` on the others. -/
 noncomputable def fcrC (i j : Fin 2) : ℝ × ℝ × ℝ → ℝ :=
   fun x => if i = 1 ∧ j = 0 then max 0 (1 - 2 * x.2.1) else 1
 
-/-- The infection rates `β = [[10, 1], [4, 0]]`. -/
-def βC : Matrix (Fin 2) (Fin 2) ℝ := !![10, 1; 4, 0]
+/-- The infection rates `β = [[10, 1], [4, 1/2]]`. -/
+noncomputable def βC : Matrix (Fin 2) (Fin 2) ℝ := !![10, 1; 4, 1 / 2]
 
 theorem βC_isIrreducible : βC.IsIrreducible := by
   refine (isIrreducible_iff_exists_pow_pos fun i j => ?_).2 fun i j => ⟨2, two_pos, ?_⟩
   · fin_cases i <;> fin_cases j <;> norm_num [βC]
   · fin_cases i <;> fin_cases j <;> norm_num [βC, sq, Matrix.mul_apply, Fin.sum_univ_two]
 
-/-- Two communities with infection rates `[[10, 1], [4, 0]]`, curing rates `1`, rates
+/-- Two communities with infection rates `[[10, 1], [4, 1/2]]`, curing rates `1`, rates
 `ζ = ξ = 1`, and the awareness functions `fbrC`, `fcrC`. -/
 noncomputable def paramsC : Params (Fin 2) where
   δ := fun _ => 1
@@ -315,9 +325,15 @@ theorem paramsC_mono (i j : Fin 2) :
   · exact max_le_max le_rfl (by linarith [hxx'.2.1])
   · exact le_rfl
 
-/-- The row sums of `F` for `paramsC` are `11` and `2`. -/
+/-- The row sums of `F` for `paramsC` are `11` and `5/2`. -/
 theorem paramsC_rowSum :
-    ∑ j, paramsC.nextGenMatrix 0 j = 11 ∧ ∑ j, paramsC.nextGenMatrix 1 j = 2 := by
+    ∑ j, paramsC.nextGenMatrix 0 j = 11 ∧ ∑ j, paramsC.nextGenMatrix 1 j = 5 / 2 := by
+  constructor <;>
+    norm_num [Params.nextGenMatrix, Params.zDFE, paramsC, βC, fbrC, fcrC, Fin.sum_univ_two]
+
+/-- The column sums of `F` for `paramsC` are `12` and `3/2`. -/
+theorem paramsC_colSum :
+    ∑ i, paramsC.nextGenMatrix i 0 = 12 ∧ ∑ i, paramsC.nextGenMatrix i 1 = 3 / 2 := by
   constructor <;>
     norm_num [Params.nextGenMatrix, Params.zDFE, paramsC, βC, fbrC, fcrC, Fin.sum_univ_two]
 
@@ -325,6 +341,13 @@ theorem paramsC_rowSum :
 theorem one_lt_paramsC_rowSum (i : Fin 2) : 1 < ∑ j, paramsC.nextGenMatrix i j := by
   obtain ⟨h0, h1⟩ := paramsC_rowSum
   match i with
+  | 0 => rw [h0]; norm_num
+  | 1 => rw [h1]; norm_num
+
+/-- Every column sum of `F` exceeds `1` for `paramsC`. -/
+theorem one_lt_paramsC_colSum (j : Fin 2) : 1 < ∑ i, paramsC.nextGenMatrix i j := by
+  obtain ⟨h0, h1⟩ := paramsC_colSum
+  match j with
   | 0 => rw [h0]; norm_num
   | 1 => rw [h1]; norm_num
 
@@ -352,10 +375,14 @@ theorem paramsC_no_endemic :
     have hmax : max 0 (1 - 2 * y 0) = 0 := max_eq_left (by linarith)
     simp [Params.linkRate, paramsC, fbrC, fcrC, awareness, hmax] at h
     linarith
-  -- and community `1` cannot be infected
+  -- and community `1` cannot be infected: its equation reads `-y 1 (1 + y 1) / 2 = 0`
+  have hz11 : z 1 1 = 1 := by
+    have h := hlink 1 1
+    simp [Params.linkRate, paramsC, fbrC, fcrC] at h
+    linarith
   have h1 := hprev 1
-  simp [Params.prevalenceRate, paramsC, βC, Fin.sum_univ_two, hz10] at h1
-  linarith [hpos 1]
+  simp [Params.prevalenceRate, paramsC, βC, Fin.sum_univ_two, hz10, hz11] at h1
+  nlinarith [hpos 1]
 
 /-- `y = (9/10, 0)`, with `z_10 = 0` and the other link densities `1`, is an equilibrium of
 `paramsC`. -/
