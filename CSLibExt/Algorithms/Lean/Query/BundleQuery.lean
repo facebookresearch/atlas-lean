@@ -10,11 +10,11 @@ module
 
 public import Cslib.Algorithms.Lean.Query.FreeM
 public import MathlibExt.GameTheory.MechanismDesign.SingleMinded
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Algebra.Order.Ring.Defs
-public import Mathlib.Data.List.MinMax
-public import Mathlib.Data.Finset.Max
-public import Mathlib.Data.List.Sublists
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.Ring.Defs
+import Mathlib.Data.List.MinMax
+import Mathlib.Data.Finset.Max
+import Mathlib.Data.List.Sublists
 import Mathlib.Tactic.Linarith
 
 @[expose] public section
@@ -47,7 +47,7 @@ computes both answers directly, the value from `SingleMinded.value T v` and the 
   query correctly (`isDemand_exhaustive`) with `2 ^ m` queries (`countQueries_exhaustive`).
 -/
 
-namespace BundleQuery
+namespace Cslib.Query.BundleQuery
 
 open Cslib MathlibExt.GameTheory.MechanismDesign
 
@@ -171,7 +171,7 @@ theorem isDemandOracle_demandOracle (v : Bundle m → V) : IsDemandOracle v (dem
 /-- A correct demand answer certified by the argmax set, without a tie policy. -/
 theorem IsDemandOracle.mem_demandSet {v : Bundle m → V} {o : {ι : Type} → DemandQuery m V ι → ι}
     (ho : IsDemandOracle v o) (p : Fin m → V) : o (.demand p) ∈ demandSet v p :=
-  BundleQuery.mem_demandSet.mpr (ho p)
+  Cslib.Query.BundleQuery.mem_demandSet.mpr (ho p)
 
 /-! ### Exhaustive value-query algorithm -/
 
@@ -267,4 +267,4 @@ theorem isDemand_singleMindedDemand {T : Bundle m} (hT : T.Nonempty) (v : ℝ) {
 
 end Demand
 
-end BundleQuery
+end Cslib.Query.BundleQuery
