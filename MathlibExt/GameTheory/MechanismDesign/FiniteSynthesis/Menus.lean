@@ -179,7 +179,8 @@ theorem IsChoice.isTruthful_isIR {M : Finset E} {σ : T → E} (h : IsChoice U M
       exact (h t).1
   exact ⟨fun t s ↦ (h t).2 _ (h s).1, fun t ↦ (h t).2 _ hout, hsub, card_le_card hsub⟩
 
-/-- The designer's expected value of a table. -/
+/-- The designer's weighted score. This is its expected value when the nonnegative weights
+sum to one. -/
 def designerValue (prior : T → ℝ) (score : T → E → ℝ) (σ : T → E) : ℝ :=
   ∑ t, prior t * score t (σ t)
 
