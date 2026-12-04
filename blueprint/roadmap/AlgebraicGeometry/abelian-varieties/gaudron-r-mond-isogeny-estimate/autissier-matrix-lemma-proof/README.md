@@ -43,3 +43,7 @@ get dependency links once the pages of these declarations are written.
   read); read in the version arXiv:1105.1230 (version 1), <https://arxiv.org/abs/1105.1230v1>:
   Théorème 3.1, Proposition 3.2 and its proof, p. 9, Proposition 3.6 and its proof, p. 10, and the
   appendix, §8, pp. 34–37.
+
+- [Distance to the integer lattice](integer-lattice-dist.md)
+
+- [The norm attached to a positive definite matrix](pos-def-norm.md)
