@@ -24,3 +24,4 @@ Selection dynamics, games and long-term coexistence: aspiration and transparent 
 - [Bishop Cannings](bishop-cannings/README.md)
 - [Rock Paper Scissors](rock-paper-scissors/README.md)
 - [Ideal Free Distribution](ideal-free-distribution/README.md)
+- [Equilibria of the transparent anti-coordination game among the strategies (x; 0; 1)](nash-equilibria-and-dominance.md)
