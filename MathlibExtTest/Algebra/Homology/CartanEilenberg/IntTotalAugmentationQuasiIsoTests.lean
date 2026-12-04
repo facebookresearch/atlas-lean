@@ -12,6 +12,7 @@ module
 
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalAugmentationQuasiIso
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public meta import Mathlib.Tactic
@@ -281,8 +282,18 @@ example : IsZero (((grid (-3)).X 1).X (-1)) :=
 example : gridNatInput ≫ boundedTotalXMap (grid (-3)) (-3) 2 =
     (gridCellIso (-3) 1 1).inv ≫
       (grid (-3)).ιTotal (ComplexShape.down ℤ) (-2) 1 (-1) rfl := by
-  unfold gridNatInput
-  rw [Category.assoc, ι_boundedTotalXMap]
+  let L := (boundedSignedBicomplexFunctor (-3)).obj (grid (-3))
+  let u : V ⟶ (L.X 1).X 1 := (gridCellIso (-3) 1 1).inv
+  let j : (L.X 1).X 1 ⟶ (L.total (ComplexShape.down ℕ)).X 2 :=
+    L.ιTotal (ComplexShape.down ℕ) 1 1 2 rfl
+  let t : (L.total (ComplexShape.down ℕ)).X 2 ⟶
+      ((grid (-3)).total (ComplexShape.down ℤ)).X (-1) :=
+    boundedTotalXMap (grid (-3)) (-3) 2
+  let j' : (L.X 1).X 1 ⟶ ((grid (-3)).total (ComplexShape.down ℤ)).X (-1) :=
+    (grid (-3)).ιTotal (ComplexShape.down ℤ) (-2) 1 (-1) rfl
+  have h : j ≫ t = j' := ι_boundedTotalXMap (grid (-3)) (-3) 2 1 1 rfl
+  change (u ≫ j) ≫ t = u ≫ j'
+  exact (Category.assoc u j t).trans (congrArg (fun f => u ≫ f) h)
 
 example :
     ((((boundedSignedBicomplexFunctor (-3)).obj (grid (-3))).total
@@ -327,9 +338,15 @@ private theorem grid_vertical_decode :
       simp only [Category.assoc]
       rw [← Category.assoc (e.inv.f 0) (e.hom.f 0) u₀.hom, h₀, Category.id_comp]
     _ = 𝟙 V := by
-      rw [originalNat.extend_d_eq ComplexShape.embeddingDownNatToInt rfl rfl]
-      simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-      rfl
+      have hd : (originalNat.extend ComplexShape.embeddingDownNatToInt).d
+          (1 : ℤ) (0 : ℤ) = u₁.hom ≫ (𝟙 V) ≫ u₀.inv :=
+        originalNat.extend_d_eq ComplexShape.embeddingDownNatToInt
+          (i := (1 : ℕ)) (j := (0 : ℕ))
+          (rfl : ComplexShape.embeddingDownNatToInt.f (1 : ℕ) = (1 : ℤ))
+          (rfl : ComplexShape.embeddingDownNatToInt.f (0 : ℕ) = (0 : ℤ))
+      rw [hd]
+      simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
+        Category.comp_id, Category.id_comp]
 
 private def minusThreeDetector : ((grid (-3)).total (ComplexShape.down ℤ)).X (-3) ⟶ V :=
   (grid (-3)).totalDesc (c₁₂ := ComplexShape.down ℤ) (fun p q hpq =>
@@ -356,34 +373,58 @@ private theorem vertical_total_decode :
     verticalInput ≫ ((grid (-3)).total (ComplexShape.down ℤ)).d (-2) (-3) ≫
       minusThreeDetector = (-1 : ℤˣ) • (𝟙 V) := by
   let K := grid (-3)
+  let a : V ⟶ (K.X (-3)).X 1 := (gridCellIso (-3) 0 1).inv
+  let d : (K.X (-3)).X 1 ⟶ (K.X (-3)).X 0 := (K.X (-3)).d 1 0
+  let j : (K.X (-3)).X 1 ⟶ (K.total (ComplexShape.down ℤ)).X (-2) :=
+    K.ιTotal (ComplexShape.down ℤ) (-3) 1 (-2) rfl
+  let i : (K.X (-3)).X 0 ⟶ (K.total (ComplexShape.down ℤ)).X (-3) :=
+    K.ιTotal (ComplexShape.down ℤ) (-3) 0 (-3) rfl
+  let z : (K.total (ComplexShape.down ℤ)).X (-3) ⟶ V := minusThreeDetector
+  let e : (K.X (-3)).X 0 ≅ V := gridCellIso (-3) 0 0
   have h₁ : K.d₁ (ComplexShape.down ℤ) (-3) 1 (-3) = 0 := by
     have hd : (K.d (-3) (-4)).f 1 = 0 :=
       (grid_zero_below (-3) (-4) 1 (by omega)).eq_of_tgt _ _
     rw [K.d₁_eq' (ComplexShape.down ℤ) (ComplexShape.down_mk (-3 : ℤ) (-4) rfl) 1 (-3),
       hd, zero_comp, smul_zero]
-  unfold verticalInput
+  have ht : j ≫ (K.total (ComplexShape.down ℤ)).d (-2) (-3) =
+      K.d₁ (ComplexShape.down ℤ) (-3) 1 (-3) +
+        K.d₂ (ComplexShape.down ℤ) (-3) 1 (-3) := by
+    dsimp only [j]
+    rw [HomologicalComplex₂.total_d, Preadditive.comp_add, K.ι_D₁, K.ι_D₂]
+  have h₂ : K.d₂ (ComplexShape.down ℤ) (-3) 1 (-3) =
+      (ComplexShape.down ℤ).ε (-3) • (d ≫ i) := by
+    dsimp only [d, i]
+    rw [K.d₂_eq (ComplexShape.down ℤ) (-3)
+      (ComplexShape.down_mk (1 : ℤ) 0 rfl) (-3) rfl]
+    change ((ComplexShape.down ℤ).ε (-3) • (K.X (-3)).d 1 0) ≫
+        K.ιTotal (ComplexShape.down ℤ) (-3) 0 (-3) rfl =
+      (ComplexShape.down ℤ).ε (-3) •
+        ((K.X (-3)).d 1 0 ≫ K.ιTotal (ComplexShape.down ℤ) (-3) 0 (-3) rfl)
+    exact Linear.units_smul_comp _ _ _
+  have hs : j ≫ (K.total (ComplexShape.down ℤ)).d (-2) (-3) =
+      (ComplexShape.down ℤ).ε (-3) • (d ≫ i) :=
+    ht.trans (by rw [h₁, zero_add, h₂])
+  have hi : i ≫ z = e.hom := ι_minusThreeDetector
+  have hc : (d ≫ i) ≫ z = d ≫ e.hom :=
+    (Category.assoc d i z).trans (congrArg (fun f => d ≫ f) hi)
+  have hdec : a ≫ d ≫ e.hom = 𝟙 V := grid_vertical_decode
+  have hscalar : a ≫ (((ComplexShape.down ℤ).ε (-3) • (d ≫ i)) ≫ z) =
+      (ComplexShape.down ℤ).ε (-3) • (a ≫ d ≫ e.hom) := by
+    calc
+      _ = a ≫ ((ComplexShape.down ℤ).ε (-3) • ((d ≫ i) ≫ z)) :=
+        congrArg (fun f => a ≫ f) (Linear.units_smul_comp _ _ _)
+      _ = (ComplexShape.down ℤ).ε (-3) • (a ≫ ((d ≫ i) ≫ z)) :=
+        Linear.comp_units_smul _ _ _
+      _ = _ := congrArg (fun f => (ComplexShape.down ℤ).ε (-3) • (a ≫ f)) hc
+  change (a ≫ j) ≫ (K.total (ComplexShape.down ℤ)).d (-2) (-3) ≫ z = _
   calc
-    _ = (gridCellIso (-3) 0 1).inv ≫
-        (((K.ιTotal (ComplexShape.down ℤ) (-3) 1 (-2) rfl) ≫
-          (K.D₁ (ComplexShape.down ℤ) (-2) (-3) +
-            K.D₂ (ComplexShape.down ℤ) (-2) (-3))) ≫ minusThreeDetector) := by
-      simp only [HomologicalComplex₂.total_d, Category.assoc]
-    _ = (gridCellIso (-3) 0 1).inv ≫
-        ((K.d₁ (ComplexShape.down ℤ) (-3) 1 (-3) +
-          K.d₂ (ComplexShape.down ℤ) (-3) 1 (-3)) ≫ minusThreeDetector) := by
-      rw [Preadditive.comp_add, K.ι_D₁, K.ι_D₂]
-    _ = (gridCellIso (-3) 0 1).inv ≫
-        ((ComplexShape.down ℤ).ε (-3) • (((K.X (-3)).d 1 0) ≫
-          K.ιTotal (ComplexShape.down ℤ) (-3) 0 (-3) rfl) ≫ minusThreeDetector) := by
-      rw [h₁, zero_add, K.d₂_eq (ComplexShape.down ℤ) (-3)
-        (ComplexShape.down_mk (1 : ℤ) 0 rfl) (-3) rfl]
-    _ = (ComplexShape.down ℤ).ε (-3) •
-        ((gridCellIso (-3) 0 1).inv ≫ (K.X (-3)).d 1 0 ≫
-          (gridCellIso (-3) 0 0).hom) := by
-      rw [Linear.units_smul_comp, Category.assoc, ι_minusThreeDetector,
-        Linear.comp_units_smul]
+    _ = a ≫ ((j ≫ (K.total (ComplexShape.down ℤ)).d (-2) (-3)) ≫ z) := by
+      simp only [Category.assoc]
+    _ = a ≫ (((ComplexShape.down ℤ).ε (-3) • (d ≫ i)) ≫ z) :=
+      congrArg (fun f => a ≫ (f ≫ z)) hs
+    _ = (ComplexShape.down ℤ).ε (-3) • (a ≫ d ≫ e.hom) := hscalar
     _ = (-1 : ℤˣ) • (𝟙 V) := by
-      rw [grid_vertical_decode]
+      rw [hdec]
       norm_num [ComplexShape.ε_down_ℤ, Int.negOnePow_def]
 
 example : (verticalInput ≫ ((grid (-3)).total (ComplexShape.down ℤ)).d (-2) (-3) ≫
