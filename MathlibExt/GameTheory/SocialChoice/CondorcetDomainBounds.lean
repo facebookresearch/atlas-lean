@@ -28,8 +28,8 @@ Three general facts about Condorcet domains (`IsCondorcetDomain`):
   Condorcet example (Nisan 2007, §9.2.1); its extension to orders on further alternatives is
   proved here.
 * `card_singlePeakedOrders`: there are `2 ^ n` single-peaked strict orders on the axis
-  `Fin (n + 1)`. Karpov et al. (2026), §1, state this count; it is proved here by deleting the
-  bottom-ranked endpoint. With Black's theorem that odd majorities are transitive when every
+  `Fin (n + 1)`. These are the orders in Black's single-peaked domain; Karpov et al. (2026),
+  §1, recall its size. With Black's theorem that odd majorities are transitive when every
   ballot is single-peaked on a common axis (`isCondorcetDomain_of_singlePeaked`),
   `exists_isCondorcetDomain_ncard_two_pow` gives a Condorcet domain of size `2 ^ n` on `n + 1`
   alternatives. The count is structural: the alternative ranked last
@@ -43,12 +43,12 @@ Three general facts about Condorcet domains (`IsCondorcetDomain`):
 These are lower-bound and obstruction tools only; nothing here concerns the maximum size of a
 Condorcet domain.
 
-Sources: A. Karpov, K. Markström, S. Riis and B. Zhou, *Improved lower bounds for the maximum
-size of Condorcet domains* (2026), arXiv:2601.07336, §2 (the definition) and §1 (the count of
-single-peaked orders); N. Nisan, *Introduction to mechanism design (for computer scientists)*,
-in *Algorithmic Game Theory* (2007), §9.2.1 (Condorcet's paradox); D. Black, *On the Rationale
-of Group Decision-making* (1948), credited only for odd-majority transitivity under a common
-axis.
+Sources: D. Black, *On the Rationale of Group Decision-making* (1948), for single-peaked
+preferences on a common axis and their majority property. A. Karpov, K. Markström, S. Riis and
+B. Zhou, *Improved lower bounds for the maximum size of Condorcet domains* (2026),
+arXiv:2601.07336, §1, recall the size of Black's domain; §2 defines Condorcet domains.
+For the three-ballot paradox see N. Nisan, *Introduction to mechanism design (for computer
+scientists)*, in *Algorithmic Game Theory* (2007), §9.2.1.
 -/
 
 @[expose] public section
@@ -100,12 +100,12 @@ theorem majorityPrefers_iff_of_majority_ballot {X V : Type*} [Fintype V] (P : Pr
     omega
 
 /-- **Two orders form a Condorcet domain.** For any strict orders `r` and `s` on any type, every
-odd profile casting only `r` and `s` has a transitive strict majority. This is elementary: one
-of the two ballots is cast by a strict majority, and strict majority is that ballot. -/
+odd profile casting only `r` and `s` has a transitive strict majority. -/
 theorem isCondorcetDomain_pair {X : Type*} (r s : StrictTotalOrder X) :
     IsCondorcetDomain ({r, s} : Set (StrictTotalOrder X)) := by
   classical
   intro n hn P hP a b c hab hbc
+  -- One of the two ballot types has a strict majority and determines every comparison.
   set R : Finset (Fin n) := Finset.univ.filter fun i => P i = r with hRdef
   have hR : ∀ i ∈ R, P i = r := fun i hi => (Finset.mem_filter.mp hi).2
   have hRc : ∀ i ∈ Rᶜ, P i = s := by
@@ -191,6 +191,8 @@ abbrev SinglePeakedOrders (m : ℕ) :=
 def IsRankedLast {α : Type*} (r : StrictTotalOrder α) (e : α) : Prop :=
   ∀ x, x ≠ e → r.lt x e
 
+/-- A single ballot on `Fin m` is single-peaked exactly when it has a peak `p` and strictly
+prefers the nearer alternative in every pair on the same side of `p`. -/
 theorem isSinglePeaked_unit_iff {m : ℕ} (r : StrictTotalOrder (Fin m)) :
     IsSinglePeaked (fun _ : Unit => r) ↔ ∃ p : Fin m,
       (∀ a b, a < b → b ≤ p → r.lt b a) ∧ ∀ a b, p ≤ a → a < b → r.lt a b :=
@@ -261,10 +263,12 @@ def extendLast {n : ℕ} (s : StrictTotalOrder (Fin (n + 1))) (e : Fin (n + 2)) 
     · exact Or.inl (Or.inr ⟨a, b, rfl, rfl, h⟩)
     · exact Or.inr (Or.inr ⟨b, a, rfl, rfl, h⟩)
 
+/-- In the extension of `s` by the alternative `e`, every other alternative ranks above `e`. -/
 theorem isRankedLast_extendLast {n : ℕ} (s : StrictTotalOrder (Fin (n + 1)))
     (e : Fin (n + 2)) : IsRankedLast (extendLast s e) e :=
   fun _ hx => Or.inl ⟨hx, rfl⟩
 
+/-- Removing the added alternative `e` from `extendLast s e` recovers the order `s`. -/
 theorem restrictSuccAbove_extendLast {n : ℕ} (s : StrictTotalOrder (Fin (n + 1)))
     (e : Fin (n + 2)) : restrictSuccAbove (extendLast s e) e = s := by
   ext a b
@@ -276,6 +280,7 @@ theorem restrictSuccAbove_extendLast {n : ℕ} (s : StrictTotalOrder (Fin (n + 1
     · rwa [Fin.succAbove_right_injective ha, Fin.succAbove_right_injective hb] at h
   · exact fun h => Or.inr ⟨a, b, rfl, rfl, h⟩
 
+/-- If `e` is ranked last in `r`, deleting it and then adding it back at the bottom recovers `r`. -/
 theorem extendLast_restrictSuccAbove {n : ℕ} (r : StrictTotalOrder (Fin (n + 2)))
     (e : Fin (n + 2)) (he : IsRankedLast r e) : extendLast (restrictSuccAbove r e) e = r := by
   ext x y
@@ -387,6 +392,7 @@ noncomputable def singlePeakedOrdersEquivSum (n : ℕ) :
           exact r.1.irrefl _ (r.1.trans (h 0 h0l) (h0 _ h0l.symm))).trans
         (singlePeakedLastEquiv n (Fin.last _) (Or.inr rfl))
 
+/-- There is exactly one single-peaked strict order on a one-alternative axis. -/
 theorem card_singlePeakedOrders_one : Nat.card (SinglePeakedOrders 1) = 1 := by
   rw [Nat.card_eq_one_iff_unique]
   refine ⟨⟨fun r s => Subtype.ext (StrictTotalOrder.ext ?_)⟩, ⟨⟨⟨fun _ _ => False,
@@ -400,17 +406,15 @@ theorem card_singlePeakedOrders_one : Nat.card (SinglePeakedOrders 1) = 1 := by
   exact propext ⟨fun h => absurd h (r.1.irrefl a), fun h => absurd h (s.1.irrefl a)⟩
 
 /-- **Counting single-peaked orders.** There are `2 ^ n` single-peaked strict orders on the axis
-`Fin (n + 1)`. Karpov et al. (2026), §1, state this count; it is proved here by deleting the
-bottom-ranked endpoint (`singlePeakedOrdersEquivSum`). -/
+`Fin (n + 1)`, the size of Black's domain as recalled by Karpov et al. (2026), §1. -/
 theorem card_singlePeakedOrders (n : ℕ) : Nat.card (SinglePeakedOrders (n + 1)) = 2 ^ n := by
+  -- Deleting the bottom-ranked endpoint gives two copies of the shorter-axis orders.
   induction n with
   | zero => exact card_singlePeakedOrders_one
   | succ n ih =>
     rw [Nat.card_congr (singlePeakedOrdersEquivSum n), Nat.card_sum, ih, pow_succ, mul_two]
 
-/-- The single-peaked orders on `Fin (n + 1)` form a Condorcet domain of size `2 ^ n`: the size
-is `card_singlePeakedOrders`, and the domain property is Black's odd-majority transitivity under
-a common axis (`isCondorcetDomain_of_singlePeaked`). -/
+/-- On `n + 1` alternatives there exists a Condorcet domain of cardinality `2 ^ n`. -/
 theorem exists_isCondorcetDomain_ncard_two_pow (n : ℕ) :
     ∃ D : Set (StrictTotalOrder (Fin (n + 1))), IsCondorcetDomain D ∧ D.ncard = 2 ^ n := by
   refine ⟨{r | IsSinglePeaked (fun _ : Unit => r)},
