@@ -426,8 +426,10 @@ theorem exists_bellmanConsistentDistributionShift_le_one_le_iSup_div :
         bellmanConsistentDistributionShift M (1 / 2) ν μ {f} π ≤ 1 := by
   -- Two states, one action, reward `0` and every transition `1/2`; `f` is `1/3` at `false` and
   -- `1` at `true`, so `T^π f = 1/3` and the Bellman residual is `0` at `false` and `2/3` at
-  -- `true`. With `ν` uniform and `μ` of mass `ε` at `false` and `1 - ε` at `true`, the ratio
-  -- of the residual norms is `1 / (2 (1 - ε)) ≤ 1`, while `ν / μ` is `1 / (2 ε)` at `false`.
+  -- `true`. Take `ν` uniform and `μ` of mass `ε` at `false` and `1 - ε` at `true`, where
+  -- `ε = 1 / (2 (|K| + 1)) ≤ 1/2`. The squared residual norms are `2/9` under `ν` and
+  -- `4 (1 - ε) / 9` under `μ`, so the ratio of the squared residual norms is
+  -- `1 / (2 (1 - ε)) ≤ 1`, while `ν / μ` is `1 / (2 ε) = |K| + 1 ≥ K` at `false`.
   set M : MDP Bool Unit ℝ := ⟨fun _ _ => 0, fun _ _ _ => 1 / 2⟩ with hMdef
   set π : StochasticPolicy Bool Unit := StochasticPolicy.ofDet fun _ => () with hπdef
   set f : Bool × Unit → ℝ := fun p => if p.1 then 1 else 1 / 3 with hfdef
