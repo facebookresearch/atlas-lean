@@ -25,6 +25,15 @@ The intersection graph is the crossing graph
 `MathlibExt.Combinatorics.RandomChordCrossings.crossingGraph` of the chords, each chord read as a
 `MathlibExt.Combinatorics.RandomChordCrossings.Chord ℕ`.
 
+`MetaMathlibExt.PartialChordDiagram`, in
+`MathlibExt/Combinatorics/Enumerative/TopologicalChordDiagrams.lean`, encodes partial chord
+diagrams differently: as an involution of the vertices `Fin n`, whose fixed points are unpaired,
+with a topological genus `MetaMathlibExt.PartialChordDiagram.genus` read off Euler's formula for
+the diagram's fatgraph. A `LinearChordDiagram` is instead a finite set of chords with endpoints
+anywhere in `ℕ`, and its genus is defined from the rank of the adjacency matrix of its
+intersection graph. Moran (1984) relates the two genera; no lemma here connects the two
+encodings.
+
 ## Main definitions
 
 * `LinearChordDiagram`: a finite set of chords on `ℕ` with distinct endpoints.
@@ -80,9 +89,10 @@ def chord (c : D.chords) : Chord ℕ :=
 239–247; Ibrahim and Moore, arXiv:2512.19939, Definition 2.5). Half the rank over $\mathbb{Z}/2$
 of the adjacency matrix of the intersection graph $G$ of $D$ (the crossing graph of its chords,
 `crossingGraph D.chord`),
-$\gamma(D) = \tfrac12 \operatorname{rank}_{\mathbb{Z}/2} \operatorname{Adj}(G)$. The division is
-that of `ℕ`. It is exact: over $\mathbb{Z}/2$ the adjacency matrix is symmetric with zero
-diagonal, so it is the matrix of an alternating form, whose rank is even. -/
+$\gamma(D) = \tfrac12 \operatorname{rank}_{\mathbb{Z}/2} \operatorname{Adj}(G)$, where the
+division is that of `ℕ`. When $G$ is acyclic, the rank is $2\beta(G)$, twice the vertex cover
+number of $G$ (`SimpleGraph.IsAcyclic.rank_adjMatrix`), so the division is exact and
+$\gamma(D) = \beta(G)$ (`genus_eq_vertexCoverNum_of_isAcyclic`). -/
 noncomputable def genus : ℕ :=
   ((crossingGraph D.chord).adjMatrix (ZMod 2)).rank / 2
 

@@ -233,11 +233,12 @@ every field $K$, the rank over $K$ of the adjacency matrix of $G$ is twice the v
 $\beta(G)$, the least number of vertices meeting every edge:
 $\operatorname{rank}_K \operatorname{Adj}(G) = 2\beta(G)$.
 
-Over the real numbers, Cvetković and Gutman (*Mat. Vesnik* 9 (1972) 141–150) proved that a tree
-on $n$ vertices whose maximum matchings have $\nu$ edges has nullity $n - 2\nu$, that is, rank
-$2\nu$ (Gutman and Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on
-Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22) (2011) 137–154, Theorem 1); in a
-bipartite graph $\nu = \beta(G)$ by Kőnig's theorem. -/
+Background, not part of this statement and not proved here: over the real numbers, Cvetković
+and Gutman (*Mat. Vesnik* 9 (1972) 141–150) proved that a tree on $n$ vertices whose maximum
+matchings have $\nu$ edges has nullity $n - 2\nu$, that is, rank $2\nu$ (Gutman and Borovićanin,
+*Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*,
+Zb. Rad. (Beogr.) 14(22) (2011) 137–154, Theorem 1); in a bipartite graph $\nu = \beta(G)$ by
+Kőnig's theorem. -/
 theorem IsAcyclic.rank_adjMatrix [DecidableRel G.Adj] (hG : G.IsAcyclic) :
     ((G.adjMatrix K).rank : ℕ∞) = 2 * G.vertexCoverNum := by
   classical
