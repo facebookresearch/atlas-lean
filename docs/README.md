@@ -37,6 +37,8 @@ into detail.
 
 ## Records and guides
 
+- [Algorithmic mechanism design](teaching/algorithmic-mechanism-design/README.md): a fourteen-week graduate course on truthful allocation, approximation and pricing, with Lean exercises and a two-part auction capstone.
+
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
 - [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
 

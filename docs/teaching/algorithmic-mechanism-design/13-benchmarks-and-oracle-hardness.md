@@ -1,0 +1,37 @@
+# Week 13. Name the adversary
+
+**Status:** library theorems; all exercises checked in [`lean/Benchmarks.lean`](lean/Benchmarks.lean).
+
+**Objectives.** Define the digital-goods benchmarks `F` and `F⁽²⁾` and compute them over all real prices. Distinguish a prior-free guarantee (pointwise against a benchmark) from a prior-independent one (one mechanism, compared under each prior with the best mechanism of a class for that prior). Prove the normalized-benchmark transfer and show its converse fails. Finish week 3's lower bound: exact demand from value queries needs at least `choose(2k, k) − 1` queries on `2k` goods.
+
+**Prerequisites.** Weeks 2, 3 and 12. Declarations: `Cslib.Query.BundleQuery.eval_eq_of_agree`, `Cslib.Query.BundleQuery.queries`, `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.card_nonempty_bundles`.
+
+**Reading.** AGT §13.4, Defs. 13.32–13.34; HJL §2, Defs. 2–4 and Prop. 1; AGT §11.5.1, Lemma 11.23 and Exercise 11.3.
+
+## Lesson
+
+Posting one price `p` to every bidder of a digital good sells to every bid `≥ p`. `F⁽ᵏ⁾` is the best such revenue with at least `k` buyers (zero if none); it is attained at a bid, and any real price with enough buyers earns at most it. A benchmark is *normalized* for a prior family and a mechanism class if under each prior its expectation dominates every mechanism in the class. Then a pointwise `β`-approximation is prior-independent. `F` is normalized for single posted prices; `F⁽²⁾` is not, and a rule optimal for a prior concentrated on an easy profile can fail completely on another profile.
+
+For the lower bound, fix `2k` goods at price `2` each, base value `2|S|` (every bundle demanded), and raise one hidden `k`-bundle by `1` (it becomes the unique demand); both are normalized and monotone. A correct deterministic algorithm must query or output every hidden bundle along its base run. That gives `choose(2k, k) − 1 ≥ 2^k − 1` distinct queries. No randomized or approximate-demand bound is claimed.
+
+**Library results.**
+
+- `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.benchmark`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.F2`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.isGreatest_benchmark`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.priceRevenue_le_benchmark`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.benchmark_eq_of`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.F2_fin_two`.
+- `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.IsPriorFreeApprox`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.IsNormalized`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.IsPriorIndependentApprox`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.IsPriorFreeApprox.isPriorIndependentApprox`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.benchmark_one_isNormalized`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.benchmark_two_not_isNormalized`, `MathlibExt.GameTheory.MechanismDesign.DigitalGoods.not_isPriorFreeApprox_of_point_mass`.
+- `Cslib.Query.BundleQuery.isDemand_hiddenVal_iff`, `Cslib.Query.BundleQuery.mem_queries_or_eq_eval`, `Cslib.Query.BundleQuery.choose_sub_one_le_card_queries`, `Cslib.Query.BundleQuery.choose_sub_one_le_countQueries`, `Cslib.Query.BundleQuery.two_pow_sub_one_le_card_queries`, `Cslib.Query.BundleQuery.five_le_card_queries_four`, `Cslib.Query.BundleQuery.choose_sub_one_le_card_queries_of_priced`.
+
+## Exercises
+
+**13.1 (compute).** Bids `(9, 4, 4)`: compute `F⁽²⁾` and welfare; explain why the price `9` does not count.
+
+*Solution.* Price `4` sells three copies: `F⁽²⁾ = 12`, against welfare `17`. Price `9` sells one copy, fewer than two. Checked: `ex13_1_F2`.
+
+**13.2 (prove).** Apply the transfer to any prior-free approximation of `F`; instantiate the query lower bound at `k = 3` and `k = 2`.
+
+*Solution.* `IsPriorFreeApprox.isPriorIndependentApprox` with `benchmark_one_isNormalized`. At `k = 3`, `choose(6, 3) − 1 = 19` distinct queries; at `k = 2`, the six pairs force `5`. Checked: `ex13_2_transfer`, `ex13_2_queries`.
+
+**13.3 (refute).** Show that `F⁽²⁾` is not normalized for single prices, and that the converse of the transfer fails.
+
+*Solution.* Under the point mass on `(10, 0)` the price `10` earns `10` while `F⁽²⁾ = 0`. Posting `1` is optimal for the point mass on `(1, 1)`, yet earns nothing on `(1/2, 1/2)` where `F⁽²⁾ = 1`. Checked: `ex13_3_converse_fails`.
+
+Next: [week 14](14-capstone-and-frontier.md).
