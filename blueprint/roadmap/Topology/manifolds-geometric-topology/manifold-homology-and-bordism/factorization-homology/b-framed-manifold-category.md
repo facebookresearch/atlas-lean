@@ -9,7 +9,7 @@ to arbitrary noncompact manifolds requires continuity for sequential unions.
 ## Depends on
 
 - [The infinity-category of small spaces](../../../../CategoryTheory/higher-categories/infinity-category-theory/functors-and-equivalences/spaces-categories-and-universes/infinity-category-of-spaces.md)
-- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
+- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
 
 ## Sources
 
