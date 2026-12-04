@@ -46,6 +46,12 @@ example : ({0, 1, 2} : Finset (Fin 3)) ∈ dissimilarityRips dTri 3 := by
   refine ⟨by simp, fun x _ y _ => ?_⟩
   fin_cases x <;> fin_cases y <;> norm_num [dTri]
 
+/-- A dissimilarity with a positive diagonal leaves out the vertices at smaller scales. -/
+example : ({0} : Finset (Fin 3)) ∉ dissimilarityRips (fun _ _ => 2) 1 := by
+  intro h
+  have := h.2 0 (by simp) 0 (by simp)
+  norm_num at this
+
 /-- The empty set is never a face. -/
 example (r : ℝ≥0) : (∅ : Finset (Fin 3)) ∉ dissimilarityRips dTri r :=
   fun h => Finset.not_nonempty_empty h.1
@@ -336,6 +342,25 @@ theorem finrank_persistentHomology_point (p : ℕ) :
     rw [hKp, boundaries_point_zero, bot_inf_eq, finrank_bot]
   omega
 
+/-- The point is alive at every stage `Kᵢ` with `i ≥ 1`: `dim H₀^p(Kᵢ) = 1`. -/
+theorem finrank_persistentHomology_point_of_ne_zero {i : ℕ} (hi : i ≠ 0) (p : ℕ) :
+    Module.finrank (ZMod 2) (persistentHomology ptFiltration 0 i p) = 1 := by
+  have h1 : Module.finrank (ZMod 2) (persistentHomology ptFiltration 0 i p) +
+      Module.finrank (ZMod 2) ↥((boundaries (ptFiltration (i + p)) 0 ⊓
+        cycles (ptFiltration i) 0).comap (cycles (ptFiltration i) 0).subtype) =
+      Module.finrank (ZMod 2) ↥(cycles (ptFiltration i) 0) :=
+    Submodule.finrank_quotient_add_finrank _
+  have h2 := (Submodule.comapSubtypeEquivOfLe (inf_le_right : boundaries (ptFiltration (i + p)) 0 ⊓
+    cycles (ptFiltration i) 0 ≤ cycles (ptFiltration i) 0)).finrank_eq
+  have h3 : Module.finrank (ZMod 2) ↥(cycles (ptFiltration i) 0) = 1 := by
+    have hKi : ptFiltration i = ⊤ := by simp [ptFiltration, hi]
+    rw [hKi, finrank_cycles_point]
+  have h4 : Module.finrank (ZMod 2) ↥(boundaries (ptFiltration (i + p)) 0 ⊓
+      cycles (ptFiltration i) 0) = 0 := by
+    have hKp : ptFiltration (i + p) = ⊤ := by simp [ptFiltration, hi]
+    rw [hKp, boundaries_point_zero, bot_inf_eq, finrank_bot]
+  omega
+
 /-- Nothing is born at the empty stage `K₀`: `dim H₀^p(K₀) = 0`. -/
 theorem finrank_persistentHomology_empty (k p : ℕ) :
     Module.finrank (ZMod 2) (persistentHomology ptFiltration k 0 p) = 0 := by
@@ -408,6 +433,10 @@ example : barMultiplicity ptFiltration 1 0 1 2 = 1 := by
 
 example : barMultiplicity ptFiltration 1 1 1 2 = 0 := by
   simp [barMultiplicity, finrank_persistentHomology_point_one]
+
+/-- With last index `2`, no bar of the point is born at `x₂`. -/
+example : barMultiplicity ptFiltration 2 0 2 3 = 0 := by
+  simp [barMultiplicity, finrank_persistentHomology_point_of_ne_zero]
 
 /-- The Betti number of the point is the number of bars containing `x₁`. -/
 example : betti (ptFiltration 1) 0 = barcodeRank (barcode ptFiltration xs 1 0) 0 (xs 1) (xs 1) :=
