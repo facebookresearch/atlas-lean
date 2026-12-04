@@ -17,8 +17,8 @@ public import MathlibExt.Analysis.Complex.SeveralVariables.Germ.Basic
 For `f : (Fin n → ℂ) → ℂ`, the homogeneous parts `taylorHomogeneousPart f k`, the coefficients
 `taylorCoeff f m` and the Taylor series `taylorSeries f` of `MathlibExt.SeveralComplexVariables`
 are the general `mvTaylorTerm k f 0`, the coefficients of `mvTaylorSeries f 0` and
-`mvTaylorSeries f 0`. On the germ of a function analytic at `0`, the Taylor ring homomorphism
-`holomorphicGerms.taylorMap` is `mvTaylorSeriesAlgHom 0`.
+`mvTaylorSeries f 0`. The Taylor ring homomorphism `holomorphicGerms.taylorMap` sends the germ of a
+function `f` analytic at `0` to `mvTaylorSeriesAlgHom 0 ⟨f, hf⟩`.
 -/
 
 @[expose] public section

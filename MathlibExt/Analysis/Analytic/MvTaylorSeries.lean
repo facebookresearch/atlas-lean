@@ -28,8 +28,9 @@ Let `𝕜` be a nontrivially normed field and `σ` a finite type.
   with value `(m !)⁻¹ * iteratedFDeriv 𝕜 m f x (v, …, v)` at `v`.
 * `mvTaylorSeries f x`: the Taylor series of `f` at `x`, the multivariate power series whose
   homogeneous component of degree `m` is `mvTaylorTerm m f x`. It depends only on the germ of `f`
-  at `x`, and for `f` given by a power series on a ball around `x` its terms sum to `f (x + v)` on
-  that ball.
+  at `x`. Over a complete field of characteristic zero, if `f` has a power series on the ball of
+  radius `r` around `x`, the values at `v` of the Taylor terms sum to `f (x + v)` for every `v` in
+  the ball of radius `r` around `0`.
 * `analyticAtSubalgebra 𝕜 E A x`: the subalgebra of functions `E → A` analytic at `x`.
 * `mvTaylorSeriesAlgHom x`: over a complete field of characteristic zero, the Taylor series at `x`
   is an algebra map `analyticAtSubalgebra 𝕜 (σ → 𝕜) 𝕜 x →ₐ[𝕜] MvPowerSeries σ 𝕜`.
@@ -344,8 +345,8 @@ theorem mvTaylorSeries_mul [CompleteSpace 𝕜] [CharZero 𝕜] {f g : (σ → �
     exact absurd (Finset.mem_range.mpr (by omega)) h
 
 /-- Let `f` have the power series `p` on the ball of radius `r` around `x`, over a complete field
-of characteristic zero. For `v` in that ball, the values of the Taylor terms at `v` sum to
-`f (x + v)`. -/
+of characteristic zero. For `v` in the ball of radius `r` around `0`, the values of the Taylor terms
+at `v` sum to `f (x + v)`. -/
 theorem HasFPowerSeriesOnBall.hasSum_eval_mvTaylorTerm [CompleteSpace 𝕜] [CharZero 𝕜]
     {f : (σ → 𝕜) → 𝕜} {x : σ → 𝕜} {p : FormalMultilinearSeries 𝕜 (σ → 𝕜) 𝕜} {r : ENNReal}
     (hp : HasFPowerSeriesOnBall f p x r) {v : σ → 𝕜} (hv : v ∈ Metric.eball 0 r) :
