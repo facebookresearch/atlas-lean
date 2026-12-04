@@ -8,95 +8,201 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Enumerative.SymmetricArcDiagrams
-import MathlibExt.Combinatorics.NoncrossingPartition.Operations
-import Mathlib.Data.Fin.VecNotation
+public import MathlibExt.Combinatorics.Enumerative.SymmetricArcDiagrams
+import Mathlib.Tactic.NormNum
 
-/-! # Symmetric arc diagrams on small numbers of nodes -/
+/-!
+# Tests for symmetric arc diagrams with crossings and base triples
 
-open NoncrossingPartition
+Membership tests for each family of diagrams, small counts by direct enumeration, and larger
+counts from the recurrences, compared with the tables of Gil and Lopez.
+-/
 
-namespace MathlibExtTest.Combinatorics.Enumerative.SymmetricArcDiagrams
+@[expose] public section
 
-/-- The partition of `{0, …, 4}` whose points have the same label exactly when they share a
-block. -/
-private def ofLabels (f : Fin 5 → ℕ) [DecidableRel (Setoid.ker f)]
-    (h : IsNoncrossing (Finpartition.ofSetoid (Setoid.ker f))) : NoncrossingPartition 5 :=
-  ⟨Finpartition.ofSetoid (Setoid.ker f), h⟩
+namespace MetaMathlibExtTest.SymmetricArcDiagrams
 
-/-- Labels of the arcs `(0, 4)` and `(1, 3)`: the involution `54321` of Gil and Lopez. -/
-private def nested : Fin 5 → ℕ := ![0, 1, 2, 1, 0]
+open MetaMathlibExt.ArcDiagram Finset
 
-/-- Labels of the single arc `(0, 2)`: the involution `32145` of Gil and Lopez. -/
-private def leftArc : Fin 5 → ℕ := ![0, 1, 0, 3, 4]
+/-! ### Diagrams with crossings -/
 
-/-- Labels of the block `{0, 2, 4}`, two arcs `(0, 2)` and `(2, 4)` sharing the node `2`. -/
-private def chain : Fin 5 → ℕ := ![0, 1, 0, 3, 0]
+-- The only crossing diagram on four nodes, `(1 3)(2 4)`, is an admissible involution.
+example : (![2, 3, 0, 1] : Fin 4 → Fin 4) ∈ crossingDiagrams 4 := by
+  simp only [crossingDiagrams, mem_filter, mem_univ, true_and]; decide
 
-/-- Labels of the block `{3, 4}`, an arc between adjacent nodes. -/
-private def short : Fin 5 → ℕ := ![0, 1, 2, 3, 3]
+-- An arc between the adjacent nodes `1` and `2` is excluded.
+example : (![1, 0] : Fin 2 → Fin 2) ∉ crossingDiagrams 2 := by
+  simp only [crossingDiagrams, mem_filter, mem_univ, true_and]; decide
 
-private instance : DecidableRel (Setoid.ker nested) := fun a b =>
-  inferInstanceAs (Decidable (nested a = nested b))
+-- A three-cycle with no arc between adjacent nodes is still not an involution.
+example : (![2, 0, 1] : Fin 3 → Fin 3) ∉ crossingDiagrams 3 := by
+  simp only [crossingDiagrams, mem_filter, mem_univ, true_and]; decide
 
-private instance : DecidableRel (Setoid.ker leftArc) := fun a b =>
-  inferInstanceAs (Decidable (leftArc a = leftArc b))
+-- Isolated nodes are the fixed points.
+example : isolatedNodes (id : Fin 3 → Fin 3) = 3 := by decide
+example : isolatedNodes (![2, 3, 0, 1] : Fin 4 → Fin 4) = 0 := by decide
+example : isolatedNodes (![0, 3, 2, 1] : Fin 4 → Fin 4) = 2 := by decide
+example : isolatedNodes (![0, 3, 2, 1] : Fin 4 → Fin 4) ≠ 4 := by decide
 
-private instance : DecidableRel (Setoid.ker chain) := fun a b =>
-  inferInstanceAs (Decidable (chain a = chain b))
+-- The values `P(1,0) = P(2,0) = P(2,1) = 0` and `P(1,1) = P(2,2) = 1` by enumeration.
+example : crossingCount 1 0 = 0 ∧ crossingCount 1 1 = 1 := by decide
+example : crossingCount 2 0 = 0 ∧ crossingCount 2 1 = 0 ∧ crossingCount 2 2 = 1 := by decide
+example : crossingCount 3 1 = 1 ∧ crossingCount 3 3 = 1 ∧ crossingCount 3 0 = 0 := by decide
 
-private instance : DecidableRel (Setoid.ker short) := fun a b =>
-  inferInstanceAs (Decidable (short a = short b))
+-- The index range: no diagram has a negative number of isolated nodes.
+example : crossingCount 3 (-1) = 0 := crossingCount_eq_zero (Or.inl (by norm_num))
+example : crossingCount 2 3 = 0 := crossingCount_eq_zero (Or.inr (by norm_num))
 
-/-- The arcs `(0, 4)` and `(1, 3)` on five nodes form a symmetric simple RNA secondary
-structure (non-vacuity). -/
-example : (ofLabels nested (by decide +kernel)).IsMatching ∧
-    (ofLabels nested (by decide +kernel)).SeparatesAdjacent ∧
-    (ofLabels nested (by decide +kernel)).IsSymmetric := by
-  decide +kernel
+-- Row `n = 4` of the table, `1, 0, 3, 0, 1`, from Theorem 3.2.
+example : crossingCount 4 0 = 1 := by
+  have h := crossingCount_recurrence 4 (by norm_num) 0
+  have h1 : crossingCount 3 1 = 1 := by decide
+  have h2 : crossingCount 2 0 = 0 := by decide
+  have h3 : crossingCount 3 (-1) = 0 := crossingCount_eq_zero (Or.inl (by norm_num))
+  norm_num [h1, h2, h3] at h
+  exact_mod_cast h
 
-/-- The single arc `(0, 2)` on five nodes is a simple RNA secondary structure that is not
-symmetric: its mirror image is the arc `(2, 4)`. -/
-example : (ofLabels leftArc (by decide +kernel)).IsMatching ∧
-    (ofLabels leftArc (by decide +kernel)).SeparatesAdjacent ∧
-    ¬ (ofLabels leftArc (by decide +kernel)).IsSymmetric := by
-  decide +kernel
+example : crossingCount 4 2 = 3 := by
+  have h := crossingCount_recurrence 4 (by norm_num) 2
+  have h1 : crossingCount 3 3 = 1 := by decide
+  have h2 : crossingCount 3 1 = 1 := by decide
+  have h3 : crossingCount 2 2 = 1 := by decide
+  norm_num [h1, h2, h3] at h
+  exact_mod_cast h
 
-/-- The block `{0, 2, 4}` is a symmetric arc diagram of Motzkin type that is not a simple RNA
-secondary structure, as the node `2` lies on two arcs. -/
-example : (ofLabels chain (by decide +kernel)).SeparatesAdjacent ∧
-    (ofLabels chain (by decide +kernel)).IsSymmetric ∧
-    ¬ (ofLabels chain (by decide +kernel)).IsMatching := by
-  decide +kernel
+example : crossingCount 4 1 = 0 := by
+  have h := crossingCount_recurrence 4 (by norm_num) 1
+  have h1 : crossingCount 3 2 = 0 := by decide
+  have h2 : crossingCount 3 0 = 0 := by decide
+  have h3 : crossingCount 2 1 = 0 := by decide
+  norm_num [h1, h2, h3] at h
+  exact_mod_cast h
 
-/-- An arc between the adjacent nodes `3` and `4` is excluded from both families. -/
-example : ¬ (ofLabels short (by decide +kernel)).SeparatesAdjacent := by
-  decide +kernel
+-- The totals `P_1, P_2, P_3 = 1, 1, 2`.
+example : crossingTotal 1 = 1 ∧ crossingTotal 2 = 1 := by decide
+example : crossingTotal 3 = 2 := by
+  rw [crossingTotal_eq_sum]
+  simp only [sum_range_succ, sum_range_zero]
+  decide
 
-/-- The diagram with no arcs is a symmetric simple RNA secondary structure on every number of
-nodes. -/
-private theorem discrete_spec (n : ℕ) : (discrete n).IsMatching ∧ (discrete n).SeparatesAdjacent ∧
-    (discrete n).IsSymmetric := by
-  refine ⟨fun i => by simp [block_discrete], fun i j h => ?_, fun i j => by
-    simp [block_discrete]⟩
-  rw [block_discrete, Finset.mem_singleton]
-  rintro rfl
-  omega
+/-! ### Symmetric diagrams with crossings -/
 
-/-- On every number of nodes all four counts are positive, as the diagram with no arcs is counted
-by each of them. -/
-example (n : ℕ) : 0 < secondaryStructureCount n ∧ 0 < symmetricSecondaryStructureCount n ∧
-    0 < motzkinDiagramCount n ∧ 0 < symmetricMotzkinDiagramCount n := by
-  obtain ⟨h₁, h₂, h₃⟩ := discrete_spec n
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> exact Finset.card_pos.2 ⟨discrete n, by simp [h₁, h₂, h₃]⟩
+-- The arc joining the end nodes, with isolated middle nodes, is symmetric.
+example : (![3, 1, 2, 0] : Fin 4 → Fin 4) ∈ symmetricCrossingDiagrams 4 := by
+  simp only [symmetricCrossingDiagrams, crossingDiagrams, mem_filter, mem_univ, true_and]
+  decide
 
-/-- On at most three nodes the counts are `S_n = 1, 1, 1, 2`, `R_n = 1, 1, 1, 2`,
-`M_n = 1, 1, 1, 2` and `L_n = 1, 1, 1, 2` for `n = 0, 1, 2, 3`: the only arc is `(0, 2)` on three
-nodes, and it is symmetric. -/
-example : (List.range 4).map secondaryStructureCount = [1, 1, 1, 2] ∧
-    (List.range 4).map symmetricSecondaryStructureCount = [1, 1, 1, 2] ∧
-    (List.range 4).map motzkinDiagramCount = [1, 1, 1, 2] ∧
-    (List.range 4).map symmetricMotzkinDiagramCount = [1, 1, 1, 2] := by
-  decide +kernel
+-- The crossing diagram `(1 3)(2 4)` is symmetric.
+example : (![2, 3, 0, 1] : Fin 4 → Fin 4) ∈ symmetricCrossingDiagrams 4 := by
+  simp only [symmetricCrossingDiagrams, crossingDiagrams, mem_filter, mem_univ, true_and]
+  decide
 
-end MathlibExtTest.Combinatorics.Enumerative.SymmetricArcDiagrams
+-- The arc `(1 3)` with isolated nodes `2, 4` is admissible but not symmetric.
+example : (![2, 1, 0, 3] : Fin 4 → Fin 4) ∉ symmetricCrossingDiagrams 4 := by
+  simp only [symmetricCrossingDiagrams, crossingDiagrams, mem_filter, mem_univ, true_and]
+  decide
+
+example : symmetricCrossingCount 2 0 = 0 ∧ symmetricCrossingCount 2 2 = 1 := by decide
+example : symmetricCrossingCount 3 1 = 1 ∧ symmetricCrossingCount 3 3 = 1 := by decide
+example : symmetricCrossingCount 2 1 = 0 := by decide
+example : symmetricCrossingCount 5 (-2) = 0 :=
+  symmetricCrossingCount_eq_zero (Or.inl (by norm_num))
+
+-- The first entry of row `n = 3` of the even table, `Q(6,0) = 3`, from Theorem 3.4.
+example : symmetricCrossingCount 6 0 = 3 := by
+  have h := symmetricCrossingCount_even 3 le_rfl 0
+  have h1 : symmetricCrossingCount 4 2 = 1 := by decide
+  have h2 : symmetricCrossingCount 4 0 = 1 := by decide
+  have h3 : symmetricCrossingCount 4 (-2) = 0 :=
+    symmetricCrossingCount_eq_zero (Or.inl (by norm_num))
+  have h4 : symmetricCrossingCount 2 0 = 0 := by decide
+  norm_num [h1, h2, h3, h4] at h
+  exact_mod_cast h
+
+-- `Q_1 = Q_2 = 1`, then `Q_3 = Q_2 + Q_1 = 2` by equation (3.3).
+example : symmetricCrossingTotal 1 = 1 ∧ symmetricCrossingTotal 2 = 1 := by decide
+example : symmetricCrossingTotal 3 = 2 := by
+  have h := symmetricCrossingTotal_odd 1 le_rfl
+  have h1 : symmetricCrossingTotal 1 = 1 := by decide
+  have h2 : symmetricCrossingTotal 2 = 1 := by decide
+  norm_num [h1, h2] at h
+  exact h
+example : symmetricCrossingTotal 3 ≠ 3 := by decide
+
+-- `Q_4 = 3`, while `P_4 = 5`.
+example : symmetricCrossingTotal 4 = 3 := by decide
+
+/-! ### Diagrams of Bell type -/
+
+/-- **Eight-node partition with four blocks.** The partition `1368 | 2 | 47 | 5` of the nodes
+`1, …, 8`, as the relation of equal block labels `0, 1, 0, 2, 3, 0, 2, 0` on `Fin 8`.
+
+Source: J. B. Gil and L. E. Lopez, Enumeration of symmetric arc diagrams, Involve 16 (2023),
+107-126, arXiv:2203.10589v2, Section 5 (the example with four arc-connected components). -/
+def example8 : Fin 8 → Fin 8 → Bool := fun i j =>
+  decide ((![0, 1, 0, 2, 3, 0, 2, 0] : Fin 8 → ℕ) i = (![0, 1, 0, 2, 3, 0, 2, 0] : Fin 8 → ℕ) j)
+
+-- It has no block with two adjacent nodes and four blocks, and it is not symmetric:
+-- its complement is `1368 | 25 | 4 | 7`.
+example : example8 ∈ bellDiagrams 8 := by
+  simp only [bellDiagrams, mem_filter, mem_univ, true_and]; decide
+example : (blocks example8).card = 4 := by decide
+
+-- The blocks `1368` and `47` are classes (nodes `0, 2, 5, 7` and `3, 6` of `Fin 8`); the
+-- mirror `25` of `47` and a proper part of `1368` are not.
+example : ({0, 2, 5, 7} : Finset (Fin 8)) ∈ blocks example8 := by decide
+example : ({3, 6} : Finset (Fin 8)) ∈ blocks example8 := by decide
+example : ({1, 4} : Finset (Fin 8)) ∉ blocks example8 := by decide
+example : ({0, 2, 5} : Finset (Fin 8)) ∉ blocks example8 := by decide
+example : example8 ∉ symmetricBellDiagrams 8 := by
+  simp only [symmetricBellDiagrams, bellDiagrams, mem_filter, mem_univ, true_and]; decide
+
+/-- **Odd and even nodes of a five-node diagram.** The partition of `Fin 5` into the nodes of
+even and of odd value, as the relation `i % 2 = j % 2`.
+
+Source: J. B. Gil and L. E. Lopez, Enumeration of symmetric arc diagrams, Involve 16 (2023),
+107-126, arXiv:2203.10589v2, Section 5 (`A(n,1) = 1`). -/
+def parity5 : Fin 5 → Fin 5 → Bool := fun i j => decide ((i : ℕ) % 2 = (j : ℕ) % 2)
+
+example : parity5 ∈ symmetricBellDiagrams 5 := by
+  simp only [symmetricBellDiagrams, bellDiagrams, mem_filter, mem_univ, true_and]; decide
+example : (blocks parity5).card = 2 := by decide
+
+-- The single block `{1, 2}` holds two adjacent nodes.
+example : (fun _ _ => true : Fin 2 → Fin 2 → Bool) ∉ bellDiagrams 2 := by
+  simp only [bellDiagrams, mem_filter, mem_univ, true_and]; decide
+
+-- The discrete partition of `Fin 3` has three blocks; the full relation has one.
+example : (blocks (fun i j : Fin 3 => decide (i = j))).card = 3 := by decide
+example : (blocks (fun _ _ : Fin 3 => true)).card = 1 := by decide
+
+-- Boundary values: `A(1,0) = 1`, `A(n,0) = 0`, `A(n,1) = 1`, `A(n,n-1) = 1`,
+-- `A(n,n-2) = ⌊(n-1)/2⌋`.
+example : symmetricBellCount 1 0 = 1 := by decide
+example : symmetricBellCount 4 0 = 0 := symmetricBellCount_zero 4 (by norm_num)
+example : symmetricBellCount 6 1 = 1 := symmetricBellCount_one 6 (by norm_num)
+example : symmetricBellCount 5 4 = 1 := by
+  simpa using symmetricBellCount_sub_one 5 (by norm_num)
+example : symmetricBellCount 7 5 = 3 := by
+  simpa using symmetricBellCount_sub_two 7 (by norm_num)
+example : symmetricBellCount 3 3 = 0 := symmetricBellCount_eq_zero (by norm_num) (Or.inr le_rfl)
+example : symmetricBellCount 3 (-1) = 0 :=
+  symmetricBellCount_eq_zero (by norm_num) (Or.inl (by norm_num))
+
+-- Row `n = 5` of the triangle, `0, 1, 3, 2, 1`: the entry `A(5,2) = 3` from Theorem 5.1.
+example : symmetricBellCount 5 2 = 3 := by
+  have h := symmetricBellCount_recurrence 5 (by norm_num) 2
+  have h1 : symmetricBellCount 3 2 = 1 := by simpa using symmetricBellCount_sub_one 3 (by norm_num)
+  have h2 : symmetricBellCount 3 1 = 1 := symmetricBellCount_one 3 (by norm_num)
+  have h3 : symmetricBellCount 3 0 = 0 := symmetricBellCount_zero 3 (by norm_num)
+  norm_num [h1, h2, h3] at h
+  exact_mod_cast h
+
+-- `A_3 = 0 + 1 + 1 = 2`.
+example : symmetricBellTotal 3 = 2 := by
+  rw [symmetricBellTotal_eq_sum 3 (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat]
+  rw [symmetricBellCount_zero 3 (by norm_num), symmetricBellCount_one 3 (by norm_num),
+    show symmetricBellCount 3 2 = 1 by simpa using symmetricBellCount_sub_one 3 (by norm_num)]
+
+end MetaMathlibExtTest.SymmetricArcDiagrams

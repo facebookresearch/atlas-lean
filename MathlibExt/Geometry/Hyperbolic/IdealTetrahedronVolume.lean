@@ -498,17 +498,38 @@ private theorem sin_abs_le {θ δ : ℝ} (hθ : θ < π / 2) (hδ : |δ| ≤ θ)
     |Real.sin δ| * Real.cos θ ≤ Real.cos δ * Real.sin θ := by
   have hpi := pi_pos
   have h0 : 0 ≤ |δ| := abs_nonneg δ
-  have hsabs : |Real.sin δ| = Real.sin |δ| := by
-    rcases le_total 0 δ with h | h
-    · rw [abs_of_nonneg h, abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi h (by
-        rw [abs_of_nonneg h] at hδ; linarith))]
-    · rw [abs_of_nonpos h, abs_of_nonpos (Real.sin_nonpos_of_nonpos_of_neg_pi_le h (by
-        rw [abs_of_nonpos h] at hδ; linarith)), Real.sin_neg]
-  have hcabs : Real.cos δ = Real.cos |δ| := (Real.cos_abs δ).symm
-  rw [hsabs, hcabs]
+  rw [Real.abs_sin_eq_sin_abs_of_abs_le_pi (by linarith), ← Real.cos_abs δ]
   have := Real.sin_nonneg_of_nonneg_of_le_pi (sub_nonneg.2 hδ) (by linarith)
   rw [Real.sin_sub] at this
   linarith
+
+/-- **Membership in a polygon piece in polar coordinates.** If `p.1 = r cos β` and
+`p.2.1 = r sin β` with `0 < r`, and `0 < cos (θ k)`, then, writing `δ = β - sideAngle θ k`, the
+point `p` lies in `polygonPiece θ k` iff `0 ≤ cos δ`, `p` satisfies the `k`-th side inequality,
+`|sin δ| cos (θ k) ≤ cos δ sin (θ k)` and `p` lies above the unit hemisphere. -/
+private theorem mem_polygonPiece_iff_polar {θ : ℕ → ℝ} {k : ℕ} {p : ℝ × ℝ × ℝ} {r β : ℝ}
+    (hp1 : p.1 = r * Real.cos β) (hp2 : p.2.1 = r * Real.sin β) (hr : 0 < r)
+    (hc : 0 < Real.cos (θ k)) :
+    p ∈ polygonPiece θ k ↔
+      (0 ≤ Real.cos (β - sideAngle θ k) ∧
+        p.1 * Real.cos (sideAngle θ k) + p.2.1 * Real.sin (sideAngle θ k) ≤ Real.cos (θ k)) ∧
+      |Real.sin (β - sideAngle θ k)| * Real.cos (θ k) ≤
+        Real.cos (β - sideAngle θ k) * Real.sin (θ k) ∧
+      √(1 - p.1 ^ 2 - p.2.1 ^ 2) < p.2.2 := by
+  set φ := sideAngle θ k
+  set x := p.1 * Real.cos φ + p.2.1 * Real.sin φ
+  set y := -(p.1 * Real.sin φ) + p.2.1 * Real.cos φ
+  have hx : x = r * Real.cos (β - φ) := by simp only [x]; rw [hp1, hp2, Real.cos_sub]; ring
+  have hy : y = r * Real.sin (β - φ) := by simp only [y]; rw [hp1, hp2, Real.sin_sub]; ring
+  have hx0 : 0 ≤ x ↔ 0 ≤ Real.cos (β - φ) := by rw [hx]; exact mul_nonneg_iff_of_pos_left hr
+  have hxy : |y| ≤ x * Real.tan (θ k) ↔
+      |Real.sin (β - φ)| * Real.cos (θ k) ≤ Real.cos (β - φ) * Real.sin (θ k) := by
+    rw [hx, hy, abs_mul, abs_of_pos hr, Real.tan_eq_sin_div_cos, mul_assoc, mul_div_assoc',
+      mul_le_mul_iff_of_pos_left hr, le_div_iff₀ hc]
+  have hz : 1 - x ^ 2 - y ^ 2 = 1 - p.1 ^ 2 - p.2.1 ^ 2 := by
+    simp only [x, y]; linear_combination (-(p.1 ^ 2 + p.2.1 ^ 2)) * Real.sin_sq_add_cos_sq φ
+  simp only [polygonPiece, Set.mem_preimage, rotate_neg_apply, mem_isoscelesRegion]
+  rw [hx0, hxy, hz]
 
 private theorem
     _root_.MathlibExt.Hyperbolic.InscribedPolygon.IsHalfCentralAngles.cone_inter_sector_subset_piece
@@ -523,32 +544,20 @@ private theorem
   have hr : 0 ≤ r := norm_nonneg _
   simp only [polygonSector, Set.mem_ofPred_eq, Set.mem_Ico] at hsec
   rw [vertexAngle_succ] at hsec
-  set δ := β - sideAngle θ k with hδ
+  set δ := β - sideAngle θ k
   have hθ := h.angle_pos k hk
   have hθ' := h.angle_lt k hk
   have hδabs : |δ| ≤ θ k := by rw [abs_le]; constructor <;> (simp only [δ, sideAngle]; linarith)
   have hcδ : 0 ≤ Real.cos δ := Real.cos_nonneg_of_mem_Icc ⟨by linarith [(abs_le.1 hδabs).1],
     by linarith [(abs_le.1 hδabs).2]⟩
   have hc : 0 < Real.cos (θ k) := Real.cos_pos_of_mem_Ioo ⟨by linarith, hθ'⟩
-  have hx : p.1 * Real.cos (sideAngle θ k) + p.2.1 * Real.sin (sideAngle θ k) = r * Real.cos δ := by
-    rw [hp1, hp2, hδ, Real.cos_sub]; ring
-  have hy : -(p.1 * Real.sin (sideAngle θ k)) + p.2.1 * Real.cos
-      (sideAngle θ k) = r * Real.sin δ := by
-    rw [hp1, hp2, hδ, Real.sin_sub]; ring
-  simp only [polygonPiece, Set.mem_preimage, rotate_neg_apply, mem_isoscelesRegion]
-  rw [hx, hy]
-  refine ⟨⟨mul_nonneg hr hcδ, ?_⟩, ?_, ?_⟩
-  · rw [← hx]; exact hcon k hk
-  · rw [abs_mul, abs_of_nonneg hr, Real.tan_eq_sin_div_cos, mul_assoc, mul_div_assoc']
-    apply mul_le_mul_of_nonneg_left _ hr
-    rw [le_div_iff₀ hc]
-    exact sin_abs_le hθ' hδabs
-  · have : (r * Real.cos δ) ^ 2 + (r * Real.sin δ) ^ 2 = p.1 ^ 2 + p.2.1 ^ 2 := by
-      rw [hp1, hp2]; have := Real.sin_sq_add_cos_sq δ; have := Real.sin_sq_add_cos_sq β
-      nlinarith
-    rw [show 1 - (r * Real.cos δ) ^ 2 - (r * Real.sin δ) ^ 2 = 1 - p.1 ^ 2 - p.2.1 ^ 2 by
-      linarith]
-    exact hz
+  rcases hr.eq_or_lt with hr0 | hr
+  · -- `p` lies on the vertical axis
+    have h1 : p.1 = 0 := by rw [hp1, ← hr0, zero_mul]
+    have h2 : p.2.1 = 0 := by rw [hp2, ← hr0, zero_mul]
+    simpa [polygonPiece, rotate_neg_apply, mem_isoscelesRegion, h1, h2, hc.le] using hz
+  rw [mem_polygonPiece_iff_polar hp1 hp2 hr hc]
+  exact ⟨⟨hcδ, hcon k hk⟩, sin_abs_le hθ' hδabs, hz⟩
 
 private theorem abs_le_of_cone_condition {θ δ : ℝ} (hθ : 0 < θ)
     (hs : |Real.sin δ| * Real.cos θ ≤ Real.cos δ * Real.sin θ) :
@@ -565,17 +574,10 @@ private theorem abs_le_of_cone_condition {θ δ : ℝ} (hθ : 0 < θ)
     push_cast at hsub; linarith
   have hc1 : Real.cos δ = Real.cos δ1 := by rw [hδeq, Real.cos_add_int_mul_two_pi]
   have hs1 : Real.sin δ = Real.sin δ1 := by rw [hδeq, Real.sin_add_int_mul_two_pi]
-  rw [hc1, hs1] at hs
-  have hsabs : |Real.sin δ1| = Real.sin |δ1| := by
-    rcases le_total 0 δ1 with h | h
-    · rw [abs_of_nonneg h, abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi h (by
-        linarith [hmem.2]))]
-    · rw [abs_of_nonpos h, abs_of_nonpos (Real.sin_nonpos_of_nonpos_of_neg_pi_le h (by
-        linarith [hmem.1])), Real.sin_neg]
-  rw [hsabs, ← Real.cos_abs δ1] at hs
+  have habs_le : |δ1| ≤ π := abs_le.2 ⟨by linarith [hmem.1], by linarith [hmem.2]⟩
+  rw [hc1, hs1, Real.abs_sin_eq_sin_abs_of_abs_le_pi habs_le, ← Real.cos_abs δ1] at hs
   by_contra hlt
   push Not at hlt
-  have habs_le : |δ1| ≤ π := abs_le.2 ⟨by linarith [hmem.1], by linarith [hmem.2]⟩
   have hneg : Real.sin (θ - |δ1|) < 0 :=
     Real.sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith)
   rw [Real.sin_sub] at hneg
@@ -601,21 +603,10 @@ private theorem
   have hne' : r * Real.sin (β - a) ≠ 0 := by
     rw [Real.sin_sub]; intro h0; apply hne; rw [hp1, hp2]; linarith
   have hr : 0 < r := lt_of_le_of_ne (norm_nonneg _) (fun h0 => hne' (by rw [← h0, zero_mul]))
-  simp only [polygonPiece, Set.mem_preimage, rotate_neg_apply, mem_isoscelesRegion] at hp
-  obtain ⟨⟨hx0, -⟩, hy, -⟩ := hp
+  have hc : 0 < Real.cos (θ k) := Real.cos_pos_of_mem_Ioo ⟨by linarith, hθ'⟩
+  obtain ⟨-, hsc, -⟩ := (mem_polygonPiece_iff_polar hp1 hp2 hr hc).1 hp
   set φ := sideAngle θ k
   set δ := β - φ with hδ
-  have hx : p.1 * Real.cos φ + p.2.1 * Real.sin φ = r * Real.cos δ := by
-    rw [hp1, hp2, hδ, Real.cos_sub]; ring
-  have hy' : -(p.1 * Real.sin φ) + p.2.1 * Real.cos φ = r * Real.sin δ := by
-    rw [hp1, hp2, hδ, Real.sin_sub]; ring
-  rw [hx] at hx0; rw [hx, hy'] at hy
-  have hcδ : 0 ≤ Real.cos δ := (mul_nonneg_iff_of_pos_left hr).1 hx0
-  have hc : 0 < Real.cos (θ k) := Real.cos_pos_of_mem_Ioo ⟨by linarith, hθ'⟩
-  have hsc : |Real.sin δ| * Real.cos (θ k) ≤ Real.cos δ * Real.sin (θ k) := by
-    rw [abs_mul, abs_of_pos hr, Real.tan_eq_sin_div_cos, mul_assoc, mul_div_assoc'] at hy
-    have := (mul_le_mul_iff_of_pos_left hr).1 hy
-    rwa [le_div_iff₀ hc] at this
   obtain ⟨m, hm, hδ1⟩ := abs_le_of_cone_condition hθ hsc
   set δ1 := toIocMod Real.two_pi_pos (-π) δ
   have hvk : 0 ≤ vertexAngle θ k := by
