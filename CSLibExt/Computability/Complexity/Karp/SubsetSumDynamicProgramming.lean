@@ -37,8 +37,8 @@ def subsetSumDP (x : List Bool) : Bool :=
   | none => false
   | some (as, t) => decide ((exactSubsetSum as t).ret = t)
 
-/-- On a canonical encoding, the DP recognizes the sublist specification, including an empty
-selection for a zero target. -/
+/-- For any list of natural numbers and target `t`, the recognizer accepts their canonical binary
+encoding if and only if some sublist sums to `t`. The sublist may be empty. -/
 theorem subsetSumDP_encodeSS {as : List ℕ} {t : ℕ} :
     subsetSumDP (encodeSS as t) = true ↔ ∃ l : List ℕ, l.Sublist as ∧ l.sum = t := by
   rw [subsetSumDP, SSVerify.decodeSS_eq_some.mpr (rfl : encodeSS as t = _)]
