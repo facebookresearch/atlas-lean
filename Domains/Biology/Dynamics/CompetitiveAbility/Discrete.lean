@@ -69,31 +69,25 @@ open Finset MathlibExt.GameTheory
 
 variable {M : ℕ}
 
-/-- **Competitive ability in the discrete competition game.** The ability `x_j = j / M` of
-index `j = 0, …, M` (with `x / 0 = 0`, so `x_0 = 0` when `M = 0`).
-
-Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
-e0254799, "The discrete and continuous models". -/
+-- The competitive ability `x_j = j / M` of index `j = 0, …, M` (with `x / 0 = 0`, so `x_0 = 0`
+-- when `M = 0`).
 noncomputable def ability (M : ℕ) (j : Fin (M + 1)) : ℝ := (j : ℝ) / M
 
-/-- **Abundance in the discrete competition game.** The abundance `|B| = ∑ j, B j` of a map
-`B` giving the weight `B j` of each ability `x_j`.
-
-Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
-e0254799, Definition 1, Eq (1). -/
+-- The abundance `|B| = ∑ j, B j` of a map `B` giving the weight `B j` of each ability `x_j`.
 def abundance (B : Fin (M + 1) → ℝ) : ℝ := ∑ j, B j
 
 /-- **Mean competitive ability in the discrete competition game.** The mean competitive
-ability `MCA(B) = (∑ j, x_j B j) / |B|` of a map `B` giving the weight `B j` of each ability
-`x_j` (with `x / 0 = 0`).
+ability `MCA(B) = (∑ j, x_j B j) / ∑ j, B j` of a map `B` giving the weight `B j` of each
+ability `x_j = j / M`, `j = 0, …, M` (with `x / 0 = 0`, so `x_0 = 0` when `M = 0`).
 
 Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
 e0254799, Definition 1, Eq (1). -/
 noncomputable def mca (B : Fin (M + 1) → ℝ) : ℝ := (∑ j, ability M j * B j) / abundance B
 
 /-- **Strategy in the discrete competition game.** A map `B` giving the weight `B j` of each
-ability `x_j = j / M` is a strategy when `B j ≥ 0` for every `j`, its abundance `∑ j, B j` is
-positive, and its mean competitive ability is at most `1 / 2`.
+ability `x_j = j / M`, `j = 0, …, M`, is a strategy when `B j ≥ 0` for every `j`, its abundance
+`∑ j, B j` is positive, and its mean competitive ability `(∑ j, x_j B j) / ∑ j, B j` is at most
+`1 / 2` (with `x / 0 = 0`, so `x_0 = 0` when `M = 0`).
 
 Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
 e0254799, Definition 1, Eq (1). -/
@@ -105,9 +99,10 @@ def strategies (M : ℕ) : Set (Fin (M + 1) → ℝ) := {B | IsStrategy B}
 
 /-- **Payoff in the discrete competition game.** The payoff of species `k` at the profile
 `A`, where `A ℓ j` is the weight of ability `x_j` in species `ℓ`:
-`(∑ ℓ, |A ℓ|)⁻¹ * ∑ j, A k j * (∑ i < j, ∑ ℓ, A ℓ i - ∑ i > j, ∑ ℓ, A ℓ i)`, the net number of
-encounters species `k` wins against all individuals (its own included) per individual of the
-community (with `x⁻¹ = 0` for `x = 0`).
+`(∑ ℓ, |A ℓ|)⁻¹ * ∑ j, A k j * (∑ i < j, ∑ ℓ, A ℓ i - ∑ i > j, ∑ ℓ, A ℓ i)`, with
+`|A ℓ| = ∑ j, A ℓ j` and `x⁻¹ = 0` for `x = 0`. For nonnegative weights it counts the encounters
+that species `k` wins minus those it loses, against all individuals including its own, divided
+by the total abundance.
 
 Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
 e0254799, Eq (3). -/
