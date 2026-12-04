@@ -143,7 +143,7 @@ theorem positivePower_ret_of_sum_lt (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : F
     (hW : w.sum < q) : (positivePower w q i).ret = false := by
   rw [← Bool.not_eq_true, positivePower_ret_iff_exists w q hq]
   rintro ⟨S, hiS, -, hge⟩
-  have h := sum_le_sum_list w (insert i S)
+  have h : ∑ j ∈ insert i S, w.get j ≤ w.sum := List.sum_getElem_le_sum w (insert i S)
   rw [sum_insert hiS] at h
   omega
 
@@ -183,19 +183,8 @@ def powersOfTwo (k : ℕ) : List ℕ := (List.range k).map (2 ^ ·)
 
 theorem otherWeights_cons_zero (a : ℕ) (ws : List ℕ) :
     otherWeights (a :: ws) ⟨0, Nat.succ_pos _⟩ = ws := by
-  have hf : (List.finRange (ws.length + 1)).filter (· ≠ (0 : Fin (ws.length + 1))) =
-      (List.finRange ws.length).map Fin.succ := by
-    rw [List.finRange_succ, List.filter_cons_of_neg (by simp), List.filter_eq_self.2]
-    intro j hj
-    obtain ⟨k, -, rfl⟩ := List.mem_map.1 hj
-    simp
-  change ((List.finRange (ws.length + 1)).filter (· ≠ (0 : Fin (ws.length + 1)))).map
-    (a :: ws).get = ws
-  rw [hf, List.map_map]
-  have : ((a :: ws).get ∘ Fin.succ) = ws.get := by
-    funext k
-    simp
-  rw [this, map_get_finRange]
+  rw [otherWeights_eq_eraseIdx]
+  rfl
 
 /-- **The pseudo-polynomial bound cannot be replaced by a polynomial in the bit length.** On the
 game `[2 ^ k; 1, 1, 2, 4, …, 2 ^ (k - 1)]`, asking about the first player, `positivePower` makes
