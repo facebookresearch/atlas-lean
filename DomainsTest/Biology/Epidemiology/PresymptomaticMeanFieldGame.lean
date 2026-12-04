@@ -125,8 +125,8 @@ noncomputable def params₂ : AgentParams where
 
 /-- Two equally weighted attributes, one starting susceptible and one half susceptible and half
 symptomatic: isolating infected agents and fully active susceptibles form a mean-field
-equilibrium with `β = 0`, constant susceptible fractions and
-`α_t = ∑_θ p(θ) (ρ_0(s; θ) + ρ_t(r; θ))`. -/
+equilibrium with `β = 0` and the reward `α_t = ∑_θ p(θ) (ρ_0(s; θ) + ρ_t(r; θ))`, and the
+susceptible fractions stay constant. -/
 example : ∃ ρ : Bool → ℝ → AgentState → ℝ,
     (∀ θ, ρ θ 0 = fun x => if θ then (if x = .s then 1 else 0)
       else (if x = .s ∨ x = .i then 1 / 2 else 0)) ∧
@@ -134,7 +134,7 @@ example : ∃ ρ : Bool → ℝ → AgentState → ℝ,
       (fun _ => isolatingLaw 1) ρ (fun _ => 0)
       (fun t => ∑ θ, 1 / 2 * ((if θ then (1 : ℝ) else 1 / 2) + ρ θ t .r)) ∧
     ∀ θ t, 0 ≤ t → ρ θ t .s = if θ then 1 else 1 / 2 := by
-  obtain ⟨ρ, h0, hmfe, hs⟩ := (isolation_threshold_and_equilibrium params (β := 0) (α := 0)
+  obtain ⟨ρ, h0, hmfe, -, -, hs⟩ := (isolation_threshold_and_equilibrium params (β := 0) (α := 0)
     le_rfl (by norm_num)).2.2.2.2 Bool (fun _ => 1 / 2) (fun _ => by norm_num)
     (by norm_num) (fun θ => if θ then params else params₂)
     (fun θ x => if θ then (if x = .s then 1 else 0)

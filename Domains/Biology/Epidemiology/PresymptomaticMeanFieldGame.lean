@@ -49,11 +49,12 @@ admissible controls (fully observed: adapted to `σ(X_t)`, that is feedback laws
 with `μ_t(x) = u(t, x) ρ_t(x)`.
 A feedback law is optimal from an initial law, with a value (`IsOptimalFrom`), when its laws
 attain the least cost of all state–activity laws from that initial law. A mean-field equilibrium
-(`IsMeanFieldEquilibrium`) follows the source's Definition 1, restricted to feedback laws, but
-asks each attribute's feedback law to be optimal given `(β, α)` from every initial law, not only
-from the population's own: this is stricter than Definition 1, and implies it. `(β, α)` are the
-`p`-weighted activities of the infectious agents and of the population under the population
-flows of those laws.
+(`IsMeanFieldEquilibrium`) follows the source's Definition 1, restricted to feedback laws: `β` is
+a measurable `[0, 1]`-valued process, each attribute's feedback law is optimal given `(β, α)` from
+that attribute's initial law, and `β` is the `p`-weighted activity of the infectious agents under
+the population flows of those laws. In the source's fixed point `α` is also the `p`-weighted
+activity of the population, the recovered counted as active; `isolation_threshold_and_equilibrium`
+states this condition alongside the equilibrium.
 
 ## Main definitions
 
@@ -73,9 +74,10 @@ flows of those laws.
   activity is unique almost everywhere except for a susceptible agent at `κ = α`, where every
   activity of a susceptible agent whose infected states isolate is optimal; and `κ < α` is
   `β < β^crit = α / (λ^{SA} φ̄(a))` when `λ^{SA} φ̄(a) > 0`. For any initial distributions of
-  finitely many attributes,
-  isolating infected agents and fully active susceptibles form a mean-field equilibrium with
-  `β = 0`, a constant susceptible fraction and `α_t = ∑_θ p(θ) (ρ_0(s; θ) + ρ_t(r; θ))`.
+  finitely many attributes, isolating infected agents and fully active susceptibles form a
+  mean-field equilibrium with `β = 0`, a constant susceptible fraction and
+  `α_t = ∑_θ p(θ) (ρ_0(s; θ) + ρ_t(r; θ))`, and this feedback law is optimal from every initial
+  law.
 
 ## Implementation notes
 
@@ -1109,29 +1111,27 @@ private theorem isOptimalFrom_noInfection (m : AgentParams) {α : ℝ → ℝ} (
 
 /-- **Mean-field equilibrium of the presymptomatic-spread epidemic game.** For a finite set `Θ` of
 agent attributes with weights `p θ`, agent parameters `m θ`, feedback laws `ψ θ`, state weights
-`ρ θ` and mean-field processes `β`, `α`: for every `θ`, `ρ θ` with the activity weights
-`ψ_t(x; θ) ρ_t(x; θ)` is a state–activity law under `β`; for `t ≥ 0`, `β_t` and `α_t` are the
-`p`-weighted activities `β_t = ∑_θ p(θ) ∑_{x ∈ {a, i}} ψ_t(x; θ) ρ_t(x; θ)` and
-`α_t = ∑_θ p(θ) (ρ_t(r; θ) + ∑_{x ∈ {s, a, i}} ψ_t(x; θ) ρ_t(x; θ))`; and for every `θ` and every
-initial weight vector `p₀` (nonnegative, summing to `1`), `ψ θ` is optimal from `p₀` with some
-value (`IsOptimalFrom`) for `m θ`, `β` and `α`. Optimality from every initial law, not only from
-the population's own, makes this stricter than the source's Definition 1.
+`ρ θ`, an infectious-activity process `β` and an activity-reward process `α`: `β` is measurable
+with `0 ≤ β_t ≤ 1` for `t ≥ 0`; for every `θ`, `ρ θ` with the activity weights
+`ψ_t(x; θ) ρ_t(x; θ)` is a state–activity law under `β`; for `t ≥ 0`, `β_t` is the `p`-weighted
+activity `β_t = ∑_θ p(θ) ∑_{x ∈ {a, i}} ψ_t(x; θ) ρ_t(x; θ)`; and for every `θ`, `ψ θ` is optimal
+from the initial weights `ρ θ 0` with some value (`IsOptimalFrom`) for `m θ`, `β` and `α`.
 
-Source: Olmez et al., arXiv:2111.10422v1, Section II.C (Definition 1: a fixed point
-`Ξ(Ψ(β, α)) = (β, α)`, with `Ξ` given by (1)–(2) and restricted to feedback laws in Remark 2) and
-Section III.B (the mean-field terms of feedback laws). -/
+Source: Olmez et al., arXiv:2111.10422v1, Section II.C (the space `M` of mean-field processes and
+Definition 1: a fixed point `Ξ(Ψ(β, α)) = (β, α)`, with `Ξ` given by (1)–(2) and restricted to
+feedback laws in Remark 2) and Section III.B (the mean-field terms of feedback laws). -/
 structure IsMeanFieldEquilibrium {Θ : Type*} [Fintype Θ] (prob : Θ → ℝ) (m : Θ → AgentParams)
     (ψ : Θ → ℝ → AgentState → ℝ) (ρ : Θ → ℝ → AgentState → ℝ) (β α : ℝ → ℝ) : Prop where
+  /-- The infectious activity is measurable. -/
+  beta_measurable : Measurable β
+  /-- The infectious activity lies in `[0, 1]`. -/
+  beta_mem : ∀ t, 0 ≤ t → 0 ≤ β t ∧ β t ≤ 1
   /-- The population flow of each attribute. -/
   law : ∀ θ, IsStateActivityLaw (m θ) β (ρ θ) (fun t x => ψ θ t x * ρ θ t x)
   /-- The `p`-weighted activity of infectious agents. -/
   beta_eq : ∀ t, 0 ≤ t → β t = ∑ θ, prob θ * (ψ θ t .a * ρ θ t .a + ψ θ t .i * ρ θ t .i)
-  /-- The `p`-weighted activity of the population, the recovered counted as active. -/
-  alpha_eq : ∀ t, 0 ≤ t → α t = ∑ θ, prob θ *
-    (ρ θ t .r + (ψ θ t .s * ρ θ t .s + ψ θ t .a * ρ θ t .a + ψ θ t .i * ρ θ t .i))
-  /-- Each attribute's feedback law is optimal from every initial law. -/
-  optimal : ∀ θ (p₀ : AgentState → ℝ), (∀ x, 0 ≤ p₀ x) → ∑ x, p₀ x = 1 →
-    ∃ v, IsOptimalFrom (m θ) β α (ψ θ) p₀ v
+  /-- Each attribute's feedback law is optimal from that attribute's initial weights. -/
+  optimal : ∀ θ, ∃ v, IsOptimalFrom (m θ) β α (ψ θ) (ρ θ 0) v
 
 -- Proposition 2 of the source: the isolating equilibrium.
 private theorem fully_observed_equilibrium {Θ : Type*} [Fintype Θ] (prob : Θ → ℝ)
@@ -1140,6 +1140,11 @@ private theorem fully_observed_equilibrium {Θ : Type*} [Fintype Θ] (prob : Θ 
     ∃ ρ : Θ → ℝ → AgentState → ℝ, (∀ θ, ρ θ 0 = ρ₀ θ) ∧
       IsMeanFieldEquilibrium prob m (fun _ => isolatingLaw 1) ρ (fun _ => 0)
         (fun t => ∑ θ, prob θ * (ρ₀ θ .s + ρ θ t .r)) ∧
+      (∀ θ (p₀ : AgentState → ℝ), (∀ x, 0 ≤ p₀ x) → ∃ v, IsOptimalFrom (m θ) (fun _ => 0)
+        (fun t => ∑ θ, prob θ * (ρ₀ θ .s + ρ θ t .r)) (isolatingLaw 1) p₀ v) ∧
+      (∀ t, 0 ≤ t → ∑ θ, prob θ * (ρ₀ θ .s + ρ θ t .r) = ∑ θ, prob θ *
+        (ρ θ t .r + (isolatingLaw 1 t .s * ρ θ t .s + isolatingLaw 1 t .a * ρ θ t .a +
+          isolatingLaw 1 t .i * ρ θ t .i))) ∧
       ∀ θ t, 0 ≤ t → ρ θ t .s = ρ₀ θ .s := by
   choose ρ hρ h0 hc using fun θ =>
     exists_law_isolatingLaw (m θ) le_rfl zero_le_one le_rfl (hρ₀ θ)
@@ -1156,14 +1161,9 @@ private theorem fully_observed_equilibrium {Θ : Type*} [Fintype Θ] (prob : Θ 
     have := (hρ θ).nonneg ht .a; have := (hρ θ).nonneg ht .i; have := (hρ θ).nonneg ht .d
     rw [← hs θ t ht]
     linarith
-  refine ⟨ρ, h0, ⟨hρ, ?_, ?_, ?_⟩, hs⟩
-  · intro t _
-    simp [isolatingLaw]
-  · intro t ht
-    refine Finset.sum_congr rfl fun θ _ => ?_
-    simp only [isolatingLaw, ↓reduceIte, reduceCtorEq, one_mul, zero_mul, add_zero, hs θ t ht]
-    ring
-  · intro θ p₀ hp₀ _
+  have hopt : ∀ θ (p₀ : AgentState → ℝ), (∀ x, 0 ≤ p₀ x) → ∃ v, IsOptimalFrom (m θ) (fun _ => 0)
+      (fun t => ∑ θ, prob θ * (ρ₀ θ .s + ρ θ t .r)) (isolatingLaw 1) p₀ v := by
+    intro θ p₀ hp₀
     refine isOptimalFrom_noInfection (m θ) ?_ ?_ ?_ hp₀
     · exact Finset.measurable_sum _ fun θ _ =>
         measurable_const.mul (measurable_const.add (hc θ .r).measurable)
@@ -1174,6 +1174,14 @@ private theorem fully_observed_equilibrium {Θ : Type*} [Fintype Θ] (prob : Θ 
       calc ∑ θ, prob θ * (ρ₀ θ .s + ρ θ t .r) ≤ ∑ θ, prob θ * 1 :=
             Finset.sum_le_sum fun θ _ => mul_le_mul_of_nonneg_left (hsr θ t ht) (hprob θ)
         _ = 1 := by simp [hsum]
+  refine ⟨ρ, h0, ⟨measurable_const, fun _ _ => ⟨le_rfl, zero_le_one⟩, hρ, ?_,
+    fun θ => hopt θ (ρ θ 0) fun x => (hρ θ).nonneg le_rfl x⟩, hopt, ?_, hs⟩
+  · intro t _
+    simp [isolatingLaw]
+  · intro t ht
+    refine Finset.sum_congr rfl fun θ _ => ?_
+    simp only [isolatingLaw, ↓reduceIte, reduceCtorEq, one_mul, zero_mul, add_zero, hs θ t ht]
+    ring
 
 -- The threshold `β^crit = α / (λ^{SA} φ̄(a))` when `λ^{SA} φ̄(a) > 0`.
 theorem lt_crit_iff (m : AgentParams) {β α : ℝ} (h : 0 < m.rateSA * phiBarA m) :
@@ -1206,7 +1214,9 @@ terminal cost `φ`), `φ̄(i) = (1 + λ^{IR} φ(r) + λ^{ID} φ(d)) / (γ + λ^{
    parameters `m θ` and initial weights `ρ₀(·; θ) ≥ 0` summing to `1`, there are state weights
    `ρ` with `ρ_0 = ρ₀` such that `U ≡ 1` for every attribute, with `β = 0` and
    `α_t = ∑_θ p(θ) (ρ₀(s; θ) + ρ_t(r; θ))`, is a mean-field equilibrium
-   (`IsMeanFieldEquilibrium`), and `ρ_t(s; θ) = ρ₀(s; θ)` for all `t ≥ 0`.
+   (`IsMeanFieldEquilibrium`) and is optimal from every nonnegative initial law; this `α_t` is the
+   population's `p`-weighted activity, the recovered counted as active; and
+   `ρ_t(s; θ) = ρ₀(s; θ)` for all `t ≥ 0`.
 
 Source: Olmez et al., arXiv:2111.10422v1: Section III.A (the optimal action of an infected agent
 is `U^opt = 0`, with values `φ̄(i)` and `φ̄(a)`), Proposition 1 (items 2 and 3 under
@@ -1253,6 +1263,11 @@ theorem isolation_threshold_and_equilibrium (m : AgentParams) {β α : ℝ} (hβ
         ∃ ρ : Θ → ℝ → AgentState → ℝ, (∀ θ, ρ θ 0 = ρ₀ θ) ∧
           IsMeanFieldEquilibrium prob ms (fun _ => isolatingLaw 1) ρ (fun _ => 0)
             (fun t => ∑ θ, prob θ * (ρ₀ θ .s + ρ θ t .r)) ∧
+          (∀ θ (p₀ : AgentState → ℝ), (∀ x, 0 ≤ p₀ x) → ∃ v, IsOptimalFrom (ms θ) (fun _ => 0)
+            (fun t => ∑ θ, prob θ * (ρ₀ θ .s + ρ θ t .r)) (isolatingLaw 1) p₀ v) ∧
+          (∀ t, 0 ≤ t → ∑ θ, prob θ * (ρ₀ θ .s + ρ θ t .r) = ∑ θ, prob θ *
+            (ρ θ t .r + (isolatingLaw 1 t .s * ρ θ t .s + isolatingLaw 1 t .a * ρ θ t .a +
+              isolatingLaw 1 t .i * ρ θ t .i))) ∧
           ∀ θ t, 0 ≤ t → ρ θ t .s = ρ₀ θ .s) := by
   have hpos : ∀ y x : AgentState, 0 ≤ (Pi.single y (1 : ℝ) : AgentState → ℝ) x := fun y x => by
     by_cases hx : x = y
