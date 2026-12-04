@@ -83,7 +83,7 @@ example : iteratedDeriv 2 (floryHuggins 1) (1 / 2) = 4 / 3 ∧
 
 example : (∀ s, potential (floryHuggins 1) 2 (-s) = potential (floryHuggins 1) 2 s) ∧
     iteratedDeriv 2 (floryHuggins 1) 0 - 2 < 0 := by
-  obtain ⟨h1, -, h3, -⟩ := potential_floryHuggins_doubleWell (Θ := 1) (Θ₀ := 2) one_pos
+  obtain ⟨h1, -, h3, -⟩ := potential_floryHuggins_symmetric_curvature (Θ := 1) (Θ₀ := 2) one_pos
     (by norm_num)
   exact ⟨h1, h3⟩
 
@@ -102,9 +102,8 @@ noncomputable def M₀ : Model := ⟨unitDisc, 1, floryHuggins 1, 2, fun _ => 1�
 instance : IsFiniteMeasure (volume.restrict M₀.Ω.carrier) :=
   isFiniteMeasure_restrict.2 M₀.Ω.volume_carrier_lt_top.ne
 
-theorem aesm_zero (μ : Measure (ℝ × E 2)) :
-    AEStronglyMeasurable (Function.uncurry (0 : ℝ → E 2 → ℝ)) μ :=
-  (aestronglyMeasurable_zero (α := ℝ × E 2)).congr (ae_of_all _ fun _ => rfl)
+theorem l2_zero (μ : Measure (ℝ × E 2)) : MemLp (Function.uncurry (0 : ℝ → E 2 → ℝ)) 2 μ :=
+  (MemLp.zero : MemLp (0 : ℝ × E 2 → ℝ) 2 μ)
 
 theorem spatialMean_const (c : ℝ) : spatialMean M₀.Ω.carrier (fun _ => c) = c := by
   have h := M₀.Ω.volume_carrier_toReal_pos
@@ -156,15 +155,15 @@ theorem isStrongSolution_zero : M₀.IsStrongSolution 0 0 0 zeroState := by
     memLqSobolev_zero _ _ _ _ _, memH1TimeSobolev_zero _ _ _, memCSobolev_zero _ _ _,
     memLqSobolev_zero _ _ _ _ _, by simp [zeroState, dualTimeDerivNorm_zero], ?_,
     ae_of_all _ fun _ => by simp [zeroState], 0, 0, 0, 0, 0, 0, 0,
-    fun i => ⟨aesm_zero _, aesm_zero _, fun j => aesm_zero _⟩, aesm_zero _, aesm_zero _,
-    aesm_zero _, ae_of_all _ fun t => ⟨fun i => ⟨isWeakDerivOn_zero _ _, isWeakDerivOn_zero _ _,
+    fun i => ⟨l2_zero _, l2_zero _, l2_zero _, fun j => l2_zero _⟩, l2_zero _, l2_zero _,
+    l2_zero _, ae_of_all _ fun t => ⟨fun i => ⟨isWeakDerivOn_zero _ _, isWeakDerivOn_zero _ _,
       isWeakDerivOn_zero _ _, fun j => isWeakDerivOn_zero _ _⟩, isWeakLaplacianOn_zero _,
       isWeakLaplacianOn_zero _⟩, isWeakTimeDerivOn_zero _ _, ae_of_all _ fun q => ?_,
     ae_of_all _ fun t => ⟨hasZeroNormalComponentOn_zero _, hasZeroNormalDerivOn_zero _,
       hasZeroNormalDerivOn_zero _⟩, ae_of_all _ fun x => rfl⟩
   · intro p _ _
     exact memLqSobolev_top_const (g := fun _ => iteratedDeriv 2 M₀.F 0 - M₀.Θ₀)
-      (memSobolevOn_zero_order (memLp_const _))
+      (memSobolevOn_zero_order (memLp_const _) (locallyIntegrableOn_const _))
   · simp [zeroState, M₀, floryHuggins_deriv_zero]
 
 /-- With `φ* = 0`, `α₁ = 0` and target `φ_Q = 0`, the zero adjoint state solves the adjoint system
@@ -174,8 +173,8 @@ theorem isAdjointState_zero (α₂ : ℝ) : M₀.IsAdjointState 0 α₂ 0 0 zero
     by simp [zeroAdjoint, dualTimeDerivNorm_zero], memLqSobolev_zero _ _ _ _ _,
     fun i => memLqSobolev_zero _ _ _ _ _, memLqSobolev_zero _ _ _ _ _,
     ae_of_all _ fun _ => by simp [zeroAdjoint], 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    fun i => ⟨aesm_zero _, aesm_zero _, aesm_zero _, aesm_zero _, aesm_zero _,
-      fun j => aesm_zero _⟩, aesm_zero _, aesm_zero _, aesm_zero _,
+    fun i => ⟨l2_zero _, l2_zero _, l2_zero _, l2_zero _, l2_zero _,
+      fun j => l2_zero _⟩, l2_zero _, l2_zero _, l2_zero _,
     ae_of_all _ fun t => ⟨fun i => ⟨isWeakDerivOn_zero _ _, isWeakDerivOn_zero _ _,
       isWeakDerivOn_zero _ _, isWeakDerivOn_zero _ _, isWeakDerivOn_zero _ _,
       fun j => isWeakDerivOn_zero _ _⟩, isWeakLaplacianOn_zero _, isWeakLaplacianOn_zero _,

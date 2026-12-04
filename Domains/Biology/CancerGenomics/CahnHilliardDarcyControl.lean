@@ -17,14 +17,14 @@ import Mathlib.MeasureTheory.Integral.Prod
 The distributed control problem for the Cahn–Hilliard–Darcy tumour model of
 `Domains.Biology.CancerGenomics.CahnHilliardDarcy`: minimize the tracking cost
 `J(φ, R) = α₁/2 ‖φ(T) - φ_Ω‖²_{L²(Ω)} + α₂/2 ‖φ - φ_Q‖²_{L²(Q)} + β/2 ‖R‖²_{L²(Q)}` (`cost`)
-over the admissible controls `𝒰_ad` (`admissibleControls`), a subset of the open set `𝒰̃`
-(`enlargedControls`) on which the control-to-state map is defined, subject to the state system.
+over the admissible controls `𝒰_ad` (`admissibleControls`), a subset of the enlarged set `𝒰̃`
+(`enlargedControls`), subject to the state system.
 
 This file defines the control space `𝒰 = L²(0, T; H¹(Ω)) ∩ H¹(0, T; (H¹(Ω))')` and its norm, the
 sets `𝒰_ad ⊆ 𝒰̃`, the cost, local optimality, the critical cone and the derivative of the
-control-to-costate map. It proves that `𝒰_ad ⊆ 𝒰̃`, that the `L¹` bounds of `𝒰_ad` and `𝒰̃`
-enforce the mean constraint (3.3) on the phase field (`meanConstraint_of_mem_admissible`,
-`meanConstraint_of_mem_enlarged`), and that the cost is nonnegative and jointly convex. The
+control-to-costate map. It proves that `𝒰_ad ⊆ 𝒰̃`, that the `L¹` bounds of `𝒰_ad` and `𝒰̃` imply
+the mean constraint (3.3) (`meanConstraint_of_mem_admissible`, `meanConstraint_of_mem_enlarged`),
+and that the cost is nonnegative and jointly convex. The
 existence and optimality theorems are in
 `WantedExt.Biology.CancerGenomics.CahnHilliardDarcyControlWanted`.
 
@@ -49,8 +49,9 @@ open Domains.Biology.CancerGenomics.CahnHilliardDarcy
 
 variable (M : Model)
 
-/-- **Control space `𝒰`.** `𝒰 = L²(0, T; H¹(Ω)) ∩ H¹(0, T; (H¹(Ω))')`: `R ∈ L²(0, T; H¹(Ω))`
-with a weak time derivative in `L²(0, T; (H¹(Ω))')` (`dualTimeDerivNorm`).
+/-- **Control space `𝒰`.** The controls `R ∈ L²(0, T; H¹(Ω))` (`MemLqSobolev`) with
+`‖∂ₜR‖_{L²(0,T;(H¹(Ω))')} < ∞` in the sense of `dualTimeDerivNorm`, modelling
+`𝒰 = L²(0, T; H¹(Ω)) ∩ H¹(0, T; (H¹(Ω))')`.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, "Optimal distributed control for a
 Cahn-Hilliard-Darcy system with mass sources, unmatched viscosities and singular potential",
@@ -66,15 +67,15 @@ Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 
 noncomputable def controlNorm (R : ℝ → E 2 → ℝ) : ℝ≥0∞ :=
   l2H1Norm M.T M.Ω.carrier R + dualTimeDerivNorm M.T M.Ω.carrier R
 
-/-- **Mass budget (3.20).** `r₀ = (1 - 2δ₀ - |φ̄₀|) |Ω|`, positive for
-`δ₀ ∈ (0, (1 - |φ̄₀|)/2)`.
+/-- **Mass budget (3.20).** `r₀ = (1 - 2δ₀ - |φ̄₀|) |Ω|`, where `φ̄₀` is the spatial mean of the
+initial datum and `|Ω|` the area of the domain.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (3.20). -/
 noncomputable def massBudget (φ₀ : E 2 → ℝ) (δ₀ : ℝ) : ℝ :=
   (1 - 2 * δ₀ - |spatialMean M.Ω.carrier φ₀|) * (volume M.Ω.carrier).toReal
 
-/-- **Admissible controls `𝒰_ad`.** For a radius `r₁ > 0`, a margin `δ₀` and bounds
-`R_min ≤ R_max` in `L^∞(Q)`:
+/-- **Admissible controls `𝒰_ad`.** For a radius `r₁`, a margin `δ₀` and bounds `R_min`, `R_max`
+(the source takes `r₁ > 0` and `R_min ≤ R_max` in `L^∞(Q)`):
 `𝒰_ad = {R ∈ 𝒰 ∩ L^∞(Q) | ‖R‖_𝒰 ≤ r₁, ‖R‖_{L¹(Q)} ≤ r₀, R_min ≤ R ≤ R_max a.e. in Q}`, with
 `r₀ = (1 - 2δ₀ - |φ̄₀|) |Ω|` (`massBudget`).
 
@@ -88,8 +89,8 @@ def admissibleControls (φ₀ : E 2 → ℝ) (r₁ δ₀ : ℝ) (Rmin Rmax : ℝ
     ∀ᵐ q ∂volume.restrict M.Q, Rmin q.1 q.2 ≤ R q.1 q.2 ∧ R q.1 q.2 ≤ Rmax q.1 q.2}
 
 /-- **Enlarged control set `𝒰̃`.**
-`𝒰̃ = {R ∈ 𝒰 ∩ L^∞(Q) | ‖R‖_𝒰 < 2 r₁, ‖R‖_{L¹(Q)} < r₀ + δ₀ |Ω|}`, an open set containing `𝒰_ad`
-(`admissibleControls_subset_enlargedControls`) on which the control-to-state map is defined.
+`𝒰̃ = {R ∈ 𝒰 ∩ L^∞(Q) | ‖R‖_𝒰 < 2 r₁, ‖R‖_{L¹(Q)} < r₀ + δ₀ |Ω|}`, with
+`r₀ = (1 - 2δ₀ - |φ̄₀|) |Ω|` (`massBudget`).
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), Section
 3.2. -/
@@ -137,9 +138,7 @@ def criticalCone (β : ℝ) (Rmin Rmax Rs ρs : ℝ → E 2 → ℝ) : Set (ℝ 
 the direction `h`, of the map `R ↦ ρ` sending a control to the costate of its adjoint state: for
 some `ε₀ > 0`, every control `R + ε h` with `|ε| < ε₀` has a strong solution and an adjoint state,
 and for every such choice of states `s ε` and adjoint states `a ε`,
-`‖(ρ_{R+εh} - ρ_R)/ε - ρ̃‖_{L²(Q)} → 0` as `ε → 0`, `ε ≠ 0`. (In the source the map is
-Fréchet differentiable into `C([0, T]; H¹(Ω)) ∩ L²(0, T; H³(Ω)) ∩ H¹(0, T; (H¹(Ω))')`,
-Proposition 6.2, which gives this directional derivative.)
+`‖(ρ_{R+εh} - ρ_R)/ε - ρ̃‖_{L²(Q)} → 0` as `ε → 0`, `ε ≠ 0`.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024),
 Definition 6.1 and Proposition 6.2. -/
@@ -177,7 +176,10 @@ private theorem volume_restrict_Q :
   rfl
 
 /-- **Accumulated mean of a control.** For `R ∈ L¹(Q)` and `t ∈ [0, T]`,
-`|∫₀ᵗ R̄(τ) dτ| ≤ |Ω|⁻¹ ‖R‖_{L¹(Q)}`, where `R̄(τ)` is the spatial mean of `R(τ)`. -/
+`|∫₀ᵗ R̄(τ) dτ| ≤ |Ω|⁻¹ ‖R‖_{L¹(Q)}`, where `R̄(τ)` is the spatial mean of `R(τ)`.
+
+Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), the
+constraint (3.3) and the choice (3.20) of `r₀` and `r̃₀`. -/
 theorem abs_integral_spatialMean_le {R : ℝ → E 2 → ℝ}
     (hR : Integrable (Function.uncurry R) (volume.restrict M.Q)) {t : ℝ} (ht : t ∈ Icc 0 M.T) :
     |∫ τ in 0..t, spatialMean M.Ω.carrier (R τ)| ≤
@@ -215,10 +217,10 @@ theorem abs_integral_spatialMean_le {R : ℝ → E 2 → ℝ}
         exact ae_of_all _ fun x hx => Ioc_subset_Ioc_right ht.2 hx
     _ = c * ∫ τ in Ioc 0 M.T, ∫ x in M.Ω.carrier, |R τ x| := integral_const_mul _ _
 
-/-- **The `L¹` bound of `𝒰̃` enforces the mean constraint (3.3).** If `R ∈ 𝒰̃`, so that
+/-- **The `L¹` bound of `𝒰̃` gives the mean constraint with margin `δ₀`.** If `R ∈ 𝒰̃`, so that
 `‖R‖_{L¹(Q)} < r₀ + δ₀ |Ω|` with `r₀ = (1 - 2δ₀ - |φ̄₀|) |Ω|`, then
-`|φ̄₀ + ∫₀ᵗ R̄(τ) dτ| ≤ 1 - δ₀` for all `t ∈ [0, T]`: the hypothesis (3.3) of the well-posedness
-theorem holds on all of `𝒰̃`.
+`|φ̄₀ + ∫₀ᵗ R̄(τ) dτ| ≤ 1 - δ₀` for all `t ∈ [0, T]`, where `v̄` is the spatial mean over `Ω`: the
+constraint (3.3) holds with `δ₀`.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (3.3),
 (3.20) and Section 3.2. -/
@@ -247,9 +249,9 @@ theorem meanConstraint_of_mem_enlarged {φ₀ : E 2 → ℝ} {r₁ δ₀ : ℝ} 
         exact hb.trans (mul_le_mul_of_nonneg_left hlt.le hc)
     _ = 1 - δ₀ := by rw [key]; ring
 
-/-- **The `L¹` bound of `𝒰_ad` keeps the mean of the phase field inside `[-1 + 2δ₀, 1 - 2δ₀]`.**
-If `R ∈ 𝒰_ad` and `r₀ = (1 - 2δ₀ - |φ̄₀|) |Ω| ≥ 0`, then `|φ̄₀ + ∫₀ᵗ R̄(τ) dτ| ≤ 1 - 2δ₀` for all
-`t ∈ [0, T]`; since `d/dt φ̄ = R̄`, this keeps `|φ̄(t)| ≤ 1 - 2δ₀`.
+/-- **The `L¹` bound of `𝒰_ad` gives the mean constraint with margin `2δ₀`.** If `R ∈ 𝒰_ad` and
+`r₀ = (1 - 2δ₀ - |φ̄₀|) |Ω| ≥ 0`, then `|φ̄₀ + ∫₀ᵗ R̄(τ) dτ| ≤ 1 - 2δ₀` for all `t ∈ [0, T]`, where
+`v̄` is the spatial mean over `Ω`.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (3.20)
 and Definition 3.1. -/
@@ -300,11 +302,10 @@ private theorem integral_sq_convex {α : Type*} [MeasurableSpace α] {μ : Measu
 
 /-- **The tracking cost is jointly convex.** For nonnegative weights, `θ ∈ [0, 1]` and
 `(φᵢ, Rᵢ)` with `φᵢ(T) - φ_Ω ∈ L²(Ω)`, `φᵢ - φ_Q ∈ L²(Q)` and `Rᵢ ∈ L²(Q)`,
-`J((1 - θ)(φ₁, R₁) + θ (φ₂, R₂)) ≤ (1 - θ) J(φ₁, R₁) + θ J(φ₂, R₂)`. The control problem is
-nevertheless not convex, because the control-to-state map is nonlinear.
+`J((1 - θ)(φ₁, R₁) + θ (φ₂, R₂)) ≤ (1 - θ) J(φ₁, R₁) + θ J(φ₂, R₂)`.
 
-Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024),
-beginning of Section 5. -/
+Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (4.1)
+and the beginning of Section 5. -/
 theorem cost_convex {α₁ α₂ β : ℝ} (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hβ : 0 ≤ β)
     {φΩ : E 2 → ℝ} {φQ φ₁ φ₂ R₁ R₂ : ℝ → E 2 → ℝ}
     (hT₁ : MemLp (fun x => φ₁ M.T x - φΩ x) 2 (volume.restrict M.Ω.carrier))
