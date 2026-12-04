@@ -113,39 +113,41 @@ public theorem mem_princessRosesHelperMoves_of_le {x y z x' y' z' : ℕ}
     omega
 
 -- The seven options of a sorted triple `(x, y, z)`, in the order of `princessRosesHelperMoveList`,
--- each under the condition of `mem_princessRosesHelperMoves_of_le` that makes its move legal.
+-- each under the condition of `mem_princessRosesHelperMoves_of_le` that makes its move legal. The
+-- name `sub_a_sub_b_sub_c_mem_princessRosesHelperMoves` gives the amounts removed from `x`, `y`
+-- and `z`.
 section moves
 
 variable {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
 include hxy hyz
 
-theorem princessRosesHelper_sub_one_sub_one_sub_one_mem (hx : 0 < x) :
+theorem sub_one_sub_one_sub_one_mem_princessRosesHelperMoves (hx : 0 < x) :
     (x - 1, y - 1, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
   (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inl ⟨hx, rfl⟩)
 
-theorem princessRosesHelper_sub_one_mem (hx : 0 < x) :
+theorem sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves (hx : 0 < x) :
     (x - 1, y, z) ∈ princessRosesHelperMoves (x, y, z) :=
   (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inl ⟨hx, rfl⟩))
 
-theorem princessRosesHelper_sub_one_sub_two_sub_one_mem (hx : 0 < x) (hxy' : x < y) :
+theorem sub_one_sub_two_sub_one_mem_princessRosesHelperMoves (hx : 0 < x) (hxy' : x < y) :
     (x - 1, y - 2, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
   (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inr (.inl ⟨hx, hxy', rfl⟩)))
 
-theorem princessRosesHelper_sub_one_sub_one_sub_two_mem (hx : 0 < x) (hyz' : y < z) :
+theorem sub_one_sub_one_sub_two_mem_princessRosesHelperMoves (hx : 0 < x) (hyz' : y < z) :
     (x - 1, y - 1, z - 2) ∈ princessRosesHelperMoves (x, y, z) :=
   (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inr (.inr (.inl ⟨hx, hyz', rfl⟩))))
 
-theorem princessRosesHelper_sub_zero_sub_one_sub_zero_mem (hxy' : x < y) :
+theorem sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves (hxy' : x < y) :
     (x, y - 1, z) ∈ princessRosesHelperMoves (x, y, z) :=
   (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
     (.inr (.inr (.inr (.inr (.inl ⟨hxy', rfl⟩)))))
 
-theorem princessRosesHelper_sub_zero_sub_one_sub_one_mem (hxy' : x < y) :
+theorem sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves (hxy' : x < y) :
     (x, y - 1, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
   (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
     (.inr (.inr (.inr (.inr (.inr (.inl ⟨hxy', rfl⟩))))))
 
-theorem princessRosesHelper_sub_zero_sub_zero_sub_one_mem (hyz' : y < z) :
+theorem sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves (hyz' : y < z) :
     (x, y, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
   (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
     (.inr (.inr (.inr (.inr (.inr (.inr ⟨hyz', rfl⟩))))))
