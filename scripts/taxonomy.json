@@ -21798,6 +21798,7 @@
   "WantedExt/Biology/ComputationalBiology/GeneralMarkovIdentifiabilityWanted": {"to": "Biology/phylogenetics", "title": "Phylogenetic invariants"},
   "WantedExt/Biology/ComputationalBiology/GreedyReversalWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Greedy sorting by reversals"},
   "WantedExt/Biology/ComputationalBiology/HannenhalliPevznerWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Signed reversal distance"},
+  "WantedExt/Biology/ComputationalBiology/TensorEmbeddingDistanceWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Tensor sketching of sequences"},
   "WantedExt/Biology/ComputationalBiology/TranspositionWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Sorting by transpositions"},
   "WantedExt/Biology/ComputationalBiology/WeightedDCJDistanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Weighted double-cut-and-join distance"},
   "WantedExt/Biology/ComputationalBiology/WinnowingFingerprintWanted": {"to": "ComputerScience/string-algorithms", "title": "Winnowing and minimizers"},
