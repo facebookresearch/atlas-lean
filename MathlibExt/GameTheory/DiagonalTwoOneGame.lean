@@ -13,7 +13,7 @@ public import MathlibExt.GameTheory.TwoByTwo
 import MathlibExt.Analysis.Convex.LinearProgrammingCertificate
 
 /-!
-# A two-action diagonal zero-sum game
+# The two-by-two zero-sum game with diagonal payoffs two and one
 
 The row player receives two at the top-left outcome, one at bottom-right, and zero elsewhere.
 The column player receives the negative of that payoff. Both players use action zero with
@@ -32,27 +32,32 @@ The strict crossings exclude boundary equilibria before the indifference equatio
 
 @[expose] public section
 
-namespace MathlibExt.GameTheory.DiagonalMatrixGame
+namespace MathlibExt.GameTheory.DiagonalTwoOneGame
 
 open Matrix Convexity ZeroSumLP LemkeHowsonWanted
 
-/-- The row player's payoff matrix. Index zero means top for rows and left for columns. -/
+/-- **The diagonal two-one payoff matrix.** In this zero-sum game the row player receives
+`!![2, 0; 0, 1]` and the column player its negative. Index zero is the top row or left column. -/
 def payoff : Matrix (Fin 2) (Fin 2) ℝ := !![2, 0; 0, 1]
 
-/-- A distribution playing action zero with probability one third. -/
+/-- **The equilibrium mixture for the diagonal two-one game.** For the zero-sum game with row
+payoffs `!![2, 0; 0, 1]`, use the probability vector `(1/3, 2/3)` in action order `(0, 1)`. -/
 noncomputable def mix : StdSimplex ℝ (Fin 2) :=
   TwoByTwo.firstProbEquiv.symm ⟨1 / 3, by constructor <;> norm_num⟩
 
-/-- The probability of the first action in the equilibrium mixture. -/
+/-- **First-action probability in the diagonal two-one game.** In the zero-sum game with row
+payoffs `!![2, 0; 0, 1]`, the equilibrium mixture plays action `0` with probability `1/3`. -/
 @[simp] theorem mix_zero : mix.weights 0 = 1 / 3 :=
   TwoByTwo.firstProbEquiv_symm_weights_zero _
 
-/-- The probability of the second action in the equilibrium mixture. -/
+/-- **Second-action probability in the diagonal two-one game.** In the zero-sum game with row
+payoffs `!![2, 0; 0, 1]`, the equilibrium mixture plays action `1` with probability `2/3`. -/
 @[simp] theorem mix_one : mix.weights 1 = 2 / 3 := by
   linarith [mix.total_fin_two, mix_zero]
 
-/-- The unique equilibrium probabilities. The crossing test includes pure and semi-mixed
-pairs, so the support calculation does not assume players mix in equilibrium. -/
+/-- **Equilibrium criterion for the diagonal two-one game.** For row payoffs `!![2, 0; 0, 1]`
+and the opposite column payoffs, two mixed strategies form a Nash equilibrium if and only if
+each assigns probability `1/3` to action `0`. The criterion also covers pure strategies. -/
 theorem isBimatrixNash_iff (x y : StdSimplex ℝ (Fin 2)) :
     IsBimatrixNash payoff (-payoff) x y ↔ x.weights 0 = 1 / 3 ∧ y.weights 0 = 1 / 3 := by
   have ha : TwoByTwo.rowGap payoff 0 * TwoByTwo.rowGap payoff 1 < 0 := by
@@ -62,8 +67,9 @@ theorem isBimatrixNash_iff (x y : StdSimplex ℝ (Fin 2)) :
   rw [TwoByTwo.isBimatrixNash_iff_of_crossing payoff (-payoff) x y ha hb]
   norm_num [TwoByTwo.rowGap, TwoByTwo.colGap, payoff, Matrix.of_apply]
 
-/-- The row and column indifference equations, expressed using the payoffs of pure deviations
-in the mixed game, hold precisely at the two equilibrium coordinates. -/
+/-- **Indifference in the diagonal two-one game.** For zero-sum row payoffs `!![2, 0; 0, 1]`,
+the two pure rows earn the same against the column mixture and the two pure columns earn the
+same against the row mixture if and only if both mixtures play action `0` with probability `1/3`. -/
 theorem indifference_iff (x y : StdSimplex ℝ (Fin 2)) :
     (bilinPayoff payoff (StdSimplex.single 0) y = bilinPayoff payoff (StdSimplex.single 1) y ∧
       bilinPayoff (-payoff) x (StdSimplex.single 0) =
@@ -74,31 +80,34 @@ theorem indifference_iff (x y : StdSimplex ℝ (Fin 2)) :
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;>
     linarith [x.total_fin_two, y.total_fin_two]
 
-/-- The expected monetary payoff calculated at the two optimal mixes. -/
-theorem expected_payoff : bilinPayoff payoff mix mix = 2 / 3 := by
+/-- **Equilibrium payoff in the diagonal two-one game.** If both players independently use
+`(1/3, 2/3)` in the zero-sum game with matrix `!![2, 0; 0, 1]`, the row player's expected
+payoff is `2/3`. -/
+theorem bilinPayoff_mix_mix : bilinPayoff payoff mix mix = 2 / 3 := by
   norm_num [bilinPayoff, Fin.sum_univ_two, payoff, Matrix.of_apply]
 
-/-- No pure row and column form a saddle: one player has a profitable pure deviation. -/
+/-- **No pure saddle in the diagonal two-one game.** No entry of `!![2, 0; 0, 1]` is both
+a maximum of its column and a minimum of its row, so no pure pair is a zero-sum saddle. -/
 theorem no_pure_saddle (i j : Fin 2) :
     ¬ ((∀ k, payoff k j ≤ payoff i j) ∧ ∀ l, payoff i j ≤ payoff i l) := by
   intro ⟨hr, hc⟩
   fin_cases i <;> fin_cases j <;> norm_num [payoff, Matrix.of_apply] at *
 
-/-- The set of mixed equilibria is a singleton in the full product of the two simplices. -/
-theorem existsUnique_equilibrium :
+/-- **Unique equilibrium of the diagonal two-one game.** The zero-sum game with row payoffs
+`!![2, 0; 0, 1]` has exactly one Nash equilibrium among all pairs of mixed strategies:
+both players use `(1/3, 2/3)`. -/
+theorem existsUnique_isBimatrixNash :
     ∃! z : StdSimplex ℝ (Fin 2) × StdSimplex ℝ (Fin 2),
       IsBimatrixNash payoff (-payoff) z.1 z.2 := by
   refine ⟨(mix, mix), (isBimatrixNash_iff _ _).2 ⟨mix_zero, mix_zero⟩, ?_⟩
   rintro ⟨x, y⟩ h
-  obtain ⟨hx, hy⟩ := (isBimatrixNash_iff x y).1 h
+  obtain ⟨hx, hy⟩ := (isBimatrixNash_iff _ _).1 h
   apply Prod.ext <;> apply TwoByTwo.firstProbEquiv.injective <;> apply Subtype.ext <;>
     simp_all only [TwoByTwo.firstProbEquiv_apply, mix_zero]
 
-/-- The advertised strategies, split into the coordinates of the native primal and dual
-linear programs, certify the value without using the support equations. -/
-theorem optimal_certificates :
+private theorem optimal_splitLift_pair :
     let z := splitLift mix.weights (2 / 3)
-    IsRowLPOptimal payoff z ∧ IsColLPOptimal payoff z ∧ matrixGameValue payoff = 2 / 3 := by
+    IsRowLPOptimal payoff z ∧ IsColLPOptimal payoff z := by
   let z := splitLift mix.weights (2 / 3)
   have hr : IsRowLPFeasible payoff z := by
     apply isRowLPFeasible_splitLift
@@ -111,7 +120,24 @@ theorem optimal_certificates :
   obtain ⟨h₁, h₂⟩ :=
     MathlibExt.Analysis.Convex.LPCertificate.feasible_pair_equal_objectives_optimal
       (rowLPMatrix payoff) (splitObjective 2) (splitObjective 2) hr.1 hr.2 hc.1 hc.2 rfl
-  have hopt : IsRowLPOptimal payoff z := ⟨hr, h₁⟩
-  exact ⟨hopt, ⟨hc, h₂⟩, hopt.objective_eq.symm.trans (splitObjective_dotProduct_splitLift _ _)⟩
+  exact ⟨⟨hr, h₁⟩, ⟨hc, h₂⟩⟩
 
-end MathlibExt.GameTheory.DiagonalMatrixGame
+/-- **Row certificate for the diagonal two-one game.** For `!![2, 0; 0, 1]`, the row strategy
+`(1/3, 2/3)` with guaranteed payoff `2/3`, encoded by the signed split lift, is optimal for
+the row player's maximization program. -/
+theorem isRowLPOptimal_splitLift : IsRowLPOptimal payoff (splitLift mix.weights (2 / 3)) :=
+  optimal_splitLift_pair.1
+
+/-- **Column certificate for the diagonal two-one game.** For `!![2, 0; 0, 1]`, the column
+strategy `(1/3, 2/3)` with upper bound `2/3` on the row payoff, encoded by the signed split
+lift, is optimal for the column player's minimization program. -/
+theorem isColLPOptimal_splitLift : IsColLPOptimal payoff (splitLift mix.weights (2 / 3)) :=
+  optimal_splitLift_pair.2
+
+/-- **Value of the diagonal two-one game.** In the zero-sum game with row payoffs `!![2, 0; 0, 1]`
+and opposite column payoffs, the row player can guarantee `2/3` and the column player can hold
+the row player to `2/3`. Thus the game value is `2/3`. -/
+theorem matrixGameValue_payoff : matrixGameValue payoff = 2 / 3 :=
+  isRowLPOptimal_splitLift.objective_eq.symm.trans (splitObjective_dotProduct_splitLift _ _)
+
+end MathlibExt.GameTheory.DiagonalTwoOneGame
