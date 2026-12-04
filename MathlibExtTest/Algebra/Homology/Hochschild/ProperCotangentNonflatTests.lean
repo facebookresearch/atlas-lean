@@ -94,8 +94,8 @@ private def partialT : Derivation k U.left ℚ :=
   { toLinearMap := evaluate.toLinearMap.comp
       ((Polynomial.derivative : P →ₗ[R] P).restrictScalars k)
     map_one_eq_zero' := by
-      simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-        Polynomial.derivative_one, map_zero]
+      change evaluate (Polynomial.derivative (1 : P)) = 0
+      rw [Polynomial.derivative_one, map_zero]
     leibniz' p q := by
       change evaluate (Polynomial.derivative (p * q)) =
         evaluate p * evaluate (Polynomial.derivative q) +
@@ -139,15 +139,15 @@ private lemma detector_square : detector (wordTarget (T ^ 2)) = 2 := by
   simp [evaluate, evalT, evalB]
 
 private lemma square_word : wordTarget (T ^ 2) = (2 : k) • wordTarget T := by
-  have hcoeff : T • (1 : ℚ) = 1 := by
+  have hcoeff : (T : U.left) • (1 : ℚ) = 1 := by
     change evaluate T * 1 = 1
     simp [evaluate, evalT, evalB]
-  have hbalance : (1 : ℚ) ⊗ₜ[U.left] (T • KaehlerDifferential.D k U.left T) =
+  have hbalance : (1 : ℚ) ⊗ₜ[U.left] ((T : U.left) • KaehlerDifferential.D k U.left T) =
       (1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left T :=
-    (TensorProduct.smul_tmul T (1 : ℚ) (KaehlerDifferential.D k U.left T)).symm.trans
+    (TensorProduct.smul_tmul (T : U.left) (1 : ℚ) (KaehlerDifferential.D k U.left T)).symm.trans
       (congrArg (fun m : ℚ => m ⊗ₜ[U.left] KaehlerDifferential.D k U.left T) hcoeff)
   have hD : KaehlerDifferential.D k U.left (T ^ 2) =
-      T • KaehlerDifferential.D k U.left T + T • KaehlerDifferential.D k U.left T := by
+      (T : U.left) • KaehlerDifferential.D k U.left T + (T : U.left) • KaehlerDifferential.D k U.left T := by
     rw [pow_two]
     exact (KaehlerDifferential.D k U.left).leibniz T T
   have hraw : (1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left (T ^ 2) =
