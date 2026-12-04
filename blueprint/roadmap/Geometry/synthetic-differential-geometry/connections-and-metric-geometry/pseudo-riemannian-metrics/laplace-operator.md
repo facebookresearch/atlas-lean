@@ -1,43 +1,37 @@
-# The Laplace operator
+# The Laplace operator with trace normalization
 
-Work in an arbitrary ringed topos $(\mathcal E,R)$, with $R$ a commutative $\mathbb Q$-algebra
-object satisfying the KL axioms for $D_k(V)$ and $\widetilde D(m,n)$. A manifold is given locally by
-formally open charts in finite-free $R$-modules, using the specified openness and cover notion.
-Write $x\sim_k y$ for the $k$th neighbour relation and $M_k(x)$ for its monad; $\sim$ and $M(x)$
-mean first order. No particular smooth model is chosen.
+Work in a ringed topos $(\mathcal E,R)$ with a commutative $\mathbb Q$-algebra object $R$ satisfying
+the KL axioms for $D_k(V)$ and $\widetilde D(m,n)$. Manifolds use the specified openness and
+finite-free chart structures. $M_k(x)$ is the $k$th monad, and $\sim$ means first-order
+neighbouring.
 
-Let $(M,g)$ be a Riemannian $n$-manifold ($n\geq1$) over a Pythagorean
-ring, and assume the KL axiom for $D_L(n)$. Let $\rho_x$ be second-order
-reflection for the Levi-Civita connection of $g$. For each fixed $x$, every
-$f:M_L(x)\to R$ has a unique scalar $L_f(x)$ such that
+For a Riemannian $n$-manifold, $n\geq1$, assume the D_L(n) KL property.
+For a global function $f:M\to R$, use the unique coefficient of its restriction
+to each Laplacian monad and define
+$$\Delta f(x)=nL_{f|_{M_L(x)}}(x).$$
+The uniform local-coefficient theorem constructs this map $R^M\to R^M$.
+Equivalently the reflected difference is $\Delta f(x)g(x,z)/n$.
+This is the published journal normalization, not the author draft's missing
+factor. Coordinate trace formulae are separate results.
 
-$$
-f(z)+f(\rho_xz)-2f(x)=L_f(x)g(x,z)\qquad(z\sim_Lx).
-$$
-
-For a global $f:M\to R$, apply this to its restriction at each $x$.
-The **Laplace operator with standard trace normalization** is
-$\Delta f(x)=nL_f(x)$. Thus the right-hand side above is
-$\Delta f(x)g(x,z)/n$, not $\Delta f(x)g(x,z)$.
-In geodesic orthonormal coordinates this gives
-$\Delta f(x)=\sum_i\partial_i^2f(x)$; it depends only on $f|_{M_L(x)}$.
-The factor $n$ is the published journal convention; for
-$f=\sum_i x_i^2$ in the flat metric it gives $\Delta f=2n$.
-
-All identities and defining laws are uniform in generalized elements and parameters.
+All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
+- [Riemannian metrics](definitions/riemannian-metric.md) — `af_f74f085cd0699add2acfa218`
+- [The specific KL property for D_L(n)](definitions/d-l-kock-lawvere-property.md) — `af_7a61c05d009c8eabd7a17953`
 - [Laplacian (isotropic) neighbours](laplacian-neighbours.md) — `af_06307eb5093e1e5675ced9da`
-- [Geometry of symmetric affine connections](geometry-of-symmetric-connections.md) — `af_8bb69a3a37b1b8701eacf708`
-- [The Levi-Civita theorem](levi-civita-theorem.md) — `af_315bfe0cc416f9ebfef7aee7`
+- [The connection selected by a pseudo-Riemannian metric](definitions/levi-civita-connection.md) — `af_767171b99f0ccd540e893e05`
+- [Second-order point reflection](definitions/second-order-reflection.md) — `af_d02ef508c453a1519106dd37`
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 
-- [Gram–Schmidt over the number line](gram-schmidt-over-the-line.md) — `af_8eaf50102834885e910ce8b0`
+- [The unique coefficient of every local Laplacian-monad function](supporting-results/local-laplacian-coefficient.md) — `af_4a27941045a95bf970a636b0`
 
 ## Sources
 
 - A. Kock, “Infinitesimal aspects of the Laplace operator”, *Theory and Applications of Categories*
-  9(1) (2001), 1–16, Proposition 2.3 and Theorem 2.4 (trace normalization). [Published
-  text](https://mat.ub.edu/EMIS/journals/TAC/volumes/9/n1/n1.pdf).
+  9(1) (2001), 1–16, Theorem 2.4, definition with Delta = nL. [Published
+  text](https://www.maths.tcd.ie/EMIS/journals/TAC/volumes/9/n1/n1.pdf).

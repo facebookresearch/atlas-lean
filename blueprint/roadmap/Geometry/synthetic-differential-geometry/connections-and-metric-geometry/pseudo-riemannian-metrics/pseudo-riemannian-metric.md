@@ -1,46 +1,36 @@
 # Pseudo-Riemannian metrics
 
-Work in an arbitrary ringed topos $(\mathcal E,R)$, with $R$ a commutative $\mathbb Q$-algebra
-object satisfying the KL axioms for $D_k(V)$ and $\widetilde D(m,n)$. A manifold is given locally by
-formally open charts in finite-free $R$-modules, using the specified openness and cover notion.
-Write $x\sim_k y$ for the $k$th neighbour relation and $M_k(x)$ for its monad; $\sim$ and $M(x)$
-mean first order. No particular smooth model is chosen.
+Work in a ringed topos $(\mathcal E,R)$ with a commutative $\mathbb Q$-algebra object $R$ satisfying
+the KL axioms for $D_k(V)$ and $\widetilde D(m,n)$. Manifolds use the specified openness and
+finite-free chart structures. $M_k(x)$ is the $k$th monad, and $\sim$ means first-order
+neighbouring.
 
-A quadratic differential form is a morphism
-$g:M_{(2)}\to R$ vanishing on $M_{(1)}$. In a chart $M\subseteq V$ it has
-$g(x,y)=G(x;y-x,y-x)$ for a unique symmetric bilinear $G(x;-,-)$.
-It is symmetric in $x,y$ and has a unique symmetric extension to $M_{(3)}$.
-The induced tangent pairing is characterized by
+A pseudo-Riemannian metric is a quadratic differential form whose tangent
+pairing is nondegenerate at every point: each adjoint
+$$\widehat g_x:T_xM\longrightarrow(T_xM)^*$$
+is a linear isomorphism. Its target is the fibre of the supplied cotangent
+bundle. The pairing-bilinearity theorem supplies the adjoint's linear type.
+Positive definiteness, localness of $R$ and formal reality are not required.
 
-$$
-d e\,\langle t_1,t_2\rangle_x=-\tfrac12g(t_1(d),t_2(e)).
-$$
-
-A **pseudo-Riemannian metric** requires each adjoint
-$T_xM\to(T_xM)^*$ of this pairing to be an isomorphism.
-A Riemannian metric further assumes that $R$ is Pythagorean: it is a
-nontrivial formally real local ring and invertible sums of squares have
-square roots. Each **proper** tangent vector (one with a unit coordinate
-in a local basis) must have $\langle t,t\rangle_x$ invertible with a square
-root. These positivity hypotheses are not imposed on a pseudo-Riemannian metric.
-
-All identities and defining laws are uniform in generalized elements and parameters.
+All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [The neighbour relations of a vector space](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/neighbour-relation.md) — `af_e42b0d3973db041be85533a2`
-- [Tangent bundle M^D](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-bundle.md) — `af_71bc491daaa635f4b9d9f914`
+- [Quadratic differential forms](definitions/quadratic-differential-form.md) — `af_3813c71006994cd35e5b1a0e`
+- [The tangent pairing of a quadratic differential form](definitions/quadratic-tangent-pairing.md) — `af_66fc0e70fc46a4b86ca78684`
+- [Classical cotangents and the cotangent bundle](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/cotangent-bundle.md) — `af_b3bb2373b5bb78e72edbdbd7`
+- [Nondegeneracy in the dual-isomorphism convention](definitions/dual-isomorphism-nondegeneracy.md) — `af_fcced382bd516ceb2bddccc9`
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
-- [Local ring objects](../../synthetic-calculus-and-integration/local-rings-and-the-field-property/local-ring-object.md) — `af_88ba6c7e83b50382e0b0fdfa`
 
 ## Proof depends on
 
-None.
+- [The tangent pairing is the symmetric bilinear coordinate tensor](supporting-results/quadratic-tangent-pairing-is-bilinear.md) — `af_9d442cc41d06df11047e815a`
+- [Tangent spaces of an n-dimensional manifold are n-dimensional vector spaces](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-of-manifolds.md) — `af_d82614c44961c00ceab2a890`
 
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180, Cambridge
-  University Press, 2010, §8.1, Definition 8.1.1, Propositions 8.1.2–8.1.3 and the nondegeneracy
-  definition on draft pp.253–254; §9.5, Definitions 9.5.12–9.5.13. [Author
+  University Press, 2010, §8.1, nondegeneracy and (8.1.4), draft pp.253–254. [Author
   draft](https://tildeweb.au.dk/au76680/SGM-final.pdf). Numbering checked in the August 2009 author
   draft; numbering to verify against print.

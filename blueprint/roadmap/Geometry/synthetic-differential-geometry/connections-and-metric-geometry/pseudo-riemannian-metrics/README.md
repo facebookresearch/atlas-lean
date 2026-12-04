@@ -7,8 +7,12 @@ internal algebra.
 
 - [Pseudo-Riemannian metrics](pseudo-riemannian-metric.md)
 - [The Levi-Civita theorem](levi-civita-theorem.md)
-- [Geometry of symmetric affine connections](geometry-of-symmetric-connections.md)
+- [Second-order logarithms preserve quadratic norms](geometry-of-symmetric-connections.md)
 - [Laplacian (isotropic) neighbours](laplacian-neighbours.md)
-- [The Laplace operator](laplace-operator.md)
-- [Harmonic functions and conformal maps](harmonic-maps-and-conformality.md)
+- [The Laplace operator with trace normalization](laplace-operator.md)
+- [Conformal diffeomorphisms preserve Laplacian neighbours](harmonic-maps-and-conformality.md)
 - [Gram–Schmidt over the number line](gram-schmidt-over-the-line.md)
+
+- [Definitions](definitions/README.md)
+
+- [Supporting results](supporting-results/README.md)
