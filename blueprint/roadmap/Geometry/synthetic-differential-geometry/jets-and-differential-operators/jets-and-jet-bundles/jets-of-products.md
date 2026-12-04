@@ -1,30 +1,30 @@
 # Jets into products
 
-Let $\mathcal E$ be a topos with a commutative $\mathbb Q$-algebra object $R$
-satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$. Fix an openness
-notion with formally étale open inclusions, as in Kock's definition of manifolds.
-All identities are uniform in generalized elements and parameters.
+Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
+notion with formally étale open inclusions used for Kock manifolds. Identities
+are uniform in generalized elements and parameters.
 
-For a manifold $M$ and KL vector spaces $W_1,W_2$, there is an isomorphism
-of bundles over $M$
-$$
-J^k(M,W_1\times W_2)\cong J^k(M,W_1)\times_MJ^k(M,W_2).
-$$
-It sends $j$ at $x$ to $(\pi_1j,\pi_2j)$; the inverse pairs two jets at the
-same $x$. The isomorphism respects restriction in $k$ and the pointwise
-module structures. It follows directly from the definition of a jet as a
-map from its monad and the universal property of products.
+For a manifold $M$ and arbitrary objects $W_1,W_2$, pairing and projection
+induce $J^k(M,W_1\times W_2)\cong J^k(M,W_1)\times_MJ^k(M,W_2)$.
+For KL vector spaces the isomorphism additionally preserves the pointwise
+module operations, under the product-bundle/section-jet identification.
+The underlying isomorphism uses only the product universal property; the
+linear clause uses the stated internal-module and jet-module constructions.
 
 ## Depends on
 
 - [k-jets](k-jet.md)
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
+- [Internal module objects](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [The pointwise module structure on section jets](jet-module-structure.md)
+- [The jet bundle of the product bundle](jet-bundle-isomorphism.md)
 
 ## Proof depends on
 
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics
-  180, Cambridge University Press, 2010, §2.7, Definition 2.7.1 and functoriality in the target; the map-into-product construction.
-  [Author's final beta](https://users-math.au.dk/kock/SGM-final.pdf).
-  Numbering checked in the August 2009 beta; printed numbering remains to verify.
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, Definition 2.7.1, section-jet module structures and Exercise 2.7.8. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  These locators refer to the August 7, 2009 beta; print numbering remains to verify.

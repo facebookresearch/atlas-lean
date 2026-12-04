@@ -1,34 +1,29 @@
 # Linear differential operators
 
-Let $\mathcal E$ be a topos with a commutative $\mathbb Q$-algebra object $R$
-satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$. Fix an openness
-notion with formally étale open inclusions, as in Kock's definition of manifolds.
-All identities are uniform in generalized elements and parameters.
+Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
+notion with formally étale open inclusions used for Kock manifolds. Identities
+are uniform in generalized elements and parameters.
 
-Let $E,F$ be locally trivial vector bundles over a manifold $M$, with KL
-fibres. A **linear differential operator of order at most $k$ at $x$** is
-an $R$-linear map $d:(J^kE)_x\to F_x$.
-For $k\ge1$ its annular jet module is
-$$
-A_x^k(E)=\ker\bigl((J^kE)_x\to(J^{k-1}E)_x\bigr).
-$$
-A $k$-symbol is a linear map $A_x^k(E)\to F_x$; the symbol of $d$ is its
-restriction. An operator of lower order has zero $k$-symbol.
-Local KL polynomial extension supplies extensions of section jets between
-orders, but no canonical splitting or surjectivity of the symbol map is
-asserted without the additional module-extension hypotheses.
+For locally trivial KL vector bundles $E,F\to M$, a linear differential
+operator of order at most $k$ at $x$ is an internal linear morphism
+$d:(J^kE)_x\to F_x$. The operator modules form $\operatorname{Diff}^k(E,F)$
+over $M$. Only this operator notion is defined here; annular jets, symbols
+and order-extension results have their own providers.
 
 ## Depends on
 
 - [The jet bundle J^k E](../jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
-- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
+- [The pointwise module structure on section jets](../jets-and-jet-bundles/jet-module-structure.md)
+- [Internal objects of linear maps](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Locally trivial KL vector bundles](../../synthetic-lie-theory/groups-and-their-lie-algebras/kl-vector-bundle.md)
 
 ## Proof depends on
 
+- [Jet bundles of KL vector bundles are KL vector bundles](../jets-and-jet-bundles/jet-bundles-are-kl.md)
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics
-  180, Cambridge University Press, 2010, §7.1, Definitions 7.1.1–7.1.3, the annular exact sequence, and the local extension principle.
-  [Author's final beta](https://users-math.au.dk/kock/SGM-final.pdf).
-  Numbering checked in the August 2009 beta; printed numbering remains to verify.
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, Definition 7.1.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
