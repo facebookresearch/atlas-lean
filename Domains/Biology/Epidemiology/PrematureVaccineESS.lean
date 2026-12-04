@@ -40,7 +40,9 @@ and `θ ψ`), and no excess deaths (`d_e = 0`), `essas_classification` proves th
 non-vaccinating policy `π(0)` is an ESS-AS when `ρ < 1`, or when `ρ > 1` and `h_m > 0`; that,
 when `ρ > 1` and `h_m < 0`, an ESS-AS exists iff some `π(β*)` has an attractor at `(θ_E, ψ_E)`
 with `q = 1`, `q̃ ≠ 1`, `μ ρ > μ + 1` and `h(θ_E, ψ_E) < 0`; and that, when `ρ > 1` and
-`h_m < 0`, every ESS-AS has `q = 1` and the endemic level `θ_E > 0`. For a continuous shape `s`
+`h_m < 0`, every ESS-AS has `q = 1` and the endemic level `θ_E > 0`; and that, when
+`μ ρ < μ + 1`, every policy with `β s(0, 1 / (1 + μ)) > 1` has an attractor at
+`(0, 1 / (1 + μ))`, at which the disease is eradicated. For a continuous shape `s`
 and under the same conditions on the rates and on `c_{v_2}, c̄_{v_2}`, `isESSAS_of_one_lt` gives
 a vaccinating ESS-AS when `β s(θ_E, ψ_E) > 1`, `μ ρ > μ + 1` and `h(θ_E, ψ_E) < 0`.
 
@@ -62,10 +64,13 @@ Auxiliary notation: `rate` (`ϱ`), `region`, `IsSolution`, `infectionRisk` (`p_I
 ## Main results
 
 * `essas_classification`: under the conditions above, the source's Lemma 1 and Theorem 5 for
-  `d_e = 0`, with the consequences that, when `ρ > 1` and `h_m < 0`, every ESS-AS has `q = 1`
-  and the endemic level `θ_E > 0`, and that, when `μ ρ < μ + 1`, every policy with
-  `β s(0, 1 / (1 + μ)) > 1` has an attractor at which the disease is eradicated; and, for
-  `d_e > 0`, the zero of the `θ`-equation with `θ ≠ 0`, which differs from `1 / ρ`.
+  `d_e = 0`, with the consequences that, when `ρ > 1` and `h_m < 0`, every ESS-AS has `q = 1` and
+  the endemic level `θ_E > 0`, and that, when `μ ρ < μ + 1`, every policy with
+  `β s(0, 1 / (1 + μ)) > 1` has an attractor at `(0, 1 / (1 + μ))`, at which the disease is
+  eradicated (the source's Theorems 2 and 3 for its families `F_C` and `F_R`).
+* `endemic_susceptible_eq`: with excess deaths, the zero of the `θ`-equation with `θ ≠ 0`
+  (the source's Section 5); `endemic_susceptible_ne_inv_rho`, derived here: its converse, and
+  that for `d_e > 0` it differs from `1 / ρ`.
 * `isESSAS_of_one_lt`: for `d_e = 0`, `λ, ν > 0`, `r, d ≥ 0`, `b > d`, `c_{v_2}, c̄_{v_2} > 0`
   and a continuous shape `s`, a policy with `β s(θ_E, ψ_E) > 1` is an ESS-AS when
   `μ ρ > μ + 1` and `h(θ_E, ψ_E) < 0`.
@@ -263,8 +268,9 @@ Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination 
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Definition 1
 (ESS-AS), with the mutant population `π_ε(β, q)` of Section 2, whose vaccination term
 `((1 - ε) q + ε p) φ ν` is that of Appendix C, Eq. (26), and whose attractor is the source's
-`Υ̂_ε` of Appendix C, Lemma 6. Not stated in the cited source: the choice of that attractor as
-one of a family of attractors tending to `x`. -/
+`Υ̂_ε` of Appendix C, Lemma 6 (p. 26), which, for `ρ > 1` and `q̃ ≠ 1` at `x`, makes it the
+unique attractor near `x`. Not stated in the cited source: the choice of that attractor as one of a
+family of attractors tending to `x`, which coincides with it where Lemma 6 applies. -/
 def IsESSAS (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop :=
   IsAttractor P q x ∧ bestResponses P C (x 0) (x 1) = {q (x 0) (x 1)} ∧
     ∀ p ∈ Icc (0 : ℝ) 1, ∃ y : ℝ → Fin 3 → ℝ, Tendsto y (𝓝[>] 0) (𝓝 x) ∧
@@ -1230,7 +1236,7 @@ private theorem exists_vaccinating_of_isESSAS (hlam : 0 < P.lam) (hr : 0 ≤ P.r
 -- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for a continuous
 -- shape `s`, if `μ ρ < μ + 1` and `β s(0, 1 / (1 + μ)) > 1`, the policy `π(β)` has the attractor
 -- `F(1) = (0, 1 / (1 + μ), η)`, at which the disease is eradicated.
-private theorem eradicating_attractor (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
+private theorem exists_eradicating_attractor (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) {s : ℝ → ℝ → ℝ}
     (hs : Continuous (Function.uncurry s)) (hμρ : mu P * rho P < mu P + 1) {β : ℝ}
     (hβ : 1 < β * s 0 (1 / (1 + mu P))) :
@@ -1274,6 +1280,52 @@ theorem isESSAS_of_one_lt (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 �
     hatt rfl rfl (min_eq_right hβ.le) hβ.ne' hθE hh, rfl, rfl⟩
 
 
+/-- **The susceptible fraction at an endemic equilibrium with excess deaths.** For rates with
+`λ > 0` and reals `θ ≠ 0` and `ψ`, if the `θ`-equation of the ODE vanishes,
+`θ (φ λ - r - d_e - (b - d_e θ)) = 0` with `φ = 1 - θ - ψ` (the bracket of the first component of
+`field`, which does not involve the response), then `φ = (r + b + d_e - d_e θ) / λ`. For
+`d_e = 0` this is `φ = 1 / ρ`, with `ρ = λ / (r + b + d_e)`.
+
+Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
+premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Section 5, "With
+excess deaths": the equilibrium `θ_E^{d_e} = 1 - 1 / ρ_e - λ ψ_E^{d_e} / (λ - d_e)` with
+`ρ_e = (λ - d_e) / (r + b)` (Section 4), stated for `d_e > 0` and the response `q = 1`, which,
+multiplied by `λ - d_e`, is `λ φ = r + b + d_e - d_e θ`. Not stated in the cited source: this form,
+which needs no `λ ≠ d_e`, and the statement for `d_e ≤ 0`. -/
+theorem endemic_susceptible_eq (P : Params) (hlam : 0 < P.lam) {θ ψ : ℝ} (hθ : θ ≠ 0)
+    (h : θ * ((1 - θ - ψ) * P.lam - P.r - P.de - (P.b - P.de * θ)) = 0) :
+    1 - θ - ψ = (P.r + P.b + P.de - P.de * θ) / P.lam := by
+  rw [mul_eq_zero, or_iff_right hθ] at h
+  rw [eq_div_iff hlam.ne']
+  linarith
+
+/-- **With excess deaths the endemic susceptible fraction is not `1 / ρ`.** For rates with
+`λ > 0` and `d_e > 0`, and reals `θ ≠ 0` and `ψ`: the `θ`-equation
+`θ (φ λ - r - d_e - (b - d_e θ)) = 0`, with `φ = 1 - θ - ψ`, holds iff
+`φ = (r + b + d_e - d_e θ) / λ`, and this value differs from `1 / ρ`, with
+`ρ = λ / (r + b + d_e)`, the susceptible fraction at the endemic equilibria without excess deaths.
+
+Derived here, not the source's: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary
+vaccination games with premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1
+(2021), Section 5, give the zero (`endemic_susceptible_eq`), but neither its converse nor its
+comparison with `1 / ρ`. -/
+theorem endemic_susceptible_ne_inv_rho (P : Params) (hlam : 0 < P.lam) (hde : 0 < P.de)
+    {θ ψ : ℝ} (hθ : θ ≠ 0) :
+    (θ * ((1 - θ - ψ) * P.lam - P.r - P.de - (P.b - P.de * θ)) = 0 ↔
+      1 - θ - ψ = (P.r + P.b + P.de - P.de * θ) / P.lam) ∧
+    (P.r + P.b + P.de - P.de * θ) / P.lam ≠ 1 / rho P := by
+  refine ⟨⟨endemic_susceptible_eq P hlam hθ, fun h => ?_⟩, ?_⟩
+  · rw [eq_div_iff hlam.ne'] at h
+    have : (1 - θ - ψ) * P.lam - P.r - P.de - (P.b - P.de * θ) = 0 := by linarith
+    rw [this, mul_zero]
+  · rw [rho, one_div_div]
+    intro h
+    rw [div_left_inj₀ hlam.ne'] at h
+    have h' : P.de * θ = 0 := by linarith
+    rcases mul_eq_zero.1 h' with h1 | h1
+    · linarith
+    · exact hθ h1
+
 /-- **Evolutionarily stable responses in the premature-vaccine game.**
 Let the rates satisfy `λ > 0`, `r, d ≥ 0`, `b > d` and `ν > 0`, and the costs `c_{v_1} ≥ 0` and
 `c_{v_2}, c̄_{v_2} > 0`. Let `s` be a continuous shape with `s(θ, 0) = 0` for every `θ`, and let
@@ -1293,13 +1345,20 @@ incentive `h(θ, ψ) = c_{v_1} + min {c̄_{v_2}, c_{v_2} / ψ} - p_I(θ) (c_{I_1
 4. If `ρ > 1` and `h_m < 0`, every ESS-AS of a policy `π(β)` with `β ≥ 0` has `q = 1` at its
    state, whose infected and vaccinated fractions are `(θ_E, ψ_E)`, and `θ_E > 0`: everyone who
    reaches the facility vaccinates, and no ESS-AS eradicates the disease.
-5. If `μ ρ < μ + 1` and `β s(0, 1 / (1 + μ)) > 1`, then `π(β)` has an attractor with `θ = 0`, at
-   which the disease is eradicated; for the follow-the-crowd shape `s = ψ` this holds for
-   `β > μ + 1`.
+5. If `μ ρ < μ + 1` and `β s(0, 1 / (1 + μ)) > 1`, then `π(β)` has an attractor whose infected
+   and vaccinated fractions are `(0, 1 / (1 + μ))`, at which the disease is eradicated. For the
+   follow-the-crowd shape `s = ψ` the condition is `β > μ + 1`, which is `q̃(0, 1 - μ / β) > 1`,
+   and implies `β > μ ρ`; for the free-riding shape `s = ψ (1 - ψ)` it is
+   `β > (μ + 1)² / μ`, which is `q̃(0, 1 - √(μ / β)) > 1`, and implies `β > ρ² μ`.
 
-With excess deaths, `d_e > 0`: for `θ ≠ 0` and `φ = 1 - θ - ψ`,
-`θ (φ λ - r - d_e - (b - d_e θ)) = 0` iff `φ = (r + b + d_e - d_e θ) / λ`, and this value differs
-from `1 / ρ`.
+The definitions of `IsAttractor` and `IsESSAS` coincide with the source's attractors and its
+Definition 1 where its Appendix C, Lemma 6 applies (`ρ > 1` and `q̃ ≠ 1` at the attractor, or
+`β = 0`): there the attractor of the population with mutants near a given attractor is unique, and
+since a unique best response is `0` with `h > 0` or `1` with `h < 0`, the condition on mutants
+follows from the first one by continuity of `h`; in the cases of items 2–4 the response is
+constant near the attractor, where these facts hold by computation. The positive attractors are
+exponentially stable in a full neighbourhood (Lyapunov's indirect method), so their restriction to
+the solutions that start in the state region costs nothing.
 
 Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Section 5:
@@ -1307,63 +1366,46 @@ Eq. (12) (the formula for `h_m` in item 1), Lemma 1 (item 2), Theorem 5 (item 3)
 (item 4: an ESS-AS has `q* = 1` and the attractor `(θ_E, ψ_E)`, and `θ_E > 0` iff
 `μ ρ > μ + 1`), for the families `F_C`, `F_R` and `V_{FC}^1` of its Section 2 (`s = ψ`,
 `ψ (1 - ψ)` and `θ ψ`), with proofs that rest on the attractors of Section 4 (Theorems 2–4,
-Tables 1–3) and on Appendix C, Lemma 6; Section 4, Theorem 2 with Table 1 and Theorem 3 with
-Table 2 (item 5 for `s = ψ` and `s = ψ (1 - ψ)` and `ρ > 1`: the attractor `(0, 1 / (μ + 1))`
+Tables 1–3) and on Appendix C, Lemma 6 (p. 26); Section 4, Theorem 2 with Table 1 and Theorem 3
+with Table 2 (item 5 for `s = ψ` and `s = ψ (1 - ψ)` and `ρ > 1`: the attractor `(0, 1 / (μ + 1))`
 when `μ ρ < μ + 1`). The source assumes `λ > 0` and `b > d + d_e` (Section 2); the other sign
 conditions are implicit in its rates and costs. Not stated in the cited source: items 2–5 for
 other shapes and item 5 for `ρ ≤ 1`. Standard; not stated in the cited source: the formula for
-`ρ` in item 1 and the computation for `d_e > 0` (from ODE (11)). -/
+`ρ` in item 1. The source's Section 5 also gives the zero of the `θ`-equation with excess deaths
+(`endemic_susceptible_eq`). -/
 theorem essas_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 ≤ P.r)
     (hd : 0 ≤ P.d) (hbd : P.d < P.b) (hν : 0 < P.ν) (hcv1 : 0 ≤ C.cv1) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) (s : ℝ → ℝ → ℝ) (hs : Continuous (Function.uncurry s))
-    (hs0 : ∀ θ, s θ 0 = 0) :
-    (P.de = 0 →
-      (rho P = P.lam / (P.r + P.b) ∧
-        hm P C = C.cv1 + C.cvBar - infectionRisk P (1 - 1 / rho P) * C.cI1) ∧
-      (rho P < 1 ∨ 1 < rho P ∧ 0 < hm P C → ∃ x, IsESSAS P C (response s 0) x) ∧
-      (1 < rho P → hm P C < 0 →
-        ((∃ β, 0 ≤ β ∧ ∃ x, IsESSAS P C (response s β) x) ↔
-          ∃ β, 0 < β ∧ ∃ x, IsAttractor P (response s β) x ∧ x 0 = thetaE P ∧
-            x 1 = psiE P ∧ response s β (thetaE P) (psiE P) = 1 ∧
-            β * s (thetaE P) (psiE P) ≠ 1 ∧ mu P + 1 < mu P * rho P ∧
-            incentive P C (thetaE P) (psiE P) < 0) ∧
-        ∀ β, 0 ≤ β → ∀ x, IsESSAS P C (response s β) x →
-          response s β (x 0) (x 1) = 1 ∧ x 0 = thetaE P ∧ x 1 = psiE P ∧ 0 < thetaE P) ∧
-      (mu P * rho P < mu P + 1 → ∀ β, 1 < β * s 0 (1 / (1 + mu P)) →
-        ∃ x, IsAttractor P (response s β) x ∧ x 0 = 0)) ∧
-    (0 < P.de → ∀ θ ψ, θ ≠ 0 →
-      (θ * ((1 - θ - ψ) * P.lam - P.r - P.de - (P.b - P.de * θ)) = 0 ↔
-        1 - θ - ψ = (P.r + P.b + P.de - P.de * θ) / P.lam) ∧
-      (P.r + P.b + P.de - P.de * θ) / P.lam ≠ 1 / rho P) := by
-  refine ⟨fun hde => ?_, fun hde θ ψ hθ => ?_⟩
-  · obtain ⟨hb, hρ, hμ, -, -⟩ := std_facts hlam hr hd hbd hν hde
-    refine ⟨⟨by simp [rho, hde], by simp [hm, incentive, sideEffectCost, infectionCost, hde]⟩,
-      ?_, fun hρ1 hm0 => ⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
-    · rintro (hρ1 | ⟨hρ1, hm0⟩)
-      · exact ⟨_, isESSAS_zero_of_rho_lt_one hlam hr hd hbd hν hde hcv1 hcv2 hcvBar s hρ1⟩
-      · exact ⟨_, isESSAS_zero_of_hm_pos hlam hr hd hbd hν hde hcv2 hcvBar s hρ1 hm0⟩
-    · rintro ⟨β, hβ, x, hx⟩
-      exact exists_vaccinating_of_isESSAS hlam hr hd hbd hν hde hcv1 hcv2 hcvBar hs hs0 hρ1 hm0
-        hβ hx
-    · rintro ⟨β, hβ, x, hx, hx0, hx1, hq1, hβs, hμρ, hh⟩
-      exact ⟨β, hβ.le, x, isESSAS_of_vaccinating hlam hr hd hbd hν hde hcv2 hcvBar hs hx hx0 hx1
-        hq1 hβs ((thetaE_pos_iff hρ hμ).2 hμρ) hh⟩
-    · intro β _ x hx
-      obtain ⟨hq1, hx0, hx1, hθE, -⟩ :=
-        vaccinating_of_isESSAS hlam hr hd hbd hν hde hcv1 hcv2 hcvBar hs0 hρ1 hm0 hx
-      exact ⟨hq1, hx0, hx1, hθE⟩
-    · intro hμρ β hβ
-      obtain ⟨x, hx, hx0, -⟩ := eradicating_attractor hlam hr hd hbd hν hde hs hμρ hβ
-      exact ⟨x, hx, hx0⟩
-  · refine ⟨?_, ?_⟩
-    · rw [mul_eq_zero, or_iff_right hθ, eq_div_iff hlam.ne']
-      constructor <;> intro h <;> linarith
-    · rw [rho, one_div_div]
-      intro h
-      rw [div_left_inj₀ hlam.ne'] at h
-      have h' : P.de * θ = 0 := by linarith
-      rcases mul_eq_zero.1 h' with h1 | h1
-      · linarith
-      · exact hθ h1
+    (hs0 : ∀ θ, s θ 0 = 0) (hde : P.de = 0) :
+    (rho P = P.lam / (P.r + P.b) ∧
+      hm P C = C.cv1 + C.cvBar - infectionRisk P (1 - 1 / rho P) * C.cI1) ∧
+    (rho P < 1 ∨ 1 < rho P ∧ 0 < hm P C → ∃ x, IsESSAS P C (response s 0) x) ∧
+    (1 < rho P → hm P C < 0 →
+      ((∃ β, 0 ≤ β ∧ ∃ x, IsESSAS P C (response s β) x) ↔
+        ∃ β, 0 < β ∧ ∃ x, IsAttractor P (response s β) x ∧ x 0 = thetaE P ∧
+          x 1 = psiE P ∧ response s β (thetaE P) (psiE P) = 1 ∧
+          β * s (thetaE P) (psiE P) ≠ 1 ∧ mu P + 1 < mu P * rho P ∧
+          incentive P C (thetaE P) (psiE P) < 0) ∧
+      ∀ β, 0 ≤ β → ∀ x, IsESSAS P C (response s β) x →
+        response s β (x 0) (x 1) = 1 ∧ x 0 = thetaE P ∧ x 1 = psiE P ∧ 0 < thetaE P) ∧
+    (mu P * rho P < mu P + 1 → ∀ β, 1 < β * s 0 (1 / (1 + mu P)) →
+      ∃ x, IsAttractor P (response s β) x ∧ x 0 = 0 ∧ x 1 = 1 / (1 + mu P)) := by
+  obtain ⟨hb, hρ, hμ, -, -⟩ := std_facts hlam hr hd hbd hν hde
+  refine ⟨⟨by simp [rho, hde], by simp [hm, incentive, sideEffectCost, infectionCost, hde]⟩,
+    ?_, fun hρ1 hm0 => ⟨⟨?_, ?_⟩, ?_⟩,
+    fun hμρ β hβ => exists_eradicating_attractor hlam hr hd hbd hν hde hs hμρ hβ⟩
+  · rintro (hρ1 | ⟨hρ1, hm0⟩)
+    · exact ⟨_, isESSAS_zero_of_rho_lt_one hlam hr hd hbd hν hde hcv1 hcv2 hcvBar s hρ1⟩
+    · exact ⟨_, isESSAS_zero_of_hm_pos hlam hr hd hbd hν hde hcv2 hcvBar s hρ1 hm0⟩
+  · rintro ⟨β, hβ, x, hx⟩
+    exact exists_vaccinating_of_isESSAS hlam hr hd hbd hν hde hcv1 hcv2 hcvBar hs hs0 hρ1 hm0
+      hβ hx
+  · rintro ⟨β, hβ, x, hx, hx0, hx1, hq1, hβs, hμρ, hh⟩
+    exact ⟨β, hβ.le, x, isESSAS_of_vaccinating hlam hr hd hbd hν hde hcv2 hcvBar hs hx hx0 hx1
+      hq1 hβs ((thetaE_pos_iff hρ hμ).2 hμρ) hh⟩
+  · intro β _ x hx
+    obtain ⟨hq1, hx0, hx1, hθE, -⟩ :=
+      vaccinating_of_isESSAS hlam hr hd hbd hν hde hcv1 hcv2 hcvBar hs0 hρ1 hm0 hx
+    exact ⟨hq1, hx0, hx1, hθE⟩
 
 end Domains.Biology.Epidemiology.PrematureVaccineESS
