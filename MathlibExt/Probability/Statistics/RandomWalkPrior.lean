@@ -67,7 +67,7 @@ theorem randomWalkPriorDensity_add_const (n : ℕ) (τ c : ℝ) (x : Fin (n + 1)
     randomWalkPriorDensity n τ (fun i => x i + c) = randomWalkPriorDensity n τ x := by
   simp only [randomWalkPriorDensity, add_sub_add_right_eq_sub]
 
--- For `τ ≥ 0` the density is nonnegative.
+/-- For `τ ≥ 0`, the density of the first-order random-walk prior is nonnegative. -/
 theorem randomWalkPriorDensity_nonneg {n : ℕ} {τ : ℝ} (hτ : 0 ≤ τ) (x : Fin (n + 1) → ℝ) :
     0 ≤ randomWalkPriorDensity n τ x :=
   mul_nonneg (rpow_nonneg hτ _) (exp_pos _).le

@@ -195,7 +195,7 @@ def posterior (a b : ℝ) (x : Fin M → ℝ) (g : Fin J → List LineageInterva
 /-! ### Grouping the likelihood by grid cell -/
 
 -- The factor of a part with size `exp γ` as `C(n, 2) ^ δ * exp (-δ γ - C(n, 2) Δ exp (-γ))`.
-lemma pieceFactor_exp (n : ℕ) (δ : Bool) (Δ γ : ℝ) :
+private lemma pieceFactor_exp (n : ℕ) (δ : Bool) (Δ γ : ℝ) :
     pieceFactor n δ Δ (exp γ) = (n.choose 2 : ℝ) ^ δ.toNat *
       exp (-(δ.toNat * γ) - (n.choose 2 : ℝ) * Δ * exp (-γ)) := by
   unfold pieceFactor
@@ -211,7 +211,7 @@ lemma pieceFactor_exp (n : ℕ) (δ : Bool) (Δ γ : ℝ) :
 
 -- Exactly one grid cell holds the end of an interval: the indicators `coalescesIn x I k` sum
 -- to that of `I.coalescence`.
-lemma sum_coalescesIn (x : Fin M → ℝ) (I : LineageInterval) :
+private lemma sum_coalescesIn (x : Fin M → ℝ) (I : LineageInterval) :
     ∑ k, (coalescesIn x I k).toNat = I.coalescence.toNat := by
   unfold coalescesIn
   cases I.coalescence
@@ -224,7 +224,8 @@ lemma sum_coalescesIn (x : Fin M → ℝ) (I : LineageInterval) :
     · simp
 
 -- The likelihood of one interval, grouped by grid cell.
-lemma intervalLikelihood_eq_mul_exp (x : Fin M → ℝ) (γ : Fin (M + 1) → ℝ) (I : LineageInterval) :
+private lemma intervalLikelihood_eq_mul_exp (x : Fin M → ℝ) (γ : Fin (M + 1) → ℝ)
+    (I : LineageInterval) :
     intervalLikelihood x γ I =
       (if I.coalescence then (I.lineages.choose 2 : ℝ) else 1) *
         exp (∑ k, (-((coalescesIn x I k).toNat * γ k) -
@@ -295,7 +296,7 @@ theorem likelihood_eq_coalConstant_mul_exp (x : Fin M → ℝ) (g : Fin J → Li
   simp only [countP_eq_sum]
 
 
--- The exposures are nonnegative.
+/-- **The exposures are nonnegative**: `0 ≤ exposure x g k` for every grid cell `k`. -/
 lemma exposure_nonneg (x : Fin M → ℝ) (g : Fin J → List LineageInterval) (k : Fin (M + 1)) :
     0 ≤ exposure x g k := by
   unfold exposure
@@ -303,15 +304,15 @@ lemma exposure_nonneg (x : Fin M → ℝ) (g : Fin J → List LineageInterval) (
   obtain ⟨I, -, rfl⟩ := List.mem_map.mp hy
   exact mul_nonneg (Nat.cast_nonneg _) measureReal_nonneg
 
--- The constant factor is nonnegative.
+/-- The constant factor `coalConstant g` of the likelihood is nonnegative. -/
 lemma coalConstant_nonneg (g : Fin J → List LineageInterval) : 0 ≤ coalConstant g := by
   unfold coalConstant
   refine prod_nonneg fun j _ => List.prod_nonneg fun y hy => ?_
   obtain ⟨I, -, rfl⟩ := List.mem_map.mp hy
   split_ifs <;> positivity
 
--- The constant factor is positive when every interval ending in a coalescence has at least two
--- lineages.
+/-- The constant factor `coalConstant g` of the likelihood is positive when every interval that
+ends in a coalescence has at least two lineages. -/
 lemma coalConstant_pos {g : Fin J → List LineageInterval}
     (hg : ∀ j, ∀ I ∈ g j, I.coalescence = true → 2 ≤ I.lineages) : 0 < coalConstant g := by
   unfold coalConstant
@@ -321,14 +322,15 @@ lemma coalConstant_pos {g : Fin J → List LineageInterval}
   · exact_mod_cast Nat.choose_pos (hg j I hI h)
   · exact one_pos
 
--- For a positive shape and rate, the posterior is nonnegative: for `τ < 0` its gamma factor is
--- `0`, and for `τ ≥ 0` each factor is nonnegative.
+/-- **The skygrid posterior is nonnegative** for a positive shape `a` and rate `b`:
+`0 ≤ posterior a b x g γ τ` for every precision `τ`. -/
 lemma posterior_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : Fin M → ℝ)
     (g : Fin J → List LineageInterval) (γ : Fin (M + 1) → ℝ) (τ : ℝ) :
     0 ≤ posterior a b x g γ τ := by
   have hlik : 0 ≤ likelihood x g γ := by
     rw [likelihood_eq_coalConstant_mul_exp]
     exact mul_nonneg (coalConstant_nonneg g) (exp_pos _).le
+  -- For `τ ≥ 0` each factor is nonnegative; for `τ < 0` the gamma factor is `0`.
   rcases le_or_gt 0 τ with hτ | hτ
   · exact mul_nonneg (mul_nonneg hlik (randomWalkPriorDensity_nonneg hτ γ))
       (gammaPDFReal_nonneg ha hb τ)
@@ -339,7 +341,7 @@ lemma posterior_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : Fin M → ℝ)
 
 -- Moving one log size: the log-likelihood as an affine function of `t` plus
 -- `-(c_k t) - β_k exp (-t)`, when the constant factor is nonzero.
-lemma log_likelihood_update (x : Fin M → ℝ) (g : Fin J → List LineageInterval)
+private lemma log_likelihood_update (x : Fin M → ℝ) (g : Fin J → List LineageInterval)
     (γ : Fin (M + 1) → ℝ) (k : Fin (M + 1)) (hC : coalConstant g ≠ 0) (t : ℝ) :
     log (likelihood x g (Function.update γ k t)) =
       (log (coalConstant g) + ∑ k' ∈ univ.erase k,
@@ -381,8 +383,9 @@ theorem concaveOn_log_likelihood_update (x : Fin M → ℝ) (g : Fin J → List 
   · simp only [log_likelihood_update x g γ k hC]
     exact concaveOn_add_neg_mul_sub_mul_exp_neg _ _ _ (exposure_nonneg x g k)
 
--- The log-likelihood as `log (coalConstant g) + ∑_k (-(c_k γ_k) - β_k exp (-γ_k))`, when the
--- constant factor is nonzero.
+/-- **The skygrid log-likelihood, grouped by grid cell**: if `coalConstant g ≠ 0`, then
+`log (likelihood x g γ) = log (coalConstant g) + ∑_k (-(c_k γ_k) - β_k exp (-γ_k))`, where
+`c_k = coalCount x g k` and `β_k = exposure x g k`. -/
 lemma log_likelihood_eq_add_sum (x : Fin M → ℝ) (g : Fin J → List LineageInterval)
     (γ : Fin (M + 1) → ℝ) (hC : coalConstant g ≠ 0) :
     log (likelihood x g γ) = log (coalConstant g) +
@@ -462,7 +465,7 @@ theorem deriv_deriv_log_likelihood_update (x : Fin M → ℝ) {g : Fin J → Lis
 
 -- If the grid points `x i` with `i < k` are below `t` and those with `i ≥ k` are at least `t`,
 -- then `t` lies in the cell `k`, whatever the order of the grid points.
-lemma cell_eq_of_forall {x : Fin M → ℝ} {t : ℝ} {k : Fin (M + 1)}
+private lemma cell_eq_of_forall {x : Fin M → ℝ} {t : ℝ} {k : Fin (M + 1)}
     (h1 : ∀ i : Fin M, (i : ℕ) < k → x i < t) (h2 : ∀ i : Fin M, (k : ℕ) ≤ i → t ≤ x i) :
     cell x t = k := by
   have hset : (univ.filter fun i => x i < t) = univ.filter fun i : Fin M => (i : ℕ) < k := by
@@ -480,7 +483,7 @@ lemma cell_eq_of_forall {x : Fin M → ℝ} {t : ℝ} {k : Fin (M + 1)}
 
 -- For a nondecreasing grid, the cell `k` is where the grid points `x i` with `i < k` are below
 -- `t` and those with `i ≥ k` are at least `t`.
-lemma cell_eq_iff_forall {x : Fin M → ℝ} (hx : Monotone x) {t : ℝ} {k : Fin (M + 1)} :
+private lemma cell_eq_iff_forall {x : Fin M → ℝ} (hx : Monotone x) {t : ℝ} {k : Fin (M + 1)} :
     cell x t = k ↔
       (∀ i : Fin M, (i : ℕ) < k → x i < t) ∧ ∀ i : Fin M, (k : ℕ) ≤ i → t ≤ x i := by
   refine ⟨fun h => ?_, fun h => cell_eq_of_forall h.1 h.2⟩
@@ -530,7 +533,7 @@ theorem cell_eq_iff {x : Fin M → ℝ} (hx : Monotone x) {t : ℝ} {k : Fin (M 
     have hk : (k : ℕ) < M := lt_of_le_of_lt hi i.isLt
     exact (h.2 ⟨k, hk⟩ rfl).trans (hx (Fin.le_iff_val_le_val.mpr hi))
 
--- The grid cell is a measurable function of the time.
+/-- The grid cell `cell x t` is a measurable function of the time `t`. -/
 lemma measurable_cell (x : Fin M → ℝ) : Measurable (cell x) := by
   refine measurable_to_countable' fun k => ?_
   have hset : cell x ⁻¹' {k} =
@@ -543,7 +546,8 @@ lemma measurable_cell (x : Fin M → ℝ) : Measurable (cell x) := by
   exact (Finset.measurable_sum _ fun i _ =>
     Measurable.ite measurableSet_Ioi measurable_const measurable_const) (measurableSet_singleton _)
 
--- The parts of an interval in the grid cells add up to the whole interval.
+/-- **The parts of an interval add up to it**: for any grid, the lengths of the parts of the
+interval `I` in the grid cells sum to `max (I.stop - I.start) 0`. -/
 lemma sum_cellLength (x : Fin M → ℝ) (I : LineageInterval) :
     ∑ k, cellLength x I k = max (I.stop - I.start) 0 := by
   unfold cellLength
