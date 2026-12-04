@@ -11,6 +11,9 @@ module
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -148,7 +151,7 @@ example (α h : ℝ) :
   sweepGreen_eq_conditionalGreen α h ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩
 
 /-- Without selection the mean conditioned fixation time from `0` is `2`. -/
-example (h : ℝ) : sweepMeanTime 0 h = 2 := by
+theorem sweepMeanTime_neutral (h : ℝ) : sweepMeanTime 0 h = 2 := by
   have hne : ∀ᵐ ξ ∂(volume : Measure ℝ), ξ ≠ 1 := by
     rw [ae_iff]
     simp
@@ -437,5 +440,371 @@ example : catalanConstant ≠ 1 := by
   norm_num at h
   intro h1
   linarith
+
+/-! ### Discriminating bounds -/
+
+/-- Negative example: the neutral mean conditioned fixation time is not `1`. -/
+example : sweepMeanTime 0 (1 / 2) ≠ 1 := by
+  rw [sweepMeanTime_neutral]
+  norm_num
+
+/-- Without selection, for `ξ ∈ (0, 1)` and `η ∈ [0, ξ]`,
+`G*(ξ, η) = 2 (1 - ξ) η / ((1 - η) ξ)`. -/
+theorem sweepGreen_neutral_upper (h : ℝ) {ξ η : ℝ} (hξ : ξ ∈ Ioo (0 : ℝ) 1)
+    (hη : η ∈ Icc 0 ξ) : sweepGreen 0 h ξ η = 2 * (1 - ξ) * η / ((1 - η) * ξ) := by
+  have hξ0 : ξ ≠ 0 := hξ.1.ne'
+  have hξ1 : 1 - ξ ≠ 0 := (sub_pos.2 hξ.2).ne'
+  rcases eq_or_lt_of_le hη.2 with he | hlt
+  · rw [he]
+    simp only [sweepGreen, le_rfl, ↓reduceIte, sweepScale_neutral, sweepScaleDensity]
+    simp only [mul_zero, zero_mul, add_zero, neg_zero, exp_zero, mul_one, one_mul]
+    field_simp
+  · have hn : ¬ ξ ≤ η := not_le.2 hlt
+    simp only [sweepGreen, hn, ↓reduceIte, sweepScale_neutral, sweepScaleDensity]
+    simp only [mul_zero, zero_mul, add_zero, neg_zero, exp_zero, mul_one, one_mul]
+    rcases eq_or_lt_of_le hη.1 with h0 | hpos
+    · rw [← h0]
+      simp
+    · have hη1 : 1 - η ≠ 0 := (sub_pos.2 (hlt.trans hξ.2)).ne'
+      field_simp
+
+/-- Without selection, for `ξ ∈ (0, 1)`, the inner variance integral is
+`4 (1 - ξ) / ξ · ∫₀^ξ η / (1 - η) dη`. -/
+theorem neutral_inner_eq (h : ℝ) {ξ : ℝ} (hξ : ξ ∈ Ioo (0 : ℝ) 1) :
+    ∫ η in (0 : ℝ)..ξ, sweepGreen 0 h 0 ξ * sweepGreen 0 h ξ η =
+      4 * (1 - ξ) / ξ * ∫ η in (0 : ℝ)..ξ, η / (1 - η) := by
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun η hη => ?_
+  rw [uIcc_of_le hξ.1.le] at hη
+  have hξ0 : ξ ≠ 0 := hξ.1.ne'
+  have hη1 : 1 - η ≠ 0 := (sub_pos.2 (lt_of_le_of_lt hη.2 hξ.2)).ne'
+  rw [sweepGreen_neutral_lower h hξ, sweepGreen_neutral_upper h hξ hη]
+  field_simp
+  ring
+
+/-- Without selection, for `ξ ∈ [0, 1]`, the inner variance integral lies in
+`[2 (1 - ξ) ξ, 2 ξ]`. -/
+theorem neutral_inner_bounds (h : ℝ) {ξ : ℝ} (hξ : ξ ∈ Icc (0 : ℝ) 1) :
+    2 * (1 - ξ) * ξ ≤ ∫ η in (0 : ℝ)..ξ, sweepGreen 0 h 0 ξ * sweepGreen 0 h ξ η ∧
+      ∫ η in (0 : ℝ)..ξ, sweepGreen 0 h 0 ξ * sweepGreen 0 h ξ η ≤ 2 * ξ := by
+  rcases eq_or_lt_of_le hξ.1 with h0 | hpos
+  · rw [← h0]
+    simp
+  rcases eq_or_lt_of_le hξ.2 with h1 | hlt
+  · rw [h1]
+    have hg : sweepGreen 0 h 0 1 = 0 := by simp [sweepGreen]
+    simp [hg]
+  have hξ' : ξ ∈ Ioo (0 : ℝ) 1 := ⟨hpos, hlt⟩
+  rw [neutral_inner_eq h hξ']
+  have hc : ContinuousOn (fun η : ℝ => η / (1 - η)) (uIcc 0 ξ) := by
+    rw [uIcc_of_le hpos.le]
+    exact continuousOn_id.div (continuousOn_const.sub continuousOn_id) fun η hη =>
+      (sub_pos.2 (lt_of_le_of_lt hη.2 hlt)).ne'
+  have hi : IntervalIntegrable (fun η : ℝ => η / (1 - η)) volume 0 ξ := hc.intervalIntegrable
+  have hlo : ∫ η in (0 : ℝ)..ξ, η ≤ ∫ η in (0 : ℝ)..ξ, η / (1 - η) :=
+    intervalIntegral.integral_mono_on hpos.le (continuous_id.intervalIntegrable 0 ξ) hi
+      fun η hη => by
+        have h1η : 0 < 1 - η := sub_pos.2 (lt_of_le_of_lt hη.2 hlt)
+        rw [le_div_iff₀ h1η]
+        nlinarith [hη.1]
+  have hup : ∫ η in (0 : ℝ)..ξ, η / (1 - η) ≤ ∫ η in (0 : ℝ)..ξ, η / (1 - ξ) :=
+    intervalIntegral.integral_mono_on hpos.le hi
+      ((continuous_id.div_const _).intervalIntegrable 0 ξ) fun η hη =>
+        div_le_div_of_nonneg_left hη.1 (sub_pos.2 hlt) (by linarith [hη.2])
+  rw [integral_id] at hlo
+  rw [intervalIntegral.integral_div, integral_id] at hup
+  have h1ξ : 0 < 1 - ξ := sub_pos.2 hlt
+  have hk : 0 ≤ 4 * (1 - ξ) / ξ := by positivity
+  constructor
+  · calc 2 * (1 - ξ) * ξ = 4 * (1 - ξ) / ξ * ((ξ ^ 2 - 0 ^ 2) / 2) := by field_simp; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hlo hk
+  · calc _ ≤ 4 * (1 - ξ) / ξ * ((ξ ^ 2 - 0 ^ 2) / 2 / (1 - ξ)) :=
+          mul_le_mul_of_nonneg_left hup hk
+      _ = 2 * ξ := by field_simp; ring
+
+/-- Without selection the inner variance integral is continuous on `(0, 1)`. -/
+theorem continuousOn_neutral_inner (h : ℝ) :
+    ContinuousOn (fun ξ => ∫ η in (0 : ℝ)..ξ, sweepGreen 0 h 0 ξ * sweepGreen 0 h ξ η)
+      (Ioo 0 1) := by
+  have hc : ContinuousOn (fun η : ℝ => η / (1 - η)) (Iio 1) :=
+    continuousOn_id.div (continuousOn_const.sub continuousOn_id) fun η hη =>
+      (sub_pos.2 (mem_Iio.1 hη)).ne'
+  have hI : ContinuousOn (fun ξ : ℝ => ∫ η in (0 : ℝ)..ξ, η / (1 - η)) (Ioo 0 1) := by
+    intro ξ hξ
+    have hint : IntervalIntegrable (fun η : ℝ => η / (1 - η)) volume 0 ξ := by
+      refine ContinuousOn.intervalIntegrable (hc.mono ?_)
+      rw [uIcc_of_le hξ.1.le]
+      exact fun η hη => lt_of_le_of_lt hη.2 hξ.2
+    have hd := intervalIntegral.integral_hasDerivAt_right hint
+      (ContinuousOn.stronglyMeasurableAtFilter isOpen_Iio hc ξ hξ.2)
+      (hc.continuousAt (Iio_mem_nhds hξ.2))
+    exact hd.continuousAt.continuousWithinAt
+  have hF : ContinuousOn (fun ξ : ℝ => 4 * (1 - ξ) / ξ * ∫ η in (0 : ℝ)..ξ, η / (1 - η))
+      (Ioo 0 1) :=
+    ((continuousOn_const.mul (continuousOn_const.sub continuousOn_id)).div continuousOn_id
+      fun ξ (hξ : ξ ∈ Ioo (0 : ℝ) 1) => hξ.1.ne').mul hI
+  exact hF.congr fun ξ hξ => neutral_inner_eq h hξ
+
+/-- Without selection `2 / 3 ≤ sweepTimeVariance 0 h ≤ 2`. -/
+example (h : ℝ) : 2 / 3 ≤ sweepTimeVariance 0 h ∧ sweepTimeVariance 0 h ≤ 2 := by
+  have hb := fun ξ (hξ : ξ ∈ Icc (0 : ℝ) 1) => neutral_inner_bounds h hξ
+  have hFi : IntervalIntegrable
+      (fun ξ => ∫ η in (0 : ℝ)..ξ, sweepGreen 0 h 0 ξ * sweepGreen 0 h ξ η) volume 0 1 := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one,
+      integrableOn_Ioc_iff_integrableOn_Ioo]
+    refine Integrable.mono'
+      ((continuous_const (y := (2 : ℝ))).integrableOn_Icc.mono_set Ioo_subset_Icc_self)
+      ((continuousOn_neutral_inner h).aestronglyMeasurable measurableSet_Ioo) ?_
+    refine (ae_restrict_iff' measurableSet_Ioo).2 (ae_of_all _ fun ξ hξ => ?_)
+    obtain ⟨h1, h2⟩ := hb ξ (Ioo_subset_Icc_self hξ)
+    have h3 : 0 ≤ 2 * (1 - ξ) * ξ := by nlinarith [hξ.1, hξ.2]
+    rw [Real.norm_eq_abs, abs_of_nonneg (h3.trans h1)]
+    linarith [hξ.2]
+  have hlo : ∫ ξ in (0 : ℝ)..1, 2 * (1 - ξ) * ξ ≤
+      ∫ ξ in (0 : ℝ)..1, ∫ η in (0 : ℝ)..ξ, sweepGreen 0 h 0 ξ * sweepGreen 0 h ξ η :=
+    intervalIntegral.integral_mono_on zero_le_one
+      ((by fun_prop : Continuous fun ξ : ℝ => 2 * (1 - ξ) * ξ).intervalIntegrable 0 1) hFi
+      fun ξ hξ => (hb ξ hξ).1
+  have hup : ∫ ξ in (0 : ℝ)..1, ∫ η in (0 : ℝ)..ξ, sweepGreen 0 h 0 ξ * sweepGreen 0 h ξ η ≤
+      ∫ ξ in (0 : ℝ)..1, 2 * ξ :=
+    intervalIntegral.integral_mono_on zero_le_one hFi
+      ((by fun_prop : Continuous fun ξ : ℝ => 2 * ξ).intervalIntegrable 0 1)
+      fun ξ hξ => (hb ξ hξ).2
+  have v1 : ∫ ξ in (0 : ℝ)..1, 2 * (1 - ξ) * ξ = 1 / 3 := by
+    have hd : ∀ x ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun x : ℝ => x ^ 2 - 2 / 3 * x ^ 3)
+        (2 * (1 - x) * x) x := by
+      intro x _
+      have := (hasDerivAt_pow 2 x).sub ((hasDerivAt_pow 3 x).const_mul (2 / 3))
+      convert this using 1
+      push_cast
+      ring
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+      ((by fun_prop : Continuous fun ξ : ℝ => 2 * (1 - ξ) * ξ).intervalIntegrable 0 1)]
+    norm_num
+  have v2 : ∫ ξ in (0 : ℝ)..1, 2 * ξ = 1 := by
+    rw [intervalIntegral.integral_const_mul, integral_id]
+    norm_num
+  rw [v1] at hlo
+  rw [v2] at hup
+  simp only [sweepTimeVariance]
+  constructor <;> linarith
+
+/-- The Gaussian `exp (-η²)` is integrable on every set. -/
+theorem integrableOn_gauss (s : Set ℝ) : IntegrableOn (fun η : ℝ => exp (-η ^ 2)) s := by
+  have := integrable_exp_neg_mul_sq (b := 1) one_pos
+  simp only [neg_mul, one_mul] at this
+  exact this.integrableOn
+
+/-- For `ξ ≥ 0` the Gaussian tail is `√π / 2 - S^Y(ξ)`. -/
+theorem gaussTail_eq {ξ : ℝ} (hξ : 0 ≤ ξ) :
+    ∫ η in Ioi ξ, exp (-η ^ 2) = √π / 2 - explosionScale ξ := by
+  have hdis : Disjoint (Ioc 0 ξ) (Ioi ξ) :=
+    disjoint_left.2 fun x hx1 hx2 => absurd hx1.2 (not_le.2 hx2)
+  have hu := setIntegral_union hdis measurableSet_Ioi (integrableOn_gauss _) (integrableOn_gauss _)
+  rw [Ioc_union_Ioi_eq_Ioi hξ] at hu
+  have hval : ∫ η in Ioi (0 : ℝ), exp (-η ^ 2) = √π / 2 := by
+    have := integral_gaussian_Ioi 1
+    simpa using this
+  rw [explosionScale, intervalIntegral.integral_of_le hξ]
+  linarith
+
+/-- For `ξ ≥ 0`, `0 ≤ S^Y(ξ) ≤ ξ` and `S^Y(ξ) ≤ √π / 2`. -/
+theorem explosionScale_bounds {ξ : ℝ} (hξ : 0 ≤ ξ) :
+    0 ≤ explosionScale ξ ∧ explosionScale ξ ≤ ξ ∧ explosionScale ξ ≤ √π / 2 := by
+  refine ⟨intervalIntegral.integral_nonneg hξ fun _ _ => (exp_pos _).le, ?_, ?_⟩
+  · have := intervalIntegral.integral_mono_on hξ
+      ((by fun_prop : Continuous fun η : ℝ => exp (-η ^ 2)).intervalIntegrable 0 ξ)
+      (intervalIntegrable_const (μ := volume) (c := (1 : ℝ))) fun η _ => by
+        rw [exp_le_one_iff]
+        nlinarith [sq_nonneg η]
+    simpa [explosionScale] using this
+  · have h1 := gaussTail_eq hξ
+    have h2 : 0 ≤ ∫ η in Ioi ξ, exp (-η ^ 2) :=
+      setIntegral_nonneg measurableSet_Ioi fun _ _ => (exp_pos _).le
+    linarith
+
+/-- For `ξ > 0` the Gaussian tail is at most `exp (-ξ²) / (2 ξ)`. -/
+theorem gaussTail_le {ξ : ℝ} (hξ : 0 < ξ) :
+    ∫ η in Ioi ξ, exp (-η ^ 2) ≤ exp (-ξ ^ 2) / (2 * ξ) := by
+  have hd : ∀ x ∈ Ici ξ, HasDerivAt (fun η : ℝ => -exp (-η ^ 2) / 2) (x * exp (-x ^ 2)) x := by
+    intro x _
+    have h2 : HasDerivAt (fun η : ℝ => η ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
+    have := ((h2.fun_neg).exp.fun_neg).div_const 2
+    convert this using 1
+    ring
+  have hlim : Tendsto (fun η : ℝ => -exp (-η ^ 2) / 2) atTop (𝓝 0) := by
+    have h0 : Tendsto (fun η : ℝ => exp (-η ^ 2)) atTop (𝓝 0) :=
+      tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_pow_atTop two_ne_zero)
+    simpa using (h0.neg).div_const 2
+  have hint := integrableOn_Ioi_deriv_of_nonneg' hd
+    (fun x hx => mul_nonneg (hξ.le.trans (le_of_lt hx)) (exp_pos _).le) hlim
+  have hval := integral_Ioi_of_hasDerivAt_of_tendsto' hd hint hlim
+  have hmono : ∫ η in Ioi ξ, exp (-η ^ 2) ≤ ∫ η in Ioi ξ, 1 / ξ * (η * exp (-η ^ 2)) := by
+    refine setIntegral_mono_on (integrableOn_gauss _) (hint.const_mul _) measurableSet_Ioi
+      fun η hη => ?_
+    have h1 : 1 ≤ 1 / ξ * η := by
+      rw [one_div, inv_mul_eq_div, one_le_div hξ]
+      exact le_of_lt hη
+    calc exp (-η ^ 2) = 1 * exp (-η ^ 2) := (one_mul _).symm
+      _ ≤ 1 / ξ * η * exp (-η ^ 2) := mul_le_mul_of_nonneg_right h1 (exp_pos _).le
+      _ = 1 / ξ * (η * exp (-η ^ 2)) := by ring
+  rw [integral_const_mul, hval] at hmono
+  calc _ ≤ _ := hmono
+    _ = exp (-ξ ^ 2) / (2 * ξ) := by field_simp; ring
+
+/-- For `ξ > 0`, `G^{Y,*}(0, ξ)` written with the Gaussian tail. -/
+theorem explosionGreen_zero_of_pos {ξ : ℝ} (hξ : 0 < ξ) :
+    explosionGreen 0 ξ =
+      4 / √π * ((∫ η in Ioi ξ, exp (-η ^ 2)) * explosionScale ξ) / (ξ * exp (-ξ ^ 2)) := by
+  simp only [explosionGreen, hξ.le, ↓reduceIte]
+
+/-- The Gaussian scale function is continuous. -/
+theorem continuous_explosionScale : Continuous explosionScale := by
+  have hc : Continuous fun η : ℝ => exp (-η ^ 2) := by fun_prop
+  exact continuous_iff_continuousAt.2 fun x =>
+    (hc.integral_hasStrictDerivAt 0 x).hasDerivAt.continuousAt
+
+/-- `G^{Y,*}(0, ·)` is continuous on `(0, ∞)`. -/
+theorem continuousOn_explosionGreen_zero : ContinuousOn (explosionGreen 0) (Ioi 0) := by
+  have hS := continuous_explosionScale
+  have hA : ContinuousOn (fun ξ : ℝ => 4 / √π * ((√π / 2 - explosionScale ξ) * explosionScale ξ) /
+      (ξ * exp (-ξ ^ 2))) (Ioi 0) :=
+    ContinuousOn.div (by fun_prop) (by fun_prop) fun ξ hξ =>
+      mul_ne_zero (ne_of_gt (mem_Ioi.1 hξ)) (exp_pos _).ne'
+  refine hA.congr fun ξ hξ => ?_
+  rw [explosionGreen_zero_of_pos (mem_Ioi.1 hξ), gaussTail_eq (le_of_lt (mem_Ioi.1 hξ))]
+
+/-- `G^{Y,*}(0, ξ) ≥ 0` for `ξ > 0`. -/
+theorem explosionGreen_zero_nonneg {ξ : ℝ} (hξ : 0 < ξ) : 0 ≤ explosionGreen 0 ξ := by
+  have hT : 0 ≤ ∫ η in Ioi ξ, exp (-η ^ 2) :=
+    setIntegral_nonneg measurableSet_Ioi fun _ _ => (exp_pos _).le
+  rw [explosionGreen_zero_of_pos hξ]
+  exact div_nonneg (mul_nonneg (by positivity) (mul_nonneg hT (explosionScale_bounds hξ.le).1))
+    (mul_pos hξ (exp_pos _)).le
+
+/-- `0 < meanExplosionTime ≤ 4`. -/
+example : 0 < meanExplosionTime ∧ meanExplosionTime ≤ 4 := by
+  have hcont := continuousOn_explosionGreen_zero
+  have hsq : 1 < √π := by
+    rw [Real.lt_sqrt zero_le_one]
+    linarith [Real.two_le_pi]
+  have hb1 : ∀ ξ ∈ Ioc (0 : ℝ) (1 / 2), explosionGreen 0 ξ ≤ 4 := by
+    intro ξ hξ
+    obtain ⟨h0, h1, h2⟩ := explosionScale_bounds hξ.1.le
+    have hE : 3 / 4 ≤ exp (-ξ ^ 2) := by
+      have := add_one_le_exp (-ξ ^ 2)
+      nlinarith [hξ.1, hξ.2]
+    have hp : 0 < √π := by positivity
+    rw [explosionGreen_zero_of_pos hξ.1, gaussTail_eq hξ.1.le,
+      div_le_iff₀ (mul_pos hξ.1 (exp_pos _))]
+    have hk : (√π / 2 - explosionScale ξ) * explosionScale ξ ≤ √π / 2 * ξ := by nlinarith
+    calc 4 / √π * ((√π / 2 - explosionScale ξ) * explosionScale ξ) ≤ 4 / √π * (√π / 2 * ξ) :=
+          mul_le_mul_of_nonneg_left hk (by positivity)
+      _ = 2 * ξ := by field_simp; ring
+      _ ≤ 4 * (ξ * exp (-ξ ^ 2)) := by nlinarith [hξ.1]
+  have hb2 : ∀ ξ ∈ Ioi (1 / 2 : ℝ), explosionGreen 0 ξ ≤ ξ ^ (-2 : ℝ) := by
+    intro ξ hξ
+    have hξ0 : 0 < ξ := lt_trans (by norm_num) (mem_Ioi.1 hξ)
+    obtain ⟨h0, -, h2⟩ := explosionScale_bounds hξ0.le
+    have hT := gaussTail_le hξ0
+    rw [explosionGreen_zero_of_pos hξ0, Real.rpow_neg hξ0.le, Real.rpow_two,
+      div_le_iff₀ (mul_pos hξ0 (exp_pos _))]
+    have hk : (∫ η in Ioi ξ, exp (-η ^ 2)) * explosionScale ξ ≤
+        exp (-ξ ^ 2) / (2 * ξ) * (√π / 2) :=
+      mul_le_mul hT h2 h0 (div_nonneg (exp_pos _).le (by linarith))
+    calc 4 / √π * ((∫ η in Ioi ξ, exp (-η ^ 2)) * explosionScale ξ) ≤
+          4 / √π * (exp (-ξ ^ 2) / (2 * ξ) * (√π / 2)) :=
+          mul_le_mul_of_nonneg_left hk (by positivity)
+      _ = (ξ ^ 2)⁻¹ * (ξ * exp (-ξ ^ 2)) := by field_simp; ring
+  have hm1 : AEStronglyMeasurable (explosionGreen 0) (volume.restrict (Ioc 0 (1 / 2))) :=
+    (hcont.mono Ioc_subset_Ioi_self).aestronglyMeasurable measurableSet_Ioc
+  have hm2 : AEStronglyMeasurable (explosionGreen 0) (volume.restrict (Ioi (1 / 2))) :=
+    (hcont.mono (Ioi_subset_Ioi (by norm_num))).aestronglyMeasurable measurableSet_Ioi
+  have hc4 : IntegrableOn (fun _ : ℝ => (4 : ℝ)) (Ioc 0 (1 / 2)) :=
+    (continuous_const (y := (4 : ℝ))).integrableOn_Icc.mono_set Ioc_subset_Icc_self
+  have hr : IntegrableOn (fun ξ : ℝ => ξ ^ (-2 : ℝ)) (Ioi (1 / 2)) :=
+    integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)
+  have hi1 : IntegrableOn (explosionGreen 0) (Ioc 0 (1 / 2)) := by
+    refine Integrable.mono' hc4 hm1 ((ae_restrict_iff' measurableSet_Ioc).2
+      (ae_of_all _ fun ξ hξ => ?_))
+    rw [Real.norm_eq_abs, abs_of_nonneg (explosionGreen_zero_nonneg hξ.1)]
+    exact hb1 ξ hξ
+  have hi2 : IntegrableOn (explosionGreen 0) (Ioi (1 / 2)) := by
+    refine Integrable.mono' hr hm2 ((ae_restrict_iff' measurableSet_Ioi).2
+      (ae_of_all _ fun ξ hξ => ?_))
+    rw [Real.norm_eq_abs,
+      abs_of_nonneg (explosionGreen_zero_nonneg (lt_trans (by norm_num) (mem_Ioi.1 hξ)))]
+    exact hb2 ξ hξ
+  have hdis : Disjoint (Ioc (0 : ℝ) (1 / 2)) (Ioi (1 / 2)) :=
+    disjoint_left.2 fun x hx1 hx2 => absurd hx1.2 (not_le.2 hx2)
+  have hsplit : meanExplosionTime =
+      (∫ ξ in Ioc 0 (1 / 2), explosionGreen 0 ξ) + ∫ ξ in Ioi (1 / 2), explosionGreen 0 ξ := by
+    rw [meanExplosionTime, ← Ioc_union_Ioi_eq_Ioi (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+    exact setIntegral_union hdis measurableSet_Ioi hi1 hi2
+  have hI1 : ∫ ξ in Ioc 0 (1 / 2), explosionGreen 0 ξ ≤ 2 := by
+    have := setIntegral_mono_on hi1 hc4 measurableSet_Ioc hb1
+    have h4 : ∫ _ in Ioc (0 : ℝ) (1 / 2), (4 : ℝ) = 2 := by
+      rw [← intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1 / 2),
+        intervalIntegral.integral_const, smul_eq_mul]
+      norm_num
+    linarith
+  have hI2 : ∫ ξ in Ioi (1 / 2), explosionGreen 0 ξ ≤ 2 := by
+    have := setIntegral_mono_on hi2 hr measurableSet_Ioi hb2
+    rw [integral_Ioi_rpow_of_lt (by norm_num) (by norm_num)] at this
+    norm_num [Real.rpow_neg_one] at this
+    linarith
+  have hI1pos : 0 < ∫ ξ in Ioc 0 (1 / 2), explosionGreen 0 ξ := by
+    rw [← intervalIntegral.integral_of_le (by norm_num)]
+    refine intervalIntegral.intervalIntegral_pos_of_pos_on
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num)).2 hi1)
+      (fun ξ hξ => ?_) (by norm_num)
+    obtain ⟨_, h1, _⟩ := explosionScale_bounds hξ.1.le
+    have hS : 0 < explosionScale ξ :=
+      intervalIntegral.intervalIntegral_pos_of_pos_on
+        ((by fun_prop : Continuous fun η : ℝ => exp (-η ^ 2)).intervalIntegrable _ _)
+        (fun _ _ => exp_pos _) hξ.1
+    have hT : 0 < √π / 2 - explosionScale ξ := by linarith [hξ.2]
+    rw [explosionGreen_zero_of_pos hξ.1, gaussTail_eq hξ.1.le]
+    exact div_pos (mul_pos (by positivity) (mul_pos hT hS)) (mul_pos hξ.1 (exp_pos _))
+  have hI2nn : 0 ≤ ∫ ξ in Ioi (1 / 2), explosionGreen 0 ξ :=
+    setIntegral_nonneg measurableSet_Ioi fun ξ hξ =>
+      explosionGreen_zero_nonneg (lt_trans (by norm_num) (mem_Ioi.1 hξ))
+  rw [hsplit]
+  constructor <;> linarith
+
+/-- Negative example: `S^Y(1) < 1`. -/
+example : explosionScale 1 < 1 := by
+  have h := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
+    (f := fun ξ : ℝ => exp (-ξ ^ 2)) (g := fun _ => (1 : ℝ)) zero_lt_one
+    (by fun_prop) continuousOn_const
+    (fun ξ _ => by
+      show exp (-ξ ^ 2) ≤ 1
+      rw [exp_le_one_iff]
+      nlinarith [sq_nonneg ξ])
+    ⟨1, ⟨zero_le_one, le_rfl⟩, by
+      show exp (-(1 : ℝ) ^ 2) < 1
+      rw [← exp_zero]
+      exact exp_lt_exp.2 (by norm_num)⟩
+  simpa [explosionScale] using h
+
+/-- `0 < G^{Y,*}(0, 1)`. -/
+example : 0 < explosionGreen 0 1 := by
+  have hT : 0 < ∫ η in Ioi (1 : ℝ), exp (-η ^ 2) := by
+    have hpos : 0 < ∫ η in (1 : ℝ)..2, exp (-η ^ 2) :=
+      intervalIntegral.intervalIntegral_pos_of_pos_on
+        ((by fun_prop : Continuous fun η : ℝ => exp (-η ^ 2)).intervalIntegrable _ _)
+        (fun _ _ => exp_pos _) one_lt_two
+    rw [intervalIntegral.integral_of_le one_le_two] at hpos
+    have hmono : ∫ η in Ioc (1 : ℝ) 2, exp (-η ^ 2) ≤ ∫ η in Ioi (1 : ℝ), exp (-η ^ 2) :=
+      setIntegral_mono_set (integrableOn_gauss _)
+        ((ae_restrict_iff' measurableSet_Ioi).2 (ae_of_all _ fun _ _ => (exp_pos _).le))
+        (ae_of_all _ Ioc_subset_Ioi_self)
+    linarith
+  have hS : 0 < explosionScale 1 :=
+    intervalIntegral.intervalIntegral_pos_of_pos_on
+      ((by fun_prop : Continuous fun η : ℝ => exp (-η ^ 2)).intervalIntegrable _ _)
+      (fun _ _ => exp_pos _) one_pos
+  rw [explosionGreen_zero_of_pos one_pos]
+  exact div_pos (mul_pos (by positivity) (mul_pos hT hS)) (mul_pos one_pos (exp_pos _))
 
 end DomainsTest.Biology.PopulationGenetics.Diffusion.DominanceSweep
