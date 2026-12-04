@@ -22,8 +22,8 @@ recursively isomorphic if and only if they are 1-equivalent. The easy
 direction — a recursive isomorphism gives a 1-equivalence — is proved here:
 a computable bijection translating `P` to `Q` is itself a 1-reduction, and
 its computable inverse (found by unbounded search) is a 1-reduction back.
-The hard direction (the back-and-forth construction) is registered as a
-wanted theorem in `WantedExt/TheoryOfComputation/MyhillBackAndForth.lean`.
+The membership-preserving inverse is found by unbounded search. The converse, without an
+enumerability assumption, is proved in `CSLibExt/Computability/Decidability/MyhillIsomorphism.lean`.
 -/
 
 set_option autoImplicit false

@@ -196,68 +196,6 @@ lemma boundaryGrid_bottom_aligned
   fin_cases i <;>
     simp [boundaryGridBottomShift, boundaryGridBase, horizontalShift]
 
-lemma boundaryGrid_right_aligned
-    (extent : Nat) (baseLeft baseRight baseBottom : Site 2)
-    (hpos : 0 < baseRight 0 + (extent : Int) - baseLeft 0) :
-    baseRight + boundaryGridRightShift extent baseRight baseBottom =
-      boundaryGridBase baseLeft baseBottom +
-        preferenceGridSite
-          (Fin.last (boundaryGridWidth extent baseLeft baseRight),
-            (0 : Fin (0 + 1))) := by
-  have htoNat :
-      ((baseRight 0 + (extent : Int) - baseLeft 0).toNat : Int) =
-        baseRight 0 + (extent : Int) - baseLeft 0 := by
-    exact Int.toNat_of_nonneg (le_of_lt hpos)
-  funext i
-  fin_cases i
-  · simp [boundaryGridRightShift, boundaryGridWidth, boundaryGridBase,
-      preferenceGridSite, horizontalShift, verticalShift, htoNat]
-  · simp [boundaryGridRightShift, boundaryGridWidth, boundaryGridBase,
-      preferenceGridSite, horizontalShift, verticalShift]
-
-lemma boundaryGrid_top_aligned
-    (extent : Nat) (baseLeft baseBottom baseTop : Site 2)
-    (hpos : 0 < baseTop 1 + (extent : Int) - baseBottom 1) :
-    baseTop + boundaryGridTopShift extent baseLeft baseTop =
-      boundaryGridBase baseLeft baseBottom +
-        preferenceGridSite
-          ((0 : Fin (0 + 1)),
-            Fin.last (boundaryGridHeight extent baseBottom baseTop)) := by
-  have htoNat :
-      ((baseTop 1 + (extent : Int) - baseBottom 1).toNat : Int) =
-        baseTop 1 + (extent : Int) - baseBottom 1 := by
-    exact Int.toNat_of_nonneg (le_of_lt hpos)
-  funext i
-  fin_cases i
-  · simp [boundaryGridTopShift, boundaryGridHeight, boundaryGridBase,
-      preferenceGridSite, horizontalShift, verticalShift]
-  · simp [boundaryGridTopShift, boundaryGridHeight, boundaryGridBase,
-      preferenceGridSite, horizontalShift, verticalShift, htoNat]
-
-lemma boundaryGrid_bottom_row_aligned
-    (width height : Nat) (baseLeft baseBottom : Site 2)
-    (i : Fin (width + 1)) :
-    baseBottom + boundaryGridBottomShift baseLeft baseBottom +
-        horizontalShift i.val =
-      boundaryGridBase baseLeft baseBottom + preferenceGridSite
-        (i, (0 : Fin (height + 1))) := by
-  funext k
-  fin_cases k <;>
-    simp [boundaryGridBottomShift, boundaryGridBase, horizontalShift,
-      preferenceGridSite]
-
-lemma boundaryGrid_left_column_aligned
-    (width height : Nat) (baseLeft baseBottom : Site 2)
-    (j : Fin (height + 1)) :
-    baseLeft + boundaryGridLeftShift baseLeft baseBottom +
-        verticalShift j.val =
-      boundaryGridBase baseLeft baseBottom + preferenceGridSite
-        ((0 : Fin (width + 1)), j) := by
-  funext k
-  fin_cases k <;>
-    simp [boundaryGridLeftShift, boundaryGridBase, preferenceGridSite,
-      verticalShift]
-
 lemma boundaryGrid_right_column_aligned
     (extent height : Nat) (baseLeft baseRight baseBottom : Site 2)
     (hpos : 0 < baseRight 0 + (extent : Int) - baseLeft 0)
@@ -292,6 +230,53 @@ lemma boundaryGrid_top_row_aligned
     simp [boundaryGridTopShift, boundaryGridHeight, boundaryGridBase,
       preferenceGridSite, horizontalShift, verticalShift, htoNat]
 
+lemma boundaryGrid_right_aligned
+    (extent : Nat) (baseLeft baseRight baseBottom : Site 2)
+    (hpos : 0 < baseRight 0 + (extent : Int) - baseLeft 0) :
+    baseRight + boundaryGridRightShift extent baseRight baseBottom =
+      boundaryGridBase baseLeft baseBottom +
+        preferenceGridSite
+          (Fin.last (boundaryGridWidth extent baseLeft baseRight),
+            (0 : Fin (0 + 1))) := by
+  simpa [verticalShift, funext_iff] using
+    boundaryGrid_right_column_aligned extent 0 baseLeft baseRight baseBottom
+      hpos 0
+
+lemma boundaryGrid_top_aligned
+    (extent : Nat) (baseLeft baseBottom baseTop : Site 2)
+    (hpos : 0 < baseTop 1 + (extent : Int) - baseBottom 1) :
+    baseTop + boundaryGridTopShift extent baseLeft baseTop =
+      boundaryGridBase baseLeft baseBottom +
+        preferenceGridSite
+          ((0 : Fin (0 + 1)),
+            Fin.last (boundaryGridHeight extent baseBottom baseTop)) := by
+  simpa [horizontalShift, funext_iff] using
+    boundaryGrid_top_row_aligned extent 0 baseLeft baseBottom baseTop hpos 0
+
+lemma boundaryGrid_bottom_row_aligned
+    (width height : Nat) (baseLeft baseBottom : Site 2)
+    (i : Fin (width + 1)) :
+    baseBottom + boundaryGridBottomShift baseLeft baseBottom +
+        horizontalShift i.val =
+      boundaryGridBase baseLeft baseBottom + preferenceGridSite
+        (i, (0 : Fin (height + 1))) := by
+  funext k
+  fin_cases k <;>
+    simp [boundaryGridBottomShift, boundaryGridBase, horizontalShift,
+      preferenceGridSite]
+
+lemma boundaryGrid_left_column_aligned
+    (width height : Nat) (baseLeft baseBottom : Site 2)
+    (j : Fin (height + 1)) :
+    baseLeft + boundaryGridLeftShift baseLeft baseBottom +
+        verticalShift j.val =
+      boundaryGridBase baseLeft baseBottom + preferenceGridSite
+        ((0 : Fin (width + 1)), j) := by
+  funext k
+  fin_cases k <;>
+    simp [boundaryGridLeftShift, boundaryGridBase, preferenceGridSite,
+      verticalShift]
+
 /-! ## C. Transport of side connections to boundary rows and columns -/
 
 lemma PeriodicPlaneEmbedding.rectBottomConnection_boundaryGrid_measureReal_le
@@ -318,17 +303,10 @@ lemma PeriodicPlaneEmbedding.rectBottomConnection_boundaryGrid_measureReal_le
     horizontalShift i.val
   have hz : z 1 = 0 := by
     simp [z, boundaryGridBottomShift, horizontalShift]
-  have himage :
-      P.shift z '' (P.shift baseBottom '' S) =
-        P.shift (boundaryGridBase baseLeft baseBottom +
-          preferenceGridSite (i, (0 : Fin (height + 1)))) '' S := by
-    rw [P.shift_image_shift]
-    apply congrArg (fun w : Site 2 => P.shift w '' S)
-    simpa only [z, add_assoc] using
-      boundaryGrid_bottom_row_aligned width height baseLeft baseBottom i
   have hle := E.rectBottomConnection_tangential_measureReal_le
     mu hTI z hz a b c d a' b' d' (P.shift baseBottom '' S) ha hb hd
-  simpa only [himage] using hle
+  rwa [P.shift_image_shift, ← add_assoc,
+    boundaryGrid_bottom_row_aligned width height baseLeft baseBottom i] at hle
 
 lemma PeriodicPlaneEmbedding.rectLeftConnection_boundaryGrid_measureReal_le
     (E : PeriodicPlaneEmbedding P)
@@ -352,17 +330,10 @@ lemma PeriodicPlaneEmbedding.rectLeftConnection_boundaryGrid_measureReal_le
   let z := boundaryGridLeftShift baseLeft baseBottom + verticalShift j.val
   have hz : z 0 = 0 := by
     simp [z, boundaryGridLeftShift, verticalShift]
-  have himage :
-      P.shift z '' (P.shift baseLeft '' S) =
-        P.shift (boundaryGridBase baseLeft baseBottom +
-          preferenceGridSite ((0 : Fin (width + 1)), j)) '' S := by
-    rw [P.shift_image_shift]
-    apply congrArg (fun w : Site 2 => P.shift w '' S)
-    simpa only [z, add_assoc] using
-      boundaryGrid_left_column_aligned width height baseLeft baseBottom j
   have hle := E.rectLeftConnection_tangential_measureReal_le
     mu hTI z hz a b c d b' c' d' (P.shift baseLeft '' S) hb hc hd
-  simpa only [himage] using hle
+  rwa [P.shift_image_shift, ← add_assoc,
+    boundaryGrid_left_column_aligned width height baseLeft baseBottom j] at hle
 
 lemma PeriodicPlaneEmbedding.rectRightConnection_boundaryGrid_measureReal_le
     (E : PeriodicPlaneEmbedding P)
@@ -391,18 +362,10 @@ lemma PeriodicPlaneEmbedding.rectRightConnection_boundaryGrid_measureReal_le
             verticalShift j.val) 0 : Int)) c' d')) := by
   let z := boundaryGridRightShift extent baseRight baseBottom +
     verticalShift j.val
-  have himage :
-      P.shift z '' (P.shift baseRight '' S) =
-        P.shift (boundaryGridBase baseLeft baseBottom + preferenceGridSite
-          (Fin.last (boundaryGridWidth extent baseLeft baseRight), j)) '' S := by
-    rw [P.shift_image_shift]
-    apply congrArg (fun w : Site 2 => P.shift w '' S)
-    simpa only [z, add_assoc] using
-      boundaryGrid_right_column_aligned extent height baseLeft baseRight
-        baseBottom hpos j
   have htranslate := E.rectRightConnection_translate_measureReal_eq
     mu hTI z a b c d (P.shift baseRight '' S)
-  rw [himage] at htranslate
+  rw [P.shift_image_shift, ← add_assoc, boundaryGrid_right_column_aligned
+    extent height baseLeft baseRight baseBottom hpos j] at htranslate
   rw [← htranslate]
   exact measureReal_mono
     (E.rectRightConnectionEvent_mono_otherBounds
@@ -436,18 +399,10 @@ lemma PeriodicPlaneEmbedding.rectTopConnection_boundaryGrid_measureReal_le
             horizontalShift i.val) 1 : Int)))) := by
   let z := boundaryGridTopShift extent baseLeft baseTop +
     horizontalShift i.val
-  have himage :
-      P.shift z '' (P.shift baseTop '' S) =
-        P.shift (boundaryGridBase baseLeft baseBottom + preferenceGridSite
-          (i, Fin.last (boundaryGridHeight extent baseBottom baseTop))) '' S := by
-    rw [P.shift_image_shift]
-    apply congrArg (fun w : Site 2 => P.shift w '' S)
-    simpa only [z, add_assoc] using
-      boundaryGrid_top_row_aligned extent width baseLeft baseBottom baseTop
-        hpos i
   have htranslate := E.rectTopConnection_translate_measureReal_eq
     mu hTI z a b c d (P.shift baseTop '' S)
-  rw [himage] at htranslate
+  rw [P.shift_image_shift, ← add_assoc, boundaryGrid_top_row_aligned
+    extent width baseLeft baseBottom baseTop hpos i] at htranslate
   rw [← htranslate]
   exact measureReal_mono
     (E.rectTopConnectionEvent_mono_otherBounds
@@ -731,57 +686,11 @@ lemma exists_commonPreferenceExtents_ge
       0 < baseRightDual 0 + (extentX : Int) - baseLeftDual 0 ∧
       0 < baseTop 1 + (extentY : Int) - baseBottom 1 ∧
       0 < baseTopDual 1 + (extentY : Int) - baseBottomDual 1 := by
-  let extentX : Nat :=
-    (baseLeft 0 - baseRight 0).natAbs +
-      (baseLeftDual 0 - baseRightDual 0).natAbs + minimumX + 1
-  let extentY : Nat :=
+  refine ⟨(baseLeft 0 - baseRight 0).natAbs +
+      (baseLeftDual 0 - baseRightDual 0).natAbs + minimumX + 1,
     (baseBottom 1 - baseTop 1).natAbs +
-      (baseBottomDual 1 - baseTopDual 1).natAbs + minimumY + 1
-  have hminimumX : minimumX ≤ extentX := by
-    simp only [extentX]
-    omega
-  have hminimumY : minimumY ≤ extentY := by
-    simp only [extentY]
-    omega
-  have hx : baseLeft 0 - baseRight 0 < (extentX : Int) := by
-    calc
-      baseLeft 0 - baseRight 0 ≤
-          ((baseLeft 0 - baseRight 0).natAbs : Int) := Int.le_natAbs
-      _ < ((baseLeft 0 - baseRight 0).natAbs : Int) +
-          ((baseLeftDual 0 - baseRightDual 0).natAbs : Int) +
-            (minimumX : Int) + 1 := by
-            omega
-      _ = (extentX : Int) := by simp [extentX]
-  have hxDual : baseLeftDual 0 - baseRightDual 0 < (extentX : Int) := by
-    calc
-      baseLeftDual 0 - baseRightDual 0 ≤
-          ((baseLeftDual 0 - baseRightDual 0).natAbs : Int) := Int.le_natAbs
-      _ < ((baseLeft 0 - baseRight 0).natAbs : Int) +
-          ((baseLeftDual 0 - baseRightDual 0).natAbs : Int) +
-            (minimumX : Int) + 1 := by
-            omega
-      _ = (extentX : Int) := by simp [extentX]
-  have hy : baseBottom 1 - baseTop 1 < (extentY : Int) := by
-    calc
-      baseBottom 1 - baseTop 1 ≤
-          ((baseBottom 1 - baseTop 1).natAbs : Int) := Int.le_natAbs
-      _ < ((baseBottom 1 - baseTop 1).natAbs : Int) +
-          ((baseBottomDual 1 - baseTopDual 1).natAbs : Int) +
-            (minimumY : Int) + 1 := by
-            omega
-      _ = (extentY : Int) := by simp [extentY]
-  have hyDual :
-      baseBottomDual 1 - baseTopDual 1 < (extentY : Int) := by
-    calc
-      baseBottomDual 1 - baseTopDual 1 ≤
-          ((baseBottomDual 1 - baseTopDual 1).natAbs : Int) := Int.le_natAbs
-      _ < ((baseBottom 1 - baseTop 1).natAbs : Int) +
-          ((baseBottomDual 1 - baseTopDual 1).natAbs : Int) +
-            (minimumY : Int) + 1 := by
-            omega
-      _ = (extentY : Int) := by simp [extentY]
-  exact ⟨extentX, extentY, hminimumX, hminimumY,
-    by omega, by omega, by omega, by omega⟩
+      (baseBottomDual 1 - baseTopDual 1).natAbs + minimumY + 1,
+    ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
 /-- Horizontal and vertical extents making the primal and the dual boundary grids nondegenerate. See
 also `exists_commonPreferenceExtents_ge`, which also bounds the extents below. -/

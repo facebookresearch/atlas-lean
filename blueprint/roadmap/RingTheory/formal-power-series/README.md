@@ -13,6 +13,7 @@ Rings of formal power series in one or several variables and Hahn series, with f
 - [Lagrange inversion theorem](lagrange-inversion-theorem/README.md)
 - [Partial derivatives of multivariate power series](partial-derivatives-of-multivariate-power-series/README.md)
 - [Tate's determinant formula for power series quotients](tate-s-determinant-formula-for-power-series-quot/README.md)
+- [Frobenius on Laurent series](coeff-pow-exp-char.md)
 - [Multiplicativity of formal binomial powers](binomial-series-subst-mul.md)
 - [Taylor's formula for formal power series](taylor-formula.md)
 - [Majorants, convergence and coefficient bounds](majorants-convergence-and-coefficient-bounds/README.md)

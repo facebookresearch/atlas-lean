@@ -63,6 +63,16 @@ of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Section 1 (subset
 def coverCount {ι : Type*} [Fintype ι] (s : ι → G) (g : G) : ℕ :=
   (Finset.univ.filter fun I : Finset ι => ∑ i ∈ I, s i = g).card
 
+/-- **Grouping subset sums by their value.** For a finite indexed family in a finite abelian
+group, summing a function of the subset sum over all subsets of indices is the same as summing
+over group elements with their cover counts as multiplicities. The function takes values in an
+additive commutative monoid. -/
+theorem sum_subsetSum_eq_sum_coverCount {ι M : Type*} [Fintype ι] [Fintype G]
+    [AddCommMonoid M] (s : ι → G) (f : G → M) :
+    (∑ I : Finset ι, f (∑ i ∈ I, s i)) = ∑ x, coverCount s x • f x := by
+  rw [← Finset.sum_fiberwise' Finset.univ (fun I : Finset ι => ∑ i ∈ I, s i) f]
+  simp only [coverCount, Finset.sum_const]
+
 /-- **Perfect $m$-cover.** Let $G$ be an abelian group, $m$ a natural number and
 $s = (s_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$ (a colored
 multiset: repeated values count separately). The family $s$ is a perfect $m$-cover of $G$ when

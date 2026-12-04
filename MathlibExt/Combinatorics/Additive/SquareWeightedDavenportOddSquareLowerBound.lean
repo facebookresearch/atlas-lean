@@ -49,8 +49,10 @@ shows that each weight vanishes in the prime-power component.
 
 namespace MetaMathlibExt
 
-/- Keep only the nonzero weights in a square-weighted sum modulo the prime. -/
-private theorem dvd_roots_of_square_pair_sum {p u v a b : ℕ} [Fact p.Prime]
+/-- **A prime divides both roots of a vanishing square-weighted pair.** Let $p$ be prime.
+If $(u,v)$ has no nonzero-square-weighted zero-sum subsequence modulo $p$ and
+$p$ divides $a^2u+b^2v$, then $p$ divides both $a$ and $b$. -/
+public theorem dvd_roots_of_square_pair_sum {p u v a b : ℕ} [Fact p.Prime]
     (hpair : ¬ HasWeightedZeroSumSubseq (squareSet p) ![(u : ZMod p), (v : ZMod p)])
     (hsum : p ∣ a ^ 2 * u + b ^ 2 * v) : p ∣ a ∧ p ∣ b := by
   let w : Fin 2 → ZMod p := ![(a : ZMod p) ^ 2, (b : ZMod p) ^ 2]
@@ -75,8 +77,10 @@ private theorem dvd_roots_of_square_pair_sum {p u v a b : ℕ} [Fact p.Prime]
   exact ⟨(ZMod.natCast_eq_zero_iff _ _).mp (eq_zero_of_pow_eq_zero (hall 0)),
     (ZMod.natCast_eq_zero_iff _ _).mp (eq_zero_of_pow_eq_zero (hall 1))⟩
 
-/- The two pairs have scales $1$ and $pd$; one induction step removes $p^2$ from the sum. -/
-private theorem pow_dvd_roots_of_two_scaled_square_pairs {p u v d : ℕ} (hp : p.Prime)
+/-- **Prime-power divisibility for two scaled square pairs.** Let $p$ be prime, let $p$ not
+divide $d$, and assume that $p \mid a^2u+b^2v$ forces $p$ to divide both roots for every
+$a,b$. If $p^{2k}$ divides $a^2u+b^2v+pd(c^2u+e^2v)$, then $p^k$ divides all four roots. -/
+public theorem pow_dvd_roots_of_two_scaled_square_pairs {p u v d : ℕ} (hp : p.Prime)
     (hd : ¬ p ∣ d)
     (hpair : ∀ a b : ℕ, p ∣ a ^ 2 * u + b ^ 2 * v → p ∣ a ∧ p ∣ b)
     (k a b c e : ℕ)
