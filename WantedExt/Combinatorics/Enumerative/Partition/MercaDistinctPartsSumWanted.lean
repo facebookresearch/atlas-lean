@@ -31,30 +31,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Signed triangular sum of $s_m$ and distinct partitions.** Let $m \ge 1$ and $n$ be natural
-numbers. Write $s_m(k)$ for the sum of the different parts that appear at least $m$ times in
-partitions of $k$, $q(k)$ for the number of partitions of $k$ into distinct parts, and
-$\tilde q(\ell)$ for $q(\ell/2)$ when $\ell$ is even and for $0$ when $\ell$ is odd. Then
-$$
-\sum_{k \ge 0,\ k(k+1)/2 \le n} (-1)^{k(k+1)/2} s_m\bigl(n - k(k+1)/2\bigr)
-= \sum_{j \ge 0,\ mj \le n} j\, \tilde q(n - mj).
-$$
-
-The paper says $m \ge 0$; the theorem assumes $m \ge 1$, since for $m = 0$ the condition
-$mj \le n$ no longer bounds $j$ in the paper's sum.
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 7 (`integers-2024-A15-thm-7`). -/
-public theorem_wanted sumDistinctPartsMultAtLeast_triangular_eq_distinct_half (m n : ℕ)
-    (hm : 0 < m) :
-    ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ (k * (k + 1) / 2) * (sumDistinctPartsMultAtLeast m (n - k * (k + 1) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
-          (j : ℤ) *
-            if Even (n - m * j) then ((Nat.Partition.distincts ((n - m * j) / 2)).card : ℤ)
-            else 0
-
 /-- **Different parts in a residue class and partitions of nonnegative rank.** Let $m$, $r$ and
 $n$ be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all
 partitions of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per
@@ -137,51 +113,6 @@ public theorem_wanted sumDistinctPartsMultAtLeast_pentagonal_eq_posRank (m n : �
       = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
           (j : ℤ) *
             ((Finset.univ.filter fun μ : Nat.Partition (n - m * j) => 0 < dysonRank μ).card : ℤ)
-
-/-- **Different parts in a residue class and Garden of Eden partitions.** Let $m$, $r$ and $n$ be
-natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all partitions
-of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per partition
-whatever its multiplicity. Let $G(k)$ be the number of Garden of Eden partitions of $k$, that is,
-partitions of $k$ whose Dyson rank (largest part minus number of parts) is at most $-2$. Then
-$$\sum_{j \ge 1,\ 3j(j+1)/2 \le n} (-1)^{j+1} a_{r,m}(n - 3j(j+1)/2)
-= \sum_{j \ge 0,\ mj + r \le n} (mj + r)\, G(n - mj - r).$$
-
-The sum on the left starts at $j = 1$. Starting it at $j = 0$ makes the identity false: for
-$m = 1$, $r = 0$ and $n = 1$ the left side becomes $-a_{0,1}(1) = -1$ while the right side is $0$.
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 10 (i) (`integers-2024-A15-thm-10`). -/
-public theorem_wanted sumDistinctPartsModEq_eq_gardenOfEden (m r n : ℕ) (hrm : r < m) :
-    ∑ j ∈ (Finset.Icc 1 n).filter (fun j => 3 * (j * (j + 1)) / 2 ≤ n),
-        (-1 : ℤ) ^ (j + 1) * (sumDistinctPartsModEq m r (n - 3 * (j * (j + 1)) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
-          ((m * j + r : ℕ) : ℤ) *
-            ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
-              dysonRank μ ≤ -2).card : ℤ)
-
-/-- **Garden of Eden identity for $s_m$.** Let $m \ge 1$ and $n$ be natural numbers. Write
-$s_m(k)$ for the sum of the different parts that appear at least $m$ times in partitions of
-$k$, and $G(k)$ for the number of Garden of Eden partitions of $k$, those whose Dyson rank is
-at most $-2$ (so $G(0) = 0$). Then
-$$
-\sum_{j \ge 1,\ 3j(j+1)/2 \le n} (-1)^{j+1} s_m\bigl(n - 3j(j+1)/2\bigr)
-= \sum_{j \ge 0,\ mj \le n} j\, G(n - mj).
-$$
-
-The paper says $m \ge 0$; the theorem assumes $m \ge 1$, since for $m = 0$ the condition
-$mj \le n$ no longer bounds $j$ in the paper's sum.
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 10 (ii) (`integers-2024-A15-thm-10`). -/
-public theorem_wanted sumDistinctPartsMultAtLeast_eq_gardenOfEden (m n : ℕ) (hm : 0 < m) :
-    ∑ j ∈ (Finset.Icc 1 n).filter (fun j => 3 * (j * (j + 1)) / 2 ≤ n),
-        (-1 : ℤ) ^ (j + 1) * (sumDistinctPartsMultAtLeast m (n - 3 * (j * (j + 1)) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
-          (j : ℤ) *
-            ((Finset.univ.filter fun μ : Nat.Partition (n - m * j) =>
-              dysonRank μ ≤ -2).card : ℤ)
 
 /-- **Different parts in a residue class and partitions of nonnegative crank.** Let $m$, $r$ and
 $n$ be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all

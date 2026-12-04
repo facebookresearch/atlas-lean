@@ -6,6 +6,7 @@
 - [Leaves of a finite digraph](leaves.md)
 - [Parents of a vertex in a finite digraph](parents-of.md)
 - [Rooted tree (arborescence) in a digraph](is-rooted-tree.md)
+- [Rooted-tree criterion](is-rooted-tree-iff.md)
 - [Acyclic digraphs have no loops](irrefl.md)
 - [Subgraphs of acyclic digraphs are acyclic](is-acyclic-of-le.md)
 - [Finite acyclic digraphs are those with well-founded adjacency](is-acyclic-iff-well-founded.md)
