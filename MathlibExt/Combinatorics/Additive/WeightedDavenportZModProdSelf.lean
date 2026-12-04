@@ -36,6 +36,13 @@ $D(\mathbb{Z}/m\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z}) \le 2m - 1$. It is prov
 integer vectors by induction on the prime factors of $m$, starting from the Chevalley–Warning
 theorem for primes. These two steps adapt Mathlib's proof of the Erdős–Ginzburg–Ziv theorem
 (`ZMod.erdos_ginzburg_ziv`).
+
+The theorem `weightedDavenport_one_zmod_prod_of_dvd` computes the ordinary Davenport constant
+$D(\mathbb{Z}/h\mathbb{Z} \oplus \mathbb{Z}/k\mathbb{Z}) = h + k - 1$ for $h \mid k$. The lower
+bound is the coordinate-block construction for $h \ge 2$ and a run of copies of $(0, 1)$ for
+$h = 1$. For the upper bound, writing $h = p h'$ and $k = p k'$ with $p$ prime, the extraction of
+disjoint sets with sums in $p\mathbb{Z}^2$ above leaves $h' + k' - 1$ sums to which the case
+$(h', k')$ applies by induction; the base case $h = 1$ is a pigeonhole argument on prefix sums.
 -/
 
 namespace MetaMathlibExt
@@ -195,6 +202,75 @@ private theorem exists_sum_eq_smul (m : ℕ) : 0 < m → ∀ {ι : Type*} (S : F
           sum_congr rfl fun T hT => hw T (hℬ𝒜 hT)
       _ = ((p * m' : ℕ) : ℤ) • u := by rw [← smul_sum, hu, smul_smul, Nat.cast_mul]
 
+-- Pigeonhole on prefix sums: among `k` integers some non-empty subset has sum divisible by `k`.
+private theorem exists_dvd_sum {ι : Type*} {k : ℕ} (hk : 0 < k) (f : ι → ℤ) (S : Finset ι)
+    (hS : k ≤ #S) : ∃ T ⊆ S, T.Nonempty ∧ (k : ℤ) ∣ ∑ i ∈ T, f i := by
+  classical
+  obtain ⟨S', hS'S, hS'⟩ := exists_subset_card_eq hS
+  have : NeZero k := ⟨hk.ne'⟩
+  let e : Fin k ≃ S' := (S'.equivFinOfCardEq hS').symm
+  let g : Fin k → ℤ := fun i => f (e i)
+  let P (j : Fin (k + 1)) : Finset (Fin k) := univ.filter fun i => (i : ℕ) < j
+  obtain ⟨a, b, hab, h⟩ := Fintype.exists_ne_map_eq_of_card_lt
+    (fun j : Fin (k + 1) => ((∑ i ∈ P j, g i : ℤ) : ZMod k)) (by simp)
+  wlog hlt : a < b generalizing a b
+  · exact this b a hab.symm h.symm (lt_of_le_of_ne (not_lt.mp hlt) hab.symm)
+  have hPab : P a ⊆ P b := fun i hi => by
+    simp only [P, mem_filter, mem_univ, true_and] at hi ⊢
+    exact lt_trans hi (Fin.lt_def.mp hlt)
+  have hne : ((P b) \ P a).Nonempty := ⟨⟨a, by omega⟩, by
+    simp [P, Fin.lt_def.mp hlt]⟩
+  refine ⟨((P b) \ P a).map ((e.toEmbedding).trans (Function.Embedding.subtype _)),
+    ?_, hne.map, ?_⟩
+  · intro x hx
+    obtain ⟨i, -, rfl⟩ := mem_map.mp hx
+    exact hS'S (e i).2
+  · rw [sum_map]
+    have : ((∑ i ∈ P b \ P a, g i : ℤ) : ZMod k) = 0 := by
+      rw [sum_sdiff_eq_sub hPab, Int.cast_sub, h, sub_self]
+    exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp this
+
+-- The Davenport bound for `ℤ/hℤ × ℤ/kℤ` with `h ∣ k` for integer vectors: among `h + k - 1`
+-- of them, some non-empty set has sum in `hℤ × kℤ`. For `h = p h'` and `k = p k'`, take
+-- `h' + k' - 1` disjoint sets with sums `p • w T`, then apply the bound for `h'` and `k'`.
+private theorem exists_sum_eq_mul_mul (h : ℕ) : 0 < h → ∀ {ι : Type*} {k : ℕ}, 0 < k → h ∣ k →
+    ∀ (S : Finset ι) (v : ι → ℤ × ℤ), h + k - 1 ≤ #S →
+      ∃ T ⊆ S, T.Nonempty ∧ ∃ a b : ℤ, ∑ i ∈ T, v i = ((h : ℤ) * a, (k : ℤ) * b) := by
+  induction h using Nat.strong_induction_on with
+  | _ h ih =>
+  intro hh ι k hk hdvd S v hS
+  classical
+  obtain rfl | h1 := eq_or_ne h 1
+  · obtain ⟨T, hTS, hT, hd⟩ := exists_dvd_sum hk (fun i => (v i).2) S (by omega)
+    obtain ⟨b, hb⟩ := hd
+    exact ⟨T, hTS, hT, ∑ i ∈ T, (v i).1, b, Prod.ext (by simp [Prod.fst_sum])
+      (by simpa [Prod.snd_sum] using hb)⟩
+  obtain ⟨p, hp, h', rfl⟩ := Nat.exists_prime_and_dvd h1
+  have : Fact p.Prime := ⟨hp⟩
+  have hp2 := hp.two_le
+  obtain ⟨k', rfl⟩ := (dvd_mul_right p h').trans hdvd
+  have hh' : 0 < h' := Nat.pos_of_ne_zero fun h => by simp [h] at hh
+  have hk' : 0 < k' := Nat.pos_of_ne_zero fun h => by simp [h] at hk
+  have hdvd' : h' ∣ k' := Nat.dvd_of_mul_dvd_mul_left (by omega) hdvd
+  have hlt : h' < p * h' := lt_mul_left hh' hp.one_lt
+  have hsplit : (h' + k' - 2) * p + 2 * p = (h' + k') * p := by
+    rw [← Nat.add_mul, Nat.sub_add_cancel (by omega)]
+  have hsplit2 : (h' + k') * p = p * h' + p * k' := by rw [Nat.add_mul]; ring
+  obtain ⟨𝒜, h𝒜card, h𝒜disj, h𝒜⟩ :=
+    exists_disjoint_family (p := p) v (h' + k' - 2) S (by omega)
+  choose! w hw using fun T hT => (h𝒜 T hT).2.2
+  obtain ⟨ℬ, hℬ𝒜, hℬ, a, b, hab⟩ := ih h' hlt hh' hk' hdvd' 𝒜 w (by omega)
+  refine ⟨ℬ.biUnion id, biUnion_subset.mpr fun T hT => (h𝒜 T (hℬ𝒜 hT)).1, ?_, a, b, ?_⟩
+  · obtain ⟨T, hT⟩ := hℬ
+    obtain ⟨i, hi⟩ := (h𝒜 T (hℬ𝒜 hT)).2.1
+    exact ⟨i, mem_biUnion.mpr ⟨T, hT, hi⟩⟩
+  · rw [sum_biUnion (h𝒜disj.subset (coe_subset.mpr hℬ𝒜))]
+    calc ∑ T ∈ ℬ, ∑ i ∈ id T, v i = ∑ T ∈ ℬ, (p : ℤ) • w T :=
+          sum_congr rfl fun T hT => hw T (hℬ𝒜 hT)
+      _ = ((p * h' : ℕ) * a, (p * k' : ℕ) * b) := by
+          rw [← smul_sum, hab]
+          ext <;> simp [mul_assoc]
+
 end weightedDavenport_zmod_prod_self_of_dvd
 
 open weightedDavenport_zmod_prod_self_of_dvd in
@@ -236,5 +312,69 @@ public theorem weightedDavenport_zmod_prod_self_of_dvd (m n : ℕ) (hm : 2 ≤ m
       fun I hI a ha => hfree I hI a fun i hi => hsub (ha i hi)
     rw [show 2 * m - 1 = s.length + 1 by omega, Nat.cast_add_one]
     exact Order.add_one_le_of_lt (lt_weightedDavenport hA)
+
+
+open weightedDavenport_zmod_prod_self_of_dvd in
+/-- **Olson's theorem for groups of rank at most two.** For positive integers $h$ and $k$ with
+$h \mid k$, the Davenport constant $D(G) = D_{\{1\}}(G)$ of
+$G = \mathbb{Z}/h\mathbb{Z} \oplus \mathbb{Z}/k\mathbb{Z}$ is $D(G) = h + k - 1$.
+
+Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
+Constants*, INTEGERS 26 (2026), Article A89, Theorem 3 (`integers-2026-A89-thm-3`). -/
+public theorem weightedDavenport_one_zmod_prod_of_dvd (h k : ℕ) (hh : 1 ≤ h)
+    (hdvd : h ∣ k) (hk : 1 ≤ k) :
+    weightedDavenport {1} (ZMod h × ZMod k) = ((h + k - 1 : ℕ) : ℕ∞) := by
+  have : NeZero h := ⟨by omega⟩
+  have : NeZero k := ⟨by omega⟩
+  apply le_antisymm
+  · -- Lift to integer vectors and find a sum in `hℤ × kℤ`.
+    apply weightedDavenport_le
+    intro s hs hfree
+    let φ : ℤ × ℤ →+ ZMod h × ZMod k :=
+      (Int.castAddHom (ZMod h)).prodMap (Int.castAddHom (ZMod k))
+    let v (i : Fin s.length) : ℤ × ℤ := ((s.get i).1.val, (s.get i).2.val)
+    have hv (i : Fin s.length) : φ (v i) = s.get i := by
+      simp [φ, v]
+    obtain ⟨T, -, hT, a, b, hab⟩ :=
+      exists_sum_eq_mul_mul h hh (by omega : 0 < k) hdvd Finset.univ v (by simp [hs])
+    apply hfree T hT (fun _ => 1) (by simp)
+    calc ∑ i ∈ T, 1 • s.get i = φ (∑ i ∈ T, v i) := by simp [hv]
+      _ = 0 := by rw [hab]; simp [φ]
+  · obtain rfl | hh2 := eq_or_lt_of_le hh
+    · -- `h = 1`: `k - 1` copies of `(0, 1)` form a zero-sum free sequence.
+      have hfree : IsWeightedZeroSumFree ({1} : Finset ℕ)
+          (List.replicate (k - 1) ((0 : ZMod 1), (1 : ZMod k))) := by
+        intro I hI a ha hsum
+        have hcard : I.card < k := by
+          have := Finset.card_le_univ I
+          simp only [List.length_replicate, Fintype.card_fin] at this
+          omega
+        rw [Finset.sum_congr rfl fun i hi => by rw [Finset.mem_singleton.mp (ha i hi)]] at hsum
+        simp only [List.get_eq_getElem, List.getElem_replicate, one_smul,
+          Finset.sum_const] at hsum
+        have h2 := congrArg Prod.snd hsum
+        simp only [Prod.smul_snd, Prod.snd_zero] at h2
+        simp only [nsmul_eq_mul, mul_one] at h2
+        rw [ZMod.natCast_eq_zero_iff] at h2
+        have := Nat.le_of_dvd (Finset.card_pos.mpr hI) h2
+        omega
+      have := lt_weightedDavenport hfree
+      rw [List.length_replicate] at this
+      rw [show 1 + k - 1 = (k - 1) + 1 by omega, Nat.cast_add_one]
+      exact Order.add_one_le_of_lt this
+    · -- `h ≥ 2`: the coordinate blocks of Lemma 2.
+      obtain ⟨t, rfl⟩ := hdvd
+      have ht : 1 ≤ t := Nat.pos_of_ne_zero fun h0 => by simp [h0] at hk
+      -- For `h ≥ 2` the weight interval `{1, …, ⌈h / (h - 1)⌉ - 1}` is `{1}`.
+      have hceil : h ⌈/⌉ (h - 1) = 2 := by
+        rw [Nat.ceilDiv_eq_add_pred_div]
+        exact Nat.div_eq_of_lt_le (by omega) (by omega)
+      obtain ⟨s, hlen, hfree⟩ := exists_weightedZeroSumFree_zmod_prod h h t hh2 hh2
+        dvd_rfl ht
+      rw [hceil, show 2 - 1 = 1 from rfl, ceilDiv_one] at hlen
+      rw [hceil, show 2 - 1 = 1 from rfl, Finset.Icc_self] at hfree
+      rw [Nat.mul_comm h t]
+      rw [show h + t * h - 1 = s.length + 1 by omega, Nat.cast_add_one]
+      exact Order.add_one_le_of_lt (lt_weightedDavenport hfree)
 
 end MetaMathlibExt

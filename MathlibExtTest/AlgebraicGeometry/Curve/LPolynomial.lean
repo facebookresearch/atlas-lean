@@ -81,4 +81,16 @@ example (c : k) : algebraMap k F c ∈ LSpace (0 : Divisor k F) := by
   intro v
   simpa using v.adicValuation_algebraMap_le_one c
 
+-- Riemann's equality in large degree from the Riemann-Roch hypothesis: for genus `0`, a divisor
+-- of degree `1` has `ℓ = 2`.
+example [IsCurveOver k F]
+    (hRR : ∃ W : Divisor k F, ∀ D : Divisor k F,
+      (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF k F : ℤ))
+    (hg : genusFF k F = 0) {D : Divisor k F} (hD : Divisor.degree D = 1) :
+    (ell D : ℤ) = 2 := by
+  have h := ell_eq_degree_add_one_sub_genusFF_of_riemannRoch hRR
+    (D := D) (by rw [hg, hD]; norm_num)
+  rw [h, hg, hD]
+  norm_num
+
 end AlgebraicCurve

@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.Polynomial.Roots
 public import MathlibExt.Combinatorics.CanonicalLineEhrhart
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.FinRange
 import Mathlib.Tactic.FieldSimp
@@ -25,7 +25,15 @@ import Mathlib.Tactic.Ring
 # Interlacing on the canonical line
 
 The symmetric basis polynomial `pBasis d 0` interlaces `pBasis (d + 1) 0` and its positive
-perturbations by multiples of `(2 * X + 1) * pBasis d 0`.
+perturbations by positive multiples of `(2 * X + 1) * pBasis d 0` when $d \ge 1$.
+For $d \ge 2$, the ordered root heights also give an arctangent equation for the largest height.
+
+## References
+
+* Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
+  INTEGERS 25 (2025), Article A68, pp. 1–19, Section 2, Lemmas 4 and 5, and Theorem 3.
+* Benjamin Braun and Mike Develin, *Ehrhart Polynomial Roots and Stanley's Non-negativity
+  Theorem*, Contemporary Mathematics 452 (2008), pp. 67–78, Theorem 2.3, equation (2.2).
 -/
 
 namespace MetaMathlibExt
@@ -318,7 +326,99 @@ private lemma paired_interlaces {n : ℕ} (a : Fin n → Width) (b : Width) (c :
   · simp [rootList, deg]
   · simp [rootList, deg, natDegree_C_mul hc]
 
+private lemma phase_neg {n : ℕ} (a : Fin n → Width) (t : ℝ) :
+    phase a (-t) = (n : ℝ) * π - phase a t := by
+  unfold phase
+  calc
+    _ = ∑ i, (π - angle (a i) t) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      simp only [angle, neg_div, arctan_neg]
+      ring
+    _ = _ := by rw [Finset.sum_sub_distrib]; simp [nsmul_eq_mul]
+
+private lemma phase_add_arctan {n : ℕ} (a : Fin n → Width) {t : ℝ} (ht : 0 < t) :
+    phase a t + (∑ i, arctan ((a i : ℝ) / t)) = (n : ℝ) * π := by
+  rw [phase, ← Finset.sum_add_distrib]
+  calc
+    _ = ∑ _ : Fin n, π := by
+      apply Finset.sum_congr rfl
+      intro i _
+      have h := arctan_inv_of_pos (div_pos ht (a i).2)
+      rw [inv_div] at h
+      dsimp [angle]
+      linarith
+    _ = _ := by simp [nsmul_eq_mul]
+
+private lemma sum_arctan_widths (d : ℕ) (t : ℝ) :
+    (∑ i, arctan ((widths d i : ℝ) / t)) =
+      ∑ j ∈ Finset.range d, arctan (((j : ℝ) + 1 / 2) / t) := by
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    rw [Fin.sum_univ_succ, Finset.sum_range_succ, ← ih]
+    simp only [widths, Fin.cons_zero, Fin.cons_succ, halfWidth]
+    exact add_comm _ _
+
 end pBasis_zero_interlaces_perturbation
+
+/-- **Product expansion of $p^d_0$.** For $d > 0$, the symmetric basis polynomial $p^d_0$
+is the sum of the two monic falling factorials starting at $X+d$ and $X$. -/
+public theorem pBasis_zero_eq_falling_products (d : ℕ) (hd : 0 < d) :
+    pBasis d 0 =
+      (∏ j ∈ Finset.range d, (X + C (((d : ℤ) - j : ℤ) : ℂ))) +
+        ∏ j ∈ Finset.range d, (X + C (((0 : ℤ) - j : ℤ) : ℂ)) := by
+  simp [pBasis, bBasis, hd.ne]
+
+open pBasis_zero_interlaces_perturbation Real in
+/-- **Largest root height of $p^d_0$.** For $d \ge 2$, there is a positive height $t$ at which
+$-1/2+it$ is a root of $p^d_0$, and every root has real part $-1/2$ and absolute imaginary part
+at most $t$. The height satisfies $\sum_{j=0}^{d-1}\arctan((j+1/2)/t)=\pi/2$.
+
+The phase equation is Braun and Develin's equation (2.2) for the model polynomial, whose roots
+are those of $p^d_0$. -/
+public theorem pBasis_zero_maximal_root_height (d : ℕ) (hd : 2 ≤ d) :
+    ∃ t : ℝ, 0 < t ∧ (pBasis d 0).IsRoot ⟨-(1 / 2), t⟩ ∧
+      (∑ j ∈ Finset.range d, arctan (((j : ℝ) + 1 / 2) / t)) = π / 2 ∧
+      ∀ z : ℂ, (pBasis d 0).IsRoot z → z.re = -(1 / 2) ∧ |z.im| ≤ t := by
+  have hd' : 0 < d := by omega
+  rw [basis_eq_paired d hd']
+  let k : Fin d := ⟨d - 1, by omega⟩
+  let t := height (widths d) k
+  have hk : (k.val : ℝ) + 1 = d := by
+    have h : k.val + 1 = d := by dsimp [k]; omega
+    exact_mod_cast h
+  have hphase : phase (widths d) t = ((d : ℝ) - 1 / 2) * π := by
+    dsimp only [t]
+    rw [phase_height]
+    congr 1
+    linarith
+  have ht : 0 < t := by
+    apply (phase_mono (widths d) hd').lt_iff_lt.mp
+    have hzero : phase (widths d) 0 = ((d : ℝ) / 2) * π := by
+      simp [phase, angle, nsmul_eq_mul]
+      ring
+    rw [hzero, hphase]
+    have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
+    exact mul_lt_mul_of_pos_right (by linarith) pi_pos
+  refine ⟨t, ht, eval_height (widths d) k, ?_, ?_⟩
+  · have h := phase_add_arctan (widths d) ht
+    rw [hphase, sum_arctan_widths] at h
+    linarith
+  · intro z hz
+    have hn : paired (widths d) ≠ 0 :=
+      ne_zero_of_degree_gt (by rw [degree_paired]; exact WithBot.bot_lt_coe d)
+    have hm := (mem_roots hn).mpr hz
+    rw [← roots_paired] at hm
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp (show z ∈ rootList (widths d) from hm)
+    refine ⟨rfl, abs_le.mpr ⟨?_, (height_mono (widths d)).monotone ?_⟩⟩
+    · change -t ≤ height (widths d) i
+      apply (phase_mono (widths d) hd').le_iff_le.mp
+      rw [phase_neg, hphase, phase_height]
+      have hi := mul_nonneg (Nat.cast_nonneg (α := ℝ) i.val) pi_pos.le
+      linarith
+    · change i.val ≤ d - 1
+      omega
 
 open pBasis_zero_interlaces_perturbation in
 /-- **$p^d_0$ CL-interlaces $p^{d+1}_0$.** For every natural number $d \ge 1$, the symmetric
