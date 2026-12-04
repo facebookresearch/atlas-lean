@@ -56,7 +56,7 @@ variable {R A B : Type*} [CommRing R] [Ring A] [Ring B] [Algebra R A] [Algebra R
 variable (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B)
 variable [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
 
--- For arbitrary native `ZMod 2` gradings, in every characteristic, tensor parity is the graded
+-- For arbitrary `ZMod 2` gradings, in every characteristic, tensor parity is the graded
 -- tensor product of the two grade involutions.
 example : GradedTensorProduct.map (GradedAlgebra.gradeInvolutionHom 𝒜)
     (GradedAlgebra.gradeInvolutionHom ℬ) = GradedTensorProduct.parity 𝒜 ℬ := by

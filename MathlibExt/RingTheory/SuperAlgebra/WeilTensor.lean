@@ -18,7 +18,7 @@ The tensor statements use arbitrary native `ZMod 2` factor gradings. Tensor
 submodule images multiply using the actual Koszul rule and an explicit
 homogeneity hypothesis, rather than identifying native pieces with eigenspaces.
 
-An augmentation that vanishes on the odd piece of an arbitrary native grading has
+An augmentation that vanishes on the odd piece of an arbitrary grading has
 homogeneous augmentation-ideal filtration steps, in every characteristic. For a
 supplied eigenspace grading, a parity-invariant augmentation vanishes on the odd
 piece.
@@ -88,9 +88,9 @@ theorem apply_eq_zero_of_mem_parityPiece_one (δ : A →ₐ[R] R) (p : A →ₐ[
       DirectSum.decompose_of_mem_ne p.parityPiece h1 (by decide)]
   simpa [hzero] using (δ.commutes (δ x)).symm
 
-/-- Let `𝒜` be an arbitrary native `ZMod 2` grading of an associative algebra `A` over a
+/-- Let `𝒜` be an arbitrary `ZMod 2` grading of an associative algebra `A` over a
 commutative ring `R`, and let `δ : A →ₐ[R] R` vanish on the odd piece `𝒜 1`. Every step of the
-augmentation-ideal filtration of `δ` is homogeneous for `𝒜`: it contains both native projections
+augmentation-ideal filtration of `δ` is homogeneous for `𝒜`: it contains both projections
 of each of its elements. Neither an inverse of two nor cancellation of two is assumed, so this
 holds in characteristic two. -/
 theorem augmentationIdealFiltration_isHomogeneous (δ : A →ₐ[R] R)

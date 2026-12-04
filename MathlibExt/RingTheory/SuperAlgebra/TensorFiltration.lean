@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 /-!
 # The total augmentation filtration of a Koszul tensor product
 
-Let `R` be a commutative ring, and let `𝒜` and `ℬ` be arbitrary native `ZMod 2` gradings of
+Let `R` be a commutative ring, and let `𝒜` and `ℬ` be arbitrary `ZMod 2` gradings of
 `R`-algebras `A` and `B`. For augmentations `ε : A →ₐ[R] R` and `δ : B →ₐ[R] R`, the `n`th step
 of the total filtration of the Koszul tensor product `𝒜 ᵍ⊗[R] ℬ` is the supremum over
 `i + j = n` of the images of `(ker ε)^i ⊗ (ker δ)^j`.
@@ -65,7 +65,7 @@ theorem tensorSubmodule_bot_right (U : Submodule R A) :
   rw [tensorSubmodule, TensorProduct.range_mapIncl, Submodule.map₂_bot_right,
     Submodule.map_bot]
 
-/-- The `n`th total augmentation filtration step of the Koszul tensor `𝒜 ᵍ⊗[R] ℬ` of native
+/-- The `n`th total augmentation filtration step of the Koszul tensor `𝒜 ᵍ⊗[R] ℬ` of
 `ZMod 2` gradings over a commutative ring `R`, for `ε : A →ₐ[R] R` and `δ : B →ₐ[R] R`: the
 supremum over `(i, j)` with `i + j = n` of
 `tensorSubmodule 𝒜 ℬ (ε.augmentationIdealFiltration i) (δ.augmentationIdealFiltration j)`,
@@ -211,8 +211,8 @@ theorem tensorFiltration_one_pow_le (ε : A →ₐ[R] R) (δ : B →ₐ[R] R)
       exact (Submodule.mul_le.mpr fun a ha b hb ↦ Submodule.mul_mem_mul (ih ha) hb).trans
         (tensorFiltration_mul_le 𝒜 ℬ ε δ hε hδ n 1)
 
-/-- Nilpotence orders add along Koszul tensor products. Let `R` be a commutative ring, let `𝒜`
-and `ℬ` be arbitrary native `ZMod 2` gradings, and let `ε : A →ₐ[R] R` and `δ : B →ₐ[R] R`
+/-- Nilpotence bounds add along Koszul tensor products. Let `R` be a commutative ring, let `𝒜`
+and `ℬ` be arbitrary `ZMod 2` gradings, and let `ε : A →ₐ[R] R` and `δ : B →ₐ[R] R`
 vanish on the odd pieces `𝒜 1` and `ℬ 1`. If the two-sided ideals satisfy `(ker ε)^(m+1) = ⊥`
 and `(ker δ)^(n+1) = ⊥`, then `(ker τ)^(m+n+1) = ⊥` for every `R`-algebra map `τ` on `𝒜 ᵍ⊗[R] ℬ`
 with `τ (a ⊗ b) = ε a * δ b`. The algebras need not be commutative, and this holds in

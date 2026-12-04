@@ -14,12 +14,12 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Tactic.NormNum
 
-/-! Clients of the total augmentation filtration for arbitrary native `ZMod 2` gradings: the
+/-! Clients of the total augmentation filtration for arbitrary `ZMod 2` gradings: the
 generic API over a commutative ring; homogeneity over the integers, where two is not invertible;
 the eigenspace specialization and its failure without a grading in characteristic two; and the
 Koszul tensor of the exterior algebras on one and on two generators over `ZMod 2`, with their
-native even/odd gradings, where the filtration vanishes in degree `1 + 2 + 1 = 4` and a nonzero
-product of three augmentation-zero elements shows that this degree is exact. -/
+even/odd gradings, where the filtration vanishes in degree `1 + 2 + 1 = 4` and a nonzero
+product of three augmentation-zero elements shows that the bound is attained for this pair. -/
 
 noncomputable section
 
@@ -98,9 +98,9 @@ end Eigenspace
 
 section Integers
 
-/-! Over `ℤ` two is not invertible. The native even/odd grading of an exterior algebra over `ℤ`
-has homogeneous augmentation filtrations. The integral exterior algebra is free, so its native
-pieces are also the parity eigenspaces, which then carry the transported grading. -/
+/-! Over `ℤ` two is not invertible. The even/odd grading of an exterior algebra over `ℤ`
+has homogeneous augmentation filtrations. The integral exterior algebra is free, so its even and
+odd pieces are also the parity eigenspaces, which then carry the transported grading. -/
 
 abbrev EZ := ExteriorAlgebra ℤ (Fin 2 → ℤ)
 
@@ -108,7 +108,7 @@ abbrev GZ : ZMod 2 → Submodule ℤ EZ := CliffordAlgebra.evenOdd (0 : Quadrati
 
 example : ¬ IsUnit (2 : ℤ) := by decide
 
--- An element killed by the augmentation splits into two killed native pieces.
+-- An element killed by the augmentation splits into two killed pieces.
 example (x : EZ)
     (hx : x ∈ (ExteriorAlgebra.algebraMapInv : EZ →ₐ[ℤ] ℤ).augmentationIdealFiltration 1)
     (i : ZMod 2) :
@@ -163,7 +163,7 @@ end CharacteristicTwoEigenspaces
 section CharacteristicTwo
 
 /-! The exterior algebras on one and on two generators over the field `ZMod 2`, with their
-native even/odd gradings. -/
+even/odd gradings. -/
 
 local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
@@ -182,7 +182,7 @@ lemma aug_ker_pow (n : ℕ) : RingHom.ker (aug n).toRingHom ^ (n + 1) = ⊥ := b
     (Pi.basisFun (ZMod 2) (Fin n)).span_eq
   rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at h
 
-/-- The tensor augmentation `a ⊗ b ↦ aug a * aug b` of the native gradings. -/
+/-- The tensor augmentation `a ⊗ b ↦ aug a * aug b` of the even/odd gradings. -/
 abbrev tau : G 1 ᵍ⊗[ZMod 2] G 2 →ₐ[ZMod 2] ZMod 2 :=
   GradedTensorProduct.tensorAugmentation (G 1) (G 2)
     (AlgHom.toTriviallyGradedHom _ (aug 1) (aug_odd 1))
@@ -255,7 +255,7 @@ lemma sharp_aug (i : Fin 3) : tau (sharp i) = 0 := by
       GradedTensorProduct.tensorAugmentation_tmul, map_one, mul_one, one_mul] <;>
     exact ExteriorAlgebra.algebraMapInv_ι (ZMod 2) _ _
 
--- The degree `1 + 2 + 1` is exact: this ordered product of three kernel elements is nonzero.
+-- The bound is attained here: this ordered product of three kernel elements is nonzero.
 example : (List.ofFn sharp).prod ≠ 0 := by
   have h1 : ((1 : E 1) ᵍ⊗ₜ[ZMod 2] e 2 0 : G 1 ᵍ⊗[ZMod 2] G 2) * (1 ᵍ⊗ₜ[ZMod 2] e 2 1) =
       1 ᵍ⊗ₜ[ZMod 2] (e 2 0 * e 2 1) := by

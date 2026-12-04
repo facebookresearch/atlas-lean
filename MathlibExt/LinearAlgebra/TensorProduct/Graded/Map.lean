@@ -14,7 +14,7 @@ public import Mathlib.RingTheory.GradedAlgebra.AlgHom
 # Functoriality of the graded tensor product
 
 For graded algebra maps `f : 𝒜 →ₐᵍ[R] 𝒜'` and `g : ℬ →ₐᵍ[R] ℬ'` over a commutative ring `R`,
-`GradedTensorProduct.map f g : 𝒜 ᵍ⊗[R] ℬ →ₐ[R] 𝒜' ᵍ⊗[R] ℬ'` is the algebra map of Mathlib's
+`GradedTensorProduct.map f g : 𝒜 ᵍ⊗[R] ℬ →ₐ[R] 𝒜' ᵍ⊗[R] ℬ'` is the algebra map of the
 Koszul-signed graded tensor products sending `a ⊗ b` to `f a ⊗ g b`. It preserves identities and
 composition.
 -/
@@ -38,7 +38,7 @@ variable [GradedAlgebra ℬ] [GradedAlgebra ℬ'] [GradedAlgebra ℬ'']
 
 /-- The graded tensor product of graded algebra maps `f : 𝒜 →ₐᵍ[R] 𝒜'` and `g : ℬ →ₐᵍ[R] ℬ'`
 over a commutative ring `R`. All four gradings have the same index `ι`, a commutative semiring
-with decidable equality acting on signs through `Module ι (Additive ℤˣ)`, as for Mathlib's graded
+with decidable equality acting on signs through `Module ι (Additive ℤˣ)`, as for the graded
 tensor product. It is the `R`-algebra map `𝒜 ᵍ⊗[R] ℬ →ₐ[R] 𝒜' ᵍ⊗[R] ℬ'` lifting `a ↦ f a ⊗ 1`
 and `b ↦ 1 ⊗ g b`, which sends `a ⊗ b` to `f a ⊗ g b`. -/
 def map (f : 𝒜 →ₐᵍ[R] 𝒜') (g : ℬ →ₐᵍ[R] ℬ') : (𝒜 ᵍ⊗[R] ℬ) →ₐ[R] (𝒜' ᵍ⊗[R] ℬ') :=

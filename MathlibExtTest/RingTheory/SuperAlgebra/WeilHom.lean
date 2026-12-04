@@ -149,14 +149,15 @@ example : (SuperWeilAlgebra.Hom.id dual).tensorMap (SuperWeilAlgebra.Hom.id X) =
 example : ((SuperWeilAlgebra.Hom.id dual).tensorMap (scale (1 / 2))).comp
       ((SuperWeilAlgebra.Hom.id dual).tensorMap (scale 2)) =
     SuperWeilAlgebra.Hom.id (dual.tensorProduct X) := by
-  rw [SuperWeilAlgebra.Hom.tensorMap_comp, scale_comp_scale_inv]
+  rw [← SuperWeilAlgebra.Hom.tensorMap_comp, scale_comp_scale_inv]
   exact SuperWeilAlgebra.Hom.tensorMap_id dual X
 
 -- Tensor maps compose across the universes of `X` and `XU`.
-example : ((SuperWeilAlgebra.Hom.id dual).tensorMap down).comp
-      ((SuperWeilAlgebra.Hom.id dual).tensorMap up) =
-    (SuperWeilAlgebra.Hom.id dual).tensorMap (down.comp up) :=
-  SuperWeilAlgebra.Hom.tensorMap_comp _ _ _ _
+example : (SuperWeilAlgebra.Hom.id dual).tensorMap (down.comp up) =
+    ((SuperWeilAlgebra.Hom.id dual).tensorMap down).comp
+      ((SuperWeilAlgebra.Hom.id dual).tensorMap up) :=
+  SuperWeilAlgebra.Hom.tensorMap_comp (SuperWeilAlgebra.Hom.id dual)
+    (SuperWeilAlgebra.Hom.id dual) down up
 
 -- Tensor maps preserve the tensor augmentation and parity.
 example (t : T) : (dual.tensorProduct X).augmentation

@@ -186,16 +186,16 @@ variable [GradedAlgebra V.super.parity.parityPiece] [GradedAlgebra V'.super.pari
 variable [GradedAlgebra V''.super.parity.parityPiece]
 
 /-- The Koszul tensor product of super-Weil morphisms preserves composition, for carriers in six
-independent universes: `(f'.tensorMap g').comp (f.tensorMap g) = (f'.comp f).tensorMap
-(g'.comp g)`. -/
+independent universes: `(f'.comp f).tensorMap (g'.comp g) = (f'.tensorMap g').comp
+(f.tensorMap g)`. -/
 theorem Hom.tensorMap_comp (f' : W'.Hom W'') (f : W.Hom W') (g' : V'.Hom V'') (g : V.Hom V') :
-    (f'.tensorMap g').comp (f.tensorMap g) = (f'.comp f).tensorMap (g'.comp g) := by
+    (f'.comp f).tensorMap (g'.comp g) = (f'.tensorMap g').comp (f.tensorMap g) := by
   ext t
   obtain ⟨t, rfl⟩ := (GradedTensorProduct.of k _ _).surjective t
   induction t using TensorProduct.inductionOn with
   | tmul a b =>
-      change f'.tensorMap g' (f.tensorMap g (a ᵍ⊗ₜ[k] b)) = (f'.comp f).tensorMap (g'.comp g)
-        (a ᵍ⊗ₜ[k] b)
+      change (f'.comp f).tensorMap (g'.comp g) (a ᵍ⊗ₜ[k] b) =
+        f'.tensorMap g' (f.tensorMap g (a ᵍ⊗ₜ[k] b))
       rw [Hom.tensorMap_tmul, Hom.tensorMap_tmul, Hom.tensorMap_tmul]
       rfl
   | add s t hs ht => simp only [map_add, hs, ht]
