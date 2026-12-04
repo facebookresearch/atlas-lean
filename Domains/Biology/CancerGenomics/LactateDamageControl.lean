@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.CancerGenomics.ElasticPhaseFieldTumourControl
+public import MathlibExt.Analysis.PDE.CylinderSobolev
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Convex.Function
@@ -32,8 +34,8 @@ under a cytotoxic drug `χ₁` and a lactate-targeting drug `χ₂`:
 with `∂_ν φ = ∂_ν z = 0`, `∂_ν σ = σ_Γ - σ` and `u = 0` on `∂Ω`, and initial data
 `φ₀, σ₀, u₀, z₀`. This module defines
 
-* `C2Domain`, its normal field `C2Domain.normal`, its surface measure `C2Domain.surface` and the
-  cylinder `Q = (0, T) × Ω` (`C2Domain.cylinder`);
+* `C2Domain`, its normal field `C2Domain.normal` and its surface measure `C2Domain.surface`, with
+  the cylinder `Q = (0, T) × Ω` given by `MathlibExt.Analysis.PDE.CylinderSobolev.cylinder`;
 * the function classes used by the solution notion: `MemH2`, `MemNeumannH2`,
   `C2Domain.IsSliceDeriv` (spatial weak derivatives on `Q`), `C2Domain.IsTimePrimitive`
   (time-integral representations from an initial datum) and the seminorms `C2Domain.l2Q` and
@@ -51,15 +53,18 @@ with `∂_ν φ = ∂_ν z = 0`, `∂_ν σ = σ_Γ - σ` and `u = 0` on `∂Ω`
 ## Conventions
 
 * Space is `E d = EuclideanSpace ℝ (Fin d)`; functions on `Q` are curried, `f t x`. Spatial weak
-  derivatives are those of `MathlibExt.Analysis.PDE.EllipticRegularityWanted`, taken slice by
+  derivatives are those of `MathlibExt.Analysis.PDE.PoissonDirichlet`, taken slice by
   slice in time and always paired with membership in `L²`, so that every integral in the
   definitions has an integrable integrand.
 * The space `V = H¹(Ω)` of test functions of the source is replaced by its dense subspace of
   restrictions to `Ω` of `C^∞` compactly supported functions on `ℝᵈ`, and `V₀ = H¹₀(Ω)` by
   `C_c^∞(Ω)`. Testing with functions that need not vanish on `∂Ω` carries the Neumann and Robin
   boundary conditions.
-* Tensors are coefficient arrays: `(𝔸 X)ᵢⱼ = ∑ₖₗ aᵢⱼₖₗ Xₖₗ`, `X : Y = ∑ᵢⱼ Xᵢⱼ Yᵢⱼ` and
-  `ε(u)ᵢⱼ = (∂ⱼuᵢ + ∂ᵢuⱼ) / 2`. Matrices are functions `Fin d → Fin d → ℝ` with the sup norm.
+* Tensors are coefficient arrays, with the operations of
+  `Domains.Biology.CancerGenomics.ElasticPhaseFieldTumourControl`: `(𝔸 X)ᵢⱼ = ∑ₖₗ aᵢⱼₖₗ Xₖₗ`
+  is `apply4`, `X : Y = ∑ᵢⱼ Xᵢⱼ Yᵢⱼ` is `contract`, and the strain
+  `ε(u)ᵢⱼ = (∂ⱼuᵢ + ∂ᵢuⱼ) / 2` is `ControlProblem.strain` of the gradient field
+  `Du i j = ∂ⱼuᵢ`. Matrices are functions `Fin d → Fin d → ℝ` with the sup norm.
 * `β = β̂'` is used on `(0, 1)`, where the solution's damage lives; there the maximal monotone
   graph `∂β̂` is the single-valued `β`.
 * Argument orders: `p, g` take `(σ, z)`; `k₁, k₂, S, 𝔹` take `(φ, z)`; `Ψ` takes
@@ -83,26 +88,16 @@ open scoped ENNReal NNReal ContDiff Topology
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted
   (IsTestFunctionOn IsWeakPartialDerivOn MemH10On)
+open MathlibExt.Analysis.PDE.CylinderSobolev (cylinder)
+open Domains.Biology.CancerGenomics.ElasticPhaseFieldTumourControl (apply4 contract)
+open Domains.Biology.CancerGenomics.ElasticPhaseFieldTumourControl.ControlProblem (strain)
 
 variable {d : ℕ}
 
 /-! ### Matrices and fourth-order tensors -/
 
-/-- **Contraction of a fourth-order tensor with a matrix.** For coefficients `aᵢⱼₖₗ` and a matrix
-`X`, `(𝔸 X)ᵢⱼ = ∑ₖ ∑ₗ aᵢⱼₖₗ Xₖₗ`.
-
-Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, hypothesis (H3). -/
-def tensorApply (A : Fin d → Fin d → Fin d → Fin d → ℝ) (X : Fin d → Fin d → ℝ) :
-    Fin d → Fin d → ℝ :=
-  fun i j => ∑ k, ∑ l, A i j k l * X k l
-
-/-- **Frobenius product of matrices.** `X : Y = ∑ᵢ ∑ⱼ Xᵢⱼ Yᵢⱼ`.
-
-Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, equation (2.26c). -/
-def frob (X Y : Fin d → Fin d → ℝ) : ℝ := ∑ i, ∑ j, X i j * Y i j
-
 /-- **Symmetric part of a matrix.** `sym(G)ᵢⱼ = (Gᵢⱼ + Gⱼᵢ) / 2`; for the gradient
-`Gᵢⱼ = ∂ⱼuᵢ` of a displacement it is the linearized strain `ε(u)`.
+`Gᵢⱼ = ∂ⱼΘᵢ` of a test field `Θ` it is the strain `ε(Θ)` of the momentum balance.
 
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, system (1.1). -/
 noncomputable def symPart (G : Fin d → Fin d → ℝ) : Fin d → Fin d → ℝ :=
@@ -121,13 +116,13 @@ symmetric matrix `X`.
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, hypothesis (H3). -/
 def IsStrictlyPosDefTensor (A : Fin d → Fin d → Fin d → Fin d → ℝ) : Prop :=
   ∃ c > 0, ∀ X : Fin d → Fin d → ℝ, (∀ i j, X i j = X j i) →
-    c * frob X X ≤ frob (tensorApply A X) X
+    c * contract X X ≤ contract (apply4 A X) X
 
 /-- **Positive definite tensor.** `(𝔹 X) : X > 0` for every nonzero symmetric matrix `X`.
 
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, hypothesis (H3). -/
 def IsPosDefTensor (A : Fin d → Fin d → Fin d → Fin d → ℝ) : Prop :=
-  ∀ X : Fin d → Fin d → ℝ, (∀ i j, X i j = X j i) → X ≠ 0 → 0 < frob (tensorApply A X) X
+  ∀ X : Fin d → Fin d → ℝ, (∀ i j, X i j = X j i) → X ≠ 0 → 0 < contract (apply4 A X) X
 
 /-! ### The domain, its boundary and the cylinder -/
 
@@ -176,17 +171,12 @@ noncomputable def surface : Measure (E d) :=
   (volume (Metric.ball (0 : E (d - 1)) 1) / 2 ^ (d - 1)) •
     (Measure.hausdorffMeasure ((d - 1 : ℕ) : ℝ)).restrict (frontier D.carrier)
 
-/-- **Space–time cylinder.** `Q = (0, T) × Ω ⊆ ℝ × ℝᵈ`.
-
-Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, Section 1. -/
-def cylinder (T : ℝ) : Set (ℝ × E d) := Ioo 0 T ×ˢ D.carrier
-
 /-- **`L²(Q)` seminorm.** `‖f‖_{L²(Q)} = (∫_Q |f(t, x)|²)^{1/2}` for `f(t, x)`, as an extended
 nonnegative real (Mathlib's `eLpNorm f 2`).
 
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, Section 2.1. -/
 noncomputable def l2Q (T : ℝ) (f : ℝ → E d → ℝ) : ℝ≥0∞ :=
-  eLpNorm (Function.uncurry f) 2 (volume.restrict (D.cylinder T))
+  eLpNorm (Function.uncurry f) 2 (volume.restrict (cylinder T D.carrier))
 
 /-- **`L^∞(0, T; L²(Ω))` seminorm.** The essential supremum over `t ∈ (0, T)` of
 `‖f(t, ·)‖_{L²(Ω)}`, as an extended nonnegative real.
@@ -203,8 +193,8 @@ partial derivative `∂ᵢ f(t, ·)` on `Ω`, that is `∫_Ω f(t) ∂ᵢη = -�
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, Section 2.1 (the
 spaces `L^p(0, T; H^k)`). -/
 def IsSliceDeriv (T : ℝ) (i : Fin d) (f g : ℝ → E d → ℝ) : Prop :=
-  MemLp (Function.uncurry f) 2 (volume.restrict (D.cylinder T)) ∧
-    MemLp (Function.uncurry g) 2 (volume.restrict (D.cylinder T)) ∧
+  MemLp (Function.uncurry f) 2 (volume.restrict (cylinder T D.carrier)) ∧
+    MemLp (Function.uncurry g) 2 (volume.restrict (cylinder T D.carrier)) ∧
     ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), IsWeakPartialDerivOn D.carrier i (f t) (g t)
 
 /-- **Time-integral representation from an initial datum.** `g ∈ L²(Q)` and
@@ -214,7 +204,7 @@ time-integrated form of `∂ₜf = g` with `f(0) = f₀`.
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, Definition 2.5
 (the space `H¹(0, T; H)` and the initial conditions). -/
 def IsTimePrimitive (T : ℝ) (f₀ : E d → ℝ) (g f : ℝ → E d → ℝ) : Prop :=
-  MemLp (Function.uncurry g) 2 (volume.restrict (D.cylinder T)) ∧
+  MemLp (Function.uncurry g) 2 (volume.restrict (cylinder T D.carrier)) ∧
     ∀ t ∈ Icc 0 T, ∀ᵐ x ∂(volume.restrict D.carrier), f t x = f₀ x + ∫ s in Ioc 0 t, g s x
 
 end C2Domain
@@ -380,7 +370,7 @@ structure Hypotheses : Prop where
   B_symm : ∀ a b, IsSymmetricTensor (P.B a b)
   B_posDef : ∀ a b, IsPosDefTensor (P.B a b)
   f_measurable : ∀ i, AEStronglyMeasurable (fun y : ℝ × E d => P.f y.1 y.2 i)
-    (volume.restrict (P.dom.cylinder P.T))
+    (volume.restrict (cylinder P.T P.dom.carrier))
   f_bounded : ∀ i, P.dom.linftyL2 P.T (fun t x => P.f t x i) < ⊤
   βhat_lsc : LowerSemicontinuous P.βhat
   βhat_convex : ConvexOn ℝ≥0 univ P.βhat
@@ -392,10 +382,11 @@ structure Hypotheses : Prop where
   πhat_contDiffOn : ContDiffOn ℝ 3 P.πhat (Ioo 0 1)
   πhat_concave : ConcaveOn ℝ univ P.πhat
   perturb_lipschitz : ∃ K, LipschitzWith K P.perturb
-  ι_memLp_top : MemLp (Function.uncurry P.ι) ⊤ (volume.restrict (P.dom.cylinder P.T))
+  ι_memLp_top : MemLp (Function.uncurry P.ι) ⊤ (volume.restrict (cylinder P.T P.dom.carrier))
   ι_H1 : ∃ (ι₀ : E d → ℝ) (ιt : ℝ → E d → ℝ), MemLp ι₀ 2 (volume.restrict P.dom.carrier) ∧
-    MemLp (Function.uncurry ιt) 2 (volume.restrict (P.dom.cylinder P.T)) ∧
-    ∀ᵐ y ∂(volume.restrict (P.dom.cylinder P.T)), P.ι y.1 y.2 = ι₀ y.2 + ∫ s in Ioc 0 y.1, ιt s y.2
+    MemLp (Function.uncurry ιt) 2 (volume.restrict (cylinder P.T P.dom.carrier)) ∧
+    ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)),
+      P.ι y.1 y.2 = ι₀ y.2 + ∫ s in Ioc 0 y.1, ιt s y.2
   Ψ_contDiffOn : ContDiffOn ℝ 1 P.Ψ (P.dom.carrier ×ˢ univ)
   Ψ_bounded : ∃ c, ∀ y ∈ P.dom.carrier ×ˢ (univ : Set (ℝ × (Fin d → Fin d → ℝ))), |P.Ψ y| ≤ c
   Ψ_fderiv_bounded : ∃ c,
@@ -429,9 +420,9 @@ Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, Sec
 spaces `U` and `U_R`). -/
 def ControlBound (R : ℝ) (χ : (ℝ → E d → ℝ) × (ℝ → E d → ℝ)) : Prop :=
   (∃ Dχ : Fin d → ℝ → E d → ℝ, (∀ i, P.dom.IsSliceDeriv P.T i χ.1 (Dχ i)) ∧
-      ∫ y in P.dom.cylinder P.T, (χ.1 y.1 y.2 ^ 2 + ∑ i, Dχ i y.1 y.2 ^ 2) ≤ R ^ 2) ∧
-    AEStronglyMeasurable (Function.uncurry χ.2) (volume.restrict (P.dom.cylinder P.T)) ∧
-    ∀ᵐ y ∂(volume.restrict (P.dom.cylinder P.T)), |χ.1 y.1 y.2| ≤ R ∧ |χ.2 y.1 y.2| ≤ R
+      ∫ y in cylinder P.T P.dom.carrier, (χ.1 y.1 y.2 ^ 2 + ∑ i, Dχ i y.1 y.2 ^ 2) ≤ R ^ 2) ∧
+    AEStronglyMeasurable (Function.uncurry χ.2) (volume.restrict (cylinder P.T P.dom.carrier)) ∧
+    ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)), |χ.1 y.1 y.2| ≤ R ∧ |χ.2 y.1 y.2| ≤ R
 
 /-- **Control space `U`.** `χ ∈ U = [L²(0, T; H¹(Ω)) ∩ L^∞(Q)] × L^∞(Q)`: `ControlBound R χ` for
 some `R`.
@@ -479,10 +470,11 @@ Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, Sec
 `U¹_ad`, `U²_ad`). -/
 def admissible : Set ((ℝ → E d → ℝ) × (ℝ → E d → ℝ)) :=
   {χ | (∃ Dχ : Fin d → ℝ → E d → ℝ, (∀ i, P.dom.IsSliceDeriv P.T i χ.1 (Dχ i)) ∧
-        ∫ y in P.dom.cylinder P.T, (χ.1 y.1 y.2 ^ 2 + ∑ i, Dχ i y.1 y.2 ^ 2) ≤ Ad.Cad ^ 2) ∧
-      MemLp (Function.uncurry χ.1) ⊤ (volume.restrict (P.dom.cylinder P.T)) ∧
-      MemLp (Function.uncurry χ.2) ⊤ (volume.restrict (P.dom.cylinder P.T)) ∧
-      ∀ᵐ y ∂(volume.restrict (P.dom.cylinder P.T)),
+        ∫ y in cylinder P.T P.dom.carrier, (χ.1 y.1 y.2 ^ 2 + ∑ i, Dχ i y.1 y.2 ^ 2) ≤
+          Ad.Cad ^ 2) ∧
+      MemLp (Function.uncurry χ.1) ⊤ (volume.restrict (cylinder P.T P.dom.carrier)) ∧
+      MemLp (Function.uncurry χ.2) ⊤ (volume.restrict (cylinder P.T P.dom.carrier)) ∧
+      ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)),
         Ad.lo₁ y.1 y.2 ≤ χ.1 y.1 y.2 ∧ χ.1 y.1 y.2 ≤ Ad.hi₁ y.1 y.2 ∧
         Ad.lo₂ y.1 y.2 ≤ χ.2 y.1 y.2 ∧ χ.2 y.1 y.2 ≤ Ad.hi₂ y.1 y.2}
 
@@ -492,10 +484,10 @@ def admissible : Set ((ℝ → E d → ℝ) × (ℝ → E d → ℝ)) :=
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, Section 1. -/
 structure Hypotheses : Prop where
   Cad_pos : 0 < Ad.Cad
-  lo₁_mem : MemLp (Function.uncurry Ad.lo₁) ⊤ (volume.restrict (P.dom.cylinder P.T))
-  hi₁_mem : MemLp (Function.uncurry Ad.hi₁) ⊤ (volume.restrict (P.dom.cylinder P.T))
-  lo₂_mem : MemLp (Function.uncurry Ad.lo₂) ⊤ (volume.restrict (P.dom.cylinder P.T))
-  hi₂_mem : MemLp (Function.uncurry Ad.hi₂) ⊤ (volume.restrict (P.dom.cylinder P.T))
+  lo₁_mem : MemLp (Function.uncurry Ad.lo₁) ⊤ (volume.restrict (cylinder P.T P.dom.carrier))
+  hi₁_mem : MemLp (Function.uncurry Ad.hi₁) ⊤ (volume.restrict (cylinder P.T P.dom.carrier))
+  lo₂_mem : MemLp (Function.uncurry Ad.lo₂) ⊤ (volume.restrict (cylinder P.T P.dom.carrier))
+  hi₂_mem : MemLp (Function.uncurry Ad.hi₂) ⊤ (volume.restrict (cylinder P.T P.dom.carrier))
   nonempty : (Ad.admissible P).Nonempty
 
 end AdmissibleData
@@ -541,26 +533,6 @@ structure State (d : ℕ) where
   /-- `∂ⱼ∂ᵢz`. -/
   D2z : Fin d → Fin d → ℝ → E d → ℝ
 
-namespace State
-
-variable (s : State d)
-
-/-- **Strain of the displacement.** `ε(u)(t, x)ᵢⱼ = (∂ⱼuᵢ + ∂ᵢuⱼ) / 2`, from the gradient field
-`Du`.
-
-Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, system (1.1). -/
-noncomputable def strain (t : ℝ) (x : E d) : Fin d → Fin d → ℝ :=
-  symPart fun i j => s.Du i j t x
-
-/-- **Strain rate.** `ε(∂ₜu)(t, x)ᵢⱼ = (∂ⱼwᵢ + ∂ᵢwⱼ) / 2`, from the gradient field `Dw` of the
-velocity.
-
-Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, system (1.1). -/
-noncomputable def strainRate (t : ℝ) (x : E d) : Fin d → Fin d → ℝ :=
-  symPart fun i j => s.Dw i j t x
-
-end State
-
 namespace Model
 
 variable (P : Model d)
@@ -591,13 +563,14 @@ structure IsWeakSolution (χ : (ℝ → E d → ℝ) × (ℝ → E d → ℝ)) (
   φ_grad : ∀ i, P.dom.IsSliceDeriv P.T i s.φ (s.Dφ i)
   φ_grad_bounded : ∀ i, P.dom.linftyL2 P.T (s.Dφ i) < ⊤
   φ_hess : ∀ i j, P.dom.IsSliceDeriv P.T j (s.Dφ i) (s.D2φ i j)
-  φ_bounds : ∀ᵐ y ∂(volume.restrict (P.dom.cylinder P.T)), 0 ≤ s.φ y.1 y.2 ∧ s.φ y.1 y.2 ≤ P.N
+  φ_bounds : ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)),
+    0 ≤ s.φ y.1 y.2 ∧ s.φ y.1 y.2 ≤ P.N
   φ_eq : ∀ᵐ t ∂(volume.restrict (Ioo 0 P.T)), ∀ η : E d → ℝ, IsTestFunctionOn univ η →
     ∫ x in P.dom.carrier, (s.φt t x * η x + ∑ i, s.Dφ i t x * partialDeriv i η x) =
       ∫ x in P.dom.carrier, P.source (s.φ t x) (s.σ t x) (s.z t x) (χ.1 t x) * η x
   σ_grad : ∀ i, P.dom.IsSliceDeriv P.T i s.σ (s.Dσ i)
   σ_slice : ∀ t ∈ Icc 0 P.T, MemLp (s.σ t) 2 (volume.restrict P.dom.carrier)
-  σ_bounds : ∃ M : ℝ, ∀ᵐ y ∂(volume.restrict (P.dom.cylinder P.T)),
+  σ_bounds : ∃ M : ℝ, ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)),
     0 ≤ s.σ y.1 y.2 ∧ s.σ y.1 y.2 ≤ M
   σb_memLp : MemLp (Function.uncurry s.σb) 2 ((volume.restrict (Ioo 0 P.T)).prod P.dom.surface)
   σb_trace : ∀ᵐ t ∂(volume.restrict (Ioo 0 P.T)), ∀ Φ : Fin d → E d → ℝ,
@@ -621,21 +594,22 @@ structure IsWeakSolution (χ : (ℝ → E d → ℝ) × (ℝ → E d → ℝ)) (
     MemH10On P.dom.carrier (fun x => s.w t x i)
   u_eq : ∀ᵐ t ∂(volume.restrict (Ioo 0 P.T)), ∀ Θ : Fin d → E d → ℝ,
     (∀ i, IsTestFunctionOn P.dom.carrier (Θ i)) →
-      ∫ x in P.dom.carrier, frob (tensorApply P.A (s.strainRate t x) +
-          tensorApply (P.B (s.φ t x) (s.z t x)) (s.strain t x))
+      ∫ x in P.dom.carrier, contract (apply4 P.A (strain s.Dw t x) +
+          apply4 (P.B (s.φ t x) (s.z t x)) (strain s.Du t x))
         (symPart fun i j => partialDeriv j (Θ i) x) =
       ∫ x in P.dom.carrier, ∑ i, P.f t x i * Θ i x
   z_time : P.dom.IsTimePrimitive P.T P.z₀ s.zt s.z
   z_grad : ∀ i, P.dom.IsSliceDeriv P.T i s.z (s.Dz i)
   z_grad_bounded : ∀ i, P.dom.linftyL2 P.T (s.Dz i) < ⊤
   z_hess : ∀ i j, P.dom.IsSliceDeriv P.T j (s.Dz i) (s.D2z i j)
-  z_bounds : ∀ᵐ y ∂(volume.restrict (P.dom.cylinder P.T)), 0 < s.z y.1 y.2 ∧ s.z y.1 y.2 < 1
+  z_bounds : ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)),
+    0 < s.z y.1 y.2 ∧ s.z y.1 y.2 < 1
   beta_memLp : MemLp (fun y : ℝ × E d => P.beta (s.z y.1 y.2)) 2
-    (volume.restrict (P.dom.cylinder P.T))
+    (volume.restrict (cylinder P.T P.dom.carrier))
   z_eq : ∀ᵐ t ∂(volume.restrict (Ioo 0 P.T)), ∀ η : E d → ℝ, IsTestFunctionOn univ η →
     ∫ x in P.dom.carrier, (s.zt t x * η x + ∑ i, s.Dz i t x * partialDeriv i η x +
         P.beta (s.z t x) * η x + P.perturb (s.z t x) * η x) =
-      ∫ x in P.dom.carrier, (P.ι t x - P.Ψ (x, s.φ t x, s.strain t x)) * η x
+      ∫ x in P.dom.carrier, (P.ι t x - P.Ψ (x, s.φ t x, strain s.Du t x)) * η x
 
 /-- **Norms of the energy estimate (2.27).** With further weak derivatives `∂ᵢ∂ₜφ`, `∂ₖ∂ⱼ∂ᵢφ`,
 `∂ᵢ∂ₜz`, `∂ₖ∂ⱼuᵢ`, `∂ₖ∂ⱼwᵢ` in `L²(Q)`, every norm of (2.27) is at most `C`:
@@ -666,8 +640,8 @@ def EnergyBound (C : ℝ) (s : State d) : Prop :=
       (∀ i, P.dom.l2Q P.T (s.Dσ i) ≤ ENNReal.ofReal C) ∧
       ∀ ψ : ℝ × E d → ℝ, ContDiff ℝ (⊤ : ℕ∞) ψ → HasCompactSupport ψ →
         tsupport ψ ⊆ Ioo 0 P.T ×ˢ univ →
-        |∫ y in P.dom.cylinder P.T, s.σ y.1 y.2 * fderiv ℝ ψ y (1, 0)| ≤
-          C * Real.sqrt (∫ y in P.dom.cylinder P.T,
+        |∫ y in cylinder P.T P.dom.carrier, s.σ y.1 y.2 * fderiv ℝ ψ y (1, 0)| ≤
+          C * Real.sqrt (∫ y in cylinder P.T P.dom.carrier,
             (ψ y ^ 2 + ∑ i, fderiv ℝ ψ y (0, EuclideanSpace.single i 1) ^ 2))) ∧
     -- `u ∈ W^{1,∞}(0, T; H²)`
     (∀ i, P.dom.linftyL2 P.T (fun t x => s.u t x i) ≤ ENNReal.ofReal C ∧
@@ -753,9 +727,9 @@ structure CostData.Hypotheses (P : Model d) (Cd : CostData d) : Prop where
     0 ≤ Cd.α₇ ∧ 0 ≤ Cd.α₈ ∧ 0 ≤ Cd.α₉
   α_ne_zero : Cd.α₁ ≠ 0 ∨ Cd.α₂ ≠ 0 ∨ Cd.α₃ ≠ 0 ∨ Cd.α₄ ≠ 0 ∨ Cd.α₅ ≠ 0 ∨ Cd.α₆ ≠ 0 ∨
     Cd.α₇ ≠ 0 ∨ Cd.α₈ ≠ 0 ∨ Cd.α₉ ≠ 0
-  φQ_mem : MemLp (Function.uncurry Cd.φQ) 2 (volume.restrict (P.dom.cylinder P.T))
-  σQ_mem : MemLp (Function.uncurry Cd.σQ) 2 (volume.restrict (P.dom.cylinder P.T))
-  zQ_mem : MemLp (Function.uncurry Cd.zQ) 2 (volume.restrict (P.dom.cylinder P.T))
+  φQ_mem : MemLp (Function.uncurry Cd.φQ) 2 (volume.restrict (cylinder P.T P.dom.carrier))
+  σQ_mem : MemLp (Function.uncurry Cd.σQ) 2 (volume.restrict (cylinder P.T P.dom.carrier))
+  zQ_mem : MemLp (Function.uncurry Cd.zQ) 2 (volume.restrict (cylinder P.T P.dom.carrier))
   φΩ_mem : MemLp Cd.φΩ 2 (volume.restrict P.dom.carrier)
   σΩ_mem : MemLp Cd.σΩ 2 (volume.restrict P.dom.carrier)
   γ_nonneg : ∀ x ∈ P.dom.carrier, ∀ r, 0 ≤ Cd.γ x r
@@ -768,26 +742,27 @@ namespace Model
 
 variable (P : Model d)
 
-/-- **Tracking cost (1.4).** For a state `s` and a control `χ`,
-`𝒥 = α₁/2 ‖φ - φ_Q‖²_{L²(Q)} + α₂/2 ‖φ(T) - φ_Ω‖²_{L²(Ω)} + α₃ ∫_Ω φ(T)
-  + α₄/2 ‖σ - σ_Q‖²_{L²(Q)} + α₅/2 ‖σ(T) - σ_Ω‖²_{L²(Ω)} + α₆/2 ∫_Q γ(x, φ) ε(u) : ε(u)
-  + α₇/2 ‖z - z_Q‖²_{L²(Q)} + α₈ ∫_Ω z(T) + α₉/2 ∫_Q (χ₁² + χ₂²)`,
-where `φ(T), σ(T), z(T)` are the slices of the state at `t = T` and
-`‖√γ(φ) ε(u)‖² = ∫_Q γ(x, φ) ε(u) : ε(u)`.
+/-- **Tracking cost (1.4).** For a state `s` and a control `χ`, `𝒥` is the sum of the terms
+`α₁/2 ‖φ - φ_Q‖²_{L²(Q)}`, `α₂/2 ‖φ(T) - φ_Ω‖²_{L²(Ω)}`, `α₃ ∫_Ω φ(T)`,
+`α₄/2 ‖σ - σ_Q‖²_{L²(Q)}`, `α₅/2 ‖σ(T) - σ_Ω‖²_{L²(Ω)}`, `α₆/2 ∫_Q γ(x, φ) ε(u) : ε(u)`,
+`α₇/2 ‖z - z_Q‖²_{L²(Q)}`, `α₈ ∫_Ω z(T)` and `α₉/2 ∫_Q (χ₁² + χ₂²)`, where
+`φ(T), σ(T), z(T)` are the slices of the state at `t = T`, `ε(u)` is
+`ElasticPhaseFieldTumourControl.ControlProblem.strain` of the gradient field `Du`, `:` is
+`ElasticPhaseFieldTumourControl.contract`, and `‖√γ(φ) ε(u)‖² = ∫_Q γ(x, φ) ε(u) : ε(u)`.
 
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, equation (1.4). -/
 noncomputable def cost (Cd : CostData d) (s : State d)
     (χ : (ℝ → E d → ℝ) × (ℝ → E d → ℝ)) : ℝ :=
-  Cd.α₁ / 2 * (∫ y in P.dom.cylinder P.T, (s.φ y.1 y.2 - Cd.φQ y.1 y.2) ^ 2) +
+  Cd.α₁ / 2 * (∫ y in cylinder P.T P.dom.carrier, (s.φ y.1 y.2 - Cd.φQ y.1 y.2) ^ 2) +
     Cd.α₂ / 2 * (∫ x in P.dom.carrier, (s.φ P.T x - Cd.φΩ x) ^ 2) +
     Cd.α₃ * (∫ x in P.dom.carrier, s.φ P.T x) +
-    Cd.α₄ / 2 * (∫ y in P.dom.cylinder P.T, (s.σ y.1 y.2 - Cd.σQ y.1 y.2) ^ 2) +
+    Cd.α₄ / 2 * (∫ y in cylinder P.T P.dom.carrier, (s.σ y.1 y.2 - Cd.σQ y.1 y.2) ^ 2) +
     Cd.α₅ / 2 * (∫ x in P.dom.carrier, (s.σ P.T x - Cd.σΩ x) ^ 2) +
-    Cd.α₆ / 2 * (∫ y in P.dom.cylinder P.T,
-      Cd.γ y.2 (s.φ y.1 y.2) * frob (s.strain y.1 y.2) (s.strain y.1 y.2)) +
-    Cd.α₇ / 2 * (∫ y in P.dom.cylinder P.T, (s.z y.1 y.2 - Cd.zQ y.1 y.2) ^ 2) +
+    Cd.α₆ / 2 * (∫ y in cylinder P.T P.dom.carrier,
+      Cd.γ y.2 (s.φ y.1 y.2) * contract (strain s.Du y.1 y.2) (strain s.Du y.1 y.2)) +
+    Cd.α₇ / 2 * (∫ y in cylinder P.T P.dom.carrier, (s.z y.1 y.2 - Cd.zQ y.1 y.2) ^ 2) +
     Cd.α₈ * (∫ x in P.dom.carrier, s.z P.T x) +
-    Cd.α₉ / 2 * (∫ y in P.dom.cylinder P.T, (χ.1 y.1 y.2 ^ 2 + χ.2 y.1 y.2 ^ 2))
+    Cd.α₉ / 2 * (∫ y in cylinder P.T P.dom.carrier, (χ.1 y.1 y.2 ^ 2 + χ.2 y.1 y.2 ^ 2))
 
 end Model
 
@@ -805,13 +780,14 @@ theorem C2Domain.isOpen (D : C2Domain d) : IsOpen D.carrier := by
 
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, Section 1. -/
 theorem C2Domain.measurableSet_cylinder (D : C2Domain d) (T : ℝ) :
-    MeasurableSet (D.cylinder T) :=
+    MeasurableSet (cylinder T D.carrier) :=
   measurableSet_Ioo.prod D.isOpen.measurableSet
 
-/-- **Frobenius square is nonnegative.** `X : X = ∑ᵢⱼ Xᵢⱼ² ≥ 0` for every matrix `X`.
+/-- **Self-contraction is nonnegative.** `X : X = ∑ᵢⱼ Xᵢⱼ² ≥ 0` for every matrix `X`, with `:`
+the contraction `ElasticPhaseFieldTumourControl.contract`.
 
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, equation (1.4). -/
-theorem frob_self_nonneg (X : Fin d → Fin d → ℝ) : 0 ≤ frob X X :=
+theorem contract_self_nonneg (X : Fin d → Fin d → ℝ) : 0 ≤ contract X X :=
   Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => mul_self_nonneg (X i j)
 
 /-- **The strain is symmetric.** `sym(G)ᵢⱼ = sym(G)ⱼᵢ` for every matrix `G`.
@@ -865,15 +841,15 @@ theorem Model.cost_nonneg (P : Model d) (Cd : CostData d) (s : State d)
     0 ≤ P.cost Cd s χ := by
   obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩ := hα
   have hQ := P.dom.measurableSet_cylinder P.T
-  have hsq : ∀ (F : ℝ × E d → ℝ), 0 ≤ ∫ y in P.dom.cylinder P.T, F y ^ 2 :=
+  have hsq : ∀ (F : ℝ × E d → ℝ), 0 ≤ ∫ y in cylinder P.T P.dom.carrier, F y ^ 2 :=
     fun F => integral_nonneg fun y => sq_nonneg (F y)
   have hsqΩ : ∀ (F : E d → ℝ), 0 ≤ ∫ x in P.dom.carrier, F x ^ 2 :=
     fun F => integral_nonneg fun x => sq_nonneg (F x)
-  have hγQ : 0 ≤ ∫ y in P.dom.cylinder P.T,
-      Cd.γ y.2 (s.φ y.1 y.2) * frob (s.strain y.1 y.2) (s.strain y.1 y.2) := by
+  have hγQ : 0 ≤ ∫ y in cylinder P.T P.dom.carrier,
+      Cd.γ y.2 (s.φ y.1 y.2) * contract (strain s.Du y.1 y.2) (strain s.Du y.1 y.2) := by
     refine setIntegral_nonneg hQ fun y hy => ?_
-    exact mul_nonneg (hγ y.2 hy.2 _) (frob_self_nonneg _)
-  have hχ : 0 ≤ ∫ y in P.dom.cylinder P.T, (χ.1 y.1 y.2 ^ 2 + χ.2 y.1 y.2 ^ 2) :=
+    exact mul_nonneg (hγ y.2 hy.2 _) (contract_self_nonneg _)
+  have hχ : 0 ≤ ∫ y in cylinder P.T P.dom.carrier, (χ.1 y.1 y.2 ^ 2 + χ.2 y.1 y.2 ^ 2) :=
     integral_nonneg fun y => add_nonneg (sq_nonneg _) (sq_nonneg _)
   have hφ : 0 ≤ ∫ x in P.dom.carrier, s.φ P.T x := integral_nonneg_of_ae hφT
   have hz : 0 ≤ ∫ x in P.dom.carrier, s.z P.T x := integral_nonneg_of_ae hzT

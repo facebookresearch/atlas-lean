@@ -11,9 +11,11 @@ module
 public import Domains.Biology.CancerGenomics.LactateDamageControl
 public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.Topology.Semicontinuity.Basic
 
 /-! Tests for the lactate–damage tumour model.
@@ -28,6 +30,11 @@ public import Mathlib.Topology.Semicontinuity.Basic
   control (`isWeakSolution_state₀`). This joint witness is degenerate: a spatially and temporally
   constant state of a model whose rates, forcing and data vanish, with `β(1/2) + π(1/2) = 0`.
   Its cost is `0`.
+* `state₀` satisfies `Model.EnergyBound 1` with zero witnesses for the further weak derivatives
+  (`energyBound_state₀`): every norm vanishes except `‖z‖_{L²(Q)}` and `‖z‖_{L^∞(0,T;L²)}`, both
+  `π^{1/2} / 2 < 1` (`l2Q_state₀_z`, `linftyL2_state₀_z`). Against itself for the zero control,
+  whose distance `Model.controlDist` from itself is `0` (`controlDist_control₀`), it satisfies
+  `Model.DifferenceBound 0` (`differenceBound_state₀`).
 * The cylinder weak derivative rejects a witness outside `L²(Q)`: `g(t, x) = 1 / t`
   (`not_isSliceDeriv_inv`).
 -/
@@ -42,6 +49,9 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E pa
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted
   (IsTestFunctionOn IsWeakPartialDerivOn MemH10On)
 open Domains.Biology.CancerGenomics.LactateDamageControl
+open MathlibExt.Analysis.PDE.CylinderSobolev (cylinder)
+open Domains.Biology.CancerGenomics.ElasticPhaseFieldTumourControl (apply4 contract)
+open Domains.Biology.CancerGenomics.ElasticPhaseFieldTumourControl.ControlProblem (strain)
 
 /-! ### Generic witnesses for the function classes -/
 
@@ -106,13 +116,13 @@ theorem isSliceDeriv_zero {d : ℕ} (D : C2Domain d) (T : ℝ) (i : Fin d) :
   ⟨MemLp.zero', MemLp.zero', ae_of_all _ fun _ => isWeakPartialDerivOn_zero _ i⟩
 
 theorem volume_cylinder_lt_top {d : ℕ} (D : C2Domain d) (T : ℝ) :
-    volume (D.cylinder T) < ⊤ := by
-  rw [C2Domain.cylinder, Measure.volume_eq_prod, Measure.prod_prod]
+    volume (cylinder T D.carrier) < ⊤ := by
+  rw [cylinder, Measure.volume_eq_prod, Measure.prod_prod]
   exact ENNReal.mul_lt_top (by simp) D.isBounded.measure_lt_top
 
 theorem isSliceDeriv_const {d : ℕ} (D : C2Domain d) (T : ℝ) (i : Fin d) (c : ℝ) :
     D.IsSliceDeriv T i (fun _ _ => c) (fun _ _ => 0) := by
-  have : IsFiniteMeasure (volume.restrict (D.cylinder T)) :=
+  have : IsFiniteMeasure (volume.restrict (cylinder T D.carrier)) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact volume_cylinder_lt_top D T⟩
   exact ⟨memLp_const c, MemLp.zero', ae_of_all _ fun _ => isWeakPartialDerivOn_const i c⟩
 
@@ -158,25 +168,25 @@ theorem disk_contDiff_three : ContDiff ℝ 3 disk.ρ := (contDiff_norm_sq ℝ).s
 noncomputable def idTensor : Fin 2 → Fin 2 → Fin 2 → Fin 2 → ℝ :=
   fun i j k l => ((if i = k ∧ j = l then 1 else 0) + (if i = l ∧ j = k then 1 else 0)) / 2
 
-theorem tensorApply_idTensor (X : Fin 2 → Fin 2 → ℝ) : tensorApply idTensor X = symPart X := by
+theorem apply4_idTensor (X : Fin 2 → Fin 2 → ℝ) : apply4 idTensor X = symPart X := by
   funext i j
   fin_cases i <;> fin_cases j <;>
-    simp [tensorApply, idTensor, symPart, Fin.sum_univ_two] <;> ring
+    simp [apply4, idTensor, symPart, Fin.sum_univ_two] <;> ring
 
 theorem idTensor_symm : IsSymmetricTensor idTensor := by
   intro i j k l
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp [idTensor]
 
-theorem frob_pos {X : Fin 2 → Fin 2 → ℝ} (hX : X ≠ 0) : 0 < frob X X := by
+theorem contract_pos {X : Fin 2 → Fin 2 → ℝ} (hX : X ≠ 0) : 0 < contract X X := by
   obtain ⟨i, j, hij⟩ : ∃ i j, X i j ≠ 0 := by
     by_contra h
     push Not at h
     exact hX (funext fun i => funext fun j => h i j)
-  have hle : X i j * X i j ≤ frob X X := by
+  have hle : X i j * X i j ≤ contract X X := by
     calc X i j * X i j ≤ ∑ j', X i j' * X i j' :=
           Finset.single_le_sum (f := fun j' => X i j' * X i j')
             (fun j' _ => mul_self_nonneg _) (Finset.mem_univ j)
-      _ ≤ frob X X :=
+      _ ≤ contract X X :=
           Finset.single_le_sum (f := fun i' => ∑ j', X i' j' * X i' j')
             (fun i' _ => Finset.sum_nonneg fun j' _ => mul_self_nonneg _) (Finset.mem_univ i)
   exact lt_of_lt_of_le (mul_self_pos.2 hij) hle
@@ -187,11 +197,11 @@ theorem symPart_of_symm {X : Fin 2 → Fin 2 → ℝ} (hX : ∀ i j, X i j = X j
   ring
 
 theorem idTensor_strictlyPosDef : IsStrictlyPosDefTensor idTensor :=
-  ⟨1, one_pos, fun X hX => by rw [tensorApply_idTensor, symPart_of_symm hX, one_mul]⟩
+  ⟨1, one_pos, fun X hX => by rw [apply4_idTensor, symPart_of_symm hX, one_mul]⟩
 
 theorem idTensor_posDef : IsPosDefTensor idTensor := fun X hX h0 => by
-  rw [tensorApply_idTensor, symPart_of_symm hX]
-  exact frob_pos h0
+  rw [apply4_idTensor, symPart_of_symm hX]
+  exact contract_pos h0
 
 theorem abs_idTensor_le (i j k l : Fin 2) : |idTensor i j k l| ≤ 1 := by
   unfold idTensor
@@ -538,7 +548,7 @@ theorem isWeakSolution_state₀ : model₀.IsWeakSolution control₀ state₀ wh
       exact ENNReal.zero_lt_top
   w_dirichlet := ae_of_all _ fun _ _ => memH10On_zero _
   u_eq := ae_of_all _ fun t Θ _ => by
-    simp [state₀, model₀, State.strain, State.strainRate, symPart, tensorApply, frob]
+    simp [state₀, model₀, strain, symPart, apply4, contract]
   z_time := isTimePrimitive_const _ _ (1 / 2)
   z_grad := fun i => isSliceDeriv_const _ _ i (1 / 2)
   z_grad_bounded := fun i => by
@@ -570,6 +580,101 @@ example (φ σ z : ℝ) : model₀.uptake φ σ z = 0 := by simp [Model.uptake, 
 example (σ : ℝ) (hσ : 0 ≤ σ) : model₀.uptake 0 σ 0 ∈ Icc 0 0 :=
   model₀.uptake_mem_Icc (by simp [model₀]) (by simp [model₀]) (by simp [model₀]) hσ
 
+/-! ### The energy and difference bounds -/
+
+theorem l2Q_zero {d : ℕ} (D : C2Domain d) (T : ℝ) : D.l2Q T (fun _ _ => 0) = 0 := by
+  change eLpNorm (fun _ : ℝ × E d => (0 : ℝ)) 2 _ = 0
+  exact eLpNorm_fun_zero
+
+theorem l2Q_zero' {d : ℕ} (D : C2Domain d) (T : ℝ) : D.l2Q T 0 = 0 :=
+  l2Q_zero D T
+
+theorem linftyL2_zero' {d : ℕ} (D : C2Domain d) (T : ℝ) : D.linftyL2 T 0 = 0 :=
+  linftyL2_zero D T
+
+theorem volume_disk : volume disk.carrier = ENNReal.ofReal Real.pi := by
+  change volume (Metric.ball (0 : E 2) 1) = _
+  rw [EuclideanSpace.volume_ball_fin_two, ENNReal.ofReal_one, one_pow, one_mul]
+
+theorem volume_cylinder_disk : volume (cylinder 1 disk.carrier) = ENNReal.ofReal Real.pi := by
+  rw [cylinder, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo, sub_zero,
+    ENNReal.ofReal_one, one_mul, volume_disk]
+
+theorem enorm_half_mul_sqrt_pi :
+    ‖(1 / 2 : ℝ)‖ₑ * ENNReal.ofReal Real.pi ^ (1 / (2 : ℝ≥0∞).toReal) =
+      ENNReal.ofReal (Real.sqrt Real.pi / 2) := by
+  rw [ENNReal.toReal_ofNat, Real.eNorm_eq_ofReal_abs,
+    ENNReal.ofReal_rpow_of_nonneg (p := 1 / 2) Real.pi_pos.le (by norm_num),
+    ← ENNReal.ofReal_mul (abs_nonneg _), ← Real.sqrt_eq_rpow]
+  congr 1
+  rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+  ring
+
+theorem sqrt_pi_div_two_lt_one : Real.sqrt Real.pi / 2 < 1 := by
+  have h : Real.sqrt Real.pi < 2 := (Real.sqrt_lt' two_pos).2 (by norm_num [Real.pi_lt_four])
+  linarith
+
+/-- The damage `z = 1/2` of `state₀` has `‖z‖_{L²(Q)} = π^{1/2} / 2` on the unit disk over
+`(0, 1)`. -/
+theorem l2Q_state₀_z : disk.l2Q 1 state₀.z = ENNReal.ofReal (Real.sqrt Real.pi / 2) := by
+  change eLpNorm (fun _ : ℝ × E 2 => (1 / 2 : ℝ)) 2
+    (volume.restrict (cylinder 1 disk.carrier)) = _
+  rw [eLpNorm_const' (p := 2) _ (by norm_num) (by simp), Measure.restrict_apply_univ,
+    volume_cylinder_disk]
+  exact enorm_half_mul_sqrt_pi
+
+/-- The damage `z = 1/2` of `state₀` has `‖z‖_{L^∞(0,T;L²)} = π^{1/2} / 2` on the unit disk over
+`(0, 1)`. -/
+theorem linftyL2_state₀_z :
+    disk.linftyL2 1 state₀.z = ENNReal.ofReal (Real.sqrt Real.pi / 2) := by
+  have hμ : volume.restrict (Ioo (0 : ℝ) 1) ≠ 0 := by
+    rw [Ne, Measure.restrict_eq_zero, Real.volume_Ioo]
+    norm_num
+  change essSup (fun _ : ℝ => eLpNorm (fun _ : E 2 => (1 / 2 : ℝ)) 2
+    (volume.restrict disk.carrier)) (volume.restrict (Ioo 0 1)) = _
+  rw [essSup_const _ hμ, eLpNorm_const' (p := 2) _ (by norm_num) (by simp),
+    Measure.restrict_apply_univ, volume_disk]
+  exact enorm_half_mul_sqrt_pi
+
+/-- `state₀` satisfies the energy bound with constant `1`: with zero witnesses for the further
+weak derivatives, every norm vanishes except `‖z‖_{L²(Q)}` and `‖z‖_{L^∞(0,T;L²)}`, which equal
+`π^{1/2} / 2 < 1`. -/
+theorem energyBound_state₀ : model₀.EnergyBound 1 state₀ := by
+  have h0 : disk.l2Q 1 (fun _ _ => 0) ≤ ENNReal.ofReal 1 := by
+    rw [l2Q_zero]
+    exact zero_le
+  have h0' : disk.linftyL2 1 (fun _ _ => 0) ≤ ENNReal.ofReal 1 := by
+    rw [linftyL2_zero]
+    exact zero_le
+  have hz : disk.l2Q 1 state₀.z ≤ ENNReal.ofReal 1 := by
+    rw [l2Q_state₀_z]
+    exact ENNReal.ofReal_le_ofReal sqrt_pi_div_two_lt_one.le
+  have hz' : disk.linftyL2 1 state₀.z ≤ ENNReal.ofReal 1 := by
+    rw [linftyL2_state₀_z]
+    exact ENNReal.ofReal_le_ofReal sqrt_pi_div_two_lt_one.le
+  unfold Model.EnergyBound
+  refine ⟨fun _ _ _ => 0, fun _ _ _ _ _ => 0, fun _ _ _ => 0, fun _ _ _ _ _ => 0,
+    fun _ _ _ _ _ => 0, fun i => isSliceDeriv_zero _ _ i, fun _ _ k => isSliceDeriv_zero _ _ k,
+    fun i => isSliceDeriv_zero _ _ i, fun _ _ k => isSliceDeriv_zero _ _ k,
+    fun _ _ k => isSliceDeriv_zero _ _ k,
+    ⟨h0, h0, h0', fun _ => ⟨h0, h0, h0', fun _ => ⟨h0', fun _ => h0⟩⟩⟩,
+    ⟨h0', h0, fun _ => h0, fun ψ _ _ _ => ?_⟩,
+    fun _ => ⟨h0', h0', fun _ => ⟨h0', h0', fun _ => ⟨h0', h0'⟩⟩⟩,
+    ⟨hz, h0, hz', fun _ => ⟨h0, h0, h0', fun _ => h0'⟩⟩⟩
+  simp only [state₀, zero_mul, integral_zero, abs_zero]
+  positivity
+
+/-- The zero control is at distance `0` from itself. -/
+theorem controlDist_control₀ : model₀.controlDist control₀ control₀ = 0 := by
+  simp only [Model.controlDist, sub_self, l2Q_zero', add_zero]
+
+/-- `state₀` satisfies the continuous-dependence inequality with constant `0` against itself for
+the zero control: every difference norm vanishes. -/
+theorem differenceBound_state₀ :
+    model₀.DifferenceBound 0 control₀ control₀ state₀ state₀ := by
+  simp only [Model.DifferenceBound, controlDist_control₀, mul_zero, sub_self, l2Q_zero,
+    l2Q_zero', linftyL2_zero', le_refl, and_self, implies_true]
+
 /-! ### A witness outside `L²(Q)` is rejected -/
 
 /-- `g(t, x) = 1 / t` is not a spatial weak derivative on the cylinder of `disk` over `(0, 1)`:
@@ -578,7 +683,7 @@ theorem not_isSliceDeriv_inv (f : ℝ → E 2 → ℝ) (i : Fin 2) :
     ¬ disk.IsSliceDeriv 1 i f (fun t _ => t⁻¹) := by
   rintro ⟨-, hg, -⟩
   have hsq := hg.integrable_sq
-  rw [C2Domain.cylinder, Measure.volume_eq_prod, ← Measure.prod_restrict] at hsq
+  rw [cylinder, Measure.volume_eq_prod, ← Measure.prod_restrict] at hsq
   have hint := hsq.integral_prod_left
   simp only [Function.uncurry_apply_pair, integral_const, smul_eq_mul] at hint
   have hpos : 0 < (volume.restrict disk.carrier).real univ := by
