@@ -14,6 +14,7 @@ No Continuity or De Morgan hypothesis is required.
 
 ## Depends on
 
+- [Slice adjoint string of a local essential morphism](codiscreteness-refinements/local-essential-slice-adjoint-string.md)
 - [Stably pre-cohesive geometric morphisms](stably-pre-cohesive.md)
 - [Sufficiently cohesive category](../categories-of-cohesion/sufficient-cohesion.md)
 

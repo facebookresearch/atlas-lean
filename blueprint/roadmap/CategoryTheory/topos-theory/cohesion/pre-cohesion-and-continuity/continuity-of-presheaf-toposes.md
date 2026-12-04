@@ -15,13 +15,14 @@ mono-continuity in this obstruction. The base is all sets, not finite sets.
 ## Depends on
 
 - [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
-- [Continuity and its epic and monic variants](continuity-axiom.md)
+- [Continuity](continuity-axiom.md)
+- [Mono-continuity](mono-continuity.md)
 - [Quality type](../categories-of-cohesion/quality-type.md)
 - [Sufficiently cohesive category](../categories-of-cohesion/sufficient-cohesion.md)
 
 ## Proof depends on
 
-- [Pre-cohesive presheaf toposes and their dichotomy](pre-cohesive-presheaf-toposes.md)
+- [A pre-cohesive presheaf topos is a quality type or sufficiently cohesive](presheaf-quality-or-sufficient-cohesion.md)
 - [The spear obstructs mono-continuity in sufficiently cohesive presheaf toposes](spear-obstruction-to-mono-continuity.md)
 - [A sufficiently cohesive quality type has an inconsistent base](../categories-of-cohesion/sufficiently-cohesive-quality-type.md)
 

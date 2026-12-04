@@ -18,14 +18,13 @@ contractible, and it does not assume finite-product preservation by $p_!$ or Con
 
 ## Depends on
 
-- [Connected, explicit and stable codiscreteness](connected-codiscreteness.md)
+- [Connected codiscreteness](connected-codiscreteness.md)
+- [Canonical transformation between fully faithful outer adjoints](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/left-to-right-transformation.md)
 - [Equivalent Nullstellensatz conditions](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/nullstellensatz-conditions.md)
 - [Fully faithful functor](../../../categories-and-functors/fully-faithful-functor.md)
 - [Elementary topos](../../elementary-toposes/is-topos.md)
 
 ## Proof depends on
-
-- [Unit and counit criteria for the canonical transformations](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/unit-and-counit-criteria.md)
 
 ## Sources
 

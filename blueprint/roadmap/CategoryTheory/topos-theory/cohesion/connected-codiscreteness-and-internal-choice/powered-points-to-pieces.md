@@ -22,7 +22,8 @@ No local-connectedness or SCC hypothesis is required.
 ## Depends on
 
 - [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
-- [Continuity and its epic and monic variants](../pre-cohesion-and-continuity/continuity-axiom.md)
+- [Epi-continuity](../pre-cohesion-and-continuity/epi-continuity.md)
+- [Exponential comparison](../../../monoidal-categories/cartesian-closed-functors/exponential-comparison.md)
 - [Canonical points-to-pieces transformation](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/points-to-pieces-transformation.md)
 
 ## Proof depends on

@@ -15,6 +15,7 @@ claim that sufficient cohesion and CC are equivalent over every base.
 ## Depends on
 
 - [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
+- [De Morgan topos](base-logic/de-morgan-topos.md)
 - [Sufficiently cohesive category](../categories-of-cohesion/sufficient-cohesion.md)
 
 ## Proof depends on

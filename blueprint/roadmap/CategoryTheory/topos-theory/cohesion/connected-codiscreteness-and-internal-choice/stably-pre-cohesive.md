@@ -19,6 +19,7 @@ part of stable pre-cohesion.
 
 - [Geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/geometric-morphism.md)
 - [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
+- [Indexed slice adjunction](../../../fibered-categories-and-descent/indexed-categories/slice-indexed-adjunction.md)
 
 ## Proof depends on
 

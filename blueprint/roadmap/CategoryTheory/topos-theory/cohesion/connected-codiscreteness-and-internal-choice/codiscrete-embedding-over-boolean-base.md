@@ -13,16 +13,17 @@ Here the inverse image of the inclusion is $p_*$, with $p_*\dashv p^!$. Boolean 
 every subobject has a complement. The double-negation topology is the Lawvere–Tierney
 endomorphism $\neg\neg:\Omega\to\Omega$.
 
-In particular the conclusion of part 4 holds for every pre-cohesive $p$ with Boolean
-base. No finite-product preservation by $p_!$ is assumed for the four-condition equivalence.
+The equivalence uses only the local-essential and Boolean hypotheses; no finite-product
+preservation by $p_!$ is assumed.
 
 ## Depends on
 
 - [Local geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/local-geometric-morphism.md)
-- [Essential and locally connected geometric morphisms](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/essential-and-locally-connected-geometric-morphisms.md)
+- [Essential geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/essential-geometric-morphism.md)
 - [Hyperconnected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/hyperconnected-geometric-morphism.md)
 - [Equivalent Nullstellensatz conditions](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/nullstellensatz-conditions.md)
-- [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
+- [Boolean topos](base-logic/boolean-topos.md)
+- [Double-negation sheaf subcategory](base-logic/double-negation-sheaf-subcategory.md)
 
 ## Proof depends on
 

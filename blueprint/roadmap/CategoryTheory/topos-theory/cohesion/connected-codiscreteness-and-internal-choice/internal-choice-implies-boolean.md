@@ -11,6 +11,8 @@ The hypothesis does not say that every epimorphism has an external section.
 
 ## Depends on
 
+- [Internal axiom of choice](base-logic/internal-axiom-of-choice.md)
+- [Boolean topos](base-logic/boolean-topos.md)
 - [Elementary topos](../../elementary-toposes/is-topos.md)
 
 ## Proof depends on

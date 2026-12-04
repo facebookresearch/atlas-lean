@@ -7,6 +7,7 @@ substance quotient of a topos.
 
 - [Extensive qualities](extensive-quality.md)
 - [Intensive qualities](intensive-quality.md)
+- [Hurewicz category and its canonical functors](hurewicz-category.md)
 - [The Hurewicz quality](hurewicz-quality.md)
 - [Weak generation and infinitesimal generation](infinitesimally-generated.md)
 - [Finite reversible reflexive graphs are infinitesimally generated](graphs-are-infinitesimally-generated.md)

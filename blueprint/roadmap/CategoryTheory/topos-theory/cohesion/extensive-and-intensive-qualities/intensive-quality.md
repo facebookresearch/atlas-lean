@@ -17,7 +17,7 @@ $t$ nor a topos hypothesis on $\mathcal L$ is part of this definition.
 ## Depends on
 
 - [Category of cohesion](../categories-of-cohesion/category-of-cohesion.md)
-- [Quality type](../categories-of-cohesion/quality-type.md)
+- [Lawvere's functor-level quality type](../categories-of-cohesion/lawvere-quality-type.md)
 - [Finitary extensive category](../../../regular-and-extensive-categories/finitary-extensive-category.md)
 
 ## Proof depends on

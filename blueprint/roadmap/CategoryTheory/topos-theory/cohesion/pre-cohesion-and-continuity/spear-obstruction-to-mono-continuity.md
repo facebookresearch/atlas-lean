@@ -27,7 +27,9 @@ argument; it is not an obstruction over the category of finite sets.
 
 - [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
 - [Sufficiently cohesive category](../categories-of-cohesion/sufficient-cohesion.md)
-- [Continuity and its epic and monic variants](continuity-axiom.md)
+- [Mono-continuity](mono-continuity.md)
+- [Exponential comparison](../../../monoidal-categories/cartesian-closed-functors/exponential-comparison.md)
+- [Natural number object](../../../morphism-and-object-properties/natural-number-objects/natural-number-object.md)
 - [Grothendieck topologies](../../../sites-and-sheaves/grothendieck-topology.md)
 
 ## Proof depends on

@@ -21,7 +21,8 @@ Continuity axiom.
 
 - [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
 - [Geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/geometric-morphism.md)
-- [Essential and locally connected geometric morphisms](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/essential-and-locally-connected-geometric-morphisms.md)
+- [Locally connected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/essential-and-locally-connected-geometric-morphisms.md)
+- [Bounded geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/bounded-geometric-morphism.md)
 - [Grothendieck topologies](../../../sites-and-sheaves/grothendieck-topology.md)
 - [Connected category](../../../examples-of-categories/connected-category.md)
 
