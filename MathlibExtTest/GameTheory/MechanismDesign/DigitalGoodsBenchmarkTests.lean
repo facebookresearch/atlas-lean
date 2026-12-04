@@ -77,6 +77,35 @@ example : F2 ![(10 : ℝ), 0] = 0 := by
   rw [F2_fin_two (by norm_num) le_rfl]
   norm_num
 
+/-! Signed bids: the outside option `0` wins when every price selling to at least `k` bidders
+yields negative revenue. For `(-1, -1)`, price `-1` sells to both bidders and attains `-2`,
+while `F⁽²⁾ = 0` and `F = 0`. -/
+
+private theorem winners_neg1 (p : ℝ) : (winners ![(-1 : ℝ), -1] p : ℝ) =
+    (if p ≤ -1 then 1 else 0) + (if p ≤ -1 then 1 else 0) := by
+  rw [winners_eq_sum, Fin.sum_univ_two]
+  rfl
+
+example : 2 ≤ winners ![(-1 : ℝ), -1] (-1) ∧ priceRevenue ![(-1 : ℝ), -1] (-1) = -2 := by
+  have hw : (winners ![(-1 : ℝ), -1] (-1) : ℝ) = 2 := by
+    rw [winners_neg1]
+    norm_num
+  refine ⟨by exact_mod_cast hw.ge, ?_⟩
+  rw [priceRevenue, hw]
+  norm_num
+
+example : F2 ![(-1 : ℝ), -1] = 0 := by
+  apply benchmark_eq_of le_rfl _ (Or.inl rfl)
+  intro i _
+  fin_cases i <;>
+    (change priceRevenue ![(-1 : ℝ), -1] (-1) ≤ 0; rw [priceRevenue, winners_neg1]; norm_num)
+
+example : optimalPriceRevenue ![(-1 : ℝ), -1] = 0 := by
+  apply benchmark_eq_of le_rfl _ (Or.inl rfl)
+  intro i _
+  fin_cases i <;>
+    (change priceRevenue ![(-1 : ℝ), -1] (-1) ≤ 0; rw [priceRevenue, winners_neg1]; norm_num)
+
 /-! Boundary: fewer than two bidders give `F⁽²⁾ = 0`, while `F` can be positive. -/
 
 example (b : Fin 1 → ℝ) : F2 b = 0 :=
@@ -116,7 +145,20 @@ example (β : ℝ) (R : (Fin 3 → ℝ) → ℝ) (h : IsPriorFreeApprox β optim
 example : ¬ IsNormalized F2 (postedPrices (ι := Fin 2)) {FinitePrior.pure ![10, 0]} :=
   benchmark_two_not_isNormalized
 
+example : IsPriorIndependentApprox 1 (fun b : Fin 2 → ℝ => priceRevenue b 1) postedPrices
+    {FinitePrior.pure ![1, 1]} :=
+  priceRevenue_one_isPriorIndependentApprox_point_mass
+
 example : ¬ IsPriorFreeApprox 1000 F2 (fun b : Fin 2 → ℝ => priceRevenue b 1) :=
-  not_isPriorFreeApprox_of_point_mass.2 1000
+  not_isPriorFreeApprox_priceRevenue_one 1000
+
+-- Transfer edge at `β = 0`: works without positivity of `β`, reducing to nonpositive expectations.
+example (R : (Fin 2 → ℝ) → ℝ) (h : IsPriorFreeApprox 0 optimalPriceRevenue R)
+    (𝓕 : Set (FinitePrior (Fin 2 → ℝ))) : IsPriorIndependentApprox 0 R postedPrices 𝓕 :=
+  h.isPriorIndependentApprox (benchmark_one_isNormalized 𝓕)
+
+-- `FinitePrior.weight` vanishes outside `support`.
+example : (FinitePrior.pure (0 : Fin 2)).weight 1 = 0 :=
+  (FinitePrior.pure (0 : Fin 2)).weight_eq_zero_of_notMem 1 (by simp [FinitePrior.pure])
 
 end MathlibExtTest.GameTheory.MechanismDesign.DigitalGoodsBenchmark

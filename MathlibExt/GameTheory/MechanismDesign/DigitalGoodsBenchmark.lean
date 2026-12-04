@@ -28,26 +28,30 @@ A seller of a digital good (unlimited supply, zero marginal cost) faces bidders 
 `b : ι → ℝ`. Posting one price `p` to everybody sells to every bidder with `p ≤ b j` (a bid equal
 to the price buys) and earns `p` times that number (`priceRevenue`).
 
-* `benchmark k b` is the best revenue of a single posted price that sells to at least `k`
-  bidders, or `0` if no price does: `F = benchmark 1` and `F⁽²⁾ = benchmark 2` of Hartline and
-  Karlin. `isGreatest_benchmark` proves that it is the largest such revenue over *all* real
-  prices, not only over the bids, and `priceRevenue_le_benchmark` is the comparison used for
+* `benchmark k b` is the larger of `0` (the outside option of selling nothing) and the revenues
+  of single posted prices that sell to at least `k` bidders, so it is `0` when fewer than `k`
+  bidders exist or every such price yields negative revenue: `F = benchmark 1` and
+  `F⁽²⁾ = benchmark 2` of Hartline and Karlin. `isGreatest_benchmark` proves that it is the
+  greatest element of `{0}` together with the revenues of *all* real prices selling to at least
+  `k` bidders, not only bid prices, and `priceRevenue_le_benchmark` is the comparison used for
   any single price. For the bids `(9, 4, 4)`, `F⁽²⁾ = 12` while the welfare is `17`.
 * A *prior-free* `β`-approximation bounds a benchmark pointwise by `β` times the expected
   revenue of a mechanism (`IsPriorFreeApprox`). A benchmark is *normalized* for a family of
   priors and a class of mechanisms if under each prior its expectation is at least the expected
   revenue of every mechanism in the class (`IsNormalized`, Hartline–Johnsen–Li Definition 4).
   A *prior-independent* `β`-approximation uses one mechanism for all priors in the family and
-  compares it in expectation with every mechanism of the class (`IsPriorIndependentApprox`).
-  `IsPriorFreeApprox.isPriorIndependentApprox` is the transfer (Hartline–Johnsen–Li
-  Proposition 1, after Hartline and Roughgarden 2008) for finitely supported priors.
+  satisfies `E_F[R'] ≤ β · E_F[R]` for every mechanism `R'` in the class
+  (`IsPriorIndependentApprox`). `IsPriorFreeApprox.isPriorIndependentApprox` is the transfer
+  (Hartline–Johnsen–Li Proposition 1, after Hartline and Roughgarden 2008) for finitely supported
+  priors.
 * `benchmark_one_isNormalized`: the benchmark `F` is normalized for every family of priors and
   the class of single posted prices. `benchmark_two_not_isNormalized` shows that `F⁽²⁾` is not,
   under a point mass on `(10, 0)`, so the hypothesis of the transfer is not automatic.
-* The converse of the transfer fails (`not_isPriorFreeApprox_of_point_mass`): posting the price
-  `1` is optimal among single prices for the point mass on `(1, 1)`, so it is a prior-independent
-  `1`-approximation for that family, but it earns nothing on `(1/2, 1/2)` where `F⁽²⁾ = 1`, so it
-  is no prior-free approximation of `F⁽²⁾` for any factor.
+* The converse of the transfer fails: posting the price `1` is a prior-independent
+  `1`-approximation for the point mass on `(1, 1)`
+  (`priceRevenue_one_isPriorIndependentApprox_point_mass`), but it earns nothing on `(1/2, 1/2)`
+  where `F⁽²⁾ = 1`, so it is no prior-free approximation of `F⁽²⁾` for any factor
+  (`not_isPriorFreeApprox_priceRevenue_one`).
 
 ## References
 
@@ -67,7 +71,7 @@ open Finset
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Number of buyers at a posted price.** The bidders whose bid is at least `p`. -/
+/-- **Number of buyers at a posted price.** The number of bidders whose bid is at least `p`. -/
 noncomputable def winners (b : ι → ℝ) (p : ℝ) : ℕ := by
   classical
   exact #(univ.filter fun j => p ≤ b j)
@@ -86,16 +90,19 @@ noncomputable def candidates (k : ℕ) (b : ι → ℝ) : Finset ℝ := by
   classical
   exact insert 0 ((univ.filter fun i => k ≤ winners b (b i)).image fun i => priceRevenue b (b i))
 
-/-- **The benchmark `F⁽ᵏ⁾`.** The best revenue of a single posted price that sells to at least
-`k` bidders, and `0` if there is none (`isGreatest_benchmark`). -/
+/-- **The benchmark `F⁽ᵏ⁾`.** The larger of `0` (the outside option of selling nothing) and the
+revenues `bᵢ · #{j | bᵢ ≤ bⱼ}` of bid prices that sell to at least `k` bidders. In particular,
+this equals `0` when fewer than `k` bidders exist or every such price yields negative revenue. -/
 noncomputable def benchmark (k : ℕ) (b : ι → ℝ) : ℝ :=
   (candidates k b).max' (by classical exact insert_nonempty _ _)
 
-/-- **Optimal single-price revenue `F`.** -/
+/-- **Optimal single-price revenue `F`.** The larger of `0` and the revenues of bid prices that
+sell to at least one bidder (in particular `0` with no bidders or when all bids are negative). -/
 noncomputable abbrev optimalPriceRevenue (b : ι → ℝ) : ℝ := benchmark 1 b
 
-/-- **The benchmark `F⁽²⁾`.** The best single-price revenue that sells to at least two
-bidders. -/
+/-- **The benchmark `F⁽²⁾`.** The larger of `0` and the revenues of bid prices that sell to at
+least two bidders (in particular `0` with fewer than two bidders or when every such price yields
+negative revenue). -/
 noncomputable abbrev F2 (b : ι → ℝ) : ℝ := benchmark 2 b
 
 theorem winners_eq_sum (b : ι → ℝ) (p : ℝ) :
@@ -126,7 +133,7 @@ theorem zero_le_benchmark (k : ℕ) (b : ι → ℝ) : 0 ≤ benchmark k b :=
   le_max' _ _ (mem_candidates.mpr (Or.inl rfl))
 
 /-- **Any price with at least `k` buyers earns at most `F⁽ᵏ⁾`.** The price may be any real
-number, not only a bid: raising it to the lowest bid that buys keeps the same buyers. -/
+number, not only a bid. -/
 theorem priceRevenue_le_benchmark {k : ℕ} (b : ι → ℝ) {p : ℝ} (hp : k ≤ winners b p) :
     priceRevenue b p ≤ benchmark k b := by
   classical
@@ -165,8 +172,8 @@ theorem isGreatest_benchmark (k : ℕ) (b : ι → ℝ) :
       exact zero_le_benchmark k b
     · exact priceRevenue_le_benchmark b hp
 
-/-- **Computing the benchmark.** A value that is `0` or the revenue of a bid with at least `k`
-buyers, and that bounds all bid revenues with at least `k` buyers, is `F⁽ᵏ⁾`. -/
+/-- **Computing the benchmark.** A nonnegative value that is `0` or the revenue of a bid with at
+least `k` buyers, and that bounds all bid revenues with at least `k` buyers, is `F⁽ᵏ⁾`. -/
 theorem benchmark_eq_of {k : ℕ} {b : ι → ℝ} {r : ℝ} (h0 : 0 ≤ r)
     (hub : ∀ i, k ≤ winners b (b i) → priceRevenue b (b i) ≤ r)
     (hmem : r = 0 ∨ ∃ i, k ≤ winners b (b i) ∧ priceRevenue b (b i) = r) :
@@ -222,8 +229,8 @@ theorem F2_fin_two {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) : F2 ![x, y] = 2 * 
 
 /-! ## Prior-free and prior-independent approximation -/
 
-/-- **A finitely supported prior** on profiles `Θ`: nonnegative weights on a finite support,
-summing to one. -/
+/-- **A finitely supported prior** on profiles `Θ`: nonnegative weights vanishing outside a
+finite support and summing to one on it. -/
 structure FinitePrior (Θ : Type*) where
   /-- The support of the prior. -/
   support : Finset Θ
@@ -231,6 +238,8 @@ structure FinitePrior (Θ : Type*) where
   weight : Θ → ℝ
   /-- Probabilities are nonnegative. -/
   weight_nonneg : ∀ θ, 0 ≤ weight θ
+  /-- Probabilities vanish outside the support. -/
+  weight_eq_zero_of_notMem : ∀ θ, θ ∉ support → weight θ = 0
   /-- Probabilities on the support sum to one. -/
   sum_weight : ∑ θ ∈ support, weight θ = 1
 
@@ -257,6 +266,9 @@ def pure [DecidableEq Θ] (θ₀ : Θ) : FinitePrior Θ where
   support := {θ₀}
   weight θ := if θ = θ₀ then 1 else 0
   weight_nonneg θ := by split_ifs <;> norm_num
+  weight_eq_zero_of_notMem θ hθ := by
+    simp only [mem_singleton] at hθ
+    exact ite_eq_right hθ
   sum_weight := by simp
 
 @[simp] theorem expect_pure [DecidableEq Θ] (θ₀ : Θ) (f : Θ → ℝ) :
@@ -279,15 +291,15 @@ def IsNormalized (B : Θ → ℝ) (C : Set (Θ → ℝ)) (𝓕 : Set (FinitePrio
   ∀ F ∈ 𝓕, ∀ R' ∈ C, F.expect R' ≤ F.expect B
 
 /-- **Prior-independent approximation.** The one mechanism `R`, used without knowing the prior,
-earns at least `1/β` of the expected revenue of every mechanism in `C`, under every prior in
-`𝓕`. -/
+satisfies `E_F[R'] ≤ β · E_F[R]` for every mechanism `R'` in `C` and every prior `F` in `𝓕`
+(for `β > 0`, at least `1/β` of the expected revenue of every mechanism in `C`). -/
 def IsPriorIndependentApprox (β : ℝ) (R : Θ → ℝ) (C : Set (Θ → ℝ))
     (𝓕 : Set (FinitePrior Θ)) : Prop :=
   ∀ F ∈ 𝓕, ∀ R' ∈ C, F.expect R' ≤ β * F.expect R
 
 /-- **Normalized-benchmark transfer** (Hartline–Johnsen–Li, Proposition 1). A prior-free
 `β`-approximation of a benchmark that is normalized for `𝓕` and `C` is a prior-independent
-`β`-approximation for `𝓕` and `C`. -/
+`β`-approximation for `𝓕` and `C` (holds for any real `β`, including `β = 0`). -/
 theorem IsPriorFreeApprox.isPriorIndependentApprox {β : ℝ} {B R : Θ → ℝ}
     {C : Set (Θ → ℝ)} {𝓕 : Set (FinitePrior Θ)} (hpf : IsPriorFreeApprox β B R)
     (hn : IsNormalized B C 𝓕) : IsPriorIndependentApprox β R C 𝓕 := by
@@ -327,29 +339,39 @@ theorem benchmark_two_not_isNormalized :
   rw [priceRevenue, hw] at h'
   norm_num at h'
 
-/-- **The converse of the transfer fails.** Posting the price `1` is a prior-independent
-`1`-approximation for the point mass on `(1, 1)` and the class of single posted prices, yet for
-no factor `β` is it a prior-free approximation of `F⁽²⁾`: on `(1/2, 1/2)` it sells nothing while
-`F⁽²⁾ = 1`. A prior concentrated on an easy profile does not see the hard one. -/
-theorem not_isPriorFreeApprox_of_point_mass :
+/-- **Optimality of a fixed price on a matching point mass.** Posting the price `1` is a
+prior-independent `1`-approximation for the point mass on `(1, 1)` and the class of single
+posted prices. -/
+theorem priceRevenue_one_isPriorIndependentApprox_point_mass :
     IsPriorIndependentApprox 1 (fun b : Fin 2 → ℝ => priceRevenue b 1) postedPrices
-        {FinitePrior.pure ![1, 1]} ∧
-      ∀ β, ¬ IsPriorFreeApprox β F2 (fun b : Fin 2 → ℝ => priceRevenue b 1) := by
+      {FinitePrior.pure ![1, 1]} := by
   have hw (x y p : ℝ) : (winners ![x, y] p : ℝ) =
       (if p ≤ x then 1 else 0) + (if p ≤ y then 1 else 0) := by
     rw [winners_eq_sum, Fin.sum_univ_two]
     rfl
-  refine ⟨?_, fun β h => ?_⟩
-  · rintro F rfl _ ⟨p, rfl⟩
-    simp only [FinitePrior.expect_pure, one_mul]
-    simp only [priceRevenue, hw]
-    by_cases hp : p ≤ 1
-    · simp only [hp, ite_true]
-      norm_num
-      linarith
-    · simp [hp]
-  · have h' : F2 ![(1 / 2 : ℝ), 1 / 2] ≤ β * priceRevenue ![1 / 2, 1 / 2] 1 := h _
-    rw [F2_fin_two (by norm_num) (by norm_num), priceRevenue, hw] at h'
-    norm_num at h'
+  rintro F rfl _ ⟨p, rfl⟩
+  simp only [FinitePrior.expect_pure, one_mul]
+  simp only [priceRevenue, hw]
+  by_cases hp : p ≤ 1
+  · simp only [hp, ite_true]
+    norm_num
+    linarith
+  · simp [hp]
+
+/-- **No prior-free approximation of `F⁽²⁾` from a fixed price.** For no factor `β` is posting
+the price `1` a prior-free `β`-approximation of `F⁽²⁾`: on `(1/2, 1/2)` it sells nothing while
+`F⁽²⁾ = 1`. Together with `priceRevenue_one_isPriorIndependentApprox_point_mass`, this shows the
+converse of the normalized-benchmark transfer fails: a prior concentrated on an easy profile
+does not see the hard one. -/
+theorem not_isPriorFreeApprox_priceRevenue_one (β : ℝ) :
+    ¬ IsPriorFreeApprox β F2 (fun b : Fin 2 → ℝ => priceRevenue b 1) := by
+  have hw (x y p : ℝ) : (winners ![x, y] p : ℝ) =
+      (if p ≤ x then 1 else 0) + (if p ≤ y then 1 else 0) := by
+    rw [winners_eq_sum, Fin.sum_univ_two]
+    rfl
+  intro h
+  have h' : F2 ![(1 / 2 : ℝ), 1 / 2] ≤ β * priceRevenue ![1 / 2, 1 / 2] 1 := h _
+  rw [F2_fin_two (by norm_num) (by norm_num), priceRevenue, hw] at h'
+  norm_num at h'
 
 end MathlibExt.GameTheory.MechanismDesign.DigitalGoods
