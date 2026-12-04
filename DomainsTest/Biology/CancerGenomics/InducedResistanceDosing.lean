@@ -177,6 +177,10 @@ example : adjointRate P₁ (1 / 4, 1 / 4) 1 (0, 1) = (-7 / 8, -1 / 8) := by
   simp only [adjointRate, P₁, Prod.mk.injEq]
   norm_num
 
+example : adjointRate P₃ (1 / 4, 1 / 4) 1 (0, 1) = (-43 / 80, -1 / 16) := by
+  simp only [adjointRate, P₃, Prod.mk.injEq]
+  norm_num
+
 example : hamiltonian P₁ 0 (1, 0) (1 / 4, 1 / 4) 2 = -7 / 8 := by
   norm_num [hamiltonian, switchingFunction, drift, doseField, P₁]
 
