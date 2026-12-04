@@ -15,7 +15,7 @@ Every absolute derivation kills k because each element of k is a p-th power. Thu
 - [Absolute differentials of perfect characteristic-p algebras](perfect-characteristic-p-differentials-vanish.md)
 - [The differential basis of a polynomial algebra](polynomial-kaehler-differential-basis.md)
 - [Localization of the differential module](localization-kaehler-differentials.md)
-- [The basis of an exterior power](../../../LinearAlgebra/multilinear-algebra/exterior-algebra/exterior-power-basis.md)
+- [The basis of an exterior power](../../../LinearAlgebra/multilinear-algebra/tensor-algebras/exterior-algebra/exterior-power-basis.md)
 
 ## Sources
 

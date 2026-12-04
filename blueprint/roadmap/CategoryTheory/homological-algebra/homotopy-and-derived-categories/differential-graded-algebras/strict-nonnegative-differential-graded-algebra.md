@@ -8,7 +8,7 @@ Use the cochain complex of the additive graded groups and equip it with the stat
 
 ## Depends on
 
-- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
+- [Cochain complexes](../../complexes-and-homology/cochain-complex.md)
 
 ## Sources
 

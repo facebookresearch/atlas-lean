@@ -23,4 +23,4 @@ Complete the cochain tensor-product, unit, differential and braided-commutativit
 - [Consecutive de Rham differentials compose to zero](../../../RingTheory/not-yet-classified/basic/de-rham-differential-comp-de-rham-differ.md)
 - [De Rham algebra Map smul](../../../RingTheory/not-yet-classified/de-rham/de-rham-algebra-map-smul.md)
 - [De Rham mul](../../../RingTheory/not-yet-classified/de-rham/de-rham-mul.md)
-- [Anticommutation of decomposable exterior products](../../../LinearAlgebra/multilinear-algebra/exterior-algebra/decomposable-exterior-products-anticommute.md)
+- [Anticommutation of decomposable exterior products](../../../LinearAlgebra/multilinear-algebra/tensor-algebras/exterior-algebra/decomposable-exterior-products-anticommute.md)

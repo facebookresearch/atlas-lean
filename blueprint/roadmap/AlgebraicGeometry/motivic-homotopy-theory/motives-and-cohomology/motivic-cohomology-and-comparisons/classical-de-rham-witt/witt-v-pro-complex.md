@@ -8,7 +8,7 @@ Package the exact data and equations of Illusie I.Definition1.1. Restriction com
 
 ## Depends on
 
-- [Strict nonnegative differential graded algebras](../../../../../CategoryTheory/homological-algebra/differential-graded-algebras/strict-nonnegative-differential-graded-algebra.md)
+- [Strict nonnegative differential graded algebras](../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/differential-graded-algebras/strict-nonnegative-differential-graded-algebra.md)
 - [The p-typical Witt coefficient type](../../../../../RingTheory/ideals-and-constructions/witt-vectors/coefficients-and-truncation/p-typical-witt-vector.md)
 - [The finite-length Witt coefficient type](../../../../../RingTheory/ideals-and-constructions/witt-vectors/coefficients-and-truncation/truncated-witt-vector.md)
 - [The finite-length Witt-vector ring structure](../../../../../RingTheory/ideals-and-constructions/witt-vectors/coefficients-and-truncation/truncated-witt-commutative-ring.md)

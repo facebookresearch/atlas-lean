@@ -9,7 +9,7 @@ A DG map out of the quotient is exactly a DG map out of the absolute de Rham alg
 ## Depends on
 
 - [The universal absolute de Rham DG algebra](../../../AlgebraicGeometry/motivic-homotopy-theory/motives-and-cohomology/motivic-cohomology-and-comparisons/classical-de-rham-witt/absolute-de-rham-dg-universal-property.md)
-- [Quotients by differential graded ideals](../../../CategoryTheory/homological-algebra/differential-graded-algebras/differential-graded-ideal-quotient.md)
+- [Quotients by differential graded ideals](../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/differential-graded-algebras/differential-graded-ideal-quotient.md)
 
 ## Sources
 

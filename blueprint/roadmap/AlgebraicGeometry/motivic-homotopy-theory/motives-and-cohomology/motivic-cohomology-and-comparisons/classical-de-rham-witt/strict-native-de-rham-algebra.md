@@ -9,11 +9,11 @@ Use the native zero extension for negative degrees. Exterior generators anticomm
 ## Depends on
 
 - [Ordinary de Rham differential graded algebra](../../../../not-yet-classified/ordinary-de-rham-algebra-models/ordinary-de-rham-dg-algebra.md)
-- [Strict nonnegative differential graded algebras](../../../../../CategoryTheory/homological-algebra/differential-graded-algebras/strict-nonnegative-differential-graded-algebra.md)
+- [Strict nonnegative differential graded algebras](../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/differential-graded-algebras/strict-nonnegative-differential-graded-algebra.md)
 
 ## Proof depends on
 
-- [Anticommutation of decomposable exterior products](../../../../../LinearAlgebra/multilinear-algebra/exterior-algebra/decomposable-exterior-products-anticommute.md)
+- [Anticommutation of decomposable exterior products](../../../../../LinearAlgebra/multilinear-algebra/tensor-algebras/exterior-algebra/decomposable-exterior-products-anticommute.md)
 
 ## Sources
 
