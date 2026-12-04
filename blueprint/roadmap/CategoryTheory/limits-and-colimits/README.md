@@ -5,5 +5,6 @@ Universal cones and cocones over diagrams: their existence, preservation, reflec
 - [Shapes of limits and colimits](shapes-of-limits/README.md)
 - [Filtered diagrams and ind-objects](filtered-diagrams/README.md)
 - [Limits of diagrams](limits-of-diagrams/README.md)
+- [Preservation and creation of limits](preservation-and-creation/README.md)
 
 - [Limits and colimits: a curriculum guide](curriculum/README.md)
