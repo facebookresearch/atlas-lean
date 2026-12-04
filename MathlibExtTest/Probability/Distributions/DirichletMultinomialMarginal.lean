@@ -14,9 +14,10 @@ import Mathlib.Tactic
 /-!
 # Tests for the Dirichlet–multinomial marginal likelihood
 
-The values are computed from the definition with `Γ(m + 1) = m!`, at parameters with
-`Γ(αᵢ) ≠ 1` and unequal counts, so that the normalizing ratio, the per-category factors and
-their denominators all matter.
+The values are computed from the definition with `Γ(m + 1) = m!`. The parameters `(3, 1)` and
+`(2, 1, 3)` contain `3`, with `Γ(3) = 2 ≠ 1`, and the samples `(1, 2)` and `(0, 3, 1)` have
+unequal counts, so that the normalizing ratio, the per-category factors and their denominators
+all matter.
 -/
 
 @[expose] public section
@@ -50,9 +51,6 @@ private theorem gamma_six : Gamma 6 = 120 := by
 private theorem gamma_seven : Gamma 7 = 720 := by
   rw [gamma_succ_nat 6 7 (by norm_num)]; norm_num [Nat.factorial]
 
-private theorem gamma_nine : Gamma 9 = 40320 := by
-  rw [gamma_succ_nat 8 9 (by norm_num)]; norm_num [Nat.factorial]
-
 /-- With parameters `(3, 1)` and counts `(1, 2)`:
 `Γ(4)/Γ(7) · Γ(4)/Γ(3) · Γ(3)/Γ(1) = 6/720 · 3 · 2 = 1/20`. -/
 theorem dirichletMarginal_three_one : dirichletMarginal ![(3 : ℝ), 1] ![1, 2] = 1 / 20 := by
@@ -83,6 +81,16 @@ example : dirichletMarginal ![(3 : ℝ), 1] ![2, 2] = 1 / 35 := by
   have gamma_eight : Gamma 8 = 5040 := by
     rw [gamma_succ_nat 7 8 (by norm_num)]; norm_num [Nat.factorial]
   norm_num [gamma_one, gamma_three, gamma_four, gamma_five, gamma_eight]
+
+/-- The sequential update at the same data: adding one observation of category `0` to the
+counts `(1, 2)` multiplies `1/20` by `(3 + 1) / (4 + 3)`, which gives `1/35` again. -/
+example :
+    dirichletMarginal ![(3 : ℝ), 1] (fun i => (![1, 2] : Fin 2 → ℕ) i + if i = 0 then 1 else 0) =
+      1 / 35 := by
+  rw [dirichletMarginal_add_indicator (fun i => by fin_cases i <;> norm_num),
+    dirichletMarginal_three_one]
+  simp [Fin.sum_univ_two]
+  norm_num
 
 /-- The Dirichlet integral of the likelihood with counts `(1, 2)` against `Dir(3, 1)` is `1/20`. -/
 example : ∫⁻ θ, ∏ i, ENNReal.ofReal (θ i) ^ (![1, 2] : Fin 2 → ℕ) i ∂dirichletMeasure ![3, 1] =
