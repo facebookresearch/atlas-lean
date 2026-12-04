@@ -6,7 +6,7 @@ $$
 s=(q+x)\bmod 8,\qquad D=M(r,0,M(e,s,q)).
 $$
 
-For any common initial word and any finite sequence of sampled inputs, assume the combinational output has settled to the indicated $D$ by the start of each register setup window and remains there through its hold window. Then the register outputs, including that initial word, equal the states of the [accumulator instruction recurrence](accumulator-instruction-step.md) at every edge. This is equality of sampled words, not of continuous-time waveforms.
+Start the circuit and the recurrence at any common word and give both machines any finite sequence of inputs. At each rising edge, take that edge as time $0$ and write $d(t)$ for the word on the register's data pins. Assume $d(0)=D$ as computed above. Also assume the [capture check at the receiving register](../../../TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md) with zero clock uncertainty: for nonnegative setup and hold times, $d(t)=d(0)$ whenever $-t_{setup}\le t<t_{hold}$. Then the register outputs, including the initial word, equal the states of the [accumulator instruction recurrence](accumulator-instruction-step.md) at every edge. This is equality of sampled words, not of continuous-time waveforms.
 
 ## Wire the feedback before tracing it
 
@@ -42,6 +42,7 @@ The observed words are **0, 6, 6, 3, 0**. On the add-five edge an unbounded inte
 
 - [Instruction step of a three-bit accumulator](accumulator-instruction-step.md)
 - [A rising-edge register with reset and enable](reset-enable-register.md)
+- [Capture check at the receiving register](../../../TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md)
 - [Static two-path multiplexer function](../../../TheoryOfComputation/circuit-complexity/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/static-mux-hazard-under-transport-delay/mux-function.md)
 - [Ripple-carry adder](../../../TheoryOfComputation/circuit-complexity/ripple-carry-adder/ripple-carry-adder.md)
 
@@ -49,6 +50,7 @@ The observed words are **0, 6, 6, 3, 0**. On the add-five edge an unbounded inte
 
 - [Instruction step of a three-bit accumulator](accumulator-instruction-step.md)
 - [A rising-edge register with reset and enable](reset-enable-register.md)
+- [Capture check at the receiving register](../../../TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md)
 - [Static two-path multiplexer function](../../../TheoryOfComputation/circuit-complexity/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/static-mux-hazard-under-transport-delay/mux-function.md)
 - [Sum bits of the ripple-carry adder](../../../TheoryOfComputation/circuit-complexity/ripple-carry-adder/ripple-carry-adder-sum.md)
 
