@@ -55,6 +55,7 @@ In ATLAS it is `MathlibExt.GameTheory.GraphGame.WeightedGraph.isConvex_toGame`, 
 - Proposition 11.2 and Exercise 6: [WeightedGraphGameConvex.lean](../../../MathlibExtTest/GameTheory/WeightedGraphGameConvex.lean) checks a triangle with weights $1, 2, 3$ (convex, so every marginal vector and the Shapley value are core allocations) and the triangle with weights $2, 2, -1$ of Exercises 6–7: it is not convex, its nonnegativity hypothesis fails at exactly the negative edge, and its Shapley allocation is still a core allocation.
 - Exercise 2: [ShapleyValueAxiomBridges.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxiomBridges.lean) checks $\varphi_1 = 7/6$ and $\varphi_3 = -1/3$ for the same game; its core check has a written solution only.
 - Counterexample 1: [FacilityCostShapley.lean](../../../MathlibExtTest/GameTheory/FacilityCostShapley.lean) tests the cost table, the Shapley shares and the two core allocations.
+- Exercise 3 is the Week 13 capstone game $[3; 2, 1, 1]$ under other names: `MathlibExt.GameTheory.WeightedVotingExamples.isCoreAllocation_vetoGame_iff` (the core is $\{(1, 0, 0)\}$), `MathlibExt.GameTheory.WeightedVotingExamples.shapleyFormula_vetoGame` ($\varphi = (2/3, 1/6, 1/6)$) and `MathlibExt.GameTheory.WeightedVotingExamples.shapleyFormula_vetoGame_rejected_AB` (the rejecting coalition) prove its solution ([WeightedVotingExamples.lean](../../../MathlibExt/GameTheory/WeightedVotingExamples.lean)).
 - Exercises 1 and 4 and the six marginal vectors of Exercise 7 have written solutions only.
 
 ## Boundary mistakes

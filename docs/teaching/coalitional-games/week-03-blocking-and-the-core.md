@@ -59,7 +59,8 @@ In ATLAS it is `MathlibExt.GameTheory.BondarevaShapleyWanted.not_exists_isCoreAl
 - Corollary 3.3 is the definition `IsCoreAllocation` together with `mem_core_toNTUGame_iff`.
 - Exercise 2: [ImputationsAndCore.lean](../../../MathlibExtTest/GameTheory/ImputationsAndCore.lean) checks that $(1/3, 1/3, 1/3)$ is a core allocation of OR Example 259.1 with $\alpha = 2/3$, uses convexity to average two core allocations, and checks that the core is closed even when empty and that with no players every profile is a core allocation.
 - Proposition 3.5: [AdditiveGames.lean](../../../MathlibExtTest/GameTheory/AdditiveGames.lean) checks that the three-player majority game is zero-sum and not additive, so its core is empty, and that an additive game is zero-sum with a core allocation exact on every coalition.
-- Exercises 1, 3, 4 and 6 have written solutions only.
+- Exercise 3: the test file [ExactCoalitionBlocking.lean](../../../MathlibExtTest/GameTheory/ExactCoalitionBlocking.lean) checks, for the four-player game with $v(N) = 4$ and $v(\{1, 2, 3\}) = 3.3$ (written with players `0, 1, 2, 3`), that $(1, 1, 1, 1)$ is an imputation, that no coalition of at most two players blocks it, that $\{1, 2, 3\}$ blocks it through the exact division $(11/10, 11/10, 11/10)$ and is the only blocking coalition, so it is not a core allocation, and that $(1.1, 1.1, 1.1, 0.7)$ is a core allocation. These are checked examples in a test file, not exported declarations.
+- Exercises 1, 4 and 6 have written solutions only.
 
 ## Boundary mistakes
 
