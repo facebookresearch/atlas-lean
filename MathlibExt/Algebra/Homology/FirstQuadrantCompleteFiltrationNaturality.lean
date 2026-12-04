@@ -30,6 +30,7 @@ morphism universes.
 @[expose] public section
 
 open CategoryTheory Limits
+open scoped ZeroObject
 
 noncomputable section
 
@@ -43,6 +44,36 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable {K L : HomologicalComplex₂ C (ComplexShape.down ℕ)
   (ComplexShape.down ℕ)}
 
+private theorem canonicalTopChart_hom
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :
+    (eqToIso K.partialTotalEIntFiltration_obj_top).hom =
+      𝟙 (K.total (ComplexShape.down ℕ)) := rfl
+
+private theorem canonicalInclusion_top
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :
+    partialTotalEIntFiltrationι K ⊤ = 𝟙 (K.total (ComplexShape.down ℕ)) := by
+  have hid : homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top) = 𝟙 (⊤ : EInt) :=
+    Subsingleton.elim _ _
+  dsimp only [partialTotalEIntFiltrationι]
+  erw [hid, Functor.map_id, canonicalTopChart_hom K, Category.id_comp]
+
+private theorem canonicalInclusion_coe_of_nonneg
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
+    (a : ℤ) (ha : 0 ≤ a) :
+    partialTotalEIntFiltrationι K (a : EInt) =
+      (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).hom ≫
+        K.partialTotalToTotal.app a.toNat := by
+  have hmap : K.partialTotalEIntFiltration.map
+        (homOfLE (show (a : EInt) ≤ ⊤ from le_top)) =
+      CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
+        (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a := by
+    simpa only [partialTotalEIntFiltration] using
+      CategoryTheory.Functor.nonnegativeEIntExtension_map_to_top
+        K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a
+  dsimp only [partialTotalEIntFiltrationι]
+  erw [hmap, canonicalTopChart_hom K, Category.comp_id]
+  exact CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha
+
 /-- The map on a canonical completed stage, together with its natural square to the full total.
 At finite nonnegative indices it is the partialTotalHom map transported by the existing
 integer-extension charts; the bottom/negative maps are zero and the top map is Tot f. -/
@@ -54,30 +85,40 @@ noncomputable def horizontalCompleteFilteredTotalComplexMapOfBicomplexData
   induction i using WithBotTop.rec with
   | bot =>
       refine ⟨0, ?_⟩
-      change (0 : (0 : ChainComplex C ℕ) ⟶ (0 : ChainComplex C ℕ)) ≫ 0 =
-        0 ≫ total.map f (ComplexShape.down ℕ)
-      simp only [zero_comp, comp_zero]
+      have hz : IsZero (K.partialTotalEIntFiltration.obj (⊥ : EInt)) := by
+        rw [K.partialTotalEIntFiltration_obj_bot]
+        exact isZero_zero _
+      have hi : partialTotalEIntFiltrationι K ⊥ = 0 := hz.eq_of_src _ _
+      rw [hi, zero_comp, zero_comp]
   | coe a =>
       by_cases ha : 0 ≤ a
-      · let eK := CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha
-        let eL := CategoryTheory.Functor.nonnegativeIntObjIso L.partialTotalFunctor a ha
+      · let eK : K.partialTotalEIntFiltration.obj (a : EInt) ≅ K.partialTotal a.toNat :=
+          CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha
+        let eL : L.partialTotalEIntFiltration.obj (a : EInt) ≅ L.partialTotal a.toNat :=
+          CategoryTheory.Functor.nonnegativeIntObjIso L.partialTotalFunctor a ha
         refine ⟨eK.hom ≫ K.partialTotalHom f a.toNat ≫ eL.inv, ?_⟩
-        change (eK.hom ≫ K.partialTotalHom f a.toNat ≫ eL.inv) ≫
-            (eL.hom ≫ L.partialTotalι a.toNat) =
-          (eK.hom ≫ K.partialTotalι a.toNat) ≫ total.map f (ComplexShape.down ℕ)
+        have hiK : partialTotalEIntFiltrationι K (a : EInt) =
+            eK.hom ≫ K.partialTotalι a.toNat := by
+          have hraw := canonicalInclusion_coe_of_nonneg K a ha
+          erw [K.partialTotalToTotal_app] at hraw
+          exact hraw
+        have hiL : partialTotalEIntFiltrationι L (a : EInt) =
+            eL.hom ≫ L.partialTotalι a.toNat := by
+          have hraw := canonicalInclusion_coe_of_nonneg L a ha
+          erw [L.partialTotalToTotal_app] at hraw
+          exact hraw
+        rw [hiK, hiL]
         simp only [Category.assoc, Iso.inv_hom_id_assoc, K.partialTotalHom_ι_naturality]
       · refine ⟨0, ?_⟩
-        change 0 ≫ CategoryTheory.Functor.nonnegativeIntToTopMap L.partialTotalFunctor
-            (L.total (ComplexShape.down ℕ)) L.partialTotalToTotal a =
-          CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
-            (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a ≫
-            total.map f (ComplexShape.down ℕ)
-        rw [CategoryTheory.Functor.nonnegativeIntToTopMap_of_neg _ _ _ a (by omega),
-          zero_comp, zero_comp]
+        have hz : IsZero (K.partialTotalEIntFiltration.obj (a : EInt)) := by
+          change IsZero (CategoryTheory.Functor.nonnegativeIntObj K.partialTotalFunctor a)
+          exact CategoryTheory.Functor.isZero_nonnegativeIntObj_of_neg
+            K.partialTotalFunctor a (by omega)
+        have hi : partialTotalEIntFiltrationι K (a : EInt) = 0 := hz.eq_of_src _ _
+        rw [hi, zero_comp, zero_comp]
   | top =>
       refine ⟨total.map f (ComplexShape.down ℕ), ?_⟩
-      change total.map f (ComplexShape.down ℕ) ≫ 𝟙 _ =
-        𝟙 _ ≫ total.map f (ComplexShape.down ℕ)
+      rw [canonicalInclusion_top K, canonicalInclusion_top L]
       simp only [Category.comp_id, Category.id_comp]
 
 /-- For a morphism f:K→L of bicomplexes of shape (down ℕ,down ℕ) in a preadditive category with a

@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 public import Mathlib.CategoryTheory.Abelian.Exact
 public import MathlibExt.Algebra.Homology.SpectralSequence.IncreasingHomologicalCore
 public import MathlibExt.Algebra.Homology.FirstQuadrantCompleteFiltration
+public import MathlibExt.Algebra.Homology.FirstQuadrantCompleteFiltrationFiniteComparison
 
 /-!
 # Boundary support for the horizontal first-quadrant spectral sequence
@@ -37,6 +38,7 @@ The category object and morphism worlds are independent.
 @[expose] public section
 
 open CategoryTheory Limits
+open scoped ZeroObject
 
 attribute [local instance] HasFiniteBiproducts.of_hasFiniteCoproducts
 attribute [local instance] hasBinaryBiproducts_of_finite_biproducts
@@ -63,7 +65,7 @@ private lemma canonicalCompletedStage_coe_of_neg {D : Type*} [Category* D] [Prea
     (K : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (a : ℤ) (ha : a < 0) :
     K.partialTotalEIntFiltration.obj (a : EInt) = 0 := by
   change CategoryTheory.Functor.nonnegativeIntObj K.partialTotalFunctor a = 0
-  rw [CategoryTheory.Functor.nonnegativeIntObj, if_neg (by omega)]
+  rw [CategoryTheory.Functor.nonnegativeIntObj, ite_eq_right (by omega)]
 
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
@@ -72,7 +74,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 noncomputable instance horizontalCompleteFilteredTotalMap_mono
     {i j : EInt} (h : i ≤ j) :
-    Mono (canonicalCompletedMap K h) :=
+    Mono (K.partialTotalEIntFiltration.map (homOfLE h)) :=
   mono_of_mono_fac (partialTotalEIntFiltration_map_comp_ι K h)
 
 /-- For a nonnegative homological bicomplex K in an abelian
@@ -82,18 +84,12 @@ Every total bidegree in that degree has horizontal coordinate at most a. -/
 theorem partialTotalEIntFiltrationι_f_isIso_of_nonneg
     (a : ℤ) (ha : 0 ≤ a) (t : ℕ) (ht : t ≤ a.toNat) :
     IsIso ((partialTotalEIntFiltrationι K (a : EInt)).f t) := by
-  have hmap : K.partialTotalEIntFiltration.map
-        (homOfLE (show (a : EInt) ≤ ⊤ from le_top)) =
-      CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
-        (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a := by
-    simpa only [partialTotalEIntFiltration] using
-      CategoryTheory.Functor.nonnegativeEIntExtension_map_to_top
-        K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a
   have hfinite : IsIso ((partialTotalι K a.toNat).f t) :=
     (partialTotalXIsoOfLE K a.toNat t ht).isIso_hom
-  rw [partialTotalEIntFiltrationι, hmap,
-    CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
-    K.partialTotalToTotal_app, HomologicalComplex.comp_f, HomologicalComplex.comp_f]
+  have hι := HomologicalComplex.congr_hom
+    (horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal K a ha) t
+  simp only [HomologicalComplex.comp_f] at hι
+  rw [← hι]
   letI := hfinite
   infer_instance
 
@@ -106,7 +102,7 @@ theorem horizontalCompleteFilteredTotalMap_f_isIso_of_toTotal
     {i j : EInt} (h : i ≤ j) (t : ℕ)
     [hi : IsIso ((partialTotalEIntFiltrationι K i).f t)]
     [hj : IsIso ((partialTotalEIntFiltrationι K j).f t)] :
-    IsIso ((canonicalCompletedMap K h).f t) := by
+    IsIso ((K.partialTotalEIntFiltration.map (homOfLE h)).f t) := by
   have hcomp : IsIso ((canonicalCompletedMap K h).f t ≫
       (partialTotalEIntFiltrationι K j).f t) := by
     rw [← HomologicalComplex.comp_f,
@@ -122,7 +118,7 @@ isomorphism, then its extended cochain component in degree −t
 is an isomorphism. Here i≤j in EInt and t∈ℕ. -/
 theorem horizontalCompleteFiltrationCochainDiagram_map_f_isIso
     {i j : EInt} (h : i ≤ j) (t : ℕ)
-    [hmap : IsIso ((canonicalCompletedMap K h).f t)] :
+    [hmap : IsIso ((K.partialTotalEIntFiltration.map (homOfLE h)).f t)] :
     IsIso (((horizontalCompleteFiltrationCochainDiagram K).map
       (homOfLE h)).f (-(t : ℤ))) := by
   change IsIso ((HomologicalComplex.extendMap
@@ -213,6 +209,7 @@ theorem horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg
     IsZero ((horizontalCompleteFiltrationCochainDiagram K).obj (a : EInt)) := by
   change IsZero ((ComplexShape.embeddingDownNat.extendFunctor C).obj
     (canonicalCompletedStage K (a : EInt)))
+  dsimp only [canonicalCompletedStage]
   rw [canonicalCompletedStage_coe_of_neg K a ha]
   exact (ComplexShape.embeddingDownNat.extendFunctor C).map_isZero
     HomologicalComplex.isZero_zero

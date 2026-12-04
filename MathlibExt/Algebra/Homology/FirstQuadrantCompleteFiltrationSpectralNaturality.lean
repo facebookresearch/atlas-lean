@@ -85,8 +85,10 @@ Its endpoint maps are F_a(f) and F_b(f), and their commuting square
 is the naturality of the filtration diagram. -/
 noncomputable def horizontalCompleteFiltrationMappingConeNatTrans
     (f : K ⟶ L) :
-    canonicalCompleteConeFunctor K ⟶
-      canonicalCompleteConeFunctor L where
+    ((horizontalCompleteFiltrationCochainDiagram K).mapComposableArrows 1 ⋙
+        HomotopyCategory.composableArrowsFunctor C) ⟶
+      ((horizontalCompleteFiltrationCochainDiagram L).mapComposableArrows 1 ⋙
+        HomotopyCategory.composableArrowsFunctor C) where
   app D :=
     let η := horizontalCompleteFiltrationCochainDiagramNatTrans f
     CochainComplex.mappingCone.map
@@ -96,7 +98,7 @@ noncomputable def horizontalCompleteFiltrationMappingConeNatTrans
       (η.naturality (D.map' 0 1))
   naturality X Y φ := by
     let η := horizontalCompleteFiltrationCochainDiagramNatTrans f
-    dsimp [canonicalCompleteConeFunctor, HomotopyCategory.composableArrowsFunctor]
+    dsimp [HomotopyCategory.composableArrowsFunctor]
     rw [← CochainComplex.mappingCone.map_comp,
       ← CochainComplex.mappingCone.map_comp]
     congr 1
