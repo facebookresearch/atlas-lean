@@ -28,9 +28,8 @@ Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.16 (O. V. Belegradek
 record UM-00701445 (`KOU-18.16`), dataset ulamai/UnsolvedMath v1.8.0.
 
 Definable means definable with parameters in the pure language of ordered abelian groups, as in the
-resolving paper; the language here has `0`, `-`, `+` and `≤`, which defines the same sets with
-parameters as `{0, +, <}`. Since ordered abelian groups are torsion-free, `x ↦ (m / n) x` is stated
-as `n • f x = m • x` with `n > 0`.
+resolving paper; the language here has `0`, `-`, `+` and `≤`. Since ordered abelian groups are
+torsion-free, `x ↦ (m / n) x` is stated as `n • f x = m • x` with `n > 0`.
 -/
 
 /-- Function symbols of the pure language of ordered abelian groups: `0`, `-`, and `+`. -/

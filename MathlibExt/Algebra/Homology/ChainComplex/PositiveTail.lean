@@ -11,6 +11,8 @@ module
 
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.CategoryTheory.Abelian.Basic
+public import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
+public import MathlibExt.Algebra.Homology.Embedding.PositiveNat
 
 /-!
 # Positive tails and shifted homology
@@ -42,40 +44,31 @@ variable [HasZeroMorphisms C]
 positive tail T(K) has degree-n term K_{n+1} and differential T(K)_{n+1} → T(K)_n equal to
 d_K,n+2,n+1. This construction imposes no condition on d_K,1,0. -/
 def positiveTail (K : ChainComplex C ℕ) : ChainComplex C ℕ :=
-  ChainComplex.of (fun n => K.X (n + 1))
-    (fun n => K.d (n + 2) (n + 1)) (fun _ => by simp)
+  K.restriction kernelTailEmbedding
 
 @[simp]
 theorem positiveTail_X (K : ChainComplex C ℕ) (n : ℕ) : (positiveTail K).X n = K.X (n + 1) := rfl
 
 @[simp]
 theorem positiveTail_d_succ (K : ChainComplex C ℕ) (n : ℕ) :
-    (positiveTail K).d (n + 1) n = K.d (n + 2) (n + 1) := by
-  simp only [positiveTail, ChainComplex.of_d]
+    (positiveTail K).d (n + 1) n = K.d (n + 2) (n + 1) := rfl
 
 /-- Let C be a category with zero morphisms and f : K → L a map of nonnegative chain complexes. The
 positive-tail map T(f) : T(K) → T(L) has degree-n component f_{n+1}; it respects the tail
 differentials and is functorial in f. -/
 def positiveTailMap {K L : ChainComplex C ℕ} (f : K ⟶ L) : positiveTail K ⟶ positiveTail L :=
-  ChainComplex.ofHom (fun n => f.f (n + 1))
-    (fun n => by
-      rw [positiveTail_d_succ, positiveTail_d_succ]
-      exact f.comm (n + 2) (n + 1))
+  HomologicalComplex.restrictionMap f kernelTailEmbedding
 
 @[simp]
 theorem positiveTailMap_f {K L : ChainComplex C ℕ} (f : K ⟶ L) (n : ℕ) :
     (positiveTailMap f).f n = f.f (n + 1) := rfl
 
 @[simp]
-theorem positiveTailMap_id (K : ChainComplex C ℕ) : positiveTailMap (𝟙 K) = 𝟙 (positiveTail K) := by
-  apply HomologicalComplex.hom_ext
-  intro n
-  rfl
+theorem positiveTailMap_id (K : ChainComplex C ℕ) : positiveTailMap (𝟙 K) = 𝟙 (positiveTail K) :=
+  HomologicalComplex.restrictionMap_id K kernelTailEmbedding
 
 theorem positiveTailMap_comp {K L M : ChainComplex C ℕ} (f : K ⟶ L) (g : L ⟶ M) :
-    positiveTailMap (f ≫ g) = positiveTailMap f ≫ positiveTailMap g := by
-  apply HomologicalComplex.hom_ext
-  intro n
+    positiveTailMap (f ≫ g) = positiveTailMap f ≫ positiveTailMap g :=
   rfl
 
 end
@@ -89,17 +82,8 @@ T(K)_{n+2} → T(K)_{n+1} → T(K)_n is canonically isomorphic to K_{n+3} → K_
 identity reindexing components. -/
 def positiveTailRowIso (K : ChainComplex C ℕ) (n : ℕ) :
     (positiveTail K).sc' (n + 2) (n + 1) n ≅ K.sc' (n + 3) (n + 2) (n + 1) :=
-  ShortComplex.isoMk (eqToIso (by rfl)) (eqToIso (by rfl)) (eqToIso (by rfl))
-    (by
-      change 𝟙 (K.X (n + 3)) ≫ K.d (n + 3) (n + 2) =
-        (positiveTail K).d (n + 2) (n + 1) ≫ 𝟙 (K.X (n + 2))
-      exact (Category.id_comp _).trans
-        ((positiveTail_d_succ K (n + 1)).symm.trans (Category.comp_id _).symm))
-    (by
-      change 𝟙 (K.X (n + 2)) ≫ K.d (n + 2) (n + 1) =
-        (positiveTail K).d (n + 1) n ≫ 𝟙 (K.X (n + 1))
-      exact (Category.id_comp _).trans
-        ((positiveTail_d_succ K n).symm.trans (Category.comp_id _).symm))
+  HomologicalComplex.restriction.sc'Iso K kernelTailEmbedding (n + 2) (n + 1) n
+    (by rfl) (by rfl) (by rfl) (by simp [Nat.add_assoc]) (by simp)
 
 /-- Let C be abelian and K a nonnegative chain complex. For the degree-zero short complex T(K)₁ →
 T(K)₀ → T(K)₀, whose second map is zero, the chosen homology data have cycles T(K)₀ = K₁ and
@@ -220,27 +204,43 @@ For every natural number n, positiveTailCyclesIso gives the canonical isomorphis
 Z_{n+1}(K). -/
 def positiveTailCyclesIso (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (n : ℕ) :
     (positiveTail K).cycles n ≅ K.cycles (n + 1) :=
-  (positiveTail K).cyclesIsoSc' (n + 1) n (n - 1) (by simp) (by cases n <;> simp) ≪≫
-    positiveTailExplicitCyclesIso K hK n ≪≫
-      (K.cyclesIsoSc' (n + 2) (n + 1) n (by simp [Nat.add_assoc]) (by simp)).symm
+  match n with
+  | 0 => (positiveTail K).cyclesIsoSc' 1 0 0 (by simp) (by simp) ≪≫
+      positiveTailExplicitCyclesIso K hK 0 ≪≫
+        (K.cyclesIsoSc' 2 1 0 (by simp) (by simp)).symm
+  | n + 1 => K.restrictionCyclesIso (j' := n + 2) (k' := n + 1)
+      kernelTailEmbedding (n + 1) n
+      (by simp) (by rfl) (by rfl) (by simp)
 
 /-- Let C be an abelian category and K a natural-number-indexed chain complex in C with d_K,1,0 = 0.
 For every natural number n, positiveTailHomologyIso gives the canonical isomorphism H_n(T(K)) ≅
 H_{n+1}(K). -/
 def positiveTailHomologyIso (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (n : ℕ) :
     (positiveTail K).homology n ≅ K.homology (n + 1) :=
-  (positiveTail K).homologyIsoSc' (n + 1) n (n - 1) (by simp) (by cases n <;> simp) ≪≫
-    positiveTailExplicitHomologyIso K hK n ≪≫
-      (K.homologyIsoSc' (n + 2) (n + 1) n (by simp [Nat.add_assoc]) (by simp)).symm
+  match n with
+  | 0 => (positiveTail K).homologyIsoSc' 1 0 0 (by simp) (by simp) ≪≫
+      positiveTailExplicitHomologyIso K hK 0 ≪≫
+        (K.homologyIsoSc' 2 1 0 (by simp) (by simp)).symm
+  | n + 1 => K.restrictionHomologyIso (i' := n + 3) (j' := n + 2) (k' := n + 1)
+      kernelTailEmbedding (n + 2) (n + 1) n
+      (by simp) (by simp) (by rfl) (by rfl) (by rfl)
+      (by simp [Nat.add_assoc]) (by simp)
 
 /-- Let C be an abelian category and K a natural-number-indexed chain complex in C with d_K,1,0 = 0.
 For n ∈ ℕ and e_Z : Z_n(T(K)) ≅ Z_{n+1}(K), the cycle inclusions satisfy e_Z.hom ≫ i_Z,K,n+1 =
 i_Z,T(K),n as maps to K_{n+1}. -/
 theorem positiveTailCyclesIso_i (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (n : ℕ) :
     (positiveTailCyclesIso K hK n).hom ≫ K.iCycles (n + 1) = (positiveTail K).iCycles n := by
-  simp only [positiveTailCyclesIso, Iso.trans_hom, Iso.symm_hom, Category.assoc]
-  rw [HomologicalComplex.cyclesIsoSc'_inv_iCycles, positiveTailExplicitCyclesIso_i]
-  exact HomologicalComplex.cyclesIsoSc'_hom_iCycles _ _ _ _ _ _
+  cases n with
+  | zero =>
+      simp only [positiveTailCyclesIso, Iso.trans_hom, Iso.symm_hom, Category.assoc]
+      rw [K.cyclesIsoSc'_inv_iCycles 2 1 0 (by simp) (by simp),
+        positiveTailExplicitCyclesIso_i]
+      exact (positiveTail K).cyclesIsoSc'_hom_iCycles 1 0 0 (by simp) (by simp)
+  | succ n =>
+      exact (K.restrictionCyclesIso_hom_iCycles (j' := n + 2) (k' := n + 1)
+        kernelTailEmbedding (n + 1) n
+        (by simp) (by rfl) (by rfl) (by simp)).trans (Category.comp_id _)
 
 /-- Let C be an abelian category and K a natural-number-indexed chain complex in C with d_K,1,0 = 0.
 For n ∈ ℕ, let e_Z and e_H be the tail cycle and homology isomorphisms. Their projections
@@ -248,39 +248,37 @@ satisfy e_Z.hom ≫ π_K,n+1 = π_T(K),n ≫ e_H.hom. -/
 theorem positiveTailHomologyIso_π (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (n : ℕ) :
     (positiveTailCyclesIso K hK n).hom ≫ K.homologyπ (n + 1) =
       (positiveTail K).homologyπ n ≫ (positiveTailHomologyIso K hK n).hom := by
-  let T := positiveTail K
-  let S₀ := T.sc' (n + 1) n (n - 1)
-  let S₁ := K.sc' (n + 2) (n + 1) n
-  let eC₀ := T.cyclesIsoSc' (n + 1) n (n - 1) (by simp) (by cases n <;> simp)
-  let eH₀ := T.homologyIsoSc' (n + 1) n (n - 1) (by simp) (by cases n <;> simp)
-  let eC₁ := K.cyclesIsoSc' (n + 2) (n + 1) n (by simp [Nat.add_assoc]) (by simp)
-  let eH₁ := K.homologyIsoSc' (n + 2) (n + 1) n (by simp [Nat.add_assoc]) (by simp)
-  let rC := positiveTailExplicitCyclesIso K hK n
-  let rH := positiveTailExplicitHomologyIso K hK n
-  have h₁ : eC₁.inv ≫ K.homologyπ (n + 1) = S₁.homologyπ ≫ eH₁.inv :=
-    (HomologicalComplex.π_homologyIsoSc'_inv K (n + 2) (n + 1) n
-      (by simp [Nat.add_assoc]) (by simp)).symm
-  have h₂ : rC.hom ≫ S₁.homologyπ = S₀.homologyπ ≫ rH.hom :=
-    positiveTailExplicitHomologyIso_π K hK n
-  have h₃ : T.homologyπ n ≫ eH₀.hom = eC₀.hom ≫ S₀.homologyπ :=
-    HomologicalComplex.π_homologyIsoSc'_hom T (n + 1) n (n - 1)
-      (by simp) (by cases n <;> simp)
-  change (eC₀.hom ≫ rC.hom ≫ eC₁.inv) ≫ K.homologyπ (n + 1) =
-    T.homologyπ n ≫ eH₀.hom ≫ rH.hom ≫ eH₁.inv
-  calc
-    _ = eC₀.hom ≫ rC.hom ≫ (eC₁.inv ≫ K.homologyπ (n + 1)) := by
+  cases n with
+  | zero =>
+      let T := positiveTail K
+      let eC₀ : T.cycles 0 ≅ (T.sc' 1 0 0).cycles :=
+        T.cyclesIsoSc' 1 0 0 (by simp) (by simp)
+      let eH₀ : T.homology 0 ≅ (T.sc' 1 0 0).homology :=
+        T.homologyIsoSc' 1 0 0 (by simp) (by simp)
+      let eC₁ : K.cycles 1 ≅ (K.sc' 2 1 0).cycles :=
+        K.cyclesIsoSc' 2 1 0 (by simp) (by simp)
+      let eH₁ : K.homology 1 ≅ (K.sc' 2 1 0).homology :=
+        K.homologyIsoSc' 2 1 0 (by simp) (by simp)
+      let rC := positiveTailExplicitCyclesIso K hK 0
+      let rH := positiveTailExplicitHomologyIso K hK 0
+      change (eC₀.hom ≫ rC.hom ≫ eC₁.inv) ≫ K.homologyπ 1 =
+        T.homologyπ 0 ≫ eH₀.hom ≫ rH.hom ≫ eH₁.inv
       simp only [Category.assoc]
-    _ = eC₀.hom ≫ rC.hom ≫ (S₁.homologyπ ≫ eH₁.inv) :=
-      congrArg (fun z => eC₀.hom ≫ rC.hom ≫ z) h₁
-    _ = eC₀.hom ≫ (rC.hom ≫ S₁.homologyπ) ≫ eH₁.inv := by
+      rw [← HomologicalComplex.π_homologyIsoSc'_inv K 2 1 0 (by simp) (by simp),
+        ← Category.assoc rC.hom (K.sc' 2 1 0).homologyπ eH₁.inv,
+        positiveTailExplicitHomologyIso_π]
       simp only [Category.assoc]
-    _ = eC₀.hom ≫ (S₀.homologyπ ≫ rH.hom) ≫ eH₁.inv :=
-      congrArg (fun z => eC₀.hom ≫ z ≫ eH₁.inv) h₂
-    _ = (eC₀.hom ≫ S₀.homologyπ) ≫ rH.hom ≫ eH₁.inv := by
+      rw [← Category.assoc eC₀.hom (T.sc' 1 0 0).homologyπ (rH.hom ≫ eH₁.inv),
+        ← HomologicalComplex.π_homologyIsoSc'_hom T 1 0 0 (by simp) (by simp)]
       simp only [Category.assoc]
-    _ = (T.homologyπ n ≫ eH₀.hom) ≫ rH.hom ≫ eH₁.inv :=
-      congrArg (fun z => z ≫ rH.hom ≫ eH₁.inv) h₃.symm
-    _ = _ := by simp only [Category.assoc]
+      rfl
+  | succ n =>
+      simpa only [positiveTailCyclesIso, positiveTailHomologyIso, positiveTail] using
+        (K.homologyπ_restrictionHomologyIso_hom
+          (i' := n + 3) (j' := n + 2) (k' := n + 1)
+          kernelTailEmbedding (n + 2) (n + 1) n
+          (by simp) (by simp) (by rfl) (by rfl) (by rfl)
+          (by simp [Nat.add_assoc]) (by simp)).symm
 
 
 /-- Let C be abelian, f : K → L a map of nonnegative chain complexes, and assume d_K,1,0 = d_L,1,0 =

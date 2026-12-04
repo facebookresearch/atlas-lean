@@ -38,7 +38,7 @@ variable {I : Type u₁} [Category.{v₁} I]
 
 /-- The full Roos complexes form a cohomological δ-functor. -/
 def roosCohomologicalDeltaFunctor : CohomologicalDeltaFunctor (I ⥤ A) A :=
-  CohomologicalDeltaFunctor.ofNonnegativeCochains (I ⥤ A) A
+  CohomologicalDeltaFunctor.ofExtendedNonnegativeCochains (I ⥤ A) A
     (roosComplexFunctor (I := I) (A := A))
     (fun S ↦ roosComplexFunctor_map_shortExact S.obj S.property)
 
@@ -46,7 +46,7 @@ def roosCohomologicalDeltaFunctor : CohomologicalDeltaFunctor (I ⥤ A) A :=
 def roosDeltaFunctorHomologyIso (n : ℕ) :
     (roosCohomologicalDeltaFunctor (I := I) (A := A)).T n ≅
       roosComplexFunctor ⋙ HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) n :=
-  CohomologicalDeltaFunctor.ofNonnegativeCochainsHomologyIso (I ⥤ A) A
+  CohomologicalDeltaFunctor.ofExtendedNonnegativeCochainsHomologyIso (I ⥤ A) A
     roosComplexFunctor (fun S ↦ roosComplexFunctor_map_shortExact S.obj S.property) n
 
 /-- The Roos connecting map transports the Nat boundary. -/
@@ -56,7 +56,7 @@ theorem roosCohomologicalDeltaFunctor_connecting_app (n : ℕ)
         (roosComplexFunctor_map_shortExact S.obj S.property).δ n (n + 1) (by rfl) =
       ((roosCohomologicalDeltaFunctor (I := I) (A := A)).connecting n).app S ≫
         (roosDeltaFunctorHomologyIso (I := I) (A := A) (n + 1)).hom.app S.obj.X₁ :=
-  CohomologicalDeltaFunctor.ofNonnegativeCochains_connecting_app (I ⥤ A) A
+  CohomologicalDeltaFunctor.ofExtendedNonnegativeCochains_connecting_app (I ⥤ A) A
     roosComplexFunctor (fun S ↦ roosComplexFunctor_map_shortExact S.obj S.property) n S
 
 end CategoryTheory.CategoryCohomology
