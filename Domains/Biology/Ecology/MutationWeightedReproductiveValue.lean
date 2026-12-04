@@ -169,8 +169,7 @@ theorem hasSum_ancestralWalk_pow {e : Matrix (Fin N) (Fin N) ℝ} (he : ∀ i j,
 `e : Matrix (Fin N) (Fin N) ℝ` be nonnegative, with `N ≥ 1`; in the model, `e i j` is the
 probability that the individual at site `i` replaces the one at site `j` in one step. Suppose that
 every `d°_i = ∑ⱼ e j i` (`deathProb e i`; in the model, the probability that the individual at
-`i` dies) is positive, and let
-`A = ancestralWalk e`, `z^mut = meanFirstMutationWeight e` and
+`i` dies) is positive, and let `A = ancestralWalk e`, `z^mut = meanFirstMutationWeight e` and
 `π^mut = mutationWeightedReproductiveValue e`. Then:
 
 1. `A` is stochastic: `A i j ≥ 0` and `∑ⱼ A i j = 1`.
@@ -196,9 +195,9 @@ game theory*, Proc. Natl. Acad. Sci. USA 119 (2022), e2119656119, section "Repro
 identity by descent", Eqs. (7) and (8) and the limits stated after them. The propagation
 hypothesis reads their condition, in the section "Modeling population dynamics", that at least
 one individual can propagate its offspring throughout the population, as chains of replacements
-of positive probability. Items 2 and 7 use `MathlibExt.Probability.AbelResolvent`, whose
-uniqueness of `z` rests on the maximum principle `Matrix.eq_of_harmonic`; item 4 is the Neumann
-series `MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one` for `(1 - u) A`. -/
+of positive probability. Items 2 and 7 use `MathlibExt.Probability.AbelResolvent`, and the
+uniqueness in item 2 rests on the maximum principle `Matrix.eq_of_harmonic`; item 4 is the
+Neumann series `MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one` for `(1 - u) A`. -/
 theorem mutationWeightedReproductiveValue_spec [NeZero N] {e : Matrix (Fin N) (Fin N) ℝ}
     (he : ∀ i j, 0 ≤ e i j) (hd : ∀ i, 0 < deathProb e i) :
     ((∀ i j, 0 ≤ ancestralWalk e i j) ∧ ∀ i, ∑ j, ancestralWalk e i j = 1) ∧
