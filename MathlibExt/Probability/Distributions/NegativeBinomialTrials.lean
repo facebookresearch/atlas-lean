@@ -56,6 +56,8 @@ failure-count law `negBinomialPMF r p` of
 * S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane topology and
   signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11) (2008),
   e1000213, Background, "Duration modeling".
+* N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed., Wiley
+  (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250.
 -/
 
 @[expose] public section
@@ -70,9 +72,8 @@ namespace ProbabilityTheory
 `negBinomialTrialsPMF r p d = 0` if `d < r`, with natural-number subtraction. At `r = 0` the
 value is `(1 - p) ^ d` for every `d`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 noncomputable def negBinomialTrialsPMF (r : ℕ) (p : ℝ) (d : ℕ) : ℝ :=
   if r ≤ d then ((d - 1).choose (r - 1) : ℝ) * p ^ r * (1 - p) ^ (d - r) else 0
 
@@ -89,9 +90,8 @@ noncomputable def geometricTrialsPMF (p : ℝ) : ℕ → ℝ
 /-- **The geometric law is the negative binomial law with `r = 1`.** For every `p : ℝ`,
 `negBinomialTrialsPMF 1 p = geometricTrialsPMF p`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem negBinomialTrialsPMF_one (p : ℝ) : negBinomialTrialsPMF 1 p = geometricTrialsPMF p := by
   funext d
   cases d with
@@ -101,9 +101,8 @@ theorem negBinomialTrialsPMF_one (p : ℝ) : negBinomialTrialsPMF 1 p = geometri
 /-- **No mass at fewer than `r` trials.** For `r d : ℕ` with `d < r` and every `p : ℝ`,
 `negBinomialTrialsPMF r p d = 0`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem negBinomialTrialsPMF_of_lt {r d : ℕ} (p : ℝ) (h : d < r) :
     negBinomialTrialsPMF r p d = 0 := by
   simp [negBinomialTrialsPMF, not_le.2 h]
@@ -111,9 +110,8 @@ theorem negBinomialTrialsPMF_of_lt {r d : ℕ} (p : ℝ) (h : d < r) :
 /-- **Mass at exactly `r` trials.** For `r : ℕ` and `p : ℝ`,
 `negBinomialTrialsPMF r p r = p ^ r`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem negBinomialTrialsPMF_self (r : ℕ) (p : ℝ) : negBinomialTrialsPMF r p r = p ^ r := by
   simp [negBinomialTrialsPMF]
 
@@ -121,9 +119,8 @@ theorem negBinomialTrialsPMF_self (r : ℕ) (p : ℝ) : negBinomialTrialsPMF r p
 `negBinomialTrialsPMF r p (r + k) = negBinomialPMF r p k`, the negative binomial mass of `k`
 failures before the `r`-th success.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem negBinomialTrialsPMF_add_eq_negBinomialPMF {r : ℕ} (hr : 1 ≤ r) (p : ℝ) (k : ℕ) :
     negBinomialTrialsPMF r p (r + k) = negBinomialPMF r p k := by
   obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
@@ -139,11 +136,11 @@ theorem negBinomialTrialsPMF_add_eq_negBinomialPMF {r : ℕ} (hr : 1 ≤ r) (p :
     Nat.choose_symm_add]
   field_simp
 
-/-- **Nonnegativity.** For `r : ℕ`, `0 ≤ p ≤ 1` and `d : ℕ`, `0 ≤ negBinomialTrialsPMF r p d`.
+/-- **Nonnegativity of the negative binomial trials law.** For `r : ℕ`, `0 ≤ p ≤ 1` and
+`d : ℕ`, `0 ≤ negBinomialTrialsPMF r p d`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem negBinomialTrialsPMF_nonneg (r : ℕ) {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) (d : ℕ) :
     0 ≤ negBinomialTrialsPMF r p d := by
   have h1 : 0 ≤ 1 - p := by linarith
@@ -153,9 +150,8 @@ theorem negBinomialTrialsPMF_nonneg (r : ℕ) {p : ℝ} (hp : 0 ≤ p) (hp1 : p 
 /-- **Every number of trials from `r` on has positive mass.** For `r d : ℕ` with `r ≤ d` and
 `0 < p < 1`, `0 < negBinomialTrialsPMF r p d`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem negBinomialTrialsPMF_pos {r d : ℕ} (hrd : r ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     0 < negBinomialTrialsPMF r p d := by
   have h1 : 0 < 1 - p := by linarith
@@ -165,12 +161,11 @@ theorem negBinomialTrialsPMF_pos {r d : ℕ} (hrd : r ≤ d) {p : ℝ} (hp : 0 <
   rw [ite_eq_left hrd]
   positivity
 
-/-- **Normalization.** For `r ≥ 1` and `0 < p ≤ 1` the masses `negBinomialTrialsPMF r p d`,
-`d ∈ ℕ`, sum to `1`.
+/-- **Normalization of the negative binomial trials law.** For `r ≥ 1` and `0 < p ≤ 1` the
+masses `negBinomialTrialsPMF r p d`, `d ∈ ℕ`, sum to `1`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem hasSum_negBinomialTrialsPMF {r : ℕ} (hr : 1 ≤ r) {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) :
     HasSum (negBinomialTrialsPMF r p) 1 := by
   have h := hasSum_negBinomialPMF (r := (r : ℝ)) (by exact_mod_cast hr) hp hp1
@@ -185,9 +180,8 @@ theorem hasSum_negBinomialTrialsPMF {r : ℕ} (hr : 1 ≤ r) {p : ℝ} (hp : 0 <
 /-- **Mean number of trials.** For `r ≥ 1` and `0 < p ≤ 1`,
 `∑ d, d · negBinomialTrialsPMF r p d = r / p`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling" (the mean `1 / p` at `r = 1`). -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem hasSum_mul_negBinomialTrialsPMF {r : ℕ} (hr : 1 ≤ r) {p : ℝ} (hp : 0 < p)
     (hp1 : p ≤ 1) :
     HasSum (fun d : ℕ => (d : ℝ) * negBinomialTrialsPMF r p d) (r / p) := by
@@ -228,9 +222,8 @@ theorem hasSum_mul_negBinomialTrialsPMF {r : ℕ} (hr : 1 ≤ r) {p : ℝ} (hp :
 /-- **Every mode is at least `r`.** For `r d : ℕ` and `0 < p`, if
 `negBinomialTrialsPMF r p e ≤ negBinomialTrialsPMF r p d` for every `e : ℕ`, then `r ≤ d`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling" (the mode `1` at `r = 1`). -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem le_of_forall_negBinomialTrialsPMF_le {r d : ℕ} {p : ℝ} (hp : 0 < p)
     (hd : ∀ e, negBinomialTrialsPMF r p e ≤ negBinomialTrialsPMF r p d) : r ≤ d := by
   by_contra h
@@ -242,9 +235,8 @@ theorem le_of_forall_negBinomialTrialsPMF_le {r d : ℕ} {p : ℝ} (hp : 0 < p)
 `negBinomialTrialsPMF (r + 1) p (d + 1)` equals
 `(1 - p) · negBinomialTrialsPMF (r + 1) p d + p · negBinomialTrialsPMF r p d`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem negBinomialTrialsPMF_succ_succ {r : ℕ} (hr : 1 ≤ r) (p : ℝ) (d : ℕ) :
     negBinomialTrialsPMF (r + 1) p (d + 1) =
       (1 - p) * negBinomialTrialsPMF (r + 1) p d + p * negBinomialTrialsPMF r p d := by
@@ -274,9 +266,8 @@ theorem negBinomialTrialsPMF_succ_succ {r : ℕ} (hr : 1 ≤ r) (p : ℝ) (d : �
 `geometricTrialsPMF p (n + 1) = (1 - p) · geometricTrialsPMF p n + p · [n = 0]`, where
 `[n = 0]` is `1` if `n = 0` and `0` otherwise.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem geometricTrialsPMF_succ (p : ℝ) (n : ℕ) :
     geometricTrialsPMF p (n + 1) = (1 - p) * geometricTrialsPMF p n + if n = 0 then p else 0 := by
   cases n with
@@ -289,9 +280,8 @@ theorem geometricTrialsPMF_succ (p : ℝ) (n : ℕ) :
 `∑_{j ≤ d} negBinomialTrialsPMF r p j · geometricTrialsPMF p (d - j)` equals
 `negBinomialTrialsPMF (r + 1) p d`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem sum_negBinomialTrialsPMF_mul_geometricTrialsPMF {r : ℕ} (hr : 1 ≤ r) (p : ℝ) (d : ℕ) :
     ∑ j ∈ range (d + 1), negBinomialTrialsPMF r p j * geometricTrialsPMF p (d - j) =
       negBinomialTrialsPMF (r + 1) p d := by
@@ -322,9 +312,8 @@ theorem sum_negBinomialTrialsPMF_mul_geometricTrialsPMF {r : ℕ} (hr : 1 ≤ r)
 `μ (G i = d) = geometricTrialsPMF p d` for every `i` and `d`. Then for every
 `r ≥ 1` and `d : ℕ`, `μ (G 0 + ⋯ + G (r - 1) = d) = negBinomialTrialsPMF r p d`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem measureReal_sum_eq_negBinomialTrialsPMF {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {G : ℕ → Ω → ℕ} (hmeas : ∀ i, Measurable (G i))
     (hind : iIndepFun G μ) {p : ℝ}
@@ -380,9 +369,8 @@ theorem measureReal_sum_eq_negBinomialTrialsPMF {Ω : Type*} [MeasurableSpace Ω
 /-- **Normalization of the geometric law.** For `0 < p ≤ 1` the masses `geometricTrialsPMF p d`,
 `d ∈ ℕ`, sum to `1`.
 
-Source: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble, *Transmembrane
-topology and signal peptide prediction using dynamic Bayesian networks*, PLoS Comput. Biol. 4(11)
-(2008), e1000213, Background, "Duration modeling". -/
+Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
+Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem hasSum_geometricTrialsPMF {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) :
     HasSum (geometricTrialsPMF p) 1 := by
   simpa [negBinomialTrialsPMF_one] using hasSum_negBinomialTrialsPMF le_rfl hp hp1
