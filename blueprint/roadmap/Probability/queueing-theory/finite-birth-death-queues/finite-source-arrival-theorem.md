@@ -1,6 +1,6 @@
 # Arrival theorem for the finite-source queue
 
-In the finite-source (machine-repair) queue with $N$ machines, a machine that is about to fail sees the other failed machines distributed according to the stationary law of the same queue with $N-1$ machines. Calendar-time and arrival-sampled laws therefore differ, and the difference is exact.
+In the finite-source (machine-repair) queue with $N$ machines, a machine that is about to fail sees the other failed machines distributed according to the stationary law of the same queue with $N-1$ machines. Thus observing failures is not the same as inspecting the system at a stationary time.
 
 ## Setting
 
@@ -40,7 +40,7 @@ $$
 \Lambda_N=\lambda\bigl(N-\mathbb{E}_{\pi_N}[X_N]\bigr)=\mu\bigl(1-\pi_N(0)\bigr)=\frac{N\lambda\,Z_{N-1}}{Z_N}>0.
 $$
 
-**Calendar time versus arrival sampling.** The law $\pi_N$ is the long-run fraction of time spent in each state. The law $a_N$ samples the state only at failure epochs, which happen more often when more machines are working. The two laws differ in general. For $N=1$, the arrival law is $a_1=\pi_0=\delta_0$: the single machine always fails into an empty repair facility. In calendar time, however, the facility is busy with probability $\pi_1(1)=\rho/(1+\rho)>0$.
+**Calendar time versus arrival sampling.** The distribution $\pi_N$ is the stationary calendar-time law. The law $a_N$ samples the state only at failure epochs, which happen more often when more machines are working. The two laws differ in general. For $N=1$, the arrival law is $a_1=\pi_0=\delta_0$: the single machine always fails into an empty repair facility. In calendar time, however, the facility is busy with probability $\pi_1(1)=\rho/(1+\rho)>0$.
 
 ## Proof
 
@@ -79,5 +79,5 @@ For $N=1$, the set $\{0,\dots,N-1\}$ is $\{0\}$, so $a_1(0)=1$, which is $\pi_0=
 
 ## Sources
 
-- K. C. Sevcik and I. Mitrani, [The Distribution of Queuing Network States at Input and Output Instants](https://doi.org/10.1145/322248.322257), *Journal of the ACM* 28 (1981). The normalization above derives the failure-epoch identity for the single-repairer model.
-- D. Gross, J. F. Shortle, J. M. Thompson and C. M. Harris, [*Fundamentals of Queueing Theory*, fourth edition](https://doi.org/10.1002/9781118625651), Wiley, 2008, chapter 2 (finite-capacity and finite-source birth–death queues).
+- S. S. Lavenberg and M. Reiser, [“Stationary state probabilities at arrival instants for closed queueing networks with multiple types of customers”](https://doi.org/10.2307/3213214), *Journal of Applied Probability* 17 (1980), 1048–1061. The freely readable abstract states the **distributional** one-fewer-customer identity for closed product-form networks. M. Tribastone, [*Queueing Networks*, slide 20, “Arrival theorem”](https://www.pst.ifi.lmu.de/Lehre/fruhere-semester/sose-2012/perfmod/04-queueing-networks.pdf#page=20), states it in single-population notation. In this application a machine alternates between independent operation (a delay station) and the single repairer. The theorem is applied just before entry to repair; restricting the reduced network state to the repair station gives $\pi_{N-1}$. The factorial proof derives that marginal and its normalizing constant directly.
+- K. C. Sevcik and I. Mitrani, [“The Distribution of Queuing Network States at Input and Output Instants”](https://doi.org/10.1145/322248.322257), *Journal of the ACM* 28 (1981), 358–371.

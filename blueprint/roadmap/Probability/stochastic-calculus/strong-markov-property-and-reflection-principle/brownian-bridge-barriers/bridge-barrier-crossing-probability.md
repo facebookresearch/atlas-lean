@@ -55,4 +55,5 @@ To pass from almost every endpoint to every $y<b$, use the same centred bridge $
 
 ## Sources
 
-- M. Giles, [Module 4: Monte Carlo path simulation](https://people.maths.ox.ac.uk/gilesm/mc/module_4/module_4_1.pdf), pp. 28–34 (conditioned Gaussian increments and barrier crossing), 35–36 (product over time steps).
+- M. Giles, [*Module 4: Monte Carlo path simulation*, slide 34, “Barrier crossing”](https://people.maths.ox.ac.uk/gilesm/mc/module_4/module_4_1.pdf#page=34), first display: with upper barrier $B$ and both endpoints below it, the exponent is $-2(B-S_n)(B-S_{n+1})/(b^2 h)$. His $b$ is volatility, $h$ the time increment. The monotone squeeze above justifies using the continuous bridge kernel at every endpoint, not just almost every endpoint.
+- P. V. Shevchenko, [“Addressing the bias in Monte Carlo pricing of multi-asset options with multiple barriers through discrete sampling,” §2.3, equations (10)–(11)](https://arxiv.org/pdf/0904.1157#page=6), *Journal of Computational Finance* 6(3) (2003), 1–20. For one asset take log-price endpoints $x,y$ and log barrier $b$. Then the two logarithmic ratios in (11) are $b-x$ and $b-y$. On that interval pinning the endpoints removes the constant drift.

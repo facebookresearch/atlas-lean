@@ -18,7 +18,9 @@ Its law $\mathbb{Q}^{x,y}_T$ on $C[0,T]$ is the **Brownian bridge law**. The cas
 
 Any continuous process on $[0,T]$ with law $\mathbb{Q}^{x,y}_T$ is also called a Brownian bridge from $x$ to $y$.
 
-## Properties
+## Remarks
+
+### Properties of the construction
 
 **Proposition.** Let $T>0$ and $x,y\in\mathbb{R}$.
 
@@ -40,7 +42,7 @@ $$
 
    has law $\mathbb{Q}^{x,y}_T$.
 
-## Conditional-law characterization
+### Conditional-law characterization
 
 Let $\mu_T=\mathcal{N}(x,T)$ be the law of $x+W_T$. A **regular conditional distribution of $x+W$ on $[0,T]$ given $x+W_T$** is a kernel $\kappa:\mathbb{R}\times\mathcal{B}(C[0,T])\to[0,1]$ such that
 
@@ -56,7 +58,7 @@ $$
 
 **What the conditioning means.** The event $\{x+W_T=y\}$ has probability zero, so elementary conditioning $\mathbb{P}(\,\cdot\mid x+W_T=y)$ is undefined. The defining identity determines a kernel only up to a $\mu_T$-null set of endpoints, and a single $y$ is such a null set. The statement "the law of $x+W$ given $x+W_T=y$ is $\mathbb{Q}^{x,y}_T$" therefore means: evaluate the unique weakly continuous version $\kappa^\ast$ at $z=y$. This is a different object from conditioning on a positive-probability event. For $\varepsilon>0$ the event $E_\varepsilon=\{|x+W_T-y|<\varepsilon\}$ has $\mathbb{P}(E_\varepsilon)>0$, and the elementary conditional law $\mathbb{P}\bigl((x+W_t)_{t\le T}\in\cdot\mid E_\varepsilon\bigr)$ is a genuine law that is not a bridge law. It converges weakly to $\mathbb{Q}^{x,y}_T$ as $\varepsilon\downarrow 0$.
 
-## Proof sketch
+### Justification
 
 *Construction.* Brownian motion with continuous paths exists, so $X$ is a well-defined random element of $C[0,T]$. The endpoint values follow by substituting $t=0$ and $t=T$ into the definition.
 

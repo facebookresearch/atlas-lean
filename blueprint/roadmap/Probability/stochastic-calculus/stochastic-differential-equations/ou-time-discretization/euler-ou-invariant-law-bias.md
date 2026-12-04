@@ -80,7 +80,6 @@ Since $|a|<1$, we have $a^nu\to 0$. Because $\varphi$ is continuous with $\varph
 
 ## Remarks
 
-- The first-order relative bias $\theta h/2$ is consistent with the order-one weak error expansion for Euler schemes over long horizons.
 - Convergence of the law of $Y_n$ to $\mu_h$ from a deterministic start follows from the transient formulas, because $a^nx_0\to 0$ and $\sum_{k<n}a^{2k}\to 1/(1-a^2)$. This page states only that consequence and claims no rate beyond it.
 
 ## Depends on
@@ -97,5 +96,5 @@ Since $|a|<1$, we have $a^nu\to 0$. Because $\varphi$ is continuous with $\varph
 
 ## Sources
 
-- D. J. Higham, [An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations](https://doi.org/10.1137/S0036144500378302), *SIAM Review* 43 (2001), section 4 (Euler–Maruyama). The scalar invariant variance and its bias are derived here from the autoregressive recursion, not quoted as general error bounds.
-- [Causal AR(1) moving-average representation](../../../point-processes/causal-ar-1-moving-average-representation/ar1-ma-representation.md), for the stationary autoregressive comparison.
+- T. J. Sargent and J. Stachurski, [“AR(1) Processes,” §§39.3–39.3.1, equations (39.4)–(39.5) and “Stationary distributions”](https://intro.quantecon.org/ar1_processes.html#stationarity-and-asymptotic-stability). For $|a|<1$ the stationary law is Gaussian with variance $c^2/(1-a^2)$; §39.3.1 explicitly states that no other distribution on the real line is invariant. Their [equations (39.2)–(39.3)](https://intro.quantecon.org/ar1_processes.html#moving-average-representation) also hold without $|a|<1$. With $a=1-\theta h$ and $c^2=\sigma^2h$, the finite-sum variance has $n$ terms each at least $c^2$ when $\theta h\ge2$.
+- S. Särkkä and A. Solin, [*Applied Stochastic Differential Equations*, example 6.8, printed p. 91, equations (6.73)–(6.75)](https://users.aalto.fi/~asolin/sde-book/sde-book.pdf#page=99), Cambridge University Press, 2019. The continuous stationary variance is $q/(2\lambda)$, here $\sigma^2/(2\theta)$. Substitution in the two sourced variance formulas gives the relative bias on this page.

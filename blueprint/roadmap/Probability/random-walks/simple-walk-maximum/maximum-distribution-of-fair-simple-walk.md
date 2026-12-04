@@ -62,8 +62,8 @@ $\blacksquare$
 
 ## Remarks
 
-- Fairness is used twice: equal path weights $2^{-n}$ turn the lattice-path reflection count into a probability identity, and the symmetry of $S_n$ handles the boundary level $a = 0$. For a biased walk the paths from $0$ to $b$ and to $2a - b$ have different weights and the identities fail as stated.
-- The first identity is the discrete analogue of the Brownian reflection identity $P(\max_{s \le t} B_s \ge a) = 2P(B_t \ge a)$. The extra atom term $P(S_n = a)$ comes from the lattice and disappears in the scaling limit.
+- Fairness is used twice: equal path weights $2^{-n}$ turn the lattice-path reflection count into a probability identity, and the symmetry of $S_n$ handles the boundary level $a = 0$. For a biased walk the reflected paths generally have different weights when $b\ne a$. If $b=a$, the endpoint and the number of up-steps are unchanged, so their weights agree.
+- The first identity is the discrete analogue of the Brownian reflection identity $P(\max_{0\le s\le t} B_s \ge a)=2P(B_t\ge a)$ for standard Brownian motion started at zero, $t>0$ and $a\ge0$. The extra atom term $P(S_n = a)$ comes from the lattice and disappears in the scaling limit.
 
 ## Depends on
 
@@ -76,5 +76,5 @@ $\blacksquare$
 
 ## Sources
 
-- [Kyle Siegrist, Probability, Mathematical Statistics, and Stochastic Processes, The Simple Random Walk, The Maximum Position](https://www.randomservices.org/random/bernoulli/Walk.html)
+- [Kyle Siegrist, Probability, Mathematical Statistics, and Stochastic Processes, The Simple Random Walk, The Maximum Position](https://www.randomservices.org/random/bernoulli/Walk.html): the two parity cases give the point masses. Summing these from level $a$ to $n$ gives the tail formula.
 - William Feller, *An Introduction to Probability Theory and Its Applications*, vol. I, third edition, Wiley, 1968, chapter III (fluctuations in coin tossing and random walks; reflection principle and maxima).

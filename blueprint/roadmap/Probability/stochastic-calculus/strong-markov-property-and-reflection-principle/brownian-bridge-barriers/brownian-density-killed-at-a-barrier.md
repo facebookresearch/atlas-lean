@@ -103,4 +103,4 @@ Halving yields the claim.
 ## Sources
 
 - K. Siegrist, [Standard Brownian Motion](https://www.randomservices.org/random/brown/Standard.html), “The Reflection Principle” and “Maximums and Hitting Times”. The density is obtained by subtracting the reflected mass, and the semigroup calculation uses Gaussian convolution.
-- I. Karatzas and S. E. Shreve, [*Brownian Motion and Stochastic Calculus*](https://doi.org/10.1007/978-1-4612-0949-2), second edition, section 2.8.
+- I. Karatzas and S. E. Shreve, [*Brownian Motion and Stochastic Calculus*](https://doi.org/10.1007/978-1-4612-0949-2), second edition, §2.8.A, “Brownian motion and its running maximum” (pp. 95–96), and §2.8.B, “Brownian motion on a half-line” (p. 97).
