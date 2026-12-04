@@ -163,12 +163,6 @@ def addHomContinuousLinearMap (X Y : TopModuleCat.{v} ℤ) [DiscreteTopology X]
     (X Y : TopModuleCat.{v} ℤ) [DiscreteTopology X] (f : X →+ Y) (x : X) :
     addHomContinuousLinearMap X Y f x = f x := rfl
 
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions
-on abelian groups in coefficient universe v, independent of u. These are equivariant additive
-homomorphisms between the underlying groups, bundled with the given G-actions. -/
-abbrev EquivariantAddHom (X Y : DiscreteAbelianAction.{u, v} G) :=
-  underlying X →+[G] underlying Y
-
 /-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. Given an additive f:X→Y satisfying
 f(g•x)=g•f(x), this construction makes it a categorical morphism. Its integer linearity follows
