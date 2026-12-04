@@ -139,8 +139,7 @@ theorem expectedUtility_comp_affine {X : Type*} [Fintype X] (a b : ℝ) (p : Std
   refine Finset.sum_congr rfl fun x _ => ?_
   ring
 
-/-- An affine utility is risk averse on every set of wealth levels (with equality in the Jensen
-bound, so it is also risk loving). -/
+/-- An affine utility is weakly risk averse on every set of wealth levels. -/
 theorem isRiskAverseOn_affine (S : Set ℝ) (a b : ℝ) : IsRiskAverseOn S (fun w => a * w + b) :=
   fun _ _ p z _ => (expectedUtility_comp_affine a b p z).le
 
@@ -153,8 +152,7 @@ theorem expectedUtility_comp_single {X : Type*} [Fintype X] (u : ℝ → ℝ) (z
 
 /-! ### First-order dominance and monotone utilities -/
 
-/-- The **threshold utility** at `t`: utility `1` for the prizes strictly above `t` and `0`
-otherwise. It is monotone, and its expected utility is one minus the CDF at `t`. -/
+/-- The threshold utility at `t` assigns `1` to a prize strictly above `t` and `0` otherwise. -/
 def thresholdUtility {α : Type*} [LinearOrder α] (t : α) (x : α) : ℝ :=
   if t < x then 1 else 0
 
@@ -186,8 +184,8 @@ theorem expectedUtility_thresholdUtility {α : Type*} [Fintype α] [LinearOrder 
   rw [hgt]
   linarith
 
-/-- **Threshold utilities detect dominance.** If every monotone utility weakly prefers `q` to
-`p`, then `q` first-order dominates `p`; only the threshold utilities are used. -/
+/-- On a finite linearly ordered prize set, if every nondecreasing real utility has at least
+as large an expectation under `q` as under `p`, then `q` first-order dominates `p`. -/
 theorem firstOrderDominates_of_forall_monotone {α : Type*} [Fintype α] [LinearOrder α]
     {q p : StdSimplex ℝ α}
     (h : ∀ u : α → ℝ, Monotone u → expectedUtility u p ≤ expectedUtility u q) :
