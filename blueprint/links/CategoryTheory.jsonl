@@ -8211,6 +8211,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/not-yet-classified/zero-object-arrow-transport/original-terminal-arrow-iso.md"}], "id": "af_380bc19392c7c36eb0d6e64e", "object": [{"location": {"declaration": "CategoryTheory.originalTerminalArrowIso"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject":[{"type":"generic","uri":"../roadmap/CategoryTheory/regular-and-extensive-categories/README.md"}], "id": "af_38eb6b328ff434bdc0ada243"}
 {"subject":[{"type":"generic","uri":"../roadmap/CategoryTheory/regular-and-extensive-categories/curriculum/README.md"}], "id": "af_3cb69673c28cc072057a29df"}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/regular-and-extensive-categories/internal-groupoids.md"}], "id": "af_95803b3af52e9a205d2fa4f3", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/sites-and-sheaves/README.md"}], "id": "af_9c5fdf899a2d6921b8b0308d"}
 {"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/sites-and-sheaves/cech-complex-of-a-presheaf.md"}], "id": "af_0c93f040ad7140063373ac5e", "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "CategoryTheory.cechComplexFunctor", "module": "Mathlib.CategoryTheory.Sites.SheafCohomology.Cech"}}], "extensions": {"org.autoform": {"mathlib": true}}}
 {"subject":[{"type":"generic","uri":"../roadmap/CategoryTheory/sites-and-sheaves/curriculum/README.md"}], "id": "af_13112ecdf96bf8c997b7b6ab"}

@@ -9,3 +9,5 @@ derivatives, and left-invariant distributions.
 
 - [Groups and their Lie algebras](groups-and-their-lie-algebras/README.md)
 - [Group-valued forms](group-valued-forms/README.md)
+- [Groupoids, connections in groupoids and actions](groupoids-connections-in-groupoids-and-actions/README.md)
+- [Invariant distributions and enveloping algebras](invariant-distributions-and-enveloping-algebras/README.md)
