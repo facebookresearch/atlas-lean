@@ -35,11 +35,11 @@ The results:
 * `ker_collapse_le`: if moreover `x` is a value of `B`, then `B` is also a function of the family
   `i ↦ collapse x (A i)`, which collapses only the subtree of `x`, and that family takes the value
   `x` at least as often as `B` does (`card_le_card_collapse`).
-* `exists_collapse_le_of_le`: for an antichain family `A` over a finite index type, a threshold
-  `0 < t ≤ |ι|` and an objective `Φ` that does not decrease when a family is coarsened, some
-  single-subtree collapse of `A` is an antichain family in which its root occurs at least `t`
-  times and minimizes `Φ` over all antichain families `B ≤ A` in which some node occurs at least
-  `t` times.
+* `exists_collapse_le_of_le`: in a rooted tree (with least element `⊥`), for an antichain family `A`
+  over a finite index type, a threshold `0 < t ≤ |ι|` and an objective `Φ` with values in a linear
+  order that does not decrease when a family is coarsened, some single-subtree collapse of `A` is an
+  antichain family in which its root occurs at least `t` times and minimizes `Φ` over all antichain
+  families `B ≤ A` in which some node occurs at least `t` times.
 * `sum_filter_le_eq_add_sum_covBy`: in a finite tree, a sum over the subtree of `x` is the term
   at `x` plus the sums over the subtrees of the children of `x`.
 
@@ -234,11 +234,11 @@ theorem card_le_card_collapse {A B : ι → X} (hBA : B ≤ A) (x : X) :
 /-- **An optimal antichain reduction collapses a single subtree.** Let `X` be a rooted tree with
 root `⊥` (the ancestors of every node form a chain), let `A : ι → X` be a family over a finite
 index type in which no node is a strict ancestor of another, let `t` be a real threshold with
-`0 < t ≤ |ι|`, and let `Φ` be an objective on families with `Φ B ≤ Φ C` whenever `B i = B j`
-implies `C i = C j` for all `i` and `j`. Then there is a node `x` such that the family
-`A'' = (i ↦ collapse x (A i))` satisfies `A'' ≤ A`, has no node that is a strict ancestor of
-another, takes the value `x` at least `t` times, and has `Φ A'' ≤ Φ B` for every family `B ≤ A`
-in which no node is a strict ancestor of another and some node occurs at least `t` times.
+`0 < t ≤ |ι|`, and let `Φ` be an objective with values in a linear order such that `Φ B ≤ Φ C`
+whenever `B i = B j` implies `C i = C j` for all `i` and `j`. Then there is a node `x` such that the
+family `A'' = (i ↦ collapse x (A i))` satisfies `A'' ≤ A`, has no node that is a strict ancestor of
+another, takes the value `x` at least `t` times, and has `Φ A'' ≤ Φ B` for every family `B ≤ A` in
+which no node is a strict ancestor of another and some node occurs at least `t` times.
 
 Source: N. W. Hanson, K. M. Konwar, S. J. Hallam, "LCA*: an entropy-based measure for taxonomic
 assignment within assembled metagenomes", Bioinformatics 32 (2016) 3535–3542, Section 2.1,

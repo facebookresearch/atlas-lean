@@ -202,7 +202,7 @@ theorem abs_entropy_sub_entropy (A A' : Fin N → X) :
       (countLogCount A' - countLogCount A) / N by ring,
     abs_div, Nat.abs_cast]
 
-/-- **A consistent reduction does not increase the count-log-count sum.** Let `X` be a taxonomy
+/-- **A consistent reduction does not decrease the count-log-count sum.** Let `X` be a taxonomy
 tree (the ancestors of every taxon form a chain) and `A'` a consistent reduction of `A`. Then
 `countLogCount A ≤ countLogCount A'`.
 
