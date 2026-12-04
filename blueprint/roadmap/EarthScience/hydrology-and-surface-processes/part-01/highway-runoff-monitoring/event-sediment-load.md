@@ -14,7 +14,7 @@ $$
 
 ## From samples to a mass estimate
 
-If a flow-proportional composite represents an interval with $V_i>0$, substituting its measured value for $c_i$ gives an estimate of that interval's mass. An unmeasured wet interval is not a dry interval. Report the coverage or state the extra model used to estimate missing load. Keep laboratory measures distinct: a suspended-sediment concentration and a total suspended solids result are not automatically interchangeable.
+If a flow-proportional composite represents an interval with $V_i>0$, multiplying its measured concentration by $V_i$ gives an estimate of that interval's mass. An unmeasured wet interval is not a dry interval. Report the coverage or state the extra model used to estimate missing load. Keep laboratory measures distinct: a suspended-sediment concentration and a total suspended solids result are not automatically interchangeable.
 
 One mg/L is one g/m³, so 20 mg/L over 3 m³ represents 60 g, not 60 kg. This is a unit-conversion example, not a field observation.
 
