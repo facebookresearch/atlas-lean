@@ -104,37 +104,44 @@ def diskDouble : cellDisk ⟶ cellDisk := (𝟙 cellDisk) + (𝟙 cellDisk)
 private theorem diskDouble_not_zero : diskDouble ≠ 0 := by
   intro h
   have hdegree := congrArg (fun f : cellDisk ⟶ cellDisk => f.f 0) h
-  let e := HomologicalComplex.singleObjXSelf
-    (ComplexShape.up ℤ) 0 (ModuleCat.of ℤ ℤ)
+  let e : cellSource.X 0 ≅ ModuleCat.of ℤ ℤ := by
+    change ((HomologicalComplex.single (ModuleCat.{0} ℤ) (ComplexShape.up ℤ) 0).obj
+      (ModuleCat.of ℤ ℤ)).X 0 ≅ ModuleCat.of ℤ ℤ
+    exact HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (ModuleCat.of ℤ ℤ)
   have hraw := congrArg (fun f => e.inv ≫
     (CochainComplex.mappingCone.inr (𝟙 cellSource)).f 0 ≫ f ≫
     (CochainComplex.mappingCone.snd (𝟙 cellSource)).v 0 0 (add_zero 0) ≫ e.hom) hdegree
+  let inclusion : cellSource.X 0 ⟶ cellDisk.X 0 :=
+    (CochainComplex.mappingCone.inr (𝟙 cellSource)).f 0
+  let projection : cellDisk.X 0 ⟶ cellSource.X 0 :=
+    (CochainComplex.mappingCone.snd (𝟙 cellSource)).v 0 0 (add_zero 0)
+  have hsplit : inclusion ≫ projection = 𝟙 (cellSource.X 0) :=
+    CochainComplex.mappingCone.inr_f_snd_v (𝟙 cellSource) 0
   have htwo : (𝟙 (ModuleCat.of ℤ ℤ)) + (𝟙 (ModuleCat.of ℤ ℤ)) = 0 := by
-    have hsplit : e.inv ≫ (CochainComplex.mappingCone.inr (𝟙 cellSource)).f 0 ≫
-        (CochainComplex.mappingCone.snd (𝟙 cellSource)).v 0 0 (add_zero 0) ≫ e.hom =
-          𝟙 (ModuleCat.of ℤ ℤ) := by
+    have hid : e.inv ≫ inclusion ≫ projection ≫ e.hom = 𝟙 (ModuleCat.of ℤ ℤ) := by
       calc
-        _ = e.inv ≫ ((CochainComplex.mappingCone.inr (𝟙 cellSource)).f 0 ≫
-            (CochainComplex.mappingCone.snd (𝟙 cellSource)).v 0 0 (add_zero 0)) ≫ e.hom := by
+        _ = e.inv ≫ (inclusion ≫ projection) ≫ e.hom := by
           simp only [Category.assoc]
         _ = e.inv ≫ 𝟙 (cellSource.X 0) ≫ e.hom :=
-          congrArg (fun q => e.inv ≫ q ≫ e.hom)
-            (CochainComplex.mappingCone.inr_f_snd_v (𝟙 cellSource) 0)
+          congrArg (fun q => e.inv ≫ q ≫ e.hom) hsplit
         _ = e.inv ≫ e.hom := by simp only [Category.id_comp]
-        _ = 𝟙 (ModuleCat.of ℤ ℤ) := by
-          exact e.inv_hom_id
-    have hsum : e.inv ≫ (CochainComplex.mappingCone.inr (𝟙 cellSource)).f 0 ≫
-        (diskDouble.f 0) ≫
-          (CochainComplex.mappingCone.snd (𝟙 cellSource)).v 0 0 (add_zero 0) ≫ e.hom =
+        _ = _ := e.inv_hom_id
+    have hsum : e.inv ≫ inclusion ≫ (diskDouble.f 0) ≫ projection ≫ e.hom =
         𝟙 (ModuleCat.of ℤ ℤ) + 𝟙 (ModuleCat.of ℤ ℤ) := by
-      simp only [diskDouble, HomologicalComplex.add_f_apply, HomologicalComplex.id_f,
-        Preadditive.comp_add, Preadditive.add_comp, Category.id_comp, Category.comp_id,
-        Category.assoc, hsplit]
+      dsimp only [diskDouble]
+      rw [HomologicalComplex.add_f_apply, HomologicalComplex.id_f]
+      calc
+        _ = (e.inv ≫ inclusion ≫ projection ≫ e.hom) +
+            (e.inv ≫ inclusion ≫ projection ≫ e.hom) := by
+          simp only [Preadditive.comp_add, Preadditive.add_comp,
+            Category.id_comp, Category.comp_id]
+        _ = _ := congrArg (fun q => q + q) hid
+    have hraw' : e.inv ≫ inclusion ≫ (diskDouble.f 0) ≫ projection ≫ e.hom =
+        e.inv ≫ inclusion ≫ (0 : cellDisk.X 0 ⟶ cellDisk.X 0) ≫ projection ≫ e.hom := by
+      exact hraw
     calc
       𝟙 (ModuleCat.of ℤ ℤ) + 𝟙 (ModuleCat.of ℤ ℤ) = _ := hsum.symm
-      _ = e.inv ≫ (CochainComplex.mappingCone.inr (𝟙 cellSource)).f 0 ≫
-          (0 : cellDisk.X 0 ⟶ cellDisk.X 0) ≫
-            (CochainComplex.mappingCone.snd (𝟙 cellSource)).v 0 0 (add_zero 0) ≫ e.hom := hraw
+      _ = _ := hraw'
       _ = 0 := by simp only [Limits.comp_zero, Limits.zero_comp]
   have hvalue := ConcreteCategory.congr_hom htwo (1 : ℤ)
   norm_num at hvalue
