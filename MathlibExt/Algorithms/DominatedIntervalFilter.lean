@@ -223,7 +223,9 @@ def byKeyDesc (S : ι → Segment α) : ℕ → Finset ι → List ι
     if h : C.Nonempty then maxByKey S C h :: byKeyDesc S n (C.erase (maxByKey S C h)) else []
 
 /-- **Increasing enumeration of integers.** `sortAsc n R` lists `R` by repeatedly taking the
-smallest remaining element and erasing it, at most `n` times, starting with `R`.
+smallest remaining element and erasing it, at most `n` times, starting with `R`. It is a
+bounded-length form of `Finset.sort` that `decide` can evaluate; for `R.card ≤ n` it equals
+`R.sort (· ≤ ·)` (`sortAsc_eq_sort`).
 
 Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
 for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
@@ -581,6 +583,18 @@ private theorem pairwise_sortAsc (n : ℕ) (R : Finset ℤ) : (sortAsc n R).Pair
       have hb' := Finset.mem_erase.mp (mem_of_mem_sortAsc hb)
       exact lt_of_le_of_ne (R.min'_le b hb'.2) (Ne.symm hb'.1)
     · simp
+
+/-- **Bounded increasing enumeration agrees with `Finset.sort`.** For every finite set `R` of
+integers and every natural `n` with `R.card ≤ n`, `sortAsc n R = R.sort (· ≤ ·)`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.2.3 (the sweep line moving from left to right),
+<https://doi.org/10.1093/bioinformatics/bty597>. -/
+theorem sortAsc_eq_sort {n : ℕ} {R : Finset ℤ} (hn : R.card ≤ n) :
+    sortAsc n R = R.sort (· ≤ ·) :=
+  (pairwise_sortAsc n R).sortedLT.eq_of_mem_iff (Finset.sortedLT_sort R)
+    fun _ => (mem_sortAsc hn).trans (Finset.mem_sort _).symm
 
 private theorem length_sortAsc_le (n : ℕ) (R : Finset ℤ) : (sortAsc n R).length ≤ R.card := by
   induction n generalizing R with

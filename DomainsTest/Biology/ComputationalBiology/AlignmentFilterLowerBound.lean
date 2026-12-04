@@ -73,11 +73,25 @@ example : ¬ DecidesAllGood (n := 2) (AlgebraicDecisionTree.leaf (N := 3 * 2) (d
   have := (h ![0, 0] ![0, 0] ![0, 1] (by decide)).mp (by simp) 0
   exact this (by decide)
 
+/-- With one segment, the tree answering no everywhere does not decide the all-good problem: the
+single segment `[0, 0]` is good. -/
+example : ¬ DecidesAllGood (n := 1) (AlgebraicDecisionTree.leaf (N := 3 * 1) (d := 1) false) := by
+  intro h
+  have := (h ![0] ![0] ![0] (by decide)).mpr (by decide)
+  simp at this
+
 /-- With one coordinate, answering yes everywhere decides integer element distinctness. -/
 example : DecidesIntegerDistinctness (AlgebraicDecisionTree.leaf (N := 1) (d := 1) true) := by
   intro x
   simp only [AlgebraicDecisionTree.run_leaf, true_iff]
   exact Function.injective_of_subsingleton x
+
+/-- With one coordinate, the tree answering no everywhere does not decide integer element
+distinctness: every one-coordinate vector is injective. -/
+example : ¬ DecidesIntegerDistinctness (AlgebraicDecisionTree.leaf (N := 1) (d := 1) false) := by
+  intro h
+  have := (h ![0]).mpr (Function.injective_of_subsingleton _)
+  simp at this
 
 /-- With two coordinates, answering yes everywhere fails on `(0, 0)`. -/
 example : ¬ DecidesIntegerDistinctness (AlgebraicDecisionTree.leaf (N := 2) (d := 1) true) := by
