@@ -4,11 +4,7 @@ An additive tensor category is an additive category $\mathcal C$ with a symmetri
 
 ## Depends on
 
-- [Category](../../categories-and-functors/category.md)
-
-## Expansion
-
-canonical ordinary additive-category and symmetric-monoidal-category constructors: root reuse/admission must identify exact ordinary-category inputs; infinity-category definitions alone do not supply this datum.
+- [Ordinary additive tensor constructor](../additive-tensor-foundations/additive-tensor-category-constructor.md)
 
 ## Sources
 

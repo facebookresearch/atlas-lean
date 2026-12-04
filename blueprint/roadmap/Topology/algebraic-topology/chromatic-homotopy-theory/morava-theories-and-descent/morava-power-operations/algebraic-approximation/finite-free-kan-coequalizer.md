@@ -1,7 +1,11 @@
 # The finite-free Kan-extension coequalizer
 
 Let I be essentially small, U:I→C and F:I→D functors of ordinary categories, with D admitting the required coproducts and coequalizers. Put
-$$B_q(X)=\coprod_{I_0\to\cdots\to I_q,\ U I_q\to X}F(I_0).$$
+
+$$
+B_q(X)=\coprod_{I_0\to\cdots\to I_q,\ U I_q\to X}F(I_0).
+$$
+
 Then $\operatorname{Lan}_UF(X)$ is the coequalizer $B_1(X)\rightrightarrows B_0(X)$. The two maps respectively apply F to the first arrow and compose that arrow with the map to X. If U is fully faithful its Kan comparison $F\to(\operatorname{Lan}_UF)U$ is an isomorphism.
 
 ## Proof sketch
@@ -10,11 +14,14 @@ Maps from B0(X) are families indexed by arrows UI→X. Equalizing the two B1 map
 
 ## Depends on
 
-- [Category](../../../../../../CategoryTheory/categories-and-functors/category.md)
+- [Ordinary left Kan universal property](../../../../../../CategoryTheory/adjunctions-and-kan-extensions/ordinary-kan-extensions/left-kan-extension.md)
 
-## Expansion
+## Proof depends on
 
-ordinary left-Kan extension/colimit constructor: root to reuse exact native generic Lan datum; higher-category pointwise Lan alone is a different statement model.
+- [Diagram colimit coproduct/coequalizer](../../../../../../CategoryTheory/adjunctions-and-kan-extensions/ordinary-kan-extensions/colimit-coproduct-coequalizer.md)
+- [Pointwise left Kan functor](../../../../../../CategoryTheory/adjunctions-and-kan-extensions/ordinary-kan-extensions/pointwise-left-kan-construction.md)
+- [Comma-colimit universal property](../../../../../../CategoryTheory/adjunctions-and-kan-extensions/ordinary-kan-extensions/pointwise-left-kan-universal-property.md)
+- [Fully faithful unit comparison](../../../../../../CategoryTheory/adjunctions-and-kan-extensions/ordinary-kan-extensions/fully-faithful-kan-unit.md)
 
 ## Sources
 
