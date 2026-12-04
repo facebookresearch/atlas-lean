@@ -131,6 +131,10 @@ theorem labelEditCost_two : labelEditCost σab ![[5], [6]] = 2 := by
 theorem labelEditCost_longer : labelEditCost σ1 (fun _ => [2, 3]) = 1 := by
   decide
 
+theorem labelEditCost_two_positions :
+    labelEditCost (fun _ : Fin 1 => [1, 2]) (fun _ => [3, 4]) = 2 := by
+  decide
+
 /-! ### Matchings on one vertex -/
 
 /-- On the one-vertex graph with label `[1]`, every edited labeling and every edited query of
@@ -276,6 +280,59 @@ example : HasCompatiblePath G2 σab [5, 6] ↔ ∃ p, IsPath G2 p ∧ p.Nodup �
   hasCompatiblePath_iff_exists_nodup_of_length_one (fun v => by fin_cases v <;> rfl)
     (by decide)
 
+theorem hasCompatiblePath_nil : HasCompatiblePath Giso σab [] :=
+  ⟨[], by simp [IsPath], σab, fun _ => rfl, rfl⟩
+
+/-! ### Minimum matchings around a loop -/
+
+/-- The loop `0 → 0` and the arc `1 → 2`. -/
+def Gmix : Digraph (Fin 3) where
+  Adj a b := (a = 0 ∧ b = 0) ∨ (a = 1 ∧ b = 2)
+
+/-- Labels `[1]`, `[0]` and `[0]`. -/
+def σmix : Fin 3 → List ℕ := ![[1], [0], [0]]
+
+/-- Reading `[1, 2]` around the loop at `0` costs one edit of the query. -/
+theorem isApproxMatching_mix_loop : IsApproxMatching Gmix σmix [1, 2] [0, 0] 1 :=
+  ⟨by simp [IsPath, Gmix], σmix, [1, 1], fun _ => rfl, rfl, by simp [spell, σmix], by decide⟩
+
+/-- Editing both labels on the arc `1 → 2` is not a minimum approximate matching: the loop at `0`
+needs one edit. -/
+theorem not_isMinimumApproxMatching_mix :
+    ¬ IsMinimumApproxMatching Gmix σmix [1, 2] [1, 2] 2 :=
+  fun ⟨_, hmin⟩ => absurd (hmin _ _ isApproxMatching_mix_loop) (by omega)
+
+/-- Every restricted approximate matching of `[1, 2]` uses the arc `1 → 2` and edits both of its
+labels, since the loop at `0` reads one label twice. -/
+theorem isMinimumRestrictedApproxMatching_mix :
+    IsMinimumRestrictedApproxMatching Gmix σmix [1, 2] [1, 2] 2 := by
+  refine ⟨⟨by simp [IsPath, Gmix], ![[1], [1], [2]], fun v => by fin_cases v <;> rfl,
+    by simp [spell], by decide⟩, ?_⟩
+  rintro q j ⟨hq, τ, hτ, hs, rfl⟩
+  have hτ1 : ∀ v, (τ v).length = 1 := fun v => (hτ v).trans (by fin_cases v <;> rfl)
+  have hl : q.length = 2 := by
+    rw [← length_spell_of_length_one τ hτ1 q, hs]
+    rfl
+  obtain ⟨a, b, rfl⟩ := List.length_eq_two.1 hl
+  have hab := List.isChain_pair.1 hq
+  choose c hc using fun v => List.length_eq_one_iff.1 (hτ1 v)
+  have hτc : τ = fun v => [c v] := funext hc
+  subst hτc
+  simp only [spell, List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
+    List.singleton_append, List.cons.injEq, and_true] at hs
+  obtain ⟨ha, hb⟩ := hs
+  rw [labelEditCost_eq_card_of_length_one (fun v => by fin_cases v <;> rfl) hτ]
+  simp only [Gmix] at hab
+  rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rw [ha] at hb
+    simp at hb
+  · have hsub : ({1, 2} : Finset (Fin 3)) ⊆ Finset.univ.filter fun v => σmix v ≠ [c v] := by
+      intro v hv
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hv
+      rcases hv with rfl | rfl <;>
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, ha, hb] <;> decide
+    exact le_trans (by decide) (Finset.card_le_card hsub)
+
 /-! ### Binary queries -/
 
 theorem binaryBlock_three_one : binaryBlock 3 1 = [false, true, false] := by
@@ -330,6 +387,11 @@ theorem not_wellFormed_labels : ¬ WellFormedInstance ((2, [(0, 1)], [[1]], [5, 
   unfold WellFormedInstance
   decide
 
+theorem not_wellFormed_extraLabel : ¬ WellFormedInstance ((1, [], [[1], [2]], [5]) :
+    CompatibilityInstance ℕ) := by
+  unfold WellFormedInstance
+  decide
+
 /-- Vertex `0` of a two-vertex encoded instance. -/
 def v₀ {i : CompatibilityInstance ℕ} (h : i.1 = 2) : Fin i.1 := ⟨0, h.symm ▸ Nat.zero_lt_two⟩
 
@@ -345,6 +407,8 @@ theorem not_instanceGraph_inst₀ : ¬ (instanceGraph inst₀).Adj (v₁ rfl) (v
 theorem instanceLabel_inst₀_zero : instanceLabel inst₀ (v₀ rfl) = [1] := rfl
 
 theorem instanceLabel_inst₀_one : instanceLabel inst₀ (v₁ rfl) = [2] := rfl
+
+theorem instanceLabel_inst₁_zero : instanceLabel inst₁ (v₀ rfl) = [1, 2] := rfl
 
 theorem instanceLabel_missing :
     instanceLabel ((2, [], [[1]], []) : CompatibilityInstance ℕ) (v₁ rfl) = [] := rfl
@@ -410,6 +474,51 @@ theorem not_hasUnitLabels_empty :
   unfold HasUnitLabels
   decide
 
+theorem not_hasUnitLabels_second :
+    ¬ HasUnitLabels ((2, [], [[1], []], []) : CompatibilityInstance ℕ) := by
+  unfold HasUnitLabels
+  decide
+
+/-- The loop `1 → 1` and the arc `1 → 0`, labels `[1]` and `[2]`, query `[5, 5, 6]`. -/
+def instLoop : CompatibilityInstance ℕ := (2, [(1, 1), (1, 0)], [[1], [2]], [5, 5, 6])
+
+/-- The graph and labels of `instLoop` with the query `[6, 5, 5]`. -/
+def instLoopRev : CompatibilityInstance ℕ := (2, [(1, 1), (1, 0)], [[1], [2]], [6, 5, 5])
+
+theorem isCompatibleInstance_loop : IsCompatibleInstance instLoop := by
+  refine ⟨by unfold WellFormedInstance; decide, [v₁ rfl, v₁ rfl, v₀ rfl],
+    by simp [IsPath, instanceGraph, instLoop, v₀, v₁, List.isChain_cons_cons],
+    fun v => if v.val = 1 then [5] else [6], ?_, rfl⟩
+  rintro ⟨v, hv⟩
+  change v < 2 at hv
+  interval_cases v <;> rfl
+
+/-- Every list of three vertices along the arcs of `instLoopRev` starts at `1, 1`, so it would
+read the two symbols `6` and `5` from the label of `1`. -/
+theorem not_isCompatibleInstance_loopRev : ¬ IsCompatibleInstance instLoopRev := by
+  rintro ⟨-, p, hp, τ, hτ, hs⟩
+  have hτ1 : ∀ v, (τ v).length = 1 := by
+    rintro ⟨v, hv⟩
+    rw [hτ]
+    change v < 2 at hv
+    interval_cases v <;> rfl
+  have hl : p.length = 3 := by
+    rw [← length_spell_of_length_one τ hτ1 p, hs]
+    rfl
+  obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.1 hl
+  obtain ⟨h1, h2⟩ := List.isChain_cons_cons.1 hp
+  have h2' := List.isChain_pair.1 h2
+  simp [instanceGraph, instLoopRev] at h1 h2'
+  have hab : a = b := Fin.ext (by omega)
+  subst hab
+  obtain ⟨x, hx⟩ := List.length_eq_one_iff.1 (hτ1 a)
+  have h3 : spell τ [a, a, c] = x :: x :: τ c := by simp [spell, hx]
+  rw [h3] at hs
+  change x :: x :: τ c = [6, 5, 5] at hs
+  simp only [List.cons.injEq] at hs
+  obtain ⟨h5, h6, -⟩ := hs
+  omega
+
 theorem isCompatibleInstance_bool : IsCompatibleInstance instBool :=
   ⟨by unfold WellFormedInstance; decide, [⟨0, by decide⟩], by simp [IsPath], fun _ => [true],
     fun v => by obtain ⟨v, hv⟩ := v; change v < 1 at hv; interval_cases v; rfl, rfl⟩
@@ -430,6 +539,10 @@ theorem unitCompatibilityDec_inst₁ : unitCompatibilityDec (bitEncode inst₁) 
   simp [unitCompatibilityDec, MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode,
     not_hasUnitLabels_inst₁]
 
+theorem unitCompatibilityDec_noArc : unitCompatibilityDec (bitEncode instNoArc) = false := by
+  simp [unitCompatibilityDec, MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode,
+    not_isCompatibleInstance_noArc]
+
 theorem compatibilityDec_bool : compatibilityDec Bool (bitEncode instBool) = true := by
   simp [compatibilityDec, MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode,
     isCompatibleInstance_bool]
@@ -442,7 +555,7 @@ theorem unitCompatibilityDec_nil : unitCompatibilityDec [] = false := by
 
 /-! ### Acyclicity and distance one from a DAG -/
 
-theorem isAcyclic_G2 : IsAcyclic G2 := by
+theorem isAcyclic_G2 : G2.IsAcyclic := by
   have key : ∀ a b, Relation.TransGen G2.Adj a b → a < b := by
     intro a b h
     induction h with
@@ -450,7 +563,7 @@ theorem isAcyclic_G2 : IsAcyclic G2 := by
     | tail _ hbc ih => obtain ⟨rfl, rfl⟩ := hbc; simp at ih
   exact fun v hv => lt_irrefl v (key v v hv)
 
-theorem not_isAcyclic_C2 : ¬ IsAcyclic C2 := fun h =>
+theorem not_isAcyclic_C2 : ¬ C2.IsAcyclic := fun h =>
   h 0 (Relation.TransGen.head (by simp [C2] : C2.Adj 0 1)
     (Relation.TransGen.single (by simp [C2] : C2.Adj 1 0)))
 
@@ -472,7 +585,7 @@ theorem isDistanceOneFromDAG_C2iso : IsDistanceOneFromDAG C2iso := by
   | single h => exact hno _ _ h
   | tail _ h => exact hno _ _ h
 
-theorem not_isAcyclic_deleteVertex_C2iso : ¬ IsAcyclic (deleteVertex C2iso 2) := fun h =>
+theorem not_isAcyclic_deleteVertex_C2iso : ¬ (deleteVertex C2iso 2).IsAcyclic := fun h =>
   h 0 (Relation.TransGen.head (by simp [deleteVertex, C2iso] : (deleteVertex C2iso 2).Adj 0 1)
     (Relation.TransGen.single (by simp [deleteVertex, C2iso] : (deleteVertex C2iso 2).Adj 1 0)))
 
@@ -518,6 +631,10 @@ theorem not_isMinimumSetCover_Sfig : ¬ IsMinimumSetCover Sfig {0, 1, 2} := by
   rintro ⟨-, h⟩
   have := h {0, 1} isSetCover_Sfig
   simp at this
+
+theorem not_isMinimumSetCover_empty : ¬ IsMinimumSetCover Sfig ∅ := by
+  unfold IsMinimumSetCover IsSetCover
+  decide
 
 /-! ### The Set Cover construction -/
 
