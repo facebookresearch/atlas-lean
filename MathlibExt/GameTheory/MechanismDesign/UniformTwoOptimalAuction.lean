@@ -154,11 +154,16 @@ theorem reservePayment_finTwo_mem (r : ℝ) {b : Fin 2 → ℝ} (hb : ∀ j, b j
     · exact ⟨h0.1.trans (le_max_right _ _), max_le (h.1.trans h1.2) h0.2⟩
     · simp
 
-/-- The reserve rules as a sealed-bid mechanism (with no feasibility constraint recorded). -/
-noncomputable def reserveMechanism (r : ℝ) : QuasilinearMechanism (Fin 2) univ where
+/-- With two buyers the reserve mechanism allocates at most one unit and gives nonnegative
+allocation probabilities at every profile. -/
+noncomputable def reserveMechanism (r : ℝ) :
+    QuasilinearMechanism (Fin 2) {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1} where
   alloc := reserveAllocation r
   pay := reservePayment r
-  alloc_mem _ _ := mem_univ _
+  alloc_mem b _ := by
+    refine ⟨fun i => (reserveAllocation_finTwo_mem r b i).1, ?_⟩
+    rw [sum_reserveAllocation]
+    split <;> norm_num
 
 /-- **The second-price auction with reserve is DSIC** for two bidders, whatever the reserve. -/
 theorem reserveMechanism_isDSIC (r : ℝ) : (reserveMechanism r).IsDSIC := by
