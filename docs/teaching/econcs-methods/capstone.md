@@ -23,7 +23,7 @@ It checks the following claims:
 1. **Greedy failure (weeks 1–4).** The scan runs on the manager's family in the order $[c, a, b]$. Its value and the value of the rival pair are printed as `([0], 3, 4)`. The scan keeps only $c$ (element `0`). The separate proof `pairOrSingleton_optimum` establishes that no feasible set weighs more than the pair's $4$.
 2. **Two exact acceptance cases (weeks 9 and 11).** `checksLPGap` on the workshop, with $x = (1, 3)$, $y = (1, 1)$ and $\varepsilon = 0$, prints `true`. The triangle's degree-constrained matching program is certified at its exact optimum $\tfrac32$, and its best matching at exactly $1$, by theorem-valued assertions.
 3. **A rejected certificate (week 9).** The same call with the false price $y = (1, 0)$ prints `false`.
-4. **Equilibrium (week 14).** A theorem-valued assertion that $(\tfrac12, \tfrac12)$ is the free-disposal equilibrium price of the interior-equilibrium economy.
+4. **Equilibrium (week 14).** The interior economy clears at $(\tfrac12, \tfrac12)$. The client also checks that `E2` has a free-disposal equilibrium at $(1,0)$ but no normalized price clears both its markets.
 5. **Axiom report.** `#print axioms` for the greedy optimum, both triangle optima, the real welfare bound and the equilibrium certificate lists only `propext`, `Classical.choice` and `Quot.sound`.
 
 A printed `true` is an execution result. Separately, `pricesCertify` proves in the kernel that the same Boolean equals `true`. Applying `optimal_of_checks_zero` to that proof, not to the printed output, gives the bound on every real competitor.

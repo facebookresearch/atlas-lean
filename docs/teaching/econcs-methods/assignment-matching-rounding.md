@@ -113,7 +113,7 @@ Repeat the analysis for the five-cycle $C_5$ and for the four-cycle $C_4$.
 
 ### Where it is checked
 
-[MathlibExtTest/Combinatorics/MatchingPolytopeTriangle.lean](../../../MathlibExtTest/Combinatorics/MatchingPolytopeTriangle.lean) (namespace `MathlibExtTest.Combinatorics.MatchingPolytopeTriangle`) proves, for the complete graph on `Fin 3` with the incidence of `matchingPolytope_eq`: `isGreatest_degreePolytope` (the degree program's optimum is exactly $\tfrac32$), `isGreatest_matching` (the best matching has value exactly $1$), `sum_edgeIncidence_le_one` and `degreePolytope_gap`. The base test file [MathlibExtTest/Combinatorics/MatchingPolytope.lean](../../../MathlibExtTest/Combinatorics/MatchingPolytope.lean) already checks that the all-halves vector meets the degree constraints and lies outside the matching polytope. The cycles of the transfer are argued in the text.
+[MathlibExtTest/Combinatorics/MatchingPolytope.lean](../../../MathlibExtTest/Combinatorics/MatchingPolytope.lean) (namespace `MathlibExtTest.Combinatorics.MatchingPolytope`) proves, for the complete graph on `Fin 3` with the incidence of `matchingPolytope_eq`: `isGreatest_degreePolytope` (the degree program's optimum is exactly $\tfrac32$), `isGreatest_matching` (the best matching has value exactly $1$), `sum_edgeIncidence_le_one` and `degreePolytope_gap`. In the same module, `half_degree_eq` proves equality in every degree constraint, and `half_not_mem_matchingPolytope` shows why the odd-set cut is needed. The cycles of the transfer are argued in the text.
 
 ## Week 12: deterministic rounding
 
