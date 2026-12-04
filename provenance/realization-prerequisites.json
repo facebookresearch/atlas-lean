@@ -3,7 +3,7 @@
   "source_files": [
     {
       "path": "MathlibExt/CategoryTheory/Adjunction/OriginalParametrizedTransport.lean",
-      "sha256": "c14c405ff1eef2d1e892011f816f4a03b9abe0c70c47c918711bea909c3ca62d"
+      "sha256": "0ab349e25ee3487704f5cc3d55a94fea07eb702482f6dce51031c303f5b3189e"
     },
     {
       "path": "MathlibExt/CategoryTheory/Limits/InitialConstAdjunction.lean",
@@ -11,27 +11,27 @@
     },
     {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/ConstantCoend.lean",
-      "sha256": "5989de05db552241b5c64a13565a42b508aa2d1d85925f043cace46a563f8127"
+      "sha256": "a9b45a2a70293d8b3f5df56064a570954023296aba454893a6558fa0b58177af"
     },
     {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/CoendPreservation.lean",
-      "sha256": "98c98263ebaa4fc0a158f0d42b966273167c0da83481817097dbb1e6a54a3ee7"
+      "sha256": "905f8f2d4f21af5591e321b3ec8f5665e5d3d278e27c066f5c762257886282b6"
     },
     {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/TensorCoend.lean",
-      "sha256": "521078ab1f709206df3d0bc779244744eeba157125fcb580b9bd2d34f5901193"
+      "sha256": "5210b76c6997393a96412d83b744a92e04f85a369667975558a6226f2dfacbda"
     },
     {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/TensorCoendAugmentation.lean",
-      "sha256": "2622821d92642a1cb9f434dd40700f495ee8ea05fdfbb7d2e1a2ee2583b223e5"
+      "sha256": "8cd5736f42d1217ffaebe79ba2a68f079e8fa3ea43a5384079441519b1933502"
     },
     {
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/ReedyGenerated.lean",
-      "sha256": "716722280ec9e2d74729c677b1acecccd6f07f1768fc02ad084d9458cd6b236f"
+      "sha256": "68b10ab9a575f3b4ae2ecb3f9cb9f9c7b8b1e4fd6917a6c57d6ee83dcdef6cf6"
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialSet/StandardSimplexBoundaryColimit.lean",
-      "sha256": "a440c09cf01716e46ba84c0f49004172962c6d56ebcd116a4479ddb51ff82195"
+      "sha256": "acf2ffe7cbf1b6ea920427c21725e081cc3544f4983e99facf69426062e4d109"
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialSet/ProdStdSimplexOneCompat.lean",
@@ -39,11 +39,11 @@
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialObject/CotensorMatching.lean",
-      "sha256": "c2fd8af675e3e72d6ba83e27c57a0a64cdccad8bf3276c432aff31f691db0a74"
+      "sha256": "7276c0977262d8d89ee8d7736ab7c0d1778c9959e9545687b268b4925c10c1d6"
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialObject/CotensorMatchingNaturality.lean",
-      "sha256": "a8beeb37b948ed14d851a883bacd33593fff106181161aee48f7f79be1a6e92c"
+      "sha256": "bb5d2c360c20b35c2acd6f2d9570bb68d576cb1ebd2695f8405dc5ee70efe334"
     }
   ],
   "lean_toolchain": "leanprover/lean4:v4.36.0",
