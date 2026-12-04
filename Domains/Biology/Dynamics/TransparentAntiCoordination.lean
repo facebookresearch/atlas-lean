@@ -25,8 +25,9 @@ Nash equilibrium exactly when condition (5) holds, the reverse exactly when cond
 holds, and both insisting blindly exactly when (6) fails or holds with equality; both
 accommodating blindly never is (Proposition 4 and Lemma 6). Condition (5) implies (6)
 (Remark 1), and when (5) holds the strategies `(s¹₁; 0; 1)` and `(s²₁; 0; 1)` of equation (7)
-form a Nash equilibrium. All of this holds as soon as `S > T > R` and `S > P` (Proposition 8),
-which includes the Hawk–Dove and Leader games.
+form a Nash equilibrium, a mixed one (with both blind entries strictly between `0` and `1`) when
+(5) holds strictly. All of this holds as soon as `S > T > R` and `S > P` (Proposition 8), which
+includes the Hawk–Dove and Leader games.
 
 ## Main results
 
@@ -85,12 +86,13 @@ private lemma expectedPayoff_le_s₃_one (hPS : P ≤ S) {a : ℝ} (ha : 0 ≤ a
 
 /- For all real `a`, `b`, `R`, `S`, `T`, `P`: the payoff of `(x; 0; 1)` against `(y; 0; 1)` is
 the payoff of `(0; 0; 1)` plus `x` times the gain from insisting blindly,
-`(1 - a - b) (y (R - T) + (1 - y) (S - P)) + b (S - T)`. -/
+`(1 - a - b) (y (R - T) + (1 - y) (S - P)) + b (S - T)` (`expectedPayoff_update_s₁`). -/
 private lemma expectedPayoff_blind (a b : ℝ) (x y : unitInterval) :
     expectedPayoff R S T P a b ⟨x, 0, 1⟩ ⟨y, 0, 1⟩ =
       expectedPayoff R S T P a b ⟨0, 0, 1⟩ ⟨y, 0, 1⟩ +
         x * ((1 - a - b) * (y * (R - T) + (1 - y) * (S - P)) + b * (S - T)) := by
-  simp only [expectedPayoff, Set.Icc.coe_zero, Set.Icc.coe_one]
+  rw [expectedPayoff_update_s₁ (p₁ := a) (p₂ := b) ⟨0, 0, 1⟩ ⟨y, 0, 1⟩ x]
+  simp only [Set.Icc.coe_zero, Set.Icc.coe_one]
   ring
 
 /- For a player who sees the partner's choice with probability `a ≥ 0` (the partner's
@@ -272,13 +274,16 @@ variable {p q : ℝ}
 
 /- For `p, q ≥ 0`, `p + q ≤ 1`, `p ≤ q`, payoffs with `S > T > R` and `S > P`, and condition (5)
 in the form `q (S - R) ≤ (1 - p) (T - R)`: the strategies `(s¹₁; 0; 1)` and `(s²₁; 0; 1)` of
-equation (7) have entries in `[0, 1]` and form a Nash equilibrium. -/
+equation (7) have entries in `[0, 1]` and form a Nash equilibrium, and when (5) holds strictly,
+`q (S - R) < (1 - p) (T - R)`, both blind entries lie strictly between `0` and `1`. -/
 theorem exists_isNash_mixed (hTS : T < S) (hRT : R < T) (hPS : P < S) (hp : 0 ≤ p)
     (hq : 0 ≤ q) (hpq : p + q ≤ 1) (hle : p ≤ q) (h5 : q * (S - R) ≤ (1 - p) * (T - R)) :
     ∃ x y : unitInterval,
       (x : ℝ) = ((1 - q) * (S - P) - p * (T - P)) / ((1 - p - q) * (T + S - P - R)) ∧
       (y : ℝ) = ((1 - p) * (S - P) - q * (T - P)) / ((1 - p - q) * (T + S - P - R)) ∧
-      (game R S T P p q).IsNash ![⟨x, 0, 1⟩, ⟨y, 0, 1⟩] := by
+      (game R S T P p q).IsNash ![⟨x, 0, 1⟩, ⟨y, 0, 1⟩] ∧
+      (q * (S - R) < (1 - p) * (T - R) →
+        0 < (x : ℝ) ∧ (x : ℝ) < 1 ∧ 0 < (y : ℝ) ∧ (y : ℝ) < 1) := by
   -- Condition (5) forces `p + q < 1`, and then condition (6) holds too.
   have hr : 0 < 1 - p - q := by nlinarith
   have hd : 0 < (1 - p - q) * (T + S - P - R) := mul_pos hr (by linarith)
@@ -293,7 +298,15 @@ theorem exists_isNash_mixed (hTS : T < S) (hRT : R < T) (hPS : P < S) (hp : 0 �
   have hy0 : 0 ≤ y₀ := div_nonneg (by nlinarith) hd.le
   have hx1 : x₀ ≤ 1 := (div_le_one hd).mpr (by nlinarith)
   have hy1 : y₀ ≤ 1 := (div_le_one hd).mpr (by nlinarith)
-  refine ⟨⟨x₀, hx0, hx1⟩, ⟨y₀, hy0, hy1⟩, rfl, rfl, ?_⟩
+  refine ⟨⟨x₀, hx0, hx1⟩, ⟨y₀, hy0, hy1⟩, rfl, rfl, ?_, fun h5s => ?_⟩
+  swap
+  · -- Strict (5) gives strict (6); then `y₀ < 1` and `x₀ < 1`, and both numerators are positive.
+    have h6s : p * (S - R) < (1 - q) * (T - R) := by
+      by_contra h
+      have := five_ge_of_six_ge hTS hRT hp hpq hle (le_of_not_gt h)
+      linarith
+    exact ⟨div_pos (by nlinarith) hd, (div_lt_one hd).mpr (by nlinarith),
+      div_pos (by nlinarith) hd, (div_lt_one hd).mpr (by nlinarith)⟩
   rw [isNash_iff hRT.le hPS.le hp hq]
   -- Each strategy makes the partner indifferent between insisting and accommodating blindly.
   have c₁ : (1 - p - q) * (y₀ * (R - T) + (1 - y₀) * (S - P)) + q * (S - T) = 0 := by
@@ -430,10 +443,12 @@ end Example
 
 /-! ### The main result -/
 
-/-- **Nash equilibria of the one-shot transparent anti-coordination game.** Write `(s₁; s₂; s₃)`
-for the strategy `⟨s₁, s₂, s₃⟩` and `E_{a,b}` for `expectedPayoff R S T P a b`, the payoff of a
-player who sees the partner's choice with probability `a` while the partner sees the player's
-with probability `b`. In `game R S T P p₁₂ p₂₁` player 1 sees the partner's choice with
+/-- **Equilibria of the transparent anti-coordination game among the strategies (x; 0; 1).**
+Write `(s₁; s₂; s₃)` for the strategy `⟨s₁, s₂, s₃⟩` and `E_{a,b}` for
+`expectedPayoff R S T P a b`, the source's equation (1), which is defined for all real `a` and
+`b` and is the expected payoff of a player who sees the partner's choice with probability `a`
+while the partner sees the player's with probability `b` when `a, b ≥ 0` and `a + b ≤ 1`. In
+`game R S T P p₁₂ p₂₁` player 1 sees the partner's choice with
 probability `p₁₂` and earns `E_{p₁₂,p₂₁}`, and player 2 sees it with probability `p₂₁` and earns
 `E_{p₂₁,p₁₂}`. Let the payoffs satisfy `S > T > R` and `S > P`; this includes the
 anti-coordination game, `S > T > R > P` with `A₁` insisting and `A₂` accommodating, the
@@ -455,7 +470,9 @@ Hawk–Dove game, `S > P > T > R`, and the Leader game, `S > T > P > R`.
   (6). When condition (5) holds, there are `x, y ∈ [0, 1]` with
   `x = ((1 - p₂₁) (S - P) - p₁₂ (T - P)) / ((1 - p₁₂ - p₂₁) (T + S - P - R))` and
   `y = ((1 - p₁₂) (S - P) - p₂₁ (T - P)) / ((1 - p₁₂ - p₂₁) (T + S - P - R))` such that player
-  1 playing `(x; 0; 1)` and player 2 playing `(y; 0; 1)` is a Nash equilibrium.
+  1 playing `(x; 0; 1)` and player 2 playing `(y; 0; 1)` is a Nash equilibrium; when (5) holds
+  strictly, `p₂₁ / (1 - p₁₂) < (T - R) / (S - R)`, this equilibrium is mixed: `0 < x < 1` and
+  `0 < y < 1`.
 * *Endpoint*: at `p₁₂ = 0` and `p₂₁ = 1`, `1 - p₂₁ = 0` and condition (6) holds with equality.
   Two strategy pairs that differ only in player 1's second and third entries and in player 2's
   first entry give each player the same expected payoff for all real payoffs `R`, `S`, `T`,
@@ -476,7 +493,9 @@ Source: A. M. Unakafov, T. Schultze, A. Gail, S. Moeller, I. Kagan, S. Eule and 
 Comput. Biol. 16(1) (2020) e1007588, Methods: Lemma 5 (the dominance), Lemma 6 and Proposition
 4 (the equilibria and equation (7), for visibilities strictly between `0` and `1`, with both
 players playing `(1; 0; 1)` when condition (6) fails), Remark 1 (condition (5) implies (6)),
-Corollary 7 (the example, for `p < 1 / 3` and `p > 1 / 3`) and Proposition 8 (the payoffs
+Corollary 7 (the example, for `p < 1 / 3` and `p > 1 / 3`; it also claims that both insisting
+blindly is the only equilibrium at `p = 1 / 3`, where `((0; 0; 1), (1; 0; 1))` is one too) and
+Proposition 8 (the payoffs
 `S > T > R`, `S > P`). The case of equality in condition (6) and the endpoint follow from the
 source's equation (1). -/
 theorem nash_equilibria_and_dominance (hTS : T < S) (hRT : R < T) (hPS : P < S) :
@@ -505,7 +524,9 @@ theorem nash_equilibria_and_dominance (hTS : T < S) (hRT : R < T) (hPS : P < S) 
             ((1 - p₁₂ - p₂₁) * (T + S - P - R)) ∧
           (y : ℝ) = ((1 - p₁₂) * (S - P) - p₂₁ * (T - P)) /
             ((1 - p₁₂ - p₂₁) * (T + S - P - R)) ∧
-          (game R S T P p₁₂ p₂₁).IsNash ![⟨x, 0, 1⟩, ⟨y, 0, 1⟩]) ∧
+          (game R S T P p₁₂ p₂₁).IsNash ![⟨x, 0, 1⟩, ⟨y, 0, 1⟩] ∧
+          (p₂₁ / (1 - p₁₂) < (T - R) / (S - R) →
+            0 < (x : ℝ) ∧ (x : ℝ) < 1 ∧ 0 < (y : ℝ) ∧ (y : ℝ) < 1)) ∧
       (p₁₂ = 0 → p₂₁ = 1 →
         1 - p₂₁ = 0 ∧ p₁₂ * (S - R) = (1 - p₂₁) * (T - R) ∧
         (∀ (R' S' T' P' : ℝ) (s s' t t' : Strategy), s.s₁ = t.s₁ → s'.s₂ = t'.s₂ →
@@ -539,11 +560,15 @@ theorem nash_equilibria_and_dominance (hTS : T < S) (hRT : R < T) (hPS : P < S) 
     isNash_insist_insist_iff hTS hRT hPS hp hq hpq hle,
     not_isNash_accommodate_accommodate hTS hRT.le hPS hp hq hpq hle,
     fun h x => ?_, ⟨by linarith, hp1⟩, fun h => ?_,
-    fun h => exists_isNash_mixed hTS hRT hPS hp hq hpq hle (h5.mp h), ?_⟩
+    fun h => ?_, ?_⟩
   · rw [expectedPayoff_blind_insist]
     have : p₁₂ * (S - R) + p₂₁ * (T - R) - (T - R) = 0 := by linarith
     rw [this, mul_zero, add_zero]
   · exact six_of_five hTS hRT hp hq hpq hle (h5.mp h)
+  · obtain ⟨x, y, hx, hy, hN, hs⟩ := exists_isNash_mixed hTS hRT hPS hp hq hpq hle (h5.mp h)
+    refine ⟨x, y, hx, hy, hN, fun h' => hs ?_⟩
+    rw [div_lt_div_iff₀ hp1 (by linarith)] at h'
+    linarith
   · rintro rfl rfl
     exact ⟨by norm_num, by ring, fun R' S' T' P' s s' t t' h₁ h₂ h₃ =>
       expectedPayoff_endpoint_eq h₁ h₂ h₃, fun σ τ h₁ h₂ h₃ => isNash_endpoint_iff h₁ h₂ h₃⟩
