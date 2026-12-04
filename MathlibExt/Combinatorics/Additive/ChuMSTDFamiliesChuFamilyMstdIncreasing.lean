@@ -352,10 +352,6 @@ private theorem Along_A2 (k : ℕ) (x : ℤ) (hx : x ∈ Along k) (hmod : x % 4 
   · omega
   · exact Ashort_A2 k x hx hmod
 
-private theorem neg_mem_sub (A : Finset ℤ) (d : ℤ) (hd : d ∈ A - A) : -d ∈ A - A := by
-  obtain ⟨a, ha, b, hb, hab⟩ := Finset.mem_sub.mp hd
-  exact Finset.mem_sub.mpr ⟨b, hb, a, ha, by omega⟩
-
 private abbrev dPos1 (k : ℕ) : Finset ℤ :=
   (Finset.range k).image (fun i : ℕ => (6 : ℤ) + 4 * (i : ℤ))
 
@@ -402,30 +398,6 @@ private theorem missD_subset_of_residues (k : ℕ) (hk : 0 < k) (A : Finset ℤ)
   · have haE := hA2 a ha ha2
     have hbE := hA0 b hb hb0
     rcases haE with rfl | rfl <;> rcases hbE with rfl | rfl | rfl | rfl | rfl <;> omega
-
-private theorem absent6 (k : ℕ) (hk : 0 < k) (A : Finset ℤ)
-    (hA0 : ∀ x ∈ A, x % 4 = 0 → x = 0 ∨ x = 4 ∨ x = 4 * (k : ℤ) + 8 ∨
-      x = 8 * (k : ℤ) + 16 ∨ x = 8 * (k : ℤ) + 20)
-    (hA2 : ∀ x ∈ A, x % 4 = 2 → x = 2 ∨ x = 8 * (k : ℤ) + 18)
-    (hno3 : ∀ x ∈ A, x % 4 ≠ 3)
-    (i : ℕ) (hi : i < k) : (6 : ℤ) + 4 * (i : ℤ) ∉ A - A := by
-  have hmem : (6 : ℤ) + 4 * (i : ℤ) ∈ missD k := by
-    simp only [missD, Finset.mem_union, dPos1, Finset.mem_image, Finset.mem_range]
-    exact Or.inl (Or.inl (Or.inl ⟨i, hi, rfl⟩))
-  exact (Finset.mem_sdiff.mp
-    (missD_subset_of_residues k hk A (8 * (k : ℤ) + 10) le_rfl hA0 hA2 hno3 hmem)).2
-
-private theorem absent8k (k : ℕ) (hk : 0 < k) (A : Finset ℤ)
-    (hA0 : ∀ x ∈ A, x % 4 = 0 → x = 0 ∨ x = 4 ∨ x = 4 * (k : ℤ) + 8 ∨
-      x = 8 * (k : ℤ) + 16 ∨ x = 8 * (k : ℤ) + 20)
-    (hA2 : ∀ x ∈ A, x % 4 = 2 → x = 2 ∨ x = 8 * (k : ℤ) + 18)
-    (hno3 : ∀ x ∈ A, x % 4 ≠ 3)
-    (i : ℕ) (hi : i < k) : 8 * (k : ℤ) + 10 - 4 * (i : ℤ) ∉ A - A := by
-  have hmem : 8 * (k : ℤ) + 10 - 4 * (i : ℤ) ∈ missD k := by
-    simp only [missD, Finset.mem_union, dPos2, Finset.mem_image, Finset.mem_range]
-    exact Or.inl (Or.inl (Or.inr ⟨i, hi, rfl⟩))
-  exact (Finset.mem_sdiff.mp
-    (missD_subset_of_residues k hk A (8 * (k : ℤ) + 10) le_rfl hA0 hA2 hno3 hmem)).2
 
 private theorem disj12 (k : ℕ) : Disjoint (dPos1 k) (dPos2 k) := by
   rw [Finset.disjoint_left]
