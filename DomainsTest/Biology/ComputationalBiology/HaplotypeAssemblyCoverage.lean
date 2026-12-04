@@ -491,6 +491,29 @@ private theorem majorityAssembly_example :
 private theorem isOptimalCoverage_noiseless : IsOptimalCoverage 0 1 :=
   optimal_coverage_adjacent_snp.2.1
 
+/-- With every call wrong (`p = 1`) the optimal coverage is `1` too. -/
+private theorem isOptimalCoverage_all_wrong : IsOptimalCoverage 1 1 :=
+  optimal_coverage_adjacent_snp.2.2
+
+/-- Coverage `2` is not the optimal coverage at `p = 1`: coverage `3/2` already suffices. -/
+example : ¬ IsOptimalCoverage 1 2 := by
+  intro h
+  obtain ⟨h1, -⟩ := h (1 / 2) (by norm_num) (by norm_num)
+  have h2 := eventually_suffices (p := 1) (c := 2 - 1 / 2) (ε := 1 / 2) zero_le_one le_rfl
+    (by norm_num) (by norm_num [theta]) (by norm_num)
+  obtain ⟨n, hn⟩ := (h1.and h2).exists
+  exact hn.1 hn.2
+
+/-- The formula with `halfDivergence` would be wrong at `p = 1`: Lean's junk value there gives
+`e^{-D(θ)} = √2`, not `0`. -/
+example : exp (-halfDivergence (theta 1)) = √2 := by
+  have h : -halfDivergence (theta 1) = Real.log 2 / 2 := by
+    norm_num [halfDivergence, theta]
+    rw [one_div, Real.log_inv]
+    ring
+  rw [h, Real.sqrt_eq_rpow, Real.rpow_def_of_pos (by norm_num)]
+  ring_nf
+
 /-- Coverage `2` is not the noiseless optimal coverage: coverage `3/2` already suffices. -/
 example : ¬ IsOptimalCoverage 0 2 := by
   intro h
