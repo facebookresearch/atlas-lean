@@ -17,3 +17,4 @@ Poisson processes on the line and Poisson point processes on general spaces (arr
 - [Renewal limits: nonlattice constants versus lattice oscillation](renewal-limits-nonlattice-constants-versus-latti/README.md)
 - [Stationary AR(1) variance](stationary-ar-1-variance/README.md)
 - [The key renewal theorem for an `Exp(1)` tilted law](the-key-renewal-theorem-for-an-exp-1-tilted-law/README.md)
+- [Renewal Observer: Age, Excess, Inspection Bias](renewal-age-and-excess/README.md)
