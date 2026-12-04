@@ -145,8 +145,6 @@ private theorem cl_eq {A B : Set ℕ} (h1 : A ⊆ AddSubmonoid.closure B)
     (h2 : B ⊆ AddSubmonoid.closure A) : AddSubmonoid.closure A = AddSubmonoid.closure B :=
   le_antisymm (AddSubmonoid.closure_le.mpr h1) (AddSubmonoid.closure_le.mpr h2)
 
-set_option maxHeartbeats 800000 in
--- The case split covers the ten legal moves of `{4, 19, 9}`.
 -- `{4, 19, 9}` is a P-position: its legal moves are `1, 2, 3, 5, 6, 7, 10, 11, 14, 15`.
 private theorem p_4_19_9 : IsSylverPPosition ({4, 19, 9} : Set ℕ) := by
   refine .intro (by simp) fun u hu => ?_
@@ -310,8 +308,6 @@ private theorem p_4_19_9 : IsSylverPPosition ({4, 19, 9} : Set ℕ) := by
       · exact shift h4' (mem_cl (by simp) : (15 : ℕ) ∈ _) (by omega) (by omega)
       · exact mem_cl (by simp)
 
-set_option maxHeartbeats 800000 in
--- The case split covers the seven legal moves of `{4, 13, 7}`.
 -- `{4, 13, 7}` is a P-position: its legal moves are `1, 2, 3, 5, 6, 9, 10`.
 private theorem p_4_13_7 : IsSylverPPosition ({4, 13, 7} : Set ℕ) := by
   refine .intro (by simp) fun u hu => ?_
