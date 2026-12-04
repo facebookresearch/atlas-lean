@@ -124,7 +124,7 @@ private def childDiff : FreeMonoid (Fin 1) → ℕ := fun w => if w.toList = [0]
 
 private theorem childDiff_agrees_below_one : PrefixClose 1 zeros childDiff := by
   intro w hw
-  have hw0 : w = [] := List.length_eq_zero.mp (Nat.lt_one_iff.mp hw)
+  have hw0 : w = [] := List.length_eq_zero_iff.mp (Nat.lt_one_iff.mp hw)
   subst hw0
   rfl
 
