@@ -30,9 +30,9 @@ cooperation-rate theorem of `Domains.Biology.Ecology.ReactiveDonationGame`, this
 For two independent strategies drawn uniformly from the unit square, the expected long-run
 cooperation probability is `1/2`, whatever values are used on the null set of pairs without a
 long-run probability. In a population of `N ≥ 2` players whose updates are mutations only
-(mutation probability `u = 1`), the stationary laws of the strategies are exactly the law under
-which the players hold independent uniform strategies, and the expected average of the pairwise
-cooperation probabilities is then `1/2`.
+(mutation probability `u = 1`), the only stationary law of the strategies is the one under which
+the players hold independent uniform strategies, and under it the expected average of the
+pairwise cooperation probabilities is `1/2`.
 
 ## Main definitions
 
@@ -72,7 +72,7 @@ Supporting public results: `HasLongRunCooperation.unique` (a long-run probabilit
 
 public section
 
-universe u
+universe v
 
 namespace Domains.Biology.Ecology.RandomReactiveCooperation
 
@@ -90,10 +90,11 @@ first), the outcome law at round `t` is `v₀ ᵥ* M ^ t` with
 that `s₁` cooperates against `s₂` when, from every initial law `v₀`, player 1's probability of
 cooperating at round `t`, the weight of `CC` and `CD`, tends to `c` as `t → ∞`.
 
-Source: Tkadlec, Hilbe and Nowak (2023), main text, "Model Framework", and SI Appendix,
-Supplementary Note 2, "Formula for the cooperation rate" (the cooperation rate `C(S, S')` of a
-reactive strategy against another); the convergence from every initial law is the form of the
-prerequisite cooperation-rate theorem, derived here. -/
+Source: the cooperation rate `C(S, S')` of a reactive strategy against another in Tkadlec, Hilbe
+and Nowak (2023), main text, "Model Framework", and SI Appendix, Supplementary Note 2, "Formula
+for the cooperation rate". Reading it as a limit from every initial law, as in
+`ReactiveDonationGame.tendsto_reactive_cooperation_and_payoff_of_abs_mul_lt_one`, is a choice made
+here. -/
 @[expose] def HasLongRunCooperation (s₁ s₂ : I × I) (c : ℝ) : Prop :=
   ∀ v₀ : Convexity.StdSimplex ℝ (Fin 4),
     let M := markovMatrix ![(s₁.1 : ℝ), s₁.2, s₁.1, s₁.2] ![(s₂.1 : ℝ), s₂.2, s₂.1, s₂.2]
@@ -218,7 +219,7 @@ private theorem integrable_and_integral_eq_half {C : I × I → I × I → ℝ}
     (hC : ∀ s₁ s₂ c, HasLongRunCooperation s₁ s₂ c → C s₁ s₂ = c) :
     Integrable (fun x : (I × I) × (I × I) => C x.1 x.2) ∧
       ∫ x : (I × I) × (I × I), C x.1 x.2 = 1 / 2 := by
-  set F : (I × I) × (I × I) → ℝ := fun x => coopFormula x.1 x.2 with hF
+  set F : (I × I) × (I × I) → ℝ := fun x => coopFormula x.1 x.2
   have hCF : (fun x : (I × I) × (I × I) => C x.1 x.2) =ᵐ[volume] F := by
     filter_upwards [ae_abs_mul_lt_one] with x hx
     exact hC _ _ _ (hasLongRunCooperation_of_abs_mul_lt_one hx)
@@ -335,8 +336,8 @@ private theorem eq_pi_of_sum_resample (μ : Measure S) [IsProbabilityMeasure μ]
         measure_univ]
     | succ n ih =>
       intro B hB
-      set a := ν ((B : Set (Fin N)).pi A) with ha
-      set P := ∏ k ∈ B, μ (A k) with hP
+      set a := ν ((B : Set (Fin N)).pi A)
+      set P := ∏ k ∈ B, μ (A k)
       have hterm (i : Fin N) :
           resample μ i ν ((B : Set (Fin N)).pi A) = if i ∈ B then P else a := by
         rw [resample_apply_pi μ ν i B hA]
@@ -377,16 +378,16 @@ uniform law `volume` on `[0, 1]²`, and the other strategies are kept. With prob
 population takes an imitation step instead, with the kernel `κ` (in the pairwise comparison
 process, the focal player imitates a random role model with a probability given by the Fermi
 function of the payoff difference). The value is
-`u • ∑ i, N⁻¹ • law (update x i y) + (1 - u) • ν.bind κ` with `(x, y)` drawn from
-`ν ⊗ volume`, the sum being empty when `N = 0`. When `ν` is a probability measure, the law of the
-strategies before the update, and `κ` is a Markov kernel, the law after an imitation step from
-each state, `populationUpdate u κ ν` is the law of the strategies after the update.
+`u • ∑ i, N⁻¹ • (ν ⊗ volume).map (fun (x, y) ↦ update x i y) + (1 - u) • ν.bind κ`, the sum
+being empty when `N = 0`. When `ν` is a probability measure, the law of the strategies before the
+update, and `κ` is a Markov kernel, giving the law after an imitation step from each state,
+`populationUpdate u κ ν` is the law of the strategies after the update.
 
 Source: Tkadlec, Hilbe and Nowak (2023), main text, "Model Framework" and Fig. 1C (mutation with
 probability `u` to a random strategy, imitation otherwise, one randomly chosen player revising
-per step in the Moran-type version), with the uniform law on the strategy space of SI Appendix,
-Supplementary Note 2, Theorem 1; leaving the imitation kernel arbitrary is a generalization made
-here. -/
+per step in the Moran-type version), with new strategies drawn uniformly from the strategy space
+(Materials and Methods, "Case u = 1 (No Selection)"); leaving the imitation kernel arbitrary is a
+generalization made here. -/
 @[expose] noncomputable def populationUpdate {N : ℕ} (u : I)
     (κ : Kernel (Fin N → I × I) (Fin N → I × I)) (ν : Measure (Fin N → I × I)) :
     Measure (Fin N → I × I) :=
@@ -456,8 +457,8 @@ private theorem integral_populationCooperation {N : ℕ} (hN : 2 ≤ N) {C : I �
 
 /-- **Independent uniform reactive strategies cooperate with mean one half.** Let
 `C : [0, 1]² → [0, 1]² → ℝ` satisfy `C s₁ s₂ = c` whenever `c` is the long-run probability that
-the reactive strategy `s₁` cooperates against `s₂` (`HasLongRunCooperation s₁ s₂ c`), with any
-values at the other pairs.
+the reactive strategy `s₁` cooperates against `s₂` (`HasLongRunCooperation s₁ s₂ c`), with
+arbitrary values at the pairs that have none.
 
 1. If `S₁` and `S₂` are independent random reactive strategies on a probability space, each
    uniformly distributed on the unit square (law `volume`), then `E[C(S₁, S₂)] = 1/2`.
@@ -469,13 +470,13 @@ values at the other pairs.
 
 Source: Tkadlec, Hilbe and Nowak (2023), SI Appendix, Supplementary Note 2: item 1 is the identity
 `∫∫ C(S, S') dS dS' = 1/2` proved for Lemma 2, with the involution `(p, q) ↦ (1 - q, 1 - p)`;
-item 2 is Theorem 1 with Lemma 2, whose proof takes the strategies of two players to be
-independent and uniform when `u = 1` (main text, Materials and Methods, "Case u = 1"). Derived
-here: the statement for every choice of the values of `C` at pairs without a long-run probability,
-which form a null set, and the characterization of the stationary laws. -/
+item 2 is Theorem 1 with Lemma 2, whose proof takes the strategies of a fixed pair of players to
+be independent uniform draws when `u = 1` (main text, Materials and Methods, "Case u = 1").
+Derived here: the statement for every choice of the values of `C` at the pairs without a long-run
+probability, which form a null set, and the characterization of the stationary laws. -/
 theorem random_reactive_cooperation_eq_half {C : I × I → I × I → ℝ}
     (hC : ∀ s₁ s₂ c, HasLongRunCooperation s₁ s₂ c → C s₁ s₂ = c) :
-    (∀ (Ω : Type u) [MeasurableSpace Ω] (P : Measure Ω) (S₁ S₂ : Ω → I × I),
+    (∀ (Ω : Type v) [MeasurableSpace Ω] (P : Measure Ω) (S₁ S₂ : Ω → I × I),
       HasLaw S₁ volume P → HasLaw S₂ volume P → IndepFun S₁ S₂ P →
         P[fun ω => C (S₁ ω) (S₂ ω)] = 1 / 2) ∧
     ∀ N : ℕ, 2 ≤ N → ∀ κ : Kernel (Fin N → I × I) (Fin N → I × I),
