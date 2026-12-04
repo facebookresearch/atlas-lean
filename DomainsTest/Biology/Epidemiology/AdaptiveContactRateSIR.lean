@@ -14,6 +14,8 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Tests for the adaptive-contact-rate SIR model
@@ -34,6 +36,9 @@ only its restriction to `[0, ∞)` matters.
 * **The orthant is not invariant.** For `g(β) = β + 1`, `cs = α = u = 1` and `γ = 1/2`, (A4)
   holds, `β' = -1/3` at `(2, 0)`, and the solution from `(2, 0)` has `β(t) < 0` at some `t > 0`,
   while it still tends to the endemic state, as `g` is increasing on all of `ℝ`.
+* **Singular perturbation.** For `g(β) = β`, `c = γ = α = u = 1` and the window `[0, 1]`, the
+  reduced slow flow is `S̄(τ) = (1 + e^{-2τ}) / 2`, with endemic level `e^{-2τ}`; (A4) and the
+  derivative conditions hold along it, so `tikhonov_approximation` applies.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.AdaptiveContactRateSIR
@@ -130,7 +135,7 @@ example : ∃ I β : ℝ → ℝ, IsSolution (fun β : ℝ => β) monod 1 1 1 1 
     β 0 = 3 ∧ Tendsto (fun t => (I t, β t)) atTop (𝓝 (1, 1)) := by
   obtain ⟨hg, hmono, hA4⟩ := monod_hyps
   have key := (contactRate_regulation (cs := 1) (γ := 1) (α := 1) (u := 1) one_pos one_pos one_pos
-    one_pos hg monod_contDiffOn hmono monod_strictAntiOn).2 hA4
+    one_pos hg monod_contDiffOn hmono monod_strictAntiOn).2.1 hA4
   obtain ⟨I, β, hsol, hI0, hβ0⟩ := key.2.2.2.2.1 (1 / 2) 3 (by norm_num)
   have hIe : endemicInfected (fun β : ℝ => β) monod 1 1 1 = 1 := by
     simp only [endemicInfected, div_one]
@@ -228,7 +233,7 @@ example : ∃ I β : ℝ → ℝ, IsSolution (fun β : ℝ => β + 1) monod 1 (1
     exact mem_interior_monod_image (by norm_num) (by norm_num)
   have key := (contactRate_regulation (cs := 1) (γ := 1 / 2) (α := 1) (u := 1) one_pos
     (by norm_num) one_pos one_pos (contDiff_id.add contDiff_const) monod_contDiffOn
-    (strictMono_id.add_const 1) monod_strictAntiOn).2 hA4
+    (strictMono_id.add_const 1) monod_strictAntiOn).2.1 hA4
   obtain ⟨I, β, hsol, hI0, hβ0⟩ := key.2.2.2.2.1 2 0 two_pos
   refine ⟨I, β, hsol, hI0, hβ0, ?_, key.2.2.2.2.2.2.2.2.1 I β hsol (by rw [hI0]; norm_num)⟩
   have hd := hsol.hasDerivAt_contactRate 0 le_rfl
@@ -243,5 +248,75 @@ example : ∃ I β : ℝ → ℝ, IsSolution (fun β : ℝ => β + 1) monod 1 (1
   rcases div_neg_iff.1 ht with h | h
   · exact absurd h.2 (not_lt.2 ht0.le)
   · exact h.1
+
+/-! ### Singular perturbation: a reduced slow flow for the Monod model -/
+
+-- The reduced slow flow `S̄(τ) = (1 + e^{-2τ}) / 2` for `g(β) = β`, `h` Monod and
+-- `c = γ = u = 1`.
+noncomputable def monodSlowFlow (τ : ℝ) : ℝ := (1 + exp (-(2 * τ))) / 2
+
+-- `S̄(τ) > 1/2`.
+theorem half_lt_monodSlowFlow (τ : ℝ) : 1 / 2 < monodSlowFlow τ := by
+  have := exp_pos (-(2 * τ))
+  unfold monodSlowFlow
+  linarith
+
+-- The endemic infective level along `S̄` is `2 S̄(τ) - 1 = e^{-2τ}`.
+theorem endemicInfected_monodSlowFlow (τ : ℝ) :
+    endemicInfected (fun β : ℝ => β) monod (1 * monodSlowFlow τ) 1 1 = exp (-(2 * τ)) := by
+  simp only [endemicInfected, div_one]
+  apply invFunOn_monod (exp_pos _).le
+  have h1 : (0 : ℝ) < 1 + exp (-(2 * τ)) := by positivity
+  simp only [monod, monodSlowFlow, one_mul]
+  field_simp
+
+-- `S̄` solves the reduced slow equation `S̄' = -c β_e S̄ I_e`.
+theorem hasDerivAt_monodSlowFlow (τ : ℝ) :
+    HasDerivAt monodSlowFlow (-(1 * (1 / (1 * monodSlowFlow τ)) * monodSlowFlow τ *
+      endemicInfected (fun β : ℝ => β) monod (1 * monodSlowFlow τ) 1 1)) τ := by
+  rw [endemicInfected_monodSlowFlow]
+  have hS : 0 < monodSlowFlow τ := lt_trans (by norm_num) (half_lt_monodSlowFlow τ)
+  have h1 : HasDerivAt (fun x : ℝ => -(2 * x)) (-(2 * 1)) τ :=
+    HasDerivAt.neg (HasDerivAt.const_mul 2 (hasDerivAt_id' τ))
+  have h2 : HasDerivAt (fun x : ℝ => exp (-(2 * x))) (exp (-(2 * τ)) * -(2 * 1)) τ :=
+    HasDerivAt.exp h1
+  have h3 : HasDerivAt (fun x : ℝ => (1 + exp (-(2 * x))) / 2)
+      (exp (-(2 * τ)) * -(2 * 1) / 2) τ :=
+    HasDerivAt.div_const (HasDerivAt.const_add 1 h2) 2
+  have hS' := hS.ne'
+  exact h3.congr_deriv (by field_simp)
+
+/-- The hypotheses of `tikhonov_approximation` hold for `g(β) = β`, the Monod `h`,
+`c = γ = α = u = 1`, the window `[0, 1]` and the reduced slow flow `S̄(τ) = (1 + e^{-2τ}) / 2`:
+at `cs = S̄(τ) ∈ (1/2, 1]`, (A4) holds, `g'(1 / cs) = 1 > 0` and `h'(e^{-2τ}) < 0`. So for small
+`ε` the full model has a solution from `(S̄(0), I₀, β₀)` that follows `S̄` within `C ε` and
+the quasi-steady state within `C (e^{-κ τ / ε} + ε)`. -/
+example {I₀ β₀ : ℝ} (hI₀ : 0 < I₀) : ∃ ε₀ > 0, ∃ C κ : ℝ, 0 < κ ∧ ∀ ε ∈ Ioo 0 ε₀,
+    ∃ S I β : ℝ → ℝ, IsFullSolution (fun β : ℝ => β) monod 1 1 1 1 ε 1 S I β ∧
+      S 0 = monodSlowFlow 0 ∧ I 0 = I₀ ∧ β 0 = β₀ ∧ ∀ τ ∈ Icc 0 1,
+        |S τ - monodSlowFlow τ| ≤ C * ε ∧
+        dist (I τ, β τ) (exp (-(2 * τ)), 1 / (1 * monodSlowFlow τ)) ≤
+          C * (exp (-(κ * τ / ε)) + ε) := by
+  have hS : ∀ τ, 0 < monodSlowFlow τ := fun τ =>
+    lt_trans (by norm_num) (half_lt_monodSlowFlow τ)
+  obtain ⟨ε₀, hε₀, C, κ, hκ, hT⟩ := tikhonov_approximation (g := fun β : ℝ => β) (h := monod)
+    (γ := 1) one_pos one_pos one_pos contDiff_id monod_contDiffOn strictMono_id
+    monod_strictAntiOn one_pos
+    (fun τ _ => (hasDerivAt_monodSlowFlow τ).hasDerivWithinAt) (fun τ _ => hS τ)
+    (fun τ _ => by
+      refine mem_interior_monod_image (by have := hS τ; positivity) ?_
+      rw [one_mul, div_lt_iff₀ (hS τ)]
+      linarith [half_lt_monodSlowFlow τ])
+    (fun τ _ => by simp)
+    (fun τ _ => by
+      rw [endemicInfected_monodSlowFlow, one_mul,
+        (hasDerivAt_monod (by linarith [exp_pos (-(2 * τ))])).deriv]
+      have : 0 < (1 + exp (-(2 * τ))) ^ 2 := by positivity
+      exact div_neg_of_neg_of_pos (by norm_num) this) hI₀
+  refine ⟨ε₀, hε₀, C, κ, hκ, fun ε hε => ?_⟩
+  obtain ⟨⟨S, I, β, hsol, hS0, hI0, hβ0⟩, hbd⟩ := hT ε hε
+  refine ⟨S, I, β, hsol, hS0, hI0, hβ0, fun τ hτ => ?_⟩
+  have := hbd S I β hsol hS0 hI0 hβ0 τ hτ
+  rwa [endemicInfected_monodSlowFlow] at this
 
 end DomainsTest.Biology.Epidemiology.AdaptiveContactRateSIR
