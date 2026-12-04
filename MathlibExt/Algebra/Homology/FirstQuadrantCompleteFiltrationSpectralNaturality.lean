@@ -165,7 +165,32 @@ noncomputable def horizontalCompleteFiltrationTriangulatedSpectralObjectMap
     let F := horizontalCompleteFiltrationCochainDiagram K
     let G := horizontalCompleteFiltrationCochainDiagram L
     let η := horizontalCompleteFiltrationCochainDiagramNatTrans f
-    let τ := nativeConeCompTriangleMap η a b
+    let τ : CochainComplex.mappingConeCompTriangle (F.map a) (F.map b) ⟶
+        CochainComplex.mappingConeCompTriangle (G.map a) (G.map b) := by
+      have hm : (F.map a ≫ F.map b) ≫ η.app k =
+          η.app i ≫ (G.map a ≫ G.map b) := by
+        rw [Category.assoc, η.naturality b, ← Category.assoc, η.naturality a, Category.assoc]
+      refine Triangle.homMk _ _
+        (CochainComplex.mappingCone.map (F.map a) (G.map a)
+          (η.app i) (η.app j) (η.naturality a))
+        (CochainComplex.mappingCone.map (F.map a ≫ F.map b) (G.map a ≫ G.map b)
+          (η.app i) (η.app k) hm)
+        (CochainComplex.mappingCone.map (F.map b) (G.map b)
+          (η.app j) (η.app k) (η.naturality b)) ?_ ?_ ?_
+      · dsimp [CochainComplex.mappingConeCompTriangle]
+        rw [← CochainComplex.mappingCone.map_comp, ← CochainComplex.mappingCone.map_comp]
+        congr 1
+        · simp only [Category.id_comp, Category.comp_id]
+        · exact η.naturality b
+      · dsimp [CochainComplex.mappingConeCompTriangle]
+        rw [← CochainComplex.mappingCone.map_comp, ← CochainComplex.mappingCone.map_comp]
+        congr 1
+        · exact η.naturality a
+        · simp only [Category.id_comp, Category.comp_id]
+      · have h := CochainComplex.mappingConeCompTriangle_mor₃_naturality
+          (F.map a) (F.map b) (G.map a) (G.map b)
+            (homMk₂ (η.app i) (η.app j) (η.app k) (η.naturality a) (η.naturality b))
+        exact h.symm
     have h := ((HomotopyCategory.quotient C
       (ComplexShape.up ℤ)).mapTriangle.map τ).comm₃
     simpa [F, G, η, τ,
@@ -173,8 +198,7 @@ noncomputable def horizontalCompleteFiltrationTriangulatedSpectralObjectMap
       CategoryTheory.Triangulated.SpectralObject.precomp,
       horizontalCompleteFiltrationTriangulatedSpectralObject,
       HomotopyCategory.spectralObjectMappingCone,
-      horizontalCompleteFiltrationMappingConeNatTrans,
-      nativeConeCompTriangleMap] using h
+      horizontalCompleteFiltrationMappingConeNatTrans] using h
 
 @[simp]
 theorem horizontalCompleteFiltrationTriangulatedSpectralObjectMap_hom_app

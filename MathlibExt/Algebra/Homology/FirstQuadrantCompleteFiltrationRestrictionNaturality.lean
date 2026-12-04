@@ -157,7 +157,7 @@ noncomputable def horizontalCompleteTotalFiltrationNatRestrictionNatIso :
             (n : ℤ) (Int.natCast_nonneg n)).hom =
         (horizontalCompleteFilteredTotalComplexFiniteIso K
             (n : ℤ) (Int.natCast_nonneg n)).hom ≫
-          canonicalFiniteMapOfBicomplex f n
+          K.partialTotalHom f n
       simpa only [Int.toNat_natCast] using
         (horizontalCompleteFilteredTotalComplexFiniteIso_naturality f
           (n : ℤ) (Int.natCast_nonneg n)).symm)

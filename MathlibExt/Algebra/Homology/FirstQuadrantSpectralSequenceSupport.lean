@@ -139,23 +139,23 @@ noncomputable instance horizontalCompleteFiltrationCochainDiagram_map_mono
       rw [Int.toNat_of_nonneg (by lia)]
       lia
     change Mono ((HomologicalComplex.extendMap
-      (canonicalCompletedMap K h)
+      (K.partialTotalEIntFiltration.map (homOfLE h))
         ComplexShape.embeddingDownNat).f (-(t : ℤ)))
     rw [HomologicalComplex.extendMap_f _ _
       (i := t) (i' := -(t : ℤ)) (by simp)]
     infer_instance
   · have hzpos : 0 < z := by lia
     have hsource : IsZero
-        (((canonicalCompletedStage K i).extend
+        (((K.partialTotalEIntFiltration.obj i).extend
           ComplexShape.embeddingDownNat).X z) :=
-      (canonicalCompletedStage K i).isZero_extend_X
+      (K.partialTotalEIntFiltration.obj i).isZero_extend_X
         ComplexShape.embeddingDownNat z (fun t ht => by
           simp only [ComplexShape.embeddingDownNat_f] at ht
           lia)
     have htarget : IsZero
-        (((canonicalCompletedStage K j).extend
+        (((K.partialTotalEIntFiltration.obj j).extend
           ComplexShape.embeddingDownNat).X z) :=
-      (canonicalCompletedStage K j).isZero_extend_X
+      (K.partialTotalEIntFiltration.obj j).isZero_extend_X
         ComplexShape.embeddingDownNat z (fun t ht => by
           simp only [ComplexShape.embeddingDownNat_f] at ht
           lia)
