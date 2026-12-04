@@ -18,8 +18,8 @@ import Mathlib.Algebra.BigOperators.Fin
 # Complementary slackness tests
 
 A strictly unused second resource has zero price at an optimal allocation. When its price
-is raised, feasibility survives but equality does not. Without primal feasibility the two
-slack sums can cancel, so equality of the objectives alone need not imply complementarity.
+is raised, feasibility survives but equality does not. Without primal feasibility the slack
+products can cancel, so equality of the objectives alone need not imply complementarity.
 -/
 
 public section
