@@ -1,0 +1,164 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.CappedEqualRevenue
+
+namespace MathlibExtTest.GameTheory.MechanismDesign.SingleItemLowerBounds.CappedEqualRevenue
+
+open Set MeasureTheory
+open MathlibExt.GameTheory.MechanismDesign
+open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
+
+/-! ## The case `n = 2`, `H = 4` -/
+
+-- Support and atom: the capped value lies in `[1, 4]`; the top atom has mass `1 / 4`, and below
+-- the cap each price `p ∈ [1, 4]` is accepted with probability exactly `1 / p`.
+example : ∀ᵐ x ∂cappedEqualRevenueLaw 4, x ∈ Icc 1 4 := ae_cappedEqualRevenueLaw_mem (by norm_num)
+
+example : (cappedEqualRevenueLaw 4).real {4} = 1 / 4 := cappedEqualRevenue_four.1
+
+example : (cappedEqualRevenueLaw 4).real (Ici 2) = 1 / 2 :=
+  cappedEqualRevenueLaw_real_Ici (by norm_num) (by norm_num)
+
+-- Nothing is above the cap.
+example : (cappedEqualRevenueLaw 4).real (Iio 5) = 1 :=
+  cappedEqualRevenueLaw_real_Iio_of_lt (by norm_num)
+
+-- The offers `4` then `1` earn `7 / 4`; the best anonymous price and reserve earn `1`.
+example :
+    sequentialPostedPriceRevenue (cappedEqualRevenueLaws 4) 1 (cappedEqualRevenueOffers 4) =
+      7 / 4 := cappedEqualRevenue_four.2
+
+-- A price inside `(1, H]` also earns exactly `1`, through the equal-revenue tail.
+example : ∫ b, anonymousReceipt 2 b ∂Measure.pi (cappedEqualRevenueLaws 4) = 1 := by
+  rw [expectedAnonymousRevenue_eq]
+  simp only [Fin.prod_univ_two, cappedEqualRevenueLaws, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
+  rw [cappedEqualRevenueLaw_real_Iio_of_mem (by norm_num) (by norm_num)]
+  simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+
+-- The exact extended benchmarks at `H = 4`.
+example : anonymousPricingBenchmark (cappedEqualRevenueLaws 4) = 1 ∧
+    anonymousReserveBenchmark (cappedEqualRevenueLaws 4) = 1 ∧
+    ENNReal.ofReal (7 / 4) ≤ sequentialPostedPriceBenchmark (cappedEqualRevenueLaws 4) := by
+  have h := cappedEqualRevenue_exact_benchmarks (H := 4) (by norm_num)
+  norm_num at h ⊢
+  exact h
+
+-- Every factor below `2` is reached by the family...
+example : ∃ H, 1 ≤ H ∧ (199 / 100 : ℝ) < 2 - 1 / H := exists_cappedEqualRevenue_gt (by norm_num)
+
+-- ...but not `2` itself: at `H = 4`, twice the best anonymous price exceeds the offers.
+example :
+    ¬ 2 * ∫ b, anonymousReceipt 1 b ∂Measure.pi (cappedEqualRevenueLaws 4) ≤
+      sequentialPostedPriceRevenue (cappedEqualRevenueLaws 4) 1 (cappedEqualRevenueOffers 4) := by
+  rw [cappedEqualRevenue_anonymousRevenue_one (by norm_num), cappedEqualRevenue_four.2]
+  norm_num
+
+-- A price above the cap sells nothing: the bound `1` is a best-price value, not a value at every
+-- price.
+example : ∫ b, anonymousReceipt 5 b ∂Measure.pi (cappedEqualRevenueLaws 4) = 0 := by
+  rw [expectedAnonymousRevenue_eq]
+  simp only [Fin.prod_univ_two, cappedEqualRevenueLaws, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
+  rw [cappedEqualRevenueLaw_real_Iio_of_lt (by norm_num)]
+  simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+
+/-! ## Regularity is not automatic -/
+
+/-- A two-point law with separated atoms (`1` with probability `9 / 10`, `10` with probability
+`1 / 10`) is not regular: its revenue curve drops between two quantiles where it equals `1`. -/
+private noncomputable def twoPoint : Measure ℝ :=
+  (9 / 10 : ENNReal) • Measure.dirac 1 + (1 / 10 : ENNReal) • Measure.dirac 10
+
+private theorem twoPoint_Ici (p : ℝ) :
+    twoPoint.real (Ici p) = if p ≤ 1 then 1 else if p ≤ 10 then 1 / 10 else 0 := by
+  have h9 : (9 / 10 : ENNReal) ≠ ⊤ := ENNReal.div_ne_top (by simp) (by simp)
+  have h1' : (1 / 10 : ENNReal) ≠ ⊤ := ENNReal.div_ne_top (by simp) (by simp)
+  have hm : twoPoint (Ici p) = (9 / 10 : ENNReal) * (Ici p).indicator 1 1 +
+      (1 / 10 : ENNReal) * (Ici p).indicator 1 10 := by
+    simp [twoPoint, Measure.dirac_apply' _ measurableSet_Ici]
+  rw [measureReal_def, hm]
+  split_ifs with h1 h2
+  · have : p ≤ 10 := by linarith
+    rw [indicator_of_mem (show (1 : ℝ) ∈ Ici p from h1),
+      indicator_of_mem (show (10 : ℝ) ∈ Ici p from this)]
+    simp only [Pi.one_apply, mul_one]
+    rw [ENNReal.toReal_add h9 h1', ENNReal.toReal_div, ENNReal.toReal_div]
+    norm_num
+  · rw [indicator_of_notMem (show (1 : ℝ) ∉ Ici p by simpa using h1),
+      indicator_of_mem (show (10 : ℝ) ∈ Ici p from h2)]
+    simp only [Pi.one_apply, mul_one, mul_zero, zero_add]
+    rw [ENNReal.toReal_div]
+    norm_num
+  · rw [indicator_of_notMem (show (1 : ℝ) ∉ Ici p by simpa using h1),
+      indicator_of_notMem (show (10 : ℝ) ∉ Ici p by simpa using h2)]
+    simp
+
+private theorem twoPoint_curve {q c : ℝ} (h : {p | q ≤ twoPoint.real (Ici p)} = Iic c) :
+    revenueCurve twoPoint q = q * c := by
+  rw [revenueCurve, quantilePrice_eq_of_setOf_eq_Iic h]
+
+example : ¬ IsRegular twoPoint := by
+  intro hreg
+  have hset : ∀ q : ℝ, 1 / 10 < q → q ≤ 1 → {p | q ≤ twoPoint.real (Ici p)} = Iic 1 := by
+    intro q hq0 hq1
+    ext p
+    simp only [mem_ofPred_eq, mem_Iic, twoPoint_Ici]
+    split_ifs with h1 h2
+    · exact ⟨fun _ => h1, fun _ => hq1⟩
+    · exact ⟨fun h => absurd h (by linarith), fun h => absurd h h1⟩
+    · exact ⟨fun h => absurd h (by linarith), fun h => absurd h h1⟩
+  have hset10 : {p | (1 / 10 : ℝ) ≤ twoPoint.real (Ici p)} = Iic 10 := by
+    ext p
+    simp only [mem_ofPred_eq, mem_Iic, twoPoint_Ici]
+    split_ifs with h1 h2
+    · exact ⟨fun _ => by linarith, fun _ => by norm_num⟩
+    · exact ⟨fun _ => h2, fun _ => le_rfl⟩
+    · exact ⟨fun h => absurd h (by norm_num), fun h => absurd h h2⟩
+  have hlo := twoPoint_curve hset10
+  have hhi := twoPoint_curve (hset 1 (by norm_num) le_rfl)
+  have hmid := twoPoint_curve (hset (11 / 20) (by norm_num) (by norm_num))
+  have hconc : ConcaveOn ℝ (Ioc 0 1) (revenueCurve twoPoint) := hreg
+  have hc := hconc.2 (show (1 / 10 : ℝ) ∈ Ioc 0 1 by norm_num)
+    (show (1 : ℝ) ∈ Ioc 0 1 by norm_num) (show (0 : ℝ) ≤ 1 / 2 by norm_num)
+    (show (0 : ℝ) ≤ 1 / 2 by norm_num) (by norm_num)
+  simp only [smul_eq_mul] at hc
+  rw [show (1 / 2 : ℝ) * (1 / 10) + 1 / 2 * 1 = 11 / 20 by norm_num, hmid, hlo, hhi] at hc
+  norm_num at hc
+
+
+/-! ## Axioms -/
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.cappedEqualRevenue_instance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms cappedEqualRevenue_instance
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.cappedEqualRevenue_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms cappedEqualRevenue_gap
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.cappedEqualRevenue_exact_benchmarks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms cappedEqualRevenue_exact_benchmarks
+
+end MathlibExtTest.GameTheory.MechanismDesign.SingleItemLowerBounds.CappedEqualRevenue
