@@ -32,8 +32,8 @@ recursion for `i ≥ j` (`pencilDiff_zero_succ`, `pencilDiff_succ_succ`). Over t
 sup norm on vectors:
 
 * if the `k`-th backward differences of a sequence stay within `ε` of their value at `α + k` from
-  `α + k` on, then the `j`-th differences at `α + j + n` are within `C(n, k - j) ε` of the
-  truncated Newton sum `∑_{r ≤ k - j} C(n, r) D^{j+r}(α + j + r)`
+  `α + k` on, then for `j ≤ k` the `j`-th differences at `α + j + n` are within `C(n, k - j) ε` of
+  the truncated Newton sum `∑_{r ≤ k - j} C(n, r) D^{j+r}(α + j + r)`
   (`norm_iterate_backDiff_sub_sum_le`);
 * if `‖Pⁿ w - Π w‖ ≤ K νⁿ ‖w‖` for all `n` and `w`, with `0 ≤ ν < 1`, then for every `k` there is
   a vector `C_k` with `D^k_k(i) - C_k = O(ν^{i/(k+1)})` (`exists_isBigO_pencilDiff_sub`), and the

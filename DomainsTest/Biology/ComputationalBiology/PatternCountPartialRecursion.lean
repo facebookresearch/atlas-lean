@@ -16,12 +16,12 @@ import Mathlib.Tactic.NormNum
 
 An order-`1` source over `Bool` with starting probabilities `μ(true) = 3/5`, `μ(false) = 2/5` and
 transition probabilities `π(true, ·) = (8/11, 3/11)`, `π(false, ·) = (5/7, 2/7)` (for
-`(true, false)`): the law of the text `true false false` and of the empty text; the count of the
-pattern `true false` in `true false true true true false` after position `2`; the probabilities
-`P(N₂ = 1)` and `P(N₂ = 0)` for the pattern `true`, and `P(N₀ = 0)`, all computed from the
-definitions; and the automaton `lastLetter` over `Bool`, which recognizes `A* {true}` and is non
-`1`-ambiguous, so it satisfies the automaton hypotheses of the main theorems for the pattern
-`true` with `m = 1`.
+`(true, false)`): the law of the texts `true false false` and `true` and of the empty text; the
+count of the pattern `true false` in `true false true true true false` after position `2`; the
+probabilities `P(N₂ = 1)` and `P(N₂ = 0)` for the pattern `true`, and `P(N₀ = 0)`, all computed
+from the definitions; and the automaton `lastLetter` over `Bool`, which recognizes `A* {true}` and
+is non `1`-ambiguous, so it satisfies the automaton hypotheses of the main theorems for the
+pattern `true` with `m = 1`.
 -/
 
 @[expose] public section
@@ -44,6 +44,10 @@ noncomputable def π : List.Vector Bool 1 → Bool → ℝ := fun c b =>
 example : sourceProb μ π [true, false, false] = 18 / 385 := by
   simp [sourceProb, lastLetters, Fin.prod_univ_succ, μ, π]
   norm_num
+
+/-- A text of length `m = 1` has the law of its first letter: `P(X₁ = true) = μ(true) = 3/5`. -/
+example : sourceProb μ π [true] = 3 / 5 := by
+  simp [sourceProb, μ]
 
 /-- A text shorter than the order has law `0`. -/
 example : sourceProb μ π [] = 0 := by

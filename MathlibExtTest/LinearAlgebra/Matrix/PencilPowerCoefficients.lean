@@ -20,9 +20,9 @@ For the integer matrices `P = [[2, 3], [5, 7]]`, `Q = [[11, 13], [17, 19]]` and 
 `(0, 1)`, `(1, 1)`, `(1, 0)`, `(0, 2)` and `(1, 2)`, and the differences `D^1_0(1)`, `D^2_0(1)` and
 `D^1_1(1)`, all computed from the definitions; `backDiff` of `n ↦ n² + 3 n + 5` at `0` and `2`; the
 partial-recursion approximation for `1 × 1` matrices `(3)`, `(5)` with `u = (11)`, `v = (7)`,
-`λ = 2`, `n = 4`, `k = 1`, `α = 1`, and for `P`, `Q` over `ℝ` with `u = (23, 29)`, `v = (31, 37)`,
-`λ = 2`, `n = 3`, `k = 1`, `α = 0`; and an instance of `exists_isBigO_pencilDiff_sub` for
-`P = (1/2) I`, whose powers converge to `0` at rate `1/2`.
+`λ = 2`, `n = 4`, `k = 1` and `α = 1` or `α = 2`, and for `P`, `Q` over `ℝ` with `u = (23, 29)`,
+`v = (31, 37)`, `λ = 2`, `n = 3`, `k = 1`, `α = 0`; and an instance of
+`exists_isBigO_pencilDiff_sub` for `P = (1/2) I`, whose powers converge to `0` at rate `1/2`.
 -/
 
 @[expose] public section
@@ -113,6 +113,15 @@ noncomputable def Q₁ : Matrix (Fin 1) (Fin 1) ℝ := !![5]
 example : partialRecursionApprox ![11] P₁ Q₁ ![7] 2 4 1 1 = 21560 := by
   simp [partialRecursionApprox, pencilDiff, backDiff, pencilCoeff, Finset.sum_range_succ,
     dotProduct, mulVec, sq, Matrix.mul_apply, P₁, Q₁, add_mul, mul_add, mul_assoc, coeff_X_mul]
+  norm_num
+
+/-- The same approximation at `α = 2`: `D^0_1(2) = F_1(2) = 105/2` and
+`D^1_1(3) = F_1(3) - F_1(2) = 945/8 - 105/2 = 525/8`, so the value is
+`2⁴ (C(2, 0) · 11 · 105/2 + C(2, 1) · 11 · 525/8) = 32340`. -/
+example : partialRecursionApprox ![11] P₁ Q₁ ![7] 2 4 1 2 = 32340 := by
+  simp [partialRecursionApprox, pencilDiff, backDiff, pencilCoeff, Finset.sum_range_succ,
+    dotProduct, mulVec, pow_succ, Matrix.mul_apply, P₁, Q₁, add_mul, mul_add, mul_assoc,
+    coeff_X_mul]
   norm_num
 
 /-- The `2 × 2` matrix `[[2, 3], [5, 7]]` over `ℝ`. -/
