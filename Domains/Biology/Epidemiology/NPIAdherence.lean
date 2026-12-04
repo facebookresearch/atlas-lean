@@ -276,13 +276,13 @@ private theorem locallyLipschitz_boxField (β γ μ δ p ξ c q ν : ℝ) :
   have hH : ContDiff ℝ 1 H := by
     refine contDiff_pi.2 fun i => ?_
     fin_cases i
-    · show ContDiff ℝ 1 fun Y : (Fin 3 → ℝ) × ℝ => μ * (1 - q) -
+    · change ContDiff ℝ 1 fun Y : (Fin 3 → ℝ) × ℝ => μ * (1 - q) -
         (p * Y.1 2 + (1 - Y.1 2)) * β * Y.2 * Y.1 1 - (μ + ν) * Y.1 0 + δ * (1 - Y.1 0 - Y.1 1)
       fun_prop
-    · show ContDiff ℝ 1 fun Y : (Fin 3 → ℝ) × ℝ =>
+    · change ContDiff ℝ 1 fun Y : (Fin 3 → ℝ) × ℝ =>
         (p * Y.1 2 + (1 - Y.1 2)) * β * Y.2 * Y.1 1 - (γ + μ) * Y.1 1
       fun_prop
-    · show ContDiff ℝ 1 fun Y : (Fin 3 → ℝ) × ℝ =>
+    · change ContDiff ℝ 1 fun Y : (Fin 3 → ℝ) × ℝ =>
         Y.1 2 * (1 - Y.1 2) * ((1 - p) * ξ * (p * Y.1 2 + (1 - Y.1 2)) * β * Y.1 1 - c)
       fun_prop
   have hφ : LocallyLipschitz fun X : Fin 3 → ℝ => (X, min (X 0) (1 - X 1)) :=
@@ -315,7 +315,7 @@ theorem exists_isSolution {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 ≤ β) (hγ 
     have h1 : ∀ j, y j ≤ 1 := fun j => hy.2 j
     have hb2 := hb (y 2) (h0 2) (h1 2)
     fin_cases i
-    · show (y 0 = 0 → 0 ≤ G y 0) ∧ (y 0 = 1 → G y 0 ≤ 0)
+    · change (y 0 = 0 → 0 ≤ G y 0) ∧ (y 0 = 1 → G y 0 ≤ 0)
       refine ⟨fun hy0 => ?_, fun hy0 => ?_⟩
       · have hmin : min (y 0) (1 - y 1) = 0 := by
           rw [hy0]; exact min_eq_left (by linarith [h1 1])
@@ -328,7 +328,7 @@ theorem exists_isSolution {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 ≤ β) (hγ 
         rw [hmin, hy0]
         nlinarith [mul_nonneg (mul_nonneg hb2 hβ) (mul_nonneg (sub_nonneg.2 (h1 1)) (h0 1)),
           h0 1, mul_nonneg hμ hq0]
-    · show (y 1 = 0 → 0 ≤ G y 1) ∧ (y 1 = 1 → G y 1 ≤ 0)
+    · change (y 1 = 0 → 0 ≤ G y 1) ∧ (y 1 = 1 → G y 1 ≤ 0)
       refine ⟨fun hy1 => ?_, fun hy1 => ?_⟩
       · simp [hG, boxField, hy1]
       · have hmin : min (y 0) (1 - y 1) = 0 := by
@@ -336,7 +336,7 @@ theorem exists_isSolution {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 ≤ β) (hγ 
         simp only [hG, boxField, Matrix.cons_val_one, Matrix.cons_val_zero]
         rw [hmin, hy1]
         nlinarith
-    · show (y 2 = 0 → 0 ≤ G y 2) ∧ (y 2 = 1 → G y 2 ≤ 0)
+    · change (y 2 = 0 → 0 ≤ G y 2) ∧ (y 2 = 1 → G y 2 ≤ 0)
       refine ⟨fun hy2 => ?_, fun hy2 => ?_⟩
       · simp [hG, boxField, hy2]
       · simp [hG, boxField, hy2]
@@ -539,7 +539,8 @@ private theorem isHurwitz_triangular {d₁ d₂ d₃ u : ℝ} (h₁ : d₁ < 0) 
       Matrix.head_cons, Matrix.tail_cons, Matrix.head_fin_const]
   · linarith
   · nlinarith [mul_pos (mul_pos_of_neg_of_neg h₁ h₂) (neg_pos.2 h₃)]
-  · nlinarith [mul_pos (mul_pos_of_neg_of_neg (add_neg h₁ h₂) (add_neg h₁ h₃)) (neg_pos.2 (add_neg h₂ h₃))]
+  · nlinarith [mul_pos (mul_pos_of_neg_of_neg (add_neg h₁ h₂) (add_neg h₁ h₃))
+      (neg_pos.2 (add_neg h₂ h₃))]
 
 -- Proof-only: the matrix `[[-a - m, -g, e], [a, 0, -e], [0, f, -h]]` with `a, g, e, f, h > 0` and
 -- `m ≥ 0` (the Jacobian at a partial-adherence equilibrium) is Hurwitz.
@@ -555,7 +556,8 @@ private theorem isHurwitz_partial {a m g e f h : ℝ} (ha : 0 < a) (hm : 0 ≤ m
   · nlinarith [mul_pos (mul_pos ha he) hf, mul_pos (mul_pos ha ha) hh,
       mul_nonneg (mul_nonneg ha.le hm) hh.le, mul_pos (mul_pos ha ha) hg,
       mul_nonneg (mul_nonneg hm hm) hh.le, mul_nonneg (mul_nonneg ha.le hm) hg.le,
-      mul_pos (mul_pos hh he) hf, mul_pos (mul_pos ha hh) hh, mul_nonneg (mul_nonneg hm hh.le) hh.le]
+      mul_pos (mul_pos hh he) hf, mul_pos (mul_pos ha hh) hh,
+      mul_nonneg (mul_nonneg hm hh.le) hh.le]
 
 /-! ### Instability by escape -/
 
@@ -1203,9 +1205,12 @@ private theorem min_le_of_le_lyap {A a κ c₂ η' m₁ P Q n v x : ℝ} (hA : 1
 private theorem dist_lt_of_sq_sum_lt {a b c a' b' c' ε : ℝ} (hε : 0 < ε)
     (h : (a - a') ^ 2 + (b - b') ^ 2 + (c - c') ^ 2 < ε ^ 2) :
     dist (a, b, c) (a', b', c') < ε := by
-  have h1 : |a - a'| < ε := abs_lt_of_sq_lt_sq (by nlinarith [sq_nonneg (b - b'), sq_nonneg (c - c')]) hε.le
-  have h2 : |b - b'| < ε := abs_lt_of_sq_lt_sq (by nlinarith [sq_nonneg (a - a'), sq_nonneg (c - c')]) hε.le
-  have h3 : |c - c'| < ε := abs_lt_of_sq_lt_sq (by nlinarith [sq_nonneg (a - a'), sq_nonneg (b - b')]) hε.le
+  have h1 : |a - a'| < ε :=
+    abs_lt_of_sq_lt_sq (by nlinarith [sq_nonneg (b - b'), sq_nonneg (c - c')]) hε.le
+  have h2 : |b - b'| < ε :=
+    abs_lt_of_sq_lt_sq (by nlinarith [sq_nonneg (a - a'), sq_nonneg (c - c')]) hε.le
+  have h3 : |c - c'| < ε :=
+    abs_lt_of_sq_lt_sq (by nlinarith [sq_nonneg (a - a'), sq_nonneg (b - b')]) hε.le
   simp only [Prod.dist_eq, Real.dist_eq]
   exact max_lt h1 (max_lt h2 h3)
 
@@ -1319,8 +1324,8 @@ private theorem noAdherence_attracting {β γ μ δ p ξ c S₀ I₀ : ℝ}
 
 -- For `β, γ, μ, ξ, c > 0`, `δ ≥ 0` and `0 < p < 1`, write `K = (1 - p) (γ + μ) ξ / c`,
 -- `m = μ + δ`, `g = γ + μ + δ` and `S₀ = (γ + μ) / β`. Then `xₘ = Φ / ((1 - p) K m)`, and the
--- payoff difference `(1 - p) ξ β I₀ - c` at `(S₀, I₀, 0)`, `I₀ = m (1 - S₀) / g`, is `c Φ / (g S₀)`,
--- with `Φ = K m (1 - S₀) - g S₀`.
+-- payoff difference `(1 - p) ξ β I₀ - c` at `(S₀, I₀, 0)`, `I₀ = m (1 - S₀) / g`, is
+-- `c Φ / (g S₀)`, with `Φ = K m (1 - S₀) - g S₀`.
 private theorem partialX_eq_and_payoff {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
     let K := (1 - p) * (γ + μ) * ξ / c
@@ -1633,7 +1638,7 @@ private theorem partial_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ :
     · rintro ⟨hx0, hx1⟩
       refine ⟨Sₘ, Iₘ, xₘ, hI, hx0, hx1, ⟨hS.le, hI.le, ?_, hx0.le, hx1.le⟩,
         (hiff _ _ _ hI.ne' hx0 hx1).2 ⟨rfl, rfl, rfl⟩⟩
-      show (1 - p) * (γ + μ) * ξ / c * Iₘ + Iₘ ≤ 1
+      change (1 - p) * (γ + μ) * ξ / c * Iₘ + Iₘ ≤ 1
       simp only [Iₘ]
       rw [← add_one_mul, mul_div_assoc', div_le_one hden]
       have : (1 - p) * (γ + μ) * ξ / c * (μ + δ) = (1 - p) * (γ + μ) * (μ + δ) * ξ / c := by ring
@@ -1662,7 +1667,7 @@ private theorem partial_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ :
       · ring
       · linarith
       · linarith
-      · exact Or.inr hD
+      · simp [hD]
     have hH : (jacobian β γ μ δ p ξ c 0 Sₘ Iₘ xₘ).IsHurwitz := by
       rw [hJ]
       exact isHurwitz_partial (by positivity) hm.le hg (by positivity)
@@ -1814,20 +1819,15 @@ private theorem replicator_clauses (β ξ p c : ℝ) :
       Matrix.mulVec, dotProduct, Fin.sum_univ_two]
     ring
   · fin_cases i
-    · have := (h t ht).const_sub 1
-      convert this using 1
-      simp only [Fin.zero_eta, Matrix.cons_val_zero]
+    · refine ((h t ht).const_sub 1).congr_deriv ?_
       simp [MathlibExt.Biology.Dynamics.Replicator.meanFitness, payoffAdherent,
         payoffNonadherent, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
       ring
-    · convert h t ht using 1
-      simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero]
+    · refine (h t ht).congr_deriv ?_
       simp [MathlibExt.Biology.Dynamics.Replicator.meanFitness, payoffAdherent,
         payoffNonadherent, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
       ring
-  · have := h.hasDerivAt 1 t ht
-    simp only [Matrix.cons_val_one, Matrix.cons_val_zero] at this
-    convert this using 1
+  · refine (h.hasDerivAt 1 t ht).congr_deriv ?_
     simp [MathlibExt.Biology.Dynamics.Replicator.meanFitness, payoffAdherent, payoffNonadherent,
       Matrix.mulVec, dotProduct, Fin.sum_univ_two]
     ring
