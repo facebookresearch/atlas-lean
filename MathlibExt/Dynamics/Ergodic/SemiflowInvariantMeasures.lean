@@ -49,6 +49,10 @@ not integrable (`integral_comp_sub_eq_zero`).
   every bounded continuous function is a limit point of its backward time averages.
 * `exists_mem_invariantProbabilityMeasures_omegaLimit`: the same for the `ω`-limit set and
   forward time averages.
+* `exists_mem_invariantProbabilityMeasures_of_mapsTo`: the Krylov–Bogolyubov theorem for
+  semiflows on compact forward-invariant sets.
+* `omegaLimit_subset_of_forall_eventually_mem`, `nonempty_omegaLimit_of_forall_eventually_mem`:
+  `ω`-limit sets of orbits attracted by a closed (compact) set lie in it (are nonempty).
 * `measure_eq_one_of_forall_eventually_mem`: invariant probability measures are carried by
   attracting closed sets.
 * `integral_comp_sub_eq_zero`: integrable coboundaries have integral zero.
@@ -182,8 +186,9 @@ trajectory lies in a compact set `C` and spends an asymptotically negligible fra
 from a nonempty closed set `A`, the time-average measures accumulate at an invariant probability
 measure carried by `A`, at which every bounded continuous integral is a limit of time averages
 along an ultrafilter. -/
-private theorem exists_cluster_invariant (Φ : Flow ℝ≥0 X)
-    (hγ : ∀ (s : ℝ) (t : ℝ≥0), γ (s + t) = Φ t (γ s)) {a b : ℝ → ℝ} (hab : ∀ T, b T - a T = T)
+private theorem exists_cluster_invariant (Φ : Flow ℝ≥0 X) (hγc : Continuous γ)
+    {a b : ℝ → ℝ} (hab : ∀ T, b T - a T = T)
+    (hγw : ∀ T, 0 < T → ∀ s ∈ Icc (a T) (b T), ∀ t : ℝ≥0, γ (s + t) = Φ t (γ s))
     {C : Set X} (hC : IsCompact C) (hγC : ∀ T, 0 < T → ∀ s ∈ Ioc (a T) (b T), γ s ∈ C)
     {A : Set X} (hA : IsClosed A) (hAne : A.Nonempty)
     (hfar : Tendsto (fun T => T⁻¹ * ∫ s in a T..b T, min 1 (infDist (γ s) A)) atTop (𝓝 0)) :
@@ -192,7 +197,6 @@ private theorem exists_cluster_invariant (Φ : Flow ℝ≥0 X)
           c ≤ ∫ x, g x ∂μ) ∧
         (∀ c, (∀ᶠ T in atTop, T⁻¹ * ∫ s in a T..b T, g (γ s) ≤ c) → ∫ x, g x ∂μ ≤ c) := by
   classical
-  have hγc : Continuous γ := continuous_of_trajectory Φ hγ
   have hγm : Measurable γ := hγc.measurable
   have hlt : ∀ T, 0 < T → a T < b T := fun T hT => by linarith [hab T]
   -- the time-average measures as probability measures (a Dirac mass for `T ≤ 0`)
@@ -237,7 +241,10 @@ private theorem exists_cluster_invariant (Φ : Flow ℝ≥0 X)
           T⁻¹ * ∫ s in a T..b T, g (γ (s + t)) := by
         rw [hu_eq T hT, integral_timeAverageMeasure hγm (hlt T hT).le
           (g.continuous.comp hΦt).stronglyMeasurable, hab T]
-        simp only [Function.comp_apply, hγ]
+        congr 1
+        refine intervalIntegral.integral_congr fun s hs => ?_
+        rw [uIcc_of_le (hlt T hT).le] at hs
+        simp only [Function.comp_apply, hγw T hT s hs t]
       rw [hgt, hu_int T hT g, ← mul_sub, intervalIntegral.integral_comp_add_right
         (fun s => g (γ s)), norm_mul, norm_inv, Real.norm_of_nonneg hT.le]
       refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 hT.le)
@@ -334,8 +341,9 @@ theorem exists_mem_invariantProbabilityMeasures_alphaLimit (Φ : Flow ℝ≥0 X)
       change |min 1 (infDist (γ s) A)| ≤ 1
       rw [abs_of_nonneg (le_min zero_le_one infDist_nonneg)]
       exact min_le_left _ _) happroach
-  obtain ⟨μ, hμ, hμA, hμg⟩ := exists_cluster_invariant Φ hγ (a := fun T => -T)
-    (b := fun _ => 0) (fun T => by ring) hC (fun T _ s hs => hγC s hs.2) hAcl hAne hfar
+  obtain ⟨μ, hμ, hμA, hμg⟩ := exists_cluster_invariant Φ hγc (a := fun T => -T)
+    (b := fun _ => 0) (fun T => by ring) (fun _ _ s _ t => hγ s t) hC
+    (fun T _ s hs => hγC s hs.2) hAcl hAne hfar
   exact ⟨μ, hμ, hμA, hμg⟩
 
 /-- **Invariant measures on the `ω`-limit set of a trajectory.** Let `Φ` be a continuous semiflow
@@ -389,9 +397,102 @@ theorem exists_mem_invariantProbabilityMeasures_omegaLimit (Φ : Flow ℝ≥0 X)
       change |min 1 (infDist (γ s) A)| ≤ 1
       rw [abs_of_nonneg (le_min zero_le_one infDist_nonneg)]
       exact min_le_left _ _) happroach
-  obtain ⟨μ, hμ, hμA, hμg⟩ := exists_cluster_invariant Φ hγ (a := fun _ => 0)
-    (b := fun T => T) (fun T => by ring) hC (fun T _ s hs => hγC s hs.1.le) hAcl hAne hfar
+  obtain ⟨μ, hμ, hμA, hμg⟩ := exists_cluster_invariant Φ hγc (a := fun _ => 0)
+    (b := fun T => T) (fun T => by ring) (fun _ _ s _ t => hγ s t) hC
+    (fun T _ s hs => hγC s hs.1.le) hAcl hAne hfar
   exact ⟨μ, hμ, hμA, hμg⟩
+
+/-- **Krylov–Bogolyubov theorem for semiflows.** Let `Φ` be a continuous semiflow on a metric
+space `X` with its Borel σ-algebra and `C ⊆ X` a nonempty compact set with `Φ t '' C ⊆ C` for all
+`t ≥ 0`. Then `Φ` has an invariant Borel probability measure `μ` with `μ C = 1`.
+
+Source: N. Kryloff and N. Bogoliouboff, Ann. of Math. 38 (1937), 65–113 (time averages along an
+orbit); the form for semiflows on compact forward-invariant sets is derived here. -/
+theorem exists_mem_invariantProbabilityMeasures_of_mapsTo (Φ : Flow ℝ≥0 X) {C : Set X}
+    (hC : IsCompact C) (hne : C.Nonempty) (hmaps : ∀ t, MapsTo (Φ t) C C) :
+    ∃ μ ∈ invariantProbabilityMeasures Φ, μ C = 1 := by
+  obtain ⟨p, hp⟩ := hne
+  set γ : ℝ → X := fun s => Φ s.toNNReal p with hγdef
+  have hγc : Continuous γ := Φ.continuous continuous_real_toNNReal continuous_const
+  have hγC : ∀ s, γ s ∈ C := fun s => hmaps _ hp
+  have hγw : ∀ T : ℝ, 0 < T → ∀ s ∈ Icc (0 : ℝ) T, ∀ t : ℝ≥0, γ (s + t) = Φ t (γ s) := by
+    intro T _ s hs t
+    simp only [hγdef, ← Φ.map_add]
+    congr 1
+    rw [Real.toNNReal_add hs.1 t.coe_nonneg, Real.toNNReal_coe, add_comm]
+  have hfar : Tendsto (fun T => T⁻¹ * ∫ s in (0 : ℝ)..T, min 1 (infDist (γ s) C)) atTop
+      (𝓝 0) := by
+    refine tendsto_const_nhds.congr fun T => ?_
+    have : ∀ s, min 1 (infDist (γ s) C) = 0 := fun s => by
+      rw [infDist_zero_of_mem (hγC s), min_eq_right zero_le_one]
+    simp [this]
+  obtain ⟨μ, hμ, hμC, -⟩ := exists_cluster_invariant Φ hγc (a := fun _ => 0)
+    (b := fun T => T) (fun T => by ring) hγw hC (fun _ _ s _ => hγC s) hC.isClosed ⟨p, hp⟩ hfar
+  exact ⟨μ, hμ, hμC⟩
+
+omit [MeasurableSpace X] [BorelSpace X] in
+/-- **ω-limit sets lie in attracting closed sets.** If every neighbourhood of a closed set `Γ`
+eventually contains the orbit `Φ t z`, then the `ω`-limit set of `z` lies in `Γ`.
+
+Source: derived here. -/
+theorem omegaLimit_subset_of_forall_eventually_mem (Φ : Flow ℝ≥0 X) {Γ : Set X}
+    (hΓ : IsClosed Γ) {z : X} (hz : ∀ U ∈ 𝓝ˢ Γ, ∀ᶠ t in atTop, Φ t z ∈ U) :
+    ω⁺ Φ {z} ⊆ Γ := by
+  intro p hp
+  rw [mem_omegaLimit_singleton_iff_mapClusterPt] at hp
+  by_contra hpΓ
+  have hdisj : Disjoint (𝓝ˢ Γ) (𝓝 p) := disjoint_nhdsSet_nhds.2 (by rwa [hΓ.closure_eq])
+  obtain ⟨U, hU, V, hV, hUV⟩ := Filter.disjoint_iff.1 hdisj
+  obtain ⟨t, htU, htV⟩ := ((mapClusterPt_iff_frequently.1 hp V hV).and_eventually
+    (hz U hU)).exists
+  exact Set.disjoint_left.1 hUV htV htU
+
+omit [MeasurableSpace X] [BorelSpace X] in
+/-- **Attracted orbits have nonempty ω-limit sets.** If every neighbourhood of a compact set `Γ`
+eventually contains the orbit `Φ t z`, then the `ω`-limit set of `z` is nonempty.
+
+Source: derived here. -/
+theorem nonempty_omegaLimit_of_forall_eventually_mem (Φ : Flow ℝ≥0 X) {Γ : Set X}
+    (hΓ : IsCompact Γ) {z : X} (hz : ∀ U ∈ 𝓝ˢ Γ, ∀ᶠ t in atTop, Φ t z ∈ U) :
+    (ω⁺ Φ {z}).Nonempty := by
+  rcases Γ.eq_empty_or_nonempty with rfl | hne
+  · have := (hz ∅ (by simp)).exists
+    simp at this
+  -- along integer times, the orbit comes within `1 / (k + 1)` of a point `g k` of `Γ`
+  have hnear : ∀ ε > 0, ∀ᶠ k : ℕ in atTop, infDist (Φ k z) Γ < ε := fun ε hε => by
+    have hU := hz _ (isOpen_thickening.mem_nhdsSet.2 (self_subset_thickening hε Γ))
+    have hk : Tendsto (fun k : ℕ => (k : ℝ≥0)) atTop atTop := tendsto_natCast_atTop_atTop
+    filter_upwards [hk.eventually hU] with k hk
+    exact (mem_thickening_iff_infDist_lt hne).1 hk
+  have hg : ∀ k : ℕ, ∃ g ∈ Γ, dist (Φ k z) g < infDist (Φ k z) Γ + 1 / ((k : ℝ) + 1) :=
+    fun k => (infDist_lt_iff hne).1 (lt_add_of_pos_right _ Nat.one_div_pos_of_nat)
+  choose g hgΓ hgd using hg
+  obtain ⟨g₀, -, hg₀⟩ := hΓ.exists_mapClusterPt (f := atTop) (u := g)
+    (by rw [le_principal_iff, mem_map]; exact univ_mem' hgΓ)
+  -- `g₀` is a cluster point of the orbit along integer times, hence of the orbit
+  have hd : Tendsto (fun k : ℕ => dist (Φ k z) (g k)) atTop (𝓝 0) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨K₁, hK₁⟩ := Filter.eventually_atTop.1 (hnear (ε / 2) (half_pos hε))
+    obtain ⟨K₂, hK₂⟩ := exists_nat_one_div_lt (half_pos hε)
+    refine ⟨max K₁ K₂, fun k hk => ?_⟩
+    have h1 := hK₁ k (le_of_max_le_left hk)
+    have h2 : 1 / ((k : ℝ) + 1) ≤ 1 / ((K₂ : ℝ) + 1) :=
+      one_div_le_one_div_of_le (by positivity)
+        (by have := le_of_max_le_right hk; exact_mod_cast Nat.add_le_add_right this 1)
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg]
+    linarith [hgd k]
+  have hcl : MapClusterPt g₀ atTop fun k : ℕ => Φ k z := by
+    rw [mapClusterPt_iff_frequently] at hg₀ ⊢
+    intro V hV
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hV
+    refine ((hg₀ _ (Metric.ball_mem_nhds g₀ (half_pos hε))).and_eventually
+      ((Metric.tendsto_nhds.1 hd) (ε / 2) (half_pos hε))).mono fun k ⟨hk1, hk2⟩ => hball ?_
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg] at hk2
+    rw [Metric.mem_ball] at hk1 ⊢
+    linarith [dist_triangle (Φ k z) (g k) g₀]
+  refine ⟨g₀, (mem_omegaLimit_singleton_iff_mapClusterPt _ _ _ _).2 ?_⟩
+  exact hcl.of_comp tendsto_natCast_atTop_atTop
 
 omit [BorelSpace X] in
 /-- **Invariant measures are carried by attracting sets.** Let `Φ t : X → X`, `t ≥ 0`, be

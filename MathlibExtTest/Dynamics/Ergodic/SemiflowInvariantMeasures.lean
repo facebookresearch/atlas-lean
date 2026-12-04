@@ -17,7 +17,7 @@ curve, the zero measure on an empty window, and the vanishing integral of a cobo
 identity map. -/
 
 open MeasureTheory Set
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 namespace MathlibExtTest.Dynamics.Ergodic.SemiflowInvariantMeasures
 
@@ -50,5 +50,10 @@ example (γ : ℝ → ℝ) : timeAverageMeasure γ 1 0 = 0 := by
 example (μ : Measure ℝ) [IsFiniteMeasure μ] (φ : ℝ → ℝ) (hφ : Measurable φ) :
     ∫ x, (φ (id x) - φ x) ∂μ = 0 :=
   integral_comp_sub_eq_zero (MeasurePreserving.id μ) hφ (by simp)
+
+/-- The identity semiflow on `ℝ` has an invariant probability measure carried by `[0, 1]`. -/
+example : ∃ μ ∈ invariantProbabilityMeasures (Flow.id ℝ≥0 ℝ), μ (Icc 0 1) = 1 :=
+  exists_mem_invariantProbabilityMeasures_of_mapsTo (Flow.id ℝ≥0 ℝ) isCompact_Icc
+    ⟨0, by norm_num⟩ fun _ => mapsTo_id _
 
 end MathlibExtTest.Dynamics.Ergodic.SemiflowInvariantMeasures
