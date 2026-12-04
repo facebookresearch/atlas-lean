@@ -107,9 +107,6 @@ theorem pat_not_adj (u v : pat.colSupports) : ¬ pat.containmentDigraph.Adj u v 
   revert u v
   decide
 
-instance : DecidableRel (⊥ : Digraph pat.colSupports).Adj :=
-  fun _ _ => inferInstanceAs (Decidable False)
-
 /-- Every branching of `D_pat` has no arcs, so `U(B)` and `I(B)` are those of `⊥`. -/
 theorem pat_uncoveredPairs {B : Digraph pat.colSupports}
     (hB : pat.containmentDigraph.IsBranching B) :

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.BinaryMatrix
 public import MathlibExt.Combinatorics.Digraph.Branching
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Fintype.Prod
@@ -103,16 +104,6 @@ section Supports
 
 variable [Fintype ι]
 
-/-- The **support** of column `j` of a binary matrix `M` with finitely many rows: the set of rows
-`i` with `M i j = true`. -/
-def colSupport (M : Matrix ι κ Bool) (j : κ) : Finset ι :=
-  {i | M i j = true}
-
--- Membership in a column support.
-theorem mem_colSupport {M : Matrix ι κ Bool} {j : κ} {i : ι} :
-    i ∈ M.colSupport j ↔ M i j = true := by
-  simp [colSupport]
-
 -- Columns are in conflict exactly when their supports meet and neither contains the other.
 theorem inConflict_iff [DecidableEq ι] {M : Matrix ι κ Bool} {j j' : κ} :
     M.InConflict j j' ↔ (M.colSupport j ∩ M.colSupport j').Nonempty ∧
@@ -167,21 +158,6 @@ at least one split row (`IsRowSplit.exists_preimage`). -/
 def IsRowSplit (M' : Matrix ι' κ Bool) (M : Matrix ι κ Bool) (p : ι' → ι) : Prop :=
   ∀ i j, M i j = true ↔ ∃ i', p i' = i ∧ M' i' j = true
 
--- On `Bool`, a finite supremum is `true` exactly when one of its terms is.
-private theorem finset_sup_eq_true {α : Type*} (s : Finset α) (g : α → Bool) :
-    s.sup g = true ↔ ∃ a ∈ s, g a = true := by
-  constructor
-  · intro h
-    by_contra hne
-    push Not at hne
-    have hle : s.sup g ≤ false := Finset.sup_le fun a ha => by simp [hne a ha]
-    rw [h] at hle
-    exact absurd hle (by decide)
-  · rintro ⟨a, ha, hga⟩
-    have hle : g a ≤ s.sup g := le_sup ha
-    rw [hga] at hle
-    exact le_antisymm (Bool.le_true _) hle
-
 -- A row split in the source's words: every row `M i` is the bitwise OR, the supremum in
 -- `κ → Bool`, of its split rows.
 theorem isRowSplit_iff_eq_sup [Fintype ι'] [DecidableEq ι] {M' : Matrix ι' κ Bool}
@@ -191,13 +167,16 @@ theorem isRowSplit_iff_eq_sup [Fintype ι'] [DecidableEq ι] {M' : Matrix ι' κ
   rw [funext_iff]
   refine forall_congr' fun j => ?_
   rw [Finset.sup_apply]
+  -- on `Bool`, a finite supremum is `true = ⊤` exactly when one of its terms is
+  have hsup : (({i' | p i' = i} : Finset ι').sup fun i' => M' i' j) = true ↔
+      ∃ i' ∈ ({i' | p i' = i} : Finset ι'), M' i' j = true := Finset.sup_eq_top_iff
   constructor
   · intro h
     apply Bool.eq_iff_iff.2
-    rw [finset_sup_eq_true, h]
+    rw [hsup, h]
     simp
   · intro h
-    rw [h, finset_sup_eq_true]
+    rw [h, hsup]
     simp
 
 -- A nonzero row of `M` has at least one split row: for a matrix with no zero row the fibres of
