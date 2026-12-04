@@ -16,9 +16,9 @@ with $a = -Pq_2 + P + Tq_4$ and $\bar a = -q_2 + q_4 + 1$. Against opponents $q^
 
 ## Remarks
 
-Glynatsi and Knight define $u_q(p)$ through "the long run steady state probability vector $v$, which is the solution to $vM=v$" (their Eq. (3)), which presupposes that there is only one, and state Theorems 1 and 2 without the condition. Without it the payoff is not determined (derived): for $p = q = (1,0,0,0)$ both $CC$ and $DD$ are absorbing, with payoffs $R$ and $P$, and $p = (1,1,0,0)$, which repeats its own last move, never leaves $\{CC, CD\}$ or $\{DC, DD\}$, whatever $q$ is; in both cases the denominator of Theorem 1 vanishes.
+Glynatsi and Knight define $u_q(p)$ through "the long run steady state probability vector $v$, which is the solution to $vM=v$" (their Eq. (3)), which presupposes a unique $v$, and state Theorems 1 and 2 without the condition; see the Expansion.
 
-Their Eq. (11) takes $S_q$ within $\mathbb{R}^4$; as a best response lies in $[0,1]^4$, Theorem 2 says the same with $S_q$ taken within $[0,1]^4$, where $u$ is defined.
+Their Eq. (11) takes $S_q$ within $\mathbb{R}^4$; as a best response lies in $D$, Theorem 2 says the same with $S_q$ taken within $[0,1]^4$, which contains $D$.
 
 ## Depends on
 
@@ -30,8 +30,10 @@ Their Eq. (11) takes $S_q$ within $\mathbb{R}^4$; as a best response lies in $[0
 
 ## Expansion
 
-The stationary distribution of the four-state chain is a ratio of determinants by Cramer's rule; each transition entry is affine in each $p_i$ and no product $p_i p_i$ appears in any minor, which leaves only cross terms $p_i p_j$ and gives zero diagonals. Glynatsi and Knight check numerically that $u_q$ is not concave for a single opponent, which indicates several local optima; against unconditional cooperation, $(0,0,0,0)$, $(\tfrac12, 0, 0, 0)$ and $(\tfrac12, 0, 0, \tfrac12)$ are all best responses. So the maximum over the box is found by Karush–Kuhn–Tucker reasoning: on each face some coordinates sit at bounds and the others satisfy first-order conditions, a system of polynomial equations after clearing the positive denominators. Evaluating the objective on $S_q$ yields best responses that are generally not zero-determinant (extortionate) strategies, and in multi-opponent settings memory-one best responses can be outperformed by optimized strategies with longer memory.
+Without a unique stationary vector the payoff is not determined (derived): for $p = q = (1,0,0,0)$ both $CC$ and $DD$ are absorbing, with payoffs $R$ and $P$, and $p = (1,1,0,0)$, which repeats its own last move, never leaves $\{CC, CD\}$ or $\{DC, DD\}$, whatever $q$ is; in both cases the denominator of Theorem 1 vanishes.
+
+The stationary distribution of the four-state chain is a ratio of determinants by Cramer's rule; each transition entry is affine in each $p_i$ and no product $p_i p_i$ appears in any minor, which leaves only cross terms $p_i p_j$ and gives zero diagonals. Glynatsi and Knight check numerically that $u_q$ is not concave for a single opponent, which indicates several local optima; against unconditional cooperation, $(0,0,0,0)$, $(\tfrac12, 0, 0, 0)$ and $(\tfrac12, 0, 0, \tfrac12)$ are all best responses. So a best response, a maximum over $D$, is found by Karush–Kuhn–Tucker reasoning on the box: on each face some coordinates sit at bounds and the others satisfy first-order conditions, a system of polynomial equations after clearing the positive denominators. Evaluating the objective on $S_q \cap D$ yields best responses that are generally not zero-determinant (extortionate) strategies, and in multi-opponent settings memory-one best responses can be outperformed by optimized strategies with longer memory.
 
 ## Sources
 
-- N. E. Glynatsi, V. A. Knight, "Using a theory of mind to find best responses to memory-one strategies", Scientific Reports 10 (2020) 17287, Eqs. 1–14 (Eq. (3) for $u_q(p)$, Eq. (11) for $S_q$, Eq. (14) for the critical points), Theorem 1 and Theorem 2, <https://doi.org/10.1038/s41598-020-74181-y>, PMCID PMC7560663, read in that open-access copy; the proofs, in its Supplementary Information, read in the authors' arXiv version, https://arxiv.org/abs/1911.12112, Appendices 5.1 and 5.2.
+- N. E. Glynatsi, V. A. Knight, "Using a theory of mind to find best responses to memory-one strategies", Scientific Reports 10 (2020) 17287, Eqs. 1–14 (Eq. (3) for $u_q(p)$, Eq. (11) for $S_q$, Eq. (14) for the critical points), Theorem 1 and Theorem 2, <https://doi.org/10.1038/s41598-020-74181-y>, PMCID PMC7560663, read in that open-access copy; the proofs, in its Supplementary Information, read in the authors' arXiv version 3, <https://arxiv.org/abs/1911.12112v3>, Appendices 5.1 and 5.2.
