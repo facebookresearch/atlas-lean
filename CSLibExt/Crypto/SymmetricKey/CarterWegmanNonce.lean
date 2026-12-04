@@ -730,15 +730,15 @@ noncomputable def nonceDufReduction {M N T S : Type*} [DecidableEq M] [Decidable
 /-- **The random-function game** (Boneh and Shoup, proof of Theorem 7.10). Against the
 nonce-based Carter–Wegman MAC built from a truly random function `f : N → T`, which serves as its
 own key, a nonce-respecting forger with any coins forges with probability at most
-`DUFadv[B_H, H] + 1 / |T|`, for every default triple `d` of `B_H`: a forgery at a fresh nonce must
-guess the uniform pad `f(ν)`, and one at the nonce of a tagging query must predict a hash
-difference. -/
+`DUFadv[B_H, H] + 1 / |T|`, for every default triple `d` of `B_H`. -/
 theorem winProb_macStrongGame_nonceCarterWegman_randomFunction_le_differenceGame
     {KH M N T S : Type*} [Fintype KH] [Nonempty KH] [Fintype N] [DecidableEq N] [Fintype T]
     [AddCommGroup T] [DecidableEq T] [DecidableEq M] (H : KH → M → T)
     (A : MACForger (M × N) T S) (hA : A.NonceRespecting) (d : {p : M × M // p.1 ≠ p.2} × T) :
     winProb (macStrongGame (nonceCarterWegman H fun f : N → T => f) A) ≤
       winProb (differenceGame H (nonceDufReduction A d)) + 1 / Fintype.card T := by
+  -- A forgery at a fresh nonce must guess the uniform pad `f(ν)`; one at the nonce of a
+  -- tagging query must predict a hash difference. `p_game1_coin` bounds the two counts.
   rw [p_game1_eq, nonceDufReduction, p_differenceGame_bind]
   exact winProb_bind_le _ _ _ (by positivity) fun s _ => p_game1_coin H d (A.forge s) (hA s)
 
