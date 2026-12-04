@@ -8,10 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PopulationGenetics.Coalescent.BlockCounting
-public import Domains.Biology.PopulationGenetics.Coalescent.VariableSFS
+public import Domains.Biology.PopulationGenetics.Coalescent.SFSClassLength
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
-import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
 # A segregating site's frequency under a deterministic size history
@@ -23,6 +21,10 @@ block-counting process runs for `cumRate η t` units by physical time `t`. In th
 infinite-sites model with known ancestral type, the law at **one segregating site** weights
 classes by their expected branch lengths, then normalizes. It is not an expectation of a
 within-tree fraction, nor a law on count vectors from a fixed number of sites.
+
+The analytic domain `Admissible`, the occupation integrals `epochMean`, the class lengths
+`classLength` and the first-wait coefficients `classWeight` are those of `SFSClassLength`,
+which the spectrum-geometry module `PiecewiseSpectra` also builds on.
 -/
 
 @[expose] public noncomputable section
@@ -30,40 +32,24 @@ within-tree fraction, nor a law on count vectors from a fixed number of sites.
 open Finset MeasureTheory
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open VariableSFS KingmanBlockCounting
+open Domains.Biology.PopulationGenetics.Coalescent.SFSClassLength
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.SFSDivergence
 
-/-- Analytic domain for a finite expected tree length: positive size on nonnegative times,
-locally integrable reciprocal size, and finite integrated survival even for the slowest
-(two-lineage) first coalescence. No global bounds on population size are imposed. -/
-structure Admissible (η : ℝ → ℝ) : Prop where
-  pos : ∀ t, 0 ≤ t → 0 < η t
-  localRate : ∀ t, 0 ≤ t → IntervalIntegrable (fun s => (η s)⁻¹) volume 0 t
-  pairSurvival : IntegrableOn (fun t => Real.exp (-cumRate η t)) (Set.Ioi 0)
-
-/-- Expected duration with `k` lineages among `n` samples (`2 ≤ k ≤ n`): the integral of
-Tavaré's block-count probability at the cumulative pair rate, in physical time. In contrast,
-`firstCoalMean η k` starts with `k` rather than `n` lineages. -/
-def epochMean (η : ℝ → ℝ) (n k : ℕ) : ℝ :=
-  ∫ t in Set.Ioi 0, tavareProb n k (cumRate η t)
-
-/-- Expected length subtending `b` of `n` leaves, for `1 ≤ b < n`: the Griffiths–Tavaré
-spectrum with unit branch-length multiplier, evaluated at the time-changed epoch means. -/
-def classLength (η : ℝ → ℝ) (n b : ℕ) : ℝ := variableSFS 2 n (epochMean η n) b
-
-/-- Expected total tree length for `n ≥ 2`, summed over segregating classes only. The index
-`b : Fin (n - 1)` denotes derived count `b + 1`, so neither fixed class occurs. -/
+/-- The total `Lₙ(η) = ∑_{b=1}^{n-1} classLength η n b` of the class lengths over the
+segregating classes. The index `b : Fin (n - 1)` stands for derived count `b + 1`, so neither
+fixed class occurs. -/
 def totalLength (η : ℝ → ℝ) (n : ℕ) : ℝ := ∑ b : Fin (n - 1), classLength η n (b.val + 1)
 
-/-- Frequency-class masses for one segregating site: normalize the *mean* class lengths.
-These are probabilities for admissible histories and `n ≥ 2`; division by zero outside that
-domain returns zero. -/
+/-- The normalized class length `q_b = classLength η n (b + 1) / totalLength η n` of derived
+count `b + 1`. The masses sum to one whenever the total is nonzero (`sum_siteMass`); a zero
+total makes every mass zero. No sign of the class lengths is assumed or proved here. -/
 def siteMass (η : ℝ → ℝ) (n : ℕ) (b : Fin (n - 1)) : ℝ :=
   classLength η n (b.val + 1) / totalLength η n
 
-/-- Discrete measure of the derived frequency at one segregating site. For admissible `η`
-and `n ≥ 2` the lengths are positive and it is a probability measure. Outside that domain
-the real integral and division are totalized; no probability interpretation is asserted. -/
+/-- The discrete measure `∑_b ofReal (q_b) • δ_b` on `Fin (n - 1)`, with
+`q_b = siteMass η n b`; `ENNReal.ofReal` sends a negative mass to zero. It is a probability
+measure when `n ≥ 2` and every class length is positive (`isProbabilityMeasure_siteLaw_of_pos`). -/
 def siteLaw (η : ℝ → ℝ) (n : ℕ) : Measure (Fin (n - 1)) :=
   ∑ b, ENNReal.ofReal (siteMass η n b) • Measure.dirac b
 
@@ -80,8 +66,8 @@ theorem siteLaw_singleton (η : ℝ → ℝ) (n : ℕ) (b : Fin (n - 1)) :
   classical
   simp [siteLaw, Measure.dirac_apply', Set.indicator_apply]
 
-/-- Positive class lengths give a probability law (in particular, no clipping of negative
-masses and no mass at either monomorphic endpoint). -/
+/-- For `n ≥ 2`, if every class length `classLength η n (b + 1)` is positive, then
+`siteLaw η n` is a probability measure: no negative mass is clipped. -/
 theorem isProbabilityMeasure_siteLaw_of_pos {η : ℝ → ℝ} {n : ℕ} (hn : 2 ≤ n)
     (hc : ∀ b : Fin (n - 1), 0 < classLength η n (b.val + 1)) :
     IsProbabilityMeasure (siteLaw η n) := by
@@ -92,7 +78,8 @@ theorem isProbabilityMeasure_siteLaw_of_pos {η : ℝ → ℝ} {n : ℕ} (hn : 2
   simpa [siteLaw, ← ENNReal.ofReal_sum_of_nonneg (fun i _ => hq i)] using
     congrArg ENNReal.ofReal (sum_siteMass ht.ne')
 
-/-- In a two-leaf tree both branches subtend one leaf and persist to the first coalescence. -/
+/-- `classLength η 2 1 = 2 * firstCoalMean η 2`: in a two-leaf tree both branches subtend one
+leaf and last until the first coalescence. -/
 theorem classLength_two (η : ℝ → ℝ) : classLength η 2 1 = 2 * firstCoalMean η 2 := by
   have epoch : epochMean η 2 2 = firstCoalMean η 2 := by
     rw [epochMean, firstCoalMean_eq_integral]
@@ -102,93 +89,72 @@ theorem classLength_two (η : ℝ → ℝ) : classLength η 2 1 = 2 * firstCoalM
     ring_nf
   norm_num [classLength, variableSFS, sfsKernel, epoch, Nat.choose]
 
-/-- With a finite mean pair waiting time the two-lineage survival integral is strictly
-positive. This rules out the zero value of an undefined real integral. -/
+/-- `0 < firstCoalMean η 2` for an admissible `η`: integrable pair survival makes the
+two-lineage survival integral strictly positive, not the zero value of an undefined integral. -/
 theorem firstCoalMean_two_pos {η : ℝ → ℝ} (h : Admissible η) : 0 < firstCoalMean η 2 := by
   rw [firstCoalMean_eq_integral]
   norm_num [Nat.choose]
   exact (integral_pos_iff_support_of_nonneg (fun t => (Real.exp_pos (-cumRate η t)).le)
     h.pairSurvival).2 (by simp [Function.support, Real.exp_ne_zero])
 
-/-- With two sampled leaves the sole segregating frequency has mass one, not twice the
-expected waiting time. -/
+/-- `siteMass η 2 b = 1` for an admissible `η`: with two sampled leaves the sole segregating
+class has mass one, not twice the mean pair waiting time. -/
 theorem siteMass_two {η : ℝ → ℝ} (h : Admissible η) (b : Fin (2 - 1)) : siteMass η 2 b = 1 := by
   have hpos := firstCoalMean_two_pos h
   simp [siteMass, totalLength, classLength_two, hpos.ne']
 
-/-- The coefficient `W[n,b,m]` of the `m`-lineage survival integral in the expected class
-length. The left and right eigenvectors of the block-counting generator expand its transition
-kernel in exponentials; the Griffiths–Tavaré kernel weights its `k`-lineage state. The input
-`m` is used for `2 ≤ m ≤ n`. Individual coefficients need not be nonnegative. -/
-def classWeight (n b : ℕ) (m : Fin (n + 1)) : ℝ :=
-  ∑ k : Fin (n + 1), if 2 ≤ k.val then sfsKernel n b k *
-    (blockCountingRightEigen n (Fin.last n) m * blockCountingLeftEigen n m k) else 0
-
-/-- Total tree-length coefficient `V[n,m]`, the sum of `W[n,b,m]` over segregating classes. -/
+/-- The total-length coefficient `V[n,m] = ∑_{b=1}^{n-1} classWeight n b m`, the sum of the
+first-wait coefficients `W[n,b,m]` over the segregating classes. -/
 def treeWeight (n : ℕ) (m : Fin (n + 1)) : ℝ := ∑ b : Fin (n - 1), classWeight n (b.val + 1) m
 
-/-- The source's inner product with a vector indexed by first-coalescence sample sizes
-`2,…,n`. Lower indices of both inputs are ignored. -/
+/-- The inner product `∑_{m=2}^{n} c m * w m` over the first-wait states `m = 2,…,n`; the
+entries of both inputs below index two are ignored. -/
 def pairSum (n : ℕ) (c : ℕ → ℝ) (w : Fin (n + 1) → ℝ) : ℝ :=
   ∑ m : Fin (n + 1), if 2 ≤ m.val then c m * w m else 0
 
-/-- Directed one-segregating-site divergence in nats, from `η` to `ζ`, without mapping an
-infinite divergence to zero. -/
+/-- The Kullback–Leibler divergence `klDiv (siteLaw η n) (siteLaw ζ n)` in nats, from the law
+of `η` to that of `ζ`, as an extended real, so that an infinite divergence stays infinite. -/
 def siteDivergence (η ζ : ℝ → ℝ) (n : ℕ) : EReal :=
   (InformationTheory.klDiv (siteLaw η n) (siteLaw ζ n)).toEReal
 
-/-- Relative change in expected total tree length in the first-wait basis of equation (6).
-The reference length in the denominator belongs to the first argument. -/
+/-- The right side of equation (6),
+`pairSum n (fun m => firstCoalMean ζ m - firstCoalMean η m) (treeWeight n) / totalLength η n`:
+the first-wait change `⟨c^ζ − c^η, Vₙ⟩` over the first history's total `Lₙ(η)`. A zero
+denominator gives zero. -/
 def relativeFirstWaitLength (η ζ : ℝ → ℝ) (n : ℕ) : ℝ :=
   pairSum n (fun m => firstCoalMean ζ m - firstCoalMean η m) (treeWeight n) / totalLength η n
-
-/-- A nonempty finite piecewise-constant history satisfies the analytic assumptions of the
-one-site law: its size has a finite positive upper bound, so pair survival is bounded by an
-integrable exponential. -/
-theorem piecewise_admissible {K : ℕ} (p : PiecewiseHistory K) (hK : 0 < K) :
-    Admissible p.sizeFn := by
-  refine ⟨fun _ ht => p.sizeFn_pos hK ht, ?_, ?_⟩
-  · intro t ht
-    obtain ⟨j, hj, hs, hs'⟩ := p.exists_piece hK ht
-    exact (p.cumRate_piece j hj t hs (fun hj' => (hs' hj').le)).1
-  · obtain ⟨_, B, _, hb⟩ := p.exists_le_sizeFn_le hK
-    have hB := (p.sizeFn_pos hK (le_refl 0)).trans_le (hb 0 le_rfl).2
-    have floor (t : ℝ) (ht : 0 ≤ t) : t * B⁻¹ ≤ cumRate p.sizeFn t := by
-      obtain ⟨j, hj, hs, hs'⟩ := p.exists_piece hK ht
-      have int := (p.cumRate_piece j hj t hs (fun hj' => (hs' hj').le)).1
-      have h := intervalIntegral.integral_mono_on ht
-        (f := fun _ : ℝ => B⁻¹) intervalIntegrable_const int
-        (fun s hst => inv_anti₀ (p.sizeFn_pos hK hst.1) (hb s hst.1).2)
-      simpa [cumRate] using h
-    have mono : Monotone (fun t : ℝ => cumRate p.sizeFn (max t 0)) :=
-      fun _ _ h => (p.cumRate_strictMonoOn hK).monotoneOn (le_max_right _ _)
-        (le_max_right _ _) (max_le_max_right 0 h)
-    have meas := (Real.measurable_exp.comp mono.measurable.neg).aestronglyMeasurable
-      (μ := volume.restrict (Set.Ioi 0))
-    refine (exp_neg_integrableOn_Ioi 0 (inv_pos.mpr hB)).mono' (meas.congr ?_) ?_
-    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-      simp [max_eq_left (le_of_lt ht)]
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    apply Real.exp_le_exp.mpr
-    linarith [floor t (le_of_lt ht), mul_comm t B⁻¹]
 
 /-- The common grid and sizes for Terhorst and Song's family `F_{I,J}`. There are `I`
 recent epochs and `J` older epochs, numbered starting at zero. Only starts below `I+J`
 and recent sizes below `I` are used. The final epoch is infinite. -/
 structure BottleneckFamily (I J : ℕ) where
+  /-- `0 < I`: there is a recent epoch, so the bottleneck index `I - 1` exists. -/
   recent_pos : 0 < I
+  /-- `0 < J`: there is an older epoch, hence at least one binary jump choice. -/
   older_pos : 0 < J
+  /-- The shared left endpoints in physical time; only `start j` for `j < I + J` is used. -/
   start : ℕ → ℝ
+  /-- `start 0 = 0`: the first epoch begins at the present. -/
   start_zero : start 0 = 0
+  /-- `start j < start (j + 1)` whenever `j + 1 < I + J`; the last epoch has no right end. -/
   start_lt : ∀ j, j + 1 < I + J → start j < start (j + 1)
+  /-- The shared sizes of the recent epochs; only `recentSize j` for `j < I` is used. -/
   recentSize : ℕ → ℝ
+  /-- `0 < recentSize j` for every `j < I`. -/
   size_pos : ∀ j < I, 0 < recentSize j
+  /-- `recentSize (I - 1) ≤ recentSize j` for every `j < I`: the bottleneck size `ε` is the
+  smallest recent size. -/
   smallest : ∀ j < I, recentSize (I - 1) ≤ recentSize j
+  /-- The older baseline size `h`; epoch `I` has size `h` or `h + δ`. -/
   height : ℝ
+  /-- `recentSize (I - 1) < height`: the baseline older size exceeds the bottleneck size. -/
   above : recentSize (I - 1) < height
+  /-- The jump size `δ`: a true bit adds `δ` to the size of its older epoch and of every
+  later one. -/
   delta : ℝ
+  /-- `0 < delta`. -/
   delta_pos : 0 < delta
+
 namespace BottleneckFamily
 
 variable {I J : ℕ}
@@ -200,19 +166,20 @@ def EquallySpaced (F : BottleneckFamily I J) : Prop :=
   ∃ spacing : ℝ, 0 < spacing ∧
     ∀ j, I ≤ j → j + 1 < I + J → F.start (j + 1) - F.start j = spacing
 
-/-- Bottleneck size (the last of the common recent sizes). -/
+/-- The bottleneck size `ε = recentSize (I - 1)`, the size of the last recent epoch. -/
 def epsilon (F : BottleneckFamily I J) : ℝ := F.recentSize (I - 1)
 
-/-- Duration in physical time, not the time elapsed on the coalescent clock. -/
+/-- The bottleneck duration `τ_B = start I - start (I - 1)` in physical time, not the time
+elapsed on the coalescent clock. -/
 def duration (F : BottleneckFamily I J) : ℝ := F.start I - F.start (I - 1)
 
-/-- Number of upward jumps, including the decision at the first post-bottleneck epoch,
-through the zero-based older epoch `r`. -/
+/-- The number `∑_{j ≤ r, j < J} (bits j).toNat` of upward jumps through the zero-based older
+epoch `r`, including the choice at the first post-bottleneck epoch. -/
 def jumpsThrough (bits : Fin J → Bool) (r : ℕ) : ℕ :=
   ∑ j ∈ range (r + 1), if hj : j < J then (bits ⟨j, hj⟩).toNat else 0
 
-/-- The member of the family indexed by `J` binary choices. From `start I` onwards the
-size is `height` plus `delta` times the cumulative number of increases. The inherited
+/-- The member of the family indexed by `J` binary choices: epoch `j` has size `recentSize j`
+for `j < I` and `height + jumpsThrough bits (j - I) * delta` for `j ≥ I`. The inherited
 `PiecewiseHistory.sizeFn` uses left-closed intervals, with no finite end for the last. -/
 def history (F : BottleneckFamily I J) (bits : Fin J → Bool) : PiecewiseHistory (I + J) where
   size j := if j < I then F.recentSize j else F.height + jumpsThrough bits (j - I) * F.delta
@@ -228,7 +195,7 @@ def history (F : BottleneckFamily I J) (bits : Fin J → Bool) : PiecewiseHistor
 
 /-- On the coalescent clock the common bottleneck contributes exactly `duration / epsilon`
 to the cumulative rate, regardless of any older jumps. -/
-theorem bottleneckClock (F : BottleneckFamily I J) (bits : Fin J → Bool) :
+theorem cumRate_start_eq_add_duration_div (F : BottleneckFamily I J) (bits : Fin J → Bool) :
     cumRate (F.history bits).sizeFn (F.start I) =
       cumRate (F.history bits).sizeFn (F.start (I - 1)) + F.duration / F.epsilon := by
   have hI := F.recent_pos
@@ -247,7 +214,7 @@ theorem survival_ratio (F : BottleneckFamily I J) (bits : Fin J → Bool) (m : �
     Real.exp (-(m.choose 2 : ℝ) * cumRate (F.history bits).sizeFn (F.start I)) /
       Real.exp (-(m.choose 2 : ℝ) * cumRate (F.history bits).sizeFn (F.start (I - 1))) =
       Real.exp (-(m.choose 2 : ℝ) * F.duration / F.epsilon) := by
-  rw [← Real.exp_sub, F.bottleneckClock]
+  rw [← Real.exp_sub, F.cumRate_start_eq_add_duration_div]
   congr 1
   ring
 
@@ -341,7 +308,7 @@ theorem abs_firstCoalMean_sub_le (F : BottleneckFamily I J) (x y : Fin J → Boo
         (p.start_mono hj hk)
     have hR : F.duration / F.epsilon ≤ cumRate p.sizeFn (F.start j) := by
       apply le_trans _ hcomp
-      rw [show cumRate p.sizeFn (F.start I) = _ from F.bottleneckClock b]
+      rw [show cumRate p.sizeFn (F.start I) = _ from F.cumRate_start_eq_add_duration_div b]
       exact le_add_of_nonneg_left h0
     apply Real.exp_le_exp.mpr
     rw [mul_div_assoc]
