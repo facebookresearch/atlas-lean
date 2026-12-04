@@ -10,3 +10,4 @@ tangent spaces of manifolds, and vector bundles.
 - [Tangent bundle of a module satisfying the vector form](tangent-bundle-of-a-module.md)
 - [Tangent spaces of an n-dimensional manifold are n-dimensional vector spaces](tangent-spaces-of-manifolds.md)
 - [Vector bundles](vector-bundle.md)
+- [Tangent subtraction by affine combinations](tangent-subtraction-by-affine-combinations.md)
