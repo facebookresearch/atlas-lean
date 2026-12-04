@@ -11,6 +11,7 @@ module
 public import Domains.Economics.Preference.OutcomeChoice
 import Mathlib.Tactic.NormNum.Basic
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
@@ -269,6 +270,27 @@ example : claimGame.payoff 0 ![0, 0] = 4 ∧
     norm_num
   · change util 0 (claimOutcome (update ![0, 0] 1 1)) = 3
     simp [util_apply, claimOutcome, val]
+
+/-- A real two-by-two payoff table separates as a row term plus a column term if and only if
+its cross-difference vanishes. No symmetry or monotonicity is assumed. -/
+theorem separable_iff_cross_difference (U : Fin 2 → Fin 2 → ℝ) :
+    (∃ f g : Fin 2 → ℝ, ∀ i j, U i j = f i + g j) ↔
+      U 1 1 - U 1 0 - U 0 1 + U 0 0 = 0 := by
+  constructor
+  · rintro ⟨f, g, h⟩
+    simp only [h]
+    ring
+  · intro h
+    refine ⟨fun i => U i 0, fun j => U 0 j - U 0 0, ?_⟩
+    intro i j
+    fin_cases i <;> fin_cases j <;> dsimp <;> linarith
+
+/-- The two payoffs of the claim game have cross-differences `4` and `-3`, respectively. -/
+theorem claim_payoff_cross_differences :
+    let U := fun (i a b : Fin 2) => claimGame.payoff i ![a, b]
+    U 0 1 1 - U 0 1 0 - U 0 0 1 + U 0 0 0 = 4 ∧
+      U 1 1 1 - U 1 1 0 - U 1 0 1 + U 1 0 0 = -3 := by
+  norm_num [claimGame, MathlibExt.Economics.Preference.ofOutcome, util_apply, claimOutcome, val]
 
 -- The additive aggregate of claimed-good values changes by the one coordinate difference.
 example : ∑ j, val j (update (![0, 0] : Fin 2 → Fin 2) 0 1 j) = 3 := by
