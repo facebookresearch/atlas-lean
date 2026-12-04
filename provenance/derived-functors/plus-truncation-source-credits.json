@@ -50,7 +50,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
-      "published_sha256": "2365e51f043502ff4e89358b1a483eeb7ad11db117eebf5b9371253fd5693451",
+      "published_sha256": "fa5ff4934a71dcf8b62df6d7553c30d2a64079ee66229a0b0510bfead2c6ec6f",
       "classification": "public singleton interface with adapted degree-zero exactness argument and shared named helper constructors",
       "has_imported_legacy_origin_row": false
     },

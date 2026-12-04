@@ -105,7 +105,6 @@ theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteL
     dsimp only [η, rightDerivedFunctorPlusSingleUnit, RightDerivedFunctorPlusSingle.singleUnit,
       NatTrans.comp_app,
       whiskerLeft_app, whiskerRight_app]
-    rfl
   haveI : IsIso (a ≫ m ≫ b) := hfac ▸ hη
   haveI : IsIso (m ≫ b) := IsIso.of_isIso_comp_left a (m ≫ b)
   exact IsIso.of_isIso_comp_right m b
