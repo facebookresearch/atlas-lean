@@ -26,7 +26,9 @@ Four objects summarize `T ≥ 1` recorded rounds of a finite game with players `
   drawn from a law `μ t`, for instance the product `CorrelatedEquilibrium.productDist (σ t)` of
   the players' mixed strategies in that round;
 * the *product of the averages* `productDist (marginal ν)` of either law `ν` above, which treats
-  the players' frequencies over the recorded rounds as independent;
+  the players' actions as independent: its factors are the observed action frequencies when `ν`
+  is the joint frequency, and the average action probabilities when `ν` is the average of the
+  mixed plays;
 * the *last action* `play (T - 1)`.
 
 All four are finite-horizon objects; nothing here concerns limits. The joint frequency is the
@@ -178,11 +180,12 @@ theorem productDist_single (s₀ : ∀ i, S i) :
 
 /-! ### The alternating diagonal record -/
 
-/-- Two players with two actions observe `(0, 0)` and then `(1, 1)`. -/
+/-- The two-round record of two players with two actions: `(0, 0)` and then `(1, 1)`. -/
 def diagonalPlay : Fin 2 → (Fin 2 → Fin 2) :=
   ![![0, 0], ![1, 1]]
 
-/-- Each player plays each action in half the rounds. -/
+/-- In the two-round record `(0, 0), (1, 1)`, each player plays each action in exactly half the
+rounds. -/
 theorem marginal_diagonal (i a : Fin 2) :
     marginal (empirical diagonalPlay) i a = 1 / 2 := by
   rw [marginal_empirical]
@@ -191,22 +194,24 @@ theorem marginal_diagonal (i a : Fin 2) :
   rw [this]
   norm_num
 
-/-- The joint frequency of the diagonal record gives every off-diagonal profile mass `0`. -/
+/-- In the two-round record `(0, 0), (1, 1)`, the joint frequency gives both off-diagonal
+profiles `(0, 1)` and `(1, 0)` mass `0`. -/
 theorem diagonal_empirical_offDiag :
     empirical diagonalPlay ![0, 1] = 0 ∧ empirical diagonalPlay ![1, 0] = 0 := by
   have h1 : (#{t | diagonalPlay t = ![0, 1]}) = 0 := by decide
   have h2 : (#{t | diagonalPlay t = ![1, 0]}) = 0 := by decide
   simp [empirical, h1, h2]
 
-/-- The product of the marginals of the diagonal record gives every off-diagonal profile
-mass `1 / 4`. -/
+/-- In the two-round record `(0, 0), (1, 1)`, the product of the marginals of the joint frequency
+gives both off-diagonal profiles `(0, 1)` and `(1, 0)` mass `1 / 4`. -/
 theorem diagonal_product_offDiag :
     productDist (marginal (empirical diagonalPlay)) ![0, 1] = 1 / 4 ∧
       productDist (marginal (empirical diagonalPlay)) ![1, 0] = 1 / 4 := by
   simp only [productDist, Fin.prod_univ_two, marginal_diagonal]
   norm_num
 
-/-- **A realized joint law need not be the product of its marginals.** -/
+/-- **A realized joint law need not be the product of its marginals.** The joint frequency of the
+two-round record `(0, 0), (1, 1)` differs from the product of its marginals. -/
 theorem diagonal_empirical_ne_product :
     empirical diagonalPlay ≠ productDist (marginal (empirical diagonalPlay)) := by
   intro h
