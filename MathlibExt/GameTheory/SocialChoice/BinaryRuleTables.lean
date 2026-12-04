@@ -261,7 +261,7 @@ def checkMonotone (t : Table) : Bool :=
   (List.finRange 8).all fun r => (List.finRange 3).all fun i =>
     t (profileCode (Function.update (profileOfCode r) i (t r))) == t r
 
-/-- All three checks. -/
+/-- Returns `true` exactly for tables whose rule is anonymous, neutral, and one-vote monotone. -/
 def check (t : Table) : Bool := checkAnonymous t && checkNeutral t && checkMonotone t
 
 theorem checkAnonymous_iff (t : Table) :
