@@ -25,14 +25,44 @@ import audit_compiled_modules as full
 POLICY = ('scripts/audit_compiled_modules.py', 'scripts/check_axioms.lean', 'scripts/audit_rebuilt_modules.py')
 # Generous on purpose: any `import X` in a source, comments included, counts.
 IMPORT = re.compile(r"\bimport\s+(?:all\s+)?([\w.'«»!?]+)")
-COMMENT = re.compile(r'/-(?:(?!/-|-/).)*-/|--[^\n]*', re.S)
 
 
 def uncommented(text: str) -> str:
-    """The text with Lean comments, nested block comments included, replaced by spaces."""
-    while (stripped := COMMENT.sub(' ', text)) != text:
-        text = stripped
-    return text
+    """The text with Lean comments replaced by spaces, read as Lean's lexer reads them.
+
+    Block comments nest, and inside one only `/-` and `-/` count: a `--` there starts no line
+    comment. Outside a block, `--` comments out the rest of its line, block delimiters included.
+    A block comment becomes its line breaks, or one space if it has none; a line comment becomes
+    one space before the line break that ends it. An unterminated block comment is kept as it is.
+    """
+    kept: list[str] = []
+    depth = start = position = 0
+    while position < len(text):
+        pair = text[position:position + 2]
+        if depth:
+            if pair == '-/':
+                depth -= 1
+                position += 2
+                if not depth:
+                    kept.append('\n' * text.count('\n', start, position) or ' ')
+            elif pair == '/-':
+                depth += 1
+                position += 2
+            else:
+                position += 1
+        elif pair == '/-':
+            depth, start = 1, position
+            position += 2
+        elif pair == '--':
+            end = text.find('\n', position)
+            position = len(text) if end < 0 else end
+            kept.append(' ')
+        else:
+            kept.append(text[position])
+            position += 1
+    if depth:
+        kept.append(text[start:])
+    return ''.join(kept)
 
 
 def olean(root: Path, module: str) -> list[int] | None:
