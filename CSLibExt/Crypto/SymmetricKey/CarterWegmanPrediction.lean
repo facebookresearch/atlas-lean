@@ -15,11 +15,12 @@ public import CSLibExt.Crypto.SymmetricKey.CarterWegmanPolynomial
 /-!
 # One revealed polynomial-hash digest predicts another
 
-Boneh and Shoup's polynomial hash `H_xpoly` is difference unpredictable, but one revealed
-digest predicts another (Exercise 7.29 of *A Graduate Course in Applied Cryptography*,
-version 0.6): the empty message hashes to the key itself, and the one-block message `(0)`
-hashes to its square. So `H_xpoly` without a pad is not pairwise unpredictable, which is
-why Carter–Wegman MACs add the pad of equation (7.33).
+Over a finite field `F`, on messages of length at most `ℓ`, Boneh and Shoup's polynomial
+hash `H_xpoly` is an `(ℓ + 1) / |F|`-DUF, but one revealed digest predicts another
+(Exercise 7.29 of *A Graduate Course in Applied Cryptography*, version 0.6): the empty
+message hashes to the key itself, and the one-block message `(0)` hashes to its square.
+So `H_xpoly` without a pad is not pairwise unpredictable, which is why Carter–Wegman MACs
+add the pad of equation (7.33).
 -/
 
 namespace Cslib.Crypto.CarterWegman
