@@ -157,7 +157,8 @@ theorem thetaStep_x1 : D3.thetaStep x1 = ![1 / 5, 5 / 12, 23 / 60] := by
   rw [ReassignmentData.thetaStep, sum_y]
   fin_cases j <;> simp [ReassignmentData.y, D3, x1, Fin.sum_univ_three] <;> norm_num
 
-/-- With the pseudo-counts swapped the proportion update would be `(4/5 + 0)/4`; it is not. -/
+/-- Using the reassignment-weight update in place of the proportion update would give
+`(4/5 + 0)/4 = 1/5`; it is not. -/
 example : D3.piStep x1 0 ≠ 1 / 5 := by
   rw [piStep_x1]
   norm_num
