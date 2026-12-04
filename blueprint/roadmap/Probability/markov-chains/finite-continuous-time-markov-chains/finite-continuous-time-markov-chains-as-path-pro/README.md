@@ -58,7 +58,8 @@
 
 - [Invariant laws and positive recurrence for countable continuous-time chains](positive-recurrence-and-invariance-for-countable-ctmcs.md)
 - [Total-variation convergence to equilibrium for countable continuous-time chains](total-variation-convergence-for-countable-ctmcs.md)
-- [Finite interacting particle systems: existence, graphical construction and voter duality](finite-interacting-particle-systems-graphical-co.md)
+- [Poisson construction of finite interacting particle systems](poisson-construction-of-finite-interacting-particle-systems.md)
+- [Finite voter-model duality with coalescing random walks](finite-voter-model-and-coalescing-random-walks.md)
 - [Minimal continuous-time Markov chain on a countable state space](minimal-ctmc-on-a-countable-state-space.md)
 - [Non-explosion criteria and Kolmogorov equations on a countable state space](non-explosion-criteria-and-kolmogorov-equations.md)
 - [Generator of the pruned lookdown ancestral selection graph line count](pruned-lookdown-asg-line-counting-generator-froz.md)
