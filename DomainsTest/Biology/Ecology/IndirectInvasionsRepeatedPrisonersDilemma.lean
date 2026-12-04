@@ -22,7 +22,9 @@ import Mathlib.Tactic.NormNum
   `indirect_invasions_repeated_prisoners_dilemma` hold: tit-for-tat is not robust against
   indirect invasions, and there are infinitely many neutrally stable strategies;
 * the delayed grim strategies are pure and have the levels of cooperation `δ ^ k`; with `k = 0`
-  this is grim trigger, which cooperates in every round against itself. -/
+  this is grim trigger, which cooperates in every round against itself;
+* with `T, R, P, S = 5, 3, 1, 0` and `δ = 3 / 4`, tit-for-tat is a Nash equilibrium, while with
+  `T, R, P, S = 10, 3, 1, 0`, where `T + S > 2 R`, it is not. -/
 
 namespace DomainsTest.Biology.Ecology.IndirectInvasionsRepeatedPrisonersDilemma
 
@@ -31,20 +33,6 @@ open Domains.Biology.Ecology.IteratedGamePureStrategy
 open Domains.Biology.Ecology.IndirectInvasionsRepeatedPrisonersDilemma
 open MathlibExt.GameTheory MathlibExt.GameTheory.EvolutionaryGame
 
-/-- Tit-for-tat, as the memory-one strategy `(1, 0, 1, 0; 1)`: cooperate in round `0`, then
-cooperate exactly when the co-player cooperated in the previous round. -/
-noncomputable def tft : Strategy :=
-  memoryOne ![1, 0, 1, 0] 1
-
-theorem isPure_tft : IsPure tft := by
-  intro t h
-  cases t with
-  | zero => exact Or.inr rfl
-  | succ t =>
-    simp only [tft, memoryOne_coop_succ]
-    generalize h (Fin.last t) = o
-    fin_cases o <;> simp
-
 /-- Tit-for-tat as a pure strategy. -/
 noncomputable def tftPure : PureStrategy :=
   ⟨tft, isPure_tft⟩
@@ -52,17 +40,6 @@ noncomputable def tftPure : PureStrategy :=
 /-- Always-cooperate as a pure strategy. -/
 noncomputable def allCPure : PureStrategy :=
   ⟨allC, isPure_ofAction _⟩
-
-theorem tft_coop_zeros (t : ℕ) : tft.coop t (fun _ => 0) = 1 := by
-  cases t with
-  | zero => rfl
-  | succ t => simp [tft, memoryOne_coop_succ]
-
-theorem play_tft_self : play tft tft = fun _ => 0 :=
-  play_eq_of_forall fun t => outcome_eq_zero (tft_coop_zeros t) (by
-    rw [show (Equiv.swap (1 : Fin 4) 2 ∘ fun _ : Fin t => (0 : Fin 4)) = fun _ => 0 from
-      swap_comp_eq_self fun _ => Or.inl rfl]
-    exact tft_coop_zeros t)
 
 /- Tit-for-tat earns `R` against itself. -/
 example {R S T P δ : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) : payoff R S T P δ tftPure tftPure = R := by
@@ -77,7 +54,7 @@ a neutral mutant of tit-for-tat, for every `δ`. -/
 theorem neutral_tft_allC {R S T P : ℝ} (δ : ℝ) :
     IsNeutralMutant (payoff R S T P δ) tftPure allCPure := by
   refine isNeutralMutant_of_agree (fun t => ?_) δ
-  simp only [allCPure, tftPure, play_tft_self, allC_coop, tft_coop_zeros]
+  simp only [allCPure, tftPure, play_tft_self, allC_coop, tft_coop_const_zero]
 
 example {R S T P : ℝ} (δ : ℝ) : ¬ IsEvolutionarilyStable (payoff R S T P δ) tftPure :=
   not_isEvolutionarilyStable_of_isNeutralMutant (neutral_tft_allC δ) fun h => by
@@ -105,5 +82,13 @@ example : discountedDist (delayedGrim 2) (delayedGrim 2) (1 / 2) 0 = 1 / 4 := by
 example : IsNeutrallyStable (payoff 3 0 5 1 (3 / 4)) ⟨delayedGrim 3, isPure_ofAction _⟩ :=
   isNeutrallyStable_delayedGrim (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) 3
+
+example : (symmetricGame (payoff 3 0 5 1 (3 / 4))).IsNash fun _ => tftPure :=
+  (tit_for_tat_indirect_invasion (by norm_num) (by norm_num) (by norm_num)).2.2.2.1 (3 / 4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+example : ¬ (symmetricGame (payoff 3 0 10 1 (3 / 4))).IsNash fun _ => tftPure :=
+  (tit_for_tat_indirect_invasion (by norm_num) (by norm_num) (by norm_num)).2.2.2.2.2
+    (by norm_num) (3 / 4) (by norm_num) (by norm_num)
 
 end DomainsTest.Biology.Ecology.IndirectInvasionsRepeatedPrisonersDilemma
