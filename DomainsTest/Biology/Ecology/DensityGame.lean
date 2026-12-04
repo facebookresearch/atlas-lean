@@ -19,17 +19,18 @@ import Mathlib.Tactic.NormNum
 * The two-strategy coordination game `A = [[3, 1], [2, 4]]` with growth rates `r = (1, 2)`:
   its non-trivial equilibria are exactly `(3, 0)`, `(0, 4)` and `(15/8, 5/8)`; the interior one
   has total abundance `5/2`, both carrying capacities equal to `5/2`, and frequencies
-  `(3/4, 1/4)`, a rest point of the replicator equation, from which the theorem recovers it.
-  Both monomorphic equilibria satisfy the stability condition (`3 > 2` and `4 > 1`); the
-  Jacobian matrices are `[[-1, -5/3], [0, -1]]` at `(3, 0)` and `[[-3, 0], [-3, -2]]` at
-  `(0, 4)`. The origin is unstable.
+  `(3/4, 1/4)`, a rest point of the replicator equation, from which the theorem recovers it; it
+  is also an equilibrium for the growth rates `(5, 1/2)`. Both monomorphic equilibria satisfy
+  the stability condition (`3 > 2` and `4 > 1`) and are Lyapunov stable; the Jacobian matrices
+  are `[[-1, -5/3], [0, -1]]` at `(3, 0)` and `[[-3, 0], [-3, -2]]` at `(0, 4)`. The origin is
+  unstable.
 * `A = [[1, 3], [2, 4]]`, `r = (1, 2)`: `E_0 = (1, 0)` is an equilibrium, but `a_00 = 1 < 2 =
   a_10`, and the Jacobian matrix `[[-1, 1], [0, 1]]` at `E_0` has the eigenvalue `1 > 0`, so it
   is not Hurwitz.
 * The three-strategy coordination game `A = [[4, 1, 1], [1, 4, 1], [1, 1, 4]]`, `r = (1, 2, 3)`:
   `(2/3, 2/3, 2/3)` is an equilibrium with total abundance `2` and frequencies
-  `(1/3, 1/3, 1/3)`, a rest point of the replicator equation; `E_0 = (4, 0, 0)` is
-  asymptotically stable, and the Jacobian matrix there is
+  `(1/3, 1/3, 1/3)`, a rest point of the replicator equation; `E_0 = (4, 0, 0)` is locally
+  exponentially stable, and the Jacobian matrix there is
   `[[-1, -7/4, -7/4], [0, -6, 0], [0, 0, -9]]`.
 -/
 
@@ -135,6 +136,16 @@ example : IsRestPoint (fun z => A₂ *ᵥ z) ![3 / 4, 1 / 4] := by
   intro i
   fin_cases i <;> norm_num [meanFitness, Fin.sum_univ_two, (A₂_mulVec _).1, (A₂_mulVec _).2]
 
+-- The equilibria do not depend on the growth rates: `(15/8, 5/8)` is also an equilibrium for the
+-- growth rates `(5, 1/2)`.
+example : field ![5, 1 / 2] A₂ ![15 / 8, 5 / 8] = 0 := by
+  have hstar : field r₂ A₂ ![15 / 8, 5 / 8] = 0 := by
+    funext i
+    rw [field_apply, totalAbundance_two]
+    fin_cases i <;> norm_num [(A₂_mulVec _).1, (A₂_mulVec _).2]
+  refine ((equilibria_and_stability hr₂ hA₂).1.2.2 ![5, 1 / 2] (fun i => ?_) _).2 hstar
+  fin_cases i <;> norm_num
+
 -- The theorem recovers the equilibrium from its frequencies: the only non-trivial equilibrium
 -- with frequencies `(3/4, 1/4)` is `(15/8, 5/8)`.
 example (x : Fin 2 → ℝ) (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) (hF : field r₂ A₂ x = 0)
@@ -153,7 +164,8 @@ example (x : Fin 2 → ℝ) (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) (hF : field 
   · have := congrFun h 0
     norm_num at this
 
--- Both monomorphic equilibria satisfy the stability condition, so both are asymptotically stable.
+-- Both monomorphic equilibria satisfy the stability condition (`3 > 2` and `4 > 1`), so both are
+-- Lyapunov stable.
 example : IsLyapunovStable (field r₂ A₂) ![3, 0] ∧ IsLyapunovStable (field r₂ A₂) ![0, 4] := by
   have h := (equilibria_and_stability hr₂ hA₂).2.1
   have h0 := (h 0 fun j => by fin_cases j <;> norm_num [A₂]).2.2.2.1
@@ -254,7 +266,8 @@ example : frequency (![2 / 3, 2 / 3, 2 / 3] : Fin 3 → ℝ) = ![1 / 3, 1 / 3, 1
   · intro i
     fin_cases i <;> norm_num [meanFitness, A₃, mulVec, dotProduct, Fin.sum_univ_three]
 
--- `E_0 = (4, 0, 0)` is asymptotically stable (`4 > 1`), even locally exponentially stable.
+-- `E_0 = (4, 0, 0)` satisfies the stability condition (`4 > 1`), so it is locally exponentially
+-- stable.
 example : IsLocallyExponentiallyStable (field r₃ A₃) ![4, 0, 0] := by
   have h := ((equilibria_and_stability hr₃ hA₃).2.1 0
     fun j => by fin_cases j <;> norm_num [A₃]).2.2.2.2.2
