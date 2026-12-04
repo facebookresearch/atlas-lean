@@ -11,6 +11,7 @@ module
 public import CSLibExt.Computability.Languages.ContextFree.Parikh
 public import Cslib.Computability.Automata.NA.Basic
 public import CSLibExt.Computability.CookLevin
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Parikh automata over infinite words
@@ -22,10 +23,13 @@ same positions or separately. The empty prefix has zero vector and the initial
 state. The definitions specify languages; they do not decide acceptance.
 
 Source: Guha, Jecker, Lehtinen and Zimmermann, *Parikh Automata over Infinite
-Words*, FSTTCS 2022, §§2–3, <https://doi.org/10.4230/LIPIcs.FSTTCS.2022.40>.
+Words*, FSTTCS 2022, §§2–3 for the models and §6 for binary encodings of
+vectors, <https://doi.org/10.4230/LIPIcs.FSTTCS.2022.40>.
 -/
 
 @[expose] public section
+
+open scoped BigOperators
 
 namespace Cslib.Automata.ParikhOmega
 
@@ -84,6 +88,8 @@ structure Automaton (q a d : Nat) where
   weights_cover : ∀ e ∈ edges, e.2.1.2 ∈ weights
   /-- The finite list of linear pieces of the constraint. -/
   pieces : List (LinearPiece (d + 1))
+  /-- The constraint on accumulated vectors is semilinear. -/
+  semilinear : Language.IsSemilinear (constraint pieces) := constraint_isSemilinear pieces
 
 /-- The transition system over letter–increment pairs with its initial and accepting states. -/
 def Automaton.toFinAcc (A : Automaton q a d) :
@@ -101,6 +107,13 @@ def Automaton.Deterministic (A : Automaton q a d) : Prop :=
 def prefixSum (vs : Nat → Counts d) : Nat → Counts d
   | 0 => 0
   | n + 1 => prefixSum vs n + vs n
+
+/-- The prefix sum is the finite sum of the first `n` increment vectors. -/
+theorem prefixSum_eq_sum_range (vs : Nat → Counts d) (n : Nat) :
+    prefixSum vs n = ∑ i ∈ Finset.range n, vs i := by
+  induction n with
+  | zero => simp [prefixSum]
+  | succ n ih => rw [prefixSum, Finset.sum_range_succ, ih]
 
 /-- A run starts at the initial state and follows an edge for every letter and chosen increment. -/
 def Automaton.IsRun (A : Automaton q a d) (word : Nat → Fin a)

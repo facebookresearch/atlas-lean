@@ -84,31 +84,52 @@ example : ¬ twoWeights.Deterministic := by
   have hf : (1 : Nat) = 2 := congrFun he 0
   omega
 
--- One nonzero period generates exactly the even numbers in one coordinate.
+-- One nonzero even period generates six and excludes one.
 private def evenPiece : LinearPiece 1 := ⟨0, [two]⟩
 example : (fun _ => 6 : Counts 1) ∈ constraint [evenPiece] := by
   exact ⟨evenPiece, by simp, [3], rfl, rfl⟩
 
-private def empty : Automaton 0 1 0 := ⟨0, [], [], [], by decide, []⟩
+example : (fun _ => 1 : Counts 1) ∉ constraint [evenPiece] := by
+  rintro ⟨p, hp, cs, hlen, hsum⟩
+  have hp' : p = evenPiece := List.mem_singleton.mp hp
+  subst p
+  rcases cs with _ | ⟨c, cs⟩
+  · simp [evenPiece] at hlen
+  have hnil : cs = [] := by simpa [evenPiece] using hlen
+  subst cs
+  have hv := congrFun hsum 0
+  change 1 = 0 + (c • (2 : Nat) + 0) at hv
+  rw [zero_add, add_zero, nsmul_eq_mul] at hv
+  omega
+
+private def empty : Automaton 0 1 0 where
+  initial := 0
+  accepting := []
+  weights := []
+  edges := []
+  weights_cover := by decide
+  pieces := []
+
 private def b0 : List Bool := [false]
 private def b1 : List Bool := [true, true, false]
 example : empty.encode = b1 ++ b1 ++ b1 ++ b0 ++ b0 ++ b0 ++ b0 ++ b0 := by decide +kernel
 
 private def b2 : List Bool := [true, false, true, true, false]
+private def b3 : List Bool := [true, true, true, true, false]
 
--- Distinct states, letter and vector indices make each field observable.
-private def full : Automaton 1 2 0 where
+-- Three states and two letters; the edge's source index 2 differs from its letter 1.
+private def full : Automaton 2 2 0 where
   initial := 1
   accepting := [0]
   weights := [two]
-  edges := [(1, (1, two), 0)]
+  edges := [(2, (1, two), 0)]
   weights_cover := by decide
   pieces := [⟨one, [two]⟩]
 
 example : full.encode =
-    b2 ++ b2 ++ b1 ++ b1 ++ -- state count, alphabet, dimension, initial state
+    b3 ++ b2 ++ b1 ++ b1 ++ -- state count, alphabet, dimension, initial state
     b1 ++ b0 ++ b1 ++ b2 ++ -- singleton accepting and increment lists
-    b1 ++ b1 ++ b1 ++ b2 ++ b0 ++ -- one edge
+    b1 ++ b2 ++ b1 ++ b2 ++ b0 ++ -- one edge
     b1 ++ b1 ++ b1 ++ b2 := -- one linear piece with one period
   by decide +kernel
 
@@ -203,8 +224,13 @@ example : ¬ Acceptance.asyncBuchi.Holds (fun _ => False) (fun _ => True) := by
   exact h
 
 -- Determinism also asks for one target per state, letter and increment.
-private def twoTargets : Automaton 1 1 0 :=
-  ⟨0, [0], [one], [(0, (0, one), 0), (0, (0, one), 1)], by decide, []⟩
+private def twoTargets : Automaton 1 1 0 where
+  initial := 0
+  accepting := [0]
+  weights := [one]
+  edges := [(0, (0, one), 0), (0, (0, one), 1)]
+  weights_cover := by decide
+  pieces := []
 
 example : ¬ twoTargets.Deterministic := by
   intro h
