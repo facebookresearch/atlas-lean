@@ -11,6 +11,10 @@ module
 public import Domains.Biology.Epidemiology.PrematureVaccineESS
 import MathlibExt.LinearAlgebra.Matrix.HurwitzBlockTriangular
 import MathlibExt.Analysis.ODE.RectangularInvariant
+import MathlibExt.Analysis.ODE.TubeBootstrap
+import MathlibExt.Analysis.ODE.LyapunovStability
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.FDeriv.Prod
@@ -1307,6 +1311,459 @@ theorem not_isAttractor_theta_zero (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 �
   rw [hx0] at hlim
   have hge : θ₁ ≤ 0 := ge_of_tendsto hlim ((eventually_ge_atTop 0).mono fun t ht => hγθ t ht)
   linarith
+
+/-! ### The disease-free state at `ρ = 1` -/
+
+-- `η* = (b - d) / (b + d + ν_b)`, the size variable at the disease-free state of the
+-- non-vaccinating response.
+noncomputable def etaStar (P : Params) : ℝ := (P.b - P.d) / (P.b + P.d + P.νb)
+
+-- `F(0) = (0, 0, η*)`.
+theorem freeState_zero_eq : freeState (P := P) 0 = ![0, 0, etaStar P] := by
+  have h : psiEc (P := P) 0 = 0 := by simp [psiEc]
+  funext i
+  fin_cases i <;> simp [freeState, h, etaStar, rate, avail]
+
+-- For `λ, ν_b, ν_e, r ≥ 0`, `b > d ≥ 0`, `0 ≤ θ, ψ ≤ a` and `a ≤ 1/2`, the value `(b - d) / ϱ` of
+-- the size variable's equilibrium differs from `η*` by at most `2 a L (b - d) / (b + d)²`, where
+-- `L = λ + ν_b + ν_e + r`.
+private theorem abs_sub_etaStar_le (hlam : 0 ≤ P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
+    (hbd : P.d < P.b) (hνb : 0 ≤ P.νb) (hνe : 0 ≤ P.νe) {a θ ψ : ℝ} (ha2 : a ≤ 1 / 2)
+    (hθ : 0 ≤ θ) (hθa : θ ≤ a) (hψ : 0 ≤ ψ) (hψa : ψ ≤ a) :
+    |(P.b - P.d) / rate P θ ψ - etaStar P| ≤
+      (P.b - P.d) * (2 * a * (P.lam + P.νb + P.νe + P.r)) / (P.b + P.d) ^ 2 := by
+  have hbd' : 0 < P.b + P.d := by linarith
+  obtain ⟨hϱlo, -⟩ := rate_bounds (P := P) hlam hr hνb hνe hθ hψ (by linarith)
+  have hϱ0 : rate P 0 0 = P.b + P.d + P.νb := by simp [rate, avail]
+  have hϱpos : 0 < rate P θ ψ := by linarith
+  have h0pos : 0 < P.b + P.d + P.νb := by linarith
+  have hφ : 0 ≤ 1 - θ - ψ := by linarith
+  have hφ1 : 1 - θ - ψ ≤ 1 := by linarith
+  -- `|ϱ(θ, ψ) - ϱ(0, 0)| ≤ 2 a L`
+  have hdiff : |rate P θ ψ - (P.b + P.d + P.νb)| ≤ 2 * a * (P.lam + P.νb + P.νe + P.r) := by
+    have e : rate P θ ψ - (P.b + P.d + P.νb) =
+        P.lam * θ * (1 - θ - ψ) - P.νb * (θ + ψ) + P.νe * ψ * (1 - θ - ψ) + P.r * θ := by
+      simp only [rate, avail]; ring
+    rw [e, abs_le]
+    have h1 : P.lam * θ * (1 - θ - ψ) ≤ P.lam * a := by
+      have := mul_le_mul hθa hφ1 hφ (by linarith)
+      nlinarith [mul_le_mul_of_nonneg_left this hlam]
+    have h2 : P.νe * ψ * (1 - θ - ψ) ≤ P.νe * a := by
+      have := mul_le_mul hψa hφ1 hφ (by linarith)
+      nlinarith [mul_le_mul_of_nonneg_left this hνe]
+    have h3 : P.r * θ ≤ P.r * a := mul_le_mul_of_nonneg_left hθa hr
+    have h4 : P.νb * (θ + ψ) ≤ P.νb * (2 * a) := mul_le_mul_of_nonneg_left (by linarith) hνb
+    have h5 : 0 ≤ P.lam * θ * (1 - θ - ψ) := mul_nonneg (mul_nonneg hlam hθ) hφ
+    have h6 : 0 ≤ P.νe * ψ * (1 - θ - ψ) := mul_nonneg (mul_nonneg hνe hψ) hφ
+    have h7 : 0 ≤ P.r * θ := mul_nonneg hr hθ
+    have h8 : 0 ≤ P.νb * (θ + ψ) := mul_nonneg hνb (by linarith)
+    have ha0 : 0 ≤ a := hθ.trans hθa
+    constructor <;> nlinarith [mul_nonneg hlam ha0, mul_nonneg hνe ha0, mul_nonneg hr ha0,
+      mul_nonneg hνb ha0]
+  have e : (P.b - P.d) / rate P θ ψ - etaStar P =
+      (P.b - P.d) * ((P.b + P.d + P.νb) - rate P θ ψ) /
+        (rate P θ ψ * (P.b + P.d + P.νb)) := by
+    simp only [etaStar]
+    field_simp
+  rw [e, abs_div, abs_mul, abs_of_pos (by linarith : (0 : ℝ) < P.b - P.d),
+    abs_of_pos (mul_pos hϱpos h0pos), abs_sub_comm]
+  have hden : (P.b + P.d) ^ 2 ≤ rate P θ ψ * (P.b + P.d + P.νb) := by
+    rw [sq]; exact mul_le_mul hϱlo (by linarith) hbd'.le hϱpos.le
+  calc (P.b - P.d) * |rate P θ ψ - (P.b + P.d + P.νb)| / (rate P θ ψ * (P.b + P.d + P.νb))
+      ≤ (P.b - P.d) * |rate P θ ψ - (P.b + P.d + P.νb)| / (P.b + P.d) ^ 2 :=
+        div_le_div_of_nonneg_left (mul_nonneg (by linarith) (abs_nonneg _)) (by positivity) hden
+    _ ≤ (P.b - P.d) * (2 * a * (P.lam + P.νb + P.νe + P.r)) / (P.b + P.d) ^ 2 := by
+        gcongr
+
+-- The box `[0, a] × [0, a] × [η* - e, η* + e]`.
+private noncomputable def boxLo (P : Params) (e : ℝ) : Fin 3 → ℝ := ![0, 0, etaStar P - e]
+
+private noncomputable def boxHi (P : Params) (a e : ℝ) : Fin 3 → ℝ := ![a, a, etaStar P + e]
+
+-- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), when `ρ = 1`,
+-- for `0 < a ≤ 1/2` and `0 < e < η*` with `2 a L (b - d) ≤ e (b + d)²` (`L = λ + ν_b + ν_e + r`),
+-- every forward solution of the field of the non-vaccinating response that starts in the box
+-- `[0, a] × [0, a] × [η* - e, η* + e]` stays in it: it is the solution trapped in the box
+-- (`exists_forward_solution_in_Icc`), by the tube bootstrap (`TubeBootstrap.tube_bootstrap`) with
+-- the field Lipschitz on a closed thickening of the box.
+private theorem mem_box_of_rho_eq_one (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
+    (hbd : P.d < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hρ1 : rho P = 1) {a e : ℝ}
+    (ha : 0 < a) (ha2 : a ≤ 1 / 2) (he : 0 < e) (heη : e < etaStar P)
+    (hae : (P.b - P.d) * (2 * a * (P.lam + P.νb + P.νe + P.r)) ≤ e * (P.b + P.d) ^ 2)
+    {γ : ℝ → Fin 3 → ℝ} (hγ : ∀ t, 0 ≤ t → HasDerivAt γ (field P (fun _ _ => 0) (γ t)) t)
+    (hγ0 : γ 0 ∈ Icc (boxLo P e) (boxHi P a e)) :
+    ∀ t, 0 ≤ t → γ t ∈ Icc (boxLo P e) (boxHi P a e) := by
+  obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
+  have hbd' : 0 < P.b + P.d := by linarith
+  have hlamrb : P.lam = P.r + P.b := by rw [← hρl, hρ1, div_one, one_mul]
+  set F := field P (fun _ _ => 0) with hFdef
+  set B := Icc (boxLo P e) (boxHi P a e) with hBdef
+  have hbox : ∀ y ∈ B, 0 ≤ y 0 ∧ y 0 ≤ a ∧ 0 ≤ y 1 ∧ y 1 ≤ a ∧ etaStar P - e ≤ y 2 ∧
+      y 2 ≤ etaStar P + e :=
+    fun y hy => ⟨hy.1 0, hy.2 0, hy.1 1, hy.2 1, hy.1 2, hy.2 2⟩
+  -- the open set where the field is `C¹`
+  set U : Set (Fin 3 → ℝ) := {y | 0 < y 2} ∩ {y | 0 < rate P (y 0) (y 1)} with hUdef
+  have hUo : IsOpen U := by
+    apply IsOpen.inter
+    · exact isOpen_lt continuous_const (continuous_apply 2)
+    · apply isOpen_lt continuous_const
+      unfold rate avail
+      fun_prop
+  have hBU : B ⊆ U := by
+    intro y hy
+    obtain ⟨h0, h0', h1, h1', h2, -⟩ := hbox y hy
+    exact ⟨show 0 < y 2 by linarith,
+      rate_pos hlam.le hr hνb.le hνe (by linarith) h0 h1 (by linarith)⟩
+  have hBc : IsCompact B := isCompact_Icc
+  obtain ⟨m₁, hm₁, hm₁U⟩ := hBc.exists_cthickening_subset_open hUo hBU
+  obtain ⟨m₂, hm₂, hm₂c⟩ := hBc.exists_isCompact_cthickening
+  set m := min m₁ m₂ with hm
+  have hmpos : 0 < m := lt_min hm₁ hm₂
+  have hKc : IsCompact (Metric.cthickening m B) :=
+    hm₂c.of_isClosed_subset Metric.isClosed_cthickening
+      (Metric.cthickening_mono (min_le_right _ _) B)
+  have hKU : Metric.cthickening m B ⊆ U :=
+    (Metric.cthickening_mono (min_le_left _ _) B).trans hm₁U
+  obtain ⟨KL, hKL⟩ : ∃ KL, LipschitzOnWith KL F (Metric.cthickening m B) := by
+    apply LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hKc
+    intro y hy
+    obtain ⟨h2, hϱ⟩ := hKU hy
+    obtain ⟨K', t, ht, hL⟩ := (contDiffAt_field_zero (P := P) h2.ne' hϱ.ne').exists_lipschitzOnWith
+    exact ⟨K', t, nhdsWithin_le_nhds ht, hL⟩
+  have hFB : LipschitzOnWith KL F B := hKL.mono (Metric.self_subset_cthickening B)
+  -- the field points into the box
+  have hin : ∀ y ∈ B, ∀ i, (y i = boxLo P e i → 0 ≤ F y i) ∧ (y i = boxHi P a e i → F y i ≤ 0) := by
+    intro y hy i
+    obtain ⟨h0, h0', h1, h1', h2, h2'⟩ := hbox y hy
+    have hϱ := rate_bounds (P := P) hlam.le hr hνb.le hνe h0 h1 (by linarith)
+    have hk : 0 < y 2 * rate P (y 0) (y 1) := mul_pos (by linarith) (by linarith)
+    fin_cases i
+    · change (y 0 = 0 → 0 ≤ F y 0) ∧ (y 0 = a → F y 0 ≤ 0)
+      rw [hFdef, field_zero hlam]
+      have e0 : y 0 * ((1 - y 0 - y 1) * P.lam - P.r - P.b) = -(P.lam * y 0 * (y 0 + y 1)) := by
+        rw [hlamrb]; ring
+      rw [e0]
+      refine ⟨fun h => ?_, fun _ => ?_⟩
+      · rw [h]; simp
+      · apply div_nonpos_of_nonpos_of_nonneg _ hk.le
+        have : 0 ≤ P.lam * y 0 * (y 0 + y 1) := by positivity
+        linarith
+    · change (y 1 = 0 → 0 ≤ F y 1) ∧ (y 1 = a → F y 1 ≤ 0)
+      rw [hFdef, field_one]
+      refine ⟨fun h => ?_, fun _ => ?_⟩
+      · rw [h]; simp
+      · apply div_nonpos_of_nonpos_of_nonneg _ hk.le
+        have : 0 ≤ P.b * y 1 := mul_nonneg hb.le h1
+        simp only [mul_zero, zero_mul, zero_sub, neg_nonpos]
+        exact this
+    · change (y 2 = etaStar P - e → 0 ≤ F y 2) ∧ (y 2 = etaStar P + e → F y 2 ≤ 0)
+      rw [hFdef, field_two]
+      have habs := abs_sub_etaStar_le (P := P) hlam.le hr hd hbd hνb.le hνe ha2 h0 h0' h1 h1'
+      have hle : (P.b - P.d) * (2 * a * (P.lam + P.νb + P.νe + P.r)) / (P.b + P.d) ^ 2 ≤ e := by
+        rw [div_le_iff₀ (by positivity)]; exact hae
+      rw [abs_le] at habs
+      refine ⟨fun h => ?_, fun h => ?_⟩ <;> rw [h] <;> linarith [habs.1, habs.2]
+  obtain ⟨γ', hγ'0, hγ'B, hγ'⟩ :=
+    MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc (fun i => by
+      fin_cases i
+      · exact ha.le
+      · exact ha.le
+      · show etaStar P - e ≤ etaStar P + e; linarith) hFB hin 0 hγ0
+  intro t ht
+  have hcont' : ContinuousOn γ' (Icc 0 t) := fun s hs => (hγ' s hs.1).continuousAt.continuousWithinAt
+  have hcont : ContinuousOn γ (Icc 0 t) := fun s hs => (hγ s hs.1).continuousAt.continuousWithinAt
+  have hTB := MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap (v := fun _ => F) (f := γ')
+    (g := γ) (g' := fun s => F (γ s)) (K := KL) (ε := 0) (δ := 0) (margin := m) (T := t) ht le_rfl
+    hmpos (by rw [gronwallBound_ε0_δ0]; exact hmpos)
+    (fun s hs => hKL.mono (Metric.closedBall_subset_cthickening (hγ'B s hs.1) m)) hcont'
+    (fun s hs => (hγ' s hs.1).hasDerivWithinAt) hcont
+    (fun s hs _ => ⟨(hγ s hs.1).hasDerivWithinAt, by rw [dist_self]⟩)
+    (by rw [hγ'0, dist_self])
+  have hd0 := (hTB t ⟨ht, le_rfl⟩).2
+  rw [gronwallBound_ε0_δ0] at hd0
+  have heq : γ t = γ' t := (dist_le_zero.1 hd0).symm
+  rw [heq]
+  exact hγ'B t ht
+
+-- A function `u` with `u' = w - u` on `[0, ∞)`, where `w → L`, tends to `L`: from a time `T` on
+-- where `|w - L| < ε / 2`, `u - L - ε / 2` and `L - ε / 2 - u` decay like `e^{-(t - T)}`
+-- (`le_exp_mul_of_hasDerivWithinAt_Ici`).
+private theorem tendsto_of_hasDerivAt_sub {u w : ℝ → ℝ} {L : ℝ}
+    (hu : ∀ t, 0 ≤ t → HasDerivAt u (w t - u t) t) (hw : Tendsto w atTop (𝓝 L)) :
+    Tendsto u atTop (𝓝 L) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨T₁, hT₁⟩ := Metric.tendsto_atTop.1 hw (ε / 2) (by positivity)
+  set T := max T₁ 0 with hT
+  have hT0 : 0 ≤ T := le_max_right _ _
+  have hwT : ∀ s, 0 ≤ s → |w (T + s) - L| < ε / 2 := fun s hs => by
+    have := hT₁ (T + s) (by linarith [le_max_left T₁ 0])
+    rwa [Real.dist_eq] at this
+  have hderiv : ∀ s, 0 ≤ s → HasDerivAt (fun s => u (T + s)) (w (T + s) - u (T + s)) s :=
+    fun s hs => (hu (T + s) (by linarith)).comp_const_add T s
+  -- the upper and lower estimates
+  have hup : ∀ s, 0 ≤ s →
+      u (T + s) - L - ε / 2 ≤ Real.exp (-1 * s) * (u (T + 0) - L - ε / 2) := fun s hs =>
+    le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => u (T + s) - L - ε / 2)
+      (u' := fun s => w (T + s) - u (T + s))
+      (fun s hs => (((hderiv s hs).sub_const L).sub_const (ε / 2)).hasDerivWithinAt)
+      (fun s hs => by have := (abs_lt.1 (hwT s hs)).2; linarith) hs
+  have hlo : ∀ s, 0 ≤ s →
+      L - ε / 2 - u (T + s) ≤ Real.exp (-1 * s) * (L - ε / 2 - u (T + 0)) := fun s hs =>
+    le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => L - ε / 2 - u (T + s))
+      (u' := fun s => -(w (T + s) - u (T + s)))
+      (fun s hs => ((hderiv s hs).const_sub (L - ε / 2)).hasDerivWithinAt)
+      (fun s hs => by have := (abs_lt.1 (hwT s hs)).1; linarith) hs
+  -- `e^{-s} c → 0`
+  have hexp : ∀ c : ℝ, ∀ᶠ s in atTop, Real.exp (-1 * s) * c < ε / 2 := by
+    intro c
+    have : Tendsto (fun s : ℝ => Real.exp (-1 * s) * c) atTop (𝓝 0) := by
+      have h := (Real.tendsto_exp_neg_atTop_nhds_zero.mul_const c)
+      simp only [zero_mul] at h
+      exact h.congr fun s => by ring_nf
+    exact this.eventually (gt_mem_nhds (by positivity))
+  obtain ⟨S, hS⟩ := (eventually_atTop.1 ((hexp (u (T + 0) - L - ε / 2)).and
+    (hexp (L - ε / 2 - u (T + 0)))))
+  refine ⟨T + max S 0, fun t ht => ?_⟩
+  have hs : 0 ≤ t - T := by linarith [le_max_right S 0]
+  have hsS : S ≤ t - T := by linarith [le_max_left S 0]
+  have h1 := hup (t - T) hs
+  have h2 := hlo (t - T) hs
+  obtain ⟨h3, h4⟩ := hS (t - T) hsS
+  rw [show T + (t - T) = t by ring] at h1 h2
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
+
+-- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), when `ρ = 1`, a
+-- forward solution of the field of the non-vaccinating response that stays in a box
+-- `[0, a] × [0, a] × [η* - e, η* + e]` with `a ≤ 1/2` and `0 < e < η*` tends to `(0, 0, η*)`:
+-- `ψ' ≤ -c ψ` makes `ψ` decay exponentially, `θ` is nonincreasing with `θ' ≤ -c' θ²`, so it
+-- tends to `0`, and `η' = (b - d) / ϱ - η` with `(b - d) / ϱ → η*`.
+private theorem tendsto_of_mem_box (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
+    (hbd : P.d < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hρ1 : rho P = 1) {a e : ℝ}
+    (ha2 : a ≤ 1 / 2) (he : 0 < e) (heη : e < etaStar P) {γ : ℝ → Fin 3 → ℝ}
+    (hγ : ∀ t, 0 ≤ t → HasDerivAt γ (field P (fun _ _ => 0) (γ t)) t)
+    (hB : ∀ t, 0 ≤ t → γ t ∈ Icc (boxLo P e) (boxHi P a e)) :
+    Tendsto γ atTop (𝓝 ![0, 0, etaStar P]) := by
+  obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
+  have hlamrb : P.lam = P.r + P.b := by rw [← hρl, hρ1, div_one, one_mul]
+  set F := field P (fun _ _ => 0) with hFdef
+  have hbox : ∀ t, 0 ≤ t → 0 ≤ γ t 0 ∧ γ t 0 ≤ a ∧ 0 ≤ γ t 1 ∧ γ t 1 ≤ a ∧
+      etaStar P - e ≤ γ t 2 ∧ γ t 2 ≤ etaStar P + e :=
+    fun t ht => ⟨(hB t ht).1 0, (hB t ht).2 0, (hB t ht).1 1, (hB t ht).2 1, (hB t ht).1 2,
+      (hB t ht).2 2⟩
+  set R := P.b + P.d + P.lam + (P.νb + P.νe) + P.r with hR
+  set ηM := etaStar P + e with hηM
+  have hRpos : 0 < R := by rw [hR]; linarith
+  have hηMpos : 0 < ηM := by linarith
+  have hk : ∀ t, 0 ≤ t → 0 < γ t 2 * rate P (γ t 0) (γ t 1) ∧
+      γ t 2 * rate P (γ t 0) (γ t 1) ≤ ηM * R := by
+    intro t ht
+    obtain ⟨h0, h0', h1, h1', h2, h2'⟩ := hbox t ht
+    obtain ⟨hϱl, hϱu⟩ := rate_bounds (P := P) hlam.le hr hνb.le hνe h0 h1 (by linarith)
+    have hη0 : 0 < γ t 2 := by linarith
+    exact ⟨mul_pos hη0 (by linarith), mul_le_mul h2' hϱu (by linarith) hηMpos.le⟩
+  have hd0 : ∀ t, 0 ≤ t → HasDerivAt (fun s => γ s 0) (F (γ t) 0) t :=
+    fun t ht => hasDerivAt_pi.1 (hγ t ht) 0
+  have hd1 : ∀ t, 0 ≤ t → HasDerivAt (fun s => γ s 1) (F (γ t) 1) t :=
+    fun t ht => hasDerivAt_pi.1 (hγ t ht) 1
+  have hd2 : ∀ t, 0 ≤ t → HasDerivAt (fun s => γ s 2) (F (γ t) 2) t :=
+    fun t ht => hasDerivAt_pi.1 (hγ t ht) 2
+  -- `ψ → 0`
+  set c := P.b / (ηM * R) with hc
+  have hψ : Tendsto (fun t => γ t 1) atTop (𝓝 0) := by
+    have hle : ∀ t, 0 ≤ t → γ t 1 ≤ Real.exp (-c * t) * γ 0 1 := fun t ht =>
+      le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => γ s 1) (u' := fun s => F (γ s) 1)
+        (fun s hs => (hd1 s hs).hasDerivWithinAt) (fun s hs => by
+          obtain ⟨-, -, h1, -, -, -⟩ := hbox s hs
+          obtain ⟨hk0, hk1⟩ := hk s hs
+          rw [hFdef, field_one]
+          simp only [mul_zero, zero_mul, zero_sub, neg_div]
+          have : P.b * γ s 1 / (ηM * R) ≤ P.b * γ s 1 / (γ s 2 * rate P (γ s 0) (γ s 1)) :=
+            div_le_div_of_nonneg_left (mul_nonneg hb.le h1) hk0 hk1
+          have e : c * γ s 1 = P.b * γ s 1 / (ηM * R) := by rw [hc]; ring
+          linarith) ht
+    have hlim : Tendsto (fun t => Real.exp (-c * t) * γ 0 1) atTop (𝓝 0) := by
+      have hcpos : 0 < c := div_pos hb (mul_pos hηMpos hRpos)
+      have h := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
+        (tendsto_id.const_mul_atTop hcpos)).mul_const (γ 0 1)
+      simp only [zero_mul] at h
+      exact h.congr fun t => by simp [Function.comp, neg_mul]
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
+      ((eventually_ge_atTop 0).mono fun t ht => (hbox t ht).2.2.1)
+      ((eventually_ge_atTop 0).mono fun t ht => hle t ht)
+  -- `θ → 0`
+  set c' := P.lam / (ηM * R) with hc'
+  have hc'pos : 0 < c' := div_pos hlam (mul_pos hηMpos hRpos)
+  have hθ' : ∀ t, 0 ≤ t → F (γ t) 0 ≤ -(c' * γ t 0 ^ 2) := by
+    intro t ht
+    obtain ⟨h0, -, h1, -, -, -⟩ := hbox t ht
+    obtain ⟨hk0, hk1⟩ := hk t ht
+    rw [hFdef, field_zero hlam]
+    have e0 : γ t 0 * ((1 - γ t 0 - γ t 1) * P.lam - P.r - P.b) =
+        -(P.lam * γ t 0 * (γ t 0 + γ t 1)) := by rw [hlamrb]; ring
+    rw [e0, neg_div]
+    have h3 : P.lam * γ t 0 ^ 2 ≤ P.lam * γ t 0 * (γ t 0 + γ t 1) := by
+      have := mul_nonneg (mul_nonneg hlam.le h0) h1
+      nlinarith
+    have h4 : P.lam * γ t 0 ^ 2 / (ηM * R) ≤
+        P.lam * γ t 0 * (γ t 0 + γ t 1) / (γ t 2 * rate P (γ t 0) (γ t 1)) :=
+      (div_le_div_of_nonneg_left (by positivity) hk0 hk1).trans
+        (div_le_div_of_nonneg_right h3 hk0.le)
+    have e : c' * γ t 0 ^ 2 = P.lam * γ t 0 ^ 2 / (ηM * R) := by rw [hc']; ring
+    linarith
+  have hθ'0 : ∀ t, 0 ≤ t → F (γ t) 0 ≤ 0 := fun t ht => by
+    have := hθ' t ht; nlinarith [sq_nonneg (γ t 0)]
+  have hcont0 : ContinuousOn (fun s => γ s 0) (Ici 0) :=
+    fun s hs => (hd0 s hs).continuousAt.continuousWithinAt
+  have hanti : AntitoneOn (fun s => γ s 0) (Ici 0) :=
+    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0) hcont0
+      (fun x hx => by
+        rw [interior_Ici] at hx
+        exact (hd0 x (le_of_lt hx)).hasDerivWithinAt)
+      (fun x hx => by
+        rw [interior_Ici] at hx
+        exact hθ'0 x (le_of_lt hx))
+  have hθ : Tendsto (fun t => γ t 0) atTop (𝓝 0) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨t₁, ht₁, hlt⟩ : ∃ t₁, 0 ≤ t₁ ∧ γ t₁ 0 < ε := by
+      by_contra hcon
+      push Not at hcon
+      have hw : AntitoneOn (fun s => γ s 0 + c' * ε ^ 2 * s) (Ici 0) :=
+        antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
+          (hcont0.add (continuous_const.mul continuous_id).continuousOn)
+          (fun x hx => by
+            rw [interior_Ici] at hx
+            exact ((hd0 x (le_of_lt hx)).add
+              ((hasDerivAt_id x).const_mul (c' * ε ^ 2))).hasDerivWithinAt)
+          (fun x hx => by
+            rw [interior_Ici] at hx
+            have h1 := hθ' x (le_of_lt hx)
+            have h2 := hcon x (le_of_lt hx)
+            have h3 : ε ^ 2 ≤ γ x 0 ^ 2 := pow_le_pow_left₀ hε.le h2 2
+            have h4 : c' * ε ^ 2 ≤ c' * γ x 0 ^ 2 := mul_le_mul_of_nonneg_left h3 hc'pos.le
+            simp only [mul_one]
+            linarith)
+      set T := (γ 0 0 + 1) / (c' * ε ^ 2) with hT
+      have hcε : 0 < c' * ε ^ 2 := by positivity
+      have hT0 : 0 ≤ T := div_nonneg (by linarith [(hbox 0 le_rfl).1]) hcε.le
+      have := hw (show (0 : ℝ) ∈ Ici 0 from le_rfl) (show T ∈ Ici 0 from hT0) hT0
+      simp only [mul_zero, add_zero] at this
+      have hTe : c' * ε ^ 2 * T = γ 0 0 + 1 := by rw [hT]; field_simp
+      have := (hbox T hT0).1
+      linarith
+    refine ⟨t₁, fun t ht => ?_⟩
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (hbox t (ht₁.trans ht)).1]
+    exact lt_of_le_of_lt (hanti (show t₁ ∈ Ici 0 from ht₁) (show t ∈ Ici 0 from ht₁.trans ht) ht)
+      hlt
+  -- `η → η*`
+  have hg : Tendsto (fun t => (P.b - P.d) / rate P (γ t 0) (γ t 1)) atTop (𝓝 (etaStar P)) := by
+    have hϱ0 : rate P 0 0 = P.b + P.d + P.νb := by simp [rate, avail]
+    have hcont : ContinuousAt (fun p : ℝ × ℝ => (P.b - P.d) / rate P p.1 p.2) (0, 0) := by
+      apply ContinuousAt.div continuousAt_const
+      · unfold rate avail; fun_prop
+      · change rate P 0 0 ≠ 0; rw [hϱ0]; linarith
+    have h := hcont.tendsto.comp (hθ.prodMk_nhds hψ)
+    have hval : (P.b - P.d) / rate P (0, 0).1 (0, 0).2 = etaStar P := by
+      simp only [hϱ0, etaStar]
+    rw [hval] at h
+    exact h
+  have hη : Tendsto (fun t => γ t 2) atTop (𝓝 (etaStar P)) :=
+    tendsto_of_hasDerivAt_sub (fun t ht => by
+      have := hd2 t ht
+      rwa [hFdef, field_two] at this) hg
+  rw [tendsto_pi_nhds]
+  intro i
+  fin_cases i
+  · simpa using hθ
+  · simpa using hψ
+  · simpa using hη
+
+-- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), when `ρ = 1`,
+-- the disease-free state `(0, 0, η*)` is an attractor of the field of the non-vaccinating
+-- response, although it is not hyperbolic: small boxes around it trap the forward solutions
+-- that start in them (`mem_box_of_rho_eq_one`), which tend to it (`tendsto_of_mem_box`).
+theorem isAttractorOf_zero_of_rho_eq_one (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
+    (hbd : P.d < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hρ1 : rho P = 1) :
+    IsAttractorOf (field P (fun _ _ => 0)) ![0, 0, etaStar P] := by
+  have hbd' : 0 < P.b + P.d := by linarith
+  have hη : 0 < etaStar P := div_pos (by linarith) (by linarith)
+  set L := P.lam + P.νb + P.νe + P.r with hL
+  have hL0 : 0 ≤ L := by rw [hL]; linarith
+  -- a box of each size
+  have hchoice : ∀ ε > 0, ∃ a e : ℝ, 0 < a ∧ a ≤ 1 / 2 ∧ 0 < e ∧ e < etaStar P ∧
+      (P.b - P.d) * (2 * a * L) ≤ e * (P.b + P.d) ^ 2 ∧ a < ε ∧ e < ε := by
+    intro ε hε
+    set e := min (ε / 2) (etaStar P / 2) with he
+    have hepos : 0 < e := lt_min (by linarith) (by linarith)
+    have hden : 0 < (P.b - P.d) * (2 * L) + 1 := by
+      have := mul_nonneg (by linarith : (0 : ℝ) ≤ P.b - P.d) (by linarith : (0 : ℝ) ≤ 2 * L)
+      linarith
+    set a := min (min (1 / 2) (ε / 2)) (e * (P.b + P.d) ^ 2 / ((P.b - P.d) * (2 * L) + 1))
+      with ha
+    have hapos : 0 < a := lt_min (lt_min (by norm_num) (by linarith)) (by positivity)
+    refine ⟨a, e, hapos, (min_le_left _ _).trans (min_le_left _ _), hepos,
+      (min_le_right _ _).trans_lt (by linarith), ?_,
+      ((min_le_left _ _).trans (min_le_right _ _)).trans_lt (by linarith),
+      (min_le_left _ _).trans_lt (by linarith)⟩
+    have h1 : a ≤ e * (P.b + P.d) ^ 2 / ((P.b - P.d) * (2 * L) + 1) := min_le_right _ _
+    rw [le_div_iff₀ hden] at h1
+    have h2 : 0 ≤ a := hapos.le
+    nlinarith
+  -- nearby states of the region lie in the box
+  have hmem : ∀ a e : ℝ, ∀ y ∈ region, dist y ![0, 0, etaStar P] < min a e →
+      y ∈ Icc (boxLo P e) (boxHi P a e) := by
+    intro a e y hy hdist
+    obtain ⟨hy0, hy1, -, -⟩ := hy
+    have hc : ∀ i, dist (y i) ((![0, 0, etaStar P] : Fin 3 → ℝ) i) < min a e :=
+      fun i => (dist_le_pi_dist y ![0, 0, etaStar P] i).trans_lt hdist
+    have h0 : dist (y 0) 0 < a := (lt_min_iff.1 (hc 0)).1
+    have h1 : dist (y 1) 0 < a := (lt_min_iff.1 (hc 1)).1
+    have h2 : dist (y 2) (etaStar P) < e := (lt_min_iff.1 (hc 2)).2
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg hy0] at h0
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg hy1] at h1
+    rw [Real.dist_eq, abs_lt] at h2
+    refine ⟨fun i => ?_, fun i => ?_⟩ <;> fin_cases i
+    · exact hy0
+    · exact hy1
+    · change etaStar P - e ≤ y 2; linarith [h2.1]
+    · exact h0.le
+    · exact h1.le
+    · change y 2 ≤ etaStar P + e; linarith [h2.2]
+  refine ⟨⟨le_rfl, le_rfl, by norm_num, hη⟩, ?_, fun ε hε => ?_, ?_⟩
+  · funext i
+    fin_cases i <;> simp [field, etaStar, rate, avail]
+  · obtain ⟨a, e, ha, ha2, he, heη, hae, haε, heε⟩ := hchoice ε hε
+    refine ⟨min a e, lt_min ha he, fun γ hγ hγ0 hdist t ht => ?_⟩
+    have hB := mem_box_of_rho_eq_one hlam hr hd hbd hνb hνe hρ1 ha ha2 he heη hae hγ
+      (hmem a e _ hγ0 hdist) t ht
+    rw [dist_pi_lt_iff hε]
+    intro i
+    fin_cases i
+    · have h3 := hB.1 0
+      have h4 := hB.2 0
+      change 0 ≤ γ t 0 at h3
+      change γ t 0 ≤ a at h4
+      change dist (γ t 0) 0 < ε
+      rw [Real.dist_eq, sub_zero, abs_lt]; constructor <;> linarith
+    · have h3 := hB.1 1
+      have h4 := hB.2 1
+      change 0 ≤ γ t 1 at h3
+      change γ t 1 ≤ a at h4
+      change dist (γ t 1) 0 < ε
+      rw [Real.dist_eq, sub_zero, abs_lt]; constructor <;> linarith
+    · have h3 := hB.1 2
+      have h4 := hB.2 2
+      change etaStar P - e ≤ γ t 2 at h3
+      change γ t 2 ≤ etaStar P + e at h4
+      change dist (γ t 2) (etaStar P) < ε
+      rw [Real.dist_eq, abs_lt]; constructor <;> linarith
+  · obtain ⟨a, e, ha, ha2, he, heη, hae, -, -⟩ := hchoice 1 one_pos
+    refine ⟨min a e, lt_min ha he, fun γ hγ hγ0 hdist => ?_⟩
+    exact tendsto_of_mem_box hlam hr hd hbd hνb hνe hρ1 ha2 he heη hγ
+      (mem_box_of_rho_eq_one hlam hr hd hbd hνb hνe hρ1 ha ha2 he heη hae hγ
+        (hmem a e _ hγ0 hdist))
 
 /-! ### Best responses, incentives and the follow-the-crowd responses -/
 
