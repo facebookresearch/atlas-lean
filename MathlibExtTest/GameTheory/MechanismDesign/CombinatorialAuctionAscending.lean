@@ -143,4 +143,74 @@ example (v : Bool → Finset Empty → ℝ) (ε : ℝ) (s : State Bool Empty) : 
   intro i T
   rw [Subsingleton.elim T (s.held i)]
 
+/-! ### Two goods: an outbid bidder keeps a different item at an unchanged price -/
+
+/-- Additive weights: bidder `false` values each good at `3`; bidder `true` values good `true`
+at `5` and good `false` at `0`. -/
+private noncomputable def twoW (i j : Bool) : ℝ := if i then (if j then 5 else 0) else 3
+
+private noncomputable def twoV (i : Bool) (S : Finset Bool) : ℝ := ∑ j ∈ S, twoW i j
+
+private theorem twoV_gs (i : Bool) : IsGrossSubstitutes (twoV i) := isGrossSubstitutes_sum (twoW i)
+
+/-- Bidder `false` takes both goods at ask prices `(1, 1)`. -/
+private def twoS1 : State Bool Bool := bid initial false univ
+
+/-- Bidder `true` then takes good `true` from bidder `false` at ask price `2`. -/
+private def twoS2 : State Bool Bool := bid twoS1 true {true}
+
+private theorem twoStep1 : Step twoV 1 initial twoS1 := by
+  refine ⟨false, univ, (mem_demand_sum_iff _ _ _).2 ⟨?_, ?_⟩, by simp [initial],
+    by simp [initial], rfl⟩
+  · intro j _
+    cases j <;> norm_num [askPrice, price, initial, twoW]
+  · intro j hj
+    simp at hj
+
+private theorem twoStep2 : Step twoV 1 twoS1 twoS2 := by
+  refine ⟨true, {true}, (mem_demand_sum_iff _ _ _).2 ⟨?_, ?_⟩, by simp [twoS1, bid, initial],
+    by simp [twoS1, bid, initial], rfl⟩
+  · intro j hj
+    simp at hj
+    subst hj
+    norm_num [askPrice, price, twoS1, bid, initial, twoW]
+  · intro j hj
+    simp at hj
+    subst hj
+    norm_num [askPrice, price, twoS1, bid, initial, twoW]
+
+-- The invariant survives a bid that takes an item from another bidder.
+private theorem twoValid : Valid twoV 1 twoS2 :=
+  valid_of_step (by norm_num) twoV_gs
+    (valid_of_step (by norm_num) twoV_gs (valid_initial twoV 1) twoStep1) twoStep2
+
+-- The outbid bidder keeps exactly its other good; the contested good has two ticks.
+example : twoS2.held false = {false} ∧ twoS2.held true = {true} ∧ twoS2.ticks true = 2 ∧
+    twoS2.ticks false = 1 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> decide
+
+-- The kept good still has ask price `1` for the outbid bidder.
+example : askPrice 1 twoS2 false false = askPrice 1 twoS1 false false := by
+  norm_num [askPrice, price, twoS2, twoS1, bid, initial]
+
+private theorem twoTerminal : IsTerminal twoV 1 twoS2 := by
+  intro i
+  cases i
+  · refine (mem_demand_sum_iff _ _ _).2 ⟨fun j hj => ?_, fun j hj => ?_⟩ <;>
+      cases j <;> simp_all [askPrice, price, twoS2, twoS1, bid, initial, twoW]
+    norm_num
+  · refine (mem_demand_sum_iff _ _ _).2 ⟨fun j hj => ?_, fun j hj => ?_⟩ <;>
+      cases j <;> simp_all [askPrice, price, twoS2, twoS1, bid, initial, twoW]
+    norm_num
+
+example (T : Bool → Finset Bool) (hT : Set.univ.PairwiseDisjoint T) :
+    ∑ i, twoV i (T i) ≤ ∑ i, twoV i (twoS2.held i) + 1 * Fintype.card Bool :=
+  sum_le_sum_held_add (by norm_num) twoValid twoTerminal T hT
+
+-- Only the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+#print axioms valid_of_step
+#print axioms wellFounded_step
+#print axioms sum_le_sum_held_add
+#print axioms exists_approxEquilibrium_of_isGrossSubstitutes
+
 end MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
