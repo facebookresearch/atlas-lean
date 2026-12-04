@@ -88,4 +88,33 @@ example : (removeAtBin [0, 1, 2, 3, 4, 5, 6, 7] (toBinTimed 6).ret).ret =
 and is rejected by `Canonical`. -/
 example : binVal [false] = 0 ∧ ¬ Canonical [false] := by simp [binVal, Canonical]
 
+/-! ### The explicit bound needs a positive quota -/
+
+/-- At `w = [0]`, `q = 0`, `i = 0`: the capping comparison is charged `size 0 + size 0 = 0`, the
+conversion of `0` takes `size 0 = 0` steps, the removal makes one zero test, and every later event
+is charged `size (2 · 0) = 0`. The charge is `1`. -/
+theorem bitChargeBin_zero_quota : bitChargeBin [0] 0 ⟨0, by decide⟩ = 1 := by
+  unfold bitChargeBin
+  rw [toBinTimed_time]
+  simp only [Nat.mul_zero, Nat.size_zero, List.map_cons, List.map_nil, List.sum_cons,
+    List.sum_nil, Nat.add_zero, Nat.zero_add]
+  rfl
+
+/-- The right-hand side of `bitChargeBin_le_explicit` is `0` there, so the hypothesis `0 < q`
+cannot be dropped. -/
+example : (([0] : List ℕ).map Nat.size).sum + 29 * ([0] : List ℕ).length * 0 * Nat.size 0 = 0 := by
+  decide
+
+example : ¬ bitChargeBin [0] 0 ⟨0, by decide⟩ ≤
+    (([0] : List ℕ).map Nat.size).sum + 29 * ([0] : List ℕ).length * 0 * Nat.size 0 := by
+  rw [bitChargeBin_zero_quota]
+  decide
+
+/-- The non-explicit bound still holds at `q = 0` in this case: its right-hand side is `4`. -/
+example : bitChargeBin [0] 0 ⟨0, by decide⟩ ≤ (([0] : List ℕ).map Nat.size).sum +
+    ([0] : List ℕ).length * Nat.size 0 + 4 * ([0] : List ℕ).length +
+      (([0] : List ℕ).length + 3 + (7 * ([0] : List ℕ).length + 1) * 0) * Nat.size (2 * 0) := by
+  rw [bitChargeBin_zero_quota]
+  decide
+
 end Cslib.Algorithms.Lean.CoalitionalGames.PositivePowerBinaryCountdownTests
