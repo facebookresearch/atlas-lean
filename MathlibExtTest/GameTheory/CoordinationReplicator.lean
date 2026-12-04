@@ -12,10 +12,10 @@ import MathlibExt.GameTheory.CoordinationReplicator
 
 /-! # Tests for discrete replicator dynamics in coordination games
 
-The example game is the coordination game of Mehta, Panageas and Piliouras (2015, Appendix B),
-`B = [[1, 0], [0, 3]]`, moved into the weak-selection range by `b ↦ 9/10 + b / 15 · 2`:
-`B = [[11/10, 9/10], [9/10, 13/10]]`. Its fixed points are the four pure profiles and the mixed
-profile `((2/3, 1/3), (2/3, 1/3))`; the pure profiles on the diagonal are strict Nash equilibria. -/
+The example game is the weak-selection coordination game `B = [[11/10, 9/10], [9/10, 13/10]]`, the
+image of `[[1, 0], [0, 2]]` under `b ↦ 9/10 + b / 5`. The tests check that the four pure profiles
+and the mixed profile `((2/3, 1/3), (2/3, 1/3))` are fixed points; the pure profiles on the
+diagonal are strict Nash equilibria. -/
 
 namespace MathlibExtTest.GameTheory.CoordinationReplicator
 

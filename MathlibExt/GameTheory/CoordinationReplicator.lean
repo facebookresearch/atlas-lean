@@ -75,7 +75,8 @@ characteristic polynomial of the restriction above (`charpoly_chartJacobian`).
   on an open neighbourhood of `Δ_M × Δ_N`.
 * `fderiv_replicatorMap_apply`: the derivative of the map.
 * `IsWeaklyStable.isPure`: if the entries of each row and of each column of `B` are distinct,
-  every weakly stable Nash equilibrium is pure (Lemma 6 of the source).
+  every weakly stable Nash equilibrium is pure (Lemma 6 of the source, which states it for "a row
+  or a column"; both are needed, as in its Theorem 13).
 * `isBimatrixNash_iff_le`: Nash equilibria of `(B, B)` by pure deviations.
 * `isBimatrixNash_of_isLinearlyStable`: a linearly stable fixed point with positive payoff is
   a Nash equilibrium (Lemma 9 of the source).
@@ -93,7 +94,8 @@ characteristic polynomial of the restriction above (`charpoly_chartJacobian`).
 
 * R. Mehta, I. Panageas and G. Piliouras, *Natural selection as an inhibitor of genetic
   diversity: multiplicative weights updates algorithm and a conjecture of haploid genetics*,
-  Proceedings of ITCS 2015, ACM (2015), 73, doi:10.1145/2688073.2688118; numbering of
+  Proceedings of ITCS 2015, ACM (2015), 73 (one-page abstract), doi:10.1145/2688073.2688118;
+  full version and numbering:
   arXiv:1408.6270v3: equation (4), equation (8), Definitions 5 and 8, Lemmas 6, 9 and 10, and the
   proof of Theorem 13.
 * R. Kleinberg, G. Piliouras and É. Tardos, *Multiplicative updates outperform generic no-regret
@@ -112,9 +114,9 @@ variable {M N : Type*} [Fintype M] [Fintype N]
 
 /-! ### The map -/
 
-/-- **Common expected payoff of a coordination game.** For a real `M × N` matrix `B` and a pair
-`z = (x, y)` of vectors, `payoff B z = xᵀ B y = ∑ᵢ xᵢ ∑ⱼ Bᵢⱼ yⱼ`. When `x` and `y` are mixed
-strategies, both players of the coordination game `(B, B)` receive this expected payoff. -/
+-- **Common expected payoff of a coordination game.** For a real `M × N` matrix `B` and a pair `z =
+-- (x, y)` of vectors, `payoff B z = xᵀ B y = ∑ᵢ xᵢ ∑ⱼ Bᵢⱼ yⱼ`. When `x` and `y` are mixed
+-- strategies, both players of the coordination game `(B, B)` receive this expected payoff.
 def payoff (B : Matrix M N ℝ) (z : (M → ℝ) × (N → ℝ)) : ℝ :=
   z.1 ⬝ᵥ (B *ᵥ z.2)
 
@@ -133,8 +135,8 @@ theorem payoff_eq_vecMul_dotProduct (B : Matrix M N ℝ) (z : (M → ℝ) × (N 
     payoff B z = (z.1 ᵥ* B) ⬝ᵥ z.2 := by
   rw [payoff, Matrix.dotProduct_mulVec]
 
-/-- **The weight vectors of a pair of mixed strategies**, as a point of `(M → ℝ) × (N → ℝ)`. Its
-range is the product `Δ_M × Δ_N` of the standard simplices (`mem_range_profileVec_iff`). -/
+-- **The weight vectors of a pair of mixed strategies**, as a point of `(M → ℝ) × (N → ℝ)`. Its
+-- range is the product `Δ_M × Δ_N` of the standard simplices (`mem_range_profileVec_iff`).
 def profileVec (w : StdSimplex ℝ M × StdSimplex ℝ N) : (M → ℝ) × (N → ℝ) :=
   (fun i => w.1.weights i, fun j => w.2.weights j)
 
@@ -280,15 +282,16 @@ def IsWeaklyStable (B : Matrix M N ℝ) (x : StdSimplex ℝ M) (y : StdSimplex �
     (∀ i, 0 < x.weights i → ∀ j j', 0 < y.weights j → 0 < y.weights j' → B i j = B i j') ∧
       ∀ j, 0 < y.weights j → ∀ i i', 0 < x.weights i → 0 < x.weights i' → B i j = B i' j
 
-/-- **Pure strategy profile.** Both players play a single pure strategy:
-`x = StdSimplex.single i` and `y = StdSimplex.single j`. -/
+-- **Pure strategy profile.** Both players play a single pure strategy: `x = StdSimplex.single i`
+-- and `y = StdSimplex.single j`.
 def IsPure (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) : Prop :=
   ∃ i j, x = StdSimplex.single i ∧ y = StdSimplex.single j
 
 /-- **Weakly stable equilibria are pure when payoffs are distinct** (Mehta, Panageas and
 Piliouras 2015, Lemma 6). If the entries of each row of `B` are pairwise distinct and the entries
 of each column of `B` are pairwise distinct, every weakly stable Nash equilibrium of the
-coordination game `(B, B)` is a pure strategy profile. -/
+coordination game `(B, B)` is a pure strategy profile. The source states Lemma 6 for "a row or a
+column"; both hypotheses are used here, as in the source's Theorem 13. -/
 theorem IsWeaklyStable.isPure {x : StdSimplex ℝ M} {y : StdSimplex ℝ N}
     (h : IsWeaklyStable B x y) (hrow : ∀ i j j', j ≠ j' → B i j ≠ B i j')
     (hcol : ∀ j i i', i ≠ i' → B i j ≠ B i' j) : IsPure x y := by
@@ -365,11 +368,10 @@ private lemma payoff_add_smul (B : Matrix M N ℝ) (z v : (M → ℝ) × (N → 
     smul_dotProduct, smul_eq_mul]
   ring
 
-/-- **Derivative of the discrete replicator map.** Where `xᵀ B y ≠ 0`, the derivative of
-`replicatorMap B` at `z = (x, y)` sends `v = (u, w)` to the pair with coordinates
-`(uᵢ (B y)ᵢ + xᵢ (B w)ᵢ) / P - xᵢ (B y)ᵢ P' / P²` and
-`(wⱼ (xᵀ B)ⱼ + yⱼ (uᵀ B)ⱼ) / P - yⱼ (xᵀ B)ⱼ P' / P²`, where `P = xᵀ B y` and
-`P' = uᵀ B y + xᵀ B w`. -/
+-- **Derivative of the discrete replicator map.** Where `xᵀ B y ≠ 0`, the derivative of
+-- `replicatorMap B` at `z = (x, y)` sends `v = (u, w)` to the pair with coordinates `(uᵢ (B y)ᵢ +
+-- xᵢ (B w)ᵢ) / P - xᵢ (B y)ᵢ P' / P²` and `(wⱼ (xᵀ B)ⱼ + yⱼ (uᵀ B)ⱼ) / P - yⱼ (xᵀ B)ⱼ P' / P²`,
+-- where `P = xᵀ B y` and `P' = uᵀ B y + xᵀ B w`.
 theorem fderiv_replicatorMap_apply (hz : payoff B z ≠ 0) (v : (M → ℝ) × (N → ℝ)) :
     fderiv ℝ (replicatorMap B) z v =
       (fun i => (v.1 i * (B *ᵥ z.2) i + z.1 i * (B *ᵥ v.2) i) / payoff B z -
@@ -445,8 +447,7 @@ def sumZero (ι : Type*) [Fintype ι] : Submodule ℝ (ι → ℝ) where
 theorem mem_sumZero {ι : Type*} [Fintype ι] {v : ι → ℝ} : v ∈ sumZero ι ↔ ∑ i, v i = 0 :=
   Iff.rfl
 
-/-- **Tangent space of `Δ_M × Δ_N`**: the pairs `(u, w)` of vectors with `∑ᵢ uᵢ = 0` and
-`∑ⱼ wⱼ = 0`. -/
+-- **Tangent space of `Δ_M × Δ_N`**: the pairs `(u, w)` of vectors with `∑ᵢ uᵢ = 0` and `∑ⱼ wⱼ = 0`.
 def tangentSpace (M N : Type*) [Fintype M] [Fintype N] : Submodule ℝ ((M → ℝ) × (N → ℝ)) :=
   (sumZero M).prod (sumZero N)
 
@@ -481,7 +482,7 @@ theorem fderiv_replicatorMap_mem_tangentSpace (hz : payoff B z ≠ 0) (v : (M �
     ring
 
 /-- **Jacobian of the discrete replicator map on the tangent space.** At a point `r` where the
-derivative of `replicatorMap B` takes values in `tangentSpace M N` (every `r` with
+derivative of `replicatorMap B` maps `tangentSpace M N` into itself (every `r` with
 `payoff B r ≠ 0`, `fderiv_replicatorMap_mem_tangentSpace`), the restriction of that derivative to
 `tangentSpace M N`, an endomorphism of `tangentSpace M N`; it is `0` at the other points. -/
 noncomputable def tangentJacobian (B : Matrix M N ℝ) (r : (M → ℝ) × (N → ℝ)) :
@@ -582,11 +583,11 @@ theorem chartInv_fst (r : StdSimplex ℝ M × StdSimplex ℝ N) (i₀ : M) (j₀
     LinearMap.funLeft_apply, profileVec_fst, Finset.sum_sub_distrib]
   linarith
 
-/-- **Jacobian in an affine chart** (Mehta, Panageas and Piliouras 2015, (8)). The map
-`P ∘ Df(r) ∘ L`, with `P = chartLin i₀ j₀`, `L = chartInvLin i₀ j₀` and `Df(r)` the derivative at
-`r` of `replicatorMap B`. Where `xᵀ B y ≠ 0` at `r`, it is the derivative at `P r` of the map in
-the chart, `a ↦ P (replicatorMap B (r + L (a - P r)))` (`hasFDerivAt_chart`), and it has the
-characteristic polynomial of `tangentJacobian B r` (`charpoly_chartJacobian`). -/
+-- **Jacobian in an affine chart** (Mehta, Panageas and Piliouras 2015, (8)). The map `P ∘ Df(r) ∘
+-- L`, with `P = chartLin i₀ j₀`, `L = chartInvLin i₀ j₀` and `Df(r)` the derivative at `r` of
+-- `replicatorMap B`. Where `xᵀ B y ≠ 0` at `r`, it is the derivative at `P r` of the map in the
+-- chart, `a ↦ P (replicatorMap B (r + L (a - P r)))` (`hasFDerivAt_chart`), and it has the
+-- characteristic polynomial of `tangentJacobian B r` (`charpoly_chartJacobian`).
 noncomputable def chartJacobian (B : Matrix M N ℝ) (r : (M → ℝ) × (N → ℝ)) (i₀ : M) (j₀ : N) :
     Module.End ℝ (({i // i ≠ i₀} → ℝ) × ({j // j ≠ j₀} → ℝ)) :=
   chartLin i₀ j₀ ∘ₗ (fderiv ℝ (replicatorMap B) r : ((M → ℝ) × (N → ℝ)) →ₗ[ℝ] ((M → ℝ) × (N → ℝ)))
@@ -618,10 +619,11 @@ theorem hasFDerivAt_chart {r : (M → ℝ) × (N → ℝ)} (hr : payoff B r ≠ 
     intro a
     simp [P, L, chartJacobian]
 
-/-- **The chart Jacobian has the characteristic polynomial of the tangent Jacobian.** Where
-`xᵀ B y ≠ 0` at `r`, for every `i₀ : M` and `j₀ : N`, `chartJacobian B r i₀ j₀` is the conjugate of
-`tangentJacobian B r` by the isomorphism `chartLin i₀ j₀` from `tangentSpace M N` onto
-`({i // i ≠ i₀} → ℝ) × ({j // j ≠ j₀} → ℝ)`; the two have the same characteristic polynomial. -/
+-- **The chart Jacobian has the characteristic polynomial of the tangent Jacobian.** Where `xᵀ B y ≠
+-- 0` at `r`, for every `i₀ : M` and `j₀ : N`, `chartJacobian B r i₀ j₀` and `tangentJacobian B r`
+-- have the same characteristic polynomial; the proof conjugates the second into the first by the
+-- isomorphism `chartLin i₀ j₀` from `tangentSpace M N` onto `({i // i ≠ i₀} → ℝ) × ({j // j ≠ j₀} →
+-- ℝ)`.
 theorem charpoly_chartJacobian {r : (M → ℝ) × (N → ℝ)} (hr : payoff B r ≠ 0) (i₀ : M)
     (j₀ : N) :
     (chartJacobian B r i₀ j₀).charpoly = (tangentJacobian B r).charpoly := by
@@ -661,8 +663,8 @@ theorem IsLinearlyStable.abs_le_one {r : (M → ℝ) × (N → ℝ)} (h : IsLine
   have := h (μ : ℂ) (by simpa using hroot.map (algebraMap ℝ ℂ))
   rwa [Complex.norm_real, Real.norm_eq_abs] at this
 
-/-- If a linear functional that does not vanish satisfies `φ (f v) = μ * φ v`, then `μ` is an
-eigenvalue of `f`. -/
+/-- On a finite-dimensional space, if a linear functional `φ` that does not vanish satisfies
+`φ (f v) = μ * φ v` for every `v`, then `μ` is an eigenvalue of `f`. -/
 private lemma hasEigenvalue_of_functional {V : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] {f : Module.End ℝ V} {μ : ℝ} (φ : V →ₗ[ℝ] ℝ) {v₀ : V}
     (hv₀ : φ v₀ ≠ 0) (h : ∀ v, φ (f v) = μ * φ v) : f.HasEigenvalue μ := by
@@ -956,12 +958,12 @@ theorem isWeaklyStable_of_isLinearlyStable {r : StdSimplex ℝ M × StdSimplex �
 /-! ### Charts and the reduction of the main theorem to the unstable fixed points -/
 
 omit [Fintype M] [Fintype N] in
-/-- **Affine chart of `Δ_M × Δ_N`.** For `i₀ : M` and `j₀ : N`, the map sending a pair `(x, y)`
-of mixed strategies to the coordinates `((xᵢ)_{i ≠ i₀}, (yⱼ)_{j ≠ j₀})`, the image of its weight
-vectors under `chartLin i₀ j₀`; it is injective
-(`profileChart_injective`), the dropped coordinates being `1 - ∑_{i ≠ i₀} xᵢ` and
-`1 - ∑_{j ≠ j₀} yⱼ`. Mehta, Panageas and Piliouras (2015, Appendix A) measure sets of initial
-conditions by the Lebesgue measure of their image under such a chart. -/
+-- **Affine chart of `Δ_M × Δ_N`.** For `i₀ : M` and `j₀ : N`, the map sending a pair `(x, y)` of
+-- mixed strategies to the coordinates `((xᵢ)_{i ≠ i₀}, (yⱼ)_{j ≠ j₀})`, the image of its weight
+-- vectors under `chartLin i₀ j₀`; it is injective (`profileChart_injective`), the dropped
+-- coordinates being `1 - ∑_{i ≠ i₀} xᵢ` and `1 - ∑_{j ≠ j₀} yⱼ`. Mehta, Panageas and Piliouras
+-- (2015, Appendix A) measure sets of initial conditions by the Lebesgue measure of their image
+-- under such a chart.
 def profileChart (i₀ : M) (j₀ : N) (w : StdSimplex ℝ M × StdSimplex ℝ N) :
     ({i // i ≠ i₀} → ℝ) × ({j // j ≠ j₀} → ℝ) :=
   chartLin i₀ j₀ (profileVec w)
@@ -1001,13 +1003,12 @@ theorem profileChart_injective [Finite M] [Finite N] (i₀ : M) (j₀ : N) :
     · exact h2 ⟨j, hj⟩
   exact Prod.ext (StdSimplex.ext (Finsupp.ext e1)) (StdSimplex.ext (Finsupp.ext e2))
 
-/-- **Unstable fixed points carry every initial condition that does not reach a weakly stable
-equilibrium** (the deduction of Theorem 13 from Theorem 12 and Lemma 10 in Mehta, Panageas and
-Piliouras 2015). Let `B` have positive entries, and suppose that the orbit
-`t ↦ (replicatorMap B)^[t] (profileVec w)` of every pair `w` of mixed strategies converges to
-the weight vectors of a pair of mixed strategies that is a fixed point. Then every `w` whose orbit
-converges to no weakly stable Nash equilibrium has an orbit that converges to a fixed point that
-is not linearly stable. -/
+-- **Unstable fixed points carry every initial condition that does not reach a weakly stable
+-- equilibrium** (the deduction of Theorem 13 from Theorem 12 and Lemma 10 in Mehta, Panageas and
+-- Piliouras 2015). Let `B` have positive entries, and suppose that the orbit `t ↦ (replicatorMap
+-- B)^[t] (profileVec w)` of every pair `w` of mixed strategies converges to the weight vectors of a
+-- pair of mixed strategies that is a fixed point. Then every `w` whose orbit converges to no weakly
+-- stable Nash equilibrium has an orbit that converges to a fixed point that is not linearly stable.
 theorem setOf_not_tendsto_isWeaklyStable_subset (hB : ∀ i j, 0 < B i j)
     (hconv : ∀ w : StdSimplex ℝ M × StdSimplex ℝ N, ∃ r : StdSimplex ℝ M × StdSimplex ℝ N,
       Function.IsFixedPt (replicatorMap B) (profileVec r) ∧
@@ -1027,13 +1028,13 @@ theorem setOf_not_tendsto_isWeaklyStable_subset (hB : ∀ i j, 0 < B i j)
   refine ⟨r, hfix, fun hstab => hw ⟨r, ?_, hlim⟩, hlim⟩
   exact isWeaklyStable_of_isLinearlyStable hfix (payoff_profileVec_pos hB r) hstab
 
-/-- **Unstable fixed points carry every initial condition that does not reach a pure
-equilibrium** when the entries of each row and of each column of `B` are distinct (the second
-part of Theorem 13 of Mehta, Panageas and Piliouras 2015, from Lemmas 6 and 10). Let `B` have
-positive entries, pairwise distinct in each row and in each column, and suppose that the orbit of
-every pair of mixed strategies converges to the weight vectors of a pair of mixed strategies that
-is a fixed point. Then every `w` whose orbit converges to no pure Nash equilibrium has an orbit
-that converges to a fixed point that is not linearly stable. -/
+-- **Unstable fixed points carry every initial condition that does not reach a pure equilibrium**
+-- when the entries of each row and of each column of `B` are distinct (the second part of Theorem
+-- 13 of Mehta, Panageas and Piliouras 2015, from Lemmas 6 and 10). Let `B` have positive entries,
+-- pairwise distinct in each row and in each column, and suppose that the orbit of every pair of
+-- mixed strategies converges to the weight vectors of a pair of mixed strategies that is a fixed
+-- point. Then every `w` whose orbit converges to no pure Nash equilibrium has an orbit that
+-- converges to a fixed point that is not linearly stable.
 theorem setOf_not_tendsto_isPure_subset (hB : ∀ i j, 0 < B i j)
     (hrow : ∀ i j j', j ≠ j' → B i j ≠ B i j') (hcol : ∀ j i i', i ≠ i' → B i j ≠ B i' j)
     (hconv : ∀ w : StdSimplex ℝ M × StdSimplex ℝ N, ∃ r : StdSimplex ℝ M × StdSimplex ℝ N,

@@ -20,6 +20,8 @@ namespace DomainsTest.Biology.PopulationGenetics.HaploidTwoLocusSelection
 
 open Convexity Domains.Biology.PopulationGenetics.HaploidTwoLocusSelection
 open MathlibExt.GameTheory.CoordinationReplicator
+open MathlibExt.Biology.PopulationGenetics.Classical.MultiallelicLD (alleleFreqFst alleleFreqSnd)
+open MathlibExt.Biology.Dynamics.AsymmetricESS (prodStrategy)
 open scoped Matrix
 
 private noncomputable def B : Matrix (Fin 2) (Fin 2) ℝ := !![11 / 10, 9 / 10; 9 / 10, 13 / 10]
@@ -45,14 +47,15 @@ private noncomputable def uniform : StdSimplex ℝ (Fin 2) :=
     (by norm_num [Fin.sum_univ_two])
 
 -- Linkage equilibrium of uniform allele frequencies: each haplotype has frequency `1/4`.
-example (g : Fin 2 × Fin 2) : linkageEquilibrium (profileVec (uniform, uniform)) g = 1 / 4 := by
-  fin_cases g <;> norm_num [linkageEquilibrium, uniform, profileVec]
+example (g : Fin 2 × Fin 2) : prodStrategy (profileVec (uniform, uniform)).1
+    (profileVec (uniform, uniform)).2 g = 1 / 4 := by
+  fin_cases g <;> norm_num [prodStrategy, uniform, profileVec]
 
 -- Selection on the uniform haplotypes: frequencies `B i j / ∑ B = B i j / (21/5)`.
-example : selectHaplotypes B (linkageEquilibrium (profileVec (uniform, uniform))) (1, 1) =
-    13 / 42 := by
+example : selectHaplotypes B (prodStrategy (profileVec (uniform, uniform)).1
+    (profileVec (uniform, uniform)).2) (1, 1) = 13 / 42 := by
   norm_num [selectHaplotypes, MathlibExt.Biology.PopulationGenetics.Selection.select,
-    MathlibExt.Biology.PopulationGenetics.Selection.meanFitness, linkageEquilibrium, uniform,
+    MathlibExt.Biology.PopulationGenetics.Selection.meanFitness, prodStrategy, uniform,
     profileVec, Fintype.sum_prod_type, Fin.sum_univ_two, B]
 
 -- The allele frequencies after one generation, computed through the haplotypes, agree with the
@@ -69,18 +72,24 @@ example : alleleUpdate B (profileVec (uniform, uniform)) =
         Fin.sum_univ_two, B]
 
 example : alleleUpdate B (profileVec (uniform, uniform)) =
-    alleleFreqs (selectHaplotypes B (linkageEquilibrium (profileVec (uniform, uniform)))) :=
+    (alleleFreqFst (selectHaplotypes B (prodStrategy (profileVec (uniform, uniform)).1
+        (profileVec (uniform, uniform)).2)),
+      alleleFreqSnd (selectHaplotypes B (prodStrategy (profileVec (uniform, uniform)).1
+        (profileVec (uniform, uniform)).2))) :=
   rfl
 
--- Marginals of linkage equilibrium are the allele frequencies.
+-- The allele frequencies of linkage-equilibrium haplotype frequencies are the allele frequencies
+-- they are built from, at each locus.
 example (w : StdSimplex ℝ (Fin 2) × StdSimplex ℝ (Fin 3)) :
-    alleleFreqs (linkageEquilibrium (profileVec w)) = profileVec w :=
-  alleleFreqs_linkageEquilibrium w
+    alleleFreqFst (prodStrategy (profileVec w).1 (profileVec w).2) = (profileVec w).1 ∧
+      alleleFreqSnd (prodStrategy (profileVec w).1 (profileVec w).2) = (profileVec w).2 :=
+  ⟨alleleFreqFst_prodStrategy w, alleleFreqSnd_prodStrategy w⟩
 
 -- The mean fitness of linkage-equilibrium frequencies is the payoff `xᵀ B y`.
 example : MathlibExt.Biology.PopulationGenetics.Selection.meanFitness
-    (linkageEquilibrium (profileVec (uniform, uniform))) (fun g => B g.1 g.2) = 21 / 20 := by
-  rw [meanFitness_linkageEquilibrium]
+    (prodStrategy (profileVec (uniform, uniform)).1 (profileVec (uniform, uniform)).2)
+      (fun g => B g.1 g.2) = 21 / 20 := by
+  rw [meanFitness_prodStrategy]
   norm_num [payoff, uniform, profileVec, Matrix.mulVec, dotProduct, Fin.sum_univ_two, B]
 
 -- Fixation of allele `0` at both loci is a fixed point of the allele-frequency update.
