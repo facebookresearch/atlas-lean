@@ -65,6 +65,14 @@ class IsDiscreteDivisible (M : TopRep.{w} ℤ G) [DiscreteTopology M] (𝓜 : Se
 
 variable (M : TopRep.{w} ℤ G) (m : ℕ)
 
+omit [TopologicalSpace G] in
+/-- An element `y` of `M` lies in the `m`-torsion submodule `Submodule.torsionBy ℤ M m` if and only
+if `m • y = 0`. Membership is stated for the module structure `M.ρ` is linear for, which this file
+fixes, so that code outside this module can use it without overriding instances. -/
+theorem mem_torsionBy_iff_nsmul_eq_zero {y : M} :
+    y ∈ Submodule.torsionBy ℤ M (m : ℤ) ↔ m • y = 0 := by
+  rw [Submodule.mem_torsionBy_iff, Nat.cast_smul_eq_nsmul ℤ]
+
 /-- The restriction of the action `M.ρ` of `G` to the `m`-torsion submodule
 `Submodule.torsionBy ℤ M m` of `M`, with the subspace topology, as a continuous representation of
 `G` over `ℤ`. -/
@@ -135,8 +143,7 @@ theorem kummerShortComplex_contShortExact [IsTopologicalGroup G] [DiscreteTopolo
   refine ContShortExact.of_discrete ?_ ?_ ?_ ?_
   · exact fun _ _ h => Subtype.val_injective h
   · intro y hy
-    exact ⟨⟨y, (Submodule.mem_torsionBy_iff _ _).2 ((Nat.cast_smul_eq_nsmul ℤ m y).trans hy)⟩,
-      rfl⟩
+    exact ⟨⟨y, (M.mem_torsionBy_iff_nsmul_eq_zero m).2 hy⟩, rfl⟩
   · exact IsDiscreteDivisible.nsmul_surjective (M := M) (𝓜 := 𝓜) m hm
   · exact IsDiscreteDivisible.isOpen_setOf_ρ_eq (M := M) 𝓜
 
