@@ -18,8 +18,9 @@ balanced family of coalition weights `w` has a *positive balanced gap*
 `v(N) < ∑_S w(S) v(S)` (`not_exists_isCoreAllocation_iff_exists_balancedGap`). The first form,
 `exists_isCoreAllocation_iff_forall_isBalancedWeights`, is the Bondareva–Shapley theorem stated
 with `IsBalancedWeights`. Neither statement assumes nonnegative worths, monotonicity,
-superadditivity or cohesiveness. The cost-orientation counterpart is
-`no_costCore_iff_exists_certificate`.
+superadditivity or cohesiveness. In cost orientation the same dichotomy is Jain and Mahdian's
+Theorem 15.6: costs can be shared within the cost core exactly when no balanced family has
+weighted cost below the grand coalition's cost.
 
 ## References
 
