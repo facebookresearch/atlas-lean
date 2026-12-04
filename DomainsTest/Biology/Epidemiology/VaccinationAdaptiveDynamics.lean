@@ -97,7 +97,7 @@ private noncomputable def piSq : ℝ → ℝ := fun p => 1 + (-2) * p + 1 * p ^ 
 private lemma piSq_eq (p : ℝ) : piSq p = (1 - p) ^ 2 := by
   simp only [piSq]; ring
 
--- `piSq` is a smooth risk function with `p* = 1`.
+-- `piSq` is a risk function with `p* = 1`.
 private lemma isRiskFunction_piSq : IsRiskFunction piSq 1 :=
   isRiskFunction_cubic (fun p hp => by nlinarith [hp.2]) rfl (by norm_num)
 
@@ -138,7 +138,8 @@ example (r ε : ℝ) (hr : r ∈ Ioo 0 1) (hε : ε ∈ Icc 0 1) :
   exact ⟨P₀, hP₀, h0, huniq, hneg⟩
 
 /-- For `π(p) = (1 - p)²` and `ε = 1`, the equilibria stay above a positive bound for all
-`0 < r < 1`, and at the fixed uptake of the equilibrium not vaccinating pays more. -/
+`0 < r < 1`, and for `r = 1/2`, at the fixed uptake of the equilibrium, not vaccinating pays
+more. -/
 example : (∃ P₁ > 0, ∀ r ∈ Ioo (0 : ℝ) 1, ∀ P ∈ Icc (0 : ℝ) 1,
       adaptiveField r 1 piSq P = 0 → P₁ < P) ∧
     ∀ P₀ ∈ Icc (0 : ℝ) 1, adaptiveField (1 / 2) 1 piSq P₀ = 0 →
@@ -213,20 +214,48 @@ example : {P ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic P = 0} = {1
     · right; right; linarith
   · rintro (h | h | h) <;> subst h <;> norm_num
 
-/-- For `piCubic`, `r = 18/19` and `ε = 1` all equilibria are non-degenerate, so their number is
-odd and the second one from below is unstable. -/
-example : Odd {P ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic P = 0}.ncard := by
-  have h3 := (equilibria_and_saddleNode_bifurcations isRiskFunction_piCubic
-    contDiff_piCubic).2.2.1 (18 / 19) ⟨by norm_num, by norm_num⟩ 1 ⟨zero_le_one, le_rfl⟩
-  refine (h3 fun P hP h0 => ?_).2.1
-  rw [adaptiveField_piCubic_factor] at h0
-  rw [deriv_adaptiveField_piCubic]
-  have : (P - 1 / 4) * (P - 1 / 2) * (P - 4 / 5) = 0 := by nlinarith
-  rcases mul_eq_zero.1 this with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · rw [show P = 1 / 4 by linarith]; norm_num
-    · rw [show P = 1 / 2 by linarith]; norm_num
-  · rw [show P = 4 / 5 by linarith]; norm_num
+/-- For `piCubic`, `r = 18/19` and `ε = 1` all equilibria are non-degenerate, so, by item 3 of the
+theorem, their number is odd, and the equilibrium `1/2`, with exactly one equilibrium below it, is
+unstable. -/
+example : Odd {P ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic P = 0}.ncard ∧
+    0 < deriv (adaptiveField (18 / 19) 1 piCubic) (1 / 2) := by
+  have hnd : ∀ P ∈ Icc (0 : ℝ) 1, adaptiveField (18 / 19) 1 piCubic P = 0 →
+      deriv (adaptiveField (18 / 19) 1 piCubic) P ≠ 0 := by
+    intro P _ h0
+    rw [adaptiveField_piCubic_factor] at h0
+    rw [deriv_adaptiveField_piCubic]
+    have : (P - 1 / 4) * (P - 1 / 2) * (P - 4 / 5) = 0 := by nlinarith
+    rcases mul_eq_zero.1 this with h | h
+    · rcases mul_eq_zero.1 h with h | h
+      · rw [show P = 1 / 4 by linarith]; norm_num
+      · rw [show P = 1 / 2 by linarith]; norm_num
+    · rw [show P = 4 / 5 by linarith]; norm_num
+  obtain ⟨-, hodd, halt⟩ := (equilibria_and_saddleNode_bifurcations isRiskFunction_piCubic
+    contDiff_piCubic).2.2.1 (18 / 19) ⟨by norm_num, by norm_num⟩ 1 ⟨zero_le_one, le_rfl⟩ hnd
+  refine ⟨hodd, ?_⟩
+  have hbelow : {Q ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic Q = 0 ∧ Q < 1 / 2} =
+      {1 / 4} := by
+    ext Q
+    simp only [mem_ofPred_eq, mem_singleton_iff, adaptiveField_piCubic_factor]
+    constructor
+    · rintro ⟨-, h, hlt⟩
+      have : (Q - 1 / 4) * (Q - 1 / 2) * (Q - 4 / 5) = 0 := by nlinarith
+      rcases mul_eq_zero.1 this with h | h
+      · rcases mul_eq_zero.1 h with h | h
+        · linarith
+        · linarith
+      · linarith
+    · rintro rfl
+      norm_num
+  have h12 : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have hz : adaptiveField (18 / 19) 1 piCubic (1 / 2) = 0 := by
+    rw [adaptiveField_piCubic_factor]; norm_num
+  have hiff := halt (1 / 2) h12 hz
+  rw [hbelow, Set.ncard_singleton] at hiff
+  rcases lt_trichotomy (deriv (adaptiveField (18 / 19) 1 piCubic) (1 / 2)) 0 with h | h | h
+  · exact absurd (hiff.1 h) Nat.not_even_one
+  · exact absurd h (hnd _ h12 hz)
+  · exact h
 
 /-! ### A cubic with a flat point: a line in the diagram in `ε`, and a fold in `r` -/
 
