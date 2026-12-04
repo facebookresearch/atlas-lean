@@ -37,13 +37,13 @@ that is, `ẋ = f(x) + u g(x)` with `g(x) = (-(α + d) x₁, α x₁)`. Here `d 
 rates are nonnegative, and the critical volume satisfies `0 < V_c < 1 - ε`. The control problem is
 to maximize the time `t_c` during which `x₁ + x₂ ≤ V_c`.
 
-Trajectories are Carathéodory solutions (integral form) for Lebesgue-measurable doses with values
+Trajectories are Carathéodory solutions (integral form) for Borel-measurable doses with values
 in `[0, M]`. The module proves the parts of the source's analysis that do not need the maximum
 principle: the boundary control that holds the tumour volume, forward invariance of the simplex,
 convergence to the fully resistant state `(0, 1)` when `ε > 0`, `p_r > 0` and `x(0) ≠ (0, 0)`,
 the location of singular arcs of extremal lifts on the line `a x₁ + b x₂ = c`, their absence when
-`α = 0` and `ε > 0`, and the equivalence of the source's standing assumption (49) with
-`c / a ≤ V_c` and `c / b ≤ V_c`.
+`α = 0` and `ε > 0`, and, for `α > 0`, the equivalence of the source's standing assumption
+(49) with `c / a ≤ V_c` and `c / b ≤ V_c`.
 
 ## Main definitions
 
@@ -60,7 +60,8 @@ the location of singular arcs of extremal lifts on the line `a x₁ + b x₂ = c
   that holds the tumour volume constant is `u_p`.
 * `boundaryControl_of_tumourVolume_eq`, `div_le_boundaryControl`, `boundaryControl_le_iff`:
   `u_p` on the critical line, its lower bound `(1 - V_c) / d` and its feasibility threshold.
-* `IsTrajectory.not_hold_of_lt`: holding at `V_c` never occurs when `M < (1 - V_c) / d`.
+* `IsTrajectory.not_hold_of_lt`: holding at `V_c` never occurs when `M < (1 - V_c) / d`, for
+  trajectories with `x(0) ∈ Ω` and `x₁(0) > 0`.
 * `IsTrajectory.mem_simplex`, `IsTrajectory.fst_pos`: forward invariance of the simplex and
   positivity of the sensitive fraction.
 * `IsTrajectory.tendsto_resistant`: for `ε > 0` and `p_r > 0`, every trajectory from
@@ -68,7 +69,8 @@ the location of singular arcs of extremal lifts on the line `a x₁ + b x₂ = c
 * `IsExtremalLift.line_of_switchingFunction_eq_zero`,
   `IsExtremalLift.not_singular_of_alpha_eq_zero`: singular arcs lie on `a x₁ + b x₂ = c` and do
   not exist for `α = 0`, `ε > 0`.
-* `standing_assumption_iff`: the source's condition (49) is `c / a ≤ V_c ∧ c / b ≤ V_c`.
+* `standing_assumption_iff`: for `α > 0`, the source's condition (49) is
+  `c / a ≤ V_c ∧ c / b ≤ V_c`.
 
 ## References
 
@@ -151,13 +153,13 @@ resistance model*, Frontiers in Bioengineering and Biotechnology 8 (2020), 501,
 def preFailureRegion : Set (ℝ × ℝ) :=
   {x | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ x.1 + x.2 ≤ P.Vc}
 
-/-- **Admissible dose.** A Lebesgue-measurable `u : ℝ → ℝ` with `0 ≤ u(t) ≤ M` at every time
+/-- **Admissible dose.** A Borel-measurable `u : ℝ → ℝ` with `0 ≤ u(t) ≤ M` at every time
 `t`.
 Source: J. M. Greene, C. Sanchez-Tapia and E. D. Sontag, *Mathematical details on a cancer
 resistance model*, Frontiers in Bioengineering and Biotechnology 8 (2020), 501,
 <https://doi.org/10.3389/fbioe.2020.00501>, Section 3, Eq. (4). -/
 structure IsAdmissible (u : ℝ → ℝ) : Prop where
-  /-- The dose is Lebesgue measurable. -/
+  /-- The dose is Borel measurable. -/
   measurable : Measurable u
   /-- The dose takes values in `[0, M]`. -/
   mem_Icc : ∀ t, u t ∈ Icc 0 P.M
