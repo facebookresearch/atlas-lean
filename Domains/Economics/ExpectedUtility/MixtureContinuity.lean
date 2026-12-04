@@ -27,9 +27,9 @@ sets lie in the closed interval `[0, 1]`, so being closed in `ℝ` is the same a
 `[0, 1]`.
 
 Independence (Definition 5.2) is Atlas's `SatisfiesIndependence`, stated for weights in
-`(0, 1]`. The weight `1` adds nothing (`satisfiesIndependence_iff_lt_one`); the weight `0`
-must stay excluded, since independence at weight `0` forces every two lotteries to be
-indifferent (`forall_of_independence_zero`).
+`(0, 1]`. The weight `1` adds nothing (`satisfiesIndependence_iff_lt_one`). For a reflexive
+relation, independence at weight `0` would make every pair of lotteries indifferent
+(`forall_of_independence_zero`): both mixtures equal the common lottery.
 
 Closed mixture contours give the Archimedean property of `exists_isExpectedUtilityRepresentation`
 from completeness alone: for `p ≻ q ≻ r`, the endpoint weight `1` lies outside the closed set
@@ -52,7 +52,8 @@ that pair.
 
 ## Main results
 
-* `satisfiesArchimedean_of_mixtureContinuity`: closed contours imply the Archimedean property.
+* `satisfiesArchimedean_of_mixtureContinuity`: for a complete relation, closed mixture contours
+  imply the Archimedean property.
 * `exists_isExpectedUtilityRepresentation_iff`: Proposition 5.1 for a relation on lotteries.
 * `MathlibExt.Economics.Preference.exists_isExpectedUtilityRepresentation_iff`: Proposition 5.1
   for a bundled preference on lotteries.
@@ -87,13 +88,15 @@ def SatisfiesMixtureContinuity (R : StdSimplex ℝ X → StdSimplex ℝ X → Pr
   ∀ p q r : StdSimplex ℝ X,
     IsClosed (upperMixtureContour R p q r) ∧ IsClosed (lowerMixtureContour R p q r)
 
-/-- Membership in the upper mixture contour, for a weight known to lie in `[0, 1]`. -/
+/-- For `α ∈ [0, 1]`, `α` lies in the upper mixture contour if and only if
+`α p + (1 - α) q ≿ r`. -/
 theorem mem_upperMixtureContour_iff {R : StdSimplex ℝ X → StdSimplex ℝ X → Prop}
     {p q r : StdSimplex ℝ X} {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) :
     α ∈ upperMixtureContour R p q r ↔ R (mix α h0 h1 p q) r :=
   ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨h0, h1, h⟩⟩
 
-/-- Membership in the lower mixture contour, for a weight known to lie in `[0, 1]`. -/
+/-- For `α ∈ [0, 1]`, `α` lies in the lower mixture contour if and only if
+`r ≿ α p + (1 - α) q`. -/
 theorem mem_lowerMixtureContour_iff {R : StdSimplex ℝ X → StdSimplex ℝ X → Prop}
     {p q r : StdSimplex ℝ X} {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) :
     α ∈ lowerMixtureContour R p q r ↔ R r (mix α h0 h1 p q) :=
@@ -138,10 +141,8 @@ theorem forall_of_independence_zero {R : StdSimplex ℝ X → StdSimplex ℝ X �
 
 /-! ### From closed contours to the Archimedean property -/
 
-/-- Closed mixture contours imply the Archimedean property, using completeness only. For
-`p ≻ q ≻ r`, weights near `1` lie outside the closed set `{α | q ≿ α p + (1 - α) r}`, which
-misses `1`, and weights near `0` lie outside the closed set `{α | α p + (1 - α) r ≿ q}`, which
-misses `0`. -/
+/-- A complete relation with closed mixture contours is Archimedean: for every `p ≻ q ≻ r`,
+there are `α, β ∈ (0, 1)` such that `α p + (1 - α) r ≻ q` and `q ≻ β p + (1 - β) r`. -/
 theorem satisfiesArchimedean_of_mixtureContinuity
     {R : StdSimplex ℝ X → StdSimplex ℝ X → Prop}
     (hcomplete : ∀ p q, R p q ∨ R q p) (hC : SatisfiesMixtureContinuity R) :
