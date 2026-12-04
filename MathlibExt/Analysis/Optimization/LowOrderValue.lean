@@ -43,8 +43,8 @@ an active index, then strictly improve that function.
   active function strictly improves the upper envelope, so the two-step scheme increases it
   strictly.
 * `lovoMin_armijo`, `lovoMin_lt_of_armijo`: an Armijo step (`ArmijoCondition`) for an active
-  function is an Armijo step for the lower envelope, and along a descent direction it decreases
-  the envelope strictly.
+  function satisfies the sufficient-decrease test for the lower envelope, and along a descent
+  direction it decreases the envelope strictly.
 
 The convergence theorems for Algorithm A1 of the source (Theorems 1 and 2) are not formalized
 here.
@@ -147,7 +147,8 @@ theorem mem_activeMax_iff {f : ι → E → ℝ} {x : E} {i : ι} :
   refine ⟨fun h j => h ▸ le_lovoMax f x j, fun h => le_antisymm (le_lovoMax f x i) ?_⟩
   exact Finset.sup'_le _ _ fun j _ => h j
 
-/-- **Some index is active for the lower envelope.** $I_{\min}(x)$ is nonempty.
+/-- **Some index is active for the lower envelope.** For functions $f_i$ indexed by a nonempty
+finite type, $I_{\min}(x)$ is nonempty.
 
 Source: L. Martínez, R. Andreani and J. M. Martínez, "Convergent algorithms for protein
 structural alignment", BMC Bioinformatics 8 (2007), article 306, doi:10.1186/1471-2105-8-306,
@@ -156,7 +157,8 @@ theorem exists_mem_activeMin (f : ι → E → ℝ) (x : E) : ∃ i, i ∈ activ
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty fun j => f j x
   exact ⟨i, hi.symm⟩
 
-/-- **Some index is active for the upper envelope.** Some $f_i$ attains $\max_j f_j(x)$.
+/-- **Some index is active for the upper envelope.** For functions $f_i$ indexed by a nonempty
+finite type, some $f_i$ attains $\max_j f_j(x)$.
 
 Source: L. Martínez, R. Andreani and J. M. Martínez, "Convergent algorithms for protein
 structural alignment", BMC Bioinformatics 8 (2007), article 306, doi:10.1186/1471-2105-8-306,
@@ -324,8 +326,11 @@ private theorem le_clarkeDirDeriv {F : E → ℝ} {x v : E} {y : ℝ → E}
           (((F (p.1 + p.2 • v) - F p.1) / p.2 : ℝ) : EReal)) hφ
         simpa [limsup, Filter.map_map, Function.comp_def] using this
 
-/-- **Critical points are Clarke stationary.** If some active $f_i$, with $i \in I_{\min}(x)$, has
-derivative $0$ at $x$, then $x$ is a Clarke stationary point of $f_{\min}$.
+/-- **Critical points are Clarke stationary.** Let $f_i : E \to \mathbb{R}$ be finitely many
+functions, at least one, on a real normed space $E$; write $f_{\min}(x) = \min_i f_i(x)$ for their
+lower envelope and $I_{\min}(x)$ for the set of indices $i$ that attain it, $f_i(x) = f_{\min}(x)$.
+If some active $f_i$, with $i \in I_{\min}(x)$, has derivative $0$ at $x$, then $x$ is a Clarke
+stationary point of $f_{\min}$.
 
 Source: L. Martínez, R. Andreani and J. M. Martínez, "Convergent algorithms for protein
 structural alignment", BMC Bioinformatics 8 (2007), article 306, doi:10.1186/1471-2105-8-306,
@@ -350,7 +355,8 @@ theorem IsCritical.isClarkeStationary {f : ι → E → ℝ} {x : E} (h : IsCrit
   rw [sub_add_cancel]
   exact div_le_div_of_nonneg_right (by linarith) ht.le
 
-/-- **Critical points of the upper envelope are Clarke stationary.** If some active $f_i$, with
+/-- **Critical points of the upper envelope are Clarke stationary.** Let $f_i : E \to \mathbb{R}$
+be finitely many functions, at least one, on a real normed space $E$. If some active $f_i$, with
 $f_i(x) = \max_j f_j(x)$, has derivative $0$ at $x$, then $x$ is a Clarke stationary point of
 $\max_j f_j$.
 
@@ -371,9 +377,7 @@ theorem IsMaxCritical.isClarkeStationary {f : ι → E → ℝ} {x : E} (h : IsM
   exact div_le_div_of_nonneg_right (by linarith) ht.le
 
 /-- **Away from ties the upper envelope is smooth.** If $i$ is the only active index at $x$, every
-$f_j$ is continuous at $x$ and $f_i$ is $C^n$ at $x$, then $\max_j f_j$ is $C^n$ at $x$. So when
-every $f_j$ is $C^n$, the envelope can fail to be $C^n$ only where two of them tie for the
-maximum.
+$f_j$ is continuous at $x$ and $f_i$ is $C^n$ at $x$, then $\max_j f_j$ is $C^n$ at $x$.
 
 Source: L. Martínez, R. Andreani and J. M. Martínez, "Convergent algorithms for protein
 structural alignment", BMC Bioinformatics 8 (2007), article 306, doi:10.1186/1471-2105-8-306,
@@ -456,8 +460,8 @@ open MathlibExt.Analysis.Optimization.LineSearch
 variable {ι E : Type*} [Fintype ι] [Nonempty ι] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [CompleteSpace E]
 
-/-- **Armijo steps for an active function are Armijo steps for the envelope.** If
-$\nu \in I_{\min}(x)$ and the step $\alpha$ along $d$ satisfies the Armijo condition with
+/-- **Armijo steps for an active function satisfy the sufficient-decrease test for the envelope.**
+If $\nu \in I_{\min}(x)$ and the step $\alpha$ along $d$ satisfies the Armijo condition with
 constant $\delta$ for $f_\nu$, then
 $f_{\min}(x + \alpha d) \le f_{\min}(x) + \delta \alpha \langle \nabla f_\nu(x), d \rangle$.
 
