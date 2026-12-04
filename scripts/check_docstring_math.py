@@ -21,16 +21,16 @@ which the base did not have, deprecated, or documented otherwise (sync_wiki.docs
 sources). A declaration that has a page already counts too: the batch leaves that page as it is and lists it for an
 editor to compare with the new docstring. Its module must get pages, as the next batch places it: the taxonomy is
 --head's with the batch's placement plan applied (graph_batch.placement_plan), for the batch that starts where the last
-batch the branch holds ended (window_start), however long before the branch's merge base: it places a module new since
-then where the declarations it took were placed. A new module in a folder with no subject that only a `Place:` line
-would place, in its pull request's description or in that of an earlier one since the last batch, which the check cannot
-read, is checked as placed, as CONTRIBUTING.md asks for such a line; its page's text does not depend on where it is
-placed, and the output names the module. A module there that is older than the last batch gets no pages from a batch,
-and the output says that its docstrings are not checked; with no batch merged yet, or no batch that is surely the last,
-every module the changes touch in such a folder is checked as placed. Both sides are read from Git with this checkout's
-tools, as the sync reads them, each with the Lean index of its whole tree, so that a name two modules declare counts as
-the index counts it; docstrings are read only from the Lean files that differ, and from those that declare a name the
-index of --head has and the base's has not.
+batch on the main the branch took in ended (window_start), however long before the branch's merge base: it places a
+module new since then where the declarations it took were placed. A new module in a folder with no subject that only a
+`Place:` line would place, in its pull request's description or in that of an earlier one since the last batch, which
+the check cannot read, is checked as placed, as CONTRIBUTING.md asks for such a line; its page's text does not depend on
+where it is placed, and the output names the module. A module there that is older than the last batch gets no pages from
+a batch, and the output says that its docstrings are not checked; with no batch merged yet, or when the branch holds a
+batch that did not land on that main, every module the changes touch in such a folder is checked as placed. Both sides
+are read from Git with this checkout's tools, as the sync reads them, each with the Lean index of its whole tree, so
+that a name two modules declare counts as the index counts it; docstrings are read only from the Lean files that differ,
+and from those that declare a name the index of --head has and the base's has not.
 
 It checks declaration pages only. A module docstring, the first `/-!` block, reaches a page only as its `# ` heading,
 and only when that heading holds no math (generate_wiki.page_title). Folder pages are out of scope: the titles their
@@ -110,17 +110,16 @@ def placed_taxonomy(start: str | None, base: str, head: str, indexes: tuple) -> 
 
 
 def window_start(base: str, head: str) -> str | None:
-    """Where the next batch starts: where the newest batch the branch holds ended, its `Graph-sync-through:` commit,
-    among the last batch merged into --head's first-parent history and the last merged into that of the merge base
-    *base*, the main the branch took in, maybe through a merge of main (graph_batch.last_batch); the later of the two
-    when one comes after the other. None when no batch has merged, or when neither comes after the other."""
-    found = {last[2] for commit in (head, base) if (last := batch.last_batch(commit))}
-    if len(found) < 2:
-        return found.pop() if found else None
-    first, second = found
-    if batch.is_ancestor(first, second):
-        return second
-    return first if batch.is_ancestor(second, first) else None
+    """Where the next batch starts: where the last batch merged into the first-parent history of the merge base *base*,
+    the main the branch took in, ended, its `Graph-sync-through:` commit (graph_batch.last_batch). None when no batch
+    has merged there, or when the last batch on --head's first-parent history is neither that batch nor an earlier one
+    that landed on that main: a batch only the branch holds says nothing of where main's next batch starts."""
+    on_main, own = batch.last_batch(base), batch.last_batch(head)
+    if on_main is None:
+        return None
+    if own in (None, on_main) or batch.is_ancestor(own[0], base) and batch.is_ancestor(own[2], on_main[2]):
+        return on_main[2]
+    return None
 
 
 def articles(tree: Path, paths: set[str], index, taxonomy: dict) -> tuple[dict, set[str]]:
