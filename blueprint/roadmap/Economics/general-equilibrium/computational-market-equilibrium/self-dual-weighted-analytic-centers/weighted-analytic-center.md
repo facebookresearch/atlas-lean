@@ -20,4 +20,4 @@ None.
 
 ## Sources
 
-- Y. Ye, "A path to the Arrow–Debreu competitive market equilibrium", *Mathematical Programming*, <https://doi.org/10.1007/s10107-006-0065-5>: Section 2.1, problem (2) and conditions (3), and Section 3.1, problem (16), conditions (17) and the definition after Theorem 4. Locators are to the accepted manuscript dated February 20, 2004 and revised July 15, 2005, by its page numbers; the published pagination was not checked. Pages 4–5 and 15.
+- Y. Ye, "A path to the Arrow–Debreu competitive market equilibrium", *Mathematical Programming*, <https://doi.org/10.1007/s10107-006-0065-5>: Section 2.1, problem (2) and conditions (3), and Section 3.1, problem (16), conditions (17) and the definition after Theorem 4. Locators are to the author's revised manuscript dated February 20, 2004 (revised July 15, 2005), by its page numbers; the published pagination was not checked. Pages 4–5 and 15.

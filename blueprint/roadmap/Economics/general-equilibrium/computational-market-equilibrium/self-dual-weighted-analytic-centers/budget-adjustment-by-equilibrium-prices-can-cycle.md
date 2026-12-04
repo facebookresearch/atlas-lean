@@ -20,4 +20,4 @@ Equilibrium prices are unique by [the Eisenberg–Gale convex program for linear
 
 ## Sources
 
-- Y. Ye, "A path to the Arrow–Debreu competitive market equilibrium", *Mathematical Programming*, <https://doi.org/10.1007/s10107-006-0065-5>: Section 3.1, the two-consumer example after Corollary 2, with budgets $w_1 = 2$, $w_2 = 1$. Locators are to the accepted manuscript dated February 20, 2004 and revised July 15, 2005, by its page numbers; the published pagination was not checked. Page 17.
+- Y. Ye, "A path to the Arrow–Debreu competitive market equilibrium", *Mathematical Programming*, <https://doi.org/10.1007/s10107-006-0065-5>: Section 3.1, the two-consumer example after Corollary 2, with budgets $w_1 = 2$, $w_2 = 1$. Locators are to the author's revised manuscript dated February 20, 2004 (revised July 15, 2005), by its page numbers; the published pagination was not checked. Page 17.
