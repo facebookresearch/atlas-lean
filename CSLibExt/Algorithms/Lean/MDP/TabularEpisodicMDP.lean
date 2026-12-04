@@ -52,7 +52,8 @@ law of `(x_h, …, x_H)`, built by binding the stage kernels.
 
 The values are finite sums over the sequences of states, of their probability under the trajectory
 law times their return; `value_eq_expect` identifies them with the expectation `PMF.expect` for
-every σ-algebra on the states in which singletons are measurable. The optimality proofs run the
+every σ-algebra on the states in which singletons are measurable, and `PMF.expect_bind` gives
+their one-step recursion. The optimality proofs run the
 Q-value `qValue`, the Bellman optimality operator `bellman` and the greedy policy `greedy` of the
 Markov decision process `MDP.ofPMF (M.reward h) (M.trans h)` of each stage, undiscounted, with
 `qValue_mono` and `qValue_greedy`. `exists_value_eq_optimalValue` gives a policy optimal at every
