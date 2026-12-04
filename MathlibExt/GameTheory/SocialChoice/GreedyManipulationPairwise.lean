@@ -187,8 +187,9 @@ theorem bttMonotone_profileScoreTrialScore {Alt Voter : Type*} [Fintype Alt] [Fi
   rw [e1, e2]
   exact hmono _ _ a (netPreference_le_of_belowSet_subset P hr hr' hsub)
 
-/-- When `enum` lists every candidate exactly once, a ballot returned by greedy manipulation
-makes the target a co-winner of the profile score `S` with that ballot added. -/
+/-- For a profile score `S` that is monotone in every net preference of each candidate, when
+`enum` lists every candidate exactly once, a ballot returned by greedy manipulation makes
+the target a co-winner of `S` with that ballot added. -/
 theorem greedyManipulation_profileScoreTrialScore_sound {Alt Voter : Type*} [Fintype Alt]
     [Fintype Voter] [DecidableEq Alt] {S : Profile Alt (Option Voter) → Alt → ℤ}
     (hmono : ∀ Q Q' a, (∀ b, netPreference Q a b ≤ netPreference Q' a b) → S Q a ≤ S Q' a)
@@ -201,9 +202,9 @@ theorem greedyManipulation_profileScoreTrialScore_sound {Alt Voter : Type*} [Fin
     greedyManipulation_sound henum (bttMonotone_profileScoreTrialScore hmono P) hr
   exact ⟨hrank, (scoreWinner_profileScoreTrialScore_iff S P ⟨r, hrank⟩ p).mp hwin⟩
 
-/-- When `enum` lists every candidate exactly once, greedy manipulation succeeds if and only
-if some strict ballot of the added voter makes the target a co-winner by the profile
-score `S`. -/
+/-- For a profile score `S` that is monotone in every net preference of each candidate, when
+`enum` lists every candidate exactly once, greedy manipulation succeeds if and only if some
+strict ballot of the added voter makes the target a co-winner by `S`. -/
 theorem greedyManipulation_profileScoreTrialScore_iff {Alt Voter : Type*} [Fintype Alt]
     [Fintype Voter] [DecidableEq Alt] {S : Profile Alt (Option Voter) → Alt → ℤ}
     (hmono : ∀ Q Q' a, (∀ b, netPreference Q a b ≤ netPreference Q' a b) → S Q a ≤ S Q' a)
@@ -255,7 +256,7 @@ theorem scoreWinner_copelandTrialScore_iff {Alt Voter : Type*} [Fintype Alt] [Fi
 
 /-- Copeland scores are monotone in the net preferences of `a`: rising net preferences can
 only add majority wins and remove majority losses. -/
-private theorem copelandScore_mono_of_netPreference_le {Alt Voter : Type*} [Fintype Alt]
+theorem copelandScore_mono_of_netPreference_le {Alt Voter : Type*} [Fintype Alt]
     [Fintype Voter] [DecidableEq Alt] (Q Q' : Profile Alt Voter) (a : Alt)
     (hnet : ∀ b, netPreference Q a b ≤ netPreference Q' a b) :
     copelandScore Q a ≤ copelandScore Q' a := by
@@ -419,7 +420,7 @@ theorem scoreWinner_maximinTrialScore_iff {Alt Voter : Type*} [Fintype Alt] [Fin
 
 /-- Maximin scores are monotone in the net preferences of `a`: rising net preferences can
 only raise the least one. -/
-private theorem maximinScore_mono_of_netPreference_le {Alt Voter : Type*} [Fintype Alt]
+theorem maximinScore_mono_of_netPreference_le {Alt Voter : Type*} [Fintype Alt]
     [Fintype Voter] [DecidableEq Alt] [Nontrivial Alt] (Q Q' : Profile Alt Voter) (a : Alt)
     (hnet : ∀ b, netPreference Q a b ≤ netPreference Q' a b) :
     maximinScore Q a ≤ maximinScore Q' a := by
