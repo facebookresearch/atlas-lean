@@ -5,6 +5,7 @@ Separation criteria and Markov properties of directed and undirected graphical m
 - [Canonical junctions: chain, fork and collider](canonical-junctions-chain-fork-and-collider/README.md)
 - [Hammersley–Clifford: positive Markov weights factorize over cliques](hammersley-clifford-positive-markov-weights-fact/README.md)
 - [Markov random fields: Gibbs factorization and the Markov properties](markov-random-fields-gibbs-factorization-and-the/README.md)
+- [Poisson Markov networks](poisson-markov-networks/README.md)
 - [The moralization criterion for d-separation](the-moralization-criterion-for-d-separation/README.md)
 - [The PC adjacency phase over an abstract independence oracle](the-pc-adjacency-phase-over-an-abstract-independ/README.md)
 - [Verma and Pearl: Markov-equivalent structures have the same d-separations](verma-and-pearl-markov-equivalent-structures-hav/README.md)

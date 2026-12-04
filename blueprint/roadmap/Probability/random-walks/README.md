@@ -14,6 +14,8 @@ Sums of i.i.d. steps as processes: the drift/oscillation dichotomy, limsup and l
 - [Gumbel limit of the maximal segment score](gumbel-limit-of-the-maximal-segment-score/README.md)
 - [Calibration of Karlin–Altschul p-values](calibration-of-karlin-altschul-p-values/README.md)
 - [Cover times of random walks on graphs](cover-times-of-random-walks-on-graphs/README.md)
+- [Directed configuration meeting-time scale](directed-configuration-meeting-time-scale/README.md)
+- [Directed configuration model](directed-configuration-model/README.md)
 - [Random walks on finite groups](random-walks-on-finite-groups/README.md)
 - [Random walks on Ramanujan graphs](random-walks-on-ramanujan-graphs/README.md)
 - [Bertrand's ballot theorem](bertrand-ballot.md)
