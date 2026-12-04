@@ -35,12 +35,12 @@ plays a best response and `d` is stationary.
 
 ## Main results
 
-* `stationary_equilibria`: a stationary equilibrium exists, and at a distribution with no mass on
-  `A`, `I`, `U` and on the zones `Z⁰_s` that agents leave, a policy that follows the rule of the
-  source's Proposition 1 in `S` and `R` (`FollowsRule`) keeps the distribution stationary and is
-  a best response in `S` and `R`; every best response there uses only the activation degrees
-  `A*_{s,z}`, and the policy in `A`, `I` and `U` can be chosen so that the social state is a
-  stationary equilibrium.
+* `stationary_equilibria`: a stationary equilibrium exists; and, for `α > 0` and `c_mig > 0`, at a
+  distribution with no mass on `A`, `I`, `U` and on the zones `Z⁰_s` that agents leave, a policy
+  that follows the rule of the source's Proposition 1 in `S` and `R` (`FollowsRule`) keeps the
+  distribution stationary and is a best response in `S` and `R`, every best response there uses
+  only the activation degrees `A*_{s,z}`, and the policy in `A`, `I` and `U` can be chosen so that
+  the social state is a stationary equilibrium.
 
 Existence is Kakutani's theorem (`MathlibExt.Analysis.Convex.KakutaniFixedPoint.exists_mem_self`)
 for the correspondence `(π, d) ↦ (∏ B(π, d), {d P(π, d)})` on the product of simplices; the closed
@@ -50,7 +50,7 @@ graph comes from the continuity of `Q` and `P` in the social state, through CSLi
 no mass on `A` and `I`, the infection states `S` and `R` never change, so the values of `S` and
 `R` agents that follow the rule are `ruleValue`: staying forever in `z` is worth
 `r*_act[s, z] / (1 - α)`, and leaving `z` for a best zone `r*_act[s, z] - c_mig +
-α r̄_act[s] / (1 - α)`, which is better exactly on `Z⁰_s`.
+α r̄_act[s] / (1 - α)`, which is better exactly on `Z⁰_s` (for `α > 0`).
 
 ## Relation to the source
 
@@ -60,8 +60,8 @@ no mass on `A` and `I`, the infection states `S` and `R` never change, so the va
   file).
 * Proposition 1 of the source states that every social state with the four properties of its
   statement, the rule holding in all five infection states, is a stationary equilibrium. The rule
-  need not be a best response in `A`, `I` and `U`, whose agents change infection state (see the
-  test file), so `stationary_equilibria` states the parts that hold.
+  need not be a best response in infection states that change, such as `I` and `A` (see the test
+  file), so `stationary_equilibria` states the parts that hold.
 * `δ^R_U > 0` is not used.
 
 ## References
@@ -99,6 +99,7 @@ inductive Infection where
   | U
   deriving DecidableEq
 
+-- `S` is the default infection state.
 instance : Inhabited Infection := ⟨.S⟩
 
 /-- The enumeration of `Infection` is `{S, A, I, R, U}`. -/
@@ -124,9 +125,9 @@ activation degree `aMax` (activation degrees `a ∈ {0, …, aMax}`, as `Fin (aM
   cost `c_dis` of illness, any real numbers;
 * the discount factor `α ∈ [0, 1)`.
 
-The source also takes `δ^I_A > 0`, `δ^R_I > 0`, `o ≥ 0` non-decreasing with `o[0] = 0`, and
+The source also takes `δ^I_A > 0`, `δ^R_I > 0`, `o ≥ 0` non-decreasing with `o[0] = 0`,
 `c ≥ 0` non-decreasing in `a` with `c[I, z, a] ≥ c[S, z, a] = c[A, z, a] = c[U, z, a] ≥
-c[R, z, a]`; these are not fields of the structure.
+c[R, z, a]`, and `c_mig ≥ 0`; these are not fields of the structure.
 
 Source: E. Elokda, S. Bolognani, A. R. Hota, "A Dynamic Population Model of Strategic Interaction
 and Migration under Epidemic Risk", arXiv:2109.03182 (2021), Section II.C (`β_A`, `β_I`, the `δ`s
@@ -192,13 +193,12 @@ def stateActivity (π : Policy Z aMax) (d : StdSimplex ℝ (State Z)) (s : Infec
 def activity (π : Policy Z aMax) (d : StdSimplex ℝ (State Z)) (z : Z) : ℝ :=
   ∑ s, stateActivity π d s z
 
--- The probability `γ^s_z = e^s_z / (e_z + ε)` that a contact in zone `z` is with an agent in
--- infection state `s`.
+-- The share `γ^s_z = e^s_z / (e_z + ε)` of infection state `s` in the activity of zone `z`.
 noncomputable def encounterProb (θ : Parameters Z aMax) (π : Policy Z aMax)
     (d : StdSimplex ℝ (State Z)) (s : Infection) (z : Z) : ℝ :=
   stateActivity π d s z / (activity π d z + θ.ε)
 
--- The probability `1 - β_A γ^A_z - β_I γ^I_z` that one contact in zone `z` does not infect.
+-- `q_z = 1 - β_A γ^A_z - β_I γ^I_z`, for one contact in zone `z` that does not infect.
 noncomputable def escapeProb (θ : Parameters Z aMax) (π : Policy Z aMax)
     (d : StdSimplex ℝ (State Z)) (z : Z) : ℝ :=
   1 - θ.βA * encounterProb θ π d .A z - θ.βI * encounterProb θ π d .I z
@@ -238,17 +238,21 @@ section Basic
 
 variable (θ : Parameters Z aMax) (π : Policy Z aMax) (d : StdSimplex ℝ (State Z))
 
+-- Masses of activity are nonnegative.
 theorem stateActivity_nonneg (s : Infection) (z : Z) : 0 ≤ stateActivity π d s z :=
   mul_nonneg (d.weights_nonneg _) (sum_nonneg fun _ _ =>
     mul_nonneg (Nat.cast_nonneg _) (π.prob_nonneg _ _))
 
+-- The mass of activity of a zone is nonnegative.
 theorem activity_nonneg (z : Z) : 0 ≤ activity π d z :=
   sum_nonneg fun s _ => stateActivity_nonneg π d s z
 
+-- `γ^s_z ≥ 0`.
 theorem encounterProb_nonneg (s : Infection) (z : Z) : 0 ≤ encounterProb θ π d s z :=
   div_nonneg (stateActivity_nonneg π d s z)
     (add_nonneg (activity_nonneg π d z) θ.ε_pos.le)
 
+-- `γ^A_z + γ^I_z ≤ 1`, as `ε > 0`.
 theorem encounterProb_add_le_one (z : Z) :
     encounterProb θ π d .A z + encounterProb θ π d .I z ≤ 1 := by
   have hpos : 0 < activity π d z + θ.ε := add_pos_of_nonneg_of_pos (activity_nonneg π d z) θ.ε_pos
@@ -259,6 +263,7 @@ theorem encounterProb_add_le_one (z : Z) :
       stateActivity_nonneg π d .U z]
   linarith [θ.ε_pos]
 
+-- `q_z ≥ 0`, as `β_A, β_I ≤ 1`.
 theorem escapeProb_nonneg (z : Z) : 0 ≤ escapeProb θ π d z := by
   have h1 := encounterProb_add_le_one θ π d z
   have hA := encounterProb_nonneg θ π d .A z
@@ -266,12 +271,14 @@ theorem escapeProb_nonneg (z : Z) : 0 ≤ escapeProb θ π d z := by
   rw [escapeProb]
   nlinarith [θ.βA_le_one, θ.βI_le_one, θ.βA_nonneg, θ.βI_nonneg]
 
+-- `q_z ≤ 1`, as `β_A, β_I ≥ 0`.
 theorem escapeProb_le_one (z : Z) : escapeProb θ π d z ≤ 1 := by
   have hA := encounterProb_nonneg θ π d .A z
   have hI := encounterProb_nonneg θ π d .I z
   rw [escapeProb]
   nlinarith [θ.βA_nonneg, θ.βI_nonneg]
 
+-- The infection-state transition weights are nonnegative.
 theorem infectionProb_nonneg (s : Infection) (z : Z) (a : Fin (aMax + 1)) (s' : Infection) :
     0 ≤ infectionProb θ π d s z a s' := by
   have h0 := escapeProb_nonneg θ π d z
@@ -282,6 +289,7 @@ theorem infectionProb_nonneg (s : Infection) (z : Z) (a : Fin (aMax + 1)) (s' : 
     linarith [θ.δIA_nonneg, θ.δUA_nonneg, θ.δIA_add_δUA_le_one, θ.δRI_nonneg, θ.δRI_le_one,
       θ.δRU_nonneg, θ.δRU_le_one]
 
+-- The infection-state transition weights out of each `(s, z, a)` sum to `1`.
 theorem sum_infectionProb (s : Infection) (z : Z) (a : Fin (aMax + 1)) :
     ∑ s', infectionProb θ π d s z a s' = 1 := by
   rw [sum_infection]
@@ -365,9 +373,11 @@ private theorem decodeDist_weights [Nonempty X] {e : (X → Y → ℝ) × (X →
     (he : e ∈ socialSet X Y) (x : X) : (decodeDist e).weights x = e.2 x := by
   rw [decodeDist, dite_eq_left ⟨he.2.2.1, he.2.2.2⟩, StdSimplex.ofWeights_weights]
 
--- Kakutani's theorem for best responses: if `Q` and `F` depend continuously on the policy and
--- the distribution, some policy `π` agrees with `π₀` on `T` and puts mass, at every state off
--- `T`, only on maximizers of `Q π d x`, and the distribution `d` equals `F π d`.
+-- Kakutani's theorem for best responses. Let `X` and `Y` be finite and nonempty, `T ⊆ X`, `π₀`
+-- a policy, `Q π d x y` a real number and `F π d` a probability vector over `X`, both
+-- sequentially continuous in the weights of the policy `π` and of the distribution `d`. Then
+-- some `π` and `d` have `π x = π₀ x` for `x ∈ T`, `Q π d x y' ≤ ∑_y π[y | x] Q π d x y` for
+-- every `x ∉ T` and every `y'`, and `d = F π d`.
 private theorem exists_fixedPoint [Nonempty X] [Nonempty Y] (T : Set X)
     (π₀ : X → StdSimplex ℝ Y) (Q : (X → StdSimplex ℝ Y) → StdSimplex ℝ X → X → Y → ℝ)
     (F : (X → StdSimplex ℝ Y) → StdSimplex ℝ X → X → ℝ)
@@ -398,7 +408,7 @@ private theorem exists_fixedPoint [Nonempty X] [Nonempty Y] (T : Set X)
   have hc2 : ∀ {u : ℕ → (X → Y → ℝ) × (X → ℝ)} {p}, Tendsto u atTop (𝓝 p) →
       ∀ x, Tendsto (fun n => (u n).2 x) atTop (𝓝 (p.2 x)) := fun hu x =>
     tendsto_pi_nhds.1 ((continuous_snd.tendsto _).comp hu) x
-  -- `Qe` and `Fe` are sequentially continuous on `socialSet`
+  -- decoding is sequentially continuous on `socialSet`
   have hdec : ∀ {u : ℕ → (X → Y → ℝ) × (X → ℝ)} {p}, (∀ n, u n ∈ socialSet X Y) →
       p ∈ socialSet X Y → Tendsto u atTop (𝓝 p) →
       (∀ x y, Tendsto (fun n => (decodePolicy (u n) x).weights y) atTop
@@ -473,11 +483,12 @@ private theorem exists_fixedPoint [Nonempty X] [Nonempty Y] (T : Set X)
 
 end Kakutani
 
-
 /-! ### Continuity in the social state -/
 
--- The value of a Markov reward process depends continuously on its transition matrix and its
--- reward, along sequences.
+-- For `0 ≤ γ < 1`, row-stochastic matrices `P n` converging entrywise to a row-stochastic `P₀`,
+-- and rewards `c n` converging to `c₀`, the values converge: CSLibExt's
+-- `tendsto_mrpValue_of_tendsto` for the matrices, and the bound `abs_mrpValue_le` for the
+-- rewards.
 private theorem tendsto_mrpValue {S : Type*} [Fintype S] [DecidableEq S]
     {P : ℕ → Matrix S S ℝ} (hP : ∀ n, P n ∈ rowStochastic ℝ S) {P₀ : Matrix S S ℝ}
     (hP₀ : P₀ ∈ rowStochastic ℝ S) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) {c : ℕ → S → ℝ}
@@ -499,37 +510,59 @@ private theorem tendsto_mrpValue {S : Type*} [Fintype S] [DecidableEq S]
   exact abs_mrpValue_le (hP n) hγ0 hγ1 (fun s => single_le_sum
     (f := fun s => |c n s - c₀ s|) (fun _ _ => abs_nonneg _) (mem_univ s)) s₀
 
--- Comparison on a closed class: if no state of `C` leads out of `C`, a supersolution of the
--- Bellman equation on `C` bounds the value from above on `C`.
+-- Comparison on a closed class. For a row-stochastic `P`, `0 ≤ γ < 1` and a set `C` of states
+-- that no state of `C` leaves (`P x x' = 0` for `x ∈ C` and `x' ∉ C`), a function `W` with
+-- `c x + γ ∑_{x'} P x x' W x' ≤ W x` for every `x ∈ C` bounds the value from above on `C`: off
+-- `C`, CSLibExt's comparison `mrpValue_le` is applied to `W` extended by a large constant.
 private theorem mrpValue_le_of_closed {S : Type*} [Fintype S] [DecidableEq S]
     {P : Matrix S S ℝ} (hP : P ∈ rowStochastic ℝ S) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (c W : S → ℝ) (C : Set S) (hC : ∀ x ∈ C, ∀ x' ∉ C, P x x' = 0)
     (hW : ∀ x ∈ C, c x + γ * ∑ x', P x x' * W x' ≤ W x) :
     ∀ x ∈ C, mrpValue P hP hγ0 hγ1 c x ≤ W x := by
   classical
-  set V := mrpValue P hP hγ0 hγ1 c
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨x₁, hx₁C, hx₁⟩ := hcon
-  obtain ⟨x₀, hx₀, hmax⟩ := (univ.filter (· ∈ C)).exists_max_image (fun x => V x - W x)
-    ⟨x₁, by simp [hx₁C]⟩
-  simp only [mem_filter, mem_univ, true_and] at hx₀ hmax
-  have hpos : 0 < V x₀ - W x₀ := lt_of_lt_of_le (sub_pos.2 hx₁) (hmax x₁ hx₁C)
-  have hsum : ∑ x', P x₀ x' * (V x' - W x') ≤ V x₀ - W x₀ := by
-    calc ∑ x', P x₀ x' * (V x' - W x') ≤ ∑ x', P x₀ x' * (V x₀ - W x₀) := by
-          refine sum_le_sum fun x' _ => ?_
-          by_cases hx' : x' ∈ C
-          · exact mul_le_mul_of_nonneg_left (hmax x' hx') (nonneg_of_mem_rowStochastic hP)
-          · rw [hC x₀ hx₀ x' hx', zero_mul, zero_mul]
-      _ = V x₀ - W x₀ := by rw [← sum_mul, sum_row_of_mem_rowStochastic hP, one_mul]
-  have h1 : V x₀ - W x₀ ≤ γ * ∑ x', P x₀ x' * (V x' - W x') := by
-    have hV := mrpValue_eq hP hγ0 hγ1 c x₀
-    have hW₀ := hW x₀ hx₀
-    simp only [mul_sub, sum_sub_distrib]
+  have h1γ : 0 < 1 - γ := by linarith
+  set M : ℝ := ∑ x, |W x| + (∑ x, |c x|) / (1 - γ)
+  have hcM : ∀ x, c x ≤ (1 - γ) * M := fun x => by
+    have h1 : c x ≤ ∑ x, |c x| :=
+      (le_abs_self _).trans (single_le_sum (fun x _ => abs_nonneg (c x)) (mem_univ x))
+    have h2 : 0 ≤ (1 - γ) * ∑ x, |W x| :=
+      mul_nonneg h1γ.le (sum_nonneg fun x _ => abs_nonneg _)
+    have h3 : (1 - γ) * M = (1 - γ) * ∑ x, |W x| + ∑ x, |c x| := by
+      simp only [M]
+      field_simp
     linarith
-  nlinarith [mul_le_mul_of_nonneg_left hsum hγ0]
+  have hWM : ∀ x, W x ≤ M := fun x => by
+    have h1 : W x ≤ ∑ x, |W x| :=
+      (le_abs_self _).trans (single_le_sum (fun x _ => abs_nonneg (W x)) (mem_univ x))
+    have h2 : 0 ≤ (∑ x, |c x|) / (1 - γ) :=
+      div_nonneg (sum_nonneg fun x _ => abs_nonneg _) h1γ.le
+    linarith
+  set W' : S → ℝ := fun x => if x ∈ C then W x else M
+  have hW'M : ∀ x, W' x ≤ M := fun x => by
+    simp only [W']
+    split_ifs
+    exacts [hWM x, le_rfl]
+  have hsum : ∀ x ∈ C, ∑ x', P x x' * W' x' = ∑ x', P x x' * W x' := fun x hx =>
+    sum_congr rfl fun x' _ => by
+      by_cases hx' : x' ∈ C
+      · simp [W', hx']
+      · rw [hC x hx x' hx', zero_mul, zero_mul]
+  have hle := mrpValue_le hP hγ0 hγ1 (c := c) (V := W') fun x => by
+    by_cases hx : x ∈ C
+    · simp only [hsum x hx, W', hx, ite_true]
+      exact hW x hx
+    · have hPM : ∑ x', P x x' * W' x' ≤ M := by
+        calc ∑ x', P x x' * W' x' ≤ ∑ x', P x x' * M :=
+              sum_le_sum fun x' _ => mul_le_mul_of_nonneg_left (hW'M x')
+                (nonneg_of_mem_rowStochastic hP)
+          _ = M := by rw [← sum_mul, sum_row_of_mem_rowStochastic hP, one_mul]
+      simp only [W', hx, ite_false]
+      nlinarith [hcM x, mul_le_mul_of_nonneg_left hPM hγ0]
+  intro x hx
+  simpa [W', hx] using hle x
 
--- A subsolution of the Bellman equation on a closed class bounds the value from below there.
+-- With the same hypotheses on `P`, `γ` and `C`, a function `W` with
+-- `W x ≤ c x + γ ∑_{x'} P x x' W x'` for every `x ∈ C` bounds the value from below on `C`.
 private theorem le_mrpValue_of_closed {S : Type*} [Fintype S] [DecidableEq S]
     {P : Matrix S S ℝ} (hP : P ∈ rowStochastic ℝ S) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (c W : S → ℝ) (C : Set S) (hC : ∀ x ∈ C, ∀ x' ∉ C, P x x' = 0)
@@ -542,7 +575,8 @@ private theorem le_mrpValue_of_closed {S : Type*} [Fintype S] [DecidableEq S]
   rw [mrpValue_neg, Pi.neg_apply, Pi.neg_apply, neg_le_neg_iff] at h
   exact h
 
--- A solution of the Bellman equation on a closed class is the value there.
+-- With the same hypotheses on `P`, `γ` and `C`, a function `W` with
+-- `W x = c x + γ ∑_{x'} P x x' W x'` for every `x ∈ C` is the value on `C`.
 private theorem mrpValue_eq_of_closed {S : Type*} [Fintype S] [DecidableEq S]
     {P : Matrix S S ℝ} (hP : P ∈ rowStochastic ℝ S) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (c W : S → ℝ) (C : Set S) (hC : ∀ x ∈ C, ∀ x' ∉ C, P x x' = 0)
@@ -559,6 +593,9 @@ variable (θ : Parameters Z aMax) {π : ℕ → Policy Z aMax} {d : ℕ → StdS
   (hd : ∀ x, Tendsto (fun n => (d n).weights x) atTop (𝓝 (d'.weights x)))
 include hπ hd
 
+-- Along sequences of social states whose weights converge, the masses of activity, the shares
+-- `γ`, the transition weights, the matrices `P`, the values, the deviation rewards and the next
+-- distributions converge.
 private theorem tendsto_stateActivity (s : Infection) (z : Z) :
     Tendsto (fun n => stateActivity (π n) (d n) s z) atTop (𝓝 (stateActivity π' d' s z)) :=
   (hd _).mul (tendsto_finsetSum _ fun y _ => (hπ _ y).const_mul _)
@@ -582,7 +619,6 @@ private theorem tendsto_infectionProb (s : Infection) (z : Z) (a : Fin (aMax + 1
 
 end Continuity
 
-
 /-! ### The quantities of the disease-free proposition -/
 
 section Rule
@@ -601,6 +637,7 @@ noncomputable def optimalActivations (s : Infection) (z : Z) : Finset (Fin (aMax
   univ.filter fun a => activationReward θ s z a = maxActivationReward θ s z
 
 omit [Fintype Z] in
+-- `r_act[s, z, a] ≤ r*_act[s, z]`.
 theorem activationReward_le_max (s : Infection) (z : Z) (a : Fin (aMax + 1)) :
     activationReward θ s z a ≤ maxActivationReward θ s z :=
   le_sup' (activationReward θ s z) (mem_univ a)
@@ -621,16 +658,18 @@ noncomputable def leaveZones (s : Infection) : Finset Z :=
   univ.filter fun z =>
     (1 - θ.α) / θ.α * θ.cMig < bestActivationReward θ s - maxActivationReward θ s z
 
+-- `r*_act[s, z] ≤ r̄_act[s]`.
 theorem maxActivationReward_le_best (s : Infection) (z : Z) :
     maxActivationReward θ s z ≤ bestActivationReward θ s :=
   le_sup' (maxActivationReward θ s) (mem_univ z)
 
 end Rule
 
--- `α ((1 - α) / α c) = (1 - α) c` for `α ≠ 0`.
+-- `α ((1 - α) / α c) = (1 - α) c` for `α > 0`.
 private theorem threshold_mul {α c : ℝ} (hα : 0 < α) : α * ((1 - α) / α * c) = (1 - α) * c := by
   field_simp
 
+-- `(1 - α) / α c ≥ 0` for `0 < α < 1` and `c > 0`.
 private theorem threshold_nonneg {α c : ℝ} (hα : 0 < α) (hα1 : α < 1) (hc : 0 < c) :
     0 ≤ (1 - α) / α * c :=
   mul_nonneg (div_nonneg (by linarith) hα.le) hc.le
@@ -662,7 +701,6 @@ theorem infectionProb_congr_activation (s : Infection) (z : Z) (a a' : Fin (aMax
 
 end DiseaseFreeTransitions
 
-
 section Game
 
 variable [DecidableEq Z]
@@ -687,12 +725,15 @@ variable (hα : 0 < θ.α) (hc : 0 < θ.cMig)
 include hα hc
 
 omit [DecidableEq Z] in
+-- For `α > 0` and `c_mig > 0`, agents do not leave a best zone: `Z̄_s ∩ Z⁰_s = ∅`.
 private theorem not_mem_leaveZones_of_mem_bestZones {s : Infection} {z : Z}
     (hz : z ∈ bestZones θ s) : z ∉ leaveZones θ s := by
   simp only [bestZones, leaveZones, mem_filter, mem_univ, true_and] at hz ⊢
   rw [hz, sub_self, not_lt]
   exact threshold_nonneg hα θ.α_lt_one hc
 
+-- For `α > 0` and `c_mig > 0`, following the rule in a best zone is worth
+-- `r̄_act[s] / (1 - α)`.
 private theorem ruleValue_of_mem_bestZones {s : Infection} {z : Z} (hz : z ∈ bestZones θ s) :
     ruleValue θ s z = bestActivationReward θ s / (1 - θ.α) := by
   rw [ruleValue, ite_eq_right (not_mem_leaveZones_of_mem_bestZones hα hc hz)]
@@ -700,6 +741,7 @@ private theorem ruleValue_of_mem_bestZones {s : Infection} {z : Z} (hz : z ∈ b
   rw [hz]
 
 omit hα in
+-- For `c_mig > 0`, following the rule is worth at most `r̄_act[s] / (1 - α)`.
 private theorem ruleValue_le (s : Infection) (z : Z) :
     ruleValue θ s z ≤ bestActivationReward θ s / (1 - θ.α) := by
   have h1α : 0 < 1 - θ.α := by linarith [θ.α_lt_one]
@@ -716,8 +758,10 @@ private theorem ruleValue_le (s : Infection) (z : Z) :
     linarith
   · exact div_le_div_of_nonneg_right hb h1α.le
 
--- Following the rule from `z` earns `ruleValue θ s z`: today's activation and migration reward
--- plus the discounted value of following it from the destination.
+-- For `α > 0` and `c_mig > 0`, an action `y` that the rule allows in `(s, z)` (an activation
+-- degree in `A*_{s,z}`, and a destination in `Z̄_s` if `z ∈ Z⁰_s` and `z` otherwise) earns
+-- `ruleValue θ s z`: today's activation and migration reward plus `α` times `ruleValue` at the
+-- destination.
 private theorem ruleValue_eq (s : Infection) (z : Z) (y : Action Z aMax)
     (hy₁ : y.1 ∈ optimalActivations θ s z) (hy₂ : z ∈ leaveZones θ s → y.2 ∈ bestZones θ s)
     (hy₃ : z ∉ leaveZones θ s → y.2 = z) :
@@ -735,7 +779,9 @@ private theorem ruleValue_eq (s : Infection) (z : Z) (y : Action Z aMax)
     field_simp
     ring
 
--- No action earns more than following the rule.
+-- For `α > 0` and `c_mig > 0`, every action `y'` in `(s, z)` earns at most `ruleValue θ s z`,
+-- counting today's activation and migration reward plus `α` times `ruleValue` at the
+-- destination.
 private theorem le_ruleValue (s : Infection) (z : Z) (y' : Action Z aMax) :
     activationReward θ s z y'.1 - (if y'.2 = z then 0 else θ.cMig) + θ.α * ruleValue θ s y'.2 ≤
       ruleValue θ s z := by
@@ -822,11 +868,11 @@ noncomputable def mdp (θ : Parameters Z aMax) (π : Policy Z aMax) (d : StdSimp
     (if x.1 = .I then θ.cDis else 0)
   prob x y x' := infectionProb θ π d x.1 x.2 y.1 x'.1 * (if x'.2 = y.2 then 1 else 0)
 
-
 section Stochastic
 
 variable (θ : Parameters Z aMax) (π : Policy Z aMax) (d : StdSimplex ℝ (State Z))
 
+-- The decision process at every social state is stochastic.
 theorem mdp_stochastic : (mdp θ π d).Stochastic := by
   refine ⟨fun x y x' => mul_nonneg (infectionProb_nonneg θ π d _ _ _ _) ?_, fun x y => ?_⟩
   · split_ifs <;> norm_num
@@ -837,7 +883,6 @@ theorem mdp_stochastic : (mdp θ π d).Stochastic := by
 
 end Stochastic
 
-
 /-- **Value of a policy in the SAIR activation–migration game.** At the social state `(π, d)`,
 the value `V(π, d)` of the agent states: CSLibExt's `stochValue` of `π` in `mdp θ π d` with
 discount `α`, which is the value (`mrpValue`) of the Markov reward process with transition matrix
@@ -847,7 +892,7 @@ discount `α`, which is the value (`mrpValue`) of the Markov reward process with
 
 Source: E. Elokda, S. Bolognani, A. R. Hota, "A Dynamic Population Model of Strategic Interaction
 and Migration under Epidemic Risk", arXiv:2109.03182 (2021), Section II.C, equation (1) (the matrix
-`P`), and Section II.E (`R`, the recursion for `V` and its vector form (6), `V = (I - α P)⁻¹ R`). -/
+`P`), and Section II.E (`R`, and `V` by its recursion and equation (6)). -/
 noncomputable def value (θ : Parameters Z aMax) (π : Policy Z aMax) (d : StdSimplex ℝ (State Z)) :
     State Z → ℝ :=
   stochValue (mdp θ π d) θ.α (mdp_stochastic θ π d) θ.α_nonneg θ.α_lt_one π
@@ -1049,7 +1094,6 @@ theorem value_recovered_mem_Icc {lo hi : ℝ} (hlo : ∀ z y, lo ≤ (mdp θ π 
 
 end Values
 
-
 section ContinuityMDP
 
 variable (θ : Parameters Z aMax) {π : ℕ → Policy Z aMax} {d : ℕ → StdSimplex ℝ (State Z)}
@@ -1085,27 +1129,27 @@ private theorem tendsto_nextDist (x' : State Z) :
 
 end ContinuityMDP
 
-
 /-! ### Existence of stationary equilibria -/
 
 section Existence
 
 variable (θ : Parameters Z aMax)
 
--- The next state distribution `d P(π, d)` is a probability vector.
+-- The weights of the next state distribution `d P(π, d)` are nonnegative.
 theorem nextDist_nonneg (π : Policy Z aMax) (d : StdSimplex ℝ (State Z)) (x' : State Z) :
     0 ≤ ∑ x, d.weights x * policyKernel (mdp θ π d) π x x' :=
   sum_nonneg fun x _ => mul_nonneg (d.weights_nonneg x)
     (nonneg_of_mem_rowStochastic (policyKernel_mem (mdp_stochastic θ π d) π))
 
+-- The weights of the next state distribution `d P(π, d)` sum to `1`.
 theorem sum_nextDist (π : Policy Z aMax) (d : StdSimplex ℝ (State Z)) :
     ∑ x', ∑ x, d.weights x * policyKernel (mdp θ π d) π x x' = 1 := by
   rw [sum_comm]
   simp only [← mul_sum, sum_row_of_mem_rowStochastic (policyKernel_mem (mdp_stochastic θ π d) π),
     mul_one, d.total_of_fintype]
 
--- Existence of stationary equilibria over all policies: Kakutani's theorem for the map
--- `(π, d) ↦ (∏ₓ B_x(π, d), {d P(π, d)})`.
+-- With at least one zone, a stationary equilibrium exists over all policies: Kakutani's theorem
+-- for the map `(π, d) ↦ (∏ₓ B_x(π, d), {d P(π, d)})`.
 private theorem exists_isStationaryEquilibrium [Nonempty Z] :
     ∃ (π : Policy Z aMax) (d : StdSimplex ℝ (State Z)), IsStationaryEquilibrium θ π d := by
   obtain ⟨π, d, -, hBR, hd⟩ := exists_fixedPoint (∅ : Set (State Z)) (fun _ => StdSimplex.single
@@ -1162,8 +1206,8 @@ private theorem sum_prob_stay [Finite Z] {π : Policy Z aMax} {s : Infection} {z
 variable [Nonempty Z] (hα : 0 < θ.α) (hc : 0 < θ.cMig)
 
 include hα hc in
--- At a distribution with no mass on `A` and `I`, the value of a policy that follows the rule
--- in `s ∈ {S, R}` is `ruleValue θ s z` at `(s, z)`.
+-- For `α > 0` and `c_mig > 0`, at a distribution with no mass on `A` and `I`, the value of a
+-- policy that follows the rule in `s ∈ {S, R}` is `ruleValue θ s z` at `(s, z)`.
 theorem value_self {d : StdSimplex ℝ (State Z)}
     (hd : ∀ z, d.weights (.A, z) = 0 ∧ d.weights (.I, z) = 0) {π : Policy Z aMax}
     {s : Infection} (hs : s = .S ∨ s = .R) (hπ : FollowsRule θ π s) (z : Z) :
@@ -1199,8 +1243,8 @@ theorem value_self {d : StdSimplex ℝ (State Z)}
     rw [ruleValue_eq hα hc s₁ z₁ y h₁ h₂ h₃, mul_comm]
 
 include hα hc in
--- At a distribution with no mass on `A` and `I`, a policy that follows the rule in
--- `s ∈ {S, R}` is a best response at every `(s, z)`.
+-- For `α > 0` and `c_mig > 0`, at a distribution with no mass on `A` and `I`, a policy that
+-- follows the rule in `s ∈ {S, R}` is a best response at every `(s, z)`.
 theorem mem_bestResponse_self {d : StdSimplex ℝ (State Z)}
     (hd : ∀ z, d.weights (.A, z) = 0 ∧ d.weights (.I, z) = 0) {π : Policy Z aMax}
     {s : Infection} (hs : s = .S ∨ s = .R) (hπ : FollowsRule θ π s) (z : Z) :
@@ -1333,7 +1377,8 @@ Let `θ` be parameters of the game (`Parameters`), with a finite nonempty type `
    states with `d[A, z] = d[I, z] = d[U, z] = 0` for every zone `z` and `d[s, z] = 0` whenever
    `z ∈ Z⁰_s`. Let `π` be a policy that, in each of the infection states `s = S` and `s = R` and
    every zone `z`, puts mass only on actions `(a, z̃)` with `a ∈ A*_{s,z}`, with `z̃ ∈ Z̄_s` if
-   `z ∈ Z⁰_s`, and with `z̃ = z` if `z ∉ Z⁰_s` (`FollowsRule`). Then:
+   `z ∈ Z⁰_s`, and with `z̃ = z` if `z ∉ Z⁰_s` (`FollowsRule`). Then, with `P(π, d)` the matrix
+   `policyKernel (mdp θ π d) π` and `B_{s,z}` the best responses (`bestResponse`):
    * `d = d P(π, d)`;
    * `π[· | S, z] ∈ B_{S,z}(π, d)` and `π[· | R, z] ∈ B_{R,z}(π, d)` for every zone `z`;
    * for every policy `π'` and every agent state `(s, z)`, every `σ ∈ B_{s,z}(π', d)` puts mass
@@ -1351,10 +1396,10 @@ games", arXiv:2104.14662 (2021), proved there with Kakutani's fixed-point theore
 policies satisfy `π[· | S, z] = π[· | A, z] = π[· | U, z]` (Section II.B), and item 1 allows all
 policies. Item 2: Proposition 1, which assumes `δ^R_U, α, c_mig > 0` and the rule of item 2 in all
 five infection states, and states that such a social state is a stationary equilibrium; item 2
-states the stationarity of `d` and the best-response property in `S` and `R`. For `s = R`, the
-remark after Proposition 1 that `A*_{R,z}` are the dominant activation strategies of the agents
-in `R`. The third bullet for the other infection states and the fourth bullet are not stated in
-the cited source. -/
+states the stationarity of `d` and the best-response property in `S` and `R`. The third bullet
+for `s = R`: the remark after Proposition 1 that `A*_{R,z}` are the dominant activation
+strategies of the agents in `R`. Not stated in the cited source: the third bullet for the other
+infection states, and the fourth bullet. -/
 theorem stationary_equilibria [Nonempty Z] (θ : Parameters Z aMax) :
     (∃ (π : Policy Z aMax) (d : StdSimplex ℝ (State Z)), IsStationaryEquilibrium θ π d) ∧
       (0 < θ.α → 0 < θ.cMig → ∀ (π : Policy Z aMax) (d : StdSimplex ℝ (State Z)),

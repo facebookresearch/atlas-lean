@@ -21,9 +21,10 @@ import MathlibExt.Analysis.Convex.StdSimplexWeights
   equilibrium: in zone `0`, staying earns a symptomatic agent `-2` and leaving for zone `1`
   earns it `-3`, and an asymptomatic agent earns `-3/2` staying and `-1` leaving.
 * With policies shared by `S`, `A` and `U` (`SharesUnawarePolicy`), a stationary equilibrium
-  need not exist: with a lockdown cost `10` for symptomatic agents in zone `0`, `c_mig = 1` and
-  `α = 1/4` (`shParams`), in zone `0` every best response of an asymptomatic agent moves and
-  every best response of an unknowingly recovered agent stays, whatever the social state.
+  need not exist: with two zones, one activation degree, a lockdown cost `10` for symptomatic
+  agents in zone `0`, `δ^I_A = δ^R_I = δ^R_U = 1`, `c_mig = 1` and `α = 1/4` (`shParams`),
+  whatever the social state, in zone `0` moving earns an asymptomatic agent strictly more than
+  staying and staying earns an unknowingly recovered agent strictly more than moving.
 * A disease-free stationary equilibrium `(wPolicy, wDist)` with two zones and two activation
   degrees (`wParams`), with susceptible agents in zone `0` and recovered agents in both zones;
   susceptible agents would leave zone `1` (`Z⁰_S = {1}`), while the agents in `A` and `U` stay
@@ -83,16 +84,18 @@ private noncomputable def cePolicy : Policy (Fin 2) 0 := fun x =>
 -- All agents susceptible, in zone `0`.
 private noncomputable def ceDist : StdSimplex ℝ (State (Fin 2)) := StdSimplex.single (.S, 0)
 
--- The activation rewards: `-2` for `I` in zone `0`, `0` otherwise.
+-- The activation rewards: `-2` for `I` in zone `0`, `0` otherwise; so are the best ones.
 private theorem ce_activationReward (s : Infection) (z : Fin 2) (a : Fin 1) :
     activationReward ceParams s z a = if s = .I ∧ z = 0 then -2 else 0 := by
   simp only [activationReward, ce_fields]
   split_ifs <;> norm_num
 
+-- The best activation rewards equal the activation rewards (one activation degree).
 private theorem ce_maxActivationReward (s : Infection) (z : Fin 2) :
     maxActivationReward ceParams s z = if s = .I ∧ z = 0 then -2 else 0 := by
   simp [maxActivationReward, ce_activationReward]
 
+-- The best activation reward over the zones is `0` in every infection state.
 private theorem ce_bestActivationReward (s : Infection) :
     bestActivationReward ceParams s = 0 := by
   refine le_antisymm (sup'_le _ _ fun z _ => ?_) (le_sup'_of_le _ (mem_univ 1) ?_)
@@ -100,23 +103,27 @@ private theorem ce_bestActivationReward (s : Infection) :
     split_ifs <;> norm_num
   · simp [ce_maxActivationReward]
 
+-- `Z⁰_I = {0}`, and `Z⁰_s` is empty for the other infection states.
 private theorem ce_leaveZones (s : Infection) (z : Fin 2) :
     z ∈ leaveZones ceParams s ↔ s = .I ∧ z = 0 := by
   rw [leaveZones, mem_filter]
   simp only [mem_univ, true_and, ce_bestActivationReward, ce_maxActivationReward, ce_fields]
   split_ifs with h <;> simp only [h] <;> norm_num
 
+-- `Z̄_I = {1}`, and `Z̄_s` holds both zones for the other infection states.
 private theorem ce_bestZones (s : Infection) (z : Fin 2) :
     z ∈ bestZones ceParams s ↔ ¬ (s = .I ∧ z = 0) := by
   rw [bestZones, mem_filter]
   simp only [mem_univ, true_and, ce_bestActivationReward, ce_maxActivationReward]
   split_ifs with h <;> simp only [h] <;> norm_num
 
+-- The only activation degree is a best one.
 private theorem ce_optimalActivations (s : Infection) (z : Fin 2) (a : Fin 1) :
     a ∈ optimalActivations ceParams s z := by
   rw [optimalActivations, mem_filter]
   exact ⟨mem_univ a, by rw [ce_activationReward, ce_maxActivationReward]⟩
 
+-- `cePolicy x` is the point mass at its action.
 private theorem ce_weights (x : State (Fin 2)) (y : Action (Fin 2) 0) :
     (cePolicy x).weights y =
       if y = (0, if x.1 = .I ∧ x.2 = 0 then 1 else x.2) then 1 else 0 := by
@@ -138,15 +145,18 @@ private theorem ce_followsRule (s : Infection) : FollowsRule ceParams cePolicy s
   · rw [ce_leaveZones] at hz
     simp [hz]
 
+-- `ceDist` is the point mass at `(S, 0)`.
 private theorem ce_dist (x : State (Fin 2)) :
     ceDist.weights x = if x = (.S, 0) then 1 else 0 := by
   rw [ceDist, StdSimplex.weights_single, Finsupp.single_apply]
   exact if_congr eq_comm rfl rfl
 
+-- `ceDist` puts no mass on `A` and `I`.
 private theorem ce_diseaseFree (z : Fin 2) :
     ceDist.weights (.A, z) = 0 ∧ ceDist.weights (.I, z) = 0 := by
   simp [ce_dist]
 
+-- Recovered agents, who stay and earn `0`, have value `0`.
 private theorem ce_value_recovered (z : Fin 2) : value ceParams cePolicy ceDist (.R, z) = 0 := by
   rw [value_self ceParams (by norm_num [ce_fields]) (by norm_num [ce_fields]) ce_diseaseFree
     (Or.inr rfl) (ce_followsRule .R) z, ruleValue, ite_eq_right (by simp [ce_leaveZones]),
@@ -162,6 +172,8 @@ private theorem ce_deviationReward_I (z : Fin 2) (y : Action (Fin 2) 0) :
   simp only [infectionProb, ce_value_recovered, mdp, ce_fields]
   split_ifs <;> simp_all
 
+-- Symptomatic agents have value `-3` in zone `0`, where they pay `2` and then the migration
+-- cost, and `0` in zone `1`.
 private theorem ce_value_I (z : Fin 2) :
     value ceParams cePolicy ceDist (.I, z) = if z = 0 then -3 else 0 := by
   rw [value_eq, Fintype.sum_prod_type]
@@ -405,7 +417,7 @@ private theorem w_fields : wParams.δIA = 1 ∧ wParams.δUA = 0 ∧ wParams.δR
       if z = 1 then 3 * ((a : ℕ) : ℝ) else 0 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun _ => rfl, fun _ _ _ => rfl⟩
 
--- A maximum over two indices.
+-- A maximum over two indices is the larger of the two values.
 private theorem sup'_fin_two (f : Fin 2 → ℝ) (h : (univ : Finset (Fin 2)).Nonempty) :
     univ.sup' h f = max (f 0) (f 1) :=
   le_antisymm (sup'_le _ _ fun i _ => by fin_cases i <;> simp)
@@ -420,11 +432,13 @@ private theorem w_maxActivationReward (s : Infection) (z : Fin 2) :
   simp only [activationReward, w_fields]
   fin_cases z <;> cases s <;> norm_num
 
+-- The activation rewards `a - c[s, z, a]`.
 private theorem w_activationReward (s : Infection) (z : Fin 2) (a : Fin 2) :
     activationReward wParams s z a = ((a : ℕ) : ℝ) - (if s = .I then 3 * ((a : ℕ) : ℝ) else
       if s = .R then 0 else if z = 1 then 3 * ((a : ℕ) : ℝ) else 0) := by
   simp only [activationReward, w_fields]
 
+-- The best activation reward over the zones: `0` for `I`, `1` otherwise.
 private theorem w_bestActivationReward (s : Infection) :
     bestActivationReward wParams s = if s = .I then 0 else 1 := by
   rw [bestActivationReward, sup'_fin_two, w_maxActivationReward, w_maxActivationReward]
@@ -437,6 +451,7 @@ private theorem w_leaveZones : (1 : Fin 2) ∈ leaveZones wParams .S ∧
     w_maxActivationReward, w_fields]
   refine ⟨by norm_num, by norm_num, fun z => by norm_num⟩
 
+-- Zone `0` is a best zone of `S`.
 private theorem w_bestZones : (0 : Fin 2) ∈ bestZones wParams .S := by
   simp only [bestZones, mem_filter, mem_univ, true_and, w_bestActivationReward,
     w_maxActivationReward]
@@ -452,13 +467,16 @@ private def wAction : State (Fin 2) → Action (Fin 2) 1
   | (.I, z) => (0, z)
   | (.R, z) => (1, z)
 
+-- The equilibrium policy plays `wAction`.
 private noncomputable def wPolicy : Policy (Fin 2) 1 := fun x => StdSimplex.single (wAction x)
 
+-- `wPolicy x` is the point mass at `wAction x`.
 private theorem w_weights (x : State (Fin 2)) (y : Action (Fin 2) 1) :
     (wPolicy x).weights y = if y = wAction x then 1 else 0 := by
   rw [wPolicy, StdSimplex.weights_single, Finsupp.single_apply]
   exact if_congr eq_comm rfl rfl
 
+-- `wPolicy x` charges only `wAction x`.
 private theorem w_eq_of_weights {x : State (Fin 2)} {y : Action (Fin 2) 1}
     (hy : (wPolicy x).weights y ≠ 0) : y = wAction x := by
   by_contra h
@@ -468,22 +486,27 @@ private theorem w_eq_of_weights {x : State (Fin 2)} {y : Action (Fin 2) 1}
 private noncomputable def wWeights (x : State (Fin 2)) : ℝ :=
   if x = (.S, 0) then 3 / 4 else if x.1 = .R then 1 / 8 else 0
 
+-- The equilibrium distribution, with weights `wWeights`.
 private noncomputable def wDist : StdSimplex ℝ (State (Fin 2)) :=
   StdSimplex.ofWeights wWeights (fun x => by unfold wWeights; split_ifs <;> norm_num) (by
     simp only [wWeights, Fintype.sum_prod_type, sum_infection, Fin.sum_univ_two]
     norm_num)
 
+-- The weights of `wDist` are `wWeights`.
 private theorem w_dist (x : State (Fin 2)) : wDist.weights x = wWeights x :=
   StdSimplex.ofWeights_weights _ _ _ _
 
+-- `wDist` puts no mass on `A`, `I` and `U`.
 private theorem w_diseaseFree (z : Fin 2) :
     wDist.weights (.A, z) = 0 ∧ wDist.weights (.I, z) = 0 ∧ wDist.weights (.U, z) = 0 := by
   simp [w_dist, wWeights]
 
+-- In particular no mass on `A` and `I`.
 private theorem w_diseaseFree' (z : Fin 2) :
     wDist.weights (.A, z) = 0 ∧ wDist.weights (.I, z) = 0 :=
   ⟨(w_diseaseFree z).1, (w_diseaseFree z).2.1⟩
 
+-- Susceptible agents follow the rule: they activate in zone `0` and leave zone `1` for zone `0`.
 private theorem w_followsRule_S : FollowsRule wParams wPolicy .S := by
   intro z y hy
   obtain rfl := w_eq_of_weights hy
@@ -493,12 +516,14 @@ private theorem w_followsRule_S : FollowsRule wParams wPolicy .S := by
   · refine ⟨?_, fun _ => w_bestZones, fun h => absurd w_leaveZones.1 h⟩
     simp [optimalActivations, w_activationReward, w_maxActivationReward, wAction]
 
+-- Recovered agents follow the rule: they activate and stay.
 private theorem w_followsRule_R : FollowsRule wParams wPolicy .R := by
   intro z y hy
   obtain rfl := w_eq_of_weights hy
   refine ⟨?_, fun h => absurd h (w_leaveZones.2.2 z), fun _ => rfl⟩
   simp [optimalActivations, w_activationReward, w_maxActivationReward, wAction]
 
+-- Recovered agents have value `1 / (1 - 9/10) = 10`.
 private theorem w_value_R (z : Fin 2) : value wParams wPolicy wDist (.R, z) = 10 := by
   rw [value_self wParams (by norm_num [w_fields]) (by norm_num [w_fields]) w_diseaseFree'
     (Or.inr rfl) w_followsRule_R z, ruleValue, ite_eq_right (w_leaveZones.2.2 z),
@@ -514,6 +539,7 @@ private theorem w_deviationReward_I (z : Fin 2) (y : Action (Fin 2) 1) :
   simp only [infectionProb, w_value_R, mdp, w_fields]
   split_ifs <;> simp_all <;> ring
 
+-- Symptomatic agents have value `0 - 10 + (9/10) 10 = -1`.
 private theorem w_value_I (z : Fin 2) : value wParams wPolicy wDist (.I, z) = -1 := by
   rw [value_eq, Fintype.sum_prod_type]
   simp only [StochasticPolicy.prob, w_weights, w_deviationReward_I, wAction]
@@ -547,12 +573,12 @@ private theorem w_mem_bestResponse (s : Infection) (hs : s = .I ∨ s = .A ∨ s
     fin_cases a' <;> fin_cases z' <;> fin_cases z <;> norm_num
 
 /-- A disease-free stationary equilibrium with two zones and two activation degrees. With the
-parameters `wParams`, `Z⁰_S = {1}` and `Z̄_S = {0}`. In the social state `(wPolicy, wDist)`, a
+parameters `wParams`, `Z⁰_S = {1}` and `0 ∈ Z̄_S`. In the social state `(wPolicy, wDist)`, a
 quarter of the agents is recovered, half of them in each zone, and the rest is susceptible and
 in zone `0`; susceptible agents activate in zone `0` and leave zone `1` inactive, recovered
-agents activate and stay, and the agents in `A` and `U` activate in zone `0` and stay inactive
-in zone `1`. It is a stationary equilibrium, and its policy does not satisfy
-`SharesUnawarePolicy`. -/
+agents activate and stay, symptomatic agents stay inactive, and the agents in `A` and `U`
+activate in zone `0` and stay inactive in zone `1`. It is a stationary equilibrium, and its
+policy does not satisfy `SharesUnawarePolicy`. -/
 example : (1 : Fin 2) ∈ leaveZones wParams .S ∧ (0 : Fin 2) ∉ leaveZones wParams .S ∧
     (0 : Fin 2) ∈ bestZones wParams .S ∧
     IsStationaryEquilibrium wParams wPolicy wDist ∧ ¬ SharesUnawarePolicy wPolicy := by
@@ -578,10 +604,9 @@ example : (1 : Fin 2) ∈ leaveZones wParams .S ∧ (0 : Fin 2) ∉ leaveZones w
     simp only [w_weights, wAction] at this
     norm_num at this
 
-/-- `stationary_equilibria` at `(wPolicy, wDist)`: the distribution is stationary, the policy is
-a best response in `S` and `R`, every best response at `wDist` activates only at the best
-activation degrees, and some policy that agrees with `wPolicy` in `S` and `R` gives a stationary
-equilibrium; item 1 gives a stationary equilibrium of `wParams`. -/
+/-- `stationary_equilibria` at `(wPolicy, wDist)`: the distribution is stationary, and some policy
+that agrees with `wPolicy` in `S` and `R` gives a stationary equilibrium; item 1 gives a
+stationary equilibrium of `wParams`. -/
 example : (∃ (π : Policy (Fin 2) 1) (d : StdSimplex ℝ (State (Fin 2))),
       IsStationaryEquilibrium wParams π d) ∧
     (∀ x', wDist.weights x' = ∑ x, wDist.weights x * policyKernel (mdp wParams wPolicy wDist)
