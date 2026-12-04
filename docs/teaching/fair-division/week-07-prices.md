@@ -1,6 +1,6 @@
 # Week 7: Efficiency with prices
 
-**Goal.** Define a Walrasian equilibrium for bundle valuations, write the configuration linear program and its dual, and prove that the welfare of a Walrasian allocation is at least the objective of every *fractional* feasible allocation. Use the contrapositive to prove that some markets have no Walrasian equilibrium.
+**Goal.** Define a Walrasian equilibrium, write the configuration linear program and its dual, and prove two welfare bounds. Equilibrium welfare bounds every integral allocation for arbitrary real valuations. If bidders value the empty bundle nonnegatively, it also bounds every feasible fractional allocation. Use the fractional bound to rule out equilibrium in a concrete market.
 
 **Prerequisites.** Weeks 1–2; weak LP duality; bundle valuations `vᵢ : 2^M → ℝ` from week 2.
 

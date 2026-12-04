@@ -6,7 +6,7 @@
 
 ## Two refinements of "maximize the product"
 
-An allocation has raw Nash product `∏ᵢ vᵢ(Aᵢ) = 0` if any agent receives zero utility. If **every** allocation leaves at least one agent with zero utility, all raw products tie at zero. The following refinements distinguish outcomes in that case.
+This week assumes nonnegative additive item values. An allocation has raw Nash product `∏ᵢ vᵢ(Aᵢ) = 0` if any agent receives zero utility. If **every** allocation leaves at least one agent with zero utility, all raw products tie at zero. The following refinements distinguish outcomes in that case.
 
 - **Two-stage source rule** (Caragiannis, Kurokawa, Moulin, Procaccia, Shah and Wang, *The Unreasonable Fairness of Maximum Nash Welfare*, EC 2016, §3; ACM TEAC 7(3), 2019, Definition 3.1 and Algorithm 1, p. 12:8). Stage 1: choose a set `S` of agents of maximum size such that some allocation makes every member of `S` positive. Stage 2: among allocations giving every good to a member of `S`, maximize `∏_{i ∈ S} vᵢ(Aᵢ)`; agents outside `S` get nothing. Ties between several largest `S` may be broken arbitrarily.
 - **One-stage refinement.** Let `P(A)` be the set of agents with positive value and `W(A) = ∏_{i ∈ P(A)} vᵢ(Aᵢ)` (the empty product is `1`). `A` is selected if no allocation has more positive agents, and no allocation with the same number of positive agents has a larger `W`. Allocations with *different* positive sets of the same size compete on `W`.
