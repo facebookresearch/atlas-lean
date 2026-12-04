@@ -2,6 +2,10 @@
 
 Embedding a sequence by its counts of gapped length-$t$ subsequences, and sketching that embedding to low dimension, yields Euclidean distances that grow linearly with the mutation rate between related sequences. This makes long inexact seeds usable for alignment of divergent sequences to graphs.
 
+- [Tensor Embedding](tensor-embedding.md)
+- [Tensor Dist](tensor-dist.md)
+- [Subst Kernel](subst-kernel.md)
+- [Expected Tensor Dist](expected-tensor-dist.md)
 - [Tensor embedding distance preserves substitution rate](tensor-embedding-distance-preserves-substitution-rate.md)
 - [Positions](positions.md)
 - [Positions](positions-2.md)
