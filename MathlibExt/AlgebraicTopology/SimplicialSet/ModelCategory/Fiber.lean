@@ -13,12 +13,13 @@ public import MathlibExt.AlgebraicTopology.SimplicialSet.Fiber
 public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 public import Mathlib.AlgebraicTopology.ModelCategory.IsCofibrant
+import MathlibExt.CategoryTheory.Subfunctor.PreimagePullback
 
 /-!
-# Fibrancy of strict simplicial fibres
+# Fibrancy of strict simplicial fibers
 
-The generic strict-fibre API is reexported from its lightweight owner.
-This module proves the original fibration and fibrancy consequences.
+The strict fiber of a Kan fibration over any vertex is a Kan complex.
+No fibrancy assumption on the source or target is needed.
 -/
 
 @[expose] public section
@@ -35,12 +36,12 @@ private instance isFibrant_ofSimplex {X : SSet.{u}} (y : X _⦋0⦌) :
     isIso_of_isTerminal (isTerminalOfSimplex (X := X) y) terminalIsTerminal _
   infer_instance
 
-/-- Pullback of a Kan fibration is a Kan fibration, derived directly
-from `preimage_isPullback`. -/
+/-- The map from the preimage of a subcomplex to that subcomplex is a Kan fibration
+when the ambient map is, by `Subfunctor.preimage_isPullback`. -/
 private instance fibration_fromPreimage {X Y : SSet.{u}} (f : X ⟶ Y) (B : Y.Subcomplex)
     [Fibration f] : Fibration (B.fromPreimage f) := by
   have hpb : IsPullback (B.preimage f).ι (B.fromPreimage f) f B.ι :=
-    preimage_isPullback B f
+    Subfunctor.preimage_isPullback B f
   have hf : J.rlp f := by
     have : fibrations SSet.{u} f := Fibration.mem (f := f)
     rwa [fibrations_eq] at this

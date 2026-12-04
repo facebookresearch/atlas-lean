@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialSet.ModelCategory.Fiber
+import MathlibExt.CategoryTheory.Subfunctor.PreimagePullback
 
 /-!
 # Strict Kan fibers: public contract checks
@@ -50,6 +51,10 @@ example : IsPullback (Subcomplex.fiber f y).ι
     (IsTerminal.from stdSimplex.isTerminalObj₀ (Subcomplex.fiber f y : SSet.{u}))
     f (SSet.const (X := Δ[0]) y) :=
   Subcomplex.fiber_isPullback f y
+
+/-- The generic Subfunctor theorem applies to the literal simplicial preimage square. -/
+example (B : Y.Subcomplex) : IsPullback (B.preimage f).ι (B.fromPreimage f) f B.ι :=
+  Subfunctor.preimage_isPullback B f
 
 /-- Constant targets have literal equality fibers in every simplicial degree. -/
 example {A : Type u} (g : X ⟶ (Functor.const SimplexCategoryᵒᵖ).obj A) (a : A)
