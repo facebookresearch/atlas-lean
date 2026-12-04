@@ -10,6 +10,7 @@ A correlated equilibrium (Aumann 1974) is a probability distribution on strategy
 - [The set of correlated equilibria is compact](is-compact-set-of-is-correlated-eq.md)
 - [Correlated equilibria are coarse correlated equilibria](is-coarse-correlated-eq.md)
 - [A pure Nash equilibrium is a correlated equilibrium](is-correlated-eq-dirac.md)
+- [CE polytope and linear-programming computation](ce-polytope-and-linear-programming-computation.md)
 
 ## Nash equilibria as product distributions
 
@@ -51,6 +52,10 @@ Aumann (1987) derived correlated equilibrium from Bayesian decision theory: in a
 - [Bayes rationality](is-bayes-rational.md)
 - [Conditional expectation given a partition](cond-exp-cell.md)
 - [Bayes rationality without normalisation](is-bayes-rational-iff-sum.md)
+
+## A correlated equilibrium of Chicken outside the Nash hull
+
+- [Correlated equilibria](chicken-ce-separates-mixed-nash.md)
 
 ## Related topics
 

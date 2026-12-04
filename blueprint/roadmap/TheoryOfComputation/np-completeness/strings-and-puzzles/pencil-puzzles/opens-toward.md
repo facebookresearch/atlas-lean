@@ -1,0 +1,3 @@
+# Opens toward in PIPE LINK
+
+In PIPE LINK: the piece with code `p` in square `v` has a line on the side of `v` facing the square `w`, where `w` is the square immediately above, below, left or right of `v`, with row `0` on top. Code `p` opens up for `2`, `3`, `6` and `7`; down for `2`, `4`, `5` and `7`; left for `1`, `5`, `6` and `7`; and right for `1`, `3`, `4` and `7`. That is, `1` is left-right, `2` up-down, `3` up-right, `4` right-down, `5` down-left, `6` left-up and `7` all four sides. The condition is false for code `0`, for every code above `7`, and when `w` is not an immediate neighbor of `v`.

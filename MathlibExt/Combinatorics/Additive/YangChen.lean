@@ -9,14 +9,26 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.Order.Ring.Int
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+public import MathlibExt.Combinatorics.AP.Basic
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSums
 
 /-!
 # The Yang–Chen lower bound for generalized sumsets
 
-Moving one summand to the next index gives the sharp Yang–Chen lower bound for the
-cardinality of a generalized `h`-fold sumset of integers. The proof follows the adjacent
-steps of Yang and Chen, *On the cardinality of general h-fold sumsets*, Section 2.
+For positive multiplicities `r` and `0 < h ≤ ∑ i, r i`, moving one summand to the next index
+proves the Yang–Chen lower bound on the cardinality of the generalized `h`-fold sumset of any
+strictly increasing tuple of integers. The consecutive tuple starting at zero attains the bound.
+
+## References
+
+* Quan-Hui Yang and Yong-Gao Chen, *On the cardinality of general h-fold sumsets*,
+  European Journal of Combinatorics 47 (2015), pp. 103–114, Sections 2–3
+  (the bound and the three-term inverse theorem).
+* Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*,
+  INTEGERS 24 (2024), Article A116, pp. 1–35, Theorems 2 and 4 (Theorem 4 on p. 4).
 -/
 
 namespace MetaMathlibExt
@@ -34,7 +46,15 @@ private abbrev idx (i : Fin k) : ℤ := i.val
 
 private lemma mem_sumset {a : Fin k → ℤ} {r : Fin k → ℕ} {h : ℕ} {x : ℤ} :
     x ∈ generalizedHFoldSumset a r h ↔ ∃ s, Feasible r h s ∧ weight a s = x := by
-  simp [generalizedHFoldSumset, Feasible, weight, mul_comm, Nat.lt_succ_iff]
+  rw [generalizedHFoldSumset_eq_image_coefficients]
+  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, nsmul_eq_mul]
+  constructor
+  · rintro ⟨s, hsum, hx⟩
+    refine ⟨fun i => (s i).val, ⟨fun i => Nat.le_of_lt_succ (s i).isLt, hsum⟩, ?_⟩
+    simpa only [weight, mul_comm] using hx
+  · rintro ⟨s, hs, hx⟩
+    refine ⟨fun i => ⟨s i, Nat.lt_succ_of_le (hs.1 i)⟩, hs.2, ?_⟩
+    simpa only [weight, mul_comm] using hx
 
 -- Centering at the cutoff makes the contribution of each coordinate minimal.
 private lemma weight_le_of_packed {r s t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ} (c : ℤ)
@@ -104,7 +124,8 @@ private lemma exists_packed (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : �
           simp [hj, base]
         · have := (heq i).not.mpr hij
           simp [base, hij, show (e i).val < m + 1 ↔ (e i).val < m by omega]
-      simp [capacity, Finset.sum_filter, split_at, Finset.sum_add_distrib, base]
+      simp only [capacity, Finset.sum_filter, split_at, Finset.sum_add_distrib]
+      simp [base]
     have hmax : ¬ capacity e r (m + 1) ≤ h :=
       Nat.findGreatest_is_greatest (P := fun n => capacity e r n ≤ h)
         (show m < m + 1 by omega) (by omega)
@@ -221,25 +242,220 @@ private lemma count_steps {r t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
     exact ⟨weight a s, Finset.mem_filter.mpr ⟨mem s hs, le_rfl⟩,
       fun hx => hinc.not_ge (Finset.mem_filter.mp hx).2⟩
 
+-- Complementing a coefficient tuple reverses the weight order.
+private lemma feasible_compl {r s : Fin k → ℕ} {h : ℕ} (hs : Feasible r h s) :
+    Feasible r ((∑ i, r i) - h) (r - s) :=
+  ⟨fun i => Nat.sub_le .., by
+    change ∑ i, (r i - s i) = _
+    rw [Finset.sum_tsub_distrib _ (fun i _ => hs.1 i), hs.2]⟩
+
+private lemma weight_compl {r s : Fin k → ℕ} {h : ℕ} (hs : Feasible r h s) (a : Fin k → ℤ) :
+    weight a (r - s) = weight a r - weight a s := by
+  simp only [weight, Pi.sub_apply, Nat.cast_sub (hs.1 _), mul_sub, Finset.sum_sub_distrib]
+
+private lemma count_steps_below {r s t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
+    (hr : ∀ i, 0 < r i) (hh : h < ∑ i, r i) (ha : StrictMono a)
+    (hs : Feasible r h s) (ht : Feasible r h t)
+    (n : ℕ) (hn : weight idx t + n ≤ weight idx s) :
+    n + 1 ≤ ((generalizedHFoldSumset a r h).filter fun x => x ≤ weight a s).card := by
+  let h' := (∑ i, r i) - h
+  have hsteps := count_steps hr (show 0 < h' by dsimp [h']; omega) ha (feasible_compl ht)
+    n (r - s) (feasible_compl hs) (by
+      rw [weight_compl ht, weight_compl hs]
+      omega)
+  refine hsteps.trans (Finset.card_le_card_of_injOn (fun x => weight a r - x) ?_
+    sub_right_injective.injOn)
+  intro x hx
+  obtain ⟨hx, hxorder⟩ := Finset.mem_filter.mp hx
+  obtain ⟨u, hu, rfl⟩ := mem_sumset.mp hx
+  have htotal : (∑ i, r i) - h' = h := by dsimp [h']; omega
+  rw [weight_compl hs] at hxorder
+  exact Finset.mem_filter.mpr ⟨mem_sumset.mpr ⟨r - u, htotal ▸ feasible_compl hu,
+    weight_compl hu a⟩, by change weight a r - weight a u ≤ weight a s; omega⟩
+
+private lemma feasible_three_iff {r s : Fin 3 → ℕ} {h : ℕ} :
+    Feasible r h s ↔ (∀ i, s i ≤ r i) ∧ s 0 + s 1 + s 2 = h := by
+  rw [Feasible, Fin.sum_univ_three]
+
+private lemma weight_three (a : Fin 3 → ℤ) (s : Fin 3 → ℕ) :
+    weight a s = a 0 * s 0 + a 1 * s 1 + a 2 * s 2 := by
+  simp only [weight, Fin.sum_univ_three]
+
+private lemma weight_three_centered {a : Fin 3 → ℤ} {r s : Fin 3 → ℕ} {h : ℕ}
+    (hs : Feasible r h s) :
+    weight a s = a 0 * h + (a 1 - a 0) * s 1 + (a 2 - a 0) * s 2 := by
+  have hsum : (s 0 : ℤ) + s 1 + s 2 = h := by exact_mod_cast (feasible_three_iff.mp hs).2
+  rw [weight_three, ← hsum]
+  ring
+
+-- With at most one middle term, increasing the last coefficient dominates any middle change.
+private lemma weight_inj_of_middle_one {a : Fin 3 → ℤ} {r s t : Fin 3 → ℕ} {h : ℕ}
+    (ha : StrictMono a) (hr : r 1 = 1) (hs : Feasible r h s) (ht : Feasible r h t)
+    (he : weight a s = weight a t) : s = t := by
+  have h01 : a 0 < a 1 := ha (by decide)
+  have h12 : a 1 < a 2 := ha (by decide)
+  have lt_of_last_lt {u v : Fin 3 → ℕ} (hu : Feasible r h u) (hv : Feasible r h v)
+      (hlt : u 2 < v 2) : weight a u < weight a v := by
+    have hu1 : (u 1 : ℤ) ≤ 1 := by exact_mod_cast (hu.1 1).trans_eq hr
+    have h2 : (u 2 : ℤ) + 1 ≤ v 2 := by exact_mod_cast hlt
+    rw [weight_three_centered hu, weight_three_centered hv]
+    have hb := mul_le_mul_of_nonneg_left h2 (show 0 ≤ a 2 - a 0 by omega)
+    have hc := mul_le_mul_of_nonneg_left hu1 (show 0 ≤ a 1 - a 0 by omega)
+    have hd := mul_nonneg (show 0 ≤ a 1 - a 0 by omega) (Int.natCast_nonneg (v 1))
+    linarith
+  have he2 : s 2 = t 2 := by
+    rcases lt_trichotomy (s 2) (t 2) with hl | he | hl
+    · exact ((lt_of_last_lt hs ht hl).ne he).elim
+    · exact he
+    · exact ((lt_of_last_lt ht hs hl).ne he.symm).elim
+  rw [weight_three_centered hs, weight_three_centered ht, he2] at he
+  have he1 : s 1 = t 1 := by
+    have hmul : (a 1 - a 0) * s 1 = (a 1 - a 0) * t 1 := by omega
+    exact_mod_cast mul_left_cancel₀ (show a 1 - a 0 ≠ 0 by omega) hmul
+  have he0 : s 0 = t 0 := by
+    have hs := (feasible_three_iff.mp hs).2
+    have ht := (feasible_three_iff.mp ht).2
+    omega
+  funext i
+  fin_cases i <;> assumption
+
+private lemma card_sumset_eq_indices_of_middle_one (a : Fin 3 → ℤ) (ha : StrictMono a)
+    (r : Fin 3 → ℕ) (h : ℕ) (hr : r 1 = 1) :
+    (generalizedHFoldSumset a r h).card = (generalizedHFoldSumset idx r h).card := by
+  let S := Finset.univ.filter fun s : (i : Fin 3) → Fin (r i + 1) => ∑ i, (s i).val = h
+  have hS {s} (hs : s ∈ S) : Feasible r h (fun i => (s i).val) :=
+    ⟨fun i => Nat.le_of_lt_succ (s i).isLt, (Finset.mem_filter.mp hs).2⟩
+  have hcard (b : Fin 3 → ℤ) (hb : StrictMono b) :
+      (generalizedHFoldSumset b r h).card = S.card := by
+    rw [generalizedHFoldSumset_eq_image_coefficients, Finset.card_image_iff]
+    intro s hs t ht he
+    have he' := weight_inj_of_middle_one hb hr (hS hs) (hS ht) (by
+      simpa only [weight, nsmul_eq_mul, mul_comm] using he)
+    exact funext fun i => Fin.ext (congrFun he' i)
+  exact (hcard a ha).trans (hcard idx (fun _ _ hij => by exact_mod_cast hij)).symm
+
+private lemma card_sumset_eq_indices_of_gaps_eq {a : Fin 3 → ℤ} (ha : StrictMono a)
+    (r : Fin 3 → ℕ) (h : ℕ) (hgap : a 1 - a 0 = a 2 - a 1) :
+    (generalizedHFoldSumset a r h).card = (generalizedHFoldSumset idx r h).card := by
+  let g (x : ℤ) := a 0 * h + (a 1 - a 0) * x
+  have hg {s : Fin 3 → ℕ} (hs : Feasible r h s) : weight a s = g (weight idx s) := by
+    rw [weight_three_centered hs, weight_three]
+    have ha2 : a 2 - a 0 = 2 * (a 1 - a 0) := by omega
+    rw [ha2]
+    change _ = a 0 * h + (a 1 - a 0) * (0 * s 0 + 1 * s 1 + 2 * s 2)
+    ring
+  have himage : generalizedHFoldSumset a r h = (generalizedHFoldSumset idx r h).image g := by
+    ext x
+    simp only [mem_sumset, Finset.mem_image]
+    constructor
+    · rintro ⟨s, hs, rfl⟩
+      exact ⟨weight idx s, ⟨s, hs, rfl⟩, (hg hs).symm⟩
+    · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩
+      exact ⟨s, hs, hg hs⟩
+  rw [himage, Finset.card_image_of_injective]
+  apply (add_right_injective (a 0 * h)).comp
+  have h : a 0 < a 1 := ha (by decide)
+  exact mul_right_injective₀ (show a 1 - a 0 ≠ 0 by omega)
+
+-- Two legal adjacent moves have a common endpoint (moving directly from 0 to 2).
+private lemma card_sumset_gt_indices_of_gaps_ne {a : Fin 3 → ℤ} (ha : StrictMono a)
+    {r : Fin 3 → ℕ} (hr : ∀ i, 0 < r i) {h : ℕ} (hh : 2 ≤ h)
+    (hhr : h + 2 ≤ r 0 + r 1 + r 2) (hr1 : 2 ≤ r 1)
+    (hgap : a 1 - a 0 ≠ a 2 - a 1) :
+    (generalizedHFoldSumset idx r h).card < (generalizedHFoldSumset a r h).card := by
+  have hr0 := hr 0
+  have hr2 := hr 2
+  have htotal : h < ∑ i, r i := by rw [Fin.sum_univ_three]; omega
+  let r' : Fin 3 → ℕ := ![r 0 - 1, r 1 - 2, r 2 - 1]
+  have hcap : h - 2 ≤ ∑ i, r' i := by
+    simp [Fin.sum_univ_three, r']
+    omega
+  obtain ⟨t, ht, _, _⟩ := exists_packed (Equiv.refl _) r' (h - 2) hcap idx 0 (by simp)
+  let s : Fin 3 → ℕ := ![t 0 + 1, t 1 + 1, t 2]
+  have ht0 : t 0 ≤ r 0 - 1 := ht.1 0
+  have ht1 : t 1 ≤ r 1 - 2 := ht.1 1
+  have ht2 : t 2 ≤ r 2 - 1 := ht.1 2
+  have hs : Feasible r h s := by
+    refine feasible_three_iff.mpr ⟨fun i => ?_, ?_⟩
+    · fin_cases i <;> simp [s] <;> omega
+    · have hsum := (feasible_three_iff.mp ht).2
+      simp [s]
+      omega
+  obtain ⟨x, hx, hmoveX⟩ := move_one hs (show (0 : Fin 3) ≠ 1 by decide)
+    (show 0 < s 0 by simp [s]) (show s 1 < r 1 by simp [s]; omega)
+  obtain ⟨y, hy, hmoveY⟩ := move_one hs (show (1 : Fin 3) ≠ 2 by decide)
+    (show 0 < s 1 by simp [s]) (show s 2 < r 2 by simp [s]; omega)
+  obtain ⟨u, hu, hmoveU⟩ := move_one hs (show (0 : Fin 3) ≠ 2 by decide)
+    (show 0 < s 0 by simp [s]) (show s 2 < r 2 by simp [s]; omega)
+  obtain ⟨lo, hlo, _, hmin⟩ := exists_packed (Equiv.refl _) r h htotal.le idx 0 (by simp)
+  obtain ⟨hi, hhi, _, hmax⟩ := exists_packed Fin.revPerm r h htotal.le (-idx) (1 - 3) (by
+    intro i
+    simp only [Pi.neg_apply, idx, Fin.revPerm_apply, Fin.val_rev]
+    omega)
+  simp only [weight_neg, neg_le_neg_iff] at hmax
+  have hsrank := hmin s hs
+  have hurank := hmax u hu
+  have hgaprank : weight idx u = weight idx s + 2 := by
+    have he := hmoveU idx
+    change weight idx u + 0 = weight idx s + 2 at he
+    omega
+  let n := (weight idx s - weight idx lo).toNat
+  let m := (weight idx hi - weight idx u).toNat
+  have hL := count_steps_below hr htotal ha hs hlo n (by dsimp [n]; omega)
+  have hU := count_steps hr (by omega) ha hhi m u hu (by dsimp [m]; omega)
+  let S := generalizedHFoldSumset a r h
+  let L := S.filter fun v => v ≤ weight a s
+  let U := S.filter fun v => weight a u ≤ v
+  have h01 : a 0 < a 1 := ha (by decide)
+  have h12 : a 1 < a 2 := ha (by decide)
+  have hsx := hmoveX a
+  have hsy := hmoveY a
+  have hsu := hmoveU a
+  have hdis : Disjoint L U := by
+    refine Finset.disjoint_left.mpr fun z hz hz' => ?_
+    have hzL := (Finset.mem_filter.mp hz).2
+    have hzU := (Finset.mem_filter.mp hz').2
+    omega
+  have hmiddle (z : ℤ) (hz1 : weight a s < z) (hz2 : z < weight a u) : z ∉ L ∪ U := by
+    intro hz
+    rcases Finset.mem_union.mp hz with hz | hz
+    · exact hz1.not_ge (Finset.mem_filter.mp hz).2
+    · exact hz2.not_ge (Finset.mem_filter.mp hz).2
+  have hX := hmiddle (weight a x) (by omega) (by omega)
+  have hY := hmiddle (weight a y) (by omega) (by omega)
+  have hXY : weight a x ≠ weight a y := by omega
+  have hsub : insert (weight a x) (insert (weight a y) (L ∪ U)) ⊆ S := by
+    refine Finset.insert_subset_iff.mpr ⟨mem_sumset.mpr ⟨x, hx, rfl⟩, ?_⟩
+    exact Finset.insert_subset_iff.mpr ⟨mem_sumset.mpr ⟨y, hy, rfl⟩,
+      Finset.union_subset (Finset.filter_subset ..) (Finset.filter_subset ..)⟩
+  have hcount := Finset.card_le_card hsub
+  rw [Finset.card_insert_of_notMem (by simpa [hXY] using hX),
+    Finset.card_insert_of_notMem hY, Finset.card_union_of_disjoint hdis] at hcount
+  have hidx : generalizedHFoldSumset idx r h ⊆ Finset.Icc (weight idx lo) (weight idx hi) := by
+    intro z hz
+    obtain ⟨v, hv, rfl⟩ := mem_sumset.mp hz
+    exact Finset.mem_Icc.mpr ⟨hmin v hv, hmax v hv⟩
+  have hidxCount := Finset.card_le_card hidx
+  rw [Int.card_Icc] at hidxCount
+  change n + 1 ≤ L.card at hL
+  change m + 1 ≤ U.card at hU
+  dsimp only [n, m] at hL hU
+  change _ < S.card
+  omega
+
 end YangChen
 
 open YangChen
 
-/-- **Yang–Chen lower bound for generalized $h$-fold sumsets.** Let $k, h \in \mathbb{N}$ and let
-$\bar r = (r_0, \dots, r_{k-1})$ be positive integers with $2 \le h \le r_0 + \dots + r_{k-1}$, and
-let $L(\bar r, h)$ be the Yang–Chen bound. For all integers $a_0 < a_1 < \dots < a_{k-1}$, the
-generalized $h$-fold sumset $h^{(\bar r)}A$ of $A = (a_0, \dots, a_{k-1})$ has at least
-$L(\bar r, h)$ elements; and there exist integers $a_0 < a_1 < \dots < a_{k-1}$ for which
-$h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 2 (Yang and Chen) (`integers-2024-A116-thm-2`). -/
-public theorem yangChen_card_generalizedHFoldSumset_ge {k : ℕ} (r : Fin k → ℕ)
-    (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h) (hhr : h ≤ ∑ i, r i) :
+/-- **Sharp Yang–Chen bound with a consecutive extremizer.** For positive multiplicities `r` and
+`0 < h ≤ ∑ i, r i`, the generalized `h`-fold sumset of any strictly increasing integer tuple
+has at least `yangChenBound r h` elements. The tuple `a i = i.val` attains equality, including in
+the one-term case `h = 1`. -/
+public theorem yangChen_card_generalizedHFoldSumset_ge_and_eq_indices {k : ℕ} (r : Fin k → ℕ)
+    (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 0 < h) (hhr : h ≤ ∑ i, r i) :
     (∀ a : Fin k → ℤ, StrictMono a →
       yangChenBound r h ≤ (generalizedHFoldSumset a r h).card) ∧
-    ∃ a : Fin k → ℤ, StrictMono a ∧
-      ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h := by
+    ((generalizedHFoldSumset (fun i => (i.val : ℤ)) r h).card : ℤ) = yangChenBound r h := by
   let m := cutoff (Equiv.refl _) r h
   let n := cutoff Fin.revPerm r h
   obtain ⟨lo, hlo, hlo_val, hlo_min⟩ := exists_packed (Equiv.refl _) r h hhr idx 0 (by simp)
@@ -277,12 +493,13 @@ public theorem yangChen_card_generalizedHFoldSumset_ge {k : ℕ} (r : Fin k → 
   have lower (a : Fin k → ℤ) (ha : StrictMono a) :
       yangChenBound r h ≤ (generalizedHFoldSumset a r h).card := by
     have hle := hlo_min hi hhi
-    have hsteps := count_steps hr (by omega) ha hhi (weight idx hi - weight idx lo).toNat lo hlo
+    have hsteps := count_steps hr hh ha hhi (weight idx hi - weight idx lo).toNat lo hlo
       (by omega)
     have hcard := Finset.card_filter_le (generalizedHFoldSumset a r h) (fun x => weight a lo ≤ x)
     omega
   have hmono : StrictMono (idx (k := k)) := fun _ _ hij => by exact_mod_cast hij
-  refine ⟨lower, idx, hmono, le_antisymm ?_ (lower idx hmono)⟩
+  refine ⟨lower, le_antisymm ?_ (lower idx hmono)⟩
+  change ((generalizedHFoldSumset idx r h).card : ℤ) ≤ yangChenBound r h
   have hsub : generalizedHFoldSumset idx r h ⊆ Finset.Icc (weight idx lo) (weight idx hi) := by
     intro x hx
     obtain ⟨s, hs, rfl⟩ := mem_sumset.mp hx
@@ -291,5 +508,59 @@ public theorem yangChen_card_generalizedHFoldSumset_ge {k : ℕ} (r : Fin k → 
   rw [Int.card_Icc] at hcard
   have := hlo_min hi hhi
   omega
+
+/-- **Yang–Chen lower bound for generalized $h$-fold sumsets.** Let $k, h \in \mathbb{N}$ and let
+$\bar r = (r_0, \dots, r_{k-1})$ be positive integers with $2 \le h \le r_0 + \dots + r_{k-1}$, and
+let $L(\bar r, h)$ be the Yang–Chen bound. For all integers $a_0 < a_1 < \dots < a_{k-1}$, the
+generalized $h$-fold sumset $h^{(\bar r)}A$ of $A = (a_0, \dots, a_{k-1})$ has at least
+$L(\bar r, h)$ elements; and there exist integers $a_0 < a_1 < \dots < a_{k-1}$ for which
+$h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements.
+
+Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
+(2024), Article A116, Theorem 2 (Yang and Chen) (`integers-2024-A116-thm-2`). -/
+public theorem yangChen_card_generalizedHFoldSumset_ge {k : ℕ} (r : Fin k → ℕ)
+    (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h) (hhr : h ≤ ∑ i, r i) :
+    (∀ a : Fin k → ℤ, StrictMono a →
+      yangChenBound r h ≤ (generalizedHFoldSumset a r h).card) ∧
+    ∃ a : Fin k → ℤ, StrictMono a ∧
+      ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h := by
+  obtain ⟨hlower, heq⟩ :=
+    yangChen_card_generalizedHFoldSumset_ge_and_eq_indices r hr h (by omega) hhr
+  have hmono : StrictMono (idx (k := k)) := fun _ _ hij => by exact_mod_cast hij
+  exact ⟨hlower, idx, hmono, heq⟩
+
+/-- **Yang–Chen inverse theorem for three terms.** Let $a_0 < a_1 < a_2$ be integers,
+$A = \{a_0, a_1, a_2\}$, $\bar r = (r_0, r_1, r_2)$ positive integers and $h \ge 2$ an integer
+with $h \le r_0 + r_1 + r_2 - 2$, and let $L(\bar r, h)$ be the Yang–Chen bound. If $r_1 = 1$,
+then the generalized $h$-fold sumset $h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements. If
+$r_1 \ge 2$, then $h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements if and only if $A$ is an
+arithmetic progression of length $3$.
+
+Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
+(2024), Article A116, Theorem 4 (Yang and Chen) (`integers-2024-A116-thm-4`). -/
+public theorem yangChen_card_generalizedHFoldSumset_eq_three (a : Fin 3 → ℤ)
+    (ha : StrictMono a) (r : Fin 3 → ℕ) (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h)
+    (hhr : h + 2 ≤ r 0 + r 1 + r 2) :
+    (r 1 = 1 → ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h) ∧
+    (2 ≤ r 1 → (((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
+      (Set.range a).IsAPOfLength 3)) := by
+  have htotal : h ≤ ∑ i, r i := by rw [Fin.sum_univ_three]; omega
+  have heq := (yangChen_card_generalizedHFoldSumset_ge_and_eq_indices r hr h
+    (by omega) htotal).2
+  constructor
+  · intro hr1
+    rw [card_sumset_eq_indices_of_middle_one a ha r h hr1]
+    exact heq
+  · intro hr1
+    rw [Set.IsAPOfLength.range_fin_three_iff ha]
+    constructor
+    · intro hcard
+      by_contra hgap
+      have hlt := card_sumset_gt_indices_of_gaps_ne ha hr hh hhr hr1 hgap
+      change ((generalizedHFoldSumset idx r h).card : ℤ) = yangChenBound r h at heq
+      omega
+    · intro hgap
+      rw [card_sumset_eq_indices_of_gaps_eq ha r h hgap]
+      exact heq
 
 end MetaMathlibExt
