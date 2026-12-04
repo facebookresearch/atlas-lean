@@ -55,21 +55,23 @@ Presences are Mathlib measures, valued in `ℝ≥0∞`, and quotients are taken 
 for `a ≠ 0`, `0 / 0 = 0` and `a / ∞ = 0`. With these conventions `A` is better than `B` exactly
 when, for every `ε > 0`, eventually `μ t B ≤ ε * μ t A` (`better_iff_eventually_le`). With the
 real-valued convention `x / 0 = 0` instead, the empty set would be better than every set, and
-transitivity would fail.
+transitivity would fail through the empty set whenever the total presence is not eventually zero.
 
-The source's Definition 3 asks that `A` itself be better than `B`, as `StronglyBetter` does;
-without that clause the relation is not transitive, as the empty set, whose subsets all have zero
-presence, would be strongly better than every set. A set whose presence is eventually zero is
-better than itself, so the strict orders live on the sets whose presence is not eventually zero
+The source's Definition 3 asks that `A` itself be better than `B`, as `StronglyBetter` does.
+Without that clause the empty set, whose subsets all have zero presence, would be strongly better
+than every set, and the relation would not be transitive. A set whose presence is eventually zero
+is better than itself, so the strict orders live on the sets whose presence is not eventually zero
 (`better_and_better_iff`).
 
 The source's Definition 4 assumes that every neighbourhood of the two strategies compared has
-nonzero presence; here that assumption is a hypothesis of the results that need it:
-`StrategyBetter.trans` and `StrategyBetter.asymm`. The density criterion needs `μstar Ov ≠ 0`:
-the densities are tested pointwise, and on a `μstar`-null neighbourhood they say nothing about
-the presence. It also needs `μstar` finite on some neighbourhood of `w`, which the source's proof
-uses when it divides by `μstar (O(w))`. `isSelected_compl` records the selection that the
-variational principle gives when the total presence does not tend to `0`.
+nonzero presence. Here such assumptions are hypotheses of the results that need them:
+`StrategyBetter.trans` asks it of the middle strategy, and `StrategyBetter.asymm` asks in addition
+that the presence of no measurable neighbourhood of one of the two strategies be eventually zero.
+The density criterion needs `μstar Ov ≠ 0`: the densities are tested pointwise, and on a
+`μstar`-null neighbourhood they say nothing about the presence. It also needs `μstar` finite on
+some neighbourhood of `w`: the source's proof bounds the quotient of presences by `ε α / γ` with
+`α = μstar (O(w))`, which tends to `0` with `ε` only for finite `α`. `isSelected_compl` records the
+selection that the variational principle gives when the total presence does not tend to `0`.
 
 ## References
 
@@ -388,11 +390,11 @@ for a fixed measure `μstar` on a topological space `V` of strategies and densit
 neighbourhood of `w`, and let `μstar` be finite on some neighbourhood of `w`. If `η t w' / η t v'`
 tends to `0` as `t → ∞` uniformly in `v' ∈ Ov` and `w' ∈ Ow` (for every `ε > 0`, eventually along
 `atTop` `η t w' / η t v' < ε` for all such `v'` and `w'`, the quotient taken in `ℝ≥0∞`, where
-`a / 0 = ∞` for `a ≠ 0`), then the strategy `v` is better than `w`.
+`a / 0 = ∞` for `a ≠ 0`, `0 / 0 = 0` and `a / ∞ = 0`), then the strategy `v` is better than `w`.
 
 Source: O. Kuzenkov and A. Morozov, Bull. Math. Biol. 81 (2019), 4675–4700, Theorem 1 and its
 proof in Appendix A, which gets `μstar Ov ≠ 0` from the standing assumption of Definition 4 and
-divides by the measure `μstar (O(w))`. -/
+treats `μstar (O(w))` as a finite positive number. -/
 theorem strategyBetter_of_density_ratio {μstar : Measure V} {η : ι → V → ℝ≥0∞}
     (hμ : ∀ t, μ t = μstar.withDensity (η t)) {v w : V} {Ov Ow : Set V} (hOv : Ov ∈ 𝓝 v)
     (hOvm : MeasurableSet Ov) (hOw : Ow ∈ 𝓝 w) (hv : μstar Ov ≠ 0)
@@ -400,7 +402,7 @@ theorem strategyBetter_of_density_ratio {μstar : Measure V} {η : ι → V → 
     (hη : ∀ ε > 0, ∀ᶠ t in atTop, ∀ v' ∈ Ov, ∀ w' ∈ Ow, η t w' / η t v' < ε) :
     StrategyBetter μ v w := by
   obtain ⟨s, hs, hsfin⟩ := hw
-  set W := interior (Ow ∩ s) with hWdef
+  set W := interior (Ow ∩ s)
   have hWn : W ∈ 𝓝 w := interior_mem_nhds.2 (inter_mem hOw hs)
   have hWm : MeasurableSet W := isOpen_interior.measurableSet
   have hWOw : W ⊆ Ow := interior_subset.trans inter_subset_left
