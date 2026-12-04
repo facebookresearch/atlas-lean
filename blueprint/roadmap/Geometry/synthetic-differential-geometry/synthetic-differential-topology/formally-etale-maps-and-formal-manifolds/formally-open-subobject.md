@@ -5,8 +5,8 @@ commutative ring, and let $R$ be a commutative $k$-algebra object. For a Weil
 algebra $W$ over $k$, put $S_W=\operatorname{Spec}_R(W)$ and let
 $b_W:1\to S_W$ be its augmentation point.
 
-A subobject $u:U\rightarrowtail X$ is **formally open** relative to $(k,R)$ if
-for every $W$ the restriction square
+A subobject $u:U\rightarrowtail X$ is **formally open (monic formally étale)**
+relative to $(k,R)$ if for every $W$ the restriction square
 
 $$
 \begin{array}{ccc}
@@ -20,6 +20,16 @@ is a pullback. This is the monic formally étale condition.
 Equivalently, for every parameter object $T$, a map $g:T\times S_W\to X$
 whose restriction at $b_W$ factors through $U$ factors uniquely through $u$
 on its whole domain. No Kock–Lawvere axiom is part of this predicate.
+
+## Terminology
+
+The [neighbour-stability usage](../open-inclusions-and-manifolds/opens-are-formally-open.md)
+of *formally open* for subobjects of a finite-dimensional vector space follows
+*Synthetic Geometry of Manifolds*, §§1.4–2.1. See the
+[coordinate translation theorem](model-subobjects-are-translation-stable.md) for
+its comparison with the monic formally étale condition. This note does not
+replace the all-Weil restriction-square predicate above by neighbour stability
+or assert an equivalence in an arbitrary ambient object.
 
 ## Depends on
 
