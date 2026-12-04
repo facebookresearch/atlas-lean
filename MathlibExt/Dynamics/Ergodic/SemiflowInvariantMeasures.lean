@@ -70,10 +70,13 @@ namespace MathlibExt.Dynamics.Ergodic
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- The **time-average measure** of a curve `γ : ℝ → X` over the window `(a, b]`: the pushforward
-by `γ` of Lebesgue measure on `(a, b]`, divided by `b - a`. It is a probability measure when
-`a < b` and `γ` is measurable (`isProbabilityMeasure_timeAverageMeasure`); for `b ≤ a` it is the
-zero measure, since `(ENNReal.ofReal 0)⁻¹ = ∞` multiplies the zero measure. -/
+/-- **Time-average measure of a curve.** For `γ : ℝ → X` and reals `a, b`, the measure
+`(ENNReal.ofReal (b - a))⁻¹ • γ_* (Lebesgue measure restricted to (a, b])` on `X`: the
+pushforward by `γ` of Lebesgue measure on `(a, b]`, divided by `b - a` in `ℝ≥0∞`, where
+`(ENNReal.ofReal 0)⁻¹ = ∞`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Appendix A, proof of
+Lemma 2 (the empirical measures `η_t^±` of a trajectory). -/
 noncomputable def timeAverageMeasure (γ : ℝ → X) (a b : ℝ) : Measure X :=
   (ENNReal.ofReal (b - a))⁻¹ • (volume.restrict (Ioc a b)).map γ
 
@@ -90,7 +93,7 @@ theorem isProbabilityMeasure_timeAverageMeasure (hγ : Measurable γ) (hab : a <
   rw [timeAverageMeasure_apply hγ MeasurableSet.univ, preimage_univ, inter_univ, Real.volume_Ioc,
     ENNReal.inv_mul_cancel (by simpa using hab) ENNReal.ofReal_ne_top]
 
-/-- A time-average measure over a window that the curve spends in a measurable set `C` gives `C`
+/- A time-average measure over a window that the curve spends in a measurable set `C` gives `C`
 full measure. -/
 theorem timeAverageMeasure_eq_one (hγ : Measurable γ) (hab : a < b) {C : Set X}
     (hC : MeasurableSet C) (hmem : ∀ s ∈ Ioc a b, γ s ∈ C) : timeAverageMeasure γ a b C = 1 := by
@@ -99,7 +102,8 @@ theorem timeAverageMeasure_eq_one (hγ : Measurable γ) (hab : a < b) {C : Set X
 
 /-- **Integrals against a time-average measure are time averages.** For `a ≤ b`, measurable `γ`
 and strongly measurable `g : X → ℝ`, `∫ g d(timeAverageMeasure γ a b) = (b - a)⁻¹ ∫_a^b g (γ s) ds`.
--/
+
+Source: derived here. -/
 theorem integral_timeAverageMeasure (hγ : Measurable γ) (hab : a ≤ b) {g : X → ℝ}
     (hg : StronglyMeasurable g) :
     ∫ x, g x ∂(timeAverageMeasure γ a b) = (b - a)⁻¹ * ∫ s in a..b, g (γ s) := by
@@ -109,7 +113,7 @@ theorem integral_timeAverageMeasure (hγ : Measurable γ) (hab : a ≤ b) {g : X
     integral_map hγ.aemeasurable hg.aestronglyMeasurable, intervalIntegral.integral_of_le hab.le,
     ENNReal.toReal_inv, ENNReal.toReal_ofReal (sub_nonneg.2 hab.le), smul_eq_mul]
 
-/-- Averages over `[0, T]` of a bounded continuous function that tends to `0` tend to `0`. -/
+/- Averages over `[0, T]` of a bounded continuous function that tends to `0` tend to `0`. -/
 private theorem tendsto_average_atTop {F : ℝ → ℝ} (hF : Continuous F) {C : ℝ}
     (hC : ∀ s, |F s| ≤ C) (hlim : Tendsto F atTop (𝓝 0)) :
     Tendsto (fun T => T⁻¹ * ∫ s in (0 : ℝ)..T, F s) atTop (𝓝 0) := by
@@ -147,7 +151,7 @@ private theorem tendsto_average_atTop {F : ℝ → ℝ} (hF : Continuous F) {C :
     linarith
   nlinarith
 
-/-- Averages over `[-T, 0]` of a bounded continuous function that tends to `0` at `-∞` tend to
+/- Averages over `[-T, 0]` of a bounded continuous function that tends to `0` at `-∞` tend to
 `0`. -/
 private theorem tendsto_average_atBot {F : ℝ → ℝ} (hF : Continuous F) {C : ℝ}
     (hC : ∀ s, |F s| ≤ C) (hlim : Tendsto F atBot (𝓝 0)) :
@@ -158,7 +162,7 @@ private theorem tendsto_average_atBot {F : ℝ → ℝ} (hF : Continuous F) {C :
   rw [intervalIntegral.integral_comp_neg (fun s => F s), neg_zero]
 
 omit [MeasurableSpace X] in
-/-- A complete trajectory of a continuous semiflow is continuous. -/
+/- A complete trajectory of a continuous semiflow is continuous. -/
 private theorem continuous_of_trajectory [TopologicalSpace X] (Φ : Flow ℝ≥0 X)
     (hγ : ∀ (s : ℝ) (t : ℝ≥0), γ (s + t) = Φ t (γ s)) : Continuous γ := by
   refine continuous_iff_continuousAt.2 fun s₀ => ?_
@@ -173,7 +177,7 @@ private theorem continuous_of_trajectory [TopologicalSpace X] (Φ : Flow ℝ≥0
 
 variable [MetricSpace X] [BorelSpace X]
 
-/-- The core of both directions: given windows `(a T, b T]` of length `T`, along which the
+/- The core of both directions: given windows `(a T, b T]` of length `T`, along which the
 trajectory lies in a compact set `C` and spends an asymptotically negligible fraction of time far
 from a nonempty closed set `A`, the time-average measures accumulate at an invariant probability
 measure carried by `A`, at which every bounded continuous integral is a limit of time averages

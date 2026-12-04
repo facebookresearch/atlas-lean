@@ -23,11 +23,10 @@ import Mathlib.Probability.ConditionalProbability
 # Extreme invariant measures and the Bauer maximum principle
 
 For a family of maps `Φ t : X → X` (`t : τ`), such as the time-`t` maps of a semiflow, the
-invariant Borel probability measures form a convex set (with `ℝ≥0∞` coefficients) and its extreme
-points are the ergodic measures in the sense of extreme points (P. Walters, *An Introduction to
-Ergodic Theory*, Springer (1982), Theorem 6.10; J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85
-(2022) 54, Section 2.2). For a single map, pinned Mathlib proves that these are exactly the
-ergodic measures (`Ergodic.iff_mem_extremePoints`).
+invariant Borel probability measures form a convex set (with `ℝ≥0∞` coefficients), whose extreme
+points are the ergodic measures in the sense used by J. Hofbauer and S. J. Schreiber (J. Math.
+Biol. 85 (2022) 54, Section 2.2). For a single map, pinned Mathlib proves that these are exactly
+the measures that are `Ergodic` (`Ergodic.iff_mem_extremePoints`).
 
 This file proves the facts about these extreme points that are needed to pass from an invariant
 measure to an ergodic one without the ergodic decomposition:
@@ -59,7 +58,8 @@ measure to an ergodic one without the ergodic decomposition:
 ## References
 
 * H. Bauer, *Minimalstellen von Funktionen und Extremalpunkte*, Arch. Math. 9 (1958), 389–393.
-* P. Walters, *An Introduction to Ergodic Theory*, Springer (1982), Theorem 6.10.
+* J. Hofbauer and S. J. Schreiber, *Permanence via invasion graphs*, J. Math. Biol. 85 (2022) 54,
+  Section 2.2 (invariant and ergodic measures) and Appendix A (proof of Lemma 2).
 -/
 
 @[expose] public section
@@ -73,9 +73,9 @@ variable {X τ : Type*} [MeasurableSpace X]
 
 section Segment
 
-/-- The integral against a point of the open segment `(ν₁, ν₂)` of measures (with `ℝ≥0∞`
+/- The integral against a point of the open segment `(ν₁, ν₂)` of measures (with `ℝ≥0∞`
 coefficients) is the corresponding convex combination of the two integrals. -/
-theorem integral_eq_of_mem_openSegment {μ ν₁ ν₂ : Measure X}
+private theorem integral_eq_of_mem_openSegment {μ ν₁ ν₂ : Measure X}
     (h : μ ∈ openSegment ℝ≥0∞ ν₁ ν₂) {g : X → ℝ} (hg₁ : Integrable g ν₁)
     (hg₂ : Integrable g ν₂) :
     ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ a + b = 1 ∧
@@ -89,8 +89,8 @@ theorem integral_eq_of_mem_openSegment {μ ν₁ ν₂ : Measure X}
   · rw [integral_add_measure (hg₁.smul_measure ha') (hg₂.smul_measure hb'),
       integral_smul_measure, integral_smul_measure, smul_eq_mul, smul_eq_mul]
 
-/-- The measures of `t` that maximize `∫ g` over `t` form an extreme subset of `t`. -/
-theorem isExtreme_setOf_forall_integral_le {t : Set (Measure X)} {g : X → ℝ}
+/- The measures of `t` that maximize `∫ g` over `t` form an extreme subset of `t`. -/
+private theorem isExtreme_setOf_forall_integral_le {t : Set (Measure X)} {g : X → ℝ}
     (hg : ∀ ν ∈ t, Integrable g ν) :
     IsExtreme ℝ≥0∞ t {μ ∈ t | ∀ ν ∈ t, ∫ x, g x ∂ν ≤ ∫ x, g x ∂μ} := by
   refine ⟨sep_subset _ _, ?_⟩
@@ -121,9 +121,8 @@ The proof is that of the Krein–Milman lemma (`IsCompact.extremePoints_nonempty
 set of maximizers, with the separation of two distinct probability measures by a bounded
 continuous function in place of the Hahn–Banach theorem.
 
-Source: H. Bauer, *Minimalstellen von Funktionen und Extremalpunkte*, Arch. Math. 9 (1958),
-389–393 (the maximum principle for convex compact sets of a locally convex space); the form for
-sets of probability measures is derived here. -/
+Source: derived here, after H. Bauer, *Minimalstellen von Funktionen und Extremalpunkte*, Arch.
+Math. 9 (1958), 389–393, whose principle concerns compact convex sets of locally convex spaces. -/
 theorem exists_mem_extremePoints_forall_integral_le {s : Set (Measure X)}
     (hprob : ∀ ν ∈ s, IsProbabilityMeasure ν)
     (hcomp : IsCompact {ν : ProbabilityMeasure X | (ν : Measure X) ∈ s}) (hne : s.Nonempty)
@@ -229,8 +228,11 @@ end Bauer
 
 section Invariant
 
-/-- The invariant Borel probability measures of a family of maps `Φ t : X → X`, `t : τ`: the
-probability measures `ν` with `Φ t` measurable and `Φ t _* ν = ν` for every `t`. -/
+/-- **Invariant probability measures of a family of maps.** The probability measures `ν` on `X`
+such that, for every `t : τ`, the map `Φ t : X → X` is measurable and `Φ t _* ν = ν`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 (invariant
+Borel probability measures of a semiflow). -/
 def invariantProbabilityMeasures (Φ : τ → X → X) : Set (Measure X) :=
   {ν | (∀ t, MeasurePreserving (Φ t) ν ν) ∧ IsProbabilityMeasure ν}
 
@@ -238,12 +240,10 @@ def invariantProbabilityMeasures (Φ : τ → X → X) : Set (Measure X) :=
 invariant Borel probability measures of `Φ` for convex combinations with `ℝ≥0∞` coefficients:
 `μ` is invariant, and whenever `μ = a ν₁ + b ν₂` with `ν₁, ν₂` invariant probability measures,
 `a, b > 0` and `a + b = 1`, then `ν₁ = μ`. This is the definition of an ergodic measure used by
-Hofbauer and Schreiber; for a single map, pinned Mathlib proves that it is equivalent to
-`Ergodic` (`Ergodic.iff_mem_extremePoints`).
+Hofbauer and Schreiber.
 
 Source: J. Hofbauer and S. J. Schreiber, *Permanence via invasion graphs*, J. Math. Biol. 85
-(2022) 54, Section 2.2 (definition of an ergodic measure); P. Walters, *An Introduction to
-Ergodic Theory*, Springer (1982), Theorem 6.10. -/
+(2022) 54, Section 2.2 (definition of an ergodic measure). -/
 def IsExtremeInvariant (Φ : τ → X → X) (μ : Measure X) : Prop :=
   μ ∈ (invariantProbabilityMeasures Φ).extremePoints ℝ≥0∞
 
@@ -263,9 +263,8 @@ theorem IsExtremeInvariant.measurePreserving {Φ : τ → X → X} {μ : Measure
 probability measure of `Φ` and `s` is a measurable set with `Φ t ⁻¹' s = s` for every `t`, then
 `μ s = 0` or `μ s = 1`.
 
-Source: P. Walters, *An Introduction to Ergodic Theory*, Springer (1982), Theorem 6.10 (for a
-single map); the proof is that of pinned Mathlib's `Ergodic.of_mem_extremePoints_measure_univ_eq`,
-run for a family of maps. -/
+Source: derived here; the proof is that of pinned Mathlib's
+`Ergodic.of_mem_extremePoints_measure_univ_eq` for a single map, run for a family of maps. -/
 theorem IsExtremeInvariant.measure_eq_zero_or_one {Φ : τ → X → X} {μ : Measure X}
     (hμ : IsExtremeInvariant Φ μ) {s : Set X} (hs : MeasurableSet s)
     (hinv : ∀ t, Φ t ⁻¹' s = s) : μ s = 0 ∨ μ s = 1 := by
@@ -321,7 +320,7 @@ theorem isExtremeInvariant_dirac [MeasurableSingletonClass X] {Φ : τ → X →
     rw [mem_singleton_iff] at hxp
     exact hxp ▸ hx
 
-/-- The invariant probability measures carried by a set `A` form an extreme subset (a face) of
+/- The invariant probability measures carried by a set `A` form an extreme subset (a face) of
 the invariant probability measures. -/
 theorem isExtreme_setOf_measure_eq_one (Φ : τ → X → X) (A : Set X) :
     IsExtreme ℝ≥0∞ (invariantProbabilityMeasures Φ)
@@ -411,7 +410,8 @@ theorem isCompact_setOf_invariant_measure_eq_one {Φ : τ → X → X} (hΦ : �
       {ν : ProbabilityMeasure X | ∀ t, MeasurePreserving (Φ t) (ν : Measure X) (ν : Measure X)}
         ∩ T := by
     ext ν
-    refine ⟨fun ⟨⟨hpres, _⟩, hA1⟩ => ⟨hpres, hA1⟩, fun ⟨hpres, hA1⟩ => ⟨⟨hpres, inferInstance⟩, hA1⟩⟩
+    refine ⟨fun ⟨⟨hpres, _⟩, hA1⟩ => ⟨hpres, hA1⟩,
+      fun ⟨hpres, hA1⟩ => ⟨⟨hpres, inferInstance⟩, hA1⟩⟩
   rw [this]
   exact hTc.inter_left hinvcl
 

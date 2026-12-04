@@ -35,19 +35,21 @@ semiflow `Φ` on `K` (a `Flow ℝ≥0 K`) whose orbits solve the equations (`IsS
 local Lipschitz condition (A1) of the source serves to provide this semiflow, which is taken as a
 hypothesis here. The per-capita growth rates `f_i` are assumed continuous on `K`.
 
-For `S ⊆ [n]` the face `F(S) = {z ∈ K | x_j > 0 ↔ j ∈ S}` is invariant
-(`IsSolutionSemiflow.preimage_face`). An ergodic measure is an extreme invariant Borel probability
-measure of `Φ` (`MathlibExt.Dynamics.Ergodic.IsExtremeInvariant`, the definition of the source).
-For an ergodic `μ`, the species support `S(μ)` is the smallest set with `μ(F(S(μ))) = 1`
-(`isLeast_speciesSupport`), and the invasion growth rate of species `i` is
-`r_i(μ) = ∫ f_i dμ` (`growthRate`).
+For `S ⊆ [n]` let `F(S) = {z ∈ K | x_j > 0 ↔ j ∈ S}` (`face`); along a solution semiflow with
+continuous per-capita growth rates every `F(S)` is invariant (`IsSolutionSemiflow.preimage_face`).
+An ergodic measure is an extreme invariant Borel probability measure of `Φ`
+(`MathlibExt.Dynamics.Ergodic.IsExtremeInvariant`, the definition of the source). The species
+support `S(μ)` of a measure is the set of species present on a set of positive measure
+(`speciesSupport`); for an ergodic `μ` of a solution semiflow with continuous per-capita growth
+rates it is the smallest set with `μ(F(S(μ))) = 1` (`isLeast_speciesSupport`). The growth rate of
+species `i` at `μ` is `r_i(μ) = ∫ f_i dμ` (`growthRate`).
 
 ## Main definitions
 
 * `EcologicalModel`: the per-capita growth rates `f`, the auxiliary field `g` and the set `Y`.
 * `EcologicalModel.IsSolutionSemiflow`: a semiflow on `K` whose orbits solve the equations.
-* `EcologicalModel.face`, `EcologicalModel.extinctionSet`, `EcologicalModel.speciesSupport`,
-  `EcologicalModel.growthRate`.
+* `EcologicalModel.speciesSupport`, `EcologicalModel.growthRate`: the species support `S(μ)` and
+  the growth rates `r_i(μ)`.
 * `EcologicalModel.HasCompactAttractor`: assumption (A2).
 * `EcologicalModel.InvasionRatesNonzero`, `EcologicalModel.InvasionSignsAgree`: assumptions
   (A3a) and (A3b).
@@ -57,12 +59,21 @@ For an ergodic `μ`, the species support `S(μ)` is the smallest set with `μ(F(
 
 ## Main results
 
-* `EcologicalModel.IsSolutionSemiflow.density_eq`: `x_i(Φ_t z) = x_i(z) exp ∫₀ᵗ f_i(Φ_s z) ds`.
-* `EcologicalModel.growthRate_eq_zero_of_mem_speciesSupport`: resident species have zero growth
-  rate (Lemma 1 of the source).
-* `EcologicalModel.invasionGraph_adj_of_trajectory`: a trajectory in `Γ₀` going from `F(S)` (its
-  `α`-limit set) to `F(T)` (its `ω`-limit set), `S ≠ T`, gives an edge `S → T` (Remark 1 and
-  Lemma 2 of the source).
+All results assume a solution semiflow `Φ` with continuous per-capita growth rates.
+
+* `EcologicalModel.IsSolutionSemiflow.density_eq`: `x_i(Φ_t z) = x_i(z) exp ∫₀ᵗ f_i(Φ_s z) ds`
+  for `t ≥ 0`.
+* `EcologicalModel.isLeast_speciesSupport`: for an ergodic `μ`, `S(μ)` is the smallest `S` with
+  `μ(F(S)) = 1`.
+* `EcologicalModel.growthRate_eq_zero_of_ae_density_pos`: `r_i(μ) = 0` for an invariant
+  probability measure `μ` with `x_i > 0` almost everywhere and `f_i` integrable.
+* `EcologicalModel.growthRate_eq_zero_of_mem_speciesSupport`: under (A2), resident species have
+  zero growth rate at every ergodic measure (Lemma 1 of the source).
+* `EcologicalModel.invasionSign_eq`: under (A3b), `r_i(S(μ)) = sgn r_i(μ)` for every ergodic `μ`.
+* `EcologicalModel.invasionGraph_adj_of_trajectory`: under (A3a) for a compact `Γ` and (A3b), a
+  complete trajectory in `Γ₀` whose `α`-limit set lies in `F(S)` and whose `ω`-limit set lies in
+  `F(T)`, `T ≠ S`, gives an edge `S → T` between proper subcommunities (Remark 1 and Lemma 2 of
+  the source).
 
 ## Implementation notes
 
@@ -79,8 +90,6 @@ provides an ergodic measure in that face with the required sign of the growth ra
 * J. Hofbauer and S. J. Schreiber, *Permanence via invasion graphs: incorporating community
   assembly into modern coexistence theory*, J. Math. Biol. 85 (2022) 54, Section 2 (model (1),
   assumptions A1–A3, Lemma 1, the invasion scheme and graph, Remark 1) and Appendix A (Lemma 2).
-* S. J. Schreiber, *Criteria for `C^r` robust permanence*, J. Differential Equations 162 (2000),
-  400–426, Lemma 5.1.
 -/
 
 @[expose] public section
@@ -90,12 +99,15 @@ open scoped NNReal ENNReal BoundedContinuousFunction
 
 namespace Domains.Biology.Dynamics.InvasionGraph
 
-/-- **Ecological equations with auxiliary variables** (J. Hofbauer and S. J. Schreiber, J. Math.
-Biol. 85 (2022) 54, Section 2.1, model (1)). The model of `n` species with densities
-`x ∈ [0, ∞)ⁿ` and auxiliary variables `y` in a set `Y` of a real normed space `E` is given by the
-per-capita growth rates `f i : (Fin n → ℝ) × E → ℝ` and the auxiliary vector field
-`g : (Fin n → ℝ) × E → E`; the equations are `dx_i/dt = x_i f_i(z)`, `dy/dt = g(z)` for
-`z = (x, y)` in the state space `K = [0, ∞)ⁿ × Y` (`EcologicalModel.K`). -/
+/-- **Ecological equations with auxiliary variables.** The data of the ecological equations for
+`n` species with densities `x ∈ [0, ∞)ⁿ` and auxiliary variables `y` in a set `Y` of a real
+normed space `E`: the per-capita growth rates `f i : (Fin n → ℝ) × E → ℝ` and the auxiliary vector
+field `g : (Fin n → ℝ) × E → E`, for the equations `dx_i/dt = x_i f_i(z)`, `dy/dt = g(z)` on the
+state space `K = [0, ∞)ⁿ × Y` (`EcologicalModel.K`), `z = (x, y)`. The structure records `f`, `g`
+and `Y`; `EcologicalModel.IsSolutionSemiflow` says when a semiflow on `K` solves the equations.
+
+Source: J. Hofbauer and S. J. Schreiber, *Permanence via invasion graphs*, J. Math. Biol. 85
+(2022) 54, Section 2.1, model (1), where `E = ℝ^m` and `Y` is compact. -/
 structure EcologicalModel (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
   /-- The per-capita growth rate `f i z` of species `i` in the state `z = (x, y)`. -/
   f : Fin n → (Fin n → ℝ) × E → ℝ
@@ -108,32 +120,35 @@ namespace EcologicalModel
 
 variable {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (m : EcologicalModel n E)
 
-/-- The state space `K = [0, ∞)ⁿ × Y`. -/
+-- The state space `K = [0, ∞)ⁿ × Y`.
 def K : Set ((Fin n → ℝ) × E) :=
   (univ.pi fun _ => Ici 0) ×ˢ m.Y
 
-/-- The vector field `z ↦ ((x_i f_i(z))_i, g(z))` of the ecological equations. -/
+-- The vector field `z ↦ ((x_i f_i(z))_i, g(z))` of the ecological equations.
 def field (z : (Fin n → ℝ) × E) : (Fin n → ℝ) × E :=
   (fun i => z.1 i * m.f i z, m.g z)
 
-/-- The density `x_i` of species `i` at a state `z ∈ K`. -/
+-- The density `x_i` of species `i` at a state `z ∈ K`.
 def density (i : Fin n) (z : m.K) : ℝ :=
   (z : (Fin n → ℝ) × E).1 i
 
-/-- **Solution semiflow of the ecological equations.** A continuous semiflow `Φ` on `K` solves
-the equations when, for every `z ∈ K`, the curve `s ↦ Φ_s z` (`s ≥ 0`) has derivative
-`field (Φ_t z)` within `[0, ∞)` at every `t ≥ 0`; real times are read through
-`Real.toNNReal`. -/
+/-- **Solution semiflow of the ecological equations.** A continuous semiflow `Φ` on
+`K = [0, ∞)ⁿ × Y` (a `Flow ℝ≥0 K`) solves the ecological equations when, for every `z ∈ K`, the
+curve `s ↦ Φ_s z` has derivative `((x_i f_i(Φ_t z))_i, g(Φ_t z))` within `[0, ∞)` at every
+`t ≥ 0`; real times `s` are read as `Real.toNNReal s`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.1 (the solutions
+`z.t` of model (1), which exist and are unique by assumption A1). -/
 def IsSolutionSemiflow (Φ : Flow ℝ≥0 m.K) : Prop :=
   ∀ (z : m.K) (t : ℝ), 0 ≤ t →
     HasDerivWithinAt (fun s : ℝ => ((Φ s.toNNReal z : m.K) : (Fin n → ℝ) × E))
       (m.field (Φ t.toNNReal z)) (Ici 0) t
 
-/-- The face `F(S) = {z ∈ K | x_j > 0 ↔ j ∈ S}` of the species set `S`. -/
+-- The face `F(S) = {z ∈ K | x_j > 0 ↔ j ∈ S}` of the species set `S`.
 def face (S : Finset (Fin n)) : Set m.K :=
   {z | ∀ j, 0 < m.density j z ↔ j ∈ S}
 
-/-- The extinction set `K₀ = {z ∈ K | ∏ x_i = 0}`. -/
+-- The extinction set `K₀ = {z ∈ K | ∏ x_i = 0}`.
 def extinctionSet : Set m.K :=
   {z | ∏ i, m.density i z = 0}
 
@@ -161,8 +176,9 @@ variable {Φ : Flow ℝ≥0 m.K}
 theorem continuous_flow_real (z : m.K) : Continuous fun s : ℝ => Φ s.toNNReal z :=
   Φ.continuous continuous_real_toNNReal continuous_const
 
-/-- **Per-capita law.** Along a solution semiflow, with continuous per-capita growth rates,
-`x_i(Φ_t z) = x_i(z) exp (∫₀ᵗ f_i(Φ_s z) ds)` for every `t ≥ 0`.
+/-- **Per-capita law of the ecological equations.** Along a solution semiflow `Φ` with continuous
+per-capita growth rates, `x_i(Φ_t z) = x_i(z) exp (∫₀ᵗ f_i(Φ_s z) ds)` for every `z ∈ K` and
+every `t ≥ 0`.
 
 Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 (the
 logarithmic form `log (x_i(z.t) / x_i(z)) = ∫₀ᵗ f_i(z.s) ds` in the proof of Lemma 1). -/
@@ -225,7 +241,7 @@ theorem IsSolutionSemiflow.preimage_setOf_density_pos (hΦ : m.IsSolutionSemiflo
   ext z
   simp only [mem_preimage, mem_ofPred_eq, hΦ.density_pos_iff hf]
 
-/-- **Logarithmic per-capita law.** If `x_i(z) > 0`, then
+/- **Logarithmic per-capita law.** If `x_i(z) > 0`, then
 `log x_i(Φ_t z) - log x_i(z) = ∫₀ᵗ f_i(Φ_s z) ds` for every `t ≥ 0`. -/
 theorem IsSolutionSemiflow.log_density_sub (hΦ : m.IsSolutionSemiflow Φ)
     (hf : ∀ i, Continuous fun z : m.K => m.f i z) {z : m.K} {i : Fin n}
@@ -259,9 +275,13 @@ theorem measurableSet_face (S : Finset (Fin n)) : MeasurableSet (m.face S) := by
     simp [hj]
 
 open scoped Classical in
-/-- **Species support of a measure.** For a Borel measure `μ` on `K`, `S(μ)` is the set of
-species `j` whose density is positive on a set of positive `μ`-measure:
-`S(μ) = {j | μ {z | x_j > 0} ≠ 0}`. -/
+/-- **Species support of a measure on the ecological state space.** For a Borel measure `μ` on
+`K = [0, ∞)ⁿ × Y`, `S(μ)` is the set of species `j` whose density is positive on a set of positive
+`μ`-measure: `S(μ) = {j | μ {z | x_j > 0} ≠ 0}`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2, which defines
+`S(μ)`, for ergodic `μ`, as the smallest set with `μ(F(S(μ))) = 1`; see `isLeast_speciesSupport`.
+-/
 noncomputable def speciesSupport (μ : Measure m.K) : Finset (Fin n) :=
   Finset.univ.filter fun j => μ {z | 0 < m.density j z} ≠ 0
 
@@ -271,12 +291,16 @@ theorem mem_speciesSupport {μ : Measure m.K} {j : Fin n} :
   classical
   simp [speciesSupport]
 
-/-- **Invasion growth rate.** The growth rate of species `i` at a Borel measure `μ` on `K` is
-`r_i(μ) = ∫ f_i dμ`, a Bochner integral (`0` when `f_i` is not `μ`-integrable). -/
+/-- **Invasion growth rate in the ecological equations.** The growth rate of species `i` at a
+Borel measure `μ` on `K` is `r_i(μ) = ∫ f_i dμ`, a Bochner integral (`0` when `f_i` is not
+`μ`-integrable).
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 (the invasion
+growth rate `r_i(μ)` at an ergodic measure `μ`). -/
 noncomputable def growthRate (μ : Measure m.K) (i : Fin n) : ℝ :=
   ∫ z, m.f i z ∂μ
 
-/-- A probability measure that gives a face full measure has that face's species set as its
+/- A probability measure that gives a face full measure has that face's species set as its
 species support. -/
 theorem speciesSupport_eq_of_measure_face_eq_one {μ : Measure m.K} [IsProbabilityMeasure μ]
     {S : Finset (Fin n)} (h : μ (m.face S) = 1) : m.speciesSupport μ = S := by
@@ -295,12 +319,8 @@ theorem speciesSupport_eq_of_measure_face_eq_one {μ : Measure m.K} [IsProbabili
 
 variable {Φ : Flow ℝ≥0 m.K}
 
-/-- **The species support of an ergodic measure.** Along a solution semiflow with continuous
-per-capita growth rates, every extreme invariant measure `μ` gives the face `F(S(μ))` full
-measure.
-
-Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 (the species
-support `S(μ)`, the smallest set with `μ(F(S(μ))) = 1`). -/
+/- Along a solution semiflow with continuous per-capita growth rates, every extreme invariant
+measure `μ` gives the face `F(S(μ))` full measure. -/
 theorem measure_face_speciesSupport (hΦ : m.IsSolutionSemiflow Φ)
     (hf : ∀ i, Continuous fun z : m.K => m.f i z) {μ : Measure m.K}
     (hμ : IsExtremeInvariant Φ μ) : μ (m.face (m.speciesSupport μ)) = 1 := by
@@ -329,12 +349,12 @@ theorem measure_face_speciesSupport (hΦ : m.IsSolutionSemiflow Φ)
   rw [← prob_compl_eq_zero_iff (m.measurableSet_face _)]
   exact ae_iff.1 hae
 
-/-- **`S(μ)` is the smallest species set whose face has full measure.** For an extreme invariant
-measure `μ` of a solution semiflow with continuous per-capita growth rates, `S(μ)` is the least
-element of `{S | μ(F(S)) = 1}`; indeed it is the only element.
+/-- **The species support of an ergodic measure of the ecological equations.** For an extreme
+invariant measure `μ` of a solution semiflow with continuous per-capita growth rates, `S(μ)` is the
+least element of `{S ⊆ [n] | μ(F(S)) = 1}`, where `F(S) = {z ∈ K | x_j > 0 ↔ j ∈ S}`.
 
 Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 (definition of
-the species support). -/
+the species support `S(μ)` as the smallest set with `μ(F(S(μ))) = 1`). -/
 theorem isLeast_speciesSupport (hΦ : m.IsSolutionSemiflow Φ)
     (hf : ∀ i, Continuous fun z : m.K => m.f i z) {μ : Measure m.K}
     (hμ : IsExtremeInvariant Φ μ) :
@@ -343,14 +363,15 @@ theorem isLeast_speciesSupport (hΦ : m.IsSolutionSemiflow Φ)
   refine ⟨m.measure_face_speciesSupport hΦ hf hμ, fun S hS => ?_⟩
   exact (m.speciesSupport_eq_of_measure_face_eq_one hS).le
 
-/-- **Zero growth rate of a species present almost everywhere.** Let `Φ` be a solution semiflow
-with continuous per-capita growth rates and `μ` an invariant Borel probability measure of `Φ`
-such that `x_i > 0` `μ`-almost everywhere and `f_i` is `μ`-integrable. Then `r_i(μ) = 0`.
+/-- **Zero growth rate in the ecological equations of a species present almost everywhere.** Let
+`Φ` be a solution semiflow with continuous per-capita growth rates and `μ` an invariant Borel
+probability measure of `Φ` such that `x_i > 0` `μ`-almost everywhere and `f_i` is `μ`-integrable.
+Then `r_i(μ) = 0`.
 
-Source: derived here; this is the content of J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85
-(2022) 54, Lemma 1, proved there with Birkhoff's ergodic theorem and Poincaré recurrence
-(following S. J. Schreiber, J. Differential Equations 162 (2000), 400–426, Lemma 5.1), here with
-the vanishing integral of the coboundary `log x_i ∘ Φ_1 - log x_i`. -/
+Source: derived here. It contains J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54,
+Lemma 1 (see `growthRate_eq_zero_of_mem_speciesSupport`), which is proved there with Birkhoff's
+ergodic theorem and Poincaré recurrence; here the coboundary `log x_i ∘ Φ_1 - log x_i` is
+integrable and has integral zero. -/
 theorem growthRate_eq_zero_of_ae_density_pos (hΦ : m.IsSolutionSemiflow Φ)
     (hf : ∀ i, Continuous fun z : m.K => m.f i z) {μ : Measure m.K} [IsProbabilityMeasure μ]
     (hμ : ∀ t, MeasurePreserving (Φ t) μ μ) {i : Fin n} (hpos : ∀ᵐ z ∂μ, 0 < m.density i z)
@@ -396,15 +417,19 @@ theorem growthRate_eq_zero_of_ae_density_pos (hΦ : m.IsSolutionSemiflow Φ)
   rw [← hswap]
   exact hcob
 
-/-- **Assumption (A2): dissipativity.** `Γ ⊆ K` is compact and attracts every orbit: every
-neighbourhood of `Γ` contains `Φ_t z` for all large `t`, for every `z ∈ K`. -/
+/-- **Assumption (A2) for the ecological equations: a compact attractor.** `Γ ⊆ K` is compact and
+attracts every orbit of `Φ`: for every `z ∈ K`, every neighbourhood of `Γ` contains `Φ_t z` for
+all large `t`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.1, assumption A2
+(a compact attractor `Γ ⊂ K` with `dist(z.t, Γ) → 0` for all `z ∈ K`). -/
 def HasCompactAttractor (Φ : Flow ℝ≥0 m.K) (Γ : Set m.K) : Prop :=
   IsCompact Γ ∧ ∀ z, ∀ U ∈ 𝓝ˢ Γ, ∀ᶠ t in atTop, Φ t z ∈ U
 
-/-- **Resident species have zero growth rate.** Let `Φ` be a solution semiflow with continuous
-per-capita growth rates and a compact attractor `Γ` (assumption (A2)). For every ergodic measure
-`μ` of `Φ` (an extreme invariant Borel probability measure), `r_i(μ) = 0` for every resident
-species `i ∈ S(μ)`.
+/-- **Resident species have zero growth rate in the ecological equations.** Let `Φ` be a solution
+semiflow with continuous per-capita growth rates and a compact attractor `Γ` (assumption (A2)).
+For every ergodic measure `μ` of `Φ` (an extreme invariant Borel probability measure),
+`r_i(μ) = 0` for every resident species `i ∈ S(μ)`.
 
 Source: J. Hofbauer and S. J. Schreiber, *Permanence via invasion graphs*, J. Math. Biol. 85
 (2022) 54, Lemma 1. -/
@@ -440,43 +465,61 @@ section Scheme
 
 variable [MeasurableSpace E] [BorelSpace E] (Φ : Flow ℝ≥0 m.K)
 
-/-- **Assumption (A3a).** For every ergodic measure `μ` of `Φ` (an extreme invariant Borel
-probability measure) carried by `Γ₀ = Γ ∩ K₀`, the growth rate `r_j(μ)` is nonzero for every
-species `j ∉ S(μ)`. -/
+/-- **Assumption (A3a) for the ecological equations.** For every ergodic measure `μ` of `Φ` (an
+extreme invariant Borel probability measure) with `μ(Γ₀) = 1`, where `Γ₀ = Γ ∩ K₀` and
+`K₀ = {z ∈ K | ∏ x_i = 0}`, the growth rate `r_j(μ)` is nonzero for every species `j ∉ S(μ)`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2, assumption A3a.
+-/
 def InvasionRatesNonzero (Γ : Set m.K) : Prop :=
   ∀ μ, IsExtremeInvariant Φ μ → μ (Γ ∩ m.extinctionSet) = 1 →
     ∀ j ∉ m.speciesSupport μ, m.growthRate μ j ≠ 0
 
-/-- **Assumption (A3b).** Any two ergodic measures `μ, ν` of `Φ` with the same species support
-give every species growth rates of the same sign: `sgn r_j(μ) = sgn r_j(ν)`. -/
+/-- **Assumption (A3b) for the ecological equations.** Any two ergodic measures `μ, ν` of `Φ` with
+the same species support give every species growth rates of the same sign:
+`sgn r_j(μ) = sgn r_j(ν)`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2, assumption A3b.
+-/
 def InvasionSignsAgree : Prop :=
   ∀ μ ν, IsExtremeInvariant Φ μ → IsExtremeInvariant Φ ν →
     m.speciesSupport μ = m.speciesSupport ν →
       ∀ j, SignType.sign (m.growthRate μ j) = SignType.sign (m.growthRate ν j)
 
 open scoped Classical in
-/-- **Invasion sign of a species set.** `r_i(S)` is the sign of `r_i(μ)` for an ergodic measure
-`μ` of `Φ` with species support `S`, chosen with `Classical.choose`, and `0` when no ergodic
-measure has species support `S`. Under (A3b) it does not depend on the choice
-(`invasionSign_eq`). -/
+/-- **Invasion sign of a species set in the ecological equations.** `r_i(S)` is the sign of
+`r_i(μ)` for an ergodic measure `μ` of `Φ` with species support `S`, chosen with
+`Classical.choose`, and `0` when no ergodic measure has species support `S`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2
+(`r_i(S) = sgn r_i(μ)` for `S = S(μ)`). -/
 noncomputable def invasionSign (i : Fin n) (S : Finset (Fin n)) : SignType :=
   if h : ∃ μ, IsExtremeInvariant Φ μ ∧ m.speciesSupport μ = S then
     SignType.sign (m.growthRate h.choose i)
   else 0
 
-/-- **Proper subcommunities.** `𝒮` is the set of species sets `S ≠ [n]` that are the species
-support of some ergodic measure of `Φ`. -/
+/-- **Proper subcommunities of the ecological equations.** `𝒮` is the set of species sets
+`S ≠ [n]` that are the species support of some ergodic measure of `Φ`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 (the set of
+subcommunities). -/
 def subcommunities : Set (Finset (Fin n)) :=
   {S | S ≠ Finset.univ ∧ ∃ μ, IsExtremeInvariant Φ μ ∧ m.speciesSupport μ = S}
 
-/-- **Invasion scheme.** The sign table `(r_i(S))_{S ∈ 𝒮, i ∈ [n]}` of the invasion signs of the
-species at the proper subcommunities. -/
+/-- **Invasion scheme of the ecological equations.** The sign table `(r_i(S))_{S ∈ 𝒮, i ∈ [n]}`
+of the invasion signs of the species at the proper subcommunities.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 (the invasion
+scheme). -/
 noncomputable def invasionScheme (S : m.subcommunities Φ) (i : Fin n) : SignType :=
   m.invasionSign Φ i S
 
-/-- **Invasion graph.** The directed graph on the proper subcommunities `𝒮` with an edge
-`S → T` iff `S ≠ T`, `r_j(S) > 0` for every `j ∈ T \ S`, and `r_i(T) < 0` for every
-`i ∈ S \ T`. -/
+/-- **Invasion graph of the ecological equations.** The directed graph on the proper
+subcommunities `𝒮` with an edge `S → T` iff `S ≠ T`, `r_j(S) > 0` for every `j ∈ T \ S`, and
+`r_i(T) < 0` for every `i ∈ S \ T`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 (the invasion
+graph). -/
 noncomputable def invasionGraph : Digraph (m.subcommunities Φ) where
   Adj S T := (S : Finset (Fin n)) ≠ T ∧
     (∀ j ∈ (T : Finset (Fin n)) \ S, 0 < m.invasionSign Φ j S) ∧
@@ -485,8 +528,11 @@ noncomputable def invasionGraph : Digraph (m.subcommunities Φ) where
 variable {Φ}
 
 omit [BorelSpace E] in
-/-- **The invasion sign is well defined.** Under (A3b), `r_i(S(μ)) = sgn r_i(μ)` for every
-ergodic measure `μ`. -/
+/-- **The invasion sign in the ecological equations is well defined.** Under (A3b),
+`r_i(S(μ)) = sgn r_i(μ)` for every ergodic measure `μ` and every species `i`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 ("In light of
+assumption A3, we can uniquely define `r_i(S) = sgn r_i(μ)` if `S = S(μ)`"). -/
 theorem invasionSign_eq (hA3b : m.InvasionSignsAgree Φ) {μ : Measure m.K}
     (hμ : IsExtremeInvariant Φ μ) (i : Fin n) :
     m.invasionSign Φ i (m.speciesSupport μ) = SignType.sign (m.growthRate μ i) := by
@@ -502,7 +548,7 @@ theorem invasionGraph_adj_iff {S T : m.subcommunities Φ} :
   Iff.rfl
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- A continuous function agrees on a compact set with a bounded continuous function. -/
+/- A continuous function agrees on a compact set with a bounded continuous function. -/
 private theorem exists_boundedContinuous_eqOn {C : Set m.K} (hC : IsCompact C) {h : m.K → ℝ}
     (hh : Continuous h) : ∃ g : m.K →ᵇ ℝ, ∀ z ∈ C, g z = h z := by
   obtain ⟨B, hB⟩ := hC.exists_bound_of_continuousOn hh.continuousOn
@@ -524,7 +570,7 @@ private theorem exists_boundedContinuous_eqOn {C : Set m.K} (hC : IsCompact C) {
     change max (min (h z) |B|) (-|B|) = h z
     rw [min_eq_left hzB, max_eq_left hzB']
 
-/-- From an invariant probability measure carried by a compact set `A` inside a face `F(S)` and
+/- From an invariant probability measure carried by a compact set `A` inside a face `F(S)` and
 inside `Γ₀`, the Bauer maximum principle gives an ergodic measure with species support `S`,
 carried by `A` and by `Γ₀`, that does at least as well for a given bounded continuous function. -/
 private theorem exists_ergodic_of_invariant {Γ₀ A : Set m.K} (hA : IsCompact A) (hAΓ : A ⊆ Γ₀)
@@ -541,12 +587,13 @@ private theorem exists_ergodic_of_invariant {Γ₀ A : Set m.K} (hA : IsCompact 
   have hc : ν Aᶜ = 0 := by rw [prob_compl_eq_zero_iff hA.measurableSet]; exact hνA
   exact measure_eq_zero_iff_ae_notMem.1 hc |>.mono fun z hz => by simpa using hz
 
-/-- **Transitions between subcommunities are edges of the invasion graph.** Let `Φ` be a
-solution semiflow with continuous per-capita growth rates, `Γ ⊆ K` compact, and assume (A3a) for
-`Γ` and (A3b). Let `γ : ℝ → K` be a complete trajectory of `Φ` (`γ (s + t) = Φ_t (γ s)` for all
-real `s` and `t ≥ 0`) lying in `Γ₀ = Γ ∩ K₀`, whose `α`-limit set (the cluster points of `γ` at
-`-∞`) lies in `F(S)` and whose `ω`-limit set (the cluster points at `+∞`) lies in `F(T)`, with
-`T ≠ S`. Then `S` and `T` are proper subcommunities and `S → T` is an edge of the invasion graph.
+/-- **Community transitions are edges of the invasion graph of the ecological equations.** Let
+`Φ` be a solution semiflow with continuous per-capita growth rates, `Γ ⊆ K` compact, and assume
+(A3a) for `Γ` and (A3b). Let `γ : ℝ → K` be a complete trajectory of `Φ` (`γ (s + t) = Φ_t (γ s)`
+for all real `s` and `t ≥ 0`) lying in `Γ₀ = Γ ∩ K₀`, whose `α`-limit set (the cluster points of
+`γ` at `-∞`) lies in `F(S)` and whose `ω`-limit set (the cluster points at `+∞`) lies in `F(T)`,
+with `T ≠ S`. Then `S` and `T` are proper subcommunities and `S → T` is an edge of the invasion
+graph.
 
 Source: J. Hofbauer and S. J. Schreiber, *Permanence via invasion graphs*, J. Math. Biol. 85
 (2022) 54, Remark 1 and Appendix A, Lemma 2. -/
@@ -589,8 +636,9 @@ theorem invasionGraph_adj_of_trajectory (hΦ : m.IsSolutionSemiflow Φ)
       rw [Real.coe_toNNReal _ (by linarith), add_neg_cancel] at h
       rw [h, hΦ.density_pos_iff hf]
   -- species of the limit faces are present along the trajectory
-  have hpresent : ∀ {A : Set m.K} {F : Filter ℝ} {R : Finset (Fin n)}, A = {p | MapClusterPt p F γ} →
-      A.Nonempty → (∀ p ∈ A, p ∈ m.face R) → ∀ j ∈ R, 0 < m.density j (γ 0) := by
+  have hpresent : ∀ {A : Set m.K} {F : Filter ℝ} {R : Finset (Fin n)},
+      A = {p | MapClusterPt p F γ} → A.Nonempty → (∀ p ∈ A, p ∈ m.face R) →
+        ∀ j ∈ R, 0 < m.density j (γ 0) := by
     intro A F R hA hne hR j hj
     obtain ⟨p, hp⟩ := hne
     have hpj : 0 < m.density j p := ((hR p hp) j).2 hj
