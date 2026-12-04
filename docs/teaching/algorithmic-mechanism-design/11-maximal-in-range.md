@@ -2,7 +2,7 @@
 
 **Status:** library theorems; exercises checked in [`lean/Ranges.lean`](lean/Ranges.lean) and [`lean/Capstone.lean`](lean/Capstone.lean), Part II.
 
-**Objectives.** State maximal-in-range (MIR) with a range fixed before any report and an exact maximizer inside it; prove Groves truthfulness from the deviation step alone. Extend to maximal-in-distributional-range (MIDR): a fixed set of normalized finite lotteries, expected reported welfare maximized, expected Groves payment, risk-neutral expected utility. Separate truthfulness in expectation from universal truthfulness.
+**Objectives.** State maximal-in-range (MIR) with a range fixed before any report and an exact maximizer inside it; prove Groves truthfulness from the deviation step alone. Extend to maximal-in-distributional-range (MIDR): maximize expected reported welfare over a fixed set of normalized finite lotteries and use an own-report-independent pivot to make truth-telling optimal in expectation for a risk-neutral bidder. Separate truthfulness in expectation from universal truthfulness.
 
 **Prerequisites.** Weeks 2 and 4. Declarations: `MathlibExt.GameTheory.MechanismDesign.VCG.grovesPayment`, `MathlibExt.GameTheory.MechanismDesign.VCG.grovesPayment_truthful`, `MathlibExt.GameTheory.MechanismDesign.VCG.othersWelfare_update`, `MathlibExt.GameTheory.MechanismDesign.VCG.IsIncentiveCompatible`, `MathlibExt.GameTheory.MechanismDesign.AffineMaximizer.MaximizesScore`, `MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.IsTruthfulInExpectation`, `MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.IsUniversallyTruthful`, `PMF`.
 
@@ -10,7 +10,9 @@
 
 ## Lesson
 
-The outcome chosen after a lie lies in the same fixed range, so the truthful choice has at least its true welfare; nothing is assumed about how the deviation outcome compares with anything else under the true values. The Groves formula leaves utility equal to true welfare minus an own-report-independent term, so that comparison is the whole proof. Let the menu move with the report and the proof breaks: each menu can be maximized exactly while a lie moves the menu to a better alternative. For lotteries, expectations are finite sums over a `PMF`, normalized by construction; the realized Groves charge of a sampled outcome averages to the expected one. A seed that couples the outcomes at different reports can keep every marginal fair and still reward a lie on one realization.
+For a fixed range, the outcome chosen after a lie is a candidate the rule could have chosen at the truthful profile. Exact welfare maximization at that profile, not membership alone, gives the truthful choice at least as much welfare. Holding the other bidders' reports fixed, evaluate welfare using this bidder's true value and the others' reported values. With Groves payments the bidder's utility is that welfare minus a pivot unchanged by their own report. Let the menu move with the report and the proof breaks: a lie can move the bidder to a better menu even when each menu is maximized exactly.
+
+For lotteries, replace each welfare by its expectation under a normalized `PMF`. At each report, the sampler must produce the law the MIDR rule selected. A supported rule may charge the realized Groves payment of the sampled outcome or the fixed expected Groves payment at that report. They have the same mean, and with an own-report-independent pivot both give truthfulness in expectation for risk-neutral bidders. Independence matters even with one possible outcome: charging the only bidder their own report gives a bidder of value `1` utility `0` for truth and `1` for reporting zero. Truthfulness in expectation also need not hold seed by seed: a coupling can keep every marginal fair and still reward a lie on one realization.
 
 **Library results.**
 

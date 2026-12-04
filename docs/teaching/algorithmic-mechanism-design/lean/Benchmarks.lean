@@ -104,8 +104,21 @@ theorem ex14_frontier_equal :
     expectedRevenue ![(4 : ℝ), 4] = 4 ∧ F2 ![(4 : ℝ), 4] = 2 * expectedRevenue ![(4 : ℝ), 4] :=
   expectedRevenue_of_eq (by norm_num)
 
-/-- With at most two bidders the fourfold bound holds; the general statement stays open. -/
+/-- For two nonnegative bids the fourfold inequality holds; the unrestricted market-size
+conjecture on nonnegative bids remains open. -/
 theorem ex14_frontier_small (b : Fin 2 → ℝ) (hb : ∀ i, 0 ≤ b i) : F2 b ≤ 4 * expectedRevenue b :=
   fourfold_of_card_le_two le_rfl b hb
+
+/-- The signed extension is not the conjecture: at `(-1, -1)` expected receipts are `-1`,
+whereas the benchmark can always earn zero by not selling. -/
+example : expectedRevenue ![(-1 : ℝ), -1] = -1 ∧
+    ¬ F2 ![(-1 : ℝ), -1] ≤ 4 * expectedRevenue ![(-1 : ℝ), -1] := by
+  have h : expectedRevenue ![(-1 : ℝ), -1] = -1 := by
+    rw [expectedRevenue_fin_two]
+    norm_num
+  refine ⟨h, ?_⟩
+  rw [h]
+  have h₀ : 0 ≤ F2 ![(-1 : ℝ), -1] := zero_le_benchmark 2 _
+  linarith
 
 end AlgorithmicMechanismDesign.Benchmarks
