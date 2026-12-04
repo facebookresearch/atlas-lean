@@ -21,6 +21,11 @@ the cocartesian fibrations of these stable categories.
 
 - [Stable noncommutative motives](stable-noncommutative-motives.md)
 
+- [Norms carry weak excision to excision](noncommutative-norm-construction/norm-weak-excision-to-excision.md)
+- [Finite étale noncommutative norms after stabilization](noncommutative-norm-construction/stable-noncommutative-norm-extension.md)
+- [The stable norm comparison extends from affines to schemes](noncommutative-norm-construction/scheme-norm-compatible-noncommutative-comparison.md)
+- [Relative right adjoints for locally cocartesian fibrations](../../../../CategoryTheory/higher-categories/infinity-category-theory/functors-and-equivalences/functors-and-adjunctions/locally-cocartesian-relative-right-adjoint.md)
+
 ## Sources
 
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), §15.2: Proposition 15.16, equation (15.21) and construction immediately before Theorem 15.22.

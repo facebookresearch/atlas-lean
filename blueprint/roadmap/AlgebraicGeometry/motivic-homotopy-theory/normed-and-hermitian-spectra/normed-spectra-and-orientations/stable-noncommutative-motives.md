@@ -15,6 +15,10 @@ Pass first to the stable spectral excision presentation. The projective-line loc
 - [The projective-line perfect decomposition](noncommutative-unit-comparison/perfect-projective-line-semiorthogonal-decomposition.md)
 - [Noncommutative Nisnevich-local spectra](noncommutative-unit-comparison/noncommutative-nisnevich-spectra.md)
 
+- [Excision and weak excision coincide for stable values](stable-noncommutative-foundations/stable-weak-excision-comparison.md)
+- [The suspended noncommutative projective-line sphere is the unit](stable-noncommutative-foundations/suspended-projective-line-unit.md)
+- [Spectrum objects of a presentable ∞-category](../../../../CategoryTheory/higher-categories/stable-infinity-categories/spectrum-objects.md)
+
 ## Sources
 
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Lemmas15.10–15.11 and Remark15.12, complete stabilized section/cofiber proof.

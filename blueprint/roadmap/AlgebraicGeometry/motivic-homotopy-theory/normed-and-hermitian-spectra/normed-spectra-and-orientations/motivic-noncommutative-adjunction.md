@@ -16,6 +16,11 @@ forgetful/restriction functor.
 - [The stable infinity-category of motivic spectra](../../motivic-spaces-and-spectra/motivic-spaces-and-localization/stable-motivic-infinity-category.md)
 - [Stable noncommutative motives](stable-noncommutative-motives.md)
 
+## Proof depends on
+
+- [The unstable motivic/noncommutative comparison](stable-noncommutative-foundations/unstable-motivic-noncommutative-comparison.md)
+- [Stable noncommutative motives](stable-noncommutative-motives.md)
+
 ## Sources
 
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), §15.2, construction following Remark 15.12 and before Theorem 15.22.
