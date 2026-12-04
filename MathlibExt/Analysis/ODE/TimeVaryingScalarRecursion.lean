@@ -168,36 +168,23 @@ theorem sum_range_abs_le (hx : ∀ k, x (k + 1) = a k * x k) {ρ : ℝ} (ha : �
 
 section Random
 
-variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {M : ℕ → Ω → ℝ} {m : ℝ}
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {M : ℕ → Ω → ℝ} {m : ℝ}
 
 /-- **Mean of a product of independent random multipliers.** Let `μ` be a probability measure
 on `Ω` and let `M : ℕ → Ω → ℝ` be measurable random variables that are mutually independent
 under `μ` and share the mean `m`, that is, `∫ ω, M j ω ∂μ = m` for every `j`. Then, for every
-`k`, `∫ ω, ∏ j ∈ range k, M j ω ∂μ = m ^ k`.
+`k`, `∫ ω, ∏ j ∈ range k, M j ω ∂μ = m ^ k`. This is
+`ProbabilityTheory.iIndepFun.integral_fun_prod_eq_prod_integral` for `M 0, …, M (k - 1)`.
 
 Source: C.-H. Hsieh, "On control of epidemics with application to COVID-19",
 arXiv:2011.00790 (2020), proof of Lemma 5.1.
 https://doi.org/10.48550/arXiv.2011.00790 -/
 theorem integral_prod_range_eq_pow (hM : iIndepFun M μ) (hmeas : ∀ j, Measurable (M j))
     (hmean : ∀ j, ∫ ω, M j ω ∂μ = m) (k : ℕ) : ∫ ω, ∏ j ∈ range k, M j ω ∂μ = m ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hind := hM.indepFun_prod_range_succ hmeas k
-    have hP : AEStronglyMeasurable (∏ j ∈ range k, M j) μ := by
-      have hfun : (∏ j ∈ range k, M j) = fun ω => ∏ j ∈ range k, M j ω := by
-        funext ω
-        exact Finset.prod_apply ω _ _
-      rw [hfun]
-      exact (Finset.measurable_prod _ fun j _ => hmeas j).aestronglyMeasurable
-    have hsplit : (fun ω => ∏ j ∈ range (k + 1), M j ω) =
-        fun ω => (∏ j ∈ range k, M j) ω * M k ω := by
-      funext ω
-      rw [prod_range_succ, Finset.prod_apply]
-    rw [hsplit, hind.integral_fun_mul_eq_mul_integral hP (hmeas k).aestronglyMeasurable]
-    simp only [Finset.prod_apply]
-    rw [ih, hmean, pow_succ]
+  simp_rw [← Fin.prod_univ_eq_prod_range (fun j => M j _) k]
+  rw [(hM.precomp Fin.val_injective).integral_fun_prod_eq_prod_integral
+    fun j => (hmeas j).aestronglyMeasurable]
+  simp [hmean]
 
 /-- **Mean of a scalar recursion with independent random multipliers.** Let `μ` be a
 probability measure on `Ω`, let `M : ℕ → Ω → ℝ` be measurable random variables that are
