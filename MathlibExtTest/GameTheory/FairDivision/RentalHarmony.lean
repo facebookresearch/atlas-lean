@@ -6,7 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import MathlibExt.GameTheory.FairDivision.RentalHarmony
+module
+
+public import MathlibExt.GameTheory.FairDivision.RentalHarmony
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for rental harmony
@@ -22,8 +27,9 @@ import MathlibExt.GameTheory.FairDivision.RentalHarmony
 * Axiom audit of the public declarations.
 -/
 
-namespace MathlibExtTest.GameTheory.FairDivision.RentalHarmony
+@[expose] public section
 
+namespace MathlibExtTest.GameTheory.FairDivision.RentalHarmony
 open MathlibExt.GameTheory.FairDivision.RentalHarmony
 
 /-! ### Two rooms with threshold preferences -/
@@ -216,6 +222,14 @@ info: 'MathlibExt.GameTheory.FairDivision.RentalHarmony.mem_priceSimplex' depend
 -/
 #guard_msgs in
 #print axioms mem_priceSimplex
+
+/--
+info: 'MathlibExt.GameTheory.FairDivision.RentalHarmony.single_mem_priceSimplex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms single_mem_priceSimplex
 
 /--
 info: 'MathlibExt.GameTheory.FairDivision.RentalHarmony.convex_priceSimplex' depends on axioms: [propext,
