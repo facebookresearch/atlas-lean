@@ -1,6 +1,6 @@
 # What can the observation law tell us?
 
-A recorder reports a success only when two switches are both on. If it reports successes a quarter of the time, do the switches each turn on half the time? The question is not how well we measured one quarter. It is whether different switch probabilities give exactly the same recordings.
+A recorder reports a success only when two independent switches are both on. If it reports successes a quarter of the time, do the switches each turn on half the time? The question is not how well we measured one quarter. It is whether different switch probabilities give exactly the same recordings.
 
 ## 1. Ask what is constant on an equivalence class
 
@@ -10,7 +10,7 @@ Fix a model, a parameter space $\Theta$, and what is recorded. Write $P_\theta$ 
 
 The full parameter is **globally identifiable** if every class is a singleton: the map $\theta\mapsto P_\theta$ is injective. A **functional** $g(\theta)$ is identifiable if it is constant on each class. It need not distinguish the members: if two parameters give the same law, they must agree on the *answer* $g$. See the [criterion for a real-valued functional](identification-and-non-identification/is-identified-by.md) and its [two-point refutation](identification-and-non-identification/not-is-identified-by-of-eq-of-ne.md).
 
-**Local is not global.** At a point $\theta_0$ in a topological parameter space, local identification means that some neighborhood of $\theta_0$, relative to $\Theta$, contains no *other* point with law $P_{\theta_0}$. Try this with the switches: assume they are independent with on-probabilities $1/2+t$ and $1/2-t$, where $-1/2\le t\le1/2$. Their joint-on probability is $1/4-t^2$. At $t=1/4$ the only other point giving the same record law is $-1/4$. A small interval about $1/4$ excludes it, but the full parameter space does not. This is a restriction of the switch model; it does not make either switch probability identifiable in the unrestricted model.
+**Local is not global.** At a point $\theta_0$ in a topological parameter space, local identification means that some neighborhood of $\theta_0$, relative to $\Theta$, contains no *other* point with law $P_{\theta_0}$. Try this with the switches: assume they are independent with on-probabilities $1/2+t$ and $1/2-t$, where $-1/2\le t\le1/2$. Their joint-on probability is $1/4-t^2$. At $t=1/4$ the only other point giving the same record law is $-1/4$. A small interval about $1/4$ excludes it, but the full parameter space does not. This is a restriction of the switch model; it does not make either switch probability identifiable in the unrestricted model. **Check:** which of $t$ and $|t|$ is constant on each class of the restricted model? Only $|t|$: the record determines $t^2$, not its sign.
 
 ## 2. Find a direction the design cannot see
 

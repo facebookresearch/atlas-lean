@@ -8,7 +8,7 @@ The light is on precisely for $(A,B)=(1,1)$. Independence gives $P(Y=1)=pq$, so 
 
 Consider $(p,q)=(1/2,1/2)$ and $(1/4,1)$. Both give mass $1/4$ to one and $3/4$ to zero. For an ordered sample of $n$ independent, identically distributed (IID) records with $k$ ones, the [Bernoulli likelihood](../likelihood-and-maximum-likelihood-estimators/bernoulli-mle/bernoulli-likelihood-eq-pow.md) is $r^k(1-r)^{n-k}$. The two pairs therefore agree on **every** possible sample, not just the sample at hand. Even the infinite IID sequence has the same law: every finite cylinder probability agrees. Knowing $r$ exactly still leaves its whole class.
 
-For example, with one success in four trials both pairs maximize the likelihood, since the maximizing $r$ is $1/4$. A fitting routine can return one pair without identifying it. A prior may favor one pair over another; for these two possibilities their likelihood ratio is one, so the data cannot supply that preference.
+For example, with one success in four trials both pairs maximize the likelihood, since [the maximizing Bernoulli probability](../likelihood-and-maximum-likelihood-estimators/bernoulli-mle/bernoulli-likelihood-lt-of-ne.md) is $r=1/4$. A fitting routine can return one pair without identifying it. A prior may favor one pair over another; for these two possibilities their likelihood ratio is one, so the data cannot supply that preference.
 
 ## Second record: the first switch and the light
 
@@ -43,6 +43,6 @@ To see what remains hidden, let $t=P(A=0,B=1)$. The augmented record cannot spli
 
 ## Sources
 
-- Penn State, [STAT 414, Lesson 5, “Two Definitions”](https://online.stat.psu.edu/stat414/Lesson05), Definitions 5.1–5.2 and the multiplication rule between them: $P(E\cap F)=P(E)P(F\mid E)$ when $P(E)>0$, and independence gives the product of marginals. The two record laws and the interval above follow by grouping the four binary cells.
-- University of Western Ontario, [*Statistics 3858: Statistical Models, Parameter Space and Identifiability*](https://www.stats.uwo.ca/faculty/kulperger/SS3858/Handouts/Ch8-StatModels.pdf#page=1), Definition 1 and equation (1), including its discrete analogue: one marginal law specifies every IID sample law.
+- Durham University, [*Probability 1*, Chapter 3, “Conditional probability and independence”](https://maths.dur.ac.uk/users/clare.wallace/Prob1/03-conditional.html#sec-secconditional), §3.1 (definition of conditional probability for positive conditioning mass) and §3.3 (independence of events). The two record laws and the interval above follow by grouping the four binary cells.
+- University of Western Ontario, [*Statistics 3858: Statistical Models, Parameter Space and Identifiability*](https://www.stats.uwo.ca/faculty/kulperger/SS3858/Handouts/Ch8-StatModels.pdf#page=1), Definition 1 and equation (1), including its discrete analogue (p. 1), and Definition 2 (p. 5): one marginal law specifies every IID sample law, and identifiability asks whether distinct parameters give distinct laws.
 - Diana Cole, [*Identifiability*](https://www.kent.ac.uk/smsas/personal/djc24/DianaCole_Identifiability_Mexico2017.pdf#page=5), §§1.1 and 1.3–1.4, slides 5 and 8–10, for the product-only parameterization, likelihood ridge and prior information. The switch probabilities here are a worked example, not estimates from Cole's data.
