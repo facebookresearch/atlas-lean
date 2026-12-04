@@ -173,11 +173,15 @@ example : MorphismProperty.IsStableUnderFilteredColimits.{0, 0}
     (HomologicalComplex.quasiIso (ModuleCat.{0} ℤ) (ComplexShape.up ℤ)) := by
   infer_instance
 
+private abbrev integerObject : ModuleCat.{0} ℤ := ModuleCat.of ℤ ℤ
+
+private abbrev residueObject : ModuleCat.{0} ℤ := ModuleCat.of ℤ (ZMod 2)
+
 /-- The nonsplit integral sequence has multiplication by two followed by reduction modulo two. -/
-private def doubleInt : ModuleCat.of ℤ ℤ ⟶ ModuleCat.of ℤ ℤ :=
+private def doubleInt : integerObject ⟶ integerObject :=
   ModuleCat.ofHom ((2 : ℤ) • LinearMap.id)
 
-private def modTwo : ModuleCat.of ℤ ℤ ⟶ ModuleCat.of ℤ (ZMod 2) :=
+private def modTwo : integerObject ⟶ residueObject :=
   ModuleCat.ofHom {
     toFun := fun x => (x : ZMod 2)
     map_add' := Int.cast_add
@@ -194,24 +198,26 @@ private theorem raw_modTwo_one_nonzero : modTwo (1 : ℤ) ≠ 0 := by
 
 private theorem doubleInt_comp_modTwo : doubleInt ≫ modTwo = 0 := by
   apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
+  refine LinearMap.ext (fun (x : ℤ) => ?_)
   change ((2 * x : ℤ) : ZMod 2) = 0
-  simp
+  rw [Int.cast_mul]
+  norm_num
 
 open scoped ZeroObject in
 private def nonsplitTerm (n : ℤ) : ModuleCat.{0} ℤ :=
-  if n = 0 then ModuleCat.of ℤ ℤ else
-    if n = 1 then ModuleCat.of ℤ ℤ else
-      if n = 2 then ModuleCat.of ℤ (ZMod 2) else 0
+  if n = 0 then integerObject else
+    if n = 1 then integerObject else
+      if n = 2 then residueObject else 0
 
 private def nonsplitDifferential (n : ℤ) : nonsplitTerm n ⟶ nonsplitTerm (n + 1) := by
   by_cases h0 : n = 0
   · subst n
-    simpa [nonsplitTerm] using doubleInt
+    change integerObject ⟶ integerObject
+    exact doubleInt
   by_cases h1 : n = 1
   · subst n
-    simpa [nonsplitTerm] using modTwo
+    change integerObject ⟶ residueObject
+    exact modTwo
   exact 0
 
 private theorem nonsplitDifferential_sq (n : ℤ) :
@@ -229,16 +235,19 @@ def nonsplitAcyclicComplex : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
   CochainComplex.of nonsplitTerm nonsplitDifferential nonsplitDifferential_sq
 
 private theorem nonsplit_d_zero : nonsplitAcyclicComplex.d 0 1 = doubleInt := by
-  simpa [nonsplitAcyclicComplex, nonsplitDifferential, nonsplitTerm] using
-    CochainComplex.of_d nonsplitTerm nonsplitDifferential 0
+  change CochainComplex.of.d nonsplitTerm nonsplitDifferential 0 (0 + 1) = doubleInt
+  rw [CochainComplex.of_d]
+  simp [nonsplitDifferential]
 
 private theorem nonsplit_d_one : nonsplitAcyclicComplex.d 1 2 = modTwo := by
-  simpa [nonsplitAcyclicComplex, nonsplitDifferential, nonsplitTerm] using
-    CochainComplex.of_d nonsplitTerm nonsplitDifferential 1
+  change CochainComplex.of.d nonsplitTerm nonsplitDifferential 1 (1 + 1) = modTwo
+  rw [CochainComplex.of_d]
+  simp [nonsplitDifferential]
 
 private theorem nonsplit_d_two : nonsplitAcyclicComplex.d 2 3 = 0 := by
-  simpa [nonsplitAcyclicComplex, nonsplitDifferential] using
-    (CochainComplex.of_d nonsplitTerm nonsplitDifferential 2)
+  change CochainComplex.of.d nonsplitTerm nonsplitDifferential 2 (2 + 1) = 0
+  rw [CochainComplex.of_d]
+  simp [nonsplitDifferential]
 
 private theorem nonsplitAcyclicComplex_acyclic : nonsplitAcyclicComplex.Acyclic := by
   intro n
@@ -249,8 +258,10 @@ private theorem nonsplitAcyclicComplex_acyclic : nonsplitAcyclicComplex.Acyclic 
     dsimp [nonsplitAcyclicComplex, nonsplitTerm, nonsplitDifferential,
       HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', CochainComplex.of.d]
     apply (ShortComplex.moduleCat_exact_iff _).2
-    intro x hx
-    have hx0 : x = 0 := by simpa [doubleInt] using hx
+    refine fun (x : ℤ) hx => ?_
+    have hxadd : x + x = 0 := by simpa [doubleInt, two_smul] using hx
+    have hxmul : (2 : ℤ) * x = 0 := by simpa only [two_mul] using hxadd
+    have hx0 : x = 0 := (mul_eq_zero.mp hxmul).resolve_left (by norm_num)
     subst x
     exact ⟨0, by simp⟩
   by_cases h1 : n = 1
@@ -260,10 +271,10 @@ private theorem nonsplitAcyclicComplex_acyclic : nonsplitAcyclicComplex.Acyclic 
     dsimp [nonsplitAcyclicComplex, nonsplitTerm, nonsplitDifferential,
       HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', CochainComplex.of.d]
     apply (ShortComplex.moduleCat_exact_iff _).2
-    intro x hx
+    refine fun (x : ℤ) hx => ?_
     change (x : ZMod 2) = 0 at hx
     obtain ⟨y, hy⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd x 2).1 hx
-    exact ⟨y, by simpa [doubleInt] using hy.symm⟩
+    exact ⟨y, by simpa [doubleInt, two_smul, two_mul] using hy.symm⟩
   by_cases h2 : n = 2
   · subst n
     rw [HomologicalComplex.exactAt_iff' nonsplitAcyclicComplex
@@ -271,24 +282,24 @@ private theorem nonsplitAcyclicComplex_acyclic : nonsplitAcyclicComplex.Acyclic 
     dsimp [nonsplitAcyclicComplex, nonsplitTerm, nonsplitDifferential,
       HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', CochainComplex.of.d]
     apply (ShortComplex.moduleCat_exact_iff _).2
-    intro x hx
+    refine fun (x : ZMod 2) hx => ?_
     obtain ⟨y, hy⟩ := ZMod.intCast_surjective x
     exact ⟨y, by simpa [modTwo] using hy⟩
   apply HomologicalComplex.ExactAt.of_isZero
   simpa [nonsplitAcyclicComplex, nonsplitTerm, h0, h1, h2] using
     (isZero_zero (ModuleCat.{0} ℤ))
 
-private theorem zmodTwoToInt_zero (g : ModuleCat.of ℤ (ZMod 2) ⟶ ModuleCat.of ℤ ℤ) : g = 0 := by
+private theorem zmodTwoToInt_zero (g : residueObject ⟶ integerObject) : g = 0 := by
   apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  have hx : (2 : ℤ) • x = 0 := by
-    rw [zsmul_eq_mul]
-    norm_num
-  have hg : (2 : ℤ) * g.hom x = 0 := by
-    have hmap := congrArg g.hom hx
-    rw [g.hom.map_smul, map_zero] at hmap
-    simpa only [zsmul_eq_mul] using hmap
+  refine LinearMap.ext (fun (x : ZMod 2) => ?_)
+  have htwo : (2 : ZMod 2) = 0 := by norm_num
+  have hx : x + x = 0 := by
+    calc
+      x + x = (2 : ZMod 2) * x := (two_mul x).symm
+      _ = 0 := by rw [htwo, zero_mul]
+  have hadd : g.hom x + g.hom x = 0 := by
+    rw [← g.hom.map_add, hx, map_zero]
+  have hg : (2 : ℤ) * g.hom x = 0 := by simpa only [two_mul] using hadd
   exact (mul_eq_zero.mp hg).resolve_left (by norm_num)
 
 private theorem nonsplitIdentity_not_nullHomotopic :
@@ -296,15 +307,17 @@ private theorem nonsplitIdentity_not_nullHomotopic :
   rintro ⟨h⟩
   have hcomponent := h.comm 2
   have hback : h.hom 2 1 = 0 := by
-    change (h.hom 2 1 : ModuleCat.of ℤ (ZMod 2) ⟶ ModuleCat.of ℤ ℤ) = 0
+    change (h.hom 2 1 : residueObject ⟶ integerObject) = 0
     exact zmodTwoToInt_zero _
   rw [_root_.dNext_eq h.hom
       (show (ComplexShape.up ℤ).Rel 2 3 by simp),
     _root_.prevD_eq h.hom
       (show (ComplexShape.up ℤ).Rel 1 2 by simp)] at hcomponent
-  have hzero : 𝟙 (ModuleCat.of ℤ (ZMod 2)) = 0 := by
+  have hzeroX : 𝟙 (nonsplitAcyclicComplex.X 2) = 0 := by
     simpa only [HomologicalComplex.id_f, HomologicalComplex.zero_f, nonsplit_d_two,
       zero_comp, hback, zero_add, add_zero] using hcomponent
+  have hzero : 𝟙 residueObject = 0 := by
+    simpa [nonsplitAcyclicComplex, nonsplitTerm] using hzeroX
   have hvalue := ConcreteCategory.congr_hom hzero (1 : ZMod 2)
   norm_num at hvalue
 
