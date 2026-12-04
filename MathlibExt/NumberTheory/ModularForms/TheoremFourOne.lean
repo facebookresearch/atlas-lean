@@ -31,7 +31,7 @@ open MetaMathlibExt MetaMathlibExt.UniformBoundModL
 
 namespace MetaMathlibExt.WeightOneGaloisBridges
 
--- The transformation law of Théorème 4.1's statement is `HasNebentypus` in weight one.
+/-- The transformation law of Théorème 4.1's statement is `HasNebentypus` in weight one. -/
 theorem hasNebentypus_of_law {N : ℕ} [NeZero N] {ε : DirichletCharacter ℂ N}
     {f : ModularForm (Gamma1 N) 1}
     (hfε : ∀ γ : SL(2, ℤ), γ ∈ Gamma0 N → ∀ τ : UpperHalfPlane,
@@ -40,7 +40,7 @@ theorem hasNebentypus_of_law {N : ℕ} [NeZero N] {ε : DirichletCharacter ℂ N
     ModularForm.HasNebentypus ε f := fun γ hγ τ ↦ by
   rw [hfε γ hγ τ, zpow_one]
 
--- A homomorphism from a compact group with open kernel is continuous with finite range.
+/-- A homomorphism from a compact group with open kernel is continuous with finite range. -/
 theorem continuous_and_finite_of_isOpen_ker {G H : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [Group H] [TopologicalSpace H] (ρ : G →* H)
     (hopen : IsOpen (ρ.ker : Set G)) : Continuous ρ ∧ (Set.range ρ).Finite := by
@@ -58,7 +58,7 @@ theorem continuous_and_finite_of_isOpen_ker {G H : Type*} [Group G] [Topological
     rw [← MonoidHom.coe_range]
     exact Set.toFinite _
 
--- No stable line gives irreducibility in Théorème 4.1's per-vector form.
+/-- No stable line gives irreducibility in Théorème 4.1's per-vector form. -/
 theorem irreducible_of_not_stable_line {G : Type*} [Group G] (ρ : G →* GL (Fin 2) ℂ)
     (h : ∀ L : Submodule ℂ (Fin 2 → ℂ), Module.finrank ℂ L = 1 →
       ¬∀ σ, ∀ v ∈ L, (ρ σ : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ v ∈ L) :
@@ -73,7 +73,7 @@ theorem irreducible_of_not_stable_line {G : Type*} [Group G] (ρ : G →* GL (Fi
   rw [Matrix.mulVec_smul, hc, smul_smul]
   exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self w)
 
--- A finite set of values over `ℂ` pulls back along an injective map.
+/-- A finite set of values over `ℂ` pulls back along an injective map. -/
 theorem exists_finset_of_injective {R S : Type*} {σ : R → S}
     (hσ : Function.Injective σ) (Y : Finset S) : ∃ Y' : Finset R, ∀ x, σ x ∈ Y → x ∈ Y' := by
   classical
@@ -85,7 +85,7 @@ namespace MetaMathlibExt.DeligneSerre41
 
 local notation "GQ" => AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 
--- `frobPoly` commutes with ring homomorphisms.
+/-- `frobPoly` commutes with ring homomorphisms. -/
 theorem frobPoly_map {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (a e : R) :
     (frobPoly a e).map φ = frobPoly (φ a) (φ e) := by
   simp [frobPoly, Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul]
