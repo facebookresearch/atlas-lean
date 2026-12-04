@@ -33,8 +33,14 @@ in `[0, ∞]`, so no moment assumption is needed.
 
 * `wasserstein_indep_shift_scaling_le`: the bound, for laws and for independent random variables.
 
-The two forms are also stated on their own: `wasserstein_conv_map_mul_le` for laws, and
-`wasserstein_map_add_mul_le` for random variables with any laws.
+## Implementation notes
+
+The second item of `wasserstein_indep_shift_scaling_le` quantifies over probability spaces
+`Ω : Type u`, so a use of its first item alone leaves the universe `u` undetermined:
+`(wasserstein_indep_shift_scaling_le hp γ ρ ν μ).1` is rejected for containing universe level
+metavariables. The two items are therefore also stated on their own, as theorems without
+docstrings: `wasserstein_conv_map_mul_le` for laws, and `wasserstein_map_add_mul_le` for random
+variables with any laws.
 -/
 
 @[expose] public section
