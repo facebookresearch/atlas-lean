@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# Control reproduction number of an SEIAQHR model with five interventions
+# Threshold dynamics of the SEIAQHR model with five interventions
 
 The model of Abidemi, Zainuddin and Aziz (2021) divides a population into susceptible `S`,
 self-quarantined susceptible `S_q`, exposed `E`, symptomatic infectious `I`, asymptomatic
@@ -63,7 +63,8 @@ numbers (`Parameters`); `Parameters.IsAdmissible` collects the sign conditions.
 
 * `control_reproduction_number`: for admissible parameters, the disease-free state is an
   equilibrium; the next-generation matrices `F` and `V` are the Jacobians of the new-infection
-  and transfer rates; `R_c = ρ(F V⁻¹)`; the linearization at the disease-free equilibrium is
+  and transfer rates; `R_c` is the spectral radius of `F V⁻¹`, which vanishes outside its first
+  row; the linearization at the disease-free equilibrium is
   Hurwitz iff `R_c < 1`; for `R_c < 1`, solutions starting near the equilibrium decay
   exponentially; the equilibrium is unstable in the feasible region for `R_c > 1`, and
   globally asymptotically stable in the feasible region for `R_c ≤ 1`; solutions starting in
@@ -73,11 +74,12 @@ numbers (`Parameters`); `Parameters.IsAdmissible` collects the sign conditions.
 
 ## Proof outline
 
-* Only the first row of `F` can be nonzero, so the eigenvalues of `F V⁻¹` are its `(0, 0)`
-  entry and `0`, and its spectral radius is that entry, computed from the first column of
-  `V⁻¹` (`R0_eq_Rc`).
+* Only the first row of `F` can be nonzero, so `F V⁻¹` vanishes outside its first row, its
+  eigenvalues are its `(0, 0)` entry and `0`, and its spectral radius is that entry, computed
+  from the first column of `V⁻¹` (`newInfectionMatrix_mul_inv`, `R0_eq_Rc`).
 * Local stability and the spectral instability come from the threshold theorems of
-  `NextGenerationMatrix`, the uninfected block being Hurwitz for `μ > 0`.
+  `NextGenerationMatrix`, the uninfected block being Hurwitz for `μ > 0` and `ω, ε ≥ 0`
+  (`uninfectedBlock_isHurwitz`).
 * On the feasible region `S + S_q ≤ S* + S_q*`, so `S - S* ≤ |S(0) - S*| e^{-(ω + ε + μ) t}`
   along solutions in it (`susceptible_sub_le`, by
   `MathlibExt.Analysis.ODE.ComparisonBounds.le_of_decay`). The source's Lyapunov function
@@ -87,7 +89,7 @@ numbers (`Parameters`); `Parameters.IsAdmissible` collects the sign conditions.
   compartment, which gives stability (`exists_norm_sub_dfe_le`). The ω-limit set of a solution
   is invariant (`MathlibExt.Analysis.ODE.isInvariant_setOf_mapClusterPt`), has `S ≤ S*`, and
   carries a constant value of `L`; an entire solution with these properties is the
-  equilibrium (`entire_eq_dfe`), which gives attraction (`tendsto_dfe`).
+  equilibrium, which gives attraction (`tendsto_dfe`).
 * For `R_c > 1` a positive growth rate `s` and weights `w ≥ 0` with `w_E = 1` make
   `W = w · (E, I, A, Q, H)` grow like `e^{s t / 2}` near the equilibrium, while `W` is bounded on
   the feasible region (`unstable_of_one_lt_Rc`).
@@ -128,7 +130,7 @@ structure Parameters where
   ε : ℝ
   /-- Natural death rate `μ`. -/
   μ : ℝ
-  /-- Rate `σ` at which exposed individuals leave the exposed class. -/
+  /-- Rate `σ` at which exposed individuals progress to the infected classes `I`, `A`, `Q`. -/
   σ : ℝ
   /-- Fraction `θ₁` of exposed individuals that become symptomatic. -/
   θ₁ : ℝ
@@ -218,7 +220,8 @@ interventions** (the source's Theorem 1, Eq. (7)): with `g₁ = σ + μ + φ₂`
 `g₂ = αᵢ + γᵢ + d + μ + φ₄`, `g₃ = γₐ + μ + φ₃`, `g₄ = α_q + γ_q + μ`, `g₅ = αᵢ + φ₄`,
 `g₆ = γ_h + d + μ + φ₅`, `θ₃ = 1 - θ₁ - θ₂` and `S* = Λ (ε + μ) / (μ (ε + ω + μ))`,
 `R_c = (1 - φ₁) β S* / (g₁ g₂ g₃ g₄ g₆) · (g₃ g₄ g₆ θ₁ σ + g₃ g₄ g₅ ρ θ₁ σ + g₂ g₄ g₆ η θ₂ σ
-+ g₂ g₄ ρ θ₂ σ φ₃ + g₂ g₃ ρ α_q (θ₃ σ + φ₂))`. -/
++ g₂ g₄ ρ θ₂ σ φ₃ + g₂ g₃ ρ α_q (θ₃ σ + φ₂))`. The statement of the source's Theorem 1 prints
+`g₆` as `γ_h + d μ + φ₅`; its proof, like the model, has `γ_h + d + μ + φ₅`. -/
 noncomputable def Rc (p : Parameters) : ℝ :=
   p.b * p.Sstar / (p.g₁ * p.g₂ * p.g₃ * p.g₄ * p.g₆) *
     (p.g₃ * p.g₄ * p.g₆ * p.θ₁ * p.σ + p.g₃ * p.g₄ * p.g₅ * p.ρ * p.θ₁ * p.σ +
@@ -472,10 +475,10 @@ private theorem transferMatrix_mulVec_firstColumn {p : Parameters} (hp : p.IsAdm
     simp [transferMatrix, firstColumn, Matrix.mulVec, dotProduct, Fin.sum_univ_five] <;>
       field_simp <;> ring
 
--- Theorem 1 of the source: `R_c` is the spectral radius of the next-generation matrix `F V⁻¹`.
-theorem R0_eq_Rc {p : Parameters} (hp : p.IsAdmissible) :
-    NextGenerationMatrix.R0 (newInfectionMatrix p) (transferMatrix p) = Rc p := by
-  set K := newInfectionMatrix p * (transferMatrix p)⁻¹ with hKdef
+-- `F V⁻¹` vanishes outside its first row, and its `(0, 0)` entry is `R_c`.
+theorem newInfectionMatrix_mul_inv {p : Parameters} (hp : p.IsAdmissible) :
+    (∀ i j, i ≠ 0 → (newInfectionMatrix p * (transferMatrix p)⁻¹) i j = 0) ∧
+      (newInfectionMatrix p * (transferMatrix p)⁻¹) 0 0 = Rc p := by
   have hdet : IsUnit (transferMatrix p).det :=
     (Matrix.isUnit_iff_isUnit_det _).1 (transferMatrix_isNonsingularMMatrix hp).isUnit
   have hcol : ∀ k, (transferMatrix p)⁻¹ k 0 = firstColumn p k := by
@@ -485,23 +488,27 @@ theorem R0_eq_Rc {p : Parameters} (hp : p.IsAdmissible) :
     rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec,
       Matrix.mulVec_single_one] at h
     simpa using h.symm
-  have hrows : ∀ i j, i ≠ 0 → K i j = 0 := by
-    intro i j hi
-    rw [hKdef, Matrix.mul_apply]
+  refine ⟨fun i j hi => ?_, ?_⟩
+  · rw [Matrix.mul_apply]
     refine Finset.sum_eq_zero fun k _ => ?_
     have : newInfectionMatrix p i k = 0 := by
       fin_cases i
       · exact absurd rfl hi
       all_goals fin_cases k <;> rfl
     rw [this, zero_mul]
-  have hK00 : K 0 0 = Rc p := by
-    rw [hKdef, Matrix.mul_apply, Fin.sum_univ_five]
+  · rw [Matrix.mul_apply, Fin.sum_univ_five]
     simp only [hcol]
     have h1 := hp.g₁_pos.ne'; have h2 := hp.g₂_pos.ne'; have h3 := hp.g₃_pos.ne'
     have h4 := hp.g₄_pos.ne'; have h6 := hp.g₆_pos.ne'
     simp [newInfectionMatrix, firstColumn, Rc]
     field_simp
     ring
+
+-- Theorem 1 of the source: `R_c` is the spectral radius of the next-generation matrix `F V⁻¹`.
+theorem R0_eq_Rc {p : Parameters} (hp : p.IsAdmissible) :
+    NextGenerationMatrix.R0 (newInfectionMatrix p) (transferMatrix p) = Rc p := by
+  set K := newInfectionMatrix p * (transferMatrix p)⁻¹ with hKdef
+  obtain ⟨hrows, hK00⟩ := newInfectionMatrix_mul_inv hp
   have hspec : spectrum ℂ (K.map (algebraMap ℝ ℂ)) = {((Rc p : ℝ) : ℂ), 0} := by
     ext μ
     rw [mem_spectrum_of_rows_zero (n := 3) hrows, hK00]
@@ -1923,7 +1930,8 @@ Let `p` be admissible (`Parameters.IsAdmissible`: `Λ, β, σ, μ > 0`, the othe
 2. The infected components of the field split as `ℱ - 𝒱` (new infections `newInfections`, other
    transfers `transfers`), whose Jacobians in `(E, I, A, Q, H)` at `x*` are `F` and `V`; `F` is
    entrywise nonnegative and `V` is a nonsingular M-matrix.
-3. `R_c = ρ(F V⁻¹)` (`NextGenerationMatrix.R0`), where `R_c` is the formula `Rc p`.
+3. `R_c`, the formula `Rc p`, is the spectral radius of `F V⁻¹` (`NextGenerationMatrix.R0`);
+   `F V⁻¹` vanishes outside its first row, and its `(0, 0)` entry is `R_c`.
 4. The Jacobian of the field at `x*` is the block lower-triangular matrix
    `jacobian p = [[F - V, 0], [C, D]]`, with `C = crossBlock p` and `D = uninfectedBlock p`; it
    is Hurwitz iff `R_c < 1`, and for `R_c > 1` it has an eigenvalue with positive real part.
@@ -1956,7 +1964,9 @@ theorem control_reproduction_number (p : Parameters) (hp : p.IsAdmissible) :
       HasFDerivAt (fun y : Fin 5 → ℝ => transfers p (Sum.elim y ![p.Sstar, p.Sqstar, 0]))
         (LinearMap.toContinuousLinearMap (Matrix.toLin' (transferMatrix p))) 0 ∧
       (∀ i j, 0 ≤ newInfectionMatrix p i j) ∧ (transferMatrix p).IsNonsingularMMatrix) ∧
-    NextGenerationMatrix.R0 (newInfectionMatrix p) (transferMatrix p) = Rc p ∧
+    (NextGenerationMatrix.R0 (newInfectionMatrix p) (transferMatrix p) = Rc p ∧
+      (∀ i j, i ≠ 0 → (newInfectionMatrix p * (transferMatrix p)⁻¹) i j = 0) ∧
+      (newInfectionMatrix p * (transferMatrix p)⁻¹) 0 0 = Rc p) ∧
     (HasFDerivAt (field p) (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian p)))
         (dfe p) ∧
       ((jacobian p).IsHurwitz ↔ Rc p < 1) ∧
@@ -1997,7 +2007,8 @@ theorem control_reproduction_number (p : Parameters) (hp : p.IsAdmissible) :
   have hV := transferMatrix_isNonsingularMMatrix hp
   have hD := uninfectedBlock_isHurwitz hp.μ_pos hp.ω_nonneg hp.ε_nonneg
   refine ⟨field_dfe hμ hε, ⟨field_inl p, hasFDerivAt_newInfections p,
-    hasFDerivAt_transfers p _, hF, hV⟩, R0_eq_Rc hp, ⟨hasFDerivAt_field_dfe p, ?_, ?_⟩, ?_,
+    hasFDerivAt_transfers p _, hF, hV⟩, ⟨R0_eq_Rc hp, newInfectionMatrix_mul_inv hp⟩,
+    ⟨hasFDerivAt_field_dfe p, ?_, ?_⟩, ?_,
     unstable_of_one_lt_Rc hp, fun hRc => ⟨?_, fun x hx h0 => tendsto_dfe hp hRc hx h0⟩,
     ⟨fun x₀ h₀ => ?_, fun x hx h0 t ht =>
       mapsTo_feasibleRegion hp (fun u hu => hx u hu.1) h0 t ⟨ht, le_rfl⟩⟩, ?_⟩

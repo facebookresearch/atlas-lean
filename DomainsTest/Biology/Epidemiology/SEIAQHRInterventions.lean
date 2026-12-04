@@ -16,8 +16,9 @@ import Domains.Biology.Epidemiology.SEIAQHRInterventions
 Two admissible parameter sets, with `R_c = 5 / 8 < 1` and `R_c = 5 / 4 > 1` (non-vacuity of
 `Parameters.IsAdmissible` and of both threshold cases of `control_reproduction_number`); the
 disease-free levels `S* = 2`, `S_q* = 1`; the field at a state; the constant disease-free
-solution; the spectral radius of the next-generation matrix; and the basic reproduction number
-without controls.
+solution; the spectral radius of the next-generation matrix; the basic reproduction number
+without controls; and the baseline of the source's Table 2, with every transmission route
+active, whose basic reproduction number lies in `(2.2865, 2.2866)`.
 -/
 
 open Filter Set Matrix
@@ -78,11 +79,11 @@ theorem ex_two_Rc_lt_one : Rc (ex 2) < 1 := by rw [ex_Rc]; norm_num
 /-- `R_c = 5 / 4 > 1` at `β = 4`. -/
 theorem ex_four_one_lt_Rc : 1 < Rc (ex 4) := by rw [ex_Rc]; norm_num
 
-/-- The spectral radius of the next-generation matrix of `ex β` is `5 β / 16`. -/
+/-- For `β > 0`, the spectral radius of the next-generation matrix of `ex β` is `5 β / 16`. -/
 theorem ex_R0 {β : ℝ} (hβ : 0 < β) :
     NextGenerationMatrix.R0 (newInfectionMatrix (ex β)) (transferMatrix (ex β)) =
       5 * β / 16 := by
-  rw [(control_reproduction_number _ (ex_isAdmissible hβ)).2.2.1, ex_Rc]
+  rw [(control_reproduction_number _ (ex_isAdmissible hβ)).2.2.1.1, ex_Rc]
 
 /-- The field at the state `(E, I, A, Q, H, S, S_q, R) = (1, 1, 1, 1, 1, 1, 1, 1)` of `ex 2`. -/
 theorem ex_field :
@@ -93,8 +94,8 @@ theorem ex_field :
     norm_num [field, forceOfInfection, ex, Parameters.b, Parameters.θ₃, Parameters.g₁,
       Parameters.g₂, Parameters.g₃, Parameters.g₄, Parameters.g₅, Parameters.g₆]
 
-/-- The constant disease-free state is a solution (non-vacuity of `IsSolution`), and it lies in
-the feasible region. -/
+/-- For admissible parameters, the constant disease-free state is a solution (non-vacuity of
+`IsSolution`), and it lies in the feasible region. -/
 theorem dfe_isSolution {p : Parameters} (hp : p.IsAdmissible) :
     IsSolution p (fun _ => dfe p) ∧ dfe p ∈ feasibleRegion p := by
   have h0 := (control_reproduction_number p hp).1
@@ -122,13 +123,56 @@ theorem ex_four_unstable :
   (control_reproduction_number _ (ex_isAdmissible (β := 4) (by norm_num))).2.2.2.2.2.1
     ex_four_one_lt_Rc
 
-/-- Without controls `ex β` has basic reproduction number `5 β / 8`, of which `β / 2`
-(symptomatic), `β / 8` (asymptomatic) and `0` (hospitalized). -/
+/-- For `β > 0`, without controls `ex β` has basic reproduction number `5 β / 8`. -/
 theorem ex_R0_withoutControls {β : ℝ} (hβ : 0 < β) :
     NextGenerationMatrix.R0 (newInfectionMatrix (ex β).withoutControls)
       (transferMatrix (ex β).withoutControls) = 5 * β / 8 := by
   rw [(control_reproduction_number _ (ex_isAdmissible hβ)).2.2.2.2.2.2.2.2.2]
   norm_num [ex, Parameters.θ₃]
   ring
+
+/-- The baseline of the source's Table 2 (rates per day, `μ = 1 / (75.93 · 365)`), with no
+controls; every transmission route, the hospitalized ones included, is active. -/
+noncomputable def table2 : Parameters :=
+  ⟨1.17561, 2.6576e-5, 0.7228, 0.6526, 0.3938, 0.1945, 1 / (75.93 * 365), 0.1282, 0.0044, 0.0579,
+    0.3155, 0.0621, 0.0806, 0.0462, 0.0300, 0.0400, 0.0100, 0, 0, 0, 0, 0⟩
+
+/-- The baseline of the source's Table 2 is admissible. -/
+theorem table2_isAdmissible : table2.IsAdmissible where
+  Λ_pos := by norm_num [table2]
+  β_pos := by norm_num [table2]
+  σ_pos := by norm_num [table2]
+  μ_pos := by norm_num [table2]
+  ω_nonneg := by norm_num [table2]
+  ε_nonneg := by norm_num [table2]
+  αi_nonneg := by norm_num [table2]
+  γi_nonneg := by norm_num [table2]
+  γa_nonneg := by norm_num [table2]
+  αq_nonneg := by norm_num [table2]
+  γq_nonneg := by norm_num [table2]
+  γh_nonneg := by norm_num [table2]
+  d_nonneg := by norm_num [table2]
+  θ₁_nonneg := by norm_num [table2]
+  θ₂_nonneg := by norm_num [table2]
+  θ_sum_le := by norm_num [table2]
+  η_nonneg := by norm_num [table2]
+  η_lt_one := by norm_num [table2]
+  ρ_nonneg := by norm_num [table2]
+  ρ_lt_one := by norm_num [table2]
+  φ₁_mem := by norm_num [table2]
+  φ₂_mem := by norm_num [table2]
+  φ₃_mem := by norm_num [table2]
+  φ₄_mem := by norm_num [table2]
+  φ₅_mem := by norm_num [table2]
+
+/-- At the baseline of the source's Table 2 the spectral radius of the next-generation matrix
+lies in `(2.2865, 2.2866)`; the source reports `2.287`. -/
+theorem table2_R0 :
+    2.2865 < NextGenerationMatrix.R0 (newInfectionMatrix table2) (transferMatrix table2) ∧
+      NextGenerationMatrix.R0 (newInfectionMatrix table2) (transferMatrix table2) < 2.2866 := by
+  rw [(control_reproduction_number _ table2_isAdmissible).2.2.1.1]
+  constructor <;>
+    norm_num [Rc, table2, Parameters.b, Parameters.Sstar, Parameters.θ₃, Parameters.g₁,
+      Parameters.g₂, Parameters.g₃, Parameters.g₄, Parameters.g₅, Parameters.g₆]
 
 end DomainsTest.Biology.Epidemiology.SEIAQHRInterventions
