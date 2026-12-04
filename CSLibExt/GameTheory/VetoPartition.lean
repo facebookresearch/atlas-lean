@@ -12,34 +12,35 @@ public import CSLibExt.Computability.Complexity.Karp.Partition
 public import Mathlib.Tactic.IntervalCases
 
 /-!
-# Veto manipulation with three candidates and PARTITION
+# Veto counts with three candidates and PARTITION
 
 The arithmetic content of the reduction from PARTITION to constructive coalitional weighted
 manipulation under the veto protocol with three candidates (Conitzer, Sandholm and Lang 2007,
-Definition 1, Theorem 6 and Corollary 1).
+Definition 1, Theorem 6 and Corollary 1). This module states no election predicate of its own:
+it works with veto counts, and the election question is stated with the shared scoring
+definitions where it is used.
 
 Candidates are `0, 1, 2`. A ballot is a list ranking them, most preferred first, with a natural
 weight. Under veto every voter gives one point to each candidate except the one it ranks last,
-so a candidate's score is the total weight minus the weight of the ballots that veto it. When
-every ballot ranks all three candidates, `p` scores strictly more than `c` exactly when strictly
-less weight vetoes `p` than vetoes `c`. This module works with that count, `vetoCount`, and with
-the strict (unique-winner) reading of the source: a tie for first place is not a success.
+so a candidate's score is the total weight minus `vetoCount`, the weight of the ballots that
+veto it. When every ballot ranks all three candidates, `p` scores strictly more than `c`
+exactly when strictly less weight vetoes `p` than vetoes `c`.
 
 Main results:
 
-* `vetoManipulable_iff_sublist`: for any nonmanipulator ballots `S`, manipulator weights `ws`
-  and target `p`, the manipulators can make `p` the unique veto winner exactly when some
-  sublist `s` of `ws` (the manipulators vetoing the first opponent; repeated weights are
-  distinct occurrences) satisfies two inequalities between the honest veto totals and
-  `s.sum` and `ws.sum - s.sum`.
-* `vetoManipulable_iff_normalized`: a successful manipulation can always be chosen so that no
-  manipulator vetoes `p`.
-* `partitionToVeto_iff`: the PARTITION instance `ks` is a yes-instance exactly when its image
-  under `partitionToVeto` is. The image keeps every weight `k` as a manipulator of weight
-  `2 * k`, and its nonmanipulators veto `p` with weight `ks.sum` and each opponent with
-  weight `1`. With `x` the weight half vetoing the first opponent, `p` wins exactly when
-  `ks.sum < 1 + 2 * x` and `ks.sum < 1 + 2 * (ks.sum - x)`, that is, `2 * x = ks.sum`.
-  Empty and all-zero instances need no special case.
+* `exists_ballots_iff_sublist`: for any nonmanipulator ballots `S`, manipulator weights `ws`
+  and candidate `p < 3`, the manipulators can cast linear ballots after which strictly less
+  weight vetoes `p` than each other candidate exactly when some sublist `s` of `ws` (the
+  manipulators vetoing `lowOpponent p`, the smaller other candidate; repeated weights are
+  distinct occurrences) satisfies `vetoCount S p < vetoCount S (lowOpponent p) + s.sum` and
+  `vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum)`.
+* `exists_normalized_ballots_iff_sublist`: the same with ballots none of which vetoes `p`.
+* `partitionToVeto_sublist_iff`: the PARTITION gadget. `partitionToVeto ks` keeps every weight
+  `k` as a manipulator of weight `2 * k`, and its nonmanipulators veto `0` with weight `ks.sum`
+  and each of `1` and `2` with weight `1` (`vetoCount_partitionToVeto_zero` and its siblings).
+  The sublist condition for it, `ks.sum < 1 + x` and `ks.sum < 1 + (2 * ks.sum - x)` with `x`
+  the doubled weight vetoing `1`, holds exactly when `x = ks.sum`, that is, exactly when `ks`
+  has a partition. Empty and all-zero instances need no special case.
 
 Only instance semantics are covered here; encodings and running times are not.
 -/
@@ -54,25 +55,22 @@ open MetaMathlibExt.Complexity.NPComplete.Partition
 def vetoCount (ballots : List (List ℕ × ℕ)) (c : ℕ) : ℕ :=
   (ballots.map fun b => if b.1.getLast? = some c then b.2 else 0).sum
 
-/-- `p` is the unique veto winner among the candidates `0, 1, 2`: `p` is one of them, and
-strictly less weight vetoes `p` than vetoes each other candidate. -/
-def UniqueVetoWinner (ballots : List (List ℕ × ℕ)) (p : ℕ) : Prop :=
-  p < 3 ∧ ∀ c < 3, c ≠ p → vetoCount ballots p < vetoCount ballots c
-
-instance (ballots : List (List ℕ × ℕ)) (p : ℕ) : Decidable (UniqueVetoWinner ballots p) :=
-  inferInstanceAs
-    (Decidable (p < 3 ∧ ∀ c < 3, c ≠ p → vetoCount ballots p < vetoCount ballots c))
-
-/-- Constructive coalitional weighted manipulation under veto with three candidates: the
-manipulators, with weights `ws`, can cast one linear ballot each (a permutation of
-`[0, 1, 2]`) so that, counted with the ballots `S`, `p` is the unique veto winner. -/
-def VetoManipulable (S : List (List ℕ × ℕ)) (ws : List ℕ) (p : ℕ) : Prop :=
-  ∃ T : List (List ℕ), T.length = ws.length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
-    UniqueVetoWinner (S ++ T.zip ws) p
-
 /-- The ballot that ranks `c` last and the other candidates of `0, 1, 2` in increasing order.
 For `c < 3` it is linear (`vetoBallot_perm`). -/
 def vetoBallot (c : ℕ) : List ℕ := [0, 1, 2].erase c ++ [c]
+
+/-- The smaller of the two candidates other than `p`. -/
+def lowOpponent (p : ℕ) : ℕ := if p = 0 then 1 else 0
+
+/-- The larger of the two candidates other than `p`. -/
+def highOpponent (p : ℕ) : ℕ := if p = 2 then 1 else 2
+
+@[simp] theorem lowOpponent_zero : lowOpponent 0 = 1 := rfl
+@[simp] theorem lowOpponent_one : lowOpponent 1 = 0 := rfl
+@[simp] theorem lowOpponent_two : lowOpponent 2 = 0 := rfl
+@[simp] theorem highOpponent_zero : highOpponent 0 = 2 := rfl
+@[simp] theorem highOpponent_one : highOpponent 1 = 2 := rfl
+@[simp] theorem highOpponent_two : highOpponent 2 = 1 := rfl
 
 @[simp] theorem vetoCount_nil (c : ℕ) : vetoCount [] c = 0 := rfl
 
@@ -101,22 +99,31 @@ theorem exists_getLast?_of_perm {v : List ℕ} (hv : v.Perm [0, 1, 2]) :
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
   omega
 
-/-- The weight of the manipulators who veto the first opponent of `p` is the sum of a sublist
-of their weights, and the three veto totals of the manipulators add up to their total weight. -/
-private theorem split_counts {p : ℕ} (hp : p < 3) :
+/-- For a candidate `p`, the candidates `p`, `lowOpponent p` and `highOpponent p` are the three
+candidates, each once. -/
+private theorem opponents {p : ℕ} (hp : p < 3) :
+    lowOpponent p < 3 ∧ highOpponent p < 3 ∧ lowOpponent p ≠ p ∧ highOpponent p ≠ p ∧
+      lowOpponent p ≠ highOpponent p ∧
+      ∀ d < 3, d = p ∨ d = lowOpponent p ∨ d = highOpponent p := by
+  interval_cases p <;> decide
+
+/-- For linear manipulator ballots `T`, the weight vetoing `a` is the sum of a sublist of the
+manipulator weights, and the weights vetoing `p`, `a` and `b` add up to the total weight. -/
+private theorem split_counts {p a b : ℕ}
+    (hcover : ∀ d < 3, d = p ∨ d = a ∨ d = b) (hap : a ≠ p) (hbp : b ≠ p) (hab : a ≠ b) :
     ∀ (T : List (List ℕ)) (ws : List ℕ), T.length = ws.length →
       (∀ v ∈ T, v.Perm [0, 1, 2]) →
-      ∃ s : List ℕ, s.Sublist ws ∧ vetoCount (T.zip ws) ((p + 1) % 3) = s.sum ∧
-        vetoCount (T.zip ws) p + vetoCount (T.zip ws) ((p + 1) % 3) +
-          vetoCount (T.zip ws) ((p + 2) % 3) = ws.sum
+      ∃ s : List ℕ, s.Sublist ws ∧ vetoCount (T.zip ws) a = s.sum ∧
+        vetoCount (T.zip ws) p + vetoCount (T.zip ws) a + vetoCount (T.zip ws) b = ws.sum
   | [], [], _, _ => ⟨[], List.Sublist.slnil, by simp⟩
   | [], _ :: _, h, _ => by simp at h
   | _ :: _, [], h, _ => by simp at h
   | v :: T, w :: ws, h, hT => by
-    obtain ⟨s, hs, ha, htot⟩ :=
-      split_counts hp T ws (by simpa using h) fun u hu => hT u (List.mem_cons_of_mem _ hu)
+    obtain ⟨s, hs, ha, htot⟩ := split_counts hcover hap hbp hab T ws (by simpa using h)
+      fun u hu => hT u (List.mem_cons_of_mem _ hu)
     obtain ⟨d, hd, hv⟩ := exists_getLast?_of_perm (hT v (List.mem_cons_self ..))
-    by_cases hda : d = (p + 1) % 3
+    have hd' := hcover d hd
+    by_cases hda : d = a
     · refine ⟨w :: s, hs.cons_cons w, ?_, ?_⟩
       · simp only [List.zip_cons_cons, vetoCount_cons, hv, Option.some.injEq, List.sum_cons]
         split_ifs
@@ -130,42 +137,40 @@ private theorem split_counts {p : ℕ} (hp : p < 3) :
       · simp only [List.zip_cons_cons, vetoCount_cons, hv, Option.some.injEq, List.sum_cons]
         split_ifs <;> omega
 
-/-- Every sublist `s` of the manipulator weights is realized by linear ballots that veto the
-first opponent of `p` with the weights in `s`, the second opponent with the others, and never
-veto `p`. -/
-private theorem realize (p : ℕ) {s ws : List ℕ} (h : s.Sublist ws) :
+/-- Every sublist `s` of the manipulator weights is realized by linear ballots that veto `a`
+with the weights in `s`, veto `b` with the others, and never veto `p`. -/
+private theorem realize {p a b : ℕ} (ha : a < 3) (hb : b < 3) (hap : a ≠ p) (hbp : b ≠ p)
+    (hab : a ≠ b) {s ws : List ℕ} (h : s.Sublist ws) :
     ∃ T : List (List ℕ), T.length = ws.length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
       (∀ v ∈ T, v.getLast? ≠ some p) ∧
-      vetoCount (T.zip ws) p = 0 ∧ vetoCount (T.zip ws) ((p + 1) % 3) = s.sum ∧
-      vetoCount (T.zip ws) ((p + 2) % 3) + s.sum = ws.sum := by
+      vetoCount (T.zip ws) p = 0 ∧ vetoCount (T.zip ws) a = s.sum ∧
+      vetoCount (T.zip ws) b + s.sum = ws.sum := by
   induction h with
   | slnil => exact ⟨[], rfl, by simp, by simp, by simp⟩
-  | @cons l₁ l₂ a _ ih =>
+  | @cons l₁ l₂ x _ ih =>
     obtain ⟨T, hl, hT, hn, h0, h1, h2⟩ := ih
-    refine ⟨vetoBallot ((p + 2) % 3) :: T, by simp [hl], ?_, ?_, ?_⟩
+    refine ⟨vetoBallot b :: T, by simp [hl], ?_, ?_, ?_⟩
     · intro v hv
       rcases List.mem_cons.mp hv with rfl | hv
-      · exact vetoBallot_perm (Nat.mod_lt _ (by decide))
+      · exact vetoBallot_perm hb
       · exact hT v hv
     · intro v hv
       rcases List.mem_cons.mp hv with rfl | hv
-      · simp only [getLast?_vetoBallot, ne_eq, Option.some.injEq]
-        omega
+      · simpa using hbp
       · exact hn v hv
     · simp only [List.zip_cons_cons, vetoCount_cons, getLast?_vetoBallot, Option.some.injEq,
         List.sum_cons]
       split_ifs <;> omega
-  | @cons_cons l₁ l₂ a _ ih =>
+  | @cons_cons l₁ l₂ x _ ih =>
     obtain ⟨T, hl, hT, hn, h0, h1, h2⟩ := ih
-    refine ⟨vetoBallot ((p + 1) % 3) :: T, by simp [hl], ?_, ?_, ?_⟩
+    refine ⟨vetoBallot a :: T, by simp [hl], ?_, ?_, ?_⟩
     · intro v hv
       rcases List.mem_cons.mp hv with rfl | hv
-      · exact vetoBallot_perm (Nat.mod_lt _ (by decide))
+      · exact vetoBallot_perm ha
       · exact hT v hv
     · intro v hv
       rcases List.mem_cons.mp hv with rfl | hv
-      · simp only [getLast?_vetoBallot, ne_eq, Option.some.injEq]
-        omega
+      · simpa using hap
       · exact hn v hv
     · simp only [List.zip_cons_cons, vetoCount_cons, getLast?_vetoBallot, Option.some.injEq,
         List.sum_cons]
@@ -174,48 +179,68 @@ private theorem realize (p : ℕ) {s ws : List ℕ} (h : s.Sublist ws) :
 private theorem sum_le_of_sublist {s ws : List ℕ} (h : s.Sublist ws) : s.sum ≤ ws.sum :=
   h.sum_le_sum fun _ _ => Nat.zero_le _
 
-/-- **Honest totals.** The manipulators can make `p` the unique veto winner exactly when `p`
-is a candidate and some sublist `s` of their weights (the manipulators vetoing the opponent
-`(p + 1) % 3`; the others veto `(p + 2) % 3`) satisfies
-`vetoCount S p < vetoCount S ((p + 1) % 3) + s.sum` and
-`vetoCount S p < vetoCount S ((p + 2) % 3) + (ws.sum - s.sum)`.
-The ballots `S` are arbitrary; only their veto totals matter. -/
-theorem vetoManipulable_iff_sublist (S : List (List ℕ × ℕ)) (ws : List ℕ) (p : ℕ) :
-    VetoManipulable S ws p ↔ p < 3 ∧ ∃ s : List ℕ, s.Sublist ws ∧
-      vetoCount S p < vetoCount S ((p + 1) % 3) + s.sum ∧
-      vetoCount S p < vetoCount S ((p + 2) % 3) + (ws.sum - s.sum) := by
-  constructor
-  · rintro ⟨T, hl, hT, hp, hw⟩
-    obtain ⟨s, hs, ha, htot⟩ := split_counts hp T ws hl hT
-    have h1 := hw ((p + 1) % 3) (Nat.mod_lt _ (by decide)) (by omega)
-    have h2 := hw ((p + 2) % 3) (Nat.mod_lt _ (by decide)) (by omega)
-    simp only [vetoCount_append] at h1 h2
-    exact ⟨hp, s, hs, by omega, by omega⟩
-  · rintro ⟨hp, s, hs, h1, h2⟩
-    obtain ⟨T, hl, hT, -, h0, ha, hb⟩ := realize p hs
-    have hle := sum_le_of_sublist hs
-    refine ⟨T, hl, hT, hp, fun c hc hcp => ?_⟩
-    simp only [vetoCount_append]
-    have : c = (p + 1) % 3 ∨ c = (p + 2) % 3 := by omega
-    rcases this with rfl | rfl <;> omega
+/-- Linear manipulator ballots after which strictly less weight vetoes `p` than each other
+candidate give a weight split. -/
+private theorem split_of_ballots {S : List (List ℕ × ℕ)} {ws : List ℕ} {p : ℕ} (hp : p < 3)
+    {T : List (List ℕ)} (hl : T.length = ws.length) (hT : ∀ v ∈ T, v.Perm [0, 1, 2])
+    (hw : ∀ c < 3, c ≠ p → vetoCount (S ++ T.zip ws) p < vetoCount (S ++ T.zip ws) c) :
+    ∃ s : List ℕ, s.Sublist ws ∧ vetoCount S p < vetoCount S (lowOpponent p) + s.sum ∧
+      vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum) := by
+  obtain ⟨ha, hb, hap, hbp, hab, hcover⟩ := opponents hp
+  obtain ⟨s, hs, hsa, htot⟩ := split_counts hcover hap hbp hab T ws hl hT
+  have h1 := hw _ ha hap
+  have h2 := hw _ hb hbp
+  simp only [vetoCount_append] at h1 h2
+  exact ⟨s, hs, by omega, by omega⟩
 
-/-- **Normalization.** If the manipulators can make `p` the unique veto winner, they can do so
-with linear ballots none of which vetoes `p`. -/
-theorem vetoManipulable_iff_normalized (S : List (List ℕ × ℕ)) (ws : List ℕ) (p : ℕ) :
-    VetoManipulable S ws p ↔ ∃ T : List (List ℕ), T.length = ws.length ∧
-      (∀ v ∈ T, v.Perm [0, 1, 2]) ∧ (∀ v ∈ T, v.getLast? ≠ some p) ∧
-      UniqueVetoWinner (S ++ T.zip ws) p := by
-  constructor
-  · intro h
-    obtain ⟨hp, s, hs, h1, h2⟩ := (vetoManipulable_iff_sublist S ws p).mp h
-    obtain ⟨T, hl, hT, hn, h0, ha, hb⟩ := realize p hs
-    have hle := sum_le_of_sublist hs
-    refine ⟨T, hl, hT, hn, hp, fun c hc hcp => ?_⟩
-    simp only [vetoCount_append]
-    have : c = (p + 1) % 3 ∨ c = (p + 2) % 3 := by omega
-    rcases this with rfl | rfl <;> omega
-  · rintro ⟨T, hl, hT, -, hw⟩
-    exact ⟨T, hl, hT, hw⟩
+/-- A weight split gives linear manipulator ballots, none of which vetoes `p`, after which
+strictly less weight vetoes `p` than each other candidate. -/
+private theorem ballots_of_split {S : List (List ℕ × ℕ)} {ws : List ℕ} {p : ℕ} (hp : p < 3)
+    {s : List ℕ} (hs : s.Sublist ws) (h1 : vetoCount S p < vetoCount S (lowOpponent p) + s.sum)
+    (h2 : vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum)) :
+    ∃ T : List (List ℕ), T.length = ws.length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
+      (∀ v ∈ T, v.getLast? ≠ some p) ∧
+      ∀ c < 3, c ≠ p → vetoCount (S ++ T.zip ws) p < vetoCount (S ++ T.zip ws) c := by
+  obtain ⟨ha, hb, hap, hbp, hab, hcover⟩ := opponents hp
+  obtain ⟨T, hl, hT, hn, h0, hsa, hsb⟩ := realize ha hb hap hbp hab hs
+  have hle := sum_le_of_sublist hs
+  refine ⟨T, hl, hT, hn, fun c hc hcp => ?_⟩
+  simp only [vetoCount_append]
+  rcases hcover c hc with rfl | rfl | rfl
+  · exact absurd rfl hcp
+  · omega
+  · omega
+
+/-- **Normalized ballots and the weight split.** For a candidate `p < 3`, the manipulators with
+weights `ws` can cast linear ballots, none of which vetoes `p`, after which strictly less weight
+vetoes `p` than each other candidate exactly when some sublist `s` of `ws` satisfies
+`vetoCount S p < vetoCount S (lowOpponent p) + s.sum` and
+`vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum)`. The ballots `S` are
+arbitrary; only their veto counts matter. -/
+theorem exists_normalized_ballots_iff_sublist (S : List (List ℕ × ℕ)) (ws : List ℕ) {p : ℕ}
+    (hp : p < 3) :
+    (∃ T : List (List ℕ), T.length = ws.length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
+        (∀ v ∈ T, v.getLast? ≠ some p) ∧
+        ∀ c < 3, c ≠ p → vetoCount (S ++ T.zip ws) p < vetoCount (S ++ T.zip ws) c) ↔
+      ∃ s : List ℕ, s.Sublist ws ∧ vetoCount S p < vetoCount S (lowOpponent p) + s.sum ∧
+        vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum) :=
+  ⟨fun ⟨_, hl, hT, _, hw⟩ => split_of_ballots hp hl hT hw,
+    fun ⟨_, hs, h1, h2⟩ => ballots_of_split hp hs h1 h2⟩
+
+/-- **Ballots and the weight split.** For a candidate `p < 3`, the manipulators with weights
+`ws` can cast linear ballots after which strictly less weight vetoes `p` than each other
+candidate exactly when some sublist `s` of `ws` satisfies
+`vetoCount S p < vetoCount S (lowOpponent p) + s.sum` and
+`vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum)`. -/
+theorem exists_ballots_iff_sublist (S : List (List ℕ × ℕ)) (ws : List ℕ) {p : ℕ}
+    (hp : p < 3) :
+    (∃ T : List (List ℕ), T.length = ws.length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
+        ∀ c < 3, c ≠ p → vetoCount (S ++ T.zip ws) p < vetoCount (S ++ T.zip ws) c) ↔
+      ∃ s : List ℕ, s.Sublist ws ∧ vetoCount S p < vetoCount S (lowOpponent p) + s.sum ∧
+        vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum) :=
+  ⟨fun ⟨_, hl, hT, hw⟩ => split_of_ballots hp hl hT hw, fun ⟨_, hs, h1, h2⟩ =>
+    let ⟨T, hl, hT, _, hw⟩ := ballots_of_split hp hs h1 h2
+    ⟨T, hl, hT, hw⟩⟩
 
 /-- The reduction from PARTITION: the target is candidate `0`; every PARTITION entry `k`
 becomes a manipulator of weight `2 * k`; the nonmanipulators are one ballot vetoing `0` with
@@ -231,43 +256,42 @@ theorem partitionToVeto_wellFormed (ks : List ℕ) :
   simp only [partitionToVeto, List.mem_cons, List.not_mem_nil, or_false]
   rintro b (rfl | rfl | rfl) <;> dsimp only <;> decide
 
-/-- With manipulator weights `2 * k` and honest veto totals `n` against the target and `e₁`,
-`e₂` against the opponents, the manipulation inequalities reduce to inequalities on a sublist
-of `ks`. -/
-private theorem doubled_iff (ks : List ℕ) (n e₁ e₂ : ℕ) :
-    (∃ s : List ℕ, s.Sublist (ks.map (2 * ·)) ∧ n < e₁ + s.sum ∧
-      n < e₂ + ((ks.map (2 * ·)).sum - s.sum)) ↔
-    ∃ r : List ℕ, r.Sublist ks ∧ n < e₁ + 2 * r.sum ∧ n < e₂ + (2 * ks.sum - 2 * r.sum) := by
+/-- The manipulator weights of `partitionToVeto ks` are the doubled PARTITION entries. -/
+@[simp] theorem partitionToVeto_weights (ks : List ℕ) :
+    (partitionToVeto ks).2.1 = ks.map (2 * ·) := rfl
+
+/-- The target of `partitionToVeto ks` is candidate `0`. -/
+@[simp] theorem partitionToVeto_target (ks : List ℕ) : (partitionToVeto ks).2.2 = 0 := rfl
+
+@[simp] theorem vetoCount_partitionToVeto_zero (ks : List ℕ) :
+    vetoCount (partitionToVeto ks).1 0 = ks.sum := by
+  simp [partitionToVeto]
+
+@[simp] theorem vetoCount_partitionToVeto_one (ks : List ℕ) :
+    vetoCount (partitionToVeto ks).1 1 = 1 := by
+  simp [partitionToVeto]
+
+@[simp] theorem vetoCount_partitionToVeto_two (ks : List ℕ) :
+    vetoCount (partitionToVeto ks).1 2 = 1 := by
+  simp [partitionToVeto]
+
+/-- **The PARTITION gadget.** For manipulator weights `2 * k` and honest veto counts `ks.sum`
+against the target and `1` against each other candidate, the weight-split condition holds
+exactly when `ks` has a partition. Repeated and zero entries of `ks` are distinct
+manipulators. -/
+theorem partitionToVeto_sublist_iff (ks : List ℕ) :
+    (∃ s : List ℕ, s.Sublist (ks.map (2 * ·)) ∧ ks.sum < 1 + s.sum ∧
+        ks.sum < 1 + ((ks.map (2 * ·)).sum - s.sum)) ↔ PartitionFeasible ks := by
   have hsum (l : List ℕ) : (l.map (2 * ·)).sum = 2 * l.sum := by
     simpa using List.sum_map_mul_left l id 2
   constructor
   · rintro ⟨s, hs, h1, h2⟩
     obtain ⟨r, hr, rfl⟩ := List.sublist_map_iff.mp hs
     rw [hsum, hsum] at *
-    exact ⟨r, hr, h1, h2⟩
-  · rintro ⟨r, hr, h1, h2⟩
-    exact ⟨r.map (2 * ·), hr.map _, by rwa [hsum], by rwa [hsum, hsum]⟩
-
-/-- **Soundness and completeness of the reduction.** `ks` is a PARTITION yes-instance exactly
-when, in `partitionToVeto ks`, the manipulators can make candidate `0` the unique veto
-winner. Repeated and zero entries of `ks` are distinct manipulators. -/
-theorem partitionToVeto_iff (ks : List ℕ) :
-    VetoManipulable (partitionToVeto ks).1 (partitionToVeto ks).2.1 (partitionToVeto ks).2.2 ↔
-      PartitionFeasible ks := by
-  have h0 : vetoCount (partitionToVeto ks).1 0 = ks.sum := by simp [partitionToVeto]
-  have h1 : vetoCount (partitionToVeto ks).1 1 = 1 := by simp [partitionToVeto]
-  have h2 : vetoCount (partitionToVeto ks).1 2 = 1 := by simp [partitionToVeto]
-  rw [vetoManipulable_iff_sublist]
-  change (0 < 3 ∧ ∃ s : List ℕ, s.Sublist (ks.map (2 * ·)) ∧
-      vetoCount (partitionToVeto ks).1 0 < vetoCount (partitionToVeto ks).1 1 + s.sum ∧
-      vetoCount (partitionToVeto ks).1 0 <
-        vetoCount (partitionToVeto ks).1 2 + ((ks.map (2 * ·)).sum - s.sum)) ↔ _
-  rw [h0, h1, h2, doubled_iff, and_iff_right (by decide)]
-  constructor
-  · rintro ⟨r, hr, h1, h2⟩
     have := sum_le_of_sublist hr
     exact ⟨r, hr, by omega⟩
   · rintro ⟨r, hr, h⟩
-    exact ⟨r, hr, by omega, by omega⟩
+    have := sum_le_of_sublist hr
+    exact ⟨r.map (2 * ·), hr.map _, by rw [hsum]; omega, by rw [hsum, hsum]; omega⟩
 
 end Cslib.GameTheory.VetoPartition
