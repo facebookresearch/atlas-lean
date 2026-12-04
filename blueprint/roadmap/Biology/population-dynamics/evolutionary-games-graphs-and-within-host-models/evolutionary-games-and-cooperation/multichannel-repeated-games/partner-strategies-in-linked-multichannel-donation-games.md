@@ -13,7 +13,7 @@ For $m = 2$, a self-cooperative $\mathbf p \in \mathcal R_L$ has $p^1_{CC} = p^2
 
 $$\frac{b_1 p^1_{DC} + b_2 p^2_{DC}}{b_1 + b_2} \le 1 - \frac{c_1}{b_1+b_2}, \quad \frac{b_1 p^1_{CD} + b_2 p^2_{CD}}{b_1+b_2} \le 1 - \frac{c_2}{b_1+b_2}, \quad \frac{b_1 p^1_{DD} + b_2 p^2_{DD}}{b_1+b_2} \le 1 - \frac{c_1+c_2}{b_1+b_2} .$$
 
-The unlinked conditions bind game by game, the linked conditions only on a benefit-weighted average, so a linked player may be more forgiving in one game by being less forgiving in another, and, for $m \ge 2$, the set of cooperation-sustaining strategies is strictly larger.
+The unlinked conditions bind game by game, the linked conditions only on a benefit-weighted average, so, for $m \ge 2$, a linked player may be more forgiving in one game by being less forgiving in another, and the set of cooperation-sustaining strategies is strictly larger.
 
 ## Remarks
 
