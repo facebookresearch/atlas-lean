@@ -72,46 +72,4 @@ theorem fareyRank_five_half : fareyRank 5 (1 / 2) = 4 := by
   decide +kernel
 
 
-/-- **Corollary 6**: for positive `c`, `k`, `p`, with
-`L = lcm(1, …, c)`, `k' = k + p L` and
-`A(c) = c ∑_{j ≤ c} φ(j)/j - Φ(c)`:
-`I_{ck'}(1/k') = I_{ck}(1/k) + (k' - k) A(c)`,
-`I_{ck'}(1/k') - I_{ck}(1/k) = I_{c(k'-k)}(1/(k'-k))`, and
-`I_{c(k'-k)}(1/(k'-k)) / (k' - k) = A(c)`
-(`k' - k` written `p * L`).
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 6. -/
-theorem_wanted fareyRank_inv_add_lcm (c k p : ℕ)
-    (hc : 0 < c) (hk : 0 < k) (hp : 0 < p) :
-    let L := (Finset.Icc 1 c).lcm id
-    let A : ℚ := (c : ℚ) * ∑ j ∈ Finset.Icc 1 c, (Nat.totient j : ℚ) / j -
-      ∑ j ∈ Finset.Icc 1 c, (Nat.totient j : ℚ)
-    (fareyRank (c * (k + p * L)) (1 / ((k + p * L : ℕ) : ℚ)) : ℚ) =
-        fareyRank (c * k) (1 / (k : ℚ)) + ((p * L : ℕ) : ℚ) * A ∧
-      (fareyRank (c * (k + p * L)) (1 / ((k + p * L : ℕ) : ℚ)) : ℚ) -
-          fareyRank (c * k) (1 / (k : ℚ)) =
-        fareyRank (c * (p * L)) (1 / ((p * L : ℕ) : ℚ)) ∧
-      (fareyRank (c * (p * L)) (1 / ((p * L : ℕ) : ℚ)) : ℚ) /
-          ((p * L : ℕ) : ℚ) = A
-
-
-/-- **Corollary 8**, first part: for odd `k` with
-`n ≥ k > 2`, with `q = ⌊2n/k⌋`,
-`I_n(2/k) = n ∑_{j ≤ q} φ(j)/j - (k/2) Φ(q)
-  - ∑_{j ≤ q} ∑_{d ∣ j} μ(d) {n/d}`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 8. -/
-theorem_wanted fareyRank_two_div_formula (k n : ℕ)
-    (hk : Odd k) (hk2 : 2 < k) (hkn : k ≤ n) :
-    (fareyRank n (2 / (k : ℚ)) : ℚ) =
-      (n : ℚ) * ∑ j ∈ Finset.Icc 1 (2 * n / k), (Nat.totient j : ℚ) / j -
-        (k : ℚ) / 2 * ∑ j ∈ Finset.Icc 1 (2 * n / k), (Nat.totient j : ℚ) -
-        ∑ j ∈ Finset.Icc 1 (2 * n / k), ∑ d ∈ j.divisors,
-          (ArithmeticFunction.moebius d : ℚ) * (((n % d : ℕ) : ℚ) / d)
-
-
 end MathlibExt.NumberTheory.FareyNumeratorWanted

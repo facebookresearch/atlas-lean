@@ -33,7 +33,7 @@ noncomputable def firstOrderLowPass (x : ℝ) : ℂ :=
   1 / (1 + (x : ℂ) * Complex.I)
 
 /-- At real dimensionless frequency $x=\omega\tau$, the complementary high-pass response is
-$H_H(x)=1-H_L(x)=ix/(1+ix)$, where $H_L(x)=1/(1+ix)$. -/
+$H_H(x)=1-H_L(x)$, where $H_L(x)=1/(1+ix)$. -/
 noncomputable def firstOrderHighPass (x : ℝ) : ℂ := 1 - firstOrderLowPass x
 
 private theorem firstOrderDenominator_ne_zero (x : ℝ) :
@@ -69,7 +69,7 @@ theorem firstOrderHighPass_sq_norm (x : ℝ) :
   simp [Complex.normSq_apply, Complex.mul_re, Complex.mul_im, pow_two]
 
 /-- For the normalized pair $H_L(x)=1/(1+ix)$ and $H_H(x)=ix/(1+ix)$, with real normalized
-frequency $x=\omega\tau$, the squared gains sum to one. Each squared gain is in $[0,1]$. -/
+frequency $x=\omega\tau$, the squared gains sum to one. -/
 theorem firstOrderFilters_sq_norm_sum (x : ℝ) :
     ‖firstOrderLowPass x‖ ^ 2 + ‖firstOrderHighPass x‖ ^ 2 = 1 := by
   rw [firstOrderLowPass_sq_norm, firstOrderHighPass_sq_norm, ← add_div]

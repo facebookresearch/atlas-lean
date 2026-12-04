@@ -3,6 +3,7 @@
 Cumulative distribution functions and their continuity points, quantile functions and inverse transform sampling, medians, and joint laws.
 
 - [Atoms of a distribution function](cumulative-distribution-function/README.md)
+- [Distributional transform](distributional-transform/README.md)
 - [Equipercentile linking](equipercentile-linking/README.md)
 - [Median of a distribution](median-of-a-distribution/README.md)
 - [Quantile function and inverse transform sampling](quantile-function-and-inverse-transform-sampling/README.md)

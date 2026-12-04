@@ -6,6 +6,7 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 - [Performance difference lemma](performance-difference-lemma/README.md)
 - [Policy gradients](policy-gradients/README.md)
 - [Simulation lemma](simulation-lemma/README.md)
+- [Stochastic approximation and temporal-difference learning](stochastic-approximation-and-temporal-difference/README.md)
 - [Greedy policies of approximate values](greedy-policies-of-approximate-values/README.md)
 - [Approximate policy iteration](approximate-policy-iteration/README.md)
 - [Generative models](generative-models/README.md)

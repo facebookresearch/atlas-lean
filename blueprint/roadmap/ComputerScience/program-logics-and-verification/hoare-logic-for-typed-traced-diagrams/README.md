@@ -11,3 +11,9 @@ IMP programs and their Hoare derivations compile into these typed traced diagram
 
 - [Compiling IMP programs and Hoare derivations into traced diagrams](compiling-imp-programs-and-hoare-derivations-int/README.md)
 - [IMP Hoare logic through categorical verification](imp-hoare-logic-through-categorical-verification/README.md)
+- [Liberal Pre command Rel](liberal-pre-command-rel.md)
+- [Derivable iff subset liberal Pre](derivable-iff-subset-liberal-pre.md)
+- [Guarded liberal while transformer](while-step.md)
+- [Categorical feedback gives the guarded while step](feedback-step-loop-body.md)
+- [Safe Invariant loop Body](safe-invariant-loop-body.md)
+- [While liberal preconditions are greatest fixed points](wlp-while-eq-gfp.md)

@@ -13,6 +13,7 @@
 - [Lower threshold of random 3-SAT](lower-threshold.md)
 - [Random 3-SAT threshold conjecture](has-constant-threshold.md)
 - [Clauses as variable sets with polarity patterns](clause-equiv.md)
+- [Random 3-SAT probability in the signed-support representation](sat-prob-eq-card-ratio-signs.md)
 - [CNF clause of a random 3-SAT clause](to-cnfclause.md)
 - [Extension of an assignment by false](extend-assign.md)
 - [Satisfying a clause through a restricted assignment](clause-sat-restrict-iff.md)

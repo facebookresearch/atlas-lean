@@ -24,3 +24,5 @@ Evolutionary game theory of cooperation: direct and indirect reciprocity, memory
 - [Gossip dynamics of social balance](gossip-dynamics-of-social-balance/README.md)
 - [Partner and competitive strategies in repeated games](partner-and-competitive-strategies-in-repeated-games/README.md)
 - [Phenotypic heterogeneity competition games](phenotypic-heterogeneity-competition-games/README.md)
+- [Public-goods diffusion equilibrium on a weighted graph](stationary-state.md)
+- [Public-goods diffusion on a weighted graph: stationary state and retention fractions](stationary-state-spec.md)

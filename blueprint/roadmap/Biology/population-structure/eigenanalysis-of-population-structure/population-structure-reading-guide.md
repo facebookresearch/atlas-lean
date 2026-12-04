@@ -47,7 +47,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2008
 
-- [Efficient Control of Population Structure in Model Organism Association Mapping](<https://doi.org/10.1534/genetics.107.080101>). *Genetics*. Cited on the roadmap: [EMMA spectral reduction of ML and REML to one variable](../../statistical-genetics/emma-efficient-mixed-model-association/emma-spectral-reduction-of-ml-and-reml.md).
+- [Efficient Control of Population Structure in Model Organism Association Mapping](<https://doi.org/10.1534/genetics.107.080101>). *Genetics*. Cited on the roadmap: [EMMA spectral reduction of ML and REML to one variable](../../statistical-genetics/mixed-models-and-correction-for-confounding/emma-efficient-mixed-model-association/emma-spectral-reduction-of-ml-and-reml.md).
 - [Multilocus models in the infinite island model of population structure](<https://doi.org/10.1016/j.tpb.2008.03.002>). *Theoretical Population Biology*.
 - [Estimation of Pairwise Identity by Descent From Dense Genetic Marker Data in a Population Sample of Haplotypes](<https://doi.org/10.1534/genetics.107.084624>). *Genetics*.
 - [Population differentiation and migration: Coalescence times in a two-sex island model for autosomal and X-linked loci](<https://doi.org/10.1016/j.tpb.2008.08.003>). *Theoretical Population Biology*.
@@ -84,7 +84,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 ### 2013
 
 - [Ancestry Inference in Complex Admixtures via Variable-length Markov Chain Linkage Models](<https://doi.org/10.1089/cmb.2012.0088>). *Journal of Computational Biology*.
-- [Efficient Moment-Based Inference of Admixture Parameters and Sources of Gene Flow](<https://doi.org/10.1093/molbev/mst099>). *Molecular Biology and Evolution*. Cited on the roadmap: [$f_2$ distances to a two-way mixture on a scaffold tree](../fitting-admixture-graphs-by-least-squares/two-way-mixture-fitting-on-a-scaffold-tree/f2-distances-to-a-two-way-mixture-on-a-scaffold-tree.md).
+- [Efficient Moment-Based Inference of Admixture Parameters and Sources of Gene Flow](<https://doi.org/10.1093/molbev/mst099>). *Molecular Biology and Evolution*. Cited on the roadmap: [$f_2$ distances to a two-way mixture on a scaffold tree](../admixture-graph-models/fitting-admixture-graphs-by-least-squares/two-way-mixture-fitting-on-a-scaffold-tree/f2-distances-to-a-two-way-mixture-on-a-scaffold-tree.md).
 - [Efficient inference of local ancestry](<https://doi.org/10.1093/bioinformatics/btt488>). *Bioinformatics*.
 - [HapFABIA: Identification of very short segments of identity by descent characterized by rare variants in large sequencing data](<https://doi.org/10.1093/nar/gkt1013>). *Nucleic Acids Research*.
 - [Quantifying Population Genetic Differentiation from Next-Generation Sequencing Data](<https://doi.org/10.1534/genetics.113.154740>). *Genetics*.
@@ -106,13 +106,13 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Demographic inference using genetic data from a single individual: Separating population size variation from population structure](<https://doi.org/10.1016/j.tpb.2015.06.003>). *Theoretical Population Biology*.
 - [TESS3: fast inference of spatial population structure and genome scans for selection](<https://doi.org/10.1111/1755-0998.12471>). *Molecular Ecology Resources*.
 - [Eigenanalysis of SNP data with an identity by descent interpretation](<https://doi.org/10.1016/j.tpb.2015.09.004>). *Theoretical Population Biology*.
-- [Visualizing spatial population structure with estimated effective migration surfaces](<https://doi.org/10.1038/ng.3464>). *Nature Genetics*. Cited on the roadmap: [EEMS Wishart likelihood for genetic dissimilarities](../coalescence-times-f-statistics-and-pca/estimated-effective-migration-surfaces/eems-wishart-likelihood-for-genetic-dissimilarities.md).
+- [Visualizing spatial population structure with estimated effective migration surfaces](<https://doi.org/10.1038/ng.3464>). *Nature Genetics*. Cited on the roadmap: [EEMS Wishart likelihood for genetic dissimilarities](../f-statistics/coalescence-times-f-statistics-and-pca/estimated-effective-migration-surfaces/eems-wishart-likelihood-for-genetic-dissimilarities.md).
 
 ### 2016
 
 - [A Spatial Framework for Understanding Population Structure and Admixture](<https://doi.org/10.1371/journal.pgen.1005703>). *PLoS Genetics*.
 - [Length Distribution of Ancestral Tracks under a General Admixture Model and Its Applications in Population History Inference](<https://doi.org/10.1038/srep20048>). *Scientific Reports*.
-- [Admixture, Population Structure, and F -Statistics](<https://doi.org/10.1534/genetics.115.183913>). *Genetics*. Cited on the roadmap: [Donor-edge ancestry under repeated pulses and its constant-rate limit](../admixture-graphs/continuous-gene-flow-as-limits-of-pulse-graphs.md).
+- [Admixture, Population Structure, and F -Statistics](<https://doi.org/10.1534/genetics.115.183913>). *Genetics*. Cited on the roadmap: [Donor-edge ancestry under repeated pulses and its constant-rate limit](../admixture-graph-models/admixture-graphs/continuous-gene-flow-as-limits-of-pulse-graphs.md).
 - [Inference and Analysis of Population Structure Using Genetic Data and Network Theory](<https://doi.org/10.1534/genetics.115.182626>). *Genetics*.
 - [Directional genetic differentiation and relative migration](<https://doi.org/10.1002/ece3.2096>). *Ecology and Evolution*.
 
@@ -133,7 +133,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Measuring Genetic Differentiation from Pool-seq Data](<https://doi.org/10.1534/genetics.118.300900>). *Genetics*.
 - [Inferring Population Structure and Admixture Proportions in Low-Depth NGS Data](<https://doi.org/10.1534/genetics.118.301336>). *Genetics*.
 - [Estimating the Timing of Multiple Admixture Pulses During Local Ancestry Inference](<https://doi.org/10.1534/genetics.118.301411>). *Genetics*.
-- [General theory for stochastic admixture graphs and F-statistics](<https://doi.org/10.1016/j.tpb.2018.12.002>). *Theoretical Population Biology*. Cited on the roadmap: [Single-root stochastic admixture graphs realize the drift model](../admixture-graphs/admixture-graphs-as-graphical-models-soraggi-wiu.md).
+- [General theory for stochastic admixture graphs and F-statistics](<https://doi.org/10.1016/j.tpb.2018.12.002>). *Theoretical Population Biology*. Cited on the roadmap: [Single-root stochastic admixture graphs realize the drift model](../admixture-graph-models/admixture-graphs/admixture-graphs-as-graphical-models-soraggi-wiu.md).
 
 ### 2019
 

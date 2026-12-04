@@ -30,11 +30,14 @@ identity give the squared length of each bisector in terms of the three sides.
 
 * K. S. Kedlaya, *Geometry Unbound*, January 2006, §7.9, Problem 2, p. 64, asks for the
   Steiner–Lehmus theorem by Stewart's formula.
+* J. Steiner, *Elementare Lösung einer Aufgabe über das ebene und sphärische Dreieck*,
+  Journal für die reine und angewandte Mathematik 28 (1844), 375–379, Aufgabe I and its first
+  solution, pp. 375–376, https://doi.org/10.1515/crll.1844.28.375.
 -/
 
 open EuclideanGeometry
 
-namespace Affine.Triangle
+namespace MathlibExt.Geometry.Euclidean
 
 variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [MetricSpace P] [NormedAddTorsor V P]
@@ -123,7 +126,10 @@ private theorem bisectorSq_lt {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
 intersection of the internal bisector at vertex `1` with the opposite side, and let `E` be
 the corresponding intersection for vertex `2`. The two bisector lengths are equal if and only
 if the opposite side lengths are equal. The interior intersections are expressed by strict
-betweenness and the angle equalities specify the two internal bisectors. -/
+betweenness and the angle equalities specify the two internal bisectors.
+
+Steiner (1844), Aufgabe I, gives an elementary proof that equal bisector lengths force equal
+opposite side lengths. -/
 public theorem steiner_lehmus (t : Affine.Triangle ℝ P) (D E : P)
     (hD : Sbtw ℝ (t.points 0) D (t.points 2))
     (hDa : ∠ (t.points 0) (t.points 1) D = ∠ D (t.points 1) (t.points 2))
@@ -170,4 +176,4 @@ public theorem steiner_lehmus (t : Affine.Triangle ℝ P) (D E : P)
   · intro h
     rw [h]
 
-end Affine.Triangle
+end MathlibExt.Geometry.Euclidean
