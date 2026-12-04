@@ -9,3 +9,7 @@
 - [The Riesz projection has bounded operator-domain range and commutes with A](riesz-projection-domain-and-commutation.md)
 - [The Riesz projection separates the operator spectra](riesz-spectral-decomposition.md)
 - [The Riesz spectral projection on a resolvent circle](riesz-spectral-projection.md)
+
+## Further statements
+
+- [Riesz projections for disjoint closed disks have zero products](disjoint-riesz-circle-products.md)
