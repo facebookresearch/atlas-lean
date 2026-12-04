@@ -240,7 +240,8 @@ theorem isNeumannWeakSolution_const (hΩ : volume D.Ω ≠ ⊤) (hh : ∀ s, D.h
     fun x => by simp [Data.sourceVel, Data.sourcePhase, hbv, hfv, hbφ, hfφ]
   exact ⟨hF.1, by simpa using hF.2⟩
 
-/-- `witnessData` satisfies the hypotheses of the constant-state witnesses. -/
+/-- With `witnessData`, the constant state `φ ≡ 1`, `μ ≡ 0`, `σ ≡ 1`, `v ≡ 0` with zero pressure
+is a weak solution for the Dirichlet, Robin and Neumann closures. -/
 theorem witnessData_constant_state :
     witnessData.IsDirichletWeakSolution (fun _ _ => 1) (fun _ _ => 0) (fun _ _ => 1)
       (fun _ _ => 0) (fun _ _ _ => 0) ∧
