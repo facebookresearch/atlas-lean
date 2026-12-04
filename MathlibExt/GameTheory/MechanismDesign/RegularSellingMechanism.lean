@@ -32,9 +32,10 @@ namespace MathlibExt.GameTheory.MechanismDesign
 /-- A feasible, Borel-measurable, truthful and individually rational direct selling mechanism
 for one buyer. `value` values the feasible expected allocation, before subtracting payment.
 
-Measurability of both rules is part of the model: it makes the expected payment defined. A
-supremum over these mechanisms is therefore a supremum over measurable IC and IR rules; this
-file does not prove that dropping measurability leaves the supremum unchanged. -/
+Both rules must be measurable for the given measurable spaces (Borel in the real-valued models
+built on this structure), so that the payment can be integrated. A supremum over these
+mechanisms is a supremum over measurable IC and IR rules; this file does not prove that
+dropping measurability leaves the supremum unchanged. -/
 structure RegularSellingMechanism {V A : Type*} [MeasurableSpace V] [MeasurableSpace A]
     (value : V → A → ℝ) where
   /-- Expected allocation as a function of the report. -/
@@ -84,16 +85,17 @@ noncomputable def positiveRevenue (M : RegularSellingMechanism value) (μ : Meas
   ∫⁻ x, ENNReal.ofReal (M.payment x) ∂μ
 
 /-- The expected signed payment, given by the difference of its two nonnegative integrals.
-When both integrals are infinite (possible only for an infinite measure), the `EReal`
-difference `⊤ - ⊤` is `⊥`, which is a convention rather than an expectation. For a finite
-measure and a zero-value type the negative part is finite (`negativeRevenue_ne_top`), so this
-is the actual expectation, finite or `⊤`. -/
+It is the actual expectation, finite or infinite, whenever one of the two integrals is finite.
+When both are infinite, the `EReal` difference `⊤ - ⊤` is `⊥`, a convention rather than an
+expectation. For a finite measure and a type that values every outcome at zero, the negative
+part is finite (`negativeRevenue_ne_top`). -/
 noncomputable def expectedRevenue (M : RegularSellingMechanism value) (μ : Measure V) : EReal :=
   (M.positiveRevenue μ : EReal) -
     ((∫⁻ x, ENNReal.ofReal (-M.payment x) ∂μ : ℝ≥0∞) : EReal)
 
-/-- The supremum of positive-part revenues. At a zero type this agrees with the supremum of
-actual signed expected revenues, since normalizing the zero payment dominates each mechanism. -/
+/-- The supremum of positive-part revenues. Under the hypotheses of `coe_optimalRevenue`
+(nonnegative values, a feasible allocation and a type that values every allocation at zero), it
+agrees with the supremum of signed expected revenues. -/
 noncomputable def optimalRevenue (value : V → A → ℝ) (μ : Measure V) : ℝ≥0∞ :=
   ⨆ M : RegularSellingMechanism value, M.positiveRevenue μ
 
