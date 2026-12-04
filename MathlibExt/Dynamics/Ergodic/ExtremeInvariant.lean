@@ -6,6 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Mathlib/Analysis/Convex/KreinMilman.lean` (Mathlib):
+Copyright (c) 2022 Yaël Dillies. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Yaël Dillies
+
+`Mathlib/Dynamics/Ergodic/Extreme.lean` (Mathlib):
+Copyright (c) 2025 Yury Kudryashov. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Yury Kudryashov
+-/
+
 module
 
 public import Mathlib.Analysis.Convex.Extreme
@@ -25,20 +39,24 @@ import Mathlib.Probability.ConditionalProbability
 For a family of maps `Φ t : X → X` (`t : τ`), such as the time-`t` maps of a semiflow, the
 invariant Borel probability measures form a convex set (with `ℝ≥0∞` coefficients), whose extreme
 points are the ergodic measures in the sense used by J. Hofbauer and S. J. Schreiber (J. Math.
-Biol. 85 (2022) 54, Section 2.2). For a single map, pinned Mathlib proves that these are exactly
-the measures that are `Ergodic` (`Ergodic.iff_mem_extremePoints`).
+Biol. 85 (2022) 54, Section 2.2). For a single map, Mathlib proves that these are exactly the
+measures that are `Ergodic` (`Ergodic.iff_mem_extremePoints`).
 
 This file proves the facts about these extreme points that are needed to pass from an invariant
 measure to an ergodic one without the ergodic decomposition:
 
 * an extreme invariant measure gives every strictly invariant measurable set measure `0` or `1`;
-* the **Bauer maximum principle**: on a nonempty set of probability measures that is compact for
-  the topology of weak convergence, the integral of a bounded continuous function attains its
-  maximum at an extreme point of the set;
-* the invariant probability measures carried by a compact set `A` form such a compact set when
-  every `Φ t` is continuous, and they form an extreme subset (a face) of all invariant probability
+* the **Bauer maximum principle**: on a topological space with `HasOuterApproxClosed` (for
+  example a pseudo-metrizable space) and its Borel σ-algebra, on a nonempty set of probability
+  measures that is compact for the topology of weak convergence, the integral of a bounded
+  continuous function attains its maximum at an extreme point of the set (without
+  `HasOuterApproxClosed` this fails: on the Sierpiński space the weak topology is indiscrete, so
+  the open segment between the two Dirac masses is compact and has no extreme points);
+* on a Hausdorff space with its Borel σ-algebra, the probability measures carried by a compact set
+  `A` form a compact set; with `HasOuterApproxClosed` as well and every `Φ t` continuous, so do
+  the invariant ones, which form an extreme subset (a face) of all invariant probability
   measures; so a bounded continuous function attains its maximum over the invariant probability
-  measures carried by `A` at an extreme invariant measure.
+  measures carried by `A` at an extreme invariant measure carried by `A`.
 
 ## Main definitions
 
@@ -48,12 +66,14 @@ measure to an ergodic one without the ergodic decomposition:
 ## Main results
 
 * `IsExtremeInvariant.measure_eq_zero_or_one`: strictly invariant sets have measure `0` or `1`.
-* `exists_mem_extremePoints_forall_integral_le`: the Bauer maximum principle.
-* `isCompact_setOf_measure_eq_one`, `isCompact_setOf_invariant_measure_eq_one`: compactness of
-  the (invariant) probability measures carried by a compact set.
-* `exists_isExtremeInvariant_forall_integral_le`: an extreme invariant measure carried by a
-  compact set `A` maximizes a bounded continuous integral over the invariant probability measures
-  carried by `A`.
+* `exists_mem_extremePoints_forall_integral_le`: the Bauer maximum principle, on a space with
+  `HasOuterApproxClosed` and its Borel σ-algebra.
+* `isCompact_setOf_measure_eq_one`, `isCompact_setOf_invariant_measure_eq_one`: on a Hausdorff
+  space with its Borel σ-algebra (and `HasOuterApproxClosed` and continuous `Φ t` for the second),
+  compactness of the (invariant) probability measures carried by a compact set.
+* `exists_isExtremeInvariant_forall_integral_le`: under the hypotheses of the second, some extreme
+  invariant measure carried by a compact set `A` maximizes a bounded continuous integral over the
+  invariant probability measures carried by `A`, if one of them exists.
 
 ## References
 
@@ -111,11 +131,12 @@ section Bauer
 
 variable [TopologicalSpace X] [HasOuterApproxClosed X] [BorelSpace X]
 
-/-- **Bauer maximum principle for probability measures.** Let `s` be a nonempty set of Borel
-probability measures on `X` that is compact for the topology of weak convergence (as a subset of
-`ProbabilityMeasure X`). Then for every bounded continuous `h : X → ℝ` there is an extreme point
-`μ` of `s` (for convex combinations with `ℝ≥0∞` coefficients) with `∫ h dν ≤ ∫ h dμ` for all
-`ν ∈ s`.
+/-- **Bauer maximum principle for probability measures.** Let `X` be a topological space with
+`HasOuterApproxClosed` (for example a pseudo-metrizable space) and its Borel σ-algebra, and let `s`
+be a nonempty set of probability measures on `X` that is compact for the topology of weak
+convergence (as a subset of `ProbabilityMeasure X`). Then for every bounded continuous
+`h : X → ℝ` there is an extreme point `μ` of `s` (for convex combinations with `ℝ≥0∞`
+coefficients) with `∫ h dν ≤ ∫ h dμ` for all `ν ∈ s`.
 
 The proof is that of the Krein–Milman lemma (`IsCompact.extremePoints_nonempty`), run inside the
 set of maximizers, with the separation of two distinct probability measures by a bounded
@@ -263,7 +284,7 @@ theorem IsExtremeInvariant.measurePreserving {Φ : τ → X → X} {μ : Measure
 probability measure of `Φ` and `s` is a measurable set with `Φ t ⁻¹' s = s` for every `t`, then
 `μ s = 0` or `μ s = 1`.
 
-Source: derived here; the proof is that of pinned Mathlib's
+Source: derived here; the proof is that of Mathlib's
 `Ergodic.of_mem_extremePoints_measure_univ_eq` for a single map, run for a family of maps. -/
 theorem IsExtremeInvariant.measure_eq_zero_or_one {Φ : τ → X → X} {μ : Measure X}
     (hμ : IsExtremeInvariant Φ μ) {s : Set X} (hs : MeasurableSet s)
@@ -352,38 +373,27 @@ theorem isExtreme_setOf_measure_eq_one (Φ : τ → X → X) (A : Set X) :
 
 variable [TopologicalSpace X] [T2Space X] [HasOuterApproxClosed X] [BorelSpace X]
 
-/-- **Probability measures carried by a compact set.** If `A` is compact, the Borel probability
-measures `ν` with `ν A = 1` form a compact subset of `ProbabilityMeasure X` (topology of weak
-convergence).
+omit [HasOuterApproxClosed X] in
+/-- **Probability measures carried by a compact set.** Let `X` be a Hausdorff space with its Borel
+σ-algebra. If `A ⊆ X` is compact, the probability measures `ν` on `X` with `ν A = 1` form a
+compact subset of `ProbabilityMeasure X` (topology of weak convergence).
 
-Source: derived here from Prokhorov's theorem (`isCompact_closure_of_isTightMeasureSet`) and the
-portmanteau theorem. -/
+Source: derived here from Prokhorov's theorem in Mathlib
+(`isCompact_setOfPred_probabilityMeasure_mass_eq_compl_isCompact_le`). -/
 theorem isCompact_setOf_measure_eq_one {A : Set X} (hA : IsCompact A) :
     IsCompact {ν : ProbabilityMeasure X | (ν : Measure X) A = 1} := by
-  set T : Set (ProbabilityMeasure X) := {ν | (ν : Measure X) A = 1} with hT
-  have hTight : IsTightMeasureSet {((ν : ProbabilityMeasure X) : Measure X) | ν ∈ T} := by
-    rw [isTightMeasureSet_iff_exists_isCompact_measure_compl_le]
-    intro ε _
-    refine ⟨A, hA, ?_⟩
-    rintro _ ⟨ν, hν, rfl⟩
-    have : (ν : Measure X) Aᶜ = 0 := by
-      rw [prob_compl_eq_one_sub hA.measurableSet, hν, tsub_self]
-    rw [this]
-    exact zero_le
-  have hTcl : IsClosed T := by
-    refine isClosed_of_closure_subset fun ν hν => ?_
-    obtain ⟨u, huT, hu⟩ := mem_closure_iff_ultrafilter.1 hν
-    have hlim : Tendsto (fun ν' : ProbabilityMeasure X => ν') (u : Filter _) (𝓝 ν) := hu
-    have hle := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hlim hA.isClosed
-    have hev : (fun ν' : ProbabilityMeasure X => (ν' : Measure X) A) =ᶠ[(u : Filter _)]
-        fun _ => 1 := Filter.eventually_of_mem huT fun ν' hν' => hν'
-    rw [limsup_congr hev, limsup_const] at hle
-    exact le_antisymm prob_le_one hle
-  simpa [hTcl.closure_eq] using isCompact_closure_of_isTightMeasureSet hTight
+  have h := isCompact_setOfPred_probabilityMeasure_mass_eq_compl_isCompact_le (E := X)
+    (u := fun _ => 0) (K := fun _ => A) tendsto_const_nhds (fun _ => hA) (Or.inr monotone_const)
+  convert h using 1
+  ext ν
+  simp only [mem_ofPred_eq, nonpos_iff_eq_zero, forall_const]
+  rw [ProbabilityMeasure.null_iff_toMeasure_null, prob_compl_eq_zero_iff hA.measurableSet]
 
-/-- **Compactness of invariant measures carried by a compact set.** If every `Φ t` is continuous
-and `A` is compact, then the invariant Borel probability measures `ν` of `Φ` with `ν A = 1` form
-a compact subset of `ProbabilityMeasure X` (topology of weak convergence).
+/-- **Compactness of invariant measures carried by a compact set.** Let `X` be a Hausdorff space
+with `HasOuterApproxClosed` (for example a metrizable space) and its Borel σ-algebra. If every
+`Φ t : X → X` is continuous and `A ⊆ X` is compact, then the invariant probability measures `ν`
+of `Φ` with `ν A = 1` form a compact subset of `ProbabilityMeasure X` (topology of weak
+convergence).
 
 Source: derived here from `isCompact_setOf_measure_eq_one`. -/
 theorem isCompact_setOf_invariant_measure_eq_one {Φ : τ → X → X} (hΦ : ∀ t, Continuous (Φ t))
@@ -415,10 +425,12 @@ theorem isCompact_setOf_invariant_measure_eq_one {Φ : τ → X → X} (hΦ : �
   rw [this]
   exact hTc.inter_left hinvcl
 
-/-- **Extreme invariant maximizers.** Let every `Φ t` be continuous and `A` be compact, and let
-`η` be an invariant Borel probability measure of `Φ` with `η A = 1`. For every bounded continuous
-`h : X → ℝ` there is an extreme invariant measure `μ` of `Φ` with `μ A = 1` and
-`∫ h dη ≤ ∫ h dμ`.
+/-- **Extreme invariant maximizers.** Let `X` be a Hausdorff space with `HasOuterApproxClosed`
+(for example a metrizable space) and its Borel σ-algebra, let every `Φ t : X → X` be continuous,
+let `A ⊆ X` be compact, and assume that some invariant probability measure `η` of `Φ` has
+`η A = 1`. Then for every bounded continuous `h : X → ℝ` there is an extreme invariant measure `μ`
+of `Φ` with `μ A = 1` and `∫ h dν ≤ ∫ h dμ` for every invariant probability measure `ν` of `Φ`
+with `ν A = 1`.
 
 Source: derived here from the Bauer maximum principle
 (`exists_mem_extremePoints_forall_integral_le`); this replaces the ergodic decomposition in the
@@ -426,12 +438,13 @@ proof of J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Appendix 
 theorem exists_isExtremeInvariant_forall_integral_le {Φ : τ → X → X}
     (hΦ : ∀ t, Continuous (Φ t)) {A : Set X} (hA : IsCompact A) {η : Measure X}
     (hη : η ∈ invariantProbabilityMeasures Φ) (hηA : η A = 1) (h : X →ᵇ ℝ) :
-    ∃ μ, IsExtremeInvariant Φ μ ∧ μ A = 1 ∧ ∫ x, h x ∂η ≤ ∫ x, h x ∂μ := by
+    ∃ μ, IsExtremeInvariant Φ μ ∧ μ A = 1 ∧
+      ∀ ν ∈ invariantProbabilityMeasures Φ, ν A = 1 → ∫ x, h x ∂ν ≤ ∫ x, h x ∂μ := by
   obtain ⟨μ, hμ, hmax⟩ := exists_mem_extremePoints_forall_integral_le
     (s := {ν ∈ invariantProbabilityMeasures Φ | ν A = 1}) (fun ν hν => hν.1.2)
     (isCompact_setOf_invariant_measure_eq_one hΦ hA) ⟨η, hη, hηA⟩ h
   exact ⟨μ, (isExtreme_setOf_measure_eq_one Φ A).extremePoints_subset_extremePoints hμ,
-    (extremePoints_subset hμ).2, hmax η ⟨hη, hηA⟩⟩
+    (extremePoints_subset hμ).2, fun ν hν hνA => hmax ν ⟨hν, hνA⟩⟩
 
 end Invariant
 

@@ -23,22 +23,26 @@ import Mathlib.Topology.ContinuousMap.Bounded.Basic
 /-!
 # Invariant measures of semiflows: time averages, attractors and coboundaries
 
-For a curve `γ : ℝ → X` and `a < b`, the *time-average measure* of `γ` over `(a, b]` is the
-probability measure `(b - a)⁻¹ γ_* (Lebesgue on (a, b])`, whose integral of `g` is the time average
-`(b - a)⁻¹ ∫_a^b g (γ s) ds`. For a complete trajectory of a continuous semiflow `Φ` (a curve with
-`γ (s + t) = Φ t (γ s)` for all real `s` and `t ≥ 0`), the time-average measures over `(-T, 0]`
-(respectively `(0, T]`) accumulate, as `T → ∞`, at invariant probability measures carried by the
-`α`-limit set (respectively the `ω`-limit set) of the trajectory: this is the argument of the
-Krylov–Bogolyubov theorem, run for continuous time.
+For a measurable curve `γ : ℝ → X` and `a < b`, the *time-average measure* of `γ` over `(a, b]`
+is the probability measure `(b - a)⁻¹ γ_* (Lebesgue on (a, b])`; for `a ≤ b` its integral of a
+strongly measurable `g` is the time average `(b - a)⁻¹ ∫_a^b g (γ s) ds`. Let `Φ` be a continuous
+semiflow on a metric space with its Borel σ-algebra, and `γ` a complete trajectory of `Φ` (a curve
+with `γ (s + t) = Φ t (γ s)` for all real `s` and `t ≥ 0`). If the past (respectively the future)
+of `γ` stays in a compact set, the time-average measures over `(-T, 0]` (respectively `(0, T]`)
+accumulate, as `T → ∞`, at invariant probability measures carried by the `α`-limit set
+(respectively the `ω`-limit set) of the trajectory: this is the argument of the Krylov–Bogolyubov
+theorem, run for continuous time.
 
-The same argument along a forward orbit gives the Krylov–Bogolyubov theorem for a continuous
-semiflow on a metric space: every nonempty compact forward-invariant set carries an invariant
-probability measure (`exists_mem_invariantProbabilityMeasures_of_mapsTo`). Further facts are
-recorded: the `ω`-limit set of an orbit attracted by a compact set is nonempty and lies in that
-set; an invariant probability measure of a family of maps is carried by every closed set that
-attracts every point (`measure_eq_one_of_forall_eventually_mem`); and the integral of an
-integrable coboundary `φ ∘ T - φ` of a measure-preserving map of a finite measure space vanishes
-even when `φ` itself is not integrable (`integral_comp_sub_eq_zero`).
+The same argument along a forward orbit gives the Krylov–Bogolyubov theorem for such a semiflow:
+every nonempty compact forward-invariant set carries an invariant probability measure
+(`exists_mem_invariantProbabilityMeasures_of_mapsTo`). Further facts are recorded. For a
+continuous semiflow on a topological space, the `ω`-limit set of an orbit that is attracted by a
+compact set is nonempty, and in a regular space it lies in every closed set that attracts the
+orbit. On a metric space whose σ-algebra contains the open sets, an invariant probability measure
+of a family of measurable maps is carried by every closed set that attracts every point
+(`measure_eq_one_of_forall_eventually_mem`). Finally, the integral of an integrable coboundary
+`φ ∘ T - φ`, for `T` preserving a finite measure and `φ` measurable, vanishes even when `φ` itself
+is not integrable (`integral_coboundary_eq_zero`).
 
 ## Main definitions
 
@@ -47,19 +51,23 @@ even when `φ` itself is not integrable (`integral_comp_sub_eq_zero`).
 ## Main results
 
 * `integral_timeAverageMeasure`: its integrals are time averages.
-* `exists_mem_invariantProbabilityMeasures_alphaLimit`: an invariant probability measure carried
-  by the `α`-limit set of a trajectory whose past stays in a compact set, at which the integral of
-  every bounded continuous function is a limit point of its backward time averages.
+* `exists_mem_invariantProbabilityMeasures_alphaLimit`: for a continuous semiflow on a metric
+  space with its Borel σ-algebra, an invariant probability measure carried by the `α`-limit set of
+  a trajectory whose past stays in a compact set, at which the integral of every bounded
+  continuous function is a limit point of its backward time averages.
 * `exists_mem_invariantProbabilityMeasures_omegaLimit`: the same for the `ω`-limit set and
   forward time averages.
 * `exists_mem_invariantProbabilityMeasures_of_mapsTo`: a nonempty compact forward-invariant set
   of a continuous semiflow on a metric space carries an invariant probability measure.
-* `omegaLimit_subset_of_forall_eventually_mem`, `nonempty_omegaLimit_of_forall_eventually_mem`:
-  the `ω`-limit set of an orbit attracted by a closed set lies in it, and is nonempty when the set
-  is compact.
-* `measure_eq_one_of_forall_eventually_mem`: invariant probability measures are carried by
-  attracting closed sets.
-* `integral_comp_sub_eq_zero`: integrable coboundaries have integral zero.
+* `continuous_flow_toNNReal`: real-time orbits of a continuous semiflow are continuous.
+* `omegaLimit_subset_of_forall_eventually_mem`: in a regular space, the `ω`-limit set of an orbit
+  attracted by a closed set lies in it.
+* `nonempty_omegaLimit_of_forall_eventually_mem`: the `ω`-limit set of an orbit attracted by a
+  compact set is nonempty.
+* `measure_eq_one_of_forall_eventually_mem`: on a metric space whose σ-algebra contains the open
+  sets, invariant probability measures are carried by closed sets that attract every point.
+* `integral_coboundary_eq_zero`: for `T` preserving a finite measure and `φ` measurable, an
+  integrable coboundary `φ ∘ T - φ` has integral zero.
 
 ## References
 
@@ -81,7 +89,8 @@ variable {X : Type*} [MeasurableSpace X]
 /-- **Time-average measure of a curve.** For `γ : ℝ → X` and reals `a, b`, the measure
 `(ENNReal.ofReal (b - a))⁻¹ • γ_* (Lebesgue measure restricted to (a, b])` on `X`: the
 pushforward by `γ` of Lebesgue measure on `(a, b]`, divided by `b - a` in `ℝ≥0∞`, where
-`(ENNReal.ofReal 0)⁻¹ = ∞`.
+`(ENNReal.ofReal 0)⁻¹ = ∞`. As for every `Measure.map`, the pushforward is the zero measure when
+`γ` is not almost everywhere measurable.
 
 Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Appendix A, proof of
 Lemma 2 (the empirical measures `η_t^±` of a trajectory). -/
@@ -182,6 +191,54 @@ private theorem continuous_of_trajectory [TopologicalSpace X] (Φ : Flow ℝ≥0
   rw [← hγ, Real.coe_toNNReal _ (by linarith)]
   congr 1
   ring
+
+omit [MeasurableSpace X] in
+/-- **Real-time orbits of a semiflow are continuous.** For a continuous semiflow `Φ` on a
+topological space and a point `x`, the curve `s ↦ Φ (Real.toNNReal s) x` on `ℝ` is continuous.
+
+Source: derived here. -/
+theorem continuous_flow_toNNReal [TopologicalSpace X] (Φ : Flow ℝ≥0 X) (x : X) :
+    Continuous fun s : ℝ => Φ s.toNNReal x :=
+  Φ.continuous continuous_real_toNNReal continuous_const
+
+omit [MeasurableSpace X] in
+/-- **ω-limit sets lie in attracting closed sets.** Let `Φ` be a continuous semiflow on a regular
+topological space and `Γ` a closed set. If every neighbourhood of `Γ` eventually contains the
+orbit `Φ t z`, then the `ω`-limit set of `z` lies in `Γ`.
+
+Source: derived here. -/
+theorem omegaLimit_subset_of_forall_eventually_mem [TopologicalSpace X] [RegularSpace X]
+    (Φ : Flow ℝ≥0 X) {Γ : Set X} (hΓ : IsClosed Γ) {z : X}
+    (hz : ∀ U ∈ 𝓝ˢ Γ, ∀ᶠ t in atTop, Φ t z ∈ U) : ω⁺ Φ {z} ⊆ Γ := by
+  intro p hp
+  rw [mem_omegaLimit_singleton_iff_mapClusterPt] at hp
+  by_contra hpΓ
+  have hdisj : Disjoint (𝓝ˢ Γ) (𝓝 p) := disjoint_nhdsSet_nhds.2 (by rwa [hΓ.closure_eq])
+  obtain ⟨U, hU, V, hV, hUV⟩ := Filter.disjoint_iff.1 hdisj
+  obtain ⟨t, htU, htV⟩ := ((mapClusterPt_iff_frequently.1 hp V hV).and_eventually
+    (hz U hU)).exists
+  exact Set.disjoint_left.1 hUV htV htU
+
+omit [MeasurableSpace X] in
+/-- **Attracted orbits have nonempty ω-limit sets.** Let `Φ` be a continuous semiflow on a
+topological space and `Γ` a compact set. If every neighbourhood of `Γ` eventually contains the
+orbit `Φ t z`, then the `ω`-limit set of `z` is nonempty.
+
+Source: derived here. -/
+theorem nonempty_omegaLimit_of_forall_eventually_mem [TopologicalSpace X] (Φ : Flow ℝ≥0 X)
+    {Γ : Set X} (hΓ : IsCompact Γ) {z : X} (hz : ∀ U ∈ 𝓝ˢ Γ, ∀ᶠ t in atTop, Φ t z ∈ U) :
+    (ω⁺ Φ {z}).Nonempty := by
+  by_contra hne
+  -- otherwise no point of `Γ` is a cluster point of the orbit, which then avoids a
+  -- neighbourhood of `Γ`
+  have hdisj : Disjoint (𝓝ˢ Γ) (map (fun t => Φ t z) atTop) := by
+    refine hΓ.disjoint_nhdsSet_left.2 fun x _ => ?_
+    have hx : x ∉ ω⁺ Φ {z} := fun hx => hne ⟨x, hx⟩
+    rw [mem_omegaLimit_singleton_iff_mapClusterPt, MapClusterPt, ClusterPt] at hx
+    exact disjoint_iff.2 (not_neBot.1 hx)
+  have hle : map (fun t => Φ t z) atTop ≤ 𝓝ˢ Γ := fun U hU => hz U hU
+  have hnb : NeBot (map (fun t => Φ t z) atTop) := inferInstance
+  exact hnb.ne (disjoint_self.1 (hdisj.mono_left hle))
 
 variable [MetricSpace X] [BorelSpace X]
 
@@ -417,7 +474,7 @@ theorem exists_mem_invariantProbabilityMeasures_of_mapsTo (Φ : Flow ℝ≥0 X) 
     ∃ μ ∈ invariantProbabilityMeasures Φ, μ C = 1 := by
   obtain ⟨p, hp⟩ := hne
   set γ : ℝ → X := fun s => Φ s.toNNReal p with hγdef
-  have hγc : Continuous γ := Φ.continuous continuous_real_toNNReal continuous_const
+  have hγc : Continuous γ := continuous_flow_toNNReal Φ p
   have hγC : ∀ s, γ s ∈ C := fun s => hmaps _ hp
   have hγw : ∀ T : ℝ, 0 < T → ∀ s ∈ Icc (0 : ℝ) T, ∀ t : ℝ≥0, γ (s + t) = Φ t (γ s) := by
     intro T _ s hs t
@@ -434,79 +491,13 @@ theorem exists_mem_invariantProbabilityMeasures_of_mapsTo (Φ : Flow ℝ≥0 X) 
     (b := fun T => T) (fun T => by ring) hγw hC (fun _ _ s _ => hγC s) hC.isClosed ⟨p, hp⟩ hfar
   exact ⟨μ, hμ, hμC⟩
 
-omit [MeasurableSpace X] [BorelSpace X] in
-/-- **ω-limit sets lie in attracting closed sets.** If every neighbourhood of a closed set `Γ`
-eventually contains the orbit `Φ t z`, then the `ω`-limit set of `z` lies in `Γ`.
-
-Source: derived here. -/
-theorem omegaLimit_subset_of_forall_eventually_mem (Φ : Flow ℝ≥0 X) {Γ : Set X}
-    (hΓ : IsClosed Γ) {z : X} (hz : ∀ U ∈ 𝓝ˢ Γ, ∀ᶠ t in atTop, Φ t z ∈ U) :
-    ω⁺ Φ {z} ⊆ Γ := by
-  intro p hp
-  rw [mem_omegaLimit_singleton_iff_mapClusterPt] at hp
-  by_contra hpΓ
-  have hdisj : Disjoint (𝓝ˢ Γ) (𝓝 p) := disjoint_nhdsSet_nhds.2 (by rwa [hΓ.closure_eq])
-  obtain ⟨U, hU, V, hV, hUV⟩ := Filter.disjoint_iff.1 hdisj
-  obtain ⟨t, htU, htV⟩ := ((mapClusterPt_iff_frequently.1 hp V hV).and_eventually
-    (hz U hU)).exists
-  exact Set.disjoint_left.1 hUV htV htU
-
-omit [MeasurableSpace X] [BorelSpace X] in
-/-- **Attracted orbits have nonempty ω-limit sets.** If every neighbourhood of a compact set `Γ`
-eventually contains the orbit `Φ t z`, then the `ω`-limit set of `z` is nonempty.
-
-Source: derived here. -/
-theorem nonempty_omegaLimit_of_forall_eventually_mem (Φ : Flow ℝ≥0 X) {Γ : Set X}
-    (hΓ : IsCompact Γ) {z : X} (hz : ∀ U ∈ 𝓝ˢ Γ, ∀ᶠ t in atTop, Φ t z ∈ U) :
-    (ω⁺ Φ {z}).Nonempty := by
-  rcases Γ.eq_empty_or_nonempty with rfl | hne
-  · have := (hz ∅ (by simp)).exists
-    simp at this
-  -- along integer times, the orbit comes within `1 / (k + 1)` of a point `g k` of `Γ`
-  have hnear : ∀ ε > 0, ∀ᶠ k : ℕ in atTop, infDist (Φ k z) Γ < ε := fun ε hε => by
-    have hU := hz _ (isOpen_thickening.mem_nhdsSet.2 (self_subset_thickening hε Γ))
-    have hk : Tendsto (fun k : ℕ => (k : ℝ≥0)) atTop atTop := tendsto_natCast_atTop_atTop
-    filter_upwards [hk.eventually hU] with k hk
-    exact (mem_thickening_iff_infDist_lt hne).1 hk
-  have hg : ∀ k : ℕ, ∃ g ∈ Γ, dist (Φ k z) g < infDist (Φ k z) Γ + 1 / ((k : ℝ) + 1) :=
-    fun k => (infDist_lt_iff hne).1 (lt_add_of_pos_right _ Nat.one_div_pos_of_nat)
-  choose g hgΓ hgd using hg
-  obtain ⟨g₀, -, hg₀⟩ := hΓ.exists_mapClusterPt (f := atTop) (u := g)
-    (by rw [le_principal_iff, mem_map]; exact univ_mem' hgΓ)
-  -- `g₀` is a cluster point of the orbit along integer times, hence of the orbit
-  have hd : Tendsto (fun k : ℕ => dist (Φ k z) (g k)) atTop (𝓝 0) := by
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    obtain ⟨K₁, hK₁⟩ := Filter.eventually_atTop.1 (hnear (ε / 2) (half_pos hε))
-    obtain ⟨K₂, hK₂⟩ := exists_nat_one_div_lt (half_pos hε)
-    refine ⟨max K₁ K₂, fun k hk => ?_⟩
-    have h1 := hK₁ k (le_of_max_le_left hk)
-    have h2 : 1 / ((k : ℝ) + 1) ≤ 1 / ((K₂ : ℝ) + 1) :=
-      one_div_le_one_div_of_le (by positivity)
-        (by have := le_of_max_le_right hk; exact_mod_cast Nat.add_le_add_right this 1)
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg]
-    linarith [hgd k]
-  have hcl : MapClusterPt g₀ atTop fun k : ℕ => Φ k z := by
-    rw [mapClusterPt_iff_frequently] at hg₀ ⊢
-    intro V hV
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hV
-    refine ((hg₀ _ (Metric.ball_mem_nhds g₀ (half_pos hε))).and_eventually
-      ((Metric.tendsto_nhds.1 hd) (ε / 2) (half_pos hε))).mono fun k ⟨hk1, hk2⟩ => hball ?_
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg] at hk2
-    rw [Metric.mem_ball] at hk1 ⊢
-    linarith [dist_triangle (Φ k z) (g k) g₀]
-  refine ⟨g₀, (mem_omegaLimit_singleton_iff_mapClusterPt _ _ _ _).2 ?_⟩
-  exact hcl.of_comp tendsto_natCast_atTop_atTop
-
 omit [BorelSpace X] in
-/-- **Invariant measures are carried by attracting sets.** Let `Φ t : X → X`, `t ≥ 0`, be
-measurable maps of a metric space and `Γ` a closed set such that every orbit eventually enters
-every neighbourhood of `Γ`. Then every invariant probability measure `μ` of the family has
-`μ Γ = 1`.
+/-- **Invariant measures are carried by attracting sets.** Let `X` be a metric space whose
+σ-algebra contains the open sets, let `Φ t : X → X`, `t ≥ 0`, be measurable maps, and let `Γ` be a
+closed set such that every orbit eventually enters every neighbourhood of `Γ`. Then every
+invariant probability measure `μ` of the family has `μ Γ = 1`.
 
-Source: derived here; this is the step of J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85
-(2022) 54, Section 2, by which the invariant measures of a dissipative system live on its global
-attractor. -/
+Source: derived here. -/
 theorem measure_eq_one_of_forall_eventually_mem [OpensMeasurableSpace X] {Φ : ℝ≥0 → X → X}
     {Γ : Set X} (hΓ : IsClosed Γ) (hattr : ∀ x, ∀ U ∈ 𝓝ˢ Γ, ∀ᶠ t in atTop, Φ t x ∈ U)
     {μ : Measure X} [IsProbabilityMeasure μ] (hμ : ∀ t, MeasurePreserving (Φ t) μ μ) :
@@ -559,7 +550,7 @@ Source: derived here (truncate `φ` at levels `± M`, use the invariance of the 
 and dominated convergence, the truncation being `1`-Lipschitz); it replaces the Birkhoff and
 Poincaré recurrence argument in the proof of J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85
 (2022) 54, Lemma 1. -/
-theorem integral_comp_sub_eq_zero {T : X → X} {μ : Measure X} [IsFiniteMeasure μ]
+theorem integral_coboundary_eq_zero {T : X → X} {μ : Measure X} [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {φ : X → ℝ} (hφ : Measurable φ)
     (hint : Integrable (fun x => φ (T x) - φ x) μ) : ∫ x, (φ (T x) - φ x) ∂μ = 0 := by
   set clip : ℕ → ℝ → ℝ := fun M y => max (min (M : ℝ) y) (-(M : ℝ)) with hclip

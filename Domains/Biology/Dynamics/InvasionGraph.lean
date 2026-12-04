@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Dynamics.Ergodic.SemiflowInvariantMeasures
-public import MathlibExt.Dynamics.LaSalle
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Basic.Sign.Defs
@@ -21,6 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Topology.ContinuousMap.Bounded.Basic
+import Mathlib.Topology.TietzeExtension
+import MathlibExt.Dynamics.LaSalle
 
 /-!
 # The invasion graph of an ecological community
@@ -79,9 +80,10 @@ All results assume a solution semiflow `Φ` with continuous per-capita growth ra
 
 ## Implementation notes
 
-Lemma 1 is proved without Birkhoff's ergodic theorem: for an invariant probability measure with
-`x_i > 0` almost everywhere, `log x_i ∘ Φ_1 - log x_i = ∫₀¹ f_i(Φ_s z) ds` is an integrable
-coboundary, whose integral vanishes (`MathlibExt.Dynamics.Ergodic.integral_comp_sub_eq_zero`).
+Lemma 1 is proved without Birkhoff's ergodic theorem: for an invariant probability measure `μ`
+with `x_i > 0` almost everywhere and `f_i` `μ`-integrable,
+`log x_i ∘ Φ_1 - log x_i = ∫₀¹ f_i(Φ_s z) ds` is an integrable coboundary, whose integral vanishes
+(`MathlibExt.Dynamics.Ergodic.integral_coboundary_eq_zero`).
 The edge criterion is proved without the ergodic decomposition: the source's limits of empirical
 measures are carried by the `α`- or `ω`-limit set, which lies in a single face, so the Bauer
 maximum principle (`MathlibExt.Dynamics.Ergodic.exists_isExtremeInvariant_forall_integral_le`)
@@ -175,9 +177,6 @@ section Semiflow
 
 variable {Φ : Flow ℝ≥0 m.K}
 
-theorem continuous_flow_real (z : m.K) : Continuous fun s : ℝ => Φ s.toNNReal z :=
-  Φ.continuous continuous_real_toNNReal continuous_const
-
 /-- **Per-capita law of the ecological equations.** Along a solution semiflow `Φ` with continuous
 per-capita growth rates, `x_i(Φ_t z) = x_i(z) exp (∫₀ᵗ f_i(Φ_s z) ds)` for every `z ∈ K` and
 every `t ≥ 0`.
@@ -191,7 +190,7 @@ theorem IsSolutionSemiflow.density_eq (hΦ : m.IsSolutionSemiflow Φ)
   set u : ℝ → ℝ := fun s => m.density i (Φ s.toNNReal z) with hu
   set F : ℝ → ℝ := fun s => ∫ r in (0 : ℝ)..s, m.f i (Φ r.toNNReal z) with hF
   have hfc : Continuous fun r : ℝ => m.f i (Φ r.toNNReal z) :=
-    (hf i).comp (continuous_flow_real z)
+    (hf i).comp (continuous_flow_toNNReal Φ z)
   have hFd : ∀ s, HasDerivAt F (m.f i (Φ s.toNNReal z)) s := fun s =>
     (hfc.integral_hasStrictDerivAt 0 s).hasDerivAt
   have hud : ∀ s, 0 ≤ s →
@@ -207,7 +206,7 @@ theorem IsSolutionSemiflow.density_eq (hΦ : m.IsSolutionSemiflow Φ)
     convert h1 using 1
     ring
   have hwc : Continuous w :=
-    ((m.continuous_density i).comp (continuous_flow_real z)).mul
+    ((m.continuous_density i).comp (continuous_flow_toNNReal Φ z)).mul
       (Real.continuous_exp.comp (continuous_neg.comp
         (continuous_iff_continuousAt.2 fun s => (hFd s).continuousAt)))
   have hconst := constant_of_has_deriv_right_zero hwc.continuousOn
@@ -405,7 +404,7 @@ theorem growthRate_eq_zero_of_ae_density_pos (hΦ : m.IsSolutionSemiflow Φ)
     have := hΦ.log_density_sub hf hz zero_le_one
     rw [Real.toNNReal_one, intervalIntegral.integral_of_le zero_le_one] at this
     exact this
-  have hcob := integral_comp_sub_eq_zero (hμ 1) hφm
+  have hcob := integral_coboundary_eq_zero (hμ 1) hφm
     (hGint.congr (hGeq.mono fun z hz => hz.symm))
   rw [integral_congr_ae hGeq] at hcob
   have hswap := integral_integral_swap (f := fun z s => H (z, s)) hHint
@@ -591,29 +590,6 @@ theorem invasionGraph_adj_iff {S T : m.subcommunities Φ} :
       ∀ i ∈ (S : Finset (Fin n)) \ T, m.invasionSign Φ i T < 0 :=
   Iff.rfl
 
-omit [MeasurableSpace E] [BorelSpace E] in
-/- A continuous function agrees on a compact set with a bounded continuous function. -/
-private theorem exists_boundedContinuous_eqOn {C : Set m.K} (hC : IsCompact C) {h : m.K → ℝ}
-    (hh : Continuous h) : ∃ g : m.K →ᵇ ℝ, ∀ z ∈ C, g z = h z := by
-  obtain ⟨B, hB⟩ := hC.exists_bound_of_continuousOn hh.continuousOn
-  refine ⟨BoundedContinuousFunction.mkOfBound
-    ⟨fun z => max (min (h z) |B|) (-|B|), (hh.min continuous_const).max continuous_const⟩
-      (2 * |B|) fun x y => ?_, fun z hz => ?_⟩
-  · simp only [ContinuousMap.coe_mk, Real.dist_eq]
-    have h1 : ∀ w, max (min (h w) |B|) (-|B|) ≤ |B| := fun w =>
-      max_le (min_le_right _ _) (by linarith [abs_nonneg B])
-    have h2 : ∀ w, -|B| ≤ max (min (h w) |B|) (-|B|) := fun w => le_max_right _ _
-    rw [abs_le]
-    constructor <;> linarith [h1 x, h1 y, h2 x, h2 y]
-  · have hb := hB z hz
-    rw [Real.norm_eq_abs] at hb
-    have hzB : h z ≤ |B| := (le_abs_self _).trans (hb.trans (le_abs_self B))
-    have hzB' : -|B| ≤ h z := by
-      have := neg_abs_le (h z)
-      linarith [hb.trans (le_abs_self B)]
-    change max (min (h z) |B|) (-|B|) = h z
-    rw [min_eq_left hzB, max_eq_left hzB']
-
 /- From an invariant probability measure carried by a compact set `A` inside a face `F(S)` and
 inside `Γ₀`, the Bauer maximum principle gives an ergodic measure with species support `S`,
 carried by `A` and by `Γ₀`, that does at least as well for a given bounded continuous function. -/
@@ -627,7 +603,8 @@ private theorem exists_ergodic_of_invariant {Γ₀ A : Set m.K} (hA : IsCompact 
   have := hν.isProbabilityMeasure
   have hle : ∀ {B : Set m.K}, A ⊆ B → ν B = 1 := fun hAB =>
     le_antisymm prob_le_one (hνA ▸ measure_mono hAB)
-  refine ⟨ν, hν, m.speciesSupport_eq_of_measure_face_eq_one (hle hAS), hle hAΓ, ?_, hνg⟩
+  refine ⟨ν, hν, m.speciesSupport_eq_of_measure_face_eq_one (hle hAS), hle hAΓ, ?_,
+    hνg η hη hηA⟩
   have hc : ν Aᶜ = 0 := by rw [prob_compl_eq_zero_iff hA.measurableSet]; exact hνA
   exact measure_eq_zero_iff_ae_notMem.1 hc |>.mono fun z hz => by simpa using hz
 
@@ -653,6 +630,13 @@ theorem invasionGraph_adj_of_trajectory (hΦ : m.IsSolutionSemiflow Φ)
   classical
   set Γ₀ := Γ ∩ m.extinctionSet with hΓ₀def
   have hΓ₀ : IsCompact Γ₀ := hΓ.inter_right m.isClosed_extinctionSet
+  -- by the Tietze extension theorem, each `f_i` agrees on `Γ₀` with a bounded continuous function
+  have hext : ∀ i, ∃ g : m.K →ᵇ ℝ, ∀ z ∈ Γ₀, g z = m.f i z := fun i => by
+    have := isCompact_iff_compactSpace.1 hΓ₀
+    obtain ⟨g, -, hg⟩ := BoundedContinuousFunction.exists_norm_eq_domRestrict_eq_of_closed
+      (BoundedContinuousFunction.mkOfCompact
+        ⟨fun z : Γ₀ => m.f i z, (hf i).comp continuous_subtype_val⟩) hΓ₀.isClosed
+    exact ⟨g, fun z hz => by simpa using DFunLike.congr_fun hg ⟨z, hz⟩⟩
   set Aα := {p | MapClusterPt p atBot γ} with hAα
   set Aω := {p | MapClusterPt p atTop γ} with hAω
   have hAαΓ : Aα ⊆ Γ₀ := fun p hp =>
@@ -719,7 +703,7 @@ theorem invasionGraph_adj_of_trajectory (hΦ : m.IsSolutionSemiflow Φ)
   · -- species gained can invade `S`
     obtain ⟨hjT, hjS⟩ := Finset.mem_sdiff.1 hj
     have hj0 : 0 < m.density j (γ 0) := hTpres j hjT
-    obtain ⟨g, hg⟩ := exists_boundedContinuous_eqOn hΓ₀ (hf j)
+    obtain ⟨g, hg⟩ := hext j
     obtain ⟨M, hM⟩ := hbound j
     have hlog : ∀ T' : ℝ, 0 < T' →
         T'⁻¹ * (Real.log (m.density j (γ 0)) - Real.log M) ≤
@@ -771,7 +755,7 @@ theorem invasionGraph_adj_of_trajectory (hΦ : m.IsSolutionSemiflow Φ)
   · -- species lost cannot invade `T`
     obtain ⟨hiS, hiT⟩ := Finset.mem_sdiff.1 hi
     have hi0 : 0 < m.density i (γ 0) := hSpres i hiS
-    obtain ⟨g, hg⟩ := exists_boundedContinuous_eqOn hΓ₀ (hf i)
+    obtain ⟨g, hg⟩ := hext i
     obtain ⟨M, hM⟩ := hbound i
     have hlog : ∀ T' : ℝ, 0 < T' →
         T'⁻¹ * ∫ s in (0 : ℝ)..T', g (γ s) ≤
