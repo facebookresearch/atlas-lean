@@ -189,8 +189,9 @@ example (T : ℝ) (m : Rates) {N : ℕ} (times : Fin N → ℝ) (ν : Fin N → 
 
 /-- The jump condition at a vaccination age, read off an age-targeted solution: for `0 < t ≤ T`,
 the value of `S` at the vaccination age `ages j` (the value just after vaccination, on strip
-`j + 1`) is `1 - η_j(t)` times the value of the strip function of strip `j` there, which is the
-limit of `S` along the characteristic that reaches age `ages j` from below. -/
+`j + 1`) is `1 - η_j(t)` times the value of the strip function of strip `j` there. For increasing
+positive vaccination ages, `IsAgeTargetedSolution.jump_at_age` shows that this value is the limit
+of `S` along the characteristic that reaches age `ages j` from below. -/
 example (T : ℝ) (m : Rates) (Sb Ib Rb : ℝ → ℝ) {N : ℕ} (ages : Fin N → ℝ)
     (hages : IsVaccinationAges ages) (η : Fin N → ℝ → ℝ) (S₀ I₀ R₀ : ℝ → ℝ)
     (S I R : ℝ → ℝ → ℝ) (h : IsAgeTargetedSolution T m Sb Ib Rb ages η S₀ I₀ R₀ S I R)
@@ -267,11 +268,11 @@ theorem tendsto_eLpNorm_expProfile (c d : ℝ) (s : Set ℝ) (t : ℝ) :
 /-- All rates and the kernel zero. -/
 def zeroRates : Rates := ⟨fun _ _ => 0, fun _ _ => 0, fun _ _ => 0, fun _ _ => 0, fun _ _ => 0⟩
 
+-- At time `1`, `S` jumps by half of its profile in `L¹`, and `S + R = e^{t - a}` throughout.
 /-- A time-targeted solution with a real jump: no transmission and no deaths, susceptibles
 `S(t, a) = e^{t - a}` (inflow `e^t`), and one campaign at time `1` that vaccinates half of them,
 on `[0, 2]`. After the campaign `S = e^{t - a} / 2` and `R = e^{t - a} / 2`, newborns included
-(inflows `e^t / 2` each), so `S` jumps by half of its profile in `L¹` at time `1`, and `S + R` is
-continuous. -/
+(inflows `e^t / 2` each). -/
 example : IsTimeTargetedSolution 2 zeroRates
     (fun t => if t ≤ 1 then Real.exp t else Real.exp t / 2) (fun _ => 0)
     (fun t => if t ≤ 1 then 0 else Real.exp t / 2) ![(1 : ℝ)] (fun _ _ => 1 / 2)
