@@ -1,31 +1,35 @@
-# Grothendieck construction of an indexed category
+# Contravariant Grothendieck construction
 
-For an $\mathcal S$-indexed category $\mathcal C$, its **Grothendieck construction**
-$\int\mathcal C$ has objects $(A,X)$ with $A\in\mathcal S$ and $X\in\mathcal C_A$.
-A morphism $(A,X)\to(B,Y)$ is a pair $(f,u)$ with $f:A\to B$ and
-$u:X\to f^*Y$ in $\mathcal C_A$.
-
-If the indexing's unit and composition isomorphisms are $u_A$ and $\alpha_{f,g}$, the
-identity at $(A,X)$ is $(1_A,u_{A,X})$ and composition is
+Let $\mathcal S$ be a category and let
+$F:\operatorname{LocallyDiscrete}(\mathcal S^{\mathrm{op}})\to\mathbf{Cat}$ be a
+pseudofunctor. The **CoGrothendieck construction** $\int^{c}F$ has objects $(A,X)$,
+where $A\in\mathcal S$ and $X\in F(A)$, and morphisms
 
 $$
-(g,v)\circ(f,u)=
-\bigl(gf,\ \alpha_{f,g,Z}\circ f^*(v)\circ u\bigr).
+(f,u):(A,X)\longrightarrow(B,Y),\qquad
+f:A\to B,\quad u:X\to F(f^{\mathrm{op}})(Y).
 $$
 
-The projection $\pi:\int\mathcal C\to\mathcal S$ sends $(A,X)$ to $A$ and $(f,u)$ to
-$f$. Its canonical cartesian lift of $f:A\to B$ at $(B,Y)$ is
-$(f,1):(A,f^*Y)\to(B,Y)$; an arrow $(f,u)$ is cartesian precisely when $u$ is an
-isomorphism. Thus the construction includes the displayed cleavage of the projection.
+Its identities use the inverse of $F$'s identity comparison. For composable $(f,u)$ and
+$(g,v)$, its base component is $g\circ f$, and its fibre component is
 
-## Depends on
+$$
+X\xrightarrow{u}F(f^{\mathrm{op}})Y
+\xrightarrow{F(f^{\mathrm{op}})(v)}F(f^{\mathrm{op}})F(g^{\mathrm{op}})Z
+\xrightarrow{(F.\mathrm{mapComp}_{g^{\mathrm{op}},f^{\mathrm{op}}})^{-1}}
+F((g\circ f)^{\mathrm{op}})Z.
+$$
 
-- [Indexed category](indexed-category.md)
-
-## Proof depends on
+The projection `CoGrothendieck.forget` sends objects and morphisms to their base
+components. It is a fibered category, with the canonical cartesian lift
+$(f,1):(A,F(f^{\mathrm{op}})Y)\to(B,Y)$. No pullbacks or topos structure on the base
+are required.
 
 ## Sources
 
-- B. Jacobs, *Categorical Logic and Type Theory*, North-Holland, 1999,
-  Definition 1.10.1 and Proposition 1.10.2(i), pp. 107–108, with the cartesian-lifting
-  universal property of §1.1. [Book](https://www.cs.ru.nl/B.Jacobs/CLT/bookinfo.html).
+- Mathlib, [`CategoryTheory.Pseudofunctor.CoGrothendieck`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Bicategory/Grothendieck.lean#L234 "CategoryTheory.Pseudofunctor.CoGrothendieck"),
+  `Mathlib.CategoryTheory.Bicategory.Grothendieck`; the hom/category structure is at
+  lines 250–309 and the projection at line 315.
+- Mathlib, [`cartesianLift`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/FiberedCategory/Grothendieck.lean#L41)
+  and the [`IsFibered` instance](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/FiberedCategory/Grothendieck.lean#L76),
+  for the canonical lifts of the projection.
