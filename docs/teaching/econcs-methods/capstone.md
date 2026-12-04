@@ -38,6 +38,8 @@ A printed `true` is an execution result. Separately, `pricesCertify` proves in t
 | Triangle | $\tfrac32$ attained by halves, bounded by the summed degree constraints | weak duality, and Edmonds' theorem for the matching side | fractional optimum $\tfrac32$, integral optimum $1$ |
 | Equilibrium | excess demand $z(p) = 2(\tfrac12 - p_0)(p_1, -p_0)$ | `ExchangeEconomy.exists_isFreeDisposalEquilibrium` and `exists_excessDemand_eq_zero` | an equilibrium exists; by direct computation it is $(\tfrac12, \tfrac12)$ and clears exactly |
 
+The client also proves that a zero-gap rational certificate exists for $\max x$ subject to $2x\le1$ and $x\ge0$, starting from the feasible point $0$ and the upper bound $1/2$. It does not run an optimizer.
+
 The client also verifies the week-10 midpoint value and nonintegrality. For the general comparison, `exists_perm_assignmentValue_le` applied to the $2 \times 2$ valuation $\begin{pmatrix} 3 & 1 \\ 2 & 4 \end{pmatrix}$ and the even split gives a permutation with welfare at least $5$; `isGreatest_welfare` identifies the best as $7$.
 
 The final source-form examples use the transpose to apply weak and strong duality with the minimization primal of Williamson–Shmoys, Appendix A, Theorems A.1–A.2. For A.2 the client compares an arbitrary optimal pair with an attained equal-objective pair; optimality is not silently identified with objective equality.
