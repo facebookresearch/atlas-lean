@@ -24,3 +24,8 @@ The statements below develop morava power operations.
 - [Critical weights and Frobenius congruences](critical-weights-and-congruences/README.md)
 
 - [Deformation sheaves and power operations](deformation-sheaf-comparison/README.md)
+
+- [Coherent permutation action models](permutation-action-models/README.md)
+- [Permutation transfer and Sylow proof inputs](permutation-theory-support/README.md)
+- [Rational Hopf and weight models](rational-hopf-models/README.md)
+- [Rational primitive reconstruction proofs](rational-hopf-proof/README.md)
