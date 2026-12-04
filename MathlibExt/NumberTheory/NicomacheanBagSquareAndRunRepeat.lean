@@ -328,8 +328,9 @@ private theorem sqrt_factor_secondDifference_tendsto :
   have hrem_diff :
       Tendsto (fun m : ℕ => (f (m + 2) - L (m + 2)) - 2 * (f (m + 1) - L (m + 1)) +
         (f m - L m)) atTop (𝓝 0) := by
-    have h0 := (hrem2.sub (tendsto_const_nhds.mul hrem1)).add hrem
-    simpa using h0
+    have h0 := (hrem2.sub ((tendsto_const_nhds (x := (2 : ℝ))).mul hrem1)).add hrem
+    have hzero : c * (1 / (2 * a)) - 2 * (c * (1 / (2 * a))) + c * (1 / (2 * a)) = 0 := by ring
+    rwa [hzero] at h0
   have hL_diff : ∀ m : ℕ, L (m + 2) - 2 * L (m + 1) + L m = 2 * a := by
     intro m
     dsimp [L]
