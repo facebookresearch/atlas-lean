@@ -5,6 +5,7 @@ Spacetime geometry, relativistic fields and the mathematical structures used to 
 - [Black holes and singularities](black-holes-and-singularities/README.md)
 - [Conformal infinity and cosmology](conformal-infinity-and-cosmology/README.md)
 - [Lorentz spinors and the celestial sphere](lorentz-spinors-and-celestial-sphere/README.md)
+- [Lorentzian geometry and causal structure](lorentzian-geometry-and-causal-structure/README.md)
 - [Quantum foundations and gravitational state reduction](quantum-foundations-and-state-reduction/README.md)
 - [Spin networks and loop variables](spin-networks-and-loop-variables/README.md)
 - [Twistor geometry](twistor-geometry/README.md)
