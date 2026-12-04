@@ -271,6 +271,7 @@ theorem positiveTailHomologyIso_π (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (
       rw [← Category.assoc eC₀.hom (T.sc' 1 0 0).homologyπ (rH.hom ≫ eH₁.inv),
         ← HomologicalComplex.π_homologyIsoSc'_hom T 1 0 0 (by simp) (by simp)]
       simp only [Category.assoc]
+      rfl
   | succ n =>
       simpa only [positiveTailCyclesIso, positiveTailHomologyIso, positiveTail] using
         (K.homologyπ_restrictionHomologyIso_hom
