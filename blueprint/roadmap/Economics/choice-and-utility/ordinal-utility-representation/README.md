@@ -1,5 +1,7 @@
 # Ordinal utility representation
 
+Start with the [undergraduate course on players, preferences, profiles, and utility](players-preferences-profiles-and-utility.md) for worked examples connecting these rankings to lottery choices and games.
+
 - [Utility representation of a preference](represents.md)
 - [Utility-maximizing choice from a menu](utility-choice.md)
 - [Ordinal invariance of utility representations](comp-strict-mono.md)
