@@ -16,11 +16,11 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Resource prices certify optimal welfare
 
-Two workshops buy divisible quantities `s,t ≥ 0` of a production activity. The activities
-use a common resource at rates `1,1` and a second resource at rates `2,1`; the supplies
-are `4,5`. Their gross values per unit are `3,2`. Running the first activity at `1` and
-the second at `3` creates welfare `9`. Unit prices `1,1` cover both marginal values and
-exhaust both supplies, so they certify optimality even against arbitrary real allocations.
+Two production activities run at levels `s,t ≥ 0`. They use a common resource at rates `1,1`
+and a second resource at rates `2,1`; the supplies are `4,5`. Their gross values per unit are
+`3,2`. Running the activities at `1,3` exhausts both supplies and creates welfare `9`. Unit
+prices `1,1` exactly cover both marginal values, so the allocation and prices together certify
+optimality even against arbitrary real allocations.
 
 The example encodes the dual certificate from Boyd and Vandenberghe,
 *Convex Optimization* (2004), §§5.2, 5.5.2, with the exact-rational Atlas checker.

@@ -49,10 +49,34 @@ theorem complementaryExample :
     change _ ≤ ∑ k, A k j * (![3, 0] : Fin 2 → ℝ) k
     fin_cases j <;> norm_num [A, Fin.sum_univ_two]
 
-/-- Increasing only the price of the slack resource creates a positive duality gap. -/
+/-- Conversely the complementary allocation and prices have equal objectives. -/
+theorem exampleObjectivesAgree :
+    (![3, 1] : Fin 2 → ℝ) ⬝ᵥ ![2, 0] = (![2, 4] : Fin 2 → ℝ) ⬝ᵥ ![3, 0] := by
+  apply (objectives_eq_iff_complementarySlackness A ![2, 4] ![3, 1]
+    (x := ![2, 0]) (y := ![3, 0]) ?_ ?_ ?_ ?_).mpr complementaryExample
+  · exact Fin.forall_fin_two.mpr ⟨by norm_num, by norm_num⟩
+  · intro i
+    fin_cases i <;> norm_num [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  · exact Fin.forall_fin_two.mpr ⟨by norm_num, by norm_num⟩
+  · intro j
+    change _ ≤ ∑ k, A k j * (![3, 0] : Fin 2 → ℝ) k
+    fin_cases j <;> norm_num [A, Fin.sum_univ_two]
+
+/-- Raising the unused resource's price preserves dual feasibility but opens a gap of four. -/
 theorem unusedResourcePriceGap :
-    (![2, 4] : Fin 2 → ℝ) ⬝ᵥ ![3, 1] - (![3, 1] : Fin 2 → ℝ) ⬝ᵥ ![2, 0] = 4 := by
-  norm_num [dotProduct, Fin.sum_univ_two]
+    (0 ≤ (![3, 1] : Fin 2 → ℝ) ∧ (![3, 1] : Fin 2 → ℝ) ≤ Aᵀ *ᵥ ![3, 1]) ∧
+      (![2, 4] : Fin 2 → ℝ) ⬝ᵥ ![3, 1] - (![3, 1] : Fin 2 → ℝ) ⬝ᵥ ![2, 0] = 4 := by
+  refine ⟨⟨Fin.forall_fin_two.mpr ⟨by norm_num, by norm_num⟩, ?_⟩, ?_⟩
+  · intro j
+    change _ ≤ ∑ k, A k j * (![3, 1] : Fin 2 → ℝ) k
+    fin_cases j <;> norm_num [A, Fin.sum_univ_two]
+  · rw [dualityGap_eq_slackProducts A]
+    have hAt : Aᵀ *ᵥ (![3, 1] : Fin 2 → ℝ) = ![3, 4] := by
+      ext j
+      change (∑ k, A k j * (![3, 1] : Fin 2 → ℝ) k) = _
+      fin_cases j <;> norm_num [A, Fin.sum_univ_two]
+    rw [hAt]
+    norm_num [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 /-- Matching objectives without primal feasibility: the first resource is overused and
 its positive price times its slack is not zero. -/
