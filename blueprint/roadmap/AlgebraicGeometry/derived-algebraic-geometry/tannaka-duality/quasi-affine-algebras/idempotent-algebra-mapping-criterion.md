@@ -9,8 +9,8 @@ The fold map A⊗_B A→A is an equivalence, so the Yoneda mapping-space diagona
 ## Depends on
 
 - [Compact localization of a commutative algebra object](compact-localization-of-commutative-algebra.md)
-- [Commutative algebras in a symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/infinity-operads/commutative-algebras/commutative-algebra-infinity-category.md)
-- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
+- [Commutative algebras in a symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/infinity-operads/commutative-algebras/commutative-algebra-infinity-category.md)
+- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
 
 ## Proof depends on
 

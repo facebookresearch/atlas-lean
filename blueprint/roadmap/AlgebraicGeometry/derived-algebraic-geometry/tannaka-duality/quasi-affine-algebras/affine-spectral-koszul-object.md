@@ -5,7 +5,7 @@ For a connective commutative ring spectrum R, choose scalar endomorphisms f1,…
 ## Depends on
 
 - [Module spectra over a ring spectrum](../../../../Topology/algebraic-topology/stable-homotopy-theory/stable-structure/stable-limits-and-exactness/module-spectra.md)
-- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
+- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
 - [Exactness of stable mapping spectra](../../../../CategoryTheory/higher-categories/stable-infinity-categories/mapping-spectrum-exactness.md)
 
 ## Sources

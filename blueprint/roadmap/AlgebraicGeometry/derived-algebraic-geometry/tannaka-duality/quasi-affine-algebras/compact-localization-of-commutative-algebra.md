@@ -8,10 +8,10 @@ underlying C-object.
 
 ## Depends on
 
-- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
-- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
+- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
+- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
 - [Kappa-compact object in an infinity-category](../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/kappa-compact-object.md)
-- [Algebra for an infinity-operad](../../../../CategoryTheory/monoidal-categories/infinity-operads/operadic-algebra.md)
+- [Algebra for an infinity-operad](../../../../CategoryTheory/monoidal-categories/higher-algebra/infinity-operads/operadic-algebra.md)
 
 ## Sources
 

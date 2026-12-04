@@ -17,7 +17,7 @@ collar-gluing with a disk to recover the original manifold.
 
 - [Disk algebra](disk-algebra.md)
 - [Manifold homology theory](manifold-homology-theory.md)
-- [Presentably symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
+- [Presentably symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
 
 ## Proof depends on
 
