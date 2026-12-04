@@ -30,6 +30,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open scoped Topology RightActions ZeroAtInfty CStarModule.Right
+open scoped ComplexOrder BoundedContinuousFunction
 open CStarModule.ContinuousMap.ScalarMultiplier
 open Filter
 
@@ -163,8 +164,9 @@ private def c0Spike : C₀(ℕ, ℂ) where
   continuous_toFun := continuous_of_discreteTopology
   zero_at_infty' := by
     have hne : ∀ᶠ n : ℕ in Filter.cocompact ℕ, n ≠ 0 := by
-      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff] using
-        (isCompact_singleton : IsCompact ({0} : Set ℕ)).compl_mem_cocompact
+      filter_upwards [(isCompact_singleton : IsCompact ({0} : Set ℕ)).compl_mem_cocompact]
+        with n hn
+      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff] using hn
     have heq : (fun n : ℕ => if n = 0 then (1 : ℂ) else 0) =ᶠ[Filter.cocompact ℕ]
         (fun _ => 0) := by
       filter_upwards [hne] with n hn

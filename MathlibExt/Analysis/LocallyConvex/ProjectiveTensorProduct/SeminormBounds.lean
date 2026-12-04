@@ -41,12 +41,12 @@ private def binaryBoundFactorSeminorm : ∀ i, Seminorm 𝕜 (BinaryFactors E F 
   | .inl _ => p.comp (ULift.moduleEquiv : ULift.{uF} E ≃ₗ[𝕜] E).toLinearMap
   | .inr _ => q.comp (ULift.moduleEquiv : ULift.{uE} F ≃ₗ[𝕜] F).toLinearMap
 
-private def binaryBoundFactorGroup :
+@[instance_reducible] private def binaryBoundFactorGroup :
     ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) := fun i =>
   AddGroupSeminorm.toSeminormedAddCommGroup
     (binaryBoundFactorSeminorm 𝕜 E F p q i).toAddGroupSeminorm
 
-private def binaryBoundFactorSpace :
+@[instance_reducible] private def binaryBoundFactorSpace :
     letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
       binaryBoundFactorGroup 𝕜 E F p q
     ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) := by
@@ -57,7 +57,7 @@ private def binaryBoundFactorSpace :
       norm_smul_le := fun c v =>
         (map_smul_eq_mul (binaryBoundFactorSeminorm 𝕜 E F p q i) c v).le }
 
-private def binaryBoundTensorGroup :
+@[instance_reducible] private def binaryBoundTensorGroup :
     letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
       binaryBoundFactorGroup 𝕜 E F p q
     letI : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) :=
@@ -70,7 +70,7 @@ private def binaryBoundTensorGroup :
   exact AddGroupSeminorm.toSeminormedAddCommGroup
     (PiTensorProduct.projectiveSeminorm (𝕜 := 𝕜) (E := BinaryFactors E F)).toAddGroupSeminorm
 
-private def binaryBoundTensorSpace :
+@[instance_reducible] private def binaryBoundTensorSpace :
     letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
       binaryBoundFactorGroup 𝕜 E F p q
     letI : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) :=
@@ -81,8 +81,10 @@ private def binaryBoundTensorSpace :
     binaryBoundFactorGroup 𝕜 E F p q
   letI : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) :=
     binaryBoundFactorSpace 𝕜 E F p q
+  let M : Module 𝕜 (⨂[𝕜] i, BinaryFactors E F i) :=
+    PiTensorProduct.module' (R := 𝕜) (R₁ := 𝕜) (s := BinaryFactors E F)
   letI := binaryBoundTensorGroup 𝕜 E F p q
-  exact { toModule := inferInstance
+  exact { toModule := M
           norm_smul_le := PiTensorProduct.projectiveSeminorm_smul_le }
 
 private theorem binaryBound_norm_product (m : ∀ i, BinaryFactors E F i) :
@@ -174,7 +176,10 @@ theorem seminorm_le_of_tmul_bound
   intro z
   have hb := PiTensorProduct.norm_eval_le_projectiveSeminorm f (binaryPiEquiv 𝕜 E F z)
   change ‖PiTensorProduct.lift L (binaryPiEquiv 𝕜 E F z)‖ ≤ ‖f‖ * ‖binaryPiEquiv 𝕜 E F z‖ at hb
-  rw [← hLift, LinearEquiv.symm_apply_apply] at hb
+  rw [← hLift] at hb
+  change ‖(binaryPiEquiv 𝕜 E F).symm (binaryPiEquiv 𝕜 E F z)‖ ≤
+    ‖f‖ * ‖binaryPiEquiv 𝕜 E F z‖ at hb
+  rw [LinearEquiv.symm_apply_apply] at hb
   change r z ≤ (C : ℝ) * seminorm 𝕜 E F p q z
   calc
     r z ≤ ‖f‖ * ‖binaryPiEquiv 𝕜 E F z‖ := hb
