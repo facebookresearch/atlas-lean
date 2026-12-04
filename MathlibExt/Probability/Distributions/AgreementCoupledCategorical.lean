@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Topology.Algebra.Order.Field
+public import MathlibExt.Probability.WeightLaw
 
 /-!
 # Agreement-coupled categorical distributions
@@ -29,25 +30,21 @@ labels; a positive coupling `φ k l` raises the weight of the labellings with `c
 * `agreementFactor φ c`: the product `∏_{k < l} (1 + φ k l * 𝟙[c k = c l])`.
 * `agreementWeight π φ c`, `agreementNormalizer π φ` and `agreementProb π φ c`: the unnormalized
   weight of a labelling, the total weight of all labellings and their quotient.
-* `categoricalMeasure p`: the measure `∑ a, p a • δ_a` of a weight vector `p`, with negative
-  weights read as `0`.
-* `agreementLaw π φ`: the measure `∑ c, agreementProb π φ c • δ_c` on labellings, with negative
-  values read as `0`.
+* `agreementLaw π φ`: the law `weightLaw (agreementProb π φ)` on labellings, that is the measure
+  `∑ c, agreementProb π φ c • δ_c`, with negative values read as `0`.
 
 ## Main results
 
 * `one_le_agreementFactor` and `agreementWeight_nonneg`: for nonnegative couplings every
   agreement factor is at least `1`, and for nonnegative weights and couplings every weight is
   nonnegative.
-* `agreementLaw_apply`, `agreementLaw_singleton`, `categoricalMeasure_singleton`: the masses of
-  sets and points; `isFiniteMeasure_categoricalMeasure` and
-  `isProbabilityMeasure_categoricalMeasure` (for nonnegative weights summing to `1`).
+* `agreementLaw_apply` and `agreementLaw_singleton`: the masses of sets and points.
 * `measurable_agreementProb`: each probability depends measurably on `(π, φ)`.
 * `agreementNormalizer_zero`, `agreementProb_zero`, `agreementLaw_zero` and
   `iIndepFun_agreementLaw_zero`: when every `π k` sums to `1` and all couplings are zero, the
   normalizer is `1` and the probability of `c` is `∏ k, π k (c k)`; if moreover every `π k` has
-  nonnegative entries, the law is the product of the categorical laws
-  `categoricalMeasure (π k)`, so the coordinates `c k` are independent.
+  nonnegative entries, the law is the product of the categorical laws `weightLaw (π k)`
+  (`MathlibExt.Probability.WeightLaw`), so the coordinates `c k` are independent.
 * Two coordinates (`ι = Fin 2`), with `s = ∑ a, π 0 a * π 1 a`: `agreementFactor_fin_two` gives
   the factor `1 + φ 0 1 * 𝟙[c 0 = c 1]`; by `agreementWeight_fin_two_of_eq` and
   `agreementWeight_fin_two_of_ne` a labelling with `c 0 = c 1` has its weight multiplied by
@@ -72,7 +69,7 @@ labels; a positive coupling `φ k l` raises the weight of the labellings with `c
 
 set_option autoImplicit false
 
-open MeasureTheory Filter Topology Finset
+open MeasureTheory Filter Topology Finset MathlibExt.Probability
 open scoped ENNReal
 
 namespace ProbabilityTheory
@@ -124,27 +121,17 @@ noncomputable def agreementProb {ι α : Type*} [Fintype ι] [LinearOrder ι] [F
     [DecidableEq α] (π : ι → α → ℝ) (φ : ι → ι → ℝ) (c : ι → α) : ℝ :=
   agreementWeight π φ c / agreementNormalizer π φ
 
-/-- **Categorical measure of a weight vector.** For a finite set $\alpha$ and
-$p : \alpha \to \mathbb{R}$, the measure $\sum_a p_a^+ \, \delta_a$ on $\alpha$, where
-$p_a^+ = \max(p_a, 0)$ is read in $[0, \infty]$.
-
-Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
-clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.1,
-Eq. (2). -/
-noncomputable def categoricalMeasure {α : Type*} [MeasurableSpace α] [Fintype α]
-    (p : α → ℝ) : Measure α :=
-  ∑ a, ENNReal.ofReal (p a) • Measure.dirac a
-
-/-- **Agreement-coupled law of labellings.** The measure
-$\sum_{c : \iota \to \alpha} q_c^+ \, \delta_c$ on labellings, where $q_c$ is the
-agreement-coupled probability of $c$ and $q_c^+ = \max(q_c, 0)$ is read in $[0, \infty]$.
+/-- **Agreement-coupled law of labellings.** The law `weightLaw` of the agreement-coupled
+probabilities: the measure $\sum_{c : \iota \to \alpha} q_c^+ \, \delta_c$ on labellings, where
+$q_c$ is the agreement-coupled probability of $c$ and $q_c^+ = \max(q_c, 0)$ is read in
+$[0, \infty]$.
 
 Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
 clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.2,
 Eq. (3). -/
 noncomputable def agreementLaw {ι α : Type*} [Fintype ι] [LinearOrder ι] [Fintype α]
     [DecidableEq α] [MeasurableSpace α] (π : ι → α → ℝ) (φ : ι → ι → ℝ) : Measure (ι → α) :=
-  ∑ c : ι → α, ENNReal.ofReal (agreementProb π φ c) • Measure.dirac c
+  weightLaw (agreementProb π φ)
 
 /-! ### Basic properties -/
 
@@ -194,7 +181,7 @@ theorem agreementLaw_apply {ι α : Type*} [Fintype ι] [LinearOrder ι] [Fintyp
     (A : Set (ι → α)) [DecidablePred (· ∈ A)] :
     agreementLaw π φ A = ∑ c ∈ univ.filter (· ∈ A), ENNReal.ofReal (agreementProb π φ c) := by
   rw [sum_filter]
-  simp [agreementLaw, Measure.dirac_apply, Set.indicator_apply]
+  simp [agreementLaw, weightLaw, Measure.dirac_apply, Set.indicator_apply]
 
 /-- **Value of the agreement-coupled law at a labelling.** For every labelling $c$, the
 agreement-coupled law gives $\{c\}$ the mass $q_c^+ = \max(q_c, 0)$, where $q_c$ is the
@@ -208,45 +195,13 @@ theorem agreementLaw_singleton {ι α : Type*} [Fintype ι] [LinearOrder ι] [Fi
     (φ : ι → ι → ℝ) (c : ι → α) :
     agreementLaw π φ {c} = ENNReal.ofReal (agreementProb π φ c) := by
   classical
-  simp [agreementLaw, Set.indicator_apply]
+  simp [agreementLaw, weightLaw, Set.indicator_apply]
 
-/-- **Value of a categorical measure at a label.** For every weight vector $p$ and label $a$,
-the categorical measure gives $\{a\}$ the mass $p_a^+ = \max(p_a, 0)$.
-
-Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
-clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.1,
-Eq. (2). -/
-theorem categoricalMeasure_singleton {α : Type*} [MeasurableSpace α] [Fintype α]
+private theorem weightLaw_singleton {α : Type*} [MeasurableSpace α] [Fintype α]
     [MeasurableSingletonClass α] (p : α → ℝ) (a : α) :
-    categoricalMeasure p {a} = ENNReal.ofReal (p a) := by
+    weightLaw p {a} = ENNReal.ofReal (p a) := by
   classical
-  simp [categoricalMeasure, Set.indicator_apply]
-
-/-- **Categorical measures are finite.** For every weight vector $p$ on a finite set, the
-categorical measure $\sum_a p_a^+ \, \delta_a$ is a finite measure.
-
-Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
-clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.1,
-Eq. (2). -/
-theorem isFiniteMeasure_categoricalMeasure {α : Type*} [MeasurableSpace α] [Fintype α]
-    (p : α → ℝ) : IsFiniteMeasure (categoricalMeasure p) := by
-  refine ⟨?_⟩
-  simp [categoricalMeasure, ENNReal.sum_lt_top]
-
-/-- **Categorical measures of probability vectors are probability measures.** If the weights
-$p_a$ are nonnegative and sum to $1$, then the categorical measure
-$\sum_a p_a \, \delta_a$ is a probability measure.
-
-Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
-clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.1,
-Eq. (2). -/
-theorem isProbabilityMeasure_categoricalMeasure {α : Type*} [MeasurableSpace α] [Fintype α]
-    {p : α → ℝ} (hp0 : ∀ a, 0 ≤ p a) (hp : ∑ a, p a = 1) :
-    IsProbabilityMeasure (categoricalMeasure p) := by
-  refine ⟨?_⟩
-  have h : categoricalMeasure p Set.univ = ∑ a, ENNReal.ofReal (p a) := by
-    simp [categoricalMeasure]
-  rw [h, ← ENNReal.ofReal_sum_of_nonneg fun a _ => hp0 a, hp, ENNReal.ofReal_one]
+  simp [weightLaw, Set.indicator_apply]
 
 /-- **Agreement-coupled probabilities depend measurably on the parameters.** For every
 labelling $c$, the map $(\pi, \varphi) \mapsto$ (agreement-coupled probability of $c$) is
@@ -300,12 +255,10 @@ the paragraph after Eq. (3). -/
 theorem agreementLaw_zero {ι α : Type*} [Fintype ι] [LinearOrder ι] [Fintype α] [DecidableEq α]
     [MeasurableSpace α] [MeasurableSingletonClass α] {π : ι → α → ℝ}
     (hπ0 : ∀ k a, 0 ≤ π k a) (hπ : ∀ k, ∑ a, π k a = 1) :
-    agreementLaw π 0 = Measure.pi fun k => categoricalMeasure (π k) := by
-  have : ∀ k, IsFiniteMeasure (categoricalMeasure (π k)) := fun k =>
-    isFiniteMeasure_categoricalMeasure (π k)
+    agreementLaw π 0 = Measure.pi fun k => weightLaw (π k) := by
   refine Measure.ext_of_singleton fun c => ?_
   rw [Measure.pi_singleton, agreementLaw_singleton]
-  simp only [categoricalMeasure_singleton, agreementProb_zero hπ]
+  simp only [weightLaw_singleton, agreementProb_zero hπ]
   rw [← ENNReal.ofReal_prod_of_nonneg fun k _ => hπ0 k (c k)]
 
 /-- **Zero couplings make the coordinates independent.** If every weight vector $\pi_k$ has
@@ -319,8 +272,8 @@ theorem iIndepFun_agreementLaw_zero {ι α : Type*} [Fintype ι] [LinearOrder ι
     [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α] {π : ι → α → ℝ}
     (hπ0 : ∀ k a, 0 ≤ π k a) (hπ : ∀ k, ∑ a, π k a = 1) :
     iIndepFun (fun k (c : ι → α) => c k) (agreementLaw π 0) := by
-  have : ∀ k, IsProbabilityMeasure (categoricalMeasure (π k)) := fun k =>
-    isProbabilityMeasure_categoricalMeasure (hπ0 k) (hπ k)
+  have : ∀ k, IsProbabilityMeasure (weightLaw (π k)) := fun k =>
+    isProbabilityMeasure_weightLaw (π k) (hπ0 k) (hπ k)
   rw [agreementLaw_zero hπ0 hπ]
   exact iIndepFun_pi (X := fun _ => id) fun _ => aemeasurable_id
 

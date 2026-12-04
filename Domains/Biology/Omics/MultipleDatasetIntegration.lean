@@ -284,7 +284,7 @@ clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297,
 the paragraph after Eq. (3). -/
 theorem allocationPrior_zero {π : Fin K → Fin N → ℝ} (hπ0 : ∀ k c, 0 ≤ π k c)
     (hπ : ∀ k, ∑ c, π k c = 1) :
-    allocationPrior π 0 = Measure.pi fun k => categoricalMeasure (π k) :=
+    allocationPrior π 0 = Measure.pi fun k => MathlibExt.Probability.weightLaw (π k) :=
   agreementLaw_zero hπ0 hπ
 
 /-- **Zero association makes the allocations independent across datasets.** If every

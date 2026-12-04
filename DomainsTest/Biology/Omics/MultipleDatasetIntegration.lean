@@ -500,4 +500,61 @@ theorem fusionFraction_samples3_single : fusionFraction samples3 {1} 0 = 1 := by
   rw [fusionFraction, h]
   norm_num
 
+/-! ### Two genes and the association prior -/
+
+/-- **Test: the fusion event of a gene ignores the other genes.** For two genes allocated to
+`(0, 0)` and `(0, 1)`, the allocation lies in the fusion event of gene `0` across datasets
+`{0, 1}` and not in the fusion event of gene `1`.
+
+Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
+clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.4. -/
+theorem fusionEvent_two_genes :
+    (![![0, 0], ![0, 1]] : Fin 2 → Fin 2 → Fin 2) ∈ fusionEvent 2 {0, 1} 0 ∧
+      (![![0, 0], ![0, 1]] : Fin 2 → Fin 2 → Fin 2) ∉ fusionEvent 2 {0, 1} 1 := by
+  decide
+
+/-- **Test masses for two genes.** The mass `1` on the allocation of two genes in two datasets
+with gene `0` at `(0, 0)` and gene `1` at `(0, 1)`, and the mass `0` on every other allocation.
+
+Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
+clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.4. -/
+noncomputable def mPt (c : Fin 2 → Fin 2 → Fin 2) : ℝ≥0∞ :=
+  if c = ![![0, 0], ![0, 1]] then 1 else 0
+
+/-- **Test: fusion probabilities of two genes.** Under the masses `mPt` gene `0` is fused across
+datasets `{0, 1}` with posterior probability `1` and gene `1` with posterior probability `0`.
+
+Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
+clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.4. -/
+theorem fusionProb_mPt :
+    fusionProb mPt {0, 1} 0 = 1 ∧ fusionProb mPt {0, 1} 1 = 0 := by
+  refine ⟨?_, ?_⟩
+  · simp [fusionProb, posteriorProb, mPt, fusionEvent_two_genes.1]
+  · simp [fusionProb, posteriorProb, mPt, fusionEvent_two_genes.2]
+
+/-- **Test: only the gene with agreeing allocations is fused.** Under the masses `mPt` the set
+of genes fused across datasets `{0, 1}` is `{0}`.
+
+Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
+clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.4. -/
+theorem fusedGenes_mPt : fusedGenes mPt {0, 1} = {0} := by
+  ext i
+  fin_cases i <;> simp [fusedGenes, fusionProb_mPt.1, fusionProb_mPt.2, ENNReal.inv_lt_one]
+
+/-- **Test: an association prior with a negative entry gives no model.** No MDI model of two
+datasets of binary measurements with two components has as association prior the Dirac measure
+at the matrix with every entry `-1`.
+
+Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
+clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.2,
+Eq. (3). -/
+theorem not_exists_model_negative_coupling :
+    ¬ ∃ M : Model 2 2 (fun _ => Bool) (fun _ => Bool),
+      (M.couplingPrior : Measure (Fin 2 → Fin 2 → ℝ)) = Measure.dirac fun _ _ => -1 := by
+  rintro ⟨M, hM⟩
+  have h := M.coupling_nonneg
+  rw [hM, ae_dirac_eq, Filter.eventually_pure] at h
+  have := h 0 0
+  norm_num at this
+
 end DomainsTest.Biology.Omics.MultipleDatasetIntegration
