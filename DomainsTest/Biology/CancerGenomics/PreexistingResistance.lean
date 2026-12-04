@@ -119,6 +119,41 @@ example (c : Cell) : modelLaw {ω | Divides 1 1 ω.1 c} ≠ 1 := by
   rw [modelLaw_divides, Ne, ENNReal.ofReal_eq_one]
   norm_num
 
+theorem noiseLaw_divides (c : Cell) :
+    noiseLaw 0 {ω | Divides 1 1 ω c} = ENNReal.ofReal (1 / 2) := by
+  have hset : {ω : Noise | Divides 1 1 ω c} =
+      (fun ω : Noise ↦ ω c) ⁻¹' (univ ×ˢ (Iio half ×ˢ univ)) := by
+    ext ω
+    simp only [mem_prod, mem_preimage, mem_univ, true_and, mem_Iio]
+    change (((ω c).2.1 : I) : ℝ) < 1 / (1 + 1) ↔ (ω c).2.1 < half ∧ True
+    rw [show (1 : ℝ) / (1 + 1) = 1 / 2 by norm_num, and_true]
+    rfl
+  rw [hset, noiseLaw, (measurePreserving_eval_infinitePi _ c).measure_preimage
+      (MeasurableSet.univ.prod (measurableSet_Iio.prod MeasurableSet.univ)).nullMeasurableSet,
+    cellLaw, Measure.prod_prod, Measure.prod_prod, measure_univ, measure_univ, one_mul, mul_one,
+    unitInterval.volume_Iio]
+  rfl
+
+theorem coinLaw_mutates (c : Cell) :
+    coinLaw {ξ | Mutates (1 / 4) ξ c} = ENNReal.ofReal (1 / 4) := by
+  rw [show {ξ : Coins | Mutates (1 / 4) ξ c} = {ξ | ξ c ∈ Iio quarter} from rfl,
+    coinLaw_eval c measurableSet_Iio, unitInterval.volume_Iio]
+  rfl
+
+/-- The division coordinate of the cell noise and the coin of the same cell are independent
+under `modelLaw`. -/
+theorem modelLaw_divides_mutates (c : Cell) :
+    modelLaw {ω | Divides 1 1 ω.1 c ∧ Mutates (1 / 4) ω.2 c} =
+      ENNReal.ofReal (1 / 2) * ENNReal.ofReal (1 / 4) := by
+  change modelLaw ({ω | Divides 1 1 ω c} ×ˢ {ξ | Mutates (1 / 4) ξ c}) = _
+  rw [modelLaw, Measure.prod_prod, noiseLaw_divides, coinLaw_mutates]
+
+example (c : Cell) :
+    modelLaw {ω | Divides 1 1 ω.1 c ∧ Mutates (1 / 4) ω.2 c} ≠ ENNReal.ofReal (1 / 4) := by
+  rw [modelLaw_divides_mutates, ← ENNReal.ofReal_mul (by norm_num), Ne,
+    ENNReal.ofReal_eq_ofReal_iff (by norm_num) (by norm_num)]
+  norm_num
+
 /-! ### The counts of an explicit realisation
 
 Every cell lives `ln 2` and divides (`U = V = 1 / 2`, `b = 1`, `d = 0`); with all coins `0`
@@ -277,6 +312,14 @@ example (u : ℝ) (ξ : Coins) : resistantCount 1 0 u (-1) (halfNoise, ξ) = 0 :
 example (t : ℝ) (ht : 0 ≤ t) : ∫ ω, (sensitiveCount 1 0 1 t ω : ℝ) ∂modelLaw = 1 := by
   rw [integral_sensitiveCount zero_le_one le_rfl (by norm_num) zero_le_one le_rfl ht]
   norm_num
+
+/-- With `b = 1`, `d = 1` and `u = 1 / 2` the sensitive mean is `e^{-t / 2}`. -/
+example (t : ℝ) (ht : 0 ≤ t) :
+    ∫ ω, (sensitiveCount 1 1 (1 / 2) t ω : ℝ) ∂modelLaw = Real.exp (-(1 / 2) * t) := by
+  rw [integral_sensitiveCount zero_le_one zero_le_one (by norm_num) (by norm_num) (by norm_num)
+    ht]
+  congr 1
+  ring
 
 /-- With `u = 0` the resistant mean is `0`. -/
 example (t : ℝ) (ht : 0 ≤ t) : ∫ ω, (resistantCount 1 0 0 t ω : ℝ) ∂modelLaw = 0 := by
