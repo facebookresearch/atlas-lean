@@ -12,6 +12,9 @@ public import MathlibExt.NumberTheory.ModularForms.CongruentDataModLambda
 
 open MetaMathlibExt.DeligneSerre67
 
+-- The absolute Galois group of `ℚ`, with its Krull topology.
+local notation "GQ" => (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+
 -- Under the residue-field embedding, for a character with values in `O`, the image of an
 -- eigenvalue at a good prime (`p = 5` for `N = 4`, `ℓ = 3`) lies in the field `k_f` over `O'`.
 example (O O' : Subring ℂ) [IsLocalRing O] [IsLocalRing O'] (hO : O ≤ O')
