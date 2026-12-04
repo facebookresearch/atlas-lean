@@ -132,6 +132,55 @@ example : winners dupReq dupBid ([0, 1, 0].erase 0) = [1] := by decide +kernel
 example : winners (Function.update dupReq 0 {0}) (Function.update dupBid 0 5) ([0, 1, 0].erase 0) =
     [0] := by decide +kernel
 
+/-! ### The same scan as greedy set packing
+
+The `GreedySetPacking` side is evaluated through the proved equalities with the scan. -/
+
+open Cslib.Algorithms.Lean.Approximation in
+/-- The course market: the whole bundle wins alone under both formulations. -/
+example : GreedySetPacking.greedyByList capReq (rankKey capReq capBid) = [0] ∧
+    GreedySetPacking.greedyPacking capReq capBid = {0} := by
+  rw [← winners_finRange, ← winners_finRange_toFinset_eq_greedyPacking capReq
+    (show ∀ i, 0 ≤ capBid i by decide +kernel)]
+  exact ⟨by decide +kernel, by decide +kernel⟩
+
+/-- A rejected bidder is charged to an outranking winner through `greedyBy_charge`: bidder `1`
+is blocked by bidder `0`. -/
+example : ∃ w ∈ winners capReq capBid (List.finRange 3), ¬Disjoint (capReq 1) (capReq w) ∧
+    Outranks capReq capBid w 1 ∧ [w, 1].Sublist (scanOrder capReq capBid (List.finRange 3)) :=
+  blocker_outranks capReq capBid _ (List.mem_finRange 1) (by decide +kernel)
+
+/-- Signed bids: `-3` and `1` on the same good. -/
+private def signReq : Fin 2 → Finset (Fin 1) := ![{0}, {0}]
+private def signBid : Fin 2 → ℚ := ![-3, 1]
+
+open Cslib.Algorithms.Lean.Approximation in
+/-- With the key `rankKey` the negative bid ranks last and bidder `1` wins; with the key
+`sqrtDensityKey` of `greedyPacking` the bid `-3` ranks like `3`, and bidder `0` wins. -/
+example : GreedySetPacking.greedyByList signReq (rankKey signReq signBid) = [1] ∧
+    GreedySetPacking.greedyByList signReq (GreedySetPacking.sqrtDensityKey signReq signBid) =
+      [0] := by
+  rw [← winners_finRange, greedyByList_sqrtDensityKey_eq_winners_abs]
+  exact ⟨by decide +kernel, by decide +kernel⟩
+
+/-- An empty request has key `0` and is disjoint from everything, so it is accepted. -/
+private def emptyReq : Fin 2 → Finset (Fin 1) := ![∅, {0}]
+private def emptyBid : Fin 2 → ℚ := ![5, 1]
+
+open Cslib.Algorithms.Lean.Approximation in
+example : GreedySetPacking.greedyByList emptyReq (rankKey emptyReq emptyBid) = [1, 0] := by
+  rw [← winners_finRange]
+  decide +kernel
+
+open Cslib.Algorithms.Lean.Approximation in
+/-- A duplicated bidder: on `[0, 1, 0]` the reindexed packing scan accepts position `1`, which
+maps back to bidder `1`; the later copy of bidder `0` is rejected. -/
+example : winners dupReq dupBid [0, 1, 0] =
+      (GreedySetPacking.greedyByList (dupReq ∘ [0, 1, 0].get)
+        (rankKey dupReq dupBid ∘ [0, 1, 0].get)).map [0, 1, 0].get ∧
+    winners dupReq dupBid [0, 1, 0] = [1] :=
+  ⟨winners_eq_map_greedyByList dupReq dupBid _, by decide +kernel⟩
+
 /-! ### Welfare decomposition and the empty market -/
 
 /-- One unit bid `9` at price `2`: welfare `9`, utility `7`, revenue `2`. -/

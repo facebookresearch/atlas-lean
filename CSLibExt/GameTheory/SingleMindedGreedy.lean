@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.Approximation.GreedySetPacking
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.List.Sort
 
@@ -38,6 +39,28 @@ exactly when its request is disjoint from every request accepted before it.
   `List.insertionSort`), so ties keep their order in `order` (`scanOrder_stable`).
   `scanFrom req used l` is the scan itself; `winners` runs it from the empty set of used goods
   on `scanOrder`.
+
+## Relation to greedy set packing
+
+`Cslib.Algorithms.Lean.Approximation.GreedySetPacking` runs the same scan on bids indexed by
+`Fin n` in index order, with any ranking key (`greedyBy`). This file builds on it:
+
+* `scanOrder_finRange`, `winners_finRange`: on `List.finRange n` the scan order is
+  `greedyOrder (rankKey req bid)` and the winners are `greedyByList req (rankKey req bid)`, for
+  signed bids and empty requests alike.
+* `scanOrder_eq_map_greedyOrder`, `winners_eq_map_greedyByList`: for an arbitrary list of
+  bidders, duplicates allowed, the same holds for the bids `order.get k`, mapped back by
+  `order.get`; the position in `order` is the tie priority.
+* `winners_finRange_toFinset_eq_greedyPacking`: for nonnegative bids `rankKey` is
+  `sqrtDensityKey`, so the winners are `greedyPacking req bid`. For signed bids `sqrtDensityKey`
+  ranks a negative bid like its absolute value (`greedyByList_sqrtDensityKey_eq_winners_abs`),
+  while `rankKey` ranks it below every nonnegative bid, and the winners can differ.
+* `winners_pairwise_disjoint` and `blocker_outranks` are obtained from `foldl_acceptStep` and
+  `greedyBy_charge`. The scan from a nonempty initial set of occupied goods
+  (`scanFrom req used`, `scanFrom_append`, `mem_scanFrom_append_cons_iff`), the first blocking
+  winner at a position of an unsorted list (`exists_blocker`, `firstBlocker_spec`) and the
+  dependence on reports (`scanOrder_erase`, `winners_congr`, `winners_erase_update`) have no
+  counterpart there.
 
 ## Main statements
 
@@ -514,6 +537,150 @@ variable (bid : ι → K) (order : List ι)
 listed in scan order. -/
 def winners : List ι := scanFrom req ∅ (scanOrder req bid order)
 
+/-! ### The scan as greedy set packing -/
+
+section Packing
+
+open Cslib.Algorithms.Lean.Approximation
+
+omit [Field K] [LinearOrder K] [DecidableEq ι] in
+/-- Folding `acceptStep` from accepted bids `acc` appends the scan of the remaining bids started
+from the goods of `acc`. -/
+theorem foldl_acceptStep_eq {n : ℕ} (S : Fin n → Finset G) (acc L : List (Fin n)) :
+    L.foldl (GreedySetPacking.acceptStep S) acc = acc ++ scanFrom S (goods S acc) L := by
+  induction L generalizing acc with
+  | nil => simp
+  | cons i L ih =>
+    rw [List.foldl_cons]
+    by_cases h : Disjoint (S i) (goods S acc)
+    · have hall : (acc.all fun w => decide (Disjoint (S w) (S i))) = true := by
+        rw [List.all_eq_true]
+        exact fun w hw => decide_eq_true (disjoint_goods_iff.mp h w hw).symm
+      simp only [GreedySetPacking.acceptStep, hall, ↓reduceIte]
+      rw [ih, scanFrom_cons_of_disjoint _ _ h, goods_append, goods_cons, goods_nil, union_empty,
+        List.append_assoc, List.singleton_append]
+    · have hall : ¬(acc.all fun w => decide (Disjoint (S w) (S i))) = true := by
+        rw [List.all_eq_true]
+        refine fun hall => h (disjoint_goods_iff.mpr fun w hw => ?_)
+        exact (of_decide_eq_true (hall w hw)).symm
+      simp only [GreedySetPacking.acceptStep, Bool.not_eq_true] at hall ⊢
+      simp only [hall, Bool.false_eq_true, ↓reduceIte]
+      rw [ih, scanFrom_cons_of_not_disjoint _ _ h]
+
+omit [Field K] [DecidableEq ι] in
+/-- The accepted list of `greedyByList` is the scan of `greedyOrder` from no occupied goods. -/
+theorem greedyByList_eq_scanFrom {n : ℕ} (S : Fin n → Finset G) (key : Fin n → K) :
+    GreedySetPacking.greedyByList S key = scanFrom S ∅ (GreedySetPacking.greedyOrder key) := by
+  rw [GreedySetPacking.greedyByList, foldl_acceptStep_eq, goods_nil, List.nil_append]
+
+omit [DecidableEq G] in
+/-- On `List.finRange n` the scan order is `greedyOrder (rankKey req bid)`. -/
+theorem scanOrder_finRange {n : ℕ} (S : Fin n → Finset G) (b : Fin n → K) :
+    scanOrder S b (List.finRange n) = GreedySetPacking.greedyOrder (rankKey S b) := by
+  rw [scanOrder_eq_insertionSort, GreedySetPacking.greedyOrder]
+  exact insertionSort_congr fun _ _ _ _ => Iff.rfl
+
+/-- **Same winners.** On `List.finRange n` the winners are `greedyByList req (rankKey req bid)`,
+in the same order. -/
+theorem winners_finRange {n : ℕ} (S : Fin n → Finset G) (b : Fin n → K) :
+    winners S b (List.finRange n) = GreedySetPacking.greedyByList S (rankKey S b) := by
+  rw [winners, scanOrder_finRange, greedyByList_eq_scanFrom]
+
+theorem winners_finRange_toFinset {n : ℕ} (S : Fin n → Finset G) (b : Fin n → K) :
+    (winners S b (List.finRange n)).toFinset = GreedySetPacking.greedyBy S (rankKey S b) := by
+  rw [winners_finRange]
+  rfl
+
+omit [DecidableEq G] in
+/-- For nonnegative bids `rankKey` is the key `sqrtDensityKey` of `greedyPacking`. -/
+theorem rankKey_eq_sqrtDensityKey [IsStrictOrderedRing K] {n : ℕ} (S : Fin n → Finset G)
+    {b : Fin n → K} (hb : ∀ i, 0 ≤ b i) : rankKey S b = GreedySetPacking.sqrtDensityKey S b :=
+  funext fun i => rankKey_of_nonneg (hb i)
+
+/-- For nonnegative bids the winners on `List.finRange n` are `greedyPacking req bid`. -/
+theorem winners_finRange_toFinset_eq_greedyPacking [IsStrictOrderedRing K] {n : ℕ}
+    (S : Fin n → Finset G) {b : Fin n → K} (hb : ∀ i, 0 ≤ b i) :
+    (winners S b (List.finRange n)).toFinset = GreedySetPacking.greedyPacking S b := by
+  rw [winners_finRange_toFinset, rankKey_eq_sqrtDensityKey S hb]
+  rfl
+
+/-- **Signed bids.** `greedyByList` with the key `sqrtDensityKey` accepts the winners for the
+absolute values of the bids. -/
+theorem greedyByList_sqrtDensityKey_eq_winners_abs [IsStrictOrderedRing K] {n : ℕ}
+    (S : Fin n → Finset G) (b : Fin n → K) :
+    GreedySetPacking.greedyByList S (GreedySetPacking.sqrtDensityKey S b) =
+      winners S (fun i => |b i|) (List.finRange n) := by
+  rw [winners_finRange, rankKey_eq_sqrtDensityKey S fun i => abs_nonneg (b i)]
+  congr 1
+  funext i
+  simp [GreedySetPacking.sqrtDensityKey]
+
+/-! #### Relabelling the bidders -/
+
+omit [DecidableEq G] [DecidableEq ι] in
+theorem rankInsert_map {κ : Type*} (f : κ → ι) (a : κ) (L : List κ) :
+    rankInsert req bid (f a) (L.map f) = (rankInsert (req ∘ f) (bid ∘ f) a L).map f := by
+  induction L with
+  | nil => rfl
+  | cons c L ih =>
+    by_cases h : Outranks req bid (f a) (f c)
+    · have h' : Outranks (req ∘ f) (bid ∘ f) a c := h
+      simp [rankInsert, h, h']
+    · have h' : ¬Outranks (req ∘ f) (bid ∘ f) a c := h
+      simp [rankInsert, h, h', ih]
+
+omit [DecidableEq G] [DecidableEq ι] in
+/-- Sorting commutes with relabelling the bidders. -/
+theorem scanOrder_map {κ : Type*} (f : κ → ι) (l : List κ) :
+    scanOrder req bid (l.map f) = (scanOrder (req ∘ f) (bid ∘ f) l).map f := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => simp only [List.map_cons, scanOrder, ih, rankInsert_map]
+
+omit [Field K] [LinearOrder K] [DecidableEq ι] in
+/-- Scanning commutes with relabelling the bidders. -/
+theorem scanFrom_map {κ : Type*} (f : κ → ι) (used : Finset G) (l : List κ) :
+    scanFrom req used (l.map f) = (scanFrom (req ∘ f) used l).map f := by
+  induction l generalizing used with
+  | nil => rfl
+  | cons a l ih =>
+    by_cases h : Disjoint (req (f a)) used
+    · rw [List.map_cons, scanFrom_cons_of_disjoint _ _ h,
+        scanFrom_cons_of_disjoint (req ∘ f) _ (show Disjoint ((req ∘ f) a) used from h), ih]
+      rfl
+    · rw [List.map_cons, scanFrom_cons_of_not_disjoint _ _ h,
+        scanFrom_cons_of_not_disjoint (req ∘ f) _ (show ¬Disjoint ((req ∘ f) a) used from h), ih]
+
+omit [DecidableEq ι] in
+theorem winners_map {κ : Type*} (f : κ → ι) (l : List κ) :
+    winners req bid (l.map f) = (winners (req ∘ f) (bid ∘ f) l).map f := by
+  rw [winners, scanOrder_map, scanFrom_map]
+  rfl
+
+omit [DecidableEq G] [DecidableEq ι] in
+/-- For an arbitrary list of bidders, duplicates allowed, the scan order is `greedyOrder` of the
+keys of the bids `order.get k`, mapped back by `order.get`. -/
+theorem scanOrder_eq_map_greedyOrder :
+    scanOrder req bid order =
+      (GreedySetPacking.greedyOrder (rankKey req bid ∘ order.get)).map order.get := by
+  conv_lhs => rw [← List.map_get_finRange order]
+  rw [scanOrder_map, scanOrder_finRange]
+  rfl
+
+omit [DecidableEq ι] in
+/-- **Reindexing.** For an arbitrary list of bidders, duplicates allowed and bids of any sign,
+the winners are the `greedyByList` winners of the bids `order.get k`, mapped back by
+`order.get`. -/
+theorem winners_eq_map_greedyByList :
+    winners req bid order =
+      (GreedySetPacking.greedyByList (req ∘ order.get) (rankKey req bid ∘ order.get)).map
+        order.get := by
+  conv_lhs => rw [← List.map_get_finRange order]
+  rw [winners_map, winners_finRange]
+  rfl
+
+end Packing
+
 /-- The allocation of the greedy mechanism: each winner receives exactly its request, every
 other bidder receives nothing. -/
 def allocation (i : ι) : Finset G := if i ∈ winners req bid order then req i else ∅
@@ -542,6 +709,12 @@ theorem isFeasible_iff_pairwiseDisjoint (S : Finset ι) :
     IsFeasible req S ↔ (S : Set ι).PairwiseDisjoint req :=
   Iff.rfl
 
+omit [DecidableEq G] [DecidableEq ι] in
+/-- For bids indexed by `Fin n`, a feasible set is a `GreedySetPacking.IsPacking`. -/
+theorem isFeasible_iff_isPacking {n : ℕ} (S : Fin n → Finset G) (T : Finset (Fin n)) :
+    IsFeasible S T ↔ Cslib.Algorithms.Lean.Approximation.GreedySetPacking.IsPacking S T :=
+  Iff.rfl
+
 omit [DecidableEq ι] in
 theorem winners_sublist : winners req bid order <+ scanOrder req bid order :=
   scanFrom_sublist req _ _
@@ -551,9 +724,13 @@ theorem mem_of_mem_winners {i : ι} (h : i ∈ winners req bid order) : i ∈ or
   mem_scanOrder.mp (mem_of_mem_scanFrom req h)
 
 omit [DecidableEq ι] in
+/-- The winners' requests are pairwise disjoint. -/
 theorem winners_pairwise_disjoint :
-    (winners req bid order).Pairwise fun a b => Disjoint (req a) (req b) :=
-  scanFrom_pairwise_disjoint req _ _
+    (winners req bid order).Pairwise fun a b => Disjoint (req a) (req b) := by
+  open Cslib.Algorithms.Lean.Approximation in
+  rw [winners_eq_map_greedyByList, List.pairwise_map]
+  exact (GreedySetPacking.foldl_acceptStep (req ∘ order.get) (rankKey req bid ∘ order.get) []
+    _ [] (GreedySetPacking.pairwise_greedyOrder _) (by simp) (by simp) List.Pairwise.nil).1
 
 omit [DecidableEq ι] in
 theorem winners_nodup (hne : ∀ i ∈ order, (req i).Nonempty) :
@@ -599,11 +776,18 @@ omit [DecidableEq ι] in
 theorem blocker_outranks {i : ι} (hi : i ∈ order) (hrej : i ∉ winners req bid order) :
     ∃ w ∈ winners req bid order, ¬Disjoint (req i) (req w) ∧ Outranks req bid w i ∧
       [w, i] <+ scanOrder req bid order := by
-  classical
-  obtain ⟨w, -, hw, hsub, hd, -⟩ :=
-    firstBlocker_spec req (mem_scanOrder.mpr hi) hrej
-  refine ⟨w, hw, hd, ?_, hsub⟩
-  exact List.pairwise_pair.mp ((scanOrder_pairwise req bid order).sublist hsub)
+  open Cslib.Algorithms.Lean.Approximation in
+  obtain ⟨k, rfl⟩ := List.mem_iff_get.mp hi
+  have hmem : ∀ {j}, j ∈ GreedySetPacking.greedyBy (req ∘ order.get)
+      (rankKey req bid ∘ order.get) → order.get j ∈ winners req bid order := fun hj => by
+    rw [winners_eq_map_greedyByList]
+    exact List.mem_map_of_mem (GreedySetPacking.mem_greedyBy.mp hj)
+  rcases GreedySetPacking.greedyBy_charge (req ∘ order.get) (rankKey req bid ∘ order.get) k with
+    hk | ⟨w, hw, hd, hkey, hsub⟩
+  · exact absurd (hmem hk) hrej
+  refine ⟨order.get w, hmem hw, fun h => hd h.symm, hkey, ?_⟩
+  rw [scanOrder_eq_map_greedyOrder]
+  exact hsub.map order.get
 
 /-! ### Dependence on reports -/
 
