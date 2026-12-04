@@ -230,7 +230,7 @@ theorem IsSolutionSemiflow.density_pos_iff (hΦ : m.IsSolutionSemiflow Φ)
   exact ⟨fun h => pos_of_mul_pos_left h (Real.exp_pos _).le,
     fun h => mul_pos h (Real.exp_pos _)⟩
 
-/-- Positivity of each density is preserved by the semiflow, so each face is invariant. -/
+/- Positivity of each density is preserved by the semiflow, so each face is invariant. -/
 theorem IsSolutionSemiflow.preimage_face (hΦ : m.IsSolutionSemiflow Φ)
     (hf : ∀ i, Continuous fun z : m.K => m.f i z) (S : Finset (Fin n)) (t : ℝ≥0) :
     Φ t ⁻¹' m.face S = m.face S := by
