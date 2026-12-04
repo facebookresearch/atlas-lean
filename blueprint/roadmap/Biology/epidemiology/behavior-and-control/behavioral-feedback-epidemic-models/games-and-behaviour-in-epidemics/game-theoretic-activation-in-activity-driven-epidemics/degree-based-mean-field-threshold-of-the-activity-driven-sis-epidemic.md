@@ -21,13 +21,12 @@ where $\delta_{dt}$ is the Kronecker delta. Then $[0,1]^{|\mathcal{D}|}$ is inva
 
 - [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
 - [Collatz–Wielandt lower bound](../../../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/collatz-wielandt-bound/le-spectral-radius-of-smul-le-mul-vec.md)
-- [Spectral radius under a row-sum bound](../../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/row-sum-bounds-on-eigenvalues/spectral-radius-le-one-of-row-sum-le-one.md)
 
 ## Remarks
 
 Hota, Sneh and Gupta define $\mathcal{D} \subset \{1, 2, \dots, d_{\max}\}$ as "the set of all degrees of the nodes", with $d_{\max}$ "the maximum degree", $\sum_{d \in \mathcal{D}} m_d = 1$ and $d_{\text{avg}} := \sum_{d \in \mathcal{D}} d m_d$ (Section 2, p. 4), so every $m_d$ is positive. An active node "chooses $d_i$ other nodes randomly and uniformly among all nodes" (Definition 2.2), so $d \le n - 1$, which the source leaves implicit.
 
-The source states the equilibria of the DBMF map and their stability without naming the state space (Proposition 4.4). Its $x_d$ are proportions of nodes (Definition 4.3), and the theorem on the discrete-time networked SIS epidemic that its proof applies takes the initial state in $[0,1]^N$ (Appendix A.1, from its references [42, 43]; proof of Proposition 4.4, Appendix A.2.2), so it leaves the restriction to $[0,1]^{|\mathcal{D}|}$ implicit.
+The source states that, if $\rho(F) \le 1$, "$x = \mathbf{0} \in \mathbb{R}^{|\mathcal{D}|}$ is the unique (disease free) equilibrium of (4.3)", and that, if $\rho(F) > 1$, "there are two equilibria" (Proposition 4.4); the page restricts both to $[0,1]^{|\mathcal{D}|}$; read in $\mathbb{R}^{|\mathcal D|}$ the uniqueness fails, see the Expansion. Its $x_d$ are proportions of nodes (Definition 4.3), and the theorem on the discrete-time networked SIS epidemic that its proof applies takes the initial state in $[0,1]^N$ (Appendix A.1, from its references [42, 43]; proof of Proposition 4.4, Appendix A.2.2), so it leaves the restriction to $[0,1]^{|\mathcal{D}|}$ implicit.
 
 The source's Proposition 4.4 assumes $\beta(d_{avg} + d_{max}) \le 1$, and $\delta + \beta(d_{avg} + d_{max}) \le 1$ for the stability of $x^*$. Its proof bounds each row sum of $F - (1-\delta) I$ by $\beta(d + d_{avg})$, "where we assume $n \simeq n-1$ (which is accurate when the number of nodes is sufficiently large)" (Appendix A.2.2). With these conditions the invariance of $[0,1]^{|\mathcal{D}|}$ fails; see the Expansion.
 
@@ -35,7 +34,7 @@ The source's Proposition 4.4 assumes $\beta(d_{avg} + d_{max}) \le 1$, and $\del
 
 The individual-based mean-field equations come from the exact Markov chain: assume the states of distinct nodes are independent, and linearize the probability of escaping infection with the Weierstrass product inequality. Aggregating identical nodes by degree gives the DBMF map, which has the same form as the discrete-time networked SIS model $x(k+1) = x + h[(I-X)Bx - Dx]$ with an effective infection matrix. The known threshold theorem for that model (Paré et al.; Liu et al.) then applies, and $F$ is its Jacobian at the disease-free state.
 
-Derived here, not stated in the source: with $n = 3$, one class $d = 1$, $\pi_{1,S} = \pi_{1,X} = 1$, $\beta = 1/2$ and $\delta = 10^{-4}$, the source's condition $\beta(d_{avg} + d_{max}) \le 1$ holds with equality, while the map sends $x = 0.9$ to $1.00116$, outside $[0,1]$. The row sums of $F - (1-\delta) I$ carry the factor $n/(n-1)$, which the conditions of the Proposition include, and which restores the bound.
+Derived here, not stated in the source: with $n = 3$, one class $d = 1$, $\pi_{1,S} = \pi_{1,X} = 1$, $\beta = 1/2$ and $\delta = 10^{-4}$, the source's condition $\beta(d_{avg} + d_{max}) \le 1$ holds with equality, while the map sends $x = 0.9$ to $1.00116$, outside $[0,1]$. The row sums of $F - (1-\delta) I$ carry the factor $n/(n-1)$, which the conditions of the Proposition include, and which restores the bound. Read in $\mathbb{R}^{|\mathcal{D}|}$, the uniqueness of the disease-free equilibrium fails: with $n = 3$, one class $d = 1$, $\pi_{1,S} = \pi_{1,X} = 1$, $\beta = 1/9$ and $\delta = 1/2$, every condition of the Proposition holds and $F = (3/4)$, yet the map $x \mapsto \tfrac34 x - \tfrac14 x^2$ fixes $-1$ as well as $0$.
 
 ## Sources
 
