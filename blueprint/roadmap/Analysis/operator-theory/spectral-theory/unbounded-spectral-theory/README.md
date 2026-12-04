@@ -26,3 +26,5 @@ Domains, resolvents, reducing subspaces, spectral integration and functional cal
 - [Arbitrary-Hilbert self-adjoint spectral resolution](unbounded-self-adjoint-spectral-resolution.md)
 
 - [Compact resolvents](compact-resolvents/README.md)
+
+- [Full spectral Hilbert scales](full-spectral-hilbert-scales/README.md)

@@ -14,3 +14,5 @@ Source-grounded spectral-calculus definitions and operator-zeta results.
 - [Dirac insertion and scaling](dirac-insertion-and-scaling/README.md)
 
 - [Canonical kernel repair](kernel-repair/README.md)
+
+- [Analytic phase calculus](phase-calculus/README.md)
