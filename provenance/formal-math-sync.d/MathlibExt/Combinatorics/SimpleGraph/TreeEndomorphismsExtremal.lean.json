@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/TreeEndomorphismsExtremal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8c25b437a1b94f537fe0410aa22495db91f5a47304e389b9affd81b68187733d", "rationale": "Prove the path and star extremal endomorphism bounds and preserve the deferred module’s public declarations and linked statements."}
+  ]
+}
