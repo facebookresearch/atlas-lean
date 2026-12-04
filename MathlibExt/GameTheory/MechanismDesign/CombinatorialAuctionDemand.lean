@@ -28,11 +28,13 @@ Definitions 11.11, 11.12, 11.17 and 11.28; §§11.5.1 and 11.7.1.
 namespace MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
 
 /-- **Bundle demand at item prices.** Every surplus maximizer, including the empty bundle
-when optimal. Real prices and valuations in this definition need not be nonnegative. -/
+when optimal. The item type need not be finite, but each bundle is finite. Neither free disposal
+(monotonicity) nor normalization nor nonnegative item prices are required here.
+Source: Blumrosen and Nisan (2007), Definition 11.11. -/
 def demand {M : Type*} (v : Finset M → ℝ) (p : M → ℝ) : Set (Finset M) :=
   {S | ∀ T, v T - ∑ j ∈ T, p j ≤ v S - ∑ j ∈ S, p j}
 
-/-- A finite item-price demand query has at least one legal answer, even for no goods.
+/-- **Nonempty demand.** A finite item-price demand query has at least one legal answer, even for no goods.
 Source: Blumrosen and Nisan (2007), Definition 11.11. -/
 theorem demand_nonempty {M : Type*} [Fintype M] (v : Finset M → ℝ) (p : M → ℝ) :
     (demand v p).Nonempty := by
@@ -43,13 +45,16 @@ theorem demand_nonempty {M : Type*} [Fintype M] (v : Finset M → ℝ) (p : M �
 
 /-- **Gross substitutes on nonnegative item prices.** Every bundle demanded before a price
 increase has some extension of its unchanged-price items among the new demanded bundles.
-The extension may depend on the old bundle; it need not be every new demand.
+The extension may depend on the old bundle; it need not be every new demand. On valuations
+without free disposal this price-restricted condition can hold even for a non-submodular
+valuation: negative values on all nonempty bundles can make only the empty bundle demanded.
+The submodularity implication in the auction setting assumes monotonicity.
 Source: Blumrosen and Nisan (2007), Definition 11.28. -/
 def IsGrossSubstitutes {M : Type*} (v : Finset M → ℝ) : Prop :=
   ∀ p q : M → ℝ, (∀ j, 0 ≤ p j) → p ≤ q → ∀ S ∈ demand v p,
     ∃ T ∈ demand v q, ∀ j ∈ S, p j = q j → j ∈ T
 
-/-- Each bidder's assignment in a Walrasian equilibrium is a legal answer to its demand query.
+/-- **Equilibrium bundles are demanded.** Each assignment is a legal demand answer.
 Source: Blumrosen and Nisan (2007), Definition 11.12. -/
 theorem IsWalrasian.mem_demand {ι M : Type*} [Fintype ι] [Fintype M]
     {v : ι → Finset M → ℝ} {A : ι → Finset M} {p : M → ℝ}
