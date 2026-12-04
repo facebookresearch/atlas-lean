@@ -108,8 +108,7 @@ independent survival indicators: its law is the product of the Bernoulli law of 
 `survival a b c d y x`, the probability that the partner survives, where `survival a b c d`
 gives `a` for $C$ against $C$, `b` for $C$ against $D$, `c` for $D$ against $C$ and `d` for $D$
 against $D$. A lone survivor, individual or partner, survives with the loner probability `a₀`
-whatever it plays, and a dead player stays dead. Every survival probability lies in
-`unitInterval`, so this is a Markov kernel.
+whatever it plays, and a dead player stays dead.
 
 Source: O. Salagnac and J. Wakeley, Journal of Mathematical Biology 82 (2021), Article 17,
 Sect. 1 (Table 1; survival is independent across the two players and across the steps) and
@@ -136,8 +135,7 @@ instance (a b c d a₀ : I) (x y : Action) : IsMarkovKernel (stepKernel a b c d 
 /-- **Joint state law in the iterated survival game.** `stateLaw a b c d a₀ f p k` is the law of
 the joint state (individual alive, partner alive) after `k` steps of the game when the individual
 plays `f t` and the partner plays `p t` in step `t`: the game starts from the point mass at
-(alive, alive), and step `t` composes the law with `stepKernel a b c d a₀ (f t) (p t)`. It is a
-probability measure.
+(alive, alive), and step `t` composes the law with `stepKernel a b c d a₀ (f t) (p t)`.
 
 Source: O. Salagnac and J. Wakeley, Journal of Mathematical Biology 82 (2021), Article 17,
 Sect. 2 (the Markov chain of individual survival, whose transition matrices change with the
@@ -156,8 +154,8 @@ instance (a b c d a₀ : I) (f p : ℕ → Action) (k : ℕ) :
 /-- **Survival probability in the iterated survival game.** `survivalProb a b c d a₀ n j i` is
 the payoff $A(S_j; S_i)$: the probability that an individual playing $S_j$
 (`switchStrategy n j`) against a partner playing $S_i$ (`switchStrategy n i`) in a game of `n`
-steps is alive after step `n`, that is, the mass that `stateLaw` after `n` steps gives to the
-states in which the individual is alive.
+steps is alive after the `n` steps, that is, the mass that `stateLaw` after `n` steps gives to
+the states in which the individual is alive.
 
 Source: O. Salagnac and J. Wakeley, Journal of Mathematical Biology 82 (2021), Article 17,
 Sect. 2 (the payoff $A(S_j; S_i)$ is the probability that the individual with strategy $S_j$ is
@@ -430,7 +428,7 @@ survival probabilities `a b c d a₀` lie between $0$ and $1$ (elements of `unit
 $G_m(x, y) = \sum_{k=0}^{m-1} x^k y^{m-1-k}$ for the finite geometric sum, which is defined for
 all $x, y$ and equals $(x^m - y^m)/(x - y)$ when $x \ne y$. Then the probability
 $A(S_j; S_i)$ (`survivalProb a b c d a₀ n j i`) that an individual playing $S_j$ against a
-partner playing $S_i$ is alive after step $n$ satisfies the following. For $j \ge i$,
+partner playing $S_i$ is alive after the $n$ steps satisfies the following. For $j \ge i$,
 
 $$A(S_j;S_i) = a^{2(n-j)}(bc)^{j-i}d^{2i} + a(1-a)\,a_0^{j}\,G_{n-j}(a_0, a^2)
 + c(1-b)\,a^{2(n-j)}a_0^{i}\,G_{j-i}(a_0, bc)
@@ -441,12 +439,12 @@ Against the fully cooperative partner $S_0$, when $a > 0$, $a_0 \ne a^2$ and $a_
 
 $$A(S_j;S_0) = \frac{a-a^2}{a_0-a^2}\,a_0^{n}
 + a^{2n}\left[\frac{a_0-c}{a_0-bc}\Big(\frac{bc}{a^2}\Big)^{j}
-+ \Big(\frac{c-bc}{a_0-bc}-\frac{a-a^2}{a_0-a^2}\Big)\Big(\frac{a_0}{a^2}\Big)^{j}\right],$$
++ \Big(\frac{c-bc}{a_0-bc}-\frac{a-a^2}{a_0-a^2}\Big)\Big(\frac{a_0}{a^2}\Big)^{j}\right].$$
 
-and $A(S_j; S_0)$ is the same for every value of $d$. The source takes all five survival
-probabilities in the open interval from $0$ to $1$ and $a > d$; the theorem does not need these
-assumptions beyond $a > 0$ in the formula against $S_0$, whose quotients are not geometric sums
-and need $a_0 \ne a^2$ and $a_0 \ne bc$.
+Without these three conditions, $A(S_j; S_0)$ is the same for every value of $d$. The source takes
+all five survival probabilities in the open interval from $0$ to $1$ and $a > d$; the theorem does
+not need these assumptions beyond $a > 0$ in the formula against $S_0$, whose quotients are not
+geometric sums and need $a_0 \ne a^2$ and $a_0 \ne bc$.
 
 Source: O. Salagnac and J. Wakeley, "The consequences of switching strategies in a two-player
 iterated survival game", Journal of Mathematical Biology 82 (2021), Article 17, Sect. 2,
