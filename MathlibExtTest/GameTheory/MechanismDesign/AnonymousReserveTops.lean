@@ -1,0 +1,170 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.GameTheory.MechanismDesign.AnonymousReserveTops
+
+/-! # Checks for the location of the best anonymous reserve
+
+One triangular buyer `TRI(1, r = 1)` (top atom `1/2`): the best reserve is its top value `1`, which
+earns `1/2`, because a reserve equal to the top still sells to the atom. Computing the sale
+probability with the right-continuous CDF at the top would give `0` instead. Adding an
+equal-revenue buyer, the best revenue at the top is `3/4`, but reserves above every top earn
+`r / (r + 1)`: the benchmark is `1` and no reserve attains it.
+-/
+
+open MeasureTheory Set
+open scoped ENNReal
+open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
+open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.ReserveBuyer
+
+namespace MathlibExtTest.GameTheory.MechanismDesign.AnonymousReserveTops
+
+/-- `TRI(1, r = 1)`: CDF `t / (t + 1)` on `[0, 1)` and an atom `1/2` at `1`. -/
+noncomputable def tri11 : TriParam := ⟨1, 1, one_pos, one_pos⟩
+
+lemma tri11_Iio_one : ((triLaw tri11) (Iio 1)).toReal = 1 / 2 := by
+  rw [triLaw_Iio]; norm_num [tri11, triG]
+
+/-! ### One buyer -/
+
+lemma tops_one : reserveTops (fun _ : Fin 1 => tri tri11) = {1} := by
+  ext v; simp [reserveTops, tops, tri11]
+
+lemma law_one : ∀ i, (tri tri11).IsLaw ((fun _ : Fin 1 => triLaw tri11) i) := fun _ => rfl
+
+theorem revenue_one_top : anonymousReserveRevenue (fun _ : Fin 1 => triLaw tri11) 1 = 1 / 2 := by
+  rw [anonymousReserveRevenue_eq _ zero_le_one, ofReal_mul_pi_le_highestBid _ zero_le_one]
+  simp only [Finset.univ_unique, Finset.prod_singleton, tri11_Iio_one]
+  rw [setLIntegral_congr_fun measurableSet_Ioi fun t (ht : 1 < t) =>
+    pi_lt_secondHighestBid_eq_zero_of_lt_tops (kind := fun _ : Fin 1 => tri tri11) law_one
+      (fun i j _ hj => by simp at hj) (zero_le_one.trans ht.le)
+      (by simpa [tops_one] using ht)]
+  rw [MeasureTheory.lintegral_zero, add_zero]
+  norm_num [ENNReal.ofReal_div_of_pos]
+
+/-- Lemma 9 for one triangular buyer: the benchmark is `1/2`, attained at the top `1`. -/
+theorem benchmark_one : anonymousReserveBenchmark (fun _ : Fin 1 => triLaw tri11) = 1 / 2 := by
+  rw [anonymousReserveBenchmark_eq_iSup_tops law_one (fun _ => by simp)
+    (by simp [tops_one]), tops_one]
+  simp [revenue_one_top]
+
+/-- Negative control: the right-continuous CDF at the top atom gives sale probability `0`, so the
+naive revenue at the top would be `0`, not `1/2`. -/
+example : (1 : ℝ) * (1 - ((triLaw tri11) (Iic 1)).toReal) = 0 ∧
+    ENNReal.ofReal ((1 : ℝ) * (1 - ((triLaw tri11) (Iic 1)).toReal)) ≠
+      anonymousReserveRevenue (fun _ : Fin 1 => triLaw tri11) 1 := by
+  have h : ((triLaw tri11) (Iic 1)).toReal = 1 := by
+    rw [triLaw_Iic, triCDFFun]; norm_num [tri11]
+  refine ⟨by rw [h]; ring, ?_⟩
+  rw [h, revenue_one_top]
+  intro h0
+  have := congrArg ENNReal.toReal h0
+  norm_num at this
+
+/-- Negative control: just above the top the buyer has left, and the revenue drops to `0`. -/
+example : anonymousReserveRevenue (fun _ : Fin 1 => triLaw tri11) 2 = 0 :=
+  anonymousReserveRevenue_eq_zero_of_lt_tops law_one (fun _ => by simp) zero_le_two
+    (by norm_num [tops_one])
+
+/-! ### A triangular buyer and an equal-revenue buyer -/
+
+section EqualRevenue
+
+variable (ν : Measure ℝ) [IsProbabilityMeasure ν] (hν : equalRevenue.IsLaw ν)
+
+/-- The two buyers. -/
+noncomputable def twoLaws : Fin 2 → Measure ℝ := ![triLaw tri11, ν]
+
+/-- Their kinds. -/
+noncomputable def twoKinds : Fin 2 → ReserveBuyer := ![tri tri11, equalRevenue]
+
+instance (i : Fin 2) : IsProbabilityMeasure (twoLaws ν i) := by
+  fin_cases i <;> simp [twoLaws] <;> infer_instance
+
+omit [IsProbabilityMeasure ν] in
+include hν in
+lemma two_law : ∀ i, (twoKinds i).IsLaw (twoLaws ν i) := by
+  intro i; fin_cases i
+  · rfl
+  · exact hν
+
+lemma tops_two : reserveTops twoKinds = {1} := by
+  ext v; simp [reserveTops, tops, twoKinds, Fin.exists_fin_two, tri11]
+
+lemma two_unique : ∀ j, twoKinds j = equalRevenue → j = 1 := by
+  intro j hj; fin_cases j
+  · simp [twoKinds] at hj
+  · rfl
+
+include hν in
+theorem revenue_two_top : anonymousReserveRevenue (twoLaws ν) 1 = 3 / 4 := by
+  rw [anonymousReserveRevenue_eq _ zero_le_one, ofReal_mul_pi_le_highestBid _ zero_le_one]
+  rw [setLIntegral_congr_fun measurableSet_Ioi fun t (ht : 1 < t) =>
+    pi_lt_secondHighestBid_eq_zero_of_lt_tops (two_law ν hν)
+      (fun i j hi hj => (two_unique i hi).trans (two_unique j hj).symm)
+      (zero_le_one.trans ht.le) (by simpa [tops_two] using ht)]
+  rw [MeasureTheory.lintegral_zero, add_zero, Fin.prod_univ_two]
+  have h1 : ((twoLaws ν 0) (Iio 1)).toReal = 1 / 2 := tri11_Iio_one
+  have h2 : ((twoLaws ν 1) (Iio 1)).toReal = 1 / 2 := by
+    have := (hν 1 zero_le_one).2; simp only [measureReal_def] at this
+    change (ν (Iio 1)).toReal = 1 / 2
+    rw [this]; norm_num
+  rw [h1, h2]
+  norm_num [ENNReal.ofReal_div_of_pos]
+
+include hν in
+/-- With an equal-revenue buyer the benchmark is `1`, the tail supremum, not `3/4`. -/
+theorem benchmark_two : anonymousReserveBenchmark (twoLaws ν) = 1 := by
+  rw [anonymousReserveBenchmark_eq_tops_max_one (two_law ν hν) (by simp [tops_two])
+    (i₀ := 1) rfl two_unique, tops_two]
+  simp only [Finset.mem_singleton, iSup_iSup_eq_left, revenue_two_top ν hν]
+  exact sup_eq_right.2 (by rw [ENNReal.div_le_iff (by norm_num) (by norm_num)]; norm_num)
+
+include hν in
+/-- No reserve attains the benchmark. -/
+theorem revenue_two_lt (r : ℝ) (hr : 0 ≤ r) :
+    anonymousReserveRevenue (twoLaws ν) r < anonymousReserveBenchmark (twoLaws ν) := by
+  rw [benchmark_two ν hν]
+  by_cases h : r ≤ 1
+  · obtain ⟨b, hb, -, hle⟩ := exists_top_anonymousReserveRevenue_le (two_law ν hν) hr
+      ⟨1, by simp [tops_two], h⟩
+    rw [tops_two, Finset.mem_singleton] at hb
+    subst hb
+    rw [revenue_two_top ν hν] at hle
+    exact hle.trans_lt (by
+      rw [ENNReal.div_lt_iff (Or.inl (by norm_num)) (Or.inl (by norm_num))]; norm_num)
+  · push Not at h
+    rw [anonymousReserveRevenue_eq_of_lt_tops_of_unique (two_law ν hν) (i₀ := 1) rfl two_unique hr
+      (by simpa [tops_two] using h)]
+    rw [← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff one_pos, div_lt_one (by linarith)]
+    linarith
+
+end EqualRevenue
+
+end MathlibExtTest.GameTheory.MechanismDesign.AnonymousReserveTops
+
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveRevenue_le_of_revenue_monotone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms anonymousReserveRevenue_le_of_revenue_monotone
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveRevenue_le_of_no_top' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms anonymousReserveRevenue_le_of_no_top
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveBenchmark_eq_iSup_tops' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms anonymousReserveBenchmark_eq_iSup_tops
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.exists_top_eq_anonymousReserveBenchmark' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_top_eq_anonymousReserveBenchmark
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveBenchmark_eq_tops_sup_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms anonymousReserveBenchmark_eq_tops_sup_tail
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveBenchmark_eq_tops_max_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms anonymousReserveBenchmark_eq_tops_max_one

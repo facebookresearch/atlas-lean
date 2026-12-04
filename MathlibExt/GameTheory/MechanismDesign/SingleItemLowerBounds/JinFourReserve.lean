@@ -1,0 +1,455 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.JinFour
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+@[expose] public section
+
+/-! # The reserves `v₂` and `v₃` in Jin et al.'s four-buyer instance
+
+Jin, Lu, Tang and Xiao report `AR ≈ 1.0000` for their four-buyer instance, the best of the
+three candidate reserves `v₁ = 1.8512`, `v₂ = 0.9700`, `v₃ = 0.7231`. The candidate `v₁` earns
+the rational `5568713891 / 5568750000 ≈ 0.9999935` (`jinFour_reserveRevenue_v₁`). This file
+computes the other two exactly, as closed forms with logarithms of rationals, by the layer-cake
+formula of Jin et al., Lemma 7 (`anonymousReserveRevenue_eq`), and brackets them:
+
+* `jinFour_reserveRevenue_v₂_eq`, `jinFour_reserveRevenue_v₂_mem`: the reserve `v₂` earns
+  `v₂ (1 - v₂³ / ((v₂ + 1)(v₂ + r₁)(v₂ + r₂))) + c log z`, in `(0.9999901, 0.9999902)`;
+* `jinFour_reserveRevenue_v₃_eq`, `jinFour_reserveRevenue_v₃_mem`: the reserve `v₃` earns
+  `v₃ - Σ Aᵢ log zᵢ + c log z`, in `(1.0000063, 1.0000064)`.
+
+So all three candidate reserves round to the published `1.0000`, the best of them is `v₃`, and
+the anonymous reserve benchmark is strictly above `1` (`jinFour_one_lt_reserveBenchmark`). That
+no reserve outside the three candidates earns more (Jin et al., Lemma 9) is not proved here; the
+grid certificate bounds every reserve `r ≥ 0` by `1.002` (`jinFour_reserveRevenue_le`).
+
+The logarithms are bracketed by their Taylor series at `1` with ten terms and an explicit
+remainder (`log_mem_taylor_ten`).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, proof of Theorem 3 and Lemma 7 of the
+author version, arXiv:1804.00480v2 (2020).
+-/
+
+open Set MeasureTheory Filter
+open scoped ENNReal
+
+namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
+
+/-! ## Layer-cake pieces -/
+
+section LayerCake
+
+variable {n : ℕ} [Nonempty (Fin n)]
+
+omit [Nonempty (Fin n)] in
+/-- The sale probability of a positive reserve, as a real number. -/
+theorem pi_le_highestBid_eq_ofReal (μ : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
+    {r : ℝ} (hr : 0 < r) :
+    Measure.pi μ {b | r ≤ highestBid b} = ENNReal.ofReal (1 - ∏ i, (μ i).real (Iio r)) := by
+  rw [pi_le_highestBid μ hr, ENNReal.ofReal_sub _
+    (Finset.prod_nonneg fun i _ => measureReal_nonneg), ENNReal.ofReal_one,
+    ENNReal.ofReal_prod_of_nonneg fun i _ => measureReal_nonneg]
+  congr 1
+  exact Finset.prod_congr rfl fun i _ => (ofReal_measureReal (measure_ne_top _ _)).symm
+
+/-- The revenue of a reserve from its sale probability and the integral of the tail. -/
+theorem integral_reserveReceipt_eq_of_layers (μ : Fin n → Measure ℝ)
+    [∀ i, IsProbabilityMeasure (μ i)] {K r s I : ℝ}
+    (htop : ∀ᵐ b ∂Measure.pi μ, secondHighestBid b ≤ K) (hr : 0 ≤ r)
+    (hs : Measure.pi μ {b | r ≤ highestBid b} = ENNReal.ofReal s) (hs0 : 0 ≤ s)
+    (hI : ∫⁻ t in Ioi r, Measure.pi μ {b | t < secondHighestBid b} = ENNReal.ofReal I)
+    (hI0 : 0 ≤ I) :
+    ∫ b, reserveReceipt r b ∂Measure.pi μ = r * s + I := by
+  have h := anonymousReserveRevenue_eq μ hr
+  rw [hs, hI, ← ENNReal.ofReal_mul hr, ← ENNReal.ofReal_add (mul_nonneg hr hs0) hI0,
+    anonymousReserveRevenue_eq_ofReal_integral μ htop hr] at h
+  exact (ENNReal.ofReal_eq_ofReal_iff (integral_nonneg fun b => reserveReceipt_nonneg hr b)
+    (add_nonneg (mul_nonneg hr hs0) hI0)).mp h
+
+end LayerCake
+
+/-- A lower integral over an open interval of a continuous nonnegative function. -/
+theorem lintegral_Ioo_ofReal_eq {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b)) (h0 : ∀ t ∈ Ioo a b, 0 ≤ f t) :
+    ∫⁻ t in Ioo a b, ENNReal.ofReal (f t) = ENNReal.ofReal (∫ t in a..b, f t) := by
+  rw [← ofReal_integral_eq_lintegral_ofReal (hf.integrableOn_Icc.mono_set Ioo_subset_Icc_self)
+    ((ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall h0)),
+    intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
+
+/-- Split a lower integral over `(a, ∞)` at `c ≥ a`; the point `c` is null. -/
+theorem setLIntegral_Ioi_split (g : ℝ → ℝ≥0∞) {a c : ℝ} (hac : a ≤ c) :
+    ∫⁻ t in Ioi a, g t = (∫⁻ t in Ioo a c, g t) + ∫⁻ t in Ioi c, g t := by
+  rw [← Ioc_union_Ioi_eq_Ioi hac, lintegral_union measurableSet_Ioi Ioc_disjoint_Ioi_same,
+    setLIntegral_congr Ioo_ae_eq_Ioc.symm]
+
+/-- The logarithm of `y ∈ (0, 1]` within the ten-term Taylor remainder `(1 - y)¹¹ / y`. -/
+theorem log_mem_taylor_ten {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) :
+    -(∑ i ∈ Finset.range 10, (1 - y) ^ (i + 1) / (i + 1)) - (1 - y) ^ 11 / y ≤ Real.log y ∧
+      Real.log y ≤ -(∑ i ∈ Finset.range 10, (1 - y) ^ (i + 1) / (i + 1)) + (1 - y) ^ 11 / y := by
+  have hx : |1 - y| < 1 := by rw [abs_lt]; constructor <;> linarith
+  have h := Real.abs_log_sub_add_sum_range_le hx 10
+  rw [sub_sub_cancel, abs_of_nonneg (by linarith : (0 : ℝ) ≤ 1 - y), sub_sub_cancel] at h
+  rw [abs_le] at h
+  constructor <;> linarith [h.1, h.2]
+
+/-! ## The four-buyer tails -/
+
+/-- Partial fractions of the tail below `v₂`: `(e₂ t + e₃) / ((t + 1)(t + r₁)(t + r₂))`. -/
+noncomputable def jinFourLow (t : ℝ) : ℝ :=
+  984796785925 / 54917809766 / (t + 1) +
+    -1398542477521541417 / 174775736790655150 / (t + 1688063 / 2213125) +
+      -345727658664331812 / 34815542999007725 / (t + 297693 / 193100)
+
+/-- The tail between `v₂` and `v₁`: only buyers `0` and `1` can exceed `t`. -/
+noncomputable def jinFourMid (t : ℝ) : ℝ :=
+  1688063 / 2213125 / ((t + 1) * (t + 1688063 / 2213125))
+
+theorem jinFourLow_eq {t : ℝ} (ht : 0 < t) :
+    jinFourLow t = ((1 * (1688063 / 2213125) + 1 * (297693 / 193100) +
+      1688063 / 2213125 * (297693 / 193100)) * t + 1 * (1688063 / 2213125) * (297693 / 193100)) /
+        ((t + 1) * (t + 1688063 / 2213125) * (t + 297693 / 193100)) := by
+  have h1 : t + 1 ≠ 0 := by positivity
+  have h2 : t + 1688063 / 2213125 ≠ 0 := by positivity
+  have h3 : t + 297693 / 193100 ≠ 0 := by positivity
+  unfold jinFourLow
+  field_simp
+  ring
+
+theorem jinFourLow_pos {t : ℝ} (ht : 0 < t) : 0 < jinFourLow t := by
+  rw [jinFourLow_eq ht]; positivity
+
+private theorem jinFour_cdf0 {t : ℝ} (ht : 0 < t) :
+    (jinFourLaws 0 (Iic t)).toReal = t / (t + 1) := by
+  change triangularInfLaw.real (Iic t) = _
+  exact triangularInfLaw_real_Iic ht.le
+
+private theorem jinFour_cdf1_lt {t : ℝ} (ht : 0 < t) (h : t < 1157 / 625) :
+    (jinFourLaws 1 (Iic t)).toReal = t / (t + 1688063 / 2213125) := by
+  change (triLaw jinFourθ₁).real (Iic t) = _
+  rw [triLaw_real_Iic_eq _ ht.le, ite_eq_right (by simp only [jinFourθ₁]; linarith)]
+  rfl
+
+private theorem jinFour_cdf2_lt {t : ℝ} (ht : 0 < t) (h : t < 97 / 100) :
+    (jinFourLaws 2 (Iic t)).toReal = t / (t + 297693 / 193100) := by
+  change (triLaw jinFourθ₂).real (Iic t) = _
+  rw [triLaw_real_Iic_eq _ ht.le, ite_eq_right (by simp only [jinFourθ₂]; linarith)]
+  rfl
+
+private theorem jinFour_cdf2_ge {t : ℝ} (ht : 0 < t) (h : 97 / 100 ≤ t) :
+    (jinFourLaws 2 (Iic t)).toReal = 1 := by
+  change (triLaw jinFourθ₂).real (Iic t) = _
+  rw [triLaw_real_Iic_eq _ ht.le, ite_eq_left (by simp only [jinFourθ₂]; linarith)]
+
+private theorem jinFour_cdf3_ge {t : ℝ} (h : 7231 / 10000 ≤ t) :
+    (jinFourLaws 3 (Iic t)).toReal = 1 := by
+  change (Measure.dirac (7231 / 10000 : ℝ)).real (Iic t) = _
+  simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iic, h]
+
+private theorem jinFour_second_expand (g : Fin 4 → ℝ) :
+    ∏ i, g i + ∑ i, (1 - g i) * ∏ j ∈ Finset.univ.erase i, g j =
+      g 0 * g 1 * g 2 * g 3 + (1 - g 0) * (g 1 * g 2 * g 3) + (1 - g 1) * (g 0 * g 2 * g 3) +
+        (1 - g 2) * (g 0 * g 1 * g 3) + (1 - g 3) * (g 0 * g 1 * g 2) := by
+  have e0 : (Finset.univ.erase (0 : Fin 4)) = {1, 2, 3} := by decide
+  have e1 : (Finset.univ.erase (1 : Fin 4)) = {0, 2, 3} := by decide
+  have e2 : (Finset.univ.erase (2 : Fin 4)) = {0, 1, 3} := by decide
+  have e3 : (Finset.univ.erase (3 : Fin 4)) = {0, 1, 2} := by decide
+  rw [Fin.prod_univ_four, Fin.sum_univ_four, e0, e1, e2, e3]
+  simp only [Finset.prod_insert (by decide : (1 : Fin 4) ∉ ({2, 3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (2 : Fin 4) ∉ ({3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (0 : Fin 4) ∉ ({2, 3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (0 : Fin 4) ∉ ({1, 3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (1 : Fin 4) ∉ ({3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))),
+    Finset.prod_singleton]
+  ring
+
+/-- The tail of the second-highest value strictly between `v₃` and `v₂`. -/
+theorem jinFour_secondTail_low {t : ℝ} (h3 : 7231 / 10000 < t) (h2 : t < 97 / 100) :
+    Measure.pi jinFourLaws {b | t < secondHighestBid b} = ENNReal.ofReal (jinFourLow t) := by
+  have ht : 0 < t := lt_trans (by norm_num) h3
+  rw [pi_lt_secondHighestBid_eq jinFourLaws ht.le,
+    jinFour_second_expand fun i => (jinFourLaws i (Iic t)).toReal]
+  rw [jinFour_cdf0 ht, jinFour_cdf1_lt ht (by linarith), jinFour_cdf2_lt ht h2,
+    jinFour_cdf3_ge h3.le, jinFourLow_eq ht]
+  congr 1
+  have h1 : t + 1 ≠ 0 := by positivity
+  have h2' : t + 1688063 / 2213125 ≠ 0 := by positivity
+  have h3' : t + 297693 / 193100 ≠ 0 := by positivity
+  field_simp
+  ring
+
+/-- The tail of the second-highest value strictly between `v₂` and `v₁`. -/
+theorem jinFour_secondTail_mid {t : ℝ} (h2 : 97 / 100 ≤ t) (h1 : t < 1157 / 625) :
+    Measure.pi jinFourLaws {b | t < secondHighestBid b} = ENNReal.ofReal (jinFourMid t) := by
+  have ht : 0 < t := lt_of_lt_of_le (by norm_num) h2
+  rw [pi_lt_secondHighestBid_eq jinFourLaws ht.le,
+    jinFour_second_expand fun i => (jinFourLaws i (Iic t)).toReal]
+  rw [jinFour_cdf0 ht, jinFour_cdf1_lt ht h1, jinFour_cdf2_ge ht h2,
+    jinFour_cdf3_ge (by linarith)]
+  congr 1
+  unfold jinFourMid
+  have h1' : t + 1 ≠ 0 := by positivity
+  have h2' : t + 1688063 / 2213125 ≠ 0 := by positivity
+  field_simp
+  ring
+
+/-- Above `v₁` the second-highest value never exceeds `t`. -/
+theorem jinFour_secondTail_high {t : ℝ} (h1 : 1157 / 625 ≤ t) :
+    Measure.pi jinFourLaws {b | t < secondHighestBid b} = 0 := by
+  refine measure_mono_null (fun b hb => ?_) (ae_iff.mp jinFour_price_le)
+  simp only [mem_ofPred_eq, not_le]
+  exact lt_of_le_of_lt h1 hb
+
+/-! ## The integrals -/
+
+private theorem hasDerivAt_log_add {c t : ℝ} (h : t + c ≠ 0) :
+    HasDerivAt (fun x => Real.log (x + c)) (1 / (t + c)) t := by
+  have := ((hasDerivAt_id t).add_const c).log h
+  simpa using this
+
+/-- The integral of the tail between `v₂` and `v₁`. -/
+theorem jinFour_mid_integral :
+    ∫ t in (97 / 100 : ℝ)..1157 / 625, jinFourMid t =
+      -1688063 / 525062 * Real.log (13667206707 / 14245562500) := by
+  have hpos : ∀ x ∈ uIcc (97 / 100 : ℝ) (1157 / 625), 0 < x := by
+    intro x hx
+    rw [uIcc_of_le (by norm_num)] at hx
+    exact lt_of_lt_of_le (by norm_num) hx.1
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun t => -1688063 / 525062 * (Real.log (t + 1) - Real.log (t + 1688063 / 2213125)))]
+  · rw [← mul_sub]
+    congr 1
+    rw [← Real.log_div (by norm_num) (by norm_num), ← Real.log_div (by norm_num) (by norm_num),
+      ← Real.log_div (by norm_num) (by norm_num)]
+    norm_num
+  · intro x hx
+    have hx0 := hpos x hx
+    have hd := ((hasDerivAt_log_add (c := 1) (by positivity : x + 1 ≠ 0)).sub
+      (hasDerivAt_log_add (c := 1688063 / 2213125) (by positivity))).const_mul
+        (-1688063 / 525062 : ℝ)
+    convert hd using 1
+    unfold jinFourMid
+    have h1 : x + 1 ≠ 0 := by positivity
+    have h2 : x + 1688063 / 2213125 ≠ 0 := by positivity
+    field_simp
+    ring
+  · refine ContinuousOn.intervalIntegrable ?_
+    refine ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => ?_
+    have := hpos x hx
+    positivity
+
+/-- The integral of the tail between `v₃` and `v₂`. -/
+theorem jinFour_low_integral :
+    ∫ t in (7231 / 10000 : ℝ)..97 / 100, jinFourLow t =
+      -(984796785925 / 54917809766 * Real.log (17231 / 19700) +
+        -1398542477521541417 / 174775736790655150 * Real.log (17537993 / 20452236) +
+          -345727658664331812 / 34815542999007725 * Real.log (43732361 / 48500000)) := by
+  have hpos : ∀ x ∈ uIcc (7231 / 10000 : ℝ) (97 / 100), 0 < x := by
+    intro x hx
+    rw [uIcc_of_le (by norm_num)] at hx
+    exact lt_of_lt_of_le (by norm_num) hx.1
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun t => 984796785925 / 54917809766 * Real.log (t + 1) +
+      -1398542477521541417 / 174775736790655150 * Real.log (t + 1688063 / 2213125) +
+        -345727658664331812 / 34815542999007725 * Real.log (t + 297693 / 193100))]
+  · have k0 : Real.log (17231 / 19700) = Real.log (7231 / 10000 + 1) - Real.log (97 / 100 + 1) := by
+      rw [← Real.log_div (by norm_num) (by norm_num)]; norm_num
+    have k1 : Real.log (17537993 / 20452236) =
+        Real.log (7231 / 10000 + 1688063 / 2213125) - Real.log (97 / 100 + 1688063 / 2213125) := by
+      rw [← Real.log_div (by norm_num) (by norm_num)]; norm_num
+    have k2 : Real.log (43732361 / 48500000) =
+        Real.log (7231 / 10000 + 297693 / 193100) - Real.log (97 / 100 + 297693 / 193100) := by
+      rw [← Real.log_div (by norm_num) (by norm_num)]; norm_num
+    rw [k0, k1, k2]
+    ring
+  · intro x hx
+    have hx0 := hpos x hx
+    have hd := (((hasDerivAt_log_add (c := 1) (by positivity : x + 1 ≠ 0)).const_mul
+      (984796785925 / 54917809766 : ℝ)).add
+      ((hasDerivAt_log_add (c := 1688063 / 2213125) (by positivity)).const_mul
+        (-1398542477521541417 / 174775736790655150 : ℝ))).add
+      ((hasDerivAt_log_add (c := 297693 / 193100) (by positivity)).const_mul
+        (-345727658664331812 / 34815542999007725 : ℝ))
+    convert hd using 1
+    unfold jinFourLow
+    ring
+  · refine ContinuousOn.intervalIntegrable ?_
+    unfold jinFourLow
+    refine ((ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => ?_).add
+      (ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => ?_)).add
+      (ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => ?_) <;>
+    · have := hpos x hx
+      positivity
+
+theorem jinFourMid_pos {t : ℝ} (ht : 0 < t) : 0 < jinFourMid t := by
+  unfold jinFourMid; positivity
+
+/-! ## The revenues -/
+
+/-- **The reserve `v₂` earns** `v₂ (1 - v₂³ / ((v₂ + 1)(v₂ + r₁)(v₂ + r₂))) + c log z`, with
+`c = r₁ / (r₁ - 1)` and `z = ((v₁ + 1)(v₂ + r₁)) / ((v₁ + r₁)(v₂ + 1))`. -/
+theorem jinFour_reserveRevenue_v₂_eq :
+    ∫ b, reserveReceipt (97 / 100) b ∂Measure.pi jinFourLaws =
+      97 / 100 * (540027927361 / 604363573800) +
+        -1688063 / 525062 * Real.log (13667206707 / 14245562500) := by
+  have hcont : ContinuousOn jinFourMid (Icc (97 / 100) (1157 / 625)) :=
+    ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => by
+      have : (0 : ℝ) < x := lt_of_lt_of_le (by norm_num) hx.1
+      positivity
+  have hI : ∫⁻ t in Ioi (97 / 100 : ℝ), Measure.pi jinFourLaws {b | t < secondHighestBid b} =
+      ENNReal.ofReal (∫ t in (97 / 100 : ℝ)..1157 / 625, jinFourMid t) := by
+    rw [setLIntegral_Ioi_split _ (by norm_num : (97 / 100 : ℝ) ≤ 1157 / 625),
+      setLIntegral_congr_fun measurableSet_Ioi
+        (fun t (ht : t ∈ Ioi _) => jinFour_secondTail_high (le_of_lt ht)), lintegral_zero]
+    simp only [add_zero]
+    rw [setLIntegral_congr_fun measurableSet_Ioo
+        (fun t (ht : t ∈ Ioo _ _) => jinFour_secondTail_mid ht.1.le ht.2),
+      lintegral_Ioo_ofReal_eq (by norm_num) hcont fun t ht =>
+        (jinFourMid_pos (lt_trans (by norm_num) ht.1)).le]
+  have hs : Measure.pi jinFourLaws {b | (97 / 100 : ℝ) ≤ highestBid b} =
+      ENNReal.ofReal (540027927361 / 604363573800) := by
+    rw [pi_le_highestBid_eq_ofReal jinFourLaws (by norm_num), Fin.prod_univ_four]
+    congr 1
+    have c0 : (jinFourLaws 0).real (Iio (97 / 100)) = 97 / 100 / (97 / 100 + 1) := by
+      change triangularInfLaw.real (Iio _) = _
+      exact triangularInfLaw_real_Iio (by norm_num)
+    have c1 : (jinFourLaws 1).real (Iio (97 / 100)) =
+        97 / 100 / (97 / 100 + 1688063 / 2213125) := by
+      change (triLaw jinFourθ₁).real (Iio _) = _
+      rw [triLaw_real_Iio_eq _ (by norm_num)]
+      norm_num [jinFourθ₁]
+    have c2 : (jinFourLaws 2).real (Iio (97 / 100)) = 97 / 100 / (97 / 100 + 297693 / 193100) := by
+      change (triLaw jinFourθ₂).real (Iio _) = _
+      rw [triLaw_real_Iio_eq _ (by norm_num)]
+      norm_num [jinFourθ₂]
+    have c3 : (jinFourLaws 3).real (Iio (97 / 100)) = 1 := by
+      change (Measure.dirac (7231 / 10000 : ℝ)).real (Iio _) = _
+      simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+      norm_num
+    rw [c0, c1, c2, c3]
+    norm_num
+  rw [integral_reserveReceipt_eq_of_layers jinFourLaws jinFour_price_le (by norm_num) hs
+    (by norm_num) hI (intervalIntegral.integral_nonneg (by norm_num) fun t ht =>
+      (jinFourMid_pos (lt_of_lt_of_le (by norm_num) ht.1)).le), jinFour_mid_integral]
+
+/-- **The reserve `v₃` earns** `v₃ - Σ Aᵢ log zᵢ + c log z`: it always sells, and the
+second-highest tail has partial fractions `Σ Aᵢ / (t + rᵢ)` below `v₂`. -/
+theorem jinFour_reserveRevenue_v₃_eq :
+    ∫ b, reserveReceipt (7231 / 10000) b ∂Measure.pi jinFourLaws =
+      7231 / 10000 -
+        (984796785925 / 54917809766 * Real.log (17231 / 19700) +
+          -1398542477521541417 / 174775736790655150 * Real.log (17537993 / 20452236) +
+            -345727658664331812 / 34815542999007725 * Real.log (43732361 / 48500000)) +
+        -1688063 / 525062 * Real.log (13667206707 / 14245562500) := by
+  have hcl : ContinuousOn jinFourLow (Icc (7231 / 10000) (97 / 100)) := by
+    unfold jinFourLow
+    refine ((ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => ?_).add
+      (ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => ?_)).add
+      (ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => ?_) <;>
+    · have : (0 : ℝ) < x := lt_of_lt_of_le (by norm_num) hx.1
+      positivity
+  have hcm : ContinuousOn jinFourMid (Icc (97 / 100) (1157 / 625)) :=
+    ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => by
+      have : (0 : ℝ) < x := lt_of_lt_of_le (by norm_num) hx.1
+      positivity
+  have hI : ∫⁻ t in Ioi (7231 / 10000 : ℝ),
+      Measure.pi jinFourLaws {b | t < secondHighestBid b} =
+      ENNReal.ofReal (∫ t in (7231 / 10000 : ℝ)..97 / 100, jinFourLow t) +
+        ENNReal.ofReal (∫ t in (97 / 100 : ℝ)..1157 / 625, jinFourMid t) := by
+    rw [setLIntegral_Ioi_split _ (by norm_num : (7231 / 10000 : ℝ) ≤ 97 / 100),
+      setLIntegral_Ioi_split _ (by norm_num : (97 / 100 : ℝ) ≤ 1157 / 625),
+      setLIntegral_congr_fun measurableSet_Ioi
+        (fun t (ht : t ∈ Ioi _) => jinFour_secondTail_high (le_of_lt ht)), lintegral_zero]
+    simp only [add_zero]
+    rw [setLIntegral_congr_fun measurableSet_Ioo
+        (fun t (ht : t ∈ Ioo _ _) => jinFour_secondTail_mid ht.1.le ht.2),
+      setLIntegral_congr_fun measurableSet_Ioo
+        (fun t (ht : t ∈ Ioo _ _) => jinFour_secondTail_low ht.1 ht.2),
+      lintegral_Ioo_ofReal_eq (by norm_num) hcl fun t ht =>
+        (jinFourLow_pos (lt_trans (by norm_num) ht.1)).le,
+      lintegral_Ioo_ofReal_eq (by norm_num) hcm fun t ht =>
+        (jinFourMid_pos (lt_trans (by norm_num) ht.1)).le]
+  have hl0 : 0 ≤ ∫ t in (7231 / 10000 : ℝ)..97 / 100, jinFourLow t :=
+    intervalIntegral.integral_nonneg (by norm_num) fun t ht =>
+      (jinFourLow_pos (lt_of_lt_of_le (by norm_num) ht.1)).le
+  have hm0 : 0 ≤ ∫ t in (97 / 100 : ℝ)..1157 / 625, jinFourMid t :=
+    intervalIntegral.integral_nonneg (by norm_num) fun t ht =>
+      (jinFourMid_pos (lt_of_lt_of_le (by norm_num) ht.1)).le
+  rw [← ENNReal.ofReal_add hl0 hm0] at hI
+  have hs : Measure.pi jinFourLaws {b | (7231 / 10000 : ℝ) ≤ highestBid b} =
+      ENNReal.ofReal 1 := by
+    rw [pi_le_highestBid_eq_ofReal jinFourLaws (by norm_num), Fin.prod_univ_four]
+    congr 1
+    have c3 : (jinFourLaws 3).real (Iio (7231 / 10000)) = 0 := by
+      change (Measure.dirac (7231 / 10000 : ℝ)).real (Iio _) = _
+      simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+    rw [c3, mul_zero, sub_zero]
+  rw [integral_reserveReceipt_eq_of_layers jinFourLaws jinFour_price_le (by norm_num) hs
+    zero_le_one hI (add_nonneg hl0 hm0), jinFour_low_integral, jinFour_mid_integral]
+  ring
+
+/-! ## Brackets -/
+
+private theorem log_zA_mem :
+    Real.log (13667206707 / 14245562500) ∈ Icc
+      (-(∑ i ∈ Finset.range 10, (1 - 13667206707 / 14245562500 : ℝ) ^ (i + 1) / (i + 1)) -
+        (1 - 13667206707 / 14245562500 : ℝ) ^ 11 / (13667206707 / 14245562500))
+      (-(∑ i ∈ Finset.range 10, (1 - 13667206707 / 14245562500 : ℝ) ^ (i + 1) / (i + 1)) +
+        (1 - 13667206707 / 14245562500 : ℝ) ^ 11 / (13667206707 / 14245562500)) :=
+  log_mem_taylor_ten (by norm_num) (by norm_num)
+
+/-- `AR(v₂) ∈ (0.9999901, 0.9999902)`: it rounds to the published `1.0000`. -/
+theorem jinFour_reserveRevenue_v₂_mem :
+    ∫ b, reserveReceipt (97 / 100) b ∂Measure.pi jinFourLaws ∈
+      Ioo (9999901 / 10000000) (9999902 / 10000000) := by
+  rw [jinFour_reserveRevenue_v₂_eq]
+  have h := log_zA_mem
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, mem_Icc] at h
+  norm_num at h
+  constructor <;> nlinarith [h.1, h.2]
+
+/-- `AR(v₃) ∈ (1.0000063, 1.0000064)`: it rounds to the published `1.0000` and exceeds `1`. -/
+theorem jinFour_reserveRevenue_v₃_mem :
+    ∫ b, reserveReceipt (7231 / 10000) b ∂Measure.pi jinFourLaws ∈
+      Ioo (10000063 / 10000000) (10000064 / 10000000) := by
+  rw [jinFour_reserveRevenue_v₃_eq]
+  have hA := log_zA_mem
+  have h0 := log_mem_taylor_ten (y := 17231 / 19700) (by norm_num) (by norm_num)
+  have h1 := log_mem_taylor_ten (y := 17537993 / 20452236) (by norm_num) (by norm_num)
+  have h2 := log_mem_taylor_ten (y := 43732361 / 48500000) (by norm_num) (by norm_num)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, mem_Icc] at hA h0 h1 h2
+  norm_num at hA h0 h1 h2
+  constructor <;> nlinarith [hA.1, hA.2, h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
+
+/-- Of the three candidate reserves, `v₃` earns the most: `AR(v₂) < AR(v₁) < AR(v₃)`. -/
+theorem jinFour_candidates_order :
+    ∫ b, reserveReceipt (97 / 100) b ∂Measure.pi jinFourLaws <
+        ∫ b, reserveReceipt (1157 / 625) b ∂Measure.pi jinFourLaws ∧
+      ∫ b, reserveReceipt (1157 / 625) b ∂Measure.pi jinFourLaws <
+        ∫ b, reserveReceipt (7231 / 10000) b ∂Measure.pi jinFourLaws := by
+  have h2 := jinFour_reserveRevenue_v₂_mem
+  have h3 := jinFour_reserveRevenue_v₃_mem
+  rw [jinFour_reserveRevenue_v₁]
+  exact ⟨by linarith [h2.2], by linarith [h3.1]⟩
+
+/-- **The anonymous reserve benchmark exceeds `1`** (by at least `6.3 · 10⁻⁶`, at `v₃`), and is
+at most `1.002`. -/
+theorem jinFour_one_lt_reserveBenchmark :
+    ENNReal.ofReal (10000063 / 10000000) ≤ anonymousReserveBenchmark jinFourLaws ∧
+      anonymousReserveBenchmark jinFourLaws ≤ ENNReal.ofReal (501 / 500) := by
+  refine ⟨le_trans ?_ (ofReal_integral_reserveReceipt_le_benchmark jinFourLaws jinFour_price_le
+    (by norm_num : (0 : ℝ) ≤ 7231 / 10000)), (jinFour_reserveBenchmark_mem).2⟩
+  exact ENNReal.ofReal_le_ofReal jinFour_reserveRevenue_v₃_mem.1.le
+
+end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
