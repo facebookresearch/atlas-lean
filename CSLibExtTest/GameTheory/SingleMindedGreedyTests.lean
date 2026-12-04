@@ -102,6 +102,25 @@ example : scanOrder capReq capBid ((List.finRange 3).erase 0) =
     (scanOrder capReq capBid (List.finRange 3)).erase 0 :=
   scanOrder_erase capReq capBid (List.nodup_finRange 3) 0
 
+/-! ### The run without a bidder needs distinct bidders -/
+
+private def dupReq : Fin 2 → Finset (Fin 1) := ![{0}, {0}]
+private def dupBid : Fin 2 → ℚ := ![1, 2]
+
+/-- With distinct bidders the run without bidder `0` ignores its report. -/
+example : winners (Function.update dupReq 0 {0}) (Function.update dupBid 0 5) ([0, 1].erase 0) =
+    winners dupReq dupBid ([0, 1].erase 0) :=
+  winners_erase_update dupReq dupBid (by decide) 0 {0} 5
+
+example : winners (Function.update dupReq 0 {0}) (Function.update dupBid 0 5) ([0, 1].erase 0) =
+    [1] := by decide +kernel
+
+/-- With bidder `0` listed twice, `[0, 1, 0].erase 0 = [1, 0]` still contains it, and raising its
+bid from `1` to `5` changes the winners from `[1]` to `[0]`. -/
+example : winners dupReq dupBid ([0, 1, 0].erase 0) = [1] := by decide +kernel
+example : winners (Function.update dupReq 0 {0}) (Function.update dupBid 0 5) ([0, 1, 0].erase 0) =
+    [0] := by decide +kernel
+
 /-! ### Welfare decomposition and the empty market -/
 
 /-- One unit bid `9` at price `2`: welfare `9`, utility `7`, revenue `2`. -/

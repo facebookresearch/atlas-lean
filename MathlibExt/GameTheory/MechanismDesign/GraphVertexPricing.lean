@@ -54,7 +54,7 @@ The variant fixes choices the source leaves open or makes differently: `0` is a 
 and ties go to the earlier candidate in list order, and the orientation is selected by revenue on
 the whole market, edges with both ends on one side included, whereas the source ignores those
 edges when it runs its bipartite algorithm. It is a revenue guarantee against every
-item price vector, hence against an optimal one, assumed neither to exist nor to be known. It
+nonnegative item price vector, whether or not an optimal one is known or attained. It
 says nothing about welfare, and the algorithm prices known values: it is not a truthful
 mechanism when the values are reports.
 
@@ -193,6 +193,7 @@ section Item
 
 variable {K : Type*} [Field K] [LinearOrder K]
 
+/-- At a nonnegative single-item price, the payment is nonnegative for every buyer value. -/
 theorem itemPayment_nonneg {x : K} (v : K) (hx : 0 ≤ x) : 0 ≤ itemPayment x v := by
   unfold itemPayment
   split_ifs
@@ -250,6 +251,7 @@ private theorem itemRevenue_zero (vs : List K) : itemRevenue vs 0 = 0 := by
 
 variable [IsStrictOrderedRing K]
 
+/-- At any nonnegative price, total single-item revenue is nonnegative for any list of values. -/
 theorem itemRevenue_nonneg (vs : List K) {x : K} (hx : 0 ≤ x) : 0 ≤ itemRevenue vs x := by
   unfold itemRevenue
   exact List.sum_nonneg fun y hy ↦ by
@@ -280,8 +282,8 @@ private theorem foldl_bestStep_nonneg (vs : List K) :
 theorem bestPrice_nonneg (vs : List K) : 0 ≤ bestPrice vs :=
   foldl_bestStep_nonneg vs vs 0 le_rfl
 
-/-- The returned candidate maximizes single-item revenue over all prices, not only over the
-candidates: a price `q > 0` is matched by the least value that is at least `q`. -/
+/-- For any list of buyer values, the price selected by `bestPrice` earns at least as much
+single-item revenue as any price `q`, including prices not on the candidate list. -/
 theorem itemRevenue_le_bestPrice (vs : List K) (q : K) :
     itemRevenue vs q ≤ itemRevenue vs (bestPrice vs) := by
   have h0 : itemRevenue vs 0 ≤ itemRevenue vs (bestPrice vs) := le_foldl_bestStep vs vs 0
@@ -385,18 +387,25 @@ section Orientation
 
 variable {V K : Type*} [Field K] [LinearOrder K] [DecidableEq V]
 
+/-- An item outside the priced side `S` has price zero under `sidePrices I S`. -/
 theorem sidePrices_of_not_mem (I : List (Customer V K)) {S : Finset V} {u : V} (hu : u ∉ S) :
     sidePrices I S u = 0 := by
   simp [sidePrices, hu]
 
-/-- The share of customer `c` that the single-item view of side `S` credits at prices `p`. -/
+/-- Sum the payments `itemPayment (p u) c.value` over the vertices `u ∈ S` to which `c` is
+local: its requested singleton, or the endpoint of its requested edge whose other end is off `S`.
+All other vertices contribute zero. -/
 def localShare (S : Finset V) (p : V → K) (c : Customer V K) : K :=
   ∑ u ∈ S, if isLocal S u c then itemPayment (p u) c.value else 0
 
+/-- A singleton customer contributes its single-item payment if its item is in `S`, and zero
+otherwise. -/
 theorem localShare_single (S : Finset V) (p : V → K) (x : V) (v : K) :
     localShare S p ⟨.single x, v⟩ = if x ∈ S then itemPayment (p x) v else 0 := by
   simp [localShare, isLocal, Finset.sum_ite_eq]
 
+/-- For a customer requesting two distinct items, the local share is zero if both lie on the
+same side. If exactly one lies in `S`, the share is the single-item payment at that endpoint. -/
 theorem localShare_pair (S : Finset V) (p : V → K) {x y : V} (hxy : x ≠ y) (v : K) :
     localShare S p ⟨.pair x y hxy, v⟩ =
       (if x ∈ S ∧ y ∉ S then itemPayment (p x) v else 0) +
@@ -439,6 +448,8 @@ private theorem sum_itemRevenue_localValues (I : List (Customer V K)) (S : Finse
 
 variable [Fintype V]
 
+/-- For a fixed cut `S`, whole-market revenue from pricing side `S` is at most the revenue
+from the orientation the algorithm returns. -/
 theorem revenue_sidePrices_le_cutRevenue (I : List (Customer V K)) (S : Finset V) :
     revenue I (sidePrices I S) ≤ cutRevenue I S := by
   unfold cutRevenue chosenPrices
@@ -507,11 +518,13 @@ section Guarantee
 
 variable {V K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
+/-- If every item price is nonnegative, so is the total price of every requested bundle. -/
 theorem price_nonneg {p : V → K} (hp : ∀ u, 0 ≤ p u) (d : Demand V) : 0 ≤ d.price p := by
   cases d with
   | single u => exact hp u
   | pair u w _ => exact add_nonneg (hp u) (hp w)
 
+/-- With pointwise nonnegative item prices, every customer pays a nonnegative amount. -/
 theorem payment_nonneg {p : V → K} (hp : ∀ u, 0 ≤ p u) (c : Customer V K) :
     0 ≤ payment p c := by
   unfold payment
@@ -519,6 +532,7 @@ theorem payment_nonneg {p : V → K} (hp : ∀ u, 0 ≤ p u) (c : Customer V K) 
   · exact price_nonneg hp _
   · exact le_rfl
 
+/-- With pointwise nonnegative item prices, total revenue is nonnegative for every market. -/
 theorem revenue_nonneg (I : List (Customer V K)) {p : V → K} (hp : ∀ u, 0 ≤ p u) :
     0 ≤ revenue I p :=
   List.sum_nonneg fun y hy ↦ by
@@ -527,6 +541,8 @@ theorem revenue_nonneg (I : List (Customer V K)) {p : V → K} (hp : ∀ u, 0 �
 
 variable [DecidableEq V]
 
+/-- For any market and priced side `S`, every item price returned by `sidePrices I S` is
+nonnegative. -/
 theorem sidePrices_nonneg (I : List (Customer V K)) (S : Finset V) (u : V) :
     0 ≤ sidePrices I S u := by
   unfold sidePrices
@@ -576,8 +592,9 @@ theorem chosenPrices_nonneg (I : List (Customer V K)) (S : Finset V) (u : V) :
   unfold chosenPrices
   split_ifs <;> exact sidePrices_nonneg ..
 
-/-- Averaged over all cuts, each customer is credited at least a quarter of what it pays under
-`q`: a singleton with probability `1/2`, each endpoint of an edge with probability `1/4`. -/
+/-- For any customer `c` and any pointwise nonnegative item prices `q` on a finite set `V`,
+`2 ^ |V|` times its payment under `q` is at most four times the sum of its local shares at `q`
+over all cuts. -/
 theorem pow_mul_payment_le_sum_localShare {q : V → K} (hq : ∀ u, 0 ≤ q u) (c : Customer V K) :
     2 ^ Fintype.card V * payment q c ≤ 4 * ∑ S : Finset V, localShare S q c := by
   have hpow : (0 : K) ≤ 2 ^ Fintype.card V := by positivity
@@ -598,9 +615,9 @@ theorem pow_mul_payment_le_sum_localShare {q : V → K} (hq : ∀ u, 0 ≤ q u) 
     have hmul := mul_le_mul_of_nonneg_left hpay hpow
     linarith
 
-/-- The averaging step behind the guarantee: if, for every customer, `a` times its credited
-shares summed over all cuts covers `2 ^ |V|` times its payment under `q`, then the expected
-revenue is at least `revenue q / a`. -/
+/-- Let `a ≥ 0` and let `q` be any item prices on a finite set `V`. If each customer `c` in
+market `I` satisfies `2 ^ |V| * payment q c ≤ a * ∑ S, localShare S q c`, summing over all
+cuts, then `revenue I q ≤ a * expectedRevenue I`. -/
 theorem revenue_le_mul_expectedRevenue_of_credit (I : List (Customer V K)) {q : V → K} {a : K}
     (ha : 0 ≤ a)
     (h : ∀ c ∈ I, 2 ^ Fintype.card V * payment q c ≤ a * ∑ S : Finset V, localShare S q c) :
@@ -631,7 +648,8 @@ theorem revenue_le_four_mul_expectedRevenue (I : List (Customer V K)) {q : V →
   revenue_le_mul_expectedRevenue_of_credit I (by norm_num) fun c _ ↦
     pow_mul_payment_le_sum_localShare hq c
 
-/-- The guarantee in the form `revenue q / 4 ≤ E[revenue]`. -/
+/-- For a finite graph-pricing market `I` and any pointwise nonnegative price vector `q`,
+the uniform random-cut pricing algorithm earns at least `revenue I q / 4` in expectation. -/
 theorem revenue_div_four_le_expectedRevenue (I : List (Customer V K)) {q : V → K}
     (hq : ∀ u, 0 ≤ q u) : revenue I q / 4 ≤ expectedRevenue I := by
   have := revenue_le_four_mul_expectedRevenue I hq
