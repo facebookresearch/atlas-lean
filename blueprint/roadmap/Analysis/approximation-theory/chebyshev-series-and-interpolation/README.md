@@ -11,6 +11,8 @@ The convergence theory of Chebyshev series and Chebyshev interpolants, following
 - [Degree-zero Chebyshev projection](cheb-proj-zero.md)
 - [Chebyshev series of Lipschitz functions](has-sum-cheb-coeff-of-lipschitz.md)
 - [Chebyshev projection error as a series tail](has-sum-cheb-coeff-tail-of-lipschitz.md)
+- [Aliasing of Chebyshev polynomials at the Chebyshev points](cheb-interp-t-of-mod-eq.md)
+- [Chebyshev interpolation error and the coefficient tail](norm-sub-cheb-interp-le-of-lipschitz.md)
 - [Chebyshev coefficients of analytic functions](norm-cheb-coeff-le-of-analytic.md)
 - [Convergence of Chebyshev projections for analytic functions](norm-sub-cheb-proj-le-of-analytic.md)
 - [Convergence of Chebyshev interpolants for analytic functions](norm-sub-cheb-interp-le-of-analytic.md)
