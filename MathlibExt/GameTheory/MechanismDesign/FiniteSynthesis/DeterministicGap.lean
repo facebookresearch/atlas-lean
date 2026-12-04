@@ -181,7 +181,7 @@ theorem strict_gap (w : Reports Types → Unit → ℝ) :
 
 /-- All prior mass on the low type. -/
 def lowPrior : StdSimplex ℝ (Reports Types) :=
-  lotteryOfRow (fun r ↦ if r () = 0 then 1 else 0) (fun r ↦ by split_ifs <;> norm_num)
+  StdSimplex.ofWeights (fun r ↦ if r () = 0 then 1 else 0) (fun r ↦ by split_ifs <;> norm_num)
     (by rw [sum_profile]; simp [prof])
 
 /-- **Prior sensitivity.** With all mass on the low type, the constant `B` has value `1`
@@ -205,7 +205,7 @@ def buyerValue : ∀ _ : Unit, Fin 2 → Fin 2 → ℝ :=
 
 /-- High-type mass `q`. -/
 def pricePrior (q : ℝ) (h0 : 0 ≤ q) (h1 : q ≤ 1) : StdSimplex ℝ (Reports Types) :=
-  lotteryOfRow (fun r ↦ if r () = 1 then q else 1 - q)
+  StdSimplex.ofWeights (fun r ↦ if r () = 1 then q else 1 - q)
     (fun r ↦ by split_ifs <;> linarith) (by rw [sum_profile]; simp [prof])
 
 /-- Sell to both types at price `1`. -/
