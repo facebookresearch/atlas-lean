@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/ShapleyValue.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1b8c425e93c2e43f34e189ba2e9e4892d7b99148f6eef1b3f359839c1feec10f", "rationale": "Make the unanimity games, Möbius coefficients and inversion, the unanimity expansion, the forced unanimity payoffs and the worth lemmas public, with docstrings, for the additive characterization in ShapleyValueAxioms (Osborne and Rubinstein 1994, Proposition 293.1); no statement or proof changes", "upstream_sha256": "88143413191b9b42225701eb3d08cb6e5cff1a126bc9ea3a1451e3e9ca7bf6b0"}
+  ]
+}
