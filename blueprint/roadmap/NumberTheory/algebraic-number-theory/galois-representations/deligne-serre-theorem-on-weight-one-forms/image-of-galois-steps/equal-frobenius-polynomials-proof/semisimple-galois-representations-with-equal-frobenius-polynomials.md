@@ -15,30 +15,25 @@ $P_{\rho,p}(T) = P_{\rho',p}(T)$, or, when $k$ has characteristic $0$, only $\op
 Then $\rho$ and $\rho'$ are isomorphic.
 
 This is Lemme 3.2 of Deligne–Serre. They do not say which density they mean; the proof uses only that $X$ meets every
-set of primes that the [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md) gives
+set of primes that the [Chebotarev density theorem](../../../../adeles-class-field-theory/chebotarev-density-theorem.md) gives
 positive Dirichlet density, and they apply the lemma with $X$ the set of primes not dividing a given integer $N$
 (Remarque 3.3). When $k = \mathbb{C}$ every linear representation has finite image, so semisimplicity is automatic
 (Remarque 3.4).
 
+Proof. By [the density step](frobenius-polynomials-on-a-density-one-set.md),
+$\det(1 - \rho(\sigma)T) = \det(1 - \rho'(\sigma)T)$ for every $\sigma \in G$, or, in the case of traces,
+$\operatorname{Tr} \rho(\sigma) = \operatorname{Tr} \rho'(\sigma)$ for every $\sigma \in G$; and semisimple representations of the group $G$
+with the same characteristic polynomials, or in characteristic $0$ with the same traces, are isomorphic by
+[the theorem of Brauer and Nesbitt](../../proof-of-realizability-over-a-finite-subfield/semisimple-representations-with-equal-characteristic-polynomials-are-isomorphic.md).
+
 ## Depends on
 
-- [Frobenius conjugacy class](../../../../RingTheory/ramification/frobenius-elements/conjugacy-class-of-the-arithmetic-frobenius-at-a/arith-frob-conj-class.md), for the arithmetic Frobenius elements
+- [Frobenius conjugacy class](../../../../../../RingTheory/ramification/frobenius-elements/conjugacy-class-of-the-arithmetic-frobenius-at-a/arith-frob-conj-class.md), for the arithmetic Frobenius elements
 
 ## Proof depends on
 
-- [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md), applied to the finite Galois extensions of $\mathbb{Q}$ cut out by the open normal subgroups of $G$, so that the Frobenius elements of the primes in $X$ are dense in $G$
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the theorem that a semisimple linear representation of a group is determined up to isomorphism by its
-  characteristic polynomials, which is
-  [Semisimple representations with the same characteristic polynomials are isomorphic](proof-of-realizability-over-a-finite-subfield/semisimple-representations-with-equal-characteristic-polynomials-are-isomorphic.md),
-  and in characteristic $0$ by its traces (Curtis–Reiner, §30.16 and th. 30.16, as cited in Deligne–Serre (1974),
-  pp. 513 and 523);
-- the continuity of $g \mapsto \det(1 - \rho(g)T)$ on $G$, which with the density of the Frobenius elements gives equal
-  characteristic polynomials (or traces) at every element of $G$.
+- [Equal Frobenius polynomials on a set of density one give equal characteristic polynomials](frobenius-polynomials-on-a-density-one-set.md), for the equality on all of $G$
+- [Semisimple representations with the same characteristic polynomials are isomorphic](../../proof-of-realizability-over-a-finite-subfield/semisimple-representations-with-equal-characteristic-polynomials-are-isomorphic.md), the theorem of Brauer and Nesbitt, for $\rho \cong \rho'$
 
 ## Sources
 
@@ -46,5 +41,3 @@ This node is still to be broken down. A good expansion states and links:
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §3.1 and (3.1.1), pp. 512–513, with footnote (1),
   p. 513, for Artin's convention; Lemme 3.2 and its proof, p. 513 ("Soit X un ensemble de nombres premiers de densité
   1 et soient ρ et ρ′ deux représentations linéaires semi-simples de G"); Remarques 3.3 and 3.4, p. 513.
-- C. Curtis and I. Reiner, *Representation theory of finite groups and associative algebras*, Interscience, New York
-  (1962), §30.16, as cited in Deligne–Serre (1974), pp. 513 and 523; not read.
