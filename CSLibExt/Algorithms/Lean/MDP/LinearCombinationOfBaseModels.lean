@@ -48,9 +48,10 @@ variation norm `‖·‖`, Mathlib's `tvDist`.
   every law of `M(W)` is a probability measure; `exists_isMarkovKernel_combinedLaw`: if the base
   laws are Markov kernels and the features are measurable, the laws of `M(W)` form a Markov kernel.
 * `exists_not_isNormalizedEpisodicMDP_combinedLaw`: the bound on the total reward is not inherited.
-  Two base models on four states, one action and horizon `3`, each with its total reward in
-  `[0, 1]`, have an equal-weight combination, with `d = 1` and `φ ≡ 1`, whose total reward is `2`
-  with probability `1 / 4`.
+  Two base models on four states, one action and horizon `3`, with deterministic transitions and
+  shared deterministic rewards, each with its total reward in `[0, 1]`, have an equal-weight
+  combination, with `d = 1` and `φ ≡ 1`, whose laws are probability measures but whose total reward
+  exceeds `1` with positive probability (it is `2` with probability `1 / 4`).
 * `exists_isMinOn_combinationObjective`: for `K ≥ 1` base models and true and base laws that are
   probability measures, the infimum `combinationError` is attained at some `W* ∈ 𝒲₀`. The objective
   is continuous on the compact set `𝒲₀`: it moves by at most `4 ∑_{k, j} |W_{kj} - W'_{kj}|`
@@ -281,6 +282,33 @@ theorem exists_isMarkovKernel_combinedLaw [MeasurableSpace S] [MeasurableSpace A
   refine ⟨⟨_, hmeas⟩, ⟨fun x => ?_⟩, fun x => rfl⟩
   exact isProbabilityMeasure_combinedLaw (fun k x => inferInstance) φ hW x
 
+-- The real mass `∑ k, w k * μ k (B)` of a set under a combination with nonnegative weights.
+private theorem toReal_sum_smul_apply {w : Fin K → ℝ} (hw : ∀ k, 0 ≤ w k)
+    {μ : Fin K → Measure Ω} (hμ : ∀ k, IsFiniteMeasure (μ k)) (B : Set Ω) :
+    ((∑ k, ENNReal.ofReal (w k) • μ k) B).toReal = ∑ k, w k * (μ k B).toReal := by
+  simp only [sum_apply, smul_apply, smul_eq_mul]
+  rw [ENNReal.toReal_sum fun k _ => ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _)]
+  simp_rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hw _)]
+
+-- Two combinations of the same probability measures, with weights `w, w' ∈ Δ_{K-1}`, are at total
+-- variation norm at most `2 ∑ k, |w k - w' k|`: by `tvDist = 2 * totalVariationDist`, a bound on
+-- `|μ_w(B) - μ_{w'}(B)| = |∑ k, (w k - w' k) μ k (B)|` for every measurable `B` suffices.
+private theorem tvDist_sum_smul_le (w w' : StdSimplex ℝ (Fin K)) {μ : Fin K → Measure Ω}
+    (hμ : ∀ k, IsProbabilityMeasure (μ k)) :
+    tvDist (∑ k, ENNReal.ofReal (w.weights k) • μ k) (∑ k, ENNReal.ofReal (w'.weights k) • μ k) ≤
+      2 * ∑ k, |w.weights k - w'.weights k| := by
+  have := isProbabilityMeasure_sum_smul w hμ
+  have := isProbabilityMeasure_sum_smul w' hμ
+  rw [MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist]
+  refine mul_le_mul_of_nonneg_left (ciSup_le fun B => ?_) zero_le_two
+  rw [toReal_sum_smul_apply (fun k => w.weights_nonneg k) (fun k => inferInstance),
+    toReal_sum_smul_apply (fun k => w'.weights_nonneg k) (fun k => inferInstance),
+    ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+  rw [← sub_mul, abs_mul, abs_of_nonneg ENNReal.toReal_nonneg]
+  exact mul_le_of_le_one_right (abs_nonneg _) (ENNReal.toReal_le_of_le_ofReal zero_le_one
+    (by rw [ENNReal.ofReal_one]; exact prob_le_one))
+
 end Combination
 
 section Example
@@ -294,71 +322,62 @@ private def exampleReward : Fin 4 → unitInterval := ![0, 1, 1, 0]
 
 private def exampleNext : Fin 2 → Fin 4 → Fin 4 := ![![1, 3, 3, 3], ![3, 2, 3, 3]]
 
-private noncomputable def exampleTrans (k : Fin 2) (x : Fin 4 × Unit) : Measure (Fin 4) :=
-  Measure.dirac (exampleNext k x.1)
-
-private noncomputable def exampleRewardLaw (_ : Fin 2) (x : Fin 4 × Unit) :
-    Measure unitInterval :=
-  Measure.dirac (exampleReward x.1)
-
-private noncomputable def exampleWeights : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun _ _ => 1 / 2
-
-private theorem exampleWeights_mem : exampleWeights ∈ combinationParams 2 1 := by
-  refine ⟨fun i j => ⟨by simp [exampleWeights], by simp [exampleWeights]; norm_num⟩, fun j => ?_⟩
-  simp [exampleWeights]
-
-private theorem exampleWeights_mulVec :
-    exampleWeights *ᵥ ⇑(StdSimplex.single (0 : Fin 1) : StdSimplex ℝ (Fin 1)).weights =
-      fun _ => 1 / 2 := by
+private theorem half_mulVec_single :
+    (Matrix.of fun _ _ => 1 / 2 : Matrix (Fin 2) (Fin 1) ℝ) *ᵥ
+        ⇑(StdSimplex.single (0 : Fin 1) : StdSimplex ℝ (Fin 1)).weights = fun _ => 1 / 2 := by
   funext k
-  simp [exampleWeights, Matrix.mulVec, dotProduct]
-
-private theorem example_combinedLaw_trans (x : Fin 4 × Unit) :
-    combinedLaw exampleTrans (fun _ => StdSimplex.single 0) exampleWeights x =
-      ENNReal.ofReal (1 / 2) • Measure.dirac (exampleNext 0 x.1) +
-        ENNReal.ofReal (1 / 2) • Measure.dirac (exampleNext 1 x.1) := by
-  simp only [combinedLaw, exampleWeights_mulVec, exampleTrans, Fin.sum_univ_two]
-
-private theorem example_combinedLaw_reward (x : Fin 4 × Unit) :
-    combinedLaw exampleRewardLaw (fun _ => StdSimplex.single 0) exampleWeights x =
-      ENNReal.ofReal (1 / 2) • Measure.dirac (exampleReward x.1) +
-        ENNReal.ofReal (1 / 2) • Measure.dirac (exampleReward x.1) := by
-  simp only [combinedLaw, exampleWeights_mulVec, exampleRewardLaw, Fin.sum_univ_two]
+  simp [Matrix.mulVec, dotProduct]
 
 /-- **Linear combinations of base models need not keep the total reward in the unit interval.**
-There are two base models on four states, one action and horizon $H = 3$, with the initial
-distribution $P_1 = \delta_0$, deterministic transitions and deterministic rewards shared by the
-two models, each an episodic MDP whose total reward lies in $[0, 1]$ almost surely under every
-policy, such that for $d = 1$, the feature map $\phi \equiv 1$ and the parameter
-$W = (1/2, 1/2)^{\mathsf{T}} \in \mathcal{W}_0$ the linearly combined model $M(W)$ is not: its
-transition and reward laws are probability measures, but under its only policy the total reward
-is $2$ with probability $1/4$. So the bound on the total reward of the base models does not carry
-over to the models $M(W)$.
+There are two base models on the four states $\mathcal{S} = \{0, 1, 2, 3\}$, one action and
+horizon $H = 3$, with the initial distribution $P_1 = \delta_0$, deterministic transitions
+$P^k(\cdot \mid s, a) = \delta_{n_k(s)}$ and deterministic rewards
+$R^k(\cdot \mid s, a) = \delta_{r(s)}$ shared by the two models, each an episodic MDP whose total
+reward lies in $[0, 1]$ almost surely under every policy, such that for $d = 1$, the feature map
+$\phi \equiv 1$ and the parameter $W = (1/2, 1/2)^{\mathsf{T}} \in \mathcal{W}_0$ the transition and
+reward laws of the linearly combined model $M(W)$ are probability measures but $M(W)$ is not such
+an MDP: its total reward does not lie in $[0, 1]$ almost surely. So the bound on the total reward
+of the base models does not carry over to the models $M(W)$.
 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
 Section 2, which assumes the bound in all MDPs of interest; the source does not state the
 example. -/
 theorem exists_not_isNormalizedEpisodicMDP_combinedLaw :
-    ∃ (P : Fin 2 → Fin 4 × Unit → Measure (Fin 4))
-      (R : Fin 2 → Fin 4 × Unit → Measure unitInterval) (W : Matrix (Fin 2) (Fin 1) ℝ),
+    ∃ (n : Fin 2 → Fin 4 → Fin 4) (r : Fin 4 → unitInterval),
+      let P : Fin 2 → Fin 4 × Unit → Measure (Fin 4) := fun k x => Measure.dirac (n k x.1)
+      let R : Fin 2 → Fin 4 × Unit → Measure unitInterval := fun _ x => Measure.dirac (r x.1)
+      let W : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun _ _ => 1 / 2
       (∀ k, IsNormalizedEpisodicMDP 3 (Measure.dirac 0) (P k) (R k)) ∧
         W ∈ combinationParams 2 1 ∧
+        (∀ x, IsProbabilityMeasure (combinedLaw P (fun _ => StdSimplex.single 0) W x) ∧
+          IsProbabilityMeasure (combinedLaw R (fun _ => StdSimplex.single 0) W x)) ∧
         ¬ IsNormalizedEpisodicMDP 3 (Measure.dirac 0)
           (combinedLaw P (fun _ => StdSimplex.single 0) W)
           (combinedLaw R (fun _ => StdSimplex.single 0) W) := by
-  refine ⟨exampleTrans, exampleRewardLaw, exampleWeights, fun k => ?_, exampleWeights_mem, ?_⟩
-  · refine ⟨inferInstance, fun x => by unfold exampleTrans; infer_instance,
-      fun x => by unfold exampleRewardLaw; infer_instance, fun π => ?_⟩
-    fin_cases k <;>
-      simp [totalRewardMemIcc, exampleTrans, exampleRewardLaw, exampleNext, exampleReward,
-        ae_dirac_eq]
+  refine ⟨exampleNext, exampleReward, ?_⟩
+  intro P R W
+  have hW : W ∈ combinationParams 2 1 :=
+    ⟨fun i j => ⟨by simp [W], by simp [W]; norm_num⟩, fun j => by simp [W]⟩
+  have hPW : ∀ x, combinedLaw P (fun _ => StdSimplex.single 0) W x =
+      ENNReal.ofReal (1 / 2) • Measure.dirac (exampleNext 0 x.1) +
+        ENNReal.ofReal (1 / 2) • Measure.dirac (exampleNext 1 x.1) := fun x => by
+    simp only [combinedLaw, W, half_mulVec_single, P, Fin.sum_univ_two]
+  have hRW : ∀ x, combinedLaw R (fun _ => StdSimplex.single 0) W x =
+      ENNReal.ofReal (1 / 2) • Measure.dirac (exampleReward x.1) +
+        ENNReal.ofReal (1 / 2) • Measure.dirac (exampleReward x.1) := fun x => by
+    simp only [combinedLaw, W, half_mulVec_single, R, Fin.sum_univ_two]
+  refine ⟨fun k => ⟨inferInstance, fun x => by simp only [P]; infer_instance,
+      fun x => by simp only [R]; infer_instance, fun π => ?_⟩, hW,
+    fun x => ⟨isProbabilityMeasure_combinedLaw (fun k x => by simp only [P]; infer_instance) _ hW x,
+      isProbabilityMeasure_combinedLaw (fun k x => by simp only [R]; infer_instance) _ hW x⟩, ?_⟩
+  · fin_cases k <;>
+      simp [totalRewardMemIcc, P, R, exampleNext, exampleReward, ae_dirac_eq]
   · intro h
     have h3 := h.totalReward_mem_Icc fun _ _ => ()
     have hhalf : ENNReal.ofReal (1 / 2) ≠ 0 := by norm_num
-    simp only [totalRewardMemIcc, example_combinedLaw_trans, example_combinedLaw_reward,
-      ae_add_measure_iff, Measure.ae_ennreal_smul_measure_iff hhalf, ae_dirac_eq,
-      Filter.eventually_pure] at h3
+    simp only [totalRewardMemIcc, hPW, hRW, ae_add_measure_iff,
+      Measure.ae_ennreal_smul_measure_iff hhalf, ae_dirac_eq, Filter.eventually_pure] at h3
     simp [exampleNext, exampleReward] at h3
     norm_num at h3
 
@@ -426,33 +445,6 @@ theorem isCompact_combinationParams : IsCompact (combinationParams K d) := by
 theorem combinationParams_nonempty [NeZero K] : (combinationParams K d).Nonempty :=
   ⟨Matrix.of fun i _ => if i = 0 then 1 else 0,
     fun i j => by by_cases hi : i = 0 <;> simp [hi], fun j => by simp⟩
-
--- The real mass `∑ k, w k * μ k (B)` of a set under a combination with nonnegative weights.
-private theorem toReal_sum_smul_apply {w : Fin K → ℝ} (hw : ∀ k, 0 ≤ w k)
-    {μ : Fin K → Measure S} (hμ : ∀ k, IsFiniteMeasure (μ k)) (B : Set S) :
-    ((∑ k, ENNReal.ofReal (w k) • μ k) B).toReal = ∑ k, w k * (μ k B).toReal := by
-  simp only [sum_apply, smul_apply, smul_eq_mul]
-  rw [ENNReal.toReal_sum fun k _ => ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _)]
-  simp_rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hw _)]
-
--- Two combinations of the same probability measures, with weights `w, w' ∈ Δ_{K-1}`, are at total
--- variation norm at most `2 ∑ k, |w k - w' k|`: by `tvDist = 2 * totalVariationDist`, a bound on
--- `|μ_w(B) - μ_{w'}(B)| = |∑ k, (w k - w' k) μ k (B)|` for every measurable `B` suffices.
-private theorem tvDist_sum_smul_le (w w' : StdSimplex ℝ (Fin K)) {μ : Fin K → Measure S}
-    (hμ : ∀ k, IsProbabilityMeasure (μ k)) :
-    tvDist (∑ k, ENNReal.ofReal (w.weights k) • μ k) (∑ k, ENNReal.ofReal (w'.weights k) • μ k) ≤
-      2 * ∑ k, |w.weights k - w'.weights k| := by
-  have := isProbabilityMeasure_sum_smul w hμ
-  have := isProbabilityMeasure_sum_smul w' hμ
-  rw [MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist]
-  refine mul_le_mul_of_nonneg_left (ciSup_le fun B => ?_) zero_le_two
-  rw [toReal_sum_smul_apply (fun k => w.weights_nonneg k) (fun k => inferInstance),
-    toReal_sum_smul_apply (fun k => w'.weights_nonneg k) (fun k => inferInstance),
-    ← Finset.sum_sub_distrib]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
-  rw [← sub_mul, abs_mul, abs_of_nonneg ENNReal.toReal_nonneg]
-  exact mul_le_of_le_one_right (abs_nonneg _) (ENNReal.toReal_le_of_le_ofReal zero_le_one
-    (by rw [ENNReal.ofReal_one]; exact prob_le_one))
 
 -- The weights `Wv` and `W'v` of `v ∈ Δ_{d-1}` differ by at most `∑_{k, j} |W_{kj} - W'_{kj}|`.
 private theorem sum_abs_mulVec_sub_le (W W' : Matrix (Fin K) (Fin d) ℝ)
@@ -588,8 +580,7 @@ $\sup_{(s, a)} \big( \lVert P^\ast(\cdot \mid s, a) - P^W(\cdot \mid s, a) \rVer
 \lVert R^\ast(\cdot \mid s, a) - R^W(\cdot \mid s, a) \rVert_{TV} \big)$, with $\mathcal{W}_0$ the
 real $K \times d$ matrices with entries in $[0, 1]$ whose columns sum to $1$ and
 $\lVert \cdot \rVert_{TV}$ the total variation norm, is a minimum: some $W^\ast \in \mathcal{W}_0$
-minimizes the objective over $\mathcal{W}_0$, and its value there is $\theta$. The objective is
-continuous on the compact set $\mathcal{W}_0$.
+minimizes the objective over $\mathcal{W}_0$, and its value there is $\theta$.
 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
@@ -678,7 +669,7 @@ end ApproximationError
 
 section SpecialCases
 
-variable {S A : Type*} [MeasurableSpace S] {K d : ℕ}
+variable {S A : Type*} {K d : ℕ}
 
 /-- **Global convex combinations as linear combinations of base models.** Let $\mathcal{S}$ be a
 measurable space, $\mathcal{A}$ a set and $K \in \mathbb{N}$, and let the base models
@@ -691,7 +682,7 @@ $\big( \sum_k w_k P^k, \sum_k w_k R^k \big)$ with constant weights $w \in \Delta
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
 Example 2.2 and the paragraph before it, where $W$ becomes a $K \times 1$ stochastic vector. -/
-theorem image_combinedLaw_single (P : Fin K → S × A → Measure S)
+theorem image_combinedLaw_single [MeasurableSpace S] (P : Fin K → S × A → Measure S)
     (R : Fin K → S × A → Measure unitInterval) :
     (fun W => (combinedLaw P (fun _ => StdSimplex.single 0) W,
         combinedLaw R (fun _ => StdSimplex.single 0) W)) '' combinationParams K 1 =
@@ -732,7 +723,7 @@ $W \in \mathcal{W}_0$ with $W\phi(s, a) = c_i$ for all $(s, a) \in X_i$ and all 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
 Example 2.3 and the paragraph before it. -/
-theorem partition_feature {S A : Type*} (X : Fin d → Set (S × A))
+theorem partition_feature (X : Fin d → Set (S × A))
     (hdisj : Pairwise (Function.onFun Disjoint X)) (hcover : ⋃ i, X i = Set.univ) :
     (∀ x, ∃ v : StdSimplex ℝ (Fin d), ∀ i, v.weights i = (X i).indicator 1 x) ∧
       ∀ φ : S × A → StdSimplex ℝ (Fin d), (∀ x i, (φ x).weights i = (X i).indicator 1 x) →
