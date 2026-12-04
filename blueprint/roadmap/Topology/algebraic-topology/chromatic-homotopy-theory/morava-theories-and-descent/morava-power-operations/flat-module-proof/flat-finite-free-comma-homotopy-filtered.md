@@ -1,6 +1,6 @@
 # The flat finite-free module comma category is homotopy filtered
 
-Let M be a fibrant flat Morava E-module. Choose a set C(M) of cofibrant/fibrant objects in Mod_E/M containing a representative of every finite-free slice object up to weak equivalence, with the specified topological slice mapping spaces and their induced coherent comparisons. Then C(M) is homotopy filtered in Rezk’s sense: it has common targets for every finite family, including the empty family, and every mapping-space sphere becomes disk-extendable after a map of targets.
+Let M be a fibrant flat Morava E-module. Let C(M) be the full topological subcategory of Mod_E/M spanned by a set of cofibrant/fibrant slice objects whose underlying E-modules are finite free, containing a representative of every finite-free slice object up to weak equivalence, with the specified slice mapping spaces and their induced coherent comparisons. Then C(M) is homotopy filtered in Rezk’s sense: it has common targets for every finite family, including the empty family, and every mapping-space sphere becomes disk-extendable after a map of targets.
 
 ## Proof sketch
 
