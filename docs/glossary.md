@@ -35,8 +35,8 @@ comes with precise rules, its entry links to them.
   steer around it: a draft pull request that names its tasks, or a `[Claim]`
   issue ([Claim the work you start](../CONTRIBUTING.md#claim-the-work-you-start)).
 - **Code owner**: a person listed in [`.github/CODEOWNERS`](../.github/CODEOWNERS)
-  for some files. CONTRIBUTING.md asks for a code owner's approval of most
-  changes to those files.
+  for some files. GitHub requires a code owner's approval of every change to
+  those files.
 - **Commit**: one saved change in Git, named by a long code of letters and
   digits (its *SHA*).
 - **Conflict**: two changes to the same lines, which Git cannot combine by
