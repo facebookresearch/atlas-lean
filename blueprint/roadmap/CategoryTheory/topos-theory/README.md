@@ -9,3 +9,9 @@ Topos theory studies elementary and Grothendieck toposes, categories with finite
 
 - [Topos theory: a graduate reading guide](curriculum/README.md)
 - [Realizability toposes](realizability-toposes/README.md)
+
+## Further constructions and comparisons
+
+- [∞-Toposes](infinity-toposes/README.md)
+
+- [Shape and approximate fibrations](shape-and-approximate-fibrations/README.md)

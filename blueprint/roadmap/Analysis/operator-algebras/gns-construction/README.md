@@ -28,3 +28,9 @@
 - [Is Closed ker to GNS](is-closed-ker-to-gns.md)
 - [Mul mem ker to GNS](mul-mem-ker-to-gns.md)
 - [Ker to GNS zero](ker-to-gns-zero.md)
+
+## Further constructions and comparisons
+
+
+- [Irreducible representations of a unital algebra are unital](irreducible-representation-unital.md)
+- [Representations of complex C*-algebras](cstar-representation.md)

@@ -23,3 +23,9 @@ Bilinear and quadratic forms on vector spaces and modules: rank, orthogonal sums
 - [Every diagonal quasi-Pfister form is round](pfister-is-round.md)
 - [Minimum of a positive definite quadratic form on a hyperplane](quad-form-min-on-dot-product-eq.md)
 - [Diagonalization of quadratic forms](diagonalization-of-quadratic-forms.md)
+
+## Further constructions and comparisons
+
+- [The Grothendieck–Witt ring of a field](grothendieck-witt-ring.md)
+
+- [Arf invariant](arf-invariant/README.md)
