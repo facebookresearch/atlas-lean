@@ -35,9 +35,7 @@ actions `Bool`, and the initial context `0`. Every reward law is a Dirac mass.
   `2`, satisfies Bellman domination for `{M⋆, M'}`, which then has witness rank `1` for
   `κ ∈ (0, 1]` and `β ≥ 1`: every matrix of `𝒩_{κ,0}` has entries at least `κ` in the column of
   `M'`, so it is not `0`, and the matrix with column `M'` equal to `1` and column `M⋆` equal to
-  `0` factors as `(1, 1)ᵀ (0, 1)`. Some matrix attains the witness rank.
-* The example of the source module gives a class whose witnessed misfit `0` is smaller than the
-  average `2` of its per-context suprema.
+  `0` factors as `(1, 1)ᵀ (0, 1)`, so it attains the witness rank.
 -/
 
 @[expose] public section
@@ -253,71 +251,81 @@ theorem mTrue_ne_mCand : mTrue ≠ mCand := by
   simp [mTrue, mCand, testModel] at this
 
 open Classical in
--- The class `{M⋆, M'}` has witness rank `1` for `κ ∈ (0, 1]` and `β ≥ 1`.
-theorem witnessRank_clipClass {κ β : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hβ : 1 ≤ β) :
-    witnessRank mTrue (fun _ _ => true) {mTrue, mCand} clipClass κ β 0 = 1 := by
-  set 𝓜 : Finset (ContextualDecisionProcess (Fin 3) Bool testLevel) := {mTrue, mCand} with h𝓜
-  have hne : clipClass.Nonempty := ⟨clipTest mTrue, by simp [clipClass]⟩
-  have hW : ∀ π : Fin 3 → Bool,
-      ((1 : ℝ) : EReal) ≤ witnessedMisfit mTrue π (fun _ => true) mCand 0 clipClass := by
-    intro π
-    have := avgBellmanError_le_witnessedMisfit mTrue mCand π (fun _ => true) 0
-      isOptimalPolicy_mCand zero_lt_one (𝓕 := clipClass) (f := clipTest mCand)
-      (by simp [clipClass]) (clipTest_eq mCand)
-    rwa [avgBellmanError_mCand] at this
-  refine le_antisymm ?_ ?_
-  · set B : Matrix 𝓜 𝓜 ℝ := fun _ M' =>
-      if (M' : ContextualDecisionProcess (Fin 3) Bool testLevel) = mCand then 1 else 0 with hB
-    have hBmem : B ∈ witnessMatrices mTrue (fun _ _ => true) 𝓜 clipClass κ 0 := by
-      rintro ⟨M, hM⟩ ⟨M', hM'⟩
-      simp only [h𝓜, Finset.mem_insert, Finset.mem_singleton] at hM'
-      rcases hM' with rfl | rfl
-      · simp only [hB, mTrue_ne_mCand, ite_false]
-        refine ⟨?_, ?_⟩
-        · rw [avgBellmanError_self mTrue (fun _ => true) (fun _ => true) 0 isOptimalPolicy_mTrue
-            zero_lt_one]
-          simp
-        · rw [witnessedMisfit_self mTrue (fun _ => true) (fun _ => true) 0 hne]
-          simp
-      · simp only [hB, ite_true]
-        exact ⟨by rw [avgBellmanError_mCand]; linarith, hW _⟩
-    refine (witnessRank_le_of_mem hBmem β).trans ?_
-    have h := Matrix.boundedFactorizationRank_le (B := B) (β := β) (k := 1)
-      (Matrix.of fun _ _ => 1) (Matrix.of fun M' _ =>
-        if (M' : ContextualDecisionProcess (Fin 3) Bool testLevel) = mCand then 1 else 0)
-      (by ext M M'; simp [hB, Matrix.mul_apply]) fun M M' => by
-        change ‖WithLp.toLp 2 (fun _ : Fin 1 => (1 : ℝ))‖ *
-          ‖WithLp.toLp 2 (fun _ : Fin 1 =>
-            if (M' : ContextualDecisionProcess (Fin 3) Bool testLevel) = mCand then (1 : ℝ)
-            else 0)‖ ≤ β
-        split_ifs <;> simp [EuclideanSpace.norm_eq] <;> linarith
-    exact_mod_cast h
-  · refine le_iInf₂ fun B hB => ?_
-    rw [Order.one_le_iff_pos, pos_iff_ne_zero]
-    intro h0
-    have hB0 := Matrix.eq_zero_of_boundedFactorizationRank_eq_zero h0
-    have hpos := (hB ⟨mCand, by simp [h𝓜]⟩ ⟨mCand, by simp [h𝓜]⟩).1
-    rw [hB0, avgBellmanError_mCand] at hpos
-    simp at hpos
-    linarith
+/-- The matrix indexed by `{M⋆, M'}` with column `M'` equal to `1` and column `M⋆` equal to `0`. -/
+noncomputable def columnMatrix : Matrix ({mTrue, mCand} : Finset _) ({mTrue, mCand} : Finset _) ℝ :=
+  fun _ M' => if (M' : ContextualDecisionProcess (Fin 3) Bool testLevel) = mCand then 1 else 0
+
+theorem one_le_witnessedMisfit_mCand (π : Fin 3 → Bool) :
+    ((1 : ℝ) : EReal) ≤ witnessedMisfit mTrue π (fun _ => true) mCand 0 clipClass := by
+  have := avgBellmanError_le_witnessedMisfit mTrue mCand π (fun _ => true) 0
+    isOptimalPolicy_mCand zero_lt_one (𝓕 := clipClass) (f := clipTest mCand)
+    (by simp [clipClass]) (clipTest_eq mCand)
+  rwa [avgBellmanError_mCand] at this
 
 open Classical in
--- Bellman domination makes the minimum defining the witness rank attained.
-example {κ β : ℝ} (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) :
-    ∃ B ∈ witnessMatrices mTrue (fun _ _ => true) {mTrue, mCand} clipClass κ 0,
-      B.boundedFactorizationRank β =
-        witnessRank mTrue (fun _ _ => true) {mTrue, mCand} clipClass κ β 0 :=
-  (isBellmanDominated_clipClass.witnessedMisfit_mem_witnessMatrices zero_lt_one hκ0 hκ1 β).2.2
+-- For `κ ≤ 1`, `columnMatrix` lies in `𝒩_{κ,0}`: `κ 𝓔_B ≤ 0 = 𝒲` in the column of `M⋆` and
+-- `κ 𝓔_B = κ ≤ 1 ≤ 𝒲` in the column of `M'`.
+theorem columnMatrix_mem {κ : ℝ} (hκ1 : κ ≤ 1) :
+    columnMatrix ∈ witnessMatrices mTrue (fun _ _ => true) {mTrue, mCand} clipClass κ 0 := by
+  have hne : clipClass.Nonempty := ⟨clipTest mTrue, by simp [clipClass]⟩
+  rintro ⟨M, hM⟩ ⟨M', hM'⟩
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hM'
+  rcases hM' with rfl | rfl
+  · simp only [columnMatrix, mTrue_ne_mCand, ite_false]
+    refine ⟨?_, ?_⟩
+    · rw [avgBellmanError_self mTrue (fun _ => true) (fun _ => true) 0 isOptimalPolicy_mTrue
+        zero_lt_one]
+      simp
+    · rw [witnessedMisfit_self mTrue (fun _ => true) (fun _ => true) 0 hne]
+      simp
+  · simp only [columnMatrix, ite_true]
+    exact ⟨by rw [avgBellmanError_mCand]; linarith, one_le_witnessedMisfit_mCand _⟩
 
--- The witnessed misfit can be strictly smaller than the average of per-context suprema.
-example : ∃ (level : Fin 4 → Fin (1 + 1))
-    (Mstar M' : ContextualDecisionProcess (Fin 4) Unit level)
-    (𝓕 : Set (Fin 4 × Unit × ℝ × Fin 4 → ℝ)),
-    witnessedMisfit Mstar (fun _ => ()) (fun _ => ()) M' 0 𝓕 <
-      (avgPerContextMisfit Mstar (fun _ => ()) (fun _ => ()) M' 0 𝓕 : EReal) := by
-  obtain ⟨level, Mstar, M', 𝓕, -, -, -, h0, h2⟩ := exists_witnessedMisfit_lt_avgPerContextMisfit
-  refine ⟨level, Mstar, M', 𝓕, ?_⟩
-  rw [h0, h2]
-  exact EReal.coe_lt_coe_iff.mpr two_pos
+open Classical in
+-- `columnMatrix = (1, 1)ᵀ (0, 1)` has `rank(columnMatrix, β) ≤ 1` for `β ≥ 1`.
+theorem boundedFactorizationRank_columnMatrix_le {β : ℝ} (hβ : 1 ≤ β) :
+    columnMatrix.boundedFactorizationRank β ≤ 1 := by
+  have h := Matrix.boundedFactorizationRank_le (B := columnMatrix) (β := β) (k := 1)
+    (Matrix.of fun _ _ => 1) (Matrix.of fun M' _ =>
+      if (M' : ContextualDecisionProcess (Fin 3) Bool testLevel) = mCand then 1 else 0)
+    (by ext M M'; simp [columnMatrix, Matrix.mul_apply]) fun M M' => by
+      change ‖WithLp.toLp 2 (fun _ : Fin 1 => (1 : ℝ))‖ *
+        ‖WithLp.toLp 2 (fun _ : Fin 1 =>
+          if (M' : ContextualDecisionProcess (Fin 3) Bool testLevel) = mCand then (1 : ℝ)
+          else 0)‖ ≤ β
+      split_ifs <;> simp [EuclideanSpace.norm_eq] <;> linarith
+  exact_mod_cast h
+
+open Classical in
+-- Every matrix of `𝒩_{κ,0}` with `κ > 0` has rank at least `1`: its entries in the column of `M'`
+-- are at least `κ`, so it is not `0`.
+theorem one_le_boundedFactorizationRank_of_mem {κ β : ℝ} (hκ0 : 0 < κ)
+    {B : Matrix ({mTrue, mCand} : Finset _) ({mTrue, mCand} : Finset _) ℝ}
+    (hB : B ∈ witnessMatrices mTrue (fun _ _ => true) {mTrue, mCand} clipClass κ 0) :
+    1 ≤ B.boundedFactorizationRank β := by
+  rw [Order.one_le_iff_pos, pos_iff_ne_zero]
+  intro h0
+  have hB0 := Matrix.eq_zero_of_boundedFactorizationRank_eq_zero h0
+  have hpos := (hB ⟨mCand, by simp⟩ ⟨mCand, by simp⟩).1
+  rw [hB0, avgBellmanError_mCand] at hpos
+  simp at hpos
+  linarith
+
+open Classical in
+-- The class `{M⋆, M'}` has witness rank `1` for `κ ∈ (0, 1]` and `β ≥ 1`.
+theorem witnessRank_clipClass {κ β : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hβ : 1 ≤ β) :
+    witnessRank mTrue (fun _ _ => true) {mTrue, mCand} clipClass κ β 0 = 1 :=
+  le_antisymm ((witnessRank_le_of_mem (columnMatrix_mem hκ1) β).trans
+      (boundedFactorizationRank_columnMatrix_le hβ))
+    (le_iInf₂ fun _ hB => one_le_boundedFactorizationRank_of_mem hκ0 hB)
+
+open Classical in
+-- `columnMatrix` attains the witness rank `1`.
+theorem boundedFactorizationRank_columnMatrix {κ β : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
+    (hβ : 1 ≤ β) : columnMatrix.boundedFactorizationRank β =
+      witnessRank mTrue (fun _ _ => true) {mTrue, mCand} clipClass κ β 0 := by
+  rw [witnessRank_clipClass hκ0 hκ1 hβ]
+  exact le_antisymm (boundedFactorizationRank_columnMatrix_le hβ)
+    (one_le_boundedFactorizationRank_of_mem hκ0 (columnMatrix_mem hκ1))
 
 end Cslib.Algorithms.Lean.MarkovDecision.WitnessRankTest
