@@ -28,7 +28,7 @@ public meta import Mathlib.Tactic
 The actual original complex has a nonzero differential. Invertible rational
 coefficient maps normalize its degree-zero augmentation; the boundary and
 homology augmentations and all twelve CE fields are then reconstructed before
-using the bounded total theorem. This is private source pending Native admission.
+using the bounded total theorem, with independently supplied valid bounds.
 -/
 
 @[expose] public noncomputable section
