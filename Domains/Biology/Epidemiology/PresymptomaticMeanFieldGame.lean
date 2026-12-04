@@ -1200,8 +1200,9 @@ terminal cost `φ`), `φ̄(i) = (1 + λ^{IR} φ(r) + λ^{ID} φ(d)) / (γ + λ^{
 
 Source: Olmez et al., arXiv:2111.10422v1: Section III.A (infected agents isolate, with values
 `φ̄(i)` and `φ̄(a)`), Proposition 1 and its proof in Appendix A (items 2 and 3, under
-`φ̄(i) > 0`), Remark 4 (`β^crit`) and Proposition 2 in Section III.B (item 5). The uniqueness
-clauses, the case `α = κ` and the statement without `φ̄(i) > 0`: standard; not stated in the
+`φ̄(i) > 0`), Remark 4 (`β^crit`) and Proposition 2 in Section III.B (item 5). The
+almost-everywhere uniqueness clauses, the optimality of every activity at `α = κ`, and the
+statement without the source's `φ̄(i) > 0`, `α > 0` and `β < 1`: standard; not stated in the
 cited source. -/
 theorem isolation_threshold_and_equilibrium (m : AgentParams) {β α : ℝ} (hβ : 0 ≤ β)
     (hα : α < 1) :
