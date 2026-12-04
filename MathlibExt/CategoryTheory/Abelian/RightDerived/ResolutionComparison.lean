@@ -233,10 +233,20 @@ private theorem chosenResolution_isoRightDerivedObj
     (congrArg (fun f : A ⟶ A => H.map (X := A) (Y := A) f) hσ).trans (H.map_id A)
   exact (congrArg (fun f : H.obj A ⟶ H.obj A => f ≫ φ) hmap).trans (Category.id_comp φ)
 
-/-- The existing right-derived postcomposition comparison, evaluated on the chosen
-injective resolution, uses its two resolution comparisons and the actual
-homology-preservation map. The resolution self-comparison is proved to be the
-identity in the homotopy category using the homotopy of the identity descent. -/
+/-- Let `C`, `D` and `E` be abelian categories, with injective resolutions in `C`.
+For additive `F : C ⥤ D` and additive homology-preserving `U : D ⥤ E`, in every degree
+`n : ℕ` and at every `Y : C`, set `R := injectiveResolution Y`,
+`K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex`, and
+`B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K`.
+The inverse of the symmetric comparison, from `((F ⋙ U).rightDerived n).obj Y` to
+`U.obj ((F.rightDerived n).obj Y)`, satisfies
+```
+(F.rightDerivedCompIso U n).symm.inv.app Y =
+  (R.isoRightDerivedObj (F ⋙ U) n).hom ≫ B.hom ≫ U.map (R.isoRightDerivedObj F n).inv
+```
+The ordered maps first compare the composite derived functor with homology on the
+chosen resolution, then use the homology-preservation isomorphism for `U`, and finally
+apply `U` to the inverse of the chosen-resolution comparison for `F`. -/
 theorem rightDerivedCompIsoOfPreservesHomology_inv_app
     (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive]
     [U.PreservesHomology] (n : ℕ) (Y : C) :
@@ -246,6 +256,8 @@ theorem rightDerivedCompIsoOfPreservesHomology_inv_app
     (F.rightDerivedCompIso U n).symm.inv.app Y =
       (R.isoRightDerivedObj (F ⋙ U) n).hom ≫ B.hom ≫
         U.map (R.isoRightDerivedObj F n).inv := by
+  -- The resolution self-comparison is the identity in the homotopy category,
+  -- using the homotopy of the identity descent.
   let R := injectiveResolution Y
   let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
   let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
