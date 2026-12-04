@@ -25,10 +25,11 @@ the tracking cost (3.11) has a minimizer over `U_ad` whose state lies in `C([0, 
 (`integral_eq_integral_initial`).
 
 The statements take model coefficients with `k > 0` and `s > 0`, dispersions `σⱼ > 0` and dose
-bounds `Dᵢ > 0`; the existence of optimal therapies also takes cost weights `ν₁ ≥ 0` and
-`ν₂ ≥ 0`, a target density `f* ∈ L²(Q)` and a final time `T_f > 0`. The norm `‖S⁻¹‖₂` of (3.12)
-is the operator norm of the matrix `S⁻¹ = diag(σ₁⁻¹, …, σ₄⁻¹)` on Euclidean `ℝ⁴`
-(`Matrix.Norms.L2Operator`).
+bounds `Dᵢ > 0`. Well-posedness (Proposition 3.1) and the existence of optimal therapies
+(Theorem 3.1) also take a final time `T_f > 0` and a nonnegative initial density `f₀ ∈ H¹(Ω)`,
+and Theorem 3.1 takes cost weights `ν₁ ≥ 0` and `ν₂ ≥ 0` and a target density `f* ∈ L²(Q)`.
+The norm `‖S⁻¹‖₂` of (3.12) is the operator norm of the matrix `S⁻¹ = diag(σ₁⁻¹, …, σ₄⁻¹)` on
+Euclidean `ℝ⁴` (`Matrix.Norms.L2Operator`).
 
 ## References
 
