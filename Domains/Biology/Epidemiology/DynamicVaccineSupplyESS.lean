@@ -42,14 +42,16 @@ ESSS notions are those of `PrematureVaccineESS` (`IsAttractorOf`, `IsESSASOf`), 
 model's field and best responses.
 
 For rates with `λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0` and `b > d` and costs with
-`c_{v_2}, c̄_{v_2} > 0`, `esss_classification` proves the source's classification of the ESSS
-among the responses `π(β)`, `β ≥ 0`: the self-eradicating limit `(0, 0)` when `ρ ≤ 1` and
-`h(0, 0) > 0`; for `ρ > 1`, the non-vaccinating limit `(θ*_nv, 0)` when `h_i > 0`, the
-eradicating limit `(0, ψ*_e)` when `h_v < 0` and `ν_e > b ρ - ν_b / θ*_nv`, the co-occurring
-limit `(θ*_o, ψ*_o)` when `h^o_v < 0` and `ν_e < b ρ - ν_b / θ*_nv`, and no ESSS otherwise when
+`c_{v_2}, c̄_{v_2} > 0`, `esss_classification` proves a corrected form of the source's
+classification of the ESSS, among the follow-the-crowd responses `π(β)`, `β ≥ 0`: the
+self-eradicating limit `(0, 0)` when `ρ ≤ 1` and `h(0, 0) > 0`, a hypothesis that the source
+omits; for `ρ > 1`, the non-vaccinating limit `(θ*_nv, 0)` when `h_i > 0`, the eradicating limit
+`(0, ψ*_e)` when `h_v < 0` and `ν_e > b ρ - ν_b / θ*_nv`, the co-occurring limit
+`(θ*_o, ψ*_o)` when `h^o_v < 0` and `ν_e < b ρ - ν_b / θ*_nv`, and no ESSS otherwise, when
 `ν_e ≠ b ρ - ν_b / θ*_nv`; that eradicating and co-occurring ESSS never coexist, while a
-non-vaccinating ESSS can coexist with either; the condition for complete eradication; and the
-threshold number of vaccinated influencers of the source's Theorem 1.
+non-vaccinating ESSS can coexist with either; the condition for complete eradication, when
+`ν_e ≠ b ρ - ν_b / θ*_nv`; and the threshold number of vaccinated influencers of the source's
+Theorem 1, for `c_i ≥ 0` and `M ≥ 1` (with `c_i > 0` for `h_i(M) < h_v(M)`).
 
 ## Main definitions
 
@@ -70,9 +72,12 @@ constant responses.
 ## Main results
 
 * `esss_classification`: for `λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d` and
-  `c_{v_2}, c̄_{v_2} > 0`, the source's Lemma 3, the facts that its eradicating and co-occurring
-  ESSS cannot coexist and that a non-vaccinating ESSS can coexist with either, its condition for
-  complete eradication and its Theorem 1, with `h(0, 0) > 0` in the self-eradicating case.
+  `c_{v_2}, c̄_{v_2} > 0`, and within the follow-the-crowd responses, a corrected form of the
+  source's Lemma 3, of the facts that its eradicating and co-occurring ESSS cannot coexist and
+  that a non-vaccinating ESSS can coexist with either, of its condition for complete eradication
+  and of its Theorem 1. It adds `h(0, 0) > 0` in the self-eradicating case,
+  `ν_e ≠ b ρ - ν_b / θ*_nv` in the case without ESSS and in the condition for complete
+  eradication, and `c_i ≥ 0` and `M ≥ 1` in Theorem 1 (with `c_i > 0` for `h_i(M) < h_v(M)`).
 
 ## Implementation notes
 
@@ -80,9 +85,11 @@ constant responses.
 * Attractors are found by Lyapunov's indirect method
   (`PrematureVaccineESS.isAttractorOf_of_hasFDerivAt`); the Jacobians are block triangular
   (`Matrix.isHurwitz_of_col_two_eq_zero`). Under `λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d` and
-  `ρ > 1`, the proofs that the states `(0, 0, η)` (for a response that vanishes at `ψ = 0`) and,
-  when `ψ*_e < θ*_nv`, the states with `θ = 0` (for a response with values in `[0, 1]` that is
-  Lipschitz on the triangle) are no attractors use solutions trapped in boxes
+  `ρ > 1`, no state `(0, 0, η)` is an attractor of a response that vanishes at `ψ = 0`: on the
+  face `ψ = 0` its field is the premature-vaccine game's field of the non-vaccinating response,
+  and `PrematureVaccineESS.not_isAttractorOf_origin` applies. When moreover `ψ*_e < θ*_nv`, no
+  state with `θ = 0` is an attractor of a response with values in `[0, 1]` that is Lipschitz on
+  the triangle; the proof uses solutions trapped in boxes
   (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
 * At `ρ = 1` the disease-free state `(0, 0, η*)` of the non-vaccinating response is not
   hyperbolic. Under `λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0` and `b > d`,
@@ -91,7 +98,7 @@ constant responses.
   (`MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap`) shows that every solution starting in
   the box is that one, and in the box `ψ` decays exponentially
   (`le_exp_mul_of_hasDerivWithinAt_Ici`), `θ` decreases with `θ' ≤ -c θ²`, and `η` relaxes to
-  `η*`.
+  `η*` (`tendsto_of_hasDerivAt_mul_sub`).
 * `ψ*_e` is the source's two-case formula (`psiE`); `psiE_eq` shows, for `b, ν_b > 0` and
   `ν_e ≥ 0`, that it is the value at `c = 1` of the root `psiEc c`, which is continuous in `c`.
 * `c_{v_2} / 0` is read as `∞`, so the side-effect cost at `ψ = 0` is `c̄_{v_2}`, as in the
@@ -188,8 +195,9 @@ noncomputable def field (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Fin 3 �
       ((1 - x 0 - x 1) * q (x 0) (x 1) * avail P (x 1) - P.b * x 1),
     (P.b - P.d) / rate P (x 0) (x 1) - x 2]
 
--- The probability `i_p(θ, ψ) = λ θ / (λ θ + ν_b + ν_e ψ)` of an infection before the next
--- vaccine opportunity (division by zero gives `0`).
+-- `i_p(θ, ψ) = λ θ / (λ θ + ν_b + ν_e ψ)`: in the model, the probability of an infection before
+-- the next vaccine opportunity. The definition takes any real `θ` and `ψ` (division by zero gives
+-- `0`).
 noncomputable def infectionProb (θ ψ : ℝ) : ℝ := P.lam * θ / (P.lam * θ + avail P ψ)
 
 -- The costs as costs of the premature-vaccine game, whose side-effect cost
@@ -222,7 +230,8 @@ the `M` influencers are vaccinated, where `h` is `incentive` and
 `q`, `θ` and `ψ`.
 
 Source: V. Singh and V. Kavitha, "Stochastic vaccination game among influencers, leader and
-public", arXiv:2304.02380v2 (2023), Section 3, Eq. (4). -/
+public", arXiv:2304.02380v2 (2023), Section 3, Eq. (4). Standard; not stated in the cited source:
+the convention for division by zero. -/
 noncomputable def utility (k : ℕ) (q θ ψ : ℝ) : ℝ :=
   q * incentive P C k θ ψ + (infectionProb P θ ψ * C.ci + C.cf k)
 
@@ -2093,27 +2102,17 @@ theorem isESSS_cases (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd :
 
 /-! ### The number of vaccinated influencers -/
 
--- For `c_{v_2}, c̄_{v_2} > 0` and `ψ ≥ 0`, the net cost of vaccinating is antitone in `k` when
--- `c_f` is monotone.
-theorem incentive_antitone (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) {θ ψ : ℝ} (hψ : 0 ≤ ψ)
-    (hcf : Monotone C.cf) : Antitone fun k => incentive P C k θ ψ := by
-  intro k k' hkk'
-  have hS := PrematureVaccineESS.sideEffectCost_pos (C := toPrematureCosts C) hcv2 hcvBar hψ
-  have hdiv : (k : ℝ) / C.M ≤ (k' : ℝ) / C.M :=
-    div_le_div_of_nonneg_right (Nat.cast_le.2 hkk') (Nat.cast_nonneg _)
-  have := hcf hkk'
-  simp only [incentive]
-  nlinarith
-
--- For `c_{v_2}, c̄_{v_2} > 0` and `ψ ≥ 0`, the net cost of vaccinating is strictly antitone in `k`
--- when `c_f` is strictly monotone.
+-- For `c_{v_2}, c̄_{v_2} > 0`, `ψ ≥ 0` and `M ≥ 1`, the net cost of vaccinating is strictly antitone
+-- in `k` when `c_f` is monotone: the side-effect term `(1 - k / M) min {c̄_{v_2}, c_{v_2} / ψ}`
+-- strictly decreases.
 theorem incentive_strictAnti (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) {θ ψ : ℝ} (hψ : 0 ≤ ψ)
-    (hcf : StrictMono C.cf) : StrictAnti fun k => incentive P C k θ ψ := by
+    (hM : 0 < C.M) (hcf : Monotone C.cf) : StrictAnti fun k => incentive P C k θ ψ := by
   intro k k' hkk'
   have hS := PrematureVaccineESS.sideEffectCost_pos (C := toPrematureCosts C) hcv2 hcvBar hψ
-  have hdiv : (k : ℝ) / C.M ≤ (k' : ℝ) / C.M :=
-    div_le_div_of_nonneg_right (Nat.cast_le.2 hkk'.le) (Nat.cast_nonneg _)
-  have := hcf hkk'
+  have hMpos : (0 : ℝ) < C.M := Nat.cast_pos.2 hM
+  have hdiv : (k : ℝ) / C.M < (k' : ℝ) / C.M :=
+    div_lt_div_of_pos_right (Nat.cast_lt.2 hkk') hMpos
+  have := hcf hkk'.le
   simp only [incentive]
   nlinarith
 
@@ -2271,18 +2270,18 @@ Assume now `ρ > 1`.
 
 2. If `h_i > 0`, then `π(0)` is an ESSS with `q* = 0` and limit `(θ*_nv, 0)`.
 3. If `h_v < 0` and `ν_e > T`, some `π(β)` is an ESSS with `q* = 1` and limit `(0, ψ*_e)`.
-4. If `h^o_v < 0` and `ν_e < T`, some `π(β)` is an ESSS with `q* = 1` and limit
-   `(θ*_o, ψ*_o)`.
+4. If `h^o_v < 0` and `ν_e < T`, then `θ*_o > 0` and some `π(β)` is an ESSS with `q* = 1` and
+   limit `(θ*_o, ψ*_o)`.
 5. If `ν_e ≠ T`, `h_i ≤ 0`, not both `h_v < 0` and `ν_e > T`, and not both `h^o_v < 0` and
    `ν_e < T`, then no `π(β)` is an ESSS.
 6. There are never both an eradicating ESSS (limit with `θ = 0`) and a co-occurring ESSS
    (`q* = 1` and limit with `θ > 0`).
 7. If `ν_e ≠ T`, complete eradication (`CompleteEradication`) holds iff `h_i ≤ 0`, `h_v < 0` and
    `ν_e > T`.
-8. Assume `ν_e > T`, `c_i > 0`, `M ≥ 1`, `c_{v_1} < c_f(M)` and `c_f` monotone. Then `h_i` and
-   `h_v` are antitone in `k`, and strictly antitone if `c_f` is strictly monotone;
-   `h_i(M) < h_v(M) < 0`; and the least `k̄` with `h_v(k̄) < 0` and `h_i(k̄) ≤ 0` exists, is at
-   most `M`, and complete eradication holds iff `k ≥ k̄`.
+8. Assume `ν_e > T`, `c_i ≥ 0`, `M ≥ 1`, `c_{v_1} < c_f(M)` and `c_f` monotone. Then `h_i` and
+   `h_v` are strictly antitone in `k`; `h_i(M) ≤ h_v(M) < 0`, with `h_i(M) < h_v(M)` if
+   `c_i > 0`; and the least `k̄` with `h_v(k̄) < 0` and `h_i(k̄) ≤ 0` exists, is at most `M`,
+   and complete eradication holds iff `k ≥ k̄`.
 
 Finally, a non-vaccinating ESSS can coexist with either of the others:
 
@@ -2299,11 +2298,12 @@ Lemma 3 (items 1–5) with its proof in Appendix A, the remark after Lemma 3 tha
 and co-occurring ESSS cannot coexist (item 6), Eq. (7) and the paragraph "Complete Eradication"
 (item 7), and Theorem 1 with assumption A.1 and the remark that `c_f` increases (item 8), for the
 follow-the-crowd responses `ϖ(ψ) = min {1, β ψ}` of Section 3.
-Footnote 4 of Section 3.1 excludes `ν_e = T` (items 5 and 7). The sign conditions on the rates
-and costs are implicit in the source. Item 9 makes precise the remark after Lemma 3 that multiple
-ES-limits are possible. Not stated in the cited source: `h(0, 0) > 0` in item 1 (for `h(0, 0) < 0`
-the best response at `(0, 0)` is `1`), the two readings of "increasing" in item 8 (monotone and
-strictly monotone), `c_i > 0` and `M ≥ 1` there, and the parameters of item 9. -/
+Footnote 4 of Section 3 excludes `ν_e = T` (items 5 and 7). The source states `ν_b > 0` and
+`ν_e ≥ 0` (Section 3); the other sign conditions on the rates and costs are implicit in it.
+Item 9 makes precise the remark after Lemma 3 that multiple ES-limits are possible. Not stated in
+the cited source: `h(0, 0) > 0` in item 1 (for `h(0, 0) < 0` the best response at `(0, 0)` is
+`1`), `c_i ≥ 0` and `M ≥ 1` in item 8 (with `c_i > 0` for `h_i(M) < h_v(M)`), and the
+parameters of item 9. -/
 theorem esss_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 ≤ P.r)
     (hd : 0 ≤ P.d) (hbd : P.d < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) :
@@ -2315,17 +2315,17 @@ theorem esss_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 
       (∀ k, hV P C k < 0 → threshold P < P.νe → ∃ β, 0 ≤ β ∧ ∃ x : Fin 3 → ℝ, x 0 = 0 ∧
         x 1 = psiE P ∧ IsESSS P C k (fc β) x ∧ fc β (x 0) (x 1) = 1) ∧
       (∀ k, hVo P C k < 0 → P.νe < threshold P → ∃ β, 0 ≤ β ∧ ∃ x : Fin 3 → ℝ,
-        x 0 = thetaO P ∧ x 1 = psiO P ∧ IsESSS P C k (fc β) x ∧ fc β (x 0) (x 1) = 1) ∧
+        x 0 = thetaO P ∧ x 1 = psiO P ∧ IsESSS P C k (fc β) x ∧ fc β (x 0) (x 1) = 1 ∧
+          0 < thetaO P) ∧
       (∀ k, P.νe ≠ threshold P → hI P C k ≤ 0 → ¬ (hV P C k < 0 ∧ threshold P < P.νe) →
         ¬ (hVo P C k < 0 ∧ P.νe < threshold P) → ∀ β, 0 ≤ β → ∀ x, ¬ IsESSS P C k (fc β) x) ∧
       (∀ k, ¬ ((∃ β, 0 ≤ β ∧ ∃ x, IsESSS P C k (fc β) x ∧ x 0 = 0) ∧
         ∃ β, 0 ≤ β ∧ ∃ x, IsESSS P C k (fc β) x ∧ fc β (x 0) (x 1) = 1 ∧ 0 < x 0)) ∧
       (∀ k, P.νe ≠ threshold P →
         (CompleteEradication P C k ↔ hI P C k ≤ 0 ∧ hV P C k < 0 ∧ threshold P < P.νe)) ∧
-      (threshold P < P.νe → 0 < C.ci → 0 < C.M → C.cv1 < C.cf C.M → Monotone C.cf →
-        Antitone (hI P C) ∧ Antitone (hV P C) ∧
-        (StrictMono C.cf → StrictAnti (hI P C) ∧ StrictAnti (hV P C)) ∧
-        hI P C C.M < hV P C C.M ∧ hV P C C.M < 0 ∧
+      (threshold P < P.νe → 0 ≤ C.ci → 0 < C.M → C.cv1 < C.cf C.M → Monotone C.cf →
+        StrictAnti (hI P C) ∧ StrictAnti (hV P C) ∧
+        hI P C C.M ≤ hV P C C.M ∧ (0 < C.ci → hI P C C.M < hV P C C.M) ∧ hV P C C.M < 0 ∧
         ∃ kbar, kbar ≤ C.M ∧ (hV P C kbar < 0 ∧ hI P C kbar ≤ 0) ∧
           (∀ k < kbar, ¬ (hV P C k < 0 ∧ hI P C k ≤ 0)) ∧
           ∀ k, CompleteEradication P C k ↔ kbar ≤ k)) ∧
@@ -2387,9 +2387,7 @@ theorem esss_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 
   refine ⟨item2, item3, ?_, ?_, ?_, item7, ?_⟩
   · -- item 4
     intro k hhvo hT
-    obtain ⟨β, hβ, x, hx0, hx1, hx, hq, -⟩ :=
-      exists_cooccurring hlam hr hd hbd hνb hνe hcv2 hcvBar k hρ1 hhvo hT
-    exact ⟨β, hβ, x, hx0, hx1, hx, hq⟩
+    exact exists_cooccurring hlam hr hd hbd hνb hνe hcv2 hcvBar k hρ1 hhvo hT
   · -- item 5
     intro k hT hhi hnv hno β hβ x hx
     rcases isESSS_cases hlam hr hd hbd hνb hνe hρ1 hβ hx with
@@ -2413,8 +2411,10 @@ theorem esss_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 
   · -- item 8
     intro hT hci hM hA1 hcf
     have hψE0 : 0 ≤ psiE P := hψEpos.le
-    have hanti_i : Antitone (hI P C) := incentive_antitone hcv2 hcvBar le_rfl hcf
-    have hanti_v : Antitone (hV P C) := incentive_antitone hcv2 hcvBar hψE0 hcf
+    have hsanti_i : StrictAnti (hI P C) := incentive_strictAnti hcv2 hcvBar le_rfl hM hcf
+    have hsanti_v : StrictAnti (hV P C) := incentive_strictAnti hcv2 hcvBar hψE0 hM hcf
+    have hanti_i : Antitone (hI P C) := hsanti_i.antitone
+    have hanti_v : Antitone (hV P C) := hsanti_v.antitone
     have hMne : (C.M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM.ne'
     have hvM : hV P C C.M = C.cv1 - C.cf C.M := by
       simp [hV, incentive, infectionProb, hMne]
@@ -2425,12 +2425,13 @@ theorem esss_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 
     have hiM : hI P C C.M = C.cv1 - infectionProb P (thetaNV P) 0 * C.ci - C.cf C.M := by
       simp [hI, incentive, hMne]
     have hvneg : hV P C C.M < 0 := by rw [hvM]; linarith
-    have hivM : hI P C C.M < hV P C C.M := by
-      rw [hiM, hvM]; have := mul_pos hip hci; linarith
+    have hivM : hI P C C.M ≤ hV P C C.M := by
+      rw [hiM, hvM]; have := mul_nonneg hip.le hci; linarith
+    have hivM' : 0 < C.ci → hI P C C.M < hV P C C.M := fun hci' => by
+      rw [hiM, hvM]; have := mul_pos hip hci'; linarith
     classical
     have hex : ∃ k, hV P C k < 0 ∧ hI P C k ≤ 0 := ⟨C.M, hvneg, by linarith⟩
-    refine ⟨hanti_i, hanti_v, fun hs => ⟨incentive_strictAnti hcv2 hcvBar le_rfl hs,
-      incentive_strictAnti hcv2 hcvBar hψE0 hs⟩, hivM, hvneg, Nat.find hex,
+    refine ⟨hsanti_i, hsanti_v, hivM, hivM', hvneg, Nat.find hex,
       Nat.find_min' hex ⟨hvneg, by linarith⟩, Nat.find_spec hex,
       fun k hk => Nat.find_min hex hk, fun k => ?_⟩
     rw [item7 k (ne_of_gt hT)]
