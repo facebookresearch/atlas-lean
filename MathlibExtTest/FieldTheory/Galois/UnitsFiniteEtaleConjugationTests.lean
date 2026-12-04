@@ -175,7 +175,8 @@ example : (GaloisUnits.down ℝ ℂ
     (GaloisUnits.FieldMap.comp conjugationFieldMap conjugationFieldMap) unitI
   have hv := congrArg (fun y : GaloisUnits.Carrier.{0, 0, 1} ℝ ℂ =>
     (GaloisUnits.down ℝ ℂ y).val) (hx.trans hunit)
-  exact hv.trans (by simp only [map_neg, Complex.conj_I, neg_neg])
+  exact hv.trans (show Complex.conjAe (Complex.conjAe Complex.I) = Complex.I
+    from Complex.conj_conj Complex.I)
 
 
 /- Two algebra projections cover the product spectrum jointly, but neither covers alone. -/
@@ -239,7 +240,8 @@ example : CategoryTheory.Sieve.ofArrows (fun _ : Unit => op finiteReal)
   have he : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inl y) =
       (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inr realPrime) :=
     (PrimeSpectrum.primeSpectrumProd_symm_inl y).trans ((firstProjection_points y).symm.trans hy)
-  exact Sum.noConfusion ((PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm.injective he)
+  have hsum := (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm.injective he
+  cases hsum
 
 example : CategoryTheory.Sieve.ofArrows (fun _ : Unit => op finiteReal)
     (fun _ => secondProjection) ∉
@@ -256,7 +258,8 @@ example : CategoryTheory.Sieve.ofArrows (fun _ : Unit => op finiteReal)
   have he : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inr y) =
       (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inl realPrime) :=
     (PrimeSpectrum.primeSpectrumProd_symm_inr y).trans ((secondProjection_points y).symm.trans hy)
-  exact Sum.noConfusion ((PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm.injective he)
+  have hsum := (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm.injective he
+  cases hsum
 
 example : CategoryTheory.Sieve.ofArrows (fun i : Fin 0 => Fin.elim0 i)
     (fun i : Fin 0 => Fin.elim0 i) ∈
