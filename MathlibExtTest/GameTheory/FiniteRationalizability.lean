@@ -463,8 +463,14 @@ theorem beliefPayoff_map (ν : StdSimplex ℝ (S3 1 × S3 2)) (a : S3 0) :
     G3.beliefPayoff 0 (ν.map toProfile) a =
       ν.weights (L1, L2) * u0 a L1 L2 + ν.weights (L1, R2) * u0 a L1 R2 +
       (ν.weights (R1, L2) * u0 a R1 L2 + ν.weights (R1, R2) * u0 a R1 R2) := by
-  rw [beliefPayoff, StdSimplex.sum_map_weights_mul toProfile_injective]
-  simp only [payoff0_toProfile]
+  let g := fun τ => G3.payoff 0 (withAction τ a)
+  have h : (∑ τ, (ν.map toProfile).weights τ * g τ) = ∑ xy, ν.weights xy * g (toProfile xy) := by
+    refine (Fintype.sum_of_injective toProfile toProfile_injective _ _
+      (fun τ hτ => ?_) (fun xy => ?_)).symm
+    · rw [StdSimplex.weights_map, Finsupp.mapDomain_of_notMem_range _ _ hτ, zero_mul]
+    · rw [StdSimplex.weights_map, Finsupp.mapDomain_apply_of_injective toProfile_injective]
+  rw [beliefPayoff, h]
+  simp only [g, payoff0_toProfile]
   rw [Fintype.sum_prod_type, sum_S31, sum_S32, sum_S32]
 
 /-- Weights of the correlated belief: `1/2` on `(L, L)` and on `(R, R)`. -/
