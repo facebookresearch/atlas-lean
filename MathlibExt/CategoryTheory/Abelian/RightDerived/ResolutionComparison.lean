@@ -238,22 +238,22 @@ For additive `F : C ⥤ D` and additive homology-preserving `U : D ⥤ E`, in ev
 `n : ℕ` and at every `Y : C`, set `R := injectiveResolution Y`,
 `K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex`, and
 `B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K`.
-The inverse of the symmetric comparison, from `((F ⋙ U).rightDerived n).obj Y` to
+The forward native comparison, from `((F ⋙ U).rightDerived n).obj Y` to
 `U.obj ((F.rightDerived n).obj Y)`, satisfies
 ```
-(F.rightDerivedCompIso U n).symm.inv.app Y =
+(F.rightDerivedCompIso U n).hom.app Y =
   (R.isoRightDerivedObj (F ⋙ U) n).hom ≫ B.hom ≫ U.map (R.isoRightDerivedObj F n).inv
 ```
 The ordered maps first compare the composite derived functor with homology on the
 chosen resolution, then use the homology-preservation isomorphism for `U`, and finally
 apply `U` to the inverse of the chosen-resolution comparison for `F`. -/
-theorem rightDerivedCompIsoOfPreservesHomology_inv_app
+theorem rightDerivedCompIso_hom_app
     (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive]
     [U.PreservesHomology] (n : ℕ) (Y : C) :
     let R := injectiveResolution Y
     let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
     let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
-    (F.rightDerivedCompIso U n).symm.inv.app Y =
+    (F.rightDerivedCompIso U n).hom.app Y =
       (R.isoRightDerivedObj (F ⋙ U) n).hom ≫ B.hom ≫
         U.map (R.isoRightDerivedObj F n).inv := by
   -- The resolution self-comparison is the identity in the homotopy category,
@@ -327,17 +327,17 @@ variable {C : Type c} {D : Type d} {E : Type e}
 /-- Let `C`, `D`, `E` be abelian, with injective resolutions in `C`,
 `F : C → D` and `P : C → E` additive, and `U : D → E` additive
 and preserving homology. For `α : P → F ⋙ U` and the chosen resolution
-`I` of `Y`, transporting `R^qα_Y` by the inverse postcomposition
+`I` of `Y`, transporting `R^qα_Y` by the forward native postcomposition
 comparison equals `H^q(α_I)` followed by the homology-preservation map
 and the inverse comparison to `U(R^qF(Y))`. -/
-theorem rightDerivedCompIsoOfPreservesHomology_inv_naturality_functor
+theorem rightDerivedCompIso_hom_naturality_functor
     (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive] [U.PreservesHomology]
     (P : C ⥤ E) [P.Additive] (α : P ⟶ F ⋙ U) (Y : C) (q : ℕ) :
     let R := injectiveResolution Y
     let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
     let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) q U).app K
     (R.isoRightDerivedObj P q).inv ≫ (NatTrans.rightDerived α q).app Y ≫
-        (F.rightDerivedCompIso U q).symm.inv.app Y =
+        (F.rightDerivedCompIso U q).hom.app Y =
       HomologicalComplex.homologyMap
           ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app R.cocomplex) q ≫
         B.hom ≫ U.map (R.isoRightDerivedObj F q).inv := by
@@ -347,12 +347,12 @@ theorem rightDerivedCompIsoOfPreservesHomology_inv_naturality_functor
   let H := HomologicalComplex.homologyMap
     ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app R.cocomplex) q
   let J := R.isoRightDerivedObj (F ⋙ U) q
-  let V := (F.rightDerivedCompIso U q).symm.inv.app Y
+  let V := (F.rightDerivedCompIso U q).hom.app Y
   have hNat : H ≫ J.inv = (R.isoRightDerivedObj P q).inv ≫
       (NatTrans.rightDerived α q).app Y :=
     R.isoRightDerivedObj_inv_naturality_functor α q
   have hComp : V = J.hom ≫ B.hom ≫ U.map (R.isoRightDerivedObj F q).inv :=
-    rightDerivedCompIsoOfPreservesHomology_inv_app F U q Y
+    rightDerivedCompIso_hom_app F U q Y
   have hCancel : J.inv ≫ V = B.hom ≫ U.map (R.isoRightDerivedObj F q).inv :=
     (congrArg (fun k => J.inv ≫ k) hComp).trans
       (Iso.inv_hom_id_assoc J (B.hom ≫ U.map (R.isoRightDerivedObj F q).inv))
