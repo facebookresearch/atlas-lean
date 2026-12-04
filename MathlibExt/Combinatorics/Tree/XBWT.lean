@@ -33,8 +33,8 @@ vertex.
 * `runCount_append_cons_le`: inserting one letter into a word adds at most two runs.
 * `runCount_le_of_sublist`: if `l₀` is a sublist of `l`, then
   `runCount l ≤ runCount l₀ + 2 * (l.length - l₀.length)`.
-* `runCount_flatMap_replicate`: replacing every letter by a block of copies of itself, and
-  deleting the letters whose block is empty, does not change the number of runs.
+* `runCount_flatMap_replicate`: replacing every letter by a block of copies of itself gives a word
+  with as many runs as the word obtained by deleting the letters whose block is empty.
 * `runCount_map_eq_of_pairwise`: if a nondecreasing list and a strictly increasing list have the
   same elements, then their images under any map have the same number of runs.
 * `LabelledForest.IsXBWT.coe_eq_sum_outLabels`: an XBWT lists every edge label exactly once.

@@ -15,8 +15,9 @@ import Mathlib.Tactic.FinCases
 /-!
 # Tests for runs of words and the XBWT of edge-labelled forests
 
-Concrete checks of `runCount` and of each run lemma, a four-vertex forest `F` with two children
-of the root that share a label, its upward and outgoing labels, an XBWT of it, and a path `P`
+Concrete checks of `runCount` and of each run lemma, a four-vertex forest `F` whose root has
+children along edges labelled `5` and `7`, and in which the edges into `1` and into `3` share the
+label `5`, its upward and outgoing labels, an XBWT of it, and a path `P`
 whose XBWT is not the depth-order listing: `[1, 1, 0]` is an XBWT of `P`, while `[1, 0, 1]`
 (depth order) and `[1, 0]` (a missing label) are not.
 -/
