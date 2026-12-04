@@ -69,8 +69,9 @@ in the long run with probability `1 / (1 + ∫_s^∞ d(u) e^{ρ(s, u)} du)`.
 The process itself is not constructed; it is described by its forward equations, as
 `MathlibExt.Probability.LinearBirthDeath` does for constant rates. Uniqueness of the extinction
 probability is proved along the characteristic of the generating-function equation through
-`(0, T)`: `z(u) = α(u, T)` solves `z' = -d + (b + d) z - b z²` with `z T = 0`, and for a solution
-`p` of the forward equations the derivative of `u ↦ ∑_{n ≤ N + 1} p u n * z u ^ n` telescopes to
+`(0, T)`: `z(u) = α(u, T)` (`charZ_eq_extinctionProb`) solves `z' = -d + (b + d) z - b z²` with
+`z T = 0`, and for a solution `p` of the forward equations the derivative of
+`u ↦ ∑_{n ≤ N + 1} p u n * z u ^ n` telescopes to
 `d (N + 2) p_(N+2) z^(N+1) - b (N + 1) p_(N+1) z^(N+2)`, which tends to `0` uniformly on `(s, T)`
 as `N → ∞`, since `z` stays below some `z_max < 1` on `[s, T]`. So
 `p T 0 = ∑_n p T n * z T ^ n = ∑_n p s n * z s ^ n = α(s, T)`; only finite sums appear.
@@ -106,8 +107,9 @@ noncomputable def birthIntegral (b d : ℝ → ℝ) (s t : ℝ) : ℝ :=
   ∫ u in s..t, b u * exp (rho b d s u)
 
 /-- Kendall's extinction probability `α(s, t) = B(s, t) / (1 + B(s, t))`, with `B` the death
-integral `deathIntegral b d s t`. Every solution `p` of the forward equations from one individual
-at time `s` has `p t 0 = α(s, t)` (`IsForwardSolution.eq_extinctionProb`). -/
+integral `deathIntegral b d s t`. For rates continuous on `[s, ∞)` with `d ≥ 0` there, every
+solution `p` of the forward equations from one individual at time `s` has `p t 0 = α(s, t)` for
+every `t ≥ s` (`IsForwardSolution.eq_extinctionProb`). -/
 noncomputable def extinctionProb (b d : ℝ → ℝ) (s t : ℝ) : ℝ :=
   deathIntegral b d s t / (1 + deathIntegral b d s t)
 
@@ -171,7 +173,8 @@ private lemma continuousOn_primitive {f : ℝ → ℝ} (hf : ContinuousOn f (Ici
     ((hf.mono Icc_subset_Ici_self).integrableOn_Icc.mono_set (by rw [uIcc_of_le hT]))
   rwa [uIcc_of_le hT] at this
 
-/-- **FTC** on `[s, ∞)`: for `t > s`, `t ↦ ∫_s^t f` has derivative `f t`. -/
+/-- **FTC** on `[s, ∞)`: for `f` continuous on `[s, ∞)` and `t > s`, `t ↦ ∫_s^t f` has
+derivative `f t` at `t`. -/
 private lemma hasDerivAt_primitive {f : ℝ → ℝ} (hf : ContinuousOn f (Ici s)) (ht : s < t) :
     HasDerivAt (fun t ↦ ∫ u in s..t, f u) (f t) t :=
   intervalIntegral.integral_hasDerivAt_right
@@ -423,8 +426,9 @@ end Rates
 
 /-! ### The extinction probability is forced by the forward equations
 
-Fix a horizon `T ≥ s`. The function `z u = B(u, T) / (1 + B(u, T))`, written from the base `s` as
-`W u / (1 + W u)` with `W u = exp (-ρ(s, u)) (B(s, T) - B(s, u))`, solves the backward equation
+Fix a horizon `T ≥ s`. The function `z u = W u / (1 + W u)`, with
+`W u = exp (-ρ(s, u)) (B(s, T) - B(s, u))`, which is `B(u, T)` for `u ∈ [s, T]`
+(`charW_eq_deathIntegral`), so that `z u = α(u, T)` there, solves the backward equation
 `z' = -d + (b + d) z - b z²` on `(s, T)`, with `z T = 0` and `z s = α(s, T)`. For a solution `p` of
 the forward equations, the derivative of `u ↦ ∑_{n ≤ N + 1} p u n * z u ^ n` telescopes to
 `d (N + 2) p_(N+2) z^(N+1) - b (N + 1) p_(N+1) z^(N+2)`, which tends to `0` as `N → ∞` uniformly on
@@ -485,6 +489,34 @@ private lemma charW_nonneg {u : ℝ} (hu : u ∈ Icc s T) : 0 ≤ charW b d s T 
     fun x hx ↦ mul_nonneg (hd0 x (hu.1.trans hx.1)) (exp_pos _).le)
 
 omit hd0 in
+/-- For rates continuous on `[s, ∞)` and `u ∈ [s, T]`, `W u = B(u, T)`. -/
+private lemma charW_eq_deathIntegral {u : ℝ} (hu : u ∈ Icc s T) :
+    charW b d s T u = deathIntegral b d u T := by
+  have hint : ∀ v w, s ≤ v → v ≤ w →
+      IntervalIntegrable (fun x ↦ d x * exp (rho b d s x)) volume v w := fun v w hv hvw ↦
+    ((continuousOn_deathIntegrand hb hd).mono
+      (Icc_subset_Ici_iff hvw |>.2 hv)).intervalIntegrable_of_Icc hvw
+  have hi : ∀ w, s ≤ w → IntervalIntegrable (fun x ↦ d x - b x) volume s w := fun w hw ↦
+    ((hd.sub hb).mono Icc_subset_Ici_self).intervalIntegrable_of_Icc hw
+  have hρ : ∀ v, u ≤ v → rho b d u v = rho b d s v - rho b d s u := fun v hv ↦
+    (intervalIntegral.integral_interval_sub_left (hi v (hu.1.trans hv)) (hi u hu.1)).symm
+  have hB : deathIntegral b d s T - deathIntegral b d s u
+      = ∫ x in u..T, d x * exp (rho b d s x) :=
+    intervalIntegral.integral_interval_sub_left (hint s T le_rfl (hu.1.trans hu.2))
+      (hint s u le_rfl hu.1)
+  rw [charW, hB, deathIntegral, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun x hx ↦ ?_
+  rw [uIcc_of_le hu.2] at hx
+  rw [hρ x hx.1, sub_eq_add_neg, exp_add]
+  ring
+
+omit hd0 in
+/-- For rates continuous on `[s, ∞)` and `u ∈ [s, T]`, `z u = α(u, T)`. -/
+private lemma charZ_eq_extinctionProb {u : ℝ} (hu : u ∈ Icc s T) :
+    charZ b d s T u = extinctionProb b d u T := by
+  rw [charZ, charW_eq_deathIntegral hb hd hu, extinctionProb]
+
+omit hd0 in
 private lemma continuousOn_charW : ContinuousOn (charW b d s T) (Icc s T) :=
   (((continuousOn_rho hb hd).neg.rexp).mul
     (continuousOn_const.sub (continuousOn_deathIntegral hb hd))).mono Icc_subset_Ici_self
@@ -493,7 +525,8 @@ private lemma continuousOn_charZ : ContinuousOn (charZ b d s T) (Icc s T) :=
   (continuousOn_charW hb hd).div (continuousOn_const.add (continuousOn_charW hb hd))
     fun _ hu ↦ by linarith [charW_nonneg hb hd hd0 hu]
 
-/-- `z` solves the backward equation `z' = -d + (b + d) z - b z²` on `(s, T)`. -/
+/-- For rates continuous on `[s, ∞)` with `d ≥ 0` there, `z` solves the backward equation
+`z' = -d + (b + d) z - b z²` at every point of `(s, T)`. -/
 private lemma hasDerivAt_charZ {u : ℝ} (hu : u ∈ Ioo s T) :
     HasDerivAt (charZ b d s T)
       (-d u + (b u + d u) * charZ b d s T u - b u * charZ b d s T u ^ 2) u := by
@@ -647,7 +680,7 @@ theorem IsForwardSolution.eq_extinctionProb {p : ℝ → ℕ → ℝ} (hp : IsFo
 
 /-! ### Survival in the long run -/
 
-/-- `x ↦ (1 + x)⁻¹`, read in `ℝ`. -/
+/-- For `x ≥ 0`, `((1 + ENNReal.ofReal x)⁻¹).toReal = 1 / (1 + x)`. -/
 private lemma toReal_inv_one_add_ofReal {x : ℝ} (hx : 0 ≤ x) :
     ((1 + ENNReal.ofReal x)⁻¹).toReal = 1 / (1 + x) := by
   rw [ENNReal.toReal_inv, ENNReal.toReal_add ENNReal.one_ne_top ENNReal.ofReal_ne_top,
@@ -731,7 +764,7 @@ theorem survivalProb_eq_zero_of_le {d₀ : ℝ} (hd₀ : 0 < d₀)
           (le_mul_of_one_le_right hd₀.le (one_le_exp (hρ u (le_of_lt hu))))
   simp [survivalProb, hinf]
 
-/-- `∫_s^∞ d₀ e^{-c (u - s)} du = d₀ / c`. -/
+/-- For `c > 0` and `d₀ ≥ 0`, `∫_s^∞ d₀ e^{-c (u - s)} du = d₀ / c`, as a lower integral. -/
 private lemma lintegral_exp_decay {c d₀ : ℝ} (hc : 0 < c) (hd₀ : 0 ≤ d₀) (s : ℝ) :
     ∫⁻ u in Ioi s, ENNReal.ofReal (d₀ * exp (-(c * (u - s)))) = ENNReal.ofReal (d₀ / c) := by
   have he : ∀ u : ℝ, d₀ * exp (-(c * (u - s))) = d₀ * exp (c * s) * exp (-c * u) := by
@@ -863,8 +896,8 @@ private lemma integral_const_mul_exp (b d k s t : ℝ) (hbd : b ≠ d) :
   simp only [sub_self, mul_zero, exp_zero]
   ring
 
-/-- With constant rates `b ≠ d`, `k B / (1 + B)` with `B = d (E' - 1) / (d - b)`,
-`E' = e^{(d - b) τ}`, is `k (E - 1) / (b E - d)` with `E = e^{(b - d) τ}`. -/
+/-- For `b, d, τ ≥ 0` with `b ≠ d`, write `E = e^{(b - d) τ}` and `E' = e^{(d - b) τ}`. Then
+`k (E' - 1) / (d - b) / (1 + d (E' - 1) / (d - b)) = k (E - 1) / (b E - d)`. -/
 private lemma const_ratio {b d k τ : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (hτ : 0 ≤ τ) (hbd : b ≠ d) :
     k * (exp ((d - b) * τ) - 1) / (d - b) / (1 + d * (exp ((d - b) * τ) - 1) / (d - b))
       = k * (exp ((b - d) * τ) - 1) / (b * exp ((b - d) * τ) - d) := by

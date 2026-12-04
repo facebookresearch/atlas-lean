@@ -18,8 +18,8 @@ open Domains.Biology.PopulationGenetics.EvolutionaryRescue
 namespace DomainsTest.Biology.PopulationGenetics.EvolutionaryRescue
 
 /-- A model in which the environment has already deteriorated for the wild type (`f_W = 0`,
-`g_W = 1`), so that `N_W(t) = e^{-t} / 2` with `K = 1`, and the mutant has constant fitness `1` and
-death rate `1 / 2`: a non-vacuity witness for `Model`. -/
+`g_W = 1`), so that `N_W(t) = e^{-t} / 2` with `K = 1` (`N_W(0) = 1/2 ≤ K`), and the mutant has
+constant fitness `1` and death rate `1 / 2`: a non-vacuity witness for `Model`. -/
 noncomputable def witness : Model where
   K := 1
   fW := fun _ ↦ 0
@@ -35,25 +35,29 @@ noncomputable def witness : Model where
   continuousOn_fW := continuousOn_const
   continuousOn_fM := continuousOn_const
   NW_zero_pos := by norm_num
+  NW_zero_le := by norm_num
   hasDerivWithinAt_NW t _ := by
     have := (hasDerivAt_neg t).exp.div_const 2
     convert this.hasDerivWithinAt using 1
     ring
 
-/-- The birth rate `1 - e^{-t} / 2` of a mutant lineage of `witness` is nonnegative. -/
-lemma witness_mutantBirthRate_nonneg {u : ℝ} (hu : 0 ≤ u) : 0 ≤ witness.mutantBirthRate u := by
+/-- The birth rate `1 - e^{-u} / 2` of a mutant lineage of `witness` is nonnegative for
+`u ≥ 0`, as in every model (`Model.mutantBirthRate_nonneg`). -/
+example {u : ℝ} (hu : 0 ≤ u) : 0 ≤ witness.mutantBirthRate u := by
   have : exp (-u) ≤ 1 := exp_le_one_iff.2 (by linarith)
   simp only [Model.mutantBirthRate, witness]
   linarith
 
+/-- The wild type of the witness stays at or below the carrying capacity on `[0, ∞)`. -/
+example {t : ℝ} (ht : 0 ≤ t) : witness.NW t ≤ witness.K := witness.NW_le_K ht
+
 /-- Kendall's law of the mutant lineage of `witness` started at `t₀ ≥ 0` solves its master
-equation: a non-vacuity witness for the hypothesis of `Model.fixationProb_spec`. -/
+equation: a non-vacuity witness for the hypothesis of `Model.fixationProb_spec`, from
+`Model.isForwardSolution_prob_mutant`, which holds for every model. -/
 lemma isForwardSolution_witness {t₀ : ℝ} (ht₀ : 0 ≤ t₀) :
     IsForwardSolution witness.mutantBirthRate (fun _ ↦ witness.gM) t₀
       (prob witness.mutantBirthRate (fun _ ↦ witness.gM) t₀) :=
-  isForwardSolution_prob (witness.continuousOn_mutantBirthRate.mono (Ici_subset_Ici.2 ht₀))
-    continuousOn_const (fun _ hu ↦ witness_mutantBirthRate_nonneg (ht₀.trans hu))
-    (fun _ _ ↦ by norm_num [witness])
+  witness.isForwardSolution_prob_mutant ht₀
 
 /-- The first clause of `Model.fixationProb_spec` applies to the witness. -/
 example {t₀ : ℝ} (ht₀ : 0 ≤ t₀) :

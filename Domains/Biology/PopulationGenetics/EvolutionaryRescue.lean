@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.BranchingProcess.InhomogeneousLinearBirthDeath
 
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
@@ -34,10 +35,11 @@ probability `p_fix(t₀) = 1 / (1 + g_M ∫_{t₀}^∞ e^{ρ(t)} dt)`, where
 
 ## Main results
 
-* `Model.fixationProb_spec`: for every solution `P` of the master equation of the mutant lineage
-  started from one mutant at time `t₀`, `1 - P t 0 → fixationProb M t₀` as `t → ∞`; and, in a
-  deteriorating environment (`f_W → 0`, `g_W > 0`), the fixation probability of a mutant of
-  constant fitness `c` with `g_M ≤ c` tends to `1 - g_M / c` as `t₀ → ∞`.
+* `Model.fixationProb_spec`: for every solution `P`, with values in `[0, 1]`, of the master
+  equation of the mutant lineage started from one mutant at a time `t₀ ≥ 0`,
+  `1 - P t 0 → fixationProb M t₀` as `t → ∞`; and, in a deteriorating environment (`f_W → 0`,
+  `g_W > 0`), the fixation probability of a mutant of constant fitness `c` with `0 < c` and
+  `g_M ≤ c` tends to `1 - g_M / c` as `t₀ → ∞`.
 
 The generic results on the linear birth–death process with time-varying rates are in
 `MathlibExt.Probability.InhomogeneousLinearBirthDeath`.
@@ -51,8 +53,8 @@ The generic results on the linear birth–death process with time-varying rates 
 @[expose] public section
 
 open Real Filter Topology Set MeasureTheory
-open MathlibExt.Probability.InhomogeneousLinearBirthDeath (IsForwardSolution survivalProb
-  survivalProb_eq_zero_of_le tendsto_survivalProb_atTop)
+open MathlibExt.Probability.InhomogeneousLinearBirthDeath (IsForwardSolution isForwardSolution_prob
+  prob survivalProb survivalProb_eq_zero_of_le tendsto_survivalProb_atTop)
 
 namespace Domains.Biology.PopulationGenetics.EvolutionaryRescue
 
@@ -60,9 +62,10 @@ namespace Domains.Biology.PopulationGenetics.EvolutionaryRescue
 and mutant (`M`) organisms, in which an organism of type `i` divides at rate `f_i(t) (1 - N / K)`,
 with `N` the total population size, and dies at the constant rate `g_i`, the wild type being
 described deterministically: a carrying capacity `K > 0`, fitnesses `f_W, f_M ≥ 0` continuous on
-`[0, ∞)`, death rates `g_W, g_M ≥ 0`, and the wild-type population size `N_W(t)`, positive at
-time `0`, which solves on `[0, ∞)` the equation `dN_W/dt = [f_W(t) (1 - N_W/K) - g_W] N_W`
-(Marrec–Bitbol, Eq. (3)). -/
+`[0, ∞)`, death rates `g_W, g_M ≥ 0`, and the wild-type population size `N_W(t)`, with
+`0 < N_W(0) ≤ K`, which solves on `[0, ∞)` the equation `dN_W/dt = [f_W(t) (1 - N_W/K) - g_W] N_W`
+(Marrec–Bitbol, Eq. (3)). Starting at or below the carrying capacity keeps `N_W ≤ K`
+(`NW_le_K`), so that the division rates are nonnegative (`mutantBirthRate_nonneg`). -/
 structure Model where
   /-- The carrying capacity `K`. -/
   K : ℝ
@@ -84,6 +87,7 @@ structure Model where
   continuousOn_fW : ContinuousOn fW (Ici 0)
   continuousOn_fM : ContinuousOn fM (Ici 0)
   NW_zero_pos : 0 < NW 0
+  NW_zero_le : NW 0 ≤ K
   hasDerivWithinAt_NW : ∀ t, 0 ≤ t →
     HasDerivWithinAt NW ((fW t * (1 - NW t / K) - gW) * NW t) (Ici 0) t
 
@@ -100,7 +104,8 @@ noncomputable def mutantBirthRate (t : ℝ) : ℝ := M.fM t * (1 - M.NW t / M.K)
 noncomputable def rho (t₀ t : ℝ) : ℝ := ∫ u in t₀..t, (M.gM - M.fM u * (1 - M.NW u / M.K))
 
 /-- The right side `1 / (1 + g_M ∫_{t₀}^∞ e^{ρ(t)} dt)` of Marrec–Bitbol, Eq. (4). The integral is
-a lower Lebesgue integral in `ℝ≥0∞`, so the expression is `0` when the integral diverges. -/
+a lower Lebesgue integral in `ℝ≥0∞`, so the expression is `0` when `g_M > 0` and the integral
+diverges, and `1` when `g_M = 0`. -/
 noncomputable def fixationProb (t₀ : ℝ) : ℝ :=
   ((1 + ENNReal.ofReal M.gM * ∫⁻ t in Ioi t₀, ENNReal.ofReal (exp (M.rho t₀ t)))⁻¹).toReal
 
@@ -214,6 +219,61 @@ lemma tendsto_NW_atTop (hfW : Tendsto M.fW atTop (𝓝 0)) (hgW : 0 < M.gW) :
   simp only [Function.comp_apply]
   rw [M.NW_eq_exp ht]
 
+-- The wild type stays at or below the carrying capacity: `N_W(t) ≤ K`. With
+-- `a = f_W N_W / K`, `(1 - N_W/K) exp (∫_0^t a)` has derivative `g_W (N_W/K) exp (∫_0^t a) ≥ 0`.
+lemma NW_le_K {t : ℝ} (ht : 0 ≤ t) : M.NW t ≤ M.K := by
+  set a : ℝ → ℝ := fun u ↦ M.fW u * (M.NW u / M.K) with ha_def
+  have hac : ContinuousOn a (Ici 0) := M.continuousOn_fW.mul (M.continuousOn_NW.div_const _)
+  set A : ℝ → ℝ := fun t ↦ ∫ u in (0 : ℝ)..t, a u
+  have hAc : ContinuousOn A (Icc 0 t) := by
+    have := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := t)
+      (f := a) ((hac.mono Icc_subset_Ici_self).integrableOn_Icc.mono_set (by rw [uIcc_of_le ht]))
+    rwa [uIcc_of_le ht] at this
+  set h : ℝ → ℝ := fun t ↦ (1 - M.NW t / M.K) * exp (A t)
+  have hhc : ContinuousOn h (Icc 0 t) :=
+    (continuousOn_const.sub ((M.continuousOn_NW.mono Icc_subset_Ici_self).div_const _)).mul
+      hAc.rexp
+  have hderiv : ∀ x ∈ interior (Icc 0 t),
+      HasDerivWithinAt h (M.gW * (M.NW x / M.K) * exp (A x)) (interior (Icc 0 t)) x := by
+    intro x hx
+    rw [interior_Icc] at hx
+    have hN := (M.hasDerivWithinAt_NW x hx.1.le).hasDerivAt (Ici_mem_nhds hx.1)
+    have hA : HasDerivAt A (a x) x :=
+      intervalIntegral.integral_hasDerivAt_right
+        ((hac.mono Icc_subset_Ici_self).intervalIntegrable_of_Icc hx.1.le)
+        ((hac.mono Ioi_subset_Ici_self).stronglyMeasurableAtFilter isOpen_Ioi x hx.1)
+        (hac.continuousAt (Ici_mem_nhds hx.1))
+    have := ((hN.div_const M.K).const_sub 1).mul hA.exp
+    convert this.hasDerivWithinAt using 1
+    have := M.K_pos.ne'
+    simp only [ha_def]
+    field_simp
+    ring
+  have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 t) hhc hderiv fun x hx ↦ by
+    rw [interior_Icc] at hx
+    have := div_pos (M.NW_pos hx.1.le) M.K_pos
+    have := M.gW_nonneg
+    positivity
+  have h0t : h 0 ≤ h t := hmono ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
+  have h0 : 0 ≤ h 0 := by
+    simp only [h, A, intervalIntegral.integral_same, exp_zero, mul_one, sub_nonneg]
+    exact (div_le_one M.K_pos).2 M.NW_zero_le
+  have : 0 ≤ 1 - M.NW t / M.K := (mul_nonneg_iff_of_pos_right (exp_pos _)).1 (h0.trans h0t)
+  rwa [sub_nonneg, div_le_one M.K_pos] at this
+
+-- The birth rate of a mutant lineage is nonnegative on `[0, ∞)`.
+lemma mutantBirthRate_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ M.mutantBirthRate t :=
+  mul_nonneg (M.fM_nonneg t ht) (sub_nonneg.2 ((div_le_one M.K_pos).2 (M.NW_le_K ht)))
+
+-- Kendall's law of the mutant lineage started at any `t₀ ≥ 0` solves its master equation, so the
+-- hypothesis of the first part of `fixationProb_spec` holds for every model.
+lemma isForwardSolution_prob_mutant {t₀ : ℝ} (ht₀ : 0 ≤ t₀) :
+    IsForwardSolution M.mutantBirthRate (fun _ ↦ M.gM) t₀
+      (prob M.mutantBirthRate (fun _ ↦ M.gM) t₀) :=
+  isForwardSolution_prob (M.continuousOn_mutantBirthRate.mono (Ici_subset_Ici.2 ht₀))
+    continuousOn_const (fun _ hu ↦ M.mutantBirthRate_nonneg (ht₀.trans hu))
+    (fun _ _ ↦ M.gM_nonneg)
+
 /-! ### The fixation probability -/
 
 -- When `f_M = c` and the wild type vanishes, the birth rate of a mutant lineage tends to `c`.
@@ -236,7 +296,7 @@ a linear birth–death process with time-varying rates is due to Kendall 1948). 
    `t₀` (`IsForwardSolution`). Then the probability that the mutant lineage never dies out,
    `p_fix(t₀) = 1 - lim_{t → ∞} P t 0`, is
    `1 / (1 + g_M ∫_{t₀}^∞ e^{ρ(t)} dt)` with `ρ(t) = ∫_{t₀}^t [g_M - f_M(u) (1 - N_W(u)/K)] du`
-   (`fixationProb M t₀`, which is `0` when the integral diverges).
+   (`fixationProb M t₀`, which is `0` when `g_M > 0` and the integral diverges).
 2. In a deteriorating environment, where `f_W(t) → 0` while `g_W > 0`, so that the wild type is
    present at every time (`NW_pos`) but vanishes (`tendsto_NW_atTop`), the fixation probability of
    a mutant of constant fitness `f_M = c`, with `0 < c` and `g_M ≤ c`, tends to `1 - g_M / c` as
