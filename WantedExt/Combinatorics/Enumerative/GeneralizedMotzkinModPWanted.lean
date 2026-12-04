@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.RiordanNumber
 public import MathlibExt.Data.Set.Density
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinZeroDigitPrimeMinusTwo
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinSmallLastDigit
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinRecurrence
 
 namespace MetaMathlibExt
 
@@ -35,22 +36,6 @@ namespace MetaMathlibExt
 -- `GeneralizedMotzkinModP`, publicly imported above.
 
 -- `a005717_zero_density` is proved in `A005717ZeroDensity`, publicly imported above.
-
-/-- **Three-term recurrence for generalized Motzkin numbers.** For integers $a$, $b$ let $M_r$ be
-the constant term of $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized Motzkin number. Then for
-every natural number $n$,
-$$
-(n + 4) M_{n+2} = b (2n + 5) M_{n+1} - (b^2 - 4a^2)(n + 1) M_n.
-$$
-
-The source states the recurrence for $M_n$ with $n \ge 2$; it is written here at index $n + 2$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Corollary 1. -/
-public theorem_wanted generalizedMotzkin_recurrence (a b : ℤ) (n : ℕ) :
-    (n + 4 : ℤ) * generalizedMotzkin a b (n + 2) =
-      b * (2 * n + 5 : ℤ) * generalizedMotzkin a b (n + 1) -
-        (b ^ 2 - 4 * a ^ 2) * (n + 1 : ℤ) * generalizedMotzkin a b n
 
 /-- **Density one for zeros of shifted combinations of central trinomial coefficients.** Let
 $\alpha$ and $\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central
