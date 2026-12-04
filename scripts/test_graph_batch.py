@@ -73,7 +73,7 @@ class Releases(unittest.TestCase):
         # The batch's own trailers still read as they did.
         self.assertEqual(batch.trailers(message), {"Graph-sync-base": "b" * 40, "Graph-sync-through": "c" * 40})
         with self.assertRaisesRegex(batch.BatchError, "Graph-sync-release trailer cannot be read"):
-            batch.release_trailers("Graph-sync-release: everything\n")
+            batch.release_trailers("Sync the graph\n\nGraph-sync-release: everything\n")
 
     def test_a_refusal_names_where_the_release_comes_from(self) -> None:
         article, page = "af_" + "a" * 24, "Algebra/groups/sylow-theorems/gone.md"
@@ -933,7 +933,40 @@ class HeldLists(unittest.TestCase):
         self.assertEqual(batch.held_trailers(message.replace("Graph-sync-held", "Graph-sync-release")), [])
         with self.assertRaisesRegex(batch.BatchError, "^the batch's Graph-sync-held trailer cannot be read: "
                                                       "`everything` is no article id$"):
-            batch.held_trailers("Graph-sync-held: everything\n")
+            batch.held_trailers("Sync the graph\n\nGraph-sync-held: everything\n")
+
+    def test_trailers_are_read_from_the_trailer_block_alone(self) -> None:
+        one, two, base, through = "af_" + "a" * 24, "af_" + "b" * 24, "b" * 40, "c" * 40
+        release = f"{one}@7:Ext.s=Ext.r"
+        block = (f"Graph-sync-base: {base}\nGraph-sync-through: {through}\nGraph-sync-release: {release}\n"
+                 f"Graph-sync-held: {two}\n")
+        canonical = f"Sync the graph\n\nText.\n\n{block}"
+        # One trailer moved into the paragraph before the block, out of the footer: prose, to git and to the batch.
+        moved = f"Sync the graph\n\nText.\nGraph-sync-held: {one}\n\n{block}"
+        # Every batch trailer in a middle paragraph, with a footer git reads as the trailer block.
+        middle = f"Sync the graph\n\n{block}\nReviewed-by: Someone <someone@example.org>\n"
+        # A last paragraph that mixes prose with trailers holds none, and a message of one paragraph neither.
+        mixed = f"Sync the graph\n\n{block}Not a trailer.\n"
+        alone = block
+        self.assertEqual(batch.trailer_lines(canonical), block.splitlines())
+        self.assertEqual(batch.trailer_lines(canonical.replace("\n", "\r\n") + "\n\n"), block.splitlines())
+        self.assertEqual(batch.trailers(canonical), {"Graph-sync-base": base, "Graph-sync-through": through})
+        self.assertEqual(batch.release_trailers(canonical), [batch.Release(one, 7, "Ext.s", ("Ext.r",))])
+        self.assertEqual(batch.held_trailers(canonical), [two])
+        self.assertEqual(batch.held_trailers(moved), [two])
+        for text in (middle, mixed, alone):
+            with self.subTest(text=text):
+                self.assertEqual(batch.trailer_lines(text), [] if text is not middle else
+                                 ["Reviewed-by: Someone <someone@example.org>"])
+                self.assertEqual((batch.trailers(text), batch.release_trailers(text), batch.held_trailers(text)),
+                                 ({}, [], []))
+        # Git reads the same block from each.
+        environment = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+        for text in (canonical, moved, middle, mixed, alone):
+            with self.subTest(git=text):
+                parsed = subprocess.run(["git", "interpret-trailers", "--parse"], input=text, text=True,
+                                        capture_output=True, check=True, env=environment).stdout
+                self.assertEqual(parsed.splitlines(), batch.trailer_lines(text))
 
     def test_a_held_page_cannot_be_released(self) -> None:
         article, page = "af_" + "a" * 24, "Algebra/groups/sylow-theorems/held.md"
@@ -3441,6 +3474,64 @@ class Batches(unittest.TestCase):
         for text, said in cases:
             with self.subTest(said=said):
                 forged = self.git("commit-tree", tree, "-p", parent, "-m", text)
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(said, result.stderr)
+
+    def test_only_a_hold_git_reads_as_a_trailer_holds_a_page(self) -> None:
+        # The same batch tree, on the same parent, under three messages: as make writes it; without its hold trailer;
+        # and with that line only in a paragraph of its own in the middle, before prose and the real trailer block.
+        held, other, idle = self.held_pages()
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        tree, parent = self.git("rev-parse", f"{commit}^{{tree}}"), self.git("rev-parse", "HEAD")
+        removed = message.replace(f"\nGraph-sync-held: {held}", "")
+        prose = removed.replace("\n\nGraph-sync-base:", f"\n\nGraph-sync-held: {held}\n\nHold history note.\n\n"
+                                                         "Graph-sync-base:")
+        for text, holds, code in ((message, [held], 0), (removed, [], 1), (prose, [], 1)):
+            with self.subTest(holds=holds, prose=text is prose):
+                forged = self.git("commit-tree", tree, "-p", parent, "-m", text)
+                self.assertEqual(self.git("log", "-1", "--format=%(trailers:key=Graph-sync-held,valueonly)", forged)
+                                 .split(), holds)
+                self.assertEqual(batch.held_trailers(self.git("log", "-1", "--format=%B", forged)), holds)
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                if code:
+                    # Read as git reads it, the plan links the page, which the batch does not.
+                    self.assertIn("the scoped check does not find the batch's wiki", result.stderr)
+                    self.assertNotIn("hold list", result.stdout)
+                else:
+                    self.assertIn(f"The planned pages on its hold list, so left unlinked: {held}\n", result.stdout)
+
+    def test_a_hold_trailer_outside_the_trailer_block_holds_nothing(self) -> None:
+        held, other, idle = self.held_pages()
+        self.description("--base", self.base, "--held", self.hold_list(held, other))
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.assertTrue(message.endswith(f"\nGraph-sync-held: {held}\nGraph-sync-held: {other}"), message)
+        self.git("reset", "-q", "--hard", "HEAD^")
+        tree, parent = self.git("rev-parse", f"{commit}^{{tree}}"), self.git("rev-parse", "HEAD")
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"The planned pages on its hold list, so left unlinked: {held}, {other}\n", result.stdout)
+        footer = f"\nGraph-sync-held: {held}\nGraph-sync-held: {other}"
+        cases = (
+            # One hold moved out of the footer into the paragraph before it: git reads one trailer, and so does
+            # verify, whose plan then links the page the batch leaves.
+            (message.replace(footer, f"\nGraph-sync-held: {held}").replace(
+                "\n\nGraph-sync-base:", f"\nGraph-sync-held: {other}\n\nGraph-sync-base:"),
+             "the scoped check does not find the batch's wiki"),
+            # The two holds out of the order of their ids.
+            (message.replace(footer, f"\nGraph-sync-held: {other}\nGraph-sync-held: {held}"),
+             "the batch's Graph-sync-held trailers are not the held pages of its link plan, one a page, in the order "
+             "of their ids"))
+        for text, said in cases:
+            with self.subTest(said=said):
+                forged = self.git("commit-tree", tree, "-p", parent, "-m", text)
+                self.assertEqual(batch.held_trailers(self.git("log", "-1", "--format=%B", forged)),
+                                 [held] if "scoped" in said else [other, held])
+                self.assertEqual(self.git("log", "-1", "--format=%(trailers:key=Graph-sync-held,valueonly)", forged)
+                                 .split(), batch.held_trailers(text))
                 result = self.tool("verify", forged)
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertIn(said, result.stderr)
