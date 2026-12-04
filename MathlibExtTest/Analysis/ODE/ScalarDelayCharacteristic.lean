@@ -52,6 +52,17 @@ example : ∃ r : ℝ, 0 ≤ r ∧ r + 2 - 3 * Real.exp (-(r * 1)) = 0 :=
 -- The root found for `a = 3 > c = 2` is positive: `r = 0` is not a root there.
 example : (0 : ℝ) + 2 - 3 * Real.exp (-(0 * 1)) ≠ 0 := by norm_num
 
+-- With no delay the criterion still holds, at `a = c` the real root is `r = 0`, and the
+-- equivalence itself rules out `a = c`.
+example {ζ : ℂ} (h : ζ + (2 : ℝ) - (1 : ℝ) * Complex.exp (-(ζ * (0 : ℝ))) = 0) : ζ.re < 0 :=
+  re_neg_of_eq_zero le_rfl (by norm_num) h
+
+example : ∃ r : ℝ, 0 ≤ r ∧ r + 2 - 2 * Real.exp (-(r * 3)) = 0 :=
+  exists_nonneg_root_of_le (by norm_num) le_rfl
+
+example : ¬ ∀ ζ : ℂ, ζ + (2 : ℝ) - (2 : ℝ) * Complex.exp (-(ζ * (3 : ℝ))) = 0 → ζ.re < 0 :=
+  (forall_re_neg_iff (by norm_num) (by norm_num)).not.2 (lt_irrefl 2)
+
 /-! ### Comparison bounds -/
 
 -- `f(t) = 3 e^{-2t}` has `f' = 0 - 2 f`; the bound is attained.
@@ -90,6 +101,14 @@ example {δ : ℝ} (hδ : 0 < δ) :
     (fun _ _ => by norm_num) hδ
 
 example : max ((3 : ℝ) - 1 / 1) 0 = 2 := by norm_num
+
+-- The same bound with no delay.
+example {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ t : ℝ in atTop, (fun _ : ℝ => (2 : ℝ)) t ≤ max (3 - 1 / 1) 0 + δ :=
+  eventually_le_of_delayed_logistic (x := fun _ => 2) (x' := fun _ => 0) (u := 0) (M := 3)
+    le_rfl (by norm_num) (by norm_num) continuousOn_const
+    (fun t _ => hasDerivWithinAt_const _ _ _) (fun _ _ => by norm_num) (fun _ _ => by norm_num)
+    (fun _ _ => by norm_num) hδ
 
 -- With `c ≥ β M` the bound is `0`: here `M = 1`, `β = 1`, `c = 2`.
 example : max ((1 : ℝ) - 2 / 1) 0 = 0 := by norm_num
