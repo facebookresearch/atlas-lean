@@ -39,10 +39,9 @@ universe v u
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
   {R : C} [RingObj R]
 
-/-- In a braided Cartesian category, modules over an internal ring `R` form a preadditive category.
-The carrier of `f + g` is `lift f.hom g.hom ≫ AddMonObj.add`, the zero carrier is
-`toUnit _ ≫ AddMonObj.zero`, and the negative carrier is `f.hom ≫ AddGrpObj.neg`.
-Both left and right composition distribute over addition. -/
+/-- In a braided Cartesian category, the preadditive structure on modules over an internal ring
+`R`. Its Hom groups use carrier `lift f.hom g.hom ≫ AddMonObj.add` for `f + g`,
+`toUnit _ ≫ AddMonObj.zero` for zero, and `f.hom ≫ AddGrpObj.neg` for `-f`. -/
 instance preadditive : Preadditive (ModuleObjCat R) where
   homGroup M N :=
     let S : AddSubgroup (M.X ⟶ N.X) :=
@@ -117,8 +116,7 @@ lemma hom_zsmul {M N : ModuleObjCat R} (n : ℤ) (f : M ⟶ N) :
     (n • f).hom = n • f.hom := rfl
 
 /-- For internal `R`-modules `M,N` in a braided Cartesian category, the carrier assignment
-`f ↦ f.hom` is an additive group homomorphism `(M ⟶ N) →+ (M.X ⟶ N.X)`.
-It sends zero to zero and a sum to the pointwise sum of the carrier arrows. -/
+`f ↦ f.hom` as an additive group homomorphism `(M ⟶ N) →+ (M.X ⟶ N.X)`. -/
 @[simps]
 def homAddHom (M N : ModuleObjCat R) : (M ⟶ N) →+ (M.X ⟶ N.X) where
   toFun f := f.hom
