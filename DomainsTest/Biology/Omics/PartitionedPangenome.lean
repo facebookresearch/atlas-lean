@@ -128,8 +128,8 @@ theorem marginal_FT : marginal joint θ₀ ![false, true] = 73 / 900 := by
 example : θ₀.law.real {![true, true]} = 16 / 75 := by
   rw [law_real_singleton, marginal_TT]
 
--- Equal proportions would give `(18/25 + 1/4 + 1/50) / 3 = 49/150`.
-example : θ₀.law.real {![true, true]} ≠ 49 / 150 := by
+-- Equal proportions would give `(18/25 + 1/4 + 1/50) / 3 = 33/100`.
+example : θ₀.law.real {![true, true]} ≠ 33 / 100 := by
   rw [law_real_singleton, marginal_TT]; norm_num
 
 theorem posterior_TT_0 : posterior joint θ₀ ![true, true] 0 = 9 / 16 := by
