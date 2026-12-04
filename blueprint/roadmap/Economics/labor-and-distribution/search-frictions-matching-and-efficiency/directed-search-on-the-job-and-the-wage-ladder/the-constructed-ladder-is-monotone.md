@@ -1,7 +1,7 @@
 
 # The constructed ladder is monotone
 
-Let $M \ge 2$ and consider [the ladder constructed from the top hiring probability](the-ladder-constructed-from-the-top-hiring-probability.md) at $(M, h_M)$, with $r + \sigma > 0$, $\lambda_1 > 0$ and $(r + \sigma)/\lambda_1 > f(\bar a)/\bar a$ (the second half of Assumption 1). If $0 < h_M \le 1 - e^{-\bar a}$, that is $a_M \le \bar a$, then the construction is defined at $(M, h_M)$, and for all $2 \le i \le M$:
+Let $M \ge 2$ and consider [the ladder constructed from the top hiring probability](the-ladder-constructed-from-the-top-hiring-probability.md) at $(M, h_M)$, with $(r + \sigma)/\lambda_1 > f(\bar a)/\bar a$ (the second half of Assumption 1). If $0 < h_M \le 1 - e^{-\bar a}$, that is $a_M \le \bar a$, then the construction is defined at $(M, h_M)$, and for all $2 \le i \le M$:
 
 1. $a_{i-1} < a_i \le \bar a$, $h_{i-1} < h_i$ and $q_{i-1} > q_i$;
 2. $(r + \sigma)/\lambda_1 > f(a_{i-1})/a_{i-1}$;
