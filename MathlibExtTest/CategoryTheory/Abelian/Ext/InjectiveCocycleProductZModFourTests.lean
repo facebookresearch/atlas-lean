@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.CategoryTheory.Abelian.Ext.InjectiveCocycleProduct
+import MathlibExt.CategoryTheory.Abelian.Ext.InjectiveCocycleProductNaturality
+import MathlibExt.CategoryTheory.Abelian.Ext.InjectiveCocycleProductSizeEquiv
+import MathlibExt.CategoryTheory.Abelian.Ext.InjectiveCocycleProductComponents
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 import Mathlib.Algebra.Category.ModuleCat.Projective
@@ -199,9 +202,8 @@ private lemma productClass_representative :
   I.cohomologyClassProduct_mk I sourceCocycle sourceClass rfl
 
 private def rawProductComponent : Q ⟶ I.cocomplex.X 2 :=
-  (Cochain.fromSingleEquiv (X := Q) (K := I.cochainComplex)
-    (p := 0) (q := 2) (n := 2) (zero_add 2) (productCocycle : Cochain _ _ 2)) ≫
-      (I.cochainComplexXIso 2 2 rfl).hom
+  I.cohomologyClassProductComponent I sourceCocycle sourceClass rfl ≫
+    (I.cochainComplexXIso 2 2 rfl).hom
 
 private def rawProductValue : I.cocomplex.X 2 := rawProductComponent.hom rawUnit
 
@@ -209,15 +211,11 @@ private lemma rawProductComponent_formula :
     rawProductComponent =
       ((f₃ ≫ (I.cochainComplexXIso 1 1 rfl).inv) ≫
         liftedCocycle.val.v 1 2 rfl) ≫ (I.cochainComplexXIso 2 2 rfl).hom := by
-  rw [rawProductComponent, Cochain.fromSingleEquiv_apply]
-  change ((HomologicalComplex.singleObjXSelf (.up ℤ) 0 Q).inv ≫
-    (sourceCocycle.val.comp liftedCocycle.val rfl).v 0 2 (zero_add 2)) ≫ _ = _
-  rw [Cochain.comp_v _ _ rfl 0 1 2 (zero_add 1) rfl]
-  change ((HomologicalComplex.singleObjXSelf (.up ℤ) 0 Q).inv ≫
-    ((Cochain.fromSingleMk (f₃ ≫ (I.cochainComplexXIso 1 1 rfl).inv)
-      (zero_add 1)).v 0 1 (zero_add 1) ≫ liftedCocycle.val.v 1 2 rfl)) ≫ _ = _
-  rw [Cochain.fromSingleMk_v]
-  simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  rw [rawProductComponent, I.cohomologyClassProductComponent_formula I]
+  change ((Cochain.fromSingleEquiv (zero_add 1)
+    (Cochain.fromSingleMk (f₃ ≫ (I.cochainComplexXIso 1 1 rfl).inv) (zero_add 1))) ≫
+      liftedCocycle.val.v 1 2 rfl) ≫ (I.cochainComplexXIso 2 2 rfl).hom = _
+  rw [Cochain.fromSingleEquiv_fromSingleMk]
 
 -- The actual raw cocycle/product above precedes its Ext-chart comparison.
 private lemma f₃_extClass : I.extMk f₃ 2 rfl f₃_cocycle = alpha := by
@@ -278,6 +276,103 @@ private lemma rawProductValue_nonzero : rawProductValue ≠ 0 := by
 private lemma rawProductValue_two_smul_zero : (2 : R) • rawProductValue = 0 := by
   rw [rawProductValue, ← rawProductComponent.hom.map_smul, two_smul_quotient, map_zero]
 
+-- The same actual short exact row checks the shared product in every positive degree.
+-- This is a dimension-shifting argument, not a prescribed periodic resolution.
+private def positivePower : (n : ℕ) → Ext.{0} Q Q (n + 1)
+  | 0 => alpha
+  | n + 1 => alpha.comp (positivePower n) (by omega)
+
+private lemma positivePower_nonzero (n : ℕ) : positivePower n ≠ 0 := by
+  induction n with
+  | zero => exact alpha_nonzero
+  | succ n ih =>
+      intro h
+      have hx : row_shortExact.extClass.comp (positivePower n)
+          (show 1 + (n + 1) = n + 2 by omega) = 0 := h
+      obtain ⟨e, he⟩ := Ext.contravariant_sequence_exact₁ row_shortExact Q
+        (positivePower n) (by omega) hx
+      have hezero : e = 0 := Ext.eq_zero_of_projective e
+      rw [hezero, Ext.comp_zero] at he
+      exact ih he.symm
+
+private def rawPositivePower : (n : ℕ) →
+    CohomologyClass ((CochainComplex.singleFunctor C 0).obj Q) I.cochainComplex (n + 1)
+  | 0 => sourceClass
+  | n + 1 => I.cohomologyClassProduct I sourceClass (rawPositivePower n) (by omega)
+
+private lemma rawPositivePower_ext (n : ℕ) :
+    I.extEquivCohomologyClass.symm (rawPositivePower n) = positivePower n := by
+  induction n with
+  | zero => exact sourceClass_ext
+  | succ n ih =>
+      change I.extEquivCohomologyClass.symm
+        (I.cohomologyClassProduct I sourceClass (rawPositivePower n)
+          (show (1 : ℤ) + (n + 1) = n + 2 by omega)) = _
+      rw [I.cohomologyClassProduct_ext I (a := 1) (b := n + 1) (c := n + 2)
+        sourceClass (rawPositivePower n) (by omega), sourceClass_ext, ih]
+      rfl
+
+private lemma rawPositivePower_nonzero (n : ℕ) : rawPositivePower n ≠ 0 := by
+  intro h
+  have hx := rawPositivePower_ext n
+  rw [h, I.extEquivCohomologyClass_symm_zero] at hx
+  exact positivePower_nonzero n hx.symm
+
+section LargerCarrier
+
+-- ModuleCat0 has Hom universe0 and object universe1. The actual standard derived
+-- category therefore supplies carrier universe1 without changing the raw quotient.
+local instance : HasDerivedCategory.{1} C := HasDerivedCategory.standard C
+local instance : HasExt.{1} C := HasExt.standard C
+
+private def largerAlpha : Ext.{1} Q Q 1 := Ext.chgUniv.{1} alpha
+private def largerAlphaSquare : Ext.{1} Q Q 2 := largerAlpha.comp largerAlpha rfl
+
+private lemma largerAlphaSquare_eq_chgUniv :
+    largerAlphaSquare = Ext.chgUniv.{1} alphaSquare := by
+  symm
+  exact Ext.chgUniv_comp alpha alpha rfl
+
+private lemma largerAlphaSquare_nonzero : largerAlphaSquare ≠ 0 := by
+  intro h
+  have hzero : Ext.chgUniv.{1} (0 : Ext.{0} Q Q 2) = (0 : Ext.{1} Q Q 2) := by
+    rw [← Ext.sizeEquiv_apply_eq_chgUniv]
+    exact (Ext.sizeEquiv Q Q 2).map_zero
+  have hm : Ext.chgUniv.{1} alphaSquare = Ext.chgUniv.{1} (0 : Ext.{0} Q Q 2) := by
+    rw [hzero, ← largerAlphaSquare_eq_chgUniv]
+    exact h
+  exact alphaSquare_nonzero (Ext.chgUniv.injective hm)
+
+private lemma same_raw_sourceClass_larger_chart :
+    (I.extEquivCohomologyClass.{1, 0, 1}).symm sourceClass = largerAlpha := by
+  have h := I.extEquivCohomologyClass_symm_sizeEquiv.{1, 0, 1, 0, 1}
+    (X := Q) sourceClass
+  change Ext.sizeEquiv Q Q 1
+      ((I.extEquivCohomologyClass.{0, 0, 1}).symm sourceClass) =
+        (I.extEquivCohomologyClass.{1, 0, 1}).symm sourceClass at h
+  rw [sourceClass_ext, Ext.sizeEquiv_apply_eq_chgUniv] at h
+  exact h.symm
+
+private lemma same_raw_product_larger_chart :
+    (I.extEquivCohomologyClass.{1, 0, 1}).symm productClass = largerAlphaSquare := by
+  have h := I.cohomologyClassProduct_ext.{1, 0, 1} I sourceClass sourceClass
+    (by decide : 1 + 1 = 2)
+  change (I.extEquivCohomologyClass.{1, 0, 1}).symm productClass =
+      ((I.extEquivCohomologyClass.{1, 0, 1}).symm sourceClass).comp
+        ((I.extEquivCohomologyClass.{1, 0, 1}).symm sourceClass) rfl at h
+  rw [same_raw_sourceClass_larger_chart] at h
+  exact h
+
+example : largerAlphaSquare ≠ 0 := largerAlphaSquare_nonzero
+
+example : largerAlphaSquare = Ext.chgUniv.{1} alphaSquare :=
+  largerAlphaSquare_eq_chgUniv
+
+example : (I.extEquivCohomologyClass.{1, 0, 1}).symm productClass = largerAlphaSquare :=
+  same_raw_product_larger_chart
+
+end LargerCarrier
+
 example : S.ShortExact := row_shortExact
 
 example : ¬ ∃ s : Free ⟶ Q, inclusion ≫ s = 𝟙 Q := no_retraction
@@ -304,5 +399,31 @@ example : rawProductComponent =
 example : rawProductValue ≠ 0 := rawProductValue_nonzero
 
 example : (2 : R) • rawProductValue = 0 := rawProductValue_two_smul_zero
+
+example (n : ℕ) : positivePower n ≠ 0 := positivePower_nonzero n
+
+example (n : ℕ) : rawPositivePower n ≠ 0 := rawPositivePower_nonzero n
+
+example : I.cohomologyClassProduct I (CohomologyClass.mk (Cocycle.ofHom I.ι'))
+    sourceClass (zero_add 1) = sourceClass :=
+  I.cohomologyClassProduct_augmentation_left I sourceClass
+
+example : I.cohomologyClassProduct I sourceClass
+    (CohomologyClass.mk (Cocycle.ofHom I.ι')) (add_zero 1) = sourceClass :=
+  I.cohomologyClassProduct_augmentation_right sourceClass
+
+example : I.cohomologyClassProduct I productClass sourceClass (by decide : (2 : ℤ) + 1 = 3) =
+    I.cohomologyClassProduct I sourceClass productClass (by decide : (1 : ℤ) + 2 = 3) := by
+  simpa only [productClass] using I.cohomologyClassProduct_assoc I I
+    sourceClass sourceClass sourceClass (a := 1) (b := 1) (c := 1)
+    (ab := 2) (bc := 2) (abc := 3) rfl rfl (by decide)
+
+example : I.cohomologyClassProduct I ((2 : R) • sourceClass) sourceClass rfl =
+    (2 : R) • productClass :=
+  I.cohomologyClassProduct_smul_left I (2 : R) sourceClass sourceClass rfl
+
+example : I.cohomologyClassProduct I sourceClass ((2 : R) • sourceClass) rfl =
+    (2 : R) • productClass :=
+  I.cohomologyClassProduct_smul_right I (2 : R) sourceClass sourceClass rfl
 
 end InjectiveCocycleProductZModFourTests
