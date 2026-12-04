@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZero
+public import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 public import Mathlib.CategoryTheory.Limits.Types.Equalizers
 public import Mathlib.CategoryTheory.Limits.Types.Limits
 public import Mathlib.CategoryTheory.Monoidal.Types.Basic
@@ -22,7 +23,8 @@ classifier accepts `2` and rejects `1`, the points `0_D` and `2` of `D` are diff
 of `ZMod 4` on `D` sends `2` to `3 * 2 = 2` and to `2 * 2 = 0`, and the subtype equalizer of
 `Type` is identified with `D` over `ZMod 4`. No Kock–Lawvere axiom is assumed.
 
-The ring objects of `Type` defined here are reused by the other consumer tests of this folder.
+The ring objects of `Type` used here are those of the pointwise-ring consumer tests
+(`PointwiseRingTest.typeCommRingObj`).
 -/
 
 @[expose] public section
@@ -117,32 +119,7 @@ end Action
 
 section Types
 
-/-- A ring `S` as a ring object of `Type u`: its operations as morphisms. -/
-@[instance_reducible]
-def typeRingObj (S : Type u) [Ring S] : RingObj (C := Type u) S where
-  zero := ↾fun _ ↦ 0
-  add := ↾fun p ↦ p.1 + p.2
-  neg := ↾fun x ↦ -x
-  one := ↾fun _ ↦ 1
-  mul := ↾fun p ↦ p.1 * p.2
-  zero_add := by ext p; exact _root_.zero_add p.2
-  add_zero := by ext p; exact _root_.add_zero p.1
-  add_assoc := by ext p; exact _root_.add_assoc p.1.1 p.1.2 p.2
-  left_neg := by ext x; exact neg_add_cancel x
-  right_neg := by ext x; exact add_neg_cancel x
-  add_comm := by ext p; exact _root_.add_comm p.2 p.1
-  one_mul := by ext p; exact _root_.one_mul p.2
-  mul_one := by ext p; exact _root_.mul_one p.1
-  mul_assoc := by ext p; exact _root_.mul_assoc p.1.1 p.1.2 p.2
-  mul_add := by ext p; exact _root_.mul_add p.1 p.2.1 p.2.2
-  add_mul := by ext p; exact _root_.add_mul p.1.1 p.1.2 p.2
-
-/-- A commutative ring `S` as a commutative ring object of `Type u`. -/
-@[instance_reducible]
-def typeCommRingObj (S : Type u) [CommRing S] : CommRingObj (C := Type u) S :=
-  { typeRingObj S with mul_comm := by ext p; exact _root_.mul_comm p.2 p.1 }
-
-attribute [local instance] typeCommRingObj
+attribute [local instance] PointwiseRingTest.typeCommRingObj
 
 open firstOrderInfinitesimals
 

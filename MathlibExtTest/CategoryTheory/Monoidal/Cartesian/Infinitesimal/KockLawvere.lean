@@ -165,7 +165,7 @@ end Axiom
 
 section Types
 
-attribute [local instance] SquareZeroTest.typeCommRingObj
+attribute [local instance] PointwiseRingTest.typeCommRingObj
 
 open firstOrderInfinitesimals
 
