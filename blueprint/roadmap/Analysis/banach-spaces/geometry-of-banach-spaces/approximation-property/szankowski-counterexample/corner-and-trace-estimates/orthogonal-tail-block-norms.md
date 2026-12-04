@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Norm of orthogonal Hilbert block amplifications
 
 Let $H$ be a complex Hilbert space, $M_h$ a finite family of pairwise orthogonal closed subspaces, $P_h$ their orthogonal projections, and $U:H\to H$ a complex-linear isometry. For common finite matrix shapes $A_h\in\mathbb C^{r\times c}$, define $L:H^c\to H^r$ by $(Lx)_a=\sum_{h,b}A_h(a,b)UP_hx_b$, using Hilbert sum norms. Then $\|L\|=\max_{h:M_h\ne0}\|A_h\|_{\mathrm{op}}$, with value zero if every $M_h=0$.

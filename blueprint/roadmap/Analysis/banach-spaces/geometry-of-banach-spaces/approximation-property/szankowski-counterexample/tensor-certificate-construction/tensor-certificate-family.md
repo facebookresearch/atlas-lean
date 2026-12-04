@@ -1,3 +1,7 @@
+---
+declaration: def
+---
+
 # The finite tensor certificate family
 
 In $X^*\widehat\otimes_\pi X$, define the finite tensors $\beta_n=\sum_{a,b\in D_n}F_{a;b}\otimes X_{a;b}$ and $\gamma_n=\sum_{a\in D_n,b\in D_{n+1}}F_{a;b}\otimes X_{a;b}$. Here $X^*=L_{\mathbb C}(X,\mathbb C)$ has its operator norm.

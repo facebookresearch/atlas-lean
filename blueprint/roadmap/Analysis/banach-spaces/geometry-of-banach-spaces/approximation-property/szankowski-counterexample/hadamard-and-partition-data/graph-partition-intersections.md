@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Counts and intersections of graph partitions
 
 The graph construction gives exactly $q^4$ distinct regular partitions. Blocks from distinct graph partitions meet in at most $r^7=q^{7/16}$ points.

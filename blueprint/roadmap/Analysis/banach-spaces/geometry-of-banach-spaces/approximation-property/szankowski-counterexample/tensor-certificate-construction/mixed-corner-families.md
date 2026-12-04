@@ -1,3 +1,7 @@
+---
+declaration: def
+---
+
 # Mixed prefix-corner families
 
 For $a\in D_r,b\in D_s$, put $Q_{a;b}(T)=P_a^{(r)}TP_b^{(s)}$. Using the same $\mathcal U$ at every level, define $X_{a;b}=D((Q_{a;b}x^m)_m)$ and $F_{a;b}=L_{\mathcal U}((\psi_m\circ Q_{a;b})_m)$. These belong to $X=B(\mathcal H)$ and its full norm dual $X^*$.

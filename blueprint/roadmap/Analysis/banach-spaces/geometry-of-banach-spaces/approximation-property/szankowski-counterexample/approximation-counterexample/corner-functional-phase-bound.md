@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Arbitrary corner phases give a bounded functional sum
 
 For unit complex phases $\sigma_{ab}$ at level $n$, $\|\sum_{a,b\in D_n}\sigma_{ab}F_{a;b}\|\le1$.

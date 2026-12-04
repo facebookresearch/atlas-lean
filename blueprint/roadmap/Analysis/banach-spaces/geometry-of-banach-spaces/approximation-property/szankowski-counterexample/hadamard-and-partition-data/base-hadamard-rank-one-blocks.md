@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Rank-one blocks and orthogonal ranges of the base Hadamard
 
 For $S_i=\{i\}\times[m]$ and $J_j=\{j\}\times[m]$, the block $P_{S_i}WP_{J_j}$ has rank one and both norms equal to $m=\sqrt q$. For fixed $i$, its ranges for distinct $j$ are orthogonal.

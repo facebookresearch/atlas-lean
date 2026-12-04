@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # The column bound for the finite projective matrix norm
 
 Every finite complex matrix $A$ satisfies $\nu(A)\le\sum_{j=1}^{c}\|Ae_j\|_2$, where $e_j$ are the Euclidean coordinate vectors.

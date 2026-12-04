@@ -1,3 +1,7 @@
+---
+declaration: def
+---
+
 # The symmetric base Hadamard tensor
 
 Let $U_1$ have rows $(1,1,1,-1),(1,1,-1,1),(1,-1,1,1),(-1,1,1,1)$, and set $A=U_1^{\otimes 4p}$. Then $A$ is an $m\times m$ symmetric sign matrix with $AA^{\mathsf T}=mI$, and each row and column sums to $\sqrt m$. Define $W((i_1,i_2),(j_1,j_2))=A(i_1,j_2)A(i_2,j_1)$. It is a symmetric $q\times q$ Hadamard matrix, and all row and column sums are $\sqrt q$.

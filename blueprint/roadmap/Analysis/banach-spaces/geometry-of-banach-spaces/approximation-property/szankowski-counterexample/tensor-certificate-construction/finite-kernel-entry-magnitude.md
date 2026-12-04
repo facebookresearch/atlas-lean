@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Flat entry magnitudes of the finite kernels
 
 Every entry of $U_{s,t}$ has modulus $Q_t^{-1}$. Its dimension is $Q_t^2$, so every Euclidean column has norm one.

@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # A contractive countable Hilbert corner
 
 Every infinite-dimensional Hilbert space $H$ over $\mathbb K=\mathbb R$ or $\mathbb C$ has a closed subspace $H_c\cong\ell^2(\mathbb N,\mathbb K)$. Zero extension embeds $B_{\mathbb K}(H_c)$ isometrically into $B_{\mathbb K}(H)$, as the range of a projection of norm exactly one.

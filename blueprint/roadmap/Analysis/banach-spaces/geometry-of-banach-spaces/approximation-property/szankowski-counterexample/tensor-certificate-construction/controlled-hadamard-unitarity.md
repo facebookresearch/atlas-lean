@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Controlled-Hadamard factorization proves unitarity
 
 Every $O_l^s$ and $U_{s,t}$ is a real symmetric orthogonal matrix and fixes the constant vector.

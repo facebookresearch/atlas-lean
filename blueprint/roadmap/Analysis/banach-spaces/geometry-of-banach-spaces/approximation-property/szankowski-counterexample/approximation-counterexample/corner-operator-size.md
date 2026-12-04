@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Every same-level corner has the required small norm
 
 For $a,b\in D_n$, every stage corner $Q_{a;b}x^m$ has norm $Q_n^{-1}$, and therefore $\|X_{a;b}\|=Q_n^{-1}$.

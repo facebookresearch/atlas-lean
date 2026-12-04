@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # No AP for bounded operators on any infinite Hilbert space
 
 For $\mathbb K=\mathbb R$ or $\mathbb C$ and every infinite-dimensional $\mathbb K$-Hilbert space $H$, the Banach space $B_{\mathbb K}(H)$ fails the approximation property.

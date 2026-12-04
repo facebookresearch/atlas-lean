@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Projection onto complex-linear bounded operators
 
 For a complex normed space $E$, let $Jx=ix$ on its underlying real space. The real-linear map $P(T)=(T-JTJ)/2$ on $B_{\mathbb R}(E_{\mathbb R})$ is a contractive projection. Its range, with the operator norm, is the underlying real space of the complex-linear bounded endomorphisms of $E$.

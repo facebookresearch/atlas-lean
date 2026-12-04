@@ -1,3 +1,7 @@
+---
+declaration: def
+---
+
 # Diagonal operator lifts and compressions
 
 For a uniformly bounded family $T_m\in B(H_0)$, its copywise diagonal operator $D(T)\in B(\mathcal H)$ has norm $\sup_m\|T_m\|$. Define the copy compression $R_m(S)=c_mSi_m$. Each $R_m$ is contractive and $R_mD(T)=T_m$.

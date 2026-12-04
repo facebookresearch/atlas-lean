@@ -1,3 +1,7 @@
+---
+declaration: def
+---
+
 # Regular partitions from finite-field matrix graphs
 
 For an integer $p\ge1$, choose the finite field $F$ with $r=2^p$ elements. Put $q=r^{16}$, $m=r^8$, and identify a $q$-element set with $F^8\times F^8$. For each linear matrix $M:F^8\to F^8$, let $\mathcal V_M$ consist of the fibres $y-Mx=b$. Let $\mathcal S$ consist of the fibres $x=a$. Both are regular partitions with $m$ blocks of size $m$.

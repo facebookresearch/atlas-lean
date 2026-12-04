@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # The grouped functional norm bound
 
 For $m>n\ge2$, each grouped stage functional has norm at most $Q_n^{-3}q_{n+1}^{-2}\sqrt{q_n}$. Its full-dual ultralimit functional has the same bound.

@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # The grouped operator norm bound
 
 For every $m$ and $n\ge2$, each grouped stage operator and its diagonal lift have norm at most $Q_n^{-1}q_n^{15/32}$.

@@ -1,3 +1,7 @@
+---
+declaration: def
+---
+
 # Finite Hilbert projective matrix norm
 
 For a complex $r\times c$ matrix $A$, use the Euclidean operator norm $\|A\|_{\mathrm{op}}$ from $\mathbb C^c$ to $\mathbb C^r$. Define its finite Hilbert projective matrix norm by $\nu(A)=\inf\{\sum_j\|u_j\|_2\|v_j\|_2:A=\sum_j u_jv_j^*\}$, with finite presentations. Equivalently, the second tensor factor is the continuous dual of $\mathbb C^c$. This formula gives a genuine norm, including zero-dimensional matrix spaces.

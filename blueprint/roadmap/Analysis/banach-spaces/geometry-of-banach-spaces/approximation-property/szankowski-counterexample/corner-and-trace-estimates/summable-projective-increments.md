@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Summable projective increments of the certificate
 
 For $n\ge2$, $\|\beta_n-\beta_{n+1}\|_\pi\le2q_n^{-1/32}$.

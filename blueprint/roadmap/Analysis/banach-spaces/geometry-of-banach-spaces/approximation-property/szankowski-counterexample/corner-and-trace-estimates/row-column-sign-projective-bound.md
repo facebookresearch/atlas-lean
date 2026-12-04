@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # Row-column sign averaging bounds a tensor block
 
 For a finite group sum $\delta=\sum_{(a,b)\in H}f_{ab}\otimes z_{ab}$, suppose independent row and column sign changes leave both signed-sum norms equal to their unsigned-sum norms. Then $\|\delta\|_\pi\le\|\sum_Hf_{ab}\| \|\sum_Hz_{ab}\|$.

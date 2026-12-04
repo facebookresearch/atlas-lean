@@ -1,3 +1,7 @@
+---
+declaration: theorem
+---
+
 # The ultrafilter criterion for compactness
 
 For any topological space $X$ and subset $K$, the set $K$ is compact if and only if every ultrafilter $\mathcal V$ on $X$ with $K\in\mathcal V$ converges to some point of $K$.
