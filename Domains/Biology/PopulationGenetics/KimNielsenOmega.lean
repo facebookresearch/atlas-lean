@@ -112,7 +112,8 @@ whose `empiricalPearson` correlation squares to `r²`.
 
 Source: Y. Kim and R. Nielsen, *Linkage disequilibrium as a signature of selective sweeps*, Genetics
 167 (2004), 1513–1524, doi:10.1534/genetics.103.025387, section *Patterns of LD revealed by simple
-summary statistics* (`r²` as the squared correlation of two sites). -/
+summary statistics*, which measures LD between two polymorphic sites by `r²` (Hill and Robertson
+1968). -/
 noncomputable def alleleMatrix (h : Fin n → Fin S → Bool) : Matrix (Fin S) (Fin n) ℝ :=
   Matrix.of fun i k => if h k i then 1 else 0
 
@@ -295,7 +296,8 @@ single allele, both sides are `0`.
 
 Source: Y. Kim and R. Nielsen, *Linkage disequilibrium as a signature of selective sweeps*, Genetics
 167 (2004), 1513–1524, doi:10.1534/genetics.103.025387, section *Patterns of LD revealed by simple
-summary statistics*, where `r²` is the squared correlation of the allelic states of two sites. -/
+summary statistics*, which measures LD between two polymorphic sites by `r²` (Hill and Robertson
+1968). -/
 theorem rSq_eq_empiricalPearson_sq (h : Fin n → Fin S → Bool) (i j : Fin S) :
     rSq h i j = empiricalPearson (alleleMatrix h) i j ^ 2 := by
   rw [rSq_eq_counts]
@@ -351,7 +353,8 @@ first `n` pairs `(a m, b m)`.
 
 Source: Y. Kim and R. Nielsen, *Linkage disequilibrium as a signature of selective sweeps*, Genetics
 167 (2004), 1513–1524, doi:10.1534/genetics.103.025387, section *Patterns of LD revealed by simple
-summary statistics*, where `r²` is the squared correlation of the allelic states of two sites. -/
+summary statistics*, which measures LD between two polymorphic sites by `r²` (Hill and Robertson
+1968). -/
 theorem rSq_eq_sampleCorrSq (h : Fin n → σ → Bool) (i j : σ) {a b : ℕ → ℝ}
     (ha : ∀ k : Fin n, a k = if h k i then 1 else 0)
     (hb : ∀ k : Fin n, b k = if h k j then 1 else 0) : rSq h i j = sampleCorrSq a b n := by

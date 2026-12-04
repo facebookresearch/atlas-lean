@@ -27,6 +27,9 @@ public import Domains.Biology.PopulationGenetics.KimNielsenOmega
   `ω = 49/44` and `ω = 71/106` of `r2a` at splits `2` and `3`, the values `71/106` and `49/44` of
   `r2b` at the same splits, and `ω_max = 49/44` for both, attained at split `2` for `r2a` and at
   split `3` for `r2b`. The constant pair value `3/7` gives `ω = 1` at split `2`.
+* On six sites the same-side and straddling pair counts differ between the splits (`7` and `8` at
+  split `2`, `6` and `9` at split `3`), and the constant pair value `3/7` gives `ω = 1` at both.
+  Split `5` of five sites puts every site on the left.
 -/
 
 @[expose] public section
@@ -165,5 +168,21 @@ example : omega (fun _ _ => (3 / 7 : ℝ)) (S := 5) 2 = 1 := by
   simp [omega, withinSum, acrossSum, pairSum, hL, hR, Finset.filter_insert,
     Finset.filter_singleton]
   norm_num
+
+-- On six sites the same-side and straddling pair counts differ between splits: `7` and `8` at split
+-- `2`, `6` and `9` at split `3`.
+example : omega (fun _ _ => (3 / 7 : ℝ)) (S := 6) 2 = 1 ∧
+    omega (fun _ _ => (3 / 7 : ℝ)) (S := 6) 3 = 1 := by
+  have hL2 : leftSites 6 2 = {0, 1} := by decide
+  have hR2 : rightSites 6 2 = {2, 3, 4, 5} := by decide
+  have hL3 : leftSites 6 3 = {0, 1, 2} := by decide
+  have hR3 : rightSites 6 3 = {3, 4, 5} := by decide
+  refine ⟨?_, ?_⟩ <;>
+    simp [omega, withinSum, acrossSum, pairSum, hL2, hR2, hL3, hR3, Finset.filter_insert,
+      Finset.filter_singleton, Nat.choose_two_right] <;>
+    norm_num
+
+-- Split `S` puts every site on the left.
+example : leftSites 5 5 = Finset.univ := by decide
 
 end DomainsTest.Biology.PopulationGenetics.KimNielsenOmega
