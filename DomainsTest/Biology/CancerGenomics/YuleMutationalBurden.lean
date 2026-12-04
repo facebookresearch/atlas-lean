@@ -19,6 +19,8 @@ public import Mathlib.Probability.UniformOn
 Concrete lineages, division and burden counts, values of the first-order birth–death formula,
 and a non-vacuity witness for `IsYuleModel`: independent uniform choices and independent
 `Poisson(μ)` mutation counts, realized as the coordinates of a product of product measures.
+The last section specializes `division_and_burden_distributions` after one and two steps,
+under any `IsYuleModel`.
 -/
 
 @[expose] public section
@@ -247,5 +249,54 @@ example (μ : ℝ≥0) :
     ∑ ℓ ∈ range 4, ∫ ω, (divisionCount (lineage 3 fun j => ω.1 j) ℓ : ℝ) ∂yuleMeasure μ = 4 := by
   rw [(isYuleModel_yuleMeasure μ).sum_expected_divisionCount]
   norm_num
+
+/-! ### The combined statement under any model -/
+
+section AnyModel
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {μ : ℝ≥0}
+  {C : (j : ℕ) → Ω → Fin (j + 1)} {U : ℕ × Fin 2 → Ω → ℕ}
+
+/-- After one step both cells have one division. -/
+example (h : IsYuleModel P μ C U) :
+    ∫ ω, (divisionCount (lineage 1 fun j => C j ω) 1 : ℝ) ∂P = 2 := by
+  rw [(division_and_burden_distributions h 1).1 1]
+  norm_num [show Nat.stirlingFirst 1 1 = 1 by decide]
+
+/-- After one step no cell has zero divisions. -/
+example (h : IsYuleModel P μ C U) :
+    ∫ ω, (divisionCount (lineage 1 fun j => C j ω) 0 : ℝ) ∂P ≠ 1 := by
+  rw [(division_and_burden_distributions h 1).1 0]
+  norm_num [show Nat.stirlingFirst 1 0 = 0 by decide]
+
+/-- After two steps, on average two of the three cells have two divisions. -/
+example (h : IsYuleModel P μ C U) :
+    ∫ ω, (divisionCount (lineage 2 fun j => C j ω) 2 : ℝ) ∂P = 2 := by
+  rw [(division_and_burden_distributions h 2).1 2]
+  norm_num [show Nat.stirlingFirst 2 2 = 1 by decide, Nat.factorial]
+
+/-- After one step the expected number of mutation-free cells is `2 e^{-μ}`. -/
+example (h : IsYuleModel P μ C U) :
+    ∫ ω, (burdenCount (fun s => U s ω) (lineage 1 fun j => C j ω) 0 : ℝ) ∂P =
+      2 * Real.exp (-μ) := by
+  rw [(division_and_burden_distributions h 1).2 0]
+  norm_num [Finset.sum_range_succ, show Nat.stirlingFirst 1 1 = 1 by decide,
+    show Nat.stirlingFirst 1 0 = 0 by decide]
+
+/-- After one step, with no mutations (`μ = 0`), both cells are mutation-free. -/
+example {U : ℕ × Fin 2 → Ω → ℕ} (h : IsYuleModel P 0 C U) :
+    ∫ ω, (burdenCount (fun s => U s ω) (lineage 1 fun j => C j ω) 0 : ℝ) ∂P = 2 := by
+  rw [(division_and_burden_distributions h 1).2 0]
+  norm_num [Finset.sum_range_succ, show Nat.stirlingFirst 1 1 = 1 by decide,
+    show Nat.stirlingFirst 1 0 = 0 by decide]
+
+/-- After one step, with no mutations, no cell carries one mutation. -/
+example {U : ℕ × Fin 2 → Ω → ℕ} (h : IsYuleModel P 0 C U) :
+    ∫ ω, (burdenCount (fun s => U s ω) (lineage 1 fun j => C j ω) 1 : ℝ) ∂P ≠ 1 := by
+  rw [(division_and_burden_distributions h 1).2 1]
+  norm_num [Finset.sum_range_succ, show Nat.stirlingFirst 1 1 = 1 by decide,
+    show Nat.stirlingFirst 1 0 = 0 by decide]
+
+end AnyModel
 
 end DomainsTest.Biology.CancerGenomics.YuleMutationalBurden

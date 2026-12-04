@@ -65,6 +65,8 @@ the pure-birth formula for `β = 1`, `δ = 0`.
 * `IsYuleModel.measureReal_burden`: the burden along a lineage of `ℓ` divisions is
   `Poisson(ℓμ)`.
 * `IsYuleModel.expected_burdenCount`: the expected mutational burden distribution.
+* `division_and_burden_distributions`: the expected division and mutational burden
+  distributions in one statement.
 * `firstOrderDivision_zero`, `firstOrderDivision_succ`, `sum_firstOrderDivision`,
   `firstOrderDivision_one_zero`: the first-order birth–death formula.
 
@@ -606,6 +608,31 @@ theorem IsYuleModel.expected_burdenCount (h : IsYuleModel P μ C U) (i k : ℕ) 
     exact_mod_cast sum_divisionCount_lineage i ℓ
   rw [← Finset.mul_sum, ← Finset.sum_mul, hs]
   ring
+
+/-- **Expected division and mutational burden distributions of the discrete-time Yule
+process.** Let `P` be a measure on `Ω`, `μ : ℝ≥0` the mutational mean, `C j : Ω → Fin (j + 1)`
+the index of the cell that divides at step `j`, and `U (j, b) : Ω → ℕ` the number of new mutations
+of daughter `b` of that division. Assume that every `C j` and every `U s` is measurable, that
+`P.real (C j ⁻¹' {a}) = 1 / (j + 1)` for every `j` and `a`, that the `C j` are mutually
+independent, that every `U s` has law `Poisson(μ)`, that the `U s` are mutually independent, and
+that the family `(C j)_j` is independent of the family `(U s)_s` (`IsYuleModel P μ C U`). Then for
+every number of steps `i`, with `[i, ℓ] = Nat.stirlingFirst i ℓ`:
+
+* for every `ℓ`, the expected number of cells with `ℓ` divisions is `[i, ℓ] 2^ℓ / i!`;
+* for every `k`, the expected number of cells carrying `k` mutations is
+  `∑_{ℓ = 0}^{i} [i, ℓ] 2^ℓ / i! · e^{-ℓμ} (ℓμ)^k / k!`.
+
+Source: C. Morison, D. Stark and W. Huang, PLOS Comput. Biol. 21(7) (2025), e1013241, Eqs. (5)
+and (9) (preprint arXiv:2309.06355v3, Results, Eqs. (6) and (10)). -/
+theorem division_and_burden_distributions {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {μ : ℝ≥0} {C : (j : ℕ) → Ω → Fin (j + 1)} {U : ℕ × Fin 2 → Ω → ℕ}
+    (h : IsYuleModel P μ C U) (i : ℕ) :
+    (∀ ℓ, ∫ ω, (divisionCount (lineage i fun j => C j ω) ℓ : ℝ) ∂P =
+        Nat.stirlingFirst i ℓ * 2 ^ ℓ / i.factorial) ∧
+      ∀ k, ∫ ω, (burdenCount (fun s => U s ω) (lineage i fun j => C j ω) k : ℝ) ∂P =
+        ∑ ℓ ∈ range (i + 1), Nat.stirlingFirst i ℓ * 2 ^ ℓ / i.factorial *
+          (Real.exp (-(ℓ * μ)) * (ℓ * μ) ^ k / k.factorial) :=
+  ⟨h.expected_divisionCount i, h.expected_burdenCount i⟩
 
 /-! ### The first-order birth–death formula: algebra -/
 
