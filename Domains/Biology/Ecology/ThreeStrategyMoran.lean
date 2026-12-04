@@ -961,4 +961,198 @@ theorem fixationProb_le_bdFixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 
       rw [hab.fixationProb_zero hN, fixationProb_of_absent hN (vertex_apply_of_ne (Ne.symm hmk))]
 
 
+/-! ### The extremizing states of the up- and down-step probabilities -/
+
+theorem upProb_eq_mul (x : State N) (k : Fin 3) :
+    upProb φ N k x = (x.1 k : ℝ) * φ k x / totalFitness φ x * (((N : ℝ) - x.1 k) / N) := by
+  have hs : ∑ l ∈ univ.erase k, (x.1 l : ℝ) = N - x.1 k := by
+    have : ((∑ l, x.1 l : ℕ) : ℝ) = N := by exact_mod_cast x.2
+    rw [Nat.cast_sum, ← add_sum_erase _ _ (mem_univ k)] at this
+    linarith
+  unfold upProb replaceProb
+  rw [← mul_sum, ← sum_div, hs]
+
+theorem downProb_eq_mul (x : State N) (k : Fin 3) (hS : totalFitness φ x ≠ 0) :
+    downProb φ N k x = (1 - (x.1 k : ℝ) * φ k x / totalFitness φ x) * ((x.1 k : ℝ) / N) := by
+  have hs : ∑ l ∈ univ.erase k, (x.1 l : ℝ) * φ l x = totalFitness φ x - x.1 k * φ k x := by
+    rw [totalFitness, ← add_sum_erase _ _ (mem_univ k)]
+    ring
+  unfold downProb replaceProb
+  rw [← sum_mul, ← sum_div, hs, sub_div, div_self hS]
+
+/-- **The extremizing states of `Z⁺` and `Z⁻` coincide.** If `PositiveFitness φ N` holds, then for
+two states `x`, `y` with the same number of individuals of type `k`,
+`upProb φ N k x ≤ upProb φ N k y` exactly when `downProb φ N k y ≤ downProb φ N k x`. So, among
+the states with a given count of type `k`, the states minimizing `Z⁺` are those maximizing `Z⁻`,
+and the states maximizing `Z⁺` are those minimizing `Z⁻`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Proposition 2, from `Z⁺ = u (N - i) / N` and `Z⁻ = (1 - u) i / N` with `u = i f_{ij} / S_{ij}`. -/
+theorem upProb_le_upProb_iff (hφ : PositiveFitness φ N) {k : Fin 3} {x y : State N}
+    (hxy : x.1 k = y.1 k) :
+    upProb φ N k x ≤ upProb φ N k y ↔ downProb φ N k y ≤ downProb φ N k x := by
+  rcases Nat.eq_zero_or_pos (x.1 k) with h0 | h0
+  · have h0' : y.1 k = 0 := hxy ▸ h0
+    rw [upProb_eq_zero_of_absent h0, upProb_eq_zero_of_absent h0',
+      downProb_eq_zero_of_absent h0, downProb_eq_zero_of_absent h0']
+  rcases lt_or_ge (x.1 k) N with hlt | hge
+  · obtain ⟨l, hlk, hl⟩ := exists_ne_pos hlt
+    obtain ⟨l', hlk', hl'⟩ := exists_ne_pos (x := y) (hxy ▸ hlt)
+    have hSx := totalFitness_pos hφ (Ne.symm hlk) h0 hl
+    have hSy := totalFitness_pos hφ (Ne.symm hlk') (hxy ▸ h0) hl'
+    rw [upProb_eq_mul, upProb_eq_mul, downProb_eq_mul _ _ hSx.ne', downProb_eq_mul _ _ hSy.ne',
+      ← hxy]
+    have hc : 0 < ((N : ℝ) - x.1 k) / N := by
+      have : (x.1 k : ℝ) < N := by exact_mod_cast hlt
+      have : (0 : ℝ) < N := by linarith [(Nat.cast_nonneg (x.1 k) : (0 : ℝ) ≤ x.1 k)]
+      exact div_pos (by linarith) this
+    have hd : 0 < (x.1 k : ℝ) / N := by
+      have : (0 : ℝ) < x.1 k := by exact_mod_cast h0
+      have : (0 : ℝ) < N := by exact_mod_cast h0.trans hlt
+      positivity
+    set A := (x.1 k : ℝ) * φ k x / totalFitness φ x
+    set B := (x.1 k : ℝ) * φ k y / totalFitness φ y
+    constructor
+    · intro h
+      have := le_of_mul_le_mul_right h hc
+      exact mul_le_mul_of_nonneg_right (by linarith) hd.le
+    · intro h
+      have := le_of_mul_le_mul_right h hd
+      exact mul_le_mul_of_nonneg_right (by linarith) hc.le
+  · have hx := eq_vertex_of_apply_eq (le_antisymm (apply_le x k) hge)
+    have hyN : y.1 k = N := by have := apply_le x k; omega
+    have hy := eq_vertex_of_apply_eq (x := y) (k := k) hyN
+    rw [hx, hy]
+    exact ⟨fun _ => le_rfl, fun _ => le_rfl⟩
+
+/-- **Comparison chains of the three-strategy Moran process.** For a type `k` and `i ∈ ℕ`,
+`lowUp φ N k i` is the minimum of `upProb φ N k x` over the states `x` with `x k = i`
+(for `k = 0`: `a_i^low = min_j Z⁺_{ij}`), and `0` when there is no such state (`i > N`, as
+`⨅` over an empty index is `0` in `ℝ`). -/
+noncomputable def lowUp (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
+  ⨅ x : {x : State N // x.1 k = i}, upProb φ N k x
+
+/-- **Down-steps of the lower comparison chain.** For a type `k` and `i ∈ ℕ`, `lowDown φ N k i` is
+the maximum of `downProb φ N k x` over the states `x` with `x k = i` (for `k = 0`:
+`b_i^low = max_j Z⁻_{ij}`), and `0` when there is no such state. -/
+noncomputable def lowDown (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
+  ⨆ x : {x : State N // x.1 k = i}, downProb φ N k x
+
+/-- **Up-steps of the upper comparison chain.** For a type `k` and `i ∈ ℕ`, `highUp φ N k i` is
+the maximum of `upProb φ N k x` over the states `x` with `x k = i` (for `k = 0`:
+`a_i^up = max_j Z⁺_{ij}`), and `0` when there is no such state. -/
+noncomputable def highUp (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
+  ⨆ x : {x : State N // x.1 k = i}, upProb φ N k x
+
+/-- **Down-steps of the upper comparison chain.** For a type `k` and `i ∈ ℕ`, `highDown φ N k i`
+is the minimum of `downProb φ N k x` over the states `x` with `x k = i` (for `k = 0`:
+`b_i^up = min_j Z⁻_{ij}`), and `0` when there is no such state. -/
+noncomputable def highDown (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
+  ⨅ x : {x : State N // x.1 k = i}, downProb φ N k x
+
+theorem nonempty_level (k : Fin 3) {i : ℕ} (hi : i ≤ N) : Nonempty {x : State N // x.1 k = i} := by
+  obtain ⟨l, hlk⟩ := exists_ne k
+  exact ⟨⟨edgeState N k l i, edgeState_apply_left (Ne.symm hlk) hi⟩⟩
+
+theorem lowUp_le (k : Fin 3) (x : State N) : lowUp φ N k (x.1 k) ≤ upProb φ N k x :=
+  ciInf_le (Finite.bddBelow_range _) (⟨x, rfl⟩ : {y : State N // y.1 k = x.1 k})
+
+theorem le_lowDown (k : Fin 3) (x : State N) : downProb φ N k x ≤ lowDown φ N k (x.1 k) :=
+  le_ciSup (f := fun z : {y : State N // y.1 k = x.1 k} => downProb φ N k z)
+    (Finite.bddAbove_range _) ⟨x, rfl⟩
+
+theorem le_highUp (k : Fin 3) (x : State N) : upProb φ N k x ≤ highUp φ N k (x.1 k) :=
+  le_ciSup (f := fun z : {y : State N // y.1 k = x.1 k} => upProb φ N k z)
+    (Finite.bddAbove_range _) ⟨x, rfl⟩
+
+theorem highDown_le (k : Fin 3) (x : State N) : highDown φ N k (x.1 k) ≤ downProb φ N k x :=
+  ciInf_le (Finite.bddBelow_range _) (⟨x, rfl⟩ : {y : State N // y.1 k = x.1 k})
+
+/-- **The extremizing states of the comparison chains.** If `PositiveFitness φ N` holds and
+`i ≤ N`, then one state `x` with `x k = i` attains both `lowUp φ N k i` (the minimum of `Z⁺`) and
+`lowDown φ N k i` (the maximum of `Z⁻`), and one state `y` with `y k = i` attains both
+`highUp φ N k i` (the maximum of `Z⁺`) and `highDown φ N k i` (the minimum of `Z⁻`).
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Proposition 2; derived here from `upProb_le_upProb_iff`. -/
+theorem exists_extremizers (hφ : PositiveFitness φ N) (k : Fin 3) {i : ℕ} (hi : i ≤ N) :
+    (∃ x : State N, x.1 k = i ∧ upProb φ N k x = lowUp φ N k i ∧
+      downProb φ N k x = lowDown φ N k i) ∧
+    ∃ y : State N, y.1 k = i ∧ upProb φ N k y = highUp φ N k i ∧
+      downProb φ N k y = highDown φ N k i := by
+  have := nonempty_level (N := N) k hi
+  constructor
+  · obtain ⟨⟨x, hx⟩, hxeq⟩ := exists_eq_ciInf_of_finite
+      (f := fun x : {x : State N // x.1 k = i} => upProb φ N k x)
+    refine ⟨x, hx, hxeq, le_antisymm (hx ▸ le_lowDown k x) (ciSup_le fun z => ?_)⟩
+    have hle : upProb φ N k x ≤ upProb φ N k z :=
+      hxeq ▸ ciInf_le (Finite.bddBelow_range _) z
+    exact (upProb_le_upProb_iff hφ (hx.trans z.2.symm)).mp hle
+  · obtain ⟨⟨y, hy⟩, hyeq⟩ := exists_eq_ciSup_of_finite
+      (f := fun x : {x : State N // x.1 k = i} => upProb φ N k x)
+    refine ⟨y, hy, hyeq, le_antisymm (le_ciInf fun z => ?_) (hy ▸ highDown_le k y)⟩
+    have hle : upProb φ N k z ≤ upProb φ N k y :=
+      hyeq ▸ le_ciSup (f := fun x : {x : State N // x.1 k = i} => upProb φ N k x)
+        (Finite.bddAbove_range _) z
+    exact (upProb_le_upProb_iff hφ (z.2.trans hy.symm)).mp hle
+
+-- At the levels `0` and `N`, the up- and down-step probabilities vanish.
+theorem upProb_eq_zero_of_level (k : Fin 3) {x : State N} (hx : x.1 k = 0 ∨ x.1 k = N) :
+    upProb φ N k x = 0 ∧ downProb φ N k x = 0 := by
+  rcases hx with hx | hx
+  · exact ⟨upProb_eq_zero_of_absent hx, downProb_eq_zero_of_absent hx⟩
+  · rw [eq_vertex_of_apply_eq hx]
+    exact ⟨upProb_vertex k, downProb_vertex k⟩
+
+/-- **The comparison chains are birth–death chains.** If `PositiveFitness φ N` holds, then for
+every type `k` both `(lowUp φ N k, lowDown φ N k)` and `(highUp φ N k, highDown φ N k)`
+satisfy `BirthDeathChain.IsAbsorbingChain`: they are birth–death chains on `{0, …, N}` with
+absorbing endpoints.
+
+Source: derived here, from `exists_extremizers` (E. M. Ferreira and A. G. M. Neves, J. Math.
+Biol. 81 (2020), 277–314, arXiv:1811.09552, (40), (41) and Proposition 2). -/
+theorem isAbsorbingChain_comparison (hφ : PositiveFitness φ N) (k : Fin 3) :
+    BirthDeathChain.IsAbsorbingChain (lowUp φ N k) (lowDown φ N k) N ∧
+      BirthDeathChain.IsAbsorbingChain (highUp φ N k) (highDown φ N k) N := by
+  have hend : ∀ i, i = 0 ∨ i = N → lowUp φ N k i = 0 ∧ lowDown φ N k i = 0 ∧
+      highUp φ N k i = 0 ∧ highDown φ N k i = 0 := by
+    intro i hi
+    have hiN : i ≤ N := by omega
+    obtain ⟨⟨x, hx, hxu, hxd⟩, ⟨y, hy, hyu, hyd⟩⟩ := exists_extremizers hφ k hiN
+    have hx0 := upProb_eq_zero_of_level (φ := φ) k (x := x) (hx ▸ hi)
+    have hy0 := upProb_eq_zero_of_level (φ := φ) k (x := y) (hy ▸ hi)
+    exact ⟨hxu ▸ hx0.1, hxd ▸ hx0.2, hyu ▸ hy0.1, hyd ▸ hy0.2⟩
+  have h0 := hend 0 (Or.inl rfl)
+  have hNN := hend N (Or.inr rfl)
+  refine ⟨⟨fun i hi => ?_, fun i hi => ?_, fun i hi => ?_, h0.1, h0.2.1, hNN.1, hNN.2.1⟩,
+    ⟨fun i hi => ?_, fun i hi => ?_, fun i hi => ?_, h0.2.2.1, h0.2.2.2, hNN.2.2.1, hNN.2.2.2⟩⟩
+  all_goals obtain ⟨⟨x, hx, hxu, hxd⟩, ⟨y, hy, hyu, hyd⟩⟩ := exists_extremizers hφ k hi
+  · rw [← hxu]; exact upProb_nonneg hφ k x
+  · rw [← hxd]; exact downProb_nonneg hφ k x
+  · rw [← hxu, ← hxd]; exact upProb_add_downProb_le_one hφ k x
+  · rw [← hyu]; exact upProb_nonneg hφ k y
+  · rw [← hyd]; exact downProb_nonneg hφ k y
+  · rw [← hyu, ← hyd]; exact upProb_add_downProb_le_one hφ k y
+
+/-- **Birth–death bounds from the extreme up- and down-step probabilities.** If
+`PositiveFitness φ N` holds and `N ≠ 0`, then for every type `k` and state `x`,
+`π^low (x k) ≤ fixationProb φ N k x ≤ π^up (x k)`, where `π^low` and `π^up` are the fixation
+probabilities (`BirthDeathChain.fixationProb`) of the comparison chains
+`(lowUp φ N k, lowDown φ N k)` and `(highUp φ N k, highDown φ N k)`. This holds for every
+population size `N ≥ 1`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Theorem 5, for large enough `N`; derived here for every `N ≥ 1`, from
+`bdFixationProb_le_fixationProb` and `fixationProb_le_bdFixationProb`. -/
+theorem comparison_bounds (hφ : PositiveFitness φ N) (hN : N ≠ 0) (k : Fin 3) (x : State N) :
+    BirthDeathChain.fixationProb (lowUp φ N k) (lowDown φ N k) N (x.1 k) ≤ fixationProb φ N k x ∧
+      fixationProb φ N k x ≤
+        BirthDeathChain.fixationProb (highUp φ N k) (highDown φ N k) N (x.1 k) := by
+  obtain ⟨hlow, hhigh⟩ := isAbsorbingChain_comparison hφ k
+  exact ⟨bdFixationProb_le_fixationProb hφ hN k hlow
+      (fun y _ _ => ⟨lowUp_le k y, le_lowDown k y⟩) x,
+    fixationProb_le_bdFixationProb hφ hN k hhigh
+      (fun y _ _ => ⟨le_highUp k y, highDown_le k y⟩) x⟩
+
+
 end Domains.Biology.Ecology.ThreeStrategyMoran
