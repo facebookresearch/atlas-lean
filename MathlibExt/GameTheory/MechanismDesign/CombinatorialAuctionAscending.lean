@@ -37,7 +37,10 @@ run from the initial state stays valid, so every such run terminates.
 A non-terminal valid state always admits a bid, so a terminal valid state is reachable from the
 initial state (`AscendingAuction.exists_reachable_terminal`). At such a state the allocation is
 an `ε`-equilibrium (`AscendingAuction.terminal_demand`), and its welfare is within
-`ε * card M` of every feasible allocation (`AscendingAuction.sum_le_sum_held_add`).
+`ε * card M` of every feasible allocation (`AscendingAuction.sum_le_sum_held_add`). This
+counts items, not bidders: the `nε` welfare bound printed in Theorem 11.30 does not hold
+when `n` is the number of bidders. With one bidder, three items each worth `1` additively and
+`ε = 2`, the initial empty allocation is already terminal; giving the bidder all items gains `3`.
 
 ## Main statements
 
@@ -51,8 +54,8 @@ an `ε`-equilibrium (`AscendingAuction.terminal_demand`), and its welfare is wit
 ## References
 
 * Liad Blumrosen and Noam Nisan, "Combinatorial Auctions", Chapter 11 of *Algorithmic Game
-  Theory*, Cambridge University Press, 2007: §11.7.1, Definitions 11.28–11.29, Figure 11.3
-  and Claim 11.31.
+  Theory*, Cambridge University Press, 2007: §11.7.1, Definitions 11.28–11.29, Figure 11.3,
+  Theorem 11.30 (approximate equilibrium) and Claim 11.31 (the demand invariant).
 * Faruk Gul and Ennio Stacchetti, "Walrasian Equilibrium with Gross Substitutes", *Journal of
   Economic Theory* 87 (1999), 95–124, §3.
 * Alexander S. Kelso Jr. and Vincent P. Crawford, "Job Matching, Coalition Formation, and
@@ -113,6 +116,7 @@ theorem askPrice_nonneg (hε : 0 ≤ ε) (s : State ι M) (i : ι) (j : M) :
   have := mul_nonneg hε (Nat.cast_nonneg (α := ℝ) (s.ticks j))
   split_ifs <;> linarith
 
+/-- With finitely many items, the initial state is valid for every valuation profile and tick. -/
 theorem valid_initial [Finite M] (v : ι → Finset M → ℝ) (ε : ℝ) :
     Valid v ε (initial : State ι M) := by
   have := Fintype.ofFinite M
@@ -174,10 +178,9 @@ theorem askPrice_bid_of_mem {s : State ι M} {i k : ι} {D : Finset M} (hki : k 
   have hjk : j ∈ s.held k := (mem_sdiff.1 hj).1
   simp [askPrice, price, bid, hki, hjD, hj, hjk]
 
-/-- **Bids preserve the invariant.** For gross substitutes valuations and `0 ≤ ε`, a bid by
-any bidder for any demanded superset of its held bundle keeps the invariant. The other bidders
-keep their remaining items at unchanged ask prices while every other ask price weakly rises,
-so gross substitutes supply a new demanded superset. -/
+/-- **Bids preserve the invariant.** For gross substitutes valuations and `0 ≤ ε`, a bid from
+a valid state for any demanded superset of the bidder's holdings leaves the next state valid.
+The demanded-extension invariant is Claim 11.31 of Blumrosen and Nisan (2007), §11.7.1. -/
 theorem valid_bid (hε : 0 ≤ ε) (hgs : ∀ i, IsGrossSubstitutes (v i)) {s : State ι M}
     (hs : Valid v ε s) {i : ι} {D : Finset M} (hD : D ∈ demand (v i) (askPrice ε s i))
     (hsub : s.held i ⊆ D) : Valid v ε (bid s i D) where
@@ -216,6 +219,8 @@ theorem valid_bid (hε : 0 ≤ ε) (hgs : ∀ i, IsGrossSubstitutes (v i)) {s : 
       have hj' : j ∈ s.held k \ D := by simpa [bid, hki] using hj
       exact hTsub j (hSk (mem_sdiff.1 hj').1) (askPrice_bid_of_mem hki hj').symm
 
+/-- **One legal step preserves validity** when `ε` is nonnegative and all bidders have
+gross substitutes valuations, including when demand is tied. -/
 theorem valid_of_step (hε : 0 ≤ ε) (hgs : ∀ i, IsGrossSubstitutes (v i)) {s t : State ι M}
     (hs : Valid v ε s) (hst : Step v ε s t) : Valid v ε t := by
   obtain ⟨i, D, hD, hsub, -, rfl⟩ := hst
@@ -245,9 +250,8 @@ theorem exists_step_of_not_isTerminal {s : State ι M} (hs : Valid v ε s)
   exact hi hD
 
 omit [DecidableEq ι] in
-/-- **Bounded prices.** In a valid state for normalized monotone valuations, every item price
-is at most `∑ i, v i univ`: a held item is in a demanded bundle at its holder's public price,
-so that price is at most the item's marginal value, which is at most `v i univ`. -/
+/-- **Bounded prices.** For finite bidders and items with normalized monotone valuations,
+every public item price in a valid state is at most the sum of the grand-bundle values. -/
 theorem price_le [Fintype ι] [Fintype M] (hnorm : ∀ i, v i ∅ = 0)
     (hmono : ∀ i, Monotone (v i)) {s : State ι M} (hs : Valid v ε s) (j : M) :
     price ε s j ≤ ∑ i, v i univ := by
@@ -268,8 +272,8 @@ theorem price_le [Fintype ι] [Fintype M] (hnorm : ∀ i, v i ∅ = 0)
     linarith
 
 omit [DecidableEq ι] in
-/-- **Bounded potential.** For `ε > 0` the number of ticks is uniformly bounded on valid
-states. -/
+/-- **Bounded potential.** For finite bidders and items, normalized monotone valuations and `ε > 0`,
+one natural number bounds the total tick count of every valid state. -/
 theorem exists_potential_le [Finite ι] [Fintype M] (hε : 0 < ε) (hnorm : ∀ i, v i ∅ = 0)
     (hmono : ∀ i, Monotone (v i)) :
     ∃ N, ∀ s : State ι M, Valid v ε s → potential s ≤ N := by
@@ -400,11 +404,12 @@ open AscendingAuction Finset
 variable {ι M : Type*}
 
 /-- **Approximate equilibrium from the ascending auction.** For finite bidders and items,
-normalized monotone gross substitutes valuations and `ε > 0`, the auction yields a feasible
+normalized monotone gross substitutes valuations and `ε > 0`, there exist a feasible
 allocation `A` and prices `p` in `[0, ∑ i, v i univ]` such that unallocated items are free,
 each bidder's bundle is demanded up to `ε` per item it does not hold, and `A` has welfare
-within `ε * card M` of every feasible allocation. Blumrosen and Nisan (2007), §11.7.1,
-Claim 11.31. -/
+within `ε * card M` of every feasible allocation. This is Definition 11.29 and the equilibrium
+conclusion of Theorem 11.30 in Blumrosen and Nisan (2007), §11.7.1; the welfare estimate
+counts items rather than bidders. -/
 theorem exists_approxEquilibrium_of_isGrossSubstitutes [Fintype ι] [Fintype M] [DecidableEq M]
     (v : ι → Finset M → ℝ) (hnorm : ∀ i, v i ∅ = 0) (hmono : ∀ i, Monotone (v i))
     (hgs : ∀ i, IsGrossSubstitutes (v i)) {ε : ℝ} (hε : 0 < ε) :
