@@ -9,7 +9,7 @@ The [published Handbook](https://doi.org/10.1017/CBO9781107446984) covers indivi
 - S. Bouveret, Y. Chevaleyre and N. Maudet, *Fair Allocation of Indivisible Goods*, in F. Brandt, V. Conitzer, U. Endriss, J. Lang and A. D. Procaccia (eds.), *Handbook of Computational Social Choice*, Cambridge University Press, 2016, Chapter 12, §§12.1–12.2. Weeks 1–4.
 - W. Thomson, *Introduction to the Theory of Fair Allocation*, same Handbook, Chapter 11, §§11.2–11.3. Week 3.
 - R. J. Lipton, E. Markakis, E. Mossel and A. Saberi, *On Approximately Fair Allocations of Indivisible Goods*, Proc. ACM EC 2004, Theorem 2.1 and Lemma 2.2. Weeks 4–5.
-- B. Plaut and T. Roughgarden, *Almost Envy-Freeness with General Valuations*, SIAM Journal on Discrete Mathematics 34(2), 2020; arXiv:1707.04769, Theorems 4.2–4.3 (two agents). Weeks 5 and 8.
+- B. Plaut and T. Roughgarden, [*Almost Envy-Freeness with General Valuations*](https://arxiv.org/html/1707.04769v3), SIAM Journal on Discrete Mathematics 34(2), 2020. In arXiv:1707.04769v3, Definition 2.3 tests every good, Theorem 4.3 gives two-agent existence for general monotone valuations, and Appendix B (Algorithm 4, Theorem B.1 and the closing paragraph) gives the sorted greedy cut-and-choose construction used in exercise 8.3. Weeks 4, 5 and 8.
 - I. Caragiannis, D. Kurokawa, H. Moulin, A. D. Procaccia, N. Shah and J. Wang, *The Unreasonable Fairness of Maximum Nash Welfare*, Proc. ACM EC 2016, §§2–3; journal version ACM Transactions on Economics and Computation 7(3), Article 12, 2019, §1, §1.3, Definition 3.1, Algorithm 1 (p. 12:8) and Theorem 3.2. Weeks 3–6.
 
 ## Prices
