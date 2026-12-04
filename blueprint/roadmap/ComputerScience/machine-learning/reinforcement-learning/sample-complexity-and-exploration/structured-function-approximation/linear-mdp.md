@@ -2,7 +2,7 @@
 
 A linear MDP is an episodic Markov decision process whose stage-$h$ transition kernel and reward are both linear in a known feature map $\phi(x,a) \in \mathbb{R}^d$, with unknown stage-dependent signed measures $\mu_h$ and vectors $\theta_h$.
 
-**Setting.** An episodic MDP $(\mathcal{S}, \mathcal{A}, H, \mathbb{P}, r)$ has a measurable state space $\mathcal{S}$ (possibly infinite), a finite action set $\mathcal{A}$, horizon $H \in \mathbb{Z}_{>0}$, transition kernels $\mathbb{P}_h(\cdot \mid x, a)$ and deterministic measurable rewards $r_h : \mathcal{S} \times \mathcal{A} \to [0,1]$ for $h \in [H]$. Transitions and rewards may differ from stage to stage.
+**Setting.** An episodic MDP $(\mathcal{S}, \mathcal{A}, H, \mathbb{P}, r)$ has a measurable state space $\mathcal{S}$ (possibly infinite), a measurable action space $\mathcal{A}$, a horizon $H \in \mathbb{Z}_{\ge 0}$, transition kernels $\mathbb{P}_h(\cdot \mid x, a)$, probability measures on $\mathcal{S}$ that are measurable in $(x, a)$ for the product $\sigma$-algebra on $\mathcal{S} \times \mathcal{A}$, and deterministic measurable rewards $r_h : \mathcal{S} \times \mathcal{A} \to [0,1]$ for $h \in [H]$. Transitions and rewards may differ from stage to stage.
 
 **Definition.** The MDP is a *linear MDP with feature map* $\phi : \mathcal{S} \times \mathcal{A} \to \mathbb{R}^d$ if for every $h \in [H]$ there are $d$ signed measures $\mu_h = (\mu_h^{(1)}, \dots, \mu_h^{(d)})$ on $\mathcal{S}$ and a vector $\theta_h \in \mathbb{R}^d$ such that for all $(x,a)$
 
@@ -13,6 +13,8 @@ $$
 The feature map $\phi$ is known to the learner; $\mu_h$ and $\theta_h$ are unknown. The normalization is $\lVert \phi(x,a) \rVert_2 \le 1$ for all $(x,a)$ and $\max\{\lVert \mu_h(\mathcal{S}) \rVert_2, \lVert \theta_h \rVert_2\} \le \sqrt{d}$ for all $h$, where $\mu_h(\mathcal{S}) \in \mathbb{R}^d$ is the vector of total masses.
 
 ## Remarks
+
+The source takes a finite action set $\mathcal{A}$ and a horizon $H \in \mathbb{Z}_{>0}$ (Section 2), which the definition does not use.
 
 The source leaves implicit that the rewards are measurable, which its value functions, expectations of sums of rewards, presuppose (Section 2).
 
@@ -27,14 +29,6 @@ The source's Example 2.2 states that when the image of $\phi$ is a subset of the
 Agarwal, Kakade, Krishnamurthy and Sun normalize the second embedding $\mu_h$ of a low-rank MDP by $\lVert \int_{\mathcal{S}} g(x')\, d\mu_h(x') \rVert_2 \le \sqrt d$ for every $g : \mathcal{S} \to [0,1]$ (Definition 1), and their footnote points to the proof of Jin et al.'s Lemma B.1 for this form. Some results about linear MDPs are stated under this integrated normalization, for example part 2 of [Action values are linear in a linear MDP](action-values-are-linear-in-a-linear-mdp.md).
 
 Later work gives exponential lower bounds when only the optimal action values are linearly realizable, for example the [planning lower bound under linear realizability of the optimal action values](planning-lower-bound-under-q-star-realizability.md).
-
-## Depends on
-
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-None.
 
 ## Expansion
 
