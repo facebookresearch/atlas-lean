@@ -1315,4 +1315,43 @@ private theorem noAdherence_attracting {β γ μ δ p ξ c S₀ I₀ : ℝ}
     linarith
   exact dist_lt_of_sq_sum_lt hε (lt_of_mul_lt_mul_left hsum hc₃.le)
 
+/-! ### Algebra of the endemic equilibria without vaccination -/
+
+-- For `β, γ, μ, ξ, c > 0`, `δ ≥ 0` and `0 < p < 1`, write `K = (1 - p) (γ + μ) ξ / c`,
+-- `m = μ + δ`, `g = γ + μ + δ` and `S₀ = (γ + μ) / β`. Then `xₘ = Φ / ((1 - p) K m)`, and the
+-- payoff difference `(1 - p) ξ β I₀ - c` at `(S₀, I₀, 0)`, `I₀ = m (1 - S₀) / g`, is `c Φ / (g S₀)`,
+-- with `Φ = K m (1 - S₀) - g S₀`.
+private theorem partialX_eq_and_payoff {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
+    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
+    let K := (1 - p) * (γ + μ) * ξ / c
+    let S₀ := (γ + μ) / β
+    let Φ := K * (μ + δ) * (1 - S₀) - (γ + μ + δ) * S₀
+    1 / (1 - p) * (1 - (γ + μ) / (β * ((1 - p) * (γ + μ) * ξ / c *
+        ((μ + δ) / ((1 - p) * (γ + μ) * (μ + δ) * ξ / c + γ + μ + δ))))) =
+      Φ / ((1 - p) * K * (μ + δ)) ∧
+    (1 - p) * ξ * β * ((μ + δ) / (μ + δ + γ) * (1 - 1 / (β / (γ + μ)))) - c =
+      c * Φ / ((γ + μ + δ) * S₀) ∧
+    1 - 1 / (1 - p) * (1 - (γ + μ) / (β * ((1 - p) * (γ + μ) * ξ / c *
+        ((μ + δ) / ((1 - p) * (γ + μ) * (μ + δ) * ξ / c + γ + μ + δ))))) =
+      ((γ + μ + δ) * S₀ - K * (μ + δ) * (p - S₀)) / ((1 - p) * K * (μ + δ)) ∧
+    (1 - p) * ξ * p * β * ((μ + δ) / (μ + δ + γ) * (1 - 1 / (p * (β / (γ + μ))))) - c =
+      -(c * ((γ + μ + δ) * S₀ - K * (μ + δ) * (p - S₀)) / ((γ + μ + δ) * S₀)) := by
+  intro K S₀ Φ
+  have hq : 0 < 1 - p := by linarith
+  have hm : 0 < μ + δ := by linarith
+  have hg : 0 < γ + μ + δ := by linarith
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp only [K, Φ, S₀]
+    field_simp
+    ring
+  · simp only [K, Φ, S₀]
+    field_simp
+    ring
+  · simp only [K, S₀]
+    field_simp
+    ring
+  · simp only [K, S₀]
+    field_simp
+    ring
+
 end Domains.Biology.Epidemiology.NPIAdherence
