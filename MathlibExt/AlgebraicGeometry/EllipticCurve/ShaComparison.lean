@@ -22,11 +22,12 @@ the classes in `H¹(G_K, W(AlgebraicClosure K))` that vanish in
 `G_{f v} = Field.absoluteGaloisGroup (f v)` acts through
 `Field.absoluteGaloisGroup.map (algebraMap K (f v))`. The group of this file asks instead for the
 classes to vanish after extending coefficients to the local algebraic closures, in
-`H¹(G_{f v}, W(AlgebraicClosure (f v)))`. For an elliptic curve `W`, when `K` and every `f v` are
-perfect, for example a number field and its completions, these algebraic closures are separable
-closures and the group is the classical Tate-Shafarevich group `Ш(K, W)`. Over imperfect fields,
-such as a global function field and its completions, the classical group is built with separable
-closures instead, and the two constructions can differ.
+`H¹(G_{f v}, W(AlgebraicClosure (f v)))`. For an elliptic curve over a number field `K`, taking
+`f` to be the completions at all finite and infinite places gives the classical Tate-Shafarevich
+group `Ш(K, W)`. When `K` and every `f v` are perfect, these algebraic closures are separable
+closures, so the coefficient modules are the separable points. Over imperfect fields, such as a
+global function field and its completions, the classical group is built with separable closures
+instead, and the two constructions can differ.
 
 For a field extension `L` of `K`, this file defines
 
@@ -143,10 +144,10 @@ for `G_K = Field.absoluteGaloisGroup K`, whose image in `H¹(G_{f v}, W(Algebrai
 vanishes for every `v`, the map being induced by
 `Field.absoluteGaloisGroup.map (algebraMap K (f v))` and by the comparison of points
 `W.galoisPointsLocalMap (f v)`. It is the Tate-Shafarevich group
-`ContinuousCohomology.tateShafarevichAlong` along these maps. For an elliptic curve `W`, when `K`
-and every `f v` are perfect, for example a number field and its completions, it is the classical
-Tate-Shafarevich group `Ш(K, W)`: the algebraic closure of a perfect field is a separable closure,
-so the coefficient modules are the classical ones. -/
+`ContinuousCohomology.tateShafarevichAlong` along these maps. For an elliptic curve over a number
+field `K`, taking `f` to be the completions at all finite and infinite places gives the classical
+Tate-Shafarevich group `Ш(K, W)`. When `K` and every `f v` are perfect, the algebraic closures
+are separable closures, so the coefficient modules are the separable points. -/
 noncomputable def tateShafarevich : AddSubgroup (continuousCohomology 1 W.galoisPoints) :=
   ContinuousCohomology.tateShafarevichAlong
     (fun v => Field.absoluteGaloisGroup.map (algebraMap K (f v)))
