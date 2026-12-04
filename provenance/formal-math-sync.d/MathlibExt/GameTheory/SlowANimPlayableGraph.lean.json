@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GameTheory/SlowANimPlayableGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "96a671c06eec35202be63dd0886281fd84945f1b3f9536d96762c2896c1ad24d", "rationale": "Move the playable game graph correspondence from WantedExt/Combinatorics/SlowANimWanted.lean with its proof, preserving the declaration name, statement and docstring. Also: Reuse the public reduction outcome equivalence and adjusted move introduction rule."}
+    {"path": "MathlibExt/GameTheory/SlowANimPlayableGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "739a43734476419a30fa8450084cebfb2e395174ce4b3d9130297e9acdca6fa6", "rationale": "Move the playable game graph correspondence from WantedExt/Combinatorics/SlowANimWanted.lean with its proof, preserving the declaration name, statement and docstring. Also: Reuse the public reduction outcome equivalence and adjusted move introduction rule. Also: Make the reduction-is-reduced lemma public as `slowANimReduced_slowANimReduction`, and add the public lemmas `slowANimReduction_eq_self_of_reduced` and `slowANimReducedGraphMove_wellFounded` for reuse."}
   ]
 }
