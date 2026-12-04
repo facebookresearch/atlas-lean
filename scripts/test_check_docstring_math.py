@@ -207,6 +207,13 @@ class Docstrings(Repository):
             self.assertEqual(self.check(self.base, "no-such-revision")[0], 2)
         self.assertIn("error:", errors.getvalue())
 
+    def test_a_taxonomy_without_placements_is_an_error(self) -> None:
+        head = self.commit({"scripts/taxonomy.json": json.dumps({"schema": wiki.TAXONOMY_SCHEMA, "subjects": {}}),
+                            MODULE: lean("**First rule.** For all $a$, $a = a$.")})
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(self.check(self.base, head)[0], 2)
+        self.assertIn("is no taxonomy with subjects and placements", errors.getvalue())
+
 
 # #18066 added these modules; #18382 fixed two of their docstrings, whose list items had continuation lines starting
 # with `+` or `-`.
@@ -313,18 +320,76 @@ class AgainstMake(unittest.TestCase):
         self.assertNotIn("no place yet", checked.stdout)
         self.assertIn("1 docstring added or changed in 2 Lean files", checked.stdout)
 
-    def test_an_older_module_in_a_folder_with_no_subject_gets_no_pages(self) -> None:
-        self.case.write(f"{self.MODULE}.lean",
-                        "namespace Ext\n\n/-- Old. -/\ntheorem old_rule : True := trivial\n\nend Ext\n")
-        self.case.base = self.case.commit("An older module with no subject")
-        head = self.case.merge(42, lambda: self.case.add_text(
+    def check(self, base: str, head: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "scripts/check_docstring_math.py", "--base", base, "--head", head],
+                              cwd=self.case.root, capture_output=True, text=True)
+
+    def after_a_batch(self, first, body: str) -> tuple[subprocess.CompletedProcess, subprocess.CompletedProcess]:
+        """A batch lands, pull request 102 makes the change *first* with the description *body*, and the next one adds
+        #18066's pattern to the module: the check of that branch against where it leaves main, and make, with no base,
+        once it merges."""
+        self.case.merge(100, self.case.cosets)
+        made = self.case.tool("make", "--base", self.case.base)
+        self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+        self.case.land(101, "previous-batch")
+        fork = self.case.merge(102, first, body)
+        self.case.merge(103, lambda: self.case.add_text(
             f"{self.MODULE}.lean", f"/-- {BROKEN} -/\ntheorem new_rule : True := trivial"))
-        checked, made = self.run_both(head)
+        return self.check(fork, self.case.git("rev-parse", "topic-103")), self.case.tool("make")
+
+    def test_a_module_an_earlier_pull_request_added_since_the_last_batch_is_checked(self) -> None:
+        # Placed by the earlier pull request's `Place:` line, which the check cannot read: checked as placed.
+        def add() -> None:
+            self.case.write(f"{self.MODULE}.lean",
+                            "namespace Ext\n\n/-- First. -/\ntheorem first_rule : True := trivial\n\nend Ext\n")
+
+        checked, made = self.after_a_batch(add, f"Graph: new\nPlace: {self.MODULE} -> Algebra/rings | A fresh topic\n")
+        self.assertEqual(made.returncode, 1, made.stdout + made.stderr)
+        self.assertIn("2 math delimiters on them do not pair", made.stderr)
+        self.assertIn("the docstring of `Ext.new_rule`", made.stderr)
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        self.assertEqual(checked.stdout.count("Ext.new_rule: a math delimiter that does not pair"), 2, checked.stdout)
+        self.assertIn(f"note: {self.MODULE} has no place yet", checked.stdout)
+        self.assertIn("1 docstring added or changed in 1 Lean file", checked.stdout)
+
+    def test_a_module_placed_by_an_earlier_pull_request_since_the_last_batch_is_checked(self) -> None:
+        # No `Place:` line: the earlier pull request moved a placed declaration into the module.
+        def move() -> None:
+            self.case.write(f"{self.MODULE}.lean", (self.case.root / "MathlibExt/Algebra/Groups.lean").read_text())
+            (self.case.root / "MathlibExt/Algebra/Groups.lean").unlink()
+
+        checked, made = self.after_a_batch(move, "Graph: new\n")
+        self.assertEqual(made.returncode, 1, made.stdout + made.stderr)
+        self.assertIn("`Algebra/groups/group-basics/new-rule.md`, the docstring of `Ext.new_rule`", made.stderr)
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        self.assertEqual(checked.stdout.count("Ext.new_rule: a math delimiter that does not pair"), 2, checked.stdout)
+        self.assertNotIn("no place yet", checked.stdout)
+
+    def test_a_module_older_than_the_last_batch_in_a_folder_with_no_subject_gets_no_pages(self) -> None:
+        def add() -> None:
+            self.case.write(f"{self.MODULE}.lean",
+                            "namespace Ext\n\n/-- Old. -/\ntheorem old_rule : True := trivial\n\nend Ext\n")
+
+        self.case.merge(99, add)
+        self.case.base = self.case.git("rev-parse", "HEAD")
+        checked, made = self.after_a_batch(lambda: self.case.add("MathlibExt/Algebra/Groups.lean", "conj"),
+                                           "Graph: new\n")
         self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
         self.assertNotIn("new-rule.md", made.stdout)
         self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
         self.assertIn(f"note: {self.MODULE} gets no pages", checked.stdout)
         self.assertIn("0 docstrings added or changed in 1 Lean file", checked.stdout)
+
+    def test_with_no_batch_yet_a_module_in_a_folder_with_no_subject_is_checked_as_placed(self) -> None:
+        # With no batch to say how old a module is, the check takes it as one the next batch may place.
+        self.case.write(f"{self.MODULE}.lean",
+                        "namespace Ext\n\n/-- Old. -/\ntheorem old_rule : True := trivial\n\nend Ext\n")
+        self.case.base = self.case.commit("An older module with no subject")
+        head = self.case.merge(42, lambda: self.case.add_text(
+            f"{self.MODULE}.lean", f"/-- {BROKEN} -/\ntheorem new_rule : True := trivial"))
+        checked = self.check(self.case.base, head)
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        self.assertIn(f"note: {self.MODULE} has no place yet", checked.stdout)
 
 
 if __name__ == "__main__":

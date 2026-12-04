@@ -15,19 +15,22 @@ check shows around it: a math delimiter that does not pair, which fails the site
 that opens or closes on a space, which the site shows as typed. It exits 1 when it finds a delimiter that does not pair,
 0 otherwise, and 2 when it cannot run.
 
-A docstring counts as the scoped sync counts it (sync_wiki.scoped_plan): the docstring of a declaration that gets a
-page from it (public, documented, in the Lean index, see generate_wiki.load_library), which --head does not deprecate,
-and which the base did not have, deprecated, or documented otherwise (sync_wiki.docstring_digest: its statement and its
+A docstring counts as the scoped sync counts it (sync_wiki.scoped_plan): the docstring of a declaration that gets a page
+from it (public, documented, in the Lean index, see generate_wiki.load_library), which --head does not deprecate, and
+which the base did not have, deprecated, or documented otherwise (sync_wiki.docstring_digest: its statement and its
 sources). A declaration that has a page already counts too: the batch leaves that page as it is and lists it for an
-editor to compare with the new docstring. Its module must get pages, as the batch places it: the taxonomy is --head's
-with the batch's placement plan applied (graph_batch.placement_plan), which places a module new since the base where
-the declarations it took were placed. A new module in a folder with no subject that only a `Place:` line in its pull
-request's description would place, which the check cannot read, is checked as placed, as CONTRIBUTING.md asks for such
-a line; its page's text does not depend on where it is placed, and the output names the module. An older module in such
-a folder gets no pages from a batch, and the output says that its docstrings are not checked. Both sides are read from
-Git with this checkout's tools, as the sync reads them, each with the Lean index of its whole tree, so that a name two
-modules declare counts as the index counts it; docstrings are read only from the Lean files that differ, and from those
-that declare a name the index of --head has and the base's has not.
+editor to compare with the new docstring. Its module must get pages, as the next batch places it: the taxonomy is
+--head's with the batch's placement plan applied (graph_batch.placement_plan), for the batch that starts where the last
+batch merged into --head ended (graph_batch.last_batch), however long before the branch's merge base: it places a module
+new since then where the declarations it took were placed. A new module in a folder with no subject that only a `Place:`
+line would place, in its pull request's description or in that of an earlier one since the last batch, which the check
+cannot read, is checked as placed, as CONTRIBUTING.md asks for such a line; its page's text does not depend on where it
+is placed, and the output names the module. A module there that is older than the last batch gets no pages from a batch,
+and the output says that its docstrings are not checked; with no batch merged yet, every module the changes touch in
+such a folder is checked as placed. Both sides are read from Git with this checkout's tools, as the sync reads them,
+each with the Lean index of its whole tree, so that a name two modules declare counts as the index counts it; docstrings
+are read only from the Lean files that differ, and from those that declare a name the index of --head has and the base's
+has not.
 
 It checks declaration pages only. A module docstring, the first `/-!` block, reaches a page only as its `# ` heading,
 and only when that heading holds no math (generate_wiki.page_title). Folder pages are out of scope: the titles their
@@ -67,7 +70,7 @@ class Docstrings(NamedTuple):
     targets: list
     files: int
     # The new modules in a folder with no subject that only a `Place:` line would place, checked as placed, and the
-    # older modules in such a folder that the changes touch, which get no pages.
+    # modules there older than the last batch that the changes touch, which get no pages.
     unplaced: list[str]
     pageless: list[str]
 
@@ -79,18 +82,24 @@ def lean_files(base: str, head: str) -> list[str]:
     return sorted({path for raw in found.split(b"\0") if raw and sync.lean_source(path := os.fsdecode(raw))})
 
 
-def placed_taxonomy(base: str, head: str, indexes: tuple) -> tuple[dict, list[str], list[str]]:
-    """The taxonomy the batch's sync reads for the changes from *base* to *head*: --head's, with the placement plan the
-    batch makes applied, for no pull request description (graph_batch.placement_plan, edit_placements), and with each
-    new module the plan leaves in a folder with no subject placed in a field, as a `Place:` line with no topic places
-    it; those modules; and the older modules in such a folder that the changes touch (PlacementPlan.subjectless).
-    *indexes* are the Lean indexes of *base* and *head*."""
+def placed_taxonomy(start: str | None, base: str, head: str, indexes: tuple) -> tuple[dict, list[str], list[str]]:
+    """The taxonomy the sync of the next batch reads, which starts at *start*, where the last batch ended (None when no
+    batch has merged), and takes *head*: --head's, with the placement plan the batch makes applied, for no pull request
+    description (graph_batch.placement_plan, edit_placements), and with each new module the plan leaves in a folder with
+    no subject placed in a field, as a `Place:` line with no topic places it; those modules; and the older modules in
+    such a folder that the changes from *start* touch (PlacementPlan.subjectless), which get no pages. With no *start*,
+    the plan runs from *base* and those older modules are placed too. *indexes* are the Lean indexes of *start* (else
+    *base*) and *head*."""
     text = batch.blob(head, batch.TAXONOMY_PATH)
-    if text is None:
-        raise SystemExit(f"{head[:12]} has no {batch.TAXONOMY_PATH}")
-    plan = batch.placement_plan(base, head, {}, indexes)
+    data = json.loads(text) if text is not None else None
+    if not (isinstance(data, dict) and isinstance(data.get("subjects"), dict)
+            and isinstance(data.get("placements"), dict)):
+        raise SystemExit(f"{head[:12]}:{batch.TAXONOMY_PATH} is no taxonomy with subjects and placements")
+    plan = batch.placement_plan(start or base, head, {}, indexes)
     taxonomy = json.loads(batch.edit_placements(text.decode("utf-8"), *plan.edits()))
     unplaced = sorted(module for module, subject in plan.unplaced if subject is None)
+    if start is None:
+        unplaced, plan.subjectless = sorted(unplaced + plan.subjectless), []
     # Any field does: a page's text depends on its module's place only for the title of a module's one article, which
     # a placement with no topic takes from the module (default_title), and a `Place:` line's topic holds no math the
     # site's check would find (parse_place).
@@ -132,7 +141,11 @@ def changed_docstrings(base: str, head: str) -> Docstrings:
             sync.extract_tree(commit, tree, sync.lean_source)
         old_index = index_project(old_tree, exclude_roots=sync.EXCLUDED)
         new_index = index_project(new_tree, exclude_roots=sync.EXCLUDED)
-        taxonomy, unplaced, pageless = placed_taxonomy(base, head, (old_index, new_index))
+        # The next batch places what is new since the last batch ended, which may be well before the merge base.
+        last = batch.last_batch(head)
+        start = last[2] if last else None
+        start_index = old_index if start in (None, base) else batch.lean_index(start)
+        taxonomy, unplaced, pageless = placed_taxonomy(start, base, head, (start_index, new_index))
         # A name the base's index lacks is new wherever it is declared, as when a branch removes one of two modules
         # that declare it.
         added = {declaration.path.as_posix() for name, declaration in new_index.declarations.items()
@@ -146,7 +159,9 @@ def changed_docstrings(base: str, head: str) -> Docstrings:
                     or sync.docstring_digest(old[key]) != sync.docstring_digest(target))]
     changed.sort(key=lambda target: (sync.module_file(target), target.line))
     modules = {"/".join(target.module) for target in changed}
-    return Docstrings(changed, len(paths), [module for module in unplaced if module in modules], pageless)
+    touched = {batch.library_module(path) for path in paths}
+    return Docstrings(changed, len(paths), [module for module in unplaced if module in modules],
+                      [module for module in pageless if module in touched])
 
 
 def findings(target) -> tuple[list[str], list[str]]:
@@ -183,11 +198,11 @@ def main(argv: list[str] | None = None) -> int:
         doubtful += bool(spaced)
     for module in found.unplaced:
         print(f"note: {module} has no place yet: its folder has no subject, so the batch gives its declarations pages "
-              "only if a `Place:` line in the pull request's description places it, as CONTRIBUTING.md asks; its "
-              "docstrings are checked as if one does")
+              "only if a `Place:` line places it, in this pull request's description or an earlier one's since the "
+              "last batch, as CONTRIBUTING.md asks; its docstrings are checked as if one does")
     for module in found.pageless:
         print(f"note: {module} gets no pages: its folder has no subject, and the batch places no module older than "
-              "its base; its docstrings are not checked")
+              "the last batch; its docstrings are not checked")
     many = len(found.targets) != 1
     print(f"{len(found.targets)} docstring{'s' * many} added or changed in {found.files} Lean "
           f"file{'s' * (found.files != 1)} since {base[:12]}: {refused} with a math delimiter that does not pair, "
