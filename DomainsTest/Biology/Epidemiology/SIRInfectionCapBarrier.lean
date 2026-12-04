@@ -148,6 +148,16 @@ example (S I : ℝ → ℝ) (h : IsTrajectory 1 (1 / 4) (fun _ => 1) S I) (hS0 :
   rw [hth] at this
   simpa [firstIntegral] using this
 
+/-- Along the contact rate `1` with `βmax = 2`, `S + I - (1/4) log S` is again conserved: a
+trajectory depends on the contact rate only, not on `βmax`. -/
+example (S I : ℝ → ℝ) (h : IsTrajectory 2 (1 / 4) (fun _ => 1) S I) (hS0 : 0 < S 0) (t : ℝ)
+    (ht : 0 ≤ t) : S t + I t - 1 / 4 * log (S t) = S 0 + I 0 - 1 / 4 * log (S 0) := by
+  have h' : IsSolution 2 (1 / 4) (fun _ => 2 - 1) S I := h
+  have := h'.firstIntegral_eq_of_const (by norm_num) (by norm_num) hS0 ht
+  have hth : threshold 2 (1 / 4) (2 - 1) = 1 / 4 := by norm_num [threshold]
+  rw [hth] at this
+  simpa [firstIntegral] using this
+
 /-! ### The admissible set -/
 
 theorem isAdmissible_of_isContactRate {b : ℝ → ℝ} (hb : IsContactRate (1 / 2) 1 b) :
