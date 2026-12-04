@@ -40,20 +40,28 @@ variable {I : Type u₁} [Category.{v₁} I]
   {A : Type u₂} [Category.{v₂} A]
   [HasProducts.{max u₁ v₁} A]
 
-/-- The full weak-chain Roos cosimplicial object. -/
+/-- The dual of the canonical simplicial coefficient bar of `M.op`, namely
+`(coefficientBarSimplicial M.op).unop`. Its degree-`n` object is canonically identified
+with `∏ᶜ F : ComposableArrows Iᵒᵖ n, M.obj (F.left.unop)`. -/
 abbrev roosCosimplicial (M : I ⥤ A) : CosimplicialObject A :=
   (coefficientBarSimplicial M.op).unop
 
-/-- The coefficient family on chains displayed as `iₙ → … → i₀` in `I`. -/
+/-- The coefficient family of weak `n`-chains in `Iᵒᵖ` is
+`roosFamily M n F = M.obj (F.left.unop)`. Displaying the opposite chain in `I` as
+`iₙ → ⋯ → i₀`, this is the coefficient at the terminal object `i₀`. -/
 def roosFamily (M : I ⥤ A) (n : ℕ) : ComposableArrows Iᵒᵖ n → A :=
   fun F ↦ M.obj (F.left.unop)
 
-/-- The canonical product coordinates of the degree object. -/
+/-- The canonical product comparison identifies `(roosCosimplicial M).obj ⦋n⦌`
+with `∏ᶜ (roosFamily M n)`, the product of `M.obj (F.left.unop)` over all weak `n`-chains
+`F : ComposableArrows Iᵒᵖ n`; it is `(opProductIsoCoproduct (roosFamily M n)).unop`. -/
 def roosObjIso (M : I ⥤ A) (n : ℕ) :
     (roosCosimplicial M).obj (SimplexCategory.mk n) ≅ ∏ᶜ (roosFamily M n) :=
   (opProductIsoCoproduct (roosFamily M n)).unop
 
-/-- The projection to the terminal coefficient of a weak chain. -/
+/-- The product coordinate indexed by `F : ComposableArrows Iᵒᵖ n`:
+`roosπ M F : (roosCosimplicial M).obj ⦋n⦌ ⟶ M.obj (F.left.unop)`.
+It is the unop of the `F`-summand inclusion for the coefficient bar of `M.op`. -/
 abbrev roosπ (M : I ⥤ A) {n : ℕ} (F : ComposableArrows Iᵒᵖ n) :
     (roosCosimplicial M).obj (SimplexCategory.mk n) ⟶ M.obj (F.left.unop) :=
   (coefficientBarι M.op F).unop
@@ -84,12 +92,16 @@ theorem roos_hom_ext (M : I ⥤ A) {n : ℕ} {Z : A}
   rw [Category.assoc, roosObjIso_hom_π, Category.assoc, roosObjIso_hom_π]
   exact h F
 
-/-- A coefficient transformation induces an cosimplicial map. -/
+/-- The cosimplicial map induced by `α : M ⟶ N`. Its degree-`n` component is
+characterized by `(roosMap α).app ⦋n⦌ ≫ roosπ N F = roosπ M F ≫ α.app (F.left.unop)`
+for every weak `n`-chain `F`. -/
 def roosMap {M N : I ⥤ A} (α : M ⟶ N) :
     roosCosimplicial M ⟶ roosCosimplicial N :=
   NatTrans.unop (coefficientBarSimplicialMap (NatTrans.op α))
 
-/-- The full Roos construction is covariant in its coefficient diagram. -/
+/-- The functor sending a coefficient diagram `M` to `roosCosimplicial M`
+and a transformation `α : M ⟶ N` to the cosimplicial map `roosMap α`, whose projection
+at `F` is the source projection followed by `α.app (F.left.unop)`. -/
 abbrev roosCosimplicialFunctor : (I ⥤ A) ⥤ CosimplicialObject A where
   obj := roosCosimplicial
   map := roosMap
@@ -121,7 +133,9 @@ theorem roosCosimplicialFunctor_obj (M : I ⥤ A) :
 theorem roosCosimplicialFunctor_map {M N : I ⥤ A} (α : M ⟶ N) :
     (roosCosimplicialFunctor (I := I) (A := A)).map α = roosMap α := rfl
 
-/-- Coefficient maps act by the component on each weak-chain factor. -/
+/-- For every `F : ComposableArrows Iᵒᵖ n`, the map induced by `α : M ⟶ N`
+acts on the projected coefficient by `α.app (F.left.unop)` after the source projection:
+`(roosMap α).app ⦋n⦌ ≫ roosπ N F = roosπ M F ≫ α.app (F.left.unop)`. -/
 @[reassoc (attr := simp)]
 theorem roosMap_app_π {M N : I ⥤ A} (α : M ⟶ N) {n : ℕ}
     (F : ComposableArrows Iᵒᵖ n) :
@@ -132,18 +146,24 @@ theorem roosMap_app_π {M N : I ⥤ A} (α : M ⟶ N) {n : ℕ}
     (coefficientBarι M.op F).unop ≫ α.app (F.left.unop)
   exact congrArg Quiver.Hom.unop (coefficientBarι_map (NatTrans.op α) F)
 
-/-- A coface deletes a vertex, applying the endpoint coefficient map. -/
+/-- For `i : Fin (n + 2)` and an `(n + 1)`-chain `F` in `Iᵒᵖ`, the `F`-projection
+of the `i`-th coface is the projection to the chain with vertex `i` deleted, followed by
+`M.map ((faceLeftHom i F).unop)`:
+`(roosCosimplicial M).map (SimplexCategory.δ i) ≫ roosπ M F =
+roosπ M ((nerve Iᵒᵖ).δ i F) ≫ M.map ((faceLeftHom i F).unop)`. -/
 @[reassoc]
 theorem roos_coface_π (M : I ⥤ A) {n : ℕ} (i : Fin (n + 2))
     (F : ComposableArrows Iᵒᵖ (n + 1)) :
     (roosCosimplicial M).map (SimplexCategory.δ i) ≫ roosπ M F =
       roosπ M ((nerve Iᵒᵖ).δ i F) ≫ M.map ((faceLeftHom i F).unop) := by
-  change ((coefficientBarSimplicial M.op).map (SimplexCategory.δ i).op).unop ≫
+  change ((coefficientBarSimplicial M.op).δ i).unop ≫
       (coefficientBarι M.op F).unop = _
-  rw [coefficientBarSimplicial_map_δ]
+  rw [coefficientBarSimplicial_δ]
   exact congrArg Quiver.Hom.unop (coefficientBarι_face M.op i F)
 
-/-- The zeroth coface uses the arrow from the old second object to its terminal object. -/
+/-- For an `(n + 1)`-chain `F` in `Iᵒᵖ`, the zeroth coface projects to `δ₀ F`
+and then applies `M.map ((F.map' 0 1).unop)`, the arrow from the old second object
+`F.obj' 1` unopped to the old terminal coefficient `F.left.unop`. -/
 @[reassoc]
 theorem roos_coface_zero_π (M : I ⥤ A) {n : ℕ}
     (F : ComposableArrows Iᵒᵖ (n + 1)) :
@@ -152,15 +172,19 @@ theorem roos_coface_zero_π (M : I ⥤ A) {n : ℕ}
   rw [roos_coface_π, faceLeftHom_zero]
   rfl
 
-/-- A codegeneracy projects to the weak chain with the chosen identity inserted. -/
+/-- For `i : Fin (n + 1)` and an `n`-chain `F` in `Iᵒᵖ`, the `F`-projection
+of the `i`-th codegeneracy is the projection to `σᵢ F`, followed by the unopped
+endpoint action:
+`(roosCosimplicial M).map (SimplexCategory.σ i) ≫ roosπ M F =
+roosπ M ((nerve Iᵒᵖ).σ i F) ≫ M.map ((degeneracyLeftHom i F).unop)`. -/
 @[reassoc]
 theorem roos_codegeneracy_π (M : I ⥤ A) {n : ℕ} (i : Fin (n + 1))
     (F : ComposableArrows Iᵒᵖ n) :
     (roosCosimplicial M).map (SimplexCategory.σ i) ≫ roosπ M F =
       roosπ M ((nerve Iᵒᵖ).σ i F) ≫ M.map ((degeneracyLeftHom i F).unop) := by
-  change ((coefficientBarSimplicial M.op).map (SimplexCategory.σ i).op).unop ≫
+  change ((coefficientBarSimplicial M.op).σ i).unop ≫
       (coefficientBarι M.op F).unop = _
-  rw [coefficientBarSimplicial_map_σ]
+  rw [coefficientBarSimplicial_σ]
   exact congrArg Quiver.Hom.unop (coefficientBarι_degeneracy M.op i F)
 
 end CategoryTheory.CategoryCohomology

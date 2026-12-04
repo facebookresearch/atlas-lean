@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
+public import MathlibExt.Algebra.Ring.NegOnePow
 public import Mathlib.CategoryTheory.Preadditive.Basic
 public import Mathlib.Tactic.NormNum
 public meta import Lean.Elab.Tactic.Omega
@@ -50,13 +51,36 @@ def acyclicResolutionNormalizationSign : ℕ → ℤ
   | 0 => 1
   | n + 1 => normalizationCrossSign n * acyclicResolutionNormalizationSign n
 
+/-- The natural-degree resolution scalar is the value of the canonical integer triangular unit.
+The degree is unchanged; there is no indexing shift. -/
+theorem acyclicResolutionNormalizationSign_eq_triangularSign (n : ℕ) :
+    acyclicResolutionNormalizationSign n = (Int.triangularSign (n : ℤ) : ℤ) := by
+  induction n with
+  | zero => simp only [acyclicResolutionNormalizationSign, Nat.cast_zero,
+      Int.triangularSign_zero, Units.val_one]
+  | succ n ih =>
+      have hUnit : Int.triangularSign ((n + 1 : ℕ) : ℤ) =
+          Int.triangularSign (n : ℤ) * (((n + 1 : ℕ) : ℤ).negOnePow) := by
+        simpa only [Nat.cast_add, Nat.cast_one] using Int.triangularSign_succ (n : ℤ)
+      calc
+        acyclicResolutionNormalizationSign (n + 1) =
+            (-1 : ℤ) ^ (n + 1) * (Int.triangularSign (n : ℤ) : ℤ) := by
+          rw [acyclicResolutionNormalizationSign, normalizationCrossSign, ih]
+        _ = (Int.triangularSign (n : ℤ) : ℤ) * ((((n + 1 : ℕ) : ℤ).negOnePow) : ℤ) := by
+          rw [Int.coe_negOnePow_natCast]
+          exact Int.mul_comm _ _
+        _ = (Int.triangularSign ((n + 1 : ℕ) : ℤ) : ℤ) := by
+          rw [hUnit, Units.val_mul]
+
 /-- The triangular normalization scalar in degree zero is `σ₀=1`. -/
-theorem acyclicResolutionNormalizationSign_zero : acyclicResolutionNormalizationSign 0 = 1 := rfl
+theorem acyclicResolutionNormalizationSign_zero : acyclicResolutionNormalizationSign 0 = 1 := by
+  simp only [acyclicResolutionNormalizationSign_eq_triangularSign, Nat.cast_zero,
+    Int.triangularSign_zero, Units.val_one]
 
 /-- The triangular normalization scalar in degree one is `σ₁=-1`. -/
 theorem acyclicResolutionNormalizationSign_one : acyclicResolutionNormalizationSign 1 = -1 := by
-  simp only [acyclicResolutionNormalizationSign, normalizationCrossSign, zero_add, pow_one, mul_one]
-
+  simp only [acyclicResolutionNormalizationSign_eq_triangularSign, Nat.cast_one,
+    Int.triangularSign_one, Units.val_neg, Units.val_one]
 
 /-- The normalization exponent is the natural-number sequence
 `a_0=0`, `a_(n+1)=a_n+n+1`, namely the sum of the
@@ -88,26 +112,22 @@ normalization is the triangular sign
 `σ_n = (-1)^(n(n+1)/2)`. -/
 theorem acyclicResolutionNormalizationSign_closed (n : ℕ) :
     acyclicResolutionNormalizationSign n = (-1 : ℤ) ^ (n * (n + 1) / 2) := by
-  have h : acyclicResolutionNormalizationSign n =
-      (-1 : ℤ) ^ acyclicResolutionNormalizationExponent n := by
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-        rw [acyclicResolutionNormalizationSign, normalizationCrossSign, ih,
-          acyclicResolutionNormalizationExponent]
-        rw [show acyclicResolutionNormalizationExponent n + n + 1 =
-          (n + 1) + acyclicResolutionNormalizationExponent n from by omega]
-        simp only [pow_add, mul_assoc]
-  rw [acyclicResolutionNormalizationExponent_eq] at h
-  exact h
+  rw [acyclicResolutionNormalizationSign_eq_triangularSign]
+  have hn : (n : ℤ) * ((n : ℤ) + 1) =
+      2 * (acyclicResolutionNormalizationExponent n : ℤ) := by
+    exact_mod_cast (acyclicResolutionNormalizationExponent_two_mul n).symm
+  unfold Int.triangularSign
+  rw [hn, show 2 * (acyclicResolutionNormalizationExponent n : ℤ) / 2 =
+    (acyclicResolutionNormalizationExponent n : ℤ) from by omega,
+    Int.coe_negOnePow_natCast, acyclicResolutionNormalizationExponent_eq]
 
 /-- For each `n ∈ ℕ`, the integer normalization scalar
 `σ_n=(-1)^(n(n+1)/2)` satisfies `σ_n²=1`; it is its
 own multiplicative inverse. -/
 theorem acyclicResolutionNormalizationSign_mul_self (n : ℕ) :
     acyclicResolutionNormalizationSign n * acyclicResolutionNormalizationSign n = 1 := by
-  rw [acyclicResolutionNormalizationSign_closed, ← mul_pow]
-  norm_num
+  rw [acyclicResolutionNormalizationSign_eq_triangularSign]
+  exact Int.units_coe_mul_self (Int.triangularSign (n : ℤ))
 
 /-- For an object `X` of a preadditive category `C` and `n ∈ ℕ`,
 the normalization sign `σ_n=(-1)^(n(n+1)/2)` defines an

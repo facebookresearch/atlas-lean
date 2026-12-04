@@ -37,7 +37,12 @@ variable {C : Type u₁} [Category.{v₁} C]
   (M : CategoryTheory.Functor C A)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- Left-endpoint coherence for a face preceding a degeneracy. -/
+/-- For `i : Fin (n + 2)`, `j : Fin (n + 1)`, `i ≤ j.castSucc` and an
+`(n + 1)`-chain `F`, duplicating `j.succ` then deleting `i.castSucc`, followed by
+left-object transport along `SSet.δ_comp_σ_of_le_apply hij F`, equals deleting `i` then
+ duplicating `j`:
+`(degeneracyLeftHom j.succ F ≫ faceLeftHom i.castSucc ((nerve C).σ j.succ F)) ≫ eqToHom _ =
+faceLeftHom i F ≫ degeneracyLeftHom j ((nerve C).δ i F)`. -/
 theorem leftHom_face_degeneracy_of_le {n : ℕ}
     (i : Fin (n + 2)) (j : Fin (n + 1)) (hij : i ≤ j.castSucc)
     (F : ComposableArrows C (n + 1)) :
@@ -64,7 +69,10 @@ theorem leftHom_face_degeneracy_of_le {n : ℕ}
     _ = F.map _ := congrArg F.map (Subsingleton.elim _ _)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- Left-endpoint coherence for the first face--degeneracy cancellation. -/
+/-- For `i : Fin (n + 1)` and an `n`-chain `F`, duplicating `i` and then
+ deleting `i.castSucc` gives the identity on `F.left` after left-object transport along
+`SSet.δ_comp_σ_self_apply i F`:
+`(degeneracyLeftHom i F ≫ faceLeftHom i.castSucc ((nerve C).σ i F)) ≫ eqToHom _ = 𝟙 F.left`. -/
 theorem leftHom_face_degeneracy_self {n : ℕ} (i : Fin (n + 1))
     (F : ComposableArrows C n) :
     (degeneracyLeftHom i F ≫
@@ -90,7 +98,10 @@ theorem leftHom_face_degeneracy_self {n : ℕ} (i : Fin (n + 1))
     _ = 𝟙 _ := F.map_id _
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- Left-endpoint coherence for the second face--degeneracy cancellation. -/
+/-- For `i : Fin (n + 1)` and an `n`-chain `F`, duplicating `i` and then
+ deleting `i.succ` gives the identity on `F.left` after left-object transport along
+`SSet.δ_comp_σ_succ_apply i F`:
+`(degeneracyLeftHom i F ≫ faceLeftHom i.succ ((nerve C).σ i F)) ≫ eqToHom _ = 𝟙 F.left`. -/
 theorem leftHom_face_degeneracy_succ {n : ℕ} (i : Fin (n + 1))
     (F : ComposableArrows C n) :
     (degeneracyLeftHom i F ≫
@@ -116,7 +127,12 @@ theorem leftHom_face_degeneracy_succ {n : ℕ} (i : Fin (n + 1))
     _ = 𝟙 _ := F.map_id _
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- Left-endpoint coherence for a degeneracy preceding a later face. -/
+/-- For `i : Fin (n + 2)`, `j : Fin (n + 1)`, `j.castSucc < i` and an
+`(n + 1)`-chain `F`, duplicating `j.castSucc` then deleting `i.succ`, followed by
+left-object transport along `SSet.δ_comp_σ_of_gt_apply hji F`, equals deleting `i` then
+ duplicating `j`:
+`(degeneracyLeftHom j.castSucc F ≫ faceLeftHom i.succ ((nerve C).σ j.castSucc F)) ≫ eqToHom _ =
+faceLeftHom i F ≫ degeneracyLeftHom j ((nerve C).δ i F)`. -/
 theorem leftHom_face_degeneracy_of_gt {n : ℕ}
     (i : Fin (n + 2)) (j : Fin (n + 1)) (hji : j.castSucc < i)
     (F : ComposableArrows C (n + 1)) :
@@ -143,7 +159,12 @@ theorem leftHom_face_degeneracy_of_gt {n : ℕ}
     _ = F.map _ := congrArg F.map (Subsingleton.elim _ _)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- Coefficient coherence for a face preceding a degeneracy. -/
+/-- For `i : Fin (n + 2)`, `j : Fin (n + 1)`, `i ≤ j.castSucc` and an
+`(n + 1)`-chain `F`, the coefficient paths for duplicating `j.succ` then deleting
+`i.castSucc`, transported along `SSet.δ_comp_σ_of_le_apply hij F` on `K ↦ M.obj K.left`,
+equal the paths for deleting `i` then duplicating `j`:
+`(coefficientDegeneracyHom M j.succ F ≫ coefficientFaceHom M i.castSucc ((nerve C).σ j.succ F)) ≫
+eqToHom _ = coefficientFaceHom M i F ≫ coefficientDegeneracyHom M j ((nerve C).δ i F)`. -/
 theorem coefficientHom_face_degeneracy_of_le {n : ℕ}
     (i : Fin (n + 2)) (j : Fin (n + 1)) (hij : i ≤ j.castSucc)
     (F : ComposableArrows C (n + 1)) :
@@ -158,7 +179,11 @@ theorem coefficientHom_face_degeneracy_of_le {n : ℕ}
     Functor.map_comp, eqToHom_map, Category.assoc] using h
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- Coefficient coherence for the first cancellation identity. -/
+/-- For `i : Fin (n + 1)` and an `n`-chain `F`, the coefficient paths for
+ duplicating `i` and deleting `i.castSucc`, followed by the coefficient transport induced
+by `SSet.δ_comp_σ_self_apply i F`, give the identity:
+`(coefficientDegeneracyHom M i F ≫ coefficientFaceHom M i.castSucc ((nerve C).σ i F)) ≫
+eqToHom _ = 𝟙 (M.obj F.left)`. -/
 theorem coefficientHom_face_degeneracy_self {n : ℕ} (i : Fin (n + 1))
     (F : ComposableArrows C n) :
     (coefficientDegeneracyHom M i F ≫
@@ -171,7 +196,11 @@ theorem coefficientHom_face_degeneracy_self {n : ℕ} (i : Fin (n + 1))
     Functor.map_comp, eqToHom_map, Category.assoc, Functor.map_id] using h
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- Coefficient coherence for the second cancellation identity. -/
+/-- For `i : Fin (n + 1)` and an `n`-chain `F`, the coefficient paths for
+ duplicating `i` and deleting `i.succ`, followed by the coefficient transport induced
+by `SSet.δ_comp_σ_succ_apply i F`, give the identity:
+`(coefficientDegeneracyHom M i F ≫ coefficientFaceHom M i.succ ((nerve C).σ i F)) ≫
+eqToHom _ = 𝟙 (M.obj F.left)`. -/
 theorem coefficientHom_face_degeneracy_succ {n : ℕ} (i : Fin (n + 1))
     (F : ComposableArrows C n) :
     (coefficientDegeneracyHom M i F ≫
@@ -184,7 +213,12 @@ theorem coefficientHom_face_degeneracy_succ {n : ℕ} (i : Fin (n + 1))
     Functor.map_comp, eqToHom_map, Category.assoc, Functor.map_id] using h
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- Coefficient coherence for a degeneracy preceding a later face. -/
+/-- For `i : Fin (n + 2)`, `j : Fin (n + 1)`, `j.castSucc < i` and an
+`(n + 1)`-chain `F`, the coefficient paths for duplicating `j.castSucc` then deleting
+`i.succ`, transported along `SSet.δ_comp_σ_of_gt_apply hji F` on `K ↦ M.obj K.left`,
+equal those for deleting `i` then duplicating `j`:
+`(coefficientDegeneracyHom M j.castSucc F ≫ coefficientFaceHom M i.succ ((nerve C).σ j.castSucc F)) ≫
+eqToHom _ = coefficientFaceHom M i F ≫ coefficientDegeneracyHom M j ((nerve C).δ i F)`. -/
 theorem coefficientHom_face_degeneracy_of_gt {n : ℕ}
     (i : Fin (n + 2)) (j : Fin (n + 1)) (hji : j.castSucc < i)
     (F : ComposableArrows C (n + 1)) :
@@ -198,200 +232,43 @@ theorem coefficientHom_face_degeneracy_of_gt {n : ℕ}
   simpa only [coefficientDegeneracyHom, coefficientFaceHom,
     Functor.map_comp, eqToHom_map, Category.assoc] using h
 
-omit [HasCoproducts.{max u₁ v₁} A] in
-private theorem sigmaMap'_comp_eq
-    {I₀ I₁ I₁' I₂ : Type w} [HasCoproducts.{w} A]
-    {X₀ : I₀ → A} {X₁ : I₁ → A} {X₁' : I₁' → A} {X₂ : I₂ → A}
-    (p : I₀ → I₁) (q : I₁ → I₂)
-    (hp : ∀ a, X₀ a ⟶ X₁ (p a)) (hq : ∀ b, X₁ b ⟶ X₂ (q b))
-    (p' : I₀ → I₁') (q' : I₁' → I₂)
-    (hp' : ∀ a, X₀ a ⟶ X₁' (p' a)) (hq' : ∀ b, X₁' b ⟶ X₂ (q' b))
-    (hidx : ∀ a, q (p a) = q' (p' a))
-    (hhom : ∀ a, (hp a ≫ hq (p a)) ≫
-      eqToHom (congrArg X₂ (hidx a)) = hp' a ≫ hq' (p' a)) :
-    Sigma.map' p hp ≫ Sigma.map' q hq =
-      Sigma.map' p' hp' ≫ Sigma.map' q' hq' := by
-  apply Sigma.hom_ext
-  intro a
-  have transport_ι {x y : I₂} (h : x = y) :
-      eqToHom (congrArg X₂ h) ≫ Sigma.ι X₂ y = Sigma.ι X₂ x := by
-    subst y
-    exact Category.id_comp _
-  have hι : eqToHom (congrArg X₂ (hidx a)) ≫
-      Sigma.ι X₂ (q' (p' a)) = Sigma.ι X₂ (q (p a)) :=
-    transport_ι (hidx a)
-  have hL₁ : Sigma.ι X₀ a ≫ Sigma.map' p hp =
-      hp a ≫ Sigma.ι X₁ (p a) := by
-    dsimp [Sigma.map']
-    exact Sigma.ι_comp_desc _ a
-  have hL₂ : Sigma.ι X₁ (p a) ≫ Sigma.map' q hq =
-      hq (p a) ≫ Sigma.ι X₂ (q (p a)) := by
-    dsimp [Sigma.map']
-    exact Sigma.ι_comp_desc _ (p a)
-  have hR₁ : Sigma.ι X₀ a ≫ Sigma.map' p' hp' =
-      hp' a ≫ Sigma.ι X₁' (p' a) := by
-    dsimp [Sigma.map']
-    exact Sigma.ι_comp_desc _ a
-  have hR₂ : Sigma.ι X₁' (p' a) ≫ Sigma.map' q' hq' =
-      hq' (p' a) ≫ Sigma.ι X₂ (q' (p' a)) := by
-    dsimp [Sigma.map']
-    exact Sigma.ι_comp_desc _ (p' a)
-  calc
-    Sigma.ι X₀ a ≫ (Sigma.map' p hp ≫ Sigma.map' q hq) =
-        (Sigma.ι X₀ a ≫ Sigma.map' p hp) ≫ Sigma.map' q hq :=
-      (Category.assoc _ _ _).symm
-    _ = (hp a ≫ Sigma.ι X₁ (p a)) ≫ Sigma.map' q hq := by
-      exact congrArg (fun k ↦ k ≫ Sigma.map' q hq) hL₁
-    _ = hp a ≫ (Sigma.ι X₁ (p a) ≫ Sigma.map' q hq) :=
-      Category.assoc _ _ _
-    _ = hp a ≫ (hq (p a) ≫ Sigma.ι X₂ (q (p a))) := by
-      exact congrArg (fun k ↦ hp a ≫ k) hL₂
-    _ = (hp a ≫ hq (p a)) ≫ Sigma.ι X₂ (q (p a)) :=
-      (Category.assoc _ _ _).symm
-    _ = ((hp a ≫ hq (p a)) ≫
-          eqToHom (congrArg X₂ (hidx a))) ≫
-            Sigma.ι X₂ (q' (p' a)) := by
-      calc
-        _ = (hp a ≫ hq (p a)) ≫
-            (eqToHom (congrArg X₂ (hidx a)) ≫
-              Sigma.ι X₂ (q' (p' a))) := by rw [hι]
-        _ = _ := (Category.assoc _ _ _).symm
-    _ = (hp' a ≫ hq' (p' a)) ≫
-          Sigma.ι X₂ (q' (p' a)) := by
-      exact congrArg (fun k ↦ k ≫ Sigma.ι X₂ (q' (p' a))) (hhom a)
-    _ = hp' a ≫ (hq' (p' a) ≫ Sigma.ι X₂ (q' (p' a))) :=
-      Category.assoc _ _ _
-    _ = hp' a ≫ (Sigma.ι X₁' (p' a) ≫ Sigma.map' q' hq') := by
-      exact congrArg (fun k ↦ hp' a ≫ k) hR₂.symm
-    _ = (hp' a ≫ Sigma.ι X₁' (p' a)) ≫ Sigma.map' q' hq' :=
-      (Category.assoc _ _ _).symm
-    _ = (Sigma.ι X₀ a ≫ Sigma.map' p' hp') ≫ Sigma.map' q' hq' := by
-      exact congrArg (fun k ↦ k ≫ Sigma.map' q' hq') hR₁.symm
-    _ = Sigma.ι X₀ a ≫ (Sigma.map' p' hp' ≫ Sigma.map' q' hq') :=
-      Category.assoc _ _ _
-
-/-- Coefficient bar form of the second simplicial identity. -/
+/-- For `i : Fin (n + 2)`, `j : Fin (n + 1)` with `i ≤ j.castSucc`,
+duplicating `j.succ` then deleting `i.castSucc` equals deleting `i` then duplicating `j`:
+`coefficientBarDegeneracy M j.succ ≫ coefficientBarFace M i.castSucc =
+coefficientBarFace M i ≫ coefficientBarDegeneracy M j`. -/
 theorem coefficientBar_face_degeneracy_of_le {n : ℕ}
     (i : Fin (n + 2)) (j : Fin (n + 1)) (hij : i ≤ j.castSucc) :
     coefficientBarDegeneracy M j.succ ≫ coefficientBarFace M i.castSucc =
       coefficientBarFace M i ≫ coefficientBarDegeneracy M j := by
-  unfold coefficientBarDegeneracy coefficientBarFace
-  exact sigmaMap'_comp_eq
-    (X₀ := coefficientBarFamily M (n + 1))
-    (X₁ := coefficientBarFamily M (n + 2))
-    (X₁' := coefficientBarFamily M n)
-    (X₂ := coefficientBarFamily M (n + 1))
-    (fun F ↦ (nerve C).σ j.succ F)
-    (fun F ↦ (nerve C).δ i.castSucc F)
-    (coefficientDegeneracyHom M j.succ)
-    (coefficientFaceHom M i.castSucc)
-    (fun F ↦ (nerve C).δ i F)
-    (fun F ↦ (nerve C).σ j F)
-    (coefficientFaceHom M i)
-    (coefficientDegeneracyHom M j)
-    (fun F ↦ SSet.δ_comp_σ_of_le_apply (S := nerve C) hij F)
-    (fun F ↦ coefficientHom_face_degeneracy_of_le M i j hij F)
+  simpa only [coefficientBarSimplicial_δ, coefficientBarSimplicial_σ, coefficientBarSimplicial_obj] using
+    (coefficientBarSimplicial M).δ_comp_σ_of_le hij
 
-/-- Coefficient bar form of the fourth simplicial identity. -/
+/-- For `i : Fin (n + 2)`, `j : Fin (n + 1)` with `j.castSucc < i`,
+duplicating `j.castSucc` then deleting `i.succ` equals deleting `i` then duplicating `j`:
+`coefficientBarDegeneracy M j.castSucc ≫ coefficientBarFace M i.succ =
+coefficientBarFace M i ≫ coefficientBarDegeneracy M j`. -/
 theorem coefficientBar_face_degeneracy_of_gt {n : ℕ}
     (i : Fin (n + 2)) (j : Fin (n + 1)) (hji : j.castSucc < i) :
     coefficientBarDegeneracy M j.castSucc ≫ coefficientBarFace M i.succ =
       coefficientBarFace M i ≫ coefficientBarDegeneracy M j := by
-  unfold coefficientBarDegeneracy coefficientBarFace
-  exact sigmaMap'_comp_eq
-    (X₀ := coefficientBarFamily M (n + 1))
-    (X₁ := coefficientBarFamily M (n + 2))
-    (X₁' := coefficientBarFamily M n)
-    (X₂ := coefficientBarFamily M (n + 1))
-    (fun F ↦ (nerve C).σ j.castSucc F)
-    (fun F ↦ (nerve C).δ i.succ F)
-    (coefficientDegeneracyHom M j.castSucc)
-    (coefficientFaceHom M i.succ)
-    (fun F ↦ (nerve C).δ i F)
-    (fun F ↦ (nerve C).σ j F)
-    (coefficientFaceHom M i)
-    (coefficientDegeneracyHom M j)
-    (fun F ↦ SSet.δ_comp_σ_of_gt_apply (S := nerve C) hji F)
-    (fun F ↦ coefficientHom_face_degeneracy_of_gt M i j hji F)
+  simpa only [coefficientBarSimplicial_δ, coefficientBarSimplicial_σ, coefficientBarSimplicial_obj] using
+    (coefficientBarSimplicial M).δ_comp_σ_of_gt hji
 
-omit [HasCoproducts.{max u₁ v₁} A] in
-private theorem sigmaMap'_comp_id
-    {I₀ I₁ : Type w} [HasCoproducts.{w} A]
-    {X₀ : I₀ → A} {X₁ : I₁ → A}
-    (p : I₀ → I₁) (q : I₁ → I₀)
-    (hp : ∀ a, X₀ a ⟶ X₁ (p a)) (hq : ∀ b, X₁ b ⟶ X₀ (q b))
-    (hidx : ∀ a, q (p a) = a)
-    (hhom : ∀ a, (hp a ≫ hq (p a)) ≫
-      eqToHom (congrArg X₀ (hidx a)) = 𝟙 (X₀ a)) :
-    Sigma.map' p hp ≫ Sigma.map' q hq = 𝟙 _ := by
-  apply Sigma.hom_ext
-  intro a
-  have transport_ι {x y : I₀} (h : x = y) :
-      eqToHom (congrArg X₀ h) ≫ Sigma.ι X₀ y = Sigma.ι X₀ x := by
-    subst y
-    exact Category.id_comp _
-  have hι : eqToHom (congrArg X₀ (hidx a)) ≫
-      Sigma.ι X₀ a = Sigma.ι X₀ (q (p a)) :=
-    transport_ι (hidx a)
-  have h₁ : Sigma.ι X₀ a ≫ Sigma.map' p hp =
-      hp a ≫ Sigma.ι X₁ (p a) := by
-    dsimp [Sigma.map']
-    exact Sigma.ι_comp_desc _ a
-  have h₂ : Sigma.ι X₁ (p a) ≫ Sigma.map' q hq =
-      hq (p a) ≫ Sigma.ι X₀ (q (p a)) := by
-    dsimp [Sigma.map']
-    exact Sigma.ι_comp_desc _ (p a)
-  calc
-    Sigma.ι X₀ a ≫ (Sigma.map' p hp ≫ Sigma.map' q hq) =
-        (Sigma.ι X₀ a ≫ Sigma.map' p hp) ≫ Sigma.map' q hq :=
-      (Category.assoc _ _ _).symm
-    _ = (hp a ≫ Sigma.ι X₁ (p a)) ≫ Sigma.map' q hq := by
-      exact congrArg (fun k ↦ k ≫ Sigma.map' q hq) h₁
-    _ = hp a ≫ (Sigma.ι X₁ (p a) ≫ Sigma.map' q hq) :=
-      Category.assoc _ _ _
-    _ = hp a ≫ (hq (p a) ≫ Sigma.ι X₀ (q (p a))) := by
-      exact congrArg (fun k ↦ hp a ≫ k) h₂
-    _ = (hp a ≫ hq (p a)) ≫ Sigma.ι X₀ (q (p a)) :=
-      (Category.assoc _ _ _).symm
-    _ = ((hp a ≫ hq (p a)) ≫
-          eqToHom (congrArg X₀ (hidx a))) ≫ Sigma.ι X₀ a := by
-      calc
-        _ = (hp a ≫ hq (p a)) ≫
-            (eqToHom (congrArg X₀ (hidx a)) ≫ Sigma.ι X₀ a) := by
-          rw [hι]
-        _ = _ := (Category.assoc _ _ _).symm
-    _ = 𝟙 (X₀ a) ≫ Sigma.ι X₀ a := by
-      exact congrArg (fun k ↦ k ≫ Sigma.ι X₀ a) (hhom a)
-    _ = Sigma.ι X₀ a := Category.id_comp _
-    _ = Sigma.ι X₀ a ≫ 𝟙 _ := (Category.comp_id _).symm
-
-/-- The first face--degeneracy cancellation identity for the coefficient bar. -/
+/-- For `i : Fin (n + 1)`, duplicating `i` and then deleting `i.castSucc`
+is the identity in degree `n`:
+`coefficientBarDegeneracy M i ≫ coefficientBarFace M i.castSucc = 𝟙 _`. -/
 theorem coefficientBar_face_degeneracy_self {n : ℕ} (i : Fin (n + 1)) :
     coefficientBarDegeneracy M i ≫ coefficientBarFace M i.castSucc = 𝟙 _ := by
-  unfold coefficientBarDegeneracy coefficientBarFace
-  exact sigmaMap'_comp_id
-    (X₀ := coefficientBarFamily M n)
-    (X₁ := coefficientBarFamily M (n + 1))
-    (fun F ↦ (nerve C).σ i F)
-    (fun F ↦ (nerve C).δ i.castSucc F)
-    (coefficientDegeneracyHom M i)
-    (coefficientFaceHom M i.castSucc)
-    (fun F ↦ SSet.δ_comp_σ_self_apply (S := nerve C) i F)
-    (fun F ↦ coefficientHom_face_degeneracy_self M i F)
+  simpa only [coefficientBarSimplicial_δ, coefficientBarSimplicial_σ, coefficientBarSimplicial_obj] using
+    (coefficientBarSimplicial M).δ_comp_σ_self (i := i)
 
-/-- The second face--degeneracy cancellation identity for the coefficient bar. -/
+/-- For `i : Fin (n + 1)`, duplicating `i` and then deleting `i.succ`
+is the identity in degree `n`:
+`coefficientBarDegeneracy M i ≫ coefficientBarFace M i.succ = 𝟙 _`. -/
 theorem coefficientBar_face_degeneracy_succ {n : ℕ} (i : Fin (n + 1)) :
     coefficientBarDegeneracy M i ≫ coefficientBarFace M i.succ = 𝟙 _ := by
-  unfold coefficientBarDegeneracy coefficientBarFace
-  exact sigmaMap'_comp_id
-    (X₀ := coefficientBarFamily M n)
-    (X₁ := coefficientBarFamily M (n + 1))
-    (fun F ↦ (nerve C).σ i F)
-    (fun F ↦ (nerve C).δ i.succ F)
-    (coefficientDegeneracyHom M i)
-    (coefficientFaceHom M i.succ)
-    (fun F ↦ SSet.δ_comp_σ_succ_apply (S := nerve C) i F)
-    (fun F ↦ coefficientHom_face_degeneracy_succ M i F)
+  simpa only [coefficientBarSimplicial_δ, coefficientBarSimplicial_σ, coefficientBarSimplicial_obj] using
+    (coefficientBarSimplicial M).δ_comp_σ_succ (i := i)
 
 end CategoryTheory.CategoryHomology
 

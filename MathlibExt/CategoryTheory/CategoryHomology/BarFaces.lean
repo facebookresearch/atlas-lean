@@ -37,8 +37,12 @@ variable {C : Type u₁} [Category.{v₁} C]
   (M : CategoryTheory.Functor C A)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- The two composites of canonical left-endpoint arrows associated to a pair of faces agree after
-transporting across the nerve face identity. -/
+/-- For `i,j : Fin (n + 2)` with `i ≤ j` and an `(n + 2)`-chain `F`,
+the left-endpoint arrows for deleting `j.succ` then `i`, followed by transport along
+`SSet.δ_comp_δ_apply hij F`, equal those for deleting `i.castSucc` then `j`:
+`(faceLeftHom j.succ F ≫ faceLeftHom i ((nerve C).δ j.succ F)) ≫ eqToHom _ =
+faceLeftHom i.castSucc F ≫ faceLeftHom j ((nerve C).δ i.castSucc F)`.
+The transport is induced by the equality of the two resulting chains on their left objects. -/
 theorem faceLeftHom_faceLeftHom {n : ℕ} (i j : Fin (n + 2))
     (hij : i ≤ j) (F : ComposableArrows C (n + 2)) :
     (faceLeftHom j.succ F ≫
@@ -68,7 +72,11 @@ theorem faceLeftHom_faceLeftHom {n : ℕ} (i j : Fin (n + 2))
     _ = F.map _ := congrArg F.map (Subsingleton.elim _ _)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- The coefficient morphisms of two faces agree after transport across the nerve face identity. -/
+/-- For `i,j : Fin (n + 2)`, `i ≤ j` and an `(n + 2)`-chain `F`,
+applying `M` to the transported face-face endpoint equality gives
+`(coefficientFaceHom M j.succ F ≫ coefficientFaceHom M i ((nerve C).δ j.succ F)) ≫
+eqToHom _ = coefficientFaceHom M i.castSucc F ≫ coefficientFaceHom M j ((nerve C).δ i.castSucc F)`.
+The transport is the image of `SSet.δ_comp_δ_apply hij F` under `K ↦ M.obj K.left`. -/
 theorem coefficientFaceHom_faceFace {n : ℕ} (i j : Fin (n + 2))
     (hij : i ≤ j) (F : ComposableArrows C (n + 2)) :
     (coefficientFaceHom M j.succ F ≫
@@ -81,92 +89,26 @@ theorem coefficientFaceHom_faceFace {n : ℕ} (i j : Fin (n + 2))
   simpa only [coefficientFaceHom, Functor.map_comp, eqToHom_map,
     Category.assoc] using h
 
-/-- Transporting a coefficient summand inclusion across equality of its index recovers the given
-inclusion. -/
+/-- For equal `n`-chains `h : F = G`, transport along
+`congrArg (coefficientBarFamily M n) h` followed by the `G`-summand inclusion is the
+`F`-summand inclusion: `eqToHom _ ≫ coefficientBarι M G = coefficientBarι M F`. -/
 theorem eqToHom_comp_coefficientBarι {n : ℕ}
     {F G : ComposableArrows C n} (h : F = G) :
     eqToHom (congrArg (coefficientBarFamily M n) h) ≫
         coefficientBarι M G = coefficientBarι M F := by
-  subst G
-  exact Category.id_comp _
+  simpa only [coefficientBarι] using
+    Sigma.eqToHom_comp_ι (coefficientBarFamily M n) h.symm
 
-/-- The coefficient bar face maps satisfy the first simplicial identity. -/
+/-- For `i,j : Fin (n + 2)` with `i ≤ j`, the two face composites
+from degree `n + 2` to degree `n` agree:
+`coefficientBarFace M j.succ ≫ coefficientBarFace M i =
+coefficientBarFace M i.castSucc ≫ coefficientBarFace M j`. -/
 theorem coefficientBarFace_comp_face {n : ℕ} (i j : Fin (n + 2))
     (hij : i ≤ j) :
     coefficientBarFace M j.succ ≫ coefficientBarFace M i =
       coefficientBarFace M i.castSucc ≫ coefficientBarFace M j := by
-  apply coefficientBar_hom_ext M
-  intro F
-  let hChain := SSet.δ_comp_δ_apply (S := nerve C) hij F
-  let Fjs := (nerve C).δ j.succ F
-  let Fic := (nerve C).δ i.castSucc F
-  have hFaceL₁ := coefficientBarι_face M j.succ F
-  have hFaceL₂ := coefficientBarι_face M i Fjs
-  have hFaceR₁ := coefficientBarι_face M i.castSucc F
-  have hFaceR₂ := coefficientBarι_face M j Fic
-  have hCoeff := coefficientFaceHom_faceFace M i j hij F
-  have hTransport :
-      eqToHom (congrArg (fun K : ComposableArrows C n ↦ M.obj K.left)
-        hChain) ≫ coefficientBarι M ((nerve C).δ j ((nerve C).δ i.castSucc F)) =
-      coefficientBarι M ((nerve C).δ i ((nerve C).δ j.succ F)) := by
-    exact eqToHom_comp_coefficientBarι M hChain
-  calc
-    coefficientBarι M F ≫
-          (coefficientBarFace M j.succ ≫ coefficientBarFace M i) =
-        (coefficientBarι M F ≫ coefficientBarFace M j.succ) ≫
-          coefficientBarFace M i := (Category.assoc _ _ _).symm
-    _ = (coefficientFaceHom M j.succ F ≫
-          coefficientBarι M ((nerve C).δ j.succ F)) ≫
-          coefficientBarFace M i := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarFace M i) hFaceL₁
-    _ = coefficientFaceHom M j.succ F ≫
-          (coefficientBarι M ((nerve C).δ j.succ F) ≫
-            coefficientBarFace M i) := Category.assoc _ _ _
-    _ = coefficientFaceHom M j.succ F ≫
-          (coefficientFaceHom M i ((nerve C).δ j.succ F) ≫
-            coefficientBarι M ((nerve C).δ i ((nerve C).δ j.succ F))) := by
-      exact congrArg (fun k ↦ coefficientFaceHom M j.succ F ≫ k) hFaceL₂
-    _ = (coefficientFaceHom M j.succ F ≫
-          coefficientFaceHom M i ((nerve C).δ j.succ F)) ≫
-            coefficientBarι M ((nerve C).δ i ((nerve C).δ j.succ F)) :=
-      (Category.assoc _ _ _).symm
-    _ = ((coefficientFaceHom M j.succ F ≫
-            coefficientFaceHom M i ((nerve C).δ j.succ F)) ≫
-          eqToHom (congrArg
-            (fun K : ComposableArrows C n ↦ M.obj K.left) hChain)) ≫
-            coefficientBarι M ((nerve C).δ j ((nerve C).δ i.castSucc F)) := by
-      calc
-        _ = (coefficientFaceHom M j.succ F ≫
-              coefficientFaceHom M i ((nerve C).δ j.succ F)) ≫
-              (eqToHom (congrArg
-                (fun K : ComposableArrows C n ↦ M.obj K.left) hChain) ≫
-                coefficientBarι M
-                  ((nerve C).δ j ((nerve C).δ i.castSucc F))) := by
-            rw [hTransport]
-        _ = _ := (Category.assoc _ _ _).symm
-    _ = (coefficientFaceHom M i.castSucc F ≫
-          coefficientFaceHom M j ((nerve C).δ i.castSucc F)) ≫
-            coefficientBarι M ((nerve C).δ j ((nerve C).δ i.castSucc F)) := by
-      exact congrArg (fun k ↦ k ≫
-        coefficientBarι M ((nerve C).δ j ((nerve C).δ i.castSucc F))) hCoeff
-    _ = coefficientFaceHom M i.castSucc F ≫
-          (coefficientFaceHom M j ((nerve C).δ i.castSucc F) ≫
-            coefficientBarι M ((nerve C).δ j ((nerve C).δ i.castSucc F))) :=
-      Category.assoc _ _ _
-    _ = coefficientFaceHom M i.castSucc F ≫
-          (coefficientBarι M ((nerve C).δ i.castSucc F) ≫
-            coefficientBarFace M j) := by
-      exact congrArg (fun k ↦ coefficientFaceHom M i.castSucc F ≫ k)
-        hFaceR₂.symm
-    _ = (coefficientFaceHom M i.castSucc F ≫
-          coefficientBarι M ((nerve C).δ i.castSucc F)) ≫
-            coefficientBarFace M j := (Category.assoc _ _ _).symm
-    _ = (coefficientBarι M F ≫ coefficientBarFace M i.castSucc) ≫
-            coefficientBarFace M j := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarFace M j) hFaceR₁.symm
-    _ = coefficientBarι M F ≫
-          (coefficientBarFace M i.castSucc ≫ coefficientBarFace M j) :=
-      Category.assoc _ _ _
+  simpa only [coefficientBarSimplicial_δ, coefficientBarSimplicial_obj] using
+    (coefficientBarSimplicial M).δ_comp_δ hij
 
 end CategoryTheory.CategoryHomology
 
