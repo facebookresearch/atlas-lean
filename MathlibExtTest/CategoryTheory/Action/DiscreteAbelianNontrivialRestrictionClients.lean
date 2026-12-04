@@ -57,10 +57,11 @@ private def φ : G →ₜ* G where
   continuous_toFun := continuous_of_discreteTopology
 
 private def rawNeg : DiscreteAbelianAction.EquivariantAddHom X X :=
-  ⟨-AddMonoidHom.id M, by
-    intro g f
-    funext i
-    rfl⟩
+  { __ := -AddMonoidHom.id M
+    map_smul' := by
+      intro g f
+      funext i
+      rfl }
 private def f : X ⟶ X := DiscreteAbelianAction.ofAddHom rawNeg
 
 private theorem f_bijective : Function.Bijective (DiscreteAbelianAction.homToAdd f) := by
@@ -108,6 +109,23 @@ example : DiscreteAbelianAction.homToAdd
 
 example : DiscreteAbelianAction.homToAdd
     ((DiscreteAbelianAction.resCongr φ φ rfl).hom.app X) v 0 = (3 : ℤ) := by
+  rfl
+
+example : (DiscreteAbelianAction.homEquiv X X f).toAddMonoidHom v 1 = -(5 : ℤ) := by
+  rfl
+
+example : rawNeg.toAddMonoidHom (generator • v) 0 = -(5 : ℤ) := by
+  calc
+    rawNeg.toAddMonoidHom (generator • v) 0 = (generator • rawNeg v) 0 :=
+      congrFun (rawNeg.map_smul' generator v) 0
+    _ = -(5 : ℤ) := rfl
+
+example : DiscreteAbelianAction.homToAdd (DiscreteAbelianAction.ofUnderlyingIso X).hom v =
+    v := by
+  rfl
+
+example : DiscreteAbelianAction.homToAdd (DiscreteAbelianAction.ofUnderlyingIso X).inv v =
+    v := by
   rfl
 
 end DiscreteAbelianNontrivialRestrictionClients

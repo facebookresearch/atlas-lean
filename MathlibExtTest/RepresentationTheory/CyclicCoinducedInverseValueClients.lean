@@ -136,4 +136,16 @@ example : (Rep.cyclicPermutationCoinducedIso 3 χ χ_surjective A).inv.hom F 1 1
   change v 0 = 10
   simp [v]
 
+private def forwardValues (i j : ZMod 3) : ℤ :=
+  (if i = 0 then 10 else if i = 1 then 20 else 30) +
+  (if j = 0 then 100 else if j = 1 then 200 else 300)
+
+example :
+    ((Rep.cyclicPermutationCoinducedIso 3 χ χ_surjective A).hom.hom forwardValues :
+      Rep.coind χ.ker.subtype (Rep.res χ.ker.subtype A)).1
+      (Multiplicative.ofAdd (1 : ZMod 3), 1) 0 = (220 : ℤ) := by
+  rw [Rep.cyclicPermutationCoinducedIso_hom_apply]
+  change forwardValues 1 1 = 220
+  decide
+
 end CyclicCoinducedOrderThreeClients

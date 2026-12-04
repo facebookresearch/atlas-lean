@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Module.TransferInstance
+public import Mathlib.Algebra.Module.Equiv.Basic
 
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.ZModRestrictLowDegree
 public import MathlibExt.RepresentationTheory.Rep.ZModRestrictRes
@@ -239,5 +240,33 @@ example : (groupCohomology.cyclicPermutationShapiroIso 2 χ χ_surjective A 0).h
       (Rep.cyclicPermutationCoinducedIso 2 χ χ_surjective A).hom ≫
       (groupCohomology.coindIso (Rep.res χ.ker.subtype A) 0).hom := by
   rfl
+
+/-- Multiplication by two on the rank-one residue module modulo five has inverse three. -/
+private def twoUnit5 : (ZMod 5)ˣ where
+  val := 2
+  inv := 3
+  val_inv := by decide
+  inv_val := by decide
+
+private abbrev A5Auto := Rep.trivial (ZMod 5) PUnit (ZMod 5)
+
+private def twiceIso5 : A5Auto ≅ A5Auto :=
+  Rep.mkIso (Representation.Equiv.mk
+    (LinearEquiv.smulOfUnit (R := ZMod 5) (M := ZMod 5) twoUnit5)
+    (fun _ => by
+      ext x
+      rfl))
+
+example : Rep.zmodRestrictIntMap twiceIso5.hom (1 : ZMod 5) = (2 : ZMod 5) := by
+  change (2 : ZMod 5) * 1 = 2
+  decide
+
+example : (Rep.zmodRestrictIntIso twiceIso5).hom (1 : ZMod 5) = (2 : ZMod 5) := by
+  change (2 : ZMod 5) * 1 = 2
+  decide
+
+example : (Rep.zmodRestrictIntIso twiceIso5).inv (1 : ZMod 5) = (3 : ZMod 5) := by
+  change (3 : ZMod 5) * 1 = 3
+  decide
 
 end ZModRestrictionNonzeroClients
