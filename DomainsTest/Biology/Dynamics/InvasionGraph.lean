@@ -696,6 +696,113 @@ theorem not_adj_one_empty : ¬ (lv.invasionGraph lvFlow).Adj ⟨{1}, mem_one⟩ 
 theorem not_adj_self (S : lv.subcommunities lvFlow) : ¬ (lv.invasionGraph lvFlow).Adj S S :=
   fun h => h.1 rfl
 
+/-! ### Assumption (A2): the square `[0, 1]²` attracts every orbit -/
+
+/-- The compact set `[0, 1]²` of states. -/
+def square : Set lv.K :=
+  range fun p : unitInterval × unitInterval => pt p.1 p.2 p.1.2.1 p.2.2.1
+
+theorem isCompact_square : IsCompact square :=
+  isCompact_range (Continuous.subtype_mk (continuous_prodMk.2 ⟨continuous_pi fun i => by
+    fin_cases i
+    · exact continuous_subtype_val.comp continuous_fst
+    · exact continuous_subtype_val.comp continuous_snd, continuous_const⟩) _)
+
+
+
+theorem tendsto_exp_neg : Tendsto (fun t : ℝ => exp (-t)) atTop (𝓝 0) :=
+  tendsto_exp_atBot.comp tendsto_neg_atTop_atBot
+
+theorem tendsto_X0 {x₀ : ℝ} (hx : 0 < x₀) : Tendsto (fun t => X0 x₀ t) atTop (𝓝 1) := by
+  have h : Tendsto (fun t => x₀ / (exp (-t) + x₀ * (1 - exp (-t)))) atTop
+      (𝓝 (x₀ / (0 + x₀ * (1 - 0)))) :=
+    tendsto_const_nhds.div (tendsto_exp_neg.add (tendsto_const_nhds.mul
+      (tendsto_const_nhds.sub tendsto_exp_neg))) (by simp [hx.ne'])
+  rw [show x₀ / (0 + x₀ * (1 - 0)) = 1 by simp [hx.ne']] at h
+  refine h.congr fun t => ?_
+  have he : exp t ≠ 0 := (exp_pos t).ne'
+  unfold X0 D
+  rw [exp_neg]
+  field_simp
+
+theorem tendsto_X1 {x₀ x₁ : ℝ} (hx : 0 < x₀) (hy : 0 ≤ x₁) :
+    Tendsto (fun t => X1 x₀ x₁ t) atTop (𝓝 0) := by
+  have h : Tendsto (fun t => x₁ * exp (-t) / ((exp (-t) + x₀ * (1 - exp (-t))) *
+      (exp (-t) + x₀ * (1 - exp (-t)) + x₁ * (1 - exp (-t))))) atTop
+      (𝓝 (x₁ * 0 / ((0 + x₀ * (1 - 0)) * (0 + x₀ * (1 - 0) + x₁ * (1 - 0))))) := by
+    refine (tendsto_const_nhds.mul tendsto_exp_neg).div ?_ (by
+      simp only [sub_zero, mul_one, zero_add]; positivity)
+    exact (tendsto_exp_neg.add (tendsto_const_nhds.mul (tendsto_const_nhds.sub
+      tendsto_exp_neg))).mul ((tendsto_exp_neg.add (tendsto_const_nhds.mul
+      (tendsto_const_nhds.sub tendsto_exp_neg))).add (tendsto_const_nhds.mul
+      (tendsto_const_nhds.sub tendsto_exp_neg)))
+  rw [show x₁ * 0 / ((0 + x₀ * (1 - 0)) * (0 + x₀ * (1 - 0) + x₁ * (1 - 0))) = 0 by simp] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  have he : exp t ≠ 0 := (exp_pos t).ne'
+  have h1 : 1 ≤ exp t := one_le_exp ht
+  have hD : 1 + x₀ * (exp t - 1) ≠ 0 := by nlinarith
+  have hQ : 1 + x₀ * (exp t - 1) + x₁ * (exp t - 1) ≠ 0 := by nlinarith
+  unfold X1 D
+  rw [exp_neg]
+  field_simp
+
+/-- Without species `0`, species `1` grows logistically to `1`. -/
+theorem tendsto_X1_zero {x₁ : ℝ} (hy : 0 < x₁) : Tendsto (fun t => X1 0 x₁ t) atTop (𝓝 1) := by
+  refine (tendsto_X0 hy).congr fun t => ?_
+  simp [X0, X1, D]
+
+theorem tendsto_pt {a b : ℝ≥0 → ℝ} {a₀ b₀ : ℝ} (ha : ∀ t, 0 ≤ a t) (hb : ∀ t, 0 ≤ b t)
+    (ha₀ : 0 ≤ a₀) (hb₀ : 0 ≤ b₀) (hat : Tendsto a atTop (𝓝 a₀))
+    (hbt : Tendsto b atTop (𝓝 b₀)) :
+    Tendsto (fun t => pt (a t) (b t) (ha t) (hb t)) atTop (𝓝 (pt a₀ b₀ ha₀ hb₀)) := by
+  refine tendsto_subtype_rng.2 (Tendsto.prodMk_nhds (tendsto_pi_nhds.2 fun i => ?_)
+    tendsto_const_nhds)
+  fin_cases i
+  · exact hat
+  · exact hbt
+
+/-- Every orbit converges to one of the three equilibria. -/
+theorem exists_tendsto_lvFlow (z : lv.K) :
+    ∃ q ∈ square, Tendsto (fun t : ℝ≥0 => lvFlow t z) atTop (𝓝 q) := by
+  have hcoe : Tendsto (fun t : ℝ≥0 => (t : ℝ)) atTop atTop := NNReal.tendsto_coe_atTop.2 tendsto_id
+  have hx := lv.density_nonneg 0 z
+  have hy := lv.density_nonneg 1 z
+  rcases hx.lt_or_eq with hx | hx
+  · refine ⟨p10, ⟨(⟨1, zero_le_one, le_rfl⟩, ⟨0, le_rfl, zero_le_one⟩), rfl⟩,
+      tendsto_pt (fun t => X0_nonneg (lv.density_nonneg 0 z) t.coe_nonneg)
+        (fun t => X1_nonneg (lv.density_nonneg 0 z) (lv.density_nonneg 1 z) t.coe_nonneg)
+        zero_le_one le_rfl ((tendsto_X0 hx).comp hcoe) ((tendsto_X1 hx hy).comp hcoe)⟩
+  rcases hy.lt_or_eq with hy | hy
+  · refine ⟨p01, ⟨(⟨0, le_rfl, zero_le_one⟩, ⟨1, zero_le_one, le_rfl⟩), rfl⟩,
+      tendsto_pt (fun t => X0_nonneg (lv.density_nonneg 0 z) t.coe_nonneg)
+        (fun t => X1_nonneg (lv.density_nonneg 0 z) (lv.density_nonneg 1 z) t.coe_nonneg)
+        le_rfl zero_le_one ?_ ?_⟩
+    · refine tendsto_const_nhds.congr fun t => ?_
+      simp [← hx, X0]
+    · rw [← hx]
+      exact (tendsto_X1_zero hy).comp hcoe
+  · refine ⟨p00, ⟨(⟨0, le_rfl, zero_le_one⟩, ⟨0, le_rfl, zero_le_one⟩), rfl⟩,
+      tendsto_pt (fun t => X0_nonneg (lv.density_nonneg 0 z) t.coe_nonneg)
+        (fun t => X1_nonneg (lv.density_nonneg 0 z) (lv.density_nonneg 1 z) t.coe_nonneg)
+        le_rfl le_rfl ?_ ?_⟩
+    · refine tendsto_const_nhds.congr fun t => ?_
+      simp [← hx, X0]
+    · refine tendsto_const_nhds.congr fun t => ?_
+      simp [← hy, X1]
+
+/-- **Non-vacuity witness for (A2)**: the compact square `[0, 1]²` attracts every orbit. -/
+theorem hasCompactAttractor_square : lv.HasCompactAttractor lvFlow square := by
+  refine ⟨isCompact_square, fun z U hU => ?_⟩
+  obtain ⟨q, hq, hlim⟩ := exists_tendsto_lvFlow z
+  exact hlim (mem_nhdsSet_iff_forall.1 hU q hq)
+
+/-- **Lemma 1 on the community**: the resident species `0` of the ergodic measure at `(1, 0)`
+has growth rate zero. -/
+example : lv.growthRate (Measure.dirac p10) 0 = 0 :=
+  lv.growthRate_eq_zero_of_mem_speciesSupport lvFlow_isSolutionSemiflow continuous_lv_f
+    hasCompactAttractor_square isExtremeInvariant_p10 (by rw [speciesSupport_p10]; simp)
+
 /-! ### Lemma 1 and the edge criterion on the community -/
 
 /-- Species `0` is resident at `(1, 0)` and has zero growth rate there, as Lemma 1 says. -/
@@ -760,16 +867,6 @@ theorem tendsto_σ_atTop : Tendsto σ atTop (𝓝 1) := by
   refine (by simpa using h : Tendsto (fun s => 1 / (exp (-s) + 1)) atTop (𝓝 1)).congr fun s => ?_
   rw [σ, exp_neg]
   field_simp
-
-/-- The compact set `[0, 1]²` of states. -/
-def square : Set lv.K :=
-  range fun p : unitInterval × unitInterval => pt p.1 p.2 p.1.2.1 p.2.2.1
-
-theorem isCompact_square : IsCompact square :=
-  isCompact_range (Continuous.subtype_mk (continuous_prodMk.2 ⟨continuous_pi fun i => by
-    fin_cases i
-    · exact continuous_subtype_val.comp continuous_fst
-    · exact continuous_subtype_val.comp continuous_snd, continuous_const⟩) _)
 
 /-- **The edge criterion applies**: the trajectory from `(0, 0) ∈ F(∅)` to `(1, 0) ∈ F({0})`
 gives the edge `∅ → {0}`, in agreement with `adj_empty_zero`. -/
