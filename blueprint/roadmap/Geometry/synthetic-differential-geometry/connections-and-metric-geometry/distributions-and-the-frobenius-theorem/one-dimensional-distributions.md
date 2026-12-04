@@ -1,27 +1,27 @@
 # One-dimensional distributions are involutive
 
-Work in an arbitrary ringed topos $(\mathcal E,R)$, with $R$ a commutative $\mathbb Q$-algebra
-object satisfying the KL axioms for $D_k(V)$ and $\widetilde D(m,n)$. A manifold is given locally by
-formally open charts in finite-free $R$-modules, using the specified openness and cover notion.
-Write $x\sim_k y$ for the $k$th neighbour relation and $M_k(x)$ for its monad; $\sim$ and $M(x)$
-mean first order. No particular smooth model is chosen.
+Work in a ringed topos $(\mathcal E,R)$ with a commutative $\mathbb Q$-algebra object $R$ satisfying
+the KL axioms for $D_k(V)$ and $\widetilde D(m,n)$. Manifolds use the specified openness and
+finite-free chart structures. $M_k(x)$ is the $k$th monad, and $\sim$ means first-order
+neighbouring.
 
-Every rank-one distribution on a manifold is involutive.
-Rank one means a finite-free complemented line in each tangent chart, not an
-arbitrary singular or variable-rank pre-distribution. For a maximal-rank
-local kernel description, the second-order obstruction restricts to a bilinear
-form on that line; it is symmetric and therefore vanishes on mutual first
-neighbours. No Frobenius integration postulate is needed for this result.
+Every regular rank-one distribution is involutive. Its fibre is a
+complemented free line, not a singular or variable-rank submodule.
+The chartwise bilinear obstruction restricts to that line, where a
+bilinear map is symmetric and hence vanishes on mutual infinitesimal neighbours.
+No Frobenius principle or existence of leaves is assumed.
 
-All identities and defining laws are uniform in generalized elements and parameters.
+All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
 - [Geometric distributions](geometric-distribution.md) — `af_7a5b97a436a9391099242c25`
+- [Involutive pre-distributions](definitions/involutive-pre-distribution.md) — `af_b4b723ddf37173d9ae19df08`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 
-- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
+- [Symmetric bilinear maps vanish on mutual infinitesimal neighbours](supporting-results/symmetric-bilinear-small-vanishing.md) — `af_94c7b7f224dc58fbde53f607`
 
 ## Sources
 
