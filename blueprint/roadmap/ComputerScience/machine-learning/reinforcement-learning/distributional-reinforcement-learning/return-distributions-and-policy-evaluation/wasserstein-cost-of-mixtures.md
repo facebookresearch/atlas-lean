@@ -1,6 +1,6 @@
 # Wasserstein cost of mixtures with common weights
 
-Mixing two families of laws with the same weights costs at most the weighted average of the $p$-th power Wasserstein costs. In particular the cost splits over the cells of a partition, with the conditional laws on the cells.
+Mixing two families of laws with the same weights costs at most the weighted average of the $p$-th power Wasserstein costs. In particular the cost is at most the weighted sum of the costs of the conditional laws on the cells of a partition.
 
 Let $1 \le p < \infty$, let $I$ be a finite index set, let $w_i \ge 0$ with $\sum_{i \in I} w_i = 1$, and let $\nu_i, \mu_i$ be Borel probability measures on $\mathbb{R}$. With $W_p$ the [Wasserstein distance of order $p$](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md),
 
