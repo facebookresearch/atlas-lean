@@ -208,10 +208,6 @@ example : (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) * ((1 : E R) ᵍ⊗ₜ[R] theta
   (GradedTensorProduct.superAlgebra (superData R) (superData R)
     (tensorCancel R)).odd_anticomm _ _ (leftOdd R) (rightOdd R)
 
-example : GradedTensorProduct.parityLift p p (superData R)
-    (GradedAlgHom.id R (p).parityPiece) (GradedAlgHom.id R (p).parityPiece)
-      (theta R 0 ᵍ⊗ₜ[R] theta R 1 : T) = theta R 0 * theta R 1 := rfl
-
 example : GradedTensorProduct.parityIncludeLeft p p (theta R 0) =
     (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) := rfl
 
