@@ -8,18 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionHierarchy
+public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionHierarchyXOS
 public import CSLibExt.Algorithms.Lean.Greedy.Submodularity
 
 /-!
-# Submodular objectives and bundle valuations
+# XOS valuations from lattice submodularity
 
-The diminishing-returns predicate used for coverage algorithms applies to gross substitutes,
-and its normalized monotone instances admit XOS representations. This bridge sits above both
-libraries: the auction mathematics does not import an algorithm library.
+A normalized monotone valuation satisfying the union–intersection inequality has a supporting
+nonnegative additive clause at each bundle. This formulation uses the lattice inequality from
+the greedy-algorithm library and the XOS predicate from the auction library.
 
-Sources: Blumrosen and Nisan, *Algorithmic Game Theory* (2007), Exercise 11.6;
-Lehmann, Lehmann and Nisan, arXiv:cs/0202015v2, Theorem 6.
+Source: Lehmann, Lehmann and Nisan, “Combinatorial auctions with decreasing marginal utilities”,
+arXiv:cs/0202015v2, Theorem 6, item 3.
 -/
 
 public section
@@ -27,17 +27,9 @@ public section
 namespace Cslib.Algorithms.Lean.Submodularity
 
 open MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
-open MaxNTimesCoverage
 
-/-- **Submodular coverage objectives from gross substitutes.** The same diminishing-returns
-predicate used by the greedy algorithms holds for monotone gross-substitutes valuations. -/
-theorem isSubmodular_of_grossSubstitutes {M : Type*} [Fintype M] [DecidableEq M]
-    {v : Finset M → ℝ} (hg : IsGrossSubstitutes v) (hm : Monotone v) : IsSubmodular v :=
-  fun _ _ _ hST hj => hg.diminishing_marginal hm hST hj
-
-/-- **Supporting additive clauses from a lattice-submodular objective.** A normalized monotone
-valuation satisfying the union–intersection inequality is XOS. This uses the existing
-algorithm library's equivalence between the lattice and marginal forms. -/
+/-- If `v` is normalized, monotone and satisfies the union–intersection inequality, then each
+bundle has a nonnegative additive clause bounded by `v` on every bundle and tight on that one. -/
 theorem isXOS_of_union_inter_le {M : Type*} [DecidableEq M] {v : Finset M → ℝ}
     (he : v ∅ = 0) (hm : Monotone v)
     (hs : ∀ S T : Finset M, v (S ∪ T) + v (S ∩ T) ≤ v S + v T) : IsXOS v :=
