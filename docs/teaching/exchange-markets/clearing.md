@@ -24,7 +24,7 @@ The oracle is a **sign oracle**: each step needs only the sign of `Z₁` at the 
 
 **Compute** what happens to demand for good 1 when its price stays 1 and the other rises from 1 to 2 for an equal-share consumer endowed with (1,1). **Run the search:** two consumers with product utility own (1,0),(0,1); take [1/2,2]. **Break a stronger convergence claim.**
 
-Wealth rises from 2 to 3, so demand for good 1 rises from 1 to 3/2. In the search problem, Z₁(q)=1/(2q)−1/2; it changes sign on the bracket and vanishes at 1. Budget exhaustion implies both goods clear there. Every allowed bisection midpoint is within (3/2)/2^(n+1) of 1. With zero excess, weak substitutes holds and both endpoints 1 and 3 of a different bracket are possible limits. Finally, in the budget-balanced **demand-form** example Z₁(q)=1−q, the fixed step of size 2 gives q↦2−q. Starting at 1/2 it alternates forever with 3/2. This is not a claim about nonconvergence of the bisection rule or all utility-maximizing markets.
+Wealth rises from 2 to 3, so demand for good 1 rises from 1 to 3/2. In the search problem, Z₁(q)=1/(2q)−1/2; it changes sign on the bracket and vanishes at 1. Budget exhaustion implies both goods clear there. Every allowed bisection midpoint is within (3/2)/2^(n+1) of 1. For two consumers each endowed with (1,1), compare the nominal quote (2,2) with (1,1): the ratio is 1 in both cases, so the induced demand of each consumer is (1,1). Substituting the *first coordinate* 2 for the ratio would incorrectly return (3/4,3/2). With zero excess, weak substitutes holds and both endpoints 1 and 3 of a different bracket are possible limits. Finally, in the budget-balanced **demand-form** example Z₁(q)=1−q, the fixed step of size 2 gives q↦2−q. Starting at 1/2 it alternates forever with 3/2. This is not a claim about nonconvergence of the bisection rule or all utility-maximizing markets.
 
 
 ## Week 13. Indivisible goods: a comparison, not a second auctions or matching course
@@ -37,7 +37,7 @@ Wealth rises from 2 to 3, so demand for good 1 rises from 1 to 3/2. In the searc
 
 **Prerequisite declarations:** `CombinatorialAuction.IsWalrasian`. See [proofs and exercise modules](proofs.md).
 
-**Reading:** AGT ch. 11 (Blumrosen and Nisan), §11.3.2, Definitions 11.11–11.12.
+**Reading:** Blumrosen & Nisan, “Combinatorial Auctions,” AGT ch. 11, §11.3.2, Definitions 11.11–11.12 (p. 277) and Example 11.14 (p. 278). The two-item counterexample below is Example 11.14; bidder A is Bob and bidder B is Alice in the chapter.
 
 Finite bidders demand subsets of indivisible items to maximize value minus the sum of their item prices. An allocation is disjoint, and an unassigned item must have price zero. A bidder can always choose the empty set. Unlike divisible exchange, there is no fractional reallocation of an item to clear the market. Use the canonical `CombinatorialAuction.IsWalrasian` predicate; the general configuration-LP integrality theorem belongs to the auctions course, not this comparison.
 

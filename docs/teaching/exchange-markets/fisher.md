@@ -68,7 +68,9 @@ Both budget-weighted marginal utilities are 4, so the maximum is 4 and both buye
 
 *Certificate.* Let `(p, x)` be an equilibrium, `Uᵢ = uᵢ · xᵢ > 0` and `αᵢ = Uᵢ / Bᵢ`. MBB plus budget exhaustion give `uᵢⱼ ≤ αᵢ pⱼ` for all `j`, with equality on goods buyer `i` holds. Indeed, buyer `i` spends `Bᵢ` only on goods with the maximal ratio `uᵢⱼ/pⱼ = r`, so `Uᵢ = r Bᵢ` and `r = αᵢ`.
 
-*Optimality.* Take any feasible `y` with every `uᵢ · yᵢ > 0`. Then
+*Optimality.* More generally, the price certificate takes only a feasible `x`, `∑ⱼ pⱼ ≤ ∑ᵢ Bᵢ`, and `Bᵢuᵢⱼ ≤ pⱼUᵢ` for every buyer and good. Feasibility gives `Uᵢ ≥ 0`; applying the bound to a good the buyer values gives `Uᵢ > 0`. Applying it to a buyer who values each particular good gives `pⱼ > 0`. These signs are conclusions, not extra inputs. At equilibrium the price-total bound is an equality.
+
+Take any feasible `y` with every `uᵢ · yᵢ > 0`. Then
 `∑ Bᵢ log(uᵢ·yᵢ / Uᵢ) ≤ ∑ Bᵢ (uᵢ·yᵢ/Uᵢ − 1)` (tangent bound)
 `≤ ∑ Bᵢ (αᵢ p·yᵢ / Uᵢ − 1) = ∑ (p·yᵢ) − ∑ Bᵢ` (certificate)
 `≤ ∑ⱼ pⱼ − ∑ Bᵢ` (`∑ᵢ yᵢⱼ ≤ 1`, `p ≥ 0`)
