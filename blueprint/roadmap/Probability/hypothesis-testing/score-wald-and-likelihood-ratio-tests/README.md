@@ -1,12 +1,17 @@
 # Score, Wald and likelihood-ratio tests
 
+- [Pearson's chi-square goodness-of-fit test](pearson-s-chi-square-goodness-of-fit-test/README.md)
+- [Two-sample t and variance-ratio F tests](two-sample-t-and-variance-ratio-f-tests/README.md)
+
 ## Chi-square limits
 
 - [Squared normalized Gaussian is chi-square with one degree of freedom](gaussian-real-map-sq-div.md)
 - [Law of the positive part squared of a standard normal variable](gaussian-real-map-max-zero-sq.md)
+- [Asymptotic law of the Pearson chi-square test of independence](pearson-chi-square-test-of-independence.md)
 
 ## Asymptotic tests
 
+- [Second-order Taylor remainder bound](abs-taylor-two-le.md)
 - [Rao's score test, known information](tendsto-in-distribution-score-statistic.md)
 - [Rao's score test with an estimated information](tendsto-in-distribution-score-statistic-2.md)
 - [Consistency of the observed information](tendsto-in-measure-observed-information.md)
@@ -16,6 +21,7 @@
 - [Wilks' theorem (simple null)](tendsto-in-distribution-two-mul-log-like.md)
 - [Wilks' theorem, supremum form](tendsto-in-distribution-two-mul-i-sup-lo.md)
 - [Likelihood ratio on the boundary](tendsto-in-distribution-two-mul-log-like-2.md)
+- [Asymptotic normality of the difference of two sample proportions](asymptotic-difference-in-proportions-interval.md)
 
 ## Kernel score statistics
 
@@ -71,6 +77,16 @@
 - [Each SKAT-O p-value is valid under the null for invertible Xᵀ V⁻¹ X](is-valid-pvalue-skat-opvalue.md)
 - [Davies' integral gives the SKAT-O p-value when some weight is nonzero](tendsto-davies-skat-opvalue.md)
 - [Bonferroni bound for the SKAT-O minimum p-value under the null](measure-skat-omin-p-le.md)
+
+## Pooled statistics for paired differences and trimmed scores
+
+- [Pooled Cov](pooled-cov.md)
+- [Pooled Variance sub](pooled-variance-sub.md)
+- [Two Sample TStatistic sub](two-sample-tstatistic-sub.md)
+- [Retained Scores](retained-scores.md)
+- [Trimmed Median](trimmed-median.md)
+- [Trimmed Mean](trimmed-mean.md)
+- [Mean div sqrt ge](mean-div-sqrt-ge.md)
 
 ## Related topics
 

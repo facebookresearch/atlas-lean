@@ -15,5 +15,7 @@ Covering and placement problems on lattices and boards: domino and lozenge tilin
 - [Tilings of grids, cylinders and tori up to symmetry](tilings-of-grids-cylinders-and-tori-up-to-symmet/README.md)
 - [Tilings of the symmetric group by transpositions](tilings-of-the-symmetric-group-by-transpositions/README.md)
 - [Weighted file placements on Ferrers boards](weighted-file-placements-on-ferrers-boards/README.md)
+- [Fixed tilings of the three-cell row by enumeration](fixed-tiling-count-cell-r2-one-three-eq.md)
 - [Quarter-period factorizations of the triangular tiling numbers](quarter-period-factorizations.md)
 - [Tauraso's Cassini-type identity](domino-tilings-l-grid-via-fibonacci.md)
+- [Common multiple shapes of polyominoes](common-multiple-shapes-of-polyominoes/README.md)

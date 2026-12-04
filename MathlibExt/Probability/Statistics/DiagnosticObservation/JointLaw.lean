@@ -111,8 +111,10 @@ theorem diagnostic_ppv_prevalence_example :
     ((1 / 2 : ℝ) * (3 / 4) / ((1 / 2 : ℝ) * (3 / 4) + (1 - 1 / 2) * (1 - 3 / 4)) = 3 / 4) := by
   constructor <;> norm_num
 
-/-- **Test masses.** The joint masses determine the test-positive and
-test-negative masses, with no denominator condition. -/
+/-- **Test masses.** For a probability measure `μ` and measurable disease and positive-test
+events `D` and `T` (`hD`, `hT`), the joint masses given by `hTP`, `hFN`, `hFP` and `hTN`, which
+express them through the prevalence `π`, the sensitivity `se` and the specificity `sp`, determine
+the test-positive and test-negative masses, with no denominator condition. -/
 theorem diagnostic_test_masses {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {D T : Set Ω} {π se sp : ℝ}
     (hD : MeasurableSet D) (hT : MeasurableSet T)
@@ -125,8 +127,11 @@ theorem diagnostic_test_masses {Ω : Type*} [MeasurableSpace Ω]
   exact ⟨h.1, h.2.1⟩
 
 set_option linter.unusedVariables false in
-/-- **Positive predictive value.** Under the nonzero test-positive
-denominator hypothesis, the conditional ratio
+/-- **Positive predictive value.** For a probability measure `μ`,
+measurable disease and positive-test events `D` and `T` (`hD`, `hT`) and the joint-mass
+hypotheses `hTP`, `hFN`, `hFP` and `hTN`, which express the four joint masses through the
+prevalence `π`, the sensitivity `se` and the specificity `sp`, under the nonzero
+test-positive denominator hypothesis (`hden`), the conditional ratio
 `μ.real (D ∩ T) / μ.real T` is the predictive value
 `π * se / (π * se + (1 - π) * (1 - sp))`. -/
 theorem diagnostic_ppv {Ω : Type*} [MeasurableSpace Ω]
@@ -141,8 +146,11 @@ theorem diagnostic_ppv {Ω : Type*} [MeasurableSpace Ω]
   exact h.2.2.1
 
 set_option linter.unusedVariables false in
-/-- **Negative predictive value.** Under the nonzero test-negative
-denominator hypothesis, the conditional ratio
+/-- **Negative predictive value.** For a probability measure `μ`,
+measurable disease and positive-test events `D` and `T` (`hD`, `hT`) and the joint-mass
+hypotheses `hTP`, `hFN`, `hFP` and `hTN`, which express the four joint masses through the
+prevalence `π`, the sensitivity `se` and the specificity `sp`, under the nonzero
+test-negative denominator hypothesis (`hden`), the conditional ratio
 `μ.real (Dᶜ ∩ Tᶜ) / μ.real Tᶜ` is the predictive value
 `(1 - π) * sp / ((1 - π) * sp + π * (1 - se))`. -/
 theorem diagnostic_npv {Ω : Type*} [MeasurableSpace Ω]
@@ -157,8 +165,11 @@ theorem diagnostic_npv {Ω : Type*} [MeasurableSpace Ω]
   have h := diagnostic_predictive_values μ hD hT hTP hFN hFP hTN
   exact h.2.2.2
 
-/-- **Positive predictive value, conditional-measure form.** Under the
-nonzero test-positive denominator hypothesis, the conditional measure
+/-- **Positive predictive value, conditional-measure form.** For a probability measure `μ`,
+measurable disease and positive-test events `D` and `T` (`hD`, `hT`) and the joint-mass
+hypotheses `hTP`, `hFN`, `hFP` and `hTN`, which express the four joint masses through the
+prevalence `π`, the sensitivity `se` and the specificity `sp`, under the nonzero
+test-positive denominator hypothesis (`hden`), the conditional measure
 `μ[|T]` evaluated at `D` is the predictive value. -/
 theorem diagnostic_ppv_cond {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {D T : Set Ω} {π se sp : ℝ}
@@ -177,8 +188,11 @@ theorem diagnostic_ppv_cond {Ω : Type*} [MeasurableSpace Ω]
       ENNReal.toReal_mul, ENNReal.toReal_inv, div_eq_inv_mul]
   rw [h1]; exact hppv
 
-/-- **Negative predictive value, conditional-measure form.** Under the
-nonzero test-negative denominator hypothesis, the conditional measure
+/-- **Negative predictive value, conditional-measure form.** For a probability measure `μ`,
+measurable disease and positive-test events `D` and `T` (`hD`, `hT`) and the joint-mass
+hypotheses `hTP`, `hFN`, `hFP` and `hTN`, which express the four joint masses through the
+prevalence `π`, the sensitivity `se` and the specificity `sp`, under the nonzero
+test-negative denominator hypothesis (`hden`), the conditional measure
 `μ[|Tᶜ]` evaluated at `Dᶜ` is the predictive value. -/
 theorem diagnostic_npv_cond {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {D T : Set Ω} {π se sp : ℝ}

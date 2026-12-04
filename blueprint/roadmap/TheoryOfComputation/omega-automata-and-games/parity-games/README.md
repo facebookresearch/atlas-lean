@@ -1,5 +1,7 @@
 # Parity games
 
+Parity games on finite graphs: players, winning conditions, attractors, positional determinacy and small progress measures, together with a costed verifier that checks a candidate small progress measure and bounds its number of comparisons.
+
 - [Players of a parity game](player.md)
 - [Opponent](opponent.md)
 - [Every player is $p$ or the opponent of $p$](eq-or-eq-opponent.md)
@@ -59,3 +61,10 @@
 - [Priority compression preserves parity](priority-compressed-mod-two.md)
 - [Maximal priority on a set of positions](max-priority-in.md)
 - [Positions of maximal priority](max-positions-in.md)
+
+- [Progress measures give winning strategies in parity games](progress-measures-give-winning-strategies-in.md)
+- [Finite parity games are positionally determined](finite-parity-games-are-positionally-determined.md)
+- [Small progress measures](small-progress-measures.md)
+- [Min-parity and max-parity games have the same winners after reversing priorities](min-parity-and-max-parity-games-have-the-same.md)
+- [Uniform positional winning strategies on winning regions](uniform-positional-winning-strategies-on.md)
+- [Small progress measures for parity games: a costed verifier](small-progress-measures-for-parity-games-a-coste/README.md)

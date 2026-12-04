@@ -22,12 +22,13 @@ doi:10.1002/jgt.22028, arXiv:1407.1482, Theorem 17 (Schindl's theorem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.GraphColoringTwoKTwoNetFreeWanted
-public import WantedExt.Complexity.NPComplete.GraphColoringWanted
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 
@@ -63,11 +64,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed GRAPH K-COLORABILITY instance with `0 < K ≤ |V|`
@@ -85,12 +84,18 @@ noncomputable def graphColoringFourKOneNetFreeDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **GRAPH K-COLORABILITY ON (4K₁, NET)-FREE GRAPHS is NP-complete.** Source: Garey and Johnson
-(1979), [GT4]; Schindl (2005); Golovach, Johnson, Paulusma, and Song (2017), Theorem 17. -/
-public theorem_wanted graphColoringFourKOneNetFree_npComplete :
-    graphColoringFourKOneNetFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphColoringFourKOneNetFreeDec
+/-- **GRAPH K-COLORABILITY ON (4K₁, NET)-FREE GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted graphColoringFourKOneNetFree_mem_NP :
+    graphColoringFourKOneNetFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH K-COLORABILITY ON (4K₁, NET)-FREE GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Schindl (2005); Golovach,
+Johnson, Paulusma, and Song (2017), Theorem 17. -/
+public theorem_wanted satDec_polyManyOneRed_graphColoringFourKOneNetFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphColoringFourKOneNetFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphColoringFourKOneNetFree
