@@ -14,6 +14,10 @@ For the forward implication take fibrant-cofibrant finite-free modules mapping t
 
 ## Proof depends on
 
+- [The specified EKMM module category](../../../../stable-homotopy-theory/ekmm-topological-module-model/ekmm-r-module-category.md)
+- [The specified EKMM module mapping spaces](../../../../stable-homotopy-theory/ekmm-topological-module-model/ekmm-module-topological-enrichment.md)
+- [The enriched bar in the tensored module model](../../../../../../CategoryTheory/enriched-categories/topological-categories/enriched-bar-in-tensored-category.md)
+- [The model and replacement hypotheses for a derived bar](../../../../../../CategoryTheory/enriched-categories/topological-categories/enriched-bar-cofibrancy-hypotheses.md)
 - [Finite-free module homotopy is an equivalence](finite-free-module-homotopy-equivalence.md)
 
 ## Expansion
