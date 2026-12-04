@@ -71,4 +71,34 @@ example : (3 : ℝ) * ((∫ _ in (0 : ℝ)..3, (1 / 2 : ℝ)) / 3)⁻¹ = ∫ _ 
     (∫ _ in (0 : ℝ)..3, (1 / 2 : ℝ)⁻¹) = 6 := by
   norm_num
 
+/-- **Jensen's inequality over a horizon of length two.** For `f x = x⁻¹` on `(0, 3]` and
+`R t = 1 + t` on `[0, 2]` (time average `2`), the theorem gives `2 · 2⁻¹ ≤ log 3`; with `T = 2`
+both the factor `T` and the division by `T` matter. -/
+example : (2 : ℝ) * 2⁻¹ ≤ log 3 := by
+  have hconv : ConvexOn ℝ (Ioc 0 3) fun x : ℝ => x⁻¹ := by
+    have h := (convexOn_zpow (𝕜 := ℝ) (-1)).subset Ioc_subset_Ioi_self (convex_Ioc 0 3)
+    simpa only [zpow_neg, zpow_one] using h
+  have hfi : IntervalIntegrable (fun t : ℝ => (1 + t)⁻¹) volume 0 2 := by
+    refine ContinuousOn.intervalIntegrable ?_
+    refine (continuousOn_const.add continuousOn_id).inv₀ fun t ht => ?_
+    rw [uIcc_of_le zero_le_two] at ht
+    have := ht.1
+    change 1 + t ≠ 0
+    linarith
+  have h := mul_le_intervalIntegral_comp_of_convexOn_antitoneOn_Ioc (f := fun x : ℝ => x⁻¹)
+    (R := fun t => 1 + t) (b := 3) (T := 2) two_pos hconv
+    (fun _ hx _ _ hxy => inv_anti₀ hx.1 hxy) (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
+    ((by fun_prop : Continuous fun t : ℝ => 1 + t).intervalIntegrable 0 2) hfi
+  have h1 : ∫ t in (0 : ℝ)..2, (1 + t) = 4 := by
+    rw [intervalIntegral.integral_add intervalIntegrable_const
+      intervalIntegral.intervalIntegrable_id, integral_id]
+    norm_num
+  have h2 : ∫ t in (0 : ℝ)..2, (1 + t)⁻¹ = log 3 := by
+    rw [intervalIntegral.integral_comp_add_left (fun x => x⁻¹) 1,
+      integral_inv_of_pos (by norm_num) (by norm_num)]
+    norm_num
+  rw [h1, h2] at h
+  norm_num at h ⊢
+  exact h
+
 end MathlibExtTest.Analysis.Convex.AntitoneJensen

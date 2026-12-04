@@ -100,4 +100,11 @@ example : charFun 2 3 (π / (3 * √3)) (Complex.I * √3) = 0 ∧ (Complex.I * 
 example : charFun 2 3 (criticalDelay 2 3) (Complex.I * criticalFrequency 2 3) = 0 :=
   charFun_criticalDelay_I_mul (by norm_num) (by norm_num)
 
+/-- Away from `z = 1` and `d = 0`: `charFun 2 3 1 2 = 2 ^ 2 + 3 · 2 + 6 e^{-2}`, which uses the
+square and the product `z d` in the exponent. -/
+example : charFun 2 3 1 2 = 10 + 6 * Complex.exp (-2) := by
+  simp only [charFun]
+  push_cast
+  ring_nf
+
 end MathlibExtTest.Analysis.ODE.ShiftedExponentialDelayRoots

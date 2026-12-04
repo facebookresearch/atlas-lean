@@ -24,7 +24,12 @@ public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 * The delay transforms of total mass `1`.
 * The occupancy restriction in its three regimes, the three compartment fields, an explicit
   equilibrium of the hospital-controlled model (`R₀ = 5`) and its constant solution, and a
-  non-equilibrium. -/
+  non-equilibrium.
+* A time-varying solution of the hospital-controlled model (decaying occupancies, a restriction
+  that changes in time), and states that fail exactly one of the hospital equation, the ICU
+  equation and continuity.
+* States that fail exactly one equilibrium balance, and both delay transforms unfolded at
+  `z = 1`. -/
 
 @[expose] public section
 
@@ -279,5 +284,136 @@ example : (∑ i, (![1 / 2, 1] : Fin 2 → ℝ) i) = 3 / 2 ∧
         (![(1 / 2 : ℝ), 1 / 3] : Fin 2 → ℝ) i) /
       secondActivityMoment ![(1 / 2 : ℝ), 1 / 2] ![1, 3] = 3 / 2 := by
   norm_num [weightedInfected, secondActivityMoment, Fin.sum_univ_two]
+
+/-! ### Time-varying solutions of the hospital-controlled model -/
+
+/-- **A time-varying solution of the hospital-controlled model.** With one type (`f = r = 1`),
+`σ = 2`, `γ = φ = 1`, `τ = 2`, `p^{IH} = p^{HT} = 0`, `ρ_H x = 2 / (1 + x)`, `ρ_T ≡ 0` and
+thresholds `10`, the occupancies `H = e^{-t}` and `T = e^{-2 t}` decay on their own, the
+restriction is `2 / (1 + e^{-t})`, and `I = exp (1 - e^{-t})` grows at the rate
+`R₀ / ρ - 1 = e^{-t}`. -/
+theorem isHospitalSolution_decay :
+    IsHospitalSolution 2 1 1 2 ![(1 : ℝ)] ![1] ![0] ![0] (fun x => 2 / (1 + x)) (fun _ => 0)
+      10 10 5 (fun t => ![exp (1 - exp (-t))]) (fun t => ![exp (-t)])
+      (fun t => ![exp (-2 * t)]) := by
+  refine ⟨fun i => ?_, fun t ht i => ?_, fun t ht i => ?_, fun t ht i => ?_⟩ <;> fin_cases i
+  · refine ⟨?_, ?_, ?_⟩ <;> simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero] <;>
+      fun_prop
+  · have h1 : exp (-t) ≤ 1 := exp_le_one_iff.2 (by linarith)
+    have h2 : exp (-2 * t) ≤ 1 := exp_le_one_iff.2 (by linarith)
+    have hpos : 0 < 1 + exp (-t) := by positivity
+    have hres : hospitalRestriction (fun x => 2 / (1 + x)) (fun _ => (0 : ℝ)) 10 10 5
+        (∑ j, (![exp (-t)] : Fin 1 → ℝ) j) (∑ j, (![exp (-2 * t)] : Fin 1 → ℝ) j) =
+        2 / (1 + exp (-t)) := by
+      simp only [hospitalRestriction, Fin.sum_univ_one, Fin.isValue, Matrix.cons_val_zero]
+      split_ifs with h
+      · rcases h with h | h <;> linarith
+      · exact max_eq_left (by positivity)
+    have hd : HasDerivAt (fun s => exp (1 - exp (-s))) (exp (1 - exp (-t)) * exp (-t)) t := by
+      have := (((hasDerivAt_neg t).exp).const_sub 1).exp
+      convert this using 1
+      ring
+    simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]
+    rw [infectionField, hres]
+    convert hd.hasDerivWithinAt using 1
+    simp only [weightedInfected, meanActivity, Fin.sum_univ_one, Fin.isValue,
+      Matrix.cons_val_zero]
+    field_simp
+    ring
+  · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, hospitalField]
+    convert ((hasDerivAt_neg t).exp).hasDerivWithinAt using 1
+    ring
+  · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, icuField]
+    convert (((hasDerivAt_id' t).const_mul (-2)).exp).hasDerivWithinAt using 1
+    ring
+
+/-- Only the hospital equation fails: with no infection (`I ≡ 0`), no ICU occupancy and a
+constant hospital occupancy `1`, the infection and ICU equations hold but `H' = -φ H` does not. -/
+example : ¬ IsHospitalSolution 2 1 1 2 ![(1 : ℝ)] ![1] ![0] ![0] (fun x => 2 / (1 + x))
+    (fun _ => 0) 10 10 5 (fun _ => ![0]) (fun _ => ![1]) (fun _ => ![0]) := by
+  intro h
+  have h0 := (uniqueDiffWithinAt_Ici (0 : ℝ)).eq_deriv _ (h.hospital 0 le_rfl 0)
+    (hasDerivWithinAt_const 0 _ _)
+  norm_num [hospitalField] at h0
+
+/-- Only the ICU equation fails: with `I ≡ 0`, `H ≡ 0` and a constant ICU occupancy `1`, the
+infection and hospital equations hold but `T' = -τ T` does not. -/
+example : ¬ IsHospitalSolution 2 1 1 2 ![(1 : ℝ)] ![1] ![0] ![0] (fun x => 2 / (1 + x))
+    (fun _ => 0) 10 10 5 (fun _ => ![0]) (fun _ => ![0]) (fun _ => ![1]) := by
+  intro h
+  have h0 := (uniqueDiffWithinAt_Ici (0 : ℝ)).eq_deriv _ (h.icu 0 le_rfl 0)
+    (hasDerivWithinAt_const 0 _ _)
+  norm_num [icuField] at h0
+
+/-- Only continuity fails: with `I ≡ 0`, `T ≡ 0` and the hospital occupancy `e^{-t}` before
+`t = 1` and `2 e^{-t}` from `t = 1` on, every right derivative matches `H' = -φ H`, but the
+occupancy jumps at `t = 1`. -/
+example : ¬ IsHospitalSolution 2 1 1 2 ![(1 : ℝ)] ![1] ![0] ![0] (fun x => 2 / (1 + x))
+    (fun _ => 0) 10 10 5 (fun _ => ![0]) (fun t => ![(if t < 1 then 1 else 2) * exp (-t)])
+    (fun _ => ![0]) := by
+  intro h
+  have hc : ContinuousWithinAt (fun s : ℝ => (if s < 1 then (1 : ℝ) else 2) * exp (-s))
+      (Ioo 0 1) 1 := by
+    have := ((h.continuousOn 0).2.1 1 (by norm_num : (1 : ℝ) ∈ Ici 0)).mono
+      (show Ioo (0 : ℝ) 1 ⊆ Ici 0 from fun x hx => hx.1.le)
+    simpa only [Fin.isValue, Matrix.cons_val_zero] using this
+  have h1 := hc.tendsto
+  have h2 : Tendsto (fun s : ℝ => (if s < 1 then (1 : ℝ) else 2) * exp (-s)) (𝓝[Ioo 0 1] 1)
+      (𝓝 (exp (-1))) := by
+    have : Tendsto (fun s : ℝ => exp (-s)) (𝓝[Ioo 0 1] 1) (𝓝 (exp (-1))) :=
+      ((continuous_exp.comp continuous_neg).tendsto 1).mono_left nhdsWithin_le_nhds
+    refine this.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    simp [hs.2]
+  have : (𝓝[Ioo (0 : ℝ) 1] 1).NeBot := right_nhdsWithin_Ioo_neBot zero_lt_one
+  have h3 := tendsto_nhds_unique h1 h2
+  norm_num at h3
+
+/-! ### Advisory: isolating negatives and transforms away from `z = 0` -/
+
+/-- Only the hospital balance fails: with no infection, hospital occupancy `(1, 0)` and the ICU
+occupancy `(1/2, 0)` that balances it, the infection and ICU balances hold but the hospital
+balance does not. -/
+example : ¬ IsHospitalEquilibrium 4 2 1 1 ![(1 / 2 : ℝ), 1 / 2] ![1, 3] ![1 / 2, 1 / 3]
+    ![1 / 2, 1 / 2] (fun x => 1 + 8 * x / 3) (fun x => 1 + x) 3 3 9 ![0, 0] ![1, 0]
+    ![1 / 2, 0] := by
+  intro h
+  have := h.hospital 0
+  norm_num [hospitalField] at this
+
+/-- Only the ICU balance fails: with no infection, no hospital occupancy and ICU occupancy
+`(1, 0)`, the infection and hospital balances hold but the ICU balance does not. -/
+example : ¬ IsHospitalEquilibrium 4 2 1 1 ![(1 / 2 : ℝ), 1 / 2] ![1, 3] ![1 / 2, 1 / 3]
+    ![1 / 2, 1 / 2] (fun x => 1 + 8 * x / 3) (fun x => 1 + x) 3 3 9 ![0, 0] ![0, 0]
+    ![1, 0] := by
+  intro h
+  have := h.icu 0
+  norm_num [icuField] at this
+
+/-- Unfolding the exponential transform away from `z = 0`: with `δ = 2`,
+`𝔉(1) = 2 ∫_{τ > 0} e^{-3 τ} dτ = 2 / 3`. -/
+example : expDelayTransform 2 1 = 2 / 3 := by
+  have hfun : ∀ τ : ℝ, ((2 : ℝ) : ℂ) * Complex.exp (-((2 : ℝ) * τ)) * Complex.exp (-(1 * τ)) =
+      2 * Complex.exp ((-3 : ℂ) * τ) := fun τ => by
+    rw [mul_assoc, ← Complex.exp_add]
+    push_cast; ring_nf
+  rw [expDelayTransform]
+  simp_rw [hfun]
+  rw [integral_const_mul, integral_exp_mul_complex_Ioi (by norm_num)]
+  norm_num
+
+/-- Unfolding the shifted transform away from `z = 0`: with `δ = 2` and `d = 1`,
+`𝔉(1) = 2 e² ∫_{τ > 1} e^{-3 τ} dτ = 2 e^{-1} / 3`. -/
+example : shiftedExpDelayTransform 2 1 1 = 2 * Complex.exp (-1) / 3 := by
+  have hfun : ∀ τ : ℝ, ((2 : ℝ) : ℂ) * Complex.exp (-((2 : ℝ) * (τ - (1 : ℝ)))) *
+      Complex.exp (-(1 * τ)) = (2 * Complex.exp 2) * Complex.exp ((-3 : ℂ) * τ) := fun τ => by
+    rw [mul_assoc, ← Complex.exp_add, mul_assoc, ← Complex.exp_add]
+    push_cast; ring_nf
+  rw [shiftedExpDelayTransform]
+  simp_rw [hfun]
+  rw [integral_const_mul, integral_exp_mul_complex_Ioi (by norm_num)]
+  have he : Complex.exp 2 * Complex.exp (-3 * ((1 : ℝ) : ℂ)) = Complex.exp (-1) := by
+    rw [← Complex.exp_add]; push_cast; norm_num
+  linear_combination (2 / 3 : ℂ) * he
 
 end DomainsTest.Biology.Epidemiology.InfectionRateFeedback
