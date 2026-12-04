@@ -461,3 +461,18 @@ Files:
 /-
 Author: @toskua
 -/
+
+
+Nonunital commutator Lie source attribution
+-----------------------------------------
+
+The original source authorship notice is retained for this contributed module.
+Its source revision and original fingerprint remain in the module's source record.
+This attribution does not change applicable license terms.
+
+Files:
+  MathlibExt/Algebra/Lie/OfNonUnitalAssociative.lean
+
+/-
+Author: @toskua
+-/

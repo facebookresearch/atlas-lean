@@ -17,9 +17,13 @@ import Mathlib.Tactic.NormNum
 Compute the integral and the radius separately on a one-point space, including a positive value
 and the zero-measure case. Also check that the positive example satisfies the separable-kernel
 hypotheses. For supercritical growth, compute the growth factor and the orbit norms independently.
+For subcritical decay, apply `tendsto_norm_pow_apply_zero` to a nonzero contraction `(1 / 2) • 1`
+on the one-point space, to `0`, and on the zero-measure space. For ideal irreducibility, verify
+that every operator on the one-point Dirac space is ideal-irreducible and that the identity on a
+two-point charged space is not.
 -/
 
-open MeasureTheory
+open Filter MeasureTheory Topology
 open WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
 open Domains.Biology.Epidemiology.NextGenerationOperator
 
@@ -112,3 +116,57 @@ example : ∃ φ : E, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K�
     exact mul_le_mul_of_nonneg_left ht (by norm_num)
   · rw [onePoint_growth]
     norm_num
+
+-- Subcritical decay for a nonzero contraction `(1 / 2) • 1` on a nonzero distribution.
+local notation "K_half" => (1 / 2 : ℝ) • (1 : E →L[ℝ] E)
+
+example : Tendsto (fun m : ℕ => ‖(K_half ^ m) unitInfection‖) atTop (𝓝 0) := by
+  let : Nontrivial E := onePoint_nontrivial
+  apply tendsto_norm_pow_apply_zero K_half _ unitInfection
+  change gelfandRadius K_half < 1
+  rw [gelfandRadius_smul, gelfandRadius_one]
+  norm_num
+
+-- Subcritical decay edge case: zero initial infection on the same nonzero operator.
+example : Tendsto (fun m : ℕ => ‖(K_half ^ m) (0 : E)‖) atTop (𝓝 0) := by
+  let : Nontrivial E := onePoint_nontrivial
+  apply tendsto_norm_pow_apply_zero K_half _ 0
+  change gelfandRadius K_half < 1
+  rw [gelfandRadius_smul, gelfandRadius_one]
+  norm_num
+
+-- Subcritical decay for the zero operator on any measure space (including `m = 0` nonzero input).
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (φ : Lp ℝ 1 μ) :
+    Tendsto (fun m : ℕ => ‖((0 : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) ^ m) φ‖) atTop (𝓝 0) := by
+  apply tendsto_norm_pow_apply_zero 0 _ φ
+  change gelfandRadius (0 : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) < 1
+  simp
+
+-- Subcritical decay on the zero-measure subsingleton `L¹` space.
+example (φ : E₀) : Tendsto (fun m : ℕ => ‖((0 : E₀ →L[ℝ] E₀) ^ m) φ‖) atTop (𝓝 0) := by
+  apply tendsto_norm_pow_apply_zero 0 _ φ
+  change gelfandRadius (0 : E₀ →L[ℝ] E₀) < 1
+  simp
+
+-- Ideal irreducibility: every operator on the one-point Dirac space is vacuously ideal-irreducible.
+example (K : E →L[ℝ] E) : IsIdealIrreducible K := by
+  intro S _ hS hSc
+  exfalso
+  by_cases hu : PUnit.unit ∈ S
+  · have hzero : μ₁ Sᶜ = 0 := by simp [Measure.dirac_apply' _ MeasurableSet.of_discrete, hu]
+    exact lt_irrefl 0 (hzero ▸ hSc)
+  · have hzero : μ₁ S = 0 := by simp [Measure.dirac_apply' _ MeasurableSet.of_discrete, hu]
+    exact lt_irrefl 0 (hzero ▸ hS)
+
+-- Ideal irreducibility counterexample: the identity on a two-point space with both points charged
+-- is not ideal-irreducible (the ideal of functions vanishing off `{false}` is invariant).
+local notation "μ₂" => Measure.dirac false + Measure.dirac true
+
+example : ¬ IsIdealIrreducible (1 : Lp ℝ 1 μ₂ →L[ℝ] Lp ℝ 1 μ₂) := by
+  intro hirr
+  have hS : 0 < μ₂ ({false} : Set Bool) := by
+    simp [add_apply, Measure.dirac_apply' _ MeasurableSet.of_discrete]
+  have hSc : 0 < μ₂ ({false} : Set Bool)ᶜ := by
+    simp [add_apply, Measure.dirac_apply' _ MeasurableSet.of_discrete]
+  obtain ⟨φ, hφ0, hφ1⟩ := hirr {false} MeasurableSet.of_discrete hS hSc
+  exact hφ1 hφ0
