@@ -22,14 +22,14 @@ Theorem 4).
 The upper bound holds because `x` is a legal move of `{4, q}`. For the lower bound, write `S = q`
 and `L = x`. Once `4` has been named and each nonzero residue class modulo `4` meets the generated
 submonoid, the submonoid is determined by its least elements in these classes (Eaton and
-Herzinger). Since `{4, L, S}` is a P-position, each even `b` with `6 ≤ b < 2 S` has a P-position
-whose least elements are `S`, `b` and some `c` in the class of `L`, and distinct `b` give distinct
-`c`. If `c > L`, the winning move from the N-position `{4, S, b, L}` must be some `a < S` in the
-class of `S`, leaving a P-position whose least elements are `a`, `b` and `L`; distinct `b` give
-distinct `a`. Counting the possible `c < L` and `a < S` against the `(S - 3) / 2` values of `b`
-gives `L > 2 S`. When `S ≡ 7 (mod 12)` the count also needs that no P-position has least elements
-`c`, `2 c - 4` and `3 c - 8` with `c ≡ 3 (mod 4)`; strategy stealing proves this by induction from
-the P-positions `{4, a, a + 2, 6}` with `a ≡ 1 (mod 4)`.
+Herzinger). Since `{4, L, S}` is a P-position, each `b ≡ 2 (mod 4)` with `6 ≤ b < 2 S` has a
+P-position whose least elements are `S`, `b` and some `c` in the class of `L`, and distinct `b`
+give distinct `c`. If `c > L`, the winning move from the N-position `{4, S, b, L}` must be some
+`a < S` in the class of `S`, leaving a P-position whose least elements are `a`, `b` and `L`;
+distinct `b` give distinct `a`. Counting the possible `c < L` and `a < S` against the
+`(S - 3) / 2` values of `b` gives `L > 2 S`. When `S ≡ 7 (mod 12)` the count also needs that no
+P-position has least elements `c`, `2 c - 4` and `3 c - 8` with `c ≡ 3 (mod 4)`; strategy stealing
+proves this by induction from the P-positions `{4, a, a + 2, 6}` with `a ≡ 1 (mod 4)`.
 
 The source's proof checks `q ≤ 41` by brute force and appeals to its recursive algorithm for
 finding winning replies; the argument here needs neither.
@@ -138,12 +138,6 @@ private theorem old_mem {M : Set ℕ} {r a b c : ℕ} (q : ℕ) (v : Valid r a b
   refine ⟨incl ((h a).mpr ?_), incl ((h b).mpr ?_), incl ((h c).mpr ?_)⟩ <;>
     refine ⟨fun e => ?_, fun e => ?_, fun e => ?_⟩ <;> omega
 
-private theorem min_mem' {S : AddSubmonoid ℕ} {u v : ℕ} (hu : u ∈ S) (hv : v ∈ S) :
-    min u v ∈ S := by
-  rcases le_total u v with h | h
-  · simpa only [min_eq_left h] using hu
-  · simpa only [min_eq_right h] using hv
-
 private theorem mem_insert_closure (q : ℕ) (M : Set ℕ) :
     q ∈ AddSubmonoid.closure (insert q M) :=
   AddSubmonoid.subset_closure (Set.mem_insert ..)
@@ -161,11 +155,11 @@ private theorem play_a {M : Set ℕ} {r a b c q : ℕ} (v : Valid r a b c) (h : 
   obtain ⟨hr, ra, rb, rc, aa, ab, bc, cc⟩ := v
   have vv : Valid r q (min b (2 * q)) (min c (min (q + b) (3 * q))) := by
     constructor <;> rcases hr with rfl | rfl <;> omega
-  refine ⟨vv, board_insert h vv (by omega) (by omega) (by omega) ?_ mq (min_mem' mb mq2)
-    (min_mem' mc (min_mem' (add_mem mq mb) mq3))⟩
+  refine ⟨vv, board_insert h vv (by omega) (by omega) (by omega) ?_ mq (min_rec' (· ∈ _) mb mq2)
+    (min_rec' (· ∈ _) mc (min_rec' (· ∈ _) (add_mem mq mb) mq3))⟩
   refine ⟨fun e => ?_, fun e => ?_, fun e => ?_⟩ <;> rcases hr with rfl | rfl <;> omega
 
--- Naming an even `q`.
+-- Naming `q ≡ 2 (mod 4)`.
 private theorem play_b {M : Set ℕ} {r a b c q : ℕ} (v : Valid r a b c) (h : Board M r a b c)
     (rq : q % 4 = 2) (lt : q < b) :
     Valid r (min a (q + c)) q (min c (q + a)) ∧
@@ -176,7 +170,7 @@ private theorem play_b {M : Set ℕ} {r a b c q : ℕ} (v : Valid r a b c) (h : 
   have vv : Valid r (min a (q + c)) q (min c (q + a)) := by
     constructor <;> rcases hr with rfl | rfl <;> omega
   refine ⟨vv, board_insert h vv (by omega) (by omega) (by omega) ?_
-    (min_mem' ma (add_mem mq mc)) mq (min_mem' mc (add_mem mq ma))⟩
+    (min_rec' (· ∈ _) ma (add_mem mq mc)) mq (min_rec' (· ∈ _) mc (add_mem mq ma))⟩
   refine ⟨fun e => ?_, fun e => ?_, fun e => ?_⟩ <;> rcases hr with rfl | rfl <;> omega
 
 private theorem Valid.swap {r a b c : ℕ} (v : Valid r a b c) : Valid (4 - r) c b a := by
@@ -446,8 +440,8 @@ private theorem not_p_pair_even {M : Set ℕ} {r w e : ℕ} (hr : r = 1 ∨ r = 
 
 /-! ### Rows of maximal height
 
-For `c ≡ 3 (mod 4)` the thresholds `(c, b, c + b - 4)` put the third threshold at its largest
-admissible value for the even threshold `b`. Strategy stealing on the move `c + b - 8` shows that a
+For `c ≡ 3 (mod 4)` and `b ≡ 2 (mod 4)`, the thresholds `(c, b, c + b - 4)` put the third threshold
+at its largest value below `c + b`. Strategy stealing on the move `c + b - 8` shows that a
 P-position of this shape would give one with thresholds `(c, b - 4, c + b - 8)`, or, when
 `b ≤ 2 c - 8`, one with thresholds `(c - 4, b, c + b - 8)`. For `b = 6` the position is an
 N-position: naming `c - 2` leaves the P-position `{4, c - 2, c, 6}` of
@@ -614,7 +608,8 @@ private theorem Board.congr {M : Set ℕ} {r a b c a' b' c' : ℕ} (h : Board M 
   subst ha hb hc
   exact h
 
--- Two P-positions cannot differ only in their third thresholds.
+-- P-positions with thresholds `(a, b, c)` and `(a, b, c')`, where `c' < c`, `b < 2 c'` and
+-- `a < c' + b`, cannot both exist.
 private theorem third_unique {r a b c c' : ℕ} (v : Valid r a b c) (hpb : PB r a b c)
     (hpb' : PB r a b c') (rc : c' % 4 = 4 - r) (lt : c' < c) (hb : b < 2 * c')
     (ha : a < c' + b) : False := by
@@ -626,7 +621,8 @@ private theorem third_unique {r a b c c' : ℕ} (v : Valid r a b c) (hpb : PB r 
   rintro ⟨-, -, k⟩
   omega
 
--- Two P-positions cannot differ only in their even thresholds.
+-- P-positions with thresholds `(a, b, c)` and `(a, b', c)`, where `b' < b`, `a < b' + c` and
+-- `c < b' + a`, cannot both exist.
 private theorem second_unique {r a b c b' : ℕ} (v : Valid r a b c) (hpb : PB r a b c)
     (hpb' : PB r a b' c) (rb : b' % 4 = 2) (lt : b' < b) (ha : a < b' + c) (hc : c < b' + a) :
     False := by
@@ -664,7 +660,7 @@ private theorem final_count {r S L : ℕ} (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = 
     (h : (S - 3) / 2 ≤ (3 * L - S - 8) / 12 + (3 * S - L - (6 + 2 * r)) / 12) : False := by
   omega
 
--- The data attached to row `i` (even threshold `6 + 4 i`) and index `k`: a P-position
+-- The data attached to row `i` (second threshold `6 + 4 i`) and index `k`: a P-position
 -- `(S, 6 + 4 i, L - 4 k)` for `k ≤ K`, or `(S - 4 (k - K), 6 + 4 i, L)` for `K < k`.
 private def RowData (r S L K i k : ℕ) : Prop :=
   (k ≤ K ∧ PB r S (6 + 4 * i) (L - 4 * k) ∧ 6 + 4 * i < 2 * (L - 4 * k) ∧
@@ -784,7 +780,7 @@ private theorem move_class {r a b c w : ℕ} (hr : r = 1 ∨ r = 3) (hw : ¬ abo
   by_contra hcon
   exact hw ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
 
--- For the partner `L > S` of `S`, each even `b` with `6 ≤ b < 2 S` has a P-position with
+-- For the partner `L > S` of `S`, each `b ≡ 2 (mod 4)` with `6 ≤ b < 2 S` has a P-position with
 -- thresholds `(S, b, c)` for some `c` in the class of `L`.
 private theorem rows (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (hS : 7 < S) (hSL : S < L)
     (huS : ∀ w, Odd w → 5 ≤ w → IsSylverPPosition ({4, w, S} : Set ℕ) → w = L)
@@ -814,8 +810,8 @@ private theorem rows (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (hS : 7 < S) (hSL 
     · obtain ⟨k1, k2, k3⟩ := c_move hr hS4 hSL huS v hM rb r3 h5 lt hp
       exact ⟨w, r3, k1, k2, lt, k3⟩
 
--- Naming `b < 2 S` in the P-position `{4, L, S}`, with `L < S + b`, leaves the N-position with
--- thresholds `(S, b, L)`.
+-- Naming `b ≡ 2 (mod 4)` with `b < 2 S` and `L < S + b` in the P-position `{4, L, S}` leaves the
+-- N-position with thresholds `(S, b, L)`.
 private theorem child (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (rL : L % 4 = 4 - r)
     (hSL : S < L) (hL3 : L < 3 * S) (hP : IsSylverPPosition {4, L, S})
     {b : ℕ} (rb : b % 4 = 2) (hbS : b < 2 * S) (hLb : L < S + b) :
@@ -874,11 +870,11 @@ end Pair
 
 /-! ### The bound
 
-Let `{4, L, S}` be a P-position with `S` odd, `7 < S < L`, and let `r = S % 4`. Each even
+Let `{4, L, S}` be a P-position with `S` and `L` odd, `7 < S < L`, and let `r = S % 4`. Each
 `b = 6, 10, …, 2 S - 4` has a P-position with thresholds `(S, b, c)`; the columns `c` are distinct.
-If `c > L`, the N-position `{4, S, b, L}` must lose to a move below `S`, which gives a P-position
-`(a, b, L)` with `a < S`, and these `a` are distinct too. Counting the possible columns `c < L`
-and rows `a < S` against the `(S - 3) / 2` values of `b` forces `L > 2 S`. -/
+If `c > L`, the winning move from the N-position `{4, S, b, L}` is some `a < S` and leaves a
+P-position with thresholds `(a, b, L)`; these `a` are distinct too. Counting the possible columns
+`c < L` and rows `a < S` against the `(S - 3) / 2` values of `b` forces `L > 2 S`. -/
 
 private theorem bounds {S L : ℕ} (hSo : Odd S) (hLo : Odd L) (hS : 7 < S) (hSL : S < L)
     (hP : IsSylverPPosition {4, L, S}) : 2 * S < L ∧ L < 3 * S := by
