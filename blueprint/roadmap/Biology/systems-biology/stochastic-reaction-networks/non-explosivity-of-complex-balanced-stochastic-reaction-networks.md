@@ -1,21 +1,12 @@
 # Non-explosivity of complex-balanced stochastic reaction networks
 
-This node covers the following result. Every stochastically modeled mass-action reaction network that is complex balanced, meaning that its deterministic mass-action model has a positive complex-balanced equilibrium, is non-explosive.
-
-## Depends on
-
-- [Complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
-
-## Expansion
-
-A good expansion replaces this node by planned pages beside it, each citing the source below:
-
-1. The stochastic mass-action model of a reaction network: the continuous-time Markov chain on $\mathbb{Z}^d_{\ge 0}$ with mass-action propensities, and non-explosivity (finitely many jumps in finite time, almost surely).
-2. Complex balancing of the deterministic model: [complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md), and a complex-balanced network as one whose deterministic model has a positive complex-balanced equilibrium.
-3. Non-explosivity of complex-balanced stochastic mass-action systems for every initial distribution.
-
-Nothing beyond the statement above is claimed here.
+**Complex-balanced stochastic mass-action systems are non-explosive** (Anderson–Cappelletti–
+Koyama–Kurtz 2018, Theorem 3). Let `N` have finitely many species and reactions, let all rate
+constants `κ r` be positive, and suppose the deterministic mass-action system is complex balanced
+(`N.IsComplexBalanced κ c`) at some `c` with all entries positive. Then the stochastic
+mass-action chain `massAction N κ` (`StochasticCRNRegeneration.massAction`, with absorbing
+states padded by a rate-`1` fictitious self-loop) is non-explosive from every initial state `x₀`:
+almost surely under its step law `inputMeasure`, its jump times `jumpTime x₀` tend to infinity.
 
 ## Sources
 
