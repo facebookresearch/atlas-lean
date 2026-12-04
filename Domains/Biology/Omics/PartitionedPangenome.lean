@@ -28,15 +28,21 @@ draws from a mixture of `K ≥ 3` multivariate Bernoulli laws in centroid–disp
 $$P(X_i = x) = \sum_{k=1}^{K} \pi_k \prod_{j=1}^{N}
   \varepsilon_{kj}^{|x_j - \mu_{kj}|} (1 - \varepsilon_{kj})^{1 - |x_j - \mu_{kj}|},$$
 
-with mixing proportions `π`, binary centroids `μ_k` and dispersions `ε_kj ∈ [0, 1/2]`. A
-partition is persistent if its centroid is all ones, cloud if it is all zeros and shell
-otherwise. The parameters are fitted by expectation-maximization from a triangular start, each
+with mixing proportions `π`, binary centroids `μ_k` and dispersions `ε_kj ∈ [0, 1/2]`.
+The parameters are fitted by expectation-maximization from a triangular start, each
 family goes to the partition whose posterior membership probability exceeds `1/2` (the shell if
 there is none), and the number `K` of partitions is chosen with the integrated completed
 likelihood `ICL(K) = BIC(K) + ∑_k ∑_i t_ik log t_ik`, where
 `BIC(K) = log P_K(X | θ̂) - (1/2) dim(K) log F`, `dim(K) = K (N + 2)` with dispersions shared
 within partitions, `F` is the number of families and `t_ik` are the posterior membership
 probabilities.
+
+Gautreau et al. label the partitions by position: partition `1` is persistent, partition `K` is
+cloud and the remaining `K - 2` partitions are shell. Classifying a partition by whether its
+centroid is all ones (persistent), all zeros (cloud) or neither (shell) is this module's own
+convention (`partitionClass`). It agrees with the source's labels for the first and last
+partitions at the triangular start (`partitionClass_initCentroid_zero` and
+`partitionClass_initCentroid_last`), though not for intermediate partitions.
 
 The partitions are indexed by `k : Fin K`; partition `k` here is partition `k + 1` of the source.
 The joint weight `joint θ x k = π_k f_k(x)` is a latent-variable model in the sense of
@@ -320,10 +326,12 @@ inductive PartitionClass
 /-- **Class of a partition from its centroid.** A centroid `μ : G → Bool` gives `persistent`
 if `μ j = true` for every genome `j`, otherwise `cloud` if `μ j = false` for every `j`, and
 `shell` otherwise. With no genomes the first condition holds and the class is `persistent`.
+The three class names are those of Gautreau et al.; this classification rule by the centroid is
+this module's convention, whereas the source labels the partitions by position.
 
 Source: Gautreau et al. (2020), PLoS Comput. Biol. 16(3), e1007732, Materials and Methods,
-"Modeling the P/A matrix via a multivariate Bernoulli Mixture Model" (persistent, shell and cloud
-partitions). -/
+"Modeling the P/A matrix via a multivariate Bernoulli Mixture Model" (the class names
+persistent, shell and cloud). -/
 def partitionClass (μ : G → Bool) : PartitionClass :=
   if ∀ j, μ j = true then .persistent else if ∀ j, μ j = false then .cloud else .shell
 
@@ -396,10 +404,12 @@ theorem posterior_lt_of_assign_eq_some {t : Fin K → ℝ} (h0 : ∀ k, 0 ≤ t 
 
 /-- **Class of a gene family.** For centroids `μ : Fin K → G → Bool` and the membership
 probabilities `t : Fin K → ℝ` of one family, this is `partitionClass (μ k)` if
-`assign t = some k`, and `shell` if `assign t = none`.
+`assign t = some k`, and `shell` if `assign t = none`. The three class names are those of
+Gautreau et al.; classifying an assigned family by the centroid of its partition is this
+module's convention (see `partitionClass`).
 
 Source: Gautreau et al. (2020), PLoS Comput. Biol. 16(3), e1007732, Materials and Methods,
-"Partitioning of the P/A matrix". -/
+"Partitioning of the P/A matrix" (the class names persistent, shell and cloud). -/
 noncomputable def familyClass (μ : Fin K → G → Bool) (t : Fin K → ℝ) : PartitionClass :=
   (assign t).elim .shell fun k => partitionClass (μ k)
 
@@ -551,7 +561,9 @@ def freeParamDim (K N : ℕ) : ℕ :=
 /-- **BIC of a PPanGGOLiN fit.** For parameters `θ` (the estimate `θ̂` in the source) over
 genomes indexed by a finite type `G` with `N = card G`, and a presence/absence matrix
 `X : Fin F → G → Bool`, this is `bic (logLik joint X θ) (paramDim K N) F`, where
-`logLik joint X θ = ∑ i, log (∑ k, joint θ (X i) k)`.
+`logLik joint X θ = ∑ i, log (∑ k, joint θ (X i) k)`. The penalty uses the shared-dispersion
+dimension `paramDim K N = K (N + 2)` (`Params.SharedDispersion`), whether or not `θ` shares its
+dispersions.
 
 Source: Gautreau et al. (2020), PLoS Comput. Biol. 16(3), e1007732, Materials and Methods,
 "Selection of the optimal number of partitions (K)". -/
@@ -561,7 +573,9 @@ noncomputable def bicCriterion (θ : Params K G) {F : ℕ} (X : Fin F → G → 
 /-- **ICL of a PPanGGOLiN fit.** For parameters `θ` (the estimate `θ̂` in the source) over
 genomes indexed by a finite type `G` with `N = card G`, and a presence/absence matrix
 `X : Fin F → G → Bool`, this is `icl (logLik joint X θ) (paramDim K N) F t` with the posterior
-membership probabilities `t i k = posterior joint θ (X i) k`.
+membership probabilities `t i k = posterior joint θ (X i) k`. As in `bicCriterion`, the penalty
+uses the shared-dispersion dimension `paramDim K N = K (N + 2)` (`Params.SharedDispersion`),
+whether or not `θ` shares its dispersions.
 
 Source: Gautreau et al. (2020), PLoS Comput. Biol. 16(3), e1007732, Materials and Methods,
 "Selection of the optimal number of partitions (K)". -/
