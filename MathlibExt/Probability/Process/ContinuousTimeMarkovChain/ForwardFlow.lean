@@ -26,8 +26,9 @@ import MathlibExt.Analysis.ODE.MaximalSolution
 
 For a finite state space `ι` and a time-dependent matrix `Q : ℝ → Matrix ι ι ℝ`, a forward
 Kolmogorov flow on `[a, b]` is a row vector `p(t)` that is continuous on `[a, b]` and solves
-`p'(t) = p(t) Q(t)` at every interior time. When every `Q(t)` is a rate matrix, `p(t)` is the
-law at time `t` of the time-inhomogeneous Markov chain with jump rates `Q(t)`.
+`p'(t) = p(t) Q(t)` at every interior time. When every `Q(t)` is a rate matrix, this is the
+forward equation of the time-inhomogeneous Markov chain with jump rates `Q(t)`; the chain itself
+is not constructed here.
 
 ## Main definitions
 

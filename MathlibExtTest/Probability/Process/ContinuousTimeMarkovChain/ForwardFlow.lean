@@ -18,12 +18,14 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 * The two-state chain that jumps from `0` to `1` at rate `1` has the forward flow
   `(e^{-t}, 1 - e^{-t})` on `[0, 1]`; the column-vector equation `p' = Q p` would give
   `(1 - 2 e^{-t}, 0)` instead.
+* The chain that jumps from `0` to `1` at the time-dependent rate `2t` has the forward flow
+  `(e^{-t²}, 1 - e^{-t²})`, so the forward equation reads `Q(t)` at the current time.
 * A row vector that jumps at the left endpoint is no flow, although it solves the equation on
   the open interval; the constant point mass at `0` is continuous but is no flow of the jump.
 * The indicator of `[0, 1]` is a flow of the zero matrix on `[0, 1]`: no derivative is asked at
   the endpoints.
 * The theorems: conservation of mass and nonnegativity along the two-state flow, and a flow of
-  the zero matrix from an arbitrary initial vector.
+  `jumpRates` from an arbitrary initial vector.
 -/
 
 @[expose] public section
@@ -101,6 +103,39 @@ example : IsForwardFlow (fun _ => 0) 0 1
       funext i
       simp [indicator_of_mem (Ioo_subset_Icc_self hs)]
     simpa using (hasDerivAt_const t (fun _ : Fin 2 => (1 : ℝ))).congr_of_eventuallyEq heq
+
+/-- The rate `2t` from `0` to `1`, which depends on time. -/
+def rampRates : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t => !![-(2 * t), 2 * t; 0, 0]
+
+/-- The forward flow `(e^{-t²}, 1 - e^{-t²})` of `rampRates` from the point mass at `0`. -/
+noncomputable def rampFlow (t : ℝ) : Fin 2 → ℝ := ![Real.exp (-(t * t)), 1 - Real.exp (-(t * t))]
+
+/-- `rampFlow` solves the forward equation of the time-dependent `rampRates`, which reads `Q(t)`
+at the current time. -/
+example : IsForwardFlow rampRates 0 1 rampFlow := by
+  refine ⟨(continuous_pi fun i => ?_).continuousOn, fun t _ => ?_⟩
+  · fin_cases i
+    · exact Real.continuous_exp.comp (continuous_id.mul continuous_id).neg
+    · exact continuous_const.sub (Real.continuous_exp.comp (continuous_id.mul continuous_id).neg)
+  · have he : HasDerivAt (fun s => Real.exp (-(s * s))) (-(2 * t) * Real.exp (-(t * t))) t := by
+      convert (((hasDerivAt_id' t).fun_mul (hasDerivAt_id' t)).fun_neg).exp using 1
+      ring
+    have h0 : (rampFlow t ᵥ* rampRates t) 0 = -(2 * t) * Real.exp (-(t * t)) := by
+      simp [rampFlow, rampRates, vecMul, dotProduct, Fin.sum_univ_two]
+      ring
+    have h1 : (rampFlow t ᵥ* rampRates t) 1 = -(-(2 * t) * Real.exp (-(t * t))) := by
+      simp [rampFlow, rampRates, vecMul, dotProduct, Fin.sum_univ_two]
+      ring
+    have hd0 : HasDerivAt (fun s => rampFlow s 0) ((rampFlow t ᵥ* rampRates t) 0) t := by
+      rw [h0]
+      simpa [rampFlow] using he
+    have hd1 : HasDerivAt (fun s => rampFlow s 1) ((rampFlow t ᵥ* rampRates t) 1) t := by
+      rw [h1]
+      simpa [rampFlow] using he.const_sub 1
+    rw [hasDerivAt_pi]
+    intro i
+    fin_cases i
+    exacts [hd0, hd1]
 
 /-- Mass is conserved along `jumpFlow`. -/
 example (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : ∑ i, jumpFlow t i = 1 := by

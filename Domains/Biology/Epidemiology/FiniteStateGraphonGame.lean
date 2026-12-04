@@ -40,23 +40,28 @@ state distribution of a player is the forward Kolmogorov flow of the controlled 
   `Δ_e`), `Model.IsHamiltonianMinimizer`, `Model.IsAdmissible`, `Model.controlledRates`,
   `Model.IsStateFlow`, `Model.cost`, `Model.IsHJBSolution`, `feedback`.
 * `Model.IsNashEquilibrium`: no player gains from a unilateral deviation (source Definition 2.5).
-* `Model.IsForwardBackwardSolution`: the coupled HJB–Kolmogorov system (source (2.10)).
+* `Model.IsForwardBackwardSolution`: the coupled HJB–Kolmogorov system (source (2.13)).
 
 ## Main results
 
 * `Model.dotProduct_le_cost`, `Model.cost_feedback_eq`, `Model.isLeast_cost`: the **verification
-  theorem** (source Theorem 2.6): for bounded rate matrices, a continuous aggregate and a
-  continuous running cost, a solution `u` of the HJB equation, continuous on `[0, T]` and
-  differentiable on `(0, T)`, is the value function, and an admissible Hamiltonian feedback
-  `φ̂(t, e) = â_e(t, Z_t, u(t, ·))` is an optimal Markov control.
-* `Model.isNashEquilibrium_of_isForwardBackwardSolution`: a solution of the forward–backward
-  system whose feedback is admissible is a Nash equilibrium.
+  theorem** (source Theorem 2.6): for bounded rate matrices, a Hamiltonian minimizer `â`, a
+  continuous aggregate and a continuous running cost, a solution `u` of the HJB equation,
+  continuous on `[0, T]` and differentiable on `(0, T)`, bounds the cost of every admissible
+  strategy from below, and an admissible Hamiltonian feedback `φ̂(t, e) = â_e(t, Z_t, u(t, ·))`
+  attains the bound; with jump rates continuous in `(a, z)`, `u` is the value function and
+  `φ̂` is an optimal Markov control.
+* `Model.isNashEquilibrium_of_isForwardBackwardSolution`: for bounded rate matrices, a continuous
+  running cost, nonnegative initial distributions and `T ≥ 0`, a solution of the forward–backward
+  system for a Hamiltonian minimizer `â`, with continuous aggregates and admissible feedback, is a
+  Nash equilibrium.
 * `Model.ae_integral_impact_eq`: the **law of large numbers** for the aggregate (source
   Theorem 4.5 (ii)): on a Fubini extension, the random aggregate of essentially pairwise
   independent states equals its deterministic counterpart almost surely;
   `Model.integral_impact_eq_sum` writes the expected impact through the state law, and
-  `Model.continuousOn_aggregate` shows that the aggregate of time-continuous strategies and
-  state laws is continuous in time (source Theorem 4.5 (iii)).
+  `Model.continuousOn_aggregate` shows that, for a graphon and a bounded impact continuous in the
+  control, the aggregate of time-continuous strategies and bounded state laws, measurable in the
+  player, is continuous in time (source Theorem 4.5 (iii)).
 
 The construction of the controlled jump processes on a rich Fubini extension (source Theorem 4.2,
 Proposition 4.4 and Theorem 4.5 (i)) is not formalized here: the law of large numbers is proved
@@ -129,27 +134,27 @@ def rateMatrix (x a z : ℝ) : Matrix E E ℝ := Matrix.of fun e e' => M.q x e e
 `p y t e`, player `x` perceives at time `t` the graphon average
 `Z^x_t = ∫₀¹ w(x, y) ∑_e K(φ^y(t, e), e) p^y(t, e) dy`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.10), third line. -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.13), third line. -/
 noncomputable def aggregate (φ p : ℝ → ℝ → E → ℝ) (x t : ℝ) : ℝ :=
   ∫ y in Icc (0 : ℝ) 1, M.w x y * ∑ e, M.K (φ y t e) e * p y t e
 
 /-- **Hamiltonian.** `H^x(t, e, z, h, a) = 1_e Q^x(a, z) h + f^x(t, e, z, a)`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.5). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.8). -/
 def hamiltonian (x t : ℝ) (e : E) (z : ℝ) (h : E → ℝ) (a : ℝ) : ℝ :=
   (M.rateMatrix x a z *ᵥ h) e + M.f x t e z a
 
 /-- **Hamiltonian minimizer.** `â x t e z h` lies in `A` and minimizes `a ↦ H^x(t, e, z, h, a)`
 over `A`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, §2.3, before (2.6). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, §2.3, before (2.9). -/
 def IsHamiltonianMinimizer (â : ℝ → ℝ → E → ℝ → (E → ℝ) → ℝ) : Prop :=
   ∀ x t e z h, â x t e z h ∈ M.A ∧
     ∀ a ∈ M.A, M.hamiltonian x t e z h (â x t e z h) ≤ M.hamiltonian x t e z h a
 
 /-- **Minimized Hamiltonian.** `Ĥ^x(t, e, z, h) = H^x(t, e, z, h, â^x_e(t, z, h))`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.6). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.9). -/
 def minHamiltonian (â : ℝ → ℝ → E → ℝ → (E → ℝ) → ℝ) (x t : ℝ) (e : E) (z : ℝ)
     (h : E → ℝ) : ℝ :=
   M.hamiltonian x t e z h (â x t e z h)
@@ -164,28 +169,28 @@ def IsAdmissible (s : ℝ) (σ : ℝ → E → ℝ) : Prop :=
 /-- **Controlled rate matrix.** Under the feedback `σ` and the aggregate flow `Z`, the row of
 state `e` at time `t` is that of `Q^x(σ(t, e), Z_t)`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.10), first line. -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.13), first line. -/
 def controlledRates (x : ℝ) (σ : ℝ → E → ℝ) (Z : ℝ → ℝ) (t : ℝ) : Matrix E E ℝ :=
   Matrix.of fun e e' => M.q x e e' (σ t e) (Z t)
 
 /-- **State distribution flow.** `p` solves the Kolmogorov forward equation
 `ṗ(t, e) = ∑_{e'} q^x_{e',e}(σ(t, e'), Z_t) p(t, e')` on `[s, T]`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.2) and (2.10). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.5) and (2.13). -/
 def IsStateFlow (x : ℝ) (σ : ℝ → E → ℝ) (Z : ℝ → ℝ) (s : ℝ) (p : ℝ → E → ℝ) : Prop :=
   IsForwardFlow (M.controlledRates x σ Z) s M.T p
 
 /-- **Expected cost from time `s`.** For the state distribution flow `p` of the feedback `σ`,
 `∫_s^T ∑_e p(t, e) f^x(t, e, Z_t, σ(t, e)) dt + ∑_e p(T, e) g^x(e, Z_T)`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.4). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.7). -/
 noncomputable def cost (x : ℝ) (σ : ℝ → E → ℝ) (Z : ℝ → ℝ) (s : ℝ) (p : ℝ → E → ℝ) : ℝ :=
   (∫ t in s..M.T, ∑ e, p t e * M.f x t e (Z t) (σ t e)) + ∑ e, p M.T e * M.g x e (Z M.T)
 
 /-- **HJB solution.** `u` is continuous on `[0, T]`, solves
 `u̇(t, e) = -Ĥ^x(t, e, Z_t, Δ_e u(t, ·))` on `(0, T)` and `u(T, e) = g^x(e, Z_T)`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.8). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.11). -/
 def IsHJBSolution (â : ℝ → ℝ → E → ℝ → (E → ℝ) → ℝ) (x : ℝ) (Z : ℝ → ℝ)
     (u : ℝ → E → ℝ) : Prop :=
   ContinuousOn u (Icc 0 M.T) ∧
@@ -209,7 +214,7 @@ def IsNashEquilibrium (φ p : ℝ → ℝ → E → ℝ) : Prop :=
 HJB equation against the aggregate `Z x`, `p x` is the state distribution flow of the feedback
 `φ̂^x` started at `p₀ x`, and `Z x t` is the aggregate generated by `(φ̂, p)` for `t ∈ [0, T]`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.10). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.13). -/
 def IsForwardBackwardSolution (â : ℝ → ℝ → E → ℝ → (E → ℝ) → ℝ) (u p : ℝ → ℝ → E → ℝ)
     (Z : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Icc (0 : ℝ) 1, M.IsHJBSolution â x (Z x) (u x) ∧
@@ -221,7 +226,7 @@ variable {M}
 /-- **The Hamiltonian only sees differences.** If `Q^x(a, z)` is a rate matrix, then
 `H^x(t, e, z, Δ_e h, a) = H^x(t, e, z, h, a)`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, before (2.9). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, before (2.11). -/
 theorem hamiltonian_diffOp {x t z a : ℝ} (hQ : IsRateMatrix (M.rateMatrix x a z)) (e : E)
     (h : E → ℝ) : M.hamiltonian x t e z (diffOp e h) a = M.hamiltonian x t e z h a := by
   have hs := hQ.sum_row e
@@ -231,7 +236,7 @@ theorem hamiltonian_diffOp {x t z a : ℝ} (hQ : IsRateMatrix (M.rateMatrix x a 
 /-- **The minimized Hamiltonian is a lower bound.** If `Q^x(a, z)` is a rate matrix for every
 `a ∈ A`, then `Ĥ^x(t, e, z, Δ_e h) ≤ H^x(t, e, z, h, a)` for every `a ∈ A`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.6). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.9). -/
 theorem minHamiltonian_diffOp_le {â : ℝ → ℝ → E → ℝ → (E → ℝ) → ℝ}
     (hâ : M.IsHamiltonianMinimizer â) {x t z : ℝ}
     (hQ : ∀ a ∈ M.A, IsRateMatrix (M.rateMatrix x a z)) (e : E) (h : E → ℝ) {a : ℝ}
@@ -242,7 +247,7 @@ theorem minHamiltonian_diffOp_le {â : ℝ → ℝ → E → ℝ → (E → ℝ)
 /-- **The minimizer at `h` attains the minimized Hamiltonian at `Δ_e h`.** If `Q^x(a, z)` is a
 rate matrix for every `a ∈ A`, then `Ĥ^x(t, e, z, Δ_e h) = H^x(t, e, z, h, â^x_e(t, z, h))`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.9). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.9) and (2.11). -/
 theorem minHamiltonian_diffOp_eq {â : ℝ → ℝ → E → ℝ → (E → ℝ) → ℝ}
     (hâ : M.IsHamiltonianMinimizer â) {x t z : ℝ}
     (hQ : ∀ a ∈ M.A, IsRateMatrix (M.rateMatrix x a z)) (e : E) (h : E → ℝ) :
@@ -257,7 +262,7 @@ theorem minHamiltonian_diffOp_eq {â : ℝ → ℝ → E → ℝ → (E → ℝ)
 /-- **Flows depend on the aggregate only on `[s, T]`.** If `Z = Z'` on `[s, T]`, then `p` is a
 state distribution flow for `Z` exactly when it is one for `Z'`.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.2). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.5). -/
 theorem isStateFlow_congr {x s : ℝ} {σ : ℝ → E → ℝ} {Z Z' : ℝ → ℝ} {p : ℝ → E → ℝ}
     (hZ : EqOn Z Z' (Icc s M.T)) : M.IsStateFlow x σ Z s p ↔ M.IsStateFlow x σ Z' s p := by
   have key : ∀ t ∈ Ioo s M.T, M.controlledRates x σ Z t = M.controlledRates x σ Z' t :=
@@ -269,7 +274,7 @@ theorem isStateFlow_congr {x s : ℝ} {σ : ℝ → E → ℝ} {Z Z' : ℝ → �
 /-- **Costs depend on the aggregate only on `[s, T]`.** If `s ≤ T` and `Z = Z'` on `[s, T]`,
 then the two expected costs agree.
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.4). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.7). -/
 theorem cost_congr {x s : ℝ} (hs : s ≤ M.T) {σ : ℝ → E → ℝ} {Z Z' : ℝ → ℝ} {p : ℝ → E → ℝ}
     (hZ : EqOn Z Z' (Icc s M.T)) : M.cost x σ Z s p = M.cost x σ Z' s p := by
   unfold cost
@@ -429,9 +434,10 @@ theorem isLeast_cost [DecidableEq E]
     exact dotProduct_le_cost hrate hbdd hâ hf hZ hu hs hσ hr' (hnn r' hr0')
 
 /-- **Forward–backward solutions are Nash equilibria.** Under the rate-matrix and boundedness
-hypotheses, with continuous running costs and nonnegative initial distributions, if `(u, p, Z)`
-solves the forward–backward system, every `Z x` is continuous on `[0, T]` and every feedback
-`φ̂^x` is admissible on `[0, T]`, then the profile `φ̂` with flows `p` is a Nash equilibrium.
+hypotheses, with continuous running costs, nonnegative initial distributions and `T ≥ 0`, if `â`
+minimizes the Hamiltonian, `(u, p, Z)` solves the forward–backward system, every `Z x` is
+continuous on `[0, T]` and every feedback `φ̂^x` is admissible on `[0, T]`, then the profile `φ̂`
+with flows `p` is a Nash equilibrium.
 
 Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, §2.3 (characterization
 before Theorem 2.6, and Theorems 2.6 and 2.8). -/
@@ -523,9 +529,9 @@ theorem ae_integral_impact_eq [Finite E] [MeasurableSpace E] [MeasurableSingleto
       rw [abs_le]; exact ⟨by linarith [(hw.2.2 x (pos y)).1], (hw.2.2 x (pos y)).2⟩
 
 /-- **Expected impact from the state law.** If the state `Y` of a player is measurable, then
-`E[K(α(Y), Y)] = ∑_e K(α(e), e) P(Y = e)`, the form of the aggregate in (2.10).
+`E[K(α(Y), Y)] = ∑_e K(α(e), e) P(Y = e)`, the form of the aggregate in (2.13).
 
-Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.3). -/
+Source: Aurell, Carmona, Dayanıklı, Laurière (2021), arXiv:2106.07859, (2.6). -/
 theorem integral_impact_eq_sum [MeasurableSpace E] [MeasurableSingletonClass E] {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {Y : Ω → E} (hY : Measurable Y)
     (α : E → ℝ) : ∫ ω, M.K (α (Y ω)) (Y ω) ∂P = ∑ e, M.K (α e) e * P.real (Y ⁻¹' {e}) := by
