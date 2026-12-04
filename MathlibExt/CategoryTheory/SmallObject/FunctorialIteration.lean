@@ -36,9 +36,9 @@ For an endofunctor `F : D ⥤ D` and a natural transformation `η : 𝟭 D ⟶ F
 with successor map `Functor.whiskerLeft G η`. Its transfinite iteration takes
 colimits in the functor category, so these colimits are computed at each object.
 
-`iterateFunctorialStep F η κ` is the colimit of this tower indexed by
-`κ.ord.ToType`. Its definition requires colimits of size `(w, w)` in `D` and a
-bottom element of `κ.ord.ToType`. The composite successor of `M` and `N` uses
+The native iterate is the colimit of this tower indexed by `κ.ord.ToType`.
+It requires colimits of size `(w, w)` in `D` and a bottom element of `κ.ord.ToType`.
+The composite successor of `M` and `N` uses
 `F := M ⋙ N` and `η := composeFunctorialInclusions M N ηM ηN`, whose component
 at `X` is `ηM.app X ≫ ηN.app (M.obj X)`.
 
@@ -56,25 +56,6 @@ open CategoryTheory CategoryTheory.Limits
 universe w v u
 
 namespace CategoryTheory.SmallObject
-
-/-- The transfinite iterate of `F` with successor map `η`, starting at `𝟭 D`.
-The tower is indexed by `κ.ord.ToType`, which must have a bottom element, and
-`D` must have colimits of size `(w, w)`. Successor stages compose on the right
-with `F`, and limit stages are colimits in the functor category. -/
-noncomputable def iterateFunctorialStep
-    {D : Type*} [Category D] [CategoryTheory.Limits.HasColimitsOfSize.{w, w} D]
-    (F : D ⥤ D) (η : 𝟭 D ⟶ F) (κ : Cardinal.{w})
-    [OrderBot κ.ord.ToType] : D ⥤ D :=
-  (CategoryTheory.SmallObject.SuccStruct.ofNatTrans η).iteration κ.ord.ToType
-
-/-- The natural map from `𝟭 D` to `iterateFunctorialStep F η κ`.
-Under the same colimit and bottom-element assumptions as the iterate, this is
-the inverse of the zeroth-stage identification followed by its colimit inclusion. -/
-noncomputable def iterateFunctorialStepInclusion
-    {D : Type*} [Category D] [CategoryTheory.Limits.HasColimitsOfSize.{w, w} D]
-    (F : D ⥤ D) (η : 𝟭 D ⟶ F) (κ : Cardinal.{w})
-    [OrderBot κ.ord.ToType] : 𝟭 D ⟶ iterateFunctorialStep F η κ :=
-  (CategoryTheory.SmallObject.SuccStruct.ofNatTrans η).ιIteration κ.ord.ToType
 
 /-- Combine `ηM : 𝟭 D ⟶ M` and `ηN : 𝟭 D ⟶ N` into a successor map for `M ⋙ N`.
 Its component at `X` is `ηM.app X ≫ ηN.app (M.obj X)`. -/
@@ -109,16 +90,15 @@ theorem ofNatTrans_prop_le_inverseImage {D : Type*} [Category D] {F : D ⥤ D}
 
 end SuccStruct
 
-/-- In a Grothendieck abelian category with colimits of size `(w, w)`,
+/-- In a Grothendieck abelian category, whose colimits have size `(w, w)`,
 the inclusion into the transfinite iterate is monic at `X` if every component
 of `η` is monic. The indexing order `κ.ord.ToType` must have a bottom element;
 regularity of `κ` is not required for this monicity statement. -/
 theorem iterateFunctorialStepInclusion_mono
     {D : Type*} [Category D] [Abelian D] [IsGrothendieckAbelian.{w} D]
-    [CategoryTheory.Limits.HasColimitsOfSize.{w, w} D]
     (F : D ⥤ D) (η : 𝟭 D ⟶ F) (hη : ∀ X, Mono (η.app X))
     (κ : Cardinal.{w}) [OrderBot κ.ord.ToType] (X : D) :
-    Mono ((iterateFunctorialStepInclusion F η κ).app X) := by
+    Mono (((SuccStruct.ofNatTrans η).ιIteration κ.ord.ToType).app X) := by
   let E := (CategoryTheory.evaluation D D).obj X
   let S := CategoryTheory.SmallObject.SuccStruct.ofNatTrans η
   have hstep : S.prop ≤ (MorphismProperty.monomorphisms D).inverseImage E :=
@@ -127,17 +107,15 @@ theorem iterateFunctorialStepInclusion_mono
   have hmono : MorphismProperty.monomorphisms D
       (E.map (S.ιIteration κ.ord.ToType)) := by
     exact MorphismProperty.transfiniteCompositionsOfShape_le _ _ _ hcomp.map.mem
-  change Mono ((iterateFunctorialStepInclusion F η κ).app X)
-  simpa [iterateFunctorialStepInclusion, iterateFunctorialStep, E, S,
-    CategoryTheory.SmallObject.SuccStruct.ofNatTrans] using hmono
+  change Mono (((SuccStruct.ofNatTrans η).ιIteration κ.ord.ToType).app X)
+  simpa [E, S, CategoryTheory.SmallObject.SuccStruct.ofNatTrans] using hmono
 
-/-- In a Grothendieck abelian category with colimits of size `(w, w)`, every
+/-- In a Grothendieck abelian category, whose colimits have size `(w, w)`, every
 transition `i ⟶ j` of the transfinite iteration is monic after evaluation at `X`
 if every component of `η` is monic. The indexing order `κ.ord.ToType` must have
 a bottom element. -/
 theorem iterateFunctorialStepMap_mono
     {D : Type*} [Category D] [Abelian D] [IsGrothendieckAbelian.{w} D]
-    [CategoryTheory.Limits.HasColimitsOfSize.{w, w} D]
     (F : D ⥤ D) (η : 𝟭 D ⟶ F) (hη : ∀ X, Mono (η.app X))
     (κ : Cardinal.{w}) [OrderBot κ.ord.ToType]
     (i j : κ.ord.ToType) (f : i ⟶ j) (X : D) :
@@ -153,19 +131,18 @@ theorem iterateFunctorialStepMap_mono
   change Mono (E.map ((S.iterationFunctor κ.ord.ToType).map f)) at hmono
   simpa [E] using hmono
 
-/-- Let `D` be a Grothendieck abelian category with colimits of size `(w, w)`,
+/-- Let `D` be a Grothendieck abelian category, supplying colimits of size `(w, w)`,
 and assume every component of `η` is monic. If `κ` is regular,
 `κ.ord.ToType` has a bottom element and is `κ`-filtered, and
 `HasCardinalLT (Subobject X) κ`, then each map from `X` to the iterate at `Y`
 factors through one stage. The equation uses that stage's actual colimit inclusion. -/
 theorem factor_through_iterateFunctorialStep
     {D : Type*} [Category D] [Abelian D] [IsGrothendieckAbelian.{w} D]
-    [CategoryTheory.Limits.HasColimitsOfSize.{w, w} D]
     (F : D ⥤ D) (η : 𝟭 D ⟶ F) (hη : ∀ X, Mono (η.app X))
     (κ : Cardinal.{w}) [Fact κ.IsRegular] [OrderBot κ.ord.ToType]
     [IsCardinalFiltered κ.ord.ToType κ] (X Y : D)
     (hX : HasCardinalLT (Subobject X) κ)
-    (f : X ⟶ (iterateFunctorialStep F η κ).obj Y) :
+    (f : X ⟶ ((SuccStruct.ofNatTrans η).iteration κ.ord.ToType).obj Y) :
     ∃ (i : κ.ord.ToType) (g : X ⟶
       (((CategoryTheory.SmallObject.SuccStruct.ofNatTrans η).iterationFunctor
         κ.ord.ToType).obj i).obj Y),
@@ -185,6 +162,6 @@ theorem factor_through_iterateFunctorialStep
   let : IsGrothendieckAbelian.{w} D := inferInstance
   have hfactor :=
     CategoryTheory.IsGrothendieckAbelian.IsPresentable.surjectivity hc hX f
-  simpa [T, E, c, S, iterateFunctorialStep] using hfactor
+  simpa [T, E, c, S] using hfactor
 
 end CategoryTheory.SmallObject
