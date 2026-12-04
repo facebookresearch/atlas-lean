@@ -18,7 +18,10 @@ Direct checks, by unfolding the definitions, of `herdImmunity` (at `R̄ = 2`, `1
 negative example), `finalSusceptible` (at a disease-free state, at a state with `I > 0` and
 `R̄ ≠ 1`, and against the lower-branch root), the three equilibrium sets, and the stability
 predicates `IsStableSet`, `IsAttractiveSet` and `IsAsymptoticallyStableSet` on concrete sets,
-followed by instances of the main theorems.
+followed by instances of the main theorems. A last section separates eventual closeness from a
+single visit in `IsAttractiveSet` and adds examples at `R̄ = 4` and `R̄ = 1/2`, an excluded
+control equal to `Rmin` outside the window, and a stable singleton that is not asymptotically
+stable.
 -/
 
 @[expose] public section
@@ -295,5 +298,56 @@ example : finalSusceptible 2 (1 / 4) (1 / 2) < 1 / 2 := by
   have h := finalSusceptible_lt_herdImmunity (R := 2) (S := 1 / 4) (I := 1 / 2) (by norm_num)
     (by refine ⟨?_, ?_, ?_⟩ <;> norm_num) (by norm_num)
   rwa [herdImmunity_two] at h
+
+/-! ### Eventual closeness, other reproduction numbers and single failing clauses -/
+
+/-- Attractivity asks for eventual closeness, not one visit: the trajectory from `(1/4, 1/2)`
+starts on `{(1/4, 1/2)}`, but `I(τ) → 0`, so it leaves every small neighbourhood of that point. -/
+example : ¬ IsAttractiveSet 2 {((1 : ℝ) / 4, (1 : ℝ) / 2)} {((1 : ℝ) / 4, (1 : ℝ) / 2)} := by
+  intro hat
+  obtain ⟨S, I, h, hS0, hI0⟩ := exists_isSolution 2 (S₀ := 1 / 4) (I₀ := 1 / 2)
+    (by norm_num) (by norm_num)
+  have h0 : (S 0, I 0) ∈ stateSpace := by
+    rw [hS0, hI0]
+    refine ⟨?_, ?_, ?_⟩ <;> norm_num
+  have hI := (tendsto_finalSusceptible (by norm_num) h h0 (by rw [hI0]; norm_num)).2
+  have hD : (S 0, I 0) ∈ ({((1 : ℝ) / 4, (1 : ℝ) / 2)} : Set (ℝ × ℝ)) := by
+    rw [hS0, hI0]
+    exact mem_singleton _
+  obtain ⟨t, hmem, hIt⟩ := ((hat S I h hD (1 / 4) (by norm_num)).and
+    (hI.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / 4 by norm_num)))).exists
+  rw [thickening_singleton, mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq,
+    Real.dist_eq] at hmem
+  linarith [(abs_lt.1 hmem.2).1]
+
+/-- `Φ` at `R̄ = 4`: `Φ(1/8, 0) = 1/8`, since `4 · 1/8 ≤ 1`. -/
+example : finalSusceptible 4 (1 / 8) 0 = 1 / 8 := by
+  unfold finalSusceptible
+  rw [show -((4 : ℝ) * (1 / 8) * Real.exp (-(4 * (1 / 8 + 0)))) =
+      (-1 / 2) * Real.exp (-1 / 2) by ring_nf, lambertW_mul_exp_self (by norm_num)]
+  norm_num
+
+/-- With `R̄ = 1/2`, `S* = 1`, so `(1, 0)` is not beyond herd immunity. -/
+example : ((1 : ℝ), (0 : ℝ)) ∉ unstableEquilibria (1 / 2) := by
+  rintro ⟨h, -, -⟩
+  rw [herdImmunity, min_eq_left (by norm_num)] at h
+  exact lt_irrefl _ h
+
+/-- Outside the window the control equals `Rmax`: even the admissible level `Rmin` is excluded. -/
+example : (fun t : ℝ => if t ∈ Icc (0 : ℝ) 1 then (3 : ℝ) / 2 else 1) ∉ controlSet 1 2 0 1 := by
+  rintro ⟨-, -, h⟩
+  have := h 2 (by norm_num)
+  simp only [mem_Icc] at this
+  norm_num at this
+
+/-- `{(1/4, 0)}` is stable (`isStableSet_singleton`) but does not attract `𝒳`, so it is not
+asymptotically stable: a negative example that fails only the attractivity clause. -/
+example : ¬ IsAsymptoticallyStableSet 2 stateSpace {((1 : ℝ) / 4, (0 : ℝ))} := by
+  rintro ⟨-, hat⟩
+  have h0 : ((fun _ : ℝ => (1 : ℝ) / 8) 0, (fun _ : ℝ => (0 : ℝ)) 0) ∈ stateSpace := by
+    refine ⟨?_, le_rfl, ?_⟩ <;> norm_num
+  obtain ⟨t, ht⟩ := (hat _ _ (isSolution_const 2 (1 / 8)) h0 (1 / 8) (by norm_num)).exists
+  rw [thickening_singleton, mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq] at ht
+  norm_num at ht
 
 end DomainsTest.Biology.Epidemiology.HerdImmunityFinalSize

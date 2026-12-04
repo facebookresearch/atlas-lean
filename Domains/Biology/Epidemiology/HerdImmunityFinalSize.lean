@@ -12,6 +12,7 @@ public import Domains.Biology.Epidemiology.FixedDurationLockdownFinalSize
 public import MathlibExt.Analysis.SpecialFunctions.LambertWPrincipalBranch
 public import Mathlib.Topology.MetricSpace.Thickening
 import Domains.Biology.Epidemiology.ICUConstrainedSIR
+import MathlibExt.Analysis.SpecialFunctions.Exp.ExpNeg
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.UniformSpace.HeineCantor
 import Mathlib.Topology.Order.IntermediateValue
@@ -159,7 +160,9 @@ def IsStableSet (Rmax : ℝ) (A : Set (ℝ × ℝ)) : Prop :=
 
 /-- **Attractivity of a set for the uncontrolled SIR model.** `A` attracts `D`: every solution of
 `Ṡ = -R̄ S I`, `İ = R̄ S I - I` with `R̄ = Rmax` starting in `D` lies, for every `ε > 0`, in
-`thickening ε A` for all large `τ`; that is, its distance to `A` tends to `0`.
+`thickening ε A` for all large `τ`. For nonempty `A` this says that the distance from the state to
+`A` tends to `0` (`Metric.mem_thickening_iff_infDist_lt`); for empty `A`, `thickening ε A` is
+empty and no solution starting in `D` qualifies.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
@@ -375,16 +378,6 @@ private theorem herdImmunity_of_lt_one {R : ℝ} (h : herdImmunity R < 1) :
     exact absurd h (lt_irrefl 1)
   · exact e
 
-private theorem mul_exp_neg_le (x : ℝ) : x * Real.exp (-x) ≤ Real.exp (-1) := by
-  have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (x - 1)) (Real.exp_pos (-x)).le
-  rw [← Real.exp_add, show x - 1 + -x = -1 by ring] at h
-  linarith [show (x - 1 + 1) * Real.exp (-x) = x * Real.exp (-x) by ring]
-
-private theorem mul_exp_neg_lt {x : ℝ} (hx : x ≠ 1) : x * Real.exp (-x) < Real.exp (-1) := by
-  have h := mul_lt_mul_of_pos_right (Real.add_one_lt_exp (sub_ne_zero.2 hx)) (Real.exp_pos (-x))
-  rw [← Real.exp_add, show x - 1 + -x = -1 by ring] at h
-  linarith [show (x - 1 + 1) * Real.exp (-x) = x * Real.exp (-x) by ring]
-
 private theorem exp_split (R S I : ℝ) :
     S * Real.exp (-(R * (S + I))) = S * Real.exp (-(R * S)) * Real.exp (-(R * I)) := by
   rw [mul_assoc, ← Real.exp_add]
@@ -398,7 +391,7 @@ private theorem neg_exp_neg_one_le_arg {R S I : ℝ} (hR : 0 ≤ R) (hS : 0 ≤ 
   have h3 : 0 ≤ R * S * Real.exp (-(R * S)) := by positivity
   calc R * S * Real.exp (-(R * S)) * Real.exp (-(R * I))
       ≤ R * S * Real.exp (-(R * S)) * 1 := mul_le_mul_of_nonneg_left h2 h3
-    _ ≤ Real.exp (-1) := by rw [mul_one]; exact mul_exp_neg_le (R * S)
+    _ ≤ Real.exp (-1) := by rw [mul_one]; exact mul_exp_neg_le_exp_neg_one (R * S)
 
 /-- `a ↦ a e^{-R a}` increases on `[0, 1/R]`. -/
 private theorem mul_exp_le_mul_exp {R a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
@@ -414,7 +407,7 @@ private theorem mul_exp_le_herdImmunity {R S : ℝ} (hR : 0 < R) (hS0 : 0 ≤ S)
     S * Real.exp (-(R * S)) ≤ herdImmunity R * Real.exp (-(R * herdImmunity R)) := by
   rcases lt_or_ge (herdImmunity R) 1 with h | h
   · rw [herdImmunity_of_lt_one h, mul_inv_cancel₀ hR.ne']
-    have := mul_exp_neg_le (R * S)
+    have := mul_exp_neg_le_exp_neg_one (R * S)
     calc S * Real.exp (-(R * S)) = R⁻¹ * (R * S * Real.exp (-(R * S))) := by
           field_simp
       _ ≤ R⁻¹ * Real.exp (-1) := mul_le_mul_of_nonneg_left this (inv_pos.2 hR).le
@@ -603,7 +596,7 @@ theorem eq_of_finalSusceptible_eq_herdImmunity {R S I : ℝ} (hR : 0 < R)
       have hlt : finalSusceptible R S 0 < finalSusceptible R (herdImmunity R) 0 := by
         refine finalSusceptible_lt_of_lt hR (herdImmunity_pos hR).le le_rfl ?_
         rw [add_zero, add_zero, he, mul_inv_cancel₀ hR.ne']
-        have := mul_exp_neg_lt hRS
+        have := mul_exp_neg_lt_exp_neg_one hRS
         calc S * Real.exp (-(R * S)) = R⁻¹ * (R * S * Real.exp (-(R * S))) := by field_simp
           _ < R⁻¹ * Real.exp (-1) := mul_lt_mul_of_pos_left this (inv_pos.2 hR)
       rw [finalSusceptible_herdImmunity hR, h] at hlt

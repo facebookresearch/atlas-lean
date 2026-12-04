@@ -102,10 +102,10 @@ Source: R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey and D. E. Knut
 Lambert W function*, Advances in Computational Mathematics 5 (1996), 329–359, Section 1 and
 Figure 1 (the real equation has no solution below `-e⁻¹`). -/
 theorem neg_exp_neg_one_le_lambertMap (y : ℝ) : -Real.exp (-1) ≤ lambertMap y := by
+  have h := Real.mul_exp_neg_le_exp_neg_one (-y)
+  rw [neg_neg] at h
   rw [lambertMap_apply]
-  have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-y - 1)) (Real.exp_pos y).le
-  rw [← Real.exp_add, show -y - 1 + y = -1 by ring] at h
-  linarith [show (-y - 1 + 1) * Real.exp y = -(y * Real.exp y) by ring]
+  linarith [show -y * Real.exp y = -(y * Real.exp y) by ring]
 
 /-- **Preimages of the Lambert map on the principal branch.** Every real `x ≥ -e⁻¹` equals
 `y e^y` for some real `y ≥ -1`; the endpoint `x = -e⁻¹` is attained at `y = -1`.
