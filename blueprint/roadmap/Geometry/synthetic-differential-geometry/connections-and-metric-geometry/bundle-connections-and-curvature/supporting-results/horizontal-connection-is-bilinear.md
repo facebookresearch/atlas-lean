@@ -1,6 +1,6 @@
 # Homogeneous horizontal connections have the two linearity laws
 
-Work in a cartesian closed category with finite limits and a commutative ring object $R$.
+Work in a ringed topos with the MR finite-polynomial-locus KL property.
 
 Assume the MR generalized KL property and MR-microlinearity of $M$.
 For a homogeneous horizontal connection, fixing $u\in T_xM$ makes

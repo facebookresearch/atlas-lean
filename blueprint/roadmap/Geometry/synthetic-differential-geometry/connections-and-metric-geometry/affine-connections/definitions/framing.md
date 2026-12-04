@@ -2,7 +2,7 @@
 
 Work in a category with finite limits; every condition is a condition on morphisms or subobjects.
 
-Fix a commutative ring object $R$ and a finite-free module $V$. a $V$-framing is an isomorphism
+Fix a commutative ring object $R$ and a finite-free module $V$. A $V$-framing is an isomorphism
 $$k:M\times D(V)\longrightarrow M_{(1)}$$
 over the first projection to $M$, with $k_x(0)=x$ in each fibre.
 It is a uniformly parametrized family of pointed bijections $k_x:D(V)\to M_1(x)$,

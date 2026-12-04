@@ -1,6 +1,6 @@
 # MR microlinearity supplies infinitesimal linearity
 
-Work in a cartesian closed category with finite limits and a commutative ring object $R$.
+Work in a ringed topos with the MR finite-polynomial-locus KL property.
 
 If $R$ has the MR generalized KL property and $M$ is MR-microlinear, then
 restriction to the $n$ axes gives
