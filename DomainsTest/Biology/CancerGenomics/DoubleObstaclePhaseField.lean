@@ -11,6 +11,7 @@ module
 public import Domains.Biology.CancerGenomics.DoubleObstaclePhaseField
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
 # Tests for the double-obstacle phase-field tumor control model
@@ -24,6 +25,10 @@ public import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
   satisfiable with nonzero solutions.
 * Junk rejection: a time-derivative witness `t⁻¹`, which is not in `L²(Q)`, is rejected by
   `IsWeakTimeDeriv`, whatever the integral identity says.
+* Concrete values: the coordinate functions have time and spatial derivatives `1`; a nonzero
+  smooth bump is an interior, a Neumann and a `𝒬` test function; `qNorm` of a constant `c` is
+  `2 |c| (meas Q)^{1/2}`, positive for `c ≠ 0`; `∂I_{[-1,1]}(1) = [0, ∞)`, `∂I_{[-1,1]}(r) ⊆ {0}`
+  for `|r| < 1`, and `∂I_{[-1,1]}(2) = ∅`.
 -/
 
 @[expose] public section
@@ -231,6 +236,119 @@ theorem not_memLp_inv_time :
 theorem not_isWeakTimeDeriv_inv_time (u : ℝ × Space → ℝ) :
     ¬ IsWeakTimeDeriv 1 unitBall u (fun z => z.1 ^ (-1 : ℝ)) :=
   fun h => not_memLp_inv_time h.2.1
+
+/-! ### Concrete values of the operators, test functions, `qNorm` and `∂I_{[-1,1]}` -/
+
+/-- The time coordinate has time derivative `1`. -/
+theorem timeDeriv_fst (z : ℝ × Space) : timeDeriv (fun w : ℝ × Space => w.1) z = 1 := by
+  have h : (fun w : ℝ × Space => w.1) = ⇑(ContinuousLinearMap.fst ℝ ℝ Space) := rfl
+  rw [timeDeriv, h, ContinuousLinearMap.fderiv]
+  rfl
+
+/-- The `i`-th space coordinate has `i`-th spatial derivative `1`. -/
+theorem spaceDeriv_coord (i : Fin 3) (z : ℝ × Space) :
+    spaceDeriv i (fun w : ℝ × Space => w.2 i) z = 1 := by
+  have h : (fun w : ℝ × Space => w.2 i) =
+      ⇑((EuclideanSpace.proj i : Space →L[ℝ] ℝ).comp (ContinuousLinearMap.snd ℝ ℝ Space)) := by
+    funext w; simp
+  rw [spaceDeriv, h, ContinuousLinearMap.fderiv]
+  simp
+
+/-- A smooth bump centered at `(1/2, 0)` with radii `1/8` and `1/4`. -/
+noncomputable def bump : ContDiffBump ((1 / 2 : ℝ), (0 : Space)) :=
+  ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
+
+theorem bump_tsupport_subset : tsupport bump ⊆ Ioo 0 1 ×ˢ unitBall := by
+  have hr : bump.rOut = 1 / 4 := rfl
+  rw [bump.tsupport_eq, hr]
+  intro z hz
+  rw [Metric.mem_closedBall, Prod.dist_eq] at hz
+  have h1 := (le_max_left _ _).trans hz
+  have h2 := (le_max_right _ _).trans hz
+  rw [Real.dist_eq] at h1
+  rw [dist_zero_right] at h2
+  obtain ⟨h1a, h1b⟩ := abs_le.1 h1
+  refine ⟨⟨by linarith, by linarith⟩, ?_⟩
+  simp only [unitBall, mem_ofPred_eq]
+  nlinarith [norm_nonneg z.2]
+
+/-- The bump is a nonzero interior test function on `(0, 1) × B(0, 1)`. -/
+theorem bump_isInteriorTest : IsInteriorTest 1 unitBall bump :=
+  ⟨bump.contDiff, bump.hasCompactSupport, bump_tsupport_subset⟩
+
+/-- The bump is a Neumann test function for `T = 1`. -/
+theorem bump_isNeumannTest : IsNeumannTest 1 bump :=
+  ⟨bump.contDiff, bump.hasCompactSupport,
+    bump_tsupport_subset.trans (prod_mono le_rfl (subset_univ _))⟩
+
+/-- The bump is a test function for `𝒬`. -/
+theorem bump_isQTest : Problem.IsQTest bump := by
+  refine ⟨bump.contDiff, bump.hasCompactSupport, fun t ht x => ?_⟩
+  apply image_eq_zero_of_notMem_tsupport
+  intro hmem
+  have := (bump_tsupport_subset hmem).1.1
+  simp only at this
+  linarith
+
+/-- The bump is nonzero: it equals `1` at its center. -/
+theorem bump_center : bump ((1 / 2 : ℝ), (0 : Space)) = 1 :=
+  bump.one_of_mem_closedBall (Metric.mem_closedBall_self bump.rIn_pos.le)
+
+/-- `qNorm` of a constant `c` is `2 |c| (meas Q)^{1/2}`. -/
+theorem qNorm_const (c : ℝ) : zeroProblem.qNorm (fun _ => c) =
+    2 * |c| * √((cylinder 1 unitBall).real univ) := by
+  have h1 : timeDeriv (fun _ : ℝ × Space => c) = fun _ => 0 := by
+    funext z; simp [timeDeriv]
+  have h2 : ∀ i, spaceDeriv i (fun _ : ℝ × Space => c) = fun _ => 0 := fun i => by
+    funext z; simp [spaceDeriv]
+  have e : ∀ m : ℝ, 0 ≤ m → √(m * c ^ 2) + √(m * c ^ 2) = 2 * |c| * √m := fun m hm => by
+    rw [Real.sqrt_mul hm, Real.sqrt_sq_eq_abs]; ring
+  simp only [Problem.qNorm, h1, h2]
+  simp only [zeroProblem, integral_const, smul_eq_mul]
+  simpa using e _ measureReal_nonneg
+
+/-- `qNorm` is positive on a nonzero constant. -/
+theorem qNorm_const_pos {c : ℝ} (hc : c ≠ 0) : 0 < zeroProblem.qNorm (fun _ => c) := by
+  rw [qNorm_const]
+  have hball : 0 < volume unitBall := by
+    rw [unitBall_eq]; exact Metric.measure_ball_pos _ _ one_pos
+  have hfin : volume unitBall < ⊤ := by
+    rw [unitBall_eq]; exact measure_ball_lt_top
+  have hm : 0 < (cylinder 1 unitBall).real univ := by
+    rw [measureReal_def, cylinder, ← univ_prod_univ, Measure.prod_prod,
+      Measure.restrict_apply_univ, Measure.restrict_apply_univ, Real.volume_Ioo]
+    refine ENNReal.toReal_pos ?_ ?_
+    · simpa using hball.ne'
+    · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin.ne
+  have := abs_pos.2 hc
+  positivity
+
+/-- At `r = 1`, `s ∈ ∂I_{[-1,1]}(1)` exactly when `s ≥ 0`. -/
+theorem memObstacleSubdiff_one_iff (s : ℝ) : MemObstacleSubdiff 1 s ↔ 0 ≤ s := by
+  constructor
+  · rintro ⟨-, h⟩
+    have := h (-1) ⟨le_rfl, by norm_num⟩
+    linarith
+  · intro hs
+    refine ⟨⟨by norm_num, le_rfl⟩, fun y hy => ?_⟩
+    nlinarith [hy.2]
+
+/-- For `|r| < 1`, the only element of `∂I_{[-1,1]}(r)` is `0`. -/
+theorem eq_zero_of_memObstacleSubdiff {r s : ℝ} (hr : |r| < 1) (h : MemObstacleSubdiff r s) :
+    s = 0 := by
+  obtain ⟨-, h⟩ := h
+  have h1 := h 1 ⟨by norm_num, le_rfl⟩
+  have h2 := h (-1) ⟨le_rfl, by norm_num⟩
+  obtain ⟨hr1, hr2⟩ := abs_lt.1 hr
+  rcases lt_trichotomy s 0 with hs | hs | hs
+  · nlinarith
+  · exact hs
+  · nlinarith
+
+/-- `∂I_{[-1,1]}(2)` is empty. -/
+theorem not_memObstacleSubdiff_two (s : ℝ) : ¬ MemObstacleSubdiff 2 s := fun h => by
+  have := h.1.2
+  norm_num at this
 
 end DomainsTest.Biology.CancerGenomics.DoubleObstaclePhaseField
 
