@@ -41,28 +41,30 @@ proves these equivalences for the solutions on `[0, ∞)` of the library's repli
 
 ## Main results
 
-* `hasDerivAt_lyapunovFunction`: along every solution in the positive orthant, `V` changes at the
-  rate `-(det A / 2) (∑ⱼ xⱼ / uⱼ) ∑ᵢ (T(x)ᵢ - T(n)ᵢ)²`.
+* `hasDerivAt_lyapunovFunction`: for `aᵢ, bᵢ > 0`, along every solution, at each time `t ≥ 0` at
+  which every `xᵢ(t) > 0`, `V` changes at the rate `-(det A / 2) (∑ⱼ xⱼ / uⱼ) ∑ᵢ (T(x)ᵢ - T(n)ᵢ)²`.
 * `tendsto_of_det_pos`: for `aᵢ, bᵢ > 0` and `det A > 0`, every solution starting in the interior
   of `S₃` converges to `z`.
 * `not_tendsto_of_det_nonpos`: for `aᵢ, bᵢ > 0` and `det A ≤ 0`, no solution starting in the
   interior of `S₃` at a point other than `z` converges to `z`.
-* `zeeman_tfae`: Zeeman's equivalences (a) ⇔ (b) ⇔ (c) ⇔ (d).
+* `zeeman_tfae`: for `aᵢ, bᵢ > 0`, Zeeman's equivalences (a) ⇔ (b) ⇔ (c) ⇔ (d).
 
 ## Implementation notes
 
 The power product `∏ xᵢ ^ zᵢ` changes along interior solutions at the rate `zᵀ A x - xᵀ A x`
-(Hofbauer and Sigmund 2003, (5)), whose sign is not that of `det A` for every such game. Instead,
-the weights `u = (b₂ b₃ + a₂ b₃ + a₂ a₃, b₃ b₁ + a₃ b₁ + a₃ a₁, b₁ b₂ + a₁ b₂ + a₁ a₂)` satisfy
-`bᵢ uᵢ - aᵢ₊₁ uᵢ₊₁ = det A` (indices mod 3), so the game `A diag(u)` has `Bᵢⱼ + Bⱼᵢ = det A` for
-`i ≠ j`. For `T(x) = (xᵢ / uᵢ)ᵢ / ∑ⱼ xⱼ / uⱼ` and `n = restWeight a b`, the function
-`V(x) = ∑ᵢ T(n)ᵢ log (T(n)ᵢ / T(x)ᵢ)` vanishes at `z`, is positive at every other interior point
-of `S₃`, and changes at the rate above. So for `det A > 0` it is a strict Lyapunov function, and
-compactness of `S₃` and the intermediate value theorem give Lyapunov stability and global
+(Hofbauer and Sigmund 2003, (5)), which for some of these games takes both signs near `z`; the
+tests give one with `det A > 0`. Instead, for all real `a` and `b`, the weights
+`u = (b₂ b₃ + a₂ b₃ + a₂ a₃, b₃ b₁ + a₃ b₁ + a₃ a₁, b₁ b₂ + a₁ b₂ + a₁ a₂)` satisfy
+`bᵢ uᵢ - aᵢ₊₁ uᵢ₊₁ = det A` (indices mod 3), so the game `B = A diag(u)` has `Bᵢⱼ + Bⱼᵢ = det A`
+for `i ≠ j`. For `aᵢ, bᵢ > 0`, `T(x) = (xᵢ / uᵢ)ᵢ / ∑ⱼ xⱼ / uⱼ` and `n = restWeight a b`, the
+function `V(x) = ∑ᵢ T(n)ᵢ log (T(n)ᵢ / T(x)ᵢ)` vanishes at `z`, is positive at every other interior
+point of `S₃`, and changes at the rate above. So for `det A > 0` it is a strict Lyapunov function,
+and compactness of `S₃` and the intermediate value theorem give Lyapunov stability and global
 attraction, as in `Domains.Biology.Dynamics.ReplicatorStability`; for `det A ≤ 0` it does not
 decrease, so no other interior orbit converges to `z`. Solutions exist from every point of `S₃`
-(`Replicator.exists_isSolution_mulVec`). This Lyapunov function and the proof are derived here:
-the source states the theorem without proof.
+(`Replicator.exists_isSolution_mulVec`). Hofbauer and Sigmund (2003) state the theorem without
+proof, citing Zeeman (1980), which was not read; this Lyapunov function and the proof are derived
+here.
 
 ## References
 
@@ -528,8 +530,8 @@ and wins `bᵢ > 0` with `det A > 0` (`A = rpsMatrix a b`), let `z` be the inter
 the replicator equation of `A`. Then every solution `x` of that equation on `[0, ∞)` with `x(0)`
 in the interior of `S₃` converges to `z`.
 
-Source: Zeeman (1980); Hofbauer and Sigmund (2003), Theorem 2 ((c) ⇒ (b)); the proof, by the
-Lyapunov function `lyapunovFunction a b`, is derived here. -/
+Source: Hofbauer and Sigmund (2003), Theorem 2, (c) ⇒ (b), after Zeeman (1980); the proof, by
+the Lyapunov function `lyapunovFunction a b`, is derived here. -/
 theorem tendsto_of_det_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (hdet : 0 < (rpsMatrix a b).det) {z : Fin 3 → ℝ} (hz : InInterior z)
     (hrest : Replicator.IsRestPoint (fun y => rpsMatrix a b *ᵥ y) z) {x : ℝ → Fin 3 → ℝ}
@@ -585,9 +587,9 @@ theorem tendsto_of_det_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
 point of the replicator equation of `A`. Then no solution `x` of that equation on `[0, ∞)` with
 `x(0)` in the interior of `S₃` and `x(0) ≠ z` converges to `z`.
 
-Source: Zeeman (1980); Hofbauer and Sigmund (2003), Theorem 2 (the closed orbits for `det A = 0`
-and the convergence to the boundary for `det A < 0`); the proof, by the Lyapunov function
-`lyapunovFunction a b`, is derived here. -/
+Source: derived here, by the Lyapunov function `lyapunovFunction a b`; it follows from Theorem 2
+of Hofbauer and Sigmund (2003), after Zeeman (1980), by which for `det A = 0` the interior orbits
+are closed orbits around `z` and for `det A < 0` they converge to the boundary of `S₃`. -/
 theorem not_tendsto_of_det_nonpos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (hdet : (rpsMatrix a b).det ≤ 0) {z : Fin 3 → ℝ} (hz : InInterior z)
     (hrest : Replicator.IsRestPoint (fun y => rpsMatrix a b *ᵥ y) z) {x : ℝ → Fin 3 → ℝ}
