@@ -3512,8 +3512,11 @@ class Batches(unittest.TestCase):
             result = self.tool(*args)
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn(refusal, result.stderr)
-            self.assertIn("Until a maintainer resolves that merge, no batch can tell where the last one ended",
-                          result.stderr)
+            self.assertIn(f"Until that merge is resolved, no batch can tell where the last one ended: if it is "
+                          f"understood, add {merge}, a space and the reason to scripts/graph-batch-resolved.txt in a "
+                          "reviewed pull request", result.stderr)
+            # What the re-check would tell the refresh's author is left out: no one can push to a merged head.
+            self.assertNotIn("make a new batch", result.stderr)
         # A batch made on that main, as make made it before it fails closed, is refused by verify the same way.
         self.assertEqual(self.tool("make", "--base", through, setup="batch.refresh_problem = lambda *args: None")
                          .returncode, 0)
@@ -3713,6 +3716,141 @@ class Batches(unittest.TestCase):
         result = self.tool("verify", setup=count + "; batch.BODY_LIMIT = 10")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("rechecks: 1\n", result.stderr)
+
+    def resolve(self, number: int, *lines: str) -> str:
+        """Merge a pull request that writes scripts/graph-batch-resolved.txt with a comment and *lines*."""
+        return self.merge(number, lambda: self.write(batch.RESOLVED_PATH, "# Resolved merges.\n" + "".join(
+            f"{line}\n" for line in lines)), "Graph: none\n")
+
+    def test_a_resolved_merge_is_passed_over_and_the_next_batch_follows(self) -> None:
+        # The review's case: a pull request whose head copies a refresh's subject stops base, make and verify. Once a
+        # reviewed pull request lists its merge with a reason, all three pass over it, and the next batch is made and
+        # verified; a claim the list does not name still stops them.
+        commit, through = self.batch_on_main()
+        bad, merge = self.land_head(10, batch.refresh_subject(commit, through) + "\n")
+        clear = f"add {merge}, a space and the reason to scripts/graph-batch-resolved.txt in a reviewed pull request"
+        for args in (("base",), ("make", "--base", self.base), ("verify", commit)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{merge} merged {bad}, whose message is a refresh's, but its re-check fails", result.stderr)
+            self.assertIn(clear, result.stderr)
+        self.resolve(11, f"{merge} A documentation pull request whose head copied a refresh's subject.")
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+        result = self.tool("base")
+        self.assertIn("No batch on this branch yet", result.stdout)
+        self.assertNotIn("error:", result.stderr)
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.land(12, "batch-1")
+        self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_resolved"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.tool("make").returncode, 0)
+        self.git("reset", "-q", "--hard", "HEAD^")
+        other, second = self.land_head(14, batch.refresh_subject(commit, through) + "\n", "Other docs.\n")
+        for args in (("base",), ("make",)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{second} merged {other}, whose message is a refresh's", result.stderr)
+
+    def test_a_malformed_resolved_list_stops_base_make_and_verify(self) -> None:
+        commit, through = self.batch_on_main()
+        bad, merge = self.land_head(10, batch.refresh_subject(commit, through) + "\n")
+        shape = "is not a merge's full commit name, one space and a reason"
+        cases = [
+            ([f"{merge[:12]} Short."], 2, shape),
+            ([f"{merge.upper()} Upper case."], 2, shape),
+            ([merge], 2, shape),
+            ([f"{merge}  Two spaces."], 2, shape),
+            ([f"{merge} Once.", f"{merge} Twice."], 3, f"lists {merge} again"),
+            ([f"{bad} The pull request's own commit."], 2,
+             f"lists {bad}, which is no merge of main's first-parent history"),
+            ([f"{self.base} A commit of main that merges nothing."], 2,
+             f"lists {self.base}, which is no merge of main's first-parent history"),
+        ]
+        for number, (lines, line, problem) in enumerate(cases, 20):
+            with self.subTest(lines=lines):
+                self.git("reset", "-q", "--hard", merge)
+                head = self.resolve(number, *lines)
+                for args in (("base",), ("make", "--base", self.base), ("verify", commit)):
+                    result = self.tool(*args)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f"scripts/graph-batch-resolved.txt, line {line}, at {head}, {problem}: fix it in a "
+                                  "reviewed pull request", result.stderr)
+
+    def test_a_claim_merged_before_the_last_batchs_through_stops_nothing(self) -> None:
+        # The review's case: a claim that fails its re-check, merged before the commit the last batch was made on, is
+        # no longer base's or make's concern, nor the description's count of earlier batches (make --bodies).
+        self.lean_only_merges()
+        bad, merge = self.land_head(10, batch.refresh_subject(self.base, self.base) + "\n")
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "before_batch"))
+        unseen = "batch.REFRESH_ENVELOPE = batch.re.compile('(?!)')"
+        result = self.tool("make", "--base", self.base, setup=unseen)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.land(12, "batch-1")
+        self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_batch"))
+        for args in (("base",), ("make",)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertNotIn(merge, result.stderr)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_refreshed_batch_older_than_the_last_one_is_not_rechecked(self) -> None:
+        # The review's case for the bound: a refreshed batch lands, then another batch; make of the batch after that
+        # re-checks no refresh, as the older one's range ends before its base.
+        commit, _ = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        self.bodies["10"] = "Graph: batch\n"
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        self.assertEqual(self.tool("make").returncode, 0)
+        self.land(12, "batch-2")
+        self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_two"))
+        count = ("import atexit; calls = []; check = batch.check_refresh; "
+                 "batch.check_refresh = lambda *args: calls.append(args) or check(*args); "
+                 "atexit.register(lambda: print(f'rechecks: {len(calls)}', file=sys.stderr))")
+        for args in (("base",), ("make",)):
+            result = self.tool(*args, setup=count)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("rechecks: 0\n", result.stderr)
+        result = self.tool("verify", setup=count + "; batch.BODY_LIMIT = 10")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("rechecks: 0\n", result.stderr)
+
+    def test_a_runners_rename_settings_change_no_merge(self) -> None:
+        # The review's case: main renames a folder page the batch extends, and the refresh follows the rename. A runner
+        # whose git configuration turns rename detection off, counts copies or caps it gets the same refresh, and the
+        # same verify and base once it lands.
+        commit, _ = self.batch_on_main()
+        folder = "blueprint/roadmap/Algebra/groups/sylow-theorems"
+
+        def rename() -> None:
+            self.git("mv", f"{folder}/README.md", f"{folder}/index.md")
+            self.cosets()
+
+        self.graph_pr(9, rename)
+        refreshed, description = self.refresh(commit)
+        self.assertIn("sylow-count.md", self.git("show", f"{refreshed}:{folder}/index.md"))
+        self.git("reset", "-q", "--hard", "HEAD")
+        for key, value in (("merge.renames", "false"), ("diff.renames", "copies"), ("merge.directoryRenames", "true"),
+                           ("merge.renameLimit", "1"), ("diff.renameLimit", "1")):
+            self.git("config", key, value)
+        self.assertNotEqual(self.conflicted("main", commit), ["scripts/wiki-sync.json"])
+        again, repeated = self.refresh(commit)
+        self.assertEqual(self.git("rev-parse", f"{again}^{{tree}}"), self.git("rev-parse", f"{refreshed}^{{tree}}"))
+        self.assertEqual(repeated.replace(again, refreshed), description)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        self.bodies["10"] = "Graph: batch\n"
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_rename"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(commit, result.stdout)
 
     def test_a_head_with_a_refresh_subject_that_is_no_refresh_is_refused(self) -> None:
         # Its subject names another batch, or a main commit no later than the batch's own: no refresh, for refresh and
