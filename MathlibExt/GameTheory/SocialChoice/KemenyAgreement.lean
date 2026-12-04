@@ -272,11 +272,6 @@ theorem isKemenyRanking_iff_forall_kemenyAgreement_le [Fintype Voter] (P : Profi
 def kemenyRankings [Fintype Voter] (P : Profile Alt Voter) : Set (StrictTotalOrder Alt) :=
   {r | IsKemenyRanking P r}
 
-/-- Every finite profile has a Kemeny ranking. -/
-theorem kemenyRankings_nonempty [Fintype Voter] (P : Profile Alt Voter) :
-    (kemenyRankings P).Nonempty :=
-  exists_isKemenyRanking P
-
 /-- Rankings optimal for both terms of a sum are exactly the optimal rankings of the sum, when
 some ranking is optimal for both. -/
 private theorem setOf_forall_add_le {X : Type*} {f g : X → ℕ}

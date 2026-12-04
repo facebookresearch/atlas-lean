@@ -16,7 +16,7 @@ $\sum_{i : \Delta_i > 0} 2/\Delta_i$.
 
 This node states a precise result. A good expansion adds a page for the pending prerequisite below and links it under the dependency sections.
 
-- Statement prerequisite: relative entropy (Kullback–Leibler divergence) of probability measures on a general measurable space, with values in $[0, \infty]$.
+- Proof prerequisite: the Bretagnolle–Huber inequality $P(A) + Q(A^c) \ge \tfrac12 \exp(-D(P \,\|\, Q))$, which the source's proof of Theorem 16.2 applies with the event $A = \{T_i(n) > n/2\}$.
 
 ## Depends on
 
@@ -24,10 +24,13 @@ This node states a precise result. A good expansion adds a page for the pending 
 - [Regret of a bandit policy](canonical-bandit-model/regret.md)
 - [Pull count of an arm](canonical-bandit-model/pull-count.md)
 - [Bandits with finite means](canonical-bandit-model/has-finite-means.md)
+- [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
 
 ## Proof depends on
 
 - [Divergence decomposition for stochastic bandits](divergence-decomposition-for-stochastic-bandits.md)
+- [Regret decomposition for stochastic bandits](regret-decomposition-for-stochastic-bandits.md)
+- [Kullback–Leibler divergence between real Gaussians](../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/kullback-leibler-divergence-between-real-gaussia/kl-div-gaussian-real.md)
 
 ## Sources
 
