@@ -2,7 +2,7 @@
 
 For a finite portfolio with positive earned exposure and at least one claim, total loss per unit of exposure equals pooled claim frequency times pooled mean severity. Pool the counts and losses before dividing: exposure weights the frequency and loss cost, but claim count weights the severity.
 
-Use the [observed claim ratios](earned-exposure-and-claim-ratios.md) for disjoint classes on the same basis. Set $E=\sum_j e_j>0$, $N=\sum_j n_j>0$ and $L=\sum_j L_j$. Then
+**Lemma.** Use the [observed claim ratios](earned-exposure-and-claim-ratios.md) for finitely many disjoint classes with positive earned exposure on the same basis. Set $E=\sum_j e_j>0$, $N=\sum_j n_j>0$ and $L=\sum_j L_j$. Then
 
 $$
  \frac{N}{E}=\sum_j\frac{e_j}{E}f_j,\qquad
@@ -25,7 +25,7 @@ These are illustrative observations for one accident year, at one valuation date
 
 Directly, $15{,}000/200=75$ dollars per car-year. The exposure shares $(1/2,1/4,1/4)$ give frequency $0.5(0.04)+0.25(0.02)+0.25(0)=0.025$ and loss cost $0.5(80)+0.25(140)+0.25(0)=75$. Among classes with claims the claim shares are $4/5$ and $1/5$, giving mean severity $0.8(2{,}000)+0.2(7{,}000)=3{,}000$. The second route therefore gives $0.025(3{,}000)=75$.
 
-Why not average the two observed class severities equally? That gives 4,500 dollars per claim and a spurious loss cost of 112.50. Dropping C from **exposure** instead gives $15{,}000/150=100$: C supplied 50 car-years of coverage. Its class loss cost is zero, but it has no severity to multiply by zero. If **every** class is claim-free, $L/E=0$ and $N/E=0$ remain defined, while $L/N$ and the factorization using observed severity do not. If total exposure is zero, neither exposure-based ratio is defined.
+Why not average the two observed class severities equally? That gives 4,500 dollars per claim and a spurious loss cost of 112.50. Dropping C from **exposure** instead gives $15{,}000/150=100$: C supplied 50 car-years of coverage. Its class loss cost is zero, but it has no severity to multiply by zero. If **every** class is claim-free, $L/E=0$ and $N/E=0$ remain defined, while $L/N$ and the factorization using observed severity do not. Neither ratio per exposure extends to a portfolio with no earned exposure; that case is outside the lemma.
 
 ## From experience to a quote
 
