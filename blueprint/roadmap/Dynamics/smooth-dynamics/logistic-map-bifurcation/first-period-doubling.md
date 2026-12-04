@@ -9,6 +9,8 @@ $$
 
 This cycle is locally asymptotically stable for $3<r<1+\sqrt6$ and repelling for $1+\sqrt6<r\le4$. As $r$ decreases to $3$, both points approach the fixed point $2/3$. There is no orbit of least period two for $0\le r\le3$.
 
+Stability and repulsion of the cycle mean local asymptotic stability and repulsion, respectively, of **each** point as a fixed point of the return map $f_r^2=f_r\circ f_r$. Thus, near an attracting pair, the even iterates converge to the nearby member and the odd iterates converge to the other.
+
 ## Finding the cycle, not just a return
 
 Write $f_r^2=f_r\circ f_r$, not the square of the value. Fixed points of $f_r$ also solve $f_r^2(x)=x$. Separate them before counting:

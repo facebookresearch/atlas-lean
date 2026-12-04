@@ -2,6 +2,8 @@
 
 For $0\le r\le4$, the map $f_r(x)=rx(1-x)$ sends $[0,1]$ into itself. Zero is always fixed and has multiplier $r$. A distinct nonzero fixed point in this interval exists exactly when $r>1$: it is $p_r=1-1/r$, with multiplier $2-r$. Thus $p_r$ is locally asymptotically stable for $1<r<3$ and repelling for $3<r\le4$.
 
+Here local asymptotic stability means that for every $\varepsilon>0$ there is $\delta>0$ such that all $x\in[0,1]$ with $|x-p|<\delta$ satisfy $|f_r^n(x)-p|<\varepsilon$ for all $n\ge0$, and that all starts in some neighborhood converge to $p$. Repelling means that some relative neighborhood of $p$ is eventually left by every other point starting there.
+
 ## Where the branches come from
 
 On the interval, $0\le x(1-x)=1/4-(x-1/2)^2\le1/4$. The parameter bound therefore matters: the critical value $f_r(1/2)=r/4$ cannot escape the interval. The fixed-point equation factors as $x(r-1-rx)=0$. Keep the root zero before dividing. At $r=0$ the whole interval maps to zero; for $0<r<1$ the algebraic second root is negative; at $r=1$ it coincides with zero.
