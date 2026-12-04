@@ -78,11 +78,41 @@ theorem evenOdd_eq_parityPiece
     rw [hxo]
     exact (DirectSum.decompose (evenOdd Q) x 1).property
 
+/-- For any quadratic form over a commutative ring, the grade involution of
+Mathlib's native `evenOdd` grading is exactly `CliffordAlgebra.involute`.
+No cancellation of two, inverse of two or eigenspace identification is used. -/
+theorem gradeInvolution_evenOdd :
+    GradedAlgebra.gradeInvolution (evenOdd Q) =
+      (involute : CliffordAlgebra Q →ₐ[R] CliffordAlgebra Q) := by
+  apply AlgHom.ext
+  intro x
+  induction x using DirectSum.Decomposition.inductionOn (evenOdd Q) with
+  | zero => simp
+  | homogeneous a =>
+      rename_i i
+      rw [GradedAlgebra.gradeInvolution_of_mem (evenOdd Q) a.property]
+      rcases ZMod.eq_zero_or_one i with rfl | rfl
+      · simpa only [uzpow_zero, one_smul] using (involute_eq_of_mem_even a.property).symm
+      · simpa only [uzpow_one, Units.neg_smul, one_smul] using
+          (involute_eq_of_mem_odd a.property).symm
+  | add x y hx hy => simp only [map_add, hx, hy]
+
 end CliffordAlgebra
 
 namespace ExteriorAlgebra
 
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
+
+/-- The genuine native `evenOdd` grading of an exterior algebra satisfies the
+Koszul sign law over every commutative ring, including characteristic two.
+The grade family is not replaced by parity eigenspaces. -/
+theorem evenOdd_isSupercommutative :
+    GradedAlgebra.IsSupercommutative (CliffordAlgebra.evenOdd (0 : QuadraticForm R M)) := by
+  intro i j x y hx hy
+  simpa [mul_comm i j] using CliffordAlgebra.map_mul_map_of_isOrtho_of_mem_evenOdd
+    (QuadraticMap.Isometry.id (0 : QuadraticForm R M))
+    (QuadraticMap.Isometry.id (0 : QuadraticForm R M))
+    (fun _ _ ↦ QuadraticMap.IsOrtho.all _ _) x y hx hy
 
 /-- For any linearly indexed `R`-basis `b` over a commutative scalar ring,
 the native finite-subset exterior basis diagonalizes grade involution with

@@ -9,136 +9,91 @@ module
 
 import MathlibExt.RingTheory.SuperAlgebra.WeilTensor
 
-/-! Consumers with supplied gradings, including scalar augmentation over the
-integers where two is not invertible. Characteristic-two exterior constructors
-are exercised in the exterior tests; the tensor's factor eigenspace gradings
-remain genuine supplied hypotheses. -/
+/-! Generic native grading consumers and a scalar tensor over the integers,
+where two is not invertible. Nontrivial characteristic-two exterior tensors
+are exercised in `ExteriorAlgebra/ParityTests`. -/
 
 noncomputable section
 
-open scoped TensorProduct DirectSum
+open scoped TensorProduct
 
 namespace MathlibExtTest.SuperWeilTensor
 
 section Generic
 
-variable {R A B : Type*} [CommRing R] [Ring A] [Ring B]
-variable [Algebra R A] [Algebra R B]
-variable (p : A →ₐ[R] A) (q : B →ₐ[R] B)
-variable [GradedAlgebra p.parityPiece] [GradedAlgebra q.parityPiece]
+variable {R : Type*} [CommRing R]
+variable {A B : Type*} [Ring A] [Ring B] [Algebra R A] [Algebra R B]
+variable (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B)
+variable [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
 
 example (U : Submodule R A) (V : Submodule R B) (a : U) (b : V) :
-    ((a : A) ᵍ⊗ₜ[R] (b : B) : p.parityPiece ᵍ⊗[R] q.parityPiece) ∈
-      GradedTensorProduct.tensorSubmodule p q U V :=
-  GradedTensorProduct.tmul_mem_tensorSubmodule p q U V a.property b.property
+    ((a : A) ᵍ⊗ₜ[R] (b : B) : 𝒜 ᵍ⊗[R] ℬ) ∈
+      GradedTensorProduct.tensorSubmodule 𝒜 ℬ U V :=
+  GradedTensorProduct.tmul_mem_tensorSubmodule 𝒜 ℬ U V a.property b.property
 
 example (U U' : Submodule R A) (V V' : Submodule R B)
-    (hU : Set.MapsTo p U' U') (hV : V.IsHomogeneous q.parityPiece) :
-    GradedTensorProduct.tensorSubmodule p q U V *
-      GradedTensorProduct.tensorSubmodule p q U' V' ≤
-        GradedTensorProduct.tensorSubmodule p q (U * U') (V * V') :=
-  GradedTensorProduct.tensorSubmodule_mul_le p q U U' V V' hU hV
+    (hU : Set.MapsTo (GradedAlgebra.gradeInvolution 𝒜) U' U') (hV : V.IsHomogeneous ℬ) :
+    GradedTensorProduct.tensorSubmodule 𝒜 ℬ U V *
+      GradedTensorProduct.tensorSubmodule 𝒜 ℬ U' V' ≤
+        GradedTensorProduct.tensorSubmodule 𝒜 ℬ (U * U') (V * V') :=
+  GradedTensorProduct.tensorSubmodule_mul_le 𝒜 ℬ U U' V V' hU hV
 
 example (a c : A) (b d : B) :
-    (a ᵍ⊗ₜ[R] b * c ᵍ⊗ₜ[R] d : p.parityPiece ᵍ⊗[R] q.parityPiece) =
-      (a * c) ᵍ⊗ₜ[R] (GradedAlgebra.proj q.parityPiece 0 b * d) +
-        (a * p c) ᵍ⊗ₜ[R] (GradedAlgebra.proj q.parityPiece 1 b * d) :=
-  GradedTensorProduct.tmul_mul_parity p q a c b d
+    (a ᵍ⊗ₜ[R] b * c ᵍ⊗ₜ[R] d : 𝒜 ᵍ⊗[R] ℬ) =
+      (a * c) ᵍ⊗ₜ[R] (GradedAlgebra.proj ℬ 0 b * d) +
+        (a * GradedAlgebra.gradeInvolution 𝒜 c) ᵍ⊗ₜ[R] (GradedAlgebra.proj ℬ 1 b * d) :=
+  GradedTensorProduct.tmul_mul_parity 𝒜 ℬ a c b d
+
+example (h𝒜 : GradedAlgebra.IsSupercommutative 𝒜)
+    (hℬ : GradedAlgebra.IsSupercommutative ℬ) : SuperCommAlgebra R (𝒜 ᵍ⊗[R] ℬ) :=
+  GradedTensorProduct.superCommAlgebra 𝒜 ℬ h𝒜 hℬ
+
+example (f : 𝒜 →ₐᵍ[R] GradedAlgebra.trivialGrading R R)
+    (g : ℬ →ₐᵍ[R] GradedAlgebra.trivialGrading R R) (a : A) (b : B) :
+    GradedTensorProduct.tensorAugmentation 𝒜 ℬ f g (a ᵍ⊗ₜ[R] b) = f a * g b :=
+  GradedTensorProduct.tensorAugmentation_tmul 𝒜 ℬ f g a b
+
+example (ε : A →ₐ[R] R) (hodd : ∀ x ∈ 𝒜 1, ε x = 0) :
+    (AlgHom.toTriviallyGradedHom 𝒜 ε hodd).toAlgHom = ε :=
+  AlgHom.toTriviallyGradedHom_toAlgHom 𝒜 ε hodd
+
+example (f : 𝒜 →ₐᵍ[R] ℬ) (x : A) :
+    f (GradedAlgebra.gradeInvolution 𝒜 x) = GradedAlgebra.gradeInvolution ℬ (f x) :=
+  f.map_gradeInvolution x
+
+example : (GradedAlgebra.gradeInvolutionHom 𝒜).toAlgHom =
+    GradedAlgebra.gradeInvolution 𝒜 := GradedAlgebra.gradeInvolutionHom_toAlgHom 𝒜
+
+end Generic
+
+section EigenspaceSpecialization
+
+variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
+variable (p : A →ₐ[R] A) [GradedAlgebra p.parityPiece]
 
 example (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) {x : A}
-    (hx : x ∈ δ.augmentationIdealFiltration n) :
-    p x ∈ δ.augmentationIdealFiltration n :=
+    (hx : x ∈ δ.augmentationIdealFiltration n) : p x ∈ δ.augmentationIdealFiltration n :=
   AlgHom.augmentationIdealFiltration_parity_mem p δ hδ n hx
 
 example [Invertible (2 : R)] (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) :
     (δ.augmentationIdealFiltration n).IsHomogeneous p.parityPiece :=
   δ.augmentationIdealFiltration_isHomogeneous p hδ n
 
-example (S : SuperCommAlgebra R A) (U : SuperCommAlgebra R B)
-    [GradedAlgebra S.parity.parityPiece] [GradedAlgebra U.parity.parityPiece] :
-    SuperCommAlgebra R (S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece) :=
-  GradedTensorProduct.superCommAlgebra S U
-
-variable [GradedAlgebra (AlgHom.id R R).parityPiece]
-
-example (f : p.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece)
-    (g : q.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece) (a : A) (b : B) :
-    GradedTensorProduct.tensorAugmentation p q f g (a ᵍ⊗ₜ[R] b) = f a * g b :=
-  GradedTensorProduct.tensorAugmentation_tmul p q f g a b
-
-end Generic
+end EigenspaceSpecialization
 
 section Integers
 
--- The grading is constructed directly: every integer is even and the odd
--- eigenspace is zero. No inverse of two is used in this decomposition.
-@[instance_reducible]
-private def integerParityGrading : GradedAlgebra (AlgHom.id ℤ ℤ).parityPiece := by
-  let e : ℤ →ₗ[ℤ] (AlgHom.id ℤ ℤ).parityPiece 0 :=
-    (LinearMap.id : ℤ →ₗ[ℤ] ℤ).codRestrict _ (fun x ↦ by simp)
-  let d := (DirectSum.lof ℤ (ZMod 2) (fun i ↦ (AlgHom.id ℤ ℤ).parityPiece i) 0).comp e
-  letI : DirectSum.Decomposition (AlgHom.id ℤ ℤ).parityPiece :=
-    DirectSum.Decomposition.ofLinearMap _ d (by
-      apply LinearMap.ext
-      intro x
-      simp [d, e]) (by
-      apply DirectSum.linearMap_ext
-      intro i
-      rcases ZMod.eq_zero_or_one i with rfl | rfl
-      · apply LinearMap.ext
-        intro x
-        have he : e (x : ℤ) = x := Subtype.ext rfl
-        simp only [LinearMap.comp_apply, DirectSum.coeLinearMap_lof, LinearMap.id_apply]
-        change (DirectSum.lof ℤ (ZMod 2) (fun i ↦ (AlgHom.id ℤ ℤ).parityPiece i) 0)
-            (e (x : ℤ)) =
-          (DirectSum.lof ℤ (ZMod 2) (fun i ↦ (AlgHom.id ℤ ℤ).parityPiece i) 0) x
-        rw [he]
-      · ext x
-        have hx : (x : ℤ) = -(x : ℤ) :=
-          ((AlgHom.id ℤ ℤ).mem_parityPiece_one x).mp x.property
-        have htwo : (2 : ℤ) * (x : ℤ) = 0 := by
-          simpa only [two_mul] using eq_neg_iff_add_eq_zero.mp hx
-        have hzero : (x : ℤ) = 0 := (mul_eq_zero.mp htwo).resolve_left (by decide)
-        have hs : x = 0 := Subtype.ext hzero
-        simp [d, e, hs])
-  exact { toGradedMonoid := inferInstance, toDecomposition := inferInstance }
-
-local instance : GradedAlgebra (AlgHom.id ℤ ℤ).parityPiece := integerParityGrading
+local notation "G" => GradedAlgebra.trivialGrading ℤ ℤ
 
 example : ¬ IsUnit (2 : ℤ) := by decide
 
-example : GradedTensorProduct.tensorAugmentation (AlgHom.id ℤ ℤ) (AlgHom.id ℤ ℤ)
-    (GradedAlgHom.id ℤ (AlgHom.id ℤ ℤ).parityPiece)
-    (GradedAlgHom.id ℤ (AlgHom.id ℤ ℤ).parityPiece)
-      ((3 : ℤ) ᵍ⊗ₜ[ℤ] (4 : ℤ)) = 12 := rfl
+example : GradedTensorProduct.tensorAugmentation G G
+    (GradedAlgHom.id ℤ G) (GradedAlgHom.id ℤ G) ((3 : ℤ) ᵍ⊗ₜ[ℤ] (4 : ℤ)) = 12 := rfl
+
+example (x : ℤ) : GradedAlgebra.gradeInvolution G x = x := by
+  have hx : x ∈ G 0 := by simp [GradedAlgebra.trivialGrading]
+  simpa only [uzpow_zero, one_smul] using GradedAlgebra.gradeInvolution_of_mem G hx
 
 end Integers
-
-section CharacteristicTwo
-
--- A nontrivial characteristic-two algebra cannot have a split identity-parity
--- eigenspace family. The zero algebra still supplies such a grading; this tests
--- that the tensor constructor itself adds no cancellation or inverse-two input.
-@[instance_reducible]
-private def zeroParityGrading :
-    GradedAlgebra (AlgHom.id (ZMod 2) PUnit.{1}).parityPiece := by
-  letI : DirectSum.Decomposition (AlgHom.id (ZMod 2) PUnit.{1}).parityPiece :=
-    DirectSum.Decomposition.ofLinearMap _ 0 (Subsingleton.elim _ _) (Subsingleton.elim _ _)
-  exact { toGradedMonoid := inferInstance, toDecomposition := inferInstance }
-
-local instance : GradedAlgebra (AlgHom.id (ZMod 2) PUnit.{1}).parityPiece := zeroParityGrading
-
-local instance :
-    GradedAlgebra (SuperCommAlgebra.ofCommRing (ZMod 2) PUnit.{1}).parity.parityPiece := by
-  change GradedAlgebra (AlgHom.id (ZMod 2) PUnit.{1}).parityPiece
-  exact zeroParityGrading
-
-example : SuperCommAlgebra (ZMod 2)
-    ((AlgHom.id (ZMod 2) PUnit.{1}).parityPiece ᵍ⊗[ZMod 2]
-      (AlgHom.id (ZMod 2) PUnit.{1}).parityPiece) :=
-  GradedTensorProduct.superCommAlgebra (SuperCommAlgebra.ofCommRing (ZMod 2) PUnit.{1})
-    (SuperCommAlgebra.ofCommRing (ZMod 2) PUnit.{1})
-
-end CharacteristicTwo
 
 end MathlibExtTest.SuperWeilTensor

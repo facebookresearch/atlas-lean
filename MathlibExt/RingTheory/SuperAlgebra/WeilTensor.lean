@@ -12,20 +12,16 @@ public import MathlibExt.RingTheory.SuperAlgebra.GradedTensor
 public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Submodule
 
 /-!
-# Augmentation filtrations on Koszul tensor products
+# Augmentation filtrations on native Koszul tensors
 
-Ingredients for bounding ordered products in the augmentation kernel of a
-Koszul-signed graded tensor product:
+The tensor statements use arbitrary native `ZMod 2` factor gradings. Tensor
+submodule images multiply using the actual Koszul rule and an explicit
+homogeneity hypothesis, rather than identifying native pieces with eigenspaces.
 
-* parity-invariant augmentations have parity-stable, and (with two invertible)
-  native-homogeneous, ideal-power filtrations;
-* transported tensor images of factor submodules multiply into the tensor image
-  of the factorwise products, using the Koszul multiplication rule and no
-  commutativity;
-* the scalar tensor augmentation `a ⊗ b ↦ f a * g b` of two grading-preserving
-  scalar maps.
-
-The total uniform bound for the tensor augmentation kernel is not stated here.
+Scalar tensor augmentation uses the trivial scalar grading (all scalars even,
+zero odd piece), not the coincident identity-parity eigenspaces. Its inputs are
+actual graded maps, so odd-piece vanishing is retained in characteristic two.
+The total uniform tensor augmentation-kernel nilpotence bound is not stated here.
 -/
 
 @[expose] public section
@@ -40,8 +36,8 @@ namespace AlgHom
 
 variable {R : Type u} [CommRing R] {A : Type v} [Ring A] [Algebra R A]
 
-/-- A parity-invariant augmentation has parity-stable ideal-power filtration.
-Here parity is any algebra endomorphism, not necessarily involutive. -/
+/-- A parity-invariant augmentation has a parity-stable ideal-power filtration.
+Here parity is any algebra endomorphism, not necessarily involutive or graded. -/
 theorem augmentationIdealFiltration_parity_mem (p : A →ₐ[R] A)
     (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) {x : A}
     (hx : x ∈ δ.augmentationIdealFiltration n) : p x ∈ δ.augmentationIdealFiltration n := by
@@ -67,8 +63,9 @@ theorem augmentationIdealFiltration_parity_mem (p : A →ₐ[R] A)
             exact Submodule.mul_mem_mul hpa ih
       exact hpow (n + 1) hx
 
-/-- If two is invertible, each native parity projection of an element of a
-parity-invariant augmentation filtration remains in that filtration step. -/
+/-- With two invertible in `R`, projections of an element of a parity-invariant
+augmentation filtration remain in that filtration step. This is the eigenspace
+specialization; a supplied eigenspace grading forces two-torsion-freeness of `A`. -/
 theorem augmentationIdealFiltration_isHomogeneous (δ : A →ₐ[R] R) (p : A →ₐ[R] A)
     [GradedAlgebra p.parityPiece] [Invertible (2 : R)]
     (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) :
@@ -90,32 +87,31 @@ namespace GradedTensorProduct
 variable {R : Type u} [CommRing R]
 variable {A : Type v} [Ring A] [Algebra R A]
 variable {B : Type w} [Ring B] [Algebra R B]
-variable (p : A →ₐ[R] A) (q : B →ₐ[R] B)
-variable [GradedAlgebra p.parityPiece] [GradedAlgebra q.parityPiece]
+variable (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B)
+variable [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
 
-local notation "T" => p.parityPiece ᵍ⊗[R] q.parityPiece
+local notation "T" => 𝒜 ᵍ⊗[R] ℬ
 
-/-- The image of the native tensor of two factor submodules, transported to the
-Koszul tensor carrier by the native linear equivalence. This is a submodule,
-not a subalgebra; no injectivity of the tensor inclusion is asserted. -/
+/-- The image of the native tensor of factor submodules, transported to the
+Koszul carrier by its native linear equivalence `of`. This is a submodule,
+not a subalgebra, and injectivity of the inclusion tensor is not asserted. -/
 def tensorSubmodule (U : Submodule R A) (V : Submodule R B) : Submodule R T :=
-  (LinearMap.range (TensorProduct.mapIncl U V)).map
-    (of R p.parityPiece q.parityPiece).toLinearMap
+  (LinearMap.range (TensorProduct.mapIncl U V)).map (of R 𝒜 ℬ).toLinearMap
 
-/-- A pure tensor of members belongs to the transported tensor submodule. -/
+/-- A pure tensor of submodule members belongs to their transported tensor image. -/
 theorem tmul_mem_tensorSubmodule (U : Submodule R A) (V : Submodule R B)
     {a : A} {b : B} (ha : a ∈ U) (hb : b ∈ V) :
-    (a ᵍ⊗ₜ[R] b : T) ∈ tensorSubmodule p q U V :=
+    (a ᵍ⊗ₜ[R] b : T) ∈ tensorSubmodule 𝒜 ℬ U V :=
   ⟨a ⊗ₜ[R] b, ⟨(⟨a, ha⟩ : U) ⊗ₜ[R] (⟨b, hb⟩ : V), rfl⟩, rfl⟩
 
-/-- For factor submodules `U,U',V,V'`, their tensor images multiply into the image
-of `U*U'` and `V*V'` if `U'` is parity-stable and `V` is native-homogeneous.
-Supercommutativity, invertibility of two and finite-dimensionality are unnecessary. -/
-theorem tensorSubmodule_mul_le
-    (U U' : Submodule R A) (V V' : Submodule R B)
-    (hU : Set.MapsTo p U' U') (hV : V.IsHomogeneous q.parityPiece) :
-    tensorSubmodule p q U V * tensorSubmodule p q U' V' ≤
-      tensorSubmodule p q (U * U') (V * V') := by
+/-- Tensor images of `U,V` and `U',V'` multiply into the image of `U*U',V*V'`
+if `U'` is stable under the native grade involution and `V` is homogeneous for
+its actual grading. Arbitrary factor gradings are used, with no signed
+commutativity, field, inverse of two or two-cancellation assumption. -/
+theorem tensorSubmodule_mul_le (U U' : Submodule R A) (V V' : Submodule R B)
+    (hU : Set.MapsTo (GradedAlgebra.gradeInvolution 𝒜) U' U') (hV : V.IsHomogeneous ℬ) :
+    tensorSubmodule 𝒜 ℬ U V * tensorSubmodule 𝒜 ℬ U' V' ≤
+      tensorSubmodule 𝒜 ℬ (U * U') (V * V') := by
   rw [Submodule.mul_le]
   rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩ _ ⟨_, ⟨y, rfl⟩, rfl⟩
   induction x using TensorProduct.inductionOn with
@@ -123,12 +119,12 @@ theorem tensorSubmodule_mul_le
       induction y using TensorProduct.inductionOn with
       | tmul c d =>
           change (a : A) ᵍ⊗ₜ[R] (b : B) * (c : A) ᵍ⊗ₜ[R] (d : B) ∈ _
-          rw [tmul_mul_parity p q]
+          rw [tmul_mul_parity 𝒜 ℬ]
           exact Submodule.add_mem _
-            (tmul_mem_tensorSubmodule p q _ _
+            (tmul_mem_tensorSubmodule 𝒜 ℬ _ _
               (Submodule.mul_mem_mul a.property c.property)
               (Submodule.mul_mem_mul (hV 0 b.property) d.property))
-            (tmul_mem_tensorSubmodule p q _ _
+            (tmul_mem_tensorSubmodule 𝒜 ℬ _ _
               (Submodule.mul_mem_mul a.property (hU c.property))
               (Submodule.mul_mem_mul (hV 1 b.property) d.property))
       | add y z hy hz =>
@@ -138,27 +134,23 @@ theorem tensorSubmodule_mul_le
       simp only [map_add, add_mul]
       exact Submodule.add_mem _ hx hz
 
-variable [GradedAlgebra (AlgHom.id R R).parityPiece]
+/-- Scalar tensor augmentation from actual graded scalar maps uses the trivial
+scalar grading, with all scalars even. It sends `a ⊗ b` to `f a * g b` and works
+in every characteristic. Unlike the identity-parity eigenspace grading, this
+scalar grading requires no two-torsion-freeness. If the factor families are
+chosen as parity eigenspaces, their supplied gradings do force cancellation of two. -/
+def tensorAugmentation (f : 𝒜 →ₐᵍ[R] GradedAlgebra.trivialGrading R R)
+    (g : ℬ →ₐᵍ[R] GradedAlgebra.trivialGrading R R) : T →ₐ[R] R :=
+  (parityLift 𝒜 ℬ (GradedAlgebra.trivialGrading R R)
+    (by
+      intro i j x y hx hy
+      exact GradedAlgebra.trivialGrading_sign hx hy) f g).toAlgHom
 
-/-- Tensor augmentation from two native grading-preserving scalar maps over a
-commutative ring `R` with caller-supplied identity-parity eigenspace grading.
-It is the native graded lift `a ⊗ b ↦ f a * g b`; no inverse of two is required. -/
-def tensorAugmentation
-    (f : p.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece)
-    (g : q.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece) : T →ₐ[R] R :=
-  lift p.parityPiece q.parityPiece f.toAlgHom g.toAlgHom (fun {i j} a b ↦ by
-    have hfa : f.toAlgHom (a : A) ∈ (AlgHom.id R R).parityPiece i := f.map_mem a.property
-    have hgb : g.toAlgHom (b : B) ∈ (AlgHom.id R R).parityPiece j := g.map_mem b.property
-    simpa only [mul_comm i j] using
-      (SuperCommAlgebra.ofCommRing R R).mul_comm_of_mem hfa hgb)
-
-/-- Over a commutative ring `R` with caller-supplied factor and scalar
-identity-parity eigenspace gradings, tensor augmentation sends a pure tensor
-`a ⊗ b` to `f a * g b`; no inverse of two is required. -/
+/-- Tensor augmentation has the scalar-product formula on pure tensors for
+arbitrary native factor gradings and the trivial scalar grading, in every characteristic. -/
 @[simp]
-theorem tensorAugmentation_tmul
-    (f : p.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece)
-    (g : q.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece) (a : A) (b : B) :
-    tensorAugmentation p q f g (a ᵍ⊗ₜ[R] b) = f a * g b := rfl
+theorem tensorAugmentation_tmul (f : 𝒜 →ₐᵍ[R] GradedAlgebra.trivialGrading R R)
+    (g : ℬ →ₐᵍ[R] GradedAlgebra.trivialGrading R R) (a : A) (b : B) :
+    tensorAugmentation 𝒜 ℬ f g (a ᵍ⊗ₜ[R] b) = f a * g b := rfl
 
 end GradedTensorProduct
