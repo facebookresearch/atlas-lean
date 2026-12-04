@@ -322,77 +322,31 @@ private theorem sum_eq_of_conv_prime_pow {f g : ArithmeticFunction ℂ}
     rw [hfg]
     exact ArithmeticFunction.one_apply_ne hpk1
   rw [squareSplitConv_prime_pow_eq hp] at hconv0
+  simp only [Nat.sum_divisors_prime_pow hp] at hconv0
+  have hsummand_eq_combined_exponents :
+      ∀ i ∈ Finset.range (k % 2 + 1), ∀ j ∈ Finset.range (k / 2 + 1),
+      f (p ^ i * (p ^ j) ^ 2) * g ((p ^ k) / (p ^ i * (p ^ j) ^ 2)) =
+        f (p ^ (2 * j + i)) * g (p ^ (k - (2 * j + i))) := by
+    intro i hi j hj
+    have hle : 2 * j + i ≤ k := by
+      have hi' := Finset.mem_range.mp hi
+      have hj' := Finset.mem_range.mp hj
+      omega
+    have hpow : p ^ i * (p ^ j) ^ 2 = p ^ (2 * j + i) := by
+      rw [← pow_mul, ← pow_add, mul_comm j 2, add_comm i]
+    rw [hpow, Nat.pow_div hle hp.pos]
+  rw [Finset.sum_congr rfl fun i hi =>
+    Finset.sum_congr rfl (hsummand_eq_combined_exponents i hi)] at hconv0
   by_cases hodd : Odd k
   · rw [ite_eq_left hodd]
-    have hkmod : k % 2 = 1 := Nat.odd_iff.mp hodd
-    have hjbound : ∀ j ∈ Finset.range (k / 2 + 1), j ≤ k / 2 := by
-      intro j hj
-      have := Finset.mem_range.mp hj
-      omega
-    rw [hkmod, pow_one, hp.divisors] at hconv0
-    have h1p : (1:ℕ) ≠ p := fun h => hp.ne_one h.symm
-    rw [Finset.sum_pair h1p] at hconv0
-    simp only [one_mul] at hconv0
-    rw [Nat.divisors_prime_pow hp (k / 2)] at hconv0
-    simp only [Finset.sum_map, Function.Embedding.coeFn_mk] at hconv0
-    have hterm0 : ∀ j ∈ Finset.range (k / 2 + 1),
-        f ((p ^ j) ^ 2) * g ((p ^ k) / (p ^ j) ^ 2) =
-          f (p ^ (2 * j)) * g (p ^ (k - 2 * j)) := by
-      intro j hj
-      have h2j : 2 * j ≤ k := by
-        have hjle := hjbound j hj
-        omega
-      have hsq : (p ^ j) ^ 2 = p ^ (2 * j) := by
-        rw [← pow_mul]
-        congr 1
-        omega
-      have hdiv : (p ^ k) / (p ^ j) ^ 2 = p ^ (k - 2 * j) := by
-        rw [hsq, Nat.pow_div h2j hp.pos]
-      rw [hdiv, hsq]
-    have hterm1 : ∀ j ∈ Finset.range (k / 2 + 1),
-        f (p * (p ^ j) ^ 2) * g ((p ^ k) / (p * (p ^ j) ^ 2)) =
-          f (p ^ (2 * j + 1)) * g (p ^ (k - (2 * j + 1))) := by
-      intro j hj
-      have h2j1 : 2 * j + 1 ≤ k := by
-        have hjle := hjbound j hj
-        omega
-      have hsq1 : p * (p ^ j) ^ 2 = p ^ (2 * j + 1) := by
-        rw [← pow_mul, ← pow_succ']
-        congr 1
-        omega
-      have hdiv1 : (p ^ k) / (p * (p ^ j) ^ 2) = p ^ (k - (2 * j + 1)) := by
-        rw [hsq1, Nat.pow_div h2j1 hp.pos]
-      rw [hdiv1, hsq1]
-    rw [Finset.sum_congr rfl hterm0, Finset.sum_congr rfl hterm1] at hconv0
-    exact hconv0
+    rw [Nat.odd_iff.mp hodd, Finset.sum_range_succ, Finset.sum_range_one] at hconv0
+    simpa only [add_zero] using hconv0
   · rw [ite_eq_right hodd, add_zero]
     have hkmod : k % 2 = 0 := by
       have h1 : ¬ k % 2 = 1 := fun h => hodd (Nat.odd_iff.mpr h)
       omega
-    have hjbound : ∀ j ∈ Finset.range (k / 2 + 1), j ≤ k / 2 := by
-      intro j hj
-      have := Finset.mem_range.mp hj
-      omega
-    rw [hkmod, pow_zero, Nat.divisors_one, Finset.sum_singleton] at hconv0
-    simp only [one_mul] at hconv0
-    rw [Nat.divisors_prime_pow hp (k / 2)] at hconv0
-    simp only [Finset.sum_map, Function.Embedding.coeFn_mk] at hconv0
-    have hterm0 : ∀ j ∈ Finset.range (k / 2 + 1),
-        f ((p ^ j) ^ 2) * g ((p ^ k) / (p ^ j) ^ 2) =
-          f (p ^ (2 * j)) * g (p ^ (k - 2 * j)) := by
-      intro j hj
-      have h2j : 2 * j ≤ k := by
-        have hjle := hjbound j hj
-        omega
-      have hsq : (p ^ j) ^ 2 = p ^ (2 * j) := by
-        rw [← pow_mul]
-        congr 1
-        omega
-      have hdiv : (p ^ k) / (p ^ j) ^ 2 = p ^ (k - 2 * j) := by
-        rw [hsq, Nat.pow_div h2j hp.pos]
-      rw [hdiv, hsq]
-    rw [Finset.sum_congr rfl hterm0] at hconv0
-    exact hconv0
+    rw [hkmod, Finset.sum_range_one] at hconv0
+    simpa only [add_zero] using hconv0
 
 private theorem prime_pow_vals_of_conv {f g : ArithmeticFunction ℂ}
     (hsum : ∀ p k : ℕ, p.Prime → 1 ≤ k →

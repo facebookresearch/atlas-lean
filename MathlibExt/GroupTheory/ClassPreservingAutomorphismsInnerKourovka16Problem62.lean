@@ -97,35 +97,34 @@ private theorem map_shift {H : Type*} [Group H] (f : G →* H) (i : ℕ) (u : K 
     f (shift i u) = f (shift i 1) ^ u.val := by
   rw [← map_pow, shift_pow, ZMod.natCast_zmod_val, mul_one]
 
+/-- If `x i * a = b * x i` in `Aff i`, then `x * single i a = single i b * x`. -/
+private theorem mul_single {x : G} {i : ℕ} {a b : Aff i} (h : x i * a = b * x i) :
+    x * single i a = single i b * x := by
+  ext1 j
+  rcases eq_or_ne j i with rfl | hj
+  · simpa [single] using h
+  · simp [single, hj]
+
 -- Conjugation by an affine map multiplies a translation by its slope.
 private theorem mul_shift (x : G) (i : ℕ) (u : K i) :
     x * shift i u = shift i (slope (x i) * u) * x := by
-  apply RestrictedProduct.ext
-  intro j
-  rcases eq_or_ne j i with rfl | h
-  · simp only [RestrictedProduct.mul_apply, shift, single,
-      RestrictedProduct.mulSingleMonoidHom_apply, RestrictedProduct.mulSingle_eq_same]
-    apply affine_ext
-    · change offset (x j) + slope (x j) * u = slope (x j) * u + 1 * offset (x j)
-      ring
-    · change slope (x j) * 1 = 1 * slope (x j)
-      simp
-  · simp [shift, single, h]
+  apply mul_single
+  apply affine_ext
+  · change offset (x i) + slope (x i) * u = slope (x i) * u + 1 * offset (x i)
+    ring
+  · change slope (x i) * 1 = 1 * slope (x i)
+    simp
 
 -- The commutator with doubling recovers the offset at the same coordinate.
 private theorem mul_doubleAt (x : G) (i : ℕ) :
     x * doubleAt i = shift i (-offset (x i)) * doubleAt i * x := by
-  apply RestrictedProduct.ext
-  intro j
-  rcases eq_or_ne j i with rfl | h
-  · simp only [RestrictedProduct.mul_apply, shift, doubleAt, single,
-      RestrictedProduct.mulSingleMonoidHom_apply, RestrictedProduct.mulSingle_eq_same]
-    apply affine_ext
-    · change offset (x j) + slope (x j) * 0 = -offset (x j) + 1 * 0 + 1 * 2 * offset (x j)
-      ring
-    · change slope (x j) * 2 = 1 * 2 * slope (x j)
-      ring
-  · simp [shift, doubleAt, single, h]
+  rw [shift, doubleAt, ← map_mul]
+  apply mul_single
+  apply affine_ext
+  · change offset (x i) + slope (x i) * 0 = -offset (x i) + 1 * 0 + 1 * 2 * offset (x i)
+    ring
+  · change slope (x i) * 2 = 1 * 2 * slope (x i)
+    ring
 
 private abbrev project (f : MulAut G) (j : ℕ) : G →* Aff j :=
   (RestrictedProduct.evalMonoidHom Aff j).comp f.toMonoidHom
