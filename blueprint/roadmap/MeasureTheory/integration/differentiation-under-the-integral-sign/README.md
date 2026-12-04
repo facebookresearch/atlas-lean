@@ -4,3 +4,7 @@
 - [Smoothness of fixed-interval integrals](smoothness-of-fixed-interval-integrals.md)
 - [Smoothness of compactly supported parameter integrals](smoothness-of-parameter-integrals/README.md)
 - [Differentiating an integral of a series term by term](term-by-term-differentiation/README.md)
+
+## Further statements
+
+- [Derivative of a compactly supported parameter integral](compact-parameter-frechet-integral.md)
