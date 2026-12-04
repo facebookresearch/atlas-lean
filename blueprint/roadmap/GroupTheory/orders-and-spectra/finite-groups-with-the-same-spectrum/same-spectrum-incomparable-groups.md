@@ -7,5 +7,4 @@ with spectrum $\pi_e(G_1)$ has order at most some fixed bound $B$, and such that
 $G_2$ is isomorphic to a subgroup or to a quotient of a normal subgroup of the other.
 
 This is Kourovka Notebook Problem 16.106 (W. J. Shi), which asks for $h(\pi_e(G_1)) < \infty$,
-where $h(\Gamma)$ is the number of finite groups with spectrum $\Gamma$ up to isomorphism; the
-bound on orders is equivalent, since there are finitely many groups of each order.
+where $h(\Gamma)$ is the number of finite groups with spectrum $\Gamma$ up to isomorphism.

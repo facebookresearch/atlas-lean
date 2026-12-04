@@ -319,7 +319,7 @@ private theorem reflect_comp_eq (q : ℤ) (g' : ℕ) (P : ℤ[X]) (hP : P.natDeg
   · rw [revAt_le hn, mul_comm, ← H3 n hn]
   · push Not at hn
     have h1 : (revAt (2 * g')) n = n := by
-      have hfun : revAtFun (2 * g') n = n := if_neg (not_le.mpr hn)
+      have hfun : revAtFun (2 * g') n = n := ite_eq_right (not_le.mpr hn)
       rwa [revAtFun_eq] at hfun
     rw [h1, coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hP hn), zero_mul, mul_zero]
 
@@ -383,8 +383,8 @@ private theorem lpoly_of_counts (q h : ℤ) (hq1 : q - 1 ≠ 0) (g : ℕ) (A T :
       rw [map_add, Polynomial.coeff_coe, hPcoeff, PowerSeries.coeff_X_pow_mul',
         PowerSeries.coeff_C_mul, PowerSeries.coeff_mk]
       by_cases hn : n < 2 * g' + 1
-      · rw [if_pos hn, if_neg (by omega), add_zero]
-      · rw [if_neg hn, if_pos (by omega), zero_add, H2 n (by omega), ha, geom,
+      · rw [ite_eq_left hn, ite_eq_right (by omega), add_zero]
+      · rw [ite_eq_right hn, ite_eq_left (by omega), zero_add, H2 n (by omega), ha, geom,
           PowerSeries.coeff_mk, mul_assoc, ← pow_add]
         congr 2
         omega
@@ -452,7 +452,7 @@ private theorem lpoly_of_counts (q h : ℤ) (hq1 : q - 1 ≠ 0) (g : ℕ) (A T :
       rw [hML, coeff_C_mul]
     have hP3 : (reflect (2 * g') P).comp (C q * X) = C (q ^ g') * P := by
       refine reflect_comp_eq q g' P hPdeg fun n hn => ?_
-      rw [hPcoeff, hPcoeff, if_pos (by omega), if_pos (by omega)]
+      rw [hPcoeff, hPcoeff, ite_eq_left (by omega), ite_eq_left (by omega)]
       have h3 := H3 n (by omega)
       rwa [show g' + 1 - 1 = g' by omega, show 2 * (g' + 1) - 2 - n = 2 * g' - n by omega]
         at h3
@@ -483,7 +483,7 @@ private theorem lpoly_of_counts (q h : ℤ) (hq1 : q - 1 ≠ 0) (g : ℕ) (A T :
     refine ⟨L, ?_, ?_, ?_, ?_⟩
     · rw [show 2 * (g' + 1) = 2 * g' + 2 by ring]
       exact Nat.lt_succ_iff.mp (PowerSeries.natDegree_trunc_lt _ _)
-    · rw [hL, PowerSeries.coeff_trunc, if_pos (by omega), hW0]
+    · rw [hL, PowerSeries.coeff_trunc, ite_eq_left (by omega), hW0]
     · intro i hi
       have h1 := hFEM i (by omega)
       rw [hMLc, hMLc, show 2 * g' + 2 - i = 2 * (g' + 1) - i by omega] at h1
@@ -858,6 +858,36 @@ private theorem exists_W (hC : ConstantsAreBase K F)
   rw [sub_self, ell_zero_eq_one_of_constantsAreBase hC] at hW'
   push_cast at h0 hW'
   linarith
+
+/-- **Riemann's equality in large degree, from Riemann–Roch.** Let `F` be the function field of
+a curve over `K`, and assume the Riemann–Roch
+formula `ℓ(D) - ℓ(W - D) = deg D + 1 - g` for some divisor `W` and all `D`, with
+`g = genusFF K F` (the hypothesis `hRR` of
+`AlgebraicCurve.exists_LPolynomial_of_finite_of_riemannRoch`). Then every divisor `D` with
+`deg D > 2g - 2` has `ℓ(D) = deg D + 1 - g`.
+
+The proof: taking `D = 0` and `D = W` in the formula gives `deg W = 2g - 2`, so
+`deg (W - D) < 0` and `ℓ(W - D) = 0`.
+
+Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, author's version
+(<https://www.jmilne.org/math/Books/ectext6.pdf>), Remark I.4.7, p. 33: "moreover, $W$ has degree
+$2g - 2$, and so equality holds in (6) if $\deg D > 2g - 2$". For the degree $2g - 2$ of a
+canonical divisor, which this proof derives from the hypothesis instead: The Stacks Project,
+Lemma 53.8.4 (Tag 0C1A). -/
+public theorem ell_eq_degree_add_one_sub_genusFF_of_riemannRoch
+    (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,
+      (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ))
+    {D : Divisor K F} (hD : 2 * (genusFF K F : ℤ) - 2 < Divisor.degree D) :
+    (ell D : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ) := by
+  obtain ⟨W, hW⟩ := hRR
+  have h0 := hW 0
+  have hWW := hW W
+  rw [sub_zero, map_zero] at h0
+  rw [sub_self] at hWW
+  have h1 : ell (W - D) = 0 := ell_eq_zero_of_degree_neg (by rw [map_sub]; linarith)
+  have h := hW D
+  rw [h1, Nat.cast_zero, sub_zero] at h
+  exact h
 
 variable (D₁ : {D : Divisor K F // Divisor.degree D = 1})
 

@@ -18,15 +18,10 @@ import Mathlib.Tactic.Abel
 /-!
 # Commutator Lie algebras of nonunital associative algebras
 
-The bracket is the original multiplication commutator on the original carrier.
-The constructors are reducible non-instances, following Mathlib's convention
-for associative rings, so no unrelated existing Lie bracket is replaced.
-Nonunital algebra maps retain their actual underlying linear maps.
-
-This is the carrier/map input needed for the stable matrix Lie algebra in
-Loday--Quillen, *Cyclic homology and the Lie algebra homology of matrices*,
-Comment. Math. Helv. 59 (1984), Section 6. No unit is assigned to a stable
-matrix algebra and no cyclic/primitive-homology theorem is asserted here.
+For a nonunital associative ring, the multiplication commutator satisfies the Lie identities.
+Compatible central scalar actions make the bracket bilinear. The reducible constructors use
+the native ring commutator and retain the original additive group and scalar action.
+Nonunital algebra maps induce Lie maps with the same underlying linear maps.
 -/
 
 @[expose] public section
@@ -44,7 +39,6 @@ variable {A : Type v} [NonUnitalRing A]
 /-- A nonunital associative ring carries its actual multiplication commutator bracket. -/
 @[instance_reducible]
 def ofNonUnitalAssociativeRing : LieRing A where
-  bracket x y := x * y - y * x
   add_lie x y z := by
     change (x + y) * z - z * (x + y) = (x * z - z * x) + (y * z - z * y)
     simp only [add_mul, mul_add]

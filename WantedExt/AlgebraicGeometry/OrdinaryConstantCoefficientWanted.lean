@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.OrdinaryConstantRingNormalization
 public import MathlibExt.AlgebraicGeometry.OrdinaryConstantCoefficientModels
 public import MathlibExt.AlgebraicGeometry.OrdinaryConstantCoefficient
 
@@ -18,7 +19,11 @@ The constant simplicial ring, all native module complexes, scalar
 actions, homogeneous maps and balanced Tor tests are fixed before
 these requests. No Perf descent statement is a source hypothesis.
 
-Sources: Keller Section2; Bhatt--Mathew1807.04725v4, Section5.4.
+Source for the degree-zero DG comparison: Bernhard Keller, *Deriving DG categories*,
+Sections 1.2 and 2.1.
+Motivation only, since it concerns arc-hyperdescent rather than this comparison:
+Bhargav Bhatt and Akhil Mathew, *The arc-topology*, arXiv:1807.04725v4, Section 5.4
+(Theorem 5.16).
 -/
 
 set_option autoImplicit false
@@ -29,10 +34,6 @@ namespace MathlibExt.AlgebraicGeometry.OrdinaryConstantCoefficientModels
 open _root_.CategoryTheory
 open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
 open OrdinarySchemeModuleFamilies
-
-/-- Identify the native normalization of every constant ordinary ring, including zero rings. -/
-def_wanted ordinary_constant_ring_source (A : OrdinaryAlgebras) (N : ShuffleAlgebraFunctor ℤ) :
-  ConstantRingSource A N
 
 /-- Assemble the complete native ordinary-to-DG module comparison with every action and homogeneous map fixed. -/
 def_wanted ordinary_constant_module_source (A : OrdinaryAlgebras) (N : ShuffleAlgebraFunctor ℤ)

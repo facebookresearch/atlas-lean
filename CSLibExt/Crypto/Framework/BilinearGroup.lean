@@ -19,7 +19,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Monad
 # Bilinear groups: interface, toy model, BDH, SXDH and q-SDH games
 
 A bilinear-group interface over explicit exponent isomorphisms
-(`BilinearGroupData`): the groups are cyclic of order `q` with a pairing whose
+(`BilinearGroupData`): the groups are cyclic of order `q > 1` with a pairing whose
 exponents multiply in `ZMod q`. Bimultiplicativity, the power law and trivial
 kernels are derived, not assumed.
 
@@ -30,8 +30,8 @@ exponents with `exp.symm`. The games below measure only adversaries that do not
 decode; a real hardness assumption needs an admissibility model excluding
 decoding adversaries.
 
-The toy exponent model (`toyModel`) elaborates the interface with all groups
-equal to `Multiplicative (ZMod q)`, serving as an elaboration witness.
+The toy exponent model (`toyModel`), for `q > 1`, elaborates the interface with all
+groups equal to `Multiplicative (ZMod q)`, serving as an elaboration witness.
 
 Security games use the framework advantage vocabulary (`winProb`, `advantage`):
 the bilinear Diffie-Hellman game (`bdhGame`, `bdhAdvantage`), the two
@@ -49,7 +49,7 @@ and another wins the q-SDH game with probability one in every instance
 
 namespace Cslib.Crypto.Framework
 
-/-- A bilinear-group interface: cyclic groups of order `q` with named exponent
+/-- A bilinear-group interface: cyclic groups of order `q > 1` with named exponent
 isomorphisms and a pairing whose exponents multiply in `ZMod q`. -/
 structure BilinearGroupData where
   /-- The group order. -/
@@ -231,7 +231,7 @@ theorem e_pow (B : BilinearGroupData) (x : B.G1) (y : B.G2) (m n : ℕ) :
     | succ n ih => intro z y; rw [pow_succ, map_mul_right, ih, pow_succ]
   rw [hright, hleft, ← pow_mul]
 
-/-- The toy exponent model: all three groups are `Multiplicative (ZMod q)` with
+/-- The toy exponent model, for `q > 1`: all three groups are `Multiplicative (ZMod q)` with
 identity exponent maps and exponent multiplication as the pairing. It serves
 as an elaboration witness. -/
 def toyModel (q : ℕ) (hq : 1 < q) : BilinearGroupData where

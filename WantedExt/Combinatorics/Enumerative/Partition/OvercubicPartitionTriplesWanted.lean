@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
+public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 
 /-!
 # Congruences for overcubic partition triples
@@ -46,19 +47,6 @@ Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Le
 public theorem_wanted f1_sq_two_dissection :
     𝔣 1 ^ 2 * 𝔣 4 ^ 2 * 𝔣 8 * 𝔣 16 ^ 2 =
       𝔣 2 * 𝔣 8 ^ 6 - 2 * X * 𝔣 2 * 𝔣 4 ^ 2 * 𝔣 16 ^ 4
-
-/-- **The 2-dissection of $1/f_1^2$.** For $k \ge 1$ let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$, an integer power series in $q$. Then
-$$f_2^5 f_8 f_{16}^2 = f_1^2 f_8^6 + 2 q f_1^2 f_4^2 f_{16}^4.$$
-Dividing by $f_1^2 f_2^5 f_8 f_{16}^2$ gives
-$\frac{1}{f_1^2} = \frac{f_8^5}{f_2^5 f_{16}^2} + 2q \frac{f_4^2 f_{16}^2}{f_2^5 f_8}$.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Lemma 1, eq. (40)
-(`integers-2024-A80-lem-1`). -/
-public theorem_wanted one_div_f1_sq_two_dissection :
-    𝔣 2 ^ 5 * 𝔣 8 * 𝔣 16 ^ 2 =
-      𝔣 1 ^ 2 * 𝔣 8 ^ 6 + 2 * X * 𝔣 1 ^ 2 * 𝔣 4 ^ 2 * 𝔣 16 ^ 4
 
 /-- **The 3-dissection of $f_1^3$.** For $k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$, an
 integer power series in $q$. Then
@@ -159,21 +147,6 @@ public theorem_wanted overcubicTripleCount_congruences_eight_mod_sixteen_args (n
       overcubicTripleCount (576 * n + 264) ≡ 0 [ZMOD 8] ∧
       overcubicTripleCount (576 * n + 456) ≡ 0 [ZMOD 8] ∧
       overcubicTripleCount (64 * 9 ^ (α + 2) * n + 264 * 9 ^ (α + 1)) ≡ 0 [ZMOD 8]
-
-/-- **Overcubic partition triples of $192n+8$ modulo $4$.** For $k \ge 1$ let
-$f_k = \prod_{j \ge 1} (1 - q^{kj})$, and let $\mathrm{bt}(m)$ be the number of overcubic
-partition triples of $m$, the coefficient of $q^m$ in $f_4^3 / (f_1^6 f_2^3)$. For every natural
-number $n$, $\mathrm{bt}(192n+8) \equiv 2 c_n \pmod 4$, where $c_n$ is the coefficient of $q^n$
-in $f_1$; equivalently, $\sum_{n \ge 0} \mathrm{bt}(192n+8) q^n \equiv 2 f_1 \pmod 4$
-coefficientwise.
-
-This is the case $\alpha = 0$ of the paper's statement.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 9,
-eq. (31), case `α = 0` (`integers-2024-A80-thm-9`). -/
-public theorem_wanted overcubicTripleCount_oneHundredNinetyTwo_mul_add_eight (n : ℕ) :
-    overcubicTripleCount (192 * n + 8) ≡ 2 * coeff n (𝔣 1) [ZMOD 4]
 
 end
 
