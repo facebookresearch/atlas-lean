@@ -64,7 +64,7 @@ theorem qCoeff_zero (n : ℕ) : qCoeff ⇑(0 : ModularForm (Gamma1 N) k) n = 0 :
 def lambdaIntegral : Submodule O (ModularForm (Gamma1 N) k) where
   carrier := {f | ModularForm.HasNebentypus ε f ∧ ∀ n, qCoeff f n ∈ O}
   add_mem' {f g} hf hg := ⟨(ModularForm.typeSubmodule N k ε).add_mem hf.1 hg.1, fun n ↦ by
-    rw [qCoeff_add]; exact O.add_mem (hf.2 n) (hg.2 n)⟩
+    rw [DeligneSerre67.qCoeff_add]; exact O.add_mem (hf.2 n) (hg.2 n)⟩
   zero_mem' := ⟨(ModularForm.typeSubmodule N k ε).zero_mem, fun n ↦ by
     rw [qCoeff_zero]; exact O.zero_mem⟩
   smul_mem' c f hf := ⟨(ModularForm.typeSubmodule N k ε).smul_mem (c : ℂ) hf.1, fun n ↦ by
@@ -85,7 +85,7 @@ noncomputable def coeffMap [NeZero N] :
   toFun f i := ⟨qCoeff (f : ModularForm (Gamma1 N) k) i, f.2.2 i⟩
   map_add' f g := by
     ext i
-    exact qCoeff_add (f : ModularForm (Gamma1 N) k) g i
+    exact DeligneSerre67.qCoeff_add (f : ModularForm (Gamma1 N) k) g i
   map_smul' c f := by
     ext i
     exact qCoeff_smul (c : ℂ) (f : ModularForm (Gamma1 N) k) i
@@ -137,7 +137,7 @@ theorem mem_maximalIdeal_smul_top_iff [IsDiscreteValuationRing O]
       obtain ⟨b, hb, hby⟩ := hy
       refine ⟨a + b, Ideal.add_mem _ ha hb, ?_⟩
       change _ = qCoeff ⇑((x : ModularForm (Gamma1 N) k) + y) n
-      rw [qCoeff_add, ← hax, ← hby]
+      rw [DeligneSerre67.qCoeff_add, ← hax, ← hby]
       push_cast
       rfl
   · intro hf
