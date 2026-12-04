@@ -44,6 +44,9 @@ noncomputable def M₀ : Model where
 /-- The model `M₀` with the increasing proliferation rate `r(x) = 1 + x`. -/
 noncomputable def M₁ : Model := { M₀ with r := fun x => 1 + x }
 
+/-- The model `M₀` with the non-constant kernels `Ψ(x, y) = 1 + y` and `ω(x, y) = 1 + x`. -/
+noncomputable def M₂ : Model := { M₀ with Ψ := fun _ y => 1 + y, ω := fun x _ => 1 + x }
+
 /-! ### Standing hypotheses -/
 
 theorem hypotheses_M₀ : M₀.Hypotheses where
@@ -269,5 +272,50 @@ example : ¬ HasUniqueFittestTrait M₀ (fun _ => 2) := by
   have h2 := congrArg (fun m : Measure ℝ => m {x₀}) hx
   rw [h0, h1] at h2
   exact zero_ne_one h2
+
+/-! ### Argument order of the kernels -/
+
+theorem integral_one_add : ∫ x in (0 : ℝ)..1, (1 + x) = 3 / 2 := by
+  rw [intervalIntegral.integral_add intervalIntegrable_const
+    intervalIntegral.intervalIntegrable_id]
+  norm_num [integral_id]
+
+theorem stimulation_M₂ : stimulation M₂ (fun _ => 1) 0 = 3 / 2 := by
+  simp only [stimulation, M₂, mul_one]
+  exact integral_one_add
+
+example : stimulation M₂ (fun _ => 1) 0 ≠ 1 := by rw [stimulation_M₂]; norm_num
+
+theorem pressure_M₂ : pressure M₂ (fun _ => 1) 0 = 3 / 2 := by
+  simp only [pressure, M₂, mul_one]
+  exact integral_one_add
+
+example : pressure M₂ (fun _ => 1) 0 ≠ 1 := by rw [pressure_M₂]; norm_num
+
+theorem stimulationMax_M₂ : stimulationMax M₂ 0 = 2 := by
+  rw [stimulationMax]
+  refine IsGreatest.csSup_eq ⟨⟨1, ⟨zero_le_one, le_rfl⟩, by norm_num [M₂]⟩, ?_⟩
+  rintro _ ⟨x, hx, rfl⟩
+  simp only [M₂]
+  linarith [hx.2]
+
+example : stimulationMax M₂ 0 ≠ 1 := by rw [stimulationMax_M₂]; norm_num
+
+theorem naiveLimit_M₂ : naiveLimit M₂ ((2 : ℝ≥0∞) • Measure.dirac (1 / 2 : ℝ)) 0 = 3 := by
+  norm_num [naiveLimit, M₂, M₀]
+
+example : naiveLimit M₂ ((2 : ℝ≥0∞) • Measure.dirac (1 / 2 : ℝ)) 0 ≠ 2 := by
+  rw [naiveLimit_M₂]; norm_num
+
+example : effectorLimit M₂ ((2 : ℝ≥0∞) • Measure.dirac (1 / 2 : ℝ)) 0 = 1 := by
+  norm_num [effectorLimit, naiveLimit, limitMass, M₂, M₀, measureReal_def]
+
+theorem carryingCapacity_M₂ : carryingCapacity M₂ = 2 := carryingCapacity_M₀
+
+theorem effectorBound_M₂ : effectorBound M₂ 0 = 4 := by
+  rw [effectorBound, stimulationMax_M₂, carryingCapacity_M₂]
+  norm_num [M₂, M₀]
+
+example : effectorBound M₂ 0 ≠ 2 := by rw [effectorBound_M₂]; norm_num
 
 end DomainsTest.Biology.CancerGenomics.PhenotypeStructuredTumourImmune
