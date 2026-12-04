@@ -37,11 +37,13 @@ values with arbitrary, possibly different, marginals (atoms allowed):
   `P(secondHighestBid ≤ t) = ∏ Fᵢ + ∑ᵢ (1 - Fᵢ) ∏_{j ≠ i} Fⱼ` with `Fᵢ = μ i (Iic t)`, for
   `t ≥ 0`: at most one value exceeds `t`. `pi_lt_secondHighestBid_eq` is its real complement.
 * `le_prod_add_sum_of_le_prod`: for numbers `Fᵢ ∈ [0, 1]` with `0 < c ≤ ∏ Fᵢ`,
-  `c (1 - log c) ≤ ∏ Fᵢ + ∑ᵢ (1 - Fᵢ) ∏_{j ≠ i} Fⱼ`. With `Fᵢ = μ i (Iic t)` the right side is
-  the second-largest value's distribution function for independent values.
+  `c (1 - log c) ≤ ∏ Fᵢ + ∑ᵢ (1 - Fᵢ) ∏_{j ≠ i} Fⱼ`. With `Fᵢ = μ i (Iic t)` at a common
+  threshold `t ≥ 0`, the right side is the second-largest value's distribution function for
+  independent values; for `t < 0` it need not be, since the clamped value is never below `0`.
 * `pi_lt_secondHighestBid_ge`, `pi_le_highestBid_ge`: explicit lower bounds for the strict upper
-  tail of the second-largest value and for `P(p ≤ highestBid)` when the marginal values have the
-  form `1 / (1 + yᵢ)`, `yᵢ ≥ 0`.
+  tail `P(x < secondHighestBid)` at `x ≥ 0` and for `P(x ≤ highestBid)` at `x > 0`, when the
+  marginal values `μ i (Iic x)`, respectively `μ i (Iio x)`, have the form `1 / (1 + yᵢ)` with
+  `yᵢ ≥ 0`.
 
 The joint law matters: for two values equal to one fair bit, the probabilities differ from the
 independent formulas. The second-order bound is the step `D₂ ≥ D₁ (1 - log D₁)` of Y. Jin,
@@ -262,8 +264,8 @@ lemma mul_one_sub_log_le {c D : ℝ} (hc : 0 < c) (hcD : c ≤ D) (hD1 : D ≤ 1
 
 /-- The second-order bound of Jin–Lu–Tang–Xiao §4.1, as a numerical inequality: for `Fᵢ ∈ [0, 1]`
 with `0 < c ≤ ∏ Fᵢ`, `c (1 - log c) ≤ ∏ Fᵢ + ∑ᵢ (1 - Fᵢ) ∏_{j ≠ i} Fⱼ`. For independent values
-with `Fᵢ = P(bᵢ ≤ t)`, the right side is the distribution function of the second-largest value at
-`t` (`pi_secondHighestBid_le`). -/
+with `Fᵢ = P(bᵢ ≤ t)` at a common threshold `t ≥ 0`, the right side is the distribution function
+of the second-largest value at `t` (`pi_secondHighestBid_le`). -/
 theorem le_prod_add_sum_of_le_prod [DecidableEq ι] (F : ι → ℝ) (hF0 : ∀ i, 0 ≤ F i)
     (hF1 : ∀ i, F i ≤ 1) {c : ℝ} (hc : 0 < c) (hcF : c ≤ ∏ i, F i) :
     c * (1 - Real.log c) ≤
@@ -323,9 +325,9 @@ lemma exp_le_prod_one_div (y : ι → ℝ) (hy : ∀ i, 0 ≤ y i) :
       exact one_div_le_one_div_of_le (by linarith [hy i]) (by linarith [Real.add_one_le_exp (y i)])
 
 /-- An algebraic identity for `yᵢ ≥ 0`: with `Fᵢ = 1/(1 + yᵢ)`,
-`∏ Fᵢ + ∑ᵢ (1 - Fᵢ) ∏_{j ≠ i} Fⱼ = (∏ Fᵢ)(1 + ∑ yᵢ)`. For independent values with these
-distribution-function values, the left side is the second-largest value's distribution
-function. -/
+`∏ Fᵢ + ∑ᵢ (1 - Fᵢ) ∏_{j ≠ i} Fⱼ = (∏ Fᵢ)(1 + ∑ yᵢ)`. For independent values with
+`P(bᵢ ≤ t) = Fᵢ` at a common threshold `t ≥ 0`, the left side is the second-largest value's
+distribution function at `t`. -/
 lemma secondCDF_eq [DecidableEq ι] (y : ι → ℝ) (hy : ∀ i, 0 ≤ y i) :
     (∏ i, 1 / (1 + y i)) + ∑ i, (1 - 1 / (1 + y i)) * ∏ j ∈ univ.erase i, 1 / (1 + y j) =
       (∏ i, 1 / (1 + y i)) * (1 + ∑ i, y i) := by
