@@ -19,3 +19,5 @@ Monads and comonads, their Eilenberg–Moore and Kleisli categories, monadicity 
 - [Two-sided monadic bar construction – levelwise core + elementary operators](two-sided-monadic-bar-construction-levelwise-cor/README.md)
 
 - [Monads and algebras: a curriculum guide](curriculum/README.md)
+
+- [Ordinary monads and algebras](ordinary-monads-and-algebras/README.md)

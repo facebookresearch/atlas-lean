@@ -26,3 +26,5 @@ The basic language of category theory: categories, functors, natural transformat
 - [A full, faithful and essentially surjective functor is an equivalence](functor-as-equivalence.md)
 
 - [Endomorphism monoid of an object](endomorphism-monoid.md)
+
+- [Ordinary full subcategories](full-subcategories/README.md)

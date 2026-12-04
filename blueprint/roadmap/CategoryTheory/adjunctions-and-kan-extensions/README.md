@@ -13,3 +13,5 @@ Adjoint functors, units and counits, mates, reflective subcategories and adjoint
 - [Infinity kan extensions](infinity-kan-extensions/README.md)
 
 - [Ordinary Kan extensions](ordinary-kan-extensions/README.md)
+
+- [Ordinary reflective categories](ordinary-reflective-categories/README.md)
