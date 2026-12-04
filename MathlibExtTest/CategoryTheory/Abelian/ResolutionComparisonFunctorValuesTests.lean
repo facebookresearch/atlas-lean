@@ -44,22 +44,25 @@ private abbrev C := ModuleCat.{0} ℤ
 private abbrev Z : C := ModuleCat.of ℤ ℤ
 
 private def doubledModules : C ⥤ C where
-  obj M := ModuleCat.of ℤ (M × M)
+  obj M := @ModuleCat.of ℤ inferInstance (M × M) inferInstance Prod.instModule
   map f := ModuleCat.ofHom (f.hom.prodMap f.hom)
   map_id M := by
     apply ModuleCat.hom_ext
-    ext x
+    apply LinearMap.ext
+    intro x
     rfl
   map_comp f g := by
     apply ModuleCat.hom_ext
-    ext x
+    apply LinearMap.ext
+    intro x
     rfl
 
 private instance doubledModules_additive : doubledModules.Additive where
   map_add := by
     intro M N f g
     apply ModuleCat.hom_ext
-    ext x
+    apply LinearMap.ext
+    intro x
     rfl
 
 private def doubledHomEquiv (M N : C) :
@@ -70,7 +73,8 @@ private def doubledHomEquiv (M N : C) :
     (((LinearMap.fst ℤ N N).comp g.hom).coprod ((LinearMap.snd ℤ N N).comp g.hom))
   left_inv f := by
     apply ModuleCat.hom_ext
-    ext x
+    apply LinearMap.ext
+    intro x
     rcases x with ⟨x, y⟩
     change f.hom (x, 0) + f.hom (0, y) = f.hom (x, y)
     have hp : (x, 0) + (0, y) = (x, y) := by
@@ -78,7 +82,8 @@ private def doubledHomEquiv (M N : C) :
     rw [← map_add, hp]
   right_inv g := by
     apply ModuleCat.hom_ext
-    ext x
+    apply LinearMap.ext
+    intro x
     change ((g.hom x).1 + (g.hom 0).2, (g.hom 0).1 + (g.hom x).2) = g.hom x
     apply Prod.ext <;> simp only [map_zero, add_zero, zero_add]
 
@@ -88,12 +93,14 @@ private def doubledAdjunction : doubledModules ⊣ doubledModules :=
       homEquiv_naturality_left_symm := by
         intro M' M N f g
         apply ModuleCat.hom_ext
-        ext x
+        apply LinearMap.ext
+        intro x
         rfl
       homEquiv_naturality_right := by
         intro M N N' f g
         apply ModuleCat.hom_ext
-        ext x
+        apply LinearMap.ext
+        intro x
         rfl }
 
 private instance doubledModules_leftAdjoint : doubledModules.IsLeftAdjoint :=
@@ -134,18 +141,28 @@ private abbrev targetComplex :=
   (L.mapHomologicalComplex (ComplexShape.down ℕ)).obj mappedP.complex
 
 private theorem sourceComplex_zero (i j : ℕ) : sourceComplex.d i j = 0 := by
+  have h : P.complex.d i j = 0 := by
+    change ((HomologicalComplex.single C (ComplexShape.down ℕ) 0).obj Z).d i j = 0
+    exact HomologicalComplex.single_obj_d (V := C) (c := ComplexShape.down ℕ) 0 Z i j
   change (doubledModules ⋙ L).map (P.complex.d i j) = 0
-  rw [HomologicalComplex.single_obj_d, Functor.map_zero]
+  exact (congrArg (fun f : P.complex.X i ⟶ P.complex.X j =>
+    (doubledModules ⋙ L).map f) h).trans
+      ((doubledModules ⋙ L).map_zero (P.complex.X i) (P.complex.X j))
 
 private theorem targetComplex_zero (i j : ℕ) : targetComplex.d i j = 0 := by
-  change L.map (doubledModules.map (P.complex.d i j)) = 0
-  rw [HomologicalComplex.single_obj_d, Functor.map_zero, Functor.map_zero]
+  change (doubledModules ⋙ L).map (P.complex.d i j) = 0
+  exact sourceComplex_zero i j
 
-private abbrev sourceChart := zeroDifferentialHomologyIso sourceComplex 0 sourceComplex_zero
-private abbrev targetChart := zeroDifferentialHomologyIso targetComplex 0 targetComplex_zero
-private abbrev sourceClass := zeroDifferentialClassMap sourceComplex 0 sourceComplex_zero
-private abbrev sourceResolutionIso := P.isoLeftDerivedObj (doubledModules ⋙ L) 0
-private abbrev targetResolutionIso := mappedP.isoLeftDerivedObj L 0
+private abbrev sourceChart : sourceComplex.homology 0 ≅ doubledModules.obj Z :=
+  zeroDifferentialHomologyIso sourceComplex 0 sourceComplex_zero
+private abbrev targetChart : targetComplex.homology 0 ≅ doubledModules.obj Z :=
+  zeroDifferentialHomologyIso targetComplex 0 targetComplex_zero
+private abbrev sourceClass : doubledModules.obj Z ⟶ sourceComplex.homology 0 :=
+  zeroDifferentialClassMap sourceComplex 0 sourceComplex_zero
+private abbrev sourceResolutionIso : ((doubledModules ⋙ L).leftDerived 0).obj Z ≅
+    sourceComplex.homology 0 := P.isoLeftDerivedObj (doubledModules ⋙ L) 0
+private abbrev targetResolutionIso : (L.leftDerived 0).obj (doubledModules.obj Z) ≅
+    targetComplex.homology 0 := mappedP.isoLeftDerivedObj L 0
 
 private abbrev sourceInput : doubledModules.obj Z ⟶
     ((doubledModules ⋙ L).leftDerived 0).obj Z :=
@@ -155,17 +172,30 @@ private abbrev targetDecoder : (L.leftDerived 0).obj (doubledModules.obj Z) ⟶
     doubledModules.obj Z :=
   targetResolutionIso.hom ≫ targetChart.hom
 
-private abbrev precomp := doubledModules.leftDerivedPrecompIsoWithResolution L 0 P
-private abbrev compositionDictionary :=
+private abbrev precomp : ((doubledModules ⋙ L).leftDerived 0).obj Z ≅
+    (L.leftDerived 0).obj (doubledModules.obj Z) :=
+  doubledModules.leftDerivedPrecompIsoWithResolution L 0 P
+private abbrev compositionDictionary : targetComplex ≅ sourceComplex :=
   (Functor.mapHomologicalComplexCompIso (F := doubledModules) (G := L)
     (Iso.refl (doubledModules ⋙ L)) (ComplexShape.down ℕ)).app P.complex
 
 private theorem compositionDictionary_zero : compositionDictionary.inv.f 0 =
     𝟙 (doubledModules.obj Z) := by
+  change (compositionDictionary.inv.f 0 : doubledModules.obj Z ⟶ doubledModules.obj Z) = 𝟙 _
   rfl
 
 private theorem precomp_decode : precomp.hom ≫ targetDecoder =
     sourceResolutionIso.hom ≫ sourceChart.hom := by
+  have hchart : HomologicalComplex.homologyMap compositionDictionary.inv 0 ≫ targetChart.hom =
+      sourceChart.hom ≫
+        (compositionDictionary.inv.f 0 : doubledModules.obj Z ⟶ doubledModules.obj Z) :=
+    zeroDifferentialHomologyIso_naturality compositionDictionary.inv 0
+      sourceComplex_zero targetComplex_zero
+  have hdecode : HomologicalComplex.homologyMap compositionDictionary.inv 0 ≫
+      targetChart.hom = sourceChart.hom :=
+    hchart.trans ((congrArg
+      (fun f : doubledModules.obj Z ⟶ doubledModules.obj Z => sourceChart.hom ≫ f)
+      compositionDictionary_zero).trans (Category.comp_id sourceChart.hom))
   change (sourceResolutionIso.hom ≫
       HomologicalComplex.homologyMap compositionDictionary.inv 0 ≫
       targetResolutionIso.inv) ≫ (targetResolutionIso.hom ≫ targetChart.hom) = _
@@ -173,11 +203,9 @@ private theorem precomp_decode : precomp.hom ≫ targetDecoder =
     _ = sourceResolutionIso.hom ≫
         (HomologicalComplex.homologyMap compositionDictionary.inv 0 ≫ targetChart.hom) := by
       simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    _ = sourceResolutionIso.hom ≫ (sourceChart.hom ≫ compositionDictionary.inv.f 0) := by
-      rw [zeroDifferentialHomologyIso_naturality compositionDictionary.inv 0
-        sourceComplex_zero targetComplex_zero]
-    _ = sourceResolutionIso.hom ≫ sourceChart.hom := by
-      rw [compositionDictionary_zero, Category.comp_id]
+    _ = sourceResolutionIso.hom ≫ sourceChart.hom :=
+      congrArg (fun f : sourceComplex.homology 0 ⟶ doubledModules.obj Z =>
+        sourceResolutionIso.hom ≫ f) hdecode
 
 private theorem precomp_input_value : sourceInput ≫ precomp.hom ≫ targetDecoder =
     𝟙 (doubledModules.obj Z) := by
@@ -199,20 +227,21 @@ private abbrev targetAction :=
   (L.mapHomologicalComplex (ComplexShape.down ℕ)).map mappedLift.hom
 
 private theorem sourceLift_zero : sourceLift.hom.f 0 = doubling := by
-  have h := sourceLift.hom_f_zero_comp_π_f_zero
-  change sourceLift.hom.f 0 ≫ 𝟙 Z =
-    𝟙 Z ≫ ((ChainComplex.single₀ C).map doubling).f 0 at h
-  simpa only [ChainComplex.single₀_map_f_zero, Category.id_comp, Category.comp_id] using h
+  change (sourceLift.hom.f 0 : Z ⟶ Z) = doubling
+  have h : (sourceLift.hom.f 0 : Z ⟶ Z) ≫ 𝟙 Z =
+      𝟙 Z ≫ ((ChainComplex.single₀ C).map doubling).f 0 :=
+    sourceLift.hom_f_zero_comp_π_f_zero
+  exact (Category.comp_id (sourceLift.hom.f 0 : Z ⟶ Z)).symm.trans
+    (h.trans ((congrArg (fun f : Z ⟶ Z => 𝟙 Z ≫ f)
+      (ChainComplex.single₀_map_f_zero doubling)).trans (Category.id_comp doubling)))
 
 private theorem sourceAction_zero : sourceAction.f 0 = doubledModules.map doubling := by
-  change (doubledModules ⋙ L).map (sourceLift.hom.f 0) = _
-  rw [sourceLift_zero]
-  rfl
+  change doubledModules.map (X := Z) (Y := Z) (sourceLift.hom.f 0 : Z ⟶ Z) = _
+  exact congrArg (fun f : Z ⟶ Z => doubledModules.map (X := Z) (Y := Z) f) sourceLift_zero
 
 private theorem targetAction_zero : targetAction.f 0 = doubledModules.map doubling := by
-  change L.map (doubledModules.map (sourceLift.hom.f 0)) = _
-  rw [sourceLift_zero]
-  rfl
+  change doubledModules.map (X := Z) (Y := Z) (sourceLift.hom.f 0 : Z ⟶ Z) = _
+  exact congrArg (fun f : Z ⟶ Z => doubledModules.map (X := Z) (Y := Z) f) sourceLift_zero
 
 private abbrev sourceDecoder : ((doubledModules ⋙ L).leftDerived 0).obj Z ⟶
     doubledModules.obj Z := sourceResolutionIso.hom ≫ sourceChart.hom
@@ -227,9 +256,9 @@ private theorem sourceInput_decode : sourceInput ≫ sourceDecoder =
     _ = 𝟙 _ := zeroDifferentialClassMap_homologyIso sourceComplex 0 sourceComplex_zero
 
 private theorem sourceLift_comm : sourceLift.hom.f 0 ≫ P.π.f 0 =
-    P.π.f 0 ≫ doubling := by
-  change sourceLift.hom.f 0 ≫ 𝟙 Z = 𝟙 Z ≫ doubling
-  rw [sourceLift_zero, Category.id_comp, Category.comp_id]
+    P.π.f 0 ≫ doubling :=
+  sourceLift.hom_f_zero_comp_π_f_zero.trans
+    (congrArg (fun f : Z ⟶ Z => P.π.f 0 ≫ f) (ChainComplex.single₀_map_f_zero doubling))
 
 private theorem mappedLift_comm : mappedLift.hom.f 0 ≫ mappedP.π.f 0 =
     mappedP.π.f 0 ≫ doubledModules.map doubling :=
@@ -240,6 +269,14 @@ private theorem mappedLift_comm : mappedLift.hom.f 0 ≫ mappedP.π.f 0 =
 private theorem source_action_decode :
     ((doubledModules ⋙ L).leftDerived 0).map doubling ≫ sourceDecoder =
       sourceDecoder ≫ doubledModules.map doubling := by
+  have hchart : HomologicalComplex.homologyMap sourceAction 0 ≫ sourceChart.hom =
+      sourceChart.hom ≫ (sourceAction.f 0 : doubledModules.obj Z ⟶ doubledModules.obj Z) :=
+    zeroDifferentialHomologyIso_naturality sourceAction 0 sourceComplex_zero sourceComplex_zero
+  have hdecode : HomologicalComplex.homologyMap sourceAction 0 ≫ sourceChart.hom =
+      sourceChart.hom ≫ doubledModules.map doubling :=
+    hchart.trans (congrArg
+      (fun f : doubledModules.obj Z ⟶ doubledModules.obj Z => sourceChart.hom ≫ f)
+      sourceAction_zero)
   have h := ProjectiveResolution.isoLeftDerivedObj_hom_naturality doubling P P
     sourceLift.hom sourceLift_comm (doubledModules ⋙ L) 0
   change ((doubledModules ⋙ L).leftDerived 0).map doubling ≫ sourceResolutionIso.hom =
@@ -251,16 +288,27 @@ private theorem source_action_decode :
     _ = (((doubledModules ⋙ L).leftDerived 0).map doubling ≫ sourceResolutionIso.hom) ≫
         sourceChart.hom := (Category.assoc _ _ _).symm
     _ = (sourceResolutionIso.hom ≫ HomologicalComplex.homologyMap sourceAction 0) ≫
-        sourceChart.hom := congrArg (fun f => f ≫ sourceChart.hom) h
-    _ = sourceResolutionIso.hom ≫ (sourceChart.hom ≫ sourceAction.f 0) := by
-      rw [Category.assoc, zeroDifferentialHomologyIso_naturality sourceAction 0
-        sourceComplex_zero sourceComplex_zero]
-    _ = (sourceResolutionIso.hom ≫ sourceChart.hom) ≫ doubledModules.map doubling := by
-      rw [sourceAction_zero, Category.assoc]
+        sourceChart.hom := congrArg
+          (fun f : ((doubledModules ⋙ L).leftDerived 0).obj Z ⟶ sourceComplex.homology 0 =>
+            f ≫ sourceChart.hom) h
+    _ = sourceResolutionIso.hom ≫ (sourceChart.hom ≫ doubledModules.map doubling) :=
+      (Category.assoc _ _ _).trans
+        (congrArg (fun f : sourceComplex.homology 0 ⟶ doubledModules.obj Z =>
+          sourceResolutionIso.hom ≫ f) hdecode)
+    _ = (sourceResolutionIso.hom ≫ sourceChart.hom) ≫ doubledModules.map doubling :=
+      (Category.assoc _ _ _).symm
 
 private theorem target_action_decode :
     (L.leftDerived 0).map (doubledModules.map doubling) ≫ targetDecoder =
       targetDecoder ≫ doubledModules.map doubling := by
+  have hchart : HomologicalComplex.homologyMap targetAction 0 ≫ targetChart.hom =
+      targetChart.hom ≫ (targetAction.f 0 : doubledModules.obj Z ⟶ doubledModules.obj Z) :=
+    zeroDifferentialHomologyIso_naturality targetAction 0 targetComplex_zero targetComplex_zero
+  have hdecode : HomologicalComplex.homologyMap targetAction 0 ≫ targetChart.hom =
+      targetChart.hom ≫ doubledModules.map doubling :=
+    hchart.trans (congrArg
+      (fun f : doubledModules.obj Z ⟶ doubledModules.obj Z => targetChart.hom ≫ f)
+      targetAction_zero)
   have h := ProjectiveResolution.isoLeftDerivedObj_hom_naturality
     (doubledModules.map doubling) mappedP mappedP mappedLift.hom mappedLift_comm L 0
   change (L.leftDerived 0).map (doubledModules.map doubling) ≫ targetResolutionIso.hom =
@@ -272,12 +320,15 @@ private theorem target_action_decode :
     _ = ((L.leftDerived 0).map (doubledModules.map doubling) ≫ targetResolutionIso.hom) ≫
         targetChart.hom := (Category.assoc _ _ _).symm
     _ = (targetResolutionIso.hom ≫ HomologicalComplex.homologyMap targetAction 0) ≫
-        targetChart.hom := congrArg (fun f => f ≫ targetChart.hom) h
-    _ = targetResolutionIso.hom ≫ (targetChart.hom ≫ targetAction.f 0) := by
-      rw [Category.assoc, zeroDifferentialHomologyIso_naturality targetAction 0
-        targetComplex_zero targetComplex_zero]
-    _ = (targetResolutionIso.hom ≫ targetChart.hom) ≫ doubledModules.map doubling := by
-      rw [targetAction_zero, Category.assoc]
+        targetChart.hom := congrArg
+          (fun f : (L.leftDerived 0).obj (doubledModules.obj Z) ⟶ targetComplex.homology 0 =>
+            f ≫ targetChart.hom) h
+    _ = targetResolutionIso.hom ≫ (targetChart.hom ≫ doubledModules.map doubling) :=
+      (Category.assoc _ _ _).trans
+        (congrArg (fun f : targetComplex.homology 0 ⟶ doubledModules.obj Z =>
+          targetResolutionIso.hom ≫ f) hdecode)
+    _ = (targetResolutionIso.hom ≫ targetChart.hom) ≫ doubledModules.map doubling :=
+      (Category.assoc _ _ _).symm
 
 private theorem source_route : sourceInput ≫
     ((doubledModules ⋙ L).leftDerived 0).map doubling ≫ precomp.hom ≫ targetDecoder =
@@ -305,11 +356,13 @@ example : (doubledModules.map doubling).hom ((1, 0) : ℤ × ℤ) = ((2, 0) : �
 example : sourceLift.hom.f 0 = doubling := sourceLift_zero
 
 example : mappedLift.hom.f 0 = doubledModules.map doubling := by
-  change doubledModules.map (sourceLift.hom.f 0) = _
-  rw [sourceLift_zero]
+  change doubledModules.map (X := Z) (Y := Z) (sourceLift.hom.f 0 : Z ⟶ Z) = _
+  exact congrArg (fun f : Z ⟶ Z => doubledModules.map (X := Z) (Y := Z) f) sourceLift_zero
 
 example : (sourceInput ≫ precomp.hom ≫ targetDecoder).hom ((1, 0) : ℤ × ℤ) =
-    ((1, 0) : ℤ × ℤ) := ConcreteCategory.congr_hom precomp_input_value ((1, 0) : ℤ × ℤ)
+    ((1, 0) : ℤ × ℤ) :=
+  ConcreteCategory.congr_hom (C := C) (X := doubledModules.obj Z) (Y := doubledModules.obj Z)
+    precomp_input_value ((1, 0) : ℤ × ℤ)
 
 example : (sourceInput ≫ (doubledModules.leftDerivedPrecompIso L 0).hom.app Z ≫
     targetDecoder).hom ((1, 0) : ℤ × ℤ) = ((1, 0) : ℤ × ℤ) := by
@@ -317,7 +370,8 @@ example : (sourceInput ≫ (doubledModules.leftDerivedPrecompIso L 0).hom.app Z 
   change (sourceInput ≫ ((doubledModules.leftDerivedPrecompIso L 0).app Z).hom ≫
     targetDecoder).hom ((1, 0) : ℤ × ℤ) = _
   rw [h]
-  exact ConcreteCategory.congr_hom precomp_input_value ((1, 0) : ℤ × ℤ)
+  exact ConcreteCategory.congr_hom (C := C)
+    (X := doubledModules.obj Z) (Y := doubledModules.obj Z) precomp_input_value ((1, 0) : ℤ × ℤ)
 
 example : ((doubledModules ⋙ L).leftDerived 0).map doubling ≫ precomp.hom =
     precomp.hom ≫ (L.leftDerived 0).map (doubledModules.map doubling) :=
@@ -325,12 +379,14 @@ example : ((doubledModules ⋙ L).leftDerived 0).map doubling ≫ precomp.hom =
 
 example : (sourceInput ≫ ((doubledModules ⋙ L).leftDerived 0).map doubling ≫
     precomp.hom ≫ targetDecoder).hom ((1, 0) : ℤ × ℤ) = ((2, 0) : ℤ × ℤ) :=
-  (ConcreteCategory.congr_hom source_route ((1, 0) : ℤ × ℤ)).trans doubled_doubling_value
+  (ConcreteCategory.congr_hom (C := C) (X := doubledModules.obj Z) (Y := doubledModules.obj Z)
+    source_route ((1, 0) : ℤ × ℤ)).trans doubled_doubling_value
 
 example : (sourceInput ≫ precomp.hom ≫
     (L.leftDerived 0).map (doubledModules.map doubling) ≫ targetDecoder).hom
       ((1, 0) : ℤ × ℤ) = ((2, 0) : ℤ × ℤ) :=
-  (ConcreteCategory.congr_hom mapped_route ((1, 0) : ℤ × ℤ)).trans doubled_doubling_value
+  (ConcreteCategory.congr_hom (C := C) (X := doubledModules.obj Z) (Y := doubledModules.obj Z)
+    mapped_route ((1, 0) : ℤ × ℤ)).trans doubled_doubling_value
 
 private def resolutionChart {X : C} (Q : ProjectiveResolution X) : Q.complex.homology 0 ≅ X :=
   asIso (HomologicalComplex.homologyMap Q.π 0) ≪≫
@@ -338,10 +394,21 @@ private def resolutionChart {X : C} (Q : ProjectiveResolution X) : Q.complex.hom
 
 private abbrev chosenP : ProjectiveResolution Z := projectiveResolution Z
 private abbrev identityMappedP := L.mapProjectiveResolution chosenP
-private abbrev chosenIdentityIso := chosenP.isoLeftDerivedObj L 0
-private abbrev chosenIdentityChart := resolutionChart identityMappedP
-private abbrev chosenCompositeIso := chosenP.isoLeftDerivedObj (L ⋙ doubledModules) 0
-private abbrev chosenHomologyMap :=
+private abbrev chosenIdentityIso : (L.leftDerived 0).obj Z ≅
+    ((L.mapHomologicalComplex (ComplexShape.down ℕ)).obj chosenP.complex).homology 0 :=
+  chosenP.isoLeftDerivedObj L 0
+private abbrev chosenIdentityChart :
+    ((L.mapHomologicalComplex (ComplexShape.down ℕ)).obj chosenP.complex).homology 0 ≅ Z :=
+  resolutionChart identityMappedP
+private abbrev chosenCompositeIso : ((L ⋙ doubledModules).leftDerived 0).obj Z ≅
+    (((L ⋙ doubledModules).mapHomologicalComplex (ComplexShape.down ℕ)).obj
+      chosenP.complex).homology 0 :=
+  chosenP.isoLeftDerivedObj (L ⋙ doubledModules) 0
+private abbrev chosenHomologyMap :
+    (((L ⋙ doubledModules).mapHomologicalComplex (ComplexShape.down ℕ)).obj
+      chosenP.complex).homology 0 ≅
+        doubledModules.obj (((L.mapHomologicalComplex (ComplexShape.down ℕ)).obj
+          chosenP.complex).homology 0) :=
   (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.down ℕ) 0 doubledModules).app
     ((L.mapHomologicalComplex (ComplexShape.down ℕ)).obj chosenP.complex)
 
@@ -368,7 +435,8 @@ private theorem postcomp_input_decode : postcompInput ≫
 
 example : (postcompInput ≫ (L.leftDerivedCompIsoOfPreservesHomology doubledModules 0).hom.app Z ≫
     postcompDecoder).hom ((1, 0) : ℤ × ℤ) = ((1, 0) : ℤ × ℤ) :=
-  ConcreteCategory.congr_hom postcomp_input_decode ((1, 0) : ℤ × ℤ)
+  ConcreteCategory.congr_hom (C := C) (X := doubledModules.obj Z) (Y := doubledModules.obj Z)
+    postcomp_input_decode ((1, 0) : ℤ × ℤ)
 
 /-- The parameter is a type, so no additive or abelian structure is available on its category. -/
 private abbrev bifunctor : C ⥤ Type 0 ⥤ C := doubledModules ⋙ Functor.const (Type 0)
