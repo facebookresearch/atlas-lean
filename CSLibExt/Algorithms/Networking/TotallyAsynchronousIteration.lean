@@ -17,6 +17,7 @@ public import Mathlib.Topology.ContinuousOn
 public import Mathlib.Topology.Instances.EReal.Lemmas
 public import Mathlib.Topology.Instances.NNReal.Lemmas
 import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
@@ -38,16 +39,16 @@ individual operations.
 ## Relation to the convergence proposition
 
 The one-node, one-coordinate run in `TotallyAsynchronousIterationRightAccumulationTests`
-starts with value zero under the map $x \mapsto \min(2x, 1)$ on finite values, which fixes zero.
+starts with value zero under the map $x \mapsto \min(2x, 1)$ on finite values, which fixes 0 and 1.
 Its computations on $[t_{n+1}, t_n]$, where $t_n = 1 + 2^{-n}$, write $2^{-n}$ at $t_n$.
 The trace is continuous at time 1 and changes only at completions. Unit-length computations
-from time 2 onward satisfy Assumption A while keeping the value at one. Thus the run satisfies
-Bertsekas's rules (1)–(3) and Assumption A as well as the absolutely summable variant.
-Taking every $X^k$ to be the singleton containing zero satisfies Assumption B, but the trace
-stays at one from time 2 onward. Under either model, this contradicts the §3 proposition as
-stated: the changes after time 1 have no first completion. The propagation argument at (19)
-needs a timing hypothesis excluding this pattern, such as finitely many completions per buffer
-in each bounded interval. Absolute summability alone does not give that hypothesis.
+from time 2 onward satisfy Assumption A while keeping the value at one. The run satisfies the
+absolutely summable variant, and a literal reading of Bertsekas's §2 interval and update rules
+does not exclude it. The sets $X^k = \{0\}$ satisfy Assumption B, but the trace leaves them,
+so preservation at (19) fails. It converges to the different fixed point 1, not to 0 as selected
+by these sets in (10). The changing writes after time 1 have no first completion.
+Local finiteness (finitely many completions per buffer in each bounded interval) excludes this
+trace; we do not prove a corrected convergence theorem here.
 
 ## References
 
@@ -73,7 +74,19 @@ self-map `f` of a set `X` of extended-real vectors indexed by `I`, the fibers of
 `(s, t)` of input and completion times for this buffer. Its update times are
 `Prod.snd '' writes j m`; there is no sample time assigned at other times.
 
-The clipped jump-sum law encodes Bertsekas's rule (3): buffer changes are accounted for by
+The run obeys these seven laws:
+
+* Every write interval has positive length.
+* Write intervals for the same buffer have disjoint interiors.
+* A node's computations and outgoing transmissions have disjoint interiors.
+* A computation applies `f` to its start vector in `X` and writes its owned block at the end (8).
+* A transmission copies the sender's owned block from the start to the receiver at the end (7).
+* For `lo ≤ hi` and `s ≤ t`, clipped jumps completing in `(s, t]` sum absolutely to the change.
+* Assumption A: from any time, each node has a window with a whole compute and send to each peer.
+
+Each jump is the difference between values clipped to `[lo, hi]` at completion and input time,
+and the change is the difference of the clipped values at `t` and `s`. The clipped jump-sum
+law encodes Bertsekas's rule (3): buffer changes are accounted for by
 write completions. The unordered real sum adds absolute summability, which the source does
 not require. This variant gives a model with exact jump accounting for accumulating writes,
 not a hypothesis for fixed-point convergence. For example, jumps $(-1)^{n+1}/(n+1)$ for
@@ -174,8 +187,8 @@ private theorem tendsto_of_clipRead {α : Type*} {l : Filter α} {g : α → ERe
     have hmin := (le_max_right (lo : EReal) (min (hi : EReal) (g u))).trans_lt hu
     exact ((min_lt_iff.mp hmin).resolve_left (lt_irrefl _)).trans hhb
 
-/-- A coordinate holds its value on a window with no value-changing completion, even if
-no-op writes finish there. -/
+/-- In a run of the absolutely summable variant, a coordinate holds its value from `s` to `t`
+if no value-changing write completes in `(s, t]`, even if no-op writes finish there. -/
 theorem holds_between_changes (h : IsAbsolutelySummableAsynchronousRun owner X f x writes)
     (j : Fin n) (i : I) {s t : ℝ≥0} (hst : s ≤ t)
     (hgap : Disjoint (Ioc s t) (Prod.snd '' {p ∈ writes j (owner i) | x p.1 j i ≠ x p.2 j i})) :
@@ -195,32 +208,20 @@ theorem holds_between_changes (h : IsAbsolutelySummableAsynchronousRun owner X f
   rw [funext hz] at hs
   exact sub_eq_zero.mp (hs.unique hasSum_zero)
 
--- A finite set of terms captures all but an arbitrarily small absolute tail. If the
--- moving window eventually omits each of these nonzero terms, its sum tends to zero.
+-- Each nonzero summand is eventually omitted, and the summable `|g|` dominates all windows.
 private theorem tendsto_tsum_indicator_zero {α β : Type*} {l : Filter β} {g : α → ℝ}
     (hg : Summable g) (S : β → Set α)
     (havoid : ∀ p, g p ≠ 0 → ∀ᶠ u in l, p ∉ S u) :
     Tendsto (fun u ↦ ∑' p, (S u).indicator g p) l (𝓝 0) := by
-  classical
-  refine Metric.tendsto_nhds.mpr fun ε hε ↦ ?_
-  obtain ⟨F, hF⟩ := ((tendsto_tsum_compl_atTop_zero (fun p ↦ |g p|)).eventually
-    (eventually_lt_nhds hε)).exists
-  have hav : ∀ᶠ u in l, ∀ p ∈ F, p ∈ S u → g p = 0 := by
-    refine (eventually_all_finset F).mpr fun p _ ↦ ?_
+  have ht (p : α) : Tendsto (fun u ↦ (S u).indicator g p) l (𝓝 0) := by
+    refine (tendsto_const_nhds (x := (0 : ℝ))).congr' ?_
     by_cases hp : g p = 0
-    · exact .of_forall fun _ _ ↦ hp
-    · exact (havoid p hp).mono fun _ hpu hmem ↦ (hpu hmem).elim
-  filter_upwards [hav] with u hu
-  have hbound (p : α) : ‖(S u).indicator g p‖ ≤ (↑F : Set α)ᶜ.indicator (fun p ↦ |g p|) p := by
-    by_cases hp : p ∈ S u <;> by_cases hpF : p ∈ F
-    · simp [hp, hpF, hu p hpF hp]
-    · simp [hp, hpF, Real.norm_eq_abs]
-    · simp [hp, hpF]
-    · simp [hp, hpF, abs_nonneg]
-  have htail := (hg.abs.subtype (fun p ↦ p ∉ F)).hasSum
-  have htail' := (hasSum_subtype_iff_indicator (s := (↑F : Set α)ᶜ)).mp htail
-  rw [dist_zero_right]
-  exact (tsum_of_norm_bounded htail' hbound).trans_lt hF
+    · exact .of_forall fun u ↦ by by_cases hm : p ∈ S u <;> simp [hm, hp]
+    · exact (havoid p hp).mono fun _ hu ↦ (indicator_of_notMem hu g).symm
+  have hbound (u : β) (p : α) : ‖(S u).indicator g p‖ ≤ |g p| := by
+    by_cases hp : p ∈ S u <;> simp [hp, Real.norm_eq_abs, abs_nonneg]
+  simpa only [tsum_zero] using
+    tendsto_tsum_of_dominated_convergence hg.abs ht (.of_forall hbound)
 
 private def writeWindow (W : Set (ℝ≥0 × ℝ≥0)) (s t : ℝ≥0) : Set (ℝ≥0 × ℝ≥0) :=
   {p ∈ W | p.2 ∈ Ioc s t}
