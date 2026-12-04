@@ -110,14 +110,22 @@ example : IsWinning dictatorGame ↑({0, 2} : Finset (Fin 3)) ∧
 -- the exact division `(3/4, 1/4)` of its worth `1`: both members gain.
 example : (3 / 4 : ℝ) + 1 / 4 = vetoGame.charFun ↑({0, 1} : Finset (Fin 3)) ∧
     shapleyFormula vetoGame 0 < 3 / 4 ∧ shapleyFormula vetoGame 1 < 1 / 4 := by
-  rw [vetoGame_charFun_AB, shapleyFormula_vetoGame]
+  have hAB : vetoGame.charFun ↑({0, 1} : Finset (Fin 3)) = 1 := by
+    rw [vetoGame_charFun]
+    simp (config := { decide := true })
+  rw [hAB, shapleyFormula_vetoGame]
   norm_num
 
 -- The empty core of `[2; 1, 1, 1]` from three constraints alone: adding `x(S) ≥ 1` over the three
 -- pairs gives `2 x(N) ≥ 3`, against `x(N) = 1`.
 example (x : Fin 3 → ℝ) : ¬ IsCoreAllocation majorityGame x := by
   rintro ⟨hsum, hS⟩
-  obtain ⟨h01, h02, h12⟩ := majorityGame_charFun_pairs
+  have hpair : ∀ S : Finset (Fin 3), S.card = 2 → majorityGame.charFun ↑S = 1 := fun S hS => by
+    rw [majorityGame_charFun, hS]
+    simp
+  have h01 := hpair {0, 1} (by decide)
+  have h02 := hpair {0, 2} (by decide)
+  have h12 := hpair {1, 2} (by decide)
   have a := hS {0, 1}
   have b := hS {0, 2}
   have c := hS {1, 2}
