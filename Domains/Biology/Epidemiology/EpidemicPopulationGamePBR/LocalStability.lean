@@ -25,7 +25,34 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 # Local exponential stability of the SIRS epidemic population game under the logit rule
 
-Draft.
+For the logit rule, the choice function of the entropy perturbation `Q z = μ ∑ zᵢ log zᵢ`, the
+closed loop of `Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.Model` is locally
+exponentially stable at its equilibrium `(Ī, R̄, q̄, x̄)` when the constant `υ` of the planner's
+dynamics is small (`locallyExpStable_logit`, item 3 of
+`Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.convergence_and_local_rate`).
+
+## Implementation notes
+
+The population state enters the other equations only through `𝓑 = β⃗ ⬝ᵥ x`, so `(I, R, q, 𝓑)`
+solves a closed system of four equations. Its Jacobian `A` at the equilibrium is the source's
+matrix; with `k = η (β̄ - σ)` and the slope `f = (∑ β⃗ᵢ² x̄ᵢ - β̄²) / μ > 0` of
+`q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` at `q̄`, its characteristic polynomial is
+`λ⁴ + c₁ λ³ + c₂ λ² + c₃ λ + c₄` with `c₄ = f κ υ² k (ω + γ)`. The Routh–Hurwitz criterion for
+quartics (`MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent.re_neg_of_quartic_eq_zero`) makes
+`A` Hurwitz for `0 < υ² < υ₀²`, with an explicit threshold `υ₀²` depending on `γ`, `ω`, `κ`, `σ`,
+`β̄` and `f`. Linearized stability
+(`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`) gives the
+exponential decay of `(I, R, q, 𝓑)`, and the decay of `x` follows from
+`ẋ = C(q β⃗ + p₀) - x` and the local Lipschitz continuity of the logit choice. The source argues
+differently: it combines the asymptotic stability given by its Lyapunov function with the
+continuity of the roots of the characteristic polynomial in `υ`, which keeps them off the
+imaginary axis for small `υ > 0`.
+
+## References
+
+* S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed best
+  response dynamics*, IEEE Transactions on Automatic Control 70 (2025), 6036–6049;
+  arXiv:2401.15475 (version 3), Proposition 1 and Appendix C.
 -/
 
 @[expose] public section
@@ -334,7 +361,8 @@ private theorem weightThresholdSq_pos {P : Parameters n} {μ qbar : ℝ} (hγ : 
   exact div_pos (mul_pos hc₃₀ hD₀) hden
 
 -- The slope `f` is positive when `β⃗` is not constant: it is a variance over `μ`.
-private theorem slope_pos {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hnc : ∃ i j, P.β i ≠ P.β j) :
+private theorem slope_pos {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ)
+    (hnc : ∃ i j, P.β i ≠ P.β j) :
     0 < slope P μ qbar := by
   set s := Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) with hsdef
   have hs : ∀ i, 0 < s i := Real.softmax_pos _
@@ -379,6 +407,7 @@ private noncomputable def eqDist (P : Parameters n) (μ qbar : ℝ) (I R q : ℝ
 
 -- Local exponential stability of the closed loop with the logit rule, for small `υ`.
 set_option maxHeartbeats 1000000 in
+-- the proof is one long chain of estimates on the solution
 private theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ : ∀ i, 0 < P.β i)
     (hγ : 0 < P.γ) (hω : 0 < P.ω) (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar)
     (hnc : ∃ i j, P.β i ≠ P.β j)
@@ -406,11 +435,11 @@ private theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < �
           (1 - P.σ / P.βbar)) - P.σ) * P.Ibar := rfl
       have h : P.βbar * (1 - P.Ibar - (1 - P.η) * (1 - P.σ / P.βbar)) - P.σ = 0 := by
         simp only [Parameters.Ibar, Parameters.η]; field_simp; ring
-      show reducedField P μ Zbar 0 = 0
+      change reducedField P μ Zbar 0 = 0
       rw [e, h, zero_mul]
     · have e : reducedField P μ Zbar 1 = P.γ * P.Ibar - P.ω * ((1 - P.η) *
           (1 - P.σ / P.βbar)) := rfl
-      show reducedField P μ Zbar 1 = 0
+      change reducedField P μ Zbar 1 = 0
       rw [e]
       simp only [Parameters.Ibar, Parameters.η]
       field_simp
@@ -418,7 +447,7 @@ private theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < �
     · simp only [reducedField, Zbar, reducedEq, Parameters.plannerRate, Parameters.Ihat,
         Parameters.Rhat, Parameters.Ibar]
       simp
-    · show P.β ⬝ᵥ Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) - P.βbar = 0
+    · change P.β ⬝ᵥ Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) - P.βbar = 0
       rw [sub_eq_zero]
       exact hqbar
   have hfA := hasFDerivAt_reducedField (qbar := qbar) hμ.ne' hγ hω hσβ hβbar
@@ -463,7 +492,7 @@ private theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < �
           simp [dotProduct_comm]
         · rw [dotProduct_comm]
       have e : reducedField P μ (Z s) 3 = P.β ⬝ᵥ (g (q s) - x s) := by
-        show P.β ⬝ᵥ Real.softmax (fun i => (q s * P.β i + P.payoffBase i) / μ) -
+        change P.β ⬝ᵥ Real.softmax (fun i => (q s * P.β i + P.payoffBase i) / μ) -
           P.β ⬝ᵥ x s = _
         rw [dotProduct_sub]
       exact h1.congr_deriv e.symm
@@ -501,7 +530,7 @@ private theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < �
     · simpa [Z, Zbar, reducedEq] using hR0.trans hd1
     · simpa [Z, Zbar, reducedEq] using hq0.trans hd1
     · rw [Pi.sub_apply, Real.norm_eq_abs]
-      show |P.β ⬝ᵥ x 0 - P.βbar| ≤ (1 + Lβ) * d0
+      change |P.β ⬝ᵥ x 0 - P.βbar| ≤ (1 + Lβ) * d0
       rw [hβx]
       calc |P.β ⬝ᵥ (x 0 - xbar)| ≤ Lβ * ‖x 0 - xbar‖ := hdotle _
         _ ≤ Lβ * d0 := by gcongr
@@ -635,11 +664,13 @@ theorem locallyExpStable_logit {P : Parameters n} {μ : ℝ} (hμ : 0 < μ) (hβ
         ∀ I R q : ℝ → ℝ, ∀ x : ℝ → Fin n → ℝ,
           IsSolution { P with υ := υ } (entropyPerturbation μ) I R q x →
           max (max |I 0 - P.Ibar| |R 0 - (1 - P.η) * (1 - P.σ / P.βbar)|)
-              (max |q 0 - qbar| ‖x 0 - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖)
+              (max |q 0 - qbar|
+                ‖x 0 - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖)
             < δ →
           ∀ t, 0 ≤ t →
             max (max |I t - P.Ibar| |R t - (1 - P.η) * (1 - P.σ / P.βbar)|)
-                (max |q t - qbar| ‖x t - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖)
+                (max |q t - qbar|
+                  ‖x t - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖)
               ≤ C * Real.exp (-(α * t)) *
                 max (max |I 0 - P.Ibar| |R 0 - (1 - P.η) * (1 - P.σ / P.βbar)|)
                   (max |q 0 - qbar|
@@ -663,7 +694,7 @@ theorem locallyExpStable_logit {P : Parameters n} {μ : ℝ} (hμ : 0 < μ) (hβ
     rwa [Real.sq_sqrt (weightThresholdSq_pos hγ hω hκ hσβ hβbar (slope_pos hμ hnc)).le] at h1
   have hqbar' : P'.β ⬝ᵥ Real.softmax (fun i => (qbar * P'.β i + P'.payoffBase i) / μ) =
       P'.βbar := by
-    show P.β ⬝ᵥ Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) = P.βbar
+    change P.β ⬝ᵥ Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) = P.βbar
     rw [← hchoice]; exact hqbar
   obtain ⟨δ, C, α, hδ, hC, hα, hdec⟩ :=
     locallyExpStable (P := P') hμ hβ hγ hω hκ hσβ hnc hqbar' hυ hυ₀'

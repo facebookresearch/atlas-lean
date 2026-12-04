@@ -13,7 +13,27 @@ public import Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.LocalStabil
 /-!
 # Convergence of the SIRS epidemic population game under perturbed best response dynamics
 
-Draft of the top module.
+The closed loop of a normalized SIRS epidemic model, a population following the perturbed best
+response dynamics and a planner's payoff mechanism
+(`Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.Model`) converges to the planner's
+target, and with the logit rule it is locally exponentially stable for a small constant `υ`.
+
+## Main definitions
+
+* `IsFeasible`: the constraints of the optimal endemic transmission rate problem.
+
+## Main results
+
+* `convergence_and_local_rate`: global convergence of every solution with `𝓑 ≥ 𝓑_min > σ`, its
+  consequence for a feasible (in particular an optimal) design, and local exponential stability
+  for the logit rule and small `υ`.
+
+## References
+
+* S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed best
+  response dynamics*, IEEE Transactions on Automatic Control 70 (2025), 6036–6049;
+  arXiv:2401.15475 (version 3), Definition 1, Theorem 1, Proposition 1, Corollary 1 and
+  Appendices B and C.
 -/
 
 @[expose] public section
@@ -31,12 +51,13 @@ variable {n : ℕ} [NeZero n]
 perturbation `Q` with choice function `C = choice Q` and a budget `c*`, a triple `(β, r, I)` is
 feasible when `σ < β < β⃗ₙ` (with `β⃗ₙ = β⃗ ⊤` the rate of the last strategy), `r ≥ 0`
 coordinatewise, `I ∈ [0, 1]`, `r ⬝ᵥ C(r - c̃(I)) ≤ c*`, `β = β⃗ ⬝ᵥ C(r - c̃(I))` and
-`I = η (1 - σ / β)`, where `c̃ᵢ(I) = cᵢ(I) - cₙ(I)`, `σ = γ + θ` and `η = ω / (ω + γ)`. The
-optimal endemic transmission rate is the least `β` of a feasible triple.
+`I = η (1 - σ / β)`, where `c̃ᵢ(I) = cᵢ(I) - cₙ(I)`, `σ = γ + θ`, `ω = ψ + θ` and
+`η = ω / (ω + γ)`. The source defines the optimal endemic transmission rate `β*`, for a budget
+`c* > 0`, as the least `β` over feasible triples.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Definition 1,
-problem (11). -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Definition 1
+(the constraints of its optimization problem). -/
 def IsFeasible (P : Parameters n) (Q : (Fin n → ℝ) → ℝ) (cstar β : ℝ) (r : Fin n → ℝ) (I : ℝ) :
     Prop :=
   P.σ < β ∧ β < P.β ⊤ ∧ (∀ i, 0 ≤ r i) ∧ 0 ≤ I ∧ I ≤ 1 ∧
@@ -93,39 +114,46 @@ private theorem tendsto_of_isFeasible {P : Parameters n} {Q : (Fin n → ℝ) �
   exact h3.congr fun t => by simp only [Parameters.reward, hrbar, hIbar]
 
 /-- **SIRS epidemic population game with perturbed best responses: convergence and local rate.**
-Let `C = choice Q` be the perturbed best response choice function of an admissible perturbation
-`Q` (`IsAdmissiblePerturbation`), and consider the closed loop (`IsSolution`) of the normalized
-SIRS model `İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R`, the perturbed best response dynamics
-`ẋ = C(r - c(I)) - x` with `𝓑 = β⃗ ⬝ᵥ x`, and the payoff mechanism
-`q̇ = κ ((Î - I) + η (log I - log Î) + υ² (β̄ - 𝓑) + (𝓑 / γ) (R - R̂) (1 - η - R))`,
-`r = q β⃗ + r̄ + c̃(I) - c̃(Ī)`, where `σ = γ + θ`, `ω = ψ + θ`, `η = ω / (ω + γ)`,
-`Ī = η (1 - σ / β̄)`, `Î = η (1 - σ / 𝓑)`, `R̂ = (1 - η) (1 - σ / 𝓑)` and `c̃ᵢ = cᵢ - cₙ`
-(`Parameters`; logarithms are Lean's `Real.log`). Assume `β⃗ᵢ > 0`, `γ > 0`, `ω > 0`, `κ > 0`.
+Let `C = choice Q` be the choice function of an admissible perturbation `Q`
+(`IsAdmissiblePerturbation`: `C²` near the open simplex `int 𝕏`, strictly convex on it, and with
+gradient along the simplex blowing up at its boundary), and consider solutions (`IsSolution`) of
+the closed loop `İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R`,
+`q̇ = κ ((Î - I) + η (log I - log Î) + υ² (β̄ - 𝓑) + (𝓑 / γ) (R - R̂) (1 - η - R))` and
+`ẋ = C(r - c(I)) - x`, where `𝓑 = β⃗ ⬝ᵥ x`, `r = q β⃗ + r̄ + c̃(I) - c̃(Ī)`, `c̃ᵢ = cᵢ - cₙ`,
+`σ = γ + θ`, `ω = ψ + θ`, `η = ω / (ω + γ)`, `Ī = η (1 - σ / β̄)`, `Î = η (1 - σ / 𝓑)` and
+`R̂ = (1 - η) (1 - σ / 𝓑)` (`Parameters`; `log` is `Real.log`). Assume `β⃗ᵢ > 0` for all `i`,
+`γ > 0`, `ω > 0` and `κ > 0`.
 
-1. **Global convergence.** If moreover `υ > 0`, `β⃗ᵢ < β̄ < β⃗ⱼ` for some strategies `i, j`, and
-   a solution has `I(0) > 0`, `x(0)` in the simplex and `𝓑(t) ≥ 𝓑_min` for all `t ≥ 0`, for some
-   `𝓑_min > σ`, then the equation `β̄ = β⃗ ⬝ᵥ C(q̄ β⃗ + r̄ - c̃(Ī))` has a unique solution `q̄`,
-   and `q(t) → q̄`, `𝓑(t) → β̄`, `I(t) → η (1 - σ / β̄)`, `R(t) → (1 - η) (1 - σ / β̄)` and
-   `x(t) → C(q̄ β⃗ + r̄ - c̃(Ī))`, for every `R(0)` and `q(0)`.
-2. **Budget-optimal design.** If `(β*, r*, I*)` is feasible for the optimal endemic transmission
-   rate problem with budget `c*` (`IsFeasible`; in particular if it attains the optimal rate),
-   `r̄ = r*`, `β̄ = β*`, `υ > 0`, the costs `c` are continuous at `I*`, and a solution satisfies
-   the conditions of 1 (with `σ < 𝓑_min`), then `𝓑(t) → β*`, `I(t) → I*` and the reward
-   `r(t) → r*`, and `r* ⬝ᵥ C(r* - c̃(I*)) ≤ c*`.
-3. **Local rate for the logit rule.** For the entropy perturbation `Q(z) = μ ∑ zᵢ log zᵢ`,
-   `μ > 0` (whose choice is the logit rule), if `σ < β̄` and `β⃗ᵢ < β̄ < β⃗ⱼ` for some `i, j`, there
-   is `q̄` with `β̄ = β⃗ ⬝ᵥ C(q̄ β⃗ + r̄ - c̃(Ī))` and `υ₀ > 0` such that for every weight
-   `υ ∈ (0, υ₀)` (the other parameters fixed) the equilibrium `(Ī, R̄, q̄, x̄)`,
-   `R̄ = (1 - η) (1 - σ / β̄)`, `x̄ = C(q̄ β⃗ + r̄ - c̃(Ī))`, is locally exponentially stable: there
-   are `δ, C, α > 0` such that every solution whose distance `d(t)` to the equilibrium (the
-   largest of `|I - Ī|`, `|R - R̄|`, `|q - q̄|` and the sup norm of `x - x̄`) has `d(0) < δ`
-   satisfies `d(t) ≤ C e^{-α t} d(0)` for all `t ≥ 0`.
+1. **Global convergence.** If `υ > 0`, `β⃗ᵢ < β̄ < β⃗ⱼ` for some strategies `i` and `j`, and a
+   solution has `I(0) > 0`, `x(0)` in the simplex `𝕏` and `𝓑(t) ≥ 𝓑_min` for all `t ≥ 0`, for
+   some `𝓑_min > σ`, then `β̄ = β⃗ ⬝ᵥ C(q̄ β⃗ + r̄ - c̃(Ī))` has a unique solution `q̄`, and
+   `q(t) → q̄`, `𝓑(t) → β̄`, `I(t) → η (1 - σ / β̄)`, `R(t) → (1 - η) (1 - σ / β̄)` and
+   `x(t) → C(q̄ β⃗ + r̄ - c̃(Ī))`.
+2. **Feasible and optimal designs.** If `(β*, r*, I*)` is feasible for the optimal endemic
+   transmission rate problem with budget `c*` (`IsFeasible`; in particular if it attains the
+   optimal rate), `r̄ = r*`, `β̄ = β*`, `υ > 0`, the costs `c` are continuous at `I*`, and a
+   solution has `I(0) > 0`, `x(0) ∈ 𝕏` and `𝓑(t) ≥ 𝓑_min > σ` for all `t ≥ 0`, then
+   `𝓑(t) → β*`, `I(t) → I*`, the reward `r(t) → r*`, and `r* ⬝ᵥ C(r* - c̃(I*)) ≤ c*`.
+3. **Local rate for the logit rule.** Let `Q z = μ ∑ zᵢ log zᵢ` with `μ > 0`, whose choice is the
+   logit rule. If `σ < β̄` and `β⃗ᵢ < β̄ < β⃗ⱼ` for some `i` and `j`, there are `q̄` with
+   `β̄ = β⃗ ⬝ᵥ C(q̄ β⃗ + r̄ - c̃(Ī))` and `υ₀ > 0` such that, for every `υ ∈ (0, υ₀)` (the other
+   parameters fixed), the equilibrium `(Ī, R̄, q̄, x̄)` with `R̄ = (1 - η) (1 - σ / β̄)` and
+   `x̄ = C(q̄ β⃗ + r̄ - c̃(Ī))` is locally exponentially stable: there are `δ, K, α > 0` such that
+   every solution whose distance `d(t)` to the equilibrium, the largest of `|I(t) - Ī|`,
+   `|R(t) - R̄|`, `|q(t) - q̄|` and the sup norm of `x(t) - x̄`, has `d(0) < δ` satisfies
+   `d(t) ≤ K e^{-α t} d(0)` for all `t ≥ 0`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Theorem 1
-(item 1), Corollary 1 (item 2) and Proposition 1 (item 3), proved in Appendices B and C. The
-condition `β⃗ᵢ < β̄` for some `i`, which the existence of `q̄` needs, and the explicit form of
-local exponential stability are not stated in the cited source. -/
+(item 1), Corollary 1 and the goal (P1) of the Main Problem in Section 1.3 (item 2), and
+Proposition 1 (item 3), with proofs in Appendices B and C. The source takes `β⃗₁ < ⋯ < β⃗ₙ` and
+`c₁ > ⋯ > cₙ` (Section 1.3), `σ < 𝓑_min < β̄ < β⃗ₙ` (Theorem 1), and initial states with
+`I(0) ∈ (0, 1]` and `R(0) ∈ [0, 1 - I(0)]` (Section 1.3). Not stated in the cited source: the
+condition `β⃗ᵢ < β̄` for some `i`, without which `q̄` need not exist; the explicit sign
+conditions `γ > 0` and `ω > 0`; the reading of steepness with the gradient along the simplex;
+dropping the orderings, the continuity of `c` outside item 2, the bound `𝓑_min < β̄` and the
+conditions on `R(0)`; item 2 for every feasible triple; and the explicit form of local
+exponential stability in item 3. -/
 theorem convergence_and_local_rate :
     (∀ (P : Parameters n) (Q : (Fin n → ℝ) → ℝ), IsAdmissiblePerturbation Q →
       (∀ i, 0 < P.β i) → 0 < P.γ → 0 < P.ω → 0 < P.κ → 0 < P.υ →

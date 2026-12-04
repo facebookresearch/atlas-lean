@@ -28,9 +28,40 @@ import Mathlib.Topology.Instances.Matrix
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Convergence of the SIRS epidemic population game under perturbed best response dynamics
+# The SIRS epidemic population game under perturbed best responses: model and convergence
 
-Draft: model and Lyapunov identity.
+The closed loop of Park, Certório, Martins and La couples a normalized SIRS epidemic model
+`İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R` to a population of agents choosing among `n`
+strategies with transmission rates `β⃗ᵢ`. The mean transmission rate is `𝓑 = β⃗ ⬝ᵥ x`, where the
+population state `x` follows the perturbed best response dynamics `ẋ = C(r - c(I)) - x` for the
+choice function `C` of a perturbation `Q` (`MathlibExt.GameTheory.PerturbedBestResponse`). A
+planner sets the rewards `r = q β⃗ + r̄ + c̃(I) - c̃(Ī)` through the state
+`q̇ = κ ((Î - I) + η (log I - log Î) + υ² (β̄ - 𝓑) + (𝓑 / γ) (R - R̂) (1 - η - R))`.
+
+## Main definitions
+
+* `Parameters`: the rates, the constants of the payoff mechanism and the costs, with the derived
+  quantities `Parameters.σ`, `Parameters.ω`, `Parameters.η`, `Parameters.Ibar`,
+  `Parameters.Ihat`, `Parameters.Rhat`, `Parameters.ctilde`, `Parameters.reward`,
+  `Parameters.plannerRate` and `Parameters.payoffBase`.
+* `IsSolution`: a solution of the closed loop on `[0, ∞)`.
+
+## Implementation notes
+
+`tendsto_of_isSolution` is the convergence statement, item 1 of
+`Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.convergence_and_local_rate`. Its proof
+follows the source's Lyapunov function, the δ-storage function of the population dynamics over
+`κ` plus the storage function of the epidemic part in the variables `𝓑 I`, `𝓑 R` and `𝓑`; it is
+nonincreasing along solutions. A dissipation argument (`tendsto_zero_of_dissipation`) then
+gives `I - Î → 0`, `R - R̂ → 0` and the convergence of the δ-storage to `0`, and barrier
+arguments (`eventually_le_of_deriv_le`) bound `q` and give `q → q̄`. LaSalle's invariance
+principle is not used, and neither does the source's proof (Appendix B) use it.
+
+## References
+
+* S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed best
+  response dynamics*, IEEE Transactions on Automatic Control 70 (2025), 6036–6049;
+  arXiv:2401.15475 (version 3), Sections 1 and 3, Theorem 1 and Appendix B.
 -/
 
 @[expose] public section
@@ -46,7 +77,20 @@ open MathlibExt.Analysis.ODE.BarrierDissipation
 
 variable {n : ℕ}
 
-/-- **Parameters of the SIRS epidemic population game.** ... -/
+/-- **Parameters of the SIRS epidemic population game with a dynamic payoff mechanism.** For `n`
+strategies, indexed by `Fin n` (the last index `⊤` is the source's `n`-th strategy): the
+transmission rates `β⃗ᵢ` of the strategies; the recovery rate `γ`, the rate `ψ` at which
+recovered individuals become susceptible and the birth rate `θ` of the normalized SIRS model;
+the time scale `κ` of the planner's state and the constant `υ` of its dynamics; the endemic
+transmission rate `β̄` and the stationary reward vector `r̄` chosen by the planner; and the
+inherent costs `c(I) = (c₁(I), …, cₙ(I))` of the strategies as functions of the infectious
+fraction `I`. No signs, orderings or continuity are imposed.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Sections 1.1
+and 1.3 (the transmission rates `β⃗` and the costs `c`), Section 1.2 (the rates `γ`, `ψ`, `θ` of
+the model (EPGa,b)) and Section 3 (the constants `κ`, `υ`, `β̄` and `r̄` of the payoff
+mechanism). -/
 structure Parameters (n : ℕ) where
   /-- The transmission rates `β⃗ᵢ` of the strategies. -/
   β : Fin n → ℝ
@@ -104,7 +148,21 @@ noncomputable def plannerRate (I R B : ℝ) : ℝ :=
 
 end Parameters
 
-/-- **Solution of the closed loop of the SIRS epidemic population game.** ... -/
+/-- **Solution of the closed loop of the SIRS epidemic population game.** For parameters `P` and a
+perturbation `Q`, functions `I R q : ℝ → ℝ` and `x : ℝ → Fin n → ℝ` solve the closed loop on
+`[0, ∞)` when at every `t ≥ 0`, with derivatives within `[0, ∞)`,
+`İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R`,
+`q̇ = κ ((Î - I) + η (log I - log Î) + υ² (β̄ - 𝓑) + (𝓑 / γ) (R - R̂) (1 - η - R))` and
+`ẋ = C(r - c(I)) - x`, where `𝓑 = β⃗ ⬝ᵥ x`, `σ = γ + θ`, `ω = ψ + θ`, `η = ω / (ω + γ)`,
+`Î = η (1 - σ / 𝓑)`, `R̂ = (1 - η) (1 - σ / 𝓑)`, `C = choice Q`, `r = q β⃗ + r̄ + c̃(I) - c̃(Ī)`,
+`c̃ᵢ = cᵢ - cₙ` and `Ī = η (1 - σ / β̄)`. The logarithm is `Real.log` (`log 0 = 0` and
+`log (-a) = log a`), and division by `0` gives `0`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2
+(the model (EPGa)–(EPGd) and the dynamics (PBR EDM)), Sections 1.1 and 1.3 (the payoff
+`p = r - c(I)` and the differentials `c̃`) and Section 3 (the functions `G` and `H` of the
+payoff mechanism). -/
 structure IsSolution [NeZero n] (P : Parameters n) (Q : (Fin n → ℝ) → ℝ) (I R q : ℝ → ℝ)
     (x : ℝ → Fin n → ℝ) : Prop where
   /-- `İ = (𝓑 (1 - I - R) - σ) I` with `𝓑 = β⃗ ⬝ᵥ x`. -/
@@ -408,7 +466,8 @@ private theorem I_pos {t : ℝ} (ht : 0 ≤ t) : 0 < I t := by
   obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht hcont ⟨hneg, h.hI0.le⟩
   exact hne s hs.1 hs0
 
-private theorem B_ge {t : ℝ} (ht : 0 ≤ t) : Finset.univ.inf' Finset.univ_nonempty P.β ≤ P.β ⬝ᵥ x t := by
+private theorem B_ge {t : ℝ} (ht : 0 ≤ t) :
+    Finset.univ.inf' Finset.univ_nonempty P.β ≤ P.β ⬝ᵥ x t := by
   calc Finset.univ.inf' Finset.univ_nonempty P.β
       = ∑ i, Finset.univ.inf' Finset.univ_nonempty P.β * x t i := by
         rw [← Finset.mul_sum, h.sum_x ht, mul_one]
@@ -485,6 +544,7 @@ private theorem tendsto_zero_of_sq {f : ℝ → ℝ} (hf : Tendsto (fun t => f t
 -- First stage of the convergence proof: the Lyapunov function forces `𝒮(x, p̃) → 0`,
 -- `I - Î → 0` and `R - R̂ → 0`, and the planner's rate is `κ (υ² (β̄ - 𝓑) + ε₁)` with `ε₁ → 0`.
 set_option maxHeartbeats 1600000 in
+-- the proof is one long chain of estimates on the solution
 private theorem stage1 :
     Tendsto (fun t => storage Q (x t) (q t • P.β + P.payoffBase)) atTop (𝓝 0) ∧
       (∃ ε₁ : ℝ → ℝ, Tendsto ε₁ atTop (𝓝 0) ∧
@@ -534,7 +594,7 @@ private theorem stage1 :
     have h1 : 0 ≤ P.κ⁻¹ * DS t := mul_nonneg hκi.le ((hS0 t ht).trans (hSDS t ht))
     have h2 : 0 ≤ P.ω / P.γ * Y t ^ 2 := by positivity
     have h3 := sq_nonneg (X t)
-    show 0 ≤ P.κ⁻¹ * DS t + X t ^ 2 + P.ω / P.γ * Y t ^ 2
+    change 0 ≤ P.κ⁻¹ * DS t + X t ^ 2 + P.ω / P.γ * Y t ^ 2
     linarith
   -- `W` is nonincreasing at positive times
   have hWle : ∀ s t, 0 < s → s ≤ t → W t ≤ W s := by
@@ -618,7 +678,7 @@ private theorem stage1 :
     have h1 : 0 ≤ P.κ⁻¹ * S t := mul_nonneg hκi.le (hS0 t (by linarith))
     have h2 : 0 ≤ 1 / (2 * P.γ) * Y t ^ 2 := by positivity
     have h3 := hVt0 t (by linarith)
-    show 0 ≤ P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2
+    change 0 ≤ P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2
     linarith
   -- `𝓑` is Lipschitz in time
   set Lβ := ∑ i, |P.β i| with hLβ
@@ -709,7 +769,7 @@ private theorem stage1 :
     have : K * D t = K * (P.κ⁻¹ * DS t) + K * X t ^ 2 + K * (P.ω / P.γ * Y t ^ 2) := by
       simp only [D]; ring
     rw [this]
-    show P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2 ≤ _
+    change P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2 ≤ _
     linarith
   have hdis : ∀ ε > 0, ∃ δ > 0, ∀ s t, 1 ≤ s → s ≤ t → (∀ τ ∈ Icc s t, ε ≤ g τ) →
       W t ≤ W s - δ * (t - s) := by
@@ -746,7 +806,7 @@ private theorem stage1 :
     have h1 : P.κ⁻¹ * S t ≤ g t := by
       have := hVt0 t (by linarith)
       have h2 : 0 ≤ 1 / (2 * P.γ) * Y t ^ 2 := by positivity
-      show P.κ⁻¹ * S t ≤ P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2
+      change P.κ⁻¹ * S t ≤ P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2
       linarith
     have : S t = P.κ * (P.κ⁻¹ * S t) := by field_simp
     rw [this]
@@ -756,7 +816,7 @@ private theorem stage1 :
       (hev1.mono fun t ht => ?_) hg_lim
     have h1 : 0 ≤ P.κ⁻¹ * S t := mul_nonneg hκi.le (hS0 t (by linarith))
     have h2 : 0 ≤ 1 / (2 * P.γ) * Y t ^ 2 := by positivity
-    show Vt t ≤ P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2
+    change Vt t ≤ P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2
     linarith
   have hY_lim : Tendsto Y atTop (𝓝 0) := by
     have hlim : Tendsto (fun t => 2 * P.γ * g t) atTop (𝓝 0) := by
@@ -902,6 +962,7 @@ private theorem stage1 :
 -- Second stage: the planner's state stays bounded, the population state approaches the choice,
 -- and everything converges.
 set_option maxHeartbeats 800000 in
+-- the proof is one long chain of estimates on the solution
 private theorem stage2
     (hS_lim : Tendsto (fun t => storage Q (x t) (q t • P.β + P.payoffBase)) atTop (𝓝 0))
     {ε₁ : ℝ → ℝ} (hε₁ : Tendsto ε₁ atTop (𝓝 0))
@@ -1161,7 +1222,8 @@ private theorem stage2
   have hβbar0 : P.βbar ≠ 0 := by linarith [h.hβ i₀]
   have hI_lim : Tendsto I atTop (𝓝 (P.η * (1 - P.σ / P.βbar))) := by
     have hc : ContinuousAt (fun b : ℝ => P.η * (1 - P.σ / b)) P.βbar :=
-      continuousAt_const.mul (continuousAt_const.sub (continuousAt_const.div continuousAt_id hβbar0))
+      continuousAt_const.mul
+        (continuousAt_const.sub (continuousAt_const.div continuousAt_id hβbar0))
     have h1 : Tendsto (fun t => P.Ihat (B t)) atTop (𝓝 (P.η * (1 - P.σ / P.βbar))) :=
       hc.tendsto.comp hB_lim
     have := hIl.add h1
@@ -1169,7 +1231,8 @@ private theorem stage2
     exact this.congr fun t => by simp only [B]; ring
   have hR_lim : Tendsto R atTop (𝓝 ((1 - P.η) * (1 - P.σ / P.βbar))) := by
     have hc : ContinuousAt (fun b : ℝ => (1 - P.η) * (1 - P.σ / b)) P.βbar :=
-      continuousAt_const.mul (continuousAt_const.sub (continuousAt_const.div continuousAt_id hβbar0))
+      continuousAt_const.mul
+        (continuousAt_const.sub (continuousAt_const.div continuousAt_id hβbar0))
     have h1 : Tendsto (fun t => P.Rhat (B t)) atTop (𝓝 ((1 - P.η) * (1 - P.σ / P.βbar))) :=
       hc.tendsto.comp hB_lim
     have := hRl.add h1

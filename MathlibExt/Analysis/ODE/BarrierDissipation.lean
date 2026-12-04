@@ -66,7 +66,8 @@ theorem eventually_le_of_deriv_le {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 
       (fun τ hτ => (hf τ (by linarith [hτ.1])).hasDerivWithinAt)
       (B := fun τ => f a - c * (τ - a)) (B' := fun _ => -c) (by simp)
       (by fun_prop) (fun τ _ => by
-        simpa using ((hasDerivAt_id τ).sub_const a).const_mul c |>.const_sub (f a) |>.hasDerivWithinAt)
+        simpa using (((hasDerivAt_id τ).sub_const a).const_mul c).const_sub (f a)
+          |>.hasDerivWithinAt)
       (fun τ hτ => hneg τ (by linarith [hτ.1]) (hcon τ (by linarith [hτ.1])))
       ⟨hab, le_rfl⟩
     have hfb := hcon b (by linarith)
