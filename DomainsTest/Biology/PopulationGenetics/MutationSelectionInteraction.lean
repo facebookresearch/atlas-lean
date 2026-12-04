@@ -17,8 +17,10 @@ import Mathlib.Tactic
 Concrete values of `criticalRate`, `yMinus`, `yPlus` and `genotypeFitness`; a parameter point in
 each of the regions `Θ₁`, `Θ₂ᵃ`, `Θ₂ᵇ`, `Θ₃`, and the source's cooperative-branching case
 `s = 0`, `u = 1`, where `Θ₂ᵃ` is empty; a constant solution at the equilibrium `1`, as a witness
-that `IsSolution` is satisfiable; and `equilibria_and_convergence` applied in the bistable case
-`s = 0`, `γ = 1`, `u = 2/9`, where `ȳ₋ = 1/3` and `ȳ₊ = 2/3`.
+that `IsSolution` is satisfiable; `equilibria_and_convergence` applied in the bistable case
+`s = 0`, `γ = 1`, `u = 2/9`, where `ȳ₋ = 1/3` and `ȳ₊ = 2/3`, and in the genic cases `γ = 0`,
+`s = 1/2` (equilibria `1` and `1/2` for `u = 1/4`, nothing above `1` for `u = 1/2`); and a solution
+from `5` for `γ = s = 0`.
 -/
 
 open Set Filter Topology
@@ -91,11 +93,11 @@ example : (∃ y, IsSolution 0 1 (2 / 9) 0 y ∧ y 0 = 1 / 2) ∧
     Or.inr ⟨by norm_num, by norm_num [criticalRate], by norm_num⟩
   refine ⟨(hwell 0 (by norm_num) (1 / 2) (by norm_num)).1, fun y hy hy0 => ?_,
     fun y hy hy0 => ?_, fun y hy hy0 => ?_⟩
-  · have := (h3 hΘ y hy (by rw [hy0]; norm_num)).1 (by rw [hy0, yPlus_example]; norm_num)
+  · have := ((h3 hΘ).2 y hy (by rw [hy0]; norm_num)).1 (by rw [hy0, yPlus_example]; norm_num)
     rwa [yMinus_example] at this
-  · have := (h3 hΘ y hy (by rw [hy0]; norm_num)).2.1 (by rw [hy0, yPlus_example])
+  · have := ((h3 hΘ).2 y hy (by rw [hy0]; norm_num)).2.1 (by rw [hy0, yPlus_example])
     rwa [yPlus_example] at this
-  · exact (h3 hΘ y hy (by rw [hy0]; norm_num)).2.2 (by rw [hy0, yPlus_example]; norm_num)
+  · exact ((h3 hΘ).2 y hy (by rw [hy0]; norm_num)).2.2 (by rw [hy0, yPlus_example]; norm_num)
 
 -- In the genic case `γ = 0`, `s = 1/2`, `u = 1/4`, the equilibria are `1` and `1/2`.
 example (y : ℝ) : field (1 / 2) 0 (1 / 4) 0 y = 0 ↔ y = 1 ∨ y = 1 / 2 := by
@@ -104,5 +106,19 @@ example (y : ℝ) : field (1 / 2) 0 (1 / 4) 0 y = 0 ↔ y = 1 ∨ y = 1 / 2 := b
       (by norm_num)
   have := (h rfl (by norm_num)).1 y
   rwa [show (1 / 4 : ℝ) / (1 / 2) = 1 / 2 by norm_num] at this
+
+-- In the genic case `γ = 0`, `s = u = 1/2`, no solution on `[0, ∞)` starts above the double
+-- equilibrium `1`.
+example (y : ℝ → ℝ) (hy : IsSolution (1 / 2) 0 (1 / 2) 0 y) : y 0 ≤ 1 := by
+  obtain ⟨-, -, -, -, -, h, -⟩ :=
+    equilibria_and_convergence (s := 1 / 2) (γ := 0) (u := 1 / 2) (by norm_num) le_rfl
+      (by norm_num)
+  exact (h rfl (by norm_num)).2.2.2 rfl y hy
+
+-- For `γ = s = 0`, a solution on `[0, ∞)` exists from `5`, outside `[0, 1]`.
+example : ∃ y, IsSolution 0 0 1 0 y ∧ y 0 = 5 := by
+  obtain ⟨-, -, -, -, h, -⟩ :=
+    equilibria_and_convergence (s := 0) (γ := 0) (u := 1) le_rfl le_rfl one_pos
+  exact (h rfl rfl).2.1 5
 
 end DomainsTest.Biology.PopulationGenetics.MutationSelectionInteraction

@@ -20,7 +20,7 @@ The logistic field `F(x) = x (1 - x)`: a solution from `1/2` exists in `[0, 1]` 
 `1`; it is the only solution from `1/2`; the constant solution `1` sits at a zero of `F`; `1` is
 stable and attracts every solution starting in `(0, 2)`. The reversed field `-x (1 - x)` makes `1`
 unstable. The field `(1 - x)²`, positive on both sides of `1`, still makes `1` stable for the
-solutions starting at or below it.
+solutions starting in `[0, 1]`, and no solution on `[0, ∞)` of it starts above `1`.
 -/
 
 open Set Filter Topology MathlibExt.Dynamics.EquilibriumStability
@@ -103,5 +103,9 @@ example : IsLyapunovStable (fun x => IsIntegralCurveOn x (fun _ y => (1 - y) ^ 2
   have h : ContDiff ℝ 1 fun y : ℝ => (1 - y) ^ 2 := by fun_prop
   exact isLyapunovStable_of_pos_of_subset_Iic h.locallyLipschitz (by norm_num) (by norm_num)
     (fun y hy => by nlinarith [hy.2]) (fun y hy => hy.2)
+
+-- No solution on `[0, ∞)` of `x' = (1 - x)²` starts above `1`.
+example (x : ℝ → ℝ) (hx : IsIntegralCurveOn x (fun _ y => (1 - y) ^ 2) (Ici 0)) : x 0 ≤ 1 :=
+  apply_zero_le_of_mul_sq_le one_pos (fun y _ => by nlinarith) hx
 
 end MathlibExtTest.Analysis.ODE.ScalarAutonomous

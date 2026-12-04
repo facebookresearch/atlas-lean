@@ -27,9 +27,9 @@ Let `F : ℝ → ℝ` be locally Lipschitz. A solution of the autonomous equatio
 `[0, ∞)` is an integral curve `IsIntegralCurveOn x (fun _ => F) (Ici 0)`: at every `t ≥ 0` it has
 the derivative `F (x t)` within `[0, ∞)`, so the derivative at `0` is one-sided. This file
 proves that such a solution moves monotonically to the zero of `F` towards which `F` pushes it,
-and the stability notions of `MathlibExt.Dynamics.EquilibriumStability` that follow from the sign
-of `F` around a zero, for the solution relation
-`fun x => IsIntegralCurveOn x (fun _ => F) (Ici 0)`.
+that none starts above a zero `a` near which `F y ≥ c (y - a)²`, and the stability notions of
+`MathlibExt.Dynamics.EquilibriumStability` that follow from the sign of `F` around a zero, for the
+solution relation `fun x => IsIntegralCurveOn x (fun _ => F) (Ici 0)`.
 
 ## Main results
 
@@ -48,6 +48,8 @@ of `F` around a zero, for the solution relation
   below `a`.
 * `not_isLyapunovStable_of_neg`: if `F b = F a = 0` with `b < a` and `F < 0` on `(b, a)`, then
   `a` is not Lyapunov stable.
+* `apply_zero_le_of_mul_sq_le`: if `F y ≥ c (y - a)²` above `a`, with `c > 0`, then no solution
+  on `[0, ∞)` starts above `a`.
 -/
 
 @[expose] public section
@@ -130,6 +132,23 @@ theorem apply_eq_zero_of_tendsto {L : ℝ} (hx : IsIntegralCurveOn x (fun _ => F
   rw [sub_self] at h2
   exact tendsto_nhds_unique h1 (h2.congr fun n => (hcF n).symm)
 
+/-- A solution of `x' = F(x)` on `[0, ∞)` with `F (x 0) > 0` never returns below `x 0`: each time
+it is at `x 0` it moves up. -/
+private lemma apply_zero_le_of_pos (hx : IsIntegralCurveOn x (fun _ => F) (Ici 0))
+    (h : 0 < F (x 0)) : ∀ t ∈ Ici (0 : ℝ), x 0 ≤ x t := by
+  intro t ht
+  have key := image_le_of_deriv_right_lt_deriv_boundary' (f := fun r => -x r)
+    (f' := fun r => -F (x r)) (a := 0) (b := t) (B := fun _ => -x 0) (B' := fun _ => 0)
+    (hx.continuousOn.mono Icc_subset_Ici_self).neg
+    (fun r hr => ((hx r hr.1).mono (Ici_subset_Ici.2 hr.1)).neg) le_rfl continuousOn_const
+    (fun r _ => hasDerivWithinAt_const r _ _)
+    (fun r _ hr => by
+      have hxr : x r = x 0 := neg_injective hr
+      simp only [hxr]
+      linarith)
+    ⟨ht, le_rfl⟩
+  simpa using key
+
 /-- **Monotone convergence from below.** Let `F` be locally Lipschitz and `x` a solution of
 `x' = F(x)` on `[0, ∞)`. If `F a = 0`, `x 0 ≤ a` and `F > 0` on `[x 0, a)`, then `x` is monotone
 on `[0, ∞)`, stays in `[x 0, a]` there, and tends to `a`. -/
@@ -153,19 +172,7 @@ theorem tendsto_of_forall_mem_Ico_pos (hF : LocallyLipschitz F)
     rcases hxa.eq_or_lt with h | h
     · intro t ht
       rw [hstay 0 le_rfl h t ht, h]
-    · have hF0 : 0 < F (x 0) := hpos _ ⟨le_rfl, h⟩
-      intro t ht
-      have key := image_le_of_deriv_right_lt_deriv_boundary' (f := fun r => -x r)
-        (f' := fun r => -F (x r)) (a := 0) (b := t) (B := fun _ => -x 0) (B' := fun _ => 0)
-        (hx.continuousOn.mono Icc_subset_Ici_self).neg
-        (fun r hr => ((hx r hr.1).mono (Ici_subset_Ici.2 hr.1)).neg) le_rfl continuousOn_const
-        (fun r _ => hasDerivWithinAt_const r _ _)
-        (fun r _ hr => by
-          have hxr : x r = x 0 := neg_injective hr
-          simp only [hxr]
-          linarith)
-        ⟨ht, le_rfl⟩
-      simpa using key
+    · exact apply_zero_le_of_pos hx (hpos _ ⟨le_rfl, h⟩)
   have hmem : ∀ t ∈ Ici (0 : ℝ), x t ∈ Icc (x 0) a := fun t ht => ⟨hge t ht, hle t ht⟩
   have hFnonneg : ∀ t ∈ Ici (0 : ℝ), 0 ≤ F (x t) := fun t ht => by
     rcases (hle t ht).eq_or_lt with h | h
@@ -217,6 +224,48 @@ theorem tendsto_of_forall_mem_Ioc_neg (hF : LocallyLipschitz F)
   refine ⟨fun r hr t ht hrt => neg_le_neg_iff.1 (hm hr ht hrt), fun t ht => ?_, ?_⟩
   · exact ⟨neg_le_neg_iff.1 (hb t ht).2, neg_le_neg_iff.1 (hb t ht).1⟩
   · simpa only [neg_neg] using ht.neg
+
+/-- **Finite-time blow-up above a zero.** Let `c > 0` and `F y ≥ c (y - a)²` for every `y > a`.
+Then every solution of `x' = F(x)` on `[0, ∞)` starts at or below `a`. (The proof: for one
+starting above `a`, `t ↦ (x t - a)⁻¹ + c t` would be positive and nonincreasing on
+`[0, 2 / (c (x 0 - a))]`, which its values at the two ends rule out.) -/
+theorem apply_zero_le_of_mul_sq_le {a c : ℝ} (hc : 0 < c)
+    (hF : ∀ y, a < y → c * (y - a) ^ 2 ≤ F y) (hx : IsIntegralCurveOn x (fun _ => F) (Ici 0)) :
+    x 0 ≤ a := by
+  by_contra! h0
+  have hd : 0 < x 0 - a := sub_pos.2 h0
+  have hge := apply_zero_le_of_pos hx (lt_of_lt_of_le (by positivity) (hF _ h0))
+  have hpos : ∀ t ∈ Ici (0 : ℝ), 0 < x t - a := fun t ht => by linarith [hge t ht]
+  set T : ℝ := 2 / (c * (x 0 - a)) with hT
+  have hT0 : 0 < T := by positivity
+  have hanti : AntitoneOn (fun t => (x t - a)⁻¹ + c * t) (Icc 0 T) := by
+    refine antitoneOn_of_hasDerivWithinAt_nonpos
+      (f' := fun t => -F (x t) / (x t - a) ^ 2 + c * 1) (convex_Icc 0 T) ?_ (fun t ht => ?_)
+      (fun t ht => ?_)
+    · exact ((hx.continuousOn.mono Icc_subset_Ici_self).sub continuousOn_const |>.inv₀
+        fun t ht => (hpos t ht.1).ne').add (continuousOn_const.mul continuousOn_id)
+    · rw [interior_Icc] at ht ⊢
+      have hxt : HasDerivAt x (F (x t)) t := (hx t ht.1.le).hasDerivAt (Ici_mem_nhds ht.1)
+      exact (((hxt.sub_const a).inv (hpos t ht.1.le).ne').add
+        ((hasDerivAt_id t).const_mul c)).hasDerivWithinAt
+    · rw [interior_Icc] at ht
+      have h1 := hpos t ht.1.le
+      have h2 : c ≤ F (x t) / (x t - a) ^ 2 := by
+        rw [le_div_iff₀ (by positivity)]
+        exact hF _ (sub_pos.1 h1)
+      rw [neg_div, mul_one]
+      linarith
+  have key := hanti ⟨le_rfl, hT0.le⟩ ⟨hT0.le, le_rfl⟩ hT0.le
+  simp only [mul_zero, add_zero] at key
+  have hcT : c * T = 2 / (x 0 - a) := by
+    rw [hT]
+    field_simp
+  have hinv : 0 < (x T - a)⁻¹ := inv_pos.2 (hpos T hT0.le)
+  have h3 : (x 0 - a)⁻¹ - 2 / (x 0 - a) = -(x 0 - a)⁻¹ := by
+    field_simp
+    ring
+  have h4 : 0 < (x 0 - a)⁻¹ := inv_pos.2 hd
+  linarith
 
 /-- Lyapunov stability from a trajectory bound: if every solution that starts in `D` within `r`
 of `a` stays at least as close to `a` as it started, then `a` is Lyapunov stable for the
