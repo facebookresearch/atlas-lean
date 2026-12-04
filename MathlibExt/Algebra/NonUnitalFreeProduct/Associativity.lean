@@ -101,28 +101,47 @@ private theorem factor_action_word_action (s t : Bool) (n : ℕ) (x : F s)
   · subst t
     cases n with
     | zero =>
-        rw (config := { transparency := .default })
-          [factorAction_word,prepend_same,
-          prependSame_single,product_word]
-        exact factorAction_mul R A B s x y z
+        let y₀ : F s := y
+        have h₁ := factorAction_word R A B s s 0 x y
+        have h₂ := prepend_same R A B s 0 x y
+        have h₃ : prependSame R A B s 0 (x ⊗ₜ[R] y) = x * y₀ :=
+          prependSame_single R A B s x y₀
+        have hEval := h₁.trans (h₂.trans (congrArg (ι s 0) h₃))
+        have hProd : μ (ι s 0 (x * y₀)) z = L s (x * y₀) z :=
+          product_word R A B s 0 (show W s 0 from x * y₀) z
+        exact (congrArg (fun v : D => μ v z) hEval).trans
+          (hProd.trans (factorAction_mul R A B s x y₀ z))
     | succ n =>
         induction y using TensorProduct.inductionOn with
         | tmul y w =>
-            rw (config := { transparency := .default })
-              [factorAction_word,prepend_same,
-              prependSame_tmul,product_word,
-              wordAction_tmul,wordAction_tmul]
-            exact factorAction_mul R A B s x y (act (!s) n w z)
+            let u : W s (n + 1) := y ⊗ₜ[R] w
+            have h₁ := factorAction_word R A B s s (n + 1) x u
+            have h₂ := prepend_same R A B s (n + 1) x u
+            have h₃ : prependSame R A B s (n + 1) (x ⊗ₜ[R] u) =
+                (x * y) ⊗ₜ[R] w := prependSame_tmul R A B s n x y w
+            have hEval := h₁.trans (h₂.trans (congrArg (ι s (n + 1)) h₃))
+            have hProd := product_word R A B s (n + 1)
+              (show W s (n + 1) from (x * y) ⊗ₜ[R] w) z
+            have hLeft := wordAction_tmul R A B s n (x * y) w z
+            have hRight := wordAction_tmul R A B s n y w z
+            exact ((congrArg (fun v : D => μ v z) hEval).trans
+              (hProd.trans (hLeft.trans
+                (factorAction_mul R A B s x y (act (!s) n w z))))).trans
+                  (congrArg (fun v : D => L s x v) hRight).symm
         | add u v hu hv =>
-            have hl := map_add ((μ.flip z).comp ((L s x).comp (ι s (n + 1)))) u v
+            have hl := map_add
+              ((LinearMap.flip (product R A B) z).comp ((L s x).comp (ι s (n + 1)))) u v
             have hr := map_add ((L s x).comp ((act s (n + 1)).flip z)) u v
             exact hl.trans
               ((congrArg₂ (fun a b : D => a + b) hu hv).trans hr.symm)
   · have ht : t=(!s) := by cases s <;> cases t <;> simp_all
     subst t
-    rw (config := { transparency := .default })
-      [factorAction_word,prepend_other,
-      product_word,wordAction_tmul]
+    let u : W s (n + 1) := x ⊗ₜ[R] y
+    have hEval := (factorAction_word R A B s (!s) n x y).trans
+      (prepend_other R A B s n x y)
+    have hProd := product_word R A B s (n + 1) u z
+    exact (congrArg (fun v : D => μ v z) hEval).trans
+      (hProd.trans (wordAction_tmul R A B s n x y z))
 
 /-- Applying an algebraic factor before a product equals applying it to the first input. -/
 theorem product_factorAction (s : Bool)
@@ -147,7 +166,7 @@ private theorem word_product_action (s : Bool) (n : ℕ) :
           rw [wordAction_tmul,product_factorAction,
             ih (!s) w y z,wordAction_tmul]
       | add u v hu hv =>
-          have hl := map_add ((μ.flip z).comp ((act s (n + 1)).flip y)) u v
+          have hl := map_add ((LinearMap.flip (product R A B) z).comp ((act s (n + 1)).flip y)) u v
           have hr := map_add ((act s (n + 1)).flip (μ y z)) u v
           exact hl.trans
             ((congrArg₂ (fun a b : D => a + b) hu hv).trans hr.symm)
@@ -199,6 +218,7 @@ def inl : A →ₙₐ[R] D where
         (wordInclusion R A B false 0 (ULift.up b))
     rw (config := { transparency := .default })
       [product_factor_word, prepend_same, prependSame_single]
+    rfl
 
 /-- The right factor injects as the length-one true-side word and preserves multiplication. -/
 def inr : B →ₙₐ[R] D where
@@ -212,6 +232,7 @@ def inr : B →ₙₐ[R] D where
         (wordInclusion R A B true 0 (ULift.up b))
     rw (config := { transparency := .default })
       [product_factor_word, prepend_same, prependSame_single]
+    rfl
 
 /-- Every nontrivial word is the ordered product of its first factor and remaining word. -/
 theorem wordInclusion_tmul (s : Bool) (n : ℕ) (x : Factor R A B s)
