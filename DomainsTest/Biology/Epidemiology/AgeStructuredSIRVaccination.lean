@@ -87,9 +87,8 @@ example (T : ℝ) : IsVaccinationAges ![(1 : ℝ), 2] ∧
 `-d_S S - d_I I - d_R R`, the computation behind the source's (NEG). -/
 example (m : Rates) (Φ S I R : ℝ → ℝ → ℝ) (t a : ℝ) :
     sourceS m Φ S t a + sourceI m Φ S I t a + sourceR m I R t a =
-      -(m.deathS t a * S t a) - m.deathI t a * I t a - m.deathR t a * R t a := by
-  simp only [sourceS, sourceI, sourceR]
-  ring
+      -(m.deathS t a * S t a) - m.deathI t a * I t a - m.deathR t a * R t a :=
+  sourceS_add_sourceI_add_sourceR m Φ S I R t a
 
 /-- No infected individuals, no force of infection. -/
 example (κ : ℝ → ℝ → ℝ) (t a : ℝ) : forceOfInfection κ (fun _ _ => 0) t a = 0 := by
@@ -123,17 +122,12 @@ example {N : ℕ} (ages times : Fin N → ℝ) (T : ℝ) (j : Fin N) :
 
 /-- With one campaign at time `1` and the horizon `2`, slab `0` is `[0, 1)` and slab `1` is
 `[1, 2]`. -/
-example : (1 / 2 : ℝ) ∈ slab 2 ![(1 : ℝ)] 0 ∧ (1 : ℝ) ∉ slab 2 ![(1 : ℝ)] 0 ∧
-    (1 : ℝ) ∈ slab 2 ![(1 : ℝ)] 1 ∧ (2 : ℝ) ∈ slab 2 ![(1 : ℝ)] 1 ∧
-    (3 : ℝ) ∉ slab 2 ![(1 : ℝ)] 1 := by
-  refine ⟨⟨by simp [slabStart], by norm_num, fun j _ => ?_⟩, fun h => ?_,
-    ⟨by simp [slabStart], by norm_num, fun j hj => ?_⟩,
-    ⟨by norm_num [slabStart], le_rfl, fun j hj => ?_⟩, fun h => ?_⟩
-  · fin_cases j; norm_num
-  · exact (lt_irrefl _ (h.2.2 0 le_rfl)).elim
-  · fin_cases j; simp at hj
-  · fin_cases j; simp at hj
-  · exact absurd h.2.1 (by norm_num)
+example : slab 2 ![(1 : ℝ)] 0 = Ico 0 1 ∧ slab 2 ![(1 : ℝ)] 1 = Icc 1 2 := by
+  have htimes : IsCampaignTimes 2 ![(1 : ℝ)] :=
+    ⟨Subsingleton.strictMono _, fun k => by fin_cases k; norm_num⟩
+  constructor
+  · simpa [slabStart] using slab_castSucc htimes 0
+  · simpa [slabStart] using slab_last 2 ![(1 : ℝ)]
 
 /-! ### Solutions -/
 
@@ -187,28 +181,22 @@ example (T : ℝ) (m : Rates) {N : ℕ} (times : Fin N → ℝ) (ν : Fin N → 
     (fun a => ?_) fun _ => rfl <;>
   induction k using Fin.cases <;> simp
 
-/-- The jump condition at a vaccination age, read off an age-targeted solution: for `0 < t ≤ T`,
-the value of `S` at the vaccination age `ages j` (the value just after vaccination, on strip
-`j + 1`) is `1 - η_j(t)` times the value of the strip function of strip `j` there. For increasing
-positive vaccination ages, `IsAgeTargetedSolution.jump_at_age` shows that this value is the limit
-of `S` along the characteristic that reaches age `ages j` from below. -/
+/-- At a vaccination age, for increasing positive vaccination ages and `0 < t ≤ T`, the infected
+density does not jump: `I(t, ages j)` is the limit of `I` along the characteristic that reaches
+`ages j` from below; at a time when nobody is vaccinated there (`η_j(t) = 0`), neither do `S` and
+`R`. This reads `IsAgeTargetedSolution.jump_at_age`. -/
 example (T : ℝ) (m : Rates) (Sb Ib Rb : ℝ → ℝ) {N : ℕ} (ages : Fin N → ℝ)
     (hages : IsVaccinationAges ages) (η : Fin N → ℝ → ℝ) (S₀ I₀ R₀ : ℝ → ℝ)
     (S I R : ℝ → ℝ → ℝ) (h : IsAgeTargetedSolution T m Sb Ib Rb ages η S₀ I₀ R₀ S I R)
     (j : Fin N) (t : ℝ) (ht : 0 < t) (hT : t ≤ T) :
-    ∃ Sj Ij Rj : ℝ, S t (ages j) = (1 - η j t) * Sj ∧ I t (ages j) = Ij ∧
-      R t (ages j) = Rj + η j t * Sj := by
-  obtain ⟨-, -, Ss, Is, Rs, hsol, hasm⟩ := h
-  have hstart : stripStart ages j.succ = ages j := by simp [stripStart]
-  obtain ⟨hS, hI, hR⟩ := hasm j.succ t (ages j) ht.le hT hstart.le fun j' hj' =>
-    hages.1 (Fin.lt_def.2 (by simp only [Fin.val_succ] at hj'; omega))
-  obtain ⟨hsS, hsI, hsR⟩ := hsol j.succ
-  refine ⟨Ss j.castSucc t (ages j - stripStart ages j.castSucc),
-    Is j.castSucc t (ages j - stripStart ages j.castSucc),
-    Rs j.castSucc t (ages j - stripStart ages j.castSucc), ?_, ?_, ?_⟩
-  · rw [hS, hstart, sub_self, hsS.boundary t ht hT, Fin.cases_succ]
-  · rw [hI, hstart, sub_self, hsI.boundary t ht hT, Fin.cases_succ]
-  · rw [hR, hstart, sub_self, hsR.boundary t ht hT, Fin.cases_succ]
+    Tendsto (fun h => I (t - h) (ages j - h)) (𝓝[>] 0) (𝓝 (I t (ages j))) ∧
+      (η j t = 0 →
+        Tendsto (fun h => S (t - h) (ages j - h)) (𝓝[>] 0) (𝓝 (S t (ages j))) ∧
+        Tendsto (fun h => R (t - h) (ages j - h)) (𝓝[>] 0) (𝓝 (R t (ages j)))) := by
+  obtain ⟨Sj, Ij, Rj, hS, hI, hR, hSeq, hIeq, hReq⟩ := h.jump_at_age hages j ht hT
+  refine ⟨hIeq ▸ hI, fun hη => ⟨?_, ?_⟩⟩
+  · rw [hSeq, hη, sub_zero, one_mul]; exact hS
+  · rw [hReq, hη, zero_mul, add_zero]; exact hR
 
 /-! ### A campaign with a real jump -/
 

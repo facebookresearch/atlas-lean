@@ -47,9 +47,10 @@ imposed as the source's proofs of its Theorems 2.1 and 2.2 impose them:
   on `[0, T] × [0, ∞)`, its strip function (the source's `u_{1+3k}, u_{2+3k}, u_{3+3k}` of
   (4.47)). The strip function of strip `0` has inflow `(S_b, I_b, R_b)`; that of strip `j + 1` has
   as inflow the jump applied to the value of the strip function of strip `j` at the vaccination
-  age `ā_{j+1}` (the source's (4.50)). For increasing positive vaccination ages that value is the
-  limit of `(S, I, R)` along the characteristic that reaches age `ā_{j+1}` from below
-  (`IsAgeTargetedSolution.jump_at_age`). The force of infection is that of the whole density `I`;
+  age `ā_{j+1}` (the source's (4.50)). For increasing positive vaccination ages, the values of
+  `(S, I, R)` at `ā_{j+1}` are the jump applied to their limits along the characteristic that
+  reaches `ā_{j+1}` from below (`IsAgeTargetedSolution.jump_at_age`). The force of infection is
+  that of the whole density `I`;
 * for the time-targeted policy, set `t̄₀ = 0`. On each slab `[t̄_k, t̄_{k+1})` (the last one
   `[t̄_N, T]`), the solution is the time-shifted density of a solution on
   `[0, t̄_{k+1} - t̄_k] × [0, ∞)` (on `[0, T - t̄_N] × [0, ∞)` for the last), its slab function,
@@ -74,7 +75,7 @@ membership in `L¹`.
 
 * `TransmissionBounds Λinf ΛL κ` is the source's hypothesis (λ), (2.2)–(2.3), on the kernel `κ`;
 * `RateBounds T Rinf RL R1 φ` is the source's hypothesis (dr), (2.4)–(2.6), for one of the rates
-  `d_S, d_I, d_R, r_I`, with `IsCaratheodory` its Definition 4.2;
+  `d_S, d_I, d_R, r_I`, with `IsCaratheodory` its Definition 4.2, items 1 and 2;
 * `IsInitialProfile` and `IsInflow` are its hypothesis (IB), (2.7), for one compartment;
 * `IsAgeControl` and `IsTimeControl` are its controls, of bounded variation with values in
   `[0, 1]`. The source writes `ν ∈ BV(𝕀; [0, 1]^N)` for the time-targeted control as for the
@@ -155,8 +156,7 @@ def IsCaratheodory (T : ℝ) (φ : ℝ → ℝ → ℝ) : Prop :=
     ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ContinuousOn (φ t) (Ici 0)
 
 -- Item 3 of Definition 4.2 of Colombo and Garavello (2019) (local bounds and local Lipschitz
--- bounds in age) follows
--- from the global bounds (2.4)–(2.5) of `RateBounds`.
+-- bounds in age) follows from the global bounds (2.4)–(2.5) of `RateBounds`.
 
 /-- **Hypothesis (dr) on a rate** (Colombo and Garavello 2019, (2.4)–(2.6)), for one rate `φ` (one
 of `d_S, d_I, d_R, r_I`), with constants `Rinf, RL, R1 > 0`:
@@ -303,7 +303,7 @@ def slabEnd (T : ℝ) {N : ℕ} (times : Fin N → ℝ) : Fin (N + 1) → ℝ :=
   Fin.snoc times T
 
 -- Each slab function is continuous in time in `L¹` on its closed interval, so a time-targeted
--- solution is right-continuous in time in `L¹`, with a jump at each campaign time.
+-- solution is right-continuous in time in `L¹`, with a possible jump at each campaign time.
 /-- **Solution of the age-structured SIR model with time-targeted vaccination.** `(S, I, R)`
 solves the nonlocal age-structured SIR model on `[0, T] × [0, ∞)` with rates `m`, inflows
 `S_b, I_b, R_b` at age `0`, initial profiles `S₀, I₀, R₀`, and the time-targeted vaccination
