@@ -1,6 +1,6 @@
 # Improvements for an agent in a housing market
 
-Fix a [Shapley-Scarf housing market](shapley-scarf-housing-markets.md) and identify each agent with the house it owns, so that the set $N$ of agents is also the set of houses and $\succ_j$ is agent $j$'s strict preference over $N$. House $k$ is *acceptable* to $j$ under $\succ_j$ if $k \succeq_j j$. For another profile $\tilde\succ = (\tilde\succ_j)_{j \in N}$ of strict preferences over $N$ and an agent $i \in N$, $\tilde\succ$ is an *improvement for $i$ with respect to $\succ$* if:
+Fix a [Shapley-Scarf housing market](../../housing-markets/shapley-scarf-housing-markets.md) and identify each agent with the house it owns, so that the set $N$ of agents is also the set of houses and $\succ_j$ is agent $j$'s strict preference over $N$. House $k$ is *acceptable* to $j$ under $\succ_j$ if $k \succeq_j j$. For another profile $\tilde\succ = (\tilde\succ_j)_{j \in N}$ of strict preferences over $N$ and an agent $i \in N$, $\tilde\succ$ is an *improvement for $i$ with respect to $\succ$* if:
 
 1. $\tilde\succ_i = \succ_i$;
 2. for every $j \ne i$ and every house $k$ acceptable to $j$ under $\succ_j$, $i \succ_j k$ implies $i \mathrel{\tilde\succ_j} k$;
@@ -10,7 +10,7 @@ Agent $i$'s own preference is unchanged, house $i$ can only move up in the other
 
 ## Depends on
 
-- [Shapley-Scarf housing markets](shapley-scarf-housing-markets.md)
+- [Shapley-Scarf housing markets](../../housing-markets/shapley-scarf-housing-markets.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # The strict core respects improvement
 
-In a [Shapley-Scarf housing market](shapley-scarf-housing-markets.md) with agents $N$, let $\tilde\succ$ be an [improvement for agent $i$](improvements-for-an-agent-in-a-housing-market.md) with respect to $\succ$. If $x$ is in the strict core of $(N, \succ)$ and $\tilde x$ is in the strict core of $(N, \tilde\succ)$, then
+In a [Shapley-Scarf housing market](../../housing-markets/shapley-scarf-housing-markets.md) with agents $N$, let $\tilde\succ$ be an [improvement for agent $i$](improvements-for-an-agent-in-a-housing-market.md) with respect to $\succ$. If $x$ is in the strict core of $(N, \succ)$ and $\tilde x$ is in the strict core of $(N, \tilde\succ)$, then
 
 $$\tilde x(i) \succeq_i x(i),$$
 
@@ -8,12 +8,12 @@ where $x(i)$ is the house agent $i$ receives at $x$. When agent $i$'s house beco
 
 ## Depends on
 
-- [Shapley-Scarf housing markets](shapley-scarf-housing-markets.md)
+- [Shapley-Scarf housing markets](../../housing-markets/shapley-scarf-housing-markets.md)
 - [Improvements for an agent in a housing market](improvements-for-an-agent-in-a-housing-market.md)
 
 ## Proof depends on
 
-- [Top trading cycles for housing markets](top-trading-cycles-for-housing-markets.md)
+- [Top trading cycles for housing markets](../../housing-markets/top-trading-cycles-for-housing-markets.md)
 
 With strict preferences the strict core consists of the single allocation found by the top trading cycles algorithm (Roth and Postlewaite), so $x$ and $\tilde x$ are the outcomes of that algorithm for $\succ$ and $\tilde\succ$. The source changes one agent $j \ne i$ at a time, each step again being an improvement for $i$. If $j$ still ranks $x(j)$ above $i$ under $\tilde\succ_j$, the algorithm runs as before and $\tilde x = x$. Otherwise the source records, for the run of the algorithm under $\succ$, the trading-cycle edges and the edges into each cycle from agents still present, and distinguishes three cases.
 
