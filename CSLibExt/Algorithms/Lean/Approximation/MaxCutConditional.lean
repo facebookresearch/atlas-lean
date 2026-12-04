@@ -41,14 +41,14 @@ For the cut weight the conditional average has a closed form (`cutScore_eq_condA
 whose endpoints are both fixed contributes its weight if they differ and nothing otherwise; an
 edge with a free endpoint contributes half its weight. Only the two endpoints of each edge are
 used; the edge indicators are not jointly independent (three edges of a triangle are never all
-cut). `conditionalCut` computes this score at every step and returns a certificate: the
-assignment and the trace of scores. The trace starts at half the total weight, never decreases,
-and ends at the weight of the assignment, so the assignment cuts at least half the total weight,
-hence at least `OPT / 2` for nonnegative weights. The run makes one step per entry of its list
-(`conditionalCut_trace_length`), each comparing two scores that are sums over the edges; no
-running-time theorem is stated here. `MaxCutConditionalProbability` reads these averages as
-expectations under a probability law, and `MaxCutConditionalBridge` identifies `cutWeight` with
-the weight-matrix cut weight of `MathlibExt.Combinatorics.Optimization.GoemansWilliamson`.
+cut). `conditionalCut` computes this score at every step and returns the assignment and its
+trace of scores. For any order the trace starts at half the total edge weight and never decreases.
+If the order lists every vertex, the last score is the weight of the returned assignment. In that
+case the assignment cuts at least half the total edge weight, hence at least `OPT / 2` when the
+edge weights are nonnegative. The trace records one step per list entry
+(`conditionalCut_trace_length`); no running-time theorem is stated here.
+`MaxCutConditionalBridge` identifies `cutWeight` with the weight-matrix cut weight of
+`MathlibExt.Combinatorics.Optimization.GoemansWilliamson`.
 
 ## Main results
 
@@ -56,15 +56,17 @@ the weight-matrix cut weight of `MathlibExt.Combinatorics.Optimization.GoemansWi
 * `maxCutWeight_le_two_mul_avg`: for nonnegative weights, `OPT` is at most twice the average.
 * `condAvg_split`: the conditional average is the mean of its two refinements at a free vertex.
 * `exists_le_condAvg`: some completion is at least the conditional average.
-* `condAvg_le_condRun`: the method of conditional expectations for any function, run with the
-  exact conditional averages.
+* `condAvg_le_condRun`: for any function, a run over a list containing every vertex returns an
+  assignment scoring at least the initial conditional average.
 * `cutScore_eq_condAvg`: the closed form of the conditional expected cut weight.
-* `totalWeight_le_two_mul_conditionalCut`, `avg_cutWeight_le_conditionalCut`,
-  `maxCutWeight_le_two_mul_conditionalCut`: the deterministic guarantee of `conditionalCut`.
+* `totalWeight_le_two_mul_conditionalCut`, `avg_cutWeight_le_conditionalCut`: when the order
+  lists every vertex, the returned cut reaches the mean, which equals half the total weight.
+  `maxCutWeight_le_two_mul_conditionalCut` also bounds the optimum for nonnegative edge weights.
 * `conditionalCut_trace_head?`, `conditionalCut_trace_isChain`, `conditionalCut_trace_getLast?`:
-  the trace starts at `(∑ w) / 2`, never decreases, and ends at the weight of the assignment.
-* `maxCutWeight_le_two_mul_of_check`: any certificate that passes `CutCertificate.check` cuts at
-  least `OPT / 2`. The check reads only the assignment, not the trace.
+  the trace starts at `(∑ w) / 2` and never decreases. If the order lists every vertex, it ends
+  at the weight of the assignment.
+* `maxCutWeight_le_two_mul_of_check`: for nonnegative edge weights, any certificate that passes
+  `CutCertificate.check` cuts at least `OPT / 2`. The check reads only the assignment.
 * `cutScore_fix_true_sub_false`, `condStep_cutScore`, `condStep_cutScore_one`: each step is greedy,
   putting the vertex on the side that cuts more weight (with unit weights, more edges) to the
   fixed neighbors, and on `false` on a tie.
@@ -464,8 +466,9 @@ section Closed
 
 variable [Field R]
 
-/-- The conditional probability that the edge `s(a, b)` is cut, given `p`: zero or one when both
-endpoints are fixed, and one half when an endpoint is free. -/
+/-- Score two endpoints: return one if both are fixed to different bits, zero if they are fixed
+to the same bit, and one half otherwise. For distinct endpoints under uniform completions, this
+is the probability that their bits differ. The edges of a simple graph have distinct endpoints. -/
 def pairScore (p : V → Option Bool) (a b : V) : R :=
   match p a, p b with
   | some c, some d => if c = d then 0 else 1
@@ -727,10 +730,9 @@ theorem refinable_cutScore : Refinable (cutScore G w) := by
   rw [h]
   exact refinable_condAvg _
 
-/-- **The step is greedy** (Williamson and Shmoys, Exercise 5.2). At a free vertex `v`, the step
-puts `v` on `true` exactly when that cuts strictly more weight to the fixed neighbors than
-`false` does, that is, when the neighbors fixed to `false` weigh strictly more than those fixed to
-`true`; otherwise, ties included, it puts `v` on `false`. -/
+/-- The step at a free vertex `v` is the weighted generalization of Williamson and Shmoys,
+Exercise 5.2. It puts `v` on `true` exactly when the neighbors fixed to `false` weigh strictly
+more than those fixed to `true`; otherwise, including ties, it puts `v` on `false`. -/
 theorem condStep_cutScore {p : V → Option Bool} {v : V} (hv : p v = none) :
     condStep (cutScore G w) p v =
       if fixedNeighborWeight G w p v true < fixedNeighborWeight G w p v false then fix p v true
@@ -743,8 +745,8 @@ theorem condStep_cutScore {p : V → Option Bool} {v : V} (hv : p v = none) :
   rw [hv]
   simp only [hiff]
 
-/-- With unit weights the step compares numbers of fixed neighbors: `v` goes to `true` exactly
-when strictly more of its fixed neighbors are on `false` than on `true`. -/
+/-- The unit-weight rule of Williamson and Shmoys, Exercise 5.2: a free vertex goes to `true`
+when strictly more fixed neighbors are on `false` than on `true`, and to `false` otherwise. -/
 theorem condStep_cutScore_one {p : V → Option Bool} {v : V} (hv : p v = none) :
     condStep (cutScore G fun _ => (1 : R)) p v =
       if ((G.neighborFinset v).filter fun u => p u = some true).card <
@@ -804,7 +806,8 @@ theorem conditionalCut_trace_getLast? {order : List V} (horder : ∀ v, v ∈ or
       some (cutWeight G w (conditionalCut G w order).assignment) := by
   rw [conditionalCut, condTrace_getLast?, cutScore_of_isSome G w (condRun_isSome horder _)]
 
-/-- The derandomized assignment cuts at least half the total weight. -/
+/-- If the order lists every vertex, the returned assignment cuts at least half the total
+edge weight. -/
 theorem totalWeight_le_two_mul_conditionalCut {order : List V} (horder : ∀ v, v ∈ order) :
     totalWeight G w ≤ 2 * cutWeight G w (conditionalCut G w order).assignment := by
   have h := score_le_condRun (refinable_cutScore G w) order fun _ => none
@@ -812,7 +815,8 @@ theorem totalWeight_le_two_mul_conditionalCut {order : List V} (horder : ∀ v, 
   simp only [conditionalCut]
   linarith
 
-/-- The derandomized assignment cuts at least the average cut weight. -/
+/-- If the order lists every vertex, the returned cut weighs at least the average over all
+assignments. -/
 theorem avg_cutWeight_le_conditionalCut {order : List V} (horder : ∀ v, v ∈ order) :
     (∑ x, cutWeight G w x) / 2 ^ Fintype.card V ≤
       cutWeight G w (conditionalCut G w order).assignment := by
@@ -820,7 +824,8 @@ theorem avg_cutWeight_le_conditionalCut {order : List V} (horder : ∀ v, v ∈ 
   rw [avg_cutWeight]
   linarith
 
-/-- For nonnegative weights, the derandomized assignment cuts at least `OPT / 2`. -/
+/-- If the order lists every vertex and the edge weights are nonnegative, the returned cut
+weighs at least half as much as an optimal cut. -/
 theorem maxCutWeight_le_two_mul_conditionalCut (hw : ∀ e ∈ G.edgeFinset, 0 ≤ w e)
     {order : List V} (horder : ∀ v, v ∈ order) :
     maxCutWeight G w ≤ 2 * cutWeight G w (conditionalCut G w order).assignment :=
