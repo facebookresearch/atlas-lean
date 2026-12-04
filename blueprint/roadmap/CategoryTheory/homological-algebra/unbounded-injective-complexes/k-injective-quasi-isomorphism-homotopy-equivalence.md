@@ -8,4 +8,4 @@ The functor from the homotopy category to the derived category is fully faithful
 
 ## Sources
 
-- Mathlib, cochain K-injective morphisms, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/KInjective.lean), CochainComplex.IsKInjective.quasiIso_iff, lines48–59; Qh_map_bijective, lines39–46; the standard derived-category instance is local to the proof, not an extra outer hypothesis.
+- Mathlib, cochain K-injective morphisms, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/KInjective.lean), CochainComplex.IsKInjective.quasiIso_iff, lines 48–59; Qh_map_bijective, lines 39–46; the standard derived-category instance is local to the proof, not an extra outer hypothesis.

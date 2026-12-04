@@ -28,6 +28,7 @@ Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spe
 - [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
 - [Trace-class operators](trace-class-operators.md)
 - [Trace-class ideal and cyclic trace](trace-class-ideal-and-cyclic-trace.md)
+- [Positive trace on real Hilbert spaces](positive-real-trace/README.md)
 
 ## Scope and reading conventions
 

@@ -18,4 +18,4 @@ Use affine Jouanolou replacements for the regular free-locus quotients, form the
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), §5 after Lemma5.5, Lemma5.7; §6 Proposition6.1 and Corollary6.2.
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), §5 after Lemma 5.5, Lemma 5.7; §6 Proposition 6.1 and Corollary 6.2.
