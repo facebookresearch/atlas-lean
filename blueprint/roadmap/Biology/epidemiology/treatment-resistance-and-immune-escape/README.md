@@ -22,3 +22,8 @@ Transmission and within-host models under treatment and vaccination: competition
 - [Age-dependent immuno-epidemiological models](age-dependent-immuno-epidemiological-models/README.md)
 - [Antiviral effectiveness in target-cell-limited infection](antiviral-effectiveness-in-target-cell-limited-infection/README.md)
 - [Viral load-structured epidemic models](viral-load-structured-epidemic-models/README.md)
+- [HIV–tuberculosis co-infection with treatment](hiv-tuberculosis-co-infection-with-treatment/README.md)
+- [Virus and CTL response on multi-epitope networks](virus-and-ctl-response-on-multi-epitope-networks/README.md)
+- [Within-host hepatitis C dynamics with hepatocyte proliferation](within-host-hepatitis-c-dynamics-with-hepatocyte-proliferation/README.md)
+- [Waning and boosting of immune status](waning-and-boosting-of-immune-status/README.md)
+- [Antibiotic treatment games with resistance depletion](antibiotic-treatment-games-with-resistance-depletion/README.md)

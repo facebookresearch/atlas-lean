@@ -108,6 +108,36 @@ private theorem alternating_abs : contractionFactor uniformWeight alternatingKer
   rw [absRayleigh_eq, centered_signed, abs_neg, abs_of_pos (centered_self_pos f),
     div_self (centered_self_pos f).ne']
 
+/-- Lazifying the two-state alternating chain gives the uniform transition matrix. -/
+example :
+    lazyTransition alternatingKernel =
+      !![(1 / 2 : ℝ), 1 / 2; 1 / 2, 1 / 2] := by
+  rw [lazyTransition_eq]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [alternatingKernel]
+
+private theorem lazy_alternating_mulVec (f : MeanZeroVector uniformWeight) :
+    lazyTransition alternatingKernel *ᵥ f.val = 0 := by
+  rw [lazyTransition_eq]
+  have hf := oppositeCoordinates f
+  funext i
+  fin_cases i <;>
+    norm_num [alternatingKernel, Matrix.smul_mulVec,
+      Matrix.add_mulVec, Matrix.one_mulVec, mulVec, dotProduct,
+      Fin.sum_univ_two, hf]
+
+/-- The lazy version of the alternating chain has absolute spectral gap one. -/
+example : absoluteGap uniformWeight (lazyTransition alternatingKernel) = 1 := by
+  have hcontract :
+      contractionFactor uniformWeight (lazyTransition alternatingKernel) = 0 := by
+    rw [contractionFactor_eq_sSup,
+      range_eq_singleton_of_centered _ 0, csSup_singleton]
+    intro f
+    rw [absRayleigh_eq, lazy_alternating_mulVec, weightedPairing_eq_sum]
+    simp
+  rw [absoluteGap_eq_one_sub, hcontract, sub_zero]
+
 /-- The alternating chain has signed supremum minus one. -/
 example : signedRayleighSup uniformWeight alternatingKernel = -1 := by
   rw [signedRayleighSup_eq_sSup, range_eq_singleton_of_centered _ (-1), csSup_singleton]
@@ -126,3 +156,20 @@ example : contractionFactor uniformWeight alternatingKernel = 1 ∧
   have hgap : absoluteGap uniformWeight alternatingKernel = 0 := by
     rw [absoluteGap_eq_one_sub, alternating_abs, sub_self]
   exact ⟨alternating_abs, hnorm, hgap, relaxationTime_eq_top_of_gap_eq_zero hgap⟩
+
+/-- The alternating chain, which is not lazy, has nonnegative absolute spectral gap. -/
+example : 0 ≤ absoluteGap uniformWeight alternatingKernel := by
+  apply absoluteGap_nonneg
+  · norm_num [uniformWeight]
+  · constructor
+    · intro i j
+      fin_cases i <;> fin_cases j <;>
+        norm_num [alternatingKernel, rowStochastic]
+    · ext i
+      fin_cases i <;>
+        norm_num [alternatingKernel, Matrix.mulVec, dotProduct,
+          Fin.sum_univ_two]
+  · -- Detailed balance for the symmetric alternating kernel.
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [uniformWeight, alternatingKernel]

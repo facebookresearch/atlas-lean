@@ -155,22 +155,6 @@ public theorem_wanted jacobi_kernel_index_two (n : ℕ) (hn : Odd n) :
     (IsSquare n → ∀ u : (ZMod n)ˣ, jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1)
 
 
-
-open Classical in
-/-- **Three unit terms force a square-weighted zero sum modulo $p^r$.** Let $p \ge 7$ be a prime,
-$r$ a natural number and $n = p^r$, and let $U(n)^2$ be the set of squares of units of
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. If a sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}_n$ has
-at least three indices $i$ with $x_i$ a unit, then there are $a_1, \dots, a_k \in U(n)^2$ with
-$a_1 x_1 + \dots + a_k x_k = 0$, that is, the sequence is a $U(n)^2$-weighted zero-sum sequence.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7,
-Corollary 19 (`jis-2024-24.1.7-cor-19`). -/
-public theorem_wanted unit_square_weighted_zero_sum_prime_power (p r k : ℕ) (hp : p.Prime)
-    (h7 : 7 ≤ p) (x : Fin k → ZMod (p ^ r))
-    (h : 3 ≤ (Finset.univ.filter fun i => IsUnit (x i)).card) :
-    IsWeightedZeroSum (p ^ r) k (unitSqSet (p ^ r)) x
-
 open Classical in
 /-- **Few unit terms force a Jacobi-weighted zero sum.** Let $n$ be an odd squarefree natural
 number, $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and $S(n)$ the set of units $u$ of $\mathbb{Z}_n$
@@ -286,22 +270,6 @@ the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theo
 public theorem_wanted jacobi_eq_legendre_davenport_constant (n p' : ℕ) (hsf : Squarefree n)
     (h7 : ∀ p ∈ n.primeFactors, 7 ≤ p) (hΩ : Ω n ≠ 2) (hp' : p' ∈ n.primeFactors) :
     IsLeast (davenportSet n (jacobiEqSet n p')) (Ω n + 1)
-
-/-- **Davenport constant of the Jacobi–Legendre weights modulo a product of two primes.** For a
-natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $D_A(n)$ denote the least positive
-integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a
-nonempty set $J$ of indices and weights $a_i \in A$ for $i \in J$ with
-$\sum_{i \in J} a_i x_i = 0$. Let $p'$ and $q$ be distinct primes with $p' \ge 7$ and $q \ge 7$, let
-$n = p'q$, and let $L(n;p')$ be the set of units $x$ of $\mathbb{Z}/n\mathbb{Z}$ whose Jacobi symbol
-$\left(\frac{x}{n}\right)$ equals the Legendre symbol $\left(\frac{x}{p'}\right)$. Then
-$D_{L(n;p')}(n) = 4$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theorem 34
-(`jis-2024-24.1.7-thm-34`). -/
-public theorem_wanted jacobi_eq_legendre_davenport_constant_two_primes (p' q : ℕ)
-    (hp' : p'.Prime) (hq : q.Prime) (hne : p' ≠ q) (h7p : 7 ≤ p') (h7q : 7 ≤ q) :
-    IsLeast (davenportSet (p' * q) (jacobiEqSet (p' * q) p')) 4
 
 /-- **Consecutive constant of the Jacobi–Legendre weights.** For a
 natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive
