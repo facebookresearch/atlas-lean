@@ -54,11 +54,11 @@ enough positive error rates.
 ## Main results
 
 * `honest_and_hypocritical_rules_ess`: across all 256 norms, `DDDD` is always evolutionarily
-  stable and the only stable rule when `b/c < q̄/q` and `b/c < q̄/p`; the hypocritical rule `CDDD`
-  is stable under some norm when `b/c > q̄/p`; the honest rule `CDCD` is stable exactly under the
-  combinations of Simple Standing, Stern Judging and Shunning, and exactly when `b/c > q̄/q`;
-  `CCCD` and `CDCC` are stable under some norm when `b/c > q̄/((1 - p) q)` and `b/c > q̄/(p q)`;
-  and `q̄/q = 1 + p (1 - q)/q < 1/q`.
+  stable, and the only stable rule when `b/c < q̄/q` and `b/c < q̄/p`; the hypocritical rule `CDDD`
+  is stable under some norm when `b/c > q̄/p`; the honest rule `CDCD` is stable under a norm
+  exactly when `b/c > q̄/q` and the norm assesses by Simple Standing, Stern Judging or Shunning in
+  each situation; `CCCD` and `CDCC` are stable under some norm when `b/c > q̄/((1 - p) q)` and
+  `b/c > q̄/(p q)`; and `q̄/q = 1 + p (1 - q)/q < 1/q` for `q < 1`.
 
 ## Implementation notes
 
@@ -603,8 +603,8 @@ private theorem lt_mul_one_sub_two_mul {c m K x : ℝ} (hcm : 0 < c * m) (hK : c
   rw [lt_div_iff₀ (by positivity)] at hx
   nlinarith
 
--- Where `a` cooperates at no loss, with `w > 0`, the norm calls cooperation good and defection
--- bad there, and `c ≤ w (1 - 2 x)`.
+-- For `c > 0`, `w > 0` and `0 < x < 1/2`, `0 ≤ -c + w (ρ r - ρ r')`, with `ρ = goodRecord x`,
+-- forces `r = G`, `r' = B` and `c ≤ w (1 - 2 x)`.
 private theorem eq_G_and_eq_B_of_nonneg {c w x : ℝ} (hc : 0 < c) (hw : 0 < w)
     (hx : 0 < x ∧ x < 1 / 2) {r r' : Reputation}
     (h : 0 ≤ -c + w * (goodRecord x r - goodRecord x r')) :
@@ -612,8 +612,8 @@ private theorem eq_G_and_eq_B_of_nonneg {c w x : ℝ} (hc : 0 < c) (hw : 0 < w)
   have h2 : 0 < w * (1 - 2 * x) := mul_pos hw (by linarith [hx.2])
   cases r <;> cases r' <;> simp at h ⊢ <;> nlinarith
 
--- Where `a` defects at no loss, at two different error rates at which cooperation gains at least
--- `0` against a good recipient, the norm does not call cooperation good and defection bad.
+-- For `w > 0` and `x₁ ≠ x₂`, `-c + w (ρ r - ρ r') ≤ 0` with `c ≤ w (1 - 2 x)` at both rates
+-- `x = x₁, x₂` (with `ρ = goodRecord x`) rules out `r = G` with `r' = B`.
 private theorem not_eq_G_and_eq_B {c w x₁ x₂ : ℝ} (hw : 0 < w) (hx : x₁ ≠ x₂) {r r' : Reputation}
     (h₁ : -c + w * (goodRecord x₁ r - goodRecord x₁ r') ≤ 0) (h₁' : c ≤ w * (1 - 2 * x₁))
     (h₂ : -c + w * (goodRecord x₂ r - goodRecord x₂ r') ≤ 0) (h₂' : c ≤ w * (1 - 2 * x₂)) :
@@ -623,8 +623,8 @@ private theorem not_eq_G_and_eq_B {c w x₁ x₂ : ℝ} (hw : 0 < w) (hx : x₁ 
   have h : w * (1 - 2 * x₁) = w * (1 - 2 * x₂) := by linarith
   exact hx (by linarith [mul_left_cancel₀ hw.ne' h])
 
--- To show stability at rare errors, it suffices that each move of `a` is the strictly better one
--- at every error rate below some `δ > 0` and below `1 / 4`.
+-- For `0 < p < 1`, `0 ≤ q` and `δ > 0`, stability at rare errors follows when each move of `a` is
+-- the strictly better one at every error rate below `δ` and below `1 / 4`.
 theorem isESSUnderRareErrors_of_forall_lt (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤ q)
     {a : ActionRule} {δ : ℝ} (hδ : 0 < δ)
     (h : ∀ e : Situation → ℝ, (∀ s, 0 < e s ∧ e s < δ ∧ e s < 1 / 4) →
@@ -638,8 +638,8 @@ theorem isESSUnderRareErrors_of_forall_lt (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤
   exact isEvolutionarilyStable_of_forall_lt hp hp1 hq
     (fun s => ⟨(he' s).1, by linarith [(he' s).2.2]⟩) (h e he')
 
--- Stability at rare errors gives, for some `ε ∈ (0, 1/4]`, that each move of `a` is at least as
--- good as the other one at every error rate in `(0, ε)`.
+-- For `0 < p < 1` and `0 ≤ q`, stability at rare errors gives some `ε ∈ (0, 1/4]` such that each
+-- move of `a` is at least as good as the other one at every error rate in `(0, ε)`.
 theorem actionValue_le_of_isESSUnderRareErrors (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤ q)
     {a : ActionRule} (ha : IsESSUnderRareErrors b c p q n a) :
     ∃ ε > 0, ε ≤ 1 / 4 ∧ ∀ e : Situation → ℝ, (∀ s, 0 < e s ∧ e s < ε) → ∀ s r x,
