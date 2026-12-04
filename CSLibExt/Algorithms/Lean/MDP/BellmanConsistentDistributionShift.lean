@@ -11,9 +11,9 @@ module
 public import CSLibExt.Algorithms.Lean.MDP.LinearBellmanClosure
 public import CSLibExt.Algorithms.Lean.MDP.SinglePolicyConcentrability
 public import CSLibExt.Algorithms.Lean.MDP.StochasticQBellman
-public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Order
 public import MathlibExt.Probability.ProbabilityMassFunction.Expectation
+public import MathlibExt.Probability.Statistics.GLM.IRLS
 
 /-!
 # The Bellman-consistent distribution-shift coefficient
@@ -38,25 +38,29 @@ an extended nonnegative real (`bellmanConsistentDistributionShift`).
 
 * `bellmanConsistentDistributionShift_le_iSup_div`: `𝒞(ν; μ, F, π) ≤ ‖ν/μ‖_∞ = ⨆ p, ν p / μ p`
   for every `π` and `F`.
-* `abs_expect_sub_stochValue_le`: a finite `𝒞(d_π; μ, F, π)`, with `d_π` the normalized
-  discounted state-action occupancy of `π` from `s₀`, bounds the error of every `f ∈ F` as an
-  estimate of `V^π(s₀)`: `|f(s₀, π) - V^π(s₀)| ≤ √(𝒞(d_π; μ, F, π) ‖f - T^π f‖²_{2,μ}) / (1 - γ)`.
-* `bellmanConsistentDistributionShift_occupancyPMF_le_singlePolicyConcentrability`: for a
-  deterministic policy, `𝒞(d_π; μ, F, π)` is at most the single-policy concentrability
-  coefficient `singlePolicyConcentrability`.
-* `bellmanConsistentDistributionShift_singleton_stochQValue`: the coefficient can be far below
-  the density ratio. When `ν` charges a pair that `μ` does not, the density ratio is `∞`, while
-  the class `{Q^π}`, whose function takes values in `[0, R_max / (1 - γ)]` when the rewards lie
-  in `[0, R_max]`, has coefficient `0`.
+* `abs_expect_sub_stochValue_le`: for transition probabilities and `0 ≤ γ < 1`, a finite
+  `𝒞(d_π; μ, F, π)`, with `d_π` the normalized discounted state-action occupancy of `π` from
+  `s₀`, bounds the error of every `f ∈ F` as an estimate of `V^π(s₀)`:
+  `|f(s₀, π) - V^π(s₀)| ≤ √(𝒞(d_π; μ, F, π) ‖f - T^π f‖²_{2,μ}) / (1 - γ)`.
+* `bellmanConsistentDistributionShift_occupancyPMF_le_singlePolicyConcentrability`: for
+  transition probabilities, `0 ≤ γ < 1` and a deterministic policy `σ`, `𝒞(d_σ; μ, F, σ)` is at
+  most the single-policy concentrability coefficient `singlePolicyConcentrability`.
+* `exists_bellmanConsistentDistributionShift_le_one_le_iSup_div`: the coefficient can be far
+  below the density ratio, with no convention for division by zero involved. A two-state Markov
+  decision process with rewards in `[0, 1]`, transition probabilities and `γ = 1/2`, a policy and
+  a function `f` into `[0, 2]` have, for every `K`, distributions `ν` and `μ`, with `μ` charging
+  every pair and `‖f - T^π f‖²_{2,μ} ≠ 0`, such that `‖ν/μ‖_∞ ≥ K` and `𝒞(ν; μ, {f}, π) ≤ 1`.
 * `bellmanConsistentDistributionShift_le_of_linear`: in a linear MDP, for a class of linear
-  functions of the features, a lower bound `κ > 0` on the eigenvalues of the feature covariance
-  `Σ_μ = ∑ p, μ(p) φ(p) φ(p)ᵀ` bounds the coefficient by `B / κ` for every distribution `ν`, where
-  `B` bounds `‖φ‖²`.
+  functions of the features, a lower bound `κ > 0` on the spectrum of the feature covariance
+  `Σ_μ = ∑ p, μ(p) φ(p) φ(p)ᵀ` (`weightedGram` of the feature matrix) bounds the coefficient by
+  `B / κ` for every distribution `ν`, where `B` bounds `‖φ‖²`.
 
-The module also proves that `Q^π` is the unique fixed point of `T^π`
-(`stochQBellman_eq_self_iff`), the telescoping identity
-`f(s₀, π) - V^π(s₀) = (1 - γ)⁻¹ 𝔼_{d_π}[f - T^π f]` (`expect_sub_stochValue_eq`) and that the
-supremum over a finite nonempty class is attained
+## Other results
+
+For transition probabilities and `0 ≤ γ < 1`, the module also proves that `Q^π` is the unique
+fixed point of `T^π` (`stochQBellman_eq_self_iff`) and the telescoping identity
+`f(s₀, π) - V^π(s₀) = (1 - γ)⁻¹ 𝔼_{d_π}[f - T^π f]` (`expect_sub_stochValue_eq`); and, for any
+Markov decision process, that the supremum over a finite nonempty class is attained
 (`exists_mem_bellmanConsistentDistributionShift_eq`).
 
 ## Implementation notes
@@ -67,7 +71,12 @@ supremum over a finite nonempty class is attained
   `0 / 0 = 0` and `u / 0 = ∞` for `u > 0`. The supremum over an empty class is `0`.
 * The occupancy `d_π` is the existing normalized discounted state-action occupancy `occupancy`
   of `CSLibExt.Algorithms.Lean.MDP.StochasticPolicy`, from the initial mass of `s₀`, read as a
-  probability mass function (`occupancyPMF`).
+  probability mass function (`occupancyPMF`); the `occupancy` of
+  `CSLibExt.Algorithms.Lean.MDP.PerformanceDifference` is the discounted state occupancy.
+* The feature covariance is the weighted Gram matrix `weightedGram Φ μ = Φᵀ diag(μ) Φ` of
+  `MathlibExt.Probability.Statistics.GLM.IRLS`, for the feature matrix `Φ` whose rows are the
+  features. The coverage condition bounds its spectrum below, and the continuous functional
+  calculus turns that into the Loewner order bound `κ • 1 ≤ Σ_μ`.
 
 ## References
 
@@ -217,7 +226,8 @@ theorem StochasticPolicy.isRowStochastic_prob (π : StochasticPolicy S A) :
   ⟨π.prob_nonneg, π.sum_prob⟩
 
 -- The normalized discounted state-action occupancy `d_π` of `π` from `s₀`, as a probability
--- mass function: its mass at `(s, a)` is `occupancy` with the initial mass `1` at `s₀`.
+-- mass function: its mass at `(s, a)` is `occupancy` with the initial mass `1` at `s₀`. It is a
+-- state-action occupancy, unlike the state occupancy `occupancy` of `PerformanceDifference`.
 noncomputable def occupancyPMF (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (π : StochasticPolicy S A) (s₀ : S) : PMF (S × A) :=
   PMF.ofFintype (fun p => ENNReal.ofReal (MarkovDecision.occupancy M γ hM hγ0 hγ1 π.prob
@@ -270,21 +280,6 @@ theorem expect_sub_stochValue_eq (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : �
   refine Finset.sum_congr rfl fun a _ => ?_
   simp only [MarkovDecision.occupancy]
   ring
-
--- Jensen's inequality for the square: `(∑ i, w i x i)² ≤ ∑ i, w i x i²` for weights summing to
--- `1`.
-private theorem sq_sum_mul_le_sum_mul_sq {ι : Type*} [Fintype ι] {w x : ι → ℝ}
-    (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) : (∑ i, w i * x i) ^ 2 ≤ ∑ i, w i * x i ^ 2 := by
-  set m := ∑ i, w i * x i with hm
-  clear_value m
-  have h0 : 0 ≤ ∑ i, w i * (x i - m) ^ 2 :=
-    Finset.sum_nonneg fun i _ => mul_nonneg (hw0 i) (sq_nonneg _)
-  have hexp : ∑ i, w i * (x i - m) ^ 2 =
-      ∑ i, w i * x i ^ 2 - 2 * m * ∑ i, w i * x i + m ^ 2 * ∑ i, w i := by
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  rw [hexp, ← hm, hw1] at h0
-  nlinarith
 
 /-- **A finite Bellman-consistent coefficient at the occupancy bounds the evaluation error.**
 Let $M$ be a Markov decision process with finitely many states $S$ and actions $A$, real rewards
@@ -350,7 +345,8 @@ theorem abs_expect_sub_stochValue_le (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1
       ENNReal.ofReal_sum_of_nonneg fun p _ => mul_nonneg (hw0 p) (sq_nonneg (g p))]
     congr 1
     exact Finset.sum_congr rfl fun p _ => (ENNReal.ofReal_mul (hw0 p)).symm
-  have hJ : (∑ p, w p * g p) ^ 2 ≤ ∑ p, w p * g p ^ 2 := sq_sum_mul_le_sum_mul_sq hw0 hw1
+  have hJ : (∑ p, w p * g p) ^ 2 ≤ ∑ p, w p * g p ^ 2 :=
+    Real.pow_arith_mean_le_arith_mean_pow_of_even Finset.univ w g (fun p _ => hw0 p) hw1 even_two
   have hCW : ∑ p, w p * g p ^ 2 ≤ C.toReal * W.toReal := by
     rw [← hu, ← ENNReal.toReal_mul]
     exact ENNReal.toReal_mono (ENNReal.mul_ne_top hC hWtop) huW
@@ -406,112 +402,120 @@ theorem bellmanConsistentDistributionShift_occupancyPMF_le_singlePolicyConcentra
 
 /-! ## The coefficient can be far below the density ratio -/
 
-private theorem stochQValue_mem_Icc_of_reward (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
-    {Rmax : ℝ} (hr : ∀ s a, M.reward s a ∈ Set.Icc 0 Rmax) (π : StochasticPolicy S A) (s : S)
-    (a : A) : stochQValue hM hγ0 hγ1 π s a ∈ Set.Icc 0 (Rmax / (1 - γ)) := by
-  have h1γ : 0 < 1 - γ := by linarith
-  have hr0 : 0 ≤ policyReward M π := fun s =>
-    Finset.sum_nonneg fun a _ => mul_nonneg (π.prob_nonneg s a) (hr s a).1
-  have hr1 : policyReward M π ≤ fun _ => Rmax := fun s => by
-    calc policyReward M π s ≤ ∑ a, π.prob s a * Rmax :=
-          Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (hr s a).2 (π.prob_nonneg s a)
-      _ = Rmax := by rw [← Finset.sum_mul, π.sum_prob, one_mul]
-  have hV0 : ∀ s', 0 ≤ stochValue M γ hM hγ0 hγ1 π s' := fun s' =>
-    mrpValue_nonneg (policyKernel_mem hM π) hγ0 hγ1 hr0 s'
-  have hV1 : ∀ s', stochValue M γ hM hγ0 hγ1 π s' ≤ Rmax / (1 - γ) := fun s' => by
-    have := mrpValue_mono (policyKernel_mem hM π) hγ0 hγ1 hr1 s'
-    rwa [mrpValue_const] at this
-  have hPV0 : 0 ≤ ∑ s', M.prob s a s' * stochValue M γ hM hγ0 hγ1 π s' :=
-    Finset.sum_nonneg fun s' _ => mul_nonneg (hM.1 s a s') (hV0 s')
-  have hPV1 : ∑ s', M.prob s a s' * stochValue M γ hM hγ0 hγ1 π s' ≤ Rmax / (1 - γ) := by
-    calc ∑ s', M.prob s a s' * stochValue M γ hM hγ0 hγ1 π s'
-        ≤ ∑ s', M.prob s a s' * (Rmax / (1 - γ)) :=
-          Finset.sum_le_sum fun s' _ => mul_le_mul_of_nonneg_left (hV1 s') (hM.1 s a s')
-      _ = Rmax / (1 - γ) := by rw [← Finset.sum_mul, hM.2 s a, one_mul]
-  refine ⟨add_nonneg (hr s a).1 (mul_nonneg hγ0 hPV0), ?_⟩
-  calc M.reward s a + γ * ∑ s', M.prob s a s' * stochValue M γ hM hγ0 hγ1 π s'
-      ≤ Rmax + γ * (Rmax / (1 - γ)) :=
-        add_le_add (hr s a).2 (mul_le_mul_of_nonneg_left hPV1 hγ0)
-    _ = Rmax / (1 - γ) := by
-        field_simp
-        ring
-
-/-- **The Bellman-consistent coefficient can be far below the density ratio.**
-Let $M$ be a Markov decision process with finitely many states $S$ and actions $A$, rewards in
-$[0, R_{\max}]$ and transition probabilities, let $0 \le \gamma < 1$ and let $\pi$ be a
-stochastic policy with action value $Q^\pi$, and let $\nu$ and $\mu$ be distributions on
-$S \times A$ with $\nu(s, a) > 0 = \mu(s, a)$ at some pair $(s, a)$. Then $Q^\pi$ takes values in
-$[0, V_{\max}]$, where $V_{\max} = R_{\max} / (1 - \gamma)$, and the class $\{Q^\pi\}$ has
-$\mathscr{C}(\nu; \mu, \{Q^\pi\}, \pi) = 0$, while $\lVert \nu / \mu \rVert_\infty = \infty$.
+/-- **The Bellman-consistent coefficient can stay at most 1 while the density ratio is unbounded.**
+There are a Markov decision process $M$ with two states, one action, rewards in $[0, 1]$ and
+transition probabilities, a stochastic policy $\pi$ and a function
+$f : S \times A \to [0, V_{\max}]$, where $\gamma = 1/2$ and $V_{\max} = 1 / (1 - \gamma) = 2$, with
+the following property. For every real $K$ there are distributions $\nu$ and $\mu$ on
+$S \times A$ such that $\mu$ charges every pair, $\lVert \nu / \mu \rVert_\infty \ge K$,
+$\lVert f - \mathcal{T}^\pi f \rVert_{2,\mu}^2 \ne 0$ and
+$\mathscr{C}(\nu; \mu, \{f\}, \pi) \le 1$. All the ratios involved have nonzero denominators, so
+no convention for division by zero enters.
 
 Source: T. Xie, C.-A. Cheng, N. Jiang, P. Mineiro and A. Agarwal, *Bellman-consistent Pessimism
 for Offline Reinforcement Learning*, NeurIPS 2021, arXiv:2106.06926v6, Section 2, after
 Definition 1: the coefficient can be tighter than $\lVert \nu / \mu \rVert_\infty$, since even
 disparate distributions may admit transfer when $\pi$ and $\mathcal{F}$ do not detect their
 difference. The source gives no example; this one is not taken from it. -/
-theorem bellmanConsistentDistributionShift_singleton_stochQValue (hM : M.Stochastic)
-    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) {Rmax : ℝ} (hr : ∀ s a, M.reward s a ∈ Set.Icc 0 Rmax)
-    (π : StochasticPolicy S A) (ν μ : PMF (S × A)) {p : S × A} (hμ : μ p = 0) (hν : ν p ≠ 0) :
-    (∀ q, Function.uncurry (stochQValue hM hγ0 hγ1 π) q ∈ Set.Icc 0 (Rmax / (1 - γ))) ∧
-      bellmanConsistentDistributionShift M γ ν μ {Function.uncurry (stochQValue hM hγ0 hγ1 π)}
-        π = 0 ∧
-      ⨆ q, ν q / μ q = ⊤ := by
-  refine ⟨fun q => stochQValue_mem_Icc_of_reward hM hγ0 hγ1 hr π q.1 q.2, ?_, ?_⟩
-  · have hfix := (stochQBellman_eq_self_iff hM hγ0 hγ1 π _).mpr rfl
-    rw [bellmanConsistentDistributionShift, _root_.iSup_singleton, hfix]
-    simp [PMF.expectENN_eq_sum]
-  · exact top_le_iff.mp (le_iSup_of_le p (by rw [hμ, ENNReal.div_zero hν]))
+theorem exists_bellmanConsistentDistributionShift_le_one_le_iSup_div :
+    ∃ (M : MDP Bool Unit ℝ) (π : StochasticPolicy Bool Unit) (f : Bool × Unit → ℝ),
+      M.Stochastic ∧ (∀ s a, M.reward s a ∈ Set.Icc 0 1) ∧
+      (∀ p, f p ∈ Set.Icc 0 (1 / (1 - 1 / 2))) ∧
+      ∀ K : ℝ, ∃ ν μ : PMF (Bool × Unit), (∀ p, μ p ≠ 0) ∧ ENNReal.ofReal K ≤ ⨆ p, ν p / μ p ∧
+        (μ.expectENN fun p => ENNReal.ofReal ((f p - stochQBellman M (1 / 2) π f p) ^ 2)) ≠ 0 ∧
+        bellmanConsistentDistributionShift M (1 / 2) ν μ {f} π ≤ 1 := by
+  -- Two states, one action, reward `0` and every transition `1/2`; `f` is `1/3` at `false` and
+  -- `1` at `true`, so `T^π f = 1/3` and the Bellman residual is `0` at `false` and `2/3` at
+  -- `true`. With `ν` uniform and `μ` of mass `ε` at `false` and `1 - ε` at `true`, the ratio
+  -- of the residual norms is `1 / (2 (1 - ε)) ≤ 1`, while `ν / μ` is `1 / (2 ε)` at `false`.
+  set M : MDP Bool Unit ℝ := ⟨fun _ _ => 0, fun _ _ _ => 1 / 2⟩ with hMdef
+  set π : StochasticPolicy Bool Unit := StochasticPolicy.ofDet fun _ => () with hπdef
+  set f : Bool × Unit → ℝ := fun p => if p.1 then 1 else 1 / 3 with hfdef
+  have hπ : ∀ s a, π.prob s a = 1 := fun s a => by simp [hπdef, StochasticPolicy.ofDet_prob]
+  have hres : ∀ p, f p - stochQBellman M (1 / 2) π f p = if p.1 then 2 / 3 else 0 := by
+    rintro ⟨s, a⟩
+    rw [stochQBellman_apply]
+    cases s <;> simp [qValue, hMdef, StochasticPolicy.expect, hπ, hfdef] <;> norm_num
+  refine ⟨M, π, f, ⟨fun _ _ _ => by norm_num [hMdef], fun _ _ => by norm_num [hMdef]⟩,
+    fun _ _ => by norm_num [hMdef], fun p => ?_, fun K => ?_⟩
+  · simp only [hfdef]
+    split_ifs <;> norm_num
+  set ε : ℝ := 1 / (2 * (|K| + 1)) with hεdef
+  have hK1 : 0 < |K| + 1 := by positivity
+  have hε0 : 0 < ε := by positivity
+  have hε1 : ε ≤ 1 / 2 := by
+    rw [hεdef, div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith [abs_nonneg K]
+  let μ : PMF (Bool × Unit) := PMF.ofFintype (fun p => ENNReal.ofReal (if p.1 then 1 - ε else ε))
+    (by
+      rw [Fintype.sum_prod_type, Fintype.sum_bool]
+      simp only [Finset.univ_unique, Finset.sum_singleton, ite_true, Bool.false_eq_true, ite_false]
+      rw [← ENNReal.ofReal_add (by linarith) hε0.le]
+      simp)
+  have hμ : ∀ p, μ p = ENNReal.ofReal (if p.1 then 1 - ε else ε) := fun p => PMF.ofFintype_apply _ _
+  have hν : ∀ p, PMF.uniformFintype (Bool × Unit) p = 2⁻¹ := fun p => by
+    rw [PMF.uniformFintype_apply]
+    simp
+  refine ⟨PMF.uniformFintype _, μ, fun p => ?_, ?_, ?_, ?_⟩
+  · rw [hμ, ne_eq, ENNReal.ofReal_eq_zero, not_le]
+    split_ifs <;> linarith
+  · refine le_iSup_of_le (false, ()) ?_
+    rw [hν, hμ]
+    simp only [Bool.false_eq_true, ite_false]
+    have h2 : (2⁻¹ : ℝ≥0∞) = ENNReal.ofReal (1 / 2) := by
+      rw [ENNReal.ofReal_div_of_pos (by norm_num), ENNReal.ofReal_one, ENNReal.ofReal_ofNat,
+        one_div]
+    rw [h2, ← ENNReal.ofReal_div_of_pos hε0]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [hεdef, div_div_eq_mul_div, div_one]
+    nlinarith [le_abs_self K]
+  · rw [PMF.expectENN_eq_sum, Fintype.sum_prod_type, Fintype.sum_bool]
+    simp only [hres, hμ, Finset.univ_unique, Finset.sum_singleton, ite_true, Bool.false_eq_true,
+      ite_false, ne_eq, zero_pow two_ne_zero, ENNReal.ofReal_zero, mul_zero, add_zero, mul_eq_zero,
+      ENNReal.ofReal_eq_zero, not_or, not_le]
+    exact ⟨by linarith, by norm_num⟩
+  · rw [bellmanConsistentDistributionShift, _root_.iSup_singleton]
+    simp only [hres, PMF.expectENN_eq_sum, Fintype.sum_prod_type, Fintype.sum_bool, hμ, hν,
+      Finset.univ_unique, Finset.sum_singleton, ite_true, Bool.false_eq_true, ite_false,
+      zero_pow two_ne_zero, ENNReal.ofReal_zero, mul_zero, add_zero]
+    refine ENNReal.div_le_of_le_mul ?_
+    rw [one_mul]
+    gcongr
+    rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_inv_of_pos (by norm_num)]
+    exact ENNReal.ofReal_le_ofReal (by linarith)
 
 /-! ## Linear MDPs -/
 
--- The feature covariance `Σ_μ = ∑ (s, a), μ(s, a) φ(s, a) φ(s, a)ᵀ` of the feature map `φ`
--- under `μ`.
-noncomputable def featureCovariance {d : ℕ} (φ : S → A → Fin d → ℝ) (μ : PMF (S × A)) :
-    Matrix (Fin d) (Fin d) ℝ :=
-  ∑ p : S × A, (μ p).toReal • vecMulVec (φ p.1 p.2) (φ p.1 p.2)
+section Linear
 
-omit [DecidableEq S] in
--- The feature covariance is symmetric.
-theorem isHermitian_featureCovariance {d : ℕ} (φ : S → A → Fin d → ℝ) (μ : PMF (S × A)) :
-    (featureCovariance φ μ).IsHermitian := by
-  refine Matrix.IsHermitian.ext fun i j => ?_
-  simp [featureCovariance, Matrix.sum_apply, vecMulVec_apply, mul_comm]
+open MathlibExt.Probability.Statistics.GLM.IRLS
+open scoped MatrixOrder
 
-omit [DecidableEq S] in
--- The quadratic form of the feature covariance is the second moment of `φᵀ v` under `μ`.
-theorem dotProduct_featureCovariance_mulVec {d : ℕ} (φ : S → A → Fin d → ℝ) (μ : PMF (S × A))
-    (v : Fin d → ℝ) :
-    v ⬝ᵥ (featureCovariance φ μ *ᵥ v) = ∑ p, (μ p).toReal * (φ p.1 p.2 ⬝ᵥ v) ^ 2 := by
-  rw [featureCovariance, sum_mulVec, dotProduct_sum]
+-- The quadratic form of the weighted Gram matrix `Φᵀ diag(μ) Φ` of the feature matrix `Φ`, whose
+-- rows are the features `φ(s, a)`, is the second moment `∑ (s, a), μ(s, a) (φ(s, a)ᵀ v)²`.
+private theorem dotProduct_weightedGram_features_mulVec [DecidableEq A] {d : ℕ}
+    (φ : S → A → Fin d → ℝ) (μ : PMF (S × A)) (v : Fin d → ℝ) :
+    v ⬝ᵥ (weightedGram (Matrix.of fun (p : S × A) (i : Fin d) => φ p.1 p.2 i)
+      (fun p => (μ p).toReal) *ᵥ v) = ∑ p, (μ p).toReal * (φ p.1 p.2 ⬝ᵥ v) ^ 2 := by
+  unfold weightedGram
+  rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
+  simp only [dotProduct, mulVec_diagonal, sq]
   refine Finset.sum_congr rfl fun p _ => ?_
-  rw [smul_mulVec, vecMulVec_mulVec, op_smul_eq_smul, dotProduct_smul, dotProduct_smul,
-    smul_eq_mul, smul_eq_mul, dotProduct_comm v]
+  simp only [mulVec, dotProduct, Matrix.of_apply]
   ring
 
--- A lower bound `κ` on the eigenvalues of a real symmetric matrix bounds its quadratic form.
-private theorem mul_dotProduct_self_le_of_le_eigenvalues {n : Type*} [Fintype n] [DecidableEq n]
-    {B : Matrix n n ℝ} (hB : B.IsHermitian) {κ : ℝ} (h : ∀ i, κ ≤ hB.eigenvalues i)
+-- A lower bound `κ` on the spectrum of a real symmetric matrix bounds its quadratic form below,
+-- through the continuous functional calculus: `κ • 1 ≤ B` in the Loewner order.
+private theorem mul_dotProduct_self_le_of_le_spectrum {n : Type*} [Fintype n] [DecidableEq n]
+    {B : Matrix n n ℝ} (hB : B.IsHermitian) {κ : ℝ} (h : ∀ x ∈ spectrum ℝ B, κ ≤ x)
     (v : n → ℝ) : κ * (v ⬝ᵥ v) ≤ v ⬝ᵥ (B *ᵥ v) := by
-  have hpsd : (B - κ • 1).PosSemidef := by
-    have key : B - κ • 1 = Unitary.conjStarAlgAut ℝ _ hB.eigenvectorUnitary
-        (diagonal (RCLike.ofReal ∘ hB.eigenvalues) - κ • 1) := by
-      rw [map_sub, map_smul, map_one, ← hB.spectral_theorem]
-    have hd : diagonal (RCLike.ofReal ∘ hB.eigenvalues) - κ • (1 : Matrix n n ℝ) =
-        diagonal fun i => hB.eigenvalues i - κ := by
-      ext i j
-      by_cases hij : i = j
-      · subst hij
-        simp
-      · simp [diagonal_apply_ne _ hij, one_apply_ne hij]
-    rw [key, hd]
-    simp only [Unitary.conjStarAlgAut_apply, Unitary.isUnit_coe.posSemidef_star_right_conjugate_iff]
-    exact posSemidef_diagonal_iff.mpr fun i => sub_nonneg.mpr (h i)
-  have := hpsd.dotProduct_mulVec_nonneg v
+  have hle := (algebraMap_le_iff_le_spectrum (R := ℝ) (a := B) hB.isSelfAdjoint).mpr h
+  rw [Algebra.algebraMap_eq_smul_one] at hle
+  have := (Matrix.le_iff.mp hle).dotProduct_mulVec_nonneg v
   simp only [star_trivial, sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub,
     dotProduct_smul, smul_eq_mul] at this
   linarith
 
-omit [DecidableEq S] in
 /-- **In linear MDPs, spectral coverage bounds the Bellman-consistent coefficient.**
 Let $M$ be a Markov decision process with finitely many states $S$ and actions $A$, let $\gamma$
 be a real number and $\pi$ a stochastic policy, and let $\phi : S \times A \to \mathbb{R}^d$ be a
@@ -520,10 +524,12 @@ $r(s, a) = \phi(s, a)^{\mathsf T} \theta$ for some $\psi : S \to \mathbb{R}^d$ a
 $\theta \in \mathbb{R}^d$. Let $\mathcal{F}$ be a class of linear functions
 $(s, a) \mapsto \phi(s, a)^{\mathsf T} w$ (`linearQClass`) and $\mu$ a distribution on
 $S \times A$ with feature covariance
-$\Sigma_\mu = \sum_{(s, a)} \mu(s, a)\, \phi(s, a) \phi(s, a)^{\mathsf T}$, and suppose that every
-eigenvalue of $\Sigma_\mu$ is at least $\kappa > 0$ and that
-$\lVert \phi(s, a) \rVert_2^2 \le B$ for all $(s, a)$. Then for every distribution $\nu$ on
-$S \times A$,
+$\Sigma_\mu = \Phi^{\mathsf T} \operatorname{diag}(\mu)\, \Phi
+= \sum_{(s, a)} \mu(s, a)\, \phi(s, a) \phi(s, a)^{\mathsf T}$, the weighted Gram matrix
+(`weightedGram`) of the matrix $\Phi$ whose rows are the features $\phi(s, a)$. Suppose that every
+point of the spectrum of $\Sigma_\mu$, a symmetric matrix whose spectrum is the set of its
+eigenvalues, is at least $\kappa > 0$, and that $\lVert \phi(s, a) \rVert_2^2 \le B$ for all
+$(s, a)$. Then for every distribution $\nu$ on $S \times A$,
 
 $$
 \mathscr{C}(\nu; \mu, \mathcal{F}, \pi) \le \frac{B}{\kappa}.
@@ -535,11 +541,13 @@ Definition 1 that in linear MDPs boundedness of the coefficient for all admissib
 from the standard coverage assumption on the spectrum of the feature covariance under $\mu$, and
 Section 3.1, Definition 2, takes $\mathcal{F}$ linear in the features, with
 $\lVert \phi(s, a) \rVert_2 \le 1$. The source does not state the bound $B / \kappa$. -/
-theorem bellmanConsistentDistributionShift_le_of_linear {d : ℕ} (φ : S → A → Fin d → ℝ)
-    (θ : Fin d → ℝ) (ψ : S → Fin d → ℝ) (hP : ∀ s a s', M.prob s a s' = φ s a ⬝ᵥ ψ s')
-    (hr : ∀ s a, M.reward s a = φ s a ⬝ᵥ θ) {F : Set (S × A → ℝ)}
-    (hF : F ⊆ Function.uncurry '' linearQClass φ) (μ : PMF (S × A)) {κ : ℝ} (hκ : 0 < κ)
-    (hcov : ∀ i, κ ≤ (isHermitian_featureCovariance φ μ).eigenvalues i) {B : ℝ}
+theorem bellmanConsistentDistributionShift_le_of_linear [DecidableEq A] {d : ℕ}
+    (φ : S → A → Fin d → ℝ) (θ : Fin d → ℝ) (ψ : S → Fin d → ℝ)
+    (hP : ∀ s a s', M.prob s a s' = φ s a ⬝ᵥ ψ s') (hr : ∀ s a, M.reward s a = φ s a ⬝ᵥ θ)
+    {F : Set (S × A → ℝ)} (hF : F ⊆ Function.uncurry '' linearQClass φ) (μ : PMF (S × A))
+    {κ : ℝ} (hκ : 0 < κ)
+    (hcov : ∀ x ∈ spectrum ℝ (weightedGram (Matrix.of fun (p : S × A) (i : Fin d) => φ p.1 p.2 i)
+      fun p => (μ p).toReal), κ ≤ x) {B : ℝ}
     (hB : ∀ s a, φ s a ⬝ᵥ φ s a ≤ B) (π : StochasticPolicy S A) (ν : PMF (S × A)) :
     bellmanConsistentDistributionShift M γ ν μ F π ≤ ENNReal.ofReal (B / κ) := by
   refine iSup₂_le fun f hf => ?_
@@ -576,9 +584,14 @@ theorem bellmanConsistentDistributionShift_le_of_linear {d : ℕ} (φ : S → A 
         mul_nonneg ENNReal.toReal_nonneg (sq_nonneg _)]
       refine Finset.sum_congr rfl fun p _ => ?_
       rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (μ.apply_ne_top p)]
-    rw [hμ, ← dotProduct_featureCovariance_mulVec]
-    exact ENNReal.ofReal_le_ofReal
-      (mul_dotProduct_self_le_of_le_eigenvalues (isHermitian_featureCovariance φ μ) hcov v)
+    have hsymm : (weightedGram (Matrix.of fun (p : S × A) (i : Fin d) => φ p.1 p.2 i)
+        fun p => (μ p).toReal).IsHermitian := by
+      unfold weightedGram
+      simpa [conjTranspose_eq_transpose_of_trivial] using
+        isHermitian_conjTranspose_mul_mul (Matrix.of fun (p : S × A) (i : Fin d) => φ p.1 p.2 i)
+          (isHermitian_diagonal fun p => (μ p).toReal)
+    rw [hμ, ← dotProduct_weightedGram_features_mulVec]
+    exact ENNReal.ofReal_le_ofReal (mul_dotProduct_self_le_of_le_spectrum hsymm hcov v)
   by_cases hv0 : v ⬝ᵥ v = 0
   · rw [hv0, mul_zero, ENNReal.ofReal_zero, nonpos_iff_eq_zero] at hnum
     rw [hnum, ENNReal.zero_div]
@@ -592,5 +605,7 @@ theorem bellmanConsistentDistributionShift_le_of_linear {d : ℕ} (φ : S → A 
           rw [← ENNReal.ofReal_div_of_pos (mul_pos hκ hvpos)]
           congr 1
           field_simp
+
+end Linear
 
 end Cslib.Algorithms.Lean.MarkovDecision.Simplex
