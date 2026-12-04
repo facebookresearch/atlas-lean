@@ -6,3 +6,4 @@ Quadrilaterals with an incircle, and those with both an incircle and a circumcir
 - [Anne's theorem](anne-theorem.md)
 - [Newton's theorem for tangential quadrilaterals](newton-theorem-tangential-quadrilateral.md)
 - [Fuss's theorem](fuss-theorem.md)
+- [Is Quadrilateral Incircle](is-quadrilateral-incircle.md)

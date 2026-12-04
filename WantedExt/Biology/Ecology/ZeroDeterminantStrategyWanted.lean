@@ -50,21 +50,6 @@ namespace WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 open Matrix Set
 
 
-/-- **Zero-determinant strategies** (Press and Dyson 2012, eq. (7)). Let `p` be a memory-one
-strategy with `p̃ = α S_X + β S_Y + γ 1` for reals `α, β, γ` and payoffs `R, S, T, P`. Then for
-every memory-one strategy `q` of Y and every stationary distribution `v` of `M(p, q)`, the long-run
-scores `s_X = v · S_X`, `s_Y = v · S_Y` satisfy `α s_X + β s_Y + γ = 0`. No nondegeneracy assumption
-`D(p, q, 1) ≠ 0` is needed: every stationary `v` satisfies `v · p̃ = 0`, since `p̃` is the sum of
-the first two columns of `M(p, q) - I`.
-
-Source: Press and Dyson (2012), "Zero-determinant strategies", eq. (7). -/
-public theorem_wanted zeroDeterminant_linear_relation {R S T P α β γ : ℝ} {p : Fin 4 → ℝ}
-    (hp : IsStrategy p)
-    (hzd : pTilde p = fun i => α * payoffX R S T P i + β * payoffY R S T P i + γ)
-    {q : Fin 4 → ℝ} (hq : IsStrategy q) {v : Fin 4 → ℝ}
-    (hv : IsStationary (markovMatrix p q) v) :
-    α * (v ⬝ᵥ payoffX R S T P) + β * (v ⬝ᵥ payoffY R S T P) + γ = 0
-
 /-- **In the Prisoner's Dilemma X can fix any score `P ≤ σ ≤ R` of Y** (Press and Dyson 2012,
 eqs. (8)–(9)). If `T > R > P > S`, then for every `σ` with `P ≤ σ ≤ R` there is a
 memory-one strategy `p` that is an equalizer for `σ`:
