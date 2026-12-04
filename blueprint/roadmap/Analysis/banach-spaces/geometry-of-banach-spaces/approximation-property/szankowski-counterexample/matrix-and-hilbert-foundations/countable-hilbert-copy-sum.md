@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # Countably many copies of the cylinder Hilbert space
 
 Let $\mathcal H$ be the Hilbert completion of finitely supported $H_0$-valued sequences indexed by $m\ge1$, with $\|(x_m)\|^2=\sum_m\|x_m\|^2$. It is separable and infinite-dimensional. Each copy has an isometric inclusion $i_m$ and a contractive coordinate map $c_m$, with $c_mi_k=\delta_{mk}I$.

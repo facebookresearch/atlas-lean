@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # Diagonal sign isometries for the grouped corner tensors
 
 Each boundary group's functional sum and deleted-child vector sum retain their norms under independent row-column signs.

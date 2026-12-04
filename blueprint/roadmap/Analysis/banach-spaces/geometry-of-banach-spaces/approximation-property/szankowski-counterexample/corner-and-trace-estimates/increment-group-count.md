@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # The exact number of boundary groups
 
 Each one-sided refinement has exactly $q_{n+1}^2q_n^3Q_{n-1}^4$ boundary groups, and these groups partition its tensor summands.

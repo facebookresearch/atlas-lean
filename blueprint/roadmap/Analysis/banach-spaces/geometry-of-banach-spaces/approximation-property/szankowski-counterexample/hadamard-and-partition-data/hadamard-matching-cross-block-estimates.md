@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # Matching and cross-partition Hadamard block estimates
 
 For $S\in\mathcal S$ and $A\in\mathcal V_i$, one has $\nu(P_SV_iP_A)=\sqrt q$. If $j\ne i$, then $\|P_SV_jP_A\|_{\mathrm{op}}\le q^{15/32}$.

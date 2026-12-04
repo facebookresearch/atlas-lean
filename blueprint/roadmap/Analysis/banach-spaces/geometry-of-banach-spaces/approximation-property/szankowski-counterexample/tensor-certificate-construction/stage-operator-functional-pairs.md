@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # The stage operator and functional pairs
 
 Under the normalized prefix decomposition, set $x^s=U_{s,s}\otimes Y_{>s}\in B(H_0)$, $\tau_s(T)=\langle1,T1\rangle$ on the tail, and $\psi_s=|D_s|^{-1}\Lambda_{U_{s,s},\tau_s}$. Then $\|x^s\|=\|\psi_s\|=1$ and $\psi_s(x^s)=1$.

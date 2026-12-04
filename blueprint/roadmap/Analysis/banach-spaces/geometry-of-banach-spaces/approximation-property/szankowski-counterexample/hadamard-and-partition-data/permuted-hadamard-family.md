@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # Hadamards associated to the graph partitions
 
 Fix an identification of $F^8$ with $[m]$. For every graph matrix $M$, the permutation $\rho_M(x,y)=(y-Mx,x)$ carries $\mathcal V_M$ to $\mathcal S$. Define $V_M(e,f)=W(e,\rho_M f)$. This is a Hadamard matrix with row and column sums $\sqrt q$. Its blocks on a member of $\mathcal V_M$ are the rank-one blocks of $W$.

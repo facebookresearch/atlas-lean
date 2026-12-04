@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # Real and complex approximation properties agree
 
 For a complex normed space $E$, complex AP holds if and only if its underlying real normed space has real AP.

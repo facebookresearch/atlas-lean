@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # The certificate tensors have trace one
 
 The projective-tensor trace satisfies $\tau(\beta_n)=1$ for every $n\ge1$.

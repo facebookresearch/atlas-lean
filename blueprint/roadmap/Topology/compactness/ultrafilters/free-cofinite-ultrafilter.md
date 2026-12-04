@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # A cofinite ultrafilter on an infinite set
 
 An ultrafilter on a set is a proper maximal filter of subsets. For an infinite set $I$, fix an ultrafilter $\mathcal U_I$ extending the cofinite filter. It contains every cofinite subset of $I$, and contains no finite subset. This choice is made once for the subsequent constructions.

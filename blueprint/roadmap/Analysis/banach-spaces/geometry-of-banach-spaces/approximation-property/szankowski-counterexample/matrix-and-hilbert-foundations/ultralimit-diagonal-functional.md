@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # Ultralimit functionals on the diagonal lift
 
 Fix one ultrafilter $\mathcal U$ containing all cofinite subsets of the positive integers. For a uniformly bounded family $\psi_m\in B(H_0)^*$, define $L_{\mathcal U}\psi(S)=\lim_{m\to\mathcal U}\psi_m(R_m(S))$. This is a bounded complex-linear functional in the full norm dual of $B(\mathcal H)$, with $\|L_{\mathcal U}\psi\|\le\limsup_m\|\psi_m\|$.

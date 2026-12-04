@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # The projective trace obstruction in B(mathcalH)
 
 There is $u\in X^*\widehat\otimes_\pi X$, for $X=B(\mathcal H)$, with $\tau(u)=1$ and $\Phi(u)=0$.

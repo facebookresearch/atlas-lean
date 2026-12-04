@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # A concrete Szankowski parameter sequence
 
 For $n\ge1$, set $p_n=(n+4)^2$, $q_n=2^{16p_n}$, $K_n=[q_n]^2$, $D_n=\prod_{k=1}^nK_k$, and $Q_n=\prod_{k=1}^nq_k$. Then $|D_n|=Q_n^2$, $q_{n+1}<q_n^2$, $q_n/n^k\to\infty$ for every fixed integer $k\ge0$, and $\sum_n q_n^{-1/32}<\infty$. Put $D_0=\{\ast\}$, $Q_0=1$.

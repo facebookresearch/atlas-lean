@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # The early-stage corner normal form
 
 For $m\le n$, the grouped stage operator has norm $Q_n^{-1}\|P_SV_\star^{(n)}P_A\|_{\mathrm{op}}$, and the row refinement has the same value.

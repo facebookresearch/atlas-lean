@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # Hadamard data at every stage
 
 At each level $n$, choose distinct graph-family labels for $K_{n+1}\cup\{\star\}$, and denote the corresponding matrices and partitions by $V_g^{(n)},\mathcal V_g^{(n)}$. This is possible because $q_{n+1}^2+1\le q_n^4$. All selected data satisfy the matching and cross-block estimates with parameter $q_n$.

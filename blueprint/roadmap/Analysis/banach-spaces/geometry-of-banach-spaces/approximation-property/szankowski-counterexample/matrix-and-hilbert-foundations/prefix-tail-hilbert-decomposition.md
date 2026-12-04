@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # Finite prefix and tail Hilbert decompositions
 
 For $d=|D_n|$, the map $\Theta_nf=(d^{-1/2}f(a,\cdot))_{a\in D_n}$ extends to a unitary $H_0\cong\bigoplus_{a\in D_n}H_{>n}$, with the squared-sum norm. Its inverse sends $(g_a)_a$ to $\sum_a\sqrt d 1_a g_a$. Let $P_a^{(n)}$ be the resulting coordinate orthogonal projection; on cylinder functions it is multiplication by $1_a$. The normalized prefix basis is $\sqrt d 1_a$, and the constant vector has coefficients $d^{-1/2}$.

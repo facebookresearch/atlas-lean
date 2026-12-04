@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # Finite trace matrices paired with a tail functional
 
 For a complex Hilbert space $E$, a finite $d\times d$ matrix $A$, and $\tau\in B(E)^*$, define on $B(E^d)$, with the Hilbert sum norm, $\Lambda_{A,\tau}(S)=\sum_{a,b}\overline{A_{ab}}\tau(S_{ab})$. This is a bounded complex-linear functional and $\|\Lambda_{A,\tau}\|\le\nu(A)\|\tau\|$.

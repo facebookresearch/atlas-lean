@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # The associated certificate operators vanish in norm
 
 For the inherited associated-operator map $\Phi$, $\|\Phi(\beta_n)\|\le Q_n^{-1}$, so these operators tend to zero in norm on $X=B(\mathcal H)$.

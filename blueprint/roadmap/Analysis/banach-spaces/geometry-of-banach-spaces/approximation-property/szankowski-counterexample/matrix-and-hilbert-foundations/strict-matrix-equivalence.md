@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # Strict matrix equivalence preserves the two norms
 
 Row and column permutations, multiplication of rows and columns by unit complex phases, transposition, and insertion or deletion of wholly zero rows or columns preserve both $\|\cdot\|_{\mathrm{op}}$ and $\nu$.

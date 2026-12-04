@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # Szankowski’s no-AP theorem for bounded Hilbert operators
 
 The complex Banach space $B(\ell^2(\mathbb N,\mathbb C))$ does not have the approximation property.
