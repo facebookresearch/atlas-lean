@@ -18,6 +18,14 @@ fixed-point functor.
 - [Lie group](../../../../../Geometry/differential-topology/lie-group.md)
 - [Topological group](../../../../topological-groups/topological-group.md)
 
+- [A representation universe for a compact Lie group](../compact-lie-foundations/point-set-universe-models/representation-g-universe.md)
+- [A classical universe-indexed G-prespectrum](../compact-lie-foundations/point-set-universe-models/classical-universe-g-prespectrum.md)
+- [A classical strict G-spectrum](../compact-lie-foundations/point-set-universe-models/classical-strict-g-spectrum.md)
+- [An orthogonal spectrum with compact-Lie action](../compact-lie-foundations/point-set-universe-models/compact-lie-orthogonal-g-spectrum.md)
+- [The classical prespectrum underlying an orthogonal G-spectrum](../compact-lie-foundations/point-set-universe-models/underlying-classical-g-prespectrum.md)
+- [Indexing change is an ordinary category equivalence](../compact-lie-foundations/point-set-universe-models/point-set-indexing-change-equivalence.md)
+- [Universe-dependent level equivalence tests](../compact-lie-foundations/point-set-universe-models/universe-level-equivalence-tests.md)
+
 ## Sources
 
 - J. P. May, The Wirthmüller isomorphism revisited, Theory and Applications of Categories 11 (2003), 132–142 — [checked edition](https://www.math.uchicago.edu/~may/PAPERS/WirthFinalMarch.pdf), §§1–3.
@@ -30,3 +38,7 @@ fixed-point functor.
 2. Define the universe-indexed classical prespectrum/spectrum and orthogonal diagram models separately; II1.2 and II2.1–2.7. Orthogonal spectra are not classical strict spectra as point-set objects.
 3. Record the chosen stable-model and classical comparison proofs before claiming derived prolongation/index-restriction functors; III3.2,III4.2,V1.2–1.6 and VI3.8–3.10. The finite-group model definitions do not cover arbitrary compact Lie groups.
 4. Expand restricted-universe completeness and normal-quotient fixed-universe/inflation data, including the proper closed-subgroup and nontrivial-universe hypotheses; V2 and VI3.8. Preserve the N-free family in the N-trivial universe.
+
+## Point-set prerequisite scope
+
+The linked constructions distinguish the classical strict and orthogonal point-set models. The indexing-change equivalence is an ordinary category equivalence; its universe-dependent level tests remain a separate input. The full stable-model and classical comparison, restricted-universe completeness, derived change-of-universe, Wirthmüller and Adams packages remain to be expanded. The local proof hold on this frontier is retained.
