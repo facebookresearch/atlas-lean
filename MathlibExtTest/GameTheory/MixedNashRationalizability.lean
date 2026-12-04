@@ -31,10 +31,11 @@ example {ι : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [∀ j, Fi
     (X : ∀ j, Set (S j)) (hX : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X)
     (i : ι) (a : S i) (ha : (σ i).weights a ≠ 0) :
     a ∈ X i ∧ a ∈ G.rationalizableSet i ∧
-      G.IsBestReplyToBelief i (productBelief σ i) Set.univ a ∧
+      G.IsBestResponseToBelief i (productBelief σ i) Set.univ a ∧
       IsMixedSupportedIn (σ i) (X i) := by
   exact ⟨G.mem_of_reflTransGen_of_isMixedNash h hX ha,
-    G.isRationalizable_of_isMixedNash h ha, G.isBestReplyToBelief_productBelief_of_isMixedNash h ha,
+    G.isRationalizable_of_isMixedNash h ha,
+    G.isBestResponseToBelief_productBelief_of_isMixedNash h ha,
     G.isMixedSupportedIn_of_reflTransGen_of_isMixedNash h hX i⟩
 
 /-- The product belief only sees the opponents' strategies. -/
