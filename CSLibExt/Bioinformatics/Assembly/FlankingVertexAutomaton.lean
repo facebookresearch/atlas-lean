@@ -34,13 +34,13 @@ edge `ε` (`epsCount`), and `degree` counts the edges of a side together with it
 
 A side `σ` of a vertex `v` satisfies the flanking conditions (`IsFlankingSide`) when it has more
 than one incident edge, or exactly one, which joins it to a side with more than one incident edge;
-an `ε` edge joins it to the side of the placeholder vertex that carries all `2 |S|` of them. The
-vertex automaton (`vertexDFA`, a Mathlib `DFA`) has the states `unvisited` and `visited f b`, with
-a side configuration on each side: `single a`, exactly one distinct edge so far, extending the
-label by the base `a`; or `multi`, more than one distinct edge or an `ε` edge. Its input symbols
-are the pairs of front and back extensions, `none` standing for `ε`, that an occurrence of the
-`k`-mer sees (`occurrenceInput`). One pass over `S` (`stateTable`) runs every vertex automaton on
-the inputs of its occurrences.
+an `ε` edge joins it to the side of the placeholder vertex that carries all of them, two for each
+sequence of at least `k` letters. The vertex automaton (`vertexDFA`, a Mathlib `DFA`) has the states
+`unvisited` and `visited f b`, with a side configuration on each side: `single a`, exactly one
+distinct edge so far, extending the label by the base `a`; or `multi`, more than one distinct edge
+or an `ε` edge. Its input symbols are the pairs of front and back extensions, `none` standing for
+`ε`, that an occurrence of the `k`-mer sees (`occurrenceInput`). One pass over `S` (`stateTable`)
+runs every vertex automaton on the inputs of its occurrences.
 
 ## Main results
 
@@ -85,15 +85,16 @@ Over every alphabet with decidable equality:
   order-independence results are the property that the parallel pass relies on.
 
 Source: J. Khan and R. Patro, "Cuttlefish: fast, parallel and low-memory compaction of de Bruijn
-graphs from large-scale genome collections", *Bioinformatics* 37 (Supplement 1) (2021),
-i177–i186, doi:10.1093/bioinformatics/btab309, PMC8275350: Section 3 (the bidirected de Bruijn
-graph and sentinel sides), Section 4.2 (flanking vertices), Section 4.3 (the automaton),
-Section 4.6 (computing the states), Section 4.7 (parallelization) and Section 4.8 (bits per state).
+graphs from large-scale genome collections", *Bioinformatics* 37 (Supplement 1) (2021), i177–i186,
+doi:10.1093/bioinformatics/btab309, PMC8275350: Section 3 (the bidirected de Bruijn graph and
+sentinel sides), Section 4.2 (flanking vertices), Section 4.3 (the automaton), Section 4.4 (the
+one-pass algorithm), Section 4.6 (computing the states), Section 4.7 (parallelization) and
+Section 4.8 (bits per state).
 -/
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.FlankingVertexAutomaton
+namespace Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton
 
 section Automaton
 
@@ -645,8 +646,8 @@ def degree (c : α → α) (k : ℕ) (S : List (List α)) (v : List α) (σ : Si
 /-- **Flanking conditions at a side.** The side `σ` of `v` meets one of the two conditions that each
 prevent a unitig ending at `v` from being continued through `σ`: it has more than one incident edge,
 counting `ε` edges; or it has exactly one, which joins it to a side with more than one incident
-edge. A single `ε` edge joins `σ` to the side of the placeholder vertex that carries all `2 |S|` of
-them, so it meets the second condition.
+edge. A single `ε` edge joins `σ` to the side of the placeholder vertex that carries all of them,
+two for each sequence of at least `k` letters, so it meets the second condition.
 
 Source: Khan and Patro (2021), doi:10.1093/bioinformatics/btab309, Section 4.2 (cases (i) and (ii)
 for a flanking vertex). -/
@@ -1388,4 +1389,4 @@ theorem card_sideEdges_le_four {n : ℕ} {S : List (List (Fin 4))} {v : List (Fi
 
 end Graph
 
-end Domains.Biology.ComputationalBiology.FlankingVertexAutomaton
+end Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.FlankingVertexAutomaton
+public import CSLibExt.Bioinformatics.Assembly.FlankingVertexAutomaton
 
 /-!
 # Tests for flanking vertices and the vertex-side state automaton
@@ -27,9 +27,9 @@ sequence shorter than `k` adds no `ε` edge.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.ComputationalBiology.FlankingVertexAutomaton
+namespace CSLibExtTest.Bioinformatics.Assembly.FlankingVertexAutomaton
 
-open Domains.Biology.ComputationalBiology.FlankingVertexAutomaton
+open Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton
 open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (dnaComplement edges vertices Dart Endpt)
 
 /-! ### The vertex automaton -/
@@ -250,6 +250,11 @@ example : epsCount dnaComplement 3 [[0, 1]] [0, 1] .front = 0 := by decide
 
 example : epsCount dnaComplement 3 [[0, 1]] [0, 1] .back = 0 := by decide
 
+-- A sequence of exactly `k` letters starts and ends at its only `k`-mer: one `ε` edge on each side.
+example : epsCount dnaComplement 3 [[0, 1, 2]] [0, 1, 2] .front = 1 := by decide
+
+example : epsCount dnaComplement 3 [[0, 1, 2]] [0, 1, 2] .back = 1 := by decide
+
 example : degree dnaComplement 3 fig1 [0, 2, 0] .back = 2 := by
   simp only [degree, sideEdges, edges, Finset.sort_toFinset]
   decide
@@ -403,6 +408,10 @@ example : stateTable dnaComplement 3 fig1 [2, 0, 1] = .visited .multi (.single 0
 
 example : stateTable dnaComplement 3 fig1 [0, 0, 0] = .unvisited := by decide
 
+-- The last record of the pass is the only occurrence of `AAC`.
+example : stateTable dnaComplement 3 [[0, 0, 0, 1]] [0, 0, 1] = .visited (.single 0) .multi := by
+  decide
+
 /-! ### Final states of the ten vertices of Figure 1 -/
 
 example : finalState dnaComplement 3 fig1 [0, 0, 2] = .visited (.single 3) (.single 0) := by decide
@@ -433,4 +442,4 @@ example : (sideEdges dnaComplement 3 fig1 [2, 0, 1] .front).card ≤ 4 :=
     simp only [vertices, Finset.mem_sort]
     decide) .front
 
-end DomainsTest.Biology.ComputationalBiology.FlankingVertexAutomaton
+end CSLibExtTest.Bioinformatics.Assembly.FlankingVertexAutomaton
