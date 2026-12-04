@@ -244,4 +244,54 @@ example : zeckAdicVariation 2 (zeckAdicOfNat 5) = 1 := by
 example : zeckAdicVariation 2 (zeckAdicOfNat 5) = 1 :=
   zeckNIZ_fib_variation_order (ℓ := 3) (by decide) _ ⟨five_mem_zeckAdic, five_mem_niz⟩
 
+-- Use the public digit API so the checks below need no reducibility of the adic embedding.
+private theorem ofNat_digit (v i : ℕ) :
+    zeckAdicOfNat v i = decide (i ∈ Nat.zeckendorf v) := by
+  simpa only [Nat.sum_zeckendorf_fib] using
+    zeckAdicOfNat_sum_fib (Nat.isZeckendorfRep_zeckendorf v) i
+
+-- With shift one the boundary representatives are 7 = F₅ + F₃ and 20 = F₇ + F₅ + F₃.
+-- Adding one gives the single summands F₆ and F₈, respectively.
+example :
+    zeckAdicOfNat 7 ∈ zeckNIZ 1 6 ∧ zeckAdicVariation 1 (zeckAdicOfNat 7) = -1 ∧
+      zeckAdicOfNat 20 ∈ zeckNIZ 1 8 ∧ zeckAdicVariation 1 (zeckAdicOfNat 20) = -2 := by
+  simp_rw [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub, zeckAdicPrefixValue_succ 7,
+    zeckAdicPrefixValue_succ 6, zeckAdicPrefixValue_succ 5, zeckAdicPrefixValue_succ 4,
+    zeckAdicPrefixValue_succ 3, zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1,
+    zeckAdicPrefixValue_succ 0, zeckAdicPrefixValue_zero, ofNat_digit,
+    zeckAdicVariation_zeckAdicOfNat]
+  decide +kernel
+
+private theorem ncard_bounded (B : ℕ) (P : ℕ → Prop) [DecidablePred P] :
+    {v | v < B ∧ P v}.ncard = ((Finset.range B).filter P).card := by
+  rw [← Set.ncard_coe_finset]
+  congr 1
+  ext v
+  simp
+
+-- With shift four, order 8 has variation -1 at 19 and 20; order 10 has variation -2
+-- at 53 and 54. Count each side separately over all its bounded representatives.
+example :
+    {v | v < 55 ∧ zeckAdicOfNat v ∈ zeckNIZ 4 8 ∧
+        zeckAdicVariation 4 (zeckAdicOfNat v) = -1}.ncard = 2 ∧
+      {v | v < 144 ∧ zeckAdicOfNat v ∈ zeckNIZ 4 10 ∧
+        zeckAdicVariation 4 (zeckAdicOfNat v) = -2}.ncard = 2 := by
+  simp_rw [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub, zeckAdicPrefixValue_succ 9,
+    zeckAdicPrefixValue_succ 8, zeckAdicPrefixValue_succ 7, zeckAdicPrefixValue_succ 6,
+    zeckAdicPrefixValue_succ 5, zeckAdicPrefixValue_succ 4, zeckAdicPrefixValue_succ 3,
+    zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1, zeckAdicPrefixValue_succ 0,
+    zeckAdicPrefixValue_zero, ofNat_digit, zeckAdicVariation_zeckAdicOfNat, ncard_bounded]
+  decide +kernel
+
+-- Public API at the smallest admissible order for the shift four.
+example :
+    {v | v < 144 ∧ zeckAdicOfNat v ∈ zeckNIZ 4 10 ∧
+        zeckAdicVariation 4 (zeckAdicOfNat v) = -2}.ncard =
+      {v | v < 55 ∧ zeckAdicOfNat v ∈ zeckNIZ 4 8 ∧
+        zeckAdicVariation 4 (zeckAdicOfNat v) = -1}.ncard := by
+  simpa only [Nat.reduceAdd, show Nat.fib 12 = 144 by decide, show Nat.fib 10 = 55 by decide,
+    show (-1 : ℤ) - 1 = -2 by decide] using
+    zeckNIZ_values_shift (r := 4) (ℓ := 4) (k := 8) (by decide) (by decide) (by decide)
+      (by decide) (-1)
+
 end ZeckendorfNewInformationZoneTest

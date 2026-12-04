@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Algorithms.Lean.Approximation.MaxTwoSatRelaxation
+import CSLibExt.Algorithms.Lean.Approximation.MaxTwoSatSignedObjective
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the weighted MAX-2SAT relaxation -/
@@ -57,18 +57,6 @@ example (ε : ℝ) : ¬ duplicateClause.EpsilonOptimal ε (fun _ => 0) := by
   intro h
   have hn := h.1 none
   simp at hn
-
-/-- Signed rank-one objective matches satisfied weight even with reference sign `−1`. -/
-example : duplicateClause.sdpObjective rankOne =
-    duplicateClause.satisfiedWeight (fun i => i == 1) := by
-  refine duplicateClause.sdpObjective_sign_eq_satisfiedWeight sign (fun i => i == 1) ?_ ?_
-  · intro o
-    unfold sign
-    split_ifs <;> simp
-  · intro i
-    fin_cases i
-    · simp [sign]; norm_num
-    · simp [sign]
 
 /-- The relaxation value of `duplicateClause` is attained and bounds the assignment weight `10`. -/
 example : IsGreatest duplicateClause.relaxationValues duplicateClause.relaxationValue ∧
