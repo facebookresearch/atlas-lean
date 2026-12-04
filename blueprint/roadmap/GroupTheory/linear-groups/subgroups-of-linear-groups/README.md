@@ -10,3 +10,4 @@ Frattini, free, maximal and maximal periodic subgroups of linear groups, virtual
 - [Maximal periodic subgroups of linear groups](maximal-periodic-subgroups-of-linear-groups/README.md)
 - [Maximal subgroups of linear groups](maximal-subgroups-of-linear-groups/README.md)
 - [Regular subsets of GL(V) together with zero](regular-subsets-of-gl-v-together-with-zero/README.md)
+- [Reflection generators of the monomial groups](monomial-reflection-generators.md)
