@@ -60,12 +60,13 @@ theorem rightDerivedCompIsoOfPreservesHomology_hom_app
   let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
   have he : (F.rightDerivedCompIso U n).app X = J ≪≫ B ≪≫ (U.mapIso I).symm := by
     apply Iso.ext
-    simpa only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Iso.app_hom, Functor.mapIso_inv,
-      Category.assoc] using
+    simpa only [I, J, B, K, R, Iso.trans_hom, Iso.symm_hom, Iso.symm_inv,
+      Iso.app_hom, Functor.mapIso_inv, Category.assoc] using
       rightDerivedCompIsoOfPreservesHomology_inv_app F U n X
   change ((F.rightDerivedCompIso U n).app X).inv = _
   rw [he]
-  simp only [Iso.trans_inv, Iso.symm_inv, Functor.mapIso_hom, Category.assoc]
+  simp only [I, J, B, K, R, Iso.app_inv, Iso.trans_inv, Iso.symm_inv,
+    Functor.mapIso_hom, Category.assoc]
 
 /-- Let `C`, `D`, `E` be abelian, with injective resolutions in `C`,
 `F : C → D` additive and `U,V : D → E` additive and preserving homology.
