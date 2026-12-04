@@ -18,7 +18,6 @@ module
 
 public import MathlibExt.CategoryTheory.Monad.EilenbergMooreDoctrine
 public import MathlibExt.CategoryTheory.Monad.CoEilenbergMooreDoctrine
-public import MathlibExt.CategoryTheory.Comma.Over.PullbackPseudofunctor
 public import Mathlib.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
 
 /-!
@@ -30,8 +29,8 @@ identities. For a pseudofunctor `P : B ⥤ᵖ Cat`, an indexed family of monads 
 indexed family of monads `D` together with a strong transformation from the carriers of `D`
 to `P` whose components are equivalences of categories. Its naturality isomorphisms identify
 each carrier substitution functor with `P.map f`, compatibly with the identity and composition
-isomorphisms of `D` and of `P`. With `P = Over.pullbackPseudofunctor C` this gives indexed
-families of monads on the slices of a category with pullbacks, whose substitution is pullback.
+isomorphisms of `D` and of `P`. With `P` the pullback pseudofunctor of the slices of a category
+with pullbacks, this gives indexed families of monads on slices whose substitution is pullback.
 The identity monads and identity comonads on the categories `P.obj b` form such families.
 -/
 
@@ -237,35 +236,27 @@ open scoped Bicategory.OplaxTrans.ComonadBicat Oplax.OplaxTrans
 
 variable {B : Type u₀} [Bicategory.{w₀, v₀} B]
 
-/-- The identity comonad on `a`: the oplax functor from the trivial bicategory with value `a`,
-arrow map `𝟙 a`, identity 2-cell maps, unity map `𝟙 (𝟙 a)` and composition map
-`(λ_ (𝟙 a)).inv`. -/
-abbrev Bicategory.OplaxTrans.ComonadBicat.ofObj (a : B) : ComonadBicat B where
-  obj _ := a
-  map _ := 𝟙 a
-  map₂ _ := 𝟙 (𝟙 a)
-  map₂_id _ := rfl
-  map₂_comp _ _ := (Category.comp_id _).symm
-  mapId _ := 𝟙 (𝟙 a)
-  mapComp _ _ := (λ_ (𝟙 a)).inv
-  map₂_associator := by intros; simp
-  map₂_leftUnitor := by intros; simp
-  map₂_rightUnitor := by intros; simp
-
-/-- The identity comonad on `a` is Mathlib's comonad `mkOfComonad (𝟙 a)` for the comonoid
-structure of the monoidal unit `𝟙 a`. -/
-theorem Bicategory.OplaxTrans.ComonadBicat.ofObj_eq_mkOfComonad (a : B) :
-    ComonadBicat.ofObj a = ComonadBicat.mkOfComonad (𝟙 a) := rfl
-
 /-- The oplax transformation between identity comonads given by `f : a ⟶ b`, with component
 `f` and naturality component `(λ_ f).hom ≫ (ρ_ f).inv : 𝟙 a ≫ f ⟶ f ≫ 𝟙 b`. -/
 abbrev Bicategory.OplaxTrans.ComonadBicat.ofHom {a b : B} (f : a ⟶ b) :
-    ComonadBicat.ofObj a ⟶ ComonadBicat.ofObj b where
+    ComonadBicat.mkOfComonad (𝟙 a) ⟶ ComonadBicat.mkOfComonad (𝟙 b) where
   app _ := f
   naturality _ := (λ_ f).hom ≫ (ρ_ f).inv
-  naturality_naturality := by intros; simp
-  naturality_id := by intros; simp
-  naturality_comp := by intros; simp
+  naturality_naturality := by
+    intros
+    change 𝟙 (𝟙 a) ▷ f ≫ (λ_ f).hom ≫ (ρ_ f).inv = ((λ_ f).hom ≫ (ρ_ f).inv) ≫ f ◁ 𝟙 (𝟙 b)
+    simp
+  naturality_id := by
+    intros
+    change ((λ_ f).hom ≫ (ρ_ f).inv) ≫ f ◁ 𝟙 (𝟙 b) =
+      𝟙 (𝟙 a) ▷ f ≫ (λ_ f).hom ≫ (ρ_ f).inv
+    simp
+  naturality_comp := by
+    intros
+    change ((λ_ f).hom ≫ (ρ_ f).inv) ≫ f ◁ (λ_ (𝟙 b)).inv =
+      (λ_ (𝟙 a)).inv ▷ f ≫ (α_ (𝟙 a) (𝟙 a) f).hom ≫ 𝟙 a ◁ ((λ_ f).hom ≫ (ρ_ f).inv) ≫
+        (α_ (𝟙 a) f (𝟙 b)).inv ≫ ((λ_ f).hom ≫ (ρ_ f).inv) ▷ 𝟙 b ≫ (α_ f (𝟙 b) (𝟙 b)).hom
+    bicategory
 
 /-- The modification between identity-comonad transformations given by `θ : f ⟶ g`, with
 component `θ`. -/
@@ -273,36 +264,32 @@ def Bicategory.OplaxTrans.ComonadBicat.ofHom₂ {a b : B} {f g : a ⟶ b} (θ : 
     ComonadBicat.ofHom f ⟶ ComonadBicat.ofHom g where
   as :=
     { app _ := θ
-      naturality := by intros; simp }
-
-private theorem comonadBicat_id_naturality (X : ComonadBicat B)
-    {a b : LocallyDiscrete (Discrete PUnit.{1})} (f : a ⟶ b) :
-    (𝟙 X : X ⟶ X).naturality f = (ρ_ (X.map f)).hom ≫ (λ_ (X.map f)).inv := rfl
-
-private theorem comonadBicat_comp_naturality {X Y Z : ComonadBicat B} (M : X ⟶ Y) (N : Y ⟶ Z)
-    {a b : LocallyDiscrete (Discrete PUnit.{1})} (f : a ⟶ b) :
-    (M ≫ N).naturality f = (α_ _ _ _).inv ≫ M.naturality f ▷ N.app b ≫ (α_ _ _ _).hom ≫
-      M.app a ◁ N.naturality f ≫ (α_ _ _ _).inv := rfl
+      naturality := by
+        intros
+        change 𝟙 a ◁ θ ≫ (λ_ g).hom ≫ (ρ_ g).inv = ((λ_ f).hom ≫ (ρ_ f).inv) ≫ θ ▷ 𝟙 b
+        simp }
 
 variable (B) in
-/-- Identity comonads form a pseudofunctor `B ⥤ᵖ ComonadBicat B`, sending `a` to `ofObj a`, `f`
-to `ofHom f` and `θ` to `ofHom₂ θ`. Its identity and composition isomorphisms have identity
+/-- Identity comonads form a pseudofunctor `B ⥤ᵖ ComonadBicat B`, sending `a` to Mathlib's
+`ComonadBicat.mkOfComonad (𝟙 a)` for the comonad structure of the identity `𝟙 a`, `f` to
+`ofHom f` and `θ` to `ofHom₂ θ`. Its identity and composition isomorphisms have identity
 components. -/
 def Bicategory.OplaxTrans.ComonadBicat.identity : Pseudofunctor B (ComonadBicat B) where
-  obj := ComonadBicat.ofObj
+  obj a := ComonadBicat.mkOfComonad (𝟙 a)
   map := ComonadBicat.ofHom
   map₂ := ComonadBicat.ofHom₂
   map₂_id _ := rfl
   map₂_comp _ _ := rfl
   mapId a := Oplax.OplaxTrans.isoMk (fun _ => Iso.refl (𝟙 a)) (by
     intros
-    rw [comonadBicat_id_naturality]
-    simp only [Iso.refl_hom]
+    change 𝟙 a ◁ 𝟙 (𝟙 a) ≫ (ρ_ (𝟙 a)).hom ≫ (λ_ (𝟙 a)).inv =
+      ((λ_ (𝟙 a)).hom ≫ (ρ_ (𝟙 a)).inv) ≫ 𝟙 (𝟙 a) ▷ 𝟙 a
     bicategory)
-  mapComp f g := Oplax.OplaxTrans.isoMk (fun _ => Iso.refl (f ≫ g)) (by
+  mapComp {a b c} f g := Oplax.OplaxTrans.isoMk (fun _ => Iso.refl (f ≫ g)) (by
     intros
-    rw [comonadBicat_comp_naturality]
-    simp only [Iso.refl_hom]
+    change 𝟙 a ◁ 𝟙 (f ≫ g) ≫ ((α_ (𝟙 a) f g).inv ≫ ((λ_ f).hom ≫ (ρ_ f).inv) ▷ g ≫
+        (α_ f (𝟙 b) g).hom ≫ f ◁ ((λ_ g).hom ≫ (ρ_ g).inv) ≫ (α_ f g (𝟙 c)).inv) =
+      ((λ_ (f ≫ g)).hom ≫ (ρ_ (f ≫ g)).inv) ≫ 𝟙 (f ≫ g) ▷ 𝟙 c
     bicategory)
   map₂_whisker_left := by
     intro a b c f g h η

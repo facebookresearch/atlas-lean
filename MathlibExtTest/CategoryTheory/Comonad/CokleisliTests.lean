@@ -20,9 +20,11 @@ of a strong base change, and the full and faithful embedding of co-Kleisli arrow
 cofree coalgebras. For the environment comonad `Bool × -`, flipping the environment is used both
 as an opmorphism and as an invertible coalgebra comparison: it changes the value of the
 co-Kleisli arrow reading the environment, and both components of the cofree comparison are
-evaluated. Co-Kleisli semantics is checked on objects, arrows, modifications and its
-constraints, and an adjunction of identity functors with opposite shifts distinguishes the unit
-and counit of a lifted bicategorical adjunction.
+evaluated. Forgetting the environment value is a non-invertible opmorphism, and the empty
+coalgebra has an invertible counit component although the comultiplication is not invertible.
+Co-Kleisli semantics is checked on objects, arrows, modifications and its constraints, and an
+adjunction of identity functors with opposite shifts distinguishes the unit and counit of a
+lifted bicategorical adjunction.
 -/
 
 open CategoryTheory
@@ -55,16 +57,25 @@ example (M : CokleisliBaseChange G H F) (N : CokleisliBaseChange H K Q) (X : C) 
   rfl
 
 -- The identity and composite comparisons have identity components in both directions.
+example (X : Cokleisli G) : ((CokleisliBaseChange.functorIdIso G).hom.app X).of =
+    G.ε.app X.of := rfl
+
 example (X : Cokleisli G) : ((CokleisliBaseChange.functorIdIso G).inv.app X).of =
     G.ε.app X.of := rfl
 
 example (M : CokleisliBaseChange G H F) (N : CokleisliBaseChange H K Q) (X : Cokleisli G) :
     ((M.functorCompIso N).hom.app X).of = K.ε.app (Q.obj (F.obj X.of)) := rfl
 
+example (M : CokleisliBaseChange G H F) (N : CokleisliBaseChange H K Q) (X : Cokleisli G) :
+    ((M.functorCompIso N).inv.app X).of = K.ε.app (Q.obj (F.obj X.of)) := rfl
+
 -- Transport commutes with the right adjoints by pure identity arrows, and with the left
 -- adjoints by the comparison.
 example (M : CokleisliBaseChange G H F) (X : C) :
     (M.toCokleisliIso.hom.app X).of = H.ε.app (F.obj X) := rfl
+
+example (M : CokleisliBaseChange G H F) (X : C) :
+    (M.toCokleisliIso.inv.app X).of = H.ε.app (F.obj X) := rfl
 
 example (M : CokleisliBaseChange G H F) (X : Cokleisli G) :
     M.fromCokleisliHom.app X = M.comparison.app X.of := rfl
@@ -144,6 +155,10 @@ example {M : StrongCoEMBaseChange G H F₁} {N : StrongCoEMBaseChange G H F₂}
       (cokleisliToCofreeCoalgebra G).whiskerLeft α.lift ≫ N.cokleisliToCofreeCoalgebraIso.hom :=
   StrongCoEMBaseChange.cokleisliToCofreeCoalgebraIso_naturality α
 
+-- A coalgebra whose counit component is invertible has the inverse as its coaction.
+example (A : G.Coalgebra) [IsIso (G.ε.app A.A)] : A.a = inv (G.ε.app A.A) :=
+  Coalgebra.coaction_eq_inv_counit G A
+
 -- For a comonad with invertible comultiplication, coalgebras are cofree.
 example [IsIso G.δ] (A : G.Coalgebra) : A.a = inv (G.ε.app A.A) :=
   Coalgebra.coaction_eq_inv_counit G A
@@ -213,6 +228,30 @@ example : (flipOp.functor.map readEnv).of (false, (3 : ℕ)) = true := rfl
 -- Two flips compose to the original environment.
 example : ((flipOp.comp flipOp).functor.map readEnv).of (true, (3 : ℕ)) = true := rfl
 
+-- Forgetting the environment value, `(e, x) ↦ (true, x)`, is a non-invertible opmorphism.
+private def forceTrueOp : CokleisliBaseChange env env (𝟭 Type) where
+  comparison := { app X := ↾fun p => (true, p.2)
+                  naturality _ _ f := by ext p; rfl }
+  counit_app X := by ext p; rfl
+  comultiplication_app X := by ext p; rfl
+
+example : ¬ Function.Injective (forceTrueOp.comparison.app PUnit) := by
+  intro h
+  have h' := congrArg Prod.fst (h (a₁ := (false, PUnit.unit)) (a₂ := (true, PUnit.unit)) rfl)
+  cases h'
+
+-- Along it, the arrow reading the environment always reads `true`.
+example : (forceTrueOp.functor.map readEnv).of (false, (3 : ℕ)) = true := rfl
+
+-- The pure identity components of the comparison isomorphisms on the environment comonad.
+example : ((CokleisliBaseChange.functorIdIso env).hom.app (Cokleisli.mk env ℕ)).of
+    (true, (3 : ℕ)) = (3 : ℕ) := rfl
+
+example : ((flipOp.functorCompIso flipOp).inv.app (Cokleisli.mk env ℕ)).of
+    (true, (3 : ℕ)) = (3 : ℕ) := rfl
+
+example : (flipOp.toCokleisliIso.inv.app ℕ).of (true, (3 : ℕ)) = (3 : ℕ) := rfl
+
 -- The cofree coalgebra map of the arrow pairs the environment with the value read.
 example : ((cokleisliToCofreeCoalgebra env).map readEnv).f (true, (3 : ℕ)) = (true, true) := rfl
 
@@ -255,6 +294,30 @@ example : (strongFlip.cokleisliToCofreeCoalgebraIso.inv.app (Cokleisli.mk env �
     (false, (3 : ℕ)) = (true, (3 : ℕ)) :=
   congrArg (fun φ => φ.f (true, (3 : ℕ)))
     (strongFlip.cokleisliToCofreeCoalgebraIso.hom_inv_id_app (Cokleisli.mk env ℕ))
+
+-- The empty type carries a coalgebra of the environment comonad whose counit component is
+-- invertible, although the comultiplication of this comonad is not.
+private def emptyCoalgebra : env.Coalgebra where
+  A := PEmpty
+  a := ↾fun x => x.elim
+  counit := by ext x; exact x.elim
+  coassoc := by ext x; exact x.elim
+
+private instance : IsIso (env.ε.app emptyCoalgebra.A) :=
+  ⟨⟨↾fun x => x.elim, by ext p; exact p.2.elim, by ext x; exact x.elim⟩⟩
+
+example : emptyCoalgebra.a = inv (env.ε.app emptyCoalgebra.A) :=
+  Coalgebra.coaction_eq_inv_counit env emptyCoalgebra
+
+example : ¬ IsIso env.δ := by
+  intro h
+  have h' : IsIso (env.δ.app PUnit) := inferInstance
+  have hs := ((isIso_iff_bijective (env.δ.app PUnit)).mp h').2 (true, false, PUnit.unit)
+  obtain ⟨⟨e, x⟩, hx⟩ := hs
+  have he₁ : e = true := congrArg Prod.fst hx
+  have he₂ : e = false := congrArg (fun p => p.2.1) hx
+  have : true = false := he₁.symm.trans he₂
+  cases this
 
 end CokleisliTests.Environment
 

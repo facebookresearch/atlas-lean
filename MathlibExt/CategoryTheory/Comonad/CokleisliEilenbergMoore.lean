@@ -106,9 +106,9 @@ instance Coalgebra.counit_isIso [IsIso G.δ] (A : G.Coalgebra) : IsIso (G.ε.app
   rw [← G.isSplitEpi_iff_isIso_counit A.A]
   exact IsSplitEpi.mk' ⟨A.a, A.counit⟩
 
-/-- For a comonad with invertible comultiplication, the coaction of a coalgebra is the inverse
-of the counit on its carrier. -/
-theorem Coalgebra.coaction_eq_inv_counit [IsIso G.δ] (A : G.Coalgebra) :
+/-- The coaction of a coalgebra `A` whose counit component `G.ε.app A.A` is invertible is the
+inverse of that component. -/
+theorem Coalgebra.coaction_eq_inv_counit (A : G.Coalgebra) [IsIso (G.ε.app A.A)] :
     A.a = inv (G.ε.app A.A) :=
   (IsIso.eq_inv_of_inv_hom_id A.counit)
 

@@ -8,13 +8,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.CategoryTheory.Monad.CoherentSliceIndexedDoctrine
+import MathlibExt.CategoryTheory.Comma.Over.PullbackPseudofunctor
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Pullback of slices and indexed families of monads and comonads on slices
 
 Tests check that the pullback pseudofunctor acts by `Over.pullback` with Mathlib's identity and
-composition isomorphisms, exercise its coherence equations, evaluate the forgetful and
+composition isomorphisms, exercise its coherence equations under pullbacks along the given arrows
+only, evaluate the forgetful and
 identity-monad pseudofunctors, and inhabit indexed families of monads and comonads on the slices
 of an arbitrary category with pullbacks. For these witnesses, substitution is the literal
 pullback functor, the families' identity and composition constraints have the carrier components
@@ -29,6 +31,37 @@ noncomputable section
 universe w v u
 
 namespace CoherentSliceIndexedDoctrineTests.Pullback
+
+section Along
+
+variable {C : Type u} [Category.{v} C]
+
+-- Pullbacks along identities exist in every category.
+attribute [local instance] hasPullback_of_right_iso
+
+-- The unit equations need only pullbacks along the given arrow.
+example {X Y : C} (c : X ⟶ Y) [HasPullbacksAlong c] (E : Over Y) :
+    (Over.pullbackComp c (𝟙 Y)).hom.app E ≫ (Over.pullback c).map (Over.pullbackId.hom.app E) =
+      eqToHom (by simp) := by
+  have h := congrArg (fun τ => τ.app E) (Over.pullbackComp_comp_id c)
+  simpa using h
+
+example {X Y : C} (c : X ⟶ Y) [HasPullbacksAlong c] (E : Over Y) :
+    (Over.pullbackComp (𝟙 X) c).hom.app E ≫ Over.pullbackId.hom.app ((Over.pullback c).obj E) =
+      eqToHom (by simp) := by
+  have h := congrArg (fun τ => τ.app E) (Over.pullbackComp_id_comp c)
+  simpa using h
+
+-- Associativity of the compositors, which also needs only pullbacks along the given arrows.
+example {W X Y Z : C} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z)
+    [HasPullbacksAlong a] [HasPullbacksAlong b] [HasPullbacksAlong c] (E : Over Z) :
+    (Over.pullbackComp a (b ≫ c)).hom.app E ≫
+        (Over.pullback a).map ((Over.pullbackComp b c).hom.app E) =
+      (Over.pullbackAssociator a b c).hom.app E ≫ (Over.pullbackComp (a ≫ b) c).hom.app E ≫
+        (Over.pullbackComp a b).hom.app ((Over.pullback c).obj E) :=
+  Over.pullbackComp_associativity a b c E
+
+end Along
 
 variable {C : Type u} [Category.{v} C] [HasPullbacks C]
 
@@ -45,27 +78,14 @@ example {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 example (X : C) : ((Over.pullbackPseudofunctor C).obj ⟨op X⟩ : Type _) = Over X := rfl
 
--- The three coherence equations of the compositors.
+-- The associativity constraint of the pseudofunctor, at a slice object.
 example {W X Y Z : C} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) (E : Over Z) :
-    (Over.pullbackComp a (b ≫ c)).hom.app E ≫
-        (Over.pullback a).map ((Over.pullbackComp b c).hom.app E) ≫
-          (Over.pullbackComp a b).inv.app ((Over.pullback c).obj E) ≫
-            (Over.pullbackComp (a ≫ b) c).inv.app E =
-      eqToHom (by simp) := by
-  have h := congrArg (fun τ => τ.app E) (Over.pullbackComp_assoc a b c)
-  simpa using h
-
-example {X Y : C} (c : X ⟶ Y) (E : Over Y) :
-    (Over.pullbackComp c (𝟙 Y)).hom.app E ≫ (Over.pullback c).map (Over.pullbackId.hom.app E) =
-      eqToHom (by simp) := by
-  have h := congrArg (fun τ => τ.app E) (Over.pullbackComp_comp_id c)
-  simpa using h
-
-example {X Y : C} (c : X ⟶ Y) (E : Over Y) :
-    (Over.pullbackComp (𝟙 X) c).hom.app E ≫ Over.pullbackId.hom.app ((Over.pullback c).obj E) =
-      eqToHom (by simp) := by
-  have h := congrArg (fun τ => τ.app E) (Over.pullbackComp_id_comp c)
-  simpa using h
+    ((Over.pullbackPseudofunctor C).mapComp ⟨(b ≫ c).op⟩ ⟨a.op⟩).hom.toNatTrans.app E ≫
+        (Over.pullback a).map
+          (((Over.pullbackPseudofunctor C).mapComp ⟨c.op⟩ ⟨b.op⟩).hom.toNatTrans.app E) =
+      (Over.pullbackAssociator a b c).hom.app E ≫ (Over.pullbackComp (a ≫ b) c).hom.app E ≫
+        (Over.pullbackComp a b).hom.app ((Over.pullback c).obj E) :=
+  Over.pullbackComp_associativity a b c E
 
 end CoherentSliceIndexedDoctrineTests.Pullback
 
@@ -131,8 +151,7 @@ example {a b : B} (f : a ⟶ b) :
 
 -- The identity comonad is Mathlib's comonad on the monoidal unit, and evaluates to
 -- `Comonad.id X` in `Cat`.
-example (a : B) : ComonadBicat.ofObj a = ComonadBicat.mkOfComonad (𝟙 a) :=
-  ComonadBicat.ofObj_eq_mkOfComonad a
+example (a : B) : (ComonadBicat.identity B).obj a = ComonadBicat.mkOfComonad (𝟙 a) := rfl
 
 example (X : Cat.{v, u}) : ((ComonadBicat.identity Cat).obj X).comonad = Comonad.id X := rfl
 
