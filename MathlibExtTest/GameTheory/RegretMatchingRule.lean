@@ -52,4 +52,26 @@ example (play : Fin 4 → Fin 2 → Fin 2) :
 example : {ψ | IsCorrelatedEq (S := fun _ : Fin 2 => Fin 3) flatCost ψ 0}.Nonempty :=
   nonempty_correlatedEq flatCost
 
+/-- Two actions, one round: the row player played `0` against `1` and switching to `1` would have
+saved `2 = 2M` (with `M = 1`). -/
+def matchCost (i : Fin 2) (s : Fin 2 → Fin 2) : ℝ :=
+  if i = 0 then (if s 0 = s 1 then -1 else 1) else 0
+
+def oneRound : Fin 1 → Fin 2 → Fin 2 := fun _ => ![0, 1]
+
+/-- Above the footnote-5 bound `μ > 2 M (|Sᵢ| - 1) = 2`, at `μ = 3`, the self-loop is `1 / 3`. -/
+example : regretMatching (S := fun _ : Fin 2 => Fin 2) matchCost 3 oneRound 0 0 = 1 / 3 := by
+  simp [regretMatching, condRegret, switchGain, matchCost, oneRound, Function.update]
+  norm_num
+
+/-- At the boundary `μ = 2` the self-loop vanishes: the strict bound is needed. -/
+example : regretMatching (S := fun _ : Fin 2 => Fin 2) matchCost 2 oneRound 0 0 = 0 := by
+  simp [regretMatching, condRegret, switchGain, matchCost, oneRound, Function.update]
+
+/-- The general strict-inertia lemma applies at `μ = 3`. -/
+example : 0 < regretMatching (S := fun _ : Fin 2 => Fin 2) matchCost 3 oneRound 0 0 :=
+  regretMatching_last_pos (S := fun _ : Fin 2 => Fin 2) (cost := matchCost) (M := 1) (μ := 3)
+    (fun i s => by unfold matchCost; split_ifs <;> norm_num) (i := 0)
+    (by simp only [Fintype.card_fin]; norm_num) oneRound
+
 end MathlibExtTest.RegretMatchingRule
