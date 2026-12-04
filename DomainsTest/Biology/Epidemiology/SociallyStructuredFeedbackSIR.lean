@@ -281,6 +281,25 @@ example : ∀ (b : Unit) (t : ℝ), 0 ≤ t → 0 ≤ (18 : ℝ) - feedbackContr
     (integrable_dirac (by simp)) (a := ()) (by norm_num)
     (fun _ _ _ => by simp only [deriv_sq]; norm_num)).2.1
 
+/-- `ψ(x) = x² / 2` has derivative `x`. -/
+theorem deriv_half_sq (x : ℝ) : deriv (fun x : ℝ => x ^ 2 / 2) x = x := by
+  simp; ring
+
+/-- On two features with `κ = 1`, `ψ(x) = x² / 2`, `γ = 0` and `β = ((10, 10), (5, 5))`, the
+constant state `s = (2, 1)`, `i = (1, 2)` solves the feedback-controlled model: `I = 3`, and
+`∑_{a_*} (β(a, a_*) - 3 s(a) i(a_*)) i(a_*)` is `30 - 30 = 0` and `15 - 15 = 0`. -/
+theorem isFeedbackSolution_twoFeatures :
+    IsFeedbackSolution μ₂ ![![10, 10], ![5, 5]] (fun _ => 0) (fun _ _ _ => 1)
+      (fun x => x ^ 2 / 2) (fun a _ => ![2, 1] a) (fun a _ => ![1, 2] a) (fun _ _ => 0) := by
+  refine ⟨fun a t _ => ?_, fun a t _ => ?_, fun a t _ => ?_⟩
+  · refine (hasDerivAt_const t (![2, 1] a)).congr_deriv ?_
+    simp only [feedbackControl, totalInfected, integral_two, deriv_half_sq]
+    fin_cases a <;> norm_num
+  · refine (hasDerivAt_const t (![1, 2] a)).congr_deriv ?_
+    simp only [feedbackControl, totalInfected, integral_two, deriv_half_sq]
+    fin_cases a <;> norm_num
+  · simpa using hasDerivAt_const t (0 : ℝ)
+
 /-! ### Homogeneous mixing -/
 
 /-- Without susceptibles, `I(t) = 5 e^{-2 t}` solves the homogeneous-mixing model with `γ = 2`,
