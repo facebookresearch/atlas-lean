@@ -16,7 +16,6 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Order.Compact
 
@@ -47,7 +46,10 @@ stage payoffs `R = b - c`, `S = -c`, `T = b`, `P = 0` averaged over `v`.
   against itself; every stationary distribution of `M_A(p, q)` is one of `M_A(p̃, q)` for a
   reactive `p̃`; a deterministic reactive strategy does at least as well as any reactive one; a
   best response to `q` is found among ALLD, ALLC, TFT and ATFT, and `q` is a Nash equilibrium if
-  and only if no one of these four earns more against it.
+  and only if no one of these four earns more against it, comparing the payoffs of every
+  stationary distribution. Its parts are `existsUnique_isStationary_of_mem_Ioo`,
+  `exists_reactive_isStationary`, `exists_deterministic_reactive_ge`,
+  `exists_deterministic_reactive_best_response` and `forall_payoff_le_iff`.
 
 ## References
 
@@ -862,8 +864,9 @@ Source: P. S. Park, M. A. Nowak and C. Hilbe, "Cooperation in alternating intera
 memory constraints", Nature Communications 13 (2022), 737: Methods, Eqs. 8–9 and "Calculation of
 payoffs" (item 1), Supplementary Note 1 (item 2), Supplementary Note 2, Proposition 1 (item 3),
 Lemma 1 and Proposition 3 (item 4) and Theorem 1 (items 5 and 6), stated there for payoffs that
-are well defined. The case of several stationary distributions in items 4–6, the second half of
-item 3 and the existence of a best response in item 5 are derived here. -/
+are well defined, and for error rates `0 < ε < 1/2`. The case of several stationary distributions
+in items 4–6, the second half of item 3, the error rates `1/2 ≤ ε < 1` in item 1 and the
+existence of a best response in item 5 are derived here. -/
 theorem alternatingMatrix_reactive_reduction {b c : ℝ} (hc : 0 < c) (hcb : c < b) :
     (∀ p q : Fin 4 → ℝ, (∀ i, p i ∈ Ioo (0 : ℝ) 1) → (∀ i, q i ∈ Ioo (0 : ℝ) 1) →
         ∃! v, IsStationary (alternatingMatrix p q) v) ∧
