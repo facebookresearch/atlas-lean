@@ -47,9 +47,9 @@ source's positions congruent to $1$ modulo $6$ are the multiples of $6$ here.
   `eq_encode_of_covered`, `exists_superstring_of_isSolution`: Lemmas 3–7;
 * `exists_isSolution_encode_iff`: the binary SCS instance $(\{S'_k\}, l')$ and the CSM instance
   $(\{T(S'_k)\}, l_0 = l_1 = 3 l')$ have the same answer;
-* `csmDec_fromSCS_iff`, `csmDec_fromSCSBits_iff`: `csmDec 2` accepts the image under `fromSCS`
-  of an encoded SCS instance exactly when it is a well-formed binary SCS yes-instance, and the
-  image under `fromSCSBits` of a bitstring exactly when the bitstring encodes one;
+* `csmDec_fromSCS_iff`, `csmDec_fromSCSBits_iff`: `csmDec 2` accepts the encoding of the image
+  under `fromSCS` of an SCS instance exactly when it is a well-formed binary SCS yes-instance, and
+  the image under `fromSCSBits` of a bitstring exactly when the bitstring encodes one;
 * `fromSCS_size`: the strings of `fromSCS (k, R, K)` have total length at most $6N$, and it has at
   most two unary multiplicities, each of length at most $3N$, for the total length $N$ of the
   strings of $R$.
@@ -214,13 +214,13 @@ theorem count_encode (s : List ℕ) :
     cases c <;> exact ⟨by simp [block]; omega, by simp [block]; omega⟩
 
 /-- **Lemma 2: encodings preserve substrings.** If a string $s$ is a substring of a string
-$t$, then $T(s)$ is a substring of $T(t)$.
+$t$, then $T(s)$ is a substring of $T(t)$. This is Mathlib's `List.IsInfix.flatMap` for the map
+`block`.
 
 Source: E. Kapun and F. Tsarev, "De Bruijn superwalk with multiplicities problem is NP-hard",
 BMC Bioinformatics 14 (Suppl 5) (2013), S7, Lemma 2. -/
-theorem encode_infix_encode {s t : List ℕ} (h : s <:+: t) : encode s <:+: encode t := by
-  obtain ⟨a, b, rfl⟩ := h
-  exact ⟨encode a, encode b, by rw [encode_append, encode_append]⟩
+theorem encode_infix_encode {s t : List ℕ} (h : s <:+: t) : encode s <:+: encode t :=
+  h.flatMap block
 
 /-- **The blocks do not overlap.** No nonempty proper suffix of a block equals the prefix of the
 same length of a block: for symbols $a$ and $b$ and $0 < r < 6$, the last $6 - r$ symbols of the

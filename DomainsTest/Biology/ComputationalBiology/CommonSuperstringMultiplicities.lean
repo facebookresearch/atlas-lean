@@ -16,8 +16,11 @@ import Mathlib.Tactic.IntervalCases
 
 Concrete checks of the solutions, the encoded instances, the decision problem, the blocks and the
 encoding, and the map from binary Shortest Common Superstring of
-`Domains.Biology.ComputationalBiology.CommonSuperstringMultiplicities`. The decision problem is
-evaluated by unfolding it, and the solutions and the map by `decide`.
+`Domains.Biology.ComputationalBiology.CommonSuperstringMultiplicities`, and of Lemmas 4 and 5 on
+concrete strings. Solutions, blocks, encodings, multiplicities, well-formedness and the map on
+instances are evaluated by `decide` or `rfl`, infeasibility is proved from the clauses of
+`IsSolution`, and the decision problem and the map on bitstrings are evaluated by unfolding them,
+or, on images of the map, through `csmDec_fromSCS_iff`.
 -/
 
 @[expose] public section
@@ -137,6 +140,9 @@ theorem not_feasible_zeroZero : ¬ Instance.Feasible 2 ([[0, 0]], [[true], [true
   have h2 := hc 0 (by omega)
   simp [Instance.mult] at h1 h2
   omega
+
+-- no strings and `l₀ = l₁ = 0`: the empty string is a solution
+example : Instance.Feasible 2 ([], [[], []]) := ⟨[], by decide⟩
 
 -- the second string `00` needs two zeros, but `l₀ = 1`
 example : ¬ Instance.Feasible 2 ([[0], [0, 0]], [[true], [true]]) := by
