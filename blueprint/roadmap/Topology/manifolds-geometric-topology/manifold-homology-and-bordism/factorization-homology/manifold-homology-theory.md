@@ -8,8 +8,8 @@ manifolds, sequential-union continuity is an additional axiom.
 ## Depends on
 
 - [Collar-gluing of framed manifolds](collar-gluing.md)
-- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
-- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
+- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
+- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
 
 ## Sources
 

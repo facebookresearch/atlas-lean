@@ -14,7 +14,7 @@ adjunction then restricts to symmetric monoidal functors.
 ## Depends on
 
 - [Factorization homology](factorization-homology.md)
-- [Presentably symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
+- [Presentably symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
 
 ## Sources
 
