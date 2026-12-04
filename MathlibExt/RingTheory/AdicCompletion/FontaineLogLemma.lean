@@ -198,6 +198,20 @@ theorem eq_zero_of_forall_mem_pow_mul {β : P} (hβI : β ∈ I) (ξ : A) {pinv 
     rw [← map_natCast (Ideal.Quotient.mk (I ^ m)), ← map_mul, hpinv, map_one]
   exact hu.mul_right_eq_zero.mp h0
 
+/-- Let `A` be a commutative ring, `P` a commutative `A`-algebra, `I` an ideal of `P`, and
+`β ∈ I`. For a series `f = Σ aₙ Xⁿ` over `A` and `i : ℕ`, its value at `β` in the `I`-adic
+completion of `P` is the value of its truncation below degree `i` plus `β ^ i` times the value of
+`Σ_k a_{k+i} Xᵏ`. -/
+private theorem evalPowerSeries_map_eq_trunc_add_pow_mul {β : P} (hβI : β ∈ I) (f : A⟦X⟧)
+    (i : ℕ) :
+    evalPowerSeries I hβI (PowerSeries.map (algebraMap A P) f) =
+      algebraMap P (AdicCompletion I P) ((trunc i (PowerSeries.map (algebraMap A P) f)).eval β) +
+        algebraMap P (AdicCompletion I P) β ^ i * evalPowerSeries I hβI
+          (PowerSeries.map (algebraMap A P) (PowerSeries.mk fun k => coeff (k + i) f)) := by
+  conv_lhs => rw [eq_X_pow_mul_shift_add_trunc i f]
+  rw [map_add, map_mul, map_pow, PowerSeries.map_X, ← Polynomial.polynomial_map_coe, ← trunc_map,
+    map_add, map_mul, map_pow, evalPowerSeries_X', evalPowerSeries_coe', add_comm]
+
 /-- **`A⟦β⟧ ∩ Fil^i = β^i A⟦β⟧`**: an element of `A⟦β⟧` whose image in `P ⧸ I ^ i` vanishes is
 `β ^ i` times an element of `A⟦β⟧`. -/
 private theorem exists_eq_pow_mul_of_evalₐ_eq_zero {β : P} (hβI : β ∈ I) (ξ : A) {pinv : P}
@@ -208,21 +222,7 @@ private theorem exists_eq_pow_mul_of_evalₐ_eq_zero {β : P} (hβI : β ∈ I) 
     ∃ g : A⟦X⟧, evalPowerSeries I hβI (PowerSeries.map (algebraMap A P) f) =
       algebraMap P (AdicCompletion I P) β ^ i *
         evalPowerSeries I hβI (PowerSeries.map (algebraMap A P) g) := by
-  have hdec : PowerSeries.map (algebraMap A P) f =
-      ((trunc i (PowerSeries.map (algebraMap A P) f) : Polynomial P) : P⟦X⟧) +
-        X ^ i * PowerSeries.map (algebraMap A P) (PowerSeries.mk fun k => coeff (k + i) f) := by
-    ext n
-    rw [map_add, Polynomial.coeff_coe, coeff_trunc, coeff_X_pow_mul']
-    by_cases hn : n < i
-    · rw [ite_eq_left hn, ite_eq_right (by omega), add_zero]
-    · rw [ite_eq_right hn, ite_eq_left (by omega), zero_add, PowerSeries.coeff_map,
-        PowerSeries.coeff_map, PowerSeries.coeff_mk, Nat.sub_add_cancel (by omega)]
-  have hsplit : evalPowerSeries I hβI (PowerSeries.map (algebraMap A P) f) =
-      algebraMap P (AdicCompletion I P) ((trunc i (PowerSeries.map (algebraMap A P) f)).eval β) +
-        algebraMap P (AdicCompletion I P) β ^ i * evalPowerSeries I hβI
-          (PowerSeries.map (algebraMap A P) (PowerSeries.mk fun k => coeff (k + i) f)) := by
-    conv_lhs => rw [hdec]
-    rw [map_add, map_mul, map_pow, evalPowerSeries_X', evalPowerSeries_coe']
+  have hsplit := evalPowerSeries_map_eq_trunc_add_pow_mul A I hβI f i
   have hβi : (Ideal.Quotient.mk (I ^ i) β) ^ i = 0 := by
     rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
     exact Ideal.pow_mem_pow hβI i
@@ -275,26 +275,16 @@ private theorem exists_eq_natCast_mul_add_pow_mul {β : P} (hβI : β ∈ I) (ξ
         (p : AdicCompletion I P) * s + algebraMap P (AdicCompletion I P) β ^ i *
           evalPowerSeries I hβI (PowerSeries.map (algebraMap A P)
             (PowerSeries.mk fun k => coeff (k + i) f)) := by
-  have hgJ : ∀ n, coeff n (PowerSeries.mk fun n => if n < i then coeff n f else 0) ∈
-      Ideal.span {(p : A), ξ} := by
+  have hgJ : ∀ n, coeff n (trunc i f : A⟦X⟧) ∈ Ideal.span {(p : A), ξ} := by
     intro n
-    rw [PowerSeries.coeff_mk]
+    rw [Polynomial.coeff_coe, coeff_trunc]
     split_ifs with hn
     · exact hi n hn
     · exact Ideal.zero_mem _
   obtain ⟨s, hs, hgs⟩ := exists_eq_natCast_mul_of_coeff_mem A I p hβI ξ hpβ _ hgJ
   refine ⟨s, hs, ?_⟩
-  have hdec : f = (PowerSeries.mk fun n => if n < i then coeff n f else 0) +
-      X ^ i * PowerSeries.mk fun k => coeff (k + i) f := by
-    ext n
-    rw [map_add, coeff_X_pow_mul']
-    simp only [PowerSeries.coeff_mk]
-    by_cases hn : n < i
-    · rw [ite_eq_left hn, ite_eq_right (by omega), add_zero]
-    · rw [ite_eq_right hn, ite_eq_left (by omega), zero_add, Nat.sub_add_cancel (by omega)]
-  conv_lhs => rw [hdec]
-  rw [map_add, map_add, hgs, map_mul, map_mul, map_pow, map_pow, PowerSeries.map_X,
-    evalPowerSeries_X']
+  rw [evalPowerSeries_map_eq_trunc_add_pow_mul A I hβI f i, trunc_map,
+    ← evalPowerSeries_coe' I hβI, Polynomial.polynomial_map_coe, hgs]
 
 /-- **Fontaine's splitting of `log(1 - X)`**: for `j ≥ 1`, `p^{j-1} log(1 - X)` is the sum of a
 series with coefficients in `A`, of `-X^{p^j}/p` and of a multiple of `X^{2p^j}`. -/
@@ -471,16 +461,10 @@ theorem mul_evalPowerSeries_logOneSubSeries_notMem [Fact p.Prime] {β : P} (hβI
   obtain ⟨c0, hc0def⟩ : ∃ c0 : AdicCompletion I P,
       c0 = algebraMap P (AdicCompletion I P) (algebraMap A P (coeff i f)) := ⟨_, rfl⟩
   have hHdec : H = c0 + b * h' := by
-    have hd : (PowerSeries.mk fun k => coeff (k + i) f) =
-        C (coeff i f) + X * PowerSeries.mk fun k => coeff (k + 1 + i) f := by
-      ext n
-      rcases n with _ | n
-      · rw [PowerSeries.coeff_mk, map_add, coeff_C, ite_eq_left rfl, coeff_zero_X_mul, add_zero,
-          zero_add]
-      · rw [PowerSeries.coeff_mk, map_add, coeff_C, ite_eq_right (Nat.succ_ne_zero n), zero_add,
-          coeff_succ_X_mul, PowerSeries.coeff_mk]
-    rw [hHdef, hd, map_add, map_add, PowerSeries.map_C, evalPowerSeries_C' I hβI, map_mul,
-      map_mul, PowerSeries.map_X, evalPowerSeries_X' I hβI, hc0def, hbdef, hh'def]
+    rw [hHdef, evalPowerSeries_map_eq_trunc_add_pow_mul A I hβI _ 1, trunc_one_left,
+      Polynomial.eval_C, PowerSeries.coeff_map, PowerSeries.coeff_mk, zero_add, pow_one, hc0def,
+      hbdef, hh'def]
+    simp only [PowerSeries.coeff_mk]
   rw [← hHdef] at hsdec
   -- Step 3: the splitting of `log(1 - β)` at `N = p^j`.
   obtain ⟨j, hjdef⟩ : ∃ j, j = i + r + 1 := ⟨_, rfl⟩
