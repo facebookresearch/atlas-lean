@@ -32,11 +32,16 @@ example : OverlapsBy [1, 2, 3] [2, 3, 4] 2 := by decide
 example : ¬ OverlapsBy [1, 2, 3] [2, 3, 4] 1 := by decide
 example : ¬ OverlapsBy [1, 2] [3, 4] 3 := by decide
 example : ¬ OverlapsBy [1, 2] [2, 3] 0 := by decide
+example : ¬ OverlapsBy [1, 2] [1, 2] 3 := by decide
 
 theorem ov_ex1 : ov [1, 2, 3] [2, 3, 4] = 2 :=
   (ov_eq_iff (by norm_num)).mpr ⟨by decide, fun j hj => by interval_cases j <;> decide⟩
 
 theorem ov_ex2 : ov [1, 2, 1] [1, 2, 5] = 1 :=
+  (ov_eq_iff (by norm_num)).mpr ⟨by decide, fun j hj => by interval_cases j; decide⟩
+
+/-- The shortest overlap of a string with itself, not the full one. -/
+theorem ov_self_ex : ov [1, 2, 1] [1, 2, 1] = 1 :=
   (ov_eq_iff (by norm_num)).mpr ⟨by decide, fun j hj => by interval_cases j; decide⟩
 
 theorem ov_ex3 : ov [1, 2] [3, 4] = 0 := by
@@ -88,6 +93,29 @@ theorem readability_arc01 : readability arc01 = 2 := by
   have := (overlapsBy_ov h1.1).le_left
   rw [h.1] at this
   omega
+
+/-- Labels of different lengths. -/
+def lab3 : Fin 2 → List ℕ := fun i => if i = 0 then [0, 1] else [1, 2, 3]
+
+/-- The length clause fails although the adjacency clause would hold. -/
+theorem not_isOverlapLabeling_lab3 : ¬ IsOverlapLabeling arc01 lab3 2 :=
+  fun h => absurd (h.1 1) (by decide)
+
+/-- The digraph on `Fin 2` with no arcs. -/
+def noArc : Digraph (Fin 2) := ⟨fun _ _ => False⟩
+
+/-- Injectivity forces length `1` on the arc-free digraph with two vertices. -/
+theorem readability_noArc : readability noArc = 1 := by
+  have hl : IsOverlapLabeling noArc (fun i : Fin 2 => [(i : ℕ)]) 1 :=
+    ⟨fun _ => rfl, fun u v => ⟨False.elim, fun h => absurd h.2 (by have := h.1; omega)⟩⟩
+  apply le_antisymm (readability_le (by decide) hl)
+  change 1 ≤ readability noArc
+  obtain ⟨β, ℓ, hinj, h⟩ := readability_spec noArc
+  by_contra h0
+  have e : readability noArc = 0 := by omega
+  rw [e] at h
+  exact absurd (hinj ((List.length_eq_zero_iff.mp (h.1 0)).trans
+    (List.length_eq_zero_iff.mp (h.1 1)).symm)) (by decide)
 
 /-! ### Bipartite labelings and readability -/
 
@@ -171,6 +199,8 @@ example : IsTwinLeft k22 0 1 := fun _ => Iff.rfl
 example : ¬ IsTwinLeft p4 0 1 := fun h => absurd ((h 0).mp (by decide)) (by decide)
 example : IsTwinRight k22 0 1 := fun _ => Iff.rfl
 example : ¬ IsTwinRight p4 0 1 := fun h => absurd ((h 1).mpr (by decide)) (by decide)
+example : ¬ IsTwinLeft p4 1 0 := fun h => absurd ((h 0).mpr (by decide)) (by decide)
+example : ¬ IsTwinRight p4 1 0 := fun h => absurd ((h 1).mp (by decide)) (by decide)
 
 theorem isHUBDecomposition_wGood : IsHUBDecomposition p4 wGood 2 := by
   refine ⟨isDecomposition_wGood, fun i hi hi2 => ?_, fun i hi hi2 j hj hji => ?_⟩
@@ -195,6 +225,30 @@ theorem not_isHUBDecomposition_one : ¬ IsHUBDecomposition p4 (fun _ _ => 1) 1 :
   rintro ⟨-, hb, -⟩
   have := isBicliqueUnion_iff.mp (hb 1 le_rfl le_rfl)
   exact absurd (this 1 0 1 0 (by decide) (by decide) (by decide)) (by decide)
+
+/-- The perfect matching `u₀ v₀`, `u₁ v₁`. -/
+def diag : Fin 2 → Fin 2 → Prop := fun u v => u = v
+
+instance : DecidableRel diag := fun u v => by unfold diag; infer_instance
+
+/-- In the empty top layer every pair is a pair of isolated twins; the twin condition asks only
+about twins that have a neighbour there, so the constant weight `1` with size `2` is accepted. -/
+theorem isHUBDecomposition_diag : IsHUBDecomposition diag (fun _ _ => 1) 2 := by
+  refine ⟨fun u v h => ⟨le_rfl, by norm_num⟩, fun i hi hi2 => ?_, fun i hi hi2 j hj hji => ?_⟩
+  · rw [isBicliqueUnion_iff]
+    intro u u' v v' h1 h2 h3
+    exact ⟨by have := h1.1; have := h2.1; have := h3.1; simp_all [diag], h1.2⟩
+  · refine ⟨fun u u' _ ⟨v, hv⟩ _ => ?_, fun v v' _ ⟨u, hu⟩ _ => ?_⟩
+    · have h2 : 1 = i := hv.2
+      omega
+    · have h2 : 1 = i := hu.2
+      omega
+
+/-- The constant weight `2` puts the whole path in one layer, which is no union of bicliques. -/
+theorem not_isHUBDecomposition_two : ¬ IsHUBDecomposition p4 (fun _ _ => 2) 2 := by
+  rintro ⟨-, hb, -⟩
+  have := isBicliqueUnion_iff.mp (hb 2 (by norm_num) le_rfl)
+  exact absurd (this 1 0 1 0 ⟨by decide, rfl⟩ ⟨by decide, rfl⟩ ⟨by decide, rfl⟩).1 (by decide)
 
 theorem hub_p4 : hub p4 = 2 := by
   apply le_antisymm (hub_le isHUBDecomposition_wGood)

@@ -50,10 +50,15 @@ def w121 : Fin 2 → Fin 2 → ℕ := fun u v => if u = 0 ∧ v = 1 then 2 else 
 /-- Weights `3` on the middle edge `u₀ v₁` and `1` elsewhere. -/
 def w131 : Fin 2 → Fin 2 → ℕ := fun u v => if u = 0 ∧ v = 1 then 3 else 1
 
+/-- Weight `1` on the middle edge `u₀ v₁` and `2` on the two end edges. -/
+def w212 : Fin 2 → Fin 2 → ℕ := fun u v => if u = 0 ∧ v = 1 then 1 else 2
+
 /-! ### The `P₄` rules -/
 
 example : SatisfiesP4Rule p4 w211 := by unfold SatisfiesP4Rule; decide
 example : SatisfiesP4Rule p4 w121 := by unfold SatisfiesP4Rule; decide
+example : SatisfiesP4Rule p4 w212 := by unfold SatisfiesP4Rule; decide
+example : SatisfiesStrictP4Rule p4 w212 := by unfold SatisfiesStrictP4Rule; decide
 example : ¬ SatisfiesP4Rule p4 (fun _ _ => 1) := by unfold SatisfiesP4Rule; decide
 example : SatisfiesStrictP4Rule p4 w131 := by unfold SatisfiesStrictP4Rule; decide
 example : SatisfiesStrictP4Rule p4 w211 := by unfold SatisfiesStrictP4Rule; decide
@@ -98,6 +103,55 @@ example : p4Number p4 ≤ bipReadability p4 := p4Number_le_bipReadability p4
 
 example : strictP4Number p4 < 2 * bipReadability p4 :=
   strictP4Number_lt_two_mul_bipReadability p4 ⟨0, 0, by decide⟩
+
+/-- The path `v₀ - u₀ - v₁ - u₁ - v₂ - u₂` on six vertices: `u` is adjacent to `v` when
+`v = u` or `v = u + 1`. -/
+def p6 : Fin 3 → Fin 3 → Prop := fun u v => (v : ℕ) = u ∨ (v : ℕ) = u + 1
+
+instance : DecidableRel p6 := fun u v => by unfold p6; infer_instance
+
+/-- Weights `2, 1, 2, 1, 2` along the six-vertex path. -/
+def w6 : Fin 3 → Fin 3 → ℕ := fun u v => if u = v then 2 else 1
+
+/-- Weights `3, 1, 3, 1, 3` along the six-vertex path. -/
+def w6s : Fin 3 → Fin 3 → ℕ := fun u v => if u = v then 3 else 1
+
+theorem p4Number_p6 : p4Number p6 = 2 := by
+  have hmem : 2 ∈ {k | ∃ w, IsDecomposition p6 w k ∧ SatisfiesP4Rule p6 w} :=
+    ⟨w6, by unfold IsDecomposition; decide, by unfold SatisfiesP4Rule; decide⟩
+  apply le_antisymm (Nat.sInf_le hmem)
+  change 2 ≤ p4Number p6
+  obtain ⟨w, hdec, hp4⟩ : ∃ w, IsDecomposition p6 w (p4Number p6) ∧ SatisfiesP4Rule p6 w :=
+    Nat.sInf_mem ⟨2, hmem⟩
+  by_contra hlt
+  have a := hdec 0 0 (by decide)
+  have b := hdec 0 1 (by decide)
+  have c := hdec 1 1 (by decide)
+  have := hp4 0 1 0 1 (by decide) (by decide) (by decide) (by decide)
+  rw [max_le_iff] at this
+  omega
+
+theorem strictP4Number_p6 : strictP4Number p6 = 3 := by
+  have hmem : 3 ∈ {k | ∃ w, IsDecomposition p6 w k ∧ SatisfiesStrictP4Rule p6 w} :=
+    ⟨w6s, by unfold IsDecomposition; decide, by unfold SatisfiesStrictP4Rule; decide⟩
+  apply le_antisymm (Nat.sInf_le hmem)
+  change 3 ≤ strictP4Number p6
+  obtain ⟨w, hdec, hp4⟩ :
+      ∃ w, IsDecomposition p6 w (strictP4Number p6) ∧ SatisfiesStrictP4Rule p6 w :=
+    Nat.sInf_mem ⟨3, hmem⟩
+  by_contra hlt
+  have a := hdec 0 0 (by decide)
+  have b := hdec 0 1 (by decide)
+  have c := hdec 1 1 (by decide)
+  have d := hdec 1 2 (by decide)
+  have e := hdec 2 2 (by decide)
+  have r1 := hp4 0 1 0 1 (by decide) (by decide) (by decide) (by decide)
+  have r2 := hp4 1 2 1 2 (by decide) (by decide) (by decide) (by decide)
+  have r3 := hp4 1 0 2 1 (by decide) (by decide) (by decide) (by decide)
+  rw [max_le_iff] at r1 r2 r3
+  omega
+
+example : p4Number p6 < strictP4Number p6 := by rw [p4Number_p6, strictP4Number_p6]; norm_num
 
 /-! ### Simple graph and `C₄`-freeness -/
 
