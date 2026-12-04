@@ -228,11 +228,11 @@ noncomputable def bestResponses (k : ℕ) (θ ψ : ℝ) : Set ℝ :=
 vaccinated, a vaccine-response `q` is an evolutionarily stable strategy against static mutations
 at the state `x = (θ, ψ, η)` when `x` is an attractor of `field P q`
 (`PrematureVaccineESS.IsAttractorOf`), the equilibrium response `q* = q(θ, ψ)` is the unique
-static best response at `(θ, ψ)` (`bestResponses P C k θ ψ = {q*}`, which forces `q* ∈ [0, 1]`),
-and it stays so against every static mutant: for every `p ∈ [0, 1]` there are states `y ε`,
-tending to `x` as `ε → 0⁺`, such that for all small `ε > 0` the state `y ε` is an attractor of the
-field of the response `(1 - ε) q + ε p` and `{q*}` is the static best-response set at its
-fractions. It is `PrematureVaccineESS.IsESSASOf (field P) (bestResponses P C k) q x`.
+static best response at `(θ, ψ)` (`bestResponses P C k θ ψ = {q*}`), and it stays so against
+every static mutant: for every `p ∈ [0, 1]` there are states `y ε`, tending to `x` as `ε → 0⁺`,
+such that for all small `ε > 0` the state `y ε` is an attractor of the field of the response
+`(1 - ε) q + ε p` and `{q*}` is the static best-response set at its fractions. It is
+`PrematureVaccineESS.IsESSASOf (field P) (bestResponses P C k) q x`.
 
 Source: V. Singh and V. Kavitha, "Stochastic vaccination game among influencers, leader and
 public", arXiv:2304.02380v2 (2023), Definition 1 (ESSS), with the combined response `ϖ_ε(q)` of
@@ -347,8 +347,8 @@ theorem psiEc_spec (hb : 0 < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) {c : �
 
 /-! ### The vector field near an equilibrium -/
 
--- The standing hypotheses of the lemmas below are `λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0` and
--- `b > d`; under them `b, ρ > 0` and `(1 / ρ) λ = r + b`.
+-- For `λ > 0`, `r, d ≥ 0` and `b > d`: `b, ρ > 0` and `(1 / ρ) λ = r + b`. The standing
+-- hypotheses of the later lemmas are these together with `ν_b > 0` and `ν_e ≥ 0`.
 theorem std_facts (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd : P.d < P.b) :
     0 < P.b ∧ 0 < rho P ∧ 1 / rho P * P.lam = P.r + P.b := by
   have hb : 0 < P.b := by linarith
@@ -368,7 +368,7 @@ theorem rate_pos (hlam : 0 ≤ P.lam) (hr : 0 ≤ P.r) (hνb : 0 ≤ P.νb) (hν
   have h3 : 0 ≤ P.r * θ := by positivity
   linarith
 
--- For `λ > 0`, the components of the field.
+-- For `λ > 0`, the `θ`-component of the field is `θ (φ λ - r - b) / (η ϱ)`, `φ = 1 - θ - ψ`.
 theorem field_zero (hlam : 0 < P.lam) (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) :
     field P q x 0 =
       x 0 * ((1 - x 0 - x 1) * P.lam - P.r - P.b) / (x 2 * rate P (x 0) (x 1)) := by
@@ -376,6 +376,7 @@ theorem field_zero (hlam : 0 < P.lam) (q : ℝ → ℝ → ℝ) (x : Fin 3 → �
   field_simp
   ring
 
+-- The `ψ`- and `η`-components of the field, for any rates.
 theorem field_one (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) :
     field P q x 1 =
       ((1 - x 0 - x 1) * q (x 0) (x 1) * avail P (x 1) - P.b * x 1) /
@@ -474,8 +475,8 @@ private theorem hasFDerivAt_field_const (hlam : 0 < P.lam) (c : ℝ)
       simp [jac, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_three]
       ring
 
--- For `λ > 0`, `jac c x` is Hurwitz at a state with `η ϱ > 0`, `θ = 0`,
--- `A = (1 - ψ) λ - r - b < 0` and `c ((1 - ψ) ν_e - (ν_b + ν_e ψ)) - b < 0`.
+-- `jac c x` is Hurwitz at a state with `η ϱ > 0`, `θ = 0`, `A = (1 - ψ) λ - r - b < 0` and
+-- `c ((1 - ψ) ν_e - (ν_b + ν_e ψ)) - b < 0`.
 private theorem jac_isHurwitz_free {c : ℝ} {x : Fin 3 → ℝ} (hk : 0 < x 2 * rate P (x 0) (x 1))
     (hx0 : x 0 = 0) (hA : (1 - x 0 - x 1) * P.lam - P.r - P.b < 0)
     (hB : c * ((1 - x 0 - x 1) * P.νe - avail P (x 1)) - P.b < 0) :
@@ -687,7 +688,7 @@ theorem sign_of_lt_psiE (hb : 0 < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) {
   · rw [hfac]; exact mul_pos_of_neg_of_neg (by linarith) hL
   · rw [hfac]; exact mul_neg_of_pos_of_neg (by linarith) hL
 
--- For `λ > 0`, `r ≥ 0`, `b, ν_b > 0`, `ν_e ≥ 0` and `ρ > 1`: `ν_e > b ρ - ν_b / θ*_nv` iff
+-- For `b, ν_b > 0`, `ν_e ≥ 0` and `ρ > 1`: `ν_e > b ρ - ν_b / θ*_nv` iff
 -- `θ*_nv < ψ*_e`, and `ν_e < b ρ - ν_b / θ*_nv` iff `ψ*_e < θ*_nv`.
 theorem threshold_iff (hb : 0 < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hρ1 : 1 < rho P) :
     (threshold P < P.νe ↔ thetaNV P < psiE P) ∧ (P.νe < threshold P ↔ psiE P < thetaNV P) := by
@@ -760,7 +761,7 @@ theorem psiO_thetaO_pos_iff (hνb : 0 < P.νb) (hρ1 : 1 < rho P) :
       rw [div_lt_iff₀ hd]; linarith
     linarith
 
--- For `c = 1`, `E(1)` and `F(1)` have the fractions `(θ*_o, ψ*_o)` and `(0, ψ*_e)`.
+-- `E(1)` has the fractions `(θ*_o, ψ*_o)`.
 theorem endemicState_one : endemicState (P := P) 1 0 = thetaO P ∧
     endemicState (P := P) 1 1 = psiO P := by
   simp [endemicState, thetaO, psiO, psiOc]
@@ -1029,7 +1030,7 @@ private theorem lipschitzWith_retract : LipschitzWith 1 retract := by
         _ ≤ dist y z := this
   · exact dist_le_pi_dist y z 2
 
--- For `λ, ν_b, ν_e, r ≥ 0`, `b + d > 0` and `0 < η₁ ≤ η₂`, the field of a response `q` that takes
+-- For `λ, ν_b, ν_e, r ≥ 0`, `b + d > 0` and `η₁ > 0`, the field of a response `q` that takes
 -- values in `[0, 1]` on the triangle and is Lipschitz there is Lipschitz on the states whose
 -- fractions lie in the triangle and whose `η` lies in `[η₁, η₂]`.
 private theorem lipschitzOnWith_field (hlam : 0 ≤ P.lam) (hr : 0 ≤ P.r) (hνb : 0 ≤ P.νb)
