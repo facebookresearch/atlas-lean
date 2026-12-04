@@ -40,20 +40,20 @@ variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
   {D : Type uD} [Category.{vD} D] [ModelCategory D]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) [adj.IsQuillenAdjunction]
 
-/-- Abbreviation for `(weakEquivalences C).Q`, the canonical localization functor
-at the weak equivalences of `C`. -/
+/-- The canonical localization functor `(weakEquivalences C).Q` at the weak equivalences of `C`.
+-/
 abbrev projection (C : Type uC) [Category.{vC} C] [ModelCategory C] := (weakEquivalences C).Q
 
-/-- The functor `q.Q ⋙ L ⋙ projection D` from `C` to the localization of `D`. -/
+/-- The functor `q.Q ⋙ L ⋙ projection D` on the original category `C`. -/
 abbrev leftRaw (q : CofibrantReplacementData (C := C)) : C ⥤ (weakEquivalences D).Localization :=
   q.Q ⋙ L ⋙ projection D
 
-/-- The functor `r.R ⋙ R ⋙ projection C` from `D` to the localization of `C`. -/
+/-- The functor `r.R ⋙ R ⋙ projection C` on the original category `D`. -/
 abbrev rightRaw (r : FibrantReplacementData (C := D)) : D ⥤ (weakEquivalences C).Localization :=
   r.R ⋙ R ⋙ projection C
 
 include adj in
-/-- Actual Quillen Brown preservation inverts every original weak arrow after Q. -/
+/-- If `f` is weak in `C`, then `(projection D).map (L.map (q.Q.map f))` is an isomorphism. -/
 theorem leftRaw_inverts (q : CofibrantReplacementData (C := C)) :
     (weakEquivalences C).IsInvertedBy (leftRaw (L := L) q) := by
   intro X Y f hf
@@ -65,7 +65,7 @@ theorem leftRaw_inverts (q : CofibrantReplacementData (C := C)) :
   exact Localization.inverts (projection D) (weakEquivalences D) _ (mem_weakEquivalences _)
 
 include adj in
-/-- Actual right Quillen Brown preservation inverts the original R-image of every weak arrow. -/
+/-- If `f` is weak in `D`, then `(projection C).map (R.map (r.R.map f))` is an isomorphism. -/
 theorem rightRaw_inverts (r : FibrantReplacementData (C := D)) :
     (weakEquivalences D).IsInvertedBy (rightRaw (R := R) r) := by
   intro X Y f hf
@@ -76,51 +76,56 @@ theorem rightRaw_inverts (r : FibrantReplacementData (C := D)) :
     Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_fibrant (adj := adj) _
   exact Localization.inverts (projection C) (weakEquivalences C) _ (mem_weakEquivalences _)
 
-/-- The left derived functor obtained by lifting `q.Q ⋙ L ⋙ projection D`
-through `projection C`. -/
+/-- Lift `q.Q ⋙ L ⋙ projection D` through `projection C` by `Localization.Construction.lift`. -/
 def left (q : CofibrantReplacementData (C := C)) :
     (weakEquivalences C).Localization ⥤ (weakEquivalences D).Localization :=
   Localization.Construction.lift (leftRaw (L := L) q) (leftRaw_inverts adj q)
 
-/-- The right derived functor obtained by lifting `r.R ⋙ R ⋙ projection C`
-through `projection D`. -/
+/-- Lift `r.R ⋙ R ⋙ projection C` through `projection D` by `Localization.Construction.lift`. -/
 def right (r : FibrantReplacementData (C := D)) :
     (weakEquivalences D).Localization ⥤ (weakEquivalences C).Localization :=
   Localization.Construction.lift (rightRaw (R := R) r) (rightRaw_inverts adj r)
 
-/-- Projection keeps the entire original Q and left functor. -/
+/-- Precomposing `left adj q` with `projection C` gives `q.Q ⋙ L ⋙ projection D`. -/
 theorem left_projection (q : CofibrantReplacementData (C := C)) :
     projection C ⋙ left adj q = leftRaw (L := L) q :=
   Localization.Construction.fac _ _
 
-/-- Projection keeps the entire original R and right functor. -/
+/-- Precomposing `right adj r` with `projection D` gives `r.R ⋙ R ⋙ projection C`. -/
 theorem right_projection (r : FibrantReplacementData (C := D)) :
     projection D ⋙ right adj r = rightRaw (R := R) r :=
   Localization.Construction.fac _ _
 
-/-- The literal original represented-map function is preserved by the left derived functor. -/
+/-- On the image of an original arrow `f`, the morphism of `left adj q` is `(projection D).map
+(L.map (q.Q.map f))`. -/
 theorem left_map (q : CofibrantReplacementData (C := C)) {X Y : C} (f : X ⟶ Y) :
     (left adj q).map ((projection C).map f) = (projection D).map (L.map (q.Q.map f)) :=
   Functor.congr_hom (left_projection adj q) f
 
-/-- The literal original R-map and right-functor map survive the localization. -/
+/-- On the image of an original arrow `f`, the morphism of `right adj r` is `(projection C).map
+(R.map (r.R.map f))`. -/
 theorem right_map (r : FibrantReplacementData (C := D)) {X Y : D} (f : X ⟶ Y) :
     (right adj r).map ((projection D).map f) = (projection C).map (R.map (r.R.map f)) :=
   Functor.congr_hom (right_projection adj r) f
 
-/-- The whole chosen left comparison has the original replacement counit. -/
+/-- From `projection C ⋙ left adj q` to `L ⋙ projection D`, compose `(eqToIso (left_projection
+adj q)).hom`, `whiskerRight q.q (L ⋙ projection D)`, and `(Functor.leftUnitor (L ⋙ projection
+D)).hom`. -/
 def leftComparison (q : CofibrantReplacementData (C := C)) :
     projection C ⋙ left adj q ⟶ L ⋙ projection D :=
   (eqToIso (left_projection adj q)).hom ≫ whiskerRight q.q (L ⋙ projection D) ≫
     (Functor.leftUnitor (L ⋙ projection D)).hom
 
-/-- The whole chosen right comparison has the original replacement unit. -/
+/-- From `R ⋙ projection C` to `projection D ⋙ right adj r`, compose `(Functor.leftUnitor (R ⋙
+projection C)).inv`, `whiskerRight r.r (R ⋙ projection C)`, and `(eqToIso (right_projection adj
+r)).inv`. -/
 def rightComparison (r : FibrantReplacementData (C := D)) :
     R ⋙ projection C ⟶ projection D ⋙ right adj r :=
   (Functor.leftUnitor (R ⋙ projection C)).inv ≫ whiskerRight r.r (R ⋙ projection C) ≫
     (eqToIso (right_projection adj r)).inv
 
-/-- Every left comparison component is the original left image of the original q map. -/
+/-- At `X`, the component of `leftComparison adj q` is `(projection D).map (L.map (q.q.app X))`.
+-/
 theorem leftComparison_app (q : CofibrantReplacementData (C := C)) (X : C) :
     (leftComparison adj q).app X = (projection D).map (L.map (q.q.app X)) := by
   simp only [leftComparison, NatTrans.comp_app, eqToIso.hom, eqToHom_app, Functor.whiskerRight_app,
@@ -128,7 +133,8 @@ theorem leftComparison_app (q : CofibrantReplacementData (C := C)) (X : C) :
   change eqToHom rfl ≫ (projection D).map (L.map (q.q.app X)) = _
   exact Category.id_comp _
 
-/-- Every right comparison component is the original right image of r. -/
+/-- At `Y`, the component of `rightComparison adj r` is `(projection C).map (R.map (r.r.app
+Y))`. -/
 theorem rightComparison_app (r : FibrantReplacementData (C := D)) (Y : D) :
     (rightComparison adj r).app Y = (projection C).map (R.map (r.r.app Y)) := by
   simp only [rightComparison, NatTrans.comp_app, Functor.leftUnitor_inv_app, Category.id_comp,
@@ -137,7 +143,8 @@ theorem rightComparison_app (r : FibrantReplacementData (C := D)) (Y : D) :
   exact Category.comp_id _
 
 include adj in
-/-- The original left functor is derivable on the genuine cofibrant subcategory. -/
+/-- The localizer morphism of cofibrant objects in `C` derives `L ⋙ projection D`: weak maps in
+that subcategory are sent to isomorphisms. -/
 theorem leftSourceDerives : (CofibrantObject.localizerMorphism C).Derives (L ⋙ projection D) := by
   intro X Y f hf
   let : WeakEquivalence f.hom := by
@@ -149,7 +156,8 @@ theorem leftSourceDerives : (CofibrantObject.localizerMorphism C).Derives (L ⋙
     (mem_weakEquivalences (L.map f.hom))
 
 include adj in
-/-- The original right functor is derivable on the genuine fibrant subcategory. -/
+/-- The localizer morphism of fibrant objects in `D` derives `R ⋙ projection C`: weak maps in
+that subcategory are sent to isomorphisms. -/
 theorem rightSourceDerives : (FibrantObject.localizerMorphism D).Derives (R ⋙ projection C) := by
   intro X Y f hf
   let : WeakEquivalence f.hom := by
@@ -160,7 +168,8 @@ theorem rightSourceDerives : (FibrantObject.localizerMorphism D).Derives (R ⋙ 
   exact Localization.inverts (projection C) (weakEquivalences C) (R.map f.hom)
     (mem_weakEquivalences (R.map f.hom))
 
-/-- The chosen left comparison is invertible at every actual cofibrant object. -/
+/-- If `X` is cofibrant, the comparison component `(projection D).map (L.map (q.q.app X))` is an
+isomorphism. -/
 theorem leftComparison_isIso (q : CofibrantReplacementData (C := C))
     (X : C) [IsCofibrant X] : IsIso ((leftComparison adj q).app X) := by
   rw [leftComparison_app]
@@ -171,7 +180,8 @@ theorem leftComparison_isIso (q : CofibrantReplacementData (C := C))
     Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_cofibrant (adj := adj) _
   exact Localization.inverts (projection D) (weakEquivalences D) _ (mem_weakEquivalences _)
 
-/-- The chosen right comparison is invertible at every original fibrant object. -/
+/-- If `Y` is fibrant, the comparison component `(projection C).map (R.map (r.r.app Y))` is an
+isomorphism. -/
 theorem rightComparison_isIso (r : FibrantReplacementData (C := D))
     (Y : D) [IsFibrant Y] : IsIso ((rightComparison adj r).app Y) := by
   rw [rightComparison_app]
@@ -182,14 +192,15 @@ theorem rightComparison_isIso (r : FibrantReplacementData (C := D))
     Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_fibrant (adj := adj) _
   exact Localization.inverts (projection C) (weakEquivalences C) _ (mem_weakEquivalences _)
 
-/-- The full left universal property follows from the actual source derivability structure. -/
+/-- For the weak equivalences of `C`, `left adj q` is the left derived functor of `L ⋙
+projection D` with comparison `leftComparison adj q`. -/
 theorem leftIsDerived (q : CofibrantReplacementData (C := C)) :
     (left adj q).IsLeftDerivedFunctor (leftComparison adj q) (weakEquivalences C) :=
   (leftSourceDerives adj).isLeftDerivedFunctor_of_isIso _ (fun X => leftComparison_isIso adj q
       X.obj)
 
-/-- The full right universal property is constructed from the actual fibrant derivability
-structure. -/
+/-- For the weak equivalences of `D`, `right adj r` is the right derived functor of `R ⋙
+projection C` with comparison `rightComparison adj r`. -/
 theorem rightIsDerived (r : FibrantReplacementData (C := D)) :
     (right adj r).IsRightDerivedFunctor (rightComparison adj r) (weakEquivalences D) :=
   (rightSourceDerives adj).isRightDerivedFunctor_of_isIso _ (fun Y => rightComparison_isIso adj r
@@ -199,8 +210,9 @@ section Postcomposition
 
 variable {E : Type uE} [Category.{vE} E]
 
-/-- Every postcomposition retains the actual chosen left derived comparison and its universal
-property. -/
+/-- For any `H`, `left adj q ⋙ H` derives `(L ⋙ projection D) ⋙ H` on the left at the weak
+equivalences of `C`. Its comparison is `(Functor.associator (projection C) (left adj q) H).inv ≫
+whiskerRight (leftComparison adj q) H`. -/
 theorem leftPostcomposeIsDerived (q : CofibrantReplacementData (C := C))
     (H : (weakEquivalences D).Localization ⥤ E) :
     (left adj q ⋙ H).IsLeftDerivedFunctor
@@ -219,7 +231,9 @@ theorem leftPostcomposeIsDerived (q : CofibrantReplacementData (C := C))
   change IsIso (𝟙 _ ≫ H.map ((leftComparison adj q).app X.obj))
   infer_instance
 
-/-- Every postcomposition keeps the same original right comparison and all its universal maps. -/
+/-- For any `H`, `right adj r ⋙ H` derives `(R ⋙ projection C) ⋙ H` on the right at the weak
+equivalences of `D`. Its comparison is `whiskerRight (rightComparison adj r) H ≫
+(Functor.associator (projection D) (right adj r) H).hom`. -/
 theorem rightPostcomposeIsDerived (r : FibrantReplacementData (C := D))
     (H : (weakEquivalences C).Localization ⥤ E) :
     (right adj r ⋙ H).IsRightDerivedFunctor
@@ -242,8 +256,8 @@ end Postcomposition
 variable (q : CofibrantReplacementData (C := C))
   (r : FibrantReplacementData (C := D))
 
-/-- The adjunction `left adj q ⊣ right adj r` obtained from `adj` by `Adjunction.derived`
-using the comparisons induced by the chosen replacement counit `q.q` and unit `r.r`. -/
+/-- Construct `left adj q ⊣ right adj r` by `adj.derived (weakEquivalences C) (weakEquivalences
+D) (leftComparison adj q) (rightComparison adj r)`. -/
 def chosenAdjunction : left adj q ⊣ right adj r := by
   let : (left adj q).IsLeftDerivedFunctor (leftComparison adj q)
       (weakEquivalences C) := leftIsDerived adj q
@@ -258,7 +272,9 @@ def chosenAdjunction : left adj q ⊣ right adj r := by
   exact adj.derived (weakEquivalences C) (weakEquivalences D)
     (leftComparison adj q) (rightComparison adj r)
 
-/-- The unit comparison retains the original source unit on every original object. -/
+/-- Write `a := chosenAdjunction adj q r`. At `X`, `a.unit.app ((projection C).obj X) ≫ (right
+adj r).map ((leftComparison adj q).app X)` equals `(projection C).map (adj.unit.app X) ≫
+(rightComparison adj r).app (L.obj X)`. -/
 theorem unit_fac (X : C) :
     (chosenAdjunction adj q r).unit.app ((projection C).obj X) ≫
         (right adj r).map ((leftComparison adj q).app X) =
@@ -269,7 +285,9 @@ theorem unit_fac (X : C) :
   exact adj.derivedη_fac_app (weakEquivalences C)
     (leftComparison adj q) (rightComparison adj r) X
 
-/-- The counit comparison retains the original target counit on every original object. -/
+/-- Write `a := chosenAdjunction adj q r`. At `Y`, `(left adj q).map ((rightComparison adj
+r).app Y) ≫ a.counit.app ((projection D).obj Y)` equals `(leftComparison adj q).app (R.obj Y) ≫
+(projection D).map (adj.counit.app Y)`. -/
 theorem counit_fac (Y : D) :
     (left adj q).map ((rightComparison adj r).app Y) ≫
         (chosenAdjunction adj q r).counit.app ((projection D).obj Y) =
@@ -280,7 +298,9 @@ theorem counit_fac (Y : D) :
   exact adj.derivedε_fac_app (weakEquivalences D)
     (leftComparison adj q) (rightComparison adj r) Y
 
-/-- The complete unit equation reads back both original replacement and adjunction maps. -/
+/-- The chosen derived unit at the image of `X`, followed by `(right adj r).map ((projection
+D).map (L.map (q.q.app X)))`, equals `(projection C).map (adj.unit.app X ≫ R.map (r.r.app (L.obj
+X)))`. -/
 theorem unit_original_word (X : C) :
     (chosenAdjunction adj q r).unit.app ((projection C).obj X) ≫
         (right adj r).map ((projection D).map (L.map (q.q.app X))) =
@@ -308,7 +328,9 @@ theorem unit_original_word (X : C) :
     ((projection C).map_comp _ _).symm
   exact h₀.trans (h₁.trans (h₂.trans h₃))
 
-/-- The complete counit equation retains the same Q insertion and original counit. -/
+/-- The map `(left adj q).map ((projection C).map (R.map (r.r.app Y)))` followed by the chosen
+derived counit at the image of `Y` equals `(projection D).map (L.map (q.q.app (R.obj Y)) ≫
+adj.counit.app Y)`. -/
 theorem counit_original_word (Y : D) :
     (left adj q).map ((projection C).map (R.map (r.r.app Y))) ≫
         (chosenAdjunction adj q r).counit.app ((projection D).obj Y) =
@@ -336,43 +358,11 @@ theorem counit_original_word (Y : D) :
     ((projection D).map_comp _ _).symm
   exact h₀.trans (h₁.trans (h₂.trans h₃))
 
-/-- The original derived unit is natural on every localization morphism. -/
-theorem unit_naturality
-    {X Y : (weakEquivalences C).Localization} (f : X ⟶ Y) :
-    f ≫ (chosenAdjunction adj q r).unit.app Y =
-      (chosenAdjunction adj q r).unit.app X ≫ (right adj r).map ((left adj q).map f) :=
-  (chosenAdjunction adj q r).unit.naturality f
-
-/-- The original derived counit is natural on every localization morphism. -/
-theorem counit_naturality
-    {X Y : (weakEquivalences D).Localization} (f : X ⟶ Y) :
-    (left adj q).map ((right adj r).map f) ≫ (chosenAdjunction adj q r).counit.app Y =
-      (chosenAdjunction adj q r).counit.app X ≫ f :=
-  (chosenAdjunction adj q r).counit.naturality f
-
-/-- The first full triangle uses the same actual unit and counit. -/
-theorem left_triangle (X : (weakEquivalences C).Localization) :
-    (left adj q).map ((chosenAdjunction adj q r).unit.app X) ≫
-        (chosenAdjunction adj q r).counit.app ((left adj q).obj X) =
-      𝟙 ((left adj q).obj X) :=
-  (chosenAdjunction adj q r).left_triangle_components X
-
-/-- The second full triangle retains the actual chosen right-derived functor. -/
-theorem right_triangle (Y : (weakEquivalences D).Localization) :
-    (chosenAdjunction adj q r).unit.app ((right adj r).obj Y) ≫
-        (right adj r).map ((chosenAdjunction adj q r).counit.app Y) =
-      𝟙 ((right adj r).obj Y) :=
-  (chosenAdjunction adj q r).right_triangle_components Y
-
-/-- The constructed adjunction gives the full Hom equivalence on both localization objects. -/
-abbrev homEquiv (X : (weakEquivalences C).Localization)
-    (Y : (weakEquivalences D).Localization) :
-    ((left adj q).obj X ⟶ Y) ≃ (X ⟶ (right adj r).obj Y) :=
-  (chosenAdjunction adj q r).homEquiv X Y
-
-/-- Every original represented adjunct retains both original comparison transformations. -/
+/-- For `f : L.obj X ⟶ Y`, the chosen derived adjunct of `(leftComparison adj q).app X ≫
+(projection D).map f` is `(projection C).map (adj.homEquiv X Y f) ≫ (rightComparison adj r).app
+Y`. -/
 theorem homEquiv_source_map (X : C) (Y : D) (f : L.obj X ⟶ Y) :
-    homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)
+    (chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)
         ((leftComparison adj q).app X ≫ (projection D).map f) =
       (projection C).map (adj.homEquiv X Y f) ≫ (rightComparison adj r).app Y := by
   rw [Adjunction.homEquiv_unit, Functor.map_comp, ← Category.assoc, unit_fac, Category.assoc]
@@ -384,12 +374,15 @@ theorem homEquiv_source_map (X : C) (Y : D) (f : L.obj X ⟶ Y) :
   rw [← hn, ← Category.assoc, ← Functor.map_comp]
   rfl
 
-/-- The inverse original adjunct is the inverse of the same complete derived Hom function. -/
+/-- For `g : X ⟶ R.obj Y`, the inverse chosen derived adjunct of `(projection C).map g ≫
+(rightComparison adj r).app Y` is `(leftComparison adj q).app X ≫ (projection D).map
+((adj.homEquiv X Y).symm g)`. -/
 theorem homEquiv_source_map_symm (X : C) (Y : D) (g : X ⟶ R.obj Y) :
-    (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)).symm
+    ((chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)).symm
         ((projection C).map g ≫ (rightComparison adj r).app Y) =
       (leftComparison adj q).app X ≫ (projection D).map ((adj.homEquiv X Y).symm g) := by
-  apply (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)).injective
+  apply ((chosenAdjunction adj q r).homEquiv
+      ((projection C).obj X) ((projection D).obj Y)).injective
   rw [Equiv.apply_symm_apply, homEquiv_source_map, Equiv.apply_symm_apply]
 
 end HomotopicalAlgebra.ChosenReplacementDerivedAdjunction

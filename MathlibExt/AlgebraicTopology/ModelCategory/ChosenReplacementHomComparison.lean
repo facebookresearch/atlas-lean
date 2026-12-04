@@ -36,7 +36,9 @@ variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) [adj.IsQuillenAdjunction]
   (q : CofibrantReplacementData (C := C)) (r : FibrantReplacementData (C := D))
 
-/-- The actual right image of the original r inverse cancels the R comparison. -/
+/-- The composite `(rightComparison adj r).app (r.R.obj Y) ≫ (right adj r).map
+((targetReplacementIso r Y).inv)` is the identity on the image of `Y` under `projection D ⋙
+right adj r`. -/
 theorem right_comparison_inverse_cancel (Y : D) :
     (rightComparison adj r).app (r.R.obj Y) ≫
         (right adj r).map ((targetReplacementIso r Y).inv) =
@@ -53,10 +55,12 @@ theorem right_comparison_inverse_cancel (Y : D) :
     congrArg (fun k => (right adj r).map k) i.hom_inv_id
   exact h₀.trans (h₁.trans (h₂.trans ((right adj r).map_id _)))
 
-/-- The chosen full forward Hom function applies the original adjunct to every Q/R map. -/
+/-- For `f : L.obj (q.Q.obj X) ⟶ r.R.obj Y`, the chosen derived adjunct of `(projection D).map f
+≫ (targetReplacementIso r Y).inv` is `(sourceReplacementIso q X).inv ≫ (projection C).map
+(adj.homEquiv (q.Q.obj X) (r.R.obj Y) f)`. -/
 theorem homEquiv_replacement_map (X : C) (Y : D)
     (f : L.obj (q.Q.obj X) ⟶ r.R.obj Y) :
-    homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)
+    (chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)
         ((projection D).map f ≫ (targetReplacementIso r Y).inv) =
       (sourceReplacementIso q X).inv ≫
         (projection C).map (adj.homEquiv (q.Q.obj X) (r.R.obj Y) f) := by
@@ -105,14 +109,16 @@ theorem homEquiv_replacement_map (X : C) (Y : D)
         i.inv_hom_id.symm)
   exact hi.trans ((Category.assoc _ _ _).trans (congrArg (fun z => i.inv ≫ z) h))
 
-/-- The inverse of that same full Hom equivalence applies the original inverse adjunct. -/
+/-- For `g : q.Q.obj X ⟶ R.obj (r.R.obj Y)`, the inverse chosen derived adjunct of
+`(sourceReplacementIso q X).inv ≫ (projection C).map g` is `(projection D).map ((adj.homEquiv
+(q.Q.obj X) (r.R.obj Y)).symm g) ≫ (targetReplacementIso r Y).inv`. -/
 theorem homEquiv_replacement_map_symm (X : C) (Y : D)
     (g : q.Q.obj X ⟶ R.obj (r.R.obj Y)) :
-    (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)).symm
+    ((chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)).symm
         ((sourceReplacementIso q X).inv ≫ (projection C).map g) =
       (projection D).map ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).symm g) ≫
         (targetReplacementIso r Y).inv := by
-  let e := homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)
+  let e := (chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)
   apply e.injective
   have h := homEquiv_replacement_map adj q r X Y
     ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).symm g)
@@ -120,7 +126,9 @@ theorem homEquiv_replacement_map_symm (X : C) (Y : D)
     ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).apply_symm_apply g)
   exact (e.apply_symm_apply _).trans (h.trans hg).symm
 
-/-- Every left derived Hom morphism has an original map from L(QX) to RY. -/
+/-- Every `k : (left adj q).obj ((projection C).obj X) ⟶ (projection D).obj Y` equals
+`(projection D).map f ≫ (targetReplacementIso r Y).inv` for some `f : L.obj (q.Q.obj X) ⟶
+r.R.obj Y`. -/
 theorem left_morphism_represented (X : C) (Y : D)
     (k : (left adj q).obj ((projection C).obj X) ⟶ (projection D).obj Y) :
     ∃ f : L.obj (q.Q.obj X) ⟶ r.R.obj Y,
@@ -140,7 +148,9 @@ theorem left_morphism_represented (X : C) (Y : D)
       ((congrArg (fun h => k ≫ h) i.hom_inv_id).trans (Category.comp_id k))
   exact (h₀.trans h₁).symm
 
-/-- Every right derived Hom morphism has an original map from QX to R(RY). -/
+/-- Every `k : (projection C).obj X ⟶ (right adj r).obj ((projection D).obj Y)` equals
+`(sourceReplacementIso q X).inv ≫ (projection C).map g` for some `g : q.Q.obj X ⟶ R.obj (r.R.obj
+Y)`. -/
 theorem right_morphism_represented (X : C) (Y : D)
     (k : (projection C).obj X ⟶ (right adj r).obj ((projection D).obj Y)) :
     ∃ g : q.Q.obj X ⟶ R.obj (r.R.obj Y),
@@ -160,28 +170,37 @@ theorem right_morphism_represented (X : C) (Y : D)
       ((congrArg (fun h => h ≫ k) i.inv_hom_id).trans (Category.id_comp k))
   exact (h₀.trans h₁).symm
 
-/-- The forward formula covers all left derived Hom morphisms, with a genuine representative. -/
+/-- For every left derived Hom arrow `k` at the images of `X` and `Y`, there is `f : L.obj
+(q.Q.obj X) ⟶ r.R.obj Y` with `k = (projection D).map f ≫ (targetReplacementIso r Y).inv`. Its
+chosen derived adjunct equals `(sourceReplacementIso q X).inv ≫ (projection C).map (adj.homEquiv
+(q.Q.obj X) (r.R.obj Y) f)`. -/
 theorem homEquiv_all_left (X : C) (Y : D)
     (k : (left adj q).obj ((projection C).obj X) ⟶ (projection D).obj Y) :
     ∃ f : L.obj (q.Q.obj X) ⟶ r.R.obj Y,
       k = (projection D).map f ≫ (targetReplacementIso r Y).inv ∧
-        homEquiv adj q r ((projection C).obj X) ((projection D).obj Y) k =
+        (chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y) k =
           (sourceReplacementIso q X).inv ≫
             (projection C).map (adj.homEquiv (q.Q.obj X) (r.R.obj Y) f) := by
   obtain ⟨f, hf⟩ := left_morphism_represented adj q r X Y k
-  exact ⟨f, hf, (congrArg (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y))
+  exact ⟨f, hf, (congrArg ((chosenAdjunction adj q r).homEquiv
+      ((projection C).obj X) ((projection D).obj Y))
     hf).trans (homEquiv_replacement_map adj q r X Y f)⟩
 
-/-- The inverse formula covers every right derived Hom morphism using the same replacements. -/
+/-- For every right derived Hom arrow `k` at the images of `X` and `Y`, there is `g : q.Q.obj X
+⟶ R.obj (r.R.obj Y)` with `k = (sourceReplacementIso q X).inv ≫ (projection C).map g`. Its
+inverse chosen derived adjunct equals `(projection D).map ((adj.homEquiv (q.Q.obj X) (r.R.obj
+Y)).symm g) ≫ (targetReplacementIso r Y).inv`. -/
 theorem homEquiv_all_right (X : C) (Y : D)
     (k : (projection C).obj X ⟶ (right adj r).obj ((projection D).obj Y)) :
     ∃ g : q.Q.obj X ⟶ R.obj (r.R.obj Y),
       k = (sourceReplacementIso q X).inv ≫ (projection C).map g ∧
-        (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)).symm k =
+        ((chosenAdjunction adj q r).homEquiv
+            ((projection C).obj X) ((projection D).obj Y)).symm k =
           (projection D).map ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).symm g) ≫
             (targetReplacementIso r Y).inv := by
   obtain ⟨g, hg⟩ := right_morphism_represented adj q r X Y k
-  exact ⟨g, hg, (congrArg (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)).symm
+  exact ⟨g, hg, (congrArg ((chosenAdjunction adj q r).homEquiv
+      ((projection C).obj X) ((projection D).obj Y)).symm
     hg).trans (homEquiv_replacement_map_symm adj q r X Y g)⟩
 
 end HomotopicalAlgebra.ChosenReplacementHomComparison

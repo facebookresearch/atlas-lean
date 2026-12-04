@@ -104,25 +104,35 @@ example (Y : D) : (chosenAdjunction adj q r).counit.app ((projection D).obj Y) =
       (L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)) ≫
         (targetReplacementIso r Y).inv := counit_original_inverse adj q r Y
 
+example {X Y : (weakEquivalences C).Localization} (f : X ⟶ Y) :
+    f ≫ (chosenAdjunction adj q r).unit.app Y =
+      (chosenAdjunction adj q r).unit.app X ≫ (right adj r).map ((left adj q).map f) :=
+  (chosenAdjunction adj q r).unit.naturality f
+
+example {X Y : (weakEquivalences D).Localization} (f : X ⟶ Y) :
+    (left adj q).map ((right adj r).map f) ≫ (chosenAdjunction adj q r).counit.app Y =
+      (chosenAdjunction adj q r).counit.app X ≫ f :=
+  (chosenAdjunction adj q r).counit.naturality f
+
 example (X : (weakEquivalences C).Localization) :
     (left adj q).map ((chosenAdjunction adj q r).unit.app X) ≫
       (chosenAdjunction adj q r).counit.app ((left adj q).obj X) = 𝟙 ((left adj q).obj X) :=
-  left_triangle adj q r X
+  (chosenAdjunction adj q r).left_triangle_components X
 
 example (Y : (weakEquivalences D).Localization) :
     (chosenAdjunction adj q r).unit.app ((right adj r).obj Y) ≫
       (right adj r).map ((chosenAdjunction adj q r).counit.app Y) = 𝟙 ((right adj r).obj Y) :=
-  right_triangle adj q r Y
+  (chosenAdjunction adj q r).right_triangle_components Y
 
 example (X : C) (Y : D) (f : L.obj (q.Q.obj X) ⟶ r.R.obj Y) :
-    homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)
+    (chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)
       ((projection D).map f ≫ (targetReplacementIso r Y).inv) =
     (sourceReplacementIso q X).inv ≫
       (projection C).map (adj.homEquiv (q.Q.obj X) (r.R.obj Y) f) :=
   homEquiv_replacement_map adj q r X Y f
 
 example (X : C) (Y : D) (g : q.Q.obj X ⟶ R.obj (r.R.obj Y)) :
-    (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)).symm
+    ((chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)).symm
       ((sourceReplacementIso q X).inv ≫ (projection C).map g) =
     (projection D).map ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).symm g) ≫
       (targetReplacementIso r Y).inv := homEquiv_replacement_map_symm adj q r X Y g
@@ -131,7 +141,7 @@ example (X : C) (Y : D)
     (k : (left adj q).obj ((projection C).obj X) ⟶ (projection D).obj Y) :
     ∃ f : L.obj (q.Q.obj X) ⟶ r.R.obj Y,
       k = (projection D).map f ≫ (targetReplacementIso r Y).inv ∧
-        homEquiv adj q r ((projection C).obj X) ((projection D).obj Y) k =
+        (chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y) k =
           (sourceReplacementIso q X).inv ≫
             (projection C).map (adj.homEquiv (q.Q.obj X) (r.R.obj Y) f) :=
   homEquiv_all_left adj q r X Y k
@@ -140,7 +150,8 @@ example (X : C) (Y : D)
     (k : (projection C).obj X ⟶ (right adj r).obj ((projection D).obj Y)) :
     ∃ g : q.Q.obj X ⟶ R.obj (r.R.obj Y),
       k = (sourceReplacementIso q X).inv ≫ (projection C).map g ∧
-        (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)).symm k =
+        ((chosenAdjunction adj q r).homEquiv
+            ((projection C).obj X) ((projection D).obj Y)).symm k =
           (projection D).map ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).symm g) ≫
             (targetReplacementIso r Y).inv := homEquiv_all_right adj q r X Y k
 
