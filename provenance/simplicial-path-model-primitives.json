@@ -1,0 +1,23 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/SimplicialSet/Fiber.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SSetAnodyneLifting.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/PathSpace.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/KanComplexFilteredColimits.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/SubcomplexQuotient.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/CompStructCompat.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/MonoidalCompat.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ProdStdSimplexOneCompat.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/SimplicialPathModelPrimitives.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18762",
+  "public_sources": [
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I and VII, Lemma 3.5.",
+    "M. Hovey, Model Categories, Section 3.2."
+  ],
+  "source_credit": "Original Mathlib and formalization contributors; Meta and Joel Riou license blocks/credits retained, including the original simplicial maps and namespaces.",
+  "proof_scope": "Actual simplicial fibers and functorial maps, path endpoint/constant-path and boundary-Hom comparisons, anodyne lifts, filtered Kan colimits, subcomplex quotients, edge/composition duality, and standard simplex tensor filtration maps.",
+  "validation": "Eight production modules and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 115 exact full public type/axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
