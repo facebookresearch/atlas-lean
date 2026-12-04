@@ -34,8 +34,8 @@ attracts every solution exponentially (`abs_sub_periodicSolution_le`), so it is 
 `τ`-periodic solution (`eq_periodicSolution_of_periodic`). For `a ≥ 0` its largest value, taken
 just before each pulse, is `(a / b) (1 - e^{-bτ}) / (1 - (1 - θ) e^{-bτ})` (`periodicMax`).
 
-Differential inequalities compare with the periodic solution in the same way: if
-`x' ≤ a - b x` between the pulses from the pulse time `k₀τ` on, then
+Differential inequalities compare with the periodic solution in the same way: a pulsed `x` with
+`x' ≤ a - b x` between the pulses from the pulse time `k₀τ` on satisfies
 `x(t) - ũ(t) ≤ max (x(k₀τ) - ũ(k₀τ)) 0 · e^{-b (t - k₀τ)}` (`sub_periodicSolution_le`), and
 symmetrically for `x' ≥ a - b x` (`periodicSolution_sub_le`). Both follow from
 `le_max_mul_exp_of_pulses`: the positive part of a function `g` with `g' ≤ -b g` between the
@@ -101,9 +101,9 @@ structure IsSolution (a b θ τ : ℝ) (u : ℝ → ℝ) : Prop where
   hasDerivAt : ∀ k : ℕ, ∀ t ∈ Ioo (k * τ) ((k + 1) * τ), HasDerivAt u (a - b * u t) t
 
 /-- **Post-pulse value of the periodic solution.**
-`u* = (a / b) (1 - θ) (1 - e^{-bτ}) / (1 - (1 - θ) e^{-bτ})`; it solves the fixed-point equation
-`u* = (1 - θ) (a / b + (u* - a / b) e^{-bτ})` of the stroboscopic map
-(`fixedPoint_eq_stroboscopic`).
+`u* = (a / b) (1 - θ) (1 - e^{-bτ}) / (1 - (1 - θ) e^{-bτ})`; for `b > 0`, `τ > 0` and `0 ≤ θ` it
+solves the fixed-point equation `u* = (1 - θ) (a / b + (u* - a / b) e^{-bτ})` of the stroboscopic
+map (`fixedPoint_eq_stroboscopic`).
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -122,9 +122,9 @@ noncomputable def periodicSolution (a b θ τ t : ℝ) : ℝ :=
   a / b + (fixedPoint a b θ τ - a / b) * exp (-b * (t - (⌈t / τ⌉ - 1) * τ))
 
 /-- **Value of the periodic solution at the pulse times.**
-`(a / b) (1 - e^{-bτ}) / (1 - (1 - θ) e^{-bτ})`, the value of the periodic solution at the pulse
-times (`periodicSolution_mul_period`) and, for `a ≥ 0`, its largest value
-(`periodicSolution_le_periodicMax`).
+`(a / b) (1 - e^{-bτ}) / (1 - (1 - θ) e^{-bτ})`. For `b > 0`, `τ > 0` and `0 ≤ θ`, it is the value
+of the periodic solution at the pulse times (`periodicSolution_mul_period`) and, for `a ≥ 0`, its
+largest value (`periodicSolution_le_periodicMax`).
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -176,6 +176,7 @@ theorem periodicSolution_add_period (hτ : 0 < τ) (t : ℝ) :
   push_cast
   ring_nf
 
+/-- **Periodicity over `n` periods.** For `τ > 0`, `ũ(t + nτ) = ũ(t)` for every `n : ℕ`. -/
 theorem periodicSolution_add_nat_mul (hτ : 0 < τ) (t : ℝ) (n : ℕ) :
     periodicSolution a b θ τ (t + n * τ) = periodicSolution a b θ τ t := by
   induction n with
@@ -194,7 +195,8 @@ private theorem periodicMax_eq_add (hb : 0 < b) (hτ : 0 < τ) (hθ0 : 0 ≤ θ)
   rw [← hDd]
   ring
 
-/-- **Value at the pulse times.** `ũ(kτ) = periodicMax a b θ τ` for every integer `k`.
+/-- **Value at the pulse times.** For `b > 0`, `τ > 0` and `0 ≤ θ`, `ũ(kτ) = periodicMax a b θ τ`
+for every integer `k`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -215,7 +217,7 @@ pulse vaccination and distributed time delay", Journal of Biomedicine and Biotec
 theorem one_sub_mul_periodicMax : (1 - θ) * periodicMax a b θ τ = fixedPoint a b θ τ := by
   rw [periodicMax, fixedPoint]; ring
 
-/-- **Fixed-point equation of the stroboscopic map.**
+/-- **Fixed-point equation of the stroboscopic map.** For `b > 0`, `τ > 0` and `0 ≤ θ`,
 `(1 - θ) (a / b + (u* - a / b) e^{-bτ}) = u*`: one period of `u' = a - b u` followed by a pulse
 maps the post-pulse value `u*` to itself.
 
@@ -236,7 +238,7 @@ private theorem fixedPoint_sub (hb : 0 < b) (hτ : 0 < τ) (hθ0 : 0 ≤ θ) :
   rw [← hDd]
   ring
 
-/-- **Lower bound.** `u* ≤ ũ(t)` when `a ≥ 0`.
+/-- **Lower bound.** `u* ≤ ũ(t)` when `a ≥ 0`, `b > 0`, `τ > 0` and `0 ≤ θ`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -258,7 +260,7 @@ theorem fixedPoint_le_periodicSolution (ha : 0 ≤ a) (hb : 0 < b) (hτ : 0 < τ
   have he : exp (-b * (t - (⌈t / τ⌉ - 1) * τ)) ≤ 1 := exp_le_one_iff.mpr (by nlinarith)
   nlinarith [exp_pos (-b * (t - (⌈t / τ⌉ - 1) * τ))]
 
-/-- **Upper bound.** `ũ(t) ≤ periodicMax a b θ τ` when `a ≥ 0`.
+/-- **Upper bound.** `ũ(t) ≤ periodicMax a b θ τ` when `a ≥ 0`, `b > 0`, `τ > 0` and `0 ≤ θ`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -296,7 +298,8 @@ theorem periodicSolution_const_mul (c a b θ τ t : ℝ) :
     periodicSolution (c * a) b θ τ t = c * periodicSolution a b θ τ t := by
   simp only [periodicSolution, fixedPoint]; ring
 
-/-- **The largest value is at most the equilibrium.** `periodicMax a b θ τ ≤ a / b` when `a ≥ 0`.
+/-- **The largest value is at most the equilibrium.** `periodicMax a b θ τ ≤ a / b` when `a ≥ 0`,
+`b > 0`, `τ > 0` and `0 ≤ θ`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -312,7 +315,7 @@ theorem periodicMax_le (ha : 0 ≤ a) (hb : 0 < b) (hτ : 0 < τ) (hθ0 : 0 ≤ 
         mul_le_mul_of_nonneg_left h1 (div_nonneg ha hb.le)
     _ = a / b := mul_one _
 
-/-- **Positivity.** `0 < ũ(t)` when `a, b > 0` and `0 ≤ θ < 1`.
+/-- **Positivity.** `0 < ũ(t)` when `a, b > 0`, `τ > 0` and `0 ≤ θ < 1`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -332,7 +335,8 @@ private theorem piece_formula_hasDerivAt (k : ℤ) (t : ℝ) :
       ((fixedPoint a b θ τ - a / b) * (exp (-b * (t - k * τ)) * (-b * 1))) t :=
   (((((hasDerivAt_id t).sub_const (k * τ)).const_mul (-b)).exp).const_mul _).const_add _
 
-/-- **The periodic solution solves the impulsive equation.**
+/-- **The periodic solution solves the impulsive equation.** For `b > 0`, `τ > 0` and `0 ≤ θ`, `ũ`
+is a solution of the linear impulsive equation.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -405,9 +409,9 @@ private theorem le_of_piece {h h' : ℝ → ℝ} {p q L : ℝ} (hpq : p < q)
   filter_upwards [Ioo_mem_nhdsGT ht.1] with s hs
   exact hanti ⟨hs.1, hs.2.le.trans ht.2⟩ ht hs.2.le
 
-/-- **Decay of the positive part across pulses.** Let `g' ≤ -b g` on every period interval
-`(kτ, (k + 1) τ)` with `k ≥ k₀`, let `g` be left-continuous at the pulse times `(k + 1) τ`, and
-let its right limit `r k` at each pulse time `kτ`, `k ≥ k₀`, be at most `max (g(kτ)) 0`. Then
+/-- **Decay of the positive part across pulses.** For `τ > 0`, let `g' ≤ -b g` on every period
+interval `(kτ, (k + 1) τ)` with `k ≥ k₀`, let `g` be left-continuous at the pulse times `(k + 1) τ`,
+and let its right limit `r k` at each pulse time `kτ`, `k ≥ k₀`, be at most `max (g(kτ)) 0`. Then
 `g(t) ≤ max (g(k₀τ)) 0 · e^{-b (t - k₀τ)}` for `t ≥ k₀τ`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
@@ -477,8 +481,8 @@ theorem le_max_mul_exp_of_pulses {g g' : ℝ → ℝ} {r : ℕ → ℝ} {b τ : 
         mul_le_mul_of_nonneg_right (le_max_left _ _) (exp_pos _).le
     _ ≤ _ := hGt
 
-/-- **Comparison from above.** If `x` is pulsed and `x' ≤ a - b x` on every period interval
-`(kτ, (k + 1) τ)` with `k ≥ k₀`, then
+/-- **Comparison from above.** For `b > 0`, `τ > 0` and `0 ≤ θ ≤ 1`: if `x` is pulsed and
+`x' ≤ a - b x` on every period interval `(kτ, (k + 1) τ)` with `k ≥ k₀`, then
 `x(t) - ũ(t) ≤ max (x(k₀τ) - ũ(k₀τ)) 0 · e^{-b (t - k₀τ)}` for `t ≥ k₀τ`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
@@ -506,8 +510,8 @@ theorem sub_periodicSolution_le {x x' : ℝ → ℝ} (hb : 0 < b) (hτ : 0 < τ)
   · rw [max_eq_right hneg]; nlinarith
   · rw [max_eq_left hpos]; nlinarith
 
-/-- **Comparison from below.** If `x` is pulsed and `x' ≥ a - b x` on every period interval
-`(kτ, (k + 1) τ)` with `k ≥ k₀`, then
+/-- **Comparison from below.** For `b > 0`, `τ > 0` and `0 ≤ θ ≤ 1`: if `x` is pulsed and
+`x' ≥ a - b x` on every period interval `(kτ, (k + 1) τ)` with `k ≥ k₀`, then
 `ũ(t) - x(t) ≤ max (ũ(k₀τ) - x(k₀τ)) 0 · e^{-b (t - k₀τ)}` for `t ≥ k₀τ`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
@@ -535,8 +539,9 @@ theorem periodicSolution_sub_le {x x' : ℝ → ℝ} (hb : 0 < b) (hτ : 0 < τ)
   · rw [max_eq_right hneg]; nlinarith
   · rw [max_eq_left hpos]; nlinarith
 
-/-- **Global exponential stability of the periodic solution.** Every solution `u` of the
-linear impulsive equation satisfies `|u(t) - ũ(t)| ≤ |u(0) - ũ(0)| e^{-bt}` for `t ≥ 0`.
+/-- **Global exponential stability of the periodic solution.** For `b > 0`, `τ > 0` and `0 ≤ θ ≤ 1`,
+every solution `u` of the linear impulsive equation satisfies
+`|u(t) - ũ(t)| ≤ |u(0) - ũ(0)| e^{-bt}` for `t ≥ 0`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -559,8 +564,8 @@ theorem abs_sub_periodicSolution_le {u : ℝ → ℝ} (hb : 0 < b) (hτ : 0 < τ
       max_le (le_abs_self _) (abs_nonneg _)
     nlinarith
 
-/-- **Global attractivity of the periodic solution.** Every solution `u` of the linear impulsive
-equation satisfies `u(t) - ũ(t) → 0` as `t → ∞`.
+/-- **Global attractivity of the periodic solution.** For `b > 0`, `τ > 0` and `0 ≤ θ ≤ 1`, every
+solution `u` of the linear impulsive equation satisfies `u(t) - ũ(t) → 0` as `t → ∞`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -578,8 +583,9 @@ theorem tendsto_sub_periodicSolution {u : ℝ → ℝ} (hb : 0 < b) (hτ : 0 < �
   filter_upwards [eventually_ge_atTop 0] with t ht
   exact abs_sub_periodicSolution_le hb hτ hθ0 hθ1 hu ht
 
-/-- **Uniqueness of the periodic solution.** A solution `p` of the linear impulsive equation with
-`p(t + τ) = p(t)` for `t ≥ 0` equals the periodic solution on `[0, ∞)`.
+/-- **Uniqueness of the periodic solution.** For `b > 0`, `τ > 0` and `0 ≤ θ ≤ 1`, a solution `p` of
+the linear impulsive equation with `p(t + τ) = p(t)` for `t ≥ 0` equals the periodic solution on
+`[0, ∞)`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007

@@ -242,8 +242,8 @@ private theorem denom_pos' (hp : p.Admissible) : 0 < 1 - (1 - p.θ) * exp (-p.μ
       _ < 1 := by rw [one_mul]; exact he
   linarith
 
-/-- **Eq. (22).** For `kτ < t ≤ (k + 1) τ`,
-`S̃ₑ(t) = 1 - θ e^{-μ (t - kτ)} / (1 - (1 - θ) e^{-μτ})`.
+/-- **Eq. (22).** For admissible parameters (`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a delay kernel on
+`[0, h]`) and `kτ < t ≤ (k + 1) τ`, `S̃ₑ(t) = 1 - θ e^{-μ (t - kτ)} / (1 - (1 - θ) e^{-μτ})`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -262,7 +262,8 @@ theorem periodicSusceptible_eq (hp : p.Admissible) {k : ℤ} {t : ℝ}
   rw [← hDd]
   ring
 
-/-- **Largest susceptible fraction without infection.**
+/-- **Largest susceptible fraction without infection.** For admissible parameters
+(`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a delay kernel on `[0, h]`),
 `S̃ₑ(t) ≤ (1 - e^{-μτ}) / (1 - (1 - θ) e^{-μτ})`, with equality at the pulse time `τ`, so that
 `R* = R₀ · max S̃ₑ`.
 
@@ -285,7 +286,8 @@ theorem periodicSusceptible_le (hp : p.Admissible) (t : ℝ) :
     simpa using MathlibExt.Analysis.ODE.ImpulsiveLinear.periodicSolution_mul_period
       (a := p.μ) hp.μ_pos hp.τ_pos hp.θ_pos.le 1
 
-/-- **The infection-free periodic solution.** `(S̃ₑ, 0)` on `(0, ∞)`, with the constant history
+/-- **The infection-free periodic solution.** For admissible parameters (`μ, R₀, h, τ > 0`,
+`0 < θ < 1`, `f` a delay kernel on `[0, h]`), `(S̃ₑ, 0)` on `(0, ∞)`, with the constant history
 `S̃ₑ(0)`, solves the model.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
@@ -321,7 +323,8 @@ theorem isSolution_infectionFree (hp : p.Admissible) :
   · refine (continuousOn_const (c := p.periodicSusceptible 0)).congr fun t ht => ?_
     simp [max_eq_right ht.2]
 
-/-- **Corollary 1, threshold.** If `R₀ ≤ 1`, then `R* < 1`.
+/-- **Corollary 1, threshold.** For admissible parameters (`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a
+delay kernel on `[0, h]`), if `R₀ ≤ 1`, then `R* < 1`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -353,7 +356,8 @@ private theorem eradicationNumber_eq_div (hp : p.Admissible) :
     rw [div_eq_div_iff hD.ne' h2]; field_simp; ring
   rw [this]; ring
 
-/-- **Corollary 2, threshold in the vaccinated fraction.** `R* < 1` if and only if
+/-- **Corollary 2, threshold in the vaccinated fraction.** For admissible parameters
+(`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a delay kernel on `[0, h]`), `R* < 1` if and only if
 `θ > θ* = (R₀ - 1)(e^{μτ} - 1)`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
@@ -365,7 +369,8 @@ theorem eradicationNumber_lt_one_iff_eradicationFraction_lt (hp : p.Admissible) 
   rw [eradicationNumber_eq_div hp, div_lt_one (by linarith [hp.θ_pos]), eradicationFraction]
   constructor <;> intro h <;> nlinarith
 
-/-- **Corollary 2, threshold in the pulse period.** For `R₀ > 1`, `R* < 1` if and only if
+/-- **Corollary 2, threshold in the pulse period.** For admissible parameters (`μ, R₀, h, τ > 0`,
+`0 < θ < 1`, `f` a delay kernel on `[0, h]`) with `R₀ > 1`, `R* < 1` if and only if
 `τ < τ_* = (1/μ) ln(1 + θ / (R₀ - 1))`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
@@ -379,7 +384,8 @@ theorem eradicationNumber_lt_one_iff_lt_eradicationPeriod (hp : p.Admissible) (h
     eradicationPeriod, one_div, ← div_eq_inv_mul, lt_div_iff₀' hp.μ_pos, lt_log_iff_exp_lt hY,
     ← sub_lt_iff_lt_add', lt_div_iff₀ hR1, mul_comm]
 
-/-- **The persistence number is below the eradication number.** `R_* < R*`.
+/-- **The persistence number is below the eradication number.** For admissible parameters
+(`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a delay kernel on `[0, h]`), `R_* < R*`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -399,7 +405,8 @@ theorem persistenceNumber_lt_eradicationNumber (hp : p.Admissible) :
   rw [persistenceNumber]
   nlinarith
 
-/-- **Corollary 3, threshold in the vaccinated fraction.** `R_* > 1` if and only if
+/-- **Corollary 3, threshold in the vaccinated fraction.** For admissible parameters
+(`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a delay kernel on `[0, h]`), `R_* > 1` if and only if
 `θ < θ_* = (R₀ e^{-μh} - 1)(e^{μτ} - 1) / (R₀ e^{-μh} (e^{μτ} - 1) + 1)`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
@@ -418,8 +425,9 @@ theorem one_lt_persistenceNumber_iff_lt_endemicFraction (hp : p.Admissible) :
   rw [hP, one_lt_div hden2, endemicFraction, ← hA, lt_div_iff₀ hden]
   constructor <;> intro h <;> nlinarith
 
-/-- **Corollary 4, threshold in the pulse period.** If `R₀ e^{-μh} (1 - θ) > 1`, then `R_* > 1` if
-and only if `τ > τ^* = (1/μ) ln(1 + θ / (R₀ e^{-μh} (1 - θ) - 1))`.
+/-- **Corollary 4, threshold in the pulse period.** For admissible parameters (`μ, R₀, h, τ > 0`,
+`0 < θ < 1`, `f` a delay kernel on `[0, h]`) with `R₀ e^{-μh} (1 - θ) > 1`, `R_* > 1` if and only if
+`τ > τ^* = (1/μ) ln(1 + θ / (R₀ e^{-μh} (1 - θ) - 1))`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -441,8 +449,9 @@ theorem one_lt_persistenceNumber_iff_endemicPeriod_lt (hp : p.Admissible)
   rw [hiff]
   constructor <;> intro h <;> nlinarith
 
-/-- **Corollary 5, threshold in the maximal delay.** If `(1 - θ) R* > 1`, then `R_* > 1` if and
-only if `h < h_* = (1/μ) ln(R₀ (1 - θ)(1 - e^{-μτ}) / (1 - (1 - θ) e^{-μτ}))`.
+/-- **Corollary 5, threshold in the maximal delay.** For admissible parameters (`μ, R₀, h, τ > 0`,
+`0 < θ < 1`, `f` a delay kernel on `[0, h]`) with `(1 - θ) R* > 1`, `R_* > 1` if and only if
+`h < h_* = (1/μ) ln(R₀ (1 - θ)(1 - e^{-μτ}) / (1 - (1 - θ) e^{-μτ}))`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -510,7 +519,8 @@ private theorem integral_le_of_le (hp : p.Admissible) {y : ℝ → ℝ} {K : ℝ
           (fun s hs => mul_le_mul_of_nonneg_left (hle s hs) (hf.nonneg s hs))
     _ = K := by rw [intervalIntegral.integral_mul_const, hf.integral_eq_one, one_mul]
 
-/-- **Theorem 1.** If `R* < 1`, every solution that stays nonnegative on `[-h, ∞)` approaches the
+/-- **Theorem 1.** For admissible parameters (`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a delay kernel on
+`[0, h]`), if `R* < 1`, every solution that stays nonnegative on `[-h, ∞)` approaches the
 infection-free periodic solution: `S(t) - S̃ₑ(t) → 0` and `I(t) → 0`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
@@ -708,7 +718,8 @@ theorem tendsto_of_eradicationNumber_lt_one (hp : p.Admissible) {S I : ℝ → �
         _ ≤ ε / 2 := by rw [mul_one]; exact hδ
     linarith
 
-/-- **Susceptibles stay away from zero when `μ > R₀`.** If `R₀ < μ`, every solution with
+/-- **Susceptibles stay away from zero when `μ > R₀`.** For admissible parameters
+(`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a delay kernel on `[0, h]`) with `R₀ < μ`, every solution with
 `0 ≤ S, I ≤ 1` on `[-h, ∞)` eventually satisfies `S(t) ≥ p₀ - ε` for every `ε > 0`, where
 `p₀ = ((μ - R₀) / μ) (1 - θ)(1 - e^{-μτ}) / (1 - (1 - θ) e^{-μτ}) > 0`
 (`fixedPoint (μ - R₀) μ θ τ`, the post-pulse value of the periodic solution of
@@ -761,8 +772,9 @@ theorem eventually_fixedPoint_sub_le (hp : p.Admissible) {S I : ℝ → ℝ} (hs
     (a := p.μ - p.R₀) (by linarith) hμ hτ hθ0.le t
   linarith
 
-/-- **Corollary 1.** If `R₀ ≤ 1`, every solution that stays nonnegative on `[-h, ∞)` approaches
-the infection-free periodic solution.
+/-- **Corollary 1.** For admissible parameters (`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a delay kernel
+on `[0, h]`), if `R₀ ≤ 1`, every solution that stays nonnegative on `[-h, ∞)` approaches the
+infection-free periodic solution.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -772,8 +784,9 @@ theorem tendsto_of_R₀_le_one (hp : p.Admissible) {S I : ℝ → ℝ} (hsol : p
     Tendsto (fun t => S t - p.periodicSusceptible t) atTop (𝓝 0) ∧ Tendsto I atTop (𝓝 0) :=
   tendsto_of_eradicationNumber_lt_one hp hsol hS hI (eradicationNumber_lt_one_of_R₀_le_one hp hR)
 
-/-- **Corollary 2, vaccinated fraction.** If `θ > θ*`, every solution that stays nonnegative on
-`[-h, ∞)` approaches the infection-free periodic solution.
+/-- **Corollary 2, vaccinated fraction.** For admissible parameters (`μ, R₀, h, τ > 0`, `0 < θ < 1`,
+`f` a delay kernel on `[0, h]`), if `θ > θ*`, every solution that stays nonnegative on `[-h, ∞)`
+approaches the infection-free periodic solution.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
@@ -785,8 +798,9 @@ theorem tendsto_of_eradicationFraction_lt (hp : p.Admissible) {S I : ℝ → ℝ
   tendsto_of_eradicationNumber_lt_one hp hsol hS hI
     ((eradicationNumber_lt_one_iff_eradicationFraction_lt hp).mpr hθ)
 
-/-- **Corollary 2, pulse period.** If `R₀ > 1` and `τ < τ_*`, every solution that stays
-nonnegative on `[-h, ∞)` approaches the infection-free periodic solution.
+/-- **Corollary 2, pulse period.** For admissible parameters (`μ, R₀, h, τ > 0`, `0 < θ < 1`, `f` a
+delay kernel on `[0, h]`), if `R₀ > 1` and `τ < τ_*`, every solution that stays nonnegative on
+`[-h, ∞)` approaches the infection-free periodic solution.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
