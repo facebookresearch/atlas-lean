@@ -159,4 +159,53 @@ example : rowRegret MP (cycleP 1) (cycleQ 1) 1 = -2 ∧
       realMatrix_matchingPenniesA_apply]
     norm_num
 
+/-! ### The loss convention of `OptimisticHedge` -/
+
+/-- A `2 × 3` loss matrix. -/
+noncomputable def L : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![0, 1, 2], ![3, 4, 5]]
+
+/-- At the pure profile `(0, 0)` the `OptimisticHedge` gap of `L` is `max_j L 0 j - min_i L i 0`,
+which is `2 - 0 = 2`. -/
+theorem optimisticHedge_dualityGap_L :
+    MathlibExt.GameTheory.OptimisticHedge.dualityGap L
+      ((StdSimplex.single (R := ℝ) (0 : Fin 2)).weights,
+        (StdSimplex.single (R := ℝ) (0 : Fin 3)).weights) = 2 := by
+  have hcol : MathlibExt.GameTheory.OptimisticHedge.colGain L
+      (StdSimplex.single (R := ℝ) (0 : Fin 2)).weights = ![0, 1, 2] := by
+    funext j
+    fin_cases j <;>
+      simp [MathlibExt.GameTheory.OptimisticHedge.colGain, L, StdSimplex.single, Fin.sum_univ_two]
+  have hrow : MathlibExt.GameTheory.OptimisticHedge.rowLoss L
+      (StdSimplex.single (R := ℝ) (0 : Fin 3)).weights = ![0, 3] := by
+    funext i
+    fin_cases i <;>
+      simp [MathlibExt.GameTheory.OptimisticHedge.rowLoss, L, StdSimplex.single,
+        Fin.sum_univ_three]
+  have hsup : univ.sup' univ_nonempty (![0, 1, 2] : Fin 3 → ℝ) = 2 :=
+    le_antisymm (sup'_le _ _ fun j _ => by fin_cases j <;> norm_num)
+      (le_sup' (![0, 1, 2] : Fin 3 → ℝ) (mem_univ (2 : Fin 3)))
+  have hinf : univ.inf' univ_nonempty (![0, 3] : Fin 2 → ℝ) = 0 :=
+    le_antisymm (inf'_le (![0, 3] : Fin 2 → ℝ) (mem_univ (0 : Fin 2)))
+      (le_inf' _ _ fun i _ => by fin_cases i <;> norm_num)
+  simp only [MathlibExt.GameTheory.OptimisticHedge.dualityGap, hcol, hrow, hsup, hinf, sub_zero]
+
+/-- The transposed game with the players swapped has the same gap `2`, as
+`dualityGap_transpose_eq_optimisticHedge` says. -/
+example : dualityGap L.transpose (StdSimplex.single (0 : Fin 3)) (StdSimplex.single (0 : Fin 2)) =
+    2 := by
+  rw [dualityGap_transpose_eq_optimisticHedge, optimisticHedge_dualityGap_L]
+
+/-- Negative control: with the same matrix and the same player order, the row-maximizing gap at
+`(0, 0)` is at least `L 1 0 - L 0 0 = 3`, so it is not the `OptimisticHedge` gap `2`. -/
+example : dualityGap L (StdSimplex.single (0 : Fin 2)) (StdSimplex.single (0 : Fin 3)) ≠
+    MathlibExt.GameTheory.OptimisticHedge.dualityGap L
+      ((StdSimplex.single (R := ℝ) (0 : Fin 2)).weights,
+        (StdSimplex.single (R := ℝ) (0 : Fin 3)).weights) := by
+  rw [optimisticHedge_dualityGap_L]
+  intro h
+  have := sub_le_dualityGap L (StdSimplex.single (0 : Fin 2)) (StdSimplex.single (0 : Fin 3)) 1 0
+  rw [h] at this
+  simp only [MathlibExt.GameTheory.CumulativeBestResponse.single_payoff_single] at this
+  norm_num [L] at this
+
 end MathlibExtTest.GameTheory.MatrixGameCycling
