@@ -33,6 +33,11 @@ The unanimity games (`unanimity`), the Möbius coefficients (`mobiusCoeff`), Mö
 (`mobius_inversion`) and the unanimity expansion of a game (`game_expansion`) are public, for
 reuse by other characterizations such as the additive one in `ShapleyValueAxioms`.
 
+The Möbius coefficient `mobiusCoeff v T` is defined at every finite coalition `T` of any player
+type. Only on a finite player set is a game the combination of the unanimity games of the
+nonempty coalitions with these coefficients (`game_expansion`); the coefficients at nonempty
+coalitions are then the unique such coefficients (`mobiusCoeff_unique` in `ShapleyValueAxioms`).
+
 Source: L. S. Shapley, "A Value for n-Person Games," Contributions to the
 Theory of Games II, Annals of Mathematics Studies 28, Princeton University
 Press (1953), 307--317; modern DOI `10.1515/9781400881970-018`.
@@ -208,16 +213,13 @@ theorem charFun_sum {ι : Type*} (s : Finset ι)
   | empty => simp [charFun_zero]
   | insert _ _ ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, charFun_add, ih]
 
-/-- **Möbius coefficient** (Harsanyi dividend) of a game `v` at a finite coalition `T`:
-`∑_{R ⊆ T} (-1)^{|T| - |R|} v(R)`. It is defined for any player set and reads only the worths of
-the subcoalitions of `T`. When the player set is finite, the coefficients indexed by nonempty
-coalitions are the unique coefficients in the unanimity expansion (`game_expansion`, and
-`mobiusCoeff_unique` in `ShapleyValueAxioms`). -/
+/-- **Möbius coefficient** (Harsanyi dividend) of a game `v` at a finite coalition `T`, for any
+player type: `∑_{R ⊆ T} (-1)^{|T| - |R|} v(R)`, a finite sum over the subcoalitions of `T`. -/
 noncomputable def mobiusCoeff (v : CoopGame Player) (T : Finset Player) : ℝ :=
   ∑ R ∈ T.powerset, (-1 : ℝ) ^ (T.card - R.card) * v.charFun ↑R
 
 omit [DecidableEq Player] [Fintype Player] in
-/-- The Möbius coefficient at the empty coalition is `0`, since games are normalized. -/
+/-- The Möbius coefficient at the empty coalition is `0`. -/
 theorem mobiusCoeff_empty (v : CoopGame Player) : mobiusCoeff v ∅ = 0 := by
   simp [mobiusCoeff, Finset.powerset_empty, Finset.coe_empty, v.empty]
 
