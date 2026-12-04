@@ -179,4 +179,43 @@ example :
     · simp [projectDisplay, dualAtR]
   · fin_cases i <;> fin_cases j <;> simp [projectDisplay, dualAtR]
 
+/-! ### Certificate replay in the displayed eight-row coordinates -/
+
+/-- Corrupting only the high-to-low incentive multiplier leaves the posted-price primal
+feasible but uncovers the positive high-charge column. -/
+example :
+    let y : Fin 8 → ℚ := ![0, 0, 3 / 2, 0, 1, 0, 0, 0]
+    (Matrix.mulVec displayMatrix.transpose y 6 = 0) ∧ displayObj 6 = 1 / 2 ∧
+      RationalLPCertificate.checksLPGap 8 8 displayMatrix displayRhs displayObj
+        displayPrimalThree y 0 = false := by decide +kernel
+
+/-- Zeroing the low-type participation multiplier instead uncovers the positive low-charge
+column. It is the submitted dual, not the feasible primal, that is rejected. -/
+example :
+    let y : Fin 8 → ℚ := ![0, 0, 3 / 2, 0, 0, 0, 1 / 2, 0]
+    (Matrix.mulVec displayMatrix.transpose y 4 = -(1 / 2)) ∧ displayObj 4 = 1 / 2 ∧
+      RationalLPCertificate.checksLPGap 8 8 displayMatrix displayRhs displayObj
+        displayPrimalThree y 0 = false := by decide +kernel
+
+/-- Full extraction with values `1` and `3` satisfies both participation rows but violates
+high-to-low incentive compatibility by `2` in the displayed matrix. -/
+example :
+    let x : Fin 8 → ℚ := ![1, 0, 1, 0, 1, 0, 3, 0]
+    Matrix.mulVec displayMatrix x 4 = 0 ∧ Matrix.mulVec displayMatrix x 5 = 0 ∧
+      Matrix.mulVec displayMatrix x 6 = 2 ∧
+      RationalLPCertificate.checksLPGap 8 8 displayMatrix displayRhs displayObj
+        x (displayDualAtQ (1 / 2)) 0 = false := by decide +kernel
+
+/-- Rejecting the proposed dual does not make charges unbounded. With just high-type
+participation and low-to-high incentive compatibility, both charges are at most `3`. -/
+example (m : MathlibExt.Economics.Screening.Menu)
+    (hm : MathlibExt.Economics.TwoValueBuyer.ProbabilityMenu m)
+    (hir : 0 ≤ MathlibExt.Economics.Screening.utility 3 m.qH m.tH)
+    (hic : MathlibExt.Economics.Screening.utility 1 m.qH m.tH ≤
+      MathlibExt.Economics.Screening.utility 1 m.qL m.tL) :
+    m.tH ≤ 3 ∧ m.tL ≤ 3 := by
+  simp only [MathlibExt.Economics.Screening.utility] at hir hic
+  obtain ⟨_, hl, _, hh⟩ := hm
+  constructor <;> linarith
+
 end DomainsTest.Economics.MechanismDesign.TwoValueBuyerDuals
