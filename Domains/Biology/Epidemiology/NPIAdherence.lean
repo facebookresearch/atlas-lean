@@ -30,13 +30,14 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 # Coupled SIRS–replicator model of adherence to a non-pharmaceutical intervention
 
 Saad-Roy and Traulsen couple an SIRS epidemic in a population of constant size with the
-replicator dynamics of adherence to a symmetric non-pharmaceutical intervention (NPI). `S` and `I`
-are the susceptible and infected fractions, `R = 1 - S - I` the recovered (and vaccinated) one, and
-`x` the share of adherers. Adherence multiplies the transmission risk by `p` for each adhering party
-in an encounter, so transmission is scaled by `b(x) = p x + (1 - x)`; with perceived risk `ξ` and
-cost `c`, non-adherers earn `π_N = -β I ξ (1 - x) - p β I ξ x` and adherers `π_A = p π_N - c`. With
-vaccination of a fraction `q` of births and of susceptibles at rate `ν` (`q = ν = 0` without
-vaccination), the model is
+replicator dynamics of adherence to a non-pharmaceutical intervention (NPI). `S` and `I` are the
+susceptible and infected fractions, `R = 1 - S - I` the recovered (and vaccinated) one, and `x` the
+share of adherers. The NPI lowers an adherer's transmission rate from `β` to `p β`, so the
+epidemic's transmission rate is `b(x) β`, with the average factor `b(x) = p x + (1 - x)`. In the
+game the NPI is symmetric: the transmission risk of an encounter is multiplied by `p` for each
+adhering party, so that, with perceived risk `ξ` and cost `c`, non-adherers earn
+`π_N = -β I ξ (1 - x) - p β I ξ x` and adherers `π_A = p π_N - c`. With vaccination of a fraction
+`q` of births and of susceptibles at rate `ν` (`q = ν = 0` without vaccination), the model is
 
   `S' = μ (1 - q) - b(x) β S I - (μ + ν) S + δ (1 - S - I)`,
   `I' = b(x) β S I - (γ + μ) I`,
@@ -53,9 +54,10 @@ The last equation is the two-strategy replicator equation of the symmetric game 
 
 ## Main results
 
-* `exists_isSolution`: solutions starting in the feasible region
-  `S, I ≥ 0`, `S + I ≤ 1`, `0 ≤ x ≤ 1` exist and stay in it.
-* `coupled_sirs_replicator_npi_adherence`: the replicator form of the adherence equation, the
+* `exists_isSolution`: for nonnegative `β, γ, μ, δ, ν, p` and `0 ≤ q ≤ 1`, solutions starting in
+  the feasible region `S, I ≥ 0`, `S + I ≤ 1`, `0 ≤ x ≤ 1` exist for all `t ≥ 0` and stay in it.
+* `coupled_sirs_replicator_npi_adherence`: for `β, γ, μ > 0`, `δ ≥ 0`, `0 < p < 1`, `ξ, c > 0`
+  and, with vaccination, `0 ≤ q ≤ 1`, `ν ≥ 0`: the replicator form of the adherence equation, the
   equilibria of the model with and without vaccination, and their stability: the disease-free
   equilibria and the threshold `R₀ = β / (γ + μ)` (`R₀ S⁰` with vaccination); the endemic
   equilibria with no and with full adherence; the partial-adherence equilibrium, which exists iff
@@ -91,7 +93,7 @@ do not leave.
 
 * C. M. Saad-Roy and A. Traulsen, "Dynamics in a behavioral–epidemiological model for individual
   adherence to a nonpharmaceutical intervention", Proc. Natl. Acad. Sci. USA 120 (2023)
-  e2311584120.
+  e2311584120, and its SI Appendix.
 -/
 
 @[expose] public section
@@ -122,13 +124,15 @@ at every time `t ≥ 0`, the two-sided derivatives
 where `b(x) = p x + (1 - x)` (`transmissionFactor`), `π_N = -β I ξ (1 - x) - p β I ξ x`
 (`payoffNonadherent`) and `π_A = p π_N - c` (`payoffAdherent`). Here `β` is the transmission rate,
 `γ` the recovery rate, `μ` the birth and death rate, `δ` the rate of waning immunity, `p` the
-factor by which each adhering party in an encounter multiplies transmission, `ξ` the perceived risk
-of infection and `c` the cost of adherence; a fraction `q` of births is vaccinated and susceptibles
-are vaccinated at rate `ν`, and `q = ν = 0` is the model without vaccination. The parameters are
+relative transmission rate of an adherer (whose transmission rate is `p β`; in the payoffs, each
+adhering party in an encounter multiplies the risk by `p`), `ξ` the perceived risk of infection
+and `c` the cost of adherence; a fraction `q` of births is vaccinated and susceptibles are
+vaccinated at rate `ν`, and `q = ν = 0` is the model without vaccination. The parameters are
 arbitrary real numbers, and no initial condition or range of values is imposed.
 
 Source: C. M. Saad-Roy and A. Traulsen, Proc. Natl. Acad. Sci. USA 120 (2023) e2311584120, Model
-(eqs. 1–3 and the payoffs) and Materials and Methods B (eqs. 7–10, with `R = 1 - S - I`). -/
+Framework (eqs. 1, 2 and 3a–3c, with the payoffs) and Materials and Methods B (eqs. 7–10, with
+`R = 1 - S - I`). -/
 structure IsSolution (β γ μ δ p ξ c q ν : ℝ) (S I x : ℝ → ℝ) : Prop where
   /-- Unvaccinated births `μ (1 - q)` enter `S`; susceptibles are infected at per-capita rate
   `b(x) β I` and die or are vaccinated at rate `μ + ν`; recovered hosts lose immunity at rate
@@ -147,14 +151,15 @@ structure IsSolution (β γ μ δ p ξ c q ν : ℝ) (S I x : ℝ → ℝ) : Pro
 
 /-! ### Equilibria -/
 
--- The payoff difference is `π_A - π_N = (1 - p) ξ b(x) β I - c`.
+-- For any real parameters, the payoff difference is `π_A - π_N = (1 - p) ξ b(x) β I - c`.
 private theorem payoff_sub (β ξ p c I x : ℝ) :
     payoffAdherent β ξ p c I x - payoffNonadherent β ξ p I x =
       (1 - p) * ξ * transmissionFactor p x * β * I - c := by
   simp only [payoffAdherent, payoffNonadherent, transmissionFactor]
   ring
 
--- A constant triple is a solution exactly when the three right-hand sides vanish there.
+-- For any real parameters, a constant triple is a solution exactly when the three right-hand
+-- sides vanish there.
 private theorem isSolution_const_iff {β γ μ δ p ξ c q ν S I x : ℝ} :
     IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => x) ↔
       μ * (1 - q) - transmissionFactor p x * β * S * I - (μ + ν) * S + δ * (1 - S - I) = 0 ∧
@@ -172,8 +177,8 @@ private theorem isSolution_const_iff {β γ μ δ p ξ c q ν S I x : ℝ} :
     · rw [h2]; exact hasDerivAt_const t I
     · rw [payoff_sub, h3]; exact hasDerivAt_const t x
 
--- With no infection, the equilibria are the disease-free states `(Sf, 0, 0)` and `(Sf, 0, 1)`,
--- `Sf = (μ (1 - q) + δ) / (μ + ν + δ)`, for any real parameters with `μ + ν + δ ≠ 0`, `c ≠ 0`.
+-- For real parameters with `μ + ν + δ ≠ 0` and `c ≠ 0`, `(S, 0, x)` is an equilibrium iff
+-- `S = Sf = (μ (1 - q) + δ) / (μ + ν + δ)` and `x = 0` or `x = 1`.
 private theorem isSolution_const_diseaseFree_iff {β γ μ δ p ξ c q ν S x : ℝ}
     (hk : μ + ν + δ ≠ 0) (hc : c ≠ 0) :
     IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => 0) (fun _ => x) ↔
@@ -193,8 +198,9 @@ private theorem isSolution_const_diseaseFree_iff {β γ μ δ p ξ c q ν S x : 
     · rw [hS]; field_simp; ring
     · rcases hx with rfl | rfl <;> ring
 
--- With `x = 0` and `I ≠ 0` (real parameters, `β ≠ 0`, `γ + μ + δ ≠ 0`), the equilibria have
--- `S = (γ + μ) / β` and `I = (μ (1 - q) + δ - (μ + ν + δ) S) / (γ + μ + δ)`.
+-- For real parameters with `β ≠ 0` and `γ + μ + δ ≠ 0`, and for `I ≠ 0`, `(S, I, 0)` is an
+-- equilibrium iff `S = (γ + μ) / β` and
+-- `I = (μ (1 - q) + δ - (μ + ν + δ) (γ + μ) / β) / (γ + μ + δ)`.
 private theorem isSolution_const_noAdherence_iff {β γ μ δ p ξ c q ν S I : ℝ} (hI : I ≠ 0)
     (hβ : β ≠ 0) (hg : γ + μ + δ ≠ 0) :
     IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => 0) ↔
@@ -223,8 +229,9 @@ private theorem isSolution_const_noAdherence_iff {β γ μ δ p ξ c q ν S I : 
       linarith
     · rw [hS2]; ring
 
--- With `x = 1` and `I ≠ 0` (real parameters, `p, β ≠ 0`, `γ + μ + δ ≠ 0`), the equilibria have
--- `S = (γ + μ) / (p β)` and `I = (μ (1 - q) + δ - (μ + ν + δ) S) / (γ + μ + δ)`.
+-- For real parameters with `p, β ≠ 0` and `γ + μ + δ ≠ 0`, and for `I ≠ 0`, `(S, I, 1)` is an
+-- equilibrium iff `S = (γ + μ) / (p β)` and
+-- `I = (μ (1 - q) + δ - (μ + ν + δ) (γ + μ) / (p β)) / (γ + μ + δ)`.
 private theorem isSolution_const_fullAdherence_iff {β γ μ δ p ξ c q ν S I : ℝ} (hI : I ≠ 0)
     (hp : p ≠ 0) (hβ' : β ≠ 0) (hg : γ + μ + δ ≠ 0) :
     IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => 1) ↔
@@ -386,8 +393,8 @@ private theorem locallyLipschitz_boxField (β γ μ δ p ξ c q ν : ℝ) :
 `S₀, I₀ ≥ 0`, `S₀ + I₀ ≤ 1` and `0 ≤ x₀ ≤ 1` is the value at `t = 0` of a solution of the model
 (`IsSolution`) that stays in this feasible region for all `t ≥ 0`.
 
-Source: standard; not stated in the main text of the cited source (C. M. Saad-Roy and A. Traulsen,
-Proc. Natl. Acad. Sci. USA 120 (2023) e2311584120). -/
+Source: standard; not stated in the cited source (C. M. Saad-Roy and A. Traulsen, Proc. Natl.
+Acad. Sci. USA 120 (2023) e2311584120). -/
 theorem exists_isSolution {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hμ : 0 ≤ μ)
     (hδ : 0 ≤ δ) (hp : 0 ≤ p) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hν : 0 ≤ ν) {S₀ I₀ x₀ : ℝ}
     (hS₀ : 0 ≤ S₀) (hI₀ : 0 ≤ I₀) (hSI₀ : S₀ + I₀ ≤ 1) (hx₀ : 0 ≤ x₀) (hx₁ : x₀ ≤ 1) :
@@ -524,8 +531,9 @@ private theorem hasFDerivAt_field (β γ μ δ p ξ c q ν : ℝ) (X : Fin 3 →
     simp [jacobian, transmissionFactor, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_three]
     ring
 
--- Proof-only: the strict Routh–Hurwitz test for a real `3 × 3` matrix in terms of its trace,
--- the sum of its principal `2 × 2` minors and its determinant.
+-- Proof-only: the strict Routh–Hurwitz test for a real `3 × 3` matrix `A`: if `-tr A > 0`,
+-- `-det A > 0` and `-det A < (-tr A) M`, where `M` is the sum of the principal `2 × 2` minors of
+-- `A`, then `A` is Hurwitz.
 private theorem isHurwitz_of_routhHurwitz (A : Matrix (Fin 3) (Fin 3) ℝ)
     (h₂ : 0 < -(A 0 0 + A 1 1 + A 2 2)) (h₀ : 0 < -A.det)
     (h₁ : -A.det < -(A 0 0 + A 1 1 + A 2 2) *
@@ -651,7 +659,8 @@ private theorem isHurwitz_partial {a m g e f h : ℝ} (ha : 0 < a) (hm : 0 ≤ m
 
 /-! ### Instability by escape -/
 
--- Proof-only: if `u' ≥ κ u` on `[0, ∞)` with `κ > 0` and `u 0 > 0`, then `u` exceeds any `r`.
+-- Proof-only: if `u' ≥ κ u` on `[0, ∞)` with `κ > 0` and `u 0 > 0`, then for every real `r`,
+-- `u t ≥ r` for some `t ≥ 0`.
 private theorem exists_le_of_growth {u u' : ℝ → ℝ} {κ : ℝ} (hκ : 0 < κ) (hu0 : 0 < u 0)
     (hd : ∀ t, 0 ≤ t → HasDerivAt u (u' t) t) (hg : ∀ t, 0 ≤ t → κ * u t ≤ u' t) (r : ℝ) :
     ∃ t, 0 ≤ t ∧ r ≤ u t := by
@@ -1417,9 +1426,11 @@ private theorem noAdherence_attracting {β γ μ δ p ξ c S₀ I₀ : ℝ}
 /-! ### Algebra of the endemic equilibria without vaccination -/
 
 -- For `β, γ, μ, ξ, c > 0`, `δ ≥ 0` and `0 < p < 1`, write `K = (1 - p) (γ + μ) ξ / c`,
--- `m = μ + δ`, `g = γ + μ + δ` and `S₀ = (γ + μ) / β`. Then `xₘ = Φ / ((1 - p) K m)`, and the
--- payoff difference `(1 - p) ξ β I₀ - c` at `(S₀, I₀, 0)`, `I₀ = m (1 - S₀) / g`, is
--- `c Φ / (g S₀)`, with `Φ = K m (1 - S₀) - g S₀`.
+-- `m = μ + δ`, `g = γ + μ + δ`, `S₀ = (γ + μ) / β`, `Φ = K m (1 - S₀) - g S₀` and
+-- `Ψ = g S₀ - K m (p - S₀)`. Then `xₘ = Φ / ((1 - p) K m)`; the payoff difference
+-- `(1 - p) ξ β I₀ - c` at `(S₀, I₀, 0)`, `I₀ = m (1 - S₀) / g`, is `c Φ / (g S₀)`;
+-- `1 - xₘ = Ψ / ((1 - p) K m)`; and the payoff difference `(1 - p) ξ p β I₁ - c` at
+-- `(S₀ / p, I₁, 1)`, `I₁ = m (1 - S₀ / p) / g`, is `-c Ψ / (g S₀)`.
 private theorem partialX_eq_and_payoff {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
     let K := (1 - p) * (γ + μ) * ξ / c
@@ -1456,9 +1467,10 @@ private theorem partialX_eq_and_payoff {β γ μ δ p ξ c : ℝ} (hβ : 0 < β)
 /-! ### The clauses of the main theorem -/
 
 -- The disease-free equilibria of the model with vaccination (`β, γ, μ, c > 0`, `δ, p ≥ 0`,
--- `0 ≤ q ≤ 1`, `ν ≥ 0`): they are `(Sf, 0, 0)` and `(Sf, 0, 1)`; the first is
--- locally asymptotically stable for all solutions if `R₀ Sf < 1` and not Lyapunov stable for the
--- feasible solutions if `R₀ Sf > 1`; the second is never Lyapunov stable for them.
+-- `0 ≤ q ≤ 1`, `ν ≥ 0`, any real `ξ`): `(S, 0, x)` is an equilibrium iff it is `(Sf, 0, 0)` or
+-- `(Sf, 0, 1)`; the first is locally asymptotically stable for all solutions if `R₀ Sf < 1` and
+-- not Lyapunov stable for the feasible solutions if `R₀ Sf > 1`; the second is never Lyapunov
+-- stable for them.
 private theorem diseaseFree_clauses {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 ≤ p) (hc : 0 < c) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (hν : 0 ≤ ν) :
@@ -1521,9 +1533,10 @@ private theorem diseaseFree_clauses {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < �
       (by linarith) (by simp; linarith)
 
 -- The endemic equilibria with `x = 0` and `x = 1` of the model with vaccination, in terms of
--- `R₀ = β / (γ + μ)` (`β, γ, μ, p > 0`, `δ ≥ 0`, any real `q, ν`): for `I ≠ 0`, `(S, I, 0)` is an
--- equilibrium iff `S = 1 / R₀` and `I = (μ (1 - q) + δ - (μ + ν + δ) / R₀) / (γ + μ + δ)`, and
--- `(S, I, 1)` iff the same holds with `p R₀` for `R₀`.
+-- `R₀ = β / (γ + μ)` (`β, γ, μ, p > 0`, `δ ≥ 0`, any real `ξ, c, q, ν`): for `I ≠ 0`,
+-- `(S, I, 0)` is an equilibrium iff `S = 1 / R₀` and
+-- `I = (μ (1 - q) + δ - (μ + ν + δ) / R₀) / (γ + μ + δ)`, and `(S, I, 1)` iff the same holds with
+-- `p R₀` for `R₀`.
 private theorem boundary_clauses {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) :
     (∀ S I : ℝ, I ≠ 0 →
@@ -1549,8 +1562,8 @@ private theorem boundary_clauses {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < β) 
     rw [e1, e2]
 
 -- The endemic equilibria with `x = 0` and `x = 1` of the model without vaccination
--- (`β, γ, μ, p > 0`, `δ ≥ 0`): their formulas, and their existence in the feasible region with
--- `I > 0` exactly when `R₀ > 1`, respectively `p R₀ > 1`.
+-- (`β, γ, μ, p > 0`, `δ ≥ 0`, any real `ξ, c`): their formulas, and their existence in the feasible
+-- region with `I > 0` exactly when `R₀ > 1`, respectively `p R₀ > 1`.
 private theorem boundary_base_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) :
     (∀ S I : ℝ, I ≠ 0 →
@@ -1620,8 +1633,10 @@ private theorem boundary_base_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) 
     hex _ (mul_pos hp0 hR₀) 1 hb1 zero_le_one le_rfl⟩
 
 -- Signs at the partial-adherence equilibrium of the model without vaccination
--- (`β, γ, μ, ξ, c > 0`, `δ ≥ 0`, `0 < p < 1`): `xₘ > 0` iff the payoff difference at `E₀` is
--- positive, `xₘ < 1` iff the payoff difference at `E₁` is negative, and `xₘ > 0` forces `R₀ > 1`.
+-- (`β, γ, μ, ξ, c > 0`, `δ ≥ 0`, `0 < p < 1`), with `R₀ = β / (γ + μ)`,
+-- `I₀ = (μ + δ) / (μ + δ + γ) (1 - 1 / R₀)` and `I₁ = (μ + δ) / (μ + δ + γ) (1 - 1 / (p R₀))`:
+-- `xₘ > 0` iff `(1 - p) ξ β I₀ - c > 0`, `xₘ < 1` iff `(1 - p) ξ p β I₁ - c < 0`, and `xₘ > 0`
+-- forces `R₀ > 1`.
 private theorem partial_signs {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ) (hμ : 0 < μ)
     (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
     let xₘ := 1 / (1 - p) * (1 - (γ + μ) / (β * ((1 - p) * (γ + μ) * ξ / c *
@@ -1667,7 +1682,8 @@ private theorem partial_signs {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0
 -- The partial-adherence equilibrium of the model without vaccination (`β, γ, μ, ξ, c > 0`,
 -- `δ ≥ 0`, `0 < p < 1`): its formulas, its existence in the feasible region exactly when
 -- `0 < xₘ < 1`, and, when it exists, its local asymptotic stability for all solutions and the
--- instability of `E₀` and, if `p R₀ > 1`, of `E₁` for the feasible solutions.
+-- instability, for the feasible solutions, of the no-adherence endemic equilibrium and, if
+-- `p R₀ > 1`, of the full-adherence one.
 private theorem partial_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ) (hμ : 0 < μ)
     (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
     let Iₘ := (μ + δ) / ((1 - p) * (γ + μ) * (μ + δ) * ξ / c + γ + μ + δ)
@@ -1791,8 +1807,8 @@ private theorem partial_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ :
 
 -- The threshold for the no-adherence endemic equilibrium `E₀` of the model without vaccination
 -- (`β, γ, μ, ξ, c > 0`, `δ ≥ 0`, `0 < p < 1`, `R₀ > 1`): `E₀` is Lyapunov stable for the feasible
--- solutions iff `c / ξ` is at least the threshold, it then also attracts the feasible solutions
--- that start near it, and the threshold condition is `xₘ ≤ 0`.
+-- solutions iff `c / ξ` is at least `(R₀ - 1) (1 - p) (γ + μ) (μ + δ) / (γ + μ + δ)`, it then also
+-- attracts the feasible solutions that start near it, and this condition is `xₘ ≤ 0`.
 private theorem threshold_clause {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ) (hμ : 0 < μ)
     (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c)
     (hR : 1 < β / (γ + μ)) :
@@ -1868,8 +1884,8 @@ private theorem partial_ratio {β γ μ δ p : ℝ} (c' ξ' c'' ξ'' : ℝ) (h :
   exact ⟨hS, hI, by simp only [xₘ, hS]⟩
 
 -- The partial-adherence equilibria of the model with vaccination (`β, γ, μ, ξ, c > 0`, `δ ≥ 0`,
--- `0 < p < 1`, `ν ≥ 0`, any real `q`): for `I ≠ 0` and `0 < x < 1`, `(S, I, x)` is an equilibrium
--- iff it is `(Sₘ, Iₘ, xₘ)` with the vaccination formulas.
+-- `p < 1`, `ν ≥ 0`, any real `q`): for `I ≠ 0` and `0 < x < 1`, `(S, I, x)` is an equilibrium iff
+-- it is `(Sₘ, Iₘ, xₘ)` with the vaccination formulas.
 private theorem partial_vaccination_clause {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) (hν : 0 ≤ ν) :
     ∀ S I x : ℝ, I ≠ 0 → 0 < x → x < 1 →
@@ -1973,14 +1989,24 @@ asymptotically stable if `R₀ S⁰ < 1` and unstable if `R₀ S⁰ > 1`, and th
 
 Source: C. M. Saad-Roy and A. Traulsen, "Dynamics in a behavioral–epidemiological model for
 individual adherence to a nonpharmaceutical intervention", Proc. Natl. Acad. Sci. USA 120 (2023)
-e2311584120: the model, the payoff matrix and the replicator equation as the rule of social
-learning (Model, eqs. 1–3); the equilibria `(1, 0, 0)`, `(1, 0, 1)`, `E₀`, `E₁` and
-`(Sₘ, Iₘ, xₘ)`, the stability of the first and the instability of the second, the dependence on
-`c / ξ` only, the existence condition `0 < xₘ < 1`, the nonexistence of `E₁` for `p R₀ < 1`, and the
-local stability of `(Sₘ, Iₘ, xₘ)` together with the instability of `E₀` and `E₁` when it exists
-(Materials and Methods A, eqs. 4–6); the value of `c / ξ` at which `xₘ = 0` (caption of
-Fig. 4); and the vaccination model, `S⁰`, the reproduction number `R₀ S⁰` and the endemic
-equilibria with vaccination (Materials and Methods B, eqs. 7–13). -/
+e2311584120, with its SI Appendix. Model Framework (eqs. 1, 2 and 3a–3c) gives the model, the
+payoff matrix and the replicator equation as the rule of social learning. SI Appendix Theorem 1
+lists the equilibria `(1, 0, 0)`, `(1, 0, 1)`, `E₀` (part 3a, for `R₀ > 1`), `E₁` (part 3b, for
+`p R₀ > 1`) and `(Sₘ, Iₘ, xₘ)` (part 3c, eqs. 1–3 of the SI Appendix), and its proof notes that
+`E₀` and `E₁` lie in the feasible region only for `R₀ > 1`, respectively `p R₀ > 1`. SI Appendix
+Theorem 2 gives the local asymptotic stability of `(1, 0, 0)` for `R₀ < 1`, its instability for
+`R₀ > 1` and the instability of `(1, 0, 1)` (parts 1–2), the local asymptotic stability of `E₀`
+for `c / ξ` above the threshold and its instability below it (part 3a), and the local asymptotic
+stability of `(Sₘ, Iₘ, xₘ)` (parts 3b–3c). Materials and Methods A (eqs. 4–6) adds that `Sₘ`,
+`Iₘ` and `xₘ` depend on `c` and `ξ` only through `c / ξ`, that `(Sₘ, Iₘ, xₘ)` exists only when
+`0 < xₘ < 1` and is then locally stable while `E₀` and `E₁` (if it exists) are unstable, and that
+`E₁` does not exist for `p R₀ < 1`; the caption of Fig. 4 gives the value of `c / ξ` at which
+`xₘ = 0`. With vaccination, Materials and Methods B (eqs. 7–13) gives the model, `S⁰`, the
+reproduction number `R₀ S⁰` and the endemic equilibria, and SI Appendix Theorems 3 and 4 give the
+equilibria (eqs. 17–19 of the SI Appendix) and their stability. Two parts go beyond the source: the
+stability and attraction of `E₀` when `c / ξ` equals the threshold (SI Appendix Theorem 2(3a) has
+strict inequalities only), and the existence of `(Sₘ, Iₘ, xₘ)` when `p R₀ = 1` (SI Appendix
+Theorem 1(3c) treats `p R₀ > 1` and `p R₀ < 1`). -/
 theorem coupled_sirs_replicator_npi_adherence {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
     let R₀ := β / (γ + μ)
