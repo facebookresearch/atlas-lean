@@ -4,7 +4,7 @@ Let $A$ be a semilocal commutative ring and suppose $(a,b)\in W_A(A)$. Then some
 
 ## Proof sketch
 
-At each maximal ideal choose residue $t=0$ when $a$ is nonzero in the residue field and residue $t=1$ otherwise; in the latter case $b$ is nonzero. The distinct-maximal-ideal comaximality theorem and the Chinese remainder isomorphism lift these finitely many choices to one $t\in A$. The element $a+tb$ belongs to no maximal ideal. The native nonunit-maximal-ideal theorem then implies that it is a unit.
+At each maximal ideal choose residue $t=0$ when $a$ is nonzero in the residue field and residue $t=1$ otherwise; in the latter case $b$ is nonzero. The distinct-maximal-ideal comaximality theorem and the Chinese remainder isomorphism lift these finitely many choices to one $t\in A$. The element $a+tb$ belongs to no maximal ideal. The nonunit-maximal-ideal theorem then implies that it is a unit.
 
 ## Depends on
 

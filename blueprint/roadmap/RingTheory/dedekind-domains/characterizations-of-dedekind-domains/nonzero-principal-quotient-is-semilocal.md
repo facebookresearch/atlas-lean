@@ -4,7 +4,7 @@ If $A$ is a Dedekind domain and $0\ne a\in A$, then $A/aA$ is semilocal.
 
 ## Proof sketch
 
-Put $I=aA\ne0$. Every maximal ideal $M$ containing $I$ is nonzero and prime, so it defines a height-one spectrum point. Reverse ideal divisibility gives $M\mid I$. The finite-prime-divisor theorem therefore gives only finitely many such $M$. The quotient-maximal-ideal bijection identifies these with the maximal ideals of $A/I$. If $a$ is a unit, both sets are empty.
+Put $I=aA\ne0$. The existing prime-containment finiteness theorem gives only finitely many prime ideals of $A$ containing $I$. Every maximal ideal containing $I$ is prime, and the quotient-maximal-ideal bijection identifies these maximal ideals with those of $A/I$. Thus the quotient is semilocal. If $a$ is a unit, both sets of maximal ideals are empty.
 
 ## Depends on
 
@@ -13,9 +13,7 @@ Put $I=aA\ne0$. Every maximal ideal $M$ containing $I$ is nonzero and prime, so 
 
 ## Proof depends on
 
-- [Height-one prime spectrum of a Dedekind domain](prime-divisors-and-residue-quotients/height-one-prime-spectrum.md)
-- [A nonzero Dedekind ideal has finitely many prime divisors](prime-divisors-and-residue-quotients/finite-nonzero-ideal-prime-divisors.md)
-- [Ideal divisibility is reverse containment in a Dedekind domain](prime-divisors-and-residue-quotients/ideal-divisibility-is-reverse-containment.md)
+- [Finitely many primes contain a nonzero ideal](../prime-factorization-of-fractional-ideals/finite-set-of-is-prime-and-le.md)
 - [A maximal ideal is prime](../../commutative-rings/maximal-ideals-and-quotients/maximal-ideal-is-prime.md)
 - [Maximal ideals of a quotient ring](../../commutative-rings/maximal-ideals-and-quotients/quotient-maximal-ideal-correspondence.md)
 

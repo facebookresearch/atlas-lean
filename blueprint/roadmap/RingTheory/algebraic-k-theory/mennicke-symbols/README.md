@@ -33,3 +33,5 @@ Relative elementary operations on unimodular pairs lead to group-valued symbols 
 - [A finite symbol family lies in one residue-unit image](finite-symbol-family-residue-unit-image.md)
 
 - [The image of a Dedekind Mennicke symbol is an abelian subgroup](mennicke-symbol-image-is-abelian-subgroup.md)
+
+- [Unit-ideal Mennicke vanishing passes to any localization](unit-ideal-mennicke-vanishing-localizes.md)
