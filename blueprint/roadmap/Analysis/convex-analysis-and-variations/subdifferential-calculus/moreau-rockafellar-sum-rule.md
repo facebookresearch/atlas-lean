@@ -1,20 +1,29 @@
 # Moreau–Rockafellar sum rule
 
-Let $X$ be a real normed space and $f, g : X \to (-\infty, \infty]$ convex functions. For every $x$ at which both are finite, $\partial f(x) + \partial g(x) \subseteq \partial (f + g)(x)$. If some point of $\operatorname{dom} f \cap \operatorname{dom} g$ is a point of continuity of $g$ (the Moreau–Rockafellar qualification condition), equality holds for every $x$. In $\mathbb R^n$ it suffices that the relative interiors of the domains meet.
+For proper convex f,g on a real normed X, ∂f(x)+∂g(x)⊂∂(f+g)(x). If g is norm-continuous at some common finite point, equality holds for every x. In finite-dimensional X a nonempty intersection of the relative domain interiors also suffices. Without qualification the original tangent disk and lower half-plane give strict inclusion.
 
-Without a qualification condition the inclusion can be strict. In $\mathbb R^2$, let $f$ be the indicator function of the closed disk of radius $1$ centred at $(0, 1)$ and $g$ the indicator function of the half-plane $\{z_2 \le 0\}$. The two sets meet only at the origin, so $\partial(f + g)(0) = \mathbb R^2$, while $\partial f(0) + \partial g(0) = \{0\} \times (-\infty, 0] + \{0\} \times [0, \infty) = \{0\} \times \mathbb R$.
+## Proof sketch
+
+The unconditional inclusion follows by adding subgradient inequalities. For equality normalize at a subgradient of the sum, separate the strict epigraph difference from0, and use the domain neighborhood to prove that the real height coefficient is positive. This splits the subgradient. In finite dimension apply the same argument in the span of the domain difference; common relative interior supplies its required neighborhood. The separately computed normal cones prove the strict-inclusion example.
 
 ## Depends on
 
 - [Subdifferential of a convex function](convex-subdifferential.md)
+- [Proper lower semicontinuous convex functions](sum-rules-and-qualification/convex-functions-and-normal-cones/proper-closed-convex-function.md)
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once:
-
-- the equality is proved from the [Hahn–Banach separation theorem](../../banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md), separating the epigraph of $f - x^*$ from the hypograph of $-g$, with the qualification condition ruling out a vertical separating hyperplane (proof obligation)
+- [The unconditional subgradient sum inclusion](sum-rules-and-qualification/subgradient-sum-inclusion.md)
+- [The subgradient sum rule with a norm-continuity qualification](sum-rules-and-qualification/qualified-normed-subgradient-sum.md)
+- [The subgradient sum rule under a finite-dimensional relative-interior qualification](sum-rules-and-qualification/finite-relative-interior-subgradient-sum.md)
+- [The subgradient sum inclusion can be strict without qualification](sum-rules-and-qualification/qualification-counterexample/unqualified-subgradient-sum-strict.md)
 
 ## Sources
+
+- Mathlib, fixed revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/LocallyConvex/Separation.lean), geometric_hahn_banach_open and geometric_hahn_banach_open_point, full proofs, lines89–130.
+- Atlas-Lean, public revision a4027e7c17e55751cd10e36adfbe23c97a773398, existing convex-subdifferential implementation — [source edition](https://github.com/facebookresearch/atlas-lean/blob/a4027e7c17e55751cd10e36adfbe23c97a773398/MathlibExt/Analysis/Convex/Subdifferential.lean), MetaMathlibExt.convexSubdifferential and mem_convexSubdifferential_iff, complete definitions; finite-value guards are explicit.
+- Patrick L. Combettes, Monotone operator theory in convex optimization, Mathematical Programming 170 (2018), 177–206, DOI 10.1007/s10107-018-1303-3 — [source edition](https://doi.org/10.1007/s10107-018-1303-3), §1 equations(1.10)–(1.14), Theorem1.4, printed pp.179–180; §2 proper/closed convex and indicator notation, pp.181–182.
+- E. K. Ryu and S. Boyd, A Primer on Monotone Operator Methods, Applied and Computational Mathematics 15(1) (2016), 3–43 — [source edition](https://web.stanford.edu/~boyd/papers/pdf/monotone_primer.pdf), §2, subdifferential and proper/closed definitions, printed pp.4–5; normal-cone operator and indicator comparison, printed p.12.
 
 - R. T. Rockafellar, *Convex Analysis*, Princeton University Press, 1970, Section 23 (subgradients) and Theorem 23.8 (sum rule)
 - H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in Hilbert Spaces*, 2nd ed., Springer, 2017, Chapter 16
