@@ -28,7 +28,7 @@ A feasible set of winning requests is pairwise disjoint, not merely small in tot
 
 *Solution.* Distribute the sum of `bid − pay` and cancel the payments; for the optimum use the defining property of `sup'`. Checked: `ex2_2_accounting`, `ex2_2_opt_dominates`; the comparator characterization and the identity with report-dependent payments in `Welfare.lean`.
 
-**2.3 (refute).** Show that a factor below one fails even in the zero market, that factor one works there without division, and that a rule serving nobody at a positive-value profile has no finite factor. Removing the only welfare-maximizing outcome from the feasible menu also prevents certification.
+**2.3 (refute).** In the zero market, does the welfare inequality alone rule out a factor of `1/2`? Explain what the definition requires, why factor one works without division, and why a rule serving nobody at a positive-value profile has no finite factor. Check what happens to the certificate if the chosen outcome is removed from the feasible menu.
 
 *Solution.* With all values zero, `OPT = ALG = 0`, so `0 ≤ α · 0` holds for every `α`; the convention `α ≥ 1` rules out `1/2`. Serving nobody gives `ALG = 0 < 9 = OPT`. Checked: the zero-market and no-service examples in `Welfare.lean`; `ex2_3_empty_market`.
 

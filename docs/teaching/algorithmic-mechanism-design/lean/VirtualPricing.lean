@@ -285,7 +285,7 @@ theorem flat_generalized (q : Fin 1 → ℝ) :
   simp only [le_refl, ↓reduceIte] at this
   linarith
 
-/-- The library's existence theorem gives such a cutoff for every regular instance. -/
+/-- A nonempty finite regular market admits half calibration; here there is one item. -/
 theorem flat_exists :
     ∃ ν₁₂ : ℝ, ∃ p : Fin 1 → ℝ, IsVirtualCutoff flatValues ν₁₂ p ∧
       noSaleProb (fun (_ : Fin 1) => flat) (fun _ => 1) (fun _ => 4) p = 1 / 2 :=

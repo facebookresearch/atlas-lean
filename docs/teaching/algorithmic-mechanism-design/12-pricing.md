@@ -16,7 +16,7 @@ Each customer wants one item or two distinct items (duplicates allowed) and buys
 
 ## Sequential posted prices
 
-The item is offered in a fixed order at a price `p` fixed before any bid; the first bidder whose bid lies in the acceptance set (between `(p, ∞)` and `[p, ∞)`) buys at `p`. The offer does not depend on the bidder's own bid, so the mechanism is DSIC and IR for both tie decisions. With independent nonnegative integrable values and `p = E[max]/2`, expected *welfare* is at least `p`, and the factor `1/2` is sharp. Revenue is `p` times the sale probability and is not bounded by half the expected maximum.
+The item is offered in a fixed order at a price `p` fixed before any bid; the first bidder whose bid lies in the acceptance set (between `(p, ∞)` and `[p, ∞)`) buys at `p`. The offer does not depend on the bidder's own bid, so the mechanism is DSIC and IR for both tie decisions. With independent nonnegative integrable values and `p = E[max]/2`, expected *welfare* is at least `p`, and the factor `1/2` is sharp. Revenue is `p` times the sale probability, so it is **at most** `p`. Unlike welfare, revenue need not reach `p`: for one bidder equally likely to value the item at `0` or `4`, the threshold is `1` and expected revenue is `1/2`.
 
 **Library results** (namespace `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice`): `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice.mechanism_isDSIC`, `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice.mechanism_isIndividuallyRational`, `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice.welfare_eq_singleThresholdReward`, `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice.expected_welfare_ge_half_expected_max`, `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice.half_is_sharp`, `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice.revenue_eq`.
 
@@ -52,9 +52,9 @@ The library's regime (`RegularValues`): each value has a bounded support `[aᵢ,
 
 *Solution.* That vector earns `8 ≤ 4 · 21/4`. DSIC from `mechanism_isDSIC` with `(3, ∞) ⊆ A ⊆ [3, ∞)`. Checked: `ex12_2_factor_four`, `ex12_2_dsic`.
 
-**12.3 (refute).** Show that the random-cut guarantee is not about welfare; that the tie decision of a posted price changes welfare but not revenue; and that a price read from the bidder's own report is not DSIC.
+**12.3 (refute).** Give one item 31 singleton customers, ordered by values `1, 1/2, …, 1/31`. Does the random-cut algorithm also approximate optimal welfare within four? Then show that the tie decision of a posted price can change welfare but not revenue, and that a price read from the bidder's own report need not be truthful.
 
-*Solution.* The values total `9 > 8`. Bids `3, 5` at price `3`: buying at equality gives welfare `3`, strict acceptance `5`, revenue `3` either way. Charging half the own bid for sure service rewards bidding `0`. Checked: `ex12_3_not_welfare`, `ex12_3_tie_decides_welfare`, `ex12_3_own_report`.
+*Solution.* The price `1/k` sells to exactly `k` customers and earns `1`. The first maximizing candidate is `1`, so either cut returns price `1` and serves only the first customer: welfare `1`. At price zero everyone buys, yielding welfare `1 + 1/2 + … + 1/31 > 4`. Thus even **expected** welfare fails the putative factor-four bound, though the revenue guarantee holds. For bids `3, 5` at price `3`, buying at equality gives welfare `3`, strict acceptance `5`, and revenue is `3` either way. Charging half the own bid for sure service rewards bidding `0`. Checked: `ex12_3_not_welfare`, `ex12_3_tie_decides_welfare`, `ex12_3_own_report`.
 
 **12.4 (compute).** Two items with independent values uniform on `[1, 3]`. Find the virtual valuation, `ν₁/₂`, the CHK prices, their no-sale probability and revenue, and the bound Theorem 14 gives. Warm-up by hand: one item uniform on `[0, 1]`.
 

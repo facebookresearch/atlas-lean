@@ -10,7 +10,7 @@
 
 ## Lesson
 
-Fix the other bids. For types `s < t`, adding the two DSIC inequalities cancels the payments and forces `x(s) ≤ x(t)`. For binary service on nonnegative bids the winning reports form an upper set `W`, which may include or exclude its lower endpoint and may be empty. Charge `inf W` on a win and `0` on a loss: a winner values service at least at the cutoff, a loser at most. If nobody can win, nobody is charged, and the infimum of the empty set is never used.
+Fix the other bids. For types `s < t`, adding the two DSIC inequalities cancels the payments and forces `x(s) ≤ x(t)`. For binary service on nonnegative bids the winning reports form an upper set `W`, which may include or exclude its lower endpoint and may be empty. Charge `inf W` on a win and `0` on a loss. If service is possible, a truthful winner has value at least the cutoff and a truthful loser has value at most the cutoff. If nobody can win, nobody is charged, and the infimum of the empty set is never used.
 
 **Library results** (namespace `MathlibExt.GameTheory.MechanismDesign.CriticalBid`).
 

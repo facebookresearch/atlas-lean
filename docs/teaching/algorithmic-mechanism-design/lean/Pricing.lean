@@ -57,17 +57,27 @@ theorem ex12_1_zero_price :
       payment (![0, 3, 2] : Fin 3 → ℚ) ⟨.single 0, 0⟩ = 0 := by
   decide +kernel
 
-/-- **Exercise 12.2 (prove).** Balcan–Blum Theorem 3.1 against a concrete nonnegative price
-vector: `(3/2, 3/2, 2)` earns `8 ≤ 4 · 21/4`. -/
+/-- **Exercise 12.2 (prove).** Apply the factor-four theorem for the whole-market orientation
+variant to `(3/2, 3/2, 2)`, which earns `8 ≤ 4 · 21/4`. -/
 theorem ex12_2_factor_four :
     revenue market ![3 / 2, 3 / 2, 2] = 8 ∧
       revenue market ![3 / 2, 3 / 2, 2] ≤ 4 * expectedRevenue market :=
   ⟨by decide +kernel, revenue_le_four_mul_expectedRevenue market (by decide +kernel)⟩
 
-/-- **Exercise 12.3 (refute).** The guarantee is about revenue, not welfare: the customers'
-values total `9`, more than the `8` of these prices. -/
+/-- One item with customers in decreasing order of value: `1, 1/2, …, 1/31`. -/
+def harmonicMarket : List (Customer (Fin 1) ℚ) :=
+  (List.range 31).map fun i ↦ ⟨.single 0, 1 / (i + 1 : ℚ)⟩
+
+/-- Welfare sums the values of those who buy, not what they pay. -/
+def servedWelfare (p : Fin 1 → ℚ) : ℚ :=
+  ((harmonicMarket.filter fun c => c.demand.price p ≤ c.value).map Customer.value).sum
+
+/-- **Exercise 12.3.** Every cut selects the price `1`: welfare is `1`, less than one quarter
+of the welfare at price `0` (when everyone buys). The revenue theorem does not extend to welfare. -/
 theorem ex12_3_not_welfare :
-    (market.map Customer.value).sum = 9 ∧ revenue market ![3 / 2, 3 / 2, 2] < 9 := by
+    (∀ S : Finset (Fin 1), chosenPrices harmonicMarket S = ![1] ∧
+      servedWelfare (chosenPrices harmonicMarket S) = 1) ∧
+      4 < servedWelfare (fun _ ↦ 0) := by
   decide +kernel
 
 end Graph
