@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Bioinformatics.Assembly.StringGraphConstruction
 public import CSLibExt.Bioinformatics.Indexing.BWT
+public import CSLibExt.Algorithms.Lean.StringMatching.Basic
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Nodup
 
@@ -95,6 +96,7 @@ namespace Cslib.Bioinformatics.Assembly.FMIndexStringGraph
 
 open Cslib.Bioinformatics.Assembly.SuffixPrefixMatch
 open Cslib.Bioinformatics.Assembly.StringGraphConstruction
+open Cslib.Algorithms.Lean.StringMatching (occurrences)
 
 variable {σ : Type*}
 
@@ -612,13 +614,10 @@ def fsgClusters [DecidableEq ι] (Q : Queries σ ι) (Γ : List σ) (m : ℕ) :
     List (List σ × List (List σ × List ι)) :=
   clusterTrace Q Γ m [] (basicArcSets Q Γ m)
 
--- The number of positions `i ≤ |r|` at which `ω` occurs in `r`.
-def occurrences [DecidableEq σ] (ω r : List σ) : ℕ :=
-  (List.range (r.length + 1)).countP fun i => decide (ω <+: r.drop i)
-
 /-- **Faithful string queries.** The queries `Q` answer for the list of reads `rs`, with read
 identifiers decoded by `dec`: on every nonempty string `ω`, `suff`, `pref` and `substr` count the
-reads with suffix `ω`, the reads with prefix `ω` and the occurrences of `ω` in the reads, the
+reads with suffix `ω`, the reads with prefix `ω` and the occurrences of `ω` in the reads (the
+offsets `StringMatching.occurrences ω r` of each read `r`), the
 identifiers in `listpref ω` decode, without repetition, to the reads with prefix `ω`, and
 identifiers returned by two queries that decode to the same read are equal.
 
@@ -629,7 +628,7 @@ structure IsFaithful [DecidableEq σ] (Q : Queries σ ι) (rs : List (List σ)) 
     Prop where
   suff : ∀ ω : List σ, ω ≠ [] → Q.suff ω = rs.countP fun r => decide (ω <:+ r)
   pref : ∀ ω : List σ, ω ≠ [] → Q.pref ω = rs.countP fun r => decide (ω <+: r)
-  substr : ∀ ω : List σ, ω ≠ [] → Q.substr ω = (rs.map (occurrences ω)).sum
+  substr : ∀ ω : List σ, ω ≠ [] → Q.substr ω = (rs.map fun r => (occurrences ω r).length).sum
   listpref : ∀ ω : List σ, ω ≠ [] →
     ((Q.listpref ω).map dec).Perm (rs.filter fun r => decide (ω <+: r))
   inj : ∀ (ω ω' : List σ) (i j : ι), ω ≠ [] → ω' ≠ [] → i ∈ Q.listpref ω → j ∈ Q.listpref ω' →
@@ -681,9 +680,21 @@ private theorem sum_pos_iff (l : List ℕ) : 0 < l.sum ↔ ∃ x ∈ l, 0 < x :=
 private def innerOcc (ω r : List σ) : ℕ :=
   (List.range (r.length + 1)).countP fun i => decide (ω <+: r.drop i ∧ i + ω.length ≠ r.length)
 
+-- The number of occurrences of `ω` in `r` counts the positions `i ≤ |r|` at which `ω` occurs.
+private theorem length_occurrences (ω r : List σ) :
+    (occurrences ω r).length =
+      (List.range (r.length + 1)).countP fun i => decide (ω <+: r.drop i) := by
+  rw [List.countP_eq_length_filter]
+  unfold occurrences
+  congr 1
+  refine List.filter_congr fun i hi => ?_
+  have hi' : i ≤ r.length := Nat.lt_succ_iff.1 (List.mem_range.1 hi)
+  simp [Cslib.Algorithms.Lean.StringMatching.matchAt_iff, hi']
+
 private theorem occurrences_eq (ω r : List σ) :
-    occurrences ω r = (if ω <:+ r then 1 else 0) + innerOcc ω r := by
-  unfold occurrences innerOcc
+    (occurrences ω r).length = (if ω <:+ r then 1 else 0) + innerOcc ω r := by
+  rw [length_occurrences]
+  unfold innerOcc
   rw [List.countP_eq_length_filter, List.length_eq_countP_add_countP
     (fun i => decide (i + ω.length = r.length)), List.countP_filter, List.countP_filter]
   congr 1
@@ -1804,7 +1815,7 @@ private theorem countP_pref (rs : List (List σ)) {ω : List σ} (hω : ω ≠ [
 private theorem countP_substr (rs : List (List σ)) {ω : List σ} (hω : ω ≠ []) :
     (List.range ((collectionText rs).length + 1)).countP
       (fun i => decide (ω.map ((↑) : σ → WithBot σ) <+: (collectionText rs).drop i)) =
-      (rs.map (occurrences ω)).sum := by
+      (rs.map fun r => (occurrences ω r).length).sum := by
   obtain ⟨a, ω₀, rfl⟩ := List.exists_cons_of_ne_nil hω
   induction rs with
   | nil =>
@@ -1812,16 +1823,16 @@ private theorem countP_substr (rs : List (List σ)) {ω : List σ} (hω : ω ≠
   | cons r rs ih =>
     obtain ⟨w, hw⟩ := collectionText_eq_cons rs
     rw [collectionText_cons, countP_range_append, ih, hw, countP_block,
-      show (r :: rs).map (occurrences (a :: ω₀)) =
-        occurrences (a :: ω₀) r :: rs.map (occurrences (a :: ω₀)) from rfl, List.sum_cons]
+      show (r :: rs).map (fun r => (occurrences (a :: ω₀) r).length) =
+        (occurrences (a :: ω₀) r).length :: rs.map (fun r => (occurrences (a :: ω₀) r).length)
+        from rfl, List.sum_cons]
     have h1 : ¬((a :: ω₀).map ((↑) : σ → WithBot σ) <+:
         ⊥ :: (r.map ((↑) : σ → WithBot σ) ++ ⊥ :: w)) := by
       simp [List.cons_prefix_cons]
     have h2 : (List.range r.length).countP (fun j => decide ((a :: ω₀).map
         ((↑) : σ → WithBot σ) <+: (r.drop j).map ((↑) : σ → WithBot σ) ++ ⊥ :: w)) =
-        occurrences (a :: ω₀) r := by
-      unfold occurrences
-      rw [List.range_succ, List.countP_append]
+        (occurrences (a :: ω₀) r).length := by
+      rw [length_occurrences, List.range_succ, List.countP_append]
       have h3 : List.countP (fun i => decide ((a :: ω₀) <+: List.drop i r)) [r.length] = 0 := by
         simp
       rw [h3, Nat.add_zero]
