@@ -1,16 +1,17 @@
 /-
-Copyright (c) 2026 Tsutomu Okano. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tsutomu Okano
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
+
 module
 public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 public import Mathlib.CategoryTheory.Adjunction.Triple
 
 /-!
 # Reflection and coreflection absorption
-
-Adapted from `SyntheticGeometry/CategoryTheory/Cohesive/ModalAdjointTriple.lean`.
 
 For an adjoint triple `F ⊣ G ⊣ H` with fully faithful `G`, the endofunctors
 `R = F ⋙ G` and `K = H ⋙ G` satisfy `K ⋙ R ≅ K` and `R ⋙ K ≅ R`.
