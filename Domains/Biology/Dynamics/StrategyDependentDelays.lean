@@ -43,23 +43,55 @@ The frequency and the population size then solve the system (`IsSolution`)
 
 with history `x = φ_x`, `p = φ_p` on `[-τ_M, 0]`, `τ_M = max τ_C τ_D`.
 
+## Main definitions
+
+* `IsSolution`: solutions `(x, p)` of the system with a given history.
+* `stationaryFunction`: the function `F` whose zeros are the stationary frequencies.
+* `growthRate`: the growth rate `λ(x) = (τ_C - τ_D)⁻¹ log (U_C(x) / U_D(x))`.
+* `IsStationaryFrequency`: the frequencies that some solution keeps for all `t ≥ 0`.
+
 ## Main results
 
-* `wellPosed`: for nonnegative payoffs and delays and a continuous history with
-  `0 ≤ φ_x ≤ 1`, `φ_p ≥ 0` and `φ_p(0) > 0`, there is a solution, with `0 ≤ x ≤ 1` and `p > 0` for
-  `t ≥ 0`, and every solution agrees with it on `[-τ_M, ∞)`.
+* `isSolution_of_population`: for `τ_C ≥ 0`, populations solving
+  `p_i' = -p_i + p_i(t - τ_i) U_i(t - τ_i)` with `p_C + p_D ≠ 0` give a solution `(p_C / p, p)`.
+* `wellPosed`: for nonnegative payoffs and delays and a continuous history with `0 ≤ φ_x ≤ 1`,
+  `φ_p ≥ 0` and `φ_p(0) > 0`, there is a solution, it has `0 ≤ x ≤ 1` and `p > 0` for `t ≥ 0`, and
+  every solution with that history agrees with it on `[-τ_M, ∞)`.
+* `isSolution_stationary`: for `τ_C ≠ τ_D`, if `F(x̄) = 0` and `U_C(x̄), U_D(x̄) > 0`, then
+  `x ≡ x̄`, `p(t) = p₀ e^{λ(x̄) t}` is a solution for every `p₀ ≠ 0`.
+* `IsSolution.stationary`, `isStationaryFrequency_iff`: for `τ_C, τ_D ≥ 0`, `τ_C ≠ τ_D` and
+  `x̄ ∈ (0, 1)` with `U_C(x̄), U_D(x̄) > 0`, `x̄` is a stationary frequency iff `F(x̄) = 0`, and the
+  population of every solution with frequency `x̄` lies between two multiples of `e^{λ(x̄) t}`, so
+  it grows exponentially when `λ(x̄) > 0` and dies out when `λ(x̄) < 0`.
+* `isStationaryFrequency_iff_isRestPoint`: for equal delays `τ_C = τ_D ≥ 0`, a frequency
+  `x̄ ∈ (0, 1)` with `U_C(x̄) ≥ 0` is stationary iff `(x̄, 1 - x̄)` is a rest point of the
+  replicator dynamics of the game, that is, when `b - d + c - a ≠ 0`, iff
+  `x̄ = (b - d) / (b - d + c - a)`.
+* `stationaryFunction_examples`: for unequal delays, a zero of `F` can stop being one when the
+  delays change or when a constant is added to a column of the payoff matrix, which moves no
+  interior rest point of the replicator dynamics.
+* `stagHunt_stationaryFrequency`, `stagHunt_one_lt_of_growthRate_pos`: for the stag hunt
+  `!![a, 0; β a, β a]` with `a, β > 0` and delays `τ_C ≥ 0`, `τ_D > 0`, `τ_C ≠ τ_D`, the only
+  positive zero of `F` is
+  `(τ_D a β^{τ_C / (τ_C - τ_D)} / W_p(τ_D β a e^{τ_D}))^{(τ_C - τ_D) / τ_D}`; for `β ≤ 1` and
+  `τ_D ≥ 0`, a positive growth rate at a positive zero of `F` needs `a β > 1`, so `a > 1`.
 
 ## Implementation notes
 
 The populations `(p_C, p_D) = (x p, (1 - x) p)` solve a delay differential equation whose
 right-hand side, extended from the nonnegative quadrant by positive parts, is globally Lipschitz;
 `MathlibExt.Analysis.ODE.DiscreteDelay` gives its well-posedness by the method of steps. Every
-solution keeps `0 ≤ x ≤ 1` and `p > 0`, step by step, so it is a solution of that equation.
+solution keeps `0 ≤ x ≤ 1` and `p > 0`, step by step, so it is a solution of that equation. At a
+stationary frequency `x̄ ∈ (0, 1)`, the frequency equation forces
+`p(t - τ_C) U_C(x̄) = p(t - τ_D) U_D(x̄)`, so `e^{-λ t} p(t)` is periodic with period
+`|τ_C - τ_D|`, and averaging the population equation over a period gives `F(x̄) = 0`
+(`MathlibExt.Analysis.ODE.DiscreteDelay.add_one_eq_mul_exp_of_add_period`).
 
 ## References
 
 * J. Miękisz and M. Bodnar, *Evolution of populations with strategy-dependent time delays*,
-  arXiv:2102.03823 (2021), Section II.A, equations (1) and (4)–(8) and Proposition 1.
+  arXiv:2102.03823 (2021), Section II (equations (1)–(13), Propositions 1 and 2), Section III.A
+  (equations (14)–(17)) and Appendix, Section 1.
 -/
 
 @[expose] public section
@@ -73,11 +105,9 @@ namespace Domains.Biology.Dynamics.StrategyDependentDelays
 
 open MathlibExt.Analysis.ODE.DiscreteDelay
 
-/-- **Average payoff in a two-strategy game.** A strategy that earns `u` against `C` and `v`
-against `D` has average payoff `u x + v (1 - x)` when `C` has frequency `x`: `payoff a b x` is
-`U_C(x)` and `payoff c d x` is `U_D(x)`.
-
-Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.A, equation (1). -/
+/- The average payoff `u x + v (1 - x)` of a strategy that earns `u` against `C` and `v` against
+`D` when `C` has frequency `x`: `payoff a b x` is `U_C(x)` and `payoff c d x` is `U_D(x)`
+(J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), equation (1)). -/
 def payoff (u v x : ℝ) : ℝ := u * x + v * (1 - x)
 
 /-- **Solution of the replicator dynamics with strategy-dependent time delays.** For payoffs
@@ -87,7 +117,8 @@ def payoff (u v x : ℝ) : ℝ := u * x + v * (1 - x)
 `p(t) ≠ 0` for `t ≥ 0`; and at every `t ≥ 0` the right derivatives are
 `x'(t) = (x(t - τ_C) p(t - τ_C) U_C(x(t - τ_C)) (1 - x(t))`
 `  - (1 - x(t - τ_D)) p(t - τ_D) U_D(x(t - τ_D)) x(t)) / p(t)` and
-`p'(t) = -p(t) + x(t - τ_C) p(t - τ_C) U_C(x(t - τ_C)) + (1 - x(t - τ_D)) p(t - τ_D) U_D(x(t - τ_D))`,
+`p'(t) = -p(t) + x(t - τ_C) p(t - τ_C) U_C(x(t - τ_C))`
+`  + (1 - x(t - τ_D)) p(t - τ_D) U_D(x(t - τ_D))`,
 with `U_C = payoff a b` and `U_D = payoff c d`. No sign is imposed on the history.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.A, equations (5), (7) and
@@ -331,7 +362,7 @@ theorem IsSolution.size_pos (h : IsSolution a b c d τC τD φx φp x p) (hτC :
   obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht hcont ⟨hneg, hp0.le⟩
   exact h.size_ne_zero s hs.1 hs0
 
-/-- The populations `p_C = x p` and `p_D = (1 - x) p` of a solution solve
+/- The populations `p_C = x p` and `p_D = (1 - x) p` of a solution solve
 `p_C' = -p_C + p_C(t - τ_C) U_C(t - τ_C)` and `p_D' = -p_D + p_D(t - τ_D) U_D(t - τ_D)`. -/
 theorem IsSolution.hasDerivWithinAt_popC (h : IsSolution a b c d τC τD φx φp x p) {t : ℝ}
     (ht : 0 ≤ t) : HasDerivWithinAt (fun s => x s * p s)
@@ -351,7 +382,44 @@ theorem IsSolution.hasDerivWithinAt_popD (h : IsSolution a b c d τC τD φx φp
   field_simp
   ring
 
-/-- **Solutions stay in the simplex.** For nonnegative payoffs and delays and a history with
+/-- **Frequency form of the population equations with strategy-dependent delays.** Let `τ_C ≥ 0`,
+let `p_C` and `p_D` be continuous on `[-τ_M, ∞)` with `p = p_C + p_D ≠ 0` there, and let them have,
+at every
+`t ≥ 0`, right derivatives `p_C'(t) = -p_C(t) + p_C(t - τ_C) U_C(x(t - τ_C))` and
+`p_D'(t) = -p_D(t) + p_D(t - τ_D) U_D(x(t - τ_D))`, where `x = p_C / p`. Then the frequency
+`x = p_C / p` and the size `p` solve the system, with history `(x, p)` on `[-τ_M, 0]`.
+
+Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.A, equations (4)–(7). -/
+theorem isSolution_of_population {pC pD : ℝ → ℝ} (hCc : ContinuousOn pC (Ici (-max τC τD)))
+    (hDc : ContinuousOn pD (Ici (-max τC τD))) (hp : ∀ s, -max τC τD ≤ s → pC s + pD s ≠ 0)
+    (hτC : 0 ≤ τC)
+    (hdC : ∀ t, 0 ≤ t → HasDerivWithinAt pC (-pC t + pC (t - τC) *
+      payoff a b (pC (t - τC) / (pC (t - τC) + pD (t - τC)))) (Ici t) t)
+    (hdD : ∀ t, 0 ≤ t → HasDerivWithinAt pD (-pD t + pD (t - τD) *
+      payoff c d (pC (t - τD) / (pC (t - τD) + pD (t - τD)))) (Ici t) t) :
+    IsSolution a b c d τC τD (fun s => pC s / (pC s + pD s)) (fun s => pC s + pD s)
+      (fun s => pC s / (pC s + pD s)) (fun s => pC s + pD s) := by
+  have hM : 0 ≤ max τC τD := le_max_of_le_left hτC
+  refine ⟨fun _ _ => rfl, fun _ _ => rfl, hCc.div (hCc.add hDc) fun s hs => hp s hs,
+    hCc.add hDc, fun t ht => hp t (by linarith), fun t ht => ?_, fun t ht => ?_⟩
+  · have h0 := hp t (by linarith)
+    have h1 := hp (t - τC) (by linarith [le_max_left τC τD])
+    have h2 := hp (t - τD) (by linarith [le_max_right τC τD])
+    refine ((hdC t ht).div ((hdC t ht).add (hdD t ht)) h0).congr_deriv ?_
+    simp only [Pi.add_apply]
+    set UC := payoff a b (pC (t - τC) / (pC (t - τC) + pD (t - τC)))
+    set UD := payoff c d (pC (t - τD) / (pC (t - τD) + pD (t - τD)))
+    field_simp
+    ring
+  · have h1 := hp (t - τC) (by linarith [le_max_left τC τD])
+    have h2 := hp (t - τD) (by linarith [le_max_right τC τD])
+    refine ((hdC t ht).add (hdD t ht)).congr_deriv ?_
+    set UC := payoff a b (pC (t - τC) / (pC (t - τC) + pD (t - τC)))
+    set UD := payoff c d (pC (t - τD) / (pC (t - τD) + pD (t - τD)))
+    field_simp
+    ring
+
+/- Solutions stay in the simplex: for nonnegative payoffs and delays and a history with
 `0 ≤ φ_x ≤ 1` and `φ_p ≥ 0` on `[-τ_M, 0]`, every solution has `0 ≤ x(t) ≤ 1` and `p(t) > 0` for
 all `t ≥ 0`. -/
 theorem IsSolution.mem_Icc_and_pos (h : IsSolution a b c d τC τD φx φp x p) (ha : 0 ≤ a)
@@ -504,7 +572,7 @@ private theorem IsSolution.isDelaySolution {x p : ℝ → ℝ}
         birthD_eq hD.1 hD.2]
       exact h.hasDerivWithinAt_popD ht
 
-/-- **Uniqueness.** For nonnegative payoffs and delays and a history with `0 ≤ φ_x ≤ 1` and
+/- Uniqueness: for nonnegative payoffs and delays and a history with `0 ≤ φ_x ≤ 1` and
 `φ_p ≥ 0` on `[-τ_M, 0]`, two solutions with that history agree on `[-τ_M, ∞)`. -/
 theorem IsSolution.eqOn {x₁ p₁ x₂ p₂ : ℝ → ℝ} (h₁ : IsSolution a b c d τC τD φx φp x₁ p₁)
     (h₂ : IsSolution a b c d τC τD φx φp x₂ p₂) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
@@ -531,7 +599,7 @@ theorem IsSolution.eqOn {x₁ p₁ x₂ p₂ : ℝ → ℝ} (h₁ : IsSolution a
     rw [hp hs] at h0 hps
     exact mul_right_cancel₀ hps.ne' h0
 
-/-- **Existence.** For nonnegative payoffs and delays and a history continuous on `[-τ_M, 0]`
+/- Existence: for nonnegative payoffs and delays and a history continuous on `[-τ_M, 0]`
 with `0 ≤ φ_x ≤ 1`, `φ_p ≥ 0` and `φ_p(0) > 0`, there is a solution. -/
 theorem exists_isSolution (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) (hτC : 0 ≤ τC)
     (hτD : 0 ≤ τD) (hφxc : ContinuousOn φx (Icc (-max τC τD) 0))
@@ -549,8 +617,8 @@ theorem exists_isSolution (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 �
       exact hφxc.mul hφpc
     · simp only [popHistory, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero]
       exact (continuousOn_const.sub hφxc).mul hφpc
-  obtain ⟨y, hyc, hy⟩ := exists_isDelaySolution hM (delays_mem hτC hτD) (continuous_popField a b c d)
-    (lipschitzWith_popField a b c d) hψ
+  obtain ⟨y, hyc, hy⟩ := exists_isDelaySolution hM (delays_mem hτC hτD)
+    (continuous_popField a b c d) (lipschitzWith_popField a b c d) hψ
   set yC : ℝ → ℝ := fun t => y t 0 with hyC
   set yD : ℝ → ℝ := fun t => y t 1 with hyD
   have hyCc : Continuous yC := (continuous_apply 0).comp hyc
@@ -1085,7 +1153,8 @@ section StagHunt
 
 variable {a β τC τD : ℝ}
 
--- The stationary frequency of the stag hunt, `(τ_D a β^{τ_C / (τ_C - τ_D)} / w)^{(τ_C - τ_D) / τ_D}`.
+-- The stationary frequency of the stag hunt,
+-- `(τ_D a β^{τ_C / (τ_C - τ_D)} / w)^{(τ_C - τ_D) / τ_D}`.
 noncomputable def stagHuntFrequency (a β τC τD w : ℝ) : ℝ :=
   (τD * a * β ^ (τC / (τC - τD)) / w) ^ ((τC - τD) / τD)
 
@@ -1101,7 +1170,8 @@ hunt with payoffs `a, 0` to `C` and `β a, β a` to `D`, where `a > 0` and `β >
 and for it `x̄ = (τ_D a β^{τ_C / (τ_C - τ_D)} / w)^{(τ_C - τ_D) / τ_D}` is positive, solves
 `F(x̄) = 0`, and is the only positive zero of `F`. When `x̄ < 1` it is a stationary frequency.
 
-Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section III.A, equations (14) and (17). -/
+Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section III.A, equations (14) and
+(17). -/
 theorem stagHunt_stationaryFrequency (ha : 0 < a) (hβ : 0 < β) (hτC : 0 ≤ τC) (hτD : 0 < τD)
     (hτ : τC ≠ τD) :
     ∃! w : ℝ, -1 < w ∧ MetaMathlibExt.lambertMap w = τD * β * a * Real.exp τD ∧

@@ -32,12 +32,17 @@ Delays may vanish, so the right-hand side may depend on the current state in any
 
 ## Main results
 
-* `IsDelaySolution.eqOn`: if `f(t, ·, ·)` is `K`-Lipschitz on `E × (ι → E)` for every `t`, two
-  solutions with the same history agree on `[-r, ∞)`.
+* `IsDelaySolution.eqOn`: for `0 ≤ τ j ≤ r`, if `f(t, ·, ·)` is `K`-Lipschitz on `E × (ι → E)`
+  for every `t`, two solutions with the same history agree on `[-r, ∞)`.
 * `exists_isDelaySolution`: if moreover `f` is continuous and `E` is complete, every history
   continuous on `[-r, 0]` has a solution.
-* `nonneg_of_hasDerivWithinAt_eq_mul_add`: a scalar function with `u' = c u + A`, `c` continuous,
-  `A ≥ 0` and `u(t₀) ≥ 0` stays nonnegative; this gives the sign of solutions on each step.
+* `nonneg_of_hasDerivWithinAt_eq_mul_add`: a scalar function with right derivative `c u + A`, `c`
+  continuous, `A ≥ 0` and `u(t₀) ≥ 0`, stays nonnegative; this gives the sign of solutions on each
+  step.
+* `exists_mul_exp_le_of_add_period`: a positive continuous `p` with `p(s + h) = e^{γ h} p(s)` lies
+  between two multiples of `e^{γ t}`.
+* `add_one_eq_mul_exp_of_add_period`: if a nowhere-zero solution of `p'(t) = -p(t) + K p(t - τ)`
+  satisfies `p(s + h) = e^{γ h} p(s)`, then `γ + 1 = K e^{-γ τ}`.
 
 ## Implementation notes
 
@@ -87,8 +92,9 @@ structure IsDelaySolution (f : ℝ → E → (ι → E) → E) (τ : ι → ℝ)
 /-! ### Steps -/
 
 /-- Some `h > 0` is at most every positive delay. -/
-private theorem exists_step [Fintype ι] (τ : ι → ℝ) : ∃ h > 0, ∀ j, τ j ≤ 0 ∨ h ≤ τ j := by
+private theorem exists_step [Finite ι] (τ : ι → ℝ) : ∃ h > 0, ∀ j, τ j ≤ 0 ∨ h ≤ τ j := by
   classical
+  have := Fintype.ofFinite ι
   by_cases hS : (Finset.univ.filter fun j => 0 < τ j).Nonempty
   · obtain ⟨j₀, hj₀, hmin⟩ := (Finset.univ.filter fun j => 0 < τ j).exists_min_image τ hS
     refine ⟨τ j₀, (Finset.mem_filter.1 hj₀).2, fun j => ?_⟩
@@ -353,22 +359,6 @@ theorem exists_isDelaySolution [CompleteSpace E] [Fintype ι] {f : ℝ → E →
     · have hhj : h ≤ τ j := (hτh j).resolve_left fun h' => hj (le_antisymm h' (hτ j).1)
       have hn2' : t < n * h + h := by push_cast at hn2; linarith
       exact stepSolution_eq hh (by linarith)
-
-/-- **Well-posedness of delay differential equations with discrete delays.** Under the
-hypotheses of `exists_isDelaySolution`, every history continuous on `[-r, 0]` has a solution, and
-every solution with that history agrees with it on `[-r, ∞)`.
-
-Source: derived here by the method of steps, as in J. Miękisz and M. Bodnar, arXiv:2102.03823
-(2021), Section II.A, proof of Proposition 1. -/
-theorem existsUnique_isDelaySolution [CompleteSpace E] [Fintype ι] {f : ℝ → E → (ι → E) → E}
-    {τ : ι → ℝ} {r : ℝ} {K : ℝ≥0} (hr : 0 ≤ r) (hτ : ∀ j, 0 ≤ τ j ∧ τ j ≤ r)
-    (hf : Continuous fun q : ℝ × E × (ι → E) => f q.1 q.2.1 q.2.2)
-    (hfl : ∀ t, LipschitzWith K fun q : E × (ι → E) => f t q.1 q.2) {φ : ℝ → E}
-    (hφ : ContinuousOn φ (Icc (-r) 0)) :
-    ∃ y, IsDelaySolution f τ r φ y ∧
-      ∀ y', IsDelaySolution f τ r φ y' → EqOn y' y (Ici (-r)) := by
-  obtain ⟨y, -, hy⟩ := exists_isDelaySolution hr hτ hf hfl hφ
-  exact ⟨y, hy, fun y' hy' => hy'.eqOn hr hτ hfl hy⟩
 
 /-! ### Sign of solutions on a step -/
 
