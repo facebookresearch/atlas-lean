@@ -96,9 +96,10 @@ theorem exp3_zero_apply_toReal [NeZero k] (γ : Set.Ioc (0 : ℝ) 1) (h : Fin 0 
   rw [exp3_apply_toReal]
   exact exp3Prob_zero γ a
 
-/-- **The estimates after one round.** If Exp3 with `k` arms played arm `a` in the first round
-and observed reward `r`, the estimate of `a` is `r / (1 / k) = k r` and every other arm's estimate
-is `0`, for every real `γ`. -/
+/-- **The estimates after one round**, an identity about the raw estimator for every real `γ`:
+after the one-round history `(a, r)`, the estimate of `a` is `r / (1 / k) = k r` and every other
+arm's estimate is `0`. For `γ ∈ (0, 1]` this is what Exp3 computes after playing `a` and
+observing `r`. -/
 theorem exp3Est_one [NeZero k] (γ r : ℝ) (a b : Fin k) :
     exp3Est γ 1 (fun _ => (a, r)) b = if b = a then k * r else 0 := by
   have hk : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne k)
