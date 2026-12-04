@@ -416,10 +416,9 @@ theorem hasDerivAt_exp_noiseExponent_mul_zero {m : ℕ} {k : Fin (m + 1) → ℝ
 
 /-! ## Clipping operators and the projection formulas -/
 
-/-- **Clipping operator.** `𝓕(x) = max lo (min x hi)`, the projection of `x` onto `[lo, hi]`:
-`𝓕(x) = lo` for `x < lo`, `x` for `lo ≤ x ≤ hi`, and `hi` for `x > hi` when `lo ≤ hi`. The
-projection formulas of the optimal controls apply it pointwise with the admissible bounds
-`lᵢ*`, `lᵢ**`.
+/-- **Clipping operator.** `𝓕(x) = max lo (min x hi)`: when `lo ≤ hi`, `𝓕(x) = lo` for `x < lo`,
+`x` for `lo ≤ x ≤ hi`, and `hi` for `x > hi`; for `lo > hi` it returns `lo`. The projection
+formulas of the optimal controls apply it pointwise with the admissible bounds `lᵢ*`, `lᵢ**`.
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Theorem 4.4, equation (89). -/
@@ -998,18 +997,18 @@ Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 27
 arXiv:2307.09574, Section 3, equations (31)–(41). -/
 def radialDeriv (Y : ℝ → ℝ → ℝ) (ρ τ : ℝ) : ℝ := derivWithin (fun s => Y s τ) (Icc 0 1) ρ
 
-/-- **Radial Laplacian.** `ρ⁻² ∂_ρ(ρ² ∂_ρ Y) = ∂_ρ² Y + (2 / ρ) ∂_ρ Y`, the Laplacian of the radial
-function `x ↦ Y(|x|, τ)` on the unit ball of `ℝ³` at `ρ = |x| > 0`.
+/-- **Radial Laplacian.** `∂_ρ² Y(ρ, τ) + (2 / ρ) ∂_ρ Y(ρ, τ)`, with the radial derivative taken
+within `[0, 1]` (the source's `ρ⁻² ∂_ρ(ρ² ∂_ρ Y)`). At `ρ = 0` the second term is `0` (Lean's
+`2 / 0 = 0`).
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Section 3, equations (31) and (57). -/
 def radialLaplacian (Y : ℝ → ℝ → ℝ) (ρ τ : ℝ) : ℝ :=
   radialDeriv (radialDeriv Y) ρ τ + 2 / ρ * radialDeriv Y ρ τ
 
-/-- **Radial anisotropic Sobolev space `W^{2,1}_p` on the unit ball.** A function `Y(ρ, τ)` such
-that `(x, τ) ↦ Y(|x|, τ)` lies in `W^{2,1}_p(Q¹_T)`, `Q¹_T = {|x| < 1} × (0, T]`, written in polar
-coordinates (volume element `ρ² dρ dτ` up to `4π`): `Y` and `∂_ρ Y` are continuous on
-`[0, 1] × [0, T]`, `∂_ρ Y` is
+/-- **Radial anisotropic Sobolev space `W^{2,1}_p` on the unit ball.** Encoding of
+`(x, τ) ↦ Y(|x|, τ)` in `W^{2,1}_p(Q¹_T)`, `Q¹_T = {|x| < 1} × (0, T]`, in polar coordinates (volume
+element `ρ² dρ dτ` up to `4π`): `Y` and `∂_ρ Y` are continuous on `[0, 1] × [0, T]`, `∂_ρ Y` is
 absolutely continuous in `ρ` for almost every `τ` and `Y` absolutely continuous in `τ` for almost
 every `ρ` (the absolutely continuous representative on lines), and the second spatial derivatives
 `∂_ρ² Y`, `ρ⁻¹ ∂_ρ Y` and the time derivative `∂_τ Y` lie in `Lᵖ(ρ² dρ dτ)`.
