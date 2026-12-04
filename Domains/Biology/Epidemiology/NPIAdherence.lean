@@ -1832,4 +1832,98 @@ private theorem replicator_clauses (β ξ p c : ℝ) :
       Matrix.mulVec, dotProduct, Fin.sum_univ_two]
     ring
 
+/-! ### The main theorem -/
+
+/-- **Equilibria and stability of the coupled SIRS–replicator adherence model.** Draft. -/
+theorem coupled_sirs_replicator_npi_adherence {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
+    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
+    let R₀ := β / (γ + μ)
+    let Ω : Set (ℝ × ℝ × ℝ) :=
+      {X | 0 ≤ X.1 ∧ 0 ≤ X.2.1 ∧ X.1 + X.2.1 ≤ 1 ∧ 0 ≤ X.2.2 ∧ X.2.2 ≤ 1}
+    let Equilibrium (q ν S I x : ℝ) : Prop :=
+      IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => x)
+    let Stable (q ν : ℝ) (E : ℝ × ℝ × ℝ) (D : Set (ℝ × ℝ × ℝ)) : Prop :=
+      ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+        (S 0, I 0, x 0) ∈ D → dist (S 0, I 0, x 0) E < η →
+          ∀ t, 0 ≤ t → dist (S t, I t, x t) E < ε
+    let Attracting (q ν : ℝ) (E : ℝ × ℝ × ℝ) (D : Set (ℝ × ℝ × ℝ)) : Prop :=
+      ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+        (S 0, I 0, x 0) ∈ D → dist (S 0, I 0, x 0) E < η →
+          Tendsto (fun t => (S t, I t, x t)) atTop (𝓝 E)
+    let Iₘ (c ξ : ℝ) : ℝ := (μ + δ) / ((1 - p) * (γ + μ) * (μ + δ) * ξ / c + γ + μ + δ)
+    let Sₘ (c ξ : ℝ) : ℝ := (1 - p) * (γ + μ) * ξ / c * Iₘ c ξ
+    let xₘ (c ξ : ℝ) : ℝ := 1 / (1 - p) * (1 - (γ + μ) / (β * Sₘ c ξ))
+    let E₀ : ℝ × ℝ × ℝ := (1 / R₀, (μ + δ) / (μ + δ + γ) * (1 - 1 / R₀), 0)
+    let E₁ : ℝ × ℝ × ℝ := (1 / (p * R₀), (μ + δ) / (μ + δ + γ) * (1 - 1 / (p * R₀)), 1)
+    let Sfree (q ν : ℝ) : ℝ := (μ * (1 - q) + δ) / (μ + ν + δ)
+    let Iᵥ (q ν : ℝ) : ℝ :=
+      (μ * (1 - q) + δ) / ((1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ)
+    let Sᵥ (q ν : ℝ) : ℝ := (1 - p) * (γ + μ) * ξ / c * Iᵥ q ν
+    -- The adherence equation is the replicator equation of the game.
+    (∀ I x : ℝ, x * (1 - x) * (payoffAdherent β ξ p c I x - payoffNonadherent β ξ p I x) =
+      x * (payoffAdherent β ξ p c I x - MathlibExt.Biology.Dynamics.Replicator.meanFitness
+        (fun y => !![-(β * I * ξ), -(p * β * I * ξ); -(p * β * I * ξ) - c,
+          -(p ^ 2 * β * I * ξ) - c] *ᵥ y) ![1 - x, x])) ∧
+    (∀ (I : ℝ) (x : ℝ → ℝ), (∀ t, 0 ≤ t → HasDerivAt x (x t * (1 - x t) *
+        (payoffAdherent β ξ p c I (x t) - payoffNonadherent β ξ p I (x t))) t) ↔
+      MathlibExt.Biology.Dynamics.Replicator.IsSolution
+        (fun y => !![-(β * I * ξ), -(p * β * I * ξ); -(p * β * I * ξ) - c,
+          -(p ^ 2 * β * I * ξ) - c] *ᵥ y) fun t => ![1 - x t, x t]) ∧
+    -- 1. Disease-free equilibria.
+    (∀ S x : ℝ, Equilibrium 0 0 S 0 x ↔ S = 1 ∧ (x = 0 ∨ x = 1)) ∧
+    (R₀ < 1 → Stable 0 0 (1, 0, 0) univ ∧ Attracting 0 0 (1, 0, 0) univ) ∧
+    (1 < R₀ → ¬ Stable 0 0 (1, 0, 0) Ω) ∧
+    ¬ Stable 0 0 (1, 0, 1) Ω ∧
+    -- 2. Endemic equilibria with no or full adherence.
+    (∀ S I : ℝ, I ≠ 0 → (Equilibrium 0 0 S I 0 ↔
+      S = 1 / R₀ ∧ I = (μ + δ) / (μ + δ + γ) * (1 - 1 / R₀))) ∧
+    (∀ S I : ℝ, I ≠ 0 → (Equilibrium 0 0 S I 1 ↔
+      S = 1 / (p * R₀) ∧ I = (μ + δ) / (μ + δ + γ) * (1 - 1 / (p * R₀)))) ∧
+    ((∃ S I : ℝ, 0 < I ∧ (S, I, (0 : ℝ)) ∈ Ω ∧ Equilibrium 0 0 S I 0) ↔ 1 < R₀) ∧
+    ((∃ S I : ℝ, 0 < I ∧ (S, I, (1 : ℝ)) ∈ Ω ∧ Equilibrium 0 0 S I 1) ↔ 1 < p * R₀) ∧
+    -- 3. The partial-adherence endemic equilibrium.
+    (∀ S I x : ℝ, I ≠ 0 → 0 < x → x < 1 →
+      (Equilibrium 0 0 S I x ↔ S = Sₘ c ξ ∧ I = Iₘ c ξ ∧ x = xₘ c ξ)) ∧
+    ((∃ S I x : ℝ, 0 < I ∧ 0 < x ∧ x < 1 ∧ (S, I, x) ∈ Ω ∧ Equilibrium 0 0 S I x) ↔
+      0 < xₘ c ξ ∧ xₘ c ξ < 1) ∧
+    (∀ c' ξ' c'' ξ'' : ℝ, c' / ξ' = c'' / ξ'' →
+      Sₘ c' ξ' = Sₘ c'' ξ'' ∧ Iₘ c' ξ' = Iₘ c'' ξ'' ∧ xₘ c' ξ' = xₘ c'' ξ'') ∧
+    (0 < xₘ c ξ → xₘ c ξ < 1 →
+      (Stable 0 0 (Sₘ c ξ, Iₘ c ξ, xₘ c ξ) univ ∧ Attracting 0 0 (Sₘ c ξ, Iₘ c ξ, xₘ c ξ) univ) ∧
+      ¬ Stable 0 0 E₀ Ω ∧ (1 < p * R₀ → ¬ Stable 0 0 E₁ Ω)) ∧
+    (1 < R₀ →
+      (Stable 0 0 E₀ Ω ↔ (R₀ - 1) * (1 - p) * (γ + μ) * (μ + δ) / (γ + μ + δ) ≤ c / ξ) ∧
+      ((R₀ - 1) * (1 - p) * (γ + μ) * (μ + δ) / (γ + μ + δ) ≤ c / ξ → Attracting 0 0 E₀ Ω) ∧
+      ((R₀ - 1) * (1 - p) * (γ + μ) * (μ + δ) / (γ + μ + δ) ≤ c / ξ ↔ xₘ c ξ ≤ 0)) ∧
+    -- With vaccination.
+    ∀ q ν : ℝ, 0 ≤ q → q ≤ 1 → 0 ≤ ν →
+      (∀ S x : ℝ, Equilibrium q ν S 0 x ↔ S = Sfree q ν ∧ (x = 0 ∨ x = 1)) ∧
+      (R₀ * Sfree q ν < 1 →
+        Stable q ν (Sfree q ν, 0, 0) univ ∧ Attracting q ν (Sfree q ν, 0, 0) univ) ∧
+      (1 < R₀ * Sfree q ν → ¬ Stable q ν (Sfree q ν, 0, 0) Ω) ∧
+      ¬ Stable q ν (Sfree q ν, 0, 1) Ω ∧
+      (∀ S I : ℝ, I ≠ 0 → (Equilibrium q ν S I 0 ↔
+        S = 1 / R₀ ∧ I = (μ * (1 - q) + δ - (μ + ν + δ) / R₀) / (γ + μ + δ))) ∧
+      (∀ S I : ℝ, I ≠ 0 → (Equilibrium q ν S I 1 ↔
+        S = 1 / (p * R₀) ∧ I = (μ * (1 - q) + δ - (μ + ν + δ) / (p * R₀)) / (γ + μ + δ))) ∧
+      ∀ S I x : ℝ, I ≠ 0 → 0 < x → x < 1 →
+        (Equilibrium q ν S I x ↔
+          S = Sᵥ q ν ∧ I = Iᵥ q ν ∧ x = 1 / (1 - p) * (1 - (γ + μ) / (β * Sᵥ q ν))) := by
+  intro R₀ Ω Equilibrium Stable Attracting Iₘ Sₘ xₘ E₀ E₁ Sfree Iᵥ Sᵥ
+  obtain ⟨hr1, hr2⟩ := replicator_clauses β ξ p c
+  have hS1 : (μ * (1 - 0) + δ) / (μ + 0 + δ) = 1 := by
+    rw [div_eq_one_iff_eq (by linarith)]; ring
+  obtain ⟨d1, d2, d3, d4⟩ :=
+    diseaseFree_clauses (ξ := ξ) (q := 0) (ν := 0) hβ hγ hμ hδ hp0.le hc le_rfl zero_le_one le_rfl
+  rw [hS1] at d1 d4
+  rw [hS1, mul_one] at d2 d3
+  obtain ⟨b1, b2, b3, b4⟩ := boundary_base_clauses (ξ := ξ) (c := c) hβ hγ hμ hδ hp0
+  obtain ⟨p1, p2, p3⟩ := partial_clauses hβ hγ hμ hδ hp0 hp1 hξ hc
+  refine ⟨hr1, hr2, d1, d2, d3, d4, b1, b2, b3, b4, p1, p2,
+    fun c' ξ' c'' ξ'' h => partial_ratio c' ξ' c'' ξ'' h, p3,
+    fun hR => threshold_clause hβ hγ hμ hδ hp0 hp1 hξ hc hR, fun q ν hq0 hq1 hν => ?_⟩
+  obtain ⟨v1, v2, v3, v4⟩ := diseaseFree_clauses (ξ := ξ) hβ hγ hμ hδ hp0.le hc hq0 hq1 hν
+  obtain ⟨w1, w2⟩ := boundary_clauses (ξ := ξ) (c := c) (q := q) (ν := ν) hβ hγ hμ hδ hp0
+  exact ⟨v1, v2, v3, v4, w1, w2, partial_vaccination_clause hβ hγ hμ hδ hp1 hξ hc hν⟩
+
 end Domains.Biology.Epidemiology.NPIAdherence
