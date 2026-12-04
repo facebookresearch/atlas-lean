@@ -66,8 +66,12 @@ theorem compress_identity [Fintype O] (c : Contract I O) :
     change ∑ o, c.1.weights o * c.2 i = c.2 i
     rw [← sum_mul, c.1.total_of_fintype, one_mul]
 
-/-- For each row of a joint rule, linear evaluation commutes with compression. Hence the
-incentive condition below compares expected utilities over the two reports' joint draws. -/
+/-- **Incentive compatibility of a compressed joint rule.** For finite draw and outcome spaces,
+the compressed rule is dominant-strategy incentive compatible if and only if, for every agent
+`i`, report profile `r` and unilateral misreport `a` of agent `i`, the expected value minus
+charge from reporting truthfully is at least that from reporting `a`. Both expectations value
+outcomes at the agent's true type `r i`, and each uses the joint law, outcomes and charges at its
+own report profile: those at `r` for truth and those at `Function.update r i a` for `a`. -/
 theorem dsic_compress_iff [DecidableEq I] [Fintype D] [Fintype O]
     (law : Reports T → StdSimplex ℝ D) (out : Reports T → D → O)
     (price : Reports T → D → I → ℝ) (v : ∀ i, T i → O → ℝ) :
@@ -83,8 +87,8 @@ variable {J A : Type*} {S : J → Type*} [Fintype J] [DecidableEq J]
   [∀ j, Fintype (S j)] [∀ j, DecidableEq (S j)] [Fintype A]
 
 /-- Jointly sampling a deterministic rule (the classical randomized direct-mechanism model)
-induces the outcome marginal of each report. This payment-free rule has the same expected
-utilities as sampling that rule and running it. -/
+induces the outcome marginal of each report. By `hasExpectedUtility_marginals`, this payment-free
+rule has the same expected utilities as sampling that rule and running it. -/
 noncomputable def marginals (m : RandomizedMechanism S A) : Rule S A := by
   classical
   let q := StdSimplex.ofWeights (fun f => (m f).toReal) (fun _ => ENNReal.toReal_nonneg)
