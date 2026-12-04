@@ -34,7 +34,8 @@ instance `gridInstance` has
 
 `gridInstance_feasible` checks program (P3) exactly, at every positive price, with the
 `(1 - q̄)` factors present: the top bidder contributes `log (1 + 1/p)`, and the grid bidders, by
-`log (1 + x) ≤ x` and `θ/(1 - q̄) ≤ 1 - 2ζ ≤ 1 - ρₖ` for each grid increment `ρₖ`, at most `(V p - V U)/p ≤ log (p²/(p²-1))`.
+`log (1 + x) ≤ x` and `θ/(1 - q̄) ≤ 1 - 2ζ ≤ 1 - ρₖ` for each grid increment `ρₖ`,
+at most `(V p - V U)/p ≤ log (p²/(p²-1))`.
 Its capacity is at most `δ + (1 + ζ)² Q(u*)` since each increment `V a - V b ≤ b (Q a - Q b)`.
 Its ex ante revenue is at least `1 - δ + θ (V u* - V U)` (`gridInstance_revenue`), which tends
 to `ρ` as `u* → Q⁻¹(1)`, `U → ∞` and `δ, ζ → 0` (`exists_feasible_ge`). This replaces the paper's
