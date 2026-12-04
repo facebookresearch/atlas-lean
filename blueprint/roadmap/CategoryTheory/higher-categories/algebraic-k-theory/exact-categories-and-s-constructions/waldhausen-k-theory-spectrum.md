@@ -30,3 +30,12 @@ This construction still requires the following prerequisites.
 4. An independent S-construction additivity theorem and its delooping consequence, proving the positive Omega-spectrum property and the stated infinite-loop-space identification. The spectrum-level additivity theorem uses $K(\mathcal W)$ and cannot serve as the earlier construction prerequisite.
 
 Until these supports are present, the category without gluing and its finite-stage predicate do not establish the K-spectrum construction.
+
+## S-stage proof and comparison inputs
+
+- [Successive and interval relative cofibration criteria agree](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/relative-cofibration-criterion.md)
+- [Zero-row weak equivalences detect all S-subquotients](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/zero-row-weak-equivalence-criterion.md)
+- [IsZero stage diagonals can be normalized to chosen zero](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/strict-diagonal-normalization.md)
+- [Strict-zero stages and IsZero stages have equivalent categories](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/strict-stage-inclusion-equivalence.md)
+
+The full stage pushout/gluing and exact simplicial refinements remain construction inputs. These comparisons do not provide the independent additivity or positive Omega-spectrum proofs.
