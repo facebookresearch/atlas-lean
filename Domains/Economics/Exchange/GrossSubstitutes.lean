@@ -28,15 +28,19 @@ prices; nothing is said at the boundary of the orthant.
 
 GS implies WGS, but not conversely: the zero excess demand function (a no-trade economy) has WGS,
 fails GS as soon as there are two goods, and clears every market at every price, so WGS does not
-make equilibrium prices unique. This separates the definition in §6.1.4 from the remark there
-attributing uniqueness to WGS alone. Weak inequalities are preserved by aggregation; the excess
-demand of an economy has GS if every consumer's demand has WGS and some consumer's has GS.
+make equilibrium prices unique even up to scaling. The remark immediately after the definition
+in §6.1.4 (p. 138) attributes uniqueness up to scaling to WGS; the weak comparison alone does not
+imply it. Weak inequalities are preserved by aggregation; aggregate excess demand has GS if
+every consumer's demand has WGS and some consumer's has GS.
 
-The equal-share (Cobb–Douglas) demand `xₗ(p) = αₗ (p · e) / pₗ` with positive shares and a
-strictly positive endowment has GS. With two goods, GS gives at most one positive relative price
-`(c, 1)` that clears both markets. If a positive price bracket, continuity, endpoint signs and
-budget exhaustion hold as in `bisection_unique_of_isGrossSubstitutes`, the midpoints of every
-valid bisection sequence for that bracket converge to this price.
+The demand `xₗ(p) = αₗ (p · e) / pₗ` has GS for strictly positive coefficients `α` and a
+strictly positive endowment `e`. At positive prices, nonnegative coefficients summing to one
+represent fixed expenditure shares, which need not be equal.
+
+With two goods, GS gives at most one positive relative price `c` at which `(c, 1)` clears both
+markets. If a positive price bracket, continuity, endpoint signs and budget exhaustion hold as in
+`bisection_unique_of_isGrossSubstitutes`, the midpoints of every valid bisection sequence for
+that bracket converge to `c`.
 
 Nothing here is a tâtonnement convergence theorem.
 
@@ -160,14 +164,14 @@ theorem isGrossSubstitutes_excessDemand {I L : Type*} [Fintype I]
 
 end ExchangeEquilibriumExistence.ExchangeEconomy
 
-/-- Equal-share (Cobb–Douglas) demand: with expenditure shares `α` and endowment `e`, the
-consumer spends the share `αₗ` of the endowment value `p · e` on good `l`, demanding
-`αₗ (p · e) / pₗ` units of it. -/
+/-- Demand with fixed expenditure coefficients `α` and endowment `e`: the quantity of good `l`
+is `α l * (p ⬝ᵥ e) / p l`. At strictly positive prices, expenditure on `l` is `α l * (p ⬝ᵥ e)`.
+Nonnegative coefficients summing to one represent expenditure shares; they need not be equal. -/
 noncomputable def shareDemand {L : Type*} [Fintype L] (α e : L → ℝ) (p : L → ℝ) : L → ℝ :=
   fun l => α l * (p ⬝ᵥ e) / p l
 
-/-- With shares summing to one, equal-share demand exhausts the endowment value at every strictly
-positive price vector. -/
+/-- At strictly positive prices, if the fixed coefficients sum to one, total expenditure on
+`shareDemand α e p` equals the endowment value `p ⬝ᵥ e`. -/
 theorem dotProduct_shareDemand {L : Type*} [Fintype L] {α : L → ℝ} (hα : ∑ l, α l = 1)
     (e : L → ℝ) {p : L → ℝ} (hp : ∀ l, 0 < p l) :
     p ⬝ᵥ shareDemand α e p = p ⬝ᵥ e := by
@@ -179,9 +183,8 @@ theorem dotProduct_shareDemand {L : Type*} [Fintype L] {α : L → ℝ} (hα : �
     _ = ∑ l, α l * (p ⬝ᵥ e) := Finset.sum_congr rfl fun l _ => h l
     _ = p ⬝ᵥ e := by rw [← Finset.sum_mul, hα, one_mul]
 
-/-- **Equal-share demand has gross substitutes.** With strictly positive shares and a strictly
-positive endowment, raising the price of some other good raises the endowment value and hence the
-demand for every good whose price is unchanged. -/
+/-- With strictly positive coefficients and a strictly positive endowment, fixed-share demand
+satisfies gross substitutes on strictly positive prices. -/
 theorem isGrossSubstitutes_shareDemand {L : Type*} [Fintype L] {α e : L → ℝ}
     (hα : ∀ l, 0 < α l) (he : ∀ l, 0 < e l) : IsGrossSubstitutes (shareDemand α e) := by
   intro p p' hp hle hne j hj
