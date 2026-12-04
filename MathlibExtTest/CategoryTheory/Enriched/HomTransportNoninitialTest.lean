@@ -29,7 +29,7 @@ noncomputable section
 
 open CategoryTheory MonoidalCategory Limits
 
-namespace MathlibExtTest.HomFamilyTransportNoninitial
+namespace MathlibExtTest.HomTransportNoninitial
 
 private abbrev FlipGroup := Multiplicative (ZMod 2)
 private abbrev Index := SingleObj FlipGroup
@@ -110,4 +110,4 @@ private theorem comparison_unit_value :
   change flip * (flip⁻¹ * 1) = 1
   simp
 
-end MathlibExtTest.HomFamilyTransportNoninitial
+end MathlibExtTest.HomTransportNoninitial

@@ -19,7 +19,7 @@ monoidal weak projection gives their full enriched composition and units.
 The comparison with the chosen Q/R derived Hom is constructed from the
 original replacement maps and the localization universal property. Transport
 through this earned comparison constructs the derived enrichment and proves
-its unit and associativity laws, with full arbitrary-parameter composition.
+its unit and associativity laws.
 
 This is an enriched category on the objects of the weak localization of C. It does not
 identify enriched points with the ordinary morphisms of that localization. The monoidal
