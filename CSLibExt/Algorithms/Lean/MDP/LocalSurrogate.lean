@@ -10,9 +10,11 @@ module
 
 public import CSLibExt.Algorithms.Lean.MDP.PolicyGradient
 public import CSLibExt.MachineLearning.GraphicalModels.KernelCausalBayesNet
-public import MathlibExt.InformationTheory.MeasurePinsker
+public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import MathlibExt.Probability.MarkovMixing
+public import MathlibExt.Probability.TotalVariationDistance
 import MathlibExt.InformationTheory.FiniteEntropy
+import MathlibExt.InformationTheory.MeasurePinsker
 
 /-!
 # Local surrogate of the expected return
