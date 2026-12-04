@@ -16,14 +16,6 @@ Here $\{q\}$ is the one-element multiset and $+$, $-$ are multiset sum and diffe
 
 **Verification problems.** Given $\mathcal{P}$, the state coverability problem asks whether $C_0 \to^* C_f$ for some initial $C_0$ and some $C_f$ with $C_f(q_f) > 0$, and the synchronization problem asks whether $C_0 \to^* C_f$ for some initial $C_0$ and some $C_f$ all of whose processes are in $q_f$. The number of processes is not fixed: it is chosen by the initial configuration.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Under the classical blocking semantics a request waits until some process answers it, and both coverability and synchronization are solvable in polynomial time. With non-blocking requests, configuration coverability is complete for exponential space in general and solvable in polynomial time for wait-only protocols, while synchronization becomes undecidable.
