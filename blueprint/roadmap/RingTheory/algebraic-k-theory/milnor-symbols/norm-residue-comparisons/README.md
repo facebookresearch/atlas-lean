@@ -14,3 +14,11 @@ The statements below develop norm residue comparisons.
 - [The Galois norm-residue homomorphism](galois-norm-residue-homomorphism.md)
 - [The Kummer cup product satisfies the Steinberg relation](galois-steinberg-cup-relation.md)
 - [Voevodsky’s mod-two Milnor norm-residue theorem](milnor-norm-residue-mod-two.md)
+
+## Further constructions and results
+
+- [Galois corestriction and cup projection](galois-corestriction-cup-projection-formula.md)
+- [Gersten resolution of the Milnor cohomology sheaf in characteristic zero](milnor-k-sheaf-gersten-char-zero.md)
+- [Kummer classes commute with norm and corestriction](kummer-norm-corestriction-compatibility.md)
+- [Milnor norms commute with geometric valuation residues](milnor-function-field-norm-residue-compatibility.md)
+- [The Rost norm sequence of OVV](ovv-rost-norm-exact-sequence.md)

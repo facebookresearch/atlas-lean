@@ -16,3 +16,7 @@ The statements below develop continuous k theory.
 - [Localizing invariants vanish on countable sums](localizing-invariant-countable-swindle.md)
 - [The continuous Calkin category](continuous-calkin-category.md)
 - [Uniform omega-one presentations of dualizable categories](dualizable-omega-one-presentation.md)
+
+## Further constructions and results
+
+- [Omega-one presentation of an Ind-kernel](ind-kernel-omega-one-presentation.md)
