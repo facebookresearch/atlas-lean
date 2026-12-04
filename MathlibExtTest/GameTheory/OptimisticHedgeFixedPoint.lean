@@ -102,4 +102,11 @@ example : expWeight ![8 / 9, 1 / 9] (fun j => 3 * log 2 * colGain pennies ![1 / 
     Matrix.cons_val_one, e7, e8]
   norm_num
 
+/-- The loss and payoff vectors agree with Mathlib's matrix products on matching pennies. -/
+example : Matrix.mulVec (Matrix.of pennies) twoThirds = ![1 / 3, -(1 / 3)] := by
+  rw [← rowLoss_eq_mulVec, rowLoss_twoThirds]
+
+example : Matrix.vecMul twoThirds (Matrix.of pennies) = ![1 / 3, -(1 / 3)] := by
+  rw [← colGain_eq_vecMul, colGain_twoThirds]
+
 end MathlibExtTest.OptimisticHedgeFixedPoint

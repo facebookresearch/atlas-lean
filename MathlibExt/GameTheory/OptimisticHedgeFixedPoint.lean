@@ -18,13 +18,17 @@ public import Mathlib.Data.Finset.Lattice.Fold
 Optimistic multiplicative weights (OMWU) in a two-player zero-sum game with loss matrix
 `A ∈ ℝ^{m × n}` (the row player minimizes `⟨p, A q⟩`, the column player maximizes it), with
 constant step size `η`, in the form of Lazarsfeld, Barakat, Piliouras, Varvitsiotis and Wibisono,
-*When and Why is Optimistic Multiplicative Weights Slow?* (arXiv:2605.13242v1, 2026, §3):
-for `t ≥ 1`,
+*When and Why is Optimistic Multiplicative Weights Slow? The Geometry of Energy Dissipation*
+(arXiv:2605.13242v1, 2026), §3: for `t ≥ 1`,
 
 * `p_t(i) ∝ p_{t-1}(i) exp(-η (2 (A q_{t-1})_i - (A q_{t-2})_i))`,
 * `q_t(j) ∝ q_{t-1}(j) exp( η (2 (Aᵀ p_{t-1})_j - (Aᵀ p_{t-2})_j))`,
 
-with `w_{-1} = w_0`. Its duality gap is `DG(p, q) = max_j (Aᵀ p)_j - min_i (A q)_i`.
+with `w_{-1} = w_0`. Its duality gap (§2 of the same paper) is
+`DG(p, q) = max_j (Aᵀ p)_j - min_i (A q)_i`. For mixed strategies it is nonnegative
+(`dualityGap_nonneg`); that it vanishes exactly at Nash equilibria is not proved here. The loss
+and payoff vectors `rowLoss A q` and `colGain A p` are Mathlib's `A *ᵥ q` and `p ᵥ* A`
+(`rowLoss_eq_mulVec`, `colGain_eq_vecMul`).
 
 This file proves a fixed-point fact, not a convergence rate: a profile of mixed strategies at
 which both payoff vectors are constant (an equalizing, hence Nash, profile) is fixed by OMWU for
@@ -42,10 +46,13 @@ has gap `2`, which is why the converse assumes an interior profile).
   duality gap `0` at every time.
 * `omwu_one`, `omwu_succ_succ`: the optimistic recursion with `w_{-1} = w_0`.
 * `dualityGap_nonneg`: the duality gap of mixed strategies is nonnegative.
-* `Equalizing.deviation_eq`: equalizing profiles are Nash equilibria.
+* `Equalizing.deviation_eq`: at an equalizing profile, no unilateral deviation to real weights
+  summing to `1` (in particular to a mixed strategy) changes the value `pᵀ A q`, so equalizing
+  profiles are Nash equilibria.
 * `equalizing_of_omwuStep_eq`, `dualityGap_eq_zero_of_omwuStep_eq`: an interior profile fixed by
   one step with `η ≠ 0` from `(w, w)` (current and previous profile both `w`) is equalizing, with
-  duality gap `0`. At `η = 0` every profile is fixed.
+  duality gap `0`. At `η = 0` every profile whose weights sum to `1` for each player is fixed
+  (not proved here).
 * `Examples.pennies_uniform`: matching pennies from the uniform profile, all times, all step
   sizes.
 * `Examples.pennies_moves_row`, `Examples.pennies_moves_col`,
@@ -69,6 +76,18 @@ def rowLoss (A : Fin m → Fin n → ℝ) (q : Fin n → ℝ) (i : Fin m) : ℝ 
 /-- The column player's payoff vector `Aᵀ p`. -/
 def colGain (A : Fin m → Fin n → ℝ) (p : Fin m → ℝ) (j : Fin n) : ℝ := ∑ i, A i j * p i
 
+/-- The row loss vector is Mathlib's matrix-vector product `A *ᵥ q`. -/
+theorem rowLoss_eq_mulVec (A : Fin m → Fin n → ℝ) (q : Fin n → ℝ) :
+    rowLoss A q = Matrix.mulVec (Matrix.of A) q := by
+  funext i
+  simp [rowLoss, Matrix.mulVec, dotProduct]
+
+/-- The column payoff vector is Mathlib's vector-matrix product `p ᵥ* A`. -/
+theorem colGain_eq_vecMul (A : Fin m → Fin n → ℝ) (p : Fin m → ℝ) :
+    colGain A p = Matrix.vecMul p (Matrix.of A) := by
+  funext j
+  simp [colGain, Matrix.vecMul, dotProduct, mul_comm]
+
 /-- Exponential reweighting `p(i) e^{g(i)} / ∑_l p(l) e^{g(l)}`. -/
 noncomputable def expWeight {d : ℕ} (p g : Fin d → ℝ) : Fin d → ℝ :=
   fun i => p i * exp (g i) / ∑ l, p l * exp (g l)
@@ -90,9 +109,8 @@ noncomputable def omwu (A : Fin m → Fin n → ℝ) (η : ℝ) (w₀ : (Fin m �
     (t : ℕ) : (Fin m → ℝ) × (Fin n → ℝ) :=
   (omwuPairs A η w₀ t).2
 
-/-- The duality gap `max_j (Aᵀ p)_j - min_i (A q)_i`, as a formula on raw vectors. For mixed
-strategies it is nonnegative (`dualityGap_nonneg`); that it vanishes exactly at Nash equilibria
-is not proved here. -/
+/-- The duality gap `max_j (Aᵀ p)_j - min_i (A q)_i` of a pair `(p, q)` of real vectors, for
+nonzero dimensions `m` and `n`. -/
 noncomputable def dualityGap [NeZero m] [NeZero n] (A : Fin m → Fin n → ℝ)
     (w : (Fin m → ℝ) × (Fin n → ℝ)) : ℝ :=
   univ.sup' univ_nonempty (colGain A w.1) - univ.inf' univ_nonempty (rowLoss A w.2)
@@ -131,7 +149,7 @@ theorem dualityGap_nonneg [NeZero m] [NeZero n] (A : Fin m → Fin n → ℝ)
   unfold dualityGap
   linarith
 
-/-- Reweighting a distribution by a constant leaves it unchanged. -/
+/-- Reweighting real weights that sum to `1` by a constant leaves them unchanged. -/
 theorem expWeight_const {d : ℕ} {p g : Fin d → ℝ} (hp : ∑ i, p i = 1) {c : ℝ}
     (hg : ∀ i, g i = c) : expWeight p g = p := by
   funext i
@@ -139,9 +157,9 @@ theorem expWeight_const {d : ℕ} {p g : Fin d → ℝ} (hp : ∑ i, p i = 1) {c
     simp only [hg, ← sum_mul, hp, one_mul]
   rw [expWeight, hs, hg i, mul_div_cancel_right₀ _ (exp_pos c).ne']
 
-/-- A profile of mixed strategies is **equalizing** when the row loss vector `A q` and the column
-payoff vector `Aᵀ p` are both constant. Such a profile is a Nash equilibrium: no unilateral
-deviation changes either player's expected payoff (`Equalizing.deviation_eq`). -/
+/-- A profile `(p, q)` is **equalizing** when `p` and `q` are mixed strategies (nonnegative
+weights summing to `1`) and the row loss vector `A q` and the column payoff vector `Aᵀ p` are
+both constant. -/
 def Equalizing (A : Fin m → Fin n → ℝ) (w : (Fin m → ℝ) × (Fin n → ℝ)) : Prop :=
   (∀ i, 0 ≤ w.1 i) ∧ (∀ j, 0 ≤ w.2 j) ∧ (∑ i, w.1 i = 1) ∧ (∑ j, w.2 j = 1) ∧
     (∃ v, ∀ i, rowLoss A w.2 i = v) ∧ (∃ v, ∀ j, colGain A w.1 j = v)
@@ -163,10 +181,10 @@ theorem omwu_of_equalizing {A : Fin m → Fin n → ℝ} {w : (Fin m → ℝ) ×
     | succ t ih => simp only [omwuPairs, ih, omwuStep_of_equalizing hw η]
   simp [omwu, this]
 
-/-- **Equalizing profiles are Nash equilibria**: against an equalizing `(p, q)`, every unilateral
-mixed deviation leaves the value `pᵀ A q` (the row player's loss, the column player's payoff)
-unchanged: `p'ᵀ A q = pᵀ A q` for every mixed `p'`, and `pᵀ A q' = pᵀ A q` for every mixed
-`q'`. -/
+/-- **Unilateral deviations from an equalizing profile keep the value**: if `(p, q)` is
+equalizing, then `p'ᵀ A q = pᵀ A q` for all real weights `p'` summing to `1`, and
+`pᵀ A q' = pᵀ A q` for all real weights `q'` summing to `1`. In particular no mixed deviation
+changes the value (the row player's loss, the column player's payoff). -/
 theorem Equalizing.deviation_eq {A : Fin m → Fin n → ℝ} {w : (Fin m → ℝ) × (Fin n → ℝ)}
     (hw : Equalizing A w) {p' : Fin m → ℝ} {q' : Fin n → ℝ} (hp' : ∑ i, p' i = 1)
     (hq' : ∑ j, q' j = 1) :
@@ -175,7 +193,7 @@ theorem Equalizing.deviation_eq {A : Fin m → Fin n → ℝ} {w : (Fin m → �
   obtain ⟨-, -, hp, hq, ⟨v, hv⟩, ⟨v', hv'⟩⟩ := hw
   simp only [hv, hv', ← sum_mul, hp, hq, hp', hq', and_self]
 
-/-- At an equalizing profile the two constant values agree and the duality gap is `0`. -/
+/-- At an equalizing profile the duality gap is `0`. -/
 theorem dualityGap_of_equalizing [NeZero m] [NeZero n] {A : Fin m → Fin n → ℝ}
     {w : (Fin m → ℝ) × (Fin n → ℝ)} (hw : Equalizing A w) : dualityGap A w = 0 := by
   obtain ⟨-, -, hp, hq, ⟨v, hv⟩, ⟨v', hv'⟩⟩ := hw
@@ -198,7 +216,7 @@ theorem dualityGap_omwu_of_equalizing [NeZero m] [NeZero n] {A : Fin m → Fin n
   rw [omwu_of_equalizing hw]
   exact dualityGap_of_equalizing hw
 
-/-- An interior distribution fixed by exponential reweighting has a constant reweighting vector. -/
+/-- Positive weights fixed by exponential reweighting have a constant reweighting vector. -/
 theorem const_of_expWeight_eq {d : ℕ} {p g : Fin d → ℝ} (hp0 : ∀ i, 0 < p i)
     (h : expWeight p g = p) (i j : Fin d) : g i = g j := by
   have hZ : 0 < ∑ l, p l * exp (g l) :=
