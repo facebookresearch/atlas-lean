@@ -384,12 +384,12 @@ theorem hasDerivAt_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
 -- For all real `a`, `b` and `x`, the expression `-V'` of `hasDerivAt_lyapunovFunction` at the
 -- state `x`; for `aᵢ, bᵢ > 0` it is the rate of decrease of `V` along a solution in the positive
 -- orthant.
-private noncomputable def lyapunovRate (a b x : Fin 3 → ℝ) : ℝ :=
+noncomputable def lyapunovRate (a b x : Fin 3 → ℝ) : ℝ :=
   (rpsMatrix a b).det / 2 * (∑ j, x j / lyapunovWeight a b j) *
     ∑ i, (lyapunovPoint a b x i - lyapunovPoint a b (restWeight a b) i) ^ 2
 
 -- For `aᵢ, bᵢ > 0`, the rate is continuous on `S₃`.
-private lemma continuousOn_lyapunovRate (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
+lemma continuousOn_lyapunovRate (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
     ContinuousOn (lyapunovRate a b) {y | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} := by
   have hS : Continuous fun y : Fin 3 → ℝ => ∑ j, y j / lyapunovWeight a b j :=
     continuous_finsetSum _ fun j _ => (continuous_apply j).div_const _
