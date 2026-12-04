@@ -4,7 +4,7 @@ On a nonzero complex Hilbert space H: If t has vertex gamma and angle theta, eve
 
 ## Proof sketch
 
-Choose a rotation exp(i alpha), |alpha|<pi/2-theta, separating lambda-gamma from the sector. The real diagonal of exp(i alpha)(t-lambda⟨,⟩) is at least c h_gamma[u]+delta||u||_H² with c,delta>0, hence coercive in Q. Its bounded form operator is invertible, so the form-resolvent formula gives lambda∈rho(T). For v∈D(T), |⟨v,(lambda-T)v⟩|≥dist(lambda,S)||v||²; Cauchy–Schwarz gives the norm estimate.
+Choose a rotation exp(i alpha), \(|\alpha|<\pi/2-\theta\), separating lambda-gamma from the sector. The real diagonal of exp(i alpha)(t-lambda⟨,⟩) is at least c h_gamma[u]+delta||u||_H² with c,delta>0, hence coercive in Q. Its bounded form operator is invertible, so the form-resolvent formula gives lambda∈rho(T). For v∈D(T), |⟨v,(lambda-T)v⟩|≥dist(lambda,S)||v||²; Cauchy–Schwarz gives the norm estimate.
 
 ## Depends on
 
