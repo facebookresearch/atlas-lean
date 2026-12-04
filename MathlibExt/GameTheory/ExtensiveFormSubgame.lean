@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.ExtensiveFormGame
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Occurrences and subgame roots of finite extensive-form games
@@ -32,11 +33,18 @@ subgame root. A pure profile is subgame perfect when it is a Nash equilibrium of
 strategic form of every subgame; complete plans are indexed by information sets, so the
 restriction of a plan to a subgame is the plan itself.
 
+A pure profile induces a law on terminal payoff vectors, computed node by node; when that law
+is a point mass, it gives every player's strategic-form payoff.
+
 ## References
 
 * M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT Press, 1994,
-  Definition 89.1 (histories), Definitions 97.1–97.2 (subgames and subgame perfect
-  equilibrium), and Definition 200.1 (extensive games with imperfect information).
+  Definitions 97.1–97.2 (subgames and subgame perfect equilibrium for extensive games with
+  perfect information, where every history starts a subgame).
+* L. Ferrari, *Dynamic Games of Complete Information*, lecture slides, University of Rome
+  Tor Vergata, slide 7: a subgame begins at a decision node that is a singleton information
+  set, includes all nodes following it and no others, and does not cut any information set;
+  the whole game is an improper subgame.
 -/
 
 @[expose] public section
@@ -212,6 +220,55 @@ theorem IsPerfectInformation.isSubgameRoot {t : ExtensiveFormGame ι I A}
   refine Or.inr ⟨fun o h => (ht r o h).symm, fun o o' ho h => ?_⟩
   rw [← ht o o' h]
   exact ho
+
+/-- The law of the payoff vector at the end of play under a pure profile. -/
+noncomputable def payoffLaw (t : ExtensiveFormGame ι I A) (σ : ∀ i, PureStrategy A i) :
+    PMF (ι → ℝ) :=
+  (t.pureDistribution σ).map t.leafPayoff
+
+theorem payoffLaw_terminal (v : ι → ℝ) (σ : ∀ i, PureStrategy A i) :
+    (terminal v : ExtensiveFormGame ι I A).payoffLaw σ = PMF.pure v := by
+  exact PMF.pure_map _ _
+
+theorem payoffLaw_chance {n : ℕ} (law : PMF (Fin n)) (next : Fin n → ExtensiveFormGame ι I A)
+    (σ : ∀ i, PureStrategy A i) :
+    (chance law next).payoffLaw σ = law.bind fun a => (next a).payoffLaw σ := by
+  simp only [payoffLaw, pureDistribution, behaviorDistribution, PMF.map_bind]
+  exact congrArg law.bind (funext fun a => PMF.map_comp _ _ _)
+
+theorem payoffLaw_decision (i : ι) (h : I i) (next : A i h → ExtensiveFormGame ι I A)
+    (σ : ∀ i, PureStrategy A i) :
+    (decision i h next).payoffLaw σ = (next (σ i h)).payoffLaw σ := by
+  simp only [payoffLaw, pureDistribution, behaviorDistribution, PMF.pure_bind]
+  exact PMF.map_comp _ _ _
+
+/-- If the payoff vector is a point mass `v`, every player's expected payoff is read off `v`. -/
+theorem expectedPayoff_eq_of_map_eq_pure [∀ i h, Fintype (A i h)] {t : ExtensiveFormGame ι I A}
+    {law : PMF t.Leaf} {v : ι → ℝ} (h : law.map t.leafPayoff = PMF.pure v) (i : ι) :
+    t.expectedPayoff law i = v i := by
+  classical
+  have hsupp (l : t.Leaf) (hl : law l ≠ 0) : t.leafPayoff l = v := by
+    have hmem : t.leafPayoff l ∈ (law.map t.leafPayoff).support := by
+      rw [PMF.support_map]
+      exact ⟨l, (PMF.mem_support_iff _ _).2 hl, rfl⟩
+    rwa [h, PMF.support_pure] at hmem
+  have hsum : ∑ l, law l = 1 := by
+    simpa only [tsum_fintype] using law.tsum_coe
+  unfold expectedPayoff
+  calc ∑ l, (law l).toReal * t.leafPayoff l i = ∑ l, (law l).toReal * v i := by
+        refine Finset.sum_congr rfl fun l _ => ?_
+        by_cases hl : law l = 0
+        · simp [hl]
+        · rw [hsupp l hl]
+    _ = v i := by
+        rw [← Finset.sum_mul, ← ENNReal.toReal_sum fun l _ => law.apply_ne_top l, hsum,
+          ENNReal.toReal_one, one_mul]
+
+/-- A point-mass payoff law gives the strategic-form payoffs. -/
+theorem toStrategicGame_payoff_of_payoffLaw [∀ i h, Fintype (A i h)] [∀ i h, Nonempty (A i h)]
+    {t : ExtensiveFormGame ι I A} {σ : ∀ i, PureStrategy A i} {v : ι → ℝ}
+    (h : t.payoffLaw σ = PMF.pure v) (i : ι) : t.toStrategicGame.payoff i σ = v i :=
+  expectedPayoff_eq_of_map_eq_pure h i
 
 /-- A pure profile is subgame perfect when it is a Nash equilibrium of the strategic form of
 the subtree at every subgame root. -/
