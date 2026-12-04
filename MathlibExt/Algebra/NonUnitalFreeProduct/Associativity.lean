@@ -41,7 +41,8 @@ local notation "μ" => product R A B
 
 private theorem factor_same_single (s : Bool) (x y z : F s) :
     L s (x*y) (ι s 0 z) = L s x (L s y (ι s 0 z)) := by
-  rw [factorAction_word,prepend_same,
+  rw (config := { transparency := .default })
+    [factorAction_word,prepend_same,
     prependSame_single,factorAction_word,
     prepend_same,prependSame_single,
     factorAction_word,prepend_same,
@@ -51,7 +52,8 @@ private theorem factor_same_tensor (s : Bool) (n : ℕ) (x y z : F s)
     (w : W (!s) n) :
     L s (x*y) (ι s (n+1) (z ⊗ₜ[R] w)) =
       L s x (L s y (ι s (n+1) (z ⊗ₜ[R] w))) := by
-  rw [factorAction_word,prepend_same,
+  rw (config := { transparency := .default })
+    [factorAction_word,prepend_same,
     prependSame_tmul,factorAction_word,
     prepend_same,prependSame_tmul,
     factorAction_word,prepend_same,
@@ -68,11 +70,15 @@ private theorem factor_same_word (s : Bool) (x y : F s) (t : Bool) (n : ℕ) :
         induction z using TensorProduct.inductionOn with
         | tmul z w => exact factor_same_tensor R A B s n x y z w
         | add u v hu hv =>
-            simp only [map_add,LinearMap.add_apply,hu,hv]
+            have hl := map_add ((L s (x * y)).comp (ι s (n + 1))) u v
+            have hr := map_add ((L s x).comp ((L s y).comp (ι s (n + 1)))) u v
+            exact hl.trans
+              ((congrArg₂ (fun a b : D => a + b) hu hv).trans hr.symm)
   · have ht : t=(!s) := by cases s <;> cases t <;> simp_all
     subst t
     intro z
-    rw [factorAction_word,prepend_other,
+    rw (config := { transparency := .default })
+      [factorAction_word,prepend_other,
       factorAction_word,prepend_other,
       factorAction_word,prepend_same,
       prependSame_tmul]
@@ -95,28 +101,34 @@ private theorem factor_action_word_action (s t : Bool) (n : ℕ) (x : F s)
   · subst t
     cases n with
     | zero =>
-        rw [factorAction_word,prepend_same,
+        rw (config := { transparency := .default })
+          [factorAction_word,prepend_same,
           prependSame_single,product_word]
         exact factorAction_mul R A B s x y z
     | succ n =>
         induction y using TensorProduct.inductionOn with
         | tmul y w =>
-            rw [factorAction_word,prepend_same,
+            rw (config := { transparency := .default })
+              [factorAction_word,prepend_same,
               prependSame_tmul,product_word,
               wordAction_tmul,wordAction_tmul]
             exact factorAction_mul R A B s x y (act (!s) n w z)
         | add u v hu hv =>
-            simp only [map_add,LinearMap.add_apply,hu,hv]
+            have hl := map_add ((μ.flip z).comp ((L s x).comp (ι s (n + 1)))) u v
+            have hr := map_add ((L s x).comp ((act s (n + 1)).flip z)) u v
+            exact hl.trans
+              ((congrArg₂ (fun a b : D => a + b) hu hv).trans hr.symm)
   · have ht : t=(!s) := by cases s <;> cases t <;> simp_all
     subst t
-    rw [factorAction_word,prepend_other,
+    rw (config := { transparency := .default })
+      [factorAction_word,prepend_other,
       product_word,wordAction_tmul]
 
 /-- Applying an algebraic factor before a product equals applying it to the first input. -/
 theorem product_factorAction (s : Bool)
     (x : F s) (y z : D) : μ (L s x y) z = L s x (μ y z) := by
   refine DirectSum.induction_on y ?_ ?_ ?_
-  · simp only [map_zero]
+  · simp only [map_zero, LinearMap.zero_apply]
   · rintro ⟨t,n⟩ w
     change μ (L s x (ι t n w)) z = L s x (μ (ι t n w) z)
     rw [product_word]
@@ -135,7 +147,10 @@ private theorem word_product_action (s : Bool) (n : ℕ) :
           rw [wordAction_tmul,product_factorAction,
             ih (!s) w y z,wordAction_tmul]
       | add u v hu hv =>
-          simp only [map_add,LinearMap.add_apply,hu,hv]
+          have hl := map_add ((μ.flip z).comp ((act s (n + 1)).flip y)) u v
+          have hr := map_add ((act s (n + 1)).flip (μ y z)) u v
+          exact hl.trans
+            ((congrArg₂ (fun a b : D => a + b) hu hv).trans hr.symm)
 
 /-- Associativity follows from factor multiplication and tensor/direct-sum induction. -/
 theorem product_assoc (x y z : D) :
@@ -155,8 +170,8 @@ theorem product_assoc (x y z : D) :
   mul := fun x y => μ x y
   zero_mul x := congrArg (fun f : D →ₗ[R] D => f x) (map_zero μ)
   mul_zero x := map_zero (μ x)
-  add_mul x y z := congrArg (fun f : D →ₗ[R] D => f z) (map_add μ x y)
-  mul_add x y z := map_add (μ x) y z
+  right_distrib x y z := congrArg (fun f : D →ₗ[R] D => f z) (map_add μ x y)
+  left_distrib x y z := map_add (μ x) y z
   mul_assoc := product_assoc R A B
 
 instance carrierRingInst : NonUnitalRing D := carrierNonUnitalRing R A B
@@ -182,7 +197,8 @@ def inl : A →ₙₐ[R] D where
     change wordInclusion R A B false 0 (ULift.up (a * b)) =
       product R A B (wordInclusion R A B false 0 (ULift.up a))
         (wordInclusion R A B false 0 (ULift.up b))
-    rw [product_factor_word, prepend_same, prependSame_single]
+    rw (config := { transparency := .default })
+      [product_factor_word, prepend_same, prependSame_single]
 
 /-- The right factor injects as the length-one true-side word and preserves multiplication. -/
 def inr : B →ₙₐ[R] D where
@@ -194,7 +210,8 @@ def inr : B →ₙₐ[R] D where
     change wordInclusion R A B true 0 (ULift.up (a * b)) =
       product R A B (wordInclusion R A B true 0 (ULift.up a))
         (wordInclusion R A B true 0 (ULift.up b))
-    rw [product_factor_word, prepend_same, prependSame_single]
+    rw (config := { transparency := .default })
+      [product_factor_word, prepend_same, prependSame_single]
 
 /-- Every nontrivial word is the ordered product of its first factor and remaining word. -/
 theorem wordInclusion_tmul (s : Bool) (n : ℕ) (x : Factor R A B s)
@@ -208,14 +225,24 @@ theorem wordInclusion_tmul (s : Bool) (n : ℕ) (x : Factor R A B s)
 /-- The two factor maps are injective since they are direct-sum summand inclusions. -/
 theorem inl_injective : Function.Injective (inl R A B) := by
   intro a b h
-  have hLift := DirectSum.of_injective (fun w : Bool × ℕ => Word R A B w.1 w.2)
-    (false, 0) h
+  change DirectSum.of (fun w : Bool × ℕ => Word R A B w.1 w.2)
+    (false, 0) (ULift.up a) =
+      DirectSum.of (fun w : Bool × ℕ => Word R A B w.1 w.2)
+        (false, 0) (ULift.up b) at h
+  have hLift : (ULift.up a : ULift.{uB} A) = ULift.up b :=
+    DirectSum.of_injective (β := fun w : Bool × ℕ => Word R A B w.1 w.2)
+      (false, 0) h
   exact congrArg ULift.down hLift
 
 theorem inr_injective : Function.Injective (inr R A B) := by
   intro a b h
-  have hLift := DirectSum.of_injective (fun w : Bool × ℕ => Word R A B w.1 w.2)
-    (true, 0) h
+  change DirectSum.of (fun w : Bool × ℕ => Word R A B w.1 w.2)
+    (true, 0) (ULift.up a) =
+      DirectSum.of (fun w : Bool × ℕ => Word R A B w.1 w.2)
+        (true, 0) (ULift.up b) at h
+  have hLift : (ULift.up a : ULift.{uA} B) = ULift.up b :=
+    DirectSum.of_injective (β := fun w : Bool × ℕ => Word R A B w.1 w.2)
+      (true, 0) h
   exact congrArg ULift.down hLift
 
 end Algebra.NonUnitalFreeProduct
