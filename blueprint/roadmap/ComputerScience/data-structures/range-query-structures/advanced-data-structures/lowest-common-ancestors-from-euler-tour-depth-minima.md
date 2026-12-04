@@ -13,10 +13,12 @@ For vertices $u,v$, let $a$ and $b$ be the smaller and larger of their first occ
 
 - [The node equation for the depth-annotated tour](../../disjoint-sets-and-dynamic-trees/depth-annotated-euler-tours/depth-tour-node.md)
 - [Length of the depth-annotated tour](../../disjoint-sets-and-dynamic-trees/depth-annotated-euler-tours/depth-tour-length-add-one.md)
+- [Forgetting depths gives the Euler tour](../../disjoint-sets-and-dynamic-trees/depth-annotated-euler-tours/map-fst-depth-tour.md)
+- [The Euler tour visits exactly the vertices of the tree](../../disjoint-sets-and-dynamic-trees/euler-tour-tree/mem-tour-iff.md)
 
 ## Proof sketch
 
-Write $w$ for the lowest common ancestor. Both endpoint visits lie in the contiguous tour of the subtree rooted at $w$, so the interval never visits a vertex shallower than $w$, or a different vertex at the same depth. If $w$ is an endpoint, it already occurs in the interval. Otherwise, the endpoints lie in two different child subtrees of $w$. The tour returns to $w$ when it finishes the earlier child subtree, before entering the later one. Thus the interval contains $w$, and precisely its visits attain the minimum depth.
+Forgetting the depths gives the Euler tour, which visits every vertex, so both first occurrence indices exist. Write $w$ for the lowest common ancestor. Both endpoint visits lie in the contiguous tour of the subtree rooted at $w$, so the interval never visits a vertex shallower than $w$, or a different vertex at the same depth. If $w$ is an endpoint, it already occurs in the interval. Otherwise, the endpoints lie in two different child subtrees of $w$. The tour returns to $w$ when it finishes the earlier child subtree, before entering the later one. Thus the interval contains $w$, and precisely its visits attain the minimum depth.
 
 ## Sources
 

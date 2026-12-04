@@ -1,7 +1,9 @@
 # Advanced data structures
 
 - [Lowest common ancestors from Euler-tour depth minima](lowest-common-ancestors-from-euler-tour-depth-minima.md)
+- [Sparse-table preprocessing and range-minimum query cost](sparse-table-preprocessing-and-query-cost.md)
 - [Sparse tables give constant-time lowest common ancestor queries](sparse-table-lowest-common-ancestor-cost.md)
+- [Constant-time lowest common ancestor queries after linear preprocessing](linear-preprocessing-lowest-common-ancestor.md)
 - [Succinct rank and select](succinct-rank-and-select.md)
 - [Partial persistence for bounded in-degree pointer structures](partial-persistence-for-bounded-in-degree.md)
 - [The cell-probe model](the-cell-probe-model.md)
