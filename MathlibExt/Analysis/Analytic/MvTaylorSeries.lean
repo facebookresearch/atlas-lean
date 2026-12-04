@@ -24,8 +24,8 @@ Let `𝕜` be a nontrivially normed field and `σ` a finite type.
   `L (v, …, v)`.
 * `AnalyticAt.iteratedDeriv_comp_add_smul`: for `f` analytic at `x` with complete codomain, the
   `m`-th derivative of `t ↦ f (x + t • v)` at `0` is `iteratedFDeriv 𝕜 m f x (v, …, v)`.
-* `mvTaylorTerm m f x`: the degree-`m` Taylor polynomial of `f : (σ → 𝕜) → 𝕜` at `x`, with value
-  `(m !)⁻¹ * iteratedFDeriv 𝕜 m f x (v, …, v)` at `v`.
+* `mvTaylorTerm m f x`: the homogeneous Taylor term of degree `m` of `f : (σ → 𝕜) → 𝕜` at `x`,
+  with value `(m !)⁻¹ * iteratedFDeriv 𝕜 m f x (v, …, v)` at `v`.
 * `mvTaylorSeries f x`: the Taylor series of `f` at `x`, the multivariate power series whose
   homogeneous component of degree `m` is `mvTaylorTerm m f x`. It depends only on the germ of `f`
   at `x`, and for `f` given by a power series on a ball around `x` its terms sum to `f (x + v)` on
@@ -33,6 +33,10 @@ Let `𝕜` be a nontrivially normed field and `σ` a finite type.
 * `analyticAtSubalgebra 𝕜 E A x`: the subalgebra of functions `E → A` analytic at `x`.
 * `mvTaylorSeriesAlgHom x`: over a complete field of characteristic zero, the Taylor series at `x`
   is an algebra map `analyticAtSubalgebra 𝕜 (σ → 𝕜) 𝕜 x →ₐ[𝕜] MvPowerSeries σ 𝕜`.
+
+For `𝕜 = ℂ`, `σ = Fin n` and `x = 0` these are `MathlibExt.SeveralComplexVariables.taylorSeries`
+and `taylorHomogeneousPart`; the identification is in
+`MathlibExt/Analysis/Complex/SeveralVariables/Germ/MvTaylorSeries.lean`.
 -/
 
 @[expose] public section

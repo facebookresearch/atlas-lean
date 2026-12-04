@@ -31,6 +31,10 @@ Let `𝕜` be a complete nontrivially normed field of characteristic zero and `�
   on the bound `k`, and it commutes with algebra maps preserving the augmentations.
 * `AugmentedWeilAlgebra.analyticTaylorEval W w`: the same evaluation in an augmented Weil algebra,
   natural in its morphisms.
+
+The evaluation is the nilpotent evaluation `MvPowerSeries.nilpotentEvalAlgHom` of the Taylor
+series at the displacements; the comparison is in
+`MathlibExt/Analysis/Analytic/NilpotentTaylorEvaluation.lean`.
 -/
 
 @[expose] public section
@@ -105,15 +109,6 @@ open MvPolynomial MvPolynomial.TruncatedTotalDegree
 namespace AlgHom
 
 variable {A : Type*} [CommRing A] [Algebra 𝕜 A]
-
-omit [CompleteSpace 𝕜] [CharZero 𝕜] [Fintype σ] in
-/-- For an algebra map `ε : A →ₐ[𝕜] 𝕜` with `RingHom.ker ε ^ (k + 1) = ⊥` and `w : σ → A`, every
-displacement `w i - algebraMap 𝕜 A (ε (w i))` lies in `RingHom.ker ε`, so these displacements
-generate an ideal with vanishing `(k + 1)`-st power. -/
-theorem span_range_sub_algebraMap_pow_succ (ε : A →ₐ[𝕜] 𝕜) {k : ℕ}
-    (hε : RingHom.ker ε ^ (k + 1) = ⊥) (w : σ → A) :
-    Ideal.span (Set.range fun i ↦ w i - algebraMap 𝕜 A (ε (w i))) ^ (k + 1) = ⊥ :=
-  span_range_pow_eq_bot_of_forall_mem _ hε _ fun i ↦ by simp
 
 /-- Analytic Taylor evaluation at `w : σ → A`, for an algebra map `ε : A →ₐ[𝕜] 𝕜` with
 `RingHom.ker ε ^ (k + 1) = ⊥`: the algebra map

@@ -46,12 +46,16 @@ squares `X i ^ 2` of the individual variables.
   finite `σ`.
 * `TruncatedTotalDegree.lift_surjective_of_span_eq_ker`: if the kernel of an augmentation
   `ε : A →ₐ[R] R` has vanishing `(k + 1)`-st power, every family generating that kernel as an
-  ideal gives a surjective `lift`.
+  ideal gives a surjective `lift`; `AlgHom.span_range_sub_algebraMap_pow_succ`: the displacements
+  `w i - algebraMap R A (ε (w i))` of any family `w` satisfy the condition of `lift`.
 * `TruncatedTotalDegree.coordinateProjection`: keep one variable, in the one-variable truncation
   of an order `d ≤ k`, and send the other variables to `0`.
 * `TruncatedTotalDegree.mem_ker_augmentation_pow_or_of_mul_mem`: over a ring without zero divisors,
   if `x * y` lies in the `(a + b + 1)`-st power of the augmentation ideal, where `a + b ≤ k`, then
   `x` lies in its `(a + 1)`-st power or `y` in its `(b + 1)`-st power.
+
+The class of the variable `MvPolynomial.X i` is `MvPolynomial.TruncatedTotalDegree.X i`; when both
+namespaces are open, write `open MvPolynomial hiding X` or use qualified names.
 -/
 
 @[expose] public section
@@ -747,3 +751,17 @@ end TruncatedTotalDegree
 end CommRing
 
 end MvPolynomial
+
+namespace AlgHom
+
+variable {R A σ : Type*} [CommRing R] [CommRing A] [Algebra R A]
+
+/-- For an algebra map `ε : A →ₐ[R] R` with `RingHom.ker ε ^ (k + 1) = ⊥` and `w : σ → A`, the
+displacements `w i - algebraMap R A (ε (w i))` lie in `RingHom.ker ε`, so the ideal they generate
+has vanishing `(k + 1)`-st power. -/
+theorem span_range_sub_algebraMap_pow_succ (ε : A →ₐ[R] R) {k : ℕ}
+    (hε : RingHom.ker ε ^ (k + 1) = ⊥) (w : σ → A) :
+    Ideal.span (Set.range fun i ↦ w i - algebraMap R A (ε (w i))) ^ (k + 1) = ⊥ :=
+  MvPolynomial.TruncatedTotalDegree.span_range_pow_eq_bot_of_forall_mem _ hε _ fun i ↦ by simp
+
+end AlgHom

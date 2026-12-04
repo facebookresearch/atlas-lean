@@ -260,6 +260,25 @@ example : Function.Surjective
       TruncatedTotalDegree (Fin 2) ℚ 2 →ₐ[ℚ] TruncatedTotalDegree Unit ℚ 2) :=
   lift_surjective_of_span_eq_ker augmentation ker_augmentation_pow_succ gens span_gens
 
+/-! ### Displacements -/
+
+/-- Over `ℤ`, the displacements of `c + X 0` in order `2` satisfy the condition of `lift`, and the
+lift along them sends `X 0` to `X 0`. -/
+example (c : ℤ) :
+    lift (R := ℤ)
+      (fun _ : Fin 1 ↦ (algebraMap ℤ _ c + X 0 : TruncatedTotalDegree (Fin 1) ℤ 2) -
+        algebraMap ℤ _ (augmentation (algebraMap ℤ _ c + X 0 : TruncatedTotalDegree (Fin 1) ℤ 2)))
+      (AlgHom.span_range_sub_algebraMap_pow_succ augmentation ker_augmentation_pow_succ
+        fun _ : Fin 1 ↦ (algebraMap ℤ _ c + X 0 : TruncatedTotalDegree (Fin 1) ℤ 2)) (X 0) =
+      X 0 := by
+  rw [lift_X, map_add, AlgHom.commutes, augmentation_X, add_zero, Algebra.algebraMap_self,
+    RingHom.id_apply, add_sub_cancel_left]
+
+example {R A σ : Type*} [CommRing R] [CommRing A] [Algebra R A] (ε : A →ₐ[R] R) {k : ℕ}
+    (hε : RingHom.ker ε ^ (k + 1) = ⊥) (w : σ → A) :
+    Ideal.span (Set.range fun i ↦ w i - algebraMap R A (ε (w i))) ^ (k + 1) = ⊥ :=
+  AlgHom.span_range_sub_algebraMap_pow_succ ε hε w
+
 /-! ### Coordinate projections -/
 
 example : coordinateProjection (R := ℤ) (0 : Fin 2) (by norm_num : 2 ≤ 3) (X 0 + X 1) = X () := by
