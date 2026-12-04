@@ -5,7 +5,7 @@
 **Learning objectives**
 
 1. State the Gale–Nikaido–Debreu theorem in demand form, with every hypothesis: finitely many consumers, finitely many and at least one good, demands **continuous on the closed price simplex** and **exhausting endowment value** there.
-2. Distinguish the free-disposal conclusion from exact clearing at strictly positive prices, which needs strict excess demand at every zero-price coordinate.
+2. Derive exact clearing at strictly positive prices under the additional **sufficient** condition of strict excess demand for every free good. It is not necessary: zero excess demand everywhere also clears at positive prices.
 3. Explain why a theorem about given demand functions is not, by itself, a theorem about preferences, and what bridge is required.
 
 **Prerequisite declarations:** `priceSimplex`, `ExchangeEconomy.excessDemand`, `ExchangeEconomy.toDemandForm`. See [proofs and exercise modules](proofs.md).
@@ -22,7 +22,7 @@
 
 *The preference bridge.* Let `E : MathlibExt.Economics.ExchangeEconomy I L` be in preference form, and suppose selections `dᵢ : (L → ℝ) → L → ℝ` satisfy, for every `p ∈ Δ`: `dᵢ(p) ≥ 0`; `dᵢ(p)` is an `Economics.Consumer.IsMarshallianDemand` for `(E.utility i, {z | 0 ≤ z}, p, p ⬝ᵥ E.endowment i)`; each `dᵢ` is continuous on `Δ`; and each utility is locally nonsatiated on the orthant, so budgets are exhausted. Then the demand-form economy `⟨E.endowment, d⟩` has a free-disposal equilibrium `p`, and `E.IsWalrasianEquilibrium p (fun i => dᵢ p)`. Each clause follows. `p ≥ 0` and `p ≠ 0` hold because `∑ p = 1`. Feasibility comes from `dᵢ ≥ 0` and `z ≤ 0`. Clearing of positively priced goods comes from complementary slackness. Optimality is the selection property. The hypotheses are about demands; none presupposes an equilibrium.
 
-*A warning the capstone makes concrete.* At either boundary price in the capstone, the consumer with positive wealth has no demand: the free good gives an affordable strict improvement. So no selection is continuous on the closed simplex, and the bridge above does not apply to the capstone. The capstone (Week 14) is solved directly, and Week 12 gives a two-good existence route on a positive price bracket instead. O Proposition 10.2 is an independent published result of exactly that two-good, positive-price kind: continuous demand selections on positive prices, budgets exhausted, and opposite strict signs for every individual at common low and high relative prices. The bracketed version uses only aggregate signs.
+*A warning the capstone makes concrete.* At either boundary price in the capstone, the consumer with positive wealth has no demand: the free good gives an affordable strict improvement. So no selection is continuous on the closed simplex, and the bridge above does not apply to the capstone. The capstone (Week 14) is solved directly, and Week 12 gives a two-good existence route on a positive price bracket instead. O Proposition 10.2 works on positive relative prices `(q,1)`. A utility-maximizing selection is given; each consumer's demand for the **first good** is continuous in q, and all consumers have strictly positive first-good excess at one common low price and strictly negative excess at one common high price. The chapter's monotone preferences give exhaustion. The bracketed version uses only aggregate endpoint signs.
 
 ### Problems and worked solutions
 

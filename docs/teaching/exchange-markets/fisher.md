@@ -33,7 +33,7 @@ At price 4 the buyers take 1/4 and 3/4: the good clears, both exhaust their budg
 
 1. Write the Eisenberg–Gale program and explain its domain: `log` of a zero utility is `−∞`, and only positive-utility allocations compete.
 2. Derive equilibrium prices from an optimum: `pⱼ = maxᵢ Bᵢ uᵢⱼ / (uᵢ · xᵢ)`.
-3. Understand why a positive feasible point is not an optimum, and why its existence is not an existence proof.
+3. Understand why a positive feasible allocation need not maximize the objective, and why its existence alone does not prove attainment.
 
 **Prerequisite declarations:** `LinearFisherMarket.eisenbergGaleObjective`, `IsEisenbergGaleOptimal`. See [proofs and exercise modules](proofs.md).
 
@@ -84,3 +84,5 @@ because all goods are priced (`price_pos`), so all sell out and `∑ⱼ pⱼ = �
 **Test uniqueness.** In a two-good unit-value market with budgets (1,3), check (2,2) against allocations A=((1/2,0),(1/2,1)) and B=((0,1/2),(1,1/2)). **Prove** every convex mixture between them is an equilibrium allocation. **Refute** the assertion that budget balance alone identifies prices.
 
 Both allocations exhaust supplies, spend (1,3), and give utilities (1/2,3/2). Actual equilibrium prices certify optimality by the log tangent bound. Every mixture is feasible and has the same utility vector, so it is optimal and supported by the same prices. Prices (1,3) have the right sum but are not an equilibrium: every buyer strictly prefers spending on the cheaper good. The separate price-uniqueness theorem rules them out for all allocations.
+
+**Find a feasible allocation that is not optimal, even with both utilities positive.** Try `xBad = ((1/2,0),(1/2,1/2))` in the same market. The column totals are 1 and 1/2; the utilities are 1/2 and 1. Give the unused half of good 2 to the second buyer. Their utility rises to 3/2 while the first utility stays at 1/2, so the weighted log objective strictly increases. The [geometry exercises](proofs.md) check both `isFeasible_xBad` and `not_isEisenbergGaleOptimal_xBad`.
