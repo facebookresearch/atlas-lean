@@ -12,3 +12,6 @@ Quantitative models of stocks and of movement in space: inventory dynamics with 
 - [Singly constrained spatial interaction models](singly-constrained-spatial-interaction-models/README.md)
 - [Stock balances on transfer networks](stock-balances-on-transfer-networks/README.md)
 - [Deterministic yield](deterministic-yield/README.md)
+- [Agglomeration and firm selection in cities](agglomeration-and-firm-selection-in-cities/README.md)
+- [Internal geography and international trade](internal-geography-and-trade/README.md)
+- [Urban structure and growth](urban-structure-and-growth/README.md)
