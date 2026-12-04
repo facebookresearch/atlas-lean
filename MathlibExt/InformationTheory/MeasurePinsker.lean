@@ -186,6 +186,23 @@ theorem exists_add_compl_eq_one_sub_totalVariationDist [IsProbabilityMeasure μ]
   rw [totalVariationDist_eq_of_isHahnDecomposition h, probReal_compl_eq_one_sub h.measurableSet]
   ring
 
+/-- For two probability laws `P` and `Q` on the same measurable space, given equal prior odds,
+choosing `Q` on a measurable region `A` and `P` otherwise has error `(P(A) + Q(Aᶜ))/2`. -/
+noncomputable def testError (P Q : Measure Ω) (A : Set Ω) : ℝ :=
+  (P.real A + Q.real Aᶜ) / 2
+
+/-- For probability laws `P` and `Q` with equal priors, the least error over all measurable
+decision regions is `(1 - TV(P,Q))/2`, and some region attains it. Here `TV(P,Q)` is the
+supremum of `|P(A) - Q(A)|` over measurable `A`. -/
+theorem optimal_testError (P Q : Measure Ω) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] :
+    IsLeast {e | ∃ A, MeasurableSet A ∧ testError P Q A = e}
+      ((1 - totalVariationDist P Q) / 2) := by
+  constructor
+  · obtain ⟨A, hA, he⟩ := exists_add_compl_eq_one_sub_totalVariationDist (μ := P) (ν := Q)
+    exact ⟨A, hA, by rw [testError, he]⟩
+  · rintro _ ⟨A, hA, rfl⟩
+    exact div_le_div_of_nonneg_right (one_sub_totalVariationDist_le_add_compl hA) (by norm_num)
+
 /-- **Pinsker's inequality** for probability measures on an arbitrary measurable space:
 `2 TV(μ, ν)² ≤ D(μ ‖ ν)`, where `TV(μ, ν) = sup_B |μ(B) - ν(B)|` and `D = klDiv` uses the
 natural logarithm. No positivity or absolute-continuity hypothesis is needed: `klDiv μ ν = ∞`

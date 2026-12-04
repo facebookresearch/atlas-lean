@@ -310,6 +310,33 @@ move its annotation to the new subject's links file, which `autoform move` does
 not do. A move into a card inside the page's topic leaves the taxonomy as it is;
 record it in the PR's fragment of the move ledger instead ([Cards](#cards)).
 
+To regroup an overfull folder, `scripts/regroup_folder.py` takes these steps
+for a whole group of entries: `nest FOLDER ENTRY... --title TITLE` moves the
+entries named into a new folder below FOLDER, `parts FOLDER` splits all its
+entries into `part-NN/` folders as `generate_wiki.py` lays out parts, and
+`by-module FOLDER` gives each Lean module with two or more of a topic folder's
+pages a folder of its own, counting only pages that credit a declaration
+Autoform's index resolves. It moves each entry with `autoform move`, writes the
+new folder pages and their rows, lists the moved entries on the new page in
+the order FOLDER listed them, adds a row to the move ledger for every page and
+folder that moves, makes a folder nested in a field a subfield in
+`scripts/taxonomy.json` and moves the placements of the topics it takes there
+(it refuses a nest that would leave a page of a moved placement behind), then
+runs `card_moves.py check` and `autoform check`. `--base` (`origin/main` by
+default) must be in the branch: merge it first. A run writes its own fragment;
+to add to one, name it with `--fragment NAME`, never one that a remote's main
+branch (`origin/main`, a fork's `upstream/main`) has. One fragment holds a PR's
+rows, so a second run in a PR refuses without `--fragment`, pushed or not. A
+remote without a main branch makes appending refuse. It refuses while a merge, cherry-pick, revert or
+rebase is in progress (finish or abort it first), and one started during a run
+is not supported.
+`--dry-run` prints the moves and the ledger rows and writes nothing. An apply
+stopped part way, by an error, Ctrl-C, SIGTERM or SIGHUP (unless ignored, as
+under `nohup`), puts back what it wrote, except files someone else changed
+meanwhile, which it leaves and names; `kill -9` or a crash is not rolled back.
+A final check that fails leaves the regroup in place for inspection. What to
+group and the new folder's title stay the editor's choice.
+
 #### Expanding a node
 
 1. Add the new pages beside the node and list them on the folder page. Move
@@ -930,9 +957,10 @@ and exactly what `make` writes:
   the `Graph:` lines again and links the pages itself, so a batch whose links
   differ fails.
 
-From a newer `main`, it also checks that the batch still merges cleanly into
-it, placing each module once, and that the scoped check finds nothing the
-merge breaks, such as a second page for one declaration. Like `make`, it refuses
+From a newer `main`, it also checks that the batch still merges into it,
+cleanly but for `scripts/wiki-sync.json` (see refreshing a batch, below),
+placing each module once, and that the scoped check finds nothing the merge
+breaks, such as a second page for one declaration. Like `make`, it refuses
 a batch with a page that holds a math delimiter that does not pair, and warns of
 a math span that opens or closes on a space. Then it runs the sync as `make`
 does and prints the description it recomputes, every list in full, with the
@@ -980,12 +1008,44 @@ declaration may be credited twice once the split merges. A release that does not
 match is a finding: close the batch, and make it again with the release
 corrected.
 
-A batch is never updated. When `verify`, run from an up-to-date `main`, fails,
-or when the merge queue removes the batch, close it and make the next one from
-a fresh `main`: the next batch starts where the last merged one ended, so a
-closed batch loses nothing. Never merge `main` into a batch: `verify` refuses
-anything but one commit on the commit it names. If a merged batch is reverted,
-make the next one with `--base` set to the reverted batch's base.
+A batch is never updated but by a refresh. When `verify`, run from an
+up-to-date `main`, fails, or when the merge queue removes the batch, close it
+and make the next one from a fresh `main`: the next batch starts where the last
+merged one ended, so a closed batch loses nothing. Never merge `main` into a
+batch any other way: `verify` refuses anything but one commit on the commit it
+names, or a refresh of it. If a merged batch is reverted, make the next one with
+`--base` set to the reverted batch's base.
+
+**Refreshing a batch.** A batch writes thousands of lines of
+`scripts/wiki-sync.json`, one a declaration, so a later pull request that writes
+a digest beside one of them, which git cannot merge, makes the batch conflict
+with `main`. `verify` then merges that file key by key, from the batch's
+`Graph-sync-through:` commit, when it is the only file git cannot merge: a
+digest that one side adds, changes or removes is that side's, one both set alike
+stays, and one they change differently, a removal against a change included,
+stops it. When it passes, `python3 scripts/graph_batch.py refresh <head>`, run
+from an up-to-date checkout of `main`, commits a merge of `main` into the pull
+request's head, the batch or its last refresh, whose tree is always the batch's
+own merge into `main`, never the head's. It prints a description that names the
+commit of `main` merged and every digest taken from it, or, when they are too
+many to list, their count, and `--keys-file replies.md` writes the comment that
+names their declarations, in parts of under 60,000 characters (`replies-2.md`
+and on) when one is not enough. It refuses a head that merges cleanly, and a
+head or a batch that git cannot merge into `main` in any other file; for a
+refresh of a refresh, also a digest that the batch and `main` had changed alike
+by the head's own refresh and that `main` changes after it, and a tree other
+than the one the head's own merge into `main` gives: make a new batch then.
+`verify` on the new head checks the batch as before, and that
+each refresh is exactly what `refresh` writes, computed by the same function,
+and runs the scoped check on the merge; a batch merged through such a refresh
+counts as merged. **Publishing a refresh:** its first parent is the pull
+request's head, so the push fast-forwards the branch without force, as an
+update of `<branch> ^<head>`; its second is the commit of `main`, so the pull
+request, measured from its merge base with `main`, shows only the batch's
+changes and the regenerated digests. Its author and committer are whoever runs
+`refresh`, as for `make`. The comment that `--keys-file` writes goes with the
+push. The push dismisses the approvals: the code owner approves the new head
+once its reviewer has run `verify` on it and read the digests taken from `main`.
 
 ### Mathlib-credited pages
 
