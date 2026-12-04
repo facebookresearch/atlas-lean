@@ -93,7 +93,7 @@ example : ∃ M : Menu (Fin 2), M.offers = {unitOffer 0, outsideOffer} :=
 -- At zero surplus the paid offer, the free empty offer and opting out all maximize utility.
 -- Every realized menu on these offers picks the paid offer: the highest price wins the tie.
 open scoped Classical in
-example (M : Menu (Fin 2)) (hM : M.offers = {unitOffer 0, outsideOffer}) :
+private theorem select_unitOffer (M : Menu (Fin 2)) (hM : M.offers = {unitOffer 0, outsideOffer}) :
     M.select (axisValue 0 1) = some (unitOffer 0) := by
   have hc := M.isChoice (axisValue 0 1)
   rw [hM] at hc
@@ -108,6 +108,30 @@ example (M : Menu (Fin 2)) (hM : M.offers = {unitOffer 0, outsideOffer}) :
     · rfl
     · rw [Finset.mem_singleton.mp he] at h
       norm_num [utility, price, unitOffer, outsideOffer, axisValue, Fin.sum_univ_two] at h
+
+-- Such a menu is deterministic. Compression keeps the selected paid offer and removes the
+-- explicitly listed outside-equivalent offer.
+open scoped Classical in
+example (M : Menu (Fin 2)) (hM : M.offers = {unitOffer 0, outsideOffer}) :
+    M.IsDeterministic ∧ M.compress.offers = {unitOffer 0} := by
+  have hne : unitOffer 0 ≠ outsideOffer := by
+    intro he
+    have h := congrArg Offer.price he
+    norm_num [unitOffer, outsideOffer] at h
+  constructor
+  · intro e he i
+    rw [hM] at he
+    rcases Finset.mem_insert.mp he with rfl | he
+    · by_cases h : i = 0 <;> simp [unitOffer, axisValue, h]
+    · simp [Finset.mem_singleton.mp he, outsideOffer]
+  · ext e
+    simp only [Menu.compress, hM, Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨rfl | rfl, h, _⟩
+      · rfl
+      · exact absurd rfl h
+    · rintro rfl
+      exact ⟨Or.inl rfl, hne, _, select_unitOffer M hM⟩
 
 example (μ : Measure (Valuation (Fin 2))) :
     deterministicRevenue μ ≤ 3 * bundleRevenue μ := by
