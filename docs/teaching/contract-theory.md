@@ -6,7 +6,7 @@ A wage can depend on a project's outcome without revealing how hard anyone worke
 
 Research-only material is collected in the sibling page [Contract theory frontier](contract-theory-frontier.md). Nothing on that page is a course theorem.
 
-The one-import capstone client is [`examples/ContractTheoryCapstone.lean`](examples/ContractTheoryCapstone.lean). It imports `DomainsTest.Economics.HiddenAction` and specializes its theorems. It defines no local model and no local tie rule.
+The one-import capstone client is [`examples/ContractTheoryCapstone.lean`](examples/ContractTheoryCapstone.lean). It imports `DomainsTest.Economics.HiddenAction` and specializes its theorems. It defines no local model and no local tie rule. The separate [additional exercise client](examples/ContractTheoryExtensions.lean) checks ten solutions, including parameterized versions of the three-action mixture and binary bonus thresholds.
 
 Solution files, relative to the repository root:
 

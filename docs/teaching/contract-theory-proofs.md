@@ -34,6 +34,22 @@ lake env lean docs/teaching/examples/ContractTheoryCapstone.lean
 
 The client imports one module, constructs no substitute definitions, and checks both sides of each bonus threshold. In particular it derives `¬project.StrictlyImplements (bonus 2) true`; changing that conclusion to strict implementation is not a passing capstone.
 
+## Parameterized and cross-unit exercises
+
+The [extensions client](examples/ContractTheoryExtensions.lean) uses namespace `ContractTheory.Extensions`:
+
+- Week 4: `exercise04_revealedPaymentGains`, `exercise04_sameLaw_higherCost_not_bestResponse`.
+- Week 5: `exercise05_fairCoin_weak_iff`, `exercise05_fairCoin_strict_iff` (cost at versus below one half).
+- Weeks 7–8: `exercise07_projectHalfShare`, `exercise08_binaryThresholds`, `exercise08_minimumPayment`, `exercise08_zeroCost`.
+- Weeks 13–14: `exercise13_repeatedThresholdProfit`, `exercise14_singleAgentBundleProfit`.
+
+Check it separately after building the relevant production and test modules:
+
+```sh
+lake build DomainsTest.Economics.HiddenAction DomainsTest.Economics.AdditiveContracts Domains.Economics.BinaryContracts Domains.Economics.ImplementableAction
+lake env lean docs/teaching/examples/ContractTheoryExtensions.lean
+```
+
 ## Reuse boundaries
 
 The two-type course uses the original [screening declarations](../../Domains/Economics/Screening.lean), not new definitions of menu feasibility constraints. The finite LP uses the existing matrix `mulVec`/dot-product API, `Matrix.exists_nonneg_mulVec_le_iff`, and Atlas's strong and weak duality theorems. The team game uses `MathlibExt.GameTheory.StrategicGame.IsNash`.
