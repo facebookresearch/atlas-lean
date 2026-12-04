@@ -34,6 +34,11 @@ namespace MathlibExtTest.CartanEilenbergIntTotalAugmentation
 private abbrev C := ModuleCat ℚ
 private abbrev V : C := ModuleCat.of ℚ ℚ
 
+private instance intGridHasTotal
+    (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)) :
+    K.HasTotal (ComplexShape.down ℤ) := fun n => by
+  infer_instance
+
 /-- A genuine nonnegative complex: its first differential is the identity,
 and all original terms are nonzero rational modules. -/
 private def originalNat : ChainComplex C ℕ :=
@@ -167,9 +172,12 @@ private def model (b : ℤ) : CartanEilenbergResolutionInt (original b) where
     by_cases hq : q = 0
     · subst q
       rw [IsZero.iff_id_eq_zero]
-      apply (cancel_mono ((augmentationIso b).hom.f p)).1
-      rw [Category.id_comp, zero_comp]
-      exact hp.eq_of_tgt _ _
+      let e : ((bicomplex b).X p).X 0 ≅ (original b).X p :=
+        (HomologicalComplex.eval C (ComplexShape.down ℤ) p).mapIso (augmentationIso b)
+      apply (cancel_mono e.hom).1
+      exact (Category.id_comp e.hom).trans
+        ((hp.eq_of_tgt e.hom 0).trans
+          (zero_comp : (0 : ((bicomplex b).X p).X 0 ⟶ _) ≫ e.hom = 0).symm)
     · exact cell_isZero b p q hq
   projective p q := by
     letI : Module.Projective ℚ (((bicomplex b).X p).X q) := Module.Projective.of_free
@@ -255,8 +263,8 @@ private theorem grid_zero_negative_resolution (b p q : ℤ) (hq : q < 0) :
 
 /-- The input coordinate is chosen from the actual grid before any total comparison. -/
 private def gridNatInput :
-    V ⟶ (((boundedSignedBicomplexFunctor (-3)).obj (grid (-3))).
-      total (ComplexShape.down ℕ)).X 2 :=
+    V ⟶ (((boundedSignedBicomplexFunctor (-3)).obj (grid (-3))).total
+      (ComplexShape.down ℕ)).X 2 :=
   (gridCellIso (-3) 1 1).inv ≫
     ((boundedSignedBicomplexFunctor (-3)).obj (grid (-3))).ιTotal
       (ComplexShape.down ℕ) 1 1 2 rfl
@@ -284,8 +292,8 @@ example :
     (grid_zero_negative_resolution (-3))
 
 example :
-    ((HomologicalComplex.differentialUnitFunctorNat C ((ComplexShape.down ℤ).ε (-3))).
-      obj originalNat).d 1 0 = (-1 : ℤˣ) • (𝟙 V) := by
+    ((HomologicalComplex.differentialUnitFunctorNat C ((ComplexShape.down ℤ).ε (-3))).obj
+      originalNat).d 1 0 = (-1 : ℤˣ) • (𝟙 V) := by
   change (ComplexShape.down ℤ).ε (-3) • (𝟙 V) = (-1 : ℤˣ) • (𝟙 V)
   norm_num [ComplexShape.ε_down_ℤ, Int.negOnePow_def]
 
@@ -298,10 +306,12 @@ private theorem grid_vertical_decode :
     (gridCellIso (-3) 0 1).inv ≫ ((grid (-3)).X (-3)).d 1 0 ≫
       (gridCellIso (-3) 0 0).hom = 𝟙 V := by
   let e := gridMinusThreeRowIso
-  let u₁ := originalNat.extendXIso ComplexShape.embeddingDownNatToInt
-    (rfl : ComplexShape.embeddingDownNatToInt.f (1 : ℕ) = (1 : ℤ))
-  let u₀ := originalNat.extendXIso ComplexShape.embeddingDownNatToInt
-    (rfl : ComplexShape.embeddingDownNatToInt.f (0 : ℕ) = (0 : ℤ))
+  let u₁ : (originalNat.extend ComplexShape.embeddingDownNatToInt).X (1 : ℤ) ≅ V :=
+    originalNat.extendXIso ComplexShape.embeddingDownNatToInt
+      (rfl : ComplexShape.embeddingDownNatToInt.f (1 : ℕ) = (1 : ℤ))
+  let u₀ : (originalNat.extend ComplexShape.embeddingDownNatToInt).X (0 : ℤ) ≅ V :=
+    originalNat.extendXIso ComplexShape.embeddingDownNatToInt
+      (rfl : ComplexShape.embeddingDownNatToInt.f (0 : ℕ) = (0 : ℤ))
   change (u₁.inv ≫ e.inv.f 1) ≫ ((grid (-3)).X (-3)).d 1 0 ≫
     (e.hom.f 0 ≫ u₀.hom) = 𝟙 V
   have h₀ : e.inv.f 0 ≫ e.hom.f 0 = 𝟙 _ := by
@@ -334,7 +344,7 @@ private theorem ι_minusThreeDetector :
       (gridCellIso (-3) 0 0).hom := by
   unfold minusThreeDetector
   rw [HomologicalComplex₂.ι_totalDesc]
-  simp only [dif_pos rfl, HomologicalComplex₂.XXIsoOfEq_rfl,
+  simp only [dite_eq_left rfl, HomologicalComplex₂.XXIsoOfEq_rfl,
     Iso.refl_hom, Category.id_comp]
 
 /-- Place the rational unit through an actual coordinate injection before the total comparison. -/
