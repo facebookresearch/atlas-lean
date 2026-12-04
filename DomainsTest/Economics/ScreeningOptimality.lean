@@ -34,8 +34,8 @@ theorem exercise09_1_tradeUpGains :
   rw [incentiveCompatible_iff_paymentDifference]
   norm_num
 
-/-- Exercise 9.2 (prove): identical contracts pool both types and satisfy all constraints;
-strictly ordered types need not receive strictly ordered qualities. -/
+/-- Exercise 9.2 (prove): for types 1 and 2, offering both buyers quality 1 at price 1 is
+feasible. Pooling makes the reports equally attractive; participation also holds at this price. -/
 theorem exercise09_2_pooling :
     let m : Menu := ⟨1, 1, 1, 1⟩
     FeasibleMenu 1 2 m ∧ m.qL = m.qH := by
@@ -102,8 +102,8 @@ theorem exercise11_1_menuEntries :
       sellerProfit (1 / 2) (1 / 2) m = 5 / 2 := by
   norm_num [secondBestMenu, sellerProfit]
 
-/-- Exercise 11.2 (prove): the computed profit of `5 / 2` is attainable and no
-feasible menu for these parameters exceeds it. -/
+/-- Exercise 11.2 (prove): for types 2 and 3 with equal probabilities, the candidate is
+feasible and no feasible menu earns more than `5 / 2`. -/
 theorem exercise11_2_globalProfitBound :
     FeasibleMenu 2 3 (secondBestMenu 2 3 (1 / 2) (1 / 2)) ∧
       ∀ m : Menu, FeasibleMenu 2 3 m → sellerProfit (1 / 2) (1 / 2) m ≤ 5 / 2 := by
@@ -112,8 +112,8 @@ theorem exercise11_2_globalProfitBound :
   refine ⟨h.1, fun m hm => ?_⟩
   simpa only [exercise11_1_menuEntries.2.2.2.2] using h.2 m hm
 
-/-- Exercise 11.3 (break): feasibility does not imply optimality. Selling only to the
-high type at price 9 is feasible here, but costs the seller `1 / 4` in expected profit. -/
+/-- Exercise 11.3 (break): for types 2 and 3 with equal probabilities, selling quality 3 only
+to the high type at price 9 is feasible but earns `9 / 4`, below the candidate's `5 / 2`. -/
 theorem exercise11_3_feasibleButSuboptimal :
     let m : Menu := ⟨0, 0, 3, 9⟩
     FeasibleMenu 2 3 m ∧ sellerProfit (1 / 2) (1 / 2) m = 9 / 4 ∧
@@ -123,8 +123,8 @@ theorem exercise11_3_feasibleButSuboptimal :
   rw [exercise11_1_menuEntries.2.2.2.2]
   norm_num [FeasibleMenu, IndividuallyRational, IncentiveCompatible, utility, sellerProfit]
 
-/-- Exercise 11.4 (boundary): at equality in the parameter restriction, zero low
-quality is feasible and the resulting optimum is 1. -/
+/-- Exercise 11.4 (boundary): for types 1 and 2 with equal probabilities, the region condition
+holds with equality. The candidate has zero low quality and achieves maximum seller profit 1. -/
 theorem exercise11_4_optimalAtEquality :
     let m := secondBestMenu 1 2 (1 / 2) (1 / 2)
     (1 / 2 : ℝ) * (2 - 1) = (1 / 2) * 1 ∧ m.qL = 0 ∧ FeasibleMenu 1 2 m ∧

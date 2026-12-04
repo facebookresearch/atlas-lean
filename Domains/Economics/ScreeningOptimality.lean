@@ -28,15 +28,19 @@ to be truthful.
   the two price bounds imply monotonicity when types are strictly ordered.
 * `informationRent_le_utility_high` and `secondBestMenu_utility_high`:
   a lower bound on the high type's information rent, attained at the candidate menu.
-* `secondBestMenu_optimal`: the candidate is feasible and globally maximizes seller
-  profit. Relaxing all but low-type participation and high-type IC gives a binding-transfer
-  upper bound, whose gap from the candidate is a sum of weighted squares.
+* `secondBestMenu_optimal`: for `θL < θH`, positive `pL` and `pH` with `pL + pH = 1`, and
+  `pH * (θH - θL) ≤ pL * θL`, the candidate is feasible and maximizes seller profit over
+  all feasible menus. Low-type participation and high-type IC give an upper bound at fixed
+  qualities; its gap from the candidate's profit is a sum of weighted squares.
 
 ## References
 
 * MIT OpenCourseWare, *Lectures on the Theory of Contracts*, 14.124 (Spring 2017),
-  §3.3.1, one-period linear–quadratic benchmark. The notes' probability of the high type is
-  `pH`, with `pL = 1 - pH`. We include the boundary where the low quantity is zero.
+  §3.2.1, pp. 49–50, derives the two-type screening conditions. In §3.3.1, “The Basic Model,”
+  p. 76 (lecture-notes PDF p. 32), the one-period example takes cost `q² / 2` and utility
+  `θq - t`. Its high quality is `θH`; its low quality is `θL - (p / (1 - p)) * (θH - θL)`,
+  where `p = pH` and `1 - p = pL`. Here the served region includes equality at zero low quality.
+  The two-period result in §3.3.2 is not used.
 * P. Bolton and M. Dewatripont, *Contract Theory*, MIT Press (2005), §2.1, for background
   on adverse selection and nonlinear pricing.
 -/
@@ -45,7 +49,8 @@ to be truthful.
 
 namespace MathlibExt.Economics.Screening
 
-/-- The difference in willingness to trade up, holding both contracts fixed. -/
+/-- Holding the menu fixed, the high type's gain from trading up minus the low type's gain is
+`(θH - θL) * (qH - qL)`. -/
 theorem utility_increasingDifferences_eq (θL θH : ℝ) (m : Menu) :
     (utility θH m.qH m.tH - utility θH m.qL m.tL) -
       (utility θL m.qH m.tH - utility θL m.qL m.tL) = (θH - θL) * (m.qH - m.qL) := by
@@ -72,8 +77,8 @@ theorem utility_strictIncreasingDifferences {θL θH : ℝ} {m : Menu} (hθ : θ
   rw [utility_increasingDifferences_eq]
   exact mul_pos (sub_pos.mpr hθ) (sub_pos.mpr hq)
 
-/-- Pairwise incentive compatibility is exactly a lower and upper bound on the payment
-increment for the high contract. No ordering of types or qualities is needed for this rewrite. -/
+/-- With `Δq = qH - qL`, the menu is incentive compatible if and only if its payment increment
+satisfies `θL * Δq ≤ tH - tL ≤ θH * Δq`. This equivalence needs no type or quality ordering. -/
 theorem incentiveCompatible_iff_paymentDifference (θL θH : ℝ) (m : Menu) :
     IncentiveCompatible θL θH m ↔
       θL * (m.qH - m.qL) ≤ m.tH - m.tL ∧ m.tH - m.tL ≤ θH * (m.qH - m.qL) := by
@@ -101,7 +106,8 @@ theorem informationRent_le_utility_high {θL θH : ℝ} {m : Menu}
   unfold utility at *
   linarith
 
-/-- The general lower bound on information rent is attained by the second-best menu. -/
+/-- At the candidate menu, the high type's truthful utility equals `(θH - θL) * qL`, where
+`qL` is the quality offered to the low type. -/
 theorem secondBestMenu_utility_high (θL θH pL pH : ℝ) :
     utility θH (secondBestMenu θL θH pL pH).qH (secondBestMenu θL θH pL pH).tH =
       (θH - θL) * (secondBestMenu θL θH pL pH).qL := by
@@ -110,8 +116,8 @@ theorem secondBestMenu_utility_high (θL θH pL pH : ℝ) :
   unfold utility at *
   linarith
 
-/-- The low quantity of the untruncated candidate is nonnegative exactly in the
-stated parameter region. -/
+/-- For `pL > 0`, the untruncated candidate has `qL ≥ 0` if and only if
+`pH * (θH - θL) ≤ pL * θL`. -/
 theorem secondBestMenu_qL_nonneg_iff {θL θH pL pH : ℝ} (hpL : 0 < pL) :
     0 ≤ (secondBestMenu θL θH pL pH).qL ↔ pH * (θH - θL) ≤ pL * θL := by
   change 0 ≤ θL - pH / pL * (θH - θL) ↔ pH * (θH - θL) ≤ pL * θL
@@ -122,7 +128,8 @@ truthful-reporting constraints. -/
 def FeasibleMenu (θL θH : ℝ) (m : Menu) : Prop :=
   0 ≤ m.qL ∧ 0 ≤ m.qH ∧ IndividuallyRational θL θH m ∧ IncentiveCompatible θL θH m
 
-/-- The second-best menu is feasible in the region where its low quantity is nonnegative. -/
+/-- If `θL < θH`, `0 < pL`, `0 ≤ pH` and `pH * (θH - θL) ≤ pL * θL`, the candidate has
+nonnegative qualities and satisfies both types' participation and incentive constraints. -/
 theorem secondBestMenu_feasible {θL θH pL pH : ℝ} (hθ : θL < θH)
     (hpL : 0 < pL) (hpH : 0 ≤ pH) (hreg : pH * (θH - θL) ≤ pL * θL) :
     FeasibleMenu θL θH (secondBestMenu θL θH pL pH) := by
@@ -152,8 +159,9 @@ private theorem sellerProfit_add_slacks_eq (θL θH pL pH : ℝ) (m : Menu)
   simp only [sellerProfit, utility, secondBestMenu]
   linear_combination m.qL * hcancel - (θL * m.qL - m.tL) * hprob
 
-/-- Low-type participation and high-type incentive compatibility bound profit by the
-profit obtained by binding both constraints at the given quantities. -/
+/-- Suppose `pL ≠ 0`, `0 ≤ pH` and `pL + pH = 1`. If the low type participates and the high
+type weakly prefers its own contract to the low contract, seller profit is at most the profit
+obtained by making both constraints bind at the same qualities. -/
 theorem sellerProfit_le_bindingTransfers {θL θH pL pH : ℝ} {m : Menu}
     (hpL : pL ≠ 0) (hpH : 0 ≤ pH) (hprob : pL + pH = 1)
     (hirL : 0 ≤ utility θL m.qL m.tL)
@@ -182,9 +190,8 @@ private theorem secondBestMenu_sub_bindingTransfers (θL θH pL pH : ℝ) (m : M
   rw [hb, show best.qH = θH from rfl]
   ring
 
-/-- With strictly ordered types and positive normalized probabilities, the second-best menu
-is feasible and maximizes truthful-report seller profit over all feasible menus in the
-nonnegative-low-quantity region. -/
+/-- If `θL < θH`, `pL > 0`, `pH > 0`, `pL + pH = 1` and `pH * (θH - θL) ≤ pL * θL`, the
+candidate is feasible and maximizes truthful-report seller profit over all feasible menus. -/
 theorem secondBestMenu_optimal {θL θH pL pH : ℝ} (hθ : θL < θH) (hpL : 0 < pL)
     (hpH : 0 < pH) (hprob : pL + pH = 1) (hreg : pH * (θH - θL) ≤ pL * θL) :
     FeasibleMenu θL θH (secondBestMenu θL θH pL pH) ∧
@@ -202,23 +209,24 @@ theorem secondBestMenu_optimal {θL θH pL pH : ℝ} (hθ : θL < θH) (hpL : 0 
     (m.qH - (secondBestMenu θL θH pL pH).qH))) htwo
   linarith only [hbound, hgap, hL, hH]
 
-/-- At the top, the candidate chooses `θH`, the full-information surplus maximizer.
-The inequality holds even without restricting the comparison quality to be nonnegative. -/
+/-- The candidate's high quality `θH` maximizes `θH * q - q² / 2` over all real `q`.
+This is the unconstrained full-information benchmark; when `θH < 0` it is not a feasible
+nonnegative quality. -/
 theorem secondBestMenu_qH_efficient (θL θH pL pH q : ℝ) :
     θH * q - q ^ 2 / 2 ≤
       θH * (secondBestMenu θL θH pL pH).qH - (secondBestMenu θL θH pL pH).qH ^ 2 / 2 := by
   change θH * q - q ^ 2 / 2 ≤ θH * θH - θH ^ 2 / 2
   nlinarith only [sq_nonneg (q - θH)]
 
-/-- Positive probability of the high type strictly distorts the low quality below its
-full-information value `θL`. -/
+/-- With `θL < θH`, `pL > 0` and `pH > 0`, the untruncated candidate's low quality is
+strictly below `θL`, the unconstrained full-information quality for the low type. -/
 theorem secondBestMenu_qL_lt_type {θL θH pL pH : ℝ} (hθ : θL < θH)
     (hpL : 0 < pL) (hpH : 0 < pH) : (secondBestMenu θL θH pL pH).qL < θL := by
   change θL - pH / pL * (θH - θL) < θL
   exact sub_lt_self _ (mul_pos (div_pos hpH hpL) (sub_pos.mpr hθ))
 
-/-- The untruncated candidate has negative low quality strictly outside the feasible
-parameter region. This does not characterize the constrained optimum there. -/
+/-- For `pL > 0`, the untruncated candidate has `qL < 0` if and only if
+`pL * θL < pH * (θH - θL)`. This does not characterize the constrained optimum there. -/
 theorem secondBestMenu_qL_neg_iff {θL θH pL pH : ℝ} (hpL : 0 < pL) :
     (secondBestMenu θL θH pL pH).qL < 0 ↔ pL * θL < pH * (θH - θL) := by
   simpa only [not_le] using not_congr (secondBestMenu_qL_nonneg_iff (θL := θL) (θH := θH)
