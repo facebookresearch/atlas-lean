@@ -14,25 +14,24 @@ import Mathlib.Analysis.Calculus.FDeriv.Const
 /-!
 # Tests for evolutionary dynamics models of revision protocols
 
-* `(1/2, 1/2)` lies in the simplex of two strategies; the simplex of three strategies is compact.
+* `(1/2, 1/2)` lies in the simplex of two strategies.
 * Under the protocol with every switching rate `1`, the mean dynamic vanishes at `(1/2, 1/2)`, and
   its entries sum to `0` at every state.
 * `(1, 0)` is a best response to the payoff `(2, 1)`, also after scaling the payoff by `3` and
   after adding `5` to each entry; `(0, 1)` is not.
 * With one strategy, every protocol is Nash stationary, and the zero storage and dissipation
   functions make it `δ`-passive.
+* With two strategies, the protocol with every switching rate `0` is not Nash stationary.
 -/
 
 namespace MathlibExtTest.GameTheory.EvolutionaryDynamicsModel
 
+open MathlibExt.Analysis.Convex.ConstrainedOptimization
 open MathlibExt.GameTheory.EvolutionaryDynamicsModel
 
 /-- `(1/2, 1/2)` lies in the simplex of two strategies. -/
-example : ![(1 / 2 : ℝ), 1 / 2] ∈ simplex (Fin 2) :=
+example : ![(1 / 2 : ℝ), 1 / 2] ∈ simplex 2 :=
   ⟨fun i => by fin_cases i <;> norm_num, by simp [Fin.sum_univ_two]; norm_num⟩
-
-/-- The simplex of three strategies is compact. -/
-example : IsCompact (simplex (Fin 3)) := isCompact_simplex
 
 /-- Under the protocol with every switching rate `1`, the mean dynamic vanishes at `(1/2, 1/2)`. -/
 example (p : Fin 2 → ℝ) : meanDynamic (fun _ _ _ _ => (1 : ℝ)) ![1 / 2, 1 / 2] p = 0 := by
@@ -96,5 +95,19 @@ example (T : (Fin 1 → ℝ) → (Fin 1 → ℝ) → Fin 1 → Fin 1 → ℝ) :
   lipschitzOnWith _ := ⟨0, (LipschitzWith.const 0).lipschitzOnWith⟩
   storage_eq_zero_iff x _ p := by simp [meanDynamic_fin_one]
   dissipation_eq_zero_iff x _ p := by simp [meanDynamic_fin_one]
+
+/-- With two strategies, the protocol with every switching rate `0` is not Nash stationary: its
+mean dynamic vanishes at `(1, 0)`, which is not a best response to the payoff `(0, 1)`. -/
+example : ¬ IsNashStationary
+    (fun _ _ _ _ => (0 : ℝ) : (Fin 2 → ℝ) → (Fin 2 → ℝ) → Fin 2 → Fin 2 → ℝ) := by
+  intro h
+  have hx : ![(1 : ℝ), 0] ∈ simplex 2 :=
+    ⟨fun i => by fin_cases i <;> norm_num, by simp [Fin.sum_univ_two]⟩
+  have h0 : meanDynamic (fun _ _ _ _ => (0 : ℝ)) ![(1 : ℝ), 0] ![0, 1] = 0 := by
+    ext i
+    simp [meanDynamic]
+  have hb := (h _ hx ![0, 1]).1 h0
+  have := (mem_bestResponses_iff.1 hb).2 0 (by norm_num) 1
+  norm_num at this
 
 end MathlibExtTest.GameTheory.EvolutionaryDynamicsModel

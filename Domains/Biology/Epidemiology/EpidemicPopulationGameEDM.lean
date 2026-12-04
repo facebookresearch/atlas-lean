@@ -20,19 +20,24 @@ A population chooses among `n` strategies with transmission levels `β i` and in
 `c i`, revises its strategies by the mean dynamic of a revision protocol, and drives a normalized
 SIRS model through the transmission rate `𝓑 = β ⬝ᵥ x`. A planner pays the reward `r = q β + r*`,
 where `q` follows `q̇ = (Î - I) + η (log I - log Î) + υ² (β* - 𝓑) + (𝓑 / γ) (R - R̂) (1 - η - R)`.
-For a Nash stationary protocol that is `δ`-passive and satisfies (10d), such as an impartial
-pairwise comparison protocol, the population settles at the optimal endemic transmission rate `β*`
-allowed by the cost budget `c*`, and the epidemic at the corresponding endemic state.
+For admissible data (strictly increasing levels, strictly decreasing costs, a convexity condition,
+`0 < c* < c̃ 0` and `ρ* > 0`) with `σ, γ, ω, υ > 0` and `σ < β 0`, and for a protocol with rates in
+`[0, T̄]` that is Nash stationary, `δ`-passive and satisfies (10d), such as an impartial pairwise
+comparison protocol with non-decreasing Lipschitz rates, the population settles at the optimal
+endemic transmission rate `β*` allowed by the cost budget `c*`, and the epidemic at the
+corresponding endemic state.
 
 ## Main results
 
-* `convergence_to_optimal_endemic_equilibrium`: the unique minimizer of the optimal endemic
-  transmission rate; the set `𝔔*`; for every Nash stationary, `δ`-passive protocol with (10d),
-  global asymptotic stability of `𝔼* = {(I*, R*, x*)} × 𝔔*` in the sense of the source's
-  Definition 6 and, for every solution with `I(0) > 0`, the limits of `(I, R, x)` and `𝓑`, the
-  distance of `q` to `𝔔*`, and the eventual bound on the average reward `x ⬝ᵥ r`; and the source's
-  Remark 4 in corrected form: impartial pairwise comparison protocols with non-decreasing
-  Lipschitz rates, Smith's included, satisfy these conditions.
+* `convergence_to_optimal_endemic_equilibrium`: for admissible data with `σ, γ, ω, υ > 0` and
+  `σ < β 0`, the unique minimizer of the optimal endemic transmission rate; the set `𝔔*`; for
+  every protocol with rates in `[0, T̄]` on the simplex that is Nash stationary, `δ`-passive and
+  satisfies (10d), global asymptotic stability of `𝔼* = {(I*, R*, x*)} × 𝔔*` in the sense of the
+  source's Definition 6 and, for every solution with `I(0) > 0`, the limits of `(I, R, x)` and
+  `𝓑`, the distance of `q` to `𝔔*`, and the eventual bound on the average reward `x ⬝ᵥ r`; and the
+  source's Remark 4 in corrected form: impartial pairwise comparison protocols whose switching
+  rates vanish at `0`, are positive on `(0, ∞)`, are bounded by `T̄` there, are non-decreasing
+  there and are Lipschitz, Smith's included, satisfy these conditions.
 
 ## References
 
@@ -47,15 +52,16 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.EpidemicPopulationGameEDM
 
+open MathlibExt.Analysis.Convex.ConstrainedOptimization
 open MathlibExt.GameTheory.EvolutionaryDynamicsModel
 open MathlibExt.GameTheory.ImpartialPairwiseComparison
 
 variable {n : ℕ} [NeZero n]
 
-/-- **Dynamic payoff mechanism steering an SIRS epidemic population game to the optimal endemic
-equilibrium.** Let the data of the game be admissible (`Data.IsAdmissible`: `β 0 < ⋯ < β ⊤`,
-`c 0 > ⋯ > c ⊤`, the convexity condition for consecutive strategies, `0 < c* < c̃ 0` and
-`ρ* > 0`), with `σ, γ, ω, υ > 0` and `σ < β 0`. Then:
+/-- **Dynamic payoffs steer an SIRS epidemic population game to the optimal endemic equilibrium.**
+Let the data of the game be admissible (`Data.IsAdmissible`: `β 0 < ⋯ < β ⊤`, `c 0 > ⋯ > c ⊤`, the
+convexity condition for consecutive strategies, `0 < c* < c̃ 0` and `ρ* > 0`), with `σ, γ, ω, υ > 0`
+and `σ < β 0`. Then:
 
 1. the optimal endemic transmission rate `β* = β ⬝ᵥ x*` has exactly one minimizer, `x*`;
 2. `𝔔* = {0}` in Case I, and `𝔔* = [-ρ* / (β* - β 0), ρ* / (β ⊤ - β*)]` in Case II
@@ -98,9 +104,9 @@ theorem convergence_to_optimal_endemic_equilibrium (D : Data n) (hD : D.IsAdmiss
         D.Qstar = Icc (-(D.ρ / (D.betaStar - D.β 0))) (D.ρ / (D.β ⊤ - D.betaStar))) ∧
       (∀ (T : (Fin n → ℝ) → (Fin n → ℝ) → Fin n → Fin n → ℝ) (Tbar : ℝ)
         (S P : (Fin n → ℝ) × (Fin n → ℝ) → ℝ),
-        (∀ y ∈ simplex (Fin n), ∀ p i j, 0 ≤ T y p i j ∧ T y p i j ≤ Tbar) →
+        (∀ y ∈ simplex n, ∀ p i j, 0 ≤ T y p i j ∧ T y p i j ≤ Tbar) →
         IsNashStationary T → IsDeltaPassive T S P →
-        (∀ y ∈ simplex (Fin n), ∀ p, ∀ α : ℝ, 1 ≤ α → P (y, p) ≤ P (y, α • p)) →
+        (∀ y ∈ simplex n, ∀ p, ∀ α : ℝ, 1 ≤ α → P (y, p) ≤ P (y, α • p)) →
         D.IsAttractingZeroSet T S D.equilibriumSet ∧
           ∀ (I R q : ℝ → ℝ) (x : ℝ → Fin n → ℝ), IsSolution D T I R q x → 0 < I 0 →
             Tendsto (fun t => (I t, R t, x t)) atTop (𝓝 (D.Istar, D.Rstar, D.xstar)) ∧
@@ -111,11 +117,11 @@ theorem convergence_to_optimal_endemic_equilibrium (D : Data n) (hD : D.IsAdmiss
             (D.IsCaseII → ∀ ε > 0, ∀ᶠ t in atTop, x t ⬝ᵥ (q t • D.β + D.rstar) ≤
               D.cstar + D.ρ * D.betaStar / (D.β ⊤ - D.betaStar) + ε)) ∧
       ∀ (φ : Fin n → ℝ → ℝ) (Tbar : ℝ), IsIPCRates φ Tbar →
-        (∀ y ∈ simplex (Fin n), ∀ p i j,
+        (∀ y ∈ simplex n, ∀ p i j,
           0 ≤ ipcProtocol φ y p i j ∧ ipcProtocol φ y p i j ≤ Tbar) ∧
         IsNashStationary (ipcProtocol φ) ∧
         IsDeltaPassive (ipcProtocol φ) (ipcStorage φ) (ipcDissipation φ) ∧
-        ∀ y ∈ simplex (Fin n), ∀ p, ∀ α : ℝ, 1 ≤ α →
+        ∀ y ∈ simplex n, ∀ p, ∀ α : ℝ, 1 ≤ α →
           ipcDissipation φ (y, p) ≤ ipcDissipation φ (y, α • p) := by
   refine ⟨⟨D.exists_unique_isOptimal hD.strictMono_β hD.strictAnti_c hD.convex hD.cstar_pos
     hD.cstar_lt, D.isOptimal_xstar hD⟩, fun hI => ?_, fun hII => ?_,

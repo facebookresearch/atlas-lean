@@ -22,8 +22,7 @@ import Mathlib.Tactic
 /-!
 # Barrier, dissipation and continuation arguments on a half-line
 
-Three elementary tools for the long-time behaviour of solutions of differential equations on
-`[0, ∞)`.
+Elementary tools for the long-time behaviour of solutions of differential equations on `[0, ∞)`.
 
 ## Main results
 
@@ -36,7 +35,7 @@ Three elementary tools for the long-time behaviour of solutions of differential 
   to negative times, has two-sided derivatives on `[0, ∞)`.
 * `pos_of_hasDerivWithinAt_eq_mul`: a solution of `ḋ = g(t) d` on `[0, ∞)` with `g` continuous
   there and `d 0 > 0` stays positive.
-* `le_sub_of_deriv_le`, `norm_sub_le_of_deriv`: bounds on right derivatives on `[0, ∞)` give a
+* `le_sub_of_deriv_le`, `norm_sub_le_of_deriv`: bounds on derivatives within `[0, ∞)` give a
   linear drop and a Lipschitz bound in time.
 
 ## References
@@ -236,7 +235,7 @@ theorem pos_of_hasDerivWithinAt_eq_mul {d g : ℝ → ℝ} (hg : ContinuousOn g 
   obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht (hcont.mono Icc_subset_Ici_self) ⟨hneg, h0.le⟩
   exact hne s hs.1 hs0
 
-/-- **A uniform bound on right derivatives gives a linear drop.** Let `f w : ℝ → ℝ` and
+/-- **A uniform bound on derivatives within `[0, ∞)` gives a linear drop.** Let `f w : ℝ → ℝ` and
 `c s t : ℝ` with `0 ≤ s ≤ t`. If `f` has derivative `w τ` within `[0, ∞)` at every `τ ≥ 0`, and
 `w τ ≤ -c` for `τ ∈ [s, t]`, then `f t ≤ f s - c (t - s)`.
 
@@ -256,8 +255,8 @@ theorem le_sub_of_deriv_le {f w : ℝ → ℝ} {c s t : ℝ} (hs : 0 ≤ s) (hst
     (fun τ hτ => hb τ ⟨hτ.1, hτ.2.le⟩) ⟨hst, le_rfl⟩
   simpa using this
 
-/-- **A bound on right derivatives gives a Lipschitz bound in time.** Let `E` be a real normed
-space, `f f' : ℝ → E` and `M s t : ℝ` with `0 ≤ s ≤ t`. If `f` has derivative `f' τ` within
+/-- **A bound on derivatives within `[0, ∞)` gives a Lipschitz bound in time.** Let `E` be a real
+normed space, `f f' : ℝ → E` and `M s t : ℝ` with `0 ≤ s ≤ t`. If `f` has derivative `f' τ` within
 `[0, ∞)` at every `τ ≥ 0`, and `‖f' τ‖ ≤ M` for `τ ≥ 0`, then `‖f t - f s‖ ≤ M (t - s)`.
 
 Source: derived here (a case of Mathlib's `norm_image_sub_le_of_norm_deriv_right_le_segment`). -/

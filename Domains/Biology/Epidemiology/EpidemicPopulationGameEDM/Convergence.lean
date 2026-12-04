@@ -29,8 +29,8 @@ for one solution: (GASb), (GASc), the limits of `(I, R, x)` and of `𝓑`, the d
 
 ## Implementation notes
 
-The proof follows the source's Appendix A. Along a solution the Lyapunov function `L` has right
-derivative at most `-(𝒫(x, p) + X² + (ω / γ) Y²)`, with `X = 𝓑 I - η (𝓑 - σ)` and
+The proof follows the source's Appendix A. Along a solution the Lyapunov function `L` has a
+derivative within `[0, ∞)` of at most `-(𝒫(x, p) + X² + (ω / γ) Y²)`, with `X = 𝓑 I - η (𝓑 - σ)` and
 `Y = 𝓑 R - (1 - η) (𝓑 - σ)`, and by (10d) at most `-(𝒫(x, p̄) + X² + (ω / γ) Y²)` with the
 normalized payoff `p̄ = p / √(1 + q²)`, which stays bounded; this is where the dissipation
 function is used only on bounded sets of payoffs. The sublevel bound of `L` keeps `I` away from
@@ -52,6 +52,7 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.EpidemicPopulationGameEDM
 
+open MathlibExt.Analysis.Convex.ConstrainedOptimization
 open MathlibExt.GameTheory.EvolutionaryDynamicsModel
 open MathlibExt.Analysis.ODE.BarrierDissipation
 open MathlibExt.Biology.Epidemiology.SEIRVital
@@ -75,8 +76,6 @@ private noncomputable def Xf (D : Data n) (I : ℝ → ℝ) (x : ℝ → Fin n �
 -- `Y = 𝓑 R - (1 - η) (𝓑 - σ)` along the solution.
 private noncomputable def Yf (D : Data n) (R : ℝ → ℝ) (x : ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
   D.β ⬝ᵥ x t * R t - (1 - D.η) * (D.β ⬝ᵥ x t - D.σ)
-
--- The dissipation rate `g = 𝒫(x, p) + X² + (ω / γ) Y²` of the Lyapunov function.
 
 -- The part `ε₁ = G - υ² (β* - 𝓑)` of the planner's rate that vanishes at the endemic state.
 private noncomputable def εf (D : Data n) (I R : ℝ → ℝ) (x : ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
@@ -169,10 +168,10 @@ structure Standing (D : Data n) (T : (Fin n → ℝ) → (Fin n → ℝ) → Fin
   hω : 0 < D.ω
   hσβ : D.σ < D.β 0
   hυ : 0 < D.υ
-  hT : ∀ y ∈ simplex (Fin n), ∀ p i j, 0 ≤ T y p i j ∧ T y p i j ≤ Tbar
+  hT : ∀ y ∈ simplex n, ∀ p i j, 0 ≤ T y p i j ∧ T y p i j ≤ Tbar
   hNS : IsNashStationary T
   hS : IsDeltaPassive T S P
-  h10d : ∀ y ∈ simplex (Fin n), ∀ p, ∀ α : ℝ, 1 ≤ α → P (y, p) ≤ P (y, α • p)
+  h10d : ∀ y ∈ simplex n, ∀ p, ∀ α : ℝ, 1 ≤ α → P (y, p) ≤ P (y, α • p)
   sol : IsSolution D T I R q x
   hI0 : 0 < I 0
 
@@ -181,7 +180,7 @@ namespace Standing
 variable (h : Standing D T S P I R q x Tbar)
 include h
 
-theorem x_mem {t : ℝ} (ht : 0 ≤ t) : x t ∈ simplex (Fin n) := h.sol.mem_simplex t ht
+theorem x_mem {t : ℝ} (ht : 0 ≤ t) : x t ∈ simplex n := h.sol.mem_simplex t ht
 
 theorem B_mem {t : ℝ} (ht : 0 ≤ t) : D.β 0 ≤ D.β ⬝ᵥ x t ∧ D.β ⬝ᵥ x t ≤ D.β ⊤ :=
   D.dotProduct_mem_Icc h.hD.strictMono_β (h.x_mem ht)
@@ -242,7 +241,7 @@ theorem hasDerivWithinAt_W {t : ℝ} (ht : 0 ≤ t) :
     simpa [Data.payoff] using this
   have hc : HasDerivWithinAt (fun τ => (x τ, D.payoff (q τ))) (V, G • D.β) (Ici 0) t :=
     (h.sol.population t ht).prodMk hp
-  have hmaps : MapsTo (fun τ => (x τ, D.payoff (q τ))) (Ici 0) (simplex (Fin n) ×ˢ univ) :=
+  have hmaps : MapsTo (fun τ => (x τ, D.payoff (q τ))) (Ici 0) (simplex n ×ˢ univ) :=
     fun τ hτ => ⟨h.x_mem hτ, mem_univ _⟩
   have hS' := hDt.comp_hasDerivWithinAt t hc hmaps
   have hI' : HasDerivWithinAt I ((D.β ⬝ᵥ x t * (1 - I t - R t) - D.toParameters.σ) * I t)
@@ -759,7 +758,7 @@ theorem tendsto_P_normalized :
 -- Continuity of the dissipation at normalized payoffs.
 theorem continuousOn_P_arc (K : Set (ℝ × ℝ)) (hK : ∀ ab ∈ K, ab.1 ^ 2 + ab.2 ^ 2 = 1) :
     ContinuousOn (fun z : (Fin n → ℝ) × ℝ × ℝ => P (z.1, z.2.1 • D.β + z.2.2 • (D.rstar - D.c)))
-      (simplex (Fin n) ×ˢ K) := by
+      (simplex n ×ˢ K) := by
   obtain ⟨Kp, hKp⟩ := h.hS.lipschitzOnWith (‖D.β‖ + ‖D.rstar - D.c‖)
   refine hKp.continuousOn.comp (by fun_prop) (fun z hz => ⟨hz.1, ?_⟩)
   obtain ⟨ha, hb⟩ := abs_le_one_of_sq_add_sq (hK _ hz.2)
@@ -768,9 +767,9 @@ theorem continuousOn_P_arc (K : Set (ℝ × ℝ)) (hK : ∀ ab ∈ K, ab.1 ^ 2 +
 -- On the arc `{(a, b) | a² + b² = 1, b ≥ 0, b ζ ≤ s a}` of normalized payoffs `a β + b (r* - c)`,
 -- a small dissipation forces `g ≥ c - ε` if a zero dissipation forces `g ≥ c`.
 theorem exists_delta_arc (ζ s : ℝ) {g : (Fin n → ℝ) → ℝ} (hg : Continuous g) {c ε : ℝ}
-    (hε : 0 < ε) (hzero : ∀ y ∈ simplex (Fin n), ∀ a b : ℝ, a ^ 2 + b ^ 2 = 1 → 0 ≤ b →
+    (hε : 0 < ε) (hzero : ∀ y ∈ simplex n, ∀ a b : ℝ, a ^ 2 + b ^ 2 = 1 → 0 ≤ b →
       b * ζ ≤ s * a → P (y, a • D.β + b • (D.rstar - D.c)) = 0 → c ≤ g y) :
-    ∃ δ > 0, ∀ y ∈ simplex (Fin n), ∀ a b : ℝ, a ^ 2 + b ^ 2 = 1 → 0 ≤ b → b * ζ ≤ s * a →
+    ∃ δ > 0, ∀ y ∈ simplex n, ∀ a b : ℝ, a ^ 2 + b ^ 2 = 1 → 0 ≤ b → b * ζ ≤ s * a →
       P (y, a • D.β + b • (D.rstar - D.c)) < δ → c - ε < g y := by
   set K := {ab : ℝ × ℝ | ab.1 ^ 2 + ab.2 ^ 2 = 1 ∧ 0 ≤ ab.2 ∧ ab.2 * ζ ≤ s * ab.1} with hK
   have hKc : IsCompact K := by
@@ -786,8 +785,8 @@ theorem exists_delta_arc (ζ s : ℝ) {g : (Fin n → ℝ) → ℝ} (hg : Contin
       have h1 : ab.1 ^ 2 ≤ 1 := by nlinarith [hab.1, sq_nonneg ab.2]
       have h2 : ab.2 ^ 2 ≤ 1 := by nlinarith [hab.1, sq_nonneg ab.1]
       exact max_le ((sq_le_one_iff_abs_le_one _).1 h1) ((sq_le_one_iff_abs_le_one _).1 h2)
-  set Z := simplex (Fin n) ×ˢ K with hZ
-  have hZc : IsCompact Z := isCompact_simplex.prod hKc
+  set Z := simplex n ×ˢ K with hZ
+  have hZc : IsCompact Z := (isCompact_simplex n).prod hKc
   set f := fun z : (Fin n → ℝ) × ℝ × ℝ => P (z.1, z.2.1 • D.β + z.2.2 • (D.rstar - D.c)) with hf
   have hfc : ContinuousOn f Z := h.continuousOn_P_arc K fun _ hab => hab.1
   set Z' := Z ∩ (fun z : (Fin n → ℝ) × ℝ × ℝ => g z.1) ⁻¹' Iic (c - ε) with hZ'
@@ -984,8 +983,8 @@ theorem frequently_B_near {ε : ℝ} (hε : 0 < ε) :
 -- Continuity of the Lyapunov function at states with `I > 0` and `x` in the simplex, within the
 -- states with `x` in the simplex.
 theorem tendsto_lyapunov {y : ℝ × ℝ × (Fin n → ℝ) × ℝ} (hy1 : 0 < y.1)
-    (hyx : y.2.2.1 ∈ simplex (Fin n)) :
-    Tendsto (D.lyapunov S) (𝓝[{z | z.2.2.1 ∈ simplex (Fin n)}] y) (𝓝 (D.lyapunov S y)) := by
+    (hyx : y.2.2.1 ∈ simplex n) :
+    Tendsto (D.lyapunov S) (𝓝[{z | z.2.2.1 ∈ simplex n}] y) (𝓝 (D.lyapunov S y)) := by
   obtain ⟨Dy, hDy, -⟩ := h.hS.exists_hasFDerivWithinAt _ hyx (D.payoff y.2.2.2)
   have hx3 : Continuous fun z : ℝ × ℝ × (Fin n → ℝ) × ℝ => z.2.2.1 :=
     continuous_fst.comp (continuous_snd.comp continuous_snd)
@@ -998,7 +997,7 @@ theorem tendsto_lyapunov {y : ℝ × ℝ × (Fin n → ℝ) × ℝ} (hy1 : 0 < y
     simp only [Data.payoff]
     exact ((hq3.smul continuous_const).add continuous_const).sub continuous_const
   have h1 : ContinuousWithinAt (fun z : ℝ × ℝ × (Fin n → ℝ) × ℝ => S (z.2.2.1, D.payoff z.2.2.2))
-      {z | z.2.2.1 ∈ simplex (Fin n)} y :=
+      {z | z.2.2.1 ∈ simplex n} y :=
     ContinuousWithinAt.comp (g := S) (f := fun z : ℝ × ℝ × (Fin n → ℝ) × ℝ =>
       (z.2.2.1, D.payoff z.2.2.2)) hDy.continuousWithinAt hg.continuousWithinAt
       (fun z hz => ⟨hz, mem_univ _⟩)
@@ -1029,10 +1028,10 @@ theorem tendsto_lyapunov {y : ℝ × ℝ × (Fin n → ℝ) × ℝ} (hy1 : 0 < y
 
 -- The trajectory eventually stays in a compact set of states with `I > 0` and `x` in the simplex.
 theorem exists_isCompact : ∃ K : Set (ℝ × ℝ × (Fin n → ℝ) × ℝ), IsCompact K ∧
-    (∀ z ∈ K, 0 < z.1 ∧ z.2.2.1 ∈ simplex (Fin n)) ∧ ∀ᶠ t in atTop, traj I R q x t ∈ K := by
+    (∀ z ∈ K, 0 < z.1 ∧ z.2.2.1 ∈ simplex n) ∧ ∀ᶠ t in atTop, traj I R q x t ∈ K := by
   obtain ⟨ℓ, M, hℓ, hb⟩ := h.exists_bounds
-  refine ⟨Icc ℓ M ×ˢ Icc (-M) M ×ˢ simplex (Fin n) ×ˢ Icc (-(D.qLower + 1)) (D.qUpper + 1),
-    isCompact_Icc.prod (isCompact_Icc.prod (isCompact_simplex.prod isCompact_Icc)),
+  refine ⟨Icc ℓ M ×ˢ Icc (-M) M ×ˢ simplex n ×ˢ Icc (-(D.qLower + 1)) (D.qUpper + 1),
+    isCompact_Icc.prod (isCompact_Icc.prod ((isCompact_simplex n).prod isCompact_Icc)),
     fun z hz => ⟨hℓ.trans_le hz.1.1, hz.2.2.1⟩, ?_⟩
   filter_upwards [h.eventually_q_le, h.eventually_le_q, eventually_ge_atTop 0] with t h1 h2 ht
   exact ⟨⟨(hb t ht).1, (hb t ht).2.1⟩, abs_le.1 (hb t ht).2.2, h.x_mem ht, h2, h1⟩
@@ -1144,7 +1143,7 @@ theorem mem_equilibriumSet_of_mapClusterPt {y : ℝ × ℝ × (Fin n → ℝ) ×
   obtain ⟨K, hK, hKmem, hev⟩ := h.exists_isCompact
   obtain ⟨hy1, hyx⟩ := hKmem y (hK.isClosed.mem_of_mapClusterPt hy hev)
   have : (𝓝 y ⊓ map (traj I R q x) atTop).NeBot := hy
-  have hmap : map (traj I R q x) atTop ≤ 𝓟 {z | z.2.2.1 ∈ simplex (Fin n)} := by
+  have hmap : map (traj I R q x) atTop ≤ 𝓟 {z | z.2.2.1 ∈ simplex n} := by
     rw [le_principal_iff]
     exact eventually_atTop.2 ⟨0, fun t ht => h.x_mem ht⟩
   have h1 : Tendsto (D.lyapunov S) (𝓝 y ⊓ map (traj I R q x) atTop) (𝓝 (D.lyapunov S y)) :=
@@ -1247,18 +1246,37 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.EpidemicPopulationGameEDM
 
+open MathlibExt.Analysis.Convex.ConstrainedOptimization
 open MathlibExt.GameTheory.EvolutionaryDynamicsModel
 
 variable {n : ℕ} [NeZero n]
 
--- The convergence theorem for one solution: (GASb), (GASc) and their consequences.
+/-- **Convergence of each solution of the SIRS epidemic population game with dynamic payoffs.**
+Let the data of the game be admissible, with `σ, γ, ω, υ > 0` and `σ < β 0`, and let the revision
+protocol `T` take values in `[0, T̄]` on the simplex, be Nash stationary, be `δ`-passive with
+storage function `S` and dissipation function `P`, and satisfy (10d). Every solution
+(`IsSolution`) with `I(0) > 0` has a cluster point in `𝔼*` as `t → ∞`, all of its cluster points
+lie in `𝔼*`, `(I, R, x)(t) → (I*, R*, x*)`, `dist(q(t), 𝔔*) → 0` and `𝓑(t) → β*`, and for every
+`ε > 0`, eventually `x(t) ⬝ᵥ r(t) ≤ c* + ζ₁* β* + ε`, where `r = q β + r*` and `ζ₁* = Data.qUpper`
+(`0` outside Case II). This is the convergence part of item 3 of
+`Domains.Biology.Epidemiology.EpidemicPopulationGameEDM.convergence_to_optimal_endemic_equilibrium`.
+
+Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
+dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Theorem 1 ((GASb) and (GASc) of
+Definition 6, and the consequences stated after it), with the proof in Appendix A. The source takes
+`ρ*` valid (Section 3.2.1), a Lipschitz protocol, `P` Lipschitz on all of `𝕏 × ℝⁿ`
+(Assumption 2), initial states in the state space (15) and the accumulation points of
+`{𝒴(t) | t ≥ 0}`. Not stated in the cited source: dropping the validity condition on `ρ*`, the
+Lipschitz condition on the protocol and the conditions `I(0) ≤ 1` and on `R(0)`; asking for `P`
+Lipschitz only on bounded sets of payoffs; and reading accumulation points as cluster points as
+`t → ∞`. -/
 theorem convergence_of_isSolution {D : Data n}
     {T : (Fin n → ℝ) → (Fin n → ℝ) → Fin n → Fin n → ℝ} {S P : (Fin n → ℝ) × (Fin n → ℝ) → ℝ}
     {Tbar : ℝ} (hD : D.IsAdmissible) (hσ : 0 < D.σ) (hγ : 0 < D.γ) (hω : 0 < D.ω)
     (hσβ : D.σ < D.β 0) (hυ : 0 < D.υ)
-    (hT : ∀ y ∈ simplex (Fin n), ∀ p i j, 0 ≤ T y p i j ∧ T y p i j ≤ Tbar)
+    (hT : ∀ y ∈ simplex n, ∀ p i j, 0 ≤ T y p i j ∧ T y p i j ≤ Tbar)
     (hNS : IsNashStationary T) (hS : IsDeltaPassive T S P)
-    (h10d : ∀ y ∈ simplex (Fin n), ∀ p, ∀ α : ℝ, 1 ≤ α → P (y, p) ≤ P (y, α • p))
+    (h10d : ∀ y ∈ simplex n, ∀ p, ∀ α : ℝ, 1 ≤ α → P (y, p) ≤ P (y, α • p))
     {I R q : ℝ → ℝ} {x : ℝ → Fin n → ℝ} (hsol : IsSolution D T I R q x) (hI0 : 0 < I 0) :
     (∃ y ∈ D.equilibriumSet, MapClusterPt y atTop (fun t => (I t, R t, x t, q t))) ∧
       (∀ y, MapClusterPt y atTop (fun t => (I t, R t, x t, q t)) → y ∈ D.equilibriumSet) ∧

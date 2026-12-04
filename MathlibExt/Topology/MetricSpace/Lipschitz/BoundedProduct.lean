@@ -26,7 +26,7 @@ finite sum of functions that are Lipschitz on a set is Lipschitz on it.
 * `LipschitzOnWith.mul_of_abs_le`: if `f` and `g` are Lipschitz on `s` with constants `Kf`, `Kg`
   and bounded there by `Mf`, `Mg`, then `x ↦ f x * g x` is Lipschitz on `s` with constant
   `Mf * Kg + Mg * Kf`.
-* `LipschitzOnWith.finset_sum`: a finite sum of functions that are Lipschitz on `s` is Lipschitz
+* `LipschitzOnWith.sum`: a finite sum of functions that are Lipschitz on `s` is Lipschitz
   on `s`, with the sum of the constants as constant.
 -/
 
@@ -67,7 +67,7 @@ Lipschitz on `s` with constants `K i` for `i ∈ t`. Then `x ↦ ∑ i ∈ t, f 
 with constant `∑ i ∈ t, K i`.
 
 Source: derived here (standard). -/
-theorem finset_sum {α ι E : Type*} [PseudoEMetricSpace α] [SeminormedAddCommGroup E]
+theorem sum {α ι E : Type*} [PseudoEMetricSpace α] [SeminormedAddCommGroup E]
     (t : Finset ι) {f : ι → α → E} {K : ι → ℝ≥0} {s : Set α}
     (h : ∀ i ∈ t, LipschitzOnWith (K i) (f i) s) :
     LipschitzOnWith (∑ i ∈ t, K i) (fun x => ∑ i ∈ t, f i x) s := by
