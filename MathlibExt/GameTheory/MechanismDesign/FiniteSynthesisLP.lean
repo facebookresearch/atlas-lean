@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Analysis.Convex.RationalLPCertificate
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Group.MinMax
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma
@@ -23,9 +24,9 @@ public import Mathlib.Tactic.Linarith
 
 Finite private-value agents `i : ι` with finite type sets `Θ i`, finite outcomes `O`, and report
 profiles `Profile Θ = ∀ i, Θ i`. A direct randomized rule with signed charges is a pair of raw
-functions `Q : Profile Θ → O → K` (outcome weights) and `t : Profile Θ → ι → K` (expected charge
-*to* each agent). Agent `i` of true type `θ` facing reports `r` has risk-neutral expected utility
-`∑ o, v i θ o * Q r o - t r i`.
+functions `Q : Profile Θ → O → K` (outcome weights) and `t : Profile Θ → ι → K` (signed expected
+charge paid *by* each agent). Agent `i` of true type `θ` facing reports `r` has risk-neutral utility
+`∑ o, v i θ o * Q r o - t r i`; a negative charge is a subsidy to the agent.
 
 The compiler produces a standard-form program `maximize c ⬝ᵥ x` subject to `x ≥ 0` and
 `A *ᵥ x ≤ b`, with nonnegative variables indexed by `Col Θ O`: outcome columns `Q r o`, and two
@@ -50,12 +51,30 @@ Main results, over any linearly ordered field (`ℚ` and `ℝ` in particular):
   instance, enumerated by explicit equivalences with `Fin m` and `Fin n`, gives a real feasible
   rule, a dual bound on every real feasible rule, and real optimality at zero gap.
 
+## Source scope and derived extension
+
+The single-agent lottery LPs are Conitzer and Sandholm (ICEC 2003), §5 Theorem 2 (no payments)
+and §7 Theorem 5 (with payments). Their setting has no individual-rationality requirement, and
+Theorem 5's proof observes that the agent only cares about its expected payment. Their payment
+`π` is paid *to* the agent; the signed-charge convention here is `t = -π`.
+
+The multi-agent compiler here is a derived extension, not the statement of either theorem:
+its DSIC and Bayesian families, both ex-post and interim IR families, arbitrary joint profile
+weights, and split signed-charge variables are explicit modeling and algebraic additions.
+Nisan's §9.6 Definition 9.43 defines Bayesian truthful direct revelation in the independent-type
+setting (Definitions 9.40–9.42; the independence assumption is reiterated in §9.7.2). The joint
+fiber sums here extend that comparison to correlated private types. Nonnegative normalized
+weights give a genuine joint prior; signed or unnormalized weights are only linear data. A
+positive true-type marginal permits conditioning, while a nonnegative zero marginal makes its
+fiber weights vanish without removing that type as a possible false report.
+
 ## References
 
 * Vincent Conitzer and Tuomas Sandholm, "Automated Mechanism Design: Complexity Results Stemming
-  from the Single-Agent Setting", ICEC 2003, §§2–3.
+  from the Single-Agent Setting", ICEC 2003, §5 Theorem 2 and §7 Theorem 5; §§2–3 for the model.
 * Noam Nisan, "Introduction to Mechanism Design (for Computer Scientists)", Chapter 9 of
-  *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.3 and §9.5.
+  *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.3.3 Definition 9.15 (DSIC),
+  §9.6 Definitions 9.40–9.43 (Bayesian truthfulness), and §9.7.2 (independent private values).
 -/
 
 @[expose] public section
@@ -351,6 +370,8 @@ theorem utilityCoeff_dotProduct (I : Instance ι Θ O K) (i : ι) (θ : Θ i) (r
   abel
 
 omit [∀ i, DecidableEq (Θ i)] [DecidableEq O] in
+/-- For every vector, feasible or not, the coefficient dot product equals the decoded rule's
+objective; it depends on the signed charge, not on its noncanonical split. -/
 theorem objectiveCoeff_dotProduct (I : Instance ι Θ O K) (x : Col Θ O → K) :
     objectiveCoeff I ⬝ᵥ x = objective I (decodeQ x) (decodeT x) := by
   simp only [dotProduct, Fintype.sum_sum_type, objectiveCoeff, objective, decodeQ, decodeT,
@@ -423,13 +444,6 @@ section Order
 
 variable [LinearOrder K] [IsOrderedRing K]
 
-
-omit [∀ i, DecidableEq (Θ i)] [DecidableEq O] [LinearOrder K] [IsOrderedRing K] in
-/-- **Objective preservation.** For every vector, feasible or not, the LP objective is the rule
-objective of its decoding; in particular it does not depend on how charges are split. -/
-theorem objective_decode (I : Instance ι Θ O K) (x : Col Θ O → K) :
-    objectiveCoeff I ⬝ᵥ x = objective I (decodeQ x) (decodeT x) :=
-  objectiveCoeff_dotProduct I x
 
 omit [∀ i, DecidableEq (Θ i)] [DecidableEq O] in
 theorem objective_encode (I : Instance ι Θ O K) (Q : Profile Θ → O → K)
@@ -575,6 +589,37 @@ theorem bic_row_of_null_fiber (I : Instance ι Θ O K) (Q : Profile Θ → O →
   ⟨Finset.sum_eq_zero fun r hr => by simp [h0 r hr],
     Finset.sum_eq_zero fun r hr => by simp [h0 r hr],
     Finset.sum_eq_zero fun r hr => by simp [h0 r hr]⟩
+
+omit [Fintype O] in
+/-- Nonnegative joint weights with zero true-type marginal vanish at every profile in that
+fiber. No type or possible report is removed. -/
+theorem prior_eq_zero_of_zero_marginal (I : Instance ι Θ O K) (i : ι) (θ : Θ i)
+    (hprior : ∀ r, 0 ≤ I.prior r) (hm : ∑ r ∈ fiber i θ, I.prior r = 0) :
+    ∀ r ∈ fiber i θ, I.prior r = 0 :=
+  (Finset.sum_eq_zero_iff_of_nonneg (fun r _ => hprior r)).mp hm
+
+/-- A nonnegative zero marginal makes every Bayesian deviation comparison and the interim
+participation comparison of that true type exactly zero, for arbitrary rules and false reports. -/
+theorem bic_row_of_zero_marginal (I : Instance ι Θ O K) (Q : Profile Θ → O → K)
+    (t : Profile Θ → ι → K) (i : ι) (θ θ' : Θ i)
+    (hprior : ∀ r, 0 ≤ I.prior r) (hm : ∑ r ∈ fiber i θ, I.prior r = 0) :
+    ∑ r ∈ fiber i θ, I.prior r * utility I Q t i θ (Function.update r i θ') = 0 ∧
+      ∑ r ∈ fiber i θ, I.prior r * utility I Q t i θ r = 0 ∧
+      ∑ r ∈ fiber i θ, I.prior r * I.outside i θ = 0 :=
+  bic_row_of_null_fiber I Q t i θ θ' (prior_eq_zero_of_zero_marginal I i θ hprior hm)
+
+omit [Fintype O] in
+/-- Every compiled Bayesian row for a nonnegative zero-marginal true type is the zero vector.
+False reports are still quantified over the entire declared type set. -/
+theorem rowCoeff_bic_of_zero_marginal [DecidableEq O] (req : Requirements)
+    (I : Instance ι Θ O K) (i : ι) (θ θ' : Θ i)
+    (hprior : ∀ r, 0 ≤ I.prior r) (hm : ∑ r ∈ fiber i θ, I.prior r = 0) :
+    rowCoeff req I (.inr (.inr (.inr (.inr (.inr (.inl ⟨i, θ, θ'⟩)))))) = 0 := by
+  have h0 := prior_eq_zero_of_zero_marginal I i θ hprior hm
+  simp only [rowCoeff]
+  split_ifs
+  · exact Finset.sum_eq_zero fun r hr => by rw [h0 r hr, zero_smul]
+  · rfl
 
 end Bayes
 
