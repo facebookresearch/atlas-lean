@@ -18,9 +18,9 @@ import Mathlib.Tactic.Ring
 # Worked problems on participation, information, and bonus thresholds
 
 The action `false` is low effort and `true` high effort. Outcome zero is failure and one is
-success. The four payoff computations below use the same model as the incentive theorems;
-there is no predetermined action at a tie. Wages may initially be arbitrary, so the last
-profit comparison covers contracts that pay on failure too.
+success. The payoff calculations use the same model as the incentive theorems; there is no
+predetermined action at a tie. The `optimal_hidden` comparison allows any nonnegative wage
+on either outcome, not only a success bonus.
 -/
 
 @[expose] public section
@@ -139,6 +139,27 @@ theorem zero_bonus : project.StrictlyImplements (bonus 0) false ∧ project.prof
       norm_num [bonus]
   · rw [(low_payoff _).2]
     norm_num [bonus]
+
+/-- Taking high effort at zero pay would benefit the principal, but it is not a best response
+and hence cannot be a favorable selection. -/
+theorem not_selected_at_zero : ¬project.Selected (bonus 0) true := by
+  intro h
+  have hc := (high_weak_iff 0).mp h.1
+  linarith
+
+/-- Removing limited liability makes even a zero reservation payoff unaffordable to the
+agent under a constant negative wage. -/
+theorem negative_wage_refusal : project.BestResponse (fun _ => -1) false ∧
+    ¬project.Participates 0 (fun _ => -1) false := by
+  constructor
+  · intro j
+    cases j
+    · exact le_rfl
+    · rw [(high_payoff _).1, (low_payoff _).1]
+      norm_num
+  · change ¬ 0 ≤ project.agentUtility _ _
+    rw [(low_payoff _).1]
+    norm_num
 
 /-- No limited-liability contract, including one paying on failure, earns more than 3/2
 from any weak best response. The favorable threshold contract realizes the bound. -/
