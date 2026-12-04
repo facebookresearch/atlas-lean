@@ -157,6 +157,13 @@ def extend {ι M : Type*} [DecidableEq ι] (i : ι) (C : Allocation {j // j ≠ 
       · simp only [hj, hk, dite_false]
         exact C.disjoint_bundle fun h => hjk (congrArg Subtype.val h)
 
+/-- The absent bidder receives the empty bundle when an allocation is extended. -/
+@[simp]
+theorem extend_bundle_self {ι M : Type*} [DecidableEq ι] (i : ι) (C : Allocation {j // j ≠ i} M) :
+    (extend i C).bundle i = ∅ := by
+  simp [extend]
+
+/-- Extending an allocation leaves every bidder other than the absent bidder with its bundle. -/
 theorem extend_bundle_of_ne {ι M : Type*} [DecidableEq ι] (i : ι) (C : Allocation {j // j ≠ i} M)
     {j : ι} (h : j ≠ i) : (extend i C).bundle j = C.bundle ⟨j, h⟩ := by
   simp [extend, h]
