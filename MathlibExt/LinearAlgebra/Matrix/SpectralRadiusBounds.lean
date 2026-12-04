@@ -11,24 +11,26 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Symmetrizable
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import MathlibExt.LinearAlgebra.Matrix.MMatrix
 
 /-!
 # Row-sum and weighted quadratic-form bounds on the spectral radius
 
-Let `K` be a real square matrix indexed by a finite type. Its spectral radius `ρ(K)` is the
-spectral radius of the complexified matrix, the largest modulus of a complex eigenvalue of `K`,
-taken in `[0, ∞]`.
+The matrices `K` and `A` here are real square matrices indexed by a finite type. The spectral
+radius `ρ(K)` of `K` is the spectral radius of the complexified matrix, the largest modulus of a
+complex eigenvalue of `K`, taken in `[0, ∞]`.
 
 * If `K` has nonnegative entries and the index type is nonempty, `ρ(K)` lies between the least
   and the largest row sum of `K` (`ofReal_inf'_rowSum_le_spectralRadius`,
   `spectralRadius_le_ofReal_sup'_rowSum`).
 * If `K` has nonnegative entries, `ρ(K)` is at least each diagonal entry of `K`
-  (`ofReal_le_spectralRadius_of_nonneg`).
-* If `w` is a weight vector with positive entries and `w i * A i j = w j * A j i` for all `i`
-  and `j`, so that `diag(w) A` is symmetric, every complex eigenvalue of `A` is real
-  (`im_eq_zero_of_mem_spectrum_of_weighted_symm`).
+  (`ofReal_diag_le_spectralRadius_of_nonneg`).
+* If `A` is positively symmetrizable (`Matrix.IsPosSymmetrizable`: some weight vector `w` with
+  positive entries has `w i * A i j = w j * A j i` for all `i` and `j`, so that `diag(w) A` is
+  symmetric), every complex eigenvalue of `A` is real
+  (`IsPosSymmetrizable.im_eq_zero_of_mem_spectrum`).
 * Let the index type be nonempty, `w` a weight vector with positive entries, `d` and `u` real
   vectors, `c ≥ 0`, and `D` a real number with `|d i| ≤ D` for every `i`. Then the diagonal
   matrix `diag(d)` plus the matrix `c u (w ⊙ u)ᵀ` of rank at most one, whose `(i, j)` entry is
@@ -39,9 +41,9 @@ The two lower bounds follow from the Collatz–Wielandt bound
 `Matrix.le_spectralRadius_of_smul_le_mulVec`, applied to the all-ones vector and to a
 coordinate vector. The other bounds take an eigenvector `x` for an eigenvalue `z`: a coordinate
 of largest modulus gives the row-sum upper bound, and the weighted form
-`∑ i, w i x̄ i (A x) i = z ∑ i, w i |x i|²` gives the last two. For the weighted symmetric `A` this
-form equals its own complex conjugate, and for `diag(d) + c u (w ⊙ u)ᵀ` it is
-`∑ i, w i d i |x i|² + c |∑ i, w i u i x i|²`, which the Cauchy–Schwarz inequality bounds.
+`∑ i, w i x̄ i (A x) i = z ∑ i, w i |x i|²` gives the last two. For a positively symmetrizable `A`,
+with `w` its weights, this form equals its own complex conjugate, and for `diag(d) + c u (w ⊙ u)ᵀ`
+it is `∑ i, w i d i |x i|² + c |∑ i, w i u i x i|²`, which the Cauchy–Schwarz inequality bounds.
 
 ## References
 
@@ -84,7 +86,8 @@ private theorem sum_mul_eq_of_mulVec_eq {A : Matrix ι ι ℝ} {x : ι → ℂ} 
     ∑ j, (A i j : ℂ) * x j = z * x i := by
   simpa [mulVec, dotProduct] using congrFun hx i
 
-/-- A nonzero complex vector has a positive weighted squared norm `∑ i, w i |x i|²`. -/
+/-- For weights `w` with positive entries, a nonzero complex vector `x` has a positive weighted
+squared norm `∑ i, w i |x i|²`. -/
 private theorem sum_weight_mul_norm_sq_pos {w : ι → ℝ} (hw : ∀ i, 0 < w i) {x : ι → ℂ}
     (hx : x ≠ 0) : 0 < ∑ i, w i * ‖x i‖ ^ 2 := by
   obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by
@@ -163,7 +166,8 @@ theorem spectralRadius_le_ofReal_sup'_rowSum [Nonempty ι] {K : Matrix ι ι ℝ
 
 -- **Diagonal entries.** Let `K` be a real matrix with nonnegative entries. Then each of its
 -- diagonal entries is at most its spectral radius.
-theorem ofReal_le_spectralRadius_of_nonneg {K : Matrix ι ι ℝ} (hK : ∀ i j, 0 ≤ K i j) (i : ι) :
+theorem ofReal_diag_le_spectralRadius_of_nonneg {K : Matrix ι ι ℝ} (hK : ∀ i j, 0 ≤ K i j)
+    (i : ι) :
     ENNReal.ofReal (K i i) ≤ spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) := by
   classical
   refine le_spectralRadius_of_smul_le_mulVec hK (z := Pi.single i 1) (fun l => ?_)
@@ -177,12 +181,15 @@ theorem ofReal_le_spectralRadius_of_nonneg {K : Matrix ι ι ℝ} (hK : ∀ i j,
       simp [mulVec, dotProduct, Pi.single_apply]
     · simp [h, mulVec, dotProduct, Pi.single_apply, hK l i]
 
--- **Real eigenvalues under a weighted symmetry.** Let `w` have positive entries and let the real
--- matrix `A` satisfy `w i * A i j = w j * A j i` for all `i` and `j`. Then every complex
--- eigenvalue of `A` is real.
-theorem im_eq_zero_of_mem_spectrum_of_weighted_symm [DecidableEq ι] {A : Matrix ι ι ℝ}
-    {w : ι → ℝ} (hw : ∀ i, 0 < w i) (hA : ∀ i j, w i * A i j = w j * A j i) {z : ℂ}
-    (hz : z ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ))) : z.im = 0 := by
+-- **Real eigenvalues of a positively symmetrizable matrix.** Let the real matrix `A` be
+-- positively symmetrizable: some weight vector `w` with positive entries has
+-- `w i * A i j = w j * A j i` for all `i` and `j`. Then every complex eigenvalue of `A` is real.
+theorem IsPosSymmetrizable.im_eq_zero_of_mem_spectrum [DecidableEq ι] {A : Matrix ι ι ℝ}
+    (hA : A.IsPosSymmetrizable) {z : ℂ} (hz : z ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ))) :
+    z.im = 0 := by
+  obtain ⟨w, hw, hsymm⟩ := isPosSymmetrizable_iff.1 hA
+  have hA : ∀ i j, w i * A i j = w j * A j i := fun i j => by
+    simpa only [diagonal_mul] using hsymm.apply j i
   obtain ⟨x, hx0, hx⟩ := exists_eigenvector_of_mem_spectrum hz
   set N : ℝ := ∑ i, w i * ‖x i‖ ^ 2
   have hN : 0 < N := sum_weight_mul_norm_sq_pos hw hx0

@@ -14,9 +14,10 @@ import MathlibExt.LinearAlgebra.Matrix.SpectralRadiusBounds
 # Tests for the row-sum and weighted quadratic-form bounds on the spectral radius
 
 The matrix `[[1, 2], [3, 0]]`, whose row sums are both `3`, has spectral radius `3`; its diagonal
-entry `1` is at most that. The matrix `[[1, 2], [1, 0]]`, with `diag(1, 2) A` symmetric, has real
-eigenvalues. The matrix `diag(1, 0) + u uᵀ = [[2, 1], [1, 1]]`, with `u = (1, 1)` and weights
-`(1, 1)`, has spectral radius at most `1 + 2 = 3`.
+entry `1` is at most that. The matrix `A = [[1, 2], [1, 0]]`, positively symmetrizable as
+`diag(1, 2) A` is symmetric, has real eigenvalues. The matrix
+`diag(1, 0) + u uᵀ = [[2, 1], [1, 1]]`, with `u = (1, 1)` and weights `(1, 1)`, has spectral radius
+at most `1 + 2 = 3`.
 -/
 
 open Matrix
@@ -43,16 +44,17 @@ example : spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) = ENNReal.ofReal 3 := 
 
 /-- The diagonal entry `1` of `[[1, 2], [3, 0]]` is at most its spectral radius. -/
 example : ENNReal.ofReal 1 ≤ spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) := by
-  simpa [K] using ofReal_le_spectralRadius_of_nonneg K_nonneg 0
+  simpa [K] using ofReal_diag_le_spectralRadius_of_nonneg K_nonneg 0
 
-/-- With the weights `(1, 2)`, the matrix `[[1, 2], [1, 0]]` satisfies
-`w i * A i j = w j * A j i`, so its complex eigenvalues are real. -/
+/-- The matrix `[[1, 2], [1, 0]]` is positively symmetrizable, with the weights `(1, 2)`, so its
+complex eigenvalues are real. -/
 example {z : ℂ} (hz : z ∈ spectrum ℂ ((!![1, 2; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ).map
     (algebraMap ℝ ℂ))) : z.im = 0 := by
-  refine im_eq_zero_of_mem_spectrum_of_weighted_symm (w := ![1, 2]) (fun i => ?_)
-    (fun i j => ?_) hz
-  · fin_cases i <;> norm_num
-  · fin_cases i <;> fin_cases j <;> norm_num
+  have hA : (!![1, 2; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ).IsPosSymmetrizable := by
+    refine isPosSymmetrizable_iff.2 ⟨![1, 2], fun i => ?_, IsSymm.ext fun i j => ?_⟩
+    · fin_cases i <;> norm_num
+    · fin_cases i <;> fin_cases j <;> norm_num [diagonal_mul]
+  exact hA.im_eq_zero_of_mem_spectrum hz
 
 /-- The matrix `diag(1, 0) + u uᵀ = [[2, 1], [1, 1]]`, with `u = (1, 1)`, weights `(1, 1)`,
 `c = 1` and `D = 1`, has spectral radius at most `1 + 2 = 3`. -/
