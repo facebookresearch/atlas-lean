@@ -109,10 +109,8 @@ private abbrev rowResolution (S : ShortComplex C) (hS : S.ShortExact)
           exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
             (by simpa only [Iso.refl_hom, Category.id_comp, Category.comp_id] using
               (rowComplex_d_one_zero S).symm)
-            (by
-              change S.g = (rowAugmentation S).f 0 ≫ 𝟙 S.X₃
-              rw [rowAugmentation_f_zero]
-              exact (Category.comp_id S.g).symm)
+            (by simpa only [Iso.refl_hom, Category.id_comp, Category.comp_id] using
+              (rowAugmentation_f_zero S).symm)
         all_goals rfl
     | succ n =>
         rw [quasiIsoAt_iff_exactAt']
@@ -369,10 +367,7 @@ private theorem homologyAugmentationOfResolution_eq (p : ℤ) :
       (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
         (i := 0) (i' := (0 : ℤ)) rfl).hom) ≫ R.π.f 0 ≫
         (originalHomologyIsoOfResolution (X := X) p).inv
-  exact congrArg (fun f => (rowHomologyIsoOfResolution R 0 p).hom ≫ f)
-    (Category.assoc (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
-      (i := 0) (i' := (0 : ℤ)) rfl).hom (R.π.f 0)
-      (originalHomologyIsoOfResolution (X := X) p).inv)
+  simp only [Category.assoc]
 
 private theorem homologyAugmentationOfResolution_quasiIso (p : ℤ) :
     QuasiIso (homologyAugmentationOfResolution R p) := by
@@ -654,32 +649,34 @@ private def rationalSumInputZero : W ⟶ rationalModel.totalComplex.X (-7) :=
   (rationalCellIso (-7) 0).inv ≫
     rationalModel.bicomplex.ιTotal (ComplexShape.down ℤ) (-7) 0 (-7) (by simp)
 
+private def rationalCellOneIso : ((rationalModel.bicomplex.X (-7)).X (1 : ℤ)) ≅ V :=
+  rationalCellIso (-7) 1
+
 private def rationalSumDetectorOne : rationalModel.totalComplex.X (-6) ⟶ V :=
   rationalModel.bicomplex.totalDesc (A := V) (c₁₂ := ComplexShape.down ℤ) (fun p q _ =>
     if hp : p = -7 then if hq : q = 1 then
       (rationalModel.bicomplex.XXIsoOfEq _ _ _ hp hq).hom ≫
-        (rationalCellIso (-7) 1).hom
+        rationalCellOneIso.hom
     else 0 else 0)
 
 private theorem rationalSumInputOne_detector :
     rationalSumInputOne ≫ rationalSumDetectorOne = 𝟙 V := by
   have hd : rationalModel.bicomplex.ιTotal (ComplexShape.down ℤ)
         (-7) 1 (-6) (by norm_num) ≫ rationalSumDetectorOne =
-      (rationalCellIso (-7) 1).hom := by
+      rationalCellOneIso.hom := by
     unfold rationalSumDetectorOne
     have h := rationalModel.bicomplex.ι_totalDesc (A := V)
         (c₁₂ := ComplexShape.down ℤ) (i₁₂ := -6)
         (fun p q _ => if hp : p = -7 then if hq : q = 1 then
           (rationalModel.bicomplex.XXIsoOfEq _ _ _ hp hq).hom ≫
-            (rationalCellIso (-7) 1).hom else 0 else 0)
+            rationalCellOneIso.hom else 0 else 0)
         (-7) 1 (by norm_num)
     exact h.trans (by
-      dsimp only
-      rw [HomologicalComplex₂.XXIsoOfEq_rfl, Iso.refl_hom]
+      rw [dite_eq_left rfl, dite_eq_left rfl, HomologicalComplex₂.XXIsoOfEq_rfl, Iso.refl_hom]
       exact Category.id_comp _)
   exact (Category.assoc _ _ _).trans
-    ((congrArg (fun f => (rationalCellIso (-7) 1).inv ≫ f) hd).trans
-      (rationalCellIso (-7) 1).inv_hom_id)
+    ((congrArg (fun f => rationalCellOneIso.inv ≫ f) hd).trans
+      rationalCellOneIso.inv_hom_id)
 
 example : rationalSumInputOne ≠ 0 := by
   intro h
