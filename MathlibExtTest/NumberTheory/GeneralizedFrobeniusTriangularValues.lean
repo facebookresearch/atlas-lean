@@ -26,7 +26,8 @@ example : IsGenFrobeniusNumber (triangularTriple 1) 0 (-1) := by
   have hsq : Nat.sqrt 0 = 0 := by decide +kernel
   have hδ : (Nat.sqrt 0 : ℤ) * Nat.sqrt 0 + Nat.sqrt 0 ≤ (0 : ℕ) := by decide +kernel
   have hev : ¬ Even 1 := by decide
-  rw [ite_eq_left hδ, hsq, ite_eq_right hev] at eq
+  simp only [hδ, hev, ite_true, ite_false] at eq
+  rw [hsq] at eq
   norm_num at eq
   have hg1 : g = -1 := by omega
   simpa only [hg1] using hg
@@ -37,7 +38,8 @@ example : IsGenFrobeniusNumber (triangularTriple 2) 0 17 := by
   have hsq : Nat.sqrt 0 = 0 := by decide +kernel
   have hδ : (Nat.sqrt 0 : ℤ) * Nat.sqrt 0 + Nat.sqrt 0 ≤ (0 : ℕ) := by decide +kernel
   have hev : Even 2 := by decide
-  rw [ite_eq_left hδ, hsq, ite_eq_left hev] at eq
+  simp only [hδ, hev, ite_true, ite_false] at eq
+  rw [hsq] at eq
   norm_num at eq
   have hg1 : g = 17 := by omega
   simpa only [hg1] using hg
@@ -48,7 +50,8 @@ example : IsGenFrobeniusNumber (triangularTriple 6) 1 335 := by
   have hsq : Nat.sqrt 1 = 1 := by decide +kernel
   have hδ : ¬ ((Nat.sqrt 1 : ℤ) * Nat.sqrt 1 + Nat.sqrt 1 ≤ (1 : ℕ)) := by decide +kernel
   have hev : Even 6 := by decide
-  rw [ite_eq_right hδ, hsq, ite_eq_left hev] at eq
+  simp only [hδ, hev, ite_true, ite_false] at eq
+  rw [hsq] at eq
   norm_num at eq
   have hg1 : g = 335 := by omega
   simpa only [hg1] using hg
@@ -59,7 +62,8 @@ example : IsGenFrobeniusNumber (triangularTriple 5) 3 293 := by
   have hsq : Nat.sqrt 3 = 1 := by decide +kernel
   have hδ : (Nat.sqrt 3 : ℤ) * Nat.sqrt 3 + Nat.sqrt 3 ≤ (3 : ℕ) := by decide +kernel
   have hev : ¬ Even 5 := by decide
-  rw [ite_eq_left hδ, hsq, ite_eq_right hev] at eq
+  simp only [hδ, hev, ite_true, ite_false] at eq
+  rw [hsq] at eq
   norm_num at eq
   have hg1 : g = 293 := by omega
   simpa only [hg1] using hg
