@@ -114,6 +114,27 @@ example : ¬ IsBUMMLE ![(1 : ℝ)] 1 1 := by
   rintro ⟨-, ⟨-, h⟩, -⟩
   exact lt_irrefl _ h
 
+/-- **The mixture weight is at most `1`.** With the weight `2` and `a = 1/2` the single P-value
+`1` has density `2 - 1/2 = 3/2`, larger than at any admissible pair, but `(2, 1/2)` is not a
+maximum-likelihood estimate because `lam` must lie in `[0, 1]`. -/
+example : ¬ IsBUMMLE ![(1 : ℝ)] 2 (1 / 2) := by
+  rintro ⟨⟨-, h⟩, -, -⟩
+  norm_num at h
+
+/-- **The mixture weight is nonnegative.** With the weight `-1` and `a = 1/2` the single P-value
+`1/9` has density `-1 + 2 · (1/2) · 3 = 2`, but `(-1, 1/2)` is not a maximum-likelihood estimate
+because `lam` must lie in `[0, 1]`. -/
+example : ¬ IsBUMMLE ![(1 : ℝ) / 9] (-1) (1 / 2) := by
+  rintro ⟨⟨h, -⟩, -, -⟩
+  norm_num at h
+
+/-- **The shape parameter is positive.** `(1, 0)` gives the single P-value `1` the uniform density
+`1`, as `(1, 1/2)` does, but it is not a maximum-likelihood estimate because `a` must lie in
+`(0, 1)`. -/
+example : ¬ IsBUMMLE ![(1 : ℝ)] 1 0 := by
+  rintro ⟨-, ⟨h, -⟩, -⟩
+  exact lt_irrefl _ h
+
 /-- **Test mixture model.** The two-groups model `bumModel (1/4) (1/2)`: mixture weight
 `lam = 1/4` and shape parameter `a = 1/2`.
 

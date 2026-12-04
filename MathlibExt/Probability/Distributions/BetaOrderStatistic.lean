@@ -81,28 +81,6 @@ statistic, Eq. (2)). -/
 noncomputable def orderStatisticPValue (p : Fin n → ℝ) (i : Fin n) : ℝ :=
   binomTail n ((i : ℕ) + 1) (orderStatistic p i)
 
-/-- For a monotone sequence, `g i ≤ t` iff at least `i + 1` terms are at most `t`. -/
-private theorem le_iff_succ_le_card_of_monotone {g : Fin n → ℝ} (hg : Monotone g) (i : Fin n)
-    (t : ℝ) : g i ≤ t ↔ (i : ℕ) + 1 ≤ (univ.filter fun j => g j ≤ t).card := by
-  constructor
-  · intro h
-    calc (i : ℕ) + 1 = (Finset.Iic i).card := (Fin.card_Iic i).symm
-      _ ≤ (univ.filter fun j => g j ≤ t).card := card_le_card fun j hj => by
-          rw [mem_filter]
-          exact ⟨mem_univ _, (hg (mem_Iic.1 hj)).trans h⟩
-  · intro h
-    by_contra hlt
-    push Not at hlt
-    have hsub : (univ.filter fun j => g j ≤ t) ⊆ Finset.Iio i := fun j hj => by
-      rw [mem_filter] at hj
-      rw [mem_Iio]
-      by_contra hji
-      push Not at hji
-      exact absurd (hlt.trans_le (hg hji)) (not_lt.2 hj.2)
-    have := card_le_card hsub
-    rw [Fin.card_Iio] at this
-    omega
-
 /-- The weak-count criterion for `orderStatistic`. -/
 private theorem orderStatistic_le_iff (x : Fin n → ℝ) (i : Fin n) (t : ℝ) :
     orderStatistic x i ≤ t ↔ (i : ℕ) + 1 ≤ (univ.filter fun j => x j ≤ t).card := by
@@ -111,8 +89,8 @@ private theorem orderStatistic_le_iff (x : Fin n → ℝ) (i : Fin n) (t : ℝ) 
     card_equiv (Tuple.sort x).symm fun j => by
       simp only [mem_filter, mem_univ, true_and]
       simp only [orderStatistic, Equiv.apply_symm_apply]
-  rw [hcard]
-  exact le_iff_succ_le_card_of_monotone (monotone_orderStatistic x) i t
+  rw [hcard, Nat.succ_le_iff]
+  exact (Tuple.lt_card_le_iff_apply_le_of_monotone (monotone_orderStatistic x)).symm
 
 private theorem measurable_orderStatistic (i : Fin n) :
     Measurable fun x : Fin n → ℝ => orderStatistic x i := by

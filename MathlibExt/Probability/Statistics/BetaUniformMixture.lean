@@ -55,7 +55,7 @@ noise at `x` is `log (a x^(a - 1))`; shifting it to vanish at a threshold `τ` g
 * `tendsto_bumScore_nhdsGT_zero`, `eventually_bumScore_pos_nhds_one`: as `τ → 0⁺` the score tends
   to `-∞`, and as `τ → 1` the score of every `x ∈ (0, 1)` becomes positive.
 * `integral_bumScore`, `integral_bumScore_neg_iff`: under the uniform law the expected score is
-  `(1 - a)(1 + log τ)`, negative exactly when `τ < e⁻¹` (for `a < 1`).
+  `(1 - a)(1 + log τ)`; for `a < 1` and `0 < τ` it is negative exactly when `τ < e⁻¹`.
 
 ## References
 
@@ -206,8 +206,7 @@ theorem bumDensity_pos {lam a x : ℝ} (hx : 0 < x) (hlam₀ : 0 ≤ lam) (hlam�
     linarith
 
 /-- **Distribution function of the mixture.** For `0 < a` and every real `x` (the model uses
-`0 ≤ x ≤ 1`), `∫₀ˣ f(t | lam, a) dt = lam x + (1 - lam) x^a` with real powers; at `x = 1` it is
-`1`.
+`0 ≤ x ≤ 1`), `∫₀ˣ f(t | lam, a) dt = lam x + (1 - lam) x^a` with real powers.
 
 Source: Dittrich et al. (2008), *Identifying functional modules in protein–protein interaction
 networks: an integrated exact approach*, Bioinformatics 24, i223–i231, Section 3.1.2 (the
@@ -229,7 +228,8 @@ parameters `lam = 1`, `a = 1/2` give the uniform density and log-likelihood `0`.
 
 Source: Dittrich et al. (2008), *Identifying functional modules in protein–protein interaction
 networks: an integrated exact approach*, Bioinformatics 24, i223–i231, Section 3.1.2 (the
-maximum-likelihood estimates; a fit to purely random P-values gave mixture parameter λ = 1). -/
+maximum-likelihood estimates) and Section 5 (all tests with random P-values as input gave a
+fitted mixture parameter λ = 1). -/
 theorem IsBUMMLE.nonneg_bumLogLik {m : ℕ} {x : Fin m → ℝ} {lam a : ℝ} (h : IsBUMMLE x lam a) :
     0 ≤ bumLogLik lam a x := by
   have h1 := h.2.2 1 ⟨zero_le_one, le_rfl⟩ (1 / 2) ⟨by norm_num, by norm_num⟩
