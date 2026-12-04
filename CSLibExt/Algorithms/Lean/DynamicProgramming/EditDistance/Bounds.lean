@@ -29,8 +29,8 @@ analysis of sequence assembly from corrupted shotgun reads. Windows of a list ar
 * `editDistance_dropLast_le`: deleting the last element of both lists does not increase the
   distance (inequality (3) of the source).
 * `editDistance_take_le`: the same for prefixes of one length of two lists of equal length.
-* `editDistance_extract_le`: two windows of length `m` of one list starting at `i` and `j` are
-  at distance at most `2 |i - j|`.
+* `editDistance_extract_le`: two windows of length at most `m` of one list starting at `i` and `j`
+  are at distance at most `2 |i - j|`.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 4.3 (inequality (3)) and Appendix A (proofs of Lemmas 4.1
@@ -303,8 +303,8 @@ private theorem editDistance_take_drop_take_le (y : List α) (m k : ℕ) :
 
 /-- **Shifted windows are close in edit distance.** For a list `x` over a type whose Boolean
 equality test agrees with equality and natural numbers `i`, `j`, `m`, the windows
-`x.extract i (i + m)` and `x.extract j (j + m)` of length `m` starting at `i` and at `j` are at
-distance at most `2 * Nat.dist i j`: delete the first `|i - j|` elements of one and append the
+`x.extract i (i + m)` and `x.extract j (j + m)` of length at most `m` starting at `i` and at `j` are
+at distance at most `2 * Nat.dist i j`: delete the first `|i - j|` elements of one and append the
 next `|i - j|` elements of `x`.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
