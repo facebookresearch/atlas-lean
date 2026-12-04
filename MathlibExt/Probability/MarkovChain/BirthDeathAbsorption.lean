@@ -516,9 +516,9 @@ theorem condMeanAbsorptionTime_one_last_eq {N : ℕ} (hN : 2 ≤ N) {P : Stochas
 `Matrix.of (prob a b N)` is the chain's transition matrix as an ordinary matrix over the states
 `{0, …, N}`, rather than as a `StochasticMatrix`. For step probabilities that are nonnegative,
 sum to at most `1` and vanish at the endpoints, it is stochastic; when they are also positive at
-the interior states, every state but `0` reaches `N`, and the probability of being at `N` after
-`n` steps converges to `S i / S N`. This repeats `tendsto_matPow_last` without its hypothesis of
-certain absorption, which the maximum principle gives for free here.
+the interior states, every state but `0` reaches `N`, and, for `N ≠ 0`, the probability of
+being at `N` after `n` steps converges to `S i / S N`. This repeats `tendsto_matPow_last`
+without its hypothesis of certain absorption, which the maximum principle gives for free here.
 -/
 
 section OfProb
@@ -563,14 +563,14 @@ theorem of_prob_mem_rowStochastic (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i �
     simp
   · simpa using sum_prob_mul i hi0 hlt (fun _ => 1)
 
--- The endpoint `0` absorbs: its diagonal entry is `1`.
+-- When both step probabilities vanish at `0`, that endpoint absorbs: its diagonal entry is `1`.
 theorem of_prob_zero_zero (ha0 : a 0 = 0) (hb0 : b 0 = 0) :
     Matrix.of (prob a b N) 0 0 = 1 := by
   change prob a b N 0 0 = 1
   rw [prob_zero ha0 hb0]
   simp
 
--- The endpoint `N` absorbs: its diagonal entry is `1`.
+-- When both step probabilities vanish at `N`, that endpoint absorbs: its diagonal entry is `1`.
 theorem of_prob_last_last (haN : a N = 0) (hbN : b N = 0) :
     Matrix.of (prob a b N) (Fin.last N) (Fin.last N) = 1 := by
   change prob a b N (Fin.last N) (Fin.last N) = 1
@@ -578,16 +578,17 @@ theorem of_prob_last_last (haN : a N = 0) (hbN : b N = 0) :
   simp
 
 /-- **Every state but `0` reaches the top state.** Let `a` and `b` be step probabilities that are
-nonnegative and sum to at most `1` at every state `i ≤ N`, and that are positive at the interior
-states. Then from every state `i` with `0 < i` some power of the chain's matrix has a positive
-entry at `N`: `0 < (Matrix.of (prob a b N) ^ n) i N` for some `n`.
+nonnegative and sum to at most `1` at every state `i ≤ N`, with `a` positive at the interior
+states, `0 < a m` for `0 < m < N`. Then from every state `i` with `0 < i` some power of the
+chain's matrix has a positive entry at `N`: `0 < (Matrix.of (prob a b N) ^ n) i N` for some
+`n`.
 
 Source: derived here, from `Matrix.exists_pow_apply_pos_iff_reflTransGen` and the up-steps
 `i → i + 1`, which have positive probability at the interior states; the argument is the one of
 `Domains.Biology.Ecology.BdDbMoran.exists_pow_pos_univ`, which walks to the absorbing state one
 step at a time. -/
 theorem exists_pow_apply_pos_last (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
-    (hpos : ∀ m, 0 < m → m < N → 0 < a m ∧ 0 < b m) (i : Fin (N + 1)) (hi : 0 < (i : ℕ)) :
+    (hpos : ∀ m, 0 < m → m < N → 0 < a m) (i : Fin (N + 1)) (hi : 0 < (i : ℕ)) :
     ∃ n, 0 < (Matrix.of (prob a b N) ^ n) i (Fin.last N) := by
   rw [Matrix.exists_pow_apply_pos_iff_reflTransGen (of_prob_nonneg hle)]
   suffices key : ∀ k, ∀ i : Fin (N + 1), (i : ℕ) + k = N → 0 < (i : ℕ) →
@@ -608,11 +609,13 @@ theorem exists_pow_apply_pos_last (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i �
         simp
       change 0 < prob a b N i _
       rw [hval]
-      exact (hpos i hi0 hiN).1
+      exact hpos i hi0 hiN
     exact .head hstep (ih ⟨(i : ℕ) + 1, by omega⟩ (by simp; omega) (by simp))
 
--- The scale function is harmonic at the interior states: the first-step equations hold there.
-theorem sum_prob_mul_scale (hpos : ∀ m, 0 < m → m < N → 0 < a m ∧ 0 < b m) (i : Fin (N + 1))
+-- With step probabilities positive at the interior states, the normalized scale function is
+-- harmonic at an interior state `0 < i < N`: the first-step equation holds there.
+private theorem sum_prob_mul_scale (hpos : ∀ m, 0 < m → m < N → 0 < a m ∧ 0 < b m)
+    (i : Fin (N + 1))
     (hi0 : 0 < (i : ℕ)) (hiN : (i : ℕ) < N) :
     ∑ j, Matrix.of (prob a b N) i j * (scale a b j / scale a b N) =
       scale a b i / scale a b N := by
@@ -666,7 +669,7 @@ theorem tendsto_pow_apply_last (hN : N ≠ 0)
     (by
       intro x hx
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
-      obtain ⟨n, hn⟩ := exists_pow_apply_pos_last hle hpos x
+      obtain ⟨n, hn⟩ := exists_pow_apply_pos_last hle (fun m hm0 hmN => (hpos m hm0 hmN).1) x
         (Nat.pos_of_ne_zero fun h => hx.1 (Fin.ext h))
       exact ⟨n, Fin.last N, by simp, hn⟩)
     (z := Fin.last N) (by simp) (φ := fun j => scale a b j / scale a b N)
