@@ -139,6 +139,14 @@ example : field p₁ x₁ = Sum.elim (Sum.elim ![-13 / 400] ![1 / 50, 7 / 150])
   revert i
   norm_num [Sum.forall, Fin.forall_fin_two, field, p₁, x₁]
 
+/-- The five rates for `p₁` at `(E, I, L, S, V) = (1/10, 1/20, 1/30, 3/5, 1/6)`, a state whose
+coordinates differ from every parameter value of `p₁`. -/
+example : field p₁ (Sum.elim (Sum.elim ![1 / 10] ![1 / 20, 1 / 30]) ![3 / 5, 1 / 6]) =
+    Sum.elim (Sum.elim ![151 / 7200] ![1 / 50, 7 / 150]) ![-149 / 120, 7109 / 7200] := by
+  funext i
+  revert i
+  norm_num [Sum.forall, Fin.forall_fin_two, field, p₁]
+
 /-- `x₁` is feasible. -/
 example : x₁ ∈ feasible := by
   norm_num [feasible, MathlibExt.Analysis.ODE.solidSimplex, x₁, Sum.forall, Fin.forall_fin_two,
@@ -339,13 +347,14 @@ example : IsFullSolution p₀ sol₀ rsol₀ := by
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, rsol₀]
   ring
 
-/-- With `R = e^{-t}` the pair does not solve the full model: `R' = -R` instead of `-R/2`. -/
+/-- With `R = e^{-t}` the pair does not solve the full model: at `t = 0`, `R' = -1` while
+`δ₁ I + δ₂ L - μ R = 8`. -/
 example : ¬ IsFullSolution p₀ sol₀ (fun t => Real.exp (-1 * t)) := by
   rintro ⟨-, h⟩
   have h1 := (h 0 le_rfl).unique (hasDerivAt_exp_mul (-1) 0)
   norm_num [p₀, sol₀] at h1
 
-/-- A function that solves the model only from time `-1` on is a forward solution. -/
+/-- A function that solves the model only for times after `-1` is a forward solution. -/
 example : IsSolution p₁ (fun t => if t < -1 then x₁ else dfe p₁) := by
   intro t ht
   have e : (if t < -1 then x₁ else dfe p₁) = dfe p₁ := by simp [show ¬ t < -1 by linarith]

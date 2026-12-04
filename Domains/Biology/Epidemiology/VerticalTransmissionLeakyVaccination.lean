@@ -44,7 +44,7 @@ All results hold for admissible parameters (`Params.IsAdmissible`).
   (`feasible`) is positively invariant, and every state of `Ω` has a unique forward solution.
 * `dfe`, `field_dfe`, `eq_dfe_of_field_eq_zero`: the disease-free equilibrium `P₀` of Eq. (3).
 * `ngmF`, `ngmV`, `field_infected`, `hasFDerivAt_newInfections`, `hasFDerivAt_transfers`: the
-  next-generation splitting; `ngm_eq`: `F V⁻¹` has rank one, with `(E, E)` entry `R₀`;
+  next-generation splitting; `ngm_eq`: `F V⁻¹` has rank at most one, with `(E, E)` entry `R₀`;
   `R0_eq_ngm`: `ρ(F V⁻¹) = R_E + R_I + R_L` (Eq. (4)).
 * `RE_lt_one`: `R_E < 1`, so vertical transmission alone cannot sustain the infection;
   `susceptiblePool_strictAntiOn`, `R0_strictAntiOn`: for `κ < 1`, the pool `S₀ + κ V₀` and
@@ -697,9 +697,9 @@ theorem ngmV_inv {p : Params} (hp : p.IsAdmissible) : (ngmV p)⁻¹ = ngmVInv p 
     ring
   · field_simp
 
-/-- **The next-generation matrix has rank one.** For admissible parameters
-`F V⁻¹ = [[R₀, β s / (δ₁ + μ), β s / (δ₂ + μ)], [0, 0, 0], [0, 0, 0]]` with `s = S₀ + κ V₀`: its
-only nonzero row is the `E`-row, and its `(E, E)` entry is `R₀`.
+/-- **The next-generation matrix has rank at most one.** For admissible parameters
+`F V⁻¹ = [[R₀, β s / (δ₁ + μ), β s / (δ₂ + μ)], [0, 0, 0], [0, 0, 0]]` with `s = S₀ + κ V₀`: every
+row other than the `E`-row vanishes, and its `(E, E)` entry is `R₀`.
 
 Source: Y. Li, X. Liu and L. Wang, *Modelling the transmission dynamics and control of mumps in
 mainland China*, Int. J. Environ. Res. Public Health 15 (2018), 33, Section 2, Eq. (4). -/

@@ -22,7 +22,7 @@ import Mathlib.Analysis.ODE.ExistUnique
 A polyhedron `{x | ∀ k, ℓ k x ≤ c k}`, cut out by finitely many continuous linear
 inequalities, is forward invariant for `x' = f(x)` when `f` is locally Lipschitz and points
 into it on every active face: `ℓ k (f x) ≤ 0` whenever `x` lies in the polyhedron and
-`ℓ k x = c k`. Nothing is assumed away from the polyhedron. For a bounded polyhedron in
+`ℓ k x = c k`; this face condition is needed only on the polyhedron. For a bounded polyhedron in
 `ι → ℝ`, every initial point then has a solution for all forward times, and it stays in the
 polyhedron; forward solutions starting at the same point of the polyhedron coincide. The main
 example is the solid simplex `{x | 0 ≤ x, ∑ i, x i ≤ 1}`, the state space of many
