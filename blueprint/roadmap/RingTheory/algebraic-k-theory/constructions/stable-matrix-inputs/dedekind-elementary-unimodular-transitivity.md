@@ -1,0 +1,20 @@
+# Elementary transitivity on Dedekind unimodular vectors
+
+For a Dedekind domain $A$ and $n\ge3$, every unimodular column $v\in A^n$ is carried to the last standard basis vector by some element of $E_n(A)$.
+
+## Proof sketch
+
+Shorten the row and use a linear combination of the shortened coordinates to remove the last coordinate by elementary operations. Repeat until two coordinates remain. If these are a,b with ax+by=1, use a spare zero coordinate to form 1 from x times the first coordinate and y times the second; use that unit coordinate to remove a and b. The spare coordinate can be chosen last.
+
+## Depends on
+
+- [Finite elementary matrix subgroup](../../../../GroupTheory/linear-groups/general-linear-groups/matrix-group-foundations/finite-elementary-matrix-subgroup.md)
+- [Relative unimodular pairs](../../mennicke-symbols/relative-unimodular-pairs.md)
+
+## Proof depends on
+
+- [Unimodular row shortening over a Dedekind domain](dedekind-unimodular-row-shortening.md)
+
+## Sources
+
+- H. Bass, J. Milnor and J.-P. Serre, Solution of the congruence subgroup problem for SL_n (n≥3) and Sp_2n (n≥2), Publications Mathématiques de l’IHÉS 33 (1967), 59–137 — [checked source](https://www.numdam.org/item/PMIHES_1967__33__59_0.pdf), Theorem 7.5(a), unit-ideal case, printed p.106; explicit shortening and spare-coordinate route.

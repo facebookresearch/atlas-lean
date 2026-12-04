@@ -13,3 +13,7 @@ Finite matrix groups, elementary transvections and the determinant supply concre
 - [Inverse of an elementary transvection](elementary-transvection-inverse.md)
 - [Addition of elementary transvection parameters](elementary-transvection-addition.md)
 - [Three-index elementary commutator formula](elementary-three-index-commutator.md)
+
+- [Finite elementary matrix subgroup](finite-elementary-matrix-subgroup.md)
+
+- [Congruence special-linear group](congruence-special-linear-group.md)

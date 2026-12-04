@@ -13,3 +13,9 @@ Relative elementary operations on unimodular pairs lead to group-valued symbols 
 - [Elementary pair moves preserve relative unimodularity](elementary-pair-moves-preserve-unimodularity.md)
 
 - [A unit residue makes a unimodular pair elementary trivial](unit-residue-pair-is-elementarily-trivial.md)
+
+- [Completion of a relative unimodular pair](relative-unimodular-pair-completion.md)
+
+- [Equal first rows differ by a lower transvection](first-row-fiber-is-lower-transvection.md)
+
+- [An elementary-trivial rank-three homomorphism gives a Mennicke symbol](rank-three-homomorphism-gives-mennicke-symbol.md)
