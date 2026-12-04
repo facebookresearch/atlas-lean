@@ -14,3 +14,8 @@ Best match graphs record, for every gene, its evolutionarily closest relatives i
 - [Orientation of Fitch graphs](orientation-of-fitch-graphs/README.md)
 - [Quasi-best match graphs](quasi-best-match-graphs/README.md)
 - [Least resolved trees of best match graphs](least-resolved-trees-of-best-match-graphs/README.md)
+- [Hierarchical orthologous groups](hierarchical-orthologous-groups/README.md)
+- [Isorthology-respecting gene family histories](isorthology-respecting-gene-family-histories/README.md)
+- [Orthology-paralogy constraint graphs](orthology-paralogy-constraint-graphs/README.md)
+- [Orthology relation graph correction](orthology-relation-graph-correction/README.md)
+- [Species-consistent orthology relations](species-consistent-orthology-relations/README.md)

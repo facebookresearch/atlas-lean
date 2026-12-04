@@ -20,3 +20,6 @@ Tree reconstruction from pairwise distances and its statistical behaviour: neigh
 - [Min-cut partitioning of phylogenetic trees](min-cut-partitioning-of-phylogenetic-trees/README.md)
 - [Distance estimation from sequence lengths under TKF91](distance-estimation-from-sequence-lengths-under-tkf91/README.md)
 - [Sticky intrinsic means in tree space](sticky-intrinsic-means-in-tree-space/README.md)
+- [Alignment-free distance from k-mismatch common substrings](alignment-free-distance-from-k-mismatch-common-substrings/README.md)
+- [Sparse-distance phylogenies from typing data](sparse-distance-phylogenies-from-typing-data/README.md)
+- [Tree distances, consensus and supertrees](tree-distances-consensus-and-supertrees/README.md)

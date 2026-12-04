@@ -12,6 +12,7 @@ Under the Jukes-Cantor, Kimura 2-parameter or Kimura 3-parameter constraints, wh
 
 - [Jukes-Cantor stochastic matrix](../../../substitution-models/jukes-cantor-model/jc-stochastic-matrix.md)
 - [Kimura two-parameter transition matrix](../../../substitution-models/kimura-two-parameter-model/kimura-prob.md)
+- [Tree-child networks](../../../phylogenetic-networks/classes-of-phylogenetic-networks/tree-child-networks.md)
 
 ## Expansion
 

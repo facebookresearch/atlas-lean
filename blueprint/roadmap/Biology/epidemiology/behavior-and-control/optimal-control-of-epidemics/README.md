@@ -15,3 +15,4 @@ Optimal control of epidemic models: the timing, strength and duration of lockdow
 - [Optimal control of epidemic models](optimal-control-of-epidemic-models/README.md)
 - [Optimal finite-time intervention in the SIR model](optimal-finite-time-intervention-in-the-sir-model/README.md)
 - [Optimal timing of a finite-duration lockdown](optimal-timing-of-finite-duration-lockdown/README.md)
+- [Real-options timing of epidemic lockdown](real-options-timing-of-epidemic-lockdown/README.md)

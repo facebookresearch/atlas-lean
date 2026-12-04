@@ -38,7 +38,7 @@ only on the dimension `n` of `E`, for full-scale lattices containing unit vector
 ## References
 
 * J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, Graduate Texts in Mathematics 149,
-  Springer, Chapter 7, §7.4 (full-scale lattices).
+  3rd ed., Springer, 2019, Chapter 7, §7.5 (full-scale lattices).
 * Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
   publicly available.
 -/

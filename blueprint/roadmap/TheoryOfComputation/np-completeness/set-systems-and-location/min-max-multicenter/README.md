@@ -17,3 +17,5 @@
 - [MIN-MAX MULTICENTER is NP-complete](min-max-multicenter-np-complete.md)
 - [Feasibility for vertex MIN-MAX MULTICENTER](vertex-min-max-multicenter-feasible.md)
 - [Vertex MIN-MAX MULTICENTER as a decision problem](vertex-min-max-multicenter-dec.md)
+- [EUCLIDEAN p-CENTER](euclidean-p-center/README.md)
+- [METRIC K-CENTER](metric-k-center/README.md)
