@@ -1,7 +1,9 @@
 # The two-sided smooth finite-rank star ideal
 
 Let $X:H_\infty\to H_\infty$ have a formal adjoint $X^*$ on $H_\infty$, meaning $\langle X\xi,\eta\rangle=\langle\xi,X^*\eta\rangle$ there. For $u,v\in H_\infty$,
+
 $$X\theta_{u,v}=\theta_{Xu,v}, \theta_{u,v}X=\theta_{u,X^*v}, \theta_{u,v}^*=\theta_{v,u}.$$
+
 The right-hand operators give bounded extensions whenever the left side is initially defined only on $H_\infty$. Thus $\mathcal F_\infty$ is a two-sided star ideal relative to an involutive differential calculus preserving this domain. Its operators map every nonnegative Sobolev level boundedly into every other nonnegative level.
 
 ## Proof sketch

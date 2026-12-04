@@ -1,7 +1,9 @@
 # Faithfulness of the forced two-copy lift
 
 On a nonzero Hilbert space with the represented coefficient algebra faithful, $\rho^+$ is a faithful unital complex star representation. In even data it commutes with $\Gamma_K$. Its bounded-operator norm is
+
 $$\|\rho^+(\lambda,a)\|=\max(\|a+\lambda I\|,|\lambda|).$$
+
 This uses the forced unitization even when $A$ is already unital.
 
 ## Proof sketch

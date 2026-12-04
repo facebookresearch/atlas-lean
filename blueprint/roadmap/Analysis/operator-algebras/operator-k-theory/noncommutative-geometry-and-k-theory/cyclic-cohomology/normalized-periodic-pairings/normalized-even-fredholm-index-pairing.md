@@ -1,7 +1,9 @@
 # The normalized even Fredholm pairing is the compression index
 
 Let $(A,H,\Gamma,F,\pi)$ be a normalized even Fredholm module on a separable complex Hilbert space, with a unital grading-preserving representation of the unital complex algebra A. Assume $p\ge1$ and $[F,\pi(a)]\in S_p(H)$ for every a∈A. For even $n=2m\ge2$ with n>p and an idempotent $e\in M_r(A)$, the normalized periodic pairing with $\chi_n(F)$ equals
+
 $$\operatorname{Index}\bigl(\pi_-(e)F_+\pi_+(e):\pi_+(e)H_+^r\to\pi_-(e)H_-^r\bigr).$$
+
 The index convention is dimension of kernel minus dimension of cokernel.
 
 ## Proof sketch

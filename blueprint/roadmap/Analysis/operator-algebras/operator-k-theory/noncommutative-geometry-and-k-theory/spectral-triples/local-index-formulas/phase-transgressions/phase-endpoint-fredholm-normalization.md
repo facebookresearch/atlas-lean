@@ -1,7 +1,9 @@
 # The phase endpoint has the normalized Fredholm coefficient
 
 For F=D_1 and every coefficient tuple,
+
 $$C_n^1(a_0,\ldots,a_n)=\frac{\Gamma_E(n/2+1)}{2n!}\operatorname{Tr}(\Gamma F[F,a_0]\cdots[F,a_n])=\chi_n(F)(a_0,\ldots,a_n).$$
+
 The normalized Fredholm character is restricted from its external-unitization model to the represented algebra. The exponent condition n>d+1 supplies trace class for the product.
 
 ## Proof sketch

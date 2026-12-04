@@ -1,7 +1,9 @@
 # The evaluated Dirac functional is a cyclic cocycle
 
 For the even natural number $n\ge2$ with $n>d$ used to define $C_n$, the functional is a normalized cyclic cocycle: it vanishes when any noninitial argument is the unit, satisfies
+
 $$C_n(a_n,a_0,\ldots,a_{n-1})=C_n(a_0,\ldots,a_n),$$
+
 and has $bC_n=0$. Thus its insertion in the degree-$n$ slot is a proper even periodic cocycle.
 
 ## Proof sketch

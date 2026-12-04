@@ -1,7 +1,9 @@
 # The integrated even phase transgression
 
 Define the scalar algebraic cochain
+
 $$Q_{n-1}^{\mathrm{phase}}(a_0,\ldots,a_{n-1})=\int_0^1W_{n-1}^t(a_0,\ldots,a_{n-1})dt.$$
+
 This is a pointwise integral of continuous complex-valued functions, not a completion assumption on the space of all algebraic cochains. It is cyclic and normalized.
 
 ## Construction

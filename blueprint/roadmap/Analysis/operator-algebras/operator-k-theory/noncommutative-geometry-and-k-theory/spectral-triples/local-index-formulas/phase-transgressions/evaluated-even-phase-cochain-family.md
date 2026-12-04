@@ -1,7 +1,9 @@
 # The evaluated even cochain along the phase path
 
 Assume even residue data with separable H and choose even n≥2 with n>d+1. Put d_ta=[D_t,a]. Define
+
 $$C_n^t(a_0,\ldots,a_n)=\frac12\sum_{j=0}^n(-1)^{j+1}\mathscr B_t^{z_n}(d_ta_0,\ldots,d_ta_j,D_t,d_ta_{j+1},\ldots,d_ta_n).$$
+
 These are algebraic scalar cochains in the specified dual coefficient model. Each uses the local phase bracket, rather than assuming D_t belongs to the original selected meromorphic calculus. At t=0 it is the existing evaluated cochain C_n(D).
 
 ## Construction

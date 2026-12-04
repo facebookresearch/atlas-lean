@@ -1,7 +1,9 @@
 # Differentiation of phase resolvents on fixed levels
 
 For the phase datum put $\beta=1-t$, $\Delta_t=\Delta^\beta$ and $R_t(\lambda)=(\lambda-\Delta_t)^{-1}$ on a fixed contour left of all spectra. For each real $s$, $\varepsilon>0$ and fixed contour point $\lambda$, this is a continuously differentiable family in bounded operators $H^{s+\varepsilon}\to H^s$, including one-sided endpoints, with
+
 $$\partial_tR_t(\lambda)=R_t(\lambda)\dot\Delta_tR_t(\lambda), \dot\Delta_t=-\Delta_t\log\Delta.$$
+
 The unbounded product is the bounded spectral extension on these fixed levels.
 
 ## Proof sketch

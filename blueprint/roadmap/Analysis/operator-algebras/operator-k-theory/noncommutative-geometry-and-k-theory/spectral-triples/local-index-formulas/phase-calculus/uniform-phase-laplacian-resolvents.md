@@ -1,7 +1,9 @@
 # Uniform weighted resolvents of the phase Laplacians
 
 For the phase datum, assume $\Delta\ge mI$ with $m>0$, let $0\le\beta\le1$, and choose a fixed vertical contour $\operatorname{Re}\lambda=c$ with $0<c<\min(m,1)$. For $0\le\gamma\le1$ and $|\lambda|\ge1$,
+
 $$\|\Delta^{\gamma\beta}(\lambda-\Delta^\beta)^{-1}\|_{H^s\to H^s}\le C|\lambda|^{-1+\gamma}$$
+
 for every real $s$, with one $C$ independent of $s,\beta,\gamma,\lambda$. The weighted composition is its bounded spectral extension. At $\beta=0$ the Laplacian is $I$ and the same estimate holds.
 
 ## Proof sketch

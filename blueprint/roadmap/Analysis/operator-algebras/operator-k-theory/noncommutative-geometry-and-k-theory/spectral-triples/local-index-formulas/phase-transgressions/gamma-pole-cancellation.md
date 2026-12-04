@@ -1,7 +1,9 @@
 # Cancellation of a simple Euler-gamma pole
 
 Let $m\in\mathbb N$, $z_0=-m$, and let I be holomorphic near z_0 with I(z_0)=0. The punctured product $\Gamma_E(z)I(z)$ has a holomorphic continuation through z_0, with value
+
 $$\frac{(-1)^m}{m!}I'(z_0).$$
+
 This value is a continuation value; it is not substitution into a regularized value of Gamma at its pole.
 
 ## Proof sketch

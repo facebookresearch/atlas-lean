@@ -1,7 +1,9 @@
 # The finite-rank bounded-transform path
 
 With $f(x)=x(1+x^2)^{-1/2}$ and $0\le t\le1$,
+
 $$f(D_t)=f(D_0)+\frac{t}{\sqrt{1+t^2}}V_K.$$
+
 Consequently the bounded transforms form a norm-continuous path and differ from the initial one by finite-rank operators. In even data they are odd for $\Gamma_K$.
 
 ## Proof sketch

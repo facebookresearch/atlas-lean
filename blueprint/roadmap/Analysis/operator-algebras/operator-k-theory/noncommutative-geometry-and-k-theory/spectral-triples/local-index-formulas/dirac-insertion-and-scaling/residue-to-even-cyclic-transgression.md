@@ -1,9 +1,13 @@
 # A finite transgression to one even cyclic degree
 
 Let $\Phi_p=\operatorname{Res}_{s=0}\Psi_p$ be the finite even residue cocycle, and choose even $n\ge2$ with $n>d$. Define a finite odd tuple by
+
 $$Q_p=\operatorname{Res}_{s=0}\frac{\Theta_p(s)}{2s}\text{for odd }1\le p<n,$$
+
 and set every other component to zero. If $\iota_n C_n$ denotes the tuple with $C_n$ only in degree $n$, then
+
 $$(b+B)Q=\Phi-\iota_n C_n.$$
+
 Consequently the two proper even cocycles have the same class in the specified finite normalized periodic model.
 
 ## Proof sketch
