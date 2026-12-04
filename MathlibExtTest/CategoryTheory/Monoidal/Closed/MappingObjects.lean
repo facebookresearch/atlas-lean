@@ -12,6 +12,7 @@ public import MathlibExt.CategoryTheory.Monoidal.Closed.GlobalElements
 public import MathlibExt.CategoryTheory.Monoidal.Closed.InternalHomInterchange
 public import MathlibExt.CategoryTheory.Monoidal.Closed.LimitComparison
 public import MathlibExt.CategoryTheory.Monoidal.Closed.Endomorphisms
+public import MathlibExt.CategoryTheory.Monoidal.Closed.GroupObjects
 public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mon
 public import Mathlib.CategoryTheory.Limits.Types.Limits
@@ -64,7 +65,52 @@ example {P : C} [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C) (X : C) :
     (pointedIhomIso e).hom.app X ≫ (pointedIhomIso e).inv.app X = 𝟙 _ := by
   simp
 
+example (A B : C) [Closed A] [Closed B] [Closed (A ⊗ B)] {X Y : C} (f : X ⟶ Y) :
+    (ihom (A ⊗ B)).map f ≫ ihomCurry A B Y =
+      ihomCurry A B X ≫ (ihom B).map ((ihom A).map f) := ihomCurry_naturality A B f
+
+example {A B X : C} [Closed A] [Closed B] (a : A ⟶ B) (f : B ⟶ X) :
+    curry' (a ≫ f) = curry' f ≫ (pre a).app X := curry'_pre a f
+
+example {P : C} [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C) (X : C) :
+    uncurry ((pointedIhomIso e).inv.app X) = e.hom ▷ X ≫ (λ_ X).hom :=
+  pointedIhomIso_inv_uncurry e X
+
 end General
+
+section CartesianCoordinates
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+
+noncomputable local instance (A : C) [Closed A] : (ihom A).Monoidal := ihomMonoidal A
+
+example {P : C} [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C) (X : C) :
+    (pointedIhomIso e).inv.app X = curry (CartesianMonoidalCategory.snd P X) :=
+  pointedIhomIso_inv_eq_curry_snd e X
+
+example {A W X Y : C} [Closed A] (f : W ⟶ (ihom A).obj X) (g : W ⟶ (ihom A).obj Y) :
+    uncurry (CartesianMonoidalCategory.lift f g ≫ Functor.LaxMonoidal.μ (ihom A) X Y) =
+      CartesianMonoidalCategory.lift (uncurry f) (uncurry g) := uncurry_lift_ihom_μ f g
+
+example {A X Y Z : C} [Closed X] [Closed Y]
+    (f : A ⟶ (ihom X).obj Y) (g : A ⟶ (ihom Y).obj Z) :
+    uncurry (CartesianMonoidalCategory.lift f g ≫ comp X Y Z) =
+      CartesianMonoidalCategory.lift (uncurry f) (CartesianMonoidalCategory.snd X A) ≫
+        uncurry g := uncurry_lift_comp f g
+
+example (A : C) [Closed A] (G : Grp C) (f g : A ⟶ G.X) :
+    curryHomMulEquiv A G (f * g) = curryHomMulEquiv A G f * curryHomMulEquiv A G g :=
+  curry'_mul A G f g
+
+example (A : C) [Closed A] (G : Grp C) :
+    ((ihomGrp A).obj G).X = (ihom A).obj G.X := rfl
+
+example (A : C) [Closed A] (G : Grp C) : curryHomMulEquiv A G 1 = 1 := curry'_one A G
+
+example (A : C) [Closed A] (G : Grp C) (f : A ⟶ G.X) :
+    curryHomMulEquiv A G f⁻¹ = (curryHomMulEquiv A G f)⁻¹ := curry'_inv A G f
+
+end CartesianCoordinates
 
 section Braided
 
@@ -89,6 +135,37 @@ example (A D X : C) [Closed A] [Closed D] {P : C} (z : P ⟶ D)
     (b : P ⟶ (ihom A).obj X) (γ : {γ : D ⟶ (ihom A).obj X // z ≫ γ = b}) :
     (basedInterchangeEquiv A D X z b).symm (basedInterchangeEquiv A D X z b γ) = γ :=
   Equiv.symm_apply_apply _ _
+
+example (A : C) [Closed A] {B B' : C} [Closed B] [Closed B'] (f : B ⟶ B') (X : C) :
+    (pre f).app ((ihom A).obj X) ≫ (ihomInterchange A B).hom.app X =
+      (ihomInterchange A B').hom.app X ≫ (ihom A).map ((pre f).app X) :=
+  ihomInterchange_hom_pre A f X
+
+example (A : C) {B B' : C} (f : B ⟶ B') (P : C) :
+    f ▷ (A ⊗ P) ≫ (tensorInterchange A B').hom.app P =
+      (tensorInterchange A B).hom.app P ≫ A ◁ (f ▷ P) :=
+  tensorInterchange_natural_right A f P
+
+example (A B : C) [Closed A] [Closed B] {X : C}
+    (p : 𝟙_ C ⟶ (ihom B).obj ((ihom A).obj X)) :
+    uncurry (uncurry' (p ≫ (ihomInterchange A B).hom.app X)) =
+      (β_ A B).inv ≫ uncurry (uncurry' p) := uncurry_uncurry'_ihomInterchange A B p
+
+example (A B : C) [Closed A] [Closed B] {X : C}
+    (p : 𝟙_ C ⟶ (ihom B).obj ((ihom A).obj X)) :
+    uncurry' (p ≫ (ihomInterchange A B).hom.app X) =
+      curry ((β_ A B).inv ≫ uncurry (uncurry' p)) := uncurry'_ihomInterchange A B p
+
+example {A P X : C} [Closed A] [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C)
+    (f : A ⟶ X) :
+    uncurry (f ≫ (pointedIhomIso e).inv.app X) =
+      (β_ A P).inv ≫ uncurry (pointedHomEquiv A X e f) := pointedBase_uncurry e f
+
+example (A D X : C) [Closed A] [Closed D] {P : C} [Closed P] [Closed (𝟙_ C)]
+    (z : P ⟶ D) (e : P ≅ 𝟙_ C) (f : A ⟶ X)
+    (γ : {γ : D ⟶ (ihom A).obj X // z ≫ γ = pointedHomEquiv A X e f}) :
+    (basedPointedInterchangeEquiv A D X z e f).symm
+      (basedPointedInterchangeEquiv A D X z e f γ) = γ := Equiv.symm_apply_apply _ _
 
 end Braided
 
@@ -174,6 +251,71 @@ example (p : 𝟙_ (Type) ⟶ (ihom (Bool : Type)).obj ((ihom (Fin 3 : Type)).ob
         (b, (a, PUnit.unit)) =
       uncurry (uncurry p) (a, (b, PUnit.unit)) := by
   rw [ihomInterchange_hom_uncurry]
+  rfl
+
+/-- A genuinely nonconstant family to test interchange in both directions. -/
+private def nested : PUnit ⟶ (ihom (Bool : Type)).obj ((ihom (Fin 3 : Type)).obj ℕ) :=
+  ↾fun _ ↦ ↾fun b ↦ ↾fun a ↦ if b then 100 + a.val else a.val
+
+example : uncurry (uncurry (nested ≫ (ihomInterchange (Fin 3 : Type) (Bool : Type)).hom.app ℕ))
+    (true, ((2 : Fin 3), PUnit.unit)) = 102 := by
+  rw [ihomInterchange_hom_uncurry]
+  rfl
+
+/-- Input to the inverse is supplied independently rather than by applying
+an abstract isomorphism round-trip identity. -/
+private def reverseNested : PUnit ⟶ (ihom (Fin 3 : Type)).obj ((ihom (Bool : Type)).obj ℕ) :=
+  ↾fun _ ↦ ↾fun a ↦ ↾fun b ↦ if b then 200 + a.val else a.val
+
+example : uncurry (uncurry
+    (reverseNested ≫ (ihomInterchange (Fin 3 : Type) (Bool : Type)).inv.app ℕ))
+    ((1 : Fin 3), (true, PUnit.unit)) = 201 := by
+  rw [ihomInterchange_inv_uncurry]
+  rfl
+
+/-- A based family with a nontrivial value away from its distinguished false point. -/
+private def basedFamily :
+    {γ : Bool ⟶ (ihom (Fin 3 : Type)).obj ℕ //
+      (↾fun _ : PUnit ↦ false) ≫ γ = ↾fun _ ↦ ↾fun a : Fin 3 ↦ a.val} :=
+  ⟨↾fun b ↦ ↾fun a : Fin 3 ↦ if b then 10 + a.val else a.val, rfl⟩
+
+example : uncurry ((basedInterchangeEquiv (Fin 3 : Type) (Bool : Type) ℕ
+    (↾fun _ : PUnit ↦ false) (↾fun _ ↦ ↾fun a : Fin 3 ↦ a.val) basedFamily).val)
+    (true, (2 : Fin 3)) = 12 := rfl
+
+private def basedVector :
+    {V : Fin 3 ⟶ (ihom (Bool : Type)).obj ℕ //
+      (↾fun _ : PUnit ↦ false) ▷ (Fin 3 : Type) ≫ uncurry V =
+        (β_ (Fin 3 : Type) (PUnit : Type)).inv ≫
+          uncurry (↾fun _ : PUnit ↦ ↾fun a : Fin 3 ↦ a.val)} :=
+  ⟨↾fun a : Fin 3 ↦ ↾fun b ↦ if b then 30 + a.val else a.val, rfl⟩
+
+example : uncurry ((basedInterchangeEquiv (Fin 3 : Type) (Bool : Type) ℕ
+    (↾fun _ : PUnit ↦ false) (↾fun _ ↦ ↾fun a : Fin 3 ↦ a.val)).symm basedVector).val
+    ((1 : Fin 3), true) = 31 := rfl
+
+example : uncurry ((basedPointedInterchangeEquiv (Fin 3 : Type) (Bool : Type) ℕ
+    (↾fun _ : PUnit ↦ false) (Iso.refl (PUnit : Type)) (↾fun a : Fin 3 ↦ a.val))
+    ⟨basedFamily.val, rfl⟩).val (true, (2 : Fin 3)) = 12 := rfl
+
+example : uncurry ((basedPointedInterchangeEquiv (Fin 3 : Type) (Bool : Type) ℕ
+    (↾fun _ : PUnit ↦ false) (Iso.refl (PUnit : Type)) (↾fun a : Fin 3 ↦ a.val)).symm
+    ⟨basedVector.val, by ext a; rfl⟩).val ((2 : Fin 3), true) = 32 := rfl
+
+private def addFamily : Bool ⟶ (ihom (ℕ : Type)).obj ℕ :=
+  ↾fun b ↦ ↾fun n ↦ n + (if b then 1 else 3)
+
+private def multiplyFamily : Bool ⟶ (ihom (ℕ : Type)).obj ℕ :=
+  ↾fun b ↦ ↾fun n ↦ n * (if b then 2 else 4)
+
+example : uncurry (CartesianMonoidalCategory.lift addFamily multiplyFamily ≫
+    comp (ℕ : Type) ℕ ℕ) (5, true) = 12 := by
+  rw [uncurry_lift_comp]
+  rfl
+
+example : uncurry (CartesianMonoidalCategory.lift multiplyFamily addFamily ≫
+    comp (ℕ : Type) ℕ ℕ) (5, true) = 11 := by
+  rw [uncurry_lift_comp]
   rfl
 
 end Types

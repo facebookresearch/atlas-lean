@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.AdjunctionHomMul
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
-public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+public import MathlibExt.CategoryTheory.Monoidal.Closed.InternalHomCoordinates
 
 /-!
 # Groups of generalized elements of internal Homs
@@ -32,13 +32,6 @@ open scoped MonObj CategoryTheory.Obj
 universe v u
 
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
-
-/-- For a closed `A` in a Cartesian monoidal category, the canonical monoidal
-structure of its right adjoint `ihom A`. Its product and unit comparisons
-are the inverses of the chosen finite-product comparison maps. -/
-@[implicit_reducible]
-def ihomMonoidal (A : C) [Closed A] : (ihom A).Monoidal :=
-  Functor.Monoidal.ofChosenFiniteProducts _
 
 local instance (A : C) [Closed A] : (ihom A).Monoidal := ihomMonoidal A
 
