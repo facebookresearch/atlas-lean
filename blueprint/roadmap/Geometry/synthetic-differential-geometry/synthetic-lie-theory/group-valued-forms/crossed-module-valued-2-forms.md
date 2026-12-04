@@ -1,42 +1,31 @@
 # Crossed modules and non-abelian 2-forms
 
-Let $\mathcal E$ be a topos with a commutative $\mathbb Q$-algebra object $R$
-satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$. Fix an openness
-notion with formally étale open inclusions, as in Kock's definition of manifolds.
-All identities are uniform in generalized elements and parameters.
+Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
+notion with formally étale open inclusions used for Kock manifolds. Identities
+are uniform in generalized elements and parameters.
 
-Let $M$ be a manifold. Fix an internal crossed module $\partial:H\to G$ with
-right action satisfying
-$$
-\partial(h\triangleleft g)=g^{-1}\partial(h)g,\qquad
-k\triangleleft\partial(h)=h^{-1}kh.
-$$
-A **crossed-module-valued 2-form** is a pair $(B,\omega)$ consisting of a
-normalized $H$-valued simplicial 2-form and a $G$-valued 1-form with
+Fix an internal crossed module $\partial:H\to G$. A crossed-module-valued
+2-form is a pair $(B,\omega)$, where $B$ is a normalized $H$-valued simplicial
+2-form and $\omega$ a $G$-valued 1-form satisfying
 $$
 \partial B(x,y,z)=\omega(x,y)\omega(y,z)\omega(z,x).
 $$
-It is closed if on every infinitesimal tetrahedron
-$$
-(B(y,z,u)\triangleleft\omega(y,x))B(x,y,u)B(x,u,z)B(x,z,y)=1.
-$$
-For an $H$-valued 1-form $\theta$, put $\omega=\partial\theta$ and
-$B(x,y,z)=\theta(x,y)\theta(y,z)\theta(z,x)$. The pair $(B,\omega)$ is a
-closed 2-form: the Peiffer identity converts the first factor into
-conjugation and the resulting inverse pairs cancel.
-The crossed module is background internal algebra; the construction here is
-its form theory on infinitesimal simplices.
+The crossed module includes the group homomorphism and action by automorphisms;
+its equivariance and Peiffer identities are supplied by its generic provider.
+Closedness and the coboundary result are separate pages.
 
 ## Depends on
 
+- [Internal crossed modules](../../../../CategoryTheory/monoidal-categories/group-objects/internal-crossed-module.md)
 - [Differential forms with values in a group](group-valued-form.md)
+- [Multiplicative coboundary of group-valued forms](multiplicative-coboundary.md)
 
 ## Proof depends on
 
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics
-  180, Cambridge University Press, 2010, §3.9, (3.9.1)–(3.9.3) and Proposition 3.9.1.
-  [Author's final beta](https://users-math.au.dk/kock/SGM-final.pdf).
-  Numbering checked in the August 2009 beta; printed numbering remains to verify.
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, §3.9, the 2-form definition and (3.9.1). [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
