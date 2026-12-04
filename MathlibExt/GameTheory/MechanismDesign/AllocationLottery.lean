@@ -48,7 +48,7 @@ def allocationBundle {G I : Type*} [Fintype G] [DecidableEq I]
     {A : G → Option I} {i : I} {g : G} : g ∈ allocationBundle A i ↔ A g = some i := by
   simp [allocationBundle, bundle]
 
-/-- Capacity one holds for every deterministic outcome, hence at every draw of a lottery. -/
+/-- In a deterministic allocation, the bundles of two distinct bidders are disjoint. -/
 theorem disjoint_allocationBundle {G I : Type*} [Fintype G] [DecidableEq I] {i j : I} (hij : i ≠ j)
     (A : G → Option I) : Disjoint (allocationBundle A i) (allocationBundle A j) := by
   rw [Finset.disjoint_left]
@@ -56,8 +56,7 @@ theorem disjoint_allocationBundle {G I : Type*} [Fintype G] [DecidableEq I] {i j
   exact hij (Option.some.inj ((mem_allocationBundle.mp hi).symm.trans
     (mem_allocationBundle.mp hj)))
 
-/-- A bidder's normalized, monotone valuation on bundles. Nonnegativity follows from
-monotonicity and the value of the empty bundle. -/
+/-- A bidder's normalized, monotone valuation on bundles. -/
 structure BundleValuation (G : Type*) where
   /-- Value of a bundle, independent of other bidders' allocations. -/
   value : Finset G → ℝ
@@ -95,7 +94,8 @@ def expectedValue {G I : Type*} [Fintype G] [DecidableEq I] (L : AllocationLotte
     (i : I) (v : BundleValuation G) : ℝ :=
   L.iConvexComb (fun A => v.value (allocationBundle A i))
 
-/-- On finite item and bidder types the expectation is a finite sum over all outcomes. -/
+/-- With finitely many goods and bidders, bidder `i`'s expected value is
+`∑ A, L.weights A * v.value (allocationBundle A i)` over all allocations `A`. -/
 theorem expectedValue_eq_sum {G I : Type*} [Fintype G] [DecidableEq G] [Fintype I] [DecidableEq I]
     (L : AllocationLottery G I) (i : I) (v : BundleValuation G) :
     L.expectedValue i v = ∑ A : G → Option I, L.weights A * v.value (allocationBundle A i) := by
@@ -108,13 +108,14 @@ theorem expectedValue_eq_sum {G I : Type*} [Fintype G] [DecidableEq G] [Fintype 
     expectedValue (.single A) i v = v.value (allocationBundle A i) := by
   simp [expectedValue]
 
-/-- Sum the weights of precisely the outcomes that give `g` to `i`. -/
+/-- The marginal of good `g` for bidder `i` is the total weight of the outcomes in the support
+that give `g` to `i`. -/
 theorem marginal_eq_sum {G I : Type*} [DecidableEq I] (L : AllocationLottery G I) (i : I) (g : G) :
     L.marginal i g = ∑ A ∈ L.weights.support, if A g = some i then L.weights A else 0 := by
   simp [marginal, Finsupp.mapDomain_apply, Finsupp.sum, Finsupp.single_apply]
 
-/-- The expected value of an additive valuation depends only on the individual item marginals.
-The proof swaps the sum over joint outcomes with the sum over goods. -/
+/-- For the additive valuation with nonnegative item values `v`, bidder `i`'s expected value
+is `∑ g, L.marginal i g * v g`. -/
 theorem expectedValue_ofAdditive {G I : Type*} [Fintype G] [DecidableEq I]
     (L : AllocationLottery G I) (i : I) (v : G → ℝ) (hv : ∀ g, 0 ≤ v g) :
     L.expectedValue i (BundleValuation.ofAdditive v hv) = ∑ g, L.marginal i g * v g := by
@@ -148,7 +149,7 @@ theorem marginal_nonneg {G I : Type*} (L : AllocationLottery G I) (i : I) (g : G
     0 ≤ L.marginal i g :=
   StdSimplex.weights_nonneg _
 
-/-- The sum of bidder marginals for an item is at most one: the missing mass is unassigned. -/
+/-- For each good, the bidders' marginals sum to at most one. -/
 theorem sum_marginal_le_one {G I : Type*} [Fintype I] (L : AllocationLottery G I) (g : G) :
     ∑ i, L.marginal i g ≤ 1 := by
   let p := L.map (fun A => A g)
@@ -156,12 +157,14 @@ theorem sum_marginal_le_one {G I : Type*} [Fintype I] (L : AllocationLottery G I
   rw [Fintype.sum_option] at h
   exact (le_add_of_nonneg_left (p.weights_nonneg none)).trans_eq h
 
-/-- In a point mass the item is assigned with probability one or zero. -/
+/-- Under the point mass on `A`, the marginal of good `g` for bidder `i` is one if
+`A g = some i` and zero otherwise. -/
 @[simp] theorem marginal_single {G I : Type*} [DecidableEq I] (A : G → Option I) (i : I) (g : G) :
     marginal (.single A) i g = if A g = some i then 1 else 0 := by
   simp [marginal, Finsupp.single_apply]
 
-/-- An item's marginal also commutes with mixing two joint lotteries. -/
+/-- The item marginal of a binary mixture of two lotteries is the same mixture of their
+marginals. -/
 theorem marginal_convexCombPair {G I : Type*} (L M : AllocationLottery G I) (i : I) (g : G)
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (h : s + t = 1) :
     marginal (convexCombPair s t hs ht h L M) i g = s * L.marginal i g + t * M.marginal i g := by
@@ -184,9 +187,9 @@ private def fairPair (A B : Bool → Option Unit) : AllocationLottery Bool Unit 
   convexCombPair (1 / 2 : ℝ) (1 / 2) (div_nonneg zero_le_one zero_le_two)
     (div_nonneg zero_le_one zero_le_two) (by norm_num) (.single A) (.single B)
 
-/-- The all-or-none lottery and the one-of-two lottery both give each good to the sole bidder
-with probability `1/2`. A valuation that pays one only for both goods has expectations `1/2` and
-`0`, respectively. Thus marginals do not determine expected value for monotone bundle valuations. -/
+/-- Item marginals do not determine expected value for monotone bundle valuations: for one
+bidder and two goods, the valuation worth one exactly for both goods and some two lotteries
+whose marginals all equal `1/2` have expected values `1/2` and `0`. -/
 theorem exists_same_marginals_different_expectedValue :
     ∃ (v : BundleValuation Bool) (L M : AllocationLottery Bool Unit),
       (∀ S, v.value S = if false ∈ S ∧ true ∈ S then 1 else 0) ∧
