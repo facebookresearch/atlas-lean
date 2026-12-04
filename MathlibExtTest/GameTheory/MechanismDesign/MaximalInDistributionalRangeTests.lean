@@ -87,7 +87,7 @@ private theorem seeded_law (r : Fin 2 → Bool → ℝ) :
     simp [lawRule, hp]
 
 -- The general bridge: the seeded randomized mechanism is truthful in expectation.
-private theorem seeded_truthful : seeded.IsTruthfulInExpectation MaximalInRange.utility :=
+private theorem seeded_truthful : seeded.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   isTruthfulInExpectation_realizedGroves lawRule_midr (h := fun _ _ ↦ 0) (fun _ _ _ ↦ rfl)
     seeded seeded_law (by
       intro g hg r i
@@ -95,7 +95,7 @@ private theorem seeded_truthful : seeded.IsTruthfulInExpectation MaximalInRange.
       obtain ⟨c, -, rfl⟩ := hg
       rfl)
 
-example : seeded.IsTruthfulInExpectation MaximalInRange.utility := seeded_truthful
+example : seeded.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) := seeded_truthful
 
 -- Agent 0 values `true` at 1; agent 1 values `false` at 3.
 private def truth (i : Fin 2) (a : Bool) : ℝ :=
@@ -145,7 +145,7 @@ example : expectedUtility (fun u ↦ (lawRule u : PMF Bool)) (fun _ _ ↦ 0) 0 (
   expectedUtility_truthful lawRule_midr (fun _ _ _ ↦ rfl) 0 truth lie
 
 -- The same numbers come out of the randomized mechanism's own expectation.
-example : seeded.HasExpectedUtility MaximalInRange.utility 0 (truth 0)
+example : seeded.HasExpectedUtility (Taxation.quasilinearUtility (fun _ θ ↦ θ)) 0 (truth 0)
     (Function.update truth 0 lie) 1 := by
   have h := hasExpectedUtility_of_payments seeded 0 (truth 0) (Function.update truth 0 lie)
     (fun a ↦ 0 - VCG.othersWelfare (Function.update truth 0 lie) 0 a) (by
@@ -195,13 +195,13 @@ example (v : Fin 2 → Bool → ℝ) (i : Fin 2) :
 /-! ### The fair report-switched coin -/
 
 -- Each report gives the true type `highTrue` expected utility 1/2.
-example : fairCoinMechanism.HasExpectedUtility MaximalInRange.utility ()
+example : fairCoinMechanism.HasExpectedUtility (Taxation.quasilinearUtility (fun _ θ ↦ θ)) ()
     (MaximalInRange.highTrue ()) MaximalInRange.highTrue (1 / 2) := by
   convert fairCoin_hasExpectedUtility (MaximalInRange.highTrue ()) MaximalInRange.highTrue
     using 1
   norm_num [MaximalInRange.highTrue]
 
-example : fairCoinMechanism.HasExpectedUtility MaximalInRange.utility ()
+example : fairCoinMechanism.HasExpectedUtility (Taxation.quasilinearUtility (fun _ θ ↦ θ)) ()
     (MaximalInRange.highTrue ()) (Function.update MaximalInRange.highTrue () fun _ ↦ 0)
     (1 / 2) := by
   convert fairCoin_hasExpectedUtility (MaximalInRange.highTrue ())
@@ -209,7 +209,7 @@ example : fairCoinMechanism.HasExpectedUtility MaximalInRange.utility ()
   norm_num [MaximalInRange.highTrue]
 
 -- The expectation after the lie uses the true type: it is not the zero valuation's 0.
-example : ¬ fairCoinMechanism.HasExpectedUtility MaximalInRange.utility ()
+example : ¬ fairCoinMechanism.HasExpectedUtility (Taxation.quasilinearUtility (fun _ θ ↦ θ)) ()
     (MaximalInRange.highTrue ()) (Function.update MaximalInRange.highTrue () fun _ ↦ 0) 0 := by
   intro h
   have h' := fairCoin_hasExpectedUtility (MaximalInRange.highTrue ())
@@ -236,10 +236,10 @@ example : (coinRule true (Function.update MaximalInRange.highTrue () fun _ ↦ 0
 example : (coinRule false MaximalInRange.highTrue).1 = true := by
   norm_num [coinRule, MaximalInRange.highTrue]
 
-example : fairCoinMechanism.IsTruthfulInExpectation MaximalInRange.utility :=
+example : fairCoinMechanism.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   fairCoin_isTruthfulInExpectation
 
-example : ¬ fairCoinMechanism.IsUniversallyTruthful MaximalInRange.utility :=
+example : ¬ fairCoinMechanism.IsUniversallyTruthful (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   fairCoin_not_isUniversallyTruthful
 
 /-! ### Contrast: the same marginals without report-dependent coupling -/
@@ -258,13 +258,13 @@ private theorem seedOnly_law (r : Unit → Bool → ℝ) :
   exact PMF.map_id fairLaw
 
 -- Every rule in its support ignores the report, so it is universally truthful.
-example : seedOnly.IsUniversallyTruthful MaximalInRange.utility := by
+example : seedOnly.IsUniversallyTruthful (Taxation.quasilinearUtility (fun _ θ ↦ θ)) := by
   intro g hg i θ t
   rw [seedOnly, PMF.support_map] at hg
   obtain ⟨c, -, rfl⟩ := hg
   exact le_rfl
 
-example : seedOnly.IsTruthfulInExpectation MaximalInRange.utility :=
+example : seedOnly.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   isTruthfulInExpectation_realizedGroves fairCoin_isMaximalInDistributionalRange
     (h := fun _ _ ↦ 0) (fun _ _ _ ↦ rfl) seedOnly
     (fun r ↦ (seedOnly_law r).trans (fairCoin_law r)) (by
@@ -274,7 +274,7 @@ example : seedOnly.IsTruthfulInExpectation MaximalInRange.utility :=
       simp [seedOnlyRule, VCG.othersWelfare])
 
 -- The report-switched coin, with the same marginals, is not universally truthful.
-example : ¬ fairCoinMechanism.IsUniversallyTruthful MaximalInRange.utility :=
+example : ¬ fairCoinMechanism.IsUniversallyTruthful (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   fairCoin_not_isUniversallyTruthful
 
 -- A fixed seed's realized charge need not equal the expected Groves payment: in the seeded
