@@ -350,7 +350,8 @@ class AgainstMake(unittest.TestCase):
         self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
         self.assertEqual(checked.stdout.count("Ext.new_rule: a math delimiter that does not pair"), 2, checked.stdout)
         self.assertIn(f"note: {self.MODULE} may get no page until placed", checked.stdout)
-        self.assertIn("1 docstring added or changed in 1 Lean file", checked.stdout)
+        # #102's own declaration too: the module had no place on the base, and make gives both their first pages.
+        self.assertIn("2 docstrings added or changed in 1 Lean file", checked.stdout)
 
     def test_a_module_placed_by_an_earlier_pull_request_since_the_last_batch_is_checked(self) -> None:
         # No `Place:` line: the earlier pull request moved a placed declaration into the module.
@@ -403,6 +404,36 @@ class AgainstMake(unittest.TestCase):
         self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
         self.assertEqual(checked.stdout.count("Ext.new_child: a math delimiter that does not pair"), 2, checked.stdout)
         self.assertIn(f"note: {child} may get no page until placed", checked.stdout)
+
+    def test_a_declaration_moved_unchanged_out_of_a_module_with_no_place_is_checked(self) -> None:
+        # The module had no place and so gave `Ext.promoted` no page; moved byte for byte into a module with a subject,
+        # it gets its first page, whether or not the old module stays for another declaration.
+        old = f"{self.MODULE}.lean"
+        moved = "MathlibExt/Algebra/NowVisible.lean"
+        source = f"namespace Ext\n\n/-- {BROKEN} -/\ntheorem promoted : True := trivial\n\nend Ext\n"
+        self.case.write(old, source)
+        start = self.case.commit("A module with no subject")
+        for keep in (False, True):
+            with self.subTest(keep=keep):
+                self.case.git("reset", "-q", "--hard", start)
+                self.case.base = start
+
+                def move() -> None:
+                    if keep:
+                        self.case.module(old, ["other_rule"])
+                    else:
+                        (self.case.root / old).unlink()
+                    self.case.write(moved, source)
+
+                head = self.case.merge(42 + keep, move)
+                self.assertEqual(self.case.git("rev-parse", f"{start}:{old}"),
+                                 self.case.git("rev-parse", f"{head}:{moved}"))
+                checked, made = self.run_both(head)
+                self.assertEqual(made.returncode, 1, made.stdout + made.stderr)
+                self.assertIn("`Algebra/not-yet-classified/promoted.md`, the docstring of `Ext.promoted`", made.stderr)
+                self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+                self.assertEqual(checked.stdout.count("Ext.promoted: a math delimiter that does not pair"), 2,
+                                 checked.stdout)
 
     def test_a_declaration_a_removed_duplicate_leaves_alone_is_checked(self) -> None:
         # #42 gives the module a `Place:` line and a declaration that a test module declares too, which the index leaves
