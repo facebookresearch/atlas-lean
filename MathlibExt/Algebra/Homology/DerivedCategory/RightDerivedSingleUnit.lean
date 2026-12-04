@@ -1251,23 +1251,20 @@ private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
   simp only [hD, Functor.isoWhiskerRight_inv, whiskerRight_app]
   have hComp : F.mapHomotopyCategoryPlusCompι.inv.app
       ((HomotopyCategory.Plus.singleFunctor C 0).obj M) = 𝟙 _ := rfl
-  have hfinish := congrArg (fun z =>
-    (HomotopyCategory.quotient D (up ℤ)).map
-      ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M) ≫ z) hmapId
   simp only [hComp]
   let q := (HomotopyCategory.quotient D (up ℤ)).map
     ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M)
-  have hleft : (𝟙 _ ≫ 𝟙 _) ≫ q = q :=
-    (congrArg (fun z => z ≫ q) (Category.id_comp (𝟙 _))).trans (Category.id_comp q)
-  have hprefix := congrArg (fun z => z ≫
-    (F.mapHomotopyCategory (up ℤ)).map
-      ((HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M) ≫ 𝟙 _) hleft
-  have hsuffix : q ≫ (F.mapHomotopyCategory (up ℤ)).map
-      ((HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M) ≫ 𝟙 _ =
-    q ≫ (F.mapHomotopyCategory (up ℤ)).map
-      ((HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M) :=
-    (Category.assoc _ _ _).symm.trans (Category.comp_id _)
-  exact hprefix.trans (hsuffix.trans (hfinish.trans (Category.comp_id q)))
+  let z := (F.mapHomotopyCategory (up ℤ)).map
+    ((HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M)
+  have hz : z = 𝟙 _ := hmapId
+  have hfinish := native_prefix_suffix_id_cancel q z hz
+  dsimp only [q, z, HomotopyCategory.Plus.singleFunctor,
+    HomotopyCategory.Plus.singleFunctors, HomotopyCategory.Plus.ι,
+    HomotopyCategory.singleFunctor, HomotopyCategory.singleFunctors,
+    F.mapHomotopyCategoryPlus, SingleFunctors.lift, SingleFunctors.postcomp,
+    ObjectProperty.lift, ObjectProperty.ι, inducedFunctor, CochainComplex.singleFunctor,
+    Functor.comp_obj] at hfinish ⊢
+  simpa only [Category.assoc] using hfinish
 
 private theorem mapSingleQhIso_inv_app_eq (M : C) :
     (mapSingleQhIso F 0).inv.app M =
