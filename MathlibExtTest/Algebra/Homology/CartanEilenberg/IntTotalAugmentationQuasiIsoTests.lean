@@ -396,6 +396,11 @@ private theorem vertical_total_decode :
     dsimp only [d, i]
     rw [K.d₂_eq (ComplexShape.down ℤ) (-3)
       (ComplexShape.down_mk (1 : ℤ) 0 rfl) (-3) rfl]
+    have hε : (ComplexShape.down ℤ).ε₂ (ComplexShape.down ℤ)
+        (ComplexShape.down ℤ) (-3, 1) = (ComplexShape.down ℤ).ε (-3) := by
+      change (1 : ℤ).negOnePow = (-3 : ℤ).negOnePow
+      norm_num [Int.negOnePow_def]
+    rw [hε]
     change ((ComplexShape.down ℤ).ε (-3) • (K.X (-3)).d 1 0) ≫
         K.ιTotal (ComplexShape.down ℤ) (-3) 0 (-3) rfl =
       (ComplexShape.down ℤ).ε (-3) •
