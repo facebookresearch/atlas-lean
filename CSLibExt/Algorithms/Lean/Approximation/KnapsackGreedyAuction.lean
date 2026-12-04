@@ -49,8 +49,8 @@ With strictly positive weights:
 * `mem_allocation_mono`: the allocation is monotone in each bidder's own nonnegative bid.
 * `dsic`: with winners paying their critical bid, `CriticalBid.payment` over the actual
   allocation's winning reports `CriticalBid.winningReports`, the real-valued mechanism satisfies
-  root `DSIC` (an instance of `CriticalBid.dsic` from the monotonicity above); at a bid equal to
-  the critical bid the utility is zero whichever way the fixed rule decides.
+  root `DSIC` (an instance of `CriticalBid.dsic` from the monotonicity above). At a true value
+  equal to the critical bid, truthful utility is zero whether or not the bidder wins the tie.
 * `two_mul_allocation_ge_value`: for natural bids, the greedy welfare is at least half the value
   of the exact dynamic program of `KnapsackAuction`.
 
@@ -811,7 +811,8 @@ theorem wins_monotoneOn (hw : ∀ i, 0 < w i) (W : ℕ) (i : Fin n) (b : Fin n �
 
 /-- **DSIC.** With strictly positive public weights, the greedy knapsack auction with critical
 payments is dominant-strategy incentive compatible on nonnegative bids: an instance of
-`CriticalBid.dsic`. -/
+`CriticalBid.dsic`. Feasibility additionally needs every bidder to fit alone; otherwise an
+oversized highest bidder can be selected as the singleton. -/
 theorem dsic (hw : ∀ i, 0 < w i) (W : ℕ) : DSIC (allocReal w W) (payReal w W) :=
   CriticalBid.dsic (wins w W) fun i b hb => wins_monotoneOn hw W i b hb
 
