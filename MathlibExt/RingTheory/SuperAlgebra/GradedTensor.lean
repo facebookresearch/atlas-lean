@@ -216,7 +216,7 @@ variable {p q}
 
 /-- In supercommutative factors, homogeneous pure tensors commute with the sign
 of their total degrees. The multiplication is the native Koszul multiplication. -/
-theorem tmul_supercomm (S : SuperAlgebra R A) (U : SuperAlgebra R B)
+theorem tmul_supercomm (S : SuperCommAlgebra R A) (U : SuperCommAlgebra R B)
     [GradedAlgebra S.parity.parityPiece] [GradedAlgebra U.parity.parityPiece]
     {i j k l : ZMod 2} (a : S.parity.parityPiece i) (b : U.parity.parityPiece j)
     (c : S.parity.parityPiece k) (d : U.parity.parityPiece l) :
@@ -235,7 +235,7 @@ theorem tmul_supercomm (S : SuperAlgebra R A) (U : SuperAlgebra R B)
 
 /-- Components in supercommutative factors satisfy the total-degree sign law,
 including sums of pure tensors. No cancellation of two is needed here. -/
-theorem parityComponent_supercomm (S : SuperAlgebra R A) (U : SuperAlgebra R B)
+theorem parityComponent_supercomm (S : SuperCommAlgebra R A) (U : SuperCommAlgebra R B)
     [GradedAlgebra S.parity.parityPiece] [GradedAlgebra U.parity.parityPiece]
     (i j k l : ZMod 2)
     (x y : S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece) :
@@ -258,7 +258,7 @@ theorem parityComponent_supercomm (S : SuperAlgebra R A) (U : SuperAlgebra R B)
 
 /-- A total-even factorwise component is central in the Koszul tensor of
 supercommutative factors with supplied parity gradings. -/
-theorem parityComponent_central (S : SuperAlgebra R A) (U : SuperAlgebra R B)
+theorem parityComponent_central (S : SuperCommAlgebra R A) (U : SuperCommAlgebra R B)
     [GradedAlgebra S.parity.parityPiece] [GradedAlgebra U.parity.parityPiece]
     (i j : ZMod 2) (hij : i + j = 0)
     (x y : S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece) :
@@ -273,13 +273,13 @@ theorem parityComponent_central (S : SuperAlgebra R A) (U : SuperAlgebra R B)
   conv_rhs => rw [← parityComponent_sum S.parity U.parity y]
   simp only [mul_add, add_mul, h00, h11, h01, h10]
 
-/-- The native Koszul tensor of two superalgebras over a commutative ring `R`,
+/-- The native Koszul tensor of two supercommutative algebras over a commutative ring `R`,
 with caller-supplied factor parity eigenspace gradings, equipped with factorwise
 parity and the primitive supercommutativity laws. No cancellation or inverse of
 two, or grading of the tensor's own parity eigenspaces, is required. -/
-def superAlgebra (S : SuperAlgebra R A) (U : SuperAlgebra R B)
+def superCommAlgebra (S : SuperCommAlgebra R A) (U : SuperCommAlgebra R B)
     [GradedAlgebra S.parity.parityPiece] [GradedAlgebra U.parity.parityPiece] :
-    SuperAlgebra R (S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece) := by
+    SuperCommAlgebra R (S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece) := by
   let e := fun x : S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece ↦
     parityComponent S.parity U.parity 0 0 x + parityComponent S.parity U.parity 1 1 x
   let o := fun x : S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece ↦
@@ -341,7 +341,7 @@ variable [GradedAlgebra (parity p q).parityPiece]
 `R`-algebra. The factor, tensor-parity and target eigenspace gradings are all
 caller-supplied. Its underlying map is Mathlib's graded lift, sending
 `a ⊗ b` to `f a * g b`. -/
-def parityLift (V : SuperAlgebra R C)
+def parityLift (V : SuperCommAlgebra R C)
     [GradedAlgebra V.parity.parityPiece]
     (f : p.parityPiece →ₐᵍ[R] V.parity.parityPiece)
     (g : q.parityPiece →ₐᵍ[R] V.parity.parityPiece) :
@@ -366,7 +366,7 @@ def parityLift (V : SuperAlgebra R C)
 target eigenspace gradings, the parity-preserving lift sends a pure tensor
 `a ⊗ b` to `f a * g b`. -/
 @[simp]
-theorem parityLift_tmul (V : SuperAlgebra R C) [GradedAlgebra V.parity.parityPiece]
+theorem parityLift_tmul (V : SuperCommAlgebra R C) [GradedAlgebra V.parity.parityPiece]
     (f : p.parityPiece →ₐᵍ[R] V.parity.parityPiece)
     (g : q.parityPiece →ₐᵍ[R] V.parity.parityPiece) (a : A) (b : B) :
     parityLift p q V f g (a ᵍ⊗ₜ[R] b) = f a * g b := rfl
@@ -388,7 +388,7 @@ correspond to graded maps from their native Koszul tensor. The factor,
 tensor-parity and target eigenspace gradings are all caller-supplied. The
 forward map multiplies factor images; the inverse restricts along the native
 left and right inclusions. All three carrier universes are independent. -/
-def parityHomEquiv (V : SuperAlgebra R C) [GradedAlgebra V.parity.parityPiece] :
+def parityHomEquiv (V : SuperCommAlgebra R C) [GradedAlgebra V.parity.parityPiece] :
     ((p.parityPiece →ₐᵍ[R] V.parity.parityPiece) ×
       (q.parityPiece →ₐᵍ[R] V.parity.parityPiece)) ≃
         ((parity p q).parityPiece →ₐᵍ[R] V.parity.parityPiece) where

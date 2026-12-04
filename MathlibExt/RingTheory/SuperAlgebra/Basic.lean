@@ -15,7 +15,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Parity involutions and supercommutative algebras
 
-A `SuperAlgebra R A` supplies an involutive `R`-algebra endomorphism of an
+A `SuperCommAlgebra R A` supplies an involutive `R`-algebra endomorphism of an
 associative unital algebra. Its fixed elements are central, and elements negated
 by parity anticommute. The scalar ring is commutative; the algebra need not be.
 
@@ -33,11 +33,11 @@ variable {R : Type u} [CommRing R]
 variable {A : Type v} [Ring A] [Algebra R A]
 variable {B : Type w} [Ring B] [Algebra R B]
 
-/-- Additional superalgebra data on an associative unital `R`-algebra `A`, for a
+/-- Additional supercommutative algebra data on an associative unital `R`-algebra `A`, for a
 commutative ring `R`: an `R`-algebra map `parity` satisfying `parity (parity x) = x`,
 `x*y = y*x` whenever `parity x = x`, and `x*y = -(y*x)` whenever both arguments
 are negated by parity. Neither a splitting nor cancellation of two is assumed. -/
-structure SuperAlgebra (R : Type u) (A : Type v) [CommRing R] [Ring A] [Algebra R A] where
+structure SuperCommAlgebra (R : Type u) (A : Type v) [CommRing R] [Ring A] [Algebra R A] where
   /-- The parity endomorphism of the existing algebra. -/
   parity : A →ₐ[R] A
   /-- Parity applied twice is the identity. -/
@@ -122,11 +122,11 @@ theorem toParityGradedHom_toAlgHom (p : A →ₐ[R] A) (q : B →ₐ[R] B)
 
 end AlgHom
 
-namespace SuperAlgebra
+namespace SuperCommAlgebra
 
-/-- Two homogeneous elements in a superalgebra commute with the Koszul sign
+/-- Two homogeneous elements in a supercommutative algebra commute with the Koszul sign
 `(-1)^(i*j)`. This uses the primitive centrality and anticommutation laws only. -/
-theorem mul_comm_of_mem (S : SuperAlgebra R A) {i j : ZMod 2}
+theorem mul_comm_of_mem (S : SuperCommAlgebra R A) {i j : ZMod 2}
     {x y : A} (hx : x ∈ S.parity.parityPiece i) (hy : y ∈ S.parity.parityPiece j) :
     x * y = (-1 : ℤˣ) ^ (i * j) • (y * x) := by
   rcases ZMod.eq_zero_or_one i with rfl | rfl <;>
@@ -137,9 +137,9 @@ theorem mul_comm_of_mem (S : SuperAlgebra R A) {i j : ZMod 2}
   · simpa using S.odd_anticomm x y
       ((S.parity.mem_parityPiece_one x).mp hx) ((S.parity.mem_parityPiece_one y).mp hy)
 
-/-- In a superalgebra over `R`, an odd element squares to zero if `2 • z = 0`
+/-- In a supercommutative algebra over `R`, an odd element squares to zero if `2 • z = 0`
 implies `z = 0` in the underlying algebra. Invertibility of two is not required. -/
-theorem odd_sq_eq_zero (S : SuperAlgebra R A)
+theorem odd_sq_eq_zero (S : SuperCommAlgebra R A)
     (cancel_two : ∀ z : A, (2 : R) • z = 0 → z = 0) {x : A}
     (hx : S.parity x = -x) : x * x = 0 := by
   apply cancel_two
@@ -148,7 +148,7 @@ theorem odd_sq_eq_zero (S : SuperAlgebra R A)
 
 /-- The fixed and negated eigenspaces of parity meet only in zero when `2 • z = 0`
 implies `z = 0`. This assertion does not require a splitting or a field. -/
-theorem eq_zero_of_fixed_of_negated (S : SuperAlgebra R A)
+theorem eq_zero_of_fixed_of_negated (S : SuperCommAlgebra R A)
     (cancel_two : ∀ z : A, (2 : R) • z = 0 → z = 0) {x : A}
     (he : S.parity x = x) (ho : S.parity x = -x) : x = 0 := by
   apply cancel_two
@@ -160,7 +160,7 @@ variable (R) (C : Type w) [CommRing C] [Algebra R C]
 /-- A commutative `R`-algebra with identity parity. Every element is fixed; the
 negated-element law follows directly from `x = -x`, even in characteristic two.
 No splitting or cancellation assumption is imposed. -/
-def ofCommRing : SuperAlgebra R C where
+def ofCommRing : SuperCommAlgebra R C where
   parity := AlgHom.id R C
   involutive _ := rfl
   even_central x _ y := mul_comm x y
@@ -170,4 +170,4 @@ def ofCommRing : SuperAlgebra R C where
       x * y = (-x) * y := congrArg (· * y) hx
       _ = -(y * x) := by rw [neg_mul, mul_comm]
 
-end SuperAlgebra
+end SuperCommAlgebra

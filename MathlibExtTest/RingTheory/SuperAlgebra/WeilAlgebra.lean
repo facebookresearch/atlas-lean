@@ -34,7 +34,7 @@ lemma kernel_product (x : Fin 2 → D) (hx : ∀ i, augmentation (x i) = 0) :
   ext <;> simp [TrivSqZeroExt.fst_mul, TrivSqZeroExt.snd_mul, h0, h1]
 
 def coefficients : SuperWeilAlgebra ℚ D where
-  super := SuperAlgebra.ofCommRing ℚ D
+  super := SuperCommAlgebra.ofCommRing ℚ D
   augmentation := augmentation
   augmentation_parity _ := rfl
   moduleFinite := inferInstance

@@ -217,15 +217,16 @@ theorem parity_proj_one_formula [Invertible (2 : R)] (x : A) :
 
 end AlgHom
 
-namespace SuperAlgebra
+namespace SuperCommAlgebra
 
 variable {R : Type u} [CommRing R] {A : Type v} [Ring A] [Algebra R A]
 
-/-- The eigenspace grading of a superalgebra when two is invertible in its scalar ring. -/
-instance parityGrading (S : SuperAlgebra R A) [Invertible (2 : R)] :
+/-- The eigenspace grading of a supercommutative algebra when two is invertible
+in its scalar ring. -/
+instance parityGrading (S : SuperCommAlgebra R A) [Invertible (2 : R)] :
     GradedAlgebra S.parity.parityPiece := S.parity.parityPieceGrading S.involutive
 
-end SuperAlgebra
+end SuperCommAlgebra
 
 namespace AlgHom
 

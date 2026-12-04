@@ -30,7 +30,7 @@ abbrev E := ExteriorAlgebra R (V R)
 
 def theta (i : Fin 2) : E R := (Pi.basisFun R (Fin 2)).ExteriorAlgebra {i}
 
-def superData : SuperAlgebra R (E R) := ExteriorAlgebra.paritySuperAlgebra
+def superData : SuperCommAlgebra R (E R) := ExteriorAlgebra.paritySuperCommAlgebra
 
 variable [Invertible (2 : R)]
 
@@ -38,7 +38,7 @@ lemma cancel_two (x : E R) (hx : (2 : R) • x = 0) : x = 0 := by
   have h := congrArg (fun y : E R ↦ (⅟ (2 : R)) • y) hx
   simpa only [smul_smul, invOf_mul_self, one_smul, smul_zero] using h
 
-local notation "p" => SuperAlgebra.parity (superData R)
+local notation "p" => SuperCommAlgebra.parity (superData R)
 local notation "T" => GradedTensorProduct R (AlgHom.parityPiece p) (AlgHom.parityPiece p)
 local notation "P" => GradedTensorProduct.parity p p
 
@@ -208,7 +208,7 @@ example (x : T) : GradedTensorProduct.parityComponent p p 1 1 x * (theta R 0 ᵍ
 
 example : (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) * ((1 : E R) ᵍ⊗ₜ[R] theta R 1) =
     -(((1 : E R) ᵍ⊗ₜ[R] theta R 1 : T) * (theta R 0 ᵍ⊗ₜ[R] (1 : E R))) :=
-  (GradedTensorProduct.superAlgebra (superData R) (superData R)).odd_anticomm
+  (GradedTensorProduct.superCommAlgebra (superData R) (superData R)).odd_anticomm
     _ _ (leftOdd R) (rightOdd R)
 
 example : GradedTensorProduct.parityIncludeLeft p p (theta R 0) =
@@ -259,7 +259,7 @@ example : GradedTensorProduct.parityComponent p p 0 0 (1 : T) +
         GradedTensorProduct.parityComponent p p 1 0 (1 : T)) = 1 :=
   GradedTensorProduct.parityComponent_sum p p _
 
-example : (GradedTensorProduct.superAlgebra (superData R) (superData R)).parity
+example : (GradedTensorProduct.superCommAlgebra (superData R) (superData R)).parity
     (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) =
       -(theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) := by
   change P (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) = _
@@ -280,7 +280,7 @@ example : theta ℂ 0 * theta ℂ 1 = -(theta ℂ 1 * theta ℂ 0) :=
 
 -- The nontrivial characteristic-two exterior algebra uses its native even/odd
 -- grading, not a direct-sum decomposition of its coincident parity eigenspaces.
-def charTwoSuper : SuperAlgebra (ZMod 2) (E (ZMod 2)) := ExteriorAlgebra.paritySuperAlgebra
+def charTwoSuper : SuperCommAlgebra (ZMod 2) (E (ZMod 2)) := ExteriorAlgebra.paritySuperCommAlgebra
 
 example : (charTwoSuper).parity (theta (ZMod 2) 0) = -theta (ZMod 2) 0 :=
   theta_odd (ZMod 2) 0
