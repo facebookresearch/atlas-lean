@@ -1,6 +1,6 @@
-# Perfect modules over a commutative ring spectrum
+# Perfect right modules over a ring spectrum
 
-Let $R$ be a commutative ring spectrum. The category $\operatorname{Perf}(R)$ is the smallest full stable idempotent-complete infinity-subcategory of $\operatorname{Mod}_R$ containing $R$. Its objects are retracts of finite cell modules formed from finitely many shifts of $R$ by finite cofiber constructions. Finite free $R$-modules are perfect.
+For an associative unital ring spectrum $R$, let $\operatorname{Perf}(R)$ be the smallest full stable idempotent-complete infinity-subcategory of right $R$-module spectra containing $R$. Its objects are retracts of finite cell right modules formed from shifts of $R$ by finite cofiber constructions. Finite free right modules are perfect. Left-perfect modules are retracts of finite cell left modules formed from shifts of the left regular module by finite cofiber constructions.
 
 ## Depends on
 
@@ -9,4 +9,4 @@ Let $R$ be a commutative ring spectrum. The category $\operatorname{Perf}(R)$ is
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Immediately before Theorem2.9, p.2072, perfect modules and retracts of finite cell modules.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked source](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Paragraph preceding Theorem2.9, p.2072: perfect modules, retracts of finite cells and their right-module version.

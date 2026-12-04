@@ -1,17 +1,17 @@
 # Maps from perfect objects into flat modules factor through finite free objects
 
-Let $R$ be a commutative ring spectrum and $N$ an $R$-module with $\pi_*N$ flat over $\pi_*R$. Every $R$-module map $f:C\to N$ from a perfect module factors through a finite free $R$-module $F$. The factorization includes a homotopy between the composite $C\to F\to N$ and $f$.
+Let $R$ be an associative unital ring spectrum and $N$ a right $R$-module with flat graded right coefficient module $\pi_*N$. Every right $R$-module map $f:C\to N$ from a perfect right module factors through a finite free right $R$-module $F$. The factorization includes a homotopy between $C\to F\to N$ and $f$.
 
 ## Proof sketch
 
-Perfect duality and the flat tensor formula identify $\pi_0\operatorname{Map}_R(C,N)$ with the degree-zero part of $\pi_*D_RC\otimes_{\pi_*R}\pi_*N$. Express $[f]$ as a finite sum of homogeneous elementary tensors. A factor in $\pi_{-d}D_RC$ represents $C\to\Sigma^dR$, and its matching factor in $\pi_dN$ represents $\Sigma^dR\to N$. Collect the finitely many shifts into $F$ and sum the maps. The composite represents $[f]$, giving the required homotopy. No finite-generation assumption on $N$ enters the argument.
+Perfect duality and the right/left flat tensor formula identify $\pi_0\operatorname{Map}_R(C,N)$ with the degree-zero part of $\pi_*N\otimes_{\pi_*R}\pi_*D_RC$. Express $[f]$ as a finite sum $m_d\otimes\phi_{-d}$. The factor $\phi_{-d}$ represents $C\to\Sigma^dR$, followed by the map $\Sigma^dR\to N$ represented by $m_d$. Collect the finite family of shifts into $F$ and sum these maps. Their composite represents $[f]$, giving the required homotopy. No finite-generation condition on $N$ is used.
 
 ## Depends on
 
 - [perfect ring module spectrum](perfect-ring-module-spectrum.md)
 - [finite free ring module spectrum](finite-free-ring-module-spectrum.md)
-- [graded module over commutative base](../../../../../../Algebra/modules/graded-module-constructions/graded-module-over-commutative-base.md)
-- [graded module balanced tensor](../../../../../../Algebra/modules/graded-module-constructions/graded-module-balanced-tensor.md)
+- [graded right module over associative algebra](../../../../../../Algebra/modules/graded-module-constructions/graded-right-module-over-associative-algebra.md)
+- [graded right left balanced tensor](../../../../../../Algebra/modules/graded-module-constructions/graded-right-left-balanced-tensor.md)
 
 ## Proof depends on
 
@@ -20,4 +20,4 @@ Perfect duality and the flat tensor formula identify $\pi_0\operatorname{Map}_R(
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem2.9 proof (1)⇒(2), p.2073, immediately after the coefficient-isomorphism claim.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked source](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem2.9 proof (1) implies (2), p.2073, after the coefficient isomorphism: finite homogeneous tensor factorization, in right-module order.

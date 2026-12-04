@@ -19,4 +19,4 @@ A finite diagram $K\to\mathcal D_{c/}$ corresponds to a diagram $\Delta^0\star K
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Lemma2.8 and complete join/cocone proof, p.2072.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked source](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Lemma2.8 and complete join/cocone proof, p.2072.

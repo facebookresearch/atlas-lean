@@ -12,5 +12,5 @@ Filteredness supplies a vertex $c$. A nontrivial homotopy class in the geometric
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press2009, corrected author edition2August2012. — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma5.3.1.18 and full proof, printed p.384, actual finite-simplicial-subset cone argument.
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem2.9 proof (2)⇒(3), p.2073, use of filtered⇒weakly contractible.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press2009, corrected author edition2August2012. — [checked source](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma5.3.1.18 and full proof, printed p.384, actual finite-simplicial-subset cone argument.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked source](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem2.9 proof (2)⇒(3), p.2073, use of filtered⇒weakly contractible.

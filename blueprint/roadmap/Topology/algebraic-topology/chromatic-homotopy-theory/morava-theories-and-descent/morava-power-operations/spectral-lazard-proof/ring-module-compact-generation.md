@@ -1,10 +1,16 @@
-# The free rank-one module compactly generates module spectra
+# The right regular module compactly generates module spectra
 
-For a commutative ring spectrum $R$, the infinity-category $\operatorname{Mod}_R$ is presentable and stable, and $R$ is a compact generator. Its full infinity-category of compact objects is $\operatorname{Perf}(R)$, and $\operatorname{Ind}(\operatorname{Perf}(R))\simeq\operatorname{Mod}_R$. Thus every $N$ is the colimit of the canonical filtered diagram $\operatorname{Perf}(R)_{/N}\to\operatorname{Mod}_R$.
+For an associative unital ring spectrum $R$, the infinity-category $\operatorname{Mod}_R$ of right modules is presentable and stable, and the right regular module $R$ is a compact generator. Its compact objects are the perfect right modules. After choosing small representatives of the perfect modules,
+
+$$
+\operatorname{Ind}(\operatorname{Perf}(R))\simeq\operatorname{Mod}_R.
+$$
+
+Every $N$ is the colimit of its canonical filtered perfect-module slice $\operatorname{Perf}(R)_{/N}\to\operatorname{Mod}_R$.
 
 ## Proof sketch
 
-The free-module adjunction identifies maps from the shifts of $R$ with homotopy groups of the underlying spectrum. These maps detect equivalences, and the shifts of $R$ are compact. Finite cell constructions and retracts preserve compactness. Stable Ind-reconstruction identifies the compact objects with the thick closure of $R$ and recovers $\operatorname{Mod}_R$. Restricted Yoneda gives the canonical filtered compact-object slice presentation.
+The free right-module adjunction identifies maps from shifts of $R$ with homotopy groups of the underlying spectrum, so these shifts are compact and detect equivalences. Finite cells and retracts are compact. Stable Ind-reconstruction identifies the compact right modules with the thick closure of $R$ and reconstructs the module category. Restricted Yoneda gives the canonical filtered compact-object slice. The general perfect/Ind construction is the one preceding BF Theorem2.9, here carried out for right modules. A commutative symmetric-monoidal compact-unit argument is not used.
 
 ## Depends on
 
@@ -18,9 +24,8 @@ The free-module adjunction identifies maps from the shifts of $R$ with homotopy 
 
 ## Expansion
 
-Construct the canonical compact-object slice and prove its filtered Ind-presentation in the stable module model, including the free-module compactness and generator test.
+Construct the actual generic right-module compact-object slice and its filtered Ind-presentation, including free-module compactness and the generator test. Preserve the chosen stable-module-model comparison.
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Preceding Theorem2.9, p.2072, Ind(Perf_R)=Mod_R and the canonical filtered perfect-module slice.
-- Akhil Mathew, The Galois group of a stable homotopy theory, Advances in Mathematics291(2016)403–541, DOI10.1016/j.aim.2015.12.017. — [checked edition](https://arxiv.org/pdf/1404.2156v2), §2.4, author-version p.11, paragraph before Theorem2.29: the unit of Mod(R) is a compact generator; stable Ind discussion §2.1–§2.2, author-version pp.5–7.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked source](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Paragraph preceding Theorem2.9, p.2072: general associative perfect/Ind presentation, used for right modules.

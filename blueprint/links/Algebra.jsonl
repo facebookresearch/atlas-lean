@@ -3627,3 +3627,5 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-module-constructions/periodic-graded-tensor-parity-comparison.md"}], "id": "af_6d56cbe2182e828e5fa05107"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/categories-of-algebraic-structures/modules/ordinary-module-tensor-category/README.md"}], "id": "af_83c030f7b4ef13f94cc09279"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-module-constructions/README.md"}], "id": "af_45c05ce2fd8fc1674bb2112f"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-module-constructions/graded-right-module-over-associative-algebra.md"}], "id": "af_10ee3fbc13955818b52a4d00", "extensions": {"org.atlas-wiki": {"kind": "def"}, "org.autoform": {"not_ready": true}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-module-constructions/graded-right-left-balanced-tensor.md"}], "id": "af_3ca1cf49ca59ac0cab9c2f8c", "extensions": {"org.atlas-wiki": {"kind": "def"}, "org.autoform": {"not_ready": true}}}

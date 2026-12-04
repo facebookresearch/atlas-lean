@@ -1,18 +1,18 @@
 # The finite-free slice of a flat module is filtered and cofinal
 
-Let $R$ be a commutative ring spectrum and $N$ an $R$-module with flat coefficient homotopy. The full infinity-category $\operatorname{Free}_{\mathrm{fin}}(R)_{/N}$ is filtered. Its inclusion in $\operatorname{Perf}(R)_{/N}$ is cofinal, and the colimit of its canonical diagram of finite free $R$-module spectra is $N$.
+Let $R$ be an associative unital ring spectrum and $N$ a right $R$-module with flat graded right coefficient module. The canonical slice $\operatorname{Free}_{\mathrm{fin}}(R)_{/N}$ is filtered, and its inclusion in the perfect right-module slice is cofinal. The colimit of its canonical diagram of finite free right $R$-module spectra is $N$. Small representatives may be chosen without changing these infinity-categories up to equivalence.
 
 ## Proof sketch
 
-Compact generation makes the perfect slice filtered with colimit $N$. Perfect-map factorization supplies a map from each perfect-slice vertex to a finite-free vertex. The domination lemma makes every comma fiber of the inclusion filtered, hence weakly contractible. Higher Quillen Theorem A proves cofinality, and cofinal colimit invariance identifies the colimit with $N$. Applying the domination lemma at the initial zero object of the perfect slice proves filteredness of the finite-free slice itself.
+The perfect right-module slice is filtered with colimit $N$. Perfect-map factorization gives an arrow from each perfect-slice vertex to a finite-free vertex. The domination lemma makes the comma fibers of the inclusion filtered, hence weakly contractible. Higher Quillen Theorem A proves cofinality, and cofinal colimit invariance gives the colimit $N$. Applying the domination lemma at the initial zero right-module object proves filteredness of the finite-free slice.
 
 ## Depends on
 
 - [finite free ring module spectrum](finite-free-ring-module-spectrum.md)
 - [perfect ring module spectrum](perfect-ring-module-spectrum.md)
 - [kappa filtered infinity category](../../../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/kappa-filtered-infinity-category.md)
-- [graded module over commutative base](../../../../../../Algebra/modules/graded-module-constructions/graded-module-over-commutative-base.md)
-- [graded module balanced tensor](../../../../../../Algebra/modules/graded-module-constructions/graded-module-balanced-tensor.md)
+- [graded right module over associative algebra](../../../../../../Algebra/modules/graded-module-constructions/graded-right-module-over-associative-algebra.md)
+- [graded right left balanced tensor](../../../../../../Algebra/modules/graded-module-constructions/graded-right-left-balanced-tensor.md)
 
 ## Proof depends on
 
@@ -25,4 +25,4 @@ Compact generation makes the perfect slice filtered with colimit $N$. Perfect-ma
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem2.9 proof (2)⇒(3), pp.2073–2074, exact canonical slices and zero-object filteredness argument.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [checked source](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem2.9 proof (2) implies (3), pp.2073–2074: canonical finite-free/perfect slices, cofinality and the zero-object argument, for right modules.
