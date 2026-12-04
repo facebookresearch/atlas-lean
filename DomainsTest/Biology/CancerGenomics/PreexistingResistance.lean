@@ -340,7 +340,7 @@ example : ∫ ω, (resistantCount 1 0 (1 / 2) 2 ω : ℝ) ∂modelLaw ≠
   norm_num
 
 example : ∫ ω, (popSize 1 1 0 0 ω : ℝ) ∂noiseLaw 0 = 1 := by
-  rw [integral_popSize zero_le_one le_rfl (by norm_num) le_rfl 0]
+  rw [(integral_popSize 0 1 zero_le_one le_rfl (by norm_num) le_rfl).2]
   norm_num
 
 end DomainsTest.Biology.CancerGenomics.PreexistingResistance
