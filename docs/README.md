@@ -37,6 +37,8 @@ into detail.
 
 ## Records and guides
 
+- [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
+
 - [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
 - [provenance/](provenance/): where moved or reused code came from.
 - [teaching/](teaching/): teaching examples, and reading guides that map
