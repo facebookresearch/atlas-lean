@@ -25,20 +25,22 @@ words of length `m` by the state they reach, and let `P` and `Q` be the non-coun
 parts of the transition matrix of `π` (`CSLibExt.Bioinformatics.Motifs.PatternCount.Automaton`).
 
 * `sum_weight_mul_pow_occurrenceCount`: the transfer-matrix identity
-  `∑_{|x| = ℓ} wt(x) y^{N(x)} = u (P + y Q)^{ℓ - m} 𝟏` for a weight `wt` that is multiplicative
-  along the letters;
-* `sum_countProb_mul_pow`: the generating function `∑_n P(N_ℓ = n) yⁿ = u (P + y Q)^{ℓ - m} 𝟏`;
-  `sum_countProb` and `countProb_nonneg`: the probabilities sum to `1` and are nonnegative when
-  `μ` and every `π(c, ·)` are probability vectors;
-* `countProb_eq_pow_mul_dotProduct`: `P(N_ℓ = k) = λ^{ℓ - m} (u ⬝ F_k(ℓ - m))` for `λ ≠ 0`, where
-  `F_k(i) = [yᵏ] (P̃ + y Q̃)ⁱ 𝟏` with `P̃ = λ⁻¹ P` and `Q̃ = λ⁻¹ Q`;
+  `∑_{|x| = ℓ} wt(x) y^{N(x)} = u_wt (P_ρ + y Q_ρ)^{ℓ - m} 𝟏` for `ℓ ≥ m` and a weight `wt` with
+  `wt(x b) = wt(x) ρ(c, b)` whenever `m ≤ |x| < ℓ`, where `c` is the word of the last `m` letters
+  of `x`, `u_wt` collects the `wt`-weights of the words of length `m` by the state they reach, and
+  `P_ρ`, `Q_ρ` are the non-counting and counting parts of the transition matrix of `ρ`;
+* `sum_countProb_mul_pow`: the generating function `∑_n P(N_ℓ = n) yⁿ = u (P + y Q)^{ℓ - m} 𝟏`
+  for `ℓ ≥ m`; `sum_countProb` and `countProb_nonneg`: when `μ` and every `π(c, ·)` are
+  probability vectors, the probabilities are nonnegative and, for `ℓ ≥ m`, sum to `1`;
+* `countProb_eq_pow_mul_dotProduct`: `P(N_ℓ = k) = λ^{ℓ - m} (u ⬝ F_k(ℓ - m))` for `ℓ ≥ m` and
+  `λ ≠ 0`, where `F_k(i) = [yᵏ] (P̃ + y Q̃)ⁱ 𝟏` with `P̃ = λ⁻¹ P` and `Q̃ = λ⁻¹ Q`;
 * `abs_countProb_sub_partialRecursionApprox_le`,
   `exists_abs_countProb_sub_partialRecursionApprox_le` and `exists_abs_div_countProb_le`: the
   partial-recursion approximation
   `P_{k,ℓ-m}(α) = λ^{ℓ - m} ∑_{r ≤ k} C(ℓ - m - α, r) (u ⬝ D^r_k(α + r))`
   (`MathlibExt.LinearAlgebra.Matrix.PencilPowerCoefficients.partialRecursionApprox`) is within
-  `λ^{ℓ - m} C(ℓ - m - α, k) O(ν^{α/(k+1)})` of `P(N_ℓ = k)` when `‖P̃ⁿ w - Π w‖ ≤ K νⁿ ‖w‖` for
-  all `n` and `w`, with `0 ≤ ν < 1`.
+  `λ^{ℓ - m} C(ℓ - m - α, k) O(ν^{α/(k+1)})` of `P(N_ℓ = k)` for `ℓ ≥ m + α` when
+  `‖P̃ⁿ w - Π w‖ ≤ K νⁿ ‖w‖` for all `n` and `w`, with `0 ≤ ν < 1`.
 
 ## References
 
