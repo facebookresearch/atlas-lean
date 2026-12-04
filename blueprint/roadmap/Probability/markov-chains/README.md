@@ -30,5 +30,3 @@ Discrete-time Markov chains (construction, path measures, finite-dimensional dis
 - [Autoregressive processes](autoregressive-processes/README.md)
 
 - [Mixing-time bounds](mixing-time-bounds/README.md)
-- [Heavy tails of iterated random Lipschitz maps](heavy-tails-of-iterated-random-lipschitz-maps/README.md)
-- [Geometric ergodicity of irreducible chains](geometric-ergodicity-of-irreducible-chains/README.md)
