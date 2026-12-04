@@ -13,8 +13,9 @@ public import Mathlib.CategoryTheory.MorphismProperty.Factorization
 /-!
 # Original complete factor Arrow functors from given data
 
-Both functors retain every original endpoint and supplied middle map on
-all Arrows and all commutative squares. No factorization choice is made.
+The left factor keeps the original source, and the right factor keeps the
+original target. Both use the supplied middle object on arrows and the
+supplied middle map on commutative squares. No factorization choice is made.
 -/
 
 @[expose] public section
