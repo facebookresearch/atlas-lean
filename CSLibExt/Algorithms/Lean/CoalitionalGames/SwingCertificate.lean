@@ -25,9 +25,11 @@ when `w(S) < q ≤ w(S) + wᵢ`.
 ## Main results
 
 * `swingCheck_ret_iff`: the checker accepts exactly when `S` is a swing for `i`.
-* `exists_swingCheck_iff`: some certificate is accepted if and only if the Shapley value of `i`
-  in the weighted voting game is positive. This reuses the library's positive-swing equivalence
-  `WeightedVoting.shapleyFormula_weightedGame_pos_iff_exists_coalition`.
+* `exists_swingCheck_iff`: for a list of natural weights, a positive quota `q` and a player `i`,
+  some certificate is accepted if and only if the Shapley–Shubik power of `i` in the weighted
+  voting game `[q; w]` is positive. The quota must be positive for the game to be defined; the
+  return and counting lemmas need no such hypothesis. This reuses the library's positive-swing
+  equivalence `WeightedVoting.shapleyFormula_weightedGame_pos_iff_exists_coalition`.
 * `swingCheck_time`, `swingCheck_time_le`: the exact count on the path taken, at most
   `3 n + 3`: one bit read per position, one index comparison per set bit, one addition per
   selected weight, the comparison `w(S) < q`, and the addition `w(S) + wᵢ` and comparison with
@@ -37,8 +39,8 @@ when `w(S) < q ≤ w(S) + wᵢ`.
 
 ## What this does not prove
 
-This is a statement about the checker's counted additions and comparisons on natural numbers
-of bounded size. It is not a Turing-machine or bit-level running-time theorem, and it does not
+These are statements about the checker's counted events: bit reads, index comparisons, additions
+and comparisons. They are not a Turing-machine or bit-level running-time theorem, and it does not
 formalize the class NP: membership of positive power in the canonical class NP needs a machine
 and an encoding that are not built here.
 -/
@@ -143,7 +145,10 @@ theorem swingCheck_ret_iff (w : List ℕ) (q : ℕ) (i : Fin w.length) (c : Fin 
   · simp only [TimeM.ret_pure, Bool.false_eq_true, false_iff]
     exact fun hh => h hh.1
 
-/-- **A swing certificate exists exactly when the player has positive power.** -/
+/-- **A swing certificate exists exactly when the player has positive power.** For a list `w` of
+natural weights, a positive quota `q` and a player `i`, some bit vector is accepted by
+`swingCheck w q i` if and only if the Shapley–Shubik power of `i` in the weighted voting game
+`[q; w]` is positive. -/
 theorem exists_swingCheck_iff (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length) :
     (∃ c : Fin w.length → Bool, (swingCheck w q i c).ret = true) ↔
       0 < shapleyFormula (weightedGame w.get q hq) i := by
