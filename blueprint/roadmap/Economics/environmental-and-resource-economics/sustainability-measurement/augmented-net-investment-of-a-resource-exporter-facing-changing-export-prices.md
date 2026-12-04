@@ -39,4 +39,4 @@ None beyond the pages linked under Depends on.
 
 ## Sources
 
-- J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; version of record: Section 3, Proposition 7 (equation (28)) and its proof, printed p. 622.
+- J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; version of record: Section 3, Proposition 7 (equation (28)) and its proof, printed p. 623.

@@ -16,7 +16,7 @@ Work in the [model without the warming delay](peak-warming-when-warming-responds
 
 *Part 2.* By part 1 of the carbon-price page, $Q(t) = Q(0)e^{(\tilde g + n)t}$. Also $a + \tilde g + n = \rho + \eta\tilde g$.
 
-So the cost-effective price share grows at the rate $a$, and the price in levels grows at a constant rate. This is the simple Hotelling rule, with no adjustment for decay of atmospheric CO₂: in this model warming is linear in cumulative emissions, which do not decay. Part 1 is the source's equation (49), in which $c/a = \phi/\varphi$, and part 2 is its Proposition 4 (equation (34)). Measured against output per capita, which grows at $\tilde g$, the rate is $\rho - n + \eta\tilde g$.
+So the cost-effective price share grows at the rate $a$, and the price in levels grows at a constant rate. This is the simple Hotelling rule, with no adjustment for decay of atmospheric CO₂: in this model warming is linear in cumulative emissions, which do not decay. Part 1 is the source's equation (49), in which $c/a = \phi/\varphi$, and part 2 is its Proposition 4 (equation (34)). The source's (34) prints the growth factor as $e^{(\rho - n + \eta\tilde g)t}$; part 2 here has $e^{(\rho + \eta\tilde g)t}$, which is what follows when aggregate output grows at $\tilde g + n$, as in the source's Proposition 2. Measured against output per capita, which grows at $\tilde g$, the rate is $\rho - n + \eta\tilde g$.
 
 ## Depends on
 

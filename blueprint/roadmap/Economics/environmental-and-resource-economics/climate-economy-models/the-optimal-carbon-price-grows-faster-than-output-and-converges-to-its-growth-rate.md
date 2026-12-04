@@ -51,7 +51,13 @@ By [solutions of the cumulative-emissions equation](solutions-of-the-cumulative-
 
 *Part 4.* By the same page (parts 3 and 4), $S$ is bounded only if $k_2 = 0$. Then $E(t) = r_1(S(0) - c/b_0)e^{r_1 t}$ with $r_1 < 0$, so $E > 0$, $E$ is strictly decreasing, $\dot E = r_1 E$ and $E \to 0$. Hence $A(t) = \phi/\varphi - E(t) \ge \phi/\varphi - E(0) > 0$, and $\dot A = -\dot E = -r_1 E > 0$. Part 2 then gives $\dot p/p > \tilde g + n$. As $t \to \infty$, $\dot A = -r_1 E \to 0$ and $A \to \phi/\varphi > 0$, so $\dot p/p \to \tilde g + n$. Finally $p/Q = \phi - \varphi E \to \phi$.
 
-Part 1 is the source's Proposition 2, and parts 2 and 4 are its discussion of the growth of the price, with the hypothesis $E(0) < \phi/\varphi$ (a positive initial price) made explicit. With $T = \zeta S$, the last term of the second formula in part 2 is $\gamma\zeta T/(\phi - \varphi E)$. Part 3 is the source's equation (25) in the model without delay, with discount rate $a = \rho - n + (\eta - 1)\tilde g$.
+Part 1 is the source's Proposition 2, and parts 2 and 4 are its discussion of the growth of the price, with the hypothesis $E(0) < \phi/\varphi$ (a positive initial price) made explicit. With $T = \zeta S$, the last term of the second formula in part 2 is $\gamma\zeta T/(\phi - \varphi E)$. This differs by the factor $\zeta$ in the last term from the formula printed in the source,
+
+$$
+\frac{\dot p^\ast}{p^\ast} = \rho + \eta\tilde g - \frac{\gamma T}{\phi - \varphi E};
+$$
+
+the version here is the one the first-order conditions above give. Part 3 is the source's equation (25) in the model without delay, with discount rate $a = \rho - n + (\eta - 1)\tilde g$.
 
 ## Depends on
 

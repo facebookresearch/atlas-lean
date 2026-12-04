@@ -19,4 +19,4 @@ None.
 
 ## Sources
 
-- G. B. Asheim, W. Buchholz and C. Withagen, "The Hartwick rule: myths and facts", *Environmental and Resource Economics* 25(2):129–150, 2003, <https://doi.org/10.1023/A:1023909217989>; published version (institutional repository, labelled publisher's PDF): Section 2 (setting and Definition 1) and Section 3 (Definitions 3 and 4).
+- G. B. Asheim, W. Buchholz and C. Withagen, "The Hartwick rule: myths and facts", *Environmental and Resource Economics* 25(2):129–150, 2003, <https://doi.org/10.1023/A:1023909217989>; this page follows the discussion paper (CentER Discussion Paper 2002-52, Tilburg University, 22 May 2002): Section 2 (setting and Definition 1) and Section 3 (Definitions 3 and 4). Its correspondence with the published article has not been assessed.

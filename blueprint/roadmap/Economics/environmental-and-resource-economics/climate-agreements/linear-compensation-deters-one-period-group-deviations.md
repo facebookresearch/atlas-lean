@@ -8,9 +8,9 @@ $$
 \alpha > \frac{n}{\gamma^\star \delta} \max_{G} \frac{\gamma^\star - \beta_G}{n - |G|},
 $$
 
-the maximum taken over groups $G$ of fewer than $n$ players, then no group of players profits from deviating from its liabilities for one period, whatever the current liabilities. If all players have the same benefit function, $\alpha > 1/\delta$ suffices.
+the maximum taken over groups $G$ of fewer than $n$ players, then no group of players profits from deviating from its liabilities for one period, whatever the current liabilities. If all players have the same benefit function and $\gamma^\star \le \sum_i f_i'(Q^\star)$, then $\alpha > 1/\delta$ suffices.
 
-*Proof sketch.* If a group $G$ falls short of its joint liability by $x > 0$ in some period, its joint payoff that period rises by at most $x(\gamma^\star - \beta_G)$. The other players comply, so its joint shortfall is $x$ and the mean shortfall is $x/n$; hence its joint liability next period rises by at least $\alpha x (n - |G|)/n$, raising its costs by at least $\gamma^\star$ times that amount. Discounted by $\delta$, this exceeds the gain under the bound on $\alpha$. Contributing more than the liability is never rewarded, because excesses are not counted.
+*Proof sketch.* If a group $G$ falls short of its joint liability by $x > 0$ in some period, its joint payoff that period rises by at most $x(\gamma^\star - \beta_G)$. The other players comply, so its joint shortfall is $x$ and the mean shortfall is $x/n$; hence its joint liability next period rises by at least $\alpha x (n - |G|)/n$, raising its costs by at least $\gamma^\star$ times that amount. Discounted by $\delta$, this exceeds the gain under the bound on $\alpha$. Contributing more than the liability is never rewarded, because excesses are not counted. For the last clause: with equal benefit functions, $\beta_G = |G| \sum_i f_i'(Q^\star)/n \ge |G|\gamma^\star/n$, so $\gamma^\star - \beta_G \le \gamma^\star (n - |G|)/n$ and the bound is at most $1/\delta$. The hypothesis $\gamma^\star \le \sum_i f_i'(Q^\star)$ is stated here because the model page does not imply it; the source's cost-sharing rules ($\gamma = g(Q)/Q$ or $\gamma = g'(Q)$) satisfy it at the optimum.
 
 ## Depends on
 

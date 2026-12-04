@@ -24,7 +24,7 @@ Background used by several entries lives elsewhere: [Pigouvian taxes](../partial
     - Text consulted: only a preprint or author copy read.
 - Tapan Mitra and Santanu Roy, "Optimal exploitation of renewable resources under uncertainty and the extinction of species", *Economic Theory* (vol. 28, no. 1, pp. 1-23), 2006. <https://doi.org/10.1007/s00199-005-0618-5>
     - Contribution: Identifies conditions on the transition function of a Markov process that yield extinction, conservation, or a safe standard of conservation, and applies them to optimal exploitation of a renewable resource with possibly non-concave stochastic growth.
-    - Text consulted: only a working-paper version read.
+    - Text consulted: published version (author-hosted copy); the model page was checked against it.
     - In this wiki: [model](renewable-resource-management/stochastic-renewable-resource-harvesting-and-safe-standards.md).
 - William Brock and Anastasios Xepapadeas, "Diffusion-induced instability and pattern formation in infinite horizon recursive optimal control", *Journal of Economic Dynamics and Control* (vol. 32, no. 9, pp. 2745-2787), 2008. <https://doi.org/10.1016/j.jedc.2007.08.005>
     - Contribution: Extends Turing diffusion-induced-instability analysis to infinite-horizon recursive optimal control: derives conditions under which spatially homogeneous optimal steady states become unstable to spatial perturbations, via a spatial analogue of the linearized costate/state system, producing optimal spatial patterns in coupled economic-ecological systems.
@@ -75,7 +75,7 @@ Background used by several entries lives elsewhere: [Pigouvian taxes](../partial
     - Text consulted: only a preprint or author copy read.
 - Mikhail Golosov, John Hassler, Per L. Krusell and Aleh Tsyvinski, "Optimal Taxes on Fossil Fuel in General Equilibrium", *Econometrica* (vol. 82, no. 1, pp. 41-88), 2014. <https://doi.org/10.3982/ecta10217>
     - Contribution: Derives, in a dynamic stochastic general-equilibrium model with a climate externality, a closed-form optimal carbon tax proportional to current GDP, with the factor depending only on discounting, the expected damage elasticity and the structure of atmospheric carbon depreciation, independent of future output, technology and population paths.
-    - Text consulted: only a working-paper version read.
+    - Text consulted: working paper only (NBER Working Paper 17348, August 2011); correspondence with the published article not assessed.
     - In this wiki: [model](climate-economy-models/carbon-damages-proportional-to-output/multisector-growth-model-with-carbon-externality.md), [damage proportional to output](climate-economy-models/carbon-damages-proportional-to-output/optimal-carbon-tax-proportional-to-output.md).
 - Frederick Van Der Ploeg and Cees Withagen, "Growth, Renewables, and the Optimal Carbon Tax", *International Economic Review* (vol. 55, no. 1, pp. 283-311), 2014. <https://doi.org/10.1111/iere.12049>
     - Contribution: Classifies the optimal paths of a Ramsey growth model with exhaustible oil, stock-dependent extraction cost, elastic renewables and convex damages into four regimes and identifies when the optimal carbon tax rises or falls along the path.
@@ -264,7 +264,7 @@ Background used by several entries lives elsewhere: [Pigouvian taxes](../partial
     - Text consulted: only a working-paper version read.
 - Geir B. Asheim, Wolfgang Buchholz and Cees Withagen, "The Hartwick Rule: Myths and Facts", *Environmental and Resource Economics* (vol. 25, no. 2, pp. 129-150), 2003. <https://doi.org/10.1023/a:1023909217989>
     - Contribution: Clarifies the meaning of the Hartwick rule under constant technology and proves the novel result that negative value of net investment does not imply that utility is unsustainable.
-    - Text consulted: only a working-paper version read.
+    - Text consulted: discussion paper only (CentER Discussion Paper 2002-52, Tilburg University, 22 May 2002); correspondence with the published article not assessed.
     - In this wiki: [Hartwick investment rule](sustainability-measurement/hartwick-rule/competitive-paths-and-the-hartwick-investment-rule.md), [Hartwick result and converse](sustainability-measurement/hartwick-rule/hartwick-result-and-its-converse.md).
 - Kaushik Basu and Tapan Mitra, "Aggregating Infinite Utility Streams with InterGenerational Equity: The Impossibility of Being Paretian", *Econometrica* (vol. 71, no. 5, pp. 1557-1563), 2003. <https://doi.org/10.1111/1468-0262.00458>
     - Contribution: Proves that no social welfare function on infinite utility streams satisfies Pareto and intergenerational equity (anonymity) even without continuity, and on more general utility domains than before.
@@ -345,5 +345,5 @@ Background used by several entries lives elsewhere: [Pigouvian taxes](../partial
     - Text consulted: abstract only.
 - John Hassler, Per Krusell and Conny Olovsson, "Directed Technical Change as a Response to Natural Resource Scarcity", *Journal of Political Economy* (vol. 129, no. 11, pp. 3039-3072), 2021. <https://doi.org/10.1086/715849>
     - Contribution: Develops a macroeconomic theory of directed input-saving technical change showing how markets economize on a scarce resource; low short-run but high long-run substitutability allows continued consumption growth with rising energy prices. Mixed paper: the theory is central, with parameters estimated from aggregate data.
-    - Text consulted: only a working-paper version read.
+    - Text consulted: published version (author-hosted copy); the model page was checked against it.
     - In this wiki: [model](growth-and-resources/growth-with-a-finite-energy-resource-and-input-saving-technology.md).

@@ -26,6 +26,8 @@ $$
 
 with strict inequality if and only if $B_S > 0$ and $B_T > 0$.
 
+The source states the inequality as strict without a condition; it is an equality when $B_S = 0$ or $B_T = 0$, so strictness is stated here only for $B_S, B_T > 0$.
+
 **Proof.** Put $r = 1/(\eta - 1) > 0$. For any set $X$ of types, $B_X \ge 0$ and $1 - w_X = (1 + B_X)^{-r}$. By the theorem, $B_{S \cup T} = B_S + B_T$. Write $a = B_S$, $b = B_T$, $u = (1 + a)^{-r}$ and $v = (1 + b)^{-r}$, so $u, v \in (0, 1]$. The claim $w_{S \cup T} \le w_S + w_T$ reads
 
 $$

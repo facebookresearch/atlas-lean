@@ -25,4 +25,4 @@ None.
 
 ## Sources
 
-- C. Di Maria and S. Valente, "Hicks meets Hotelling: the direction of technical change in capital–resource economies", *Environment and Development Economics* 13(6):691–717, 2008, <https://doi.org/10.1017/S1355770X08004567>; published version (institutional repository, labelled published version): Lemma 1 with equations (21)–(23), Proposition 1 with equations (24)–(26), Proposition 2 with equations (27)–(28).
+- C. Di Maria and S. Valente, "Hicks meets Hotelling: the direction of technical change in capital–resource economies", *Environment and Development Economics* 13(6):691–717, 2008, <https://doi.org/10.1017/S1355770X08004567>; published version (institutional repository, labelled published version): Lemma 1 with equations (21)–(23), Proposition 1 with equations (24)–(26), Proposition 2 with equations (27)–(28) and, in its proof, the constancy of the interest rate, printed p. 702.
