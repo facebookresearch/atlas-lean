@@ -12,35 +12,41 @@ public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 public import MathlibExt.Computability.BinaryNatEncoding
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.CookLevin
 
 /-!
 # Polynomial-time validity of weighted three-candidate manipulation instances
 
 Instances of the three-candidate weighted manipulation problems are triples
-`(S, T, p) : List (List ℕ × ℕ) × List ℕ × ℕ`: the nonmanipulators' votes `S`, each a list of
-candidates with a weight, the manipulators' weights `T` and the preferred candidate `p`. An
-instance is well formed when every vote of `S` is a permutation of `[0, 1, 2]` and `p < 3`.
+`(S, T, p) : List (List ℕ × ℕ) × List ℕ × ℕ`: the nonmanipulators' votes `S`, each a ranking
+(a list of candidates) with a weight, the manipulators' weights `T` and the preferred candidate
+`p`. An instance is well formed when every ranking of `S` is a permutation of `[0, 1, 2]` and
+`p < 3`; the weights are arbitrary natural numbers.
 
-This module decides, by one finite-state pass over the raw bit string, whether a bit string
-decodes, under the canonical `BitstringEncoding`, to a well-formed instance
-(`instanceValid`, `instanceValid_eq_true_iff`, `isPolyTime_instanceValid`). The generic decoder
-reads every bit list as a natural number, including false-ended lists that the encoder never
-writes, so the pass classifies each number payload exactly as `Computability.decodeNat` reads
-it (`leafClass_eq`).
+The public results quantify over all bit strings `x : List Bool`, read with the generic decoder
+`bitDecode` of `BitstringEncoding`:
 
-The pass is assembled from two generic checkers that mirror the decoder:
+* `instanceValid x` is a Boolean test;
+* `instanceValid_eq_true_iff`: it holds exactly when `bitDecode x = some (S, T, p)` for a
+  well-formed `(S, T, p)`;
+* `isPolyTime_instanceValid`: it is polynomial-time.
 
-* `frameFoldStep` folds a checker over every frame of a frame sequence and fails exactly when
-  `undelimitBlocks` fails (`frameFoldFin_foldl`);
-* `headStep` runs one checker on the first frame and another on the raw rest and fails exactly
-  when `undelimit` fails (`headFin_foldl`).
+The decoder is not injective. Besides the canonical bytes `bitEncode (S, T, p)` it accepts
+strings whose number payloads are noncanonical, such as bit lists ending in `false`, which the
+encoder never writes, and reads each payload with `Computability.decodeNat`. Validity is a
+property of the decoded tuple, so it holds on such strings too; it does not say that `x` is
+the canonical encoding of its tuple.
 
-Any fold with a finite state is computed in polynomial time (`isPolyTime_foldl`), through the
-base finite-state scans of `StreamScan`.
+The test is one finite-state pass over the raw string. Its private construction mirrors the
+decoder: a frame-wise fold that fails exactly when `undelimitBlocks` fails, a head-frame
+checker that fails exactly when `undelimit` fails, and a five-state classifier that reads every
+number payload as `decodeNat` does, false-ended payloads included. A fold with a finite state
+is polynomial-time through the base finite-state scans of `StreamScan`. These helpers are
+private to this module; `VetoManipulationMembershipMap` reaches them with `import all`.
 -/
 
-@[expose] public section
+public section
 
 namespace Cslib.Complexity.Karp.ManipulationInstance
 
@@ -52,7 +58,8 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Str
 /-- **A finite-state fold is polynomial-time.** If the state type is finite, reading a bit string
 from left to right with `step` from `q₀` and returning `fin` of the final state is
 polynomial-time. -/
-theorem isPolyTime_foldl {Q : Type} [Finite Q] (step : Q → Bool → Q) (q₀ : Q) (fin : Q → Bool) :
+private theorem isPolyTime_foldl {Q : Type} [Finite Q] (step : Q → Bool → Q) (q₀ : Q)
+    (fin : Q → Bool) :
     IsPolyTime fun s : List Bool => fin (s.foldl step q₀) := by
   have hs : ∀ (s : List Bool) (q : Q),
       scan (fun q b => (step q b, ([] : List Bool))) (fun q => [fin q]) q s =
@@ -76,7 +83,7 @@ variable {Q A β : Type} (F : Q → Bool → Q) (q₀ : Q) (res : Q → β) (agg
 /-- **One step of the frame-wise checker.** Between frames the state is `none`; inside a frame
 it is the inner state and whether a payload bit is due. Each completed frame is folded into the
 accumulator with `agg` applied to `res` of its final inner state. -/
-def frameFoldStep : Option (Q × Bool) × A → Bool → Option (Q × Bool) × A
+private def frameFoldStep : Option (Q × Bool) × A → Bool → Option (Q × Bool) × A
   | (none, a), true => (some (q₀, true), a)
   | (none, a), false => (none, agg a (res q₀))
   | (some (q, true), a), b => (some (F q b, false), a)
@@ -84,18 +91,18 @@ def frameFoldStep : Option (Q × Bool) × A → Bool → Option (Q × Bool) × A
   | (some (q, false), a), false => (none, agg a (res q))
 
 /-- The accumulator, if the input ended between frames. -/
-def frameFoldFin : Option (Q × Bool) × A → Option A
+private def frameFoldFin : Option (Q × Bool) × A → Option A
   | (none, a) => some a
   | (some _, _) => none
 
-theorem frameFoldStep_mid (p r : List Bool) (q : Q) (a : A) :
+private theorem frameFoldStep_mid (p r : List Bool) (q : Q) (a : A) :
     (delimit p ++ r).foldl (frameFoldStep F q₀ res agg) (some (q, false), a) =
       r.foldl (frameFoldStep F q₀ res agg) (none, agg a (res (p.foldl F q))) := by
   induction p generalizing q with
   | nil => rfl
   | cons c p ih => exact ih (F q c)
 
-theorem frameFoldStep_frame (p r : List Bool) (a : A) :
+private theorem frameFoldStep_frame (p r : List Bool) (a : A) :
     (delimit p ++ r).foldl (frameFoldStep F q₀ res agg) (none, a) =
       r.foldl (frameFoldStep F q₀ res agg) (none, agg a (res (p.foldl F q₀))) := by
   cases p with
@@ -129,7 +136,7 @@ private theorem undelimitBlocks_none {s : List Bool} (hs : s ≠ []) (h : undeli
 
 /-- **The frame-wise checker mirrors the frame decoder.** It succeeds exactly when the input
 splits into frames, and then returns the fold of `agg` over the frames' inner results. -/
-theorem frameFoldFin_foldl (s : List Bool) (a : A) :
+private theorem frameFoldFin_foldl (s : List Bool) (a : A) :
     frameFoldFin (s.foldl (frameFoldStep F q₀ res agg) (none, a)) =
       (undelimitBlocks s).map fun ps => ps.foldl (fun a p => agg a (res (p.foldl F q₀))) a := by
   induction hn : s.length using Nat.strong_induction_on generalizing s a with
@@ -160,18 +167,18 @@ variable {Q₁ Q₂ β γ : Type} (F₁ : Q₁ → Bool → Q₁) (res₁ : Q₁
 /-- **One step of the head-frame checker.** While inside the first frame the state is the first
 checker's state and whether a payload bit is due; after it, the first result and the second
 checker's state. -/
-def headStep : (Q₁ × Bool) ⊕ (β × Q₂) → Bool → (Q₁ × Bool) ⊕ (β × Q₂)
+private def headStep : (Q₁ × Bool) ⊕ (β × Q₂) → Bool → (Q₁ × Bool) ⊕ (β × Q₂)
   | .inl (q, true), b => .inl (F₁ q b, false)
   | .inl (q, false), true => .inl (q, true)
   | .inl (q, false), false => .inr (res₁ q, q₂)
   | .inr (r, q), b => .inr (r, F₂ q b)
 
 /-- Both results, if the first frame was complete. -/
-def headFin (res₂ : Q₂ → γ) : (Q₁ × Bool) ⊕ (β × Q₂) → Option (β × γ)
+private def headFin (res₂ : Q₂ → γ) : (Q₁ × Bool) ⊕ (β × Q₂) → Option (β × γ)
   | .inl _ => none
   | .inr (r, q) => some (r, res₂ q)
 
-theorem headStep_tail (s : List Bool) (r : β) (q : Q₂) :
+private theorem headStep_tail (s : List Bool) (r : β) (q : Q₂) :
     s.foldl (headStep F₁ res₁ F₂ q₂) (.inr (r, q)) = .inr (r, s.foldl F₂ q) := by
   induction s generalizing q with
   | nil => rfl
@@ -179,7 +186,7 @@ theorem headStep_tail (s : List Bool) (r : β) (q : Q₂) :
 
 /-- **The head-frame checker mirrors the pair decoder.** It succeeds exactly when the input
 starts with a complete frame, and then returns both checkers' results. -/
-theorem headFin_foldl (res₂ : Q₂ → γ) (s : List Bool) (q : Q₁) :
+private theorem headFin_foldl (res₂ : Q₂ → γ) (s : List Bool) (q : Q₁) :
     headFin res₂ (s.foldl (headStep F₁ res₁ F₂ q₂) (.inl (q, false))) =
       (undelimit s).map fun pr => (res₁ (pr.1.foldl F₁ q), res₂ (pr.2.foldl F₂ q₂)) := by
   induction s using undelimit.induct generalizing q with
@@ -200,14 +207,14 @@ end Head
 
 /-- **One step of the number classifier.** States `0`, `1`, `2`, `3` stand for the bit lists
 `[]`, `[true]`, `[false]`, `[false, true]`; state `4` for every longer or other list. -/
-def leafStep : Fin 5 → Bool → Fin 5
+private def leafStep : Fin 5 → Bool → Fin 5
   | 0, true => 1
   | 0, false => 2
   | 2, true => 3
   | _, _ => 4
 
 /-- The class of a number: its value if it is below `3`, else `3`. -/
-def leafRes : Fin 5 → ℕ
+private def leafRes : Fin 5 → ℕ
   | 0 => 0
   | 1 => 1
   | 2 => 2
@@ -221,7 +228,8 @@ private theorem leafStep_four (l : List Bool) : l.foldl leafStep 4 = 4 := by
 
 /-- **The classifier reads numbers as the decoder does.** On every bit list `l` it returns
 `min (decodeNat l) 3`, false-ended payloads included. -/
-theorem leafClass_eq (l : List Bool) : leafRes (l.foldl leafStep 0) = min (decodeNat l) 3 := by
+private theorem leafClass_eq (l : List Bool) :
+    leafRes (l.foldl leafStep 0) = min (decodeNat l) 3 := by
   match l with
   | [] => decide
   | [true] => decide
@@ -249,19 +257,19 @@ theorem leafClass_eq (l : List Bool) : leafRes (l.foldl leafStep 0) = min (decod
 /-! ### Rankings: three distinct entries among `0, 1, 2` -/
 
 /-- Number of entries (capped at `4`) and whether the classes `0`, `1`, `2`, `3` occur. -/
-abbrev RankAcc := Fin 5 × Bool × Bool × Bool × Bool
+private abbrev RankAcc := Fin 5 × Bool × Bool × Bool × Bool
 
 /-- Record one entry class. -/
-def rankAgg : RankAcc → ℕ → RankAcc
+private def rankAgg : RankAcc → ℕ → RankAcc
   | (n, s₀, s₁, s₂, s₃), k =>
     (if n.val < 4 then n + 1 else 4, s₀ || decide (k = 0), s₁ || decide (k = 1),
       s₂ || decide (k = 2), s₃ || decide (k = 3))
 
 /-- No entry recorded yet. -/
-def rankAcc₀ : RankAcc := (0, false, false, false, false)
+private def rankAcc₀ : RankAcc := (0, false, false, false, false)
 
 /-- Exactly three entries, with classes `0`, `1` and `2` and none of class `3`. -/
-def rankOk : RankAcc → Bool
+private def rankOk : RankAcc → Bool
   | (n, s₀, s₁, s₂, s₃) => n == 3 && s₀ && s₁ && s₂ && !s₃
 
 private def rankSt (L : List ℕ) : RankAcc :=
@@ -327,7 +335,7 @@ private theorem rankOk_rankSt (L : List ℕ) :
 
 /-- **The ranking checker.** Folding the entry classes of number payloads `es` into `rankAcc₀`
 accepts exactly when the decoded entries are a permutation of `[0, 1, 2]`. -/
-theorem rankOk_foldl (es : List (List Bool)) :
+private theorem rankOk_foldl (es : List (List Bool)) :
     rankOk (es.foldl (fun a e => rankAgg a (leafRes (e.foldl leafStep 0))) rankAcc₀) =
       decide ((es.map decodeNat).Perm [0, 1, 2]) := by
   have h0 : rankAcc₀ = rankSt [] := rfl
@@ -341,64 +349,67 @@ theorem rankOk_foldl (es : List (List Bool)) :
 /-! ### The instance checker -/
 
 /-- Checker state for a ranking: the frame-wise fold of entry classes. -/
-abbrev RankQ := Option (Fin 5 × Bool) × RankAcc
+private abbrev RankQ := Option (Fin 5 × Bool) × RankAcc
 
 /-- One step of the ranking checker. -/
-def rankStep : RankQ → Bool → RankQ := frameFoldStep leafStep 0 leafRes rankAgg
+private def rankStep : RankQ → Bool → RankQ := frameFoldStep leafStep 0 leafRes rankAgg
 
 /-- Checker state for a vote: its ranking frame, then its raw weight. -/
-abbrev VoteQ := (RankQ × Bool) ⊕ (Option RankAcc × Unit)
+private abbrev VoteQ := (RankQ × Bool) ⊕ (Option RankAcc × Unit)
 
 /-- One step of the vote checker. -/
-def voteStep : VoteQ → Bool → VoteQ := headStep rankStep frameFoldFin (fun _ _ => ()) ()
+private def voteStep : VoteQ → Bool → VoteQ := headStep rankStep frameFoldFin (fun _ _ => ()) ()
 
 /-- Start of a vote. -/
-def voteStart : VoteQ := .inl ((none, rankAcc₀), false)
+private def voteStart : VoteQ := .inl ((none, rankAcc₀), false)
 
 /-- A vote is accepted when its ranking frame is complete and is a ranking of `0, 1, 2`. -/
-def voteOk (q : VoteQ) : Bool :=
+private def voteOk (q : VoteQ) : Bool :=
   match headFin (fun _ : Unit => ()) q with
   | some (some a, _) => rankOk a
   | _ => false
 
 /-- Checker state for the list of votes. -/
-abbrev VotesQ := Option (VoteQ × Bool) × Bool
+private abbrev VotesQ := Option (VoteQ × Bool) × Bool
 
 /-- One step of the vote-list checker: every vote must be accepted. -/
-def votesStep : VotesQ → Bool → VotesQ := frameFoldStep voteStep voteStart voteOk (· && ·)
+private def votesStep : VotesQ → Bool → VotesQ := frameFoldStep voteStep voteStart voteOk (· && ·)
 
 /-- Checker state for a list of numbers: framing only. -/
-abbrev FramesQ := Option (Unit × Bool) × Unit
+private abbrev FramesQ := Option (Unit × Bool) × Unit
 
 /-- One step of the number-list checker. -/
-def framesStep : FramesQ → Bool → FramesQ :=
+private def framesStep : FramesQ → Bool → FramesQ :=
   frameFoldStep (fun _ _ => ()) () (fun _ => ()) (fun _ _ => ())
 
 /-- Checker state for the manipulators' weights followed by the preferred candidate. -/
-abbrev RestQ := (FramesQ × Bool) ⊕ (Option Unit × Fin 5)
+private abbrev RestQ := (FramesQ × Bool) ⊕ (Option Unit × Fin 5)
 
 /-- One step of the checker for the manipulators' weights and the preferred candidate. -/
-def restStep : RestQ → Bool → RestQ := headStep framesStep frameFoldFin leafStep 0
+private def restStep : RestQ → Bool → RestQ := headStep framesStep frameFoldFin leafStep 0
 
 /-- Start of the manipulators' weights. -/
-def restStart : RestQ := .inl ((none, ()), false)
+private def restStart : RestQ := .inl ((none, ()), false)
 
 /-- Checker state for a whole instance. -/
-abbrev InstQ := (VotesQ × Bool) ⊕ (Option Bool × RestQ)
+private abbrev InstQ := (VotesQ × Bool) ⊕ (Option Bool × RestQ)
 
 /-- One step of the instance checker. -/
-def instStep : InstQ → Bool → InstQ := headStep votesStep frameFoldFin restStep restStart
+private def instStep : InstQ → Bool → InstQ := headStep votesStep frameFoldFin restStep restStart
 
 /-- Start of an instance. -/
-def instStart : InstQ := .inl ((none, true), false)
+private def instStart : InstQ := .inl ((none, true), false)
 
 /-- What the instance checker found: whether the votes decode and are rankings, whether the
 weights decode, and the class of the preferred candidate. -/
-def instRes (q : InstQ) : Option (Option Bool × Option (Option Unit × ℕ)) :=
+private def instRes (q : InstQ) : Option (Option Bool × Option (Option Unit × ℕ)) :=
   headFin (headFin leafRes) q
 
-/-- **Validity of an encoded instance.** The bit string decodes to an instance whose votes are
-rankings of `0, 1, 2` and whose preferred candidate is below `3`. -/
+/-- **Validity of an encoded three-candidate weighted manipulation instance.** For every bit
+string `x`, `instanceValid x` is `true` exactly when the generic decoder reads `x` as some
+`(S, T, p) : List (List ℕ × ℕ) × List ℕ × ℕ` in which every ranking of `S` is a permutation of
+`[0, 1, 2]` and `p < 3` (`instanceValid_eq_true_iff`). It tests the decoded tuple, not
+canonical bytes: `x` need not equal `bitEncode (S, T, p)`. -/
 def instanceValid (x : List Bool) : Bool :=
   match instRes (x.foldl instStep instStart) with
   | some (some okS, some (some _, pc)) => okS && decide (pc < 3)
@@ -406,12 +417,13 @@ def instanceValid (x : List Bool) : Bool :=
 
 /-- **The preferred candidate of an encoded instance**, as `min p 3`; `3` if the string does not
 split into the three fields. -/
-def pClass (x : List Bool) : ℕ :=
+private def pClass (x : List Bool) : ℕ :=
   match instRes (x.foldl instStep instStart) with
   | some (_, some (_, pc)) => pc
   | _ => 3
 
-/-- **Validity is decided in polynomial time.** -/
+/-- **Validity is decided in polynomial time.** `instanceValid`, a function on all bit strings,
+is polynomial-time (`IsPolyTime`). -/
 theorem isPolyTime_instanceValid : IsPolyTime instanceValid :=
   isPolyTime_foldl instStep instStart fun q =>
     match instRes q with
@@ -419,7 +431,7 @@ theorem isPolyTime_instanceValid : IsPolyTime instanceValid :=
     | _ => false
 
 /-- **Each class test of the preferred candidate is decided in polynomial time.** -/
-theorem isPolyTime_pClass_eq (c : ℕ) : IsPolyTime fun x => decide (pClass x = c) :=
+private theorem isPolyTime_pClass_eq (c : ℕ) : IsPolyTime fun x => decide (pClass x = c) :=
   isPolyTime_foldl instStep instStart fun q =>
     decide ((match instRes q with
     | some (_, some (_, pc)) => pc
@@ -455,7 +467,7 @@ private theorem foldl_and {γ : Type} (f : γ → Bool) (ps : List γ) (b : Bool
   | cons p ps ih => simp [ih, Bool.and_assoc]
 
 /-- **What the instance checker computes**, in terms of the raw framing of the input. -/
-theorem instRes_foldl (x : List Bool) :
+private theorem instRes_foldl (x : List Bool) :
     instRes (x.foldl instStep instStart) =
       (undelimit x).map fun pr =>
         ((undelimitBlocks pr.1).map fun vs => vs.all fun v => voteOk (v.foldl voteStep voteStart),
@@ -470,7 +482,7 @@ theorem instRes_foldl (x : List Bool) :
   simp only [votesStep, framesStep, frameFoldFin_foldl, leafClass_eq, foldl_and, Bool.true_and]
 
 /-- The pair decoder: one frame for the first component, the rest for the second. -/
-theorem bitDecode_prod_eq {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+private theorem bitDecode_prod_eq {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (s : List Bool) :
     bitDecode (α := α × β) s = (undelimit s).bind fun pr =>
       (bitDecode (α := α) pr.1).bind fun a => (bitDecode (α := β) pr.2).map fun b => (a, b) := by
@@ -486,24 +498,11 @@ theorem bitDecode_prod_eq {α β : Type} [BitstringEncoding α] [BitstringEncodi
     rcases bitDecode (α := α) block with _ | a <;> rcases bitDecode (α := β) rest with _ | b <;> rfl
 
 /-- The list decoder: split into frames, then decode each. -/
-theorem bitDecode_list_eq {α : Type} [BitstringEncoding α] (s : List Bool) :
+private theorem bitDecode_list_eq {α : Type} [BitstringEncoding α] (s : List Bool) :
     bitDecode (α := List α) s = (undelimitBlocks s).bind (·.mapM (bitDecode (α := α))) := rfl
 
 /-- Every bit list decodes to a natural number. -/
-theorem bitDecode_nat_eq (s : List Bool) : bitDecode (α := ℕ) s = some (decodeNat s) := rfl
-
-/-- Decoding a list of number payloads never fails. -/
-theorem mapM_bitDecode_nat (l : List (List Bool)) :
-    l.mapM (bitDecode (α := ℕ)) = some (l.map decodeNat) := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => simp [List.mapM_cons, ih, bitDecode_nat_eq]
-
-/-- A list of numbers decodes exactly when it splits into frames. -/
-theorem bitDecode_listNat_eq (s : List Bool) :
-    bitDecode (α := List ℕ) s = (undelimitBlocks s).map (·.map decodeNat) := by
-  rw [bitDecode_list_eq]
-  cases undelimitBlocks s <;> simp [mapM_bitDecode_nat]
+private theorem bitDecode_nat_eq (s : List Bool) : bitDecode (α := ℕ) s = some (decodeNat s) := rfl
 
 private theorem vote_iff (v : List Bool) :
     (∃ e, bitDecode (α := List ℕ × ℕ) v = some e ∧ e.1.Perm [0, 1, 2]) ↔
@@ -511,7 +510,7 @@ private theorem vote_iff (v : List Bool) :
   rw [voteOk_foldl, bitDecode_prod_eq]
   rcases hv : undelimit v with _ | ⟨rb, wb⟩
   · simp
-  · simp only [Option.bind_some, bitDecode_listNat_eq, bitDecode_nat_eq]
+  · simp only [Option.bind_some, decode_list_nat, bitDecode_nat_eq]
     rcases undelimitBlocks rb with _ | es <;> simp
 
 private theorem votes_iff (vs : List (List Bool)) :
@@ -540,8 +539,11 @@ private theorem votes_iff (vs : List (List Bool)) :
         · exact hpe
         · exact hp e' h
 
-/-- **The checker decides validity.** `valid x` holds exactly when `x` decodes to an instance
-whose votes are rankings of `0, 1, 2` and whose preferred candidate is below `3`. -/
+/-- **What the validity test decides.** For every bit string `x`, `instanceValid x = true` if
+and only if there are `S`, `T` and `p` with `bitDecode x = some (S, T, p)`, the ranking `v.1`
+of every vote `v ∈ S` a permutation of `[0, 1, 2]`, and `p < 3`. The weights in `S` and `T` are
+unconstrained, and `x` may carry noncanonical number payloads: the statement is about the
+decoded tuple, not about `x` being `bitEncode (S, T, p)`. -/
 theorem instanceValid_eq_true_iff (x : List Bool) :
     instanceValid x = true ↔ ∃ S T p,
       bitDecode (α := List (List ℕ × ℕ) × List ℕ × ℕ) x = some (S, T, p) ∧
@@ -557,7 +559,7 @@ theorem instanceValid_eq_true_iff (x : List Bool) :
   · simp [hs]
   rcases ht : undelimitBlocks tb with _ | ts
   · simp [hs, hr, ht]
-  simp only [Option.map_some, Option.bind_some, hs, hr, ht, mapM_bitDecode_nat]
+  simp only [Option.map_some, Option.bind_some, hs, hr, ht, mapM_decode_nat]
   rw [Bool.and_eq_true, decide_eq_true_eq, ← votes_iff]
   constructor
   · rintro ⟨⟨S, hS, hp⟩, h3⟩
@@ -572,7 +574,7 @@ theorem instanceValid_eq_true_iff (x : List Bool) :
 
 /-- **The class of the preferred candidate.** On a bit string decoding to `(S, T, p)`,
 `pClass` is `min p 3`. -/
-theorem pClass_of_bitDecode {x : List Bool} {S : List (List ℕ × ℕ)} {T : List ℕ} {p : ℕ}
+private theorem pClass_of_bitDecode {x : List Bool} {S : List (List ℕ × ℕ)} {T : List ℕ} {p : ℕ}
     (h : bitDecode (α := List (List ℕ × ℕ) × List ℕ × ℕ) x = some (S, T, p)) :
     pClass x = min p 3 := by
   unfold pClass
@@ -592,29 +594,5 @@ theorem pClass_of_bitDecode {x : List Bool} {S : List (List ℕ × ℕ)} {T : Li
     simp only [Option.bind_some, Option.map_some, Option.some.injEq, Prod.mk.injEq] at h
     exact h.2.2
   simp [hr, hp]
-
-/-- **Inverse of the frame decoder.** A bit string that splits into frames is their
-concatenation. -/
-theorem eq_flatten_of_undelimitBlocks {s : List Bool} {ps : List (List Bool)}
-    (h : undelimitBlocks s = some ps) : s = (ps.map delimit).flatten := by
-  induction hn : s.length using Nat.strong_induction_on generalizing s ps with
-  | _ n ih =>
-    by_cases hs : s = []
-    · subst hs
-      have : ps = [] := by simpa [undelimitBlocks, undelimitBlocksAux] using h.symm
-      simp [this]
-    cases hu : undelimit s with
-    | none => rw [undelimitBlocks_none hs hu] at h; contradiction
-    | some pr =>
-      obtain ⟨p, r⟩ := pr
-      obtain rfl := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
-      rw [blocks_delimit] at h
-      rcases hr : undelimitBlocks r with _ | ps'
-      · simp [hr] at h
-      · simp only [hr, Option.map_some, Option.some.injEq] at h
-        subst h
-        have hl : r.length < n := by
-          rw [← hn, List.length_append, length_delimit]; omega
-        simp [ih r.length hl hr rfl]
 
 end Cslib.Complexity.Karp.ManipulationInstance
