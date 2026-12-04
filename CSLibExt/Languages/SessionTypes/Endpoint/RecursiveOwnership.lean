@@ -81,34 +81,31 @@ theorem nil_typed (n : Nat) (Γ : ServiceEnv) : HasType n Γ ∅ .nil :=
   HasType.of_finite (Conversion.RankedType.nil Context.completed_empty
     (fun _ hx => False.elim (Finmap.notMem_empty hx))) (separated_empty Γ)
 
+/-- If `services r` declares `sig` at trigger `s`, `b` is fresh from both triggers,
+`sig.priority < sig.capability.rank` and `b` is closed at depth `n`, then sending `b` on `s`
+and stopping is typed under the sole key `⟨b, sig.role⟩` at capability `sig.capability`. -/
+private theorem singleton_invoke_typed {n s : Nat} {r : Role} {sig : ServiceSignature} {b : Name}
+    (hs : (services r).lookup s = some sig) (hf : EndpointFresh b)
+    (hrank : sig.priority < sig.capability.rank) (hb : b.ClosedAt n) :
+    HasType n (services r) (Finmap.singleton (⟨b, sig.role⟩ : Key) sig.capability)
+      (.out (.const s) b .nil) := by
+  apply HasType.invoke hs (endpoint_separated r sig.role b sig.capability hf)
+    Finmap.lookup_singleton_eq rfl (Capability.Equivalent.refl _)
+    (invocation_priority_singleton _ _ _ hrank) hb
+  rw [erase_singleton]
+  exact nil_typed n _
+
 /-- Reentry transfers the actual sender capability out, preserving role/rank/code. -/
 theorem sender_request_typed {n : Nat} (r : Role) (b : Name) (hb : b.ClosedAt n)
     (hf : EndpointFresh b) : HasType n (services r)
-    (Finmap.singleton (⟨b, r⟩ : Key) recurringCap) (senderRequest b) := by
-  apply HasType.invoke (s := 710) (sig := senderSignature r) (e := ⟨b, r⟩) (v := recurringCap)
-    (sender_declared r) (endpoint_separated r r b recurringCap hf)
-  · exact Finmap.lookup_singleton_eq
-  · rfl
-  · exact Capability.Equivalent.refl _
-  · exact invocation_priority_singleton _ _ _ (by decide : 0 < 7)
-  · exact hb
-  · rw [erase_singleton]
-    exact nil_typed n _
+    (Finmap.singleton (⟨b, r⟩ : Key) recurringCap) (senderRequest b) :=
+  singleton_invoke_typed (sender_declared r) hf (by decide : 0 < 7) hb
 
 /-- Reentry of the opposite role likewise consumes EXACTLY its own linear slot. -/
 theorem receiver_request_typed {n : Nat} (r : Role) (b : Name) (hb : b.ClosedAt n)
     (hf : EndpointFresh b) : HasType n (services r)
-    (Finmap.singleton (⟨b, r.opposite⟩ : Key) recurringCap.dual) (receiverRequest b) := by
-  apply HasType.invoke (s := 711) (sig := receiverSignature r) (e := ⟨b, r.opposite⟩)
-    (v := recurringCap.dual) (receiver_declared r)
-    (endpoint_separated r r.opposite b recurringCap.dual hf)
-  · exact Finmap.lookup_singleton_eq
-  · rfl
-  · exact Capability.Equivalent.refl _
-  · exact invocation_priority_singleton _ _ _ (by decide : 0 < 7)
-  · exact hb
-  · rw [erase_singleton]
-    exact nil_typed n _
+    (Finmap.singleton (⟨b, r.opposite⟩ : Key) recurringCap.dual) (receiverRequest b) :=
+  singleton_invoke_typed (receiver_declared r) hf (by decide : 0 < 7) hb
 
 /-- One linear session send keeps the same actual guarded protocol cursor and rank. -/
 theorem sender_worker_typed {n : Nat} (r : Role) (b : Name) (hb : b.ClosedAt n)
