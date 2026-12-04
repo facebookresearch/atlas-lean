@@ -68,6 +68,8 @@ namespace Domains.Biology.Ecology.TwoColoredMoran
 
 open BirthDeathMoran
 
+universe u
+
 /-! ### The setting -/
 
 -- The two colors of the nodes of a two-colored graph.
@@ -76,7 +78,7 @@ inductive NodeColor where
   | red
   deriving DecidableEq
 
-variable {V : Type*}
+variable {V : Type u}
 
 -- The value `xG` on a green node and `xR` on a red node: the color-to-fitness map of a type with
 -- fitness `xG` on green and `xR` on red nodes.
@@ -623,7 +625,7 @@ random node among `B` and of a single `B` placed at a uniformly random node amon
 4. `ρ_B` is given by items 2 and 3 with the roles of `(a_G, a_R)` and `(b_G, b_R)` exchanged;
 5. `ρ_A` and `ρ_B` depend on the graph only through `(N_G, N_R, k_G, k_R)`: every connected
    finite simple graph with a proper green and red coloring with the same `N_G`, `N_R`, `k_G` and
-   `k_R` has the same `ρ_A` and `ρ_B`;
+   `k_R`, on a vertex type in the same universe as that of `G`, has the same `ρ_A` and `ρ_B`;
 6. if `G` is regular, `k_G = k_R`, and has at least two nodes, then `N_G = N_R` and `G` has the
    same `ρ_A` and `ρ_B` as the complete bipartite graph `K_{N/2,N/2}` with one part green and the
    other red, whatever the degree.
@@ -654,7 +656,7 @@ theorem fixationProb_twoColored_biregular (hG : G.Connected) (c : G.Coloring Nod
             zetaRed bG bR aG aR kG kR ^ #{v | c v = .red})) ∧
     (bG * bR = aG * aR →
       fixationProb G (colorFitness c bG bR) (colorFitness c aG aR) = 1 / Fintype.card V) ∧
-    (∀ {W : Type*} [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj]
+    (∀ {W : Type u} [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj]
         (d : H.Coloring NodeColor), H.Connected → (∀ w, d w = .green → H.degree w = kG) →
         (∀ w, d w = .red → H.degree w = kR) → #{w | d w = .green} = #{v | c v = .green} →
         #{w | d w = .red} = #{v | c v = .red} →
