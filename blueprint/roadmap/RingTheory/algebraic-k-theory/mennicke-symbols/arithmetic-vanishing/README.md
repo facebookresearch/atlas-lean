@@ -10,3 +10,5 @@ Local norm-residue symbols and prime approximation give the arithmetic unit-idea
 - [Polynomial and principal-unit inputs](polynomial-and-principal-unit-inputs/README.md)
 
 - [Prime approximation inputs](prime-approximation-inputs/README.md)
+
+- [Period and power reduction](period-and-power-reduction/README.md)
