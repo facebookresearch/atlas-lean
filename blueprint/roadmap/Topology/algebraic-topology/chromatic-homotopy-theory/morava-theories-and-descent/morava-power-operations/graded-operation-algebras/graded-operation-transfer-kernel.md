@@ -1,7 +1,9 @@
 # The Thom-transfer kernel in degree minus q
 
 Write rho_m for the real permutation representation and bar-rho_m for its reduced part. The weight-p^k additive operations are the primitive transfer kernel
+
 $$\Gamma^q[k]\subset\operatorname{Hom}_{E_*}(L_q, T_{p^k}(L_q))\cong E_0^\wedge(B\Sigma_{p^k}^{-q\bar\rho_{p^k}}), $$
+
 where the kernel is tested by completed homology transfers to all proper partition subgroups with the same restricted virtual representation. All ordinary degrees, twists and source actions are retained.
 
 ## Proof sketch

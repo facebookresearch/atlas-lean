@@ -1,7 +1,9 @@
 # The transfer-kernel weight description of Gamma
 
 Under T_m(E*)≅E_*^∧BΣ_m, additive operations decompose Γ=⊕_{k≥0}Γ[k], where
+
 $$\Gamma[k]=\ker\big(E_0^\wedge B\Sigma_{p^k}\to\bigoplus_{0<i<p^k}E_0^\wedge B(\Sigma_i\times\Sigma_{p^k-i})\big).$$
+
 All non-p-power weight kernels vanish. The maps in this kernel are homology transfers dual to cohomology transfers, not restriction maps with the same name.
 
 ## Proof sketch

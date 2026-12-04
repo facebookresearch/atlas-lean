@@ -1,7 +1,9 @@
 # The finite-sum binomial formula for extended powers
 
 For $m\ge0$,
+
 $$P_m(M\vee N)\simeq\bigvee_{i+j=m}P_i(M)\wedge_EP_j(N).$$
+
 The action on each summand is obtained from the actual permutation orbit of tensor positions, with its $\Sigma_i\times\Sigma_j$ stabilizer.
 
 ## Proof sketch

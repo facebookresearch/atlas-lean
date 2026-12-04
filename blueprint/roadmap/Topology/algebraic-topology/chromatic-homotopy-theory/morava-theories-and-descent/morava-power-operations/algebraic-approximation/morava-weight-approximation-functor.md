@@ -1,7 +1,9 @@
 # The weight-m algebraic approximation functor
 
 Let i:hMod_E^ff→hMod_E and j:Mod_E*^ff→Mod_E* be full inclusions. Define
+
 $$\mathbb T_m=\operatorname{Lan}_{\pi_*i}(\pi_*LP_mi).$$
+
 For finite-free N*, choose F with π*F=N*; the canonical value is $\mathbb T_mN_*\cong\pi_*LP_mF$. Put $\mathbb T=\bigoplus_{m\ge0}\mathbb T_m$. The finite-free source is essentially small; the target is the category of twisted parity coefficient modules.
 
 ## Depends on
