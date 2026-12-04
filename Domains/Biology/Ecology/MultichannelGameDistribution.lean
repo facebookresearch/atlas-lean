@@ -25,8 +25,9 @@ action first. A behaviour strategy (`Strategy`) gives, after every history of ea
 from the player's own side, a probability vector over the player's action profiles, so a player may
 correlate its actions across the games; player II reads the history with `CD` and `DC` exchanged in
 every game, so that the same strategy can be used by either player. Two strategies determine the
-distribution of the outcome of round `t` (`outcomeDist`). For `m = 1` this is the model of
-`IteratedGameMeanDistribution` (`outcomeDist_ofSingle`).
+distribution of the outcome of round `t` (`outcomeDist`). For `m = 1`, `ofSingle` embeds the
+strategies of `IteratedGameMeanDistribution`, with the same round distributions
+(`outcomeDist_ofSingle`).
 
 Implementation errors (`withErrors`) flip every intended action, in every game, independently with
 probability `ε`. A reactive strategy (`reactive`) cooperates in game `k` with a probability that
@@ -113,7 +114,9 @@ and every action profile `a : Fin m → Bool`, the probability `play t h a` of p
 with the strategy's own action first, and `a k = true` means cooperation in game `k`.
 
 Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, Nature Communications 11 (2020), 3885,
-Supplementary Note 2 and Supplementary Note 3 (strategies of arbitrary complexity). -/
+Supplementary Note 2 and Supplementary Note 3 (strategies that may depend on the whole history).
+Letting a player correlate its actions across the games is a generalization made here: in the
+source, players decide independently for each game. -/
 @[ext]
 structure Strategy (m : ℕ) where
   /-- The probability of playing the action profile `a` in round `t` after the history `h`. -/
@@ -149,7 +152,8 @@ with `CD` and `DC` exchanged in every game; the weight of a history is the produ
 of its outcomes. Outcomes are seen from player I's side.
 
 Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, Nature Communications 11 (2020), 3885,
-Supplementary Note 2, Eqs. (10)–(11). -/
+Supplementary Note 5, proof of Akin's lemma, Eq. (51), where `v(t)` is the expected outcome
+distribution of round `t`. -/
 def outcomeDist (σ τ : Strategy m) (t : ℕ) (ω : Fin m → Fin 4) : ℝ :=
   ∑ h : Fin t → Fin m → Fin 4, histProb σ τ t h * stepProb σ τ t h ω
 
@@ -157,6 +161,8 @@ section Play
 
 variable (σ τ : Strategy m)
 
+/- A sum over the histories of `t + 1` rounds is a sum over the histories of `t` rounds and the
+outcome of the last round. -/
 private theorem sum_snoc {M : Type*} [AddCommMonoid M] (t : ℕ)
     (f : (Fin (t + 1) → Fin m → Fin 4) → M) :
     ∑ h, f h = ∑ h : Fin t → Fin m → Fin 4, ∑ ω, f (Fin.snoc h ω) := by
@@ -291,8 +297,8 @@ end Swap
 /-! ### Products over the games -/
 
 /- A sum over action profiles of a product of per-game weights is the product of the per-game
-sums. -/
-theorem sum_prod_bool (w : Fin m → Bool → ℝ) :
+sums (`Fintype.prod_sum` with `Fintype.sum_bool`). -/
+private theorem sum_prod_bool (w : Fin m → Bool → ℝ) :
     ∑ a : Fin m → Bool, ∏ k, w k (a k) = ∏ k, (w k true + w k false) := by
   rw [← Fintype.prod_sum]
   simp
@@ -511,6 +517,8 @@ def ofSingle (σ : IteratedGameMeanDistribution.Strategy) : Strategy 1 where
     rw [← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp]
     simp [bern]
 
+/- For one channel, `ofSingle` strategies give the step weights of the iterated prisoner's dilemma,
+for every round and history. -/
 private theorem stepProb_ofSingle (σ τ : IteratedGameMeanDistribution.Strategy) (t : ℕ)
     (h : Fin t → Fin 1 → Fin 4) (ω : Fin 1 → Fin 4) :
     stepProb (ofSingle σ) (ofSingle τ) t h ω =
@@ -521,6 +529,8 @@ private theorem stepProb_ofSingle (σ τ : IteratedGameMeanDistribution.Strategy
   generalize ω 0 = o
   fin_cases o <;> simp [bern, actions]
 
+/- For one channel, `ofSingle` strategies give the history weights of the iterated prisoner's
+dilemma, for every round and history. -/
 private theorem histProb_ofSingle (σ τ : IteratedGameMeanDistribution.Strategy) :
     ∀ (t : ℕ) (h : Fin t → Fin 1 → Fin 4), histProb (ofSingle σ) (ofSingle τ) t h =
       IteratedGameMeanDistribution.histProb σ τ t (fun i => h i 0)
