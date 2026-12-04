@@ -45,3 +45,4 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 - [Bordism and cooperations](bordism-and-cooperations/README.md)
 - [Formal groups and orientations](formal-groups-and-orientations/README.md)
 - [Landweber exactness and realization](landweber-exactness-and-realization/README.md)
+- [Projective line and Thom-space models](projective-line-thom-models/README.md)
