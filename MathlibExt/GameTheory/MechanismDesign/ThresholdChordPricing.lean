@@ -23,9 +23,11 @@ vector `q` (`q ≥ 0`, `∑ q ≤ 1`). The price is `E / 2`.
 
 The revenue curve comes from the law itself. `quantilePrice μ q` is the largest price
 accepted with probability at least `q`, ties accepting, and `revenueCurve μ q` is
-`q * quantilePrice μ q`. Regularity is concavity of this raw curve on `(0, 1]`. Nothing is
-assumed at `q = 0`, and no bound on acceptance at a price is part of the definition. The
-chord bound derives acceptance at a price from concavity and the law.
+`q * quantilePrice μ q`. Regularity here means concavity of this raw curve on `(0, 1]`,
+not concavity of a randomized interpolation across gaps in the support. Serving a bidder
+with probability zero gives objective contribution zero. This need not agree with the
+right limit of the revenue curve at zero, which can be positive for unbounded values.
+No bound on acceptance at a price is assumed. The chord inequality follows from concavity.
 
 Anonymous-pricing revenue enters as `p * (1 - ∏ i, (μ i).real (Iio p))`, the expected receipt
 at price `p` under the product of the marginals, written with strict lower tails so that an
@@ -202,11 +204,13 @@ section RevenueCurve
 noncomputable def acceptProb (μ : Measure ℝ) (p : ℝ) : ℝ := μ.real (Ici p)
 
 /-- Price at sale quantile `q`: the supremum of the prices accepted with probability at
-least `q`. For `q ≤ 1` and a nonnegative probability law the supremum is attained
-(`le_acceptProb_quantilePrice`), so posting it sells with probability at least `q`. -/
+least `q`. For `0 < q ≤ 1` and a nonnegative probability law this supremum is attained
+(`le_acceptProb_quantilePrice`); at a point mass, acceptance can exceed the specified `q`. -/
 noncomputable def quantilePrice (μ : Measure ℝ) (q : ℝ) : ℝ := sSup {v | q ≤ acceptProb μ v}
 
-/-- Price-posting revenue curve: sell with probability `q` at the price of quantile `q`. -/
+/-- Raw quantile revenue, the specified probability `q` times its upper quantile price.
+When a price has an atom it can sell with probability greater than `q`; this expression
+is not then the full revenue from selling to everyone who accepts that price. -/
 noncomputable def revenueCurve (μ : Measure ℝ) (q : ℝ) : ℝ := q * quantilePrice μ q
 
 /-- Regularity: the raw price-posting revenue curve is concave on `(0, 1]`. No value or
@@ -493,8 +497,9 @@ theorem sSup_exAnte_le_four_mul_of_agree (μ : ι → Measure ℝ)
   rw [hsum]
   exact exAnteRevenue_le_four_mul μ h0 hreg hq0 hq hA
 
-/-- The same bound with the agreement supplied pointwise by a price that sells with
-probability exactly `q` and above which acceptance drops below `q`. -/
+/-- Specialization when **every** positive quantile is realized exactly by an offer. This
+exact-realization condition does not hold inside a jump of an atomic distribution; the
+preceding agreement theorem does not require it. -/
 theorem sSup_exAnte_le_four_mul_of_rawCurve (μ : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) {R : ι → ℝ → ℝ}
     (hconc : ∀ i, ConcaveOn ℝ (Icc (0 : ℝ) 1) (R i)) (hR0 : ∀ i, R i 0 = 0)
