@@ -45,13 +45,17 @@ Changes from the source files named above:
   of `∃ g : CuspForm _ _, ⇑F = ⇑g + wpComb N W`; the corollary
   `cuspFormSubmodule_sup_span_weierstrassTorsionMF` is new.
 * Made private: `wpCombMF` (as `combMF`), `ct_wpCombMF` (as `valueAtInfty_combMF_slash`),
-  `cperp`, `IsPrim`, `isPrim_cperp`, `isUnit_of_isPrim_smul`, `not_isPrim_zero`, `cperp_neg`,
-  `ctVec`, `ct_eq_ctVec` (as `valueAtInfty_eq_ctVec`), `ctVec_neg`, `ctVec_of_not_isPrim`,
-  `ct_sub` (as `valueAtInfty_sub_slash`), `sum_eq_sum_units`, `rowZHat` (as `zetaTermHat`),
-  `kerK`, `inv_apply_neg_one_eq_one`, `apply_units_inv`, `sum_units_rowZ_mul_kerK` (as
+  `cperp`, `cperp_neg`, `ctVec`, `ct_eq_ctVec` (as `valueAtInfty_eq_ctVec`), `ctVec_neg`,
+  `ctVec_of_not_isPrim` (as `ctVec_of_not_isCoprime`), `ct_sub` (as `valueAtInfty_sub_slash`),
+  `rowZHat` (as `zetaTermHat`), `kerK`, `inv_apply_neg_one_eq_one`, `sum_units_rowZ_mul_kerK` (as
   `sum_units_zetaTerm_mul_kerK`), `ctWeight` and `sum_ctWeight_smul_cperp`.
   `sum_vecMul_eq_sum_smul_cperp` is folded into `valueAtInfty_combMF_slash`; `slash_wpComb` and
   `wpConst_liftVec` are dropped.
+* Replaced by Mathlib: the predicate `IsPrim` by `IsCoprime` of the two coordinates, and
+  `isPrim_cperp`, `isUnit_of_isPrim_smul` and `not_isPrim_zero` by
+  `Matrix.SpecialLinearGroup.isCoprime_col`, `IsCoprime.isUnit_of_dvd'` and
+  `not_isCoprime_zero_zero`; `apply_units_inv` by `MulChar.inv_apply` with `Ring.inverse_unit`,
+  and `sum_eq_sum_units` by `Fintype.sum_of_injective` for `Units.val`.
 * Not adapted: `wpComb` and `coe_wpCombMF` (the combination is the modular form itself), and
   `wpComb_smul_of_law`, `hasSum_wpComb_qExpansion`, `hasSum_period_one` and the sequences and
   weights of the source's `Weights.lean`, which only later files of the source use.
@@ -84,12 +88,16 @@ combination of these forms.
 The value at `i∞` of `weierstrassTorsion N v ∣[2] γ` is `weierstrassTorsionCoeff N (v γ) 0`, the
 constant term of the expansion at the label `v γ = labelVecMul N v γ`: it is
 `1 / 12 + ζ ^ b.val / (1 - ζ ^ b.val) ^ 2` if `v γ = (0, b)` and `1 / 12` otherwise, where
-`ζ = exp (2πi / N)`. Write `Z(b) = ζ ^ b.val / (1 - ζ ^ b.val) ^ 2`. For coefficients `W v`, the
-value at `i∞` of `(∑_v W v • ℘_v) ∣[2] γ`, where `(a, c)` is the first column of `γ`, is therefore
-`(∑_v W v) / 12 + ∑_μ W (μ • (-c, a)) * Z(μ)`.
+`ζ = exp (2πi / N)`. Write `Z(b) = ζ ^ b.val / (1 - ζ ^ b.val) ^ 2` for `b ≠ 0`. For coefficients
+`W v ∈ ℂ` at the nonzero labels `v`, the value at `i∞` of `(∑_{v ≠ 0} W v • ℘_v) ∣[2] γ`, where
+`(a, c)` is the first column of `γ`, is therefore
+`(∑_{v ≠ 0} W v) / 12 + ∑_{μ ≠ 0} W (μ • (-c, a)) * Z(μ)`. Both sums run over nonzero indices
+only; for `μ ≠ 0` the label `μ • (-c, a)` is nonzero, as `-c` and `a` are coprime modulo `N`. (In
+the proof, the coefficients are extended by zero to all labels and both sums run over all indices;
+the extra term `μ = 0` is then `W 0 * zetaTerm N 0 = 0`.)
 
 For `N ≥ 2` and every even Dirichlet character `χ` modulo `N`,
-`∑_μ χ μ * Z(μ) = 2 (2πi)⁻² N² L(2, χ) ≠ 0`, by the identity
+`∑_{μ ≠ 0} χ μ * Z(μ) = 2 (2πi)⁻² N² L(2, χ) ≠ 0`, by the identity
 `∑ₙ 1 / (x + n) ^ 2 = (2πi) ^ 2 * (e / (1 - e) ^ 2)`, `e = exp (2πix)`, for real `x ∉ ℤ`, and the
 even Hurwitz zeta function. So convolution with `Z` on the units of `ZMod N` is invertible on even
 functions, and coefficients built from the inverse kernel match the values of any `F` at the cusps
@@ -102,7 +110,7 @@ up to a constant. That constant vanishes by the weight-two relation
 * `WLight.valueAtInfty_weierstrassTorsion`, `WLight.valueAtInfty_weierstrassTorsion_slash`: the
   values at `i∞` of `℘_v` and of `℘_v ∣[2] γ`.
 * `WLight.exists_isCuspForm_sub_sum_smul_weierstrassTorsionMF`: every `F` of weight two for `Γ(N)`
-  is a cusp form plus `∑_v W v • weierstrassTorsionMF N v` for some coefficients `W v`.
+  is a cusp form plus `∑_{v ≠ 0} W v • weierstrassTorsionMF N v` for some coefficients `W v`.
 * `WLight.cuspFormSubmodule_sup_span_weierstrassTorsionMF`: the cusp forms and the forms
   `weierstrassTorsionMF N v` together span the modular forms of weight two for `Γ(N)`.
 
@@ -226,7 +234,8 @@ section Kernel
 
 variable {N : ℕ} [NeZero N]
 
-/-- `Z(b) = ζ ^ b.val / (1 - ζ ^ b.val) ^ 2` with `ζ = exp (2πi / N)`. -/
+/-- `Z(b) = ζ ^ b.val / (1 - ζ ^ b.val) ^ 2` with `ζ = exp (2πi / N)`, for `b ≠ 0`. At `b = 0`
+the denominator vanishes and `zetaTerm N 0 = 0`, by the convention `x / 0 = 0`. -/
 private def zetaTerm (N : ℕ) (b : ZMod N) : ℂ :=
   cexp (2 * π * I / N) ^ b.val / (1 - cexp (2 * π * I / N) ^ b.val) ^ 2
 
@@ -305,23 +314,6 @@ private lemma inv_apply_neg_one_eq_one {χ : DirichletCharacter ℂ N} (hχ : χ
     χ⁻¹ (-1) = 1 := by
   rw [MulChar.inv_apply_eq_inv', hχ, inv_one]
 
-omit [NeZero N] in
-private lemma apply_units_inv (χ : DirichletCharacter ℂ N) (u : (ZMod N)ˣ) :
-    χ ((u⁻¹ : (ZMod N)ˣ) : ZMod N) = χ⁻¹ (u : ZMod N) := by
-  rw [MulChar.inv_apply_eq_inv']
-  refine eq_inv_of_mul_eq_one_left ?_
-  rw [← map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, map_one]
-
-/-- A sum over `ZMod N` of a function vanishing off the units is a sum over the units. -/
-private lemma sum_eq_sum_units (f : ZMod N → ℂ) (hf : ∀ μ, ¬ IsUnit μ → f μ = 0) :
-    ∑ μ : ZMod N, f μ = ∑ u : (ZMod N)ˣ, f u := by
-  classical
-  rw [show (∑ u : (ZMod N)ˣ, f u) = ∑ μ ∈ (Finset.univ : Finset (ZMod N)ˣ).map
-      ⟨Units.val, Units.val_injective⟩, f μ from
-      (Finset.sum_map Finset.univ ⟨Units.val, Units.val_injective⟩ f).symm]
-  exact (Finset.sum_subset (Finset.subset_univ _) fun μ _ hμ ↦ hf μ fun hu ↦
-    hμ (Finset.mem_map.mpr ⟨hu.unit, Finset.mem_univ _, rfl⟩)).symm
-
 /-- The sum of `χ a` over the even characters `χ` modulo `N`. -/
 private lemma sum_even_char_apply (a : ZMod N) :
     ∑ χ ∈ Finset.univ.filter (fun χ : DirichletCharacter ℂ N ↦ χ (-1) = 1), χ a =
@@ -340,7 +332,8 @@ private lemma sum_even_char_apply (a : ZMod N) :
   simp only [neg_eq_iff_eq_neg]
   split_ifs <;> ring
 
-/-- The convolution inverse of `Z` on even functions on the units of `ZMod N`. -/
+/-- For `N ≥ 2`, the convolution inverse of `Z` on even functions on the units of `ZMod N`
+(`sum_units_zetaTerm_mul_kerK`). -/
 private def kerK (N : ℕ) [NeZero N] (ν : ZMod N) : ℂ :=
   ((N.totient : ℂ))⁻¹ * ∑ χ ∈ Finset.univ.filter (fun χ : DirichletCharacter ℂ N ↦ χ (-1) = 1),
     χ ν / zetaTermHat χ⁻¹
@@ -355,16 +348,15 @@ private lemma sum_units_zetaTerm_mul_kerK (hN : 2 ≤ N) (a : ZMod N) :
       ∑ u : (ZMod N)ˣ, zetaTerm N u * (χ (a * ((u⁻¹ : (ZMod N)ˣ) : ZMod N)) /
         zetaTermHat χ⁻¹) = χ a := by
     have hne : zetaTermHat χ⁻¹ ≠ 0 := zetaTermHat_ne_zero hN (inv_apply_neg_one_eq_one hχ)
-    have hsum : ∑ u : (ZMod N)ˣ, χ⁻¹ (u : ZMod N) * zetaTerm N u = zetaTermHat χ⁻¹ := by
-      rw [zetaTermHat, sum_eq_sum_units]
-      intro μ hμ
-      rw [MulChar.map_nonunit _ hμ, zero_mul]
+    have hsum : ∑ u : (ZMod N)ˣ, χ⁻¹ (u : ZMod N) * zetaTerm N u = zetaTermHat χ⁻¹ :=
+      Fintype.sum_of_injective _ Units.val_injective _ _
+        (fun μ hμ ↦ by rw [MulChar.map_nonunit _ hμ, zero_mul]) fun _ ↦ rfl
     have h : ∑ u : (ZMod N)ˣ, zetaTerm N u * (χ (a * ((u⁻¹ : (ZMod N)ˣ) : ZMod N)) /
         zetaTermHat χ⁻¹) = χ a * (∑ u : (ZMod N)ˣ, χ⁻¹ (u : ZMod N) * zetaTerm N u) /
           zetaTermHat χ⁻¹ := by
       rw [Finset.mul_sum, Finset.sum_div]
       refine Finset.sum_congr rfl fun u _ ↦ ?_
-      rw [map_mul, apply_units_inv]
+      rw [map_mul, MulChar.inv_apply, Ring.inverse_unit]
       ring
     rw [h, hsum]
     field_simp
@@ -390,34 +382,6 @@ variable {N : ℕ} [NeZero N]
 /-- `(-c, a)` for the first column `(a, c)` of `γ`, modulo `N`. -/
 private def cperp (N : ℕ) (γ : SL(2, ℤ)) : Fin 2 → ZMod N :=
   ![-((γ 1 0 : ℤ) : ZMod N), ((γ 0 0 : ℤ) : ZMod N)]
-
-/-- Primitive vectors of `(ZMod N)²`. -/
-private def IsPrim (p : Fin 2 → ZMod N) : Prop := ∃ s : Fin 2 → ZMod N, p 0 * s 0 + p 1 * s 1 = 1
-
-omit [NeZero N] in
-private lemma isPrim_cperp (γ : SL(2, ℤ)) : IsPrim (cperp N γ) := by
-  refine ⟨![((γ 0 1 : ℤ) : ZMod N), ((γ 1 1 : ℤ) : ZMod N)], ?_⟩
-  have hdet : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 = 1 := by
-    have := γ.2
-    rw [Matrix.det_fin_two] at this
-    exact this
-  have h := congrArg (fun z : ℤ ↦ (z : ZMod N)) hdet
-  push_cast at h
-  simp only [cperp, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-  linear_combination h
-
-omit [NeZero N] in
-private lemma isUnit_of_isPrim_smul {μ : ZMod N} {p : Fin 2 → ZMod N} (h : IsPrim (μ • p)) :
-    IsUnit μ := by
-  obtain ⟨s, hs⟩ := h
-  simp only [Pi.smul_apply, smul_eq_mul] at hs
-  exact isUnit_iff_exists_inv.mpr ⟨p 0 * s 0 + p 1 * s 1, by linear_combination hs⟩
-
-omit [NeZero N] in
-private lemma not_isPrim_zero (hN : 2 ≤ N) : ¬ IsPrim (0 : Fin 2 → ZMod N) := by
-  rintro ⟨s, hs⟩
-  have : Fact (1 < N) := ⟨hN⟩
-  simp at hs
 
 omit [NeZero N] in
 private lemma cperp_neg (γ : SL(2, ℤ)) : cperp N (-γ) = -cperp N γ := by
@@ -452,11 +416,14 @@ private lemma ctVec_neg (F : ModularForm Γ(N) 2) (p : Fin 2 → ZMod N) :
     simp only [ctVec, h, h', ↓reduceDIte]
 
 omit [NeZero N] in
-private lemma ctVec_of_not_isPrim (F : ModularForm Γ(N) 2) {p : Fin 2 → ZMod N}
-    (hp : ¬ IsPrim p) : ctVec F p = 0 := by
+private lemma ctVec_of_not_isCoprime (F : ModularForm Γ(N) 2) {p : Fin 2 → ZMod N}
+    (hp : ¬ IsCoprime (p 0) (p 1)) : ctVec F p = 0 := by
   have h : ¬ ∃ γ : SL(2, ℤ), cperp N γ = p := by
     rintro ⟨γ, rfl⟩
-    exact hp (isPrim_cperp γ)
+    -- the first column of `γ` modulo `N`, swapped and with one sign changed, is `cperp N γ`
+    have hcol := (Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod N)) γ).isCoprime_col 0
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, eq_intCast] at hcol
+    exact hp (by simpa [cperp] using hcol.symm.neg_left)
   simp only [ctVec, h, ↓reduceDIte]
 
 /-- The modular form `∑_{v ≠ 0} W v • weierstrassTorsionMF N v`. -/
@@ -474,7 +441,9 @@ private def labelVecMulEquiv (γ : SL(2, ℤ)) : (Fin 2 → ZMod N) ≃ (Fin 2 �
     change labelVecMul N (labelVecMul N v γ⁻¹) γ = v
     rw [← labelVecMul_mul, inv_mul_cancel, labelVecMul_one]
 
-/-- The values at the cusps of `combMF W`, for a weight `W` with `W 0 = 0`. -/
+/-- The values at the cusps of `combMF W`, whose coefficients are the values of `W` at the nonzero
+labels. With `W 0 = 0` (the coefficients extended by zero), both sums run over all indices: the
+first over all labels, and in the second the term `μ = 0` is `W 0 * zetaTerm N 0 = 0`. -/
 private lemma valueAtInfty_combMF_slash (W : (Fin 2 → ZMod N) → ℂ) (hW0 : W 0 = 0)
     (γ : SL(2, ℤ)) :
     valueAtInfty (⇑(combMF W) ∣[(2 : ℤ)] γ) =
@@ -527,7 +496,9 @@ private def ctWeight (F : ModularForm Γ(N) 2) (p : Fin 2 → ZMod N) : ℂ :=
 private lemma sum_ctWeight_smul_cperp (hN : 2 ≤ N) (F : ModularForm Γ(N) 2) (γ : SL(2, ℤ)) :
     ∑ μ : ZMod N, ctWeight F (μ • cperp N γ) * zetaTerm N μ = valueAtInfty (⇑F ∣[(2 : ℤ)] γ) := by
   set p := cperp N γ with hp
-  have hx0 : ctVec F 0 = 0 := ctVec_of_not_isPrim F (not_isPrim_zero hN)
+  have hx0 : ctVec F 0 = 0 := by
+    have : Fact (1 < N) := ⟨hN⟩
+    exact ctVec_of_not_isCoprime F not_isCoprime_zero_zero
   have h1 (μ : ZMod N) : ctWeight F (μ • p) = ∑ ν, kerK N ν * ctVec F ((ν * μ) • p) := by
     by_cases hμ : μ • p = 0
     · simp only [ctWeight, hμ, ↓reduceIte]
@@ -538,9 +509,10 @@ private lemma sum_ctWeight_smul_cperp (hN : 2 ≤ N) (F : ModularForm Γ(N) 2) (
   have h2 (μ : ZMod N) (hμ : ¬ IsUnit μ) :
       (∑ ν, kerK N ν * ctVec F ((ν * μ) • p)) * zetaTerm N μ = 0 := by
     rw [Finset.sum_eq_zero fun ν _ ↦ ?_, zero_mul]
-    rw [ctVec_of_not_isPrim F, mul_zero]
-    intro hpr
-    exact hμ (isUnit_of_mul_isUnit_right (isUnit_of_isPrim_smul hpr))
+    rw [ctVec_of_not_isCoprime F, mul_zero]
+    -- `ν * μ` divides both coordinates of `(ν * μ) • p`
+    exact fun hpr ↦ hμ (isUnit_of_mul_isUnit_right
+      (hpr.isUnit_of_dvd' (dvd_mul_right (ν * μ) (p 0)) (dvd_mul_right (ν * μ) (p 1))))
   have h4 (u : (ZMod N)ˣ) : ∑ ν, kerK N ν * ctVec F ((ν * (u : ZMod N)) • p) =
       ∑ b, kerK N (b * ((u⁻¹ : (ZMod N)ˣ) : ZMod N)) * ctVec F (b • p) := by
     refine Fintype.sum_equiv (Units.mulRight u) _ _ fun ν ↦ ?_
@@ -549,7 +521,7 @@ private lemma sum_ctWeight_smul_cperp (hN : 2 ≤ N) (F : ModularForm Γ(N) 2) (
       ∑ b : ZMod N, ctVec F (b • p) *
         ∑ u : (ZMod N)ˣ, zetaTerm N u * kerK N (b * ((u⁻¹ : (ZMod N)ˣ) : ZMod N)) := by
     simp only [h1]
-    rw [sum_eq_sum_units _ h2]
+    rw [← Fintype.sum_of_injective _ Units.val_injective _ _ h2 fun _ ↦ rfl]
     simp only [h4, Finset.sum_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun u _ ↦ ?_
