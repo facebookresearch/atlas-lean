@@ -187,14 +187,14 @@ example : stepIS (1 / 2) alwaysTrue coin τ₁ = 8 := by
 /-- With no steps the value is `0`. -/
 example {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] (M : MDP S A ℝ) (hM : M.Stochastic)
     (γ : ℝ) (μ : PMF S) (π : StochasticPolicy S A) : hStepValue M hM γ μ π 0 = 0 := by
-  simp [hStepValue]
+  simp [hStepValue_eq_sum_trajectoryLaw]
 
 /-- A constant mean reward `c` has value `c * ∑_{t < H} γ ^ t`. -/
 private theorem hStepValue_const {S A : Type} [Fintype S] [Fintype A] [DecidableEq S]
     (M : MDP S A ℝ) (hM : M.Stochastic) (c : ℝ) (hc : ∀ s a, M.reward s a = c) (γ : ℝ)
     (μ : PMF S) (π : StochasticPolicy S A) (H : ℕ) :
     hStepValue M hM γ μ π H = c * ∑ t : Fin H, γ ^ (t : ℕ) := by
-  simp only [hStepValue, hc]
+  simp only [hStepValue_eq_sum_trajectoryLaw, hc]
   rw [← Finset.sum_mul, show ∑ p, (trajectoryLaw M hM μ π H p).toReal = 1 from
     (isRowStochastic_ofPMF fun _ : Unit => trajectoryLaw M hM μ π H).2 (), one_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun t _ => mul_comm _ _
@@ -203,10 +203,9 @@ private theorem hStepValue_const {S A : Type} [Fintype S] [Fintype A] [Decidable
 private theorem hStepValue_one {S A : Type} [Fintype S] [Fintype A] [DecidableEq S]
     (M : MDP S A ℝ) (hM : M.Stochastic) (γ : ℝ) (μ : PMF S) (π : StochasticPolicy S A) :
     hStepValue M hM γ μ π 1 = ∑ s, (μ s).toReal * ∑ a, π.prob s a * M.reward s a := by
-  simp only [hStepValue, trajectoryLaw_toReal_apply, Fin.prod_univ_one, Fin.sum_univ_one,
-    Fin.val_zero, pow_zero, one_mul]
-  rw [Fintype.sum_prod_type,
-    ← (finTwoArrowEquiv S).symm.sum_comp, Fintype.sum_prod_type]
+  simp only [hStepValue_eq_sum_trajectoryLaw, trajectoryLaw_toReal_apply, Fin.prod_univ_one,
+    Fin.sum_univ_one, Fin.val_zero, pow_zero, one_mul]
+  rw [Fintype.sum_prod_type, ← (finTwoArrowEquiv S).symm.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [Finset.sum_comm, ← (Equiv.funUnique (Fin 1) A).symm.sum_comp, Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
@@ -222,7 +221,7 @@ example {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] (M : MDP S A ℝ) (
     (γ : ℝ) (μ : PMF S) (σ : S → A) (H : ℕ) :
     hStepValue M hM γ μ (ofDet σ) H = ∑ s₀, (μ s₀).toReal * ∑ t ∈ Finset.range H,
       γ ^ t * HistoryPolicy.expectedReward M hM (HistoryPolicy.ofStationary σ) s₀ t := by
-  rw [hStepValue_eq_sum_expectedReward, toHistoryPolicy_ofDet]
+  simp only [hStepValue, toHistoryPolicy_ofDet, HistoryPolicy.truncatedDiscountedValue_eq_sum]
 
 /-- The value of trajectories drawn from `(μ, π)` with rewards equal to their means. -/
 example {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] [MeasurableSpace S]

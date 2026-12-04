@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.MDP.EpsilonHorizon
 public import CSLibExt.Algorithms.Lean.MDP.HistoryPolicyStationary
 public import CSLibExt.Algorithms.Lean.MDP.MarkovRewardProcess
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
@@ -27,9 +28,10 @@ distribution `μ : PMF S` and a horizon `H`.
   deterministic `σ`: `toHistoryPolicy_ofDet`), along `History.pathEquiv`, which reads a history as
   its sequences of states and actions. Its masses are
   `μ(s₁) ∏_t π(a_t | s_t) P(s_{t+1} | s_t, a_t)` (`trajectoryLaw_toReal_apply`).
-* `hStepValue M hM γ μ π H` is the `H`-step discounted value `v^{π,H} = 𝔼[∑_{t=1}^{H} γ^{t-1}
-  R(s_t, a_t)]` under that law: the `μ`-average of `∑_{t<H} γ^t` times the expected stage rewards
-  `HistoryPolicy.expectedReward` (`hStepValue_eq_sum_expectedReward`).
+* `hStepValue M hM γ μ π H` is the `H`-step discounted value `v^{π,H}`: the `μ`-average of the
+  `H`-step discounted returns `HistoryPolicy.truncatedDiscountedValue` of `π`, read as a
+  history-dependent policy, from each initial state. It is the expectation of
+  `∑_{t=1}^{H} γ^{t-1} R(s_t, a_t)` under the trajectory law (`hStepValue_eq_sum_trajectoryLaw`).
 * An `OffPolicyEvaluation.Trajectory S A H` records states `s₁, …, s_{H+1}`, actions and real
   rewards, indexed from `0`. On it, `ratio π₁ π₀ τ t` is the per-step importance ratio
   `π₁(a | s) / π₀(a | s)` of a target policy `π₁` to a behavior policy `π₀` at the state and action
@@ -180,68 +182,36 @@ theorem trajectoryLaw_toReal_apply (M : MDP S A ℝ) (hM : M.Stochastic) (μ : P
   rw [Finset.sum_ite_eq Finset.univ (p.1 0)]
   simp
 
--- Forgetting the last action and state: integrating a function of the first `H + 1` states and
--- `H` actions against the trajectory law with horizon `H + 1` is integrating it against the law
--- with horizon `H`.
-private theorem sum_trajectoryLaw_succ_mul_init (M : MDP S A ℝ) (hM : M.Stochastic) (μ : PMF S)
-    (π : StochasticPolicy S A) (H : ℕ) (F : (Fin (H + 1) → S) × (Fin H → A) → ℝ) :
-    ∑ p, (trajectoryLaw M hM μ π (H + 1) p).toReal * F (Fin.init p.1, Fin.init p.2) =
-      ∑ q, (trajectoryLaw M hM μ π H q).toReal * F q := by
-  have key (s₀ : S) :
-      ∑ p : (Fin (H + 1 + 1) → S) × (Fin (H + 1) → A),
-          (HistoryPolicy.law M hM π.toHistoryPolicy s₀ (H + 1)
-            (History.pathEquiv S A (H + 1) p)).toReal * F (Fin.init p.1, Fin.init p.2) =
-        ∑ q, (HistoryPolicy.law M hM π.toHistoryPolicy s₀ H
-            (History.pathEquiv S A H q)).toReal * F q := by
-    rw [Fintype.sum_equiv (κ := History S A H × (A × S)) (History.pathEquiv S A (H + 1)) _
-      (fun h => (HistoryPolicy.law M hM π.toHistoryPolicy s₀ (H + 1) h).toReal *
-        F ((History.pathEquiv S A H).symm h.1))
-      fun p => congrArg (fun x => (HistoryPolicy.law M hM π.toHistoryPolicy s₀ (H + 1)
-        (History.pathEquiv S A (H + 1) p)).toReal * F x)
-          ((History.pathEquiv S A H).symm_apply_apply (Fin.init p.1, Fin.init p.2)).symm,
-      Fintype.sum_prod_type]
-    simp only [← Finset.sum_mul, HistoryPolicy.sum_law_succ_toReal]
-    exact Fintype.sum_equiv (History.pathEquiv S A H).symm _ _ fun x => by simp
-  simp only [trajectoryLaw_toReal_eq_sum, Finset.sum_mul, mul_assoc]
-  rw [Finset.sum_comm]
-  simp only [← Finset.mul_sum, key]
-  simp only [Finset.mul_sum]
-  exact Finset.sum_comm
-
--- The expected reward at the last of `H + 1` steps under the trajectory law is the `μ`-average of
--- the expected stage rewards `HistoryPolicy.expectedReward` at stage `H`.
-private theorem sum_trajectoryLaw_mul_reward_last (M : MDP S A ℝ) (hM : M.Stochastic)
-    (μ : PMF S) (π : StochasticPolicy S A) (H : ℕ) :
-    ∑ p, (trajectoryLaw M hM μ π (H + 1) p).toReal *
-        M.reward (p.1 (Fin.last H).castSucc) (p.2 (Fin.last H)) =
-      ∑ s₀, (μ s₀).toReal * HistoryPolicy.expectedReward M hM π.toHistoryPolicy s₀ H := by
-  have key (s₀ : S) :
-      ∑ p : (Fin (H + 1 + 1) → S) × (Fin (H + 1) → A),
-          (HistoryPolicy.law M hM π.toHistoryPolicy s₀ (H + 1)
-            (History.pathEquiv S A (H + 1) p)).toReal *
-            M.reward (p.1 (Fin.last H).castSucc) (p.2 (Fin.last H)) =
-        HistoryPolicy.expectedReward M hM π.toHistoryPolicy s₀ H :=
-    Fintype.sum_equiv (κ := History S A H × (A × S)) (History.pathEquiv S A (H + 1)) _ _
-      fun p => congrArg (fun x => (HistoryPolicy.law M hM π.toHistoryPolicy s₀ (H + 1)
-        (History.pathEquiv S A (H + 1) p)).toReal * M.reward x (p.2 (Fin.last H)))
-          (History.last_pathEquiv H (Fin.init p.1, Fin.init p.2)).symm
-  simp only [trajectoryLaw_toReal_eq_sum, Finset.sum_mul, mul_assoc]
-  rw [Finset.sum_comm]
-  simp only [← Finset.mul_sum, key]
+omit [Fintype S] [Fintype A] [DecidableEq S] in
+-- The discounted return of the first `H` steps of the history of a sequence of states and actions
+-- is `∑_t γ^t R(s_t, a_t)` over its states and actions.
+private theorem discountedReturn_pathEquiv (M : MDP S A ℝ) (γ : ℝ) :
+    ∀ (H : ℕ) (p : (Fin (H + 1) → S) × (Fin H → A)),
+      History.discountedReturn M γ H (History.pathEquiv S A H p) =
+        ∑ t : Fin H, γ ^ (t : ℕ) * M.reward (p.1 t.castSucc) (p.2 t)
+  | 0, _ => by simp [History.discountedReturn]
+  | H + 1, p => by
+    rw [History.pathEquiv_succ, History.discountedReturn, discountedReturn_pathEquiv M γ H,
+      History.last_pathEquiv, Fin.sum_univ_castSucc]
+    simp [Fin.init]
 
 /-- **H-step discounted value of a stationary stochastic policy.** Let $M$ be a Markov decision
 process with finitely many states $S$ and actions $A$, mean rewards $R(s, a) \in \mathbb{R}$ and
 transition probabilities $P(s' \mid s, a)$ that are nonnegative and sum to $1$ over $s'$, let
 $\gamma \in \mathbb{R}$, let $\mu$ be a probability mass function on $S$, let $\pi$ be a stationary
-stochastic policy and let $H \in \mathbb{N}$. The $H$-step value of $\pi$ is
+stochastic policy and let $H \in \mathbb{N}$. Read $\pi$ as the history-dependent policy that, after
+any history ending in a state $s$, draws its action from $\pi(\cdot \mid s)$. The $H$-step value of
+$\pi$ is
 
 $$
-v^{\pi, H} = \mathbb{E}\Big[\sum_{t=1}^{H} \gamma^{t-1} R(s_t, a_t)\Big],
+v^{\pi, H} = \sum_{s \in S} \mu(s) \, V^{\pi}_{H}(s),
 $$
 
-the expectation being under the trajectory law $(\mu, \pi)$ of the states and actions
-$(s_1, a_1, \ldots, s_H, a_H, s_{H+1})$, where $s_1 \sim \mu$, $a_t \sim \pi(\cdot \mid s_t)$ and
-$s_{t+1} \sim P(\cdot \mid s_t, a_t)$.
+where $V^{\pi}_{H}(s)$ is the $H$-step discounted return of $\pi$ from $s$: the expectation of
+$\sum_{t=1}^{H} \gamma^{t-1} R(s_t, a_t)$ over the histories
+$(s_1, a_1, s_2, \ldots, a_H, s_{H+1})$ with $s_1 = s$, drawn from the trajectory law of $\pi$
+started at $s$, which gives such a history the mass
+$\prod_{t=1}^{H} \pi(a_t \mid s_t) \, P(s_{t+1} \mid s_t, a_t)$.
 
 Source: N. Jiang and L. Li, *Doubly Robust Off-policy Value Evaluation for Reinforcement
 Learning*, ICML 2016, arXiv:1511.03722v3, §3.1, Eq. (1), which takes $\gamma \in [0, 1]$ and
@@ -249,40 +219,20 @@ writes the value as $\mathbb{E}_{\tau \sim (\mu, \pi)}\big[\sum_{t=1}^{H} \gamma
 rewards $r_t$ with conditional mean $R(s_t, a_t)$ given $(s_t, a_t)$. -/
 noncomputable def hStepValue (M : MDP S A ℝ) (hM : M.Stochastic) (γ : ℝ) (μ : PMF S)
     (π : StochasticPolicy S A) (H : ℕ) : ℝ :=
-  ∑ p, (trajectoryLaw M hM μ π H p).toReal *
-    ∑ t : Fin H, γ ^ (t : ℕ) * M.reward (p.1 t.castSucc) (p.2 t)
+  ∑ s₀, (μ s₀).toReal * HistoryPolicy.truncatedDiscountedValue M hM π.toHistoryPolicy s₀ γ H
 
--- The `H`-step value is the `μ`-average of the discounted sum of the expected stage rewards
--- `HistoryPolicy.expectedReward` of `π` read as a history-dependent policy.
-theorem hStepValue_eq_sum_expectedReward (M : MDP S A ℝ) (hM : M.Stochastic) (γ : ℝ) (μ : PMF S)
+-- The `H`-step value is the expectation of `∑_t γ^t R(s_t, a_t)` under the trajectory law.
+theorem hStepValue_eq_sum_trajectoryLaw (M : MDP S A ℝ) (hM : M.Stochastic) (γ : ℝ) (μ : PMF S)
     (π : StochasticPolicy S A) (H : ℕ) :
-    hStepValue M hM γ μ π H = ∑ s₀, (μ s₀).toReal * ∑ t ∈ Finset.range H,
-      γ ^ t * HistoryPolicy.expectedReward M hM π.toHistoryPolicy s₀ t := by
-  induction H with
-  | zero => simp [hStepValue]
-  | succ H ih =>
-    have hsplit (p : (Fin (H + 1 + 1) → S) × (Fin (H + 1) → A)) :
-        ∑ t : Fin (H + 1), γ ^ (t : ℕ) * M.reward (p.1 t.castSucc) (p.2 t) =
-          (∑ t : Fin H, γ ^ (t : ℕ) * M.reward ((Fin.init p.1) t.castSucc) (Fin.init p.2 t)) +
-            γ ^ H * M.reward (p.1 (Fin.last H).castSucc) (p.2 (Fin.last H)) := by
-      rw [Fin.sum_univ_castSucc]
-      simp [Fin.init]
-    have hinit := sum_trajectoryLaw_succ_mul_init M hM μ π H
-      (fun q => ∑ t : Fin H, γ ^ (t : ℕ) * M.reward (q.1 t.castSucc) (q.2 t))
-    dsimp only at hinit
-    calc hStepValue M hM γ μ π (H + 1)
-        = hStepValue M hM γ μ π H + γ ^ H * ∑ s₀, (μ s₀).toReal *
-            HistoryPolicy.expectedReward M hM π.toHistoryPolicy s₀ H := by
-          rw [hStepValue, hStepValue, ← hinit, ← sum_trajectoryLaw_mul_reward_last,
-            Finset.mul_sum, ← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun p _ => ?_
-          rw [hsplit]
-          ring
-      _ = _ := by
-          rw [ih, Finset.mul_sum, ← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun s₀ _ => ?_
-          rw [Finset.sum_range_succ]
-          ring
+    hStepValue M hM γ μ π H = ∑ p, (trajectoryLaw M hM μ π H p).toReal *
+      ∑ t : Fin H, γ ^ (t : ℕ) * M.reward (p.1 t.castSucc) (p.2 t) := by
+  simp only [trajectoryLaw_toReal_eq_sum, Finset.sum_mul, mul_assoc]
+  rw [Finset.sum_comm, hStepValue]
+  refine Finset.sum_congr rfl fun s₀ _ => ?_
+  rw [← Finset.mul_sum, HistoryPolicy.truncatedDiscountedValue]
+  congr 1
+  refine (Fintype.sum_equiv (History.pathEquiv S A H) _ _ fun p => ?_).symm
+  rw [discountedReturn_pathEquiv]
 
 end TrajectoryLaw
 
@@ -412,9 +362,8 @@ $\pi_0(a_t \mid s_t) = 0$, and a weighted term is $0$ where the average $w_t$ it
 Source: N. Jiang and L. Li, *Doubly Robust Off-policy Value Evaluation for Reinforcement
 Learning*, ICML 2016, arXiv:1511.03722v3, §3.1–3.2 (setting) and §3.2.2, Eqs. (4)–(7), with the
 average over the dataset; D. Precup, R. S. Sutton and S. Singh, *Eligibility Traces for Off-Policy
-Policy Evaluation*, ICML 2000, §2 (soft behavior policy), and §3, Eqs. (2)–(3), and §4, which give
-the importance-sampling, weighted and per-decision estimators in their first-visit form for action
-values. -/
+Policy Evaluation*, ICML 2000, §3, Eqs. (2)–(3), and §4, which give the importance-sampling,
+weighted and per-decision estimators in their first-visit form for action values. -/
 noncomputable def importanceSamplingEstimates [Fintype S] [Fintype A] [DecidableEq S]
     (M : MDP S A ℝ) (hM : M.Stochastic) (γ : ℝ) (μ : PMF S) (π₁ π₀ : StochasticPolicy S A)
     [NeZero n] (D : Fin n → Trajectory S A H) : Estimates where
@@ -587,15 +536,17 @@ to $1$ over $s'$, with σ-algebras on $S$ and $A$ in which singletons are measur
 $\gamma \in \mathbb{R}$, let $\mu$ be a probability mass function on $S$, let $\pi$ be a stationary
 stochastic policy and let $H \in \mathbb{N}$. Let $\nu$ be a measure on trajectories
 $\tau = (s_1, a_1, r_1, \ldots, s_H, a_H, r_H, s_{H+1})$, with the σ-algebra generated by their
-states, actions and rewards, under which the states and actions have
-the trajectory law $(\mu, \pi)$, where $s_1 \sim \mu$, $a_t \sim \pi(\cdot \mid s_t)$ and
+states, actions and rewards, under which the states and actions have the trajectory law
+$(\mu, \pi)$, where $s_1 \sim \mu$, $a_t \sim \pi(\cdot \mid s_t)$ and
 $s_{t+1} \sim P(\cdot \mid s_t, a_t)$, and under which each reward $r_t$ is integrable with
 conditional mean $R(s_t, a_t)$ given $(s_t, a_t)$. Then
 
 $$
-\mathbb{E}_{\nu}\Big[\sum_{t=1}^{H} \gamma^{t-1} r_t\Big] = v^{\pi, H}
-= \mathbb{E}_{(\mu, \pi)}\Big[\sum_{t=1}^{H} \gamma^{t-1} R(s_t, a_t)\Big].
+\mathbb{E}_{\nu}\Big[\sum_{t=1}^{H} \gamma^{t-1} r_t\Big] = v^{\pi, H},
 $$
+
+the $H$-step value of $\pi$: the $\mu$-average over initial states $s$ of the expectation of
+$\sum_{t=1}^{H} \gamma^{t-1} R(s_t, a_t)$ under the trajectory law of $\pi$ started at $s$.
 
 Source: N. Jiang and L. Li, *Doubly Robust Off-policy Value Evaluation for Reinforcement
 Learning*, ICML 2016, arXiv:1511.03722v3, §3.1, Eq. (1), which defines $v^{\pi, H}$ as the left-hand
@@ -631,7 +582,7 @@ theorem integral_discountedReturn_eq_hStepValue (M : MDP S A ℝ) (hM : M.Stocha
     rw [hpath, PMF.integral_eq_sum] at h
     rw [← h]
     simp only [smul_eq_mul]
-  rw [hreturn, hStepValue]
+  rw [hreturn, hStepValue_eq_sum_trajectoryLaw]
   simp_rw [hmeanInt, hlaw, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun t _ => ?_
