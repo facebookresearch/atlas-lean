@@ -39,10 +39,24 @@ coefficient `w(n, |S|) > 0` if `i ∈ S` and `-w(n, |S| + 1) < 0` otherwise
 (`shapleyFormula_indicatorGame`), so changing an unasked worth changes the answer. The statement
 is about exact computation; nothing is claimed about approximation or randomization.
 
-## References
+## References and provenance
 
 * Kamal Jain and Mohammad Mahdian, "Cost Sharing", Ch. 15 of *Algorithmic Game Theory* (2007),
-  §15.6.1, p. 403 and footnote 4.
+  §15.6.1, p. 403 and footnote 4: informal remark that evaluating the Shapley formula is
+  computationally hard in general.
+* **Derived here:** the deterministic adaptive value-query model (`QueryTree`, `run`, `queries`),
+  the every-nonempty-coalition requirement (`mem_queries_of_computes`), the `2 ^ n - 1` query
+  lower bound (`card_le_length_queries_of_computes`), and its tightness via `tableReader`
+  (`exists_computes_length_queries`).
+
+## Model choice (`QueryTree` vs `Cslib.FreeM`)
+
+`Cslib.FreeM` supplies `eval`, `countQueries`, and the pigeonhole lower bound
+`FreeM.exists_countQueries_ge_clog` for queries with finite response alphabets. Here query answers
+lie in `ℝ` (uncountable), and the perturbation argument (`mem_queries_of_computes`) relies on the
+explicit trace of queried coalitions (`queries : List (Finset Player)`) and trace agreement
+(`run_eq_and_queries_eq_of_agree`), which `FreeM.countQueries` does not retain. `QueryTree` keeps
+the query-trace interface direct without wrapping `List` in an additive monoid.
 -/
 
 namespace Cslib.Algorithms.Lean.CoalitionalGames
@@ -70,7 +84,9 @@ def queries : QueryTree Player α → CoopGame Player → List (Finset Player)
   | done _, _ => []
   | query S k, v => S :: queries (k (v.charFun ↑S)) v
 
-/-- **Two games that agree on every coalition asked about get the same run.** -/
+/-- **Agreement on asked coalitions forces equal answers and equal query traces.** If two
+normalized games `v` and `v'` agree on every coalition `S ∈ t.queries v` asked by `t` on `v`,
+then `t.run v = t.run v'` and `t.queries v = t.queries v'`. -/
 theorem run_eq_and_queries_eq_of_agree (t : QueryTree Player α) (v v' : CoopGame Player)
     (h : ∀ S ∈ t.queries v, v.charFun ↑S = v'.charFun ↑S) :
     t.run v = t.run v' ∧ t.queries v = t.queries v' := by
@@ -134,7 +150,7 @@ theorem indicatorGame_charFun_coe (S : Finset Player) (hS : S.Nonempty) (T : Fin
     (indicatorGame S hS).charFun ↑T = if T = S then 1 else 0 := by
   simp [indicatorGame]
 
-theorem shapleyWeight_pos {n s : ℕ} : 0 < shapleyWeight n s := by
+private theorem shapleyWeight_pos {n s : ℕ} : 0 < shapleyWeight n s := by
   unfold shapleyWeight
   positivity
 
@@ -195,8 +211,9 @@ theorem mem_queries_of_computes (i : Player) (t : QueryTree Player ℝ)
   · exact (shapleyWeight_pos).ne' hrun
   · exact (shapleyWeight_pos).ne' (neg_eq_zero.1 hrun)
 
-/-- **On the zero game.** A correct tree asks for every nonempty coalition when every worth is
-`0`. -/
+/-- **Every nonempty coalition is asked on the zero game.** If a query tree `t` returns
+`shapleyFormula v i` on every normalized game `v : CoopGame Player`, then on the zero game `0`
+its run asks for every nonempty coalition `S`. -/
 theorem mem_queries_zero_of_computes (i : Player) (t : QueryTree Player ℝ)
     (ht : ∀ v : CoopGame Player, t.run v = shapleyFormula v i)
     (S : Finset Player) (hS : S.Nonempty) : S ∈ t.queries 0 :=
@@ -220,7 +237,9 @@ theorem card_le_card_toFinset_queries_of_computes (i : Player) (t : QueryTree Pl
   refine card_le_card fun S hS => ?_
   exact List.mem_toFinset.2 (mem_queries_of_computes i t ht v S (mem_filter.1 hS).2)
 
-/-- **Lower bound on the number of queries**, repetitions included. -/
+/-- **Lower bound on the number of queries, counted with repetition.** If a query tree `t`
+returns `shapleyFormula v i` exactly on every normalized game `v : CoopGame Player`, then on every
+game `v` its run makes at least `2 ^ Fintype.card Player - 1` queries, counted with repetition. -/
 theorem card_le_length_queries_of_computes (i : Player) (t : QueryTree Player ℝ)
     (ht : ∀ v : CoopGame Player, t.run v = shapleyFormula v i) (v : CoopGame Player) :
     2 ^ Fintype.card Player - 1 ≤ (t.queries v).length :=
@@ -253,8 +272,9 @@ theorem length_queries_tableReader (i : Player) (v : CoopGame Player) :
     ((tableReader i).queries v).length = 2 ^ Fintype.card Player - 1 := by
   rw [tableReader, queries_askAll, length_toList, card_nonempty_coalitions]
 
-/-- **The lower bound is exact.** Some query tree computes `φᵢ` on every game with exactly
-`2 ^ n - 1` queries on every game, and no correct tree uses fewer on any game. -/
+/-- **Attainment of the `2 ^ n - 1` query bound.** For every player `i : Player`, there exists a
+query tree `t : QueryTree Player ℝ` such that `t.run v = shapleyFormula v i` and
+`(t.queries v).length = 2 ^ Fintype.card Player - 1` on every normalized game `v`. -/
 theorem exists_computes_length_queries (i : Player) :
     ∃ t : QueryTree Player ℝ, (∀ v, t.run v = shapleyFormula v i) ∧
       ∀ v, (t.queries v).length = 2 ^ Fintype.card Player - 1 :=

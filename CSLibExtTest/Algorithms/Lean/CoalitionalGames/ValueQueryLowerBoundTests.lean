@@ -48,8 +48,8 @@ example : ¬ ∀ v : CoopGame (Fin 3), (done 0 : QueryTree (Fin 3) ℝ).run v = 
   intro h
   have := h (indicatorGame {0} (singleton_nonempty 0))
   rw [shapleyFormula_indicatorGame] at this
-  simp only [mem_singleton, ite_true, run] at this
-  exact (shapleyWeight_pos).ne this
+  simp [shapleyWeight, Nat.factorial, run] at this
+  norm_num at this
 
 /-- The coefficient of `v({1, 2})` in `φ₀` on three players is `-w(3, 3) = -1/3`. -/
 example : shapleyFormula (indicatorGame ({1, 2} : Finset (Fin 3)) (insert_nonempty 1 {2})) 0 =
@@ -57,5 +57,20 @@ example : shapleyFormula (indicatorGame ({1, 2} : Finset (Fin 3)) (insert_nonemp
   rw [shapleyFormula_indicatorGame, ite_eq_right (by decide)]
   simp [shapleyWeight, Nat.factorial]
   norm_num
+
+/-- One-player boundary: any exact tree asks for `{0}` (`2 ^ 1 - 1 = 1` query), and `tableReader`
+makes exactly `1` query. -/
+example (t : QueryTree (Fin 1) ℝ) (ht : ∀ v, t.run v = shapleyFormula v 0) (v : CoopGame (Fin 1)) :
+    1 ≤ (t.queries v).length ∧ ((tableReader (0 : Fin 1)).queries v).length = 1 :=
+  ⟨by simpa using card_le_length_queries_of_computes 0 t ht v,
+    by simpa using length_queries_tableReader (0 : Fin 1) v⟩
+
+/-- Negative control on two players: a tree that asks only `{0}` and returns `v({0})` fails to
+compute `φ₀` on every game (since `v({1})` is unasked). -/
+example : ¬ ∀ v : CoopGame (Fin 2),
+    (query ({0} : Finset (Fin 2)) done).run v = shapleyFormula v 0 := by
+  intro h
+  have := card_le_length_queries_of_computes (0 : Fin 2) (query ({0} : Finset (Fin 2)) done) h 0
+  simp [queries] at this
 
 end Cslib.Algorithms.Lean.CoalitionalGames.ValueQueryLowerBoundTests
