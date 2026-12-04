@@ -74,7 +74,7 @@ open Convexity MathlibExt.Economics.ExpectedUtility
 /-- The Bernoulli utility `u` is **risk averse** on the set `S` of wealth levels: for every finite
 lottery `p` whose wealth `z x` lies in `S` in every state, the expected utility
 `E_p[u ∘ z]` is at most the utility `u (E_p[z])` of the mean wealth received for sure
-(Oyama, slide 15). -/
+(Oyama, slide 16). -/
 def IsRiskAverseOn (S : Set ℝ) (u : ℝ → ℝ) : Prop :=
   ∀ ⦃X : Type⦄ [Fintype X] (p : StdSimplex ℝ X) (z : X → ℝ), (∀ x, z x ∈ S) →
     expectedUtility (u ∘ z) p ≤ u (expectedUtility z p)
@@ -86,8 +86,9 @@ theorem expectedUtility_mem_of_convex {X : Type*} [Fintype X] {S : Set ℝ} (hS 
     (fun x _ => p.weights_nonneg x) p.total_of_fintype (fun x _ => hz x)
   simpa [expectedUtility, smul_eq_mul] using h
 
-/-- **Finite Jensen inequality for wealth lotteries** (Oyama, slides 16--17): a utility concave
-on `S` gives every finite lottery with wealth in `S` at most the utility of its mean. -/
+/-- **Finite Jensen inequality for wealth lotteries** (Oyama's weak criterion, slide 16).
+A utility concave on `S` gives every finite lottery with wealth in `S` at most the utility
+of its mean. -/
 theorem ConcaveOn.expectedUtility_comp_le {X : Type*} [Fintype X] {S : Set ℝ} {u : ℝ → ℝ}
     (hu : ConcaveOn ℝ S u) (p : StdSimplex ℝ X) {z : X → ℝ} (hz : ∀ x, z x ∈ S) :
     expectedUtility (u ∘ z) p ≤ u (expectedUtility z p) := by
