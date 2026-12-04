@@ -149,4 +149,43 @@ example : utility (thresholdRule bySize) {0, 1} 5 {0, 1} 1 = 0 := by
   rw [utility, allocation_of_notMem hm, payment_of_notMem hm, value_of_not_subset (by decide)]
   norm_num
 
+section Boundaries
+
+open MathlibExt.GameTheory.MechanismDesign in
+/-- Without bid monotonicity, a bid above an attainable cutoff can lose. -/
+example : let wins := fun (_ : Finset (Fin 1)) (b : ℝ) ↦ b = 1
+    criticalPrice wins {0} = 1 ∧ (1 : ℝ) ∈ winSet wins {0} ∧ (2 : ℝ) ∉ winSet wins {0} := by
+  dsimp only
+  have h : winSet (fun _ b ↦ b = 1) ({0} : Finset (Fin 1)) = {1} := by
+    ext b
+    simp only [winSet, mem_ofPred_eq, mem_singleton_iff]
+    exact ⟨And.right, fun hb ↦ ⟨hb ▸ zero_le_one, hb⟩⟩
+  simp [criticalPrice, CriticalBid.cutoff, h]
+
+/-- A constant winning rule has both monotonicities. Charging the reported bid instead of
+its critical price lets a bidder worth `2` gain by reporting `1` for the same singleton. -/
+example : let wins := fun (_ : Finset (Fin 1)) (_ : ℝ) ↦ True
+    let T : Finset (Fin 1) := {0}
+    BidMonotone wins ∧ BundleMonotone wins ∧
+      value T 2 (allocation wins T 2) - 2 < value T 2 (allocation wins T 1) - 1 := by
+  dsimp only
+  refine ⟨fun _ _ _ _ _ _ ↦ trivial, fun _ _ _ _ _ _ _ ↦ trivial, ?_⟩
+  norm_num [allocation, winSet, value]
+
+open MathlibExt.GameTheory.MechanismDesign in
+/-- For an empty true request, even the empty award has value `v`. With no winning reports,
+truthful utility can differ from binary-service utility and can be negative at a signed value. -/
+example : let loses := fun (_ : Finset (Fin 1)) (_ : ℝ) ↦ False
+    utility loses ∅ 5 ∅ 5 = 5 ∧
+      5 * CriticalBid.allocation (winSet loses ∅) 5 - CriticalBid.payment (winSet loses ∅) 5 = 0 ∧
+      utility loses ∅ (-1) ∅ (-1) = -1 := by
+  simp [utility, allocation, value, payment, CriticalBid.allocation, CriticalBid.payment, winSet]
+
+/-- Free disposal need not hold for a negative value attached to a nonempty request. -/
+example : value ({0} : Finset (Fin 1)) (-1) ∅ = 0 ∧
+    value ({0} : Finset (Fin 1)) (-1) {0} = -1 := by
+  simp [value]
+
+end Boundaries
+
 end MathlibExtTest.GameTheory.MechanismDesign.SingleMinded

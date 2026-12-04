@@ -16,10 +16,11 @@ import Mathlib.Tactic.Linarith
 /-!
 # Single-minded bidders with a private bundle and a private value
 
-A single-minded bidder of type `(T, v)` wants every good of the nonempty request `T` and values
-a bundle `A` at `v` if `T ⊆ A` and at `0` otherwise (free disposal). It reports a request `S`
-and a bid `b`. Fix the reports of the others; then the mechanism is described, from this
-bidder's point of view, by the predicate `wins S b`.
+A bidder of type `(T, v)` values a bundle at `v` if it contains the nonempty request `T`, and
+at zero otherwise. On the economic domain `v ≥ 0`, enlarging the award cannot reduce its value
+(free disposal). The value formula itself allows any real `v`. The bidder reports a request
+`S` and a bid `b`; with the other reports fixed, `winSet wins S` consists of the nonnegative
+bids `b` for which `wins S b` holds.
 
 The mechanism awards exactly the reported request to a winner and nothing to a loser. A loser
 pays zero. A winner pays the critical price of its reported request, the infimum of the
@@ -37,10 +38,10 @@ at the true request `T`, never at the reported one.
 * `mem_winSet_of_criticalPrice_lt`, `notMem_winSet_of_lt_criticalPrice`: bidding below the cutoff
   loses. Bidding strictly above it wins if the request can win and bidding is monotone. A
   never-winning request has no finite offer; its real-valued infimum is never charged.
-* `utility_le_truthful` (Lehmann, O'Callaghan and Shoham, Theorem 9.6): if winning is
-  monotone in the bid and under shrinking a nonempty request, truthful reporting of both the
-  request and the value is a dominant strategy. `truthful_utility_nonneg` is individual
-  rationality.
+* `utility_le_truthful` (Lehmann, O'Callaghan and Shoham, Theorem 9.6): for exact awards,
+  critical winning prices and zero losing payments, the two monotonicities suffice for truthful
+  reporting of both coordinates when the true request is nonempty. `truthful_utility_nonneg`
+  gives nonnegative truthful utility for that domain without either monotonicity assumption.
 
 Truthfulness for each fixed reported request (`CriticalBid.truthful`) does not by itself give
 `utility_le_truthful`: the bundle monotonicity is what makes reporting a larger request
@@ -79,7 +80,8 @@ noncomputable def allocation (wins : Finset α → ℝ → Prop) (S : Finset α)
 noncomputable def payment (wins : Finset α → ℝ → Prop) (S : Finset α) (b : ℝ) : ℝ :=
   CriticalBid.payment (winSet wins S) b
 
-/-- The single-minded value: `v` for a bundle containing the true request `T`, else zero. -/
+/-- The single-minded value is `v` if the award contains the true request `T`, and zero
+otherwise. On the economic domain `v ≥ 0`, this valuation has free disposal. -/
 noncomputable def value (T : Finset α) (v : ℝ) (A : Finset α) : ℝ := by
   classical exact if T ⊆ A then v else 0
 
@@ -163,7 +165,8 @@ theorem criticalPrice_le_criticalPrice (h : BundleMonotone wins) (hS' : S'.Nonem
     criticalPrice wins S' ≤ criticalPrice wins S :=
   csInf_le_csInf ⟨0, winSet_subset_Ici wins S'⟩ hW (winSet_subset_winSet h hS' hsub)
 
-/-- A bid strictly above the critical price of a request that can win, wins. -/
+/-- If winning is monotone in the bid and some nonnegative bid wins request `S`, every bid
+strictly above the critical price of `S` wins it. -/
 theorem mem_winSet_of_criticalPrice_lt (h : BidMonotone wins) (hW : (winSet wins S).Nonempty)
     (hb : criticalPrice wins S < b) : b ∈ winSet wins S := by
   by_contra hn
@@ -174,15 +177,16 @@ theorem notMem_winSet_of_lt_criticalPrice (hb : b < criticalPrice wins S) :
     b ∉ winSet wins S :=
   fun hm ↦ (criticalPrice_le_of_mem hm).not_gt hb
 
-/-- A report whose award does not contain the true nonempty request has true gross value
-zero; in particular, reporting a request that does not contain the true one. -/
+/-- If the reported request `S` omits a good in the nonempty true request `T`, the award for
+report `(S, b)` has true gross value zero. -/
 theorem value_allocation_eq_zero (hT : T.Nonempty) (hTS : ¬T ⊆ S) :
     value T v (allocation wins S b) = 0 := by
   rcases allocation_eq_self_or_eq_empty wins S b with h | h <;> rw [h]
   · simp [value, hTS]
   · simp [value, Finset.subset_empty, hT.ne_empty]
 
-/-- Truthful utility in the single-parameter form of `CriticalBid` for the true request. -/
+/-- For a nonempty true request `T`, let `W` be its set of nonnegative winning bids. Truthful
+utility is `v` times the indicator of `v ∈ W` minus the binary critical payment at `v`. -/
 theorem utility_self_eq (hT : T.Nonempty) :
     utility wins T v T v =
       v * CriticalBid.allocation (winSet wins T) v - CriticalBid.payment (winSet wins T) v := by
@@ -191,7 +195,8 @@ theorem utility_self_eq (hT : T.Nonempty) :
   · simp [utility, allocation_of_notMem hm, payment, value, CriticalBid.allocation,
       CriticalBid.payment, hm, Finset.subset_empty, hT.ne_empty]
 
-/-- **Individual rationality.** A truthful bidder never has negative utility. -/
+/-- **Individual rationality.** With exact awards, critical winning prices and zero losing
+payments, a truthful bidder with a nonempty true request has nonnegative utility. -/
 theorem truthful_utility_nonneg (hT : T.Nonempty) :
     0 ≤ utility wins T v T v := by
   by_cases hm : v ∈ winSet wins T
@@ -201,10 +206,11 @@ theorem truthful_utility_nonneg (hT : T.Nonempty) :
   · rw [utility, allocation_of_notMem hm, payment_of_notMem hm]
     simp [value, Finset.subset_empty, hT.ne_empty]
 
-/-- **Lehmann, O'Callaghan and Shoham, Theorem 9.6.** At fixed other reports, if winning is
-monotone in the bid and under shrinking a nonempty request, a single-minded bidder of type
-`(T, v)` with `T` nonempty cannot gain by reporting any request `S` and any bid
-`b`; its utility is evaluated at its true request `T`. -/
+/-- **Lehmann, O'Callaghan and Shoham, Theorem 9.6 (sufficient direction).** At fixed other
+reports, a winner receives exactly its reported request and pays its critical price; a loser
+receives nothing and pays zero. If raising a nonnegative bid or shrinking a winning request
+to a nonempty subset preserves a win, then a bidder with nonempty true request `T` cannot
+increase its utility over reporting `(T, v)` by reporting any `(S, b)`. -/
 theorem utility_le_truthful (hbid : BidMonotone wins) (hbundle : BundleMonotone wins)
     (hT : T.Nonempty) (S : Finset α) (b : ℝ) :
     utility wins T v S b ≤ utility wins T v T v := by
