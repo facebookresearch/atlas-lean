@@ -4,4 +4,4 @@ The universal recursion property of a natural number object, stated in a categor
 terminal object. Topos hypotheses enter its applications, not the definition.
 
 - [Natural number object](natural-number-object.md)
-- [A terminal-preserving left adjoint preserves natural number objects](left-adjoint-preserves-natural-number-objects.md)
+- [Inverse images of geometric morphisms preserve natural number objects](left-adjoint-preserves-natural-number-objects.md)

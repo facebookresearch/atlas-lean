@@ -25,5 +25,5 @@ indexings. The hypothesis is local connectedness, not mere essentiality.
 ## Sources
 
 - P. T. Johnstone, *Remarks on punctual local connectedness*, TAC 25 (2011), 51–63,
-  §1, opening paragraph, p. 52, citing *Sketches of an Elephant*, C3.3.2.
+  §1, opening paragraph, p. 52, citing *Sketches of an Elephant*, C3.3.1.
   [Paper](https://tac.mta.ca/tac/volumes/25/3/25-03.pdf).

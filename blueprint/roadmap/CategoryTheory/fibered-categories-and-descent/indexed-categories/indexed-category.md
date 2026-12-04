@@ -31,6 +31,7 @@ are part of this definition, and the coherence isomorphisms are not required to 
 ## Depends on
 
 - [Category](../../categories-and-functors/category.md)
+- [Pseudofunctor](../../higher-categories/development-route/pseudofunctors-transformations.md)
 - [Functor](../../categories-and-functors/functor.md)
 - [Natural transformation](../../categories-and-functors/natural-transformation.md)
 

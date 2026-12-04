@@ -17,7 +17,7 @@ local-connectedness or boundedness hypothesis is required.
 
 ## Proof depends on
 
-- [A terminal-preserving left adjoint preserves natural number objects](../../../morphism-and-object-properties/natural-number-objects/left-adjoint-preserves-natural-number-objects.md)
+- [Inverse images of geometric morphisms preserve natural number objects](../../../morphism-and-object-properties/natural-number-objects/left-adjoint-preserves-natural-number-objects.md)
 
 ## Sources
 
