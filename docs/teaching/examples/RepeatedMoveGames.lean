@@ -6,6 +6,7 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 import MathlibExt.GameTheory.CyclicRecommendation
+import MathlibExt.GameTheory.ApproximateCorrelatedSmoothness
 
 /-! # Lab: identify the comparator before reporting an error tolerance
 
@@ -43,15 +44,21 @@ example (ε : ℝ) : IsCorrelatedEq gameCost diagonalLaw ε ↔ 1 / 3 ≤ ε := 
     fin_cases i <;> fin_cases a <;> fin_cases b <;>
       norm_num [diagonalPlay, switchGain, gameCost, Function.update, rowPayoff]
 
--- Exercise 3: one error budget for the row player's entire map is a different requirement.
-example (ε : ℝ) :
-    (∀ φ : Fin 3 → Fin 3,
+-- Exercise 3: use the native all-map predicate on *both* players. Column's cost is always zero.
+example (ε : ℝ) : IsSwitchingCorrelatedEq gameCost diagonalLaw (fun _ => ε) ↔ 1 ≤ ε := by
+  have row (φ : Fin 3 → Fin 3) :
+      (∑ s, diagonalLaw s * gameCost 0 s ≤
+        (∑ s, diagonalLaw s * gameCost 0 (Function.update s 0 (φ (s 0)))) + ε) ↔
       (∑ s, diagonalLaw s * rowPayoff (φ (s 0)) (s 1)) -
-        (∑ s, diagonalLaw s * rowPayoff (s 0) (s 1)) ≤ ε) ↔ 1 ≤ ε := by
+        (∑ s, diagonalLaw s * rowPayoff (s 0) (s 1)) ≤ ε := by
+    simp [gameCost, Function.update, mul_neg, sum_neg_distrib]
   constructor
   · intro h
-    simpa only [cyclic_gain] using h (· + 1)
-  · intro h φ
-    exact (cyclic_max_gain.2 ⟨φ, rfl⟩).trans h
+    simpa only [cyclic_gain] using (row (· + 1)).mp (h.2 0 (· + 1))
+  · intro hε
+    refine ⟨isDistribution_empirical diagonalPlay, fun i φ => ?_⟩
+    fin_cases i
+    · exact (row φ).mpr ((cyclic_max_gain.2 ⟨φ, rfl⟩).trans hε)
+    · simpa [gameCost] using (show (0 : ℝ) ≤ ε by linarith)
 
 end RepeatedMoveGamesLab
