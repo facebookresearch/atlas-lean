@@ -44,9 +44,9 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
 `f : X ⟶ Y` to the first factor `Q X ⟶ Z` of the `d.I` factorization of
 `Q.map f`, where `Q = (CofibrantReplacementData.fromGeneration d).Q`.
 
-Source: adapted from Hirschhorn, *Model Categories and Their Localizations*,
-Proposition 8.1.23(1). Here `Q.map f` is factored, then the second factor is
-composed with the replacement counit at `Y`. -/
+Source: adapted from P. S. Hirschhorn, *Model Categories and Their Localizations*
+(American Mathematical Society, 2003), Proposition 8.1.23(1). Here `Q.map f`
+is factored, then the second factor is composed with the replacement counit at `Y`. -/
 def cellApproximation : Arrow C ⥤ Arrow C where
   obj p := Arrow.mk (d.cofibrantFactorizationData.i.app ((CofibrantReplacementData.fromGeneration
     d).Q.mapArrow.obj p))
@@ -84,20 +84,34 @@ theorem cellApproximation_left (p : Arrow C) :
     ((cellApproximation d).obj p).left = (CofibrantReplacementData.fromGeneration d).Q.obj p.left :=
       rfl
 
-/-- With the eligibility dictionary supplied by `d`, the target of
-`(cellApproximation d).obj p` is `SmallObject.obj d.I κ (Q.map p.hom)`, where
+/-- The target of `(cellApproximation d).obj p` is the middle object of
+`d.cofibrantFactorizationData` at `Q.mapArrow.obj p`, where
 `Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
 @[simp]
+theorem cellApproximation_right_factorization (p : Arrow C) :
+    ((cellApproximation d).obj p).right = d.cofibrantFactorizationData.Z.obj
+      ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.obj p) := rfl
+
+/-- The target of `(cellApproximation d).obj p` is `SmallObject.obj d.I κ (Q.map p.hom)`,
+using the small-object hypothesis `d.I_smallObject : d.I.IsCardinalForSmallObjectArgument κ`
+and `Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
 theorem cellApproximation_right (p : Arrow C) :
     let : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
     ((cellApproximation d).obj p).right = SmallObject.obj d.I κ
       ((CofibrantReplacementData.fromGeneration d).Q.map p.hom) := rfl
 
-/-- With the eligibility dictionary supplied by `d`, the map of
-`(cellApproximation d).obj p` is the relative `d.I`-cell inclusion
-`SmallObject.ιObj d.I κ (Q.map p.hom)`, where
+/-- The map of `(cellApproximation d).obj p` is the first factor of
+`d.cofibrantFactorizationData` at `Q.mapArrow.obj p`, where
 `Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
 @[simp]
+theorem cellApproximation_hom_factorization (p : Arrow C) :
+    ((cellApproximation d).obj p).hom = d.cofibrantFactorizationData.i.app
+      ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.obj p) := rfl
+
+/-- The map of `(cellApproximation d).obj p` is the relative `d.I`-cell inclusion
+`SmallObject.ιObj d.I κ (Q.map p.hom)`, using the small-object hypothesis
+`d.I_smallObject : d.I.IsCardinalForSmallObjectArgument κ` and
+`Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
 theorem cellApproximation_hom (p : Arrow C) :
     let : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
     ((cellApproximation d).obj p).hom = SmallObject.ιObj d.I κ
@@ -110,11 +124,18 @@ theorem cellApproximation_map_left {p q : Arrow C} (φ : p ⟶ q) :
     ((cellApproximation d).map φ).left = (CofibrantReplacementData.fromGeneration d).Q.map φ.left :=
       rfl
 
-/-- With the eligibility dictionary supplied by `d`, the target component
-of `cellApproximation d` applied to `φ` is
-`SmallObject.objMap d.I κ (Q.mapArrow.map φ)`, where
-`Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
+/-- The target component of the image of a square `φ` under `cellApproximation d`
+is the middle functor of `d.cofibrantFactorizationData` applied to `Q.mapArrow.map φ`,
+where `Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
 @[simp]
+theorem cellApproximation_map_right_factorization {p q : Arrow C} (φ : p ⟶ q) :
+    ((cellApproximation d).map φ).right = d.cofibrantFactorizationData.Z.map
+      ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.map φ) := rfl
+
+/-- The target component of the image of a square `φ` under `cellApproximation d`
+is `SmallObject.objMap d.I κ (Q.mapArrow.map φ)`, using the small-object hypothesis
+`d.I_smallObject : d.I.IsCardinalForSmallObjectArgument κ` and
+`Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
 theorem cellApproximation_map_right {p q : Arrow C} (φ : p ⟶ q) :
     let : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
     ((cellApproximation d).map φ).right =
