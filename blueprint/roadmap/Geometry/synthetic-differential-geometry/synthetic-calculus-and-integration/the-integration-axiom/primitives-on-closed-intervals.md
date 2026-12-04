@@ -17,6 +17,8 @@ integration axiom.
 ## Sources
 
 - A. Kock, *Synthetic Differential Geometry*, 2nd ed., LMS Lecture Note Series 333,
-  Cambridge University Press, 2006, §I.13, Theorem 13.2, its footnote on stable cartesian closure, and the definition of
-  $\int_a^b$ following it. [Author's copy](https://tildeweb.au.dk/au76680/sdg99.pdf).
+  Cambridge University Press, 2006, §I.13, Theorem 13.2 and the definition of $\int_a^b$
+  following it; the footnote to Proposition 13.1, by which the categorical interpretation of
+  Proposition 13.1 and of the rest of §I.13 needs a stably cartesian closed base category.
+  [Author's copy](https://tildeweb.au.dk/au76680/sdg99.pdf).
 - A. Kock and G. E. Reyes, Models for synthetic integration theory, *Math. Scand.* 48 (1981), 145–152 (reference [44] of Kock's book, for the proof).
