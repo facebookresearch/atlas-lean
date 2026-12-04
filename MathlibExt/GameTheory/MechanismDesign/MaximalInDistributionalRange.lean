@@ -33,14 +33,19 @@ the expectation of the realized Groves payment `h i v - ∑_{j ≠ i} v j a` of 
 `E_{L v'}[welfare v] - h i v` after reporting the profile `v'`. The law chosen after a deviation
 is in the same fixed range `D`, so truthful reporting maximizes expected utility.
 
-The bridge to `RandomizedMechanism` (a law on deterministic rules with payments) asks that
-the sampled outcome at each report profile has the MIDR law and that the realized payment of
-each rule in the support has the expected Groves payment as its mean. The mechanism is then
-truthful in expectation (`RandomizedMechanism.IsTruthfulInExpectation`).
+The bridge to `RandomizedMechanism` (a law on deterministic rules with payments) asks for two
+things. First, the sampled outcome at each report profile has the MIDR law. Second, there is an
+outcome-dependent payment `q`: every rule in the support charges `q` of the outcome it samples.
+The mean of `q` under the outcome law must be the expected Groves payment. That equality holds
+after averaging over the outcome law; a fixed seed's realized charge need not equal it. The
+mechanism is then truthful in expectation (`RandomizedMechanism.IsTruthfulInExpectation`).
 
 Truthfulness in expectation does not give universal truthfulness. In the fair report-switched
 coin, the outcome is a fair coin over `{false, true}` at every report, so every report has the
-same expected utility. The realization that flips the agent's preferred outcome rewards a lie.
+same expected utility. The failure comes from how a seed couples the outcomes at different
+reports: the seed `true` gives the truthful report the poor outcome and the lie the good one.
+A mechanism with the same fair marginal at every report, whose outcome depends on the seed
+alone and which charges nothing, is universally truthful.
 
 ## Main results
 
@@ -54,7 +59,8 @@ same expected utility. The realization that flips the agent's preferred outcome 
 * `isMaximalInDistributionalRange_pure`: an MIR rule is MIDR over the point-mass laws of its
   range, with the same welfare and Groves payments (`expectedGrovesPayment_pure`).
 * `fairCoin_isMaximalInDistributionalRange`, `fairCoin_isTruthfulInExpectation`,
-  `fairCoin_not_isUniversallyTruthful`: the fair report-switched coin.
+  `fairCoin_not_isUniversallyTruthful`: the fair report-switched coin, whose seed couples the
+  outcomes at different reports.
 
 ## References
 
@@ -64,7 +70,8 @@ same expected utility. The realization that flips the agent's preferred outcome 
   N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
   Cambridge University Press, 2007, §12.3.1.
 * N. Nisan, "Introduction to mechanism design (for computer scientists)", Chapter 9 of
-  *Algorithmic Game Theory*, 2007, Theorem 9.17 and §9.5.6, Definition 9.38.
+  *Algorithmic Game Theory*, 2007, Theorem 9.17 (the deterministic full-range case), §9.5.3,
+  Definition 9.30 and Proposition 9.31 (subranges), and §9.5.6, Definition 9.38.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange
@@ -251,9 +258,10 @@ theorem hasExpectedUtility_of_payments
     simp [hg]
 
 /-- **MIDR randomized mechanisms are truthful in expectation.** Suppose the outcome sampled
-at every report profile has the MIDR law, and the realized payments `q`, read off each rule in
-the support, have the expected Groves payments as their means. Then the randomized mechanism
-is truthful in expectation for quasilinear agents. -/
+at every report profile has the MIDR law, and every rule in the support charges the
+outcome-dependent payment `q r i` of the outcome it samples. Suppose also that the mean of
+`q r i` under the outcome law `L r` is the expected Groves payment. Then the randomized
+mechanism is truthful in expectation for quasilinear agents. -/
 theorem isTruthfulInExpectation_of_payments {D : Set (PMF A)} {L : (ι → A → ℝ) → D}
     (hL : IsMaximalInDistributionalRange D L) {h : ι → (ι → A → ℝ) → ℝ}
     (hh : VCG.IndependentOfOwn h)
@@ -312,7 +320,7 @@ section FairCoin
 
 /-- **The report-switched coin rule.** With seed `c`, one agent and outcomes `{false, true}`,
 the outcome is `true` exactly when "the report values `true` above `false`" differs from `c`.
-No payment is charged. -/
+No payment is charged. The seed thus couples the outcomes at different reports. -/
 noncomputable def coinRule (c : Bool) (r : Unit → Bool → ℝ) : Bool × (Unit → ℝ) :=
   (Bool.xor (decide (r () false < r () true)) c, fun _ ↦ 0)
 

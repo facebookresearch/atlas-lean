@@ -242,4 +242,57 @@ example : fairCoinMechanism.IsTruthfulInExpectation MaximalInRange.utility :=
 example : ¬ fairCoinMechanism.IsUniversallyTruthful MaximalInRange.utility :=
   fairCoin_not_isUniversallyTruthful
 
+/-! ### Contrast: the same marginals without report-dependent coupling -/
+
+-- The outcome is the seed itself, whatever the report, and nothing is charged.
+private def seedOnlyRule (c : Bool) (_ : Unit → Bool → ℝ) : Bool × (Unit → ℝ) := (c, fun _ ↦ 0)
+
+private noncomputable def seedOnly :
+    RandomizedMechanism (fun _ : Unit ↦ Bool → ℝ) (Bool × (Unit → ℝ)) :=
+  fairLaw.map seedOnlyRule
+
+-- At every report, the sampled outcome has the same fair law as in the report-switched coin.
+private theorem seedOnly_law (r : Unit → Bool → ℝ) :
+    seedOnly.map (fun g ↦ (g r).1) = fairCoinMechanism.map (fun g ↦ (g r).1) := by
+  rw [fairCoin_law, seedOnly, PMF.map_comp]
+  exact PMF.map_id fairLaw
+
+-- Every rule in its support ignores the report, so it is universally truthful.
+example : seedOnly.IsUniversallyTruthful MaximalInRange.utility := by
+  intro g hg i θ t
+  rw [seedOnly, PMF.support_map] at hg
+  obtain ⟨c, -, rfl⟩ := hg
+  exact le_rfl
+
+example : seedOnly.IsTruthfulInExpectation MaximalInRange.utility :=
+  isTruthfulInExpectation_realizedGroves fairCoin_isMaximalInDistributionalRange
+    (h := fun _ _ ↦ 0) (fun _ _ _ ↦ rfl) seedOnly
+    (fun r ↦ (seedOnly_law r).trans (fairCoin_law r)) (by
+      intro g hg r i
+      rw [seedOnly, PMF.support_map] at hg
+      obtain ⟨c, -, rfl⟩ := hg
+      simp [seedOnlyRule, VCG.othersWelfare])
+
+-- The report-switched coin, with the same marginals, is not universally truthful.
+example : ¬ fairCoinMechanism.IsUniversallyTruthful MaximalInRange.utility :=
+  fairCoin_not_isUniversallyTruthful
+
+-- A fixed seed's realized charge need not equal the expected Groves payment: in the seeded
+-- two-agent mechanism above, agent 0 at the truthful profile is charged -3 when the seed samples
+-- `false` and 0 when it samples `true`, with mean -3/2.
+example : (seedRule false truth).2 0 = -3 ∧ (seedRule true truth).2 0 = 0 ∧
+    expectedGrovesPayment (fun u ↦ (lawRule u : PMF Bool)) (fun _ _ ↦ 0) truth 0 = -3 / 2 := by
+  classical
+  have hn : ¬ prefersTrue truth := by
+    simp only [prefersTrue, expectedWelfare, expectation_fairLaw, expectation_pure]
+    norm_num [VCG.welfare, truth, Fin.sum_univ_two]
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [seedRule, hn, ite_false, others_zero]
+    norm_num [truth]
+  · simp only [seedRule, hn, ite_false, others_zero]
+    norm_num [truth]
+  · simp only [expectedGrovesPayment, expectedOthersWelfare, truth_law, expectation_fairLaw,
+      others_zero]
+    norm_num [truth]
+
 end MathlibExtTest.GameTheory.MechanismDesign.MaximalInDistributionalRange
