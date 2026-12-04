@@ -1,0 +1,8 @@
+# Local index formulas
+
+Source-grounded spectral-calculus definitions and operator-zeta results.
+
+## Further results
+
+- [Differential calculus and analytic order](differential-calculus/README.md)
+- [Multiple zeta brackets](multiple-zeta-brackets/README.md)
