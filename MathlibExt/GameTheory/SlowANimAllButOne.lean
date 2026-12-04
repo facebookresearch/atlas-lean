@@ -78,19 +78,14 @@ private theorem residue_mod_two {n : ℕ} (p : Fin n → ℕ) :
   rw [Nat.even_iff, Nat.even_iff] at h
   omega
 
--- All `n` stacks are odd exactly when `n` of them are.
+-- All `n` stacks are odd exactly when `n` of them are (`Finset.card_filter_eq_iff`).
 private theorem odd_of_oddCount_eq {n : ℕ} {p : Fin n → ℕ}
-    (h : (Finset.univ.filter fun i => Odd (p i)).card = n) (i : Fin n) : Odd (p i) := by
-  by_contra hi
-  have hlt := Finset.card_lt_card
-    (Finset.filter_ssubset.mpr ⟨i, Finset.mem_univ i, hi⟩ :
-      (Finset.univ.filter fun i => Odd (p i)) ⊂ Finset.univ)
-  rw [Finset.card_univ, Fintype.card_fin] at hlt
-  omega
+    (h : (Finset.univ.filter fun i => Odd (p i)).card = n) (i : Fin n) : Odd (p i) :=
+  Finset.card_filter_eq_iff.mp (by simpa using h) i (Finset.mem_univ i)
 
 private theorem oddCount_eq_of_forall_odd {n : ℕ} {p : Fin n → ℕ} (h : ∀ i, Odd (p i)) :
     (Finset.univ.filter fun i => Odd (p i)).card = n := by
-  rw [Finset.filter_true_of_mem fun i _ => h i, Finset.card_univ, Fintype.card_fin]
+  simpa using Finset.card_filter_eq_iff.mpr fun i (_ : i ∈ Finset.univ) => h i
 
 end slowANimAllButOne
 
@@ -290,8 +285,8 @@ private theorem region_of_not_cond {n s o : ℕ} (hn : 2 ≤ n) (hslt : s < 2 * 
         omega
     · exact absurd (by omega : o % 2 = n % 2) (hx2 (by omega))
 
--- A position outside the pattern, with the omitted stack, of height `b`, chosen as in the proof
--- of Theorem 6, has an option in the pattern if that option needs no reduction (Lemma 5)...
+-- A position outside the pattern, with the omitted stack, of height `b`, chosen as in
+-- `exists_move_cond`, has an option in the pattern if that option needs no reduction (Lemma 5)...
 private theorem cond_of_reduced_option {n s o s' o' b : ℕ} (hn : 2 ≤ n)
     (hpar : s % 2 = o % 2) (hpar' : s' % 2 = o' % 2)
     (hreg : (s + 3 ≤ n ∧ s + 2 ≤ o) ∨ (n ≤ s + 1 ∧ s + 4 ≤ 2 * n ∧ 2 * n ≤ s + o + 2) ∨
@@ -319,8 +314,8 @@ private theorem cond_of_reduced_option {n s o s' o' b : ℕ} (hn : 2 ≤ n)
   · have hs' := h2 (by omega)
     exact Or.inr (Or.inl ⟨by omega, by omega⟩)
 
--- ... and also if it needs reduction (Lemma 6). With `s = 2n - 3`, reduction is needed only
--- when every stack is maximal and odd.
+-- ... and also if it needs reduction (Lemma 6). With `s = 2n - 3` and the omitted stack below
+-- the maximum when there is one, reduction is needed only when every stack is maximal and odd.
 private theorem cond_of_not_reduced_option {n s o s' o' a b : ℕ} (hn : 2 ≤ n)
     (hpar : s % 2 = o % 2)
     (hreg : (s + 3 ≤ n ∧ s + 2 ≤ o) ∨ (n ≤ s + 1 ∧ s + 4 ≤ 2 * n ∧ 2 * n ≤ s + o + 2) ∨
