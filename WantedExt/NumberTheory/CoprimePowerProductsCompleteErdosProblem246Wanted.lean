@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 # Completeness of `{a^k b^l}` (Erdős Problem 246)
 
-Erdős Problem 246: let `(a, b) = 1`. The set `{a^k b^l : k, l ≥ 0}` is complete: every large integer
-is a sum of distinct integers of this form.
+Erdős Problem 246: let `a, b ≥ 2` and `(a, b) = 1`. The set `{a^k b^l : k, l ≥ 0}` is complete:
+every sufficiently large integer is a sum of distinct integers of this form.
 -/
 
 module
