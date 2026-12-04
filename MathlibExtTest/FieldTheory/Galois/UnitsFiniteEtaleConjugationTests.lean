@@ -267,4 +267,74 @@ example : CategoryTheory.Sieve.ofArrows (fun i : Fin 0 => Fin.elim0 i)
         (AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleEmptyObject ℝ) :=
   AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtale_empty_cover ℝ
 
+
+/- Distinct coefficient heights retain the independent complex unit and its transport. -/
+private abbrev xHeightThree : GaloisUnits.Carrier.{0, 0, 3} ℝ ℂ :=
+  GaloisUnits.universeEquiv.{0, 0, 1, 3} ℝ ℂ x
+
+example : (GaloisUnits.down ℝ ℂ xHeightThree).val = Complex.I :=
+  congrArg Units.val (GaloisUnits.universeEquiv_down ℝ ℂ x)
+
+example : (GaloisUnits.carrierCoordinates.{0, 0, 3} ℝ ℂ xHeightThree).down.toMul.val =
+    Complex.I := by
+  rw [GaloisUnits.carrierCoordinates_down]
+  exact congrArg Units.val (GaloisUnits.universeEquiv_down ℝ ℂ x)
+
+example : (GaloisUnits.down ℝ ℂ
+    (GaloisUnits.universeContinuousEquiv.{0, 0, 1, 3} ℝ ℂ x)).val = Complex.I := rfl
+
+example : GaloisUnits.universeEquiv.{0, 0, 1, 3} ℝ ℂ
+      (GaloisUnits.FieldMap.coefficientAddHom.{0, 0, 1, 0, 0} conjugationFieldMap x) =
+    GaloisUnits.FieldMap.coefficientAddHom.{0, 0, 3, 0, 0} conjugationFieldMap xHeightThree :=
+  GaloisUnits.FieldMap.coefficientAddHom_universe conjugationFieldMap x
+
+example : (GaloisUnits.down ℝ ℂ
+    (GaloisUnits.FieldMap.coefficientAddHom.{0, 0, 3, 0, 0}
+      conjugationFieldMap xHeightThree)).val = -Complex.I := by
+  change (starRingEnd ℂ) Complex.I = -Complex.I
+  exact Complex.conj_I
+
+/- Apply the actual restricted automorphism, independently of the coefficient-map control. -/
+example : GaloisUnits.FieldMap.restrictHom conjugationFieldMap conjugation Complex.I =
+    -Complex.I := by
+  have h := GaloisUnits.FieldMap.restrictHom_comm conjugationFieldMap conjugation Complex.I
+  apply Complex.conjAe.injective
+  change (starRingEnd ℂ) (GaloisUnits.FieldMap.restrictHom conjugationFieldMap conjugation Complex.I) =
+    (starRingEnd ℂ) (-Complex.I)
+  exact h.trans (by simp only [map_neg, Complex.conj_I, neg_neg])
+
+
+/- The same two specified arrows form a finite covering presieve in the public coverage. -/
+example : Presieve.ofArrows (fun _ : ULift.{1} Bool => op finiteReal)
+      (fun i => projectionFamily i.down) ∈
+    (AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleFiniteCoverage ℝ).coverings
+      (op finiteRealProduct) := by
+  refine ⟨ULift.{1} Bool, (fun _ => op finiteReal),
+    (fun i => projectionFamily i.down), inferInstance, rfl, ?_⟩
+  rw [AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleCover_iff]
+  ext z
+  simp only [Set.mem_univ, iff_true, Set.mem_iUnion, Set.mem_range]
+  cases h : (PrimeSpectrum.primeSpectrumProd ℝ ℝ) z with
+  | inl y =>
+      refine ⟨ULift.up false, y, ?_⟩
+      have hz : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inl y) = z :=
+        (congrArg (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm h).symm.trans
+          ((PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm_apply_apply z)
+      exact (firstProjection_points y).trans
+        ((PrimeSpectrum.primeSpectrumProd_symm_inl y).symm.trans hz)
+  | inr y =>
+      refine ⟨ULift.up true, y, ?_⟩
+      have hz : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inr y) = z :=
+        (congrArg (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm h).symm.trans
+          ((PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm_apply_apply z)
+      exact (secondProjection_points y).trans
+        ((PrimeSpectrum.primeSpectrumProd_symm_inr y).symm.trans hz)
+
+
+/- The ordinary lifted real unit type keeps its inherited topology; only the new wrapper is discrete. -/
+example : (inferInstance : TopologicalSpace (ULift.{1} (Additive ℝˣ))) =
+    TopologicalSpace.induced ULift.down (inferInstance : TopologicalSpace (Additive ℝˣ)) := rfl
+
+example : DiscreteTopology (GaloisUnits.Carrier.{0, 0, 1} ℝ ℂ) := inferInstance
+
 end UnitsFiniteEtaleConjugationTests
