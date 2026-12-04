@@ -812,8 +812,8 @@ theorem generatedBy_iff_mul (F : S → C → Fin k → ℝ) (U : S → Vertex C 
     exact congrFun (congrFun h p) (c, i)
 
 /-- `T` **generates** `F` (Problem 1, the Perfect Phylogeny Mixture Deconvolution Problem):
-some usage matrix `U` (nonnegative, rows summing to `1`) mixes the vertices of `T` into `F`,
-`F = U B`.
+some usage matrix `U` (nonnegative, rows summing to `1`) mixes the vertices of `T` into `F`
+(that is, `T.GeneratedBy F U`).
 
 Source: arXiv:1604.02605, Section 2 (Problem 1) and Section 3.2 (after Lemma 1). -/
 def Generates (F : S → C → Fin k → ℝ) : Prop :=
