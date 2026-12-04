@@ -4,7 +4,7 @@ Let $Q=(q_{ij})$ be a stable conservative rate matrix on a nonempty countable se
 
 $$p'_{ij}(t)=\sum_{k\in I}q_{ik}p_{kj}(t),\qquad p_{ij}(0)=\delta_{ij}.$$
 
-They are the minimal nonnegative solution: among all entrywise nonnegative families continuous at zero, differentiable for positive times, and satisfying the equation and initial condition, $p$ is least at every entry and time. No non-explosion assumption is needed.
+They are the minimal nonnegative solution: among all entrywise nonnegative families differentiable on $[0,\infty)$ (with a right derivative at zero) and satisfying the backward equation for every $t\ge0$ with $P(0)=I$, $p$ is least at every entry and time. No non-explosion assumption is needed.
 
 ## Depends on
 
