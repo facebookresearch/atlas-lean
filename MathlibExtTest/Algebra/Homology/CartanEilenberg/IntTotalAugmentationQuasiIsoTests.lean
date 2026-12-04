@@ -401,11 +401,6 @@ private theorem vertical_total_decode :
       change (1 : ℤ).negOnePow = (-3 : ℤ).negOnePow
       norm_num [Int.negOnePow_def]
     rw [hε]
-    change ((ComplexShape.down ℤ).ε (-3) • (K.X (-3)).d 1 0) ≫
-        K.ιTotal (ComplexShape.down ℤ) (-3) 0 (-3) rfl =
-      (ComplexShape.down ℤ).ε (-3) •
-        ((K.X (-3)).d 1 0 ≫ K.ιTotal (ComplexShape.down ℤ) (-3) 0 (-3) rfl)
-    exact Linear.units_smul_comp _ _ _
   have hs : j ≫ (K.total (ComplexShape.down ℤ)).d (-2) (-3) =
       (ComplexShape.down ℤ).ε (-3) • (d ≫ i) :=
     ht.trans (by rw [h₁, zero_add, h₂])
