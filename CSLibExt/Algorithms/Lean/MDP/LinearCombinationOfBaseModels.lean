@@ -171,12 +171,12 @@ Definition 2.1. -/
 def combinationParams (K d : ℕ) : Set (Matrix (Fin K) (Fin d) ℝ) :=
   {W | (∀ i j, W i j ∈ Set.Icc (0 : ℝ) 1) ∧ ∀ j, ∑ i, W i j = 1}
 
-/-- **Linear combination of base models.** Let $\mathcal{S}$ and $\mathcal{A}$ be sets, $\Omega$ a
-measurable space and $K, d \in \mathbb{N}$. Let $\nu^1, \dots, \nu^K$ assign to each pair
-$(s, a) \in \mathcal{S} \times \mathcal{A}$ measures $\nu^k(\cdot \mid s, a)$ on $\Omega$, let
-$\phi : \mathcal{S} \times \mathcal{A} \to \Delta_{d-1}$ be a feature map into the probability
-simplex of $\mathbb{R}^d$ and $W$ a real $K \times d$ matrix. The linear combination of the
-$\nu^k$ with parameter $W$ is
+/-- **Transition and reward laws of a linear combination of base models.** Let $\mathcal{S}$ and
+$\mathcal{A}$ be sets, $\Omega$ a measurable space and $K, d \in \mathbb{N}$. Let
+$\nu^1, \dots, \nu^K$ assign to each pair $(s, a) \in \mathcal{S} \times \mathcal{A}$ measures
+$\nu^k(\cdot \mid s, a)$ on $\Omega$, let $\phi : \mathcal{S} \times \mathcal{A} \to \Delta_{d-1}$
+be a feature map into the probability simplex of $\mathbb{R}^d$ and $W$ a real $K \times d$
+matrix. The linear combination of the $\nu^k$ with parameter $W$ is
 
 $$
 \nu^W(\cdot \mid s, a) = \sum_{k=1}^{K} [W\phi(s, a)]_k \, \nu^k(\cdot \mid s, a),
@@ -265,7 +265,8 @@ Markov kernel from $\mathcal{S} \times \mathcal{A}$ to $\Omega$.
 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
-Section 2 and Definition 2.1, where the laws are called kernels with no measurability stated. -/
+Section 2, which calls the transition law a transition kernel with no measurability stated, and
+Definition 2.1; the source does not state this. -/
 theorem exists_isMarkovKernel_combinedLaw [MeasurableSpace S] [MeasurableSpace A]
     {ν : Fin K → Kernel (S × A) Ω} [∀ k, IsMarkovKernel (ν k)] {φ : S × A → StdSimplex ℝ (Fin d)}
     (hφ : ∀ j, Measurable fun x => (φ x).weights j) {W : Matrix (Fin K) (Fin d) ℝ}
@@ -722,7 +723,9 @@ $W \in \mathcal{W}_0$ with $W\phi(s, a) = c_i$ for all $(s, a) \in X_i$ and all 
 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
-Example 2.3 and the paragraph before it. -/
+Example 2.3, for parts 1 and 3 (with this feature map the combination is a special case of
+Definition 2.1), and the paragraph before it, which states that the combination weights are
+constant within each group (part 2). -/
 theorem partition_feature (X : Fin d → Set (S × A))
     (hdisj : Pairwise (Function.onFun Disjoint X)) (hcover : ⋃ i, X i = Set.univ) :
     (∀ x, ∃ v : StdSimplex ℝ (Fin d), ∀ i, v.weights i = (X i).indicator 1 x) ∧
