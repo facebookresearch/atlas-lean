@@ -3335,15 +3335,13 @@ private lemma path_le_shortArms (a c : ℕ) (ha : 0 < a) (hc : 0 < c)
     rw [he, show 1 + a + c + 1 = 1 + c + a + 1 by omega]
     exact path_le_shortArms_sorted c a hc (le_of_lt (lt_of_not_ge h)) (e.isTree_iff.mp hY)
 
-/--
-Resolved true: Csikvári and Lin proved that every tree `T_n` on `n` vertices satisfies `|End(P_n)| ≤
-|End(T_n)| ≤ |End(S_n)|`. Source: Open Problem Garden, Extremal problem on the number of tree
-endomorphism (node 37305; Zhicong Lin),
-http://www.openproblemgarden.org/op/extremal_problem_on_the_number_of_tree_endomorphism; resolution:
-P. Csikvári and Z. Lin, Graph homomorphisms between trees, Electron. J. Combin. 21(4) (2014), #P4.9,
-doi:10.37236/4096; arXiv:1307.6721, Theorem 1.8: for all trees T_n on n vertices, |End(P_n)| ≤
-|End(T_n)| ≤ |End(S_n)|, where End(G) is the set of homomorphisms from G to itself (Section 1),
-https://doi.org/10.37236/4096.
+/-- Among trees on `Fin (n + 1)`, the path `pathGraph (n + 1)` has at most as many endomorphisms
+as any tree `T`, and `T` has at most as many as the star `starGraph (0 : Fin (n + 1))` centred at
+`0`. An endomorphism is a graph homomorphism from the graph to itself.
+
+Source: P. Csikvári and Z. Lin, *Graph homomorphisms between trees*, Electron. J. Combin. 21(4)
+(2014), #P4.9, Theorem 1.8, https://doi.org/10.37236/4096 (arXiv:1307.6721). This answers
+Zhicong Lin's [Open Problem Garden problem 37305](http://www.openproblemgarden.org/op/extremal_problem_on_the_number_of_tree_endomorphism).
 -/
 public theorem treeEndomorphismsExtremal_holds : treeEndomorphismsExtremal := by
   intro n T hT
