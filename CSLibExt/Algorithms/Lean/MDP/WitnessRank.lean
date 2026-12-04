@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
+public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 public import Mathlib.Probability.ProbabilityMassFunction.Monad
 public import MathlibExt.LinearAlgebra.Matrix.BoundedFactorizationRank
@@ -367,6 +369,11 @@ theorem integral_stepLaw_add [MeasurableSingletonClass X] [Countable X] (x : X) 
     integral_fun_fst (fun r : ℝ => r), integral_fun_snd V]
   simp [meanReward]
 
+-- Under each step law the reward lies in `[0, 1]` almost surely.
+theorem ae_stepLaw_fst_mem_Icc (x : X) (a : A) :
+    ∀ᵐ z ∂M.stepLaw x a, z.1 ∈ Set.Icc (0 : ℝ) 1 :=
+  Measure.quasiMeasurePreserving_fst.ae (M.ae_reward_mem_Icc x a)
+
 end Lemmas
 
 end ContextualDecisionProcess
@@ -658,6 +665,92 @@ theorem witnessedMisfit_eq_integral_totalVariationDist [MeasurableSingletonClass
     rintro _ ⟨f, rfl⟩
     exact hle f f.2 x
 
+-- The kernel `(x, a) ↦ R(x, a) ∘ P_{x,a}` of a model with countably many contexts and actions.
+noncomputable def stepKernel [MeasurableSingletonClass X] [Countable X] [MeasurableSpace A]
+    [MeasurableSingletonClass A] [Countable A] (M : ContextualDecisionProcess X A level) :
+    ProbabilityTheory.Kernel (X × A) (ℝ × X) where
+  toFun p := M.stepLaw p.1 p.2
+  measurable' := Measurable.of_discrete
+
+instance [MeasurableSingletonClass X] [Countable X] [MeasurableSpace A]
+    [MeasurableSingletonClass A] [Countable A] (M : ContextualDecisionProcess X A level) :
+    ProbabilityTheory.IsMarkovKernel (stepKernel M) :=
+  ⟨fun p => (inferInstance : IsProbabilityMeasure (M.stepLaw p.1 p.2))⟩
+
+-- The joint law of `((x_h, a_h), (r, x'))` when `x_h ∼ π` in `M⋆`, `a_h = π' x_h` and
+-- `(r, x') ∼ M_{x_h, a_h}`: the law of `(x_h, a_h)` composed with the kernel of `M`.
+noncomputable def jointLaw [MeasurableSingletonClass X] [Countable X] [MeasurableSpace A]
+    [MeasurableSingletonClass A] [Countable A] (Mstar : ContextualDecisionProcess X A level)
+    (π π' : X → A) (M : ContextualDecisionProcess X A level) (h : ℕ) :
+    Measure ((X × A) × (ℝ × X)) :=
+  ((Mstar.contextLaw π h).map fun x => (x, π' x)).toMeasure.compProd (stepKernel M)
+
+instance [MeasurableSingletonClass X] [Countable X] [MeasurableSpace A]
+    [MeasurableSingletonClass A] [Countable A] (M : ContextualDecisionProcess X A level) :
+    IsProbabilityMeasure (jointLaw Mstar π π' M h) := by
+  unfold jointLaw
+  infer_instance
+
+/-- **Witnessed model misfit as an integral probability metric between two joint laws.** Let
+$M^\star$ (the true model) and $M'$ be models of a contextual decision process on a countable set
+of contexts $\mathcal{X}$ with measurable singletons and a countable set of actions
+$\mathcal{A}$ with measurable singletons, let $\pi, \pi' : \mathcal{X} \to \mathcal{A}$ be
+deterministic policies and $h \in \mathbb{N}$. Let $J'$ and $J^\star$ be the joint laws of
+$((x_h, a_h), (r, x'))$ where $x_h$ is the context reached by running $\pi$ for $h$ steps in
+$M^\star$, $a_h = \pi'(x_h)$, and $(r, x')$ is drawn from $M'_{x_h, a_h}$, respectively
+$M^\star_{x_h, a_h}$ (the law of $(x_h, a_h)$ composed with the kernel
+$(x, a) \mapsto R(x, a) \circ P_{x,a}$ of the model). Both have the law of $(x_h, a_h)$ as their
+first marginal, and for every set $\mathcal{F}$ of measurable functions
+$\mathcal{X} \times \mathcal{A} \times \mathbb{R} \times \mathcal{X} \to \mathbb{R}$, each
+bounded, the witnessed model misfit is
+$$
+\mathcal{W} = \sup_{f \in \mathcal{F}} \big( \mathbb{E}_{J'} f - \mathbb{E}_{J^\star} f \big),
+$$
+the integral probability metric between $J'$ and $J^\star$ defined by $\mathcal{F}$, taken in
+$[-\infty, \infty]$.
+
+Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
+Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
+Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Section 4, the paragraph after
+Definition 3. -/
+theorem witnessedMisfit_eq_iSup_jointLaw [MeasurableSingletonClass X] [Countable X]
+    [MeasurableSpace A] [MeasurableSingletonClass A] [Countable A]
+    {𝓕 : Set (X × A × ℝ × X → ℝ)} (h𝓕 : ∀ f ∈ 𝓕, Measurable f ∧ ∃ C, ∀ z, |f z| ≤ C) :
+    (jointLaw Mstar π π' M' h).fst =
+        ((Mstar.contextLaw π h).map fun x => (x, π' x)).toMeasure ∧
+      (jointLaw Mstar π π' Mstar h).fst =
+        ((Mstar.contextLaw π h).map fun x => (x, π' x)).toMeasure ∧
+      witnessedMisfit Mstar π π' M' h 𝓕 = ⨆ f ∈ 𝓕,
+        ((∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M' h -
+          ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' Mstar h : ℝ) : EReal) := by
+  refine ⟨Measure.fst_compProd _ _, Measure.fst_compProd _ _, ?_⟩
+  refine iSup_congr fun f => iSup_congr fun hf => ?_
+  obtain ⟨hmeas, C, hC⟩ := h𝓕 f hf
+  have hinner : ∀ M : ContextualDecisionProcess X A level, ∀ x,
+      |∫ z, f (x, π' x, z.1, z.2) ∂M.stepLaw x (π' x)| ≤ C := fun M x => by
+    have := norm_integral_le_of_norm_le_const (μ := M.stepLaw x (π' x))
+      (f := fun z => f (x, π' x, z.1, z.2)) (C := C)
+      (Filter.Eventually.of_forall fun z => by simpa [Real.norm_eq_abs] using hC _)
+    simpa [Real.norm_eq_abs] using this
+  have key : ∀ M : ContextualDecisionProcess X A level,
+      ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M h =
+        ∫ x, ∫ z, f (x, π' x, z.1, z.2) ∂M.stepLaw x (π' x) ∂(Mstar.contextLaw π h).toMeasure := by
+    intro M
+    have hgm : Measurable fun p : (X × A) × (ℝ × X) => f (p.1.1, p.1.2, p.2.1, p.2.2) :=
+      hmeas.comp (by fun_prop)
+    have hint : Integrable (fun p : (X × A) × (ℝ × X) => f (p.1.1, p.1.2, p.2.1, p.2.2))
+        (jointLaw Mstar π π' M h) :=
+      Integrable.of_bound hgm.aestronglyMeasurable C
+        (Filter.Eventually.of_forall fun p => by simpa [Real.norm_eq_abs] using hC _)
+    rw [jointLaw, Measure.integral_compProd hint,
+      ← PMF.toMeasure_map (fun x : X => (x, π' x)) _ Measurable.of_discrete,
+      integral_map Measurable.of_discrete.aemeasurable
+        Measurable.of_discrete.aestronglyMeasurable]
+    rfl
+  rw [key, key, ← integral_sub (integrable_of_abs_le (hinner M') _)
+    (integrable_of_abs_le (hinner Mstar) _)]
+  rfl
+
 /-- **Witnessed model misfit is at most the average of per-context suprema.** Let $M^\star$ (the
 true model) and $M'$ be models of a contextual decision process on a countable set of contexts
 $\mathcal{X}$ with measurable singletons and actions $\mathcal{A}$, let
@@ -700,34 +793,62 @@ theorem witnessedMisfit_le_avgPerContextMisfit [MeasurableSingletonClass X] [Cou
   exact integral_mono (integrable_of_abs_le (hbd f hf) _) (integrable_of_abs_le hsupbd _)
     fun x => le_ciSup (hbdd x) (⟨f, hf⟩ : 𝓕)
 
+-- The misfit of a model against itself vanishes.
+theorem misfitAt_self (M : ContextualDecisionProcess X A level) (f : X × A × ℝ × X → ℝ)
+    (x : X) : misfitAt M M π' f x = 0 :=
+  sub_self _
+
+-- For a nonempty class, the misfit of the true model witnessed by any policy is `0`.
+theorem witnessedMisfit_self {𝓕 : Set (X × A × ℝ × X → ℝ)} (hne : 𝓕.Nonempty) :
+    witnessedMisfit Mstar π π' Mstar h 𝓕 = 0 := by
+  obtain ⟨f₀, hf₀⟩ := hne
+  have hzero : ∀ f, ((∫ x, misfitAt Mstar Mstar π' f x ∂(Mstar.contextLaw π h).toMeasure :
+      ℝ) : EReal) = 0 := fun f => by simp [misfitAt_self]
+  refine le_antisymm (iSup₂_le fun f _ => (hzero f).le) ?_
+  exact le_iSup₂_of_le f₀ hf₀ (hzero f₀).ge
+
 -- For a model `M'` with an optimal policy `π'`, the average Bellman error at a step `h < H` is
--- the misfit witnessed by the single test function `f(x, a, r, x') = r + V_{M'}(x')`.
+-- the misfit witnessed by any test function `f` with `f(x, a, r, x') = r + V_{M'}(x')` for
+-- rewards `r ∈ [0, 1]`.
 theorem avgBellmanError_eq_integral_misfitAt [MeasurableSingletonClass X] [Countable X]
-    [Finite A] (hπ' : M'.IsOptimalPolicy π') (hh : h < H) :
+    [Finite A] (hπ' : M'.IsOptimalPolicy π') (hh : h < H) {f : X × A × ℝ × X → ℝ}
+    (hf : ∀ x a r x', r ∈ Set.Icc (0 : ℝ) 1 → f (x, a, r, x') = r + M'.optValue x') :
     avgBellmanError Mstar π π' M' h =
-      ∫ x, misfitAt Mstar M' π' (fun p => p.2.2.1 + M'.optValue p.2.2.2) x
-        ∂(Mstar.contextLaw π h).toMeasure := by
+      ∫ x, misfitAt Mstar M' π' f x ∂(Mstar.contextLaw π h).toMeasure := by
   have hV : ∀ x', |M'.optValue x'| ≤ H := fun x' => by
     rw [abs_of_nonneg (M'.optValue_mem_Icc x').1]
     exact (M'.optValue_mem_Icc x').2
   refine integral_congr_ae ((ae_mem_support _).mono fun x hx => ?_)
   have hlev := Mstar.level_eq_of_mem_support_contextLaw π hh.le hx
-  simp only [misfitAt, hπ'.optActionValue_eq_optValue]
+  have hfz : ∀ M : ContextualDecisionProcess X A level,
+      ∫ z, f (x, π' x, z.1, z.2) ∂M.stepLaw x (π' x) =
+        ∫ z, (z.1 + M'.optValue z.2) ∂M.stepLaw x (π' x) := fun M =>
+    integral_congr_ae ((M.ae_stepLaw_fst_mem_Icc x (π' x)).mono fun z hz => hf _ _ _ _ hz)
+  simp only [misfitAt, hfz, hπ'.optActionValue_eq_optValue]
   rw [M'.integral_stepLaw_add x (π' x) hV, ← M'.optActionValue_eq (by omega) (π' x),
     hπ'.optActionValue_eq_optValue]
+
+-- For an optimal policy `π'` of the true model, its average Bellman error at a step `h < H` is
+-- `0`.
+theorem avgBellmanError_self [MeasurableSingletonClass X] [Countable X] [Finite A]
+    (hπ' : Mstar.IsOptimalPolicy π') (hh : h < H) : avgBellmanError Mstar π π' Mstar h = 0 := by
+  rw [avgBellmanError_eq_integral_misfitAt Mstar Mstar π π' h hπ' hh
+    (f := fun p => p.2.2.1 + Mstar.optValue p.2.2.2) fun _ _ _ _ _ => rfl]
+  simp [misfitAt_self]
 
 /-- **The average Bellman error is dominated when the test class contains the value test
 function.** Let $M^\star$ (the true model) and $M'$ be models of a contextual decision process
 with horizon $H$ on a countable set of contexts $\mathcal{X}$ with measurable singletons and a
 finite set of actions $\mathcal{A}$, let $\pi : \mathcal{X} \to \mathcal{A}$ be a deterministic
 policy and $\pi'$ an optimal policy of $M'$, and let $h < H$. If the set $\mathcal{F}$ of test
-functions contains $(x, a, r, x') \mapsto r + V_{M'}(x')$, then
+functions contains a function $f$ with $f(x, a, r, x') = r + V_{M'}(x')$ for all contexts
+$x, x'$, actions $a$ and rewards $r \in [0, 1]$ (for instance
+$(x, a, r, x') \mapsto r + V_{M'}(x')$ itself), then
 $$
 \mathcal{E}_B \le \mathcal{W}
 $$
 for the average Bellman error and the witnessed model misfit of $M'$ at $\pi$, $\pi'$ and $h$.
-Indeed $\mathcal{E}_B$ is the misfit witnessed by this one test function, by the Bellman
-equations of $M'$.
+Indeed $\mathcal{E}_B$ is the misfit witnessed by $f$ alone, by the Bellman equations of $M'$.
 
 Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
@@ -735,10 +856,11 @@ Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Section 4, the 
 Eq. (4) and after Assumption 2. -/
 theorem avgBellmanError_le_witnessedMisfit [MeasurableSingletonClass X] [Countable X] [Finite A]
     (hπ' : M'.IsOptimalPolicy π') (hh : h < H) {𝓕 : Set (X × A × ℝ × X → ℝ)}
-    (hf : (fun p : X × A × ℝ × X => p.2.2.1 + M'.optValue p.2.2.2) ∈ 𝓕) :
+    {f : X × A × ℝ × X → ℝ} (hf𝓕 : f ∈ 𝓕)
+    (hf : ∀ x a r x', r ∈ Set.Icc (0 : ℝ) 1 → f (x, a, r, x') = r + M'.optValue x') :
     (avgBellmanError Mstar π π' M' h : EReal) ≤ witnessedMisfit Mstar π π' M' h 𝓕 := by
-  rw [avgBellmanError_eq_integral_misfitAt Mstar M' π π' h hπ' hh]
-  exact le_iSup₂_of_le _ hf le_rfl
+  rw [avgBellmanError_eq_integral_misfitAt Mstar M' π π' h hπ' hh hf]
+  exact le_iSup₂_of_le f hf𝓕 le_rfl
 
 end WitnessLemmas
 
@@ -748,25 +870,26 @@ $\mathcal{X}$ with measurable singletons and a finite set of actions $\mathcal{A
 $\mathcal{M}$ be a finite set of models in which each model $M$ uses an optimal policy $\pi_M$
 of $M$. Let $\mathcal{F}$ be a symmetric finite set of functions
 $\mathcal{X} \times \mathcal{A} \times \mathbb{R} \times \mathcal{X} \to \mathbb{R}$ with
-$|f| \le 2$ for every $f \in \mathcal{F}$. If $\mathcal{F}$ contains the functions
-$(x, a, r, x') \mapsto r + V_M(x')$ for all $M \in \mathcal{M}$, then $\mathcal{F}$ satisfies
-Bellman domination for $\mathcal{M}$.
+$|f| \le 2$ for every $f \in \mathcal{F}$. If, for every $M \in \mathcal{M}$, $\mathcal{F}$
+contains a function equal to $r + V_M(x')$ at every $(x, a, r, x')$ with reward $r \in [0, 1]$,
+then $\mathcal{F}$ satisfies Bellman domination for $\mathcal{M}$.
 
 Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
 Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Section 4, the paragraph after
-Assumption 2. -/
+Assumption 2 and footnote 9. -/
 theorem isBellmanDominated_of_forall_mem [MeasurableSingletonClass X] [Countable X] [Finite A]
     {Mstar : ContextualDecisionProcess X A level}
     {pol : ContextualDecisionProcess X A level → X → A}
     {𝓜 : Finset (ContextualDecisionProcess X A level)} {𝓕 : Set (X × A × ℝ × X → ℝ)}
     (hsymm : ∀ f ∈ 𝓕, -f ∈ 𝓕) (hfin : 𝓕.Finite) (hbdd : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ 2)
     (hpol : ∀ M ∈ 𝓜, M.IsOptimalPolicy (pol M))
-    (hmem : ∀ M ∈ 𝓜, (fun p : X × A × ℝ × X => p.2.2.1 + M.optValue p.2.2.2) ∈ 𝓕) :
-    IsBellmanDominated Mstar pol 𝓜 𝓕 :=
-  ⟨hsymm, hfin, hbdd, fun h hh M _ M' hM' =>
-    avgBellmanError_le_witnessedMisfit Mstar M' (pol M) (pol M') h (hpol M' hM') hh
-      (hmem M' hM')⟩
+    (hmem : ∀ M ∈ 𝓜, ∃ f ∈ 𝓕, ∀ x a r x', r ∈ Set.Icc (0 : ℝ) 1 →
+      f (x, a, r, x') = r + M.optValue x') :
+    IsBellmanDominated Mstar pol 𝓜 𝓕 := by
+  refine ⟨hsymm, hfin, hbdd, fun h hh M _ M' hM' => ?_⟩
+  obtain ⟨f, hf𝓕, hf⟩ := hmem M' hM'
+  exact avgBellmanError_le_witnessedMisfit Mstar M' (pol M) (pol M') h (hpol M' hM') hh hf𝓕 hf
 
 -- Every matrix of `𝒩_{κ,h}` bounds the witness rank by its own rank.
 theorem witnessRank_le_of_mem {Mstar : ContextualDecisionProcess X A level}
