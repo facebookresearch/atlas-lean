@@ -14,3 +14,6 @@
 - [Signed transpositions of a circular genome](is-signed-transposition.md)
 - [Block interchanges of a circular genome](is-block-interchange.md)
 - [Number of k-cut rearrangements of a circular genome](number-of-k-cut-rearrangements-of-a-circular-genome.md)
+- [Rearrangement actions on a circular genome](rearrangement-action.md)
+- [Number of cuts of a rearrangement action on a circular genome](cut-count.md)
+- [Symmetrizer of the dihedral subgroup of a circular genome](symmetrizer.md)
