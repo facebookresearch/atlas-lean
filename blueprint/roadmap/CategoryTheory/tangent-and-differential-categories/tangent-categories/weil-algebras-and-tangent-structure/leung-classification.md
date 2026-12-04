@@ -35,9 +35,10 @@ and the projections $W^n\to W$ by composition, tensor products and the maps indu
 foundational pullbacks, and this determines $F$ on morphisms.
 
 Replacing $\mathrm{End}(\mathcal M)$ by an arbitrary monoidal category $\mathcal G$, a strong
-monoidal functor $(\mathbb N\text{-}\mathbf{Weil}_1,\otimes,\mathbb N)\to\mathcal G$ satisfying 1
-and 2 is called a tangent structure internal to $\mathcal G$; a tangent structure on $\mathcal M$
-is the same as a tangent structure internal to $\mathrm{End}(\mathcal M)$.
+monoidal functor $(\mathbb N\text{-}\mathbf{Weil}_1,\otimes,\mathbb N)\to\mathcal G$ sending the
+diagrams of 1 and 2 to limits in $\mathcal G$ is called a tangent structure internal to
+$\mathcal G$; a tangent structure on $\mathcal M$ is the same as a tangent structure internal to
+$\mathrm{End}(\mathcal M)$ whose limits in 1 and 2 are pointwise, as in the theorem.
 
 ## Depends on
 
@@ -59,4 +60,6 @@ is the same as a tangent structure internal to $\mathrm{End}(\mathcal M)$.
 - R. Garner, *An embedding theorem for tangent categories*, Advances in Mathematics 323 (2018),
   668–687, doi:10.1016/j.aim.2017.10.039, Theorem 7 and its proof sketch, which state the
   correspondence with the limits taken pointwise in $[\mathcal C,\mathcal C]$, and Corollary 8.
+  Leung's Theorem 14.1 and Corollary 14.3 do not say "pointwise"; the page follows Garner's
+  Theorem 7 for the theorem and for the comparison with internal tangent structures.
   [arXiv:1704.08386v3, the final journal version](https://arxiv.org/abs/1704.08386v3).
