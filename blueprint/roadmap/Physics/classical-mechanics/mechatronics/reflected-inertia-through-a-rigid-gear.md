@@ -1,6 +1,6 @@
 # Rotor inertia reflected through a rigid gear
 
-The following result relates a drive’s physical parameters to its motion.
+A gear multiplies the rotor speed relative to the load. Because kinetic energy depends on speed squared, the inertia the load sees from the rotor grows with the square of the gear ratio.
 
 ## Model
 
