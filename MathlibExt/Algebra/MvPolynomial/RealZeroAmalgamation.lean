@@ -124,14 +124,18 @@ private def privateQuadratic {R : Type*} [CommSemiring R] (x : Fin 6 → R) : R 
 private def relaxedQuadratic {R : Type*} [CommSemiring R] (x : Fin 6 → R) : R :=
   privateQuadratic x + x 2 * x 5
 
-/-- The first cubic from Sawall–Schweighofer Example 6.1. Translate the six shared variables by
-one in the basis polynomial of `P₇`; the private variable is unchanged. -/
+/-- The first cubic from Sawall–Schweighofer Example 6.1 is `p(x + 1, y)`, where
+`p(x, y) = e₃(x₀, …, x₅, y) - y * (x₀*x₃ + x₁*x₄ + x₂*x₅) - x₀*x₁*x₂ - x₃*x₄*x₅`.
+Here `e₃` sums all products of three distinct variables. The paper's `xᵢ₊₁` is `X (.inl i)`
+for `i : Fin 6`, and `y` is `X (.inr 0)`. Only the shared variables are translated. -/
 noncomputable def example61P : MvPolynomial (Fin 6 ⊕ Fin 1) ℝ :=
   let x (i : Fin 6) : MvPolynomial (Fin 6 ⊕ Fin 1) ℝ := X (.inl i) + 1
   sharedCubic x + X (.inr 0) * privateQuadratic x
 
-/-- The second cubic from Sawall–Schweighofer Example 6.1. Translate the six shared variables by
-one in the basis polynomial of `P₇′`; the private variable is unchanged. -/
+/-- The second cubic from Sawall–Schweighofer Example 6.1 is `q(x + 1, z)`, where
+`q(x, z) = e₃(x₀, …, x₅, z) - z * (x₀*x₃ + x₁*x₄) - x₀*x₁*x₂ - x₃*x₄*x₅`.
+Here `e₃` sums all products of three distinct variables. The paper's `xᵢ₊₁` is `X (.inl i)`
+for `i : Fin 6`, and `z` is `X (.inr 0)`. Only the shared variables are translated. -/
 noncomputable def example61Q : MvPolynomial (Fin 6 ⊕ Fin 1) ℝ :=
   let x (i : Fin 6) : MvPolynomial (Fin 6 ⊕ Fin 1) ℝ := X (.inl i) + 1
   sharedCubic x + X (.inr 0) * relaxedQuadratic x
@@ -149,14 +153,13 @@ theorem example61P_constantCoeff : example61P.constantCoeff = 18 := by
 theorem example61Q_constantCoeff : example61Q.constantCoeff = 18 := by
   norm_num [example61Q, sharedCubic, pairs]
 
-/-- Along the first witness's private axis, the constant and linear coefficients are `18` and
-`12`, respectively. -/
+/-- Setting all six shared coordinates to zero gives `example61P(0, y) = 18 + 12 * y`. -/
 theorem eval_example61P_privateAxis (y : ℝ) :
     eval (Sum.elim (fun _ ↦ 0) (fun _ ↦ y)) example61P = 18 + 12 * y := by
   norm_num [example61P, sharedCubic, privateQuadratic, pairs]
   ring
 
-/-- Relaxing the third missing private line increases the private-axis slope from `12` to `13`. -/
+/-- Setting all six shared coordinates to zero gives `example61Q(0, z) = 18 + 13 * z`. -/
 theorem eval_example61Q_privateAxis (z : ℝ) :
     eval (Sum.elim (fun _ ↦ 0) (fun _ ↦ z)) example61Q = 18 + 13 * z := by
   norm_num [example61Q, sharedCubic, privateQuadratic, relaxedQuadratic, pairs]
@@ -2191,8 +2194,8 @@ namespace MathlibExt.Algebra.RealZeroAmalgamation
 
 open MvPolynomial
 
-/-- The two explicit polynomials of Sawall–Schweighofer Example 6.1 agree on their shared block,
-but have no real-zero amalgam, with no restriction on the degree of a proposed amalgam. -/
+/-- No real-zero polynomial `r`, of any degree, satisfies both `r(x, y, 0) = example61P(x, y)`
+and `r(x, 0, z) = example61Q(x, z)`. Here `x` is the shared block of six variables. -/
 public theorem example61_no_realZeroAmalgam :
     ¬ ∃ r : MvPolynomial (Fin 6 ⊕ (Fin 1 ⊕ Fin 1)) ℝ, IsRealZero r ∧
       zeroThirdBlock 6 1 1 r = example61P ∧ zeroSecondBlock 6 1 1 r = example61Q := by
