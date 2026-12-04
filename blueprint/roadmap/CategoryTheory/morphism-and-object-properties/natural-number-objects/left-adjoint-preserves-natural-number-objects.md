@@ -1,29 +1,31 @@
-# A terminal-preserving left adjoint preserves natural number objects
+# Inverse images of geometric morphisms preserve natural number objects
 
-Let $\mathcal C,\mathcal D$ be categories with terminal objects, and let
-$F:\mathcal C\to\mathcal D$ have a right adjoint. Suppose the canonical terminal
-comparison $\tau:F1_{\mathcal C}\to1_{\mathcal D}$ is invertible.
-If $(N,0,s)$ is a natural number object of $\mathcal C$, then
+Let $p:\mathcal E\to\mathcal S$ be a geometric morphism of elementary toposes, and let
+$(N,0,s)$ be a natural number object of $\mathcal S$. Write
+$\tau:p^*1_{\mathcal S}\to1_{\mathcal E}$ for the canonical terminal isomorphism.
+Then
 
 $$
-\bigl(FN,\ F0\circ\tau^{-1}:1_{\mathcal D}\to FN,\ Fs:FN\to FN\bigr)
+\bigl(p^*N,\ p^*0\circ\tau^{-1}:1_{\mathcal E}\to p^*N,
+\ p^*s:p^*N\to p^*N\bigr)
 $$
 
-is a natural number object of $\mathcal D$. The argument uses only the adjunction's
-naturality and terminal preservation; it requires no topos, finite-product or
-cartesian-closure hypothesis.
+is a natural number object of $\mathcal E$. This is preservation by the inverse-image
+functor; no connectedness, localness, local connectedness or boundedness hypothesis on
+$p$ is required.
 
 ## Depends on
 
 - [Natural number object](natural-number-object.md)
-- [Adjunction](../../adjunctions-and-kan-extensions/adjunction.md)
+- [Geometric morphism](../../topos-theory/geometric-morphisms/connectedness-properties-of-geometric-morphisms/geometric-morphism.md)
 - [Terminal object](../../limits-and-colimits/shapes-of-limits/terminal-object.md)
 
 ## Proof depends on
 
 ## Sources
 
+- P. T. Johnstone, *Remarks on punctual local connectedness*, TAC 25 (2011), 51–63,
+  paragraph immediately after Proposition 3.2, p. 60: inverse image preserves the natural
+  number object. [Paper](https://tac.mta.ca/tac/volumes/25/3/25-03.pdf).
 - S. Mac Lane and I. Moerdijk, *Sheaves in Geometry and Logic*, Springer, 1992,
-  §VI.1, argument (4)–(5), pp. 268–269: transposition of the universal recursion map
-  under the adjunction. The argument's displayed constructions use only terminal
-  objects and the adjunction; those are the hypotheses retained here.
+  §VI.1, (4)–(5), pp. 268–269, for the inverse-image recursion construction.
