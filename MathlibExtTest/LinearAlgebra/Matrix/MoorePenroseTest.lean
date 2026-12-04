@@ -84,3 +84,11 @@ private theorem singularSymmetric_moorePenrose : moorePenrose (diagonal (![2, 0]
   change (diagonal (![2, 0] : Fin 2 → ℝ))ᵀ = diagonal ![2, 0]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [Matrix.diagonal_apply]
+
+-- The rectangular row `[1, 0]` has Moore–Penrose inverse its transpose.
+private theorem row_moorePenrose : moorePenrose (!![1, 0] : Matrix (Fin 1) (Fin 2) ℝ) = !![1; 0] := by
+  symm
+  apply IsMoorePenroseInverse.eq_moorePenrose
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    ext i j <;> fin_cases i <;> fin_cases j <;>
+    norm_num [Matrix.mul_apply, Fin.sum_univ_succ]
