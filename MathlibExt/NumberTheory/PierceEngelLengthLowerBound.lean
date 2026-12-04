@@ -15,7 +15,7 @@ import Mathlib.Data.Int.ModEq
 /-!
 # Lower bounds on maximal Pierce and Engel expansion lengths
 
-The finitary bounds of Theorem 1.5 are adapted from the Formal-Math repository's formalization of
+The finitary bounds of Theorem 1.5 are adapted from an earlier formalization of
 O. Baraskar, P. Gokhale, S. Jain, and A. Kieżun, “Asymptotic Behavior of Iterated Sets of
 Remainders” (2026), arXiv:2609.24412v1.
 -/

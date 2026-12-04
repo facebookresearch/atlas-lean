@@ -13,7 +13,7 @@ public import Mathlib.NumberTheory.Chebyshev
 /-!
 # Partial summation for logarithmically weighted primes
 
-The proof is adapted from the Formal-Math repository's formalization of Omkar Baraskar and Ingrid Vukusic,
+The proof is adapted from an earlier formalization of Omkar Baraskar and Ingrid Vukusic,
 *Bounds for Sets of Remainders* (2026), Journal of Integer Sequences 29, Article 26.1.4.
 -/
 

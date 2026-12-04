@@ -17,7 +17,7 @@ import Mathlib.Data.Finset.NatDivisors
 This file proves multiplicativity and the prime-power formula for the rational divisor sum
 `S(N) = ∑_{a,b ∣ N} λ(a) λ(b) gcd(a,b)² / (ab)`.
 
-The proofs are adapted from the Formal-Math repository's formalization of K. Soundararajan,
+The proofs are adapted from an earlier formalization of K. Soundararajan,
 *Integral factorial ratios* (2019), arXiv:1901.05133, Lemma 12.1.
 -/
 

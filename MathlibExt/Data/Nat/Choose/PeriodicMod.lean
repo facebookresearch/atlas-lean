@@ -13,7 +13,7 @@ public import Mathlib.Algebra.Ring.Periodic
 /-!
 # Periodicity of binomial coefficients modulo a natural number
 
-The proof is adapted from the Formal-Math repository's formalization of Theorem 1.3 of Alexandre Laugier
+The proof is adapted from an earlier formalization of Theorem 1.3 of Alexandre Laugier
 and Manjil P. Saikia, *Periodic Sequences modulo m*, arXiv:1209.2371v3 (2015).
 -/
 

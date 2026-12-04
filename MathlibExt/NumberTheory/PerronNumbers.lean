@@ -20,7 +20,7 @@ import Mathlib.RingTheory.Int.Basic
 /-!
 # Perron, Pisot, Salem and anti-Pisot numbers
 
-The trinomial proof is adapted from the Formal-Math repository's formalization of Lenny Jones,
+The trinomial proof is adapted from an earlier formalization of Lenny Jones,
 *Monogenic strictly-Perron polynomials* (2025), arXiv:2508.18946v1.
 -/
 

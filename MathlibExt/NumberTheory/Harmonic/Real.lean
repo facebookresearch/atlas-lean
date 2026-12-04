@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Harmonic numbers at real arguments
 
 The integral definition used here and its agreement with the harmonic numbers at natural
-arguments are promoted from the Formal-Math repository's FormalizedPapers formalization of Mamageishvili,
+arguments are promoted from an earlier FormalizedPapers formalization of Mamageishvili,
 Mihalák and Montemezzani, *An H(n/2) Upper Bound on the Price of Stability of Undirected
 Network Design Games* (arXiv:1406.3597, Section 2).
 -/

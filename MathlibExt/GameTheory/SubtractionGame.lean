@@ -19,7 +19,7 @@ A move in a one-heap subtraction game removes a positive number of counters from
 set of allowed sizes. The game uses the Sprague–Grundy predicate `IsP` for losing positions.
 
 Flammenkamp's theorem gives pure periodicity for max-symmetric move sets. The proof is promoted
-from the Formal-Math repository's FormalizedPapers formalization
+from an earlier FormalizedPapers formalization
 `FormalizedPapers.Combinatorics.LarssonSaha2024.SubtractionGames.Main` of Urban Larsson and
 Indrajit Saha, *A brief conversation about subtraction games*, arXiv:2405.20054v2, p. 7.
 -/

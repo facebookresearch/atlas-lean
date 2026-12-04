@@ -19,7 +19,7 @@ import MathlibExt.NumberTheory.SelbergSieve
 
 J. H. van Lint and H.-E. Richert, *On primes in arithmetic progressions*,
 Acta Arithmetica **11** (1965), 209–216, doi:10.4064/aa-11-2-209-216, §4.
-The proof is adapted from the Formal-Math repository's formalization of the paper.
+The proof is adapted from an earlier formalization of the paper.
 -/
 
 namespace BrunTitchmarshShortInterval
