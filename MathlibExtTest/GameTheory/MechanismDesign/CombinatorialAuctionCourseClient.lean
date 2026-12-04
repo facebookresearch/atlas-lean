@@ -60,7 +60,7 @@ allocations, in the sense used by winner determination and VCG. -/
 theorem isOptimal_of_isWalrasian {ι M : Type*} [Fintype ι] [Fintype M] [DecidableEq M]
     {v : ι → Finset M → ℝ} {A : ι → Finset M} {p : M → ℝ} (h : IsWalrasian v A p) :
     IsOptimal v (walrasianAllocation h) :=
-  fun B => h.welfare_le B.disjoint
+  fun B => h.sum_le B.disjoint
 
 /-- A Walrasian allocation attains `maxWelfare`. -/
 theorem welfare_eq_maxWelfare_of_isWalrasian {ι M : Type*} [Fintype ι] [Fintype M]
