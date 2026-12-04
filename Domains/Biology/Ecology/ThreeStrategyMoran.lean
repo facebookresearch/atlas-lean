@@ -20,7 +20,69 @@ import Mathlib.Tactic.Positivity
 /-!
 # Fixation probabilities of the Moran process with three strategies
 
-MODULE DOC PLACEHOLDER
+A population of `N` individuals of three types A, B and C (`0`, `1` and `2`) is in the state
+`x = (i, j, N - i - j)` (`State N`) when it has `i` individuals of type A, `j` of type B and
+`N - i - j` of type C; these are the points `(i, j)` of the triangular mesh
+`Λ_N = {(i, j) : i + j ≤ N}`. Given fitness functions `φ` (`φ t x` is the fitness of type `t` at
+the counts `x`), one step of the Moran process chooses an individual to reproduce with probability
+proportional to its fitness and, independently, an individual to die uniformly; the offspring,
+of its parent's type, replaces it. An offspring of type `k` replaces an individual of type `l`
+with probability `p^{kl}(x) = (x_k φ_k / S)(x_l / N)`, `S = ∑_t x_t φ_t` (`replaceProb`), and
+`transition φ N` is the resulting matrix on the states. The monomorphic states absorb, and
+`fixationProb φ N t x` is the probability that type `t` fixes from `x` (`α`, `β` and `γ` for
+`t = 0, 1, 2`). `upProb φ N t x` and `downProb φ N t x` are the probabilities `Z⁺` and `Z⁻` that
+one step raises or lowers the number of individuals of type `t`. The pay-off fitnesses
+`payoffFitness M w N` are the frequency-dependent fitnesses of Ferreira and Neves's (16); all
+results hold for any fitness functions that are positive for every type present in a mixed state
+(`PositiveFitness φ N`), which pay-off fitnesses with positive pay-offs and `0 ≤ w ≤ 1` are
+(`positiveFitness_payoff`).
+
+The comparison with a birth–death chain uses no coupling: under the conditions on `Z⁺` and `Z⁻`,
+the birth–death fixation probability, as a function of the count of type `t`, is subharmonic (or
+superharmonic) for the three-strategy chain, and the maximum principle
+(`BirthDeathChain.fixationProb_comp_le_of_comparison`) compares it with `fixationProb`. So the
+bounds need neither the no-crossing conditions (29) and (33) of Ferreira and Neves's coupling
+proof nor, for the comparison chains of extreme `Z⁺` and `Z⁻`, a large population.
+
+## Main definitions
+
+* `State`, `replaceProb`, `transition`: the states, the replacement probabilities and the
+  transition matrix.
+* `fixationProb`, `upProb`, `downProb`: the fixation probabilities and the probabilities `Z⁺`, `Z⁻`.
+* `PositiveFitness`, `payoffFitness`: positive fitnesses, and the pay-off fitnesses (16).
+* `IsMeshInterior`: the interior points of a set of states.
+* `lowUp`, `lowDown`, `highUp`, `highDown`: the comparison chains `min Z⁺`, `max Z⁻`, `max Z⁺`
+  and `min Z⁻` over the states with a given count.
+
+## Main results
+
+All under `PositiveFitness φ N`, and, where fixation is involved, `N ≠ 0`:
+
+* `transition_mem_rowStochastic`: `transition φ N` is a stochastic matrix.
+* `existsUnique_fixationProb`: the first-step equations with the boundary values `1` at the
+  monomorphic state of type `t` and `0` where `t` is absent have the unique solution
+  `fixationProb φ N t`.
+* `exists_border_le`: the maximum principle on any set of states.
+* `sum_fixationProb`: the three fixation probabilities add up to `1`.
+* `fixationProb_eq_of_edge`: on an edge of the triangle, `fixationProb` is the fixation
+  probability of a two-strategy Moran process.
+* `bdFixationProb_le_fixationProb`, `fixationProb_le_bdFixationProb`: the coupling bounds.
+* `upProb_le_upProb_iff`: the extremizing states of `Z⁺` and `Z⁻` coincide.
+* `comparison_bounds`: the bounds by the comparison chains `lowUp`, `lowDown` and `highUp`,
+  `highDown`, for every `N ≥ 1`.
+* `moranFixation_le_fixationProb_const`, `fixationProb_le_moranFixation_const`,
+  `fixationProb_bounds_const`: the bounds for frequency-independent fitnesses (for constant
+  fitnesses, positive in the first two, `f > g > h > 0` in the third).
+* `tendsto_fixationProb_const`: for constant fitnesses `f > g > h > 0`, the fittest type fixes
+  with probability tending to `1` along states whose fraction of A individuals tends to `a > 0`.
+* `positiveFitness_payoff`: pay-off fitnesses with positive pay-offs and `0 ≤ w ≤ 1` are positive.
+* `fixationProb_coupling_bounds`: all of the above for the pay-off fitnesses (16).
+
+## References
+
+* E. M. Ferreira and A. G. M. Neves, *Fixation probabilities for the Moran process with three or
+  more strategies: general and coupling results*, J. Math. Biol. 81 (2020), 277–314,
+  arXiv:1811.09552, Sections 2.3 and 3.
 -/
 
 @[expose] public section
@@ -75,8 +137,8 @@ noncomputable def transition : Matrix (State N) (State N) ℝ := fun x y =>
   (if y = x then 1 - moveProb φ N x else 0) +
     ∑ k, ∑ l ∈ univ.erase k, if (y : Fin 3 → ℕ) = replace x k l then replaceProb φ N x k l else 0
 
-/-- **Monomorphic states of the three-strategy Moran process.** The state `vertex N k` in which
-all `N` individuals have type `k`. -/
+-- Monomorphic states of the three-strategy Moran process. The state `vertex N k` in which
+-- all `N` individuals have type `k`.
 def vertex (k : Fin 3) : State N := ⟨Pi.single k N, by simp⟩
 
 /-- **Fixation probabilities of the three-strategy Moran process.** The limit as `n → ∞` of the
@@ -176,12 +238,10 @@ theorem sum_ite_val_eq (r : Fin 3 → ℕ) (g : State N → ℝ) :
     have : (y : Fin 3 → ℕ) ≠ r := fun hyr => h (hyr ▸ y.2)
     simp [this]
 
-/-- **One step of the three-strategy Moran process.** For every function `u` of the states,
-`∑_y P(x, y) u(y) = u(x) + ∑_{k ≠ l} p^{kl}(x) (u(x_{k ← l}) - u(x))`, where `x_{k ← l}` is the
-state after an offspring of type `k` replaces an individual of type `l` and
-`P = transition φ N`.
-
-Source: derived here. -/
+-- One step of the three-strategy Moran process. For every function `u` of the states,
+-- `∑_y P(x, y) u(y) = u(x) + ∑_{k ≠ l} p^{kl}(x) (u(x_{k ← l}) - u(x))`, where `x_{k ← l}` is the
+-- state after an offspring of type `k` replaces an individual of type `l` and
+-- `P = transition φ N`.
 theorem sum_transition_mul (x : State N) (u : State N → ℝ) :
     ∑ y, transition φ N x y * u y =
       u x + ∑ k, ∑ l ∈ univ.erase k, replaceProb φ N x k l * (u (moveTo x k l) - u x) := by
@@ -370,11 +430,9 @@ theorem transition_moveTo_pos (hφ : PositiveFitness φ N) {x : State N} {k l : 
 
 /-! ### Up- and down-steps of a type count -/
 
-/-- **Up- and down-step probabilities as transition probabilities.** The probability under
-`transition φ N` that one step from `x` raises the count of type `k` by one is
-`upProb φ N k x`.
-
-Source: derived here. -/
+-- Up- and down-step probabilities as transition probabilities. The probability under
+-- `transition φ N` that one step from `x` raises the count of type `k` by one is
+-- `upProb φ N k x`.
 theorem sum_filter_transition_up (x : State N) (k : Fin 3) :
     ∑ y : State N with y.1 k = x.1 k + 1, transition φ N x y = upProb φ N k x := by
   rw [sum_filter]
@@ -400,11 +458,9 @@ theorem sum_filter_transition_up (x : State N) (k : Fin 3) :
         split_ifs <;> omega
       simp [this]
 
-/-- **Down-step probability as a transition probability.** The probability under
-`transition φ N` that one step from `x` lowers the count of type `k` by one is
-`downProb φ N k x`.
-
-Source: derived here. -/
+-- Down-step probability as a transition probability. The probability under
+-- `transition φ N` that one step from `x` lowers the count of type `k` by one is
+-- `downProb φ N k x`.
 theorem sum_filter_transition_down (x : State N) (k : Fin 3) :
     ∑ y : State N with y.1 k + 1 = x.1 k, transition φ N x y = downProb φ N k x := by
   rw [sum_filter]
@@ -474,10 +530,8 @@ theorem not_mixed_vertex (k : Fin 3) :
   · subst hmk; rw [vertex_apply_of_ne (Ne.symm hml)] at hl; omega
   · rw [vertex_apply_of_ne hmk] at hm; omega
 
-/-- **Monomorphic states absorb.** For every type `k`, `transition φ N` stays at `vertex N k`
-with probability `1`.
-
-Source: derived here. -/
+-- Monomorphic states absorb. For every type `k`, `transition φ N` stays at `vertex N k`
+-- with probability `1`.
 theorem transition_vertex_vertex (k : Fin 3) :
     transition φ N (vertex N k) (vertex N k) = 1 := by
   have hW : moveProb φ N (vertex N k) = 0 :=
@@ -488,11 +542,9 @@ theorem transition_vertex_vertex (k : Fin 3) :
   refine sum_eq_zero fun m _ => sum_eq_zero fun l hl => ?_
   rw [ite_eq_right (fun h => replace_ne _ (Ne.symm (ne_of_mem_erase hl)) h.symm)]
 
-/-- **Every type present can fix.** If `PositiveFitness φ N` holds and `N ≠ 0`, then from every
-state `x` with `x k > 0` the chain `transition φ N` reaches `vertex N k` with positive
-probability: `Pⁿ(x, vertex N k) > 0` for some `n`.
-
-Source: derived here: offspring of type `k` replace the other individuals one at a time. -/
+-- Every type present can fix. If `PositiveFitness φ N` holds and `N ≠ 0`, then from every
+-- state `x` with `x k > 0` the chain `transition φ N` reaches `vertex N k` with positive
+-- probability: `Pⁿ(x, vertex N k) > 0` for some `n`.
 theorem exists_pow_vertex_pos (hφ : PositiveFitness φ N) (k : Fin 3) :
     ∀ x : State N, 0 < x.1 k → ∃ n, 0 < (transition φ N ^ n) x (vertex N k) := by
   have key : ∀ d, ∀ x : State N, 0 < x.1 k → x.1 k + d = N →
@@ -516,11 +568,9 @@ theorem exists_pow_vertex_pos (hφ : PositiveFitness φ N) (k : Fin 3) :
   have : x.1 k ≤ N := apply_le x k
   exact key (N - x.1 k) x hx (by omega)
 
-/-- **Fixation probabilities are limits.** If `PositiveFitness φ N` holds, then for every type `k`
-and state `x`, `Pⁿ(x, vertex N k)` tends to `fixationProb φ N k x` as `n → ∞`, where
-`P = transition φ N`.
-
-Source: derived here, from `Matrix.tendsto_pow_apply_of_absorbing`. -/
+-- Fixation probabilities are limits. If `PositiveFitness φ N` holds, then for every type `k`
+-- and state `x`, `Pⁿ(x, vertex N k)` tends to `fixationProb φ N k x` as `n → ∞`, where
+-- `P = transition φ N`.
 theorem fixationProb_tendsto (hφ : PositiveFitness φ N) (k : Fin 3) (x : State N) :
     Tendsto (fun n => (transition φ N ^ n) x (vertex N k)) atTop (𝓝 (fixationProb φ N k x)) :=
   Matrix.tendsto_pow_apply_of_absorbing (transition_mem_rowStochastic hφ)
@@ -545,10 +595,8 @@ theorem fixationProb_le_one (hφ : PositiveFitness φ N) (k : Fin 3) (x : State 
     fixationProb φ N k x ≤ 1 :=
   Matrix.limUnder_pow_apply_le_one (transition_mem_rowStochastic hφ) (transition_vertex_vertex k) x
 
-/-- **An absent type never fixes.** If `N ≠ 0` and type `k` is absent from `x`, then
-`fixationProb φ N k x = 0`.
-
-Source: derived here: the chain never creates an individual of an absent type. -/
+-- An absent type never fixes. If `N ≠ 0` and type `k` is absent from `x`, then
+-- `fixationProb φ N k x = 0`.
 theorem fixationProb_of_absent (hN : N ≠ 0) {k : Fin 3} {x : State N} (hx : x.1 k = 0) :
     fixationProb φ N k x = 0 := by
   have hpow : ∀ n, ∀ y : State N, y.1 k = 0 → (transition φ N ^ n) y (vertex N k) = 0 := by
@@ -605,14 +653,10 @@ theorem existsUnique_fixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 0) (k
     · rw [hv, fixationProb_vertex_self hφ k]
     · rw [h0 b hb, fixationProb_of_absent hN hb]
 
-/-- **Uniqueness from the boundary values.** Let `PositiveFitness φ N` hold. If
-`u(x) = ∑_y P(x, y) u(y)` at every state `x` in which all three types are present, and `u` equals
-the fixation probability `fixationProb φ N k` of type `k` at every state in which some type is
-absent, then `u = fixationProb φ N k`; here `P = transition φ N`.
-
-Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
-Theorem 1, for the interior equations (23) with the boundary conditions (24)–(26); derived here
-from `Matrix.eq_of_harmonic`. -/
+-- Uniqueness from the boundary values. Let `PositiveFitness φ N` hold. If
+-- `u(x) = ∑_y P(x, y) u(y)` at every state `x` in which all three types are present, and `u` equals
+-- the fixation probability `fixationProb φ N k` of type `k` at every state in which some type is
+-- absent, then `u = fixationProb φ N k`; here `P = transition φ N`.
 theorem eq_fixationProb_of_boundary (hφ : PositiveFitness φ N) (k : Fin 3)
     {u : State N → ℝ} (hu : ∀ x : State N, (∀ m, 0 < x.1 m) → u x = ∑ y, transition φ N x y * u y)
     (hb : ∀ x : State N, (∃ m, x.1 m = 0) → u x = fixationProb φ N k x) :
@@ -714,12 +758,9 @@ theorem exists_border_le (hφ : PositiveFitness φ N) (R : Set (State N)) {u : S
       exact Bd.le_sup' u (by simp [Bd, hyR, hyi])
     · simp [hyR]
 
-/-- **Minimum principle for the three-strategy Moran process.** Under the hypotheses of
-`exists_border_le`, for every `x ∈ R` some border point `b` of `R` has `u(b) ≤ u(x)`: the minimum of
-`u` on a nonempty `R` is attained at a border point.
-
-Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
-Proposition 1; derived here from `exists_border_le` applied to `-u`. -/
+-- Minimum principle for the three-strategy Moran process. Under the hypotheses of
+-- `exists_border_le`, for every `x ∈ R` some border point `b` of `R` has `u(b) ≤ u(x)`: the minimum
+-- of `u` on a nonempty `R` is attained at a border point.
 theorem exists_border_ge (hφ : PositiveFitness φ N) (R : Set (State N)) {u : State N → ℝ}
     (hu : ∀ x ∈ R, IsMeshInterior R x → u x = ∑ y, transition φ N x y * u y) {x : State N}
     (hx : x ∈ R) : ∃ b ∈ R, ¬ IsMeshInterior R b ∧ u b ≤ u x := by
@@ -1068,13 +1109,10 @@ theorem le_highUp (k : Fin 3) (x : State N) : upProb φ N k x ≤ highUp φ N k 
 theorem highDown_le (k : Fin 3) (x : State N) : highDown φ N k (x.1 k) ≤ downProb φ N k x :=
   ciInf_le (Finite.bddBelow_range _) (⟨x, rfl⟩ : {y : State N // y.1 k = x.1 k})
 
-/-- **The extremizing states of the comparison chains.** If `PositiveFitness φ N` holds and
-`i ≤ N`, then one state `x` with `x k = i` attains both `lowUp φ N k i` (the minimum of `Z⁺`) and
-`lowDown φ N k i` (the maximum of `Z⁻`), and one state `y` with `y k = i` attains both
-`highUp φ N k i` (the maximum of `Z⁺`) and `highDown φ N k i` (the minimum of `Z⁻`).
-
-Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
-Proposition 2; derived here from `upProb_le_upProb_iff`. -/
+-- The extremizing states of the comparison chains. If `PositiveFitness φ N` holds and
+-- `i ≤ N`, then one state `x` with `x k = i` attains both `lowUp φ N k i` (the minimum of `Z⁺`) and
+-- `lowDown φ N k i` (the maximum of `Z⁻`), and one state `y` with `y k = i` attains both
+-- `highUp φ N k i` (the maximum of `Z⁺`) and `highDown φ N k i` (the minimum of `Z⁻`).
 theorem exists_extremizers (hφ : PositiveFitness φ N) (k : Fin 3) {i : ℕ} (hi : i ≤ N) :
     (∃ x : State N, x.1 k = i ∧ upProb φ N k x = lowUp φ N k i ∧
       downProb φ N k x = lowDown φ N k i) ∧
@@ -1104,13 +1142,10 @@ theorem upProb_eq_zero_of_level (k : Fin 3) {x : State N} (hx : x.1 k = 0 ∨ x.
   · rw [eq_vertex_of_apply_eq hx]
     exact ⟨upProb_vertex k, downProb_vertex k⟩
 
-/-- **The comparison chains are birth–death chains.** If `PositiveFitness φ N` holds, then for
-every type `k` both `(lowUp φ N k, lowDown φ N k)` and `(highUp φ N k, highDown φ N k)`
-satisfy `BirthDeathChain.IsAbsorbingChain`: they are birth–death chains on `{0, …, N}` with
-absorbing endpoints.
-
-Source: derived here, from `exists_extremizers` (E. M. Ferreira and A. G. M. Neves, J. Math.
-Biol. 81 (2020), 277–314, arXiv:1811.09552, (40), (41) and Proposition 2). -/
+-- The comparison chains are birth–death chains. If `PositiveFitness φ N` holds, then for
+-- every type `k` both `(lowUp φ N k, lowDown φ N k)` and `(highUp φ N k, highDown φ N k)`
+-- satisfy `BirthDeathChain.IsAbsorbingChain`: they are birth–death chains on `{0, …, N}` with
+-- absorbing endpoints.
 theorem isAbsorbingChain_comparison (hφ : PositiveFitness φ N) (k : Fin 3) :
     BirthDeathChain.IsAbsorbingChain (lowUp φ N k) (lowDown φ N k) N ∧
       BirthDeathChain.IsAbsorbingChain (highUp φ N k) (highDown φ N k) N := by
@@ -1167,27 +1202,20 @@ theorem totalFitness_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i �
     simp [edgeState_apply_of_ne hnk hnl], sum_pair hkl, edgeState_apply_left hkl hi,
     edgeState_apply_right hkl hi, Nat.cast_sub hi]
 
-/-- **Up-step probability on an edge of the triangle.** On the edge where only the types `k ≠ l`
-are present, with `i ≤ N` individuals of type `k` and `N - i` of type `l`, the up-step probability
-of type `k` is the two-strategy Moran probability
-`i f / (i f + (N - i) g) · (N - i) / N`, with `f` and `g` the fitnesses of `k` and `l` there.
-
-Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
-(11), (18) and (19). -/
+-- Up-step probability on an edge of the triangle. On the edge where only the types `k ≠ l` are
+-- present, with `i ≤ N` individuals of type `k` and `N - i` of type `l`, the up-step probability of
+-- type `k` is the two-strategy Moran probability `i f / (i f + (N - i) g) · (N - i) / N`, with `f`
+-- and `g` the fitnesses of `k` and `l` there.
 theorem upProb_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
     upProb φ N k (edgeState N k l i) =
       i * φ k (edgeState N k l i) / (i * φ k (edgeState N k l i) +
         ((N : ℝ) - i) * φ l (edgeState N k l i)) * (((N : ℝ) - i) / N) := by
   rw [upProb_eq_mul, totalFitness_edgeState hkl hi, edgeState_apply_left hkl hi]
 
-/-- **Down-step probability on an edge of the triangle.** On the edge where only the types
-`k ≠ l` are present, with `i ≤ N` individuals of type `k` and `N - i` of type `l`, if
-`PositiveFitness φ N` holds, the down-step probability of type `k` is the two-strategy Moran
-probability `(N - i) g / (i f + (N - i) g) · i / N`, with `f` and `g` the fitnesses of `k` and `l`
-there.
-
-Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
-(12), (18) and (19). -/
+-- Down-step probability on an edge of the triangle. On the edge where only the types `k ≠ l` are
+-- present, with `i ≤ N` individuals of type `k` and `N - i` of type `l`, if `PositiveFitness φ N`
+-- holds, the down-step probability of type `k` is the two-strategy Moran probability `(N - i) g /
+-- (i f + (N - i) g) · i / N`, with `f` and `g` the fitnesses of `k` and `l` there.
 theorem downProb_edgeState (hφ : PositiveFitness φ N) {k l : Fin 3} (hkl : k ≠ l) {i : ℕ}
     (hi : i ≤ N) :
     downProb φ N k (edgeState N k l i) =
@@ -1276,8 +1304,8 @@ theorem fixationProb_eq_of_edge (hφ : PositiveFitness φ N) (hN : N ≠ 0) {k l
 
 /-! ### Frequency-independent fitnesses -/
 
-/-- **Frequency-independent fitnesses.** The fitness functions that give each type `k` the
-constant fitness `c k`. -/
+-- Frequency-independent fitnesses. The fitness functions that give each type `k` the
+-- constant fitness `c k`.
 def constFitness (c : Fin 3 → ℝ) : Fin 3 → (Fin 3 → ℕ) → ℝ := fun k _ => c k
 
 theorem positiveFitness_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 < c k) :
@@ -1612,6 +1640,152 @@ theorem fixationProb_payoff_of_const {M : Matrix (Fin 3) (Fin 3) ℝ} {w f g h :
     · exact h0
     · exact h1
     · exact h2
+
+
+/-! ### The bounds for the pay-off model -/
+
+/-- **Fixation bounds of the three-strategy Moran process.** Let the pay-offs `M k l` be positive,
+`0 ≤ w ≤ 1`, and let `φ = payoffFitness M w N` be the fitnesses (16) of a population of `N ≥ 1`
+individuals of the types A, B, C (`0, 1, 2`); `x = (i, j, N - i - j)` is the state `(i, j)`,
+`P = transition φ N` the chain, `fixationProb φ N t` the fixation probability of type `t` (`α`,
+`β`, `γ` for `t = 0, 1, 2`), and `upProb φ N t`, `downProb φ N t` the probabilities `Z⁺`, `Z⁻`
+that one step raises or lowers the count of type `t`. Then, for every type `t`:
+
+1. *Well-posedness.* The first-step equations `u(x) = ∑_y P(x, y) u(y)` at the states `x` other
+   than `vertex N t` in which `t` is present, with `u(vertex N t) = 1` and `u = 0` where `t` is
+   absent, have the unique solution `fixationProb φ N t`; so do the equations at the states with
+   all three types present, with the boundary values of `fixationProb φ N t` where a type is
+   absent. On the edge where the third type `m` is absent, `fixationProb φ N t` is the fixation
+   probability (`BirthDeathChain.fixationProb`) of the two-strategy Moran process of `t` and the
+   other type `l`, whose up- and down-step probabilities are
+   `i f / (i f + (N - i) g) · (N - i) / N` and `(N - i) g / (i f + (N - i) g) · i / N`, with
+   `f`, `g` the fitnesses of `t`, `l` at the edge state with `i` individuals of type `t`. For
+   every set `R` of states and every `x ∈ R`, some border points `b`, `b'` of `R`
+   (`IsMeshInterior`) have `fixationProb φ N t b' ≤ fixationProb φ N t x ≤ fixationProb φ N t b`.
+2. *Coupling bounds.* If a birth–death chain `(a, b)` on `{0, …, N}` with absorbing endpoints
+   (`BirthDeathChain.IsAbsorbingChain`) has `a (x t) ≤ Z⁺(x)` and `Z⁻(x) ≤ b (x t)` whenever
+   `0 < x t < N`, its fixation probability `π` satisfies `π (x t) ≤ fixationProb φ N t x`; if
+   `Z⁺(x) ≤ a (x t)` and `b (x t) ≤ Z⁻(x)` instead, `fixationProb φ N t x ≤ π (x t)`. The chains
+   `(lowUp, lowDown)` (`min Z⁺`, `max Z⁻` over the states with `x t = i`) and
+   `(highUp, highDown)` (`max Z⁺`, `min Z⁻`) are such chains, so
+   `π^low (x t) ≤ fixationProb φ N t x ≤ π^up (x t)` for every `N ≥ 1`; and among the states with
+   the same count of type `t`, `Z⁺(x) ≤ Z⁺(y)` exactly when `Z⁻(y) ≤ Z⁻(x)`, so the extremizing
+   states of `Z⁺` and `Z⁻` coincide.
+3. *Constant fitnesses.* If the fitnesses `φ` are the constants `f > g > h > 0` at every state,
+   then `(1 - (f/g)^{-i}) / (1 - (f/g)^{-N}) ≤ α ≤ (1 - (f/h)^{-i}) / (1 - (f/h)^{-N})`,
+   `(1 - (g/f)^{-j}) / (1 - (g/f)^{-N}) ≤ β ≤ (1 - (g/h)^{-j}) / (1 - (g/h)^{-N})` and
+   `(1 - (h/f)^{-k}) / (1 - (h/f)^{-N}) ≤ γ ≤ (1 - (h/g)^{-k}) / (1 - (h/g)^{-N})` with
+   `k = N - i - j`; and if they are these constants for all large `N`, then along states whose
+   fraction of A individuals tends to `a > 0`, `α → 1` (and `β, γ → 0`) as `N → ∞`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Proposition 1 and Theorem 1 (well-posedness, maximum principle, for connected regions), (25)–(26),
+Theorems 2–3 (coupling bounds, under the further no-crossing conditions (29), (33), which are not
+needed here), Theorem 5 (for large enough `N`; here for every `N ≥ 1`), Proposition 2, Theorem 4
+and Corollary 1. -/
+theorem fixationProb_coupling_bounds {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : ∀ k l, 0 < M k l)
+    {w : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) :
+    (∀ N : ℕ, N ≠ 0 → ∀ t : Fin 3,
+      (∀ u : State N → ℝ, ((∀ x, x ≠ vertex N t → 0 < x.1 t →
+          u x = ∑ y, transition (payoffFitness M w N) N x y * u y) ∧ u (vertex N t) = 1 ∧
+          ∀ x : State N, x.1 t = 0 → u x = 0) ↔ u = fixationProb (payoffFitness M w N) N t) ∧
+      (∀ u : State N → ℝ, ((∀ x : State N, (∀ m, 0 < x.1 m) →
+          u x = ∑ y, transition (payoffFitness M w N) N x y * u y) ∧
+          ∀ x : State N, (∃ m, x.1 m = 0) → u x = fixationProb (payoffFitness M w N) N t x) ↔
+        u = fixationProb (payoffFitness M w N) N t) ∧
+      (∀ l m : Fin 3, l ≠ t → m ≠ t → m ≠ l →
+        (∀ x : State N, x.1 m = 0 → fixationProb (payoffFitness M w N) N t x =
+          BirthDeathChain.fixationProb
+            (fun i => upProb (payoffFitness M w N) N t (edgeState N t l i))
+            (fun i => downProb (payoffFitness M w N) N t (edgeState N t l i)) N (x.1 t)) ∧
+        ∀ i ≤ N, upProb (payoffFitness M w N) N t (edgeState N t l i) =
+            i * payoffFitness M w N t (edgeState N t l i) /
+              (i * payoffFitness M w N t (edgeState N t l i) +
+                ((N : ℝ) - i) * payoffFitness M w N l (edgeState N t l i)) * (((N : ℝ) - i) / N) ∧
+          downProb (payoffFitness M w N) N t (edgeState N t l i) =
+            ((N : ℝ) - i) * payoffFitness M w N l (edgeState N t l i) /
+              (i * payoffFitness M w N t (edgeState N t l i) +
+                ((N : ℝ) - i) * payoffFitness M w N l (edgeState N t l i)) * ((i : ℝ) / N)) ∧
+      (∀ R : Set (State N), ∀ x ∈ R,
+        (∃ b ∈ R, ¬ IsMeshInterior R b ∧
+          fixationProb (payoffFitness M w N) N t x ≤ fixationProb (payoffFitness M w N) N t b) ∧
+        ∃ b ∈ R, ¬ IsMeshInterior R b ∧
+          fixationProb (payoffFitness M w N) N t b ≤ fixationProb (payoffFitness M w N) N t x)) ∧
+    (∀ N : ℕ, N ≠ 0 → ∀ t : Fin 3,
+      (∀ a b : ℕ → ℝ, BirthDeathChain.IsAbsorbingChain a b N →
+        ((∀ x : State N, 0 < x.1 t → x.1 t < N → a (x.1 t) ≤ upProb (payoffFitness M w N) N t x ∧
+            downProb (payoffFitness M w N) N t x ≤ b (x.1 t)) →
+          ∀ x : State N, BirthDeathChain.fixationProb a b N (x.1 t) ≤
+            fixationProb (payoffFitness M w N) N t x) ∧
+        ((∀ x : State N, 0 < x.1 t → x.1 t < N → upProb (payoffFitness M w N) N t x ≤ a (x.1 t) ∧
+            b (x.1 t) ≤ downProb (payoffFitness M w N) N t x) →
+          ∀ x : State N, fixationProb (payoffFitness M w N) N t x ≤
+            BirthDeathChain.fixationProb a b N (x.1 t))) ∧
+      BirthDeathChain.IsAbsorbingChain (lowUp (payoffFitness M w N) N t)
+        (lowDown (payoffFitness M w N) N t) N ∧
+      BirthDeathChain.IsAbsorbingChain (highUp (payoffFitness M w N) N t)
+        (highDown (payoffFitness M w N) N t) N ∧
+      (∀ x : State N, BirthDeathChain.fixationProb (lowUp (payoffFitness M w N) N t)
+          (lowDown (payoffFitness M w N) N t) N (x.1 t) ≤ fixationProb (payoffFitness M w N) N t x ∧
+        fixationProb (payoffFitness M w N) N t x ≤ BirthDeathChain.fixationProb
+          (highUp (payoffFitness M w N) N t) (highDown (payoffFitness M w N) N t) N (x.1 t)) ∧
+      ∀ x y : State N, x.1 t = y.1 t → (upProb (payoffFitness M w N) N t x ≤
+          upProb (payoffFitness M w N) N t y ↔
+        downProb (payoffFitness M w N) N t y ≤ downProb (payoffFitness M w N) N t x)) ∧
+    ∀ f g h : ℝ, 0 < h → h < g → g < f →
+      (∀ N : ℕ, N ≠ 0 → (∀ x : State N, payoffFitness M w N 0 x = f ∧
+          payoffFitness M w N 1 x = g ∧ payoffFitness M w N 2 x = h) → ∀ x : State N,
+        ((1 - (f / g) ^ (-(x.1 0 : ℤ))) / (1 - (f / g) ^ (-(N : ℤ))) ≤
+            fixationProb (payoffFitness M w N) N 0 x ∧
+          fixationProb (payoffFitness M w N) N 0 x ≤
+            (1 - (f / h) ^ (-(x.1 0 : ℤ))) / (1 - (f / h) ^ (-(N : ℤ)))) ∧
+        ((1 - (g / f) ^ (-(x.1 1 : ℤ))) / (1 - (g / f) ^ (-(N : ℤ))) ≤
+            fixationProb (payoffFitness M w N) N 1 x ∧
+          fixationProb (payoffFitness M w N) N 1 x ≤
+            (1 - (g / h) ^ (-(x.1 1 : ℤ))) / (1 - (g / h) ^ (-(N : ℤ)))) ∧
+        ((1 - (h / f) ^ (-(x.1 2 : ℤ))) / (1 - (h / f) ^ (-(N : ℤ))) ≤
+            fixationProb (payoffFitness M w N) N 2 x ∧
+          fixationProb (payoffFitness M w N) N 2 x ≤
+            (1 - (h / g) ^ (-(x.1 2 : ℤ))) / (1 - (h / g) ^ (-(N : ℤ))))) ∧
+      ((∀ᶠ N in atTop, ∀ x : State N, payoffFitness M w N 0 x = f ∧
+          payoffFitness M w N 1 x = g ∧ payoffFitness M w N 2 x = h) →
+        ∀ a : ℝ, 0 < a → ∀ x : (N : ℕ) → State N,
+          Tendsto (fun N : ℕ => ((x N).1 0 : ℝ) / N) atTop (𝓝 a) →
+          Tendsto (fun N => fixationProb (payoffFitness M w N) N 0 (x N)) atTop (𝓝 1) ∧
+            Tendsto (fun N => fixationProb (payoffFitness M w N) N 1 (x N)) atTop (𝓝 0) ∧
+            Tendsto (fun N => fixationProb (payoffFitness M w N) N 2 (x N)) atTop (𝓝 0)) := by
+  have hφ : ∀ N, PositiveFitness (payoffFitness M w N) N := fun N =>
+    positiveFitness_payoff hM hw0 hw1
+  refine ⟨fun N hN t => ⟨fun u => ⟨fun hu => ?_, ?_⟩, fun u => ⟨fun hu => ?_, ?_⟩,
+      fun l m hlt hmt hml => ⟨fun x hx =>
+        fixationProb_eq_of_edge (hφ N) hN (Ne.symm hlt) hmt hml hx,
+        fun i hi => ⟨upProb_edgeState (Ne.symm hlt) hi,
+          downProb_edgeState (hφ N) (Ne.symm hlt) hi⟩⟩,
+      fun R x hx => ⟨exists_border_le (hφ N) R (fun y _ _ => fixationProb_eq_sum (hφ N) t y) hx,
+        exists_border_ge (hφ N) R (fun y _ _ => fixationProb_eq_sum (hφ N) t y) hx⟩⟩,
+    fun N hN t => ⟨fun a b hab => ⟨fun hc => bdFixationProb_le_fixationProb (hφ N) hN t hab hc,
+        fun hc => fixationProb_le_bdFixationProb (hφ N) hN t hab hc⟩,
+      (isAbsorbingChain_comparison (hφ N) t).1, (isAbsorbingChain_comparison (hφ N) t).2,
+      comparison_bounds (hφ N) hN t, fun x y hxy => upProb_le_upProb_iff (hφ N) hxy⟩,
+    fun f g h hh hgh hfg => ⟨fun N hN hc x => ?_, fun hc a ha x hx => ?_⟩⟩
+  · obtain ⟨u', -, hu'⟩ := existsUnique_fixationProb (hφ N) hN t
+    exact (hu' u hu).trans (hu' _ ⟨fun x _ _ => fixationProb_eq_sum (hφ N) t x,
+      fixationProb_vertex_self (hφ N) t, fun x hx => fixationProb_of_absent hN hx⟩).symm
+  · rintro rfl
+    exact ⟨fun x _ _ => fixationProb_eq_sum (hφ N) t x, fixationProb_vertex_self (hφ N) t,
+      fun x hx => fixationProb_of_absent hN hx⟩
+  · exact eq_fixationProb_of_boundary (hφ N) t hu.1 hu.2
+  · rintro rfl
+    exact ⟨fun x _ => fixationProb_eq_sum (hφ N) t x, fun _ _ => rfl⟩
+  · rw [fixationProb_payoff_of_const hc]
+    exact fixationProb_bounds_const hh hgh hfg hN x
+  · have hev : ∀ᶠ N in atTop, ∀ t, fixationProb (payoffFitness M w N) N t (x N) =
+        fixationProb (constFitness ![f, g, h]) N t (x N) := by
+      filter_upwards [hc] with N hN t
+      rw [fixationProb_payoff_of_const hN]
+    obtain ⟨h0, h1, h2⟩ := tendsto_fixationProb_const hh hgh hfg ha x hx
+    refine ⟨h0.congr' ?_, h1.congr' ?_, h2.congr' ?_⟩ <;>
+      filter_upwards [hev] with N hN <;> exact (hN _).symm
 
 
 end Domains.Biology.Ecology.ThreeStrategyMoran
