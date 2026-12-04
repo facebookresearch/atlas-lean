@@ -31,3 +31,5 @@ The statements below develop morava power operations.
 
 - [Flat Morava module proof inputs](flat-module-proof/README.md)
 - [Spectral Lazard theorem](spectral-lazard-proof/README.md)
+
+- [Residue-local module dual detection](complete-module-dual-detection/README.md)

@@ -39,3 +39,7 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Stable homotopy structure](stable-structure/README.md)
 
 - [EKMM topological module models](ekmm-topological-module-model/README.md)
+
+- [Derived right-module bases](module-basis-models/README.md)
+
+- [Modules over a graded-field ring spectrum split by a homogeneous basis](graded-field-ring-module-basis-splitting.md)
