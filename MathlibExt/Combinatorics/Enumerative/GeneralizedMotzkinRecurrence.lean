@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrinomial
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
 
 /-!
 # Three-term recurrence for generalized Motzkin numbers
@@ -31,8 +30,6 @@ When `a = 0`, the generalized Motzkin numbers are powers of `b`.
 
 namespace MetaMathlibExt
 
-open LaurentPolynomial
-
 /-- **Three-term recurrence for generalized Motzkin numbers.** For integers $a$, $b$ let $M_r$ be
 the constant term of $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized Motzkin number. Then for
 every natural number $n$,
@@ -50,11 +47,9 @@ public theorem generalizedMotzkin_recurrence (a b : ℤ) (n : ℕ) :
         (b ^ 2 - 4 * a ^ 2) * (n + 1 : ℤ) * generalizedMotzkin a b n := by
   by_cases ha : a = 0
   · subst a
+    -- `ZMod 0` is the integer ring, so the public computation gives an equality over ℤ.
     have h (k : ℕ) : generalizedMotzkin 0 b k = b ^ k := by
-      rw [generalizedMotzkin, show trinomialLaurent 0 b = C b by simp [trinomialLaurent],
-        ← map_pow, mul_sub, mul_one, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
-        C_apply, T, AddMonoidAlgebra.coeff_mul_single_apply, C_apply]
-      norm_num
+      exact cast_motzkin_of_cast_a_eq_zero 0 b 0 k (by simp)
     simp only [h]
     rw [pow_succ b (n + 1), pow_succ b n]
     ring
