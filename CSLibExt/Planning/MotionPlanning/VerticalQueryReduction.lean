@@ -32,13 +32,16 @@ namespace Cslib.Planning.MotionPlanning.PolygonalWorkspace
 
 open Set
 
-/-- Bottom-left vertex of the outer triangle at scale `S` with offset `δ`. -/
+/-- DEFINITIONAL: the point `(-3 * S - 2 * δ, -2 * S)`, the bottom-left
+vertex of the outer triangle when `0 < S` and `0 < δ`. -/
 def triA (S δ : ℝ) : plane := !₂[-3 * S - 2 * δ, -2 * S]
 
-/-- Bottom-right vertex of the outer triangle at scale `S`. -/
+/-- DEFINITIONAL: the point `(3 * S, -2 * S)`, the bottom-right vertex
+of the outer triangle when `0 < S`. -/
 def triC (S : ℝ) : plane := !₂[3 * S, -2 * S]
 
-/-- Apex vertex of the outer triangle at scale `S` with offset `δ`. -/
+/-- DEFINITIONAL: the point `(-3 * S - δ, 4 * S)`, the apex vertex of
+the outer triangle when `0 < S` and `0 < δ`. -/
 def triD (S δ : ℝ) : plane := !₂[-3 * S - δ, 4 * S]
 
 /-- DEFINITIONAL: the closed outer triangle as an intersection of three
@@ -55,25 +58,26 @@ def outerTriInterior (S δ : ℝ) : Set plane :=
     6 * S * p 0 + (6 * S + δ) * p 1 < 6 * S ^ 2 - 2 * S * δ ∧
     -6 * S * p 0 + δ * p 1 < 18 * S ^ 2 + 10 * S * δ}
 
-/-- DEFINITIONAL computation: x-coordinate of the bottom-left vertex. -/
+/-- DEFINITIONAL computation: `(triA S δ) 0 = -3 * S - 2 * δ`. -/
 theorem triA_x (S δ : ℝ) : (triA S δ) 0 = -3 * S - 2 * δ := by simp [triA]
 
-/-- DEFINITIONAL computation: y-coordinate of the bottom-left vertex. -/
+/-- DEFINITIONAL computation: `(triA S δ) 1 = -2 * S`. -/
 theorem triA_y (S δ : ℝ) : (triA S δ) 1 = -2 * S := by simp [triA]
 
-/-- DEFINITIONAL computation: x-coordinate of the bottom-right vertex. -/
+/-- DEFINITIONAL computation: `(triC S) 0 = 3 * S`. -/
 theorem triC_x (S : ℝ) : (triC S) 0 = 3 * S := by simp [triC]
 
-/-- DEFINITIONAL computation: y-coordinate of the bottom-right vertex. -/
+/-- DEFINITIONAL computation: `(triC S) 1 = -2 * S`. -/
 theorem triC_y (S : ℝ) : (triC S) 1 = -2 * S := by simp [triC]
 
-/-- DEFINITIONAL computation: x-coordinate of the apex vertex. -/
+/-- DEFINITIONAL computation: `(triD S δ) 0 = -3 * S - δ`. -/
 theorem triD_x (S δ : ℝ) : (triD S δ) 0 = -3 * S - δ := by simp [triD]
 
-/-- DEFINITIONAL computation: y-coordinate of the apex vertex. -/
+/-- DEFINITIONAL computation: `(triD S δ) 1 = 4 * S`. -/
 theorem triD_y (S δ : ℝ) : (triD S δ) 1 = 4 * S := by simp [triD]
 
-/-- The bottom vertices differ (x-coordinates differ). -/
+/-- For `0 < S` and `0 < δ`, the bottom vertices differ
+(x-coordinates differ). -/
 theorem triA_ne_triC (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     triA S δ ≠ triC S := by
   intro h
@@ -81,7 +85,8 @@ theorem triA_ne_triC (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
   rw [triA_x, triC_x] at hx
   linarith
 
-/-- The bottom-left vertex differs from the apex (x-coordinates differ). -/
+/-- For `0 < δ`, the bottom-left vertex differs from the apex
+(x-coordinates differ). -/
 theorem triA_ne_triD (S δ : ℝ) (hδ : 0 < δ) :
     triA S δ ≠ triD S δ := by
   intro h
@@ -89,7 +94,8 @@ theorem triA_ne_triD (S δ : ℝ) (hδ : 0 < δ) :
   rw [triA_x, triD_x] at hx
   linarith
 
-/-- The bottom-right vertex differs from the apex (y-coordinates differ). -/
+/-- For `0 < S`, the bottom-right vertex differs from the apex
+(y-coordinates differ). -/
 theorem triC_ne_triD (S δ : ℝ) (hS : 0 < S) :
     triC S ≠ triD S δ := by
   intro h
@@ -117,7 +123,8 @@ theorem isClosed_outerTriRegion (S δ : ℝ) : IsClosed (outerTriRegion S δ) :=
     isClosed_le cf3 cg3
   exact IsClosed.inter h1 (IsClosed.inter h2 h3)
 
-/-- The explicit outer-triangle region is bounded. -/
+/-- For `0 < S` and `0 < δ`, the explicit outer-triangle region is
+bounded. -/
 theorem isBounded_outerTriRegion (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     Bornology.IsBounded (outerTriRegion S δ) := by
   rw [isBounded_iff_forall_norm_le]
@@ -164,7 +171,8 @@ theorem outerTriInterior_subset_region (S δ : ℝ) :
   obtain ⟨h1, h2, h3⟩ := hp
   exact ⟨le_of_lt h1, le_of_lt h2, le_of_lt h3⟩
 
-/-- The explicit outer-triangle region has nonempty interior. -/
+/-- For `0 < S` and `0 < δ`, the explicit outer-triangle region has
+nonempty interior. -/
 theorem interiorNonempty_outerTriRegion (S δ : ℝ) (hS : 0 < S)
     (hδ : 0 < δ) : (interior (outerTriRegion S δ)).Nonempty := by
   have hcen : (!₂[-S - δ, 0] : plane) ∈ outerTriInterior S δ := by
@@ -277,7 +285,8 @@ private theorem not_mem_interior_of_left (S δ : ℝ) (hS : 0 < S) (p : plane)
   have hSe : (0:ℝ) < S * (ε / 2) := mul_pos hS (by linarith)
   linarith [h3, h, hSe]
 
-/-- The interior of the closed outer triangle is the strict-inequality set. -/
+/-- For `0 < S`, the interior of the closed outer triangle is the
+strict-inequality set. -/
 theorem interior_outerTriRegion_eq (S δ : ℝ) (hS : 0 < S) :
     interior (outerTriRegion S δ) = outerTriInterior S δ := by
   apply Set.eq_of_subset_of_subset
@@ -606,7 +615,8 @@ private theorem noZero_outerTriVerts (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
   · exact triC_ne_triD S δ hS
   · exact (triA_ne_triD S δ hδ).symm
 
-/-- The outer triangle satisfies occurrence-based simplicity. -/
+/-- For `0 < S` and `0 < δ`, the outer triangle satisfies
+occurrence-based simplicity. -/
 theorem simple_outerTri (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     PolySimple [triA S δ, triC S, triD S δ] := by
   refine ⟨len_ge_outerTri S δ, nodup_outerTriVerts S δ hS hδ,
@@ -710,7 +720,8 @@ private theorem outerTri_boundary_unfold (S δ : ℝ) :
     · exact ⟨(triC S, triD S δ), Or.inr (Or.inl rfl), h2⟩
     · exact ⟨(triD S δ, triA S δ), Or.inr (Or.inr rfl), h3⟩
 
-/-- The frontier of the explicit outer triangle is its boundary chain. -/
+/-- For `0 < S` and `0 < δ`, the frontier of the explicit outer
+triangle is its boundary chain. -/
 theorem frontier_outerTriRegion (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     frontier (outerTriRegion S δ) =
       boundarySet [triA S δ, triC S, triD S δ] := by
@@ -761,7 +772,9 @@ theorem frontier_outerTriRegion (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
       rintro ⟨_hf1, _hf2, hf3⟩
       linarith [heq3]
 
-/-- The outer triangle as a `Poly` instance. -/
+/-- The outer triangle as a `Poly`: vertices
+`[triA S δ, triC S, triD S δ]` and region `outerTriRegion S δ`, for
+`0 < S` and `0 < δ`. -/
 def outerTriPoly (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) : Poly :=
   { vertices := [triA S δ, triC S, triD S δ]
     region := outerTriRegion S δ
@@ -771,17 +784,20 @@ def outerTriPoly (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) : Poly :=
     interior_nonempty := interiorNonempty_outerTriRegion S δ hS hδ
     simple := simple_outerTri S δ hS hδ }
 
-/-- The outer-triangle `Poly` has the expected vertices. -/
+/-- The outer-triangle `Poly` has vertices
+`[triA S δ, triC S, triD S δ]`. -/
 theorem outerTriPoly_vertices (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     (outerTriPoly S δ hS hδ).vertices = [triA S δ, triC S, triD S δ] :=
   rfl
 
-/-- The outer-triangle `Poly` has the expected region. -/
+/-- The outer-triangle `Poly` has region `outerTriRegion S δ`. -/
 theorem outerTriPoly_region (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     (outerTriPoly S δ hS hδ).region = outerTriRegion S δ :=
   rfl
 
-/-- The quarter box lies in the interior of the outer-triangle region. -/
+/-- For `0 < δ < S`, every point of the closed quarter box
+`|p 0| ≤ S / 4 ∧ |p 1| ≤ S / 4` lies in the interior of the
+outer-triangle region. -/
 theorem mem_interior_outerTriPoly_of_quarterBox (S δ : ℝ) (hS : 0 < S)
     (hδ : 0 < δ) (hδS : δ < S) {p : plane}
     (hx : |p 0| ≤ S / 4) (hy : |p 1| ≤ S / 4) :
@@ -968,8 +984,9 @@ private theorem convex_outerTriInterior (S δ : ℝ) :
     exact convex_Iio (18 * S ^ 2 + 10 * S * δ) hx3 hy3 ha hb hab
   exact ⟨g1, g2, g3⟩
 
-/-- Every obstacle closure lies strictly inside the outer triangle when
-all its vertices lie in the quarter box. -/
+/-- For `0 < δ < S`, a polygon closure lies strictly inside the outer
+triangle when all its vertices lie in the closed quarter box
+`|v 0| ≤ S / 4 ∧ |v 1| ≤ S / 4`. -/
 theorem closure_subset_interior_outerTriPoly {S δ : ℝ} (hS : 0 < S)
     (hδ : 0 < δ) (hδS : δ < S) {P : Poly}
     (hverts : ∀ v ∈ P.vertices, |v 0| ≤ S / 4 ∧ |v 1| ≤ S / 4) :
@@ -1033,9 +1050,12 @@ private theorem pairwise_xCoords_append {vs ws : List plane}
   subst hwy
   exact hcross v hvv w hww
 
-/-- The bounded workspace with the obstacles as holes inside the outer
-triangle at scale `4 * R + 4` with x-offset `δ`. Query enclosure is
-established separately by `exists_boundedWorkspace`. -/
+/-- The bounded workspace whose holes are the obstacles with
+pairwise-disjoint closures (`hdis`), inside the outer triangle at
+scale `4 * R + 4` with x-offset `δ`, where `0 < δ < 4 * R + 4` and
+every obstacle vertex coordinate has absolute value at most `R + 1`.
+Query enclosure is established separately by
+`exists_boundedWorkspace`. -/
 def boundedWorkspace {obs : List Poly} (hdis : ObstaclesDisjoint obs)
     {R δ : ℝ} (hS : 0 < 4 * R + 4) (hδ : 0 < δ) (hδS : δ < 4 * R + 4)
     (hverts : ∀ P ∈ obs, ∀ v ∈ P.vertices,
@@ -1328,9 +1348,11 @@ private theorem exists_enclosing_workspace {obs : List Poly}
   intro p hp
   exact clamp_mem_boundedWorkspace hdis hS hδ hδS hverts hp hpstr
 
-/-- For every whole-plane query there is an enclosing bounded
-workspace in general position whose holes are the obstacles, with
-three extra vertices of overhead. -/
+/-- For pairwise-disjoint obstacle closures whose vertex
+x-coordinates are all distinct, and any two whole-plane free query
+points, there is an enclosing bounded workspace in general position
+whose holes are the obstacles, with three extra vertices of overhead,
+and both queries lie in its free space. -/
 theorem exists_boundedWorkspace {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
     {qI qG : plane} (hqI : qI ∈ planeFree obs)
@@ -1346,10 +1368,11 @@ theorem exists_boundedWorkspace {obs : List Poly}
   · have h := hclamp qG hqG
     rwa [hqGfix] at h
 
-/-- Whole-plane connectivity reduces to bounded-workspace
-connectivity: for every query pair some enclosing workspace in
-general position, with three extra vertices, has the same
-path-connectedness answer. -/
+/-- For pairwise-disjoint obstacle closures whose vertex
+x-coordinates are all distinct, whole-plane connectivity reduces to
+bounded-workspace connectivity: for every pair of query points, free
+or not, some enclosing workspace in general position, with three
+extra vertices, has the same path-connectedness answer. -/
 theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
     {qI qG : plane} :
@@ -1369,8 +1392,10 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
   · intro hJ
     exact hJ.mono hsub
 
-/-- Whole-plane connectivity is decided by the incidence graph of
-the vertical decomposition of an enclosing bounded workspace. -/
+/-- For pairwise-disjoint obstacle closures whose vertex
+x-coordinates are all distinct, and any two query points, whole-plane
+connectivity is decided by reachability between cells of the vertical
+decomposition of an enclosing bounded workspace. -/
 theorem exists_workspace_reachable_iff {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
     {qI qG : plane} :
@@ -1379,12 +1404,14 @@ theorem exists_workspace_reachable_iff {obs : List Poly}
       (VerticalDecomposition.verticalTrapDecomp W hGPW).m +
         (VerticalDecomposition.verticalTrapDecomp W hGPW).k ≤
         8 * (3 + ((obs.map Poly.vertices).map List.length).sum) ∧
-      ∀ {cI cG : (VerticalDecomposition.verticalTrapDecomp W hGPW).Cell},
-        qI ∈ (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier cI →
-        qG ∈ (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier cG →
-        (JoinedIn (planeFree obs) qI qG ↔
-          (VerticalDecomposition.verticalTrapDecomp W hGPW).incidenceGraph.Reachable
-            cI cG) := by
+      (JoinedIn (planeFree obs) qI qG ↔
+        ∃ cI cG : (VerticalDecomposition.verticalTrapDecomp W hGPW).Cell,
+          qI ∈ (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier
+            cI ∧
+          qG ∈ (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier
+            cG ∧
+          (VerticalDecomposition.verticalTrapDecomp
+            W hGPW).incidenceGraph.Reachable cI cG) := by
   obtain ⟨W, hWh, hGPW, hcount, hiff⟩ :=
     exists_boundedWorkspace_joinedIn hdis hGP
   refine ⟨W, hGPW, hWh, ?_, ?_⟩
@@ -1394,9 +1421,21 @@ theorem exists_workspace_reachable_iff {obs : List Poly}
           VerticalDecomposition.verticalTrapDecomp_card_le hGPW
       _ = 8 * (3 + ((obs.map Poly.vertices).map List.length).sum) := by
           rw [hcount]
-  · intro cI cG hcI hcG
-    have hD := (VerticalDecomposition.verticalTrapDecomp W hGPW).reachable_iff_joinedIn
-      W.isOpen_freeSpace hcI hcG
-    rw [hiff]
-    exact hD.symm
+  · constructor
+    · intro hJ
+      have hJW : JoinedIn W.freeSpace qI qG := hiff.mp hJ
+      obtain ⟨cI, hcI, -⟩ :=
+        (VerticalDecomposition.verticalTrapDecomp
+          W hGPW).existsUnique_cell qI hJW.source_mem
+      obtain ⟨cG, hcG, -⟩ :=
+        (VerticalDecomposition.verticalTrapDecomp
+          W hGPW).existsUnique_cell qG hJW.target_mem
+      refine ⟨cI, cG, hcI, hcG, ?_⟩
+      exact ((VerticalDecomposition.verticalTrapDecomp
+        W hGPW).reachable_iff_joinedIn W.isOpen_freeSpace hcI hcG).mpr
+        hJW
+    · rintro ⟨cI, cG, hcI, hcG, hreach⟩
+      exact hiff.mpr (((VerticalDecomposition.verticalTrapDecomp
+        W hGPW).reachable_iff_joinedIn W.isOpen_freeSpace hcI hcG).mp
+        hreach)
 end Cslib.Planning.MotionPlanning.PolygonalWorkspace

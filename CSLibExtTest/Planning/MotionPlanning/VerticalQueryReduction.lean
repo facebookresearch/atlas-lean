@@ -19,12 +19,15 @@ from the CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace test
 module (vertex x-coordinates 33/20, 57/20, 13/4, pairwise distinct).
 The tests discharge general position and disjointness for the fixture,
 evaluate free-space membership at concrete points, enclose the obstacle
-in a coordinate box and in the outer triangle, instantiate the bounded
-workspace (three extra vertices, six in total), join two concrete
-queries by an explicit detour and transfer that join through the
-reduction, reject an endpoint inside the obstacle, join arbitrary
+in a coordinate box and in the outer triangle, build the concrete
+bounded workspace at scale 16 and check the strict triangle
+inequalities at two points, instantiate the bounded workspace
+existence shape (three extra vertices, six in total), join two
+concrete queries by an explicit detour and transfer that join through
+the reduction, reject an endpoint inside the obstacle, join arbitrary
 points with no obstacles, and instantiate the reachability equivalence
-with its count bound of 48.
+with its count bound of 48, obtaining actual reachable cells for the
+detour.
 -/
 
 namespace Cslib.Planning.MotionPlanning.VerticalQueryReductionTests
@@ -121,6 +124,64 @@ theorem hole2_closure_subset_outerTri :
   · norm_num [h2B]
   · norm_num [h2C]
 
+/-- Every vertex of the hole obstacle has coordinates at most 4. -/
+theorem hole2_vertices_le_four :
+    ∀ P ∈ [hole2Poly], ∀ v ∈ P.vertices,
+      |v 0| ≤ 3 + 1 ∧ |v 1| ≤ 3 + 1 := by
+  intro P hP v hv
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hP
+  subst hP
+  rw [hole2_verts_eq] at hv
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+  rcases hv with rfl | rfl | rfl
+  · norm_num [h2A]
+  · norm_num [h2B]
+  · norm_num [h2C]
+
+/-- The concrete bounded workspace for the hole obstacle at `R = 3`
+and `δ = 1` (outer scale 16). -/
+noncomputable def hole2BoundedWorkspace : Workspace :=
+  boundedWorkspace (δ := 1) hole2_obstaclesDisjoint (by norm_num)
+    (by norm_num) (by norm_num) hole2_vertices_le_four
+
+/-- The concrete workspace has the hole obstacle as its holes. -/
+theorem hole2BoundedWorkspace_holes :
+    hole2BoundedWorkspace.holes = [hole2Poly] := by
+  show (boundedWorkspace (δ := 1) hole2_obstaclesDisjoint (by norm_num)
+    (by norm_num) (by norm_num) hole2_vertices_le_four).holes =
+    [hole2Poly]
+  exact boundedWorkspace_holes _ _ _ _ _
+
+/-- The concrete workspace has six vertices. -/
+theorem hole2BoundedWorkspace_vertexCount :
+    hole2BoundedWorkspace.vertexCount = 6 := by
+  show (boundedWorkspace (δ := 1) hole2_obstaclesDisjoint (by norm_num)
+    (by norm_num) (by norm_num) hole2_vertices_le_four).vertexCount = 6
+  exact boundedWorkspace_vertexCount _ _ _ _ _
+
+/-- The origin satisfies the strict triangle inequalities at
+scale 16. -/
+theorem zero_mem_outerTriInterior_16 :
+    !₂[0, 0] ∈ outerTriInterior 16 1 := by
+  simp only [outerTriInterior, Set.mem_ofPred_eq]
+  simp
+  norm_num
+
+/-- The bottom-right vertex at scale 16 lies in the closed region. -/
+theorem triC16_mem_outerTriRegion :
+    !₂[48, -32] ∈ outerTriRegion 16 1 := by
+  simp only [outerTriRegion, Set.mem_ofPred_eq]
+  simp
+  norm_num
+
+/-- The bottom-right vertex at scale 16 is not in the strict region. -/
+theorem triC16_notMem_outerTriInterior :
+    !₂[48, -32] ∉ outerTriInterior 16 1 := by
+  simp only [outerTriInterior, Set.mem_ofPred_eq]
+  intro h
+  obtain ⟨h1, -, -⟩ := h
+  norm_num at h1
+
 /-- Bounded workspace existence for the hole obstacle: six vertices
 total, both queries free. -/
 theorem exists_boundedWorkspace_hole2 :
@@ -188,21 +249,41 @@ theorem joinedIn_planeFree_empty (qI qG : plane) :
 
 /-- The reduction workspace for the hole obstacle has the expected
 shape: same holes, cell and wall count at most 48, and the
-reachability equivalence for cells containing the two queries. -/
+reachability equivalence with actual cells for the two queries. -/
 theorem exists_reachable_hole2_shape :
     ∃ (W : Workspace) (hGPW : W.GeneralPosition), W.holes = [hole2Poly] ∧
       (VerticalDecomposition.verticalTrapDecomp W hGPW).m +
           (VerticalDecomposition.verticalTrapDecomp W hGPW).k ≤ 48 ∧
-      ∀ {cI cG : (VerticalDecomposition.verticalTrapDecomp W hGPW).Cell},
-        !₂[0, 0] ∈
-          (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier cI →
-        !₂[10, 10] ∈
-          (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier cG →
-        (JoinedIn (planeFree [hole2Poly]) !₂[0, 0] !₂[10, 10] ↔
+      (JoinedIn (planeFree [hole2Poly]) !₂[0, 0] !₂[10, 10] ↔
+        ∃ cI cG : (VerticalDecomposition.verticalTrapDecomp W hGPW).Cell,
+          !₂[0, 0] ∈
+            (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier
+              cI ∧
+          !₂[10, 10] ∈
+            (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier
+              cG ∧
           (VerticalDecomposition.verticalTrapDecomp
             W hGPW).incidenceGraph.Reachable cI cG) :=
   exists_workspace_reachable_iff (qI := !₂[0, 0]) (qG := !₂[10, 10])
     hole2_obstaclesDisjoint hole2_obstaclesGP
+
+/-- The explicit detour gives actual reachable cells in some
+enclosing workspace with the hole obstacle. -/
+theorem exists_reachableCells_hole2 :
+    ∃ (W : Workspace) (hGPW : W.GeneralPosition)
+      (cI cG : (VerticalDecomposition.verticalTrapDecomp W hGPW).Cell),
+      W.holes = [hole2Poly] ∧
+      !₂[0, 0] ∈
+        (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier cI ∧
+      !₂[10, 10] ∈
+        (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier cG ∧
+      (VerticalDecomposition.verticalTrapDecomp
+        W hGPW).incidenceGraph.Reachable cI cG := by
+  obtain ⟨W, hGPW, hWh, -, hiff⟩ :=
+    exists_workspace_reachable_iff (qI := !₂[0, 0]) (qG := !₂[10, 10])
+      hole2_obstaclesDisjoint hole2_obstaclesGP
+  obtain ⟨cI, cG, hcI, hcG, hreach⟩ := hiff.mp joinedIn_planeFree_hole2
+  exact ⟨W, hGPW, cI, cG, hWh, hcI, hcG, hreach⟩
 
 #print axioms mem_holeUnion_singleton
 #print axioms hole2_verts_eq
@@ -214,11 +295,18 @@ theorem exists_reachable_hole2_shape :
 #print axioms hole2Center_notMem_planeFree
 #print axioms hole2Region_subset_box
 #print axioms hole2_closure_subset_outerTri
+#print axioms hole2_vertices_le_four
+#print axioms hole2BoundedWorkspace_holes
+#print axioms hole2BoundedWorkspace_vertexCount
+#print axioms zero_mem_outerTriInterior_16
+#print axioms triC16_mem_outerTriRegion
+#print axioms triC16_notMem_outerTriInterior
 #print axioms exists_boundedWorkspace_hole2
 #print axioms joinedIn_planeFree_hole2
 #print axioms joinedIn_boundedWorkspace_hole2
 #print axioms not_joinedIn_planeFree_hole2Center
 #print axioms joinedIn_planeFree_empty
 #print axioms exists_reachable_hole2_shape
+#print axioms exists_reachableCells_hole2
 
 end Cslib.Planning.MotionPlanning.VerticalQueryReductionTests
