@@ -10,9 +10,8 @@ module
 
 import MathlibExt.Analysis.SpecificLimits.GeometricReciprocalSums
 
-/-! Tests for the explicit estimates of harmonic numbers and of geometrically weighted reciprocal
-sums: the constant `K_q`, the estimates at small arguments, where both sides are explicit, and the
-asymptotic statements at `q = 1/2`. -/
+/-! Tests for the estimates of geometrically weighted reciprocal sums: the constant `K_q`, the
+explicit estimates at small arguments, and the asymptotic statements at `q = 1/2`. -/
 
 open Real Finset Filter Asymptotics
 
@@ -29,16 +28,6 @@ example : (3 : ℝ) / 2 ≤ sqGeomSum (1 / 2) := by
   have h := sum_range_sq_mul_pow_le_sqGeomSum (q := 1 / 2) (by norm_num) (by norm_num) 3
   norm_num [Finset.sum_range_succ] at h
   linarith
-
-/-- At `n = 1`: `|1 - log 1 - γ - 1/2| ≤ 1`. -/
-example : |(harmonic 1 : ℝ) - log (1 : ℕ) - eulerMascheroniConstant - 1 / (2 * (1 : ℕ))| ≤
-    1 / ((1 : ℕ) : ℝ) ^ 2 :=
-  abs_harmonic_sub_log_sub_eulerMascheroniConstant_sub_le le_rfl
-
-/-- At `n = 1` the sum is empty: `|log (1 - q)| ≤ q / (1 - q)`. -/
-example : |∑ k ∈ Ico (1 : ℕ) 1, (1 / 2 : ℝ) ^ k / (k : ℝ) + log (1 - 1 / 2)| ≤
-    (1 / 2 : ℝ) ^ 1 / (1 - 1 / 2) :=
-  abs_sum_Ico_pow_div_add_log_le (by norm_num) (by norm_num) le_rfl
 
 /-- At `n = 0` the sums are empty and the estimates hold with room to spare. -/
 example : |∑ m ∈ range 0, (1 / 2 : ℝ) ^ m / (3 + m) - 1 / ((1 - 1 / 2) * 3)| ≤

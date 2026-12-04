@@ -35,7 +35,8 @@ that is, `u i = ∑_{j=1}^{N-1} G(i, j) f j` with the Green function
 `G(i, j) = S (min i j) (S N - S (max i j)) / (S N a j ρ j)`.
 
 When absorption is certain, the probability of absorption at `N` from `i` is `S i / S N`
-(`BirthDeathChain.tendsto_matPow_last`), the mean absorption time is the potential of `f = 1`
+(`BirthDeathChain.tendsto_matPow_last`; Durrett, Theorem 5.3.10, for the exit probabilities of a
+birth–death chain), the mean absorption time is the potential of `f = 1`
 (`BirthDeathChain.meanAbsorptionTime_eq_potential`), and the mean absorption times conditioned on
 absorption at `N` and at `0` are the potentials of `f = S / S N` and `f = 1 - S / S N` divided by
 the corresponding absorption probabilities (`BirthDeathChain.condMeanAbsorptionTime_last_eq`,
@@ -56,8 +57,8 @@ conditional fixation times of Taylor, Iwasa and Nowak.
 
 ## References
 
-* S. Karlin and H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
-  (1975), ch. 3, §7.
+* R. Durrett, *Probability: Theory and Examples*, 5th ed., Cambridge University Press (2019),
+  Theorem 5.3.10.
 * C. Taylor, Y. Iwasa and M. A. Nowak, *A symmetry of fixation times in evolutionary dynamics*,
   J. Theor. Biol. 243 (2006), 245–251.
 -/
@@ -84,7 +85,8 @@ noncomputable def scale (i : ℕ) : ℝ :=
 
 /-- **Transition probabilities of a birth–death chain.** On the states `{0, …, N}`, from `i` the
 chain moves to `i + 1` with probability `a i`, to `i - 1` with probability `b i`, stays at `i`
-with probability `1 - a i - b i`, and moves nowhere else. -/
+with probability `1 - a i - b i`, and moves nowhere else; a step that would leave `{0, …, N}`
+(down from `0`, up from `N`) is dropped. -/
 noncomputable def prob (N : ℕ) (i j : Fin (N + 1)) : ℝ :=
   if (j : ℕ) = i + 1 then a i
   else if (j : ℕ) + 1 = i then b i

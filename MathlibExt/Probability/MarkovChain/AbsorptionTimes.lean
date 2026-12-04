@@ -18,33 +18,37 @@ import Mathlib.Topology.Order.Lattice
 /-!
 # Mean absorption times of a finite Markov chain with absorbing endpoints
 
-Let `P` be a stochastic matrix on the states `{0, 1, …, M}` whose endpoints `0` and `M` absorb,
-and let `τ` be the first time at which the chain is at `0` or at `M`. Since the endpoints absorb,
-the chain started at `i` has been absorbed by time `t` exactly when it is at an endpoint at time
-`t`, and it has been absorbed at the endpoint `k` by time `t` exactly when it is at `k` at time
-`t`. With `P^t(i, j)` the `t`-step transition probability (`StochasticMatrix.matPow`):
+Let `P` be a stochastic matrix on the states `{0, 1, …, M}`, `M ≥ 1`, whose endpoints `0` and `M`
+absorb, and let `τ` be the first time at which the chain is at `0` or at `M`. Read the `t`-step
+transition probability `P^t(i, j)` (`StochasticMatrix.matPow`) as the probability that the chain
+started at `i` is at `j` at time `t` (`MathlibExt.Probability.FiniteMarkovChain.IsFiniteMarkovChain`
+describes the law of the chain on paths). Since the endpoints absorb, the chain has been absorbed
+by time `t` exactly when it is at an endpoint at time `t`, and it has been absorbed at the endpoint
+`k` by time `t` exactly when it is at `k` at time `t`. So:
 
-* `P_i(τ ≤ t) = P^t(i, 0) + P^t(i, M)`, so the mean absorption time is the tail sum
-  `E_i[τ] = ∑_{t ≥ 0} P_i(τ > t) = ∑_{t ≥ 0} (1 - P^t(i, 0) - P^t(i, M))`
+* `P_i(τ ≤ t) = P^t(i, 0) + P^t(i, M)`, and the tail-sum formula `E[X] = ∑_{t ≥ 0} P(X > t)` for
+  an integer-valued random variable `X ≥ 0` (Durrett, Lemma 2.2.13 with `p = 1`, and
+  Exercise 2.2.6) gives `E_i[τ] = ∑_{t ≥ 0} (1 - P^t(i, 0) - P^t(i, M))` when absorption is certain
   (`StochasticMatrix.meanAbsorptionTime`);
-* `P_i(X_τ = k) = lim_t P^t(i, k)` for `k ∈ {0, M}` (`StochasticMatrix.absorptionProb`), and
-  `P_i(τ ≤ t ∣ X_τ = k) = P^t(i, k) / P_i(X_τ = k)`, so the mean absorption time conditioned on
-  absorption at `k` is `E_i[τ ∣ X_τ = k] = ∑_{t ≥ 0} (1 - P^t(i, k) / P_i(X_τ = k))`
-  (`StochasticMatrix.condMeanAbsorptionTime`).
+* for `k ∈ {0, M}`, the probability `π` that the chain is absorbed at `k`, written
+  `P_i(X_τ = k)`, is `lim_t P^t(i, k)` (`StochasticMatrix.absorptionProb`), and when `π > 0`,
+  `P_i(τ ≤ t ∣ X_τ = k) = P^t(i, k) / π`, so the same formula for the conditional law gives
+  `E_i[τ ∣ X_τ = k] = ∑_{t ≥ 0} (1 - P^t(i, k) / π)` (`StochasticMatrix.condMeanAbsorptionTime`).
 
 The main results identify these series with solutions of the first-step (Poisson) equations, as
 in a first-step analysis: if `u` vanishes at the endpoints and solves `u i = 1 + ∑_k P(i, k) u k`
 at the other states, and absorption is certain, then `E_i[τ] = u i`
 (`StochasticMatrix.meanAbsorptionTime_eq`); if `θ` vanishes at the endpoints and solves
 `θ i = π i + ∑_k P(i, k) θ k` there, where `π i = P_i(X_τ = k)`, then
-`E_i[τ ∣ X_τ = k] = θ i / π i` (`StochasticMatrix.condMeanAbsorptionTime_eq`). Relabelling the
-states by `i ↦ M - i` exchanges the two endpoints and preserves all these quantities
-(`StochasticMatrix.meanAbsorptionTime_rev`, `StochasticMatrix.condMeanAbsorptionTime_rev`).
+`E_i[τ ∣ X_τ = k] = θ i / π i` when `π i ≠ 0` (`StochasticMatrix.condMeanAbsorptionTime_eq`).
+Relabelling the states by `i ↦ M - i` exchanges the two endpoints and preserves all these
+quantities (`StochasticMatrix.meanAbsorptionTime_rev`,
+`StochasticMatrix.condMeanAbsorptionTime_rev`).
 
 ## Main results
 
-* `StochasticMatrix.hasSum_matPow_mul_of_poisson`: a nonnegative solution `u` of `u = f + P u`
-  with `P^t u → 0` is the sum `∑_t P^t f`.
+* `StochasticMatrix.hasSum_matPow_mul_of_poisson`: for a nonnegative reward `f`, a solution `u` of
+  `u = f + P u` with `P^t u → 0` is the sum `∑_t P^t f`.
 * `StochasticMatrix.hasSum_absorptionTail`, `StochasticMatrix.meanAbsorptionTime_eq`: the tail
   sum of the absorption time is the solution of `u = 1 + P u` off the endpoints.
 * `StochasticMatrix.hasSum_condAbsorptionTail`, `StochasticMatrix.condMeanAbsorptionTime_eq`:
@@ -54,8 +58,8 @@ states by `i ↦ M - i` exchanges the two endpoints and preserves all these quan
 
 ## References
 
-* J. G. Kemeny and J. L. Snell, *Finite Markov Chains*, Van Nostrand (1960), ch. III.
-* C. M. Grinstead and J. L. Snell, *Introduction to Probability*, 2nd ed., AMS (1997), §11.2.
+* R. Durrett, *Probability: Theory and Examples*, 5th ed., Cambridge University Press (2019),
+  Lemma 2.2.13 and Exercise 2.2.6.
 -/
 
 @[expose] public section
@@ -83,18 +87,19 @@ noncomputable def absorptionProb (i k : Fin (M + 1)) : ℝ :=
 
 /-- **Mean absorption time.** For a stochastic matrix `P` on `{0, …, M}` and a state `i`, the
 series `∑_{t ≥ 0} (1 - P^t(i, 0) - P^t(i, M))` (Lean's `tsum`, `0` when the series does not
-converge). When the endpoints `0` and `M` are absorbing and `τ` is the first time at which the
-chain is at an endpoint, the term of index `t` is read as `P_i(τ > t)`, so that the series is the
-tail-sum formula for the mean `E_i[τ]` of the absorption time of the chain started at `i`. -/
+converge). When `M ≥ 1`, the endpoints `0` and `M` are absorbing and `τ` is the first time at
+which the chain is at an endpoint, the term of index `t` is read as `P_i(τ > t)`, so that the series
+is the tail-sum formula for the mean `E_i[τ]` of the absorption time of the chain started at `i`. -/
 noncomputable def meanAbsorptionTime (i : Fin (M + 1)) : ℝ :=
   ∑' t, (1 - P.matPow t i 0 - P.matPow t i (Fin.last M))
 
 /-- **Mean conditional absorption time.** For a stochastic matrix `P` on `{0, …, M}` and states
 `i`, `k`, the series `∑_{t ≥ 0} (1 - P^t(i, k) / π)`, where `π = absorptionProb P i k` is the
 limit of `P^t(i, k)` (Lean's `tsum`, `0` when the series does not converge). When the endpoints
-`0` and `M` are absorbing, `k` is one of them and `τ` is the first time at which the chain is at
-an endpoint, `P^t(i, k) / π` is read as `P_i(τ ≤ t ∣ X_τ = k)`, so that the series is the tail-sum
-formula for the mean `E_i[τ ∣ X_τ = k]` of the absorption time conditioned on absorption at `k`. -/
+`0` and `M` are absorbing, `k` is one of them, `π > 0` and `τ` is the first time at which the
+chain is at an endpoint, `P^t(i, k) / π` is read as `P_i(τ ≤ t ∣ X_τ = k)`, so that the series is
+the tail-sum formula for the mean `E_i[τ ∣ X_τ = k]` of the absorption time conditioned on
+absorption at `k`. -/
 noncomputable def condMeanAbsorptionTime (i k : Fin (M + 1)) : ℝ :=
   ∑' t, (1 - P.matPow t i k / P.absorptionProb i k)
 
@@ -372,8 +377,8 @@ theorem matPow_rev {P Q : StochasticMatrix M}
     rw [← Equiv.sum_comp (Fin.revPerm (n := M + 1))]
     exact Finset.sum_congr rfl fun k _ => by simp [Fin.revPerm_apply, h, ih]
 
-/-- **Reversing the states preserves the mean absorption time.** If `Q(M - i, M - j) = P(i, j)`
-for all states, then the mean absorption time of `Q` from `M - i` equals that of `P` from `i`. -/
+-- **Reversing the states preserves the mean absorption time.** If `Q(M - i, M - j) = P(i, j)`
+-- for all states, then the mean absorption time of `Q` from `M - i` equals that of `P` from `i`.
 theorem meanAbsorptionTime_rev {P Q : StochasticMatrix M}
     (h : ∀ i j, Q.prob (Fin.rev i) (Fin.rev j) = P.prob i j) (i : Fin (M + 1)) :
     Q.meanAbsorptionTime (Fin.rev i) = P.meanAbsorptionTime i := by
@@ -395,10 +400,10 @@ theorem absorptionProb_rev {P Q : StochasticMatrix M}
   unfold absorptionProb
   simp only [matPow_rev h]
 
-/-- **Reversing the states preserves the mean conditional absorption time.** If
-`Q(M - i, M - j) = P(i, j)` for all states, then the mean absorption time of `Q` from `M - i`
-conditioned on absorption at `M - k` equals that of `P` from `i` conditioned on absorption at
-`k`. -/
+-- **Reversing the states preserves the mean conditional absorption time.** If
+-- `Q(M - i, M - j) = P(i, j)` for all states, then the mean absorption time of `Q` from `M - i`
+-- conditioned on absorption at `M - k` equals that of `P` from `i` conditioned on absorption at
+-- `k`.
 theorem condMeanAbsorptionTime_rev {P Q : StochasticMatrix M}
     (h : ∀ i j, Q.prob (Fin.rev i) (Fin.rev j) = P.prob i j) (i k : Fin (M + 1)) :
     Q.condMeanAbsorptionTime (Fin.rev i) (Fin.rev k) = P.condMeanAbsorptionTime i k := by

@@ -80,21 +80,21 @@ noncomputable def meanAbsorptionTime (N : ℕ) {r : ℝ} (hr : 0 < r) (i : ℕ) 
   (moranMatrix N hr).meanAbsorptionTime ⟨min i N, Nat.lt_succ_of_le (min_le_right i N)⟩
 
 /-- **Mean conditional fixation time of type A.** For `N` individuals, relative fitness `r > 0` of
-type A and `0 ≤ i ≤ N` individuals of type A, the mean number of steps `t^N_i` until fixation
+type A and `0 < i ≤ N` individuals of type A, the mean number of steps `t^N_i` until fixation
 conditioned on fixation of A, defined as the mean conditional absorption time
 `StochasticMatrix.condMeanAbsorptionTime` of the Moran chain `moranMatrix N hr` from `i` at the
 state `N`, the tail sum `∑_{t ≥ 0} (1 - P^t(i, N) / π)` with `π = lim_t P^t(i, N)`; an index
-`i > N` is read as `N`. -/
+`i > N` is read as `N`, and at `i = 0`, where A is never fixed, the value is a junk value. -/
 noncomputable def meanFixationTimeA (N : ℕ) {r : ℝ} (hr : 0 < r) (i : ℕ) : ℝ :=
   (moranMatrix N hr).condMeanAbsorptionTime ⟨min i N, Nat.lt_succ_of_le (min_le_right i N)⟩
     (Fin.last N)
 
 /-- **Mean conditional fixation time of type B.** For `N` individuals, relative fitness `r > 0` of
-type A and `0 ≤ i ≤ N` individuals of type A, the mean number of steps `t^0_i` until fixation
+type A and `0 ≤ i < N` individuals of type A, the mean number of steps `t^0_i` until fixation
 conditioned on fixation of B (absorption at `0`), defined as the mean conditional absorption time
 `StochasticMatrix.condMeanAbsorptionTime` of the Moran chain `moranMatrix N hr` from `i` at the
 state `0`, the tail sum `∑_{t ≥ 0} (1 - P^t(i, 0) / π)` with `π = lim_t P^t(i, 0)`; an index
-`i > N` is read as `N`. -/
+`i > N` is read as `N`, and at `i = N`, where B is never fixed, the value is a junk value. -/
 noncomputable def meanFixationTimeB (N : ℕ) {r : ℝ} (hr : 0 < r) (i : ℕ) : ℝ :=
   (moranMatrix N hr).condMeanAbsorptionTime ⟨min i N, Nat.lt_succ_of_le (min_le_right i N)⟩ 0
 
@@ -342,13 +342,13 @@ theorem meanFixationTimeA_one_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N : ℕ
   set c := moranUp r N j * rho (moranUp r N) (moranDown r N) j
   have hc : c = 1 / (N * r ^ j * (1 / ((N : ℝ) - j) + 1 / (r * j))) := by
     rw [← hw, one_div_one_div]
-  rw [hc, hS, hSN, pow_eq_pow_mul_pow_sub r⁻¹ hjN.le]
+  rw [hc, hS, hSN, ← pow_mul_pow_sub r⁻¹ hjN.le]
   have h1 : (0 : ℝ) < j := by exact_mod_cast hj0
   have h2 : (j : ℝ) < N := by exact_mod_cast hjN
   have h3 : (N : ℝ) - j ≠ 0 := by linarith
   have h4 : (N : ℝ) ≠ 0 := by linarith
   have hqj : r⁻¹ ^ j ≠ 0 := pow_ne_zero _ (inv_ne_zero hr.ne')
-  have hqN' : 1 - r⁻¹ ^ j * r⁻¹ ^ (N - j) ≠ 0 := by rwa [← pow_eq_pow_mul_pow_sub r⁻¹ hjN.le]
+  have hqN' : 1 - r⁻¹ ^ j * r⁻¹ ^ (N - j) ≠ 0 := by rwa [pow_mul_pow_sub r⁻¹ hjN.le]
   have hw0 : 1 / ((N : ℝ) - j) + 1 / (r * j) ≠ 0 := by
     have : 0 < (N : ℝ) - j := by linarith
     positivity
@@ -382,13 +382,13 @@ theorem meanAbsorptionTime_one_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N : �
   set c := moranUp r N j * rho (moranUp r N) (moranDown r N) j
   have hc : c = 1 / (N * r ^ j * (1 / ((N : ℝ) - j) + 1 / (r * j))) := by
     rw [← hw, one_div_one_div]
-  rw [hc, hS, hSN, pow_eq_pow_mul_pow_sub r⁻¹ hjN.le]
+  rw [hc, hS, hSN, ← pow_mul_pow_sub r⁻¹ hjN.le]
   have h1 : (0 : ℝ) < j := by exact_mod_cast hj0
   have h2 : (j : ℝ) < N := by exact_mod_cast hjN
   have h3 : (N : ℝ) - j ≠ 0 := by linarith
   have h4 : (N : ℝ) ≠ 0 := by linarith
   have hqj : r⁻¹ ^ j ≠ 0 := pow_ne_zero _ (inv_ne_zero hr.ne')
-  have hqN' : 1 - r⁻¹ ^ j * r⁻¹ ^ (N - j) ≠ 0 := by rwa [← pow_eq_pow_mul_pow_sub r⁻¹ hjN.le]
+  have hqN' : 1 - r⁻¹ ^ j * r⁻¹ ^ (N - j) ≠ 0 := by rwa [pow_mul_pow_sub r⁻¹ hjN.le]
   have hw0 : 1 / ((N : ℝ) - j) + 1 / (r * j) ≠ 0 := by
     have : 0 < (N : ℝ) - j := by linarith
     positivity
@@ -422,7 +422,7 @@ theorem meanAbsorptionTime_one_eq' {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N : �
   have hjN : j < N := by simp at hj; omega
   have hrw : r⁻¹ / (j : ℝ) = 1 / (r * j) := by rw [one_div, mul_inv, div_eq_mul_inv]
   rw [hrw]
-  have hsplit := pow_eq_pow_mul_pow_sub r hjN.le
+  have hsplit := (pow_mul_pow_sub r hjN.le).symm
   have hqN : 1 - r⁻¹ ^ N ≠ 0 := by
     rw [sub_ne_zero, Ne, eq_comm, pow_eq_one_iff_of_nonneg (inv_nonneg.2 hr.le) (by omega),
       inv_eq_one]
@@ -435,7 +435,8 @@ theorem meanAbsorptionTime_one_eq' {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N : �
 
 /-! ### Asymptotics for a single mutant -/
 
--- The sum in `t_fix`: `(1 + q) ((1 + q ^ N) H_{N-1} - B - C)`.
+-- The sum in `t_fix`: `(1 + q) ((1 + q ^ N) H_{N-1} - B - C)`, with
+-- `B = ∑_{j=1}^{N-1} q ^ j / (N - j)` and `C = ∑_{j=1}^{N-1} q ^ j / j`.
 theorem tfix_sum_eq (q : ℝ) (N : ℕ) :
     ∑ j ∈ Ico 1 N, (1 - q ^ j) * (1 - q ^ (N - j)) * (1 / ((N : ℝ) - j) + q / j) =
       (1 + q) * ((1 + q ^ N) * harmonic (N - 1) - ∑ j ∈ Ico 1 N, q ^ j / ((N : ℝ) - j) -
@@ -446,7 +447,7 @@ theorem tfix_sum_eq (q : ℝ) (N : ℕ) :
           q * (q ^ (N - j) / j) := by
     intro j hj
     have hjN : j ≤ N := by simp at hj; omega
-    rw [pow_eq_pow_mul_pow_sub q hjN]
+    rw [← pow_mul_pow_sub q hjN]
     ring
   rw [sum_congr rfl key]
   simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum]
@@ -454,7 +455,7 @@ theorem tfix_sum_eq (q : ℝ) (N : ℕ) :
     sum_Ico_pow_reflect_div]
   ring
 
--- The sum in `t_1` for `r > 1`: `(1 + q) H_{N-1} - C - q B`.
+-- The sum in `t_1` for `r > 1`: `(1 + q) H_{N-1} - C - q B` (`B`, `C` as above).
 theorem t1_sum_eq (q : ℝ) (N : ℕ) :
     ∑ j ∈ Ico 1 N, (1 - q ^ (N - j)) * (1 / ((N : ℝ) - j) + q / j) =
       (1 + q) * harmonic (N - 1) - ∑ j ∈ Ico 1 N, q ^ j / j -
@@ -470,7 +471,8 @@ theorem t1_sum_eq (q : ℝ) (N : ℕ) :
     sum_Ico_pow_reflect_div]
   ring
 
--- The sum in `t_1` for `r < 1`: `B + C / r - r ^ N (1 + 1 / r) H_{N-1}`.
+-- The sum in `t_1` for `r < 1`: `B + C / r - r ^ N (1 + 1 / r) H_{N-1}`, with `B`, `C` as above for
+-- `q = r`.
 theorem t1_sum_eq' (p : ℝ) (N : ℕ) :
     ∑ j ∈ Ico 1 N, (p ^ j - p ^ N) * (1 / ((N : ℝ) - j) + 1 / (p * j)) =
       ∑ j ∈ Ico 1 N, p ^ j / ((N : ℝ) - j) + p⁻¹ * ∑ j ∈ Ico 1 N, p ^ j / j -
@@ -769,7 +771,7 @@ theorem meanAbsorptionTime_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N i : ℕ}
     have hj0 : 0 < j := by simp at hj; omega
     have hji : j ≤ i := by simp at hj; omega
     rw [one_div_moranUp_mul_rho' hr hj0 (by omega), scale_eq hr hr1 (by omega), ← hq,
-      pow_eq_pow_mul_pow_sub q hji]
+      ← pow_mul_pow_sub q hji]
     have hqj : q ^ j ≠ 0 := pow_ne_zero _ hq0.ne'
     have hqij : q ^ (i - j) ≠ 0 := pow_ne_zero _ hq0.ne'
     field_simp
@@ -782,12 +784,12 @@ theorem meanAbsorptionTime_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N i : ℕ}
     have hj0 : 0 < j := by simp at hj; omega
     have hjN : j < N := by simp at hj; omega
     rw [one_div_moranUp_mul_rho' hr hj0 hjN, scale_eq hr hr1 hjN.le, scale_eq hr hr1 le_rfl, ← hq,
-      pow_eq_pow_mul_pow_sub q hjN.le]
+      ← pow_mul_pow_sub q hjN.le]
     have hqj : q ^ j ≠ 0 := pow_ne_zero _ hq0.ne'
     field_simp
     ring
-  rw [h1, h2, scale_eq hr hr1 hiN.le, scale_eq hr hr1 le_rfl, ← hq, pow_eq_pow_mul_pow_sub q hiN.le]
-  rw [pow_eq_pow_mul_pow_sub q hiN.le] at hqN
+  rw [h1, h2, scale_eq hr hr1 hiN.le, scale_eq hr hr1 le_rfl, ← hq, ← pow_mul_pow_sub q hiN.le]
+  rw [← pow_mul_pow_sub q hiN.le] at hqN
   have hqi : q ^ i ≠ 0 := pow_ne_zero _ hq0.ne'
   field_simp
   ring
@@ -828,7 +830,7 @@ theorem meanFixationTimeA_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N i : ℕ} 
     have hj0 : 0 < j := by simp at hj; omega
     have hji : j ≤ i := by simp at hj; omega
     rw [div_eq_mul_one_div _ (moranUp r N j * _), one_div_moranUp_mul_rho' hr hj0 (by omega),
-      scale_eq hr hr1 (by omega), scale_eq hr hr1 le_rfl, ← hq, pow_eq_pow_mul_pow_sub q hji]
+      scale_eq hr hr1 (by omega), scale_eq hr hr1 le_rfl, ← hq, ← pow_mul_pow_sub q hji]
     have hqj : q ^ j ≠ 0 := pow_ne_zero _ hq0.ne'
     have hqij : q ^ (i - j) ≠ 0 := pow_ne_zero _ hq0.ne'
     field_simp
@@ -844,12 +846,12 @@ theorem meanFixationTimeA_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N i : ℕ} 
     have hjN : j < N := by simp at hj; omega
     rw [div_eq_mul_one_div _ (moranUp r N j * _), one_div_moranUp_mul_rho' hr hj0 hjN,
       scale_eq hr hr1 hjN.le, scale_eq hr hr1 le_rfl, ← hq]
-    rw [pow_eq_pow_mul_pow_sub q hjN.le] at hqN ⊢
+    rw [← pow_mul_pow_sub q hjN.le] at hqN ⊢
     have hqj : q ^ j ≠ 0 := pow_ne_zero _ hq0.ne'
     field_simp
     ring
-  rw [h1, h2, scale_eq hr hr1 hiN.le, scale_eq hr hr1 le_rfl, ← hq, pow_eq_pow_mul_pow_sub q hiN.le]
-  rw [pow_eq_pow_mul_pow_sub q hiN.le] at hqN
+  rw [h1, h2, scale_eq hr hr1 hiN.le, scale_eq hr hr1 le_rfl, ← hq, ← pow_mul_pow_sub q hiN.le]
+  rw [← pow_mul_pow_sub q hiN.le] at hqN
   have hqi : q ^ i ≠ 0 := pow_ne_zero _ hq0.ne'
   field_simp
   ring
@@ -891,7 +893,7 @@ theorem meanFixationTimeB_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N i : ℕ} 
     have hjN : j < N := by simp at hj; omega
     rw [div_eq_mul_one_div _ (moranUp r N j * _), one_div_moranUp_mul_rho' hr hj0 hjN,
       scale_eq hr hr1 hjN.le, scale_eq hr hr1 le_rfl, ← hq]
-    rw [pow_eq_pow_mul_pow_sub q hjN.le] at hqN ⊢
+    rw [← pow_mul_pow_sub q hjN.le] at hqN ⊢
     have hqj : q ^ j ≠ 0 := pow_ne_zero _ hq0.ne'
     field_simp
     ring
@@ -908,15 +910,15 @@ theorem meanFixationTimeB_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N i : ℕ} 
     have hij : i ≤ j := by simp at hj; omega
     rw [div_eq_mul_one_div _ (moranUp r N j * _), one_div_moranUp_mul_rho' hr hj0 hjN,
       scale_eq hr hr1 hjN.le, scale_eq hr hr1 le_rfl, ← hq]
-    have hsplit : q ^ j = q ^ i * q ^ (j - i) := pow_eq_pow_mul_pow_sub q hij
-    rw [pow_eq_pow_mul_pow_sub q hjN.le] at hqN ⊢
+    have hsplit : q ^ j = q ^ i * q ^ (j - i) := (pow_mul_pow_sub q hij).symm
+    rw [← pow_mul_pow_sub q hjN.le] at hqN ⊢
     rw [hsplit] at hqN ⊢
     have hqi : q ^ i ≠ 0 := pow_ne_zero _ hq0.ne'
     have hqji : q ^ (j - i) ≠ 0 := pow_ne_zero _ hq0.ne'
     field_simp
     ring
-  rw [h1, h2, scale_eq hr hr1 hiN.le, scale_eq hr hr1 le_rfl, ← hq, pow_eq_pow_mul_pow_sub q hiN.le]
-  rw [pow_eq_pow_mul_pow_sub q hiN.le] at hqN
+  rw [h1, h2, scale_eq hr hr1 hiN.le, scale_eq hr hr1 le_rfl, ← hq, ← pow_mul_pow_sub q hiN.le]
+  rw [← pow_mul_pow_sub q hiN.le] at hqN
   have hqi : q ^ i ≠ 0 := pow_ne_zero _ hq0.ne'
   have hrest : 1 - (1 - q ^ i) / (1 - q) / ((1 - q ^ i * q ^ (N - i)) / (1 - q)) =
       q ^ i * (1 - q ^ (N - i)) / (1 - q ^ i * q ^ (N - i)) := by
@@ -954,7 +956,7 @@ theorem sum_expand1 (q : ℝ) (i : ℕ) (w : ℕ → ℝ) :
   rw [mul_sum, ← sum_sub_distrib]
   refine sum_congr rfl fun j hj => ?_
   have hji : j ≤ i := by simp at hj; omega
-  rw [pow_eq_pow_mul_pow_sub q hji]
+  rw [← pow_mul_pow_sub q hji]
   ring
 
 theorem sum_expand2 (q : ℝ) (i : ℕ) (w : ℕ → ℝ) :
@@ -964,7 +966,7 @@ theorem sum_expand2 (q : ℝ) (i : ℕ) (w : ℕ → ℝ) :
   rw [mul_sum, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
   refine sum_congr rfl fun j hj => ?_
   have hji : j ≤ i := by simp at hj; omega
-  rw [pow_eq_pow_mul_pow_sub q hji]
+  rw [← pow_mul_pow_sub q hji]
   ring
 
 theorem sum_expand3 (q : ℝ) (i N : ℕ) (w : ℕ → ℝ) :
@@ -981,8 +983,8 @@ theorem sum_expand4 (q : ℝ) (i N : ℕ) (w : ℕ → ℝ) :
   refine sum_congr rfl fun j hj => ?_
   have hij : i ≤ j := by simp at hj; omega
   have hjN : j ≤ N := by simp at hj; omega
-  have h1 : q ^ N = q ^ j * q ^ (N - j) := pow_eq_pow_mul_pow_sub q hjN
-  have h2 : q ^ j = q ^ i * q ^ (j - i) := pow_eq_pow_mul_pow_sub q hij
+  have h1 : q ^ N = q ^ j * q ^ (N - j) := (pow_mul_pow_sub q hjN).symm
+  have h2 : q ^ j = q ^ i * q ^ (j - i) := (pow_mul_pow_sub q hij).symm
   rw [h1, h2]
   ring
 
@@ -993,7 +995,7 @@ theorem sum_expand5 (q : ℝ) {i N : ℕ} (hiN : i ≤ N) (w : ℕ → ℝ) :
   rw [mul_sum, mul_sum, ← sum_sub_distrib, ← sum_sub_distrib]
   refine sum_congr rfl fun j hj => ?_
   have hji : j ≤ i := by simp at hj; omega
-  have h1 : q ^ N = q ^ j * q ^ (N - j) := pow_eq_pow_mul_pow_sub q (hji.trans hiN)
+  have h1 : q ^ N = q ^ j * q ^ (N - j) := (pow_mul_pow_sub q (hji.trans hiN)).symm
   have h2 : q ^ (N - j) = q ^ (N - i) * q ^ (i - j) := by
     rw [← pow_add]; congr 1; omega
   rw [h1, h2]
@@ -1028,12 +1030,14 @@ theorem abs_T_sub_le {q N P W1 W2 Q qi qNi qN e : ℝ} (hq1 : q < 1)
     field_simp; ring
   rw [hid]
   have a1 : |P * (qN - qNi)| ≤ 2 * N * e :=
-    abs_mul_le_of_le (by rw [abs_of_nonneg hP0]; exact hP) (abs_sub_le_of_mem hqN0 hqN hqNi0 hqNi)
+    abs_mul_le_of_le (by rw [abs_of_nonneg hP0]; exact hP)
+      (abs_sub_le_of_nonneg_of_le hqN0 hqN hqNi0 hqNi)
   have a2 : |(1 - qNi) * qi * W1| ≤ 1 * e * (2 * N) :=
     abs_mul_le_of_le (abs_mul_le_of_le (by rw [abs_le]; constructor <;> linarith)
       (by rw [abs_of_nonneg hqi0]; exact hqi)) (by rw [abs_of_nonneg hW10]; exact hW1)
   have a3 : |(W2 - Q) * (qN - qi)| ≤ 2 * N * e :=
-    abs_mul_le_of_le (abs_sub_le_of_mem hW20 hW2 hQ0 hQ) (abs_sub_le_of_mem hqN0 hqN hqi0 hqi)
+    abs_mul_le_of_le (abs_sub_le_of_nonneg_of_le hW20 hW2 hQ0 hQ)
+      (abs_sub_le_of_nonneg_of_le hqN0 hqN hqi0 hqi)
   have hnum : |P * (qN - qNi) - (1 - qNi) * qi * W1 + (W2 - Q) * (qN - qi)| ≤ 6 * N * e := by
     calc _ ≤ |P * (qN - qNi) - (1 - qNi) * qi * W1| + |(W2 - Q) * (qN - qi)| := abs_add_le _ _
       _ ≤ |P * (qN - qNi)| + |(1 - qNi) * qi * W1| + |(W2 - Q) * (qN - qi)| := by
@@ -1071,7 +1075,7 @@ theorem abs_TA_sub_le {q N P W1 W2 Q U V qi qNi qN e : ℝ} (hq0 : 0 ≤ q) (hq1
   have hc1m : |c1 - 1| ≤ e / (1 - q) := by
     have : c1 - 1 = (qi - qNi) / (1 - qi) := by rw [hc1]; field_simp; ring
     rw [this, abs_div, abs_of_pos h1qi]
-    have := abs_sub_le_of_mem hqi0 hqi hqNi0 hqNi
+    have := abs_sub_le_of_nonneg_of_le hqi0 hqi hqNi0 hqNi
     calc |qi - qNi| / (1 - qi) ≤ e / (1 - qi) := by gcongr
       _ ≤ e / (1 - q) := by
           have he : 0 ≤ e := hqi0.trans hqi
@@ -1142,7 +1146,7 @@ theorem abs_TB_sub_le {q N P W1 W2 Q U V qi qNi qN e : ℝ} (hq0 : 0 ≤ q) (hq1
   have hc2m : |c2 - 1| ≤ e / (1 - q) := by
     have : c2 - 1 = (qNi - qi) / (1 - qNi) := by rw [hc2]; field_simp; ring
     rw [this, abs_div, abs_of_pos h1qNi]
-    have := abs_sub_le_of_mem hqNi0 hqNi hqi0 hqi
+    have := abs_sub_le_of_nonneg_of_le hqNi0 hqNi hqi0 hqi
     calc |qNi - qi| / (1 - qNi) ≤ e / (1 - qNi) := by gcongr
       _ ≤ e / (1 - q) := by gcongr
   have a1 : |qN * W1| ≤ e * (2 * N) :=
@@ -1223,7 +1227,7 @@ theorem pow_le_rho {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) {a b m : ℕ} (hab 
       q ^ (m * b) ≤ (q ^ min a (b - a)) ^ m := by
   have key : ∀ c, min a (b - a) ≤ c → q ^ (m * c) ≤ (q ^ min a (b - a)) ^ m := by
     intro c hc
-    rw [pow_mul_eq_pow_pow]
+    rw [pow_mul']
     exact pow_le_pow_left₀ (pow_nonneg hq0 _) (pow_le_pow_of_le_one hq0 hq1 hc) m
   refine ⟨key a (min_le_left _ _), ?_, key b (by omega)⟩
   rw [← Nat.mul_sub]
@@ -1883,7 +1887,10 @@ Euler–Mascheroni constant. Then:
 * for `0 ≤ i ≤ N`, `t^N_i`, `t^0_i` and `t_i` for fitness `r` equal `t^0_{N-i}`, `t^N_{N-i}` and
   `t_{N-i}` for fitness `1 / r` (exchanging the roles of the types);
 * if `r = 1`, for naturals `0 < a < b`, `x = a / b` and `N = m b`,
-  `t^N_{N x} = -(1 - x) log (1 - x) / x · N² - N / 2 + O(1)` as `m → ∞`. -/
+  `t^N_{N x} = -(1 - x) log (1 - x) / x · N² - N / 2 + O(1)` as `m → ∞`.
+
+The constant terms of `t_fix` and of `t_1` for `r > 1` are negative; Theorems 1 and 2 of
+arXiv:2212.14748v2 print them with a plus sign. -/
 theorem moran_meanFixationTime_asymptotics {r : ℝ} (hr : 0 < r) :
     (∀ N : ℕ, 2 ≤ N → meanFixationTimeA N hr 1 = meanFixationTimeB N hr (N - 1)) ∧
     (r ≠ 1 → (fun N : ℕ => meanFixationTimeA N hr 1 -
