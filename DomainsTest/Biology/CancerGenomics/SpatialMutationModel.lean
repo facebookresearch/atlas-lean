@@ -31,6 +31,7 @@ scales, thresholds and limit laws, including a split form of the radius distribu
 
 open MeasureTheory ProbabilityTheory Filter Set Topology
 open Domains.Biology.CancerGenomics.SpatialMutationModel
+open EuclideanLaplacian (unitBallVolume)
 
 namespace DomainsTest.Biology.CancerGenomics.SpatialMutationModel
 
@@ -340,13 +341,13 @@ example : kappa 1 (fun _ => 1) (fun _ _ => 4) 1 0 ≠ 1 := by
   rw [kappa]
   norm_num
 
-theorem ballVolume_two : ballVolume 2 = Real.pi := by
-  rw [ballVolume, EuclideanSpace.volume_ball_fin_two]
+theorem unitBallVolume_two : unitBallVolume 2 = Real.pi := by
+  rw [unitBallVolume, measureReal_def, EuclideanSpace.volume_ball_fin_two]
   simp [Real.pi_pos.le]
 
-example : ballVolume 2 = Real.pi := ballVolume_two
+example : unitBallVolume 2 = Real.pi := unitBallVolume_two
 
-example : ballVolume 2 ≠ 3 := by rw [ballVolume_two]; exact Real.pi_gt_three.ne'
+example : unitBallVolume 2 ≠ 3 := by rw [unitBallVolume_two]; exact Real.pi_gt_three.ne'
 
 example : fillingThreshold 1 (fun _ => 1) 2 = 1 / 4 := by
   rw [fillingThreshold]
@@ -411,7 +412,7 @@ example (d : ℕ) (t : ℝ) : nucleationLimit d 1 t = Real.exp (-t) := by
   simp [nucleationLimit]
 
 example : nucleationLimit 2 2 1 ≠ 1 := by
-  rw [nucleationLimit, ballVolume_two, Ne, Real.exp_eq_one_iff]
+  rw [nucleationLimit, unitBallVolume_two, Ne, Real.exp_eq_one_iff]
   norm_num
 
 example (d : ℕ) (hd : 1 ≤ d) : radiusCDF d 0 = 0 := by
@@ -428,7 +429,7 @@ example (d : ℕ) : ∃ s, radiusCDF d s ≠ 0 := by
 example (t : ℝ) : volumeApprox 2 5 1 (fun _ => 1) 0 t = 5 := rfl
 
 theorem volumeApprox_two : volumeApprox 2 1 1 (fun _ => 1) 1 1 = Real.pi / 3 := by
-  rw [volumeApprox_eq, ballVolume_two]
+  rw [volumeApprox_eq, unitBallVolume_two]
   norm_num [Nat.factorial]
   ring
 
@@ -687,17 +688,17 @@ example : ¬ IsMutationProcess (Measure.dirac ()) 1 1
 /-! ### Discriminating values of the limit laws -/
 
 example : nucleationLimit 2 2 1 = Real.exp (-(Real.pi / 12)) := by
-  rw [nucleationLimit, ballVolume_two]
+  rw [nucleationLimit, unitBallVolume_two]
   congr 1
   norm_num [Nat.factorial]
   ring
 
 theorem hasDerivAt_tail (d : ℕ) (t : ℝ) :
-    HasDerivAt (fun t : ℝ => -Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))))
-      (ballVolume d * t ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1)))) t := by
-  have hg : HasDerivAt (fun t : ℝ => -(ballVolume d * t ^ (d + 1) / (d + 1)))
-      (-(ballVolume d * t ^ d)) t := by
-    have := (((hasDerivAt_pow (d + 1) t).const_mul (ballVolume d)).div_const
+    HasDerivAt (fun t : ℝ => -Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))))
+      (unitBallVolume d * t ^ d * Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1)))) t := by
+  have hg : HasDerivAt (fun t : ℝ => -(unitBallVolume d * t ^ (d + 1) / (d + 1)))
+      (-(unitBallVolume d * t ^ d)) t := by
+    have := (((hasDerivAt_pow (d + 1) t).const_mul (unitBallVolume d)).div_const
       ((d : ℝ) + 1)).neg
     refine this.congr_deriv ?_
     simp only [Nat.add_sub_cancel]
@@ -708,32 +709,33 @@ theorem hasDerivAt_tail (d : ℕ) (t : ℝ) :
   ring
 
 theorem integrableOn_density (d : ℕ) :
-    IntegrableOn (fun t : ℝ => ballVolume d * t ^ d *
-      Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1)))) (Ioi 0) := by
-  have h1 : Tendsto (fun t : ℝ => ballVolume d * t ^ (d + 1) / (d + 1)) atTop atTop :=
-    ((tendsto_pow_atTop (Nat.succ_ne_zero d)).const_mul_atTop (ballVolume_pos d)).atTop_div_const
-      (by positivity)
+    IntegrableOn (fun t : ℝ => unitBallVolume d * t ^ d *
+      Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1)))) (Ioi 0) := by
+  have h1 : Tendsto (fun t : ℝ => unitBallVolume d * t ^ (d + 1) / (d + 1)) atTop atTop :=
+    ((tendsto_pow_atTop (Nat.succ_ne_zero d)).const_mul_atTop
+      (unitBallVolume_pos d)).atTop_div_const (by positivity)
   have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).neg
   refine integrableOn_Ioi_deriv_of_nonneg (by fun_prop) (fun t _ => hasDerivAt_tail d t)
     (fun t ht => ?_) (by simpa using h2)
-  have := ballVolume_pos d
+  have := unitBallVolume_pos d
   have ht' : 0 ≤ t := le_of_lt ht
   positivity
 
 /-- **Split form of the radius distribution function.** For `s ≥ 0`,
 `F_d(s) = 1 - e^{-γ_d s^{d+1} / (d+1)} + γ_d s^d ∫_s^∞ e^{-γ_d t^{d+1} / (d+1)} dt`. -/
 theorem radiusCDF_eq (d : ℕ) {s : ℝ} (hs : 0 ≤ s) :
-    radiusCDF d s = 1 - Real.exp (-(ballVolume d * s ^ (d + 1) / (d + 1))) +
-      ballVolume d * s ^ d * ∫ t in Ioi s, Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) := by
-  have hγ := ballVolume_pos d
+    radiusCDF d s = 1 - Real.exp (-(unitBallVolume d * s ^ (d + 1) / (d + 1))) +
+      unitBallVolume d * s ^ d *
+        ∫ t in Ioi s, Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))) := by
+  have hγ := unitBallVolume_pos d
   have hcont : Continuous fun t : ℝ =>
-      ballVolume d * min t s ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) := by
+      unitBallVolume d * min t s ^ d * Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))) := by
     fun_prop
   have hint1 : IntegrableOn (fun t : ℝ =>
-      ballVolume d * min t s ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))))
+      unitBallVolume d * min t s ^ d * Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))))
       (Ioc 0 s) := (hcont.integrableOn_Icc).mono_set Ioc_subset_Icc_self
   have hint2 : IntegrableOn (fun t : ℝ =>
-      ballVolume d * min t s ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))))
+      unitBallVolume d * min t s ^ d * Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))))
       (Ioi s) := by
     refine Integrable.mono' ((integrableOn_density d).mono_set (Ioi_subset_Ioi hs))
       hcont.aestronglyMeasurable ?_
@@ -746,29 +748,30 @@ theorem radiusCDF_eq (d : ℕ) {s : ℝ} (hs : 0 ≤ s) :
   have hdisj : Disjoint (Ioc 0 s) (Ioi s) :=
     disjoint_left.2 fun t h1 h2 => (not_lt.2 h1.2) h2
   rw [radiusCDF, ← Ioc_union_Ioi_eq_Ioi hs, setIntegral_union hdisj measurableSet_Ioi hint1 hint2]
-  have h1 : ∫ t in Ioc 0 s, ballVolume d * min t s ^ d *
-      Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) =
-        1 - Real.exp (-(ballVolume d * s ^ (d + 1) / (d + 1))) := by
+  have h1 : ∫ t in Ioc 0 s, unitBallVolume d * min t s ^ d *
+      Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))) =
+        1 - Real.exp (-(unitBallVolume d * s ^ (d + 1) / (d + 1))) := by
     rw [setIntegral_congr_fun measurableSet_Ioc (fun t (ht : t ∈ Ioc 0 s) =>
-      (show ballVolume d * min t s ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) =
-        ballVolume d * t ^ d * Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) by
+      (show unitBallVolume d * min t s ^ d *
+          Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))) =
+        unitBallVolume d * t ^ d * Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))) by
           rw [min_eq_left ht.2])),
       ← intervalIntegral.integral_of_le hs,
       intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hasDerivAt_tail d t)
         (by apply Continuous.intervalIntegrable; fun_prop)]
     simp [zero_pow (Nat.succ_ne_zero d)]
     ring
-  have h2 : ∫ t in Ioi s, ballVolume d * min t s ^ d *
-      Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) =
-        ballVolume d * s ^ d *
-          ∫ t in Ioi s, Real.exp (-(ballVolume d * t ^ (d + 1) / (d + 1))) := by
+  have h2 : ∫ t in Ioi s, unitBallVolume d * min t s ^ d *
+      Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))) =
+        unitBallVolume d * s ^ d *
+          ∫ t in Ioi s, Real.exp (-(unitBallVolume d * t ^ (d + 1) / (d + 1))) := by
     rw [← integral_const_mul]
     exact setIntegral_congr_fun measurableSet_Ioi fun t ht => by
       simp only [min_eq_right (le_of_lt (mem_Ioi.1 ht))]
   rw [h1, h2]
 
 example : radiusCDF 2 1 ≥ 1 - Real.exp (-(Real.pi / 3)) := by
-  rw [radiusCDF_eq 2 zero_le_one, ballVolume_two]
+  rw [radiusCDF_eq 2 zero_le_one, unitBallVolume_two]
   have : 0 ≤ ∫ t in Ioi (1 : ℝ), Real.exp (-(Real.pi * t ^ (2 + 1) / (2 + 1))) :=
     setIntegral_nonneg measurableSet_Ioi fun t _ => (Real.exp_pos _).le
   have hπ := Real.pi_pos
