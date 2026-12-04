@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Tests for scripts/check_docstring_math.py, on small repositories of Lean files whose commits add or change
+docstrings. Run with a Python that has Autoform installed and the site's Markdown, as scripts/test_graph_batch.py."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+if __package__:
+    from . import check_docstring_math as check
+    from . import generate_wiki as wiki
+else:
+    import check_docstring_math as check
+    import generate_wiki as wiki
+
+ROOT = Path(__file__).resolve().parent.parent
+# No global or system configuration (an excludes file, a signing key) reaches the fixtures.
+GIT_ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
+           "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+MODULE = "MathlibExt/Algebra/DocstringMath.lean"
+
+
+def lean(*docstrings: str, module_doc: str = "") -> str:
+    """A module of the theorems `DocstringMath.rule_1`, `DocstringMath.rule_2`, ..., one for each docstring."""
+    parts = ["/-\nCopyright (c) Meta Platforms, Inc. and affiliates.\n-/\n"]
+    if module_doc:
+        parts.append(f"/-!\n{module_doc}\n-/\n")
+    parts.append("namespace DocstringMath\n")
+    for number, docstring in enumerate(docstrings, 1):
+        parts.append(f"/-- {docstring} -/\ntheorem rule_{number} : True := trivial\n")
+    parts.append("end DocstringMath\n")
+    return "\n".join(parts)
+
+
+class Repository(unittest.TestCase):
+    """A Git repository whose commits hold Lean files, checked as the working tree's tools check them."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory(prefix="docstring-math-")
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        environment = patch.dict(os.environ, GIT_ENV)
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.git("init", "-q", "-b", "main")
+        self.base = self.commit({"README.md": "x\n"})
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def commit(self, files: dict[str, str | None]) -> str:
+        for path, text in files.items():
+            if text is None:
+                (self.root / path).unlink()
+                continue
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text, encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-q", "--allow-empty", "-m", "change")
+        return self.git("rev-parse", "HEAD")
+
+    def check(self, base: str, head: str) -> tuple[int, str]:
+        """The check's exit status and output for *head* against *base*, run at the fixture's root."""
+        output = io.StringIO()
+        with patch.object(wiki, "ROOT", self.root), contextlib.redirect_stdout(output):
+            status = check.main(["--base", base, "--head", head])
+        return status, output.getvalue()
+
+
+class Docstrings(Repository):
+    def test_a_list_item_whose_continuation_starts_with_an_operator_is_flagged(self) -> None:
+        # The pattern that stopped a batch: Markdown reads the continuation as a nested list item, which splits the
+        # math span in two.
+        for operator in ("+", "-"):
+            with self.subTest(operator=operator):
+                head = self.commit({MODULE: lean(f"**First rule.** For all $a$ and $b$:\n\n"
+                                                 f"* $\\alpha = a\n  {operator} \\beta$;\n* $y = 1$.")})
+                status, output = self.check(self.base, head)
+                self.assertEqual(status, 1, output)
+                self.assertIn(f"{MODULE}:", output)
+                self.assertIn("DocstringMath.rule_1: a math delimiter that does not pair", output)
+                self.assertIn("“$\\alpha = a”", output)
+                self.assertIn("“\\beta$;”", output)
+                self.assertIn("1 docstring added or changed in 1 Lean file", output)
+                self.assertIn("1 with a math delimiter that does not pair", output)
+
+    def test_the_same_continuation_ending_the_line_before_with_the_operator_passes(self) -> None:
+        head = self.commit({MODULE: lean("**First rule.** For all $a$ and $b$:\n\n"
+                                         "* $\\alpha = a +\n  \\beta$;\n* $y = 1$.")})
+        status, output = self.check(self.base, head)
+        self.assertEqual(status, 0, output)
+        self.assertNotIn("does not pair, which", output)
+
+    def test_a_paragraph_line_that_starts_with_plus_passes(self) -> None:
+        # Python-Markdown lets no list interrupt a paragraph.
+        head = self.commit({MODULE: lean("**First rule.** For all $a$ and $b$ we have $\\alpha = a\n+ \\beta$, "
+                                         "and so on.")})
+        status, output = self.check(self.base, head)
+        self.assertEqual(status, 0, output)
+        self.assertNotIn("DocstringMath.rule_1:", output)
+        self.assertIn("1 docstring added or changed in 1 Lean file", output)
+
+    def test_display_math_across_lines_passes(self) -> None:
+        for display in ("$$\n\\alpha = a\n+ \\beta\n$$", "$$\\alpha = a\n+ \\beta$$"):
+            with self.subTest(display=display):
+                head = self.commit({MODULE: lean(f"**First rule.** For all $a$ and $b$,\n\n{display}\n\nholds.")})
+                status, output = self.check(self.base, head)
+                self.assertEqual(status, 0, output)
+                self.assertNotIn("DocstringMath.rule_1:", output)
+                self.assertIn("1 docstring added or changed in 1 Lean file", output)
+
+    def test_an_unchanged_docstring_is_ignored(self) -> None:
+        broken = "**First rule.** For all $a$:\n\n* $\\alpha = a\n  + \\beta$;\n* $y = 1$."
+        old = self.commit({MODULE: lean(broken)})
+        # Its proof changes, a new declaration comes, and its docstring stays as it was.
+        head = self.commit({MODULE: lean(broken, "**Second rule.** For all $a$, $a = a$.")
+                            .replace("theorem rule_1 : True := trivial", "theorem rule_1 : True := by trivial")})
+        status, output = self.check(old, head)
+        self.assertEqual(status, 0, output)
+        self.assertNotIn("DocstringMath.rule_1", output)
+        self.assertIn("1 docstring added or changed in 1 Lean file", output)
+        # Changed, it counts again.
+        changed = self.commit({MODULE: lean(broken.replace("$y = 1$", "$y = 2$"),
+                                            "**Second rule.** For all $a$, $a = a$.")})
+        status, output = self.check(head, changed)
+        self.assertEqual(status, 1, output)
+        self.assertIn("DocstringMath.rule_1: a math delimiter that does not pair", output)
+
+    def test_the_sources_on_the_page_are_checked_too(self) -> None:
+        # The page lists the docstring's sources, each on a line of its own.
+        head = self.commit({MODULE: lean("**First rule.** For all $a$, $a = a$.\n\n"
+                                         "Source: A. Author, Rules, Eq. $\\alpha_1.")})
+        status, output = self.check(self.base, head)
+        self.assertEqual(status, 1, output)
+        self.assertIn("DocstringMath.rule_1: a math delimiter that does not pair, which fails the site's build: "
+                      "“A. Author, Rules, Eq. $\\alpha_1.”", output)
+
+    def test_a_deprecated_declaration_counts_only_once_undeprecated(self) -> None:
+        # The sync gives a deprecated declaration no page, and one the changes undeprecate a page.
+        broken = "**First rule.** For all $a$:\n\n* $\\alpha = a\n  + \\beta$;\n* $y = 1$."
+        deprecated = self.commit({MODULE: lean(broken).replace(
+            "theorem rule_1", '@[deprecated (since := "2026-12-01")]\ntheorem rule_1')})
+        status, output = self.check(self.base, deprecated)
+        self.assertEqual(status, 0, output)
+        self.assertIn("0 docstrings added or changed in 1 Lean file", output)
+        undeprecated = self.commit({MODULE: lean(broken)})
+        status, output = self.check(deprecated, undeprecated)
+        self.assertEqual(status, 1, output)
+        self.assertIn("DocstringMath.rule_1: a math delimiter that does not pair", output)
+
+    def test_a_span_on_a_space_is_only_a_warning(self) -> None:
+        head = self.commit({MODULE: lean("**First rule.** Here $G = $ the group, and $x$ more.")})
+        status, output = self.check(self.base, head)
+        self.assertEqual(status, 0, output)
+        self.assertIn("DocstringMath.rule_1: warning: a math span that opens or closes on a space", output)
+        self.assertIn("0 with a math delimiter that does not pair, 1 with a math span on a space", output)
+
+    def test_a_module_docstring_is_out_of_scope(self) -> None:
+        # The sync puts only its heading on a page, and only one with no math.
+        head = self.commit({MODULE: lean("**First rule.** For all $a$, $a = a$.",
+                                         module_doc="# Rules\n\n* $\\alpha = a\n  + \\beta$;\n* $y = 1$.")})
+        status, output = self.check(self.base, head)
+        self.assertEqual(status, 0, output)
+        self.assertIn("1 docstring added or changed in 1 Lean file", output)
+
+    def test_the_base_counts_from_where_the_branch_leaves_it(self) -> None:
+        # What the base gains after the branch leaves it is not the branch's.
+        branch = self.commit({MODULE: lean("**First rule.** For all $a$, $a = a$.")})
+        self.git("checkout", "-q", "-b", "later", self.base)
+        later = self.commit({"MathlibExt/Algebra/Later.lean":
+                             lean("**Later.** Broken:\n\n* $\\alpha = a\n  + \\beta$;")})
+        status, output = self.check(later, branch)
+        self.assertEqual(status, 0, output)
+        self.assertIn(f"1 docstring added or changed in 1 Lean file since {self.base[:12]}", output)
+
+    def test_no_lean_change(self) -> None:
+        head = self.commit({"README.md": "y\n"})
+        self.assertEqual(self.check(self.base, head), (0, f"0 docstrings added or changed in 0 Lean files since "
+                                                           f"{self.base[:12]}: 0 with a math delimiter that does not "
+                                                           "pair, 0 with a math span on a space.\n"))
+
+    def test_an_unknown_revision_is_an_error(self) -> None:
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(self.check(self.base, "no-such-revision")[0], 2)
+        self.assertIn("error:", errors.getvalue())
+
+
+# #18066 added these modules; #18382 fixed two of their docstrings, whose list items had continuation lines starting
+# with `+` or `-`.
+BEFORE_18066 = "d140ec8393e6e8b97bb43b79532c649d962d592b"
+MAIN_BEFORE_18382 = "34bdc18ea068a3b9b1f786856bfa388a93044eaa"
+MERGE_18382 = "e94f33715588c1b0524f1ed4b332a80a33c81d6e"
+FILES_18066 = ["Domains/Biology/CancerGenomics/MultiphaseCahnHilliardDarcy.lean",
+               "Domains/Biology/CancerGenomics/TwoPhaseSharpInterface.lean",
+               "WantedExt/Biology/CancerGenomics/MultiphaseCahnHilliardDarcyWanted.lean"]
+
+
+def real(revision: str, path: str) -> str | None:
+    """*path* at *revision* of this repository, or None when the clone lacks it, as a shallow one does."""
+    result = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{path}"], capture_output=True,
+                            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
+    return result.stdout.decode("utf-8") if result.returncode == 0 else None
+
+
+class RealControls(Repository):
+    """#18066's modules as main had them before #18382 and at its merge, committed on a base without them."""
+
+    def setUp(self) -> None:
+        sides = {revision: {path: real(revision, path) for path in FILES_18066}
+                 for revision in (MAIN_BEFORE_18382, MERGE_18382)}
+        if any(text is None for files in sides.values() for text in files.values()):
+            self.skipTest("this clone lacks the commits of #18066 and #18382")
+        super().setUp()
+        self.broken = self.commit(sides[MAIN_BEFORE_18382])
+        self.fixed = self.commit(sides[MERGE_18382])
+
+    def test_before_18382_both_docstrings_are_flagged(self) -> None:
+        status, output = self.check(self.base, self.broken)
+        self.assertEqual(status, 1, output)
+        flagged = {line.split(": ")[1].rsplit(".", 1)[-1] for line in output.splitlines()
+                   if "does not pair, which" in line}
+        self.assertEqual(flagged, {"IsSharpInterfaceJump", "IsSmoothSolution"})
+        self.assertIn("Domains/Biology/CancerGenomics/TwoPhaseSharpInterface.lean:372: ", output)
+        self.assertIn("Domains/Biology/CancerGenomics/MultiphaseCahnHilliardDarcy.lean:311: ", output)
+
+    def test_at_18382_nothing_is_reported_for_them(self) -> None:
+        for base in (self.base, self.broken):
+            with self.subTest(base=base):
+                status, output = self.check(base, self.fixed)
+                self.assertEqual(status, 0, output)
+                self.assertNotIn("IsSharpInterfaceJump", output)
+                self.assertNotIn("IsSmoothSolution", output)
+        # #18382's own change: the two docstrings, and a module docstring that no page shows.
+        self.assertIn("2 docstrings added or changed in 2 Lean files", self.check(self.broken, self.fixed)[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

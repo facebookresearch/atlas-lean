@@ -771,7 +771,9 @@ docstring on `main` first, in a Lean pull request, with no space just inside the
 batch after it. `make` also warns of a math span there that opens or closes on a
 space, such as `$G = $`, which the site shows as typed though its check lets it
 pass; the fix is the same. If the check after the commit fails,
-`git reset --hard HEAD^` takes the commit away.
+`git reset --hard HEAD^` takes the commit away. Before a Lean pull request
+merges, `scripts/check_docstring_math.py` runs the same math check on the pages
+of the docstrings it adds or changes.
 
 A `Place:` line, one per module in a pull request's description, reads
 `Place: <module> -> <field>` or `Place: <module> -> <field> | <topic>`: the
