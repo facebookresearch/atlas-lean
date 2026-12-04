@@ -12,6 +12,7 @@ public import MathlibExt.GameTheory.SocialChoice.VotingRules
 public import MathlibExt.GameTheory.SocialChoice.ElectionControlPredicates
 public import MathlibExt.GameTheory.Matching.StableMechanism
 public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.FinCases
 
@@ -45,8 +46,13 @@ into a count over rank vectors, which the kernel evaluates. The six labeled rank
   two-voter split with zero margin and no majority either way.
 * Week 3: plurality, Borda and Copeland all tie the three alternatives on the cycle
   (`cycle_winners`), and each alternative tops one Kemeny optimum (`cycle_kemeny_tops`). A
-  fixed tie-break (`tieBreak`) selects `A`, or `C` under the reversed priority, and is not
-  neutral (`cycle_rotation_invariant`).
+  fixed tie-break (`tieBreak`) selects `A`, or `C` under the reversed priority
+  (`cycle_tieBreak`). The cycle's symmetry rotates the alternatives and the voters together
+  (`cycle_rotation_invariant`, `relabel_rot_condorcetProfile`), so a rule that is both
+  anonymous and neutral (`Anonymous3`, `Neutral3`) returns no alternative or all three there
+  (`anonymous_neutral_cycle`). The winner sets pass; a tie-break after Copeland returns one
+  alternative for every injective priority, so it is not both
+  (`tieBreak_copeland_not_anonymous_neutral`).
 * Week 14: every strict ranking of `Fin 3` is one of six labeled orders (`exists_label`,
   `order_injective`, `card_ranking3`). Their Kemeny scores are `4, 5, 5, 4, 4, 5`
   (`cycle_kemenyScore_eq_table`) and their direct pairwise agreements with the profile,
@@ -55,7 +61,12 @@ into a count over rank vectors, which the kernel evaluates. The six labeled rank
   The optima are exactly `ABC`, `BCA`, `CAB` (`cycle_isKemenyRanking_iff`). The
   lexicographically least optimum is `ABC` (top `A`); reversing the priority of the
   alternatives selects `CAB` (top `C`), while the scores and margins stay the same
-  (`kemenySelect_eq`, `kemenySelect_spec`, `tieBreak_changes_selection_only`).
+  (`kemenySelect_eq`, `kemenySelect_spec`, `tieBreak_changes_selection_only`). For every
+  injective priority `π : Fin 3 → ℕ`, with no bound on its values, `lexKey` is Mathlib's
+  lexicographic order on the priority-mapped words (`lexKey_le_iff`), the selection is the
+  single optimum whose top has the least priority (`mem_kemenySelect_iff_top`,
+  `kemenySelect_singleton`), and that top is the week 3 tie-break of the Copeland winners
+  (`kemenySelect_top_eq_tieBreak`).
 
 This one profile proves only that pairwise majority can be intransitive, so it is not a
 strict ranking here (`cycle_majority_not_ranking`). Arrow's theorem is a different, universal
@@ -85,12 +96,18 @@ local notation "Ranking3" => MathlibExt.Order.StrictTotalOrder (Fin 3)
 
 /-! ## Rank-vector bridges -/
 
-/-- Filtering the whole of a finite type by pointwise equivalent predicates gives the same
-finset, whatever the decidability instances. -/
+/-- `Finset.filter_congr` on `Finset.univ`, with the source instance taken by unification.
+
+The library scores filter by predicates such as `fun i => (P i).lt a b` under
+`open Classical`, so their `DecidablePred` instance is classical and cannot be synthesized
+here; `Finset.filter_congr` itself fails with "failed to synthesize DecidablePred" when used
+directly (it synthesizes both instances). Taking the source instance as an implicit argument
+lets `rw` read it off the goal, while the target instance (`Nat` comparisons) is the
+computable one that `decide` evaluates. -/
 theorem filter_univ_congr_rank {α : Type*} [Fintype α] {p q : α → Prop} {_ : DecidablePred p}
     [DecidablePred q] (h : ∀ x, p x ↔ q x) :
     Finset.univ.filter p = Finset.univ.filter q :=
-  Finset.ext fun x => by simp only [Finset.mem_filter, Finset.mem_univ, true_and, h x]
+  Finset.filter_congr fun x _ => h x
 
 /-- The profile whose voter `i` ranks the alternatives by the rank vector `ρ i`
 (rank `0` is the top). -/
@@ -439,14 +456,105 @@ theorem cycle_tieBreak :
   rw [cycle_winners.1]
   decide
 
-/-- A tie-break is not neutral: rotating the alternatives `a ↦ a + 1` (and the voters) maps the
-cycle to itself, so every rotation-respecting rule must treat `A`, `B`, `C` alike, yet the
-standard tie-break picks `A`, which the rotation moves. -/
+/-- Both priorities are injective. -/
+theorem stdPrio_injective : Function.Injective stdPrio := by
+  have h : ∀ a b : Fin 3, stdPrio a = stdPrio b → a = b := by decide
+  exact fun a b => h a b
+
+theorem revPrio_injective : Function.Injective revPrio := by
+  have h : ∀ a b : Fin 3, revPrio a = revPrio b → a = b := by decide
+  exact fun a b => h a b
+
+/-- On three alternatives, an injective priority breaks the full tie to one alternative:
+the result is neither empty nor everything. -/
+theorem tieBreak_univ_ne {π : Fin 3 → ℕ} (hπ : Function.Injective π) :
+    tieBreak π Finset.univ ≠ ∅ ∧ tieBreak π Finset.univ ≠ Finset.univ := by
+  constructor
+  · intro h
+    obtain ⟨a, -, ha⟩ := Finset.exists_min_image Finset.univ π Finset.univ_nonempty
+    have hmem : a ∈ tieBreak π Finset.univ := by
+      simp only [tieBreak, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact fun b _ => ha b (Finset.mem_univ b)
+    rw [h] at hmem
+    exact Finset.notMem_empty a hmem
+  · intro h
+    have h0 : (0 : Fin 3) ∈ tieBreak π Finset.univ := by rw [h]; exact Finset.mem_univ 0
+    have h1 : (1 : Fin 3) ∈ tieBreak π Finset.univ := by rw [h]; exact Finset.mem_univ 1
+    simp only [tieBreak, Finset.mem_filter, Finset.mem_univ, true_and] at h0 h1
+    exact absurd (hπ (le_antisymm (h0 1 trivial) (h1 0 trivial)))
+      (by decide)
+
+/-- Rotation of the cycle: relabeling the alternatives by `a ↦ a + 1` while moving every ballot
+to the next voter leaves the profile unchanged. The symmetry moves voters too, so only a rule
+that is both anonymous and neutral must respect it. -/
 theorem cycle_rotation_invariant :
-    (∀ i a b : Fin 3, (condorcetProfile (i + 1)).lt (a + 1) (b + 1) ↔
-      (condorcetProfile i).lt a b) ∧ (0 : Fin 3) + 1 ∉ ({0} : Finset (Fin 3)) := by
+    ∀ i a b : Fin 3, (condorcetProfile (i + 1)).lt (a + 1) (b + 1) ↔
+      (condorcetProfile i).lt a b := by
   simp only [condorcetProfile_lt_crank]
   decide
+
+/-- The rotation `A ↦ B ↦ C ↦ A`, used on alternatives and on voters. -/
+def rot : Equiv.Perm (Fin 3) where
+  toFun a := a + 1
+  invFun a := a - 1
+  left_inv a := by fin_cases a <;> rfl
+  right_inv a := by fin_cases a <;> rfl
+
+/-- Relabel the alternatives of a ballot by `σ`: `σ a` is ranked above `σ b` exactly when `a`
+was ranked above `b`. -/
+def relabel (σ : Equiv.Perm (Fin 3)) (r : Ranking3) : Ranking3 where
+  lt x y := r.lt (σ.symm x) (σ.symm y)
+  irrefl _ := r.irrefl _
+  trans h₁ h₂ := r.trans h₁ h₂
+  total h := r.total fun e => h (σ.symm.injective e)
+
+/-- A set-valued rule for three voters and three alternatives is anonymous: permuting the
+voters leaves its output unchanged. -/
+def Anonymous3 (F : Profile (Fin 3) (Fin 3) → Finset (Fin 3)) : Prop :=
+  ∀ (τ : Equiv.Perm (Fin 3)) (P : Profile (Fin 3) (Fin 3)), F (fun i => P (τ i)) = F P
+
+/-- A set-valued rule for three voters and three alternatives is neutral: relabeling the
+alternatives relabels its output. -/
+def Neutral3 (F : Profile (Fin 3) (Fin 3) → Finset (Fin 3)) : Prop :=
+  ∀ (σ : Equiv.Perm (Fin 3)) (P : Profile (Fin 3) (Fin 3)),
+    F (fun i => relabel σ (P i)) = (F P).map σ.toEmbedding
+
+/-- Relabeling the alternatives of the cycle by `rot` gives the cycle with its voters
+rotated by `rot`. -/
+theorem relabel_rot_condorcetProfile :
+    (fun i => relabel rot (condorcetProfile i)) = fun i => condorcetProfile (rot i) := by
+  funext i
+  refine ranking_eq_of_rank_iff (ρ := fun a => crank i (a - 1)) (σ := crank (i + 1))
+    (fun _ _ => Iff.rfl) (condorcetProfile_lt_crank (i + 1)) ?_
+  revert i
+  decide
+
+/-- **Anonymity and neutrality on the cycle.** On the original cycle, a rule that is both
+anonymous and neutral returns a set fixed by the rotation of the alternatives: no
+alternative or all three. Neither property alone forces this, because the symmetry moves
+the voters as well as the alternatives. -/
+theorem anonymous_neutral_cycle (F : Profile (Fin 3) (Fin 3) → Finset (Fin 3))
+    (hA : Anonymous3 F) (hN : Neutral3 F) :
+    F condorcetProfile = ∅ ∨ F condorcetProfile = Finset.univ := by
+  have hfix : (F condorcetProfile).map rot.toEmbedding = F condorcetProfile := by
+    rw [← hN rot condorcetProfile, relabel_rot_condorcetProfile, hA rot condorcetProfile]
+  have key : ∀ S : Finset (Fin 3), S.map rot.toEmbedding = S → S = ∅ ∨ S = Finset.univ := by
+    decide
+  exact key _ hfix
+
+/-- Set-valued winner rules pass this test on the cycle (`cycle_winners`: all three
+alternatives). A fixed tie-break after Copeland does not: for every injective priority it
+returns one alternative, so the composite single-winner rule is not both anonymous and
+neutral. -/
+theorem tieBreak_copeland_not_anonymous_neutral {π : Fin 3 → ℕ} (hπ : Function.Injective π) :
+    ¬ (Anonymous3 (fun P => tieBreak π (winners (copelandScore P))) ∧
+        Neutral3 (fun P => tieBreak π (winners (copelandScore P)))) := by
+  rintro ⟨hA, hN⟩
+  have h : tieBreak π (winners (copelandScore condorcetProfile)) = ∅ ∨
+      tieBreak π (winners (copelandScore condorcetProfile)) = Finset.univ :=
+    anonymous_neutral_cycle _ hA hN
+  rw [cycle_winners.2.2] at h
+  exact h.elim (tieBreak_univ_ne hπ).1 (tieBreak_univ_ne hπ).2
 
 /-! ## Week 14: Kemeny rankings of the cycle -/
 
@@ -581,22 +689,18 @@ theorem cycle_kemeny_tops (a : Fin 3) :
   obtain ⟨l, hl, rfl⟩ := key a
   exact ⟨l.order, (cycle_isKemenyRanking_order_iff l).mpr hl, l.top_lt⟩
 
-/-- Lexicographic key of a ranking's word under a priority on the alternatives. -/
-def lexKey (π : Fin 3 → ℕ) (l : Label) : ℕ :=
-  9 * π (l.word 0) + 3 * π (l.word 1) + π (l.word 2)
+/-- Lexicographic key of a ranking's word under a priority `π` on the alternatives: the
+priorities of its first, second and third alternatives, ordered by Mathlib's `Lex` order on
+products. Any `π : Fin 3 → ℕ` is accepted; no bound on its values is assumed. -/
+def lexKey (π : Fin 3 → ℕ) (l : Label) : Lex (ℕ × Lex (ℕ × ℕ)) :=
+  toLex (π (l.word 0), toLex (π (l.word 1), π (l.word 2)))
 
-/-- Lexicographic comparison of two words under a priority, written out. -/
-def LexLT (π : Fin 3 → ℕ) (w v : Fin 3 → Fin 3) : Prop :=
-  π (w 0) < π (v 0) ∨ (w 0 = v 0 ∧ (π (w 1) < π (v 1) ∨ (w 1 = v 1 ∧ π (w 2) < π (v 2))))
-
-instance (π : Fin 3 → ℕ) (w v : Fin 3 → Fin 3) : Decidable (LexLT π w v) := by
-  unfold LexLT; infer_instance
-
-/-- The numeric key is the lexicographic order, for both priorities. -/
-theorem lexKey_lt_iff :
-    (∀ l m, lexKey stdPrio l < lexKey stdPrio m ↔ LexLT stdPrio l.word m.word) ∧
-      ∀ l m, lexKey revPrio l < lexKey revPrio m ↔ LexLT revPrio l.word m.word := by
-  decide
+/-- The key order is the lexicographic order of the priority-mapped words. -/
+theorem lexKey_le_iff (π : Fin 3 → ℕ) (l m : Label) :
+    lexKey π l ≤ lexKey π m ↔ π (l.word 0) < π (m.word 0) ∨
+      (π (l.word 0) = π (m.word 0) ∧ (π (l.word 1) < π (m.word 1) ∨
+        (π (l.word 1) = π (m.word 1) ∧ π (l.word 2) ≤ π (m.word 2)))) := by
+  simp only [lexKey, Prod.Lex.toLex_le_toLex]
 
 /-- The standard order lists the labels as `ABC < ACB < BAC < BCA < CAB < CBA`. -/
 theorem lexKey_std_chain :
@@ -605,10 +709,11 @@ theorem lexKey_std_chain :
       lexKey stdPrio .CAB < lexKey stdPrio .CBA := by
   decide
 
-/-- Among the Kemeny-optimal labels, the one of least key. -/
+/-- Among the Kemeny-optimal labels, those of least key. -/
 def kemenySelect (π : Fin 3 → ℕ) : Finset Label :=
-  let opt := Finset.univ.filter fun l : Label => ∀ m, kemenyVec l ≤ kemenyVec m
-  opt.filter fun l => ∀ m ∈ opt, lexKey π l ≤ lexKey π m
+  (Finset.univ.filter fun l : Label => ∀ m, kemenyVec l ≤ kemenyVec m).filter fun l =>
+    ∀ m ∈ Finset.univ.filter (fun l : Label => ∀ m, kemenyVec l ≤ kemenyVec m),
+      lexKey π l ≤ lexKey π m
 
 /-- **Lexicographic tie-break.** The least optimal ranking is `ABC` with top `A`; the reversed
 priority selects `CAB` with top `C`. -/
@@ -627,6 +732,93 @@ theorem kemenySelect_spec :
         lexKey revPrio .CAB ≤ lexKey revPrio l := by
   simp only [cycle_isKemenyRanking_order_iff]
   decide
+
+/-- Regression: the injective priority `A = 0`, `B = 4`, `C = 1` overflows a base-3 code
+`9 x + 3 y + z`, under which `ABC` and `CAB` would both get `13` and tie. The lexicographic
+key separates them and the selection is `ABC` alone. -/
+example : (9 * 0 + 3 * 4 + 1 : ℕ) = 9 * 1 + 3 * 0 + 4 ∧
+    lexKey ![0, 4, 1] .ABC < lexKey ![0, 4, 1] .CAB ∧ kemenySelect ![0, 4, 1] = {.ABC} := by
+  decide
+
+/-- Regression with large priority values: `A = 10`, `B = 3`, `C = 7` select `BCA`. -/
+example : kemenySelect ![10, 3, 7] = {.BCA} := by
+  decide
+
+/-- Kemeny optimality of a labeled ranking, on rank vectors. -/
+theorem isKemenyRanking_order_iff_vec (l : Label) :
+    IsKemenyRanking condorcetProfile l.order ↔ ∀ m, kemenyVec l ≤ kemenyVec m := by
+  constructor
+  · intro h m
+    have := h m.order
+    rwa [cycle_kemenyScore_order, cycle_kemenyScore_order] at this
+  · intro h s
+    obtain ⟨m, rfl⟩ := exists_label s
+    rw [cycle_kemenyScore_order, cycle_kemenyScore_order]
+    exact h m
+
+/-- Membership in the selection, for every priority. -/
+theorem mem_kemenySelect_iff (π : Fin 3 → ℕ) (l : Label) :
+    l ∈ kemenySelect π ↔ IsKemenyRanking condorcetProfile l.order ∧
+      ∀ m : Label, IsKemenyRanking condorcetProfile m.order → lexKey π l ≤ lexKey π m := by
+  simp only [kemenySelect, Finset.mem_filter, Finset.mem_univ, true_and,
+    isKemenyRanking_order_iff_vec]
+
+/-- The three optima have distinct tops, one for each alternative. -/
+theorem optimum_top :
+    (∀ l m : Label, IsKemenyRanking condorcetProfile l.order →
+        IsKemenyRanking condorcetProfile m.order → l.top = m.top → l = m) ∧
+      ∀ a : Fin 3, ∃ l : Label, IsKemenyRanking condorcetProfile l.order ∧ l.top = a := by
+  simp only [cycle_isKemenyRanking_order_iff]
+  decide
+
+/-- For an injective priority, two optima compare by the priorities of their tops. -/
+theorem lexKey_le_iff_top {π : Fin 3 → ℕ} (hπ : Function.Injective π) {l m : Label}
+    (hl : IsKemenyRanking condorcetProfile l.order)
+    (hm : IsKemenyRanking condorcetProfile m.order) :
+    lexKey π l ≤ lexKey π m ↔ π l.top ≤ π m.top := by
+  by_cases hlm : l = m
+  · subst hlm
+    exact iff_of_true le_rfl le_rfl
+  · have hne : π l.top ≠ π m.top := fun h => hlm (optimum_top.1 l m hl hm (hπ h))
+    rw [lexKey_le_iff]
+    change π l.top < π m.top ∨ (π l.top = π m.top ∧ _) ↔ π l.top ≤ π m.top
+    exact ⟨fun h => h.elim le_of_lt fun h' => absurd h'.1 hne,
+      fun h => Or.inl (lt_of_le_of_ne h hne)⟩
+
+/-- **Lexicographic tie-break for every injective priority.** A label is selected exactly when
+it is a Kemeny ranking whose top has the least priority. -/
+theorem mem_kemenySelect_iff_top {π : Fin 3 → ℕ} (hπ : Function.Injective π) (l : Label) :
+    l ∈ kemenySelect π ↔ IsKemenyRanking condorcetProfile l.order ∧ ∀ a, π l.top ≤ π a := by
+  rw [mem_kemenySelect_iff]
+  refine and_congr_right fun hl => ⟨fun h a => ?_, fun h m hm => ?_⟩
+  · obtain ⟨m, hm, rfl⟩ := optimum_top.2 a
+    exact (lexKey_le_iff_top hπ hl hm).mp (h m hm)
+  · exact (lexKey_le_iff_top hπ hl hm).mpr (h m.top)
+
+/-- For every injective priority the selection is a single Kemeny ranking. -/
+theorem kemenySelect_singleton {π : Fin 3 → ℕ} (hπ : Function.Injective π) :
+    ∃ l, kemenySelect π = {l} := by
+  obtain ⟨a, -, ha⟩ := Finset.exists_min_image Finset.univ π Finset.univ_nonempty
+  obtain ⟨l, hl, rfl⟩ := optimum_top.2 a
+  refine ⟨l, Finset.eq_singleton_iff_unique_mem.mpr ⟨(mem_kemenySelect_iff_top hπ l).mpr
+    ⟨hl, fun b => ha b (Finset.mem_univ b)⟩, fun m hm => ?_⟩⟩
+  obtain ⟨hm, hmin⟩ := (mem_kemenySelect_iff_top hπ m).mp hm
+  exact optimum_top.1 m l hm hl (hπ (le_antisymm (hmin _) (ha _ (Finset.mem_univ _))))
+
+/-- For every injective priority, the top of the Kemeny selection is the week 3 tie-break of
+the Copeland winners. -/
+theorem kemenySelect_top_eq_tieBreak {π : Fin 3 → ℕ} (hπ : Function.Injective π) :
+    (kemenySelect π).image Label.top = tieBreak π (winners (copelandScore condorcetProfile)) := by
+  rw [cycle_winners.2.2]
+  ext a
+  simp only [Finset.mem_image, mem_kemenySelect_iff_top hπ, tieBreak, Finset.mem_filter,
+    Finset.mem_univ, true_and, forall_const]
+  constructor
+  · rintro ⟨l, ⟨-, h⟩, rfl⟩
+    exact h
+  · intro h
+    obtain ⟨l, hl, rfl⟩ := optimum_top.2 a
+    exact ⟨l, ⟨hl, h⟩, rfl⟩
 
 /-- The two priorities select different optima with the same score, top `A` against top `C`,
 the same tops the week 3 tie-break picks; the profile, and so every margin, is untouched. -/
