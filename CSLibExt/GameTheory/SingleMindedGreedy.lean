@@ -49,12 +49,13 @@ exactly when its request is disjoint from every request accepted before it.
   `greedyOrder (rankKey req bid)` and the winners are `greedyByList req (rankKey req bid)`, for
   signed bids and empty requests alike.
 * `scanOrder_eq_map_greedyOrder`, `winners_eq_map_greedyByList`: for an arbitrary list of
-  bidders, duplicates allowed, the same holds for the bids `order.get k`, mapped back by
-  `order.get`; the position in `order` is the tie priority.
+  bidders, duplicates allowed, run the generic scan on the positions `k` and map its result back
+  to bidders by `order.get`; position in `order` determines tie priority.
 * `winners_finRange_toFinset_eq_greedyPacking`: for nonnegative bids `rankKey` is
   `sqrtDensityKey`, so the winners are `greedyPacking req bid`. For signed bids `sqrtDensityKey`
   ranks a negative bid like its absolute value (`greedyByList_sqrtDensityKey_eq_winners_abs`),
-  while `rankKey` ranks it below every nonnegative bid, and the winners can differ.
+  while `rankKey` gives a negative bid on a nonempty request a negative key. Empty requests have
+  key zero under both rules. The two rankings can give different winners on signed bids.
 * `winners_pairwise_disjoint` and `blocker_outranks` are obtained from `foldl_acceptStep` and
   `greedyBy_charge`. The scan from a nonempty initial set of occupied goods
   (`scanFrom req used`, `scanFrom_append`, `mem_scanFrom_append_cons_iff`), the first blocking

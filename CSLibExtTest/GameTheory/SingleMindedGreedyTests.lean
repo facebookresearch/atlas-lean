@@ -167,6 +167,12 @@ example : GreedySetPacking.greedyByList signReq (rankKey signReq signBid) = [1] 
 private def emptyReq : Fin 2 → Finset (Fin 1) := ![∅, {0}]
 private def emptyBid : Fin 2 → ℚ := ![5, 1]
 
+/-- A negative bid on an empty request has key zero, not a strictly negative key. It ties a
+zero bid on a nonempty request, so the original priority order survives. -/
+example : rankKey emptyReq (![-3, 0] : Fin 2 → ℚ) 0 = 0 ∧
+    rankKey emptyReq (![-3, 0] : Fin 2 → ℚ) 1 = 0 ∧
+    scanOrder emptyReq (![-3, 0] : Fin 2 → ℚ) [0, 1] = [0, 1] := by decide +kernel
+
 open Cslib.Algorithms.Lean.Approximation in
 example : GreedySetPacking.greedyByList emptyReq (rankKey emptyReq emptyBid) = [1, 0] := by
   rw [← winners_finRange]
