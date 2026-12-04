@@ -23,3 +23,6 @@ synthetic foundation for calculus that does not use nilpotent elements; it is du
   Cambridge University Press, 2006, §I.2, Exercise 2.1, the axiom (2.4) ("Fermat's Axiom"), the definition of $f'$ and
   the remarks after it; §I.13, Exercises 13.1–13.3, for its relation to the Kock–Lawvere and
   integration axioms. [Author's copy](https://tildeweb.au.dk/au76680/sdg99.pdf).
+- I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer, 1991,
+  [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §VII.2.3 ("The Fermat Axiom"), (1) and the
+  definition $f'(x)=g(x,x)$ that follows it.
