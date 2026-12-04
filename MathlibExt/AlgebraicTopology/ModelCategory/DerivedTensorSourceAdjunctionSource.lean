@@ -74,7 +74,7 @@ def ordinaryHomEquiv {L R : C ⥤ C} (adj : L ⊣ R) [adj.IsQuillenAdjunction]
   let : IsIso ((leftComparison adj q).app A) := leftComparison_isIso adj q A
   let : IsIso ((rightComparison adj r).app B) := rightComparison_isIso adj r B
   exact (Iso.homCongr (asIso ((leftComparison adj q).app A)).symm (Iso.refl _)).trans
-    ((homEquiv adj q r ((π).obj A) ((π).obj B)).trans
+    (((chosenAdjunction adj q r).homEquiv ((π).obj A) ((π).obj B)).trans
       (Iso.homCongr (Iso.refl _) (asIso ((rightComparison adj r).app B)).symm))
 
 /-- The ordinary Hom equivalence agrees with the original adjunct on every original map. -/
@@ -85,7 +85,7 @@ theorem ordinaryHomEquiv_map {L R : C ⥤ C} (adj : L ⊣ R)
     ordinaryHomEquiv adj q r A B ((π).map f) = (π).map (adj.homEquiv A B f) := by
   let : IsIso ((leftComparison adj q).app A) := leftComparison_isIso adj q A
   let : IsIso ((rightComparison adj r).app B) := rightComparison_isIso adj r B
-  change 𝟙 _ ≫ homEquiv adj q r ((π).obj A) ((π).obj B)
+  change 𝟙 _ ≫ (chosenAdjunction adj q r).homEquiv ((π).obj A) ((π).obj B)
       ((leftComparison adj q).app A ≫ (π).map f ≫ 𝟙 _) ≫
         inv ((rightComparison adj r).app B) = _
   rw [Category.comp_id, Category.id_comp]
