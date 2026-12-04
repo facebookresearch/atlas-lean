@@ -66,9 +66,11 @@ class IsDiscreteDivisible (M : TopRep.{w} ℤ G) [DiscreteTopology M] (𝓜 : Se
 variable (M : TopRep.{w} ℤ G) (m : ℕ)
 
 omit [TopologicalSpace G] in
-/-- An element `y` of `M` lies in the `m`-torsion submodule `Submodule.torsionBy ℤ M m` if and only
-if `m • y = 0`. Membership is stated for the module structure `M.ρ` is linear for, which this file
-fixes, so that code outside this module can use it without overriding instances. -/
+/-- An element `y` of `M` lies in the carrier of `M.torsionBy m`, the `m`-torsion submodule taken
+for the module structure `M.ρ` is linear for (which this file fixes), if and only if `m • y = 0`.
+Use it to build or destruct elements of `M.torsionBy m` without overriding instances; a submodule
+written as `Submodule.torsionBy ℤ M m` outside this file elaborates with `AddCommGroup.toIntModule`
+instead, and is a different submodule. -/
 theorem mem_torsionBy_iff_nsmul_eq_zero {y : M} :
     y ∈ Submodule.torsionBy ℤ M (m : ℤ) ↔ m • y = 0 := by
   rw [Submodule.mem_torsionBy_iff, Nat.cast_smul_eq_nsmul ℤ]
