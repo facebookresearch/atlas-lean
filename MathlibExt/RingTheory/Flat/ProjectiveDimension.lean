@@ -53,7 +53,8 @@ theorem hasProjectiveDimensionLE_tensorProduct_of_flat {R : Type u} {S : Type v}
   haveI : PreservesFiniteLimits F := F.preservesFiniteLimits_of_preservesHomology
   haveI : PreservesFiniteColimits F := F.preservesFiniteColimits_of_preservesHomology
   haveI : F.PreservesProjectiveObjects := by
-    refine ⟨fun P _ ↦ ?_⟩
+    refine ⟨?_⟩
+    intro P _
     change Projective (ModuleCat.of S (S ⊗[R] P))
     infer_instance
   exact ModuleCat.hasProjectiveDimensionLE_map F M n h
