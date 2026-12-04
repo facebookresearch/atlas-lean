@@ -2,6 +2,7 @@
 
 Electric and magnetic fields, electromagnetic boundary conditions, material response, radiation, and the relation between field descriptions and lumped circuits.
 
+- [Classical field theory: from action to boundary flux](classical-field-theory/README.md)
 - [Dielectrics](dielectrics/README.md)
 - [Electrodynamics](electrodynamics/README.md)
 - [Electromagnetic fields and waves](electromagnetic-fields-and-waves/README.md)
