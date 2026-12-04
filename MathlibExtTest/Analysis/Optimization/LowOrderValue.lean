@@ -18,8 +18,8 @@ Concrete families of real functions on `ℝ` with distinct values: the lower and
 and their active indices (with a tie), critical points of both forms with and without an active
 function of zero derivative, Clarke generalized directional derivatives of a linear function,
 its generalized gradient, the Clarke stationary point `0` of `y ↦ -|y|` (where the one-sided
-derivative from `0` itself is negative), and two-step ascents together with two sequences that
-fail exactly one of the two steps.
+derivative from `0` itself is negative), and two-step ascents together with three sequences that
+fail exactly one of the two steps, one of them while the upper envelope still increases.
 -/
 
 @[expose] public section
@@ -279,6 +279,13 @@ example : IsTwoStepAscent Q (fun k => if k = 0 then 1 / 2 else (k : ℝ) + 1)
 example : ¬IsTwoStepAscent P (fun _ => 1) fun _ => 0 := by
   intro h
   exact lt_irrefl _ (h 0).2
+
+-- From `x = 1`, where `x` is active, to `x = -2` the upper envelope rises from `1` to `3` but the
+-- chosen `x` falls to `-2`: step (B) fails, although every later step improves the active `1 - x`.
+example : ¬IsTwoStepAscent P (fun k => 1 - 3 * (k : ℝ)) fun k => if k = 0 then 0 else 1 := by
+  intro h
+  have h0 := (h 0).2
+  norm_num [P] at h0
 
 -- From `x = 10` the function `1 - x` increases along `x k = 10 - k` but is not active: step (A)
 -- fails.

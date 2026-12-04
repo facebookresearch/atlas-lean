@@ -18,8 +18,9 @@ are `20`, `10`, `4` and `2`. The tests compute pair scores, gap counts (runs of 
 both kinds, separated runs, and a reset by a two-gap column), STRUCTAL scores of one alignment
 under two displacements, the numbers of bijective monotone correspondences of small proteins,
 the all-gap and diagonal alignments, the scores of a parametrized family, non-bijective scores,
-nearest-atom correspondences under two displacements, sums of squared distances, and a
-Procrustes superposition together with a displacement that is not one.
+nearest-atom correspondences under two displacements, sums of squared distances (including an
+alignment column with different indices), and a Procrustes superposition together with two
+displacements that are not one, one of which no translation improves on.
 -/
 
 @[expose] public section
@@ -34,6 +35,9 @@ noncomputable def e : Position := EuclideanSpace.single 0 1
 
 /-- The point `s e` of the first coordinate axis. -/
 noncomputable def pt (s : ℝ) : Position := s • e
+
+-- Atom positions are points of three-dimensional space.
+example : Module.finrank ℝ Position = 3 := by simp
 
 theorem dist_pt (s t : ℝ) : dist (pt s) (pt t) = |s - t| := by
   rw [pt, pt, dist_eq_norm, ← sub_smul, norm_smul, Real.norm_eq_abs]
@@ -70,6 +74,8 @@ example : gapCount ([(some 0, some 0), (some 1, some 1)] : Alignment ℕ) = 0 :=
 -- A column of two gaps ends a run.
 example : gapCount ([(some 0, none), (none, none), (some 1, none)] : Alignment ℕ) = 2 := by
   decide
+-- A gap in the first sequence, then one in the second: two gaps.
+example : gapCount ([(none, some 0), (some 0, none)] : Alignment ℕ) = 2 := by decide
 
 /-! ### STRUCTAL scores -/
 
@@ -272,6 +278,11 @@ example : sumSqDist a₃ b₃ id [(some 1, some 1), (some 0, none), (some 0, som
   simp only [sumSqDist, a₃, b₃, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     List.getElem?_cons_zero, List.getElem?_cons_succ, List.getElem?_nil, id, dist_pt]
   norm_num
+-- A column pairs atom `i` of the first protein with atom `j` of the second: `24 - 0 = 24`.
+example : sumSqDist a₃ b₃ id [(some 1, some 0)] = 576 := by
+  simp only [sumSqDist, a₃, b₃, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    List.getElem?_cons_zero, List.getElem?_cons_succ, id, dist_pt]
+  norm_num
 
 -- The translation by `10` minimizes the sum of squared distances: for every isometry `g`,
 -- `24 ≤ dist 0 (g 0) + 4 + dist (g 4) 24`, so the two distances sum to at least `20`.
@@ -295,6 +306,30 @@ example : ¬IsProcrustesSuperposition a₃ b₃ A₃ (AffineIsometryEquiv.refl �
   intro h
   have := h (shift 10)
   rw [sumSqDist_shift, AffineIsometryEquiv.coe_refl, sumSqDist_id] at this
+  norm_num at this
+
+/-- Two atoms at `1` and `-1`. -/
+noncomputable def a₄ : List Position := [pt 1, pt (-1)]
+
+/-- Two atoms at `-1` and `1`. -/
+noncomputable def b₄ : List Position := [pt (-1), pt 1]
+
+/-- The point reflection `p ↦ -p` of `ℝ³`, an affine isometry. -/
+noncomputable def reflect : Position ≃ᵃⁱ[ℝ] Position :=
+  (LinearIsometryEquiv.neg ℝ).toAffineIsometryEquiv
+
+theorem reflect_pt (s : ℝ) : reflect (pt s) = pt (-s) := by
+  simp [reflect, pt, neg_smul]
+
+-- The identity leaves squared distances `4 + 4 = 8`, and `p ↦ -p` superposes `b₄` on `a₄`, so the
+-- identity is not a Procrustes superposition. A translation by `v` leaves `8 + 2 ‖v‖²`, so no
+-- translation improves on the identity.
+example : ¬IsProcrustesSuperposition a₄ b₄ A₃ (AffineIsometryEquiv.refl ℝ Position) := by
+  intro h
+  have := h reflect
+  simp only [sumSqDist, A₃, a₄, b₄, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    List.getElem?_cons_zero, List.getElem?_cons_succ, AffineIsometryEquiv.coe_refl, id,
+    reflect_pt, dist_pt] at this
   norm_num at this
 
 end DomainsTest.Biology.ComputationalBiology.ProteinStructuralAlignment
