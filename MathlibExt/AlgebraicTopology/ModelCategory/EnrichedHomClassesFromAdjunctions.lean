@@ -29,29 +29,11 @@ set_option autoImplicit false
 
 noncomputable section
 
-universe uV vV uC vC uD vD
+universe uV vV uC vC
 
 open CategoryTheory MorphismProperty MonoidalCategory
 
 namespace HomotopicalAlgebra.EnrichedHomClassesFromAdjunctions
-
-section Lifting
-
-variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
-  {D : Type uD} [Category.{vD} D] [ModelCategory D]
-  {L : C ⥤ D} {R : D ⥤ C}
-
-/-- The original all-arrow adjunction lifting equivalence earns right trivial fibrations. -/
-theorem right_trivialFibration (adj : L ⊣ R)
-    (hL : ∀ {X X' : C} (i : X ⟶ X'), cofibrations C i → cofibrations D (L.map i))
-    {Y Y' : D} (p : Y ⟶ Y') (hp : trivialFibrations D p) :
-    trivialFibrations C (R.map p) := by
-  rw [← rlp_eq_of_wfs (cofibrations C) (trivialFibrations C)]
-  intro X X' i hi
-  exact (adj.hasLiftingProperty_iff i p).mp
-    (hasLiftingProperty_of_wfs (L.map i) p (hL i hi) hp)
-
-end Lifting
 
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [ModelCategory V]
   {C : Type uC} [Category.{vC} C] [ModelCategory C] [EnrichedOrdinaryCategory V C]
@@ -84,19 +66,12 @@ theorem compatibility (d : PointsetData (V := V) (C := C)) :
       change trivialCofibrations C i
       exact ⟨mem_cofibrations i, mem_weakEquivalences i⟩
     change trivialFibrations V (((eHomFunctor V C).flip.obj Y).map i.op)
-    exact right_trivialFibration (d.cotensorAdj Y)
-      (fun k hk => d.cotensorCof Y k hk) i.op hi
+    exact (d.cotensorAdj Y).preservesTrivialFibrations_of_preservesCofibrations
+      (fun _ _ k hk => d.cotensorCof Y k hk) i.op hi
   target := by
     intro X hX Y Y' p hP hWp
     change trivialFibrations V ((eCoyoneda V X).map p)
-    exact right_trivialFibration (d.tensorAdj X)
-      (fun k hk => d.tensorCof X k hk) p ⟨mem_fibrations p, mem_weakEquivalences p⟩
-
-/-- The actual tensor/cotensor data therefore produce the complete chosen localized Hom functor. -/
-def derived (d : PointsetData (V := V) (C := C))
-    (qc : CofibrantReplacementData (C := C)) (rc : FibrantReplacementData (C := C)) :
-    (weakEquivalences C).Localizationᵒᵖ ⥤ (weakEquivalences C).Localization ⥤
-      (weakEquivalences V).Localization :=
-  ChosenEnrichedHomLocalization.derived qc rc (compatibility d)
+    exact (d.tensorAdj X).preservesTrivialFibrations_of_preservesCofibrations
+      (fun _ _ k hk => d.tensorCof X k hk) p ⟨mem_fibrations p, mem_weakEquivalences p⟩
 
 end HomotopicalAlgebra.EnrichedHomClassesFromAdjunctions

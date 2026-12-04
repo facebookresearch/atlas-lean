@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.ModelCategory.BifibrantEnrichedHomComparison
-public import MathlibExt.AlgebraicTopology.ModelCategory.EnrichedHomClassesFromAdjunctions
-public import MathlibExt.CategoryTheory.Enriched.HomFamilyTransport
+public import MathlibExt.CategoryTheory.Enriched.HomTransport
 
 /-!
 # Composition and units on the full chosen derived enriched Hom
@@ -22,8 +21,14 @@ original replacement maps and the localization universal property. Transport
 through this earned comparison constructs the derived enrichment and proves
 its unit and associativity laws, with full arbitrary-parameter composition.
 
-The monoidal localization and its lax monoidal projection are separate
-producer requirements. They are not consequences of the Hom inversion proof.
+This is an enriched category on the objects of the weak localization of C. It does not
+identify enriched points with the ordinary morphisms of that localization. The monoidal
+structure on the value localization is supplied, together with lax monoidality of its
+projection; neither is constructed by the Hom inversion proof.
+
+## References
+
+* M. Hovey, *Model Categories*, §4.3.
 -/
 
 @[expose] public section
@@ -49,9 +54,8 @@ variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [ModelCategory V]
   (rc : FibrantReplacementData (C := C))
 
 /-- The actual original object behind a canonical source localization object. -/
-def sourceObject (X : (weakEquivalences C).Localization) : C := by
-  rcases X with ⟨⟨X⟩⟩
-  exact X
+def sourceObject : (weakEquivalences C).Localization → C :=
+  (Localization.Construction.objEquiv (weakEquivalences C)).symm
 
 /-- The same original RQ object in the actual scalar base-change enrichment. -/
 def baseObject (X : (weakEquivalences C).Localization) :
@@ -82,24 +86,30 @@ def homIso (h : HomClassCompatibility (V := V) (C := C))
       (weakEquivalences V).Q.obj
         ((bifibrant qc rc).obj (sourceObject X) ⟶[V]
           (bifibrant qc rc).obj (sourceObject Y)) := by
-  rcases X with ⟨⟨X⟩⟩
-  rcases Y with ⟨⟨Y⟩⟩
-  exact ((BifibrantEnrichedHomComparison.derivedIso qc rc h).symm.app
-      (op ((weakEquivalences C).Q.obj X))).app ((weakEquivalences C).Q.obj Y) ≪≫
+  have hX : (weakEquivalences C).Q.obj (sourceObject X) = X :=
+    (Localization.Construction.objEquiv (weakEquivalences C)).apply_symm_apply X
+  have hY : (weakEquivalences C).Q.obj (sourceObject Y) = Y :=
+    (Localization.Construction.objEquiv (weakEquivalences C)).apply_symm_apply Y
+  exact ((BifibrantEnrichedHomComparison.derivedIso qc rc h).symm.app (op X)).app Y ≪≫
+    eqToIso (congrArg₂ (fun A B =>
+      ((BifibrantEnrichedHomComparison.derived qc rc h).obj (op A)).obj B) hX.symm hY.symm) ≪≫
     ((Localization.Lifting₂.iso (weakEquivalences C).Q.op (weakEquivalences C).Q
       (weakEquivalences C).op (weakEquivalences C)
       (BifibrantEnrichedHomComparison.raw qc rc)
-      (BifibrantEnrichedHomComparison.derived qc rc h)).app (op X)).app Y
+      (BifibrantEnrichedHomComparison.derived qc rc h)).app
+        (op (sourceObject X))).app (sourceObject Y)
 
-/-- The full chosen derived Hom enrichment is constructed, including its units and associativity. -/
+/-- The chosen derived Hom enrichment on the objects of the weak localization of `C`.
+It uses the supplied monoidal value localization and lax monoidal projection. It does not
+identify ordinary localization morphisms with enriched points. -/
 @[instance_reducible]
 def enrichment (h : HomClassCompatibility (V := V) (C := C)) :
     EnrichedCategory (weakEquivalences V).Localization (weakEquivalences C).Localization := by
   let : EnrichedCategory (weakEquivalences V).Localization
       (weakEquivalences C).Localization := baseEnrichment (V := V) qc rc
-  exact Enriched.HomFamilyTransport.transport
+  exact EnrichedHomTransport.enrichedCategoryOnOriginalObjects
     (fun X Y => ((ChosenEnrichedHomLocalization.derived qc rc h).obj (op X)).obj Y)
-    (homIso qc rc h)
+    (fun X Y => (homIso qc rc h X Y).symm)
 
 /-- The derived unit retains the original enriched identity and the earned full Hom comparison. -/
 theorem identity_formula (h : HomClassCompatibility (V := V) (C := C))
@@ -133,29 +143,5 @@ theorem composition_formula (h : HomClassCompatibility (V := V) (C := C))
           (homIso qc rc h X Z).inv = _
   rw [TransportEnrichment.eComp_eq]
   simp only [baseObject, Category.assoc]
-
-/-- The same original full composition formula holds for every pair of localized parameters. -/
-theorem parameter_composition (h : HomClassCompatibility (V := V) (C := C))
-    (X Y Z : (weakEquivalences C).Localization)
-    (M N : (weakEquivalences V).Localization)
-    (a : M ⟶ ((ChosenEnrichedHomLocalization.derived qc rc h).obj (op X)).obj Y)
-    (b : N ⟶ ((ChosenEnrichedHomLocalization.derived qc rc h).obj (op Y)).obj Z) :
-    (a ⊗ₘ b) ≫
-        @eComp (weakEquivalences V).Localization _ _ (weakEquivalences C).Localization
-          (enrichment qc rc h) X Y Z =
-      ((a ≫ (homIso qc rc h X Y).hom) ⊗ₘ (b ≫ (homIso qc rc h Y Z).hom)) ≫
-        Functor.LaxMonoidal.μ (weakEquivalences V).Q _ _ ≫
-          (weakEquivalences V).Q.map
-            (eComp V ((bifibrant qc rc).obj (sourceObject X))
-              ((bifibrant qc rc).obj (sourceObject Y))
-              ((bifibrant qc rc).obj (sourceObject Z))) ≫
-                (homIso qc rc h X Z).inv := by
-  rw [composition_formula, tensorHom_comp_tensorHom_assoc]
-
-/-- Actual tensor/cotensor and class data produce the same constructed enriched composition. -/
-@[instance_reducible]
-def fromPointset (d : EnrichedHomClassesFromAdjunctions.PointsetData (V := V) (C := C)) :
-    EnrichedCategory (weakEquivalences V).Localization (weakEquivalences C).Localization :=
-  enrichment qc rc (EnrichedHomClassesFromAdjunctions.compatibility d)
 
 end HomotopicalAlgebra.ChosenDerivedEnrichedComposition

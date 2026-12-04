@@ -20,11 +20,16 @@ The original fixed-object SM7 class conditions imply weak preservation of the
 full V-Hom functors by the two Brown factorizations. Thus the literal bifunctor
 `(X,Y) ↦ (QX ⟶[V] RY)` descends to a bifunctor on the two source localizations
 with values in the weak localization of V. The comparison retains all original
-Q/R maps and gives Hom comparisons for every parameter in the localization of V.
+Q/R maps; `Iso.homToEquiv` on `valueIso` gives the comparison for any parameter.
 
 This constructs a localization-valued mapping bifunctor. A monoidal structure
 on the localization of V and enriched composition or a tensor-Hom universal
 property on the localization of C are additional requirements.
+
+## References
+
+* K. S. Brown, *Abstract homotopy theory and generalized sheaf cohomology* (1973).
+* M. Hovey, *Model Categories*, §4.3.
 -/
 
 @[expose] public section
@@ -54,23 +59,6 @@ structure HomClassCompatibility where
       [Fibration p] [WeakEquivalence p] :
     trivialFibrations V (eHomWhiskerLeft V X p)
 
-/- The fibrant Brown argument is retained from the development by @toskua and Avocado. -/
-omit [MonoidalCategory V] [EnrichedOrdinaryCategory V C] in
-private theorem targetFunctor_weak_of_trivialFibrations
-    (F : C ⥤ V)
-    (hF : ∀ {X Y : C} (p : X ⟶ Y) [Fibration p] [WeakEquivalence p],
-      WeakEquivalence (F.map p))
-    {X Y : C} (p : X ⟶ Y) [WeakEquivalence p] [IsFibrant X] [IsFibrant Y] :
-    WeakEquivalence (F.map p) := by
-  let h : FibrantBrownFactorization p := Classical.choice inferInstance
-  let : WeakEquivalence (F.map h.p) := hF h.p
-  let : WeakEquivalence (F.map h.r) := hF h.r
-  have hir : F.map h.i ≫ F.map h.r = 𝟙 (F.obj X) := by
-    rw [← F.map_comp, h.i_r, F.map_id]
-  let : WeakEquivalence (F.map h.i) := weakEquivalence_of_postcomp_of_fac hir
-  rw [← h.fac, F.map_comp]
-  infer_instance
-
 /-- Brown's original cofibrant factorization gives full source Hom weak preservation. -/
 theorem hom_source_weak (h : HomClassCompatibility (V := V) (C := C))
     {X X' : C} (f : X ⟶ X') [WeakEquivalence f]
@@ -90,7 +78,7 @@ theorem hom_target_weak (h : HomClassCompatibility (V := V) (C := C))
     [IsFibrant Y] [IsFibrant Y'] :
     weakEquivalences V (eHomWhiskerLeft V X g) := by
   let : WeakEquivalence (eHomWhiskerLeft V X g) :=
-    targetFunctor_weak_of_trivialFibrations (C := C) (V := V)
+    targetFunctor_weak_of_trivialFibrations (C := C) (D := V)
       (eCoyoneda V X) (fun p => by
         intro hP hWp
         change WeakEquivalence (eHomWhiskerLeft V X p)
@@ -102,8 +90,7 @@ variable (qc : CofibrantReplacementData (C := C))
 
 /-- The literal original Q/R Hom bifunctor, followed by the weak localization of V. -/
 def raw : Cᵒᵖ ⥤ C ⥤ (weakEquivalences V).Localization :=
-  ReplacementEnrichedHomMap.replacementHomFunctor (V := V) qc.Q rc.R ⋙
-    (whiskeringRight C V (weakEquivalences V).Localization).obj (weakEquivalences V).Q
+  Enriched.BivariantHomChange.functor (weakEquivalences V).Q qc.Q rc.R
 
 /-- Every object is the localization of the same original full Q/R Hom object. -/
 theorem raw_obj (X Y : C) :
@@ -222,27 +209,6 @@ theorem valueIso_target (h : HomClassCompatibility (V := V) (C := C))
     (valueIso qc rc h X Y).hom ≫
       (weakEquivalences V).Q.map (eHomWhiskerLeft V (qc.Q.obj X) (rc.R.map g)) at hn
   exact hn
-
-/-- The constructed Hom comparison includes every parameter in the localization of V. -/
-def parameterHomEquiv (h : HomClassCompatibility (V := V) (C := C))
-    (M : (weakEquivalences V).Localization) (X Y : C) :
-    (M ⟶ ((derived qc rc h).obj (op ((weakEquivalences C).Q.obj X))).obj
-      ((weakEquivalences C).Q.obj Y)) ≃
-        (M ⟶ (weakEquivalences V).Q.obj (qc.Q.obj X ⟶[V] rc.R.obj Y)) where
-  toFun f := f ≫ (valueIso qc rc h X Y).hom
-  invFun g := g ≫ (valueIso qc rc h X Y).inv
-  left_inv f := by simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  right_inv g := by simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-
-/-- Every parameter morphism commutes with the same actual Hom-comparison function. -/
-theorem parameterHomEquiv_naturality (h : HomClassCompatibility (V := V) (C := C))
-    {M M' : (weakEquivalences V).Localization} (a : M' ⟶ M) (X Y : C)
-    (f : M ⟶ ((derived qc rc h).obj (op ((weakEquivalences C).Q.obj X))).obj
-      ((weakEquivalences C).Q.obj Y)) :
-    parameterHomEquiv qc rc h M' X Y (a ≫ f) =
-      a ≫ parameterHomEquiv qc rc h M X Y f := by
-  change (a ≫ f) ≫ (valueIso qc rc h X Y).hom = a ≫ f ≫ (valueIso qc rc h X Y).hom
-  exact Category.assoc _ _ _
 
 /-- The q/r full Hom map is weak at original cofibrant/fibrant endpoints, by both Brown proofs. -/
 theorem replacementHomMap_weak (h : HomClassCompatibility (V := V) (C := C))
