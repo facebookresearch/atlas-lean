@@ -165,6 +165,10 @@ example (i : Fin 2) : 0 ≤ shapleyFormula ((2 : ℝ) • dictator) i := by
   change 2 * dictator.charFun S ≤ 2 * dictator.charFun T
   linarith [monotone_dictator hST]
 
+-- Named-argument regression test for `shapleyFormula_nonneg`.
+example (i : Fin 2) : 0 ≤ shapleyFormula dictator i :=
+  shapleyFormula_nonneg (hv := isSimple_dictator.zeroOne) (hm := monotone_dictator) i
+
 /-! ### Concrete pivot counts and a no-veto simple game with an empty core -/
 
 -- In the two-player dictator game, player `0` is pivotal in both orders (`2 / 2! = 1`) and
