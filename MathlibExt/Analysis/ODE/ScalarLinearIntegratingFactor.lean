@@ -40,8 +40,9 @@ namespace MathlibExt.Analysis.ODE
 `c t`, `f` has derivative `k t - c t * f t` and `g` has derivative `k t - c t * g t`. If
 `f a = g a`, then `f t = g t` for every `t ∈ [a, b]`.
 
-Source: standard (the integrating factor `e^{A}` for a linear equation); stated here for
-one-sided derivatives and coefficients with an antiderivative. -/
+Source: standard (the integrating factor `e^{A}` for a linear equation; W. E. Boyce and
+R. C. DiPrima, Elementary Differential Equations and Boundary Value Problems, Section 2.1); stated
+here for one-sided derivatives and coefficients with an antiderivative. -/
 theorem eqOn_Icc_of_hasDerivWithinAt_linear {a b : ℝ} {A c k f g : ℝ → ℝ}
     (hA : ∀ t ∈ Icc a b, HasDerivWithinAt A (c t) (Icc a b) t)
     (hf : ∀ t ∈ Icc a b, HasDerivWithinAt f (k t - c t * f t) (Icc a b) t)

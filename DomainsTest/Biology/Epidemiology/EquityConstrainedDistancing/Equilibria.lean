@@ -85,11 +85,11 @@ Corollary 1. -/
 example : M₁.IsNashEquilibrium (M₁.twoPoint 0) ∧ ((0 : Fin 2 → ℝ) 0 = 0 ∧ (0 : Fin 2 → ℝ) 1 = 0) :=
   ⟨isNashEquilibrium_twoPoint_zero (by simp [M₁, model]), by simp⟩
 
-/-- Every Nash equilibrium with `T = 1` is a two-point profile. -/
+/-- With `T = 1`, every action distribution that is a Nash equilibrium is a two-point profile. -/
 example {μ : Fin 2 → Measure ℝ} (hμ : M₁.IsActionDistribution μ)
     (hne : M₁.IsNashEquilibrium μ) :
     ∃ ũ : Fin 2 → ℝ, (∀ j, ũ j ∈ Icc (0 : ℝ) 1) ∧ μ = M₁.twoPoint ũ :=
-  M₁.eq_twoPoint_of_isNashEquilibrium (by norm_num [M₁, model]) (by norm_num [M₁, model]) hμ hne
+  M₁.eq_twoPoint_of_isNashEquilibrium (by norm_num [M₁, model]) hμ hne
 
 /-- With `T = 0`, the interior profile `(1/2, 1/2)` is a Nash equilibrium of none of the forms of
 Corollary 1. -/

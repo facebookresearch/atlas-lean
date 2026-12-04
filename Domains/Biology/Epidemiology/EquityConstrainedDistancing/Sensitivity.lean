@@ -40,7 +40,7 @@ adjoint solution, and Fubini's theorem writes it as the integral of `φ`.
 
 * I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, "Nash Social Distancing Games with Equity
   Constraints: How Inequality Aversion Affects the Spread of Epidemics", arXiv:2009.00146,
-  Appendix B (Lemmas 3 and 4).
+  Appendix B (Lemmas 5 and 6).
 -/
 
 @[expose] public section
@@ -653,10 +653,10 @@ private theorem integral_mul_intervalIntegral_eq {ρ : Measure ℝ} [IsFiniteMea
 for every probability measure `ν` vanishing off `[u_m, u_M]`, the infection pressure of the
 deviation `deviate M μ j ν ε` has right derivative `∫ φ dν - (∫ φ dμ j) / n j` at `ε = 0`.
 
-Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, arXiv:2009.00146, Appendix B (the
-lemma writing the directional derivative of `F` along `δμ j = ν - μ j / n j` as `∫ f dδμ j` with
-`f` continuous, through the linearized system). Not stated in the cited source: the one-sided
-derivative. -/
+Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, arXiv:2009.00146, Appendix B, Lemma 6
+(the directional derivative of `F` along `δμ j = ν - μ j / n j` is `∫ f dδμ j` with `f`
+continuous), through the linearized system of Lemma 5. Not stated in the cited source: the
+one-sided derivative. -/
 theorem hasDerivWithinAt_infectionPressure_deviate (hμ : M.IsActionDistribution μ)
     (j : Fin 2) :
     ∃ φ : ℝ → ℝ, Continuous φ ∧ ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν],

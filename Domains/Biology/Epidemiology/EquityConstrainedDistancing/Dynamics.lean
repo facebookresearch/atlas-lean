@@ -15,6 +15,7 @@ import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.ODE.Gronwall
 import MathlibExt.Analysis.ODE.InvariantRegions
 import MathlibExt.Analysis.ODE.ScalarLinearIntegratingFactor
+import MathlibExt.Analysis.ODE.ScalarRelaxation
 import MathlibExt.Analysis.ODE.MaximalSolution
 import MathlibExt.MeasureTheory.Integral.IntervalIntegral.IntegralSwap
 
@@ -58,7 +59,7 @@ applies uniqueness for the reduced system.
 
 @[expose] public section
 
-open MeasureTheory Set Filter Topology
+open MeasureTheory Set Filter Topology MathlibExt.Biology.Dynamics.FeedForwardLoop
 
 namespace Domains.Biology.Epidemiology.EquityConstrainedDistancing
 
@@ -112,9 +113,10 @@ Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, arXiv:2009.00146, Sec
 def IsActionDistribution (μ : Fin 2 → Measure ℝ) : Prop :=
   ∀ j, μ j univ = ENNReal.ofReal (M.n j) ∧ μ j (Icc M.um M.uM)ᶜ = 0
 
-/-- **Free infected density of the two-type distancing epidemic.** For action distributions `μ` and
-families `I j u t`, `I^f(t) = ∑ⱼ ∫ u I j u t dμ j(u)`, the density of infected agents in public
-places.
+/-- **Free infected density of the two-type distancing epidemic.** For pairs of measures `μ` and
+real families `I j u t`, `I^f(t) = ∑ⱼ ∫ u I j u t dμ j(u)` (the Bochner integral, `0` for a
+non-integrable integrand). When `μ` are action distributions and `I` the infection probabilities of
+a solution, it is the density of infected agents in public places.
 
 Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, arXiv:2009.00146, Section 2,
 equation (2). -/
@@ -253,10 +255,10 @@ noncomputable def reducedField (κ : Fin 2 → ℝ → ℝ) (y : Fin 3 → ℝ) 
 @[simp] theorem reducedField_succ (κ : Fin 2 → ℝ → ℝ) (y : Fin 3 → ℝ) (j : Fin 2) :
     M.reducedField κ y j.succ = M.c * κ j (y 0) * (y 1 + y 2) - M.α j * y j.succ := rfl
 
-@[simp] theorem reducedField_one (κ : Fin 2 → ℝ → ℝ) (y : Fin 3 → ℝ) :
+@[simp] private theorem reducedField_one (κ : Fin 2 → ℝ → ℝ) (y : Fin 3 → ℝ) :
     M.reducedField κ y 1 = M.c * κ 0 (y 0) * (y 1 + y 2) - M.α 0 * y 1 := rfl
 
-@[simp] theorem reducedField_two (κ : Fin 2 → ℝ → ℝ) (y : Fin 3 → ℝ) :
+@[simp] private theorem reducedField_two (κ : Fin 2 → ℝ → ℝ) (y : Fin 3 → ℝ) :
     M.reducedField κ y 2 = M.c * κ 1 (y 0) * (y 1 + y 2) - M.α 1 * y 2 := rfl
 
 private theorem contDiff_reducedField {κ : Fin 2 → ℝ → ℝ} (hκ : ∀ j, ContDiff ℝ 1 (κ j)) :
@@ -592,12 +594,6 @@ end ReducedMeasures
 
 /-! ### The agents' probabilities given the cumulative infection pressure -/
 
-private theorem hasDerivAt_neg_mul (a x : ℝ) : HasDerivAt (fun t => -(a * t)) (-a) x := by
-  have := hasDerivAt_mul_const (-a) (x := x)
-  convert this using 1
-  funext y
-  ring
-
 section Agents
 
 variable {ρ : Measure ℝ}
@@ -610,8 +606,7 @@ private noncomputable def agentS (H : ℝ → ℝ) (u t : ℝ) : ℝ :=
 -- The infected probability `e^{-α t} (1 + α ∫₀ᵗ e^{α τ} S(τ) dτ) - S(t)` of an agent of type
 -- `j` playing `u`, given the cumulative free infected density `H`.
 private noncomputable def agentI (j : Fin 2) (H : ℝ → ℝ) (u t : ℝ) : ℝ :=
-  Real.exp (-(M.α j * t)) * (1 + M.α j * ∫ τ in (0)..t, Real.exp (M.α j * τ) * M.agentS H u τ) -
-    M.agentS H u t
+  relaxation (M.α j) (fun τ => M.α j * M.agentS H u τ) 1 t - M.agentS H u t
 
 private theorem continuous_agentS {H : ℝ → ℝ} (hH : Continuous H) :
     Continuous (Function.uncurry (M.agentS H)) := by
@@ -620,20 +615,20 @@ private theorem continuous_agentS {H : ℝ → ℝ} (hH : Continuous H) :
 
 private theorem continuous_agentI {H : ℝ → ℝ} (hH : Continuous H) (j : Fin 2) :
     Continuous (Function.uncurry (M.agentI j H)) := by
-  have hS := M.continuous_agentS hH
-  have hint : Continuous fun p : ℝ × ℝ =>
-      ∫ τ in (0)..p.2, Real.exp (M.α j * τ) * M.agentS H p.1 τ := by
-    have hg : Continuous (Function.uncurry fun u τ => Real.exp (M.α j * τ) * M.agentS H u τ) := by
-      have : Continuous fun q : ℝ × ℝ => M.agentS H q.1 q.2 := hS
-      change Continuous fun q : ℝ × ℝ => Real.exp (M.α j * q.2) * M.agentS H q.1 q.2
-      fun_prop
-    exact intervalIntegral.continuous_parametric_primitive_of_continuous hg
-  unfold agentI
-  have : Continuous fun q : ℝ × ℝ => M.agentS H q.1 q.2 := hS
-  change Continuous fun p : ℝ × ℝ => Real.exp (-(M.α j * p.2)) *
-    (1 + M.α j * ∫ τ in (0)..p.2, Real.exp (M.α j * τ) * M.agentS H p.1 τ) - M.agentS H p.1 p.2
-  fun_prop
-
+  have hS : Continuous fun q : ℝ × ℝ => M.agentS H q.1 q.2 := M.continuous_agentS hH
+  have hg : Continuous (Function.uncurry fun (p : ℝ × ℝ) (s : ℝ) =>
+      Real.exp (-M.α j * (p.2 - s)) * (M.α j * M.agentS H p.1 s)) := by
+    change Continuous fun q : (ℝ × ℝ) × ℝ =>
+      Real.exp (-M.α j * (q.1.2 - q.2)) * (M.α j * M.agentS H q.1.1 q.2)
+    have : Continuous fun q : (ℝ × ℝ) × ℝ => M.agentS H q.1.1 q.2 :=
+      hS.comp ((continuous_fst.comp continuous_fst).prodMk continuous_snd)
+    fun_prop
+  have hint := (intervalIntegral.continuous_parametric_primitive_of_continuous (μ := volume)
+    (a₀ := 0) hg).comp (continuous_id.prodMk continuous_snd : Continuous fun p : ℝ × ℝ => (p, p.2))
+  change Continuous fun p : ℝ × ℝ => 1 * Real.exp (-M.α j * p.2) +
+    (∫ s in (0)..p.2, Real.exp (-M.α j * (p.2 - s)) * (M.α j * M.agentS H p.1 s)) -
+    M.agentS H p.1 p.2
+  exact ((continuous_const.mul (by fun_prop)).add hint).sub hS
 
 private theorem hasDerivWithinAt_agentS {H : ℝ → ℝ} {h : ℝ} {s : Set ℝ} {t : ℝ}
     (hH : HasDerivWithinAt H h s t) (u : ℝ) :
@@ -645,27 +640,17 @@ private theorem hasDerivWithinAt_agentS {H : ℝ → ℝ} {h : ℝ} {s : Set ℝ
   rw [show M.agentS H u t = (1 - M.I₀) * Real.exp (-(M.r * u * H t)) from rfl]
   ring
 
-private theorem hasDerivWithinAt_agentI {H : ℝ → ℝ} (hHc : Continuous H) {h : ℝ} {s : Set ℝ} {t : ℝ}
-    (hH : HasDerivWithinAt H h s t) (j : Fin 2) (u : ℝ) :
+private theorem hasDerivWithinAt_agentI {H : ℝ → ℝ} (hHc : Continuous H) {h : ℝ} {s : Set ℝ}
+    {t : ℝ} (hH : HasDerivWithinAt H h s t) (j : Fin 2) (u : ℝ) :
     HasDerivWithinAt (M.agentI j H u)
       (M.r * u * M.agentS H u t * h - M.α j * M.agentI j H u t) s t := by
-  have hSu : Continuous fun τ => M.agentS H u τ :=
-    (M.continuous_agentS hHc).comp (continuous_const.prodMk continuous_id)
-  have hSc : Continuous fun τ => Real.exp (M.α j * τ) * M.agentS H u τ :=
-    (by fun_prop : Continuous fun τ : ℝ => Real.exp (M.α j * τ)).mul hSu
-  have hQ : HasDerivWithinAt (fun t => ∫ τ in (0)..t, Real.exp (M.α j * τ) * M.agentS H u τ)
-      (Real.exp (M.α j * t) * M.agentS H u t) s t :=
-    (hSc.integral_hasStrictDerivAt 0 t).hasDerivAt.hasDerivWithinAt
-  have hE : HasDerivWithinAt (fun t => Real.exp (-(M.α j * t)))
-      (Real.exp (-(M.α j * t)) * (-(M.α j))) s t :=
-    (hasDerivAt_neg_mul (M.α j) t).hasDerivWithinAt.exp
-  have h3 := (hE.mul ((hQ.const_mul (M.α j)).const_add 1)).sub (M.hasDerivWithinAt_agentS hH u)
-  refine h3.congr_deriv ?_
-  have hexp : Real.exp (-(M.α j * t)) * Real.exp (M.α j * t) = 1 := by
-    rw [← Real.exp_add]; simp
-  rw [show M.agentI j H u t = Real.exp (-(M.α j * t)) * (1 + M.α j *
-    ∫ τ in (0)..t, Real.exp (M.α j * τ) * M.agentS H u τ) - M.agentS H u t from rfl]
-  linear_combination (M.α j * M.agentS H u t) * hexp
+  have hP : Continuous fun τ => M.α j * M.agentS H u τ :=
+    continuous_const.mul ((M.continuous_agentS hHc).comp (continuous_const.prodMk continuous_id))
+  have hR := (hasDerivAt_relaxation (α := M.α j) (t := t) 1
+    (fun a b => hP.intervalIntegrable a b) hP.continuousAt).hasDerivWithinAt (s := s)
+  refine (hR.sub (M.hasDerivWithinAt_agentS hH u)).congr_deriv ?_
+  simp only [agentI]
+  ring
 
 private theorem integral_mul_agentS (ρ : Measure ℝ) (H : ℝ → ℝ) (τ : ℝ) :
     ∫ u, u * M.agentS H u τ ∂ρ = (1 - M.I₀) * M.lam ρ (H τ) := by
@@ -682,54 +667,49 @@ private noncomputable def infectedMass (ρ : Measure ℝ) (j : Fin 2) (H : ℝ �
 
 private theorem infectedMass_eq [IsFiniteMeasure ρ] (h : ρ (Icc M.um M.uM)ᶜ = 0) {H : ℝ → ℝ}
     (hHc : Continuous H) (j : Fin 2) (t : ℝ) :
-    M.infectedMass ρ j H t = Real.exp (-(M.α j * t)) * ((∫ u, u ∂ρ) +
-      M.α j * (1 - M.I₀) * ∫ τ in (0)..t, Real.exp (M.α j * τ) * M.lam ρ (H τ)) -
-      (1 - M.I₀) * M.lam ρ (H t) := by
-  have hS := M.continuous_agentS hHc
-  have hpt : (fun u => u * M.agentI j H u t) = fun u => Real.exp (-(M.α j * t)) * u +
-      Real.exp (-(M.α j * t)) * M.α j *
-        (∫ τ in (0)..t, Real.exp (M.α j * τ) * (u * M.agentS H u τ)) -
-      u * M.agentS H u t := by
+    M.infectedMass ρ j H t = relaxation (M.α j) (fun τ => M.α j * ((1 - M.I₀) * M.lam ρ (H τ)))
+      (∫ u, u ∂ρ) t - (1 - M.I₀) * M.lam ρ (H t) := by
+  have hS : Continuous fun q : ℝ × ℝ => M.agentS H q.1 q.2 := M.continuous_agentS hHc
+  set g : ℝ → ℝ → ℝ := fun u s => Real.exp (-M.α j * (t - s)) * (M.α j * (u * M.agentS H u s))
+    with hgdef
+  have hpt : (fun u => u * M.agentI j H u t) = fun u => Real.exp (-M.α j * t) * u +
+      (∫ s in (0)..t, g u s) - u * M.agentS H u t := by
     funext u
-    have : ∫ τ in (0)..t, Real.exp (M.α j * τ) * (u * M.agentS H u τ) =
-        u * ∫ τ in (0)..t, Real.exp (M.α j * τ) * M.agentS H u τ := by
+    have : ∫ s in (0)..t, g u s =
+        u * ∫ s in (0)..t, Real.exp (-M.α j * (t - s)) * (M.α j * M.agentS H u s) := by
       rw [← intervalIntegral.integral_const_mul]
       congr 1
-      funext τ
+      funext s
+      simp only [hgdef]
       ring
     rw [this]
-    simp only [agentI]
+    simp only [agentI, relaxation]
     ring
-  have hg : Continuous (Function.uncurry fun u τ =>
-      Real.exp (M.α j * τ) * (u * M.agentS H u τ)) := by
-    change Continuous fun q : ℝ × ℝ => Real.exp (M.α j * q.2) * (q.1 * M.agentS H q.1 q.2)
-    have : Continuous fun q : ℝ × ℝ => M.agentS H q.1 q.2 := hS
+  have hg : Continuous (Function.uncurry g) := by
+    change Continuous fun q : ℝ × ℝ =>
+      Real.exp (-M.α j * (t - q.2)) * (M.α j * (q.1 * M.agentS H q.1 q.2))
     fun_prop
-  have hint1 : Integrable (fun u : ℝ => Real.exp (-(M.α j * t)) * u) ρ :=
+  have hint1 : Integrable (fun u : ℝ => Real.exp (-M.α j * t) * u) ρ :=
     integrable_of_continuousOn h (by fun_prop) (by fun_prop)
-  have hcont2 : Continuous fun u => ∫ τ in (0)..t, Real.exp (M.α j * τ) * (u * M.agentS H u τ) :=
+  have hcont2 : Continuous fun u => ∫ s in (0)..t, g u s :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 t
-  have hint2 : Integrable (fun u => Real.exp (-(M.α j * t)) * M.α j *
-      (∫ τ in (0)..t, Real.exp (M.α j * τ) * (u * M.agentS H u τ))) ρ :=
-    integrable_of_continuousOn h (hcont2.const_mul _).continuousOn (hcont2.const_mul _).measurable
+  have hint2 : Integrable (fun u => ∫ s in (0)..t, g u s) ρ :=
+    integrable_of_continuousOn h hcont2.continuousOn hcont2.measurable
   have hcont3 : Continuous fun u => u * M.agentS H u t :=
     continuous_id.mul (hS.comp (continuous_id.prodMk continuous_const))
   have hint3 : Integrable (fun u => u * M.agentS H u t) ρ :=
     integrable_of_continuousOn h hcont3.continuousOn hcont3.measurable
-  have hint12 : Integrable (fun u => Real.exp (-(M.α j * t)) * u + Real.exp (-(M.α j * t)) *
-      M.α j * (∫ τ in (0)..t, Real.exp (M.α j * τ) * (u * M.agentS H u τ))) ρ := hint1.add hint2
-  rw [infectedMass, hpt, integral_sub hint12 hint3, integral_add hint1 hint2,
-    integral_const_mul, integral_const_mul,
-    integral_intervalIntegral_swap_of_continuous isCompact_Icc h hg 0 t,
+  rw [infectedMass, hpt, integral_sub (f := fun u => Real.exp (-M.α j * t) * u +
+      ∫ s in (0)..t, g u s) (hint1.add hint2) hint3, integral_add hint1 hint2,
+    integral_const_mul, integral_intervalIntegral_swap_of_continuous isCompact_Icc h hg 0 t,
     integral_mul_agentS]
-  have : ∫ τ in (0)..t, ∫ u, Real.exp (M.α j * τ) * (u * M.agentS H u τ) ∂ρ =
-      (1 - M.I₀) * ∫ τ in (0)..t, Real.exp (M.α j * τ) * M.lam ρ (H τ) := by
-    rw [← intervalIntegral.integral_const_mul]
+  have : ∫ s in (0)..t, ∫ u, g u s ∂ρ = ∫ s in (0)..t,
+      Real.exp (-M.α j * (t - s)) * (M.α j * ((1 - M.I₀) * M.lam ρ (H s))) := by
     congr 1
-    funext τ
-    rw [integral_const_mul, integral_mul_agentS]
-    ring
-  rw [this]
+    funext s
+    simp only [hgdef]
+    rw [integral_const_mul, integral_const_mul, integral_mul_agentS]
+  rw [this, relaxation]
   ring
 
 private theorem hasDerivWithinAt_infectedMass [IsFiniteMeasure ρ] (h : ρ (Icc M.um M.uM)ᶜ = 0)
@@ -737,32 +717,22 @@ private theorem hasDerivWithinAt_infectedMass [IsFiniteMeasure ρ] (h : ρ (Icc 
     (hH : HasDerivWithinAt H hd (Icc 0 b) t) :
     HasDerivWithinAt (M.infectedMass ρ j H)
       (M.c * M.kappa ρ (H t) * hd - M.α j * M.infectedMass ρ j H t) (Icc 0 b) t := by
-  set m := ∫ u, u ∂ρ
-  set f : ℝ → ℝ := fun t => Real.exp (-(M.α j * t)) * (m +
-      M.α j * (1 - M.I₀) * ∫ τ in (0)..t, Real.exp (M.α j * τ) * M.lam ρ (H τ)) -
-      (1 - M.I₀) * M.lam ρ (H t) with hf
+  set P : ℝ → ℝ := fun τ => M.α j * ((1 - M.I₀) * M.lam ρ (H τ)) with hPdef
+  set f : ℝ → ℝ := fun t => relaxation (M.α j) P (∫ u, u ∂ρ) t - (1 - M.I₀) * M.lam ρ (H t)
+    with hf
   have hEq : EqOn (M.infectedMass ρ j H) f (Icc 0 b) := fun t' _ =>
     M.infectedMass_eq h hHc j t'
-  have hLc : Continuous fun τ => Real.exp (M.α j * τ) * M.lam ρ (H τ) :=
-    (by fun_prop : Continuous fun τ : ℝ => Real.exp (M.α j * τ)).mul
-      ((continuous_lam h).comp hHc)
-  have hQ : HasDerivWithinAt (fun t => ∫ τ in (0)..t, Real.exp (M.α j * τ) * M.lam ρ (H τ))
-      (Real.exp (M.α j * t) * M.lam ρ (H t)) (Icc 0 b) t :=
-    (hLc.integral_hasStrictDerivAt 0 t).hasDerivAt.hasDerivWithinAt
-  have hE : HasDerivWithinAt (fun t => Real.exp (-(M.α j * t)))
-      (Real.exp (-(M.α j * t)) * (-(M.α j))) (Icc 0 b) t :=
-    (hasDerivAt_neg_mul (M.α j) t).hasDerivWithinAt.exp
+  have hP : Continuous P :=
+    continuous_const.mul (continuous_const.mul ((continuous_lam h).comp hHc))
+  have hR := (hasDerivAt_relaxation (α := M.α j) (t := t) (∫ u, u ∂ρ)
+    (fun a b => hP.intervalIntegrable a b) hP.continuousAt).hasDerivWithinAt (s := Icc 0 b)
   have hL : HasDerivWithinAt (fun t => M.lam ρ (H t)) (-(M.r * M.kappa ρ (H t)) * hd)
       (Icc 0 b) t :=
     (hasDerivAt_lam h (H t)).comp_hasDerivWithinAt t hH
-  have hfd := (hE.mul ((hQ.const_mul (M.α j * (1 - M.I₀))).const_add m)).sub
-    (hL.const_mul (1 - M.I₀))
   have hfd' : HasDerivWithinAt f (M.c * M.kappa ρ (H t) * hd - M.α j * f t) (Icc 0 b) t := by
-    convert hfd using 1
-    have hexp : Real.exp (-(M.α j * t)) * Real.exp (M.α j * t) = 1 := by
-      rw [← Real.exp_add]; simp
-    simp only [hf, c]
-    linear_combination (-(M.α j * (1 - M.I₀) * M.lam ρ (H t))) * hexp
+    convert hR.sub (hL.const_mul (1 - M.I₀)) using 1
+    simp only [hf, hPdef, c]
+    ring
   rw [hEq ht]
   exact hfd'.congr (fun t' ht' => hEq ht') (hEq ht)
 
@@ -807,7 +777,7 @@ private theorem isSolution_of_reduced (hμ : M.IsActionDistribution μ) {x : ℝ
       (fun t ht => by simpa using hcoord t ht j.succ) ?_
     have hI0 : ∀ u, M.agentI j z u 0 = M.I₀ := by
       intro u
-      simp [agentI, agentS, hz00]
+      simp [agentI, agentS, relaxation, hz00]
     simp only [infectedMass, hI0, hx0, reducedInit_succ]
     rw [integral_mul_const, mul_comm]
   have hfree : ∀ t ∈ Icc 0 M.T,
@@ -824,7 +794,7 @@ private theorem isSolution_of_reduced (hμ : M.IsActionDistribution μ) {x : ℝ
       continuous_id.mul ((M.continuous_agentI hzc j).comp (continuous_id.prodMk continuous_const))
     exact integrable_of_continuousOn (hμ j).2 hcont.continuousOn hcont.measurable
   · simp [agentS, hz00]
-  · simp [agentI, agentS, hz00]
+  · simp [agentI, agentS, relaxation, hz00]
   · rw [hfree t ht]
     exact M.hasDerivWithinAt_agentS (hz t ht) u
   · rw [hfree t ht]
@@ -861,14 +831,14 @@ private theorem eq_agent_of_cumulative (hsol : M.IsSolution μ S I) {b : ℝ} (h
     · have := (hsol.hasDerivWithinAt_I j u hu t (hsub ht)).mono hsub
       rwa [hS ht] at this
     · rw [hsol.I_zero j u hu]
-      simp [agentI, agentS, hH0]
+      simp [agentI, agentS, relaxation, hH0]
   exact fun t ht => ⟨hS ht, hI ht⟩
 
 private theorem infectedMass_zero (ρ : Measure ℝ) (j : Fin 2) {H : ℝ → ℝ} (hH0 : H 0 = 0) :
     M.infectedMass ρ j H 0 = M.I₀ * ∫ u, u ∂ρ := by
   have hI0 : ∀ u, M.agentI j H u 0 = M.I₀ := by
     intro u
-    simp [agentI, agentS, hH0]
+    simp [agentI, agentS, relaxation, hH0]
   simp only [infectedMass, hI0]
   rw [integral_mul_const, mul_comm]
 
@@ -1181,7 +1151,11 @@ private theorem reduced_lower (hμ : M.IsActionDistribution μ) {x : ℝ → Fin
         mul_le_mul_of_nonneg_left h0 (Real.exp_pos _).le
     _ = x t j.succ := by rw [← mul_assoc, hexp, one_mul]
 
--- The infection pressure is positive when `T > 0` and some type has positive mean action.
+/-- **Positive infection pressure in the two-type distancing epidemic.** For action distributions
+`μ`, if `T > 0` and `∫ u dμ 0(u) + ∫ u dμ 1(u) > 0` (some agents go out), the infection pressure
+`F(μ)` is positive.
+
+Source: not stated in the cited source. -/
 theorem infectionPressure_pos (hμ : M.IsActionDistribution μ) (hT : 0 < M.T)
     (hm : 0 < ∫ u, u ∂μ 0 + ∫ u, u ∂μ 1) : 0 < M.infectionPressure μ := by
   obtain ⟨x, hx0, hxc, hx⟩ := M.exists_reducedSolution hμ
