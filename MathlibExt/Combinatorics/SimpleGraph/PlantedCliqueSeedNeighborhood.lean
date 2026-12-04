@@ -220,7 +220,8 @@ private lemma iIndepFun_map_iff' {Ω Γ ι β : Type*} [MeasurableSpace Ω] [Mea
 
 public section
 
-/-- Under the planted law, the indicators for vertices outside `S` are jointly independent. -/
+/-- In the fair planted-clique model with fixed planted set `S` and seed `T ⊆ S`,
+the common-neighborhood membership indicators for vertices outside `S` are jointly independent. -/
 lemma plantedCliqueModel_seedNeighborhood_iIndepFun {S T : Finset (Fin n)} (hTS : T ⊆ S) :
     iIndepFun (fun v : ↥(Sᶜ : Finset (Fin n)) ↦ plantedCliqueModel_seedNeighborhoodIndicator T v)
       (((plantedCliqueModel n).conditionalLaw S).toMeasure) := by
@@ -235,8 +236,9 @@ lemma plantedCliqueModel_seedNeighborhood_iIndepFun {S T : Finset (Fin n)} (hTS 
     (fun _ ↦ measurable_of_finite _)]
   exact hr.congr (fun v ↦ Filter.Eventually.of_forall (indicator_sample hTS v · |>.symm))
 
-/-- An outside vertex survives with probability `(1 / 2)^|T|`, including probability one
-when the seed is empty. -/
+/-- In the fair planted-clique model with fixed planted set `S` and seed `T ⊆ S`,
+a vertex `v ∉ S` belongs to the common neighborhood of `T` with probability `(1 / 2)^|T|`.
+This probability is one when `T` is empty. -/
 lemma plantedCliqueModel_seedNeighborhood_survival {S T : Finset (Fin n)} (hTS : T ⊆ S)
     (v : Fin n) (hv : v ∉ S) :
     ((plantedCliqueModel n).conditionalLaw S).toMeasure
@@ -266,7 +268,9 @@ lemma plantedCliqueModel_seedNeighborhood_survival {S T : Finset (Fin n)} (hTS :
     rw [hhalf, ENNReal.coe_div (by norm_num), ENNReal.coe_one, ENNReal.coe_ofNat]
   simp [hcoin]
 
-/-- The real indicator of survival has expectation `1 / 2^|T|` for any outside vertex. -/
+/-- In the fair planted-clique model with fixed planted set `S` and seed `T ⊆ S`,
+the real indicator that `v ∉ S` belongs to the common neighborhood of `T`
+has expectation `1 / 2^|T|` for each such vertex `v`. -/
 lemma plantedCliqueModel_seedNeighborhood_indicator_mean {S T : Finset (Fin n)} (hTS : T ⊆ S)
     (v : Fin n) (hv : v ∉ S) :
     ∫ G, plantedCliqueModel_seedNeighborhoodIndicator T v G
@@ -277,8 +281,9 @@ lemma plantedCliqueModel_seedNeighborhood_indicator_mean {S T : Finset (Fin n)} 
     plantedCliqueModel_seedNeighborhood_survival hTS v hv, ENNReal.toReal_pow, ENNReal.toReal_div]
   simp
 
-/-- Almost surely the planted vertices outside the seed survive, and the neighborhood count
-is their number plus the sum of the `n - |S|` outside survival indicators. -/
+/-- In the fair planted-clique model with fixed planted set `S` and seed `T ⊆ S`,
+the common neighborhood of `T` almost surely contains `S \ T`. Its size is
+`|S| - |T|` plus the sum of the `n - |S|` survival indicators for vertices outside `S`. -/
 lemma plantedCliqueModel_seedNeighborhood_decomposition {S T : Finset (Fin n)} (hTS : T ⊆ S) :
     ∀ᵐ G ∂((plantedCliqueModel n).conditionalLaw S).toMeasure,
       S \ T ⊆ plantedCliqueModel_seedNeighborhood T G ∧
@@ -314,7 +319,10 @@ lemma plantedCliqueModel_seedNeighborhood_decomposition {S T : Finset (Fin n)} (
   rw [← Finset.card_inter_add_card_sdiff N S, Nat.cast_add, hplant,
     Finset.card_sdiff_of_subset hTS, hsum]
 
-/-- The upper tail at the exact mean plus a real deviation `ε ≥ 0`, for `S.card < n`. -/
+/-- In the fair planted-clique model on `Fin n` with fixed planted set `S` and seed `T ⊆ S`,
+assume `|S| < n` and set `m = n - |S|`. For every real `ε ≥ 0`,
+`Pr[|N(T)| ≥ |S| - |T| + m / 2^|T| + ε] ≤ exp(-2 ε² / m)`,
+where `N(T)` denotes the common neighborhood of `T`. -/
 lemma plantedCliqueModel_seedNeighborhood_tail {S T : Finset (Fin n)} (hTS : T ⊆ S)
     (hS : S.card < n) {ε : ℝ} (hε : 0 ≤ ε) :
     ((plantedCliqueModel n).conditionalLaw S).toMeasure.real
@@ -363,7 +371,9 @@ lemma plantedCliqueModel_seedNeighborhood_tail {S T : Finset (Fin n)} (hTS : T �
   simp only [sub_zero, one_pow, div_one]
   field_simp [hm.ne']
 
-/-- The chance of reaching `|S| + 2*n/2^|T|` is at most `exp (-2*n/4^|T|)`. -/
+/-- In the fair planted-clique model on `Fin n` with fixed planted set `S` and seed `T ⊆ S`,
+assume `|S| < n`. The probability that the common neighborhood of `T` has at least
+`|S| + 2*n/2^|T|` vertices is at most `exp (-2*n/4^|T|)`. -/
 lemma plantedCliqueModel_seedNeighborhood_large_tail {S T : Finset (Fin n)} (hTS : T ⊆ S)
     (hS : S.card < n) :
     ((plantedCliqueModel n).conditionalLaw S).toMeasure.real
@@ -496,8 +506,9 @@ private lemma sample_neighborhood_indep_induce {S T U : Finset (Fin n)} (hTS : T
 
 public section
 
-/-- The edge restriction to any fixed vertex set disjoint from the seed, in particular the
-entire complement of `T`, is independent of the common neighborhood of `T`. -/
+/-- In the fair planted-clique model with fixed planted set `S` and seed `T ⊆ S`,
+the graph induced on any fixed vertex set `U` disjoint from `T` is independent of the
+common neighborhood of `T`. In particular, one can take `U` to be the complement of `T`. -/
 lemma plantedCliqueModel_seedNeighborhood_indep_induce {S T U : Finset (Fin n)} (hTS : T ⊆ S)
     (hUT : Disjoint U T) :
     IndepFun (plantedCliqueModel_seedNeighborhood T) (fun G ↦ G.induce (U : Set (Fin n)))
@@ -513,10 +524,11 @@ lemma plantedCliqueModel_seedNeighborhood_indep_induce {S T U : Finset (Fin n)} 
     Measure.map_apply (measurable_of_finite (sample S)) (hI hB), Set.preimage_inter]
   exact (sample_neighborhood_indep_induce hTS hUT).measure_inter_preimage_eq_mul A B hA hB
 
-/-- For a fixed outcome `U` disjoint from `T`, the joint probability of `N(T) = U` and an event
-on the graph induced on `U` factors. The second factor is a fresh fair binomial graph on `U`
-with the complete graph on `U ∩ S` forced. The identity also holds for probability-zero outcomes;
-on positive-probability outcomes `U ∩ S = S \ T` as subsets of the original vertices. -/
+/-- In the fair planted-clique model with fixed planted set `S` and seed `T ⊆ S`,
+fix a set `U` disjoint from `T` and an event on the graph induced on `U`. The probability of
+this event jointly with `N(T) = U` is `Pr[N(T) = U]` times its probability in a fresh fair
+binomial graph on `U` with the clique on `U ∩ S` forced. Here `N(T)` is the common neighborhood
+of `T`. The identity also holds when `Pr[N(T) = U] = 0`. -/
 lemma plantedCliqueModel_seedNeighborhood_induce_factor {S T U : Finset (Fin n)} (hTS : T ⊆ S)
     (hUT : Disjoint U T) (E : Set (SimpleGraph (U : Set (Fin n)))) :
     let μ := ((plantedCliqueModel n).conditionalLaw S).toMeasure
@@ -535,8 +547,8 @@ lemma plantedCliqueModel_seedNeighborhood_induce_factor {S T U : Finset (Fin n)}
   rw [hN.measure_inter_preimage_eq_mul {U} E (measurableSet_singleton U) hE,
     ← Measure.map_apply (measurable_of_finite _) hE, plantedMeasure_induce]
 
-/-- Every neighborhood outcome of nonzero probability contains all the planted vertices
-outside the seed. -/
+/-- In the fair planted-clique model with fixed planted set `S` and seed `T ⊆ S`,
+every outcome `U` of the common neighborhood of `T` with nonzero probability contains `S \ T`. -/
 lemma plantedCliqueModel_seedNeighborhood_subset_of_ne_zero {S T U : Finset (Fin n)}
     (hTS : T ⊆ S)
     (hU : ((plantedCliqueModel n).conditionalLaw S).toMeasure
