@@ -46,10 +46,12 @@ factor is `γ (y - ȳ₋) (y - ȳ₊)` with `ȳ∓ = (γ + s ∓ √((γ + s)² 
 
 ## Main results
 
-* `equilibria_and_convergence`: the source's Proposition 2.3 (the equilibria for `ν₀ = 0` and
-  their stability), Corollary 2.4 (the limit of every solution started in `[0, 1]`, region by
-  region, for `γ > 0`) and Proposition 3.1 (`ȳ₋ → u / s` as `γ → 0`), together with the
-  well-posedness of the equation on `[0, 1]`, its diploid form and the factorization above.
+* `equilibria_and_convergence`: the source's Proposition 2.3 as far as the page states it (the
+  equilibria for `ν₀ = 0`, and their stability for `γ = 0` and for `u > u⋆`; not its Table 1),
+  Corollary 2.4 (the limit of every solution started in `[0, 1]`, region by region, for `γ > 0`,
+  with the positions of `ȳ∓` that make the fit type persist in `Θ₂ᵃ` and bistable in
+  `Θ₂ᵇ ∪ Θ₃`) and Proposition 3.1 (`ȳ₋ → u / s` as `γ → 0⁺`), together with the well-posedness of
+  the equation on `[0, 1]`, its diploid form and the factorization above.
 
 ## Conventions
 
@@ -60,11 +62,12 @@ Proposition 2.7). They are not the diffusion-scaled `σ = 2Ns` and `θ = 4Nu` of
 `Domains/Biology/README.md`.
 
 An equilibrium is a zero of `F`. Stability uses the notions of
-`MathlibExt.Dynamics.EquilibriumStability` for the solutions on `[0, ∞)`: "stable" means Lyapunov
-stable and attracting every solution that starts close enough (the source defines a stable
-equilibrium as one attracting all nearby solutions, and also calls it locally asymptotically
-stable), "stable in `[0, 1]`" the same for solutions starting in `[0, 1]`, and "unstable" not
-Lyapunov stable.
+`MathlibExt.Dynamics.EquilibriumStability` for the solutions on `[0, ∞)`: "stable" means that a
+solution on `[0, ∞)` exists from every starting value and that the equilibrium is Lyapunov stable
+and attracts every solution that starts close enough (the source defines a stable equilibrium as
+one attracting all nearby solutions, and also calls it locally asymptotically stable); "stable in
+`[0, 1]`" means the same for the solutions starting in `[0, 1]`, and "unstable" not Lyapunov
+stable.
 
 ## References
 
@@ -255,6 +258,13 @@ theorem yPlus_lt_one (hγ : 0 < γ) (hsγ : s < γ) (hsu : s < u) : yPlus s γ u
     nlinarith
   linarith
 
+theorem yMinus_pos (hγ : 0 < γ) (hs : 0 ≤ s) (hu : 0 < u) : 0 < yMinus s γ u := by
+  unfold yMinus
+  have : √((γ + s) ^ 2 - 4 * u * γ) < γ + s := by
+    rw [Real.sqrt_lt' (by linarith)]
+    nlinarith
+  exact div_pos (by linarith) (by positivity)
+
 -- For `u < s`: `ȳ₋ < 1 < ȳ₊`.
 theorem yMinus_lt_one_lt_yPlus (hγ : 0 < γ) (hus : u < s) :
     yMinus s γ u < 1 ∧ 1 < yPlus s γ u := by
@@ -320,26 +330,41 @@ theorem field_eq_zero_iff_of_le (hγ : 0 < γ) (hu : u ≤ criticalRate s γ) (y
 
 /-! ### Stability -/
 
--- If `F > 0` below `1` and `F < 0` above `1`, then `1` is stable.
+-- If `F > 0` below `1` and `F < 0` above `1`, then a solution exists from every starting value,
+-- and `1` is stable.
 private lemma stable_one (hpos : ∀ y < 1, 0 < field s γ u 0 y)
     (hneg : ∀ y, 1 < y → field s γ u 0 y < 0) :
-    IsLyapunovStable (IsSolution s γ u 0) 1 univ ∧
+    (∀ y₀, ∃ y, IsSolution s γ u 0 y ∧ y 0 = y₀) ∧
+      IsLyapunovStable (IsSolution s γ u 0) 1 univ ∧
       ∃ δ > 0, IsGloballyAttracting (IsSolution s γ u 0) 1 (Metric.ball 1 δ) := by
   obtain ⟨h1, h2⟩ := isLyapunovStable_of_pos_of_neg (locallyLipschitz_field s γ u 0)
     (a := 1) (b := 0) (c := 2) zero_lt_one one_lt_two (field_zero_one s γ u)
     (fun y hy => hpos y hy.2) (fun y hy => hneg y hy.1) univ
-  refine ⟨h1, 1, one_pos, fun p hp hp0 => h2 p hp ⟨mem_univ _, ?_⟩⟩
-  rw [Real.ball_eq_Ioo] at hp0
-  exact ⟨by linarith [hp0.1], by linarith [hp0.2]⟩
+  refine ⟨fun y₀ => ?_, h1, 1, one_pos, fun p hp hp0 => h2 p hp ⟨mem_univ _, ?_⟩⟩
+  · obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact isCompact_Icc
+      ((locallyLipschitz_field s γ u 0).locallyLipschitzOn (s := Icc (min y₀ 1) (max y₀ 1)))
+    have hlo : 0 ≤ field s γ u 0 (min y₀ 1) := by
+      rcases (min_le_right y₀ 1).lt_or_eq with h | h
+      · exact (hpos _ h).le
+      · rw [h, field_zero_one]
+    have hhi : field s γ u 0 (max y₀ 1) ≤ 0 := by
+      rcases (le_max_right y₀ 1).lt_or_eq with h | h
+      · exact (hneg _ h).le
+      · rw [← h, field_zero_one]
+    obtain ⟨y, hy0, -, hy⟩ := exists_forall_hasDerivAt_mem_Icc (min_le_max) hK hlo hhi 0
+      ⟨min_le_left y₀ 1, le_max_left y₀ 1⟩
+    exact ⟨y, fun t ht => (hy t ht).hasDerivWithinAt, hy0⟩
+  · rw [Real.ball_eq_Ioo] at hp0
+    exact ⟨by linarith [hp0.1], by linarith [hp0.2]⟩
 
 theorem stable_one_of_zero_zero (hu : 0 < u) :
-    IsLyapunovStable (IsSolution 0 0 u 0) 1 univ ∧
+    (∀ y₀, ∃ y, IsSolution 0 0 u 0 y ∧ y 0 = y₀) ∧ IsLyapunovStable (IsSolution 0 0 u 0) 1 univ ∧
       ∃ δ > 0, IsGloballyAttracting (IsSolution 0 0 u 0) 1 (Metric.ball 1 δ) :=
   stable_one (fun y hy => by rw [field_zero_eq]; nlinarith)
     (fun y hy => by rw [field_zero_eq]; nlinarith)
 
 theorem stable_one_of_lt (hγ : 0 < γ) (hu : criticalRate s γ < u) :
-    IsLyapunovStable (IsSolution s γ u 0) 1 univ ∧
+    (∀ y₀, ∃ y, IsSolution s γ u 0 y ∧ y 0 = y₀) ∧ IsLyapunovStable (IsSolution s γ u 0) 1 univ ∧
       ∃ δ > 0, IsGloballyAttracting (IsSolution s γ u 0) 1 (Metric.ball 1 δ) :=
   stable_one (fun y hy => by rw [field_zero_eq]; nlinarith [quadratic_pos hγ hu y])
     (fun y hy => by rw [field_zero_eq]; nlinarith [quadratic_pos hγ hu y])
@@ -403,6 +428,12 @@ theorem not_isLyapunovStable_max_of_gamma_eq_zero (hs : 0 < s) (hus : u ≠ s) :
     have : y * s < u := (lt_div_iff₀ hs).1 hy.2
     rw [field_zero_eq]
     nlinarith [hy.1]
+
+-- For `γ = 0 < s = u`, `F(y) = s (y - 1)²` does not change sign at its double zero `1`, and no
+-- solution on `[0, ∞)` starts above `1`: those blow up in finite time.
+theorem IsSolution.apply_zero_le_one_of_eq (hs : 0 < s) {y : ℝ → ℝ} (hy : IsSolution s 0 s 0 y) :
+    y 0 ≤ 1 :=
+  apply_zero_le_of_mul_sq_le hs (fun z _ => by rw [field_zero_eq]; nlinarith) hy
 
 /-! ### Long-term behaviour for `γ > 0` -/
 
@@ -545,6 +576,24 @@ theorem tendsto_of_thetaTwoB_or_thetaThree (hγ : 0 < γ)
       (by rw [h1]; exact (field_eq_zero_iff_of_le hγ hu _).2 (Or.inr (Or.inr rfl)))
     rwa [h1] at this
 
+-- In `Θ₂ᵃ`, `ȳ₋ < 1`.
+theorem yMinus_lt_one_of_thetaTwoA (hγ : 0 < γ) (hs : 0 ≤ s) (h : ThetaTwoA s γ u) :
+    yMinus s γ u < 1 := by
+  rcases h with h | ⟨hus, hsγ⟩
+  · exact (yMinus_lt_one_lt_yPlus hγ h).1
+  · exact (yMinus_lt_one_of_eq hsγ hus hs).1
+
+-- In `Θ₂ᵇ ∪ Θ₃`, `0 < ȳ₋ ≤ ȳ₊ < 1`.
+theorem roots_of_thetaTwoB_or_thetaThree (hγ : 0 < γ) (hs : 0 ≤ s) (hu : 0 < u)
+    (h : ThetaTwoB s γ u ∨ ThetaThree s γ u) :
+    0 < yMinus s γ u ∧ yMinus s γ u ≤ yPlus s γ u ∧ yPlus s γ u < 1 := by
+  have hsγ : s < γ := by rcases h with h | h; exacts [h.1, h.2.2]
+  have hsu : s < u := by
+    rcases h with h | h
+    · rw [h.2]; exact lt_criticalRate hγ hsγ.ne
+    · exact h.1
+  exact ⟨yMinus_pos hγ hs hu, yMinus_le_yPlus hγ, yPlus_lt_one hγ hsγ hsu⟩
+
 /-! ### The limit `γ → 0` -/
 
 -- As `γ → 0⁺`, `ȳ₋ → u / s` (`s > 0`).
@@ -580,7 +629,7 @@ theorem tendsto_yMinus_nhdsGT_zero (hs : 0 < s) (u : ℝ) :
 
 /-- **Equilibria of the mutation–selection equation with pairwise interaction** (Baake, Cordero
 and Hummel 2022; numbered as in arXiv:1812.00872v3). Let `s ≥ 0`, `γ ≥ 0` and `u > 0`, and write
-`F = field s γ u ν₀`, `u⋆ = criticalRate s γ`, `ȳ∓ = yMinus s γ u`, `yPlus s γ u`.
+`F = field s γ u ν₀`, `u⋆ = criticalRate s γ`, `ȳ₋ = yMinus s γ u` and `ȳ₊ = yPlus s γ u`.
 
 1. For every `ν₀ ∈ [0, 1]` and `y₀ ∈ [0, 1]` the equation `y' = F(y)` has a solution on `[0, ∞)`
    with `y(0) = y₀`; any two such solutions agree on `[0, ∞)`, and they stay in `[0, 1]`.
@@ -590,24 +639,29 @@ and Hummel 2022; numbered as in arXiv:1812.00872v3). Let `s ≥ 0`, `γ ≥ 0` a
 3. For `ν₀ = 0`, `F(y) = (1 - y) (γ y² - (γ + s) y + u)`; for `γ > 0` the discriminant
    `(γ + s)² - 4 u γ` of the quadratic factor vanishes exactly when `u = u⋆`.
 
-Equilibria for `ν₀ = 0` (Proposition 2.3), with "stable" meaning Lyapunov stable and attracting
-every solution that starts within some `δ > 0` (and in `[0, 1]`, for "stable in `[0, 1]`"), and
-"unstable" not Lyapunov stable:
+Equilibria for `ν₀ = 0` (Proposition 2.3 as far as the page states it, not the source's Table 1).
+Here "stable" means that a solution on `[0, ∞)` exists from every starting value and that the
+equilibrium is Lyapunov stable and attracts every solution that starts within some `δ > 0`;
+"stable in `[0, 1]`" means Lyapunov stable and attracting for the solutions starting in `[0, 1]`,
+which exist by item 1; "unstable" means not Lyapunov stable.
 
-4. if `γ = s = 0`, `1` is the only equilibrium, and it is stable;
-5. if `γ = 0 < s`, the equilibria are `1` and `u / s`; the smaller is stable in `[0, 1]`, and if
-   `u ≠ s` the larger is unstable;
-6. if `γ > 0` and `u > u⋆`, `1` is the only equilibrium, and it is stable;
-7. if `γ > 0` and `u ≤ u⋆`, the equilibria are `1`, `ȳ₋` and `ȳ₊`.
+4. If `γ = s = 0`, `1` is the only equilibrium, and it is stable.
+5. If `γ = 0 < s`, the equilibria are `1` and `u / s`; the smaller is stable in `[0, 1]`; if
+   `u ≠ s`, the larger is unstable; if `u = s`, so that both are `1`, no solution on `[0, ∞)`
+   starts above `1` (the source's proof calls `1` unstable in `ℝ` there).
+6. If `γ > 0` and `u > u⋆`, `1` is the only equilibrium, and it is stable.
+7. If `γ > 0` and `u ≤ u⋆`, the equilibria are `1`, `ȳ₋` and `ȳ₊`.
 
 Long-term behaviour for `γ > 0` and `ν₀ = 0` (Corollary 2.4), for every solution `y` with
 `y(0) ∈ [0, 1]`:
 
 8. exactly one of the regions `Θ₁`, `Θ₂ᵃ`, `Θ₂ᵇ`, `Θ₃` (eq. (2.3)) contains `(u, s, γ)`;
-9. in `Θ₁`, `y(t) → 1`;
-10. in `Θ₂ᵃ`, `y(t) → 1` if `y(0) = 1`, and `y(t) → ȳ₋` if `y(0) < 1`;
-11. in `Θ₂ᵇ ∪ Θ₃`, `y(t) → ȳ₋` if `y(0) < ȳ₊`, `y(t) → ȳ₊` if `y(0) = ȳ₊`, and `y(t) → 1` if
-    `y(0) > ȳ₊`.
+9. in `Θ₁`, `y(t) → 1`: the fit type goes extinct;
+10. in `Θ₂ᵃ`, `ȳ₋ < 1`, `y(t) → 1` if `y(0) = 1`, and `y(t) → ȳ₋` if `y(0) < 1`: the fit type
+    persists from any positive frequency `1 - y(0)`;
+11. in `Θ₂ᵇ ∪ Θ₃`, `0 < ȳ₋ ≤ ȳ₊ < 1`, and `y(t) → ȳ₋` if `y(0) < ȳ₊`, `y(t) → ȳ₊` if
+    `y(0) = ȳ₊`, and `y(t) → 1` if `y(0) > ȳ₊`: bistability, in which a rare fit type
+    (`y(0) > ȳ₊`) goes extinct.
 
 12. If `s > 0`, then `ȳ₋ → u / s` as `γ → 0⁺` (Proposition 3.1). -/
 theorem equilibria_and_convergence (hs : 0 ≤ s) (hγ : 0 ≤ γ) (hu : 0 < u) :
@@ -622,14 +676,17 @@ theorem equilibria_and_convergence (hs : 0 ≤ s) (hγ : 0 ≤ γ) (hu : 0 < u) 
     (∀ y, field s γ u 0 y = (1 - y) * (γ * y ^ 2 - (γ + s) * y + u)) ∧
     (0 < γ → ((γ + s) ^ 2 - 4 * u * γ = 0 ↔ u = criticalRate s γ)) ∧
     (γ = 0 → s = 0 → (∀ y, field s γ u 0 y = 0 ↔ y = 1) ∧
+      (∀ y₀, ∃ y, IsSolution s γ u 0 y ∧ y 0 = y₀) ∧
       IsLyapunovStable (IsSolution s γ u 0) 1 univ ∧
       ∃ δ > 0, IsGloballyAttracting (IsSolution s γ u 0) 1 (Metric.ball 1 δ)) ∧
     (γ = 0 → 0 < s → (∀ y, field s γ u 0 y = 0 ↔ y = 1 ∨ y = u / s) ∧
       (IsLyapunovStable (IsSolution s γ u 0) (min 1 (u / s)) (Icc 0 1) ∧
         ∃ δ > 0, IsGloballyAttracting (IsSolution s γ u 0) (min 1 (u / s))
           (Icc 0 1 ∩ Metric.ball (min 1 (u / s)) δ)) ∧
-      (u ≠ s → ¬ IsLyapunovStable (IsSolution s γ u 0) (max 1 (u / s)) univ)) ∧
+      (u ≠ s → ¬ IsLyapunovStable (IsSolution s γ u 0) (max 1 (u / s)) univ) ∧
+      (u = s → ∀ y, IsSolution s γ u 0 y → y 0 ≤ 1)) ∧
     (0 < γ → criticalRate s γ < u → (∀ y, field s γ u 0 y = 0 ↔ y = 1) ∧
+      (∀ y₀, ∃ y, IsSolution s γ u 0 y ∧ y 0 = y₀) ∧
       IsLyapunovStable (IsSolution s γ u 0) 1 univ ∧
       ∃ δ > 0, IsGloballyAttracting (IsSolution s γ u 0) 1 (Metric.ball 1 δ)) ∧
     (0 < γ → u ≤ criticalRate s γ →
@@ -641,11 +698,12 @@ theorem equilibria_and_convergence (hs : 0 ≤ s) (hγ : 0 ≤ γ) (hu : 0 < u) 
         ¬ (ThetaTwoA s γ u ∧ ThetaThree s γ u) ∧ ¬ (ThetaTwoB s γ u ∧ ThetaThree s γ u)) ∧
       (ThetaOne s γ u → ∀ y, IsSolution s γ u 0 y → y 0 ∈ Icc (0 : ℝ) 1 →
         Tendsto y atTop (𝓝 1)) ∧
-      (ThetaTwoA s γ u → ∀ y, IsSolution s γ u 0 y → y 0 ∈ Icc (0 : ℝ) 1 →
+      (ThetaTwoA s γ u → yMinus s γ u < 1 ∧ ∀ y, IsSolution s γ u 0 y → y 0 ∈ Icc (0 : ℝ) 1 →
         (y 0 = 1 → Tendsto y atTop (𝓝 1)) ∧
         (y 0 < 1 → Tendsto y atTop (𝓝 (yMinus s γ u)))) ∧
-      (ThetaTwoB s γ u ∨ ThetaThree s γ u → ∀ y, IsSolution s γ u 0 y →
-        y 0 ∈ Icc (0 : ℝ) 1 →
+      (ThetaTwoB s γ u ∨ ThetaThree s γ u →
+        (0 < yMinus s γ u ∧ yMinus s γ u ≤ yPlus s γ u ∧ yPlus s γ u < 1) ∧
+        ∀ y, IsSolution s γ u 0 y → y 0 ∈ Icc (0 : ℝ) 1 →
         (y 0 < yPlus s γ u → Tendsto y atTop (𝓝 (yMinus s γ u))) ∧
         (y 0 = yPlus s γ u → Tendsto y atTop (𝓝 (yPlus s γ u))) ∧
         (yPlus s γ u < y 0 → Tendsto y atTop (𝓝 1)))) ∧
@@ -655,8 +713,10 @@ theorem equilibria_and_convergence (hs : 0 ≤ s) (hγ : 0 ≤ γ) (hu : 0 < u) 
     fun hγ0 hu' => ⟨field_eq_zero_iff_of_lt hγ0 hu', stable_one_of_lt hγ0 hu'⟩,
     fun hγ0 hu' => field_eq_zero_iff_of_le hγ0 hu', fun hγ0 => ⟨theta_partition hγ0,
       fun h y hy hy0 => tendsto_one_of_thetaOne hγ0 h hy hy0,
-      fun h y hy _ => tendsto_of_thetaTwoA hγ0 hs h hy,
-      fun h y hy hy0 => tendsto_of_thetaTwoB_or_thetaThree hγ0 h hy hy0⟩,
+      fun h => ⟨yMinus_lt_one_of_thetaTwoA hγ0 hs h,
+        fun y hy _ => tendsto_of_thetaTwoA hγ0 hs h hy⟩,
+      fun h => ⟨roots_of_thetaTwoB_or_thetaThree hγ0 hs hu h,
+        fun y hy hy0 => tendsto_of_thetaTwoB_or_thetaThree hγ0 h hy hy0⟩⟩,
     fun hs0 => tendsto_yMinus_nhdsGT_zero hs0 u⟩
   · obtain ⟨y, hy, hy0, -⟩ := exists_isSolution (s := s) (γ := γ) hu.le hν₀ hy₀
     exact ⟨y, hy, hy0⟩
@@ -665,7 +725,9 @@ theorem equilibria_and_convergence (hs : 0 ≤ s) (hγ : 0 ≤ γ) (hu : 0 < u) 
   · subst h0 hs0
     exact ⟨field_eq_zero_iff_of_zero_zero hu.ne', stable_one_of_zero_zero hu⟩
   · subst h0
-    exact ⟨field_eq_zero_iff_of_gamma_eq_zero hs0, stable_min_of_gamma_eq_zero hs0 hu,
-      not_isLyapunovStable_max_of_gamma_eq_zero hs0⟩
+    refine ⟨field_eq_zero_iff_of_gamma_eq_zero hs0, stable_min_of_gamma_eq_zero hs0 hu,
+      not_isLyapunovStable_max_of_gamma_eq_zero hs0, fun hus y hy => ?_⟩
+    subst hus
+    exact hy.apply_zero_le_one_of_eq hs0
 
 end Domains.Biology.PopulationGenetics.MutationSelectionInteraction
