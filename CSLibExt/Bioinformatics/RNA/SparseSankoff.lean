@@ -48,18 +48,20 @@ closing pair `c : Option (ℕ × ℕ)`.
 
 ## Main results
 
-* `card_represented_mul_le_one` (proof of Theorem 1): each position is represented for at most
-  `1 / min θ₂ θ₃` candidate pairs, because the events "`i` is unpaired in the loop closed by `c`"
-  and "`i` ends a pair lying in the loop closed by `c`" are disjoint over `c`
-  (`sum_loopProb_le_one`).
+* `card_represented_mul_le_one` (proof of Theorem 1): for each position `i`, the number of
+  candidate pairs for which `i` is represented, times `min θ₂ θ₃`, is at most `1`, because the
+  events "`i` is unpaired in the loop closed by `c`" and "`i` ends a pair lying in the loop closed
+  by `c`" are disjoint over `c` (`sum_loopProb_le_one`).
 * `card_filter_fst_mul_le_one`, `card_endsAt_mul_le_one`, `card_candidates_mul_le`
-  (Section 3.3.3): at most `1 / θ₁` candidate pairs start or end at a position, so there are at
-  most `n / θ₁` candidates.
-* `sum_card_representedSet_mul_le`: the candidates of `A` have at most `n / min θ₂ θ₃`
-  represented positions in total.
+  (Section 3.3.3): the number of candidate pairs starting at a position, and the number ending at
+  a position, times `θ₁`, are at most `1`; the number of all candidate pairs, times `θ₁`, is at
+  most `n`.
+* `sum_card_representedSet_mul_le`: the total number of represented positions of the candidates
+  of `A`, times `min θ₂ θ₃`, is at most `n`.
 * `entryCount_mul_le`, `caseCount_mul_le` (the complexity half of Theorem 1): for thresholds in
-  `[0, 1]`, SPARSE stores at most `5 n m / (θ₁² min(θ₂, θ₃)²)` entries and evaluates at most
-  `15 n m / (θ₁² min(θ₂, θ₃)²)` recursion cases, so it runs in `O(n m)` time and space.
+  `[0, 1]`, the number of entries SPARSE stores, times `θ₁² min(θ₂, θ₃)²`, is at most `5 n m`, and
+  the number of recursion cases it evaluates, times the same factor, is at most `15 n m`; so for
+  fixed thresholds in `(0, 1]` it runs in `O(n m)` time and space.
 * `loopTable_eq_predecessor`, `sparseLoopTable_eq_predecessor` (Lemma 1): if the base-match and
   base-pair-match cases are disabled at unrepresented positions, every entry equals the entry at
   the predecessors plus the gaps, `M(x, y) = M(x*, y*) + (x - x*) γ + (y - y*) γ`, for every gap
@@ -227,7 +229,7 @@ structure Ensemble {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B) 
   weight : Finset (ℕ × ℕ) → 𝕜
   /-- Every structure of the ensemble is a secondary structure of `s`. -/
   isStructure : ∀ P ∈ support, IsStructure pair m s P
-  /-- Weights are nonnegative. -/
+  /-- Weights are nonnegative on the support: `0 ≤ weight P` for every `P ∈ support`. -/
   weight_nonneg : ∀ P ∈ support, 0 ≤ weight P
 
 namespace Ensemble
@@ -413,7 +415,9 @@ def candidates (θ₁ : 𝕜) : Finset (ℕ × ℕ) :=
   (range s.length ×ˢ range s.length).filter fun a => a.1 < a.2 ∧ θ₁ ≤ E.pairProb a
 
 omit [IsStrictOrderedRing 𝕜] in
-/-- **Membership in the candidate set.** -/
+/-- **Membership in the candidate set.** A pair `a` is a candidate for `θ₁` if and only if its
+ends are positions of `s` with `a.1 < a.2` and `θ₁ ≤ Pr[a | A]`:
+`a ∈ E.candidates θ₁ ↔ a.1 < s.length ∧ a.2 < s.length ∧ a.1 < a.2 ∧ θ₁ ≤ E.pairProb a`. -/
 theorem mem_candidates {θ₁ : 𝕜} {a : ℕ × ℕ} :
     a ∈ E.candidates θ₁ ↔ a.1 < s.length ∧ a.2 < s.length ∧ a.1 < a.2 ∧ θ₁ ≤ E.pairProb a := by
   simp [candidates, and_assoc]
@@ -450,8 +454,8 @@ doi:10.1093/bioinformatics/btv185, Section 3.3.2, Definition 3. -/
 def representedSet (θ₁ θ₂ θ₃ : 𝕜) (a : ℕ × ℕ) : Finset ℕ :=
   (range s.length).filter (E.IsRepresented θ₁ θ₂ θ₃ a)
 
-/-- **At most `1 / θ₁` candidates per left end.** For every position `i`, the number of candidate
-pairs starting at `i`, times `θ₁`, is at most `1`.
+/-- **Candidates per left end.** For every position `i`, the number of candidate pairs starting at
+`i`, times `θ₁`, is at most `1`; for `θ₁ > 0`, at most `1 / θ₁` candidate pairs start at `i`.
 
 Source: S. Will, C. Otto, M. Miladi, M. Möhl and R. Backofen, "SPARSE: quadratic time simultaneous
 alignment and folding of RNAs without sequence-based heuristics", Bioinformatics 31(15) (2015),
@@ -463,9 +467,10 @@ theorem card_filter_fst_mul_le_one (θ₁ : 𝕜) (i : ℕ) :
     (E.mem_candidates.mp (mem_filter.mp ha).1).2.2.2).trans
     (E.sum_pairProb_le_one_of_fst _ i fun a ha => (mem_filter.mp ha).2)
 
-/-- **At most `1 / θ₁` candidates per right end.** For every position `i`, the number of candidate
-pairs ending at `i`, times `θ₁`, is at most `1`; so an entry of the sparsified loop matrix has at
-most `1 / θ₁²` base-pair-match cases.
+/-- **Candidates per right end.** For every position `i`, the number of candidate pairs ending at
+`i`, times `θ₁`, is at most `1`: `((E.endsAt θ₁ i).card : 𝕜) * θ₁ ≤ 1`. Background: for `θ₁ > 0`
+this leaves at most `1 / θ₁` candidate pairs ending at `i` in each sequence; see `caseCount_mul_le`
+for the bound on the total number of recursion cases.
 
 Source: S. Will, C. Otto, M. Miladi, M. Möhl and R. Backofen, "SPARSE: quadratic time simultaneous
 alignment and folding of RNAs without sequence-based heuristics", Bioinformatics 31(15) (2015),
@@ -701,8 +706,8 @@ private theorem mem_candidates_of_structure {C : Type*} {pair : C → C → Prop
 
 Source: S. Will, C. Otto, M. Miladi, M. Möhl and R. Backofen, "SPARSE: quadratic time simultaneous
 alignment and folding of RNAs without sequence-based heuristics", Bioinformatics 31(15) (2015),
-doi:10.1093/bioinformatics/btv185, Section 3.3.2 ("only matrices for base pairs a and b satisfying
-Condition (C1) are considered"). -/
+doi:10.1093/bioinformatics/btv185, Section 3.3.1, paragraph after Definition 2 ("only matrices for
+base pairs a and b satisfying Condition (C1) are considered"). -/
 theorem subset_candidates (h : IsSparse EA EB θ₁ θ₂ θ₃ S T Al) :
     S ⊆ EA.candidates θ₁ ∧ T ⊆ EB.candidates θ₁ :=
   ⟨fun _ ha => mem_candidates_of_structure EA h.triple.structureA h.pairA ha,
@@ -820,12 +825,14 @@ private theorem foldl_eq_self {α β : Type*} (g : α → β → α) (hg : ∀ a
   | cons b l ih => simp only [List.foldl_cons, hg, ih]
 
 omit [IsOrderedAddMonoid R] in
-/-- **Boundary row of the loop matrix.** -/
+/-- **Boundary row of the loop matrix.** Row `0` of the loop matrix is the all-gap boundary:
+`M(0, y) = y • γ`, that is, `loopTable γ diag pg 0 y = y • γ`. -/
 theorem loopTable_zero_left (y : ℕ) : loopTable γ diag pg 0 y = y • γ := by
   rw [loopTable]
 
 omit [IsOrderedAddMonoid R] in
-/-- **Boundary column of the loop matrix.** -/
+/-- **Boundary column of the loop matrix.** Column `0` of the loop matrix is the all-gap boundary:
+`M(x, 0) = x • γ`, that is, `loopTable γ diag pg x 0 = x • γ`. -/
 theorem loopTable_zero_right (x : ℕ) : loopTable γ diag pg x 0 = x • γ := by
   cases x <;> rw [loopTable]
 
@@ -882,7 +889,8 @@ def predecessor (rep : ℕ → Prop) [DecidablePred rep] : ℕ → ℕ
   | 0 => 0
   | x + 1 => if rep (x + 1) then x + 1 else predecessor rep x
 
-/-- **The predecessor comes first.** -/
+/-- **The predecessor comes first.** The predecessor of `x` is at most `x`:
+`predecessor rep x ≤ x`. -/
 theorem predecessor_le (rep : ℕ → Prop) [DecidablePred rep] (x : ℕ) : predecessor rep x ≤ x := by
   induction x with
   | zero => exact le_rfl
@@ -1100,7 +1108,8 @@ private theorem sum_sum_add (PA PB : Finset (ℕ × ℕ)) (f g : ℕ × ℕ → 
       (PB.card : 𝕜) * ∑ a ∈ PA, f a + (PA.card : 𝕜) * ∑ b ∈ PB, g b := by
   simp only [sum_add_distrib, sum_const, nsmul_eq_mul, mul_sum]
 
-/-- **Quadratic space.** For thresholds in `[0, 1]`, SPARSE stores at most
+/-- **Quadratic space.** For thresholds in `[0, 1]`, the number of entries SPARSE stores, times
+`θ₁² min(θ₂, θ₃)²`, is at most `5 n m`; so for thresholds in `(0, 1]` it stores at most
 `5 n m / (θ₁² min(θ₂, θ₃)²)` entries.
 
 Source: S. Will, C. Otto, M. Miladi, M. Möhl and R. Backofen, "SPARSE: quadratic time simultaneous
@@ -1170,7 +1179,8 @@ private theorem sum_mul_le_sum {ι : Type*} (J : Finset ι) (g h : ι → 𝕜) 
   rw [sum_mul]
   exact sum_le_sum hgh
 
-/-- **Quadratic time.** For thresholds in `[0, 1]`, SPARSE evaluates at most
+/-- **Quadratic time.** For thresholds in `[0, 1]`, the number of recursion cases SPARSE evaluates,
+times `θ₁² min(θ₂, θ₃)²`, is at most `15 n m`; so for thresholds in `(0, 1]` it evaluates at most
 `15 n m / (θ₁² min(θ₂, θ₃)²)` recursion cases.
 
 Source: S. Will, C. Otto, M. Miladi, M. Möhl and R. Backofen, "SPARSE: quadratic time simultaneous
