@@ -12,3 +12,5 @@ For the bound, negate the functions and consider their lower envelope. No pair o
 ## Sources
 
 - L. J. Guibas, "Kinetic data structures: a state of the art report", §5, on upper envelopes in the time–position plane. <https://doi.org/10.1201/9781439863886-22>
+- [*Computational Geometry*, ETH Zürich, autumn 2013, Chapter 12](https://ti.inf.ethz.ch/ew/courses/CG13/lecture/Chapter%2012.pdf): Observation 12.3 maps lower envelopes to Davenport–Schinzel sequences, and Lemma 12.5 gives $\lambda_1(k)=k$. Apply the bound to the negated trajectories for the upper envelope.
+- [J. Erickson, *CS 573: Topics in Algorithms: Advanced Data Structures*, Lecture 11, scribed by Tracy Grauman (Spring 2006)](https://jeffe.cs.illinois.edu/teaching/datastructures/2006/notes/11-kineticds.pdf), §11.3.2, on the faster-growing contender winning immediately after a tie.

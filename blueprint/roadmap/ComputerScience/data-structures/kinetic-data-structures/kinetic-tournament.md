@@ -13,3 +13,4 @@ A root-winner change means a change of the point's identity, not a change in the
 ## Sources
 
 - L. J. Guibas, "Kinetic data structures: a state of the art report", §5, "An example KDS". <https://doi.org/10.1201/9781439863886-22>
+- [J. Erickson, *CS 573: Topics in Algorithms: Advanced Data Structures*, Lecture 11, scribed by Tracy Grauman (Spring 2006)](https://jeffe.cs.illinois.edu/teaching/datastructures/2006/notes/11-kineticds.pdf), §11.3.2, on the balanced comparison tournament and the faster-growing child taking over immediately after a tie.
