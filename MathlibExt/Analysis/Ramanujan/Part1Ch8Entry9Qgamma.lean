@@ -268,19 +268,24 @@ private lemma entry9_two_mul_rhs (x : ℂ) :
     1 / (2 * x) + 1 / 2 + 1 / 2 = 1 / (2 * x) + 1 := by
   ring
 
-private lemma entry9_two_mul_side {x : ℂ} (hx : 0 < x.re) :
-    ∀ m : ℕ, 2 * (1 / (2 * x) + 1 / 2) ≠ -((m : ℕ) : ℂ) := by
+/-- A complex number with positive real part is not of the form `-m` for any natural `m`. -/
+private lemma entry9_ne_neg_natCast_of_re_pos {z : ℂ} (hz : 0 < z.re) :
+    ∀ m : ℕ, z ≠ -(m : ℂ) := by
   intro m hm
-  have h2s := entry9_two_mul_lhs hx
-  rw [h2s] at hm
-  have hpos : (0 : ℝ) < (1 / x + 1).re := by
-    rw [Complex.add_re, Complex.one_re]
-    have h := entry9_re_inv_pos hx
-    linarith
   have hre := congrArg Complex.re hm
   rw [Complex.neg_re, Complex.natCast_re] at hre
   have hm0 : (0 : ℝ) ≤ ((m : ℕ) : ℝ) := Nat.cast_nonneg m
   linarith
+
+private lemma entry9_two_mul_side {x : ℂ} (hx : 0 < x.re) :
+    ∀ m : ℕ, 2 * (1 / (2 * x) + 1 / 2) ≠ -((m : ℕ) : ℂ) := by
+  intro m
+  rw [entry9_two_mul_lhs hx]
+  have hpos : (0 : ℝ) < (1 / x + 1).re := by
+    rw [Complex.add_re, Complex.one_re]
+    have h := entry9_re_inv_pos hx
+    linarith
+  exact entry9_ne_neg_natCast_of_re_pos hpos m
 
 private lemma entry9_unitPow_add {x y : ℂ} {u : ℝ} (hu : u ≠ 0) :
     chapter8UnitPow (x + y) u = chapter8UnitPow x u * chapter8UnitPow y u := by
@@ -790,21 +795,11 @@ private theorem entry9_realDigamma_bounds {y : ℝ} (hy : 0 < y) :
 
 private theorem entry9_complexDigamma_ofReal {y : ℝ} (hy : 0 < y) :
     Complex.digamma (y : ℂ) = (entry9RealDigamma y : ℂ) := by
-  have hC : ∀ m : ℕ, (y : ℂ) ≠ -(m : ℂ) := by
-    intro m hm
-    have hre := congrArg Complex.re hm
-    rw [Complex.ofReal_re] at hre
-    rw [Complex.neg_re, Complex.natCast_re] at hre
-    have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-    linarith
-  have hR : ∀ m : ℕ, y ≠ -(m : ℝ) := by
-    intro m hm
-    have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-    linarith
   have hC_diff : DifferentiableAt ℂ Complex.Gamma (y : ℂ) :=
-    Complex.differentiableAt_Gamma _ hC
+    (Complex.hasDerivAt_Gamma_of_re_pos (s := (y : ℂ))
+      (by simpa only [Complex.ofReal_re] using hy)).differentiableAt
   have hR_diff : DifferentiableAt ℝ Real.Gamma y :=
-    Real.differentiableAt_Gamma hR
+    (Real.hasDerivAt_Gamma_of_pos hy).differentiableAt
   have hC_has := hC_diff.hasDerivAt
   have hR_has := hR_diff.hasDerivAt
   have hC_ofReal : HasDerivAt (fun t : ℝ => Complex.Gamma (t : ℂ))
@@ -915,28 +910,20 @@ private theorem entry9_complexDigamma_diff_ofReal {a b : ℝ} (ha : 0 < a)
 
 private theorem entry9_s0_avoid {x : ℂ} (hx : 0 < x.re) :
     ∀ m : ℕ, (1 / (2 * x) + 1 / 2 : ℂ) ≠ -(m : ℂ) := by
-  intro m hm
   have hpos : (0 : ℝ) < (1 / (2 * x) + 1 / 2 : ℂ).re := by
     have h := entry9_re_inv_two_mul_pos hx
     have h12 : ((1 / 2 : ℂ)).re = 1 / 2 := by simp
     rw [Complex.add_re, h12]
     linarith
-  have hre := congrArg Complex.re hm
-  rw [Complex.neg_re, Complex.natCast_re] at hre
-  have hm0 : (0 : ℝ) ≤ ((m : ℕ) : ℝ) := Nat.cast_nonneg m
-  linarith
+  exact entry9_ne_neg_natCast_of_re_pos hpos
 
 private theorem entry9_t0_avoid {x : ℂ} (hx : 0 < x.re) :
     ∀ m : ℕ, (1 / (2 * x) + 1 : ℂ) ≠ -(m : ℂ) := by
-  intro m hm
   have hpos : (0 : ℝ) < (1 / (2 * x) + 1 : ℂ).re := by
     have h := entry9_re_inv_two_mul_pos hx
     rw [Complex.add_re, Complex.one_re]
     linarith
-  have hre := congrArg Complex.re hm
-  rw [Complex.neg_re, Complex.natCast_re] at hre
-  have hm0 : (0 : ℝ) ≤ ((m : ℕ) : ℝ) := Nat.cast_nonneg m
-  linarith
+  exact entry9_ne_neg_natCast_of_re_pos hpos
 
 private theorem entry9_s0_add_ne {x : ℂ} (hx : 0 < x.re) (m : ℕ) :
     (1 / (2 * x) + 1 / 2 : ℂ) + (m : ℂ) ≠ 0 := by
@@ -1246,6 +1233,19 @@ private theorem entry9_ratio_hasDerivAt_param {x : ℂ} (hx : 0 < x.re)
   rw [hRatio]
   exact htarget ▸ hdiv2
 
+/-- Every point of the open ball of radius `r` about `x0` has real part greater than
+`x0.re - r`. -/
+private lemma entry9_re_lt_of_mem_ball {x0 x : ℂ} {r : ℝ} (hx : x ∈ Metric.ball x0 r) :
+    x0.re - r < x.re := by
+  have hnorm : ‖x - x0‖ < r := by
+    rw [← dist_eq_norm]
+    exact Metric.mem_ball.mp hx
+  have hre : |x.re - x0.re| ≤ ‖x - x0‖ := by
+    rw [← Complex.sub_re]
+    exact Complex.abs_re_le_norm (x - x0)
+  have hneg := neg_abs_le (x.re - x0.re)
+  linarith
+
 private theorem entry9_denom_lower_bound {x0 : ℂ} (hx0 : 0 < x0.re) :
     ∃ c : ℝ, 0 < c ∧ ∀ x ∈ Metric.ball x0 (x0.re / 2),
       ∀ t ∈ Set.Ioc (0 : ℝ) 1,
@@ -1289,15 +1289,8 @@ private theorem entry9_denom_lower_bound {x0 : ℂ} (hx0 : 0 < x0.re) :
   have hdist : dist x x0 < r := Metric.mem_ball.mp hx
   have hnorm : ‖x - x0‖ < r := by
     rwa [dist_eq_norm] at hdist
-  have hre_bound : |x.re - x0.re| < r := by
-    have h1 : |x.re - x0.re| ≤ ‖x - x0‖ := by
-      have h2 := Complex.abs_re_le_norm (x - x0)
-      rwa [Complex.sub_re] at h2
-    exact lt_of_le_of_lt h1 hnorm
   have hx_re : delta < x.re := by
-    have h3 : -r < x.re - x0.re := by
-      have h4 := neg_lt_of_abs_lt hre_bound
-      linarith [h4]
+    have h := entry9_re_lt_of_mem_ball hx
     linarith
   have hx_re_pos : (0 : ℝ) < x.re := lt_trans hdelta_pos hx_re
   have hx_re_ge : delta ≤ x.re := le_of_lt hx_re
@@ -1403,18 +1396,8 @@ private theorem entry9_deriv_bound {x0 : ℂ} (hx0 : 0 < x0.re) (c : ℝ)
   have hlog_nonpos : Real.log t ≤ 0 :=
     Real.log_nonpos (le_of_lt ht_pos) ht_le1
   have habs_log : |Real.log t| = -Real.log t := abs_of_nonpos hlog_nonpos
-  have hdist : dist x x0 < x0.re / 2 := Metric.mem_ball.mp hx
-  have hnorm : ‖x - x0‖ < x0.re / 2 := by
-    rwa [dist_eq_norm] at hdist
-  have hre_bound : |x.re - x0.re| < x0.re / 2 := by
-    have h1 : |x.re - x0.re| ≤ ‖x - x0‖ := by
-      have h2 := Complex.abs_re_le_norm (x - x0)
-      rwa [Complex.sub_re] at h2
-    exact lt_of_le_of_lt h1 hnorm
   have hx_re : (0 : ℝ) < x.re := by
-    have h3 : -(x0.re / 2) < x.re - x0.re := by
-      have h4 := neg_lt_of_abs_lt hre_bound
-      linarith [h4]
+    have h := entry9_re_lt_of_mem_ball hx
     linarith
   have hPow : chapter8UnitPow x t
       = Complex.exp (x * ((Real.log t : ℝ) : ℂ)) := by
@@ -1534,17 +1517,7 @@ private theorem entry9_integral_differentiableOn :
         (volume.restrict (Set.uIoc 0 1)) := by
     filter_upwards [hs_mem] with x hx
     have hx_re : (0 : ℝ) < x.re := by
-      have hdist : dist x x0 < x0.re / 2 := Metric.mem_ball.mp hx
-      have hnorm : ‖x - x0‖ < x0.re / 2 := by
-        rwa [dist_eq_norm] at hdist
-      have hre_bound : |x.re - x0.re| < x0.re / 2 := by
-        have h1 : |x.re - x0.re| ≤ ‖x - x0‖ := by
-          have h2 := Complex.abs_re_le_norm (x - x0)
-          rwa [Complex.sub_re] at h2
-        exact lt_of_le_of_lt h1 hnorm
-      have h3 : -(x0.re / 2) < x.re - x0.re := by
-        have h4 := neg_lt_of_abs_lt hre_bound
-        linarith [h4]
+      have h := entry9_re_lt_of_mem_ball hx
       linarith
     have hcont := entry9_continuousOn_ratio_Icc hx_re
     rw [hIoc_eq]
@@ -1576,17 +1549,7 @@ private theorem entry9_integral_differentiableOn :
     have htIoc : t ∈ Set.Ioc (0 : ℝ) 1 := by
       rwa [hIoc_eq] at ht
     have hx_re : (0 : ℝ) < x.re := by
-      have hdist : dist x x0 < x0.re / 2 := Metric.mem_ball.mp hx
-      have hnorm : ‖x - x0‖ < x0.re / 2 := by
-        rwa [dist_eq_norm] at hdist
-      have hre_bound : |x.re - x0.re| < x0.re / 2 := by
-        have h1 : |x.re - x0.re| ≤ ‖x - x0‖ := by
-          have h2 := Complex.abs_re_le_norm (x - x0)
-          rwa [Complex.sub_re] at h2
-        exact lt_of_le_of_lt h1 hnorm
-      have h3 : -(x0.re / 2) < x.re - x0.re := by
-        have h4 := neg_lt_of_abs_lt hre_bound
-        linarith [h4]
+      have h := entry9_re_lt_of_mem_ball hx
       linarith
     exact entry9_ratio_hasDerivAt_param hx_re htIoc
   have hderiv :=
@@ -1616,13 +1579,7 @@ private theorem entry9_gamma_differentiableOn :
     DifferentiableOn ℂ Complex.Gamma {z : ℂ | 0 < z.re} := by
   intro z hz
   have hz' : (0 : ℝ) < z.re := hz
-  have havoid : ∀ m : ℕ, z ≠ -(m : ℂ) := by
-    intro m hm
-    have hre := congrArg Complex.re hm
-    rw [Complex.neg_re, Complex.natCast_re] at hre
-    have hm0 : (0 : ℝ) ≤ ((m : ℕ) : ℝ) := Nat.cast_nonneg m
-    linarith
-  exact (Complex.differentiableAt_Gamma _ havoid).differentiableWithinAt
+  exact (Complex.hasDerivAt_Gamma_of_re_pos hz').differentiableAt.differentiableWithinAt
 
 private theorem entry9_digamma_analyticOn :
     AnalyticOnNhd ℂ Complex.digamma {z : ℂ | 0 < z.re} := by
@@ -1631,13 +1588,7 @@ private theorem entry9_digamma_analyticOn :
   have hne : ∀ z ∈ {z : ℂ | 0 < z.re}, Complex.Gamma z ≠ 0 := by
     intro z hz
     have hz' : (0 : ℝ) < z.re := hz
-    have havoid : ∀ m : ℕ, z ≠ -(m : ℂ) := by
-      intro m hm
-      have hre := congrArg Complex.re hm
-      rw [Complex.neg_re, Complex.natCast_re] at hre
-      have hm0 : (0 : ℝ) ≤ ((m : ℕ) : ℝ) := Nat.cast_nonneg m
-      linarith
-    exact Complex.Gamma_ne_zero havoid
+    exact Complex.Gamma_ne_zero_of_re_pos hz'
   have hdiv : DifferentiableOn ℂ
       (fun z => deriv Complex.Gamma z / Complex.Gamma z)
       {z : ℂ | 0 < z.re} :=
