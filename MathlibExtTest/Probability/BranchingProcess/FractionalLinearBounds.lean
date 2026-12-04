@@ -45,6 +45,14 @@ example : fracLinearMatch (1 / 2) (1 / 2) (1 / 2) = 1 / 2 :=
 example : HasDerivAt (fracLinearMatch (1 / 2) (1 / 2)) (1 / 2) (1 / 2) :=
   hasDerivAt_fracLinearMatch_self (by norm_num) (by norm_num)
 
+/-- `fracLinearMatch (1 / 2) (1 / 2)` is the generating function of the linear-fractional law
+`linearFractional (1 - π) (1 - π / 2)` with `π = 2 / 3`; at `0` it is the mass `1 / 3` at `0`. -/
+example : pgf id (linearFractional (1 - (1 - 1 / 2) / (1 - 1 / 2 * (1 / 2)))
+    (1 - 1 / 2 * ((1 - 1 / 2) / (1 - 1 / 2 * (1 / 2))))).toMeasure 0 = 1 / 3 := by
+  rw [pgf_fracLinearMatch (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    ⟨le_rfl, zero_le_one⟩]
+  norm_num [fracLinearMatch, fracLinear]
+
 /-- `φ_FL^[2] 0 = q (1 - γ²) / (1 - γ² q) = 3 / 7` for `q = γ = 1 / 2`; directly,
 `φ_FL (φ_FL 0) = φ_FL (1 / 3) = 1 / (3 - 2 / 3) = 3 / 7`. -/
 example : (fracLinearMatch (1 / 2) (1 / 2))^[2] 0 = 3 / 7 := by
@@ -117,8 +125,9 @@ example (n : ℕ) : extinctionProb (poissonMeasure 2) * (1 - extinctionRate (poi
 
 /-- At `x = 0` the Poisson comparison is strict: `φ_FL 0 < e^{-m}` (Bürger's remark after the
 proof of Theorem 4.1), since `0` is neither `q` nor `1`. -/
-example : fracLinearMatch (extinctionProb (poissonMeasure 2)) (extinctionRate (poissonMeasure 2)) 0 <
-    pgf id (poissonMeasure 2) 0 := by
+example :
+    fracLinearMatch (extinctionProb (poissonMeasure 2)) (extinctionRate (poissonMeasure 2)) 0 <
+      pgf id (poissonMeasure 2) 0 := by
   obtain ⟨hle, heq⟩ := fracLinearMatch_le_pgf_poissonMeasure (m := 2) (by norm_num)
     (x := 0) ⟨le_rfl, zero_le_one⟩
   refine lt_of_le_of_ne hle fun h => ?_
@@ -236,8 +245,7 @@ example : fracLinearThreshold (5 / 8) (1 / 8) = -1 := by
   norm_num
 
 /-- **The bound fails.** For `(p₀, p₁, p₂, p₃) = (1 / 10, 7 / 10, 0, 1 / 5)` (mean `13 / 10`),
-`p₀⁽ʳ⁾ > 3 / 10 > p₀`, so the fractional-linear lower bound fails for some `n` (it is `n = 1`),
-and the comparison fails on `[0, q]`. -/
+`p₀⁽ʳ⁾ > 3 / 10 > p₀`, so the fractional-linear lower bound fails for some `n`. -/
 example :
     ¬ ∀ n : ℕ, extinctionProb (law4 (1 / 10) (7 / 10) 0 (1 / 5)) *
         (1 - extinctionRate (law4 (1 / 10) (7 / 10) 0 (1 / 5)) ^ n) /
@@ -251,6 +259,25 @@ example :
   rw [(fracLinearMatch_le_iff_of_support_subset (law4_four_le _ _ _ _)
     (by rw [hr]; norm_num [mass4]) (by rw [hr]; norm_num [mass4])
     (by rw [hr, hr, hr]; norm_num [mass4])).1, hr, hr, hr]
+  simp only [mass4, not_le, fracLinearThreshold]
+  have hs : Real.sqrt (8 * (1 / 5) + (0 + 1 / 5) ^ 2) < 7 / 5 := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    norm_num
+  nlinarith
+
+/-- **The comparison fails.** For the same law, `φ_FL ≤ φ` fails somewhere on `[0, q]`. -/
+example :
+    ¬ ∀ x ∈ Icc 0 (extinctionProb (law4 (1 / 10) (7 / 10) 0 (1 / 5))),
+      fracLinearMatch (extinctionProb (law4 (1 / 10) (7 / 10) 0 (1 / 5)))
+          (extinctionRate (law4 (1 / 10) (7 / 10) 0 (1 / 5))) x ≤
+        pgf id (law4 (1 / 10) (7 / 10) 0 (1 / 5)) x := by
+  have : IsProbabilityMeasure (law4 (1 / 10) (7 / 10) 0 (1 / 5)) :=
+    isProbabilityMeasure_law4 (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+  have hr := fun k => law4_real (a := 1 / 10) (b := 7 / 10) (c := 0) (d := 1 / 5) (by norm_num)
+    (by norm_num) le_rfl (by norm_num) k
+  rw [(fracLinearMatch_le_iff_of_support_subset (law4_four_le _ _ _ _)
+    (by rw [hr]; norm_num [mass4]) (by rw [hr]; norm_num [mass4])
+    (by rw [hr, hr, hr]; norm_num [mass4])).2.1, hr, hr, hr]
   simp only [mass4, not_le, fracLinearThreshold]
   have hs : Real.sqrt (8 * (1 / 5) + (0 + 1 / 5) ^ 2) < 7 / 5 := by
     rw [Real.sqrt_lt' (by norm_num)]

@@ -28,7 +28,9 @@ Bürger's basic result (`law_real_zero_mem_Icc_of_fracLinearMatch_le`) bounds th
 `P⁽ⁿ⁾ = P(Z_n = 0)` of extinction by generation `n` of a Galton–Watson process once the
 fractional-linear function `φ_FL = fracLinearMatch q γ`, matched to the offspring generating
 function `φ` at the extinction probability `q` (value `q`, slope `γ = φ'(q)`), lies below `φ` on
-`[0, q]`. This file proves that comparison, and so the bounds, for four families of offspring laws.
+`[0, q]`. This file proves that comparison, and so the bounds, for Poisson, binomial and
+negative-binomial offspring, and characterizes the offspring laws on `{0, 1, 2, 3}` for which it
+holds.
 
 ## Main definitions
 
@@ -43,9 +45,9 @@ function `φ` at the extinction probability `q` (value `q`, slope `γ = φ'(q)`)
   `Bin(k, p)` with `k ≥ 2`, `k p > 1` and `p < 1` (Theorem 4.4, Corollary 4.5): `q = ξ ^ k` with
   `p = (1 - ξ) / (1 - ξ ^ k)`, and `φ_FL ≤ φ` on `[0, 1]`, with equality iff `x = q` or `x = 1`.
 * `fracLinearMatch_le_pgf_negBinomialMeasure`, `law_real_zero_mem_Icc_negBinomialMeasure`:
-  negative-binomial offspring with size `r ≥ 2` and mean `μ > 1` (Theorem 4.6, Corollary 4.7):
-  with `p = r / (r + μ)`, `q = ζ ^ r` and `p = ζ (1 - ζ ^ r) / (1 - ζ ^ (r + 1))`, and
-  `φ_FL ≤ φ` on `[0, q]`, with equality iff `x = q`.
+  negative-binomial offspring with natural size `r ≥ 2` and mean `μ > 1` (Theorem 4.6,
+  Corollary 4.7): with `p = r / (r + μ)`, `q = ζ ^ r` and `p = ζ (1 - ζ ^ r) / (1 - ζ ^ (r + 1))`,
+  and `φ_FL ≤ φ` on `[0, q]`, with equality iff `x = q`.
 * `fracLinearMatch_le_iff_of_support_subset`: offspring laws on `{0, 1, 2, 3}` with `p₀, p₃ > 0`
   and mean `> 1` (Theorem 4.11 and Corollary 4.12(1)): the lower bound holds for every `n`, and
   the comparison holds on `[0, q]`, and on `[0, 1]`, each iff `p₀⁽ʳ⁾ ≤ p₀`.
@@ -59,7 +61,8 @@ For every comparison we write `φ x - φ_FL x = E(x) / D(x)` with
 * Binomial and negative-binomial offspring: with `ξ = 1 - p + p q` and `u = (1 - p + p x) / ξ`,
   respectively `ζ = p / (1 - (1 - p) q)` and `s = p / (1 - (1 - p) x) / ζ`,
   `E(x) = q (1 - u ξ) (u - 1) C(u)`, respectively `s E(x) = q (1 - s ζ) (s - 1) C(s)`, where
-  `C(u) = (∑_{i<k} u^i)(∑_{j<k} ξ^j) - k ∑_{i<k} (u ξ)^i`. Chebyshev's sum inequality gives
+  `C(u) = (∑_{i<k} u^i)(∑_{j<k} ξ^j) - k ∑_{i<k} (u ξ)^i` (for negative-binomial offspring, `C(s)`
+  takes `r` and `ζ` in place of `k` and `ξ`). Chebyshev's sum inequality gives
   `(u - 1) C(u) ≥ 0`, since `2 (u - 1) C(u) = ∑_{i,j<k} (u - 1)(u^i - u^j)(ξ^j - ξ^i)` and every
   term is nonnegative. This replaces the coefficient expansions of Bürger's Appendices A and B.
 * Poisson offspring: `h x = m (x - 1) - log φ_FL x` vanishes at `q` and `1` with `h' q = 0`, and
@@ -94,7 +97,9 @@ private lemma fracLinearDen_pos {q γ x : ℝ} (hq1 : q < 1) (hγ0 : 0 < γ) (h�
   have h2 : 0 < γ * (1 - q) := mul_pos hγ0 (by linarith)
   linarith
 
-/-- `y - φ_FL x = E / D`. -/
+/-- For `0 ≤ q < 1`, `0 < γ < 1` and `x ≤ 1`, `y - φ_FL x = E / D`, where
+`φ_FL = fracLinearMatch q γ`, `D = (1 - γ) (1 - x) + γ (1 - q)` and
+`E = (y - q) D - γ (1 - q) (x - q)`. -/
 private lemma sub_fracLinearMatch_eq {q γ x y : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (hγ0 : 0 < γ)
     (hγ1 : γ < 1) (hx : x ≤ 1) :
     y - fracLinearMatch q γ x =
@@ -107,7 +112,8 @@ private lemma sub_fracLinearMatch_eq {q γ x y : ℝ} (hq0 : 0 ≤ q) (hq1 : q <
   field_simp
   ring
 
-/-- `φ_FL x ≤ y` iff `0 ≤ E`. -/
+/-- For `0 ≤ q < 1`, `0 < γ < 1` and `x ≤ 1`, `φ_FL x ≤ y` iff `0 ≤ E`, with `φ_FL` and `E` as in
+`sub_fracLinearMatch_eq`. -/
 private lemma fracLinearMatch_le_iff {q γ x y : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (hγ0 : 0 < γ)
     (hγ1 : γ < 1) (hx : x ≤ 1) :
     fracLinearMatch q γ x ≤ y ↔
@@ -115,7 +121,8 @@ private lemma fracLinearMatch_le_iff {q γ x y : ℝ} (hq0 : 0 ≤ q) (hq1 : q <
   rw [← sub_nonneg, sub_fracLinearMatch_eq hq0 hq1 hγ0 hγ1 hx,
     le_div_iff₀ (fracLinearDen_pos hq1 hγ0 hγ1 hx), zero_mul]
 
-/-- `φ_FL x = y` iff `E = 0`. -/
+/-- For `0 ≤ q < 1`, `0 < γ < 1` and `x ≤ 1`, `φ_FL x = y` iff `E = 0`, with `φ_FL` and `E` as in
+`sub_fracLinearMatch_eq`. -/
 private lemma fracLinearMatch_eq_iff {q γ x y : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (hγ0 : 0 < γ)
     (hγ1 : γ < 1) (hx : x ≤ 1) :
     fracLinearMatch q γ x = y ↔
@@ -218,8 +225,9 @@ section Binomial
 
 variable {k : ℕ} {p ξ x : ℝ}
 
-/-- The key identity for binomial offspring: with `p (1 - ξ ^ k) = 1 - ξ`, `q = ξ ^ k`,
-`γ = k p ξ ^ (k - 1)` and `1 - p + p x = u ξ`, `E(x) = q (1 - u ξ) (u - 1) C(u)`. -/
+/-- The key identity for binomial offspring: for `k ≥ 1`, `p ≠ 0` and `ξ ^ k ≠ 1`, with
+`p (1 - ξ ^ k) = 1 - ξ`, `q = ξ ^ k`, `γ = k p ξ ^ (k - 1)` and `1 - p + p x = u ξ`,
+`E(x) = q (1 - u ξ) (u - 1) C(u)`. -/
 private lemma binomial_key (hk : 1 ≤ k) {u : ℝ} (hp : p ≠ 0) (hξ : ξ ^ k ≠ 1)
     (hpξ : p * (1 - ξ ^ k) = 1 - ξ) (hx : 1 - p + p * x = u * ξ) :
     ((u * ξ) ^ k - ξ ^ k) * ((1 - k * p * ξ ^ (k - 1)) * (1 - x) +
@@ -376,9 +384,10 @@ end Binomial
 
 section NegativeBinomial
 
-/-- The key identity for negative-binomial offspring: with `s ζ (1 - (1 - p) x) = p`,
-`ζ (1 - (1 - p) ζ ^ r) = p` (so `q = ζ ^ r` is the fixed point) and `G p = r (1 - p) ζ ζ ^ r`
-(`G` the slope at `q`), `s E(x) = q (1 - s ζ) (s - 1) C(s)`. -/
+/-- The key identity for negative-binomial offspring: for `p ≠ 1`, `ζ ≠ 0` and `ζ ≠ 1`, with
+`s ζ (1 - (1 - p) x) = p`, `ζ (1 - (1 - p) ζ ^ r) = p` (so `q = ζ ^ r` is the fixed point) and
+`G p = r (1 - p) ζ ζ ^ r` (`G` the slope at `q`), `s E(x) = q (1 - s ζ) (s - 1) C(s)`, where `E`
+is taken with `γ = G`. -/
 private lemma negBinomial_key {r : ℕ} {p ζ x s G : ℝ} (hp1 : 1 - p ≠ 0) (hζ : ζ ≠ 0)
     (hζ1 : ζ ≠ 1) (hz : s * ζ * (1 - (1 - p) * x) = p) (hzq : ζ * (1 - (1 - p) * ζ ^ r) = p)
     (hG : G * p = r * (1 - p) * ζ * ζ ^ r) :
@@ -419,8 +428,8 @@ private lemma negBinomial_key {r : ℕ} {p ζ x s G : ℝ} (hp1 : 1 - p ≠ 0) (
       ((s - 1) * (1 - U * X)) * hG
   rw [hL, hR]
 
-/-- The generating function of the negative binomial law `negBinomialMeasure r μ` on `[-1, 1]`:
-`(p / (1 - (1 - p) x)) ^ r` with `p = r / (r + μ)`. -/
+/-- For `r > 0` and `μ ≥ 0`, the generating function of the negative binomial law
+`negBinomialMeasure r μ` on `[-1, 1]` is `(p / (1 - (1 - p) x)) ^ r` with `p = r / (r + μ)`. -/
 private lemma pgf_negBinomialMeasure {r μ : ℝ} (hr : 0 < r) (hμ : 0 ≤ μ) {x : ℝ}
     (hx : |x| ≤ 1) :
     pgf id (negBinomialMeasure r μ) x = (r / (r + μ) / (1 - (1 - r / (r + μ)) * x)) ^ r := by
@@ -433,7 +442,8 @@ private lemma pgf_negBinomialMeasure {r μ : ℝ} (hr : 0 < r) (hμ : 0 ≤ μ) 
   simp only [id_eq, Set.ofPred_eq_eq_singleton]
   rw [negBinomialMeasure_real_singleton hr hμ, negBinomialReal_eq_negBinomialPMF hr hμ, mul_comm]
 
-/-- The mean of the negative binomial law `negBinomialMeasure θ μ` is `μ`. -/
+/-- For `θ > 0` and `μ ≥ 0`, the mean of the negative binomial law `negBinomialMeasure θ μ` is
+`μ`. -/
 private lemma mean_negBinomialMeasure {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) :
     mean (negBinomialMeasure θ μ) = ENNReal.ofReal μ := by
   rw [mean, negBinomialMeasure, lintegral_sum_measure]
@@ -447,8 +457,8 @@ private lemma mean_negBinomialMeasure {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ 
   refine tsum_congr fun k => ?_
   rw [ENNReal.ofReal_mul (Nat.cast_nonneg k), ENNReal.ofReal_natCast, mul_comm, smul_eq_mul]
 
-/-- The extinction probability of the negative binomial law with size `r ≥ 1` and mean `μ > 1`
-lies in `(0, 1)`. -/
+/-- The extinction probability of the negative binomial law with natural size `r ≥ 1` and mean
+`μ > 1` lies in `(0, 1)`. -/
 private lemma extinctionProb_negBinomialMeasure_mem_Ioo {r : ℕ} (hr : 1 ≤ r) {μ : ℝ}
     (hμ : 1 < μ) : extinctionProb (negBinomialMeasure r μ) ∈ Ioo 0 1 := by
   have hr0 : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
@@ -484,11 +494,11 @@ private lemma extinctionProb_negBinomialMeasure_mem_Ioo {r : ℕ} (hr : 1 ≤ r)
     exact lt_of_le_of_ne ((isLeast_extinctionProb _).1.1.2) hq
 
 /-- **Fractional-linear comparison for negative-binomial offspring** (Bürger 2026, Theorem 4.6,
-with the parametrization (4.22)–(4.23)). Let `r ≥ 2` and `μ > 1`, and let `q` be the extinction
-probability of the Galton–Watson process whose offspring law is the negative binomial law
-`negBinomialMeasure r μ` with size `r` and mean `μ`; on `[-1, 1]` its generating function is
-`φ x = (p / (1 - (1 - p) x)) ^ r` with `p = r / (r + μ)`, so that `μ = r (1 - p) / p`. Then
-`q = ζ ^ r` for some `ζ ∈ (0, 1)` with `p = ζ (1 - ζ ^ r) / (1 - ζ ^ (r + 1))`, and the
+with the parametrization (4.22)–(4.23)). Let `r ≥ 2` be a natural number and `μ > 1`, and let
+`q` be the extinction probability of the Galton–Watson process whose offspring law is the negative
+binomial law `negBinomialMeasure r μ` with size `r` and mean `μ`; on `[-1, 1]` its generating
+function is `φ x = (p / (1 - (1 - p) x)) ^ r` with `p = r / (r + μ)`, so that `μ = r (1 - p) / p`.
+Then `q = ζ ^ r` for some `ζ ∈ (0, 1)` with `p = ζ (1 - ζ ^ r) / (1 - ζ ^ (r + 1))`, and the
 fractional-linear function `φ_FL = fracLinearMatch q γ` with value `q` and slope
 `γ = extinctionRate (negBinomialMeasure r μ)` at `q` satisfies `φ_FL x ≤ φ x` for every
 `x ∈ [0, q]`, with equality iff `x = q`. -/
@@ -601,8 +611,8 @@ theorem fracLinearMatch_le_pgf_negBinomialMeasure {r : ℕ} (hr : 2 ≤ r) {μ :
     ring
 
 /-- **Fractional-linear bounds for negative-binomial offspring** (Bürger 2026, Corollary 4.7).
-For `r ≥ 2` and `μ > 1`, the probability `P⁽ⁿ⁾` of extinction by generation `n` of the
-Galton–Watson process with offspring law `negBinomialMeasure r μ` satisfies the bounds of
+For a natural number `r ≥ 2` and `μ > 1`, the probability `P⁽ⁿ⁾` of extinction by generation `n`
+of the Galton–Watson process with offspring law `negBinomialMeasure r μ` satisfies the bounds of
 `law_real_zero_mem_Icc_of_fracLinearMatch_le`. -/
 theorem law_real_zero_mem_Icc_negBinomialMeasure {r : ℕ} (hr : 2 ≤ r) {μ : ℝ} (hμ : 1 < μ)
     (n : ℕ) :
@@ -634,10 +644,11 @@ section AtMostThree
 noncomputable def fracLinearThreshold (p₂ p₃ : ℝ) : ℝ :=
   1 / 2 - (p₂ + p₃) / (8 * p₃) * (p₂ + p₃ + Real.sqrt (8 * p₃ + (p₂ + p₃) ^ 2))
 
-/-- The factorization of Bürger's eq. (C.4): with `p₀ = q (p₂ + p₃ + p₃ q)` (`q` a root of
-`p₃ x² + (p₂ + p₃) x = p₀`), `p₁ = 1 - p₀ - p₂ - p₃` and `γ = φ'(q)`, the quantity `E(x)` of a
-law on `{0, 1, 2, 3}` is `(1 - γ) (1 - x) (q - x)² N(x) / (p₂ + p₃ + 2 p₃ q)`, where
-`N(x) = -p₃ + (p₂ + p₃ + 2 p₃ q) (p₂ + p₃ + p₃ q + p₃ x)`. -/
+/-- The factorization of Bürger's eq. (C.4), with its denominator cleared: with
+`p₀ = q (p₂ + p₃ + p₃ q)` (`q` a root of `p₃ x² + (p₂ + p₃) x = p₀`), `p₁ = 1 - p₀ - p₂ - p₃` and
+`γ = p₁ + 2 p₂ q + 3 p₃ q²` (the slope at `q`), the quantity `E(x)` of the law on `{0, 1, 2, 3}`
+with masses `p₀, p₁, p₂, p₃` satisfies `(p₂ + p₃ + 2 p₃ q) E(x) = (1 - γ) (1 - x) (q - x)² N(x)`,
+where `N(x) = -p₃ + (p₂ + p₃ + 2 p₃ q) (p₂ + p₃ + p₃ q + p₃ x)`. -/
 private lemma atMostThree_key {p₀ p₁ p₂ p₃ q γ : ℝ} (x : ℝ) (h0 : p₀ = q * (p₂ + p₃ + p₃ * q))
     (h1 : p₁ = 1 - p₀ - p₂ - p₃) (hγ : γ = p₁ + 2 * p₂ * q + 3 * p₃ * q ^ 2) :
     (p₂ + p₃ + 2 * p₃ * q) * ((p₀ + p₁ * x + p₂ * x ^ 2 + p₃ * x ^ 3 - q) *
@@ -647,7 +658,8 @@ private lemma atMostThree_key {p₀ p₁ p₂ p₃ q γ : ℝ} (x : ℝ) (h0 : p
   subst hγ h1 h0
   ring
 
-/-- `N(0) ≥ 0` is Bürger's explicit condition `p₀⁽ʳ⁾ ≤ p₀`. -/
+/-- For `p₂ ≥ 0`, `p₃ > 0`, `q > 0` and `p₀ = q (p₂ + p₃ + p₃ q)`, `N(0) ≥ 0` iff `p₀⁽ʳ⁾ ≤ p₀`,
+Bürger's explicit condition. -/
 private lemma atMostThree_threshold {p₀ p₂ p₃ q : ℝ} (hp₂ : 0 ≤ p₂) (hp₃ : 0 < p₃)
     (hq : 0 < q) (h0 : p₀ = q * (p₂ + p₃ + p₃ * q)) :
     0 ≤ -p₃ + (p₂ + p₃ + 2 * p₃ * q) * (p₂ + p₃ + p₃ * q) ↔ fracLinearThreshold p₂ p₃ ≤ p₀ := by
@@ -693,7 +705,7 @@ extinction probability, `γ = extinctionRate ν` the slope of its generating fun
 `φ_FL = fracLinearMatch q γ`, and `P⁽ⁿ⁾ = P(Z_n = 0)`. Then each of the following holds iff
 `p₀⁽ʳ⁾ ≤ p₀`, where `p₀⁽ʳ⁾ = fracLinearThreshold p₂ p₃` depends on `p₂` and `p₃` only:
 `q (1 - γ ^ n) / (1 - γ ^ n q) ≤ P⁽ⁿ⁾` for every `n`; `φ_FL ≤ φ` on `[0, q]`; and `φ_FL ≤ φ` on
-`[0, 1]`. -/
+`[0, 1]`. Unlike Bürger's region (4.53), the characterization does not ask for `p₁ > 0`. -/
 theorem fracLinearMatch_le_iff_of_support_subset {ν : Measure ℕ} [IsProbabilityMeasure ν]
     (h4 : ∀ k, 4 ≤ k → ν {k} = 0) (hp₀ : 0 < ν.real {0}) (hp₃ : 0 < ν.real {3})
     (hm : ν.real {0} < ν.real {2} + 2 * ν.real {3}) :
@@ -1088,7 +1100,8 @@ private lemma extinctionProb_poissonMeasure {m : NNReal} (hm : 1 < m) :
     exact lt_of_le_of_lt ((isLeast_extinctionProb ν).2 ⟨⟨hc.1.le, (hc.2.trans hx₀1).le⟩, hcfix⟩)
       (hc.2.trans hx₀1)
 
-/-- The slope at the extinction probability of the Poisson(`m`) generating function is `m q`. -/
+/-- If the extinction probability `q` of the Poisson(`m`) process solves `exp (m (q - 1)) = q`,
+the slope of its generating function at `q` is `m q`. -/
 private lemma extinctionRate_poissonMeasure {m : NNReal}
     (h : exp (m * (extinctionProb (poissonMeasure m) - 1)) = extinctionProb (poissonMeasure m)) :
     extinctionRate (poissonMeasure m) = m * extinctionProb (poissonMeasure m) := by
@@ -1119,7 +1132,8 @@ theorem fracLinearMatch_le_pgf_poissonMeasure {m : NNReal} (hm : 1 < m) {x : ℝ
 
 /-- **Fractional-linear bounds for Poisson offspring** (Bürger 2026, Corollary 4.2). For `m > 1`,
 the probability `P⁽ⁿ⁾` of extinction by generation `n` of the Galton–Watson process with Poisson
-offspring law of mean `m` satisfies the bounds of `law_real_zero_mem_Icc_of_fracLinearMatch_le`:
+offspring law of mean `m` satisfies the bounds of `law_real_zero_mem_Icc_of_fracLinearMatch_le`,
+with `q = extinctionProb (poissonMeasure m)` and `γ = extinctionRate (poissonMeasure m)`:
 `q (1 - γ ^ n) / (1 - γ ^ n q) ≤ P⁽ⁿ⁾ ≤ q`, and equivalently
 `S ≤ 1 - P⁽ⁿ⁾ ≤ S / (1 - γ ^ n (1 - S))` with `S = 1 - q`, for every `n`. -/
 theorem law_real_zero_mem_Icc_poissonMeasure {m : NNReal} (hm : 1 < m) (n : ℕ) :

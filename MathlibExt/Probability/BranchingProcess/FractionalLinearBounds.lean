@@ -22,10 +22,12 @@ import Mathlib.Tactic.LinearCombination
 Let `φ = pgf id ν` be the offspring generating function of a Galton–Watson process whose
 extinction probability `q = extinctionProb ν` lies in `(0, 1)`, and let `γ = φ'(q)`
 (`extinctionRate`). A *fractional-linear* function `φ_FL(x; π, ρ) = (ρ + x (1 - π - ρ)) / (1 - x π)`
-(`fracLinear`) is, for `0 ≤ π < 1` and `0 ≤ ρ ≤ 1`, the generating function of a modified
-geometric law (`pgf_linearFractional`). For `q, γ ∈ (0, 1)` exactly one of them has `φ_FL q = q`
-and `φ_FL' q = γ` (`fracLinearMatch`, `eq_fracLinearMatch_of_hasDerivAt`), and its iterates at `0`
-are `q (1 - γ ^ n) / (1 - γ ^ n q)` (`iterate_fracLinearMatch_zero`). Seneta's comparison argument
+(`fracLinear`) is, for `0 ≤ π < 1` and `0 ≤ ρ ≤ 1`, the generating function on `[0, 1]` of a
+modified geometric law (`pgf_linearFractional`). For `q, γ ∈ (0, 1)` exactly one of them has
+`φ_FL q = q` and `φ_FL' q = γ` (`fracLinearMatch`, with `fracLinearMatch_self`,
+`hasDerivAt_fracLinearMatch_self` and `eq_fracLinearMatch_of_hasDerivAt`), it is such a generating
+function (`pgf_fracLinearMatch`), and its iterates at `0` are `q (1 - γ ^ n) / (1 - γ ^ n q)`
+(`iterate_fracLinearMatch_zero`). Seneta's comparison argument
 then gives Bürger's basic result: if `φ_FL ≤ φ` on `[0, q]`, the probability `P⁽ⁿ⁾ = P(Z_n = 0)` of
 extinction by generation `n` satisfies `q (1 - γ ^ n) / (1 - γ ^ n q) ≤ P⁽ⁿ⁾ ≤ q`
 (`law_real_zero_mem_Icc_of_fracLinearMatch_le`).
@@ -45,6 +47,8 @@ extinction by generation `n` satisfies `q (1 - γ ^ n) / (1 - γ ^ n q) ≤ P⁽
 * `fracLinearMatch_self`, `hasDerivAt_fracLinearMatch_self`, `eq_fracLinearMatch_of_hasDerivAt`:
   for `q ∉ {0, 1}` and `q γ ≠ 1`, `fracLinearMatch q γ` is the unique fractional-linear function
   with value `q` and slope `γ` at `q`.
+* `pgf_fracLinearMatch`: for `q, γ ∈ (0, 1)`, `fracLinearMatch q γ` is, on `[0, 1]`, the generating
+  function of a linear-fractional law.
 * `iterate_fracLinearMatch_zero`: its iterates at `0` are `q (1 - γ ^ n) / (1 - γ ^ n q)`.
 * `hasDerivAt_pgf`: on `(-1, 1)` the generating function of a finite measure has the termwise
   derivative.
@@ -220,6 +224,21 @@ theorem eq_fracLinearMatch_of_hasDerivAt {q γ π ρ : ℝ} (hq0 : q ≠ 0) (hq 
   refine ⟨hπ, hρ, ?_⟩
   rw [fracLinearMatch, ← hπ, ← hρ]
 
+/-- **The matched fractional-linear function is a generating function.** For `q, γ ∈ (0, 1)` and
+`x ∈ [0, 1]`, `fracLinearMatch q γ x` is the generating function at `x` of the linear-fractional
+law `linearFractional (1 - π) (1 - q π)` with `π = (1 - γ) / (1 - q γ)`. -/
+theorem pgf_fracLinearMatch {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hγ0 : 0 < γ) (hγ1 : γ < 1)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
+    pgf id (linearFractional (1 - (1 - γ) / (1 - q * γ))
+      (1 - q * ((1 - γ) / (1 - q * γ)))).toMeasure x = fracLinearMatch q γ x := by
+  have hc : 0 < 1 - q * γ := by nlinarith
+  have hπ0 : 0 < (1 - γ) / (1 - q * γ) := div_pos (by linarith) hc
+  have hπ1 : (1 - γ) / (1 - q * γ) < 1 := by
+    rw [div_lt_one hc]
+    nlinarith
+  rw [pgf_linearFractional hπ0.le hπ1 (mul_nonneg hq0.le hπ0.le)
+    (by nlinarith [mul_lt_mul_of_pos_right hq1 hπ0]) hx, fracLinearMatch]
+
 /-- The iterates of `fracLinearMatch q γ` at `0`, for `0 < q < 1` and `0 ≤ γ < 1`, are
 `q (1 - γ ^ n) / (1 - γ ^ n q)` (Bürger 2026, eqs. (2.13) and (3.5)). -/
 theorem iterate_fracLinearMatch_zero {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hγ0 : 0 ≤ γ)
@@ -257,7 +276,7 @@ theorem iterate_fracLinearMatch_zero {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (h
 
 /-! ### The slope of the generating function at the extinction probability -/
 
-/-- **The generating function is differentiable inside the unit disc.** For a finite measure `ν`
+/-- **The generating function is differentiable on `(-1, 1)`.** For a finite measure `ν`
 on `ℕ` and `|x| < 1`, the generating function `pgf id ν` has at `x` the termwise derivative
 `∑ₖ ν{k} k x ^ (k - 1)`. -/
 theorem hasDerivAt_pgf (ν : Measure ℕ) [IsFiniteMeasure ν] {x : ℝ} (hx : |x| < 1) :
@@ -316,9 +335,9 @@ theorem hasDerivAt_pgf (ν : Measure ℕ) [IsFiniteMeasure ν] {x : ℝ} (hx : |
 /-- The slope `γ = φ'(q)` of the offspring generating function `φ = pgf id ν` at the extinction
 probability `q = extinctionProb ν` (Bürger 2026, eq. (3.1)), as `deriv`. For an offspring law
 `ν` with `0 < q < 1` it is the derivative there (`hasDerivAt_pgf`), it lies in `(0, 1)`
-(`extinctionRate_mem_Ioo`), and it is
-the limit of the ratios `(q - P⁽ⁿ⁺¹⁾) / (q - P⁽ⁿ⁾)` of the distances of the probabilities
-`P⁽ⁿ⁾ = P(Z_n = 0)` of extinction by generation `n` to `q` (`tendsto_extinctionRate`). -/
+(`extinctionRate_mem_Ioo`), and it is the limit of the ratios `(q - P⁽ⁿ⁺¹⁾) / (q - P⁽ⁿ⁾)` of the
+distances to `q` of the probabilities `P⁽ⁿ⁾ = P(Z_n = 0)` of extinction by generation `n`
+(`tendsto_extinctionRate`). -/
 noncomputable def extinctionRate (ν : Measure ℕ) : ℝ :=
   deriv (pgf id ν) (extinctionProb ν)
 
