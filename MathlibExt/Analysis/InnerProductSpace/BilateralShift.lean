@@ -265,7 +265,7 @@ theorem adjoint_bilateralShift_single (n : ℤ) (g : G) :
     rw [lp.single_apply_ne (E := fun _ : ℤ ↦ G) 2 n g h]
     rw [lp.single_apply_ne (E := fun _ : ℤ ↦ G) 2 (n - 1) g hj]
 
-/-- The adjoint followed by the bilateral shift is the identity. -/
+/-- `S* ∘ S = id`: the adjoint followed by the bilateral shift is the identity. -/
 @[simp]
 theorem adjoint_bilateralShift_comp_bilateralShift :
     star (bilateralShift (𝕜 := 𝕜) (G := G)) ∘L
@@ -279,7 +279,7 @@ theorem adjoint_bilateralShift_comp_bilateralShift :
   rw [adjoint_bilateralShift_apply, bilateralShift_apply]
   rw [add_sub_cancel_right]
 
-/-- The bilateral shift followed by its adjoint is the identity. -/
+/-- `S ∘ S* = id`: the bilateral shift followed by its adjoint is the identity. -/
 @[simp]
 theorem bilateralShift_comp_adjoint_bilateralShift :
     bilateralShift (𝕜 := 𝕜) (G := G) ∘L
