@@ -1,6 +1,7 @@
 # Kaprekar's routine
 
 - [Structure of four-digit Kaprekar dynamics in odd bases](four-digit-kaprekar-structural-classific.md)
+- [Projective order in large odd bases](five-le-projective-order-two.md)
 - [Kaprekar difference](kaprekar-diff.md)
 - [Kaprekar map](kaprekar-map.md)
 - [6174 is fixed by the four-digit Kaprekar map](kaprekar-map-four-6174.md)
@@ -11,6 +12,8 @@
 - [Sample values of the four-digit Kaprekar map](kaprekar-four-digit-step-examples.md)
 - [The four-digit Kaprekar state space](kaprekar-four-digit-states.md)
 - [Sizes of the Kaprekar state spaces in bases 3 and 7](kaprekar-four-digit-states-card-examples.md)
+- [Membership in the four-digit state space](mem-four-digit-states.md)
+- [Coordinates of periodic states in odd bases](kaprekar-periodic-state-strict-odd.md)
 - [Projective order of 2](projective-order-two.md)
 - [Characterization of the projective order of 2](projective-order-two-eq-of.md)
 - [Values of the projective order of 2](projective-order-two-examples.md)

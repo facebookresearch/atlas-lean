@@ -138,6 +138,27 @@ private theorem readUnaryLength_cell_append (n : ℕ) (r : List Bool) :
     readUnaryLength (cell n ++ r) = some (n, r) :=
   readUnaryLength_eq_some_iff_cell.2 rfl
 
+/-- If a nonempty bit list `x` is the list of cells of the entries `es`, then `es` has a first entry
+`(q, a, q', s)`, and `readUnaryLength` reads the cells of `q`, `a`, `q'` and `s` off `x` in turn,
+leaving the cells of the remaining entries `es'`. -/
+private theorem readUnaryLength_of_eq_cells {x : List Bool} {es : List (ℕ × ℕ × ℕ × ℕ)}
+    (hx : x = cells (entryNums es)) (hne : x ≠ []) :
+    ∃ q a q' s es' x1 x2 x3, es = (q, a, q', s) :: es' ∧ readUnaryLength x = some (q, x1) ∧
+      readUnaryLength x1 = some (a, x2) ∧ readUnaryLength x2 = some (q', x3) ∧
+      readUnaryLength x3 = some (s, cells (entryNums es')) := by
+  cases es with
+  | nil => simp [hx, cells, entryNums] at hne
+  | cons e es' =>
+    obtain ⟨q, a, q', s⟩ := e
+    let rest := cells (entryNums es')
+    let x3 := cell s ++ rest
+    let x2 := cell q' ++ x3
+    let x1 := cell a ++ x2
+    rw [hx, cells_entryNums_cons]
+    exact ⟨q, a, q', s, es', x1, x2, x3, rfl, readUnaryLength_cell_append q x1,
+      readUnaryLength_cell_append a x2, readUnaryLength_cell_append q' x3,
+      readUnaryLength_cell_append s rest⟩
+
 /-- **The cell-by-cell check recognizes code stacks.** For all natural numbers $p_q, p_a$ and
 every bit list $x$, the cell-by-cell check of $x$ from the key $(p_q, p_a)$ succeeds if and only
 if there is a list of $m \ge 0$ entries $(q_1, a_1, q'_1, s_1), \dots, (q_m, a_m, q'_m, s_m)$ of
@@ -160,24 +181,18 @@ theorem chkFrom_iff (pq pa : ℕ) (x : List Bool) :
     · next h1 =>
       simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
       intro es hx _
-      cases es with
-      | nil => simp [cells, entryNums] at hx
-      | cons e es' =>
-        rw [hx, cells_entryNums_cons, readUnaryLength_cell_append] at h1
-        cases h1
+      obtain ⟨_, _, _, _, _, _, _, _, rfl, r1, -⟩ :=
+        readUnaryLength_of_eq_cells hx (List.cons_ne_nil b x')
+      simp_all
     · next q x1 h1 =>
       have hx1 := readUnaryLength_eq_some_iff_cell.1 h1
       split
       · next h2 =>
         simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
         intro es hx _
-        cases es with
-        | nil => simp [cells, entryNums] at hx
-        | cons e es' =>
-          rw [hx, cells_entryNums_cons, readUnaryLength_cell_append] at h1
-          cases h1
-          rw [readUnaryLength_cell_append] at h2
-          cases h2
+        obtain ⟨_, _, _, _, _, _, _, _, rfl, r1, r2, -⟩ :=
+          readUnaryLength_of_eq_cells hx (List.cons_ne_nil b x')
+        simp_all
       · next a x2 h2 =>
         have hx2 := readUnaryLength_eq_some_iff_cell.1 h2
         split
@@ -186,32 +201,18 @@ theorem chkFrom_iff (pq pa : ℕ) (x : List Bool) :
           · next h3 =>
             simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
             intro es hx _
-            cases es with
-            | nil => simp [cells, entryNums] at hx
-            | cons e es' =>
-              rw [hx, cells_entryNums_cons, readUnaryLength_cell_append] at h1
-              cases h1
-              rw [readUnaryLength_cell_append] at h2
-              cases h2
-              rw [readUnaryLength_cell_append] at h3
-              cases h3
+            obtain ⟨_, _, _, _, _, _, _, _, rfl, r1, r2, r3, -⟩ :=
+              readUnaryLength_of_eq_cells hx (List.cons_ne_nil b x')
+            simp_all
           · next q' x3 h3 =>
             have hx3 := readUnaryLength_eq_some_iff_cell.1 h3
             split
             · next h4 =>
               simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
               intro es hx _
-              cases es with
-              | nil => simp [cells, entryNums] at hx
-              | cons e es' =>
-                rw [hx, cells_entryNums_cons, readUnaryLength_cell_append] at h1
-                cases h1
-                rw [readUnaryLength_cell_append] at h2
-                cases h2
-                rw [readUnaryLength_cell_append] at h3
-                cases h3
-                rw [readUnaryLength_cell_append] at h4
-                cases h4
+              obtain ⟨_, _, _, _, _, _, _, _, rfl, r1, r2, r3, r4⟩ :=
+                readUnaryLength_of_eq_cells hx (List.cons_ne_nil b x')
+              simp_all
             · next s x4 h4 =>
               have hx4 := readUnaryLength_eq_some_iff_cell.1 h4
               have hlen : x4.length < (b :: x').length := by
@@ -226,33 +227,15 @@ theorem chkFrom_iff (pq pa : ℕ) (x : List Bool) :
                 · simp only [keysAscendFrom, Bool.and_eq_true, decide_eq_true_eq]
                   exact ⟨hkey, hk⟩
               · rintro ⟨es, hx, hk⟩
-                cases es with
-                | nil => simp [cells, entryNums] at hx
-                | cons e es' =>
-                  obtain ⟨e1, e2, e3, e4⟩ := e
-                  rw [hx, cells_entryNums_cons, readUnaryLength_cell_append] at h1
-                  cases h1
-                  rw [readUnaryLength_cell_append] at h2
-                  cases h2
-                  rw [readUnaryLength_cell_append] at h3
-                  cases h3
-                  rw [readUnaryLength_cell_append] at h4
-                  cases h4
-                  simp only [keysAscendFrom, Bool.and_eq_true, decide_eq_true_eq] at hk
-                  exact ⟨es', rfl, hk.2⟩
+                obtain ⟨_, _, _, _, es', _, _, _, rfl, r1, r2, r3, r4⟩ :=
+                  readUnaryLength_of_eq_cells hx (List.cons_ne_nil b x')
+                refine ⟨es', ?_, ?_⟩ <;> simp_all [keysAscendFrom]
         · next hkey =>
           simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
           intro es hx hk
-          cases es with
-          | nil => simp [cells, entryNums] at hx
-          | cons e es' =>
-            obtain ⟨e1, e2, e3, e4⟩ := e
-            rw [hx, cells_entryNums_cons, readUnaryLength_cell_append] at h1
-            cases h1
-            rw [readUnaryLength_cell_append] at h2
-            cases h2
-            simp only [keysAscendFrom, Bool.and_eq_true, decide_eq_true_eq] at hk
-            exact hkey hk.1
+          obtain ⟨_, _, _, _, _, _, _, _, rfl, r1, r2, -⟩ :=
+            readUnaryLength_of_eq_cells hx (List.cons_ne_nil b x')
+          grind [keysAscendFrom]
 
 /-! #### Unfolding the check -/
 
@@ -270,97 +253,24 @@ private theorem chkFrom_of_none₁ {pq pa : ℕ} {x : List Bool} (hx : x ≠ [])
     · rfl
     · next h1 => rw [h] at h1; cases h1
 
-/-- The check rejects a list without a second cell. -/
-private theorem chkFrom_of_none₂ {pq pa q : ℕ} {x x1 : List Bool}
-    (h1 : readUnaryLength x = some (q, x1))
-    (h : readUnaryLength x1 = none) : chkFrom pq pa x = false := by
-  match x, h1 with
-  | b :: x', h1 =>
-    rw [chkFrom]
-    split
-    · rfl
-    · next q₀ x₀ h1' =>
-      rw [h1] at h1'
-      cases h1'
-      split
-      · rfl
-      · next h2' => rw [h] at h2'; cases h2'
-
-/-- The check rejects a key below the bound. -/
-private theorem chkFrom_of_key {pq pa q a : ℕ} {x x1 x2 : List Bool}
-    (h1 : readUnaryLength x = some (q, x1)) (h2 : readUnaryLength x1 = some (a, x2))
-    (hk : ¬(pq < q ∨ pq = q ∧ pa ≤ a)) :
-    chkFrom pq pa x = false := by
-  match x, h1 with
-  | b :: x', h1 =>
-    rw [chkFrom]
-    split
-    · rfl
-    · next q₀ x₀ h1' =>
-      rw [h1] at h1'
-      cases h1'
-      split
-      · rfl
-      · next a₀ x₀' h2' =>
-        rw [h2] at h2'
-        cases h2'
-        simp only [hk, ↓reduceIte]
-
-/-- The check rejects a list without a third cell. -/
-private theorem chkFrom_of_none₃ {pq pa q a : ℕ} {x x1 x2 : List Bool}
-    (h1 : readUnaryLength x = some (q, x1)) (h2 : readUnaryLength x1 = some (a, x2))
-    (hk : pq < q ∨ pq = q ∧ pa ≤ a) (h : readUnaryLength x2 = none) : chkFrom pq pa x = false := by
-  match x, h1 with
-  | b :: x', h1 =>
-    rw [chkFrom]
-    split
-    · rfl
-    · next q₀ x₀ h1' =>
-      rw [h1] at h1'
-      cases h1'
-      split
-      · rfl
-      · next a₀ x₀' h2' =>
-        rw [h2] at h2'
-        cases h2'
-        simp only [hk, ↓reduceIte]
-        split
-        · rfl
-        · next h3' => rw [h] at h3'; cases h3'
-
-/-- The check rejects a list without a fourth cell. -/
-private theorem chkFrom_of_none₄ {pq pa q a q' : ℕ} {x x1 x2 x3 : List Bool}
-    (h1 : readUnaryLength x = some (q, x1)) (h2 : readUnaryLength x1 = some (a, x2))
-    (hk : pq < q ∨ pq = q ∧ pa ≤ a) (h3 : readUnaryLength x2 = some (q', x3))
-    (h : readUnaryLength x3 = none) : chkFrom pq pa x = false := by
-  match x, h1 with
-  | b :: x', h1 =>
-    rw [chkFrom]
-    split
-    · rfl
-    · next q₀ x₀ h1' =>
-      rw [h1] at h1'
-      cases h1'
-      split
-      · rfl
-      · next a₀ x₀' h2' =>
-        rw [h2] at h2'
-        cases h2'
-        simp only [hk, ↓reduceIte]
-        split
-        · rfl
-        · next h3' =>
-          rw [h3] at h3'
-          cases h3'
-          split
-          · rfl
-          · next h4' => rw [h] at h4'; cases h4'
-
-/-- After a whole entry, the check goes on from the next key. -/
-private theorem chkFrom_of_entry {pq pa q a q' s : ℕ} {x x1 x2 x3 x4 : List Bool}
-    (h1 : readUnaryLength x = some (q, x1)) (h2 : readUnaryLength x1 = some (a, x2))
-    (hk : pq < q ∨ pq = q ∧ pa ≤ a) (h3 : readUnaryLength x2 = some (q', x3))
-    (h4 : readUnaryLength x3 = some (s, x4)) : chkFrom pq pa x = chkFrom q (a + 1) x4 := by
+/-- If `readUnaryLength` reads the first cell of `x` as `q` with rest `x1`, then the check of `x`
+from the key `(pq, pa)` reads a cell `a` off `x1`, fails unless `(q, a)` is at least `(pq, pa)`
+lexicographically, reads two more cells, and goes on with the check of what remains from the key
+`(q, a + 1)`; it fails if one of these three cells cannot be read. -/
+private theorem chkFrom_of_some {pq pa q : ℕ} {x x1 : List Bool}
+    (h1 : readUnaryLength x = some (q, x1)) :
+    chkFrom pq pa x =
+      match readUnaryLength x1 with
+      | none => false
+      | some (a, x2) =>
+        if pq < q ∨ pq = q ∧ pa ≤ a then
+          match readUnaryLength x2 with
+          | none => false
+          | some (_, x3) =>
+            match readUnaryLength x3 with
+            | none => false
+            | some (_, x4) => chkFrom q (a + 1) x4
+        else false := by
   match x, h1 with
   | b :: x', h1 =>
     rw [chkFrom]
@@ -369,23 +279,43 @@ private theorem chkFrom_of_entry {pq pa q a q' s : ℕ} {x x1 x2 x3 x4 : List Bo
     · next q₀ x₀ h1' =>
       rw [h1] at h1'
       cases h1'
-      split
-      · next h2' => rw [h2] at h2'; cases h2'
-      · next a₀ x₀' h2' =>
-        rw [h2] at h2'
-        cases h2'
-        simp only [hk, ↓reduceIte]
-        split
-        · next h3' => rw [h3] at h3'; cases h3'
-        · next h3' =>
-          rw [h3] at h3'
-          cases h3'
-          split
-          · next h4' => rw [h4] at h4'; cases h4'
-          · next h4' =>
-            rw [h4] at h4'
-            cases h4'
-            rfl
+      split <;> rename_i h2 <;> simp only [h2]
+      split_ifs <;> try rfl
+      split <;> rename_i h3 <;> simp only [h3]
+      split <;> rename_i h4 <;> simp only [h4]
+
+/-- The check rejects a list without a second cell. -/
+private theorem chkFrom_of_none₂ {pq pa q : ℕ} {x x1 : List Bool}
+    (h1 : readUnaryLength x = some (q, x1))
+    (h : readUnaryLength x1 = none) : chkFrom pq pa x = false := by
+  rw [chkFrom_of_some h1, h]
+
+/-- The check rejects a key below the bound. -/
+private theorem chkFrom_of_key {pq pa q a : ℕ} {x x1 x2 : List Bool}
+    (h1 : readUnaryLength x = some (q, x1)) (h2 : readUnaryLength x1 = some (a, x2))
+    (hk : ¬(pq < q ∨ pq = q ∧ pa ≤ a)) :
+    chkFrom pq pa x = false := by
+  simp only [chkFrom_of_some h1, h2, hk, ↓reduceIte]
+
+/-- The check rejects a list without a third cell. -/
+private theorem chkFrom_of_none₃ {pq pa q a : ℕ} {x x1 x2 : List Bool}
+    (h1 : readUnaryLength x = some (q, x1)) (h2 : readUnaryLength x1 = some (a, x2))
+    (hk : pq < q ∨ pq = q ∧ pa ≤ a) (h : readUnaryLength x2 = none) : chkFrom pq pa x = false := by
+  simp only [chkFrom_of_some h1, h2, hk, ↓reduceIte, h]
+
+/-- The check rejects a list without a fourth cell. -/
+private theorem chkFrom_of_none₄ {pq pa q a q' : ℕ} {x x1 x2 x3 : List Bool}
+    (h1 : readUnaryLength x = some (q, x1)) (h2 : readUnaryLength x1 = some (a, x2))
+    (hk : pq < q ∨ pq = q ∧ pa ≤ a) (h3 : readUnaryLength x2 = some (q', x3))
+    (h : readUnaryLength x3 = none) : chkFrom pq pa x = false := by
+  simp only [chkFrom_of_some h1, h2, hk, ↓reduceIte, h3, h]
+
+/-- After a whole entry, the check goes on from the next key. -/
+private theorem chkFrom_of_entry {pq pa q a q' s : ℕ} {x x1 x2 x3 x4 : List Bool}
+    (h1 : readUnaryLength x = some (q, x1)) (h2 : readUnaryLength x1 = some (a, x2))
+    (hk : pq < q ∨ pq = q ∧ pa ≤ a) (h3 : readUnaryLength x2 = some (q', x3))
+    (h4 : readUnaryLength x3 = some (s, x4)) : chkFrom pq pa x = chkFrom q (a + 1) x4 := by
+  simp only [chkFrom_of_some h1, h2, hk, ↓reduceIte, h3, h4]
 
 /-! ### The checking machine -/
 

@@ -110,6 +110,15 @@ theorem child_inj {m n : Node K} {k k' : Fin K} :
 theorem child_ne_root (n : Node K) (k : Fin K) : n.child k ≠ root :=
   fun h ↦ Nat.succ_ne_zero _ (ext_iff'.1 h).1
 
+/- A node of depth `0` is the root. -/
+theorem eq_root_of_fst_eq_zero {m : Node K} (h : m.1 = 0) : m = root := by
+  obtain ⟨d, i⟩ := m
+  simp only at h
+  subst h
+  have := i.2
+  simp only [pow_zero, Nat.lt_one_iff] at this
+  exact ext_iff'.2 ⟨rfl, this⟩
+
 end Node
 
 open Node
