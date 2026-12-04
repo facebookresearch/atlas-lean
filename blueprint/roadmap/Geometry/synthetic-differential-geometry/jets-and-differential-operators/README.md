@@ -8,3 +8,4 @@ equations, and partial differential equations treated synthetically.
 
 - [Jets and jet bundles](jets-and-jet-bundles/README.md)
 - [Linear differential operators](linear-differential-operators/README.md)
+- [Synthetic partial differential equations](synthetic-partial-differential-equations/README.md)
