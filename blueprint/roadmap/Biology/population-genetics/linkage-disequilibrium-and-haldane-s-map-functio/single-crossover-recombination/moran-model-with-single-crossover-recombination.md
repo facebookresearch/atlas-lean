@@ -22,6 +22,7 @@ where $p_s = \varphi_s(p_0)$ is the solution of the deterministic recombination 
 ## Depends on
 
 - [Closed-form solution of continuous-time single-crossover recombination](closed-form-solution-of-continuous-time-single-crossover-recombination.md)
+- [Linkage disequilibrium operators diagonalise single-crossover recombination](linkage-disequilibrium-operators-diagonalise-single-crossover-recombination.md)
 
 ## Expansion
 
