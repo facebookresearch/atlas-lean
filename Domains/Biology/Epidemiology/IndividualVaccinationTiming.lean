@@ -372,9 +372,12 @@ private lemma front_loaded_comparison (R : Risk) {i v : ℝ} {θ : ℝ≥0} (hvi
         fun _ _ h ↦ measure_mono fun _ ht ↦ h.trans ht).measurable.aemeasurable
     · rw [← hcav, ← hcav, hbe]
 
-/-- For a strictly increasing continuous excess cost crossing zero at `θ`, a law `ν`
-which puts at least as much mass as `μ` in every initial interval before `θ` and none
-after `θ` has no greater cost. There is no mass constraint after `θ` on the competitor. -/
+/-- Let `v < i`, so that the excess cost `excess R i v` is continuous and strictly
+increasing, and let it vanish at `θ`. Assume `Admissible μ` and `Admissible ν` (mass at most
+one), `μ (Iic t) ≤ ν (Iic t)` for every `t < θ`, and `t ≤ θ` for `ν`-almost every `t`. Then
+`cost R i v ν ≤ cost R i v μ`: a law `ν` which puts at least as much mass as `μ` in every
+initial interval before `θ` and none after `θ` has no greater cost. The competitor `μ` may
+put mass after `θ`. -/
 theorem cost_le_of_front_loaded (R : Risk) {i v : ℝ} {θ : ℝ≥0} (hvi : v < i)
     (hθ : excess R i v θ = 0) {μ ν : Measure ℝ≥0} (hm : Admissible μ) (hn : Admissible ν)
     (hdom : ∀ t < θ, μ (Iic t) ≤ ν (Iic t)) (hstop : ∀ᵐ t ∂ν, t ≤ θ) :
@@ -395,7 +398,8 @@ def BoundedLaw (u : ℝ) (S : ℝ → ℝ) (μ : Measure ℝ≥0) : Prop :=
   ∀ x, 0 ≤ x → 0 < S x → ∃ d, HasDerivWithinAt (scheduledBy μ) d (Ici x) x ∧
     d ≤ u / S x * (1 - scheduledBy μ x)
 
-/-- No scheduled vaccination satisfies the finite-capacity bound, including at zero. -/
+/-- For `0 ≤ u` and any `S : ℝ → ℝ`, no scheduled vaccination satisfies the finite-capacity
+bound, including at zero: the zero law is right-derivative admissible, `BoundedLaw u S 0`. -/
 theorem bounded_zero {u : ℝ} (hu : 0 ≤ u) (S : ℝ → ℝ) : BoundedLaw u S 0 := by
   have hz : scheduledBy 0 = fun _ ↦ 0 := by funext t; simp [scheduledBy]
   refine ⟨by simp [Admissible], by simp, ?_, ?_⟩
@@ -431,10 +435,15 @@ private lemma cdf_comparison {f b k : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     have hbx : b x ≤ f x := by rw [heq]; linarith [mul_nonneg hε.le hx.1]
     linarith [(hle x hx).trans (mul_le_mul_of_nonneg_left (sub_le_sub_left hbx 1) (hk x hx))]
 
-/-- Exogenous finite capacity. `exp (-∫ u/S)` is represented by its remaining fraction
-`survival`. Its scalar linear ODE holds up to depletion, and it tends continuously to zero
-there (the divergent cumulative capacity in Appendix C). No vaccination law, optimizer,
-or expected-cost inequality is an input. Positivity of `S` is an initial interval. -/
+/-- Exogenous finite capacity: a rate `u` and a susceptible fraction `S` with `0 < u`,
+`0 < S 0`, `0 ≤ S x` for `x ≥ 0`, and `0 < S y → 0 < S x` for `0 ≤ x ≤ y` (positivity of
+`S` is an initial interval). The remaining fraction `survival` represents `exp (-∫ u/S)`:
+`survival 0 = 1`, `survival` is continuous on `ℝ` and antitone and nonnegative on `[0, ∞)`,
+and `0 < survival x ↔ 0 < S x` for `x ≥ 0`. Where `x ≥ 0` and `S x > 0`, it satisfies the
+right-derivative law: its derivative within `[x, ∞)` at `x` is `-(u/S x)*survival x`. So
+the scalar linear ODE holds up to depletion, and `survival` tends continuously to zero there
+(the divergent cumulative capacity in Appendix C). No vaccination law, optimizer, or
+expected-cost inequality is an input. -/
 structure Capacity where
   u : ℝ
   positive : 0 < u
