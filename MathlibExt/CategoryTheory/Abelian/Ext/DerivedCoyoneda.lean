@@ -162,7 +162,7 @@ noncomputable def cocycleIsKernel :
       AddCommGrpCat.kernelCone ((mappedCocomplex X R).sc n).g :=
     Fork.ext e he
   exact IsLimit.ofIsoLimit
-    (AddCommGrpCat.kernelIsLimit ((mappedCocomplex X R).sc n).g) ef
+    (AddCommGrpCat.kernelIsLimit ((mappedCocomplex X R).sc n).g) ef.symm
 
 variable [HasExt.{v} C]
 
