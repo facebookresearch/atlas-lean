@@ -71,10 +71,6 @@ and the activity-weighted infected count `Ĩ` obeys `Ĩ' = γ (R₀ / ρ - 1) Ĩ
   with `σ Ĩ ≥ λ_C` on `[-d, ∞)`, `log (Ĩ⋆ / Ĩ)` solves Wright's equation.
 * `delayedFeedback_locallyStable_of_mul_lt`: for `γ > 0`, `R₀ > 1`, `σ, λ_C > 0`, `d > 0` and
   `γ d < √5 - 1`, the equilibrium `Ĩ⋆` is locally asymptotically stable.
-* `charFun_roots_of_mul_lt`, `charFun_roots_of_lt_mul`, `charFun_roots_of_mul_eq`: for
-  `γ > 0`, the roots of `z + γ e^{-z d} = 0` lie in the open left half-plane when `d ≥ 0` and
-  `γ d < π / 2`, include one with positive real part when `γ d > π / 2`, and lie in the closed
-  left half-plane and include `± i γ` when `γ d = π / 2` (Theorem 1, characteristic equation).
 * `expDelayTransform_eq`, `shiftedExpDelayTransform_eq`: for `Re z > -δ`, the transforms are
   `δ / (δ + z)` and `δ e^{-z d} / (δ + z)`.
 * `re_neg_of_expDelay_root`, `re_neg_of_shiftedExpDelay_root`,
@@ -89,18 +85,20 @@ and the activity-weighted infected count `Ĩ` obeys `Ĩ' = γ (R₀ / ρ - 1) Ĩ
 * `weightedInfected_eq_min`: for `a, b > 0`, strictly monotone `ρ_H`, `ρ_T` on `[0, H_max]`,
   `[0, T_max]` with preimages `h_H`, `h_T` of `R₀` there, and `a Ĩ`, `b Ĩ` in those intervals
   with `max (ρ_H (a Ĩ)) (ρ_T (b Ĩ)) = R₀`, `Ĩ = min (h_H / a) (h_T / b)`.
-* `hospitalCharPoly_roots`, `icuCharPoly_roots_iff`, `icuCharPoly_root_of_eq`: for `φ, K > 0`,
-  the roots of `z (z + φ) + K` have negative real part; for `φ, τ, K > 0`, those of
-  `z (z + φ) (z + τ) + K` do iff `K < (φ + τ) φ τ`; for `φ, τ ≥ 0` and `K = (φ + τ) φ τ`,
-  `i √(φ τ)` is a root (Theorem 3, characteristic polynomials).
+* `icuCharPoly_roots_iff`, `icuCharPoly_root_of_eq`: for `φ, τ, K > 0`, the roots of
+  `z (z + φ) (z + τ) + K` have negative real part iff `K < (φ + τ) φ τ`; for `φ, τ ≥ 0` and
+  `K = (φ + τ) φ τ`, `i √(φ τ)` is a root (Theorem 3, characteristic polynomial of the ICU loop).
+* From existing modules, not restated here. Theorem 1's characteristic equation:
+  `DelayedLogistic.re_neg_of_charFun_eq_zero`, `exists_charFun_eq_zero_re_pos`,
+  `re_nonpos_of_charFun_eq_zero` and `charFun_criticalDelay_I_mul`, with
+  `criticalDelay γ = π / (2 γ)`; the hospital loop's quadratic:
+  `Polynomial.isHurwitz_monicQuadratic_iff`.
 
 ## Scope
 
-The stability statements of Theorems 1–3 for the nonlinear controlled systems are stated in
-`WantedExt.Biology.Epidemiology.InfectionRateFeedbackWanted`; this file proves the
-characteristic-equation statements they rest on and, for `γ d < √5 - 1`, the stability half of
-Theorem 1. Theorem 2 for a general delay density and the instability half of Corollary 3 are not
-formalized here.
+The stability statements of Theorems 1 and 3 and the instability half of Corollary 3 are stated in
+`WantedExt.Biology.Epidemiology.InfectionRateFeedbackWanted`; Theorem 2 for a general delay density
+and the nonlinear stability claims of Corollaries 2 and 3 are not formalized.
 
 ## References
 
@@ -672,11 +670,8 @@ private theorem IsDelayedFeedbackSolution.eqOn {γ R0 σ lamC d : ℝ} {φ I J :
 /-- **Local asymptotic stability for short delays.** Let `γ > 0`, `R₀ > 1`, `σ > 0`, `λ_C > 0`,
 `d > 0` and `γ d < √5 - 1`. For every `ε > 0` there is `η > 0` such that every solution `Ĩ`
 of the delayed feedback equation whose history stays within `η` of `Ĩ⋆ = R₀ λ_C / σ` on
-`[-d, 0]` stays within `ε` of `Ĩ⋆` on `[-d, ∞)` and converges to `Ĩ⋆`. Here `1 / Ĩ` solves
-Hutchinson's delayed logistic equation with rate `γ` and capacity `1 / Ĩ⋆` beyond the
-restriction threshold, and the result follows from
-`MathlibExt.Biology.Dynamics.DelayedLogistic.localAsymptoticStability`; the range
-`γ d < √5 - 1` is part of the range `γ d < π / 2` of Theorem 1.
+`[-d, 0]` stays within `ε` of `Ĩ⋆` on `[-d, ∞)` and converges to `Ĩ⋆`. The range `γ d < √5 - 1` is
+part of the range `γ d < π / 2` of Theorem 1.
 
 Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
 controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section IV-B, Theorem 1 and its
@@ -687,6 +682,10 @@ theorem delayedFeedback_locallyStable_of_mul_lt {γ R0 σ lamC d : ℝ} (hγ : 0
       (∀ s ∈ Icc (-d) 0, |φ s - feedbackEquilibrium R0 σ lamC| ≤ η) →
       (∀ t, -d ≤ t → |I t - feedbackEquilibrium R0 σ lamC| ≤ ε) ∧
         Tendsto I atTop (𝓝 (feedbackEquilibrium R0 σ lamC)) := by
+  -- Proof: the delayed logistic solution `x` with history `1 / φ` stays near `1 / Ĩ⋆` by
+  -- `MathlibExt.Biology.Dynamics.DelayedLogistic.localAsymptoticStability`; there the restriction
+  -- branch is active, so `1 / x` solves the delayed feedback equation, and `Ĩ = 1 / x` by
+  -- uniqueness.
   intro ε hε
   set E := feedbackEquilibrium R0 σ lamC with hEdef
   have hE : 0 < E := by rw [hEdef, feedbackEquilibrium]; positivity
@@ -765,53 +764,6 @@ theorem delayedFeedback_locallyStable_of_mul_lt {γ R0 σ lamC d : ℝ} (hγ : 0
     refine hl.congr' ?_
     filter_upwards [eventually_ge_atTop (-d)] with t ht
     exact (heq ht).symm
-
-/-- **Characteristic roots for short constant delays (Theorem 1).** For `γ > 0`, `d ≥ 0` and
-`γ d < π / 2`, every root of `z + γ e^{-z d} = 0` (the characteristic equation of
-`η'(t) = -γ η(t - d)`) has negative real part.
-
-Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
-controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section IV-B, Theorem 1 and its
-proof, Eqs. (9)–(10). -/
-theorem charFun_roots_of_mul_lt {γ d : ℝ} (hγ : 0 < γ) (hd : 0 ≤ d) (hγd : γ * d < π / 2)
-    {z : ℂ} (hz : MathlibExt.Biology.Dynamics.DelayedLogistic.charFun γ d z = 0) : z.re < 0 := by
-  refine MathlibExt.Biology.Dynamics.DelayedLogistic.re_neg_of_charFun_eq_zero hγ hd ?_ hz
-  rw [MathlibExt.Biology.Dynamics.DelayedLogistic.criticalDelay, lt_div_iff₀ (by positivity)]
-  linarith
-
-/-- **A characteristic root in the right half-plane for long constant delays (Theorem 1).**
-For `γ > 0` and `γ d > π / 2`, the equation `z + γ e^{-z d} = 0` has a root with positive real part.
-
-Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
-controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section IV-B, Theorem 1 and its
-proof, Eqs. (9)–(10). -/
-theorem charFun_roots_of_lt_mul {γ d : ℝ} (hγ : 0 < γ) (hγd : π / 2 < γ * d) :
-    ∃ z : ℂ, MathlibExt.Biology.Dynamics.DelayedLogistic.charFun γ d z = 0 ∧ 0 < z.re := by
-  obtain ⟨z, hz, hre, -⟩ :=
-    MathlibExt.Biology.Dynamics.DelayedLogistic.exists_charFun_eq_zero_re_pos hγ (by
-      rw [MathlibExt.Biology.Dynamics.DelayedLogistic.criticalDelay, div_lt_iff₀ (by positivity)]
-      linarith)
-  exact ⟨z, hz, hre⟩
-
-/-- **Characteristic roots at the critical delay (Theorem 1).** For `γ > 0` and `γ d = π / 2`,
-every root of `z + γ e^{-z d} = 0` has nonpositive real part, and `± i γ` are roots.
-
-Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
-controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section IV-B, proof of Theorem 1
-(the solution `b = 0`, `ω = γ` of Eq. (10) at `d = π / (2 γ)`). -/
-theorem charFun_roots_of_mul_eq {γ d : ℝ} (hγ : 0 < γ) (hγd : γ * d = π / 2) :
-    (∀ z : ℂ, MathlibExt.Biology.Dynamics.DelayedLogistic.charFun γ d z = 0 → z.re ≤ 0) ∧
-      MathlibExt.Biology.Dynamics.DelayedLogistic.charFun γ d (Complex.I * γ) = 0 ∧
-      MathlibExt.Biology.Dynamics.DelayedLogistic.charFun γ d (-(Complex.I * γ)) = 0 := by
-  have hdc : d = MathlibExt.Biology.Dynamics.DelayedLogistic.criticalDelay γ := by
-    rw [MathlibExt.Biology.Dynamics.DelayedLogistic.criticalDelay, eq_div_iff (by positivity)]
-    linarith
-  subst hdc
-  refine ⟨fun z hz => ?_,
-    MathlibExt.Biology.Dynamics.DelayedLogistic.charFun_criticalDelay_I_mul hγ,
-    MathlibExt.Biology.Dynamics.DelayedLogistic.charFun_criticalDelay_neg_I_mul hγ⟩
-  exact MathlibExt.Biology.Dynamics.DelayedLogistic.re_nonpos_of_charFun_eq_zero hγ
-    (by unfold MathlibExt.Biology.Dynamics.DelayedLogistic.criticalDelay; positivity) le_rfl hz
 
 /-! ### Distributed feedback delay -/
 
@@ -1143,21 +1095,6 @@ theorem weightedInfected_eq_min {ρH ρT : ℝ → ℝ} {Hmax Tmax R0 a b hH hT 
     rw [min_eq_right, e1]
     rw [← e1, le_div_iff₀ ha]
     linarith
-
-/-- **Hospital-controlled loop: characteristic roots (Theorem 3).** For `φ > 0` and `K > 0`,
-every root of `z (z + φ) + K = 0` has negative real part. At an interior equilibrium with
-`ρ_H(H⋆) > ρ_T(T⋆)` the source's linearization has `K = H⋆ ρ_H'(H⋆) φ γ / R₀ > 0`.
-
-Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
-controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section V, proof of Theorem 3,
-Eq. (14). -/
-theorem hospitalCharPoly_roots {φ K : ℝ} (hφ : 0 < φ) (hK : 0 < K) {z : ℂ}
-    (hz : z * (z + φ) + K = 0) : z.re < 0 := by
-  have h := (Polynomial.isHurwitz_monicQuadratic_iff φ K).2 ⟨hφ, hK⟩
-  apply h z
-  simp only [map_add, map_mul, Polynomial.aeval_X_pow, Polynomial.aeval_C, Polynomial.aeval_X,
-    Complex.coe_algebraMap]
-  linear_combination hz
 
 /-- **ICU-controlled loop: characteristic roots (Theorem 3).** For `φ, τ, K > 0`, every root of
 `z (z + φ) (z + τ) + K = 0` has negative real part iff `K < (φ + τ) φ τ`. With
