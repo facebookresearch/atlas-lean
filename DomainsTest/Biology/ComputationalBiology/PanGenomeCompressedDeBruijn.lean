@@ -89,6 +89,8 @@ def N₄ : List (List Char) := [w "CG$"]
 #guard CompressedAdj 3 S₁ N₁ N₂ ∧ CompressedAdj 3 S₁ N₃ N₂ ∧ CompressedAdj 3 S₁ N₂ N₃ ∧
   CompressedAdj 3 S₁ N₂ N₄
 #guard ¬CompressedAdj 3 S₁ N₂ N₁ ∧ ¬CompressedAdj 3 S₁ N₄ N₂ ∧ ¬CompressedAdj 3 S₁ N₁ N₃
+-- The steps inside a node are no edges of the compressed graph: no node has a self-loop here.
+#guard ¬CompressedAdj 3 S₁ N₁ N₁ ∧ ¬CompressedAdj 3 S₁ N₂ N₂ ∧ ¬CompressedAdj 3 S₁ N₃ N₃
 -- `ACTA` and `CG$` occur once, `TACG` three times and `CGTA` twice; `AAA` does not occur.
 #guard IsUniqueNode S₁ N₁ ∧ IsUniqueNode S₁ N₄ ∧ IsRepeatNode S₁ N₂ ∧ IsRepeatNode S₁ N₃
 #guard ¬IsRepeatNode S₁ N₁ ∧ ¬IsUniqueNode S₁ N₃ ∧ ¬IsUniqueNode S₁ [w "AAA"]
