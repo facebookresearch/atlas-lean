@@ -27,7 +27,7 @@ inputs, the contact rate `β(t)` and the removal rate `γ(t)`:
 
 with incubation rate `η > 0`, `β(t) ∈ [β_min, β_nom]` and `γ(t) ∈ [γ_nom, γ_max]`, where
 `0 < β_min < β_nom` and `0 < γ_nom < γ_max` (`Params.Valid`); the removed proportion `R` does not
-enter the other equations and is not tracked. Inputs are Lebesgue measurable (`IsAdmissible`), so
+enter the other equations and is not tracked. Inputs are Borel measurable (`IsAdmissible`), so
 trajectories are Carathéodory solutions (`IsSolution`). The state set `𝕏` (`stateSet`) consists
 of the points of `[0, 1]³` with `S + E + I ≤ 1` and `I ≤ I_max`, the hospital-capacity constraint.
 
@@ -41,8 +41,8 @@ stage cost of model predictive control is `ℓ(x, u) = λ (E² + I²) + (1 - λ)
 
 ## Main results
 
-All results except `isAdmissible_nominal` and `isLeast_stageCost` assume `Params.Valid`, an
-admissible input and a trajectory; the hypotheses on the initial state are listed with each.
+All results assume `Params.Valid`; those about trajectories also assume an admissible input and a
+trajectory, and the hypotheses on the initial state are listed with each.
 
 * `isAdmissible_nominal`: under `Params.Valid`, the nominal input `(β_nom, γ_nom)` is admissible.
 * `IsSolution.nonneg`, `IsSolution.antitoneOn_S`, `IsSolution.mem_simplex`: from nonnegative
@@ -124,16 +124,16 @@ structure Params.Valid (p : Params) : Prop where
   /-- The hospital capacity is at most the whole population. -/
   iMax_le_one : p.iMax ≤ 1
 
-/-- **Admissible input.** A pair of Lebesgue-measurable functions `β, γ : ℝ → ℝ` with
-`β(t) ∈ [β_min, β_nom]` and `γ(t) ∈ [γ_nom, γ_max]` at every time `t`: a representative, with
+/-- **Admissible input.** A pair of Borel-measurable functions `β, γ : ℝ → ℝ` with
+`β(t) ∈ [β_min, β_nom]` and `γ(t) ∈ [γ_nom, γ_max]` at every time `t`: a Borel representative, with
 values in the input box `𝕌 = [β_min, β_nom] × [γ_nom, γ_max]` everywhere, of an element of
 `𝒰_∞ = 𝓛([0, ∞), 𝕌)`. Only the values on `[0, ∞)` enter the dynamics.
 Source: Esterhuizen, Sauerteig, Streif and Worthmann (2024), arXiv:2403.09151v2, Section 2.1
 (the sets `𝕌` and `𝒰_∞`). -/
 structure IsAdmissible (p : Params) (β γ : ℝ → ℝ) : Prop where
-  /-- The contact rate is Lebesgue measurable. -/
+  /-- The contact rate is Borel measurable. -/
   measurable_beta : Measurable β
-  /-- The removal rate is Lebesgue measurable. -/
+  /-- The removal rate is Borel measurable. -/
   measurable_gamma : Measurable γ
   /-- The contact rate lies in `[β_min, β_nom]`. -/
   beta_mem : ∀ t, β t ∈ Icc p.betaMin p.betaNom
@@ -192,7 +192,7 @@ Source: Esterhuizen, Sauerteig, Streif and Worthmann (2024), arXiv:2403.09151v2,
 def diseaseFree (p : Params) : Set (ℝ × ℝ × ℝ) :=
   {x | x ∈ stateSet p ∧ x.2.1 = 0 ∧ x.2.2 = 0}
 
-/-- **Disease-free equilibria in the box.** `ℰ_nom` is the set of states `x = (S, E, I) ∈ ℰ`
+/-- **Nominal disease-free equilibria.** `ℰ_nom` is the set of states `x = (S, E, I) ∈ ℰ`
 with `S ≤ γ_nom / β_nom`.
 Source: Esterhuizen, Sauerteig, Streif and Worthmann (2024), arXiv:2403.09151v2, Section 2.2
 (the set `ℰ_nom` after Lemma 1). -/
@@ -529,11 +529,11 @@ theorem IsSolution.mem_box (hp : p.Valid) (hu : IsAdmissible p β γ)
   change 0 ≤ p.iMax - I t at hk1
   exact ⟨⟨hS1, hE1, hI1, by linarith, hsum1⟩, hSle t ht, by linarith⟩
 
-/-- **The box lies in the admissible set.** Under `Params.Valid`, `𝕏_M ⊆ 𝒜`: from every state of
-`𝕏_M` the nominal input `(β_nom, γ_nom)` has a trajectory, and it stays in `𝕏_M ⊆ 𝕏`.
+/-- **The box lies in the admissible set.** Under `Params.Valid`, `𝕏_M ⊆ 𝒜`.
 Source: Esterhuizen, Sauerteig, Streif and Worthmann (2024), arXiv:2403.09151v2, Section 2.2,
 Lemma 1, assertion 2 (`𝕏_M ⊆ 𝒜`). -/
 theorem box_subset_admissibleSet (hp : p.Valid) : box p ⊆ admissibleSet p := by
+  -- From a state of `𝕏_M`, the nominal input has a trajectory, and it stays in `𝕏_M ⊆ 𝕏`.
   rintro ⟨s, e, i⟩ hx
   have hx' := hx
   simp only [box, stateSet, Set.mem_ofPred_eq] at hx'
@@ -1026,13 +1026,13 @@ section Cost
 variable {p : Params} {S E I : ℝ → ℝ}
 
 /-- **Least stage cost.** Under `Params.Valid` and for `λ ≤ 1`, the least value of `ℓ(x, u)` over
-the input box `u ∈ [β_min, β_nom] × [γ_nom, γ_max]` is `ℓ*(x) = λ (E² + I²)`, attained at
-`u = u_nom`.
+the input box `u ∈ [β_min, β_nom] × [γ_nom, γ_max]` is `ℓ*(x) = λ (E² + I²)`.
 Source: Esterhuizen, Sauerteig, Streif and Worthmann (2024), arXiv:2403.09151v2, Section 3.1
 (the function `ℓ*` after (6)). -/
 theorem isLeast_stageCost (hp : p.Valid) {lam : ℝ} (hlam : lam ≤ 1) (x : ℝ × ℝ × ℝ) :
     IsLeast (stageCost p lam x '' (Icc p.betaMin p.betaNom ×ˢ Icc p.gammaNom p.gammaMax))
       (lam * (x.2.1 ^ 2 + x.2.2 ^ 2)) := by
+  -- The value is attained at the nominal input `u_nom`.
   refine ⟨⟨(p.betaNom, p.gammaNom),
     ⟨⟨hp.betaMin_lt.le, le_rfl⟩, ⟨le_rfl, hp.gammaNom_lt.le⟩⟩, by simp [stageCost]⟩, ?_⟩
   rintro _ ⟨u, -, rfl⟩
