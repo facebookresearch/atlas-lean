@@ -31,6 +31,7 @@ noncomputable section
 
 open CategoryTheory Limits Opposite
 open CategoryTheory.CategoryHomology
+open CategoryTheory.nerve
 
 universe v₁ v₂ u₁ u₂
 
@@ -40,7 +41,8 @@ variable {I : Type u₁} [Category.{v₁} I]
   {A : Type u₂} [Category.{v₂} A] [Preadditive A]
   [HasProducts.{max u₁ v₁} A]
 
-/-- The signed zero-degree differential on the edge representing a diagram arrow. -/
+/-- For `f : i ⟶ j`, the edge coordinate of the degree-zero differential is
+`d⁰ ≫ π_f = π_i ≫ M.map f - π_j`, with both terms landing in `M.obj j`. -/
 theorem roosComplex_d_zero_π_mk₁ (M : I ⥤ A) {i j : I} (f : i ⟶ j) :
     (roosComplex M).d 0 1 ≫ roosπ M (ComposableArrows.mk₁ f.op) =
       roosπ M (ComposableArrows.mk₀ (op i)) ≫ M.map f -
@@ -297,17 +299,22 @@ section Homology
 
 variable (M : I ⥤ A) [HasLimit M] [(roosComplex M).HasHomology 0]
 
-/-- Native cycles are identified with the diagram limit through their kernel cones. -/
+/-- The degree-zero cycles of the Roos complex identify with the coefficient
+limit through their kernel cones: `Z⁰(roosComplex M) ≅ limit M`. -/
 def roosCyclesLimitIso : (roosComplex M).cycles 0 ≅ limit M :=
   IsLimit.conePointUniqueUpToIso
     ((roosComplex M).cyclesIsKernel 0 1 (by simp)) (roosKernelForkIsLimit M)
 
-/-- The cycles-limit comparison retains the cycle inclusion. -/
+/-- The degree-zero cycles-limit map followed by the limit-to-zero-chain map
+recovers the original cycle inclusion:
+`(roosCyclesLimitIso M).hom ≫ roosLimitToZero M = (roosComplex M).iCycles 0`. -/
 theorem roosCyclesLimitIso_hom_lift :
     (roosCyclesLimitIso M).hom ≫ roosLimitToZero M = (roosComplex M).iCycles 0 :=
   IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero
 
-/-- The cycles-limit comparison is characterized on limit projections. -/
+/-- For each `i : I`, projection from the degree-zero cycles comparison is the
+cycle inclusion followed by the zero-chain coordinate:
+`(roosCyclesLimitIso M).hom ≫ limit.π M i = iCycles 0 ≫ π_i`. -/
 @[reassoc]
 theorem roosCyclesLimitIso_hom_π (i : I) :
     (roosCyclesLimitIso M).hom ≫ limit.π M i =
@@ -329,13 +336,17 @@ theorem roosCyclesLimitIso_hom_π (i : I) :
 def roosHomologyZeroIso : (roosComplex M).homology 0 ≅ limit M :=
   (roosComplex M).isoHomologyπ₀.symm ≪≫ roosCyclesLimitIso M
 
-/-- The homology comparison uses the inverse class map and kernel comparison. -/
+/-- The degree-zero homology comparison is the inverse class map followed by the
+cycles-limit comparison:
+`(roosHomologyZeroIso M).hom = isoHomologyπ₀.inv ≫ (roosCyclesLimitIso M).hom`. -/
 @[simp]
 theorem roosHomologyZeroIso_hom :
     (roosHomologyZeroIso M).hom =
       (roosComplex M).isoHomologyπ₀.inv ≫ (roosCyclesLimitIso M).hom := rfl
 
-/-- The forward comparison is characterized by the limit projections. -/
+/-- For each `i : I`, projection from the degree-zero homology comparison first
+applies the inverse class map, then the cycle inclusion and the zero-chain coordinate:
+`(roosHomologyZeroIso M).hom ≫ limit.π M i = isoHomologyπ₀.inv ≫ iCycles 0 ≫ π_i`. -/
 @[reassoc]
 theorem roosHomologyZeroIso_hom_π (i : I) :
     (roosHomologyZeroIso M).hom ≫ limit.π M i =
@@ -418,7 +429,9 @@ theorem roosCyclesLimitIso_naturality {M N : I ⥤ A}
     _ = c_M ≫ (limMap α ≫ l_N) := congrArg (fun k => c_M ≫ k) hl.symm
     _ = (c_M ≫ limMap α) ≫ l_N := (Category.assoc _ _ _).symm
 
-/-- The comparison uses the homology map of the Roos cochain map. -/
+/-- A coefficient transformation `α : M ⟶ N` gives the degree-zero naturality square
+`H⁰(roosMap α) ≫ (roosHomologyZeroIso N).hom =
+(roosHomologyZeroIso M).hom ≫ limMap α`. -/
 theorem roosHomologyZeroIso_naturality {M N : I ⥤ A}
     [HasLimit M] [HasLimit N]
     [(roosComplex M).HasHomology 0] [(roosComplex N).HasHomology 0]
@@ -454,7 +467,8 @@ section HomologyFunctor
 
 variable [HasLimitsOfShape I A] [CategoryWithHomology A]
 
-/-- The homology functor of the Roos complex is naturally `lim`. -/
+/-- The degree-zero Roos homology functor is naturally the coefficient-limit functor:
+`roosComplexFunctor ⋙ homologyFunctor A (up ℕ) 0 ≅ lim`. -/
 def roosHomologyZeroNatIso :
     (roosComplexFunctor (I := I) (A := A) ⋙
       HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) 0) ≅ lim :=

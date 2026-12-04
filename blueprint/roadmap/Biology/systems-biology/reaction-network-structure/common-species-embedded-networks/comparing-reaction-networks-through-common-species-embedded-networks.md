@@ -15,7 +15,7 @@ So the mono- versus multi-stationary distinction between Lee and Feinberg is car
 
 ## Depends on
 
-- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md)
+- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 
 ## Expansion
 

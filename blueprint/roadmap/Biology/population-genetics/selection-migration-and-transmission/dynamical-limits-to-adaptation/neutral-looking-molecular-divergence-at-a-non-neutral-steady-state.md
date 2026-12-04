@@ -18,8 +18,8 @@ If synonymous mutations are neutral and nonsynonymous ones selected, this is a $
 
 - [The zero-fitness-change surface of a rapidly evolving population](zero-fitness-change-surface-of-a-rapidly-evolving-population.md)
 - [Long-run expected calendar-time rate of neutral substitution](../../../molecular-evolution/long-run-neutral-substitution-rate-law-of-large.md)
-- [Nonsynonymous substitution rate per nonsynonymous site (dN)](../../../phylogenetics/codon-substitution-models-and-dn-ds/d-n.md)
-- [Synonymous substitution rate per synonymous site (dS)](../../../phylogenetics/codon-substitution-models-and-dn-ds/d-s.md)
+- [Nonsynonymous substitution rate per nonsynonymous site (dN)](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/d-n.md)
+- [Synonymous substitution rate per synonymous site (dS)](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/d-s.md)
 
 ## Expansion
 

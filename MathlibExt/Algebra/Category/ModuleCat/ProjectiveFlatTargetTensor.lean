@@ -42,7 +42,8 @@ variable (R : Type u) [CommRing R]
   (P : ProjectiveResolution X)
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. The fixed-coefficient tensor functor from
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. The fixed-coefficient tensor functor
+from
 `ModuleCat_max(u,w)(R)` to `ModuleCat_max(u,v,w)(R)` preserves finite
 colimits and is therefore right exact. -/
 theorem projectiveCoefficientTensor_preservesFiniteColimits :
@@ -57,14 +58,16 @@ theorem projectiveCoefficientTensor_preservesFiniteColimits :
   · exact (ModuleCat.epi_iff_surjective _).mpr (LinearMap.lTensor_surjective M hg)
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of `X`. Applying the fixed-coefficient tensor functor to `P` gives
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of
+`X`. Applying the fixed-coefficient tensor functor to `P` gives
 the nonnegative chain complex `M ⊗[R] P` in
 `ModuleCat_max(u,v,w)(R)`. -/
 def projectiveCoefficientComplex : ChainComplex (ModuleCat.{max u v w} R) ℕ :=
-  (((tensorBifunctorAt.{u, v, max u w} R).obj M).mapHomologicalComplex (.down ℕ)).obj P.complex
+  originalCoefficientTensorComplex R P.complex M
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of `X`. The first differential of `M ⊗[R] P` followed by the tensor
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of
+`X`. The first differential of `M ⊗[R] P` followed by the tensor
 augmentation `M ⊗ P₀ → M ⊗ X` is zero. -/
 theorem projectiveCoefficientAugmentation_zero :
     (projectiveCoefficientComplex R M P).d 1 0 ≫
@@ -78,50 +81,35 @@ theorem projectiveCoefficientAugmentation_zero :
   exact (F.map_comp _ _).symm.trans ((congrArg F.map h).trans (F.map_zero _ _))
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of `X`. Tensoring the augmentation of `P` gives the chain map
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of
+`X`. Tensoring the augmentation of `P` gives the chain map
 `M ⊗[R] P → (M ⊗[R] X)[0]`, whose degree-zero map is `M ⊗ π₀`. -/
 def projectiveCoefficientAugmentation : projectiveCoefficientComplex R M P ⟶
     (ChainComplex.single₀ (ModuleCat.{max u v w} R)).obj
       (((tensorBifunctorAt.{u, v, max u w} R).obj M).obj X) :=
-  (ChainComplex.toSingle₀Equiv (projectiveCoefficientComplex R M P)
-    (((tensorBifunctorAt.{u, v, max u w} R).obj M).obj X)).symm
-      ⟨((tensorBifunctorAt.{u, v, max u w} R).obj M).map (P.π.f 0),
-        projectiveCoefficientAugmentation_zero R M P⟩
+  augmentedFlatComplexTensorAugmentation R P.complex X P.π M
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of `X`. The degree-zero component of the coefficient tensor
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of
+`X`. The degree-zero component of the coefficient tensor
 augmentation is the tensor-functor image of `π₀ : P₀ → X`. -/
 theorem projectiveCoefficientAugmentation_f_zero :
     (projectiveCoefficientAugmentation R M P).f 0 =
       ((tensorBifunctorAt.{u, v, max u w} R).obj M).map (P.π.f 0) :=
-  ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
+  augmentedFlatComplexTensorAugmentation_f_zero R P.complex X P.π M
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of `X`. The coefficient augmentation equals the augmentation obtained
-by tensoring the original chain augmentation and identifying the
-mapped single complex with `(M ⊗ X)[0]`. -/
-private theorem projectiveCoefficientAugmentation_eq_actual :
-    projectiveCoefficientAugmentation R M P =
-      augmentedFlatComplexTensorAugmentation R P.complex X P.π M := by
-  apply (ChainComplex.toSingle₀Equiv (projectiveCoefficientComplex R M P)
-    (((tensorBifunctorAt.{u, v, max u w} R).obj M).obj X)).injective
-  apply Subtype.ext
-  change (projectiveCoefficientAugmentation R M P).f 0 =
-    (augmentedFlatComplexTensorAugmentation R P.complex X P.π M).f 0
-  rw [projectiveCoefficientAugmentation_f_zero,
-    augmentedFlatComplexTensorAugmentation_f_zero]
-
-/-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of `X`. If `X` is flat, the coefficient tensor augmentation is a
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of
+`X`. If `X` is flat, the coefficient tensor augmentation is a
 quasi-isomorphism, using flatness of every projective resolution term. -/
 private theorem projectiveCoefficientAugmentation_actual_quasiIso [Module.Flat R X] :
     _root_.QuasiIso (projectiveCoefficientAugmentation R M P) := by
   let : ∀ n, Module.Flat R (P.complex.X n) := fun n => by infer_instance
-  rw [projectiveCoefficientAugmentation_eq_actual]
   exact augmentedFlatComplexTensorAugmentation_quasiIso R P.complex X P.π M
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of `X`. If `X` is flat, `H_(n+1)(M ⊗[R] P)=0` for every `n`. -/
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of
+`X`. If `X` is flat, `H_(n+1)(M ⊗[R] P)=0` for every `n`. -/
 theorem projectiveCoefficientHomology_isZero_succ [Module.Flat R X] (n : ℕ) :
     IsZero ((projectiveCoefficientComplex R M P).homology (n + 1)) := by
   let : _root_.QuasiIso (projectiveCoefficientAugmentation R M P) :=
@@ -132,7 +120,8 @@ theorem projectiveCoefficientHomology_isZero_succ [Module.Flat R X] (n : ℕ) :
     (_root_.isoOfQuasiIsoAt (projectiveCoefficientAugmentation R M P) (n + 1))
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of `X`. If `X` is flat, the augmentation
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. Let `P` be a projective resolution of
+`X`. If `X` is flat, the augmentation
 `M ⊗[R] P → (M ⊗[R] X)[0]` is a quasi-isomorphism. -/
 instance projectiveCoefficientAugmentation_quasiIso_of_flat_target [Module.Flat R X] :
     _root_.QuasiIso (projectiveCoefficientAugmentation R M P) :=

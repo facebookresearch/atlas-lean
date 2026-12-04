@@ -34,8 +34,9 @@ eventually. Compared with the formal-conjectures statement `ErdosProblems/440.le
 avoiding `liminf` on `ℝ`; no code imported).
 -/
 
-/-- `A(x)`: the number of indices `i` with `lcm(a i, a (i + 1)) ≤ x` (a finite number when `a` is
-strictly increasing). -/
+/-- `A(x)`: the number of indices `i` with `lcm(a i, a (i + 1)) ≤ x`, as `Set.ncard` (so `0` if
+there are infinitely many). Known, not proved here: there are finitely many when `a` is strictly
+increasing. -/
 noncomputable def lcmCount (a : ℕ → ℕ) (x : ℕ) : ℕ :=
   {i : ℕ | Nat.lcm (a i) (a (i + 1)) ≤ x}.ncard
 

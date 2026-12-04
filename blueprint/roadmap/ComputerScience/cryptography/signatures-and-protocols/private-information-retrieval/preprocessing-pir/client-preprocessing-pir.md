@@ -5,6 +5,7 @@ In the *client-preprocessing* (subscription) model of single-server PIR, an offl
 ## Depends on
 
 - [Private information retrieval schemes](../pir-schemes.md)
+- [Computational indistinguishability of distribution ensembles](../../../security-games/computational-indistinguishability-of-ensembles/computational-indistinguishability-of-ensembles.md)
 
 ## Sources
 

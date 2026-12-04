@@ -102,9 +102,10 @@ example (n : ℕ) : PreservesColimitsOfShape J ((F.leftDerivedBifunctor n).obj Z
 
 example :
     ((F.leftDerivedBifunctor 0).obj Z).map (colimit.ι K WalkingCospan.left) ≫
-        (F.leftDerivedBifunctorCoefficientColimitIso J Z 0 K).hom =
+        (F.leftDerivedBifunctorCoefficientColimitIso (hF := fun _ _ => inferInstance) J Z 0 K).hom =
       colimit.ι (K ⋙ (F.leftDerivedBifunctor 0).obj Z) WalkingCospan.left :=
-  F.map_ι_leftDerivedBifunctorCoefficientColimitIso_hom J Z 0 K WalkingCospan.left
+  F.map_ι_leftDerivedBifunctorCoefficientColimitIso_hom
+    (hF := fun _ _ => inferInstance) J Z 0 K WalkingCospan.left
 
 private def scalarAt (k : ℤ) (j : J) : K.obj j ⟶ K.obj j := by
   cases j with
@@ -120,25 +121,27 @@ private def doubling : K ⟶ K where
       have hi : K.map (WidePullbackShape.Hom.id i) = 𝟙 (K.obj i) := K.map_id i
       calc
         _ = scalarAt 2 i := by
-          rw [hi] <;> exact Category.id_comp _
+          rw [hi]; exact Category.id_comp _
         _ = _ := by
-          rw [hi] <;> exact (Category.comp_id _).symm
+          rw [hi]; exact (Category.comp_id _).symm
     | term j =>
-      cases j <;> simp [K, scalarAt, Preadditive.zsmul_comp, Preadditive.comp_zsmul,
+      cases j <;> simp [K, scalarAt,
         smul_smul, mul_comm]
 
 example :
     ((F.leftDerivedBifunctor 0).obj Z).map (colimMap doubling) ≫
-        (F.leftDerivedBifunctorCoefficientColimitIso J Z 0 K).hom =
-      (F.leftDerivedBifunctorCoefficientColimitIso J Z 0 K).hom ≫
+        (F.leftDerivedBifunctorCoefficientColimitIso (hF := fun _ _ => inferInstance) J Z 0 K).hom =
+      (F.leftDerivedBifunctorCoefficientColimitIso (hF := fun _ _ => inferInstance) J Z 0 K).hom ≫
         colimMap (Functor.whiskerRight doubling ((F.leftDerivedBifunctor 0).obj Z)) :=
-  F.leftDerivedBifunctorCoefficientColimitIso_hom_naturality J Z 0 doubling
+  F.leftDerivedBifunctorCoefficientColimitIso_hom_naturality
+    (hF := fun _ _ => inferInstance) J Z 0 doubling
 
 example :
     ((F.leftDerivedBifunctor 0).map ((3 : ℤ) • 𝟙 Z)).app (colimit K) ≫
-        (F.leftDerivedBifunctorCoefficientColimitIso J Z 0 K).hom =
-      (F.leftDerivedBifunctorCoefficientColimitIso J Z 0 K).hom ≫
+        (F.leftDerivedBifunctorCoefficientColimitIso (hF := fun _ _ => inferInstance) J Z 0 K).hom =
+      (F.leftDerivedBifunctorCoefficientColimitIso (hF := fun _ _ => inferInstance) J Z 0 K).hom ≫
         colimMap (Functor.whiskerLeft K ((F.leftDerivedBifunctor 0).map ((3 : ℤ) • 𝟙 Z))) :=
-  F.leftDerivedBifunctorCoefficientColimitIso_hom_naturality_left J ((3 : ℤ) • 𝟙 Z) 0 K
+  F.leftDerivedBifunctorCoefficientColimitIso_hom_naturality_left
+    (hF := fun _ _ => inferInstance) J ((3 : ℤ) • 𝟙 Z) 0 K
 
 end BifunctorCoefficientColimitIntegerTests

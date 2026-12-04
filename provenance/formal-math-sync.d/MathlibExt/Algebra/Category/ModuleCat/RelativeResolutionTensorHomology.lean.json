@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Category/ModuleCat/RelativeResolutionTensorHomology.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f54d518228f645ef9e2945e8f4d7d4dac7c2d93721a68cde2fd669c7a390e356", "rationale": "Introduce the verified general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Also receive the actual Main implementation, retaining the original independent coefficient/resolution worlds and comparisons while exposing the two genuine tensor-homology coordinate laws for augmentation-compatible maps and the forward isomorphism. The module remains authored with no invented upstream fields."}
+  ]
+}
