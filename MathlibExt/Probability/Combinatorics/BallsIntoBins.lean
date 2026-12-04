@@ -266,54 +266,12 @@ theorem uniformOn_exists_le_load_le (n m k : ℕ) :
 sides are `1`). -/
 private theorem pow_div_exp_one_le_factorial (k : ℕ) :
     ((k : ℝ) / exp 1) ^ k ≤ (k.factorial : ℝ) := by
-  induction k with
-  | zero => simp
-  | succ k IH =>
-    rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-    by_cases hk : k = 0
-    · subst hk
-      simp only [Nat.cast_zero, zero_add, pow_one, one_mul, Nat.factorial_zero,
-        Nat.cast_one]
-      rw [div_le_one (Real.exp_pos 1)]
-      exact Real.one_le_exp zero_le_one
-    · have hkpos : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk
-      have hkne : (k : ℝ) ≠ 0 := ne_of_gt hkpos
-      have hepos : (0 : ℝ) < exp 1 := Real.exp_pos 1
-      have hene : (exp 1 : ℝ) ≠ 0 := ne_of_gt hepos
-      have hsplit : ((k : ℝ) + 1) / k = 1 / (k : ℝ) + 1 := by
-        field_simp
-        ring
-      have hbase : 1 / (k : ℝ) + 1 ≤ exp (1 / (k : ℝ)) :=
-        Real.add_one_le_exp _
-      have hpow : (1 / (k : ℝ) + 1) ^ k ≤ (exp (1 / (k : ℝ))) ^ k :=
-        pow_le_pow_left₀ (by positivity) hbase k
-      have hexp : (exp (1 / (k : ℝ))) ^ k = exp 1 := by
-        rw [← Real.exp_nat_mul, mul_one_div_cancel hkne]
-      have hstep : (((k : ℝ) + 1) / k) ^ k ≤ exp 1 := by
-        rw [hsplit]
-        exact hpow.trans_eq hexp
-      have hfactor : ((k : ℝ) + 1) / exp 1 =
-          (((k : ℝ) + 1) / k) * ((k : ℝ) / exp 1) := by
-        field_simp
-      have hpowk : (((k : ℝ) + 1) / exp 1) ^ k =
-          (((k : ℝ) + 1) / k) ^ k * (((k : ℝ) / exp 1) ^ k) := by
-        rw [hfactor, mul_pow]
-      have hnonneg : (0 : ℝ) ≤ ((k : ℝ) / exp 1) ^ k := by positivity
-      have hA : (((k : ℝ) + 1) / k) ^ k * (((k : ℝ) + 1) / exp 1) ≤
-          (k : ℝ) + 1 := by
-        calc (((k : ℝ) + 1) / k) ^ k * (((k : ℝ) + 1) / exp 1)
-            ≤ exp 1 * (((k : ℝ) + 1) / exp 1) :=
-              mul_le_mul_of_nonneg_right hstep (by positivity)
-          _ = (k : ℝ) + 1 := by field_simp
-      rw [pow_succ, hpowk]
-      calc (((k : ℝ) + 1) / k) ^ k * (((k : ℝ) / exp 1) ^ k) *
-              (((k : ℝ) + 1) / exp 1)
-          = ((((k : ℝ) + 1) / k) ^ k * (((k : ℝ) + 1) / exp 1)) *
-              (((k : ℝ) / exp 1) ^ k) := by ring
-        _ ≤ ((k : ℝ) + 1) * (((k : ℝ) / exp 1) ^ k) :=
-            mul_le_mul_of_nonneg_right hA hnonneg
-        _ ≤ ((k : ℝ) + 1) * (k.factorial : ℝ) :=
-            mul_le_mul_of_nonneg_left IH (by positivity)
+  have h := Real.pow_div_factorial_le_exp (k : ℝ) (Nat.cast_nonneg k) k
+  rw [← Real.exp_one_pow] at h
+  have hfact : (0 : ℝ) < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
+  rw [div_pow, div_le_iff₀ (pow_pos (Real.exp_pos 1) k)]
+  rw [div_le_iff₀ hfact] at h
+  linarith [h]
 
 /-- **Exponential form for `n` balls in `n` bins.** Under the uniform law on placements, some
 bin receives at least `k` balls with probability at most `n (e / k) ^ k`. -/
@@ -341,7 +299,7 @@ theorem measureReal_exists_le_load_le_exp (n k : ℕ) :
       ENNReal.mul_ne_top hnT hdivT
     have hLT :
         (uniformOn (Set.univ : Set (Fin n → Fin n)) {f | ∃ j, k ≤ load f j}) ≠ ⊤ :=
-      ne_top_of_le_ne_top hRT h
+      measure_ne_top _ _
     have hR : ((n : ℝ≥0∞) * ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k)).toReal
         = (n : ℝ) * ((n.choose k : ℝ) / (n : ℝ) ^ k) := by
       rw [ENNReal.toReal_mul, ENNReal.toReal_natCast, div_eq_mul_inv,
@@ -490,22 +448,9 @@ theorem measureReal_exists_le_load_le_rpow {n : ℕ} (hn : 3 ≤ n) {c : ℝ} (h
     intro f hf
     obtain ⟨j, hj⟩ := hf
     exact ⟨j, Nat.ceil_le.mpr hj⟩
-  have hnpos : 0 < n := by omega
-  have h := uniformOn_exists_le_load_le n n k
-  have hn0 : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast ne_of_gt hnpos
-  have hnT : (n : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top n
-  have hpow0 : ((n : ℝ≥0∞) ^ k) ≠ 0 := pow_ne_zero _ hn0
-  have hcT : ((n.choose k : ℕ) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
-  have hdivT : ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k) ≠ ⊤ := by
-    rw [div_eq_mul_inv]
-    exact ENNReal.mul_ne_top hcT (ENNReal.inv_ne_top.mpr hpow0)
-  have hRT : ((n : ℝ≥0∞) * ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k)) ≠ ⊤ :=
-    ENNReal.mul_ne_top hnT hdivT
-  have hfin : (uniformOn (Set.univ : Set (Fin n → Fin n))) {f | ∃ j, k ≤ load f j} ≠ ⊤ :=
-    ne_top_of_le_ne_top hRT h
   calc (uniformOn (Set.univ : Set (Fin n → Fin n))).real {f | ∃ j, T ≤ load f j}
         ≤ (uniformOn (Set.univ : Set (Fin n → Fin n))).real {f | ∃ j, k ≤ load f j} :=
-          measureReal_mono hsub hfin
+          measureReal_mono hsub
       _ ≤ (n : ℝ) * (exp 1 / (k : ℝ)) ^ k := measureReal_exists_le_load_le_exp n k
       _ ≤ (n : ℝ) ^ (-c) := rpow_key hn hc hkT
 
@@ -526,8 +471,6 @@ theorem measureReal_lt_maxLoad_le_inv {n : ℕ} (hn : 3 ≤ n) :
   set T : ℝ := 3 * log n / log (log n) with hT
   set k : ℕ := ⌈T⌉₊ with hk
   have hnR : (3 : ℝ) ≤ n := by exact_mod_cast hn
-  have hnpos : 0 < n := by omega
-  have hnRpos : (0 : ℝ) < n := by exact_mod_cast hnpos
   have hexp : exp 1 < (3 : ℝ) := Real.exp_one_lt_three
   have hL1 : (1 : ℝ) < log n := by
     have h : log (exp 1) < log (n : ℝ) :=
@@ -550,36 +493,13 @@ theorem measureReal_lt_maxLoad_le_inv {n : ℕ} (hn : 3 ≤ n) :
     refine ⟨j, ?_⟩
     rw [h12]
     exact le_trans hTk (Nat.cast_le.mpr hj)
-  have hsub2 : {f : Fin n → Fin n | ∃ j, ((1 : ℝ) + 2) * log n / log (log n) ≤
-      load f j} ⊆ {f | ∃ j, k ≤ load f j} := by
-    intro f hf
-    obtain ⟨j, hj⟩ := hf
-    refine ⟨j, Nat.ceil_le.mpr ?_⟩
-    rw [← h12]
-    exact hj
-  have hub := uniformOn_exists_le_load_le n n k
-  have hn0 : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast ne_of_gt hnpos
-  have hnT : (n : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top n
-  have hpow0 : ((n : ℝ≥0∞) ^ k) ≠ 0 := pow_ne_zero _ hn0
-  have hcT : ((n.choose k : ℕ) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
-  have hdivT : ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k) ≠ ⊤ := by
-    rw [div_eq_mul_inv]
-    exact ENNReal.mul_ne_top hcT (ENNReal.inv_ne_top.mpr hpow0)
-  have hRT : ((n : ℝ≥0∞) * ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k)) ≠ ⊤ :=
-    ENNReal.mul_ne_top hnT hdivT
-  have hfinK : (uniformOn (Set.univ : Set (Fin n → Fin n)))
-      {f | ∃ j, k ≤ load f j} ≠ ⊤ :=
-    ne_top_of_le_ne_top hRT hub
-  have hfin : (uniformOn (Set.univ : Set (Fin n → Fin n)))
-      {f | ∃ j, ((1 : ℝ) + 2) * log n / log (log n) ≤ load f j} ≠ ⊤ :=
-    ne_top_of_le_ne_top hfinK (measure_mono hsub2)
   have hkey := measureReal_exists_le_load_le_rpow hn (c := (1 : ℝ)) zero_le_one
   have hrpow : (n : ℝ) ^ (-1 : ℝ) = 1 / n := by
     rw [Real.rpow_neg_one, one_div]
   calc (uniformOn (Set.univ : Set (Fin n → Fin n))).real {f | T < maxLoad f}
         ≤ (uniformOn (Set.univ : Set (Fin n → Fin n))).real
           {f | ∃ j, ((1 : ℝ) + 2) * log n / log (log n) ≤ load f j} :=
-          measureReal_mono hsub hfin
+          measureReal_mono hsub
       _ ≤ (n : ℝ) ^ (-1 : ℝ) := hkey
       _ = 1 / n := hrpow
 
