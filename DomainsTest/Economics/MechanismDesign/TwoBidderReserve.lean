@@ -21,7 +21,7 @@ falsification controls: a mechanism that is individually rational but not incent
 a winner rule to which the VCG theorem does not apply, and reserve prices other than `3`.
 -/
 
-namespace Domains.Economics.MechanismDesign.TwoBidderReserve.Test
+namespace DomainsTest.Economics.MechanismDesign.TwoBidderReserve
 
 open Domains.Economics.MechanismDesign.TwoBidderReserve
 open MathlibExt.GameTheory.MechanismDesign
@@ -70,26 +70,41 @@ example : expect secondPriceRevenue = 3 / 2 := expectedRevenue_secondPrice
 example : expect (reserveRevenue 3) = 9 / 4 := expectedRevenue_reserve_three
 example : expect secondPriceWelfare = 5 / 2 := expectedWelfare_secondPrice
 example : expect (reserveWelfare 3) = 9 / 4 := expectedWelfare_reserve_three
-example : IsDSICOn saleValue secondPriceWinner secondPricePayment := secondPrice_isDSICOn
-example : IsExPostIROn saleValue secondPriceWinner secondPricePayment := secondPrice_isExPostIROn
-example : IsDSICOn reserveValue (reserveWinner 3) (reservePayment 3) := reserve_isDSICOn 3
-example : IsExPostIROn reserveValue (reserveWinner 3) (reservePayment 3) :=
-  reserve_isExPostIROn 3
+example : IsDominantStrategyIncentiveCompatible (VCG.quasilinear saleValue) secondPrice :=
+  secondPrice_isDominantStrategyIncentiveCompatible
+example : IsExPostIndividuallyRational (VCG.quasilinear saleValue) secondPrice :=
+  secondPrice_isExPostIndividuallyRational
+example : IsDominantStrategyIncentiveCompatible (VCG.quasilinear reserveValue) (reserve 3) :=
+  reserve_isDominantStrategyIncentiveCompatible 3
+example : IsExPostIndividuallyRational (VCG.quasilinear reserveValue) (reserve 3) :=
+  reserve_isExPostIndividuallyRational 3
 
-/-- The bridge keeps every report: a high buyer `0` facing a low rival cannot gain by reporting
+/-- DSIC is also Bayesian incentive compatibility for the independent prior, through the existing
+private-values lemma. -/
+example :
+    IsBayesIncentiveCompatible prior (fun θ => by rw [prior_eq]; norm_num)
+      (by have h := expect_one; simpa [expect] using h)
+      (fun i θ => VCG.quasilinear reserveValue i (θ i)) (reserve 3) :=
+  isBayesIncentiveCompatible_of_isDominantStrategyIncentiveCompatible
+    (reserve_isDominantStrategyIncentiveCompatible 3) _ _
+
+/-- The ordinary auction is literally the VCG mechanism with Clarke pivot payments. -/
+example : VCG.direct vcgWinner (VCG.grovesPayment vcgWinner VCG.clarkePivot) saleValue =
+    secondPrice := secondPrice_eq_vcg
+
+/-- Every report is a deviation: a high buyer `0` facing a low rival cannot gain by reporting
 low in the ordinary auction; its value stays the true value `3`. -/
 example :
-    saleValue 0 high (secondPriceWinner (Function.update ![high, low] 0 low)) -
-        secondPricePayment (Function.update ![high, low] 0 low) 0 ≤
-      payoff saleValue secondPriceWinner secondPricePayment ![high, low] 0 :=
-  secondPrice_isDSICOn 0 ![high, low] low
+    VCG.quasilinear saleValue 0 high (secondPrice (Function.update ![high, low] 0 low)) ≤
+      VCG.quasilinear saleValue 0 high (secondPrice ![high, low]) :=
+  secondPrice_isDominantStrategyIncentiveCompatible 0 ![high, low] low
 
 /-- The same deviation computed: both reports win at price `1`, so the gain is exactly `0`. -/
 example :
-    saleValue 0 high (secondPriceWinner (Function.update ![high, low] 0 low)) -
-        secondPricePayment (Function.update ![high, low] 0 low) 0 = 2 ∧
-      payoff saleValue secondPriceWinner secondPricePayment ![high, low] 0 = 2 := by
-  norm_num [saleValue, secondPriceWinner, secondPricePayment, payoff, Function.update_apply]
+    VCG.quasilinear saleValue 0 high (secondPrice (Function.update ![high, low] 0 low)) = 2 ∧
+      VCG.quasilinear saleValue 0 high (secondPrice ![high, low]) = 2 := by
+  norm_num [VCG.quasilinear, secondPrice, saleValue, secondPriceWinner, secondPricePayment,
+    Function.update_apply]
 
 /-! ### Derivation: revenue and welfare rank the two mechanisms differently -/
 
@@ -116,7 +131,7 @@ example :
 example :
     expect secondPriceWelfare =
       expect secondPriceRevenue +
-        expect (fun θ => ∑ i, payoff saleValue secondPriceWinner secondPricePayment θ i) := by
+        expect (fun θ => ∑ i, VCG.quasilinear saleValue i (θ i) (secondPrice θ)) := by
   rw [expectedWelfare_secondPrice, expectedRevenue_secondPrice, expectedSurplus_secondPrice]
   norm_num
 
@@ -127,29 +142,34 @@ bid. -/
 noncomputable def firstPricePayment (θ : Fin 2 → Value) (i : Fin 2) : ℝ :=
   if secondPriceWinner θ = i then (θ i).toReal else 0
 
+/-- **First-price auction** as a direct mechanism. -/
+noncomputable def firstPrice (θ : Fin 2 → Value) : Fin 2 × (Fin 2 → ℝ) :=
+  (secondPriceWinner θ, firstPricePayment θ)
+
 /-- **Individual rationality does not give incentive compatibility.** The first-price auction is
 ex-post individually rational (truthful payoffs are `0`) but not DSIC: a high buyer `0` facing a
 low rival bids low, still wins by priority, and pays `1` instead of `3`. -/
 example :
-    IsExPostIROn saleValue secondPriceWinner firstPricePayment ∧
-      ¬ IsDSICOn saleValue secondPriceWinner firstPricePayment := by
-  refine ⟨fun θ i => ?_, fun h => ?_⟩
+    IsExPostIndividuallyRational (VCG.quasilinear saleValue) firstPrice ∧
+      ¬ IsDominantStrategyIncentiveCompatible (VCG.quasilinear saleValue) firstPrice := by
+  refine ⟨fun i θ => ?_, fun h => ?_⟩
   · rw [profile_eq θ]
     fin_cases i <;> cases θ 0 <;> cases θ 1 <;>
-      norm_num [saleValue, secondPriceWinner, firstPricePayment]
+      norm_num [VCG.quasilinear, firstPrice, saleValue, secondPriceWinner, firstPricePayment]
   · have := h 0 ![high, low] low
-    norm_num [saleValue, secondPriceWinner, firstPricePayment, Function.update_apply] at this
+    norm_num [VCG.quasilinear, firstPrice, saleValue, secondPriceWinner, firstPricePayment,
+      Function.update_apply] at this
 
 /-- **The reserve rule is not welfare-maximizing**, so its incentive compatibility cannot be read
-off the VCG theorem through `isDSICOn_groves` with this winner rule: at two low types, selling to
-buyer `0` has welfare `1` and keeping the item has welfare `0`. -/
+off `VCG.isDominantStrategyIncentiveCompatible_groves` with this winner rule: at two low types,
+selling to buyer `0` has welfare `1` and keeping the item has welfare `0`. -/
 example :
     ¬ ∀ (θ : Fin 2 → Value) (a : Option (Fin 2)),
-        VCG.welfare (toValuation reserveValue θ) a ≤
-          VCG.welfare (toValuation reserveValue θ) (reserveWinner 3 θ) := by
+        VCG.welfare (VCG.ofTypes reserveValue θ) a ≤
+          VCG.welfare (VCG.ofTypes reserveValue θ) (reserveWinner 3 θ) := by
   intro h
   have := h ![low, low] (some 0)
-  norm_num [VCG.welfare, toValuation, reserveValue, reserveWinner, Fin.sum_univ_two] at this
+  norm_num [VCG.welfare, VCG.ofTypes, reserveValue, reserveWinner, Fin.sum_univ_two] at this
 
 /-! ### Extensions: other reserve prices -/
 
@@ -176,10 +196,11 @@ example :
 /-- **A reserve above every value sells nothing**, yet stays DSIC and IR. -/
 example :
     expect (reserveRevenue 4) = 0 ∧
-      IsDSICOn reserveValue (reserveWinner 4) (reservePayment 4) ∧
-      IsExPostIROn reserveValue (reserveWinner 4) (reservePayment 4) := by
-  refine ⟨?_, reserve_isDSICOn 4, reserve_isExPostIROn 4⟩
+      IsDominantStrategyIncentiveCompatible (VCG.quasilinear reserveValue) (reserve 4) ∧
+      IsExPostIndividuallyRational (VCG.quasilinear reserveValue) (reserve 4) := by
+  refine ⟨?_, reserve_isDominantStrategyIncentiveCompatible 4,
+    reserve_isExPostIndividuallyRational 4⟩
   rw [expect_eq]
   norm_num [reserveRevenue, reservePayment, reserveWinner]
 
-end Domains.Economics.MechanismDesign.TwoBidderReserve.Test
+end DomainsTest.Economics.MechanismDesign.TwoBidderReserve

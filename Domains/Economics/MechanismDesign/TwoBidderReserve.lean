@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.VCG
+public import MathlibExt.GameTheory.MechanismDesign.VCGTypeDomain
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Logic.Equiv.Fin.Basic
@@ -20,15 +20,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Two bidders, two types: the second-price auction versus a reserve price
 
-The VCG theorem (`MathlibExt.GameTheory.MechanismDesign.VCG.isIncentiveCompatible_groves`) is
-stated for valuations ranging over all real functions on the alternatives. This file first
-restricts it to a finite private-type domain: each agent `i` has a type `x : T`, a fixed map
-`val i x : A → ℝ` turns types into valuations, and the mechanism is evaluated on type profiles.
-The bridge keeps every report: a dominant-strategy statement on the type domain quantifies over
-every agent, every type profile and every report `r : T`.
-
-The domain is then specialized to one indivisible item, two buyers and the type set
-`{1, 3}`, with independent, equally likely types. Two mechanisms are compared:
+One indivisible item, two buyers and the type set `{1, 3}`, with independent, equally likely
+types. Two direct mechanisms are compared, each pairing a sale outcome with a payment vector:
 
 * the ordinary second-price auction, obtained as the VCG mechanism with Clarke pivot payments
   and a welfare-maximizing winner rule that breaks ties in favor of buyer `0`;
@@ -36,23 +29,27 @@ The domain is then specialized to one indivisible item, two buyers and the type 
   sells to the highest bidder, buyer `0` first in a tie, only if that bid is at least `r`, at
   the price `max r (other bid)`.
 
-Both mechanisms are dominant-strategy incentive compatible and ex-post individually rational on
-the type domain. The ordinary auction has expected revenue `3 / 2` and expected welfare `5 / 2`;
-the reserve price `3` has expected revenue `9 / 4` and expected welfare `9 / 4`. The reserve
-raises more revenue and the ordinary auction is more efficient, both strictly. Nothing here
-claims that the reserve price `3` maximizes revenue among all mechanisms: it is compared with
-one benchmark only, and VCG is a welfare benchmark, not a revenue optimum by definition.
+Incentives and participation are the existing predicates `IsDominantStrategyIncentiveCompatible`
+and `IsExPostIndividuallyRational` for the quasi-linear utility `VCG.quasilinear` on the type
+domain, so every report in `{1, 3}` is a possible deviation. For the ordinary auction both
+facts are derived from the VCG theorem restricted to types
+(`VCG.isDominantStrategyIncentiveCompatible_groves`) and from the Clarke pivot lemma
+(`VCG.isExPostIndividuallyRational_clarke`).
+
+The ordinary auction has expected revenue `3 / 2` and expected welfare `5 / 2`; the reserve
+price `3` has expected revenue `9 / 4` and expected welfare `9 / 4`. The reserve raises more
+revenue and the ordinary auction is more efficient, both strictly. Nothing here claims that the
+reserve price `3` maximizes revenue among all mechanisms: it is compared with one benchmark only,
+and VCG is a welfare benchmark, not a revenue optimum by definition.
 
 ## Main results
 
-* `isDSICOn_of_isIncentiveCompatible`, `isDSICOn_groves`: the VCG theorem restricted to a
-  finite type domain, with every report kept.
 * `secondPrice_eq_vcg`: the ordinary second-price auction is the VCG mechanism with Clarke
-  pivot payments on the two-buyer domain.
-* `secondPrice_isDSICOn`, `secondPrice_isExPostIROn`: the ordinary auction is DSIC (from the VCG
-  theorem) and ex-post IR (from the Clarke pivot lemma).
-* `reserve_isDSICOn`, `reserve_isExPostIROn`: the reserve auction is DSIC and ex-post IR for
-  every reserve price `r`.
+  pivot payments on the two-buyer type domain.
+* `secondPrice_isDominantStrategyIncentiveCompatible`,
+  `secondPrice_isExPostIndividuallyRational`: the ordinary auction is DSIC and ex-post IR.
+* `reserve_isDominantStrategyIncentiveCompatible`, `reserve_isExPostIndividuallyRational`: the
+  reserve auction is DSIC and ex-post IR for every reserve price `r`.
 * `payoff_secondPrice`, `payoff_reserve_three`, `expectedSurplus_secondPrice`: profile payoffs;
   the reserve price `3` leaves every buyer a payoff of `0`.
 * `expectedRevenue_secondPrice`, `expectedRevenue_reserve_three`, `expectedWelfare_secondPrice`,
@@ -63,7 +60,7 @@ one benchmark only, and VCG is a welfare benchmark, not a revenue optimum by def
 
 * N. Nisan, "Introduction to mechanism design (for computer scientists)", Chapter 9 of
   N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
-  Cambridge University Press, 2007, §9.3.3, Definition 9.16 and Theorem 9.17.
+  Cambridge University Press, 2007, §9.3.3, Definition 9.16, Theorem 9.17 and Lemma 9.20.
 * W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", *J. Finance* 16
   (1961), 8–37.
 -/
@@ -73,67 +70,6 @@ one benchmark only, and VCG is a welfare benchmark, not a revenue optimum by def
 namespace Domains.Economics.MechanismDesign.TwoBidderReserve
 
 open Finset MathlibExt.GameTheory.MechanismDesign
-
-/-! ### Restricting the VCG theorem to a finite type domain -/
-
-section Bridge
-
-variable {ι A T : Type*} [DecidableEq ι]
-
-/-- **Valuations of a type profile.** Agent `i` of type `θ i` has the valuation `val i (θ i)`. -/
-def toValuation (val : ι → T → A → ℝ) (θ : ι → T) : ι → A → ℝ := fun i => val i (θ i)
-
-/-- **One report changes one valuation.** Replacing agent `i`'s type by the report `r` replaces
-its valuation by `val i r` and leaves the other valuations unchanged. -/
-theorem toValuation_update (val : ι → T → A → ℝ) (θ : ι → T) (i : ι) (r : T) :
-    toValuation val (Function.update θ i r) =
-      Function.update (toValuation val θ) i (val i r) := by
-  funext j
-  by_cases h : j = i
-  · subst h; simp [toValuation]
-  · simp [toValuation, Function.update_of_ne h]
-
-/-- **Payoff on a type domain.** The quasi-linear utility of agent `i` of type `θ i` when the
-profile `θ` is reported: its value for the chosen alternative minus its payment. -/
-def payoff (val : ι → T → A → ℝ) (f : (ι → T) → A) (p : (ι → T) → ι → ℝ) (θ : ι → T) (i : ι) :
-    ℝ :=
-  val i (θ i) (f θ) - p θ i
-
-/-- **Dominant-strategy incentive compatibility on a type domain.** For every agent `i`, every
-type profile `θ` and every report `r : T`, reporting `r` instead of the true type `θ i` does not
-raise agent `i`'s quasi-linear utility, whatever the others report. -/
-def IsDSICOn (val : ι → T → A → ℝ) (f : (ι → T) → A) (p : (ι → T) → ι → ℝ) : Prop :=
-  ∀ (i : ι) (θ : ι → T) (r : T),
-    val i (θ i) (f (Function.update θ i r)) - p (Function.update θ i r) i ≤
-      val i (θ i) (f θ) - p θ i
-
-/-- **Ex-post individual rationality on a type domain.** At every type profile, every agent
-reporting truthfully gets at least its outside utility `0`. -/
-def IsExPostIROn (val : ι → T → A → ℝ) (f : (ι → T) → A) (p : (ι → T) → ι → ℝ) : Prop :=
-  ∀ (θ : ι → T) (i : ι), 0 ≤ val i (θ i) (f θ) - p θ i
-
-/-- **Restriction to a type domain.** A mechanism that is incentive compatible over all real
-valuations stays dominant-strategy incentive compatible when the valuations come from types, for
-every report in the type set. -/
-theorem isDSICOn_of_isIncentiveCompatible {F : (ι → A → ℝ) → A} {P : (ι → A → ℝ) → ι → ℝ}
-    (hF : VCG.IsIncentiveCompatible F P) (val : ι → T → A → ℝ) :
-    IsDSICOn val (fun θ => F (toValuation val θ)) (fun θ => P (toValuation val θ)) := by
-  intro i θ r
-  have h := hF i (toValuation val θ) (val i r)
-  rw [← toValuation_update] at h
-  exact h
-
-/-- **The VCG theorem on a type domain.** A mechanism choosing a welfare-maximizing alternative
-and charging Groves payments with pivot terms independent of the own report is
-dominant-strategy incentive compatible on every type domain (Nisan 2007, Theorem 9.17). -/
-theorem isDSICOn_groves [Fintype ι] {F : (ι → A → ℝ) → A} {h : ι → (ι → A → ℝ) → ℝ}
-    (hF : ∀ v a, VCG.welfare v a ≤ VCG.welfare v (F v)) (hh : VCG.IndependentOfOwn h)
-    (val : ι → T → A → ℝ) :
-    IsDSICOn val (fun θ => F (toValuation val θ))
-      (fun θ => VCG.grovesPayment F h (toValuation val θ)) :=
-  isDSICOn_of_isIncentiveCompatible (VCG.isIncentiveCompatible_groves hF hh) val
-
-end Bridge
 
 /-! ### Two buyers with values in `{1, 3}` -/
 
@@ -235,18 +171,23 @@ noncomputable def secondPriceWinner (θ : Fin 2 → Value) : Fin 2 :=
 noncomputable def secondPricePayment (θ : Fin 2 → Value) (i : Fin 2) : ℝ :=
   if secondPriceWinner θ = i then (θ (other i)).toReal else 0
 
+/-- **The ordinary second-price auction** as a direct mechanism: the sale outcome paired with
+the payment vector. -/
+noncomputable def secondPrice (θ : Fin 2 → Value) : Fin 2 × (Fin 2 → ℝ) :=
+  (secondPriceWinner θ, secondPricePayment θ)
+
 /-- **Welfare of a winner**: the winner's value. -/
 theorem welfare_saleValue (θ : Fin 2 → Value) (a : Fin 2) :
-    VCG.welfare (toValuation saleValue θ) a = (θ a).toReal := by
-  simp only [VCG.welfare, toValuation, saleValue, Fin.sum_univ_two]
+    VCG.welfare (VCG.ofTypes saleValue θ) a = (θ a).toReal := by
+  simp only [VCG.welfare, VCG.ofTypes, saleValue, Fin.sum_univ_two]
   fin_cases a <;> simp
 
 /-- **Others' welfare of a winner**: `0` if `i` wins, the winner's value otherwise. -/
 theorem othersWelfare_saleValue (θ : Fin 2 → Value) (i a : Fin 2) :
-    VCG.othersWelfare (toValuation saleValue θ) i a = if a = i then 0 else (θ a).toReal := by
-  have h := VCG.welfare_eq (toValuation saleValue θ) i a
+    VCG.othersWelfare (VCG.ofTypes saleValue θ) i a = if a = i then 0 else (θ a).toReal := by
+  have h := VCG.welfare_eq (VCG.ofTypes saleValue θ) i a
   rw [welfare_saleValue] at h
-  simp only [toValuation, saleValue] at h
+  simp only [VCG.ofTypes, saleValue] at h
   split_ifs at h ⊢ with ha
   · subst ha; linarith
   · linarith
@@ -261,40 +202,40 @@ theorem sup'_fin_two (g : Fin 2 → ℝ) : univ.sup' univ_nonempty g = max (g 0)
   · exact max_le (le_sup' g (mem_univ 0)) (le_sup' g (mem_univ 1))
 
 /-- **The ordinary second-price auction is VCG with Clarke pivot payments.** On the two-buyer
-domain, the welfare-maximizing winner is the second-price winner and the Clarke pivot payment
-is the second-price payment. -/
-theorem secondPrice_eq_vcg (θ : Fin 2 → Value) :
-    vcgWinner (toValuation saleValue θ) = secondPriceWinner θ ∧
-      ∀ i, VCG.grovesPayment vcgWinner VCG.clarkePivot (toValuation saleValue θ) i =
-        secondPricePayment θ i := by
-  have hw : vcgWinner (toValuation saleValue θ) = secondPriceWinner θ := by
+type domain, the welfare-maximizing winner is the second-price winner and the Clarke pivot
+payment is the second-price payment. -/
+theorem secondPrice_eq_vcg :
+    VCG.direct vcgWinner (VCG.grovesPayment vcgWinner VCG.clarkePivot) saleValue =
+      secondPrice := by
+  funext θ
+  have hw : vcgWinner (VCG.ofTypes saleValue θ) = secondPriceWinner θ := by
     simp only [vcgWinner, secondPriceWinner, welfare_saleValue]
-  refine ⟨hw, fun i => ?_⟩
+  refine Prod.ext hw (funext fun i => ?_)
+  change VCG.grovesPayment vcgWinner VCG.clarkePivot (VCG.ofTypes saleValue θ) i =
+    secondPricePayment θ i
   rw [profile_eq θ] at hw ⊢
   simp only [VCG.grovesPayment, VCG.clarkePivot, sup'_fin_two, othersWelfare_saleValue, hw,
     secondPricePayment, secondPriceWinner]
   fin_cases i <;> cases θ 0 <;> cases θ 1 <;> norm_num
 
 /-- **The ordinary second-price auction is DSIC on the type domain**, as an instance of the VCG
-theorem. -/
-theorem secondPrice_isDSICOn : IsDSICOn saleValue secondPriceWinner secondPricePayment := by
-  have h := isDSICOn_groves vcgWinner_max VCG.clarkePivot_independent saleValue
-  intro i θ r
-  have := h i θ r
-  simp only [(secondPrice_eq_vcg _).1, (secondPrice_eq_vcg _).2] at this
-  exact this
+theorem (Nisan 2007, Theorem 9.17). -/
+theorem secondPrice_isDominantStrategyIncentiveCompatible :
+    IsDominantStrategyIncentiveCompatible (VCG.quasilinear saleValue) secondPrice := by
+  rw [← secondPrice_eq_vcg]
+  exact VCG.isDominantStrategyIncentiveCompatible_groves vcgWinner_max
+    VCG.clarkePivot_independent saleValue
 
 /-- **The ordinary second-price auction is ex-post IR on the type domain**, from the Clarke
 pivot lemma (Nisan 2007, Lemma 9.20). -/
-theorem secondPrice_isExPostIROn : IsExPostIROn saleValue secondPriceWinner secondPricePayment := by
-  intro θ i
-  have h := VCG.clarke_utility_nonneg (f := vcgWinner) (v := toValuation saleValue θ)
-    (vcgWinner_max _) (fun j a => by
-      simp only [toValuation, saleValue]; split_ifs
-      · exact toReal_nonneg _
-      · exact le_rfl) i
-  rw [(secondPrice_eq_vcg θ).1, (secondPrice_eq_vcg θ).2] at h
-  exact h
+theorem secondPrice_isExPostIndividuallyRational :
+    IsExPostIndividuallyRational (VCG.quasilinear saleValue) secondPrice := by
+  rw [← secondPrice_eq_vcg]
+  refine VCG.isExPostIndividuallyRational_clarke vcgWinner_max fun i x a => ?_
+  simp only [saleValue]
+  split_ifs
+  · exact toReal_nonneg _
+  · exact le_rfl
 
 /-! ### The second-price auction with a reserve price -/
 
@@ -312,24 +253,30 @@ noncomputable def reserveWinner (r : ℝ) (θ : Fin 2 → Value) : Option (Fin 2
 noncomputable def reservePayment (r : ℝ) (θ : Fin 2 → Value) (i : Fin 2) : ℝ :=
   if reserveWinner r θ = some i then max r (θ (other i)).toReal else 0
 
+/-- **The reserve auction** as a direct mechanism: the sale outcome paired with the payment
+vector. -/
+noncomputable def reserve (r : ℝ) (θ : Fin 2 → Value) : Option (Fin 2) × (Fin 2 → ℝ) :=
+  (reserveWinner r θ, reservePayment r θ)
+
 /-- **The reserve auction is DSIC on the type domain**, for every reserve price `r`. -/
-theorem reserve_isDSICOn (r : ℝ) :
-    IsDSICOn reserveValue (reserveWinner r) (reservePayment r) := by
+theorem reserve_isDominantStrategyIncentiveCompatible (r : ℝ) :
+    IsDominantStrategyIncentiveCompatible (VCG.quasilinear reserveValue) (reserve r) := by
   intro i θ x
   rw [profile_eq θ]
   by_cases h1 : r ≤ 1 <;> by_cases h3 : r ≤ 3 <;>
     fin_cases i <;> cases θ 0 <;> cases θ 1 <;> cases x <;>
-    simp [reserveValue, reserveWinner, reservePayment, max_def, h1, h3] <;>
+    simp [VCG.quasilinear, reserve, reserveValue, reserveWinner, reservePayment, max_def, h1,
+      h3] <;>
     linarith
 
 /-- **The reserve auction is ex-post IR on the type domain**, for every reserve price `r`. -/
-theorem reserve_isExPostIROn (r : ℝ) :
-    IsExPostIROn reserveValue (reserveWinner r) (reservePayment r) := by
-  intro θ i
+theorem reserve_isExPostIndividuallyRational (r : ℝ) :
+    IsExPostIndividuallyRational (VCG.quasilinear reserveValue) (reserve r) := by
+  intro i θ
   rw [profile_eq θ]
   by_cases h1 : r ≤ 1 <;> by_cases h3 : r ≤ 3 <;>
     fin_cases i <;> cases θ 0 <;> cases θ 1 <;>
-    simp [reserveValue, reserveWinner, reservePayment, max_def, h1, h3]
+    simp [VCG.quasilinear, reserve, reserveValue, reserveWinner, reservePayment, max_def, h1, h3]
 
 /-! ### Welfare and revenue -/
 
@@ -351,24 +298,24 @@ noncomputable def reserveRevenue (r : ℝ) (θ : Fin 2 → Value) : ℝ := ∑ i
 /-- **Payoffs in the ordinary auction.** The winner keeps its value minus the other bid; the
 loser gets `0`. -/
 theorem payoff_secondPrice (θ : Fin 2 → Value) (i : Fin 2) :
-    payoff saleValue secondPriceWinner secondPricePayment θ i =
+    VCG.quasilinear saleValue i (θ i) (secondPrice θ) =
       if secondPriceWinner θ = i then (θ i).toReal - (θ (other i)).toReal else 0 := by
   rw [profile_eq θ]
   fin_cases i <;> cases θ 0 <;> cases θ 1 <;>
-    norm_num [payoff, saleValue, secondPriceWinner, secondPricePayment]
+    norm_num [VCG.quasilinear, secondPrice, saleValue, secondPriceWinner, secondPricePayment]
 
 /-- **The reserve price `3` leaves the buyers nothing.** Every buyer's payoff is `0` at every
 profile. -/
 theorem payoff_reserve_three (θ : Fin 2 → Value) (i : Fin 2) :
-    payoff reserveValue (reserveWinner 3) (reservePayment 3) θ i = 0 := by
+    VCG.quasilinear reserveValue i (θ i) (reserve 3 θ) = 0 := by
   rw [profile_eq θ]
   fin_cases i <;> cases θ 0 <;> cases θ 1 <;>
-    norm_num [payoff, reserveValue, reserveWinner, reservePayment]
+    norm_num [VCG.quasilinear, reserve, reserveValue, reserveWinner, reservePayment]
 
 /-- **Expected buyer surplus of the ordinary auction is `1`**, the gap between its expected
 welfare `5 / 2` and its expected revenue `3 / 2`. -/
 theorem expectedSurplus_secondPrice :
-    expect (fun θ => ∑ i, payoff saleValue secondPriceWinner secondPricePayment θ i) = 1 := by
+    expect (fun θ => ∑ i, VCG.quasilinear saleValue i (θ i) (secondPrice θ)) = 1 := by
   simp only [payoff_secondPrice, expect_eq, Fin.sum_univ_two]
   norm_num [secondPriceWinner]
 
