@@ -14,11 +14,14 @@ import Domains.Biology.Epidemiology.SIRVLogitVaccination
 # Tests for the threshold dynamics of the SIRV model with logit vaccination decisions
 
 Concrete values of `vaccProb`, `R0`, `dfe` and `field`; a forward solution (the constant one at
-the disease-free equilibrium); and witnesses that the hypotheses of both thresholds of
+the disease-free equilibrium); witnesses that the hypotheses of both thresholds of
 `sirv_logit_threshold_dynamics` are satisfiable: for rationality `k = 0` (so `s ≡ 1/2`),
 `R₀ = 2/5 < 1`, and `R₀ = 2 > 1` with the explicit endemic equilibrium `(2/5, 1/4, 1/4, 1/10)`;
 for `k = 1`, `R₀ > 1` with the endemic equilibrium bracketed by `S₁* = 2/5` and
-`1/5 < I₁* < 3/10`.
+`1/5 < I₁* < 3/10`; the uniqueness of the disease-free equilibrium among equilibria with `I = 0`
+when `R₀ > 1`; and the dependence of `R₀` on `k` and `α`: a strict increase from `k = 0` to
+`k = 1`, the limit `5/2` as `k → ∞`, equal to `R₀` without vaccination, and the value `2` at
+`α = 0`, above `5/3`.
 -/
 
 open Real Set Filter
@@ -92,7 +95,7 @@ example : (∀ y ∈ region lowParams, field lowParams y = 0 → y = dfe lowPara
       (∃ x, x 0 = x₀ ∧ IsSolution lowParams x) ∧
       ∀ x, IsSolution lowParams x → x 0 = x₀ → ∀ t, 0 ≤ t →
         ‖x t - dfe lowParams‖ ≤ C * exp (-(μ * t)) * ‖x₀ - dfe lowParams‖ := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -, -⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -, -, -, -, -, -, -, -, -⟩ :=
     sirv_logit_threshold_dynamics lowParams (by norm_num [lowParams]) (by norm_num [lowParams])
       (by norm_num [lowParams]) (by norm_num [lowParams]) (by norm_num [lowParams])
       (by norm_num [lowParams]) (by norm_num [lowParams]) (by norm_num [lowParams])
@@ -104,7 +107,8 @@ example : (∃ E ∈ region highParams, 0 < E 1 ∧ field highParams E = 0 ∧ E
     ∃ ε > 0, ∀ δ > 0, ∃ x, IsSolution highParams x ∧ x 0 ∈ region highParams ∧
       ‖x 0 - dfe highParams‖ < δ ∧ ∃ t, 0 ≤ t ∧ ε ≤ ‖x t - dfe highParams‖ := by
   have hR : 1 < R0 highParams := by norm_num [R0, highParams]
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hunst, hend⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
+    -, -, -, -, -, hunst, hend, -, -, -, -, -, -, -⟩ :=
     sirv_logit_threshold_dynamics highParams (by norm_num [highParams]) (by norm_num [highParams])
       (by norm_num [highParams]) (by norm_num [highParams]) (by norm_num [highParams])
       (by norm_num [highParams]) (by norm_num [highParams]) (by norm_num [highParams])
@@ -136,7 +140,8 @@ example : ∃ E ∈ region rationalParams, field rationalParams E = 0 ∧ E 0 = 
     rw [lt_div_iff₀ hpos]
     norm_num
     linarith
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hend⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
+    -, -, -, -, -, -, hend, -, -, -, -, -, -, -⟩ :=
     sirv_logit_threshold_dynamics rationalParams (by norm_num [rationalParams])
       (by norm_num [rationalParams]) (by norm_num [rationalParams]) (by norm_num [rationalParams])
       (by norm_num [rationalParams]) (by norm_num [rationalParams]) (by norm_num [rationalParams])
@@ -157,5 +162,46 @@ example : ∃ E ∈ region rationalParams, field rationalParams E = 0 ∧ E 0 = 
   have hσ1 := vaccProb_lt_one rationalParams.k (payoffAt rationalParams 1 E)
   simp only [incidenceAt, rationalParams, hE0, one_rpow, div_one] at h0 hσ0 hσ1
   refine ⟨E, hΓ, hfE, hE0, ?_, ?_⟩ <;> nlinarith
+
+/-- For `highParams` (`R₀ = 2 > 1`), the disease-free equilibrium is the only equilibrium with
+`I = 0`. -/
+example : ∀ y : Fin 4 → ℝ, field highParams y = 0 → y 1 = 0 → y = dfe highParams := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, h, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ :=
+    sirv_logit_threshold_dynamics highParams (by norm_num [highParams]) (by norm_num [highParams])
+      (by norm_num [highParams]) (by norm_num [highParams]) (by norm_num [highParams])
+      (by norm_num [highParams]) (by norm_num [highParams]) (by norm_num [highParams])
+  exact h
+
+/-- `R₀` strictly increases from rationality `k = 0` (`highParams`) to `k = 1`. -/
+example : R0 { highParams with k := 0 } < R0 { highParams with k := 1 } :=
+  strictMono_R0_k (by norm_num [highParams]) (by norm_num [highParams]) (by norm_num [highParams])
+    (by norm_num [highParams]) (by norm_num [highParams]) (by norm_num [highParams])
+    (show (0 : ℝ) < 1 by norm_num)
+
+/-- For `rationalParams` (`α = 1`), `R₀ → 5/2` as the rationality `k → ∞`, and `5/2` is `R₀`
+without vaccination (`ϕ = 0`). -/
+example : Tendsto (fun k' => R0 { rationalParams with k := k' }) atTop (𝓝 (5 / 2)) ∧
+    R0 { rationalParams with ϕ := 0 } = 5 / 2 := by
+  have hv : rationalParams.β * rationalParams.A / ((rationalParams.A / rationalParams.d) ^
+      rationalParams.q * (rationalParams.r + rationalParams.d) * rationalParams.d) = 5 / 2 := by
+    norm_num [rationalParams]
+  have h := tendsto_R0_k_atTop (p := rationalParams) (by norm_num [rationalParams])
+    (by norm_num [rationalParams])
+  rw [hv] at h
+  exact ⟨h, (R0_phi_zero rationalParams).trans hv⟩
+
+/-- With a costless vaccine (`α = 0`), `highParams` has `R₀ = 2`, above
+`β A / ((A / d)^q (r + d) (d + ϕ)) = 5/3`. -/
+example : R0 { highParams with α := 0 } = 2 ∧
+    highParams.β * highParams.A / ((highParams.A / highParams.d) ^ highParams.q *
+      (highParams.r + highParams.d) * (highParams.d + highParams.ϕ)) = 5 / 3 ∧
+    highParams.β * highParams.A / ((highParams.A / highParams.d) ^ highParams.q *
+      (highParams.r + highParams.d) * (highParams.d + highParams.ϕ)) <
+      R0 { highParams with α := 0 } := by
+  refine ⟨?_, by norm_num [highParams],
+    lt_R0_alpha_zero (by norm_num [highParams]) (by norm_num [highParams])
+      (by norm_num [highParams]) (by norm_num [highParams]) (by norm_num [highParams])⟩
+  rw [R0_alpha_zero]
+  norm_num [highParams]
 
 end DomainsTest.Biology.Epidemiology.SIRVLogitVaccination
