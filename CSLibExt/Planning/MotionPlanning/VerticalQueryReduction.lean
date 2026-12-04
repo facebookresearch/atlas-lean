@@ -115,12 +115,6 @@ theorem isClosed_outerTriRegion (S δ : ℝ) : IsClosed (outerTriRegion S δ) :=
   have h3 : IsClosed {p : plane |
       -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ} :=
     isClosed_le cf3 cg3
-  have hsub : outerTriRegion S δ =
-      {p : plane | -2 * S ≤ p 1} ∩
-        ({p : plane |
-          6 * S * p 0 + (6 * S + δ) * p 1 ≤ 6 * S ^ 2 - 2 * S * δ} ∩
-        {p : plane | -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ}) :=
-    rfl
   exact IsClosed.inter h1 (IsClosed.inter h2 h3)
 
 /-- The explicit outer-triangle region is bounded. -/
@@ -143,19 +137,12 @@ theorem isBounded_outerTriRegion (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
   have h3' : (6 * S) * (-3 * S - 2 * δ) ≤ (6 * S) * p 0 := by
     linarith [hc3, hSd2]
   have h0lo : -3 * S - 2 * δ ≤ p 0 := le_of_mul_le_mul_left h3' hS6
-  have g0 : p.ofLp 0 = p 0 := rfl
-  have g1 : p.ofLp 1 = p 1 := rfl
   have hsq : ‖p‖ ^ 2 ≤ (5 * S + 2 * δ) ^ 2 := by
     rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
     have hnn : (0:ℝ) ≤ ‖p 0‖ ^ 2 + ‖p 1‖ ^ 2 := by positivity
     rw [Real.sq_sqrt hnn]
     simp only [Real.norm_eq_abs, sq_abs]
-    have hint0 : (0:ℝ) ≤ (3 * S + 2 * δ - p 0) * (3 * S + 2 * δ + p 0) :=
-      mul_nonneg (by linarith) (by linarith)
-    have hint1 : (0:ℝ) ≤ (4 * S - p 1) * (4 * S + p 1) :=
-      mul_nonneg (by linarith) (by linarith)
-    have hSδ : (0:ℝ) ≤ S * δ := le_of_lt (mul_pos hS hδ)
-    nlinarith [hint0, hint1, hSδ]
+    nlinarith
   nlinarith [hsq, norm_nonneg p, show (0:ℝ) ≤ ‖p‖ + (5 * S + 2 * δ) by positivity]
 
 /-- The open outer triangle is open. -/
@@ -176,12 +163,6 @@ theorem isOpen_outerTriInterior (S δ : ℝ) : IsOpen (outerTriInterior S δ) :=
   have h3 : IsOpen {p : plane |
       -6 * S * p 0 + δ * p 1 < 18 * S ^ 2 + 10 * S * δ} :=
     isOpen_lt cf3 cg3
-  have hsub : outerTriInterior S δ =
-      {p : plane | -2 * S < p 1} ∩
-        ({p : plane |
-          6 * S * p 0 + (6 * S + δ) * p 1 < 6 * S ^ 2 - 2 * S * δ} ∩
-        {p : plane | -6 * S * p 0 + δ * p 1 < 18 * S ^ 2 + 10 * S * δ}) :=
-    rfl
   exact IsOpen.inter h1 (IsOpen.inter h2 h3)
 
 /-- The open outer triangle lies inside the closed region. -/
@@ -350,9 +331,9 @@ private theorem seg_triAC_triCD_inter (S δ : ℝ) (hS : 0 < S) :
     have e1'' : -2 * c + 4 * d = -2 * a - 2 * b :=
       mul_left_cancel₀ (ne_of_gt hS) e1'
     have hd0 : d = 0 := by linarith [e1'', hab, hcd]
-    have hc1 : c = 1 := by linarith [hcd, hd0]
+    have hc1 : c = 1 := by linarith
     have e0' : (6 * S + 2 * δ) * a = 0 := by
-      have hb0 : b = 1 - a := by linarith [hab]
+      have hb0 : b = 1 - a := by linarith
       have e0c := e0
       rw [hc1, hd0, hb0] at e0c
       linarith [e0c]
@@ -387,8 +368,8 @@ private theorem seg_triCD_triDA_inter (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
     have e1'' : 4 * c - 2 * d + 2 * a - 4 * b = 0 :=
       mul_left_cancel₀ (ne_of_gt hS) e1'
     have hbd : b + d = 1 := by linarith [e1'', hab, hcd]
-    have ha : a = d := by linarith [hab, hbd]
-    have hc : c = b := by linarith [hcd, hbd]
+    have ha : a = d := by linarith
+    have hc : c = b := by linarith
     rw [ha, hc] at e0
     have e0' : d * (6 * S + 2 * δ) = 0 := by linarith [e0]
     have hd0 : d = 0 := by
@@ -396,8 +377,8 @@ private theorem seg_triCD_triDA_inter (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
       rcases mul_eq_zero.mp e0' with h | h
       · exact h
       · exact absurd h hpos.ne'
-    have hb1 : b = 1 := by linarith [hbd, hd0]
-    have ha0 : a = 0 := by linarith [hab, hb1]
+    have hb1 : b = 1 := by linarith [hd0]
+    have ha0 : a = 0 := by linarith
     rw [ha0, hb1]
     simp
   · intro hp
@@ -422,7 +403,7 @@ private theorem seg_triDA_triAC_inter (S δ : ℝ) (hS : 0 < S) :
     have e1'' : -2 * c - 2 * d = 4 * a - 2 * b :=
       mul_left_cancel₀ (ne_of_gt hS) e1'
     have ha0 : a = 0 := by linarith [e1'', hab, hcd]
-    have hb1 : b = 1 := by linarith [hab, ha0]
+    have hb1 : b = 1 := by linarith
     rw [ha0, hb1]
     simp
   · intro hp
@@ -459,7 +440,7 @@ private theorem seg_mem_AC_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     have hle3 : -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ := by
       have hprod : (0:ℝ) ≤ (36 * S ^ 2 + 12 * S * δ) * b :=
         mul_nonneg hpos2 hb
-      linarith [h0Sn, h1Sd, habS2, habSd, hprod]
+      linarith [h1Sd, habS2, habSd, hprod]
     exact ⟨heq, hle2, hle3⟩
   · rintro ⟨heq, hle2, hle3⟩
     have hS6 : (0:ℝ) < 6 * S := by linarith
@@ -473,7 +454,7 @@ private theorem seg_mem_AC_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     have h3' : (6 * S) * (-3 * S - 2 * δ) ≤ (6 * S) * p 0 := by
       linarith [hle3, hSd2]
     have hpx_lo : -3 * S - 2 * δ ≤ p 0 := le_of_mul_le_mul_left h3' hS6
-    set t : ℝ := (p 0 + 3 * S + 2 * δ) / (6 * S + 2 * δ) with ht
+    set t : ℝ := (p 0 + 3 * S + 2 * δ) / (6 * S + 2 * δ)
     have ht0 : (0:ℝ) ≤ t := by
       exact div_nonneg (by linarith) hpos.le
     have ht1 : t ≤ 1 := by
@@ -520,7 +501,7 @@ private theorem seg_mem_CD_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     have hle3 : -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ := by
       have hprod : (0:ℝ) ≤ (36 * S ^ 2 + 12 * S * δ) * a :=
         mul_nonneg hpos2 ha
-      linarith [h0Sn, h1Sd, habR3, hprod]
+      linarith [h1Sd, habR3, hprod]
     exact ⟨hle1, heq, hle3⟩
   · rintro ⟨hle1, heq, hle3⟩
     have hS6 : (0:ℝ) < 6 * S := by linarith
@@ -528,7 +509,7 @@ private theorem seg_mem_CD_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     have hsum : (6 * S + 2 * δ) * p 1 ≤ (6 * S + 2 * δ) * (4 * S) := by
       linarith [heq, hle3]
     have hp1_hi : p 1 ≤ 4 * S := le_of_mul_le_mul_left hsum hpos2
-    set t : ℝ := (p 1 + 2 * S) / (6 * S) with ht
+    set t : ℝ := (p 1 + 2 * S) / (6 * S)
     have ht0 : (0:ℝ) ≤ t := by
       exact div_nonneg (by linarith) hS6.le
     have ht1 : t ≤ 1 := by
@@ -581,7 +562,7 @@ private theorem seg_mem_DA_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     have habR3 : (a + b) * (18 * S ^ 2 + 10 * S * δ)
         = 1 * (18 * S ^ 2 + 10 * S * δ) := by rw [hab]
     have heq : -6 * S * p 0 + δ * p 1 = 18 * S ^ 2 + 10 * S * δ := by
-      linarith [h0Sn, h1Sd, habR3]
+      linarith [h1Sd, habR3]
     exact ⟨hle1, hle2, heq⟩
   · rintro ⟨hle1, hle2, heq3⟩
     have hS6 : (0:ℝ) < 6 * S := by linarith
@@ -589,7 +570,7 @@ private theorem seg_mem_DA_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     have hsum : (6 * S + 2 * δ) * p 1 ≤ (6 * S + 2 * δ) * (4 * S) := by
       linarith [hle2, heq3]
     have hp1_hi : p 1 ≤ 4 * S := le_of_mul_le_mul_left hsum hpos2
-    set t : ℝ := (p 1 + 2 * S) / (6 * S) with ht
+    set t : ℝ := (p 1 + 2 * S) / (6 * S)
     have ht0 : (0:ℝ) ≤ t := by
       exact div_nonneg (by linarith) hS6.le
     have ht1 : t ≤ 1 := by
@@ -829,10 +810,6 @@ private theorem mem_quarterBox_of_convex_comb {S : ℝ} {x y : plane}
     (hy : |y 0| < S / 4 ∧ |y 1| < S / 4) {a b : ℝ} (ha : 0 ≤ a)
     (hb : 0 ≤ b) (hab : a + b = 1) :
     |(a • x + b • y) 0| < S / 4 ∧ |(a • x + b • y) 1| < S / 4 := by
-  have h0 : (a • x + b • y) 0 = a * x 0 + b * y 0 := by
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  have h1 : (a • x + b • y) 1 = a * x 1 + b * y 1 := by
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   refine ⟨?_, ?_⟩
   · calc |a * x 0 + b * y 0| ≤ |a * x 0| + |b * y 0| := abs_add_le _ _
       _ = a * |x 0| + b * |y 0| := by
@@ -853,7 +830,6 @@ private theorem exists_add_smul_mem_frontier_of_mem {s : Set plane}
   have hne : T.Nonempty := ⟨0, h0mem⟩
   have hcont : Continuous fun t : ℝ => p + t • u := by fun_prop
   have hTclosed : IsClosed T := by
-    have hTeq : T = Set.Ici 0 ∩ (fun t : ℝ => p + t • u) ⁻¹' s := rfl
     exact IsClosed.inter isClosed_Ici (IsClosed.preimage hcont hsclosed)
   obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hsb
   have hnpos : (0 : ℝ) < ‖u‖ := norm_pos_iff.mpr hu
