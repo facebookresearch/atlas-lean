@@ -29,11 +29,13 @@ import MathlibExt.NumberTheory.Digits.IrwinSeriesOrdinaryMoments
 
 This module establishes Jean-François Burnol's alternating ordinary-moment representation
 (Theorem 1), unconditionally convergent positive complementary-moment representation (Theorem 2),
-and strict monotonicity with asymptotic limit `b * log b` (Proposition 1) for the Irwin sums.
+and strict monotonicity (from count `1` for a nonzero digit and from count `0` for the zero
+digit) with asymptotic limit `b * log b` (Proposition 1) for the Irwin sums.
 
 The proofs combine the prefix-restricted integral representations of Irwin sums with uniqueness
 of solutions to the ordinary and complementary moment recurrences, and deduce strict decrease
-in the digit count from the strict row-monotonicity of complementary moments.
+in the digit count (from `1` when `d ≠ 0`, from `0` when `d = 0`) from strict row-monotonicity
+of complementary moments of positive moment degree.
 -/
 
 namespace MetaMathlibExt
