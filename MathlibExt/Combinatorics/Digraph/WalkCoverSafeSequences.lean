@@ -13,28 +13,32 @@ public import Mathlib.Data.List.Chain
 public import Mathlib.Logic.Function.Iterate
 import Mathlib.Data.Nat.Find
 import Mathlib.Tactic.Common
+import MathlibExt.Combinatorics.Graph.ConsistentSubgraphs
 
 /-!
 # Safe sequences of walk covers via dominators
 
 Let `G` be an `s`-`t` graph (`Digraph.IsSTGraph`): a digraph, so with no parallel arcs and with
 self-loops allowed, in which `s` is the unique source, `t` is the unique sink, every vertex is
-reachable from `s`, and every vertex reaches `t`; cycles are allowed. Walks and paths are lists
-of vertices (`Digraph.IsWalkBetween`, `Digraph.IsPathBetween`). For a set `C` of vertices, a
+reachable from `s`, and every vertex reaches `t`; cycles are allowed. Reachability is
+`Relation.ReflTransGen G.Adj`. Walks and paths are lists of vertices (`Digraph.IsWalkBetween`,
+`Digraph.IsPathBetween`). For a set `C` of vertices, a
 `C`-walk cover is a set of walks from `s` to `t` that together visit every vertex of `C`
 (`Digraph.IsWalkCover`). A sequence is a list of vertices in which consecutive entries are joined
 by paths (`Digraph.IsSequence`), and it is `C`-safe (`Digraph.IsSafe`) when every `C`-walk cover
 contains a walk having it as a subsequence; subsequences are `List.Sublist`, written `X <+ w`.
 
 A vertex `u` `s`-dominates `v` when every path from `s` to `v` contains `u`, and `t`-dominates
-`v` when every path from `v` to `t` contains `u`. The `s`-dominator tree has root `s` and gives
-each vertex its immediate `s`-dominator as parent; the `t`-dominator tree is defined in the same
-way from `t`. The extension `Digraph.extension` of a vertex `v` is the path from `s` down to `v`
-in the `s`-dominator tree followed by the path from `v` up to `t` in the `t`-dominator tree, with
-`v` written once.
+`v` when every path from `v` to `t` contains `u`. In an `s`-`t` graph, the `s`-dominator tree
+has root `s` and gives each non-root vertex its immediate `s`-dominator as parent; the
+`t`-dominator tree is defined in the same way from `t`. The extension `Digraph.extension` of a
+vertex `v` is the path from `s` down to `v` in the `s`-dominator tree followed by the path from
+`v` up to `t` in the `t`-dominator tree, with `v` written once.
 
 ## Main results
 
+* `Digraph.reflTransGen_iff_exists_isWalkBetween`: `Relation.ReflTransGen G.Adj u v` holds if and
+  only if `G` has a walk from `u` to `v`.
 * `Digraph.IsSTGraph.isSDomTreePath_iff`, `Digraph.IsSTGraph.isTDomTreePath_iff`: in an `s`-`t`
   graph, every vertex `v` has exactly one path from `s` to `v` in the `s`-dominator tree and
   exactly one path from `v` to `t` in the `t`-dominator tree.
@@ -58,6 +62,8 @@ in the `s`-dominator tree followed by the path from `v` up to `t` in the `t`-dom
 * `Digraph.sDomTreePath` and `Digraph.tDomTreePath` choose a tree path when one exists and are
   `[]` otherwise. `Digraph.extension` drops the first entry of the `t`-dominator tree path,
   following the source's concatenation of sequences, which writes a shared vertex once.
+* The reversed digraph `Digraph.reverse` turns facts about `s`-domination into facts about
+  `t`-domination inside the proofs.
 * `Digraph.tParent` takes the value `t` at a vertex without an immediate `t`-dominator, and
   `Digraph.domT` iterates it; this matches the source's convention that `dom_t(u, k)` is `t`
   once `k` exceeds the number of strict `t`-dominators of `u`.
@@ -96,19 +102,11 @@ Dominators", arXiv:2511.19153 (2025), Section 2. -/
 def IsPathBetween (u v : V) (p : List V) : Prop :=
   G.IsWalkBetween u v p ∧ p.Nodup
 
-/-- **Reachability by a walk.** `G.Reaches u v` says that `G` has a walk from `u` to `v`, that
-is, `∃ w, G.IsWalkBetween u v w`; walks of length zero count.
-
-Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
-Dominators", arXiv:2511.19153 (2025), Section 2. -/
-def Reaches (u v : V) : Prop :=
-  ∃ w, G.IsWalkBetween u v w
-
 /-- **`s`-`t` graph.** `G.IsSTGraph s t` says that `s` is the unique source of `G` (no arc
 enters `s`, and every vertex that no arc enters is `s`), that `t` is the unique sink of `G` (no
 arc leaves `t`, and every vertex that no arc leaves is `t`), that every vertex is reachable from
-`s`, and that every vertex reaches `t`. As a `Digraph`, `G` has no parallel arcs and may have
-self-loops and cycles.
+`s`, and that every vertex reaches `t`, reachability being `Relation.ReflTransGen G.Adj`. As a
+`Digraph`, `G` has no parallel arcs and may have self-loops and cycles.
 
 Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
 Dominators", arXiv:2511.19153 (2025), Section 2 (`s`-`t` graphs, and dominator trees with the
@@ -123,9 +121,9 @@ structure IsSTGraph (s t : V) : Prop where
   -- Every vertex that no arc leaves is `t`.
   sink_unique : ∀ v, (∀ x, ¬ G.Adj v x) → v = t
   -- Every vertex is reachable from `s`.
-  reaches_from_source : ∀ v, G.Reaches s v
+  reaches_from_source : ∀ v, Relation.ReflTransGen G.Adj s v
   -- Every vertex reaches `t`.
-  reaches_to_sink : ∀ v, G.Reaches v t
+  reaches_to_sink : ∀ v, Relation.ReflTransGen G.Adj v t
 
 /-- **`s`-domination.** `G.SDominates s u v` says that every path of `G` from `s` to `v`
 contains `u`. When `G` has no path from `s` to `v`, every vertex `s`-dominates `v`.
@@ -145,7 +143,8 @@ def TDominates (t u v : V) : Prop :=
 
 /-- **Immediate `s`-dominator.** `G.IsImmSDominator s u v` says that `u ≠ v`, that `u`
 `s`-dominates `v`, and that every vertex `w ≠ v` that `s`-dominates `v` also `s`-dominates `u`.
-It is the parent relation of the `s`-dominator tree: `u` is the parent of `v`.
+When every vertex of `G` is reachable from `s`, this is the parent relation of the
+`s`-dominator tree: `u` is the parent of `v`.
 
 Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
 Dominators", arXiv:2511.19153 (2025), Section 2. -/
@@ -154,7 +153,8 @@ def IsImmSDominator (s u v : V) : Prop :=
 
 /-- **Immediate `t`-dominator.** `G.IsImmTDominator t u v` says that `u ≠ v`, that `u`
 `t`-dominates `v`, and that every vertex `w ≠ v` that `t`-dominates `v` also `t`-dominates `u`.
-It is the parent relation of the `t`-dominator tree: `u` is the parent of `v`.
+When every vertex of `G` reaches `t`, this is the parent relation of the `t`-dominator tree: `u`
+is the parent of `v`.
 
 Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
 Dominators", arXiv:2511.19153 (2025), Section 2. -/
@@ -163,8 +163,8 @@ def IsImmTDominator (t u v : V) : Prop :=
 
 /-- **Path in the `s`-dominator tree.** `G.IsSDomTreePath s v L` says that the list `L` begins
 with `s`, ends with `v`, and that each entry of `L` is the immediate `s`-dominator of the next
-one (`L.IsChain (G.IsImmSDominator s)`): `L` runs from the root `s` down to `v` in the tree
-whose parent relation is `G.IsImmSDominator s`.
+one (`L.IsChain (G.IsImmSDominator s)`). When every vertex of `G` is reachable from `s`, `L`
+runs from the root `s` down to `v` in the `s`-dominator tree.
 
 Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
 Dominators", arXiv:2511.19153 (2025), Section 2. -/
@@ -173,8 +173,8 @@ def IsSDomTreePath (s v : V) (L : List V) : Prop :=
 
 /-- **Path in the `t`-dominator tree.** `G.IsTDomTreePath t v L` says that the list `L` begins
 with `v`, ends with `t`, and that each entry of `L` after the first is the immediate
-`t`-dominator of the entry before it: `L` runs from `v` up to the root `t` in the tree whose
-parent relation is `G.IsImmTDominator t`.
+`t`-dominator of the entry before it. When every vertex of `G` reaches `t`, `L` runs from `v` up
+to the root `t` in the `t`-dominator tree.
 
 Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
 Dominators", arXiv:2511.19153 (2025), Section 2. -/
@@ -202,9 +202,10 @@ noncomputable def tDomTreePath (t v : V) : List V :=
   if h : ∃ L, G.IsTDomTreePath t v L then h.choose else []
 
 /-- **Extension of a vertex.** `G.extension s t v` is the list
-`G.sDomTreePath s v ++ (G.tDomTreePath t v).tail`: the path from `s` down to `v` in the
-`s`-dominator tree followed by the path from `v` up to `t` in the `t`-dominator tree without its
-first entry, as the source's concatenation of sequences writes a shared vertex once.
+`G.sDomTreePath s v ++ (G.tDomTreePath t v).tail`. When every vertex of `G` is reachable from
+`s` and reaches `t`, it is the path from `s` down to `v` in the `s`-dominator tree followed by
+the path from `v` up to `t` in the `t`-dominator tree without its first entry, as the source's
+concatenation of sequences writes a shared vertex once.
 
 Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
 Dominators", arXiv:2511.19153 (2025), Section 2. -/
@@ -250,19 +251,20 @@ noncomputable def tParent (t u : V) : V :=
   if h : ∃ w, G.IsImmTDominator t w u then h.choose else t
 
 /-- **Iterated parent in the `t`-dominator tree.** `G.domT t u k` is `(G.tParent t)^[k] u`, the
-`k`-fold iterate of `G.tParent t` at `u`, so `G.domT t u 0 = u`. It encodes the source's
-`dom_t(u, k)`, the `k`-th ancestor of `u` in the `t`-dominator tree; the value `t` of
-`G.tParent t` at vertices without an immediate `t`-dominator stands for the source's convention
-that `dom_t(u, k)` defaults to `t`.
+`k`-fold iterate of `G.tParent t` at `u`, so `G.domT t u 0 = u`. When every vertex of `G`
+reaches `t`, it encodes the source's `dom_t(u, k)`, the `k`-th ancestor of `u` in the
+`t`-dominator tree; the value `t` of `G.tParent t` at vertices without an immediate
+`t`-dominator stands for the source's convention that `dom_t(u, k)` defaults to `t`.
 
 Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
 Dominators", arXiv:2511.19153 (2025), Section 2. -/
 noncomputable def domT (t u : V) (k : ℕ) : V :=
   (G.tParent t)^[k] u
 
-/-- **Ancestor in the `s`-dominator tree.** `G.IsSDomAncestor s k u v` says that `u` is the
-`k`-th ancestor of `v` in the `s`-dominator tree: for `k = 0` it means `u = v`, and for `k + 1`
-it means that `G.IsImmSDominator s u w` and `G.IsSDomAncestor s k w v` for some vertex `w`.
+/-- **Ancestor in the `s`-dominator tree.** For `k = 0`, `G.IsSDomAncestor s k u v` means
+`u = v`; for `k + 1`, it means that `G.IsImmSDominator s u w` and `G.IsSDomAncestor s k w v`
+for some vertex `w`. When every vertex of `G` is reachable from `s`, it says that `u` is the
+`k`-th ancestor of `v` in the `s`-dominator tree.
 
 Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
 Dominators", arXiv:2511.19153 (2025), Sections 2 and 3. -/
@@ -303,6 +305,24 @@ end Lists
 section Walks
 
 variable {s t u v x : V} {w w₁ w₂ p : List V}
+
+/-- **Reachability as a walk.** For vertices `u, v` of a digraph `G`,
+`Relation.ReflTransGen G.Adj u v` holds if and only if `G` has a walk from `u` to `v`
+(`∃ w, G.IsWalkBetween u v w`).
+
+Source: F. Sena and A. I. Tomescu, "Fast and Flexible Flow Decompositions in General Graphs via
+Dominators", arXiv:2511.19153 (2025), Section 2. -/
+theorem reflTransGen_iff_exists_isWalkBetween :
+    Relation.ReflTransGen G.Adj u v ↔ ∃ w, G.IsWalkBetween u v w := by
+  constructor
+  · intro h
+    obtain ⟨l, hc, hl⟩ := List.exists_isChain_cons_of_relationReflTransGen h
+    exact ⟨u :: l, hc, rfl, by rw [List.getLast?_eq_some_getLast (List.cons_ne_nil u l), hl]⟩
+  · rintro ⟨w, hc, hh, hl⟩
+    obtain ⟨w', rfl⟩ := List.head?_eq_some_iff.1 hh
+    refine List.relationReflTransGen_of_exists_isChain_cons w' hc ?_
+    rw [List.getLast?_eq_some_getLast (List.cons_ne_nil u w')] at hl
+    exact Option.some.inj hl
 
 private theorem walk_ne_nil (h : G.IsWalkBetween u v w) : w ≠ [] := by
   rintro rfl
@@ -384,16 +404,19 @@ private theorem walk_exists_path (h : G.IsWalkBetween u v w) :
           List.nodup_cons.2 ⟨ha, hq.2⟩⟩, List.cons_sublist_cons.2 hql⟩
         simpa using hq.1.2.2
 
-private theorem reaches_exists_path (h : G.Reaches u v) : ∃ p, G.IsPathBetween u v p := by
-  obtain ⟨w, hw⟩ := h
+private theorem reaches_exists_path (h : Relation.ReflTransGen G.Adj u v) :
+    ∃ p, G.IsPathBetween u v p := by
+  obtain ⟨w, hw⟩ := reflTransGen_iff_exists_isWalkBetween.1 h
   obtain ⟨p, hp, -⟩ := walk_exists_path hw
   exact ⟨p, hp⟩
 
-private theorem walk_pairwise_reaches (hw : G.IsWalkBetween u v w) : w.Pairwise G.Reaches := by
+private theorem walk_pairwise_reaches (hw : G.IsWalkBetween u v w) :
+    w.Pairwise (Relation.ReflTransGen G.Adj) := by
   apply pairwise_of_forall_append
   intro l₁ a l₂ he b hb
   obtain ⟨l₃, l₄, rfl⟩ := List.append_of_mem hb
-  refine ⟨a :: l₃ ++ [b], hw.1.infix ⟨l₁, l₄, ?_⟩, by simp, ?_⟩
+  refine reflTransGen_iff_exists_isWalkBetween.2
+    ⟨a :: l₃ ++ [b], hw.1.infix ⟨l₁, l₄, ?_⟩, by simp, ?_⟩
   · rw [he]
     simp
   rw [List.getLast?_append]
@@ -436,13 +459,13 @@ private theorem not_mem_of_sDom {q : List V} (h : G.SDominates s u w) (hne : u �
   have hu₁ : u ∈ q₁ := by simpa [hne] using hu
   exact nodup_append_mem hq.2 hu₁ (walk_last_mem h₂.1)
 
-private theorem sDom_antisymm (hr : G.Reaches s b) (hab : G.SDominates s a b)
+private theorem sDom_antisymm (hr : Relation.ReflTransGen G.Adj s b) (hab : G.SDominates s a b)
     (hba : G.SDominates s b a) : a = b := by
   by_contra hne
   obtain ⟨q, hq⟩ := reaches_exists_path hr
   exact not_mem_of_sDom hba (Ne.symm hne) hq (hab q hq)
 
-private theorem tDom_antisymm (hr : G.Reaches b t) (hab : G.TDominates t a b)
+private theorem tDom_antisymm (hr : Relation.ReflTransGen G.Adj b t) (hab : G.TDominates t a b)
     (hba : G.TDominates t b a) : a = b := by
   by_contra hne
   obtain ⟨q, hq⟩ := reaches_exists_path hr
@@ -524,11 +547,12 @@ private theorem no_immT_sink (u : V) : ¬ G.IsImmTDominator t u t := by
   rintro ⟨hne, hdom, -⟩
   exact hne (by simpa using hdom [t] (path_singleton t))
 
-private theorem immS_unique (hs : ∀ x, G.Reaches s x) (h₁ : G.IsImmSDominator s a v)
+private theorem immS_unique (hs : ∀ x, Relation.ReflTransGen G.Adj s x)
+    (h₁ : G.IsImmSDominator s a v)
     (h₂ : G.IsImmSDominator s b v) : a = b :=
   sDom_antisymm (hs b) (h₂.2.2 a h₁.1 h₁.2.1) (h₁.2.2 b h₂.1 h₂.2.1)
 
-private theorem treePath_unique_aux (hs : ∀ x, G.Reaches s x) :
+private theorem treePath_unique_aux (hs : ∀ x, Relation.ReflTransGen G.Adj s x) :
     ∀ (R₁ R₂ : List V) (v : V), R₁.head? = some v → R₂.head? = some v →
       R₁.getLast? = some s → R₂.getLast? = some s →
       R₁.IsChain (fun x y => G.IsImmSDominator s y x) →
@@ -561,7 +585,7 @@ private theorem treePath_unique_aux (hs : ∀ x, G.Reaches s x) :
         rw [ih (y :: R₂) y rfl rfl (by simpa using l₁) (by simpa using l₂)
           (List.isChain_cons_cons.1 c₁).2 (List.isChain_cons_cons.1 c₂).2]
 
-private theorem sTreePath_unique (hs : ∀ x, G.Reaches s x) {L₁ L₂ : List V}
+private theorem sTreePath_unique (hs : ∀ x, Relation.ReflTransGen G.Adj s x) {L₁ L₂ : List V}
     (h₁ : G.IsSDomTreePath s v L₁) (h₂ : G.IsSDomTreePath s v L₂) : L₁ = L₂ := by
   have := treePath_unique_aux hs L₁.reverse L₂.reverse v (by simpa using h₁.2.1)
     (by simpa using h₂.2.1) (by simpa using h₁.1) (by simpa using h₂.1)
@@ -569,11 +593,11 @@ private theorem sTreePath_unique (hs : ∀ x, G.Reaches s x) {L₁ L₂ : List V
   simpa using this
 
 private theorem sTreePath_eq_filter [DecidablePred fun x => G.SDominates s x v]
-    (hs : ∀ x, G.Reaches s x) (hp : G.IsPathBetween s v p) {L : List V}
+    (hs : ∀ x, Relation.ReflTransGen G.Adj s x) (hp : G.IsPathBetween s v p) {L : List V}
     (hL : G.IsSDomTreePath s v L) : L = p.filter fun x => decide (G.SDominates s x v) :=
   sTreePath_unique hs hL (filter_isSDomTreePath hp)
 
-private theorem sTreePath_exists (hs : ∀ x, G.Reaches s x) (v : V) :
+private theorem sTreePath_exists (hs : ∀ x, Relation.ReflTransGen G.Adj s x) (v : V) :
     ∃ L, G.IsSDomTreePath s v L := by
   classical
   obtain ⟨p, hp⟩ := reaches_exists_path (hs v)
@@ -581,46 +605,46 @@ private theorem sTreePath_exists (hs : ∀ x, G.Reaches s x) (v : V) :
 
 /-! ### Reversal -/
 
-/- The digraph with every arc reversed. -/
-private def revGraph (H : Digraph V) : Digraph V := ⟨fun a b => H.Adj b a⟩
-
-private theorem rev_walk : (revGraph G).IsWalkBetween u v p ↔ G.IsWalkBetween v u p.reverse := by
+private theorem rev_walk : G.reverse.IsWalkBetween u v p ↔ G.IsWalkBetween v u p.reverse := by
   simp only [IsWalkBetween, List.head?_reverse, List.getLast?_reverse, List.isChain_reverse]
   exact ⟨fun ⟨h₁, h₂, h₃⟩ => ⟨h₁, h₃, h₂⟩, fun ⟨h₁, h₂, h₃⟩ => ⟨h₁, h₃, h₂⟩⟩
 
-private theorem rev_path : (revGraph G).IsPathBetween u v p ↔ G.IsPathBetween v u p.reverse := by
+private theorem rev_path : G.reverse.IsPathBetween u v p ↔ G.IsPathBetween v u p.reverse := by
   simp only [IsPathBetween, rev_walk, List.nodup_reverse]
 
-private theorem rev_reaches : (revGraph G).Reaches u v ↔ G.Reaches v u := by
+private theorem rev_reaches :
+    Relation.ReflTransGen G.reverse.Adj u v ↔ Relation.ReflTransGen G.Adj v u := by
+  rw [reflTransGen_iff_exists_isWalkBetween, reflTransGen_iff_exists_isWalkBetween]
   constructor
   · rintro ⟨q, hq⟩
     exact ⟨q.reverse, rev_walk.1 hq⟩
   · rintro ⟨q, hq⟩
     exact ⟨q.reverse, rev_walk.2 (by simpa using hq)⟩
 
-private theorem rev_sDom : (revGraph G).SDominates t u v ↔ G.TDominates t u v := by
+private theorem rev_sDom : G.reverse.SDominates t u v ↔ G.TDominates t u v := by
   constructor
   · intro h q hq
     simpa using h q.reverse (rev_path.2 (by simpa using hq))
   · intro h q hq
     simpa using h q.reverse (rev_path.1 hq)
 
-private theorem rev_immS : (revGraph G).IsImmSDominator t u v ↔ G.IsImmTDominator t u v := by
+private theorem rev_immS : G.reverse.IsImmSDominator t u v ↔ G.IsImmTDominator t u v := by
   simp only [IsImmSDominator, IsImmTDominator, rev_sDom]
 
 private theorem rev_treePath {L : List V} :
-    (revGraph G).IsSDomTreePath t v L.reverse ↔ G.IsTDomTreePath t v L := by
+    G.reverse.IsSDomTreePath t v L.reverse ↔ G.IsTDomTreePath t v L := by
   simp only [IsSDomTreePath, IsTDomTreePath, List.head?_reverse, List.getLast?_reverse,
     List.isChain_reverse, rev_immS]
   exact ⟨fun ⟨h₁, h₂, h₃⟩ => ⟨h₂, h₁, h₃⟩, fun ⟨h₁, h₂, h₃⟩ => ⟨h₂, h₁, h₃⟩⟩
 
-private theorem immT_unique (ht : ∀ x, G.Reaches x t) (h₁ : G.IsImmTDominator t a v)
+private theorem immT_unique (ht : ∀ x, Relation.ReflTransGen G.Adj x t)
+    (h₁ : G.IsImmTDominator t a v)
     (h₂ : G.IsImmTDominator t b v) : a = b :=
-  immS_unique (G := revGraph G) (fun x => rev_reaches.2 (ht x)) (rev_immS.2 h₁) (rev_immS.2 h₂)
+  immS_unique (G := G.reverse) (fun x => rev_reaches.2 (ht x)) (rev_immS.2 h₁) (rev_immS.2 h₂)
 
-private theorem tTreePath_unique (ht : ∀ x, G.Reaches x t) {L₁ L₂ : List V}
+private theorem tTreePath_unique (ht : ∀ x, Relation.ReflTransGen G.Adj x t) {L₁ L₂ : List V}
     (h₁ : G.IsTDomTreePath t v L₁) (h₂ : G.IsTDomTreePath t v L₂) : L₁ = L₂ := by
-  have := sTreePath_unique (G := revGraph G) (fun x => rev_reaches.2 (ht x))
+  have := sTreePath_unique (G := G.reverse) (fun x => rev_reaches.2 (ht x))
     (rev_treePath.2 h₁) (rev_treePath.2 h₂)
   simpa using this
 
@@ -628,25 +652,25 @@ private theorem filter_isTDomTreePath [DecidablePred fun x => G.TDominates t x v
     (hq : G.IsPathBetween v t p) :
     G.IsTDomTreePath t v (p.filter fun x => decide (G.TDominates t x v)) := by
   classical
-  have h := filter_isSDomTreePath (G := revGraph G) (s := t) (v := v) (p := p.reverse)
+  have h := filter_isSDomTreePath (G := G.reverse) (s := t) (v := v) (p := p.reverse)
     (rev_path.2 (by simpa using hq))
   simp only [rev_sDom, List.filter_reverse] at h
   exact rev_treePath.1 h
 
-private theorem tTreePath_exists (ht : ∀ x, G.Reaches x t) (v : V) :
+private theorem tTreePath_exists (ht : ∀ x, Relation.ReflTransGen G.Adj x t) (v : V) :
     ∃ L, G.IsTDomTreePath t v L := by
   classical
   obtain ⟨q, hq⟩ := reaches_exists_path (ht v)
   exact ⟨_, filter_isTDomTreePath hq⟩
 
-private theorem sDomTreePath_spec (hs : ∀ x, G.Reaches s x) (v : V) :
+private theorem sDomTreePath_spec (hs : ∀ x, Relation.ReflTransGen G.Adj s x) (v : V) :
     G.IsSDomTreePath s v (G.sDomTreePath s v) := by
   unfold sDomTreePath
   split_ifs with h
   · exact h.choose_spec
   · exact absurd (sTreePath_exists hs v) h
 
-private theorem tDomTreePath_spec (ht : ∀ x, G.Reaches x t) (v : V) :
+private theorem tDomTreePath_spec (ht : ∀ x, Relation.ReflTransGen G.Adj x t) (v : V) :
     G.IsTDomTreePath t v (G.tDomTreePath t v) := by
   unfold tDomTreePath
   split_ifs with h
@@ -741,8 +765,8 @@ Dominators", arXiv:2511.19153 (2025), Section 2 (walk covers). -/
 theorem IsSTGraph.exists_isWalkCover (hG : G.IsSTGraph s t) (C : Set V) :
     ∃ P, G.IsWalkCover s t C P := by
   refine ⟨{w | G.IsWalkBetween s t w}, fun w hw => hw, fun c _ => ?_⟩
-  obtain ⟨ws, hws⟩ := hG.reaches_from_source c
-  obtain ⟨wt, hwt⟩ := hG.reaches_to_sink c
+  obtain ⟨ws, hws⟩ := reflTransGen_iff_exists_isWalkBetween.1 (hG.reaches_from_source c)
+  obtain ⟨wt, hwt⟩ := reflTransGen_iff_exists_isWalkBetween.1 (hG.reaches_to_sink c)
   exact ⟨ws ++ wt.tail, walk_append hws hwt, List.mem_append_left _ (walk_last_mem hws)⟩
 
 /-- **Walks through a vertex contain its extension.** Let `G` be an `s`-`t` graph
@@ -767,7 +791,7 @@ theorem IsSTGraph.extension_sublist (hG : G.IsSTGraph s t) {w : List V}
   exact (List.filter_sublist.trans hps).append
     (List.filter_sublist.trans (List.cons_sublist_cons.1 hqs))
 
-private theorem exists_path_not_sublist (hs : ∀ x, G.Reaches s x) {L Y : List V}
+private theorem exists_path_not_sublist (hs : ∀ x, Relation.ReflTransGen G.Adj s x) {L Y : List V}
     (hL : G.IsSDomTreePath s v L) (hY : ¬ Y <+ L) :
     ∃ p, G.IsPathBetween s v p ∧ ¬ Y <+ p := by
   classical
@@ -784,7 +808,8 @@ private theorem exists_path_not_sublist (hs : ∀ x, G.Reaches s x) {L Y : List 
     obtain ⟨hp, hyp⟩ := not_imp.1 hp
     exact ⟨p, hp, fun hYp => hyp (hYp.subset hyY)⟩
 
-private theorem exists_path_not_sublist_dropLast (hs : ∀ x, G.Reaches s x) {L Y : List V}
+private theorem exists_path_not_sublist_dropLast (hs : ∀ x, Relation.ReflTransGen G.Adj s x)
+    {L Y : List V}
     (hL : G.IsSDomTreePath s v L) (hY : ¬ Y <+ L.dropLast) :
     ∃ p, G.IsPathBetween s v p ∧ ¬ Y <+ p.dropLast := by
   classical
@@ -805,13 +830,14 @@ private theorem exists_path_not_sublist_dropLast (hs : ∀ x, G.Reaches s x) {L 
     obtain ⟨hp, hyp⟩ := not_imp.1 hp
     exact ⟨p, hp, fun hYp => hyp ((hYp.trans (List.dropLast_sublist p)).subset hyY)⟩
 
-private theorem exists_tpath_not_sublist_tail (ht : ∀ x, G.Reaches x t) {L Z : List V}
+private theorem exists_tpath_not_sublist_tail (ht : ∀ x, Relation.ReflTransGen G.Adj x t)
+    {L Z : List V}
     (hL : G.IsTDomTreePath t v L) (hZ : ¬ Z <+ L.tail) :
     ∃ q, G.IsPathBetween v t q ∧ ¬ Z <+ q.tail := by
   have hZ' : ¬ Z.reverse <+ L.reverse.dropLast := by
     rw [List.dropLast_reverse, List.reverse_sublist]
     exact hZ
-  obtain ⟨p, hp, hnp⟩ := exists_path_not_sublist_dropLast (G := revGraph G)
+  obtain ⟨p, hp, hnp⟩ := exists_path_not_sublist_dropLast (G := G.reverse)
     (fun x => rev_reaches.2 (ht x)) (rev_treePath.2 hL) hZ'
   refine ⟨p.reverse, rev_path.1 hp, fun h => hnp ?_⟩
   rw [List.tail_reverse] at h
@@ -883,8 +909,8 @@ theorem IsSTGraph.isSafe_iff (hG : G.IsSTGraph s t) (C : Set V) (X : List V) :
     exact hw.2 hXw
   · rintro ⟨v, hv, hX⟩
     refine ⟨?_, fun P hP => ?_⟩
-    · obtain ⟨ws, hws⟩ := hG.reaches_from_source v
-      obtain ⟨wt, hwt⟩ := hG.reaches_to_sink v
+    · obtain ⟨ws, hws⟩ := reflTransGen_iff_exists_isWalkBetween.1 (hG.reaches_from_source v)
+      obtain ⟨wt, hwt⟩ := reflTransGen_iff_exists_isWalkBetween.1 (hG.reaches_to_sink v)
       have hW := walk_append hws hwt
       have hvW : v ∈ ws ++ wt.tail := List.mem_append_left _ (walk_last_mem hws)
       have hpw := (walk_pairwise_reaches hW).sublist (hX.trans (hG.extension_sublist hW hvW))
