@@ -24,7 +24,8 @@ rectangular blocks (non-vacuity witness); the spectral identity holds for the ni
 `[[0, 1], [0, 0]]`; and with `1 × 1` zero blocks the matrix is reducible, as is the `1 × 1` zero
 matrix `L M`. The eigenpair `(2, (1, 1))` of `M L = [[1, 1], [1, 1]]`, whose eigenvalues are `0` and
 `2`, gives `ρ(M L) = 2` through `spectralRadius_eq_of_perron`, and the lemma applies to the
-eigenpair that `Matrix.IsIrreducible.perron_frobenius` gives for any irreducible matrix. -/
+eigenpair that `Matrix.IsIrreducible.perron_frobenius` gives for any irreducible matrix, whose
+spectral radius is then the eigenvalue of a positive eigenvector. -/
 
 open Matrix
 
@@ -120,13 +121,15 @@ example : spectralRadius ℂ ((M * L).map (algebraMap ℝ ℂ)) = ENNReal.ofReal
     · rw [sub_eq_zero.1 h2]
       norm_num
 
-/-- For every irreducible real matrix, the eigenvalue `r` that
-`Matrix.IsIrreducible.perron_frobenius` gives is its spectral radius. -/
+/-- Every irreducible real matrix `K`, on a nonempty finite index type, has a positive eigenvector
+for an eigenvalue `r > 0` that is its spectral radius: `spectralRadius_eq_of_perron` applies to the
+eigenpair that `Matrix.IsIrreducible.perron_frobenius` gives. -/
 example {k : Type} [Fintype k] [DecidableEq k] [Nonempty k] {K : Matrix k k ℝ}
     (hK : K.IsIrreducible) :
-    ∃ r : ℝ, 0 < r ∧ spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) = ENNReal.ofReal r := by
+    ∃ r : ℝ, ∃ v : k → ℝ, 0 < r ∧ (∀ i, 0 < v i) ∧ K *ᵥ v = r • v ∧
+      spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) = ENNReal.ofReal r := by
   obtain ⟨r, v, hr, hv, hKv, hbound⟩ := hK.perron_frobenius
-  exact ⟨r, hr, spectralRadius_eq_of_perron hK.nonneg hr hv hKv hbound⟩
+  exact ⟨r, v, hr, hv, hKv, spectralRadius_eq_of_perron hK.nonneg hr hv hKv hbound⟩
 
 /-! ### Boundary cases -/
 
