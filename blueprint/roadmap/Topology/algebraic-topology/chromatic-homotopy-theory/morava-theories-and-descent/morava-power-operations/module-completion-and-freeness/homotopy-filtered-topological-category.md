@@ -8,12 +8,13 @@ Nonemptiness and common targets give the first ordinary filtered axioms. Apply t
 
 ## Depends on
 
-- [Space-enriched category (canonical source support pending)](../../../../../../CategoryTheory/enriched-categories/enriched-category.md)
+- [A category enriched in compactly generated spaces](../../../../../../CategoryTheory/enriched-categories/topological-categories/compactly-generated-enriched-category.md)
+- [The path-component category of a topological category](../../../../../../CategoryTheory/enriched-categories/topological-categories/path-component-category.md)
 
 ## Expansion
 
-exact ordinary space-enriched category and homotopy colimit constructors: root current-graph reuse candidates must be scoped to this topological definition.
+The compactly generated enrichment and path-component category are the specified models. For applications to finite-free module presentations, retain the separate topological homotopy-colimit comparison and stable homotopy-group calculation: the bar construction and filteredness of the component category alone do not prove that calculation.
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §3.7, p. 336 (arXiv v2 §3.13); actual publisher image verifies r≥0..
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §3.7, p. 336 (arXiv v2 §3.13); actual publisher image verifies r≥0.
