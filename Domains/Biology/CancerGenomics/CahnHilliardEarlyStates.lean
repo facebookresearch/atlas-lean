@@ -32,8 +32,9 @@ admissible initial data, the Tikhonov functional, and the linearised and adjoint
   `MemLp` of the uncurried function on `(0, T) × Ω` together with slice-wise weak derivatives
   for almost every `t`; every weak-derivative witness is required to be in `L²`.
 * Weak forms are integrated in time against `θ ∈ C_c^∞(0, T)` and tested with every
-  `ζ ∈ H¹(Ω)` (or every `w` in the Neumann space `W`), which builds in the Neumann
-  conditions. The time derivative enters only through these time-integrated forms.
+  `ζ ∈ H¹(Ω)` (or every `w` in the Neumann space `W`), so the Neumann
+  conditions enter through the choice of test functions. The time derivative enters only through
+  these time-integrated forms.
 * Continuity in time with values in `L²(Ω)` is imposed on the pointwise representative, so
   `u T` is the final state and `u 0` the initial one.
 
@@ -42,7 +43,7 @@ admissible initial data, the Tikhonov functional, and the linearised and adjoint
 * A. Agosti, E. Beretta, C. Cavaterra, M. Fornoni and E. Rocca, *Identifying early tumour states
   in a Cahn–Hilliard–reaction–diffusion model*, arXiv:2409.15925 (2024), §3 (hypotheses A1–A8,
   Theorem 3.2), §4 (hypotheses B1–B4, Theorems 4.1 and 4.4), §5 (problem (MP), hypotheses
-  C1–C4, systems (5.1)–(5.5) and (5.20)–(5.24), Theorems 5.2, 5.4, 5.5, 5.6 and 5.8).
+  C1–C4, systems (5.2)–(5.6) and (5.31)–(5.35), Theorems 5.2, 5.4, 5.5, 5.6 and 5.8).
   Published version: Math. Models Methods Appl. Sci. 35 (2025) 2329–2394.
 -/
 
@@ -54,7 +55,8 @@ open MeasureTheory Filter Topology Set
 open scoped ContDiff ENNReal
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem
   (E partialDeriv mixedDeriv)
-open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn)
+open MathlibExt.Analysis.PDE.EllipticRegularityWanted
+  (IsTestFunctionOn IsWeakPartialDerivOn MemH1On)
 
 variable {n : ℕ}
 
@@ -71,8 +73,7 @@ def HasC2Boundary (Ω : Set (E n)) : Prop :=
 
 /-- **Weak derivative on an open set, with `L²` witnesses.** For a multi-index `m`, `g` is the
 weak derivative `D^m u` of `u` on `Ω` when `u, g ∈ L²(Ω)` and
-`∫_Ω u D^m ψ = (-1)^{|m|} ∫_Ω g ψ` for every `ψ ∈ C_c^∞(Ω)`. The `L²` requirement on both
-functions makes both integrals genuine Lebesgue integrals.
+`∫_Ω u D^m ψ = (-1)^{|m|} ∫_Ω g ψ` for every `ψ ∈ C_c^∞(Ω)`.
 
 Source: J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3,
 Definition 3.1. -/
@@ -81,13 +82,15 @@ def IsWeakDerivOn (Ω : Set (E n)) (m : Fin n → ℕ) (u g : E n → ℝ) : Pro
     ∀ ψ : E n → ℝ, IsTestFunctionOn Ω ψ →
       ∫ x in Ω, u x * mixedDeriv m ψ x = (-1) ^ (∑ i, m i) * ∫ x in Ω, g x * ψ x
 
-/-- **Weak gradient in `L²`.** `Du` is a weak gradient of `u` on `Ω` when each `Du i ∈ L²(Ω)`
-is the weak partial derivative `∂ᵢu` (`IsWeakDerivOn` with `m = eᵢ`); then `u ∈ H¹(Ω)`.
+/-- **Weak gradient in `L²`.** `Du` is a weak gradient of `u` on `Ω` when `u ∈ L²(Ω)` and, for
+every `i`, `Du i ∈ L²(Ω)` is the weak partial derivative `∂ᵢu` on `Ω`
+(`IsWeakPartialDerivOn Ω i u (Du i)`).
 
 Source: J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3,
 Definitions 3.1 and 3.23. -/
 def IsWeakGradient (Ω : Set (E n)) (u : E n → ℝ) (Du : Fin n → E n → ℝ) : Prop :=
-  ∀ i, IsWeakDerivOn Ω (Pi.single i 1) u (Du i)
+  MemLp u 2 (volume.restrict Ω) ∧
+    ∀ i, MemLp (Du i) 2 (volume.restrict Ω) ∧ IsWeakPartialDerivOn Ω i u (Du i)
 
 /-- **Sobolev space `Hᵏ(Ω)`.** `u ∈ Hᵏ(Ω)` when every weak derivative `D^m u` with
 `|m| ≤ k` exists in `L²(Ω)`.
@@ -113,8 +116,9 @@ def IsWeakLaplacian (Ω : Set (E n)) (u L : E n → ℝ) : Prop :=
     ∀ ψ : E n → ℝ, IsTestFunctionOn Ω ψ →
       ∫ x in Ω, u x * laplacian ψ x = ∫ x in Ω, L x * ψ x
 
-/-- **Neumann space `W`.** `u ∈ W = {u ∈ H²(Ω) | ∂ₙu = 0 on ∂Ω}`, with weak gradient `Du` and
-weak Laplacian `Lu`: `u ∈ H²(Ω)` and the zero normal derivative holds in Green's form,
+/-- **Neumann space `W`.** The source's `W = {u ∈ H²(Ω) | ∂ₙu = 0 on ∂Ω}`, with weak gradient
+`Du` and weak Laplacian `Lu`, encoded as `u ∈ H²(Ω)` with the zero normal derivative in
+Green's form,
 `∫_Ω (Lu v + Du · Dv) = 0` for every `v ∈ H¹(Ω)` with weak gradient `Dv`.
 
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, §3 (the space `W`). -/
@@ -180,7 +184,7 @@ def IsL2Continuous (Ω : Set (E n)) (T : ℝ) (u : ℝ → E n → ℝ) : Prop :
   ∀ t ∈ Icc 0 T, MemLp (u t) 2 (volume.restrict Ω) ∧
     Tendsto (fun s => eLpNorm (u s - u t) 2 (volume.restrict Ω)) (𝓝[Icc 0 T] t) (𝓝 0)
 
-/-- **Weak time derivative in `L²(Q_T)`.** `u ∈ H¹(0, T; L²(Ω))` in time: there is `g ∈ L²(Q_T)`
+/-- **Weak time derivative in `L²(Q_T)`.** There is `g ∈ L²(Q_T)`
 with `∫₀ᵀ θ'(t) ∫_Ω u ζ dt = -∫₀ᵀ θ(t) ∫_Ω g ζ dt` for all `θ ∈ C_c^∞(0, T)` and
 `ζ ∈ C_c^∞(Ω)`.
 
@@ -286,7 +290,7 @@ gradients `Dφ, Dμ, Dσ` with:
   where `(·, ·)` is the `L²(Ω)` product and `S` is `proliferation`.
 
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, Theorem 3.2,
-(3.1)–(3.3). -/
+(3.2)–(3.4). -/
 def IsWeakSolution (d : Data n) (φ₀ σ₀ : E n → ℝ) (φ μ σ : ℝ → E n → ℝ) : Prop :=
   ∃ Dφ Dμ Dσ : Fin n → ℝ → E n → ℝ,
     IsL2Continuous d.Ω d.T φ ∧ IsL2Continuous d.Ω d.T σ ∧
@@ -358,7 +362,7 @@ noncomputable def tikhonovCost (Ω : Set (E n)) (F : ℝ → ℝ) (l₁ l₂ a�
 /-- **Linearisation coefficient.** `A = P'(φ̄) (σ̄ + χ (1 - φ̄) - μ̄)`, pointwise, for the reference
 state `(φ̄, μ̄, σ̄)`.
 
-Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, (5.1) and (5.3). -/
+Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, (5.2) and (5.4). -/
 noncomputable def linCoeff (d : Data n) (φb σb μb : ℝ) : ℝ :=
   deriv d.P φb * (σb + d.χ * (1 - φb) - μb)
 
@@ -374,8 +378,8 @@ with `ξ, ρ ∈ C⁰([0, T]; L²(Ω))`, `ξ 0 = δφ` and `ρ 0 = δσ` a.e. in
 * `-∫₀ᵀ θ' (ρ, v) + ∫₀ᵀ θ (∇ρ - χ ∇ξ, ∇v) = -∫₀ᵀ θ (A ξ + P(φ̄) (ρ - χ ξ - η) + ρ, v)` for
   every `v ∈ H¹(Ω)` with gradient `Dv`.
 
-Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, (5.1)–(5.5) and
-Theorem 5.4. -/
+Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, (5.2)–(5.6) and
+Theorem 5.4 (variational form (5.7)–(5.9)). -/
 def IsLinearizedSolution (d : Data n) (φb μb σb : ℝ → E n → ℝ) (δφ δσ : E n → ℝ)
     (ξ η ρ : ℝ → E n → ℝ) : Prop :=
   ∃ (Dξ : Fin n → ℝ → E n → ℝ) (Lξ : ℝ → E n → ℝ) (Dρ : Fin n → ℝ → E n → ℝ),
@@ -413,13 +417,13 @@ and for every `θ ∈ C_c^∞(0, T)`:
 * `∫₀ᵀ θ' (r, v) + ∫₀ᵀ θ (∇r, ∇v) + ∫₀ᵀ θ (-χ q - P(φ̄) (p - r) + r, v) = 0` for every
   `v ∈ H¹(Ω)` with gradient `Dv`.
 
-These are the time-integrated weak forms of the backward system
+These conditions encode the time-integrated weak forms of the backward system
 `-∂ₜp - Δq + F''(φ̄) q + χ Δr + χ P(φ̄)(p - r) - A (p - r) + c h'(φ̄) p = 0`,
 `-q - Δp + P(φ̄)(p - r) = 0`, `-∂ₜr - Δr - χ q - P(φ̄)(p - r) + r = 0` with homogeneous Neumann
 conditions.
 
-Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, (5.20)–(5.24) and
-Theorem 5.6. -/
+Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, (5.31)–(5.35) and
+Theorem 5.6 (variational form (5.36)–(5.38)). -/
 def IsAdjointSolution (d : Data n) (l₁ l₂ : ℝ) (φm σm : E n → ℝ) (φb μb σb : ℝ → E n → ℝ)
     (p q r : ℝ → E n → ℝ) : Prop :=
   ∃ (Dp : Fin n → ℝ → E n → ℝ) (Lp : ℝ → E n → ℝ) (Dr : Fin n → ℝ → E n → ℝ),
@@ -504,10 +508,22 @@ Definition 3.1. -/
 theorem isWeakGradient_const {Ω : Set (E n)} (hfin : volume Ω < ⊤)
     (a : ℝ) : IsWeakGradient Ω (fun _ => a) (fun _ _ => 0) := by
   have : IsFiniteMeasure (volume.restrict Ω) := ⟨by simpa using hfin⟩
-  intro i
-  refine ⟨memLp_const a, memLp_const 0, fun ψ hψ => ?_⟩
-  rw [mixedDeriv_single]
+  refine ⟨memLp_const a, fun i => ⟨memLp_const 0, fun ψ hψ => ?_⟩⟩
   simp [integral_const_mul, setIntegral_partialDeriv_eq_zero i hψ]
+
+/-- **`H¹(Ω)` through weak gradients.** `u` lies in `H¹(Ω)` in the sense of `MemH1On` exactly
+when it has a weak gradient in the sense of `IsWeakGradient`.
+
+Source: J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3,
+Definition 3.23. -/
+theorem memH1On_iff_exists_isWeakGradient {Ω : Set (E n)} {u : E n → ℝ} :
+    MemH1On Ω u ↔ ∃ Du, IsWeakGradient Ω u Du := by
+  constructor
+  · rintro ⟨hu, h⟩
+    choose Du hDu using h
+    exact ⟨Du, hu, hDu⟩
+  · rintro ⟨Du, hu, h⟩
+    exact ⟨hu, fun i => ⟨Du i, h i⟩⟩
 
 /-- **Constant admissible initial data.** On a set `Ω` of finite measure, constants
 `a, b ∈ [0, 1]` with the zero gradient are admissible initial data.
@@ -521,7 +537,7 @@ theorem isAdmissible_const {Ω : Set (E n)} (hfin : volume Ω < ⊤)
     ae_of_all _ fun _ => hb⟩
 
 /-- **Ginzburg–Landau energy of a constant.** For the constant `a` with the zero gradient,
-`E(a) = F(a) |Ω|`.
+`E(a) = F(a) |Ω|`. Both sides are `0` when `Ω` has infinite measure.
 
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, §5, problem (MP). -/
 theorem ginzburgLandau_const (Ω : Set (E n)) (F : ℝ → ℝ) (a : ℝ) :
@@ -673,7 +689,7 @@ theorem integral_deriv_timeTest {T : ℝ} (hT : 0 < T) {θ : ℝ → ℝ} (hθ :
 `P(a) (1 + χ (1 - a) - m) = 0`, `m = F'(a) - χ` and `c(t, x) h(a) = 0` for all `t, x`.
 
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, Theorem 3.2,
-(3.1)–(3.3). -/
+(3.2)–(3.4). -/
 theorem isWeakSolution_const (d : Data n) (hfin : volume d.Ω < ⊤) (hT : 0 < d.T) {a m : ℝ}
     (hS : proliferation d a 1 m = 0) (hm : m = deriv d.F a - d.χ)
     (hc : ∀ t x, d.c t x * d.h a = 0) :
@@ -705,8 +721,9 @@ theorem hasL2TimeDeriv_const {Ω : Set (E n)} (hfin : volume Ω < ⊤) {T : ℝ}
   refine ⟨fun _ _ => 0, memLp_const 0, fun θ hθ ζ _ => ?_⟩
   simp [integral_mul_const, integral_deriv_timeTest hT hθ]
 
-/-- **Constant strong solutions.** Under the hypotheses of `isWeakSolution_const`, the constant
-state `(a, m, 1)` is a strong solution with initial data `(a, 1)`.
+/-- **Constant strong solutions.** On `Ω` of finite measure with `0 < T`, the constant state
+`(φ, μ, σ) = (a, m, 1)` is a strong solution with initial data `(a, 1)` when
+`P(a) (1 + χ (1 - a) - m) = 0`, `m = F'(a) - χ` and `c(t, x) h(a) = 0` for all `t, x`.
 
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, Theorem 4.1. -/
 theorem isStrongSolution_const (d : Data n) (hfin : volume d.Ω < ⊤) (hT : 0 < d.T) {a m : ℝ}
