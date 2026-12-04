@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPostedPrice
-public import MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice
+public import MathlibExt.GameTheory.MechanismDesign.PersonalizedSequentialPostedPrice
 
 
 /-!
