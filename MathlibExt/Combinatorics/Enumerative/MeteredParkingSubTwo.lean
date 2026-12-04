@@ -63,9 +63,8 @@ private theorem length_filter_ofFn {n : ℕ} (f : Fin n → ℕ) (p : ℕ → Bo
   | zero => simp
   | succ n ih =>
     rw [List.ofFn_succ, List.filter_cons, Fin.card_filter_univ_succ', ← ih]
-    cases h : p (f 0) with
-    | false => simp [h]
-    | true => simp [h]; omega
+    cases p (f 0) <;> simp
+    omega
 
 private theorem card_filter_le_of_filter_ofFn {s m' n k t : ℕ} (σ : Fin s → Fin (k - 1))
     (w : Fin m' → Fin n)
@@ -172,7 +171,7 @@ private theorem sub_two_k_sub_one_not_mem {r n k j : ℕ} (hmn : r + 3 ≤ n)
     (hsh_σ : IsParkingShuffle (r + 3 + k - n - 2) (k - 1) j σ)
     (h0j : (g 0 : ℕ) + 1 ≤ j) (spots : List ℕ) (hslen : spots.length = r + 2)
     (spot : Fin (r + 2) → ℕ) (hspot_def : ∀ i : Fin (r + 2), spot i = spots[i.val]'(by omega))
-    (hspot_inj : Function.Injective spot) (hspot_ge : ∀ i, (g i : ℕ) ≤ spot i)
+    (_hspot_inj : Function.Injective spot) (hspot_ge : ∀ i, (g i : ℕ) ≤ spot i)
     (hspot_barrier : ∀ i {x : ℕ}, x ∉ spots → x < spot i → x < (g i : ℕ)) :
     k - 1 ∉ spots := by
   intro hk1s
@@ -185,7 +184,7 @@ private theorem sub_two_k_sub_one_not_mem {r n k j : ℕ} (hmn : r + 3 ≤ n)
     have heq := (firstEntrySet_eq_iff_isParkingShuffle hlen_le hjIcc σ).mpr hsh_σ
     have hmem := Finset.ext_iff.mp heq ⟨(g 0 : ℕ), h0k_1⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-    exact hmem.mpr (by change (g 0 : ℕ) < j; omega)
+    exact hmem.mpr (Nat.lt_of_succ_le h0j)
   let E := (Finset.range (k - 1)).filter fun u => u ∉ spots
   by_cases hE : E.Nonempty
   · let u := E.max' hE
@@ -409,13 +408,23 @@ private theorem sub_two_mid_no_gap {r n k j s : ℕ} (hmn : r + 3 ≤ n)
         obtain ⟨idx', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hidx0
         let i : Fin (r + 1) := ⟨idx', by omega⟩
         have hsp_eq : spot i.succ = spots[idx' + 1]'hidx := hspot_def i.succ
+        have hx1' : u + 1 ≤ spot i.succ := by
+          have : u + 1 ≤ spots[idx' + 1]'hidx := hx1
+          rwa [← hsp_eq] at this
+        have hx2' : spot i.succ ≤ k - 1 := by
+          have : spots[idx' + 1]'hidx ≤ k - 1 := hx2
+          rwa [← hsp_eq] at this
+        have hk1 : 1 ≤ k := by
+          have := (Finset.mem_Icc.mp hjIcc).1
+          have := (Finset.mem_Icc.mp hjIcc).2
+          omega
         refine Finset.mem_image.mpr
           ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩, hsp_eq⟩
         · have hge := hspot_ge i.succ
           have hne := hsh.1 i
           have hwi := hw i
           omega
-        · have hbar := hspot_barrier i.succ hu_ns (hsp_eq ▸ by omega)
+        · have hbar := hspot_barrier i.succ hu_ns (by omega)
           have hwi := hw i
           omega
       have hcard := (Finset.card_le_card himg_sup).trans Finset.card_image_le
@@ -498,26 +507,26 @@ private theorem sub_two_iff_aux {r n k j : ℕ} (hmn : r + 3 ≤ n + 1) (f : Fin
     let spot (i : Fin (r + 2)) : ℕ := spots[i.val]'(by omega)
     have hspot_def : ∀ i : Fin (r + 2), spot i = spots[i.val]'(by omega) := fun _ => rfl
     have hprefs_len : prefs.length = r + 2 := List.length_ofFn
-    have hpref_i (i : Fin (r + 2)) : prefs[i.val]'(hprefs_len ▸ i.isLt) = (g i : ℕ) := by
+    have hpref_i (i : Fin (r + 2)) : prefs[i.val]'(hprefs_len.symm ▸ i.isLt) = (g i : ℕ) := by
       dsimp only [prefs]
       rw [List.getElem_ofFn]
-      rfl
     have hspot_inj : Function.Injective spot := by
       intro i₁ i₂ heq
       have h12 : (⟨i₁.val, by omega⟩ : Fin spots.length) = ⟨i₂.val, by omega⟩ :=
         (List.nodup_iff_injective_getElem.mp hnd) heq
-      exact Fin.ext (congrArg Fin.val h12)
+      have hval : i₁.val = i₂.val := congrArg (Fin.val (n := spots.length)) h12
+      exact Fin.ext hval
     have hspot_lt (i : Fin (r + 2)) : spot i < n :=
       List.mem_range.mp (hsub (List.getElem_mem (by omega)))
     have hspot_ge (i : Fin (r + 2)) : (g i : ℕ) ≤ spot i := by
       have hsp := (hspec i.val i.isLt (by omega)).1
-      change prefs[i.val]'(hprefs_len ▸ i.isLt) ≤ spot i at hsp
+      change prefs[i.val]'(hprefs_len.symm ▸ i.isLt) ≤ spot i at hsp
       rw [hpref_i i] at hsp
       exact hsp
     have hspot_jump (i : Fin (r + 2)) {x : ℕ} (hle : (g i : ℕ) ≤ x) (hxs : x < spot i) :
         x ∈ spots := by
       have hj := (hspec i.val i.isLt (by omega)).2 x
-      change prefs[i.val]'(hprefs_len ▸ i.isLt) ≤ x → x < spot i → x ∈ spots at hj
+      change prefs[i.val]'(hprefs_len.symm ▸ i.isLt) ≤ x → x < spot i → x ∈ spots at hj
       rw [hpref_i i] at hj
       exact hj hle hxs
     have hspot_barrier (i : Fin (r + 2)) {x : ℕ} (hx : x ∉ spots) (hxs : x < spot i) :
@@ -793,7 +802,7 @@ private theorem exists_unique_shuffle_of_head {r n : ℕ} (hrn : r + 1 ≤ n)
   have heq_l := (firstEntrySet_eq_iff_isParkingShuffle hrn hl w).mpr hsh_l
   have hset := heq.symm.trans heq_l
   by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hgt
+  rcases lt_or_gt_of_ne hne.symm with hlt | hgt
   · have hmem : (⟨k, lt_of_lt_of_le hlt (Finset.mem_Icc.mp hl).2⟩ : Fin n) ∈
         Finset.univ.filter (fun b : Fin n => b.val < l) :=
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
@@ -1059,10 +1068,8 @@ private theorem shufflePartsEquiv_filter {m' n k : ℕ} (hk : 0 < k) (hkn : k �
     rw [hw_eq]
     have hnc : (e j : Fin m') ∉ s.val := Finset.mem_compl.mp (e j).property
     simp only [shuffleJoin, dite_eq_right hnc]
-    change (a.val (((s.valᶜ : Finset (Fin m')).orderIsoOfFin hc).toEquiv.symm
-      ⟨(e j : Fin m'), Finset.mem_compl.mpr hnc⟩)).val = _
-    congr 2
-    exact (s.valᶜ : Finset (Fin m')).orderIsoOfFin hc |>.symm_apply_apply j
+    change (a.val (e.toEquiv.symm (e.toEquiv j))).val = _
+    rw [Equiv.symm_apply_apply]
   have hw_mem (i : Fin m') : i ∈ (s.valᶜ : Finset (Fin m')) ↔ (w i : ℕ) + 1 < k := by
     by_cases hi : i ∈ s.val
     · have hw_ge : k ≤ (w i : ℕ) := by
@@ -1115,7 +1122,8 @@ private theorem sum_range_succ_eq_choose_two (t : ℕ) :
   induction t with
   | zero => simp
   | succ t ih =>
-    rw [Finset.sum_range_succ, ih, Nat.choose_succ_succ' (t + 1) 1, Nat.choose_one_right]
+    rw [Finset.sum_range_succ, ih, Nat.choose_succ_succ' (t + 1) 1, Nat.choose_one_right,
+      show (t + 1).choose (1 + 1) = (t + 1).choose 2 from rfl]
     omega
 
 private theorem choose_two_le_mul {j k : ℕ} (hjk : j ≤ k) :
@@ -1133,7 +1141,7 @@ private theorem card_pair_cond {n k j : ℕ} (hjk : j ≤ k) (hkn : k ≤ n) :
       (k + 1).choose 2 + (j * k - (j + 1).choose 2) := by
   have card_lt (t : ℕ) (htn : t ≤ n) :
       (Finset.univ.filter fun b : Fin n => (b : ℕ) < t).card = t := by
-    rw [← Finset.card_range t]
+    conv_rhs => rw [← Finset.card_range t]
     refine Finset.card_bij (fun b _ => (b : ℕ)) ?_ ?_ ?_
     · intro b hb
       exact Finset.mem_range.mpr (Finset.mem_filter.mp hb).2
@@ -1259,8 +1267,8 @@ private theorem count_split_shuffles {r n : ℕ} (hmn : r + 3 ≤ n + 1) :
       right_inv := fun ⟨⟨w, a, b⟩, _⟩ => Subtype.ext (by
         dsimp only
         have ha : (Fin.snoc (Fin.cons a w) b : Fin (r + 3) → Fin n) 0 = a := by
-          change Fin.snoc (Fin.cons a w) b (Fin.castSucc (0 : Fin (r + 2))) = a
-          rw [Fin.snoc_castSucc, Fin.cons_zero]
+          rw [show (0 : Fin (r + 3)) = Fin.castSucc (0 : Fin (r + 2)) from Fin.ext rfl,
+            Fin.snoc_castSucc, Fin.cons_zero]
         have hlast : (Fin.snoc (Fin.cons a w) b : Fin (r + 3) → Fin n) (Fin.last (r + 2)) = b :=
           Fin.snoc_last ..
         have hw' : Fin.tail (Fin.init (Fin.snoc (Fin.cons a w) b : Fin (r + 3) → Fin n)) = w := by
@@ -1507,7 +1515,8 @@ private theorem count_sub_two_case_lt {r n : ℕ} (hmn' : r + 3 ≤ n) :
         | zero => omega
         | succ t => simp [Nat.succ_mul]
       have hch : (k0 + 1).choose 2 + ((k0 - 1) * k0 - (k0 - 1 + 1).choose 2) = k0 ^ 2 := by
-        rw [show k0 - 1 + 1 = k0 by omega, sq, h5, h1, h2]
+        rw [show k0 - 1 + 1 = k0 by omega, sq, h5, h1, h2,
+          show k0.choose (1 + 1) = k0.choose 2 from rfl]
         have := h4
         omega
       exact h.trans hch
@@ -1661,11 +1670,11 @@ private theorem count_sub_two_case_lt {r n : ℕ} (hmn' : r + 3 ≤ n) :
         rw [hconst s a b, dite_eq_left hex]
       simp_rw [hb_const, Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul]
       rw [show Fintype.card {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b} =
-          Bset.card by rw [Fintype.card_subtype]; rfl, mul_comm]
+          Bset.card by rw [Fintype.card_subtype], mul_comm]
     simp_rw [hinner]
-    rw [← Finset.sum_mul, Finset.sum_const, Finset.card_univ,
+    rw [Finset.sum_const, Finset.card_univ,
       show Fintype.card {s : Finset (Fin (r + 1)) // s.card = n - k} = Sset.card by
-        rw [Fintype.card_subtype]; rfl, Nat.nsmul_eq_mul, ← Finset.mul_sum, mul_assoc]
+        rw [Fintype.card_subtype], Nat.nsmul_eq_mul, ← Finset.mul_sum, ← mul_assoc]
     congr 1
     rw [Finset.sum_comm]
     have hfib (j : ℕ) (hj_mem : j ∈ Finset.Icc 1 (k - 1)) :
