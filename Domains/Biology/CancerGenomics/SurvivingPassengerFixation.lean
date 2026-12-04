@@ -25,7 +25,8 @@ rate `b` and dies at rate `d`, with `0 < d < b` and `δ = d / b`, and at each di
 cell receives a new neutral passenger mutation with probability `u`, every mutation being new
 (infinitely many alleles). The passengers whose lineages survive are labelled `1, 2, …` in order
 of appearance. Bozic, Gerold and Nowak approximate the population sizes at which they arise by a
-Poisson process of rate `u` on `[0, ∞)`. In this approximation the `k`-th surviving passenger
+Poisson process of rate `u` on `[0, M]`, `M` being the final population size, which they take
+large: their integrals run over `[0, ∞)`. In this approximation the `k`-th surviving passenger
 arises beside a number `z` of other cells that has the gamma law of shape `k` and rate `u`, of
 density `u (z u) ^ (k - 1) e^(-z u) / (k - 1)!` (`IsPoissonProcess.hasLaw_hittingTime`,
 `ProbabilityTheory.gammaPDFReal_natCast`). Given `z`, its eventual cell fraction has the law
@@ -88,10 +89,11 @@ noncomputable def fractionKernel (δ : ℝ) : Kernel ℝ ℝ :=
 Nowak's approximation. For a natural `k` and real `u, δ`, the mixture of the measures
 `fractionKernel δ z` over `z` distributed by the gamma law of shape `k` and rate `u`. In that
 approximation the population size `z` at which the `k`-th surviving passenger arises, taken as
-the number of other cells beside it, is the `k`-th point of a Poisson process of rate `u`, which
-for `k ≥ 1` and `u > 0` has this gamma law (`IsPoissonProcess.hasLaw_hittingTime`), and given `z`
-the passenger's eventual fraction has the law `fractionKernel δ z`. For `k ≥ 1`, `u > 0` and
-`0 < δ ≤ 1` it is a probability measure (`isProbabilityMeasure_kthFractionLaw`). -/
+the number of other cells beside it, is the `k`-th point of a Poisson process of rate `u` on
+`[0, ∞)` (the source's `[0, M]` with `M` large), which for `k ≥ 1` and `u > 0` has this gamma
+law (`IsPoissonProcess.hasLaw_hittingTime`), and given `z` the passenger's eventual fraction has
+the law `fractionKernel δ z`. For `k ≥ 1`, `u > 0` and `0 < δ ≤ 1` it is a probability measure
+(`isProbabilityMeasure_kthFractionLaw`). -/
 noncomputable def kthFractionLaw (k : ℕ) (u δ : ℝ) : Measure ℝ :=
   fractionKernel δ ∘ₘ gammaMeasure k u
 
@@ -519,16 +521,18 @@ theorem eventually_isDescendant_of_birthTime_lt {N₀ : ℕ} {b d : ℝ} (hbd : 
 natural number. In a tumour grown from one cell whose cells divide at rate `b` and die at rate
 `d`, one daughter cell receiving a new passenger mutation with probability `u` at each division,
 the source approximates the population sizes at which passengers with surviving lineages arise by
-a Poisson process of rate `u` on `[0, ∞)`, and the eventual cell fraction of a surviving
-passenger that arose beside `z` other cells by the law `fractionKernel δ z`. In that
-approximation the law of the eventual fraction `x_k` of the `k`-th surviving passenger is
-`μ = kthFractionLaw k u δ`, the mixture of `fractionKernel δ z` over `z` distributed by the gamma
-law of shape `k` and rate `u`. Then:
+a Poisson process of rate `u` on `[0, M]`, `M` being the final population size, taken large (its
+integrals run over `[0, ∞)`), and the eventual cell fraction of a surviving passenger that arose
+beside `z` other cells by the law `fractionKernel δ z`. In that approximation the law of the
+eventual fraction `x_k` of the `k`-th surviving passenger is `μ = kthFractionLaw k u δ`, the
+mixture of `fractionKernel δ z` over `z` distributed by the gamma law of shape `k` and rate `u`.
+Then:
 
-* for every Poisson process of rate `u` on a measure space (a counting process that is almost
-  surely `0` at time `0` and nondecreasing, with independent increments of Poisson law of mean
-  `u (t - s)` over `(s, t]`), the first time at which it reaches `k` has the gamma law of shape
-  `k` and rate `u`, whose density at `z ≥ 0` is `u (z u) ^ (k - 1) e^(-z u) / (k - 1)!`;
+* for every measure space whose type `Ω` lies in the lowest universe (`Ω : Type`) and every
+  Poisson process of rate `u` on `[0, ∞)` defined on it, a counting process that is almost surely
+  `0` at time `0` and nondecreasing, with independent increments of Poisson law of mean
+  `u (t - s)` over `(s, t]`, the first time at which it reaches `k` has the gamma law of shape `k`
+  and rate `u`, whose density at `z ≥ 0` is `u (z u) ^ (k - 1) e^(-z u) / (k - 1)!`;
 * at every natural `z`, `fractionKernel δ z` is `fractionLaw z δ`, which for `z ≥ 1` is the law
   of the eventual fraction of a surviving passenger that arose beside `z` other cells in the
   large-time model (`PassengerMutationFraction.eventual_passenger_fraction`), and the probability

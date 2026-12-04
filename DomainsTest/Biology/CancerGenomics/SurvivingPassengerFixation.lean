@@ -19,9 +19,14 @@ public import Domains.Biology.CancerGenomics.SurvivingPassengerFixation
   `δ = e^(-1/2)` it fixes with probability `2/3` and its median is `1`.
 * The main theorem applies with `b = 2`, `d = 1`, `u = 1` and `k = 2`, where the fixation
   probability is `(1 / (1 + log 2)) ^ 2`.
-* A non-vacuity witness for the fixation clause: on the noise `ω₁`, in which the founder's second
-  daughter dies and every other cell divides, the founder's lineage survives and, from time
-  `2 τ` on, every living cell descends from the founder's first daughter, born at time `τ`.
+* A non-vacuity witness for the fixation clause, with a conclusion that does not hold at every
+  time. Take `b > 0` and `d ≥ 0`, and the noise `ω₂`, in which every cell lives
+  `τ = log 2 / (b + d)`, a cell whose last division choice is `true` dies and every other cell
+  divides. The lineage of the founder's first daughter `(0, [false])`, born at time `τ`, has
+  living cells at every time `t ≥ τ`; from time `3 τ` on, every living cell descends from her own
+  first daughter `(0, [false, false])`, born at time `2 τ`; so the fixation clause gives that from
+  some time on every living cell descends from `(0, [false])`, which fails at time `τ`, when her
+  sister `(0, [true])` is alive.
 -/
 
 public section
@@ -119,96 +124,130 @@ example : (kthFractionLaw 2 1 (1 / 2)).real {1} = (1 / (1 + Real.log 2)) ^ 2 := 
 
 /-! ### A non-vacuity witness for the fixation clause -/
 
-/-- The noise in which every potential cell has clock coordinate `1/2` and no new mutation, and
-divides, except the second daughter `(0, [true])` of the founder, which dies. -/
-noncomputable def ω₁ : Noise := fun c ↦
-  (⟨1 / 2, by norm_num, by norm_num⟩, if c = (0, [true]) then 1 else 0, 0)
+/-- The noise in which every potential cell has clock coordinate `1/2`, no new mutation, and
+division coordinate `1` if its last division choice is `true` (its list of choices starts with
+`true`) and `0` otherwise. Every cell then lives `τ = log 2 / (b + d)` (`lifetime_ω₂`); for `b > 0`
+and `d ≥ 0`, a cell whose last division choice is `true` dies at the end of its life and every
+other cell divides (`divides_ω₂`). -/
+noncomputable def ω₂ : Noise := fun c ↦
+  (⟨1 / 2, by norm_num, by norm_num⟩, if c.2.head? = some true then 1 else 0, 0)
 
-theorem lifetime_ω₁ (b d : ℝ) (c : Cell) : lifetime b d ω₁ c = Real.log 2 / (b + d) := by
-  simp [lifetime, ω₁, Real.log_inv]
+theorem lifetime_ω₂ (b d : ℝ) (c : Cell) : lifetime b d ω₂ c = Real.log 2 / (b + d) := by
+  simp [lifetime, ω₂, Real.log_inv]
 
-theorem birthTime_ω₁ (b d : ℝ) (i : ℕ) (p : List Bool) :
-    birthTime b d ω₁ i p = p.length * (Real.log 2 / (b + d)) := by
+theorem birthTime_ω₂ (b d : ℝ) (i : ℕ) (p : List Bool) :
+    birthTime b d ω₂ i p = p.length * (Real.log 2 / (b + d)) := by
   induction p with
   | nil => simp [birthTime]
   | cons x p ih =>
-    simp only [birthTime, ih, lifetime_ω₁, List.length_cons, Nat.cast_add, Nat.cast_one]
+    simp only [birthTime, ih, lifetime_ω₂, List.length_cons, Nat.cast_add, Nat.cast_one]
     ring
 
-theorem divides_ω₁ {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) (c : Cell) :
-    Divides b d ω₁ c ↔ c ≠ (0, [true]) := by
+theorem divides_ω₂ {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) (c : Cell) :
+    Divides b d ω₂ c ↔ c.2.head? ≠ some true := by
   have h0 : (0 : ℝ) < b / (b + d) := by positivity
   have h1 : b / (b + d) ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
-  by_cases hc : c = (0, [true])
-  · simp [Divides, ω₁, hc, h1]
-  · simp [Divides, ω₁, hc, h0]
+  by_cases hc : c.2.head? = some true
+  · simp [Divides, ω₂, hc, h1]
+  · simp [Divides, ω₂, hc, h0]
 
-theorem lt_of_isBorn_ω₁ {N₀ : ℕ} {b d : ℝ} {i : ℕ} :
-    ∀ {p : List Bool}, IsBorn N₀ b d ω₁ i p → i < N₀
-  | [], h => h
-  | _ :: _, h => lt_of_isBorn_ω₁ h.1
+-- A born cell descends from the founder `0`, and all its division choices but the last are
+-- `false`.
+theorem isBorn_ω₂ {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) {i : ℕ} :
+    ∀ {p : List Bool}, IsBorn 1 b d ω₂ i p → i = 0 ∧ ∀ y ∈ p.tail, y = false
+  | [], h => ⟨Nat.lt_one_iff.mp h, by simp⟩
+  | _ :: p, h => by
+    obtain ⟨hi, hp⟩ := isBorn_ω₂ hb hd h.1
+    have hdiv := (divides_ω₂ hb hd _).mp h.2
+    refine ⟨hi, fun y hy ↦ ?_⟩
+    rcases p with _ | ⟨z, q⟩
+    · simp at hy
+    · rcases List.mem_cons.mp hy with rfl | hy
+      · cases y
+        · rfl
+        · exact absurd rfl hdiv
+      · exact hp y hy
 
-theorem isBorn_replicate_ω₁ {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) :
-    ∀ n : ℕ, IsBorn 1 b d ω₁ 0 (List.replicate n false)
+-- The cells of the spine `(0, [false, …, false])` are born.
+theorem isBorn_replicate_ω₂ {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) :
+    ∀ n : ℕ, IsBorn 1 b d ω₂ 0 (List.replicate n false)
   | 0 => Nat.zero_lt_one
-  | n + 1 => ⟨isBorn_replicate_ω₁ hb hd n, (divides_ω₁ hb hd _).mpr fun h ↦ by
-      have h' := congrArg (fun c : Cell ↦ true ∈ c.2) h
-      simp at h'⟩
+  | n + 1 => ⟨isBorn_replicate_ω₂ hb hd n,
+      (divides_ω₂ hb hd _).mpr (by cases n <;> simp [List.replicate_succ])⟩
 
-theorem not_isBorn_append_true_ω₁ {N₀ : ℕ} {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) :
-    ∀ q : List Bool, q ≠ [] → ¬ IsBorn N₀ b d ω₁ 0 (q ++ [true])
-  | [], h => absurd rfl h
-  | [_], _ => fun h ↦ (divides_ω₁ hb hd _).mp h.2 rfl
-  | _ :: y :: q, _ => fun h ↦ not_isBorn_append_true_ω₁ hb hd (y :: q) (List.cons_ne_nil _ _) h.1
-
--- The founder's lineage has living cells at all times `t ≥ 0`, hence at arbitrarily late times.
-theorem frequently_alive_founder_ω₁ {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) :
-    ∃ᶠ t in atTop, ∃ e, IsAlive 1 b d ω₁ t e ∧ IsDescendant (0, []) e := by
+-- The lineage of `(0, [false])` has living cells at every time `t ≥ τ`.
+theorem alive_ω₂ {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) (t : ℝ) (ht : Real.log 2 / (b + d) ≤ t) :
+    ∃ e, IsAlive 1 b d ω₂ t e ∧ IsDescendant (0, [false]) e := by
   have hτ : 0 < Real.log 2 / (b + d) := div_pos (Real.log_pos one_lt_two) (by linarith)
-  refine Eventually.frequently ?_
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  have hn := Nat.floor_le (div_nonneg ht hτ.le)
+  have hn := Nat.floor_le (div_nonneg (hτ.le.trans ht) hτ.le)
   have hn' := Nat.lt_floor_add_one (t / (Real.log 2 / (b + d)))
+  have h1 : 1 ≤ ⌊t / (Real.log 2 / (b + d))⌋₊ :=
+    Nat.le_floor (by rw [Nat.cast_one, le_div_iff₀ hτ, one_mul]; exact ht)
+  obtain ⟨m, hm⟩ : ∃ m, ⌊t / (Real.log 2 / (b + d))⌋₊ = m + 1 := ⟨_, (Nat.sub_add_cancel h1).symm⟩
   refine ⟨(0, List.replicate ⌊t / (Real.log 2 / (b + d))⌋₊ false),
-    ⟨⟨isBorn_replicate_ω₁ hb hd _, ?_⟩, ?_⟩, rfl, List.nil_suffix⟩
-  · rw [birthTime_ω₁, List.length_replicate]
+    ⟨⟨isBorn_replicate_ω₂ hb hd _, ?_⟩, ?_⟩, rfl, ?_⟩
+  · rw [birthTime_ω₂, List.length_replicate]
     exact (le_div_iff₀ hτ).mp hn
-  · rw [birthTime_ω₁, lifetime_ω₁, List.length_replicate]
+  · rw [birthTime_ω₂, lifetime_ω₂, List.length_replicate]
     have := (div_lt_iff₀ hτ).mp hn'
     linarith
+  · rw [hm, List.replicate_succ']
+    exact List.suffix_append _ _
 
--- From time `2 τ` on, every living cell descends from the founder's first daughter.
-theorem eventually_descends_ω₁ {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) :
-    ∀ᶠ t in atTop, ∀ e, IsAlive 1 b d ω₁ t e → IsDescendant (0, [false]) e := by
+-- From time `3 τ` on, every living cell descends from `(0, [false, false])`.
+theorem descends_ω₂ {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) (t : ℝ)
+    (ht : 3 * (Real.log 2 / (b + d)) ≤ t) :
+    ∀ e, IsAlive 1 b d ω₂ t e → IsDescendant (0, [false, false]) e := by
   have hτ : 0 < Real.log 2 / (b + d) := div_pos (Real.log_pos one_lt_two) (by linarith)
-  filter_upwards [eventually_ge_atTop (2 * (Real.log 2 / (b + d)))] with t ht
   rintro ⟨i, p⟩ ⟨⟨hborn, -⟩, hlt⟩
-  obtain rfl : i = 0 := Nat.lt_one_iff.mp (lt_of_isBorn_ω₁ hborn)
-  rw [birthTime_ω₁, lifetime_ω₁] at hlt
-  have hlen : 2 ≤ p.length := by
+  obtain ⟨rfl, hp⟩ := isBorn_ω₂ hb hd hborn
+  rw [birthTime_ω₂, lifetime_ω₂] at hlt
+  have hlen : 3 ≤ p.length := by
     by_contra h
-    have h1 : (p.length : ℝ) ≤ 1 := by exact_mod_cast Nat.lt_succ_iff.mp (not_le.mp h)
+    have h1 : (p.length : ℝ) ≤ 2 := by exact_mod_cast Nat.lt_succ_iff.mp (not_le.mp h)
     nlinarith
-  rcases List.eq_nil_or_concat p with rfl | ⟨q, y, rfl⟩
-  · simp at hlen
-  rw [List.concat_eq_append] at hborn hlen ⊢
-  cases y
-  · exact ⟨rfl, List.suffix_append q [false]⟩
-  · exfalso
-    refine not_isBorn_append_true_ω₁ hb hd q ?_ hborn
-    rintro rfl
-    simp at hlen
+  obtain ⟨x, q, rfl⟩ : ∃ x q, p = x :: q := by
+    cases p with
+    | nil => simp at hlen
+    | cons x q => exact ⟨x, q, rfl⟩
+  have hq : q = List.replicate q.length false :=
+    List.eq_replicate_iff.mpr ⟨rfl, fun y hy ↦ hp y hy⟩
+  obtain ⟨m, hm⟩ : ∃ m, q.length = m + 2 := ⟨q.length - 2, by simp at hlen; omega⟩
+  have hsuf : x :: q = (x :: List.replicate m false) ++ [false, false] := by
+    rw [hq, hm, ← List.replicate_append_replicate]
+    rfl
+  refine ⟨rfl, ?_⟩
+  rw [hsuf]
+  exact List.suffix_append _ _
 
--- The fixation clause of the main theorem applies to the founder and its first daughter.
-example : ∀ᶠ t in atTop, ∀ e, IsAlive 1 2 1 ω₁ t e → IsDescendant (0, []) e := by
+-- The fixation clause of the main theorem applies to `c = (0, [false])` and
+-- `c' = (0, [false, false])`: from some time on, every living cell descends from `(0, [false])`.
+example : ∀ᶠ t in atTop, ∀ e, IsAlive 1 2 1 ω₂ t e → IsDescendant (0, [false]) e := by
   have h := fixation_kth_surviving_passenger (b := 2) (d := 1) (u := 1) (k := 1) one_pos
     one_lt_two one_pos le_rfl
   obtain ⟨-, -, -, -, -, -, -, -, hfix, -⟩ := h
-  refine hfix ω₁ (0, []) (0, [false]) ?_ (frequently_alive_founder_ω₁ two_pos one_pos.le)
-    (eventually_descends_ω₁ two_pos one_pos.le)
-  rw [birthTime_ω₁, birthTime_ω₁]
-  simp only [List.length_nil, List.length_singleton, Nat.cast_zero, Nat.cast_one, zero_mul,
-    one_mul]
-  exact div_pos (Real.log_pos one_lt_two) (by norm_num)
+  refine hfix ω₂ (0, [false]) (0, [false, false]) ?_
+    (eventually_atTop.mpr ⟨_, alive_ω₂ two_pos one_pos.le⟩).frequently
+    (eventually_atTop.mpr ⟨_, descends_ω₂ two_pos one_pos.le⟩)
+  have hτ : (0 : ℝ) < Real.log 2 / (2 + 1) := div_pos (Real.log_pos one_lt_two) (by norm_num)
+  rw [birthTime_ω₂, birthTime_ω₂]
+  simp only [List.length_cons, List.length_nil]
+  push_cast
+  linarith
+
+-- That conclusion does not hold at every time: at time `τ` the founder's second daughter
+-- `(0, [true])` is alive and does not descend from `(0, [false])`.
+example {b d : ℝ} (hb : 0 < b) (hd : 0 ≤ d) :
+    IsAlive 1 b d ω₂ (Real.log 2 / (b + d)) (0, [true]) ∧
+      ¬ IsDescendant (0, [false]) (0, [true]) := by
+  have hτ : 0 < Real.log 2 / (b + d) := div_pos (Real.log_pos one_lt_two) (by linarith)
+  refine ⟨⟨⟨⟨Nat.zero_lt_one, (divides_ω₂ hb hd _).mpr (by simp)⟩, ?_⟩, ?_⟩, ?_⟩
+  · rw [birthTime_ω₂]
+    simp
+  · rw [birthTime_ω₂, lifetime_ω₂]
+    simp only [List.length_singleton, Nat.cast_one, one_mul]
+    linarith
+  · rintro ⟨-, h⟩
+    exact absurd h (by decide)
 
 end DomainsTest.Biology.CancerGenomics.SurvivingPassengerFixation
