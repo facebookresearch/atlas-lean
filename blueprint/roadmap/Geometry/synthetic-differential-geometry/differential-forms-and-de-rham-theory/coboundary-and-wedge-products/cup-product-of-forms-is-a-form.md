@@ -16,7 +16,7 @@ $\omega$ a simplicial $W_1$-valued $k$-form and $\theta$ a simplicial $W_2$-valu
 
 - [The cup product of combinatorial forms](wedge-of-combinatorial-forms.md)
 - [Simplicial differential forms](../combinatorial-differential-forms/simplicial-differential-form.md)
-- [The volume form on R^k](../combinatorial-differential-forms/volume-form.md)
+- [The product of a combinatorial form with a function](../combinatorial-differential-forms/product-of-a-form-with-a-function.md)
 
 ## Proof depends on
 

@@ -13,7 +13,8 @@ where $J_a(x)=\det\bigl(da(x;-)\bigr)$ is the Jacobian determinant.
 ## Depends on
 
 - [The volume form on R^k](volume-form.md)
-- [Pullback of combinatorial forms commutes with the coboundary](../coboundary-and-wedge-products/pullback-of-forms.md)
+- [The product of a combinatorial form with a function](product-of-a-form-with-a-function.md)
+- [Pullbacks of combinatorial forms](pullbacks-of-combinatorial-forms.md)
 - [The differential of a map](../../synthetic-calculus-and-integration/differentials-and-the-chain-rule/differential-of-a-map.md)
 
 ## Proof depends on
