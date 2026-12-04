@@ -26,7 +26,70 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Threshold dynamics of the SIRV model with logit vaccination decisions
 
-Placeholder.
+Susceptible, infected, recovered and vaccinated numbers `x = (S, I, R, V)` (`x 0, x 1, x 2, x 3`)
+satisfy (Xu–Cressman 2014, system (1))
+
+  `Ṡ = A - β S I / N^q - d S - S φ`,   `İ = β S I / N^q - (r + d) I`,
+  `Ṙ = r I - d R`,   `V̇ = S φ - d V`,
+
+with total `N = S + I + R + V` and per-capita vaccination rate `φ = ϕ s(W)`. Here
+`s(W) = e^{k W_p} / (e^{k W_p} + e^{k W_n}) = 1 / (1 + e^{-k W})` is the smoothed best response
+(logit rule) of rationality `k` to the payoff difference `W = W_p - W_n` between the force of
+infection `W_p = β I / N^q` and a perceived vaccination cost `W_n = α`.
+
+With `A, d > 0`, `q ∈ [0, 1]` and `k, ϕ, β, r ≥ 0`, the stating theorem proves the logit identities
+and limits of `s`; `N' = A - d N`, the positive invariance of `ℝ⁴₊` and of
+`Γ = {x ∈ ℝ⁴₊ : N ≤ A / d}`, and the global attraction of `Γ`; the disease-free equilibrium `E₀`
+and `R₀ = ρ(F V⁻¹)`; Theorem 1 (if `R₀ < 1`, `E₀` is the only equilibrium in `Γ` and is locally
+exponentially stable; if `R₀ > 1`, it is unstable) and Theorem 2 (if `R₀ > 1`, there is a unique
+equilibrium in `Γ` with `I > 0`, and it is locally exponentially stable).
+
+## Main definitions
+
+* `Params`, `vaccProb`, `field`: the parameters, the smoothed best response and the vector field.
+* `IsSolutionOn`, `IsSolution`: solutions on `[0, T]` and forward solutions.
+* `dfe`, `R0`: the disease-free equilibrium `E₀` and the basic reproduction number.
+
+Auxiliary notation: `total` (`N`), `payoffAt` (`W`), `incidenceAt` (`β S I / N^q`), `fieldAt`
+(the field computed with a given total), `region` (`Γ`), and the `1 × 1` next-generation matrices
+`ngmF` and `ngmV`.
+
+## Main results
+
+* `sirv_logit_threshold_dynamics`: the statement of the page.
+
+## Implementation notes
+
+* `N ^ q` is Mathlib's real power `Real.rpow` and division by zero gives `0`. In `ℝ⁴₊` only the
+  origin has `N = 0`, and there both terms that divide by `N ^ q` vanish, since `S = I = 0`.
+* The hypotheses `β ≥ 0` and `r ≥ 0` are used: for `r < 0` the recovered number leaves `ℝ⁴₊`
+  from `R = 0` whenever `I > 0` (so `Γ` is not positively invariant), and an equilibrium with
+  `I > 0` has `R = r I / d < 0` (so it is not in `Γ`); for `β < 0`, `F` is negative and
+  `ρ(F V⁻¹) = |R₀|`.
+* Positive invariance uses barrier arguments (`ComparisonBounds.le_of_lt_on_eq`); near a solution
+  that starts at the origin it uses `S'(0) = A = N'(0)` to bound `β S / N^q`.
+* Local stability is Lyapunov's indirect method
+  (`LinearizedStability.globalSolution_decay_of_hasFDerivAt`), with forward solutions near the
+  equilibrium obtained from a Lipschitz extension of the field off a ball
+  (`LipschitzOnWith.extend_pi`, `MaximalSolutionWanted.ode_global_exists_of_global_lipschitz`).
+  The Jacobian is Hurwitz because its rows add up to `-d` in every column, so an eigenvector with
+  eigenvalue `μ ≠ -d` has coordinates adding up to `0`, which reduces the eigenvalue problem to
+  the `(S, I)` block with `N` frozen; that block has negative trace and positive determinant
+  (`Polynomial.isHurwitz_monicQuadratic_iff`). For `E₀` the sign of `F - V` comes from `R₀ < 1`
+  by the threshold theorem `NextGenerationMatrix.isHurwitz_sub_iff_R0_lt_one`.
+* Instability of `E₀` for `R₀ > 1` is an escape argument: near `E₀` on the invariant face
+  `N = A / d` of `Γ`, `I' ≥ κ I` with `κ = (F - V) / 2 > 0`, so `I` grows exponentially. Forward
+  solutions on that face exist by `MaximalSolutionWanted.ode_maximal_solution_exit_compact`.
+* The endemic equilibrium has `S = (r + d) / c` with `c = β / (A / d)^q`, and its `I` is the zero
+  of a strictly decreasing function, found by the intermediate value theorem.
+
+## References
+
+* F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on the
+  smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014) 825734,
+  Eqs. (1)–(8), Theorems 1 and 2, and the Appendix.
+* P. van den Driessche and J. Watmough, *Reproduction numbers and sub-threshold endemic equilibria
+  for compartmental models of disease transmission*, Math. Biosci. 180 (2002) 29–48.
 -/
 
 @[expose] public section
@@ -36,7 +99,15 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.SIRVLogitVaccination
 
-/-- **Parameters of the SIRV model with logit vaccination decisions.** -/
+/-- **Parameters of the SIRV model with logit vaccination decisions.** The recruitment rate `A`,
+the transmission coefficient `β`, the death rate `d`, the recovery rate `r`, the incidence exponent
+`q`, the perceived cost `α` of vaccination, the degree of rationality `k`, and the fraction `ϕ` of
+susceptibles facing the vaccination decision per unit time. The fields are arbitrary real numbers;
+each theorem states the conditions it uses.
+
+Source: F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on the
+smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014) 825734,
+Section 2 (system (1)) and Section 2.1 (Eqs. (4)–(5) and the vaccination rate `φ = ϕ s`). -/
 structure Params where
   /-- recruitment rate `A` -/
   A : ℝ
@@ -55,7 +126,13 @@ structure Params where
   /-- fraction `ϕ` of susceptibles facing the decision per unit time -/
   ϕ : ℝ
 
--- The smoothed best response `s(W) = 1 / (1 + e^{-k W})` (Mathlib's `Real.sigmoid` of `k W`).
+/-- **Smoothed best response of the SIRV model with logit vaccination decisions.** For the
+degree of rationality `k` and the payoff difference `W`,
+`vaccProb k W = sigmoid (k W) = 1 / (1 + e^{-k W})` (Mathlib's `Real.sigmoid`).
+
+Source: F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on the
+smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014) 825734,
+Eqs. (4)–(5), which write it as `e^{k W_p} / (e^{k W_p} + e^{k W_n})` with `W = W_p - W_n`. -/
 noncomputable def vaccProb (k W : ℝ) : ℝ := sigmoid (k * W)
 
 -- The total population `N = S + I + R + V` of a state `(S, I, R, V) = (x 0, x 1, x 2, x 3)`.
@@ -76,26 +153,55 @@ noncomputable def fieldAt (p : Params) (n : ℝ) (x : Fin 4 → ℝ) : Fin 4 →
     p.r * x 1 - p.d * x 2,
     x 0 * (p.ϕ * vaccProb p.k (payoffAt p n x)) - p.d * x 3]
 
--- The SIRV vector field, with `N = total x`.
+/-- **Vector field of the SIRV model with logit vaccination decisions.** For a state
+`x = (S, I, R, V)` (`x 0, x 1, x 2, x 3`) with total `N = S + I + R + V`, `field p x` is
+`(A - β S I / N^q - d S - S φ, β S I / N^q - (r + d) I, r I - d R, S φ - d V)`, where
+`φ = ϕ s(β I / N^q - α)` and `s = vaccProb k`. Here `N ^ q` is Mathlib's real power `Real.rpow`
+(so `0 ^ q = 0` for `q ≠ 0` and `0 ^ 0 = 1`) and division by zero gives `0`.
+
+Source: F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on the
+smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014) 825734,
+system (1), with `φ = ϕ s(W)` and `W = β I / N^q - α` from Section 2.1. Standard; not stated in the
+cited source: the conventions for `N ^ q` and for division by zero. -/
 noncomputable def field (p : Params) (x : Fin 4 → ℝ) : Fin 4 → ℝ := fieldAt p (total x) x
 
 -- The region `Γ = {x ∈ ℝ⁴₊ : N ≤ A / d}`.
 def region (p : Params) : Set (Fin 4 → ℝ) := {x | (∀ i, 0 ≤ x i) ∧ total x ≤ p.A / p.d}
 
--- Solutions on `[0, T]`.
+/-- **Solutions of the SIRV model with logit vaccination decisions on `[0, T]`.** The path
+`x : ℝ → (Fin 4 → ℝ)` has, at every `t ∈ [0, T]`, a two-sided derivative equal to
+`field p (x t)`.
+
+Source: standard; not stated in the cited source. -/
 def IsSolutionOn (p : Params) (T : ℝ) (x : ℝ → Fin 4 → ℝ) : Prop :=
   ∀ t ∈ Icc 0 T, HasDerivAt x (field p (x t)) t
 
--- Forward solutions, defined for all `t ≥ 0`.
+/-- **Forward solutions of the SIRV model with logit vaccination decisions.** The path
+`x : ℝ → (Fin 4 → ℝ)` has, at every `t ≥ 0`, a two-sided derivative equal to `field p (x t)`.
+
+Source: standard; not stated in the cited source. -/
 def IsSolution (p : Params) (x : ℝ → Fin 4 → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt x (field p (x t)) t
 
--- The disease-free equilibrium `E₀ = (S₀*, 0, 0, V₀*)`, with `S₀* = A / (d + ϕ s(-α))`.
+/-- **Disease-free state of the SIRV model with logit vaccination decisions.**
+`dfe p = (S₀*, 0, 0, V₀*)` with `S₀* = A / (d + ϕ s(-α))` and `V₀* = ϕ s(-α) S₀* / d`, where
+`s = vaccProb k`; division by zero gives `0`.
+
+Source: F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on the
+smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014) 825734,
+Eq. (7), which gives `S₀* = A / (d + ϕ s)` with `s` taken at `W_p = 0`, and writes `V₀*` as
+`ϕ A (1 - tanh (k α / 2)) / (d (2 d + ϕ (1 - tanh (k α / 2))))`. -/
 noncomputable def dfe (p : Params) : Fin 4 → ℝ :=
   ![p.A / (p.d + p.ϕ * vaccProb p.k (-p.α)), 0, 0,
     p.ϕ * vaccProb p.k (-p.α) * (p.A / (p.d + p.ϕ * vaccProb p.k (-p.α))) / p.d]
 
--- The basic reproduction number, as the page writes it.
+/-- **Basic reproduction number of the SIRV model with logit vaccination decisions.**
+`R0 p = 2 β A / ((A / d)^q (r + d) (2 d + ϕ (1 - tanh (k α / 2))))`, where `(A / d)^q` is
+Mathlib's real power and division by zero gives `0`.
+
+Source: F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on the
+smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014) 825734,
+Eq. (8). -/
 noncomputable def R0 (p : Params) : ℝ :=
   2 * p.β * p.A /
     ((p.A / p.d) ^ p.q * (p.r + p.d) * (2 * p.d + p.ϕ * (1 - tanh (p.k * p.α / 2))))
@@ -149,7 +255,7 @@ theorem tendsto_vaccProb_of_neg {W : ℝ} (hW : W < 0) :
 theorem hasDerivAt_vaccProb (k W : ℝ) :
     HasDerivAt (vaccProb k) (k * (sigmoid (k * W) * (1 - sigmoid (k * W)))) W := by
   have h := (hasDerivAt_sigmoid (k * W)).comp W ((hasDerivAt_id W).const_mul k)
-  show HasDerivAt (fun x => sigmoid (k * x)) _ W
+  change HasDerivAt (fun x => sigmoid (k * x)) _ W
   simpa [Function.comp_def, mul_comm] using h
 
 -- At `I = 0` the payoff difference is `-α`, and `s(-α) = (1 - tanh (k α / 2)) / 2`.
@@ -210,7 +316,12 @@ theorem dfe_mem_region (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) : dfe p 
   refine ⟨fun i => ?_, (total_dfe hd hϕ).le⟩
   have := dfe_denom_pos hd hϕ
   have := vaccProb_pos p.k (-p.α)
-  fin_cases i <;> simp [dfe] <;> positivity
+  fin_cases i
+  · exact (dfe_zero_pos hA hd hϕ).le
+  · exact le_rfl
+  · exact le_rfl
+  · change 0 ≤ p.ϕ * vaccProb p.k (-p.α) * (p.A / (p.d + p.ϕ * vaccProb p.k (-p.α))) / p.d
+    positivity
 
 theorem field_dfe (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) : field p (dfe p) = 0 := by
   have hD := dfe_denom_pos (p := p) hd hϕ
@@ -557,7 +668,7 @@ private theorem infDist_region_le (hA : 0 < p.A) (hd : 0 < p.d) {y : Fin 4 → �
     have hc0 : 0 ≤ c := by positivity
     have hc1 : c ≤ 1 := (div_le_one hNpos).2 h.le
     have hz : c • y ∈ region p := by
-      show (∀ i, 0 ≤ (c • y) i) ∧ total (c • y) ≤ p.A / p.d
+      change (∀ i, 0 ≤ (c • y) i) ∧ total (c • y) ≤ p.A / p.d
       refine ⟨fun i => mul_nonneg hc0 (hy i), ?_⟩
       have : total (c • y) = c * N := by
         simp only [total, hN, Pi.smul_apply, smul_eq_mul]
@@ -710,12 +821,19 @@ private theorem isHurwitz_patMat {a b c e r d f g n₀ n₁ n₃ : ℝ} (hd : 0 
   rw [← sub_eq_zero, ← Matrix.mulVec_sub] at hvw
   set u := v - w with hu
   rw [← sub_eq_zero]
-  have e0 := congrFun hvw 0
-  have e1 := congrFun hvw 1
-  have e2 := congrFun hvw 2
-  have e3 := congrFun hvw 3
-  simp [patMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Matrix.algebraMap_matrix_apply]
-    at e0 e1 e2 e3
+  have e0 : (μ - (↑a + ↑n₀)) * u 0 + (-↑n₀ + -↑b) * u 1 + -(↑n₀ * u 2) + -(↑n₀ * u 3) = 0 := by
+    simpa [patMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+      Matrix.algebraMap_matrix_apply] using congrFun hvw 0
+  have e1 : (-↑n₁ + -↑c) * u 0 + (μ - (↑e + ↑n₁)) * u 1 + -(↑n₁ * u 2) + -(↑n₁ * u 3) = 0 := by
+    simpa [patMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+      Matrix.algebraMap_matrix_apply] using congrFun hvw 1
+  have e2 : -(↑r * u 1) + (μ + ↑d) * u 2 = 0 := by
+    simpa [patMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+      Matrix.algebraMap_matrix_apply] using congrFun hvw 2
+  have e3 : (-↑n₃ + -↑f) * u 0 + (-↑n₃ + -↑g) * u 1 + -(↑n₃ * u 2) +
+      (μ - (-↑d + ↑n₃)) * u 3 = 0 := by
+    simpa [patMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+      Matrix.algebraMap_matrix_apply] using congrFun hvw 3
   have hc0' : (a : ℂ) + c + f = -d := by exact_mod_cast hc0
   have hc1' : (b : ℂ) + e + r + g = -d := by exact_mod_cast hc1
   have hn' : (n₀ : ℂ) + n₁ + n₃ = 0 := by exact_mod_cast hn
@@ -836,8 +954,8 @@ private theorem isCompact_region_inter :
     simp only [region, ofPred_and, ofPred_forall]
     exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
       (isClosed_le continuous_total continuous_const)
-  refine (isCompact_univ_pi fun _ => isCompact_Icc (a := (0 : ℝ)) (b := p.A / p.d)).of_isClosed_subset
-    hclosed ?_
+  refine (isCompact_univ_pi fun _ =>
+    isCompact_Icc (a := (0 : ℝ)) (b := p.A / p.d)).of_isClosed_subset hclosed ?_
   rintro y ⟨⟨hy, -⟩, hN⟩ i -
   have hN' : y 0 + y 1 + y 2 + y 3 = p.A / p.d := hN
   refine ⟨hy i, ?_⟩
@@ -857,11 +975,12 @@ private theorem exists_solution_of_total_eq (hA : 0 < p.A) (hd : 0 < p.d) (hq0 :
     linarith
   have hmem : ((0 : ℝ), x₀) ∈ U := by
     refine ⟨trivial, ?_⟩
-    show p.A / p.d / 2 < total x₀
+    change p.A / p.d / 2 < total x₀
     rw [hN]
     linarith
   have hcont : ContinuousOn (fun q : ℝ × (Fin 4 → ℝ) => field p q.2) U := fun q hq =>
-    ((contDiffAt_field p (hpos q hq)).continuousAt.comp continuous_snd.continuousAt).continuousWithinAt
+    ((contDiffAt_field p (hpos q hq)).continuousAt.comp
+      continuous_snd.continuousAt).continuousWithinAt
   have hlip : ∀ q ∈ U, ∃ C : NNReal, ∃ s ∈ 𝓝 q, ∀ t : ℝ, ∀ y z : Fin 4 → ℝ,
       (t, y) ∈ s ∩ U → (t, z) ∈ s ∩ U → dist (field p y) (field p z) ≤ C * dist y z := by
     intro q hq
@@ -890,7 +1009,7 @@ private theorem exists_solution_of_total_eq (hA : 0 < p.A) (hd : 0 < p.d) (hq0 :
     obtain ⟨⟨c, hcI, hc⟩, -⟩ := hexit (Icc 0 T ×ˢ (region p ∩ {y | total y = p.A / p.d}))
       (isCompact_Icc.prod isCompact_region_inter) (fun q hq => by
         refine ⟨trivial, ?_⟩
-        show p.A / p.d / 2 < total q.2
+        change p.A / p.d / 2 < total q.2
         rw [hq.2.2]
         linarith)
     have hsI : max c 0 ∈ I := by
@@ -1284,8 +1403,8 @@ private theorem endemic_main (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k) (hϕ
     fin_cases i
     · exact hE0.le
     · exact hI0.le
-    · show 0 ≤ p.r * I / p.d; positivity
-    · show 0 ≤ p.ϕ * ((p.r + p.d) / coef p) * vaccProb p.k (coef p * I - p.α) / p.d
+    · change 0 ≤ p.r * I / p.d; positivity
+    · change 0 ≤ p.ϕ * ((p.r + p.d) / coef p) * vaccProb p.k (coef p * I - p.α) / p.d
       positivity
   refine ⟨E, hΓ, hI0, hfield, ?_, ?_⟩
   · -- uniqueness
@@ -1321,15 +1440,15 @@ private theorem endemic_main (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k) (hϕ
     rw [field_three_eq, hNy, hpay, hyI] at h3
     ext i
     fin_cases i
-    · show y 0 = endemicEq p I 0
+    · change y 0 = endemicEq p I 0
       rw [endemicEq_zero]
       exact hy0
     · exact hyI
-    · show y 2 = endemicEq p I 2
+    · change y 2 = endemicEq p I 2
       rw [endemicEq_two, ← hyI]
       field_simp
       linarith
-    · show y 3 = endemicEq p I 3
+    · change y 3 = endemicEq p I 3
       rw [endemicEq_three, ← hy0]
       field_simp
       linarith
@@ -1364,6 +1483,58 @@ private theorem endemic_main (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k) (hϕ
 
 /-! ### The page -/
 
+/-- **Threshold theorems for the SIRV model with logit vaccination.** Let `p : Params` have
+recruitment `A > 0`, death rate `d > 0`, incidence exponent `q ∈ [0, 1]`, rationality `k ≥ 0`,
+decision fraction `ϕ ≥ 0`, transmission coefficient `β ≥ 0` and recovery rate `r ≥ 0` (the cost
+`α` is any real number). A state `x = (S, I, R, V)` (`x 0, x 1, x 2, x 3`) has total
+`N = S + I + R + V` (`total`) and evolves by `ẋ = field p x`:
+`Ṡ = A - β S I / N^q - d S - S φ`, `İ = β S I / N^q - (r + d) I`, `Ṙ = r I - d R` and
+`V̇ = S φ - d V`, with `φ = ϕ s(W)`, `W = β I / N^q - α` (`payoffAt p N x`) and the smoothed best
+response `s(W) = 1 / (1 + e^{-k W})` (`vaccProb k W`); `N ^ q` is Mathlib's real power and
+division by zero gives `0`. Let `Γ = {x ∈ ℝ⁴₊ : N ≤ A / d}` (`region p`). A solution on `[0, T]`
+(`IsSolutionOn`) has the two-sided derivative `field p (x t)` at every `t ∈ [0, T]`, and a forward
+solution (`IsSolution`) at every `t ≥ 0`; norms on `ℝ⁴` are sup norms. Then:
+
+1. For all real `W_p` and `W_n`, `s(W_p - W_n) = e^{k W_p} / (e^{k W_p} + e^{k W_n})`, and for
+   every real `W`, `s(W) = (1 + tanh (k W / 2)) / 2 ∈ (0, 1)`. As `k → ∞`, `s(W) → 1` for `W > 0`
+   and `s(W) → 0` for `W < 0`, while `s(0) = 1 / 2` for every `k`; and `k = 0` gives `s ≡ 1 / 2`.
+2. Along every solution on `[0, T]`, `N' = A - d N` and `N(t) = A / d + e^{-d t} (N(0) - A / d)`
+   for `t ∈ [0, T]`. Solutions on `[0, T]` starting in `ℝ⁴₊` stay in `ℝ⁴₊`, and those starting in
+   `Γ` stay in `Γ` (positive invariance). The distance to `Γ` of every forward solution starting
+   in `ℝ⁴₊` tends to `0` (global attraction).
+3. At every state with `I = 0`, `s(W) = (1 - tanh (k α / 2)) / 2`. The disease-free state
+   `E₀ = (S₀*, 0, 0, V₀*)` (`dfe p`), with `S₀* = 2 A / (2 d + ϕ (1 - tanh (k α / 2)))` and
+   `V₀* = ϕ A (1 - tanh (k α / 2)) / (d (2 d + ϕ (1 - tanh (k α / 2))))`, is an equilibrium in
+   `Γ`, and `S₀* + V₀* = A / d`.
+4. The next-generation method: the `1 × 1` matrix `F = (β S₀* / (A / d)^q)` (`ngmF p`) is the
+   derivative in `I` at `E₀` of the incidence `β S I / N^q`, the matrix `V = (r + d)` (`ngmV p`)
+   is that of the transfer rate `(r + d) I`, and the spectral radius of `F V⁻¹`
+   (`NextGenerationMatrix.R0`) equals
+   `R₀ = 2 β A / ((A / d)^q (r + d) (2 d + ϕ (1 - tanh (k α / 2))))` (`R0 p`).
+5. Theorem 1. If `R₀ < 1`, then `E₀` is the only equilibrium in `Γ`, and it is locally
+   exponentially (hence asymptotically) stable: there are `δ, C, μ > 0` such that every state
+   within `δ` of `E₀` is the initial state of a forward solution, and every forward solution `x`
+   with `‖x(0) - E₀‖ < δ` satisfies `‖x(t) - E₀‖ ≤ C e^{-μ t} ‖x(0) - E₀‖` for all `t ≥ 0`. If
+   `R₀ > 1`, then `E₀` is unstable: for some `ε > 0`, every neighbourhood of `E₀` contains the
+   initial state, in `Γ`, of a forward solution that reaches distance at least `ε` from `E₀`.
+6. Theorem 2. If `R₀ > 1`, there is an endemic equilibrium `E₁ ∈ Γ` (an equilibrium with
+   `I > 0`); it is the only equilibrium in `Γ` with `I > 0`, and it is locally exponentially
+   stable in the sense of item 5.
+
+Source: F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on
+the smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014)
+825734. The model is its system (1) with the region (2) and the vaccination rate of Section 2.1.
+Item 1 is Eqs. (4)–(6) and the remarks after them (`s ∈ (0, 1)`, the cases `k = 0` and
+`k → ∞`, and `s(0) = 1 / 2`). Item 2 is the remark after Eq. (2) (`N' = A - d N`, the formula
+for `N(t)`, and `Γ` positively invariant and globally attracting). Item 3 is Eq. (7) with the
+value of `s` at `W_p = 0`. Item 4 is Eq. (8) and the next-generation computation (A.1)–(A.3) of
+the Appendix, where `𝔽 = β S₀* / (A / d)^q` and `𝕍 = r + d`. Items 5 and 6 are its Theorems 1
+and 2; the source determines `E₁` by Eqs. (11)–(14), through the intersection of a decreasing and
+an increasing function. Standard; not stated in the cited source: the invariance of `ℝ⁴₊` (the
+source assumes the variables nonnegative), the conventions for `N ^ q` and for division by zero,
+`S₀* + V₀* = A / d`, the description of `F` and `V` as derivatives, and the precise meanings
+given here to global attraction, to local (exponential) stability with existence of solutions,
+and to instability. -/
 theorem sirv_logit_threshold_dynamics (p : Params) (hA : 0 < p.A) (hd : 0 < p.d)
     (hq₀ : 0 ≤ p.q) (hq₁ : p.q ≤ 1) (hk : 0 ≤ p.k) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
     (hr : 0 ≤ p.r) :
