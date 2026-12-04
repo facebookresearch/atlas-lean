@@ -1,6 +1,6 @@
 # The scalar inverse-root series squares to the geometric series
 
-For |z|⟨1, F(z)=sum_(n⟩=0)c_n z^n is holomorphic and satisfies (1-z)F(z)^2=1 and F(0)=1. Equivalently, the finite convolution coefficients d_n=sum_(j=0)^n c_j c_(n-j) equal1 for every n>=0.
+For |z|<1, F(z)=sum_(n≥0)c_n z^n is holomorphic and satisfies (1-z)F(z)^2=1 and F(0)=1. Equivalently, the finite convolution coefficients d_n=sum_(j=0)^n c_j c_(n-j) equal1 for every n>=0.
 
 ## Proof sketch
 
