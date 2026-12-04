@@ -178,8 +178,8 @@ falling-factorial propensity `κ_r ∏_s x_s (x_s - 1) ⋯ (x_s - src_s + 1)` of
 `SystemsBiology.propensity`; the source gives the homocidal reaction the rate constant `2 / Ω`
 for the propensity `c N_i (N_i - 1) / 2`, and both conventions give `N_i (N_i - 1) / Ω`. The
 general variance model is `rateConstants (r + d) d α β Ω`, and the minimal model, with no
-individual death and `b = r`, is `rateConstants r 0 α β Ω`. With `x / 0 = 0`, the competition
-constants are `0` when `Ω = 0`.
+individual death and `b = r`, is `rateConstants r 0 α β Ω`. Lean's `x / 0 = 0` applies when
+`Ω = 0`.
 
 Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Eqs. (6)–(14) and
 Appendix A, Eq. (A5). -/
@@ -452,9 +452,9 @@ private theorem exists_pos_of_ne_zero {x : Fin 3 → ℕ} (hx : x ≠ 0) : ∃ j
   push Not at h
   exact hx (funext fun s => by have := h s; rw [Pi.zero_apply]; omega)
 
-/-- **Stationary distributions of a stochastic May–Leonard network.** For rate constants `κ`, the
-functions `π : ℕ³ → ℝ` that are nonnegative, sum to `1` (`HasSum π 1`) and solve the stationary
-chemical master equation of `network` with mass-action propensities
+/-- **Set of stationary distributions of a stochastic May–Leonard network.** For rate constants
+`κ`, the functions `π : ℕ³ → ℝ` that are nonnegative, sum to `1` (`HasSum π 1`) and solve the
+stationary chemical master equation of `network` with mass-action propensities
 (`StochasticCRNErgodicity.IsStationaryMasterSolution`): at every state the probability flux out
 equals the flux in.
 
@@ -586,10 +586,10 @@ private theorem sum_rotate {M : Type*} [AddCommMonoid M] (f : Fin 3 → M) (i : 
     ∑ j, f j = f i + f (i + 1) + f (i + 2) := by
   fin_cases i <;> simp [Fin.sum_univ_three] <;> abel
 
-/-- **Survivor law of species `i` in the minimal May–Leonard model.** The function
-`N ↦ (r Ω)^{N_i} / (N_i! (e^{r Ω} - 1)) δ(N_{i+1}) δ(N_{i+2})` for `N_i ≥ 1`, and `0` for
-`N_i = 0`: it charges only the states where species `i` alone is present. With `x / 0 = 0` it is
-`0` everywhere when `r Ω = 0`.
+/-- **Survivor law of species `i` in the minimal May–Leonard model.** The function on `ℕ³` that
+is `(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1))` when `N_i ≥ 1` and `N_{i+1} = N_{i+2} = 0`, and `0` at
+every other state: `(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1)) δ(N_{i+1}) δ(N_{i+2})` for `N_i ≥ 1`. Its
+denominator vanishes only when `r Ω = 0`, where Lean's `x / 0 = 0` applies.
 
 Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Proposition 2,
 Eq. (15). -/
@@ -1252,7 +1252,7 @@ theorem survivorLaw_single_eq_cond {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) (n
 /-- **Mean-field vector field of the May–Leonard models.** For a growth rate `r`, competition
 coefficients `α`, `β` and a system size `Ω`, the map
 `N ↦ (N_i (r - N_i / Ω - (α / Ω) N_{i+1} - (β / Ω) N_{i+2}))_i` on `ℝ³`, the right-hand side of
-the mean-field equations. With `x / 0 = 0`, only `r N_i` remains when `Ω = 0`.
+the mean-field equations. Lean's `x / 0 = 0` applies when `Ω = 0`.
 
 Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Eqs. (3)–(4). -/
 noncomputable def meanField (r α β Ω : ℝ) (N : Fin 3 → ℝ) : Fin 3 → ℝ := fun i =>
@@ -1413,7 +1413,7 @@ open MeasureTheory ProbabilityTheory in
 Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Eqs. (3)–(15) and
 Propositions 1–2, with proofs in Appendices B–C. The almost sure extinction is the reading of
 Proposition 1 given after it, proved here by a Foster–Lyapunov argument; the hypothesis
-`α + β > 0` is added here, as Proposition 2 fails for `α = β = 0`. -/
+`α + β > 0` is added here. -/
 theorem extinction_and_persistence {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hΩ : 0 < Ω) :
     (∀ d N, network.massActionField (rateConstants (r + d) d α β Ω) N = meanField r α β Ω N) ∧
