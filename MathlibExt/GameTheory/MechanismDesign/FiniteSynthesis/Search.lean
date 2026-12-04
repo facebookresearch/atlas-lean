@@ -23,7 +23,7 @@ evaluate contracts by `payoff` before the lottery is drawn, `Respects` restricts
 expected value under a normalized prior.
 
 Conitzer and Sandholm (Definitions 1–5) do not impose individual rationality. Here a
-participation constraint is a **course-added assumption**, passed as an optional outside option:
+participation constraint is an additional assumption, passed as an optional outside option:
 `ParticipatesAt v none f` imposes nothing, and `ParticipatesAt v (some out) f` asks every agent to
 weakly prefer its contract at every type profile, before the draw, to the outside option `out`
 (`participatesAt_some_zero_iff` recovers `Participates` for the zero outside option).
@@ -62,7 +62,7 @@ variable {I O : Type*} {T : I → Type*}
 
 /-! ### Participation against an optional outside option -/
 
-/-- Course-added participation: `none` imposes no constraint (as in Conitzer and Sandholm,
+/-- Optional participation: `none` imposes no constraint (as in Conitzer and Sandholm,
 Definitions 1–5); `some out` asks every agent at every type profile, before the lottery is drawn,
 to get at least its outside-option utility `out i θᵢ`. -/
 def ParticipatesAt [Fintype O] (v : ∀ i, T i → O → ℝ) :
@@ -85,7 +85,7 @@ theorem participatesAt_some_zero_iff [Fintype O] (v : ∀ i, T i → O → ℝ) 
   Iff.rfl
 
 /-- Feasibility of a rule: outcomes respect `allow`, the rule is dominant-strategy incentive
-compatible for `payoff v`, and the optional (course-added) participation constraint holds. -/
+compatible for `payoff v`, and the optional participation constraint holds. -/
 def Feasible [Fintype O] [DecidableEq I] (allow : Reports T → O → Prop) (v : ∀ i, T i → O → ℝ)
     (out : Option (∀ i, T i → ℝ)) (f : Rule T O) : Prop :=
   Respects allow f ∧ IsDominantStrategyIncentiveCompatible (payoff v) f ∧ ParticipatesAt v out f
@@ -268,7 +268,7 @@ structure RationalTable (T : I → Type*) (O : Type*) where
   allow : Reports T → O → Bool
   /-- Private value of agent `i` with type `θᵢ` for an outcome. -/
   value : ∀ i, T i → O → ℚ
-  /-- Optional course-added outside option. -/
+  /-- Outside-option utility, when participation is required. -/
   outside : Option (∀ i, T i → ℚ)
   /-- Designer's outcome score at a type profile. -/
   score : Reports T → O → ℚ

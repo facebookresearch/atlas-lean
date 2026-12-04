@@ -16,7 +16,7 @@ import Mathlib.Tactic.NormNum
 
 A one-agent table with two types and two outcomes: outcome `1` is worth `2` to type `0` and `1` to
 type `1`; outcome `0` is worth `0`. Without a participation constraint (as in Conitzer and
-Sandholm) a truthful map exists; a course-added outside option of `3` rules every map out.
+Sandholm) a truthful map exists; requiring an outside option of `3` rules every map out.
 -/
 
 open Convexity MathlibExt.GameTheory.MechanismDesign
