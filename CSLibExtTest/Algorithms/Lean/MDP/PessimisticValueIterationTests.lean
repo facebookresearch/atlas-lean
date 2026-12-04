@@ -26,7 +26,9 @@ import Mathlib.Tactic.FinCases
   plays `false` and estimates the value `1 / 2`, and no run plays `true`.
 * A dataset of one trajectory of one step from the state `false`, whose next state is drawn from
   the uniform law on `Bool`, is compliant with the process whose kernel is that uniform law; the
-  same data with the next state always `true` are not.
+  same data with the next state always `true` are not. From `false`, the trajectory to `true` has
+  the weight `1 / 2` under that process, and `isCompliant_behaviorLaw` makes two independent
+  trajectories of the only behavior policy a compliant dataset.
 * Penalties `0` for exact backups form a `1 / 2`-uncertainty quantifier but no
   `1`-uncertainty quantifier, and negative penalties form none.
 -/
@@ -190,17 +192,14 @@ noncomputable def rewards : Fin 1 → Fin 1 → Bool → ℝ := fun _ _ _ => 1 /
 
 -- The observations that the compliance condition conditions on are constant here.
 theorem comap_observations :
-    MeasurableSpace.comap (fun ω : Bool =>
-      ((fun j : {j : Fin 1 // j ≤ 0} => (states j (0 : Fin 1).castSucc ω, actions j 0 ω)),
-        fun j : {j : Fin 1 // j < 0} => (rewards j 0 ω, states j (0 : Fin 1).succ ω)))
-      inferInstance = ⊥ := by
-  have hconst : (fun ω : Bool =>
-      ((fun j : {j : Fin 1 // j ≤ 0} => (states j (0 : Fin 1).castSucc ω, actions j 0 ω)),
-        fun j : {j : Fin 1 // j < 0} => (rewards j 0 ω, states j (0 : Fin 1).succ ω))) =
+    MeasurableSpace.comap
+      (CountableEpisodicMDP.stepObservations states actions rewards (H := 1) 0 0) inferInstance =
+      ⊥ := by
+  have hconst : CountableEpisodicMDP.stepObservations states actions rewards (H := 1) 0 0 =
       fun _ => ((fun _ => (false, ())), fun j => absurd j.2 (Fin.not_lt_zero _)) := by
     funext ω
     refine Prod.ext (funext fun j => ?_) (funext fun j => absurd j.2 (Fin.not_lt_zero _))
-    simp [states, actions]
+    simp [CountableEpisodicMDP.stepObservations, states, actions]
   rw [hconst, MeasurableSpace.comap_const]
 
 /-- With next states drawn from the uniform law, the dataset is compliant. -/
@@ -241,6 +240,23 @@ theorem not_isCompliant_dirac :
     at h
   simp only [Measure.real, Measure.dirac_apply_of_mem (Set.mem_singleton true)] at h
   norm_num at h
+
+/-- The point mass at `()`: the only stochastic policy on one action. -/
+noncomputable def unitPolicy : Fin 1 → StochasticPolicy Bool Unit :=
+  fun _ => StochasticPolicy.ofDet fun _ => ()
+
+/-- The trajectory from `false` to `true` has weight `1 / 2` from the state `false`. -/
+theorem behaviorWeight_false_true :
+    uniformStep.behaviorWeight (PMF.pure false) unitPolicy (![false, true], ![()]) = 1 / 2 := by
+  classical
+  simp [CountableEpisodicMDP.behaviorWeight, unitPolicy, uniformStep,
+    StochasticPolicy.ofDet_prob, PMF.uniformFintype_apply]
+
+/-- Two independent trajectories of the behavior policy from `false` form a compliant dataset. -/
+example : uniformStep.IsCompliant (uniformStep.behaviorLaw (PMF.pure false) unitPolicy 2).toMeasure
+    (fun τ h ω => (ω τ).1 h) (fun τ h ω => (ω τ).2 h)
+    (fun τ h ω => uniformStep.reward h ((ω τ).1 h.castSucc) ((ω τ).2 h)) :=
+  uniformStep.isCompliant_behaviorLaw (PMF.pure false) unitPolicy 2
 
 /-! ### Uncertainty quantifiers -/
 

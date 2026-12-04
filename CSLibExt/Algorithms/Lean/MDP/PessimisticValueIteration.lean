@@ -19,30 +19,32 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 # Pessimistic value iteration
 
 This file formalizes the offline episodic setting and the meta-algorithm PEVI (pessimistic value
-iteration) of Jin, Yang and Wang. The episodic Markov decision process is a
-`CountableEpisodicMDP S A H` with a finite type of states `S` (`[Fintype S]`) and a finite type of
-actions `A`: at each stage `h : Fin H` a reward `M.reward h x a ∈ [0, 1]` and transition
-probabilities `M.trans h x a : PMF S`. The Markov decision process of stage `h` is
-`MDP.ofPMF (M.reward h) (M.trans h)`, and its undiscounted Q-value `qValue … 1 f x a` is the
-Bellman backup `(𝔹_h f)(x, a) = r_h(x, a) + ∑_{x'} P_h(x' | x, a) f(x')`. Policies are families
+iteration) of Jin, Yang and Wang, for finitely many states and actions. The episodic Markov
+decision process is a `CountableEpisodicMDP S A H` with a finite type of states `S`
+(`[Fintype S]`) and its finite type of actions `A`: at each stage `h : Fin H` a reward
+`M.reward h x a ∈ [0, 1]` and transition probabilities `M.trans h x a : PMF S`. The Markov
+decision process of stage `h` is `MDP.ofPMF (M.reward h) (M.trans h)`, and its undiscounted
+Q-value `qValue … 1 f x a` is the Bellman backup
+`(𝔹_h f)(x, a) = r_h(x, a) + ∑_{x'} P_h(x' | x, a) f(x')`. Policies are families
 `π : Fin H → StochasticPolicy S A` of stochastic policies, and the inner product
-`⟨Q(x, ·), π(· | x)⟩_A` is `StochasticPolicy.expect π Q x = ∑ a, π(a | x) Q(x, a)`.
-Stages are numbered from `0`: stage `h : Fin H` is the stage `h + 1` of the numbering `1, …, H`,
-values are indexed by `Fin (H + 1)`, and `Fin.last H` is the stage `H + 1` that follows the last.
+`⟨Q(x, ·), π(· | x)⟩_A` is `StochasticPolicy.expect π Q x = ∑ a, π(a | x) Q(x, a)`. Stages are
+numbered from `0`: stage `h : Fin H` is the stage `h + 1` of the numbering `1, …, H`, values are
+indexed by `Fin (H + 1)`, and `Fin.last H` is the stage `H + 1` that follows the last.
 
 ## Main definitions
 
 * `CountableEpisodicMDP.stochValue M π h x`: the value `V^π_h(x)` of a policy `π`, defined by the
   backward recursion `V^π_{H+1} = 0`, `V^π_h(x) = ∑ a, π_h(a | x) (𝔹_h V^π_{h+1})(x, a)`.
-* `CountableEpisodicMDP.subOpt M π x`: the suboptimality `SubOpt(π; x) = sup_{π'} V^{π'}_1(x) -
-  V^π_1(x)`.
-* `CountableEpisodicMDP.IsCompliant M P x a r`: random variables `x`, `a`, `r` on a measure space
-  `(Ω, P)`, the states, actions and rewards of `K` trajectories, form a dataset compliant with `M`
-  (Definition 2.1 of Jin, Yang and Wang): for every step `h` and trajectory `τ`, conditional on
-  the pairs `(x^j_h, a^j_h)`, `j ≤ τ`, and `(r^j_h, x^j_{h+1})`, `j < τ`, the pair
-  `(r^τ_h, x^τ_{h+1})` has the law of `(r_h(s_h, a_h), s_{h+1})` in `M` given
-  `(s_h, a_h) = (x^τ_h, a^τ_h)`. Nothing is required of the actions.
-* `CountableEpisodicMDP.IsUncertaintyQuantifier M P ξ V backup Γ`: for `ξ ∈ (0, 1)`, the
+* `CountableEpisodicMDP.subOpt M π x`: the suboptimality
+  `SubOpt(π; x) = sup_{π'} V^{π'}_1(x) - V^π_1(x)`.
+* `CountableEpisodicMDP.IsCompliant M P x a r`, for countably many states and every set of states
+  and of actions measurable: maps `x`, `a`, `r` on a measure space `(Ω, P)`, the states, actions
+  and rewards of `K` trajectories, form a dataset compliant with `M` (Definition 2.1 of Jin, Yang
+  and Wang): for every step `h` and trajectory `τ`, conditional on the pairs `(x^j_h, a^j_h)`,
+  `j ≤ τ`, and `(r^j_h, x^j_{h+1})`, `j < τ`, the pair `(r^τ_h, x^τ_{h+1})` has the law of
+  `(r_h(s_h, a_h), s_{h+1})` in `M` given `(s_h, a_h) = (x^τ_h, a^τ_h)`. Nothing is required of
+  the actions.
+* `CountableEpisodicMDP.IsUncertaintyQuantifier M P ξ V backup Γ`: `ξ ∈ (0, 1)`, and the
   penalties `Γ_h` bound the errors `|(𝔹̂_h V̂_{h+1})(x, a) - (𝔹_h V̂_{h+1})(x, a)|` of the
   estimated backups at every state, action and stage on an event of `P`-measure at least `1 - ξ`
   (Definition 4.1).
@@ -59,6 +61,9 @@ values are indexed by `Fin (H + 1)`, and `Fin.last H` is the stage `H + 1` that 
   optimal: `V^π_h(x) ≤ V^{π⋆}_h(x)` for all `π`, `h` and `x`. So `V^{π⋆}_h(x)` is the optimal
   value `V⋆_h(x) = sup_π V^π_h(x)`, `V⋆_{H+1} = 0`, and
   `SubOpt(π; x) = V^{π⋆}_1(x) - V^π_1(x)`.
+* `CountableEpisodicMDP.isCompliant_behaviorLaw`: with every set of states and of actions
+  measurable, `K` independent trajectories of a fixed behavior policy `μ` from an initial law `ρ`
+  (`behaviorLaw`), with the rewards of `M`, form a dataset compliant with `M`.
 * `exists_isPessimisticValueIteration`: when there are finitely many actions and at least one,
   every choice of estimated backups and penalties has a run of the algorithm whose policies are
   point masses on actions maximizing `Q̂_h(x, ·)`; so the maximization has a solution at every
@@ -71,6 +76,10 @@ values are indexed by `Fin (H + 1)`, and `Fin.last H` is the stage `H + 1` that 
 * `CountableEpisodicMDP.measurableSet_uncertaintyEvent`: the event `E` of the uncertainty
   quantifier, `CountableEpisodicMDP.uncertaintyEvent`, is measurable when the estimates, the
   estimated backups and the penalties are measurable functions on `Ω`.
+* `CountableEpisodicMDP.behaviorWeight_nonneg` and `CountableEpisodicMDP.sum_behaviorWeight`: the
+  weights `ρ(x_1) ∏_h μ_h(a_h | x_h) P_h(x_{h+1} | x_h, a_h)` of the trajectories
+  (`behaviorWeight`) are nonnegative and sum to `1`, so that `behaviorLaw`, their product over
+  `K` independent trajectories, is a probability mass function.
 
 ## Implementation notes
 
@@ -79,18 +88,23 @@ derive from their definition as expected sums of rewards along the trajectory a 
 With finitely many states and actions every function of the state is measurable, and
 `measurableSet_uncertaintyEvent` shows that the event `E` is measurable as soon as the estimates
 are measurable functions of the data, which the measurability remarks of the source's analysis
-require. The dataset is given by random variables on a measure space, the setting of conditional
+require. The dataset is given by maps on a measure space, the setting of conditional
 expectations (`MeasureTheory.condExp`); the state `x^τ_{H+1}` after the last action is part of
-the data, since the compliance condition at step `H` refers to it.
+the data, since the compliance condition at step `H` refers to it. The proof of
+`isCompliant_behaviorLaw` checks the defining property of the conditional expectation
+(`ae_eq_condExp_of_forall_setIntegral_eq`) on the finite space of outcomes: the observations
+depend on the trajectory `τ` only through its state and action at the step, the other
+trajectories are independent of it, and summing the weight of a trajectory over its states and
+actions after that step leaves the transition probabilities of the step.
 
 ## References
 
 * Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, Proceedings of
   the 38th International Conference on Machine Learning, PMLR 139:5084–5096 (2021);
   arXiv:2012.15085v3. Section 2.1 (the episodic MDP, the values (2.1), the Bellman operator (2.4),
-  the optimal policy and values (2.5) and the suboptimality (2.6)), Section 2.2 (Definition 2.1
-  and Assumption 2.2) and Section 4.1 (Definition 4.1 and Algorithm 1), with the same numbers in
-  both versions.
+  the optimal policy and values (2.5) and the suboptimality (2.6)), Section 2.2 (Definition 2.1,
+  Assumption 2.2 and the remark that a fixed behavior policy is a special case) and Section 4.1
+  (Definition 4.1 and Algorithm 1), with the same numbers in both versions.
 -/
 
 @[expose] public section
@@ -246,9 +260,9 @@ $\mathrm{SubOpt}(\pi; x) = V^{\pi^*}_1(x) - V^\pi_1(x)$. The stages are numbered
 
 Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
 PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.1, which writes $\pi^*$ and $V^*_h$ for the
-optimal policy and value functions, with $V^*_{H+1} = 0$ (above equation (2.5)), and
-$\mathrm{SubOpt}(\pi; x) = V^{\pi^*}_1(x) - V^\pi_1(x)$ (equation (2.6)); it does not prove that
-an optimal policy exists. -/
+optimal policy and value functions and states $V^*_{H+1} = 0$ with the Bellman optimality equation
+(2.5), and $\mathrm{SubOpt}(\pi; x) = V^{\pi^*}_1(x) - V^\pi_1(x)$ (equation (2.6)); it does not
+prove that an optimal policy exists. -/
 theorem exists_stochValue_eq_iSup :
     ∃ πstar : Fin H → StochasticPolicy S A,
       (∀ π h x, M.stochValue π h x ≤ M.stochValue πstar h x) ∧
@@ -273,6 +287,13 @@ end Value
 
 section Compliance
 
+-- The observations of step `h` that the compliance condition for the trajectory `τ` conditions
+-- on: the pairs `(x^j_h, a^j_h)` for `j ≤ τ` and `(r^j_h, x^j_{h+1})` for `j < τ`.
+def stepObservations {Ω : Type*} {K : ℕ} (x : Fin K → Fin (H + 1) → Ω → S)
+    (a : Fin K → Fin H → Ω → A) (r : Fin K → Fin H → Ω → ℝ) (h : Fin H) (τ : Fin K) (ω : Ω) :
+    ({j : Fin K // j ≤ τ} → S × A) × ({j : Fin K // j < τ} → ℝ × S) :=
+  (fun j => (x j h.castSucc ω, a j h ω), fun j => (r j h ω, x j h.succ ω))
+
 variable [Countable S] [Finite A] [MeasurableSpace S] [MeasurableSingletonClass S]
   [MeasurableSpace A] [MeasurableSingletonClass A] {Ω : Type*} [MeasurableSpace Ω] {K : ℕ}
 
@@ -283,9 +304,8 @@ $h = 1, \ldots, H$, every set of states and every set of actions being measurabl
 $K$ trajectories is given by maps on a measure space $(\Omega, P)$: states
 $x^\tau_h : \Omega \to S$ for $h = 1, \ldots, H + 1$, and actions $a^\tau_h : \Omega \to A$ and
 real rewards $r^\tau_h : \Omega \to \mathbb{R}$ for $h = 1, \ldots, H$, for each trajectory
-$\tau = 1, \ldots, K$. It is compliant with
-$M$ if, for every step $h \le H$, every trajectory $\tau \le K$ and every measurable set
-$B \subseteq \mathbb{R} \times S$,
+$\tau = 1, \ldots, K$. It is compliant with $M$ if, for every step $h \le H$, every trajectory
+$\tau \le K$ and every measurable set $B \subseteq \mathbb{R} \times S$,
 
 $$P\big[(r^\tau_h, x^\tau_{h+1}) \in B \bigm| \mathcal{F}^\tau_h\big] = \big(\delta_{r_h(x^\tau_h,
 a^\tau_h)} \otimes P_h(\cdot \mid x^\tau_h, a^\tau_h)\big)(B) \quad P\text{-almost everywhere},$$
@@ -312,13 +332,288 @@ def IsCompliant (M : CountableEpisodicMDP S A H) (P : Measure Ω)
     (r : Fin K → Fin H → Ω → ℝ) : Prop :=
   ∀ (h : Fin H) (τ : Fin K) (B : Set (ℝ × S)), MeasurableSet B →
     P[{ω | (r τ h ω, x τ h.succ ω) ∈ B}.indicator (1 : Ω → ℝ) |
-        MeasurableSpace.comap (fun ω =>
-          ((fun j : {j : Fin K // j ≤ τ} => (x j h.castSucc ω, a j h ω)),
-            fun j : {j : Fin K // j < τ} => (r j h ω, x j h.succ ω))) inferInstance] =ᵐ[P]
+        MeasurableSpace.comap (stepObservations x a r h τ) inferInstance] =ᵐ[P]
       fun ω => ((Measure.dirac (M.reward h (x τ h.castSucc ω) (a τ h ω))).prod
         (M.trans h (x τ h.castSucc ω) (a τ h ω)).toMeasure B).toReal
 
 end Compliance
+
+/-! ### Data collected by a fixed behavior policy -/
+
+section Chain
+
+-- The weight `∏_{i < n} k_i(x_i, a_i, x_{i+1})` of the states `x_0, …, x_n` and the actions
+-- `a_0, …, a_{n-1}` of a sequence `t = (x, a)`.
+private noncomputable def chainWeight {n : ℕ} (k : Fin n → S → A → S → ℝ)
+    (t : (Fin (n + 1) → S) × (Fin n → A)) : ℝ :=
+  ∏ i, k i (t.1 i.castSucc) (t.2 i) (t.1 i.succ)
+
+-- Extending a sequence by an action and a state.
+private def chainSnoc {n : ℕ} :
+    ((Fin (n + 1) → S) × (Fin n → A)) × (A × S) ≃ (Fin (n + 2) → S) × (Fin (n + 1) → A) where
+  toFun p := (Fin.snoc (α := fun _ => S) p.1.1 p.2.2, Fin.snoc (α := fun _ => A) p.1.2 p.2.1)
+  invFun t := ((Fin.init t.1, Fin.init t.2), (t.2 (Fin.last n), t.1 (Fin.last (n + 1))))
+  left_inv p := by simp
+  right_inv t := by simp [Fin.snoc_init_self]
+
+private theorem chainWeight_chainSnoc {n : ℕ} (k : Fin (n + 1) → S → A → S → ℝ)
+    (t : (Fin (n + 1) → S) × (Fin n → A)) (b : A) (y : S) :
+    chainWeight k (chainSnoc (t, (b, y))) =
+      chainWeight (fun i => k i.castSucc) t * k (Fin.last n) (t.1 (Fin.last n)) b y := by
+  simp only [chainWeight, chainSnoc, Equiv.coe_fn_mk, Fin.prod_univ_castSucc, Fin.snoc_castSucc,
+    Fin.succ_castSucc, Fin.snoc_last, Fin.succ_last]
+
+private theorem chainSnoc_zero {n : ℕ} (t : (Fin (n + 1) → S) × (Fin n → A)) (p : A × S) :
+    (chainSnoc (t, p)).1 0 = t.1 0 := by
+  simp only [chainSnoc, Equiv.coe_fn_mk]
+  exact Fin.snoc_castSucc (α := fun _ => S) (p := t.1) (x := p.2) (i := 0)
+
+variable [Fintype S] [Fintype A]
+
+private theorem sum_chainSnoc {n : ℕ} (F : (Fin (n + 2) → S) × (Fin (n + 1) → A) → ℝ) :
+    ∑ t, F t = ∑ t : (Fin (n + 1) → S) × (Fin n → A), ∑ p : A × S, F (chainSnoc (t, p)) := by
+  rw [← chainSnoc.sum_comp, Fintype.sum_prod_type]
+
+-- Summing a chain against a function of its first state integrates the rest out.
+private theorem sum_chainWeight {n : ℕ} (k : Fin n → S → A → S → ℝ)
+    (hk : ∀ i x, ∑ a, ∑ y, k i x a y = 1) (f : S → ℝ) :
+    ∑ t : (Fin (n + 1) → S) × (Fin n → A), f (t.1 0) * chainWeight k t = ∑ x, f x := by
+  induction n with
+  | zero =>
+    rw [← (Equiv.prodUnique (Fin 1 → S) (Fin 0 → A)).symm.sum_comp,
+      ← (Equiv.funUnique (Fin 1) S).symm.sum_comp]
+    simp [chainWeight]
+  | succ n ih =>
+    rw [sum_chainSnoc, ← ih (fun i => k i.castSucc) (fun i x => hk _ x)]
+    refine Finset.sum_congr rfl fun t _ => ?_
+    rw [Fintype.sum_prod_type]
+    simp only [chainSnoc_zero, chainWeight_chainSnoc]
+    calc
+      _ = f (t.1 0) * chainWeight (fun i => k i.castSucc) t *
+          ∑ b, ∑ y, k (Fin.last n) (t.1 (Fin.last n)) b y := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun y _ => by ring
+      _ = _ := by rw [hk, mul_one]
+
+-- If the state after the step `h` averages `G` to `0` against `k_h`, then so does the chain.
+private theorem sum_chainWeight_step {n : ℕ} (k : Fin n → S → A → S → ℝ)
+    (hk : ∀ i x, ∑ a, ∑ y, k i x a y = 1) (f : S → ℝ) (h : Fin n) (G : S → A → S → ℝ)
+    (hG : ∀ x a, ∑ y, k h x a y * G x a y = 0) :
+    ∑ t : (Fin (n + 1) → S) × (Fin n → A),
+      f (t.1 0) * chainWeight k t * G (t.1 h.castSucc) (t.2 h) (t.1 h.succ) = 0 := by
+  induction n with
+  | zero => exact h.elim0
+  | succ n ih =>
+    rw [sum_chainSnoc]
+    induction h using Fin.lastCases with
+    | last =>
+      refine Finset.sum_eq_zero fun t _ => ?_
+      rw [Fintype.sum_prod_type]
+      simp only [chainSnoc_zero, chainWeight_chainSnoc]
+      simp only [chainSnoc, Equiv.coe_fn_mk, Fin.snoc_castSucc, Fin.snoc_last, Fin.succ_last]
+      refine Finset.sum_eq_zero fun b _ => ?_
+      calc
+        _ = f (t.1 0) * chainWeight (fun i => k i.castSucc) t *
+            ∑ y, k (Fin.last n) (t.1 (Fin.last n)) b y * G (t.1 (Fin.last n)) b y := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun y _ => by ring
+        _ = 0 := by rw [hG, mul_zero]
+    | cast h =>
+      rw [← mul_zero (1 : ℝ), ← ih (fun i => k i.castSucc) (fun i x => hk _ x) h hG,
+        Finset.mul_sum]
+      refine Finset.sum_congr rfl fun t _ => ?_
+      rw [Fintype.sum_prod_type]
+      simp only [chainSnoc_zero, chainWeight_chainSnoc]
+      simp only [chainSnoc, Equiv.coe_fn_mk, Fin.snoc_castSucc, Fin.succ_castSucc]
+      calc
+        _ = f (t.1 0) * chainWeight (fun i => k i.castSucc) t *
+            G (t.1 h.castSucc) (t.2 h) (t.1 h.succ) *
+              ∑ b, ∑ y, k (Fin.last n) (t.1 (Fin.last n)) b y := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun b _ => ?_
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun y _ => by ring
+        _ = _ := by rw [hk, mul_one, one_mul]
+
+end Chain
+
+section Behavior
+
+variable [Fintype S] [Fintype A] (M : CountableEpisodicMDP S A H)
+
+-- The weight `ρ(x_0) ∏_{h < H} μ_h(a_h | x_h) P_h(x_{h+1} | x_h, a_h)` of one trajectory
+-- `t = (x, a)` from the initial law `ρ` under the behavior policy `μ`.
+noncomputable def behaviorWeight (ρ : PMF S) (μ : Fin H → StochasticPolicy S A)
+    (t : (Fin (H + 1) → S) × (Fin H → A)) : ℝ :=
+  (ρ (t.1 0)).toReal * ∏ h, (μ h).prob (t.1 h.castSucc) (t.2 h) *
+    (M.trans h (t.1 h.castSucc) (t.2 h) (t.1 h.succ)).toReal
+
+private theorem behaviorWeight_eq (ρ : PMF S) (μ : Fin H → StochasticPolicy S A)
+    (t : (Fin (H + 1) → S) × (Fin H → A)) :
+    M.behaviorWeight ρ μ t = (ρ (t.1 0)).toReal *
+      chainWeight (fun h x a y => (μ h).prob x a * (M.trans h x a y).toReal) t :=
+  rfl
+
+private theorem behaviorKernel_sum (μ : Fin H → StochasticPolicy S A) (h : Fin H) (x : S) :
+    ∑ a, ∑ y, (μ h).prob x a * (M.trans h x a y).toReal = 1 := by
+  simp_rw [← Finset.mul_sum]
+  conv_lhs => enter [2, a, 2]; rw [show (∑ y, (M.trans h x a y).toReal) = 1 from
+    (isRowStochastic_ofPMF (M.trans h x)).2 a]
+  simpa using (μ h).sum_prob x
+
+-- Trajectory weights are nonnegative.
+theorem behaviorWeight_nonneg (ρ : PMF S) (μ : Fin H → StochasticPolicy S A)
+    (t : (Fin (H + 1) → S) × (Fin H → A)) : 0 ≤ M.behaviorWeight ρ μ t :=
+  mul_nonneg ENNReal.toReal_nonneg (Finset.prod_nonneg fun h _ =>
+    mul_nonneg ((μ h).prob_nonneg _ _) ENNReal.toReal_nonneg)
+
+-- The weights of all trajectories sum to `1`.
+theorem sum_behaviorWeight (ρ : PMF S) (μ : Fin H → StochasticPolicy S A) :
+    ∑ t, M.behaviorWeight ρ μ t = 1 := by
+  simp_rw [behaviorWeight_eq]
+  rw [sum_chainWeight _ (M.behaviorKernel_sum μ) fun x => (ρ x).toReal]
+  exact (isRowStochastic_ofPMF fun _ : Unit => ρ).2 ()
+
+-- The law of `K` independent trajectories from the initial law `ρ` under the behavior policy `μ`.
+noncomputable def behaviorLaw (ρ : PMF S) (μ : Fin H → StochasticPolicy S A) (K : ℕ) :
+    PMF (Fin K → (Fin (H + 1) → S) × (Fin H → A)) :=
+  PMF.ofFintype (fun ω => ENNReal.ofReal (∏ τ, M.behaviorWeight ρ μ (ω τ))) <| by
+    rw [← ENNReal.ofReal_sum_of_nonneg fun ω _ =>
+      Finset.prod_nonneg fun τ _ => M.behaviorWeight_nonneg ρ μ (ω τ), ← Fintype.prod_sum]
+    simp [M.sum_behaviorWeight ρ μ]
+
+variable [MeasurableSpace S] [MeasurableSingletonClass S] [MeasurableSpace A]
+  [MeasurableSingletonClass A]
+
+-- Entries other than the `τ`-th of an insertion at `τ` do not depend on the inserted value.
+private theorem insertNth_apply_of_ne {α : Type*} {k : ℕ} {τ j : Fin (k + 1)} (hj : j ≠ τ)
+    (t t' : α) (ω : Fin k → α) :
+    Fin.insertNth (α := fun _ => α) τ t ω j = Fin.insertNth (α := fun _ => α) τ t' ω j := by
+  obtain ⟨z, rfl⟩ := Fin.exists_succAbove_eq hj
+  simp [Fin.insertNth_apply_succAbove]
+
+/-- **Data collected by a fixed behavior policy are compliant with an episodic MDP.** Let $M$ be an
+episodic Markov decision process with a finite set of states $S$, a finite set of actions $A$ and
+horizon $H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities
+$P_h(x' \mid x, a)$, every set of states and every set of actions being measurable. Let $\rho$ be
+a probability distribution on $S$, let $\mu = (\mu_h)_{h=1}^{H}$ be a stochastic Markov policy,
+the behavior policy, and let $K \in \mathbb{N}$. Collect $K$ independent trajectories, each from
+a first state $x_1 \sim \rho$ by taking $a_h \sim \mu_h(\cdot \mid x_h)$ and observing
+$x_{h+1} \sim P_h(\cdot \mid x_h, a_h)$ at the steps $h = 1, \ldots, H$: their law gives the
+states $x^\tau_h$ and actions $a^\tau_h$ of the trajectories $\tau = 1, \ldots, K$ the probability
+
+$$\prod_{\tau=1}^{K} \rho(x^\tau_1) \prod_{h=1}^{H} \mu_h(a^\tau_h \mid x^\tau_h)\,
+P_h(x^\tau_{h+1} \mid x^\tau_h, a^\tau_h).$$
+
+Then the dataset of these trajectories, with the rewards $r^\tau_h = r_h(x^\tau_h, a^\tau_h)$, is
+compliant with $M$ (`IsCompliant`). Trajectories and steps are numbered from $0$: `(ω τ).1 h` is
+the state $x^{\tau+1}_{h+1}$ of the outcome `ω` and `(ω τ).2 h` its action $a^{\tau+1}_{h+1}$.
+
+Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
+PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.2, which notes after Assumption 2.2, without a
+proof, that the assumption holds if the experimenter follows a fixed behavior policy. -/
+theorem isCompliant_behaviorLaw (ρ : PMF S) (μ : Fin H → StochasticPolicy S A) (K : ℕ) :
+    M.IsCompliant (M.behaviorLaw ρ μ K).toMeasure (fun τ h ω => (ω τ).1 h)
+      (fun τ h ω => (ω τ).2 h) (fun τ h ω => M.reward h ((ω τ).1 h.castSucc) ((ω τ).2 h)) := by
+  classical
+  intro h τ B hB
+  obtain ⟨k, rfl⟩ : ∃ k, K = k + 1 := ⟨K - 1, by have := τ.pos; omega⟩
+  -- `κ (x, a)` is the law of the reward and the next state after `a` in `x` at stage `h`, at `B`
+  obtain ⟨κ, hκ⟩ : ∃ κ : S × A → ℝ, ∀ x a, κ (x, a) =
+      ((Measure.dirac (M.reward h x a)).prod (M.trans h x a).toMeasure B).toReal :=
+    ⟨fun c => ((Measure.dirac (M.reward h c.1 c.2)).prod (M.trans h c.1 c.2).toMeasure B).toReal,
+      fun _ _ => rfl⟩
+  have hκsum : ∀ x a,
+      κ (x, a) = ∑ y, (M.trans h x a y).toReal * B.indicator 1 (M.reward h x a, y) := fun x a => by
+    rw [hκ, Measure.dirac_prod, Measure.map_apply measurable_prodMk_left hB,
+      PMF.toMeasure_apply_fintype, ENNReal.toReal_sum fun y _ =>
+        ((Set.indicator_le_self _ _ y).trans_lt (PMF.apply_lt_top _ y)).ne]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    by_cases hy : (M.reward h x a, y) ∈ B <;> simp [Set.indicator, hy]
+  simp only [← hκ]
+  refine (ae_eq_condExp_of_forall_setIntegral_eq (Measurable.of_discrete).comap_le
+    Integrable.of_finite (fun s _ _ => Integrable.of_finite.integrableOn) ?_ ?_).symm
+  · rintro s ⟨C, -, rfl⟩ -
+    obtain ⟨obs, hobs_def⟩ : ∃ f : (Fin (k + 1) → (Fin (H + 1) → S) × (Fin H → A)) →
+        ({j : Fin (k + 1) // j ≤ τ} → S × A) × ({j : Fin (k + 1) // j < τ} → ℝ × S),
+        f = stepObservations
+          (fun τ h (ω : Fin (k + 1) → (Fin (H + 1) → S) × (Fin H → A)) => (ω τ).1 h)
+          (fun τ h ω => (ω τ).2 h) (fun τ h ω => M.reward h ((ω τ).1 h.castSucc) ((ω τ).2 h))
+          h τ := ⟨_, rfl⟩
+    rw [← hobs_def]
+    -- the observations depend on the trajectory `τ` only through its state and action at `h`
+    have hobs : ∀ (ω : Fin k → (Fin (H + 1) → S) × (Fin H → A))
+        (t : (Fin (H + 1) → S) × (Fin H → A)), obs (Fin.insertNth τ t ω) =
+          obs (Fin.insertNth τ (fun _ => t.1 h.castSucc, fun _ => t.2 h) ω) := by
+      intro ω t
+      rw [hobs_def]
+      refine Prod.ext (funext fun j => ?_) (funext fun j => ?_)
+      · by_cases hj : (j : Fin (k + 1)) = τ
+        · simp only [stepObservations, hj, Fin.insertNth_apply_same]
+        · simp only [stepObservations]
+          rw [insertNth_apply_of_ne hj t (fun _ => t.1 h.castSucc, fun _ => t.2 h) ω]
+      · simp only [stepObservations]
+        rw [insertNth_apply_of_ne (ne_of_lt j.2) t (fun _ => t.1 h.castSucc, fun _ => t.2 h) ω]
+    rw [← integral_indicator MeasurableSet.of_discrete,
+      ← integral_indicator MeasurableSet.of_discrete, PMF.integral_eq_sum, PMF.integral_eq_sum,
+      ← sub_eq_zero, ← Finset.sum_sub_distrib]
+    -- the difference of the two integrands, at the trajectory in place `τ`
+    obtain ⟨D, hD⟩ : ∃ D : (Fin (H + 1) → S) × (Fin H → A) → ℝ, ∀ t, D t =
+        κ (t.1 h.castSucc, t.2 h) -
+          B.indicator 1 (M.reward h (t.1 h.castSucc) (t.2 h), t.1 h.succ) := ⟨_, fun _ => rfl⟩
+    have hw : ∀ ω : Fin (k + 1) → (Fin (H + 1) → S) × (Fin H → A),
+        ((M.behaviorLaw ρ μ (k + 1)) ω).toReal = ∏ j, M.behaviorWeight ρ μ (ω j) := fun ω => by
+      simp only [behaviorLaw, PMF.ofFintype_apply]
+      exact ENNReal.toReal_ofReal (Finset.prod_nonneg fun j _ => M.behaviorWeight_nonneg ρ μ (ω j))
+    calc
+      _ = ∑ ω : Fin (k + 1) → (Fin (H + 1) → S) × (Fin H → A),
+          (∏ j, M.behaviorWeight ρ μ (ω j)) * (C.indicator 1 (obs ω) * D (ω τ)) := by
+        refine Finset.sum_congr rfl fun ω _ => ?_
+        rw [hw, hD, ← smul_sub, smul_eq_mul]
+        by_cases hω : obs ω ∈ C <;> simp [Set.indicator, hω]
+      _ = 0 := by
+        rw [← (Fin.insertNthEquiv (fun _ => (Fin (H + 1) → S) × (Fin H → A)) τ).sum_comp,
+          Fintype.sum_prod_type, Finset.sum_comm]
+        refine Finset.sum_eq_zero fun ω _ => ?_
+        -- the indicator of the observations, given the state and the action of the trajectory `τ`
+        -- at the step `h`
+        obtain ⟨Φ, hΦ⟩ : ∃ Φ : S → A → ℝ, ∀ x a,
+            Φ x a = C.indicator 1 (obs (Fin.insertNth τ (fun _ => x, fun _ => a) ω)) :=
+          ⟨_, fun _ _ => rfl⟩
+        have hG : ∀ x a, ∑ y, (μ h).prob x a * (M.trans h x a y).toReal *
+            (Φ x a * (κ (x, a) - B.indicator 1 (M.reward h x a, y))) = 0 := fun x a => by
+          have hP : ∑ y, (M.trans h x a y).toReal = 1 := (isRowStochastic_ofPMF (M.trans h x)).2 a
+          calc
+            _ = (μ h).prob x a * Φ x a * (κ (x, a) * ∑ y, (M.trans h x a y).toReal -
+                ∑ y, (M.trans h x a y).toReal * B.indicator 1 (M.reward h x a, y)) := by
+              rw [Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
+              exact Finset.sum_congr rfl fun y _ => by ring
+            _ = 0 := by rw [hP, ← hκsum, mul_one, sub_self, mul_zero]
+        have hstep := sum_chainWeight_step
+          (fun h x a y => (μ h).prob x a * (M.trans h x a y).toReal) (M.behaviorKernel_sum μ)
+          (fun x => (ρ x).toReal) h
+          (fun x a y => Φ x a * (κ (x, a) - B.indicator 1 (M.reward h x a, y))) hG
+        calc
+          _ = (∏ i, M.behaviorWeight ρ μ (ω i)) * ∑ t : (Fin (H + 1) → S) × (Fin H → A),
+              (ρ (t.1 0)).toReal *
+                chainWeight (fun h x a y => (μ h).prob x a * (M.trans h x a y).toReal) t *
+                  (Φ (t.1 h.castSucc) (t.2 h) * (κ (t.1 h.castSucc, t.2 h) -
+                    B.indicator 1 (M.reward h (t.1 h.castSucc) (t.2 h), t.1 h.succ))) := by
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun t _ => ?_
+            simp only [Fin.insertNthEquiv_apply, Fin.prod_univ_succAbove _ τ,
+              Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove, hobs ω t, hD, hΦ,
+              ← behaviorWeight_eq]
+            ring
+          _ = 0 := by rw [hstep, mul_zero]
+  · have hψ : Measurable fun p : ({j : Fin (k + 1) // j ≤ τ} → S × A) ×
+        ({j : Fin (k + 1) // j < τ} → ℝ × S) => κ (p.1 ⟨τ, le_rfl⟩) :=
+      (Measurable.of_discrete (f := κ)).comp ((measurable_pi_apply _).comp measurable_fst)
+    exact (hψ.comp (Measurable.of_comap_le le_rfl)).aestronglyMeasurable
+
+end Behavior
 
 /-! ### Uncertainty quantifiers -/
 
