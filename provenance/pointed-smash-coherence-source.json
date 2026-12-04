@@ -1,0 +1,67 @@
+{
+  "basis": {
+    "atlas_commit": "255320df0850448893106f21a76be66d0762b6cf",
+    "atlas_repository": "facebookresearch/atlas-lean",
+    "lean_version": "4.36.0",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "presentation_dependency": {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Pointed/SmashPresentation.lean",
+      "public_PR": "https://github.com/facebookresearch/atlas-lean/pull/18477",
+      "public_head": "255320df0850448893106f21a76be66d0762b6cf",
+      "sha256": "76f127414db6bf7b83a094f7aff7f9628d79e192432dbfdbc4dcd081fb5f2dae"
+    }
+  },
+  "clients": [
+    {
+      "examples": 4,
+      "lines": 54,
+      "path": "MathlibExtTest/CategoryTheory/Monoidal/Pointed/SmashCoherence.lean",
+      "sha256": "fb19b8e43f28fd001badc7087e35c5280f6ad7bba04af040d6c6fa55c05c10be"
+    }
+  ],
+  "mathematical_references": [
+    "S. Mac Lane, Categories for the Working Mathematician, Chapter VII.",
+    "https://ncatlab.org/nlab/show/smash+product"
+  ],
+  "preserved_constructions": {
+    "associator": "The original smashAssociator and its complete quotient equations.",
+    "braiding": "The original smashBraiding and its symmetry and hexagon equations.",
+    "maps": "The original smash bifunctor and quotient maps in both variables.",
+    "terminal_object": "The same supplied P and IsTerminal P witness.",
+    "unit": "The original smashUnit and both original unitors."
+  },
+  "receiving_repairs": [
+    "Separate the proved presentation/associator source into its imported prerequisite module.",
+    "Retain the complete original coherence/factory tail without changed definitions, hypotheses or new private helper exports.",
+    "Add publication copyright headers."
+  ],
+  "schema": "pointed-smash-coherence-source-provenance/v1",
+  "scope": "The generic smash presentation, unitors and associator satisfy full naturality, pentagon, triangle and braided laws, producing the actual selected symmetric monoidal smash factory under the original terminal object.",
+  "source_credit": "Tsutomu Okano and Avocado; the original constructive smash maps and definitions are preserved.",
+  "sources": [
+    {
+      "lines": 2231,
+      "path": "MathlibExt/CategoryTheory/Monoidal/Pointed/Smash.lean",
+      "sha256": "7ec59ea043376a444038224de26ac0c73b019052703feede8271c38e8eb2c201"
+    }
+  ],
+  "validation": {
+    "axiom_union": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "full_repository_build": "Delegated to repository CI.",
+    "heap_limit_mib": 8192,
+    "kernel_checking_enabled": true,
+    "max_heartbeats": 200000,
+    "max_rec_depth": 512,
+    "production_kernel_checks": 1,
+    "public_ancestor_type_axiom_readbacks": 26,
+    "public_client_checks": 1,
+    "public_type_axiom_readbacks": 4,
+    "sorry_rejected": true,
+    "threads": 1,
+    "warnings_as_errors": true
+  }
+}
