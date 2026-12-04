@@ -61,7 +61,7 @@ noncomputable def diagRep (χ₁ χ₂ : DirichletCharacter ℂ N) : GQ →* GL 
     (MulEquiv.piUnits.symm.toMonoidHom.comp
       (MonoidHom.pi ![χ₁.toUnitHom.comp κ, χ₂.toUnitHom.comp κ]))
 
--- The matrix of `diagRep χ₁ χ₂ σ`.
+/-- The matrix of `diagRep χ₁ χ₂ σ`. -/
 theorem coe_diagRep (χ₁ χ₂ : DirichletCharacter ℂ N) (σ : GQ) :
     (diagRep χ₁ χ₂ σ : Matrix (Fin 2) (Fin 2) ℂ) =
       Matrix.diagonal ![(χ₁.toUnitHom.comp κ σ : ℂ), (χ₂.toUnitHom.comp κ σ : ℂ)] := by
