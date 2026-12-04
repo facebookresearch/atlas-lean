@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/PerronKernel.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4b313c40010564f5f62dfdffbaa06b5c0d529005bce5aa3bbaa9c0f50ad42d3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "de864dc2de4c300d13abd0c968f2e448a87e592dd9eabfe8b0e8504548989915"}
+  ]
+}
