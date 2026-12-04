@@ -1,6 +1,8 @@
 # Weak compactness through the second adjoint
 
-Let \(X,E\) be real Banach spaces and \(T:X\to E\) bounded real-linear. With \(T^*\ell=\ell\circ T\), one has\n\n$$T\text{ is weakly compact}\quad\Longleftrightarrow\quad T^{**}(X^{**})\subseteq J_E(E).$$
+Let \(X,E\) be real Banach spaces and \(T:X\to E\) bounded real-linear. With \(T^*\ell=\ell\circ T\), one has
+
+$$T\text{ is weakly compact}\quad\Longleftrightarrow\quad T^{**}(X^{**})\subseteq J_E(E).$$
 
 ## Proof outline
 

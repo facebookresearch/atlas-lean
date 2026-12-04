@@ -1,6 +1,8 @@
 # Bounded convergence for finite-semivariation vector integration
 
-Let \(\mu\) be a real Banach-valued vector measure and \(f_n,f\in B_b(S;\mathbb R)\). Suppose \(\sup_n\lVert f_n\rVert_\infty<\infty\) and \(f_n\to f\) outside a measurable set N with \(\operatorname{sv}_\mu(N)=0\). Then for each measurable A,\n\n$$\int_A f_n\,d\mu\longrightarrow\int_A f\,d\mu\quad\text{in norm}. $$
+Let \(\mu\) be a real Banach-valued vector measure and \(f_n,f\in B_b(S;\mathbb R)\). Suppose \(\sup_n\lVert f_n\rVert_\infty<\infty\) and \(f_n\to f\) outside a measurable set N with \(\operatorname{sv}_\mu(N)=0\). Then for each measurable A,
+
+$$\int_A f_n\,d\mu\longrightarrow\int_A f\,d\mu\quad\text{in norm}. $$
 
 ## Proof outline
 

@@ -1,6 +1,10 @@
 # A countable family of scalar measures has a common finite control
 
-Let \(\lambda_n\in\operatorname{ca}_{\mathrm{BV}}(\Sigma;\mathbb R)\), \(n\ge0\). The positive measure\n\n$$\nu=\sum_{n\ge0}\frac{2^{-n-1}}{1+\lVert\lambda_n\rVert_{\mathrm{TV}}}|\lambda_n|$$\n\nis finite, satisfies \(\nu(S)\le1\), and has \(\nu(A)=0\) exactly when \(|\lambda_n|(A)=0\) for every \(n\), for each measurable \(A\). Each \(\lambda_n\) is absolutely continuous with respect to \(\nu\).
+Let \(\lambda_n\in\operatorname{ca}_{\mathrm{BV}}(\Sigma;\mathbb R)\), \(n\ge0\). The positive measure
+
+$$\nu=\sum_{n\ge0}\frac{2^{-n-1}}{1+\lVert\lambda_n\rVert_{\mathrm{TV}}}|\lambda_n|$$
+
+is finite, satisfies \(\nu(S)\le1\), and has \(\nu(A)=0\) exactly when \(|\lambda_n|(A)=0\) for every \(n\), for each measurable \(A\). Each \(\lambda_n\) is absolutely continuous with respect to \(\nu\).
 
 ## Proof outline
 

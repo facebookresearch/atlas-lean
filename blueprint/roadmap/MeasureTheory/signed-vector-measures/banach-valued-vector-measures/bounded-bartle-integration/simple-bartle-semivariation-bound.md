@@ -1,6 +1,8 @@
 # Semivariation bounds simple vector integration
 
-If \(s\) is a real measurable finite-range function, \(A\in\Sigma\), \(M\ge0\), and \(|s(x)|\le M\) for \(x\in A\), then\n\n$$\lVert I_\mu(s;A)\rVert\le M\operatorname{sv}_\mu(A).$$
+If \(s\) is a real measurable finite-range function, \(A\in\Sigma\), \(M\ge0\), and \(|s(x)|\le M\) for \(x\in A\), then
+
+$$\lVert I_\mu(s;A)\rVert\le M\operatorname{sv}_\mu(A).$$
 
 ## Proof outline
 

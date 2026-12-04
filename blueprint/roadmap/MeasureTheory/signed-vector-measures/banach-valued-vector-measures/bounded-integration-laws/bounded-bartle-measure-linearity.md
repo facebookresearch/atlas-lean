@@ -1,6 +1,8 @@
 # Bounded Bartle integration is linear in the vector measure
 
-For real Banach-valued μ,ν on the same measurable space, \(f\in B_b(S;\mathbb R)\) and c real,\n\n$$I_{\mu+\nu}(f)=I_\mu(f)+I_\nu(f),\qquad I_{c\mu}(f)=cI_\mu(f).$$
+For real Banach-valued μ,ν on the same measurable space, \(f\in B_b(S;\mathbb R)\) and c real,
+
+$$I_{\mu+\nu}(f)=I_\mu(f)+I_\nu(f),\qquad I_{c\mu}(f)=cI_\mu(f).$$
 
 ## Proof outline
 

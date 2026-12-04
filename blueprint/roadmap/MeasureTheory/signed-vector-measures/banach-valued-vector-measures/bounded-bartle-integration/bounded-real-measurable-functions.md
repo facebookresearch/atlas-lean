@@ -1,6 +1,10 @@
 # Pointwise bounded real measurable functions
 
-For a measurable space \((S,\Sigma)\), \(B_b(S;\mathbb R)\) is the real normed space of measurable functions \(f:S\to\mathbb R\) with bounded range, pointwise equality and operations, and\n\n$$\lVert f\rVert_\infty=\sup\bigl(\{0\}\cup\{|f(x)|:x\in S\}\bigr).$$\n\nThe empty-source norm is zero.
+For a measurable space \((S,\Sigma)\), \(B_b(S;\mathbb R)\) is the real normed space of measurable functions \(f:S\to\mathbb R\) with bounded range, pointwise equality and operations, and
+
+$$\lVert f\rVert_\infty=\sup\bigl(\{0\}\cup\{|f(x)|:x\in S\}\bigr).$$
+
+The empty-source norm is zero.
 
 ## Construction
 

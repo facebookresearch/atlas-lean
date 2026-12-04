@@ -1,6 +1,10 @@
 # Weak* continuity makes a representing set function E-valued on continuous integrals
 
-For each regular weak* representing set function m on compact metric K, there is a unique bounded real-linear \(T:C(K;\mathbb R)\to E\) with\n\n$$\ell(Tf)=\int_K f\,d\lambda_\ell\quad(\ell\in E^*,\ f\in C(K;\mathbb R)),$$\n\nand \(\lVert T\rVert=\operatorname{sv}_{w^*}(m)\).
+For each regular weak* representing set function m on compact metric K, there is a unique bounded real-linear \(T:C(K;\mathbb R)\to E\) with
+
+$$\ell(Tf)=\int_K f\,d\lambda_\ell\quad(\ell\in E^*,\ f\in C(K;\mathbb R)),$$
+
+and \(\lVert T\rVert=\operatorname{sv}_{w^*}(m)\).
 
 ## Proof outline
 

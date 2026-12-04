@@ -1,6 +1,8 @@
 # Finite dual semivariation of a weak* representing set function
 
-For a regular weak* representing set function m,\n\n$$\operatorname{sv}_{w^*}(m)=\sup_{\lVert\ell\rVert\le1}|\lambda_\ell|(K)<\infty.$$
+For a regular weak* representing set function m,
+
+$$\operatorname{sv}_{w^*}(m)=\sup_{\lVert\ell\rVert\le1}|\lambda_\ell|(K)<\infty.$$
 
 ## Proof outline
 

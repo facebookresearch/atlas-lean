@@ -1,6 +1,8 @@
 # E-valued representations of weakly compact operators
 
-If K is compact metric, E real Banach and \(T:C(K;\mathbb R)\to E\) weakly compact, there is a unique norm-countably-additive E-valued Borel vector measure μ with regular scalarizations and\n\n$$Tf=\int_K f\,d\mu\qquad(f\in C(K;\mathbb R)).$$
+If K is compact metric, E real Banach and \(T:C(K;\mathbb R)\to E\) weakly compact, there is a unique norm-countably-additive E-valued Borel vector measure μ with regular scalarizations and
+
+$$Tf=\int_K f\,d\mu\qquad(f\in C(K;\mathbb R)).$$
 
 ## Idea
 

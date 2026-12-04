@@ -1,6 +1,8 @@
 # Simple integration is real-linear
 
-For real measurable finite-range \(s,t\), \(c\in\mathbb R\) and \(A\in\Sigma\),\n\n$$I_\mu(s+t;A)=I_\mu(s;A)+I_\mu(t;A),\qquad I_\mu(cs;A)=cI_\mu(s;A).$$
+For real measurable finite-range \(s,t\), \(c\in\mathbb R\) and \(A\in\Sigma\),
+
+$$I_\mu(s+t;A)=I_\mu(s;A)+I_\mu(t;A),\qquad I_\mu(cs;A)=cI_\mu(s;A).$$
 
 ## Proof outline
 

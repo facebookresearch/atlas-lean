@@ -1,6 +1,10 @@
 # Canonical finite-range integration against a vector measure
 
-Let \(\mu:\Sigma\to E\) be a real Banach-valued vector measure, \(s:S\to\mathbb R\) a measurable finite-range function and \(A\in\Sigma\). Define\n\n$$I_\mu(s;A)=\sum_{a\in s(S)} a\,\mu\bigl(A\cap s^{-1}(\{a\})\bigr).$$\n\nFor an empty source this is the empty sum, zero.
+Let \(\mu:\Sigma\to E\) be a real Banach-valued vector measure, \(s:S\to\mathbb R\) a measurable finite-range function and \(A\in\Sigma\). Define
+
+$$I_\mu(s;A)=\sum_{a\in s(S)} a\,\mu\bigl(A\cap s^{-1}(\{a\})\bigr).$$
+
+For an empty source this is the empty sum, zero.
 
 ## Construction
 

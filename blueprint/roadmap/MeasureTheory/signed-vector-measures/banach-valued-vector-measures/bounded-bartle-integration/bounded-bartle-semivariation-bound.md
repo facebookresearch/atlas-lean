@@ -1,6 +1,8 @@
 # Localized semivariation bound for bounded Bartle integration
 
-For a real Banach-valued \(\mu\), \(f\in B_b(S;\mathbb R)\) and measurable A,\n\n$$\left\lVert\int_A f\,d\mu\right\rVert\le\lVert f\rVert_\infty\operatorname{sv}_\mu(A).$$
+For a real Banach-valued \(\mu\), \(f\in B_b(S;\mathbb R)\) and measurable A,
+
+$$\left\lVert\int_A f\,d\mu\right\rVert\le\lVert f\rVert_\infty\operatorname{sv}_\mu(A).$$
 
 ## Proof outline
 

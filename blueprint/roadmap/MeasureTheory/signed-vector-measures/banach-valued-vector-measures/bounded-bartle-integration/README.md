@@ -1,6 +1,10 @@
 # Bounded Bartle integration
 
-Let E be a real Banach space, \(\mu:\Sigma\to E\) a norm-countably-additive vector measure and \(f\in B_b(S;\mathbb R)\). Define\n\n$$I_\mu(f)=\lim_n I_\mu(s_n;S)$$\n\nfor any measurable finite-range \(s_n\to f\) uniformly. The value is independent of this approximating sequence. Write \(\int_A f\,d\mu=I_\mu(f1_A)\) for measurable A.
+Let E be a real Banach space, \(\mu:\Sigma\to E\) a norm-countably-additive vector measure and \(f\in B_b(S;\mathbb R)\). Define
+
+$$I_\mu(f)=\lim_n I_\mu(s_n;S)$$
+
+for any measurable finite-range \(s_n\to f\) uniformly. The value is independent of this approximating sequence. Write \(\int_A f\,d\mu=I_\mu(f1_A)\) for measurable A.
 
 ## Idea
 

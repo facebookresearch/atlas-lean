@@ -1,6 +1,10 @@
 # Compact operators exactly through compact vector-measure range
 
-For compact metric K, real Banach E and a regular-scalarized norm-countably-additive Borel μ, put \(T_\mu f=\int_K f\,d\mu\). Then T_μ is compact if and only if\n\n$$\overline{\{\mu(A):A\in\mathcal B(K)\}}^{\lVert\cdot\rVert}$$\n\nis compact in E.
+For compact metric K, real Banach E and a regular-scalarized norm-countably-additive Borel μ, put \(T_\mu f=\int_K f\,d\mu\). Then T_μ is compact if and only if
+
+$$\overline{\{\mu(A):A\in\mathcal B(K)\}}^{\lVert\cdot\rVert}$$
+
+is compact in E.
 
 ## Proof outline
 

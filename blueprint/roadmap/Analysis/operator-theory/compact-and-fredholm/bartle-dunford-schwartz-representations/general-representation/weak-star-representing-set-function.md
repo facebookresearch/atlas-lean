@@ -1,6 +1,10 @@
 # Regular weak* representing set functions
 
-For a compact metric K and real Banach E, a regular weak* representing set function is a map \(m:\mathcal B(K)\to E^{**}\) such that each scalarization \(A\mapsto m(A)(\ell)\), \(\ell\in E^*\), is a finite regular signed measure \(\lambda_\ell\), and\n\n$$\ell\longmapsto I_{\lambda_\ell}\in C(K;\mathbb R)^*$$\n\nis continuous from \(\sigma(E^*,E)\) to \(\sigma(C(K)^*,C(K))\). Define \(\operatorname{sv}_{w^*}(m)=\sup_{\lVert\ell\rVert\le1}|\lambda_\ell|(K)\in[0,\infty]\). Here \(I_{\lambda_\ell}\) is the canonical signed continuous-integration functional. Countable additivity is scalar-tested by E*, hence in the weak* topology of E**.
+For a compact metric K and real Banach E, a regular weak* representing set function is a map \(m:\mathcal B(K)\to E^{**}\) such that each scalarization \(A\mapsto m(A)(\ell)\), \(\ell\in E^*\), is a finite regular signed measure \(\lambda_\ell\), and
+
+$$\ell\longmapsto I_{\lambda_\ell}\in C(K;\mathbb R)^*$$
+
+is continuous from \(\sigma(E^*,E)\) to \(\sigma(C(K)^*,C(K))\). Define \(\operatorname{sv}_{w^*}(m)=\sup_{\lVert\ell\rVert\le1}|\lambda_\ell|(K)\in[0,\infty]\). Here \(I_{\lambda_\ell}\) is the canonical signed continuous-integration functional. Countable additivity is scalar-tested by E*, hence in the weak* topology of E**.
 
 ## Construction
 

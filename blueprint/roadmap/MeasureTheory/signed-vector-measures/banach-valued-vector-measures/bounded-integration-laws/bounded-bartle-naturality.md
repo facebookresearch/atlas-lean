@@ -1,6 +1,8 @@
 # Bounded linear maps commute with Bartle integration
 
-If \(Q:E\to F\) is bounded real-linear between real Banach spaces, \(Q\mu(A)=Q(\mu(A))\), \(f\in B_b(S;\mathbb R)\) and A is measurable, then\n\n$$Q\left(\int_A f\,d\mu\right)=\int_A f\,d(Q\mu).$$
+If \(Q:E\to F\) is bounded real-linear between real Banach spaces, \(Q\mu(A)=Q(\mu(A))\), \(f\in B_b(S;\mathbb R)\) and A is measurable, then
+
+$$Q\left(\int_A f\,d\mu\right)=\int_A f\,d(Q\mu).$$
 
 ## Proof outline
 

@@ -1,6 +1,10 @@
 # The adjoint of vector integration is signed scalar integration
 
-For a norm-countably-additive real Banach-valued Borel μ on compact metric K with regular scalarizations, let \(T_\mu f=\int_K f\,d\mu\). Then\n\n$$(T_\mu)^*\ell=I_{\ell\mu}\in C(K;\mathbb R)^*$$\n\nfor every \(\ell\in E^*\), where \(I_{\ell\mu}\) is the canonical regular signed integration functional.
+For a norm-countably-additive real Banach-valued Borel μ on compact metric K with regular scalarizations, let \(T_\mu f=\int_K f\,d\mu\). Then
+
+$$(T_\mu)^*\ell=I_{\ell\mu}\in C(K;\mathbb R)^*$$
+
+for every \(\ell\in E^*\), where \(I_{\ell\mu}\) is the canonical regular signed integration functional.
 
 ## Proof outline
 

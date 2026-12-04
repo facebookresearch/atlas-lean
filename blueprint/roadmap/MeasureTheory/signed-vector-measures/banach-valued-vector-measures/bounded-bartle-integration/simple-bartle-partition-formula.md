@@ -1,6 +1,10 @@
 # Finite measurable representations give the same simple integral
 
-For measurable \(A,A_1,\ldots,A_m\), real \(a_i\) and \(s=\sum_{i=1}^m a_i1_{A_i}\),\n\n$$I_\mu(s;A)=\sum_{i=1}^m a_i\mu(A\cap A_i).$$\n\nThe \(A_i\) need not be disjoint.
+For measurable \(A,A_1,\ldots,A_m\), real \(a_i\) and \(s=\sum_{i=1}^m a_i1_{A_i}\),
+
+$$I_\mu(s;A)=\sum_{i=1}^m a_i\mu(A\cap A_i).$$
+
+The \(A_i\) need not be disjoint.
 
 ## Proof outline
 

@@ -1,6 +1,10 @@
 # Finite-variation comparison with ordinary vector-measure integration
 
-Let E be real Banach, μ a vector measure with finite total variation, and \(f\in B_b(S;\mathbb R)\). Then bounded Bartle integration agrees with the ordinary vector-measure integral paired by real scalar multiplication:\n\n$$I_\mu(f)=\int{}^{\!v} f\,d\mu.$$\n\nThe ordinary integral uses integrability against |μ|; bounded f is integrable here because |μ|(S)<∞.
+Let E be real Banach, μ a vector measure with finite total variation, and \(f\in B_b(S;\mathbb R)\). Then bounded Bartle integration agrees with the ordinary vector-measure integral paired by real scalar multiplication:
+
+$$I_\mu(f)=\int{}^{\!v} f\,d\mu.$$
+
+The ordinary integral uses integrability against |μ|; bounded f is integrable here because |μ|(S)<∞.
 
 ## Proof outline
 

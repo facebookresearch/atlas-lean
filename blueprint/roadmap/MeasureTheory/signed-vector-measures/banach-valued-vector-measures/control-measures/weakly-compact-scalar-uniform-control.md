@@ -1,6 +1,10 @@
 # Weakly compact scalar measures admit uniform absolute-continuity control
 
-If \(H\subset\operatorname{ca}_{\mathrm{BV}}(\Sigma;\mathbb R)\) is relatively weakly compact, there is a finite positive measure \(\nu\) such that for every \(\varepsilon>0\) there is \(\delta>0\) with\n\n$$\nu(A)<\delta\quad\Longrightarrow\quad\sup_{\lambda\in H}|\lambda(A)|<\varepsilon$$\n\nfor measurable \(A\). One can choose \(\nu(A)\le\sup_{\lambda\in H}|\lambda|(A)\); if \(H\) is empty, choose \(\nu=0\).
+If \(H\subset\operatorname{ca}_{\mathrm{BV}}(\Sigma;\mathbb R)\) is relatively weakly compact, there is a finite positive measure \(\nu\) such that for every \(\varepsilon>0\) there is \(\delta>0\) with
+
+$$\nu(A)<\delta\quad\Longrightarrow\quad\sup_{\lambda\in H}|\lambda(A)|<\varepsilon$$
+
+for measurable \(A\). One can choose \(\nu(A)\le\sup_{\lambda\in H}|\lambda|(A)\); if \(H\) is empty, choose \(\nu=0\).
 
 ## Proof outline
 

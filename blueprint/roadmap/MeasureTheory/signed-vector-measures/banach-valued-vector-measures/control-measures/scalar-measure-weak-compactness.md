@@ -1,6 +1,10 @@
 # Weak compactness of scalar measures through uniform countable additivity
 
-For \(H\subset\operatorname{ca}_{\mathrm{BV}}(\Sigma;\mathbb R)\), the weak closure of \(H\) is compact if and only if there is \(M<\infty\) with \(\lVert\lambda\rVert_{\mathrm{TV}}\le M\) for all \(\lambda\in H\), and for every measurable \(A_j\downarrow\varnothing\),\n\n$$\sup_{\lambda\in H}|\lambda(A_j)|\longrightarrow0.$$\n\nThe supremum of the empty family is interpreted as zero.
+For \(H\subset\operatorname{ca}_{\mathrm{BV}}(\Sigma;\mathbb R)\), the weak closure of \(H\) is compact if and only if there is \(M<\infty\) with \(\lVert\lambda\rVert_{\mathrm{TV}}\le M\) for all \(\lambda\in H\), and for every measurable \(A_j\downarrow\varnothing\),
+
+$$\sup_{\lambda\in H}|\lambda(A_j)|\longrightarrow0.$$
+
+The supremum of the empty family is interpreted as zero.
 
 ## Proof outline
 

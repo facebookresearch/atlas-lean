@@ -1,6 +1,10 @@
 # A bounded Bartle integrand gives a new vector measure
 
-For \(f\in B_b(S;\mathbb R)\), the set function\n\n$$\mu_f(A)=\int_A f\,d\mu\qquad(A\in\Sigma),$$\n\nextended by zero on nonmeasurable sets, is a norm-countably-additive E-valued vector measure.
+For \(f\in B_b(S;\mathbb R)\), the set function
+
+$$\mu_f(A)=\int_A f\,d\mu\qquad(A\in\Sigma),$$
+
+extended by zero on nonmeasurable sets, is a norm-countably-additive E-valued vector measure.
 
 ## Proof outline
 

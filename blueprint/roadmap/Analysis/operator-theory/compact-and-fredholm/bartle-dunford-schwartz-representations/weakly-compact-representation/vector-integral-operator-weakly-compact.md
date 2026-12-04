@@ -1,6 +1,10 @@
 # Regular vector integration defines a weakly compact operator
 
-Let K be compact metric, E real Banach and μ an E-valued norm-countably-additive Borel measure whose scalarizations are regular. Then\n\n$$T_\mu:C(K;\mathbb R)\to E,\qquad T_\mu f=\int_K f\,d\mu$$\n\nis a weakly compact bounded real-linear operator.
+Let K be compact metric, E real Banach and μ an E-valued norm-countably-additive Borel measure whose scalarizations are regular. Then
+
+$$T_\mu:C(K;\mathbb R)\to E,\qquad T_\mu f=\int_K f\,d\mu$$
+
+is a weakly compact bounded real-linear operator.
 
 ## Proof outline
 

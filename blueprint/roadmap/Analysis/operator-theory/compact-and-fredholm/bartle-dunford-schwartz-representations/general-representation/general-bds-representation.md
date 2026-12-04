@@ -1,6 +1,10 @@
 # General bounded operators have a canonical weak* representing set function
 
-For a compact metric K, real Banach E and bounded real-linear \(T:C(K;\mathbb R)\to E\), there is a unique regular weak* representing set function m_T satisfying\n\n$$m_T(A)=T^{**}\Phi_A,\qquad \ell(Tf)=\int_K f\,d\lambda_\ell\quad(f\in C(K;\mathbb R)).$$\n\nIts dual semivariation equals \(\lVert T\rVert\).
+For a compact metric K, real Banach E and bounded real-linear \(T:C(K;\mathbb R)\to E\), there is a unique regular weak* representing set function m_T satisfying
+
+$$m_T(A)=T^{**}\Phi_A,\qquad \ell(Tf)=\int_K f\,d\lambda_\ell\quad(f\in C(K;\mathbb R)).$$
+
+Its dual semivariation equals \(\lVert T\rVert\).
 
 ## Proof outline
 

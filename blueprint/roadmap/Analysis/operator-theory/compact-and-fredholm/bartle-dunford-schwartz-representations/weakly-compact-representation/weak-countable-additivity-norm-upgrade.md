@@ -1,6 +1,10 @@
 # Scalar countable additivity upgrades to unconditional norm additivity
 
-Let E be a real Banach space and \(m:\Sigma\to E\) finitely additive. Suppose \(\ell\circ m\) is a finite signed countably additive scalar measure for every \(\ell\in E^*\). Then for disjoint measurable A_n,\n\n$$m\left(\bigcup_n A_n\right)=\sum_n m(A_n),$$\n\nwith unconditional norm convergence. Thus m gives a norm-countably-additive vector measure.
+Let E be a real Banach space and \(m:\Sigma\to E\) finitely additive. Suppose \(\ell\circ m\) is a finite signed countably additive scalar measure for every \(\ell\in E^*\). Then for disjoint measurable A_n,
+
+$$m\left(\bigcup_n A_n\right)=\sum_n m(A_n),$$
+
+with unconditional norm convergence. Thus m gives a norm-countably-additive vector measure.
 
 ## Proof outline
 

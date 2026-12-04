@@ -1,6 +1,8 @@
 # The represented operator norm is the vector semivariation
 
-For the regular Borel vector measure and operator \(T_\mu\) above,\n\n$$\lVert T_\mu\rVert=\operatorname{sv}_\mu(K).$$
+For the regular Borel vector measure and operator \(T_\mu\) above,
+
+$$\lVert T_\mu\rVert=\operatorname{sv}_\mu(K).$$
 
 ## Proof outline
 

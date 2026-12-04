@@ -1,6 +1,10 @@
 # Dual evaluation commutes with bounded Bartle integration
 
-Let \(\ell\in E^*\), \(f\in B_b(S;\mathbb R)\) and measurable A. For the finite signed scalar measure \(\ell\mu\),\n\n$$\ell\left(\int_A f\,d\mu\right)=\int_A f\,d(\ell\mu).$$\n\nThe right side is ordinary signed Lebesgue integration.
+Let \(\ell\in E^*\), \(f\in B_b(S;\mathbb R)\) and measurable A. For the finite signed scalar measure \(\ell\mu\),
+
+$$\ell\left(\int_A f\,d\mu\right)=\int_A f\,d(\ell\mu).$$
+
+The right side is ordinary signed Lebesgue integration.
 
 ## Proof outline
 

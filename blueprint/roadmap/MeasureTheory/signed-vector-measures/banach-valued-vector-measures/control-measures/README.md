@@ -1,6 +1,10 @@
 # Scalar controls of vector measures
 
-For every real Banach-valued norm-countably-additive \(\mu\) on \((S,\Sigma)\), there is a finite positive \(\nu\) such that \(\nu(A)\le\operatorname{sv}_\mu(A)\) for measurable \(A\), and for every \(\varepsilon>0\) some \(\delta>0\) satisfies\n\n$$\nu(A)<\delta\quad\Longrightarrow\quad\operatorname{sv}_\mu(A)<\varepsilon.$$\n\nIn particular, \(\nu(A)=0\) if and only if \(\operatorname{sv}_\mu(A)=0\).
+For every real Banach-valued norm-countably-additive \(\mu\) on \((S,\Sigma)\), there is a finite positive \(\nu\) such that \(\nu(A)\le\operatorname{sv}_\mu(A)\) for measurable \(A\), and for every \(\varepsilon>0\) some \(\delta>0\) satisfies
+
+$$\nu(A)<\delta\quad\Longrightarrow\quad\operatorname{sv}_\mu(A)<\varepsilon.$$
+
+In particular, \(\nu(A)=0\) if and only if \(\operatorname{sv}_\mu(A)=0\).
 
 ## Idea
 

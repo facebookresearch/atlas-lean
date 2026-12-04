@@ -1,6 +1,8 @@
 # The bounded scalarization operator of a vector measure
 
-Let \((S,\Sigma)\) be a measurable space, \(E\) a real Banach space and \(\mu:\Sigma\to E\) a norm-countably-additive vector measure. The scalarization operator is the bounded real-linear map\n\n$$U_\mu:E^*\to\operatorname{ca}_{\mathrm{BV}}(\Sigma;\mathbb R),\qquad (U_\mu\ell)(A)=\ell(\mu(A)).$$
+Let \((S,\Sigma)\) be a measurable space, \(E\) a real Banach space and \(\mu:\Sigma\to E\) a norm-countably-additive vector measure. The scalarization operator is the bounded real-linear map
+
+$$U_\mu:E^*\to\operatorname{ca}_{\mathrm{BV}}(\Sigma;\mathbb R),\qquad (U_\mu\ell)(A)=\ell(\mu(A)).$$
 
 ## Construction
 

@@ -1,6 +1,10 @@
 # The scalarization operator has the semivariation norm
 
-For a real Banach-valued vector measure \(\mu\) on \((S,\Sigma)\),\n\n$$\lVert U_\mu\rVert=\operatorname{sv}_\mu(S)=\sup_{\lVert\ell\rVert\le1}|\ell\mu|(S).$$\n\nThe scalar measures carry their total-variation norm.
+For a real Banach-valued vector measure \(\mu\) on \((S,\Sigma)\),
+
+$$\lVert U_\mu\rVert=\operatorname{sv}_\mu(S)=\sup_{\lVert\ell\rVert\le1}|\ell\mu|(S).$$
+
+The scalar measures carry their total-variation norm.
 
 ## Proof outline
 

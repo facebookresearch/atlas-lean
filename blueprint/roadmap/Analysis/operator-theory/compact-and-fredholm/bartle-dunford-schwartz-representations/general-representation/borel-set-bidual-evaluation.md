@@ -1,6 +1,10 @@
 # Borel-set evaluation in the bidual of continuous functions
 
-Let K be a compact metric space. For Borel A, define \(\Phi_A\in C(K;\mathbb R)^{**}\) by\n\n$$\Phi_A(\varphi)=\lambda_\varphi(A),$$\n\nwhere \(\lambda_\varphi\) is the canonical regular signed Riesz measure representing \(\varphi\in C(K;\mathbb R)^*\).
+Let K be a compact metric space. For Borel A, define \(\Phi_A\in C(K;\mathbb R)^{**}\) by
+
+$$\Phi_A(\varphi)=\lambda_\varphi(A),$$
+
+where \(\lambda_\varphi\) is the canonical regular signed Riesz measure representing \(\varphi\in C(K;\mathbb R)^*\).
 
 ## Construction
 
