@@ -104,6 +104,12 @@ theorem not_threeHalves_approx :
 
 /-! ## Boundary inputs -/
 
+-- Outside the nonempty-bundle theorem, division in ℚ gives key zero for an empty bundle.
+-- The bundle conflicts with no winner, so the scan still accepts it.
+example : let S : Fin 2 → Finset (Fin 1) := ![∅, {0}]
+    let v : Fin 2 → ℚ := ![7, 1]
+    sqrtDensityKey S v 0 = 0 ∧ greedyPacking S v = {0, 1} := by decide +kernel
+
 /-- With no bids the greedy allocation is empty. -/
 example : greedyPacking (![] : Fin 0 → Finset (Fin 1)) (![] : Fin 0 → ℚ) = ∅ := by
   decide +kernel

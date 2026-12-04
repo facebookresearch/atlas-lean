@@ -218,8 +218,8 @@ def sqrtDensityKey (S : Fin n → Finset α) (v : Fin n → K) (i : Fin n) : K :
 
 variable [DecidableEq α]
 
-/-- The **greedy set-packing allocation**: the greedy allocation for the ranking of the bids
-by `v i / √|S i|`, computed through `sqrtDensityKey`. -/
+/-- The greedy allocation ranked by `v i ^ 2 / |S i|`. On nonnegative real values and nonempty
+bundles, this is the order by `v i / √|S i|`. -/
 def greedyPacking (S : Fin n → Finset α) (v : Fin n → K) : Finset (Fin n) :=
   greedyBy S (sqrtDensityKey S v)
 
@@ -333,6 +333,19 @@ theorem sq_sum_le_card_mul_sq_sum_greedyPacking [Fintype α] (S : Fin n → Fins
   exact_mod_cast sum_card_le_card_of_isPacking hT
 
 end SqrtDensity
+
+/-- On positive bundle sizes and nonnegative real values, comparison by the executable squared
+key is equivalent to comparison by the square-root density of Figure 11.1 (including ties). -/
+theorem sqrtDensityKey_le_iff_div_sqrt {S : Fin n → Finset α} {v : Fin n → ℝ} {i j : Fin n}
+    (hi : (S i).Nonempty) (hj : (S j).Nonempty) (hvi : 0 ≤ v i) (hvj : 0 ≤ v j) :
+    sqrtDensityKey S v j ≤ sqrtDensityKey S v i ↔
+      v j / √((S j).card : ℝ) ≤ v i / √((S i).card : ℝ) := by
+  have hi0 : 0 < ((S i).card : ℝ) := by exact_mod_cast hi.card_pos
+  have hj0 : 0 < ((S j).card : ℝ) := by exact_mod_cast hj.card_pos
+  rw [sqrtDensityKey_le_iff hi hj, div_le_div_iff₀ (Real.sqrt_pos.2 hj0) (Real.sqrt_pos.2 hi0)]
+  have hs := pow_le_pow_iff_left₀ (mul_nonneg hvj (Real.sqrt_nonneg ((S i).card : ℝ)))
+    (mul_nonneg hvi (Real.sqrt_nonneg ((S j).card : ℝ))) (by decide : 2 ≠ 0)
+  simpa only [mul_pow, Real.sq_sqrt hi0.le, Real.sq_sqrt hj0.le] using hs
 
 private theorem le_sqrt_mul_of_sq_le {x y c : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hc : 0 ≤ c) (h : x ^ 2 ≤ c * y ^ 2) : x ≤ √c * y := by
