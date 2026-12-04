@@ -22,7 +22,11 @@ $\operatorname{Spec}_R W(p,q)\subseteq R^{p\times q}$ of this presentation is $\
 ## Sources
 
 - A. Kock, *Synthetic Differential Geometry*, 2nd ed., LMS Lecture Note Series 333,
-  Cambridge University Press, 2006, §I.16, the presentation of $W(p,q)$ and (16.6), Theorem 16.4 (proof in Exercise
-  16.4). [Author's copy](https://tildeweb.au.dk/au76680/sdg99.pdf).
+  Cambridge University Press, 2006, §I.16, the presentation of $W(p,q)$, given there for $p\leq q$
+  over a $\mathbb Q$-algebra $k$, and (16.6), Theorem 16.4 (proof in Exercise 16.4).
+  [Author's copy](https://tildeweb.au.dk/au76680/sdg99.pdf).
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §1.3, the KL axiom for $\tilde D(m,n)$, which uses this basis. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  Cambridge University Press, 2010, §1.2, the definition (1.2.1) of $\tilde D(m,n)$ and the remark
+  that its equations are row–column symmetric, which gives the case $p>q$ by transposition;
+  §1.3, the KL axiom for $\tilde D(m,n)$, which uses this basis.
+  [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
