@@ -1,0 +1,175 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Algorithms.Lean.Approximation.MaxCutConditional
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Data.Fin.VecNotation
+
+/-!
+# Weighted MAX-CUT and the method of conditional expectations: tests
+
+The cut weight, the closed-form score `cutScore` and the algorithm `conditionalCut` are
+computable over `ℚ`, so the fixtures are checked by `decide +kernel`.
+
+* One weighted edge of weight `5`: the average cut weight is `5 / 2`, the optimum is `5`, and the
+  algorithm certifies `5`.
+* The empty graph: every score is zero.
+* Unit weights recover `cutCount` and the identity `sum_cutCount`.
+* The triangle `⊤ : SimpleGraph (Fin 3)` with unit weights: the expected cut weight is `3 / 2`,
+  the optimum is `2`, each edge is cut by half of the assignments, no assignment cuts all three
+  edges (so the edge indicators are not jointly independent: `0 ≠ 1 / 8`), and two of the eight
+  assignments cut nothing. The scores of the run along `0, 1, 2` are `3 / 2` with nothing fixed,
+  still `3 / 2` after `0 ↦ false`, `1` for `00` and `2` for `01`, and both `010` and `011` cut
+  `2`; ties go to `false`, so the run returns `010` with trace `[3/2, 3/2, 2, 2]`.
+-/
+
+namespace Cslib.Algorithms.Lean.MaxCut
+
+/-! ### One weighted edge -/
+
+/-- The single edge of `⊤ : SimpleGraph (Fin 2)`, of weight `5`. -/
+abbrev edgeW : Sym2 (Fin 2) → ℚ := fun _ => 5
+
+example : totalWeight (⊤ : SimpleGraph (Fin 2)) edgeW = 5 := by decide +kernel
+
+example : cutWeight (⊤ : SimpleGraph (Fin 2)) edgeW ![true, false] = 5 := by decide +kernel
+
+example : cutWeight (⊤ : SimpleGraph (Fin 2)) edgeW ![true, true] = 0 := by decide +kernel
+
+/-- The average over the four assignments, directly and through `avg_cutWeight`. -/
+example : (∑ x : Fin 2 → Bool, cutWeight (⊤ : SimpleGraph (Fin 2)) edgeW x) / 2 ^ 2 = 5 / 2 := by
+  decide +kernel
+
+example : (∑ x : Fin 2 → Bool, cutWeight (⊤ : SimpleGraph (Fin 2)) edgeW x) / 2 ^ 2 = 5 / 2 := by
+  rw [show (2 : ℚ) ^ 2 = 2 ^ Fintype.card (Fin 2) by simp, avg_cutWeight]
+  decide +kernel
+
+example : maxCutWeight (⊤ : SimpleGraph (Fin 2)) edgeW = 5 := by decide +kernel
+
+example : (conditionalCut (⊤ : SimpleGraph (Fin 2)) edgeW [0, 1]).trace = [5 / 2, 5 / 2, 5] := by
+  decide +kernel
+
+example : (conditionalCut (⊤ : SimpleGraph (Fin 2)) edgeW [0, 1]).assignment = ![false, true] := by
+  decide +kernel
+
+/-- A negative weight: the run still reaches half the total weight, here by cutting nothing. -/
+example : (conditionalCut (⊤ : SimpleGraph (Fin 2)) (fun _ => (-1 : ℚ)) [0, 1]).trace =
+    [-1 / 2, -1 / 2, 0] := by
+  decide +kernel
+
+/-! ### The empty graph -/
+
+example : totalWeight (⊥ : SimpleGraph (Fin 3)) (fun _ => (1 : ℚ)) = 0 := by decide +kernel
+
+example : maxCutWeight (⊥ : SimpleGraph (Fin 3)) (fun _ => (1 : ℚ)) = 0 := by decide +kernel
+
+example : (conditionalCut (⊥ : SimpleGraph (Fin 3)) (fun _ => (1 : ℚ)) [0, 1, 2]).trace =
+    [0, 0, 0, 0] := by
+  decide +kernel
+
+/-- An order that repeats a vertex: the second visit does nothing. -/
+example : (conditionalCut (⊤ : SimpleGraph (Fin 2)) edgeW [0, 0, 1]).trace =
+    [5 / 2, 5 / 2, 5 / 2, 5] := by
+  decide +kernel
+
+/-! ### Unit weights -/
+
+/-- With unit weights, `sum_cutWeight` specializes to `sum_cutCount`. -/
+example {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    (∑ x : V → Bool, (cutCount G x : ℚ)) = 2 ^ Fintype.card V * G.edgeFinset.card / 2 := by
+  simp only [← cutWeight_one (R := ℚ), sum_cutWeight, totalWeight, Finset.sum_const,
+    nsmul_eq_mul, mul_one]
+
+/-! ### The triangle -/
+
+/-- The triangle, with unit weights. -/
+abbrev triW : Sym2 (Fin 3) → ℚ := fun _ => 1
+
+example : totalWeight (⊤ : SimpleGraph (Fin 3)) triW = 3 := by decide +kernel
+
+/-- The expected cut weight of a uniform assignment is `3 / 2`. -/
+example : (∑ x : Fin 3 → Bool, cutWeight (⊤ : SimpleGraph (Fin 3)) triW x) / 2 ^ 3 = 3 / 2 := by
+  decide +kernel
+
+/-- The optimum is `2`. -/
+example : maxCutWeight (⊤ : SimpleGraph (Fin 3)) triW = 2 := by decide +kernel
+
+example : ∀ x : Fin 3 → Bool, cutWeight (⊤ : SimpleGraph (Fin 3)) triW x ≤ 2 := by decide +kernel
+
+/-- Each edge, here `s(0, 1)`, is cut by four of the eight assignments: marginal `1 / 2`. -/
+example : (Finset.univ.filter fun x : Fin 3 → Bool => x 0 ≠ x 1).card = 4 := by decide
+
+example : (Finset.univ.filter fun x : Fin 3 → Bool => x 1 ≠ x 2).card = 4 := by decide
+
+/-- No assignment cuts all three edges, so the probability is `0`, not `(1 / 2) ^ 3 = 1 / 8`:
+the edge indicators are not jointly independent. -/
+example : (Finset.univ.filter fun x : Fin 3 → Bool => x 0 ≠ x 1 ∧ x 1 ≠ x 2 ∧ x 0 ≠ x 2).card =
+    0 := by
+  decide
+
+/-- Two of the eight assignments cut nothing, so the mean is not a per-run guarantee. -/
+example : (Finset.univ.filter fun x : Fin 3 → Bool =>
+    cutWeight (⊤ : SimpleGraph (Fin 3)) triW x = 0).card = 2 := by
+  decide +kernel
+
+example : cutWeight (⊤ : SimpleGraph (Fin 3)) triW (fun _ => false) = 0 :=
+  cutWeight_const _ _ false
+
+/-! #### The scores along the run -/
+
+example : cutScore (⊤ : SimpleGraph (Fin 3)) triW (fun _ => none) = 3 / 2 := by decide +kernel
+
+example : cutScore (⊤ : SimpleGraph (Fin 3)) triW ![some false, none, none] = 3 / 2 := by
+  decide +kernel
+
+example : cutScore (⊤ : SimpleGraph (Fin 3)) triW ![some false, some false, none] = 1 := by
+  decide +kernel
+
+example : cutScore (⊤ : SimpleGraph (Fin 3)) triW ![some false, some true, none] = 2 := by
+  decide +kernel
+
+example : cutWeight (⊤ : SimpleGraph (Fin 3)) triW ![false, true, false] = 2 := by decide +kernel
+
+example : cutWeight (⊤ : SimpleGraph (Fin 3)) triW ![false, true, true] = 2 := by decide +kernel
+
+/-- The closed form agrees with the average over the completions. -/
+example : condAvg (cutWeight (⊤ : SimpleGraph (Fin 3)) triW) ![some false, some false, none] =
+    1 := by
+  rw [← cutScore_eq_condAvg]
+  decide +kernel
+
+example : condAvg (cutWeight (⊤ : SimpleGraph (Fin 3)) triW) ![some false, some false, none] =
+    1 := by
+  decide +kernel
+
+/-! #### The run and its certificate -/
+
+example : (conditionalCut (⊤ : SimpleGraph (Fin 3)) triW [0, 1, 2]).trace =
+    [3 / 2, 3 / 2, 2, 2] := by
+  decide +kernel
+
+example : (conditionalCut (⊤ : SimpleGraph (Fin 3)) triW [0, 1, 2]).assignment =
+    ![false, true, false] := by
+  decide +kernel
+
+example : (conditionalCut (⊤ : SimpleGraph (Fin 3)) triW [0, 1, 2]).check ⊤ triW = true := by
+  decide +kernel
+
+/-- The general theorem on the triangle: the run reaches the optimum `2`. -/
+example : maxCutWeight (⊤ : SimpleGraph (Fin 3)) triW ≤
+    2 * cutWeight ⊤ triW (conditionalCut (⊤ : SimpleGraph (Fin 3)) triW [0, 1, 2]).assignment :=
+  maxCutWeight_le_two_mul_conditionalCut (fun _ _ => zero_le_one) (by decide)
+
+/-- A certificate that cuts nothing fails the check. -/
+example : (CutCertificate.mk (fun _ => false) [] : CutCertificate (Fin 3) ℚ).check ⊤ triW =
+    false := by
+  decide +kernel
+
+end Cslib.Algorithms.Lean.MaxCut
