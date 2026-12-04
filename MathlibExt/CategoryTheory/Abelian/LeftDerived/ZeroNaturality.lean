@@ -134,7 +134,14 @@ theorem NatTrans.leftDerivedZeroIsoSelf_inv_naturality_functor (α : F ⟶ G) :
     _ = F.leftDerivedZeroIsoSelf.inv ≫
           (NatTrans.leftDerived α 0 ≫ G.leftDerivedZeroIsoSelf.hom) ≫
           G.leftDerivedZeroIsoSelf.inv := by
-      rw [NatTrans.fromLeftDerivedZero_naturality_functor α]
+      have hα : F.leftDerivedZeroIsoSelf.hom ≫ α =
+          NatTrans.leftDerived α 0 ≫ G.leftDerivedZeroIsoSelf.hom := by
+        change F.fromLeftDerivedZero ≫ α =
+          NatTrans.leftDerived α 0 ≫ G.fromLeftDerivedZero
+        exact (NatTrans.fromLeftDerivedZero_naturality_functor α).symm
+      exact congrArg
+        (fun f : F.leftDerived 0 ⟶ G =>
+          F.leftDerivedZeroIsoSelf.inv ≫ f ≫ G.leftDerivedZeroIsoSelf.inv) hα
     _ = F.leftDerivedZeroIsoSelf.inv ≫ NatTrans.leftDerived α 0 := by
       simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
