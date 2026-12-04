@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
   profile with both strategies switched is not reached in one step.
 * The average abundance of `A`: `1` for the all-`A` profile, `1/2` for uniform weights on the two
   profiles of one individual, and `0` for every weight when `N = 0`, where the transition matrix is
-  `0` and not stochastic, so the theorem's hypothesis `0 < N` is needed.
+  not stochastic, so the theorem's hypothesis `0 < N` is needed.
 * The main theorem on the complete graph on three vertices, so its hypotheses can be met.
 * With unequal payoff entries and `β ≠ 0` the abundance need not be `1/2`: for one individual with
   `a 0 = 1`, `b 0 = -1`, aspiration `0`, `β = 1` and decision function `1/4` on `x ≤ 0` and `3/4`
@@ -77,8 +77,8 @@ example (π : (Fin 2 → Bool) → Fin 2 → ℝ) (e : Fin 2 → ℝ) (β : ℝ)
   simp [gQuarter]
   norm_num
 
-example (π : (Fin 2 → Bool) → Fin 2 → ℝ) (e : Fin 2 → ℝ) (β : ℝ) (s : Fin 2 → Bool) :
-    transitionMatrix π e gQuarter β s (switchAt s 0) = 1 / 8 := by
+example (π : (Fin 2 → Bool) → Fin 2 → ℝ) (e : Fin 2 → ℝ) (β : ℝ) (s : Fin 2 → Bool) (i : Fin 2) :
+    transitionMatrix π e gQuarter β s (switchAt s i) = 1 / 8 := by
   rw [transitionMatrix_apply_switchAt]
   simp [gQuarter]
   norm_num
@@ -115,7 +115,7 @@ example : averageAbundance (fun _ : Fin 1 → Bool => (1 : ℝ) / 2) = 1 / 2 := 
 example (κ : (Fin 0 → Bool) → ℝ) : averageAbundance κ = 0 := by
   simp [averageAbundance]
 
--- With no individuals the transition matrix is `0`, so it is not stochastic.
+-- With no individuals the transition matrix is not stochastic: its rows sum to `0`.
 example (π : (Fin 0 → Bool) → Fin 0 → ℝ) (e : Fin 0 → ℝ) (g : Fin 0 → ℝ → ℝ) (β : ℝ) :
     transitionMatrix π e g β ∉ rowStochastic ℝ (Fin 0 → Bool) := by
   intro h
