@@ -77,6 +77,7 @@ def ofAdditive {G : Type*} (v : G → ℝ) (hv : ∀ g, 0 ≤ v g) : BundleValua
   value_empty := bundleValue_empty _ _
   monotone := fun _ _ h => Finset.sum_le_sum_of_subset_of_nonneg h (fun g _ _ => hv g)
 
+/-- The additive valuation of a singleton bundle `{g}` is `v g`. -/
 @[simp] theorem ofAdditive_value_singleton {G : Type*} (v : G → ℝ) (hv : ∀ g, 0 ≤ v g) (g : G) :
     (ofAdditive v hv).value {g} = v g :=
   bundleValue_singleton (fun _ : Unit => v) () g
@@ -127,7 +128,8 @@ theorem expectedValue_ofAdditive {G I : Type*} [Fintype G] [DecidableEq I]
   rw [marginal_eq_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun A _ => by rw [ite_mul, zero_mul]
 
-/-- Expectation is linear in the weights of a finite mixture of allocation lotteries. -/
+/-- Over a finite index type, bidder `i`'s expected value under the mixture `w.iConvexComb L`
+is `∑ k, w.weights k * (L k).expectedValue i v`. -/
 theorem expectedValue_iConvexComb {G I : Type*} [Fintype G] [DecidableEq I] {K : Type*} [Fintype K]
     (w : StdSimplex ℝ K) (L : K → AllocationLottery G I) (i : I) (v : BundleValuation G) :
     expectedValue (w.iConvexComb L) i v = ∑ k, w.weights k * (L k).expectedValue i v := by
@@ -188,8 +190,8 @@ private def fairPair (A B : Bool → Option Unit) : AllocationLottery Bool Unit 
     (div_nonneg zero_le_one zero_le_two) (by norm_num) (.single A) (.single B)
 
 /-- Item marginals do not determine expected value for monotone bundle valuations: for one
-bidder and two goods, the valuation worth one exactly for both goods and some two lotteries
-whose marginals all equal `1/2` have expected values `1/2` and `0`. -/
+bidder and two goods, the valuation worth one for the bundle of both goods and zero otherwise,
+and some two lotteries whose marginals all equal `1/2`, have expected values `1/2` and `0`. -/
 theorem exists_same_marginals_different_expectedValue :
     ∃ (v : BundleValuation Bool) (L M : AllocationLottery Bool Unit),
       (∀ S, v.value S = if false ∈ S ∧ true ∈ S then 1 else 0) ∧
