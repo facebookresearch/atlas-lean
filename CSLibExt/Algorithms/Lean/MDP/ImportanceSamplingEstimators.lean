@@ -38,6 +38,9 @@ distribution `μ : PMF S` and a horizon `H`.
   step-wise (`stepWIS`) importance-sampling estimates. These estimates are defined for
   trajectories with states and actions in any types.
 
+Measures on trajectories as in the first main result below exist
+(`OffPolicyEvaluation.exists_measure_trajectory`: rewards equal to their means).
+
 Divisions follow the convention `x / 0 = 0`: a ratio is `0` where `π₀(a | s) = 0`, which never
 happens for a soft behavior policy, and a weighted term is `0` where the average cumulative ratio
 `w_t` it divides by is `0`.
@@ -47,8 +50,7 @@ happens for a soft behavior policy, and a weighted term is `0` where the average
 * `OffPolicyEvaluation.integral_discountedReturn_eq_hStepValue`: for every measure on trajectories
   whose states and actions have the trajectory law `(μ, π)` and whose rewards `r_t` are integrable
   with conditional means `R(s_t, a_t)` given `(s_t, a_t)`, the expected discounted return
-  `𝔼[∑_{t=1}^{H} γ^{t-1} r_t]` is `v^{π,H}`. Such measures exist
-  (`OffPolicyEvaluation.exists_measure_trajectory`).
+  `𝔼[∑_{t=1}^{H} γ^{t-1} r_t]` is `v^{π,H}`.
 * `OffPolicyEvaluation.stepIS_recursion`: the step-wise estimate is the value with `H` remaining
   steps of the backward recursion `V⁰ = 0`, `V^{H+1-t} = ρ_t (r_t + γ V^{H-t})`, and unrolling the
   recursion gives the reward at step `t` the weight `γ^{t-1} ρ_{1:t}`.
@@ -110,6 +112,8 @@ def pathEquiv (S A : Type u) : (H : ℕ) → ((Fin (H + 1) → S) × (Fin H → 
       left_inv := fun p => by simp [Fin.snoc_init_self]
       right_inv := fun h => by simp [Fin.init_snoc, Fin.snoc_last] }
 
+-- The history of a sequence of `H + 2` states and `H + 1` actions: that of its first `H + 1`
+-- states and `H` actions, then its last action and state.
 theorem pathEquiv_succ (H : ℕ) (p : (Fin (H + 2) → S) × (Fin (H + 1) → A)) :
     pathEquiv S A (H + 1) p = (pathEquiv S A H (Fin.init p.1, Fin.init p.2),
       (p.2 (Fin.last H), p.1 (Fin.last (H + 1)))) :=
@@ -120,14 +124,6 @@ theorem last_pathEquiv : ∀ (H : ℕ) (p : (Fin (H + 1) → S) × (Fin H → A)
     History.last H (pathEquiv S A H p) = p.1 (Fin.last H)
   | 0, _ => rfl
   | _ + 1, _ => rfl
-
--- The initial state of the history of a sequence is its first state.
-theorem origin_pathEquiv : ∀ (H : ℕ) (p : (Fin (H + 1) → S) × (Fin H → A)),
-    History.origin H (pathEquiv S A H p) = p.1 0
-  | 0, _ => rfl
-  | H + 1, p => by
-    rw [pathEquiv_succ]
-    exact origin_pathEquiv H (Fin.init p.1, Fin.init p.2)
 
 variable [Fintype S] [Fintype A] [DecidableEq S]
 
@@ -311,15 +307,14 @@ $R(s, a) \in \mathbb{R}$ and transition probabilities $P(s' \mid s, a)$ that are
 to $1$ over $s'$, let $\gamma \in \mathbb{R}$, let $\mu$ be a probability mass function on $S$, let
 $\pi_1$ (the target policy) and $\pi_0$ (the behavior policy) be stationary stochastic policies, let
 $H \in \mathbb{N}$, and let $D = (\tau^{(1)}, \ldots, \tau^{(n)})$ be a dataset of $n \ge 1$
-trajectories, each of the form $(s_1, a_1, r_1, \ldots, s_H, a_H, r_H, s_{H+1})$, in the setting
-drawn independently from $(\mu, \pi_0)$. The target is the $H$-step value
-$v^{\pi_1, H} = \sum_{t=1}^{H} \gamma^{t-1} \, \mathbb{E}_{(\mu, \pi_1)}[R(s_t, a_t)]$ of $\pi_1$
-(see `hStepValue`). On a trajectory, the per-step importance ratio is
-$\rho_t = \pi_1(a_t \mid s_t) / \pi_0(a_t \mid s_t)$ and the cumulative ratio is
-$\rho_{1:t} = \prod_{t'=1}^{t} \rho_{t'}$; on $\tau^{(i)}$ they are $\rho^{(i)}_t$ and
-$\rho^{(i)}_{1:t}$, and $w_t = \frac{1}{n} \sum_{i=1}^{n} \rho^{(i)}_{1:t}$ is their average. The
-trajectory-wise, step-wise, weighted trajectory-wise and weighted step-wise importance-sampling
-estimates of a trajectory of $D$ are
+trajectories, each of the form $(s_1, a_1, r_1, \ldots, s_H, a_H, r_H, s_{H+1})$. The target is
+the $H$-step value of $\pi_1$ under its trajectory law (see `hStepValue`),
+$v^{\pi_1, H} = \mathbb{E}_{(\mu, \pi_1)}[\sum_{t=1}^{H} \gamma^{t-1} R(s_t, a_t)]$. On a
+trajectory, the per-step importance ratio is $\rho_t = \pi_1(a_t \mid s_t) / \pi_0(a_t \mid s_t)$
+and the cumulative ratio is $\rho_{1:t} = \prod_{t'=1}^{t} \rho_{t'}$; on $\tau^{(i)}$ they are
+$\rho^{(i)}_t$ and $\rho^{(i)}_{1:t}$, and $w_t = \frac{1}{n} \sum_{i=1}^{n} \rho^{(i)}_{1:t}$ is
+their average. The trajectory-wise, step-wise, weighted trajectory-wise and weighted step-wise
+importance-sampling estimates of a trajectory of $D$ are
 
 $$
 V_{\mathrm{IS}} = \rho_{1:H} \sum_{t=1}^{H} \gamma^{t-1} r_t, \qquad
@@ -504,7 +499,8 @@ $R(s, a) \in \mathbb{R}$ and transition probabilities $P(s' \mid s, a)$ that are
 to $1$ over $s'$, with σ-algebras on $S$ and $A$ in which singletons are measurable; let
 $\gamma \in \mathbb{R}$, let $\mu$ be a probability mass function on $S$, let $\pi$ be a stationary
 stochastic policy and let $H \in \mathbb{N}$. Let $\nu$ be a measure on trajectories
-$\tau = (s_1, a_1, r_1, \ldots, s_H, a_H, r_H, s_{H+1})$ under which the states and actions have
+$\tau = (s_1, a_1, r_1, \ldots, s_H, a_H, r_H, s_{H+1})$, with the σ-algebra generated by their
+states, actions and rewards, under which the states and actions have
 the trajectory law $(\mu, \pi)$, where $s_1 \sim \mu$, $a_t \sim \pi(\cdot \mid s_t)$ and
 $s_{t+1} \sim P(\cdot \mid s_t, a_t)$, and under which each reward $r_t$ is integrable with
 conditional mean $R(s_t, a_t)$ given $(s_t, a_t)$. Then
