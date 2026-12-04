@@ -23,3 +23,15 @@ The statements below develop stable infinity categories.
 - [The colimit universal property of pointed completion](pointed-completion-universal-property.md)
 
 - [Split maps and cofiber sequences](split-cofiber-sequences/README.md)
+
+- [Monoidal universal stabilization](monoidal-universal-stabilization.md)
+
+- [Spectrification of a sequential prespectrum](sequential-prespectrum-spectrification.md)
+
+- [Presentability and stability of spectrum objects](spectrum-objects-presentable-stable.md)
+
+- [Stability of the FunL category](stable-colimit-preserving-functor-category.md)
+
+- [The universal stabilization of a presentable category](universal-stabilization.md)
+
+- [Functorial cofibers and quotient composition](cofiber-composition/README.md)

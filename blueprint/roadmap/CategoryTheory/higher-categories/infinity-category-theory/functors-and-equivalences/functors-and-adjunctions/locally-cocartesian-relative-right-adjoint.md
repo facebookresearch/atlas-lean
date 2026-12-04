@@ -11,6 +11,8 @@ The locally cocartesian transport and fiberwise counits assemble the relative co
 - [Right adjoint relative to a base infinity-category](relative-right-adjoint.md)
 - [Cocartesian Fibration](../../../../../Topology/not-yet-classified/categorical-cocartesian-sections/cocartesian-fibration.md)
 
+- [Locally cocartesian fibration](../fibrations-and-straightening/locally-cocartesian-fibration.md)
+
 ## Expansion
 
 - Expand the locally cocartesian (rather than only globally cocartesian) transport criterion, the coherent assembly of fiberwise counits, and the relative-adjunction proof in Higher Algebra 7.3.2.6. The fiberwise right adjoints alone do not supply this theorem.

@@ -29,3 +29,5 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 ## Chapters and statements
 
 - [Quasi category foundations](quasi-category-foundations/README.md)
+
+- [Simplicial path objects](simplicial-path-objects/README.md)

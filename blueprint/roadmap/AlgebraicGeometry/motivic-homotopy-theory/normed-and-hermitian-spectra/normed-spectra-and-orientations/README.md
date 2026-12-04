@@ -31,3 +31,5 @@ The statements below develop normed spectra and orientations.
 - [Stable noncommutative foundations](stable-noncommutative-foundations/README.md)
 
 - [Noncommutative norms and weighted bars](noncommutative-norm-construction/README.md)
+
+- [The noncommutative S construction and spectral unit](noncommutative-s-construction/README.md)
