@@ -260,12 +260,12 @@ theorem isCakePartition_stage {k : Fin 3} (hk : IsLargest (trimmerValues V) k) (
     · exact measurableSet_trimmedPiece _ _ _ m
     · exact ThreePieces.measurableSet_piece _ n
   · have hPS : ∀ m n, Disjoint (stagePiece V k m) ((scrapPieces V k c).piece n) := fun m n =>
-      (disjoint_trimmedPiece_trimmings hD hz hz' m).mono_right (scrapPieces_subset_scraps hk c n)
+      (disjoint_trimmedPiece_trimmings hD.2.1 hz m).mono_right (scrapPieces_subset_scraps hk c n)
     rintro (a | a) (b | b) hab
-    · exact pairwise_disjoint_trimmedPiece hD hz' fun h => hab (congrArg Sum.inl h)
+    · exact pairwise_disjoint_trimmedPiece hD.2.1 hz' fun h => hab (congrArg Sum.inl h)
     · exact hPS a b
     · exact (hPS b a).symm
-    · exact ThreePieces.pairwise_disjoint_piece hS fun h => hab (congrArg Sum.inr h)
+    · exact ThreePieces.pairwise_disjoint_piece hS.2.1 fun h => hab (congrArg Sum.inr h)
   · rw [iUnion_sumElim, ThreePieces.iUnion_piece hS, scrapPieces_whole]
     exact iUnion_trimmedPiece_union_trimmings hD hz hz'
 

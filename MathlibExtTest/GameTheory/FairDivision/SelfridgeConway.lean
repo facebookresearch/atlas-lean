@@ -9,7 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.FairDivision.SelfridgeConway
-public import MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayTrim
+public import MathlibExtTest.GameTheory.FairDivision.CutAndChoose
+import MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayCuts
+import MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayTrim
+import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -32,13 +35,17 @@ Three profiles built from `unif` and `rightHalf`.
   `1/2`. The recipient takes `(1/2, 2/3]`, worth `1/3` to the cutter, whose own scrap piece is
   worth `0` to it; still the cutter values the recipient's whole share exactly as much as its
   own, `1/3`.
--/
 
-@[expose] public section
+The teaching client imports `profileB`, `runB`, `runB_isLegal` and `runB_fair` for the strict-trim
+example. For any legal run, `run_cut_provenance` checks that the two cuts of the cake and the two
+cuts of the trimmings are Robertson–Webb answers. A strict trim is also a cut answer; when there
+is no trim, the recorded endpoint is the existing right end of the named piece.
+-/
 
 open Function MeasureTheory Set
 open MathlibExt.GameTheory.FairDivision.RobertsonWebb
 open MathlibExt.GameTheory.FairDivision.SelfridgeConway
+open MathlibExtTest.GameTheory.FairDivision.CutAndChoose
 open MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayCuts
 open MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayTrim
 
@@ -130,7 +137,7 @@ theorem selfridgeConway_profileA :
 /-! ### Profile B: a nonempty trim -/
 
 /-- A uniform cutter, a `rightHalf` trimmer and a uniform chooser. -/
-noncomputable def profileB : Fin 3 → RWValuation :=
+@[expose] public noncomputable def profileB : Fin 3 → RWValuation :=
   ![unif, rightHalf, unif]
 
 theorem cutterPieces_profileB : cutterPieces profileB = thirds :=
@@ -170,7 +177,7 @@ theorem scrapPieces_profileB : scrapPieces profileB 2 0 = ⟨false, 5 / 6, 8 / 9
 /-- The chooser takes `[0, 1/3]`, the trimmer the trimmed piece `(2/3, 5/6]`, the cutter
 `(1/3, 2/3]`; the trimmer is the recipient, takes the first scrap piece, the cutter the second,
 the chooser the third. -/
-def runB : Run :=
+@[expose] public def runB : Run :=
   ⟨2, ![1, 2, 0], ![1, 0, 2]⟩
 
 theorem runB_scrapPiece : runB.scrapPiece profileB =
@@ -183,7 +190,7 @@ theorem runB_scrapPiece : runB.scrapPiece profileB =
 
 theorem runB_recipient : runB.recipient = 1 := rfl
 
-theorem runB_isLegal : runB.IsLegal profileB where
+public theorem runB_isLegal : runB.IsLegal profileB where
   top_isLargest := by
     change IsLargest (trimmerValues profileB) 2
     rw [trimmerValues_profileB]
@@ -227,7 +234,7 @@ theorem runB_allocation : runB.allocation profileB =
   rw [stagePiece_profileB]
   fin_cases i <;> rfl
 
-theorem runB_fair : IsCakePartition (runB.allocation profileB) ∧
+public theorem runB_fair : IsCakePartition (runB.allocation profileB) ∧
     IsEnvyFree profileB (runB.allocation profileB) ∧
     IsProportional profileB (runB.allocation profileB) :=
   ⟨runB_isLegal.isCakePartition_allocation, runB_isLegal.isEnvyFree_allocation,
@@ -310,10 +317,10 @@ theorem trimCut_profileC : trimCut profileC 0 = 1 / 6 := by
     norm_num [runnerUp]
   unfold trimCut trimPoint
   change (if runnerUp (trimmerValues profileC) 0 < trimmerValues profileC 0 then
-    cutFrom unif ((cutterPieces profileC).left 0) (runnerUp (trimmerValues profileC) 0)
+    unif.cutFrom ((cutterPieces profileC).left 0) (runnerUp (trimmerValues profileC) 0)
     else (cutterPieces profileC).right 0) = 1 / 6
   rw [ite_eq_left hT, hβ, cutterPieces_profileC]
-  change cutFrom unif 0 (1 / 6) = 1 / 6
+  change unif.cutFrom 0 (1 / 6) = 1 / 6
   rw [unif_cutFrom le_rfl (by norm_num) (by norm_num)]
   norm_num
 
@@ -423,5 +430,30 @@ theorem runC_cutter_envies_scrap_only :
 /-- At most five cut points. -/
 theorem runC_cutPoints : (runC.cutPoints profileC).card ≤ 5 :=
   runC.card_cutPoints_le
+
+/-! ### Query provenance for every run -/
+
+/-- In any legal run, the cutter's two cuts of the cake and the scrap cutter's two cuts of the
+trimmings are answers of their respective `RWValuation.cut` queries. The trimmer's endpoint is a
+cut answer on a strict trim and the right end of the named piece otherwise. -/
+theorem run_cut_provenance (V : Fin 3 → RWValuation) (ρ : Run) (h : ρ.IsLegal V) :
+    (∃ hx hα, (cutterPieces V).x₁ = (V 0).cut 0 ((V 0).eval 0 1 / 3) hx hα) ∧
+    (∃ hx hα, (cutterPieces V).x₂ =
+      (V 0).cut (cutterPieces V).x₁ ((V 0).eval 0 1 / 3) hx hα) ∧
+    (Trims V ρ.top → ∃ hx hα, trimCut V ρ.top =
+      (V 1).cut ((cutterPieces V).left ρ.top) (runnerUp (trimmerValues V) ρ.top) hx hα) ∧
+    (¬ Trims V ρ.top → trimCut V ρ.top = (cutterPieces V).right ρ.top) ∧
+    (∃ hx hα, (scrapPieces V ρ.top (ρ.pick 2)).x₁ = (V ρ.scrapCutter).cut (trimCut V ρ.top)
+      ((V ρ.scrapCutter).eval (trimCut V ρ.top) ((cutterPieces V).right ρ.top) / 3) hx hα) ∧
+    (∃ hx hα, (scrapPieces V ρ.top (ρ.pick 2)).x₂ = (V ρ.scrapCutter).cut
+      (scrapPieces V ρ.top (ρ.pick 2)).x₁
+      ((V ρ.scrapCutter).eval (trimCut V ρ.top) ((cutterPieces V).right ρ.top) / 3) hx hα) := by
+  have hk := h.top_isLargest
+  obtain ⟨hc1, hc2⟩ := trisection_points_eq_cut (V 0) le_rfl zero_le_one le_rfl
+  obtain ⟨hs1, hs2⟩ := trisection_points_eq_cut (V ρ.scrapCutter) (trimCut_nonneg hk)
+    (trimCut_mem hk).2 (ThreePieces.right_le_x₃ (cutterPieces_isOrdered V) ρ.top)
+  exact ⟨hc1, hc2,
+    fun hT => trimPoint_eq_cut_of_lt (V 1) (cutterPieces_isOrdered V) le_rfl le_rfl hk hT,
+    fun hT => trimPoint_of_not_lt (V 1) _ _ hT, hs1, hs2⟩
 
 end MathlibExtTest.GameTheory.FairDivision.SelfridgeConway

@@ -8,9 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.FairDivision.SelfridgeConwayEnvy
-public import MathlibExt.GameTheory.FairDivision.SelfridgeConwayCuts
-public import MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayCuts
+import MathlibExt.GameTheory.FairDivision.SelfridgeConwayEnvy
+import MathlibExt.GameTheory.FairDivision.SelfridgeConwayCuts
+import MathlibExtTest.GameTheory.FairDivision.CutAndChoose
+import MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayCuts
+import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -26,11 +28,10 @@ import Mathlib.Tactic.NormNum
   `(1/2, 3/4] ∪ [0, 1/4]`.
 -/
 
-@[expose] public section
-
 open Function MeasureTheory Set
 open MathlibExt.GameTheory.FairDivision.RobertsonWebb
 open MathlibExt.GameTheory.FairDivision.SelfridgeConway
+open MathlibExtTest.GameTheory.FairDivision.CutAndChoose
 open MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayCuts
 
 namespace MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayEnvy
@@ -101,7 +102,7 @@ theorem isCakePartition_quarters : IsCakePartition (Sum.elim quarters.piece scra
       · exact MeasurableSet.empty
       · exact MeasurableSet.empty
   · rintro (a | a) (b | b) hab
-    · exact ThreePieces.pairwise_disjoint_piece quarters_isOrdered fun h => hab (congrArg _ h)
+    · exact ThreePieces.pairwise_disjoint_piece quarters_isOrdered.2.1 fun h => hab (congrArg _ h)
     · exact hPS a b
     · exact (hPS b a).symm
     · exact hSS fun h => hab (congrArg _ h)
