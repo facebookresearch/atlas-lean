@@ -20,7 +20,7 @@ import Mathlib.Analysis.ODE.Gronwall
 # Barrier of the admissible and robust invariant sets for the SIR infection cap
 
 Normalized susceptible and infectious proportions `S, I` evolve under a contact rate
-`β(t) ∈ [β_min, β_max]`, `0 < β_min ≤ β_max` (`IsContactRate`, Lebesgue measurable), that should
+`β(t) ∈ [β_min, β_max]`, `0 < β_min ≤ β_max` (`IsContactRate`, Borel measurable), that should
 keep the infectious proportion below a hard cap `I_max`:
 
   `S' = -β(t) S I`,   `I' = β(t) S I - γ I`,   `I(t) ≤ I_max`,
@@ -93,14 +93,14 @@ open ICUConstrainedSIR (boundary threshold firstIntegral triangle boundary_of_lt
 
 /-! ### Setting -/
 
-/-- **Contact-rate input.** A contact rate with bounds `βmin ≤ βmax` is a Lebesgue-measurable
+/-- **Contact-rate input.** A contact rate with bounds `βmin ≤ βmax` is a Borel-measurable
 function `β : ℝ → ℝ` with `βmin ≤ β(t) ≤ βmax` at every time `t`: `βmax` is the nominal contact rate
 and `βmin` the strongest feasible social distancing.
 
-Source: Esterhuizen, Lévine and Streif, arXiv:2109.05754, Section 4.1, eq. (21), with
-Lebesgue-measurable inputs as in Section 3. -/
+Source: Esterhuizen, Lévine and Streif, arXiv:2109.05754, Section 4.1, eq. (21). Section 3 takes
+Lebesgue-measurable inputs; here they are Borel measurable. -/
 structure IsContactRate (βmin βmax : ℝ) (b : ℝ → ℝ) : Prop where
-  /-- The input is Lebesgue measurable. -/
+  /-- The input is Borel measurable. -/
   measurable : Measurable b
   /-- The input is at least `βmin`. -/
   lower : ∀ t, βmin ≤ b t
