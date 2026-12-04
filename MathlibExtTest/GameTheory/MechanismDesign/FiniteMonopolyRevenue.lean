@@ -40,7 +40,7 @@ private theorem posted_bound (p : ℝ) (hp : 0 ≤ p) : postedRevenue v mass p �
   refine postedRevenue_le_of_candidates mass_nonneg (by norm_num) (fun i _ => ?_) hp
   fin_cases i <;> norm_num [postedRevenue, tailMass, v, mass, Fin.sum_univ_succ]
 
--- The optimal posted mechanism attains the bound over *all* real prices and DSIC/IR lotteries.
+-- The optimal posted mechanism attains the bound over all nonnegative prices and DSIC/IR lotteries.
 example : ∃ p, (∀ i, postedAllocation p (v i) ∈ Set.Icc 0 1) ∧
     (∀ i j, v i * postedAllocation p (v j) - postedPayment p (v j) ≤
       v i * postedAllocation p (v i) - postedPayment p (v i)) ∧
