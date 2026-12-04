@@ -58,17 +58,19 @@ variable {N m : ℕ} {π : ℕ → ℝ}
 theorem sum_increments (h0 : π 0 = 0) (i : ℕ) : ∑ k ∈ range i, (π (k + 1) - π k) = π i := by
   rw [Finset.sum_range_sub π i, h0, sub_zero]
 
--- From the one-step comparisons below `N`, the increments of `π` compare pairwise:
--- `s j ≤ s k` for `j ≤ k < N`.
-theorem increments_le_of_step_le (h : ∀ k, k + 1 < N → π (k + 1) - π k ≤ π (k + 2) - π (k + 1))
-    {j k : ℕ} (hjk : j ≤ k) (hk : k < N) : π (j + 1) - π j ≤ π (k + 1) - π k := by
+-- From the one-step comparisons from `m` on, the increments of `π` compare pairwise:
+-- `s j ≤ s k` for `m ≤ j ≤ k < N`.
+theorem increments_le_of_step_le
+    (h : ∀ k, m ≤ k → k + 1 < N → π (k + 1) - π k ≤ π (k + 2) - π (k + 1))
+    {j k : ℕ} (hmj : m ≤ j) (hjk : j ≤ k) (hk : k < N) :
+    π (j + 1) - π j ≤ π (k + 1) - π k := by
   induction k with
   | zero =>
     obtain rfl : j = 0 := by omega
     exact le_rfl
   | succ k ih =>
     rcases Nat.lt_or_ge j (k + 1) with hj | hj
-    · exact (ih (by omega) (by omega)).trans (h k (by omega))
+    · exact (ih (by omega) (by omega)).trans (h k (by omega) (by omega))
     · obtain rfl : j = k + 1 := by omega
       exact le_rfl
 

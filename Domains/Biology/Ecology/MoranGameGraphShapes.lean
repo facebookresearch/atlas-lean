@@ -529,4 +529,438 @@ theorem tendsto_pow_gameMatrix_last (i : Fin (N + 1)) :
 
 end Chain
 
+/-! ### The relative fitness crosses `1` at most once -/
+
+-- The difference of the two fitnesses is an affine function of `i`.
+theorem fitA_sub_fitB_eq (hN : 2 ≤ N) (i : ℕ) :
+    fitA N a b w i - fitB N c d w i = (fitA N a b w 1 - fitB N c d w 1) +
+      ((i : ℝ) - 1) * (w * (a - b - c + d) / ((N : ℝ) - 1)) := by
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hden : (N : ℝ) - 1 ≠ 0 := by intro h; linarith [h]
+  unfold fitA fitB
+  field_simp
+  ring
+
+-- The cast of `N - 1` to the reals.
+theorem cast_pred (hN : 2 ≤ N) : ((N - 1 : ℕ) : ℝ) = (N : ℝ) - 1 := by
+  have : (1 : ℕ) ≤ N := by omega
+  push_cast [Nat.cast_sub this]
+  ring
+
+-- If the fitness of `A` exceeds that of `B` at both `1` and `N - 1`, it does so at every
+-- interior state: an affine function positive at both ends of an interval is positive on it.
+theorem fitB_lt_fitA_of_ends (hN : 2 ≤ N) (h1 : fitB N c d w 1 < fitA N a b w 1)
+    (h2 : fitB N c d w (N - 1) < fitA N a b w (N - 1)) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
+    fitB N c d w i < fitA N a b w i := by
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast hi0
+  have hiN' : (i : ℝ) ≤ (N : ℝ) - 1 := by
+    have : i + 1 ≤ N := hiN
+    have : ((i : ℝ)) + 1 ≤ N := by exact_mod_cast this
+    linarith
+  have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
+  have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
+  rw [cast_pred hN] at hend
+  set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
+  rcases le_or_gt 0 s with hsp | hsn
+  · nlinarith
+  · nlinarith
+
+-- The mirror statement: a fitness of `A` below that of `B` at both ends stays below.
+theorem fitA_lt_fitB_of_ends (hN : 2 ≤ N) (h1 : fitA N a b w 1 < fitB N c d w 1)
+    (h2 : fitA N a b w (N - 1) < fitB N c d w (N - 1)) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
+    fitA N a b w i < fitB N c d w i := by
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast hi0
+  have hiN' : (i : ℝ) ≤ (N : ℝ) - 1 := by
+    have : i + 1 ≤ N := hiN
+    have : ((i : ℝ)) + 1 ≤ N := by exact_mod_cast this
+    linarith
+  have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
+  have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
+  rw [cast_pred hN] at hend
+  set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
+  rcases le_or_gt 0 s with hsp | hsn
+  · nlinarith
+  · nlinarith
+
+-- With the fitness of `A` above that of `B` at `1` and below it at `N - 1`, the difference of
+-- the two fitnesses strictly decreases over the interior states.
+theorem fitA_sub_fitB_strictAnti (hN : 2 ≤ N) (h1 : fitB N c d w 1 < fitA N a b w 1)
+    (h2 : fitA N a b w (N - 1) < fitB N c d w (N - 1)) {i j : ℕ} (hi0 : 1 ≤ i) (hij : i < j)
+    (hjN : j < N) :
+    fitA N a b w j - fitB N c d w j < fitA N a b w i - fitB N c d w i := by
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast hi0
+  have hij' : (i : ℝ) < j := by exact_mod_cast hij
+  have hjN' : (j : ℝ) ≤ (N : ℝ) - 1 := by
+    have : j + 1 ≤ N := hjN
+    have : ((j : ℝ)) + 1 ≤ N := by exact_mod_cast this
+    linarith
+  have hN3 : (3 : ℝ) ≤ N := by
+    by_contra hcon
+    push Not at hcon
+    have : N = 2 := by
+      have : (N : ℝ) < 3 := hcon
+      have : N < 3 := by exact_mod_cast this
+      omega
+    subst this
+    norm_num at h1 h2
+    linarith
+  have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
+  have hj := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN j
+  have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
+  rw [cast_pred hN] at hend
+  set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
+  have hsneg : s < 0 := by nlinarith
+  nlinarith
+
+-- The mirror statement for the coordination case.
+theorem fitA_sub_fitB_strictMono (hN : 2 ≤ N) (h1 : fitA N a b w 1 < fitB N c d w 1)
+    (h2 : fitB N c d w (N - 1) < fitA N a b w (N - 1)) {i j : ℕ} (hi0 : 1 ≤ i) (hij : i < j)
+    (hjN : j < N) :
+    fitA N a b w i - fitB N c d w i < fitA N a b w j - fitB N c d w j := by
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast hi0
+  have hij' : (i : ℝ) < j := by exact_mod_cast hij
+  have hjN' : (j : ℝ) ≤ (N : ℝ) - 1 := by
+    have : j + 1 ≤ N := hjN
+    have : ((j : ℝ)) + 1 ≤ N := by exact_mod_cast this
+    linarith
+  have hN3 : (3 : ℝ) ≤ N := by
+    by_contra hcon
+    push Not at hcon
+    have : N = 2 := by
+      have : (N : ℝ) < 3 := hcon
+      have : N < 3 := by exact_mod_cast this
+      omega
+    subst this
+    norm_num at h1 h2
+    linarith
+  have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
+  have hj := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN j
+  have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
+  rw [cast_pred hN] at hend
+  set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
+  have hspos : 0 < s := by nlinarith
+  nlinarith
+
+section Scenarios
+
+variable (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w)
+  (hw1 : w ≤ 1)
+
+include hN ha hb hc hd hw0 hw1
+
+-- The relative fitness exceeds `1` exactly when the fitness of `A` exceeds that of `B`.
+omit ha hb in
+theorem one_lt_ratio_iff {i : ℕ} (hiN : i < N) :
+    1 < ratio N a b c d w i ↔ fitB N c d w i < fitA N a b w i :=
+  one_lt_div (fitB_pos hN hc hd hw0 hw1 hiN)
+
+omit ha hb in
+theorem ratio_lt_one_iff {i : ℕ} (hiN : i < N) :
+    ratio N a b c d w i < 1 ↔ fitA N a b w i < fitB N c d w i :=
+  div_lt_one (fitB_pos hN hc hd hw0 hw1 hiN)
+
+omit ha hb in
+theorem ratio_le_one_iff {i : ℕ} (hiN : i < N) :
+    ratio N a b c d w i ≤ 1 ↔ fitA N a b w i ≤ fitB N c d w i :=
+  div_le_one (fitB_pos hN hc hd hw0 hw1 hiN)
+
+-- **Dominance of `A`.** If `r 1 > 1` and `r (N-1) > 1`, then `r i > 1` at every interior state.
+omit ha hb in
+theorem one_lt_ratio_of_ends (h1 : 1 < ratio N a b c d w 1)
+    (h2 : 1 < ratio N a b c d w (N - 1)) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
+    1 < ratio N a b c d w i := by
+  rw [one_lt_ratio_iff hN hc hd hw0 hw1 hiN]
+  exact fitB_lt_fitA_of_ends hN ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h1)
+    ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h2) hi0 hiN
+
+-- **Dominance of `B`.** If `r 1 < 1` and `r (N-1) < 1`, then `r i < 1` at every interior state.
+omit ha hb in
+theorem ratio_lt_one_of_ends (h1 : ratio N a b c d w 1 < 1)
+    (h2 : ratio N a b c d w (N - 1) < 1) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
+    ratio N a b c d w i < 1 := by
+  rw [ratio_lt_one_iff hN hc hd hw0 hw1 hiN]
+  exact fitA_lt_fitB_of_ends hN ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h1)
+    ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h2) hi0 hiN
+
+-- **Coexistence.** If `r 1 > 1 > r (N-1)`, there is a least interior state `m` with `r m ≤ 1`;
+-- before it `r > 1` and after it `r < 1`.
+omit ha hb in
+theorem exists_pivot_coexistence (h1 : 1 < ratio N a b c d w 1)
+    (h2 : ratio N a b c d w (N - 1) < 1) :
+    ∃ m, 1 ≤ m ∧ m < N ∧ (∀ i, 1 ≤ i → i < m → 1 < ratio N a b c d w i) ∧
+      ratio N a b c d w m ≤ 1 ∧ ∀ i, m < i → i < N → ratio N a b c d w i < 1 := by
+  classical
+  have hex : ∃ i, 1 ≤ i ∧ i < N ∧ ratio N a b c d w i ≤ 1 :=
+    ⟨N - 1, by omega, by omega, h2.le⟩
+  set m := Nat.find hex with hm
+  obtain ⟨hm1, hmN, hmr⟩ := Nat.find_spec hex
+  refine ⟨m, hm1, hmN, fun i hi0 him => ?_, hmr, fun i hmi hiN => ?_⟩
+  · by_contra hcon
+    push Not at hcon
+    exact Nat.find_min hex him ⟨hi0, by omega, hcon⟩
+  · rw [ratio_lt_one_iff hN hc hd hw0 hw1 hiN]
+    have hstrict := fitA_sub_fitB_strictAnti (a := a) (b := b) (c := c) (d := d) (w := w) hN
+      ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h1)
+      ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h2) hm1 hmi hiN
+    have hle := (ratio_le_one_iff hN hc hd hw0 hw1 hmN).1 hmr
+    linarith
+
+-- **Coordination.** If `r 1 < 1 < r (N-1)`, there is a least interior state `m` with `r m ≥ 1`;
+-- before it `r < 1` and after it `r > 1`.
+omit ha hb in
+theorem exists_pivot_coordination (h1 : ratio N a b c d w 1 < 1)
+    (h2 : 1 < ratio N a b c d w (N - 1)) :
+    ∃ m, 1 ≤ m ∧ m < N ∧ (∀ i, 1 ≤ i → i < m → ratio N a b c d w i < 1) ∧
+      1 ≤ ratio N a b c d w m ∧ ∀ i, m < i → i < N → 1 < ratio N a b c d w i := by
+  classical
+  have hex : ∃ i, 1 ≤ i ∧ i < N ∧ 1 ≤ ratio N a b c d w i :=
+    ⟨N - 1, by omega, by omega, h2.le⟩
+  set m := Nat.find hex with hm
+  obtain ⟨hm1, hmN, hmr⟩ := Nat.find_spec hex
+  refine ⟨m, hm1, hmN, fun i hi0 him => ?_, hmr, fun i hmi hiN => ?_⟩
+  · by_contra hcon
+    push Not at hcon
+    exact Nat.find_min hex him ⟨hi0, by omega, hcon⟩
+  · rw [one_lt_ratio_iff hN hc hd hw0 hw1 hiN]
+    have hstrict := fitA_sub_fitB_strictMono (a := a) (b := b) (c := c) (d := d) (w := w) hN
+      ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h1)
+      ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h2) hm1 hmi hiN
+    have hge' : fitB N c d w m ≤ fitA N a b w m := by
+      by_contra hcon
+      push Not at hcon
+      exact absurd ((ratio_lt_one_iff hN hc hd hw0 hw1 hmN).2 hcon) (not_lt.2 hmr)
+    linarith
+
+/-! ### The increments of the fixation probability -/
+
+-- The recursion `d (i+1) = r i⁻¹ d i` of the increments of the fixation probability.
+theorem increment_succ {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
+    fixation N a b c d w (i + 1) - fixation N a b c d w i =
+      (ratio N a b c d w i)⁻¹ * (fixation N a b c d w i - fixation N a b c d w (i - 1)) := by
+  obtain ⟨q, hq⟩ : ∃ q, i = q + 1 := ⟨i - 1, by omega⟩
+  have h1 := fixation_succ_sub (N := N) (a := a) (b := b) (c := c) (d := d) (w := w) i
+  have h2 := fixation_succ_sub (N := N) (a := a) (b := b) (c := c) (d := d) (w := w) q
+  have hrho : rho (up N a b c d w) (down N a b c d w) (q + 1) =
+      rho (up N a b c d w) (down N a b c d w) q *
+        (down N a b c d w (q + 1) / up N a b c d w (q + 1)) := rho_succ _ _ q
+  rw [hq] at h1 ⊢
+  rw [Nat.add_sub_cancel, h1, h2, hrho, ← hq,
+    down_div_up hN ha hb hc hd hw0 hw1 hi0 hiN]
+  ring
+
+-- Where `r i > 1` the increments decrease, where `r i < 1` they increase, and where `r i ≤ 1`
+-- they do not decrease.
+theorem increment_lt_of_one_lt_ratio {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
+    (hr : 1 < ratio N a b c d w i) :
+    fixation N a b c d w (i + 1) - fixation N a b c d w i <
+      fixation N a b c d w i - fixation N a b c d w (i - 1) := by
+  have hdpos : 0 < fixation N a b c d w i - fixation N a b c d w (i - 1) := by
+    have := fixation_lt_succ hN ha hb hc hd hw0 hw1 (i := i - 1) (by omega)
+    rw [show i - 1 + 1 = i by omega] at this
+    linarith
+  rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN]
+  have hinv : (ratio N a b c d w i)⁻¹ < 1 := by
+    rw [inv_lt_one_iff₀]
+    right
+    exact hr
+  nlinarith
+
+theorem lt_increment_of_ratio_lt_one {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
+    (hr : ratio N a b c d w i < 1) :
+    fixation N a b c d w i - fixation N a b c d w (i - 1) <
+      fixation N a b c d w (i + 1) - fixation N a b c d w i := by
+  have hdpos : 0 < fixation N a b c d w i - fixation N a b c d w (i - 1) := by
+    have := fixation_lt_succ hN ha hb hc hd hw0 hw1 (i := i - 1) (by omega)
+    rw [show i - 1 + 1 = i by omega] at this
+    linarith
+  have hrpos : 0 < ratio N a b c d w i := by
+    unfold ratio
+    exact div_pos (fitA_pos hN ha hb hw0 hw1 hi0 hiN.le) (fitB_pos hN hc hd hw0 hw1 hiN)
+  rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN]
+  have hinv : 1 < (ratio N a b c d w i)⁻¹ := by
+    rw [one_lt_inv_iff₀]
+    exact ⟨hrpos, hr⟩
+  nlinarith
+
+theorem le_increment_of_ratio_le_one {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
+    (hr : ratio N a b c d w i ≤ 1) :
+    fixation N a b c d w i - fixation N a b c d w (i - 1) ≤
+      fixation N a b c d w (i + 1) - fixation N a b c d w i := by
+  rcases lt_or_eq_of_le hr with hlt | heq
+  · exact (lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 hi0 hiN hlt).le
+  · have hdpos : 0 < fixation N a b c d w i - fixation N a b c d w (i - 1) := by
+      have := fixation_lt_succ hN ha hb hc hd hw0 hw1 (i := i - 1) (by omega)
+      rw [show i - 1 + 1 = i by omega] at this
+      linarith
+    rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN, heq]
+    simp
+
+theorem increment_le_of_one_le_ratio {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
+    (hr : 1 ≤ ratio N a b c d w i) :
+    fixation N a b c d w (i + 1) - fixation N a b c d w i ≤
+      fixation N a b c d w i - fixation N a b c d w (i - 1) := by
+  rcases lt_or_eq_of_le hr with hlt | heq
+  · exact (increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 hi0 hiN hlt).le
+  · have hdpos : 0 < fixation N a b c d w i - fixation N a b c d w (i - 1) := by
+      have := fixation_lt_succ hN ha hb hc hd hw0 hw1 (i := i - 1) (by omega)
+      rw [show i - 1 + 1 = i by omega] at this
+      linarith
+    rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN, ← heq]
+    simp
+
+/-! ### The closed form, the neutral case and frequency-independent fitness -/
+
+-- The increments `ρ k` of the scale function are the products `∏_{m=1}^{k} r m⁻¹`.
+theorem rho_eq_prod {k : ℕ} (hk : k < N) :
+    rho (up N a b c d w) (down N a b c d w) k =
+      ∏ m ∈ Finset.Icc 1 k, (ratio N a b c d w m)⁻¹ := by
+  induction k with
+  | zero => simp [rho_zero]
+  | succ k ih =>
+    rw [rho_succ, ih (by omega), Finset.prod_Icc_succ_top (by omega),
+      down_div_up hN ha hb hc hd hw0 hw1 (by omega) hk]
+
+-- The scale function at `N`: `S N = 1 + ∑_{j=1}^{N-1} ∏_{k=1}^{j} r k⁻¹`.
+theorem scale_eq_sum_prod :
+    scale (up N a b c d w) (down N a b c d w) N =
+      1 + ∑ j ∈ Finset.Icc 1 (N - 1), ∏ k ∈ Finset.Icc 1 j, (ratio N a b c d w k)⁻¹ := by
+  have hIcc : Finset.Icc 1 (N - 1) = Finset.Ico 1 N := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_Ico]
+    omega
+  unfold scale
+  rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega), rho_zero, hIcc]
+  congr 1
+  exact Finset.sum_congr rfl fun j hj => rho_eq_prod hN ha hb hc hd hw0 hw1
+    (by simp only [Finset.mem_Ico] at hj; omega)
+
+-- The fixation probability of a single `A` individual, `ρ_A = π 1`.
+theorem fixation_one_eq :
+    fixation N a b c d w 1 =
+      (1 + ∑ j ∈ Finset.Icc 1 (N - 1), ∏ k ∈ Finset.Icc 1 j, (ratio N a b c d w k)⁻¹)⁻¹ := by
+  rw [← scale_eq_sum_prod hN ha hb hc hd hw0 hw1]
+  unfold fixation
+  rw [scale_one, inv_eq_one_div]
+
+-- In the neutral case `w = 0` every relative fitness is `1`.
+omit hN ha hb hc hd hw0 hw1 in
+theorem ratio_eq_one_of_neutral (hw : w = 0) {i : ℕ} : ratio N a b c d w i = 1 := by
+  subst hw
+  simp [ratio, fitA, fitB]
+
+-- In the neutral case the fixation probability is `i / N`.
+theorem fixation_eq_of_neutral (hw : w = 0) {i : ℕ} (hi : i ≤ N) :
+    fixation N a b c d w i = (i : ℝ) / N := by
+  have hrho : ∀ k, k < N → rho (up N a b c d w) (down N a b c d w) k = 1 := by
+    intro k hk
+    rw [rho_eq_prod hN ha hb hc hd hw0 hw1 hk]
+    exact Finset.prod_eq_one fun m _ => by
+      rw [ratio_eq_one_of_neutral (N := N) (a := a) (b := b) (c := c) (d := d) hw]; norm_num
+  have hscale : ∀ j, j ≤ N → scale (up N a b c d w) (down N a b c d w) j = (j : ℝ) := by
+    intro j hj
+    unfold scale
+    rw [Finset.sum_congr rfl fun k hk => hrho k (by simp only [Finset.mem_range] at hk; omega)]
+    simp
+  unfold fixation
+  rw [hscale i hi, hscale N le_rfl]
+
+-- With frequency-independent fitness (`a = b` and `c = d`) every relative fitness is the same.
+omit ha hc hw0 hw1 in
+theorem ratio_eq_of_freqIndep (hab : a = b) (hcd : c = d) (i : ℕ) :
+    ratio N a b c d w i = ratio N a b c d w 1 := by
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hden : (N : ℝ) - 1 ≠ 0 := by intro h; linarith [h]
+  have hfA : fitA N a b w i = fitA N a b w 1 := by
+    unfold fitA
+    subst hab
+    field_simp
+    ring
+  have hfB : fitB N c d w i = fitB N c d w 1 := by
+    unfold fitB
+    subst hcd
+    field_simp
+    ring
+  unfold ratio
+  rw [hfA, hfB]
+
+/-- **The two-strategy Moran game with frequency-independent fitness.** When `a = b` and `c = d`
+the fitnesses do not depend on the number of `A` individuals, so every relative fitness equals
+`r = r 1`, and for `r ≠ 1` the fixation probability of a single `A` individual is the fixation
+probability `(1 - r⁻¹) / (1 - r⁻¹ ^ N)` of a single mutant of relative fitness `r` in the Moran
+process with constant fitness.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, which recovers the frequency-independent Moran
+process of Population Genetics by taking `a = b` and `c = d`. -/
+theorem fixation_one_eq_moranFixation (hab : a = b) (hcd : c = d)
+    (hr : ratio N a b c d w 1 ≠ 1) :
+    fixation N a b c d w 1 =
+      WantedExt.Biology.Ecology.IsothermalTheoremWanted.moranFixation
+        (ratio N a b c d w 1) N := by
+  have hrho : ∀ k, k < N → rho (up N a b c d w) (down N a b c d w) k =
+      (ratio N a b c d w 1)⁻¹ ^ k := by
+    intro k hk
+    rw [rho_eq_prod hN ha hb hc hd hw0 hw1 hk,
+      Finset.prod_congr rfl fun m hm => by
+        simp only [Finset.mem_Icc] at hm
+        rw [ratio_eq_of_freqIndep hN hb hd hab hcd m],
+      Finset.prod_const, Nat.card_Icc]
+    congr 1
+  have hscale : scale (up N a b c d w) (down N a b c d w) N =
+      (1 - (ratio N a b c d w 1)⁻¹ ^ N) / (1 - (ratio N a b c d w 1)⁻¹) := by
+    unfold scale
+    rw [Finset.sum_congr rfl fun k hk => hrho k (by simp only [Finset.mem_range] at hk; omega)]
+    have hinv : (ratio N a b c d w 1)⁻¹ ≠ 1 := by
+      rw [Ne, inv_eq_one]
+      exact hr
+    rw [geom_sum_eq hinv, ← neg_div_neg_eq]
+    congr 1 <;> ring
+  unfold fixation WantedExt.Biology.Ecology.IsothermalTheoremWanted.moranFixation
+  rw [scale_one, hscale, one_div, inv_div]
+
+/-! ### The shape of the graph in each evolutionary scenario -/
+
+-- In the dominance scenario `B ←← A` the increments strictly increase: the graph is convex.
+theorem increments_strictMono_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
+    (h2 : ratio N a b c d w (N - 1) < 1) {j k : ℕ} (hjk : j < k) (hk : k < N) :
+    fixation N a b c d w (j + 1) - fixation N a b c d w j <
+      fixation N a b c d w (k + 1) - fixation N a b c d w k := by
+  have step : ∀ l, l + 1 < N → fixation N a b c d w (l + 1) - fixation N a b c d w l <
+      fixation N a b c d w (l + 2) - fixation N a b c d w (l + 1) := by
+    intro l hl
+    have := lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega) hl
+      (ratio_lt_one_of_ends hN hc hd hw0 hw1 h1 h2 (by omega) hl)
+    simpa using this
+  calc fixation N a b c d w (j + 1) - fixation N a b c d w j
+      < fixation N a b c d w (j + 2) - fixation N a b c d w (j + 1) := step j (by omega)
+    _ ≤ fixation N a b c d w (k + 1) - fixation N a b c d w k :=
+        MathlibExt.Order.SequenceChord.increments_le_of_step_le
+          (π := fun n => fixation N a b c d w n) (m := 0) (N := N)
+          (fun l _ hl => (step l hl).le) (Nat.zero_le _) (by omega) hk
+
+-- In the dominance scenario `B →→ A` the increments strictly decrease: the graph is concave.
+theorem increments_strictAnti_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
+    (h2 : 1 < ratio N a b c d w (N - 1)) {j k : ℕ} (hjk : j < k) (hk : k < N) :
+    fixation N a b c d w (k + 1) - fixation N a b c d w k <
+      fixation N a b c d w (j + 1) - fixation N a b c d w j := by
+  have step : ∀ l, l + 1 < N → fixation N a b c d w (l + 2) - fixation N a b c d w (l + 1) <
+      fixation N a b c d w (l + 1) - fixation N a b c d w l := by
+    intro l hl
+    have := increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega) hl
+      (one_lt_ratio_of_ends hN hc hd hw0 hw1 h1 h2 (by omega) hl)
+    simpa using this
+  calc fixation N a b c d w (k + 1) - fixation N a b c d w k
+      ≤ fixation N a b c d w (j + 2) - fixation N a b c d w (j + 1) :=
+        MathlibExt.Order.SequenceChord.increments_le_of_step_ge
+          (π := fun n => fixation N a b c d w n) (m := N - 1)
+          (fun l hl => (step l (by omega)).le) (by omega) (by omega)
+    _ < fixation N a b c d w (j + 1) - fixation N a b c d w j := step j (by omega)
+
+end Scenarios
+
 end Domains.Biology.Ecology.MoranGameGraphShapes
