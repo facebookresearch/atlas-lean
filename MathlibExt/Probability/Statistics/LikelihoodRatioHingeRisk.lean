@@ -196,14 +196,6 @@ private theorem integrable_likelihoodRatioRule_mul {ρ : Measure Ω} {f₀ f₁ 
   unfold likelihoodRatioRule
   split_ifs <;> simp
 
-private theorem integrable_min {ρ : Measure Ω} {f₀ f₁ : Ω → ℝ} {ω : ℝ} (hf₀ : Measurable f₀)
-    (hf₁ : Measurable f₁) (hi₀ : Integrable f₀ ρ) (hi₁ : Integrable f₁ ρ) :
-    Integrable (fun x => min (f₀ x) (ω * f₁ x)) ρ := by
-  refine (hi₀.norm.fun_add (hi₁.const_mul ω).norm).mono'
-    (hf₀.min (hf₁.const_mul ω)).aestronglyMeasurable (ae_of_all _ fun x => ?_)
-  rcases min_choice (f₀ x) (ω * f₁ x) with h | h <;> rw [h] <;>
-    linarith [norm_nonneg (f₀ x), norm_nonneg (ω * f₁ x)]
-
 private theorem integrable_hingeIntegrand {ρ : Measure Ω} {f₀ f₁ K : Ω → ℝ} {ω δ : ℝ}
     (hδ : 0 ≤ δ) (hK : AEMeasurable K ρ) (hK0 : ∀ᵐ x ∂ρ, 0 ≤ K x)
     (hKi : Integrable (fun x => K x * f₀ x) ρ) (hi₁ : Integrable f₁ ρ) :
@@ -259,7 +251,7 @@ theorem hingeRisk_likelihoodRatioRule_le {ρ : Measure Ω} {f₀ f₁ K : Ω →
     hingeRisk ρ f₀ f₁ ω δ (likelihoodRatioRule f₀ f₁ ω) ≤ hingeRisk ρ f₀ f₁ ω δ K := by
   rw [hingeRisk_likelihoodRatioRule hf₀ hf₁ hi₀ hi₁ hδ, ← integral_const_mul,
     hingeRisk_eq_integral hδ hK hK0 hKi hi₁]
-  refine integral_mono_ae ((integrable_min hf₀ hf₁ hi₀ hi₁).const_mul δ)
+  refine integral_mono_ae ((hi₀.inf (hi₁.const_mul ω)).const_mul δ)
     (integrable_hingeIntegrand hδ hK hK0 hKi hi₁) ?_
   filter_upwards [hK0, h₀] with x hk ha
   exact min_le_hingeIntegrand hδ ha hk
@@ -283,7 +275,8 @@ theorem ae_min_one_eq_likelihoodRatioRule {ρ : Measure Ω} {f₀ f₁ K : Ω �
     (hle : hingeRisk ρ f₀ f₁ ω δ K ≤ hingeRisk ρ f₀ f₁ ω δ (likelihoodRatioRule f₀ f₁ ω)) :
     ∀ᵐ x ∂ρ, f₀ x ≠ ω * f₁ x → min (K x) 1 = likelihoodRatioRule f₀ f₁ ω x := by
   have hgi := integrable_hingeIntegrand (ω := ω) hδ.le hK hK0 hKi hi₁
-  have hmi := (integrable_min (ω := ω) hf₀ hf₁ hi₀ hi₁).const_mul δ
+  have hmi : Integrable (fun x => δ * min (f₀ x) (ω * f₁ x)) ρ :=
+    (hi₀.inf (hi₁.const_mul ω)).const_mul δ
   have hpos : 0 ≤ᵐ[ρ] fun x => (δ * K x * f₀ x + ω * (max 0 (δ - δ * K x) * f₁ x))
       - δ * min (f₀ x) (ω * f₁ x) := by
     filter_upwards [hK0, h₀] with x hk ha
