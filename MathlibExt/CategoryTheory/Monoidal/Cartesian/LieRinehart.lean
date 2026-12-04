@@ -23,9 +23,15 @@ internal ring map `i : R ⟶ A` (`IsLieRinehartAlgebra`) moreover has an anchor 
 
 At every stage `T`, the generalized elements carry the corresponding Mathlib structures on the type
 synonyms `Sections` and `Functions`: a `LieRinehartRing (T ⟶ A) (T ⟶ L)` and, for commutative `R`,
-a `LieRinehartAlgebra (T ⟶ R) (T ⟶ A) (T ⟶ L)`. The laws are equivalent to equalities of morphisms
-out of the products of their variables (`LieRinehartEquations`), and every internal module carries
-the abelian structure with zero bracket and zero anchor (`IsLieRinehartAlgebra.zero`).
+a `LieRinehartAlgebra (T ⟶ R) (T ⟶ A) (T ⟶ L)`.
+
+The laws of an internal Lie–Rinehart ring are equivalent to equalities of morphisms out of the
+products of their variables, collected in `LieRinehartEquations`
+(`isLieRinehartRing_iff_lieRinehartEquations`). These are the ring laws only. An internal
+Lie–Rinehart algebra over `i` also needs its anchor to kill the image of `R`, the further equality
+`lift (fst L R) (snd L R ≫ i) ≫ anchor = 0` of morphisms `L ⊗ R ⟶ A`; `isLieRinehartAlgebra_iff`
+gives the full criterion. Every internal module carries the abelian structure with zero bracket and
+zero anchor (`IsLieRinehartAlgebra.zero`).
 
 ## References
 
@@ -92,9 +98,9 @@ structure IsLieRinehartRing (L : C) [ModuleObj A L] (bracket : L ⊗ L ⟶ L)
   lie_smul : ∀ {T : C} (x y : T ⟶ L) (a : T ⟶ A),
     lift x (a • y) ≫ bracket = a • (lift x y ≫ bracket) + (lift x a ≫ anchor) • y
 
-/-- An internal Lie–Rinehart algebra over an internal ring map `i : R ⟶ A`: an internal
-Lie–Rinehart ring `(L, bracket, anchor)` over `A` (`IsLieRinehartRing`) whose anchor kills the
-image of `R`: `x(r ≫ i) = 0` for all generalized `x : T ⟶ L` and `r : T ⟶ R`. -/
+/-- An internal Lie–Rinehart algebra over an internal ring map `i : R ⟶ A` into a commutative ring
+object: an internal Lie–Rinehart ring `(L, bracket, anchor)` over `A` (`IsLieRinehartRing`) whose
+anchor kills the image of `R`: `x(r ≫ i) = 0` for all generalized `x : T ⟶ L` and `r : T ⟶ R`. -/
 structure IsLieRinehartAlgebra (i : R ⟶ A) [IsRingHom i] (L : C) [ModuleObj A L]
     (bracket : L ⊗ L ⟶ L) (anchor : L ⊗ A ⟶ A) : Prop
     extends IsLieRinehartRing L bracket anchor where
@@ -237,8 +243,9 @@ lemma anchor_algebraMap_mul (x : T ⟶ L) (r : T ⟶ R) (a : T ⟶ A) :
   rw [hA.anchor_mul, hA.anchor_algebraMap, zero_mul, add_zero]
 
 variable (i L) in
-/-- The abelian internal Lie–Rinehart algebra: any internal `A`-module `L` with the zero bracket
-and the zero anchor is an internal Lie–Rinehart algebra over `i`. -/
+/-- The abelian internal Lie–Rinehart algebra: for an internal ring map `i : R ⟶ A` into a
+commutative ring object, any internal `A`-module `L` with the zero bracket and the zero anchor is an
+internal Lie–Rinehart algebra over `i`. -/
 lemma zero : IsLieRinehartAlgebra i L (0 : L ⊗ L ⟶ L) (0 : L ⊗ A ⟶ A) where
   add_lie _ _ _ := by simp only [AddMonObj.comp_zero, add_zero]
   lie_add _ _ _ := by simp only [AddMonObj.comp_zero, add_zero]
@@ -254,14 +261,17 @@ lemma zero : IsLieRinehartAlgebra i L (0 : L ⊗ L ⟶ L) (0 : L ⊗ A ⟶ A) wh
 
 end IsLieRinehartAlgebra
 
-/-- The laws of an internal Lie–Rinehart ring (`IsLieRinehartRing`), each stated once as an
+/-- For a commutative ring object `A` and an internal `A`-module `L`, the laws of an internal
+Lie–Rinehart ring (`IsLieRinehartRing`) on `bracket` and `anchor`, each stated once as an
 equality of morphisms out of the product of its variables. With `x = fst ≫ fst`, `y = fst ≫ snd`
 and `z = snd` the three projections of a triple product, they read: on `(L ⊗ L) ⊗ L`,
 `⁅x + y, z⁆ = ⁅x, z⁆ + ⁅y, z⁆`, `⁅x, y + z⁆ = ⁅x, y⁆ + ⁅x, z⁆` and
 `⁅x, ⁅y, z⁆⁆ = ⁅⁅x, y⁆, z⁆ + ⁅y, ⁅x, z⁆⁆`; on `L`, `⁅𝟙, 𝟙⁆ = 0`; on `(L ⊗ L) ⊗ A`,
 `(x + y)(z) = x(z) + y(z)`, `x(y(z)) = ⁅x, y⁆(z) + y(x(z))` and
 `⁅x, z • y⁆ = z • ⁅x, y⁆ + x(z) • y`; on `(L ⊗ A) ⊗ A`, `x(y + z) = x(y) + x(z)` and
-`x(y * z) = y * x(z) + x(y) * z`; on `(A ⊗ A) ⊗ L`, `(x • z)(y) = x * z(y)`. -/
+`x(y * z) = y * x(z) + x(y) * z`; on `(A ⊗ A) ⊗ L`, `(x • z)(y) = x * z(y)`. These are the
+ring laws only: the scalar condition of an internal Lie–Rinehart algebra is the further equality of
+`isLieRinehartAlgebra_iff`. -/
 structure LieRinehartEquations (L : C) [ModuleObj A L] (bracket : L ⊗ L ⟶ L)
     (anchor : L ⊗ A ⟶ A) : Prop where
   /-- Additivity of the bracket in its first argument. -/
@@ -317,10 +327,11 @@ structure LieRinehartEquations (L : C) [ModuleObj A L] (bracket : L ⊗ L ⟶ L)
       snd (L ⊗ L) A • (lift (fst (L ⊗ L) A ≫ fst L L) (fst (L ⊗ L) A ≫ snd L L) ≫ bracket) +
         (lift (fst (L ⊗ L) A ≫ fst L L) (snd (L ⊗ L) A) ≫ anchor) • (fst (L ⊗ L) A ≫ snd L L)
 
-/-- The internal Lie–Rinehart laws on all generalized elements are equivalent to the
-equalities of morphisms `LieRinehartEquations` at the generic elements: each law is the
-instance of its equation at the product of its variables, and every instance is obtained from
-the equation by substitution. -/
+/-- The laws of an internal Lie–Rinehart ring (`IsLieRinehartRing`) on all generalized elements are
+equivalent to the equalities of morphisms `LieRinehartEquations` at the generic elements: each law
+is the instance of its equation at the product of its variables, and every instance is obtained
+from the equation by substitution. The scalar condition of an internal Lie–Rinehart algebra is not
+among them; see `isLieRinehartAlgebra_iff`. -/
 theorem isLieRinehartRing_iff_lieRinehartEquations (L : C) [ModuleObj A L]
     (bracket : L ⊗ L ⟶ L) (anchor : L ⊗ A ⟶ A) :
     IsLieRinehartRing L bracket anchor ↔ LieRinehartEquations L bracket anchor := by
@@ -369,9 +380,10 @@ theorem isLieRinehartRing_iff_lieRinehartEquations (L : C) [ModuleObj A L]
     · simpa only [AddMonObj.comp_add, ModObj.comp_smul, comp_lift_assoc, comp_lift,
         lift_fst_assoc, lift_snd_assoc, lift_fst, lift_snd] using lift (lift x y) a ≫= e.lie_smul
 
-/-- An internal Lie–Rinehart algebra over `i : R ⟶ A` is an internal Lie–Rinehart ring whose
-anchor kills the scalars, `lift (fst L R) (snd L R ≫ i) ≫ anchor = 0` as one equality of
-morphisms `L ⊗ R ⟶ A`. -/
+/-- A bracket and an anchor on an internal `A`-module `L` form an internal Lie–Rinehart algebra over
+an internal ring map `i : R ⟶ A` into a commutative ring object iff they satisfy the ring laws
+`LieRinehartEquations` and, in addition, the anchor kills the image of `R`:
+`lift (fst L R) (snd L R ≫ i) ≫ anchor = 0` as one equality of morphisms `L ⊗ R ⟶ A`. -/
 theorem isLieRinehartAlgebra_iff (i : R ⟶ A) [IsRingHom i] (L : C) [ModuleObj A L]
     (bracket : L ⊗ L ⟶ L) (anchor : L ⊗ A ⟶ A) :
     IsLieRinehartAlgebra i L bracket anchor ↔

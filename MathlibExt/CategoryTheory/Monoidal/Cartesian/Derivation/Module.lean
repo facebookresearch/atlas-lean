@@ -72,8 +72,9 @@ lemma IsLeibnizEvaluation.neg {f : A ⊗ P ⟶ X} (hf : IsLeibnizEvaluation X f)
     simp only [linearEvaluationValue] at hf' ⊢
     simp only [AddGrpObj.comp_neg, hf', smul_neg, neg_add]
 
-/-- For `c : P ⟶ A` and an arrow `f : A ⊗ P ⟶ X` satisfying the Leibniz rule, the arrow
-`(snd A P ≫ c) • f`, with value `c(p) • f(x, p)`, satisfies the Leibniz rule. -/
+/-- For a commutative ring object `A`, `c : P ⟶ A` and an arrow `f : A ⊗ P ⟶ X` satisfying the
+Leibniz rule, the arrow `(snd A P ≫ c) • f`, with value `c(p) • f(x, p)`, satisfies the Leibniz
+rule. -/
 lemma IsLeibnizEvaluation.smul (c : P ⟶ A) {f : A ⊗ P ⟶ X} (hf : IsLeibnizEvaluation X f) :
     IsLeibnizEvaluation X ((snd A P ≫ c) • f) where
   map_mul x y p := by
@@ -83,8 +84,9 @@ lemma IsLeibnizEvaluation.smul (c : P ⟶ A) {f : A ⊗ P ⟶ X} (hf : IsLeibniz
     rw [h, smul_add, smul_smul, smul_smul, smul_smul, smul_smul, mul_comm (p ≫ c) x,
       mul_comm (p ≫ c) y]
 
-/-- For `c : P ⟶ A` and an `R`-linear arrow `f : A ⊗ P ⟶ X`, the arrow `(snd A P ≫ c) • f`, with
-value `c(p) • f(x, p)`, is `R`-linear: the action of `A` on `X` commutes with that of `R`. -/
+/-- For an internal ring map `i : R ⟶ A` into a commutative ring object, `c : P ⟶ A` and an
+`R`-linear arrow `f : A ⊗ P ⟶ X`, the arrow `(snd A P ≫ c) • f`, with value `c(p) • f(x, p)`, is
+`R`-linear, since the action of `A` on `X` commutes with that of `R` through `i`. -/
 lemma IsLinearEvaluation.algebraSMul (c : P ⟶ A) {f : A ⊗ P ⟶ X}
     (hf : IsLinearEvaluation (algebraModule i) (restrictedModule i X) f) :
     IsLinearEvaluation (algebraModule i) (restrictedModule i X) ((snd A P ≫ c) • f) where
@@ -131,8 +133,8 @@ def derivationsNeg : derivations i X ⟶ derivations i X :=
     (derivationsEvaluation_isLinearEvaluation i X).neg
     (derivationsEvaluation_isLeibnizEvaluation i X).neg
 
-/-- The action `A ⊗ derivations i X ⟶ derivations i X` of `A` on internal derivations, classifying
-`(x, (a, δ)) ↦ a • δ x`. -/
+/-- For a commutative ring object `A`, the action `A ⊗ derivations i X ⟶ derivations i X` of `A` on
+internal derivations, classifying `(x, (a, δ)) ↦ a • δ x`. -/
 def derivationsSMul : A ⊗ derivations i X ⟶ derivations i X :=
   classifyDerivation
     ((snd A (A ⊗ derivations i X) ≫ fst _ _) • ((A ◁ snd _ _) ≫ derivationsEvaluation i X))
@@ -181,9 +183,10 @@ variable [Closed A] [Closed (A ⊗ A)] [Closed (R ⊗ A)]
     (lawRhs (algebraModule i) (restrictedModule i X))]
   [HasEqualizer (leibnizLhs i X) (leibnizRhs i X)]
 
-/-- Internal `R`-derivations from `A` to an `A`-module `X` form an `A`-module, with the pointwise
-operations `derivationsZero`, `derivationsAdd`, `derivationsNeg` and `derivationsSMul`:
-`0 x = 0`, `(δ₁ + δ₂) x = δ₁ x + δ₂ x`, `(-δ) x = -δ x` and `(a • δ) x = a • δ x`. -/
+/-- For a commutative ring object `A`, internal `R`-derivations from `A` to an `A`-module `X` form
+an `A`-module, with the pointwise operations `derivationsZero`, `derivationsAdd`, `derivationsNeg`
+and `derivationsSMul`: `0 x = 0`, `(δ₁ + δ₂) x = δ₁ x + δ₂ x`, `(-δ) x = -δ x` and
+`(a • δ) x = a • δ x`. -/
 instance derivationsModuleObj : ModuleObj A (derivations i X) where
   zero := derivationsZero i X
   add := derivationsAdd i X

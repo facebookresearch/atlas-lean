@@ -17,12 +17,12 @@ public import MathlibExt.CategoryTheory.Monoidal.Cartesian.LieRinehart
 
 Let `i : R ⟶ A` be an internal ring map into a commutative ring object in a braided cartesian
 monoidal category, with `A`, `A ⊗ A` and `R ⊗ A` closed and the two equalizers defining the
-internal `R`-derivations `derivations i A` of `A`; all of this holds in a cartesian closed category
-with finite limits. The commutator `δ₁ ∘ δ₂ - δ₂ ∘ δ₁` of internal derivations, built from internal
-composition of linear maps (`derivationsCommutator`), is again a derivation (`derivationsBracket`).
-With the pointwise `A`-module structure and the evaluation anchor `(δ, a) ↦ δ a`
-(`derivationsAnchor`), the internal derivations form an internal Lie–Rinehart algebra over `i`
-(`derivations_isLieRinehartAlgebra`).
+internal `R`-derivations `derivations i A` of `A`; these closed objects and equalizers exist in any
+cartesian closed category with finite limits. The commutator `δ₁ ∘ δ₂ - δ₂ ∘ δ₁` of internal
+derivations, built from internal composition of linear maps (`derivationsCommutator`), is again a
+derivation (`derivationsBracket`). With the pointwise `A`-module structure and the evaluation anchor
+`(δ, a) ↦ δ a` (`derivationsAnchor`), the internal derivations form an internal Lie–Rinehart
+algebra over `i` (`derivations_isLieRinehartAlgebra`).
 
 For every internal Lie–Rinehart algebra `L` over `i`, the anchor corresponds to an `A`-linear arrow
 `L ⟶ derivations i A` that preserves brackets and anchors
@@ -60,9 +60,10 @@ variable [Closed A] [Closed (A ⊗ A)] [Closed (R ⊗ A)]
     (lawRhs (algebraModule i) (restrictedModule i A))]
   [HasEqualizer (leibnizLhs i A) (leibnizRhs i A)]
 
-/-- The commutator `(δ₁, δ₂) ↦ δ₁ ∘ δ₂ - δ₂ ∘ δ₁` of the internal `R`-linear maps `A ⟶ A`
-underlying two internal derivations, built from the internal composition `linearHomComposition`,
-the pointwise negation `linearHomNeg` and the pointwise sum `linearHomAdd`. -/
+/-- For an internal ring map `i : R ⟶ A` into a commutative ring object, the commutator
+`(δ₁, δ₂) ↦ δ₁ ∘ δ₂ - δ₂ ∘ δ₁` of the internal `R`-linear maps `A ⟶ A` underlying two internal
+derivations, built from the internal composition `linearHomComposition`, the pointwise negation
+`linearHomNeg` and the pointwise sum `linearHomAdd`. -/
 def derivationsCommutator :
     derivations i A ⊗ derivations i A ⟶ linearHom (algebraModule i) (algebraModule i) :=
   lift
@@ -87,7 +88,8 @@ lemma evaluationPoints_derivationsCommutator {T : C} (q : T ⟶ derivations i A 
     linearHomNeg_value, linearHomComposition_value, sub_eq_add_neg]
   simp only [Category.assoc, lift_fst, lift_snd, derivationValue_eq_evaluationPoints]
 
-/-- The commutator of two internal derivations satisfies the Leibniz rule. -/
+/-- The commutator of two internal derivations of the commutative ring object `A` satisfies the
+Leibniz rule. -/
 lemma derivationsCommutator_isLeibnizEvaluation :
     IsLeibnizEvaluation A
       (linearHomEvaluation (algebraModule i) (algebraModule i) (derivationsCommutator i)) where
@@ -137,16 +139,16 @@ variable (i)
 /-- **Derivations of an algebra object form a Lie module.** In a braided cartesian monoidal
 category, let `i : R ⟶ A` be an internal ring map from a ring object to a commutative ring object,
 suppose that `A`, `A ⊗ A` and `R ⊗ A` are closed and that the equalizers defining the internal
-`R`-linear maps `A ⟶ A` and the internal `R`-derivations `derivations i A` exist; all of this holds
-in a cartesian closed category with finite limits. Then the internal derivations, with the
-pointwise `A`-module structure `(c • δ) x = c * δ x` (`derivationsModuleObj`), the bracket
-`derivationsBracket i`, whose underlying linear map is the commutator `δ₁ ∘ δ₂ - δ₂ ∘ δ₁`, and the
-evaluation anchor `(δ, a) ↦ δ a` (`derivationsAnchor i`), form an internal Lie–Rinehart algebra
-over `i` (`IsLieRinehartAlgebra`). That is, at all generalized elements: the bracket is
-biadditive, alternating and satisfies `⁅δ₁, ⁅δ₂, δ₃⁆⁆ = ⁅⁅δ₁, δ₂⁆, δ₃⁆ + ⁅δ₂, ⁅δ₁, δ₃⁆⁆`; the
-anchor is biadditive with `δ₁ (δ₂ a) = ⁅δ₁, δ₂⁆ a + δ₂ (δ₁ a)`; `(c • δ) a = c * δ a`,
-`δ (a * b) = a * δ b + δ a * b` and `⁅δ₁, c • δ₂⁆ = c • ⁅δ₁, δ₂⁆ + δ₁ c • δ₂`; and
-`δ (r ≫ i) = 0`. -/
+`R`-linear maps `A ⟶ A` and the internal `R`-derivations `derivations i A` exist; these closed
+objects and equalizers exist in any cartesian closed category with finite limits. Then the internal
+derivations, with the pointwise `A`-module structure `(c • δ) x = c * δ x` (`derivationsModuleObj`),
+the bracket `derivationsBracket i`, whose underlying linear map is the commutator
+`δ₁ ∘ δ₂ - δ₂ ∘ δ₁`, and the evaluation anchor `(δ, a) ↦ δ a` (`derivationsAnchor i`), form an
+internal Lie–Rinehart algebra over `i` (`IsLieRinehartAlgebra`). That is, at all generalized
+elements: the bracket is biadditive, alternating and satisfies
+`⁅δ₁, ⁅δ₂, δ₃⁆⁆ = ⁅⁅δ₁, δ₂⁆, δ₃⁆ + ⁅δ₂, ⁅δ₁, δ₃⁆⁆`; the anchor is biadditive with
+`δ₁ (δ₂ a) = ⁅δ₁, δ₂⁆ a + δ₂ (δ₁ a)`; `(c • δ) a = c * δ a`, `δ (a * b) = a * δ b + δ a * b` and
+`⁅δ₁, c • δ₂⁆ = c • ⁅δ₁, δ₂⁆ + δ₁ c • δ₂`; and `δ (r ≫ i) = 0`. -/
 theorem derivations_isLieRinehartAlgebra :
     IsLieRinehartAlgebra i (derivations i A) (derivationsBracket i) (derivationsAnchor i) where
   add_lie x y z := by

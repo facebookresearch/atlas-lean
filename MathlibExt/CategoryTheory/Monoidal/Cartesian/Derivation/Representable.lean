@@ -87,9 +87,9 @@ end Restriction
 
 variable {R A : C} [RingObj R] [CommRingObj A] (i : R ⟶ A) [IsRingHom i] (X : C) [ModuleObj A X]
 
-/-- An arrow `ev : A ⊗ P ⟶ X` into an `A`-module satisfies the Leibniz rule in its first argument
-when `ev(x * y, p) = x • ev(y, p) + y • ev(x, p)` for every object `T` and all `x y : T ⟶ A`,
-`p : T ⟶ P`. -/
+/-- For a commutative ring object `A` and an internal `A`-module `X`, an arrow `ev : A ⊗ P ⟶ X`
+satisfies the Leibniz rule in its first argument when `ev(x * y, p) = x • ev(y, p) + y • ev(x, p)`
+for every object `T` and all `x y : T ⟶ A`, `p : T ⟶ P`. -/
 structure IsLeibnizEvaluation {P : C} (ev : A ⊗ P ⟶ X) : Prop where
   /-- The Leibniz rule at arbitrary generalized arguments. -/
   map_mul : ∀ {T : C} (x y : T ⟶ A) (p : T ⟶ P),
@@ -100,9 +100,9 @@ section Relative
 
 variable {B : C} [CommRingObj B] (φ : A ⟶ B) [IsRingHom φ]
 
-/-- **Derivations relative to an algebra map.** For an internal ring map `φ : A ⟶ B` into a
-commutative ring object `B`, make `B` an `A`-module through `φ` (`x • b = φ(x) * b`; then `R` acts
-on `B` through `i ≫ φ`). An arrow `ev : A ⊗ P ⟶ B` satisfies the Leibniz rule for this module iff
+/-- **Derivations relative to an algebra map.** For an internal ring map `φ : A ⟶ B` between
+commutative ring objects, make `B` an `A`-module through `φ`, with `x • b = φ(x) * b`. An arrow
+`ev : A ⊗ P ⟶ B` satisfies the Leibniz rule for this module iff
 `ev (x * y, p) = ev (x, p) * φ(y) + φ(x) * ev (y, p)` at all generalized arguments. -/
 lemma isLeibnizEvaluation_relative_iff {P : C} (ev : A ⊗ P ⟶ B) :
     letI := ModuleObj.regular B
@@ -133,13 +133,15 @@ variable [Closed A] [Closed (A ⊗ A)] [Closed (R ⊗ A)]
   [HasEqualizer (lawLhs (algebraModule i) (restrictedModule i X))
     (lawRhs (algebraModule i) (restrictedModule i X))]
 
-/-- The left side `f ↦ ((x, y) ↦ f (x * y))` of the Leibniz law, from internal `R`-linear maps
+/-- For an internal ring map `i : R ⟶ A` into a commutative ring object and an internal `A`-module
+`X`, the left side `f ↦ ((x, y) ↦ f (x * y))` of the Leibniz law, from internal `R`-linear maps
 `A ⟶ X` to the internal Hom out of `A ⊗ A`. -/
 def leibnizLhs : linearHom (algebraModule i) (restrictedModule i X) ⟶
     addLawObject (algebraModule i) (restrictedModule i X) :=
   MonoidalClosed.curry ((μ[A] ▷ _) ≫ evaluation (algebraModule i) (restrictedModule i X))
 
-/-- The right side `f ↦ ((x, y) ↦ x • f y + y • f x)` of the Leibniz law, from internal `R`-linear
+/-- For an internal ring map `i : R ⟶ A` into a commutative ring object and an internal `A`-module
+`X`, the right side `f ↦ ((x, y) ↦ x • f y + y • f x)` of the Leibniz law, from internal `R`-linear
 maps `A ⟶ X` to the internal Hom out of `A ⊗ A`. -/
 def leibnizRhs : linearHom (algebraModule i) (restrictedModule i X) ⟶
     addLawObject (algebraModule i) (restrictedModule i X) :=
@@ -211,9 +213,11 @@ variable [Closed A] [Closed (A ⊗ A)] [Closed (R ⊗ A)]
     (lawRhs (algebraModule i) (restrictedModule i X))]
   [HasEqualizer (leibnizLhs i X) (leibnizRhs i X)]
 
-/-- The internal object of `R`-derivations from `A` to the `A`-module `X`: the equalizer of the two
-sides `f (x * y)` and `x • f y + y • f x` of the Leibniz law on the internal object of `R`-linear
-maps `A ⟶ X`, itself an equalizer inside the internal Hom `A ⟹ X`. -/
+/-- For an internal ring map `i : R ⟶ A` into a commutative ring object and an internal `A`-module
+`X`, with `A`, `A ⊗ A` and `R ⊗ A` closed, the internal object of `R`-derivations from `A` to `X`:
+the equalizer, assumed to exist, of the two sides `f (x * y)` and `x • f y + y • f x` of the
+Leibniz law on the internal object of `R`-linear maps `A ⟶ X`, itself an equalizer, assumed to
+exist, inside the internal Hom `A ⟹ X`. -/
 def derivations : C := equalizer (leibnizLhs i X) (leibnizRhs i X)
 
 /-- The inclusion of internal `R`-derivations `A ⟶ X` into internal `R`-linear maps. -/
@@ -384,9 +388,10 @@ lemma IsLeibnizEvaluation.whiskerLeft {P P' : C} {ev : A ⊗ P ⟶ X}
     simp only [linearEvaluationValue, lift_whiskerLeft_assoc]
     exact h.map_mul x y (p ≫ q)
 
-/-- The presheaf of families of `R`-derivations from `A` to the `A`-module `X`. Its value at `P` is
-the set of arrows `ev : A ⊗ P ⟶ X` that are `R`-linear and satisfy the Leibniz rule in their first
-argument, at all generalized arguments; a map `q : P' ⟶ P` acts by `ev ↦ (A ◁ q) ≫ ev`. -/
+/-- For an internal ring map `i : R ⟶ A` into a commutative ring object and an internal `A`-module
+`X`, the presheaf of families of `R`-derivations from `A` to `X`. Its value at `P` is the set of
+arrows `ev : A ⊗ P ⟶ X` that are `R`-linear and satisfy the Leibniz rule in their first argument,
+at all generalized arguments; a map `q : P' ⟶ P` acts by `ev ↦ (A ◁ q) ≫ ev`. -/
 @[simps obj]
 def derivationFamilies : Cᵒᵖ ⥤ Type v where
   obj P := {ev : A ⊗ P.unop ⟶ X //

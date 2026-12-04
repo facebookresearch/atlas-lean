@@ -16,9 +16,10 @@ public import Mathlib.Algebra.Polynomial.Derivation
 /-!
 Consumers for the Lie–Rinehart algebra of internal derivations. The first section works in a
 cartesian closed category with finite limits, the setting of the planned page, and checks each of
-its clauses and the comparison with Mathlib's `LieRinehartAlgebra.anchor`. The second assumes only
-the closed objects and equalizers that the construction uses and checks the anchor map of an
-arbitrary internal Lie–Rinehart algebra. The type examples classify the derivations `d/dX` and
+its clauses and the comparison with Mathlib's `LieRinehartAlgebra.anchor`. The second, over
+commutative ring objects `R` and `A`, assumes only the closed objects and equalizers that the
+construction uses and checks the anchor map of an arbitrary internal Lie–Rinehart algebra and its
+comparison with Mathlib's anchor. The type examples classify the derivations `d/dX` and
 `X • d/dX` of `ℚ[X]`: the classification sends Mathlib's commutator to the internal bracket, and the
 two derivations do not commute.
 -/

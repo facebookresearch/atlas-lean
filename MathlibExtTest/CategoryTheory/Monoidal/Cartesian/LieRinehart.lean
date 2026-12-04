@@ -12,8 +12,9 @@ public import MathlibExt.CategoryTheory.Monoidal.Cartesian.LieRinehart
 
 /-!
 Consumers for internal Lie–Rinehart rings and algebras in a braided cartesian monoidal category,
-with no closed or limit hypotheses: the stage-wise Mathlib structures on generalized elements, used
-through Mathlib's API, the morphism-equation form of the laws, and the abelian example, whose
+over commutative ring objects and with no closed or limit hypotheses: the stage-wise Mathlib
+structures on generalized elements, used through Mathlib's API, the morphism-equation form of the
+ring laws and, separately, of the scalar condition of an algebra, and the abelian example, whose
 stage-wise bracket, action and anchor vanish.
 -/
 
