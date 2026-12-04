@@ -54,14 +54,15 @@ read, such as the suffixes of the reversed reads in lexicographic order.
 * `setOf_assembly_isStringArc_eq`: the string graph has the same path assemblies as the overlap
   graph, for any read set; `IsPath.labels_append_eq`: the assembly of a path from `x` is also
   `x` followed by the right extensions of its arcs (Lemma 4).
-* `prefix_ne_iff_qInterval_subset`: `S₁` is a proper prefix of `S₂` exactly when the
-  `S₁`-interval contains a nonempty `S₂`-interval and `|S₁| < |S₂|` (Proposition 2);
+* `prefix_ne_iff_qInterval_subset`: when the `S₂`-interval is nonempty, `S₁` is a proper prefix
+  of `S₂` exactly when the `S₁`-interval contains it and `|S₁| < |S₂|` (Proposition 2);
   `mem_qInterval_of_le_of_le`: string intervals of a sorted list are intervals.
-* `mem_reduceArcs_intervalTest_iff`: Algorithm 5 keeps exactly the arcs of the string graph
-  entering `z`, in `⌈d_z / M⌉` passes for the indegree `d_z` of `z` in the string graph; and
-  `sum_reduceRecords_le`: over all reads it reads or writes at most `3 |E(G_O)| ⌈d / M⌉` records
-  when every indegree in the string graph is at most `d` (Theorem 31). `reduceArcs_eq` is the
-  underlying statement for any transitive test that increases a weight.
+* `mem_reduceArcs_intervalTest_iff`: for a substring-free read set, Algorithm 5 keeps exactly the
+  arcs of the string graph entering `z`, in `⌈d_z / M⌉` passes for the indegree `d_z` of `z` in
+  the string graph; and `sum_reduceRecords_le`: over all reads it reads or writes at most
+  `3 |E(G_O)| ⌈d / M⌉` records when every indegree in the string graph is at most `d`
+  (Theorem 31). `reduceArcs_eq` is the underlying statement for any transitive test that
+  increases a weight.
 
 ## Implementation notes
 
@@ -69,7 +70,7 @@ read, such as the suffixes of the reversed reads in lexicographic order.
   first stage do. A path is any nonempty sequence of consecutive arcs; reads may repeat.
 * The first stage, computing the overlap graph from the three index files while reading
   `(3 + 6l) n` records (Corollary 25), and its comparison with BCRext are not stated. Its count
-  refers to the lists scanned by the source's Algorithms 1, 3 and 4, and a statement needs a
+  refers to the lists scanned by the source's Algorithms 1, 2 and 3, and a statement needs a
   machine model with sequential files and a bounded main memory: without a memory bound, reading
   the three files once would already suffice.
 
@@ -1015,8 +1016,8 @@ intervals taken in the list `Lr` (the suffixes of the reversed reads): the test 
 `c` reduces an arc `e` entering the same read.
 
 Source: P. Bonizzoni, G. Della Vedova, Y. Pirola, M. Previtali and R. Rizzi, "An External-Memory
-Algorithm for String Graph Construction", arXiv:1405.7520v2 (2015), Section 4, Algorithm 5, line 8
-(`|P| < |Q|` and `q^r(P^r)` contains `q^r(Q^r)`). -/
+Algorithm for String Graph Construction", arXiv:1405.7520v2 (2015), Section 4, Algorithm 5,
+line 10 (`|P| < |Q|` and `q^r(P^r)` contains `q^r(Q^r)`). -/
 def intervalTest [DecidableEq α] (Lr : List (List α)) (c e : Arc α) : Bool :=
   decide (qInterval Lr (leftExtension e).reverse ⊆ qInterval Lr (leftExtension c).reverse ∧
     (leftExtension c).length < (leftExtension e).length)

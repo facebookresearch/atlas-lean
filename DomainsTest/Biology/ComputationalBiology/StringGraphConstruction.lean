@@ -24,7 +24,8 @@ Substring-freeness is tested on a read inside another read; left and right exten
 different lengths; paths on a wrong endpoint, a broken chain, a non-arc first or only step and
 the empty list; string intervals on a small sorted list; the interval test against both
 conjuncts and against unreversed labels; and the reduction on the divisibility test over
-`[2, 3, 4, 5, 6]` with chunk sizes `1`, `2` and `3`, and on the arcs entering `w`.
+`[2, 3, 4, 5, 6]` with chunk sizes `1`, `2` and `3` and over `[2, 3]` with chunk size `1`, and on
+the arcs entering `w`.
 -/
 
 @[expose] public section
@@ -264,6 +265,8 @@ example : reducePass 2 redDiv [(4, false), (5, false)] [2] =
 example : reduceLoop 2 redDiv 5 [(2, true), (3, false), (4, false), (6, false)] =
     ([3, 4], 1) := by decide
 example : reduceArcs 1 redDiv [2, 3, 4, 5, 6] = ([2, 3, 5], 3) := by decide
+-- Two elements that no element reduces take one pass each with chunk size `1`.
+example : reduceArcs 1 redDiv [2, 3] = ([2, 3], 2) := by decide
 example : reduceArcs 2 redDiv [2, 3, 4, 5, 6] = ([2, 3, 5], 2) := by decide
 example : reduceArcs 3 redDiv [2, 3, 4, 5, 6] = ([2, 3, 5], 1) := by decide
 example : reduceRecords 1 redDiv [2, 3, 4, 5, 6] = 45 := by decide
