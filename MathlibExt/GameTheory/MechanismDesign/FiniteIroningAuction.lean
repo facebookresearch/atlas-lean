@@ -41,10 +41,13 @@ single-buyer ironing results of `FiniteIroning` to the canonical incentive notio
 ## References
 
 * R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §6, in the
-  discrete form.
-* J. D. Hartline and A. R. Karlin, "Profit maximization in mechanism design", Chapter 13 of
-  N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
-  Cambridge University Press, 2007.
+  discrete form: `revenue_le_ironed` and `revenue_eq_ironed` correspond to the integration by
+  parts (6.9) with the ironing inequality (6.12) and the pooling equality (6.13), and
+  `revenue_le_revenue_ironedAuction` to the Theorem of §6 (p. 69) with its pointwise
+  maximization (6.11). Myerson splits ties uniformly; the ironed auction here breaks them toward
+  the lowest index.
+* J. D. Hartline, *Mechanism Design and Approximation*, Chapter 3: the ironed revenue curve and
+  its slopes, the ironed virtual values (Definition 3.3.8, p. 80).
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleParameter
