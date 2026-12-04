@@ -8,6 +8,7 @@ Word-hyperbolic groups (Gromov, *Hyperbolic groups*, 1987, §2): examples, and t
 - [Finite groups are word-hyperbolic](of-finite.md)
 - [Word metrics isometric to a hyperbolic space are hyperbolic](is-delta-hyperbolic-of-dist-eq-word-leng.md)
 - [The infinite cyclic group is word-hyperbolic](is-hyperbolic-multiplicative-int.md)
+- [Dehn presentation via words with no matching rule](is-dehn-presentation-iff.md)
 - [Free groups are $0$-hyperbolic](free-group-is-delta-hyperbolic-zero.md)
 - [Hyperbolicity does not depend on the finite generating set](is-delta-hyperbolic-of-is-hyperbolic.md)
 - [Hyperbolic groups are finitely presented](is-finitely-presented-of-is-hyperbolic.md)

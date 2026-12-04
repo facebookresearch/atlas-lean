@@ -206,40 +206,14 @@ public theorem integral_mul_diffusionGenerator_speedMeasureFrom_symm
       (fun x => deriv f x * deriv g x / scaleDensityFrom b a c x) volume 0 1) :
     ∫ x, f x * diffusionGenerator b a g x ∂(speedMeasureFrom b a c) =
       ∫ x, g x * diffusionGenerator b a f x ∂(speedMeasureFrom b a c) := by
-  have h01 : (0 : ℝ) ≤ 1 := zero_le_one
   have e1 := integral_mul_diffusionGenerator_speedMeasureFrom b a f g c 0 0
     ha ha_cont hba_cont hc hf hg hfg0 hfg1 hint_fg hdir
-  have hdir2 : IntervalIntegrable
-      (fun x => deriv g x * deriv f x / scaleDensityFrom b a c x)
-      volume 0 1 := by
-    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le h01]
-    have h1 :=
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le h01).mp hdir
-    have h1' : Integrable
-        (fun x => deriv f x * deriv g x / scaleDensityFrom b a c x)
-        (volume.restrict (Ioc 0 1)) := h1
-    have haeG : (fun x =>
-          deriv f x * deriv g x / scaleDensityFrom b a c x) =ᵐ[
-          volume.restrict (Ioc 0 1)]
-        (fun x => deriv g x * deriv f x / scaleDensityFrom b a c x) :=
-      ae_restrict_of_forall_mem measurableSet_Ioc (fun x _ => by
-        change deriv f x * deriv g x / scaleDensityFrom b a c x =
-          deriv g x * deriv f x / scaleDensityFrom b a c x
-        ring)
-    exact h1'.congr haeG
+  have hswap : (fun x => deriv f x * deriv g x / scaleDensityFrom b a c x) =
+      fun x => deriv g x * deriv f x / scaleDensityFrom b a c x :=
+    funext fun x => by rw [mul_comm (deriv f x) (deriv g x)]
   have e2 := integral_mul_diffusionGenerator_speedMeasureFrom b a g f c 0 0
-    ha ha_cont hba_cont hc hg hf hgf0 hgf1 hint_gf hdir2
-  have hdeq : (∫ x in (0 : ℝ)..1,
-        deriv f x * deriv g x / scaleDensityFrom b a c x) =
-      (∫ x in (0 : ℝ)..1,
-        deriv g x * deriv f x / scaleDensityFrom b a c x) := by
-    rw [intervalIntegral.integral_of_le h01,
-      intervalIntegral.integral_of_le h01]
-    exact setIntegral_congr_fun measurableSet_Ioc (fun x _ => by
-      show deriv f x * deriv g x / scaleDensityFrom b a c x =
-        deriv g x * deriv f x / scaleDensityFrom b a c x
-      ring)
-  rw [e1, e2, hdeq]
+    ha ha_cont hba_cont hc hg hf hgf0 hgf1 hint_gf (hswap ▸ hdir)
+  rw [e1, e2, hswap]
 
 /-- Dirichlet-form identity for the quadratic form of a one-dimensional
 diffusion generator against its interior-basepoint speed measure.
@@ -274,36 +248,10 @@ public theorem integral_mul_diffusionGenerator_speedMeasureFrom_self
       (fun x => (deriv f x) ^ 2 / scaleDensityFrom b a c x) volume 0 1) :
     ∫ x, f x * diffusionGenerator b a f x ∂(speedMeasureFrom b a c) =
       -∫ x in (0 : ℝ)..1, (deriv f x) ^ 2 / scaleDensityFrom b a c x := by
-  have h01 : (0 : ℝ) ≤ 1 := zero_le_one
-  have hdir2 : IntervalIntegrable
-      (fun x => deriv f x * deriv f x / scaleDensityFrom b a c x)
-      volume 0 1 := by
-    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le h01]
-    have h1 :=
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le h01).mp hdir
-    have h1' : Integrable
-        (fun x => (deriv f x) ^ 2 / scaleDensityFrom b a c x)
-        (volume.restrict (Ioc 0 1)) := h1
-    have hae2 : (fun x => (deriv f x) ^ 2 / scaleDensityFrom b a c x)
-        =ᵐ[volume.restrict (Ioc 0 1)]
-        (fun x => deriv f x * deriv f x / scaleDensityFrom b a c x) :=
-      ae_restrict_of_forall_mem measurableSet_Ioc (fun x _ => by
-        change (deriv f x) ^ 2 / scaleDensityFrom b a c x =
-          deriv f x * deriv f x / scaleDensityFrom b a c x
-        ring)
-    exact h1'.congr hae2
+  simp only [pow_two] at hdir ⊢
   have e1 := integral_mul_diffusionGenerator_speedMeasureFrom b a f f c 0 0
-    ha ha_cont hba_cont hc hf hf hf0 hf1 hint hdir2
-  have hdeq : (∫ x in (0 : ℝ)..1,
-        deriv f x * deriv f x / scaleDensityFrom b a c x) =
-      (∫ x in (0 : ℝ)..1, (deriv f x) ^ 2 / scaleDensityFrom b a c x) := by
-    rw [intervalIntegral.integral_of_le h01,
-      intervalIntegral.integral_of_le h01]
-    exact setIntegral_congr_fun measurableSet_Ioc (fun x _ => by
-      show deriv f x * deriv f x / scaleDensityFrom b a c x =
-        (deriv f x) ^ 2 / scaleDensityFrom b a c x
-      ring)
-  rw [e1, hdeq, sub_self, zero_sub]
+    ha ha_cont hba_cont hc hf hf hf0 hf1 hint hdir
+  rw [e1, sub_self, zero_sub]
 
 /-- Nonpositivity of the quadratic form of a one-dimensional diffusion
 generator against its interior-basepoint speed measure.

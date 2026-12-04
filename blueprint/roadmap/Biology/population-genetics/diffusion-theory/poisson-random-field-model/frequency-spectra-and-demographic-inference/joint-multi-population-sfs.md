@@ -6,7 +6,7 @@ Let $M[d_1, \dots, d_P]$ be the [expected joint allele-frequency spectrum](../ex
 
 - [Expected joint allele-frequency spectrum and its Poisson likelihood](../expected-joint-allele-frequency-spectrum-and-poisson-likelihood.md)
 - [Multi-population diffusion for the joint allele-frequency density](../multipopulation-diffusion-with-migration-and-admixture.md)
-- [Folded site frequency spectrum](../../../../coalescent-theory/expected-site-frequency-spectrum/folded-count.md)
+- [Folded site frequency spectrum](../../../../coalescent-theory/site-frequency-spectrum/expected-site-frequency-spectrum/folded-count.md)
 
 ## Expansion
 

@@ -13,16 +13,16 @@ Statements from Sela Fried, "Proofs of Ten Conjectures From the OEIS", *Journal 
 Sequences* 29 (2026), Article 26.1.8
 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.html>).
 
-Stated: Theorem 2 (a diagonal coefficient), Theorem 5 (arithmetic progressions of `[n]`),
-Theorem 6 (digit insertion and the digit sum), Theorem 8
-(the Bala-Somos parity conjectures from A067567 and A305123), Lemmas 9-11 and Theorem 12 (the
-ceiling of `cot (π / (2m))`), Theorem 14 and Corollary 15 (cevians), and Theorem 16 and
-Corollaries 17 and 21 (intersections and regions in the two-fan construction). Theorems 18 and 20
-and Corollary 19 stay blocked (see the source audit table).
+Stated: Theorem 5 (arithmetic progressions of `[n]`), Theorem 6 (digit insertion and the digit sum),
+Lemmas 9-11 and Theorem 12 (the ceiling of `cot (π / (2m))`), Theorem 14 and Corollary 15
+(cevians), and Theorem 16 and Corollaries 17 and 21 (intersections and regions in the two-fan
+construction). Theorems 18 and 20 and Corollary 19 stay blocked (see the source audit table).
 
 Proved in `MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity`, which this
-module imports: Lemma 1 (`fried_alternating_binomial_identity`).
-Theorem 7 (a binomial sum modulo `4`, `bala_binomial_sum_odd_imp_mod_four`) is proved in
+module imports: Lemma 1 (`fried_alternating_binomial_identity`) and Theorem 2
+(`coeff_diag_trinomial_product_eq_franel`).
+Theorem 7 (a binomial sum modulo `4`, `bala_binomial_sum_odd_imp_mod_four`) and Theorem 8
+(the Bala–Somos parity conjectures, `bala_somos_partition_parity`) are proved in
 `MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour`, which this
 module imports.
 Lemma 11 is proved in `MathlibExt.Combinatorics.Enumerative.CeilCotSingleton`.
@@ -34,18 +34,15 @@ module imports.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Nat.Digits.Defs
 public import Mathlib.Data.Nat.Nth
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.LinearAlgebra.AffineSpace.Independent
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
-public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Topology.Connected.Clopen
 public import MathlibExt.Combinatorics.AP.Basic
 public import MathlibExt.Combinatorics.Enumerative.ArithProgCountDivisorSummatory
@@ -56,50 +53,11 @@ public import MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqr
 public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour
 public import MathlibExt.NumberTheory.Digits.DecimalDigitInsertion
 public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersections
+public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersectionsDiag
 
 namespace MetaMathlibExt
 
-open MvPolynomial
-
 @[expose] public section
-
-/-- **The Bala–Somos parity conjectures.** For a natural number $k$ let $p(k)$ be the number of
-partitions of $k$. For natural numbers $m$ and $N$ let
-$b_m(N) = \sum_{k=1}^{N} k^{2m+1} p(k) p(N-k)$ and $a(N) = \sum_{j=0}^{N} c(j)\, p(N-j)$, where
-$c(0) = 0$ and $c(j) = \sum_{d \mid j,\ d \text{ odd}} (-1)^{j/d - 1}$ for $j \ge 1$. Then for all
-$m \ge 1$ and $n \ge 1$: (a) if $n$ is odd, then $n$ divides $b_m(n)$; (b) $n$ divides $b_m(2n)$,
-and $b_m(2n)/n$ is odd if and only if $n$ and $p(n)$ are both odd; (c) $a(n)$ is odd if and only
-if $n$ and $p(n)$ are both odd; (d) twice the fractional part of the rational number $b_1(n)/n$
-equals $1$ if and only if $n$ is even and $n/2$ and $p(n/2)$ are both odd.
-
-Here $c(j)$ is the coefficient of $x^j$ in $\sum_{k \ge 1} x^{2k-1}/(1 + x^{2k-1})$, so $a(N)$ is
-the coefficient of $x^N$ in $\bigl(\sum_{k \ge 1} x^{2k-1}/(1 + x^{2k-1})\bigr)
-\prod_{k \ge 1} 1/(1 - x^k)$ (A305123). The paper calls the left side of (d) $c(n)$, a different
-sequence from the coefficients $c(j)$ above.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 8 (`jis-2026-26.1.8-thm-8`). -/
-public theorem_wanted bala_somos_partition_parity (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
-    let p : ℕ → ℕ := fun k => Fintype.card (Nat.Partition k)
-    let b : ℕ → ℕ → ℕ := fun m n => ∑ k ∈ Finset.Icc 1 n, k ^ (2 * m + 1) * p k * p (n - k)
-    let a : ℕ → ℤ := fun n => ∑ j ∈ Finset.range (n + 1),
-      (∑ d ∈ j.divisors.filter Odd, (-1 : ℤ) ^ (j / d - 1)) * p (n - j)
-    (Odd n → n ∣ b m n) ∧
-      (n ∣ b m (2 * n) ∧ (Odd (b m (2 * n) / n) ↔ Odd n ∧ Odd (p n))) ∧
-      (Odd (a n) ↔ Odd n ∧ Odd (p n)) ∧
-      (2 * Int.fract ((b 1 n : ℚ) / n) = 1 ↔ Even n ∧ Odd (n / 2) ∧ Odd (p (n / 2)))
-
-/-- **A diagonal coefficient equal to a signed Franel number.** For every $n \ge 0$, the
-coefficient of $x^n y^n z^n$ in the integer polynomial
-$(1 + x + y - z)^n (1 + x - y + z)^n (1 - x + y + z)^n$ equals
-$(-1)^n \sum_{k=0}^{n} \binom{n}{k}^3$ (A000172).
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 2 (`jis-2026-26.1.8-thm-2`). -/
-public theorem_wanted coeff_diag_trinomial_product_eq_franel (n : ℕ) :
-    (((1 + X 0 + X 1 - X 2 : MvPolynomial (Fin 3) ℤ) ^ n * (1 + X 0 - X 1 + X 2) ^ n *
-        (1 - X 0 + X 1 + X 2) ^ n).coeff (Finsupp.equivFunOnFinite.symm fun _ => n)) =
-      (-1) ^ n * ∑ k ∈ Finset.range (n + 1), ((n.choose k : ℤ)) ^ 3
 
 /-- **Zakharov's conjecture on regions cut by cevians.** Let $A$, $B$, $C$ be affinely independent
 points of $\mathbb{R}^2$ and $T$ the triangle they span; a cevian is a segment joining a vertex
@@ -139,26 +97,6 @@ public theorem_wanted cevian_max_regions_intersection_count (A B C : ℝ × ℝ)
     ∀ c : Fin n → Set (ℝ × ℝ), (∀ i, IsCevian (c i)) →
       Nat.card (ConnectedComponents ↥(interior T \ ⋃ i, c i)) = ⌈((n + 1) * (n + 2) : ℚ) / 3⌉₊ →
         {X | X ∈ interior T ∧ ∃ i j, i ≠ j ∧ X ∈ c i ∧ X ∈ c j}.ncard = n ^ 2 / 3
-
-/-- **Blomberg's conjecture on intersection points of two equal fans.** Let $n \ge 1$,
-$P = (-1, 0)$ and $Q = (1, 0)$. From $P$ draw the $n$ closed rays at angles $\pi - 2\pi s/n$ for
-$0 \le s < n$, and from $Q$ the $n$ closed rays at angles $2\pi t/n$ for $0 \le t < n$. Then the
-number of points that are $P$, $Q$, or a point off the $x$-axis lying on a ray from $P$ and on a
-ray from $Q$ is $(n^2 + 7)/4$ for odd $n$ and $(n^2 - 6n + 16)/4$ for even $n$ (A338042).
-
-Off the $x$-axis these are exactly the points where two rays meet; on the axis, rays meet only at
-$P$, $Q$ or along overlapping segments, which are not counted.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Corollary 17 (`jis-2026-26.1.8-cor-17`). -/
-public theorem_wanted two_fan_ray_intersection_count_diag (n : ℕ) (hn : 1 ≤ n) :
-    let rayP : ℕ → Set (ℝ × ℝ) := fun s => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (-1 + r * Real.cos (Real.pi - 2 * Real.pi * s / n), r * Real.sin (Real.pi - 2 * Real.pi * s / n))}
-    let rayQ : ℕ → Set (ℝ × ℝ) := fun t => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (1 + r * Real.cos (2 * Real.pi * t / n), r * Real.sin (2 * Real.pi * t / n))}
-    let pts : Set (ℝ × ℝ) := {(-1, 0), (1, 0)} ∪
-      {X | X.2 ≠ 0 ∧ ∃ s < n, ∃ t < n, X ∈ rayP s ∧ X ∈ rayQ t}
-    (pts.ncard : ℚ) = if Odd n then ((n : ℚ) ^ 2 + 7) / 4 else ((n : ℚ) ^ 2 - 6 * n + 16) / 4
 
 /-- **Blomberg's conjecture on regions cut out by two equal fans.** Let $n \ge 3$, $P = (-1, 0)$
 and $Q = (1, 0)$. From $P$ draw the $n$ closed rays at angles $\pi - 2\pi s/n$ for $0 \le s < n$,

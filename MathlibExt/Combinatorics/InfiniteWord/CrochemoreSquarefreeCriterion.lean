@@ -447,33 +447,18 @@ private theorem croch_prefix_cover_or_tail {A T : Type*} (f : A → List T)
     (∃ l a r p s, w = l ++ a :: r ∧ f a = p ++ s ∧
       z = l.flatMap f ++ p ∧ p ≠ []) ∨
       ∃ p s, C = p ++ s ∧ z = w.flatMap f ++ p ∧ p ≠ [] := by
-  induction w generalizing z with
-  | nil =>
+  by_cases hlen : z.length ≤ (w.flatMap f).length
+  · exact Or.inl (croch_prefix_cover f hne hz ((List.isPrefix_append_of_length hlen).mp hp))
+  · right
     obtain ⟨q, hq⟩ := hp
-    right
-    exact ⟨z, q, by simpa using hq.symm, by simp, hz⟩
-  | cons a w ih =>
-    obtain ⟨q, hq⟩ := hp
-    simp only [List.flatMap_cons, List.append_assoc] at hq
-    rcases List.append_eq_append_iff.mp hq with ⟨s, hfa, -⟩ | ⟨t, hzt, htail⟩
-    · left
-      exact ⟨[], a, w, z, s, by simp, hfa, by simp, hz⟩
-    · by_cases ht : t = []
-      · subst t
-        simp only [List.append_nil] at hzt
-        left
-        exact ⟨[], a, w, f a, [], by simp, by simp, hzt, hne a⟩
-      · rcases ih ht ⟨q, htail.symm⟩ with
-          ⟨l, b, r, p, s, hw, hfb, htp, hpne⟩ | ⟨p, s, hC, htp, hpne⟩
-        · left
-          refine ⟨a :: l, b, r, p, s, ?_, hfb, ?_, hpne⟩
-          · simp [hw]
-          · rw [hzt, htp]
-            simp [List.append_assoc]
-        · right
-          refine ⟨p, s, hC, ?_, hpne⟩
-          rw [hzt, htp]
-          simp [List.append_assoc]
+    rcases List.append_eq_append_iff.mp hq with ⟨s, hws, -⟩ | ⟨t, hzt, hC⟩
+    · have hwlen := congrArg List.length hws
+      simp only [List.length_append] at hwlen
+      omega
+    · refine ⟨t, q, hC, hzt, ?_⟩
+      rintro rfl
+      simp only [List.append_nil] at hzt
+      exact hlen (le_of_eq (congrArg List.length hzt))
 
 private theorem croch_proper_prefix_cut_or_tail {A T : Type*} (f : A → List T)
     (w : List A) (C : List T) {z q : List T} (hq : q ≠ [])
@@ -906,6 +891,22 @@ private theorem croch_minimal_square {T : Type*} {W x y : List T}
   have := hmin hy hyy
   omega
 
+/-- If `f a = pa ++ A`, `f b = P ++ S`, `f c = C ++ sc`, `x = A ++ f(U) ++ P` and
+`x = S ++ f(V) ++ C`, then the image of the word `a U b V c` is `pa ++ (x ++ x) ++ sc`. -/
+private theorem croch_image_eq_square {T : Type*} (f : TernaryAlphabet → List T)
+    {a b c : TernaryAlphabet} {U V : List TernaryAlphabet} {pa A P S C sc x : List T}
+    (hfa : f a = pa ++ A) (hfb : f b = P ++ S) (hfc : f c = C ++ sc)
+    (hx₁ : x = A ++ U.flatMap f ++ P) (hx₂ : x = S ++ V.flatMap f ++ C) :
+    (a :: U ++ b :: V ++ [c]).flatMap f = pa ++ (x ++ x) ++ sc := by
+  calc
+    (a :: U ++ b :: V ++ [c]).flatMap f =
+        pa ++ ((A ++ U.flatMap f ++ P) ++ (S ++ V.flatMap f ++ C)) ++ sc := by
+          simp only [List.flatMap_cons, List.flatMap_append, List.flatMap_nil,
+            List.append_nil]
+          rw [hfa, hfb, hfc]
+          simp [List.append_assoc]
+    _ = pa ++ (x ++ x) ++ sc := by rw [← hx₁, ← hx₂]
+
 private theorem croch_short_final_prefix {T : Type*}
     (f : TernaryAlphabet → List T) (hne : ∀ a, f a ≠ [])
     (htest : ∀ w : List TernaryAlphabet, w.length ≤ 5 →
@@ -979,15 +980,7 @@ private theorem croch_short_final_prefix {T : Type*}
       simp only [List.length_append] at hlenfb
       have : C = [] := List.length_eq_zero_iff.mp (by omega)
       exact hCne this
-    have himage : (a :: U ++ b :: V ++ [c]).flatMap f = pa ++ (x ++ x) ++ sc := by
-      calc
-        (a :: U ++ b :: V ++ [c]).flatMap f =
-            pa ++ ((A ++ U.flatMap f ++ P) ++ (S ++ V.flatMap f ++ C)) ++ sc := by
-              simp only [List.flatMap_cons, List.flatMap_append, List.flatMap_nil,
-                List.append_nil]
-              rw [hfa, hfb, hfc]
-              simp [List.append_assoc]
-        _ = pa ++ (x ++ x) ++ sc := by rw [← hx₁, ← hx₂]
+    have himage := croch_image_eq_square f hfa hfb hfc hx₁ hx₂
     have hxdecomp : x = S ++ V₀.flatMap f ++ t ++ d ++ C := by
       rw [hx₂, hV]
       simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
@@ -1158,15 +1151,7 @@ private theorem croch_middle_final_prefix {T : Type*}
         simp only [List.length_append] at hlen
         have hPzero : P.length = 0 := by omega
         exact hPne (List.length_eq_zero_iff.mp hPzero)
-      have himage : (a :: U ++ b :: V ++ [c]).flatMap f = pa ++ (x ++ x) ++ sc := by
-        calc
-          (a :: U ++ b :: V ++ [c]).flatMap f =
-              pa ++ ((A ++ U.flatMap f ++ P) ++ (S ++ V.flatMap f ++ C)) ++ sc := by
-                simp only [List.flatMap_cons, List.flatMap_append, List.flatMap_nil,
-                  List.append_nil]
-                rw [hfa, hfb, hfc]
-                simp [List.append_assoc]
-          _ = pa ++ (x ++ x) ++ sc := by rw [← hx₁, ← hx₂]
+      have himage := croch_image_eq_square f hfa hfb hfc hx₁ hx₂
       have hxdecomp : x = A ++ U₀.flatMap f ++ t ++ d ++ P := by
         rw [hx₁, hU]
         simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]

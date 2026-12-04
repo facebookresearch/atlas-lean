@@ -104,6 +104,40 @@ theorem isExplorationTreeAfter_expansionTrees {e : ℕ → Node K} {t : ℕ}
 
 namespace HierarchicalPartition
 
+/- A node lies in the tree `expansionTrees e s` iff it is the root or a child of one of
+`e 0, …, e (s - 1)`. -/
+theorem mem_expansionTrees {e : ℕ → Node K} {s : ℕ} {m : Node K} :
+    m ∈ expansionTrees e s ↔ m = Node.root ∨ ∃ s' < s, ∃ k, (e s').child k = m := by
+  induction s with
+  | zero => simp [expansionTrees_zero]
+  | succ s ih =>
+    rw [expansionTrees_succ, mem_expand, ih]
+    constructor
+    · rintro ((h | ⟨s', hs', k, hk⟩) | ⟨k, hk⟩)
+      · exact Or.inl h
+      · exact Or.inr ⟨s', by omega, k, hk⟩
+      · exact Or.inr ⟨s, by omega, k, hk⟩
+    · rintro (h | ⟨s', hs', k, hk⟩)
+      · exact Or.inl (Or.inl h)
+      · rcases Nat.lt_succ_iff_lt_or_eq.1 hs' with hs' | rfl
+        · exact Or.inl (Or.inr ⟨s', hs', k, hk⟩)
+        · exact Or.inr ⟨k, hk⟩
+
+/- For `0 < K`, a node is a leaf of `expansionTrees e s` iff it lies in it and is none of
+`e 0, …, e (s - 1)`. -/
+theorem isLeaf_expansionTrees_iff {e : ℕ → Node K} (hK : 0 < K) {s : ℕ} {m : Node K} :
+    IsLeaf (expansionTrees e s) m ↔ m ∈ expansionTrees e s ∧ ∀ s' < s, e s' ≠ m := by
+  constructor
+  · rintro ⟨hm, hleaf⟩
+    refine ⟨hm, fun s' hs' he ↦ hleaf ⟨0, hK⟩ ?_⟩
+    rw [← he]
+    exact expansionTrees_mono e (Nat.succ_le_of_lt hs') (child_mem_expand _ _ _)
+  · rintro ⟨hm, hne⟩
+    refine ⟨hm, fun k hk ↦ ?_⟩
+    rcases mem_expansionTrees.1 hk with h | ⟨s', hs', k', hk'⟩
+    · exact Node.child_ne_root _ _ h
+    · exact hne s' hs' (Node.child_inj.1 hk').1
+
 variable (P : HierarchicalPartition X K)
 
 /-- **B-value of a node for DOO.** For a hierarchical partition `P` of `X` with branching factor
