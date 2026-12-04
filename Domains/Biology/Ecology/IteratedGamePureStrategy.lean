@@ -24,14 +24,14 @@ outcome of round `t`, read from player I's side, and the round distribution
 ## Definitions
 
 * `IsPure σ`: the strategy `σ` is pure.
-* `ofAction c`: the strategy that cooperates in round `t` after the history `h` exactly when
-  `c t h` holds.
-* `outcome σ τ t h`: the outcome of round `t` after the history `h`, when each player cooperates
-  exactly if its cooperation probability is `1`.
 * `play σ τ t`: the outcome of round `t` of the play of `σ` against `τ`.
 
 ## Implementation notes
 
+* `PureStrategy` is the type of pure strategies, and `ofAction c` the pure strategy that
+  cooperates in round `t` after the history `h` exactly when `c t h` holds.
+* `outcome σ τ t h` is the outcome of round `t` after the history `h` when each player cooperates
+  exactly if its cooperation probability is `1`; `play` is defined through it (`play_eq`).
 * `outcomeDist_of_isPure`: for pure strategies, `outcomeDist σ τ t` is the indicator of
   `play σ τ t`; so the play determines the discounted mean distribution
   (`discountedDist_eq_of_play_eq`, `dotProduct_discountedDist_of_isPure`).
@@ -41,12 +41,15 @@ outcome of round `t`, read from player I's side, and the round distribution
 * `play_self`: a strategy that plays itself ends every round in mutual cooperation or mutual
   defection, and it cooperates exactly in the rounds that end in mutual cooperation
   (`coop_play_self_eq_one_iff`).
+* `play_of_agree`: a strategy that acts as `σ` after every history of the play of `σ` against
+  itself plays as `σ` against `σ`, against itself and as the co-player of `σ`.
 
 ## References
 
 * J. García and M. van Veelen, "No Strategy Can Win in the Repeated Prisoner's Dilemma: Linking
   Game Theory and Computer Simulations", Frontiers in Robotics and AI 5 (2018) 102, Section 3.1
-  (pure strategies as maps from histories to actions); <https://doi.org/10.3389/frobt.2018.00102>.
+  (pure strategies as maps from histories to actions) and Section 3.3 (the actions that two
+  strategies imply in each round); <https://doi.org/10.3389/frobt.2018.00102>.
 -/
 
 @[expose] public section
@@ -88,6 +91,12 @@ theorem isPure_ofAction (c : (t : ℕ) → (Fin t → Fin 4) → Prop) : IsPure 
 
 end OfAction
 
+/- The pure strategies of the iterated prisoner's dilemma. -/
+abbrev PureStrategy : Type := {σ : Strategy // IsPure σ}
+
+instance : Nonempty PureStrategy :=
+  ⟨⟨ofAction fun _ _ => True, isPure_ofAction _⟩⟩
+
 /- A pure strategy that does not cooperate with probability `1` cooperates with probability `0`. -/
 theorem IsPure.coop_eq_zero {σ : Strategy} (hσ : IsPure σ) {t : ℕ} {h : Fin t → Fin 4}
     (h1 : σ.coop t h ≠ 1) : σ.coop t h = 0 :=
@@ -110,8 +119,17 @@ noncomputable def outcome (σ τ : Strategy) (t : ℕ) (h : Fin t → Fin 4) : F
   if σ.coop t h = 1 then (if τ.coop t (Equiv.swap 1 2 ∘ h) = 1 then 0 else 1)
   else (if τ.coop t (Equiv.swap 1 2 ∘ h) = 1 then 2 else 3)
 
-/- The outcome of round `t` of the play of `σ` against `τ`, read from player I's side: the
-outcome of round `t` after the outcomes of the earlier rounds of the play. -/
+/-- **Play of two strategies in the iterated prisoner's dilemma.** For a strategy `σ` of player I
+and a strategy `τ` of player II, `play σ τ t` is the outcome of round `t`, read from player I's
+side (`0 = CC`, `1 = CD`, `2 = DC`, `3 = DD`, player I's action first), defined by recursion on
+`t`: with `h` the outcomes `play σ τ 0, …, play σ τ (t - 1)` of the earlier rounds, player I
+cooperates in round `t` exactly when `σ.coop t h = 1`, and player II exactly when
+`τ.coop t h' = 1`, where `h'` is `h` with `CD` and `DC` exchanged.
+
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 3.1 (the
+history of the actions of the earlier rounds) and Section 3.3 (the actions that the unfolding of
+two strategies implies in each round); the recursion through cooperation probabilities is
+derived here. -/
 noncomputable def play (σ τ : Strategy) (t : ℕ) : Fin 4 :=
   outcome σ τ t fun i => play σ τ i
 termination_by t
@@ -249,7 +267,8 @@ theorem dotProduct_discountedDist_of_isPure (hσ : IsPure σ) (hτ : IsPure τ) 
 
 /-! ### A strategy playing itself -/
 
-/- Exchanging `CD` and `DC` fixes `CC` and `DD`. -/
+/- Exchanging `CD` and `DC` fixes `CC` and `DD`. The first is a copy of the private
+`IteratedGameMeanDistribution.swap_zero`. -/
 private theorem swap_zero : Equiv.swap (1 : Fin 4) 2 0 = 0 := by decide
 
 private theorem swap_three : Equiv.swap (1 : Fin 4) 2 3 = 3 := by decide
@@ -285,5 +304,16 @@ theorem coop_play_self_eq_one_iff (σ : Strategy) (t : ℕ) :
   unfold outcome
   rw [swap_comp_play_self]
   split_ifs <;> simp_all
+
+/- A strategy that acts as `σ` after every history of the play of `σ` against itself plays as
+`σ` against `σ`, against itself and as the co-player of `σ`. -/
+theorem play_of_agree {σ σ' : Strategy}
+    (h : ∀ t, σ'.coop t (fun i : Fin t => play σ σ i) = σ.coop t (fun i : Fin t => play σ σ i)) :
+    play σ' σ = play σ σ ∧ play σ σ' = play σ σ ∧ play σ' σ' = play σ σ := by
+  have hτ : ∀ t, σ'.coop t (Equiv.swap 1 2 ∘ fun i : Fin t => play σ σ i) =
+      σ.coop t (Equiv.swap 1 2 ∘ fun i : Fin t => play σ σ i) := fun t => by
+    rw [swap_comp_play_self]
+    exact h t
+  exact ⟨play_congr h fun _ => rfl, play_congr (fun _ => rfl) hτ, play_congr h hτ⟩
 
 end Domains.Biology.Ecology.IteratedGamePureStrategy

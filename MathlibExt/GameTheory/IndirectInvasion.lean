@@ -58,9 +58,11 @@ mutant refutes stability.
 
 * J. García and M. van Veelen, "No Strategy Can Win in the Repeated Prisoner's Dilemma: Linking
   Game Theory and Computer Simulations", Frontiers in Robotics and AI 5 (2018) 102, Section 2.2
-  (the Nash equilibrium, ESS, NSS and RAII, and Figure 1) and Section 5.1 (the sets
-  `SW(P)`, `SE(P)` and `SB(P)` of worse, equal and better performers against `P`, and the
-  sequences that make an indirect invasion); <https://doi.org/10.3389/frobt.2018.00102>.
+  (the Nash equilibrium, ESS, NSS and RAII, and Figure 1), Sections 3.1 and 3.3, Eq. (1) (one
+  set of strategies for both players, and the payoff of one strategy against another) and
+  Section 5.1 (the sets `SW(P)`, `SE(P)` and `SB(P)` of worse, equal and better performers
+  against `P`, and the sequences that make an indirect invasion);
+  <https://doi.org/10.3389/frobt.2018.00102>.
 -/
 
 @[expose] public section
@@ -72,7 +74,12 @@ variable {X : Type*}
 /-- **Symmetric two-player game of a payoff function.** For a nonempty strategy set `X` and a
 payoff function `E`, where `E a b` is the payoff of the strategy `a` against the strategy `b`,
 `symmetricGame E` is the two-player strategic game in which both players choose a strategy of
-`X`, player `0` receives `E (σ 0) (σ 1)` and player `1` receives `E (σ 1) (σ 0)`. -/
+`X`, player `0` receives `E (σ 0) (σ 1)` and player `1` receives `E (σ 1) (σ 0)`.
+
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 3.1 (the two
+players of the repeated game choose from one set of strategies), Section 3.3, Eq. (1), and
+Section 5.1 (the payoffs `Π(S, T)` and `U(Q, P)` of one strategy against another); the two-player
+strategic game built from such a payoff is standard and derived here. -/
 def symmetricGame (E : X → X → ℝ) [Nonempty X] : StrategicGame (Fin 2) fun _ => X where
   payoff i σ := if i = 0 then E (σ 0) (σ 1) else E (σ 1) (σ 0)
   strategy_nonempty _ := inferInstance
@@ -81,9 +88,9 @@ def symmetricGame (E : X → X → ℝ) [Nonempty X] : StrategicGame (Fin 2) fun
 equilibrium of `symmetricGame E` exactly when no strategy `t` earns more against `s` than `s`
 itself: `E t s ≤ E s s` for every `t`.
 
-Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2 (a
-Nash equilibrium is a profile from which no unilateral deviation is profitable); the reduction to
-one inequality for a symmetric profile is derived here. -/
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2 (a Nash
+equilibrium is a profile from which no unilateral deviation is profitable); the reduction to one
+inequality for a symmetric profile is derived here. -/
 theorem symmetricGame_isNash_iff [Nonempty X] (E : X → X → ℝ) (s : X) :
     (symmetricGame E).IsNash (fun _ => s) ↔ ∀ t, E t s ≤ E s s := by
   rw [StrategicGame.isNash_iff_update_le, Fin.forall_fin_two]
@@ -93,29 +100,42 @@ theorem symmetricGame_isNash_iff [Nonempty X] (E : X → X → ℝ) (s : X) :
 `E a b` is the payoff of the strategy `a` against the strategy `b`, the mutant `t` is unable to
 invade the resident `s` when it earns strictly less than `s` against `s`, `E t s < E s s`, or
 earns as much as `s` against `s` and strictly less than `s` against `t`, `E t s = E s s` and
-`E t t < E s t` (García and van Veelen 2018, Section 5.1: `t ∈ SW(s)`). -/
+`E t t < E s t`.
+
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 5.1, the set
+`SW(s)` of worse performers against `s`. -/
 def UnableToInvade (E : X → X → ℝ) (s t : X) : Prop :=
   E t s < E s s ∨ (E t s = E s s ∧ E t t < E s t)
 
 /-- **Neutral mutant in a symmetric game.** In the symmetric two-player game in which `E a b` is
 the payoff of the strategy `a` against the strategy `b`, the mutant `t` is a neutral mutant of
 the resident `s` when it earns as much as `s` against `s` and as much as `s` against `t`:
-`E t s = E s s` and `E t t = E s t` (García and van Veelen 2018, Section 5.1: `t ∈ SE(s)`). -/
+`E t s = E s s` and `E t t = E s t`.
+
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 5.1, the set
+`SE(s)` of equal performers against `s`; Section 2.2 calls such strategies neutral mutants. -/
 def IsNeutralMutant (E : X → X → ℝ) (s t : X) : Prop :=
   E t s = E s s ∧ E t t = E s t
 
 /-- **Mutant able to invade in a symmetric game.** In the symmetric two-player game in which
 `E a b` is the payoff of the strategy `a` against the strategy `b`, the mutant `t` can invade the
 resident `s` when it earns strictly more than `s` against `s`, `E s s < E t s`, or earns as much
-as `s` against `s` and strictly more than `s` against `t`, `E t s = E s s` and `E s t < E t t`
-(García and van Veelen 2018, Section 5.1: `t ∈ SB(s)`). -/
+as `s` against `s` and strictly more than `s` against `t`, `E t s = E s s` and `E s t < E t t`.
+
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 5.1, the set
+`SB(s)` of better performers against `s`. -/
 def CanInvade (E : X → X → ℝ) (s t : X) : Prop :=
   E s s < E t s ∨ (E t s = E s s ∧ E s t < E t t)
 
 /-- **Neutrally stable strategy of a symmetric game.** In the symmetric two-player game in which
 `E a b` is the payoff of the strategy `a` against the strategy `b`, the strategy `s` is neutrally
 stable when every strategy `t` is unable to invade `s` (`UnableToInvade E s t`) or is a neutral
-mutant of `s` (`IsNeutralMutant E s t`) (García and van Veelen 2018, Section 2.2). -/
+mutant of `s` (`IsNeutralMutant E s t`).
+
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2 (a
+neutrally stable strategy performs at least as well as any mutant that arises in small enough
+fractions, after Maynard Smith 1982); its statement through `UnableToInvade` and `IsNeutralMutant`
+is derived here. -/
 def IsNeutrallyStable (E : X → X → ℝ) (s : X) : Prop :=
   ∀ t, UnableToInvade E s t ∨ IsNeutralMutant E s t
 
@@ -123,8 +143,13 @@ def IsNeutrallyStable (E : X → X → ℝ) (s : X) : Prop :=
 game in which `E a b` is the payoff of the strategy `a` against the strategy `b`, the strategy `s`
 is robust against indirect invasions when it is neutrally stable and no strategy can invade
 (`CanInvade`) any strategy `s'` reached from `s` by a finite chain `s = s₀, s₁, …, sₙ = s'`,
-`n ≥ 0`, in which each `sᵢ₊₁` is a neutral mutant of `sᵢ` (`IsNeutralMutant`) (García and van
-Veelen 2018, Sections 2.2 and 5.1). -/
+`n ≥ 0`, in which each `sᵢ₊₁` is a neutral mutant of `sᵢ` (`IsNeutralMutant`).
+
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2 (a
+neutrally stable strategy that resists indirect invasions, in which neutral mutants open the door to
+strategies that could not invade by themselves, is robust against indirect invasions, after
+van Veelen 2012) and Section 5.1 (an indirect invasion is a chain of strategies, each in `SE` of the
+one before, followed by one in `SB` of the last); chains of length `0` are included here. -/
 def IsRobustAgainstIndirectInvasions (E : X → X → ℝ) (s : X) : Prop :=
   IsNeutrallyStable E s ∧
     ∀ s', Relation.ReflTransGen (IsNeutralMutant E) s s' → ∀ t, ¬ CanInvade E s' t
@@ -240,8 +265,8 @@ game in which `E a b` is the payoff of the strategy `a` against the strategy `b`
 robust against indirect invasions (`IsRobustAgainstIndirectInvasions E s`) is neutrally stable
 (`IsNeutrallyStable E s`).
 
-Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2 (an
-RAII strategy is an NSS that resists indirect invasions) and Figure 1. -/
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2 (an RAII
+strategy is an NSS that resists indirect invasions) and Figure 1. -/
 theorem IsRobustAgainstIndirectInvasions.isNeutrallyStable
     (hs : IsRobustAgainstIndirectInvasions E s) : IsNeutrallyStable E s :=
   hs.1

@@ -43,8 +43,9 @@ infinitely many levels of cooperation (for `(T - R) / (T - P) < δ < 1`).
 * `indirect_invasions_repeated_prisoners_dilemma`: the statement above.
 * `tit_for_tat_indirect_invasion`: the source's example of an indirect invasion. Always-cooperate
   is a neutral mutant of tit-for-tat, always-defect cannot invade tit-for-tat but invades a
-  population of tit-for-tat and enough always-cooperate, and tit-for-tat is a Nash equilibrium
-  for `δ` close to `1` exactly when `T + S < 2 R`.
+  population of tit-for-tat and enough always-cooperate, and for `0 ≤ δ < 1` tit-for-tat is a
+  Nash equilibrium exactly when `T - R ≤ δ (T - P)` and `T - R ≤ δ (R - S)`, so for all `δ` close
+  to `1` exactly when `T + S < 2 R`.
 
 ## Implementation notes
 
@@ -60,18 +61,18 @@ infinitely many levels of cooperation (for `(T - R) / (T - P) < δ < 1`).
   strategies and their levels of cooperation, and `exists_path_out` the path out of a Nash
   equilibrium; the thresholds on `δ` are derived here.
 * `payoff_le_of_tft` bounds the payoff of every pure strategy against tit-for-tat (`tft`, the
-  memory-one strategy `(1, 0, 1, 0; 1)`) by a telescoping sum, and `payoff_alternator_tft` gives
-  the payoff against it of the strategy that defects in the even rounds and cooperates in the odd
-  ones.
+  memory-one strategy `(1, 0, 1, 0; 1)`) by a telescoping sum. Always-defect and the strategy
+  that defects in the even rounds and cooperates in the odd ones (`payoff_alternator_tft`) show
+  that its two conditions are needed.
 
 ## References
 
 * J. García and M. van Veelen, "No Strategy Can Win in the Repeated Prisoner's Dilemma: Linking
   Game Theory and Computer Simulations", Frontiers in Robotics and AI 5 (2018) 102, Section 2.2
   (the equilibrium notions, their results for the repeated prisoner's dilemma, and Figure 1),
-  Section 3.1 (the strategy set and `T > R > P > S`), Section 3.3 and Figure 3A (tit-for-tat,
-  always-cooperate and always-defect) and Section 5.1 (the sets `SW`, `SE`, `SB` and indirect
-  invasions); <https://doi.org/10.3389/frobt.2018.00102>.
+  Section 3.1 (the strategy set and `T > R > P > S`), Section 3.3 (Eq. (1), the normalized
+  payoff, and Figure 3A: tit-for-tat, always-cooperate and always-defect) and Section 5.1 (the
+  sets `SW`, `SE`, `SB` and indirect invasions); <https://doi.org/10.3389/frobt.2018.00102>.
 -/
 
 @[expose] public section
@@ -82,17 +83,12 @@ open Finset
 open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 open Domains.Biology.Ecology.IteratedGameMeanDistribution
 open Domains.Biology.Ecology.IteratedGamePureStrategy
+open Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
 open MathlibExt.GameTheory MathlibExt.GameTheory.EvolutionaryGame
-
-/- The pure strategies of the iterated prisoner's dilemma. -/
-abbrev PureStrategy : Type := {σ : Strategy // IsPure σ}
 
 /- Always cooperate. -/
 noncomputable def allC : Strategy :=
   ofAction fun _ _ => True
-
-instance : Nonempty PureStrategy :=
-  ⟨⟨allC, isPure_ofAction _⟩⟩
 
 /-- **Payoff of a pure strategy in the repeated prisoner's dilemma.** For stage payoffs `R`, `S`,
 `T`, `P`, a real `δ` and pure strategies `a` and `b`, `payoff R S T P δ a b` is
@@ -102,10 +98,10 @@ stage payoffs for the outcomes `CC`, `CD`, `DC`, `DD`, and
 distribution of the outcome of round `t` when player I uses `a` and player II uses `b`, and `∑'`
 is Mathlib's sum, which is `0` for a family that is not summable.
 
-Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.1 (the
-continuation probability `δ`) and Section 3.1 (the stage payoffs); the discounted payoff, with
-the normalization by `1 - δ` of `IteratedGameMeanDistribution.discountedDist`, is derived
-here. -/
+Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 3.3,
+Eq. (1), the normalized payoff `Π(S, T) = (1 - δ) ∑_{t ≥ 1} δ ^ (t - 1) π(a_t)` of `S` against
+`T`, with rounds counted from `1` there and from `0` here, and Section 3.1 (the stage payoffs);
+the form `discountedDist a b δ ⬝ᵥ payoffX R S T P` is derived here. -/
 noncomputable def payoff (R S T P δ : ℝ) (a b : PureStrategy) : ℝ :=
   discountedDist a.1 b.1 δ ⬝ᵥ payoffX R S T P
 
@@ -189,7 +185,8 @@ private theorem le_discounted_sub {δ M a b : ℝ} {u v : ℕ → ℝ} {k : ℕ}
     _ = (1 - δ) * (δ ^ k * (u k - v k) +
         ∑' t, δ ^ (t + (k + 1)) * (u (t + (k + 1)) - v (t + (k + 1)))) := by ring
 
-/- Two plays that agree before round `k`: a lower bound on the difference of the payoffs. -/
+/- For `0 ≤ δ < 1` and two plays that agree before round `k`: a lower bound on the difference of
+the payoffs. -/
 private theorem le_payoff_sub {δ a b : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) {p q r s : PureStrategy}
     {k : ℕ} (hlt : ∀ t < k, play p.1 q.1 t = play r.1 s.1 t)
     (hk : a ≤ payoffX R S T P (play p.1 q.1 k) - payoffX R S T P (play r.1 s.1 k))
@@ -200,7 +197,8 @@ private theorem le_payoff_sub {δ a b : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 
   exact le_discounted_sub hδ₀ hδ₁ (fun t => abs_payoffX_le _) (fun t => abs_payoffX_le _)
     (fun t ht => by rw [hlt t ht]) hk hgt
 
-/- Two plays that agree before round `k`: an upper bound on the difference of the payoffs. -/
+/- For `0 ≤ δ < 1` and two plays that agree before round `k`: an upper bound on the difference of
+the payoffs. -/
 private theorem payoff_sub_le {δ a b : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) {p q r s : PureStrategy}
     {k : ℕ} (hlt : ∀ t < k, play p.1 q.1 t = play r.1 s.1 t)
     (hk : payoffX R S T P (play p.1 q.1 k) - payoffX R S T P (play r.1 s.1 k) ≤ a)
@@ -213,17 +211,6 @@ private theorem payoff_sub_le {δ a b : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 
   linarith
 
 /-! ### Neutral mutants that differ only off the play -/
-
-/- A strategy that acts as `σ` after every history of the play of `σ` against itself plays as
-`σ` against `σ`, against itself and as the co-player of `σ`. -/
-theorem play_of_agree {σ σ' : Strategy}
-    (h : ∀ t, σ'.coop t (fun i : Fin t => play σ σ i) = σ.coop t (fun i : Fin t => play σ σ i)) :
-    play σ' σ = play σ σ ∧ play σ σ' = play σ σ ∧ play σ' σ' = play σ σ := by
-  have hτ : ∀ t, σ'.coop t (Equiv.swap 1 2 ∘ fun i : Fin t => play σ σ i) =
-      σ.coop t (Equiv.swap 1 2 ∘ fun i : Fin t => play σ σ i) := fun t => by
-    rw [swap_comp_play_self]
-    exact h t
-  exact ⟨play_congr h fun _ => rfl, play_congr (fun _ => rfl) hτ, play_congr h hτ⟩
 
 /- A pure strategy that acts as `a` after every history of the play of `a` against itself is a
 neutral mutant of `a`, for every `δ`. -/
@@ -441,10 +428,6 @@ theorem exists_path_out {δ : ℝ} (hSP : S < P) (hPR : P < R) (hRT : R < T)
     by_contra! h
     nlinarith
   have h1δ : 0 < 1 - δ := by linarith
-  have hR : payoffX R S T P 0 = R := rfl
-  have hS : payoffX R S T P 1 = S := rfl
-  have hT : payoffX R S T P 2 = T := rfl
-  have hP : payoffX R S T P 3 = P := rfl
   let a' : PureStrategy := ⟨offPathCooperator a.1, isPure_ofAction _⟩
   have hagree := offPathCooperator_coop_play_self a.2
   have hneutral : IsNeutralMutant (payoff R S T P δ) a a' := isNeutralMutant_of_agree hagree δ
@@ -468,9 +451,9 @@ theorem exists_path_out {δ : ℝ} (hSP : S < P) (hPR : P < R) (hRT : R < T)
         have hcmp := le_payoff_sub (R := R) (S := S) (T := T) (P := P) (a := S - P)
           (b := R - P) hδ₀.le hδ₁ (p := a) (q := e) (r := e) (s := e) (k := k)
           (fun t ht => by rw [he3 t ht, play_exploiter_self])
-          (by rw [he1, play_exploiter_self, hS, hP])
+          (by rw [he1, play_exploiter_self, payoffX_apply_one, payoffX_apply_three])
           (fun t ht => by
-            rw [play_exploiter_self, hP]
+            rw [play_exploiter_self, payoffX_apply_three]
             linarith [le_payoffX_of_coop (S := S) (P := P) hRT.le (heC t ht)])
         have := mul_pos (pow_pos hδ₀ k) hpos
         linarith
@@ -482,10 +465,10 @@ theorem exists_path_out {δ : ℝ} (hSP : S < P) (hPR : P < R) (hRT : R < T)
           simp [ht])
         (by
           rw [ha'a', play_exploiter_offPathCooperator hk hlt, hk]
-          simp [hT, hR])
+          simp [payoffX_apply_two, payoffX_apply_zero])
         (fun t ht => by
           rw [ha'a', play_exploiter_offPathCooperator hk hlt]
-          simp only [show ¬ t < k by omega, show t ≠ k by omega, ite_false, hR]
+          simp only [show ¬ t < k by omega, show t ≠ k by omega, ite_false, payoffX_apply_zero]
           linarith [(payoffX_mem_of_self (S := S) (T := T) hPR.le (play_self a.1 t)).2])
       have := mul_pos (pow_pos hδ₀ k) (mul_pos h1δ (sub_pos.2 hRT))
       nlinarith
@@ -501,9 +484,9 @@ theorem exists_path_out {δ : ℝ} (hSP : S < P) (hPR : P < R) (hRT : R < T)
         have hcmp := le_payoff_sub (R := R) (S := S) (T := T) (P := P) (a := T - R) (b := 0)
           hδ₀.le hδ₁ (p := a) (q := c) (r := c) (s := c) (k := 0)
           (fun t ht => absurd ht (Nat.not_lt_zero t))
-          (by rw [hc2, play_allC_self, hT, hR])
+          (by rw [hc2, play_allC_self, payoffX_apply_two, payoffX_apply_zero])
           (fun t _ => by
-            rw [play_allC_self, hR]
+            rw [play_allC_self, payoffX_apply_zero]
             linarith [le_payoffX_of_coop (S := S) (P := P) hRT.le (hcC t)])
         have := mul_pos h1δ (sub_pos.2 hRT)
         simp only [pow_zero, one_mul, mul_zero, add_zero] at hcmp
@@ -514,10 +497,10 @@ theorem exists_path_out {δ : ℝ} (hSP : S < P) (hPR : P < R) (hRT : R < T)
         (fun t ht => absurd ht (Nat.not_lt_zero t))
         (by
           rw [ha'a', play_allC_offPathCooperator h3, h3]
-          simp [hS, hP])
+          simp [payoffX_apply_one, payoffX_apply_three])
         (fun t ht => by
           rw [ha'a', play_allC_offPathCooperator h3, h3]
-          simp [show t ≠ 0 by omega, hR, hP])
+          simp [show t ≠ 0 by omega, payoffX_apply_zero, payoffX_apply_three])
       simp only [pow_zero, one_mul] at hcmp
       linarith
 
@@ -565,7 +548,8 @@ theorem delayedGrim_coop_ne_one {k t : ℕ} {h : Fin t → Fin 4} (i : Fin t)
   exact fun ⟨_, h'⟩ => hi (h' i)
 
 /- An outcome read from the co-player's side has the co-player cooperating exactly when the
-outcome has player I cooperating. -/
+outcome has player I cooperating; a copy of the private
+`IteratedGameMeanDistribution.swap_or_iff'`. -/
 private theorem swap_eq_zero_or_two_iff (o : Fin 4) :
     (Equiv.swap 1 2 o = 0 ∨ Equiv.swap 1 2 o = 2) ↔ (o = 0 ∨ o = 1) := by
   fin_cases o <;> decide
@@ -599,10 +583,6 @@ theorem isNeutrallyStable_delayedGrim {δ : ℝ} (hSP : S < P) (hPR : P < R) (hR
     by_contra! h
     nlinarith
   have h1δ : 0 < 1 - δ := by linarith
-  have hR : payoffX R S T P 0 = R := rfl
-  have hS : payoffX R S T P 1 = S := rfl
-  have hT : payoffX R S T P 2 = T := rfl
-  have hP : payoffX R S T P 3 = P := rfl
   set g : PureStrategy := ⟨delayedGrim k, isPure_ofAction _⟩
   have hgg : play g.1 g.1 = grimOutcome k := play_delayedGrim_self k
   intro x
@@ -652,9 +632,12 @@ theorem isNeutrallyStable_delayedGrim {δ : ℝ} (hSP : S < P) (hPR : P < R) (hR
           (by rw [swap_comp_grimOutcome]; exact (delayedGrim_coop_grimOutcome k t₀).2 hk)
       have hcmp := payoff_sub_le (R := R) (S := S) (T := T) (P := P) (a := T - R) (b := P - R)
         hδ₀.le hδ₁ (p := x) (q := g) (r := g) (s := g) (k := t₀) hlt
-        (by rw [h2, hgg, show grimOutcome k t₀ = 0 by simp [grimOutcome, hk], hT, hR])
+        (by
+          rw [h2, hgg, show grimOutcome k t₀ = 0 by simp [grimOutcome, hk], payoffX_apply_two,
+            payoffX_apply_zero])
         (fun t ht => by
-          rw [hgg, show grimOutcome k t = 0 by simp [grimOutcome, show k ≤ t by omega], hR]
+          rw [hgg, show grimOutcome k t = 0 by simp [grimOutcome, show k ≤ t by omega],
+            payoffX_apply_zero]
           linarith [payoffX_le_of_defect (R := R) (T := T) hSP.le (hafter t ht)])
       have : 0 < δ ^ t₀ * (-((1 - δ) * (T - R) + δ * (P - R))) :=
         mul_pos (pow_pos hδ₀ t₀) (by linarith)
@@ -668,7 +651,9 @@ theorem isNeutrallyStable_delayedGrim {δ : ℝ} (hSP : S < P) (hPR : P < R) (hR
         exact hx₀ ⟨fun h' => absurd h' h, fun h' => absurd h' hk⟩
       have hcmp := payoff_sub_le (R := R) (S := S) (T := T) (P := P) (a := S - P) (b := 0)
         hδ₀.le hδ₁ (p := x) (q := g) (r := g) (s := g) (k := t₀) hlt
-        (by rw [h1, hgg, show grimOutcome k t₀ = 3 by simp [grimOutcome, hk], hS, hP])
+        (by
+          rw [h1, hgg, show grimOutcome k t₀ = 3 by simp [grimOutcome, hk], payoffX_apply_one,
+            payoffX_apply_three])
         (fun t ht => by
           rw [hgg]
           linarith [payoffX_le_of_defect (R := R) (T := T) hSP.le (hafter t ht),
@@ -763,7 +748,8 @@ theorem tft_coop_play_succ_eq_one_iff (σ : Strategy) (t : ℕ) :
   rw [tft_coop_succ_eq_one_iff]
   simp only [Function.comp_apply, Fin.val_last, swap_eq_zero_or_two_iff]
 
-/- Normalized discounted sum of a stream that is `a` in round `0` and `b` afterwards. -/
+/- For `0 ≤ δ < 1`, the normalized discounted sum of a stream that is `a` in round `0` and `b`
+afterwards. -/
 private theorem discounted_first_then {δ a b : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) :
     (1 - δ) * ∑' t : ℕ, δ ^ t * (if t = 0 then a else b) = (1 - δ) * a + δ * b := by
   have hs : Summable fun t : ℕ => δ ^ t * (if t = 0 then a else b) :=
@@ -777,7 +763,7 @@ private theorem discounted_first_then {δ a b : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁
   simp only [pow_zero, one_mul, ite_true]
   field_simp [show (1 - δ) ≠ 0 by linarith]
 
-/- Normalized discounted sum of a constant stream. -/
+/- For `0 ≤ δ < 1`, the normalized discounted sum of a constant stream. -/
 private theorem discounted_const {δ a : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) :
     (1 - δ) * ∑' t : ℕ, δ ^ t * a = a := by
   rw [tsum_mul_right, tsum_geometric_of_lt_one hδ₀ hδ₁]
@@ -853,17 +839,26 @@ theorem play_alternator_tft : play alternator tft = fun t => if t % 2 = 0 then 2
       rw [tft_coop_succ_eq_one_iff, hlast]
       simp [ht]
 
-/- **Tit-for-tat resists every deviation.** If `T - R ≤ δ (R - S)`, `P - S ≤ δ (R - S)` and
+/- **Tit-for-tat resists every deviation.** If `T - R ≤ δ (T - P)`, `T - R ≤ δ (R - S)` and
 `0 ≤ δ < 1`, no pure strategy earns more than `R` against tit-for-tat.
-In round `t` let `w t` be `R` when tit-for-tat cooperates and `(1 - δ) S + δ R` when it defects;
-then `(1 - δ) u_t ≤ w t - δ w (t + 1)` for the co-player's stage payoff `u_t`, and these
-differences telescope to `w 0 = R`. -/
-theorem payoff_le_of_tft {δ : ℝ} (h₁ : T - R ≤ δ * (R - S)) (h₂ : P - S ≤ δ * (R - S))
+In round `t` let `w t` be `R` when tit-for-tat cooperates and `m = max ((1 - δ) S + δ R) P` when
+it defects; then `(1 - δ) u_t ≤ w t - δ w (t + 1)` for the co-player's stage payoff `u_t`, and
+these differences telescope to `w 0 = R`. -/
+theorem payoff_le_of_tft {δ : ℝ} (h₁ : T - R ≤ δ * (T - P)) (h₂ : T - R ≤ δ * (R - S))
     (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) (x : PureStrategy) :
     payoff R S T P δ x ⟨tft, isPure_tft⟩ ≤ R := by
+  -- the value of a round in which tit-for-tat defects
+  obtain ⟨m, hm₁, hm₂, hm₃⟩ : ∃ m : ℝ, (1 - δ) * S + δ * R ≤ m ∧ P ≤ m ∧
+      (1 - δ) * T + δ * m ≤ R := by
+    refine ⟨max ((1 - δ) * S + δ * R) P, le_max_left _ _, le_max_right _ _, ?_⟩
+    rcases le_total ((1 - δ) * S + δ * R) P with h | h
+    · rw [max_eq_right h]
+      linarith
+    · rw [max_eq_left h]
+      nlinarith [mul_nonneg (sub_nonneg.2 hδ₁.le) (sub_nonneg.2 h₂)]
   -- whether tit-for-tat cooperates in round `t` of its play against `x`
   let c : ℕ → Prop := fun t => play x.1 tft t = 0 ∨ play x.1 tft t = 2
-  let W : Prop → ℝ := fun p => by classical exact if p then R else (1 - δ) * S + δ * R
+  let W : Prop → ℝ := fun p => by classical exact if p then R else m
   let w : ℕ → ℝ := fun t => W (c t)
   have hc0 : c 0 := by
     change play x.1 tft 0 = 0 ∨ play x.1 tft 0 = 2
@@ -879,9 +874,9 @@ theorem payoff_le_of_tft {δ : ℝ} (h₁ : T - R ≤ δ * (R - S)) (h₂ : P - 
     generalize ho : play x.1 tft t = o at hc1
     have hct : c t ↔ (o = 0 ∨ o = 2) := by simp only [c, ho]
     fin_cases o <;> simp_all [payoffX] <;> nlinarith
-  have hbw : ∀ t, |w t| ≤ |R| + |(1 - δ) * S + δ * R| := fun t => by
+  have hbw : ∀ t, |w t| ≤ |R| + |m| := fun t => by
     simp only [w, W]
-    split_ifs <;> linarith [abs_nonneg R, abs_nonneg ((1 - δ) * S + δ * R)]
+    split_ifs <;> linarith [abs_nonneg R, abs_nonneg m]
   have hsw := MathlibExt.DiscountedSum.summable_discounted hδ₀ hδ₁ hbw
   have hsu := MathlibExt.DiscountedSum.summable_discounted hδ₀ hδ₁
     (fun t => abs_payoffX_le (R := R) (S := S) (T := T) (P := P) (play x.1 tft t))
@@ -900,12 +895,12 @@ theorem payoff_le_of_tft {δ : ℝ} (h₁ : T - R ≤ δ * (R - S)) (h₂ : P - 
             _ ≤ δ ^ t * (w t - δ * w (t + 1)) :=
               mul_le_mul_of_nonneg_left (hstep t) (pow_nonneg hδ₀ t)
         · refine MathlibExt.DiscountedSum.summable_discounted
-            (M := 2 * (|R| + |(1 - δ) * S + δ * R|)) hδ₀ hδ₁ fun t => ?_
+            (M := 2 * (|R| + |m|)) hδ₀ hδ₁ fun t => ?_
           calc |w t - δ * w (t + 1)| ≤ |w t| + |δ * w (t + 1)| := abs_sub _ _
             _ ≤ |w t| + |w (t + 1)| := by
                 rw [abs_mul, abs_of_nonneg hδ₀]
                 nlinarith [abs_nonneg (w (t + 1))]
-            _ ≤ 2 * (|R| + |(1 - δ) * S + δ * R|) := by linarith [hbw t, hbw (t + 1)]
+            _ ≤ 2 * (|R| + |m|) := by linarith [hbw t, hbw (t + 1)]
     _ = R := by
         rw [htel]
         simp [w, W, hc0]
@@ -952,18 +947,19 @@ always-cooperate (`allC`) cooperates and always-defect (`allD`) defects in every
    `0 < x₀ < 1` such that for every `0 ≤ x ≤ 1`, always-defect earns strictly more against the
    population playing tit-for-tat with probability `1 - x` and always-cooperate with probability
    `x` than tit-for-tat and than always-cooperate earn against it exactly when `x₀ < x`.
-4. If `T - R ≤ δ (R - S)`, `P - S ≤ δ (R - S)` and `0 ≤ δ < 1`, both players playing tit-for-tat
-   is a Nash equilibrium; such `δ < 1` exist when `T + S < 2 R`.
-5. If `2 R ≤ T + S`, then for no `0 ≤ δ < 1` is both players playing tit-for-tat a Nash
-   equilibrium: defecting in the even rounds and cooperating in the odd ones earns more against
-   tit-for-tat.
+4. For `0 ≤ δ < 1`, both players playing tit-for-tat is a Nash equilibrium if and only if
+   `T - R ≤ δ (T - P)` and `T - R ≤ δ (R - S)`.
+5. If `T + S < 2 R`, there is `δ₀ < 1` such that for every `δ₀ ≤ δ < 1`, both players playing
+   tit-for-tat is a Nash equilibrium.
+6. If `2 R ≤ T + S`, then for no `0 ≤ δ < 1` is both players playing tit-for-tat a Nash
+   equilibrium.
 
 Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2 (TFT
 is a Nash equilibrium for a large enough continuation probability but not an ESS, ALLC is a
 neutral mutant, and ALLD, which cannot invade TFT alone, invades a population of TFT and ALLC in
 which ALLC is abundant enough) and Section 3.3 with Figure 3A (the same path, computed for
-`δ = 3 / 4`). The bounds on `δ`, the threshold `x₀` and the condition on `T + S` (items 4 and 5)
-are derived here; the source states no condition on `T + S`. -/
+`δ = 3 / 4`). The bounds on `δ`, the threshold `x₀` and items 4 to 6 are derived here; the source
+states no condition on `T + S`. -/
 theorem tit_for_tat_indirect_invasion (hSP : S < P) (hPR : P < R) (hRT : R < T) :
     (∀ δ : ℝ, IsNeutralMutant (payoff R S T P δ) ⟨tft, isPure_tft⟩ ⟨allC, isPure_ofAction _⟩ ∧
       ¬ IsEvolutionarilyStable (payoff R S T P δ) ⟨tft, isPure_tft⟩) ∧
@@ -981,9 +977,11 @@ theorem tit_for_tat_indirect_invasion (hSP : S < P) (hPR : P < R) (hRT : R < T) 
           (1 - x) * payoff R S T P δ ⟨allD, isPure_ofAction _⟩ ⟨tft, isPure_tft⟩ +
             x * payoff R S T P δ ⟨allD, isPure_ofAction _⟩ ⟨allC, isPure_ofAction _⟩ ↔
           x₀ < x)) ∧
-    (∀ δ : ℝ, T - R ≤ δ * (R - S) → P - S ≤ δ * (R - S) → 0 ≤ δ → δ < 1 →
+    (∀ δ : ℝ, 0 ≤ δ → δ < 1 →
+      ((symmetricGame (payoff R S T P δ)).IsNash (fun _ => ⟨tft, isPure_tft⟩) ↔
+        T - R ≤ δ * (T - P) ∧ T - R ≤ δ * (R - S))) ∧
+    (T + S < 2 * R → ∃ δ₀ : ℝ, δ₀ < 1 ∧ ∀ δ : ℝ, δ₀ ≤ δ → δ < 1 →
       (symmetricGame (payoff R S T P δ)).IsNash fun _ => ⟨tft, isPure_tft⟩) ∧
-    (T + S < 2 * R → ∃ δ : ℝ, δ < 1 ∧ T - R ≤ δ * (R - S) ∧ P - S ≤ δ * (R - S) ∧ 0 ≤ δ) ∧
     (2 * R ≤ T + S → ∀ δ : ℝ, 0 ≤ δ → δ < 1 →
       ¬ (symmetricGame (payoff R S T P δ)).IsNash fun _ => ⟨tft, isPure_tft⟩) := by
   set y : PureStrategy := ⟨tft, isPure_tft⟩
@@ -996,15 +994,15 @@ theorem tit_for_tat_indirect_invasion (hSP : S < P) (hPR : P < R) (hRT : R < T) 
       | zero => exact (tft_coop_zero _).symm
       | succ t => exact ((tft_coop_succ_eq_one_iff _ _).2 (Or.inl rfl)).symm) δ
   have hyy : ∀ {δ : ℝ}, 0 ≤ δ → δ < 1 → payoff R S T P δ y y = R := fun h0 h1 =>
-    (payoff_of_play_const (a := y) (b := y) h0 h1 play_tft_self).trans rfl
+    (payoff_of_play_const (a := y) (b := y) h0 h1 play_tft_self).trans (payoffX_apply_zero R S T P)
   have hyc : ∀ {δ : ℝ}, 0 ≤ δ → δ < 1 → payoff R S T P δ y c = R := fun h0 h1 =>
-    (payoff_of_play_const (a := y) (b := c) h0 h1 play_tft_allC).trans rfl
+    (payoff_of_play_const (a := y) (b := c) h0 h1 play_tft_allC).trans (payoffX_apply_zero R S T P)
   have hcy : ∀ {δ : ℝ}, 0 ≤ δ → δ < 1 → payoff R S T P δ c y = R := fun h0 h1 =>
-    (payoff_of_play_const (a := c) (b := y) h0 h1 play_allC_tft).trans rfl
+    (payoff_of_play_const (a := c) (b := y) h0 h1 play_allC_tft).trans (payoffX_apply_zero R S T P)
   have hcc : ∀ {δ : ℝ}, 0 ≤ δ → δ < 1 → payoff R S T P δ c c = R := fun h0 h1 =>
-    (payoff_of_play_const (a := c) (b := c) h0 h1 play_allC_self).trans rfl
+    (payoff_of_play_const (a := c) (b := c) h0 h1 play_allC_self).trans (payoffX_apply_zero R S T P)
   have hdc : ∀ {δ : ℝ}, 0 ≤ δ → δ < 1 → payoff R S T P δ d c = T := fun h0 h1 =>
-    (payoff_of_play_const (a := d) (b := c) h0 h1 play_allD_allC).trans rfl
+    (payoff_of_play_const (a := d) (b := c) h0 h1 play_allD_allC).trans (payoffX_apply_two R S T P)
   have hdy : ∀ {δ : ℝ}, 0 ≤ δ → δ < 1 → payoff R S T P δ d y = (1 - δ) * T + δ * P :=
     fun h0 h1 => by
       rw [payoff_eq h0 h1]
@@ -1013,9 +1011,22 @@ theorem tit_for_tat_indirect_invasion (hSP : S < P) (hPR : P < R) (hRT : R < T) 
       congr 2
       funext t
       split_ifs <;> rfl
+  have hnash : ∀ δ : ℝ, 0 ≤ δ → δ < 1 →
+      ((symmetricGame (payoff R S T P δ)).IsNash (fun _ => y) ↔
+        T - R ≤ δ * (T - P) ∧ T - R ≤ δ * (R - S)) := fun δ h0 h1 => by
+    rw [symmetricGame_isNash_iff, hyy h0 h1]
+    refine ⟨fun hN => ⟨?_, ?_⟩, fun h x => payoff_le_of_tft h.1 h.2 h0 h1 x⟩
+    · -- always-defect earns `(1 - δ) T + δ P` against tit-for-tat
+      have hle := hN d
+      rw [hdy h0 h1] at hle
+      linarith
+    · -- defecting in the even rounds and cooperating in the odd ones earns `(T + δ S) / (1 + δ)`
+      have hle := hN ⟨alternator, isPure_ofAction _⟩
+      rw [payoff_alternator_tft h0 h1, div_le_iff₀ (by linarith)] at hle
+      linarith
   refine ⟨fun δ => ⟨hneutral δ, not_isEvolutionarilyStable_of_isNeutralMutant (hneutral δ) ?_⟩,
     fun δ h0 h1 => Or.inl (by rw [hcc h0 h1, hdc h0 h1]; exact hRT),
-    fun δ hδ h1 => ?_, fun δ h₁ h₂ h0 h1 => ?_, fun h => ?_, fun h δ h0 h1 hN => ?_⟩
+    fun δ hδ h1 => ?_, hnash, fun h => ?_, fun h δ h0 h1 hN => ?_⟩
   · intro heq
     have := congrArg (fun a : PureStrategy => a.1.coop 1 (fun _ => 1)) heq
     simp only [c, y] at this
@@ -1032,21 +1043,16 @@ theorem tit_for_tat_indirect_invasion (hSP : S < P) (hPR : P < R) (hRT : R < T) 
     rw [hyy h0.le h1, hyc h0.le h1, hcy h0.le h1, hcc h0.le h1, hdy h0.le h1, hdc h0.le h1,
       and_self, div_lt_iff₀ (by nlinarith)]
     constructor <;> intro h <;> nlinarith
-  · rw [symmetricGame_isNash_iff]
-    intro x
-    rw [hyy h0 h1]
-    exact payoff_le_of_tft h₁ h₂ h0 h1 x
-  · refine ⟨max ((T - R) / (R - S)) ((P - S) / (R - S)), ?_, ?_, ?_, ?_⟩
+  · refine ⟨max ((T - R) / (T - P)) ((T - R) / (R - S)), ?_, fun δ hδ h1 => ?_⟩
     · rw [max_lt_iff, div_lt_one (by linarith), div_lt_one (by linarith)]
       constructor <;> linarith
-    · rw [← div_le_iff₀ (by linarith)]
-      exact le_max_left _ _
-    · rw [← div_le_iff₀ (by linarith)]
-      exact le_max_right _ _
-    · exact le_max_of_le_right (div_nonneg (by linarith) (by linarith))
-  · rw [symmetricGame_isNash_iff] at hN
-    have hle := hN ⟨alternator, isPure_ofAction _⟩
-    rw [hyy h0 h1, payoff_alternator_tft h0 h1, div_le_iff₀ (by linarith)] at hle
+    · have h0 : 0 ≤ δ := le_trans (le_max_of_le_left (div_nonneg (by linarith) (by linarith))) hδ
+      refine (hnash δ h0 h1).2 ⟨?_, ?_⟩
+      · rw [← div_le_iff₀ (by linarith)]
+        exact le_trans (le_max_left _ _) hδ
+      · rw [← div_le_iff₀ (by linarith)]
+        exact le_trans (le_max_right _ _) hδ
+  · have h₂ := ((hnash δ h0 h1).1 hN).2
     nlinarith
 
 /-! ### The results -/
