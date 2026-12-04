@@ -119,7 +119,7 @@ example (v : ℕ → ℕ → ℝ) (hv : ComplementaryMomentRecurrence 2 1 v) :
   norm_num at heq
   linarith
 
--- Positive test: Theorem 3 gives strict monotonicity (for `d = 0` and `d ≠ 0`) and the limit.
+-- Positive test: Proposition 1 gives strict monotonicity (for `d = 0` and `d ≠ 0`) and the limit.
 example :
     irwinSum 10 0 2 < irwinSum 10 0 0 ∧
       irwinSum 10 3 2 < irwinSum 10 3 1 ∧
