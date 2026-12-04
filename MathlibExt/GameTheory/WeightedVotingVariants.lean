@@ -69,6 +69,8 @@ theorem smallVoterGame_charFun (S : Finset (Fin 3)) :
   rw [smallVoterGame, weightedGame_charFun_coe]
   exact if_congr (key S) rfl rfl
 
+/-- **`[4; 2, 2, 1]` is a simple game**: every coalition is worth `0` or `1`, and the grand
+coalition wins. -/
 theorem isSimple_smallVoterGame : IsSimple smallVoterGame := by
   rw [smallVoterGame]
   exact isSimple_weightedGame_iff.2 (by decide)
@@ -80,8 +82,7 @@ theorem not_exists_swing_smallVoterGame_two :
       4 ≤ ∑ j ∈ S, (![2, 2, 1] : Fin 3 → ℕ) j + (![2, 2, 1] : Fin 3 → ℕ) 2 := by
   decide
 
-/-- **`C` has power `0` in `[4; 2, 2, 1]`** although its weight is `1`. Power is nonnegative in a
-weighted voting game, and it is not positive because `C` has no swing. -/
+/-- **`C` has power `0` in `[4; 2, 2, 1]`.** -/
 theorem shapleyFormula_smallVoterGame_two : shapleyFormula smallVoterGame 2 = 0 := by
   have hpos : ¬ 0 < shapleyFormula smallVoterGame 2 := by
     rw [smallVoterGame, shapleyFormula_weightedGame_pos_iff_exists_coalition]
@@ -89,8 +90,8 @@ theorem shapleyFormula_smallVoterGame_two : shapleyFormula smallVoterGame 2 = 0 
   exact le_antisymm (not_lt.mp hpos)
     (shapleyFormula_nonneg isZeroOne_weightedGame monotone_weightedGame 2)
 
-/-- **`C` is a null player in `[4; 2, 2, 1]`**: adding `C` never changes a coalition's worth, even
-though `C`'s weight is positive. -/
+/-- **`C` is a null player in `[4; 2, 2, 1]`**: adding `C` to a coalition never changes its
+worth. -/
 theorem isNullPlayer_smallVoterGame_two : IsNullPlayer smallVoterGame 2 := by
   intro S _
   obtain ⟨T, rfl⟩ := S.toFinite.exists_finset_coe
@@ -99,9 +100,7 @@ theorem isNullPlayer_smallVoterGame_two : IsNullPlayer smallVoterGame 2 := by
     decide
   exact if_congr (key T) rfl rfl
 
-/-- **Shapley–Shubik power in `[4; 2, 2, 1]` is `(1/2, 1/2, 0)`.** In each order the pivot is
-whichever of `A` and `B` arrives second: `A` in three orders, `B` in the other three, `C` in
-none. -/
+/-- **Shapley–Shubik power in `[4; 2, 2, 1]` is `(1/2, 1/2, 0)`.** -/
 theorem shapleyFormula_smallVoterGame : shapleyFormula smallVoterGame = ![1 / 2, 1 / 2, 0] := by
   have hcount : ∀ i : Fin 3,
       ((univ : Finset (Fin (Fintype.card (Fin 3)) ≃ Fin 3)).filter fun e =>
@@ -122,13 +121,13 @@ theorem exists_pos_weight_shapleyFormula_eq_zero :
 
 /-! ### `[3; 3, 1, 1]` -/
 
-/-- **The weighted voting game `[3; 3, 1, 1]`**: the game `[3; 2, 1, 1]` (`vetoGame`) with `A`'s
-weight raised to `3`. -/
+/-- **The weighted voting game `[3; 3, 1, 1]`.** Player `A = 0` has weight `3`, players `B = 1`
+and `C = 2` weight `1`, and the quota is `3`. -/
 noncomputable def dictatorGame : CoopGame (Fin 3) :=
   weightedGame ![3, 1, 1] 3 (by norm_num)
 
-/-- **Worth of every coalition in `[3; 3, 1, 1]`.** A coalition wins exactly when it contains `A`;
-in particular `BC` still loses. -/
+/-- **Worth of every coalition in `[3; 3, 1, 1]`.** A coalition wins exactly when it contains
+`A`. -/
 theorem dictatorGame_charFun (S : Finset (Fin 3)) :
     dictatorGame.charFun ↑S = if 0 ∈ S then 1 else 0 := by
   have key : ∀ S : Finset (Fin 3), 3 ≤ ∑ i ∈ S, (![3, 1, 1] : Fin 3 → ℕ) i ↔ 0 ∈ S := by decide
@@ -141,11 +140,13 @@ theorem isWinning_dictatorGame_iff (S : Finset (Fin 3)) :
   rw [IsWinning, dictatorGame_charFun]
   split_ifs with h <;> simp [h]
 
+/-- **`[3; 3, 1, 1]` is a simple game**: every coalition is worth `0` or `1`, and the grand
+coalition wins. -/
 theorem isSimple_dictatorGame : IsSimple dictatorGame := by
   rw [dictatorGame]
   exact isSimple_weightedGame_iff.2 (by decide)
 
-/-- **`B` and `C` are null players in `[3; 3, 1, 1]`**, although each has weight `1`. -/
+/-- **Every player other than `A` is a null player in `[3; 3, 1, 1]`.** -/
 theorem isNullPlayer_dictatorGame {i : Fin 3} (hi : i ≠ 0) : IsNullPlayer dictatorGame i := by
   intro S _
   obtain ⟨T, rfl⟩ := S.toFinite.exists_finset_coe
@@ -153,7 +154,7 @@ theorem isNullPlayer_dictatorGame {i : Fin 3} (hi : i ≠ 0) : IsNullPlayer dict
   have key : ∀ i : Fin 3, i ≠ 0 → ∀ T : Finset (Fin 3), (0 ∈ insert i T ↔ 0 ∈ T) := by decide
   exact if_congr (key i hi T) rfl rfl
 
-/-- **Shapley–Shubik power in `[3; 3, 1, 1]` is `(1, 0, 0)`**: `A` is pivotal in all six orders. -/
+/-- **Shapley–Shubik power in `[3; 3, 1, 1]` is `(1, 0, 0)`.** -/
 theorem shapleyFormula_dictatorGame : shapleyFormula dictatorGame = ![1, 0, 0] := by
   have hcount : ∀ i : Fin 3,
       ((univ : Finset (Fin (Fintype.card (Fin 3)) ≃ Fin 3)).filter fun e =>
@@ -187,16 +188,15 @@ theorem isCoreAllocation_dictatorGame_iff (x : Fin 3 → ℝ) :
     · fin_cases i <;> simp
     · fin_cases i <;> simp_all
 
-/-- **In `[3; 3, 1, 1]` the Shapley allocation is the core allocation**, unlike in `[3; 2, 1, 1]`
-(`not_isCoreAllocation_shapleyFormula_vetoGame`). -/
+/-- **The Shapley allocation of `[3; 3, 1, 1]` is a core allocation.** -/
 theorem isCoreAllocation_shapleyFormula_dictatorGame :
     IsCoreAllocation dictatorGame (shapleyFormula dictatorGame) :=
   (isCoreAllocation_dictatorGame_iff _).2 shapleyFormula_dictatorGame
 
 /-! ### A nonempty core without the Shapley value -/
 
-/-- **A nonempty core need not contain the Shapley value**: `[3; 2, 1, 1]` has the core allocation
-`(1, 0, 0)`, and its Shapley allocation is not a core allocation. -/
+/-- **A nonempty core need not contain the Shapley value**: some three-player game has a core
+allocation, and its Shapley allocation is not a core allocation. -/
 theorem exists_isCoreAllocation_and_not_isCoreAllocation_shapleyFormula :
     ∃ v : CoopGame (Fin 3),
       (∃ x, IsCoreAllocation v x) ∧ ¬ IsCoreAllocation v (shapleyFormula v) :=
