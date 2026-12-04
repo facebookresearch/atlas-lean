@@ -34,6 +34,8 @@ Quantum operations and channels covers the physically allowed transformations of
 - [Tensor-stable positive maps](tensor-stable-positive-maps/README.md)
 - [Digitized quantum control](digitized-quantum-control/README.md)
 
+- [Generalized amplitude damping](generalized-amplitude-damping/README.md)
+
 ## Further constructions and comparisons
 
 - [Channel norms](channel-norms/README.md)
