@@ -49,13 +49,13 @@ private theorem build_max (v : Fin 2 → Bool → ℝ) (a : Bool) :
 
 /-- The VCG theorem applies to the dependent type domain, for every report of either agent. -/
 example :
-    IsDominantStrategyIncentiveCompatible (VCG.quasilinear val)
+    IsDominantStrategyIncentiveCompatible (Taxation.quasilinearUtility val)
       (VCG.direct build (VCG.grovesPayment build VCG.clarkePivot) val) :=
   VCG.isDominantStrategyIncentiveCompatible_groves build_max VCG.clarkePivot_independent val
 
 /-- Values are nonnegative, so Clarke pivot payments are ex-post individually rational. -/
 example :
-    IsExPostIndividuallyRational (VCG.quasilinear val)
+    IsExPostIndividuallyRational (Taxation.quasilinearUtility val)
       (VCG.direct build (VCG.grovesPayment build VCG.clarkePivot) val) := by
   refine VCG.isExPostIndividuallyRational_clarke build_max fun i θi a => ?_
   fin_cases i
@@ -70,7 +70,7 @@ example :
 sense on the full valuation domain. -/
 example :
     IsDominantStrategyIncentiveCompatible
-      (VCG.quasilinear (Θ := fun _ : Fin 2 => Bool → ℝ) fun _ w => w)
+      (Taxation.quasilinearUtility (V := fun _ : Fin 2 => Bool → ℝ) fun _ w => w)
       fun v => (build v, VCG.grovesPayment build VCG.clarkePivot v) :=
   VCG.isIncentiveCompatible_iff.1 (VCG.isIncentiveCompatible_clarke build_max)
 
@@ -85,13 +85,13 @@ example (v : Fin 2 → Bool → ℝ) :
 /-- A single agent whose only type values the only alternative at `-1` pays `0` under the
 Clarke pivot rule and gets utility `-1`. -/
 example :
-    ¬ IsExPostIndividuallyRational (VCG.quasilinear (Θ := fun _ : Unit => Unit)
+    ¬ IsExPostIndividuallyRational (Taxation.quasilinearUtility (V := fun _ : Unit => Unit)
         (fun _ _ _ => (-1 : ℝ)))
       (VCG.direct (fun _ => ()) (VCG.grovesPayment (fun _ => ()) VCG.clarkePivot)
         (fun _ _ _ => (-1 : ℝ))) := by
   intro h
   have := h () fun _ => ()
-  norm_num [VCG.quasilinear, VCG.direct, VCG.grovesPayment, VCG.clarkePivot,
+  norm_num [Taxation.quasilinearUtility, VCG.direct, VCG.grovesPayment, VCG.clarkePivot,
     VCG.othersWelfare, VCG.ofTypes] at this
 
 end MathlibExtTest.GameTheory.MechanismDesign.VCGTypeDomain
