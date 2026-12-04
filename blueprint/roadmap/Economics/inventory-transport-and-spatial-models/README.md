@@ -3,6 +3,7 @@
 Quantitative models of stocks and of movement in space: inventory dynamics with lead times and backlogging, accessibility measures of transport networks, and spatial interaction models distributing trips or demand among destinations.
 
 - [Nonnegative urban stocks after transfers, additions and retirements](urban-stock-nonneg-of-outgoing-le.md)
+- [Bellman costs for inventory models](bellman-costs-for-inventory-models/README.md)
 - [Cumulative-opportunity accessibility](cumulative-opportunity-accessibility/README.md)
 - [Dynamic lot sizing](dynamic-lot-sizing/README.md)
 - [Economic order quantity](economic-order-quantity/README.md)
