@@ -27,9 +27,9 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Eigenforms modulo `λ` with congruent eigenvalues have the same representations modulo `λ`
 
-* `MetaMathlibExt.DeligneSerre67.IsDatum`, `MetaMathlibExt.DeligneSerre67.IsAttached`: the data of
-  Deligne–Serre's Théorème 6.7 and the representations modulo `λ` attached to them, when `ℓ` is
-  a prime equal to the residue characteristic of `O` and `N ≥ 1` (see Conventions).
+* `MetaMathlibExt.DeligneSerre67.IsDatum`, `MetaMathlibExt.DeligneSerre67.IsAttached`: local-ring
+  versions of the data of Deligne–Serre's Théorème 6.7 and of the representations modulo `λ`
+  attached to them (see Conventions).
 * `MetaMathlibExt.DeligneSerre67.kf_eq_and_isAttached_iff`, `inMax_e_sub_e`,
   `isDatum_of_congruent`: Deligne–Serre's reduction §6.8 over one local ring.
 
@@ -37,7 +37,10 @@ import Mathlib.Tactic.LinearCombination
 
 The definitions take the local subring `O ⊂ ℂ`, the level `N` and a natural number `ℓ` as
 independent parameters; `ℓ` enters them only through the primes `p ∤ Nℓ`. They are Deligne–Serre's
-notions when `ℓ` is a prime equal to the characteristic of the residue field of `O`, and `N ≥ 1`.
+notions for a number-field datum: `N ≥ 1`, `O` the valuation ring of a finite place `λ` above the
+prime `ℓ` of a number field `K` containing the coefficients of `f` and the values of `ε`. For a
+general local subring (for example `ℤ[t]` localised at `(3)`, `t` transcendental, with the form
+`t·Δ`) the coefficients need not lie in a number field.
 The definitions do not impose this, and the theorems assume less. `kf_eq_and_isAttached_iff`
 assumes only `(ℓ : O) ∈ 𝔪`, which says that the residue characteristic divides `ℓ` (for
 `O = ℤ_(3)` it holds for `ℓ = 6` and for `ℓ = 0`); `inMax_e_sub_e` also assumes that `ℓ` is prime,
@@ -80,15 +83,14 @@ noncomputable def heckeCoeff {k : ℕ} (ε : DirichletCharacter ℂ N)
   qCoeff f (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
     (if p ∣ n then qCoeff f (n / p) else 0)
 
-/-- **A datum of Théorème 6.7.** `IsDatum O N ℓ k ε f a` says: `k ≥ 1`; the values of `ε` lie in
-`O`; `f` is a modular form of type `(k, ε)` on `Γ₀(N)` (`ModularForm.HasNebentypus`) whose
+/-- **A datum in the local-ring sense.** `IsDatum O N ℓ k ε f a` says: `k ≥ 1`; the values of `ε`
+lie in `O`; `f` is a modular form of type `(k, ε)` on `Γ₀(N)` (`ModularForm.HasNebentypus`) whose
 `q`-coefficients lie in `O`; `f ≢ 0` modulo the maximal ideal `𝔪` of `O`; and `f` is an
 eigenvector of the `T_p` modulo `𝔪` for the primes `p ∤ Nℓ`, with eigenvalues `a p` in the
 residue field: the residue of `heckeCoeff N ε f p n` is `a p` times that of `a_n(f)`, for all `n`.
 
-This is the hypothesis of Deligne–Serre's Théorème 6.7 (§6.6) only when `ℓ` is a prime equal to
-the characteristic of the residue field of `O` and `N ≥ 1`; the definition does not impose this
-(see the module documentation).
+This is the local-ring version of the hypothesis of Deligne–Serre's Théorème 6.7 (§6.6); it is
+that hypothesis for a number-field datum as in the module documentation.
 
 Source: Deligne–Serre, §6.6 and Théorème 6.7, pp. 521–522. -/
 def IsDatum (k : ℕ) (ε : DirichletCharacter ℂ N) (f : ModularForm (Gamma1 N) (k : ℤ))
@@ -101,7 +103,7 @@ def IsDatum (k : ℕ) (ε : DirichletCharacter ℂ N) (f : ModularForm (Gamma1 N
 /-- **The field `k_f`.** The subfield of the residue field of `O` generated, for the primes
 `p ∤ Nℓ`, by the `a p` and the residues of those `ε(p)` that lie in `O`. When the values of `ε` lie
 in `O`, as in `IsDatum`, these are the residues of all the `ε(p)`, and `kf` is Deligne–Serre's
-`k_f` when moreover `ℓ` is a prime equal to the residue characteristic and `N ≥ 1` (taking the
+`k_f` for a number-field datum as in the module documentation (taking the
 `ε(p)` only for `p ∤ Nℓ` loses nothing, since every unit class modulo `N` contains such primes).
 
 Source: Deligne–Serre, Théorème 6.7, p. 522. -/
@@ -124,9 +126,8 @@ with an embedding `ι : F → k_λ` (the residue field of `O`) and `ρ : GQ →*
   `ι(Tr ρ(σ)) = a p` and `ι(det ρ(σ))` equal to the residue of `ε(p) p^(k-1)` (6.7.1); this can
   hold only when `ε(p) p^(k-1)` lies in `O`, as it does when the values of `ε` lie in `O`.
 
-These are Deligne–Serre's conditions only when `ℓ` is a prime equal to the characteristic of the
-residue field of `O` and `N ≥ 1`; the definition does not impose this (see the module
-documentation).
+These are the local-ring versions of Deligne–Serre's conditions; they are those conditions for a
+number-field datum as in the module documentation.
 
 Source: Deligne–Serre, Théorème 6.7 and (6.7.1), p. 522. -/
 def IsAttached (k : ℕ) (ε : DirichletCharacter ℂ N) (a : ℕ → IsLocalRing.ResidueField O)
