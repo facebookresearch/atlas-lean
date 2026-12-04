@@ -14,8 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Tests for Kummer's confluent hypergeometric function
 
 Closed forms that check the definition and the Euler integral independently:
-`M(a, a, z) = e^z` from the series, `M(1, 2, z) = (e^z - 1) / z` from the integral
-`∫₀¹ e^{z x} dx`, and Kummer's transformation on that closed form.
+`M(a, a, z) = e^z` for `a > 0` from the series, `M(1, 2, z) = (e^z - 1) / z` for `z ≠ 0` from the
+integral `∫₀¹ e^{z x} dx`, and Kummer's transformation on that closed form.
 -/
 
 namespace MathlibExtTest.Analysis.SpecialFunctions.ConfluentHypergeometric
@@ -53,7 +53,8 @@ theorem confluentHypergeometric_one_two {z : ℝ} (hz : z ≠ 0) :
 /-- `M(1, 2, 0) = 1`. -/
 example : confluentHypergeometric 1 2 0 = 1 := confluentHypergeometric_zero 1 2
 
-/-- Kummer's transformation with `a = c = 1` agrees with the closed form `(e^z - 1) / z`. -/
+/-- Kummer's transformation with `a = c = 1` agrees with the closed form `(e^z - 1) / z`, for
+`z ≠ 0`. -/
 example {z : ℝ} (hz : z ≠ 0) :
     Real.exp z * confluentHypergeometric 1 2 (-z) = (Real.exp z - 1) / z := by
   rw [confluentHypergeometric_one_two (neg_ne_zero.mpr hz), Real.exp_neg]

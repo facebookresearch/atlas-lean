@@ -12,11 +12,11 @@ import Domains.Biology.PopulationGenetics.Diffusion.SelectionMutationSampling
 /-!
 # Tests for the selection–mutation sample frequency spectrum
 
-* Non-vacuity: the stationary law is a probability measure.
-* Normalization: the closed form sums to one over `k = 0, …, n` for every `γ` (a nontrivial
-  identity of Kummer functions, obtained here from the probabilistic statement).
-* Cross-check at `γ = 0` with the independent beta-binomial evidence of `Cslib`'s beta-binomial
-  model (`binomialKernel_comp_betaMeasure`).
+* Non-vacuity: the stationary law with `α = β = 1`, `γ = 3` is a probability measure.
+* Normalization: for `α, β > 0` and every `γ`, the closed form sums to one over `k = 0, …, n` (a
+  nontrivial identity of Kummer functions, obtained here from the probabilistic statement).
+* Cross-check at `γ = 0`, for `α, β > 0`, with the independent beta-binomial evidence of `Cslib`'s
+  beta-binomial model (`binomialKernel_comp_betaMeasure`).
 * Exact small cases: `α = β = 1`, `γ = 0`, `n = 2` gives `p_k = 1 / 3`, and the likelihood of
   the counts `(0, 2)` at two independent loci is `1 / 9`.
 -/
@@ -54,8 +54,9 @@ theorem sum_selectionMutationSpectrum {α β : ℝ} (hα : 0 < α) (hβ : 0 < β
   rw [sum_measureReal_singleton, measureReal_def,
     (prob_compl_eq_zero_iff (Finset.measurableSet _)).mp hcompl, ENNReal.toReal_one]
 
-/-- At `γ = 0` the closed form agrees with the evidence `C(n, k) B(β + k, α + n - k) / B(β, α)`
-of the independent beta-binomial development (`binomialKernel_comp_betaMeasure`). -/
+/-- For `α, β > 0` and `γ = 0` the closed form agrees with the evidence
+`C(n, k) B(β + k, α + n - k) / B(β, α)` of the independent beta-binomial development
+(`binomialKernel_comp_betaMeasure`). -/
 example {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (n k : ℕ) :
     selectionMutationSpectrum α β 0 n k =
       n.choose k * (beta (β + k) (α + (n - k : ℕ)) / beta β α) := by
@@ -66,8 +67,8 @@ example {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (n k : ℕ) :
   have := beta_pos (α := β + k) (β := α + (n - k : ℕ)) (by positivity) (by positivity)
   positivity
 
-/-- Uniform stationary frequency (`α = β = 1`, `γ = 0`): every count of a sample of two is
-equally likely, `p_k = 1 / 3`. -/
+/-- Uniform stationary frequency (`α = β = 1`, `γ = 0`): each count `k ≤ 2` of a sample of two
+has probability `p_k = 1 / 3`. -/
 theorem selectionMutationSpectrum_one_one_zero_two (k : ℕ) (hk : k ≤ 2) :
     selectionMutationSpectrum 1 1 0 2 k = 1 / 3 := by
   rw [selectionMutationSpectrum_zero]
@@ -91,8 +92,8 @@ example : (Measure.pi fun _ : Fin 2 =>
     selectionMutationSpectrum_one_one_zero_two 2 le_rfl]
   norm_num
 
-/-- The count of `M` has the relabeled spectrum: with `α = β = 1`, `γ = 0`, `n = 2` it is again
-uniform. -/
+/-- The count of `M` has the relabeled spectrum: with `α = β = 1`, `γ = 0`, `n = 2`, each count
+`j ≤ 2` of `M` has probability `1 / 3`. -/
 example (j : ℕ) (hj : j ≤ 2) :
     ((binomialKernel 2 ∘ₘ selectionMutationStationaryLaw (0 / 2) 1 1).map
       (fun k => 2 - k)).real {j} = 1 / 3 := by
