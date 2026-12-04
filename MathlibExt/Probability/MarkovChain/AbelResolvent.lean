@@ -35,8 +35,8 @@ distribution of `P` whenever that distribution is unique. Unlike the powers `P�
 aperiodicity: for the two-state swap chain `Pⁿ` oscillates, while the Abel resolvent converges to
 the matrix with all entries `1 / 2`. The proof is by compactness: every cluster point of the Abel
 resolvent is row-stochastic and each of its rows is stationary. Uniqueness holds, for instance,
-when some state can be reached from every state; then every harmonic function of `P` is constant
-(a maximum principle).
+when some state can be reached from every state along transitions of positive probability; then
+every harmonic function of `P` is constant (a maximum principle).
 
 ## Main results
 
@@ -54,7 +54,7 @@ when some state can be reached from every state; then every harmonic function of
 * `tendsto_smul_inv_one_sub_smul_nhdsGT_zero`: if `π` is the only stationary distribution of `P`,
   the Abel resolvent tends to the matrix all of whose rows are `π` as `u → 0⁺`.
 * `tendsto_smul_inv_one_sub_smul_nhdsLE_one`: the Abel resolvent tends to the identity matrix as
-  `u → 1⁻`.
+  `u → 1` with `u ≤ 1`.
 
 ## References
 
@@ -71,7 +71,7 @@ namespace MathlibExt.Probability.AbelResolvent
 
 variable {S : Type*} [Fintype S] [DecidableEq S] {P : Matrix S S ℝ}
 
-/-- **Compactness of the row-stochastic matrices.** The row-stochastic real matrices over a
+/-- **Compactness of the set of row-stochastic matrices.** The row-stochastic real matrices over a
 finite index type form a compact set.
 
 Source: derived here; the set is closed and lies in the box of matrices with entries in
@@ -96,11 +96,12 @@ theorem isCompact_rowStochastic : IsCompact (rowStochastic ℝ S : Set (Matrix S
   simp only [Set.mem_univ_pi, Set.mem_Icc]
   exact fun i j => ⟨nonneg_of_mem_rowStochastic hM, le_one_of_mem_rowStochastic hM⟩
 
-/-- **Invertibility of `1 - c • P`.** If `P` is row-stochastic and `|c| < 1`, the matrix
-`1 - c • P` is invertible.
+/-- **Invertibility of `1 - c • P` for a stochastic matrix `P`.** If `P` is row-stochastic and
+`|c| < 1`, the matrix `1 - c • P` is invertible.
 
 Source: derived here: a solution of `x = c • (P *ᵥ x)` satisfies `|x i| ≤ |c| max_j |x j|` for
-every `i`, so it vanishes. -/
+every `i`, so it vanishes. `Matrix.isUnit_one_sub_of_spectralRadius_lt_one` proves the
+invertibility of `1 - K` for any `K` of spectral radius below `1`. -/
 theorem isUnit_one_sub_smul_of_mem_rowStochastic (hP : P ∈ rowStochastic ℝ S) {c : ℝ}
     (hc : |c| < 1) : IsUnit (1 - c • P) := by
   rw [← mulVec_injective_iff_isUnit]
@@ -164,12 +165,15 @@ private theorem resolvent_eq_right (hP : P ∈ rowStochastic ℝ S) {u : ℝ} (h
   rw [← h]
   abel
 
-/-- **The Abel resolvent is stochastic.** If `P` is row-stochastic and `0 < u ≤ 1`, the matrix
-`u • (1 - (1 - u) • P)⁻¹` is row-stochastic: its entries are nonnegative and its rows sum to `1`.
+/-- **The Abel resolvent of a stochastic matrix is stochastic.** If `P` is row-stochastic and
+`0 < u ≤ 1`, the matrix `u • (1 - (1 - u) • P)⁻¹` is row-stochastic: its entries are nonnegative
+and its rows sum to `1`.
 
 Source: derived here. The entries of `M = (1 - (1 - u) • P)⁻¹` satisfy
 `M i j = 1 i j + (1 - u) ∑ₖ P i k M k j`, and at a row `i` where a column of `M` is smallest this
-forces `u M i j ≥ 0`; the row sums follow from `(1 - (1 - u) • P) *ᵥ 1 = u • 1`. -/
+forces `u M i j ≥ 0`; the row sums follow from `(1 - (1 - u) • P) *ᵥ 1 = u • 1`.
+`Matrix.inv_one_sub_nonneg` proves the nonnegativity of `(1 - K)⁻¹` for an entrywise nonnegative
+`K` of spectral radius below `1`. -/
 theorem smul_inv_one_sub_smul_mem_rowStochastic (hP : P ∈ rowStochastic ℝ S) {u : ℝ}
     (hu0 : 0 < u) (hu1 : u ≤ 1) : u • (1 - (1 - u) • P)⁻¹ ∈ rowStochastic ℝ S := by
   have hdet := isUnit_det_one_sub_smul hP hu0 hu1
@@ -209,8 +213,9 @@ theorem smul_inv_one_sub_smul_mem_rowStochastic (hP : P ∈ rowStochastic ℝ S)
       ring
     rw [smul_mulVec, ← mulVec_smul, ← hA1, mulVec_mulVec, hright, one_mulVec]
 
-/-- **Stationary vectors of the Abel resolvent.** If `π ᵥ* P = π` and `0 < u ≤ 1`, then
-`π ᵥ* (u • (1 - (1 - u) • P)⁻¹) = π`; neither nonnegativity nor normalization of `π` is needed.
+/-- **Stationary vectors of a stochastic matrix are stationary for its Abel resolvent.** If `P`
+is row-stochastic, `π ᵥ* P = π` and `0 < u ≤ 1`, then `π ᵥ* (u • (1 - (1 - u) • P)⁻¹) = π`;
+neither nonnegativity nor normalization of `π` is needed.
 
 Source: derived here, from `π ᵥ* (1 - (1 - u) • P) = u • π`. -/
 theorem vecMul_smul_inv_one_sub_smul_eq_self (hP : P ∈ rowStochastic ℝ S) {u : ℝ}
@@ -248,8 +253,8 @@ private theorem eq_of_reflTransGen_of_mulVec_eq_self (hP : P ∈ rowStochastic �
     have hmax' : ∀ k, h k ≤ h b := fun k => ih ▸ hmax k
     exact (eq_of_le_of_mulVec_eq_self hP hh hmax' hbc).trans ih
 
-/-- **Harmonic functions are constant when a state is reachable from all.** Let `P` be
-row-stochastic and `r` a state that can be reached from every state along transitions of
+/-- **Harmonic functions of a stochastic matrix with a state reachable from all are constant.**
+Let `P` be row-stochastic and `r` a state that can be reached from every state along transitions of
 positive probability (`Relation.ReflTransGen (fun a b => 0 < P a b) i r` for every `i`). If
 `P *ᵥ h = h`, then `h i = h r` for every state `i`.
 
@@ -308,10 +313,10 @@ private theorem eventually_resolvent_mem (hP : P ∈ rowStochastic ℝ S) :
   filter_upwards [Ioc_mem_nhdsGT (zero_lt_one' ℝ)] with u hu
   exact ⟨hu.1, hu.2, smul_inv_one_sub_smul_mem_rowStochastic hP hu.1 hu.2⟩
 
-/-- **Abel limit of a stochastic matrix.** Let `P` be row-stochastic and suppose that `π` is its
-only stationary distribution: every `w ≥ 0` with `∑ i, w i = 1` and `w ᵥ* P = w` equals `π`. Then
-the Abel resolvent `u • (1 - (1 - u) • P)⁻¹` tends, as `u → 0⁺`, to the matrix all of whose rows
-are `π`. No aperiodicity is assumed.
+/-- **Abel limit of a stochastic matrix with a unique stationary distribution.** Let `P` be
+row-stochastic and suppose that `π` is its only stationary distribution: every `w ≥ 0` with
+`∑ i, w i = 1` and `w ᵥ* P = w` equals `π`. Then the Abel resolvent `u • (1 - (1 - u) • P)⁻¹`
+tends, as `u → 0⁺`, to the matrix all of whose rows are `π`. No aperiodicity is assumed.
 
 Source: derived here, by compactness: each cluster point `L` is row-stochastic and satisfies
 `L * P = L`, as `R * P - R = u • (R * P - 1)` for the Abel resolvent `R`, so each row of `L` is a
@@ -345,8 +350,8 @@ theorem tendsto_smul_inv_one_sub_smul_nhdsGT_zero (hP : P ∈ rowStochastic ℝ 
   ext i j
   simp [hrow i]
 
-/-- **Uniqueness of the stationary vector when a state is reachable from all.** Let `P` be
-row-stochastic and `r` a state that can be reached from every state along transitions of
+/-- **Unique stationary vector of a stochastic matrix with a state reachable from all.** Let `P`
+be row-stochastic and `r` a state that can be reached from every state along transitions of
 positive probability. Any two vectors `w`, `w'` of total mass `1` with `w ᵥ* P = w` and
 `w' ᵥ* P = w'` are equal; they need not be nonnegative.
 
@@ -395,14 +400,15 @@ theorem eq_of_vecMul_eq_self_of_reachable (hP : P ∈ rowStochastic ℝ S) {r : 
     rw [← Finset.sum_mul, hv1, one_mul]
   rw [key w hw hw1, key w' hw' hw1']
 
-/-- **Unique stationary distribution when a state is reachable from all.** Let `P` be
-row-stochastic and `r` a state that can be reached from every state along transitions of
+/-- **Unique stationary distribution of a stochastic matrix with a state reachable from all.**
+Let `P` be row-stochastic and `r` a state that can be reached from every state along transitions of
 positive probability. Then `P` has exactly one stationary distribution: one `π` with `π ≥ 0`,
 `∑ i, π i = 1` and `π ᵥ* P = π`.
 
 Source: existence is `MathlibExt.Probability.FiniteMarkovChainConvergence.exists_stationary`;
 uniqueness is `eq_of_vecMul_eq_self_of_reachable`. Compare Levin, Peres and Wilmer,
-Corollary 1.17, for irreducible chains. -/
+Corollary 1.17, for irreducible chains, and
+`MathlibExt.Probability.FiniteMarkovChainConvergence.stationary_unique`, for primitive ones. -/
 theorem existsUnique_stationary_of_reachable (hP : P ∈ rowStochastic ℝ S) {r : S}
     (hr : ∀ i, Relation.ReflTransGen (fun a b => 0 < P a b) i r) :
     ∃! π : S → ℝ, (∀ i, 0 ≤ π i) ∧ ∑ i, π i = 1 ∧ π ᵥ* P = π := by
@@ -412,7 +418,8 @@ theorem existsUnique_stationary_of_reachable (hP : P ∈ rowStochastic ℝ S) {r
   exact ⟨π, ⟨hπ0, hπ1, hπP⟩, fun w hw =>
     eq_of_vecMul_eq_self_of_reachable hP hr hw.2.2 hw.2.1 hπP hπ1⟩
 
-/-- **Abel resolvent near `u = 1`.** If `P` is row-stochastic, the Abel resolvent
+/-- **Abel resolvent of a stochastic matrix as `u → 1`.** If `P` is row-stochastic, the Abel
+resolvent
 `u • (1 - (1 - u) • P)⁻¹` tends to the identity matrix as `u → 1` with `u ≤ 1`; at `u = 1` it is
 the identity.
 
