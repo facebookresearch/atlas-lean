@@ -18,10 +18,11 @@ import Mathlib.Tactic.NormNum
 # Tests for the recurrence model of resistant tumour clones
 
 Concrete values of the deterministic quantities at `r₀ = 0`, `d₀ = 1`, `r₁ = 1`, `d₁ = 0`,
-`α = 1 / 2` (so `λ₀ = -1`, `λ₁ = 1` and `Φ₁¹(t) = sinh t`), values of the Simpson index, and the
-random quantities of the model at three explicit noises with one sensitive cell (`n = 1`): one
-without mutations, one with a single clone that lives on `[1, 4)`, and one with a single clone
-that never goes extinct.
+`α = 1 / 2` (so `λ₀ = -1`, `λ₁ = 1` and `Φ₁¹(t) = sinh t`), values of the Simpson index, a
+marginal of the noise law, and the random quantities of the model at explicit noises: with one
+sensitive cell (`n = 1`), one noise without mutations, one with a single clone that lives on
+`[1, 4)`, and one with a single clone that never goes extinct; with four sensitive cells
+(`n = 4`, per-cell mutation rate `1 / 2`), noises where four or two founders mutate.
 -/
 
 @[expose] public section
@@ -461,5 +462,218 @@ example : recurrenceTime P₁ 1 ω₀ = 0 := by
   rintro ⟨t, -, ht⟩
   rw [resistantSize_ω₀] at ht
   exact absurd ht (by norm_num)
+
+/-! ### Marginal of the noise law -/
+
+/-- The point `1 / 2` of `[0, 1]`. -/
+private noncomputable def half : I := ⟨1 / 2, by norm_num, by norm_num⟩
+
+private lemma noiseLaw_clock_le_half (c : BirthDeathTumourTree.Cell) (k : ℕ) :
+    noiseLaw {ω | (ω.2.1 c k : ℝ) ≤ 1 / 2} = ENNReal.ofReal (1 / 2) := by
+  have hT : {x : I | (x : ℝ) ≤ 1 / 2} = Set.Iic half := Set.ext fun _ => Iff.rfl
+  have hm : MeasurableSet (Function.eval k ⁻¹' Set.Iic half : Set (ℕ → I)) :=
+    measurable_pi_apply k measurableSet_Iic
+  have hset : {ω : Noise | (ω.2.1 c k : ℝ) ≤ 1 / 2} =
+      Set.univ ×ˢ ((Function.eval c ⁻¹' (Function.eval k ⁻¹' Set.Iic half)) ×ˢ Set.univ) := by
+    ext ω
+    simp only [Set.mem_prod, Set.mem_univ, Set.mem_preimage, Function.eval, true_and, and_true]
+    exact Iff.rfl
+  rw [hset, noiseLaw, Measure.prod_prod, Measure.prod_prod, measure_univ, measure_univ, one_mul,
+    mul_one,
+    (measurePreserving_eval_infinitePi (fun _ : BirthDeathTumourTree.Cell =>
+      Measure.infinitePi fun _ : ℕ => (volume : Measure I)) c).measure_preimage
+      hm.nullMeasurableSet,
+    (measurePreserving_eval_infinitePi (fun _ : ℕ => (volume : Measure I)) k).measure_preimage
+      measurableSet_Iic.nullMeasurableSet,
+    unitInterval.volume_Iic]
+  rfl
+
+example : noiseLaw {ω | (ω.2.1 (0, []) 0 : ℝ) ≤ 1 / 2} = ENNReal.ofReal (1 / 2) :=
+  noiseLaw_clock_le_half _ _
+example : noiseLaw {ω | (ω.2.1 (0, []) 0 : ℝ) ≤ 1 / 2} ≠ 1 := by
+  rw [noiseLaw_clock_le_half, Ne, ENNReal.ofReal_eq_one]
+  norm_num
+
+/-! ### Four sensitive cells -/
+
+private lemma four_rpow : ((4 : ℕ) : ℝ) ^ (-P₁.α) = 1 / 2 := by
+  have h : ((4 : ℕ) : ℝ) = 2 ^ (2 : ℝ) := by
+    rw [rpow_two]
+    norm_num
+  rw [h, ← rpow_mul (by norm_num), show (2 : ℝ) * -P₁.α = -1 by norm_num [P₁], rpow_neg_one]
+  norm_num
+
+theorem isAlive_iff_founders_of_not_divides {N : ℕ} {b d : ℝ} {ω : BirthDeathTumourTree.Noise}
+    (h : ∀ c, ¬ BirthDeathTumourTree.Divides b d ω c) (t : ℝ) (c : BirthDeathTumourTree.Cell) :
+    BirthDeathTumourTree.IsAlive N b d ω t c ↔
+      c.1 < N ∧ c.2 = [] ∧ 0 ≤ t ∧ t < BirthDeathTumourTree.lifetime b d ω c := by
+  obtain ⟨i, p⟩ := c
+  constructor
+  · rintro ⟨⟨hb, h0⟩, h1⟩
+    obtain ⟨hi, rfl⟩ := (isBorn_iff_of_not_divides h i p).1 hb
+    exact ⟨hi, rfl, by simpa [BirthDeathTumourTree.birthTime] using h0,
+      by simpa [BirthDeathTumourTree.birthTime] using h1⟩
+  · rintro ⟨hi, hp, h0, h1⟩
+    obtain rfl : p = [] := hp
+    exact ⟨⟨(isBorn_iff_of_not_divides h i []).2 ⟨hi, rfl⟩,
+      by simpa [BirthDeathTumourTree.birthTime] using h0⟩,
+      by simpa [BirthDeathTumourTree.birthTime] using h1⟩
+
+private lemma mutationTime_eq_div {n : ℕ} {a : ℝ} (ha : ((n : ℕ) : ℝ) ^ (-P₁.α) = a)
+    {ω : Noise} (h₁ : ω.1 = sens) {c : BirthDeathTumourTree.Cell} (hc : c.2 = []) {g₀ g : ℝ}
+    (h₀ : -Real.log (ω.2.1 c 0 : ℝ) = g₀) (h : ∀ j, -Real.log (ω.2.1 c (j + 1) : ℝ) = g)
+    (k : ℕ) : mutationTime P₁ n ω c k = (g₀ + k * g) / a := by
+  obtain ⟨i, p⟩ := c
+  obtain rfl : p = [] := hc
+  rw [mutationTime, ha, ← Finset.sum_div, Finset.sum_range_succ', h₀, h₁]
+  simp only [h, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+    BirthDeathTumourTree.birthTime, zero_add]
+  ring
+
+/-- The first mutation gap is `1 / 4` (in units of `-ln U`) for the first `m` founders and `5`
+otherwise; later gaps are `5`. -/
+private noncomputable def clockFirst (m : ℕ) : BirthDeathTumourTree.Cell → ℕ → I :=
+  fun c k => if k = 0 ∧ c.1 < m then expI (1 / 4) (by norm_num) else expI 5 (by norm_num)
+
+private noncomputable def ωm (m : ℕ) : Noise := (sens, clockFirst m, resShort)
+
+private lemma clockFirst_zero (m i : ℕ) :
+    -Real.log (clockFirst m (i, []) 0 : ℝ) = if i < m then 1 / 4 else 5 := by
+  by_cases hi : i < m <;> simp [clockFirst, hi, log_expI]
+
+private lemma clockFirst_succ (m : ℕ) (c : BirthDeathTumourTree.Cell) (j : ℕ) :
+    -Real.log (clockFirst m c (j + 1) : ℝ) = 5 := by
+  simp [clockFirst, log_expI]
+
+private lemma mutationTime_ωm (m i k : ℕ) :
+    mutationTime P₁ 4 (ωm m) (i, []) k = ((if i < m then 1 / 4 else 5) + k * 5) / (1 / 2) :=
+  mutationTime_eq_div (ω := ωm m) (c := (i, [])) four_rpow rfl rfl (clockFirst_zero m i)
+    (fun j => clockFirst_succ m (i, []) j) k
+
+private lemma isMutant_ωm_iff (m : ℕ) (q : BirthDeathTumourTree.Cell × ℕ) :
+    IsMutant P₁ 4 (ωm m) q ↔ q.1.2 = [] ∧ q.1.1 < min m 4 ∧ q.2 = 0 := by
+  obtain ⟨⟨i, p⟩, k⟩ := q
+  have h1 : (ωm m).1 = sens := rfl
+  simp only [IsMutant, h1, isBorn_iff_of_not_divides sens_not_divides, lt_min_iff]
+  constructor
+  · rintro ⟨⟨hi, rfl⟩, hk⟩
+    rw [mutationTime_ωm, sens_lifetime] at hk
+    simp only [BirthDeathTumourTree.birthTime, zero_add] at hk
+    rw [div_lt_iff₀ (by norm_num)] at hk
+    have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    by_cases him : i < m
+    · simp only [him, ↓reduceIte] at hk
+      have : (k : ℝ) < 1 := by linarith
+      exact ⟨rfl, ⟨him, hi⟩, by exact_mod_cast Nat.lt_one_iff.1 (by exact_mod_cast this)⟩
+    · simp only [him, ↓reduceIte] at hk
+      linarith
+  · rintro ⟨rfl, ⟨him, hi⟩, rfl⟩
+    refine ⟨⟨hi, rfl⟩, ?_⟩
+    rw [mutationTime_ωm, sens_lifetime]
+    simp only [him, ↓reduceIte, BirthDeathTumourTree.birthTime]
+    norm_num
+
+private lemma cloneSize_ωm (m : ℕ) (t : ℝ) (q : BirthDeathTumourTree.Cell × ℕ) :
+    cloneSize P₁ 4 t (ωm m) q =
+      if (q.1.2 = [] ∧ q.1.1 < min m 4 ∧ q.2 = 0) ∧ 0 ≤ t - 1 / 2 ∧ t - 1 / 2 < 3 then 1
+      else 0 := by
+  by_cases hq : q.1.2 = [] ∧ q.1.1 < min m 4 ∧ q.2 = 0
+  · obtain ⟨⟨i, p⟩, k⟩ := q
+    obtain ⟨hp, him, hk⟩ := hq
+    obtain rfl : p = [] := hp
+    obtain rfl : k = 0 := hk
+    have him' : i < m := (lt_min_iff.1 him).1
+    have hmut : IsMutant P₁ 4 (ωm m) ((i, []), 0) := (isMutant_ωm_iff m _).2 ⟨rfl, him, rfl⟩
+    have ht : mutationTime P₁ 4 (ωm m) (i, []) 0 = 1 / 2 := by
+      rw [mutationTime_ωm]
+      norm_num [him']
+    simp only [cloneSize, hmut, ↓reduceIte, ht]
+    rw [show (ωm m).2.2 ((i, []), 0) = resShort ((i, []), 0) from rfl,
+      popSize_of_not_divides (resShort_not_divides _), resShort_lifetime]
+    simp [him]
+  · have hmut : ¬ IsMutant P₁ 4 (ωm m) q := fun h => hq ((isMutant_ωm_iff m q).1 h)
+    simp only [cloneSize, hmut, ↓reduceIte]
+    exact (ite_eq_right_iff.2 fun h => absurd h.1 hq).symm
+
+private lemma resistantSize_ωm {m : ℕ} (hm : m ≤ 4) (t : ℝ) :
+    resistantSize P₁ 4 t (ωm m) = if 0 ≤ t - 1 / 2 ∧ t - 1 / 2 < 3 then m else 0 := by
+  have hmin : min m 4 = m := min_eq_left hm
+  rw [resistantSize, finsum_eq_sum_of_support_subset (s := (Finset.range m).image
+    fun i => ((i, ([] : List Bool)), 0)) _ ?_]
+  · rw [Finset.sum_image fun a _ b _ h => by simpa using h]
+    have hterm : ∀ i ∈ Finset.range m, cloneSize P₁ 4 t (ωm m) ((i, []), 0) =
+        if 0 ≤ t - 1 / 2 ∧ t - 1 / 2 < 3 then 1 else 0 := fun i hi => by
+      rw [cloneSize_ωm, hmin]
+      simp [Finset.mem_range.1 hi]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, smul_eq_mul]
+    split_ifs <;> simp
+  · rintro ⟨⟨i, p⟩, k⟩ hq
+    rw [Function.mem_support, cloneSize_ωm, hmin] at hq
+    split_ifs at hq with h
+    · obtain ⟨⟨hp, him, hk⟩, -⟩ := h
+      obtain rfl : p = [] := hp
+      obtain rfl : k = 0 := hk
+      exact Finset.mem_coe.2 (Finset.mem_image.2 ⟨i, Finset.mem_range.2 him, rfl⟩)
+    · exact absurd rfl hq
+
+example : sensitiveSize P₁ 4 1 ω₁ = 4 := by
+  have hS : {c | BirthDeathTumourTree.IsAlive 4 P₁.r₀ P₁.d₀ sens 1 c} =
+      ↑((Finset.range 4).image fun i => ((i, []) : BirthDeathTumourTree.Cell)) := by
+    ext ⟨i, p⟩
+    norm_num [isAlive_iff_founders_of_not_divides sens_not_divides, sens_lifetime]
+  rw [sensitiveSize, show ω₁.1 = sens from rfl, BirthDeathTumourTree.popSize, hS,
+    Set.ncard_coe_finset, Finset.card_image_of_injective _ fun a b h => (Prod.mk.inj h).1]
+  simp
+example : sensitiveSize P₁ 4 3 ω₁ = 0 := by
+  have hS : {c | BirthDeathTumourTree.IsAlive 4 P₁.r₀ P₁.d₀ sens 3 c} = ∅ :=
+    Set.subset_empty_iff.1 fun c hc => by
+      have h := ((isAlive_iff_founders_of_not_divides sens_not_divides 3 c).1 hc).2.2.2
+      rw [sens_lifetime] at h
+      norm_num at h
+  rw [sensitiveSize, show ω₁.1 = sens from rfl, BirthDeathTumourTree.popSize, hS, Set.ncard_empty]
+
+example : ¬ IsMutant P₁ 4 ω₁ ((0, []), 0) := by
+  rintro ⟨-, h⟩
+  change mutationTime P₁ 4 ω₁ (0, []) 0 < BirthDeathTumourTree.birthTime P₁.r₀ P₁.d₀ sens 0 [] +
+    BirthDeathTumourTree.lifetime P₁.r₀ P₁.d₀ sens (0, []) at h
+  rw [mutationTime_eq_div (ω := ω₁) (c := (0, [])) four_rpow rfl rfl clockOne_zero clockOne_succ 0,
+    sens_lifetime] at h
+  simp only [BirthDeathTumourTree.birthTime] at h
+  norm_num at h
+example : IsMutant P₁ 4 (ωm 4) ((3, []), 0) := (isMutant_ωm_iff 4 _).2 ⟨rfl, by norm_num, rfl⟩
+example : ¬ IsMutant P₁ 4 (ωm 2) ((3, []), 0) := fun h => by
+  have := ((isMutant_ωm_iff 2 _).1 h).2.1
+  norm_num at this
+
+example : resistantSize P₁ 4 1 (ωm 4) = 4 := by
+  rw [resistantSize_ωm le_rfl]
+  norm_num
+example : resistantSize P₁ 4 1 (ωm 2) = 2 := by
+  rw [resistantSize_ωm (by norm_num)]
+  norm_num
+
+example : Recurs P₁ 4 (ωm 4) := ⟨1, by norm_num, by rw [resistantSize_ωm le_rfl]; norm_num⟩
+example : ¬ Recurs P₁ 4 (ωm 2) := by
+  rintro ⟨t, -, ht⟩
+  rw [resistantSize_ωm (by norm_num)] at ht
+  split_ifs at ht <;> omega
+
+example : recurrenceTime P₁ 4 (ωm 4) = 1 / 2 := by
+  have hset : {t : ℝ | 0 ≤ t ∧ 4 ≤ resistantSize P₁ 4 t (ωm 4)} = Set.Ico (1 / 2) (7 / 2) := by
+    ext t
+    rw [Set.mem_Ico]
+    constructor
+    · rintro ⟨-, ht⟩
+      rw [resistantSize_ωm le_rfl] at ht
+      split_ifs at ht with h
+      · exact ⟨by linarith [h.1], by linarith [h.2]⟩
+      · exact absurd ht (by norm_num)
+    · rintro ⟨h1, h4⟩
+      have h : 0 ≤ t - 1 / 2 ∧ t - 1 / 2 < 3 := ⟨by linarith, by linarith⟩
+      refine ⟨by linarith, ?_⟩
+      rw [resistantSize_ωm le_rfl]
+      split_ifs
+      exact le_rfl
+  rw [recurrenceTime, hset, csInf_Ico (by norm_num)]
 
 end DomainsTest.Biology.CancerGenomics.RecurrentTumourClones
