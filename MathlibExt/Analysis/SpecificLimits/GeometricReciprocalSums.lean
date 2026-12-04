@@ -25,14 +25,14 @@ import Mathlib.Tactic.Positivity
 
 Error bounds behind asymptotic expansions of sums built from terms `q ^ k / k` and
 `q ^ k / (M ± k)` with `0 ≤ q < 1`, as they arise in mean absorption times of birth–death chains.
-For `M > 0` and `n ≤ M` respectively,
+For `M > 0`, and `n ≤ M` for the second,
 
 * `|∑_{m<n} q ^ m / (M + m) - 1 / ((1 - q) M)| ≤ q ^ n / ((1 - q) M) + K_q / M²`
   (`Real.abs_sum_range_pow_div_add_sub_le`);
 * `|∑_{m<n} q ^ m / (M - m) - 1 / ((1 - q) M)| ≤ q ^ n / ((1 - q) M) + 2 K_q / M²`
   (`Real.abs_sum_range_pow_div_sub_sub_le`),
 
-where `K_q = ∑_{m ≥ 0} m² q ^ m` (`Real.sqGeomSum`). As `N → ∞`, the first gives
+where `K_q = ∑_{m ≥ 0} m² q ^ m` (`Real.sqGeomSum`). As `N → ∞`, the second gives
 `N ∑_{j=1}^{N-1} q ^ j / (N - j) - q / (1 - q) = O(1 / N)` (`Real.isBigO_sum_Ico_pow_div_sub_sub`),
 and Mathlib's bound for the partial sums of the logarithmic series
 (`Real.abs_log_sub_add_sum_range_le`) gives `N (∑_{j=1}^{N-1} q ^ j / j + log (1 - q)) = O(1 / N)`
@@ -280,7 +280,6 @@ Reindexing identities and termwise bounds for the finite sums above, and explici
 `∑_{j=i+1}^{N-1} q ^ (j - i) / j`, `∑_{j=i+1}^{N-1} q ^ (N - j) / (N - j)`,
 `∑_{j=i+1}^{N-1} q ^ (N - j) / j`, `∑_{j=1}^{i} q ^ j / (N - j)` and `∑_{j=1}^{i} q ^ j / j`. -/
 
-
 -- Sums over `1 ≤ j < N` bounded termwise by `1` are at most `N`.
 theorem sum_Ico_le_of_le_one {N : ℕ} {f : ℕ → ℝ} (hf : ∀ j ∈ Ico 1 N, f j ≤ 1) :
     ∑ j ∈ Ico 1 N, f j ≤ N := by
@@ -447,8 +446,6 @@ theorem sum_le_of_subset_Ico {s : Finset ℕ} {N : ℕ} (hs : s ⊆ Ico 1 N) {f 
         rw [Nat.card_Ico, mul_comm]
         gcongr
         exact_mod_cast Nat.sub_le N 1
-
-
 
 -- `|x y| ≤ c d` for `|x| ≤ c`, `|y| ≤ d`.
 theorem abs_mul_le_of_le {x y c d : ℝ} (hx : |x| ≤ c) (hy : |y| ≤ d) : |x * y| ≤ c * d := by
