@@ -20,7 +20,7 @@ import Domains.Biology.Dynamics.Logistic
 import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
-import MathlibExt.LinearAlgebra.Matrix.DiagonalOutsideRow
+import MathlibExt.LinearAlgebra.Matrix.TriangularHurwitz
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -63,8 +63,8 @@ convention `x / 0 = 0`; states are compared in the sup norm, and solutions are
 For 2, with `r_j > 0` and `a_ij > 0`, the rows other than row `i` of the Jacobian matrix of the
 density game at `E_i` (`monomorphicJacobian`) vanish off the diagonal, and its diagonal entries
 are `-r_i` and `-r_j (a_ii / a_ji - 1)` for `j ≠ i`; so it is Hurwitz exactly when `a_ii > a_ji`
-for all `j ≠ i` (`isHurwitz_monomorphicJacobian_iff`, from
-`Matrix.isHurwitz_iff_of_offDiag_eq_zero`), and Lyapunov's indirect method
+for all `j ≠ i` (`isHurwitz_monomorphicJacobian_iff`: listing `i` first makes the matrix upper
+triangular, and `Matrix.IsUpperTriangular.isHurwitz_iff` applies), and Lyapunov's indirect method
 (`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`, with
 existence of solutions from
 `MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt`) applies.
@@ -83,7 +83,8 @@ arbitrarily close to the origin and tend to `a_kk e_k`.
 
 open Filter Topology Matrix
 open MathlibExt.Analysis.ODE
-open MathlibExt.Biology.Dynamics.Replicator (IsRestPoint meanFitness)
+open MathlibExt.Biology.Dynamics.Replicator
+  (IsRestPoint meanFitness isRestPoint_iff_eq_meanFitness_on_support)
 
 namespace Domains.Biology.Ecology.DensityGame
 
@@ -226,11 +227,9 @@ theorem bijOn_frequency {r : ι → ℝ} {A : Matrix ι ι ℝ} (hr : ∀ i, 0 <
       intro i hi
       have hxi : x i ≠ 0 := fun h => hi (by simp [frequency, h])
       exact hK i hxi
-    refine ⟨hsimp, fun i => ?_⟩
-    by_cases hi : frequency x i = 0
-    · simp [hi]
-    · dsimp only
-      rw [hpay i hi, meanFitness_eq_of_forall hpay hsimp.2, sub_self, mul_zero]
+    refine ⟨hsimp, isRestPoint_iff_eq_meanFitness_on_support.2 fun i hi => ?_⟩
+    rw [meanFitness_eq_of_forall hpay hsimp.2]
+    exact hpay i hi
   · -- injective
     rintro x ⟨hx, hx0, hF⟩ x' ⟨hx', hx0', hF'⟩ hxx'
     have hT := totalAbundance_pos hx hx0
@@ -264,9 +263,7 @@ theorem bijOn_frequency {r : ι → ℝ} {A : Matrix ι ι ℝ} (hr : ∀ i, 0 <
     refine ⟨c • y, ⟨hxnn, hx0, (field_eq_zero_iff hr hA hxnn hx0).2 fun i hi => ?_⟩, hfreq⟩
     have hyi : y i ≠ 0 := fun h => hi (by simp [h])
     rw [carryingCapacity, hfreq, totalAbundance_smul hy1]
-    have := hrest i
-    rw [mul_eq_zero, sub_eq_zero] at this
-    exact this.resolve_left hyi
+    exact isRestPoint_iff_eq_meanFitness_on_support.1 hrest i hyi
 
 /-! ### The monomorphic equilibria -/
 
@@ -285,16 +282,11 @@ variable [DecidableEq ι]
 theorem totalAbundance_single (i : ι) (c : ℝ) : totalAbundance (Pi.single i c : ι → ℝ) = c := by
   simp [totalAbundance]
 
--- `(A (c e_i))_k = a_ki c`.
-private theorem mulVec_single_apply (A : Matrix ι ι ℝ) (i k : ι) (c : ℝ) :
-    (A *ᵥ Pi.single i c) k = A k i * c := by
-  simp [mulVec, dotProduct, Pi.single_apply]
-
 -- `E_i = a_ii e_i` is an equilibrium when `a_ii ≠ 0`.
 theorem field_single_self {r : ι → ℝ} {A : Matrix ι ι ℝ} {i : ι} (hAii : A i i ≠ 0) :
     field r A (Pi.single i (A i i)) = 0 := by
   funext k
-  rw [field_apply, totalAbundance_single, mulVec_single_apply, Pi.zero_apply]
+  rw [field_apply, totalAbundance_single, Pi.zero_apply]
   by_cases hk : k = i
   · subst hk
     simp [sq, hAii]
@@ -371,19 +363,46 @@ theorem hasFDerivAt_field_single {r : ι → ℝ} {A : Matrix ι ι ℝ} {i : ι
       field_simp
       ring
 
-omit [Fintype ι] in
--- The rows of `monomorphicJacobian r A i` other than row `i` vanish off the diagonal.
-theorem monomorphicJacobian_offDiag (r : ι → ℝ) (A : Matrix ι ι ℝ) (i : ι) :
-    ∀ k, k ≠ i → ∀ l, l ≠ k → monomorphicJacobian r A i k l = 0 := by
-  intro k hk l hl
-  simp [monomorphicJacobian, hk, hl]
+-- The rank that lists `i` first: `0` for `i` and `e k + 1` for `k ≠ i`, with
+-- `e = Fintype.equivFin ι`.
+private noncomputable def rankFirst (i k : ι) : ℕ :=
+  if k = i then 0 else (Fintype.equivFin ι k : ℕ) + 1
+
+private theorem rankFirst_injective (i : ι) : Function.Injective (rankFirst i) := by
+  intro a b h
+  unfold rankFirst at h
+  by_cases ha : a = i <;> by_cases hb : b = i
+  · rw [ha, hb]
+  · simp [ha, hb] at h
+  · simp [ha, hb] at h
+  · simp only [ha, hb, ite_false, add_left_inj] at h
+    exact (Fintype.equivFin ι).injective (Fin.ext h)
+
+-- The linear order on `ι` that lists `i` first.
+private noncomputable abbrev orderFirst (i : ι) : LinearOrder ι :=
+  LinearOrder.lift' (rankFirst i) (rankFirst_injective i)
+
+-- For the order that lists `i` first, `monomorphicJacobian r A i` is upper triangular: its rows
+-- other than row `i` vanish off the diagonal.
+private theorem isUpperTriangular_monomorphicJacobian (r : ι → ℝ) (A : Matrix ι ι ℝ) (i : ι) :
+    letI := orderFirst i
+    (monomorphicJacobian r A i).IsUpperTriangular := by
+  let := orderFirst i
+  intro k l hlk
+  have hk : k ≠ i := by
+    rintro rfl
+    change rankFirst k l < rankFirst k k at hlk
+    simp [rankFirst] at hlk
+  have hlk' : l ≠ k := ne_of_lt hlk
+  simp [monomorphicJacobian, hk, hlk']
 
 -- For `r_k > 0` and `a_kl > 0`, the Jacobian at `E_i` is Hurwitz iff `a_ji < a_ii` for every
 -- `j ≠ i`.
 theorem isHurwitz_monomorphicJacobian_iff {r : ι → ℝ} {A : Matrix ι ι ℝ} {i : ι}
     (hr : ∀ k, 0 < r k) (hA : ∀ k l, 0 < A k l) :
     (monomorphicJacobian r A i).IsHurwitz ↔ ∀ j, j ≠ i → A j i < A i i := by
-  rw [Matrix.isHurwitz_iff_of_offDiag_eq_zero i (monomorphicJacobian_offDiag r A i)]
+  let := orderFirst i
+  rw [(isUpperTriangular_monomorphicJacobian r A i).isHurwitz_iff]
   refine ⟨fun h j hj => ?_, fun h k => ?_⟩
   · have hj' := h j
     simp only [monomorphicJacobian, of_apply, hj, ite_false, ite_true] at hj'
@@ -415,8 +434,7 @@ theorem nonneg_of_nonneg_near_single {r : ι → ℝ} {A : Matrix ι ι ℝ} {i 
     have hcont : Continuous fun y : ι → ℝ => (A *ᵥ y) k :=
       (continuous_apply k).comp (Continuous.matrix_mulVec continuous_const continuous_id)
     refine hcont.continuousAt.eventually_ne ?_
-    rw [hE, mulVec_single_apply]
-    exact mul_ne_zero (hA k i).ne' (hA i i).ne'
+    simpa [hE] using mul_ne_zero (hA k i).ne' (hA i i).ne'
   obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 hU
   refine ⟨min r₀ (ρ / (C + 1)), lt_min hr₀ (by positivity), fun x hx hx0 hnn t ht j => ?_⟩
   -- The solution stays in the ball.
@@ -529,9 +547,10 @@ theorem exists_escape_zero [Nonempty ι] {r : ι → ℝ} {A : Matrix ι ι ℝ}
   refine ⟨fun t => Pi.single k (s t), fun t ht => ?_, fun t ht j => ?_, ?_, ?_⟩
   · have hsd := MathlibExt.Biology.Dynamics.Logistic.hasDerivAt_logistic (r := r k)
       (K := A k k) (x₀ := c) (t := t) ha.ne' (hden t ht).ne'
+    have hmv : ∀ j, (A *ᵥ Pi.single k (s t)) j = A j k * s t := fun j => by simp
     rw [hasDerivAt_pi]
     intro j
-    rw [field_apply, totalAbundance_single, mulVec_single_apply]
+    rw [field_apply, totalAbundance_single, hmv]
     rcases eq_or_ne j k with rfl | hj
     · simp only [Pi.single_eq_same]
       convert hsd using 1
@@ -590,7 +609,9 @@ with `a_ij > 0`, and consider the density game `ẋ_i = r_i x_i (1 - x_T / K_i)`
 
 Source: S. Novak, K. Chatterjee and M. A. Nowak, *Density games*, J. Theor. Biol. 334 (2013),
 26–34, Section 2, Eqs. (2)–(4) and Theorem 1 (i)–(ii), and Section 1, main result 1 (the unstable
-trivial equilibrium). -/
+trivial equilibrium); the forward solutions from states near `E_i`, the invariance of the
+nonnegative orthant there, the local exponential stability of `E_i` and the escaping logistic
+solutions along an axis are derived here. -/
 theorem equilibria_and_stability [Nonempty ι] [DecidableEq ι] {r : ι → ℝ} {A : Matrix ι ι ℝ}
     (hr : ∀ i, 0 < r i) (hA : ∀ i j, 0 < A i j) :
     (Set.BijOn frequency {x | (∀ j, 0 ≤ x j) ∧ x ≠ 0 ∧ field r A x = 0}
