@@ -53,14 +53,17 @@ decrementing a positive counter `m` costs the number of trailing zeros of `m` pl
 
 ## Bit model
 
-As in `PositivePowerBitCost`: numbers are natural numbers in binary and `Nat.size` is the bit
-length; a capping comparison is charged `size wⱼ + size q`, and every subset-sum event and the
-two final events are charged `size (2 q)` (their operands are below `2 q`, `capped_operands_lt`).
-The countdown is now charged its counted events with weight one each: producing one bit of the
-counter from the index, one zero test, or one bit visited by a decrement. Following list cells and
-the address arithmetic behind them are not charged. The bound is on charges in this stated model,
-composed from proved event counts, not a Turing-machine running time; it is pseudo-polynomial in
-the value `q` (`positivePower_time_ge_powers_of_two`).
+As in `PositivePowerBitCost`, numbers are natural numbers in binary, `Nat.size` is the bit
+length, and every counted event is assigned a fixed charge by its group: a capping comparison is
+assigned `size wⱼ + size q`, and every subset-sum event, assignment events included, and the two
+final events are assigned `size (2 q)`; for the events among them that compare or add,
+`capped_operands_lt` (for `q > 0`) shows that their operands are below `2 q`. The countdown is now
+assigned one per counted event: producing one bit of the counter from the index, one zero test,
+or one bit visited by a decrement. Following list cells and the address arithmetic behind them are
+not charged. The bound is on charges in this stated model, composed from proved event counts, not
+a Turing-machine running time. It grows with the value `q`, not its bit length: on the
+powers-of-two family the underlying procedure makes at least `2 ^ k - 1` counted events
+(`positivePower_time_ge_powers_of_two`).
 
 ## References
 
@@ -296,7 +299,9 @@ end BinaryCounter
 open BinaryCounter
 
 /-- **Timed removal of one position with a binary countdown.** At each visited position, one
-counted zero test of the counter; if it is not zero, decrement it (`decTimed`) and move on. -/
+counted zero test of the counter; if it is not zero, decrement it (`decTimed`) and move on. The
+theorems below describe a canonical counter of value `k < |w|`; for a larger value the walk ends
+at the end of the list and removes nothing. -/
 def removeAtBin : List ℕ → List Bool → TimeM ℕ (ℕ × List ℕ)
   | [], _ => pure (0, [])
   | x :: xs, [] => do
@@ -350,9 +355,10 @@ theorem removeAtBin_time_le (w : List ℕ) (c : List Bool) (hc : Canonical c)
   rw [removeAt_time w _ hk]
   omega
 
-/-- **Positive power at a position, with a binary countdown.** Convert the index to a counter,
-remove the entry, run the exact subset-sum procedure with target `q - 1`, then one counted
-addition and one counted comparison. -/
+/-- **Positive power at a position, with a binary countdown.** For `k < |w|`: convert the index
+to a counter, remove the entry, run the exact subset-sum procedure with target `q - 1`, then one
+counted addition and one counted comparison. Its answer is that of `positivePowerAt`, which
+decides positive power for `q > 0`. -/
 def positivePowerAtBin (w : List ℕ) (q k : ℕ) : TimeM ℕ Bool := do
   let c ← toBinTimed k
   let r ← removeAtBin w c
@@ -407,9 +413,10 @@ theorem positivePowerCappedBin_time_add_ones (w : List ℕ) (q : ℕ) (i : Fin w
     removeAtBin_toBin_ret _ _ hi, hoth]
   omega
 
-/-- **Bit charge with the binary countdown**, in the bit model of `PositivePowerBitCost`: capping
-comparisons are charged their operands' bit lengths, every conversion, zero-test and decrement
-event of the countdown is charged one, and every later counted event `size (2 q)`. -/
+/-- **Bit charge with the binary countdown**, in the bit model of this file: capping comparisons
+are assigned their operands' bit lengths, every conversion, zero-test and decrement event of the
+countdown is assigned one, and every later counted event, assignment events included, the fixed
+width `size (2 q)`. -/
 def bitChargeBin (w : List ℕ) (q : ℕ) (i : Fin w.length) : ℕ :=
   (w.map fun x => Nat.size x + Nat.size q).sum +
     ((toBinTimed i.val).time + (removeAtBin (capWeights w q) (toBinTimed i.val).ret).time) +
@@ -468,9 +475,9 @@ private theorem explicit_aux (n q s s2 : ℕ) (hn : 1 ≤ n) (hq : 0 < q) (hs : 
   have hE : 29 * n * q * s = 29 * (n * q * s) := by ring
   omega
 
-/-- **Explicit classroom form.** For quota `q > 0`, the charge is at most
-`∑ⱼ size wⱼ + 29 · n · q · size q`, that is `O(L + n q ℓ(q))` for input length `L ≥ ∑ⱼ size wⱼ`
-and `ℓ(q) = size q`. -/
+/-- **Explicit form.** For a quota `q > 0`, the charge is at most
+`∑ⱼ size wⱼ + 29 · n · q · size q`; so it is at most `L + 29 · n · q · size q` for every number
+`L ≥ ∑ⱼ size wⱼ`. -/
 theorem bitChargeBin_le_explicit (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length) :
     bitChargeBin w q i ≤ (w.map Nat.size).sum + 29 * w.length * q * Nat.size q := by
   have h := bitChargeBin_le w q hq i
