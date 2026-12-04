@@ -76,10 +76,11 @@ open Cslib.Bioinformatics.Phylogenetics
 /-! ### Rooted trees and Dollo(k) phylogenies -/
 
 /-- **Rooted tree given by its ancestor relation.** `anc u v` says that `u` lies on the path from
-the root to `v`, with `anc v v`. The relation is a partial order with least element `root` in
-which the ancestors of every node form a chain. On a finite node type these are exactly the
-ancestor orders of finite rooted trees: the parent of a non-root node is its greatest proper
-ancestor. -/
+the root to `v`, with `anc v v`. The fields make `anc` a partial order (`anc_refl`, `anc_trans`,
+`anc_antisymm`) with least element `root` (`root_anc`) in which any two ancestors of a node are
+comparable (`anc_total`). A proper ancestor of `v` is an ancestor other than `v`; `u` is the
+parent of `v`, and an edge joins them, when `u` is a proper ancestor of `v` and every proper
+ancestor of `v` is an ancestor of `u`. -/
 structure RootedTree (V : Type) where
   /-- `anc u v`: the node `u` lies on the path from the root to `v` (`u = v` allowed). -/
   anc : V → V → Prop
@@ -815,8 +816,7 @@ theorem exists_completion_hasDolloPhylogeny_iff_conflictIndicators [Finite C] [F
 /-- **Observation likelihood with sequencing noise.** For false-negative rate `α`,
 false-positive rate `β`, observed value `i` and inferred genotype `f`,
 `w = (1 - α) f + β (1 - f)` if `i = 1` (Eq. (5)) and `w = α f + (1 - β) (1 - f)` if `i = 0`
-(Eq. (6)). For `f ∈ {0, 1}` and `α, β ∈ [0, 1]` this is the probability of observing `i` given
-the genotype `f`.
+(Eq. (6)).
 
 Source: S. Ciccolella et al., BMC Bioinformatics 21 (Suppl. 1) (2020), 413, Methods, “The ILP
 formulation”, Eqs. (5)–(6), https://doi.org/10.1186/s12859-020-03736-7. -/
