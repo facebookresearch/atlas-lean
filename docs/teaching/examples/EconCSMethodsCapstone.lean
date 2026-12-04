@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.Analysis.Convex.LinearProgrammingDuality
 import MathlibExt.Analysis.Convex.LinearProgrammingSlackness
 import CSLibExtTest.Algorithms.Lean.Greedy.GreedyMatroidCharacterizationTests
-import MathlibExtTest.Combinatorics.MatchingPolytopeTriangle
+import MathlibExtTest.Combinatorics.MatchingPolytope
 import MathlibExtTest.Combinatorics.SquareAssignment
-import DomainsTest.Economics.ExchangeEquilibriumClients
+import DomainsTest.Economics.ExchangeEquilibriumExistence
 import MathlibExt.Analysis.Convex.RationalLPOptimality
 import MathlibExtTest.Analysis.Convex.RationalLPCertificate
 
@@ -31,11 +31,11 @@ open scoped Matrix
 open Finset
 open Cslib.Algorithms.Lean.TimeM
 open CSLibExtTest.Algorithms.Lean.Greedy.GreedyMatroidCharacterizationTests
-open MathlibExtTest.Combinatorics.MatchingPolytopeTriangle
+open MathlibExtTest.Combinatorics.MatchingPolytope
 open MathlibExt.Combinatorics.MatchingPolytopeWanted
 open MathlibExtTest.Combinatorics.SquareAssignment
 open MathlibExtTest.Analysis.Convex.RationalLPCertificate.ResourcePrices
-open DomainsTest.Economics.ExchangeEquilibriumClients
+open MathlibExtTest.Economics.ExchangeEquilibriumExistence
 
 -- The list is c,a,b, where c=0. Printing only these three weights is not an optimality proof.
 #eval (let G := (matroidGreedy pairOrSingleton [0, 1, 2]).ret;
@@ -70,6 +70,11 @@ example (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) (h₁ : s + t ≤ 4) (h₂ : 2
 
 example : ∃ p, symmetricEconomy.IsFreeDisposalEquilibrium p ∧ p = ![1 / 2, 1 / 2] :=
   symmetricEconomy_equilibrium_price
+
+-- Free disposal is weaker than clearing: E2 has a unique equilibrium but no clearing price.
+example : (∃ p, E2.IsFreeDisposalEquilibrium p ∧ p = ![1, 0]) ∧
+    ¬ ∃ p ∈ MathlibExt.Economics.ExchangeEquilibriumExistence.priceSimplex (Fin 2),
+      E2.excessDemand p = 0 := ⟨E2_equilibrium_price, E2_no_clear⟩
 
 -- Williamson–Shmoys, Appendix A, Theorems A.1 and A.2. Their primal is a minimization.
 -- Use Aᵀ as Atlas's maximization matrix, so the roles of primal and dual swap.
