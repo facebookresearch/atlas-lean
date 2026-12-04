@@ -761,4 +761,204 @@ theorem sum_fixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 0) (x : State 
     · simp [fixationProb_vertex_self hφ, hvert 2 0 (by decide), hvert 2 1 (by decide)]
 
 
+/-! ### Edge states and the up- and down-step probabilities -/
+
+-- The state with `min i N` individuals of type `k` and the others of type `l`.
+def edgeState (N : ℕ) (k l : Fin 3) (i : ℕ) : State N :=
+  ⟨Pi.single k (min i N) + Pi.single l (N - min i N), by
+    simp only [Pi.add_apply, sum_add_distrib, Finset.sum_pi_single', mem_univ, ite_true]
+    omega⟩
+
+theorem edgeState_apply_left {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
+    (edgeState N k l i : Fin 3 → ℕ) k = i := by
+  simp [edgeState, hkl, min_eq_left hi]
+
+theorem edgeState_apply_right {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
+    (edgeState N k l i : Fin 3 → ℕ) l = N - i := by
+  simp [edgeState, Ne.symm hkl, min_eq_left hi]
+
+theorem edgeState_apply_of_ne {k l m : Fin 3} (hmk : m ≠ k) (hml : m ≠ l) (i : ℕ) :
+    (edgeState N k l i : Fin 3 → ℕ) m = 0 := by
+  simp [edgeState, hmk, hml]
+
+-- A state in which the third type `m` is absent lies on the edge of the types `k` and `l`.
+theorem eq_edgeState {k l m : Fin 3} (hkl : k ≠ l) (hmk : m ≠ k) (hml : m ≠ l) {x : State N}
+    (hx : x.1 m = 0) : x = edgeState N k l (x.1 k) := by
+  have hs : x.1 k + x.1 l + x.1 m = N := by
+    have h2 := x.2
+    simp only [Fin.sum_univ_three] at h2
+    fin_cases k <;> fin_cases l <;> fin_cases m <;> simp_all <;> omega
+  have hk := apply_le x k
+  apply Subtype.ext
+  funext n
+  by_cases hnk : n = k
+  · subst hnk; rw [edgeState_apply_left hkl hk]
+  by_cases hnl : n = l
+  · subst hnl; rw [edgeState_apply_right hkl hk]; omega
+  have hnm : n = m := by fin_cases k <;> fin_cases l <;> fin_cases m <;> fin_cases n <;> simp_all
+  subst hnm
+  rw [edgeState_apply_of_ne hmk hml, hx]
+
+theorem upProb_eq_zero_of_absent {x : Fin 3 → ℕ} {k : Fin 3} (hk : x k = 0) :
+    upProb φ N k x = 0 :=
+  sum_eq_zero fun _ _ => replaceProb_eq_zero_of_left _ _ hk
+
+theorem downProb_eq_zero_of_absent {x : Fin 3 → ℕ} {k : Fin 3} (hk : x k = 0) :
+    downProb φ N k x = 0 :=
+  sum_eq_zero fun _ _ => replaceProb_eq_zero_of_right _ _ hk
+
+theorem upProb_vertex (k : Fin 3) : upProb φ N k (vertex N k) = 0 :=
+  sum_eq_zero fun _ hl =>
+    replaceProb_eq_zero_of_not_mixed (not_mixed_vertex k) (Ne.symm (ne_of_mem_erase hl))
+
+theorem downProb_vertex (k : Fin 3) : downProb φ N k (vertex N k) = 0 :=
+  sum_eq_zero fun _ hl =>
+    replaceProb_eq_zero_of_not_mixed (not_mixed_vertex k) (ne_of_mem_erase hl)
+
+theorem upProb_nonneg (hφ : PositiveFitness φ N) (k : Fin 3) (x : State N) :
+    0 ≤ upProb φ N k x :=
+  sum_nonneg fun _ hl => replaceProb_nonneg hφ x (Ne.symm (ne_of_mem_erase hl))
+
+theorem downProb_nonneg (hφ : PositiveFitness φ N) (k : Fin 3) (x : State N) :
+    0 ≤ downProb φ N k x :=
+  sum_nonneg fun _ hl => replaceProb_nonneg hφ x (ne_of_mem_erase hl)
+
+theorem upProb_pos (hφ : PositiveFitness φ N) {x : State N} {k l : Fin 3} (hlk : l ≠ k)
+    (hk : 0 < x.1 k) (hl : 0 < x.1 l) : 0 < upProb φ N k x :=
+  lt_of_lt_of_le (replaceProb_pos hφ (Ne.symm hlk) hk hl)
+    (single_le_sum (fun _ hn => replaceProb_nonneg hφ x (Ne.symm (ne_of_mem_erase hn)))
+      (mem_erase.mpr ⟨hlk, mem_univ l⟩))
+
+theorem downProb_pos (hφ : PositiveFitness φ N) {x : State N} {k l : Fin 3} (hlk : l ≠ k)
+    (hk : 0 < x.1 k) (hl : 0 < x.1 l) : 0 < downProb φ N k x :=
+  lt_of_lt_of_le (replaceProb_pos hφ hlk hl hk)
+    (single_le_sum (fun _ hn => replaceProb_nonneg hφ x (ne_of_mem_erase hn))
+      (mem_erase.mpr ⟨hlk, mem_univ l⟩))
+
+theorem upProb_add_downProb_le_one (hφ : PositiveFitness φ N) (k : Fin 3) (x : State N) :
+    upProb φ N k x + downProb φ N k x ≤ 1 := by
+  refine le_trans ?_ (moveProb_le_one hφ x)
+  rw [moveProb, ← add_sum_erase _ _ (mem_univ k)]
+  refine add_le_add le_rfl (sum_le_sum fun m hm => ?_)
+  exact single_le_sum (fun n hn => replaceProb_nonneg hφ x (Ne.symm (ne_of_mem_erase hn)))
+    (mem_erase.mpr ⟨Ne.symm (ne_of_mem_erase hm), mem_univ k⟩)
+
+/-! ### Comparison with birth–death chains -/
+
+-- Every state that is not monomorphic reaches a monomorphic state.
+theorem exists_pow_vertices_pos (hφ : PositiveFitness φ N) (hN : N ≠ 0) (y : State N) :
+    ∃ n, ∃ z ∈ {z : State N | ∃ m, z = vertex N m}, 0 < (transition φ N ^ n) y z := by
+  have : ∃ m, 0 < y.1 m := by
+    by_contra! h
+    have : ∑ m, y.1 m = 0 := sum_eq_zero fun m _ => Nat.le_zero.mp (h m)
+    exact hN (y.2 ▸ this)
+  obtain ⟨m, hm⟩ := this
+  obtain ⟨n, hn⟩ := exists_pow_vertex_pos hφ m y hm
+  exact ⟨n, vertex N m, ⟨m, rfl⟩, hn⟩
+
+theorem exists_ne (k : Fin 3) : ∃ l : Fin 3, l ≠ k := ⟨k + 1, by fin_cases k <;> decide⟩
+
+/-- **Coupling lower bound for the three-strategy Moran process.** Let `PositiveFitness φ N`
+hold, `N ≠ 0`, and let `k` be a type. Let `a`, `b` satisfy `BirthDeathChain.IsAbsorbingChain a b N`
+(a birth–death chain on `{0, …, N}` with absorbing endpoints) with
+`a (x k) ≤ upProb φ N k x` and `downProb φ N k x ≤ b (x k)` at every state `x` with
+`0 < x k < N`. Then `BirthDeathChain.fixationProb a b N (x k) ≤ fixationProb φ N k x` at every
+state `x`: the fixation probability of type `k` is at least that of the birth–death chain.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Theorem 2, which also assumes `a (i - 1) ≤ 1 - Z⁻_{ij}`; derived here without that assumption,
+from `BirthDeathChain.fixationProb_comp_le_of_comparison`. -/
+theorem bdFixationProb_le_fixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 0) (k : Fin 3)
+    {a b : ℕ → ℝ} (hab : BirthDeathChain.IsAbsorbingChain a b N)
+    (hcomp : ∀ x : State N, 0 < x.1 k → x.1 k < N →
+      a (x.1 k) ≤ upProb φ N k x ∧ downProb φ N k x ≤ b (x.1 k)) (x : State N) :
+    BirthDeathChain.fixationProb a b N (x.1 k) ≤ fixationProb φ N k x := by
+  have hP := transition_mem_rowStochastic hφ
+  have hbpos : ∀ i, 0 < i → i < N → 0 < b i := by
+    intro i hi0 hiN
+    obtain ⟨l, hlk⟩ := exists_ne k
+    have hek := edgeState_apply_left (N := N) (Ne.symm hlk) hiN.le
+    have hel := edgeState_apply_right (N := N) (Ne.symm hlk) hiN.le
+    have h := (hcomp (edgeState N k l i) (by omega) (by omega)).2
+    have hpos := downProb_pos hφ (x := edgeState N k l i) hlk (by omega) (by omega)
+    rw [hek] at h
+    linarith
+  refine BirthDeathChain.fixationProb_comp_le_of_comparison hP (B := {z | ∃ m, z = vertex N m})
+    (fun y _ => exists_pow_vertices_pos hφ hN y) hab
+    hbpos (κ := fun y => y.1 k) (fun y z hyz => transition_skipFree k hyz) (fun y hy => ?_)
+    (fun y hy => ?_) (fun y _ => fixationProb_eq_sum hφ k y) ?_ x
+  · have := sum_filter_transition_up (φ := φ) y k
+    rw [this]
+    rcases Nat.eq_zero_or_pos (y.1 k) with h0 | h0
+    · rw [h0, hab.up_zero]; exact upProb_nonneg hφ k y
+    rcases lt_or_ge (y.1 k) N with hlt | hge
+    · exact (hcomp y h0 hlt).1
+    · exact absurd ⟨k, eq_vertex_of_apply_eq (le_antisymm (apply_le y k) hge)⟩ hy
+  · have := sum_filter_transition_down (φ := φ) y k
+    rw [this]
+    rcases Nat.eq_zero_or_pos (y.1 k) with h0 | h0
+    · rw [downProb_eq_zero_of_absent h0, h0, hab.down_zero]
+    rcases lt_or_ge (y.1 k) N with hlt | hge
+    · exact (hcomp y h0 hlt).2
+    · exact absurd ⟨k, eq_vertex_of_apply_eq (le_antisymm (apply_le y k) hge)⟩ hy
+  · rintro z ⟨m, rfl⟩
+    by_cases hmk : m = k
+    · subst hmk
+      simp only [vertex_apply_self]
+      rw [hab.fixationProb_self, fixationProb_vertex_self hφ]
+    · simp only [vertex_apply_of_ne (Ne.symm hmk)]
+      rw [hab.fixationProb_zero hN, fixationProb_of_absent hN (vertex_apply_of_ne (Ne.symm hmk))]
+
+/-- **Coupling upper bound for the three-strategy Moran process.** Let `PositiveFitness φ N`
+hold, `N ≠ 0`, and let `k` be a type. Let `a`, `b` satisfy `BirthDeathChain.IsAbsorbingChain a b N`
+(a birth–death chain on `{0, …, N}` with absorbing endpoints) with
+`upProb φ N k x ≤ a (x k)` and `b (x k) ≤ downProb φ N k x` at every state `x` with
+`0 < x k < N`. Then `fixationProb φ N k x ≤ BirthDeathChain.fixationProb a b N (x k)` at every
+state `x`: the fixation probability of type `k` is at most that of the birth–death chain.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Theorem 3, which also assumes `b (i + 1) ≤ 1 - Z⁺_{ij}`; derived here without that assumption,
+from `BirthDeathChain.le_fixationProb_comp_of_comparison`. -/
+theorem fixationProb_le_bdFixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 0) (k : Fin 3)
+    {a b : ℕ → ℝ} (hab : BirthDeathChain.IsAbsorbingChain a b N)
+    (hcomp : ∀ x : State N, 0 < x.1 k → x.1 k < N →
+      upProb φ N k x ≤ a (x.1 k) ∧ b (x.1 k) ≤ downProb φ N k x) (x : State N) :
+    fixationProb φ N k x ≤ BirthDeathChain.fixationProb a b N (x.1 k) := by
+  have hP := transition_mem_rowStochastic hφ
+  have hapos : ∀ i, 0 < i → i < N → 0 < a i := by
+    intro i hi0 hiN
+    obtain ⟨l, hlk⟩ := exists_ne k
+    have hek := edgeState_apply_left (N := N) (Ne.symm hlk) hiN.le
+    have hel := edgeState_apply_right (N := N) (Ne.symm hlk) hiN.le
+    have h := (hcomp (edgeState N k l i) (by omega) (by omega)).1
+    have hpos := upProb_pos hφ (x := edgeState N k l i) hlk (by omega) (by omega)
+    rw [hek] at h
+    linarith
+  refine BirthDeathChain.le_fixationProb_comp_of_comparison hP (B := {z | ∃ m, z = vertex N m})
+    (fun y _ => exists_pow_vertices_pos hφ hN y) hab
+    hapos (κ := fun y => y.1 k) (fun y z hyz => transition_skipFree k hyz) (fun y hy => ?_)
+    (fun y hy => ?_) (fun y _ => fixationProb_eq_sum hφ k y) ?_ x
+  · have := sum_filter_transition_up (φ := φ) y k
+    rw [this]
+    rcases Nat.eq_zero_or_pos (y.1 k) with h0 | h0
+    · rw [upProb_eq_zero_of_absent h0, h0, hab.up_zero]
+    rcases lt_or_ge (y.1 k) N with hlt | hge
+    · exact (hcomp y h0 hlt).1
+    · exact absurd ⟨k, eq_vertex_of_apply_eq (le_antisymm (apply_le y k) hge)⟩ hy
+  · have := sum_filter_transition_down (φ := φ) y k
+    rw [this]
+    rcases Nat.eq_zero_or_pos (y.1 k) with h0 | h0
+    · rw [h0, hab.down_zero]; exact downProb_nonneg hφ k y
+    rcases lt_or_ge (y.1 k) N with hlt | hge
+    · exact (hcomp y h0 hlt).2
+    · exact absurd ⟨k, eq_vertex_of_apply_eq (le_antisymm (apply_le y k) hge)⟩ hy
+  · rintro z ⟨m, rfl⟩
+    by_cases hmk : m = k
+    · subst hmk
+      simp only [vertex_apply_self]
+      rw [hab.fixationProb_self, fixationProb_vertex_self hφ]
+    · simp only [vertex_apply_of_ne (Ne.symm hmk)]
+      rw [hab.fixationProb_zero hN, fixationProb_of_absent hN (vertex_apply_of_ne (Ne.symm hmk))]
+
+
 end Domains.Biology.Ecology.ThreeStrategyMoran
