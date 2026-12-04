@@ -150884,6 +150884,8 @@
 "WantedExt.Biology.GaltonWatsonImmigrationCoalescenceWanted.poissonFamilyRatio": "077970519dab70f2",
 "WantedExt.Biology.GaltonWatsonImmigrationCoalescenceWanted.population": "062386b178fb4941",
 "WantedExt.Biology.GaltonWatsonImmigrationCoalescenceWanted.tendsto_coalescence_immigration": "ef3b75b272f31da8",
+"WantedExt.Biology.NMRWaveletPriorWanted.priorDensity": "d94790e3ec79d028",
+"WantedExt.Biology.NMRWaveletPriorWanted.priorDensity_normalisable": "dcac065a0bf91bd2",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.IsKernel": "c55c2a57d9e691dd",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.bump_condition_and_profile": "7475043b27041fe1",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.fieldInput": "b714f293086fc1ac",
