@@ -1,7 +1,9 @@
 # Completed approximation agrees with free algebra homotopy on flat modules
 
 If M is a flat E-module, then
+
 $$\widehat T(\pi_*M)\cong\widehat{T(\pi_*M)}_{\mathfrak m}\cong\pi_*LP(M).$$
+
 The second isomorphism is the natural completed approximation map; it does not identify T(π*M) itself with this completed target.
 
 ## Proof sketch
