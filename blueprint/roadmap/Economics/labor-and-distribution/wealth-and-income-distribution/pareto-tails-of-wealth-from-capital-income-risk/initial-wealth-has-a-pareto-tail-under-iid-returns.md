@@ -19,7 +19,7 @@ for some constant $k \in (0, \infty)$.
 
 ## Proof depends on
 
-- [Asymptotically linear random recursions have Pareto tails](../../../../Probability/markov-chains/heavy-tails-of-iterated-random-lipschitz-maps/asymptotically-linear-random-recursions-have-pareto-tails.md): a proof prerequisite, applied to the affine maps $\psi_\theta(x) = \alpha x + \beta$ on $\mathbb R$ with $\theta = (\alpha, \beta)$, $M_\theta = \alpha$, $N_\theta = \beta$ and $K$ trivial.
+- [Asymptotically linear random recursions have Pareto tails](../../../../Probability/markov-chains/autoregressive-processes/heavy-tails-of-iterated-random-lipschitz-maps/asymptotically-linear-random-recursions-have-pareto-tails.md): a proof prerequisite, applied to the affine maps $\psi_\theta(x) = \alpha x + \beta$ on $\mathbb R$ with $\theta = (\alpha, \beta)$, $M_\theta = \alpha$, $N_\theta = \beta$ and $K$ trivial.
 
 The proof is not yet broken down into graph pages; see Expansion.
 
