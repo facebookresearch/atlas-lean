@@ -128,6 +128,15 @@ private lemma markov {N m : ℕ} (hN : 0 < N) (hm : 0 < m) (g : Fin N → ℝ) (
     _ = ((N : ℝ)⁻¹ * ∑ i, g i) / t := by
         rw [← mul_div_assoc, ← mul_assoc, pow_inv_mul_pow_pred hN hm]
 
+/-- The plug-in variance of a finite sample is its second moment minus the square of its mean. -/
+private lemma var_eq {m : ℕ} (hm : (m : ℝ) ≠ 0) (y : Fin m → ℝ) :
+    (m : ℝ)⁻¹ * ∑ j, (y j - (m : ℝ)⁻¹ * ∑ l, y l) ^ 2 =
+      (m : ℝ)⁻¹ * ∑ j, y j ^ 2 - ((m : ℝ)⁻¹ * ∑ j, y j) ^ 2 := by
+  simp only [sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.sum_mul, ← Finset.mul_sum]
+  field_simp
+  ring
+
 /-- Chebyshev's inequality for the bootstrap mean, with the empirical second moment in place of
 the empirical variance. -/
 private lemma chebyshev {N m : ℕ} (hN : 0 < N) (hm : 0 < m) (g : Fin N → ℝ) {t : ℝ}
@@ -150,15 +159,9 @@ private lemma chebyshev {N m : ℕ} (hN : 0 < N) (hm : 0 < m) (g : Fin N → ℝ
     simp only [hh, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     field_simp
-  have hsq : ∑ i, h i ^ 2 ≤ ∑ i, g i ^ 2 := by
-    have : ∑ i, h i ^ 2 = ∑ i, g i ^ 2 - N * c ^ 2 := by
-      simp only [hh, sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
-        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.sum_mul, ← Finset.mul_sum]
-      rw [hc]
-      field_simp
-      ring
-    rw [this]
-    nlinarith [sq_nonneg c, (Nat.cast_nonneg N : (0 : ℝ) ≤ N)]
+  have hsq : (N : ℝ)⁻¹ * ∑ i, h i ^ 2 ≤ (N : ℝ)⁻¹ * ∑ i, g i ^ 2 := by
+    have hv : (N : ℝ)⁻¹ * ∑ i, h i ^ 2 = (N : ℝ)⁻¹ * ∑ i, g i ^ 2 - c ^ 2 := var_eq hN' g
+    linarith [sq_nonneg c]
   have hsub : (Finset.univ.filter fun I : Fin m → Fin N =>
         t ≤ |(m : ℝ)⁻¹ * ∑ j, g (I j) - c|) ⊆
       (Finset.univ.filter fun I : Fin m → Fin N => t ^ 2 ≤ ((m : ℝ)⁻¹ * ∑ j, h (I j)) ^ 2) := by
@@ -187,15 +190,6 @@ private lemma chebyshev {N m : ℕ} (hN : 0 < N) (hm : 0 < m) (g : Fin N → ℝ
         field_simp
     _ ≤ ((N : ℝ)⁻¹ * ∑ i, g i ^ 2) / (m * t ^ 2) := by
         gcongr
-
-/-- The plug-in variance of a finite sample is its second moment minus the square of its mean. -/
-private lemma var_eq {m : ℕ} (hm : (m : ℝ) ≠ 0) (y : Fin m → ℝ) :
-    (m : ℝ)⁻¹ * ∑ j, (y j - (m : ℝ)⁻¹ * ∑ l, y l) ^ 2 =
-      (m : ℝ)⁻¹ * ∑ j, y j ^ 2 - ((m : ℝ)⁻¹ * ∑ j, y j) ^ 2 := by
-  simp only [sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.sum_mul, ← Finset.mul_sum]
-  field_simp
-  ring
 
 /-- A nonnegative function tends to zero if it is eventually below every positive level. -/
 private lemma tendsto_zero_of_eventually_le {α : Type*} {l : Filter α} {f : α → ℝ}
