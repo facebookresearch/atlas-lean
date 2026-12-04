@@ -42,10 +42,10 @@ infinitely many levels of cooperation (for `(T - R) / (T - P) < δ < 1`).
 
 * `indirect_invasions_repeated_prisoners_dilemma`: the statement above.
 * `tit_for_tat_indirect_invasion`: the source's example of an indirect invasion. Always-cooperate
-  is a neutral mutant of tit-for-tat, always-defect cannot invade tit-for-tat but invades a
-  population of tit-for-tat and enough always-cooperate, and for `0 ≤ δ < 1` tit-for-tat is a
-  Nash equilibrium exactly when `T - R ≤ δ (T - P)` and `T - R ≤ δ (R - S)`, so for all `δ` close
-  to `1` exactly when `T + S < 2 R`.
+  is a neutral mutant of tit-for-tat; if `T - R < δ (T - P)` and `δ < 1`, always-defect cannot
+  invade tit-for-tat but invades a population of tit-for-tat and enough always-cooperate; and for
+  `0 ≤ δ < 1` tit-for-tat is a Nash equilibrium exactly when `T - R ≤ δ (T - P)` and
+  `T - R ≤ δ (R - S)`, so for all `δ` close to `1` exactly when `T + S < 2 R`.
 
 ## Implementation notes
 
