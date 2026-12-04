@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/DegenerateHarmonicStirlingTransform.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ccf90e1be92b044858027a037b6b56a8216d1b8c57004773d966fbda11a02fec", "rationale": "Move degenerateHarmonicRank_stirlingSecond_sum and its cited docstring unchanged from WantedExt/Combinatorics/Enumerative/DegenerateHarmonicRiordanWanted.lean and prove it here."}
+  ]
+}

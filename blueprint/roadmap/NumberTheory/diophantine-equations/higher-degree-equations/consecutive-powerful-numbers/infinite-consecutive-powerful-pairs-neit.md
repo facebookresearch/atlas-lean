@@ -4,4 +4,4 @@ There are infinitely many natural numbers $n$ such that $n$ and $n + 1$ are both
 
 ## Sources
 
-- D. T. Walker, Consecutive integer pairs of powerful numbers and related Diophantine equations, Fibonacci Quart. 14 (1976), 111–116.
+- D. T. Walker, Consecutive integer pairs of powerful numbers and related Diophantine equations, Fibonacci Quart. 14 (1976), 111–116, Theorem 3.5 and the example on p. 116.

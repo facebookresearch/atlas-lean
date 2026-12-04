@@ -10,14 +10,16 @@ module
 
 import Mathlib.Data.List.ModifyLast
 public import MathlibExt.NumberTheory.KamanoLandenPolyBernoulliGeneralizedMultiplePolylogSumFormula
+import Mathlib.Tactic.Ring
 
 /-!
-# Sum formula for generalized poly-Bernoulli numbers of the first kind
+# Sum formulas for generalized poly-Bernoulli numbers
 
 For any Landen data, real weight vectors $\beta, \gamma$, real $\mu$, and integers $k \ge 1$ and
 $n \ge 0$, the weighted composition sum of $C_n$ is $B_n$ at the singleton index $(k)$ with
 weights $(\beta + \mu\gamma, \beta)$. It is also $C_n$ at the index of $k$ ones with weights
-$(\beta, \beta + \mu\gamma)$.
+$(\beta, \beta + \mu\gamma)$. The weighted sum of $B_n$ gives the same two expressions with
+$\gamma$ in place of the unshifted weight $\beta$.
 
 We apply the same weighted integral, substitution, and coefficient extraction to each term of
 `generalizedMultiplePolylog_sum_formula`. For the second equality, increasing the singleton entry
@@ -28,7 +30,7 @@ paper's $s \ge 1$ and invertibility assumptions.
 ## References
 
 * Ken Kamano, *A Generalization of the Landen Connection Formula and Generalized Poly-Bernoulli
-  Numbers*, INTEGERS 24 (2024), Article A77, pp. 1–12, Proposition 2, Identity (16), p. 10.
+  Numbers*, INTEGERS 24 (2024), Article A77, pp. 1–12, Proposition 2, Identities (16)–(17), p. 10.
   The proof uses Proposition 1, Identity (7), and the singleton case of the dual-index relation
   in Section 2. https://doi.org/10.5281/zenodo.13768787
 * Michael E. Hoffman, *Quasi-symmetric functions and mod $p$ multiple harmonic sums*, Kyushu
@@ -69,6 +71,44 @@ private noncomputable def weightedIntegral (w : ℝ⟦X⟧) : ℝ⟦X⟧ →ₗ[
     ext m
     simp [integralDivX, smul_eq_mul, mul_div_assoc]
 
+/-- **Coefficient expression for $B_n$ at a nonempty index.** For Landen data $D$, real weights
+$\beta,\gamma$, a nonempty index $k$ and $n\ge 0$, $B_n$ is $(n+1)!$ times the coefficient of
+$t^{n+1}$ after integrating the polylogarithm at $k$ against the weighted form for $\gamma$
+and substituting the Landen exponential variable. -/
+public theorem generalizedPolyBernoulliB_eq_coeff (D : LandenData) (β γ : Fin D.s → ℝ)
+    (k : List ℕ) (hk : k ≠ []) (n : ℕ) :
+    generalizedPolyBernoulliB D β γ k n = (n + 1).factorial * coeff (n + 1)
+      (subst (landenExpVariable D)
+        (integralDivX (D.formSeries γ * generalizedMultiplePolylog D β γ k))) := by
+  rw [generalizedPolyBernoulliB, generalizedMultiplePolylog_right D β γ k hk,
+    coeff_derivative, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+  ring
+
+private noncomputable def bernoulliCoeffMap (D : LandenData) (w : Fin D.s → ℝ) (n : ℕ) :
+    ℝ⟦X⟧ →ₗ[ℝ] ℝ :=
+  let hz : HasSubst (landenExpVariable D) :=
+    .of_constantCoeff_zero' (constantCoeff_landenExpVariable D)
+  ((n + 1).factorial : ℝ) •
+    (coeff (n + 1) ∘ₗ (substAlgHom hz).toLinearMap ∘ₗ weightedIntegral (D.formSeries w))
+
+private theorem bernoulliCoeffMap_apply (D : LandenData) (w : Fin D.s → ℝ) (n : ℕ)
+    (f : ℝ⟦X⟧) :
+    bernoulliCoeffMap D w n f = (n + 1).factorial * coeff (n + 1)
+      (subst (landenExpVariable D) (integralDivX (D.formSeries w * f))) := by
+  simp only [bernoulliCoeffMap, LinearMap.smul_apply, LinearMap.comp_apply,
+    AlgHom.toLinearMap_apply, coe_substAlgHom, smul_eq_mul]
+  rfl
+
+private theorem C_eq_extract (D : LandenData) (β δ : Fin D.s → ℝ) (n : ℕ)
+    {l : List ℕ} (hne : l ≠ []) (hpos : ∀ a ∈ l, 0 < a) :
+    generalizedPolyBernoulliC D β δ l n =
+      bernoulliCoeffMap D β n (generalizedMultiplePolylog D β δ l) := by
+  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero ((hpos _ (List.getLast_mem hne)).ne')
+  have hl := List.dropLast_concat_getLast hne
+  rw [hm] at hl
+  rw [bernoulliCoeffMap_apply, generalizedPolyBernoulliC_eq_coeff, ← hl, List.modifyLast_concat,
+    generalizedMultiplePolylog_up]
+
 private theorem singleton_polylog_eq_replicate (D : LandenData) (α β : Fin D.s → ℝ) (j : ℕ) :
     generalizedMultiplePolylog D α β [j + 1] =
       generalizedMultiplePolylog D β α (List.replicate (j + 1) 1) := by
@@ -99,33 +139,48 @@ public theorem generalizedPolyBernoulliC_sum_formula (D : LandenData)
         generalizedPolyBernoulliB D (β + μ • γ) β [k] n ∧
       generalizedPolyBernoulliB D (β + μ • γ) β [k] n =
         generalizedPolyBernoulliC D β (β + μ • γ) (List.replicate k 1) n := by
-  let z := landenExpVariable D
-  have hz : HasSubst z := .of_constantCoeff_zero' (by simp [z, landenExpVariable])
-  let extract : ℝ⟦X⟧ →ₗ[ℝ] ℝ := (n.factorial : ℝ) •
-    (coeff n ∘ₗ derivative.toLinearMap ∘ₗ (substAlgHom hz).toLinearMap ∘ₗ
-      weightedIntegral (D.formSeries β))
-  have hextract (f : ℝ⟦X⟧) : extract f = n.factorial * coeff n
-      (derivative (subst z (integralDivX (D.formSeries β * f)))) := by
-    simp only [extract, LinearMap.smul_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
-      coe_substAlgHom, smul_eq_mul]
-    rfl
-  have hC (δ : Fin D.s → ℝ) {l : List ℕ} (hne : l ≠ []) (hpos : ∀ a ∈ l, 0 < a) :
-      generalizedPolyBernoulliC D β δ l n = extract (generalizedMultiplePolylog D β δ l) := by
-    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero ((hpos _ (List.getLast_mem hne)).ne')
-    have hl := List.dropLast_concat_getLast hne
-    rw [hm] at hl
-    rw [hextract, generalizedPolyBernoulliC, ← hl, List.modifyLast_concat,
-      generalizedMultiplePolylog_up]
   have hB : generalizedPolyBernoulliB D (β + μ • γ) β [k] n =
-      extract (generalizedMultiplePolylog D (β + μ • γ) β [k]) := by
-    rw [hextract, generalizedPolyBernoulliB,
-      generalizedMultiplePolylog_right D (β + μ • γ) β [k] (by simp)]
+      bernoulliCoeffMap D β n (generalizedMultiplePolylog D (β + μ • γ) β [k]) := by
+    rw [generalizedPolyBernoulliB_eq_coeff _ _ _ _ (by simp), bernoulliCoeffMap_apply]
   constructor
   · rw [hB, ← generalizedMultiplePolylog_sum_formula D β γ β μ k hk, map_sum]
     exact Finset.sum_congr rfl fun c _ => by
       rw [map_smul, smul_eq_mul,
-        hC γ (mt c.blocks_eq_nil.mp hk.ne') (fun a ha => c.one_le_blocks ha)]
-  · rw [hB, hC _ (by simp [List.replicate_eq_nil_iff, hk.ne']) (by simp)]
+        C_eq_extract D β γ n (mt c.blocks_eq_nil.mp hk.ne') (fun a ha => c.one_le_blocks ha)]
+  · rw [hB, C_eq_extract D β _ n (by simp [List.replicate_eq_nil_iff, hk.ne']) (by simp)]
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
+    rw [singleton_polylog_eq_replicate]
+
+/-- **Sum formula for generalized poly-Bernoulli numbers $B_n$.** Let $g = (g_0, g_1, \dots, g_s)$
+be Landen data, let $\beta, \gamma \in \mathbb{R}^s$, let $\mu$ be a real number, and let $k \ge 1$
+and $n \ge 0$ be integers. Write $B_n$ and $C_n$ for Kamano's generalized poly-Bernoulli numbers of
+the second and first kind, $d(\mathbf{k})$ for the number of entries of an index $\mathbf{k}$, and
+$\{1\}^k = (1, \dots, 1)$ for the index of $k$ ones. Then
+$$\sum_{|\mathbf{k}| = k} \mu^{d(\mathbf{k}) - 1} B_n^{(\mathbf{k}, g, (\beta, \gamma))} =
+B_n^{((k), g, (\beta + \mu\gamma, \gamma))} =
+C_n^{(\{1\}^k, g, (\gamma, \beta + \mu\gamma))},$$
+where the sum runs over all compositions $\mathbf{k}$ of $k$, that is, all tuples of positive
+integers with sum $k$.
+
+Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
+Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Proposition 2,
+Identity (17). -/
+public theorem generalizedPolyBernoulliB_sum_formula (D : LandenData)
+    (β γ : Fin D.s → ℝ) (μ : ℝ) (k n : ℕ) (hk : 0 < k) :
+    ∑ c : Composition k, μ ^ (c.length - 1) * generalizedPolyBernoulliB D β γ c.blocks n =
+        generalizedPolyBernoulliB D (β + μ • γ) γ [k] n ∧
+      generalizedPolyBernoulliB D (β + μ • γ) γ [k] n =
+        generalizedPolyBernoulliC D γ (β + μ • γ) (List.replicate k 1) n := by
+  have hB (δ : Fin D.s → ℝ) {l : List ℕ} (hne : l ≠ []) :
+      generalizedPolyBernoulliB D δ γ l n =
+        bernoulliCoeffMap D γ n (generalizedMultiplePolylog D δ γ l) := by
+    rw [generalizedPolyBernoulliB_eq_coeff _ _ _ _ hne, bernoulliCoeffMap_apply]
+  constructor
+  · rw [hB _ (by simp), ← generalizedMultiplePolylog_sum_formula D β γ γ μ k hk, map_sum]
+    exact Finset.sum_congr rfl fun c _ => by
+      rw [map_smul, smul_eq_mul, hB β (mt c.blocks_eq_nil.mp hk.ne')]
+  · rw [hB _ (by simp),
+      C_eq_extract D γ _ n (by simp [List.replicate_eq_nil_iff, hk.ne']) (by simp)]
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
     rw [singleton_polylog_eq_replicate]
 

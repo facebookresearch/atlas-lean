@@ -21,3 +21,7 @@
 The topic below treats Boolean queries over a corpus and the inverted index that answers them through its postings lists.
 
 - [Boolean retrieval and inverted indexes](boolean-retrieval-and-inverted-indexes/README.md)
+
+## Sorted postings intersection
+
+- [Intersect Postings](intersect-postings.md)
