@@ -71,8 +71,7 @@ private theorem sum_catalan_shifted (m n : ℕ) :
         catalan (n + m + 1) := by
   induction m generalizing n with
   | zero =>
-    simp only [Nat.add_zero, Nat.mul_zero, Nat.choose_zero_right, Nat.cast_zero, Nat.cast_one,
-      add_zero, mul_zero, one_mul]
+    simp only [Nat.choose_zero_right, Nat.cast_zero, Nat.cast_one, add_zero, mul_zero, one_mul]
     have hcat : ∑ k ∈ range (n + 1), (catalan (n - k) * catalan k : ℚ) = catalan (n + 1) := by
       have h := catalan_succ' n
       rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun x y => catalan x * catalan y) n] at h
@@ -128,7 +127,7 @@ private theorem sum_catalan_shifted (m n : ℕ) :
     rw [hsum_eq, ih (n + 2), show n + 2 + m + 1 = n + m + 3 by omega,
       show n + (m + 1) + 1 = n + m + 2 by omega, hc1, hc2, hc3]
     push_cast
-    field_simp <;> ring
+    field_simp
 
 private theorem neg_one_pow_two_mul_sub {n k : ℕ} (hk : k ≤ 2 * n) :
     (-1 : ℤ) ^ (2 * n - k) = (-1) ^ k := by
@@ -170,7 +169,7 @@ private theorem sum_choose_four_n_eq_sum_six_n (n : ℕ) :
     have hkn : k ≤ 2 * n := mem_range_succ_iff.mp hk
     have hterm :
         (1 + X : ℤ[X]) ^ (4 * n) *
-            ((X ^ 2) ^ k * C (-1 : ℤ) ^ (2 * n - k) * ↑((2 * n).choose k)) =
+            ((X ^ 2) ^ k * C (-1 : ℤ) ^ (2 * n - k) * ((2 * n).choose k : ℤ[X])) =
           C ((-1 : ℤ) ^ (2 * n - k) * ((2 * n).choose k : ℤ)) *
             ((1 + X : ℤ[X]) ^ (4 * n) * X ^ (2 * k)) := by
       rw [← C_eq_natCast, ← C_pow, ← pow_mul, map_mul]
@@ -188,7 +187,7 @@ private theorem sum_choose_four_n_eq_sum_six_n (n : ℕ) :
     have hkn : k ≤ 2 * n := mem_range_succ_iff.mp hk
     have hterm :
         (1 + X : ℤ[X]) ^ (6 * n) *
-            (X ^ k * C (-1 : ℤ) ^ (2 * n - k) * ↑((2 * n).choose k)) =
+            (X ^ k * C (-1 : ℤ) ^ (2 * n - k) * ((2 * n).choose k : ℤ[X])) =
           C ((-1 : ℤ) ^ (2 * n - k) * ((2 * n).choose k : ℤ)) *
             ((1 + X : ℤ[X]) ^ (6 * n) * X ^ k) := by
       rw [← C_eq_natCast, ← C_pow, map_mul]
@@ -286,7 +285,7 @@ private theorem sum_choose_four_n_even_alternating (n : ℕ) :
     Nat.cast_choose ℚ (show n ≤ 3 * n by omega),
     show 6 * n - 2 * n = 4 * n by omega, show 2 * n - n = n by omega,
     show 3 * n - n = 2 * n by omega]
-  field_simp <;> ring
+  field_simp
 
 @[expose] public section
 
@@ -333,7 +332,6 @@ public theorem lucasU_lucasV_sum_catalan_shifted (p : ℤ) (n m : ℕ) (hm : 0 <
       (((n + m + 2) * (n + 1) : ℚ) / ((n + 2 * m + 1) * (n + 2 * m + 2))) *
       catalan (n + m + 1) * lucasU P n
   rw [hweightedQ, sum_catalan_shifted, ← hbinom]
-  ring
 
 set_option backward.proofsInPublic true in
 /-- **Alternating sum of $\binom{2n}{k} \binom{4n}{2k}$ with Lucas sequences.** Let $p$ be an
@@ -373,7 +371,6 @@ public theorem lucasU_lucasV_sum_choose_four_n_even_alternating (p : ℤ) (n : �
     (-1) ^ n * ((6 * n).choose (2 * n) * (2 * n).choose n : ℚ) / (3 * n).choose n *
       lucasU P (2 * n)
   rw [hweightedQ, sum_choose_four_n_even_alternating]
-  ring
 
 end
 
