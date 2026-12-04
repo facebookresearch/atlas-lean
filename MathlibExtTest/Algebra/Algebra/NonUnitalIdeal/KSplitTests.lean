@@ -136,7 +136,7 @@ example : mapQuotient J swap preserves ((NonUnitalSubalgebra.Quotient.mk I) (2, 
     (NonUnitalSubalgebra.Quotient.mk J) (3, 2) :=
   mapQuotient_quotientMap J swap preserves (2, 3)
 
-example : J.subtypeHom (mapIdeal J swap preserves ⟨(2, 0), rfl⟩) = (0, 2) :=
+example : NonUnitalSubalgebraClass.subtype J (mapIdeal J swap preserves ⟨(2, 0), rfl⟩) = (0, 2) :=
   inclusion_mapIdeal J swap preserves ⟨(2, 0), rfl⟩
 
 private def twoZ : NonUnitalSubalgebra ℤ ℤ where

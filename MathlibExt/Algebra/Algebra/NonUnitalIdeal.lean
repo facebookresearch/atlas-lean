@@ -38,19 +38,6 @@ namespace NonUnitalSubalgebra
 variable {k : Type u} [CommRing k] {A : Type v} [NonUnitalRing A] [Module k A]
   (I : NonUnitalSubalgebra k A) [I.IsTwoSided]
 
-/-- The nonunital ideal inclusion.
-
-For `I ⊆ A`, the inclusion `I →ₙₐ[k] A` sends an element of the subalgebra to its value in
-`A`. -/
-def subtypeHom : ↥I →ₙₐ[k] A := NonUnitalSubalgebraClass.subtype I
-
-omit [I.IsTwoSided] in
-/-- The value of the nonunital ideal inclusion.
-
-For `x : I`, the inclusion sends `x` to `x.val`. This formula does not require two-sidedness. -/
-@[simp]
-theorem subtypeHom_apply (x : ↥I) : I.subtypeHom x = x.val := rfl
-
 /-- A linear splitting of a nonunital ideal quotient.
 
 For `q : A → A/I`, this consists of a `k`-linear section `s : A/I → A` satisfying `q ∘ s =
@@ -130,7 +117,7 @@ omit [I.IsTwoSided] [J.IsTwoSided] in
 For `x ∈ I`, including its image in `J` gives `f` applied to its inclusion in `A`. The formula
 requires ideal preservation and does not require two-sidedness. -/
 theorem inclusion_mapIdeal (x : ↥I) :
-    J.subtypeHom (mapIdeal J f hf x) = f (I.subtypeHom x) := rfl
+    NonUnitalSubalgebraClass.subtype J (mapIdeal J f hf x) = f (NonUnitalSubalgebraClass.subtype I x) := rfl
 
 end Maps
 
