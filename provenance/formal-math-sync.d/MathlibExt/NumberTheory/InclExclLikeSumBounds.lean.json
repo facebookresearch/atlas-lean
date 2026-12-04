@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/InclExclLikeSumBounds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27a4ae561eb67bbcfc512f167b5da5b7bb09f7a06241c154ea43b86ce75b9ae7", "rationale": "Moved from WantedExt/NumberTheory/CeilingHermiteIdentityWanted.lean when the bounds for the four inclusion-exclusion-like sums were proved, preserving the declaration name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/CeilingHermiteIdentityWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the ceiling extrema theorem from the bounds summary, retaining the original statement and docstring. Also: Prove the round-half-up extrema theorem from the bounds summary, preserving its statement and docstring. Also: Prove the round-half-down extrema theorem from the bounds summary, preserving its statement and docstring."}
+  ]
+}

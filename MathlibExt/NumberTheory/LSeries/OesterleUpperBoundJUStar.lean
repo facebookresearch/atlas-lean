@@ -40,6 +40,9 @@ condition (C1) in coefficient form), with its constants `c₄ = M/72`, `c₅ = (
 
 The two error terms of the bound for `J(U*)` are multiplied by `∏_{p ∈ P(d)} (1 + 1/p) ≥ 1`.
 
+In the name, `closingAlphaFive` stands for Oesterlé's `α₅`, which the statement writes out; it is
+not a separate definition.
+
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, (3.5.5) and `α₅` (pp. 318–319), with
 the constants of the bound for `J(U*)`. -/

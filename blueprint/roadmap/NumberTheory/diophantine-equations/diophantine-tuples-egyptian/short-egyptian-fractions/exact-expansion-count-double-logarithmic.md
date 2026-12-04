@@ -7,6 +7,10 @@ $$
 ck\le\log\log F(k)\le Ck.
 $$
 
+## Depends on
+
+- [Finiteness and an upper bound for the exact expansion count](finite-count-of-exact-expansions.md)
+
 ## Proof depends on
 
 - [Worst-case minimum length](worst-case-minimum-length.md)
