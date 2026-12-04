@@ -201,7 +201,8 @@ private theorem prod_descFactorial_pair (x : Fin 3 → ℕ) (i j : Fin 3) (hij :
       x i * x j := by
   fin_cases i <;> fin_cases j <;> simp_all [Fin.prod_univ_three, Pi.single_apply] <;> ring
 
-private theorem cast_descFactorial_two (n : ℕ) : ((n.descFactorial 2 : ℕ) : ℝ) = n * ((n : ℝ) - 1) := by
+private theorem cast_descFactorial_two (n : ℕ) :
+    ((n.descFactorial 2 : ℕ) : ℝ) = n * ((n : ℝ) - 1) := by
   rcases n with _ | n
   · simp
   · simp [Nat.descFactorial_succ]
@@ -228,27 +229,27 @@ section Propensity
 variable (κ : Reaction → ℝ) (x : Fin 3 → ℕ) (i : Fin 3)
 
 theorem propensity_birth : propensity network κ (.birth i) x = κ (.birth i) * x i := by
-  show κ (.birth i) * ∏ s, ((x s).descFactorial ((Pi.single i 1 : Fin 3 → ℕ) s) : ℝ) = _
+  change κ (.birth i) * ∏ s, ((x s).descFactorial ((Pi.single i 1 : Fin 3 → ℕ) s) : ℝ) = _
   rw [prod_descFactorial_single, Nat.descFactorial_one]
 
 theorem propensity_death : propensity network κ (.death i) x = κ (.death i) * x i := by
-  show κ (.death i) * ∏ s, ((x s).descFactorial ((Pi.single i 1 : Fin 3 → ℕ) s) : ℝ) = _
+  change κ (.death i) * ∏ s, ((x s).descFactorial ((Pi.single i 1 : Fin 3 → ℕ) s) : ℝ) = _
   rw [prod_descFactorial_single, Nat.descFactorial_one]
 
 theorem propensity_homocidal :
     propensity network κ (.homocidal i) x = κ (.homocidal i) * (x i * ((x i : ℝ) - 1)) := by
-  show κ (.homocidal i) * ∏ s, ((x s).descFactorial ((Pi.single i 2 : Fin 3 → ℕ) s) : ℝ) = _
+  change κ (.homocidal i) * ∏ s, ((x s).descFactorial ((Pi.single i 2 : Fin 3 → ℕ) s) : ℝ) = _
   rw [prod_descFactorial_single, cast_descFactorial_two]
 
 theorem propensity_killedByNext :
     propensity network κ (.killedByNext i) x = κ (.killedByNext i) * (x i * x (i + 1)) := by
-  show κ (.killedByNext i) * ∏ s, ((x s).descFactorial
+  change κ (.killedByNext i) * ∏ s, ((x s).descFactorial
     ((Pi.single i 1 + Pi.single (i + 1) 1 : Fin 3 → ℕ) s) : ℝ) = _
   rw [prod_descFactorial_pair x i (i + 1) (add_one_ne i).symm]
 
 theorem propensity_killedBySecond :
     propensity network κ (.killedBySecond i) x = κ (.killedBySecond i) * (x i * x (i + 2)) := by
-  show κ (.killedBySecond i) * ∏ s, ((x s).descFactorial
+  change κ (.killedBySecond i) * ∏ s, ((x s).descFactorial
     ((Pi.single i 1 + Pi.single (i + 2) 1 : Fin 3 → ℕ) s) : ℝ) = _
   rw [prod_descFactorial_pair x i (i + 2) (add_two_ne i).symm]
 
@@ -516,7 +517,8 @@ theorem eq_zero_of_outflow_eq_zero {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 �
   exact ((add_eq_zero_iff_of_nonneg (mul_nonneg (hp0 _) (mul_nonneg hb (Nat.cast_nonneg _)))
     (mul_nonneg (hp0 _) (deathRate_nonneg hd hα hβ hΩ _ _))).1 hj).2
 
-private theorem outflow_zero (b d α β Ω : ℝ) : ∑ i, (b * (0 : Fin 3 → ℕ) i + deathRate d α β Ω 0 i) = 0 := by
+private theorem outflow_zero (b d α β Ω : ℝ) :
+    ∑ i, (b * (0 : Fin 3 → ℕ) i + deathRate d α β Ω 0 i) = 0 := by
   simp [deathRate]
 
 -- Proposition 1: for `b, α, β ≥ 0`, `d, Ω > 0`, a stationary law vanishes off `(0, 0, 0)`.
@@ -982,8 +984,10 @@ theorem eq_zero_of_isMixed {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ
         refine key z k (ih hzmix hzn) ?_
         rw [deathRate_add_single]
         have hz0 : z k = 0 := by simp [z, hk']
-        have hz1 : z (k + 1) = 1 := by simp only [z, sub_single_apply_of_ne (add_one_ne k)]; exact hk1'
-        have hz2 : z (k + 2) = 1 := by simp only [z, sub_single_apply_of_ne (add_two_ne k)]; exact hk2
+        have hz1 : z (k + 1) = 1 := by
+          simp only [z, sub_single_apply_of_ne (add_one_ne k)]; exact hk1'
+        have hz2 : z (k + 2) = 1 := by
+          simp only [z, sub_single_apply_of_ne (add_two_ne k)]; exact hk2
         rw [hz0, hz1, hz2]
         push_cast
         have : 0 < (α + β) / Ω := by positivity
@@ -1279,7 +1283,8 @@ private theorem total_fire {r : Reaction} {x : Fin 3 → ℕ} (h : network.src r
   push_cast [Nat.cast_sub (h _)]
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
 
-private theorem sum_single_cast (i : Fin 3) (k : ℕ) : ∑ s, ((Pi.single i k : Fin 3 → ℕ) s : ℝ) = k := by
+private theorem sum_single_cast (i : Fin 3) (k : ℕ) :
+    ∑ s, ((Pi.single i k : Fin 3 → ℕ) s : ℝ) = k := by
   rw [← Nat.cast_sum, Finset.sum_pi_single']
   simp
 
@@ -1294,7 +1299,7 @@ theorem generator_total (b d α β Ω : ℝ) (hκ : ∀ r, 0 ≤ rateConstants b
       (((∑ s, fire network r x s : ℕ) : ℝ) - ((∑ s, x s : ℕ) : ℝ)) =
       propensity network (rateConstants b d α β Ω) r x *
         (∑ s, (network.prod r s : ℝ) - ∑ s, (network.src r s : ℝ)) := fun r => by
-    show propensity network (rateConstants b d α β Ω) r x * _ = _
+    change propensity network (rateConstants b d α β Ω) r x * _ = _
     by_cases hle : network.src r ≤ x
     · rw [total_fire hle]; push_cast; ring
     · rw [propensity_eq_zero_of_not_le network hle, zero_mul, zero_mul]
@@ -1318,7 +1323,8 @@ private theorem finite_total_le (n : ℕ) : {x : Fin 3 → ℕ | ∑ s, x s ≤ 
   omega
 
 -- Proposition 1 (`b, α, β ≥ 0`, `d, Ω > 0`): the jump chain reaches `(0, 0, 0)` almost surely.
-theorem hitProb_gv_eq_one {b d α β Ω : ℝ} (hd : 0 < d) (hα : 0 ≤ α) (hβ : 0 ≤ β) (hΩ : 0 < Ω) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
+theorem hitProb_gv_eq_one {b d α β Ω : ℝ} (hd : 0 < d) (hα : 0 ≤ α) (hβ : 0 ≤ β) (hΩ : 0 < Ω)
+    (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
     hitProb (massAction network (rateConstants b d α β Ω) hκ).jumpPMF 0 x₀ = 1 := by
   set M := massAction network (rateConstants b d α β Ω) hκ
   obtain ⟨m, hm⟩ : ∃ m : ℕ, 3 * (b * Ω + 1) ≤ m := ⟨⌈3 * (b * Ω + 1)⌉₊, Nat.le_ceil _⟩
@@ -1326,7 +1332,7 @@ theorem hitProb_gv_eq_one {b d α β Ω : ℝ} (hd : 0 < d) (hα : 0 ≤ α) (h�
     (m := m) (fun x hmx => ?_) x₀
   · obtain ⟨j, hj⟩ := exists_pos_of_ne_zero hx
     refine ⟨.death j, ?_, ?_⟩
-    · show 0 < propensity network (rateConstants b d α β Ω) (.death j) x
+    · change 0 < propensity network (rateConstants b d α β Ω) (.death j) x
       rw [propensity_death]
       have : (1 : ℝ) ≤ x j := by exact_mod_cast hj
       simp only [rateConstants]
@@ -1380,7 +1386,7 @@ theorem ae_path_gv_eq_zero {b d α β Ω : ℝ} (hd : 0 < d) (hα : 0 ≤ α) (h
     ∀ᵐ ω ∂(massAction network (rateConstants b d α β Ω) hκ).inputMeasure,
       ∃ t₀, ∀ t, t₀ ≤ t → (massAction network (rateConstants b d α β Ω) hκ).path x₀ ω t = 0 := by
   refine ae_exists_forall_path_eq _ ?_ (hitProb_gv_eq_one hd hα hβ hΩ hκ x₀)
-  show ∑ r, propensity network (rateConstants b d α β Ω) r 0 = 0
+  change ∑ r, propensity network (rateConstants b d α β Ω) r 0 = 0
   rw [sum_propensity]
   simp [deathRate]
 

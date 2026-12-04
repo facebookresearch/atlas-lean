@@ -183,9 +183,9 @@ private theorem eq_zero_of_harmonic (hw0 : ∀ x i, 0 ≤ w x i)
 
 end MaximumPrinciple
 
-variable {S ρ : Type*} [Fintype S] [Fintype ρ]
+variable {S ρ : Type*} [Finite S] [Fintype ρ]
 
-omit [Fintype S] in
+omit [Finite S] in
 open scoped Classical in
 -- The `M.jumpPMF x`-average of `h` at a state with positive total propensity, as a finite sum
 -- over the reactions.
@@ -313,7 +313,7 @@ theorem ae_exists_forall_path_eq (M : StochasticCRN S ρ) {o x₀ : S → ℕ}
       rcases Nat.lt_or_ge k n with hkn | hkn
       · obtain rfl : n = k + 1 := by omega
         exact hn
-      · show (ω k).1 (ctmcJumpChain x₀ ω k) = o
+      · change (ω k).1 (ctmcJumpChain x₀ ω k) = o
         rw [ih hkn, hω k]
   have hq : ∀ y, 0 < M.holdRate y := M.holdRate_pos
   have hqo : M.holdRate o = 1 := by simp [StochasticCRN.holdRate, ho]
