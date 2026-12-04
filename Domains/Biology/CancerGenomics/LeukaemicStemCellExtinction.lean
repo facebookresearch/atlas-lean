@@ -594,7 +594,7 @@ theorem IsEigenSolution.eq_eigenvector (hρ : 0 < ρd) (hαc : ContinuousOn α (
   rw [eq_mul_exp_of_hasDerivAt hρ.ne' (continuousOn_rate (b := b) hαc lam)
     h.continuousOn h.hasDerivAt x hx, h.boundary]
 
-/-- **Real eigenvalues.** For `ρd > 0`, `ω > 0` and `α` continuous and positive on `[0, 1]`, a real
+/-- **Real eigenvalues.** For `ρd > 0`, `ω > 0` and `α` continuous on `[0, 1]`, a real
 `λ` has a nontrivial solution `(Ω, A)` of the eigenvalue problem exactly when it is a root of the
 characteristic function, that is, when `ρd (λ / ω + 1) = ∫₀¹ α(x) exp ((1/ρd) ∫₀ˣ (b - α - λ))`. -/
 theorem exists_eigenSolution_iff (hρ : 0 < ρd) (hω : 0 < ω) (hαc : ContinuousOn α (Icc 0 1))
