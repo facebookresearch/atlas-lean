@@ -42,6 +42,12 @@ theorem ex6_1_scan :
       optWelfare req bid (List.finRange 3) = 5 := by
   decide +kernel
 
+/-- The generic packing implementation chooses the same winner set on this nonnegative market. -/
+example : Cslib.Algorithms.Lean.Approximation.GreedySetPacking.greedyPacking req bid = {1, 2} := by
+  rw [← winners_finRange_toFinset_eq_greedyPacking req (show ∀ i, 0 ≤ bid i by decide +kernel),
+    ex6_1_scan.2.1]
+  decide
+
 /-- Ranking by `b / √|S|` is not ranking by density `b / |S|`: `4` on `{a}` (key `16`, density
 `4`) loses to `7` on `{a, b, c}` (key `49/3`, density `7/3`). -/
 theorem ex6_1_sqrt_not_density :

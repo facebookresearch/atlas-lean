@@ -10,12 +10,15 @@
 
 ## Lesson
 
-Bidders are the entries of a list `order`; position is the tie priority. For nonempty requests the key `b·|b|/|S|` orders bidders exactly as `b/√|S|`, and comparing two keys is the integer comparison `bᵢ|bᵢ|·|Sⱼ| ≤ bⱼ|bⱼ|·|Sᵢ|` for encoded rational bids. The scan order is a stable insertion sort. The auction starts with no goods allocated: a bidder wins if its request avoids the goods taken by earlier winners. The more general `scanFrom req used` also excludes goods in its initial set `used`, so even its first bidder can be rejected. In the auction, a rejected bidder is blocked by an earlier winner that shares a good and ranks at least as high; that winner need not be the highest-scoring one. An empty request makes the score undefined, and Lean's `x/0 = 0` does not repair the model, so the theorems assume nonempty requests.
+Bidders are the entries of a list `order`; position is the tie priority. For nonempty requests the key `b·|b|/|S|` orders bidders exactly as `b/√|S|`, and comparing two keys is the integer comparison `bᵢ|bᵢ|·|Sⱼ| ≤ bⱼ|bⱼ|·|Sᵢ|` for encoded rational bids. The scan order is a stable insertion sort. The auction starts with no goods allocated: a bidder wins if its request avoids the goods taken by earlier winners. The more general `scanFrom req used` also excludes goods in its initial set `used`, so even its first bidder can be rejected. In the auction, a rejected bidder is blocked by an earlier winner that shares a good and ranks at least as high; that winner need not be the highest-scoring one. An empty request makes the economic score undefined. Lean's division by zero gives it key `0`, and the scan can accept it; the comparison by cross-multiplication and the economic welfare guarantee require nonempty requests.
+
+The ordered winners are also the result of the library's generic greedy set-packing scan with the signed `rankKey`. For bidders in index order and nonnegative bids, their *set* is exactly `greedyPacking`. With bids `−3` and `1` on the same good, squaring the bids would instead select the negative bidder. For an arbitrary priority list the ordered equivalence uses positions in that list, so even repeated bidder identifiers keep their original tie priority.
 
 **Library results** (namespace `Cslib.GameTheory.SingleMinded`).
 
 - `Cslib.GameTheory.SingleMinded.rankKey`, `Cslib.GameTheory.SingleMinded.rankKey_le_rankKey_iff_mul`, `Cslib.GameTheory.SingleMinded.rankKey_le_rankKey_iff_score`.
 - `Cslib.GameTheory.SingleMinded.scanOrder`, `Cslib.GameTheory.SingleMinded.scanOrder_stable`, `Cslib.GameTheory.SingleMinded.scanFrom`, `Cslib.GameTheory.SingleMinded.winners`.
+- `Cslib.GameTheory.SingleMinded.winners_eq_map_greedyByList`, `Cslib.GameTheory.SingleMinded.winners_finRange_toFinset_eq_greedyPacking`: the ordered generic scan, and the nonnegative-bid specialization for bidders in index order.
 - `Cslib.GameTheory.SingleMinded.winners_pairwise_disjoint`, `Cslib.GameTheory.SingleMinded.isFeasible_winners`: feasibility.
 - `Cslib.GameTheory.SingleMinded.mem_scanFrom_append_cons_iff`: prefix decisions.
 - `Cslib.GameTheory.SingleMinded.exists_blocker`, `Cslib.GameTheory.SingleMinded.firstBlocker_spec`, `Cslib.GameTheory.SingleMinded.blocker_outranks`.
