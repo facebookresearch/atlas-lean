@@ -33,7 +33,7 @@ natural weights and values, and a capacity `W`, a *fractional selection* is a ve
 
 The greedy algorithm (`fracGreedy`) discards the items heavier than `W` (`fittingPositions`),
 sorts the remaining positions by decreasing density `vᵢ / wᵢ` (`densityOrder`; densities are
-compared by cross-multiplication, `DensityGE`, and the insertion sort `densitySort` keeps equal
+compared by cross-multiplication, `DensityGE`; for positive weights `List.insertionSort` keeps equal
 densities in index order), and fills the knapsack along that order (`fracFill`): each item that
 still fits is taken whole, the first item that does not fit is taken with the fraction of the
 remaining capacity that it can use, and nothing after it is taken.
@@ -44,10 +44,11 @@ Main results:
   the fill is optimal among the fractional selections supported on that order. The proof is a
   density-threshold (dual) certificate `λ ≥ 0`: every term `(vⱼ - λ wⱼ) (yⱼ - xⱼ)` is
   nonpositive, and `λ = 0` or the fill uses the whole capacity. It holds for arbitrary weights.
-* `fracGreedy_feasible` and `fracGreedy_optimal`: with positive weights, the greedy vector is a
-  fractional selection, and no fractional selection that is zero on the discarded items has a
-  larger value. `fracGreedy_optimal_of_forall_le` drops that support condition when no item is
-  heavier than `W`.
+* `fracGreedy_feasible`: the greedy vector is a fractional selection, for arbitrary weights.
+* `fracGreedy_optimal`: with positive weights, no fractional selection that is zero on the
+  discarded items has a larger value than the greedy vector.
+  `fracGreedy_optimal_of_forall_le` drops that support condition, still with positive weights,
+  when no item is heavier than `W`.
 * `fracFeasible_selectionVector`, `fracValue_selectionVector` and
   `totalValue_le_fracValue_fracGreedy`: the zero-one selection vector of a `Feasible` set is a
   fractional selection that is zero on the discarded items, so the greedy fractional value bounds
@@ -55,17 +56,19 @@ Main results:
 * `ratCast_fracFill` and `fracValue_fracGreedy_ratCast`: the fill commutes with the cast from `ℚ`,
   so a value computed exactly over `ℚ` is also the value over `ℝ`.
 
-Positive weights make `DensityGE` transitive, which the sort needs. The support condition cannot
+Positive weights make `DensityGE` transitive, which the sortedness of the density order needs;
+they are used only for optimality. The support condition cannot
 be dropped (an overweight item can carry fractional value), and neither can positivity (a
 zero-weight, zero-value item compares as equal to every item and breaks the order); both
 counterexamples are in the test module.
 
 ## References
 
+* G. B. Dantzig, *Discrete-Variable Extremum Problems*, Operations Research 5(2) (1957),
+  266–288, doi:10.1287/opre.5.2.266 (the greedy solution of the continuous knapsack problem by
+  decreasing value per unit weight).
 * T. Roughgarden, *CS364A: Algorithmic Game Theory*, Lecture 4, Stanford University, Fall 2013,
-  Section 2, proof of Theorem 2.1 (the greedy fractional solution and its optimality).
-* D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*, Cambridge
-  University Press, 2011, Exercise 3.1.
+  Section 2.2, proof of Theorem 2.1 (the greedy fractional solution and its optimality).
 -/
 
 @[expose] public section
@@ -90,39 +93,10 @@ $W$ are discarded. -/
 def fittingPositions (capacity : Nat) : List (Fin items.length) :=
   (List.finRange items.length).filter fun i => (items.get i).weight ≤ capacity
 
-/-- **Density insertion.** Insert position $i$ before the first position of a list whose density
-is at most that of $i$. -/
-def densityInsert (i : Fin items.length) : List (Fin items.length) → List (Fin items.length)
-  | [] => [i]
-  | j :: l => if DensityGE items i j then i :: j :: l else j :: densityInsert i l
-
-/-- **Density insertion sort.** Insertion sort by decreasing density; it agrees with
-`List.insertionSort (DensityGE items)` (`densitySort_eq_insertionSort`), so positions of equal
-density keep their order in the input list. -/
-def densitySort : List (Fin items.length) → List (Fin items.length)
-  | [] => []
-  | i :: l => densityInsert items i (densitySort l)
-
-/-- **Density order.** The retained positions sorted by decreasing density; positions of equal
-density keep their index order. -/
+/-- **Density order.** The retained positions sorted by decreasing density with
+`List.insertionSort`. For positive weights, equal densities keep their index order. -/
 def densityOrder (capacity : Nat) : List (Fin items.length) :=
-  densitySort items (fittingPositions items capacity)
-
-/-- **Density insertion is ordered insertion.** -/
-theorem densityInsert_eq_orderedInsert (i : Fin items.length) (l : List (Fin items.length)) :
-    densityInsert items i l = l.orderedInsert (DensityGE items) i := by
-  induction l with
-  | nil => simp [densityInsert]
-  | cons j l ih =>
-      simp only [densityInsert, List.orderedInsert_cons, ih]
-
-/-- **Density sort is insertion sort.** -/
-theorem densitySort_eq_insertionSort (l : List (Fin items.length)) :
-    densitySort items l = l.insertionSort (DensityGE items) := by
-  induction l with
-  | nil => simp [densitySort]
-  | cons i l ih =>
-      simp only [densitySort, List.insertionSort_cons, ih, densityInsert_eq_orderedInsert]
+  (fittingPositions items capacity).insertionSort (DensityGE items)
 
 /-- **Fractional fill along an order.** For an order $o$ of positions and a remaining capacity
 $c$, the fill takes the head $i$ of $o$ whole and continues with capacity $c - w_i$ if
@@ -252,8 +226,8 @@ theorem fracWeight_selectionVector (chosen : Finset (Fin items.length)) :
 
 variable [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- **Fill fractions lie in the unit interval.** -/
-theorem fracFill_mem_unit (ord : List (Fin items.length)) (c : Nat) (j : Fin items.length) :
+private theorem fracFill_nonneg_and_le_one (ord : List (Fin items.length)) (c : Nat)
+    (j : Fin items.length) :
     0 ≤ fracFill items K ord c j ∧ fracFill items K ord c j ≤ 1 := by
   induction ord generalizing c with
   | nil => simp [fracFill]
@@ -266,6 +240,16 @@ theorem fracFill_mem_unit (ord : List (Fin items.length)) (c : Nat) (j : Fin ite
         have hpos : (0 : K) < (items.get i).weight := lt_of_le_of_lt (Nat.cast_nonneg c) hc
         exact ⟨div_nonneg (Nat.cast_nonneg c) hpos.le, (div_le_one hpos).mpr hc.le⟩
       · simp
+
+/-- **Fill fractions are nonnegative.** -/
+theorem fracFill_nonneg (ord : List (Fin items.length)) (c : Nat) (j : Fin items.length) :
+    0 ≤ fracFill items K ord c j :=
+  (fracFill_nonneg_and_le_one items ord c j).1
+
+/-- **Fill fractions are at most one.** -/
+theorem fracFill_le_one (ord : List (Fin items.length)) (c : Nat) (j : Fin items.length) :
+    fracFill items K ord c j ≤ 1 :=
+  (fracFill_nonneg_and_le_one items ord c j).2
 
 /-- **The fill respects the capacity.** -/
 theorem fracWeight_fracFill_le (ord : List (Fin items.length)) (hnd : ord.Nodup) (c : Nat) :
@@ -287,7 +271,8 @@ theorem fracWeight_fracFill_le (ord : List (Fin items.length)) (hnd : ord.Nodup)
 /-- **The fill is a fractional selection.** -/
 theorem fracFill_feasible (ord : List (Fin items.length)) (hnd : ord.Nodup) (c : Nat) :
     FracFeasible items c (fracFill items K ord c) :=
-  ⟨fun j => fracFill_mem_unit items ord c j, fracWeight_fracFill_le items ord hnd c⟩
+  ⟨fun j => ⟨fracFill_nonneg items ord c j, fracFill_le_one items ord c j⟩,
+    fracWeight_fracFill_le items ord hnd c⟩
 
 /-- The density-threshold certificate of a sorted fill. -/
 private theorem fracFill_certificate (ord : List (Fin items.length)) (hnd : ord.Nodup)
@@ -403,14 +388,12 @@ theorem densityGE_trans (hpos : ∀ x ∈ items, 0 < x.weight) {a b c : Fin item
 when its item weighs at most $W$. -/
 theorem mem_densityOrder (capacity : Nat) (j : Fin items.length) :
     j ∈ densityOrder items capacity ↔ (items.get j).weight ≤ capacity := by
-  rw [densityOrder, densitySort_eq_insertionSort, (List.perm_insertionSort _ _).mem_iff,
-    fittingPositions,     List.mem_filter]
+  rw [densityOrder, (List.perm_insertionSort _ _).mem_iff, fittingPositions, List.mem_filter]
   simp
 
 /-- **The density order has no duplicates.** -/
-theorem nodup_densityOrder (capacity : Nat) : (densityOrder items capacity).Nodup := by
-  rw [densityOrder, densitySort_eq_insertionSort]
-  exact (List.perm_insertionSort _ _).nodup_iff.mpr ((List.nodup_finRange _).filter _)
+theorem nodup_densityOrder (capacity : Nat) : (densityOrder items capacity).Nodup :=
+  (List.perm_insertionSort _ _).nodup_iff.mpr ((List.nodup_finRange _).filter _)
 
 /-- **The density order is sorted.** With positive weights, every position of the density order
 has density at least that of every later position. -/
@@ -419,10 +402,10 @@ theorem pairwise_densityOrder (hpos : ∀ x ∈ items, 0 < x.weight) (capacity :
   have : Std.Total (DensityGE items) := ⟨fun _ _ => Nat.le_total _ _⟩
   have : IsTrans (Fin items.length) (DensityGE items) :=
     ⟨fun _ _ _ hab hbc => densityGE_trans items hpos hab hbc⟩
-  rw [densityOrder, densitySort_eq_insertionSort]
   exact List.pairwise_insertionSort _ _
 
-/-- **The greedy vector is a fractional selection.** -/
+/-- **The greedy vector is a fractional selection.** This holds for arbitrary weights, zero
+weights included; positive weights are needed only for optimality. -/
 theorem fracGreedy_feasible (capacity : Nat) :
     FracFeasible items capacity (fracGreedy items K capacity) :=
   fracFill_feasible items _ (nodup_densityOrder items capacity) capacity
@@ -445,8 +428,8 @@ theorem fracGreedy_optimal (hpos : ∀ x ∈ items, 0 < x.weight) (capacity : Na
     (pairwise_densityOrder items hpos capacity) capacity y hy fun j hj =>
       hover j (Nat.lt_of_not_le fun h => hj ((mem_densityOrder items capacity j).mpr h))
 
-/-- **Optimality without discarded items.** If no item weighs more than $W$, the greedy vector is
-optimal among all fractional selections for $W$. -/
+/-- **Optimality without discarded items.** For knapsack items with positive weights, if no item
+weighs more than $W$, the greedy vector is optimal among all fractional selections for $W$. -/
 theorem fracGreedy_optimal_of_forall_le (hpos : ∀ x ∈ items, 0 < x.weight) (capacity : Nat)
     (hle : ∀ x ∈ items, x.weight ≤ capacity) (y : Fin items.length → K)
     (hy : FracFeasible items capacity y) :
