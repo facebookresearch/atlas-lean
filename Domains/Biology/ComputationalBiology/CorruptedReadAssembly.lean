@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.Words.EditDistance
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
 public import CSLibExt.Bioinformatics.Assembly.LanderWaterman
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
@@ -26,8 +26,10 @@ outputs, from the multiset of corrupted reads, a word `X̂` with `ed(X, X̂) ≤
 probability at least `1 - δ` for all large `n`. This file defines that model.
 
 Positions are `0`-based: a start `t : Fin (n - L + 1)` is the source's start `t + 1`, and the
-read starting there is `window X t L`, with `window` and the edit distance `editDist` from
-`MathlibExt.Combinatorics.Words.EditDistance`. A pair of a sequence and the read starts is an
+read starting there is the window `X.extract t (t + L)`. The edit distance `ed(x, y)` is
+`(editDistance x y).ret.distance`, the unit-cost Levenshtein distance computed by
+`Cslib.Algorithms.Lean.editDistance` (`CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance`),
+over an alphabet with decidable equality. A pair of a sequence and the read starts is an
 `Outcome`, and `prob` is the uniform probability on outcomes. Coverage uses the start tuples and
 the normalized count of `CSLibExt.Bioinformatics.Assembly.LanderWaterman`.
 
@@ -59,7 +61,7 @@ Section 3 (the read length `L = L̄ ln (n)` and the coverage number `N_cov`).
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
-open MetaMathlibExt.EditDistance Filter
+open Cslib.Algorithms.Lean Filter
 
 variable {α : Type*}
 
@@ -81,14 +83,14 @@ arXiv:1601.07086 (2016), Section 2 (the sequence of interest `X ∈ Σⁿ`). -/
 def sequenceOf {n L N : ℕ} (ω : Outcome α n L N) : List α :=
   List.ofFn ω.1
 
-/-- **Uncorrupted reads.** `read ω i = window (sequenceOf ω) (ω.2 i) L`: the letters of `X` at the
-`0`-based positions `T i, …, T i + L - 1`, the read `R_i = X[T_i, T_i + L - 1]` of the source
-with `1`-based start `T_i = T i + 1` (all of `X` when `L > n`).
+/-- **Uncorrupted reads.** `read ω i = (sequenceOf ω).extract (ω.2 i) (ω.2 i + L)`: the letters
+of `X` at the `0`-based positions `T i, …, T i + L - 1`, the read `R_i = X[T_i, T_i + L - 1]` of
+the source with `1`-based start `T_i = T i + 1` (all of `X` when `L > n`).
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 2, the uncorrupted reads `R_i = X [T_i, T_i + L - 1]`. -/
 def read {n L N : ℕ} (ω : Outcome α n L N) (i : Fin N) : List α :=
-  window (sequenceOf ω) (ω.2 i) L
+  (sequenceOf ω).extract (ω.2 i) (ω.2 i + L)
 
 /-- **Uniform probability of a set of outcomes.** For a set `S` of outcomes,
 `prob S = Nat.card S / Fintype.card (Outcome α n L N)`, the fraction of the pairs `(X, T)` of a
@@ -132,13 +134,14 @@ noncomputable def coverageNumber (n L : ℕ) (δ : ℝ) : ℕ :=
   sInf {N | 1 - δ ≤ coverProb n L N}
 
 /-- **Admissible corruptions of the reads.** `IsCorruption ε ω R` holds when every received
-word is within edit distance `ε L` of the true read: `editDist (read ω i) (R i) ≤ ε L` for
-every `i : Fin N`.
+word is within edit distance `ε L` of the true read:
+`(editDistance (read ω i) (R i)).ret.distance ≤ ε L` for every `i : Fin N`.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 2, condition (1). -/
-def IsCorruption {n L N : ℕ} (ε : ℝ) (ω : Outcome α n L N) (R : Fin N → List α) : Prop :=
-  ∀ i, (editDist (read ω i) (R i) : ℝ) ≤ ε * L
+def IsCorruption [DecidableEq α] {n L N : ℕ} (ε : ℝ) (ω : Outcome α n L N)
+    (R : Fin N → List α) : Prop :=
+  ∀ i, ((editDistance (read ω i) (R i)).ret.distance : ℝ) ≤ ε * L
 
 /-- **The received multiset of reads.** `received R = Finset.univ.val.map R`, the multiset of
 the words `R i` for `i : Fin N`.
@@ -150,14 +153,14 @@ def received {N : ℕ} (R : Fin N → List α) : Multiset (List α) :=
 
 /-- **Reconstruction succeeds on an outcome.** `Succeeds ε C A ω` holds when, for every
 admissible corruption `R` of the reads of `ω` (`IsCorruption ε ω R`), the output of `A` on the
-received multiset satisfies `editDist (sequenceOf ω) (A (received R)) ≤ C ε n`.
+received multiset satisfies `(editDistance (sequenceOf ω) (A (received R))).ret.distance ≤ C ε n`.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 2, conditions (1) and (2). -/
-def Succeeds {n L N : ℕ} (ε C : ℝ) (A : Multiset (List α) → List α) (ω : Outcome α n L N) :
-    Prop :=
+def Succeeds [DecidableEq α] {n L N : ℕ} (ε C : ℝ) (A : Multiset (List α) → List α)
+    (ω : Outcome α n L N) : Prop :=
   ∀ R : Fin N → List α, IsCorruption ε ω R →
-    (editDist (sequenceOf ω) (A (received R)) : ℝ) ≤ C * ε * n
+    ((editDistance (sequenceOf ω) (A (received R))).ret.distance : ℝ) ≤ C * ε * n
 
 /-- **Approximate reconstruction algorithms.** For read lengths `L n`, numbers of reads `N n`,
 an error rate `ε`, an approximation factor `C` and a failure probability `δ`, a family `A n` of
@@ -167,7 +170,7 @@ large `n`, `1 - δ ≤ prob {ω | Succeeds ε C (A n) ω}` on `Outcome α n (L n
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 2, the goal (2) and the definition of an approximate
 reconstruction algorithm for error rate `ε` with approximation factor `C`. -/
-def IsApproxReconstruction (α : Type*) [Fintype α] (L N : ℕ → ℕ) (ε C δ : ℝ)
+def IsApproxReconstruction (α : Type*) [Fintype α] [DecidableEq α] (L N : ℕ → ℕ) (ε C δ : ℝ)
     (A : ℕ → Multiset (List α) → List α) : Prop :=
   ∀ᶠ n in atTop, 1 - δ ≤ prob {ω : Outcome α n (L n) (N n) | Succeeds ε C (A n) ω}
 
@@ -181,22 +184,24 @@ are meant to be integers. -/
 noncomputable def readLength (Lbar : ℝ) (n : ℕ) : ℕ :=
   ⌊Lbar * Real.log n⌋₊
 
-/-- **The empty output when `1 ≤ C ε`.** Let `α` be a finite nonempty alphabet, `L` and `N`
-read lengths and numbers of reads, and `ε`, `C`, `δ` real numbers with `1 ≤ C ε` and `0 ≤ δ`.
-Then the algorithm that always outputs the empty word is an approximate reconstruction
-algorithm for error rate `ε` with approximation factor `C` and failure probability `δ`: its
-output is at edit distance `n ≤ C ε n` from every sequence of length `n`.
+/-- **The empty output when `1 ≤ C ε`.** Let `α` be a finite nonempty alphabet with decidable
+equality, `L` and `N` read lengths and numbers of reads, and `ε`, `C`, `δ` real numbers with
+`1 ≤ C ε` and `0 ≤ δ`. Then the algorithm that always outputs the empty word is an
+approximate reconstruction algorithm for error rate `ε` with approximation factor `C` and
+failure probability `δ`: its output is at edit distance `n ≤ C ε n` from every sequence of
+length `n`.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 2, the remark after (2) that `ed (X, ∅) = n`, so that for a
 given approximation factor `C` the problem is interesting only for `ε < 1 / C`. -/
-theorem isApproxReconstruction_nil [Fintype α] [Nonempty α] (L N : ℕ → ℕ) {ε C δ : ℝ}
+theorem isApproxReconstruction_nil [Fintype α] [DecidableEq α] [Nonempty α] (L N : ℕ → ℕ)
+    {ε C δ : ℝ}
     (h : 1 ≤ C * ε) (hδ : 0 ≤ δ) :
     IsApproxReconstruction α L N ε C δ fun _ _ => [] := by
   refine Eventually.of_forall fun n => ?_
   have hS : {ω : Outcome α n (L n) (N n) | Succeeds ε C (fun _ => []) ω} = Set.univ := by
     refine Set.eq_univ_of_forall fun ω R _ => ?_
-    rw [editDist_nil_right, sequenceOf, List.length_ofFn]
+    rw [editDistance_nil_right, sequenceOf, List.length_ofFn]
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     nlinarith
   rw [hS, prob, Nat.card_univ, Nat.card_eq_fintype_card,
