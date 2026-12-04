@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.Convex.KakutaniFixedPoint
-public import Mathlib.Analysis.Convex.Birkhoff
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Analysis.Convex.StdSimplex
+import MathlibExt.Analysis.Convex.KakutaniFixedPoint
+import Mathlib.Analysis.Convex.Birkhoff
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Rental harmony
@@ -22,11 +22,11 @@ as many rooms as housemates, and the total rent is normalized to `1`, so a price
 point `p` of the standard price simplex `priceSimplex ι`. At every price vector each housemate `i`
 names a nonempty set `D i p` of rooms that are best for them (ties allowed). Assume
 
-* each set `{p ∈ Δ | j ∈ D i p}` is closed (closed best-room sets), and
+* for each tenant `i` and room `j`, the set `{p | p ∈ priceSimplex ι ∧ j ∈ D i p}` is closed, and
 * *miserly tenants*: when some room is free, every room a tenant finds best is free.
 
-Then there are prices `p ∈ Δ` and a permutation `σ` assigning to each housemate `i` a room `σ i`
-that is best for `i` at `p`, so no housemate envies another.
+Then there are prices `p ∈ priceSimplex ι` and a permutation `σ` such that room `σ i` is best
+for each housemate `i` at `p`. No housemate envies another.
 
 ## Proof
 
@@ -68,12 +68,12 @@ open Finset
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The price simplex: the range of the canonical weight map of Mathlib's standard simplex
-`Convexity.StdSimplex ℝ ι` into `ι → ℝ`, i.e. the price vectors with nonnegative entries summing
-to the total rent `1` (`mem_priceSimplex`). -/
+/-- The price simplex is the range of the weight map from `Convexity.StdSimplex ℝ ι` to `ι → ℝ`. -/
 abbrev priceSimplex (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
   Set.range (fun t : Convexity.StdSimplex ℝ ι => (t.weights : ι → ℝ))
 
+/-- A price vector belongs to `priceSimplex ι` exactly when every price is nonnegative and
+all prices sum to the total rent `1`. -/
 theorem mem_priceSimplex {p : ι → ℝ} :
     p ∈ priceSimplex ι ↔ (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1 := by
   rw [priceSimplex, Convexity.StdSimplex.range_toFun_comp_weights]
@@ -83,14 +83,14 @@ theorem single_mem_priceSimplex [DecidableEq ι] (j : ι) :
     (Pi.single j 1 : ι → ℝ) ∈ priceSimplex ι :=
   ⟨.single j, by simp [Finsupp.single_eq_pi_single]⟩
 
-/-- Convexity: the price simplex is the range of the weight map, an affine map of convex spaces. -/
+/-- The price simplex `priceSimplex ι` is convex. -/
 theorem convex_priceSimplex : Convex ℝ (priceSimplex ι) :=
   Convexity.ConvexSpace.AffineMap.convex_range
     ⟨fun t : Convexity.StdSimplex ℝ ι => (t.weights : ι → ℝ),
       (Convexity.IsAffineMap.linearMap (Finsupp.lcoeFun (R := ℝ))).comp
         (Convexity.StdSimplex.isAffineMap_weights ℝ ι)⟩
 
-/-- Compactness: the continuous image of the compact space `Convexity.StdSimplex ℝ ι`. -/
+/-- The price simplex `priceSimplex ι` is compact. -/
 theorem isCompact_priceSimplex : IsCompact (priceSimplex ι) :=
   isCompact_range (by fun_prop)
 
@@ -128,12 +128,12 @@ theorem exists_perm_pos_of_doublyStochastic (M : ι → ι → ℝ) (hnn : ∀ i
     simp [Equiv.toPEquiv_apply]
   linarith
 
-/-- **Rental harmony** (Su 1999, §§6–7). Rooms and housemates are indexed by the same nonempty
-finite type `ι`; prices range over the standard simplex (nonnegative, summing to the total rent
-`1`). `D i p` is the set of rooms housemate `i` finds best at prices `p`. If these sets are
-nonempty, each `{p ∈ Δ | j ∈ D i p}` is closed, and housemates are miserly (when some room is
-free, only free rooms are best), then at some prices there is a permutation `σ` giving every
-housemate `i` a best room `σ i`. -/
+/-- **Rental harmony** (Su 1999, §§6–7). Let the tenants and rooms be indexed by the same
+nonempty finite type `ι`. At each `p ∈ priceSimplex ι`, every tenant `i` has a nonempty set
+`D i p` of best rooms. Suppose that for every `i, j` the set
+`{p | p ∈ priceSimplex ι ∧ j ∈ D i p}` is closed, and that whenever a room is free at a price
+vector in this simplex, every tenant's best rooms are free. Then there are prices in the
+simplex and a permutation assigning each tenant a best room at those prices. -/
 theorem exists_prices_perm_mem_demand [Nonempty ι] (D : ι → (ι → ℝ) → Set ι)
     (hne : ∀ i, ∀ p ∈ priceSimplex ι, (D i p).Nonempty)
     (hclosed : ∀ i j, IsClosed {p | p ∈ priceSimplex ι ∧ j ∈ D i p})
