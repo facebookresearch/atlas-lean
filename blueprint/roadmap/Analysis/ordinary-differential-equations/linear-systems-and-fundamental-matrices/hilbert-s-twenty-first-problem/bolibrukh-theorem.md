@@ -30,4 +30,5 @@ This page is still to be broken down. A good expansion has definition pages for 
 
 - A. Beauville, *Monodromie des systèmes différentiels linéaires à pôles simples sur la sphère de Riemann [d'après A. Bolibruch]*, Séminaire Bourbaki 1992–1993, exposé 765, Astérisque 216 (1993), 103–119: the definitions are in Section 1, p. 103, the theorem and its proof in Section 4, pp. 112–113, and the example on pp. 113–114 (read in the journal's scan).
 - A. A. Bolibrukh, *The Riemann–Hilbert problem*, Russian Math. Surveys 45:2 (1990), 1–58.
+- A. A. Bolibruch, *Fuchsian systems with reducible monodromy and the Riemann–Hilbert problem*, in *Global Analysis - Studies and Applications V*, Lecture Notes in Mathematics 1520, Springer, 1992, pp. 139–155; Beauville's exposé presents the example of this paper.
 - D. V. Anosov and A. A. Bolibruch, *The Riemann–Hilbert Problem*, Aspects of Mathematics 22, Vieweg, 1994.

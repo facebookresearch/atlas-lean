@@ -28,7 +28,7 @@ where $v' = v + (\omega \cdot (v_1 - v))\,\omega$ and $v_1' = v_1 - (\omega \cdo
 
 $$\int_{\mathbb{R}^d} f_N^{(1)}(t, x, v)\, \varphi(v)\, dv \longrightarrow \int_{\mathbb{R}^d} f(t, x, v)\, \varphi(v)\, dv$$
 
-uniformly for $t \in [0, T]$ and locally uniformly in $x$.
+uniformly for $t \in [0, T]$ and locally uniformly in $x$. This is the convergence of Definition 6.2.1 of Gallagher, Saint-Raymond and Texier, in which their Theorem 8 is stated, for the first marginal; their Remark 3.1.1 describes the convergence of observables as uniform in $t$ and $x$.
 
 The time $T$ is a fraction of the average time before the first collision of a sphere. The Boltzmann equation is not reversible in time, while the motion of the spheres is; the theorem says that the motions that contradict the Boltzmann equation have a probability that tends to $0$.
 
@@ -38,5 +38,5 @@ This page is still to be broken down. A good expansion has definition pages for 
 
 ## Sources
 
-- I. Gallagher, L. Saint-Raymond and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-range Potentials*, Zurich Lectures in Advanced Mathematics, European Mathematical Society, 2013: Theorem 4 with Remark 3.1.1 for the statement, Theorem 8 for its exact form, with the time $T$ and the uniformity, equations (1.0.1), (1.0.2), (2.1.1) and (2.1.2) for the dynamics and the Boltzmann equation, Proposition 4.1.1 for the existence of the motion, and Section 6.1.2 for the initial density (numbering read in arXiv:1208.5753v2).
+- I. Gallagher, L. Saint-Raymond and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-range Potentials*, Zurich Lectures in Advanced Mathematics, European Mathematical Society, 2013: Theorem 4 with Remark 3.1.1 for the statement, Theorem 8 with Definition 6.2.1 for its exact form, with the time $T$ and the uniformity, equations (1.0.1), (1.0.2), (2.1.1) and (2.1.2) for the dynamics and the Boltzmann equation, Proposition 4.1.1 for the existence of the motion, and Section 6.1.2 for the initial density (numbering read in arXiv:1208.5753v2).
 - O. E. Lanford III, *Time evolution of large classical systems*, in *Dynamical Systems, Theory and Applications*, Lecture Notes in Physics 38, Springer, 1975, pp. 1–111.

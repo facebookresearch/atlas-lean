@@ -25,6 +25,9 @@ A minimizer satisfies the Euler–Lagrange equation $\sum F_{ij}(\nabla u)\, u_{
 ## Sources
 
 - D. Hilbert, *Mathematical problems* (Paris, 1900), translated by M. W. Newson, Bull. Amer. Math. Soc. 8 (1902), 437–479, Problem 19, pp. 468–470. <https://doi.org/10.1090/S0002-9904-1902-00923-3>
+- E. De Giorgi, *Sulla differenziabilità e l'analiticità delle estremali degli integrali multipli regolari*, Mem. Accad. Sci. Torino. Cl. Sci. Fis. Mat. Nat. (3) 3 (1957), 25–43.
+- J. Nash, *Continuity of solutions of parabolic and elliptic equations*, Amer. J. Math. 80 (1958), 931–954.
+- E. De Giorgi, *Un esempio di estremali discontinue per un problema variazionale di tipo ellittico*, Boll. Un. Mat. Ital. (4) 1 (1968), 135–137, and C. Mooney and O. Savin, *Some singular minimizers in low dimensions in the calculus of variations*, Arch. Ration. Mech. Anal. 221 (2016), 1–22, for systems: the first shows that the theorem of De Giorgi and Nash fails for them, and the introduction of the second gives the history of the singular minimizers (read in arXiv:1503.00671v1).
 - C. Mooney, *Hilbert's 19th problem revisited*, Boll. Unione Mat. Ital. 15 (2022), 483–501 (read in arXiv:2106.02507v2).
 - X. Fernández-Real and X. Ros-Oton, *Regularity Theory for Elliptic PDE*, Zurich Lectures in Advanced Mathematics 28, EMS Press, 2022, Chapter 3 (read in arXiv:2301.01564v1).
 - J. Serrin, *The solvability of boundary value problems (Hilbert's problem 19)*, pp. 507–524, and E. Bombieri, *Variational problems and elliptic equations (Hilbert's problem 20)*, pp. 525–535, in *Mathematical Developments Arising from Hilbert Problems*, Proc. Sympos. Pure Math. 28, Amer. Math. Soc., 1976; the volume's surveys of problems 19 and 20, with the titles and problem numbers as its record gives them.

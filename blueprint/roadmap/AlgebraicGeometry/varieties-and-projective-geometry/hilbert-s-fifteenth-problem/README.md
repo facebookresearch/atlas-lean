@@ -14,7 +14,7 @@ The modern answer makes the lines in $\mathbb{P}^3$, which are the $2$-dimension
 
 - [Basis theorem for Schubert classes](schubert-basis-theorem.md)
 - [Pieri's formula](pieri-formula.md): the rule for multiplying a Schubert class by a special one, which determines the ring
-- [Kleiman's transversality theorem](kleiman-transversality-theorem.md): general translates meet properly, and transversally in characteristic $0$, which justifies counting each solution once
+- [Kleiman's transversality theorem](kleiman-transversality-theorem.md): general translates meet properly, and transversally in characteristic $0$ when both subvarieties are smooth, which justifies counting each solution once
 
 ## In Mathlib
 

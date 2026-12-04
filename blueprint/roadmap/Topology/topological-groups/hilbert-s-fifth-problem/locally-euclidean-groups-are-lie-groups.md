@@ -19,4 +19,5 @@ This page is still to be broken down. A good expansion has definition pages for 
 
 - A. M. Gleason, *Groups without small subgroups*, Ann. of Math. 56 (1952), 193–212.
 - D. Montgomery and L. Zippin, *Small subgroups of finite-dimensional groups*, Ann. of Math. 56 (1952), 213–241.
+- H. Yamabe, *A generalization of a theorem of Gleason*, Ann. of Math. 58 (1953), 351–365, for locally compact groups with no small subgroups.
 - T. Tao, *Hilbert's Fifth Problem and Related Topics*, Graduate Studies in Mathematics 153, Amer. Math. Soc., 2014: Theorem 1.1.13 (the statement), Theorem 1.1.17 (Gleason–Yamabe), Corollary 1.5.8 (groups with no small subgroups) and Section 1.6 (the locally Euclidean case); numbering read in the author's draft of the book.

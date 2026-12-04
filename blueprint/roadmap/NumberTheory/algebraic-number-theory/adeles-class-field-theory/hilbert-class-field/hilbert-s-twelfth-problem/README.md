@@ -28,6 +28,7 @@ For other fields no such group is known in general. Class field theory, complete
 
 - D. Hilbert, *Mathematical problems* (Paris, 1900), translated by M. W. Newson, Bull. Amer. Math. Soc. 8 (1902), 437–479, Problem 12, pp. 458–461. <https://doi.org/10.1090/S0002-9904-1902-00923-3>
 - H. Weber, *Theorie der Abel'schen Zahlkörper*, Acta Math. 8 (1886), 193–263.
+- T. Takagi, *Über eine Theorie des relativ Abel'schen Zahlkörpers*, J. Coll. Sci. Imp. Univ. Tokyo 41 (1920), art. 9, 1–133; its last chapter applies the theory to the class fields of complex multiplication (contents read in its review in the Jahrbuch über die Fortschritte der Mathematik).
 - H. Hasse, *Neue Begründung der komplexen Multiplikation. Erster Teil: Einordnung in die allgemeine Klassenkörpertheorie*, J. Reine Angew. Math. 157 (1927), 115–140.
 - R. P. Langlands, *Some contemporary problems with origins in the Jugendtraum (Hilbert's problem 12)*, in *Mathematical Developments Arising from Hilbert Problems*, Proc. Sympos. Pure Math. 28, Amer. Math. Soc., 1976, pp. 401–418.
 - S. Dasgupta and M. Kakde, *Brumer–Stark units and explicit class field theory*, Duke Math. J. 173 (2024), 1477–1555.

@@ -21,5 +21,6 @@ This page is still to be broken down. A good expansion builds on the [Euler prod
 ## Sources
 
 - R. Taylor, *Galois representations*, Ann. Fac. Sci. Toulouse Math. (6) 13 (2004), 73–119: Section 5.3.2, p. 108, states the strong form of Artin's conjecture, with $\ell$-adic coefficients and a chosen isomorphism of $\overline{\mathbb{Q}}_\ell$ with $\mathbb{C}$, and records the theorem of Langlands and Tunnell (read in the journal's scan).
+- R. P. Langlands, *Base Change for $\mathrm{GL}(2)$*, Annals of Mathematics Studies 96, Princeton University Press, 1980, and J. Tunnell, *Artin's conjecture for representations of octahedral type*, Bull. Amer. Math. Soc. (N.S.) 5 (1981), 173–175, for representations of dimension $2$ with soluble image.
 - R. P. Langlands, *Problems in the theory of automorphic forms*, in *Lectures in Modern Analysis and Applications III*, Lecture Notes in Mathematics 170, Springer, 1970, pp. 18–61.
 - J. Tate, *Problem 9: The general reciprocity law*, in *Mathematical Developments Arising from Hilbert Problems*, Proc. Sympos. Pure Math. 28, Amer. Math. Soc., 1976, pp. 311–322.

@@ -16,5 +16,6 @@ This page is still to be broken down. A good expansion has definition pages for 
 
 - E. Artin, *Über die Zerlegung definiter Funktionen in Quadrate*, Abh. Math. Sem. Univ. Hamburg 5 (1927), 100–115.
 - O. Benoist, *On Hilbert's 17th problem in low degree*, Algebra Number Theory 11 (2017), 929–959: Section 0.1, where the theorem is stated for a real closed field $R$ (read in arXiv:1602.07330v2).
+- J. Bochnak, M. Coste and M.-F. Roy, *Real Algebraic Geometry*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 36, Springer, 1998, Chapter 1, *Ordered Fields, Real Closed Fields*, pp. 7–21, for the order of a real closed field. That its nonnegative elements are the squares is Mathlib's `IsRealClosed.nonneg_iff_isSquare`.
 - D. Hilbert, *Mathematical problems* (Paris, 1900), translated by M. W. Newson, Bull. Amer. Math. Soc. 8 (1902), 437–479, Problem 17, pp. 465–466. <https://doi.org/10.1090/S0002-9904-1902-00923-3>
 - A. Pfister, *Hilbert's seventeenth problem and related problems on definite forms*, in *Mathematical Developments Arising from Hilbert Problems*, Proc. Sympos. Pure Math. 28, Amer. Math. Soc., 1976, pp. 483–489.

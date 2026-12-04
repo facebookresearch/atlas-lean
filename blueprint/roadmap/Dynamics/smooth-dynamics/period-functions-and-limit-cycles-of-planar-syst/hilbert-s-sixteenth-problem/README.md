@@ -14,7 +14,8 @@ The second part is about the curves traced by the solutions of $x' = P(x, y)$, $
 
 - [Finiteness of limit cycles of polynomial vector fields](finiteness-of-limit-cycles.md)
 - [Limit cycle of a planar vector field](limit-cycle.md): the notion that the second part of the problem is about
-- [Hilbert numbers and the question of their finiteness](hilbert-numbers.md): the open question of a bound that depends only on the degree
+- [Hilbert numbers](hilbert-numbers.md): the supremum $H(n)$ of the number of limit cycles over the polynomial vector fields of degree at most $n$
+- [Finiteness of the Hilbert numbers](finiteness-of-the-hilbert-numbers.md): the open question of a bound that depends only on the degree
 
 ## In Mathlib
 
@@ -26,8 +27,10 @@ The second part is about the curves traced by the solutions of $x' = P(x, y)$, $
 
 - D. Hilbert, *Mathematical problems* (Paris, 1900), translated by M. W. Newson, Bull. Amer. Math. Soc. 8 (1902), 437–479, Problem 16, pp. 464–465. <https://doi.org/10.1090/S0002-9904-1902-00923-3>
 - Yu. Ilyashenko, *Centennial history of Hilbert's 16th problem*, Bull. Amer. Math. Soc. 39 (2002), 301–354.
+- Yu. S. Il'yashenko, *Finiteness Theorems for Limit Cycles*, Translations of Mathematical Monographs 94, Amer. Math. Soc., 1991, and J. Écalle, *Introduction aux fonctions analysables et preuve constructive de la conjecture de Dulac*, Actualités Mathématiques, Hermann, Paris, 1992, for the finiteness of the limit cycles of one vector field.
 - J.-C. Yoccoz, *Non-accumulation de cycles limites*, Séminaire Bourbaki 1987–1988, exposé 690, Astérisque 161–162 (1988), 87–103.
 - S. Smale, *Mathematical problems for the next century*, Math. Intelligencer 20 (1998), no. 2, 7–15, Problem 13.
+- D. A. Gudkov, *The topology of real projective algebraic varieties*, Russian Math. Surveys 29:4 (1974), 1–79, for the curves of degree $6$.
 - G. Wilson, *Hilbert's sixteenth problem*, Topology 17 (1978), 53–73.
 - O. Viro, *From the sixteenth Hilbert problem to tropical geometry*, Jpn. J. Math. 3 (2008), 185–214.
 - A. Degtyarev and V. Kharlamov, *Topological properties of real algebraic varieties: du côté de chez Rokhlin*, Russian Math. Surveys 55 (2000), 735–814 (read in arXiv:math/0004134v1).

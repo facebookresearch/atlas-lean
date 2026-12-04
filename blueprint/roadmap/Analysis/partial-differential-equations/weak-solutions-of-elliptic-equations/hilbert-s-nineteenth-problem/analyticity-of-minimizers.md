@@ -29,5 +29,6 @@ This page is still to be broken down. A good expansion has a definition page for
 - D. Hilbert, *Mathematical problems* (Paris, 1900), translated by M. W. Newson, Bull. Amer. Math. Soc. 8 (1902), 437–479, Problem 19, pp. 468–470. <https://doi.org/10.1090/S0002-9904-1902-00923-3>
 - C. Mooney, *Hilbert's 19th problem revisited*, Boll. Unione Mat. Ital. 15 (2022), 483–501: Section 2, with Remarks 2.1 and 2.2 and Exercises 1 and 3 of Section 2.1, for the statement, the equivalence, the outline of the proof, the history and the role of analyticity (read in arXiv:2106.02507v2).
 - S. Bernstein, *Sur la nature analytique des solutions des équations aux dérivées partielles du second ordre*, Math. Ann. 59 (1904), 20–76.
+- C. B. Morrey, *On the solutions of quasi-linear elliptic partial differential equations*, Trans. Amer. Math. Soc. 43 (1938), 126–166, for $n = 2$.
 - E. De Giorgi, *Sulla differenziabilità e l'analiticità delle estremali degli integrali multipli regolari*, Mem. Accad. Sci. Torino. Cl. Sci. Fis. Mat. Nat. (3) 3 (1957), 25–43.
 - J. Nash, *Continuity of solutions of parabolic and elliptic equations*, Amer. J. Math. 80 (1958), 931–954.

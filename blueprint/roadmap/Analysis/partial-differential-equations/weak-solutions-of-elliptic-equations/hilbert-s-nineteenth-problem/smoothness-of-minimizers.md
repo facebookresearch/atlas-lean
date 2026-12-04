@@ -29,3 +29,5 @@ This page is still to be broken down. A good expansion has a statement page for 
 ## Sources
 
 - X. Fernández-Real and X. Ros-Oton, *Regularity Theory for Elliptic PDE*, Zurich Lectures in Advanced Mathematics 28, EMS Press, 2022: Section 3.1 for the notion of local minimizer and the condition (3.1) of uniform convexity, Theorem 3.2 for the $C^{1,\alpha}$ regularity, and the theorem of Section 3.4 with its proof for the statement (numbering read in arXiv:2301.01564v1).
+- E. De Giorgi, *Sulla differenziabilità e l'analiticità delle estremali degli integrali multipli regolari*, Mem. Accad. Sci. Torino. Cl. Sci. Fis. Mat. Nat. (3) 3 (1957), 25–43.
+- J. Nash, *Continuity of solutions of parabolic and elliptic equations*, Amer. J. Math. 80 (1958), 931–954. These two papers prove the Hölder estimate on which the first step rests.

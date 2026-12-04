@@ -40,5 +40,6 @@ This page is still to be broken down. A good expansion has definition pages for 
 ## Sources
 
 - D. Hilbert, *Mathematical problems* (Paris, 1900), translated by M. W. Newson, Bull. Amer. Math. Soc. 8 (1902), 437–479, Problem 9, pp. 457–458, which asks for the reciprocity law for $l$-th power residues in any number field. <https://doi.org/10.1090/S0002-9904-1902-00923-3>
+- E. Artin, *Beweis des allgemeinen Reziprozitätsgesetzes*, Abh. Math. Sem. Univ. Hamburg 5 (1927), 353–363, for the general reciprocity law, from which the proof above deduces the law.
 - J. Neukirch, *Algebraic Number Theory*, Grundlehren der mathematischen Wissenschaften 322, Springer, 1999, Chapter V, §3 (the Hilbert symbol) and Chapter VI, §8 (the reciprocity law of the power residues).
 - J. Tate, *Problem 9: The general reciprocity law*, in *Mathematical Developments Arising from Hilbert Problems*, Proc. Sympos. Pure Math. 28, Amer. Math. Soc., 1976, pp. 311–322.

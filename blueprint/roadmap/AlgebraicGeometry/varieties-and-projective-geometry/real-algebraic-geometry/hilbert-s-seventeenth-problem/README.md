@@ -10,7 +10,7 @@ A square is never negative, so a sum of squares is a certificate that a polynomi
 
 $$M(x, y) = x^4 y^2 + x^2 y^4 - 3 x^2 y^2 + 1$$
 
-takes no negative value, by the inequality between the arithmetic and the geometric mean of $x^4 y^2$, $x^2 y^4$ and $1$, and it is not a sum of squares of polynomials. Hilbert knew in 1888 that such polynomials exist, without having an example.
+takes no negative value, by the inequality between the arithmetic and the geometric mean of $x^4 y^2$, $x^2 y^4$ and $1$, and it is not a sum of squares of polynomials. In such a sum each polynomial would have degree at most $3$ and, since $M(x, 0) = M(0, y) = 1$, no term in $x$ alone or in $y$ alone except a constant, so it would be of the form $a + b\,xy + c\,x^2 y + d\,x y^2$. The coefficient of $x^2 y^2$ in the sum would then be the sum of the squares $b^2$, which is not negative, and in $M$ it is $-3$. Hilbert knew in 1888 that such polynomials exist, without having an example.
 
 Allowing denominators repairs this. For the Motzkin polynomial,
 

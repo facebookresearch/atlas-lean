@@ -1,12 +1,12 @@
 # Hilbert's invariant integral
 
-Let $G \subseteq \mathbb{R}^2$ be a simply connected open set, let $F(x, y, v)$ be a twice continuously differentiable real function on $G \times \mathbb{R}$, and let $p \colon G \to \mathbb{R}$ be continuously differentiable. For a continuously differentiable function $y$ on $[a, b]$ whose graph lies in $G$ put
+Let $G \subseteq \mathbb{R}^2$ be a simply connected open set, let $F(x, y, v)$ be a twice continuously differentiable real function on $G \times \mathbb{R}$, and let $p \colon G \to \mathbb{R}$ be continuously differentiable. For an interval $[a, b]$ and a continuously differentiable function $y$ on $[a, b]$ whose graph lies in $G$ put
 
 $$J(y) = \int_a^b F\bigl(x, y, y'\bigr)\, dx, \qquad J^*(y) = \int_a^b \Bigl\{ F(x, y, p) + (y' - p)\, F_v(x, y, p) \Bigr\}\, dx,$$
 
 where $y = y(x)$, $y' = y'(x)$ and $p = p(x, y(x))$ under the integral signs, and $F_v$ is the partial derivative of $F$ in its third argument.
 
-1. (Independence.) The value $J^*(y)$ depends only on the endpoints $(a, y(a))$ and $(b, y(b))$ of the graph of $y$, for all such $y$, if and only if $p$ satisfies in $G$ the partial differential equation
+1. (Independence.) The value $J^*(y)$ depends only on the endpoints $(a, y(a))$ and $(b, y(b))$ of the graph of $y$, for every interval $[a, b]$ and every such $y$, if and only if $p$ satisfies in $G$ the partial differential equation
 
     $$\frac{\partial}{\partial x} F_v\bigl(x, y, p(x, y)\bigr) + \frac{\partial}{\partial y} \Bigl( p(x, y)\, F_v\bigl(x, y, p(x, y)\bigr) - F\bigl(x, y, p(x, y)\bigr) \Bigr) = 0 .$$
 

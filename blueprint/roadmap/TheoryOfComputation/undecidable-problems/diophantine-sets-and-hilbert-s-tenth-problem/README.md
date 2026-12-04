@@ -46,4 +46,5 @@ The proof shows that more and more relations are Diophantine. The first steps ar
 - M. Davis, H. Putnam and J. Robinson, *The decision problem for exponential Diophantine equations*, Ann. of Math. 74 (1961), 425–436.
 - Yu. V. Matiyasevich, *Enumerable sets are Diophantine*, Dokl. Akad. Nauk SSSR 191 (1970), 279–282; English translation in Soviet Math. Dokl. 11 (1970), 354–358.
 - M. Davis, *Hilbert's tenth problem is unsolvable*, Amer. Math. Monthly 80 (1973), 233–269.
+- J. P. Jones, *Universal Diophantine equation*, J. Symbolic Logic 47 (1982), 549–571, for nine unknowns in $\mathbb{N}$, as the page on nine unknowns cites it, and Z.-W. Sun, *Further results on Hilbert's Tenth Problem*, Sci. China Math. 64 (2021), 281–306, for eleven unknowns in $\mathbb{Z}$ (abstract read in arXiv:1704.03504v7).
 - M. Davis, Yu. Matijasevič and J. Robinson, *Hilbert's tenth problem: Diophantine equations: positive aspects of a negative solution*, in *Mathematical Developments Arising from Hilbert Problems*, Proc. Sympos. Pure Math. 28, Amer. Math. Soc., 1976, pp. 323–378.

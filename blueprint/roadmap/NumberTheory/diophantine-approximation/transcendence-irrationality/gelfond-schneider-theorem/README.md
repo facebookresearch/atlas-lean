@@ -2,7 +2,7 @@
 
 Let $a$ and $b$ be complex numbers that are algebraic over $\mathbb{Q}$, with $a \ne 1$ and $b$ not rational, and let $z$ be a complex number with $e^z = a$. Then $e^{bz}$ is transcendental over $\mathbb{Q}$. As $z$ runs through the logarithms of $a$, the numbers $e^{bz}$ are the values of $a^b$, so every value of $a^b$ is transcendental; the hypothesis $e^z = a$ already gives $a \ne 0$.
 
-Hilbert asked for a proof that $\alpha^\beta$, for an algebraic base $\alpha$ and an irrational algebraic exponent $\beta$, is always transcendental or at least irrational, with $2^{\sqrt 2}$ and $e^\pi = i^{-2i}$ as examples. He gave the same question a geometric form: in an isosceles triangle whose base angle and vertex angle have an algebraic irrational ratio, the ratio of base to side is transcendental (Problem 7, pp. 455–456). Gelfond and Schneider answered it in 1934, independently.
+Hilbert asked for a proof that $\alpha^\beta$, for an algebraic base $\alpha$ and an irrational algebraic exponent $\beta$, is always transcendental or at least irrational, with $2^{\sqrt 2}$ and $e^\pi = i^{-2i}$ as examples. He gave the same question a geometric form: in an isosceles triangle whose base angle and vertex angle have an algebraic irrational ratio, the ratio of base to side is transcendental (Problem 7, pp. 455–456). Gelfond and Schneider answered it independently in 1934.
 
 ## Idea
 
@@ -24,5 +24,5 @@ Both proofs assume that $e^{bz}$ is algebraic and build an auxiliary function of
 
 - D. Hilbert, *Mathematical problems* (Paris, 1900), translated by M. W. Newson, Bull. Amer. Math. Soc. 8 (1902), 437–479, Problem 7, pp. 455–456. <https://doi.org/10.1090/S0002-9904-1902-00923-3>
 - A. Gelfond, *Sur le septième problème de Hilbert*, Bull. Acad. Sci. URSS, VII série, Classe des sciences mathématiques et naturelles, 1934, no. 4, 623–634.
-- Th. Schneider, *Transzendenzuntersuchungen periodischer Funktionen I. Transzendenz von Potenzen*, J. Reine Angew. Math. 172 (1935), 65–69.
+- Th. Schneider, *Transzendenzuntersuchungen periodischer Funktionen I. Transzendenz von Potenzen*, J. Reine Angew. Math. 172 (1935), 65–69; the volume is dated 1935, and zbMATH dates the paper 1934 (Zbl 0010.10501).
 - R. Tijdeman, *Hilbert's seventh problem: on the Gel'fond–Baker method and its applications*, in *Mathematical Developments Arising from Hilbert Problems*, Proc. Sympos. Pure Math. 28, Amer. Math. Soc., 1976, pp. 241–268.

@@ -20,4 +20,5 @@ This page is still to be broken down. A good expansion has definition pages for 
 ## Sources
 
 - T. Tao, *Hilbert's Fifth Problem and Related Topics*, Graduate Studies in Mathematics 153, Amer. Math. Soc., 2014: Section 2.7, Conjecture 2.7.2 (the conjecture) and Conjecture 2.7.3 (the $p$-adic form), with their equivalence; numbering read in the author's draft of the book.
+- D. Montgomery and L. Zippin, *Topological Transformation Groups*, Interscience Tracts in Pure and Applied Mathematics 1, Interscience Publishers, New York, 1955, pp. 233 and 249, for manifolds of dimension $1$ and $2$ (pages as Pardon's paper cites them).
 - J. Pardon, *The Hilbert–Smith conjecture for three-manifolds*, J. Amer. Math. Soc. 26 (2013), 879–899: Conjectures 1.1 and 1.2, the cases of dimension $1$ and $2$ recalled in the introduction, and Theorem 1.5 (numbering read in arXiv:1112.2324v3).
