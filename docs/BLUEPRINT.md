@@ -1047,10 +1047,11 @@ request adds its full commit name, a space and the reason to the code-owned
 `scripts/graph-batch-resolved.txt`, and the three pass over it, as the list on
 the `main` being checked says; a malformed line there stops them too. Every git
 command the tool runs reads git's own defaults for the settings that change a
-merge or a checkout, its merges take attributes from the tree alone, and it
-refuses to merge with a configured merge driver that a merge would use, or with
-`$GIT_DIR/info/attributes`, so a runner's configuration does not change what it
-certifies. **Publishing a
+merge or a checkout, and its merges take attributes from the tree alone. It
+refuses to merge with a configured merge driver that a merge would use, and to
+run at all when `$GIT_DIR/info/attributes` sets an attribute that changes how
+git merges, checks out or compares files (`text`, `eol` or `merge`, say), so a
+runner's configuration does not change what it certifies. **Publishing a
 refresh:** its first parent is the pull request's current head, so pushing it
 to the pull request's branch is a fast-forward that needs no force; its second
 parent is the commit of `main` it merges, so the pull request, whose changes
