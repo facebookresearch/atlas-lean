@@ -12,10 +12,11 @@ local-connectedness hypothesis is needed.
 
 - [Local geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/local-geometric-morphism.md)
 - [Hyperconnected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/hyperconnected-geometric-morphism.md)
-- [Unit and counit criteria](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/unit-and-counit-criteria.md)
+- [Canonical transformation between fully faithful outer adjoints](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/left-to-right-transformation.md)
 
 ## Proof depends on
 
+- [Monicity of the canonical transformation and the counit](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/unit-and-counit-criteria.md)
 - [Monic coreflection counits and strong quotients](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/monic-coreflection-and-strong-quotients.md)
 
 ## Sources

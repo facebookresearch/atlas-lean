@@ -20,7 +20,7 @@ topos satisfies them.
 
 ## Proof depends on
 
-- [Unit and counit criteria for the canonical transformations](unit-and-counit-criteria.md)
+- [Epicity of the canonical transformation and the reflection unit](epic-canonical-map-and-unit.md)
 
 ## Sources
 

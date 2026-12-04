@@ -1,28 +1,25 @@
-# Frobenius reciprocity and exponential-ideal criteria
+# Exponential comparison with a fully faithful right adjoint
 
-Let $\mathcal C,\mathcal D$ be cartesian closed categories and let
-$F:\mathcal C\to\mathcal D$ have a left adjoint $L$ with counit $\beta:LF\to1_{\mathcal C}$.
+Let $\mathcal C,\mathcal D$ be cartesian closed categories. Let
+$F:\mathcal C\to\mathcal D$ be full and faithful, with left adjoint $L$ and counit
+$\epsilon:LF\to1_{\mathcal C}$. For $A\in\mathcal C$ and $Z\in\mathcal D$, let
 
-1. $F$ preserves exponentials by its canonical comparison
-   $F(B^A)\to(FB)^{FA}$ if and only if, for every $Z\in\mathcal D$ and $A\in\mathcal C$,
-   the Frobenius morphism
+$$
+\mu_{A,Z}:F(A^{LZ})\longrightarrow(FA)^Z
+$$
 
-   $$
-   \langle L\pi_1,\ \beta_A\circ L\pi_2\rangle:
-   L(Z\times FA)\longrightarrow LZ\times A
-   $$
+be the comparison corresponding, under the adjunction and cartesian closure, to
 
-   is an isomorphism.
-2. If $F$ is full and faithful, $L$ preserves binary products if and only if the replete image
-   of $F$ is an exponential ideal in $\mathcal D$: whenever $B\cong FA$, every
-   $B^Z$ lies in that image for $Z\in\mathcal D$. More precisely, this holds if and only if
-   the canonical map $F(A^{LZ})\to(FA)^Z$ is an isomorphism for every $A,Z$.
+$$
+L(F(A^{LZ})\times Z)\longrightarrow LF(A^{LZ})\times LZ
+\xrightarrow{\epsilon_{A^{LZ}}\times1}A^{LZ}\times LZ
+\xrightarrow{\mathrm{ev}}A.
+$$
 
-The exponential comparison in (1) is the transpose of
-$F(B^A)\times FA\cong F(B^A\times A)\xrightarrow{F\mathrm{ev}}FB$; the product isomorphism
-exists because $F$ is a right adjoint. The comparison in (2) is the transpose across $L\dashv F$
-and cartesian closure of the product comparison followed by the counit and evaluation.
-No extensivity, topos or boundedness hypothesis is used.
+Then $L$ preserves binary products if and only if every canonical comparison
+$\mu_{A,Z}$ is an isomorphism. This is the comparison-map form of the criterion, not
+merely an assertion that some exponential object lies in the essential image.
+No extensivity, topos or boundedness assumption is imposed.
 
 ## Depends on
 
@@ -32,8 +29,10 @@ No extensivity, topos or boundedness hypothesis is used.
 
 ## Proof depends on
 
+- [Yoneda lemma](../../categories-and-functors/yoneda-lemma.md)
+
 ## Sources
 
-- P. T. Johnstone, *Remarks on punctual local connectedness*, Theory and Applications of
-  Categories 25 (2011), 51–63, Lemma 2.6(i)–(ii), citing *Sketches of an Elephant*, A1.5.8
-  and A4.3.1. [Paper](https://tac.mta.ca/tac/volumes/25/3/25-03.pdf).
+- P. T. Johnstone, *Remarks on punctual local connectedness*, TAC 25 (2011), 51–63,
+  the final comparison-map form of Lemma 2.6(ii), citing *Sketches of an Elephant*,
+  A4.3.1. [Paper](https://tac.mta.ca/tac/volumes/25/3/25-03.pdf).

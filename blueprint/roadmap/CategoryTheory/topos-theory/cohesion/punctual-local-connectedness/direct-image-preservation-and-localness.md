@@ -14,20 +14,22 @@ If $\mathcal S$ has a natural number object, $(2)\Rightarrow(3)$ also holds.
 If $p$ is bounded, $(4)\Rightarrow(5)$ also holds.
 
 The extra hypotheses belong to the displayed implications; none is silently imposed on the
-whole five-condition comparison. Indexed colimits include finite colimits in each fibre and
-coproducts indexed by objects of $\mathcal S$. Boundedness is in the sense of Johnstone's
-*Sketches of an Elephant*, Definition B3.1.7, whose terminology the cited paper adopts. A
-natural number object of $\mathcal S$ is an object $N$ with $0:1\to N$ and $s:N\to N$ such that
-every $x:1\to X$ and $f:X\to X$ determine a unique $h:N\to X$ with $h0=x$ and $hs=fh$.
+whole five-condition comparison.
 
 ## Depends on
 
 - [Connected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/connected-geometric-morphism.md)
 - [Local geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/local-geometric-morphism.md)
+- [Bounded geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/bounded-geometric-morphism.md)
+- [Natural number object](../../../morphism-and-object-properties/natural-number-objects/natural-number-object.md)
+- [Preservation of indexed colimits](../../../fibered-categories-and-descent/indexed-categories/indexed-colimit-preserving-functor.md)
+- [Indexed slice adjunction](../../../fibered-categories-and-descent/indexed-categories/slice-indexed-adjunction.md)
 
 ## Proof depends on
 
 - [Connectedness and indexed coproducts](connectedness-and-indexed-coproducts.md)
+- [A connected direct image preserves finite coproducts](connected-direct-image-preserves-finite-coproducts.md)
+- [A connected direct image preserves natural number objects](connected-direct-image-preserves-natural-number-object.md)
 
 ## Sources
 

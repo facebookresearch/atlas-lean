@@ -10,6 +10,9 @@ source, not an asserted generalization to all relative locales.
 ## Depends on
 
 - [Stably locally connected geometric morphism](stably-locally-connected-geometric-morphism.md)
+- [Totally connected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/totally-connected-geometric-morphism.md)
+- [Sheaf topos of a locale over sets](../../geometric-morphisms/sheaves-on-a-locale.md)
+- [Functor preserving finite limits](../../../limits-and-colimits/preservation-and-creation/finite-limit-preserving-functor.md)
 
 ## Proof depends on
 

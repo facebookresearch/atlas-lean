@@ -4,13 +4,8 @@ Let $\mathcal C,\mathcal D$ be arbitrary categories and let
 $L\dashv F\dashv G\dashv R$, where $L,G:\mathcal D\to\mathcal C$ and
 $F,R:\mathcal C\to\mathcal D$. Assume $F$ is full and faithful; then $R$ is too.
 Let $\theta:G\to L$ be the canonical points-to-pieces transformation.
-For the triple $F\dashv G\dashv R$, write $\eta,\epsilon$ for the unit and counit of
-$F\dashv G$, and $\gamma,\delta$ for those of $G\dashv R$. Define
-
-$$
-\phi_A=\epsilon_{RA}\circ F(\delta_A)^{-1}
-=R(\eta_A)^{-1}\circ\gamma_{FA}:FA\longrightarrow RA.
-$$
+For the triple $F\dashv G\dashv R$, let $\phi:F\to R$ be its canonical left-to-right
+transformation.
 
 The following conditions are equivalent:
 
@@ -27,6 +22,7 @@ monomorphisms in functor categories without further hypotheses.
 ## Depends on
 
 - [Canonical points-to-pieces transformation](points-to-pieces-transformation.md)
+- [Canonical transformation between fully faithful outer adjoints](left-to-right-transformation.md)
 - [Adjoint quadruple](../adjoint-quadruple.md)
 - [Fully faithful functor](../../categories-and-functors/fully-faithful-functor.md)
 

@@ -18,7 +18,7 @@ subobject classifier contractible, hence connected, and the truth-value criterio
 
 ## Proof depends on
 
-- [Truth-value criterion for sufficient cohesion](sufficient-cohesion-of-a-topos.md)
+- [Sufficient cohesion and injective objects](sufficient-cohesion-and-injective-objects.md)
 
 ## Sources
 

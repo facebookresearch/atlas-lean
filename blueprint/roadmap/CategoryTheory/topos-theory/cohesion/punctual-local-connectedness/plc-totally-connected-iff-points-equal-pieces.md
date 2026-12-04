@@ -14,7 +14,9 @@ This equivalence uses PLC. It does not assert that every PLC morphism is totally
 ## Depends on
 
 - [Punctually locally connected geometric morphism](punctually-locally-connected-geometric-morphism.md)
-- [Stably locally connected geometric morphism](stably-locally-connected-geometric-morphism.md)
+- [Totally connected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/totally-connected-geometric-morphism.md)
+- [Functor preserving finite limits](../../../limits-and-colimits/preservation-and-creation/finite-limit-preserving-functor.md)
+- [Canonical points-to-pieces transformation](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/points-to-pieces-transformation.md)
 
 ## Proof depends on
 

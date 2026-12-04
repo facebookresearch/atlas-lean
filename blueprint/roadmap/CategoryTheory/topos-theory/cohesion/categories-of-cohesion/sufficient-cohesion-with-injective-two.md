@@ -22,7 +22,7 @@ monomorphism extends across that monomorphism.
 
 ## Proof depends on
 
-- [Sufficient cohesion and connectedness of the truth-value object](sufficient-cohesion-of-a-topos.md)
+- [Sufficient cohesion and injective objects](sufficient-cohesion-and-injective-objects.md)
 - [A connected strictly bipointed object forces sufficient cohesion](strictly-bipointed-connected-object.md)
 
 ## Sources

@@ -9,6 +9,7 @@ No boundedness or natural number object hypothesis is needed for this implicatio
 ## Depends on
 
 - [Stably locally connected geometric morphism](stably-locally-connected-geometric-morphism.md)
+- [Locally connected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/essential-and-locally-connected-geometric-morphisms.md)
 - [Local geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/local-geometric-morphism.md)
 - [Hyperconnected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/hyperconnected-geometric-morphism.md)
 
@@ -17,8 +18,8 @@ No boundedness or natural number object hypothesis is needed for this implicatio
 - [The Nullstellensatz makes the pieces functor preserve binary products](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/nullstellensatz-implies-pieces-preserve-products.md)
 - [Hyperconnectedness of a local morphism is equivalent to a monic canonical map](local-hyperconnected-iff-canonical-map-monic.md)
 - [Equivalent Nullstellensatz conditions](../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/nullstellensatz-conditions.md)
-- [Essential and locally connected geometric morphisms](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/essential-and-locally-connected-geometric-morphisms.md)
-- [Connected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/connected-geometric-morphism.md)
+- [A locally connected inverse image is cartesian closed](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/locally-connected-inverse-image-is-cartesian-closed.md)
+- [Connectedness criterion for locally connected morphisms](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/connectedness-criterion-for-locally-connected-morphisms.md)
 
 ## Sources
 

@@ -7,14 +7,14 @@ connected. Then:
 2. $p$ is hyperconnected;
 3. $p$ is stably locally connected.
 
-The boundedness hypothesis and the base $\mathbf{Set}$ are part of this statement. Boundedness
-is in the sense of Johnstone's *Sketches of an Elephant*, Definition B3.1.7, whose terminology
-the cited paper adopts. Over an arbitrary base with a natural number object, the relative
-counterpart is the site-free characterization of bounded PLC morphisms in the same paper.
+The boundedness hypothesis and the base $\mathbf{Set}$ are part of this statement. The
+relative counterpart over a base with a natural number object is the site-free bounded PLC
+characterization.
 
 ## Depends on
 
 - [Punctually locally connected geometric morphism](punctually-locally-connected-geometric-morphism.md)
+- [Bounded geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/bounded-geometric-morphism.md)
 - [Local geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/local-geometric-morphism.md)
 - [Hyperconnected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/hyperconnected-geometric-morphism.md)
 - [Stably locally connected geometric morphism](stably-locally-connected-geometric-morphism.md)

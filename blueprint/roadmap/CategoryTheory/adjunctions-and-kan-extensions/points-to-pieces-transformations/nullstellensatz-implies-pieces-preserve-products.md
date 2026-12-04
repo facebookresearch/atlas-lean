@@ -28,11 +28,15 @@ needed.
 - [Adjoint quadruple](../adjoint-quadruple.md)
 - [Fully faithful functor](../../categories-and-functors/fully-faithful-functor.md)
 - [Monoidal closed category](../../monoidal-categories/monoidal-closed-category.md)
+- [Cartesian closed functor](../../monoidal-categories/cartesian-closed-functors/cartesian-closed-functor.md)
 
 ## Proof depends on
 
-- [Unit and counit criteria for the canonical transformations](unit-and-counit-criteria.md)
-- [Frobenius reciprocity and exponential-ideal criteria](frobenius-and-exponential-ideal-criteria.md)
+- [Epicity of the canonical transformation and the reflection unit](epic-canonical-map-and-unit.md)
+- [An invertible exponential comparison makes the Frobenius morphism invertible](../../monoidal-categories/cartesian-closed-functors/frobenius-isomorphism-from-exponential-comparison.md)
+- [The reflector of an exponential ideal preserves binary products](../../monoidal-categories/exponential-ideals/reflector-preserves-binary-products.md)
+- [Exponential ideal](../../monoidal-categories/exponential-ideals/exponential-ideal.md)
+- [Exponential comparison with a fully faithful right adjoint](frobenius-and-exponential-ideal-criteria.md)
 - [Epimorphic reflection units and strong subobjects](epimorphic-reflection-and-strong-subobjects.md)
 
 ## Sources

@@ -9,16 +9,15 @@ and only if $p$ is:
 3. local.
 
 The forward direction uses the connected and locally connected hypotheses included in the
-definition of PLC. Boundedness is in the sense of Johnstone's *Sketches of an Elephant*,
-Definition B3.1.7, whose terminology the cited paper adopts. A natural number object of
-$\mathcal S$ is an object $N$ with $0:1\to N$ and $s:N\to N$ such that every $x:1\to X$ and
-$f:X\to X$ determine a unique $h:N\to X$ with $h0=x$ and $hs=fh$. These are the hypotheses of
+definition of PLC. Boundedness and the natural-number-object assumption are hypotheses of
 the cited theorem; no two of the three conditions imply the third in general.
 
 ## Depends on
 
 - [Punctually locally connected geometric morphism](punctually-locally-connected-geometric-morphism.md)
-- [Essential and locally connected geometric morphisms](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/essential-and-locally-connected-geometric-morphisms.md)
+- [Bounded geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/bounded-geometric-morphism.md)
+- [Natural number object](../../../morphism-and-object-properties/natural-number-objects/natural-number-object.md)
+- [Locally connected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/essential-and-locally-connected-geometric-morphisms.md)
 - [Hyperconnected geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/hyperconnected-geometric-morphism.md)
 - [Local geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/local-geometric-morphism.md)
 

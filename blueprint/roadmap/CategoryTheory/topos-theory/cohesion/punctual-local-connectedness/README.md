@@ -10,6 +10,8 @@ Hypotheses on boundedness and natural number objects remain explicit.
 - [Local hyperconnectedness and the canonical monomorphism](local-hyperconnected-iff-canonical-map-monic.md)
 - [PLC, hyperconnectedness and preservation of epimorphisms](plc-iff-hyperconnected-and-direct-image-preserves-epis.md)
 - [Connectedness and indexed coproducts](connectedness-and-indexed-coproducts.md)
+- [A connected direct image preserves finite coproducts](connected-direct-image-preserves-finite-coproducts.md)
+- [A connected direct image preserves natural number objects](connected-direct-image-preserves-natural-number-object.md)
 - [Direct-image preservation and localness](direct-image-preservation-and-localness.md)
 - [Bounded PLC characterization](punctual-local-connectedness-characterized.md)
 - [Locally connected, hyperconnected and local implies SLC](local-hyperconnected-implies-stably-locally-connected.md)
