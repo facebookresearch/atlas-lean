@@ -192,28 +192,29 @@ theorem homEquiv_original_symm (X : C) (Y : D)
       ((homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)).apply_symm_apply g))).trans
         ((originalHomEquiv adj q r X Y).apply_symm_apply _).symm
 
-section CompositionMates
+section SeparateCompositionMates
 
 variable {E : Type uE} [Category.{vE} E] [ModelCategory E]
   {M : D ⥤ E} {S : E ⥤ D} (adj₂ : M ⊣ S) [adj₂.IsQuillenAdjunction]
+  (qD : GeneratedFunctorialReplacements.Data (C := D))
   (s : GeneratedFunctorialReplacements.Data (C := E))
 
-/-- Both original compositors preserve the entire derived unit on all source-localization
-objects.
+/-- The left and right compositors intertwine the full derived units, using independently
+supplied left and right replacement choices in the middle category.
 -/
-theorem composition_unit_mate :
-    ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).unit ≫
-        whiskerRight (leftCompositionIso adj adj₂ q r).hom (right adj₂ s ⋙ right adj r) =
+theorem composition_unit_mate_of_separate_choices :
+    ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).unit ≫
+        whiskerRight (leftCompositionIso adj adj₂ q qD).hom (right adj₂ s ⋙ right adj r) =
       (chosenAdjunction (adj.comp adj₂) q s).unit ≫
         whiskerLeft (left (adj.comp adj₂) q) (rightCompositionIso adj adj₂ r s).hom := by
   let A := left adj q
   let B := right adj r
-  let A₂ := left adj₂ r
+  let A₂ := left adj₂ qD
   let B₂ := right adj₂ s
   let A₃ := left (adj.comp adj₂) q
   let B₃ := right (adj.comp adj₂) s
   let α := leftComparison (adj.comp adj₂) q
-  let c := (leftCompositionIso adj adj₂ q r).hom
+  let c := (leftCompositionIso adj adj₂ q qD).hom
   let d := (rightCompositionIso adj adj₂ r s).hom
   let : (A₃ ⋙ (B₂ ⋙ B)).IsLeftDerivedFunctor
       ((Functor.associator _ _ _).inv ≫ whiskerRight α (B₂ ⋙ B)) (weakEquivalences C) :=
@@ -223,16 +224,16 @@ theorem composition_unit_mate :
   ext X
   let Z := (projection C).obj X
   let a := (leftComparison adj q).app X
-  let b := (leftComparison adj₂ r).app (L.obj X)
+  let b := (leftComparison adj₂ qD).app (L.obj X)
   let u₁ := (chosenAdjunction adj q r).unit.app Z
-  let u₂ := (chosenAdjunction adj₂ r s).unit.app (A.obj Z)
-  have hη : a ≫ (chosenAdjunction adj₂ r s).unit.app ((projection D).obj (L.obj X)) =
-      u₂ ≫ B₂.map (A₂.map a) := (chosenAdjunction adj₂ r s).unit.naturality a
+  let u₂ := (chosenAdjunction adj₂ qD s).unit.app (A.obj Z)
+  have hη : a ≫ (chosenAdjunction adj₂ qD s).unit.app ((projection D).obj (L.obj X)) =
+      u₂ ≫ B₂.map (A₂.map a) := (chosenAdjunction adj₂ qD s).unit.naturality a
   have hβ : (projection C).map (R.map (adj₂.unit.app (L.obj X))) ≫
       (rightComparison adj r).app (S.obj (M.obj (L.obj X))) =
     (rightComparison adj r).app (L.obj X) ≫ B.map ((projection D).map (adj₂.unit.app (L.obj X))) :=
       (rightComparison adj r).naturality (adj₂.unit.app (L.obj X))
-  have hL : c.app Z ≫ α.app X = A₂.map a ≫ b := leftComposition_fac_app adj adj₂ q r X
+  have hL : c.app Z ≫ α.app X = A₂.map a ≫ b := leftComposition_fac_app adj adj₂ q qD X
   have hR : (rightComparison (adj.comp adj₂) s).app (M.obj (L.obj X)) ≫
       d.app ((projection E).obj (M.obj (L.obj X))) =
     (rightComparison adj r).app (S.obj (M.obj (L.obj X))) ≫
@@ -240,12 +241,12 @@ theorem composition_unit_mate :
         rightComposition_fac_app adj adj₂ r s (M.obj (L.obj X))
   have hd : B₃.map (α.app X) ≫ d.app ((projection E).obj (M.obj (L.obj X))) =
       d.app (A₃.obj Z) ≫ B.map (B₂.map (α.app X)) := d.naturality (α.app X)
-  change (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).unit.app Z ≫
+  change (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).unit.app Z ≫
       B.map (B₂.map (c.app Z))) ≫ (𝟙 _ ≫ B.map (B₂.map (α.app X))) =
     ((chosenAdjunction (adj.comp adj₂) q s).unit.app Z ≫ d.app (A₃.obj Z)) ≫
       (𝟙 _ ≫ B.map (B₂.map (α.app X)))
   simp only [Category.id_comp]
-  have hleft : (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).unit.app Z ≫
+  have hleft : (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).unit.app Z ≫
       B.map (B₂.map (c.app Z))) ≫ B.map (B₂.map (α.app X)) =
     (projection C).map (adj.unit.app X) ≫ (projection C).map (R.map (adj₂.unit.app (L.obj X))) ≫
       (rightComparison adj r).app (S.obj (M.obj (L.obj X))) ≫
@@ -258,17 +259,17 @@ theorem composition_unit_mate :
       rw [B₂.map_comp (A₂.map a) b, B.map_comp]
       rw [← Category.assoc (B.map u₂) (B.map (B₂.map (A₂.map a))) (B.map (B₂.map b))]
       rw [← B.map_comp u₂ (B₂.map (A₂.map a)), ← hη, B.map_comp]
-    change u₁ ≫ (B.map a ≫ B.map ((chosenAdjunction adj₂ r s).unit.app ((projection D).obj
+    change u₁ ≫ (B.map a ≫ B.map ((chosenAdjunction adj₂ qD s).unit.app ((projection D).obj
       (L.obj X)))) ≫
       B.map (B₂.map b) = _
     conv_lhs => simp only [Category.assoc]
     rw [← Category.assoc u₁ (B.map a), unit_fac]
     change ((projection C).map (adj.unit.app X) ≫ (rightComparison adj r).app (L.obj X)) ≫
-      B.map ((chosenAdjunction adj₂ r s).unit.app ((projection D).obj (L.obj X))) ≫ B.map
+      B.map ((chosenAdjunction adj₂ qD s).unit.app ((projection D).obj (L.obj X))) ≫ B.map
         (B₂.map b) = _
     conv_lhs =>
       simp only [Category.assoc]
-      rw [← B.map_comp, unit_fac adj₂ r s (L.obj X), B.map_comp]
+      rw [← B.map_comp, unit_fac adj₂ qD s (L.obj X), B.map_comp]
       rw [← Category.assoc ((rightComparison adj r).app (L.obj X)), ← hβ]
       simp only [Category.assoc]
   have hright : ((chosenAdjunction (adj.comp adj₂) q s).unit.app Z ≫ d.app (A₃.obj Z)) ≫
@@ -283,25 +284,26 @@ theorem composition_unit_mate :
     rw [Category.assoc, hR, Adjunction.comp_unit_app, Functor.map_comp, Category.assoc]
   exact hleft.trans hright.symm
 
-/-- The full derived Hom adjunction commutes with both original composition comparison functions. -/
-theorem composition_hom_mate (X : (weakEquivalences C).Localization) (Y : (weakEquivalences
-  E).Localization)
+/-- The forward derived Hom functions intertwine the original compositors. The second left
+derived functor uses `qD`; the first right derived functor uses `r`. -/
+theorem composition_hom_mate_of_separate_choices
+    (X : (weakEquivalences C).Localization) (Y : (weakEquivalences E).Localization)
     (f : (left (adj.comp adj₂) q).obj X ⟶ Y) :
-    (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv X Y)
-        ((leftCompositionIso adj adj₂ q r).hom.app X ≫ f) =
+    (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv X Y)
+        ((leftCompositionIso adj adj₂ q qD).hom.app X ≫ f) =
       homEquiv (adj.comp adj₂) q s X Y f ≫ (rightCompositionIso adj adj₂ r s).hom.app Y := by
   let B := right adj₂ s ⋙ right adj r
   let G := right (adj.comp adj₂) s
-  let c := (leftCompositionIso adj adj₂ q r).hom
+  let c := (leftCompositionIso adj adj₂ q qD).hom
   let d := (rightCompositionIso adj adj₂ r s).hom
-  have hu : ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).unit.app X ≫ B.map
+  have hu : ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).unit.app X ≫ B.map
     (c.app X) =
       (chosenAdjunction (adj.comp adj₂) q s).unit.app X ≫ d.app ((left (adj.comp adj₂) q).obj X) :=
-    congr_app (composition_unit_mate adj q r adj₂ s) X
+    congr_app (composition_unit_mate_of_separate_choices adj q r adj₂ qD s) X
   have hn : G.map f ≫ d.app Y = d.app ((left (adj.comp adj₂) q).obj X) ≫ B.map f := d.naturality f
   calc
-    (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv X Y) (c.app X ≫ f) =
-        (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).unit.app X ≫ B.map
+    (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv X Y) (c.app X ≫ f) =
+        (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).unit.app X ≫ B.map
           (c.app X)) ≫
           B.map f := by rw [Adjunction.homEquiv_unit, Functor.map_comp, ← Category.assoc]
     _ = ((chosenAdjunction (adj.comp adj₂) q s).unit.app X ≫ d.app ((left (adj.comp adj₂)
@@ -315,47 +317,81 @@ theorem composition_hom_mate (X : (weakEquivalences C).Localization) (Y : (weakE
       congrArg (fun z => z ≫ d.app Y) ((chosenAdjunction (adj.comp adj₂) q s).homEquiv_unit X Y
         f).symm
 
-/-- Both original compositors preserve the entire derived counit on every target-localization
-object.
+/-- The same compositors intertwine the full derived counits with independent middle choices.
 -/
-theorem composition_counit_mate :
-    whiskerRight (rightCompositionIso adj adj₂ r s).hom (left adj q ⋙ left adj₂ r) ≫
-        ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).counit =
-      whiskerLeft (right (adj.comp adj₂) s) (leftCompositionIso adj adj₂ q r).hom ≫
+theorem composition_counit_mate_of_separate_choices :
+    whiskerRight (rightCompositionIso adj adj₂ r s).hom (left adj q ⋙ left adj₂ qD) ≫
+        ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).counit =
+      whiskerLeft (right (adj.comp adj₂) s) (leftCompositionIso adj adj₂ q qD).hom ≫
         (chosenAdjunction (adj.comp adj₂) q s).counit := by
   ext Y
-  let A := left adj q ⋙ left adj₂ r
+  let A := left adj q ⋙ left adj₂ qD
   let G := right (adj.comp adj₂) s
-  let c := (leftCompositionIso adj adj₂ q r).hom
+  let c := (leftCompositionIso adj adj₂ q qD).hom
   let d := (rightCompositionIso adj adj₂ r s).hom
-  let ε := ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).counit.app Y
+  let ε := ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).counit.app Y
   let ε' := (chosenAdjunction (adj.comp adj₂) q s).counit.app Y
-  apply (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv (G.obj Y)
+  apply (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv (G.obj Y)
     Y).injective
-  change (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv (G.obj Y) Y)
+  change (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv (G.obj Y) Y)
       (A.map (d.app Y) ≫ ε) =
-    (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv (G.obj Y) Y)
+    (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv (G.obj Y) Y)
       (c.app (G.obj Y) ≫ ε')
-  have hc : (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv _ Y) ε = 𝟙 _ :=
-    (congrArg (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv _ Y)
-      (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv_symm_id Y)).symm.trans
-        ((((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv _
+  have hc : (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv _ Y) ε = 𝟙 _ :=
+    (congrArg (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv _ Y)
+      (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv_symm_id
+        Y)).symm.trans
+        ((((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv _
           Y).apply_symm_apply _)
   have hc' : homEquiv (adj.comp adj₂) q s (G.obj Y) Y ε' = 𝟙 _ :=
     (congrArg (homEquiv (adj.comp adj₂) q s (G.obj Y) Y)
       ((chosenAdjunction (adj.comp adj₂) q s).homEquiv_symm_id Y)).symm.trans
         ((homEquiv (adj.comp adj₂) q s (G.obj Y) Y).apply_symm_apply _)
   calc
-    (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv (G.obj Y) Y)
+    (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv (G.obj Y) Y)
         (A.map (d.app Y) ≫ ε) = d.app Y ≫ 𝟙 _ :=
-      (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv_naturality_left
+      (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv_naturality_left
         (d.app Y) ε).trans
         (congrArg (fun z => d.app Y ≫ z) hc)
     _ = 𝟙 _ ≫ d.app Y := (Category.comp_id _).trans (Category.id_comp _).symm
     _ = homEquiv (adj.comp adj₂) q s (G.obj Y) Y ε' ≫ d.app Y :=
       congrArg (fun z => z ≫ d.app Y) hc'.symm
-    _ = (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv (G.obj Y) Y)
-        (c.app (G.obj Y) ≫ ε') := (composition_hom_mate adj q r adj₂ s (G.obj Y) Y ε').symm
+    _ = (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ qD s)).homEquiv (G.obj Y) Y)
+        (c.app (G.obj Y) ≫ ε') :=
+      (composition_hom_mate_of_separate_choices adj q r adj₂ qD s (G.obj Y) Y ε').symm
+
+end SeparateCompositionMates
+
+section CompositionMates
+
+variable {E : Type uE} [Category.{vE} E] [ModelCategory E]
+  {M : D ⥤ E} {S : E ⥤ D} (adj₂ : M ⊣ S) [adj₂.IsQuillenAdjunction]
+  (s : GeneratedFunctorialReplacements.Data (C := E))
+
+/-- The composition unit mate when both middle replacements use one record. -/
+theorem composition_unit_mate :
+    ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).unit ≫
+        whiskerRight (leftCompositionIso adj adj₂ q r).hom (right adj₂ s ⋙ right adj r) =
+      (chosenAdjunction (adj.comp adj₂) q s).unit ≫
+        whiskerLeft (left (adj.comp adj₂) q) (rightCompositionIso adj adj₂ r s).hom :=
+  composition_unit_mate_of_separate_choices adj q r adj₂ r s
+
+/-- The composition Hom mate when both middle replacements use one record. -/
+theorem composition_hom_mate (X : (weakEquivalences C).Localization) (Y : (weakEquivalences
+  E).Localization)
+    (f : (left (adj.comp adj₂) q).obj X ⟶ Y) :
+    (((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).homEquiv X Y)
+        ((leftCompositionIso adj adj₂ q r).hom.app X ≫ f) =
+      homEquiv (adj.comp adj₂) q s X Y f ≫ (rightCompositionIso adj adj₂ r s).hom.app Y :=
+  composition_hom_mate_of_separate_choices adj q r adj₂ r s X Y f
+
+/-- The composition counit mate when both middle replacements use one record. -/
+theorem composition_counit_mate :
+    whiskerRight (rightCompositionIso adj adj₂ r s).hom (left adj q ⋙ left adj₂ r) ≫
+        ((chosenAdjunction adj q r).comp (chosenAdjunction adj₂ r s)).counit =
+      whiskerLeft (right (adj.comp adj₂) s) (leftCompositionIso adj adj₂ q r).hom ≫
+        (chosenAdjunction (adj.comp adj₂) q s).counit :=
+  composition_counit_mate_of_separate_choices adj q r adj₂ r s
 
 end CompositionMates
 
