@@ -19,7 +19,7 @@ $B(D^{\mathrm{op}})$ with $BD$.
 
 - [Categories](../../../categories-and-functors/category.md)
 - [Functors](../../../categories-and-functors/functor.md)
-- [Geometric realization of simplicial sets](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/classical-space-models/geometric-realization.md)
+- [Geometric realization of simplicial sets](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/classical-space-models/geometric-realization.md)
 - [Homotopy fibers of continuous maps](../../../../Topology/categorical-topology/compact-open-homotopy-pullbacks/homotopy-fiber.md)
 
 ## Sources

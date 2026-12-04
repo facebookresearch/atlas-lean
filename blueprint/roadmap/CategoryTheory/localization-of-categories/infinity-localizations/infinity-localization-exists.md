@@ -14,7 +14,7 @@ gives uniqueness.
 ## Depends on
 
 - [Infinity-categorical localization at a class of maps](infinity-categorical-localization.md)
-- [Bergner and Joyal presentations are Quillen equivalent](../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/model-structures-and-fibrations/bergner-joyal-quillen-equivalence.md)
+- [Bergner and Joyal presentations are Quillen equivalent](../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/model-structures-and-fibrations/bergner-joyal-quillen-equivalence.md)
 
 ## Sources
 

@@ -8,10 +8,10 @@ noninvertible natural transformations require an (infinity,2)-category.
 
 ## Depends on
 
-- [Quasi-categories and inner horn fillers](../../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [Quasi-categories and inner horn fillers](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category.md)
 - [Core](../../../../../Topology/not-yet-classified/quasicategorical-models/core.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
-- [Homotopy-coherent nerve](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/homotopy-coherent-nerve.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Homotopy-coherent nerve](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/homotopy-coherent-nerve.md)
 
 ## Sources
 

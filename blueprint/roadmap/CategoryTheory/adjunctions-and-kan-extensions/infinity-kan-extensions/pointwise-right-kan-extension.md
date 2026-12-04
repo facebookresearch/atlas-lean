@@ -11,7 +11,7 @@ Apply the admitted-shape left Kan extension theorem to u^op and E^op. Its incomi
 - [Limit in an infinity-category](../../higher-categories/infinity-category-theory/limits-and-kan-extensions/infinity-limit.md)
 - [Infinity-categories of cones and cocones](../../higher-categories/infinity-category-theory/functors-and-equivalences/functors-and-adjunctions/cone-infinity-category.md)
 - [Adjunction of infinity-categories](../../higher-categories/infinity-category-theory/functors-and-equivalences/functors-and-adjunctions/infinity-adjunction.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Proof depends on
 

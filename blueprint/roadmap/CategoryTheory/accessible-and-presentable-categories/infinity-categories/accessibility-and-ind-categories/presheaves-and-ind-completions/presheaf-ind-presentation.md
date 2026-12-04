@@ -19,7 +19,7 @@ The compact-presheaf characterization bounds the possible small representable di
 - [Ind from compact generators](ind-compact-generation-equivalence.md)
 - [Representables generate presheaves under small colimits](../../../../adjunctions-and-kan-extensions/infinity-kan-extensions/presheaves-generated-by-representables.md)
 - [A colimit is a filtered colimit of its small subdiagrams](../../../../limits-and-colimits/infinity-category-colimits/colimit-from-small-subdiagrams.md)
-- [Enriched diagrams present the coherent functor infinity-category](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
+- [Enriched diagrams present the coherent functor infinity-category](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
 
 ## Sources
 

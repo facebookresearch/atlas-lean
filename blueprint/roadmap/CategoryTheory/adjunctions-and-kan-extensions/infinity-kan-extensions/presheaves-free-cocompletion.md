@@ -11,7 +11,7 @@ The source constructs left Kan extension along Yoneda using the small category o
 - [Space-valued presheaves on a small infinity-category](../../higher-categories/infinity-category-theory/yoneda-and-presheaves/infinity-presheaf-category.md)
 - [The higher Yoneda embedding](../../higher-categories/infinity-category-theory/yoneda-and-presheaves/infinity-yoneda-embedding.md)
 - [Colimit in an infinity-category](../../higher-categories/infinity-category-theory/limits-and-kan-extensions/infinity-colimit.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Proof depends on
 

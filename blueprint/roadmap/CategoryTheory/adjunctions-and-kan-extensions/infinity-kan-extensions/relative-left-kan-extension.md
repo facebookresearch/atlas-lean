@@ -6,7 +6,7 @@ For a full inclusion i:A0⊆A, an inner fibration p:E→B, a fixed b:A→B and F
 
 - [Relative colimit for an inner fibration](../../higher-categories/infinity-category-theory/limits-and-kan-extensions/relative-infinity-colimit.md)
 - [Infinity-categories of cones and cocones](../../higher-categories/infinity-category-theory/functors-and-equivalences/functors-and-adjunctions/cone-infinity-category.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Sources
 

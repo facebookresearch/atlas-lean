@@ -14,7 +14,7 @@ given K-colimit size is unchanged by the possibly larger domain S.
 
 ## Depends on
 
-- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 - [Colimit in an infinity-category](infinity-colimit.md)
 - [Limit in an infinity-category](infinity-limit.md)
 

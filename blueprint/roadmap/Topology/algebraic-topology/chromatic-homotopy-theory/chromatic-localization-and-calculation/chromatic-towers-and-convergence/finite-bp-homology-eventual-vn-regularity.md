@@ -17,8 +17,8 @@ on the whole comodule.
 
 ## Proof depends on
 
-- [Landweber filtration of finitely presented BP comodules](../../../complex-oriented-cohomology/landweber-exactness-and-realization/landweber-filtration-theorem.md)
-- [Finite-spectrum BP homology is finitely presented](../../../complex-oriented-cohomology/bordism-and-cooperations/finite-spectrum-bp-homology-finite-presentation.md)
+- [Landweber filtration of finitely presented BP comodules](../../../complex-oriented-cohomology/bordism-orientations-and-realization/landweber-exactness-and-realization/landweber-filtration-theorem.md)
+- [Finite-spectrum BP homology is finitely presented](../../../complex-oriented-cohomology/bordism-orientations-and-realization/bordism-and-cooperations/finite-spectrum-bp-homology-finite-presentation.md)
 
 ## Sources
 

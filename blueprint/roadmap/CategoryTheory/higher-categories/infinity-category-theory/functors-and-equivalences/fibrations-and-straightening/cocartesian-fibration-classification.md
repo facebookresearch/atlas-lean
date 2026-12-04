@@ -10,7 +10,7 @@ Take E^op→C^op and apply the bounded-fibre Cartesian theorem in the same ambie
 
 - [Cocartesian Fibration](../../../../../Topology/not-yet-classified/categorical-cocartesian-sections/cocartesian-fibration.md)
 - [The infinity-category of small infinity-categories](../spaces-categories-and-universes/infinity-category-of-small-infinity-categories.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Proof depends on
 

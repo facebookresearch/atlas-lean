@@ -8,7 +8,7 @@ free algebra on c is T(c).
 ## Depends on
 
 - [Monad on an infinity-category](../../adjunctions-and-monadicity/infinity-monad.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Sources
 

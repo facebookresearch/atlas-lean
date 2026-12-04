@@ -7,9 +7,9 @@ the ordinary homotopy category is a separate operation.
 
 ## Depends on
 
-- [Quasi-categories and inner horn fillers](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [Quasi-categories and inner horn fillers](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category.md)
 - [The infinity-category of small spaces](../functors-and-equivalences/spaces-categories-and-universes/infinity-category-of-spaces.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Sources
 

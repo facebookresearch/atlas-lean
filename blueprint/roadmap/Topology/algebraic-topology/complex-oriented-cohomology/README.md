@@ -44,8 +44,6 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 
 ## Further constructions and comparisons
 
-- [Landweber filtration of finitely presented BP comodules](landweber-exactness-and-realization/landweber-filtration-theorem.md)
+- [Landweber filtration of finitely presented BP comodules](bordism-orientations-and-realization/landweber-exactness-and-realization/landweber-filtration-theorem.md)
 
-- [Bordism and cooperations](bordism-and-cooperations/README.md)
-- [Formal groups and orientations](formal-groups-and-orientations/README.md)
-- [Landweber exactness and realization](landweber-exactness-and-realization/README.md)
+- [Bordism, orientations and realization](bordism-orientations-and-realization/README.md)

@@ -6,7 +6,7 @@ the total collection of nondegenerate simplices. Filtered means ω-filtered.
 
 ## Depends on
 
-- [Quasi-categories and inner horn fillers](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [Quasi-categories and inner horn fillers](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category.md)
 - [Simplicial set](../../../../Topology/simplicial-homotopy-theory/simplicial-set.md)
 
 ## Sources

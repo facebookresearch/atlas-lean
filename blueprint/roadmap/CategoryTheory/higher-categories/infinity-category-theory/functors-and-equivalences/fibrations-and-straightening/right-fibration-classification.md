@@ -10,14 +10,14 @@ Apply unmarked straightening and diagram rectification in the ambient V-model, w
 
 - [Is Right Fibration](../../../../../Topology/not-yet-classified/bgtcontravariant-presheaves/is-right-fibration.md)
 - [Space-valued presheaves on a small infinity-category](../../yoneda-and-presheaves/infinity-presheaf-category.md)
-- [Projective model structure on simplicial enriched diagrams](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/projective-simplicial-presheaf-model-structure.md)
+- [Projective model structure on simplicial enriched diagrams](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/enriched-diagrams-and-rectification/projective-simplicial-presheaf-model-structure.md)
 
 ## Proof depends on
 
-- [Enriched diagrams present the coherent functor infinity-category](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
-- [Space-valued straightening is a Quillen equivalence](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/model-structures-and-fibrations/unmarked-straightening-quillen-equivalence.md)
+- [Enriched diagrams present the coherent functor infinity-category](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
+- [Space-valued straightening is a Quillen equivalence](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/model-structures-and-fibrations/unmarked-straightening-quillen-equivalence.md)
 - [Universe enlargement is fully faithful on spaces](../spaces-categories-and-universes/spaces-universe-enlargement.md)
-- [Functor quasi-categories preserve target equivalences](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-quasicategory-target-invariance.md)
+- [Functor quasi-categories preserve target equivalences](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-quasicategory-target-invariance.md)
 
 ## Sources
 

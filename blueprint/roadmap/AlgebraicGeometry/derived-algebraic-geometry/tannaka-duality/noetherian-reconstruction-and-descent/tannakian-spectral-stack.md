@@ -9,7 +9,7 @@ exactly of functors preserving connective and almost perfect objects.
 - [Quasi-coherent infinity-category of a spectral prestack](../spectral-modules-and-quasi-coherent-sheaves/spectral-quasi-coherent-infinity-category.md)
 - [Connective quasi-coherent complex in spectral geometry](../spectral-modules-and-quasi-coherent-sheaves/connective-spectral-quasi-coherent-complex.md)
 - [Pseudo-coherent quasi-coherent complex on a spectral prestack](pseudo-coherent-spectral-complex.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Sources
 

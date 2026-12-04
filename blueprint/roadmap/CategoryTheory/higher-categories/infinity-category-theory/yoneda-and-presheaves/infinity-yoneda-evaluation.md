@@ -14,12 +14,12 @@ Use the chosen locally Kan enriched replacement and its projective presheaf mode
 
 ## Proof depends on
 
-- [The simplicially enriched Yoneda lemma](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/simplicial-enriched-yoneda.md)
-- [Projective model structure on simplicial enriched diagrams](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/projective-simplicial-presheaf-model-structure.md)
-- [Singular realization gives a locally Kan enriched replacement](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/singular-realization-enriched-fibrant-replacement.md)
-- [Enriched diagrams present the coherent functor infinity-category](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
-- [Enriched evaluation presents the derived diagram mapping object](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-evaluation-comparison.md)
-- [Coherent nerve preserves derived mapping spaces](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-mapping-comparison.md)
+- [The simplicially enriched Yoneda lemma](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/simplicial-enriched-yoneda.md)
+- [Projective model structure on simplicial enriched diagrams](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/enriched-diagrams-and-rectification/projective-simplicial-presheaf-model-structure.md)
+- [Singular realization gives a locally Kan enriched replacement](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/singular-realization-enriched-fibrant-replacement.md)
+- [Enriched diagrams present the coherent functor infinity-category](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
+- [Enriched evaluation presents the derived diagram mapping object](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-evaluation-comparison.md)
+- [Coherent nerve preserves derived mapping spaces](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-mapping-comparison.md)
 
 ## Sources
 

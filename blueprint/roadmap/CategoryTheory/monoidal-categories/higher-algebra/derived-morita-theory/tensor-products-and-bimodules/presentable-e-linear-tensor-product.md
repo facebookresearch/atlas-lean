@@ -7,7 +7,7 @@ Fun_E^L(C⊗_E^L D,H) ≃ Fun_E^L(C,Fun_E^L(D,H)) for every presentable stable E
 ## Depends on
 
 - [Presentable stable E-linear category](../stable-linear-categories/presentable-e-linear-category.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Sources
 
