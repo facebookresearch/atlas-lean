@@ -1,0 +1,293 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.CancerGenomics.GrowingPopulationSFS
+
+/-! Tests for the site frequency spectrum of an exponentially growing population.
+
+Level model: values of `sampleWeight`, `singletonSum` (including the closed form at `n = 2`,
+`M = 1`) and Lemma 2.1 at `a = b = 1`.
+
+Process: on the noise `ω₀` with rates `b = 1`, `d = 0` and mutation rate `ν = 2`, every cell
+lives `log 2`, divides, and its mutation clocks tick every `log 2 / 2`; on `[0, log 2)` the
+founder is the only cell alive, and at time `log 2 / 2` its first mutation is the only one that
+has arisen, carried by the whole population. On `ω₁` no cell divides, so the founder dies at
+`log 2` and the tree does not persist. -/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal unitInterval
+
+open Domains.Biology.CancerGenomics.BirthDeathTumourTree
+open Domains.Biology.CancerGenomics.GrowingPopulationSFS
+
+namespace DomainsTest.Biology.CancerGenomics.GrowingPopulationSFS
+
+/-! ### The level model -/
+
+example : sampleWeight 2 1 (1 / 2) = 1 / 2 := by norm_num [sampleWeight]
+
+example : sampleWeight 3 3 1 = 1 := by norm_num [sampleWeight]
+
+example : sampleWeight 3 2 1 = 0 := by norm_num [sampleWeight]
+
+example : sampleWeight 2 3 (1 / 2) = 0 := by norm_num [sampleWeight]
+
+example : singletonSum 2 0 = 0 := by simp [singletonSum]
+
+example : singletonSum 2 1 = 1 / 3 := by norm_num [singletonSum]
+
+example : singletonSum 1 1 = 1 / 2 := by norm_num [singletonSum]
+
+example : singletonSum 2 2 = 2 / 3 := by
+  rw [singletonSum, Finset.sum_Icc_succ_top (by norm_num), Finset.Icc_self,
+    Finset.sum_singleton]
+  norm_num
+
+-- The closed form of `singletonSum_eq` at `n = 2`, `M = 1` gives the value `1 / 3` above.
+example : (2 : ℝ) * ((harmonic (2 + 1) : ℝ) - harmonic 2) - (2 - 1) + 2 * (2 - 1) / (2 + 1) =
+    1 / 3 := by
+  norm_num [harmonic, Finset.sum_range_succ]
+
+-- Lemma 2.1 at `a = b = 1`.
+example : ∫ x in (0 : ℝ)..1, x ^ 1 * (1 - x) ^ 1 = 1 / 6 := by
+  rw [integral_pow_mul_one_sub_pow]
+  norm_num [Nat.factorial]
+
+/-! ### The process -/
+
+example : IsProbabilityMeasure mutationNoiseLaw := inferInstance
+
+/-- The noise in which every potential cell has clock coordinate `1/2`, division coordinate `0`
+and no new mutations at birth, and every mutation clock coordinate is `1/2`. -/
+noncomputable def ω₀ : MutationNoise :=
+  (fun _ ↦ (⟨1 / 2, by norm_num, by norm_num⟩, 0, 0), fun _ ↦ ⟨1 / 2, by norm_num, by norm_num⟩)
+
+/-- The noise `ω₀` with division coordinate `1`: no potential cell divides. -/
+noncomputable def ω₁ : MutationNoise :=
+  (fun _ ↦ (⟨1 / 2, by norm_num, by norm_num⟩, 1, 0), fun _ ↦ ⟨1 / 2, by norm_num, by norm_num⟩)
+
+theorem log_two_pos' : 0 < Real.log 2 := Real.log_pos one_lt_two
+
+theorem lifetime_ω₀ (c : Cell) : lifetime 1 0 ω₀.1 c = Real.log 2 := by
+  simp [lifetime, ω₀, Real.log_inv]
+
+theorem lifetime_ω₁ (c : Cell) : lifetime 1 0 ω₁.1 c = Real.log 2 := by
+  simp [lifetime, ω₁, Real.log_inv]
+
+theorem birthTime_ω₀ (i : ℕ) (p : List Bool) :
+    birthTime 1 0 ω₀.1 i p = p.length * Real.log 2 := by
+  induction p with
+  | nil => simp [birthTime]
+  | cons x p ih =>
+    simp only [birthTime, ih, lifetime_ω₀, List.length_cons, Nat.cast_add, Nat.cast_one]
+    ring
+
+theorem isBorn_ω₀ (i : ℕ) (p : List Bool) : IsBorn 1 1 0 ω₀.1 i p ↔ i < 1 := by
+  induction p with
+  | nil => rfl
+  | cons x p ih =>
+    simp only [IsBorn, ih]
+    simp [Divides, ω₀]
+
+theorem isBorn_ω₁ (i : ℕ) (p : List Bool) : IsBorn 1 1 0 ω₁.1 i p ↔ i < 1 ∧ p = [] := by
+  induction p with
+  | nil => simp [IsBorn]
+  | cons x p ih => simp [IsBorn, Divides, ω₁]
+
+theorem mutationTime_ω₀ (c : Cell) (j : ℕ) :
+    mutationTime 1 0 2 ω₀ c j = c.2.length * Real.log 2 + (j + 1) * (Real.log 2 / 2) := by
+  rw [mutationTime, birthTime_ω₀]
+  simp [ω₀, Real.log_inv, Finset.sum_const, Finset.card_range]
+
+/-- On `[0, log 2)` the founder is the only cell alive. -/
+theorem isAlive_ω₀ {t : ℝ} (ht₀ : 0 ≤ t) (ht : t < Real.log 2) (c : Cell) :
+    IsAlive 1 1 0 ω₀.1 t c ↔ c = (0, []) := by
+  obtain ⟨i, p⟩ := c
+  simp only [IsAlive, BornBy, isBorn_ω₀, birthTime_ω₀, lifetime_ω₀, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨hi, hle⟩, -⟩
+    have hl : (p.length : ℝ) < 1 := by
+      by_contra h
+      push Not at h
+      nlinarith [log_two_pos']
+    refine ⟨by omega, List.length_eq_zero_iff.mp (by exact_mod_cast (Nat.lt_one_iff.mp
+      (by exact_mod_cast hl)))⟩
+  · rintro ⟨rfl, rfl⟩
+    simp only [List.length_nil, Nat.cast_zero, zero_mul, zero_add]
+    exact ⟨⟨zero_lt_one, ht₀⟩, ht⟩
+
+theorem popSize_ω₀ {t : ℝ} (ht₀ : 0 ≤ t) (ht : t < Real.log 2) :
+    popSize 1 1 0 t ω₀.1 = 1 := by
+  have h : {c | IsAlive 1 1 0 ω₀.1 t c} = {((0, []) : Cell)} := by
+    ext c
+    exact isAlive_ω₀ ht₀ ht c
+  rw [popSize, h, Set.ncard_singleton]
+
+theorem familySize_ω₀ {t : ℝ} (ht₀ : 0 ≤ t) (ht : t < Real.log 2) :
+    familySize 1 1 0 t ω₀.1 (0, []) = 1 := by
+  have h : {c' | IsAlive 1 1 0 ω₀.1 t c' ∧ IsDescendant (0, []) c'} = {((0, []) : Cell)} := by
+    ext c
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, isAlive_ω₀ ht₀ ht]
+    constructor
+    · exact fun h ↦ h.1
+    · rintro rfl
+      exact ⟨rfl, rfl, List.nil_suffix⟩
+  rw [familySize, h, Set.ncard_singleton]
+
+/-- At time `log 2 / 2` the founder's first mutation is the only one that has arisen. -/
+theorem mutatedBy_ω₀ (cj : Cell × ℕ) :
+    MutatedBy 1 1 0 2 (Real.log 2 / 2) ω₀ cj ↔ cj = ((0, []), 0) := by
+  obtain ⟨⟨i, p⟩, j⟩ := cj
+  have hL := log_two_pos'
+  simp only [MutatedBy, isBorn_ω₀, mutationTime_ω₀, birthTime_ω₀, lifetime_ω₀, Prod.mk.injEq]
+  constructor
+  · rintro ⟨hi, hle, -⟩
+    have hp : (p.length : ℝ) < 1 := by
+      by_contra h
+      push Not at h
+      nlinarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
+    have hj : (j : ℝ) < 1 := by
+      by_contra h
+      push Not at h
+      nlinarith [(Nat.cast_nonneg p.length : (0 : ℝ) ≤ p.length)]
+    have hp' : p.length = 0 := Nat.lt_one_iff.mp (by exact_mod_cast hp)
+    exact ⟨⟨by omega, List.length_eq_zero_iff.mp hp'⟩, Nat.lt_one_iff.mp (by exact_mod_cast hj)⟩
+  · rintro ⟨⟨rfl, rfl⟩, rfl⟩
+    simp only [List.length_nil, Nat.cast_zero, zero_mul, zero_add, one_mul]
+    exact ⟨zero_lt_one, le_rfl, by linarith⟩
+
+-- The founder's first mutation arises at time `log 2 / 2` (it has arisen by then); its second
+-- one would arise at `log 2`, the end of the founder's life, so it never arises.
+example : MutatedBy 1 1 0 2 (Real.log 2 / 2) ω₀ ((0, []), 0) := (mutatedBy_ω₀ _).2 rfl
+
+example : ¬ MutatedBy 1 1 0 2 (Real.log 2 / 2) ω₀ ((0, []), 1) := by
+  rw [mutatedBy_ω₀]
+  simp
+
+theorem mutatedBy_above_ω₀ {x : ℝ} (cj : Cell × ℕ) :
+    (MutatedBy 1 1 0 2 (Real.log 2 / 2) ω₀ cj ∧
+        x * (popSize 1 1 0 (Real.log 2 / 2) ω₀.1 : ℝ) <
+          familySize 1 1 0 (Real.log 2 / 2) ω₀.1 cj.1) ↔
+      cj = ((0, []), 0) ∧ x < 1 := by
+  have hL := log_two_pos'
+  have h₀ : (0 : ℝ) ≤ Real.log 2 / 2 := by positivity
+  have h₁ : Real.log 2 / 2 < Real.log 2 := by linarith
+  rw [mutatedBy_ω₀, popSize_ω₀ h₀ h₁]
+  constructor
+  · rintro ⟨rfl, h⟩
+    rw [familySize_ω₀ h₀ h₁] at h
+    exact ⟨rfl, by simpa using h⟩
+  · rintro ⟨rfl, h⟩
+    rw [familySize_ω₀ h₀ h₁]
+    exact ⟨rfl, by simpa using h⟩
+
+-- At time `log 2 / 2` one mutation is carried by more than half of the cells, and none by more
+-- than all of them.
+example : aboveCount 1 1 0 2 (Real.log 2 / 2) (1 / 2) ω₀ = 1 := by
+  have h : {cj : Cell × ℕ | MutatedBy 1 1 0 2 (Real.log 2 / 2) ω₀ cj ∧
+      (1 / 2 : ℝ) * (popSize 1 1 0 (Real.log 2 / 2) ω₀.1 : ℝ) <
+        familySize 1 1 0 (Real.log 2 / 2) ω₀.1 cj.1} = {((0, []), 0)} := by
+    ext cj
+    rw [Set.mem_ofPred_eq, mutatedBy_above_ω₀]
+    norm_num
+  rw [aboveCount, h]
+  simp [Set.indicator_apply, tsum_ite_eq]
+
+example : aboveCount 1 1 0 2 (Real.log 2 / 2) 1 ω₀ = 0 := by
+  have h : {cj : Cell × ℕ | MutatedBy 1 1 0 2 (Real.log 2 / 2) ω₀ cj ∧
+      (1 : ℝ) * (popSize 1 1 0 (Real.log 2 / 2) ω₀.1 : ℝ) <
+        familySize 1 1 0 (Real.log 2 / 2) ω₀.1 cj.1} = ∅ := by
+    ext cj
+    rw [Set.mem_ofPred_eq, mutatedBy_above_ω₀]
+    simp
+  rw [aboveCount, h]
+  simp
+
+example : hypergeomWeight 2 2 2 2 = 1 := by norm_num [hypergeomWeight]
+
+example : hypergeomWeight 4 2 2 1 = 2 / 3 := by
+  rw [hypergeomWeight, show Nat.choose 4 2 = 6 by decide]
+  norm_num
+
+example : hypergeomWeight 2 2 2 1 = 0 := by norm_num [hypergeomWeight]
+
+theorem sampleCount_ω₀ (m : ℕ) :
+    sampleCount 1 1 0 2 (Real.log 2 / 2) 1 m ω₀ = ENNReal.ofReal (hypergeomWeight 1 1 1 m) := by
+  have hL := log_two_pos'
+  have h₀ : (0 : ℝ) ≤ Real.log 2 / 2 := by positivity
+  have h₁ : Real.log 2 / 2 < Real.log 2 := by linarith
+  have h : {cj : Cell × ℕ | MutatedBy 1 1 0 2 (Real.log 2 / 2) ω₀ cj} = {((0, []), 0)} := by
+    ext cj
+    exact mutatedBy_ω₀ cj
+  rw [sampleCount, h, tsum_eq_single ((0, []), 0) fun cj hcj ↦ by
+    simp [hcj]]
+  simp [popSize_ω₀ h₀ h₁, familySize_ω₀ h₀ h₁]
+
+-- A sample of the one cell alive at time `log 2 / 2` carries the founder's mutation exactly
+-- once, never zero times.
+example : sampleCount 1 1 0 2 (Real.log 2 / 2) 1 1 ω₀ = 1 := by
+  rw [sampleCount_ω₀]
+  norm_num [hypergeomWeight]
+
+example : sampleCount 1 1 0 2 (Real.log 2 / 2) 1 0 ω₀ = 0 := by
+  rw [sampleCount_ω₀]
+  norm_num [hypergeomWeight]
+
+/-- On `ω₀` the cell `(0, false, …, false)` of generation `⌊t / log 2⌋` is alive at time `t`. -/
+theorem isAlive_replicate_ω₀ {t : ℝ} (ht : 0 ≤ t) :
+    IsAlive 1 1 0 ω₀.1 t (0, List.replicate ⌊t / Real.log 2⌋₊ false) := by
+  have hL := log_two_pos'
+  have h1 := Nat.floor_le (div_nonneg ht hL.le)
+  have h2 := Nat.lt_floor_add_one (t / Real.log 2)
+  refine ⟨⟨(isBorn_ω₀ _ _).2 zero_lt_one, ?_⟩, ?_⟩
+  · rw [birthTime_ω₀, List.length_replicate]
+    rwa [le_div_iff₀ hL] at h1
+  · rw [birthTime_ω₀, lifetime_ω₀, List.length_replicate]
+    rw [div_lt_iff₀ hL] at h2
+    linarith
+
+example : ω₀.1 ∈ Persists 1 1 0 := fun _ ht ↦ ⟨_, isAlive_replicate_ω₀ ht⟩
+
+theorem not_isAlive_ω₁ (c : Cell) : ¬ IsAlive 1 1 0 ω₁.1 (Real.log 2) c := by
+  obtain ⟨i, p⟩ := c
+  rintro ⟨⟨hb, -⟩, hlt⟩
+  obtain ⟨-, rfl⟩ := (isBorn_ω₁ i p).1 hb
+  simp [birthTime, lifetime_ω₁] at hlt
+
+example : ω₁.1 ∉ Persists 1 1 0 := fun h ↦ by
+  obtain ⟨c, hc⟩ := h (Real.log 2) log_two_pos'.le
+  exact not_isAlive_ω₁ c hc
+
+-- At time `0` the founder of `ω₀` has an infinite line of descent; that of `ω₁` does not.
+example : immortalCount 1 1 0 0 ω₀.1 = 1 := by
+  have h : {c | IsAlive 1 1 0 ω₀.1 0 c ∧
+      ∀ s, 0 ≤ s → ∃ c', IsDescendant c c' ∧ IsAlive 1 1 0 ω₀.1 s c'} = {((0, []) : Cell)} := by
+    ext c
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, isAlive_ω₀ le_rfl log_two_pos']
+    constructor
+    · exact fun h ↦ h.1
+    · rintro rfl
+      exact ⟨rfl, fun s hs ↦ ⟨(0, List.replicate ⌊s / Real.log 2⌋₊ false),
+        ⟨rfl, List.nil_suffix⟩, isAlive_replicate_ω₀ hs⟩⟩
+  rw [immortalCount, h, Set.ncard_singleton]
+
+example : immortalCount 1 1 0 0 ω₁.1 = 0 := by
+  have h : {c | IsAlive 1 1 0 ω₁.1 0 c ∧
+      ∀ s, 0 ≤ s → ∃ c', IsDescendant c c' ∧ IsAlive 1 1 0 ω₁.1 s c'} = ∅ := by
+    ext c
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+    intro _ hs
+    obtain ⟨c', -, hc'⟩ := hs (Real.log 2) log_two_pos'.le
+    exact not_isAlive_ω₁ c' hc'
+  rw [immortalCount, h, Set.ncard_empty]
+
+end DomainsTest.Biology.CancerGenomics.GrowingPopulationSFS
