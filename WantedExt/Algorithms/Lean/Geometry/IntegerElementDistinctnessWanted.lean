@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.AlignmentFilterLowerBound
+public import CSLibExt.Algorithms.Lean.Geometry.AlignmentFilterLowerBound
 import Batteries.Util.ProofWanted
 
 /-!
@@ -16,7 +16,7 @@ import Batteries.Util.ProofWanted
 
 Lubiw and Rácz proved that bounded-order algebraic decision trees deciding element distinctness
 for all integer inputs have height `Ω(n log n)`. The proved reduction
-`Domains.Biology.ComputationalBiology.AlignmentFilterLowerBound.le_height_of_decidesAllGood`
+`Cslib.Algorithms.Lean.Geometry.AlignmentFilterLowerBound.le_height_of_decidesAllGood`
 transfers any such bound to trees deciding whether every alignment segment is good, as in the
 proof of Theorem 2 of Jain, Koren, Dilthey, Phillippy and Aluru (2018).
 
@@ -34,9 +34,9 @@ distinctness has height at least `c * n * Real.log n`.
   Theorem 2 and its proof, <https://doi.org/10.1093/bioinformatics/bty597>.
 -/
 
-namespace Domains.Biology.ComputationalBiology.AlignmentFilterLowerBound
+namespace WantedExt.Algorithms.Lean.Geometry.IntegerElementDistinctnessWanted
 
-open Cslib.Algorithms.Lean.Geometry
+open Cslib.Algorithms.Lean.Geometry Cslib.Algorithms.Lean.Geometry.AlignmentFilterLowerBound
 
 /-- **Integer element distinctness needs `Ω(n log n)` tests.** For every order `d ≥ 1` there are
 a real `c > 0` and a natural `N₀` such that for every `n ≥ N₀` with `n ≥ 1`, every algebraic
@@ -50,4 +50,4 @@ theorem_wanted exists_le_height_of_decidesIntegerDistinctness (d : ℕ) [NeZero 
     ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ n, N₀ ≤ n → ∀ [NeZero n] (T : AlgebraicDecisionTree n d),
       DecidesIntegerDistinctness T → c * n * Real.log n ≤ T.height
 
-end Domains.Biology.ComputationalBiology.AlignmentFilterLowerBound
+end WantedExt.Algorithms.Lean.Geometry.IntegerElementDistinctnessWanted

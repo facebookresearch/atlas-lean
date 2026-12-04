@@ -61,7 +61,7 @@ charged.
 namespace MathlibExt.Algorithms.DominatedIntervalFilter
 
 /-- **Weighted integer segment.** A segment has integer endpoints `start` and `stop` with
-`start ≤ stop` on the query coordinate and a score `score` in a linearly ordered type.
+`start ≤ stop` on the query coordinate and a score `score : α`.
 
 Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
 for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
@@ -977,9 +977,10 @@ theorem sweep_visits_le : (sweep S).visits ≤ (goodSet S).card + (eventCoords S
   rw [h3] at h1
   omega
 
-/-- **Theorem 1: the sweep runs in `O(n log n)`.** For a finite linearly ordered index type with
-`n` segments, charging each insertion, deletion and walk visit of `sweep S` the amount
-`Nat.log 2 n + 1`, the total cost is at most `5 * n * (Nat.log 2 n + 1)`.
+/-- **Theorem 1, charged form: the tree operations of the sweep cost `O(n log n)`.** For a finite
+linearly ordered index type with `n` segments, charging each insertion, deletion and walk visit
+of `sweep S` the amount `Nat.log 2 n + 1`, the total cost is at most
+`5 * n * (Nat.log 2 n + 1)`. Sorting the event coordinates is not charged.
 
 Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
 for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
