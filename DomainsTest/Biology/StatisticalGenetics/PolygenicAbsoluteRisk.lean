@@ -14,11 +14,23 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 open MeasureTheory Set
 open scoped ENNReal
-open MathlibExt.Biology.StatisticalGenetics.PolygenicAbsoluteRisk
+open Domains.Biology.StatisticalGenetics.PolygenicAbsoluteRisk
 
 namespace PolygenicAbsoluteRiskTest
 
-private lemma one_year_from_constant_hazards (β Z : Fin 1 → ℝ) (baseline death : ℝ)
+private lemma integral_constant_rate (d c : ℝ) (hc : c ≠ 0) :
+    (∫ u in (40 : ℝ)..(40 + 1), d * Real.exp (-((u - 40) * c))) =
+      d * ((1 - Real.exp (-c)) / c) := by
+  rw [intervalIntegral.integral_const_mul]
+  have harg (u : ℝ) : -((u - 40) * c) = -c * u - (-c * 40) := by ring
+  simp_rw [harg]
+  rw [intervalIntegral.integral_comp_mul_sub Real.exp (neg_ne_zero.mpr hc), integral_exp]
+  have hright : -c * (40 + 1) - -c * 40 = -c := by ring
+  rw [hright, sub_self, Real.exp_zero, smul_eq_mul]
+  change d * ((-c)⁻¹ * (Real.exp (-c) - 1)) = d * ((1 - Real.exp (-c)) / c)
+  rw [inv_neg, neg_mul, ← mul_neg, neg_sub, div_eq_inv_mul]
+
+private lemma one_year_from_constant_hazards {K : ℕ} (β Z : Fin K → ℝ) (baseline death : ℝ)
     (hc : baseline * Real.exp (β ⬝ᵥ Z) + death ≠ 0) :
     absoluteRisk β Z (fun _ ↦ baseline) (fun _ _ ↦ death) 40 1 =
       baseline * Real.exp (β ⬝ᵥ Z) * ((1 - Real.exp (-(baseline * Real.exp (β ⬝ᵥ Z) + death))) /
@@ -28,14 +40,8 @@ private lemma one_year_from_constant_hazards (β Z : Fin 1 → ℝ) (baseline de
   have h40 : (40 : ℝ) ≤ 40 + 1 := by norm_num
   rw [absoluteRisk_eq_integral_Ioc (by norm_num), ← intervalIntegral.integral_of_le h40]
   change (∫ u in (40 : ℝ)..(40 + 1), d * Real.exp (-(∫ _ in (40 : ℝ)..u, c))) = _
-  simp only [intervalIntegral.integral_const, smul_eq_mul, intervalIntegral.integral_const_mul]
-  have harg (u : ℝ) : -((u - 40) * c) = -c * u - (-c * 40) := by ring
-  simp_rw [harg]
-  rw [intervalIntegral.integral_comp_mul_sub Real.exp (neg_ne_zero.mpr hc), integral_exp]
-  have hright : -c * (40 + 1) - -c * 40 = -c := by ring
-  rw [hright, sub_self, Real.exp_zero, smul_eq_mul]
-  change d * ((-c)⁻¹ * (Real.exp (-c) - 1)) = d * ((1 - Real.exp (-c)) / c)
-  rw [inv_neg, neg_mul, ← mul_neg, neg_sub, div_eq_inv_mul]
+  simp only [intervalIntegral.integral_const, smul_eq_mul]
+  exact integral_constant_rate d c hc
 
 private lemma log_two_score : (fun _ : Fin 1 ↦ (1 : ℝ)) ⬝ᵥ (fun _ ↦ Real.log 2) = Real.log 2 := by
   simp [dotProduct]
@@ -63,13 +69,31 @@ example : absoluteRisk (fun _ : Fin 1 ↦ 1) (fun _ ↦ Real.log 2) (fun _ ↦ 1
     0 := by
   rw [absoluteRisk_eq_integral_Ioc le_rfl, add_zero, Ioc_self, setIntegral_empty]
 
--- Independent check of mass conservation: the competing event density is twice the disease
--- event density, so its mass is 2(1 - exp(-3))/3, with exp(-3) still event-free.
+-- With no risk factors, the disease hazard is the baseline.
+example :
+    absoluteRisk (0 : Fin 0 → ℝ) 0 (fun _ ↦ 1) (fun _ _ ↦ 2) 40 1 = (1 - Real.exp (-3)) / 3 := by
+  rw [one_year_from_constant_hazards]
+  all_goals norm_num
+
+-- Independent check of mass conservation: integrate the competing event density
+-- directly, and add the independently computed disease risk and event-free mass.
 example :
     absoluteRisk (fun _ : Fin 1 ↦ 1) (fun _ ↦ Real.log 2) (fun _ ↦ 1 / 2) (fun _ _ ↦ 2) 40 1 +
-      2 * ((1 - Real.exp (-3)) / 3) + Real.exp (-3) = 1 := by
+      (∫ u in (40 : ℝ)..(40 + 1), 2 * Real.exp (-(∫ _ in (40 : ℝ)..u, (3 : ℝ)))) +
+      Real.exp (-(∫ _ in (40 : ℝ)..(40 + 1), (3 : ℝ))) = 1 := by
   rw [with_mortality]
+  simp only [intervalIntegral.integral_const, smul_eq_mul,
+    integral_constant_rate 2 3 (by norm_num)]
+  norm_num
   ring
+
+example :
+    absoluteRisk (fun _ : Fin 1 ↦ 1) (fun _ ↦ Real.log 2) (fun _ ↦ 1 / 2) (fun _ _ ↦ 2) 40 1 ∈
+      Ico 0 1 := by
+  rw [with_mortality]
+  have hpos := Real.exp_pos (-3)
+  have hlt := Real.exp_lt_one_iff.mpr (show (-3 : ℝ) < 0 by norm_num)
+  exact ⟨by linarith, by linarith⟩
 
 example :
     absoluteRisk (fun _ : Fin 1 ↦ 1) (fun _ ↦ Real.log 2) (fun _ ↦ 1 / 2) (fun _ _ ↦ 2) 40 1 <
@@ -126,8 +150,10 @@ example :
 
 -- Double the relative risk at fixed age and mortality: risk goes up, but does not double.
 example :
-    let R₁ := absoluteRisk (fun _ : Fin 1 ↦ 1) (fun _ ↦ Real.log 2) (fun _ ↦ 1 / 2) (fun _ _ ↦ 0) 40 1
-    let R₂ := absoluteRisk (fun _ : Fin 1 ↦ 2) (fun _ ↦ Real.log 2) (fun _ ↦ 1 / 2) (fun _ _ ↦ 0) 40 1
+    let R₁ :=
+      absoluteRisk (fun _ : Fin 1 ↦ 1) (fun _ ↦ Real.log 2) (fun _ ↦ 1 / 2) (fun _ _ ↦ 0) 40 1
+    let R₂ :=
+      absoluteRisk (fun _ : Fin 1 ↦ 2) (fun _ ↦ Real.log 2) (fun _ ↦ 1 / 2) (fun _ _ ↦ 0) 40 1
     R₁ < R₂ ∧ R₂ < 2 * R₁ := by
   dsimp only
   rw [without_mortality]

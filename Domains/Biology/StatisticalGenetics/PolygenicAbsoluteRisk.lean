@@ -53,7 +53,7 @@ set_option autoImplicit false
 
 open MeasureTheory Set
 
-namespace MathlibExt.Biology.StatisticalGenetics.PolygenicAbsoluteRisk
+namespace Domains.Biology.StatisticalGenetics.PolygenicAbsoluteRisk
 
 variable {K : ℕ}
 
@@ -61,10 +61,11 @@ variable {K : ℕ}
 and a fixed vector `Z` of `K` risk factors, put $I(u)=I_0(u)\exp(\beta\cdot Z)$ and let `m u Z`
 be the other-cause mortality hazard. The risk from age `a` over horizon `s`, conditional on
 being alive and disease-free at `a`, is $\int_a^{a+s} I(u)\exp(-\int_a^u (I(v)+m(v,Z))\,dv)\,du$.
-The probability interpretation uses `s ≥ 0` and nonnegative, interval-integrable hazards on the
-horizon. As a real-valued definition it uses oriented interval integrals with Mathlib's usual
-Bochner integral convention (zero on nonintegrable inputs to a Bochner integral). An empty
-covariate vector has dot product zero, so the disease hazard is then the baseline itself.
+Age `a` and horizon `s` use the same time unit, and hazards are rates per that unit. The
+probability interpretation uses `a ≥ 0`, `s ≥ 0` and nonnegative, interval-integrable hazards
+on the horizon. The definition itself uses oriented interval integrals with Mathlib's usual
+Bochner convention (zero on nonintegrable inputs to a Bochner integral). An empty covariate
+vector has dot product zero, so the disease hazard is then the baseline itself.
 
 Source: Chatterjee, Shi and García-Closas (2016), Box 1, absolute risk formula. -/
 noncomputable def absoluteRisk (β Z : Fin K → ℝ) (I₀ : ℝ → ℝ)
@@ -117,9 +118,9 @@ private theorem integral_hazard_mul_survival {h : ℝ → ℝ} {b : ℝ}
   linarith
 
 /-- **Conservation of disease, death and event-free mass.** If the baseline and competing hazards
-are interval-integrable on `a..(a+s)`, the absolute risk, the integral of the competing mortality
-hazard times event-free survival, and the survival at `a+s` sum to one. This identity for oriented
-integrals does not require the hazards to be nonnegative or the horizon to be forward. -/
+are interval-integrable on `a..(a+s)`, the disease risk, the integral of the product of the
+competing hazard and event-free survival, and the event-free survival at `a+s` sum to one.
+This identity for oriented integrals does not require nonnegative hazards or a forward horizon. -/
 theorem absoluteRisk_add_death_add_survival
     (hI₀ : IntervalIntegrable I₀ volume a (a + s))
     (hm : IntervalIntegrable (fun u ↦ m u Z) volume a (a + s)) :
@@ -148,8 +149,11 @@ theorem absoluteRisk_mem_Ico (hs : 0 ≤ s) (hI₀ : IntervalIntegrable I₀ vol
     absoluteRisk β Z I₀ m a s ∈ Ico 0 1 := by
   let S (u : ℝ) := Real.exp (-(∫ v in a..u, I₀ v * Real.exp (β ⬝ᵥ Z) + m v Z))
   have hab := le_add_of_nonneg_right (a := a) hs
-  refine ⟨intervalIntegral.integral_nonneg hab (fun u hu ↦ ?_), ?_⟩
-  · exact mul_nonneg (mul_nonneg (hI₀_nonneg u hu) (Real.exp_pos _).le) (Real.exp_pos _).le
+  refine ⟨?_, ?_⟩
+  · rw [absoluteRisk_eq_integral_Ioc hs]
+    refine setIntegral_nonneg measurableSet_Ioc fun u hu ↦ ?_
+    exact mul_nonneg (mul_nonneg (hI₀_nonneg u ⟨hu.1.le, hu.2⟩) (Real.exp_pos _).le)
+      (Real.exp_pos _).le
   · have hdeath : 0 ≤ ∫ u in a..(a + s), m u Z * S u :=
       intervalIntegral.integral_nonneg hab fun u hu ↦
         mul_nonneg (hm_nonneg u hu) (Real.exp_pos _).le
@@ -279,6 +283,16 @@ theorem absoluteRisk_not_proportional_relativeRisk (hZ : Z ≠ 0) (hs : 0 ≤ s)
   rw [hc γ, hg, Real.exp_log (by positivity), hmul] at h
   exact lt_irrefl 1 h
 
+/-- **Mean disease hazard at age `a`.** Under a covariate measure `F a`, the integral of the
+proportional disease hazard equals the age-`a` baseline times the integral of relative risk.
+This is an identity of Bochner integrals; no normalization of `F a` is needed.
+
+Source: Chatterjee, Shi and García-Closas (2016), Box 1, equation for overall incidence. -/
+theorem integral_disease_hazard_eq (β : Fin K → ℝ) (I₀ : ℝ → ℝ)
+    (F : ℝ → Measure (Fin K → ℝ)) (a : ℝ) :
+    (∫ z, I₀ a * Real.exp (β ⬝ᵥ z) ∂(F a)) = I₀ a * ∫ z, Real.exp (β ⬝ᵥ z) ∂(F a) :=
+  MeasureTheory.integral_const_mul _ _
+
 /-- **Baseline-hazard recovery.** Given coefficients `β`, suppose the age-`a` at-risk covariate
 law `F a` is a probability measure and the relative risk is integrable under `F a`. Its mean is
 strictly positive. A registry incidence `Ibar` equals the mean of the covariate-specific disease
@@ -293,6 +307,6 @@ theorem baseline_hazard_eq_div_iff (β : Fin K → ℝ) (I₀ : ℝ → ℝ)
       (I₀ a = Ibar / (∫ z, Real.exp (β ⬝ᵥ z) ∂(F a)) ↔
         Ibar = ∫ z, I₀ a * Real.exp (β ⬝ᵥ z) ∂(F a)) := by
   have hpos := integral_exp_pos hRR
-  exact ⟨hpos, by rw [MeasureTheory.integral_const_mul, eq_div_iff hpos.ne', eq_comm]⟩
+  exact ⟨hpos, by rw [integral_disease_hazard_eq, eq_div_iff hpos.ne', eq_comm]⟩
 
-end MathlibExt.Biology.StatisticalGenetics.PolygenicAbsoluteRisk
+end Domains.Biology.StatisticalGenetics.PolygenicAbsoluteRisk
