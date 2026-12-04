@@ -15,8 +15,11 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Mathlib.RingTheory.Binomial
+public import MathlibExt.NumberTheory.FibonacciBinomialSum
 public import MathlibExt.NumberTheory.KFibonacciAlternatingBinomial
 public import MathlibExt.NumberTheory.KFibonacciBinomialTruncation
+public import MathlibExt.NumberTheory.KFibonacciTruncatedRecurrence
+public import MathlibExt.NumberTheory.GoldenRatioBinomialSeries
 
 /-!
 # Lagrange inversion and the `k`-Fibonacci numbers
@@ -76,24 +79,6 @@ public theorem_wanted kFibonacci_root_pow_eq_binomial_series (k n : ℕ) (hk : 2
         ((Ring.choose ((k * (ℓ + 1) + ℓ : ℕ) - (n : ℤ)) ℓ : ℤ) : ℝ) / 2 ^ ((k + 1) * ℓ)) S ∧
       α ^ n = 2 ^ n - n * (2 : ℝ) ^ ((n : ℤ) - k - 1) * S
 
-/-- **Binomial series for the powers of the golden ratio.** Let $\varphi = (1 + \sqrt{5})/2$ be
-the golden ratio, and for an integer $x$ and a natural number $j$ let
-$\binom{x}{j} = x(x-1)\cdots(x-j+1)/j!$. For every natural number $n \ge 1$ the series
-$S_n = \sum_{\ell \ge 0} \frac{1}{\ell + 1} \binom{3\ell + 2 - n}{\ell} 2^{-3\ell}$ converges
-absolutely and $\varphi^n = 2^n - n \, 2^{n-3} S_n$. Moreover, the series
-$\sum_{\ell \ge 0} \frac{1}{\ell + 1} \binom{3\ell + 1}{\ell} 2^{-(3\ell + 2)}$ converges
-absolutely to $2 - \varphi$.
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1, Corollary 5
-(`jis-2024-24.1.1-cor-5`). -/
-public theorem_wanted goldenRatio_pow_eq_binomial_series :
-    (∀ n : ℕ, 1 ≤ n → ∃ S : ℝ, HasSum (fun ℓ : ℕ => 1 / ((ℓ : ℝ) + 1) *
-        ((Ring.choose ((3 * ℓ + 2 : ℕ) - (n : ℤ)) ℓ : ℤ) : ℝ) / 2 ^ (3 * ℓ)) S ∧
-      Real.goldenRatio ^ n = 2 ^ n - n * (2 : ℝ) ^ ((n : ℤ) - 3) * S) ∧
-    HasSum (fun ℓ : ℕ => 1 / ((ℓ : ℝ) + 1) * ((3 * ℓ + 1).choose ℓ : ℝ) / 2 ^ (3 * ℓ + 2))
-      (2 - Real.goldenRatio)
-
 /-- **Binomial series summed at the $k$-Fibonacci root.** Let $k \ge 2$ be a natural number and
 $\rho > 0$ a real number with $\rho^k = 1 + \rho + \cdots + \rho^{k-1}$, and for an integer $x$
 and a natural number $j$ let $\binom{x}{j} = x(x-1)\cdots(x-j+1)/j!$. Then for every integer
@@ -132,72 +117,6 @@ public theorem_wanted hasSum_binomial_series_kFibonacci_asymptotic (k n : ℕ) (
           (if ℓ = 0 then 0 else Ring.choose (((k + 1) * ℓ : ℕ) - (n : ℤ)) (ℓ - 1)) : ℤ) : ℝ) /
         2 ^ ((k + 1) * ℓ))
       ((α - 1) / ((k + 1) * α - 2 * k) * α ^ ((n : ℤ) - 1))
-
-/-- **$k$-Fibonacci numbers as truncated binomial sums.** Let $k \ge 2$ and let
-$(F_n)_{n \ge 0}$ be the $k$-Fibonacci sequence, given by $F_0 = \dots = F_{k-2} = 0$,
-$F_{k-1} = 1$ and $F_{m+k} = F_m + F_{m+1} + \dots + F_{m+k-1}$ for all $m \ge 0$. For integers
-$a$ and $j \ge 0$ write $\binom{a}{j} = a(a-1)\cdots(a-j+1)/j!$, and put $\binom{a}{-1} = 0$.
-For $n \ge 2$ let $G_n^{(k)}$ be the truncated binomial sum
-$G_n^{(k)} = 2^{n-2} \sum_{\ell=0}^{\lfloor (n-1)/(k+1) \rfloor} \left(\binom{(k+1)\ell-n}{\ell} -
-\binom{(k+1)\ell-n}{\ell-1}\right) 2^{-(k+1)\ell}$. Then $F_{n+k-2} = G_n^{(k)}$ for every
-$n \ge 2$.
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1, Theorem 9
-(`jis-2024-24.1.1-thm-9`). -/
-public theorem_wanted kFibonacci_eq_kFibonacciBinomialTruncation (k n : ℕ) (hk : 2 ≤ k)
-    (hn : 2 ≤ n) (F : ℕ → ℤ) (hF0 : ∀ i < k - 1, F i = 0) (hF1 : F (k - 1) = 1)
-    (hrec : ∀ m, F (m + k) = ∑ i ∈ Finset.range k, F (m + i)) :
-    (F (n + k - 2) : ℚ) = kFibonacciBinomialTruncation k n
-
-/-- **Recurrence for the truncated binomial sums.** Let $G_n^{(k)}$ be the truncated binomial
-sum. For all natural numbers $k \ge 2$ and $n \ge 2$,
-$G_{n+k+1}^{(k)} = 2 G_{n+k}^{(k)} - G_n^{(k)}$.
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1,
-Proposition 11 (`jis-2024-24.1.1-prop-11`). -/
-public theorem_wanted kFibonacciBinomialTruncation_recurrence (k n : ℕ) (hk : 2 ≤ k)
-    (hn : 2 ≤ n) :
-    kFibonacciBinomialTruncation k (n + k + 1) =
-      2 * kFibonacciBinomialTruncation k (n + k) - kFibonacciBinomialTruncation k n
-
-/-- **Binomial-sum formula for the $k$-Fibonacci numbers.** Let $k \ge 2$ and let
-$(F_n)_{n \ge 0}$ be the $k$-Fibonacci sequence, given by $F_0 = \dots = F_{k-2} = 0$,
-$F_{k-1} = 1$ and $F_{m+k} = F_m + F_{m+1} + \dots + F_{m+k-1}$ for all $m \ge 0$. For integers
-$a$ and $j \ge 0$ write $\binom{a}{j} = a(a-1)\cdots(a-j+1)/j!$, and put $\binom{a}{-1} = 0$.
-Then for every $n \ge k$,
-$$F_n = 2^{n-k} \sum_{\ell=0}^{\lfloor (n-k+1)/(k+1) \rfloor} \left(\binom{(k+1)\ell+k-n-2}{\ell} -
-\binom{(k+1)\ell+k-n-2}{\ell-1}\right) 2^{-(k+1)\ell}.$$
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1,
-Corollary 12 (`jis-2024-24.1.1-cor-12`). -/
-public theorem_wanted kFibonacci_eq_binomial_sum (k n : ℕ) (hk : 2 ≤ k) (hkn : k ≤ n)
-    (F : ℕ → ℤ) (hF0 : ∀ i < k - 1, F i = 0) (hF1 : F (k - 1) = 1)
-    (hrec : ∀ m, F (m + k) = ∑ i ∈ Finset.range k, F (m + i)) :
-    (F n : ℚ) = 2 ^ (n - k) * ∑ ℓ ∈ Finset.range ((n - k + 1) / (k + 1) + 1),
-      ((Ring.choose (((k + 1) * ℓ + k : ℕ) - (n : ℤ) - 2) ℓ -
-        (if ℓ = 0 then 0 else Ring.choose (((k + 1) * ℓ + k : ℕ) - (n : ℤ) - 2) (ℓ - 1)) :
-          ℤ) : ℚ) / 2 ^ ((k + 1) * ℓ)
-
-/-- **Fibonacci numbers as a truncated binomial sum.** Let $F_n$ be the Fibonacci numbers
-($F_0 = 0$, $F_1 = 1$, $F_{n+2} = F_{n+1} + F_n$), and for an integer $x$ and a natural number
-$j$ let $\binom{x}{j} = x(x-1)\cdots(x-j+1)/j!$. For every natural number $n \ge 2$,
-$$
-F_n = 2^{n-2} \sum_{\ell=0}^{\lfloor (n-1)/3 \rfloor}
-\left(\binom{3\ell - n}{\ell} - \binom{3\ell - n}{\ell - 1}\right) 2^{-3\ell},
-$$
-where the term $\binom{3\ell - n}{\ell - 1}$ is taken to be $0$ for $\ell = 0$.
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1,
-Corollary 13 (`jis-2024-24.1.1-cor-13`). -/
-public theorem_wanted fib_eq_binomial_sum (n : ℕ) (hn : 2 ≤ n) :
-    (Nat.fib n : ℚ) = 2 ^ (n - 2) * ∑ ℓ ∈ Finset.range ((n - 1) / 3 + 1),
-      ((Ring.choose ((3 * ℓ : ℕ) - (n : ℤ)) ℓ -
-        (if ℓ = 0 then 0 else Ring.choose ((3 * ℓ : ℕ) - (n : ℤ)) (ℓ - 1)) : ℤ) : ℚ) /
-        2 ^ (3 * ℓ)
 
 end
 
