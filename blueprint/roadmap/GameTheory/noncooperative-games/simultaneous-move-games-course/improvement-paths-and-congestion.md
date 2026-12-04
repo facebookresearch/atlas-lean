@@ -38,7 +38,7 @@ In cost form the same holds with improvement meaning a strict *decrease* of the 
 
 ### Congestion games and Rosenthal's potential
 
-A **congestion game** has a finite set of resources $E$; each player $i$ chooses a nonempty subset of resources from a given finite family $\mathcal{A}_i$; resource $e$ used by $k$ players costs each of them $c_e(k)$; a player's cost is the sum over the resources she uses. Write $n_e(s)$ for the number of users of $e$ at profile $s$.
+A **congestion game** has a finite set of resources $E$; each player $i$ chooses a subset of resources from a nonempty finite family $\mathcal{A}_i$ (the empty subset is allowed); resource $e$ used by $k$ players costs each of them $c_e(k)$; a player's cost is the sum over the resources she uses. Write $n_e(s)$ for the number of users of $e$ at profile $s$.
 
 **Theorem (Rosenthal).** $\Psi(s) = \sum_{e \in E} \sum_{k = 1}^{n_e(s)} c_e(k)$ is an exact potential in cost form: when player $i$ switches from $S$ to $S'$, her cost and $\Psi$ change by the same amount. (Rosenthal 1973, p. 66, display (\*); Monderer and Shapley, §3, Theorem 3.1 and formula (3.2).)
 

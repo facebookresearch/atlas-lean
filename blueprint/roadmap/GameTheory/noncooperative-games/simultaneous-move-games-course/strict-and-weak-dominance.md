@@ -15,6 +15,7 @@ After this unit you can:
 
 - Week 1: best replies and pure Nash equilibrium.
 - Probability vectors on a finite set; expected value of a finite random variable. (Week 5 develops mixed profiles in full; here a mixture is only used by one player, compared against fixed pure opponent profiles.)
+- Forward reference: the theorem on mixed equilibria below and exercise B3 use mixed profiles and the support condition of weeks 5 and 6. Read them after week 6, or take the support condition on trust until then; nothing in weeks 5 and 6 depends on this unit.
 
 ## Lesson
 
@@ -46,7 +47,7 @@ Row's utilities, against columns L and R, are T: (3, 0), M: (0, 3), B: (c, c) wi
 
 - No pure action strictly dominates B: T gives 0 < c against R, and M gives 0 < c against L.
 - The mixture $(\tfrac12, \tfrac12, 0)$ gives $\tfrac32$ against both columns, so it strictly dominates B exactly when $c < \tfrac32$.
-- More generally $(x, 1 - x, 0)$ gives $3x$ against L and $3(1 - x)$ against R; both exceed $c$ iff $c/3 < x < 1 - c/3$, an interval that is nonempty iff $c < \tfrac32$. A mixture that puts weight on B itself only dilutes the comparison. So B is strictly dominated by some mixture iff $c < \tfrac32$.
+- More generally $(x, 1 - x, 0)$ gives $3x$ against L and $3(1 - x)$ against R; both exceed $c$ iff $c/3 < x < 1 - c/3$, an interval that is nonempty iff $c < \tfrac32$. A mixture $(x, y, z)$ that also puts weight $z$ on B is B itself if $z = 1$; if $z < 1$ it earns $3x + cz$ against L and $3y + cz$ against R, and $3x + cz > c \iff \frac{3x}{1 - z} > c$ (likewise for $y$), so it strictly dominates B exactly when the renormalized mixture $(\frac{x}{1 - z}, \frac{y}{1 - z}, 0)$ of T and M does. So B is strictly dominated by some mixture iff $c < \tfrac32$.
 - At $c = \tfrac32$: against the belief "L with probability $\tfrac12$", T and M give $\tfrac32$ and B gives $\tfrac32$, so B is a best reply and is not strictly dominated.
 
 ## Exercises
@@ -71,7 +72,7 @@ Row's utilities, against columns L and R, are T: (3, 0), M: (0, 3), B: (c, c) wi
 
 **A2.** The point mass at $b$ gives $u_i(b, s_{-i})$, and strict dominance of $b$ says $u_i(b, s_{-i}) > u_i(a, s_{-i})$ for all $s_{-i}$ and $a \ne b$.
 
-**B1.** No. $(x, 1 - x, 0)$ would need $3x \ge 2$ and $3(1 - x) \ge 2$, i.e. $x \ge \tfrac23$ and $x \le \tfrac13$, impossible. Mixtures with weight on B are worse still against at least one column. So B is not even weakly dominated.
+**B1.** No. Weak dominance needs a mixture $(x, y, z)$ earning at least 2 against both columns. If $z < 1$ this means $3x + 2z \ge 2$ and $3y + 2z \ge 2$, i.e. $x \ge \tfrac23(1 - z)$ and $y \ge \tfrac23(1 - z)$, so $x + y \ge \tfrac43(1 - z) > 1 - z = x + y$, a contradiction. If $z = 1$ the mixture is B itself, which ties B everywhere and fails the strict-somewhere clause. So B is not even weakly dominated. (Weight on B does not hurt: $(\tfrac14, \tfrac14, \tfrac12)$ earns $\tfrac74$ against both columns, more than $(\tfrac12, \tfrac12, 0)$, but still less than 2.)
 
 **B2.** Against L: $1 \ge 1$ (tie). Against R: $1 > 0$. So T is no worse everywhere and strictly better against R: weak dominance. It is not strict because of the tie at L.
 
@@ -99,4 +100,4 @@ Now let $b$ be the action in the support of $q$ that was removed *earliest*, and
 
 - [The mixed-dominance threshold and a weakly dominated equilibrium action](https://github.com/facebookresearch/atlas-lean/blob/a3dcc44cd36d7008d3947051cfc3c02534ecba34/MathlibExtTest/GameTheory/StrategicFormExercises/MixedDominance.lean#L135): `half_isStrictlyDominatedByMixed_iff`, `not_isStrictlyDominatedByMixed_single`, `weakGame_isMixedNash`.
 - [Opponent restrictions and the support of a dominating mixture](https://github.com/facebookresearch/atlas-lean/blob/4ed768b6cfc14040e73ff3ece9772de705a10481/MathlibExt/GameTheory/BestReplyAlternative.lean#L275): `exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed`.
-- [Replacing a deleted witness by a mixture of current survivors](https://github.com/facebookresearch/atlas-lean/blob/f260bad3714953bfc33e70a5bed2cb8a67f20ddb/MathlibExt/GameTheory/FiniteRationalizability.lean#L643): `isStrictlyDominatedIn_of_isStrictlyDominatedByMixed_of_reflTransGen`.
+- [Replacing a deleted witness by a mixture of current survivors](https://github.com/facebookresearch/atlas-lean/blob/4e4f1c927e96f098179d89f01549b695783bce5d/MathlibExt/GameTheory/FiniteRationalizability.lean#L643): `isStrictlyDominatedIn_of_isStrictlyDominatedByMixed_of_reflTransGen`.

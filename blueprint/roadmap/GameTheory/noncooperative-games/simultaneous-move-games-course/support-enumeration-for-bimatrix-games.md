@@ -7,7 +7,7 @@ For two players with general (not zero-sum) payoffs there is no linear program f
 After this unit you can:
 
 1. write the support system of a bimatrix game for a pair of supports, with free payoff levels;
-2. prove that its solutions are exactly the Nash equilibria with those supports (allowing degenerate zeros inside a support);
+2. prove that a solution for $(I,J)$ is an equilibrium whose supports may be smaller, and that every equilibrium solves the system for its own supports;
 3. run support enumeration by hand on 2 × 2 games, and verify rational solutions exactly;
 4. prove that a feasible support system of a rational game has a rational solution of polynomial bit size, and explain why that solution may have smaller supports than the pair queried;
 5. state the correctness theorem of support enumeration together with its hypothesis on the feasibility oracle;
@@ -15,7 +15,7 @@ After this unit you can:
 
 ## Prerequisites
 
-- Week 6: the support condition for bimatrix games.
+- Week 6: the support condition for bimatrix games. Week 7: Nash's existence theorem, used to guarantee some query succeeds.
 - Week 10: feasibility of linear constraints; free versus nonnegative variables.
 - Rational arithmetic; Gaussian elimination and Cramer's rule; determinants.
 
@@ -37,11 +37,11 @@ Zeros inside $I$ or $J$ are allowed, and no nondegeneracy is assumed. The two bl
 
 ### Rational solutions of support systems
 
-The set $S(I, J)$ of solutions is a **closed** polytope: it is cut out by finitely many linear equalities and weak inequalities, and it is bounded because $x$ and $y$ lie in simplices and, when $I$ and $J$ are nonempty, $u = (Ay)_i$ for some $i \in I$ and $v = (B^{\mathsf T} x)_j$ for some $j \in J$. It is *not* the set of equilibria whose supports are exactly $I$ and $J$: that set adds the strict conditions $x_i > 0$ for $i \in I$ and $y_j > 0$ for $j \in J$, and need not be closed.
+For a feasible system, neither $I$ nor $J$ is empty: the nonnegative weights on each side sum to one and vanish outside the named sets. The set $S(I, J)$ of solutions is a **closed** polytope: it is cut out by finitely many linear equalities and weak inequalities, and it is bounded because $x$ and $y$ lie in simplices and, when $I$ and $J$ are nonempty, $u = (Ay)_i$ for some $i \in I$ and $v = (B^{\mathsf T} x)_j$ for some $j \in J$. It is *not* the set of equilibria whose supports are exactly $I$ and $J$: that set adds the strict conditions $x_i > 0$ for $i \in I$ and $y_j > 0$ for $j \in J$, and need not be closed.
 
 **Lemma (rational vertex).** Let $A, B$ have rational entries and let $L$ be the bit length of the game. If $S(I, J)$ is nonempty, it has a solution $(x, y, u, v)$ with rational entries whose numerators and denominators have bit length bounded by a polynomial in $L$. By soundness, $(x, y)$ is a Nash equilibrium. Its supports are contained in $I$ and $J$ and may be strictly smaller.
 
-*Proof.* Write the unknowns as one vector $z \in \mathbb{R}^{m + n + 2}$, and call a constraint tight at $z$ if it holds with equality there (equalities are always tight). Choose $z \in S(I, J)$ for which the normals of the tight constraints span a subspace of largest possible dimension $r$. If $r < m + n + 2$, pick $d \ne 0$ orthogonal to all those normals. For small $|\lambda|$, $z + \lambda d$ still satisfies every constraint, since tight ones stay tight and the others have slack. Because $S(I, J)$ is bounded and closed, there is a largest $\lambda^\ast > 0$ (replacing $d$ by $-d$ if needed) with $z + \lambda^\ast d \in S(I, J)$, and at that point some constraint that had slack at $z$ is tight. Its normal $a$ satisfies $a \cdot d \ne 0$, so it is not in the span of the old tight normals, which stay tight because they are orthogonal to $d$. The point $z + \lambda^\ast d$ therefore has tight normals spanning a larger subspace, contradicting the choice of $z$. Hence $r = m + n + 2$, and $z$ is the unique solution of a square, nonsingular system formed by $m + n + 2$ of its tight constraints, with rational coefficients. Multiply each of these equations by the product of the denominators appearing in it, making all coefficients integers of bit length polynomial in $L$. By Cramer's rule each coordinate of $z$ is a quotient of two determinants of such integer matrices, and Hadamard's inequality (the absolute value of a determinant is at most the product of the Euclidean lengths of its rows) bounds the bit length of each determinant by a polynomial in $L$. ∎
+*Proof.* Write the unknowns as one vector $z \in \mathbb{R}^{m + n + 2}$, and call a constraint tight at $z$ if it holds with equality there (equalities are always tight). Choose $z \in S(I, J)$ for which the normals of the tight constraints span a subspace of largest possible dimension $r$. If $r < m + n + 2$, pick $d \ne 0$ orthogonal to all those normals. For small $|\lambda|$, $z + \lambda d$ still satisfies every constraint, since tight ones stay tight and the others have slack. Because $S(I, J)$ is bounded and closed, there is a largest $\lambda^\ast > 0$ (replacing $d$ by $-d$ if needed) with $z + \lambda^\ast d \in S(I, J)$, and at that point some constraint that had slack at $z$ is tight. Its normal $a$ satisfies $a \cdot d \ne 0$, so it is not in the span of the old tight normals, which stay tight because they are orthogonal to $d$. The point $z + \lambda^\ast d$ therefore has tight normals spanning a larger subspace, contradicting the choice of $z$. Hence $r = m + n + 2$, and $z$ is the unique solution of a square, nonsingular system formed by $m + n + 2$ of its tight constraints, with rational coefficients. Multiply each equation by the product of its denominators. Their bit lengths sum to at most the encoding length $L$ for the input entries in that row; the other coefficients are $0,1,-1$. The resulting integers therefore have $O(L)$ bits. The matrix dimension is $d=m+n+2=O(L)$ because both $m\times n$ tables are listed explicitly and $m,n\ge1$. Hadamard's inequality bounds each determinant by the product of $d$ row norms, so its bit length is $O(d(L+\log d))$, including when a column is replaced by the right-hand side. Cramer's rule writes each coordinate as a quotient of two such integers with nonzero denominator; reducing the fraction cannot increase its length. ∎
 
 Two remarks on degeneracy.
 - The vertex found may lie on the boundary of the region where all of $I$ and $J$ is used. In the constant 2 × 2 game, $S(\{1, 2\}, \{1, 2\})$ is the whole square of mixtures, and its vertices are the four pure pairs (exercise B2).
@@ -63,7 +63,9 @@ With Nash's theorem, (ii) says the procedure always returns.
 
 - The theorem is about the *answers*, given a lawful oracle. It is not an implementation of the oracle, and it does not count the work of answering queries.
 - The number of support pairs is exponential in $m$ and $n$. A count of pairs is not a bound in the bit length of the input: the input size also counts the bits of the entries, and the oracle's work depends on them.
-- So support enumeration, with the rational-vertex lemma, shows that an exact rational equilibrium of polynomial bit length always exists and can be found by a finite search and checked exactly; it does not show that one can be found in time polynomial in $L$. The [frontier page](frontier-exact-equilibria-of-rational-bimatrix-games.md) states the open question.
+- Some exact rational equilibrium has polynomial bit length. Given an exact linear-feasibility solver, enumeration finds one of the feasible support-system witnesses after finitely many queries; the count does not imply polynomial search time. The [frontier page](frontier-exact-equilibria-of-rational-bimatrix-games.md) states the open question.
+
+The rational-vertex and bit-length arguments above are proofs in the text. The Lean theorems below establish rational-to-real casting, witness soundness and search correctness under the oracle laws. They do not supply a vertex bit bound or an implementation with a verified bit complexity.
 
 ## Worked example: matching pennies
 
@@ -114,4 +116,4 @@ $A = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$, $B = -A$. With supports $I
 ### Read the Lean proofs
 
 - [Soundness of a rational certificate and the exact-oracle assumption](https://github.com/facebookresearch/atlas-lean/blob/39bc79506044a00eb2e6a91913b029a4ea64e956/MathlibExt/GameTheory/SupportEnumeration.lean#L90): `SupportSystem.ratCast`, `SupportSystem.exists_isBimatrixNash`, `isSome_supportEnumeration_iff`.
-- [Nine support pairs, unequal supports and a checked feasibility oracle](https://github.com/facebookresearch/atlas-lean/blob/dea1964922e0752c82685ccb772cf9a5a71e9e4c/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L324): `supportPairs_two_two`, `matchingPennies_feasible_iff`, `degenerate_system_top_univ`, `degenerateOracle_lawful`.
+- [Nine support pairs, unequal supports and a checked feasibility oracle](https://github.com/facebookresearch/atlas-lean/blob/f8afb06aba00ca9c473b477f0b281694e0503212/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L324): `supportPairs_two_two`, `matchingPennies_feasible_iff`, `degenerate_system_top_univ`, `degenerateOracle_lawful`.

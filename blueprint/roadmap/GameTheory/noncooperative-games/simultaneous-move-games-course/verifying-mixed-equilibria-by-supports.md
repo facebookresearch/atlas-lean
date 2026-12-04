@@ -37,7 +37,7 @@ Equivalently, there are numbers $v_i$ with
 
 and then $v_i = U_i(\sigma)$.
 
-*Proof.* Let $M_i = \max_b U_i(b, \sigma_{-i})$. By linearity $U_i(\sigma) = \sum_a \sigma_i(a) U_i(a, \sigma_{-i})$ is a weighted average of the $U_i(a, \sigma_{-i})$ over the support, so $U_i(\sigma) \le M_i$ with equality iff every support action attains $M_i$. By pure deviations, $\sigma$ is an equilibrium iff $M_i \le U_i(\sigma)$ for all $i$, i.e. iff $U_i(\sigma) = M_i$, i.e. iff every support action attains the maximum. Taking $v_i = M_i$ gives the equality/inequality form. ∎
+*Proof.* Let $M_i = \max_b U_i(b, \sigma_{-i})$. By linearity $U_i(\sigma) = \sum_a \sigma_i(a) U_i(a, \sigma_{-i})$ is a weighted average of the $U_i(a, \sigma_{-i})$ over the support, so $U_i(\sigma) \le M_i$ with equality iff every support action attains $M_i$. By pure deviations, $\sigma$ is an equilibrium iff $M_i \le U_i(\sigma)$ for all $i$, i.e. iff $U_i(\sigma) = M_i$, i.e. iff every support action attains the maximum. Taking $v_i = M_i$ gives the equality/inequality form. Conversely, if numbers $v_i$ satisfy the equalities and inequalities, the support of $\sigma_i$ is nonempty (its weights sum to 1), so $v_i$ is attained by a support action and $v_i = M_i$; and then $U_i(\sigma)$, an average of support payoffs all equal to $v_i$, is $v_i$. ∎
 
 Three remarks.
 1. **Indifference on the support.** At an equilibrium every action used with positive probability earns exactly the equilibrium payoff $U_i(\sigma)$.
@@ -48,7 +48,7 @@ For two players with matrices $A$ (row) and $B$ (column) and mixtures $x, y$, th
 
 ### A recipe for 2 × 2 games
 
-Guess the supports, write the equalities, solve, then check positivity and the off-support inequalities. If row mixes strictly, the column mixture must make row indifferent; that fixes the column's probabilities, and vice versa. A guess fails if the solution leaves $[0, 1]$, or an unused action earns strictly more.
+Guess the supports, write the equalities, solve, then check that the probabilities lie in $[0, 1]$ and that the off-support inequalities hold. If row mixes strictly, the column mixture must make row indifferent; that fixes the column's probabilities, and vice versa. A guess fails if the solution leaves $[0, 1]$, or an unused action earns strictly more.
 
 ## Worked example
 

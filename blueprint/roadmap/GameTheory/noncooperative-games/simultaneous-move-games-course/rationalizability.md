@@ -14,6 +14,7 @@ After this unit you can:
 ## Prerequisites
 
 - Weeks 2–3: strict dominance by mixtures in restricted games; deletion schedules; Theorem 1 of week 3.
+- Exercise B3 only: the support condition of week 6 (a forward reference; nothing in week 6 depends on this unit).
 - The minimax theorem of week 9, used in the proof of the lemma. The lemma is stated and used here and proved in week 9; nothing in weeks 5–9 uses this unit.
 
 ## Lesson
@@ -22,7 +23,7 @@ After this unit you can:
 
 A **belief** of player $i$ on a set $Y_{-i}$ of opponent profiles is a probability distribution $\mu$ on $Y_{-i}$. It is a joint distribution: it may correlate the opponents' actions. Action $a \in A_i$ is a **best reply to $\mu$** if $\sum_{s_{-i}} \mu(s_{-i})\, u_i(a, s_{-i}) \ge \sum_{s_{-i}} \mu(s_{-i})\, u_i(b, s_{-i})$ for every $b \in A_i$. Note that $b$ ranges over *all* of player $i$'s original actions.
 
-A family $Z = (Z_i)$ of nonempty sets $Z_i \subseteq A_i$ is **self-justifying** if for every player $i$ every $a \in Z_i$ is a best reply to some belief on $Z_{-i}$. The union of self-justifying families (coordinatewise) is self-justifying, since a belief on $Z_{-i}$ is also a belief on any larger set. So there is a **greatest self-justifying family** $Z^\ast$ (it is nonempty by Theorem 2 below), and its members are the **rationalizable** actions (Osborne and Rubinstein, Definition 55.1, which allows correlated beliefs).
+A family $Z = (Z_i)$ of nonempty sets $Z_i \subseteq A_i$ is **self-justifying** if for every player $i$ every $a \in Z_i$ is a best reply to some belief on $Z_{-i}$. The coordinatewise union of any nonempty collection of self-justifying families is self-justifying, since a belief on $Z_{-i}$ is also a belief on any larger set. So as soon as one self-justifying family exists, there is a **greatest self-justifying family** $Z^\ast$, the union of all of them; its members are the **rationalizable** actions (Osborne and Rubinstein, Definition 55.1, which allows correlated beliefs). The theorem below shows that one exists, namely the end game of strict deletion.
 
 Rationalizability is defined through beliefs; that it coincides with survival of deletion is a theorem, not a definition.
 
@@ -30,17 +31,19 @@ Rationalizability is defined through beliefs; that it coincides with survival of
 
 **Lemma (Osborne and Rubinstein, Lemma 60.1).** Let $X$ be a restricted game and $a \in X_i$. Then $a$ is a best reply, among $X_i$, to some belief on $X_{-i}$ if and only if no mixture supported on $X_i$ strictly dominates $a$ on $X_{-i}$.
 
-*Proof of "only if".* If $q$ strictly dominates $a$ on $X_{-i}$, average over any belief $\mu$: $\sum_b q(b)\, U(b) > U(a)$ where $U(c) = \sum_{s_{-i}} \mu(s_{-i}) u_i(c, s_{-i})$. Some $b$ in the support of $q$ has $U(b) > U(a)$, so $a$ is not a best reply to $\mu$.
+*Proof of "only if".* If $q$, supported on $X_i$, strictly dominates $a$ on $X_{-i}$, average over any belief $\mu$ on $X_{-i}$: $\sum_b q(b)\, U(b) > U(a)$ where $U(c) = \sum_{s_{-i}} \mu(s_{-i}) u_i(c, s_{-i})$. Some $b \in X_i$ in the support of $q$ has $U(b) > U(a)$, so $a$ is not a best reply among $X_i$ to $\mu$.
 
 *Proof of "if".* This is a minimax argument, given in week 9. ∎
 
 ### Strict deletion computes rationalizability
 
-**Theorem.** Let $E$ be the end game of any terminal strict deletion schedule from the full game. Then $E = Z^\ast$. Hence all terminal schedules end at the same game.
+**Theorem.** Let $E$ be the end game of any terminal strict deletion schedule from the full game. Then every self-justifying family is contained in $E$, and $E$ is itself self-justifying. Hence the greatest self-justifying family $Z^\ast$ exists, is nonempty, and equals $E$; in particular all terminal schedules end at the same game.
 
-*Proof.* (a) $Z^\ast \subseteq E$. We show by induction that no step of the schedule removes an action of $Z^\ast$. Suppose all of $Z^\ast$ survives in the current game $X$, and let $a \in Z^\ast_i$. It is a best reply among all of $A_i$, so in particular among $X_i$, to a belief $\mu$ on $Z^\ast_{-i} \subseteq X_{-i}$. By "only if" in the lemma, no mixture on $X_i$ strictly dominates $a$ on $X_{-i}$, so $a$ is not removed.
+*Proof.* (a) Every self-justifying family $Z$ satisfies $Z \subseteq E$. We show by induction that no step of the schedule removes an action of $Z$. Suppose all of $Z$ survives in the current game $X$, and let $a \in Z_i$. It is a best reply among all of $A_i$, so in particular among $X_i$, to a belief $\mu$ on $Z_{-i} \subseteq X_{-i}$. By "only if" in the lemma, no mixture on $X_i$ strictly dominates $a$ on $X_{-i}$, so $a$ is not removed.
 
-(b) $E$ is self-justifying, so $E \subseteq Z^\ast$. Let $a \in E_i$. Since $E$ is terminal, $a$ is not strictly dominated in $E$, so by the lemma it is a best reply *among $E_i$* to some belief $\mu$ on $E_{-i}$. We must upgrade this to a best reply among all of $A_i$. Write $U(c) = \sum_{s_{-i}} \mu(s_{-i}) u_i(c, s_{-i})$ and let $b^\ast$ be any maximizer of $U$ over $A_i$. Suppose $b^\ast$ was removed at some step. It was then strictly dominated by a mixture $r$ against a set of opponent profiles containing $E_{-i}$, which contains the support of $\mu$; averaging over $\mu$ gives $\sum_c r(c)\, U(c) > U(b^\ast)$, so some $c$ has $U(c) > U(b^\ast)$, contradicting maximality. So every maximizer of $U$ over $A_i$ survives to $E_i$, and since $a$ is best among $E_i$, $U(a) \ge U(b^\ast) = \max_{A_i} U$: $a$ is a best reply among all of $A_i$. ∎
+(b) $E$ is self-justifying. Every $E_i$ is nonempty by Theorem 1 of week 3. Let $a \in E_i$. Since $E$ is terminal, $a$ is not strictly dominated in $E$, so by the lemma it is a best reply *among $E_i$* to some belief $\mu$ on $E_{-i}$. We must upgrade this to a best reply among all of $A_i$. Write $U(c) = \sum_{s_{-i}} \mu(s_{-i}) u_i(c, s_{-i})$ and let $b^\ast$ be any maximizer of $U$ over $A_i$. Suppose $b^\ast$ was removed at some step. It was then strictly dominated by a mixture $r$ against a set of opponent profiles containing $E_{-i}$, which contains the support of $\mu$; averaging over $\mu$ gives $\sum_c r(c)\, U(c) > U(b^\ast)$, so some $c$ has $U(c) > U(b^\ast)$, contradicting maximality. So every maximizer of $U$ over $A_i$ survives to $E_i$, and since $a$ is best among $E_i$, $U(a) \ge U(b^\ast) = \max_{A_i} U$: $a$ is a best reply among all of $A_i$.
+
+By (b) a self-justifying family exists, so $Z^\ast$ exists; by (b) again $E \subseteq Z^\ast$, and by (a) $Z^\ast \subseteq E$. ∎
 
 **Corollary (dominators may be taken among survivors).** Let $X$ be reached from the full game by strict deletion steps in arbitrary batches, $a \in X_i$, and $q$ any mixture on $A_i$ that strictly dominates $a$ on $X_{-i}$. Then some mixture supported on $X_i$ strictly dominates $a$ on $X_{-i}$.
 
@@ -105,5 +108,5 @@ Rationalizable: players 1 and 2 are indifferent, so all their actions are best r
 
 - [An action that needs a correlated belief](https://github.com/facebookresearch/atlas-lean/blob/a3dcc44cd36d7008d3947051cfc3c02534ecba34/MathlibExtTest/GameTheory/StrategicFormExercises/BeliefsAndBestReplies.lean#L98): `threshold_neverBestReply_iff_dominated`, `three_isBestReply_corrBelief`, `three_not_isBestReply_productDist`.
 - [The best-reply alternative for joint beliefs](https://github.com/facebookresearch/atlas-lean/blob/4ed768b6cfc14040e73ff3ece9772de705a10481/MathlibExt/GameTheory/BestReplyAlternative.lean#L344): `exists_isBestReplyToBelief_iff_not_isStrictlyDominatedByMixed`.
-- [The greatest self-justifying family and its two elimination descriptions](https://github.com/facebookresearch/atlas-lean/blob/f260bad3714953bfc33e70a5bed2cb8a67f20ddb/MathlibExt/GameTheory/FiniteRationalizability.lean#L275): `rationalizableSet_eq_gfp`, `neverBestReplyIter_eq_rationalizableSet`, `eq_rationalizableSet_of_isStrictDeletionTerminal`, `isBestReplyToBelief_of_reflTransGen`.
-- [Why every equilibrium support justifies itself and survives every legal schedule](https://github.com/facebookresearch/atlas-lean/blob/a76eb4b44694cb434798ca9a3b2b83a4318e5b9d/MathlibExt/GameTheory/MixedNashRationalizability.lean#L70): `pureExpectedPayoff_eq_beliefPayoff`, `isSelfJustifying_mixedSupport_of_isMixedNash`, `mem_of_reflTransGen_of_isMixedNash`.
+- [The greatest self-justifying family and its two elimination descriptions](https://github.com/facebookresearch/atlas-lean/blob/4e4f1c927e96f098179d89f01549b695783bce5d/MathlibExt/GameTheory/FiniteRationalizability.lean#L275): `rationalizableSet_eq_gfp`, `neverBestReplyIter_eq_rationalizableSet`, `eq_rationalizableSet_of_isStrictDeletionTerminal`, `isBestReplyToBelief_of_reflTransGen`.
+- [Why every equilibrium support justifies itself and survives every legal schedule](https://github.com/facebookresearch/atlas-lean/blob/a6df3e1a33c9c91211e591cbbc6c1d59f80d1b7c/MathlibExt/GameTheory/MixedNashRationalizability.lean#L70): `pureExpectedPayoff_eq_beliefPayoff`, `isSelfJustifying_mixedSupport_of_isMixedNash`, `mem_of_reflTransGen_of_isMixedNash`.

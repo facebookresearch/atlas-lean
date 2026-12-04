@@ -37,21 +37,25 @@ Each unit states its learning objectives and its prerequisites, teaches the mate
 | Week | Topic | Uses weeks |
 | --- | --- | --- |
 | 1 | Payoff tables and best replies | — |
-| 2 | Strict and weak dominance | 1 |
+| 2 | Strict and weak dominance | 1; the theorem on mixed equilibria and exercise B3 also use 5, 6 |
 | 3 | Iterated deletion | 2; one theorem is completed in week 9 |
-| 4 | Rationalizability | 3; its key lemma is proved in week 9 |
+| 4 | Rationalizability | 3; its key lemma is proved in week 9; exercise B3 uses 6 |
 | 5 | Independent mixtures and expected payoffs | 1 |
 | 6 | Verifying mixed equilibria by supports | 5 |
 | 7 | Existence of mixed equilibria | 6 |
 | 8 | Correlation and obedience | 5, 6 |
 | 9 | Zero-sum games and the minimax theorem | 6, 7; completes 3 and 4 |
 | 10 | Primal and dual certificates | 9 |
-| 11 | Support enumeration | 6, 10 |
-| 12 | Classifying potential games | 1 |
+| 11 | Support enumeration | 6, 7, 10 |
+| 12 | Classifying potential games | 1; one equivalence is completed in week 13 |
 | 13 | Improvement paths and congestion games | 12 |
-| 14 | Capstone and frontier | 6, 9, 10, 11 |
+| 14 | Capstone and frontier | 5, 6, 7, 9, 10, 11 |
 
-Lecture order and proof order differ in two places. Week 4 uses a lemma whose proof needs the minimax theorem; the lemma is stated and used in week 4 and proved in week 9, and the schedule-independence theorem of week 3 is completed at the same time. Nothing proved in weeks 5–9 depends on weeks 3–4, so there is no circularity.
+Lecture order and proof order differ in these places, all forward references with no circularity:
+
+- Week 4 uses a lemma whose proof needs the minimax theorem; the lemma is stated and used in week 4 and proved in week 9, and the schedule-independence theorem of week 3 is completed at the same time. Nothing proved in weeks 5–9 depends on weeks 3–4.
+- Week 2's theorem that strictly dominated actions get zero weight in mixed equilibria, week 2's exercise B3 and week 4's exercise B3 use mixed profiles and the support condition of weeks 5 and 6, which do not depend on weeks 2–4.
+- Week 12 states that strict acyclicity characterizes generalized ordinal potentials and completes the proof in week 13, which does not depend on that statement.
 
 ## Sources
 

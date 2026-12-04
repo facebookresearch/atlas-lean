@@ -1,6 +1,6 @@
 # Week 10: Primal and dual certificates for the value
 
-The value of a zero-sum game is the optimum of a linear program, and the column player's program is its dual. This gives the most useful fact about zero-sum games in practice: a pair of strategies together with two equal numbers is a *certificate*, checkable by arithmetic alone, that the strategies are optimal and the number is the value.
+The value of a zero-sum game is the optimum of a linear program, and the column player's program is its dual. This gives the most useful fact about zero-sum games in practice: a pair of feasible strategies and bounds with equal objectives is a *certificate*, checkable by arithmetic alone, that the strategies are optimal and the number is the value.
 
 ## Learning objectives
 
@@ -44,7 +44,9 @@ The bounds $t$ and $w$ are **free**: they can be negative. A feasible $(p, t)$ s
 
 ### Nonnegative variables and the signed split
 
-Standard-form linear programs, and the strong duality theorem as usually stated, use variables $x \ge 0$. The probabilities are nonnegative, but $t$ and $w$ are not. Write $t = t^+ - t^-$ with $t^+ = \max(t, 0) \ge 0$ and $t^- = \max(-t, 0) \ge 0$, and similarly for $w$. Row's program becomes: maximize $t^+ - t^-$ over $(p, t^+, t^-) \ge 0$ subject to $t^+ - t^- - (p^{\mathsf T} A)_j \le 0$ for all $j$, $\sum_i p_i \le 1$ and $-\sum_i p_i \le -1$. Every feasible $(p, t)$ of the original lifts to the feasible point $(p, t^+, t^-)$ with the same objective, and conversely. Without the split, a game whose value is negative would have no feasible point with the right objective (exercise B2).
+Standard-form linear programs, and the strong duality theorem as usually stated, use variables $x \ge 0$. The probabilities are nonnegative, but $t$ and $w$ are not. Write $t = t^+ - t^-$ with $t^+ = \max(t, 0) \ge 0$ and $t^- = \max(-t, 0) \ge 0$, and similarly for $w$. Row's program becomes: maximize $t^+ - t^-$ over $(p, t^+, t^-) \ge 0$ subject to $t^+ - t^- - (p^{\mathsf T} A)_j \le 0$ for all $j$, $\sum_i p_i \le 1$ and $-\sum_i p_i \le -1$. Every feasible $(p,t)$ lifts to $(p,t^+,t^-)$ with the same objective. Conversely, any feasible $(p,a,b)$ projects to $(p,a-b)$ with the same objective; both $a$ and $b$ can be positive, so this need not be the canonical lift. Without the split, a game whose value is negative would have no feasible point with the right objective (exercise B2).
+
+**Why the dual is column's program.** Give the $n$ payoff inequalities multipliers $q_j\ge0$, and the two inequalities for $\sum_i p_i=1$ multipliers $\alpha,\beta\ge0$. The dual minimizes $\alpha-\beta$. Each $p_i$ gives the constraint $-(Aq)_i+\alpha-\beta\ge0$. The variables $t^+$ and $t^-$ give $\sum_j q_j\ge1$ and $-\sum_j q_j\ge-1$, respectively. Thus $q\in\Delta_n$ and $w=\alpha-\beta$ satisfies $Aq\le w$; conversely any such $w$ has a nonnegative split. Row's program is feasible (take any $p$ and $t=\min_{ij} A_{ij}$) and bounded above by $\max_{ij} A_{ij}$ (any $q$ with this $w$ is dual feasible). Strong LP duality therefore supplies equal optimal objectives without assuming minimax.
 
 ## Worked example
 
@@ -99,4 +101,4 @@ Equal bounds: $t = w = \tfrac52$. By the theorem, $v(A) = \tfrac52$ and both str
 
 - [Equal feasible objectives certify both optima](https://github.com/facebookresearch/atlas-lean/blob/39bc79506044a00eb2e6a91913b029a4ea64e956/MathlibExt/Analysis/Convex/LinearProgrammingCertificate.lean#L37): `feasible_pair_equal_objectives_optimal`.
 - [Reading the game value from a row optimum](https://github.com/facebookresearch/atlas-lean/blob/39bc79506044a00eb2e6a91913b029a4ea64e956/MathlibExt/GameTheory/ZeroSumLP.lean#L688): `IsRowLPOptimal.objective_eq`.
-- [Equal objectives, and what strict gaps cannot certify](https://github.com/facebookresearch/atlas-lean/blob/dea1964922e0752c82685ccb772cf9a5a71e9e4c/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L122): `value_eq_of_certificate`, `oneRow_separated_bounds`, `oneRow_one_sided_bounds`, `oneRow_optimal_negative_part`.
+- [Equal objectives, and what strict gaps cannot certify](https://github.com/facebookresearch/atlas-lean/blob/f8afb06aba00ca9c473b477f0b281694e0503212/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L122): `value_eq_of_certificate`, `oneRow_separated_bounds`, `oneRow_one_sided_bounds`, `oneRow_optimal_negative_part`.
