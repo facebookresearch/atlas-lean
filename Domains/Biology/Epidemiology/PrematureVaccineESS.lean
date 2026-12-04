@@ -1302,8 +1302,9 @@ theorem endemic_susceptible_eq (P : Params) (hlam : 0 < P.lam) {θ ψ : ℝ} (h�
 /-- **With excess deaths the endemic susceptible fraction is not `1 / ρ`.** For rates with
 `λ > 0` and `d_e > 0`, and reals `θ ≠ 0` and `ψ`: the `θ`-equation
 `θ (φ λ - r - d_e - (b - d_e θ)) = 0`, with `φ = 1 - θ - ψ`, holds iff
-`φ = (r + b + d_e - d_e θ) / λ`, and this value differs from `1 / ρ`, with
-`ρ = λ / (r + b + d_e)`, the susceptible fraction at the endemic equilibria without excess deaths.
+`φ = (r + b + d_e - d_e θ) / λ`, and this value differs from `1 / ρ = (r + b + d_e) / λ`, with
+`ρ = λ / (r + b + d_e)`; for `d_e = 0`, `1 / ρ` is the susceptible fraction at the endemic
+equilibria (`endemic_susceptible_eq`).
 
 Derived here, not the source's: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary
 vaccination games with premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1
@@ -1352,8 +1353,9 @@ incentive `h(θ, ψ) = c_{v_1} + min {c̄_{v_2}, c_{v_2} / ψ} - p_I(θ) (c_{I_1
    `β > (μ + 1)² / μ`, which is `q̃(0, 1 - √(μ / β)) > 1`, and implies `β > ρ² μ`.
 
 The definitions of `IsAttractor` and `IsESSAS` coincide with the source's attractors and its
-Definition 1 where its Appendix C, Lemma 6 applies (`ρ > 1` and `q̃ ≠ 1` at the attractor, or
-`β = 0`): there the attractor of the population with mutants near a given attractor is unique, and
+Definition 1 where its Appendix C, Lemma 6 (p. 26) applies (`ρ > 1` and `q̃ ≠ 1` at the attractor),
+and for `β = 0` with `ρ < 1`, which the proof of its Lemma 1 (Appendix C) covers by arguing as in
+Lemma 6: there the attractor of the population with mutants near a given attractor is unique, and
 since a unique best response is `0` with `h > 0` or `1` with `h < 0`, the condition on mutants
 follows from the first one by continuity of `h`; in the cases of items 2–4 the response is
 constant near the attractor, where these facts hold by computation. The positive attractors are
