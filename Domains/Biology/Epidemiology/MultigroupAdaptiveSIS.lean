@@ -10,8 +10,10 @@ module
 
 public import Domains.Biology.Ecology.LevinsNetwork
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
+import MathlibExt.Analysis.ODE.RectangularInvariant
 import MathlibExt.LinearAlgebra.Matrix.SpectralRadiusMulComm
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
@@ -53,13 +55,13 @@ vanishes.
   `R₀ = n (β / δ) ξ f^cr(0) / (ζ f^br(0) + ξ f^cr(0))` (`Params.R0_homogeneous`);
 * if `f^br_ij(0) = 0` for all `i, j`, then every `z^DFE_ij = 1` and `R₀ = ρ((β_ij / δ_i))`, the
   reproduction number of NIMFA on the static network (`Params.zDFE_eq_one_of_fbr_zero`,
-  `Params.nextGenMatrix_of_fbr_zero`; it is also the persistence number `ρ(β V⁻¹)`,
-  `Params.R0_eq_persistenceNumber_of_fbr_zero`);
+  `Params.nextGenMatrix_of_fbr_zero`; it is also the persistence number `ρ(β V⁻¹)` of the static
+  network);
 * if every `f^br_ij` is non-decreasing and every `f^cr_ij` non-increasing on `[0, 1]³`, both
   continuous at `0` within `[0, 1]³`, and `R₀ < 1`, the disease-free equilibrium is Lyapunov
   stable and attracts every solution (`Params.isStableDFE_and_isGloballyAttractingDFE`);
-* if `R₀ > 1`, the disease-free equilibrium is not Lyapunov stable when every feasible state
-  starts a solution (`Params.not_isStableDFE`).
+* if `R₀ > 1` and every `f^br_ij` and every `f^cr_ij` is twice continuously differentiable on
+  `[0, 1]³`, the disease-free equilibrium is not Lyapunov stable.
 
 Not part of that statement, each a declaration of its own:
 
@@ -349,14 +351,6 @@ theorem nextGenMatrix_of_fbr_zero (h0 : ∀ i j, p.fbr i j 0 = 0) :
     p.nextGenMatrix = of fun i j => p.β i j / p.δ i := by
   ext i j
   simp [nextGenMatrix, p.zDFE_eq_one_of_fbr_zero h0]
-
-theorem R0_eq_persistenceNumber_of_fbr_zero (h0 : ∀ i j, p.fbr i j 0 = 0) :
-    p.R0 = LevinsNetwork.persistenceNumber p.β p.δ := by
-  have hM : p.infectionMatrix = p.β := by
-    ext i j
-    simp [infectionMatrix, p.zDFE_eq_one_of_fbr_zero h0]
-  rw [R0, hM]
-  rfl
 
 omit [DecidableEq ι] in
 /-- **With every link density `1`, the multigroup adaptive NIMFA prevalence equations are the
@@ -1180,7 +1174,7 @@ theorem exists_escape [Nonempty ι] (hR : 1 < p.R0) :
 
 -- If every feasible initial state starts some solution, the escape of `exists_escape` makes the
 -- disease-free equilibrium not Lyapunov stable.
-theorem not_isStableDFE [Nonempty ι] (hR : 1 < p.R0)
+private theorem not_isStableDFE [Nonempty ι] (hR : 1 < p.R0)
     (hex : ∀ (y₀ : ι → ℝ) (z₀ : ι → ι → ℝ), IsFeasible y₀ z₀ →
       ∃ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z ∧ y 0 = y₀ ∧ z 0 = z₀) :
     ¬ p.IsStableDFE := by
@@ -1203,6 +1197,107 @@ theorem not_isStableDFE [Nonempty ι] (hR : 1 < p.R0)
   rcases hesc' with h | h
   · linarith [this.1]
   · linarith [this.2]
+
+-- The right-hand sides of the model on the flattened state space `ι ⊕ ι × ι → ℝ`.
+private noncomputable def flatField (x : ι ⊕ ι × ι → ℝ) : ι ⊕ ι × ι → ℝ :=
+  Sum.elim
+    (fun i => p.prevalenceRate (fun k => x (Sum.inl k)) (fun k l => x (Sum.inr (k, l))) i)
+    (fun ij => p.linkRate (fun k => x (Sum.inl k)) (fun k l => x (Sum.inr (k, l))) ij.1 ij.2)
+
+omit [DecidableEq ι] in
+-- With awareness functions `C¹` on `[0, 1]³`, the flattened field is `C¹` on the feasible box.
+private theorem contDiffOn_flatField
+    (hC : ∀ i j, ContDiffOn ℝ 1 (p.fbr i j) (Icc 0 1) ∧ ContDiffOn ℝ 1 (p.fcr i j) (Icc 0 1)) :
+    ContDiffOn ℝ 1 p.flatField (Icc 0 1) := by
+  have hmaps : ∀ i j, MapsTo (fun x : ι ⊕ ι × ι → ℝ => awareness (fun k => x (Sum.inl k)) i j)
+      (Icc 0 1) (Icc 0 1) := fun i j x hx =>
+    awareness_mem_cube (fun m => ⟨hx.1 (Sum.inl m), hx.2 (Sum.inl m)⟩) i j
+  have haw : ∀ i j,
+      ContDiff ℝ 1 (fun x : ι ⊕ ι × ι → ℝ => awareness (fun k => x (Sum.inl k)) i j) := by
+    intro i j
+    unfold awareness
+    fun_prop
+  refine contDiffOn_pi.2 fun k => ?_
+  cases k with
+  | inl i =>
+    simp only [flatField, Sum.elim_inl, prevalenceRate]
+    exact ContDiff.contDiffOn (by fun_prop)
+  | inr ij =>
+    have h1 : ContDiffOn ℝ 1
+        (fun x : ι ⊕ ι × ι → ℝ => p.fbr ij.1 ij.2 (awareness (fun k => x (Sum.inl k)) ij.1 ij.2))
+        (Icc 0 1) := (hC ij.1 ij.2).1.comp (haw ij.1 ij.2).contDiffOn (hmaps ij.1 ij.2)
+    have h2 : ContDiffOn ℝ 1
+        (fun x : ι ⊕ ι × ι → ℝ => p.fcr ij.1 ij.2 (awareness (fun k => x (Sum.inl k)) ij.1 ij.2))
+        (Icc 0 1) := (hC ij.1 ij.2).2.comp (haw ij.1 ij.2).contDiffOn (hmaps ij.1 ij.2)
+    have hz : ContDiffOn ℝ 1 (fun x : ι ⊕ ι × ι → ℝ => x (Sum.inr (ij.1, ij.2))) (Icc 0 1) :=
+      ContDiff.contDiffOn (by fun_prop)
+    simp only [flatField, Sum.elim_inr, linkRate]
+    exact ((contDiffOn_const.mul hz).mul h1).neg.add
+      ((contDiffOn_const.mul (contDiffOn_const.sub hz)).mul h2)
+
+omit [DecidableEq ι] in
+-- The flattened field points into the feasible box on its faces.
+private theorem flatField_inward : ∀ x ∈ Icc (0 : ι ⊕ ι × ι → ℝ) 1, ∀ k,
+    (x k = (0 : ι ⊕ ι × ι → ℝ) k → 0 ≤ p.flatField x k) ∧
+      (x k = (1 : ι ⊕ ι × ι → ℝ) k → p.flatField x k ≤ 0) := by
+  intro x hx k
+  have h0 : ∀ m, 0 ≤ x m := fun m => hx.1 m
+  have h1 : ∀ m, x m ≤ 1 := fun m => hx.2 m
+  cases k with
+  | inl i =>
+    simp only [flatField, Sum.elim_inl, prevalenceRate, Pi.zero_apply, Pi.one_apply]
+    constructor
+    · intro hxi
+      rw [hxi]
+      simp only [mul_zero, neg_zero, sub_zero, one_mul, zero_add]
+      exact Finset.sum_nonneg fun j _ =>
+        mul_nonneg (mul_nonneg (p.β_irreducible.nonneg i j) (h0 _)) (h0 _)
+    · intro hxi
+      rw [hxi]
+      simp only [mul_one, sub_self, zero_mul, add_zero]
+      exact neg_nonpos.2 (p.δ_pos i).le
+  | inr ij =>
+    have hc := awareness_mem_cube (fun m => ⟨h0 (Sum.inl m), h1 (Sum.inl m)⟩) ij.1 ij.2
+    have hbr := p.fbr_nonneg ij.1 ij.2 _ hc
+    have hcr := p.fcr_nonneg ij.1 ij.2 _ hc
+    simp only [flatField, Sum.elim_inr, linkRate, Pi.zero_apply, Pi.one_apply]
+    constructor
+    · intro hxi
+      rw [hxi]
+      simp only [mul_zero, zero_mul, neg_zero, sub_zero, mul_one, zero_add]
+      exact mul_nonneg (p.ξ_pos _ _).le hcr
+    · intro hxi
+      rw [hxi]
+      simp only [mul_one, sub_self, mul_zero, zero_mul, add_zero]
+      exact neg_nonpos.2 (mul_nonneg (p.ζ_pos _ _).le hbr)
+
+omit [DecidableEq ι] in
+-- With awareness functions `C²` on `[0, 1]³`, every feasible state starts a solution.
+private theorem exists_solution_of_contDiffOn
+    (hC : ∀ i j, ContDiffOn ℝ 2 (p.fbr i j) (Icc 0 1) ∧ ContDiffOn ℝ 2 (p.fcr i j) (Icc 0 1))
+    (y₀ : ι → ℝ) (z₀ : ι → ι → ℝ) (h₀ : IsFeasible y₀ z₀) :
+    ∃ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z ∧ y 0 = y₀ ∧ z 0 = z₀ := by
+  have hC1 : ∀ i j, ContDiffOn ℝ 1 (p.fbr i j) (Icc 0 1) ∧ ContDiffOn ℝ 1 (p.fcr i j) (Icc 0 1) :=
+    fun i j => ⟨(hC i j).1.of_le (by norm_num), (hC i j).2.of_le (by norm_num)⟩
+  obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+    (isCompact_Icc : IsCompact (Icc (0 : ι ⊕ ι × ι → ℝ) 1))
+    (ContDiffOn.locallyLipschitzOn (convex_Icc 0 1) (p.contDiffOn_flatField hC1))
+  set x₀ : ι ⊕ ι × ι → ℝ := Sum.elim y₀ fun ij => z₀ ij.1 ij.2 with hx₀
+  have hx₀m : x₀ ∈ Icc (0 : ι ⊕ ι × ι → ℝ) 1 := by
+    refine ⟨fun k => ?_, fun k => ?_⟩ <;> cases k with
+      | inl i => simp [hx₀, (h₀.1 i).1, (h₀.1 i).2]
+      | inr ij => simp [hx₀, (h₀.2 ij.1 ij.2).1, (h₀.2 ij.1 ij.2).2]
+  obtain ⟨x, hx0, hxbox, hx⟩ := MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc
+    zero_le_one hK p.flatField_inward 0 hx₀m
+  refine ⟨fun t i => x t (Sum.inl i), fun t i j => x t (Sum.inr (i, j)), ⟨fun t ht => ⟨fun i =>
+    ⟨(hxbox t ht).1 _, (hxbox t ht).2 _⟩, fun i j => ⟨(hxbox t ht).1 _, (hxbox t ht).2 _⟩⟩,
+    fun t ht i => ?_, fun t ht i j => ?_⟩, ?_, ?_⟩
+  · exact (hasDerivAt_pi.1 (hx t ht) (Sum.inl i)).hasDerivWithinAt
+  · exact (hasDerivAt_pi.1 (hx t ht) (Sum.inr (i, j))).hasDerivWithinAt
+  · funext i
+    simp [hx0, hx₀]
+  · funext i j
+    simp [hx0, hx₀]
 
 /-! ### Endemic equilibria -/
 
@@ -1668,19 +1763,17 @@ communities and `p` parameters of the model (`Params`: curing rates `δ_i > 0`; 
    `i, j`, then `R₀ = n (β / δ) ξ f^cr(0) / (ζ f^br(0) + ξ f^cr(0))`;
 4. if `f^br_ij(0) = 0` for all `i, j`, then every `z^DFE_ij = 1` and `R₀ = ρ((β_ij / δ_i)_{i,j})`,
    the reproduction number of NIMFA on the static network (also its persistence number
-   `LevinsNetwork.persistenceNumber β δ`, by `Params.R0_eq_persistenceNumber_of_fbr_zero`);
+   `LevinsNetwork.persistenceNumber β δ`);
 5. (after their Theorem 2) if every `f^br_ij` is non-decreasing and every `f^cr_ij`
    non-increasing on `[0, 1]³` for the componentwise order, every `f^br_ij` and every `f^cr_ij` is
    continuous at `0` within `[0, 1]³`, and `R₀ < 1`, then the disease-free equilibrium
    `(0, z^DFE)` is Lyapunov stable (`Params.IsStableDFE`) and every solution tends to it
    (`Params.IsGloballyAttractingDFE`);
-6. (their Corollary 4) if `R₀ > 1` and every feasible state is the initial state of some
-   solution, the disease-free equilibrium is not Lyapunov stable. Twice continuously
-   differentiable awareness functions, under which the source's proof works, give such solutions:
-   they are Lipschitz on `[0, 1]³`, so the right-hand side is Lipschitz on the feasible box and
-   points into it on its faces (the awareness functions being nonnegative there), and
-   `MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc` starts a solution at every feasible
-   state.
+6. (their Corollary 4) if `R₀ > 1` and every `f^br_ij` and every `f^cr_ij` is twice
+   continuously differentiable on `[0, 1]³` (`ContDiffOn ℝ 2` on the cube, where the awareness
+   functions are used), the disease-free equilibrium is not Lyapunov stable. The proof starts a
+   solution at every feasible state: the right-hand side is then Lipschitz on the feasible box and
+   points into it on its faces (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
 
 Solutions (`Params.IsSolution`) are trajectories in the feasible region `[0, 1]^{n + n²}`,
 differentiable at every `t > 0` and right-differentiable at `0`, with derivative given by the
@@ -1712,14 +1805,13 @@ theorem reproductionNumber_and_equilibria [Nonempty ι] [DecidableEq ι] (p : Pa
         ContinuousWithinAt (p.fcr i j) (Icc 0 1) 0) →
       p.R0 < 1 → p.IsStableDFE ∧ p.IsGloballyAttractingDFE) ∧
     (1 < p.R0 →
-      (∀ (y₀ : ι → ℝ) (z₀ : ι → ι → ℝ), IsFeasible y₀ z₀ →
-        ∃ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z ∧ y 0 = y₀ ∧ z 0 = z₀) →
+      (∀ i j, ContDiffOn ℝ 2 (p.fbr i j) (Icc 0 1) ∧ ContDiffOn ℝ 2 (p.fcr i j) (Icc 0 1)) →
         ¬ p.IsStableDFE) :=
   ⟨p.isEquilibrium_zero_iff, p.R0_eq_spectralRadius,
     fun _ _ _ _ _ _ hδ hβ hζ hξ hf hg => p.R0_homogeneous hδ hβ hζ hξ hf hg,
     fun h0 => ⟨p.zDFE_eq_one_of_fbr_zero h0, by
       rw [p.R0_eq_spectralRadius, p.nextGenMatrix_of_fbr_zero h0]⟩,
     fun hmono hcont hR => p.isStableDFE_and_isGloballyAttractingDFE hmono hcont hR,
-    fun hR => p.not_isStableDFE hR⟩
+    fun hR hC => p.not_isStableDFE hR (p.exists_solution_of_contDiffOn hC)⟩
 
 end Domains.Biology.Epidemiology.MultigroupAdaptiveSIS
