@@ -822,15 +822,18 @@ elif "/compare/" in path:
             self.assertEqual(steps[name], self.step(name), name)
         self.assertFalse([step for step in mathlib["steps"] if "download-artifact" in step.get("uses", "")])
         self.assertFalse([step["name"] for step in self.steps if "extract_mathlib_graph.py" in step.get("run", "")])
-        # Its dump of the v2 declarations with their Mathlib uses follows the extraction, runs one Lean process and
-        # has a timeout, so a hang cannot hold the job until its own; a failure fails the layer's check. The upload
+        # Its dump of the v2 declarations follows the extraction and splits formatting between two workers.
+        # It retains the full input, keep roots and timeout; a failure fails the layer's check. The upload
         # keeps it as before and cannot fail the job.
         dump, upload = "Dump the v2 declarations with their Mathlib uses", "Keep the v2 declarations with their Mathlib uses"
         self.assertEqual(order.index(dump), order.index(shared[-1]) + 1)
         self.assertEqual(order.index(upload), order.index(dump) + 1)
         self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 30)
-        self.assertIn("--jobs 1 --shards 1", steps[dump]["run"])
+        self.assertIn("--jobs 2 --shards 2", steps[dump]["run"])
         self.assertIn("--modules v2-modules.txt", steps[dump]["run"])
+        self.assertIn("--keep Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt", steps[dump]["run"])
+        self.assertNotIn("continue-on-error", steps[dump])
+        self.assertNotIn("if", steps[dump])
         self.assertEqual(steps[upload]["continue-on-error"], "true")
         self.assertEqual(steps[upload]["with"]["name"], "v2-mathlib-dump")
         self.assertNotIn("mathlib-graph", self.step("Keep dependency diagnostics")["with"]["path"])
