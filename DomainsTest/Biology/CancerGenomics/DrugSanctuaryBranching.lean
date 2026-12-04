@@ -371,6 +371,197 @@ example : generatingFunction P₀ hP₀ noResistanceInput (1, 0) 0 ≠ 1 := by
   rw [generatingFunction_zero hP₀]
   simp [noResistanceInput]
 
+/-! ### A value of the generating function that depends on the law -/
+
+/-- One sensitive and one resistant cell in the sanctuary. -/
+def oneEach : CellType → ℕ := one00 + Pi.single (1, 0) 1
+
+/-- The total event rate of one sensitive and one resistant sanctuary cell:
+`(d₀₀ + b₀₀ + v) + (d₁₀ + b₁₀ + v) = 7/4 + 33/20 = 17/5`. -/
+theorem totalRate_oneEach : EventJumpHold.totalRate (eventRate P₀) oneEach = 17 / 5 := by
+  simp only [EventJumpHold.totalRate, Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_four]
+  simp [eventRate, oneEach, one00, deathRate, mutationProb, birthRate_P₀_00, birthRate_P₀_10]
+  norm_num [P₀]
+
+/-- The first step from one sensitive sanctuary cell is a division with a resistant daughter
+with positive probability. -/
+theorem jumpPMF_one00_oneEach_ne_zero :
+    EventJumpHold.jumpPMF (eventRate P₀) successor (eventRate_nonneg hP₀) one00 oneEach ≠ 0 := by
+  rw [EventJumpHold.jumpPMF_apply_of_totalRate_ne_zero _ _ _ _ (by rw [totalRate_one00]; norm_num),
+    totalRate_one00, Ne, ENNReal.ofReal_eq_zero, not_le]
+  have hmem : ((0, 0), 2) ∈
+      Finset.univ.filter (fun e : CellType × Fin 4 => successor e one00 = oneEach) := by
+    rw [Finset.mem_filter]
+    exact ⟨Finset.mem_univ _, by decide +kernel⟩
+  have hrate : eventRate P₀ ((0, 0), 2) one00 = 1 / 10 := by
+    simp [eventRate, one00, mutationProb, birthRate_P₀_00]
+    norm_num [P₀]
+  have hpos : 0 < ∑ e ∈ Finset.univ.filter
+      (fun e : CellType × Fin 4 => successor e one00 = oneEach), eventRate P₀ e one00 :=
+    lt_of_lt_of_le (by rw [hrate]; norm_num)
+      (Finset.single_le_sum (fun e _ => eventRate_nonneg hP₀ e one00) hmem)
+  positivity
+
+/-- An exponential clock of rate `1` falls in `(a, b]` with positive probability when
+`0 ≤ a < b`. -/
+theorem expMeasure_Ioc_ne_zero {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
+    ProbabilityTheory.expMeasure 1 (Ioc a b) ≠ 0 := by
+  have : IsProbabilityMeasure (ProbabilityTheory.expMeasure 1) :=
+    ProbabilityTheory.isProbabilityMeasure_expMeasure one_pos
+  have hb : 0 ≤ b := ha.trans hab.le
+  rw [← ProbabilityTheory.measure_cdf (ProbabilityTheory.expMeasure 1),
+    StieltjesFunction.measure_Ioc]
+  simp only [ProbabilityTheory.cdf_expMeasure_eq one_pos, ha, hb, ↓reduceIte, one_mul]
+  rw [Ne, ENNReal.ofReal_eq_zero, not_le, sub_pos]
+  have := Real.exp_lt_exp.2 (show -b < -a by linarith)
+  linarith
+
+/-- Step sequences of the jump-hold construction for the drug-sanctuary model. -/
+abbrev Steps := ℕ → ((CellType → ℕ) → CellType → ℕ) × ℝ
+
+/-- First steps that are a division with a resistant daughter, with clock in `(0, 1]`. -/
+def mutantStep : Set (((CellType → ℕ) → CellType → ℕ) × ℝ) :=
+  {z | z.1 one00 = oneEach ∧ z.2 ∈ Ioc 0 1}
+
+/-- Second steps with clock in `(17/5, 5]`. -/
+def lateStep : Set (((CellType → ℕ) → CellType → ℕ) × ℝ) := {z | z.2 ∈ Ioc (17 / 5) 5}
+
+theorem measurableSet_mutantStep : MeasurableSet mutantStep := by
+  have ha : MeasurableSet {z : ((CellType → ℕ) → CellType → ℕ) × ℝ | z.1 one00 = oneEach} :=
+    (measurableSet_singleton oneEach).preimage ((measurable_pi_apply one00).comp measurable_fst)
+  exact ha.inter (measurable_snd measurableSet_Ioc)
+
+theorem measurableSet_lateStep : MeasurableSet lateStep := measurable_snd measurableSet_Ioc
+
+/-- The step sequences whose first step is `mutantStep` and whose second step is `lateStep`. -/
+def mutantFirstSteps : Set Steps :=
+  Set.pi (↑({0, 1} : Finset ℕ)) fun i => if i = 0 then mutantStep else lateStep
+
+theorem measurableSet_mutantFirstSteps : MeasurableSet mutantFirstSteps := by
+  refine MeasurableSet.pi (Finset.countable_toSet _) fun i _ => ?_
+  split_ifs
+  · exact measurableSet_mutantStep
+  · exact measurableSet_lateStep
+
+theorem stepLaw_mutantFirstSteps_ne_zero : stepLaw P₀ hP₀ mutantFirstSteps ≠ 0 := by
+  have : IsProbabilityMeasure (ProbabilityTheory.expMeasure 1) :=
+    ProbabilityTheory.isProbabilityMeasure_expMeasure one_pos
+  have h2 := measurePreserving_eval_infinitePi (fun n : CellType → ℕ =>
+    (EventJumpHold.jumpPMF (eventRate P₀) successor (eventRate_nonneg hP₀) n).toMeasure) one00
+  have key := Measure.infinitePi_pi (μ := fun _ : ℕ => JumpHold.stepMeasure
+      (EventJumpHold.jumpPMF (eventRate P₀) successor (eventRate_nonneg hP₀)))
+    (s := ({0, 1} : Finset ℕ)) (t := fun i => if i = 0 then mutantStep else lateStep)
+    (fun i _ => by
+      split_ifs
+      · exact measurableSet_mutantStep
+      · exact measurableSet_lateStep)
+  have e0 : mutantStep = ((Function.eval one00 : ((CellType → ℕ) → CellType → ℕ) → CellType → ℕ)
+      ⁻¹' {oneEach}) ×ˢ Ioc 0 1 := by
+    ext z
+    simp [mutantStep]
+  have e1 : lateStep = univ ×ˢ Ioc (17 / 5) 5 := by
+    ext z
+    simp [lateStep]
+  unfold stepLaw JumpHold.inputMeasure mutantFirstSteps
+  rw [key, Finset.prod_pair (by norm_num)]
+  simp only [↓reduceIte, one_ne_zero]
+  unfold JumpHold.stepMeasure
+  rw [e0, e1, Measure.prod_prod, Measure.prod_prod, measure_univ, one_mul,
+    h2.measure_preimage (measurableSet_singleton _).nullMeasurableSet,
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+  exact mul_ne_zero (mul_ne_zero jumpPMF_one00_oneEach_ne_zero
+    (expMeasure_Ioc_ne_zero le_rfl one_pos)) (expMeasure_Ioc_ne_zero (by norm_num) (by norm_num))
+
+/-- On these steps the population at time `1` is one sensitive and one resistant cell. -/
+theorem population_of_mem_mutantFirstSteps {ω : Steps} (hω : ω ∈ mutantFirstSteps) :
+    population P₀ one00 ω 1 = oneEach := by
+  have h0 := hω 0 (by simp)
+  have h1 := hω 1 (by simp)
+  simp only [↓reduceIte, one_ne_zero, mutantStep, lateStep, Set.mem_ofPred_eq, mem_Ioc] at h0 h1
+  obtain ⟨hξ, hc0, hc0'⟩ := h0
+  obtain ⟨hc1, -⟩ := h1
+  have hq1 : EventJumpHold.holdRate (eventRate P₀) one00 = 7 / 4 := by
+    rw [EventJumpHold.holdRate_eq_totalRate_of_totalRate_ne_zero _ _
+      (by rw [totalRate_one00]; norm_num), totalRate_one00]
+  have hq2 : EventJumpHold.holdRate (eventRate P₀) oneEach = 17 / 5 := by
+    rw [EventJumpHold.holdRate_eq_totalRate_of_totalRate_ne_zero _ _
+      (by rw [totalRate_oneEach]; norm_num), totalRate_oneEach]
+  have hc1' : 1 < (ω 1).2 / (17 / 5) := by
+    rw [lt_div_iff₀ (by norm_num)]
+    linarith
+  have hc0'' : 0 ≤ (ω 0).2 / (7 / 4) := div_nonneg hc0.le (by norm_num)
+  have hT : (1 : ℝ) < JumpHold.jumpTime (EventJumpHold.holdRate (eventRate P₀)) one00 ω 2 := by
+    simp only [JumpHold.jumpTime, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
+      JumpHold.holdingTime, ProbabilityTheory.ctmcJumpChain, hξ, hq1, hq2, zero_add]
+    linarith
+  unfold population
+  rw [← JumpHold.stateAt_eq_path zero_le_one hT]
+  have hs0 : ¬ (1 : ℝ) < (ω 0).2 / EventJumpHold.holdRate (eventRate P₀) one00 := by
+    rw [hq1, not_lt, div_le_iff₀ (by norm_num)]
+    linarith
+  have hs1 : 1 - (ω 0).2 / EventJumpHold.holdRate (eventRate P₀) one00 <
+      (ProbabilityTheory.ctmcShift 1 ω 0).2 / EventJumpHold.holdRate (eventRate P₀) oneEach := by
+    simp only [ProbabilityTheory.ctmcShift, add_zero, hq1, hq2]
+    linarith
+  simp only [JumpHold.stateAt, hs0, ↓reduceIte, hξ, hs1]
+
+theorem prod_noResistanceInput_le_one (n : CellType → ℕ) :
+    ∏ k, noResistanceInput k ^ n k ≤ 1 := by
+  have h0 : ∀ k, 0 ≤ noResistanceInput k := fun k => by
+    simp only [noResistanceInput]
+    split_ifs <;> norm_num
+  have h1 : ∀ k, noResistanceInput k ≤ 1 := fun k => by
+    simp only [noResistanceInput]
+    split_ifs <;> norm_num
+  exact Finset.prod_le_one₀ (fun k _ => pow_nonneg (h0 k) _) (fun k _ => pow_le_one₀ (h0 k) (h1 k))
+
+/-- The generating function of one sensitive sanctuary cell at `X = (1, 1, 0, 0)` and time `1`
+is below `1`: with positive probability a resistant cell is present at time `1`. -/
+theorem populationGF_noResistance_lt_one :
+    populationGF P₀ hP₀ noResistanceInput one00 1 < 1 := by
+  have hP : IsProbabilityMeasure (stepLaw P₀ hP₀) := by
+    unfold stepLaw
+    infer_instance
+  have hA := measurableSet_mutantFirstSteps
+  have hA0 := stepLaw_mutantFirstSteps_ne_zero
+  have hle : ∀ ω, ∏ k, noResistanceInput k ^ population P₀ one00 ω 1 k ≤
+      1 - mutantFirstSteps.indicator (1 : Steps → ℝ) ω := by
+    intro ω
+    by_cases hω : ω ∈ mutantFirstSteps
+    · rw [Set.indicator_of_mem hω, population_of_mem_mutantFirstSteps hω]
+      have : ∏ k, noResistanceInput k ^ oneEach k = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ (1, 0)) (by simp [noResistanceInput, oneEach, one00])
+      rw [this, Pi.one_apply]
+      norm_num
+    · rw [Set.indicator_of_notMem hω, sub_zero]
+      exact prod_noResistanceInput_le_one _
+  unfold populationGF
+  by_cases hint : Integrable (fun ω => ∏ k, noResistanceInput k ^ population P₀ one00 ω 1 k)
+    (stepLaw P₀ hP₀)
+  · have hind : Integrable (mutantFirstSteps.indicator (1 : Steps → ℝ)) (stepLaw P₀ hP₀) :=
+      (integrable_const (1 : ℝ)).indicator hA
+    calc ∫ ω, ∏ k, noResistanceInput k ^ population P₀ one00 ω 1 k ∂stepLaw P₀ hP₀
+        ≤ ∫ ω, (1 - mutantFirstSteps.indicator (1 : Steps → ℝ) ω) ∂stepLaw P₀ hP₀ :=
+          integral_mono hint ((integrable_const 1).sub hind) hle
+      _ = 1 - (stepLaw P₀ hP₀).real mutantFirstSteps := by
+          rw [integral_sub (integrable_const 1) hind, integral_const, probReal_univ, one_smul,
+            integral_indicator_one hA]
+      _ < 1 := by
+          have : 0 < (stepLaw P₀ hP₀).real mutantFirstSteps :=
+            ENNReal.toReal_pos hA0 (measure_ne_top _ _)
+          linarith
+  · rw [integral_undef hint]
+    norm_num
+
+/-- The value at time `1` differs from the value `1` at time `0`. -/
+example : populationGF P₀ hP₀ noResistanceInput one00 1 ≠
+    populationGF P₀ hP₀ noResistanceInput one00 0 := by
+  rw [populationGF_zero hP₀]
+  have h : ∏ k, noResistanceInput k ^ one00 k = 1 := by
+    simp [noResistanceInput, one00, Pi.single_apply]
+  rw [h]
+  exact populationGF_noResistance_lt_one.ne
+
 /-! ### Time to resistance -/
 
 example : noResistanceInput (0, 1) = 1 := by simp [noResistanceInput]

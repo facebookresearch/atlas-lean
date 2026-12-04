@@ -228,9 +228,9 @@ def migrantType (k : CellType) : CellType := (k.1, k.2.rev)
 
 /-! ### The backward equations -/
 
-/-- **Right-hand side of the backward equations.** For a vector `F = (F_{00}, F_{01}, F_{10},
-F_{11})` and a type `k = (i, j)` with division rate `b = b_{ij}`, death rate `d = d_{ij}` and
-mutation probability `μ = mutationProb P k`, the value
+/-- **Right-hand side of the backward equations.** For a vector
+`F = (F_{00}, F_{01}, F_{10}, F_{11})` and a type `k = (i, j)` with division rate `b = b_{ij}`,
+death rate `d = d_{ij}` and mutation probability `μ = mutationProb P k`, the value
 
 `d + b (1 - μ) F_k² + b μ F_k F_{(1, j)} + v F_{(i, 1 - j)} - (d + b + v) F_k`.
 
@@ -357,9 +357,10 @@ cell counts of the four types at time `t`, started from `n₀` and built from th
 `JumpHold.path` with the holding rate `λ = EventJumpHold.holdRate (eventRate P)` (the total
 event rate `∑_e eventRate P e n` when it is nonzero, `1` otherwise): the jump chain starts at
 `n₀` and applies the jump map of each step in turn, its `k`-th holding time is the clock of step
-`k` divided by `λ` at its `k`-th state, and for nonnegative clocks the path at time `t` is the
-state of the jump chain whose holding interval contains `t`. At times `t < 0`, and from the
-explosion time of the steps on, the value is `n₀`.
+`k` divided by `λ` at its `k`-th state, the jump times are the partial sums of the holding times,
+and the value at time `t` is `JumpHold.stateAt` after the least number `n` of jumps whose jump
+time exceeds `t`, or `n₀` when no jump time exceeds `t` (from the explosion time of the steps
+on). At times `t < 0` the value is `n₀`.
 
 Source: F. Fu, M. A. Nowak, S. Bonhoeffer, *Spatial heterogeneity in drug concentrations can
 facilitate the emergence of resistance to cancer therapy*, PLoS Comput. Biol. 11(3) (2015),
