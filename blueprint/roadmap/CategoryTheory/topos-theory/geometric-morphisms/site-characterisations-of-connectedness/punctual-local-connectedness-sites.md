@@ -1,34 +1,32 @@
 # Site characterisation of punctual local connectedness
 
-Let $p:\mathcal E\to\mathbf{Set}$ be a bounded geometric morphism. Then $p$ is punctually
-locally connected if and only if $\mathcal E$ has a small site of definition
-$(\mathcal C,J)$ satisfying:
+Let $p:\mathcal E\to\mathbf{Set}$ be a bounded geometric morphism. It is punctually
+locally connected if and only if $\mathcal E$ admits a connected and locally connected
+small site of definition $(\mathcal C,J)$ in which every object has a point $1\to U$.
+Thus the site has a terminal object, each covering sieve is a nonempty connected full
+subcategory of $\mathcal C/U$, and every object has a map from the terminal object.
 
-1. $\mathcal C$ has a terminal object $1$;
-2. each covering sieve on $U$ is connected as a full subcategory of $\mathcal C/U$;
-3. every object $U$ has a point, that is a morphism $1\to U$ in $\mathcal C$.
-
-Connectedness of the covering sieves includes nonemptiness. The site need not be
-subcanonical or closed under finite products. Boundedness is as in *Sketches of an
-Elephant*, Definition B3.1.7, the terminology adopted by the source.
-
-In a site satisfying these conditions, every nonzero sheaf has a global point: if
-$F(U)$ contains an element, restricting along a point $1\to U$ yields an element of
-$F(1)$. This proves the points-to-pieces epimorphism condition over Set; it is not an
-assertion about global points over an arbitrary relative base.
+No subcanonicity or finite-product condition is imposed on the site. This is a bounded
+Set-topos criterion, not a relative-base extension.
 
 ## Depends on
 
-- [Locally connected sites](locally-connected-site.md)
-- [Geometric morphism](../connectedness-properties-of-geometric-morphisms/geometric-morphism.md)
+- [Connected and locally connected site](connected-and-locally-connected-site.md)
+- [Bounded geometric morphism](../connectedness-properties-of-geometric-morphisms/bounded-geometric-morphism.md)
 - [Punctually locally connected geometric morphism](../../cohesion/punctual-local-connectedness/punctually-locally-connected-geometric-morphism.md)
 
 ## Proof depends on
 
-- [Site characterisations of local connectedness](locally-connected-iff-site.md)
+- [Site criterion for connected local connectedness](connected-locally-connected-iff-site.md)
+
+## Proof idea
+
+Every nonzero sheaf on this point-bearing site has a global point: a section over $U$
+restricts along $1\to U$ to a section over $1$. This gives the canonical points-to-pieces
+epimorphism over Set.
 
 ## Sources
 
-- P. T. Johnstone, *Remarks on punctual local connectedness*, Theory and Applications of
-  Categories 25 (2011), 51–63, Proposition 1.4 and its proof.
+- P. T. Johnstone, *Remarks on punctual local connectedness*, TAC 25 (2011), 51–63,
+  Proposition 1.4 and its proof.
   [Paper](https://tac.mta.ca/tac/volumes/25/3/25-03.pdf).
