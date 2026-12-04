@@ -62,7 +62,7 @@ private lemma heckeULin_rescaleLin_of_dvd [NeZero N] {R d' p : ℕ} (hp0 : p ≠
       Nat.mul_div_mul_left _ _ (Nat.pos_of_ne_zero hp0), Nat.cast_mul, mul_zpow, mul_assoc]
   · rw [ite_eq_right (fun h => hd (hiff.1 h)), ite_eq_right hd, mul_zero]
 
--- `p ∤ d`, `p ∣ R`: `U_p (g ∣ diag(d, 1)) = (U_p g) ∣ diag(d, 1)`.
+-- For a prime `p` with `p ∤ d` and `p ∣ R`: `U_p (g ∣ diag(d, 1)) = (U_p g) ∣ diag(d, 1)`.
 private lemma heckeULin_rescaleLin_of_dvd_level [NeZero N] {R d p : ℕ} [NeZero R] (hp : p.Prime)
     (hpd : ¬ p ∣ d) (h : d * R ∣ N) (hpN : p ∣ N) (hpR : p ∣ R) (g : CuspForm (Gamma0 R) k) :
     heckeULin k hpN (rescaleLin h k g) = rescaleLin h k (heckeULin k hpR g) := by
@@ -74,7 +74,8 @@ private lemma heckeULin_rescaleLin_of_dvd_level [NeZero N] {R d p : ℕ} [NeZero
   · rw [ite_eq_left (hd.mul_right p), ite_eq_left hd, Nat.div_mul_right_comm hd]
   · rw [ite_eq_right (fun h => hd (hcop.dvd_of_dvd_mul_right h)), ite_eq_right hd]
 
--- `p ∤ d R`: `U_p (g ∣ diag(d, 1)) + g ∣ diag(d p, 1) = (T_p g) ∣ diag(d, 1)`.
+-- For a prime `p` with `p ∤ d R`:
+-- `U_p (g ∣ diag(d, 1)) + g ∣ diag(d p, 1) = (T_p g) ∣ diag(d, 1)`.
 private lemma heckeULin_rescaleLin_add [NeZero N] {R d p : ℕ} [NeZero R] (hp : p.Prime)
     (hpd : ¬ p ∣ d) (hpR : ¬ p ∣ R) (h : d * R ∣ N) (h' : d * p * R ∣ N) (hpN : p ∣ N)
     (g : CuspForm (Gamma0 R) k) :
