@@ -19,9 +19,9 @@ policy `π : StochasticPolicy S A`, this file defines two maps on Q-functions `Q
 * `StochasticPolicy.expect`: the average `(𝔼_π Q)(x) = ∑ a, π(a | x) Q(x, a)` of `Q(x, ·)` under
   `π(· | x)`, a function on states;
 * `stochQBellman`: the Bellman operator `T^π Q = r + γ P^π Q`, where the reward `r` is read as the
-  Q-function `(x, a) ↦ r(x, a)` and `P^π Q = stateActionKernel M π *ᵥ Q` is the product of `Q` by
-  the matrix `P^π((x, a), (x', a')) = P(x' | x, a) π(a' | x')` on state-action pairs of
-  `CSLibExt.Algorithms.Lean.MDP.SimulationLemmaQ`.
+  Q-function `(x, a) ↦ r(x, a)` and `P^π Q = stateActionKernel M π *ᵥ Q` is the product of the
+  matrix `P^π((x, a), (x', a')) = P(x' | x, a) π(a' | x')` on state-action pairs
+  (`stateActionKernel`, from `CSLibExt.Algorithms.Lean.MDP.SimulationLemmaQ`) and the vector `Q`.
 
 The main result, `stateActionKernel_mulVec_apply`, gives the two forms of `P^π Q`:
 `(P^π Q)(x, a) = ∑ x', ∑ a', P(x' | x, a) π(a' | x') Q(x', a') = ∑ x', P(x' | x, a) (𝔼_π Q)(x')`.
@@ -70,12 +70,12 @@ variable [Fintype S] [Fintype A]
 
 /-- **Bellman operator of a stochastic policy on Q-functions.** Let $M$ be a Markov decision
 process with finitely many states $S$ and actions $A$, real rewards $r(x, a)$ and real transition
-values $P(x' \mid x, a)$, let $\gamma$ be a real number and let $\pi$ be a stochastic policy. The
-operator sends a Q-function $Q : S \times A \to \mathbb{R}$ to the Q-function
-$T^\pi Q = r + \gamma P^\pi Q$. Here the reward is the Q-function $(x, a) \mapsto r(x, a)$, and
-$P^\pi Q$ is the product of the matrix on state–action pairs whose entry at
-$((x, a), (x', a'))$ is $P(x' \mid x, a)\, \pi(a' \mid x')$ (`stateActionKernel`) with the
-vector $Q$:
+values $P(x' \mid x, a)$, which need not be nonnegative or sum to $1$, let $\gamma$ be a real
+number and let $\pi$ be a stochastic policy. The operator sends a Q-function
+$Q : S \times A \to \mathbb{R}$ to the Q-function $T^\pi Q = r + \gamma P^\pi Q$. Here the reward
+is the Q-function $(x, a) \mapsto r(x, a)$, and $P^\pi Q$ is the product of the matrix $P^\pi$ on
+state–action pairs with entries $P^\pi((x, a), (x', a')) = P(x' \mid x, a)\, \pi(a' \mid x')$
+(`stateActionKernel`) and the vector $Q$:
 $(P^\pi Q)(x, a) = \sum_{x' \in S} \sum_{a' \in A} P(x' \mid x, a)\, \pi(a' \mid x')\, Q(x', a')$.
 
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient
@@ -86,12 +86,12 @@ def stochQBellman (M : MDP S A ℝ) (γ : ℝ) (π : StochasticPolicy S A) (Q : 
     S × A → ℝ :=
   Function.uncurry M.reward + γ • (stateActionKernel M π *ᵥ Q)
 
-/-- **Two forms of the next-pair average of a Q-function under a stochastic policy.** Let $M$ be
-a Markov decision process with finitely many states $S$ and actions $A$ and real transition
+/-- **Two forms of the state–action transition operator of a stochastic policy.** Let $M$ be a
+Markov decision process with finitely many states $S$ and actions $A$ and real transition
 values $P(x' \mid x, a)$, and let $\pi$ be a stochastic policy. For every Q-function
 $Q : S \times A \to \mathbb{R}$ and every pair $(x, a)$, the product $P^\pi Q$ of the matrix
-$P^\pi((x, a), (x', a')) = P(x' \mid x, a)\, \pi(a' \mid x')$ (`stateActionKernel`) with $Q$
-satisfies
+$P^\pi((x, a), (x', a')) = P(x' \mid x, a)\, \pi(a' \mid x')$ (`stateActionKernel`) and the
+vector $Q$ satisfies
 $(P^\pi Q)(x, a) = \sum_{x' \in S} \sum_{a' \in A} P(x' \mid x, a)\, \pi(a' \mid x')\, Q(x', a')$
 and $(P^\pi Q)(x, a) = \sum_{x' \in S} P(x' \mid x, a)\, (\mathbb{E}_\pi Q)(x')$, where
 $(\mathbb{E}_\pi Q)(x') = \sum_{a'} \pi(a' \mid x')\, Q(x', a')$.

@@ -10,17 +10,23 @@ module
 
 public import CSLibExt.Algorithms.Lean.MDP.StochasticQBellman
 public import CSLibExt.Algorithms.Lean.MDP.LinearBellmanClosure
+public import Mathlib.Geometry.Convex.ConvexSpace.Module
 
 /-!
 # Tests for the Q-function Bellman operator of a stochastic policy
 
-* The policy average of a constant Q-function is that constant, and under the Dirac policy of
-  `σ : S → A` it evaluates `Q (x, σ x)`; so the Bellman operator of a Dirac policy is
-  `r(x, a) + γ ∑ x', P(x' | x, a) Q(x', σ x')`, and for `γ = 1` on `MDP.ofPMF r P` it is the
-  deterministic-policy operator `qPolicyBellman r P σ` of
+* The policy average `𝔼_π Q (x)` is Mathlib's convex combination `iConvexComb` of the values
+  `Q (x, ·)` with the weights `π(· | x)`, and the expected reward `policyReward M π` is the
+  average of the reward. The average of a constant Q-function is that constant, and under the
+  Dirac policy of `σ : S → A` it evaluates `Q (x, σ x)`; so the Bellman operator of a Dirac
+  policy is `r(x, a) + γ ∑ x', P(x' | x, a) Q(x', σ x')`, and for `γ = 1` on `MDP.ofPMF r P` it
+  is the deterministic-policy operator `qPolicyBellman r P σ` of
   `CSLibExt.Algorithms.Lean.MDP.LinearBellmanClosure`.
 * The operator is affine: `T^π Q - T^π Q' = γ P^π (Q - Q')`. For a stochastic `M` the rows of
-  `P^π` sum to `1` (`stateActionKernel_mem`), so adding a constant `c` to `Q` adds `γ c` to `T^π Q`.
+  `P^π` sum to `1` (`stateActionKernel_mem`): `P^π 1 = 1`, so adding a constant `c` to `Q` adds
+  `γ c` to `T^π Q`.
+* Mathlib's norm on Q-functions is the sup norm: `‖Q‖ = max_{x,a} |Q (x, a)|` for nonempty `S`
+  and `A`.
 * On two states and two actions (`Bool`), where the action names the next state, the uniform
   policy gives `T^π Q (false, true) = 3/2` for `γ = 1/2`, the reward `1` of action `true` and
   `Q = 2` exactly at the action `true`; both forms of `P^π Q` give `1` there.
@@ -36,6 +42,15 @@ open Cslib.Algorithms.Lean.MarkovDecision Cslib.Algorithms.Lean.MarkovDecision.S
 open Finset Matrix Convexity StochasticPolicy
 
 /-! ## Averages and Dirac policies -/
+
+example {S A : Type*} [Fintype A] (π : StochasticPolicy S A) (Q : S × A → ℝ) (x : S) :
+    π.expect Q x = (π x).iConvexComb fun a => Q (x, a) := by
+  rw [iConvexComb_eq_sum, Finsupp.sum_fintype _ _ (by simp)]
+  simp [StochasticPolicy.expect, StochasticPolicy.prob]
+
+example {S A : Type*} [Fintype A] (M : MDP S A ℝ) (π : StochasticPolicy S A) :
+    policyReward M π = π.expect (Function.uncurry M.reward) :=
+  rfl
 
 theorem expect_const {S A : Type*} [Fintype A] (π : StochasticPolicy S A) (c : ℝ) (x : S) :
     π.expect (fun _ => c) x = c := by
@@ -71,6 +86,12 @@ example {S A : Type*} [Fintype S] [Fintype A] (M : MDP S A ℝ) (γ : ℝ) (π :
   simp only [stochQBellman, mulVec_sub, smul_sub]
   abel
 
+example {S A : Type*} [Fintype S] [DecidableEq S] [Fintype A] [DecidableEq A] {M : MDP S A ℝ}
+    (hM : M.Stochastic) (π : StochasticPolicy S A) : stateActionKernel M π *ᵥ 1 = 1 := by
+  funext p
+  simp only [mulVec, dotProduct, Pi.one_apply, mul_one]
+  exact sum_row_of_mem_rowStochastic (stateActionKernel_mem hM π) p
+
 theorem stochQBellman_add_const {S A : Type*} [Fintype S] [DecidableEq S] [Fintype A]
     [DecidableEq A] {M : MDP S A ℝ} (hM : M.Stochastic) (γ : ℝ) (π : StochasticPolicy S A)
     (Q : S × A → ℝ) (c : ℝ) :
@@ -81,6 +102,19 @@ theorem stochQBellman_add_const {S A : Type*} [Fintype S] [DecidableEq S] [Finty
   rw [show (stateActionKernel M π *ᵥ fun _ => c) p = c by
     simp only [mulVec, dotProduct, ← Finset.sum_mul, hrow, one_mul]]
   ring
+
+/-! ## The sup norm -/
+
+example {S A : Type*} [Fintype S] [Fintype A] [Nonempty S] [Nonempty A] (Q : S × A → ℝ) :
+    ‖Q‖ = Finset.univ.sup' Finset.univ_nonempty fun p => |Q p| := by
+  refine le_antisymm ((pi_norm_le_iff_of_nonneg ?_).2 fun p => ?_)
+    (Finset.sup'_le _ _ fun p _ => ?_)
+  · exact (abs_nonneg _).trans
+      (Finset.le_sup' (fun p => |Q p|) (Finset.mem_univ (Classical.arbitrary (S × A))))
+  · rw [Real.norm_eq_abs]
+    exact Finset.le_sup' (fun p => |Q p|) (Finset.mem_univ p)
+  · rw [← Real.norm_eq_abs]
+    exact norm_le_pi_norm Q p
 
 /-! ## A concrete chain on two states and two actions -/
 
