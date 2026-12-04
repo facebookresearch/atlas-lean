@@ -17,8 +17,8 @@ A sequence of models with dense loadings `Γ_p = (1, …, 1)ᵀ`, latent varianc
 direct effects `B_p = e₀` and `τ_p = max p 1` satisfies the hypotheses of Proposition 1
 (`λ_1(Γ_p Γ_pᵀ) = p`, unit diagonal, `‖B_p‖₁ ≤ 1`), so `B_p - P_Γp^⊥ B_p → 0`. A second sequence
 with the same loadings and the same confounded coefficient but direct effects `B_p + 1_p / p` and
-projection coefficient `-1 / p` satisfies them too: the two direct effects differ at every `p`, and
-`directEffect_asymptotically_identified` forces their difference to `0`.
+projection coefficient `-1 / p` satisfies them too: the two direct effects differ for every
+`p ≥ 1`, and `directEffect_asymptotically_identified` forces their difference to `0`.
 -/
 
 @[expose] public section

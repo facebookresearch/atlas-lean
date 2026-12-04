@@ -48,7 +48,7 @@ variable {d r : ℕ}
 
 /-- **Identification of the direct effects.** Fix the number `d` of covariates and the number `r` of
 confounders, and let the number `p` of genes grow. For each `p` let `Γ_p ∈ ℝ^(p×r)` be the loadings,
-`Σ_(w,p)` a symmetric `r × r` matrix (the covariance of the uncorrelated latent component),
+`Σ_(w,p)` a symmetric `r × r` matrix (the covariance of the latent component `w`),
 `B_p ∈ ℝ^(p×d)` the direct effects and `S_p = Γ_p Σ_(w,p) Γ_pᵀ`. Suppose that a sequence `τ_p`,
 bounded below by a constant `c > 0`, satisfies as `p → ∞`:
 

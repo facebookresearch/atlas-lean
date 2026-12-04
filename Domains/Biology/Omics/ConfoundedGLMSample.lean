@@ -17,11 +17,11 @@ public import Mathlib.Probability.Kernel.CondDistrib
 # Random samples from a confounded exponential-family GLM
 
 The sampling model and the assumptions under which Du, Wasserman and Roeder bound the estimation
-errors of the GCATE algorithm. The rows `(x_i, w_i)` of the design and of the uncorrelated latent
-factors are independent and identically distributed, and given them the responses are independent
-draws from the exponential family with natural parameters `Θ* = X (B + Γ D)ᵀ + W Γᵀ`.
-Assumption 1 bounds the parameters, Assumption 2 the covariates and Assumption 3 the latent factors
-and loadings.
+errors of the GCATE algorithm. The rows `(x_i, w_i)` of the design and of the latent factors are
+independent and identically distributed, with `w_i` orthogonal to `x_i` (`E[w xᵀ] = 0`), and given
+`(X, W)` the responses are independent draws from the exponential family with natural parameters
+`Θ* = X (B + Γ D)ᵀ + W Γᵀ`. Assumption 1 bounds the parameters, Assumption 2 the covariates and
+Assumption 3 the latent factors and loadings.
 
 ## Main definitions
 
@@ -55,10 +55,10 @@ section Sample
 
 variable {Ω : Type*} [MeasurableSpace Ω] {n p d r : ℕ}
 
-/-- **True natural parameters of a random sample.** For a random design `X`, random uncorrelated
-latent factors `W` and parameters `B`, `Γ` and `D` (the source's `B*`, `Γ*` and `D*`),
-`Θ* = X (B + Γ D)ᵀ + W Γᵀ`, which is `X Bᵀ + Z Γᵀ` for the confounders `Z = X Dᵀ + W`
-(`trueNaturalParam_eq`).
+/-- **True natural parameters of a random sample.** For a random design `X`, random latent factors
+`W` (orthogonal to `x`, `E[w xᵀ] = 0`, in the sampling model `IsConfoundedSample`) and parameters
+`B`, `Γ` and `D` (the source's `B*`, `Γ*` and `D*`), `Θ* = X (B + Γ D)ᵀ + W Γᵀ`, which is
+`X Bᵀ + Z Γᵀ` for the confounders `Z = X Dᵀ + W` (`trueNaturalParam_eq`).
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
@@ -80,13 +80,14 @@ theorem trueNaturalParam_eq (X : Ω → Matrix (Fin n) (Fin d) ℝ)
 
 /-- **A sample from the confounded GLM.** On a probability space `(Ω, μ)`: the design `X`, the
 latent factors `W` and the responses `Y` are measurable; the rows `(x_i, w_i)` are independent and
-identically distributed; each `w_i` is uncorrelated with `x_i` (`E[x_ia w_ib] = 0`), which makes
-`D` the projection coefficient of the confounders `z_i = D x_i + w_i` on `x_i`; and given `(X, W)`
-the responses are independent with `y_ij` distributed as `F.law θ*_ij` for
-`Θ* = trueNaturalParam X W B Γ D`: almost surely, the regular conditional distribution of `Y` given
-`(X, W)` (`ProbabilityTheory.condDistrib`) is that product law. A product law is a probability
-measure only when every `θ*_ij` lies in the natural parameter domain, so this forces `Θ*` into the
-domain almost surely.
+identically distributed; each `w_i` is orthogonal to `x_i` (`E[w xᵀ] = 0`, that is
+`E[x_ia w_ib] = 0`), which makes `D` the projection coefficient `E[z xᵀ] E[x xᵀ]⁻¹` of the
+confounders `z_i = D x_i + w_i` on `x_i` when the entries of `x_i x_iᵀ` and `w_i x_iᵀ` are
+integrable and `E[x_i x_iᵀ]` is invertible; and given `(X, W)` the responses are independent with
+`y_ij` distributed as `F.law θ*_ij` for `Θ* = trueNaturalParam X W B Γ D`: almost surely, the
+regular conditional distribution of `Y` given `(X, W)` (`ProbabilityTheory.condDistrib`) is that
+product law. The definition does not force `Θ*` into the domain; Assumption 1 bounds the
+probability that `Θ*` leaves `R_C`.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
@@ -144,8 +145,8 @@ def Assumption2 (μ : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (C ν 
     (∀ i a b, ∫ ω, X ω i a * X ω i b ∂μ = Sx a b) ∧
     C⁻¹ ≤ sortedEigenvalue Sx d ∧ sortedEigenvalue Sx 1 ≤ C
 
-/-- **Sub-Gaussian latent factors and well-spread loadings (Assumption 3).** The uncorrelated latent
-factors `w_i` are `ν`-sub-Gaussian (`IsSubGaussianVector`) with zero mean and covariance `Σ_w`
+/-- **Sub-Gaussian latent factors and well-spread loadings (Assumption 3).** The latent factors
+`w_i` are `ν`-sub-Gaussian (`IsSubGaussianVector`) with zero mean and covariance `Σ_w`
 satisfying `C⁻¹ ≤ λ_r(Σ_w) ≤ λ_1(Σ_w) ≤ C`, and the loadings satisfy `C⁻¹ ≤ λ_r(p⁻¹ Γ Γᵀ) ≤ C` and
 `‖γ_j‖₂ ≤ C` for every row `γ_j` of `Γ`. Here `λ_k` is the `k`-th largest eigenvalue
 (`Matrix.sortedEigenvalue`).
