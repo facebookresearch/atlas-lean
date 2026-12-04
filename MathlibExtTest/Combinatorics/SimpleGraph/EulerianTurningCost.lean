@@ -143,6 +143,42 @@ example : ¬ quad.IsTransitionSystem 0 {s(0, 1), s(1, 2)} := by
   revert this
   decide
 
+/-! ### An isolated vertex -/
+
+/-- Three vertices, two parallel edges between `0` and `1`, and vertex `2` isolated. -/
+def iso : EdgeIndexedMultigraph (Fin 3) (Fin 2) where
+  ends _ := s(0, 1)
+  loopless := by
+    intro _ v
+    fin_cases v <;> decide
+
+example : iso.IsPairing 0 s(0, 1) :=
+  ⟨0, 1, rfl, by decide, Sym2.mem_mk_left _ _, Sym2.mem_mk_left _ _⟩
+
+example : ¬ iso.IsEulerianGraph := by
+  rintro ⟨hc, -⟩
+  obtain ⟨w⟩ := hc.preconnected 2 0
+  have hlen : 0 < w.length := by
+    rcases Nat.eq_zero_or_pos w.length with h | h
+    · exact absurd (Walk.eq_of_length_eq_zero h) (by decide)
+    · exact h
+  have hadj := w.adj_getVert_succ hlen
+  rw [Walk.getVert_zero] at hadj
+  obtain ⟨e, he⟩ := iso.underlying_adj.mp hadj
+  have h01 : iso.ends e = s(0, 1) := rfl
+  rw [h01] at he
+  rcases Sym2.eq_iff.mp he with ⟨h1, -⟩ | ⟨-, h1⟩ <;> exact absurd h1 (by decide)
+
+theorem iso_not_isPairing : ¬ iso.IsPairing 2 s(0, 1) := by
+  rintro ⟨e, f, -, -, he, -⟩
+  rw [inc_iff] at he
+  change (2 : Fin 3) ∈ s(0, 1) at he
+  revert he
+  decide
+
+example : ¬ iso.IsTransitionSystem 2 {s(0, 1)} := fun h =>
+  iso_not_isPairing (h.1 _ (Finset.mem_singleton_self _))
+
 /-! ### Turns, transition systems and turning costs of walks -/
 
 theorem circA_edges : circA.edges = [0, 1, 2, 3] := rfl
