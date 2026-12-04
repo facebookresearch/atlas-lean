@@ -11,3 +11,4 @@ The statements below develop infinity operads.
 - [Infinity-operad in the finite-pointed-set presentation](infinity-operad.md)
 - [Little-disks and ordered-wreath operad models agree](en-wreath-model-comparison.md)
 - [The little-disks infinity-operad](en-infinity-operad.md)
+- [Associative operator models](associative-operator-models/README.md)
