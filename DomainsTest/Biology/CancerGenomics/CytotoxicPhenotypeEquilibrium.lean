@@ -327,4 +327,103 @@ example : (effectiveMaxFitness 1 1 0 ≤ √(1 * effectiveGradient 1 0)) ∧
     (drugFree 1 2 1 1).2.2.2.2 two_pos zero_le_one zero_le_one]
   norm_num
 
+/-! ### A second parameter set with non-unit values
+
+With `β = 2`, `γ = 15 / 2`, `η = 2`, `d = 4` and `C = 6`: `γ_C = 6`, `η_C = 8`, `x̄_C = 3 / 4`,
+`(β η_C)^{1/2} = 4`, `ρ̄_C = 1 / 2` and `σ̄_C^2 = 1 / 2`. No parameter equals `1`, so these values
+separate `η x^2` from `η^2 x^2`, `d ρ` from `d ρ^2` and `d` from `d^2`.
+-/
+
+/-- The Gaussian equilibrium for the second parameter set. -/
+local notation "nbar₂" => equilibriumDensity 2 (15 / 2) 2 4 6
+
+/-- `√16 = 4`. -/
+theorem sqrt_sixteen : √(16 : ℝ) = 4 := by
+  rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+
+/-- `γ_C = 15 / 2 - 2 · 6 / 8 = 6` for the second parameter set. -/
+theorem maxFitness_two : effectiveMaxFitness (15 / 2) 2 6 = 6 := by
+  norm_num [effectiveMaxFitness]
+
+/-- `η_C = 8` for the second parameter set. -/
+theorem gradient_two : effectiveGradient 2 6 = 8 := by
+  norm_num [effectiveGradient]
+
+/-- `x̄_C = 6 / 8 = 3 / 4` for the second parameter set. -/
+theorem selected_two : selectedPhenotype 2 6 = 3 / 4 := by
+  norm_num [selectedPhenotype]
+
+/-- `(β η_C)^{1/2} = √16 = 4` for the second parameter set. -/
+theorem sqrt_gradient_two : √(2 * effectiveGradient 2 6) = 4 := by
+  rw [gradient_two, show (2 : ℝ) * 8 = 16 by norm_num, sqrt_sixteen]
+
+/-- `ρ̄_C = (6 - 4) / 4 = 1 / 2` for the second parameter set. -/
+theorem size_two : equilibriumSize 2 (15 / 2) 2 4 6 = 1 / 2 := by
+  rw [equilibriumSize, maxFitness_two, sqrt_gradient_two]
+  norm_num
+
+/-- `σ̄_C^2 = (2 / 8)^{1/2} = 1 / 2` for the second parameter set. -/
+theorem variance_two : equilibriumVariance 2 2 6 = 1 / 2 := by
+  rw [equilibriumVariance, gradient_two, show (2 : ℝ) / 8 = (1 / 2) ^ 2 by norm_num,
+    Real.sqrt_sq (by norm_num)]
+
+/-- The effective parameters of the second set: `γ_C = 6`, `η_C = 8`, `x̄_C = 3 / 4` and
+`(β η_C)^{1/2} = 4`; replacing `η` by `η^2` in `γ_C` would give `15 / 2 - 24 / 8 = 9 / 2`. -/
+example : effectiveMaxFitness (15 / 2) 2 6 = 6 ∧ effectiveGradient 2 6 = 8 ∧
+    selectedPhenotype 2 6 = 3 / 4 ∧ √(2 * effectiveGradient 2 6) = 4 ∧
+    effectiveMaxFitness (15 / 2) 2 6 ≠ 15 / 2 - 2 ^ 2 * 6 / (2 + 6) :=
+  ⟨maxFitness_two, gradient_two, selected_two, sqrt_gradient_two, by
+    rw [maxFitness_two]; norm_num⟩
+
+/-- `ρ̄_C = 1 / 2` and `σ̄_C^2 = 1 / 2` for the second set; `ρ̄_C` differs from the values
+`(6 - 4) / 4^2 = 1 / 8` (with `d^2` for `d`) and `1` (the first set). -/
+example : equilibriumSize 2 (15 / 2) 2 4 6 = 1 / 2 ∧ equilibriumVariance 2 2 6 = 1 / 2 ∧
+    equilibriumSize 2 (15 / 2) 2 4 6 ≠ (6 - 4) / 4 ^ 2 ∧ equilibriumSize 2 (15 / 2) 2 4 6 ≠ 1 := by
+  refine ⟨size_two, variance_two, ?_, ?_⟩ <;> rw [size_two] <;> norm_num
+
+/-- The fitness of the second set at `ρ = ρ̄_C = 1 / 2`: `R(0) = 15 / 2 - 2 - 6 = -1 / 2` and
+`R(3 / 4) = γ_C - d ρ = 4`; with `η^2 x^2` for `η x^2` the value at `3 / 4` would be `23 / 8`,
+and with `d ρ^2` for `d ρ` the value at `0` would be `1 / 2`. -/
+example : fitness (15 / 2) 2 4 6 (1 / 2) 0 = -1 / 2 ∧ fitness (15 / 2) 2 4 6 (1 / 2) (3 / 4) = 4 ∧
+    fitness (15 / 2) 2 4 6 (1 / 2) (3 / 4) ≠
+      15 / 2 - 2 ^ 2 * (3 / 4) ^ 2 - 4 * (1 / 2) - 6 * (3 / 4 - 1) ^ 2 ∧
+    fitness (15 / 2) 2 4 6 (1 / 2) 0 ≠ 15 / 2 - 2 * 0 ^ 2 - 4 * (1 / 2) ^ 2 - 6 * (0 - 1) ^ 2 := by
+  refine ⟨by norm_num [fitness], by norm_num [fitness], by norm_num [fitness],
+    by norm_num [fitness]⟩
+
+/-- The completed square of the second set at `x = 0`:
+`γ_C - η_C x̄_C^2 - d ρ = 6 - 8 · 9 / 16 - 2 = -1 / 2 = R(0)`. -/
+example : effectiveMaxFitness (15 / 2) 2 6 - effectiveGradient 2 6 * (0 - selectedPhenotype 2 6) ^ 2
+    - 4 * (1 / 2) = -1 / 2 := by
+  rw [maxFitness_two, gradient_two, selected_two]
+  norm_num
+
+/-- The density of the second set at its mode `x̄_C = 3 / 4` is `(1 / 2) √2 / √(2π)`, half the
+value of the first set. -/
+example : nbar₂ (3 / 4) = 1 / 2 * √2 / √(2 * π) ∧ nbar₂ (3 / 4) ≠ nbar (3 / 4) := by
+  have h2 : nbar₂ (3 / 4) = 1 / 2 * √2 / √(2 * π) := by
+    rw [equilibriumDensity, size_two, gradient_two, selected_two,
+      show (8 : ℝ) / 2 = 4 by norm_num, sqrt_four]
+    simp
+  have h1 : nbar (3 / 4) = √2 / √(2 * π) := by
+    rw [equilibriumDensity, size_main, gradient_main, selected_main]
+    simp [sqrt_four]
+  refine ⟨h2, ?_⟩
+  rw [h1, h2]
+  have : 0 < √2 / √(2 * π) := by positivity
+  intro h
+  rw [mul_div_assoc] at h
+  linarith
+
+/-- The Gaussian of the second set is an equilibrium, with total number `1 / 2`, mean phenotype
+`3 / 4` and variance `1 / 2`. -/
+example : IsEquilibrium 2 (15 / 2) 2 4 6 nbar₂ ∧ totalNumber nbar₂ = 1 / 2 ∧
+    meanPhenotype nbar₂ = 3 / 4 ∧ phenotypeVariance nbar₂ = 1 / 2 := by
+  have hηC : (0 : ℝ) < 2 + 6 := by norm_num
+  have hρ : equilibriumSize 2 (15 / 2) 2 4 6 ≠ 0 := by rw [size_two]; norm_num
+  refine ⟨isEquilibrium_equilibriumDensity two_pos hηC (by norm_num), ?_, ?_, ?_⟩
+  · rw [totalNumber_equilibriumDensity two_pos hηC, size_two]
+  · rw [meanPhenotype_equilibriumDensity two_pos hηC hρ, selected_two]
+  · rw [phenotypeVariance_equilibriumDensity two_pos hηC hρ, variance_two]
+
 end DomainsTest.Biology.CancerGenomics.CytotoxicPhenotypeEquilibrium
