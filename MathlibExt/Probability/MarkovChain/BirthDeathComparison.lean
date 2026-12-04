@@ -114,6 +114,14 @@ theorem nonpos_of_subharmonic (hP : P ∈ rowStochastic ℝ X) {B : Set X}
   obtain ⟨n, b, hb, hnb⟩ := hB m (hnotB rfl)
   linarith [reach n b hnb, hdB b hb]
 
+-- Positive probabilities chain together: `P(x, y) > 0` and `Pⁿ(y, z) > 0` give `Pⁿ⁺¹(x, z) > 0`.
+theorem pow_succ_apply_pos (hP : P ∈ rowStochastic ℝ X) {x y z : X} {n : ℕ} (h1 : 0 < P x y)
+    (h2 : 0 < (P ^ n) y z) : 0 < (P ^ (n + 1)) x z := by
+  rw [pow_succ', Matrix.mul_apply]
+  exact (mul_pos h1 h2).trans_le (single_le_sum (f := fun w => P x w * (P ^ n) w z)
+    (fun w _ => mul_nonneg (nonneg_of_mem_rowStochastic hP)
+      (nonneg_of_mem_rowStochastic (pow_mem hP n))) (mem_univ y))
+
 -- One step of a chain that changes a level `κ` by at most one: for every `f : ℕ → ℝ`,
 -- `∑_y P(x, y) f(κ y) = f(κ x) + (f(κ x + 1) - f(κ x)) Z⁺(x) - (f(κ x) - f(κ x - 1)) Z⁻(x)`,
 -- where `Z⁺(x)` and `Z⁻(x)` are the probabilities that the step raises and lowers the level.
@@ -394,6 +402,68 @@ theorem fixationProb_le_succ_of_up_pos (ha : ∀ i, 0 < i → i < N → 0 < a i)
     have := sum_nonpos hall
     linarith
   linarith [(hprop i (by omega)).1 hfirst]
+
+/-- **Uniqueness of the fixation probability of a birth–death chain.** If
+`BirthDeathChain.IsAbsorbingChain a b N` holds, `N ≠ 0` and `a i > 0` at every interior state
+`0 < i < N`, then every `ψ : ℕ → ℝ` with `ψ 0 = 0`, `ψ N = 1` and
+`ψ i = a i ψ (i + 1) + b i ψ (i - 1) + (1 - a i - b i) ψ i` at every interior state equals
+`BirthDeathChain.fixationProb a b N` on `{0, …, N}`.
+
+Source: derived here, from `Matrix.limUnder_pow_apply_eq_of_harmonic`: every interior state
+reaches `N` by up-steps. -/
+theorem eq_fixationProb_of_up_pos (hN : N ≠ 0) (ha : ∀ i, 0 < i → i < N → 0 < a i)
+    {ψ : ℕ → ℝ} (h0 : ψ 0 = 0) (h1 : ψ N = 1)
+    (hψ : ∀ i, 0 < i → i < N → ψ i = a i * ψ (i + 1) + b i * ψ (i - 1) + (1 - a i - b i) * ψ i)
+    {i : ℕ} (hi : i ≤ N) : ψ i = fixationProb a b N i := by
+  classical
+  have hP := h.matrix_mem_rowStochastic
+  set B : Set (Fin (N + 1)) := {0, Fin.last N}
+  have h0last : (0 : Fin (N + 1)) ≠ Fin.last N := fun h0 => hN (by
+    simpa using (congrArg Fin.val h0).symm)
+  -- every interior state reaches `N` by up-steps
+  have hreach : ∀ d x (_ : 0 < x) (hxd : x + d = N), ∃ n, 0 < (matrix a b N ^ n)
+      ⟨x, by omega⟩ (Fin.last N) := by
+    intro d
+    induction d with
+    | zero =>
+      intro x _ hx
+      refine ⟨0, ?_⟩
+      have : (⟨x, by omega⟩ : Fin (N + 1)) = Fin.last N := Fin.ext (by simpa using hx)
+      rw [this, pow_zero, Matrix.one_apply_eq]
+      exact one_pos
+    | succ d ih =>
+      intro x hx0 hx
+      obtain ⟨n, hn⟩ := ih (x + 1) (by omega) (by omega)
+      refine ⟨n + 1, Matrix.pow_succ_apply_pos hP ?_ hn⟩
+      rw [matrix_apply]
+      simp only [prob, ite_true]
+      exact ha x hx0 (by omega)
+  have hB : ∀ x ∉ B, ∃ n, ∃ z ∈ B, 0 < (matrix a b N ^ n) x z := by
+    intro x hx
+    have hx0 : (x : ℕ) ≠ 0 := fun h' => hx (by simp [B, Fin.ext_iff, h'])
+    have hxN : (x : ℕ) ≠ N := fun h' => hx (by simp [B, Fin.ext_iff, h'])
+    obtain ⟨n, hn⟩ := hreach (N - x) x (Nat.pos_of_ne_zero hx0) (by omega)
+    exact ⟨n, Fin.last N, by simp [B], by simpa using hn⟩
+  have habs : ∀ z ∈ B, matrix a b N z z = 1 := by
+    intro z hz
+    rcases hz with rfl | rfl
+    · exact h.matrix_zero_zero
+    · exact h.matrix_last_last
+  have hharm : ∀ x ∉ B, ψ x = ∑ y, matrix a b N x y * ψ y := by
+    intro x hx
+    have hx0 : (x : ℕ) ≠ 0 := fun h' => hx (by simp [B, Fin.ext_iff, h'])
+    have hxN : (x : ℕ) ≠ N := fun h' => hx (by simp [B, Fin.ext_iff, h'])
+    simp only [matrix_apply]
+    rw [sum_prob_mul x (Nat.pos_of_ne_zero hx0) (lt_of_le_of_ne (Nat.lt_succ_iff.mp x.isLt) hxN)]
+    exact hψ x (Nat.pos_of_ne_zero hx0) (lt_of_le_of_ne (Nat.lt_succ_iff.mp x.isLt) hxN)
+  have hval := Matrix.limUnder_pow_apply_eq_of_harmonic hP habs hB (z := Fin.last N)
+    (by simp [B]) (φ := fun y => ψ y) hharm (by simpa using h1) (by
+      intro z hz hzl
+      rcases hz with rfl | rfl
+      · simpa using h0
+      · exact absurd rfl hzl) ⟨i, by omega⟩
+  rw [← fixationProb_coe] at hval
+  exact hval.symm
 
 end IsAbsorbingChain
 
