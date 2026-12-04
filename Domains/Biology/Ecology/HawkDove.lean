@@ -68,7 +68,9 @@ open MathlibExt.Biology.Dynamics.Replicator (IsESS)
 /-- **Hawk–Dove payoff matrix.** The row player's payoffs `[[(V - C) / 2, V], [0, V / 2]]` for
 the value of the resource `V` and the cost of injury `C`, with rows and columns ordered Hawk
 (index `0`), Dove (index `1`). The mixed strategy that plays Hawk with probability `p` is the
-vector `(p, 1 - p)`. -/
+vector `(p, 1 - p)`.
+
+Source: Maynard Smith (1982), Ch. 2. -/
 noncomputable def payoffMatrix (V C : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(V - C) / 2, V; 0, V / 2]
 
@@ -89,7 +91,7 @@ private lemma eq_vecCons_of_sum_eq_one {q : Fin 2 → ℝ} (h : ∑ i, q i = 1) 
   · simp
     linarith
 
-/-- **Hawk–Dove game: pure Hawk is the only ESS when `V ≥ C`.** Let `C > 0` and `V ≥ C`. For
+/-- **Hawk–Dove game: pure Hawk is the only ESS when `V ≥ C > 0`.** Let `C > 0` and `V ≥ C`. For
 every real `p`, the vector `(p, 1 - p)` is an evolutionarily stable state of the Hawk–Dove matrix
 game (`Replicator.IsESS` for `payoffMatrix V C`) if and only if `p = 1` (pure Hawk). For
 `0 ≤ p ≤ 1` the vector is the mixed strategy that plays Hawk with probability `p`; for other `p`

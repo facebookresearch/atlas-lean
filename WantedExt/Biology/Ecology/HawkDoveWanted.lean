@@ -18,13 +18,14 @@ evolutionarily stable strategy (ESS) if for every `q ≠ p` either `E(q, p) < E(
 `E(q, p) = E(p, p)` and `E(q, q) < E(p, q)`: under `p ↦ (p, 1 - p)` this is the library's
 matrix-game predicate `MathlibExt.Biology.Dynamics.Replicator.IsESS`
 (`Domains.Biology.Dynamics.ReplicatorStability`) for `A`. Maynard Smith (1982, Ch. 2): if `C > V`
-there is no pure ESS and the unique ESS plays Hawk with probability `V / C`; if `V ≥ C`, pure
-Hawk is the unique ESS (at `V = C` it meets the first condition with equality and the second
-strictly).
+there is no pure ESS and the unique ESS plays Hawk with probability `V / C`; if `V > C`, pure
+Hawk is an ESS. That pure Hawk is the only ESS when `V ≥ C > 0`, and the case `V = C`, where it
+meets the first condition with equality and the second strictly, are proved in
+`Domains.Biology.Ecology.HawkDove`.
 
-`Domains.Biology.Ecology.HawkDove` defines the payoff matrix (`payoffMatrix`) and proves the
-case `V ≥ C` (`isESS_iff_of_le`). Recorded here: the case `C > V`, stated with `Replicator.IsESS`
-for the Hawk–Dove matrix at `(p, 1 - p)`. The book was not read; the statement follows the
+That module also defines the payoff matrix (`payoffMatrix`), and its theorem for `V ≥ C` is
+`isESS_iff_of_le`. Recorded here: the case `C > V`, stated with `Replicator.IsESS` for the
+Hawk–Dove matrix at `(p, 1 - p)`. The book was not read; the statement follows the
 Encyclopedia of Mathematics entry on evolutionarily stable strategies and the direct computation
 `E(q, p) - E(p, p) = (q - p)(V - p C) / 2`; Maynard Smith and Price (1973) introduce the game but
 do not contain this result.
