@@ -18,18 +18,21 @@ is exact at each term that has both an incoming and an outgoing arrow: there, th
 
 All three maps respect homotopies. At $\pi_n(X, x_0)$, $n \ge 1$: $j_* i_*$ is trivial, since a map of triples with image in $A$ represents zero by the compression criterion. Conversely, if $j_*[g] = 0$, the compression criterion homotopes $g \circ c$ rel $S^{n-1}$ to a map into $A$. That map is constant on $S^{n-1}$, so it equals $i \circ h \circ c$ for a based map $h\colon (S^n, s_0) \to (A, x_0)$, and the homotopy, being constant on $S^{n-1}$, descends through $c$ to a based homotopy $i \circ h \simeq_* g$ in $X$. So $i_*[h] = [g]$, and $[g] \in \operatorname{im} i_*$. At $\pi_n(X, A, x_0)$ with $n \ge 2$: $\partial j_*$ is trivial. If $\partial[f] = 0$, the homotopy extension property of $(D^n, S^{n-1})$ extends a based nullhomotopy of $f|_{S^{n-1}}$ in $A$ to a homotopy of triples from $f$ to a map constant on $S^{n-1}$, which factors through $c$. At $\pi_{n-1}(A, x_0)$ with $n \ge 2$: by the extension criterion in degree $n - 1 \ge 1$, $i_*[h] = 0$ if and only if $h$ extends over $D^n$ in $X$, that is, if and only if $[h] \in \operatorname{im} \partial$. The two lowest terms with two arrows, where the maps are only pointed maps, are checked with paths. A map of triples $(D^1, S^0, s_0) \to (X, A, x_0)$ is a path $\gamma$ in $X$ from the point $a = \gamma(-s_0)$ of $A$ to $x_0$, and $\partial[\gamma]$ is the path component of $a$ in $A$. At $\pi_1(X, A, x_0)$: a loop at $x_0$ is such a path with $a = x_0$, so $\partial j_*$ is trivial. Conversely, if $a$ lies in the path component of $x_0$ in $A$, join $x_0$ to $a$ by a path $\delta$ in $A$; sliding the free endpoint back along $\delta$ is a homotopy of triples from $\gamma$ to the loop $\delta \cdot \gamma$ at $x_0$, so $[\gamma] = j_*[\delta \cdot \gamma]$. At $\pi_0(A, x_0)$: $\gamma$ joins $a$ to $x_0$ in $X$, so $i_* \partial$ is trivial. Conversely, if the path component of a point $a \in A$ maps to the path component of $x_0$ in $X$, a path in $X$ from $a$ to $x_0$ is a map of triples whose class $\partial$ sends to the component of $a$. So the path components of $A$ reached by $\partial$ are exactly those whose image in $\pi_0(X, x_0)$ is the component of $x_0$.
 
-## Expansion
-
-A good expansion of this node links each prerequisite of its statement and proof: the homotopy extension property of CW pairs; the compression criterion for relative homotopy classes; the criterion that a based map of a sphere is trivial in homotopy exactly when it extends over the disc; exact sequences of pointed sets; homotopy groups; homotopy groups as based homotopy classes of maps of spheres; the homomorphisms induced on homotopy groups by based maps.
-
 ## Depends on
 
-- [Topological space](../../../topological-spaces/topological-space.md)
 - [Relative homotopy groups of a pair of spaces](relative-homotopy-group.md)
-- [Path component of a point](../../../general-topology/path-component.md)
-- [Quotient map](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-map-topological.md)
-- [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
+- [Homotopy groups of a based space](homotopy-group.md)
+- [Sphere representatives of homotopy groups](homotopy-groups-sphere-representatives.md)
+- [Maps induced on relative homotopy groups](relative-homotopy-induced-map.md)
+- [Map Of Eq Monoid Hom](../../map-of-eq-monoid-hom.md)
+- [Exactness for pointed sets](../../../../CategoryTheory/examples-of-categories/pointed-sets/exact-sequence-of-pointed-sets.md)
+
+## Proof depends on
+
+- [The compression criterion for a relative class](relative-homotopy-compression-criterion.md)
+- [A sphere map is null if and only if it extends](sphere-nullhomotopy-extension-criterion.md)
+- [A CW subcomplex is a cofibration](../cw-pair-cofibration.md)
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Theorem 4.3.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Theorem 4.3 and proof, pp. 344–345.

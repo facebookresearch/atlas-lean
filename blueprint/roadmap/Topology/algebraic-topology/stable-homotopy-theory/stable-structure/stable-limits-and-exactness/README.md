@@ -14,3 +14,7 @@ The statements below develop stable limits and exactness.
 - [The CW type of a cofibrant sequential spectrum](cofibrant-sequential-cw-type.md)
 - [The Tate spectrum of a finite group action](tate-spectrum.md)
 - [The norm for a finite group action](finite-group-norm-map.md)
+
+- [Adams operations on topological K zero](topological-k-adams-operations.md)
+- [Exterior-power operations on topological K zero](topological-k-exterior-powers.md)
+- [The spectral Lie operad of identity derivatives](spectral-lie-operad.md)

@@ -9,3 +9,7 @@ Particular categories and kinds of categories: the categories of types, of categ
 - [In a preconnected groupoid any two objects are joined by a morphism](preconnected-groupoid-hom-nonempty.md)
 - [One-object category of a monoid](single-object-category.md)
 - [Functor from a one-object category given by endomorphisms](single-object-functor.md)
+
+## Further constructions and comparisons
+
+- [Pointed sets](pointed-sets/README.md)

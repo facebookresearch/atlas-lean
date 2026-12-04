@@ -7,3 +7,7 @@ Formally inverting a class of morphisms: localization functors and their univers
 ## Further constructions and comparisons
 
 - [Infinity localizations](infinity-localizations/README.md)
+
+- [A criterion for equivalence after deriving an adjunction](derived-adjunction-localization-criterion.md)
+- [Localization of an ordinary category](localization-of-a-category.md)
+- [The functor-category property of ordinary localization](localization-functor-category-universal-property.md)

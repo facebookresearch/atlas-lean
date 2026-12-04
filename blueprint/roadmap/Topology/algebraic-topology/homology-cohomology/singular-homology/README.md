@@ -6,3 +6,10 @@
 - [Long exact sequence of a pair in singular homology](homology-long-exact-sequence-pair.md)
 - [The homology of a good pair is the reduced homology of its quotient](good-pair-quotient-homology.md)
 - [What a sphere embedding tells us about its complement](sphere-embedding-complement.md)
+
+## Further constructions and comparisons
+
+- [Good pairs for singular homology](good-pair.md)
+- [Homology exact sequences](homology-exact-sequences/README.md)
+- [Singular chains and homology](singular-chains-and-homology/README.md)
+- [The rational Hopf homology of a loop space](loop-homology-hopf-algebra.md)
