@@ -17,18 +17,19 @@ public import Mathlib.Probability.Distributions.Gamma
 /-!
 # The skygrid multilocus coalescent model
 
-Gill et al. (2013) estimate an effective population size trajectory `N_e(t)` from the genealogies
-of `J` unlinked loci sampled from one population, `t` being time backward from the most recent
-sample in the time units of the genealogies. In their model `k` lineages coalesce at rate
+Gill et al. (2013) estimate an effective population size trajectory `N_e(t)` from the genealogies of
+`J` unlinked loci sampled from one population, `t` being time backward from the most recent sample
+in the time units of the genealogies. In their model `k` lineages coalesce at rate
 `C(k, 2) / N_e(t)` (Gill et al. 2013, equation (5)); in units of `2N` generations, as for
-`KingmanTimes`, the constant size `N_e = 1` gives Kingman's rates `C(k, 2)`. The size is piecewise
-constant on a grid `0 < x₁ < ⋯ < x_M = T` with cutoff `T` (equally spaced in their basic form):
-`N_e(t) = exp γ_k` for `x_{k - 1} < t ≤ x_k` (`x₀ = 0`, `k ≤ M`) and `N_e(t) = exp γ_{M + 1}` for
-`t > x_M`. Here the grid points are `x : Fin M → ℝ`, `x i` standing for `x_{i + 1}`, and the log
-sizes are `γ : Fin (M + 1) → ℝ`, `γ k` standing for `γ_{k + 1}`; `M` is the number of grid points,
-as in the source, not a number of gene copies. The cell `cell x t` of a time `t` is the number of
-grid points below `t`, and `popSize x γ t = exp (γ (cell x t))`; for a nondecreasing grid,
-`cell_eq_iff` shows that the cells are these intervals.
+`MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanTimes`, the constant size `N_e = 1` gives
+Kingman's rates `C(k, 2)`. The size is piecewise constant on a grid `0 < x₁ < ⋯ < x_M = T` with
+cutoff `T` (equally spaced in their basic form): `N_e(t) = exp γ_k` for `x_{k - 1} < t ≤ x_k`
+(`x₀ = 0`, `k ≤ M`) and `N_e(t) = exp γ_{M + 1}` for `t > x_M`. Here the grid points are
+`x : Fin M → ℝ`, `x i` standing for `x_{i + 1}`, and the log sizes are `γ : Fin (M + 1) → ℝ`, `γ k`
+standing for `γ_{k + 1}`; `M` is the number of grid points, as in the source, not a number of gene
+copies. The cell `cell x t` of a time `t` is the number of grid points below `t`, and
+`popSize x γ t = exp (γ (cell x t))`; for a nondecreasing grid, `cell_eq_iff` shows that the cells
+are these intervals.
 
 A genealogy enters through its intervals between consecutive sampling and coalescent times
 (`LineageInterval`): their start and end, their number `n` of lineages and whether they end in a
@@ -40,8 +41,12 @@ be independent given the sizes, the multilocus likelihood (`likelihood`) is the 
 factors over the parts, the intervals and the loci. On `γ` the model puts the first-order
 random-walk prior with precision `τ`, `τ ^ (M / 2) exp (-(τ / 2) ∑_{k = 1}^{M} (γ_{k + 1} - γ_k)²)`
 (`ProbabilityTheory.randomWalkPriorDensity`), and on `τ` a gamma prior; `posterior` is the product
-of the likelihood and these priors. With sequence data, the genealogies are latent and this
-coalescent likelihood is their prior (Gill et al. 2013, equation (24)).
+of the likelihood and these priors. With sequence data, the genealogies are latent and the
+coalescent acts as their prior (Gill et al. 2013, equation (24)). There it enters through the
+probability of a labelled genealogy, in which the coalescing pair matters: Gill et al. (2013,
+equations (7)–(12)) put `1 / N_e` in place of each factor `C(n, 2) / N_e`, which gives
+`exp (∑_k (-c_k γ_k - β_k exp (-γ_k)))` (their equation (12)); by
+`likelihood_eq_coalConstant_mul_exp` below, the likelihood is `coalConstant g` times it.
 
 ## Main results
 
@@ -56,9 +61,10 @@ coalescent likelihood is their prior (Gill et al. 2013, equation (24)).
   `deriv_deriv_log_likelihood_update` its second derivative `-β_k exp (-γ_k)` in `γ_k`, which is
   `≤ 0` by `exposure_nonneg`, when every interval ending in a coalescence has at least two
   lineages.
-* `intervalLikelihood_eq_integral`: the factors of the parts of one interval multiply to
-  `(C(n, 2) / N_e(t₁)) ^ δ exp (-C(n, 2) ∫_{t₀}^{t₁} dt / N_e(t))`, the variable-size coalescent
-  form of Gill et al. (2013, equation (5)); `sum_cellLength`: the parts of an interval add up to it.
+* `intervalLikelihood_eq_integral`: for an interval from `t₀` to `t₁ ≥ t₀`, the factors of its
+  parts multiply to `(C(n, 2) / N_e(t₁)) ^ δ exp (-C(n, 2) ∫_{t₀}^{t₁} dt / N_e(t))`, the
+  variable-size coalescent form of Gill et al. (2013, equation (5)); `sum_cellLength`: the parts of
+  an interval add up to it.
 * `cell_eq_iff`: the cells of a nondecreasing grid.
 
 For the prior, `ProbabilityTheory.randomWalkPriorDensity_eq_lapMatrix` writes it as
@@ -68,19 +74,21 @@ For the prior, `ProbabilityTheory.randomWalkPriorDensity_eq_lapMatrix` writes it
 `ProbabilityTheory.randomWalkPriorDensity_add_const` shows that it does not depend on the overall
 level of `γ`, and `ProbabilityTheory.not_integrable_randomWalkPriorDensity` that it is improper
 for `τ > 0`.
-The gamma prior with shape `a` and rate `b` has mean `a / b` and variance `a / b²`
+For shape `a > 0` and rate `b > 0`, the gamma prior has mean `a / b` and variance `a / b²`
 (`ProbabilityTheory.integral_id_gammaMeasure`, `ProbabilityTheory.variance_id_gammaMeasure`), so
-`1` and `1000` for the source's `a = b = 0.001`.
+`1` and `1000` for the source's `a = b = 0.001`; `posterior_nonneg`: for such `a` and `b` the
+posterior is nonnegative.
 
 ## Implementation notes
 
 The cells are closed on the right, as in the definition above; Gill et al. write
-`x_{k - 1} ≤ t < x_k`, which differs only at the grid points. The times `t ≤ x 0`, those `t ≤ 0`
-included for a positive grid, fall in the first cell. The likelihood is defined for any list of
-intervals, not only for those of a genealogy (consecutive, with one lineage fewer after each
-coalescence). It vanishes when an interval ending in a coalescence has fewer than two lineages
-(`likelihood_eq_coalConstant_mul_exp`, as `C(n, 2) = 0` for `n < 2`); the concavity statements
-then hold with Lean's `log 0 = 0`.
+`x_{k - 1} ≤ t < x_k`, which differs only at the grid points. For a nondecreasing grid with at least
+one point, the first cell is the set of times `t ≤ x 0` (`cell_eq_iff`), which holds the times
+`t ≤ 0` when the grid is positive. The likelihood is defined for any list of intervals, not only for
+those of a genealogy (consecutive, with one lineage fewer after each coalescence). It vanishes when
+an interval ending in a coalescence has fewer than two lineages
+(`likelihood_eq_coalConstant_mul_exp`, as `C(n, 2) = 0` for `n < 2`); the concavity statements then
+hold with Lean's `log 0 = 0`.
 
 ## References
 
@@ -176,9 +184,10 @@ interval ends in a coalescence and its end lies in the cell `k`, and `δ = 0` ot
 likelihood `likelihood x g γ` is the product of these factors over the parts, the intervals and
 the loci, and `posterior a b x g γ τ` is its product with the first-order random-walk prior
 density `τ ^ (M / 2) * exp (-(τ / 2) * ∑_{k < M} (γ (k + 1) - γ k) ^ 2)` of `γ` with precision `τ`
-(`ProbabilityTheory.randomWalkPriorDensity`) and the gamma density of `τ` with shape `a` and rate
-`b` (`ProbabilityTheory.gammaPDFReal`): the unnormalized posterior density of `(γ, τ)` given the
-genealogies (Gill et al. 2013, equation (16)). -/
+(`ProbabilityTheory.randomWalkPriorDensity`) and with `ProbabilityTheory.gammaPDFReal a b τ`,
+which for `a, b > 0` is the gamma density of `τ` with shape `a` and rate `b`. For such `a` and `b`,
+Gill et al. (2013, equation (16)) take the posterior density of `(γ, τ)` given the genealogies to
+be proportional to it. -/
 def posterior (a b : ℝ) (x : Fin M → ℝ) (g : Fin J → List LineageInterval)
     (γ : Fin (M + 1) → ℝ) (τ : ℝ) : ℝ :=
   likelihood x g γ * randomWalkPriorDensity M τ γ * gammaPDFReal a b τ
@@ -311,6 +320,20 @@ lemma coalConstant_pos {g : Fin J → List LineageInterval}
   split_ifs with h
   · exact_mod_cast Nat.choose_pos (hg j I hI h)
   · exact one_pos
+
+-- For a positive shape and rate, the posterior is nonnegative: for `τ < 0` its gamma factor is
+-- `0`, and for `τ ≥ 0` each factor is nonnegative.
+lemma posterior_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : Fin M → ℝ)
+    (g : Fin J → List LineageInterval) (γ : Fin (M + 1) → ℝ) (τ : ℝ) :
+    0 ≤ posterior a b x g γ τ := by
+  have hlik : 0 ≤ likelihood x g γ := by
+    rw [likelihood_eq_coalConstant_mul_exp]
+    exact mul_nonneg (coalConstant_nonneg g) (exp_pos _).le
+  rcases le_or_gt 0 τ with hτ | hτ
+  · exact mul_nonneg (mul_nonneg hlik (randomWalkPriorDensity_nonneg hτ γ))
+      (gammaPDFReal_nonneg ha hb τ)
+  · have h0 : gammaPDFReal a b τ = 0 := by simp [gammaPDFReal, not_le.mpr hτ]
+    rw [posterior, h0, mul_zero]
 
 /-! ### Concavity of the log-likelihood -/
 
@@ -489,9 +512,9 @@ lemma cell_eq_iff_forall {x : Fin M → ℝ} (hx : Monotone x) {t : ℝ} {k : Fi
 
 /-- **Grid cells of a nondecreasing grid**: if the grid points `x 0 ≤ ⋯ ≤ x (M - 1)` are
 nondecreasing, the time `t` lies in the cell `k` exactly when the grid point `x (k - 1)` before
-the cell is below `t` (for `k > 0`) and the grid point `x k` is at least `t` (for `k < M`): the
-cell `0` is `t ≤ x 0`, the cell `k` with `0 < k < M` is `x (k - 1) < t ≤ x k`, and the cell `M`
-is `t > x (M - 1)`. -/
+the cell is below `t` (for `k > 0`) and the grid point `x k` is at least `t` (for `k < M`). So,
+for `M ≥ 1`, the cell `0` is `t ≤ x 0`, the cell `k` with `0 < k < M` is `x (k - 1) < t ≤ x k`,
+and the cell `M` is `t > x (M - 1)`; for `M = 0`, every time lies in the cell `0`. -/
 theorem cell_eq_iff {x : Fin M → ℝ} (hx : Monotone x) {t : ℝ} {k : Fin (M + 1)} :
     cell x t = k ↔
       (∀ i : Fin M, (i : ℕ) + 1 = k → x i < t) ∧ ∀ i : Fin M, (i : ℕ) = k → t ≤ x i := by
