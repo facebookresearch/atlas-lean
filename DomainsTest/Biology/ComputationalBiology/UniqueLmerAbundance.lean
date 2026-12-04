@@ -69,11 +69,16 @@ example : IsUniqueTo G3 [2, 1] 2 := by decide
 example : ¬ IsUniqueTo G3 [1, 0] 1 := by decide
 -- A word occurring in no reference genome is unique to none of them.
 example : ¬ IsUniqueTo G3 [2, 2] 0 := by decide
+-- A unique word that is not a prefix of its genome: `001` sits at offset `1` of `[0, 0, 0, 1]`.
+example : IsUniqueTo G3 [0, 0, 1] 0 := by decide
 
 -- `uniqueLmerCount` counts offsets, so both copies of `00` count.
 example : uniqueLmerCount 2 G3 0 = 2 := by decide
 example : uniqueLmerCount 2 G3 1 = 0 := by decide
 example : uniqueLmerCount 2 G3 2 = 1 := by decide
+-- Longer `L`-mers: the first genome has the `3`-mers `000, 001` and the single `4`-mer `0001`.
+example : uniqueLmerCount 3 G3 0 = 2 := by decide
+example : uniqueLmerCount 4 G3 0 = 1 := by decide
 
 private theorem uniqueFraction_G3 :
     uniqueFraction 2 G3 0 = 2 / 3 ∧ uniqueFraction 2 G3 1 = 0 ∧ uniqueFraction 2 G3 2 = 1 / 4 := by

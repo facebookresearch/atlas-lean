@@ -72,7 +72,7 @@ variable {β κ ι : Type*}
 
 /-- **The L-mer of a genome at an offset.** For a genome `g : List β`, a length `L` and an
 offset `j`, `lmer L g j = (g.drop j).take L`, the letters of `g` at the positions
-`j, …, j + L - 1` (zero-based); it has fewer than `L` letters when `j + L > g.length`.
+`j, …, j + L - 1` (zero-based); it has `min L (g.length - j)` letters.
 
 Source: K. Zhu et al., *Strain level microbial detection and quantification with applications to
 single cell metagenomics*, Nature Communications 13 (2022), 6430, Methods, “When to use unique
@@ -203,7 +203,7 @@ noncomputable def unnormalizedAbundance [Fintype ι] (L : ℕ) (G : κ → List 
 
 Source: K. Zhu et al., *Strain level microbial detection and quantification with applications to
 single cell metagenomics*, Nature Communications 13 (2022), 6430, Methods, Theorem 1 (the
-unnormalized abundances `p_i'` of its statement and the identification threshold of part (i)). -/
+unnormalized abundances `p_i'` of its statement). -/
 noncomputable def minUnnormalizedAbundance [Fintype ι] [Nonempty ι] (L : ℕ) (G : κ → List β)
     (s : ι → κ) (p : ι → ℝ) : ℝ :=
   univ.inf' univ_nonempty (unnormalizedAbundance L G s p)
