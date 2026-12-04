@@ -21,24 +21,21 @@ import Mathlib.Tactic.Positivity
 /-!
 # The fixed-size site frequency spectrum of a birth–death tumour: the harmonic system
 
-Stop a birth–death tumour (division rate `r₀`, death rate `d₀`, `p₀ = d₀ / r₀ ∈ [0, 1)`) when it
-first has `N ≥ 2` cells. Follow one mutation through the jump chain of the population: the state
-`(ℓ, m)` counts the cells that carry it (`ℓ`) and those that do not (`m`). From `(ℓ, m)` with
-`0 < ℓ + m < N` the chain moves to `(ℓ + 1, m)`, `(ℓ - 1, m)`, `(ℓ, m + 1)`, `(ℓ, m - 1)` with
-probabilities `ℓ / ((ℓ+m)(1+p₀))`, `ℓ p₀ / ((ℓ+m)(1+p₀))`, `m / ((ℓ+m)(1+p₀))`,
-`m p₀ / ((ℓ+m)(1+p₀))`, and it is absorbed at `(0, 0)` and on the line `ℓ + m = N`. On
-`S_N = {(ℓ, m) | ℓ + m ≤ N}`, the probability `h^{(r,s)}_{(ℓ,m)}` of absorption at `(r, s)` in
-`A = {(0, 0)} ∪ {(r, s) | r + s = N}` solves the harmonic system (23) at the states with
-`ℓ, m ≥ 1` and `ℓ + m < N`, with the boundary conditions (52) given by the gambler's-ruin
-probability `(1 - p₀^ℓ) / (1 - p₀^N)` on the axes and by `δ_{r,ℓ}` on the line `ℓ + m = N`.
+Gunnarsson, Leder and Foo stop a birth–death tumour (division rate `r₀`, death rate `d₀`,
+`p₀ = d₀ / r₀`) when it first has `N ≥ 2` cells and follow one mutation: the state `(ℓ, m)` counts
+the cells that carry it (`ℓ`) and those that do not (`m`). They characterize the probability
+`h^{(r,s)}_{(ℓ,m)}` of absorption at a target `(r, s)` of `A = {(0, 0)} ∪ {(r, s) | r + s = N}` by
+the harmonic system (23) on `S_N = {(ℓ, m) | ℓ + m ≤ N}`, at the states with `ℓ, m ≥ 1` and
+`ℓ + m < N`, with the boundary conditions (52): `(1 - p₀^ℓ) / (1 - p₀^N)` on the axes and `δ_{r,ℓ}`
+on the line `ℓ + m = N`. This file works with the system itself; the jump chain is not formalized.
 
 This file defines the system (`IsFixedSizeHarmonic`), proves its maximum principle, and shows that
 for `p ≥ 0` it has exactly one solution on `S_N` (`absorptionProb`), with values in `[0, 1]` for
-`p < 1` and summing to `1` over the targets of `A`. The expected fixed-size spectrum of
-Proposition 2(2) is `(w / q₀) · fixedSizeSpectrum N p₀ j`; the stochastic statement is in
-`WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`. Without cell death (`p = 0`)
-the solution is the Pólya urn's, and `fixedSizeSpectrum_zero` shows
-`fixedSizeSpectrum N 0 j = N / (j (j+1))` for `1 ≤ j ≤ N - 1`: the exact `1/j²` law.
+`p < 1` and summing to `1` over the targets of `A`. Proposition 2(2) states that the expected
+fixed-size spectrum is `(w / q₀) · fixedSizeSpectrum N p₀ j`; this stochastic statement is in
+`WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`. For `p = 0` and the targets
+`(r, N - r)` with `1 ≤ r ≤ N - 1` the solution has an explicit factorial form (`polya`), and
+`fixedSizeSpectrum_zero` shows `fixedSizeSpectrum N 0 j = N / (j (j+1))` for `1 ≤ j ≤ N - 1`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, "Exact site frequency spectra of neutrally evolving
 tumors: a transition between power laws reveals a signature of cell viability", Theoretical
@@ -347,8 +344,7 @@ theorem eq_absorptionProb {N : ℕ} {p : ℝ} (hp : 0 ≤ p) {r s : ℕ} {h : �
       simp [hh.diagonal a ha0 (by omega), ha.diagonal a ha0 (by omega)]) ℓ m hlm
   linarith
 
-/-- For `0 ≤ p < 1` and `ℓ ≤ N`, the gambler's-ruin probability `(1 - p^ℓ) / (1 - p^N)` lies in
-`[0, 1]`. -/
+/-- For `0 ≤ p < 1` and `ℓ ≤ N`, the ratio `(1 - p^ℓ) / (1 - p^N)` lies in `[0, 1]`. -/
 theorem reachProb_mem_Icc {N : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {ℓ : ℕ} (hℓ : ℓ ≤ N) :
     reachProb N p ℓ ∈ Set.Icc 0 1 := by
   unfold reachProb
@@ -360,8 +356,8 @@ theorem reachProb_mem_Icc {N : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {ℓ
   have hpl : p ^ ℓ ≤ 1 := pow_le_one₀ hp0 hp1.le
   refine ⟨div_nonneg (by linarith) (by linarith), (div_le_one (by linarith)).2 (by linarith)⟩
 
-/-- **The absorption probabilities are probabilities.** For `0 ≤ p < 1`, every `N`, every target
-`(r, s)` and every `(ℓ, m) ∈ S_N`, `0 ≤ h^{(r,s)}_{(ℓ,m)} ≤ 1`. -/
+/-- **The solution takes values in `[0, 1]`.** For `0 ≤ p < 1`, every `N`, every target `(r, s)` and
+every `(ℓ, m) ∈ S_N`, `0 ≤ h^{(r,s)}_{(ℓ,m)} ≤ 1`. -/
 theorem absorptionProb_mem_Icc (N : ℕ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (r s : ℕ) {ℓ m : ℕ}
     (hlm : ℓ + m ≤ N) : absorptionProb N p r s ℓ m ∈ Set.Icc 0 1 := by
   have ha := absorptionProb_spec N hp0 r s
@@ -400,9 +396,9 @@ theorem absorptionProb_mem_Icc (N : ℕ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1)
       (fun a b hab hb ↦ by simpa using (hbd a b hab hb).2) ℓ m hlm
     linarith
 
-/-- **The absorption probabilities sum to one.** For `p ≥ 0`, `N ≥ 1` and `(ℓ, m) ∈ S_N`,
-`h^{(0,0)}_{(ℓ,m)} + ∑_{r=0}^{N} h^{(r,N-r)}_{(ℓ,m)} = 1`: the chain is absorbed at exactly one
-target of `A = {(0, 0)} ∪ {(r, N - r) | 0 ≤ r ≤ N}`. -/
+/-- **The solutions sum to one.** For `p ≥ 0`, `N ≥ 1` and `(ℓ, m) ∈ S_N`,
+`h^{(0,0)}_{(ℓ,m)} + ∑_{r=0}^{N} h^{(r,N-r)}_{(ℓ,m)} = 1`, a sum over the targets of
+`A = {(0, 0)} ∪ {(r, N - r) | 0 ≤ r ≤ N}`. -/
 theorem absorptionProb_add_sum (N : ℕ) (hN : 1 ≤ N) {p : ℝ} (hp : 0 ≤ p) {ℓ m : ℕ}
     (hlm : ℓ + m ≤ N) :
     absorptionProb N p 0 0 ℓ m + ∑ r ∈ range (N + 1), absorptionProb N p r (N - r) ℓ m = 1 := by
@@ -453,9 +449,9 @@ theorem absorptionProb_add_sum (N : ℕ) (hN : 1 ≤ N) {p : ℝ} (hp : 0 ≤ p)
       simp [this]) ℓ m hlm
   simpa [H, sub_eq_zero] using hz
 
-/-- **The absorption probabilities sum to one over `A`.** For `p ≥ 0`, `N ≥ 1` and
-`(ℓ, m) ∈ S_N`, `∑_{(r,s) ∈ A} h^{(r,s)}_{(ℓ,m)} = 1`, where
-`A = {(0, 0)} ∪ {(r, s) | r + s = N}` (`absorbingTargets`).
+/-- **The solutions sum to one over `A`.** For `p ≥ 0`, `N ≥ 1` and `(ℓ, m) ∈ S_N`,
+`∑_{(r,s) ∈ A} h^{(r,s)}_{(ℓ,m)} = 1`, where `A = {(0, 0)} ∪ {(r, s) | r + s = N}`
+(`absorbingTargets`).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(2), and Appendix
 B. -/
@@ -478,7 +474,7 @@ noncomputable def fixedSizeSpectrum (N : ℕ) (p : ℝ) (j : ℕ) : ℝ :=
   ∑ k ∈ Icc 1 (N - 1), (1 - p ^ (N - k)) * absorptionProb N p j (N - j) 1 k
 
 
-/-! ### No cell death: the Pólya urn -/
+/-! ### The case `p = 0` -/
 
 open scoped Nat
 
@@ -603,11 +599,11 @@ private lemma sum_range_mul_choose_sub (M c : ℕ) :
     simp only [Nat.add_sub_add_right, zero_mul, add_zero, add_mul, one_mul, sum_add_distrib]
     ring
 
-/-- **The fixed-size spectrum without cell death.** For `p = 0` and `1 ≤ j ≤ N - 1`,
-`∑_{k=1}^{N-1} (1 - 0^{N-k}) h^{(j,N-j)}_{(1,k)} = N / (j (j+1))`, so the expected fixed-size
-spectrum of eq. (22) is `(w / q₀) N / (j (j+1)) = w N / (j (j+1))`: the exact `1/j²` law. (The
-source states it for `2 ≤ j ≤ N - 1`, citing the skeleton law of eq. (14), whose correction term
-`w p₀ / q₀` at `j = 1` also vanishes for `p₀ = 0`.)
+/-- **The fixed-size spectrum sum at `p = 0`.** For `p = 0` and `1 ≤ j ≤ N - 1`,
+`∑_{k=1}^{N-1} (1 - 0^{N-k}) h^{(j,N-j)}_{(1,k)} = N / (j (j+1))`, so for `p₀ = 0` (`q₀ = 1`) the
+right side `(w / q₀) · fixedSizeSpectrum N p₀ j` of eq. (22) is `w N / (j (j+1))`. (The source
+states the case `p₀ = 0` for `2 ≤ j ≤ N - 1`, citing the skeleton law of eq. (14), whose correction
+term `w p₀ / q₀` at `j = 1` also vanishes for `p₀ = 0`.)
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1 (the case
 `p₀ = 0` of Proposition 2(2)) and Proposition 1(2), eq. (14). -/
