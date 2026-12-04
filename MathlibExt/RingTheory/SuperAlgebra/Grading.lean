@@ -11,13 +11,17 @@ public import MathlibExt.RingTheory.SuperAlgebra.Basic
 import Mathlib.Tactic.Module
 
 /-!
-# Splitting parity into native graded-algebra pieces
+# Native grade involutions and parity eigenspace splittings
 
-For an involutive endomorphism of an `R`-module with two invertible, averaging
-with the identity gives the `+1` and `-1` eigenspace projections. For an algebra
-endomorphism these projections supply a native `GradedAlgebra` on its parity
-pieces. The subsequent projection identities also accept a caller-supplied
-splitting, without assuming invertibility of two.
+Arbitrary native `ZMod 2` gradings have a grade involution given by their two
+projections, in every characteristic. The trivial scalar grading and native
+graded maps retain actual degree information even when the involution is the
+identity in characteristic two.
+
+Parity eigenspaces are a separate specialization: if they form a native
+algebra grading, the carrier is necessarily two-torsion-free. Inverse-two
+averaging constructs such a grading for an involutive endomorphism. It is not
+used to construct the arbitrary native grade involution.
 -/
 
 @[expose] public section
@@ -293,15 +297,49 @@ namespace AlgHom
 variable {R : Type u} [CommRing R] {A : Type v} [Ring A] [Algebra R A]
 variable (p : A →ₐ[R] A) [GradedAlgebra p.parityPiece]
 
+/-- A native direct-sum grading by an algebra endomorphism's `+1`/`-1`
+eigenspaces forces multiplication by two to be injective on the carrier.
+No inverse of two, involutivity or supercommutativity is assumed. Consequently,
+in scalar characteristic two such an eigenspace-graded carrier is the zero algebra. -/
+theorem cancel_two_of_gradedAlgebra (p : A →ₐ[R] A) [GradedAlgebra p.parityPiece]
+    (z : A) (hz : (2 : R) • z = 0) : z = 0 := by
+  have hzero {x : A} (he : p x = x) (ho : p x = -x) : x = 0 := by
+    by_contra hne
+    have hd : (0 : ZMod 2) = 1 := DirectSum.degree_eq_of_mem_mem p.parityPiece
+      ((p.mem_parityPiece_zero x).mpr he) ((p.mem_parityPiece_one x).mpr ho) hne
+    exact zero_ne_one hd
+  let e := GradedAlgebra.proj p.parityPiece 0 z
+  let o := GradedAlgebra.proj p.parityPiece 1 z
+  have he_mem : e ∈ p.parityPiece 0 := (DirectSum.decompose p.parityPiece z 0).property
+  have ho_mem : o ∈ p.parityPiece 1 := (DirectSum.decompose p.parityPiece z 1).property
+  have he2 : (2 : R) • e = 0 := by
+    have h := congrArg (GradedAlgebra.proj p.parityPiece 0) hz
+    simpa only [map_smul, map_zero] using h
+  have ho2 : (2 : R) • o = 0 := by
+    have h := congrArg (GradedAlgebra.proj p.parityPiece 1) hz
+    simpa only [map_smul, map_zero] using h
+  have hne : e = -e := eq_neg_iff_add_eq_zero.mpr (by
+    simpa only [two_smul R] using he2)
+  have hno : o = -o := eq_neg_iff_add_eq_zero.mpr (by
+    simpa only [two_smul R] using ho2)
+  have he : p e = e := (p.mem_parityPiece_zero e).mp he_mem
+  have ho : p o = -o := (p.mem_parityPiece_one o).mp ho_mem
+  have he0 := hzero he (he.trans hne)
+  have ho0 := hzero (ho.trans hno.symm) ho
+  have hd : e + o = z := GradedAlgebra.proj_zero_add_proj_one p.parityPiece z
+  rw [he0, ho0, zero_add] at hd
+  exact hd.symm
+
 /-- Under a supplied eigenspace grading, parity on a native projection is the
-sign of its degree times that projection. -/
+sign of its degree times that projection. The supplied grading already forces
+the carrier to be two-torsion-free. -/
 theorem parity_apply_proj (i : ZMod 2) (x : A) :
     p (GradedAlgebra.proj p.parityPiece i x) =
       (-1 : ℤˣ) ^ i • GradedAlgebra.proj p.parityPiece i x :=
   p.apply_of_mem_parityPiece (DirectSum.decompose p.parityPiece x i).property
 
 /-- Under a supplied eigenspace grading, the parity map is the even projection
-minus the odd projection. -/
+minus the odd projection. Such a grading forces two-torsion-freeness of the carrier. -/
 theorem parity_eq_proj_sub (x : A) :
     p x = GradedAlgebra.proj p.parityPiece 0 x - GradedAlgebra.proj p.parityPiece 1 x := by
   calc
@@ -311,6 +349,16 @@ theorem parity_eq_proj_sub (x : A) :
     _ = _ := by
       rw [map_add, p.parity_apply_proj 0 x, p.parity_apply_proj 1 x]
       simp [sub_eq_add_neg]
+
+/-- The grade involution of the eigenspace family is the original algebra
+endomorphism when that family has a native direct-sum grading. This is the
+eigenspace specialization of the arbitrary-grading API; the grading forces
+two-torsion-freeness of the carrier but need not supply an inverse of two in `R`. -/
+theorem gradeInvolution_parityPiece :
+    GradedAlgebra.gradeInvolution p.parityPiece = p := by
+  apply AlgHom.ext
+  intro x
+  rw [GradedAlgebra.gradeInvolution_apply, p.parity_eq_proj_sub]
 
 /-- With two invertible, any supplied eigenspace grading has even projection
 `⅟2 • (x+p x)`. The statement retains the caller's native grading. -/
@@ -376,7 +424,8 @@ variable {p : A →ₐ[R] A} {q : B →ₐ[R] B}
 variable [GradedAlgebra p.parityPiece] [GradedAlgebra q.parityPiece]
 
 /-- A native map between supplied parity eigenspace gradings commutes with parity,
-for independent source and target carrier universes. -/
+for independent carrier universes. The two supplied gradings already force
+both carriers to be two-torsion-free. For arbitrary gradings, use `map_gradeInvolution`. -/
 theorem map_parity (f : p.parityPiece →ₐᵍ[R] q.parityPiece) (x : A) :
     f (p x) = q (f x) := by
   induction x using DirectSum.Decomposition.inductionOn p.parityPiece with

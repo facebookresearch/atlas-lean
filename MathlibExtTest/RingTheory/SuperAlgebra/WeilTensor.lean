@@ -79,6 +79,10 @@ example [Invertible (2 : R)] (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x)
     (δ.augmentationIdealFiltration n).IsHomogeneous p.parityPiece :=
   δ.augmentationIdealFiltration_isHomogeneous p hδ n
 
+example (a b : A) :
+    GradedTensorProduct.parity p.parityPiece p.parityPiece (a ᵍ⊗ₜ[R] b) =
+      p a ᵍ⊗ₜ[R] p b := GradedTensorProduct.parity_tmul_of_eigenspace p p a b
+
 end EigenspaceSpecialization
 
 section Integers
