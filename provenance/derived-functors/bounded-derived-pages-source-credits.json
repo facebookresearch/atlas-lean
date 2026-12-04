@@ -106,7 +106,7 @@
   ],
   "receiving_parent": {
     "pull_request": "https://github.com/facebookresearch/atlas-lean/pull/16929",
-    "revision": "36b02bf68973667c557d0e0592964d2e2d1efc12",
+    "revision": "6756578cea80640c52e85a91d3d6529eeadec5ba",
     "branch": "codex/right-derived-models-truncation"
   },
   "receiving_parent_history": [
@@ -133,6 +133,11 @@
     {
       "pull_request": "https://github.com/facebookresearch/atlas-lean/pull/16929",
       "revision": "0854f14e5b81b75d597da0761bb662cf89f2ae5a",
+      "branch": "codex/right-derived-models-truncation"
+    },
+    {
+      "pull_request": "https://github.com/facebookresearch/atlas-lean/pull/16929",
+      "revision": "36b02bf68973667c557d0e0592964d2e2d1efc12",
       "branch": "codex/right-derived-models-truncation"
     }
   ]
