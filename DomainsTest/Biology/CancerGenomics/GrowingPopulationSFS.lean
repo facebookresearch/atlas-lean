@@ -15,6 +15,9 @@ public import Domains.Biology.CancerGenomics.GrowingPopulationSFS
 Level model: values of `sampleWeight`, `singletonSum` (including the closed form at `n = 2`,
 `M = 1`) and Lemma 2.1 at `a = b = 1`.
 
+Noise law: under `mutationNoiseLaw` a mutation clock coordinate is at most `1/2` with
+probability `1/2` (not `1`), and a founder receives `1` mutation at birth with probability `0`.
+
 Process: on the noise `ω₀` with rates `b = 1`, `d = 0` and mutation rate `ν = 2`, every cell
 lives `log 2`, divides, and its mutation clocks tick every `log 2 / 2`; on `[0, log 2)` the
 founder is the only cell alive, and at time `log 2 / 2` its first mutation is the only one that
@@ -65,6 +68,45 @@ example : ∫ x in (0 : ℝ)..1, x ^ 1 * (1 - x) ^ 1 = 1 / 6 := by
 /-! ### The process -/
 
 example : IsProbabilityMeasure mutationNoiseLaw := inferInstance
+
+-- A clock coordinate of `mutationNoiseLaw` is uniform on `[0, 1]`: it is at most `1/2` with
+-- probability `1/2`.
+theorem mutationNoiseLaw_clock_le_half :
+    mutationNoiseLaw {ω : MutationNoise | (ω.2 ((0, []), 0) : ℝ) ≤ 1 / 2} =
+      ENNReal.ofReal (1 / 2) := by
+  have hset : {ω : MutationNoise | (ω.2 ((0, []), 0) : ℝ) ≤ 1 / 2} =
+      (Set.univ : Set Noise) ×ˢ ((fun c : ClockNoise ↦ c ((0, []), 0)) ⁻¹'
+        Set.Iic (⟨1 / 2, by norm_num, by norm_num⟩ : I)) := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_prod, Set.mem_univ, true_and, Set.mem_preimage,
+      Set.mem_Iic]
+    exact Iff.rfl
+  rw [hset, mutationNoiseLaw, Measure.prod_prod, measure_univ, one_mul,
+    ← Measure.map_apply (measurable_pi_apply _) measurableSet_Iic, Measure.infinitePi_map_eval,
+    unitInterval.volume_Iic]
+
+-- That probability is not `1`.
+example : mutationNoiseLaw {ω : MutationNoise | (ω.2 ((0, []), 0) : ℝ) ≤ 1 / 2} ≠ 1 := by
+  rw [mutationNoiseLaw_clock_le_half, Ne, ENNReal.ofReal_eq_one]
+  norm_num
+
+-- Under `mutationNoiseLaw` (built on `noiseLaw 0`) the founder receives `1` mutation at birth
+-- with probability `0`.
+theorem mutationNoiseLaw_birthMutation_eq_one :
+    mutationNoiseLaw {ω : MutationNoise | (ω.1 (0, [])).2.2 = 1} = 0 := by
+  have hset : {ω : MutationNoise | (ω.1 (0, [])).2.2 = 1} =
+      ((fun ω₁ : Noise ↦ ω₁ (0, [])) ⁻¹'
+        ((Set.univ : Set I) ×ˢ ((Set.univ : Set I) ×ˢ ({1} : Set ℕ)))) ×ˢ
+        (Set.univ : Set ClockNoise) := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_prod, Set.mem_preimage, Set.mem_univ,
+      Set.mem_singleton_iff, true_and, and_true]
+  rw [hset, mutationNoiseLaw, Measure.prod_prod, measure_univ, mul_one,
+    ← Measure.map_apply (measurable_pi_apply (0, []) : Measurable fun ω₁ : Noise ↦ ω₁ (0, []))
+      (MeasurableSet.univ.prod (MeasurableSet.univ.prod (measurableSet_singleton 1))),
+    noiseLaw, Measure.infinitePi_map_eval, cellLaw, Measure.prod_prod, Measure.prod_prod,
+    ProbabilityTheory.poissonMeasure_singleton]
+  simp
 
 /-- The noise in which every potential cell has clock coordinate `1/2`, division coordinate `0`
 and no new mutations at birth, and every mutation clock coordinate is `1/2`. -/
