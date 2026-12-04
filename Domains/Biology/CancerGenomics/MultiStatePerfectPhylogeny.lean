@@ -359,8 +359,10 @@ def up (c : C) (j : Fin k) : Fin k :=
 theorem up_zero (c : C) : St.up c 0 = 0 := by
   simp [up]
 
-/-- The ancestor relation `i ≺_{S_c} j` of the state tree `S_c`: `i` lies on the path from the
-root state `0` to `j` in `S_c`, `i = j` included (the relation is reflexive).
+/-- The ancestor relation `i ≺_{S_c} j` of the state tree `S_c`: `i ≺_{S_c} j` iff
+`i = up_c^n(j)` for some `n ≥ 0`, where `up_c = up c` is the parent map of `S_c` with
+`up_c(0) = 0` and `up_c^n` is its `n`-fold iterate, `up_c^0(j) = j`. That is, `i` lies on the
+path from the root state `0` to `j` in `S_c`, `i = j` included.
 
 Source: arXiv:1604.02605, Section 3.3. -/
 def Anc (c : C) (i j : Fin k) : Prop :=
@@ -381,8 +383,8 @@ theorem anc_iff_bounded (c : C) {i j : Fin k} :
 instance decidableAnc (c : C) : DecidableRel (St.Anc c) := fun _ _ =>
   decidable_of_iff _ (St.anc_iff_bounded c).symm
 
-/-- The descendant set `D_(c,i) = {j | i ≺_{S_c} j}` that the state tree `S_c` determines: the
-states of the subtree of `S_c` rooted at `i`, `i` included; `D_(c,0)` is all of `Fin k`.
+/-- The descendant set `D_(c,i) = {j ∈ Fin k | i ≺_{S_c} j}` that the state tree `S_c`
+determines for the state `i ∈ Fin k`, with `≺_{S_c}` the ancestor relation `Anc c`.
 
 Source: arXiv:1604.02605, Section 3.3. -/
 def descSet (c : C) (i : Fin k) : Finset (Fin k) :=
@@ -444,8 +446,9 @@ theorem reach (v : Vertex C k) : ∃ n, T.up^[n] v = none := by
   | none => exact ⟨0, rfl⟩
   | some x => exact T.reachesRoot x
 
-/-- The ancestor relation `u ≺_T v`: `u` lies on the path from the root to `v`, `u = v` included
-(the relation is reflexive); the root is an ancestor of every vertex.
+/-- The ancestor relation `u ≺_T v`: `u ≺_T v` iff `u = up^n(v)` for some `n ≥ 0`, where `up`
+is the parent map of `T` with `up(v(*,0)) = v(*,0)` and `up^n` is its `n`-fold iterate,
+`up^0(v) = v`. That is, `u` lies on the path from the root to `v`, `u = v` included.
 
 Source: arXiv:1604.02605, Section 2. -/
 def Anc (u v : Vertex C k) : Prop :=
@@ -504,9 +507,11 @@ section stateAux
 
 variable [DecidableEq C]
 
-/-- `stateAux n v c` follows at most `n` parent steps up from `v` and returns the state of the
-first vertex labelled by character `c`, or `0` when it meets the root or runs out of steps; with
-enough steps it is the state vector `state` (`state_none`, `state_some`).
+/-- `stateAux n v c` looks at the vertices `v, up(v), up(up(v)), …` in turn, at most `n` of
+them, and returns the state `i` of the first one of the form `v(c,i)`, or `0` when it reaches
+the root first or has looked at `n` vertices without finding one: `stateAux 0 v c = 0`,
+`stateAux (n + 1) v(*,0) c = 0`, and `stateAux (n + 1) v(d,i) c` is `i` if `d = c` and
+`stateAux n (up v(d,i)) c` otherwise.
 
 Source: arXiv:1604.02605, Supplementary Definition 9. -/
 def stateAux : ℕ → Vertex C k → C → Fin k
@@ -549,9 +554,9 @@ end card
 variable [Fintype C] [DecidableEq C]
 
 /-- The **state vector** `a_v ∈ {0, …, k - 1}^C` of the vertex `v` (Supplementary Definition 9,
-the rows of `θ(T)`): `T.state v c` is the state of character `c` at `v`. The root has state
-`0` for every character, and `v(c,i)` has state `i` for `c` and the state of its parent for
-every other character (`state_none`, `state_some`).
+the rows of `θ(T)`): `T.state v c = T.stateAux N v c`, where `N = |Vertex C k|` is the number
+of vertices. That is, `T.state v c` is the state `i` of the first vertex of the form `v(c,i)` among
+`v, up(v), …, up^(N-1)(v)`, and `0` if the root comes first or there is none.
 
 Source: arXiv:1604.02605, Supplementary Definition 9, Eq. (4). -/
 def state (v : Vertex C k) (c : C) : Fin k :=
@@ -575,10 +580,11 @@ theorem state_some (x : Label C k) (c : C) :
 instance decidableAnc : DecidableRel T.Anc := fun _ _ =>
   decidable_of_iff _ T.anc_iff_bounded.symm
 
-/-- The **descendant set** `D_(c,i) = {j | (c, i) ≺_T (c, j)}` of the character–state pair
-`(c, i)`, `i ≠ 0`: the states `j` of character `c` whose vertex `v(c,j)` lies in the subtree
-rooted at `v(c,i)`. It contains `i` and never contains `0` (`v(c,0)` is the root). The root's
-descendant set `D_(c,0)` is all of `{0, …, k - 1}` for every character `c`.
+/-- The **descendant set** `D_(c,i) = {j ∈ Fin k | v(c,i) ≺_T v(c,j)}` of the non-root vertex
+`v(c,i)`, for a label `(c, i)` with `i ≠ 0`, where `v(c,0)` stands for the root (`vtx`): the
+states `j` of character `c` whose vertex `v(c,j)` lies in the subtree rooted at `v(c,i)`. It is
+defined for the non-root vertices `v(c,i)`, `i ∈ {1, …, k - 1}`, only; `vSet` takes the set at
+the root to be all of `Fin k`.
 
 Source: arXiv:1604.02605, Section 3.2 (before Lemma 1). -/
 def descSet (y : Label C k) : Finset (Fin k) :=
@@ -591,8 +597,7 @@ Source: arXiv:1604.02605, Section 2. -/
 def children (v : Vertex C k) : Finset (Label C k) :=
   univ.filter fun x => T.parent x = v
 
-/-- The vertex set of the subtree `T^v` rooted at `v`: the vertices `w` with `v ≺_T w`, `v`
-included; for the root it is every vertex.
+/-- The vertex set of the subtree `T^v` rooted at `v`: `T^v = {w ∈ Vertex C k | v ≺_T w}`.
 
 Source: arXiv:1604.02605, Section 3.2 (the subtree `T^(c,i)`). -/
 def subtree (v : Vertex C k) : Finset (Vertex C k) :=
@@ -771,7 +776,7 @@ variable {S : Type*}
 /-- `T.GeneratedBy F U`: mixing the vertices of `T` in the proportions `U` yields `F`, that is
 `f_{p,(c,i)} = ∑_{v ∈ T_(c,i)} u_{p,v}` for every sample `p`, character `c` and state `i`
 (the root state `0` included), where `T_(c,i)` is the set of vertices at which `c` has state
-`i`. Equivalently `F = U B` for the binary matrix `B` of `T` (`generatedBy_iff_mul`).
+`i` (`stateClass`).
 
 Source: arXiv:1604.02605, Section 2 (Problem 1) and Supplementary Lemma 6. -/
 def GeneratedBy (F : S → C → Fin k → ℝ) (U : S → Vertex C k → ℝ) : Prop :=
@@ -816,9 +821,8 @@ def Generates (F : S → C → Fin k → ℝ) : Prop :=
 
 /-- The **cumulative frequency** `f⁺_p(D_v)` of a vertex `v` in sample `p`: for
 `v = v(c,i)`, `i ≠ 0`, the total frequency `∑_{l ∈ D_(c,i)} f_{p,(c,l)}` of the states of
-character `c` in the descendant set of `(c, i)`; for the root, whose descendant set is all of
-`{0, …, k - 1}`, the value `1` (which is `∑_l f_{p,(c,l)}` for every character `c` when `F`
-is a frequency tensor, and the total usage when there are no characters).
+character `c` in the descendant set `D_(c,i)` of `(c, i)` (`descSet`); for the root `v(*,0)`,
+the value `1`.
 
 Source: arXiv:1604.02605, Section 3.2 (before Lemma 1). -/
 def cumFreq (F : S → C → Fin k → ℝ) (p : S) : Vertex C k → ℝ
@@ -1090,6 +1094,12 @@ the root counts as leaving `v(c,0)`, `c` the character of `x`, with label `{0, �
 condition that adjacent edges agree on the descendant set of their common vertex holds because
 each vertex carries one set. The tree spans `G_F`, as both have the vertex set `Vertex C k`.
 
+Clause (2) fixes the edge labels to the descendant sets of `T` itself, so it holds for every
+`T` (`vSet_subset_iff`). It does not allow freely chosen labels: for labels chosen freely among
+valid descendant set pairs, with the multi-state sum condition read on those labels, the
+converse of Theorem 2 fails, as a tree can satisfy (1), (2) and that condition without
+generating `F`.
+
 Source: arXiv:1604.02605, Section 3.2, Definition 3. -/
 def IsThreadedSpanningTree (F : S → C → Fin k → ℝ) : Prop :=
   (∀ x : Label C k, IsValidPair F (T.srcPair x) x.1 (T.vSet (T.parent x)) (T.descSet x)) ∧
@@ -1144,6 +1154,11 @@ theorem isValidPair_of_generates {F : S → C → Fin k → ℝ} (hF : IsFrequen
 perfect phylogeny tree `T` generates `F` if and only if `T`, with each edge labelled by the
 descendant sets of its endpoints, is a threaded spanning tree of the multi-state ancestry graph
 `G_F` and the multi-state sum condition holds.
+
+The edge labels are fixed to the descendant sets of `T` itself, so threading clause (2) is
+`vSet_subset_iff` and holds for every `T`. Freely chosen labels are not allowed: for labels
+chosen freely among valid descendant set pairs, with the multi-state sum condition read on
+those labels, the converse fails, as a tree can satisfy both conditions without generating `F`.
 
 Source: arXiv:1604.02605, Section 3.2, Theorem 2 (proof in Supplementary Section A.3). -/
 theorem generates_iff_threaded {F : S → C → Fin k → ℝ} (hF : IsFrequencyTensor F) :
