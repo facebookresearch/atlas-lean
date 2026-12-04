@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.SyntheticDifferentialGeometry.Polydisc.OpenSite
+public import MathlibExt.Geometry.SyntheticDifferentialGeometry.Polydisc.OpenSite
 public import MathlibExt.Geometry.Manifold.OpenSubset
 public import Mathlib.Geometry.Manifold.Complex
 public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.SyntheticDifferentialGeometry.Smooth.Polydisc
+public import MathlibExt.Geometry.SyntheticDifferentialGeometry.Smooth.Polydisc
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
 public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 

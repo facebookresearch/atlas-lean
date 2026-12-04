@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.SyntheticDifferentialGeometry.Holomorphic.Polydisc
+public import MathlibExt.Geometry.SyntheticDifferentialGeometry.Holomorphic.Polydisc
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 

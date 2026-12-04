@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.SyntheticDifferentialGeometry.Polydisc.Basic
+public import MathlibExt.Geometry.SyntheticDifferentialGeometry.Polydisc.Basic
 public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 public import Mathlib.CategoryTheory.Widesubcategory
 public import Mathlib.Topology.Category.TopCat.Basic

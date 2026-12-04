@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.SyntheticDifferentialGeometry.Holomorphic.Functions
-import Domains.SyntheticDifferentialGeometry.Smooth.PolydiscFunctions
+import MathlibExt.Geometry.SyntheticDifferentialGeometry.Holomorphic.Functions
+import MathlibExt.Geometry.SyntheticDifferentialGeometry.Smooth.PolydiscFunctions
 import Mathlib.Analysis.Complex.Conformal
 import Mathlib.Tactic.NormNum
 
