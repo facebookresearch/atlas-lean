@@ -178,8 +178,8 @@ def toCommAlgCatOp : CartesianSpace ⥤ (CommAlgCat.{0} ℝ)ᵒᵖ where
     rfl
 
 open CategoryTheory in
-/-- The fully faithful structure on `toCommAlgCatOp` whose preimage of an algebra
-map `φ` is `mapOfAlgHom φ`; no continuity of `φ` is assumed. -/
+/-- The fully faithful structure on `toCommAlgCatOp` with preimage
+`φ ↦ mapOfAlgHom φ`. -/
 def toCommAlgCatOpFullyFaithful : toCommAlgCatOp.FullyFaithful where
   preimage f := mapOfAlgHom f.unop.hom
   map_preimage f := by

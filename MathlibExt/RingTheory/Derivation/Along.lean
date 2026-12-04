@@ -21,10 +21,14 @@ original `R`-action. No global `B`-module instance is installed on `A`.
 
 Maps `B →ₐ[R] A[ε]` correspond to pairs consisting of a base map `φ : B →ₐ[R] A`
 and an ordinary derivation with this restricted action. The forward map takes the
-two coefficients; the inverse sends `b` to `(φ b, d b)`. Both inverse identities
-hold. Taking first coefficients of dual-valued derivations gives a derivation
-along the reduced map. When `A` is a ring, so does subtracting second
-coefficients of derivations with equal first coefficients.
+two coefficients; the inverse sends `b` to `(φ b, d b)`. Taking first coefficients
+of dual-valued derivations gives a derivation along the reduced map. When `A` is
+a ring, so does subtracting second coefficients of derivations with equal first
+coefficients.
+
+Mathlib's `derivationToSquareZeroEquivLift` treats a fixed base map and a fixed
+square-zero ideal; `algHomEquivDerivation` records the varying base map in its
+sigma type.
 -/
 
 @[expose] public section
@@ -38,9 +42,9 @@ namespace Derivation
 variable {R : Type uR} {B : Type uB} {A : Type uA}
   [CommSemiring R] [CommSemiring B] [CommSemiring A] [Algebra R B] [Algebra R A]
 
-/-- For commutative semiring `R`-algebras `B`, `A`, the native type `Derivation R B A`
-with `Module B A` restricted along `φ`. Thus `d` is `R`-linear, `d 1 = 0`, and
-`d (x * y) = φ x * d y + φ y * d x`. The original `R`-action is unchanged. -/
+/-- Mathlib's `Derivation R B A` with target action `b • a = φ b * a` along
+`φ : B →ₐ[R] A`: the `R`-linear maps `d` satisfying `d 1 = 0` and
+`d (x * y) = φ x * d y + φ y * d x`. -/
 abbrev Along (φ : B →ₐ[R] A) :=
   letI := φ.toRingHom.toModule
   Derivation R B A
@@ -76,8 +80,8 @@ lemma isScalarTower (φ : B →ₐ[R] A) :
     have h : φ (r • b) = r • φ b := φ.toLinearMap.map_smul r b
     rw [h, smul_mul_assoc]⟩
 
-/-- For equal base maps `h : φ = ψ`, the derivation along `φ` obtained by transporting
-a derivation along `ψ`; its values are those of the original (`rebase_apply`). -/
+/-- Transport of a derivation along `ψ` to a derivation along `φ` through the
+equality `h : φ = ψ`. -/
 def rebase {ψ : B →ₐ[R] A} (h : φ = ψ) (d : Along ψ) : Along φ := h ▸ d
 
 /-- Transport along equality of base maps does not change any derivation value. -/
@@ -87,9 +91,8 @@ lemma rebase_apply {ψ : B →ₐ[R] A} (h : φ = ψ) (d : Along ψ) (x : B) :
   subst ψ
   rfl
 
-/-- Postcomposition by `g : A →ₐ[R] C` sends an `R`-derivation along `φ`
-to the derivation along `g.comp φ` with value `x ↦ g (d x)`. All three algebra
-carriers and the scalar ring may have independent universes. -/
+/-- Postcomposition of a derivation along `φ` by `g : A →ₐ[R] C`, with base map
+`g.comp φ` and value `x ↦ g (d x)`. -/
 def map {C : Type uC} [CommSemiring C] [Algebra R C]
     (g : A →ₐ[R] C) (d : Along φ) : Along (g.comp φ) := by
   letI := φ.toRingHom.toModule
@@ -202,8 +205,7 @@ def liftDerivation (φ : B →ₐ[R] A) (d : Derivation.Along φ) :
         · exact d.map_algebraMap r }
 
 /-- The equivalence `(B →ₐ[R] A[ε]) ≃ Σ φ : B →ₐ[R] A, Derivation.Along φ` sending `F`
-to `⟨baseAlgHom F, tangentDerivation F⟩`, with inverse `⟨φ, d⟩ ↦ liftDerivation φ d`.
-The commutative semirings `R`, `B`, `A` lie in independent universes. -/
+to `⟨baseAlgHom F, tangentDerivation F⟩`, with inverse `⟨φ, d⟩ ↦ liftDerivation φ d`. -/
 def algHomEquivDerivation (R : Type uR) (B : Type uB) (A : Type uA)
     [CommSemiring R] [CommSemiring B] [CommSemiring A] [Algebra R B] [Algebra R A] :
     (B →ₐ[R] DualNumber A) ≃ Σ φ : B →ₐ[R] A, Derivation.Along φ where

@@ -23,11 +23,9 @@ vector recovered from the tangent coordinate values.
 
 For Cartesian parameters `X`, the same classification gives an equivalence
 `(Functions Y →ₐ[ℝ] (Functions X)[ε]) ≃ (X ⟶ Y) × (X ⟶ Y)`. The inverse
-sends `(a,v)` to `f ↦ (f.comp a, x ↦ fderiv ℝ f (a x) (v x))`. Both families
-are smooth because their coordinates are smooth; the first-jet inverse is smooth
-by smoothness of Fréchet differentiation, and it is natural in smooth maps of the
-parameter space. No continuity of the algebra maps, site, sheaf or nonreduced model
-hypothesis is assumed.
+sends `(a,v)` to `f ↦ (f.comp a, x ↦ fderiv ℝ f (a x) (v x))`, and is natural
+in smooth maps of the parameter space. No continuity of the algebra maps, site,
+sheaf or nonreduced model hypothesis is assumed.
 -/
 
 @[expose] public section
@@ -48,7 +46,7 @@ def pointDerivative {Y : CartesianSpace} (x v : Y.Carrier) :
       map_one_eq_zero' := d.map_one_eq_zero
       leibniz' f g := d.leibniz f g }
 
-/-- The value of the native directional derivation at `x` in direction `v`
+/-- The value of the directional derivation at `x` in direction `v`
 is `fderiv ℝ f x v`. -/
 lemma pointDerivative_apply {Y : CartesianSpace} (x v : Y.Carrier) (f : Functions Y) :
     pointDerivative x v f = fderiv ℝ f x v := by
@@ -159,8 +157,7 @@ private lemma familyDirectionalDerivative_apply {X Y : CartesianSpace} (f : Func
 
 /-- For smooth maps `a, v : X ⟶ Y`, the real-algebra map
 `Functions Y →ₐ[ℝ] (Functions X)[ε]` with value
-`f ↦ (f.comp a, x ↦ fderiv ℝ f (a x) (v x))`. Evaluating both output coefficients
-at `x` gives `jetEval (a x) (v x) f`. -/
+`f ↦ (f.comp a, x ↦ fderiv ℝ f (a x) (v x))`. -/
 def familyJetEval {X Y : CartesianSpace} (a v : X ⟶ Y) :
     Functions Y →ₐ[ℝ] DualNumber (Functions X) where
   toFun f := (f.comp a, familyDirectionalDerivative f a v)

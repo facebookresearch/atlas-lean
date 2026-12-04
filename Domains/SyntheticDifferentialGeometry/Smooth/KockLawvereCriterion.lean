@@ -16,16 +16,14 @@ public import MathlibExt.RingTheory.DualNumber.CoordinateClassification
 For a commutative real algebra `A`, Cartesian functional calculus means that
 `Functions Y →ₐ[ℝ] A` is bijective with arbitrary coordinate tuples, for every
 finite Cartesian space `Y`. Cartesian cotangent freeness means the analogous
-bijection for native derivations along every such algebra map. These are
+bijection for derivations along every such algebra map. These are
 properties of literal coordinate maps, not fields carrying desired instances.
 
-The real field and each smooth-function algebra have both properties, by the
-real character and smooth dual-family constructions. For any `A` with functional
-calculus, existence of coordinate-prescribed derivations is produced using the
-smooth first-jet family on the product of two copies of `Y`. The generic
-coordinate classifier then proves that adjoining dual numbers preserves both
-properties, and both properties transfer along real-algebra equivalences. The
-resulting equivalences classify algebra maps at these stages;
+The real field and each smooth-function algebra have both properties. In a
+real algebra with functional calculus, every tangent-coordinate tuple is
+realized by a derivation. Adjoining dual numbers preserves both properties,
+and both properties transfer along real-algebra equivalences. The resulting
+equivalences classify algebra maps at these stages;
 no representability of a disk, full Kock–Lawvere topos or arbitrary finite-Weil
 functional calculus is asserted.
 -/
@@ -256,9 +254,8 @@ def smoothKockLawvereEquiv (X Y : CartesianSpace) :
     (functions_hasCotangentFreeness X Y)
 
 /-- The equivalence `(Functions Y →ₐ[ℝ] (ℝ[ε])[ε]) ≃
-(Functions Y →ₐ[ℝ] ℝ[ε]) × (Functions Y →ₐ[ℝ] ℝ[ε])` given by
-`DualNumber.coordinatePairEquiv`, with the coordinate bijections of `ℝ[ε]` derived
-from those of `ℝ`. -/
+(Functions Y →ₐ[ℝ] ℝ[ε]) × (Functions Y →ₐ[ℝ] ℝ[ε])` associated to the
+coordinate bijections of `ℝ[ε]`. -/
 def dualNumberKockLawvereEquiv (Y : CartesianSpace) :
     (Functions Y →ₐ[ℝ] DualNumber (DualNumber ℝ)) ≃
       (Functions Y →ₐ[ℝ] DualNumber ℝ) × (Functions Y →ₐ[ℝ] DualNumber ℝ) :=
@@ -266,12 +263,11 @@ def dualNumberKockLawvereEquiv (Y : CartesianSpace) :
     (dualNumber_hasFunctionalCalculus real_hasFunctionalCalculus real_hasCotangentFreeness Y)
     (dualNumber_hasCotangentFreeness real_hasFunctionalCalculus real_hasCotangentFreeness Y)
 
-/-- For a fixed Cartesian space `Y` and real algebra `A`, assume exactly that
-algebra-map coordinates on `Y` and derivation coordinates along each map from
-`Functions Y` are bijective. The equivalence from maps into `A[ε]` to pairs
-of maps into `A` takes reduction and tangent coordinates; its inverse sends `(φ, ψ)`
-to the map with `coordinate Y i ↦ (φ (coordinate Y i), ψ (coordinate Y i))`. No
-property at other dimensions or formal site is assumed. -/
+/-- The equivalence `(Functions Y →ₐ[ℝ] A[ε]) ≃
+(Functions Y →ₐ[ℝ] A) × (Functions Y →ₐ[ℝ] A)` associated to the algebra-map and
+derivation coordinate bijections `hfun` and `hder` on `Y`. The forward map records
+reduction and tangent coordinates; the inverse sends `(φ, ψ)` to the map with
+`coordinate Y i ↦ (φ (coordinate Y i), ψ (coordinate Y i))`. -/
 def kockLawvereCoordinateEquiv (Y : CartesianSpace)
     (hfun : Function.Bijective (AlgHom.coordinates ℝ A (coordinate Y)))
     (hder : ∀ φ : Functions Y →ₐ[ℝ] A,

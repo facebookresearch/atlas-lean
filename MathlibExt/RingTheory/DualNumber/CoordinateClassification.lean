@@ -39,7 +39,7 @@ namespace AlgHom
 
 variable (R A) in
 /-- For a family `c : ι → B`, the coordinates `i ↦ φ (c i)` of an
-`R`-algebra map `φ : B →ₐ[R] A`. No finiteness assumption on `ι` is made. -/
+`R`-algebra map `φ : B →ₐ[R] A`. -/
 def coordinates (φ : B →ₐ[R] A) : ι → A := fun i ↦ φ (c i)
 
 /-- The coordinates of `φ` at `i` are `φ (c i)`. -/
@@ -137,9 +137,9 @@ namespace DualNumber
 
 open Derivation.Along (coordinates)
 
-/-- Given bijective derivation coordinates on `c` along every `φ : B →ₐ[R] A`, the
-equivalence `(B →ₐ[R] A[ε]) ≃ (B →ₐ[R] A) × (ι → A)` sending `F` to
-`(baseAlgHom F, i ↦ (F (c i)).snd)`. No hypothesis on algebra-map coordinates is used. -/
+/-- The equivalence `(B →ₐ[R] A[ε]) ≃ (B →ₐ[R] A) × (ι → A)` associated to the
+bijective derivation coordinates `hder`, sending `F` to
+`(baseAlgHom F, i ↦ (F (c i)).snd)`. -/
 def coordinateTangentEquiv
     (hder : ∀ φ : B →ₐ[R] A, Function.Bijective (coordinates c φ)) :
     (B →ₐ[R] DualNumber A) ≃ (B →ₐ[R] A) × (ι → A) :=
