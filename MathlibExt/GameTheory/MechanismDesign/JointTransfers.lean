@@ -15,14 +15,18 @@ public import MathlibExt.GameTheory.MechanismDesign.RandomizedTruthfulness
 # Compressing a joint allocation and payment lottery
 
 The same allocation may be drawn with different transfers. For a risk-neutral, quasilinear
-agent and a finite draw space, only the allocation marginal and expected charge enter utility.
-Consequently all unilateral incentive comparisons and participation inequalities are preserved,
-including comparisons to a report outside the prior's support. No independence of allocation
-and payment is assumed. A risk-averse utility of money or a participation constraint *after*
-the payment is realized would not be covered.
+agent on a finite draw space, the allocation marginal and the expected charge determine its
+expected utility. No independence of the allocation and payment is assumed. `dsic_compress_iff`
+shows that each dominant-strategy comparison of these expectations survives compression.
+A risk-averse utility of money or an inequality required after the draw is not covered.
 
-Source: Conitzer and Sandholm, *Automated mechanism design: complexity results stemming from the
-single-agent setting*, ICEC 2003, Definition 3 and the proof of Theorem 5 (expected transfers).
+For payment-free randomized mechanisms, `dsic_marginals_iff` identifies the corresponding
+finite-table condition with the existing `RandomizedMechanism.IsTruthfulInExpectation`.
+
+## References
+
+* V. Conitzer and T. Sandholm, *Automated mechanism design: complexity results stemming from the
+  single-agent setting*, ICEC 2003, Definition 3 and the proof of Theorem 5 (expected transfers).
 -/
 
 @[expose] public section
@@ -63,7 +67,7 @@ theorem compress_identity [Fintype O] (c : Contract I O) :
     rw [← sum_mul, c.1.total_of_fintype, one_mul]
 
 /-- For each row of a joint rule, linear evaluation commutes with compression. Hence the
-incentive condition below compares genuine realized utilities under both reports. -/
+incentive condition below compares expected utilities over the two reports' joint draws. -/
 theorem dsic_compress_iff [DecidableEq I] [Fintype D] [Fintype O]
     (law : Reports T → StdSimplex ℝ D) (out : Reports T → D → O)
     (price : Reports T → D → I → ℝ) (v : ∀ i, T i → O → ℝ) :
