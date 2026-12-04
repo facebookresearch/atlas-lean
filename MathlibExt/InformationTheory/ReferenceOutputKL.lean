@@ -182,57 +182,9 @@ theorem klDiv_prod_prod_eq_klDiv {X Y : Type*} [MeasurableSpace X] [MeasurableSp
 noncomputable def diagonalGaussian : ProbabilityMeasure (ℝ × ℝ) :=
   ⟨(gaussianReal 0 1).map (fun x => (x, x)), inferInstance⟩
 
-/-- Validation, singular joint law: the diagonal Gaussian has infinite mutual information. -/
-theorem measureMutualInformation_diagonalGaussian_eq_top :
-    measureMutualInformation diagonalGaussian = ∞ := by
-  have hnull : NullSingletonClass (gaussianReal (0 : ℝ) (1 : NNReal)) :=
-    nullSingletonClass_gaussianReal (by simp)
-  have hdiag_meas : MeasurableSet (Set.diagonal ℝ) := measurableSet_diagonal
-  have hmeas : Measurable (fun x : ℝ => (x, x)) := measurable_id.prodMk measurable_id
-  have hfst : ((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.fst) = gaussianReal 0 1 := by
-    have h1 : (diagonalGaussian : Measure (ℝ × ℝ))
-        = (gaussianReal 0 1).map (fun x => (x, x)) := rfl
-    rw [h1, Measure.map_map measurable_fst hmeas]
-    have hcomp : Prod.fst ∘ (fun x : ℝ => (x, x)) = id := rfl
-    rw [hcomp, Measure.map_id]
-  have hdiag_one : (diagonalGaussian : Measure (ℝ × ℝ)) (Set.diagonal ℝ) = 1 := by
-    have h1 : (diagonalGaussian : Measure (ℝ × ℝ))
-        = (gaussianReal 0 1).map (fun x => (x, x)) := rfl
-    rw [h1, Measure.map_apply hmeas hdiag_meas]
-    have hpre : (fun x : ℝ => (x, x)) ⁻¹' Set.diagonal ℝ = Set.univ := by
-      ext x
-      simp [Set.mem_preimage, Set.mem_diagonal_iff]
-    rw [hpre, measure_univ]
-  have hprod_zero : ((((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.fst).prod
-      ((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.snd)))
-      (Set.diagonal ℝ) = 0 := by
-    rw [hfst, Measure.prod_apply_symm hdiag_meas]
-    have hforall : ∀ y : ℝ, (gaussianReal 0 1) ((fun x => (x, y)) ⁻¹' Set.diagonal ℝ) = 0 := by
-      intro y
-      have hset : (fun x : ℝ => (x, y)) ⁻¹' Set.diagonal ℝ = {y} := by
-        ext x
-        simp [Set.mem_preimage, Set.mem_diagonal_iff]
-      rw [hset]
-      exact measure_singleton y
-    simp [hforall]
-  have hnotac : ¬ ((diagonalGaussian : Measure (ℝ × ℝ))
-      ≪ (((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.fst).prod
-        ((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.snd))) := by
-    intro h
-    have h1 := h hprod_zero
-    rw [hdiag_one] at h1
-    simp at h1
-  have htop : klDiv (diagonalGaussian : Measure (ℝ × ℝ))
-      (((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.fst).prod
-        ((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.snd)) = ∞ :=
-    klDiv_of_not_ac hnotac
-  unfold measureMutualInformation
-  rw [htop]
-  exact ENNReal.top_div_of_ne_top ENNReal.ofReal_ne_top
-
-/-- Validation, singular joint law: the reference divergence is `⊤` for every output reference
-probability, so the identity holds as `⊤ = ⊤` rather than vanishing through `toReal`. -/
-theorem klDiv_diagonalGaussian_prod_eq_top (Q : Measure ℝ) [IsProbabilityMeasure Q] :
+/-- The diagonal Gaussian is singular with respect to the product of its first marginal with any
+s-finite measure `Q` on `ℝ`, so its KL divergence to that product is `⊤`. -/
+private theorem klDiv_diagonalGaussian_prod_eq_top_aux (Q : Measure ℝ) [SFinite Q] :
     klDiv (diagonalGaussian : Measure (ℝ × ℝ))
         (((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.fst).prod Q) = ∞ := by
   have hnull : NullSingletonClass (gaussianReal (0 : ℝ) (1 : NNReal)) :=
@@ -271,6 +223,21 @@ theorem klDiv_diagonalGaussian_prod_eq_top (Q : Measure ℝ) [IsProbabilityMeasu
     rw [hdiag_one] at h1
     simp at h1
   exact klDiv_of_not_ac hnotac
+
+/-- Validation, singular joint law: the diagonal Gaussian has infinite mutual information. -/
+theorem measureMutualInformation_diagonalGaussian_eq_top :
+    measureMutualInformation diagonalGaussian = ∞ := by
+  unfold measureMutualInformation
+  rw [klDiv_diagonalGaussian_prod_eq_top_aux
+    ((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.snd)]
+  exact ENNReal.top_div_of_ne_top ENNReal.ofReal_ne_top
+
+/-- Validation, singular joint law: the reference divergence is `⊤` for every output reference
+probability, so the identity holds as `⊤ = ⊤` rather than vanishing through `toReal`. -/
+theorem klDiv_diagonalGaussian_prod_eq_top (Q : Measure ℝ) [IsProbabilityMeasure Q] :
+    klDiv (diagonalGaussian : Measure (ℝ × ℝ))
+        (((diagonalGaussian : Measure (ℝ × ℝ)).map Prod.fst).prod Q) = ∞ :=
+  klDiv_diagonalGaussian_prod_eq_top_aux Q
 
 /-- Violated premise (`muY` must be the actual output marginal): for the point mass at
 `(true, true)` and `Q = δ_true`, replacing the marginal `δ_true` by `δ_false` breaks the
