@@ -229,8 +229,7 @@ def ThresholdNonemptyAtLeast (L : QuantitativeLanguage a) (ν : ℚ) : Prop := �
 /-- Quantitative universality requires every word to reach the threshold. -/
 def UniversalAt (L : QuantitativeLanguage a) (ν : ℚ) : Prop := ∀ w, (ν : ℝ) ≤ L w
 
-/-- Universality is pointwise inclusion of the constant threshold language in `L`.
-Language equivalence is pointwise equality, or both inclusions by `le_antisymm_iff`. -/
+/-- Universality is pointwise inclusion of the constant threshold language in `L`. -/
 theorem universalAt_iff_const_le (L : QuantitativeLanguage a) (ν : ℚ) :
     L.UniversalAt ν ↔ (fun _ => (ν : ℝ)) ≤ L := Iff.rfl
 
