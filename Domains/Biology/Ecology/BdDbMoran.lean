@@ -38,9 +38,9 @@ by mutants. Mutants have birth parameter `r` and death parameter `t`, wild types
   probability `w_ij / ∑_l w_il`, where `i` is the vertex of the dying individual (`dbMatrix W t`).
 
 For nonnegative weights with positive row sums, positive parameters and a nonempty `V`, these
-are stochastic matrices on the mutant sets, and the all-mutant state `V` is absorbing. The fixation
-probability `fixationProbFrom P S` is the limit of the probability `Pⁿ(S, V)` that every vertex
-holds a mutant after `n` steps.
+are stochastic matrices on the mutant sets, and the all-mutant state `V` is absorbing. For such a
+matrix `P`, the fixation probability `fixationProbFrom P S` is the limit of the probability
+`Pⁿ(S, V)` that every vertex holds a mutant after `n` steps.
 
 ## Main definitions
 
@@ -70,7 +70,8 @@ positive weight that adds a mutant, every nonempty state reaches `V`
 equations with the values `0` at `∅` and `1` at `V` (`fixationProbFrom_replacementMatrix_eq`), by
 the maximum principle `Matrix.limUnder_pow_apply_eq_of_harmonic`. The source reads the fixation
 probability off the ratio of the probabilities that the mutant count decreases and increases,
-which on an undirected regular graph is `1 / r` under Bd and `t` under Db updating; here
+which in every state with both types on a connected undirected regular graph is `1 / r` under Bd
+and `t` under Db updating; here
 `c ^ |S|`, with `c = r⁻¹` under Bd (for `r > 0`) and `c = t` under Db updating, solves the
 first-step equations because on an undirected regular graph the two moves across each edge
 leaving `S` cancel in expectation

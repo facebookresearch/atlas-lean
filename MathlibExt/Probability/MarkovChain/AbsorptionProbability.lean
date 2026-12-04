@@ -136,10 +136,10 @@ theorem monotone_pow_apply_of_absorbing (hP : P ∈ rowStochastic ℝ X) {z : X}
 
 /-- **Absorption probabilities of a finite chain are limits.** Let `P` be a stochastic matrix on a
 finite state space `X` and `z` an absorbing state, `P(z, z) = 1`. Then for every state `x`, the
-entry `Pⁿ(x, z)`, which increases with `n`, converges as `n → ∞` to
-`limUnder atTop fun n => Pⁿ(x, z)`.
+entry `Pⁿ(x, z)` converges as `n → ∞` to `limUnder atTop fun n => Pⁿ(x, z)`.
 
-Source: derived here, by monotone convergence. -/
+Source: derived here, by monotone convergence: `Pⁿ(x, z)` increases with `n` and is at most `1`.
+-/
 theorem tendsto_pow_apply_of_absorbing (hP : P ∈ rowStochastic ℝ X) {z : X} (hz : P z z = 1)
     (x : X) :
     Tendsto (fun n => (P ^ n) x z) atTop (𝓝 (limUnder atTop fun n => (P ^ n) x z)) := by
