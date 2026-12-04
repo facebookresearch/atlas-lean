@@ -30,5 +30,8 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 ## Further constructions and comparisons
 
 - [Real and complex Hilbert spaces](hilbert-space.md)
+- [Bessel inequality for finite orthonormal sums](finite-bessel-inequality.md)
+
+## Further constructions and comparisons
 
 - [Hilbert triples](hilbert-triples/README.md)
