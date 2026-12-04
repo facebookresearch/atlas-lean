@@ -21,8 +21,8 @@ Roy and Pal's results on the Fokker–Planck control problem of
 `L²(0, T_f; H¹(Ω)) ∩ C([0, T_f]; L²(Ω))`, and it is nonnegative for nonnegative `f₀ ∈ H¹(Ω)`
 (Proposition 3.1); every state satisfies the `L²` stability bound (3.12) (Proposition 3.3); and
 the tracking cost (3.11) has a minimizer over `U_ad` whose state lies in `C([0, T_f]; H¹(Ω))`
-(Theorem 3.1). Conservation of mass (Proposition 3.2) is proved in the domain module
-(`integral_eq_integral_initial`).
+(Theorem 3.1). Conservation of mass (Proposition 3.2) is
+`MathlibExt.Analysis.PDE.NoFluxFokkerPlanck.integral_eq_integral_initial`.
 
 The statements take model coefficients with `k > 0` and `s > 0`, dispersions `σⱼ > 0` and dose
 bounds `Dᵢ > 0`. Well-posedness (Proposition 3.1) and the existence of optimal therapies
@@ -47,6 +47,7 @@ open scoped Matrix.Norms.L2Operator
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted (MemH1On)
 open MathlibExt.Analysis.PDE.CylinderSobolev (cylinder MemCSobolev)
+open MathlibExt.Analysis.Domain.BoundedLipschitzDomain (IsBoundedLipschitzDomain)
 open Domains.Biology.CancerGenomics.ColonCancerFokkerPlanck
 
 @[expose] public section

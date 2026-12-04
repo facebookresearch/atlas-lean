@@ -10,8 +10,8 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import MathlibExt.Analysis.PDE.CylinderSobolev
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+public import MathlibExt.Analysis.Domain.BoundedLipschitzDomain
+public import MathlibExt.Analysis.PDE.NoFluxFokkerPlanck
 
 /-!
 # Fokker–Planck control of colon cancer–immune dynamics under combination therapy
@@ -23,8 +23,10 @@ processes with constant dispersions `σⱼ`. The density `f(x, t)` of the proces
 boundary of a bounded Lipschitz domain `Ω ⊆ ℝ⁴₊`, solves the Fokker–Planck equation
 `∂ₜf + ∇ · (F(x, U) f) = ½ ∇ · (S² ∇f)` in `Q = Ω × (0, T_f)`, `S = diag(σ₁, …, σ₄)`, with the
 no-flux condition `(σⱼ² ∂ⱼf / 2 - Fⱼ f)ⱼ · n̂ = 0` on `∂Ω`, and the therapy `U = (u₁, u₂)` is
-chosen to minimize a tracking cost. This module defines the model, the admissible therapies, weak
-solutions and the cost, and proves the drift bound and mass conservation;
+chosen to minimize a tracking cost. This module defines the model, the admissible therapies,
+the states and the cost, and proves the drift bound. Bounded Lipschitz domains are those of
+`MathlibExt.Analysis.Domain.BoundedLipschitzDomain`; weak solutions of the no-flux problem and
+conservation of mass (Proposition 3.2) are those of `MathlibExt.Analysis.PDE.NoFluxFokkerPlanck`;
 `WantedExt.Biology.CancerGenomics.ColonCancerFokkerPlanckWanted` states well-posedness, the `L²`
 stability bound and the existence of optimal therapies.
 
@@ -34,11 +36,8 @@ stability bound and the existence of optimal therapies.
 * `controlBox D`, the dose box `[0, D₁] × [0, D₂]`, and `admissibleControls T_f D`, the set
   `U_ad` of controls in `L²(0, T_f)²` with values in the dose box on `[0, T_f]`.
 * `driftSup P Ω D`, the supremum `N` of `|F(x, v)|` over `x ∈ Ω` and doses in the dose box.
-* `IsBoundedLipschitzDomain Ω`: `Ω` is open and bounded, and near each boundary point it is the
-  region on one side of the graph of a Lipschitz function.
-* `IsNoFluxWeakSolution Ω T_f σ V f₀ f`, weak solutions of the no-flux Fokker–Planck problem for
-  a drift field `V` in any dimension, and `IsStateSolution P σ Ω T_f U f₀ f`, its case
-  `V(t, x) = F(x, U(t))`.
+* `IsStateSolution P σ Ω T_f U f₀ f`: `f` is a weak solution of the no-flux Fokker–Planck
+  problem (`IsNoFluxWeakSolution`) for the drift field `V(t, x) = F(x, U(t))`.
 * `cost Ω T_f α ν₁ ν₂ f* f U`, the tracking cost `J(f, U)`.
 
 ## Main results
@@ -47,8 +46,6 @@ stability bound and the existence of optimal therapies.
 * `norm_drift_le_driftSup`: on a bounded subset of `ℝ⁴₊`, with `k > 0` and `s > 0`, the values
   `|F(x, v)|` with `v` in the dose box have a finite upper bound, and each is at most
   `driftSup P Ω D`.
-* `integral_eq_integral_initial` (Proposition 3.2): on a bounded measurable `Ω`, every weak
-  solution conserves mass, `∫_Ω f(x, t) dx = ∫_Ω f₀ dx` for every `t ∈ [0, T_f]`.
 * `cost_nonneg`: `J ≥ 0` when `α ≥ 0`, `ν₁ ≥ 0` and `ν₂ ≥ 0`.
 
 ## Conventions
@@ -59,10 +56,9 @@ stability bound and the existence of optimal therapies.
 * The constant `s` is the normalized constant `4 s̄·10⁻³ (k₁/k₃)^l` of the source's `D̄`, written
   `s'` on the roadmap page. `L / T = 0` when `T = 0` (Lean division), and `(L / T)^l` is the real
   power `Real.rpow`.
-* A time-dependent density is a map `f : ℝ → ℝⁿ → ℝ`, `f t` being its profile at time `t`;
+* A time-dependent density is a map `f : ℝ → ℝ⁴ → ℝ`, `f t` being its profile at time `t`;
   space-time integrals are over `cylinder T_f Ω = (0, T_f) × Ω` (time first) with Lebesgue
-  measure. Spatial test functions are those of `IsTestFunctionOn univ`, and weak derivatives are
-  those of `MathlibExt.Analysis.PDE.CylinderSobolev.IsWeakDerivOn`.
+  measure.
 * Integrals are Lebesgue integrals, `0` for an integrand that is not integrable.
 
 ## References
@@ -76,11 +72,10 @@ stability bound and the existence of optimal therapies.
   <https://doi.org/10.1002/9781119896715.ch3>; numbering here follows arXiv:2209.03812.
 -/
 
-open MeasureTheory Set Filter Topology
-open scoped NNReal RealInnerProductSpace
-open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
-open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn)
-open MathlibExt.Analysis.PDE.CylinderSobolev (cylinder IsWeakDerivOn MemCSobolev)
+open MeasureTheory Set
+open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
+open MathlibExt.Analysis.PDE.CylinderSobolev (cylinder)
+open MathlibExt.Analysis.PDE.NoFluxFokkerPlanck (IsNoFluxWeakSolution)
 
 @[expose] public section
 
@@ -185,50 +180,6 @@ supremum `N` of the drift in (3.12)). -/
 noncomputable def driftSup (P : Params) (Ω : Set (E 4)) (D : Fin 2 → ℝ) : ℝ :=
   sSup ((fun z : E 4 × (Fin 2 → ℝ) => ‖drift P z.1 z.2‖) '' (Ω ×ˢ controlBox D))
 
-/-- **Bounded Lipschitz domain.** A set `Ω ⊆ ℝⁿ` is a bounded Lipschitz domain if it is open and
-bounded, and every boundary point `x₀ ∈ frontier Ω` has a radius `r > 0`, a unit vector `ν` and a
-Lipschitz function `γ : ℝⁿ → ℝ` that is constant along `ν` (`γ (y + c • ν) = γ y` for every
-real `c`) with `Ω ∩ B(x₀, r) = {y ∈ B(x₀, r) | γ y < ⟪y, ν⟫}`.
-
-Source: S. Roy and S. Pal, "Optimal personalized therapies in colon-cancer induced immune
-response using a Fokker-Planck framework", arXiv:2209.03812, Section 3.2 (the process is
-confined in a Lipschitz domain `Ω` by a reflecting barrier). -/
-def IsBoundedLipschitzDomain {n : ℕ} (Ω : Set (E n)) : Prop :=
-  IsOpen Ω ∧ Bornology.IsBounded Ω ∧
-    ∀ x₀ ∈ frontier Ω, ∃ r > 0, ∃ ν : E n, ‖ν‖ = 1 ∧ ∃ K : ℝ≥0, ∃ γ : E n → ℝ,
-      LipschitzWith K γ ∧ (∀ (y : E n) (c : ℝ), γ (y + c • ν) = γ y) ∧
-        Ω ∩ Metric.ball x₀ r = {y | y ∈ Metric.ball x₀ r ∧ γ y < ⟪y, ν⟫}
-
-/-- **Weak solution of a no-flux Fokker–Planck problem.** For `Ω ⊆ ℝⁿ`, a final time `T_f`,
-dispersions `σ = (σ₁, …, σₙ)`, a drift field `V : ℝ → ℝⁿ → ℝⁿ` and an initial density `f₀`, a
-map `f : ℝ → ℝⁿ → ℝ` is a weak solution of `∂ₜf + ∇ · (V f) = ½ ∑ⱼ σⱼ² ∂ⱼ²f` in
-`Q = (0, T_f) × Ω` with `(σⱼ² ∂ⱼf / 2 - Vⱼ f)ⱼ · n̂ = 0` on `∂Ω` and `f(0) = f₀` if
-
-* `f₀ ∈ L²(Ω)`, `f ∈ C([0, T_f]; L²(Ω))` (`MemCSobolev 0`) and `f ∈ L²(Q)`;
-* there are `Dⱼf ∈ L²(Q)` such that, for almost every `t ∈ (0, T_f)` and every `j`, `Dⱼf t` is
-  the weak partial derivative `∂ⱼ(f t)` on `Ω` (`IsWeakDerivOn Ω (Pi.single j 1)`);
-* for every test function `ψ` on `ℝⁿ` (`IsTestFunctionOn univ`) and every `t ∈ [0, T_f]`,
-  `∫_Ω f(t) ψ = ∫_Ω f₀ ψ - ∫₀ᵗ ∫_Ω ∑ⱼ (σⱼ² Dⱼf(τ) / 2 - Vⱼ(τ) f(τ)) ∂ⱼψ dx dτ`.
-
-The test functions `ψ` need not vanish on `∂Ω`. Integrals are Lebesgue integrals, `0` for an
-integrand that is not integrable.
-
-Source: S. Roy and S. Pal, "Optimal personalized therapies in colon-cancer induced immune
-response using a Fokker-Planck framework", arXiv:2209.03812, Section 3.2, (3.7)–(3.10), and
-Section 3.3, Proposition 3.1 (the class `L²(0, T_f; H¹(Ω)) ∩ C([0, T_f]; L²(Ω))`). -/
-def IsNoFluxWeakSolution {n : ℕ} (Ω : Set (E n)) (Tf : ℝ) (σ : Fin n → ℝ)
-    (V : ℝ → E n → E n) (f₀ : E n → ℝ) (f : ℝ → E n → ℝ) : Prop :=
-  MemLp f₀ 2 (volume.restrict Ω) ∧ MemCSobolev 0 Tf Ω f ∧
-    MemLp (Function.uncurry f) 2 (volume.restrict (cylinder Tf Ω)) ∧
-    ∃ Df : Fin n → ℝ → E n → ℝ,
-      (∀ j, MemLp (Function.uncurry (Df j)) 2 (volume.restrict (cylinder Tf Ω))) ∧
-      (∀ᵐ t ∂volume.restrict (Ioo 0 Tf), ∀ j,
-        IsWeakDerivOn Ω (Pi.single j 1) (f t) (Df j t)) ∧
-      ∀ ψ : E n → ℝ, IsTestFunctionOn univ ψ → ∀ t ∈ Icc 0 Tf,
-        ∫ x in Ω, f t x * ψ x = (∫ x in Ω, f₀ x * ψ x) -
-          ∫ τ in Ioo 0 t, ∫ x in Ω,
-            ∑ j, (σ j ^ 2 / 2 * Df j τ x - V τ x j * f τ x) * partialDeriv j ψ x
-
 /-- **State of the colon cancer Fokker–Planck control problem.** For coefficients `P`,
 dispersions `σ`, a set `Ω ⊆ ℝ⁴`, a final time `T_f`, a control `U` and an initial density `f₀`,
 `f` is a state for `U` if it is a weak solution of the no-flux Fokker–Planck problem
@@ -266,12 +217,6 @@ theorem drift_sub_drift_zero (P : Params) (x : E 4) (v : Fin 2 → ℝ) :
   ext i
   fin_cases i <;> simp [drift] <;> ring
 
-private theorem abs_sub_le_abs_add_abs' (a b : ℝ) : |a - b| ≤ |a| + |b| :=
-  abs_le.mpr ⟨by linarith [neg_abs_le a, le_abs_self b], by linarith [le_abs_self a, neg_abs_le b]⟩
-
-private theorem abs_add_le_abs_add_abs' (a b : ℝ) : |a + b| ≤ |a| + |b| :=
-  abs_le.mpr ⟨by linarith [neg_abs_le a, neg_abs_le b], by linarith [le_abs_self a, le_abs_self b]⟩
-
 private theorem abs_mul_le_mul' {p z P Z : ℝ} (hp : |p| ≤ P) (hz : |z| ≤ Z) :
     |p * z| ≤ P * Z := by
   rw [abs_mul]
@@ -307,12 +252,12 @@ private theorem abs_drift_le (P : Params) {x : E 4} {v : Fin 2 → ℝ} {R : ℝ
   have hva : ∀ i, |v i| ≤ |D i| := fun i => by
     rw [abs_of_nonneg (hv i).1, abs_of_nonneg ((hv i).1.trans (hv i).2)]; exact (hv i).2
   have hb : |1 - P.b * x 0| ≤ 1 + |P.b| * R :=
-    (abs_sub_le_abs_add_abs' _ _).trans
+    (abs_sub _ _).trans
       (by rw [abs_one]; gcongr; exact abs_mul_le_mul' le_rfl (hxa 0))
   have hK := abs_killRate_le P (fun i => (hx i).1) hs
   have hF := abs_frac_le_one hk (hx 0).1
   have hr : |P.r₁ * x 1 + P.r₂ * x 3| ≤ |P.r₁| * R + |P.r₂| * R :=
-    (abs_add_le_abs_add_abs' _ _).trans
+    (abs_add_le _ _).trans
       (add_le_add (abs_mul_le_mul' le_rfl (hxa 1)) (abs_mul_le_mul' le_rfl (hxa 3)))
   have t01 := abs_mul_le_mul' (abs_mul_le_mul' (le_refl |P.a|) (hxa 0)) hb
   have t02 := abs_mul_le_mul' (abs_mul_le_mul' (le_refl |P.c|) (hxa 1)) (hxa 0)
@@ -401,45 +346,6 @@ theorem norm_drift_le_driftSup (P : Params) {Ω : Set (E 4)} (D : Fin 2 → ℝ)
     rintro _ ⟨z, hz, rfl⟩
     exact hbound z.1 hz.1 z.2 hz.2
   exact ⟨hbdd, fun x hx v hv => le_csSup hbdd ⟨(x, v), ⟨hx, hv⟩, rfl⟩⟩
-
-/-- **Conservation of mass** (Roy and Pal, Proposition 3.2). Let `Ω ⊆ ℝⁿ` be bounded and
-measurable, `T_f` a final time, `σ` dispersions, `V : ℝ → ℝⁿ → ℝⁿ` a drift field and `f₀` an
-initial density. Every weak solution `f` of the no-flux Fokker–Planck problem
-(`IsNoFluxWeakSolution Ω T_f σ V f₀ f`) satisfies `∫_Ω f(x, t) dx = ∫_Ω f₀(x) dx` for every
-`t ∈ [0, T_f]`.
-
-Source: S. Roy and S. Pal, "Optimal personalized therapies in colon-cancer induced immune
-response using a Fokker-Planck framework", arXiv:2209.03812, Section 3.3, Proposition 3.2. -/
-theorem integral_eq_integral_initial {n : ℕ} {Ω : Set (E n)} (hΩ : Bornology.IsBounded Ω)
-    (hΩm : MeasurableSet Ω) {Tf : ℝ} {σ : Fin n → ℝ} {V : ℝ → E n → E n} {f₀ : E n → ℝ}
-    {f : ℝ → E n → ℝ} (hf : IsNoFluxWeakSolution Ω Tf σ V f₀ f) {t : ℝ} (ht : t ∈ Icc 0 Tf) :
-    ∫ x in Ω, f t x = ∫ x in Ω, f₀ x := by
-  obtain ⟨-, -, -, Df, -, -, hweak⟩ := hf
-  obtain ⟨R, hR⟩ := hΩ.subset_ball (0 : E n)
-  let φ : ContDiffBump (0 : E n) := ⟨|R| + 1, |R| + 2, by positivity, by linarith⟩
-  have hin : ∀ x ∈ Ω, x ∈ Metric.ball (0 : E n) (|R| + 1) := fun x hx => by
-    have := hR hx
-    simp only [Metric.mem_ball] at this ⊢
-    linarith [le_abs_self R]
-  have h1 : ∀ x ∈ Ω, φ x = 1 := fun x hx =>
-    φ.one_of_mem_closedBall (Metric.ball_subset_closedBall (hin x hx))
-  have hd : ∀ x ∈ Ω, ∀ j, partialDeriv j φ x = 0 := by
-    intro x hx j
-    have hev : (φ : E n → ℝ) =ᶠ[𝓝 x] fun _ => 1 := by
-      filter_upwards [Metric.isOpen_ball.mem_nhds (hin x hx)] with y hy
-      exact φ.one_of_mem_closedBall (Metric.ball_subset_closedBall hy)
-    simp [partialDeriv, hev.fderiv_eq]
-  have htest : IsTestFunctionOn univ (φ : E n → ℝ) :=
-    ⟨φ.contDiff, φ.hasCompactSupport, subset_univ _⟩
-  have key := hweak φ htest t ht
-  have hinner : ∀ τ, (∫ x in Ω, ∑ j, (σ j ^ 2 / 2 * Df j τ x - V τ x j * f τ x) *
-      partialDeriv j φ x) = 0 := by
-    intro τ
-    rw [setIntegral_congr_fun hΩm (g := fun _ => (0 : ℝ)) (fun x hx => by simp [hd x hx])]
-    simp
-  simp only [hinner, integral_zero, sub_zero] at key
-  rw [setIntegral_congr_fun hΩm (g := fun x => f t x * φ x) (fun x hx => by simp [h1 x hx]), key]
-  exact setIntegral_congr_fun hΩm (fun x hx => by simp [h1 x hx])
 
 /-- **The tracking cost is nonnegative.** For every `Ω ⊆ ℝ⁴`, final time `T_f`, target density
 `f*`, density `f` and control `U`, and weights `α ≥ 0`, `ν₁ ≥ 0` and `ν₂ ≥ 0`, the cost

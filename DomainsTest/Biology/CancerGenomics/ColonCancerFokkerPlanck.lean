@@ -25,13 +25,13 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
   bounds `(1, 1)` on `[0, 1]`, the constant dose `(2, 0)` is not.
 * `driftSup`: `0` for the model with every rate `0`, and `1` for the influx-only model on the unit
   ball of `ℝ⁴`.
-* `IsBoundedLipschitzDomain`: the interval `(-1, 1) ⊆ ℝ¹` is one, `ℝ¹` (unbounded) is not.
-* `IsNoFluxWeakSolution` and `IsStateSolution`: the zero density is a weak solution for every
-  drift; a constant density is a weak solution for the zero drift on a bounded set, hence a state
-  of the model with every rate `0`; for the influx-only model with dispersions `(1, 1, 1, √2)`,
-  the stationary density `exp(C)` is a state on the unit ball of `ℝ⁴`, its diffusive flux
-  `σ₄² ∂_C f / 2` cancelling its drift flux `F₄ f = f`; the constant `1` with initial density `0`
-  is not a weak solution on the unit ball (`integral_eq_integral_initial`).
+* `IsStateSolution`: the zero density is a state of every model; for the influx-only model
+  with dispersions `(1, 1, 1, √2)`, the stationary density `exp(C)` is a state on the unit ball of
+  `ℝ⁴`, its diffusive flux `σ₄² ∂_C f / 2` cancelling its drift flux `F₄ f = f`; the constant `1`
+  with initial density `0` is not a state on the unit ball (`integral_eq_integral_initial`).
+  Bounded Lipschitz domains and the generic weak solutions are tested in
+  `MathlibExtTest.Analysis.Domain.BoundedLipschitzDomain` and
+  `MathlibExtTest.Analysis.PDE.NoFluxFokkerPlanck`.
 * `cost`: `1/2` for `f = f*`, weights `α = ν₁ = ν₂ = 1` and the control `(1, 0)` on `[0, 1]`;
   `π² / 2` for `f - f* = 1` on `(0, 1) × B(0, 1)`, `α = 2` and `ν₁ = ν₂ = 0`.
 -/
@@ -44,6 +44,7 @@ open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn)
 open MathlibExt.Analysis.PDE.CylinderSobolev
   (cylinder IsWeakDerivOn MemCSobolev isWeakDerivOn_zero memCSobolev_zero memSobolevOn_zero_order
     sobolevNorm_zero)
+open MathlibExt.Analysis.PDE.NoFluxFokkerPlanck (integral_eq_integral_initial)
 open Domains.Biology.CancerGenomics.ColonCancerFokkerPlanck
 
 @[expose] public section
@@ -166,88 +167,11 @@ theorem driftSup_influxParams_ne_zero :
     driftSup influxParams (Metric.ball 0 1) ![1, 1] ≠ 0 := by
   rw [driftSup_influxParams]; norm_num
 
-/-! ### Bounded Lipschitz domains -/
-
-private theorem norm_eq_abs_one (y : E 1) : ‖y‖ = |y 0| := by
-  rw [PiLp.norm_eq_of_L2, Fin.sum_univ_one, Real.norm_eq_abs, sq_abs, Real.sqrt_sq_eq_abs]
-
-theorem isBoundedLipschitzDomain_interval :
-    IsBoundedLipschitzDomain (Metric.ball (0 : E 1) 1) := by
-  refine ⟨Metric.isOpen_ball, Metric.isBounded_ball, fun x₀ hx₀ => ?_⟩
-  rw [frontier_ball (0 : E 1) one_ne_zero, mem_sphere_zero_iff_norm] at hx₀
-  refine ⟨1, one_pos, -x₀, by rw [norm_neg, hx₀], 0, fun _ => -1, LipschitzWith.const _,
-    fun _ _ => rfl, ?_⟩
-  have hx0 : |x₀ 0| = 1 := by rw [← norm_eq_abs_one]; exact hx₀
-  have hd : ∀ y : E 1, dist y x₀ = |y 0 - x₀ 0| := fun y => by
-    rw [dist_eq_norm, norm_eq_abs_one]; rfl
-  have hi : ∀ y : E 1, ⟪y, -x₀⟫ = -(y 0 * x₀ 0) := fun y => by
-    simp [PiLp.inner_apply, mul_comm]
-  ext y
-  simp only [mem_inter_iff, Metric.mem_ball, dist_zero_right, mem_ofPred_eq, hd, hi,
-    norm_eq_abs_one]
-  rcases (abs_eq zero_le_one).mp hx0 with h | h <;> rw [h] <;> constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨h2, by linarith [(abs_lt.mp h1).2]⟩
-  · rintro ⟨h2, h3⟩
-    exact ⟨abs_lt.mpr ⟨by linarith [(abs_lt.mp h2).1], by linarith⟩, h2⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨h2, by linarith [(abs_lt.mp h1).1]⟩
-  · rintro ⟨h2, h3⟩
-    exact ⟨abs_lt.mpr ⟨by linarith, by linarith [(abs_lt.mp h2).2]⟩, h2⟩
-
-theorem not_isBoundedLipschitzDomain_univ : ¬ IsBoundedLipschitzDomain (univ : Set (E 1)) :=
-  fun h => NormedSpace.unbounded_univ ℝ (E 1) h.2.1
-
-/-! ### Weak solutions -/
-
-theorem isNoFluxWeakSolution_zero {n : ℕ} (Ω : Set (E n)) (Tf : ℝ) (σ : Fin n → ℝ)
-    (V : ℝ → E n → E n) : IsNoFluxWeakSolution Ω Tf σ V 0 0 := by
-  refine ⟨MemLp.zero, memCSobolev_zero 0 Tf Ω, MemLp.zero, 0, fun _ => MemLp.zero,
-    ae_of_all _ fun _ _ => isWeakDerivOn_zero Ω _, fun ψ _ t _ => ?_⟩
-  simp
+/-! ### States -/
 
 private theorem mixedDeriv_single (j : Fin 4) (ψ : E 4 → ℝ) :
     mixedDeriv (Pi.single j 1) ψ = partialDeriv j ψ := by
   fin_cases j <;> simp [mixedDeriv, List.finRange_succ, Pi.single_apply]
-
-private theorem setIntegral_partialDeriv_eq_zero {Ω : Set (E 4)} {ψ : E 4 → ℝ}
-    (hψ : IsTestFunctionOn Ω ψ) (j : Fin 4) : ∫ x in Ω, partialDeriv j ψ x = 0 := by
-  have hdiff : Differentiable ℝ ψ := hψ.1.differentiable (by simp)
-  have hcont : Continuous fun x => fderiv ℝ ψ x (EuclideanSpace.single j 1) :=
-    (hψ.1.continuous_fderiv (by simp)).clm_apply continuous_const
-  have hint : Integrable fun x => fderiv ℝ ψ x (EuclideanSpace.single j 1) :=
-    hcont.integrable_of_hasCompactSupport (hψ.2.1.fderiv_apply (𝕜 := ℝ) _)
-  have hout : ∀ x, x ∉ Ω → partialDeriv j ψ x = 0 := fun x hx => by
-    have hx' : x ∉ tsupport ψ := fun h => hx (hψ.2.2 h)
-    have h0 : fderiv ℝ ψ x = 0 := by
-      by_contra h
-      exact hx' (support_fderiv_subset ℝ (Function.mem_support.mpr h))
-    simp [partialDeriv, h0]
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero hout]
-  have key := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := volume)
-    (f := fun _ : E 4 => (1 : ℝ)) (g := ψ) (v := EuclideanSpace.single j 1)
-    (by simp)
-    (by simpa using hint)
-    (by simpa using hψ.1.continuous.integrable_of_hasCompactSupport hψ.2.1)
-    (fun _ _ => differentiableAt_const _) (fun x _ => hdiff x)
-  simpa [partialDeriv] using key
-
-theorem isNoFluxWeakSolution_const {Ω : Set (E 4)} (hΩb : Bornology.IsBounded Ω) (Tf : ℝ)
-    (σ : Fin 4 → ℝ) (c : ℝ) : IsNoFluxWeakSolution Ω Tf σ 0 (fun _ => c) (fun _ _ => c) := by
-  have hΩf : volume Ω < ⊤ := hΩb.measure_lt_top
-  have : IsFiniteMeasure (volume.restrict Ω) := isFiniteMeasure_restrict.2 hΩf.ne
-  have hQ : volume (cylinder Tf Ω) < ⊤ := by
-    rw [cylinder, Measure.volume_eq_prod, Measure.prod_prod]
-    exact ENNReal.mul_lt_top measure_Ioo_lt_top hΩf
-  have : IsFiniteMeasure (volume.restrict (cylinder Tf Ω)) := isFiniteMeasure_restrict.2 hQ.ne
-  refine ⟨memLp_const c, ⟨fun _ _ => memSobolevOn_zero_order (memLp_const c)
-    (locallyIntegrableOn_const c), fun t _ => ?_⟩, memLp_const c, 0, fun _ => MemLp.zero,
-    ae_of_all _ fun _ j => ⟨locallyIntegrableOn_const c, locallyIntegrableOn_zero,
-      fun ψ hψ => ?_⟩, fun ψ _ t _ => ?_⟩
-  · simp only [sub_self]
-    simpa using tendsto_const_nhds
-  · simp [mixedDeriv_single, integral_const_mul, setIntegral_partialDeriv_eq_zero hψ j]
-  · simp
 
 private theorem setIntegral_mul_partialDeriv {Ω : Set (E 4)} {g ψ : E 4 → ℝ}
     (hg : ContDiff ℝ 1 g) (hψ : IsTestFunctionOn Ω ψ) (j : Fin 4) :
@@ -353,8 +277,14 @@ theorem isStateSolution_influx_expC (Tf : ℝ) (U : ℝ → Fin 2 → ℝ) :
   · have h2 : √(2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
     simp [drift_influxParams, partialDeriv_expC, Fin.sum_univ_four, expC, h2]
 
-theorem not_isNoFluxWeakSolution_one (σ : Fin 4 → ℝ) (V : ℝ → E 4 → E 4) :
-    ¬ IsNoFluxWeakSolution (Metric.ball (0 : E 4) 1) 1 σ V 0 (fun _ _ => 1) := fun h => by
+theorem isStateSolution_zero (P : Params) (σ : Fin 4 → ℝ) (Ω : Set (E 4)) (Tf : ℝ)
+    (U : ℝ → Fin 2 → ℝ) : IsStateSolution P σ Ω Tf U 0 0 := by
+  refine ⟨MemLp.zero, memCSobolev_zero 0 Tf Ω, MemLp.zero, 0, fun _ => MemLp.zero,
+    ae_of_all _ fun _ _ => isWeakDerivOn_zero Ω _, fun ψ _ t _ => ?_⟩
+  simp
+
+theorem not_isStateSolution_one (P : Params) (σ : Fin 4 → ℝ) (U : ℝ → Fin 2 → ℝ) :
+    ¬ IsStateSolution P σ (Metric.ball (0 : E 4) 1) 1 U 0 (fun _ _ => 1) := fun h => by
   have key := integral_eq_integral_initial Metric.isBounded_ball measurableSet_ball h
     (t := 0) ⟨le_rfl, zero_le_one⟩
   have hpos : 0 < volume.real (Metric.ball (0 : E 4) 1) := by
@@ -362,20 +292,6 @@ theorem not_isNoFluxWeakSolution_one (σ : Fin 4 → ℝ) (V : ℝ → E 4 → E
     exact ENNReal.toReal_pos (Metric.measure_ball_pos _ _ one_pos).ne' measure_ball_lt_top.ne
   simp only [Pi.zero_apply, integral_zero, setIntegral_const, smul_eq_mul, mul_one] at key
   linarith
-
-theorem isStateSolution_zeroParams_const {Ω : Set (E 4)} (hΩb : Bornology.IsBounded Ω)
-    (Tf : ℝ) (σ : Fin 4 → ℝ) (U : ℝ → Fin 2 → ℝ) (c : ℝ) :
-    IsStateSolution zeroParams σ Ω Tf U (fun _ => c) (fun _ _ => c) := by
-  have h : (fun t x => drift zeroParams x (U t)) = (0 : ℝ → E 4 → E 4) := by
-    funext t x
-    exact drift_zeroParams x (U t)
-  unfold IsStateSolution
-  rw [h]
-  exact isNoFluxWeakSolution_const hΩb Tf σ c
-
-theorem not_isStateSolution_one (P : Params) (σ : Fin 4 → ℝ) (U : ℝ → Fin 2 → ℝ) :
-    ¬ IsStateSolution P σ (Metric.ball (0 : E 4) 1) 1 U 0 (fun _ _ => 1) :=
-  not_isNoFluxWeakSolution_one σ _
 
 /-! ### The tracking cost -/
 
