@@ -128,6 +128,7 @@ private theorem sum_catalan_shifted (m n : ℕ) :
       show n + (m + 1) + 1 = n + m + 2 by omega, hc1, hc2, hc3]
     push_cast
     field_simp
+    ring
 
 private theorem neg_one_pow_two_mul_sub {n k : ℕ} (hk : k ≤ 2 * n) :
     (-1 : ℤ) ^ (2 * n - k) = (-1) ^ k := by
@@ -174,7 +175,7 @@ private theorem sum_choose_four_n_eq_sum_six_n (n : ℕ) :
             ((1 + X : ℤ[X]) ^ (4 * n) * X ^ (2 * k)) := by
       rw [← C_eq_natCast, ← C_pow, ← pow_mul, map_mul]
       ring
-    rw [hterm, coeff_C_mul, coeff_mul_X_pow', if_pos (by omega : 2 * k ≤ 4 * n),
+    rw [hterm, coeff_C_mul, coeff_mul_X_pow', ite_eq_left (by omega : 2 * k ≤ 4 * n),
       coeff_one_add_X_pow, Nat.choose_symm (by omega : 2 * k ≤ 4 * n),
       neg_one_pow_two_mul_sub hkn]
     ring
@@ -192,9 +193,8 @@ private theorem sum_choose_four_n_eq_sum_six_n (n : ℕ) :
             ((1 + X : ℤ[X]) ^ (6 * n) * X ^ k) := by
       rw [← C_eq_natCast, ← C_pow, map_mul]
       ring
-    rw [hterm, coeff_C_mul, coeff_mul_X_pow', if_pos (by omega : k ≤ 4 * n),
+    rw [hterm, coeff_C_mul, coeff_mul_X_pow', ite_eq_left (by omega : k ≤ 4 * n),
       coeff_one_add_X_pow, neg_one_pow_two_mul_sub hkn]
-    ring
   exact hlhs.symm.trans ((congrArg (fun p : ℤ[X] => p.coeff (4 * n)) hpoly).trans hrhs)
 
 private theorem sum_choose_four_n_even_alternating (n : ℕ) :
