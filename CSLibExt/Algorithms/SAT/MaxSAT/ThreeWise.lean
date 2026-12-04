@@ -23,8 +23,8 @@ Evaluate all affine Boolean functions on the binary labels of the variables. Eac
 coefficients is a seed, and all seeds give equal weight to every pattern on up to three distinct
 variables. The family depends only on the number of variables, not on the clauses.
 
-Source: [Salil Vadhan, *Pseudorandomness*, §3.5.5](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness.pdf),
-for the finite uniform formulation of limited independence.
+Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-Aug12.pdf),
+Found. Trends Theor. Comput. Sci. 7 (2012), §3.5.5, Definition 3.31, for limited independence.
 -/
 
 public section
@@ -104,8 +104,8 @@ theorem seedAt_bijective (n : ℕ) : Function.Bijective (seedAt n) := by
         Nat.testBit_lt_two_pow (b.isLt.trans_le hpow)]
   · rw [Fintype.card_fin, card_seed]
 
-/-- The fixed list of assignments in increasing binary seed order. Each coefficient vector
-is visited once. No formula or satisfaction oracle is used to generate the list. -/
+/-- The assignments `assignment (seedAt n j)` in increasing order of `j`, for
+`0 ≤ j < 2 ^ (Nat.clog 2 n + 1)`. -/
 def enumerate (n : ℕ) : List (Fin n → Bool) :=
   (List.finRange (2 ^ (Nat.clog 2 n + 1))).map (fun j => assignment (seedAt n j))
 
@@ -300,8 +300,7 @@ private theorem even_parity_of_mem {x : Fin 4 → Bool} (hx : x ∈ assignments 
   exact h x (mem_enumerate_iff.mpr hx)
 
 /-- On four variables there is a formula of eight clauses, each containing four distinct
-signed literals, for which every member of the fixed family misses at least one clause.
-Consequently this family cannot guarantee satisfaction of fifteen sixteenths of all clauses. -/
+signed literals, for which every member of the fixed family misses at least one clause. -/
 theorem exists_widthFour_counterexample :
     ∃ F : (Fin 3 → Bool) → Finset (Lit 4), (∀ i, (F i).card = 4) ∧
       ∀ x ∈ assignments 4,
