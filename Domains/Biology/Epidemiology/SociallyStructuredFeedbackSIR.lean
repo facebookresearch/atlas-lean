@@ -47,19 +47,21 @@ denominator assumes it. Solutions have derivatives in the sense of `HasDerivAt` 
 
 * Item 1 (short-horizon optimal control). `eulerTotalInfected_eq`: the display for `I(t + h)`;
   `eulerTotalInfected_add_mul`: `I(t + h)` is affine in the control;
-  `hasDerivAt_shortHorizonCost`: the first variation of `J_h`; and
-  `isCritical_shortHorizonCost_iff`: the first variation vanishes in every bounded measurable
-  direction iff `ν u = h s i ψ'(I(t + h))` almost everywhere on `Λ × Λ`.
-* Item 2 (feedback limit). `existsUnique_stepControl`: for `ν = h κ` there is exactly one slope
+  `hasDerivAt_shortHorizonCost`: the first variation of `J_h`, for `ψ` differentiable at
+  `I(t + h)`; and `isCritical_shortHorizonCost_iff`: for such `ψ`, the first variation vanishes in
+  every bounded measurable direction iff `ν u = h s i ψ'(I(t + h))` almost everywhere on `Λ × Λ`.
+* Item 2 (feedback limit), for a penalty `κ ≥ κ₀ > 0` and `ψ'` nondecreasing, continuous in
+  `existsUnique_stepControl` and continuous at `I(t)` in the limits.
+  `existsUnique_stepControl`: for `h ≥ 0` and `ν = h κ` there is exactly one slope
   `c = ψ'(I(t + h))` for the control `s i c / κ` (`stepControl`);
   `tendsto_stepControl_slope`: these slopes tend to `ψ'(I(t))` as `h → 0⁺`;
   `tendsto_eulerSusceptible_div`, `tendsto_eulerInfected_div` and
   `IsFeedbackSolution.tendsto_euler_div`: the Euler quotients tend to the right-hand sides of the
   feedback-controlled model, and to the derivatives of its solutions.
-* Item 3 (admissibility). `IsFeedbackSolution.admissible`: if `β ≥ δ > 0`, `ψ'` is nondecreasing
-  and `δ κ ≥ s₀(a) ī(a_*) ψ'(Ī)` with `ī`, `Ī` bounds of a nonnegative controlled solution (for
-  example its peaks) and `ī` integrable, then at every feature with `s₀(a) > 0` the effective
-  kernel stays nonnegative and `s(a, ·)` is nonincreasing. The proof first shows
+* Item 3 (admissibility). `IsFeedbackSolution.admissible`: if `β ≥ δ > 0`, `κ > 0`, `ψ'` is
+  nondecreasing and `δ κ ≥ s₀(a) ī(a_*) ψ'(Ī)` with `ī`, `Ī` bounds of a nonnegative controlled
+  solution (for example its peaks) and `ī` integrable, then at every feature with `s₀(a) > 0` the
+  effective kernel stays nonnegative and `s(a, ·)` is nonincreasing. The proof first shows
   `s(a, t) ≤ s₀(a)` by a barrier argument
   (`MathlibExt.Analysis.ODE.ThresholdBarrier.le_of_deriv_le_mul_sub_Ici`).
 * Item 4 (homogeneous mixing). `homogeneousField_eq_zero_iff`: for `γ ≠ 0` the equilibria of
