@@ -16,3 +16,4 @@ class is closed under the limits and exponentials stated.
 - [Microlinear objects are infinitesimally linear and have Property W](microlinear-objects-are-infinitesimally-linear.md)
 - [The general Kock–Lawvere axiom makes the line microlinear](the-line-is-microlinear.md)
 - [Limits and exponentials of microlinear objects](closure-of-microlinear-objects.md)
+- [Kock manifolds have Property W](manifolds-have-property-w.md)

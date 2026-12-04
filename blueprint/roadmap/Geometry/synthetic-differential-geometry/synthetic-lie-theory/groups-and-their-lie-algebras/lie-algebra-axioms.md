@@ -18,6 +18,9 @@ tangent-module theorem before applying homogeneity-to-linearity.
 ## Depends on
 
 - [The Lie algebra of a microlinear group](lie-algebra-of-a-group.md)
+- [Microlinear groups](microlinear-group.md)
+- [MR microlinearity gives Property W](mr-microlinear-il-w.md)
+- [MR microlinearity supplies infinitesimal linearity](../../connections-and-metric-geometry/bundle-connections-and-curvature/supporting-results/mr-microlinear-implies-infinitesimal-linear.md)
 
 ## Proof depends on
 

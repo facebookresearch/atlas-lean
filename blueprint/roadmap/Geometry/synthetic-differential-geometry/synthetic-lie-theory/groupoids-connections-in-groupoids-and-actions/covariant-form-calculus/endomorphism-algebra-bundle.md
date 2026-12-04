@@ -13,12 +13,13 @@ bundle. Its invertible elements form the gauge group bundle of $GL(E)$.
 
 ## Depends on
 
-- [Internal objects of linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Linear Hom](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/linear-hom.md)
 - [Relative internal Hom objects](../../../../../CategoryTheory/fibered-categories-and-descent/locally-cartesian-closed-categories/relative-hom.md)
 - [Locally trivial KL vector bundles](../../groups-and-their-lie-algebras/kl-vector-bundle.md)
 - [Locally trivial KL algebra bundles](kl-algebra-bundle.md)
 - [The groupoid of linear fibre isomorphisms](../linear-fibre-groupoid.md)
 - [The gauge group bundle of an internal groupoid](../../../../../CategoryTheory/regular-and-extensive-categories/groupoid-actions-and-bundles/gauge-group-bundle.md)
+- [Pointwise modules of internal linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/pointwise-linear-hom-module.md)
 
 ## Proof depends on
 

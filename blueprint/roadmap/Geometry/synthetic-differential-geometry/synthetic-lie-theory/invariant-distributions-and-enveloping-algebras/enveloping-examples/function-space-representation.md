@@ -15,9 +15,10 @@ an enveloping KL algebra. These extra hypotheses are not inferred.
 ## Depends on
 
 - [Internal automorphism objects](../../../../../CategoryTheory/monoidal-categories/group-objects/internal-automorphism-object.md)
-- [Internal objects of linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Linear Hom](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/linear-hom.md)
 - [Function objects as internal modules](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/function-module.md)
 - [Enveloping KL algebras of groups](../../groups-and-their-lie-algebras/enveloping-kl-algebra.md)
+- [Pointwise modules of internal linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/pointwise-linear-hom-module.md)
 
 ## Proof depends on
 

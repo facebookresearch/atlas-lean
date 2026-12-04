@@ -29,6 +29,8 @@ classical restriction and simplicial/cubical normalization results.
 - [The logarithm of a neighbour](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
 - [Classical and simplicial differential forms correspond](../../differential-forms-and-de-rham-theory/comparison-of-combinatorial-and-classical-forms/combinatorial-classical-bijection.md)
 - [The coboundary of forms on microcubes](../../differential-forms-and-de-rham-theory/classical-differential-forms/exterior-derivative.md)
+- [Kock manifolds have Property W](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/manifolds-have-property-w.md)
+- [Tangent spaces of an n-dimensional manifold are n-dimensional vector spaces](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-of-manifolds.md)
 
 ## Proof depends on
 

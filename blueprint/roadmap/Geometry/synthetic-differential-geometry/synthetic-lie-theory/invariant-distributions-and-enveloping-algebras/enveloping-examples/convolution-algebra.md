@@ -14,8 +14,9 @@ All nested evaluation retains the common parameter object.
 ## Depends on
 
 - [Group objects in a cartesian monoidal category](../../../../../CategoryTheory/monoidal-categories/group-objects/group-object.md)
-- [Internal objects of linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Linear Hom](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/linear-hom.md)
 - [Function objects as internal modules](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/function-module.md)
+- [Pointwise modules of internal linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/pointwise-linear-hom-module.md)
 
 ## Proof depends on
 
