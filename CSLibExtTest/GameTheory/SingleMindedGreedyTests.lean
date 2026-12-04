@@ -32,6 +32,17 @@ example : scanOrder disjReq disjBid (List.finRange 3) = [1, 2, 0] := by decide +
 example : winners disjReq disjBid (List.finRange 3) = [1, 2, 0] := by decide +kernel
 example : greedyWelfare disjReq disjBid (List.finRange 3) = 9 := by decide +kernel
 
+/-! ### Goods occupied before the scan -/
+
+-- Even the first bidder can be rejected when its good is already occupied.
+example : scanFrom disjReq ({0} : Finset (Fin 3)) [0] = [] ∧
+    scanFrom disjReq ∅ [0] = [0] := by decide +kernel
+
+-- Bidder 1 wins in the prefix. In the suffix, good 0 is still occupied from the start,
+-- good 1 is occupied by the prefix winner, and good 2 is free.
+example : scanFrom disjReq {0} ([1] ++ [0, 1, 2]) = [1, 2] ∧
+    scanFrom disjReq ({0} ∪ goods disjReq [1]) [0, 1, 2] = [2] := by decide +kernel
+
 /-! ### Overlapping triple: a chain `{0,1}, {1,2}, {2,3}` -/
 
 private def chainReq : Fin 3 → Finset (Fin 4) := ![{0, 1}, {1, 2}, {2, 3}]
