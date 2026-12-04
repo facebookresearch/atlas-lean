@@ -16,6 +16,8 @@ import MathlibExt.Analysis.ODE.ComparisonBounds
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Local exponential stability of the SIRS epidemic population game under the logit rule
@@ -216,6 +218,114 @@ theorem hasFDerivAt_reducedField {P : Parameters n} {μ qbar : ℝ} (hμ : μ �
     simp [reducedJac, jacPattern, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
       Fin.sum_univ_four, slope, hZ2]
     ring
+
+-- The threshold `υ₀²` on the weight `υ²` below which the Jacobian is Hurwitz.
+noncomputable def weightThresholdSq (P : Parameters n) (μ qbar : ℝ) : ℝ :=
+  let k := P.η * (P.βbar - P.σ)
+  let m := P.σ * P.η * (P.βbar - P.σ) / P.βbar ^ 2
+  let g₁ := P.κ * P.σ / (P.βbar - P.σ)
+  let E₀ := P.κ * (P.σ ^ 2 / P.βbar ^ 2) * (P.η / (P.βbar - P.σ) + (1 - P.η) ^ 2 / P.γ)
+  let f := slope P μ qbar
+  (k * (P.ω + P.γ) + f * E₀ * (k + P.ω) - f * m * g₁) *
+      ((k + P.ω) * (k * (P.ω + P.γ) + k + P.ω) + (k + P.ω) + f * E₀ + f * m * g₁) /
+    ((1 + k + P.ω) ^ 2 * f * P.κ * k * (P.ω + P.γ))
+
+theorem isHurwitz_reducedJac {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ) (hω : 0 < P.ω)
+    (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar) (hβbar : 0 < P.βbar) (hf : 0 < slope P μ qbar)
+    (hυ : 0 < P.υ) (hυ₀ : P.υ ^ 2 < weightThresholdSq P μ qbar) :
+    (reducedJac P μ qbar).IsHurwitz := by
+  have hη0 : 0 < P.η := div_pos hω (by linarith)
+  have hη1 : P.η < 1 := by
+    rw [Parameters.η, div_lt_one (by linarith)]; linarith
+  have hβσ : 0 < P.βbar - P.σ := by linarith
+  set k := P.η * (P.βbar - P.σ) with hk
+  set m := P.σ * P.η * (P.βbar - P.σ) / P.βbar ^ 2 with hm
+  set g₁ := P.κ * P.σ / (P.βbar - P.σ) with hg₁
+  set g₂ := P.κ * P.σ * (1 - P.η) / P.γ with hg₂
+  set E₀ := P.κ * (P.σ ^ 2 / P.βbar ^ 2) * (P.η / (P.βbar - P.σ) + (1 - P.η) ^ 2 / P.γ)
+    with hE₀
+  set f := slope P μ qbar with hfdef
+  have hk0 : 0 < k := mul_pos hη0 hβσ
+  have hωγ : P.ω + P.γ ≠ 0 := by linarith
+  -- the two identities behind the coefficients
+  have iden₁ : E₀ * k * (P.ω + P.γ) = m * (g₁ * P.ω + P.γ * g₂) := by
+    simp only [E₀, k, m, g₁, g₂, Parameters.η]
+    field_simp
+    ring
+  have iden₂ : E₀ * (k + P.ω) - m * g₁ = P.κ * (P.σ ^ 2 / P.βbar ^ 2) *
+      (P.η * P.ω / (P.βbar - P.σ) + P.η * (P.βbar - P.σ) * (1 - P.η) ^ 2 / P.γ) := by
+    simp only [E₀, k, m, g₁, Parameters.η]
+    field_simp
+    ring
+  have hpos₂ : 0 ≤ E₀ * (k + P.ω) - m * g₁ := by
+    rw [iden₂]; positivity
+  set c₃₀ := k * (P.ω + P.γ) + f * E₀ * (k + P.ω) - f * m * g₁ with hc₃₀
+  set D₀ := (k + P.ω) * (k * (P.ω + P.γ) + k + P.ω) + (k + P.ω) + f * E₀ + f * m * g₁
+    with hD₀
+  have hc₃₀ : 0 < c₃₀ := by
+    have : 0 ≤ f * (E₀ * (k + P.ω) - m * g₁) := mul_nonneg hf.le hpos₂
+    have e : c₃₀ = k * (P.ω + P.γ) + f * (E₀ * (k + P.ω) - m * g₁) := by simp only [c₃₀]; ring
+    rw [e]; positivity
+  have hm0 : 0 ≤ m * g₁ := by
+    simp only [m, g₁]
+    have : 0 ≤ P.σ ^ 2 := sq_nonneg _
+    have e : P.σ * P.η * (P.βbar - P.σ) / P.βbar ^ 2 * (P.κ * P.σ / (P.βbar - P.σ)) =
+        P.κ * P.η * P.σ ^ 2 / P.βbar ^ 2 := by field_simp
+    rw [e]; positivity
+  have hE₀0 : 0 ≤ E₀ := by
+    simp only [E₀]
+    have : 0 ≤ (1 - P.η) ^ 2 / P.γ := by positivity
+    have : 0 ≤ P.η / (P.βbar - P.σ) := by positivity
+    positivity
+  have hD₀ : 0 < D₀ := by
+    have : 0 ≤ f * E₀ := mul_nonneg hf.le hE₀0
+    have : 0 ≤ f * m * g₁ := by rw [mul_assoc]; exact mul_nonneg hf.le hm0
+    simp only [D₀]; positivity
+  unfold reducedJac
+  apply isHurwitz_jacPattern
+  · positivity
+  · have : 0 ≤ f * (P.κ * P.υ ^ 2) * (k + P.ω) := by positivity
+    have e : k * (P.ω + P.γ) + f * (E₀ + P.κ * P.υ ^ 2) * (k + P.ω) - f * m * g₁ =
+        c₃₀ + f * (P.κ * P.υ ^ 2) * (k + P.ω) := by simp only [c₃₀]; ring
+    rw [e]; linarith
+  · have e : f * (E₀ + P.κ * P.υ ^ 2) * k * (P.ω + P.γ) - f * m * (g₁ * P.ω + P.γ * g₂) =
+        f * P.κ * P.υ ^ 2 * k * (P.ω + P.γ) := by
+      have := iden₁
+      linear_combination f * this
+    rw [e]
+    have : 0 < P.ω + P.γ := by linarith
+    positivity
+  · -- `Δ₃ = c₃ (c₁ c₂ - c₃) - c₁² c₄ ≥ c₃₀ D₀ - c₁² f κ k (ω + γ) υ² > 0`
+    have hc₄ : f * (E₀ + P.κ * P.υ ^ 2) * k * (P.ω + P.γ) - f * m * (g₁ * P.ω + P.γ * g₂) =
+        f * P.κ * P.υ ^ 2 * k * (P.ω + P.γ) := by
+      have := iden₁
+      linear_combination f * this
+    rw [MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent.hurwitz3, hc₄]
+    set c₃ := k * (P.ω + P.γ) + f * (E₀ + P.κ * P.υ ^ 2) * (k + P.ω) - f * m * g₁ with hc₃
+    set c₁ := 1 + k + P.ω with hc₁
+    set c₂ := k * (P.ω + P.γ) + k + P.ω + f * (E₀ + P.κ * P.υ ^ 2) with hc₂
+    have e₁ : c₃ = c₃₀ + f * P.κ * P.υ ^ 2 * (k + P.ω) := by simp only [c₃, c₃₀]; ring
+    have e₂ : c₁ * c₂ - c₃ = D₀ + f * P.κ * P.υ ^ 2 := by simp only [c₁, c₂, c₃, D₀]; ring
+    have hle₁ : c₃₀ ≤ c₃ := by
+      have : 0 ≤ f * P.κ * P.υ ^ 2 * (k + P.ω) := by positivity
+      rw [e₁]; linarith
+    have hle₂ : D₀ ≤ c₁ * c₂ - c₃ := by
+      have : 0 ≤ f * P.κ * P.υ ^ 2 := by positivity
+      rw [e₂]; linarith
+    have hprod : c₃₀ * D₀ ≤ c₃ * (c₁ * c₂ - c₃) :=
+      mul_le_mul hle₁ hle₂ hD₀.le (hc₃₀.le.trans hle₁)
+    have hthr : c₁ ^ 2 * (f * P.κ * P.υ ^ 2 * k * (P.ω + P.γ)) < c₃₀ * D₀ := by
+      have hden : 0 < c₁ ^ 2 * f * P.κ * k * (P.ω + P.γ) := by
+        have : 0 < c₁ := by simp only [c₁]; positivity
+        have : 0 < P.ω + P.γ := by linarith
+        positivity
+      have h1 : P.υ ^ 2 < c₃₀ * D₀ / (c₁ ^ 2 * f * P.κ * k * (P.ω + P.γ)) := hυ₀
+      rw [lt_div_iff₀ hden] at h1
+      linarith
+    have e₃ : c₁ * c₂ * c₃ - c₃ ^ 2 - c₁ ^ 2 * (f * P.κ * P.υ ^ 2 * k * (P.ω + P.γ)) =
+        c₃ * (c₁ * c₂ - c₃) - c₁ ^ 2 * (f * P.κ * P.υ ^ 2 * k * (P.ω + P.γ)) := by ring
+    rw [e₃]
+    linarith
 
 end Reduced
 
