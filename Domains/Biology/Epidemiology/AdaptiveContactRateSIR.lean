@@ -158,8 +158,9 @@ structure IsSolution (g h : ℝ → ℝ) (cs γ α u : ℝ) (I β : ℝ → ℝ)
 parameter `u`, a time-scale ratio `ε` and a horizon `T`, the functions `(S, I, β)` satisfy
 `S' = -c β S I`, `I' = (c S β - γ) I / ε` and `β' = -α (g(β) - h(u I)) / ε` at every
 `τ ∈ [0, T]`, with derivatives within `[0, T]` (one-sided at the ends); the quotients by `ε`
-follow `x / 0 = 0`. In the module documentation's notation, `S` is the rescaled susceptibles `S̃`,
-`c` the rescaled coefficient `c̃` and `τ` the slow time.
+follow `x / 0 = 0`. Here `S`, `c` and `τ` are rescaled: for the susceptible fraction `S₀`, the
+infection coefficient `c₀` and the time `t` of the original model, `S = ε S₀`, `c = c₀ / ε` and
+`τ = ε t`.
 
 Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2, Section II.B, (1)–(5), and
 Section III.C, (8), whose first equation is printed without its minus sign. -/
@@ -885,7 +886,7 @@ private lemma diseaseFree_rate_pos (hmono : StrictMono g) (hanti : StrictAntiOn 
   have h3 := (div_lt_iff₀ hcs).1 h2
   linarith
 
-/-- For a solution with `I > 0` on `[0, ∞)`, if `cs β - γ ≥ κ` on `[0, T]`, then
+/-- For a solution with `I > 0` on `[0, ∞)` and `T ≥ 0`, if `cs β - γ ≥ κ` on `[0, T]`, then
 `I(T) ≥ I(0) e^{κ T}`. -/
 private lemma infected_ge_exp {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β)
     (hpos : ∀ t, 0 ≤ t → 0 < I t) {κ T : ℝ} (hT : 0 ≤ T)
@@ -2086,9 +2087,10 @@ private lemma QssRegion.Mh_pos {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
 /-- For `g`, `h`, `u`, `α`, `c` and `ε` as in `lyapV_deriv_le`, `η > 0` as in `frozen_le` and
 `lyapV_bounds`, `κ₀`, `c₁`, `c₂` and `M_V` the constants of `lyapV_bounds` and `lyapV_deriv_le`,
 and `λ = κ₀ / (2 ε c₂)`: if a solution of the full model with
-`S, I > 0` on `[0, T]` has `σ = c S ∈ [σlo, σhi]` and `|a|, |b| ≤ ρ` on `[τ₁, t]`, then there
-`a² + b² ≤ (|V(τ₁)| e^{-λ (s - τ₁)} + ε M_V² / (κ₀ λ)) / c₁`, which is `O(ε²)` after a time of
-order `ε`. -/
+`S, I > 0` on `[0, T]` has `σ = c S ∈ [σlo, σhi]` and `|a|, |b| ≤ ρ` on `[τ₁, t]`, where
+`0 ≤ τ₁` and `t ≤ T`, then every `s ∈ [τ₁, t]` has
+`a² + b² ≤ (|V(τ₁)| e^{-λ (s - τ₁)} + ε M_V² / (κ₀ λ)) / c₁`. The first term decays at the rate
+`λ`, which is of order `1 / ε`, and the second term is `O(ε²)`. -/
 private lemma phase2_lyap (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 < u)
     (hα : 0 < α) {c : ℝ} (hc : 0 < c) {σlo σhi ρ mg Mg mh Mh ML L0 η : ℝ}
     (R : QssRegion g h γ u σlo σhi ρ mg Mg mh Mh ML L0) (hη0 : 0 < η)
@@ -2174,9 +2176,11 @@ private lemma phase2_lyap (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 
   rw [le_div_iff₀ hc₁pos]
   linarith [hVb s hs]
 
-/-- For `u, c > 0` and a solution of the full model with `S, I > 0` on `[0, T]`: if on `[τ₁, t]`
-both `σ = c S` and `σ̄ = c S̄` lie in `[σlo, σhi]`, `|a| ≤ ρ` and
-`|a| + |b| ≤ A₀ e^{-(λ / 2) (s - τ₁)} + G₀`, then there
+/-- For `u, c > 0`, `A₀, G₀ ≥ 0` and `λ > 0`, a solution `S̄` of the reduced slow equation
+`S̄' = -c (γ / (c S̄)) S̄ I_e(c S̄)` on `[0, T]` (derivatives within `[0, T]`, `I_e` the endemic
+infective level) and a solution of the full model with `S, I > 0` on `[0, T]`: if on `[τ₁, t]`,
+where `0 ≤ τ₁` and `t ≤ T`, both `σ = c S` and `σ̄ = c S̄` lie in `[σlo, σhi]`, `|a| ≤ ρ` and
+`|a| + |b| ≤ A₀ e^{-(λ / 2) (s - τ₁)} + G₀`, then every `s ∈ [τ₁, t]` has
 `|σ - σ̄| ≤ (|σ(τ₁) - σ̄(τ₁)| + K₂ A₀ / (λ / 2) + K₂ G₀ (s - τ₁)) e^{K₁ (s - τ₁)}`, with `K₁` and
 `K₂` as in `abs_slow_deriv_sub_le`. -/
 private lemma phase2_slow (hu : 0 < u) {c : ℝ} (hc : 0 < c) {σlo σhi ρ mg Mg mh Mh ML L0 : ℝ}
