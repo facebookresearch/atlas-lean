@@ -67,6 +67,15 @@ variable {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 variable {F : Type uF} [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
 variable {ι : Type uι} {κ : Type uκ}
 
+/-- For a scalar field `𝕜` with `[RCLike 𝕜]`, a Hilbert basis `b` of a normed inner-product space
+over `𝕜`, and a finite index set `s`, the finite-coordinate projection onto `s` is the sum of the
+rank-one maps `rankOne (b i) (b i)` over `i ∈ s`. -/
+private theorem proj_eq_sum_rankOne (b : HilbertBasis ι 𝕜 E) (s : Finset ι) :
+    b.toUnconditionalSchauderBasis.proj s =
+      ∑ i ∈ s, InnerProductSpace.rankOne 𝕜 (b i) (b i) := by
+  simp only [GeneralSchauderBasis.proj, InnerProductSpace.rankOne_def]
+  rfl
+
 /-- Let `𝕜` be a real or complex scalar field and let `E` and `F` be normed inner-product spaces
 over `𝕜`. Specify finite coordinate subsets and the indicated vector families or Hilbert bases,
 and a continuous linear map `T : E →L[𝕜] F`.
@@ -82,23 +91,7 @@ theorem proj_comp_proj_eq_sum_rankOne
       ∑ j ∈ t, ∑ i ∈ s,
         inner 𝕜 (bF j) (T (bE i)) •
           InnerProductSpace.rankOne 𝕜 (bF j) (bE i) := by
-  have hE : bE.toUnconditionalSchauderBasis.proj s =
-      ∑ i ∈ s, InnerProductSpace.rankOne 𝕜 (bE i) (bE i) := by
-    apply ContinuousLinearMap.ext
-    intro x
-    rw [GeneralSchauderBasis.proj_apply]
-    change (∑ i ∈ s, inner 𝕜 (bE i) x • bE i) =
-      (∑ i ∈ s, InnerProductSpace.rankOne 𝕜 (bE i) (bE i)) x
-    simp only [sum_apply, InnerProductSpace.rankOne_apply]
-  have hF : bF.toUnconditionalSchauderBasis.proj t =
-      ∑ j ∈ t, InnerProductSpace.rankOne 𝕜 (bF j) (bF j) := by
-    apply ContinuousLinearMap.ext
-    intro x
-    rw [GeneralSchauderBasis.proj_apply]
-    change (∑ j ∈ t, inner 𝕜 (bF j) x • bF j) =
-      (∑ j ∈ t, InnerProductSpace.rankOne 𝕜 (bF j) (bF j)) x
-    simp only [sum_apply, InnerProductSpace.rankOne_apply]
-  rw [hF, hE]
+  rw [proj_eq_sum_rankOne bF t, proj_eq_sum_rankOne bE s]
   exact InnerProductSpace.sum_rankOne_comp_sum_rankOne bE bF T s t
 
 end HilbertBasis
