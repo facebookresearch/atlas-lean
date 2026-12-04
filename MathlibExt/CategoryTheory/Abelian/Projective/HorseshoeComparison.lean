@@ -458,7 +458,7 @@ theorem assoc {S S' S'' S''' : ShortComplex C} {hS : S.ShortExact}
 /- Proof implementation note.
 Coordinate specification for a horseshoe comparison, lower triangular
 in Mathlib's `Biprod.ofComponents` convention: the `P₁`-to-`P₃'` component
-vanishes and the `P₃`-to-`P₁'` cross component is free.
+vanishes and the `P₃`-to-`P₁'` cross component is the remaining corner.
 -/
 
 /-- In an abelian category `C`, take short exact sequences `S,S′`,
@@ -466,7 +466,7 @@ projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and
 horseshoe resolutions `H,H′`. For chosen degreewise
 biproduct specifications `sH,sH′`, a comparison coordinate
 specification has diagonal entries `u_n,w_n`, zero corner
-`P₁^n → P₃′^n`, and free corner `P₃^n → P₁′^n`. -/
+`P₁^n → P₃′^n`, and remaining corner `P₃^n → P₁′^n`. -/
 structure Spec (F : HorseshoeData.Hom
     (H := H) (H' := H') (φ := φ) (u := u) (w := w)) where
   /-- In an abelian category `C`, take short exact sequences `S,S′`,
@@ -1604,10 +1604,13 @@ theorem HorseshoeData.nonempty_hom_spec :
 
 include sH sH' in
 /-- In an abelian category `C`, take short exact sequences `S,S′`,
-projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and
-horseshoe resolutions `H,H′`. Every map of the
-short exact sequences and supplied endpoint projective-resolution
-maps admit a strict comparison of `H` with `H′`. -/
+projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and horseshoe
+resolutions `H,H′`. Supply endpoint biproduct coordinates
+`sH : H.Spec` and `sH′ : H′.Spec` for both horseshoes.
+For every short-complex map `φ : S → S′` and supplied endpoint
+projective-resolution maps over `φ.τ₁` and `φ.τ₃`, there exists a strict
+horseshoe comparison over `φ` inducing those endpoint maps. The proof
+forgets only the output comparison's coordinate formula. -/
 theorem HorseshoeData.nonempty_hom :
     Nonempty (HorseshoeData.Hom
       (H := H) (H' := H') (φ := φ) (u := u) (w := w)) :=
