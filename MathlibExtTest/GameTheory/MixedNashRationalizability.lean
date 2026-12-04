@@ -29,15 +29,13 @@ a best reply among all actions to the opponents' product belief. -/
 example {ι : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [∀ j, Fintype (S j)]
     (G : StrategicGame ι S) (σ : ∀ j, StdSimplex ℝ (S j)) (h : IsMixedNash G.payoff σ)
     (X : ∀ j, Set (S j)) (hX : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X)
-    (hterm : G.IsStrictDeletionTerminal X) (i : ι) (a : S i) (ha : (σ i).weights a ≠ 0) :
+    (i : ι) (a : S i) (ha : (σ i).weights a ≠ 0) :
     a ∈ X i ∧ a ∈ G.rationalizableSet i ∧
       G.IsBestReplyToBelief i (productBelief σ i) Set.univ a ∧
       IsMixedSupportedIn (σ i) (X i) := by
-  refine ⟨G.mem_of_reflTransGen_of_isMixedNash h hX ha, ?_,
-    G.isBestReplyToBelief_productBelief_of_isMixedNash h ha,
+  exact ⟨G.mem_of_reflTransGen_of_isMixedNash h hX ha,
+    G.isRationalizable_of_isMixedNash h ha, G.isBestReplyToBelief_productBelief_of_isMixedNash h ha,
     G.isMixedSupportedIn_of_reflTransGen_of_isMixedNash h hX i⟩
-  rw [← G.eq_rationalizableSet_of_isStrictDeletionTerminal hX hterm]
-  exact G.mem_of_reflTransGen_of_isMixedNash h hX ha
 
 /-- The product belief only sees the opponents' strategies. -/
 example {ι : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [∀ j, Fintype (S j)]
