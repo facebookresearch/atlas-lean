@@ -45,4 +45,7 @@ example (x : Unit → ℝ) (hx : ∀ k, 0 ≤ x k)
     (fun r => by cases r <;> norm_num) (fun k => by simp [mulVec, dotProduct])
   simpa [dotProduct] using h
 
+#print axioms weak_linear_programming_duality_of_fintype
+#print axioms strong_linear_programming_duality_of_fintype
+
 end MathlibExt.Analysis.Convex.LPDuality
