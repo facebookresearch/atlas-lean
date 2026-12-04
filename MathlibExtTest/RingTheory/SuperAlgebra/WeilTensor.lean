@@ -50,7 +50,7 @@ example (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) {x : A}
     p x ∈ δ.augmentationIdealFiltration n :=
   AlgHom.augmentationIdealFiltration_parity_mem p δ hδ n hx
 
-example [Invertible (2 : R)] (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) :
+example (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) :
     (δ.augmentationIdealFiltration n).IsHomogeneous p.parityPiece :=
   δ.augmentationIdealFiltration_isHomogeneous p hδ n
 
