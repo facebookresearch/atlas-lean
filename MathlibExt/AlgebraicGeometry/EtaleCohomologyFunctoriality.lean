@@ -260,7 +260,7 @@ theorem cohomologyPullback_apply (g : Y ⟶ X) {F : Coefficients X} {G : Coeffic
         (zero_add n) := by
   rfl
 
-/-- `constantCohomologyPullback g M n` is `cohomologyPullback g` along `g⁻¹ M ≅ M`. -/
+-- `constantCohomologyPullback g M n` is `cohomologyPullback g` along `g⁻¹ M ≅ M`.
 theorem constantCohomologyPullback_eq (g : Y ⟶ X) (M : ModuleCat.{1} Scalar) (n : ℕ) :
     constantCohomologyPullback g M n =
       cohomologyPullback g ((constantSheafPullbackIso g).hom.app M) n := by
