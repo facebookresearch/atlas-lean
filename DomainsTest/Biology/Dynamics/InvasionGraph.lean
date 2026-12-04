@@ -557,4 +557,235 @@ theorem isExtremeInvariant_iff {μ : Measure lv.K} :
     · exact isExtremeInvariant_p10
     · exact isExtremeInvariant_p01
 
+/-! ### Assumptions (A3a), (A3b), the subcommunities and the sign table -/
+
+/-- (A3b) holds: distinct ergodic measures have distinct species supports. -/
+theorem invasionSignsAgree : lv.InvasionSignsAgree lvFlow := by
+  intro μ ν hμ hν hS j
+  rcases isExtremeInvariant_iff.1 hμ with rfl | rfl | rfl <;>
+    rcases isExtremeInvariant_iff.1 hν with rfl | rfl | rfl <;>
+    simp_all [speciesSupport_p00, speciesSupport_p10, speciesSupport_p01]
+
+/-- (A3a) holds for every `Γ`: missing species never have zero growth rate. -/
+theorem invasionRatesNonzero (Γ : Set lv.K) : lv.InvasionRatesNonzero lvFlow Γ := by
+  intro μ hμ _ j hj
+  rcases isExtremeInvariant_iff.1 hμ with rfl | rfl | rfl
+  · fin_cases j
+    · simp [growthRate_p00_0]
+    · simp [growthRate_p00_1]
+  · rw [speciesSupport_p10] at hj
+    fin_cases j
+    · simp at hj
+    · simp [growthRate_p10_1]
+  · rw [speciesSupport_p01] at hj
+    fin_cases j
+    · simp [growthRate_p01_0]
+    · simp at hj
+
+/-- The proper subcommunities are `∅`, `{0}` and `{1}`. -/
+theorem subcommunities_eq : lv.subcommunities lvFlow = {∅, {0}, {1}} := by
+  ext S
+  simp only [EcologicalModel.subcommunities, mem_ofPred_eq, mem_insert_iff, mem_singleton_iff]
+  constructor
+  · rintro ⟨-, μ, hμ, rfl⟩
+    rcases isExtremeInvariant_iff.1 hμ with rfl | rfl | rfl
+    · exact Or.inl speciesSupport_p00
+    · exact Or.inr (Or.inl speciesSupport_p10)
+    · exact Or.inr (Or.inr speciesSupport_p01)
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨by decide, _, isExtremeInvariant_p00, speciesSupport_p00⟩
+    · exact ⟨by decide, _, isExtremeInvariant_p10, speciesSupport_p10⟩
+    · exact ⟨by decide, _, isExtremeInvariant_p01, speciesSupport_p01⟩
+
+/-- The full community `{0, 1}` is no vertex: no ergodic measure lives in the interior. -/
+theorem univ_notMem_subcommunities : (Finset.univ : Finset (Fin 2)) ∉ lv.subcommunities lvFlow :=
+  fun h => h.1 rfl
+
+theorem invasionSign_empty (i : Fin 2) : lv.invasionSign lvFlow i ∅ = 1 := by
+  rw [← speciesSupport_p00, invasionSign_eq invasionSignsAgree isExtremeInvariant_p00]
+  fin_cases i
+  · simp [growthRate_p00_0]
+  · simp [growthRate_p00_1]
+
+theorem invasionSign_zero_0 : lv.invasionSign lvFlow 0 {0} = 0 := by
+  rw [← speciesSupport_p10, invasionSign_eq invasionSignsAgree isExtremeInvariant_p10,
+    growthRate_p10_0, sign_zero]
+
+theorem invasionSign_zero_1 : lv.invasionSign lvFlow 1 {0} = -1 := by
+  rw [← speciesSupport_p10, invasionSign_eq invasionSignsAgree isExtremeInvariant_p10,
+    growthRate_p10_1, sign_neg (by norm_num)]
+
+theorem invasionSign_one_0 : lv.invasionSign lvFlow 0 {1} = 1 := by
+  rw [← speciesSupport_p01, invasionSign_eq invasionSignsAgree isExtremeInvariant_p01,
+    growthRate_p01_0, sign_pos one_pos]
+
+theorem invasionSign_one_1 : lv.invasionSign lvFlow 1 {1} = 0 := by
+  rw [← speciesSupport_p01, invasionSign_eq invasionSignsAgree isExtremeInvariant_p01,
+    growthRate_p01_1, sign_zero]
+
+/-- The invasion scheme at the subcommunity `{0}`: species `0` resident, species `1` negative. -/
+example (h : ({0} : Finset (Fin 2)) ∈ lv.subcommunities lvFlow) :
+    lv.invasionScheme lvFlow ⟨{0}, h⟩ = ![0, -1] := by
+  funext i
+  fin_cases i
+  · exact invasionSign_zero_0
+  · exact invasionSign_zero_1
+
+/-! ### The invasion graph -/
+
+theorem mem_empty : (∅ : Finset (Fin 2)) ∈ lv.subcommunities lvFlow := by
+  rw [subcommunities_eq]; simp
+
+theorem mem_zero : ({0} : Finset (Fin 2)) ∈ lv.subcommunities lvFlow := by
+  rw [subcommunities_eq]; simp
+
+theorem mem_one : ({1} : Finset (Fin 2)) ∈ lv.subcommunities lvFlow := by
+  rw [subcommunities_eq]; simp
+
+/-- The edge `∅ → {0}`: species `0` invades the empty community. -/
+theorem adj_empty_zero : (lv.invasionGraph lvFlow).Adj ⟨∅, mem_empty⟩ ⟨{0}, mem_zero⟩ := by
+  refine ⟨by decide, fun j _ => ?_, fun i hi => by simp at hi⟩
+  rw [invasionSign_empty]
+  decide
+
+/-- The edge `∅ → {1}`. -/
+theorem adj_empty_one : (lv.invasionGraph lvFlow).Adj ⟨∅, mem_empty⟩ ⟨{1}, mem_one⟩ := by
+  refine ⟨by decide, fun j _ => ?_, fun i hi => by simp at hi⟩
+  rw [invasionSign_empty]
+  decide
+
+/-- The edge `{1} → {0}`: species `0` invades `{1}` and species `1` cannot invade `{0}`. -/
+theorem adj_one_zero : (lv.invasionGraph lvFlow).Adj ⟨{1}, mem_one⟩ ⟨{0}, mem_zero⟩ := by
+  refine ⟨by decide, fun j hj => ?_, fun i hi => ?_⟩
+  · have : j = 0 := (by simpa using hj : j = 0 ∧ ¬j = 1).1
+    subst this
+    change 0 < lv.invasionSign lvFlow 0 {1}
+    rw [invasionSign_one_0]
+    decide
+  · have : i = 1 := (by simpa using hi : i = 1 ∧ ¬i = 0).1
+    subst this
+    change lv.invasionSign lvFlow 1 {0} < 0
+    rw [invasionSign_zero_1]
+    decide
+
+/-- No edge `{0} → {1}`: the second condition fails, as `r₁({0}) < 0`. -/
+theorem not_adj_zero_one : ¬ (lv.invasionGraph lvFlow).Adj ⟨{0}, mem_zero⟩ ⟨{1}, mem_one⟩ := by
+  rintro ⟨-, h2, -⟩
+  have := h2 1 (by decide)
+  change 0 < lv.invasionSign lvFlow 1 {0} at this
+  rw [invasionSign_zero_1] at this
+  exact absurd this (by decide)
+
+/-- No edge `{0} → ∅`: the third condition fails, as `r₀(∅) > 0`. -/
+theorem not_adj_zero_empty : ¬ (lv.invasionGraph lvFlow).Adj ⟨{0}, mem_zero⟩ ⟨∅, mem_empty⟩ := by
+  rintro ⟨-, -, h3⟩
+  have := h3 0 (by decide)
+  change lv.invasionSign lvFlow 0 ∅ < 0 at this
+  rw [invasionSign_empty] at this
+  exact absurd this (by decide)
+
+/-- No edge `{1} → ∅`: the third condition fails, as `r₁(∅) > 0`. -/
+theorem not_adj_one_empty : ¬ (lv.invasionGraph lvFlow).Adj ⟨{1}, mem_one⟩ ⟨∅, mem_empty⟩ := by
+  rintro ⟨-, -, h3⟩
+  have := h3 1 (by decide)
+  change lv.invasionSign lvFlow 1 ∅ < 0 at this
+  rw [invasionSign_empty] at this
+  exact absurd this (by decide)
+
+/-- No loops: the first condition fails. -/
+theorem not_adj_self (S : lv.subcommunities lvFlow) : ¬ (lv.invasionGraph lvFlow).Adj S S :=
+  fun h => h.1 rfl
+
+/-! ### Lemma 1 and the edge criterion on the community -/
+
+/-- Species `0` is resident at `(1, 0)` and has zero growth rate there, as Lemma 1 says. -/
+example : lv.growthRate (Measure.dirac p10) 0 = 0 :=
+  lv.growthRate_eq_zero_of_ae_density_pos lvFlow_isSolutionSemiflow continuous_lv_f
+    isExtremeInvariant_p10.measurePreserving
+    (by rw [ae_dirac_eq, Filter.eventually_pure]; simp [p10, density_pt0])
+    ((integrable_const ‖lv.f 0 p10‖).mono' (continuous_lv_f 0).aestronglyMeasurable
+      (by rw [ae_dirac_eq, Filter.eventually_pure]))
+
+/-- The logistic curve `σ(s) = eˢ / (1 + eˢ)`. -/
+noncomputable def σ (s : ℝ) : ℝ := exp s / (1 + exp s)
+
+theorem σ_nonneg (s : ℝ) : 0 ≤ σ s := div_nonneg (exp_pos s).le (by positivity)
+
+theorem σ_le_one (s : ℝ) : σ s ≤ 1 := by
+  rw [σ, div_le_one (by positivity)]
+  linarith
+
+/-- The heteroclinic trajectory along the `x₀`-axis from `(0, 0)` to `(1, 0)`. -/
+noncomputable def γ (s : ℝ) : lv.K := pt (σ s) 0 (σ_nonneg s) le_rfl
+
+theorem γ_trajectory (s : ℝ) (t : ℝ≥0) : γ (s + t) = lvFlow t (γ s) := by
+  apply Subtype.ext
+  refine Prod.ext (funext fun i => ?_) (Subsingleton.elim _ _)
+  fin_cases i
+  · change σ (s + t) = X0 (σ s) t
+    have h1 : 0 < 1 + exp s := by positivity
+    have h3 : 1 + exp s / (1 + exp s) * (exp t - 1) = (1 + exp s * exp t) / (1 + exp s) := by
+      field_simp
+      ring
+    unfold X0 D σ
+    rw [exp_add, h3, div_mul_eq_mul_div, div_div_div_cancel_right₀ h1.ne']
+  · change (0 : ℝ) = X1 (σ s) 0 t
+    simp [X1]
+
+theorem eq_of_mapClusterPt_of_tendsto {F : Filter ℝ} {u : ℝ → lv.K} {p q : lv.K}
+    (hp : MapClusterPt p F u) (hq : Tendsto u F (𝓝 q)) : p = q := by
+  have : ClusterPt p (𝓝 q) := ClusterPt.mono hp hq
+  by_contra hne
+  exact (clusterPt_iff_not_disjoint.1 this) (disjoint_nhds_nhds.2 hne)
+
+theorem tendsto_γ {F : Filter ℝ} {a : ℝ} (ha : 0 ≤ a) (h : Tendsto σ F (𝓝 a)) :
+    Tendsto γ F (𝓝 (pt a 0 ha le_rfl)) := by
+  refine tendsto_subtype_rng.2 (Tendsto.prodMk_nhds (tendsto_pi_nhds.2 fun i => ?_)
+    tendsto_const_nhds)
+  fin_cases i
+  · exact h
+  · exact tendsto_const_nhds
+
+theorem tendsto_σ_atBot : Tendsto σ atBot (𝓝 0) := by
+  have h := tendsto_exp_atBot.div ((tendsto_const_nhds (x := (1 : ℝ))).add tendsto_exp_atBot)
+    (by norm_num : (1 : ℝ) + 0 ≠ 0)
+  refine (by simpa using h : Tendsto (rexp / fun x => 1 + rexp x) atBot (𝓝 0)).congr
+    fun s => ?_
+  rfl
+
+theorem tendsto_σ_atTop : Tendsto σ atTop (𝓝 1) := by
+  have h : Tendsto (fun s => 1 / (exp (-s) + 1)) atTop (𝓝 (1 / (0 + 1))) :=
+    tendsto_const_nhds.div ((tendsto_exp_atBot.comp tendsto_neg_atTop_atBot).add
+      tendsto_const_nhds) (by norm_num)
+  refine (by simpa using h : Tendsto (fun s => 1 / (exp (-s) + 1)) atTop (𝓝 1)).congr fun s => ?_
+  rw [σ, exp_neg]
+  field_simp
+
+/-- The compact set `[0, 1]²` of states. -/
+def square : Set lv.K :=
+  range fun p : unitInterval × unitInterval => pt p.1 p.2 p.1.2.1 p.2.2.1
+
+theorem isCompact_square : IsCompact square :=
+  isCompact_range (Continuous.subtype_mk (continuous_prodMk.2 ⟨continuous_pi fun i => by
+    fin_cases i
+    · exact continuous_subtype_val.comp continuous_fst
+    · exact continuous_subtype_val.comp continuous_snd, continuous_const⟩) _)
+
+/-- **The edge criterion applies**: the trajectory from `(0, 0) ∈ F(∅)` to `(1, 0) ∈ F({0})`
+gives the edge `∅ → {0}`, in agreement with `adj_empty_zero`. -/
+example : ∃ (hS : (∅ : Finset (Fin 2)) ∈ lv.subcommunities lvFlow)
+    (hT : ({0} : Finset (Fin 2)) ∈ lv.subcommunities lvFlow),
+    (lv.invasionGraph lvFlow).Adj ⟨∅, hS⟩ ⟨{0}, hT⟩ := by
+  refine lv.invasionGraph_adj_of_trajectory lvFlow_isSolutionSemiflow continuous_lv_f
+    isCompact_square (invasionRatesNonzero square) invasionSignsAgree γ_trajectory
+    (fun s => ⟨⟨(⟨σ s, σ_nonneg s, σ_le_one s⟩, ⟨0, le_rfl, zero_le_one⟩), rfl⟩, ?_⟩)
+    (fun p hp => ?_) (fun p hp => ?_) (by decide)
+  · simp [EcologicalModel.extinctionSet, Fin.prod_univ_two, γ, density_pt1]
+  · rw [eq_of_mapClusterPt_of_tendsto hp (tendsto_γ le_rfl tendsto_σ_atBot)]
+    intro j
+    fin_cases j <;> simp [density_pt0, density_pt1]
+  · rw [eq_of_mapClusterPt_of_tendsto hp (tendsto_γ zero_le_one tendsto_σ_atTop)]
+    intro j
+    fin_cases j <;> simp [density_pt0, density_pt1]
+
 end DomainsTest.Biology.Dynamics.InvasionGraph
