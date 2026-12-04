@@ -70,6 +70,15 @@ example (coin : Bool) : ((physical .high (true, true) coin).2 .first,
   cases coin <;> norm_num [physical, charge, chosen, leftoverPayment, accepts, leftover, highBit,
     gets, indicator]
 
+-- The second buyer's surplus uses its true type for values and its report for acceptance. With
+-- only the first item available and report `(true, false)`, the first item is bought at `1/64`:
+-- a buyer who values it at `1/32` gains `1/64`, and one who values only the second item loses it.
+example : offerUtility (fun j ↦ decide (j = .first)) (true, false) (true, false) = 1 / 64 := by
+  norm_num [offerUtility, accepts, highBit, secondValue, leftoverPrice, indicator]
+
+example : offerUtility (fun j ↦ decide (j = .first)) (false, true) (true, false) = -(1 / 64) := by
+  norm_num [offerUtility, accepts, highBit, secondValue, leftoverPrice, indicator]
+
 -- Truthfulness in expectation is not truthfulness for each realized coin result.
 example : physicalUtility .first .high (physical .high (false, false) true) <
     physicalUtility .first .high (physical .left (false, false) true) := by
