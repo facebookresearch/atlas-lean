@@ -84,7 +84,7 @@ read, such as the suffixes of the reversed reads in lexicographic order.
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.StringGraphConstruction
+namespace Cslib.Bioinformatics.Assembly.StringGraphConstruction
 
 open Cslib.Bioinformatics.Assembly.SuffixPrefixMatch
 open Cslib.Bioinformatics.Assembly.StringOverlap (OverlapMatch)
@@ -100,10 +100,9 @@ hypothesis). -/
 def SubstringFree (R : Set (List α)) : Prop :=
   ∀ r ∈ R, ∀ s ∈ R, r <:+: s → r = s
 
-/-- **Arc of an overlap graph.** An arc is a triple `(r, t, ℓ)`: it goes from the read `r` to the
-read `t`, whose overlap is the common string of length `ℓ`, the length-`ℓ` suffix of `r` and prefix
-of `t`. Two reads with several overlaps give one arc per overlap length, one for each seed `S` of
-the construction.
+/-- **Arc of an overlap graph.** An arc is a triple `(r, t, ℓ)`, read as an arc from `r` to `t`
+with overlap length `ℓ`; it is an arc of the overlap graph of `R` when `IsSPM R r t ℓ`. Two reads
+with several overlaps give one arc per overlap length, one for each seed `S` of the construction.
 
 Source: P. Bonizzoni, G. Della Vedova, Y. Pirola, M. Previtali and R. Rizzi, "An External-Memory
 Algorithm for String Graph Construction", arXiv:1405.7520v2 (2015), Section 2, Definition 2, and
@@ -430,8 +429,7 @@ private theorem rdrop_append_rdrop_of_isSPM (h₁ : IsSPM R r s ℓ) (h₂ : IsS
   rw [e₁, e₂, List.rdrop]
 
 /-- **Transitive suffix–prefix matches are reducible.** An arc `(r, t, ℓ)` with arcs `(r, s, ℓ₁)`
-and `(s, t, ℓ₂)`, `ℓ₁ + ℓ₂ = |s| + ℓ` (a transitive suffix–prefix match) is reducible: the path
-through `s` has the same assembly.
+and `(s, t, ℓ₂)`, `ℓ₁ + ℓ₂ = |s| + ℓ` (a transitive suffix–prefix match) is reducible.
 
 Source: P. Bonizzoni, G. Della Vedova, Y. Pirola, M. Previtali and R. Rizzi, "An External-Memory
 Algorithm for String Graph Construction", arXiv:1405.7520v2 (2015), Section 2 (reducible arcs) and
@@ -483,8 +481,7 @@ private theorem isTransitiveSPM_of_rdrop_suffix_ne (hR : SubstringFree R) (h : I
     omega
 
 /-- **Reducible arcs are the transitive matches.** For a substring-free set of reads, an arc is
-reducible exactly when it is a transitive suffix–prefix match, so a reducible arc is always reduced
-by a path of two arcs.
+reducible exactly when it is a transitive suffix–prefix match.
 
 Source: P. Bonizzoni, G. Della Vedova, Y. Pirola, M. Previtali and R. Rizzi, "An External-Memory
 Algorithm for String Graph Construction", arXiv:1405.7520v2 (2015), Section 4, Lemma 26 and its
@@ -1146,4 +1143,4 @@ theorem sum_reduceRecords_le [DecidableEq α] (hR : SubstringFree R) {M : ℕ} (
     simp only [List.map_cons, List.sum_cons, Nat.mul_add, Nat.add_mul]
     exact Nat.add_le_add h1 h2
 
-end Domains.Biology.ComputationalBiology.StringGraphConstruction
+end Cslib.Bioinformatics.Assembly.StringGraphConstruction
