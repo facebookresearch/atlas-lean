@@ -16,7 +16,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Tests for one-buyer selling mechanisms and monopoly revenue
 
-Two-point laws on `ℝ≥0`, their monopoly revenues, the scalar optimum over all regular
+Two-point laws on `ℝ≥0`, their monopoly revenues, the scalar optimum over all measurable
 mechanisms, and the zero-type normalization of a mechanism that subsidizes the buyer.
 -/
 
@@ -111,17 +111,17 @@ example : (postedPrice 2).positiveRevenue lawY = ((3 / 2 : ℝ≥0) : ℝ≥0∞
   simp only [mem_Ici, h12, ite_false, le_refl, ite_true, zero_add]
   exact_mod_cast (show (2 : ℝ≥0) * (3 / 4) = 3 / 2 by norm_num)
 
-/-- The scalar optimum over all regular mechanisms is the monopoly revenue `3/2`. -/
-example : RegularSellingMechanism.optimalRevenue scalarValue lawY = ((3 / 2 : ℝ≥0) : ℝ≥0∞) := by
+/-- The scalar optimum over all measurable mechanisms is the monopoly revenue `3/2`. -/
+example : MeasurableSellingMechanism.optimalRevenue scalarValue lawY = ((3 / 2 : ℝ≥0) : ℝ≥0∞) := by
   rw [scalar_optimalRevenue_eq_monopolyRevenue, lawY_monopoly]
 
 /-- The supremum of signed expected payments under `lawX` is `1`. -/
 example :
-    (⨆ M : RegularSellingMechanism scalarValue, M.expectedRevenue lawX) = (1 : ℝ≥0∞) := by
+    (⨆ M : MeasurableSellingMechanism scalarValue, M.expectedRevenue lawX) = (1 : ℝ≥0∞) := by
   rw [iSup_scalar_expectedRevenue_eq_monopolyRevenue, lawX_monopoly]
 
 /-- A posted price at `t` that also pays the buyer `1` at every report. -/
-noncomputable def subsidizedPrice (t : ℝ≥0) : RegularSellingMechanism scalarValue where
+noncomputable def subsidizedPrice (t : ℝ≥0) : MeasurableSellingMechanism scalarValue where
   alloc := (postedPrice t).alloc
   payment x := (postedPrice t).payment x - 1
   measurable_alloc := (postedPrice t).measurable_alloc
@@ -138,12 +138,12 @@ example : (subsidizedPrice 2).payment 0 = -1 := by
 
 /-- Normalizing at the zero type removes the subsidy: the zero report becomes free. -/
 example : ((subsidizedPrice 2).normalize 0 scalarValue_nonneg').payment 0 = 0 := by
-  simp [RegularSellingMechanism.normalize]
+  simp [MeasurableSellingMechanism.normalize]
 
 /-- Normalization recovers the posted price at every report. -/
 example (x : ℝ≥0) :
     ((subsidizedPrice 2).normalize 0 scalarValue_nonneg').payment x = (postedPrice 2).payment x := by
-  norm_num [RegularSellingMechanism.normalize, subsidizedPrice, postedPrice]
+  norm_num [MeasurableSellingMechanism.normalize, subsidizedPrice, postedPrice]
 
 /-- Under a probability law the negative part of the subsidized transfer is finite. -/
 example :

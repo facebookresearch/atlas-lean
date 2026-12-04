@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-public import MathlibExt.GameTheory.MechanismDesign.RegularSellingMechanism
+public import MathlibExt.GameTheory.MechanismDesign.MeasurableSellingMechanism
 import MathlibExt.GameTheory.MechanismDesign.SingleParameter
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Topology.Instances.ENNReal.Lemmas
@@ -18,10 +18,15 @@ import Mathlib.Tactic.Linarith
 /-!
 # Scalar selling revenue for arbitrary distributions
 
-The optimum over all measurable truthful and individually rational mechanisms is the supremum
-of posted-price revenues. A grid approximates the payment bound by a mixture of posted prices
-with total weight at most one and an additive error bounded by the mesh size. The error is
-uniform in the type, so the argument does not need integrability of values.
+The optimum over all measurable truthful and individually rational mechanisms for one good is
+the supremum of posted-price revenues, `sup_{p ≥ 0} p · P(X ≥ p)`. This is Myerson's
+characterization of the optimal revenue for one buyer: Roger B. Myerson, *Optimal Auction
+Design*, Mathematics of Operations Research 6(1) (1981), 58–73; in the form used here, Hart and
+Nisan, [arXiv:1204.1846v2](https://arxiv.org/abs/1204.1846v2), §2.2 (p. 10).
+
+The proof is this file's own. On a grid, the payment is bounded by a mixture of posted prices
+with total weight at most one plus one mesh width, uniformly in the type, so it needs neither
+a finite mean nor a finite menu.
 -/
 
 @[expose] public section
@@ -38,7 +43,7 @@ abbrev AllocationProbability := Set.Icc (0 : ℝ) 1
 def scalarValue (x : ℝ≥0) (a : AllocationProbability) : ℝ := (x : ℝ) * (a : ℝ)
 
 /-- A posted price, with weak acceptance (the buyer buys at equality). -/
-noncomputable def postedPrice (t : ℝ≥0) : RegularSellingMechanism scalarValue where
+noncomputable def postedPrice (t : ℝ≥0) : MeasurableSellingMechanism scalarValue where
   alloc x := if t ≤ x then ⟨1, by simp⟩ else ⟨0, by simp⟩
   payment x := if t ≤ x then (t : ℝ) else 0
   measurable_alloc := measurable_const.piecewise measurableSet_Ici measurable_const
@@ -55,7 +60,7 @@ noncomputable def postedPrice (t : ℝ≥0) : RegularSellingMechanism scalarValu
 noncomputable def postedRevenue (μ : Measure ℝ≥0) (t : ℝ≥0) : ℝ≥0∞ :=
   (t : ℝ≥0∞) * μ (Ici t)
 
-/-- Monopoly revenue is a supremum; a best finite price need not exist. -/
+/-- Monopoly revenue: the supremum over prices of the posted-price revenue. -/
 noncomputable def monopolyRevenue (μ : Measure ℝ≥0) : ℝ≥0∞ :=
   ⨆ t : ℝ≥0, postedRevenue μ t
 
@@ -66,10 +71,10 @@ theorem postedPrice_positiveRevenue (μ : Measure ℝ≥0) (t : ℝ≥0) :
       (Ici t).indicator (fun _ => (t : ℝ≥0∞)) := by
     funext x
     by_cases hx : t ≤ x <;> simp [postedPrice, Set.indicator, hx]
-  rw [RegularSellingMechanism.positiveRevenue, h, lintegral_indicator_const measurableSet_Ici]
+  rw [MeasurableSellingMechanism.positiveRevenue, h, lintegral_indicator_const measurableSet_Ici]
   rfl
 
-private theorem scalar_alloc_monotone (M : RegularSellingMechanism scalarValue) :
+private theorem scalar_alloc_monotone (M : MeasurableSellingMechanism scalarValue) :
     Monotone (fun x => (M.alloc x : ℝ)) := by
   intro x y hxy
   let Q : ℝ → ℝ := fun t => (M.alloc t.toNNReal : ℝ)
@@ -81,7 +86,7 @@ private theorem scalar_alloc_monotone (M : RegularSellingMechanism scalarValue) 
   have h := hIC.allocation_monotoneOn ⟨x.coe_nonneg, hxy⟩ ⟨y.coe_nonneg, le_rfl⟩ hxy
   simpa [Q] using h
 
-private theorem scalar_payment_mono (M : RegularSellingMechanism scalarValue) :
+private theorem scalar_payment_mono (M : MeasurableSellingMechanism scalarValue) :
     Monotone M.payment := by
   intro x y hxy
   have hq := scalar_alloc_monotone M hxy
@@ -92,16 +97,16 @@ private theorem scalar_payment_mono (M : RegularSellingMechanism scalarValue) :
 
 private noncomputable def gridPrice (ε : ℝ≥0) (k : ℕ) : ℝ≥0 := (k : ℝ≥0) * ε
 
-private noncomputable def gridIncrement (M : RegularSellingMechanism scalarValue)
+private noncomputable def gridIncrement (M : MeasurableSellingMechanism scalarValue)
     (ε : ℝ≥0) (k : ℕ) : ℝ :=
   (M.alloc (gridPrice ε (k + 1)) : ℝ) - (M.alloc (gridPrice ε k) : ℝ)
 
-private theorem gridIncrement_nonneg (M : RegularSellingMechanism scalarValue)
+private theorem gridIncrement_nonneg (M : MeasurableSellingMechanism scalarValue)
     (ε : ℝ≥0) (k : ℕ) : 0 ≤ gridIncrement M ε k := by
   apply sub_nonneg.mpr (scalar_alloc_monotone M ?_)
   exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.le_succ k)) zero_le
 
-private theorem gridIncrement_sum (M : RegularSellingMechanism scalarValue)
+private theorem gridIncrement_sum (M : MeasurableSellingMechanism scalarValue)
     (ε : ℝ≥0) (n : ℕ) :
     ∑ k ∈ Finset.range n, gridIncrement M ε k =
       (M.alloc (gridPrice ε n) : ℝ) - (M.alloc 0 : ℝ) := by
@@ -109,7 +114,7 @@ private theorem gridIncrement_sum (M : RegularSellingMechanism scalarValue)
   rw [Finset.sum_range_sub (fun k => (M.alloc (gridPrice ε k) : ℝ)) n]
   simp [gridPrice]
 
-private theorem gridPayment_bound (M : RegularSellingMechanism scalarValue)
+private theorem gridPayment_bound (M : MeasurableSellingMechanism scalarValue)
     (ε : ℝ≥0) (n : ℕ) :
     M.payment (gridPrice ε n) ≤
       ∑ k ∈ Finset.range n, (gridPrice ε (k + 1) : ℝ) * gridIncrement M ε k := by
@@ -123,7 +128,7 @@ private theorem gridPayment_bound (M : RegularSellingMechanism scalarValue)
     unfold gridIncrement at ih ⊢
     linarith
 
-private theorem gridPayment_le_mesh_add (M : RegularSellingMechanism scalarValue)
+private theorem gridPayment_le_mesh_add (M : MeasurableSellingMechanism scalarValue)
     (ε : ℝ≥0) (n : ℕ) :
     M.payment (gridPrice ε n) ≤ (ε : ℝ) +
       ∑ k ∈ Finset.range n, (gridPrice ε k : ℝ) * gridIncrement M ε k := by
@@ -137,12 +142,12 @@ private theorem gridPayment_le_mesh_add (M : RegularSellingMechanism scalarValue
   simp only [hshift, add_mul, Finset.sum_add_distrib, ← Finset.mul_sum] at hp
   linarith
 
-private noncomputable def gridCharge (M : RegularSellingMechanism scalarValue)
+private noncomputable def gridCharge (M : MeasurableSellingMechanism scalarValue)
     (ε : ℝ≥0) (k : ℕ) (x : ℝ≥0) : ℝ≥0∞ :=
   ENNReal.ofReal (gridIncrement M ε k) *
     (Ici (gridPrice ε k)).indicator (fun _ => (gridPrice ε k : ℝ≥0∞)) x
 
-private theorem payment_le_grid (M : RegularSellingMechanism scalarValue)
+private theorem payment_le_grid (M : MeasurableSellingMechanism scalarValue)
     (ε : ℝ≥0) (hε : 0 < ε) (x : ℝ≥0) :
     ENNReal.ofReal (M.payment x) ≤ (ε : ℝ≥0∞) + ∑' k, gridCharge M ε k x := by
   let n := ⌈(x : ℝ) / (ε : ℝ)⌉₊
@@ -171,11 +176,11 @@ private theorem payment_le_grid (M : RegularSellingMechanism scalarValue)
       rw [ENNReal.tsum_eq_iSup_nat]
       exact add_le_add le_rfl (le_iSup (fun i => ∑ k ∈ Finset.range i, gridCharge M ε k x) n)
 
-private theorem measurable_gridCharge (M : RegularSellingMechanism scalarValue)
+private theorem measurable_gridCharge (M : MeasurableSellingMechanism scalarValue)
     (ε : ℝ≥0) (k : ℕ) : Measurable (gridCharge M ε k) :=
   measurable_const.mul (measurable_const.indicator measurableSet_Ici)
 
-private theorem gridCharge_sum_integral_le (M : RegularSellingMechanism scalarValue)
+private theorem gridCharge_sum_integral_le (M : MeasurableSellingMechanism scalarValue)
     (μ : Measure ℝ≥0) (ε : ℝ≥0) :
     (∑' k, ∫⁻ x, gridCharge M ε k x ∂μ) ≤ monopolyRevenue μ := by
   refine ENNReal.tsum_le_of_sum_range_le fun n => ?_
@@ -197,9 +202,9 @@ private theorem gridCharge_sum_integral_le (M : RegularSellingMechanism scalarVa
       gcongr
     _ = _ := one_mul _
 
-/-- Every regular scalar mechanism is bounded by the monopoly posted-price revenue.
-The proof does not require a finite mean or a finite menu. -/
-theorem scalar_positiveRevenue_le_monopolyRevenue (M : RegularSellingMechanism scalarValue)
+/-- Under a probability law, the positive-part revenue of every measurable one-good mechanism
+is at most the monopoly revenue. -/
+theorem scalar_positiveRevenue_le_monopolyRevenue (M : MeasurableSellingMechanism scalarValue)
     (μ : Measure ℝ≥0) [IsProbabilityMeasure μ] : M.positiveRevenue μ ≤ monopolyRevenue μ := by
   refine ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_
   calc
@@ -212,24 +217,24 @@ theorem scalar_positiveRevenue_le_monopolyRevenue (M : RegularSellingMechanism s
       rw [add_comm (monopolyRevenue μ)]
       exact add_le_add le_rfl (gridCharge_sum_integral_le M μ ε)
 
-/-- The actual scalar optimum equals monopoly revenue. Price optimization is a consequence,
-not a restriction on admissible mechanisms. -/
+/-- Under a probability law, the one-good optimum over all measurable mechanisms equals the
+monopoly revenue. -/
 theorem scalar_optimalRevenue_eq_monopolyRevenue (μ : Measure ℝ≥0) [IsProbabilityMeasure μ] :
-    RegularSellingMechanism.optimalRevenue scalarValue μ = monopolyRevenue μ := by
+    MeasurableSellingMechanism.optimalRevenue scalarValue μ = monopolyRevenue μ := by
   apply le_antisymm
   · exact iSup_le fun M => scalar_positiveRevenue_le_monopolyRevenue M μ
   · refine iSup_le fun t => ?_
     rw [← postedPrice_positiveRevenue]
-    exact le_iSup (fun M : RegularSellingMechanism scalarValue => M.positiveRevenue μ)
+    exact le_iSup (fun M : MeasurableSellingMechanism scalarValue => M.positiveRevenue μ)
       (postedPrice t)
 
-/-- In signed extended reals, the supremum of actual scalar expected payments is the
-monopoly posted-price benchmark. -/
+/-- Under a probability law, the supremum of signed expected payments over all measurable
+one-good mechanisms is the monopoly revenue. -/
 theorem iSup_scalar_expectedRevenue_eq_monopolyRevenue (μ : Measure ℝ≥0)
     [IsProbabilityMeasure μ] :
-    (⨆ M : RegularSellingMechanism scalarValue, M.expectedRevenue μ) =
+    (⨆ M : MeasurableSellingMechanism scalarValue, M.expectedRevenue μ) =
       (monopolyRevenue μ : EReal) := by
-  rw [← RegularSellingMechanism.coe_optimalRevenue (value := scalarValue) μ 0
+  rw [← MeasurableSellingMechanism.coe_optimalRevenue (value := scalarValue) μ 0
     (by simp [scalarValue]) (fun x a => mul_nonneg x.coe_nonneg a.2.1)
     (⟨0, by simp⟩ : AllocationProbability), scalar_optimalRevenue_eq_monopolyRevenue]
 

@@ -20,6 +20,13 @@ import Mathlib.Tactic.Linarith
 A direct mechanism specifies a feasible expected allocation and an expected transfer at each
 report. The outcome type supplies the feasible allocations. Utility is value minus payment.
 There is no cardinality constraint on the range of the outcome rule.
+
+The model of IC and IR mechanisms for one buyer is that of Hart and Nisan, *Approximate Revenue
+Maximization with Multiple Items*, [arXiv:1204.1846v2](https://arxiv.org/abs/1204.1846v2),
+§2.1 (pp. 7–8), with transfers that may be negative. Subtracting the payment of the zero type
+is their footnote 15 (p. 9). The requirement that both rules be measurable, the signed revenue
+as an `EReal` difference of two Lebesgue integrals, and the comparison of its supremum with the
+supremum of positive parts are this file's own.
 -/
 
 @[expose] public section
@@ -29,14 +36,13 @@ open scoped ENNReal NNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign
 
-/-- A feasible, Borel-measurable, truthful and individually rational direct selling mechanism
-for one buyer. `value` values the feasible expected allocation, before subtracting payment.
+/-- A feasible, measurable, truthful and individually rational direct selling mechanism for
+one buyer. `value` values the feasible expected allocation, before subtracting payment.
 
-Both rules must be measurable for the given measurable spaces (Borel in the real-valued models
-built on this structure), so that the payment can be integrated. A supremum over these
-mechanisms is a supremum over measurable IC and IR rules; this file does not prove that
-dropping measurability leaves the supremum unchanged. -/
-structure RegularSellingMechanism {V A : Type*} [MeasurableSpace V] [MeasurableSpace A]
+The allocation and payment rules are measurable for the given measurable spaces, so that the
+payment can be integrated. A supremum over these mechanisms is a supremum over measurable IC
+and IR rules; this file does not prove that dropping measurability leaves it unchanged. -/
+structure MeasurableSellingMechanism {V A : Type*} [MeasurableSpace V] [MeasurableSpace A]
     (value : V → A → ℝ) where
   /-- Expected allocation as a function of the report. -/
   alloc : V → A
@@ -51,12 +57,12 @@ structure RegularSellingMechanism {V A : Type*} [MeasurableSpace V] [MeasurableS
   /-- Truthful utility is at least the utility of the outside option. -/
   ir : ∀ x, 0 ≤ value x (alloc x) - payment x
 
-namespace RegularSellingMechanism
+namespace MeasurableSellingMechanism
 
 variable {V A : Type*} [MeasurableSpace V] [MeasurableSpace A] {value : V → A → ℝ}
 
 /-- The one-buyer direct rule is DSIC in the general revelation-principle model. -/
-theorem isDominantStrategyIncentiveCompatible (M : RegularSellingMechanism value) :
+theorem isDominantStrategyIncentiveCompatible (M : MeasurableSellingMechanism value) :
     IsDominantStrategyIncentiveCompatible (Θ := fun _ : Unit => V)
       (fun _ x (o : A × ℝ) => value x o.1 - o.2)
       (fun b => (M.alloc (b ()), M.payment (b ()))) := by
@@ -64,10 +70,11 @@ theorem isDominantStrategyIncentiveCompatible (M : RegularSellingMechanism value
   cases i
   simpa only [Function.update_self] using M.dsic (b ()) r
 
-/-- Normalize the payment at a zero-value type. Adding a constant preserves incentives;
-irrespective of the report, the outcome at the zero type then gives nonnegative utility. -/
-def normalize (M : RegularSellingMechanism value) (z : V)
-    (hvalue : ∀ x a, 0 ≤ value x a) : RegularSellingMechanism value where
+/-- Subtract the payment at a type `z` from every payment. The allocation is unchanged. When
+values are nonnegative, the result is again a mechanism: a constant shift preserves incentive
+compatibility, and every type may report `z`, which now costs nothing. -/
+def normalize (M : MeasurableSellingMechanism value) (z : V)
+    (hvalue : ∀ x a, 0 ≤ value x a) : MeasurableSellingMechanism value where
   alloc := M.alloc
   payment x := M.payment x - M.payment z
   measurable_alloc := M.measurable_alloc
@@ -75,77 +82,81 @@ def normalize (M : RegularSellingMechanism value) (z : V)
   dsic x r := by linarith [M.dsic x r]
   ir x := by linarith [M.dsic x z, hvalue x (M.alloc z)]
 
-/-- The zero type selects a least-priced outcome. -/
-theorem payment_le_of_zeroValue (M : RegularSellingMechanism value) (z : V)
+/-- A type that values every allocation at zero pays the least: its payment is at most the
+payment at every report. -/
+theorem payment_le_of_zeroValue (M : MeasurableSellingMechanism value) (z : V)
     (hz : ∀ a, value z a = 0) (x : V) : M.payment z ≤ M.payment x := by
   simpa only [hz, zero_sub, neg_le_neg_iff] using M.dsic z x
 
 /-- Extended integral of the positive part of the expected transfer. -/
-noncomputable def positiveRevenue (M : RegularSellingMechanism value) (μ : Measure V) : ℝ≥0∞ :=
+noncomputable def positiveRevenue (M : MeasurableSellingMechanism value) (μ : Measure V) : ℝ≥0∞ :=
   ∫⁻ x, ENNReal.ofReal (M.payment x) ∂μ
 
-/-- The expected signed payment, given by the difference of its two nonnegative integrals.
-It is the actual expectation, finite or infinite, whenever one of the two integrals is finite.
-When both are infinite, the `EReal` difference `⊤ - ⊤` is `⊥`, a convention rather than an
-expectation. For a finite measure and a type that values every outcome at zero, the negative
-part is finite (`negativeRevenue_ne_top`). -/
-noncomputable def expectedRevenue (M : RegularSellingMechanism value) (μ : Measure V) : EReal :=
-  (M.positiveRevenue μ : EReal) -
-    ((∫⁻ x, ENNReal.ofReal (-M.payment x) ∂μ : ℝ≥0∞) : EReal)
+/-- Extended integral of the negative part of the expected transfer: the expected subsidy. -/
+noncomputable def negativeRevenue (M : MeasurableSellingMechanism value) (μ : Measure V) : ℝ≥0∞ :=
+  ∫⁻ x, ENNReal.ofReal (-M.payment x) ∂μ
 
-/-- The supremum of positive-part revenues. Under the hypotheses of `coe_optimalRevenue`
-(nonnegative values, a feasible allocation and a type that values every allocation at zero), it
-agrees with the supremum of signed expected revenues. -/
+/-- The expected signed payment, `positiveRevenue - negativeRevenue` in `EReal`. It is the
+expectation of the payment, finite or infinite, whenever one of the two integrals is finite.
+When both are infinite, `⊤ - ⊤` is `⊥` in `EReal`, a convention rather than an expectation. -/
+noncomputable def expectedRevenue (M : MeasurableSellingMechanism value) (μ : Measure V) : EReal :=
+  (M.positiveRevenue μ : EReal) - (M.negativeRevenue μ : EReal)
+
+/-- The supremum of positive-part revenues over all mechanisms for `value`. -/
 noncomputable def optimalRevenue (value : V → A → ℝ) (μ : Measure V) : ℝ≥0∞ :=
-  ⨆ M : RegularSellingMechanism value, M.positiveRevenue μ
+  ⨆ M : MeasurableSellingMechanism value, M.positiveRevenue μ
 
-/-- The bounded negative part is integrable under a finite law: the payment at the zero
-report is a uniform lower bound on payments. -/
-theorem negativeRevenue_ne_top (M : RegularSellingMechanism value) (μ : Measure V)
+/-- Under a finite measure, if some type `z` values every allocation at zero, the expected
+subsidy is finite. -/
+theorem negativeRevenue_ne_top (M : MeasurableSellingMechanism value) (μ : Measure V)
     [IsFiniteMeasure μ] (z : V) (hz : ∀ a, value z a = 0) :
-    (∫⁻ x, ENNReal.ofReal (-M.payment x) ∂μ) ≠ ∞ := by
+    M.negativeRevenue μ ≠ ∞ := by
+  -- The payment at `z` is a uniform lower bound on payments.
   refine ne_top_of_le_ne_top (b := ENNReal.ofReal (-M.payment z) * μ Set.univ) ?_ ?_
   · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _)
   · rw [← lintegral_const]
     exact lintegral_mono fun x =>
       ENNReal.ofReal_le_ofReal (neg_le_neg (M.payment_le_of_zeroValue z hz x))
 
-/-- For a mechanism with no subsidies, its nonnegative revenue is its actual revenue. -/
-theorem expectedRevenue_eq_of_payment_nonneg (M : RegularSellingMechanism value) (μ : Measure V)
+/-- For a mechanism that never pays the buyer, the signed revenue is the positive-part
+revenue. -/
+theorem expectedRevenue_eq_of_payment_nonneg (M : MeasurableSellingMechanism value) (μ : Measure V)
     (h : ∀ x, 0 ≤ M.payment x) : M.expectedRevenue μ = (M.positiveRevenue μ : EReal) := by
   have hn (x : V) : ENNReal.ofReal (-M.payment x) = 0 :=
     ENNReal.ofReal_eq_zero.mpr (neg_nonpos.mpr (h x))
-  simp [expectedRevenue, hn]
+  simp [expectedRevenue, negativeRevenue, hn]
 
-/-- Counting only positive transfers bounds actual expected payment from above. -/
-theorem expectedRevenue_le_positiveRevenue (M : RegularSellingMechanism value) (μ : Measure V) :
+/-- The signed revenue is at most the positive-part revenue. -/
+theorem expectedRevenue_le_positiveRevenue (M : MeasurableSellingMechanism value) (μ : Measure V) :
     M.expectedRevenue μ ≤ (M.positiveRevenue μ : EReal) := by
   simpa only [expectedRevenue, sub_zero] using EReal.sub_le_sub
     (le_refl (M.positiveRevenue μ : EReal))
-    (EReal.coe_ennreal_nonneg (∫⁻ x, ENNReal.ofReal (-M.payment x) ∂μ))
+    (EReal.coe_ennreal_nonneg (M.negativeRevenue μ))
 
 /-- With nonnegative values, a feasible allocation `a₀` and a type `z` that values every
-allocation at zero, the nonnegative optimum is the supremum of signed expected payments.
-Normalizing the payment at `z` can only increase each mechanism's positive-part revenue. The
-identity is between suprema, not between the two revenues of each mechanism. -/
+allocation at zero, the supremum of positive-part revenues equals the supremum of signed
+expected revenues. This is an identity between suprema, not between the two revenues of each
+mechanism. -/
 theorem coe_optimalRevenue (μ : Measure V) (z : V) (hz : ∀ a, value z a = 0)
     (hvalue : ∀ x a, 0 ≤ value x a) (a₀ : A) :
     (optimalRevenue value μ : EReal) =
-      ⨆ M : RegularSellingMechanism value, M.expectedRevenue μ := by
-  have hnorm (M : RegularSellingMechanism value) :
+      ⨆ M : MeasurableSellingMechanism value, M.expectedRevenue μ := by
+  have hnorm (M : MeasurableSellingMechanism value) :
       ∀ x, 0 ≤ (M.normalize z hvalue).payment x :=
     fun x => sub_nonneg.mpr (M.payment_le_of_zeroValue z hz x)
   apply le_antisymm
-  · let S := ⨆ M : RegularSellingMechanism value, M.expectedRevenue μ
+  · let S := ⨆ M : MeasurableSellingMechanism value, M.expectedRevenue μ
     have hS : 0 ≤ S := by
-      let Z : RegularSellingMechanism value :=
+      let Z : MeasurableSellingMechanism value :=
         ⟨fun _ => a₀, fun _ => 0, measurable_const, measurable_const, fun _ _ => le_rfl,
           fun x => by simpa only [sub_zero] using hvalue x a₀⟩
-      exact le_trans (by simp [expectedRevenue, positiveRevenue, Z]) (le_iSup _ Z)
+      exact le_trans (by simp [expectedRevenue, positiveRevenue, negativeRevenue, Z]) (le_iSup _ Z)
     change (optimalRevenue value μ : EReal) ≤ S
     rw [← EReal.coe_toENNReal hS, EReal.coe_ennreal_le_coe_ennreal_iff]
     unfold optimalRevenue
     refine iSup_le fun M => ?_
+    -- Normalizing at `z` can only increase the positive-part revenue, and the normalized
+    -- mechanism never pays the buyer, so its two revenues agree.
     have hle : M.positiveRevenue μ ≤ (M.normalize z hvalue).positiveRevenue μ :=
       lintegral_mono fun x => ENNReal.ofReal_le_ofReal (by
         change M.payment x ≤ M.payment x - M.payment z
@@ -153,16 +164,16 @@ theorem coe_optimalRevenue (μ : Measure V) (z : V) (hz : ∀ a, value z a = 0)
         rw [hz] at hz'
         linarith)
     have h := EReal.toENNReal_le_toENNReal
-      (le_iSup (fun N : RegularSellingMechanism value => N.expectedRevenue μ)
+      (le_iSup (fun N : MeasurableSellingMechanism value => N.expectedRevenue μ)
         (M.normalize z hvalue))
     rw [expectedRevenue_eq_of_payment_nonneg _ _ (hnorm M), EReal.toENNReal_coe] at h
     exact hle.trans h
   · refine iSup_le fun M => ?_
     have hle : (M.positiveRevenue μ : EReal) ≤ (optimalRevenue value μ : EReal) := by
       rw [EReal.coe_ennreal_le_coe_ennreal_iff]
-      exact le_iSup (fun N : RegularSellingMechanism value => N.positiveRevenue μ) M
+      exact le_iSup (fun N : MeasurableSellingMechanism value => N.positiveRevenue μ) M
     simpa only [expectedRevenue, sub_zero] using EReal.sub_le_sub hle
-      (EReal.coe_ennreal_nonneg (∫⁻ x, ENNReal.ofReal (-M.payment x) ∂μ))
+      (EReal.coe_ennreal_nonneg (M.negativeRevenue μ))
 
-end RegularSellingMechanism
+end MeasurableSellingMechanism
 end MathlibExt.GameTheory.MechanismDesign
