@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 Two sorting algorithms via Braun-tree priority queues.
 
 Algorithm A: build a heap by repeated `insert` (`heapOfA`), extract
-by merging the children (`listOfA` via `merge`). Algorithm B: build a
+by merging the children (`listOfA` via `mergeHeaps`). Algorithm B: build a
 heap bottom-up with `heapify` (`heapOfB`), extract by `delMin`
 (`listOfB'`). Both produce the input as a sorted list
 (`List.Pairwise (· ≤ ·)`) with the same multiset: `listOfA` needs the
@@ -51,10 +51,10 @@ Reference: T. Nipkow (ed.), *Functional Data Structures and Algorithms*
 
 ## Totality and statement style
 
-* Sorting's `merge` (Phase 2, Algorithm A) is a *different* function
-  from `ReplaceMin.merge` (which is `delMin2`'s helper); here it is
-  `BraunTree.Sorting.merge`, fully qualified
-  `Cslib.Algorithms.Lean.BraunTree.Sorting.merge`.
+* This module's `mergeHeaps` (Phase 2, Algorithm A) is a *different*
+  function from `ReplaceMin.heapMerge` (which is `delMin2`'s helper)
+  and from `FlexibleArray.flexMerge`; the three merges have distinct
+  names.
 * `heapify` is totalised with `heapify (n+1) [] = (Leaf, [])`, and
   `listOfB` / `tListOfB` are defined by fuel (the fuel is `size t`);
   both totalisations are unreachable on the inputs the lemmas use
@@ -556,99 +556,99 @@ theorem t_heapify_bound {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
   have h := t_heapify_induct n xs hn
   omega
 
-/-! ### Phase 2, Algorithm A: `merge` and `listOfA` -/
+/-! ### Phase 2, Algorithm A: `mergeHeaps` and `listOfA` -/
 
-/-- `merge` for extraction (Algorithm A): merge two heaps by comparing
-    roots. Unlike `ReplaceMin.merge`, both arguments' elements are kept
+/-- `mergeHeaps` for extraction (Algorithm A): mergeHeaps two heaps by comparing
+    roots. Unlike `ReplaceMin.mergeHeaps`, both arguments' elements are kept
     and the result is a heap whenever both arguments are heaps
-    (`merge_heap`), with no `braun` hypothesis; the size and height
-    bounds (`merge_size`, `merge_height`) need no hypotheses either. -/
-def merge : Tree α → Tree α → Tree α
+    (`mergeHeaps_heap`), with no `braun` hypothesis; the size and height
+    bounds (`mergeHeaps_size`, `mergeHeaps_height`) need no hypotheses either. -/
+def mergeHeaps : Tree α → Tree α → Tree α
   | .Leaf, r => r
   | l, .Leaf => l
   | .Node l₁ a₁ r₁, .Node l₂ a₂ r₂ =>
-      if a₁ ≤ a₂ then Tree.Node (merge l₁ r₁) a₁ (Tree.Node l₂ a₂ r₂)
-      else Tree.Node (Tree.Node l₁ a₁ r₁) a₂ (merge l₂ r₂)
+      if a₁ ≤ a₂ then Tree.Node (mergeHeaps l₁ r₁) a₁ (Tree.Node l₂ a₂ r₂)
+      else Tree.Node (Tree.Node l₁ a₁ r₁) a₂ (mergeHeaps l₂ r₂)
 termination_by l r => size l + size r
 decreasing_by all_goals simp only [size]; omega
 
-/-- The size of a merge is the sum of the sizes. -/
-theorem merge_size (l r : Tree α) :
-    size (merge l r) = size l + size r := by
-  induction l, r using merge.induct with
-  | case1 r => simp [merge, size]
-  | case2 l => simp [merge, size]
+/-- The size of a mergeHeaps is the sum of the sizes. -/
+theorem mergeHeaps_size (l r : Tree α) :
+    size (mergeHeaps l r) = size l + size r := by
+  induction l, r using mergeHeaps.induct with
+  | case1 r => simp [mergeHeaps, size]
+  | case2 l => simp [mergeHeaps, size]
   | case3 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [merge, hle, ite_true]
+      simp only [mergeHeaps, hle, ite_true]
       simp only [size]
       omega
   | case4 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [merge, hle, ite_false]
+      simp only [mergeHeaps, hle, ite_false]
       simp only [size]
       omega
 
-/-- The element set of a merge is the union of the element sets. -/
-theorem set_merge (l r : Tree α) :
-    setTree (merge l r) = setTree l ∪ setTree r := by
-  induction l, r using merge.induct with
-  | case1 r => simp [merge, setTree]
-  | case2 l => simp [merge, setTree]
+/-- The element set of a mergeHeaps is the union of the element sets. -/
+theorem set_mergeHeaps (l r : Tree α) :
+    setTree (mergeHeaps l r) = setTree l ∪ setTree r := by
+  induction l, r using mergeHeaps.induct with
+  | case1 r => simp [mergeHeaps, setTree]
+  | case2 l => simp [mergeHeaps, setTree]
   | case3 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [merge, hle, ite_true]
+      simp only [mergeHeaps, hle, ite_true]
       ext y
       simp [setTree, ih]
       tauto
   | case4 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [merge, hle, ite_false]
+      simp only [mergeHeaps, hle, ite_false]
       ext y
       simp [setTree, ih]
       tauto
 
-/-- The multiset of a merge is the sum of the multisets. -/
-theorem mset_merge_sort (l r : Tree α) :
-    msetTree (merge l r) = msetTree l + msetTree r := by
-  induction l, r using merge.induct with
-  | case1 r => simp [merge, msetTree]
-  | case2 l => simp [merge, msetTree]
+/-- The multiset of a mergeHeaps is the sum of the multisets. -/
+theorem mset_mergeHeapsHeaps_sort (l r : Tree α) :
+    msetTree (mergeHeaps l r) = msetTree l + msetTree r := by
+  induction l, r using mergeHeaps.induct with
+  | case1 r => simp [mergeHeaps, msetTree]
+  | case2 l => simp [mergeHeaps, msetTree]
   | case3 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [merge, hle, ite_true]
-      have m1 : msetTree (Tree.Node (merge l₁ r₁) a₁ (Tree.Node l₂ a₂ r₂))
-          = {a₁} + msetTree (merge l₁ r₁) + msetTree (Tree.Node l₂ a₂ r₂) := rfl
+      simp only [mergeHeaps, hle, ite_true]
+      have m1 : msetTree (Tree.Node (mergeHeaps l₁ r₁) a₁ (Tree.Node l₂ a₂ r₂))
+          = {a₁} + msetTree (mergeHeaps l₁ r₁) + msetTree (Tree.Node l₂ a₂ r₂) := rfl
       rw [m1, ih]
       have m2 : msetTree (Tree.Node l₁ a₁ r₁) = {a₁} + msetTree l₁ + msetTree r₁ := rfl
       have m3 : msetTree (Tree.Node l₂ a₂ r₂) = {a₂} + msetTree l₂ + msetTree r₂ := rfl
       rw [m2, m3]
       ac_rfl
   | case4 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [merge, hle, ite_false]
-      have m1 : msetTree (Tree.Node (Tree.Node l₁ a₁ r₁) a₂ (merge l₂ r₂))
-          = {a₂} + msetTree (Tree.Node l₁ a₁ r₁) + msetTree (merge l₂ r₂) := rfl
+      simp only [mergeHeaps, hle, ite_false]
+      have m1 : msetTree (Tree.Node (Tree.Node l₁ a₁ r₁) a₂ (mergeHeaps l₂ r₂))
+          = {a₂} + msetTree (Tree.Node l₁ a₁ r₁) + msetTree (mergeHeaps l₂ r₂) := rfl
       rw [m1, ih]
       have m2 : msetTree (Tree.Node l₁ a₁ r₁) = {a₁} + msetTree l₁ + msetTree r₁ := rfl
       have m3 : msetTree (Tree.Node l₂ a₂ r₂) = {a₂} + msetTree l₂ + msetTree r₂ := rfl
       rw [m2, m3]
       ac_rfl
 
-/-- Merging two heaps yields a heap: `Heap (merge l r)` when `Heap l` and `Heap r`, with no
+/-- Merging two heaps yields a heap: `Heap (mergeHeaps l r)` when `Heap l` and `Heap r`, with no
     `braun` hypothesis. -/
-theorem merge_heap {l r : Tree α} (hl : Heap l) (hr : Heap r) :
-    Heap (merge l r) := by
-  induction l, r using merge.induct with
-  | case1 r => simpa [merge] using hr
-  | case2 l => simpa [merge] using hl
+theorem mergeHeaps_heap {l r : Tree α} (hl : Heap l) (hr : Heap r) :
+    Heap (mergeHeaps l r) := by
+  induction l, r using mergeHeaps.induct with
+  | case1 r => simpa [mergeHeaps] using hr
+  | case2 l => simpa [mergeHeaps] using hl
   | case3 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
       have hhl : Heap (Tree.Node l₁ a₁ r₁) := hl
       rw [heap_node] at hhl
       obtain ⟨_, _, hhl1, hhr1⟩ := hhl
-      have hih : Heap (merge l₁ r₁) := ih hhl1 hhr1
-      have hmerge : merge (Tree.Node l₁ a₁ r₁) (Tree.Node l₂ a₂ r₂)
-          = Tree.Node (merge l₁ r₁) a₁ (Tree.Node l₂ a₂ r₂) := by
-        simp [merge, hle]
+      have hih : Heap (mergeHeaps l₁ r₁) := ih hhl1 hhr1
+      have hmerge : mergeHeaps (Tree.Node l₁ a₁ r₁) (Tree.Node l₂ a₂ r₂)
+          = Tree.Node (mergeHeaps l₁ r₁) a₁ (Tree.Node l₂ a₂ r₂) := by
+        simp [mergeHeaps, hle]
       rw [hmerge, heap_node]
       refine ⟨?_, ?_, hih, hr⟩
       · intro y hy
-        have hy' : y ∈ msetTree (merge l₁ r₁) := hy
-        rw [mset_merge_sort] at hy'
+        have hy' : y ∈ msetTree (mergeHeaps l₁ r₁) := hy
+        rw [mset_mergeHeapsHeaps_sort] at hy'
         simp only [Multiset.mem_add] at hy'
         rcases hy' with hy1 | hy1
         · exact heap_root_le hl y (by
@@ -666,17 +666,17 @@ theorem merge_heap {l r : Tree α} (hl : Heap l) (hr : Heap r) :
       have hhr : Heap (Tree.Node l₂ a₂ r₂) := hr
       rw [heap_node] at hhr
       obtain ⟨_, _, hhr1, hhr2⟩ := hhr
-      have hih : Heap (merge l₂ r₂) := ih hhr1 hhr2
-      have hmerge : merge (Tree.Node l₁ a₁ r₁) (Tree.Node l₂ a₂ r₂)
-          = Tree.Node (Tree.Node l₁ a₁ r₁) a₂ (merge l₂ r₂) := by
-        simp [merge, hle]
+      have hih : Heap (mergeHeaps l₂ r₂) := ih hhr1 hhr2
+      have hmerge : mergeHeaps (Tree.Node l₁ a₁ r₁) (Tree.Node l₂ a₂ r₂)
+          = Tree.Node (Tree.Node l₁ a₁ r₁) a₂ (mergeHeaps l₂ r₂) := by
+        simp [mergeHeaps, hle]
       rw [hmerge, heap_node]
       refine ⟨?_, ?_, hl, hih⟩
       · intro y hy
         exact le_trans (le_of_lt (lt_of_not_ge hle)) (heap_root_le hl y hy)
       · intro y hy
-        have hy' : y ∈ msetTree (merge l₂ r₂) := hy
-        rw [mset_merge_sort] at hy'
+        have hy' : y ∈ msetTree (mergeHeaps l₂ r₂) := hy
+        rw [mset_mergeHeapsHeaps_sort] at hy'
         simp only [Multiset.mem_add] at hy'
         rcases hy' with hy1 | hy1
         · exact heap_root_le hr y (by
@@ -687,18 +687,18 @@ theorem merge_heap {l r : Tree α} (hl : Heap l) (hr : Heap r) :
             exact (Multiset.mem_add).mpr (Or.inr hy1))
 
 /-- Extract by repeatedly merging children: `listOfA Leaf = []` and
-    `listOfA (Node l a r) = a :: listOfA (merge l r)` — emit the root,
-    merge the children, and repeat. Well-founded on `size t`, since
-    `size (merge l r) = size l + size r`. -/
+    `listOfA (Node l a r) = a :: listOfA (mergeHeaps l r)` — emit the root,
+    mergeHeaps the children, and repeat. Well-founded on `size t`, since
+    `size (mergeHeaps l r) = size l + size r`. -/
 def listOfA : Tree α → List α
   | .Leaf => []
-  | .Node l a r => a :: listOfA (merge l r)
+  | .Node l a r => a :: listOfA (mergeHeaps l r)
 termination_by t => size t
-decreasing_by simp only [merge_size, size]; omega
+decreasing_by simp only [mergeHeaps_size, size]; omega
 
 /-- One-step equation for `listOfA` on a node. -/
 theorem listOfA_node (l : Tree α) (a : α) (r : Tree α) :
-    listOfA (Tree.Node l a r) = a :: listOfA (merge l r) := by
+    listOfA (Tree.Node l a r) = a :: listOfA (mergeHeaps l r) := by
   simp [listOfA]
 
 /-- Extraction by repeated merging, at the level of element sets:
@@ -717,15 +717,15 @@ theorem set_listOfA : ∀ (t : Tree α) (y : α),
           simp [listOfA, setTree]
       | Node l a r =>
           intro y
-          have hlt : size (merge l r) < m := by
-            have hms := merge_size l r
+          have hlt : size (mergeHeaps l r) < m := by
+            have hms := mergeHeaps_size l r
             have : size (Tree.Node l a r) = m := h
             simp only [size] at this ⊢
             omega
-          have h1 := ih (size (merge l r)) hlt (merge l r) rfl
+          have h1 := ih (size (mergeHeaps l r)) hlt (mergeHeaps l r) rfl
           rw [listOfA_node]
           simp only [List.mem_cons]
-          rw [h1 y, set_merge]
+          rw [h1 y, set_mergeHeaps]
           simp only [setTree, Set.mem_union, Set.mem_singleton_iff]
           tauto
 
@@ -738,17 +738,17 @@ theorem mset_listOfA : ∀ (t : Tree α), ((listOfA t : List α) : Multiset α) 
       cases t with
       | Leaf => simp [listOfA, msetTree]
       | Node l a r =>
-          have hlt : size (merge l r) < m := by
+          have hlt : size (mergeHeaps l r) < m := by
             have : size (Tree.Node l a r) = m := h
-            have hms := merge_size l r
+            have hms := mergeHeaps_size l r
             simp only [size] at this ⊢
             omega
-          have h1 := ih (size (merge l r)) hlt (merge l r) rfl
-          rw [mset_merge_sort] at h1
+          have h1 := ih (size (mergeHeaps l r)) hlt (mergeHeaps l r) rfl
+          rw [mset_mergeHeapsHeaps_sort] at h1
           have m1 : msetTree (Tree.Node l a r) = {a} + msetTree l + msetTree r := rfl
           rw [listOfA_node, m1]
-          have hcoe : ((a :: listOfA (merge l r) : List α) : Multiset α) =
-              {a} + ((listOfA (merge l r) : List α) : Multiset α) := by simp
+          have hcoe : ((a :: listOfA (mergeHeaps l r) : List α) : Multiset α) =
+              {a} + ((listOfA (mergeHeaps l r) : List α) : Multiset α) := by simp
           rw [hcoe, h1]
           ac_rfl
 
@@ -769,20 +769,20 @@ theorem sorted_listOfA : ∀ (t : Tree α), Heap t → List.Pairwise (· ≤ ·)
           rw [listOfA_node]
           refine List.pairwise_cons.mpr ⟨?_, ?_⟩
           · intro b hb
-            have hb' : b ∈ setTree (merge l r) := by
-              have hs := set_listOfA (merge l r) b
+            have hb' : b ∈ setTree (mergeHeaps l r) := by
+              have hs := set_listOfA (mergeHeaps l r) b
               exact hs.mp hb
-            rw [set_merge] at hb'
+            rw [set_mergeHeaps] at hb'
             simp only [Set.mem_union] at hb'
             rcases hb' with hb1 | hb1
             · exact heap_root_le htNode b (mem_setTree.mp (by simp [setTree, hb1]))
             · exact heap_root_le htNode b (mem_setTree.mp (by simp [setTree, hb1]))
-          · have hlt : size (merge l r) < m := by
-              have hms := merge_size l r
+          · have hlt : size (mergeHeaps l r) < m := by
+              have hms := mergeHeaps_size l r
               have : size (Tree.Node l a r) = m := h
               simp only [size] at this ⊢
               omega
-            exact ih (size (merge l r)) hlt (merge l r) rfl (merge_heap htl htr)
+            exact ih (size (mergeHeaps l r)) hlt (mergeHeaps l r) rfl (mergeHeaps_heap htl htr)
 
 /-- The list produced by Algorithm A is sorted. -/
 theorem sortedA (xs : List α) :
@@ -794,66 +794,66 @@ theorem msetA (xs : List α) :
     ((listOfA (heapOfA xs) : List α) : Multiset α) = (xs : Multiset α) := by
   rw [mset_listOfA, mset_heapOfA]
 
-/-- Height bound for merging two heaps: `height (merge l r) ≤ max (height l) (height r) + 1`,
+/-- Height bound for merging two heaps: `height (mergeHeaps l r) ≤ max (height l) (height r) + 1`,
     for all `l`, `r`, with no hypotheses. -/
-theorem merge_height (l r : Tree α) :
-    height (merge l r) ≤ max (height l) (height r) + 1 := by
-  induction l, r using merge.induct with
-  | case1 r => simp [merge, height]
-  | case2 l => simp [merge, height]
+theorem mergeHeaps_height (l r : Tree α) :
+    height (mergeHeaps l r) ≤ max (height l) (height r) + 1 := by
+  induction l, r using mergeHeaps.induct with
+  | case1 r => simp [mergeHeaps, height]
+  | case2 l => simp [mergeHeaps, height]
   | case3 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [merge, hle, ite_true]
+      simp only [mergeHeaps, hle, ite_true]
       simp only [height]
       have h1 := ih
       omega
   | case4 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [merge, hle, ite_false]
+      simp only [mergeHeaps, hle, ite_false]
       simp only [height]
       have h1 := ih
       omega
 
-/-- Corollary: `height (merge l r) ≤ height (Node l x r)` for every root `x`:
-    the merge is no taller than the node built from its arguments. -/
-theorem merge_height_display (l r : Tree α) (x : α) :
-    height (merge l r) ≤ height (Tree.Node l x r) := by
-  have h := merge_height l r
+/-- Corollary: `height (mergeHeaps l r) ≤ height (Node l x r)` for every root `x`:
+    the mergeHeaps is no taller than the node built from its arguments. -/
+theorem mergeHeaps_height_display (l r : Tree α) (x : α) :
+    height (mergeHeaps l r) ≤ height (Tree.Node l x r) := by
+  have h := mergeHeaps_height l r
   have hH : height (Tree.Node l x r) = max (height l) (height r) + 1 := rfl
   rw [hH]
   exact h
 
-/-- Step count of `merge`: 0 when either argument is `Leaf`,
-    otherwise 1 plus the step count of the recursive merge into one
+/-- Step count of `mergeHeaps`: 0 when either argument is `Leaf`,
+    otherwise 1 plus the step count of the recursive mergeHeaps into one
     child. -/
-def tMerge : Tree α → Tree α → ℕ
+def tMergeHeaps : Tree α → Tree α → ℕ
   | .Leaf, _ => 0
   | _, .Leaf => 0
   | .Node l₁ a₁ r₁, .Node l₂ a₂ r₂ =>
-      if a₁ ≤ a₂ then 1 + tMerge l₁ r₁ else 1 + tMerge l₂ r₂
+      if a₁ ≤ a₂ then 1 + tMergeHeaps l₁ r₁ else 1 + tMergeHeaps l₂ r₂
 termination_by l r => size l + size r
 decreasing_by all_goals simp only [size]; omega
 
 /-- Step count of extraction by merging: 0 on `Leaf`, otherwise
-    1 plus the `tMerge` cost plus the step count of extracting from
+    1 plus the `tMergeHeaps` cost plus the step count of extracting from
     the merged children. Well-founded on `size t`. -/
 def tListOfA : Tree α → ℕ
   | .Leaf => 0
-  | .Node l a r => 1 + tMerge l r + tListOfA (merge l r)
+  | .Node l a r => 1 + tMergeHeaps l r + tListOfA (mergeHeaps l r)
 termination_by t => size t
-decreasing_by simp only [merge_size, size]; omega
+decreasing_by simp only [mergeHeaps_size, size]; omega
 
 /-- The step count of merging is at most the maximum height. -/
-theorem tMerge_height (l r : Tree α) :
-    tMerge l r ≤ max (height l) (height r) := by
-  induction l, r using tMerge.induct with
-  | case1 r => simp [tMerge]
-  | case2 l => simp [tMerge]
+theorem tMergeHeaps_height (l r : Tree α) :
+    tMergeHeaps l r ≤ max (height l) (height r) := by
+  induction l, r using tMergeHeaps.induct with
+  | case1 r => simp [tMergeHeaps]
+  | case2 l => simp [tMergeHeaps]
   | case3 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [tMerge, hle, ite_true]
+      simp only [tMergeHeaps, hle, ite_true]
       have h1 := ih
       simp only [height] at *
       omega
   | case4 l₁ a₁ r₁ l₂ a₂ r₂ hle ih =>
-      simp only [tMerge, hle, ite_false]
+      simp only [tMergeHeaps, hle, ite_false]
       have h1 := ih
       simp only [height] at *
       omega
@@ -872,24 +872,25 @@ theorem tListOfA_induct : ∀ (t : Tree α) (n : ℕ),
       | Leaf => simp [tListOfA]
       | Node l a r =>
           intro n hn
-          have ht : tListOfA (Tree.Node l a r) = 1 + tMerge l r + tListOfA (merge l r) := by
+          have ht : tListOfA (Tree.Node l a r)
+              = 1 + tMergeHeaps l r + tListOfA (mergeHeaps l r) := by
             simp [tListOfA]
-          have hmh : height (merge l r) ≤ height (Tree.Node l a r) := by
-            have h1 := merge_height l r
+          have hmh : height (mergeHeaps l r) ≤ height (Tree.Node l a r) := by
+            have h1 := mergeHeaps_height l r
             simp only [height] at h1 ⊢
             omega
-          have hlt : size (merge l r) < m := by
+          have hlt : size (mergeHeaps l r) < m := by
             have : size (Tree.Node l a r) = m := h
-            have hms := merge_size l r
+            have hms := mergeHeaps_size l r
             simp only [size] at this ⊢
             omega
-          have hih := ih (size (merge l r)) hlt (merge l r) rfl n (le_trans hmh hn)
-          have htm := tMerge_height l r
+          have hih := ih (size (mergeHeaps l r)) hlt (mergeHeaps l r) rfl n (le_trans hmh hn)
+          have htm := tMergeHeaps_height l r
           simp only [height] at hn
-          have hexp : 2 * n * m = 2 * n * size (merge l r) + 2 * n := by
-            have hms := merge_size l r
+          have hexp : 2 * n * m = 2 * n * size (mergeHeaps l r) + 2 * n := by
+            have hms := mergeHeaps_size l r
             have hsz2 : size (Tree.Node l a r) = size l + size r + 1 := rfl
-            have hm : m = size (merge l r) + 1 := by omega
+            have hm : m = size (mergeHeaps l r) + 1 := by omega
             rw [hm]
             ring
           rw [ht, hexp]

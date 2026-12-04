@@ -24,7 +24,7 @@ public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Sorting
 # Sorting regression tests
 
 Concrete computations for the two sorting algorithms
-(`BraunTree.Sorting`): `heapOfA` / `listOfA` via `merge`,
+(`BraunTree.Sorting`): `heapOfA` / `listOfA` via `mergeHeaps`,
 `heapify` / `heapOfB` / `listOfB'` via `delMin`, and the `shuffle100`
 test input (sortedness and multiset via the general theorems, since
 the well-founded-recursive functions do not reduce in the kernel).
@@ -44,7 +44,7 @@ open BraunTree.Sorting
 
 /-- Algorithm A sorts `[3, 1, 2]`. -/
 example : listOfA (heapOfA [3, 1, 2]) = [1, 2, 3] := by
-  simp [listOfA, heapOfA, insert, merge]
+  simp [listOfA, heapOfA, insert, mergeHeaps]
 
 /-- Algorithm B extraction from an Algorithm A heap sorts `[3, 1, 2]` (via `sorted_listOfB`). -/
 example : (listOfB' (heapOfA [3, 1, 2])).Pairwise (· ≤ ·) :=
@@ -58,7 +58,7 @@ example : ((listOfB' (heapOfA [3, 1, 2]) : List Nat) : Multiset Nat) =
 
 /-- Algorithm A sorts `[2, 1, 2]` (duplicate keys). -/
 example : listOfA (heapOfA [2, 1, 2]) = [1, 2, 2] := by
-  simp [listOfA, heapOfA, insert, merge]
+  simp [listOfA, heapOfA, insert, mergeHeaps]
 
 /-- Algorithm B sorts `[2, 1, 2]` end to end (duplicate keys). -/
 example : listOfB' (heapOfB [2, 1, 2]) = [1, 2, 2] := by
@@ -76,18 +76,18 @@ example : (heapify 3 [5, 1, 4, 2]).2 = [2] :=
 example : msetTree (heapify 3 [5, 1, 4, 2]).1 = ({1, 5, 4} : Multiset ℕ) := by
   simp [heapify, siftDown, msetTree]
 
-/-- Sorting's `merge` on two singletons (a concrete computation). -/
-example : merge (Tree.Node Tree.Leaf 0 Tree.Leaf)
+/-- Sorting's `mergeHeaps` on two singletons (a concrete computation). -/
+example : mergeHeaps (Tree.Node Tree.Leaf 0 Tree.Leaf)
     (Tree.Node Tree.Leaf 0 Tree.Leaf) =
     Tree.Node Tree.Leaf 0
       (Tree.Node Tree.Leaf 0 Tree.Leaf) := by
-  simp [merge]
+  simp [mergeHeaps]
 
-/-- `merge` with the empty tree. -/
-example : merge (Tree.Leaf : Tree ℕ)
+/-- `mergeHeaps` with the empty tree. -/
+example : mergeHeaps (Tree.Leaf : Tree ℕ)
     (Tree.Node Tree.Leaf 2 Tree.Leaf) =
     Tree.Node Tree.Leaf 2 Tree.Leaf := by
-  simp [merge]
+  simp [mergeHeaps]
 
 /-- The `shuffle100` test input: a permutation of `0..99`. -/
 def shuffle100 : List Nat :=

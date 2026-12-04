@@ -18,7 +18,7 @@ Both APIs are used on the same `Tree` values, which is possible
 because they share the `Tree` carrier from `BraunTree.Basic`: trees
 built by the priority queue (`heapOfA`) are read through the array
 API (`list`, `lookup1`), and trees built by the array API
-(`Array.ofList`) satisfy the queue API's `braun` / size contracts.
+(`BraunArray.ofList`) satisfy the queue API's `braun` / size contracts.
 -/
 
 @[expose] public section
@@ -44,11 +44,11 @@ example : lookup1 1 (heapOfA [3, 1, 2]) = some 1 := by decide
 
 /-- An array-built tree is `braun` and has the input size. -/
 example (xs : List ℕ) :
-    braun (Array.ofList xs).tree ∧ size (Array.ofList xs).tree = xs.length :=
+    braun (BraunArray.ofList xs).tree ∧ size (BraunArray.ofList xs).tree = xs.length :=
   ⟨ofList_braun xs, ofList_size xs⟩
 
 /-- The array ADT round-trips a list through the shared carrier. -/
-example : (Array.ofList [3, 1, 2]).toList = [3, 1, 2] :=
-  Array.ofList_toList _
+example : (BraunArray.ofList [3, 1, 2]).toList = [3, 1, 2] :=
+  BraunArray.ofList_toList _
 
 end Cslib.Algorithms.Lean.BraunTree.JointTests

@@ -11,7 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.ReplaceMin
 
 /-!
-# ReplaceMin / `merge` / `delMin2` regression tests
+# ReplaceMin / `heapMerge` / `delMin2` regression tests
 
 Concrete computations for the second deletion implementation
 (`BraunTree.ReplaceMin`), plus the `replaceMin_siftDown` bridge and
@@ -39,36 +39,36 @@ example : replaceMin 0 (Tree.Node (Tree.Node Tree.Leaf 1 Tree.Leaf) 2
     siftDown (Tree.Node Tree.Leaf 1 Tree.Leaf) 0 Tree.Leaf :=
   replaceMin_siftDown (by simp [braun, size])
 
-/-- `merge` of two singleton heaps. -/
-example : merge (Tree.Node Tree.Leaf 1 Tree.Leaf)
+/-- `heapMerge` of two singleton heaps. -/
+example : heapMerge (Tree.Node Tree.Leaf 1 Tree.Leaf)
     (Tree.Node Tree.Leaf 2 Tree.Leaf) =
     Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1 Tree.Leaf := by
-  simp [merge]
+  simp [heapMerge]
 
-/-- `merge` with the larger root first (the `a₁ > a₂` branch). -/
-example : merge (Tree.Node Tree.Leaf 2 Tree.Leaf)
+/-- `heapMerge` with the larger root first (the `a₁ > a₂` branch). -/
+example : heapMerge (Tree.Node Tree.Leaf 2 Tree.Leaf)
     (Tree.Node Tree.Leaf 1 Tree.Leaf) =
     Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1 Tree.Leaf := by
-  simp [merge, delLeft, replaceMin]
+  simp [heapMerge, delLeft, replaceMin]
 
-/-- `merge` with the empty tree. -/
-example : merge (Tree.Leaf : Tree ℕ)
+/-- `heapMerge` with the empty tree. -/
+example : heapMerge (Tree.Leaf : Tree ℕ)
     (Tree.Node Tree.Leaf 2 Tree.Leaf) =
     Tree.Node Tree.Leaf 2 Tree.Leaf := by
-  simp [merge]
+  simp [heapMerge]
 
 /-- `delMin2` removes the minimum. -/
 example : delMin2 (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
     Tree.Leaf) =
     Tree.Node Tree.Leaf 2 Tree.Leaf := by
-  simp [delMin2, merge]
+  simp [delMin2, heapMerge]
 
-/-- `delMin2` on a taller heap (`merge` recurses). -/
+/-- `delMin2` on a taller heap (`heapMerge` recurses). -/
 example : delMin2 (Tree.Node (Tree.Node (Tree.Node Tree.Leaf 4 Tree.Leaf) 2
     Tree.Leaf) 1 (Tree.Node Tree.Leaf 3 Tree.Leaf)) =
     Tree.Node (Tree.Node Tree.Leaf 3 Tree.Leaf) 2
       (Tree.Node Tree.Leaf 4 Tree.Leaf) := by
-  simp [delMin2, merge]
+  simp [delMin2, heapMerge]
 
 /-- `delMin2` preserves `braun` and `Heap`, and removes the minimum
     from the multiset (theorem applications). -/
