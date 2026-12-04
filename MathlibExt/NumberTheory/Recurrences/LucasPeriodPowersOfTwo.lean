@@ -14,7 +14,16 @@ import Mathlib.RingTheory.Coprime.Lemmas
 import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceModTwo
 
-/-! # Parity of Lucas sums and returns modulo powers of two -/
+/-!
+# Parity of Lucas sums and returns modulo powers of two
+
+## References
+
+* Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+  Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, pp. 1–41,
+  Theorem 2.14 (p. 22). The return lift uses the doubling identities in Lemma 1.1 (pp. 3–4).
+  <https://math.colgate.edu/~integers/y36/y36.pdf>
+-/
 
 namespace MetaMathlibExt
 
@@ -46,7 +55,22 @@ private theorem two_dvd_lucasV (L : LucasSequenceParams) (hp : Even L.p) (n : �
   | more n h₀ h₁ =>
     exact dvd_sub (dvd_mul_of_dvd_right h₁ _) (dvd_mul_of_dvd_right h₀ _)
 
--- Doubling a return (0, 1) modulo 2^k gives a return modulo 2^(k+1).
+/-- **Doubling a Lucas return modulo a power of two.** Let $U$ be the Lucas sequence with even
+$P$ and nonzero $Q$. For natural numbers $n,k$, if $(U_n,U_{n+1})$ is congruent to $(0,1)$
+modulo $2^{k+1}$, then $(U_{2n},U_{2n+1})$ is congruent to $(0,1)$ modulo $2^{k+2}$. -/
+public theorem lucasU_double_return_two_pow (L : LucasSequenceParams) (hp : Even L.p) {n k : ℕ}
+    (hreturn : (2 : ℤ) ^ (k + 1) ∣ lucasU L n ∧ (2 : ℤ) ^ (k + 1) ∣ lucasU L (n + 1) - 1) :
+    (2 : ℤ) ^ (k + 2) ∣ lucasU L (2 * n) ∧ (2 : ℤ) ^ (k + 2) ∣ lucasU L (2 * n + 1) - 1 := by
+  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := hreturn
+  have hb' : lucasU L (n + 1) = 1 + 2 ^ (k + 1) * b := by omega
+  obtain ⟨hd, ho, -⟩ := lucasU_two_mul_and_lucasU_dvd L
+  rw [hd n, ho n, pow_succ (2 : ℤ) (k + 1)]
+  constructor
+  · exact mul_dvd_mul ⟨a, ha⟩ (two_dvd_lucasV L hp n)
+  · refine ⟨b + 2 ^ k * (b ^ 2 - L.q * a ^ 2), ?_⟩
+    rw [ha, hb', pow_succ' (2 : ℤ) k]
+    ring
+
 private theorem pow_two_return (L : LucasSequenceParams) (hp : Even L.p) (hq : Odd L.q) (k : ℕ) :
     (2 : ℤ) ^ (k + 1) ∣ lucasU L (2 ^ (k + 1)) ∧
       (2 : ℤ) ^ (k + 1) ∣ lucasU L (2 ^ (k + 1) + 1) - 1 := by
@@ -57,20 +81,7 @@ private theorem pow_two_return (L : LucasSequenceParams) (hp : Even L.p) (hq : O
     obtain ⟨b, hb⟩ := hq
     exact ⟨⟨a, by omega⟩, ⟨2 * a ^ 2 - b - 1, by rw [ha, hb]; ring⟩⟩
   | succ k ih =>
-    let n := 2 ^ (k + 1)
-    obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := ih
-    have hb' : lucasU L (n + 1) = 1 + 2 ^ (k + 1) * b := by dsimp [n]; omega
-    obtain ⟨hd, ho, -⟩ := lucasU_two_mul_and_lucasU_dvd L
-    rw [pow_succ' (2 : ℕ) (k + 1), hd, ho]
-    constructor
-    · rw [pow_succ (2 : ℤ)]
-      exact mul_dvd_mul ⟨a, ha⟩ (two_dvd_lucasV L hp n)
-    · change _ ∣ -L.q * lucasU L n ^ 2 + lucasU L (n + 1) ^ 2 - 1
-      change lucasU L n = _ at ha
-      refine ⟨b + 2 ^ k * (b ^ 2 - L.q * a ^ 2), ?_⟩
-      rw [ha, hb']
-      simp only [pow_succ (2 : ℤ)]
-      ring
+    simpa only [pow_succ' (2 : ℕ) (k + 1)] using lucasU_double_return_two_pow L hp ih
 
 -- The recurrence argument also holds without the source's nondegeneracy hypothesis.
 set_option linter.unusedVariables false in
