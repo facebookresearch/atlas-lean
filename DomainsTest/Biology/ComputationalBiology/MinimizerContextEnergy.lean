@@ -338,9 +338,10 @@ example : energy hw2 c011 ≠ 2 / 3 := by
   rw [energy_c011]
   norm_num
 
-/-- The baseline energy of a context with distinct `k`-mers. -/
+/-- The baseline energy of a context with distinct `k`-mers, by
+`expect_charged_of_not_hasRepeatedTmer`. -/
 example : energy hw2 c012 = 2 / ((2 : ℝ) + 1) :=
-  energy_eq_of_not_hasRepeatedTmer hw2 c012 not_hasRepeatedTmer_c012
+  expect_charged_of_not_hasRepeatedTmer hw2 c012 not_hasRepeatedTmer_c012
 
 /-- In `0 1 1` the start `2` never holds the leftmost smallest `1`-mer: probability `0`. -/
 example : 𝔼 π : Equiv.Perm (Fin 1 → Fin 2),
