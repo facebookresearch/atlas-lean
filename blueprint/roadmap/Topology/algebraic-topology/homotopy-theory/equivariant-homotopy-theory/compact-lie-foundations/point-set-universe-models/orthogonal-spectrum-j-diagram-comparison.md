@@ -4,7 +4,7 @@ The point-set category of orthogonal $G$-spectra is isomorphic to the category o
 
 ## Proof sketch
 
-From an orthogonal spectrum, the action of a pair(f,x) uses suspension by the complement vector followed by the isometry to the target representation. Unit and associativity give functoriality. Conversely, evaluate a J_G-functor on the inclusion V into V direct-sum W with complementary vector w to obtain its structure map. The constructions are inverse and preserve the fixed equivariant maps.
+For a linear isometric embedding f:V to W, choose coordinates R^d on the ordinary orthogonal complement of f(V), where d=dim(W)−dim(V). Use the structure map with the admitted trivial representation R^d, followed by the resulting nonequivariant isometry V direct-sum R^d to W. Naturality for all isometries makes this independent of the chosen complement coordinates and equivariant under conjugation. Conversely, evaluate a J_G-functor on the inclusion V into V direct-sum W with complementary vector w to obtain its structure map. The constructions are inverse and preserve the fixed equivariant maps.
 
 ## Depends on
 

@@ -11,6 +11,10 @@ For a morphism between W and W_prime, compose its J_G factor with J_G(R^n,W), th
 - [Same-dimension evaluation is a G-homeomorphism](same-dimension-evaluation-homeomorphism.md)
 - [Finite indexing representations and cofinal collections](universe-indexing-representations.md)
 
+## Proof depends on
+
+- [Represented free orthogonal G-spectra](represented-free-orthogonal-g-spectrum.md)
+
 ## Sources
 
 - M. A. Mandell and J. P. May, Equivariant orthogonal spectra and S-modules, Memoirs of the American Mathematical Society159, no755 (2002) — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/MM.pdf), V Definition1.2 and formula(1.3), printed pp69–70.
