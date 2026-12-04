@@ -97,7 +97,8 @@ lemma R_sub_le_of_ge {a v w : ℝ} (ha : 1 < a) (hav : a ≤ v) (hvw : v ≤ w) 
     (hasDerivAt_R' (ha.trans_le hx)).add ((hasDerivAt_id x).const_mul c) |>.congr_deriv (by simp)
   have hmono := monotoneOn_of_deriv_nonneg (convex_Ici a)
     (fun x (hx : x ∈ Ici a) => (hd hx).continuousAt.continuousWithinAt)
-    (fun x (hx : x ∈ interior (Ici a)) => (hd (interior_subset hx)).differentiableAt.differentiableWithinAt)
+    (fun x (hx : x ∈ interior (Ici a)) =>
+      (hd (interior_subset hx)).differentiableAt.differentiableWithinAt)
     (by
       intro x hx
       have hxa : a ≤ x := interior_subset hx
