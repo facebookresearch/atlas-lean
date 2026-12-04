@@ -693,4 +693,251 @@ theorem exists_hasDerivAt_fixationProb_w (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
   · obtain ⟨D, hD⟩ := BinomialChain.exists_hasDerivAt_fixationProb hev hξ' i
     exact ⟨D, hD, fun h => absurd h hdom⟩
 
+/-! ### The standing assumption -/
+
+-- At `w = 0` both fitnesses are `1`.
+theorem fitA_zero (N : ℕ) (a b : ℝ) (i : ℕ) : fitA N a b 0 i = 1 := by simp [fitA]
+
+theorem fitB_zero (N : ℕ) (c d : ℝ) (i : ℕ) : fitB N c d 0 i = 1 := by simp [fitB]
+
+-- The standing assumption fails at `w = 0`.
+theorem not_strongSelection_zero (a b c d : ℝ) (N₀ : ℕ) (α γ : ℝ) :
+    ¬ StrongSelection a b c d 0 N₀ α γ := by
+  rintro ⟨hN₀, -, -, hγ, hr⟩
+  have h := (hr N₀ le_rfl 1 le_rfl (by omega)).2
+  rw [fitA_zero, fitB_zero, div_one] at h
+  linarith
+
+-- Strict dominance of `A`, `a > c` and `b > d`, gives the standing assumption, with
+-- `N₀ = max 3 ⌈3 + 2c / m⌉`, `m = min (a - c) (b - d)`, `α = (1 - w + w min(c, d)) / F` and
+-- `γ = 1 - w m / (4 F)`, `F = 1 - w + w max(a, b)`.
+theorem exists_strongSelection (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hw0 : 0 < w) (hw1 : w ≤ 1) (hca : c < a) (hdb : d < b) :
+    ∃ N₀ α γ, StrongSelection a b c d w N₀ α γ := by
+  have hm0 : 0 < min (a - c) (b - d) := lt_min (sub_pos.mpr hca) (sub_pos.mpr hdb)
+  set m := min (a - c) (b - d) with hm
+  have hF : 0 < 1 - w + w * max a b := one_sub_add_mul_pos hw0.le hw1 (lt_max_of_lt_left ha)
+  have hG : 0 < 1 - w + w * min c d := one_sub_add_mul_pos hw0.le hw1 (lt_min hc hd)
+  set F := 1 - w + w * max a b with hFdef
+  set G := 1 - w + w * min c d with hGdef
+  have key : ∀ N : ℕ, max 3 ⌈3 + 2 * c / m⌉₊ ≤ N → ∀ i : ℕ, 1 ≤ i → i < N →
+      G / F ≤ fitB N c d w i / fitA N a b w i ∧
+        fitB N c d w i / fitA N a b w i ≤ 1 - w * m / (4 * F) := by
+    intro N hN i hi1 hiN
+    have hN3 : 3 ≤ N := le_trans (le_max_left _ _) hN
+    have hNc : 3 + 2 * c / m ≤ (N : ℝ) := Nat.ceil_le.mp (le_trans (le_max_right _ _) hN)
+    have hNr : (3 : ℝ) ≤ N := by exact_mod_cast hN3
+    have hM : (0 : ℝ) < (N : ℝ) - 1 := by linarith
+    have hi1r : (0 : ℝ) ≤ (i : ℝ) - 1 := by
+      have : (1 : ℝ) ≤ i := by exact_mod_cast hi1
+      linarith
+    have hiNr : (0 : ℝ) ≤ (N : ℝ) - i - 1 := by
+      have : (i : ℝ) + 1 ≤ N := by exact_mod_cast hiN
+      linarith
+    have hi0r : (0 : ℝ) ≤ (i : ℝ) := Nat.cast_nonneg i
+    have hf := fitA_pos (by omega) ha hb hw0.le hw1 hi1 hiN.le (a := a) (b := b) (N := N)
+    have hg := fitB_pos (by omega) hc hd hw0.le hw1 hiN (c := c) (d := d) (N := N)
+    have hfA : fitA N a b w i =
+        1 - w + w * ((a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1)) := rfl
+    have hfB : fitB N c d w i =
+        1 - w + w * ((c * (i : ℝ) + d * ((N : ℝ) - i - 1)) / ((N : ℝ) - 1)) := rfl
+    -- the expected payoffs lie between the payoffs
+    have hpA : (a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1) ≤ max a b := by
+      rw [div_le_iff₀ hM]
+      nlinarith [mul_le_mul_of_nonneg_right (le_max_left a b) hi1r,
+        mul_le_mul_of_nonneg_right (le_max_right a b) (by linarith : (0 : ℝ) ≤ (N : ℝ) - i)]
+    have hpB : min c d ≤ (c * (i : ℝ) + d * ((N : ℝ) - i - 1)) / ((N : ℝ) - 1) := by
+      rw [le_div_iff₀ hM]
+      nlinarith [mul_le_mul_of_nonneg_right (min_le_left c d) hi0r,
+        mul_le_mul_of_nonneg_right (min_le_right c d) hiNr]
+    -- the payoff advantage of `A` is at least `m / 4`
+    have hmN : 3 * m + 2 * c ≤ m * N := by
+      have h := mul_le_mul_of_nonneg_left hNc hm0.le
+      have he : m * (3 + 2 * c / m) = 3 * m + 2 * c := by field_simp
+      linarith
+    have hadv : m / 4 ≤ (a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1) -
+        (c * (i : ℝ) + d * ((N : ℝ) - i - 1)) / ((N : ℝ) - 1) := by
+      rw [← sub_div, le_div_iff₀ hM]
+      nlinarith [mul_le_mul_of_nonneg_right (min_le_left (a - c) (b - d)) hi1r,
+        mul_le_mul_of_nonneg_right (min_le_right (a - c) (b - d)) hiNr]
+    have hfle : fitA N a b w i ≤ F := by
+      rw [hfA, hFdef]
+      nlinarith [mul_le_mul_of_nonneg_left hpA hw0.le]
+    have hgge : G ≤ fitB N c d w i := by
+      rw [hfB, hGdef]
+      nlinarith [mul_le_mul_of_nonneg_left hpB hw0.le]
+    have hgap : w * m / 4 ≤ fitA N a b w i - fitB N c d w i := by
+      rw [hfA, hfB]
+      nlinarith [mul_le_mul_of_nonneg_left hadv hw0.le]
+    constructor
+    · rw [div_le_div_iff₀ hF hf]
+      nlinarith [mul_le_mul_of_nonneg_left hfle hG.le, mul_le_mul_of_nonneg_left hgge hf.le]
+    · rw [div_le_iff₀ hf]
+      have h1 : w * m / (4 * F) * fitA N a b w i ≤ w * m / 4 := by
+        rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+        have := mul_le_mul_of_nonneg_left hfle (by positivity : (0 : ℝ) ≤ w * m)
+        nlinarith
+      nlinarith
+  refine ⟨max 3 ⌈3 + 2 * c / m⌉₊, G / F, 1 - w * m / (4 * F),
+    ⟨le_trans (by norm_num) (le_max_left _ _), div_pos hG hF, ?_, ?_, key⟩⟩
+  · have h := key (max 3 ⌈3 + 2 * c / m⌉₊) le_rfl 1 le_rfl
+      (lt_of_lt_of_le (by norm_num) (le_max_left _ _))
+    exact h.1.trans h.2
+  · have : 0 < w * m / (4 * F) := by positivity
+    linarith
+
+/-! ### Moran-type bounds and their large-population consequences -/
+
+-- The bounds are fixation probabilities of the Moran process with constant fitness `ρ⁻¹`.
+theorem moranFixation_inv {ρ : ℝ} (hρ1 : ρ < 1) (N i : ℕ) :
+    MathlibExt.Biology.PopulationGenetics.Moran.moranFixation ρ⁻¹ N i =
+      (1 - ρ ^ i) / (1 - ρ ^ N) := by
+  unfold MathlibExt.Biology.PopulationGenetics.Moran.moranFixation
+  rw [ite_eq_right (inv_ne_one.mpr hρ1.ne), inv_inv]
+
+-- `(1 - ρ^i) / (1 - ρ^N) ≥ 1 - ρ^i` for `0 ≤ ρ < 1` and `N ≥ 1`.
+private theorem one_sub_pow_le_div {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {N : ℕ} (hN : 1 ≤ N)
+    (i : ℕ) : 1 - ρ ^ i ≤ (1 - ρ ^ i) / (1 - ρ ^ N) := by
+  have hden : 0 < 1 - ρ ^ N := sub_pos.mpr (pow_lt_one₀ hρ0 hρ1 (by omega))
+  have hden1 : 1 - ρ ^ N ≤ 1 := by linarith [pow_nonneg hρ0 N]
+  have hnum : 0 ≤ 1 - ρ ^ i := sub_nonneg.mpr (pow_le_one₀ hρ0 hρ1.le)
+  rw [le_div_iff₀ hden]
+  nlinarith
+
+-- Under the standing assumption, `1 - ρ^i ≤ p_N(i)` for every `N ≥ N₀` and every state `i`.
+private theorem one_sub_pow_le_fixationProb (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {N₀ : ℕ} {α γ : ℝ}
+    (h : StrongSelection a b c d w N₀ α γ) {N : ℕ} (hN : N₀ ≤ N) (i : Fin (N + 1)) :
+    1 - exp (-2 * (1 - γ)) ^ (i : ℕ) ≤ fixationProb N a b c d w i := by
+  obtain ⟨hN₀, hα, hαγ, hγ, hr⟩ := h
+  have hρ1 : exp (-2 * (1 - γ)) < 1 := exp_lt_one_iff.mpr (by nlinarith)
+  exact (one_sub_pow_le_div (exp_pos _).le hρ1 (by omega) i).trans
+    (fixationProb_mem_bounds (by omega) ha hb hc hd hw0 hw1 hα hαγ hγ (hr N hN) i).1
+
+/-- **Moran-type bounds for the frequency-dependent Wright–Fisher game.** Let `f_N = fitA` and
+`g_N = fitB` be the fitnesses and `p_N(i) = fixationProb N a b c d w i` the fixation probability of
+strategy `A` from `i` individuals in the frequency-dependent Wright–Fisher chain on `{0, …, N}`,
+which moves from `j` to `Bin(N, ξ_N(j))` with `ξ_N = xi`. Then:
+
+1. At `w = 0`, `f_N(i) = g_N(i) = 1` for all `N` and `i`, and the standing assumption
+   `StrongSelection a b c d 0 N₀ α γ` fails for all `a, b, c, d, N₀, α, γ`.
+2. If `a, b, c, d > 0`, `0 < w ≤ 1`, `a > c` and `b > d`, then
+   `StrongSelection a b c d w N₀ α γ` holds for some `N₀`, `α` and `γ`.
+3. Let `a, b, c, d > 0`, `0 ≤ w ≤ 1` and `StrongSelection a b c d w N₀ α γ`: `N₀ ≥ 2`,
+   `0 < α ≤ γ < 1`, and `α ≤ g_N(i) / f_N(i) ≤ γ` for all `N ≥ N₀` and `1 ≤ i ≤ N - 1`. Let
+   `ρ = e^{-2(1-γ)}` and `θ = e^{-2(1-α)/α}`. Then:
+   * for every `N ≥ N₀` and every state `i` of `{0, …, N}`,
+     `(1 - ρ^i) / (1 - ρ^N) ≤ p_N(i) ≤ (1 - θ^i) / (1 - θ^N)`;
+   * for all natural numbers `N` and `i`, these bounds are the fixation probabilities
+     `moranFixation ρ⁻¹ N i` and `moranFixation θ⁻¹ N i` of the Moran process with constant
+     fitness ratios `ρ⁻¹` and `θ⁻¹`
+     (`MathlibExt.Biology.PopulationGenetics.Moran.moranFixation`);
+   * for every natural number `i ≥ 1`, `liminf_{N → ∞} p_N(i) > 0`, where `p_N(i)` is read at the
+     state `i mod (N + 1)` of `{0, …, N}` (`Fin.ofNat`), which is `i` once `N ≥ i`;
+   * for every choice of states `i_N` of `{0, …, N}` with `i_N → ∞`, `p_N(i_N) → 1`;
+   * for every `N ≥ N₀`, `p_N` is strictly increasing on `{0, …, N}`;
+   * if moreover `w < 1`, `c < a` and `d < b`, then for every `N ≥ N₀` and every
+     `1 ≤ i ≤ N - 1`, the partial derivatives of `p_N(i)` in each of `a`, `b`, `c`, `d` and `w`
+     exist at `(a, b, c, d, w)`, with `∂p_N(i)/∂b > 0`, `∂p_N(i)/∂c < 0`, `∂p_N(i)/∂w > 0`, and,
+     for `N ≥ 3`, `∂p_N(i)/∂a > 0` and `∂p_N(i)/∂d < 0`.
+
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, *Moran-type bounds for the
+fixation probability in a frequency-dependent Wright–Fisher model*, arXiv:1609.00838 (2016):
+Assumption 2.1 and Assumption 1′ with the dominance read as `a > c`, `b > d` (Section 2), Lemma 3.3
+and Theorem 3.4 (the bounds), Corollary 3.7 (monotonicity in `i` and in the parameters, whose
+`∂p_N(i)/∂w > 0` holds at the points where the standing assumption holds for the given `N`), and
+the large-population consequences of Theorem 3.4; published in J. Math. Biol. 76 (2018), 1–35,
+Theorem 5, Lemma 4, Corollaries 8 and 9. The proofs here use no optional stopping and no coupling:
+see `MathlibExt.Probability.BinomialChain`. -/
+theorem moranTypeBounds_frequencyDependentWrightFisher :
+    (∀ (N : ℕ) (a b c d : ℝ) (i : ℕ), fitA N a b 0 i = 1 ∧ fitB N c d 0 i = 1) ∧
+    (∀ (a b c d : ℝ) (N₀ : ℕ) (α γ : ℝ), ¬ StrongSelection a b c d 0 N₀ α γ) ∧
+    (∀ a b c d w : ℝ, 0 < a → 0 < b → 0 < c → 0 < d → 0 < w → w ≤ 1 → c < a → d < b →
+      ∃ N₀ α γ, StrongSelection a b c d w N₀ α γ) ∧
+    ∀ (a b c d w : ℝ) (N₀ : ℕ) (α γ : ℝ), 0 < a → 0 < b → 0 < c → 0 < d → 0 ≤ w → w ≤ 1 →
+      StrongSelection a b c d w N₀ α γ →
+      (∀ N, N₀ ≤ N → ∀ i : Fin (N + 1),
+        (1 - exp (-2 * (1 - γ)) ^ (i : ℕ)) / (1 - exp (-2 * (1 - γ)) ^ N) ≤
+            fixationProb N a b c d w i ∧
+          fixationProb N a b c d w i ≤
+            (1 - exp (-2 * (1 - α) / α) ^ (i : ℕ)) / (1 - exp (-2 * (1 - α) / α) ^ N)) ∧
+      (∀ N i : ℕ,
+        MathlibExt.Biology.PopulationGenetics.Moran.moranFixation (exp (-2 * (1 - γ)))⁻¹ N i =
+            (1 - exp (-2 * (1 - γ)) ^ i) / (1 - exp (-2 * (1 - γ)) ^ N) ∧
+          MathlibExt.Biology.PopulationGenetics.Moran.moranFixation
+              (exp (-2 * (1 - α) / α))⁻¹ N i =
+            (1 - exp (-2 * (1 - α) / α) ^ i) / (1 - exp (-2 * (1 - α) / α) ^ N)) ∧
+      (∀ i : ℕ, 1 ≤ i →
+        0 < liminf (fun N => fixationProb N a b c d w (Fin.ofNat (N + 1) i)) atTop) ∧
+      (∀ iN : (N : ℕ) → Fin (N + 1), Tendsto (fun N => (iN N : ℕ)) atTop atTop →
+        Tendsto (fun N => fixationProb N a b c d w (iN N)) atTop (𝓝 1)) ∧
+      (∀ N, N₀ ≤ N → StrictMono (fixationProb N a b c d w)) ∧
+      (w < 1 → c < a → d < b → ∀ N, N₀ ≤ N → ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N →
+        (∃ D, HasDerivAt (fun x => fixationProb N x b c d w i) D a ∧ (3 ≤ N → 0 < D)) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a x c d w i) D b ∧ 0 < D) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a b x d w i) D c ∧ D < 0) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a b c x w i) D d ∧ (3 ≤ N → D < 0)) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a b c d x i) D w ∧ 0 < D)) := by
+  refine ⟨fun N a b c d i => ⟨fitA_zero N a b i, fitB_zero N c d i⟩, not_strongSelection_zero,
+    fun a b c d w ha hb hc hd hw0 hw1 hca hdb =>
+      exists_strongSelection ha hb hc hd hw0 hw1 hca hdb,
+    fun a b c d w N₀ α γ ha hb hc hd hw0 hw1 h => ?_⟩
+  have h' := h
+  obtain ⟨hN₀, hα, hαγ, hγ, hr⟩ := h'
+  have hw : 0 < w := by
+    rcases eq_or_lt_of_le hw0 with hw | hw
+    · exact absurd (hw ▸ h) (not_strongSelection_zero a b c d N₀ α γ)
+    · exact hw
+  have hρ0 : 0 < exp (-2 * (1 - γ)) := exp_pos _
+  have hρ1 : exp (-2 * (1 - γ)) < 1 := exp_lt_one_iff.mpr (by nlinarith)
+  have hθ1 : exp (-2 * (1 - α) / α) < 1 := by
+    refine exp_lt_one_iff.mpr ?_
+    have : 0 < 2 * (1 - α) / α := by
+      have : 0 < 1 - α := by linarith
+      positivity
+    linarith [show -2 * (1 - α) / α = -(2 * (1 - α) / α) by ring]
+  refine ⟨fun N hN i => fixationProb_mem_bounds (by omega) ha hb hc hd hw0 hw1 hα hαγ hγ
+      (hr N hN) i,
+    fun N i => ⟨moranFixation_inv hρ1 N i, moranFixation_inv hθ1 N i⟩, fun i hi => ?_,
+    fun iN hiN => ?_, fun N hN => strictMono_fixationProb (by omega) ha hb hc hd hw0 hw1,
+    fun hw1' hca hdb N hN i hi0 hiN => ⟨exists_hasDerivAt_fixationProb_a (by omega) ha hb hc hd
+      hw hw1 hi0 hiN, exists_hasDerivAt_fixationProb_b (by omega) ha hb hc hd hw hw1 hi0 hiN,
+      exists_hasDerivAt_fixationProb_c (by omega) ha hb hc hd hw hw1 hi0 hiN,
+      exists_hasDerivAt_fixationProb_d (by omega) ha hb hc hd hw hw1 hi0 hiN, ?_⟩⟩
+  · -- `liminf_N p_N(i) ≥ 1 - ρ^i > 0`
+    have hpos : 0 < 1 - exp (-2 * (1 - γ)) ^ i :=
+      sub_pos.mpr (pow_lt_one₀ hρ0.le hρ1 (by omega))
+    have hev : ∀ᶠ N in atTop,
+        1 - exp (-2 * (1 - γ)) ^ i ≤ fixationProb N a b c d w (Fin.ofNat (N + 1) i) := by
+      filter_upwards [eventually_ge_atTop (max N₀ i)] with N hN
+      have hval : ((Fin.ofNat (N + 1) i : Fin (N + 1)) : ℕ) = i := by
+        rw [Fin.val_ofNat, Nat.mod_eq_of_lt (by have := le_of_max_le_right hN; omega)]
+      have := one_sub_pow_le_fixationProb ha hb hc hd hw0 hw1 h (le_of_max_le_left hN)
+        (Fin.ofNat (N + 1) i)
+      rwa [hval] at this
+    have hbdd : IsBoundedUnder (· ≤ ·) atTop
+        fun N => fixationProb N a b c d w (Fin.ofNat (N + 1) i) := by
+      refine isBoundedUnder_of_eventually_le (a := 1) ?_
+      filter_upwards [eventually_ge_atTop (max N₀ 2)] with N hN
+      exact BinomialChain.fixationProb_le_one
+        (isAbsorbing (le_of_max_le_right hN) ha hb hc hd hw0 hw1) _
+    exact hpos.trans_le (le_liminf_of_le hbdd.isCoboundedUnder_ge hev)
+  · -- squeeze between `1 - ρ^{i_N}` and `1`
+    have hlow : Tendsto (fun N => 1 - exp (-2 * (1 - γ)) ^ (iN N : ℕ)) atTop (𝓝 1) := by
+      have := ((tendsto_pow_atTop_nhds_zero_of_lt_one hρ0.le hρ1).comp hiN).const_sub 1
+      simpa using this
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
+    · filter_upwards [eventually_ge_atTop N₀] with N hN
+      exact one_sub_pow_le_fixationProb ha hb hc hd hw0 hw1 h hN (iN N)
+    · filter_upwards [eventually_ge_atTop (max N₀ 2)] with N hN
+      exact BinomialChain.fixationProb_le_one
+        (isAbsorbing (le_of_max_le_right hN) ha hb hc hd hw0 hw1) _
+  · -- `∂p_N(i)/∂w > 0`: the standing assumption at `N` gives `g_N < f_N` at the interior states
+    obtain ⟨D, hD, hDpos⟩ := exists_hasDerivAt_fixationProb_w (by omega) ha hb hc hd hw hw1' hi0 hiN
+    refine ⟨D, hD, hDpos fun j hj1 hjN => ?_⟩
+    have hf := fitA_pos (by omega) ha hb hw0 hw1 hj1 hjN.le (a := a) (b := b) (N := N)
+    have := (hr N hN j hj1 hjN).2
+    rw [div_le_iff₀ hf] at this
+    nlinarith
+
 end Domains.Biology.Ecology.FrequencyDependentWrightFisher
