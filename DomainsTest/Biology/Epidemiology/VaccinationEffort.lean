@@ -16,6 +16,7 @@ import Mathlib.Tactic.Linarith
 public section
 
 open Domains.Biology.Epidemiology.VaccinationEffort MeasureTheory Set
+open Domains.Biology.Epidemiology.VaccinationPriority (doses)
 
 namespace DomainsTest.Biology.Epidemiology.VaccinationEffort
 
@@ -55,7 +56,7 @@ example : zeroModel.Valid := by constructor <;> simp [zeroModel]
 /-- In the disease-free, zero-rate boundary case the unchanged initial state satisfies all six
 balances, at every time, including time zero. No numerical trajectory is used. -/
 example : zeroModel.Solves baseline.rate baseline.path := by
-  simp [Model.Solves, Balance, Mass.Nonnegative, zeroModel, baseline, susceptibleDoses, cumulative]
+  simp [Model.Solves, Balance, Mass.Nonnegative, zeroModel, baseline, susceptibleDoses, doses]
 
 private theorem baseline_unique (x : ℝ → Unit → Mass) (hx : zeroModel.Solves baseline.rate x) :
     EqOn x baseline.path (Ici 0) := by
@@ -67,24 +68,23 @@ private theorem baseline_unique (x : ℝ → Unit → Mass) (hx : zeroModel.Solv
   have hi0 (r : ℝ) (hr₀ : 0 ≤ r) : (x r g).i = 0 := by
     have eq := (hi r hr₀).2
     simp [zeroModel] at eq
-    have hneg : (∫ s in (0 : ℝ)..r, -(x s g).i) ≤ 0 := by
-      rw [intervalIntegral.integral_neg, neg_nonpos]
+    have hneg : -(∫ s in (0 : ℝ)..r, (x s g).i) ≤ 0 := by
+      rw [neg_nonpos]
       exact intervalIntegral.integral_nonneg hr₀ fun s h => (hn s h.1).2.1
     exact le_antisymm (eq.trans_le hneg) (hn r hr₀).2.1
   have hj0 (r : ℝ) (hr₀ : 0 ≤ r) : (x r g).iv = 0 := by
     have eq := (hj r hr₀).2
     simp [zeroModel] at eq
-    have hneg : (∫ s in (0 : ℝ)..r, -(x s g).iv) ≤ 0 := by
-      rw [intervalIntegral.integral_neg, neg_nonpos]
+    have hneg : -(∫ s in (0 : ℝ)..r, (x s g).iv) ≤ 0 := by
+      rw [neg_nonpos]
       exact intervalIntegral.integral_nonneg hr₀ fun s h => (hn s h.1).2.2.2.2.1
     exact le_antisymm (eq.trans_le hneg) (hn r hr₀).2.2.2.2.1
-  have vanish (f : ℝ → ℝ) (hf : ∀ r ≥ 0, f r = 0) : cumulative f t = 0 := by
-    unfold cumulative
+  have vanish (f : ℝ → ℝ) (hf : ∀ r ≥ 0, f r = 0) : (∫ s in (0 : ℝ)..t, f s) = 0 := by
     rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) (fun r h => hf r (by
       rw [uIcc_of_le ht] at h; exact h.1)), intervalIntegral.integral_zero]
   have hr' := (hr t ht).2
   have hz' := (hz t ht).2
-  simp [zeroModel, baseline, susceptibleDoses, cumulative] at hs' hv'
+  simp [zeroModel, baseline, susceptibleDoses, doses] at hs' hv'
   simp [zeroModel, vanish _ hi0, vanish _ hj0] at hr' hz'
   have hi' := hi0 t ht
   have hj' := hj0 t ht
@@ -96,21 +96,23 @@ requirements, even with zero capacity and zero supply. -/
 theorem exists_feasible_zero_resources : ∃ (m : Model Unit) (P : Program Unit),
     m.Valid ∧ Feasible m (fun _ => 0) (fun _ => 0) P := by
   refine ⟨zeroModel, baseline, by constructor <;> simp [zeroModel],
-    ⟨?_, ?_, ?_, ?_, ?_, baseline_unique, ?_, ?_, ?_⟩, ?_, ?_⟩
+    ⟨⟨?_, ?_, ?_, ?_, ?_, baseline_unique, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_⟩⟩
   · intro g; simp [baseline]
   · intro g; exact ⟨0, fun t => (abs_zero (α := ℝ)).le⟩
   · intro g t _; exact le_rfl
-  · intro g t _; simp [baseline, zeroModel, cumulative]
-  · simp [Model.Solves, Balance, Mass.Nonnegative, baseline, zeroModel, susceptibleDoses,
-      cumulative]
+  · intro g t _; simp [baseline, zeroModel, doses]
+  · simp [Model.Solves, Balance, Mass.Nonnegative, baseline, zeroModel, susceptibleDoses, doses]
   · intro g; exact tendsto_const_nhds
   · intro g; exact tendsto_const_nhds
   · intro g
     change Filter.Tendsto (fun t : ℝ => ∫ _ in (0 : ℝ)..t, (0 : ℝ)) Filter.atTop (nhds 0)
     simpa only [intervalIntegral.integral_zero] using
       (tendsto_const_nhds : Filter.Tendsto (fun _ : ℝ => (0 : ℝ)) Filter.atTop (nhds 0))
+  · intro g t _; exact intervalIntegrable_const
+  · intro g t _; exact le_rfl
   · intro t _; simp [baseline]
-  · intro t _; simp [baseline, cumulative]
+  · intro t _; simp [baseline, doses]
+  · intro g t _; simp [baseline, zeroModel, doses]
 
 private def endpoint (a b : ℝ) : Program Unit :=
   { baseline with removed := fun _ => a, removedV := fun _ => b }
@@ -136,17 +138,17 @@ example (a b d k : ℝ) (hd : 0 < d) (hk : k ∈ Ioo (0 : ℝ) 1) :
 /-- At contact with a flat supply curve, even unused delivery capacity cannot support a
 positive aggregate rate in the maximal-effort rule. -/
 example {A B χ : ℝ → ℝ} (h : Effort A B χ) {t : ℝ} (ht : 0 ≤ t)
-    (hit : cumulative χ t = B t) (stock : derivWithin B (Ici 0) t = 0) : χ t = 0 := by
+    (hit : doses χ t = B t) (stock : derivWithin B (Ici 0) t = 0) : χ t = 0 := by
   rw [h.rule t ht, hit, ite_eq_right (lt_irrefl _), stock, min_eq_right (h.capacity_nonneg t ht)]
 
 example {A B χ : ℝ → ℝ} (h : Effort A B χ) {τ t : ℝ} (hτ : 0 ≤ τ) (ht : τ ≤ t)
-    (hit : cumulative χ τ = 1) : min (cumulative χ t) 1 = 1 :=
+    (hit : doses χ τ = 1) : min (doses χ t) 1 = 1 :=
   h.capped_eq_after hτ ht hit.ge
 
 example {A B χ : ℝ → ℝ} (h : Effort A B χ) {t : ℝ} (ht : 0 ≤ t) :
-    min (cumulative χ t) 0 = 0 := by
+    min (doses χ t) 0 = 0 := by
   apply h.capped_eq_after (τ := 0) le_rfl ht
-  simp [cumulative]
+  simp [doses]
 
 /-- Unit delivery capacity with a stock of `b` doses: the switch is already off at `t = b`. -/
 private def stockRate (b t : ℝ) : ℝ := if t < b then 1 else 0
@@ -159,14 +161,14 @@ private theorem stockRate_anti (b : ℝ) : Antitone (stockRate b) := by
     split <;> norm_num
 
 private theorem stockRate_before {b t : ℝ} (ht : 0 ≤ t) (htb : t ≤ b) :
-    cumulative (stockRate b) t = t := by
-  unfold cumulative
+    doses (stockRate b) t = t := by
+  unfold doses
   rw [intervalIntegral.integral_congr_Ioo_of_le (f := stockRate b) (g := fun _ => (1 : ℝ)) ht
     (fun _ hs => ite_eq_left (hs.2.trans_le htb))]
   simp
 
 private theorem stockRate_doses {b t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
-    cumulative (stockRate b) t = min t b := by
+    doses (stockRate b) t = min t b := by
   rcases le_total t b with h | h
   · rw [min_eq_left h]; exact stockRate_before ht h
   · rw [min_eq_right h]
@@ -174,7 +176,7 @@ private theorem stockRate_doses {b t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
     have h₂ : (∫ s in b..t, stockRate b s) = 0 := by
       rw [intervalIntegral.integral_congr_Ioo_of_le (f := stockRate b) (g := fun _ => (0 : ℝ)) h
         (fun _ hs => ite_eq_right (not_lt.mpr hs.1.le)), intervalIntegral.integral_zero]
-    unfold cumulative at h₁ ⊢
+    unfold doses at h₁ ⊢
     rw [← intervalIntegral.integral_add_adjacent_intervals (b := b)
       (stockRate_anti b).intervalIntegrable (stockRate_anti b).intervalIntegrable, h₁, h₂, add_zero]
 
@@ -193,7 +195,7 @@ private theorem flatStock_effort (b : ℝ) (hb : 0 ≤ b) :
 /-- A non-vacuity witness: with unit capacity and half a unit of supply, delivery follows
 capacity before contact, uses zero at and after contact, and never exceeds capacity. -/
 theorem exists_effort_binding_stock : ∃ χ : ℝ → ℝ, Effort (fun _ => 1) (fun _ => 1 / 2) χ ∧
-    (∀ t ≥ 0, cumulative χ t = min t (1 / 2)) ∧ (∀ t ≥ 0, χ t ≤ 1) ∧
+    (∀ t ≥ 0, doses χ t = min t (1 / 2)) ∧ (∀ t ≥ 0, χ t ≤ 1) ∧
     χ 0 = 1 ∧ χ (1 / 2) = 0 ∧ χ 1 = 0 := by
   have he := flatStock_effort (1 / 2) (by norm_num)
   refine ⟨_, he, fun t ht => stockRate_doses (by norm_num) ht, fun t ht => he.le_capacity ht,
@@ -202,10 +204,18 @@ theorem exists_effort_binding_stock : ∃ χ : ℝ → ℝ, Effort (fun _ => 1) 
 /-- The envelope follows the available half-stock before the population cap of one matters. -/
 example {m : Model Unit} (hm : m.Valid) {P : Program Unit}
     (hp : Feasible m (fun _ => 1) (fun _ => 1 / 2) P) {t : ℝ} (ht : 0 ≤ t) :
-    cumulative (P.rate ()) t ≤ min t (1 / 2) := by
+    doses (P.rate ()) t ≤ min t (1 / 2) := by
   have h := hp.total_le_fullEffort hm (flatStock_effort (1 / 2) (by norm_num)) ht
   rw [stockRate_doses (by norm_num : (0 : ℝ) ≤ 1 / 2) ht] at h
   simpa using h.trans (min_le_left _ _)
+
+/-- The resource part of `Feasible` is the companion module's constraint, so its redirection
+of doses to one group (equations (32)–(33) there) keeps capacity, supply and group sizes. -/
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {m : Model ι} {A B : ℝ → ℝ} {P : Program ι}
+    (hP : Feasible m A B P) (v : ι) (hv : 0 ≤ m.size v) :
+    Domains.Biology.Epidemiology.VaccinationPriority.Feasible m.size A B
+      (Domains.Biology.Epidemiology.VaccinationPriority.redirect v (m.size v) P.rate) :=
+  hP.resources.redirect v hv
 
 /-- At zero cumulative standard effort the initial derivative is size times per-capita rate. -/
 example (n u : ℝ) : HasDerivAt (fun t => standardDoses n (u * t)) (n * u) 0 := by

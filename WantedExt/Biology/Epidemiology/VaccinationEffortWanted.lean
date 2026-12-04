@@ -25,6 +25,7 @@ They neither compare finite-time burdens nor identify a priority ordering of gro
 namespace WantedExt.Biology.Epidemiology.VaccinationEffortWanted
 
 open Domains.Biology.Epidemiology.VaccinationEffort MeasureTheory Set
+open Domains.Biology.Epidemiology.VaccinationPriority (doses)
 
 variable {ι : Type*} [Fintype ι]
 
@@ -48,10 +49,10 @@ whose total rate at **every** `t ≥ 0` is `χ(t)` for `X(t) < 1` and zero for `
 theorem_wanted exists_optimal_fullEffort (m : Model ι) (hm : m.Valid) (w : Weights ι)
     (A B χ : ℝ → ℝ) (hχ : Effort A B χ) (hmin : ∃ P, Optimal m A B (burden w) P) :
     (∃ Q, Optimal m A B (burden w) Q ∧
-      ∀ t ≥ 0, ∑ g, cumulative (Q.rate g) t = min (cumulative χ t) 1) ∧
+      ∀ t ≥ 0, ∑ g, doses (Q.rate g) t = min (doses χ t) 1) ∧
     ((∀ᵐ t ∂volume.restrict (Ici (0 : ℝ)), ContinuousWithinAt χ (Ici 0) t) →
       ∃ Q, Optimal m A B (burden w) Q ∧ ∀ t ≥ 0,
-        ∑ g, Q.rate g t = if cumulative χ t < 1 then χ t else 0)
+        ∑ g, Q.rate g t = if doses χ t < 1 then χ t else 0)
 
 /-- Theorem 3. In a valid model with `Effort A B χ`, suppose `P`
 minimizes `J(V) = burden w V + F(V.finalDoses)` over feasible programs for an arbitrary
@@ -59,8 +60,8 @@ function `F` of the terminal group-dose vector. Write `T = ∑ g, P.finalDoses g
 `X(t) = ∫₀ᵗ χ`. There exists a minimizer `Q` of the same objective with
 `Q.finalDoses = P.finalDoses` and `∑ g, ∫₀ᵗ Q.rate g = min(X(t), T)` at every `t ≥ 0`.
 
-If `χ` is continuous within `[0,∞)` almost everywhere there, a minimizer with that same
-terminal vector has total rate `χ(t)` when `X(t) < T` and zero when `X(t) ≥ T`, for every
+If `χ` is continuous within `[0,∞)` almost everywhere there, there is a minimizer with that same
+terminal vector whose total rate is `χ(t)` when `X(t) < T` and zero when `X(t) ≥ T`, for every
 `t ≥ 0`. This convention assigns zero at a finite switch without changing any integral; the
 cumulative formula also covers a target approached only as `t → ∞` (Appendix A.6). -/
 theorem_wanted exists_optimal_stoppedEffort (m : Model ι) (hm : m.Valid) (w : Weights ι)
@@ -69,9 +70,9 @@ theorem_wanted exists_optimal_stoppedEffort (m : Model ι) (hm : m.Valid) (w : W
     let target := ∑ g, P.finalDoses g
     let J := fun V => burden w V + F V.finalDoses
     (∃ Q, Optimal m A B J Q ∧ Q.finalDoses = P.finalDoses ∧
-      ∀ t ≥ 0, ∑ g, cumulative (Q.rate g) t = min (cumulative χ t) target) ∧
+      ∀ t ≥ 0, ∑ g, doses (Q.rate g) t = min (doses χ t) target) ∧
     ((∀ᵐ t ∂volume.restrict (Ici (0 : ℝ)), ContinuousWithinAt χ (Ici 0) t) →
       ∃ Q, Optimal m A B J Q ∧ Q.finalDoses = P.finalDoses ∧ ∀ t ≥ 0,
-        ∑ g, Q.rate g t = if cumulative χ t < target then χ t else 0)
+        ∑ g, Q.rate g t = if doses χ t < target then χ t else 0)
 
 end WantedExt.Biology.Epidemiology.VaccinationEffortWanted
