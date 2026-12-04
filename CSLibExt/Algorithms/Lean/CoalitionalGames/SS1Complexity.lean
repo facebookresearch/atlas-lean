@@ -127,7 +127,8 @@ private theorem half_sublist_iff_sorted (a : List ℕ) :
     rw [hs'p.sum_eq]
     omega
 
-/-- **Correctness of the instance map.** -/
+/-- **Correctness of the instance map.** A list `a` is a PARTITION yes-instance exactly when
+`partitionToSS1 a` is an SS1 yes-instance. -/
 theorem partitionFeasible_iff_isSS1Yes (a : List ℕ) :
     PartitionFeasible a ↔ IsSS1Yes (partitionToSS1 a) := by
   unfold partitionToSS1 PartitionFeasible
@@ -161,7 +162,8 @@ theorem not_isSS1Yes_ss1Weights_two : ¬ IsSS1Yes (ss1Weights [2]) := by
   have : ∀ zs ∈ ([2] : List ℕ).sublists, 2 * zs.sum ≠ 2 := by decide
   exact this ys (List.mem_sublists.2 hys) hsum
 
-/-- **The bitstring map preserves answers, on every input.** -/
+/-- **The bitstring map preserves answers, on every input.** `partitionDec x = ss1Dec (ss1Reduce x)`
+for every bitstring `x`, malformed ones included. -/
 theorem partitionDec_eq_ss1Dec_ss1Reduce (x : List Bool) :
     partitionDec x = ss1Dec (ss1Reduce x) := by
   classical

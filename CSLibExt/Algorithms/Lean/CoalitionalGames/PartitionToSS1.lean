@@ -65,6 +65,8 @@ def ss1Weights (a : List ℕ) : List ℕ := a ++ [1]
 def ss1Player (a : List ℕ) : Fin (ss1Weights a).length :=
   ⟨a.length, by simp [ss1Weights]⟩
 
+/-- **The strict-majority quota of the reduced instance.** For a list `a` with even sum, the
+strict-majority quota of `a ++ [1]` is `a.sum / 2 + 1`. -/
 theorem ss1Quota_ss1Weights (a : List ℕ) (h : Even a.sum) :
     majorityQuota (ss1Weights a) = a.sum / 2 + 1 := by
   obtain ⟨m, hm⟩ := h
@@ -74,7 +76,8 @@ theorem ss1Quota_ss1Weights (a : List ℕ) (h : Even a.sum) :
 theorem get_ss1Player (a : List ℕ) : (ss1Weights a).get (ss1Player a) = 1 := by
   simp [ss1Weights, ss1Player]
 
-/-- **The SS1 ordering holds.** -/
+/-- **The SS1 ordering holds.** If `a` is nonincreasing and every entry of `a` is at least `1`,
+then `a ++ [1]` is nonincreasing. -/
 theorem ss1Weights_sorted (a : List ℕ) (hs : a.Pairwise (· ≥ ·)) (hp : ∀ x ∈ a, 1 ≤ x) :
     (ss1Weights a).Pairwise (· ≥ ·) := by
   rw [ss1Weights, List.pairwise_append]
@@ -112,7 +115,9 @@ theorem shapleyFormula_ss1_pos_iff (a : List ℕ) (h : Even a.sum) :
     obtain ⟨S, hiS, hsum⟩ := (this _).1 ⟨ys, hys, rfl⟩
     exact ⟨S, hiS, hsum ▸ hS⟩
 
-/-- **The subset-sum decision answers the reduced instance.** -/
+/-- **The subset-sum decision answers the reduced instance.** For a list `a` with even sum,
+`positivePower` on the weights `a ++ [1]`, the strict-majority quota and the last player returns
+`true` exactly when some sublist of `a` sums to half of `a`'s sum. -/
 theorem positivePower_ss1_iff (a : List ℕ) (h : Even a.sum) :
     (positivePower (ss1Weights a) (majorityQuota (ss1Weights a)) (ss1Player a)).ret = true ↔
       ∃ ys : List ℕ, ys.Sublist a ∧ 2 * ys.sum = a.sum := by

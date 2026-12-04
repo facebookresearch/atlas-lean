@@ -58,6 +58,18 @@ example : (ss1Weights [3, 3, 2]).Pairwise (· ≥ ·) :=
 
 /-! ### The bitstring map -/
 
+/-- The even branch on an unsorted list with a zero: `(1, 0, 3, 2)` has total `6` and the half-sum
+sublist `[3]`, so its image is an SS1 yes-instance. -/
+example : IsSS1Yes (partitionToSS1 [1, 0, 3, 2]) :=
+  (partitionFeasible_iff_isSS1Yes _).1 ⟨[3], by decide, by decide⟩
+
+/-- `(1, 0, 3)` has even total `4` but no sublist summing to `2`, so its image is not. -/
+example : ¬ IsSS1Yes (partitionToSS1 [1, 0, 3]) := by
+  rw [← partitionFeasible_iff_isSS1Yes]
+  rintro ⟨s, hs, hsum⟩
+  have : ∀ zs ∈ ([1, 0, 3] : List ℕ).sublists, zs.sum * 2 ≠ 4 := by decide
+  exact this s (List.mem_sublists.2 hs) hsum
+
 /-- An odd total goes to the fixed no-instance. -/
 example : partitionToSS1 [3, 3, 1] = [2, 1] := by decide +kernel
 
