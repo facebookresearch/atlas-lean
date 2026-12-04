@@ -18,12 +18,14 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-! # Existence of ironed virtual values for continuous densities
 
-For a continuous positive density `f` on `[0, h]`, ironing exists. In tail-quantile coordinates
-`q = 1 - F v`, posting the price `v` earns `v (1 - F v)`. The least concave majorant of this
-revenue curve is the infimum of the lines above it, and the ironed value at `v` is the left
-derivative of the majorant at `1 - F v`. Its tail integral is the majorant itself, so it
-dominates the revenue curve, with equality at both ends, and where the majorant lies strictly
-above the curve it is affine near the point, so the ironed value is locally constant.
+For a normalized density `f` that is continuous and positive on `[0, h]`, ironing exists. In
+tail-quantile coordinates `q = 1 - F v`, posting a price `v ∈ [0, h]` earns `v (1 - F v)`. The
+least concave majorant of this revenue curve is the infimum of the lines above it. For
+`0 < v < h` the ironed value at `v` is the left derivative of the majorant at `1 - F v`; at
+`v = 0` and `v = h` it is the infimum and the supremum of the slopes at interior quantiles. Its
+tail integral is the majorant itself, so it dominates the revenue curve, with equality at both
+ends, and where the majorant lies strictly above the curve it is affine near the point, so the
+ironed value is locally constant.
 
 ## Main results
 
@@ -44,11 +46,13 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleParameter
 
 open Set MeasureTheory Filter Topology
 
-/-- The tail mass `1 - F v`, where `F` is the distribution function of the density `f`. -/
+/-- `1 - ∫₀ᵛ f`. For a density `f` normalized on `[0, h]` and `v ∈ [0, h]` this is the tail mass
+`1 - F v`, where `F` is the distribution function. -/
 noncomputable def tailMass (f : ℝ → ℝ) (v : ℝ) : ℝ := 1 - ∫ t in (0 : ℝ)..v, f t
 
-/-- The revenue `v (1 - F v)` from posting the price `v`; compare
-`integral_postedPricePayment_mul_density`. -/
+/-- `v (1 - ∫₀ᵛ f)`. For a density `f` normalized on `[0, h]` and a price `v ∈ [0, h]` this is the
+revenue `v (1 - F v)` from posting the price `v`; compare `integral_postedPricePayment_mul_density`.
+-/
 noncomputable def postedRevenue (f : ℝ → ℝ) (v : ℝ) : ℝ := v * tailMass f v
 
 /-- The lines `q ↦ a + b q` lying weakly above the revenue curve `1 - F v ↦ v (1 - F v)` for
@@ -75,6 +79,9 @@ noncomputable def envelopeIronedValue (f : ℝ → ℝ) (h v : ℝ) : ℝ :=
 
 section Density
 
+/-! Throughout, `f` is continuous on `[0, h]` with `0 < h`; results that use positivity of `f` on
+`[0, h]` or the normalization `∫₀ʰ f = 1` take them as hypotheses. -/
+
 variable {f : ℝ → ℝ} {h : ℝ} (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
   (hpos : ∀ t ∈ Icc 0 h, 0 < f t)
 
@@ -84,7 +91,7 @@ private theorem intervalIntegrable_of_subset {a b : ℝ} (ha : 0 ≤ a) (hb : b 
   (hfc.mono (Icc_subset_Icc ha hb)).intervalIntegrable_of_Icc hab
 
 include hh hfc in
-/-- The tail mass is continuous on the support. -/
+/-- For a density continuous on `[0, h]`, the tail mass is continuous on `[0, h]`. -/
 theorem continuousOn_tailMass : ContinuousOn (tailMass f) (Icc 0 h) := by
   have hi : IntegrableOn f (uIcc 0 h) := by
     rw [uIcc_of_le hh.le]
@@ -111,7 +118,8 @@ theorem tailMass_sub_tailMass {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (ht : t
   ring
 
 include hfc hpos in
-/-- The tail mass is strictly decreasing on the support. -/
+/-- For a density continuous and positive on `[0, h]`, the tail mass is strictly decreasing on
+`[0, h]`. -/
 theorem tailMass_lt_tailMass {s t : ℝ} (hs : 0 ≤ s) (hst : s < t) (ht : t ≤ h) :
     tailMass f t < tailMass f s := by
   have := tailMass_sub_tailMass hfc hs hst.le ht
@@ -122,7 +130,8 @@ theorem tailMass_lt_tailMass {s t : ℝ} (hs : 0 ≤ s) (hst : s < t) (ht : t �
   linarith
 
 include hfc hpos in
-/-- On the support, the tail mass lies in `[0, 1]`. -/
+/-- For a normalized density continuous and positive on `[0, h]`, the tail mass lies in `[0, 1]`
+at every `t ∈ [0, h]`. -/
 theorem tailMass_mem_Icc (hf : ∫ t in (0 : ℝ)..h, f t = 1) {t : ℝ} (ht : t ∈ Icc 0 h) :
     tailMass f t ∈ Icc (0 : ℝ) 1 := by
   constructor
@@ -136,7 +145,8 @@ theorem tailMass_mem_Icc (hf : ∫ t in (0 : ℝ)..h, f t = 1) {t : ℝ} (ht : t
       exact (tailMass_lt_tailMass hfc hpos le_rfl hlt ht.2).le
 
 include hfc in
-/-- In the interior of the support, the tail mass has derivative `-f`. -/
+/-- For a density continuous on `[0, h]`, the tail mass has derivative `-f t` at every
+`t ∈ (0, h)`. -/
 theorem hasDerivAt_tailMass {t : ℝ} (ht : t ∈ Ioo 0 h) :
     HasDerivAt (tailMass f) (-f t) t := by
   have hc : ContinuousAt f t := hfc.continuousAt (Icc_mem_nhds ht.1 ht.2)
@@ -147,13 +157,14 @@ theorem hasDerivAt_tailMass {t : ℝ} (ht : t ∈ Ioo 0 h) :
   exact this.const_sub 1
 
 include hh hfc hpos in
-/-- The density is bounded below by a positive constant on its support. -/
+/-- A density continuous and positive on `[0, h]` is bounded below there by a positive constant. -/
 private theorem exists_pos_le_density : ∃ m > 0, ∀ t ∈ Icc 0 h, m ≤ f t := by
   obtain ⟨t₀, ht₀, hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.2 hh.le) hfc
   exact ⟨f t₀, hpos t₀ ht₀, fun t ht ↦ hmin ht⟩
 
 include hh hfc in
-/-- Every tail mass in `[0, 1]` is attained on the support. -/
+/-- For a normalized density continuous on `[0, h]`, every value in `[0, 1]` is the tail mass at
+some `t ∈ [0, h]`. -/
 theorem exists_tailMass_eq (hf : ∫ t in (0 : ℝ)..h, f t = 1) {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
     ∃ t ∈ Icc 0 h, tailMass f t = q := by
   have := intermediate_value_Icc' hh.le (continuousOn_tailMass hh hfc)
@@ -161,7 +172,8 @@ theorem exists_tailMass_eq (hf : ∫ t in (0 : ℝ)..h, f t = 1) {q : ℝ} (hq :
   exact this hq
 
 include hfc hpos in
-/-- Posting a price in the support earns a nonnegative revenue. -/
+/-- For a normalized density continuous and positive on `[0, h]`, posting a price in `[0, h]` earns
+a nonnegative revenue. -/
 theorem postedRevenue_nonneg (hf : ∫ t in (0 : ℝ)..h, f t = 1) {t : ℝ} (ht : t ∈ Icc 0 h) :
     0 ≤ postedRevenue f t :=
   mul_nonneg ht.1 (tailMass_mem_Icc hfc hpos hf ht).1
@@ -169,6 +181,8 @@ theorem postedRevenue_nonneg (hf : ∫ t in (0 : ℝ)..h, f t = 1) {t : ℝ} (ht
 end Density
 
 section Envelope
+
+/-! Throughout, `f` is continuous and positive on `[0, h]`, `0 < h`, and `∫₀ʰ f = 1`. -/
 
 variable {f : ℝ → ℝ} {h : ℝ} (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
   (hpos : ∀ t ∈ Icc 0 h, 0 < f t) (hf : ∫ t in (0 : ℝ)..h, f t = 1)
@@ -182,7 +196,8 @@ private theorem linear_mem_revenueMajorants : ((0 : ℝ), h) ∈ revenueMajorant
   exact mul_le_mul_of_nonneg_right ht.2 (tailMass_mem_Icc hfc hpos hf ht).1
 
 include hfc hpos hf in
-/-- If `m ≤ f` on the support, the line `q ↦ (1 - q) / m` lies above the revenue curve. -/
+/-- If `0 < m` and `m ≤ f t` for every `t ∈ [0, h]`, the line `q ↦ (1 - q) / m` lies above the
+revenue curve. -/
 private theorem inv_mem_revenueMajorants {m : ℝ} (hm : 0 < m) (hmf : ∀ t ∈ Icc 0 h, m ≤ f t) :
     (m⁻¹, -m⁻¹) ∈ revenueMajorants f h := by
   intro t ht
@@ -224,7 +239,7 @@ private theorem nonempty_revenueMajorants (q : ℝ) :
   ⟨_, ⟨_, linear_mem_revenueMajorants hfc hpos hf, rfl⟩⟩
 
 include hh hfc hpos hf in
-/-- The envelope lies below every line above the revenue curve. -/
+/-- At every `q ∈ [0, 1]`, the envelope lies below every line above the revenue curve. -/
 theorem revenueEnvelope_le {ab : ℝ × ℝ} (hab : ab ∈ revenueMajorants f h) {q : ℝ}
     (hq : q ∈ Icc (0 : ℝ) 1) : revenueEnvelope f h q ≤ ab.1 + ab.2 * q :=
   csInf_le (bddBelow_revenueMajorants hh hfc hpos hf hq) ⟨ab, hab, rfl⟩
@@ -257,13 +272,14 @@ theorem concaveOn_revenueEnvelope : ConcaveOn ℝ (Icc 0 1) (revenueEnvelope f h
   linarith
 
 include hh hfc hpos hf in
-/-- Near the zero quantile, the envelope is at most `h q`. -/
+/-- On `[0, 1]`, the envelope is at most `h q`. -/
 theorem revenueEnvelope_le_mul {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
     revenueEnvelope f h q ≤ h * q := by
   simpa using revenueEnvelope_le hh hfc hpos hf (linear_mem_revenueMajorants hfc hpos hf) hq
 
 include hh hfc hpos hf in
-/-- Near the unit quantile, the envelope is at most `(1 - q) / m` when `m ≤ f`. -/
+/-- If `0 < m` and `m ≤ f t` for every `t ∈ [0, h]`, the envelope is at most `(1 - q) / m` on
+`[0, 1]`. -/
 theorem revenueEnvelope_le_inv {m : ℝ} (hm : 0 < m) (hmf : ∀ t ∈ Icc 0 h, m ≤ f t) {q : ℝ}
     (hq : q ∈ Icc (0 : ℝ) 1) : revenueEnvelope f h q ≤ m⁻¹ * (1 - q) := by
   have := revenueEnvelope_le hh hfc hpos hf (inv_mem_revenueMajorants hfc hpos hf hm hmf) hq
@@ -312,6 +328,9 @@ end Envelope
 
 section Slope
 
+/-! Throughout, `f` is continuous and positive on `[0, h]`, `0 < h`, and `∫₀ʰ f = 1`. Slopes are
+taken at interior quantiles `q ∈ (0, 1)` and compared with points of `[0, 1]`. -/
+
 variable {f : ℝ → ℝ} {h : ℝ} (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
   (hpos : ∀ t ∈ Icc 0 h, 0 < f t) (hf : ∫ t in (0 : ℝ)..h, f t = 1)
 
@@ -325,27 +344,29 @@ private theorem derivWithin_neg_envelope (s : Set ℝ) (q : ℝ) :
   derivWithin.neg
 
 include hh hfc hpos hf in
-/-- In the interior, the envelope has a left derivative. -/
+/-- At every interior quantile `q ∈ (0, 1)`, the envelope has a left derivative. -/
 theorem differentiableWithinAt_Iio_revenueEnvelope {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
     DifferentiableWithinAt ℝ (revenueEnvelope f h) (Iio q) q := by
   simpa using ((concaveOn_revenueEnvelope hh hfc hpos hf).neg
     |>.differentiableWithinAt_Iio_of_mem_interior (mem_interior_Icc hq)).neg
 
 include hh hfc hpos hf in
-/-- In the interior, the envelope has a right derivative. -/
+/-- At every interior quantile `q ∈ (0, 1)`, the envelope has a right derivative. -/
 theorem differentiableWithinAt_Ioi_revenueEnvelope {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
     DifferentiableWithinAt ℝ (revenueEnvelope f h) (Ioi q) q := by
   simpa using ((concaveOn_revenueEnvelope hh hfc hpos hf).neg
     |>.differentiableWithinAt_Ioi_of_mem_interior (mem_interior_Icc hq)).neg
 
 include hh hfc hpos hf in
-/-- The envelope slope is the left derivative of the envelope. -/
+/-- At an interior quantile `q ∈ (0, 1)`, the envelope slope is the left derivative of the
+envelope. -/
 theorem hasDerivWithinAt_envelopeSlope {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
     HasDerivWithinAt (revenueEnvelope f h) (envelopeSlope f h q) (Iio q) q :=
   (differentiableWithinAt_Iio_revenueEnvelope hh hfc hpos hf hq).hasDerivWithinAt
 
 include hh hfc hpos hf in
-/-- For the concave envelope, the right derivative is at most the left derivative. -/
+/-- At an interior quantile `q ∈ (0, 1)`, the right derivative of the concave envelope is at most
+its left derivative. -/
 theorem rightDeriv_le_envelopeSlope {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
     derivWithin (revenueEnvelope f h) (Ioi q) q ≤ envelopeSlope f h q := by
   have := (concaveOn_revenueEnvelope hh hfc hpos hf).neg.leftDeriv_le_rightDeriv_of_mem_interior
@@ -355,14 +376,16 @@ theorem rightDeriv_le_envelopeSlope {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
   linarith
 
 include hh hfc hpos hf in
-/-- The left derivative is at most every slope from the left. -/
+/-- At an interior quantile `q ∈ (0, 1)`, the left derivative is at most the slope of the chord
+from every `p ∈ [0, 1]` with `p < q`. -/
 theorem envelopeSlope_le_slope {p q : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) (hq : q ∈ Ioo (0 : ℝ) 1)
     (hpq : p < q) : envelopeSlope f h q ≤ slope (revenueEnvelope f h) p q :=
   (concaveOn_revenueEnvelope hh hfc hpos hf).leftDeriv_le_slope hp (Ioo_subset_Icc_self hq) hpq
     (differentiableWithinAt_Iio_revenueEnvelope hh hfc hpos hf hq)
 
 include hh hfc hpos hf in
-/-- The left derivative is at least every slope to the right. -/
+/-- At an interior quantile `q ∈ (0, 1)`, the left derivative is at least the slope of the chord
+to every `r ∈ [0, 1]` with `q < r`. -/
 theorem slope_le_envelopeSlope {q r : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Icc (0 : ℝ) 1)
     (hqr : q < r) : slope (revenueEnvelope f h) q r ≤ envelopeSlope f h q :=
   ((concaveOn_revenueEnvelope hh hfc hpos hf).slope_le_rightDeriv (Ioo_subset_Icc_self hq) hr hqr
@@ -370,7 +393,7 @@ theorem slope_le_envelopeSlope {q r : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r 
     (rightDeriv_le_envelopeSlope hh hfc hpos hf hq)
 
 include hh hfc hpos hf in
-/-- The envelope slope is nonincreasing in the tail quantile. -/
+/-- The envelope slope is nonincreasing on the interior quantiles `(0, 1)`. -/
 theorem antitoneOn_envelopeSlope : AntitoneOn (envelopeSlope f h) (Ioo 0 1) := by
   intro x hx y hy hxy
   have := (concaveOn_revenueEnvelope hh hfc hpos hf).neg.monotoneOn_leftDeriv
@@ -380,7 +403,8 @@ theorem antitoneOn_envelopeSlope : AntitoneOn (envelopeSlope f h) (Ioo 0 1) := b
   linarith
 
 include hh hfc hpos hf in
-/-- **Supporting line.** The tangent line from the left lies above the envelope. -/
+/-- **Supporting line.** At an interior quantile `q₀ ∈ (0, 1)`, the tangent line from the left
+lies above the envelope on all of `[0, 1]`. -/
 theorem revenueEnvelope_le_line {q₀ q : ℝ} (hq₀ : q₀ ∈ Ioo (0 : ℝ) 1) (hq : q ∈ Icc (0 : ℝ) 1) :
     revenueEnvelope f h q ≤
       revenueEnvelope f h q₀ + envelopeSlope f h q₀ * (q - q₀) := by
@@ -394,7 +418,7 @@ theorem revenueEnvelope_le_line {q₀ q : ℝ} (hq₀ : q₀ ∈ Ioo (0 : ℝ) 1
     linarith
 
 include hh hfc hpos hf in
-/-- The envelope slopes are at most `h`. -/
+/-- At every interior quantile, the envelope slope is at most `h`. -/
 theorem envelopeSlope_le {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) : envelopeSlope f h q ≤ h := by
   have := envelopeSlope_le_slope hh hfc hpos hf (p := 0) ⟨le_rfl, zero_le_one⟩ hq hq.1
   rw [slope_def_field, revenueEnvelope_zero hh hfc hpos hf, sub_zero, sub_zero] at this
@@ -402,7 +426,8 @@ theorem envelopeSlope_le {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) : envelopeSlope 
   exact this.trans (by rw [div_le_iff₀ hq.1]; linarith)
 
 include hh hfc hpos hf in
-/-- The envelope slopes are at least `-1 / m` when `m ≤ f`. -/
+/-- If `0 < m` and `m ≤ f t` for every `t ∈ [0, h]`, the envelope slope at every interior
+quantile is at least `-1 / m`. -/
 theorem le_envelopeSlope {m : ℝ} (hm : 0 < m) (hmf : ∀ t ∈ Icc 0 h, m ≤ f t) {q : ℝ}
     (hq : q ∈ Ioo (0 : ℝ) 1) : -m⁻¹ ≤ envelopeSlope f h q := by
   have := slope_le_envelopeSlope hh hfc hpos hf hq ⟨zero_le_one, le_rfl⟩ hq.2
@@ -465,11 +490,14 @@ end Slope
 
 section Ironed
 
+/-! Throughout, `f` is continuous and positive on `[0, h]`, `0 < h`, and `∫₀ʰ f = 1`. -/
+
 variable {f : ℝ → ℝ} {h : ℝ} (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
   (hpos : ∀ t ∈ Icc 0 h, 0 < f t) (hf : ∫ t in (0 : ℝ)..h, f t = 1)
 
 include hfc hpos hf in
-/-- In the interior of the support, the tail mass lies in `(0, 1)`. -/
+/-- For a normalized density continuous and positive on `[0, h]`, the tail mass lies in `(0, 1)` at
+every `t ∈ (0, h)`. -/
 theorem tailMass_mem_Ioo {t : ℝ} (ht : t ∈ Ioo 0 h) : tailMass f t ∈ Ioo (0 : ℝ) 1 := by
   constructor
   · rw [← tailMass_of_total (f := f) hf]
@@ -478,21 +506,23 @@ theorem tailMass_mem_Ioo {t : ℝ} (ht : t ∈ Ioo 0 h) : tailMass f t ∈ Ioo (
     exact tailMass_lt_tailMass hfc hpos le_rfl ht.1 ht.2.le
 
 include hfc hpos in
-/-- The tail mass is nonincreasing on the support. -/
+/-- For a density continuous and positive on `[0, h]`, the tail mass is nonincreasing on
+`[0, h]`. -/
 theorem tailMass_le_tailMass {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ h) :
     tailMass f t ≤ tailMass f s := by
   rcases eq_or_lt_of_le hst with rfl | hlt
   · exact le_rfl
   · exact (tailMass_lt_tailMass hfc hpos hs hlt ht).le
 
-/-- In the interior, the envelope ironed value is the envelope slope at the tail mass. -/
+/-- At every `t ∈ (0, h)`, the envelope ironed value is the envelope slope at the tail mass. -/
 theorem envelopeIronedValue_of_mem {t : ℝ} (ht : t ∈ Ioo 0 h) :
     envelopeIronedValue f h t = envelopeSlope f h (tailMass f t) := by
   unfold envelopeIronedValue
   rw [ite_eq_right (not_le.2 ht.1), ite_eq_right (not_le.2 ht.2)]
 
 include hh hfc hpos hf in
-/-- The interior envelope slopes are bounded below. -/
+/-- For a normalized density continuous and positive on `[0, h]`, the envelope slopes at interior
+quantiles are bounded below. -/
 theorem bddBelow_envelopeSlope :
     BddBelow (range fun q : Ioo (0 : ℝ) 1 ↦ envelopeSlope f h q) := by
   obtain ⟨m, hm, hmf⟩ := exists_pos_le_density hh hfc hpos
@@ -501,7 +531,8 @@ theorem bddBelow_envelopeSlope :
     exact le_envelopeSlope hh hfc hpos hf hm hmf q.2⟩
 
 include hh hfc hpos hf in
-/-- The interior envelope slopes are bounded above. -/
+/-- For a normalized density continuous and positive on `[0, h]`, the envelope slopes at interior
+quantiles are bounded above. -/
 theorem bddAbove_envelopeSlope :
     BddAbove (range fun q : Ioo (0 : ℝ) 1 ↦ envelopeSlope f h q) :=
   ⟨h, by
@@ -509,7 +540,8 @@ theorem bddAbove_envelopeSlope :
     exact envelopeSlope_le hh hfc hpos hf q.2⟩
 
 include hh hfc hpos hf in
-/-- **Monotonicity.** The envelope ironed value is nondecreasing on the support. -/
+/-- **Monotonicity.** For a normalized density continuous and positive on `[0, h]`, the envelope
+ironed value is nondecreasing on `[0, h]`. -/
 theorem monotoneOn_envelopeIronedValue : MonotoneOn (envelopeIronedValue f h) (Icc 0 h) := by
   have : Nonempty (Ioo (0 : ℝ) 1) := ⟨⟨1 / 2, by norm_num, by norm_num⟩⟩
   have hB := bddBelow_envelopeSlope hh hfc hpos hf
@@ -536,7 +568,8 @@ theorem monotoneOn_envelopeIronedValue : MonotoneOn (envelopeIronedValue f h) (I
           (tailMass_mem_Ioo hfc hpos hf hsm) (tailMass_le_tailMass hfc hpos hs0'.le hst ht.2)
 
 include hh hfc hpos in
-/-- The tail integral of the virtual value is the revenue of posting the price `v`. -/
+/-- For a price `v ∈ [0, h]`, the tail integral of the virtual value from `v` is the revenue of
+posting the price `v`. -/
 theorem virtualTail_virtualValue_eq {v : ℝ} (hv : v ∈ Icc 0 h) :
     virtualTail f (virtualValue f 0 h hf) v h = postedRevenue f v := by
   unfold virtualTail
@@ -562,7 +595,8 @@ theorem virtualTail_virtualValue_eq {v : ℝ} (hv : v ∈ Icc 0 h) :
   ring
 
 include hh hfc hpos hf in
-/-- The tail integral of the envelope ironed value is the revenue envelope. -/
+/-- For `v ∈ [0, h]`, the tail integral of the envelope ironed value from `v` is the revenue
+envelope at the tail mass `1 - F v`. -/
 theorem virtualTail_envelopeIronedValue {v : ℝ} (hv : v ∈ Icc 0 h) :
     virtualTail f (envelopeIronedValue f h) v h = revenueEnvelope f h (tailMass f v) := by
   unfold virtualTail
@@ -600,11 +634,13 @@ end Ironed
 
 section Pooling
 
+/-! Throughout, `f` is continuous and positive on `[0, h]`, `0 < h`, and `∫₀ʰ f = 1`. -/
+
 variable {f : ℝ → ℝ} {h : ℝ} (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
   (hpos : ∀ t ∈ Icc 0 h, 0 < f t) (hf : ∫ t in (0 : ℝ)..h, f t = 1)
 
 include hh hfc in
-/-- The posted-price revenue is continuous on the support. -/
+/-- For a density continuous on `[0, h]`, the posted-price revenue is continuous on `[0, h]`. -/
 theorem continuousOn_postedRevenue : ContinuousOn (postedRevenue f) (Icc 0 h) :=
   continuousOn_id.mul (continuousOn_tailMass hh hfc)
 
@@ -821,9 +857,10 @@ theorem envelopeIronedValue_locally_constant {v : ℝ} (hv : v ∈ Icc 0 h)
     by linarith [min_le_right (v - t₁) (t₂ - v)]⟩
 
 include hh hfc hpos in
-/-- **Existence of ironing** (Myerson 1981, §6). For a continuous positive density on `[0, h]`,
-the left derivative of the least concave majorant of the revenue curve, read at the tail mass,
-is an ironed virtual value. -/
+/-- **Existence of ironing** (Myerson 1981, §6). For a normalized density continuous and positive
+on `[0, h]`, the envelope ironed value is an ironed virtual value: for `0 < v < h` it is the left
+derivative of the least concave majorant of the revenue curve at the tail mass `1 - F v`, and at
+`v = 0` and `v = h` it is the infimum and the supremum of the slopes at interior quantiles. -/
 theorem isIronedVirtualValue_envelopeIronedValue :
     IsIronedVirtualValue f h hf (envelopeIronedValue f h) where
   support_pos := hh
@@ -844,8 +881,8 @@ theorem isIronedVirtualValue_envelopeIronedValue :
     exact envelopeIronedValue_locally_constant hh hfc hpos hf hv hgap
 
 include hh hfc hpos in
-/-- **Existence of ironing.** Every continuous positive density on `[0, h]` has an ironed
-virtual value. -/
+/-- **Existence of ironing.** Every normalized density continuous and positive on `[0, h]` has an
+ironed virtual value. -/
 theorem exists_isIronedVirtualValue : ∃ bar, IsIronedVirtualValue f h hf bar :=
   ⟨_, isIronedVirtualValue_envelopeIronedValue hh hfc hpos hf⟩
 
