@@ -29,25 +29,29 @@ comparison per weight, and then runs `positivePowerAt` on the list that the capp
 * `positivePowerCapped_time`: its counted events split exactly into `n` capping comparisons,
   `i + 1` countdown steps removing `i`, the subset-sum events and one final addition and
   comparison.
-* `capped_operands_lt`: after capping, every number the subset-sum phase forms is below `2 q`:
-  every capped weight is at most `q`, every entry of every saved list of sums is at most `q - 1`,
-  every shifted entry `z + xₖ` and the final sum `r + wᵢ'` are below `2 q`, and so is the target
-  `q - 1`.
+* `capped_operands_lt`: for a quota `q > 0`, after capping every number the subset-sum phase
+  forms is below `2 q`: every capped weight is at most `q`, every entry of every saved list of
+  sums is at most `q - 1`, every shifted entry `z + xₖ` and the final sum `r + wᵢ'` are below
+  `2 q`, and so is the target `q - 1`. For `q = 0` the saved sum `0` is not below `2 q`
+  (`not_capped_operands_lt_of_quota_zero`).
 * `bitCharge_le`: the bit-charge bound below.
 
 ## Bit model
 
-Numbers are natural numbers in binary; `Nat.size m` is the bit length of `m`. A counted event is
-charged by the bit lengths of what it compares or adds:
+Numbers are natural numbers in binary; `Nat.size m` is the bit length of `m`. Every counted event
+is assigned a fixed charge, by the group it belongs to:
 
-* a capping comparison of `wⱼ` with `q` is charged `size wⱼ + size q`;
-* a countdown step of the removal of position `i` tests a counter of value at most `i < n`, and
-  is charged `size n`;
-* every counted event of the subset-sum phase and the final addition and comparison acts on
-  numbers below `2 q` (`capped_operands_lt`), and is charged `size (2 q)`.
+* a capping comparison of `wⱼ` with `q` is assigned `size wⱼ + size q`;
+* a countdown step of the removal of position `i` is assigned `size n`; the counters it tests have
+  values at most `i < n` (for a valid position `i`);
+* every counted event of the subset-sum phase, and the final addition and comparison, is assigned
+  `size (2 q)`. This includes the subset-sum phase's initial and phase assignment events, which
+  neither compare nor add numbers. For the events that do compare or add, `capped_operands_lt`
+  (for `q > 0`) shows that their operands are below `2 q`, which is what justifies this width.
 
 Following a list cell, reading an entry, allocating a cell and the address arithmetic behind
-them are not charged, nor is anything outside the counted events. The total `bitCharge` is at
+them are not charged, nor is anything outside the counted events, and the charge of an event does
+not depend on its actual operands. The total `bitCharge` is at
 most
 
 `∑ⱼ size wⱼ + n · size q + n · size n + (n + 3 + (7 n + 1) q) · size (2 q)`  (`bitCharge_le`).
@@ -173,11 +177,11 @@ theorem le_of_mem_capWeights {w : List ℕ} {q x : ℕ} (hx : x ∈ capWeights w
   obtain ⟨y, -, rfl⟩ := List.mem_map.1 hx
   exact min_le_right _ _
 
-/-- **Every operand of the subset-sum phase is below `2 q`.** Write `xs` for the capped weights
-of the players other than `i` and `Lₖ` for the list of sums the phase saves after `k` of them.
-Then every capped weight is at most `q`; for every `k < |xs|`, every entry `z` of `Lₖ` and its
-shift `z + xs[k]` are below `2 q`; every entry of the final list is below `q`; and the final sum
-`r + wᵢ'` of the computed maximum and `i`'s capped weight is below `2 q`. -/
+/-- **Every operand of the subset-sum phase is below `2 q`, for `q > 0`.** Write `xs` for the
+capped weights of the players other than `i` and `Lₖ` for the list of sums the phase saves after
+`k` of them. Then every capped weight is at most `q`; for every `k < |xs|`, every entry `z` of
+`Lₖ` and its shift `z + xs[k]` are below `2 q`; every entry of the final list is below `q`; and
+the final sum `r + wᵢ'` of the computed maximum and `i`'s capped weight is below `2 q`. -/
 theorem capped_operands_lt (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length) :
     let xs := otherWeights (capWeights w q) (capEquiv w q i)
     (∀ x ∈ capWeights w q, x ≤ q) ∧
@@ -200,9 +204,16 @@ theorem capped_operands_lt (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.leng
     have h2 := le_of_mem_capWeights (List.get_mem (capWeights w q) (capEquiv w q i))
     omega
 
+/-- **The strict operand bound needs `q > 0`.** For the quota `0`, the saved sum `0` of the
+subset-sum phase is not below `2 q`. -/
+theorem not_capped_operands_lt_of_quota_zero (xs : List ℕ) :
+    ∃ z ∈ (exactSubsetSumSums xs (0 - 1)).ret, ¬ z < 2 * 0 :=
+  ⟨0, exactSubsetSumSums_zero_mem xs _, by decide⟩
+
 /-- **Bit charge of the capped procedure** in the bit model of this file: each capping comparison
-is charged its operands' bit lengths, each countdown step `size n`, and every later counted event
-`size (2 q)`. The three groups are exactly the counted events of `positivePowerCapped_time`. -/
+is assigned its operands' bit lengths, each countdown step `size n`, and every later counted
+event, assignment events included, the fixed width `size (2 q)`. The three groups are exactly the
+counted events of `positivePowerCapped_time`. -/
 def bitCharge (w : List ℕ) (q : ℕ) (i : Fin w.length) : ℕ :=
   (w.map fun x => Nat.size x + Nat.size q).sum + (i.val + 1) * Nat.size w.length +
     ((exactSubsetSum (otherWeights (capWeights w q) (capEquiv w q i)) (q - 1)).time + 2) *
