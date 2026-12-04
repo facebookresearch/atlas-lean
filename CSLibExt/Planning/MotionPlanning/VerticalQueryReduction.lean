@@ -1255,7 +1255,8 @@ theorem exists_boundedWorkspace {obs : List Poly}
         hqG0le hqG1le
     · exact hqG
 
-/-- For `0 ≤ c`, clamp a real into the closed interval `[-c, c]`. For `c < 0` the value is the constant `-c`. -/
+/-- For nonnegative `c`, clamp a real into `[-c, c]`.
+For negative `c` the value is the constant `-c`. -/
 private def clamp01 (c x : ℝ) : ℝ := max (-c) (min c x)
 
 private theorem continuous_clamp01 (c : ℝ) : Continuous (clamp01 c) := by
@@ -1270,12 +1271,11 @@ private theorem clamp01_of_abs_le {c x : ℝ} (h : |x| ≤ c) :
 
 private theorem abs_clamp01_le {c x : ℝ} (hc : 0 ≤ c) :
     |clamp01 c x| ≤ c := by
-  unfold clamp01
   rw [abs_le]
   exact ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
 
-/-- For `0 ≤ c`, clamp a plane point coordinatewise into the square
-`[-c, c]²`. For `c < 0` both coordinates become `-c`. -/
+/-- For nonnegative `c`, clamp a point into the square `[-c, c]²`.
+For negative `c` both coordinates become `-c`. -/
 private def clampPlane (c : ℝ) (p : plane) : plane :=
   !₂[clamp01 c (p 0), clamp01 c (p 1)]
 
@@ -1320,7 +1320,6 @@ private theorem clamp_mem_planeFree {obs : List Poly} {R : ℝ}
     induction l with
     | nil => simp [holeUnion_nil]
     | cons h t ih =>
-      rw [holeUnion_cons]
       constructor
       · rintro (hmem | hmem)
         · exact ⟨h, List.mem_cons.mpr (Or.inl rfl), hmem⟩
@@ -1331,9 +1330,10 @@ private theorem clamp_mem_planeFree {obs : List Poly} {R : ℝ}
         rcases hP with rfl | hP
         · exact Or.inl hreg
         · exact Or.inr (ih.mpr ⟨P, hP, hreg⟩)
-  have hreal : ∀ {c x : ℝ}, 0 ≤ c → |clamp01 c x| < c →
+  have hreal : ∀ {c x : ℝ}, |clamp01 c x| < c →
       clamp01 c x = x ∧ |x| < c := by
-    intro c x hc h
+    intro c x h
+    have hc : (0 : ℝ) ≤ c := le_of_lt (lt_of_le_of_lt (abs_nonneg _) h)
     have hnc : -c ≤ c := by linarith
     rcases lt_or_ge x (-c) with hxlo | hxlo
     · have hxc : x ≤ c := le_trans (le_of_lt hxlo) hnc
@@ -1357,21 +1357,15 @@ private theorem clamp_mem_planeFree {obs : List Poly} {R : ℝ}
         rw [hmin, hmax, abs_of_nonneg hc] at h
         exact absurd h (lt_irrefl c)
   unfold planeFree
-  rw [Set.mem_compl_iff]
   intro hmem
   obtain ⟨P, hPobs, hPreg⟩ := (hmem_iff obs _).mp hmem
-  have hpos : 0 < P.vertices.length :=
-    lt_of_lt_of_le (by decide : (0 : ℕ) < 3) (Poly.len_ge_three P)
-  obtain ⟨v0, hv0⟩ := List.exists_mem_of_length_pos hpos
-  have hv0b := hverts P hPobs v0 hv0
-  have hc : (0 : ℝ) ≤ R + 1 := le_of_lt (lt_of_le_of_lt (abs_nonneg _) hv0b.1)
   have h4 : (4 * R + 4) / 4 = R + 1 := by ring
   have hsub := region_subset_quarterBoxInterior (S := 4 * R + 4) (P := P)
     (fun v hv => by rw [h4]; exact hverts P hPobs v hv)
   obtain ⟨hb0, hb1⟩ := hsub hPreg
   rw [h4] at hb0 hb1
-  obtain ⟨-, hlt0⟩ := hreal hc hb0
-  obtain ⟨-, hlt1⟩ := hreal hc hb1
+  obtain ⟨-, hlt0⟩ := hreal hb0
+  obtain ⟨-, hlt1⟩ := hreal hb1
   have hpt : clampPlane (R + 1) p = p :=
     clampPlane_eq_self (le_of_lt hlt0) (le_of_lt hlt1)
   have hmem2 : p ∈ holeUnion obs :=
