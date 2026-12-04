@@ -12,7 +12,7 @@ The statements below develop noetherian reconstruction and descent.
 - [Noetherian commutative ring spectrum](noetherian-commutative-ring-spectrum.md)
 - [Noetherian stacks with affine stabilizers admit a finite linear-quotient stratification](finite-linear-quotient-stratification.md)
 - [Pseudo-coherent quasi-coherent complex on a spectral prestack](pseudo-coherent-spectral-complex.md)
-- [Smoothness is detected by differentials, fibres and the stated Tor vanishing](smoothness-from-differentials-fibres-and-tor.md)
+- [Smoothness is detected by differentials, fibres and the stated Tor vanishing](smoothness-criterion-via-differentials-and-stalk-tor.md)
 - [Tannaka reconstruction for algebraic spaces](tannaka-duality-algebraic-spaces.md)
 - [Tannakian spectral prestack](tannakian-spectral-stack.md)
 - [Tensor reconstruction over a field glues across an open and its closed complement](tannaka-open-closed-gluing-over-a-field.md)

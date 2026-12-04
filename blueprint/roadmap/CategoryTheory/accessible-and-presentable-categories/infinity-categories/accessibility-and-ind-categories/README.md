@@ -31,3 +31,5 @@ The statements below develop accessibility and ind categories.
 ## Chapters and statements
 
 - [Presheaves and ind completions](presheaves-and-ind-completions/README.md)
+
+## Definitions and theorems

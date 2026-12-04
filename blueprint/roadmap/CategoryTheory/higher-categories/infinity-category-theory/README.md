@@ -21,7 +21,9 @@ All PDF page indices refer to the linked author corrected copy of April 9, 2017.
 - HTT Definition 3.3.2.2, printed p.211 / author PDF p.229: Cartesian and cocartesian classification conventions. [PDF](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=229).
 - HTT Proposition 4.2.4.4, printed p.258 / author PDF p.276: the simplicial-diagram/functor-category comparison with its combinatorial and C-chunk hypotheses. [PDF](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=276).
 
-## Further constructions and comparisons
+## Definitions and theorems
 
+- [Idempotent completion](idempotent-completion/README.md)
+- [Sifted colimits](sifted-colimits/README.md)
 - [Goodwillie approximations](goodwillie-approximations/README.md)
 - [Group objects](group-objects/README.md)
