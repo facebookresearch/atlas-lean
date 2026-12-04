@@ -5,3 +5,7 @@ Left-invariant distributions on a group whose underlying object is a manifold, t
 - [Left-invariant distributions on a group](left-invariant-distribution.md)
 - [Lie subalgebras give involutive left-invariant distributions](subalgebras-give-involutive-distributions.md)
 - [Enveloping algebras from groups](enveloping-algebra-examples.md)
+- [Classification of left-invariant pre-distributions](classification-of-left-invariant-relations.md)
+- [The involutivity criterion for left-invariant distributions](involutivity-criterion.md)
+- [Integrating an involutive left-invariant distribution](connected-subgroup-integration.md)
+- [Examples of enveloping KL algebras](enveloping-examples/README.md)

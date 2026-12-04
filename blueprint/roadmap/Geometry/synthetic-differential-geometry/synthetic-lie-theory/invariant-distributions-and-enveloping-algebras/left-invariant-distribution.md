@@ -1,37 +1,29 @@
 # Left-invariant distributions on a group
 
-Let $\mathcal E$ be a topos with a commutative $\mathbb Q$-algebra object $R$
-satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$. Fix an openness
-notion with formally étale open inclusions, as in Kock's definition of manifolds.
-All identities are uniform in generalized elements and parameters.
+Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
+notion with formally étale open inclusions used for Kock manifolds. Identities
+are uniform in generalized elements and parameters.
 
-Let $G$ be a manifold with group structure and first neighbourhood $M_1(e)$.
-For $S\subseteq M_1(e)$ containing $e$ and stable under inversion, set
-$$
-x\approx y\quad\Longleftrightarrow\quad x^{-1}y\in S.
-$$
-This is a left-invariant reflexive symmetric subrelation of neighbours.
-Every left-invariant pre-distribution is obtained uniquely this way.
-If $S$ is linear, meaning that under $\log_e:M_1(e)\cong D(T_eG)$ it is
-$D(U)$ for a finite locally free complemented submodule $U\subseteq T_eG$,
-then $\approx$ is a geometric distribution. Its tangent subspace at $x$ is
-the left translate of $U$.
-Involutivity is equivalent to closure of $S$ under products of mutual
-neighbours: $b,c\in S$ and $b\sim c$ imply $bc\in S$.
-This is not closure under all products in $S\times S$.
+For a manifold group $G$ and $S\subseteq M_1(e)$ containing $e$ and stable
+under inversion, the left-invariant pre-distribution defined by $S$ is
+$x\approx y$ if $x^{-1}y\in S$. For a geometric distribution use
+$S=\log_e^{-1}(D(U))$ for a finite locally free complemented submodule
+$U\subseteq T_eG$. This page defines the relation; its classification and
+involutivity criterion are separate results.
 
 ## Depends on
 
 - [The first neighbourhood of the unit of a group](../groups-and-their-lie-algebras/infinitesimal-structure-of-a-group.md)
 - [Geometric distributions](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/geometric-distribution.md)
 - [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
+- [Internal module objects](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
 
 ## Proof depends on
 
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics
-  180, Cambridge University Press, 2010, §6.9, the correspondence and Proposition 6.9.1; §4.7 for the log description.
-  [Author's final beta](https://users-math.au.dk/kock/SGM-final.pdf).
-  Numbering checked in the August 2009 beta; printed numbering remains to verify.
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, §6.9, the relation definition; §4.3 for log–exp. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  These locators refer to the August 7, 2009 beta; print numbering remains to verify.

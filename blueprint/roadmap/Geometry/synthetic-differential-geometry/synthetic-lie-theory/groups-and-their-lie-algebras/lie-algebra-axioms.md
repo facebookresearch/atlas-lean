@@ -1,19 +1,19 @@
 # T_e G is a Lie algebra
 
-Let $\mathcal E$ be a topos with a commutative ring object $R$ satisfying the
-generalized Kock–Lawvere axiom for infinitesimal spaces cut out of $D_k(n)$
-by finitely many polynomial equations. Put $D=\{d\in R:d^2=0\}$. All
-constructions and identities are internal and uniform in parameters.
+Work in a topos with a commutative ring object $R$ satisfying the
+Moerdijk–Reyes generalized KL axiom, and use MR microlinearity throughout.
+Put $D=\{d\in R:d^2=0\}$. All constructions are internal and parameterwise.
 
-For a microlinear group $G$, the commutator bracket of $\mathfrak g=T_eG$ is
-$R$-bilinear and satisfies antisymmetry and the Jacobi identity:
+For a microlinear group $G$, its tangent bracket is $R$-bilinear and satisfies
 $$
 [\xi,\eta]+[\eta,\xi]=0,\qquad
 [\xi,[\eta,\zeta]]+[\eta,[\zeta,\xi]]+[\zeta,[\xi,\eta]]=0.
 $$
-Thus $T_eG$ is an internal Lie algebra. Homogeneity in each variable gives
-bilinearity because its tangent modules satisfy the vector Kock–Lawvere
-axiom. Infinitesimal commutator identities give antisymmetry and Jacobi.
+The Lie-axiom convention here is exactly antisymmetry plus cyclic Jacobi,
+as in MR V.1.6. Over arbitrary $R$, it does not silently infer $[\xi,\xi]=0$
+from antisymmetry or claim compatibility with a LieRing API requiring that
+extra law in characteristic two. The bilinearity proof uses the Euclidean
+tangent-module theorem before applying homogeneity-to-linearity.
 
 ## Depends on
 
@@ -21,10 +21,11 @@ axiom. Infinitesimal commutator identities give antisymmetry and Jacobi.
 
 ## Proof depends on
 
+- [Tangent modules of MR microlinear objects are Euclidean](mr-euclidean-tangent.md)
+- [Tangent fibres of MR microlinear objects are microlinear](mr-tangent-fibres-microlinear.md)
 - [Homogeneity forces a map of modules to be linear](../../microlinearity-and-tangent-bundles/directional-derivatives/homogeneity-forces-linearity.md)
 
 ## Sources
 
-- I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*,
-  Springer, 1991, §V.1, Theorem 1.6 and its proof, including Propositions 1.4–1.5.
-  [DOI](https://doi.org/10.1007/978-1-4757-4143-8).
+- I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer,
+  1991, §V.1, Theorem 1.6 and Propositions 1.4–1.5. [DOI](https://doi.org/10.1007/978-1-4757-4143-8).

@@ -1,0 +1,29 @@
+# Integrating an involutive left-invariant distribution
+
+Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
+notion with formally étale open inclusions used for Kock manifolds. Identities
+are uniform in generalized elements and parameters.
+
+Let $S\subseteq M_1(e)$ be linear and closed under multiplication of mutual
+neighbours. Assume the Frobenius postulate with its integral-leaf and
+connectedness data for the associated left-invariant geometric distribution.
+The leaf $H$ through $e$ is a subgroup, with $H\cap M_1(e)=S$, and is the
+unique maximal connected subgroup with that first neighbourhood. Left
+translation preserves the partition into leaves; this proves multiplication
+and inverse closure. KL axioms alone do not supply this global integration.
+
+## Depends on
+
+- [Left-invariant distributions on a group](left-invariant-distribution.md)
+- [The Frobenius theorem](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/frobenius-theorem.md)
+
+## Proof depends on
+
+- [The involutivity criterion for left-invariant distributions](involutivity-criterion.md)
+
+## Sources
+
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, Theorems 6.9.2–6.9.3; §2.6, the Frobenius postulate and leaf hypotheses. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  These locators refer to the August 7, 2009 beta; print numbering remains to verify.

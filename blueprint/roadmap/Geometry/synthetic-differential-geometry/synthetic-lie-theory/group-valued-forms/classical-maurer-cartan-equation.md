@@ -1,0 +1,33 @@
+# The classical Maurer–Cartan equation
+
+Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
+notion with formally étale open inclusions used for Kock manifolds. Identities
+are uniform in generalized elements and parameters.
+
+For a manifold group with a KL envelope, let $\theta$ be the classical
+representative of its simplicial Maurer–Cartan form. Under Kock's classical
+exterior-derivative comparison,
+$$
+d\theta+\tfrac12[\theta,\theta]_\wedge=0.
+$$
+The bracket is the classical wedge bracket; the coefficient follows from the
+two normalization factors in the group/Lie-form comparison.
+
+## Depends on
+
+- [The Maurer–Cartan form](maurer-cartan-form.md)
+- [Classical and simplicial differential forms correspond](../../differential-forms-and-de-rham-theory/comparison-of-combinatorial-and-classical-forms/combinatorial-classical-bijection.md)
+- classical-d — prerequisite `af_3e1b39d71c15e932a611a759`
+- [Enveloping KL algebras of groups](../groups-and-their-lie-algebras/enveloping-kl-algebra.md)
+
+## Proof depends on
+
+- [Group-valued and Lie-algebra-valued forms](group-vs-lie-algebra-valued-forms.md)
+- [The simplicial Maurer–Cartan form is closed](maurer-cartan-is-closed.md)
+
+## Sources
+
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, Corollary 6.7.2. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  These locators refer to the August 7, 2009 beta; print numbering remains to verify.

@@ -1,0 +1,31 @@
+# Multiplicative coboundary of group-valued forms
+
+Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
+notion with formally étale open inclusions used for Kock manifolds. Identities
+are uniform in generalized elements and parameters.
+
+For a group-valued 0-form set $d_\cdot g(x,y)=g(x)^{-1}g(y)$.
+For a 1-form set $d_\cdot\omega(x,y,z)=\omega(x,y)\omega(y,z)\omega(z,x)$.
+For $k\ge2$ and a specified KL envelope of $G$, set
+$$
+d_\cdot\omega(x_0,\ldots,x_{k+1})=
+\prod_{i=0}^{k+1}\omega(x_0,\ldots,\widehat x_i,\ldots,x_{k+1})^{(-1)^i}
+$$
+in increasing index order. Its normalized form values and independence of
+face order are justified by the separate normalization and face-factor results.
+These are right-handed conventions.
+
+## Depends on
+
+- [Differential forms with values in a group](group-valued-form.md)
+- [Enveloping KL algebras of groups](../groups-and-their-lie-algebras/enveloping-kl-algebra.md)
+
+## Proof depends on
+
+
+## Sources
+
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, (3.7.1)–(3.7.2) and (6.2.1). [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
