@@ -1,6 +1,6 @@
 # Rayleigh's inflection-point criterion
 
-A parallel shear flow of an ideal fluid between two walls can have an exponentially growing linear disturbance only if its velocity profile has an inflection point, equivalently only if the vorticity of the base flow is stationary somewhere inside the channel.
+A parallel shear flow of an ideal fluid between two walls can have an exponentially growing linear disturbance only if its velocity profile has curvature of both signs. In particular, the signed vorticity is stationary somewhere inside the channel; a stationary point alone does not suffice.
 
 Let $h > 0$ and let $U \in C^2([-h, h])$ be real-valued; it is the profile of the base flow $u = U(z)e_x$ in the channel $-h \le z \le h$, whose vorticity has magnitude $|U'(z)|$. Small two-dimensional disturbances proportional to $e^{ik(x - ct)}$, with wavenumber $k > 0$ and complex phase speed $c$, have a vertical velocity amplitude $w(z)$ governed by the Rayleigh equation with impermeable walls,
 

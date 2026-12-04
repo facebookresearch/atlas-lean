@@ -37,6 +37,7 @@ For part 4, if $\lambda_{\max}$ is simple, its unit eigenvectors are $\pm q$, wh
 
 - [Wahba's loss function](wahba-s-loss-function.md)
 - [The rotation matrix of a unit quaternion is in SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-mem-special-orthogonal-group.md): the matrices $A(q)$ are rotations
+- [Oriented cross product in Euclidean three-space](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
 
 ## Proof depends on
 
@@ -48,6 +49,7 @@ For part 4, if $\lambda_{\max}$ is simple, its unit eigenvectors are $\pm q$, wh
 - [Real planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/real-planar-rotation-matrices.md)
 - [Rodrigues matrix of an axis-angle rotation](../../../../Analysis/not-yet-classified/quaternion-rotation-axis-angle/rot-matrix-axis-angle.md): every rotation is a quaternion rotation
 - [Ky Fan maximum principle (upper bound)](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/ky-fan-s-trace-maximum-principle/trace-le-sum-eigenvalues.md): the bound $q^{\mathsf T} K q \le \lambda_{\max}$ for unit $q$, the case of one column
+- [Oriented cross product in Euclidean three-space](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
 
 ## Sources
 

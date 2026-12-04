@@ -4,6 +4,8 @@ The angle sampled by a detector pixel is not the telescope's resolving power. It
 
 Use an ideal rectilinear projection for a distant source. Along one detector axis the offset $x$ from the optical axis and the sky angle $\theta$ satisfy $x=f\tan\theta$, with effective focal length $f>0$ and $-\pi/2<\theta<\pi/2$. Pixels have pitch $p>0$ in the same units as $f$. The **on-axis angular sampling** is $p/f$ radians per pixel: it is $p$ times the derivative at zero of $\theta(x)=\arctan(x/f)$.
 
+## Finite angular span
+
 An interval of one pitch centered on the axis spans exactly
 
 $$
