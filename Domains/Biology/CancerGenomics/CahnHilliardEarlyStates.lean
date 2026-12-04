@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
 
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
@@ -53,6 +54,7 @@ namespace Domains.Biology.CancerGenomics.CahnHilliardEarlyStates
 
 open MeasureTheory Filter Topology Set
 open scoped ContDiff ENNReal
+open Laplacian
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem
   (E partialDeriv mixedDeriv)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted
@@ -100,26 +102,23 @@ Definition 3.23. -/
 def MemHk (Ω : Set (E n)) (k : ℕ) (u : E n → ℝ) : Prop :=
   ∀ m : Fin n → ℕ, ∑ i, m i ≤ k → ∃ g, IsWeakDerivOn Ω m u g
 
-/-- **Classical Laplacian.** `Δψ = ∑ᵢ ∂ᵢ ∂ᵢ ψ`, built from `partialDeriv`.
-
-Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, (1.1)–(1.3). -/
-noncomputable def laplacian (ψ : E n → ℝ) : E n → ℝ :=
-  fun x => ∑ i, partialDeriv i (partialDeriv i ψ) x
-
 /-- **Weak Laplacian in `L²`.** `L` is the weak Laplacian of `u` on `Ω` when `u, L ∈ L²(Ω)` and
-`∫_Ω u Δψ = ∫_Ω L ψ` for every `ψ ∈ C_c^∞(Ω)`.
+`∫_Ω u Δψ = ∫_Ω L ψ` for every `ψ ∈ C_c^∞(Ω)`, where `Δ` is Mathlib's Laplacian
+(`InnerProductSpace.instLaplacian`).
 
 Source: J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3,
 Definition 3.1 (summed over the multi-indices `2 eᵢ`). -/
 def IsWeakLaplacian (Ω : Set (E n)) (u L : E n → ℝ) : Prop :=
   MemLp u 2 (volume.restrict Ω) ∧ MemLp L 2 (volume.restrict Ω) ∧
     ∀ ψ : E n → ℝ, IsTestFunctionOn Ω ψ →
-      ∫ x in Ω, u x * laplacian ψ x = ∫ x in Ω, L x * ψ x
+      ∫ x in Ω, u x * Δ ψ x = ∫ x in Ω, L x * ψ x
 
 /-- **Neumann space `W`.** The source's `W = {u ∈ H²(Ω) | ∂ₙu = 0 on ∂Ω}`, with weak gradient
 `Du` and weak Laplacian `Lu`, encoded as `u ∈ H²(Ω)` with the zero normal derivative in
 Green's form,
 `∫_Ω (Lu v + Du · Dv) = 0` for every `v ∈ H¹(Ω)` with weak gradient `Dv`.
+Unlike `MathlibExt.Analysis.PDE.NeumannCylinder.MemNeumannH2` (cylinder setting), this takes
+explicit `H²` witnesses `Du`, `Lu` and is applied slice-wise in time (`IsL2W`).
 
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, §3 (the space `W`). -/
 def MemNeumannH2 (Ω : Set (E n)) (u : E n → ℝ) (Du : Fin n → E n → ℝ) (Lu : E n → ℝ) :
@@ -378,6 +377,9 @@ with `ξ, ρ ∈ C⁰([0, T]; L²(Ω))`, `ξ 0 = δφ` and `ρ 0 = δσ` a.e. in
 * `-∫₀ᵀ θ' (ρ, v) + ∫₀ᵀ θ (∇ρ - χ ∇ξ, ∇v) = -∫₀ᵀ θ (A ξ + P(φ̄) (ρ - χ ξ - η) + ρ, v)` for
   every `v ∈ H¹(Ω)` with gradient `Dv`.
 
+The variational signs follow the strong form (5.4): the `ρ` term enters the second identity as
+`-ρ`, in agreement with the linearisation of the nutrient equation.
+
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, (5.2)–(5.6) and
 Theorem 5.4 (variational form (5.7)–(5.9)). -/
 def IsLinearizedSolution (d : Data n) (φb μb σb : ℝ → E n → ℝ) (δφ δσ : E n → ℝ)
@@ -411,8 +413,8 @@ def IsLinearizedSolution (d : Data n) (φb μb σb : ℝ → E n → ℝ) (δφ 
 `q ∈ L²(Q_T)`, `r ∈ L²(0, T; H¹(Ω))` with gradient `Dr`, `q = -Lp + P(φ̄) (p - r)` a.e. in `Q_T`,
 and for every `θ ∈ C_c^∞(0, T)`:
 
-* `∫₀ᵀ θ' (p, w) - ∫₀ᵀ θ (q, Lw) - χ ∫₀ᵀ θ (∇r, ∇w)
-  + ∫₀ᵀ θ (F''(φ̄) q + χ P(φ̄) (p - r) - A (p - r) + c h'(φ̄) p, w) = 0` for every `w ∈ W`
+* `∫₀ᵀ θ' (p, w) - ∫₀ᵀ θ (q, Lw) - χ ∫₀ᵀ θ (∇r, ∇w) +`
+  `∫₀ᵀ θ (F''(φ̄) q + χ P(φ̄) (p - r) - A (p - r) + c h'(φ̄) p, w) = 0` for every `w ∈ W`
   with gradient `Dw` and Laplacian `Lw`, where `A` is `linCoeff`;
 * `∫₀ᵀ θ' (r, v) + ∫₀ᵀ θ (∇r, ∇v) + ∫₀ᵀ θ (-χ q - P(φ̄) (p - r) + r, v) = 0` for every
   `v ∈ H¹(Ω)` with gradient `Dv`.
@@ -420,7 +422,8 @@ and for every `θ ∈ C_c^∞(0, T)`:
 These conditions encode the time-integrated weak forms of the backward system
 `-∂ₜp - Δq + F''(φ̄) q + χ Δr + χ P(φ̄)(p - r) - A (p - r) + c h'(φ̄) p = 0`,
 `-q - Δp + P(φ̄)(p - r) = 0`, `-∂ₜr - Δr - χ q - P(φ̄)(p - r) + r = 0` with homogeneous Neumann
-conditions.
+conditions. The variational signs follow the strong form (5.31): the `χ Δr` term gives
+`-χ (∇r, ∇w)`, in agreement with the adjoint (transpose) of the linearised system.
 
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, (5.31)–(5.35) and
 Theorem 5.6 (variational form (5.36)–(5.38)). -/
@@ -643,6 +646,36 @@ theorem memHk_const {Ω : Set (E n)} (hfin : volume Ω < ⊤) (k : ℕ) (a : ℝ
   · refine ⟨fun _ => 0, memLp_const a, memLp_const 0, fun ψ hψ => ?_⟩
     simp [integral_const_mul, setIntegral_mixedDeriv_eq_zero hm hψ]
 
+private theorem laplacian_eq_sum_partialDeriv {ψ : E n → ℝ} (hψ : ContDiff ℝ ∞ ψ) (x : E n) :
+    Δ ψ x = ∑ i, partialDeriv i (partialDeriv i ψ) x := by
+  simp only [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis ψ
+    (EuclideanSpace.basisFun (Fin n) ℝ)]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hd : DifferentiableAt ℝ (fderiv ℝ ψ) x :=
+    (hψ.fderiv_right (m := ∞) (by simp)).differentiable (by simp) x
+  have hc := fderiv_clm_apply hd (differentiableAt_const (EuclideanSpace.single i (1 : ℝ)))
+  have hp : partialDeriv i ψ = fun y => fderiv ℝ ψ y (EuclideanSpace.single i (1 : ℝ)) := rfl
+  simp only [partialDeriv, iteratedFDeriv_two_apply]
+  rw [hp, hc]
+  simp [EuclideanSpace.basisFun_apply]
+
+/-- **Constants lie in the Neumann space `W`.** On `Ω` of finite measure, the constant `a` with
+the zero gradient and the zero Laplacian satisfies `MemNeumannH2`.
+
+Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, §3 (the space `W`). -/
+theorem memNeumannH2_const {Ω : Set (E n)} (hfin : volume Ω < ⊤) (a : ℝ) :
+    MemNeumannH2 Ω (fun _ => a) (fun _ _ => 0) (fun _ => 0) := by
+  have : IsFiniteMeasure (volume.restrict Ω) := ⟨by simpa using hfin⟩
+  refine ⟨memHk_const hfin 2 a, isWeakGradient_const hfin a,
+    ⟨memLp_const a, memLp_const 0, fun ψ hψ => ?_⟩, fun v Dv _ => by simp⟩
+  have hint : ∀ i, Integrable (fun x => partialDeriv i (partialDeriv i ψ) x)
+      (volume.restrict Ω) := fun i => by
+    obtain ⟨hs, hc, -⟩ := isTestFunctionOn_partialDeriv i (isTestFunctionOn_partialDeriv i hψ)
+    exact (hs.continuous.integrable_of_hasCompactSupport hc).restrict
+  simp only [laplacian_eq_sum_partialDeriv hψ.1, zero_mul, integral_zero]
+  rw [integral_const_mul, integral_finsetSum _ fun i _ => hint i]
+  simp [setIntegral_partialDeriv_eq_zero _ (isTestFunctionOn_partialDeriv _ hψ)]
+
 private theorem isFiniteMeasure_Q {Ω : Set (E n)} (hfin : volume Ω < ⊤) (T : ℝ) :
     IsFiniteMeasure (volume.restrict (Ioo 0 T ×ˢ Ω)) := by
   refine ⟨?_⟩
@@ -669,6 +702,17 @@ theorem const_mem_spaces {Ω : Set (E n)} (hfin : volume Ω < ⊤) (T : ℝ) (k 
   · exact ⟨fun _ _ => 0, memLp_const 0, ae_of_all _ fun _ =>
       ⟨memLp_const a, memLp_const 0, fun ψ hψ => by
         simp [integral_const_mul, setIntegral_mixedDeriv_eq_zero h0 hψ]⟩⟩
+
+/-- **Constants in `L²(0, T; W)`.** On `Ω` of finite measure, the constant `a` with the zero
+gradient and the zero Laplacian lies in `L²(0, T; W)` (`IsL2W`).
+
+Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, §3 (the space `W`) and
+Theorem 5.4 (the space `L²(0, T; W)`). -/
+theorem isL2W_const {Ω : Set (E n)} (hfin : volume Ω < ⊤) (T : ℝ) (a : ℝ) :
+    IsL2W Ω T (fun _ _ => a) (fun _ _ _ => 0) (fun _ _ => 0) := by
+  have := isFiniteMeasure_Q hfin T
+  exact ⟨memLp_const a, fun _ => memLp_const 0, memLp_const 0, (const_mem_spaces hfin T 2 a).1,
+    ae_of_all _ fun _ => memNeumannH2_const hfin a⟩
 
 /-- **Time derivatives of test functions integrate to zero.** For `θ ∈ C_c^∞(0, T)` with
 `0 < T`, `∫₀ᵀ θ' = 0`.
@@ -734,22 +778,5 @@ theorem isStrongSolution_const (d : Data n) (hfin : volume d.Ω < ⊤) (hT : 0 <
   ⟨isWeakSolution_const d hfin hT hS hm hc, hasL2TimeDeriv_const hfin hT a,
     (const_mem_spaces hfin d.T 4 a).1, (const_mem_spaces hfin d.T 2 m).1,
     hasL2TimeDeriv_const hfin hT 1, (const_mem_spaces hfin d.T 2 1).1⟩
-
-/-- **Constants lie in the Neumann space `W`.** On `Ω` of finite measure, the constant `a` with
-the zero gradient and the zero Laplacian satisfies `MemNeumannH2`.
-
-Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, §3 (the space `W`). -/
-theorem memNeumannH2_const {Ω : Set (E n)} (hfin : volume Ω < ⊤) (a : ℝ) :
-    MemNeumannH2 Ω (fun _ => a) (fun _ _ => 0) (fun _ => 0) := by
-  have : IsFiniteMeasure (volume.restrict Ω) := ⟨by simpa using hfin⟩
-  refine ⟨memHk_const hfin 2 a, isWeakGradient_const hfin a,
-    ⟨memLp_const a, memLp_const 0, fun ψ hψ => ?_⟩, fun v Dv _ => by simp⟩
-  have hint : ∀ i, Integrable (fun x => partialDeriv i (partialDeriv i ψ) x)
-      (volume.restrict Ω) := fun i => by
-    obtain ⟨hs, hc, -⟩ := isTestFunctionOn_partialDeriv i (isTestFunctionOn_partialDeriv i hψ)
-    exact (hs.continuous.integrable_of_hasCompactSupport hc).restrict
-  simp only [laplacian, zero_mul, integral_zero]
-  rw [integral_const_mul, integral_finsetSum _ fun i _ => hint i]
-  simp [setIntegral_partialDeriv_eq_zero _ (isTestFunctionOn_partialDeriv _ hψ)]
 
 end Domains.Biology.CancerGenomics.CahnHilliardEarlyStates

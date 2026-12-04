@@ -28,6 +28,10 @@ import Mathlib.Tactic.Linarith
 * The constant state `(φ, μ, σ) = (1, 1, 1)` is a strong (hence weak) solution of that model
   with initial data `(1, 1)`, which are admissible and lie in `W × H¹(Ω)`. It is a spatially
   homogeneous equilibrium, so its gradients vanish.
+* At that constant state, the zero triple solves the linearised system with zero increments
+  (`linCoeff` vanishes there, and the zero function lies in `L²(0, T; W)`), and it solves the
+  adjoint system whenever the final data vanish (zero weights, or measurements equal to the
+  final state).
 * The `L²` requirement of `IsWeakDerivOn` rejects the non-`L²` constant `1` on `ℝ¹`, although
   the integral identity holds for it.
 -/
@@ -188,6 +192,58 @@ theorem tikhonovCost_witness :
   simp only [tikhonovCost, ginzburgLandau_const, sub_self]
   simp [witness]
   ring
+
+/-- **The constant state in `L²(0, T; W)`.** The constant `1` with the zero gradient and the
+zero Laplacian lies in `L²(0, T; W)` for the concrete model. -/
+theorem isL2W_witness :
+    IsL2W witness.Ω witness.T (fun _ _ => 1) (fun _ _ _ => 0) (fun _ _ => 0) :=
+  isL2W_const volume_ball_lt_top witness.T 1
+
+/-- **The linearisation coefficient at the constant state.** For the concrete model and the
+reference values `(1, 1, 1)`, `linCoeff = P'(1) (1 + χ (1 - 1) - 1) = 0`. -/
+theorem linCoeff_witness : linCoeff witness 1 1 1 = 0 := by
+  simp [linCoeff, witness]
+
+/-- **The zero linearised solution at the constant state.** For the concrete model, the
+reference state `(1, 1, 1)` and zero increments, the zero triple solves the linearised system,
+with zero gradients and the zero Laplacian. -/
+theorem isLinearizedSolution_witness_zero :
+    IsLinearizedSolution witness (fun _ _ => 1) (fun _ _ => 1) (fun _ _ => 1) (fun _ => 0)
+      (fun _ => 0) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) := by
+  have hfin : volume witness.Ω < ⊤ := volume_ball_lt_top
+  obtain ⟨-, hρ, hc⟩ := const_mem_spaces hfin witness.T 1 0
+  refine ⟨fun _ _ _ => 0, fun _ _ => 0, fun _ _ _ => 0, hc, hc, ae_of_all _ fun _ => rfl,
+    ae_of_all _ fun _ => rfl, isL2W_const hfin witness.T 0, hρ.1, hρ,
+    ae_of_all _ fun _ => by simp, fun _ _ => ⟨fun _ _ _ _ => by simp, fun _ _ _ => by simp⟩⟩
+
+/-- **A zero adjoint solution at the constant state.** For the concrete model and the reference
+state `(1, 1, 1)`, the zero triple solves the adjoint system, with zero gradients and the zero
+Laplacian, whenever `l₁ (1 - φm x) = 0` and `l₂ (1 - σm x) = 0` for every `x`. -/
+theorem isAdjointSolution_witness_zero {l₁ l₂ : ℝ} {φm σm : E 2 → ℝ}
+    (hφ : ∀ x, l₁ * (1 - φm x) = 0) (hσ : ∀ x, l₂ * (1 - σm x) = 0) :
+    IsAdjointSolution witness l₁ l₂ φm σm (fun _ _ => 1) (fun _ _ => 1) (fun _ _ => 1)
+      (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) := by
+  have hfin : volume witness.Ω < ⊤ := volume_ball_lt_top
+  obtain ⟨-, hr, hc⟩ := const_mem_spaces hfin witness.T 1 0
+  refine ⟨fun _ _ _ => 0, fun _ _ => 0, fun _ _ _ => 0, hc, hc,
+    ae_of_all _ fun x => (hφ x).symm, ae_of_all _ fun x => (hσ x).symm,
+    isL2W_const hfin witness.T 0, hr.1, hr, ae_of_all _ fun _ => by simp,
+    fun _ _ => ⟨fun _ _ _ _ => by simp, fun _ _ _ => by simp⟩⟩
+
+/-- **The zero adjoint solution for zero weights.** With `l₁ = l₂ = 0`, the zero triple solves
+the adjoint system of the concrete model at `(1, 1, 1)` for all measurements `φm, σm`. -/
+theorem isAdjointSolution_witness_zero_weights (φm σm : E 2 → ℝ) :
+    IsAdjointSolution witness 0 0 φm σm (fun _ _ => 1) (fun _ _ => 1) (fun _ _ => 1)
+      (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) :=
+  isAdjointSolution_witness_zero (fun _ => zero_mul _) (fun _ => zero_mul _)
+
+/-- **The zero adjoint solution for exact measurements.** With measurements `φm = σm = 1` equal
+to the final state, the zero triple solves the adjoint system of the concrete model at
+`(1, 1, 1)` for all weights `l₁, l₂`. -/
+theorem isAdjointSolution_witness_exact (l₁ l₂ : ℝ) :
+    IsAdjointSolution witness l₁ l₂ (fun _ => 1) (fun _ => 1) (fun _ _ => 1) (fun _ _ => 1)
+      (fun _ _ => 1) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) :=
+  isAdjointSolution_witness_zero (fun _ => by simp) (fun _ => by simp)
 
 /-- **Integral identity for the constant `1` on `ℝ¹`.** On `ℝ¹`, the constant `1`
 and the function `0` satisfy `∫ 1 · ∂₀ψ = -∫ 0 · ψ` for every test function `ψ`. -/
