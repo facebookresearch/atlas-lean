@@ -14,13 +14,14 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the driver-accumulation Wright–Fisher model
 
-Two parameter sets: `P₁` with `d = k = 1`, `u = 1/2`, `s = 1` (one driver gene, a 100%
-advantage), and `P₂` with `d = 3`, `k = 2`, `u = 1/2`, `s = 0`. The tests evaluate the fitness
+Three parameter sets: `P₁` with `d = k = 1`, `u = 1/2`, `s = 1` (one driver gene, a 100%
+advantage), `P₂` with `d = 3`, `k = 2`, `u = 1/2`, `s = 0`, and `P₃` with `d = 3`, `k = 2`,
+`u = 1/3`, `s = 0` (asymmetric in `u` and `1 - u`). The tests evaluate the fitness
 denominator, relative fitnesses, the top-class probability, child-class probabilities (including
 the top class absorbing every cell with at least `k` drivers), the class probabilities `θ_j`
 (which differ from the neutral value), frequencies, the multinomial law of the next generation,
-its kernel, the law of generation `1` under `pathLaw`, the waiting time on explicit paths, and the
-law of the event `t_k = 1` for two population sizes.
+its kernel at generations `0` and `1`, the law of generation `1` under `pathLaw`, the waiting time
+on explicit paths, and the law of the event `t_k = 1` for two population sizes.
 -/
 
 @[expose] public section
@@ -37,6 +38,16 @@ noncomputable abbrev P₁ : Params :=
 /-- Three driver genes, cancer at two drivers, `u = 1/2`, `s = 0`. -/
 noncomputable abbrev P₂ : Params :=
   ⟨3, 2, 1 / 2, 0, by norm_num, by norm_num, by norm_num, by norm_num, le_rfl⟩
+
+/-- Three driver genes, cancer at two drivers, the asymmetric `u = 1/3`, `s = 0`. -/
+noncomputable abbrev P₃ : Params :=
+  ⟨3, 2, 1 / 3, 0, by norm_num, by norm_num, by norm_num, by norm_num, le_rfl⟩
+
+/-- Class `0` of `P₃`. -/
+abbrev b0 : Fin (P₃.k + 1) := ⟨0, by norm_num⟩
+
+/-- Class `1` of `P₃`. -/
+abbrev b1 : Fin (P₃.k + 1) := ⟨1, by norm_num⟩
 
 /-- Class `0` of `P₂`. -/
 abbrev c0 : Fin (P₂.k + 1) := ⟨0, by norm_num⟩
@@ -116,6 +127,17 @@ theorem childClassProb_P₂_c1_c2 : childClassProb P₂ c1 c2 = 3 / 4 := by
   rw [reachTopProb_eq_sum]
   rw [show Finset.Icc (P₂.k - ((c1 : Fin (P₂.k + 1)) : ℕ)) (P₂.d - ((c1 : Fin (P₂.k + 1)) : ℕ))
     = {1, 2} by decide]
+  norm_num
+
+/-- With the asymmetric `u = 1/3`, one new mutation among three drivers has probability
+`3 · (1/3) · (2/3)^2 = 4/9`. -/
+theorem childClassProb_P₃_b0_b1 : childClassProb P₃ b0 b1 = 4 / 9 := by
+  simp [childClassProb]
+  norm_num
+
+/-- Swapping `u` and `1 - u` would give `3 · (2/3) · (1/3)^2 = 2/9`. -/
+theorem childClassProb_P₃_b0_b1_ne_swapped : childClassProb P₃ b0 b1 ≠ 2 / 9 := by
+  rw [childClassProb_P₃_b0_b1]
   norm_num
 
 /-! ### Class probabilities -/
@@ -243,5 +265,11 @@ theorem waitingTime_eq_one_size_two :
 theorem waitingTime_eq_zero_of_top :
     ∀ᵐ ω ∂pathLaw P₁ (fun _ => 1) top₁, waitingTime P₁ ω = 0 :=
   ae_waitingTime_eq_zero P₁ _ (by simp)
+
+/-- The kernel of generation `1` reads generation `1` of the history, not generation `0`, and
+uses the size `N 2`. -/
+theorem driverKernel_one (N : ℕ → ℕ) :
+    driverKernel P₁ N 1 (fun i => if (i : ℕ) = 0 then top₁ else wild₁) =
+      (nextGenLaw P₁ (N 2) wild₁).toMeasure := rfl
 
 end DomainsTest.Biology.CancerGenomics.DriverAccumulationWrightFisher
