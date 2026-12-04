@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.PDE.PoissonDirichlet
+public import MathlibExt.Analysis.PDE.NeumannCylinder
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -45,6 +45,10 @@ functions that need not vanish on `∂Ω`. The singular part `F₁ : ℝ → [0,
 recorded by its restriction to `(-1, 1)` (`IsSingularPotential`), and assumption `(A6)` only
 fixes a radius `R` with `U_ad ⊂ {‖u‖_{L^∞} < R}`.
 
+The smooth bounded domain (`NeumannCylinder.IsSmoothBoundedDomain`) and the Neumann-`H²`
+condition on `φ₀` (`NeumannCylinder.MemNeumannH2`) are those of
+`MathlibExt.Analysis.PDE.NeumannCylinder`.
+
 Main results: the derivative and singularity properties of the logarithmic potential
 (`isSingularPotential_logPotential`), the subgradient inequality of the sparsity term
 (`l1Cost_add_integral_le`) and its one-sided directional derivative (`tendsto_l1Cost_slope`).
@@ -65,23 +69,13 @@ open MeasureTheory Filter Topology Set
 open scoped ContDiff ENNReal
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsWeakPartialDerivOn MemH1On)
+open MathlibExt.Analysis.PDE
 
 @[expose] public section
 
 namespace Domains.Biology.CancerGenomics.SparsePhaseFieldControl
 
-/-! ### Domain, cylinder and test functions -/
-
-/-- **Smooth bounded domain in ℝ³.** `Ω ⊆ ℝ³` is bounded and connected, and has a global `C^∞`
-defining function: some `ρ : ℝ³ → ℝ` that is `C^∞` (`ContDiff ℝ ∞`, not the analytic `⊤`), with
-`Ω = {x | ρ x < 0}` and nonzero derivative `Dρ(x)` at every zero `x` of `ρ`.
-Connectedness (`IsConnected`) includes nonemptiness.
-
-Source: J. Sprekels and F. Tröltzsch, ESAIM Control Optim. Calc. Var. 30 (2024) 13,
-arXiv:2306.06389v1, Section 1 (open bounded domain `Ω ⊂ ℝ³` with smooth boundary `Γ`). -/
-def IsSmoothBoundedDomain (Ω : Set (E 3)) : Prop :=
-  Bornology.IsBounded Ω ∧ IsConnected Ω ∧
-    ∃ ρ : E 3 → ℝ, ContDiff ℝ ∞ ρ ∧ Ω = {x | ρ x < 0} ∧ ∀ x, ρ x = 0 → fderiv ℝ ρ x ≠ 0
+/-! ### Cylinder and test functions -/
 
 /-- **Space-time measure on the cylinder.** For `Ω ⊆ ℝ³` and `T : ℝ`, the measure on `ℝ × ℝ³`
 that is the product of Lebesgue measure restricted to `(0, T)` and Lebesgue measure restricted to
@@ -286,11 +280,13 @@ structure SystemData where
   /-- The upper control bounds `ūᵢ`. -/
   uHigh : Fin 2 → ℝ
 
-/-- **Assumptions (A1)–(A5) on the system data.** `Ω` is a smooth bounded domain, `T > 0`,
-`α, β, χ > 0` (A1); `F₁` satisfies `IsSingularPotential`, and `F₂` is `C⁵` with Lipschitz
-derivative (A2); `P` is `C³`, nonnegative, with `P, P', P'', P'''` bounded on `ℝ`, and `h` is
-essentially bounded and nonnegative almost everywhere on `Q` (A3); `μ₀, σ₀ ∈ H¹(Ω) ∩ L^∞(Ω)`
-(`MemH1On`), `φ₀` has a Neumann Laplacian in `L²(Ω)` (`IsNeumannLaplacian`), and
+/-- **Assumptions (A1)–(A5) on the system data.** `Ω` is a smooth bounded domain
+(`NeumannCylinder.IsSmoothBoundedDomain`), `T > 0`, `α, β, χ > 0` (A1); `F₁` satisfies
+`IsSingularPotential`, and `F₂` is `C⁵` with Lipschitz derivative (A2); `P` is `C³`, nonnegative,
+with `P, P', P'', P'''` bounded on `ℝ`, and `h` is essentially bounded and nonnegative almost
+everywhere on `Q` (A3); `μ₀, σ₀ ∈ H¹(Ω) ∩ L^∞(Ω)` (`MemH1On`), `φ₀` satisfies
+`NeumannCylinder.MemNeumannH2` (`φ₀` and its weak partial derivatives lie in `L²(Ω)`, and
+`∫_Ω L v = -∫_Ω ∇φ₀ · ∇v` for some `L ∈ L²(Ω)` and every test function `v` on `ℝ³`), and
 `a ≤ φ₀ ≤ b` almost everywhere on `Ω` for some `a` and `b` with `-1 < a` and `b < 1` (A4); and
 `uLow i < uHigh i` (A5).
 
@@ -298,7 +294,7 @@ Source: J. Sprekels and F. Tröltzsch, ESAIM Control Optim. Calc. Var. 30 (2024)
 arXiv:2306.06389v1, Section 2, assumptions (A1)–(A5), (2.2) and (2.3). -/
 structure SystemData.Assumptions (S : SystemData) : Prop where
   /-- `Ω` is a smooth bounded domain. -/
-  domain : IsSmoothBoundedDomain S.Ω
+  domain : NeumannCylinder.IsSmoothBoundedDomain S.Ω
   /-- `T > 0`. -/
   T_pos : 0 < S.T
   /-- `α > 0`. -/
@@ -327,8 +323,8 @@ structure SystemData.Assumptions (S : SystemData) : Prop where
   μ₀_mem : MemH1On S.Ω S.μ₀ ∧ MemLp S.μ₀ ⊤ (volume.restrict S.Ω)
   /-- `σ₀ ∈ H¹(Ω) ∩ L^∞(Ω)`. -/
   σ₀_mem : MemH1On S.Ω S.σ₀ ∧ MemLp S.σ₀ ⊤ (volume.restrict S.Ω)
-  /-- `φ₀` has a Neumann Laplacian in `L²(Ω)`. -/
-  φ₀_neumann : ∃ w, IsNeumannLaplacian S.Ω S.φ₀ w
+  /-- `φ₀` satisfies the Neumann-`H²` condition (`NeumannCylinder.MemNeumannH2`). -/
+  φ₀_neumann : NeumannCylinder.MemNeumannH2 S.Ω S.φ₀
   /-- `φ₀` is separated from `±1`. -/
   φ₀_separated : ∃ a b : ℝ, -1 < a ∧ b < 1 ∧ ∀ᵐ x ∂(volume.restrict S.Ω), S.φ₀ x ∈ Icc a b
   /-- The control bounds satisfy `uLow i < uHigh i`. -/

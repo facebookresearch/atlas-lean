@@ -9,9 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.CancerGenomics.SparsePhaseFieldControl
-public import Mathlib.Analysis.Convex.PathConnected
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -24,37 +21,21 @@ data. The joint witness for the hypotheses of the second-order theorem is degene
 `u = 0` (with `p = 0`), its state, its adjoint state and the multiplier are all zero, the targets
 are zero, and the critical cone is `{0}` (the situation of the source's Remark 3.5). A strong
 solution for a nonzero constant control (`u = (p, p)` with zero state) is also given.
+
+The domain hypothesis is discharged by `NeumannCylinder.isSmoothBoundedDomain_ball`. The zero
+direction is a feasible direction at every control, with the zero linearized solution around
+every state.
 -/
 
 open MeasureTheory Filter Topology Set
 open Domains.Biology.CancerGenomics.SparsePhaseFieldControl
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted (MemH1On)
+open MathlibExt.Analysis.PDE
 
 @[expose] public section
 
 namespace DomainsTest.Biology.CancerGenomics.SparsePhaseFieldControl
-
-/-- The unit ball of `ℝ³` is a smooth bounded domain, with defining function `‖x‖² - 1`. -/
-theorem isSmoothBoundedDomain_ball : IsSmoothBoundedDomain (Metric.ball (0 : E 3) 1) := by
-  refine ⟨Metric.isBounded_ball,
-    (convex_ball (0 : E 3) 1).isConnected ⟨0, Metric.mem_ball_self one_pos⟩,
-    fun x => ‖x‖ ^ 2 - 1, (contDiff_norm_sq ℝ).sub contDiff_const, ?_, ?_⟩
-  · ext x
-    simp only [Metric.mem_ball, dist_zero_right, mem_ofPred_eq]
-    constructor
-    · intro h
-      nlinarith [norm_nonneg x]
-    · intro h
-      nlinarith [norm_nonneg x]
-  · intro x hx h0
-    have hd : HasFDerivAt (fun y : E 3 => ‖y‖ ^ 2 - 1) (2 • innerSL ℝ x) x :=
-      (hasStrictFDerivAt_norm_sq x).hasFDerivAt.sub_const 1
-    rw [hd.fderiv] at h0
-    have h1 := congrArg (fun L : E 3 →L[ℝ] ℝ => L x) h0
-    have h2 : (2 : ℝ) * ‖x‖ ^ 2 = 0 := by simpa [real_inner_self_eq_norm_sq] using h1
-    have h3 : ‖x‖ ^ 2 - 1 = 0 := hx
-    linarith
 
 /-- The zero function is continuous from `[0, T]` into `L²(Ω)`. -/
 theorem isL2ContinuousOn_zero (Ω : Set (E 3)) (T : ℝ) : IsL2ContinuousOn Ω T (fun _ _ => 0) :=
@@ -115,7 +96,7 @@ noncomputable def exampleSystem (p : ℝ) : SystemData where
 
 /-- Non-vacuity of (A1)–(A5): the example system satisfies them for every `p ≥ 0`. -/
 theorem exampleSystem_assumptions {p : ℝ} (hp : 0 ≤ p) : (exampleSystem p).Assumptions where
-  domain := isSmoothBoundedDomain_ball
+  domain := NeumannCylinder.isSmoothBoundedDomain_ball
   T_pos := one_pos
   α_pos := one_pos
   β_pos := one_pos
@@ -133,8 +114,7 @@ theorem exampleSystem_assumptions {p : ℝ} (hp : 0 ≤ p) : (exampleSystem p).A
   h_nonneg := ae_of_all _ fun _ => zero_le_one
   μ₀_mem := ⟨memH1On_zero _, MemLp.zero'⟩
   σ₀_mem := ⟨memH1On_zero _, MemLp.zero'⟩
-  φ₀_neumann := ⟨fun _ => 0, MemLp.zero', MemLp.zero', fun _ _ => 0,
-    fun _ => ⟨MemLp.zero', fun _ _ => by simp [exampleSystem]⟩, fun _ _ _ => by simp⟩
+  φ₀_neumann := NeumannCylinder.memNeumannH2_zero _
   φ₀_separated := ⟨-1 / 2, 1 / 2, by norm_num, by norm_num,
     ae_of_all _ fun _ => by norm_num [exampleSystem]⟩
   bounds := fun _ => by norm_num [exampleSystem]
@@ -228,6 +208,19 @@ theorem zero_satisfiesFirstOrder (p : ℝ) :
       (fun _ _ => 0) (fun _ _ _ => 0) := by
   refine ⟨fun _ => ⟨MemLp.zero', ae_of_all _ fun _ => by simp⟩, fun w _ => ?_⟩
   simp [exampleSystem, exampleCost]
+
+/-- The zero direction is a feasible direction at every control, and the zero triple solves the
+linearized system in the zero direction around every state. -/
+theorem zero_isFeasibleDirection_isLinearizedSolution (S : SystemData) (u : Control)
+    (μ φ σ : ℝ → E 3 → ℝ) :
+    IsFeasibleDirection S u (fun _ _ _ => 0) ∧
+      IsLinearizedSolution S μ φ σ (fun _ _ _ => 0) (fun _ _ => 0) (fun _ _ => 0)
+        (fun _ _ => 0) :=
+  ⟨fun _ => ⟨MemLp.zero', ae_of_all _ fun _ => ⟨fun _ => le_rfl, fun _ => le_rfl⟩⟩,
+    ⟨fun _ _ => 0, fun _ _ => 0, fun _ _ => 0, fun _ _ => 0, fun _ _ => 0, fun _ _ => 0,
+      isParabolicTrajectory_zero _ _, isPhaseTrajectory_zero _ _, isParabolicTrajectory_zero _ _,
+      ae_of_all _ fun _ => rfl, ae_of_all _ fun _ => rfl, ae_of_all _ fun _ => rfl,
+      ae_of_all _ fun _ => by simp⟩⟩
 
 /-- For the example, every critical direction at the zero control that admits a linearized
 solution is zero almost everywhere, so the coercivity condition holds. -/
