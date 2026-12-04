@@ -117,4 +117,4 @@ Matching pennies, cycle (H, H) → (T, H) → (T, T) → (H, T) → (H, H): row 
 ### Read the Lean proofs
 
 - [Constructing an exact potential from four-corner rectangles](https://github.com/facebookresearch/atlas-lean/blob/6c3742365e6aacb1ad21b94d0205dc23439401ab/MathlibExt/GameTheory/ExactPotentialRectangle.lean#L232): `exists_isExactPotential_iff_rectangleCondition`, `rectangleCondition_iff_pathIntegral`.
-- [Weak cycles with a strict step versus strictly improving cycles](https://github.com/facebookresearch/atlas-lean/blob/85b0e8b264b3ccae754b5a316b7124d32172c931/MathlibExt/GameTheory/OrdinalPotentialCycles.lean#L248): `exists_isOrdinalPotential_iff_hasNoWeakImprovementCycle`, `exists_isGeneralizedOrdinalPotential_iff_hasFIP`.
+- [Weak cycles with a strict step versus strictly improving cycles](https://github.com/facebookresearch/atlas-lean/blob/65f4d0a864153d346222638936c8de704ca1a76f/MathlibExt/GameTheory/OrdinalPotentialCycles.lean#L250): `exists_isOrdinalPotential_iff_hasNoWeakImprovementCycle`, `exists_isGeneralizedOrdinalPotential_iff_hasFIP`.

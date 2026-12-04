@@ -95,6 +95,7 @@ Rationalizable: players 1 and 2 are indifferent, so all their actions are best r
 
 ## Sources
 
+- David G. Pearce, “Rationalizable Strategic Behavior and the Problem of Perfection,” *Econometrica* 52 (1984), 1029–1050. Osborne and Rubinstein credit the belief–dominance lemma to Pearce in their chapter 4 notes (p. 64).
 - Osborne and Rubinstein (1994), §4.1, Definition 55.1 (rationalizability, with correlated beliefs); §4.2, Lemma 60.1 and Proposition 61.2.
 - Yildiz, MIT 14.12 (2012), for rationalizability before equilibrium in the course sequence.
 
@@ -107,6 +108,6 @@ Rationalizable: players 1 and 2 are indifferent, so all their actions are best r
 ### Read the Lean proofs
 
 - [An action that needs a correlated belief](https://github.com/facebookresearch/atlas-lean/blob/a3dcc44cd36d7008d3947051cfc3c02534ecba34/MathlibExtTest/GameTheory/StrategicFormExercises/BeliefsAndBestReplies.lean#L98): `threshold_neverBestReply_iff_dominated`, `three_isBestReply_corrBelief`, `three_not_isBestReply_productDist`.
-- [The best-reply alternative for joint beliefs](https://github.com/facebookresearch/atlas-lean/blob/4ed768b6cfc14040e73ff3ece9772de705a10481/MathlibExt/GameTheory/BestReplyAlternative.lean#L344): `exists_isBestReplyToBelief_iff_not_isStrictlyDominatedByMixed`.
-- [The greatest self-justifying family and its two elimination descriptions](https://github.com/facebookresearch/atlas-lean/blob/4e4f1c927e96f098179d89f01549b695783bce5d/MathlibExt/GameTheory/FiniteRationalizability.lean#L275): `rationalizableSet_eq_gfp`, `neverBestReplyIter_eq_rationalizableSet`, `eq_rationalizableSet_of_isStrictDeletionTerminal`, `isBestReplyToBelief_of_reflTransGen`.
-- [Why every equilibrium support justifies itself and survives every legal schedule](https://github.com/facebookresearch/atlas-lean/blob/a6df3e1a33c9c91211e591cbbc6c1d59f80d1b7c/MathlibExt/GameTheory/MixedNashRationalizability.lean#L70): `pureExpectedPayoff_eq_beliefPayoff`, `isSelfJustifying_mixedSupport_of_isMixedNash`, `mem_of_reflTransGen_of_isMixedNash`.
+- [Best responses to joint beliefs and to point-mass beliefs](https://github.com/facebookresearch/atlas-lean/blob/3689aa2327f02781bfe71bfd13444c704d804f37/MathlibExt/GameTheory/BestReplyAlternative.lean#L371): `exists_isBestResponseToBelief_univ_iff_not_exists_isStrictlyDominatedByMixed`, `isBestResponseToBelief_single_iff`.
+- [The greatest self-justifying family and its two elimination descriptions](https://github.com/facebookresearch/atlas-lean/blob/ff99ea7ca3baefd298f35bde4734511b21476b33/MathlibExt/GameTheory/FiniteRationalizability.lean#L275): `rationalizableSet_eq_gfp`, `neverBestReplyIter_eq_rationalizableSet`, `eq_rationalizableSet_of_isStrictDeletionTerminal`, `isBestResponseToBelief_of_reflTransGen`.
+- [Why every equilibrium support justifies itself and survives every legal schedule](https://github.com/facebookresearch/atlas-lean/blob/b57812465c87923b79d8d814d780e0eb007af9a5/MathlibExt/GameTheory/MixedNashRationalizability.lean#L70): `pureExpectedPayoff_eq_beliefPayoff`, `isSelfJustifying_mixedSupport_of_isMixedNash`, `mem_of_reflTransGen_of_isMixedNash`.
