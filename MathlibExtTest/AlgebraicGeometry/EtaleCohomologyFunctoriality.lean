@@ -52,13 +52,23 @@ example {Y X : Scheme.{0}} [HasExt.{2} (Coefficients X)] [HasExt.{2} (Coefficien
       (cohomologyPullback g ((pullback g).map f ≫ c) 1 x).comp (Abelian.Ext.mk₀ d) (add_zero 1) := by
   rw [cohomologyPullback_comp_mk₀, ← Category.assoc, cohomologyPullback_comp]
 
--- With the coefficient `ℤ` and the identification `g⁻¹ ℤ ≅ ℤ`, in degree zero, the pullback sends
--- the identity class to the identity class.
+-- The constant-coefficient pullback with the coefficient `ℤ`, in degree zero, sends the identity
+-- class to the identity class.
 example {Y X : Scheme.{0}} [HasExt.{2} (Coefficients X)] [HasExt.{2} (Coefficients Y)]
     (g : Y ⟶ X) :
-    cohomologyPullback g (constantUnitPullbackIso g).hom 0 (Abelian.Ext.mk₀ (𝟙 (constantUnit X))) =
+    constantCohomologyPullback g (ModuleCat.of Scalar Scalar) 0
+        (Abelian.Ext.mk₀ (𝟙 (constantUnit X))) =
       Abelian.Ext.mk₀ (𝟙 (constantUnit Y)) := by
-  rw [cohomologyPullback_apply, Abelian.Ext.mapExactFunctor_mk₀, CategoryTheory.Functor.map_id,
-    Abelian.Ext.mk₀_id_comp, Abelian.Ext.mk₀_comp_mk₀, Iso.inv_hom_id]
+  rw [constantCohomologyPullback_eq, cohomologyPullback_apply, constantUnitPullbackIso_inv]
+  change (Abelian.Ext.mk₀ ((constantSheafPullbackIso g).inv.app (ModuleCat.of Scalar Scalar))).comp
+      ((Abelian.Ext.mapExactFunctor (pullback g) (Abelian.Ext.mk₀
+        (𝟙 ((constantSheaf X.smallEtaleTopology (ModuleCat.{1} Scalar)).obj
+          (ModuleCat.of Scalar Scalar))))).comp
+        (Abelian.Ext.mk₀ ((constantSheafPullbackIso g).hom.app (ModuleCat.of Scalar Scalar)))
+        (add_zero 0)) (zero_add 0) =
+    Abelian.Ext.mk₀ (𝟙 ((constantSheaf Y.smallEtaleTopology (ModuleCat.{1} Scalar)).obj
+      (ModuleCat.of Scalar Scalar)))
+  rw [Abelian.Ext.mapExactFunctor_mk₀, CategoryTheory.Functor.map_id, Abelian.Ext.mk₀_id_comp,
+    Abelian.Ext.mk₀_comp_mk₀, Iso.inv_hom_id_app]
 
 end EtaleCohomologyFunctorialityTest
