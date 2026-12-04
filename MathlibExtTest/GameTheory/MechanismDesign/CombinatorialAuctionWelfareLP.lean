@@ -72,8 +72,8 @@ example : ¬ Set.univ.PairwiseDisjoint (fun _ : Bool => ({()} : Finset Unit)) :=
 -- The indicator objective counts the empty bundle's value for the losing bidder.
 example : (configurationLP values).primalObjective
     (allocationIndicator (fun i : Bool => if i then ({()} : Finset Unit) else ∅)) = 8 := by
-  rw [primalObjective_allocationIndicator]
-  norm_num [VCG.welfare, values]
+  calc _ = _ := primalObjective_allocation values _
+       _ = 8 := by norm_num [values]
 
 /-! ### Weak and strong duality -/
 
@@ -88,7 +88,7 @@ example : ∃ x up, IsPrimalOptimal singleValue x ∧ IsDualOptimal singleValue 
   have hlow := hx.2 (allocationIndicator fun _ => {()})
     ((allocationIndicator_mem_primalFeasible_iff _ _).mpr fun i _ k _ hik =>
       (hik (Subsingleton.elim i k)).elim)
-  rw [primalObjective_allocationIndicator] at hlow
+  have hlowVal := (primalObjective_allocation singleValue (fun _ => {()})).symm.trans_le hlow
   have hdual : ((fun _ => (5 : ℝ)), (fun _ => (0 : ℝ))) ∈
       (configurationLP singleValue).dualFeasible := by
     rw [mem_dualFeasible_iff]
@@ -98,12 +98,12 @@ example : ∃ x up, IsPrimalOptimal singleValue x ∧ IsDualOptimal singleValue 
   have hup' := hup.2 _ hdual
   refine ⟨x, (u, p), hx, hup, ?_, ?_⟩ <;>
     simp only [dualObjective_eq, Finset.univ_unique, Finset.sum_singleton] at hup' heq ⊢ <;>
-    norm_num [VCG.welfare, singleValue] at hlow hup' <;> linarith
+    norm_num [singleValue] at hlowVal hup' <;> linarith
 
 -- Weak duality applied to a split fractional solution.
 example (x : Unit → Finset Unit → ℝ) (hx : x ∈ (configurationLP singleValue).primalFeasible) :
     (configurationLP singleValue).primalObjective x ≤ 5 := by
-  have h := primalObjective_le_dualObjective singleValue hx
+  have h := primalObjective_le_dualObjective (v := singleValue) hx
     (up := ((fun _ => 0), (fun _ => 5))) (by
       rw [mem_dualFeasible_iff]
       refine ⟨fun _ => le_rfl, fun _ => by norm_num, fun _ S => ?_⟩
@@ -159,6 +159,21 @@ example : ((fun _ => (0 : ℝ)), (fun _ => (2 : ℝ))) ∈ (configurationLP two)
       rcases hS with rfl | rfl <;> norm_num [two]
     · simpa [two] using le_maxSurplus two (fun _ => 2) i ∅
   rwa [hmax] at h
+
+/-- Equal primal and dual objectives do not certify an infeasible allocation. With one bidder,
+one good and zero valuations, putting weight two on the singleton has zero objective, just like
+the feasible zero dual pair, but violates bidder capacity. -/
+example : let v : Unit → Finset Unit → ℝ := fun _ _ => 0
+    let x : Unit → Finset Unit → ℝ := fun _ S => if () ∈ S then 2 else 0
+    ((0, 0) ∈ (configurationLP v).dualFeasible) ∧
+      (configurationLP v).primalObjective x = (configurationLP v).dualObjective (0, 0) ∧
+      ¬ IsPrimalOptimal v x := by
+  dsimp only
+  refine ⟨(mem_dualFeasible_iff _ _ _).2 ⟨by simp, by simp, by simp⟩, ?_, ?_⟩
+  · simp [primalObjective_eq_welfare, VCG.welfare, dualObjective_eq]
+  · intro hx
+    have h := ((mem_primalFeasible_iff _ _).1 hx.1).2.1 ()
+    norm_num [allUnitBundles] at h
 
 /-! ### Where nonnegative utilities matter -/
 
