@@ -11,6 +11,7 @@ module
 
 import MathlibExt.Algebra.Homology.Hochschild.RationalEulerianComplex
 import MathlibExt.Algebra.Homology.Hochschild.EulerianShuffleWeights
+import Mathlib.Tactic.Convert
 import MathlibExt.LinearAlgebra.TensorPower.EulerianAntisymmetrization
 import Mathlib.Algebra.Algebra.Prod
 import Mathlib.Algebra.Module.Projective
@@ -327,7 +328,8 @@ private lemma shuffle_word : shuffleProduct = w - v := by
       (PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eL))
       (PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eR))).symm.trans
         (TensorPower.tprod_mul_tprod ℚ (fun _ : Fin 1 => eL) (fun _ : Fin 1 => eR))
-    simpa only [happend] using h
+    rw [happend] at h
+    convert h using 1 <;> rfl
   have hraw : shuffleProduct = (1 : ℚ) ⊗ₜ[ℚ]
       TensorPower.signedShuffleEnd (k := ℚ) (V := A) 1 1
         (PiTensorProduct.tprod ℚ (Fin.cons eL (fun _ : Fin 1 => eR))) := by

@@ -142,12 +142,16 @@ private lemma square_word : wordTarget (T ^ 2) = (2 : k) • wordTarget T := by
   have hcoeff : (T : U.left) • (1 : ℚ) = 1 := by
     change evaluate T * 1 = 1
     simp [evaluate, evalT, evalB]
-  have hbalance : (1 : ℚ) ⊗ₜ[U.left] ((T : U.left) • KaehlerDifferential.D k U.left T) =
+  have hbalance : (1 : ℚ) ⊗ₜ[U.left] (@SMul.smul U.left (KaehlerDifferential k U.left) _ T
+        (KaehlerDifferential.D k U.left T)) =
       (1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left T :=
-    (TensorProduct.smul_tmul (T : U.left) (1 : ℚ) (KaehlerDifferential.D k U.left T)).symm.trans
+    (TensorProduct.smul_tmul (R := U.left) T (1 : ℚ) (KaehlerDifferential.D k U.left T)).symm.trans
       (congrArg (fun m : ℚ => m ⊗ₜ[U.left] KaehlerDifferential.D k U.left T) hcoeff)
   have hD : KaehlerDifferential.D k U.left (T ^ 2) =
-      (T : U.left) • KaehlerDifferential.D k U.left T + (T : U.left) • KaehlerDifferential.D k U.left T := by
+      (@SMul.smul U.left (KaehlerDifferential k U.left) _ T
+        (KaehlerDifferential.D k U.left T)) +
+      (@SMul.smul U.left (KaehlerDifferential k U.left) _ T
+        (KaehlerDifferential.D k U.left T)) := by
     rw [pow_two]
     exact (KaehlerDifferential.D k U.left).leibniz T T
   have hraw : (1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left (T ^ 2) =
