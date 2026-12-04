@@ -1062,8 +1062,9 @@ private lemma successor_splitting_section_coordinate :
     dsimp only [s, a, rowX_one, upperCell,
       HomologicalComplex₂.partialTotalComponent,
       HomologicalComplex₂.partialTotalLastRowIso]
-    erw [eqToHom_refl, eqToHom_refl]
-    simpa only [Category.comp_id, Category.id_comp] using h
+    dsimp only [HomologicalComplex₂.partialTotalLastRowIso] at h
+    erw [eqToHom_refl, eqToHom_refl, Category.id_comp,
+      Category.comp_id] <;> exact h
   have hraw : a.inv ≫ s = upperCell := by
     exact (congrArg (fun f : (R 1).X 1 ⟶ P₁.X 1 => a.inv ≫ f) hsection).trans
       (a.inv_hom_id_assoc upperCell)
