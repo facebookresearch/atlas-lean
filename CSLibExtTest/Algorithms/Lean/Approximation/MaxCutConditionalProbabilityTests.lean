@@ -16,7 +16,8 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Weighted MAX-CUT as a random variable: tests
 
 * The triangle under the uniform law: the mean cut weight is `3 / 2`, a quarter of the optimum
-  `2` above half of it.
+  `2` above half of it. Given `x 0 = x 1 = false`, an event of probability `1 / 4`, the
+  conditional mean is `1`.
 * Fair but equal bits: every marginal is fair, yet the mean cut weight of an edge is `0`, not
   `1 / 2`. Pairwise independence cannot be dropped from `integral_cutWeight_of_pairwise`.
 * Correlated copies: two copies of one fair bit have an average that is always `1 / 2` away from
@@ -51,6 +52,26 @@ example : ∫ x, cutWeight (⊤ : SimpleGraph (Fin 3)) (fun _ => (1 : ℝ)) x �
 /-- Each vertex bit of the uniform law is fair. -/
 example : (fairBits (Fin 3)).real {x | x 0 = true} = 1 / 2 :=
   fairBits_real_eval_eq_true _ 0
+
+/-! ### Conditioning on the fixed bits -/
+
+/-- Given `x 0 = x 1 = false`, two of the eight assignments remain, an event of probability
+`1 / 4`. -/
+example : (fairBits (Fin 3)).real
+    (completions ![some false, some false, none] : Set (Fin 3 → Bool)) = 1 / 4 := by
+  rw [fairBits_real_completions,
+    show (completions ![some false, some false, none]).card = 2 by decide]
+  norm_num
+
+/-- The conditional expected cut weight of the triangle given `x 0 = x 1 = false` is `1`: the edge
+`s(0, 1)` is uncut and the other two are cut with conditional probability `1 / 2`. -/
+example : ∫ x, cutWeight (⊤ : SimpleGraph (Fin 3)) (fun _ => (1 : ℝ)) x
+      ∂(fairBits (Fin 3))[|{x | ∀ v d, ![some false, some false, none] v = some d → x v = d}] =
+    1 := by
+  rw [← cutScore_eq_integral_cond, cutScore,
+    show (⊤ : SimpleGraph (Fin 3)).edgeFinset = {s(0, 1), s(0, 2), s(1, 2)} by decide]
+  simp [pairScore]
+  norm_num
 
 /-! ### Fair but equal bits -/
 
