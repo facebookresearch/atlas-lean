@@ -89,7 +89,9 @@ example : (pivotalOrders (largePartyGame 1 (by norm_num)) 0).card = 0 := by
   decide
 
 example : shapleyFormula (largePartyGame 1 (by norm_num)) (1 : Fin 2) = 1 := by
-  simpa using shapleyFormula_largePartyGame_succ (m := 1) (by decide) 0
+  have h := shapleyFormula_largePartyGame_succ (m := 1) (by decide) 0
+  norm_num at h
+  exact h
 
 -- This client needs only the explicit order type, not a production shorthand.
 example {m : ℕ} (hm : 0 < m) (e : Fin (Fintype.card (Fin (m + 1))) ≃ Fin (m + 1)) :
