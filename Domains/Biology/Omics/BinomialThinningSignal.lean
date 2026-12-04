@@ -69,7 +69,9 @@ every fixed permutation `σ`; Procedure 1 draws it uniformly and independently o
 they hold conditionally on the drawn permutation. `ỹ ∣ y ~ Binomial(y, b)` with `y ~ ν` is the
 joint law `ν ⊗ₘ binomialKernel b` of the pair `(y, ỹ)`. Poisson rates are in `ℝ≥0` and written
 `(2 : ℝ≥0) ^ θ`; negative binomial means are real, `(2 : ℝ) ^ θ`. With no samples (`N` empty) the
-matrices have no entries and the maximum `e` is `0` by convention.
+matrices have no entries and the maximum `e` is `0` by convention. `rowMax` is a supremum in `ℝ`
+defined for any sample type; it is also `0` for infinitely many samples and a row that is not
+bounded above, so the results on `Q ≤ 0` assume finitely many samples.
 
 ## References
 
@@ -95,8 +97,8 @@ variable {G N P₁ P₂ P₃ K : Type*}
 /-- **Log-linear mean model of RNA-seq counts** (Gerard 2020, Eq. (1)). The `G × N` matrix of
 log2 means `Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω`, with gene intercepts `μ`, a design `X₁` (`N × P₁`)
 with coefficients `B₁` (`G × P₁`), surrogate variables `Z` (`N × K`) with coefficients `A`
-(`G × K`), and unwanted variation `Ω` (`G × N`); the count of gene `g` in sample `n` has mean
-`2 ^ Θ g n`. -/
+(`G × K`), and unwanted variation `Ω` (`G × N`). In Eq. (1) the count of gene `g` in sample `n`
+has mean `2 ^ Θ g n`. -/
 def logMean [Fintype P₁] [Fintype K] (μ : G → ℝ) (B₁ : Matrix G P₁ ℝ) (X₁ : Matrix N P₁ ℝ)
     (A : Matrix G K ℝ) (Z : Matrix N K ℝ) (Ω : Matrix G N ℝ) : Matrix G N ℝ :=
   vecMulVec μ (fun _ => 1) + B₁ * X₁ᵀ + A * Zᵀ + Ω
@@ -110,8 +112,9 @@ def signal [Fintype N] [DecidableEq N] [Fintype P₂] [Fintype P₃] (B₂ : Mat
     (σ : Equiv.Perm N) : Matrix G N ℝ :=
   B₂ * X₂ᵀ + B₃ * X₃ᵀ * (σ.permMatrix ℝ)ᵀ
 
-/-- The added signal entrywise: `Λ g n = ∑ p, B₂ g p X₂ n p + ∑ p, B₃ g p X₃ (σ n) p`; the
-permuted design `Π X₃` has row `X₃ (σ n)` in place `n`. -/
+/-- The added signal entrywise. For finitely many samples and finite design index types `P₂`,
+`P₃`, `Λ g n = ∑ p, B₂ g p X₂ n p + ∑ p, B₃ g p X₃ (σ n) p`; the permuted design `Π X₃` has row
+`X₃ (σ n)` in place `n`. -/
 theorem signal_apply [Fintype N] [DecidableEq N] [Fintype P₂] [Fintype P₃] (B₂ : Matrix G P₂ ℝ)
     (X₂ : Matrix N P₂ ℝ) (B₃ : Matrix G P₃ ℝ) (X₃ : Matrix N P₃ ℝ) (σ : Equiv.Perm N) (g : G)
     (n : N) :
@@ -120,17 +123,23 @@ theorem signal_apply [Fintype N] [DecidableEq N] [Fintype P₂] [Fintype P₃] (
     PEquiv.toMatrix_toPEquiv_mul]
   simp [Matrix.mul_apply]
 
-/-- **Row-wise maximum** (Gerard 2020, Procedure 1, step 3). `e g = max_n Λ g n`, the largest
-entry of row `g`; with no samples (`N` empty) it is `0` by convention. -/
+/-- **Row-wise maximum** (Gerard 2020, Procedure 1, step 3). `e g = ⨆ n, Λ g n`, the supremum in
+`ℝ` of row `g` of `Λ`, written `max_n Λ g n` in the source. With finitely many samples, at least
+one, it is the largest entry of the row (`le_rowMax`, `exists_eq_rowMax`). The conventions of
+`sSup` on `ℝ` give `e g = 0` in two degenerate cases: with no samples (`N` empty), where the row
+is empty, and with infinitely many samples and a row `g` that is not bounded above. -/
 noncomputable def rowMax (Λ : Matrix G N ℝ) (g : G) : ℝ :=
   ⨆ n, Λ g n
 
-/-- Every entry of a row is at most the row maximum. -/
+/-- With finitely many samples (`N` finite), every entry `Λ g n` of row `g` is at most the row
+maximum `e g`. Finiteness is needed: with infinitely many samples and a row that is not bounded
+above, the supremum `e g` is `0` by the convention of `sSup` on `ℝ`, and some entry exceeds it. -/
 theorem le_rowMax [Finite N] (Λ : Matrix G N ℝ) (g : G) (n : N) : Λ g n ≤ rowMax Λ g :=
   le_ciSup (Set.finite_range _).bddAbove n
 
-/-- **The row maximum is attained.** With at least one sample, some sample `n` has
-`Λ g n = e g`. -/
+/-- **The row maximum is attained.** With finitely many samples (`N` finite), at least one, some
+sample `n` has `Λ g n = e g`. With infinitely many samples the supremum `e g` is `0` for a row
+that is not bounded above (the convention of `sSup` on `ℝ`). -/
 theorem exists_eq_rowMax [Nonempty N] [Finite N] (Λ : Matrix G N ℝ) (g : G) :
     ∃ n, Λ g n = rowMax Λ g :=
   exists_eq_ciSup_of_finite
@@ -141,8 +150,8 @@ theorem rowMax_le_of_forall_le [Nonempty N] {Λ : Matrix G N ℝ} {g : G} {c : �
     (h : ∀ n, Λ g n ≤ c) : rowMax Λ g ≤ c :=
   ciSup_le h
 
-/-- Characterization of the row maximum by an attaining sample: if `Λ g n₀ = c` and
-`Λ g n ≤ c` for every `n`, then `e g = c`. -/
+/-- Characterization of the row maximum by an attaining sample. With finitely many samples
+(`N` finite), if `Λ g n₀ = c` and `Λ g n ≤ c` for every `n`, then `e g = c`. -/
 theorem rowMax_eq_of_le [Finite N] {Λ : Matrix G N ℝ} {g : G} {c : ℝ} (n₀ : N) (h₀ : Λ g n₀ = c)
     (h : ∀ n, Λ g n ≤ c) : rowMax Λ g = c :=
   haveI : Nonempty N := ⟨n₀⟩
@@ -152,8 +161,9 @@ theorem rowMax_eq_of_le [Finite N] {Λ : Matrix G N ℝ} {g : G} {c : ℝ} (n₀
 theorem rowMax_of_isEmpty [IsEmpty N] (Λ : Matrix G N ℝ) (g : G) : rowMax Λ g = 0 :=
   Real.iSup_of_isEmpty _
 
-/-- **Thinning exponents** (Gerard 2020, Procedure 1, step 4). `Q = Λ - e 1_Nᵀ`: each row of the
-signal shifted down by its maximum. -/
+/-- **Thinning exponents** (Gerard 2020, Procedure 1, step 4). `Q = Λ - e 1_Nᵀ` with the row
+maxima `e = rowMax Λ`, so `Q g n = Λ g n - e g`: each row of `Λ` minus its row maximum, with the
+conventions of `rowMax`. -/
 noncomputable def thinningExponent (Λ : Matrix G N ℝ) : Matrix G N ℝ :=
   Λ - vecMulVec (rowMax Λ) (fun _ => 1)
 
@@ -162,21 +172,24 @@ theorem thinningExponent_apply (Λ : Matrix G N ℝ) (g : G) (n : N) :
     thinningExponent Λ g n = Λ g n - rowMax Λ g := by
   simp [thinningExponent, vecMulVec_apply]
 
-/-- **The thinning exponents are nonpositive.** `Q g n ≤ 0` for every gene and sample, so every
-thinning probability `2 ^ q g n` lies in `(0, 1]`. -/
+/-- **The thinning exponents are nonpositive.** With finitely many samples (`N` finite),
+`Q g n ≤ 0` for every gene and sample, so every thinning probability `2 ^ q g n` lies in `(0, 1]`.
+Finiteness is needed: with infinitely many samples, a row that is not bounded above has row
+maximum `e g = 0` (the convention of `sSup` on `ℝ`), and its positive entries have `Q g n > 0`. -/
 theorem thinningExponent_nonpos [Finite N] (Λ : Matrix G N ℝ) (g : G) (n : N) :
     thinningExponent Λ g n ≤ 0 := by
   rw [thinningExponent_apply, sub_nonpos]
   exact le_rowMax Λ g n
 
-/-- **Minimal thinning.** With at least one sample, every gene has a sample with `Q g n = 0`,
-where the thinning probability is `2 ^ 0 = 1` and every read is kept. -/
+/-- **Minimal thinning.** With finitely many samples (`N` finite), at least one, every gene has a
+sample with `Q g n = 0`, where the thinning probability is `2 ^ 0 = 1` and every read is kept. -/
 theorem exists_thinningExponent_eq_zero [Nonempty N] [Finite N] (Λ : Matrix G N ℝ) (g : G) :
     ∃ n, thinningExponent Λ g n = 0 := by
   obtain ⟨n, hn⟩ := exists_eq_rowMax Λ g
   exact ⟨n, by rw [thinningExponent_apply, hn, sub_self]⟩
 
-/-- The binomial probability `2 ^ q ∈ (0, 1]` of a log2 thinning exponent `q ≤ 0`. -/
+/-- The binomial probability `2 ^ q` of a log2 thinning exponent `q ≤ 0`, as an element of the
+unit interval `[0, 1]` (`q ≤ 0` gives `2 ^ q ≤ 1`). -/
 noncomputable def powTwoProb (q : ℝ) (hq : q ≤ 0) : unitInterval :=
   ⟨(2 : ℝ) ^ q, by positivity, Real.rpow_le_one_of_one_le_of_nonpos one_le_two hq⟩
 
@@ -184,14 +197,15 @@ noncomputable def powTwoProb (q : ℝ) (hq : q ≤ 0) : unitInterval :=
 theorem coe_powTwoProb (q : ℝ) (hq : q ≤ 0) : (powTwoProb q hq : ℝ) = (2 : ℝ) ^ q :=
   rfl
 
-/-- The probability `2 ^ q` is positive: no read is thinned with certainty. -/
+/-- For every `q ≤ 0`, the probability `2 ^ q` is positive: no read is thinned with certainty. -/
 theorem powTwoProb_pos (q : ℝ) (hq : q ≤ 0) : 0 < (powTwoProb q hq : ℝ) := by
   rw [coe_powTwoProb]
   positivity
 
-/-- **Thinning probabilities** (Gerard 2020, Procedure 1, step 5). For a `G × N` matrix `Λ` with
-row maxima `e g = max_n Λ g n` and thinning exponents `Q = Λ - e 1_Nᵀ`, the probability
-`2 ^ q g n = 2 ^ (Λ g n - e g)`, in `(0, 1]`, with which each read of gene `g` in sample `n` is
+/-- **Thinning probabilities** (Gerard 2020, Procedure 1, step 5). For finitely many samples
+(`N` finite, which gives `Q ≤ 0` by `thinningExponent_nonpos`) and a `G × N` matrix `Λ` with row
+maxima `e = rowMax Λ` and thinning exponents `Q = Λ - e 1_Nᵀ`, the probability
+`2 ^ q g n = 2 ^ (Λ g n - e g)` in `[0, 1]` with which each read of gene `g` in sample `n` is
 kept. -/
 noncomputable def thinningProb [Finite N] (Λ : Matrix G N ℝ) (g : G) (n : N) : unitInterval :=
   powTwoProb (thinningExponent Λ g n) (thinningExponent_nonpos Λ g n)
@@ -203,8 +217,9 @@ theorem coe_thinningProb [Finite N] (Λ : Matrix G N ℝ) (g : G) (n : N) :
 
 /-- **Log-linear mean model of the thinned counts** (Gerard 2020, Eq. (14)). The `G × N` matrix
 `Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`, where `Π = σ.permMatrix ℝ` is the
-permutation matrix of a permutation `σ` of the samples (so `(Π X₃) n = X₃ (σ n)`) and `e` is the
-row-wise maximum, `e g = max_n Λ g n`, of the added signal `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ`. -/
+permutation matrix of a permutation `σ` of the samples (row `n` of `Π X₃` is `X₃ (σ n)`, by
+`signal_apply`) and `e = rowMax Λ` holds the row maxima, written `max_n Λ g n` in the source, of
+the added signal `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ`. -/
 noncomputable def thinnedLogMean [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂]
     [Fintype P₃] [Fintype K]
     (μ : G → ℝ) (B₁ : Matrix G P₁ ℝ) (X₁ : Matrix N P₁ ℝ)
@@ -222,6 +237,9 @@ matrix of a permutation `σ` of the samples (so `(Π X₃) n = X₃ (σ n)`),
 `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ` the added signal, `e g = max_n Λ g n` its row maxima and
 `Q = Λ - e 1_Nᵀ` the thinning exponents. Then
 `Θ + Q = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω = Θ̃`.
+
+Here the samples `N`, the design columns `P₁`, `P₂`, `P₃` and the surrogate variables `K` range
+over finite types, and the genes `G` over any type.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Eqs. (12)–(14). -/
@@ -244,6 +262,9 @@ maxima. Then `Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃�
 `μ̃ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω + Λ` with `μ̃ = μ - e`: the log-linear model
 `μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω` with a new intercept, plus the known added signal; the unknown `B₁`,
 `A`, `Z` and `Ω` are unchanged.
+
+Here the samples `N`, the design columns `P₁`, `P₂`, `P₃` and the surrogate variables `K` range
+over finite types, and the genes `G` over any type.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Eq. (15). -/
@@ -308,6 +329,9 @@ permutation matrix of a permutation `σ` of the samples (so `(Π X₃) n = X₃ 
 `Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`. The permutation `σ` is fixed, so
 the conclusion holds conditionally on a permutation drawn independently of the counts.
 
+Here the samples `N`, the design columns `P₁`, `P₂`, `P₃` and the surrogate variables `K` range
+over finite types, and the genes `G` over any type.
+
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Eqs. (1), (2), (12)–(15), Lemma 1 and Procedure 1. -/
 theorem hasLaw_thinned_poisson [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂]
@@ -334,6 +358,11 @@ maxima and `Q = Λ - e 1_Nᵀ` the thinning exponents, and let
 `Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)`. Then `Y' g n` is negative binomial with the same
 size `φ g` and mean `2 ^ θ̃ g n`, where
 `Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`.
+
+Here the samples `N`, the design columns `P₁`, `P₂`, `P₃` and the surrogate variables `K` range
+over finite types, and the genes `G` over any type. The hypothesis on each pair `(Y g n, Y' g n)`
+is its joint law under `P`, `negBinomialMeasure (φ g) (2 ^ θ g n) ⊗ₘ binomialKernel (2 ^ q g n)`,
+for every gene and sample.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Note 1, Lemma 1 and Procedure 1; after Lemma 1 the main text places
@@ -365,6 +394,11 @@ signal, `e g = max_n Λ g n` its row maxima and `Q = Λ - e 1_Nᵀ` the thinning
 log2 mean gains `Q`. For log-linear components `Θᵢ = μᵢ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω` this is
 `logMean_add_thinningExponent` componentwise.
 
+Here the samples `N` and the design columns `P₂`, `P₃` range over finite types, and the genes `G`
+and the mixture index `ι` over any types. The hypothesis on each pair `(Y g n, Y' g n)` is its
+joint law under `P`, `(∑ i, w i • NB(φ i g, 2 ^ Θᵢ g n)) ⊗ₘ binomialKernel (2 ^ q g n)`, for
+every gene and sample.
+
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Note 1, Lemma 1 and Procedure 1; after Lemma 1 the main text places
 its generalization to mixtures of negative binomial distributions in Additional file 1,
@@ -392,6 +426,9 @@ maxima and `Q = Λ - e 1_Nᵀ` the thinning exponents. Let `(Y g n, Y' g n)` hav
 `log₂ E (Y g n) = θ g n`, that is `E (Y g n) = 2 ^ θ g n`, for
 `Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω`. Then `E (Y' g n) = 2 ^ θ̃ g n` for
 `Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`. Expectations are in `ℝ≥0∞`.
+
+Here the samples `N`, the design columns `P₁`, `P₂`, `P₃` and the surrogate variables `K` range
+over finite types, and the genes `G` over any type.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Note 1 after Eq. (2). -/
@@ -422,6 +459,8 @@ permutation `σ` of the samples, so the added signal is `Λ = b xᵀ Πᵀ` with
 `Λ g n = b g * x (σ n)`, and let `e g = max_n Λ g n`. Then the thinned log2 means are
 `Θ̃ = (μ - e) 1_Nᵀ + b xᵀ Πᵀ + Ω`.
 
+Here the samples `N` range over a finite type and the genes `G` over any type.
+
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Eqs. (3)–(4). -/
 theorem thinnedLogMean_twoGroup [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂] [Fintype K]
@@ -448,10 +487,10 @@ theorem thinnedLogMean_twoGroup [Fintype N] [DecidableEq N] [Fintype P₁] [Fint
       Finset.sum_empty, add_zero]
     ring
 
-/-- **Intercept shift in the two-group model.** For a permutation `σ` of the samples, let
-`Λ g n = b g * x (σ n)` be the two-group signal `b xᵀ Πᵀ`. If `x` is a group indicator
-(`x n ∈ {0, 1}` for every sample) with both groups nonempty, the row maximum of `Λ` is
-`e g = max (b g) 0`, so the thinned intercept is `μ̃ g = μ g - max (b g) 0`. -/
+/-- **Intercept shift in the two-group model.** For finitely many samples (`N` finite) and a
+permutation `σ` of the samples, let `Λ g n = b g * x (σ n)` be the two-group signal `b xᵀ Πᵀ`. If
+`x` is a group indicator (`x n ∈ {0, 1}` for every sample) with both groups nonempty, the row
+maximum of `Λ` is `e g = max (b g) 0`, so the thinned intercept is `μ̃ g = μ g - max (b g) 0`. -/
 theorem rowMax_twoGroup_of_indicator [Finite N] (b : G → ℝ) {x : N → ℝ} (σ : Equiv.Perm N)
     (hx : ∀ n, x n = 0 ∨ x n = 1) (h₀ : ∃ n, x n = 0) (h₁ : ∃ n, x n = 1) (g : G) :
     rowMax (vecMulVec b (x ∘ σ)) g = max (b g) 0 := by
@@ -473,6 +512,10 @@ the thinning exponents. If `Y g n ~ Poisson(2 ^ (μ g + Ω g n))` and
 `Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)`, then
 `Y' g n ~ Poisson(2 ^ (μ g - max (b g) 0 + b g * x (σ n) + Ω g n))`: the thinned counts follow the
 two-group model with log2 fold change `b g` between the groups.
+
+Here the samples `N` range over a finite type and the genes `G` over any type. The hypothesis on
+each pair `(Y g n, Y' g n)` is its joint law under `P`,
+`Poisson(2 ^ (μ g + Ω g n)) ⊗ₘ binomialKernel (2 ^ q g n)`, for every gene and sample.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Eqs. (3)–(4), Lemma 1 and Procedure 1. -/
@@ -502,6 +545,9 @@ row maxima `e g = max_n Λ g n`. Then
 `Θ̃ = μ̃ 1_Nᵀ + B₁ X₁ᵀ + B₃ X₃ᵀ Πᵀ + 1_G (z + x₂ + Π x₃)ᵀ + Ω` with `μ̃ = μ - e`: besides the signal
 `B₃ X₃ᵀ Πᵀ` and the intercept shift, every log2 mean of sample `n` gains `x₂ n + x₃ (σ n)`, a
 change of its library size.
+
+Here the samples `N` and the design columns `P₁`, `P₃` range over finite types, and the genes `G`
+over any type.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
 (2020), 206 (PMC7245910), Eqs. (6)–(8). -/
