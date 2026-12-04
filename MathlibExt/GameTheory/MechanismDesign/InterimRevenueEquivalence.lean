@@ -14,17 +14,19 @@ public import MathlibExt.GameTheory.MechanismDesign.VirtualWelfare
 
 /-! # Revenue equivalence for identical interim assignments
 
-Myerson's revenue-equivalence Corollary (Myerson 1981, §4, after (4.12)) says that, at a fixed
-independent prior, the seller's expected revenue from a feasible auction mechanism is determined by
-its ex-post allocation rule `p` and the utilities of the bidders' lowest types; Nisan (2007,
-Theorem 9.46) states the same for a common social choice function. This file proves a derived
-strengthening of the private-values case (no revision effects, seller value `t₀ = 0`, the setting
-of `integral_sum_payment_eq`): the allocation rule enters only through the *interim* assignments
-`Qᵢ(s) = ∫ pᵢ(t₋ᵢ, s) dF₋ᵢ` (Myerson 1981, (4.1)), so the ex-post allocation rules of two auctions
-may differ, profile by profile, as long as their interim assignments agree on each bidder's value
-interval. This follows from the envelope formula (Myerson 1981, Lemma 2, (4.3)); it is not the
-literal statement of either source. With Myerson's revision effects, a bidder's value also depends
-on the others' signals, and expected revenue then depends on more than the interim assignments.
+Myerson's revenue-equivalence Corollary (Myerson 1981, §4; in the 1978 discussion paper, the
+remarks after the identity (4.12)) says that, at a fixed independent prior, the seller's expected
+utility from a feasible auction mechanism, hence its expected revenue when its own value is `0`,
+is determined by the ex-post allocation rule `p` and the utilities of the bidders' lowest types;
+Nisan (2007, Theorem 9.46) states the same for a common social choice function. This file proves
+a derived strengthening of the private-values case (no revision effects, seller value `t₀ = 0`,
+the setting of `integral_sum_payment_eq`): the allocation rule enters only through the *interim*
+assignments `Qᵢ(s) = ∫ pᵢ(t₋ᵢ, s) dF₋ᵢ` (Myerson 1978, (4.1)), so the ex-post allocation rules of
+two auctions may differ, profile by profile, as long as their interim assignments agree on each
+bidder's value interval. This follows from the envelope formula (Myerson 1978, Lemma 2, (4.3)); it
+is not the literal statement of either source. With Myerson's revision effects, a bidder's value
+also depends on the others' signals, and expected revenue then depends on more than the interim
+assignments.
 
 `integral_sum_payment_eq_of_truthfulUtility_eq` in `VirtualWelfare` fixes one common ex-post
 allocation rule; it is the instance `p₁ = p₂` of `integral_sum_payment_eq_of_interimAlloc_eqOn`.
@@ -62,7 +64,12 @@ in `[0, 1]`, so both interim assignments are genuine interim probabilities.
 ## References
 
 * R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73,
-  doi:10.1287/moor.6.1.58, §4: (4.1), Lemma 2, (4.10)–(4.12), and the Corollary (pp. 65–66).
+  doi:10.1287/moor.6.1.58, §4 and its Corollary.
+* R. B. Myerson, "Optimal auction design", Discussion Paper 362, Center for Mathematical Studies
+  in Economics and Management Science, Northwestern University (1978): (4.1), Lemma 2 and its
+  condition (4.3), the identities (4.10)–(4.12), and the remarks after (4.12) that the seller's
+  expected utility is determined by `p` and the lowest types' utilities. Equation numbers in this
+  file refer to this version.
 * N. Nisan, "Introduction to mechanism design (for computer scientists)", Chapter 9 of
   N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
   Cambridge University Press, 2007, §9.6.3, Theorem 9.46.
