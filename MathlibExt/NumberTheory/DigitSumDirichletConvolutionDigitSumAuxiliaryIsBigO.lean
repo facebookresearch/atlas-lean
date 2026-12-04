@@ -183,8 +183,8 @@ private lemma intervalIntegrable_inv_one {x : ℝ} (hx : 1 ≤ x) :
 /-- For `1 ≤ x`, if `|f u| ≤ C` for every `u ∈ (1, x]`, then
 `|∫ u in 1..x, f u / u| ≤ C * log x`. -/
 private lemma abs_integral_div_le {f : ℝ → ℝ} {C x : ℝ} (hx : 1 ≤ x)
-    (hf : ∀ u ∈ Set.Ioc (1:ℝ) x, |f u| ≤ C) :
-    |∫ u in (1:ℝ)..x, f u / u| ≤ C * Real.log x := by
+    (hf : ∀ u ∈ Set.Ioc (1 : ℝ) x, |f u| ≤ C) :
+    |∫ u in (1 : ℝ)..x, f u / u| ≤ C * Real.log x := by
   have hx0 : (0:ℝ) < x := by linarith
   have hae : ∀ᵐ u ∂volume, u ∈ Set.Ioc (1:ℝ) x → ‖f u / u‖ ≤ C * u⁻¹ := by
     refine Eventually.of_forall fun u hu => ?_
