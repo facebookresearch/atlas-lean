@@ -10,6 +10,8 @@ module
 
 import MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-! # Tests and exercises for graph vertex pricing
 
@@ -127,41 +129,21 @@ example : itemRevenue ([4, 2, 1] : List ℚ) 5 = 0 := itemRevenue_eq_zero_of_for
 least half the revenue of any price vector in expectation; here no sign condition is needed.
 
 Solution. A singleton at `x` is credited exactly what it pays under `q` when `x ∈ S`, which
-happens on half the cuts; reuse the per-orientation bound, which holds for every `q`, and the
-counting lemma. With edges the factor-4 proof needs `q ≥ 0` to split an edge's payment between
+happens on half the cuts (`sum_localShare_single_mul_two`); the averaging step
+`revenue_le_mul_expectedRevenue_of_credit` needs no sign condition on `q`. With edges the factor-4 proof needs `q ≥ 0` to split an edge's payment between
 its endpoints. -/
 
 theorem revenue_le_two_mul_expectedRevenue_of_singletons {V : Type*} [DecidableEq V]
     [Fintype V] (I : List (Customer V ℚ)) (hI : ∀ c ∈ I, ∃ x, c.demand = .single x)
     (q : V → ℚ) : revenue I q ≤ 2 * expectedRevenue I := by
-  have hc : ∀ c ∈ I, 2 ^ Fintype.card V * payment q c ≤
-      2 * ∑ S : Finset V, localShare S q c := by
-    intro c hcI
-    obtain ⟨x, hx⟩ := hI c hcI
-    obtain ⟨d, v⟩ := c
-    simp only at hx
-    subst hx
-    simp only [localShare_single, sum_univ_ite_mem]
-    have hcard : (#(univ.filter fun S : Finset V ↦ x ∈ S) : ℚ) * 2 = 2 ^ Fintype.card V := by
-      exact_mod_cast card_filter_mem_mul_two (V := V) x
-    have hpay : payment q ⟨.single x, v⟩ = itemPayment (q x) v := rfl
-    rw [hpay, ← hcard]
-    ring_nf
-    rfl
-  have hsum : 2 ^ Fintype.card V * revenue I q ≤ 2 * ∑ S : Finset V, cutRevenue I S := by
-    calc 2 ^ Fintype.card V * revenue I q
-        = (I.map fun c ↦ 2 ^ Fintype.card V * payment q c).sum := by
-          rw [revenue, List.sum_map_mul_left]
-      _ ≤ (I.map fun c ↦ 2 * ∑ S : Finset V, localShare S q c).sum := list_sum_map_le hc
-      _ = 2 * ∑ S : Finset V, (I.map (localShare S q)).sum := by
-          rw [List.sum_map_mul_left, finset_sum_list_comm]
-      _ ≤ 2 * ∑ S : Finset V, cutRevenue I S := by
-          gcongr with S
-          exact (sum_localShare_le_revenue_sidePrices I S q).trans
-            (revenue_sidePrices_le_cutRevenue I S)
-  have hpos : (0 : ℚ) < 2 ^ Fintype.card V := by positivity
-  unfold expectedRevenue
-  rw [mul_div_assoc', le_div_iff₀ hpos]
+  refine revenue_le_mul_expectedRevenue_of_credit I (by norm_num) fun c hc ↦ ?_
+  obtain ⟨x, hx⟩ := hI c hc
+  obtain ⟨d, v⟩ := c
+  simp only at hx
+  subst hx
+  have h := sum_localShare_single_mul_two q x v
+  have hpay : payment q ⟨.single x, v⟩ = itemPayment (q x) v := rfl
+  rw [hpay]
   linarith
 
 /-! #### Exercise 5 (refute). The guarantee holds in expectation, not on every cut.
