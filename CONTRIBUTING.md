@@ -357,7 +357,8 @@ under [Maintaining articles](docs/BLUEPRINT.md#maintaining-articles). It is
   Inside a list item, don't start a continuation line with `+` or `-`, which
   Markdown reads as a nested item that splits the `$…$` span and stops the
   next batch; end the previous line with the operator.
-  `python3 scripts/check_docstring_math.py` renders the pages of the docstrings
+  You may run `python3 scripts/check_docstring_math.py`, an optional,
+  report-only check that no CI job runs: it renders the pages of the docstrings
   your branch adds or changes as the batch does and names each math delimiter
   that does not pair.
 
