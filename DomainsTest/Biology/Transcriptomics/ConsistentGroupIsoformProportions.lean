@@ -17,8 +17,8 @@ Examples at concrete parameters for every definition of
 definitions and from Mathlib, MathlibExt and CSLibExt lemmas, without the theorems of that
 module:
 
-* `proportions`, `numConsistent`, `numInconsistent` and `consistencyPrior` on three samples;
-  `marginalLik` at `λ = (2, 3)`.
+* `proportions` on two samples, `numConsistent`, `numInconsistent` and `consistencyPrior` on three
+  samples; `marginalLik` at `λ = (2, 3)`.
 * A gene `P` with two samples of `2` and `1` reads, two isoforms and read probabilities
   `10 d + 3 i + j + 11`, with the origins `Z` (read `0` of sample `0` from isoform `0`, the other
   reads from isoform `1`) and `Z₁` (every read from isoform `1`): `readLik`, `completeLik`,
@@ -468,6 +468,11 @@ private theorem evidence_sum :
 example : P₀.latentPosterior ![2, 3] 5 7 Z₀ (fun _ ↦ true) = ENNReal.ofReal (5 / 12) := by
   rw [ReadData.latentPosterior, evidence_sum, div_one, evidence_P₀]
   norm_num [beta_six_seven]
+
+/-- With no reads the posterior of `E = 0` is its prior probability `b / (a + b) = 7/12`. -/
+example : P₀.latentPosterior ![2, 3] 5 7 Z₀ (fun _ ↦ false) = ENNReal.ofReal (7 / 12) := by
+  rw [ReadData.latentPosterior, evidence_sum, div_one, evidence_P₀]
+  norm_num [beta_five_eight]
 
 /-- With no reads the posterior mean of `α_1` is its prior mean `λ_1 / (λ_0 + λ_1) = 3/5`. -/
 example : P₀.posteriorMean ![2, 3] 5 7 1 = ENNReal.ofReal (3 / 5) := by

@@ -56,8 +56,8 @@ otherwise.
   joint probability is a multiple of `Beta(ΣE + a, D - ΣE + b)`), `collapsedJoint_update_div` and
   `consistentConditional_eq` (for `0 < γ < 1` and a nonzero `ReadData.readLik`, `E_d` is
   Bernoulli with odds `ReadData.consistentOdds`) and `sum_originConditional` with
-  `originConditional_nonneg` (the full conditional of an origin is a probability vector when its
-  normalizer is nonzero).
+  `originConditional_nonneg` (for `0 ≤ γ ≤ 1`, the full conditional of an origin is a probability
+  vector when its normalizer is nonzero).
 * `lintegral_ofReal_mul_jointWeight` and `ofReal_consistentDraw`: for `(Z, E)` of positive
   evidence, `α^{(t)}_j` is the posterior mean of `α_j` given `Z` and `E`, and it is the mean of
   `Dir(λ + pooled counts)`.
@@ -67,11 +67,11 @@ otherwise.
   the draws of `(Z, E)` converge to the posterior of `(Z, E)`, the MSIQ estimator converges to the
   posterior mean of `α`.
 
-Every result above that integrates against `paramPrior` assumes `λ_j > 0`, `a > 0`, `b > 0` and
-`h_{i,j}^{(d)} ≥ 0`. `ReadData.jointWeight` reads the product of the `h`, each factor `τ` and
-the prior of `E` through `ENNReal.ofReal`; `ae_jointWeight_eq_ofReal` shows that it equals
-`ENNReal.ofReal` of `ReadData.completeLik` times `consistencyPrior` for `paramPrior`-almost every
-parameter.
+Every result above holds for `λ_j > 0` and `h_{i,j}^{(d)} ≥ 0`, and every one that integrates
+against `paramPrior` or `Beta(a, b)` also assumes `a > 0` and `b > 0`. `ReadData.jointWeight`
+reads the product of the `h`, each factor `τ` and the prior of `E` through `ENNReal.ofReal`;
+`ae_jointWeight_eq_ofReal` shows that it equals `ENNReal.ofReal` of `ReadData.completeLik` times
+`consistencyPrior` for `paramPrior`-almost every parameter.
 
 The ergodic theorem for the Gibbs chain, which the source uses for the almost sure convergence of
 averages along the chain, is not proved here: `tendsto_msiqEstimator` takes the convergence of the
