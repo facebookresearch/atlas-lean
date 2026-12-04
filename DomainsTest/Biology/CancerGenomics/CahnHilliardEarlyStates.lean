@@ -32,7 +32,7 @@ import Mathlib.Tactic.Linarith
   (`linCoeff` vanishes there, and the zero function lies in `L²(0, T; W)`), and it solves the
   adjoint system whenever the final data vanish (zero weights, or measurements equal to the
   final state).
-* The `L²` requirement of `IsWeakDerivOn` rejects the non-`L²` constant `1` on `ℝ¹`, although
+* The `L²` requirement of `IsL2WeakDerivOn` rejects the non-`L²` constant `1` on `ℝ¹`, although
   the integral identity holds for it.
 -/
 
@@ -253,11 +253,11 @@ theorem identity_one_univ (ψ : E 1 → ℝ) (hψ : IsTestFunctionOn univ ψ) :
   have := setIntegral_partialDeriv_eq_zero 0 hψ
   simpa [mixedDeriv_single] using this
 
-/-- **`IsWeakDerivOn` rejects a non-`L²` constant function.** The constant `1` on `ℝ¹` is not in
-`L²`, so it has no weak derivative in the sense of `IsWeakDerivOn`, although
+/-- **`IsL2WeakDerivOn` rejects a non-`L²` constant function.** The constant `1` on `ℝ¹` is
+not in `L²`, so it has no weak derivative in the sense of `IsL2WeakDerivOn`, although
 `identity_one_univ` holds. -/
-theorem not_isWeakDerivOn_one_univ :
-    ¬ IsWeakDerivOn (univ : Set (E 1)) (Pi.single 0 1) (fun _ => (1 : ℝ)) (fun _ => 0) := by
+theorem not_isL2WeakDerivOn_one_univ :
+    ¬ IsL2WeakDerivOn (univ : Set (E 1)) (Pi.single 0 1) (fun _ => (1 : ℝ)) (fun _ => 0) := by
   rintro ⟨h, -, -⟩
   rw [Measure.restrict_univ, memLp_const_iff (by norm_num) (by norm_num)] at h
   have htop : volume (univ : Set (E 1)) = ⊤ := measure_univ_of_isAddLeftInvariant volume
