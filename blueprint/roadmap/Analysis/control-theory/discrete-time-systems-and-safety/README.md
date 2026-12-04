@@ -28,3 +28,7 @@
 - [Eq trajectory of recurrence](eq-trajectory-of-recurrence.md)
 - [Observations](observations.md)
 - [Autonomous](autonomous.md)
+- [Is Trajectory](is-trajectory.md)
+- [Is Autonomous](is-autonomous.md)
+- [Is Nondeterministic Trajectory](is-nondeterministic-trajectory.md)
+- [Output](output.md)
