@@ -13,6 +13,9 @@ The statements below develop localizations and adjoints.
 - [Small generators for an accessible localization](accessible-localization-small-generators.md)
 - [The category PrL](presentable-left-adjoint-category.md)
 
+## Definitions and theorems
+
+- [Compact preservation and continuity of the right adjoint](compact-preservation-adjoint-continuity.md)
 - [Adjoint duality of PrL and PrR](presentable-left-right-adjoint-duality.md)
 - [Ind as a presheaf localization](ind-as-small-colimit-localization.md)
 - [Inverse image of a localization along a right adjoint](right-adjoint-inverse-localization.md)

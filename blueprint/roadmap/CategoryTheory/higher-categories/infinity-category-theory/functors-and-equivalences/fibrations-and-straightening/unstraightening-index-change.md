@@ -12,7 +12,7 @@ unstraightening formula with its naturality.
 
 ## Depends on
 
-- [Marked straightening and unstraightening are Quillen equivalent](marked-straightening-quillen-equivalence.md)
+- [Marked straightening and unstraightening are Quillen equivalent](marked-straightening-is-a-quillen-equivalence.md)
 - [Projective model structure on simplicial enriched diagrams](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/projective-simplicial-presheaf-model-structure.md)
 
 ## Sources

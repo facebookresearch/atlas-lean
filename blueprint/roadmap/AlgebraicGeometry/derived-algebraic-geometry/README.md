@@ -13,4 +13,6 @@ Algebraic geometry over simplicial commutative rings: derived prestacks and stac
 
 - [Even periodic spectral stacks](even-periodic-spectral-stacks/README.md)
 
+## Definitions and theorems
+
 - [Tannaka duality](tannaka-duality/README.md)
