@@ -1068,4 +1068,100 @@ private theorem lyapDeriv_le_of_dist {β γ μ δ p ξ c S₀ I₀ S I x : ℝ}
   exact lyapDeriv_le H.hβ H.hγ H.hξ H.hp0 H.hp1.le H.hS₀ H.hS₁ H.hI₀ H.hE H.hN₀ H.hD hr1 hr2 hr3
     hr4 (hu.trans hd.le) (hv.trans hd.le) hx (hxd.trans hd.le)
 
+-- Trap: under `NoAdherenceHyp`, for `0 < ε ≤ trapRadius`, a solution of the model without
+-- vaccination with `x(0) ≥ 0` that starts within `ε` of `(S₀, I₀, 0)` with
+-- `lyap < min (c₀ ε²) (κ ε)` stays within `ε` of `(S₀, I₀, 0)` for all `t ≥ 0`.
+private theorem trap {β γ μ δ p ξ c S₀ I₀ ε : ℝ} (H : NoAdherenceHyp β γ μ δ p ξ c S₀ I₀)
+    (hε : 0 < ε) (hεr : ε ≤ trapRadius p S₀ I₀) {S I x : ℝ → ℝ}
+    (hsol : IsSolution β γ μ δ p ξ c 0 0 S I x) (hx0 : 0 ≤ x 0)
+    (hd0 : dist (S 0, I 0, x 0) (S₀, I₀, 0) < ε)
+    (hW0 : lyap β γ ξ S₀ I₀ (S 0) (I 0) (x 0) <
+      min (min (1 / 4) (γ / (2 * β * I₀) / 3) * ε ^ 2) (γ * S₀ / (ξ * β) * ε)) :
+    ∀ t, 0 ≤ t → dist (S t, I t, x t) (S₀, I₀, 0) < ε := by
+  have hκ : 0 ≤ γ * S₀ / (ξ * β) := by
+    have := H.hβ; have := H.hγ; have := H.hξ; have := H.hS₀; positivity
+  set f : ℝ → ℝ := fun t => dist (S t, I t, x t) (S₀, I₀, 0) with hfdef
+  have hfc : ∀ t, 0 ≤ t → ContinuousAt f t := fun t ht =>
+    ((hsol.hasDerivAt_susceptible t ht).continuousAt.prodMk
+      ((hsol.hasDerivAt_infected t ht).continuousAt.prodMk
+        (hsol.hasDerivAt_adherence t ht).continuousAt)).dist continuousAt_const
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨t₁, ht₁, hfar⟩ := hcon
+  set K := Icc 0 t₁ ∩ f ⁻¹' Ici ε with hKdef
+  have hKc : IsClosed K :=
+    ContinuousOn.preimage_isClosed_of_isClosed (fun t ht => (hfc t ht.1).continuousWithinAt)
+      isClosed_Icc isClosed_Ici
+  have hKne : K.Nonempty := ⟨t₁, ⟨ht₁, le_rfl⟩, hfar⟩
+  have hKbdd : BddBelow K := ⟨0, fun t ht => ht.1.1⟩
+  set T := sInf K with hTdef
+  have hTK : T ∈ K := hKc.csInf_mem hKne hKbdd
+  have hbefore : ∀ s, 0 ≤ s → s < T → f s < ε := by
+    intro s hs hsT
+    by_contra hge
+    push Not at hge
+    have : T ≤ s := csInf_le hKbdd ⟨⟨hs, hsT.le.trans hTK.1.2⟩, hge⟩
+    linarith
+  have hT0 : 0 < T := by
+    rcases hTK.1.1.eq_or_lt with h | h
+    · have := hTK.2
+      rw [← h] at this
+      exact absurd hd0 (not_lt.2 this)
+    · exact h
+  -- `lyap` is nonincreasing on `[0, T]`
+  have hanti : AntitoneOn (fun t => lyap β γ ξ S₀ I₀ (S t) (I t) (x t)) (Icc 0 T) := by
+    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 T)
+      (f' := fun t => lyapDeriv β γ μ δ p ξ c S₀ I₀ (S t) (I t) (x t))
+    · intro t ht
+      exact (hsol.hasDerivAt_lyap ht.1).continuousAt.continuousWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      exact (hsol.hasDerivAt_lyap ht.1.le).hasDerivWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      have hle := lyapDeriv_le_of_dist H (hsol.adherence_nonneg hx0 ht.1.le)
+        ((hbefore t ht.1.le ht.2).trans_le hεr)
+      have h1 : 0 ≤ (μ + δ) * (S t + I t - S₀ - I₀) ^ 2 := mul_nonneg H.hm.le (sq_nonneg _)
+      have h2 : 0 ≤ γ / 2 * (I t - I₀) ^ 2 := mul_nonneg (by linarith [H.hγ]) (sq_nonneg _)
+      have h3 : 0 ≤ γ * (1 - p) ^ 2 * S₀ * I₀ / 8 * x t ^ 2 := by
+        have := H.hγ; have := H.hS₀; have := H.hI₀; positivity
+      linarith
+  have hWT := hanti ⟨le_rfl, hT0.le⟩ ⟨hT0.le, le_rfl⟩ hT0.le
+  have hlow := lyap_ge_of_le_dist (ξ := ξ) H.hβ H.hγ.le H.hI₀ hκ hε
+    (hsol.adherence_nonneg hx0 hTK.1.1) hTK.2
+  simp only at hWT
+  linarith
+
+-- Under `NoAdherenceHyp`, `(S₀, I₀, 0)` is Lyapunov stable for the solutions of the model
+-- without vaccination with `x(0) ≥ 0`.
+private theorem noAdherence_lyapunovStable {β γ μ δ p ξ c S₀ I₀ : ℝ}
+    (H : NoAdherenceHyp β γ μ δ p ξ c S₀ I₀) :
+    ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c 0 0 S I x → 0 ≤ x 0 →
+      dist (S 0, I 0, x 0) (S₀, I₀, 0) < η →
+        ∀ t, 0 ≤ t → dist (S t, I t, x t) (S₀, I₀, 0) < ε := by
+  intro ε hε
+  have hβ := H.hβ; have hγ := H.hγ; have hξ := H.hξ; have hS₀ := H.hS₀; have hI₀ := H.hI₀
+  have hκ : 0 < γ * S₀ / (ξ * β) := by positivity
+  set ε' := min ε (trapRadius p S₀ I₀) with hε'def
+  have hε' : 0 < ε' := lt_min hε (trapRadius_pos H.hp1 hS₀ hI₀)
+  set c₀ := min (1 / 4) (γ / (2 * β * I₀) / 3)
+  have hc₀ : 0 < c₀ := lt_min (by norm_num) (by positivity)
+  set m := min (c₀ * ε' ^ 2) (γ * S₀ / (ξ * β) * ε')
+  have hm : 0 < m := lt_min (by positivity) (by positivity)
+  set C := 2 + γ / (2 * β * I₀) + γ * S₀ / (ξ * β)
+  have hC : 0 < C := by positivity
+  refine ⟨min ε' (min 1 (m / C)), lt_min hε' (lt_min one_pos (div_pos hm hC)),
+    fun S I x hsol hx0 hd0 t ht => ?_⟩
+  have hd1 : dist (S 0, I 0, x 0) (S₀, I₀, 0) < 1 :=
+    hd0.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+  have hdm : dist (S 0, I 0, x 0) (S₀, I₀, 0) < m / C :=
+    hd0.trans_le ((min_le_right _ _).trans (min_le_right _ _))
+  have hW0 : lyap β γ ξ S₀ I₀ (S 0) (I 0) (x 0) < m := by
+    have := lyap_le (ξ := ξ) hβ hγ.le hI₀ hκ.le hx0 hd1.le
+    calc lyap β γ ξ S₀ I₀ (S 0) (I 0) (x 0) ≤ C * dist (S 0, I 0, x 0) (S₀, I₀, 0) := this
+      _ < C * (m / C) := mul_lt_mul_of_pos_left hdm hC
+      _ = m := by field_simp
+  exact (trap H hε' (min_le_right _ _) hsol hx0 (hd0.trans_le (min_le_left _ _)) hW0 t ht).trans_le
+    (min_le_left _ _)
+
 end Domains.Biology.Epidemiology.NPIAdherence
