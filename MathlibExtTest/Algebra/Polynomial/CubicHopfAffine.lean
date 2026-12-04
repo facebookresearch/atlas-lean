@@ -65,11 +65,12 @@ example : ∀ z : ℂ, z ^ 3 + ((2 : ℝ) : ℂ) * z ^ 2 + ((3 : ℝ) : ℂ) * z
     z.re < 0 :=
   (MetaMathlibExt.routhHurwitzCubic_iff 5 3 2).2 (by norm_num)
 
--- `2 x² - 3 x + 2` with `-3 + 2 √(2 · 2) = 1 > 0` is positive at `x = 3/4`, its minimum.
-example : 0 < 2 * (3 / 4 : ℝ) ^ 2 + (-3) * (3 / 4) + 2 := by
-  have h : √((2 : ℝ) * 2) = 2 := by
-    rw [show (2 : ℝ) * 2 = 2 ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)
-  exact quadratic_pos_of_pos (by norm_num) (by norm_num) (by rw [h]; norm_num) (by norm_num)
+-- `2 x² - 3 x + 3` with `-3 + 2 √(2 · 3) = 2 √6 - 3 > 0` is positive at `x = 3/4`, its minimum.
+example : 0 < 2 * (3 / 4 : ℝ) ^ 2 + (-3) * (3 / 4) + 3 := by
+  have h6 : 3 / 2 < √((2 : ℝ) * 3) := by
+    rw [Real.lt_sqrt (by norm_num)]; norm_num
+  exact quadratic_pos_of_pos (by norm_num) (by norm_num) (by norm_num at h6 ⊢; linarith)
+    (by norm_num)
 
 -- Without `b₁ + 2 √(b₀ b₂) > 0` positivity fails: `2 x² - 5 x + 2` is `-1` at `x = 1`.
 example : 2 * (1 : ℝ) ^ 2 + (-5) * 1 + 2 < 0 := by norm_num
