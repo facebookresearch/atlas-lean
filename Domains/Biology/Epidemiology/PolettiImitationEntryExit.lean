@@ -286,7 +286,7 @@ structure IsFastSolution (P : Params) (ε : ℝ) (S I x : ℝ → ℝ) : Prop wh
   /-- Eq. (15). -/
   hasDerivAt_behavior : ∀ τ, 0 ≤ τ → HasDerivAt x (fastBehaviorRate P ε (I τ) (x τ)) τ
 
-/-- **The slow form, Eq. (12).** With `ρ = 1 / ε`, multiplying Eq. (9) by `ε` gives the
+/-- **The slow form, Eq. (12).** With `ρ = 1 / ε` for `ε ≠ 0`, multiplying Eq. (9) by `ε` gives the
 right-hand side of Eq. (12).
 
 Source: S. Schecter, J. Math. Biol. 82 (2021), article 54, Eqs. (9) and (12). -/
@@ -913,8 +913,8 @@ noncomputable def singularOrbitSet (P : Params) (S₀ I₀ x₀ : ℝ) (n : ℕ)
     (fun t => (S n t, I n t, 1)) '' Ici 0
 
 /-- **A singular orbit with no switch.** For admissible parameters and a start `(S₀, I₀)` with
-`S₀ > 0`, `I₀ > 0`, `S₀ + I₀ ≤ 1`, `I₀ < I_c` and `βn S₀ ≤ γ`, the singular orbit is one fast jump
-to `x = 1` followed by the slow orbit there, which never leaves the sheet.
+`S₀ > 0`, `I₀ > 0`, `S₀ + I₀ ≤ 1`, `I₀ < I_c` and `βn S₀ ≤ γ`, there is a singular orbit with no
+switch: one fast jump to `x = 1` followed by the slow orbit there, which never leaves the sheet.
 
 Source: S. Schecter, J. Math. Biol. 82 (2021), article 54, Sects. 4.5–4.6. -/
 theorem exists_isSingularOrbit_zero {P : Params} (hP : P.Admissible) {S₀ I₀ : ℝ} (hS₀ : 0 < S₀)
@@ -934,8 +934,9 @@ theorem exists_isSingularOrbit_zero {P : Params} (hP : P.Admissible) {S₀ I₀ 
     linarith
 
 /-- **A singular orbit with one switch.** For admissible parameters and a start `(S₀, I₀)` with
-`S₀ > 0`, `S₀ + I₀ ≤ 1`, `I₀ > I_c` and `βn S₀ ≤ γ`, the singular orbit jumps to `x = 0`, follows
-the slow orbit there up to its exit time (Proposition 1), jumps to `x = 1` and stays there.
+`S₀ > 0`, `S₀ + I₀ ≤ 1`, `I₀ > I_c` and `βn S₀ ≤ γ`, there is a singular orbit with one switch: it
+jumps to `x = 0`, follows the slow orbit there up to its exit time (Proposition 1), jumps to `x = 1`
+and stays there.
 
 Source: S. Schecter, J. Math. Biol. 82 (2021), article 54, Sects. 4.4–4.6. -/
 theorem exists_isSingularOrbit_one {P : Params} (hP : P.Admissible) {S₀ I₀ : ℝ} (hS₀ : 0 < S₀)
