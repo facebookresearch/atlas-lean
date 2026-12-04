@@ -4,6 +4,8 @@ For probability measures on an arbitrary measurable space, the total variation d
 
 - [An event's probabilities differ by at most the total variation](abs-sub-le-total-variation-dist.md)
 - [The optimal test has total error 1 − TV](exists-add-compl-eq-one-sub-total-variat.md)
+- [Test Error](test-error.md)
+- [Optimal test Error](optimal-test-error.md)
 - [Common part of two probability measures](exists-le-le-measure-univ-eq.md)
 - [Pinsker's inequality for the total variation norm](of-real-tv-dist-sq-div-two-le-kl-div.md)
 - [Pinsker's inequality for probability measures](of-real-two-mul-total-variation-dist-sq.md)
