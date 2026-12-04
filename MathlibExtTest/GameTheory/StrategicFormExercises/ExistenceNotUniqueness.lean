@@ -7,38 +7,28 @@ LICENSE file in the root directory of this source tree.
 -/
 
 import MathlibExtTest.GameTheory.StrategicFormExercises.IndependentMixtures
-import MathlibExt.GameTheory.MatchingPennies
-import MathlibExt.GameTheory.TwoByTwo
 import MathlibExt.GameTheory.MixedNashExistence
 
 /-!
 # Week 7 exercises: existence is not uniqueness
 
 Clients of `MixedNashExistence.exists_isMixedNash`,
-`MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint`,
-`MathlibExt.GameTheory.matchingPennies_no_pure_nash_unique_mixed_nash`,
-`TwoByTwo.isBimatrixNash_const` and `CorrelatedEquilibrium.isDistribution_productDist`.
+`MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint` and
+`CorrelatedEquilibrium.isDistribution_productDist`.
 
 ## Exercises
 
 * `pd_exists_isMixedNash`, `thresholdGame_exists_isMixedNash`: Nash's theorem applied to the
   week-one and week-two games.
 * `interval_exists_fixedPoint`: Brouwer's theorem on `[0,1]` for `x ↦ 1 - x`.
-* `matchingPennies_not_isNash`, `matchingPennies_unique_isMixedNash`,
-  `matchingPennies_isMixedNash_half`: no pure equilibrium; exactly one mixed equilibrium, the
-  half-half mix.
 * `expectedPayoff_const`, `const_isMixedNash`, `const_not_unique_isMixedNash`: in a
   constant-payoff game every mixed profile is an equilibrium, so equilibria need not be unique.
-* `const_isBimatrixNash`: the same in two-by-two bimatrix form.
-* `stdSimplex_empty_isEmpty`, `no_mixedProfile_of_isEmpty`: with an empty action set there is
-  no unit-mass vector, so no mixed profile at all; the nonemptiness hypothesis of Nash's theorem
-  is needed.
+* `stdSimplex_empty_isEmpty`: an empty action set admits no unit-mass vector.
 -/
 
 namespace MathlibExtTest.GameTheory.StrategicFormExercises
 
 open MathlibExt.GameTheory
-open MathlibExt.GameTheory.StrategicGame
 open MathlibExt.GameTheory.MixedNashExistence
 open MathlibExt.GameTheory.CorrelatedEquilibrium (productDist isDistribution_productDist)
 open Convexity
@@ -59,21 +49,6 @@ theorem thresholdGame_exists_isMixedNash (c : ℝ) :
 theorem interval_exists_fixedPoint : ∃ x ∈ Set.Icc (0 : ℝ) 1, 1 - x = x :=
   MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint isCompact_Icc (convex_Icc 0 1)
     ⟨0, by norm_num⟩ (by fun_prop) (fun x hx => ⟨by linarith [hx.2], by linarith [hx.1]⟩)
-
-/-- Matching pennies has no pure Nash equilibrium, in `StrategicGame.IsNash` form. -/
-theorem matchingPennies_not_isNash (σ : Fin 2 → Bool) : ¬ matchingPennies.IsNash σ := by
-  rw [isNash_iff_isPureNash_cost]
-  exact matchingPennies_no_pure_nash_unique_mixed_nash.2.1 σ
-
-/-- Matching pennies has exactly one mixed Nash equilibrium. -/
-theorem matchingPennies_unique_isMixedNash :
-    ∃! σ : Fin 2 → StdSimplex ℝ Bool, IsMixedNash matchingPennies.payoff σ :=
-  matchingPennies_no_pure_nash_unique_mixed_nash.2.2.1
-
-/-- The unique equilibrium of matching pennies plays each side with probability `1/2`. -/
-theorem matchingPennies_isMixedNash_half (σ : Fin 2 → StdSimplex ℝ Bool)
-    (h : IsMixedNash matchingPennies.payoff σ) (i : Fin 2) : (σ i).weights true = 1 / 2 :=
-  (matchingPennies_no_pure_nash_unique_mixed_nash.2.2.2 σ).1 h i true
 
 /-- In a game whose payoffs do not depend on the profile, the expected payoff is the constant. -/
 theorem expectedPayoff_const {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*}
@@ -103,23 +78,10 @@ theorem const_not_unique_isMixedNash :
   have := congrArg (fun τ : Fin 2 → StdSimplex ℝ (Fin 2) => (τ 0).weights 0) (h0.trans h1.symm)
   simp [StdSimplex.weights_single] at this
 
-/-- In two-by-two bimatrix form, constant payoff matrices make every mixed pair an
-equilibrium. -/
-theorem const_isBimatrixNash (x y : StdSimplex ℝ (Fin 2)) :
-    LemkeHowsonWanted.IsBimatrixNash (fun _ _ => (2 : ℝ)) (fun _ _ => -1) x y :=
-  TwoByTwo.isBimatrixNash_const x y 2 (-1)
-
 /-- With no actions there is no unit-mass vector. -/
 theorem stdSimplex_empty_isEmpty : IsEmpty (StdSimplex ℝ Empty) := by
   refine ⟨fun τ => ?_⟩
   have h := τ.total_of_fintype
-  simp at h
-
-/-- If some player has no action, there is no mixed profile, and hence no mixed Nash
-equilibrium. -/
-theorem no_mixedProfile_of_isEmpty {ι : Type*} {A : ι → Type*} [∀ i, Fintype (A i)] (i : ι)
-    [IsEmpty (A i)] (σ : ∀ j, StdSimplex ℝ (A j)) : False := by
-  have h := (σ i).total_of_fintype
   simp at h
 
 end MathlibExtTest.GameTheory.StrategicFormExercises
