@@ -12,3 +12,7 @@ The chapters and statements below develop functors and adjunctions.
 - [Skeletal gluing for sections](section-category-skeletal-gluing.md)
 - [Split simplicial objects relative to a right adjoint](g-split-simplicial-object.md)
 - [The Eilenberg–Moore infinity-category](eilenberg-moore-infinity-category.md)
+
+- [Right adjoint relative to a base infinity-category](relative-right-adjoint.md)
+
+- [Relative right adjoints for locally cocartesian fibrations](locally-cocartesian-relative-right-adjoint.md)
