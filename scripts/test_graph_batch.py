@@ -4075,17 +4075,30 @@ class Batches(unittest.TestCase):
         # The review's case: every merge passes --attr-source, new in git 2.41, whose merge-tree crash 2.43 fixed. An
         # older git stops every command before it does anything, naming the version; git 2.43 runs.
         commit, _ = self.batch_on_main()
-        for version in ("git version 2.42.0", "git version 2.40.1 (Apple Git-143)", "git version unknown"):
-            with self.subTest(version=version):
-                old = self.fake_git(f'[ "$1" = --version ] && {{ echo "{version}"; exit 0; }}')
+        refused = "error: the tool needs git 2.43 or later, for the --attr-source its merges pass: this runner has "
+        for version, exit, says in (("git version 2.42.0", 0, "git version 2.42.0"),
+                                    ("git version 2.40.1 (Apple Git-143)", 0, "git version 2.40.1 (Apple Git-143)"),
+                                    ("git version unknown", 0, "git version unknown"),
+                                    ("git version 2.43junk", 0, "git version 2.43junk"),
+                                    ("git version 2.52.0", 1, "no git that runs and says its version")):
+            with self.subTest(version=version, exit=exit):
+                old = self.fake_git(f'[ "$1" = --version ] && {{ echo "{version}"; exit {exit}; }}')
                 for args in (("base",), ("make", "--base", self.base), ("verify", commit), ("refresh", commit)):
                     result = self.tool(*args, env=old)
                     self.assertEqual(result.returncode, 1, result.stdout)
-                    self.assertIn(f"error: the tool needs git 2.43 or later, for the --attr-source its merges pass: "
-                                  f"this runner has {version}", result.stderr)
-        current = self.fake_git('[ "$1" = --version ] && { echo "git version 2.43.0"; exit 0; }')
-        result = self.tool("verify", commit, env=current)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn(refused + says, result.stderr)
+        # No git at all is refused too, without a traceback.
+        alone = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, alone, True)
+        result = self.tool("base", env={**os.environ, "PATH": str(alone)})
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(refused + "no git that runs and says its version", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        for version in ("git version 2.43.0", "git version 2.43.0.windows.1", "git version 2.43.0-rc1"):
+            with self.subTest(version=version):
+                current = self.fake_git(f'[ "$1" = --version ] && {{ echo "{version}"; exit 0; }}')
+                result = self.tool("verify", commit, env=current)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_git_failure_in_a_recheck_is_the_runners_error(self) -> None:
         # The review's case: a merge-tree that fails, as an old git's could, while base re-checks a merged valid
@@ -4111,6 +4124,78 @@ class Batches(unittest.TestCase):
                 result = self.tool("base")
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+
+    def test_a_failing_ancestry_query_is_the_runners_error(self) -> None:
+        # The review's case: `git merge-base --is-ancestor` answers 0 yes and 1 no; any other exit is git's failure.
+        # Read as "no", it made base accuse a landed valid refresh, unlisted, and lose its batch, listed. It now stops
+        # base as the runner's error either way, and with git as it is base finds the batch.
+        commit, through = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        land = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        failing = self.fake_git('for arg in "$@"; do [ "$arg" = --is-ancestor ] && { echo "fatal: simulated" >&2; '
+                                'exit 128; }; done')
+        for listed in (False, True):
+            with self.subTest(listed=listed):
+                if listed:
+                    self.resolve(11, f"{land} A valid refresh, listed to check that a failing git still stops base.")
+                result = self.tool("base", env=failing)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("error: git merge-base --is-ancestor ", result.stderr)
+                self.assertIn("failed (exit 128: fatal: simulated): git itself failed", result.stderr)
+                self.assertNotIn("its re-check fails", result.stderr)
+                result = self.tool("base")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+        # So does a git whose listing of merge drivers fails, which once read as "none configured".
+        drivers = self.fake_git('for arg in "$@"; do [ "$arg" = --get-regexp ] && { echo "fatal: simulated" >&2; '
+                                'exit 128; }; done')
+        result = self.tool("base", env=drivers)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("error: git config could not list the merge drivers (exit 128: fatal: simulated)", result.stderr)
+
+    def test_a_failing_ancestry_query_stops_base_on_a_plain_batch_too(self) -> None:
+        commit, through = self.batch_on_main()
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", commit)
+        self.bodies["10"] = "Graph: batch\n"
+        failing = self.fake_git('for arg in "$@"; do [ "$arg" = --is-ancestor ] && { echo "fatal: simulated" >&2; '
+                                'exit 128; }; done')
+        result = self.tool("base", env=failing)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("failed (exit 128: fatal: simulated): git itself failed", result.stderr)
+        result = self.tool("base")
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+
+    def test_a_merge_without_the_taxonomy_is_the_claims_problem(self) -> None:
+        # The review's case: with stock git, a merged claim whose batch removes scripts/taxonomy.json merges into main
+        # with only the expected digest conflict, but the merged tree has no taxonomy. Read with a failing lookup, that
+        # was the runner's error, which no listing could clear. It is now the claim's problem, named as such, and a
+        # reviewed listing clears it for base and make --base.
+        commit, through = self.batch_on_main()
+        self.git("switch", "-q", "--detach", commit)
+        self.git("rm", "-q", "scripts/taxonomy.json")
+        stripped = self.git("commit-tree", self.git("write-tree"), "-p", through, "-m",
+                            self.git("log", "-1", "--format=%B", commit))
+        self.git("switch", "-q", "--discard-changes", "main")
+        main = self.graph_pr(9, self.cosets)
+        self.assertEqual(self.conflicted(main, stripped), ["scripts/wiki-sync.json"])
+        claim = self.git("commit-tree", self.git("rev-parse", f"{main}^{{tree}}"), "-p", stripped, "-p", main, "-m",
+                         batch.refresh_subject(stripped, main))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", claim)
+        merge = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{merge} merged {claim}, whose message is a refresh's, but its re-check fails: merged into "
+                      f"{main}, the batch leaves no scripts/taxonomy.json. Until that merge is resolved", result.stderr)
+        self.resolve(11, f"{merge} A refresh whose batch removed the taxonomy, understood and passed over.")
+        result = self.tool("base")
+        self.assertIn("No batch on this branch yet", result.stdout)
+        self.assertNotIn("error:", result.stderr)
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_head_with_a_refresh_subject_that_is_no_refresh_is_refused(self) -> None:
         # Its subject names another batch, or a main commit no later than the batch's own: no refresh, for refresh and

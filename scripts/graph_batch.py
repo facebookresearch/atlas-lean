@@ -243,8 +243,15 @@ def commit_of(rev: str) -> str:
 
 
 def is_ancestor(older: str, newer: str) -> bool:
-    return subprocess.run(["git", "-C", str(wiki.ROOT), "merge-base", "--is-ancestor", older, newer],
-                          capture_output=True).returncode == 0
+    """Whether the commit *older* is an ancestor of *newer*, as `git merge-base --is-ancestor` answers: 0 yes, 1 no.
+    Any other exit is git's failure, not an answer: RunnerError, the runner's, never a commit's."""
+    result = subprocess.run(["git", "-C", str(wiki.ROOT), "merge-base", "--is-ancestor", older, newer],
+                            capture_output=True)
+    if result.returncode not in (0, 1):
+        raise RunnerError(f"git merge-base --is-ancestor {older} {newer} failed (exit {result.returncode}: "
+                          f"{result.stderr.decode('utf-8', 'replace').strip()}): git itself failed, which says nothing "
+                          "of the commits")
+    return result.returncode == 0
 
 
 @functools.cache
@@ -255,8 +262,10 @@ def mainline(head: str) -> frozenset[str]:
 
 
 def blob(commit: str, path: str) -> bytes | None:
-    """The bytes of the file *path* at *commit*, or None if it has none there."""
-    if not git("ls-tree", "--name-only", "--full-tree", commit, "--", path).strip():
+    """The bytes of the file *path* at *commit*, or None if it has no file there, as `git ls-tree` says without
+    failing: no entry, or a directory."""
+    entry = git("ls-tree", "--full-tree", commit, "--", path).split(b"\t", 1)[0].split()
+    if len(entry) < 2 or entry[1] != b"blob":
         return None
     return git("cat-file", "blob", f"{commit}:{path}")
 
@@ -1968,6 +1977,9 @@ def configured_drivers() -> frozenset[str]:
     """The names of the merge drivers git's configuration defines (merge.<name>.driver), every scope included."""
     result = subprocess.run(["git", "-C", str(wiki.ROOT), "config", "--name-only", "--get-regexp",
                              r"^merge\..*\.driver$"], capture_output=True, text=True)
+    if result.returncode not in (0, 1):
+        raise RunnerError(f"git config could not list the merge drivers (exit {result.returncode}: "
+                          f"{result.stderr.strip()}): fix git's configuration")
     return frozenset(key[len("merge."):-len(".driver")] for key in result.stdout.split())
 
 
@@ -1980,10 +1992,19 @@ def named_drivers(tree: str) -> frozenset[str]:
                      for token in data.decode("utf-8", "replace").split() if token.startswith("merge="))
 
 
+# A version as `git --version` gives it, major.minor and maybe .patch, then the end or a delimiter that no digit or
+# letter is: `2.43.0`, `2.43.0.windows.1`, `2.43.0-rc1` and `2.40.1 (Apple Git-143)`, not `2.43junk`.
+GIT_VERSION = re.compile(r"git version (\d+)\.(\d+)(?:\.\d+)?(?=$|[^0-9A-Za-z])")
+
+
 @functools.cache
-def git_version() -> str:
-    """What `git --version` prints."""
-    return subprocess.run(["git", "--version"], capture_output=True, text=True).stdout.strip()
+def git_version() -> str | None:
+    """What `git --version` prints, when it runs and exits 0; None otherwise."""
+    try:
+        result = subprocess.run(["git", "--version"], capture_output=True, text=True)
+    except OSError:
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
 
 
 def runner_preflight() -> None:
@@ -1994,10 +2015,11 @@ def runner_preflight() -> None:
     changes no file can steer rename detection (`-diff`), or be a macro some tree defines. main runs it before any
     command does anything, and merge_outside before each merge."""
     minimum = ".".join(map(str, GIT_MINIMUM))
-    match = re.match(r"git version (\d+)\.(\d+)", git_version())
+    found = git_version()
+    match = GIT_VERSION.match(found or "")
     if not match or tuple(map(int, match.groups())) < GIT_MINIMUM:
         raise RunnerError(f"the tool needs git {minimum} or later, for the --attr-source its merges pass: this runner "
-                          f"has {git_version() or 'no git that says its version'}. Run it with a newer git")
+                          f"has {found or 'no git that runs and says its version'}. Run it with a newer git")
     path = Path(git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes").decode().strip())
     if not path.is_file():
         return
@@ -2059,10 +2081,13 @@ def merge_tree(onto: str, commit: str) -> tuple[bool, str, list[str]]:
 
 
 def readable_taxonomy(tree: str, onto: str) -> None:
-    """BatchError when the merge into *onto* whose tree is *tree* leaves scripts/taxonomy.json unreadable, placing a
-    module twice say."""
+    """BatchError when the merge into *onto* whose tree is *tree* leaves no scripts/taxonomy.json, which `git ls-tree`
+    says without failing (blob), or leaves it unreadable, placing a module twice say: the merged content's problem.
+    A git that fails to read a file the tree has is the runner's (RunnerError, through refresh_problem)."""
+    if (data := blob(tree, TAXONOMY_PATH)) is None:
+        raise BatchError(f"merged into {onto}, the batch leaves no {TAXONOMY_PATH}", NEW_BATCH, ": ")
     try:
-        DISTINCT_JSON.decode(git("cat-file", "blob", f"{tree}:{TAXONOMY_PATH}").decode("utf-8"))
+        DISTINCT_JSON.decode(data.decode("utf-8"))
     except ValueError as error:
         raise BatchError(f"merged into {onto}, the batch leaves scripts/taxonomy.json unreadable ({error})", NEW_BATCH,
                          ": ") from None
