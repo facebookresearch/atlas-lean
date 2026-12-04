@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.Nonparametric.RankFreeness
 public import MathlibExt.Probability.Statistics.SplitConformalExactCoverage
+public import MathlibExt.Probability.Statistics.MultipleTesting.MonteCarloPermutationPValue
 
 /-!
 # Empirical p-values against i.i.d. null scores
@@ -66,7 +67,8 @@ namespace ProbabilityTheory
 /-- **Empirical p-value against null scores.** For an observed score `t` and null scores
 `d : ι → ℝ` indexed by a finite type `ι`,
 `empiricalPValue t d = (1 + #{h | t ≤ d h}) / (|ι| + 1)`: one plus the number of null scores at
-least `t`, divided by one plus the number of null scores.
+least `t`, divided by one plus the number of null scores. The Monte Carlo permutation p-value
+is the case `d b = T (g b • ω)` (`monteCarloPermutationPValue_eq_empiricalPValue`).
 
 Source: B. Phipson and G. K. Smyth, *Permutation p-values should never be zero: calculating exact
 p-values when permutations are randomly drawn*, Stat. Appl. Genet. Mol. Biol. 9 (2010), Article
@@ -75,6 +77,21 @@ the number of the `m` simulated statistics greater than or equal to the observed
 (Section 2). -/
 noncomputable def empiricalPValue {ι : Type*} [Fintype ι] (t : ℝ) (d : ι → ℝ) : ℝ :=
   (1 + ((univ.filter fun h => t ≤ d h).card : ℝ)) / (Fintype.card ι + 1)
+
+/-- **Monte Carlo permutation p-values are empirical p-values.** For a statistic `T`, data `ω`
+and drawn group elements `g 0, …, g (B - 1)`, the Monte Carlo permutation p-value
+`monteCarloPermutationPValue T ω g` is the empirical p-value of the observed statistic `T ω`
+against the null scores `T (g b • ω)`.
+
+Source: B. Phipson and G. K. Smyth, *Permutation p-values should never be zero: calculating exact
+p-values when permutations are randomly drawn*, Stat. Appl. Genet. Mol. Biol. 9 (2010), Article
+39; arXiv:1603.05766, Section 4. -/
+theorem monteCarloPermutationPValue_eq_empiricalPValue {Ω G : Type*} [MeasurableSpace Ω]
+    [Group G] [MulAction G Ω] {B : ℕ} (T : Ω → ℝ) (ω : Ω) (g : Fin B → G) :
+    MathlibExt.Probability.Statistics.MultipleTesting.monteCarloPermutationPValue T ω g =
+      empiricalPValue (T ω) fun b => T (g b • ω) := by
+  simp [MathlibExt.Probability.Statistics.MultipleTesting.monteCarloPermutationPValue,
+    empiricalPValue]
 
 private theorem rankCount_comp_perm' {n : ℕ} (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n))
     (i : Fin n) : rankCount (fun j => x (σ j)) i = rankCount x (σ i) := by
