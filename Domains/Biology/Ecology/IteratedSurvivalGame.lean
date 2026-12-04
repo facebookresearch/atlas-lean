@@ -60,7 +60,7 @@ is alive after the `n` steps.
 
 * O. Salagnac and J. Wakeley, "The consequences of switching strategies in a two-player iterated
   survival game", Journal of Mathematical Biology 82 (2021), Article 17, Sect. 1 (Table 1 and the
-  strategies `S_i`) and Sect. 2 (the Markov model, Eqs. (2)–(5) and (12)–(14));
+  strategies `S_i`), Sect. 2 (the Markov model, Eqs. (2)–(5), (12) and (13)) and Sect. 3 (Eq. (14));
   <https://doi.org/10.1007/s00285-021-01569-3>.
 -/
 
@@ -112,8 +112,9 @@ player stays dead. Every survival probability lies in `unitInterval`, so this is
 kernel.
 
 Source: O. Salagnac and J. Wakeley, Journal of Mathematical Biology 82 (2021), Article 17,
-Table 1 and Sect. 2 (survival is independent across the two players and the steps; the matrices
-(2)–(5) are this kernel with the two states in which the individual is dead merged). -/
+Sect. 1 (Table 1; survival is independent across the two players and across the steps) and
+Sect. 2 (the transition matrices (2)–(5) are this kernel with the two states in which the
+individual is dead merged). -/
 noncomputable def stepKernel (a b c d a₀ : I) (x y : Action) :
     Kernel (Bool × Bool) (Bool × Bool) :=
   Kernel.ofFunOfCountable fun
@@ -384,7 +385,7 @@ lemma survivalProb_of_ge (a b c d a₀ : I) {n i j : ℕ} (hji : j ≤ i) (hin :
   ring
 
 -- Against `S_0`, for `j ≤ n`, `a > 0`, `a₀ ≠ a²` and `a₀ ≠ bc`: the form in which `n` and `j`
--- separate (the source's Eq. (14)).
+-- separate (the source's Eq. (14), Sect. 3).
 lemma survivalProb_zero_eq (a b c d a₀ : I) {n j : ℕ} (hjn : j ≤ n) (ha : 0 < (a : ℝ))
     (h₁ : (a₀ : ℝ) ≠ a ^ 2) (h₂ : (a₀ : ℝ) ≠ b * c) :
     survivalProb a b c d a₀ n j 0 =
@@ -449,7 +450,8 @@ and need $a_0 \ne a^2$ and $a_0 \ne bc$.
 
 Source: O. Salagnac and J. Wakeley, "The consequences of switching strategies in a two-player
 iterated survival game", Journal of Mathematical Biology 82 (2021), Article 17, Sect. 2,
-Eqs. (12)–(14). -/
+Eqs. (12) and (13), and Sect. 3, Eq. (14) and the remark after it that it does not depend on
+$d$. -/
 theorem survivalProb_closed_form (a b c d a₀ : I) {n i j : ℕ} (hi : i ≤ n) (hj : j ≤ n) :
     (i ≤ j → survivalProb a b c d a₀ n j i =
       (a : ℝ) ^ (2 * (n - j)) * ((b : ℝ) * c) ^ (j - i) * (d : ℝ) ^ (2 * i) +
