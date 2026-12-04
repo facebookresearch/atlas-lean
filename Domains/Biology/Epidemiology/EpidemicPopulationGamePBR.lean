@@ -626,6 +626,460 @@ theorem exists_qbar :
   obtain ⟨qbar, -, hq⟩ := intermediate_value_Icc hle hφc.continuousOn ⟨hφm.le, hφp.le⟩
   exact ⟨qbar, hq⟩
 
+omit h in
+-- `|log a - log b| ≤ |a - b| / ℓ` for `a, b ≥ ℓ > 0`.
+theorem abs_log_sub_log_le {a b ℓ : ℝ} (hℓ : 0 < ℓ) (ha : ℓ ≤ a) (hb : ℓ ≤ b) :
+    |Real.log a - Real.log b| ≤ |a - b| / ℓ := by
+  have ha0 : 0 < a := by linarith
+  have hb0 : 0 < b := by linarith
+  have key : ∀ u v : ℝ, ℓ ≤ u → ℓ ≤ v → Real.log v - Real.log u ≤ |u - v| / ℓ := by
+    intro u v hu hv
+    have hu0 : 0 < u := by linarith
+    have hv0 : 0 < v := by linarith
+    have h1 : Real.log v - Real.log u ≤ (v - u) / u := by
+      rw [← Real.log_div hv0.ne' hu0.ne', sub_div, div_self hu0.ne']
+      exact Real.log_le_sub_one_of_pos (div_pos hv0 hu0)
+    have h2 : (v - u) / u ≤ |u - v| / ℓ := by
+      calc (v - u) / u ≤ |u - v| / u := by
+            gcongr; rw [abs_sub_comm]; exact le_abs_self _
+        _ ≤ |u - v| / ℓ := div_le_div_of_nonneg_left (abs_nonneg _) hℓ hu
+    linarith
+  rw [abs_le]
+  constructor
+  · have := key a b ha hb; linarith
+  · have := key b a hb ha; rw [abs_sub_comm] at this; linarith
+
+omit h in
+-- A function whose square tends to `0` tends to `0`.
+theorem tendsto_zero_of_sq {f : ℝ → ℝ} (hf : Tendsto (fun t => f t ^ 2) atTop (𝓝 0)) :
+    Tendsto f atTop (𝓝 0) := by
+  have h1 : Tendsto (fun t => √(f t ^ 2)) atTop (𝓝 0) := by
+    simpa using hf.sqrt
+  refine squeeze_zero_norm' (Eventually.of_forall fun t => ?_) h1
+  rw [Real.sqrt_sq_eq_abs, Real.norm_eq_abs]
+
+-- The global convergence of the closed loop under the standing hypotheses. The proof is one long
+-- chain of estimates.
+set_option maxHeartbeats 1600000 in
+theorem tendsto_all :
+    ∃ qbar : ℝ, (∀ q' : ℝ, P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase) = P.βbar ↔ q' = qbar) ∧
+      Tendsto q atTop (𝓝 qbar) ∧ Tendsto (fun t => P.β ⬝ᵥ x t) atTop (𝓝 P.βbar) ∧
+      Tendsto I atTop (𝓝 (P.η * (1 - P.σ / P.βbar))) ∧
+      Tendsto R atTop (𝓝 ((1 - P.η) * (1 - P.σ / P.βbar))) ∧
+      Tendsto x atTop (𝓝 (choice Q (qbar • P.β + P.payoffBase))) := by
+  obtain ⟨hφmono, qbar, hqbar⟩ := h.exists_qbar
+  set p₀ := P.payoffBase with hp₀
+  set φ : ℝ → ℝ := fun q' => P.β ⬝ᵥ choice Q (q' • P.β + p₀) with hφ
+  have hφc : Continuous φ :=
+    continuous_const.dotProduct ((continuous_choice h.hQ).comp
+      (show Continuous fun q' : ℝ => q' • P.β + p₀ by fun_prop))
+  set B : ℝ → ℝ := fun t => P.β ⬝ᵥ x t with hB
+  set y : ℝ → Fin n → ℝ := fun t => choice Q (q t • P.β + p₀) with hy
+  set S : ℝ → ℝ := fun t => storage Q (x t) (q t • P.β + p₀) with hS
+  set X : ℝ → ℝ := fun t => B t * I t - P.η * (B t - P.σ) with hX
+  set Y : ℝ → ℝ := fun t => B t * R t - (1 - P.η) * (B t - P.σ) with hY
+  set Vt : ℝ → ℝ := fun t => volterra (P.η * (B t - P.σ)) (B t * I t) with hVt
+  set W : ℝ → ℝ := fun t => P.κ⁻¹ * S t + P.epgStorage (I t) (R t) (B t) with hW
+  set DS : ℝ → ℝ := fun t => (y t - x t) ⬝ᵥ (q t • P.β + p₀) - fderiv ℝ Q (x t) (y t - x t)
+    with hDS
+  set D : ℝ → ℝ := fun t => P.κ⁻¹ * DS t + X t ^ 2 + P.ω / P.γ * Y t ^ 2 with hD
+  have hκ := h.hκ
+  have hγ := h.hγ
+  have hω := h.hω
+  have hη := h.hη
+  have hη1 := h.hη1
+  have hυ := h.hυ
+  have hκi : 0 < P.κ⁻¹ := inv_pos.mpr hκ
+  have hWd : ∀ t, 0 < t → HasDerivAt W (-D t) t := fun t ht => h.hasDerivAt_W ht
+  have hWeq : ∀ t, W t = P.κ⁻¹ * S t + (Vt t + 1 / (2 * P.γ) * Y t ^ 2 +
+      P.υ ^ 2 / 2 * (B t - P.βbar) ^ 2) := fun t => rfl
+  have hS0 : ∀ t, 0 < t → 0 ≤ S t := fun t ht => storage_nonneg h.hQ (h.x_mem ht) _
+  have hSDS : ∀ t, 0 < t → S t ≤ DS t := fun t ht => storage_le h.hQ (h.x_mem ht) _
+  have hB0 : ∀ t, 0 ≤ t → 0 < B t := fun t ht => h.B_pos ht
+  have hBσ : ∀ t, 0 ≤ t → P.σ < B t := fun t ht => h.B_gt ht
+  have hBmin : ∀ t, 0 ≤ t → Bmin ≤ B t := h.hB
+  have hI0 : ∀ t, 0 ≤ t → 0 < I t := fun t ht => h.I_pos ht
+  have ha0 : ∀ t, 0 ≤ t → 0 < P.η * (B t - P.σ) := fun t ht =>
+    mul_pos hη (by linarith [hBσ t ht])
+  have hu0 : ∀ t, 0 ≤ t → 0 < B t * I t := fun t ht => mul_pos (hB0 t ht) (hI0 t ht)
+  have hVt0 : ∀ t, 0 ≤ t → 0 ≤ Vt t := fun t ht => volterra_nonneg (ha0 t ht) (hu0 t ht)
+  have hW0 : ∀ t, 0 < t → 0 ≤ W t := by
+    intro t ht
+    rw [hWeq]
+    have h1 : 0 ≤ P.κ⁻¹ * S t := mul_nonneg hκi.le (hS0 t ht)
+    have h2 : 0 ≤ 1 / (2 * P.γ) * Y t ^ 2 := by positivity
+    have h3 : 0 ≤ P.υ ^ 2 / 2 * (B t - P.βbar) ^ 2 := by positivity
+    linarith [hVt0 t ht.le]
+  have hD0 : ∀ t, 0 < t → 0 ≤ D t := by
+    intro t ht
+    have h1 : 0 ≤ P.κ⁻¹ * DS t := mul_nonneg hκi.le ((hS0 t ht).trans (hSDS t ht))
+    have h2 : 0 ≤ P.ω / P.γ * Y t ^ 2 := by positivity
+    have h3 := sq_nonneg (X t)
+    show 0 ≤ P.κ⁻¹ * DS t + X t ^ 2 + P.ω / P.γ * Y t ^ 2
+    linarith
+  -- `W` is nonincreasing at positive times
+  have hWle : ∀ s t, 0 < s → s ≤ t → W t ≤ W s := by
+    intro s t hs hst
+    exact image_le_of_deriv_right_le_deriv_boundary (f := W) (f' := fun τ => -D τ)
+      (fun τ hτ => (hWd τ (by linarith [hτ.1])).continuousAt.continuousWithinAt)
+      (fun τ hτ => (hWd τ (by linarith [hτ.1])).hasDerivWithinAt)
+      (B := fun _ => W s) (B' := fun _ => 0) le_rfl continuousOn_const
+      (fun τ _ => hasDerivWithinAt_const _ _ _)
+      (fun τ hτ => by linarith [hD0 τ (by linarith [hτ.1])]) ⟨hst, le_rfl⟩
+  have hWanti : AntitoneOn W (Ici 1) := fun s hs t _ hst =>
+    hWle s t (by linarith [mem_Ici.1 hs]) hst
+  -- bounds from `W ≤ W 1`
+  set α := W 1 with hα
+  have hα0 : 0 ≤ α := hW0 1 one_pos
+  have hWα : ∀ t, 1 ≤ t → W t ≤ α := fun t ht => hWle 1 t one_pos ht
+  have hVα : ∀ t, 1 ≤ t → Vt t ≤ α := by
+    intro t ht
+    have h0 := hWα t ht
+    rw [hWeq] at h0
+    have h1 : 0 ≤ P.κ⁻¹ * S t := mul_nonneg hκi.le (hS0 t (by linarith))
+    have h2 : 0 ≤ 1 / (2 * P.γ) * Y t ^ 2 := by positivity
+    have h3 : 0 ≤ P.υ ^ 2 / 2 * (B t - P.βbar) ^ 2 := by positivity
+    linarith
+  have hYα : ∀ t, 1 ≤ t → Y t ^ 2 ≤ 2 * P.γ * α := by
+    intro t ht
+    have h0 := hWα t ht
+    rw [hWeq] at h0
+    have h1 : 0 ≤ P.κ⁻¹ * S t := mul_nonneg hκi.le (hS0 t (by linarith))
+    have h3 : 0 ≤ P.υ ^ 2 / 2 * (B t - P.βbar) ^ 2 := by positivity
+    have h4 := hVt0 t (by linarith)
+    have h5 : 1 / (2 * P.γ) * Y t ^ 2 ≤ α := by linarith
+    rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)] at h5
+    linarith
+  set Bsup := ∑ i, P.β i with hBsup
+  set βlow := Finset.univ.inf' Finset.univ_nonempty P.β with hβlow_def
+  have hβlow : 0 < βlow := h.βlow_pos
+  have hBlo : ∀ t, 0 ≤ t → βlow ≤ B t := fun t ht => h.B_ge ht
+  have hBhi : ∀ t, 0 ≤ t → B t ≤ Bsup := fun t ht => h.B_le ht
+  have hBsup0 : 0 < Bsup := lt_of_lt_of_le (hB0 0 le_rfl) (hBhi 0 le_rfl)
+  set alo := P.η * (Bmin - P.σ) with halo_def
+  set ahi := P.η * (Bsup - P.σ) with hahi_def
+  have halo : 0 < alo := mul_pos hη (by linarith [h.hσB])
+  have hahat : ∀ t, 0 ≤ t → alo ≤ P.η * (B t - P.σ) ∧ P.η * (B t - P.σ) ≤ ahi := by
+    intro t ht
+    constructor
+    · exact mul_le_mul_of_nonneg_left (by linarith [hBmin t ht]) hη.le
+    · exact mul_le_mul_of_nonneg_left (by linarith [hBhi t ht]) hη.le
+  set δ₁ := alo * Real.exp (-(α + alo) / alo) with hδ₁_def
+  have hδ₁ : 0 < δ₁ := mul_pos halo (Real.exp_pos _)
+  have hIlo : ∀ t, 1 ≤ t → δ₁ ≤ B t * I t := by
+    intro t ht
+    have ht0 : (0 : ℝ) ≤ t := by linarith
+    have ha := hahat t ht0
+    have hapos := ha0 t ht0
+    have h1 := le_of_volterra_le hapos (hu0 t ht0) (hVα t ht)
+    have h2 : δ₁ ≤ P.η * (B t - P.σ) * Real.exp (-(α + P.η * (B t - P.σ)) /
+        (P.η * (B t - P.σ))) := by
+      apply mul_le_mul ha.1 _ (Real.exp_pos _).le hapos.le
+      apply Real.exp_le_exp.2
+      have e1 : -(α + alo) / alo = -(α / alo) - 1 := by
+        rw [neg_div, add_div, div_self halo.ne']; ring
+      have e2 : -(α + P.η * (B t - P.σ)) / (P.η * (B t - P.σ)) =
+          -(α / (P.η * (B t - P.σ))) - 1 := by
+        rw [neg_div, add_div, div_self hapos.ne']; ring
+      rw [e1, e2]
+      have : α / (P.η * (B t - P.σ)) ≤ α / alo := div_le_div_of_nonneg_left hα0 halo ha.1
+      linarith
+    linarith
+  have hIhi : ∀ t, 1 ≤ t → B t * I t ≤ 2 * (α + ahi) := by
+    intro t ht
+    have ht0 : (0 : ℝ) ≤ t := by linarith
+    have h1 := le_two_mul_of_volterra_le (ha0 t ht0) (hu0 t ht0) (hVα t ht)
+    linarith [(hahat t ht0).2]
+  -- `g = W - υ² (𝓑 - β̄)² / 2`
+  set g : ℝ → ℝ := fun t => P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2 with hg
+  have hgW : ∀ t, g t = W t - P.υ ^ 2 / 2 * (B t - P.βbar) ^ 2 := by
+    intro t; rw [hWeq]; simp only [g]; ring
+  have hg0 : ∀ t, 1 ≤ t → 0 ≤ g t := by
+    intro t ht
+    have h1 : 0 ≤ P.κ⁻¹ * S t := mul_nonneg hκi.le (hS0 t (by linarith))
+    have h2 : 0 ≤ 1 / (2 * P.γ) * Y t ^ 2 := by positivity
+    have h3 := hVt0 t (by linarith)
+    show 0 ≤ P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2
+    linarith
+  -- `𝓑` is Lipschitz in time
+  set Lβ := ∑ i, |P.β i| with hLβ
+  have hBd : ∀ t, 0 ≤ t → HasDerivWithinAt B (P.β ⬝ᵥ (y t - x t)) (Ici 0) t :=
+    fun t ht => hasDerivWithinAt_dotProduct P.β (h.x_deriv ht)
+  have hBdb : ∀ t, 0 ≤ t → |P.β ⬝ᵥ (y t - x t)| ≤ Lβ := by
+    intro t ht
+    have hy1 := (choice_spec h.hQ (q t • P.β + p₀)).1
+    calc |P.β ⬝ᵥ (y t - x t)| ≤ ∑ i, |P.β i * (y t - x t) i| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i, |P.β i| := by
+        refine Finset.sum_le_sum fun i _ => ?_
+        rw [abs_mul]
+        have hyi0 := (hy1.1 i).le
+        have hyi1 : y t i ≤ 1 := by
+          rw [← hy1.2]; exact Finset.single_le_sum (fun j _ => (hy1.1 j).le) (Finset.mem_univ i)
+        have hxi0 := h.x_nonneg ht i
+        have hxi1 := h.x_le_one ht i
+        have : |(y t - x t) i| ≤ 1 := by
+          rw [Pi.sub_apply, abs_le]; constructor <;> linarith
+        calc |P.β i| * |(y t - x t) i| ≤ |P.β i| * 1 := by gcongr
+          _ = |P.β i| := mul_one _
+  have hBlip : ∀ s t, 0 ≤ s → s ≤ t → |B t - B s| ≤ Lβ * (t - s) := by
+    intro s t hs hst
+    have := norm_image_sub_le_of_norm_deriv_right_le_segment (f := B)
+      (f' := fun τ => P.β ⬝ᵥ (y τ - x τ)) (C := Lβ)
+      (h.continuousOn_B.mono fun τ hτ => le_trans hs hτ.1)
+      (fun τ hτ => (hBd τ (le_trans hs hτ.1)).mono (Ici_subset_Ici.2 (le_trans hs hτ.1)))
+      (fun τ hτ => by rw [Real.norm_eq_abs]; exact hBdb τ (le_trans hs hτ.1)) t ⟨hst, le_rfl⟩
+    simpa [Real.norm_eq_abs] using this
+  set M := P.υ ^ 2 * (Bsup + |P.βbar|) * Lβ with hM
+  have hgM : ∀ s t, 1 ≤ s → s ≤ t → g t - g s ≤ M * (t - s) := by
+    intro s t hs hst
+    rw [hgW, hgW]
+    have h1 := hWle s t (by linarith) hst
+    have h2 := hBlip s t (by linarith) hst
+    have hBs := hBhi s (by linarith)
+    have hBt := hBhi t (by linarith)
+    have hBs0 := hB0 s (by linarith)
+    have hBt0 := hB0 t (by linarith)
+    have h3 : (B s - P.βbar) ^ 2 - (B t - P.βbar) ^ 2 ≤
+        |B t - B s| * (2 * (Bsup + |P.βbar|)) := by
+      have e : (B s - P.βbar) ^ 2 - (B t - P.βbar) ^ 2 =
+          (B s - B t) * (B s + B t - 2 * P.βbar) := by ring
+      rw [e]
+      have h4 : |B s + B t - 2 * P.βbar| ≤ 2 * (Bsup + |P.βbar|) := by
+        rw [abs_le]; constructor <;> linarith [le_abs_self P.βbar, neg_abs_le P.βbar]
+      calc (B s - B t) * (B s + B t - 2 * P.βbar)
+          ≤ |B s - B t| * |B s + B t - 2 * P.βbar| := by
+            rw [← abs_mul]; exact le_abs_self _
+        _ ≤ |B t - B s| * (2 * (Bsup + |P.βbar|)) := by
+            rw [abs_sub_comm]; gcongr
+    have h5 : |B t - B s| * (2 * (Bsup + |P.βbar|)) ≤
+        Lβ * (t - s) * (2 * (Bsup + |P.βbar|)) := by
+      gcongr
+    have h6 : P.υ ^ 2 / 2 * ((B s - P.βbar) ^ 2 - (B t - P.βbar) ^ 2) ≤
+        P.υ ^ 2 / 2 * (Lβ * (t - s) * (2 * (Bsup + |P.βbar|))) :=
+      mul_le_mul_of_nonneg_left (h3.trans h5) (by positivity)
+    have e2 : P.υ ^ 2 / 2 * (Lβ * (t - s) * (2 * (Bsup + |P.βbar|))) = M * (t - s) := by
+      rw [hM]; ring
+    nlinarith
+  -- the dissipation `D` dominates `g`
+  set K := max (max 1 δ₁⁻¹) (2 * P.ω)⁻¹ with hK
+  have hK1 : 1 ≤ K := (le_max_left _ _).trans (le_max_left _ _)
+  have hKδ : δ₁⁻¹ ≤ K := (le_max_right _ _).trans (le_max_left _ _)
+  have hKω : (2 * P.ω)⁻¹ ≤ K := le_max_right _ _
+  have hK0 : 0 < K := lt_of_lt_of_le one_pos hK1
+  have hDg : ∀ t, 1 ≤ t → g t ≤ K * D t := by
+    intro t ht
+    have ht0 : 0 < t := by linarith
+    have e1 : P.κ⁻¹ * S t ≤ K * (P.κ⁻¹ * DS t) := by
+      have h1 : P.κ⁻¹ * S t ≤ P.κ⁻¹ * DS t := mul_le_mul_of_nonneg_left (hSDS t ht0) hκi.le
+      have hDS0 : 0 ≤ P.κ⁻¹ * DS t := mul_nonneg hκi.le ((hS0 t ht0).trans (hSDS t ht0))
+      nlinarith
+    have e2 : Vt t ≤ K * X t ^ 2 := by
+      have h1 := MathlibExt.Biology.Epidemiology.SISVaccination.volterra_le_sq_div
+        (ha0 t ht0.le) (hu0 t ht0.le)
+      have h2 : (B t * I t - P.η * (B t - P.σ)) ^ 2 / (B t * I t) ≤ X t ^ 2 / δ₁ :=
+        div_le_div_of_nonneg_left (sq_nonneg _) hδ₁ (hIlo t ht)
+      have h3 : X t ^ 2 / δ₁ = δ₁⁻¹ * X t ^ 2 := by ring
+      have h4 : δ₁⁻¹ * X t ^ 2 ≤ K * X t ^ 2 := mul_le_mul_of_nonneg_right hKδ (sq_nonneg _)
+      have h5 : Vt t ≤ (B t * I t - P.η * (B t - P.σ)) ^ 2 / (B t * I t) := h1
+      linarith
+    have e3 : 1 / (2 * P.γ) * Y t ^ 2 ≤ K * (P.ω / P.γ * Y t ^ 2) := by
+      have : 1 / (2 * P.γ) * Y t ^ 2 = (2 * P.ω)⁻¹ * (P.ω / P.γ * Y t ^ 2) := by
+        field_simp
+      rw [this]
+      exact mul_le_mul_of_nonneg_right hKω (by positivity)
+    have : K * D t = K * (P.κ⁻¹ * DS t) + K * X t ^ 2 + K * (P.ω / P.γ * Y t ^ 2) := by
+      simp only [D]; ring
+    rw [this]
+    show P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2 ≤ _
+    linarith
+  have hdis : ∀ ε > 0, ∃ δ > 0, ∀ s t, 1 ≤ s → s ≤ t → (∀ τ ∈ Icc s t, ε ≤ g τ) →
+      W t ≤ W s - δ * (t - s) := by
+    intro ε hε
+    refine ⟨ε / K, div_pos hε hK0, fun s t hs hst hgε => ?_⟩
+    have := image_le_of_deriv_right_le_deriv_boundary (f := W) (f' := fun τ => -D τ)
+      (a := s) (b := t)
+      (fun τ hτ => (hWd τ (by linarith [hτ.1])).continuousAt.continuousWithinAt)
+      (fun τ hτ => (hWd τ (by linarith [hτ.1])).hasDerivWithinAt)
+      (B := fun τ => W s - ε / K * (τ - s)) (B' := fun _ => -(ε / K)) (by simp)
+      (by fun_prop)
+      (fun τ _ => by
+        simpa using ((((hasDerivAt_id τ).sub_const s).const_mul (ε / K)).const_sub
+          (W s)).hasDerivWithinAt)
+      (fun τ hτ => by
+        have hτ1 : 1 ≤ τ := by linarith [hτ.1]
+        have h1 := hDg τ hτ1
+        have h2 := hgε τ ⟨hτ.1, hτ.2.le⟩
+        have h3 : ε / K ≤ D τ := by
+          rw [div_le_iff₀ hK0, mul_comm]; exact h2.trans h1
+        exact neg_le_neg h3)
+      ⟨hst, le_rfl⟩
+    simpa using this
+  have hg_lim : Tendsto g atTop (𝓝 0) :=
+    tendsto_zero_of_dissipation (t₀ := 1) (m := 0) hWanti (fun t ht => hW0 t (by linarith))
+      hg0 hgM hdis
+  have hev1 : ∀ᶠ t in atTop, (1 : ℝ) ≤ t := eventually_ge_atTop 1
+  -- consequences of `g → 0`
+  have hS_lim : Tendsto S atTop (𝓝 0) := by
+    have hlim : Tendsto (fun t => P.κ * g t) atTop (𝓝 0) := by
+      have h' := hg_lim.const_mul P.κ; rwa [mul_zero] at h'
+    refine squeeze_zero' (g := fun t => P.κ * g t) (hev1.mono fun t ht => hS0 t (by linarith))
+      (hev1.mono fun t ht => ?_) hlim
+    have h1 : P.κ⁻¹ * S t ≤ g t := by
+      have := hVt0 t (by linarith)
+      have h2 : 0 ≤ 1 / (2 * P.γ) * Y t ^ 2 := by positivity
+      show P.κ⁻¹ * S t ≤ P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2
+      linarith
+    have : S t = P.κ * (P.κ⁻¹ * S t) := by field_simp
+    rw [this]
+    exact mul_le_mul_of_nonneg_left h1 hκ.le
+  have hVt_lim : Tendsto Vt atTop (𝓝 0) := by
+    refine squeeze_zero' (g := g) (hev1.mono fun t ht => hVt0 t (by linarith))
+      (hev1.mono fun t ht => ?_) hg_lim
+    have h1 : 0 ≤ P.κ⁻¹ * S t := mul_nonneg hκi.le (hS0 t (by linarith))
+    have h2 : 0 ≤ 1 / (2 * P.γ) * Y t ^ 2 := by positivity
+    show Vt t ≤ P.κ⁻¹ * S t + Vt t + 1 / (2 * P.γ) * Y t ^ 2
+    linarith
+  have hY_lim : Tendsto Y atTop (𝓝 0) := by
+    have hlim : Tendsto (fun t => 2 * P.γ * g t) atTop (𝓝 0) := by
+      have h' := hg_lim.const_mul (2 * P.γ); rwa [mul_zero] at h'
+    refine tendsto_zero_of_sq (squeeze_zero' (g := fun t => 2 * P.γ * g t)
+      (Eventually.of_forall fun t => sq_nonneg (Y t)) (hev1.mono fun t ht => ?_) hlim)
+    have h1 : 0 ≤ P.κ⁻¹ * S t := mul_nonneg hκi.le (hS0 t (by linarith))
+    have h3 := hVt0 t (by linarith)
+    have : 2 * P.γ * g t = 2 * P.γ * (P.κ⁻¹ * S t + Vt t) + Y t ^ 2 := by
+      simp only [g]; field_simp
+    rw [this]
+    have : 0 ≤ 2 * P.γ * (P.κ⁻¹ * S t + Vt t) := by positivity
+    linarith
+  set M₁ := max (2 * (α + ahi)) ahi with hM₁
+  have hX_lim : Tendsto X atTop (𝓝 0) := by
+    have hlim : Tendsto (fun t => 2 * M₁ * Vt t) atTop (𝓝 0) := by
+      have h' := hVt_lim.const_mul (2 * M₁); rwa [mul_zero] at h'
+    refine tendsto_zero_of_sq (squeeze_zero' (g := fun t => 2 * M₁ * Vt t)
+      (Eventually.of_forall fun t => sq_nonneg (X t)) (hev1.mono fun t ht => ?_) hlim)
+    have ht0 : (0 : ℝ) ≤ t := by linarith
+    exact sq_le_volterra (ha0 t ht0) (hu0 t ht0) ((hahat t ht0).2.trans (le_max_right _ _))
+      ((hIhi t ht).trans (le_max_left _ _))
+  have hIIhat : ∀ t, 0 ≤ t → I t - P.Ihat (B t) = X t / B t := by
+    intro t ht
+    have := (hB0 t ht).ne'
+    simp only [Parameters.Ihat, X]
+    field_simp
+  have hRRhat : ∀ t, 0 ≤ t → R t - P.Rhat (B t) = Y t / B t := by
+    intro t ht
+    have := (hB0 t ht).ne'
+    simp only [Parameters.Rhat, Y]
+    field_simp
+  have hIhat_lim : Tendsto (fun t => I t - P.Ihat (B t)) atTop (𝓝 0) := by
+    have hlim : Tendsto (fun t => |X t| / βlow) atTop (𝓝 0) := by
+      have h' := hX_lim.abs.div_const βlow; rwa [abs_zero, zero_div] at h'
+    refine squeeze_zero_norm' (a := fun t => |X t| / βlow) (hev1.mono fun t ht => ?_) hlim
+    rw [hIIhat t (by linarith), Real.norm_eq_abs, abs_div, abs_of_pos (hB0 t (by linarith))]
+    exact div_le_div_of_nonneg_left (abs_nonneg _) hβlow (hBlo t (by linarith))
+  have hRhat_lim : Tendsto (fun t => R t - P.Rhat (B t)) atTop (𝓝 0) := by
+    have hlim : Tendsto (fun t => |Y t| / βlow) atTop (𝓝 0) := by
+      have h' := hY_lim.abs.div_const βlow; rwa [abs_zero, zero_div] at h'
+    refine squeeze_zero_norm' (a := fun t => |Y t| / βlow) (hev1.mono fun t ht => ?_) hlim
+    rw [hRRhat t (by linarith), Real.norm_eq_abs, abs_div, abs_of_pos (hB0 t (by linarith))]
+    exact div_le_div_of_nonneg_left (abs_nonneg _) hβlow (hBlo t (by linarith))
+  -- lower bounds for `I` and `Î`
+  set ℓ := min (δ₁ / Bsup) (alo / Bsup) with hℓ
+  have hℓ0 : 0 < ℓ := lt_min (div_pos hδ₁ hBsup0) (div_pos halo hBsup0)
+  have hIℓ : ∀ t, 1 ≤ t → ℓ ≤ I t := by
+    intro t ht
+    have ht0 : (0 : ℝ) ≤ t := by linarith
+    have h1 : δ₁ / Bsup ≤ I t := by
+      rw [div_le_iff₀ hBsup0]
+      have := hIlo t ht
+      nlinarith [hBhi t ht0, hI0 t ht0]
+    exact (min_le_left _ _).trans h1
+  have hIhatℓ : ∀ t, 1 ≤ t → ℓ ≤ P.Ihat (B t) := by
+    intro t ht
+    have ht0 : (0 : ℝ) ≤ t := by linarith
+    have e : P.Ihat (B t) = P.η * (B t - P.σ) / B t := by
+      have := (hB0 t ht0).ne'
+      simp only [Parameters.Ihat]; field_simp
+    rw [e]
+    have h1 : alo / Bsup ≤ P.η * (B t - P.σ) / B t := by
+      calc alo / Bsup ≤ P.η * (B t - P.σ) / Bsup := by gcongr; exact (hahat t ht0).1
+        _ ≤ P.η * (B t - P.σ) / B t :=
+          div_le_div_of_nonneg_left (ha0 t ht0).le (hB0 t ht0) (hBhi t ht0)
+    exact (min_le_right _ _).trans h1
+  have hlog_lim : Tendsto (fun t => Real.log (I t) - Real.log (P.Ihat (B t))) atTop (𝓝 0) := by
+    have hlim : Tendsto (fun t => |I t - P.Ihat (B t)| / ℓ) atTop (𝓝 0) := by
+      have h' := hIhat_lim.abs.div_const ℓ; rwa [abs_zero, zero_div] at h'
+    refine squeeze_zero_norm' (a := fun t => |I t - P.Ihat (B t)| / ℓ)
+      (hev1.mono fun t ht => ?_) hlim
+    rw [Real.norm_eq_abs]
+    exact abs_log_sub_log_le hℓ0 (hIℓ t ht) (hIhatℓ t ht)
+  -- `R` is bounded
+  set Rb := (2 * P.γ * α + 1 + (Bsup + |P.σ|)) / βlow with hRb
+  have hRb : ∀ t, 1 ≤ t → |R t| ≤ Rb := by
+    intro t ht
+    have ht0 : (0 : ℝ) ≤ t := by linarith
+    have hY1 : |Y t| ≤ 2 * P.γ * α + 1 := by
+      have := hYα t ht
+      by_cases hy1 : |Y t| ≤ 1
+      · have : 0 ≤ 2 * P.γ * α := by positivity
+        linarith
+      · push Not at hy1
+        have : |Y t| ≤ Y t ^ 2 := by
+          rw [← sq_abs]; nlinarith
+        linarith
+    have eR : R t = (Y t + (1 - P.η) * (B t - P.σ)) / B t := by
+      have := (hB0 t ht0).ne'
+      simp only [Y]; field_simp; ring
+    rw [eR, abs_div, abs_of_pos (hB0 t ht0)]
+    have h2 : |Y t + (1 - P.η) * (B t - P.σ)| ≤ 2 * P.γ * α + 1 + (Bsup + |P.σ|) := by
+      have h3 : |(1 - P.η) * (B t - P.σ)| ≤ Bsup + |P.σ| := by
+        rw [abs_mul, abs_of_pos (by linarith : 0 < 1 - P.η)]
+        have : |B t - P.σ| ≤ Bsup + |P.σ| := by
+          rw [abs_le]; constructor <;> linarith [hBhi t ht0, hB0 t ht0, le_abs_self P.σ,
+            neg_abs_le P.σ]
+        nlinarith [abs_nonneg (B t - P.σ)]
+      calc |Y t + (1 - P.η) * (B t - P.σ)| ≤ |Y t| + |(1 - P.η) * (B t - P.σ)| := abs_add_le _ _
+        _ ≤ _ := by linarith
+    calc |Y t + (1 - P.η) * (B t - P.σ)| / B t
+        ≤ (2 * P.γ * α + 1 + (Bsup + |P.σ|)) / B t :=
+          div_le_div_of_nonneg_right h2 (hB0 t ht0).le
+      _ ≤ Rb := div_le_div_of_nonneg_left (by positivity) hβlow (hBlo t ht0)
+  -- the planner's error term
+  set ε₁ : ℝ → ℝ := fun t => (P.Ihat (B t) - I t) +
+    P.η * (Real.log (I t) - Real.log (P.Ihat (B t))) +
+    B t / P.γ * (R t - P.Rhat (B t)) * (1 - P.η - R t) with hε₁
+  have hε₁_lim : Tendsto ε₁ atTop (𝓝 0) := by
+    have h1 : Tendsto (fun t => P.Ihat (B t) - I t) atTop (𝓝 0) := by
+      have h' := hIhat_lim.neg; rw [neg_zero] at h'
+      exact h'.congr fun t => by ring
+    have h2 : Tendsto (fun t => P.η * (Real.log (I t) - Real.log (P.Ihat (B t)))) atTop (𝓝 0) :=
+      by have h' := hlog_lim.const_mul P.η; rwa [mul_zero] at h'
+    have h3 : Tendsto (fun t => B t / P.γ * (R t - P.Rhat (B t)) * (1 - P.η - R t)) atTop
+        (𝓝 0) := by
+      have hlim : Tendsto (fun t => Bsup / P.γ * (2 + Rb) * |R t - P.Rhat (B t)|) atTop (𝓝 0) := by
+        have h' := hRhat_lim.abs.const_mul (Bsup / P.γ * (2 + Rb))
+        rwa [abs_zero, mul_zero] at h'
+      refine squeeze_zero_norm' (a := fun t => Bsup / P.γ * (2 + Rb) * |R t - P.Rhat (B t)|)
+        (hev1.mono fun t ht => ?_) hlim
+      have ht0 : (0 : ℝ) ≤ t := by linarith
+      rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_div, abs_of_pos (hB0 t ht0),
+        abs_of_pos hγ]
+      have hb1 : B t / P.γ ≤ Bsup / P.γ := by gcongr; exact hBhi t ht0
+      have hb2 : |1 - P.η - R t| ≤ 2 + Rb := by
+        have := hRb t ht
+        rw [abs_le] at this ⊢; constructor <;> linarith
+      calc B t / P.γ * |R t - P.Rhat (B t)| * |1 - P.η - R t|
+          ≤ Bsup / P.γ * |R t - P.Rhat (B t)| * (2 + Rb) := by gcongr
+        _ = Bsup / P.γ * (2 + Rb) * |R t - P.Rhat (B t)| := by ring
+    have h' := (h1.add h2).add h3
+    rw [add_zero, add_zero] at h'
+    exact h'
+  have hqd : ∀ t, 0 < t → HasDerivAt q (P.κ * (P.υ ^ 2 * (P.βbar - B t) + ε₁ t)) t := by
+    intro t ht
+    refine ((h.sol.planner t ht.le).hasDerivAt (Ici_mem_nhds ht)).congr_deriv ?_
+    simp only [Parameters.plannerRate, ε₁, B]
+    ring
+  sorry
+
 end Standing
 
 end Convergence
