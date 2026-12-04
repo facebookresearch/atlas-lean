@@ -18,9 +18,9 @@ import Mathlib.Data.Rat.Lemmas
 
 Exchanging the two entries of a pair of natural numbers keeps its row of the Calkin–Wilf tree
 (`swap_mem_calkinWilfRow_iff`) and its Smith remoteness in Euclid (`euclidRemoteness_swap`), and
-a pair lies in at most one row (`eq_of_mem_calkinWilfRow`). For $0 < b \le a$ and $c \ge 1$, the
-remoteness of $(ca + b, a)$, the position of $c + 1/(a/b)$, is one more than the remoteness $r$ of
-$(a, b)$ when $c = 1$ or $r$ is even, and two more when $c \ge 2$ and $r$ is odd
+a pair lies in at most one row (`eq_of_mem_calkinWilfRow`). For $0 < b \le a$ and $c \ge 1$, so
+that $(ca + b)/a = c + 1/(a/b)$, the remoteness of $(ca + b, a)$ is one more than the remoteness $r$
+of $(a, b)$ when $c = 1$ or $r$ is even, and two more when $c \ge 2$ and $r$ is odd
 (`euclidRemoteness_mul_add`).
 
 So for a nonempty list $[a_0, \dots, a_r]$ of positive partial quotients, reading the continued
