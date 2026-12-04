@@ -39,6 +39,7 @@ vanishing of coefficients below degree $q$ for every $R$.
 - [Lazard ring](../../lazard-ring.md)
 - [Polynomiality of the Lazard ring](../lazard-ring-polynomiality.md)
 - [Formal groups over Q-algebras have a unique logarithm](../formal-group-logarithm-rational.md)
+- [The Lazard coefficient quotient represents formal group laws](../lazard-universal-property.md)
 
 ## Sources
 

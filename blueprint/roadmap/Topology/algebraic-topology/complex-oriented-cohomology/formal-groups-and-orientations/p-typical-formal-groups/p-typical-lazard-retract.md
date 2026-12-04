@@ -51,6 +51,7 @@ coefficient rings as well.
 - [Polynomiality of the Lazard ring](../lazard-ring-polynomiality.md)
 - [The Lazard indecomposables are free of rank one in every weight](../lazard-integral-indecomposables.md)
 - [Rational logarithm coordinates on the Lazard ring](../lazard-rational-logarithm-coefficients.md)
+- [The Lazard coefficient quotient represents formal group laws](../lazard-universal-property.md)
 
 ## Sources
 

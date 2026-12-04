@@ -56,6 +56,7 @@ remains in the coordinate formula, so $f$ is the identity.
 - [Logarithm of a root average](formal-group-root-average-logarithm.md)
 - [The torsion-free logarithm criterion for p-typicality](p-typical-logarithm-characterization.md)
 - [Möbius sum over the divisors prime to a given prime](../../../../../Algebra/polynomials/deep-power-sum-congruences/sum-moebius-divisors-not-dvd-prime.md)
+- [The Lazard coefficient quotient represents formal group laws](../lazard-universal-property.md)
 
 ## Sources
 
