@@ -99,7 +99,7 @@ example (s' o' : ℕ)
       (by decide) (j := 3) (by decide)
       (by decide : (∑ i, (![2, 2, 2, 2] : Fin 4 → ℕ) i) % (2 * (4 - 1)) = 2)
       (by decide : (Finset.univ.filter fun i => Odd ((![2, 2, 2, 2] : Fin 4 → ℕ) i)).card = 0)
-      hs' ho' with ⟨hred, -⟩ | ⟨-, -, -, -, hne, -⟩
+      rfl hs' ho' with ⟨hred, -⟩ | ⟨-, -, -, -, hne, -⟩
   · exact absurd hred (by
       rw [slowANimReduced_iff_nirb 4 {4 - 1} (by decide) (by decide)]
       decide)
