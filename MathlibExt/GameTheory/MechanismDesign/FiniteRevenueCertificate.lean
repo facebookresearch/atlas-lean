@@ -76,30 +76,34 @@ theorem primalRevenues_bayes [∀ i, DecidableEq (Θ i)] (v : ∀ i, Θ i → F 
   Set.ext fun R ↦ exists_bayesFeasible_revenue_iff v p hp hp1 R
 
 /-- The ex-post LP and feasible direct mechanisms have the same supremum of
-`p`-weighted payment totals. -/
+`p`-weighted payment totals. This is an equality of real `sSup` values, not an assertion that
+the set is nonempty or bounded above. -/
 theorem exPostOPT_eq_sSup (v : ∀ i, Θ i → F → ℝ) (p : ((i : ι) → Θ i) → ℝ) :
     exPostOPT v p = sSup (primalRevenues p (ExPostFeasible v)) := by
   rw [primalRevenues_exPost, exPostOPT]
 
-/-- The Bayesian LP supremum equals BIC, interim IR OPT. -/
+/-- The Bayesian LP and BIC, interim IR mechanisms have equal real `sSup` values.
+See `isLUB_bayesOPT` for the least-upper-bound statement. -/
 theorem bayesOPT_eq_sSup [∀ i, DecidableEq (Θ i)] (v : ∀ i, Θ i → F → ℝ)
     (p : ((i : ι) → Θ i) → ℝ) (hp : ∀ b, 0 ≤ p b) (hp1 : ∑ b, p b = 1) :
     bayesOPT v p hp hp1 = sSup (primalRevenues p (BayesFeasible v p)) := by
   rw [primalRevenues_bayes v p hp hp1, bayesOPT]
 
-/-- An event in the joint outcome space has probability between zero and one. -/
+/-- Index an event inequality by a report profile, a finite set of outcomes, and a choice
+of lower (`nonneg`) or upper (`capacity`) bound. -/
 inductive SimplexUpperRow (Θ : ι → Type*) (F : Type*) where
   | nonneg (b : (i : ι) → Θ i) (event : Finset F)
   | capacity (b : (i : ι) → Θ i) (event : Finset F)
 
 namespace SimplexUpperRow
 
-/-- The linear row of an event probability constraint in upper-inequality form. -/
+/-- At the indexed profile, `nonneg` gives minus the sum of the event coordinates,
+and `capacity` gives their sum. -/
 def lhs : SimplexUpperRow Θ F → (Point Θ F →ₗ[ℝ] ℝ)
   | .nonneg b event => -(∑ a ∈ event, probability b a)
   | .capacity b event => ∑ a ∈ event, probability b a
 
-/-- A negated probability is at most zero; a probability is at most one. -/
+/-- The right-hand side is `0` for `nonneg` and `1` for `capacity`. -/
 def rhs : SimplexUpperRow Θ F → ℝ
   | .nonneg .. => 0
   | .capacity .. => 1
@@ -120,7 +124,8 @@ theorem valid {x : Point Θ F} (hx : SimplexFeasible x) (r : SimplexUpperRow Θ 
 
 end SimplexUpperRow
 
-/-- Upper inequalities available to an ex-post certificate. -/
+/-- Index an ex-post inequality: an event row, an IC row at a bidder, profile and alternative
+report, or an IR row at a bidder and profile. -/
 inductive ExPostUpperRow (Θ : ι → Type*) (F : Type*) where
   | simplex (r : SimplexUpperRow Θ F)
   | ic (i : ι) (b : (j : ι) → Θ j) (r : Θ i)
@@ -128,13 +133,14 @@ inductive ExPostUpperRow (Θ : ι → Type*) (F : Type*) where
 
 namespace ExPostUpperRow
 
-/-- The ex-post upper row, using the primal program's deviation and participation rows. -/
+/-- The event functional for `simplex`, deviation minus truthful utility at the fixed profile
+for `ic`, or negative truthful utility at that profile for `ir`. -/
 def lhs (v : ∀ i, Θ i → F → ℝ) : ExPostUpperRow Θ F → (Point Θ F →ₗ[ℝ] ℝ)
   | .simplex r => r.lhs
   | .ic i b r => dsicRow v i b r
   | .ir i b => exPostIRRow v i b
 
-/-- The right-hand side of an ex-post upper row. -/
+/-- The event bound for `simplex` and `0` for both `ic` and `ir`. -/
 def rhs : ExPostUpperRow Θ F → ℝ
   | .simplex r => r.rhs
   | _ => 0
@@ -150,7 +156,8 @@ theorem valid {v : ∀ i, Θ i → F → ℝ} {x : Point Θ F} (hx : ExPostFeasi
 
 end ExPostUpperRow
 
-/-- Upper inequalities available to a joint-prior Bayesian certificate. -/
+/-- Index a Bayesian inequality: an event row, an IC row at a bidder, true type and alternative
+report, or an IR row at a bidder and true type. -/
 inductive BayesUpperRow (Θ : ι → Type*) (F : Type*) where
   | simplex (r : SimplexUpperRow Θ F)
   | ic (i : ι) (t r : Θ i)
@@ -158,14 +165,16 @@ inductive BayesUpperRow (Θ : ι → Type*) (F : Type*) where
 
 namespace BayesUpperRow
 
-/-- The Bayesian upper row, using the primal program's true-type slices. -/
+/-- The event functional for `simplex`. For `ic` and `ir`, sum deviation minus truthful
+utility or negative truthful utility, respectively, on the indexed true-type slice, weighted
+by `p` at the true profile without normalizing. -/
 def lhs [∀ i, DecidableEq (Θ i)] (v : ∀ i, Θ i → F → ℝ) (p : ((i : ι) → Θ i) → ℝ) :
     BayesUpperRow Θ F → (Point Θ F →ₗ[ℝ] ℝ)
   | .simplex r => r.lhs
   | .ic i t r => bicRow v p i t r
   | .ir i t => interimIRRow v p i t
 
-/-- The right-hand side of a Bayesian upper row. -/
+/-- The event bound for `simplex` and `0` for both `ic` and `ir`. -/
 def rhs : BayesUpperRow Θ F → ℝ
   | .simplex r => r.rhs
   | _ => 0
@@ -206,7 +215,8 @@ def bound {R : Type*} {lhs : R → (Point Θ F →ₗ[ℝ] ℝ)} {objective : Po
     (C : UpperCertificate lhs objective) (rhs : R → ℝ) : ℝ :=
   (∑ j, C.weight j * rhs (C.row j)) + ∑ b, C.massWeight b
 
-/-- Weak duality in mixed row form, without splitting the signed payment columns. -/
+/-- If a point is simplex-feasible and satisfies every upper inequality, its objective is
+at most the certificate's weighted right-hand-side bound. -/
 theorem objective_le_bound {R : Type*} {lhs : R → (Point Θ F →ₗ[ℝ] ℝ)}
     {objective : Point Θ F →ₗ[ℝ] ℝ} (C : UpperCertificate lhs objective) (rhs : R → ℝ)
     {x : Point Θ F} (hx : SimplexFeasible x) (hrows : ∀ r, lhs r x ≤ rhs r) :
@@ -227,7 +237,8 @@ theorem exPost_revenue_le_bound {v : ∀ i, Θ i → F → ℝ} {p : ((i : ι) �
     revenueRow p x ≤ C.bound ExPostUpperRow.rhs :=
   C.objective_le_bound _ hx.1 (ExPostUpperRow.valid hx)
 
-/-- A Bayesian certificate bounds all feasible points for the joint law used in its rows. -/
+/-- A Bayesian certificate bounds the `p`-weighted payment total of every feasible point for
+the same profile weights `p`. -/
 theorem bayes_revenue_le_bound [∀ i, DecidableEq (Θ i)] {v : ∀ i, Θ i → F → ℝ}
     {p : ((i : ι) → Θ i) → ℝ} (C : UpperCertificate (BayesUpperRow.lhs v p) (revenueRow p))
     {x : Point Θ F} (hx : BayesFeasible v p x) :
@@ -262,12 +273,10 @@ private theorem expectedValue_le_sum_abs (v : ∀ i, Θ i → F → ℝ) (i : ι
     expectedValue v i t q ≤ ∑ a, |v i t a| := by
   apply Finset.sum_le_sum
   intro a _
-  have hq : q.weights a ≤ 1 := by
-    rw [← q.total_of_fintype]
-    exact Finset.single_le_sum (fun a _ ↦ q.weights_nonneg a) (Finset.mem_univ a)
   calc v i t a * q.weights a ≤ |v i t a| * q.weights a :=
         mul_le_mul_of_nonneg_right (le_abs_self _) (q.weights_nonneg a)
-    _ ≤ |v i t a| := by simpa using mul_le_mul_of_nonneg_left hq (abs_nonneg (v i t a))
+    _ ≤ |v i t a| := by
+      simpa using mul_le_mul_of_nonneg_left (q.weights_apply_le_one a) (abs_nonneg (v i t a))
 
 private theorem expectedRevenue_le_of_totalUtility_nonneg (v : ∀ i, Θ i → F → ℝ)
     (p : ((i : ι) → Θ i) → ℝ) (hp : ∀ b, 0 ≤ p b) (m : Mechanism Θ F)
@@ -287,7 +296,7 @@ theorem exPostRevenues_bddAbove (v : ∀ i, Θ i → F → ℝ) (p : ((i : ι) �
   exact expectedRevenue_le_of_totalUtility_nonneg v p hp m <|
     Finset.sum_nonneg fun b _ ↦ mul_nonneg (hp b) (Finset.sum_nonneg fun i _ ↦ hir i b)
 
-/-- Interim IR also bounds total payment: sum over each bidder's true-type slices. -/
+/-- Interim IR gives an upper bound on expected total payment under the joint law. -/
 theorem bayesRevenues_bddAbove [∀ i, DecidableEq (Θ i)] (v : ∀ i, Θ i → F → ℝ)
     (p : ((i : ι) → Θ i) → ℝ) (hp : ∀ b, 0 ≤ p b) (hp1 : ∑ b, p b = 1) :
     BddAbove (bayesRevenues v p hp hp1) := by
@@ -308,6 +317,7 @@ private theorem exPostFeasible_nonempty [Nonempty F] [∀ i, Finite (Θ i)]
     (v : ∀ i, Θ i → F → ℝ) : ∃ x, ExPostFeasible v x := by
   classical
   let : ∀ i, Fintype (Θ i) := fun _ ↦ Fintype.ofFinite _
+  -- A constant outcome and a sufficient subsidy are feasible even for signed valuations.
   let a : F := Classical.choice inferInstance
   let m : Mechanism Θ F := fun _ ↦ (.single a, fun i ↦ -(∑ t : Θ i, |v i t a|))
   refine ⟨ofMechanism m, (exPostFeasible_ofMechanism_iff v m).mpr ⟨?_, ?_⟩⟩
@@ -321,8 +331,7 @@ private theorem exPostFeasible_nonempty [Nonempty F] [∀ i, Finite (Θ i)]
       mul_ite] using (sub_nonneg.mpr hv)
 
 /-- With a nonempty outcome space and nonnegative weights, `exPostOPT` is the least upper bound
-of the weighted payment totals. A constant outcome with a sufficient subsidy is feasible even for
-signed valuations. -/
+of the weighted payment totals. -/
 theorem isLUB_exPostOPT [Nonempty F] (v : ∀ i, Θ i → F → ℝ)
     (p : ((i : ι) → Θ i) → ℝ) (hp : ∀ b, 0 ≤ p b) :
     IsLUB (exPostRevenues v p) (exPostOPT v p) := by
@@ -351,7 +360,8 @@ theorem exPostOPT_le_bound [Nonempty F] {v : ∀ i, Θ i → F → ℝ}
   rintro R ⟨x, hx, rfl⟩
   exact exPost_revenue_le_bound C hx
 
-/-- A certificate upper-bounds the joint-prior Bayesian mechanism supremum. -/
+/-- With a nonempty outcome space, a certificate upper-bounds the Bayesian mechanism supremum
+under the joint law. -/
 theorem bayesOPT_le_bound [Nonempty F] [∀ i, DecidableEq (Θ i)] {v : ∀ i, Θ i → F → ℝ}
     {p : ((i : ι) → Θ i) → ℝ} (hp : ∀ b, 0 ≤ p b) (hp1 : ∑ b, p b = 1)
     (C : UpperCertificate (BayesUpperRow.lhs v p) (revenueRow p)) :
