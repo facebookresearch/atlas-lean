@@ -27,14 +27,14 @@ type `i` with value `v i` who reports `j` gets the risk-neutral expected utility
 charge `∑ i, p i * charge i` when `p` is a nonnegative normalized prior. For arbitrary
 weights the same expression denotes a linear score, not necessarily an expectation.
 
-This file compiles any rational valuations `v` and weights `p` into one explicit rational
-linear program in the inequality form `max c ⬝ᵥ z` subject to `z ≥ 0`, `A *ᵥ z ≤ b`
-consumed by the existing checker
-`MathlibExt.Analysis.Convex.RationalLPCertificate.checksLPGap`. The columns are, for each
-report `j`, the allocation and the positive and negative parts of the charge; the rows are the
-allocation upper bounds `alloc j ≤ 1`, participation (individual rationality) for every type,
-and incentive compatibility for every ordered pair of true and reported types. The checker is
-used as it is: this file adds no new checking procedure, only the instance and its meaning.
+This file specializes the single-agent LP of Conitzer and Sandholm (§7, Theorem 5) to one item.
+Their objective scores outcomes, their transfers are payments to the agent, and their LP has no
+participation rows. Following Myerson's seller-revenue formulation, we instead maximize charges
+to the buyer and add a zero-outside-option participation constraint for each type.
+For rational values and weights, the program has form `max c ⬝ᵥ z` subject to `z ≥ 0`, `A *ᵥ z ≤ b`.
+Each report contributes an allocation and two nonnegative charge parts. The rows bound allocation,
+enforce participation, and compare every ordered pair of truthful and deviating reports. We use
+`MathlibExt.Analysis.Convex.RationalLPCertificate.checksLPGap` without changing the checker.
 
 ## Main results
 
@@ -57,7 +57,7 @@ used as it is: this file adds no new checking procedure, only the instance and i
 ## References
 
 * V. Conitzer and T. Sandholm, *Automated mechanism design: complexity results stemming from
-  the single-agent setting*, Proc. ICEC (2003), §§2–3.
+  the single-agent setting*, Proc. ICEC (2003), §3 (Definitions 1 and 3) and §7 (Theorem 5).
 * R. B. Myerson, *Optimal auction design*, Math. Oper. Res. 6(1) (1981), 58–73.
 -/
 
@@ -71,10 +71,10 @@ variable {k : ℕ}
 
 /-! ### Semantics -/
 
-/-- A direct single-item mechanism for one buyer with `k` reportable types: the probability
-of sale and the signed expected charge for each report. -/
+/-- Direct single-item mechanism for `k` reports: an allocation coordinate and a signed expected
+charge for each report. `Mechanism.Feasible` requires every allocation to lie in `[0, 1]`. -/
 structure Mechanism (k : ℕ) where
-  /-- Probability that a buyer reporting `j` receives the item. -/
+  /-- Allocation at report `j`; a probability of sale when the mechanism is feasible. -/
   alloc : Fin k → ℝ
   /-- Signed expected charge to a buyer reporting `j`; negative means a payment to the buyer. -/
   charge : Fin k → ℝ
