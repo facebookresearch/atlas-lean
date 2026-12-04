@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.MDP.StochasticPolicy
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
@@ -31,8 +32,8 @@ in addition that under every policy the total reward `r₁ + ⋯ + r_H` lies in 
 Base models `M₁, …, M_K` share `S`, `A`, `H` and `P₁` and differ in their laws `(P^k, R^k)`. Given
 a feature map `φ : S × A → Δ_{d-1}` into the probability simplex of `ℝ^d`
 (`Convexity.StdSimplex ℝ (Fin d)`) and a parameter `W` in `combinationParams K d`, the set `𝒲₀` of
-real `K × d` matrices with entries in `[0, 1]` whose columns sum to `1`, the linearly combined model
-`M(W)` mixes the base laws with the weights `Wφ(s, a)`:
+real `K × d` matrices with nonnegative entries whose columns sum to `1` (so with entries in
+`[0, 1]`), the linearly combined model `M(W)` mixes the base laws with the weights `Wφ(s, a)`:
 `combinedLaw ν φ W (s, a) = ∑ k, max ([Wφ(s, a)]_k) 0 • ν^k(· | s, a)`, a measure for every real
 `W`, for the transition laws (`ν = P`) and for the reward laws (`ν = R`). The approximation error
 of the class for a true model `M* = (P*, R*)` is `combinationError`, the infimum over `W ∈ 𝒲₀` of
@@ -45,8 +46,9 @@ variation norm `‖·‖`, Mathlib's `tvDist`.
   combination of the columns of `W` with the weights `v`; so the weights `Wφ(s, a)` lie in
   `Δ_{K-1}`.
 * `isProbabilityMeasure_combinedLaw`: for `W ∈ 𝒲₀` and base laws that are probability measures,
-  every law of `M(W)` is a probability measure; `exists_isMarkovKernel_combinedLaw`: if the base
-  laws are Markov kernels and the features are measurable, the laws of `M(W)` form a Markov kernel.
+  every law of `M(W)` is a probability measure; `exists_isMarkovKernel_combinedLaw`: for
+  `W ∈ 𝒲₀`, if the base laws are Markov kernels and the features are measurable, the laws of `M(W)`
+  form a Markov kernel.
 * `exists_not_isNormalizedEpisodicMDP_combinedLaw`: the bound on the total reward is not inherited.
   Two base models on four states, one action and horizon `3`, with deterministic transitions and
   shared deterministic rewards, each with its total reward in `[0, 1]`, have an equal-weight
@@ -72,6 +74,10 @@ for discrete laws it is the `ℓ¹` distance of the masses,
 
 ## Implementation notes
 
+* `combinationParams K d` is `{W | IsRowStochastic fun j i => W i j}`: the transpose of `W` is
+  row-stochastic in the sense of the repository's rectangular `IsRowStochastic`, with nonnegative
+  entries and rows summing to `1`. `mem_combinationParams_iff` gives the source's form, entries in
+  `[0, 1]` and columns summing to `1`.
 * The laws are measures given pointwise, `P : S × A → Measure S` and
   `R : S × A → Measure unitInterval`, with no measurability in `(s, a)`;
   `exists_isMarkovKernel_combinedLaw` treats measurable base kernels.
@@ -157,20 +163,36 @@ section Combination
 variable {S A Ω : Type*} [MeasurableSpace Ω] {K d : ℕ}
 
 /-- **Parameter set of a linear combination of base models.** For $K, d \in \mathbb{N}$, the
-parameter set of the linear combinations of $K$ base models with $d$ features is
+parameter set of the linear combinations of $K$ base models with $d$ features is the set
+$\mathcal{W}_0$ of real $K \times d$ matrices with nonnegative entries whose columns sum to $1$,
 
 $$
-\mathcal{W}_0 = \Big\{ W \in [0,1]^{K \times d} : \sum_{i=1}^{K} W_{ij} = 1 \text{ for all }
-j \in [d] \Big\},
+\mathcal{W}_0 = \Big\{ W \in \mathbb{R}^{K \times d} : W_{ij} \ge 0 \text{ for all } i \in [K]
+\text{ and } j \in [d], \text{ and } \sum_{i=1}^{K} W_{ij} = 1 \text{ for all } j \in [d] \Big\},
 $$
 
-the set of real $K \times d$ matrices with entries in $[0, 1]$ whose columns sum to $1$.
+that is, the matrices whose transpose is row-stochastic: nonnegative entries, each row summing to
+$1$.
 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
-Definition 2.1. -/
+Definition 2.1, which writes the set as
+$\{W \in [0,1]^{K \times d} : \sum_{i=1}^{K} W_{ij} = 1 \text{ for all } j \in [d]\}$, the same
+set, as a nonnegative entry is at most the sum of its column. -/
 def combinationParams (K d : ℕ) : Set (Matrix (Fin K) (Fin d) ℝ) :=
-  {W | (∀ i j, W i j ∈ Set.Icc (0 : ℝ) 1) ∧ ∀ j, ∑ i, W i j = 1}
+  {W | IsRowStochastic fun j i => W i j}
+
+-- Membership in `𝒲₀` in the source's form: entries in `[0, 1]` and columns summing to `1`. A
+-- nonnegative entry is at most the sum of its column.
+theorem mem_combinationParams_iff {W : Matrix (Fin K) (Fin d) ℝ} :
+    W ∈ combinationParams K d ↔ (∀ i j, W i j ∈ Set.Icc (0 : ℝ) 1) ∧ ∀ j, ∑ i, W i j = 1 := by
+  constructor
+  · rintro ⟨h0, h1⟩
+    refine ⟨fun i j => ⟨h0 j i, ?_⟩, h1⟩
+    exact (Finset.single_le_sum (f := fun k => W k j) (fun k _ => h0 j k)
+      (Finset.mem_univ i)).trans_eq (h1 j)
+  · rintro ⟨h01, h1⟩
+    exact ⟨fun j i => (h01 i j).1, h1⟩
 
 /-- **Linear combination of base models with feature-dependent weights.** Let $\mathcal{S}$ and
 $\mathcal{A}$ be sets, $\Omega$ a measurable space and $K, d \in \mathbb{N}$. Let
@@ -201,7 +223,8 @@ noncomputable def combinedLaw (ν : Fin K → S × A → Measure Ω) (φ : S × 
 -- The columns of `W ∈ 𝒲₀`, as points of the simplex `Δ_{K-1}`.
 private noncomputable def column {W : Matrix (Fin K) (Fin d) ℝ} (hW : W ∈ combinationParams K d)
     (j : Fin d) : StdSimplex ℝ (Fin K) :=
-  StdSimplex.ofWeights (fun i => W i j) (fun i => (hW.1 i j).1) (hW.2 j)
+  StdSimplex.ofWeights (fun i => W i j) (fun i => ((mem_combinationParams_iff.mp hW).1 i j).1)
+    ((mem_combinationParams_iff.mp hW).2 j)
 
 /-- **Weights of a linear combination of base models lie in the simplex.** Let
 $K, d \in \mathbb{N}$, let $W \in [0,1]^{K \times d}$ have columns summing to $1$, and let
@@ -362,7 +385,7 @@ theorem exists_not_isNormalizedEpisodicMDP_combinedLaw :
           (combinedLaw R (fun _ => StdSimplex.single 0) W) := by
   refine ⟨exampleNext, exampleReward, ?_⟩
   intro P R W
-  have hW : W ∈ combinationParams 2 1 :=
+  have hW : W ∈ combinationParams 2 1 := mem_combinationParams_iff.mpr
     ⟨fun i j => ⟨by simp [W], by simp [W]; norm_num⟩, fun j => by simp [W]⟩
   have hPW : ∀ x, combinedLaw P (fun _ => StdSimplex.single 0) W x =
       ENNReal.ofReal (1 / 2) • Measure.dirac (exampleNext 0 x.1) +
@@ -432,6 +455,10 @@ noncomputable def combinationError (Pstar : S × A → Measure S)
 
 -- `𝒲₀` is compact: it is closed in the product `[0, 1]^{K × d}`.
 theorem isCompact_combinationParams : IsCompact (combinationParams K d) := by
+  have hset : combinationParams K d =
+      {W : Matrix (Fin K) (Fin d) ℝ | ∀ i j, W i j ∈ Set.Icc (0 : ℝ) 1} ∩
+        {W | ∀ j, ∑ i, W i j = 1} :=
+    Set.ext fun W => mem_combinationParams_iff
   have hbox : {W : Matrix (Fin K) (Fin d) ℝ | ∀ i j, W i j ∈ Set.Icc (0 : ℝ) 1} =
       Set.univ.pi fun _ => Set.univ.pi fun _ => Set.Icc (0 : ℝ) 1 :=
     Set.ext fun W => ⟨fun h i _ j _ => h i j, fun h i j => h i (Set.mem_univ i) j (Set.mem_univ j)⟩
@@ -444,12 +471,13 @@ theorem isCompact_combinationParams : IsCompact (combinationParams K d) := by
     exact isClosed_iInter fun j =>
       isClosed_eq (continuous_finsetSum _ fun i _ => continuous_id.matrix_elem i j)
         continuous_const
+  rw [hset]
   exact hcompact.inter_right hclosed
 
 -- `𝒲₀` is nonempty for `K ≥ 1`: the matrix whose first row is `1` lies in it.
 theorem combinationParams_nonempty [NeZero K] : (combinationParams K d).Nonempty :=
-  ⟨Matrix.of fun i _ => if i = 0 then 1 else 0,
-    fun i j => by by_cases hi : i = 0 <;> simp [hi], fun j => by simp⟩
+  ⟨Matrix.of fun i _ => if i = 0 then 1 else 0, mem_combinationParams_iff.mpr
+    ⟨fun i j => by by_cases hi : i = 0 <;> simp [hi], fun j => by simp⟩⟩
 
 -- The weights `Wv` and `W'v` of `v ∈ Δ_{d-1}` differ by at most `∑_{k, j} |W_{kj} - W'_{kj}|`.
 private theorem sum_abs_mulVec_sub_le (W W' : Matrix (Fin K) (Fin d) ℝ)
@@ -708,12 +736,13 @@ theorem image_combinedLaw_single [MeasurableSpace S] (P : Fin K → S × A → M
   ext M
   constructor
   · rintro ⟨W, hW, rfl⟩
-    refine ⟨StdSimplex.ofWeights (fun k => W k 0) (fun k => (hW.1 k 0).1) (hW.2 0), ?_⟩
+    have hW' := mem_combinationParams_iff.mp hW
+    refine ⟨StdSimplex.ofWeights (fun k => W k 0) (fun k => (hW'.1 k 0).1) (hW'.2 0), ?_⟩
     refine Prod.ext (funext fun x => ?_) (funext fun x => ?_) <;>
       simp only [combinedLaw, hmulVec, StdSimplex.ofWeights_weights]
   · rintro ⟨w, rfl⟩
-    refine ⟨Matrix.of fun k _ => w.weights k, ⟨fun k j => ⟨w.weights_nonneg k,
-      w.weights_apply_le_one k⟩, fun j => by simp⟩, ?_⟩
+    refine ⟨Matrix.of fun k _ => w.weights k, mem_combinationParams_iff.mpr
+      ⟨fun k j => ⟨w.weights_nonneg k, w.weights_apply_le_one k⟩, fun j => by simp⟩, ?_⟩
     refine Prod.ext (funext fun x => ?_) (funext fun x => ?_) <;>
       simp only [combinedLaw, hmulVec, Matrix.of_apply]
 
@@ -764,7 +793,7 @@ theorem partition_feature (X : Fin d → Set (S × A))
     refine ⟨StdSimplex.single i, fun j => ?_⟩
     rw [hind i x hi j, StdSimplex.weights_single, Finsupp.single_apply]
     simp only [eq_comm]
-  · refine ⟨Matrix.of fun k i => (c i).weights k,
+  · refine ⟨Matrix.of fun k i => (c i).weights k, mem_combinationParams_iff.mpr
       ⟨fun k i => ⟨(c i).weights_nonneg k, (c i).weights_apply_le_one k⟩,
         fun i => by simp⟩, fun i x hx => ?_⟩
     rw [hweights φ hφ _ i x hx]

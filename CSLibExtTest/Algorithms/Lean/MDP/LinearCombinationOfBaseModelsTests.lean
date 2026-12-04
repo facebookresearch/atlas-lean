@@ -33,8 +33,8 @@ import MathlibExt.InformationTheory.MeasurePinsker
   (`combinationError_eq_zero_iff`). With one base model, going to `false` with reward `0`, and a
   true model that stays in its state with reward `1`, the error is `4`: at `(true, ())` both total
   variation norms are `2` (`exists_isMinOn_combinationObjective`).
-* Constant Markov kernels with a constant feature combine into a Markov kernel
-  (`exists_isMarkovKernel_combinedLaw`).
+* Constant Markov kernels with a constant feature combine, for `W ∈ combinationParams 2 1`, into
+  a Markov kernel (`exists_isMarkovKernel_combinedLaw`).
 * For the partition of `Bool × Unit` by the state, the weights on the cell of `true` are the first
   column of `W` and those on the cell of `false` the second (`partition_feature`), and the
   equal-weight global combination of two base models is a model `M(W)`
@@ -56,20 +56,20 @@ noncomputable def one : Bool × Unit → StdSimplex ℝ (Fin 1) := fun _ => StdS
 noncomputable def W₂ : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, 1; 1 / 2, 0]
 
 theorem W₂_mem : W₂ ∈ combinationParams 2 2 := by
-  refine ⟨fun i j => ?_, fun j => ?_⟩
+  refine mem_combinationParams_iff.mpr ⟨fun i j => ?_, fun j => ?_⟩
   · fin_cases i <;> fin_cases j <;> norm_num [W₂]
   · fin_cases j <;> norm_num [W₂, Fin.sum_univ_two]
 
 /-- An entry outside `[0, 1]`: `(2, -1)ᵀ` is not in `𝒲₀`, although its column sums to `1`. -/
 example : !![(2 : ℝ); -1] ∉ combinationParams 2 1 := by
   intro h
-  have := h.1 0 0
+  have := (mem_combinationParams_iff.mp h).1 0 0
   norm_num at this
 
 /-- A column that does not sum to `1`: `(1/2, 1/4)ᵀ` is not in `𝒲₀`. -/
 example : !![(1 / 2 : ℝ); 1 / 4] ∉ combinationParams 2 1 := by
   intro h
-  have := h.2 0
+  have := (mem_combinationParams_iff.mp h).2 0
   norm_num [Fin.sum_univ_two] at this
 
 /-- The feature `(1/2, 1/2)`. -/
@@ -181,7 +181,8 @@ instance (k : Fin 2) (x : Bool × Unit) : IsProbabilityMeasure (baseReward k x) 
 example : combinationError (baseTrans 0) (baseReward 0) baseTrans baseReward one = 0 := by
   refine (combinationError_eq_zero_iff (fun _ => inferInstance) (fun _ => inferInstance)
     (fun _ _ => inferInstance) (fun _ _ => inferInstance)).1.2
-    ⟨Matrix.of fun i _ => if i = 0 then 1 else 0, ⟨fun i j => ?_, fun j => ?_⟩, fun x => ?_⟩
+    ⟨Matrix.of fun i _ => if i = 0 then 1 else 0,
+      mem_combinationParams_iff.mpr ⟨fun i j => ?_, fun j => ?_⟩, fun x => ?_⟩
   · fin_cases i <;> simp
   · simp
   · constructor <;>
@@ -206,7 +207,7 @@ example : combinationError (fun x : Bool × Unit => Measure.dirac x.1) (fun _ =>
     (fun _ => inferInstance) (fun _ => inferInstance) (fun _ _ => inferInstance)
     (fun _ _ => inferInstance)
   rw [← hval]
-  have hW1 : W 0 0 = 1 := by simpa using hW.2 0
+  have hW1 : W 0 0 = 1 := by simpa using (mem_combinationParams_iff.mp hW).2 0
   have hlaw : ∀ {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) (x : Bool × Unit),
       combinedLaw (fun _ _ => μ) one W x = μ := by
     intro Ω _ μ x
@@ -232,7 +233,8 @@ example : combinationError (fun x : Bool × Unit => Measure.dirac x.1) (fun _ =>
 
 /-! ### Kernels -/
 
-/-- Constant Markov kernels with the constant feature `φ ≡ 1` combine into a Markov kernel. -/
+/-- For `W ∈ combinationParams 2 1`, constant Markov kernels with the constant feature `φ ≡ 1`
+combine into a Markov kernel. -/
 example (W : Matrix (Fin 2) (Fin 1) ℝ) (hW : W ∈ combinationParams 2 1) :
     ∃ κ : Kernel (Bool × Unit) Bool, IsMarkovKernel κ ∧
       ∀ x, κ x = combinedLaw
