@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-Portions of this file are adapted from
-`SyntheticGeometry/FormalGeometry/InternalModuleDual.lean` and
-`SyntheticGeometry/Internal/Modules/EvaluationPoints.lean` and
-`SyntheticGeometry/Internal/Modules/DualDerivativeEvaluation.lean`:
-Copyright (c) 2026. All rights reserved.
-Released under the Apache 2.0 license as described in the source project's LICENSE.
-Author: @toskua
--/
-
 module
 
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.LinearHomRepresentability

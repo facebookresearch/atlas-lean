@@ -300,12 +300,9 @@ private theorem exists_prime_dvd_norm_of_mod_thirtyTwo (z : GaussianInt)
     exact (hz.of_dvd (by decide : (4 : ℤ) ∣ 32)).trans (by decide)
   have hre := Int.sq_emod_four z.re
   have him := Int.sq_emod_four z.im
-  obtain ⟨r, hr⟩ : 2 ∣ z.re := Int.dvd_iff_emod_eq_zero.mpr (by
-    simp only [Int.ModEq] at hzero
-    omega)
-  obtain ⟨i, hi⟩ : 2 ∣ z.im := Int.dvd_iff_emod_eq_zero.mpr (by
-    simp only [Int.ModEq] at hzero
-    omega)
+  obtain ⟨⟨r, hr⟩, ⟨i, hi⟩⟩ : 2 ∣ z.re ∧ 2 ∣ z.im := by
+    simp only [Int.ModEq, Int.dvd_iff_emod_eq_zero] at hzero ⊢
+    constructor <;> omega
   have hw : z.norm = 4 * (r ^ 2 + i ^ 2) := by rw [hnorm, hr, hi]; ring
   have hres : r ^ 2 + i ^ 2 ≡ -3 [ZMOD 8] := by
     apply Int.ModEq.mul_left_cancel' (c := 4) (by decide)
@@ -331,6 +328,17 @@ private theorem first_correction_zero {x m₁ m₂ : ℤ} (hx : x ≡ 0 [ZMOD 2]
   · exact hm
   · simp only [Int.ModEq] at hx hm ⊢
     omega
+
+/-- If $N(z) = (u^2 + v^2 + s^2 + t^2)^2 - 4M^2$ with $u + v$, $s + t$ odd and
+$M \equiv 2 \pmod 4$, then some $8l - 3$ in `primesFiveModEight` divides $N(z)$. -/
+private theorem exists_prime_dvd_norm_of_sq_sub {z : GaussianInt} {u v s t M : ℤ}
+    (hz : z.norm = (u ^ 2 + v ^ 2 + s ^ 2 + t ^ 2) ^ 2 - 4 * M ^ 2)
+    (huv : u + v ≡ 1 [ZMOD 2]) (hst : s + t ≡ 1 [ZMOD 2]) (hM : M ≡ 2 [ZMOD 4]) :
+    ∃ l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ 8 * l - 3 ∣ z.norm := by
+  refine exists_prime_dvd_norm_of_mod_thirtyTwo z ?_
+  rw [hz]
+  exact ((sq_mod_thirtyTwo_of_mod_four (sq_sum_mod_four_of_pair_parity huv hst)).sub
+    ((sq_mod_thirtyTwo_of_mod_four hM).mul_left 4)).trans (by decide)
 
 private theorem exists_prime_dvd_norm_product_of_cross (a : Fin 4 × Fin 4 → ℤ)
     (h₀ : c4SqB a 0 + c4SqB a 2 ≡ 1 [ZMOD 2]) (h₁ : c4SqB a 1 + c4SqB a 3 ≡ 1 [ZMOD 2])
@@ -427,14 +435,8 @@ private theorem exists_prime_dvd_norm_product_of_cross (a : Fin 4 × Fin 4 → �
           dsimp only [X, M₁, M, u, v, s, t, u', v', s', t']; ring
         _ = _ := by rw [hk]; ring
     have hM : M ≡ 2 [ZMOD 4] := hrel.trans (by simpa only [add_zero] using hx₂.add hM₁)
-    have hsquares := sq_sum_mod_four_of_pair_parity ((hu.add hv).trans huv) ((hs.add ht).trans hst)
-    have hn : (c4SqGamma a).norm ≡ -12 [ZMOD 32] := by
-      change (c4SqGamma a).norm =
-        (u' ^ 2 + v' ^ 2 + s' ^ 2 + t' ^ 2) ^ 2 - 4 * M ^ 2 at hγ
-      rw [hγ]
-      exact ((sq_mod_thirtyTwo_of_mod_four hsquares).sub
-        ((sq_mod_thirtyTwo_of_mod_four hM).mul_left 4)).trans (by decide)
-    obtain ⟨l, hl, hd⟩ := exists_prime_dvd_norm_of_mod_thirtyTwo _ hn
+    obtain ⟨l, hl, hd⟩ :=
+      exists_prime_dvd_norm_of_sq_sub hγ ((hu.add hv).trans huv) ((hs.add ht).trans hst) hM
     exact ⟨l, hl, dvd_mul_of_dvd_right hd _⟩
   · -- The even crossing factor is Y; the norm of β detects it.
     have hyx : Y * X ≡ 2 [ZMOD 4] := by rwa [mul_comm Y X]
@@ -445,12 +447,7 @@ private theorem exists_prime_dvd_norm_product_of_cross (a : Fin 4 × Fin 4 → �
     have hL : L ≡ 2 [ZMOD 4] := by
       rw [hrel]
       simpa only [add_zero] using hy₂.add hL₁
-    have hn : (c4SqBeta a).norm ≡ -12 [ZMOD 32] := by
-      change (c4SqBeta a).norm = (u ^ 2 + v ^ 2 + s ^ 2 + t ^ 2) ^ 2 - 4 * L ^ 2 at hβ
-      rw [hβ]
-      exact ((sq_mod_thirtyTwo_of_mod_four (sq_sum_mod_four_of_pair_parity huv hst)).sub
-        ((sq_mod_thirtyTwo_of_mod_four hL).mul_left 4)).trans (by decide)
-    obtain ⟨l, hl, hd⟩ := exists_prime_dvd_norm_of_mod_thirtyTwo _ hn
+    obtain ⟨l, hl, hd⟩ := exists_prime_dvd_norm_of_sq_sub hβ huv hst hL
     exact ⟨l, hl, dvd_mul_of_dvd_left hd _⟩
 
 /-- **A prime factor $p \equiv 5 \pmod 8$ of $D_4(b) D_4(c) \beta\bar\beta \gamma\bar\gamma$.**
