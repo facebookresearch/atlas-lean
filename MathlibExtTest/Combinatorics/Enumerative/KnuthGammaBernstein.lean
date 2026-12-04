@@ -281,3 +281,38 @@ example : oddGammaBinomialRhs 3 2 = 7 := by
 example (v : ℝ) (hv : -1 < v) : oddGammaBinomialRhs 0 v = 0 := by
   rw [oddGammaBinomialRhs, ← sum_choose_two_mul_sub_one_inv_gammaBinom 0 v hv,
     show Icc 1 (((0 : ℕ) + 1) / 2) = (∅ : Finset ℕ) by decide, sum_empty]
+
+private noncomputable def knuthOldSum (n : ℕ) (v : ℝ) : ℂ :=
+  ∑ k ∈ range (n + 1),
+    (-1 : ℂ) ^ k * (n.choose k : ℂ) / 2 ^ k *
+      gammaBinom (2 * k + v) ((2 * k + v) / 2) * (gammaBinom (k + v) (v / 2))⁻¹
+
+-- The constant moment, odd cancellation, and the first two nonconstant even moments.
+example : knuthOldSum 0 0 = 1 := by
+  rw [knuthOldSum, knuth_old_sum_gammaBinom 0 0 (by norm_num), ite_eq_left (by decide : Even 0)]
+  norm_num [inv_gammaBinom]
+
+example : knuthOldSum 3 0 = 0 := by
+  rw [knuthOldSum, knuth_old_sum_gammaBinom 3 0 (by norm_num), ite_eq_right (by decide : ¬ Even 3)]
+
+example : knuthOldSum 2 0 = 1 / 2 := by
+  rw [knuthOldSum, knuth_old_sum_gammaBinom 2 0 (by norm_num), ite_eq_left (by decide : Even 2)]
+  norm_num [inv_gammaBinom, Nat.factorial]
+
+example : knuthOldSum 4 0 = 3 / 8 := by
+  rw [knuthOldSum, knuth_old_sum_gammaBinom 4 0 (by norm_num), ite_eq_left (by decide : Even 4)]
+  norm_num [inv_gammaBinom, Nat.factorial, show (4 : ℕ).choose 2 = 6 by decide]
+
+-- A nonintegral negative parameter changes the even moment and remains in the stated domain.
+example : knuthOldSum 2 (-1 / 2) = 2 / 3 := by
+  have hcomp : (gammaBinom (3 / 4) (-(1 / 4)))⁻¹ = (gammaBinom (3 / 4) 1)⁻¹ := by
+    rw [inv_gammaBinom, inv_gammaBinom,
+      show (3 / 4 : ℂ) - -(1 / 4) = 1 by norm_num,
+      show (3 / 4 : ℂ) - 1 = -(1 / 4) by norm_num, mul_comm]
+  have hparam : ((↑(-1 / 2 : ℝ)) : ℂ) = -(1 / 2) := by push_cast; ring
+  rw [knuthOldSum, knuth_old_sum_gammaBinom 2 (-1 / 2) (by norm_num),
+    ite_eq_left (by decide : Even 2), hparam,
+    show (((2 : ℕ) : ℂ) + -(1 / 2)) / 2 = 3 / 4 by norm_num,
+    show (-(1 / 2) : ℂ) / 2 = -(1 / 4) by norm_num, hcomp,
+    gammaBinom_at_one (3 / 4) (by norm_num [Complex.div_ofNat_re])]
+  norm_num [show (2 : ℕ).choose (2 / 2) = 2 by decide]
