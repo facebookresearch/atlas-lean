@@ -226,7 +226,12 @@ noncomputable def horizontalCompleteFiltrationTriangulatedSpectralObjectMap
       CochainComplex.mappingCone.map_id, CochainComplex.mappingCone.map_id]
     erw [hIdKb, hIdKa, hIdLb, hIdLa, hShiftKa, hShiftLa,
       Category.id_comp, Category.comp_id, Category.id_comp, Category.comp_id]
-    simpa only [F, G, η, τ, Triangle.homMk,
+    simpa only [F, G, η, τ, Q, Triangle.homMk, CategoryTheory.Pretriangulated.Triangle.mk,
+      CategoryTheory.Functor.mapTriangle, CategoryTheory.Functor.mapComposableArrows,
+      CategoryTheory.whiskeringRight, CategoryTheory.Functor.comp_obj,
+      CategoryTheory.Functor.comp_map, HomotopyCategory.composableArrowsFunctor,
+      CochainComplex.mappingConeCompTriangle, ComposableArrows.mk₁, ComposableArrows.map',
+      ComposableArrows.Mk₁.obj, ComposableArrows.Mk₁.map,
       horizontalCompleteFiltrationMappingConeNatTrans, Category.assoc] using h
 
 @[simp]
