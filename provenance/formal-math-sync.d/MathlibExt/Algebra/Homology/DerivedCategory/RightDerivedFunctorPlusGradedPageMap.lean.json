@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusGradedPageMap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0574352b2475f21f1d11d02413244e18e13c01c0d96f957f8b87576e29e253d2", "rationale": "ATLAS publishes the actual graded-to-page family, its transition law, stable-coordinate formula and naturality for the original right-derived sequence maps, with the long import wrapped to the Atlas column limit."}
+    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusGradedPageMap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bcdd167c89c7608b2a1c4239b4c507b125a78f561fda35e9c702f66c2267d0be", "rationale": "ATLAS publishes the actual graded-to-page family, its transition law, stable-coordinate formula and naturality for the original right-derived sequence maps, with the long import wrapped to the Atlas column limit. Explicit native limit types and typed tower maps preserve the original transition and naturality compositions; local identifiers use valid Lean tokens. All original maps, worlds, bounds and statements remain unchanged."}
   ]
 }

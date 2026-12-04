@@ -43,7 +43,7 @@
     {
       "module": "MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusGradedPageMap",
       "source_sha256": "b323a7285a92f3852e79b97b6c7736e88eedd48724137f54caf5191863c376a5",
-      "published_sha256": "0574352b2475f21f1d11d02413244e18e13c01c0d96f957f8b87576e29e253d2",
+      "published_sha256": "bcdd167c89c7608b2a1c4239b4c507b125a78f561fda35e9c702f66c2267d0be",
       "original_notice": "Original authorship notice retained",
       "source_commit": null
     },

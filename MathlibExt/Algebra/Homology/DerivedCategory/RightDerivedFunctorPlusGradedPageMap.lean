@@ -45,7 +45,10 @@ def rightDerivedFunctorPlusGradedToPage
     F.rightDerivedFunctorPlusGraded K (p + q) p ⟶
       (F.rightDerivedFunctorPlusPageTower K p q).obj (op k) := by
   letI := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
-  exact (F.rightDerivedFunctorPlusPageInfinityGradedIso K b p q).inv ≫
+  let e : limit (F.rightDerivedFunctorPlusPageTower K p q) ≅
+      F.rightDerivedFunctorPlusGraded K (p + q) p :=
+    F.rightDerivedFunctorPlusPageInfinityGradedIso K b p q
+  exact e.inv ≫
     limit.π (F.rightDerivedFunctorPlusPageTower K p q) (op k)
 
 /-- Graded abutment maps preserve the actual inverse-page transition. -/
@@ -56,9 +59,20 @@ theorem rightDerivedFunctorPlusGradedToPage_succ
         (F.rightDerivedFunctorPlusPageTower K p q).map
           (homOfLE (Nat.le_succ k)).op =
       F.rightDerivedFunctorPlusGradedToPage K b p q k := by
-  letI := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
-  dsimp only [rightDerivedFunctorPlusGradedToPage]
-  rw [Category.assoc, limit.w]
+  let T := F.rightDerivedFunctorPlusPageTower K p q
+  letI : HasLimit T := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
+  let e : limit T ≅ F.rightDerivedFunctorPlusGraded K (p + q) p :=
+    F.rightDerivedFunctorPlusPageInfinityGradedIso K b p q
+  have h : (e.inv ≫ limit.π T (op (k + 1))) ≫ T.map (homOfLE (Nat.le_succ k)).op =
+      e.inv ≫ limit.π T (op k) := by
+    calc
+      (e.inv ≫ limit.π T (op (k + 1))) ≫ T.map (homOfLE (Nat.le_succ k)).op =
+          e.inv ≫ (limit.π T (op (k + 1)) ≫ T.map (homOfLE (Nat.le_succ k)).op) :=
+            Category.assoc _ _ _
+      _ = e.inv ≫ limit.π T (op k) :=
+        congrArg (fun f => e.inv ≫ f) (limit.w T (homOfLE (Nat.le_succ k)).op)
+  simpa only [rightDerivedFunctorPlusGradedToPage, rightDerivedFunctorPlusPageInfinity,
+    T, e] using h
 
 /-- At an earlier tower stage, the actual map is the stable graded inverse
 followed by the actual transition from the computed stable stage. -/
@@ -92,21 +106,25 @@ theorem rightDerivedFunctorPlusGradedToPage_naturality
           (rightDerivedFunctorPlusPageTowerStart p + k) (by
             have ha : 2 ≤ rightDerivedFunctorPlusPageTowerStart p := le_max_left _ _
             omega)).f (p, q) := by
-  letI := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
-  letI := F.rightDerivedFunctorPlusPageTower_hasLimit L b p q
-  let eK := F.rightDerivedFunctorPlusPageInfinityGradedIso K b p q
-  let eL := F.rightDerivedFunctorPlusPageInfinityGradedIso L b p q
-  let f∞ := F.rightDerivedFunctorPlusPageInfinityMap f b p q
-  have h∞ : f∞ ≫ eL.hom =
+  let TK := F.rightDerivedFunctorPlusPageTower K p q
+  let TL := F.rightDerivedFunctorPlusPageTower L p q
+  letI : HasLimit TK := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
+  letI : HasLimit TL := F.rightDerivedFunctorPlusPageTower_hasLimit L b p q
+  let eK : limit TK ≅ F.rightDerivedFunctorPlusGraded K (p + q) p :=
+    F.rightDerivedFunctorPlusPageInfinityGradedIso K b p q
+  let eL : limit TL ≅ F.rightDerivedFunctorPlusGraded L (p + q) p :=
+    F.rightDerivedFunctorPlusPageInfinityGradedIso L b p q
+  let fInfinity : limit TK ⟶ limit TL := F.rightDerivedFunctorPlusPageInfinityMap f b p q
+  have hInfinity : fInfinity ≫ eL.hom =
       eK.hom ≫ F.rightDerivedFunctorPlusGradedMap f (p + q) p :=
     F.rightDerivedFunctorPlusPageInfinityGradedIso_naturality f b p q
   have hgraded : F.rightDerivedFunctorPlusGradedMap f (p + q) p ≫ eL.inv =
-      eK.inv ≫ f∞ := by
+      eK.inv ≫ fInfinity := by
     apply (cancel_epi eK.hom).1
     simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    rw [← Category.assoc, ← h∞]
+    rw [← Category.assoc, ← hInfinity]
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  let φ := (F.rightDerivedFunctorPlusSpectralSequence K).inversePageTowerMap
+  let φ : TK ⟶ TL := (F.rightDerivedFunctorPlusSpectralSequence K).inversePageTowerMap
     (F.rightDerivedFunctorPlusSpectralSequenceMap f)
     (rightDerivedFunctorPlusPageTowerStart p) (le_max_left _ _) (p, q)
     (F.rightDerivedFunctorPlusPageTower_incoming K p q)
@@ -116,16 +134,26 @@ theorem rightDerivedFunctorPlusGradedToPage_naturality
         (rightDerivedFunctorPlusPageTowerStart p + k) (by
           have ha : 2 ≤ rightDerivedFunctorPlusPageTowerStart p := le_max_left _ _
           omega)).f (p, q) := rfl
-  have hπ : f∞ ≫ limit.π (F.rightDerivedFunctorPlusPageTower L p q) (op k) =
-      limit.π (F.rightDerivedFunctorPlusPageTower K p q) (op k) ≫
+  have hπ : fInfinity ≫ limit.π TL (op k) =
+      limit.π TK (op k) ≫
         ((F.rightDerivedFunctorPlusSpectralSequenceMap f).hom
           (rightDerivedFunctorPlusPageTowerStart p + k) (by
             have ha : 2 ≤ rightDerivedFunctorPlusPageTowerStart p := le_max_left _ _
             omega)).f (p, q) := by
     have h := limMap_π φ (op k)
     rw [hcomponent] at h
-    exact h
-  dsimp only [rightDerivedFunctorPlusGradedToPage]
-  rw [← Category.assoc, hgraded, Category.assoc, hπ, ← Category.assoc]
+    simpa only [fInfinity, TK, TL, rightDerivedFunctorPlusPageInfinityMap,
+      rightDerivedFunctorPlusPageTower, CategoryTheory.SpectralSequence.inversePageInfinityMap,
+      φ] using h
+  have hmap : F.rightDerivedFunctorPlusGradedMap f (p + q) p ≫
+      (eL.inv ≫ limit.π TL (op k)) =
+      (eK.inv ≫ limit.π TK (op k)) ≫
+        ((F.rightDerivedFunctorPlusSpectralSequenceMap f).hom
+          (rightDerivedFunctorPlusPageTowerStart p + k) (by
+            have ha : 2 ≤ rightDerivedFunctorPlusPageTowerStart p := le_max_left _ _
+            omega)).f (p, q) := by
+    rw [← Category.assoc, hgraded, Category.assoc, hπ, ← Category.assoc]
+  simpa only [rightDerivedFunctorPlusGradedToPage, rightDerivedFunctorPlusPageInfinity,
+    TK, TL, eK, eL] using hmap
 
 end CategoryTheory.Functor
