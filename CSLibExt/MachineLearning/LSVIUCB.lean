@@ -86,9 +86,9 @@ The counts are of operations and cells, not of bits or wall time.
   `Finset.univ.toList`; `IsRun` allows any maximizer.
 * The Gram matrices are `ellipticalGram` (`CSLibExt.MachineLearning.LinearBandit`). The
   Sherman–Morrison update is the matrix step `rlsStep` of recursive least squares
-  (`MathlibExt.Analysis.Control.RecursiveLeastSquares`), whose iterates are the inverses of the
-  Gram matrices (`rls_snd_eq_inv`). The ridge facts use `ridge`, `ridgeEstimate`,
-  `ridge_le_ridgeEstimate`, `eq_ridgeEstimate_of_ridge_le` and `designMatrix`
+  (`MathlibExt.Analysis.Control.RecursiveLeastSquares`), whose iterates from `λ⁻¹ I` are the
+  inverses of the Gram matrices when `λ > 0` (`rls_snd_eq_inv`). The ridge facts use `ridge`,
+  `ridgeEstimate`, `ridge_le_ridgeEstimate`, `eq_ridgeEstimate_of_ridge_le` and `designMatrix`
   (`CSLibExt.MachineLearning.Regression`).
 * `run`, which builds a run for given initial states and transitions, is undocumented;
   `runT_spec` states what it does.
@@ -487,8 +487,8 @@ structure Store (A ι : Type) (H : ℕ) where
   weights : Fin H → ι → ℝ
   records : List (Fin H → (A → ι → ℝ) × A × ℝ)
 
--- The number of cells of the memory, one per real number and per action: `H d²` for the inverse
--- Gram matrices, `H d` for the weights, and `H (|A| d + 2)` for each record.
+-- The number of cells of the memory, one per real number and per action: `H d²` for the matrices,
+-- `H d` for the weights, and `H (|A| d + 2)` for each record.
 def Store.cells [Fintype A] (st : Store A ι H) : ℕ :=
   H * Fintype.card ι ^ 2 + H * Fintype.card ι +
     st.records.length * (H * (Fintype.card A * Fintype.card ι + 2))
@@ -523,10 +523,10 @@ noncomputable def evalT (c : ℝ) (H : ℕ) (w : ι → ℝ) (M : Matrix ι ι �
   TimeM.tick 4
   pure (min (s + c * √q) H)
 
--- The Sherman–Morrison update `M - (M v)(vᵀ M) / (1 + vᵀ M v)` of the inverse `M` of a matrix
--- after adding `v vᵀ` to it: the products `M v` and `vᵀ M`, the dot product `vᵀ (M v)`, the sum
--- `1 + vᵀ M v` and its reciprocal, `d` multiplications scaling `M v`, `d²` multiplications for the
--- outer product and `d²` subtractions.
+-- The Sherman–Morrison update `M - (M v)(vᵀ M) / (1 + vᵀ M v)` of a matrix `M` (if `M` is the
+-- inverse of a matrix `G` and `1 + vᵀ M v ≠ 0`, it is the inverse of `G + v vᵀ`): the products
+-- `M v` and `vᵀ M`, the dot product `vᵀ (M v)`, the sum `1 + vᵀ M v` and its reciprocal, `d`
+-- multiplications scaling `M v`, `d²` multiplications for the outer product and `d²` subtractions.
 noncomputable def updateT (M : Matrix ι ι ℝ) (v : ι → ℝ) : TimeM ℕ (Matrix ι ι ℝ) := do
   let u ← mulVecT M v
   let u' ← vecMulT v M
@@ -635,7 +635,7 @@ noncomputable def stepT (φ : S × A → EuclideanSpace ℝ ι) (ω : ℕ → �
   pure (f, a, M)
 
 -- Episode `k`: the backward sweep, then the steps `0, …, H - 1`. The memory keeps the updated
--- inverses and the weights of the sweep, and appends the record of the episode: at each stage the
+-- matrices and the weights of the sweep, and appends the record of the episode: at each stage the
 -- feature vectors, the action taken and the reward.
 noncomputable def episodeT (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ) (β : ℕ → ℝ)
     (ω : ℕ → ℕ → S × A) (st : Store A ι H) (k : ℕ) : TimeM ℕ (Store A ι H × (Fin H → A)) := do
@@ -826,7 +826,8 @@ theorem runT_ret (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A �
     set p := (runT φ r lam β ω K).ret with hp
     set q := episodeT φ r β ω p.1 K with hq
     have hret : (runT φ r lam β ω (K + 1)).ret = (q.ret.1, Function.update p.2 K q.ret.2) := rfl
-    -- The records after the episode, and the inverses before it.
+    -- The records after the episode, and the matrices before it, the inverse Gram matrices when
+    -- `λ > 0`.
     set x : Fin H → (A → ι → ℝ) × A × ℝ := fun h =>
       ((stepT φ ω p.1 (β K) K (sweepT p.1 (β K) K 0).ret h).ret.1, (ω K h).2, r h (ω K h)) with hx
     have hrec : q.ret.1.records = p.1.records ++ [x] := rfl
