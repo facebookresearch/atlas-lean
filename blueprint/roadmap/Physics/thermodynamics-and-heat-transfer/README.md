@@ -16,3 +16,4 @@ Thermodynamic states and balances, power and refrigeration cycles, exergy, and c
 - [Boltzmann equation and the H-theorem](boltzmann-equation-and-the-h-theorem/README.md)
 - [Foundations of statistical mechanics](foundations-of-statistical-mechanics/README.md)
 - [Kinetic theory, fluctuations and transport](kinetic-theory-fluctuations-and-transport/README.md)
+- [Civilian power-plant accounting](power-plant-accounting/README.md)
