@@ -74,10 +74,10 @@ variable {ι : Type*}
 def indicatorVec [DecidableEq ι] (J : Finset ι) : ι → ℝ := fun j => if j ∈ J then 1 else 0
 
 /-- **Homogeneous concave self-map of the nonnegative cone.** A map `F` of `ι → ℝ` is a
-*homogeneous concave self-map of the nonnegative cone* if it maps
-the cone `{x | 0 ≤ x}` into itself, satisfies `F (c • x) = c • F x` for all `x ≥ 0` and `c ≥ 0`,
-and is concave on the cone for the pointwise order:
-`F (a • x + b • y) ≥ a • F x + b • F y` for `x, y ≥ 0`, `a, b ≥ 0` and `a + b = 1`. -/
+*homogeneous concave self-map of the nonnegative cone* if it maps the cone `{x | 0 ≤ x}` into
+itself, satisfies `F (c • x) = c • F x` for all `x ≥ 0` and `c ≥ 0`, and is concave on the cone
+for the pointwise order: `F (a • x + b • y) ≥ a • F x + b • F y` for `x, y ≥ 0`, `a, b ≥ 0` and
+`a + b = 1`. -/
 structure IsConcaveHomogeneous (F : (ι → ℝ) → ι → ℝ) : Prop where
   /-- `F` maps the nonnegative cone into itself. -/
   nonneg : ∀ x, 0 ≤ x → 0 ≤ F x
@@ -86,10 +86,9 @@ structure IsConcaveHomogeneous (F : (ι → ℝ) → ι → ℝ) : Prop where
   /-- `F` is concave on the cone. -/
   concave : ConcaveOn ℝ (Set.Ici 0) F
 
-/-- **Condition C2.** *Condition C2* for a map `F` of `ι → ℝ`, with `ι` finite: for every nonempty
-proper subset
-`J` of `ι` there is an `i ∉ J` with `F (e_J) i > 0`, where `e_J` is `1` on `J` and `0`
-elsewhere. -/
+/-- **Condition C2.** A map `F` of `ι → ℝ`, with `ι` finite, satisfies *condition C2* if for every
+nonempty proper subset `J` of `ι` there is an `i ∉ J` with `F (e_J) i > 0`, where `e_J` is `1` on
+`J` and `0` elsewhere. -/
 def SatisfiesC2 [Fintype ι] [DecidableEq ι] (F : (ι → ℝ) → ι → ℝ) : Prop :=
   ∀ J : Finset ι, J.Nonempty → J ≠ Finset.univ → ∃ i ∉ J, 0 < F (indicatorVec J) i
 
@@ -594,14 +593,13 @@ def hyperRel (A B : ι → ι → ℝ) : ℕ → ι → ι → Prop
   | k + 1 => fun a b => hyperReach A B (hyperRel A B k) a b ∧ hyperReach A B (hyperRel A B k) b a
 
 /-- **M-connectivity of a two-layer network.** A two-layer network `(A, B)` on the nodes `ι` is
-*M-connected* if some graph of the following
-sequence is strongly connected. The graph `𝐆¹` has the single nodes as hypernodes; given `𝐆ᵏ`, the
-graph `𝐆ᵏ⁺¹` has the strongly connected components of `𝐆ᵏ` as hypernodes. In each graph a
-hypernode `J` links to a hypernode `I` when some node `i ∈ I` has `A i j₁ > 0` and `B i j₂ > 0`
-for some `j₁, j₂ ∈ J`. Strong connectivity of the intersection graph, with a link `j → i` when
-`A i j > 0` and `B i j > 0`, implies M-connectivity (`isMConnected_of_intersection`), and
-M-connectivity implies the strong connectivity of both layers
-(`IsMConnected.reflTransGen_left`, `IsMConnected.reflTransGen_right`). -/
+*M-connected* if some graph of the following sequence is strongly connected. The graph `𝐆¹` has
+the single nodes as hypernodes; given `𝐆ᵏ`, the graph `𝐆ᵏ⁺¹` has the strongly connected
+components of `𝐆ᵏ` as hypernodes. In each graph a hypernode `J` links to a hypernode `I` when some
+node `i ∈ I` has `A i j₁ > 0` and `B i j₂ > 0` for some `j₁, j₂ ∈ J`. Strong connectivity of the
+intersection graph, with a link `j → i` when `A i j > 0` and `B i j > 0`, implies M-connectivity
+(`isMConnected_of_intersection`), and M-connectivity implies the strong connectivity of both
+layers (`IsMConnected.reflTransGen_left`, `IsMConnected.reflTransGen_right`). -/
 def IsMConnected (A B : ι → ι → ℝ) : Prop :=
   ∃ k, ∀ a b, hyperReach A B (hyperRel A B k) a b
 
@@ -737,10 +735,9 @@ section Convergence
 -- The Euclidean normalization `(√(∑ i, y i ^ 2))⁻¹ • y` of a vector `y` of `ι → ℝ`.
 noncomputable def l2Normalize [Fintype ι] (y : ι → ℝ) : ι → ℝ := (√(∑ i, y i ^ 2))⁻¹ • y
 
-/-- **Shifted normalized power iteration.** The *shifted normalized power iteration* of a map `F`
-of `ι → ℝ`, for a finite type `ι`, with
-shift `c`, started at `z₀`: `z 0 = z₀` and `z (k + 1) = (F (z k) + c • z k) / ‖F (z k) + c • z k‖₂`,
-where `‖y‖₂ = √(∑ i, y i ^ 2)` is the Euclidean norm (and `y / 0 = 0`). -/
+/-- **Shifted normalized power iteration.** For a map `F` of `ι → ℝ`, with `ι` finite, a shift `c`
+and a start `z₀`: `z 0 = z₀` and `z (k + 1) = (F (z k) + c • z k) / ‖F (z k) + c • z k‖₂`, where
+`‖y‖₂ = √(∑ i, y i ^ 2)` is the Euclidean norm (and `y / 0 = 0`). -/
 noncomputable def shiftedPowerIter [Fintype ι] (F : (ι → ℝ) → ι → ℝ) (c : ℝ) (z₀ : ι → ℝ) :
     ℕ → ι → ℝ
   | 0 => z₀
@@ -1068,7 +1065,8 @@ shifted normalized power iteration `z (k + 1) = (F (z k) + c • z k) / ‖F (z 
 Source: F. D. Sahneh, A. Vajdi, J. Melander and C. M. Scoglio, IEEE Transactions on Network
 Science and Engineering 6 (2019), Theorem 4, which states it without the continuity hypothesis
 and without the dimension hypothesis, and gives convergence from every nonzero start in the cone.
-Its positive eigenvalue fails in dimension one, where `F = 0` satisfies condition C2. -/
+Its positive eigenvalue fails in dimension one, where `F = 0` satisfies every other
+hypothesis. -/
 theorem IsConcaveHomogeneous.nonlinear_perron_frobenius [Fintype ι] [DecidableEq ι]
     [Nontrivial ι] (hF : IsConcaveHomogeneous F) (hC2 : SatisfiesC2 F)
     (hcont : ContinuousOn F (Set.Ici 0)) :
