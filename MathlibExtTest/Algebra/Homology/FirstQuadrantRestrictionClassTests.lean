@@ -129,7 +129,7 @@ private lemma filteredInput_toTotal : filteredInput ≫ inclusion.f 0 = totalInp
       (K.partialTotalEIntFiltrationObjIso 0).inv.f 0 ≫
       (K.partialTotalEIntFiltration.map
         (homOfLE (show ((0 : ℤ) : EInt) ≤ ⊤ by simp))).f 0 = totalInput
-  rw [Category.assoc, hi, K.partialTotalComponent_comp_partialTotalι]
+  erw [hi, K.partialTotalComponent_comp_partialTotalι]
 
 private abbrev totalDouble := total.map double (ComplexShape.down ℕ)
 private abbrev filteredDouble :=
