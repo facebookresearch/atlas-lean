@@ -43,6 +43,8 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Functor.RightDerived
 
+universe u v
+
 namespace MathlibExtTest.RightDerivedPrecompositionNonsplitBoundary
 
 private abbrev C := ModuleCat.{0} ℤ
@@ -282,6 +284,65 @@ private def twice : P ⟶ P where
 private def action (n : ℕ) (X : C) : (P.rightDerived n).obj X ⟶
     (P.rightDerived n).obj X := (NatTrans.rightDerived twice n).app X
 
+private def targetTwice : B ⟶ B where
+  app X := (2 : ℤ) • 𝟙 (B.obj X)
+  naturality {X Y} f := by
+    simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp, Category.comp_id, Category.id_comp]
+
+private def targetAction (n : ℕ) (X : D) : (B.rightDerived n).obj X ⟶
+    (B.rightDerived n).obj X := (NatTrans.rightDerived targetTwice n).app X
+
+private theorem derived_zero_naturality
+    {E : Type u} [Category.{v} E] [Abelian E] [HasInjectiveResolutions E]
+    (F : E ⥤ AddCommGrpCat.{1}) [F.Additive] [PreservesFiniteLimits F]
+    (τ : F ⟶ F) (X : E) :
+    (NatTrans.rightDerived τ 0).app X ≫ F.rightDerivedZeroIsoSelf.hom.app X =
+      F.rightDerivedZeroIsoSelf.hom.app X ≫ τ.app X := by
+  apply (cancel_epi (F.toRightDerivedZero.app X)).1
+  rw [← Category.assoc, NatTrans.rightDerived_toRightDerivedZero, Category.assoc,
+    Functor.rightDerivedZeroIsoSelf_inv_hom_id_app, Category.comp_id,
+    ← Category.assoc, Functor.rightDerivedZeroIsoSelf_inv_hom_id_app, Category.id_comp]
+
+private theorem comparison_coefficient_naturality (n : ℕ) (X : C) :
+    comparison n X ≫ targetAction n (T.obj X) = action n X ≫ comparison n X := by
+  let e := (precompDeltaIsoOfIso T B α).hom
+  let m := NatTrans.rightDerivedDeltaFunctorMap twice
+  let m' := (CohomologicalDeltaFunctor.precomposeFunctor T (precompShortExact T)).map
+    (NatTrans.rightDerivedDeltaFunctorMap targetTwice)
+  have hm : e ≫ m' = m ≫ e := by
+    apply CohomologicalDeltaFunctor.hom_eq_of_app_zero _ P.isUniversal_rightDerivedDeltaFunctor _
+    apply NatTrans.ext
+    funext Y
+    change comparison 0 Y ≫ targetAction 0 (T.obj Y) = action 0 Y ≫ comparison 0 Y
+    let I := P.rightDerivedZeroIsoSelf.app Y
+    let J := B.rightDerivedZeroIsoSelf.app (T.obj Y)
+    have hP : action 0 Y ≫ I.hom = I.hom ≫ twice.app Y := by
+      simpa only [action, I, Iso.app_hom] using derived_zero_naturality P twice Y
+    have hB : targetAction 0 (T.obj Y) ≫ J.hom = J.hom ≫ targetTwice.app (T.obj Y) := by
+      simpa only [targetAction, J, Iso.app_hom] using
+        derived_zero_naturality B targetTwice (T.obj Y)
+    have hc : comparison 0 Y ≫ J.hom = I.hom := by
+      simpa only [comparison, I, J, Iso.app_hom, α, Iso.refl_hom, NatTrans.id_app,
+        Category.comp_id] using Functor.rightDerivedPrecompIsoOfIso_zeroIsoSelf T B α Y
+    apply (cancel_mono J.hom).1
+    calc
+      (comparison 0 Y ≫ targetAction 0 (T.obj Y)) ≫ J.hom =
+          comparison 0 Y ≫ (J.hom ≫ targetTwice.app (T.obj Y)) :=
+        (Category.assoc _ _ _).trans (congrArg (fun f => comparison 0 Y ≫ f) hB)
+      _ = (comparison 0 Y ≫ J.hom) ≫ targetTwice.app (T.obj Y) :=
+        (Category.assoc _ _ _).symm
+      _ = I.hom ≫ targetTwice.app (T.obj Y) :=
+        congrArg (fun f => f ≫ targetTwice.app (T.obj Y)) hc
+      _ = I.hom ≫ twice.app Y := rfl
+      _ = action 0 Y ≫ I.hom := hP.symm
+      _ = action 0 Y ≫ (comparison 0 Y ≫ J.hom) :=
+        congrArg (fun f => action 0 Y ≫ f) hc.symm
+      _ = (action 0 Y ≫ comparison 0 Y) ≫ J.hom := (Category.assoc _ _ _).symm
+  have hn := congrArg (fun f => CohomologicalDeltaFunctor.Hom.app f n) hm
+  have hx := congrArg (fun f => f.app X) hn
+  change comparison n X ≫ targetAction n (T.obj X) = action n X ≫ comparison n X at hx
+  exact hx
+
 private theorem action_quotientClass : action 0 Q quotientClass = twiceClass := by
   have h : P.toRightDerivedZero.app Q ≫ action 0 Q =
       twice.app Q ≫ P.toRightDerivedZero.app Q :=
@@ -300,6 +361,16 @@ private theorem action_boundaryIdentity : action 1 Z boundaryIdentity = boundary
     (P.rightDerived 1).obj Z => f quotientClass) h
   change action 1 Z boundaryIdentity = delta (action 0 Q quotientClass) at hv
   exact hv.trans (congrArg delta action_quotientClass)
+
+private theorem target_action_boundaryIdentity :
+    targetAction 1 (T.obj Z) (comparison 1 Z boundaryIdentity) =
+      comparison 1 Z boundaryTwice := by
+  have h := congrArg (fun f : (P.rightDerived 1).obj Z ⟶
+    (B.rightDerived 1).obj (T.obj Z) => f boundaryIdentity)
+      (comparison_coefficient_naturality 1 Z)
+  change targetAction 1 (T.obj Z) (comparison 1 Z boundaryIdentity) =
+    comparison 1 Z (action 1 Z boundaryIdentity) at h
+  exact h.trans (congrArg (comparison 1 Z) action_boundaryIdentity)
 
 example : S.ShortExact := short_exact
 
@@ -331,5 +402,21 @@ example : comparison 1 Z (action 1 Z boundaryIdentity) =
   have h : action 1 Z boundaryIdentity = delta (action 0 Q quotientClass) :=
     action_boundaryIdentity.trans (congrArg delta action_quotientClass).symm
   exact (congrArg (comparison 1 Z) h).trans (comparison_boundary (action 0 Q quotientClass))
+
+example : targetAction 1 (T.obj Z) (comparison 1 Z boundaryIdentity) =
+    comparison 1 Z boundaryTwice := target_action_boundaryIdentity
+
+example : targetAction 1 (T.obj Z) (comparison 1 Z boundaryIdentity) ≠ 0 := by
+  intro h
+  have hc : comparison 1 Z boundaryTwice = 0 := target_action_boundaryIdentity.symm.trans h
+  exact boundaryTwice_nonzero
+    (comparison_injective 1 Z (hc.trans (comparison 1 Z).hom.map_zero.symm))
+
+example : targetAction 1 (T.obj Z) (comparison 1 Z boundaryIdentity) ≠
+    comparison 1 Z boundaryIdentity := by
+  intro h
+  have hc : comparison 1 Z boundaryTwice = comparison 1 Z boundaryIdentity :=
+    target_action_boundaryIdentity.symm.trans h
+  exact boundaryTwice_ne_boundaryIdentity (comparison_injective 1 Z hc)
 
 end MathlibExtTest.RightDerivedPrecompositionNonsplitBoundary
