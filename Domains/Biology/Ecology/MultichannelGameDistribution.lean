@@ -452,6 +452,13 @@ def coopOne (σ τ : Strategy m) (t : ℕ) (k : Fin m) : ℝ :=
 def coopTwo (σ τ : Strategy m) (t : ℕ) (k : Fin m) : ℝ :=
   ∑ ω, outcomeDist σ τ t ω * (if other ω k then 1 else 0)
 
+/- Exchanging the players exchanges their cooperation rates. -/
+theorem coopOne_swap (σ τ : Strategy m) (t : ℕ) (k : Fin m) :
+    coopOne τ σ t k = coopTwo σ τ t k := by
+  unfold coopOne coopTwo
+  refine Fintype.sum_equiv (swapEquiv m) _ _ fun ω => ?_
+  simp only [swapEquiv, Equiv.coe_fn_mk, outcomeDist_swap σ τ, other_swapView]
+
 /- **Akin's identity.** Against any co-player, a reactive strategy cooperates in game `k` in round
 `t + 1` with the mean of `p k a` over the co-player's profile `a` in round `t`. -/
 theorem coopOne_reactive_succ (τ : Strategy m) (t : ℕ) (k : Fin m) :
