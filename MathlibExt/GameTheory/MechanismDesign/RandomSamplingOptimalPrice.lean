@@ -39,20 +39,24 @@ Conventions, fixed here once and used by every statement:
 
 `mechanism S` is the auction for one realization `S` of the coins, as a
 `QuasilinearMechanism`. The price offered to a bidder is computed from the other side only
-(`facedPrice_update`), so every realization is DSIC, individually rational and normalized
-(`mechanism_isDSIC`, `mechanism_isIndividuallyRational`, `mechanism_isNormalized`), and the
-randomized mechanism `rsop`, the uniform mixture over all `2 ^ |ι|` realizations, is universally
-truthful (`rsop_isUniversallyTruthful`). `expectedRevenue` is the average revenue over all
-realizations.
+(`facedPrice_update`). On nonnegative values and reports, each realization is DSIC and
+individually rational, and a zero report pays zero (`mechanism_isDSIC`,
+`mechanism_isIndividuallyRational`, `mechanism_isNormalized`).
+The uniform mixture `rsop` on that domain is universally truthful (`rsop_isUniversallyTruthful`).
+The realization payments and `expectedRevenue`, their total averaged over the `2 ^ |ι|`
+realizations, also accept signed bids; a negative offer can make a zero bidder's payment negative.
 
 ## Two bids
 
-For two bids the expectation is exact (`expectedRevenue_fin_two`). If `x > y ≥ 0`, the two
-splits (probability `1/2`) each earn `y` and the two unsplit outcomes earn nothing, so the
-expected revenue is `y/2 = F⁽²⁾/4` (`expectedRevenue_of_lt`). Equal bids `y = y` earn `y` in
-expectation, half of `F⁽²⁾ = 2y` (`expectedRevenue_of_eq`). Hence `4 E[RSOP] ≥ F⁽²⁾` on every
-nonnegative profile with at most two bidders (`fourfold_of_card_le_two`), with equality for two
-distinct bids.
+For any real bids `x` and `y`, expected revenue is half the smaller bid if they differ, and
+the common bid if they agree (`expectedRevenue_fin_two`). Each unsplit outcome earns zero;
+in each of the two separated outcomes, the higher bidder buys at the lower bid, or both buy
+at the common bid when they tie. For `x > y ≥ 0` this gives `y/2 = F⁽²⁾/4`
+(`expectedRevenue_of_lt`). Two equal **nonnegative** bids `y` give expected revenue `y`,
+half of `F⁽²⁾ = 2y` (`expectedRevenue_of_eq`). The benchmark includes the outside option of
+zero: equal negative bids have negative expected revenue but `F⁽²⁾ = 0`. The fourfold bound holds
+on nonnegative profiles with at most two bidders (`fourfold_of_card_le_two`), with equality for
+two distinct bids.
 
 ## The open fourfold bound
 
@@ -89,18 +93,20 @@ namespace RandomSampling
 
 variable {ι : Type*}
 
-/-- **Sample revenue.** Offering `p` to the bidders of `T` sells to those with `p ≤ bⱼ`. -/
+/-- **Sample revenue.** At price `p`, the revenue from sample `T` is `p` times the number of
+bidders in `T` whose bids are at least `p`. -/
 noncomputable def sampleRevenue (T : Finset ι) (b : ι → ℝ) (p : ℝ) : ℝ := by
   classical
   exact p * #(T.filter fun j => p ≤ b j)
 
-/-- **Revenue-maximizing sample prices.** The bids of `T` that maximize the sample revenue. -/
+/-- **Revenue-maximizing sample prices.** The bid prices that maximize sample revenue among
+all bids in `T`. -/
 noncomputable def optimalPrices (T : Finset ι) (b : ι → ℝ) : Finset ℝ := by
   classical
   exact (T.image b).filter fun p => ∀ q ∈ T.image b, sampleRevenue T b q ≤ sampleRevenue T b p
 
-/-- **The optimal sample price.** The largest revenue-maximizing bid of `T`, and no price when
-`T` is empty. -/
+/-- **The optimal sample price.** For nonempty `T`, return the largest bid among those that
+maximize revenue over bid prices in `T`. For empty `T`, return no price. -/
 noncomputable def samplePrice (T : Finset ι) (b : ι → ℝ) : Option ℝ :=
   if h : (optimalPrices T b).Nonempty then some ((optimalPrices T b).max' h) else none
 
@@ -122,7 +128,8 @@ theorem optimalPrices_nonempty {T : Finset ι} (b : ι → ℝ) (hT : T.Nonempty
     simp [mem_optimalPrices]
   simp [samplePrice, h]
 
-/-- **The sample price is a revenue-maximizing bid of the sample, the largest one.** -/
+/-- If `samplePrice T b` returns a price `p`, then `p` is the largest bid among those that
+maximize revenue over the bids in `T`. -/
 theorem samplePrice_isGreatest {T : Finset ι} {b : ι → ℝ} {p : ℝ}
     (h : samplePrice T b = some p) : IsGreatest (optimalPrices T b : Set ℝ) p := by
   unfold samplePrice at h
@@ -186,7 +193,9 @@ noncomputable def alloc (S : Finset ι) (b : ι → ℝ) (i : ι) : ℝ :=
 noncomputable def pay (S : Finset ι) (b : ι → ℝ) (i : ι) : ℝ :=
   (facedPrice S b i).elim 0 fun p => if p ≤ b i then p else 0
 
-/-- **The auction for one realization `S` of the coins.** -/
+/-- **The auction for one realization `S`.** A bidder buys one copy at the opposite sample's
+price if that sample offers a price at most the bidder's bid. It pays the offered price if it
+buys; otherwise it receives no copy and pays zero. -/
 noncomputable def mechanism (S : Finset ι) :
     QuasilinearMechanism ι (digitalGoodsAllocations ι) where
   alloc := alloc S
@@ -213,7 +222,8 @@ private theorem utility_update (S : Finset ι) (i : ι) (v z : ℝ) (b : ι → 
     · simp [h]
     · simp [h]
 
-/-- **Every realization is DSIC.** -/
+/-- **Every realization is DSIC on nonnegative values and reports.** At the price fixed by
+the other sample, reporting the true value buys exactly when buying is weakly profitable. -/
 theorem mechanism_isDSIC (S : Finset ι) : (mechanism S).IsDSIC := by
   intro i v z b _ _ _
   rw [utility_update, utility_update]
@@ -227,7 +237,8 @@ theorem mechanism_isDSIC (S : Finset ι) : (mechanism S).IsDSIC := by
     · exact sub_nonneg.mpr hv
     · exact le_rfl
 
-/-- **Every realization is individually rational.** -/
+/-- **Every realization is individually rational.** For nonnegative values and other bids,
+a truthful bidder pays at most its value on a purchase and gets zero utility otherwise. -/
 theorem mechanism_isIndividuallyRational (S : Finset ι) :
     (mechanism S).IsIndividuallyRational := by
   intro i v b _ _
@@ -240,8 +251,9 @@ theorem mechanism_isIndividuallyRational (S : Finset ι) :
     · exact sub_nonneg.mpr h
     · exact le_rfl
 
-/-- **Every realization is normalized**: offered prices are other bidders' bids, which are
-nonnegative, so a zero bid pays zero. -/
+/-- **Normalization on nonnegative reports.** Starting from a nonnegative bid profile,
+setting any bidder's report to zero makes its payment zero. Any price it is offered is another
+bidder's nonnegative bid, so it can buy only at price zero. -/
 theorem mechanism_isNormalized (S : Finset ι) : (mechanism S).IsNormalized := by
   intro i b hb
   change pay S _ i = 0
@@ -283,11 +295,13 @@ theorem rsop_isUniversallyTruthful :
   exact (QuasilinearMechanism.isDSIC_iff_isDominantStrategyIncentiveCompatible _).mp
     (mechanism_isDSIC S)
 
-/-- **Revenue of one realization.** -/
+/-- **Revenue of one realization.** Sum the payments from every bidder in the split `S`, including
+zero from bidders who do not buy. -/
 noncomputable def revenue (S : Finset ι) (b : ι → ℝ) : ℝ :=
   ∑ i, pay S b i
 
-/-- **Expected revenue of RSOP**: the average over all `2 ^ |ι|` realizations. -/
+/-- **Expected revenue of RSOP**: average the realized receipts over all `2 ^ |ι|` equally
+likely splits. Signed bids are allowed, so this average can be negative. -/
 noncomputable def expectedRevenue (b : ι → ℝ) : ℝ :=
   (∑ S : Finset ι, revenue S b) / 2 ^ Fintype.card ι
 
@@ -321,7 +335,8 @@ private theorem univ_finset_fin_two :
     (univ : Finset (Finset (Fin 2))) = {∅, {0}, {1}, {0, 1}} := by
   decide
 
-/-- **Exact expected revenue with two bids.** -/
+/-- **Expected revenue for two real bids `x` and `y`.** If they differ, it is half the smaller
+bid; if they agree, it is the common bid. This formula also holds for signed bids. -/
 theorem expectedRevenue_fin_two (x y : ℝ) :
     expectedRevenue ![x, y] = ((if y ≤ x then y else 0) + (if x ≤ y then x else 0)) / 2 := by
   have h0 : ({0} : Finset (Fin 2))ᶜ = {1} := by decide
@@ -344,7 +359,7 @@ theorem expectedRevenue_of_lt {x y : ℝ} (hy : 0 ≤ y) (hxy : y < x) :
   rw [he, DigitalGoods.F2_fin_two (hy.trans hxy.le) hy, min_eq_right hxy.le]
   ring
 
-/-- **Two equal bids `y`**: the expected revenue is `y`, half of `F⁽²⁾ = 2y`. -/
+/-- **Two equal nonnegative bids `y`.** The expected revenue is `y`, half of `F⁽²⁾ = 2y`. -/
 theorem expectedRevenue_of_eq {y : ℝ} (hy : 0 ≤ y) :
     expectedRevenue ![y, y] = y ∧ DigitalGoods.F2 ![y, y] = 2 * expectedRevenue ![y, y] := by
   have he : expectedRevenue ![y, y] = y := by
@@ -373,7 +388,8 @@ theorem fourfold_fin_two {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
       fin_cases i <;> simpa using hx)]
   · exact ((expectedRevenue_of_lt hy h).2).symm.le
 
-/-- **The fourfold bound holds with at most two bidders.** -/
+/-- **The fourfold bound with at most two bidders.** For any nonnegative profile `b` on
+`Fin n` with `n ≤ 2`, `F⁽²⁾(b) ≤ 4 · E[RSOP revenue at b]`. -/
 theorem fourfold_of_card_le_two {n : ℕ} (hn : n ≤ 2) (b : Fin n → ℝ) (hb : ∀ i, 0 ≤ b i) :
     DigitalGoods.F2 b ≤ 4 * expectedRevenue b := by
   rcases Nat.lt_or_ge n 2 with h | h
