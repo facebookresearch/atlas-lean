@@ -12,6 +12,7 @@ public import Domains.Biology.PopulationGenetics.StructuredSweepFixation
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -30,7 +31,7 @@ namespace DomainsTest.Biology.PopulationGenetics.StructuredSweep
 
 open Domains.Biology.PopulationGenetics.StructuredSweep
 open MeasureTheory Filter Set
-open scoped NNReal ENNReal
+open scoped NNReal ENNReal Topology
 
 /-! ### Migration rates -/
 
@@ -261,6 +262,128 @@ example {Ω : Type*} {m : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMea
   rintro ⟨⟨-, h0, -⟩, -⟩
   obtain ⟨_, hω⟩ := h0.exists
   have := congrFun hω 0
+  norm_num at this
+
+/-- With weight `0` the diffusion term vanishes: the generator of the drift `1 - x` acts as a
+first-order operator along the diagonal. -/
+theorem wfGenerator_weight_zero (f : (Fin 1 → ℝ) → ℝ) (y : Fin 1 → ℝ) :
+    wfGenerator (fun x _ => 1 - x 0) 0 f y = (1 - y 0) * deriv (fun u => f fun _ => u) (y 0) := by
+  have hu : ∀ t : ℝ, Function.update y 0 t = fun _ => t := fun t => by
+    funext j
+    rw [Fin.fin_one_eq_zero j, Function.update_self]
+  simp [wfGenerator, partialDeriv, hu]
+
+/-- A deterministic entrance law from `0`: weight `0`, drift `1 - x` and the path `1 - e^{-t}`. -/
+theorem isEntranceLaw_exp {Ω : Type*} {m : MeasurableSpace Ω} (P : Measure Ω)
+    (ℱ : Filtration ℝ≥0 m) :
+    IsEntranceLaw (fun x _ => 1 - x 0) (0 : Fin 1 → ℝ) ℱ P
+      (fun t _ => fun _ => 1 - Real.exp (-(t : ℝ))) := by
+  refine ⟨⟨fun t _ => ⟨fun _ => ?_, fun _ => ?_⟩, fun _ => by fun_prop,
+    fun _ => stronglyMeasurable_const, fun f hf => ?_⟩, ae_of_all _ fun _ => ?_,
+    ae_of_all _ fun _ t ht h => ?_⟩
+  · have : Real.exp (-(t : ℝ)) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 t.2)
+    simp only [Pi.zero_apply]
+    linarith
+  · have := Real.exp_pos (-(t : ℝ))
+    simp only [Pi.one_apply]
+    linarith
+  · set φ : ℝ → ℝ := fun u => f fun _ => u with hφdef
+    have hφ : ContDiff ℝ 2 φ := hf.comp (contDiff_pi.2 fun _ => contDiff_id)
+    have hdiff : Differentiable ℝ φ := hφ.differentiable (by norm_num)
+    have hcont : Continuous (deriv φ) := hφ.continuous_deriv (by norm_num)
+    have key : ∀ t : ℝ≥0, f (fun _ => 1 - Real.exp (-(t : ℝ))) -
+        f (fun _ => 1 - Real.exp (-((0 : ℝ≥0) : ℝ))) -
+        ∫ s in (0 : ℝ)..(t : ℝ), wfGenerator (fun x _ => 1 - x 0) 0 f
+          (fun _ => 1 - Real.exp (-((Real.toNNReal s : ℝ≥0) : ℝ))) = 0 := by
+      intro t
+      have hcongr : ∫ s in (0 : ℝ)..(t : ℝ), wfGenerator (fun x _ => 1 - x 0) 0 f
+          (fun _ => 1 - Real.exp (-((Real.toNNReal s : ℝ≥0) : ℝ))) =
+          ∫ s in (0 : ℝ)..(t : ℝ), deriv φ (1 - Real.exp (-s)) * Real.exp (-s) := by
+        refine intervalIntegral.integral_congr fun s hs => ?_
+        rw [Set.uIcc_of_le (NNReal.coe_nonneg t)] at hs
+        simp only [wfGenerator_weight_zero, Real.coe_toNNReal s hs.1]
+        ring
+      have hder : ∀ s ∈ Set.uIcc (0 : ℝ) t, HasDerivAt (fun s => φ (1 - Real.exp (-s)))
+          (deriv φ (1 - Real.exp (-s)) * Real.exp (-s)) s := by
+        intro s _
+        have hin : HasDerivAt (fun s => 1 - Real.exp (-s)) (Real.exp (-s)) s := by
+          have := ((Real.hasDerivAt_exp (-s)).comp s (hasDerivAt_neg s)).const_sub 1
+          simpa using this
+        exact (hdiff _).hasDerivAt.comp s hin
+      have hint : IntervalIntegrable (fun s => deriv φ (1 - Real.exp (-s)) * Real.exp (-s))
+          MeasureTheory.volume 0 t :=
+        (Continuous.intervalIntegrable (by fun_prop) _ _)
+      rw [hcongr, intervalIntegral.integral_eq_sub_of_hasDerivAt hder hint]
+      simp [hφdef]
+    convert martingale_zero ℝ ℱ P using 1
+    funext t ω
+    exact key t
+  · funext _
+    simp
+  · have h0 := congrFun h 0
+    simp only [Pi.zero_apply, sub_eq_zero] at h0
+    have := Real.exp_eq_one_iff (-(t : ℝ)) |>.1 h0.symm
+    have ht' : (0 : ℝ) < t := ht
+    linarith
+
+/-- The constant solutions `ε e_0` of the degenerate conditioned system (weight `0`, no
+migration) converge to the constant process `0`. -/
+theorem isFounderLimit_zero :
+    IsFounderLimit 1 1 (0 : Fin 1 → Fin 1 → ℝ) 0 0 (Measure.dirac ())
+      (fun (_ : ℝ≥0) (_ : Unit) => (0 : Fin 1 → ℝ)) := by
+  refine ⟨Unit, inferInstance, fun _ => Measure.dirac (), fun _ => ⊥,
+    fun ε _ _ => fun _ => ε, fun ε hε hε1 => ⟨inferInstance, ⟨fun _ _ => ⟨fun _ => hε.le,
+    fun _ => hε1⟩, fun _ => continuous_const, stronglyAdapted_const _ _, fun f _ => ?_⟩,
+    ae_of_all _ fun _ => ?_⟩, fun n τ g => ?_⟩
+  · have hgen : ∀ x, wfGenerator (conditionedDrift 1 1 (0 : Fin 1 → Fin 1 → ℝ) 0) 0 f x = 0 :=
+      fun x => by simp [wfGenerator, conditionedDrift, weightedFreq]
+    simp only [hgen, sub_self, intervalIntegral.integral_zero]
+    exact martingale_zero ℝ ⊥ (Measure.dirac ())
+  · funext i
+    fin_cases i
+    simp
+  · simp only [integral_dirac]
+    have hc : Continuous fun ε : ℝ => (fun (_ : Fin n) (_ : Fin 1) => ε) :=
+      continuous_pi fun _ => continuous_pi fun _ => continuous_id
+    exact ((g.continuous.comp hc).tendsto 0).mono_left nhdsWithin_le_nhds
+
+/-- A bounded continuous function separating the frequencies `0` and `1` at one time. -/
+noncomputable def gClip : BoundedContinuousFunction (Fin 1 → Fin 1 → ℝ) ℝ :=
+  BoundedContinuousFunction.mkOfBound ⟨fun z => max 0 (min 1 (z 0 0)), by fun_prop⟩ 1
+    fun x y => by
+      simp only [ContinuousMap.coe_mk, Real.dist_eq]
+      have h1 : max 0 (min 1 (x 0 0)) ≤ 1 := max_le zero_le_one (min_le_left _ _)
+      have h2 : max 0 (min 1 (y 0 0)) ≤ 1 := max_le zero_le_one (min_le_left _ _)
+      have h3 : 0 ≤ max 0 (min 1 (x 0 0)) := le_max_left _ _
+      have h4 : 0 ≤ max 0 (min 1 (y 0 0)) := le_max_left _ _
+      rw [abs_sub_le_iff]
+      constructor <;> linarith
+
+/-- No family started at `ε e_0` converges to the constant process `1`: at time `0` the
+expectations tend to the value at `0`. -/
+example {α μ : ℝ} :
+    ¬ IsFounderLimit α μ (0 : Fin 1 → Fin 1 → ℝ) 0 0 (Measure.dirac ())
+      (fun (_ : ℝ≥0) (_ : Unit) => (1 : Fin 1 → ℝ)) := by
+  rintro ⟨Ω', m', P', ℱ', Y, hY, hlim⟩
+  have h := hlim 1 ![0] gClip
+  have hev : (fun ε => ∫ ω, gClip (fun k => Y ε ((![0] : Fin 1 → ℝ≥0) k) ω) ∂(P' ε)) =ᶠ[𝓝[>] 0]
+      fun ε => ε := by
+    filter_upwards [Ioc_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with ε hε
+    obtain ⟨hP, -, h0⟩ := hY ε hε.1 hε.2
+    have hc : (fun ω => gClip (fun k => Y ε ((![0] : Fin 1 → ℝ≥0) k) ω)) =ᵐ[P' ε]
+        fun _ => ε := by
+      filter_upwards [h0] with ω hω
+      simp only [Matrix.cons_val_fin_one, hω, gClip, BoundedContinuousFunction.mkOfBound_coe,
+        ContinuousMap.coe_mk, Pi.single_eq_same]
+      rw [min_eq_right hε.2, max_eq_right hε.1.le]
+    rw [integral_congr_ae hc, integral_const, probReal_univ, one_smul]
+  have h1 : ∫ ω, gClip (fun k => (fun (_ : ℝ≥0) (_ : Unit) => (1 : Fin 1 → ℝ))
+      ((![0] : Fin 1 → ℝ≥0) k) ω) ∂(Measure.dirac ()) = 1 := by
+    simp [gClip]
+  rw [h1] at h
+  have h2 : Tendsto (fun ε : ℝ => ε) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_id.mono_left nhdsWithin_le_nhds
+  have := tendsto_nhds_unique (h.congr' hev) h2
   norm_num at this
 
 /-! ### The ancestral selection graph -/

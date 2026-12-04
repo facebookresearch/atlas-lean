@@ -41,9 +41,9 @@ Conditioning on fixation replaces the selection drift by `α x_i (1 - x_i) coth(
 * `drift`, `conditionedDrift`, `wfGenerator`: the drifts of (2.1) and (2.5) and the generator.
 * `fixationProbability α ρ x`: `(1 - e^{-2α ∑ x_i ρ_i}) / (1 - e^{-2α})`, built on Kimura's
   one-colony formula `kimuraFixation`.
-* `IsDiffusionSolution`, `fixationTime`, `IsEntranceLaw`, `IsFounderSolution`: solutions of the
-  martingale problem, the fixation time, entrance laws from `0` and the solution with founder in
-  colony `ι`.
+* `IsDiffusionSolution`, `fixationTime`, `IsEntranceLaw`, `IsFounderLimit`, `IsFounderSolution`:
+  solutions of the martingale problem, the fixation time, entrance laws from `0`, limits of
+  solutions started at `ε e_ι`, and the solution with founder in colony `ι`.
 * `asgGenerator`, `dualityFunction`, `IsASGCountingProcess`: the counting process of the
   structured ancestral selection graph with rates (3.7) and the moment-duality function (3.1).
 * `markedGenerator`, `IsMarkedASGProcess`, `markedHitTime`: the bivariate process
@@ -1001,26 +1001,35 @@ def IsEntranceLaw (m : (Fin d → ℝ) → Fin d → ℝ) (ρ : Fin d → ℝ) (
     (P : Measure Ω) (X : ℝ≥0 → Ω → Fin d → ℝ) : Prop :=
   IsDiffusionSolution m ρ ℱ P X ∧ (∀ᵐ ω ∂P, X 0 ω = 0) ∧ ∀ᵐ ω ∂P, ∀ t, 0 < t → X t ω ≠ 0
 
-/-- **Solution with founder in colony `ι`.** `X` is an entrance law from `0` for (2.5), and
-there are probability measures `P' ε` and solutions `Y ε` of (2.5) started at `ε e_ι`
-(`ε > 0`) on one measurable space whose finite-dimensional distributions converge to those of
-`X` as `ε → 0⁺`: for all times `t_1, …, t_n` and every bounded continuous `g`,
+/-- **Approximation from a founder in colony `ι`.** There are probability measures `P' ε` and
+solutions `Y ε` of (2.5) started at `ε e_ι` for `0 < ε ≤ 1`, on one measurable space, whose
+finite-dimensional distributions converge to those of `X` under `P` as `ε → 0⁺`: for all times
+`t_1, …, t_n` and every bounded continuous `g`,
 `E[g(Y ε (t_1), …, Y ε (t_n))] → E[g(X(t_1), …, X(t_n))]`.
+
+Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
+allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769,
+Theorem 1 b) and Remark 2.3. -/
+def IsFounderLimit (α μ : ℝ) (b : Fin d → Fin d → ℝ) (ρ : Fin d → ℝ) (ι : Fin d)
+    (P : Measure Ω) (X : ℝ≥0 → Ω → Fin d → ℝ) : Prop :=
+  ∃ (Ω' : Type) (m' : MeasurableSpace Ω') (P' : ℝ → Measure Ω')
+    (ℱ' : ℝ → Filtration ℝ≥0 m') (Y : ℝ → ℝ≥0 → Ω' → Fin d → ℝ),
+    (∀ ε, 0 < ε → ε ≤ 1 → IsProbabilityMeasure (P' ε) ∧
+      IsDiffusionSolution (conditionedDrift α μ b ρ) ρ (ℱ' ε) (P' ε) (Y ε) ∧
+      ∀ᵐ ω ∂(P' ε), Y ε 0 ω = Pi.single ι ε) ∧
+    ∀ (n : ℕ) (τ : Fin n → ℝ≥0) (g : BoundedContinuousFunction (Fin n → Fin d → ℝ) ℝ),
+      Tendsto (fun ε => ∫ ω, g (fun k => Y ε (τ k) ω) ∂(P' ε)) (𝓝[>] 0)
+        (𝓝 (∫ ω, g (fun k => X (τ k) ω) ∂P))
+
+/-- **Solution with founder in colony `ι`.** `X` is an entrance law from `0` for (2.5) with
+filtration `ℱ` and measure `P`, and `IsFounderLimit α μ b ρ ι P X` holds.
 
 Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
 allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769,
 Theorem 1 b) and Remark 2.3. -/
 def IsFounderSolution (α μ : ℝ) (b : Fin d → Fin d → ℝ) (ρ : Fin d → ℝ) (ι : Fin d)
     (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (X : ℝ≥0 → Ω → Fin d → ℝ) : Prop :=
-  IsEntranceLaw (conditionedDrift α μ b ρ) ρ ℱ P X ∧
-    ∃ (Ω' : Type) (m' : MeasurableSpace Ω') (P' : ℝ → Measure Ω')
-      (ℱ' : ℝ → Filtration ℝ≥0 m') (Y : ℝ → ℝ≥0 → Ω' → Fin d → ℝ),
-      (∀ ε, 0 < ε → IsProbabilityMeasure (P' ε) ∧
-        IsDiffusionSolution (conditionedDrift α μ b ρ) ρ (ℱ' ε) (P' ε) (Y ε) ∧
-        ∀ᵐ ω ∂(P' ε), Y ε 0 ω = Pi.single ι ε) ∧
-      ∀ (n : ℕ) (τ : Fin n → ℝ≥0) (g : BoundedContinuousFunction (Fin n → Fin d → ℝ) ℝ),
-        Tendsto (fun ε => ∫ ω, g (fun k => Y ε (τ k) ω) ∂(P' ε)) (𝓝[>] 0)
-          (𝓝 (∫ ω, g (fun k => X (τ k) ω) ∂P))
+  IsEntranceLaw (conditionedDrift α μ b ρ) ρ ℱ P X ∧ IsFounderLimit α μ b ρ ι P X
 
 /-- **Counting process of the ancestral selection graph.** `K` is adapted to `ℱ`, each path is
 constant on some interval `[t, t + ε)` after every time `t`, and for every finitely supported
