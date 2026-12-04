@@ -53,7 +53,8 @@
 - [Restart law at a fixed time](ctmc-input-measure-real-ctmc-path-add.md)
 - [Finite-dimensional distributions](ctmc-input-measure-real-ctmc-path-fdd.md)
 
-- [Dynkin martingale of a finite continuous-time Markov chain](dynkin-martingale-for-finite-ctmcs.md)
+- [Conditional expectation of a finite-chain state function](conditional-expectation-of-finite-ctmc-state-function.md)
+- [Compensated-generator martingale of a finite chain](compensated-generator-martingale-of-finite-ctmc.md)
 
 - [Invariant laws and positive recurrence for countable continuous-time chains](positive-recurrence-and-invariance-for-countable-ctmcs.md)
 - [Total-variation convergence to equilibrium for countable continuous-time chains](total-variation-convergence-for-countable-ctmcs.md)
