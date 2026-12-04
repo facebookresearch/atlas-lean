@@ -19,6 +19,7 @@ import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Order.MonotoneConvergence
 import MathlibExt.Analysis.ODE.RectangularInvariant
+import MathlibExt.Analysis.ODE.RiccatiLifespan
 
 /-!
 # Scalar autonomous equations: monotone convergence and stability from sign conditions
@@ -27,9 +28,9 @@ Let `F : ℝ → ℝ` be locally Lipschitz. A solution of the autonomous equatio
 `[0, ∞)` is an integral curve `IsIntegralCurveOn x (fun _ => F) (Ici 0)`: at every `t ≥ 0` it has
 the derivative `F (x t)` within `[0, ∞)`, so the derivative at `0` is one-sided. This file
 proves that such a solution moves monotonically to the zero of `F` towards which `F` pushes it,
-that none starts above a zero `a` near which `F y ≥ c (y - a)²`, and the stability notions of
-`MathlibExt.Dynamics.EquilibriumStability` that follow from the sign of `F` around a zero, for the
-solution relation `fun x => IsIntegralCurveOn x (fun _ => F) (Ici 0)`.
+that none starts above a point `a` with `F y ≥ c (y - a)²` for every `y > a`, and the stability
+notions of `MathlibExt.Dynamics.EquilibriumStability` that follow from the sign of `F` around a
+zero, for the solution relation `fun x => IsIntegralCurveOn x (fun _ => F) (Ici 0)`.
 
 ## Main results
 
@@ -225,46 +226,28 @@ theorem tendsto_of_forall_mem_Ioc_neg (hF : LocallyLipschitz F)
   · exact ⟨neg_le_neg_iff.1 (hb t ht).2, neg_le_neg_iff.1 (hb t ht).1⟩
   · simpa only [neg_neg] using ht.neg
 
-/-- **Finite-time blow-up above a zero.** Let `c > 0` and `F y ≥ c (y - a)²` for every `y > a`.
-Then every solution of `x' = F(x)` on `[0, ∞)` starts at or below `a`. (The proof: for one
-starting above `a`, `t ↦ (x t - a)⁻¹ + c t` would be positive and nonincreasing on
-`[0, 2 / (c (x 0 - a))]`, which its values at the two ends rule out.) -/
+/-- **Finite-time blow-up above a point.** Let `c > 0` and `F y ≥ c (y - a)²` for every `y > a`.
+Then every solution of `x' = F(x)` on `[0, ∞)` starts at or below `a`. (The proof applies
+`riccati_sub_lt_of_neg` to `a - x`: a solution starting above `a` cannot be defined on all of
+`[0, 1 / (c (x 0 - a))]`.) -/
 theorem apply_zero_le_of_mul_sq_le {a c : ℝ} (hc : 0 < c)
     (hF : ∀ y, a < y → c * (y - a) ^ 2 ≤ F y) (hx : IsIntegralCurveOn x (fun _ => F) (Ici 0)) :
     x 0 ≤ a := by
   by_contra! h0
   have hd : 0 < x 0 - a := sub_pos.2 h0
   have hge := apply_zero_le_of_pos hx (lt_of_lt_of_le (by positivity) (hF _ h0))
-  have hpos : ∀ t ∈ Ici (0 : ℝ), 0 < x t - a := fun t ht => by linarith [hge t ht]
-  set T : ℝ := 2 / (c * (x 0 - a)) with hT
-  have hT0 : 0 < T := by positivity
-  have hanti : AntitoneOn (fun t => (x t - a)⁻¹ + c * t) (Icc 0 T) := by
-    refine antitoneOn_of_hasDerivWithinAt_nonpos
-      (f' := fun t => -F (x t) / (x t - a) ^ 2 + c * 1) (convex_Icc 0 T) ?_ (fun t ht => ?_)
-      (fun t ht => ?_)
-    · exact ((hx.continuousOn.mono Icc_subset_Ici_self).sub continuousOn_const |>.inv₀
-        fun t ht => (hpos t ht.1).ne').add (continuousOn_const.mul continuousOn_id)
-    · rw [interior_Icc] at ht ⊢
-      have hxt : HasDerivAt x (F (x t)) t := (hx t ht.1.le).hasDerivAt (Ici_mem_nhds ht.1)
-      exact (((hxt.sub_const a).inv (hpos t ht.1.le).ne').add
-        ((hasDerivAt_id t).const_mul c)).hasDerivWithinAt
-    · rw [interior_Icc] at ht
-      have h1 := hpos t ht.1.le
-      have h2 : c ≤ F (x t) / (x t - a) ^ 2 := by
-        rw [le_div_iff₀ (by positivity)]
-        exact hF _ (sub_pos.1 h1)
-      rw [neg_div, mul_one]
-      linarith
-  have key := hanti ⟨le_rfl, hT0.le⟩ ⟨hT0.le, le_rfl⟩ hT0.le
-  simp only [mul_zero, add_zero] at key
-  have hcT : c * T = 2 / (x 0 - a) := by
-    rw [hT]
-    field_simp
-  have hinv : 0 < (x T - a)⁻¹ := inv_pos.2 (hpos T hT0.le)
-  have h3 : (x 0 - a)⁻¹ - 2 / (x 0 - a) = -(x 0 - a)⁻¹ := by
-    field_simp
-    ring
-  have h4 : 0 < (x 0 - a)⁻¹ := inv_pos.2 hd
+  set T : ℝ := 1 / (c * (x 0 - a)) with hT
+  have key := riccati_sub_lt_of_neg (u := fun t => a - x t) (v := fun t => -F (x t)) (a := 0)
+    (t := T) (d := 1 / c) (by positivity) (by simpa using h0)
+    (continuousOn_const.sub (hx.continuousOn.mono Icc_subset_Ici_self))
+    (fun t ht => ((hx t ht.1.le).hasDerivAt (Ici_mem_nhds ht.1)).const_sub a)
+    (fun t ht => by
+      have h1 := hF _ (lt_of_lt_of_le h0 (hge t ht.1.le))
+      rw [div_div_eq_mul_div, div_one, neg_mul, neg_le_neg_iff]
+      nlinarith)
+  rw [sub_zero, abs_of_neg (by linarith), hT] at key
+  have : 1 / c / -(a - x 0) = 1 / (c * (x 0 - a)) := by
+    rw [neg_sub, div_div]
   linarith
 
 /-- Lyapunov stability from a trajectory bound: if every solution that starts in `D` within `r`
