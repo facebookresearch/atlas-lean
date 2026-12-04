@@ -57,8 +57,9 @@ The growth function satisfies Assumption 1 of the source (`IsGrowthFunction`): `
   (`γ⁻¹ (1 - ₂F₁(1, γ; 1 + γ; ξ))` when `γ > 0`, `|ξ| < 1`), and `limitMass_zero` (`1 / k` when
   `δ = 0`).
 * Corollary 1: `tendsto_cloneMass_div` (`a_t / n_t → 1 / δ` when `δ > 0`), hence
-  `tendsto_clonePmf_of_pos` and `tendsto_cloneGF_of_pos` (a proper limit law for exponential-type
-  growth, with generating function `(1 - β) (1 - ₂F₁(1, γ; 1 + γ; ξ))` when `|ξ| < 1`), and
+  `tendsto_clonePmf_of_pos` (the limit of each `P(Y_t = k)`, `k ≥ 1`, for exponential-type
+  growth), `tendsto_cloneGF_of_pos` (with
+  `E[s^{Y_t}] - β → (1 - β) (1 - ₂F₁(1, γ; 1 + γ; ξ))` when `|ξ| < 1`), and
   `tendsto_clonePmf_of_zero` (`P(Y_t = k) ∼ n_t / (a_t k)` for subexponential growth).
 
 ## References
@@ -645,7 +646,7 @@ open IsGrowthFunction
 variable {n : ℝ → ℝ} {β s δ t : ℝ}
 
 /-- **The clone size law is a probability law.** For a general growth function `n`, death rate
-`0 ≤ β < 1` and `t > 0`, `∑_k P(Y_t = k) = 1`.
+`0 ≤ β` and `t > 0`, `∑_k P(Y_t = k) = 1`.
 
 Source: M. D. Nicholson, T. Antal, Bull. Math. Biol. 78 (2016) 2243–2276, arXiv:1604.04936v2,
 Eqs. (6)–(8). -/
@@ -1005,9 +1006,9 @@ theorem tendsto_cloneMass_div (hn : IsGrowthFunction n)
   simp only [mul_one, cloneMass]
   ring
 
-/-- **Proper limit law for exponential-type growth.** For a general growth function `n` with
-growth exponent `δ = lim_{t → ∞} log n_t / t > 0`, death rate `0 ≤ β < 1` and `k ≥ 1`,
-`P(Y_t = k) → δ ∫₀^∞ e^{-δ x} P(Z_x = k) dx = δ · limitMass β δ k` as `t → ∞`.
+/-- **Large-time clone size probabilities for exponential-type growth.** For a general growth
+function `n` with growth exponent `δ = lim_{t → ∞} log n_t / t > 0`, death rate `0 ≤ β < 1` and
+`k ≥ 1`, `P(Y_t = k) → δ ∫₀^∞ e^{-δ x} P(Z_x = k) dx = δ · limitMass β δ k` as `t → ∞`.
 
 Source: M. D. Nicholson, T. Antal, Bull. Math. Biol. 78 (2016) 2243–2276, arXiv:1604.04936v2,
 Corollary 1 (case `γ* > 0`). -/
