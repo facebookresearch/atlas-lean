@@ -48,7 +48,7 @@ spectrum to the stationary spectrum, and the reduction of their class `𝓕` to 
 The arrivals by time `t` are a Poisson point process with finite intensity
 (`MathlibExt.Probability.PoissonPointProcess.poissonPointProcess`) on `ℝ × Ω`: an arrival time
 `s ∈ [0, t]` and a sample point `ω` of a probability space carrying the diffusion. The
-mutation that arrived at `s` has frequency `X (t - s) ω` at time `t`; once fixed it keeps
+mutation that arrived at `s ≤ t` has frequency `X (t - s) ω` at time `t`; once fixed it keeps
 frequency `1` (almost surely, `KimuraFixationProcess.IsWrightFisherSolution.ae_stay_one`).
 
 ## Main definitions
@@ -121,8 +121,8 @@ universe u v
 /-- A **Wright–Fisher diffusion with scaled selection coefficient `γ` started at `x`**: a
 probability space `(Ω, μ)` with a filtration `ℱ` and a process `X` that solves the Wright–Fisher
 martingale problem with selection `γ` (`IsWrightFisherSolution γ ℱ μ X`: continuous,
-`[0, 1]`-valued, adapted, with generator `x (1 - x) / 2 · f'' + γ x (1 - x) · f'`), and with
-`X 0 = x` almost surely. -/
+`[0, 1]`-valued, adapted, with generator `y (1 - y) / 2 · f''(y) + γ y (1 - y) · f'(y)`), and
+with `X 0 = x` almost surely. -/
 structure WrightFisherStart (γ x : ℝ) : Type (u + 1) where
   /-- The sample space. -/
   Ω : Type u
@@ -147,9 +147,17 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- The distribution function `t ↦ ℙ*_x(τ₁ ≤ t)` of the fixation time under the law
 conditioned on fixation: the conditional probability under `μ` (`ProbabilityTheory.cond`),
 given the event `τ₁ ≠ ⊤`, of the event `τ₁ ≤ t`, where `τ₁ = hittingAfter X {1} 0` is the first
-time at which `X` is `1` (`⊤` if there is none). -/
+time at which `X` is `1` (`⊤` if there is none). When the event `τ₁ ≠ ⊤` is null, conditioning
+on it gives the zero measure, and the value is `0`
+(`conditionedFixationCDF_of_measure_eq_zero`). -/
 noncomputable def conditionedFixationCDF (μ : Measure Ω) (X : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) : ℝ :=
   (μ[|{ω | hittingAfter X {1} 0 ω ≠ ⊤}]).real {ω | hittingAfter X {1} 0 ω ≤ t}
+
+-- If the event `τ₁ ≠ ⊤` is null, `ℙ*(τ₁ ≤ t) = 0` for every `t`.
+theorem conditionedFixationCDF_of_measure_eq_zero {μ : Measure Ω} {X : ℝ≥0 → Ω → ℝ}
+    (h : μ {ω | hittingAfter X {1} 0 ω ≠ ⊤} = 0) (t : ℝ≥0) :
+    conditionedFixationCDF μ X t = 0 := by
+  simp [conditionedFixationCDF, cond_eq_zero_of_meas_eq_zero h]
 
 /-- The kernel `π_γ` of Kaj and Mugal (2016, Section 2.3), whose multiple `ν ω_γ π_γ(y) dy`
 (`ω_γ = kimuraSlope γ`) is their stationary Poisson random field intensity, Eq. (6):
@@ -169,9 +177,18 @@ instance (M : ℕ) (ν t : ℝ≥0) (μ : Measure Ω) [IsFiniteMeasure μ] :
   unfold arrivalIntensity
   infer_instance
 
+-- For an s-finite `μ`, `arrivalIntensity M ν t μ` charges no arrival time outside `[0, t]`.
+theorem arrivalIntensity_compl_Icc (M : ℕ) (ν t : ℝ≥0) (μ : Measure Ω) [SFinite μ] :
+    arrivalIntensity M ν t μ ((Icc (0 : ℝ) t)ᶜ ×ˢ univ) = 0 := by
+  rw [arrivalIntensity, Measure.prod_prod]
+  simp [Measure.restrict_apply measurableSet_Icc.compl]
+
 /-- The random field of derived-allele frequencies at time `t` of a configuration `η` of
-arrivals `(s, ω)`: the image of `η` under `(s, ω) ↦ X (t - s) ω`, the frequency at time `t` of
-the mutation that arrived at `s` with frequency path `X · ω`. -/
+arrivals `(s, ω)`: the image of `η` under `(s, ω) ↦ X (max (t - s) 0) ω`, the subtraction being
+truncated at `0` (`Real.toNNReal`), as `X` is indexed by `ℝ≥0`. For an arrival at `s ≤ t` this
+is `X (t - s) ω`, the frequency at time `t` of the mutation that arrived at `s` with frequency
+path `X · ω`; for every `M`, `ν` and s-finite `μ`, `arrivalIntensity M ν t μ` charges no arrival
+time outside `[0, t]` (`arrivalIntensity_compl_Icc`). -/
 noncomputable def frequencyField (X : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (η : Measure (ℝ × Ω)) :
     Measure ℝ :=
   η.map fun p => X ((t : ℝ) - p.1).toNNReal p.2
@@ -180,7 +197,8 @@ noncomputable def frequencyField (X : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (η 
 field `𝒳^M_t = frequencyField X t η` of the Poisson random field model of Kaj and Mugal (2016,
 Section 2.3), for a population of `M` gene copies with no mutation before time `0`: the
 arrivals `η` by time `t` form a Poisson point process with intensity
-`arrivalIntensity M ν t μ`. -/
+`arrivalIntensity M ν t μ`. Here `μ` is a finite measure on the sample space of the paths `X`
+(in the model, a probability measure: the law of the frequency path of a mutation). -/
 noncomputable def expectedField (M : ℕ) (ν t : ℝ≥0) (μ : Measure Ω) [IsFiniteMeasure μ]
     (X : ℝ≥0 → Ω → ℝ) (f : ℝ → ℝ) : ℝ :=
   ∫ η, ∫ y, f y ∂frequencyField X t η ∂poissonPointProcess (arrivalIntensity M ν t μ)

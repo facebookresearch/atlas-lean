@@ -13,12 +13,13 @@ import Domains.Biology.PopulationGenetics.Diffusion.NeutralMartingaleProblem.Mar
 
 /-! Tests for the non-equilibrium Poisson random field: values of the kernel `π_γ` and of the two
 identities behind the two forms of the limit; the conditioned fixation-time distribution
-function on toy processes, including one where conditioning on fixation changes the value;
-non-vacuity witnesses for `WrightFisherStart` (the neutral realization from every starting
-point, and the processes frozen at `0` and at `1` for every selection coefficient) and for the
-hypotheses of the limit theorem `tendsto_expectedField`; the total mass `M ν t` of the
-arrival intensity and the time shift in the random field; the mean number of arrivals `M ν t`
-from Campbell's formula; and members of the classes `𝓕₀` and `𝓕 \ 𝓕₀`. -/
+function on toy processes, including one where conditioning on fixation changes the value, and
+its value `0` from the start `0`; non-vacuity witnesses for `WrightFisherStart` (the neutral
+realization from every starting point, and the processes frozen at `0` and at `1` for every
+selection coefficient) and for the hypotheses of the limit theorem `tendsto_expectedField`; the
+total mass `M ν t` of the arrival intensity, which charges no arrival after `t`, and the time
+shift in the random field; the mean number of arrivals `M ν t` from Campbell's formula; and
+members of the classes `𝓕₀` and `𝓕 \ 𝓕₀`. -/
 
 open MeasureTheory ProbabilityTheory Filter Set Real
 open scoped NNReal ENNReal unitInterval
@@ -194,14 +195,32 @@ example (γ : ℝ) :
         {ω | hittingAfter (frozenStart γ (c := 0) (Or.inl rfl)).X {1} 0 ω ≠ ⊤} = 0 := by
   rw [WrightFisherStart.measureReal_hittingAfter_ne_top, kimuraFixation_zero_right]
 
+/-- For every `γ` and `t`, started at `0`: `ℙ*_0(τ₁ ≤ t) = 0`, as the event `τ₁ ≠ ⊤` is null
+(`q_γ(0) = 0`). -/
+example (γ : ℝ) (t : ℝ≥0) :
+    conditionedFixationCDF (frozenStart γ (c := 0) (Or.inl rfl)).μ
+      (frozenStart γ (c := 0) (Or.inl rfl)).X t = 0 := by
+  refine conditionedFixationCDF_of_measure_eq_zero ?_ t
+  have h := (frozenStart γ (c := 0) (Or.inl rfl)).measureReal_hittingAfter_ne_top
+  rw [kimuraFixation_zero_right] at h
+  exact (measureReal_eq_zero_iff (measure_ne_top _ _)).1 h
+
 /-! ### The arrivals, the random field and Campbell's formula -/
 
-/-- For every `M`, `ν`, `t`, the arrival intensity has total mass `M ν t` when the paths are
-drawn from a probability measure. -/
-example (M : ℕ) (ν t : ℝ≥0) :
-    arrivalIntensity M ν t (Measure.dirac ()) univ = ((M * ν * t : ℝ≥0) : ℝ≥0∞) := by
+/-- For every `M`, `ν`, `t` and every probability measure `μ` on the paths, the arrival
+intensity has total mass `M ν t`. -/
+example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (M : ℕ)
+    (ν t : ℝ≥0) : arrivalIntensity M ν t μ univ = ((M * ν * t : ℝ≥0) : ℝ≥0∞) := by
   rw [arrivalIntensity, ← univ_prod_univ, Measure.prod_prod]
   simp [Real.volume_Icc, ENNReal.ofReal_coe_nnreal, ENNReal.smul_def, mul_assoc]
+
+/-- For every `M`, `ν`, `t` and every probability measure `μ` on the paths, no arrival is after
+`t`: the arrival intensity of `(t, ∞) × Ω` is `0`. -/
+example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (M : ℕ)
+    (ν t : ℝ≥0) : arrivalIntensity M ν t μ (Ioi (t : ℝ) ×ˢ univ) = 0 :=
+  measure_mono_null (Set.prod_mono (s₂ := (Icc (0 : ℝ) t)ᶜ)
+    (fun s (hs : s ∈ Ioi (t : ℝ)) (h : s ∈ Icc (0 : ℝ) t) => not_le.2 (mem_Ioi.1 hs) h.2)
+    subset_rfl) (arrivalIntensity_compl_Icc M ν t μ)
 
 /-- The mutation that arrived at time `1` has at time `3` the frequency of its path at time
 `3 - 1 = 2`; here the path is `u ↦ u` on a one-point space. -/
@@ -260,7 +279,7 @@ example : ∃ (_ : ∀ M : ℕ, WrightFisherStart.{0} 0 (1 / M)) (_ : ∀ x : I,
   ⟨fun M => neutralStart ⟨1 / M, one_div_natCast_mem_Icc M⟩, neutralStart,
     fun y => y * (1 - y), isSpectrumTest_mul_one_sub⟩
 
-/-- For every `γ` and `f` the indicator of `{1}`, `f - f(1) q_γ ∈ 𝓕₀`: it is in `𝓕` and
+/-- For every `γ`, with `f` the indicator of `{1}`, `f - f(1) q_γ ∈ 𝓕₀`: it is in `𝓕` and
 vanishes at `1`. -/
 example (γ : ℝ) :
     IsSpectrumTest (fun y => Set.indicator {(1 : ℝ)} (fun _ => (1 : ℝ)) y -

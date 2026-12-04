@@ -41,7 +41,9 @@ which is the same measure because `e^{-μ(E)} μ(E)^n / n! • (μ/μ(E))^{⊗n}
 * `map_apply_pi`: the counts of pairwise disjoint measurable sets are independent Poisson
   variables, so `η` is a Poisson process with intensity `μ` in the sense of Last–Penrose
   Def. 3.1 (their Prop. 3.5).
-* `lintegral_lintegral`: **Campbell's formula** `E ∫ f dη = ∫ f dμ`.
+* `lintegral_lintegral`: **Campbell's formula** `E ∫ f dη = ∫ f dμ` for measurable `f ≥ 0`;
+  `integrable_integral` and `integral_integral`: the same, with the integrability of
+  `η ↦ ∫ f dη`, for bounded measurable real `f`.
 * `integral_exp_neg`: the **Laplace functional** `E exp(-∫ f dη) = exp(-∫ (1 - e^{-f}) dμ)`.
 * `lintegral_lintegral_mecke`: the **Mecke equation**
   `E ∫ h(x, η) η(dx) = ∫ E h(x, η + δ_x) μ(dx)`.
