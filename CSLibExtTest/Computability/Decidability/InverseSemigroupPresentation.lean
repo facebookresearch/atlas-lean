@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Computability.Decidability.InverseSemigroupPresentation
+import MathlibExt.GroupTheory.SemigroupPresentation
 
 /-! Tests for signed words and inverse semigroup and monoid presentations. -/
 
@@ -105,3 +106,79 @@ example : toGroupOf noR (monoidWord noR (a * inverseWord a)) = 1 := by
   change PresentedGroup.mk _ (FreeGroup.mk a.toList) *
     PresentedGroup.mk _ (FreeGroup.mk (FreeGroup.invRev a.toList)) = 1
   rw [← FreeGroup.inv_mk, map_inv, mul_inv_cancel]
+
+-- The actual list-input predicate retains both the empty word and a surviving letter.
+example : ¬EncodedWordProblem noR ([], [(1, true)]) := by
+  intro h
+  have heq : (1 : ℕ) = 0 := congrArg zeroModel h
+  exact Nat.one_ne_zero heq
+
+example : EncodedWordProblem killA ([(1, true), (0, true)], [(1, true)]) := by
+  change monoidWord killA (b * a) = monoidWord killA b
+  rw [map_mul, monoidWord_eq_of_rel (rel := killA) (u := a) (v := 1) ⟨rfl, rfl⟩,
+    map_one, mul_one]
+
+private def noSemigroupRel : NonemptyWord (Fin 2) → NonemptyWord (Fin 2) → Prop :=
+  fun _ _ ↦ False
+
+-- Send either sign of the first generator to zero and of the second to one. This
+-- model also checks that a first-letter or a tail-letter change can affect decoding.
+private def nonemptyWeight (x : Fin 2 × Bool) : ℕ := if x.1 = 0 then 0 else 1
+
+private def evalNonempty : NonemptyWord (Fin 2) →ₙ* ℕ := FreeSemigroup.lift nonemptyWeight
+
+private theorem evalNonempty_inv (w : NonemptyWord (Fin 2)) :
+    evalNonempty (inverseNonemptyWord w) = evalNonempty w := by
+  refine FreeSemigroup.recOnMul w ?_ ?_
+  · rintro ⟨i, s⟩
+    simp only [inverseNonemptyWord, FreeSemigroup.lift_of, MulOpposite.unop_op, evalNonempty]
+    rfl
+  · intro i v hi hv
+    rw [inverseNonemptyWord_mul, map_mul, hi, hv, map_mul, Nat.mul_comm]
+
+private theorem evalNonempty_zero_or_one (w : NonemptyWord (Fin 2)) :
+    evalNonempty w = 0 ∨ evalNonempty w = 1 := by
+  refine FreeSemigroup.recOnMul w ?_ ?_
+  · intro i
+    by_cases hi : i.1 = 0 <;> simp [evalNonempty, nonemptyWeight, hi]
+  · intro i v hi hv
+    rw [map_mul]
+    rcases hi with h | h
+    · simp [h]
+    · simpa only [h, one_mul] using hv
+
+private def semigroupZeroModel : SemigroupOf noSemigroupRel →ₙ* ℕ :=
+  PresentedSemigroup.lift (rels := relations inverseNonemptyWord noSemigroupRel)
+    nonemptyWeight (by
+      intro u v h
+      change evalNonempty u = evalNonempty v
+      rcases h with h | h
+      · cases h with
+        | sandwich =>
+          simp only [map_mul, evalNonempty_inv]
+          rcases evalNonempty_zero_or_one v with h | h <;> simp [h]
+        | commute w v => simp only [map_mul, Nat.mul_comm]
+      · exact h.elim)
+
+private theorem semigroupZeroModel_apply (w : NonemptyWord (Fin 2)) :
+    semigroupZeroModel (semigroupWord noSemigroupRel w) = evalNonempty w :=
+  PresentedSemigroup.lift_mk (rels := relations inverseNonemptyWord noSemigroupRel)
+    nonemptyWeight _ w
+
+example : ¬EncodedSemigroupWordProblem noSemigroupRel
+    (((0, true), [(1, true)]), ((1, true), [(1, true)])) := by
+  intro h
+  have heq := congrArg semigroupZeroModel h
+  simp only [semigroupZeroModel_apply] at heq
+  exact Nat.zero_ne_one heq
+
+example : ¬EncodedSemigroupWordProblem noSemigroupRel
+    (((1, true), [(0, true)]), ((1, true), [(1, true)])) := by
+  intro h
+  have heq := congrArg semigroupZeroModel h
+  simp only [semigroupZeroModel_apply] at heq
+  exact Nat.zero_ne_one heq
+
+example : EncodedSemigroupWordProblem identify (((0, true), []), ((1, true), [])) := by
+  change semigroupWord identify sa = semigroupWord identify sb
+  exact semigroupWord_eq_of_rel ⟨rfl, rfl⟩
