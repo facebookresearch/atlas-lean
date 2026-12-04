@@ -64,11 +64,15 @@ subject to `μ(e_I(v)) - μ(e_R(v)) - ∑_{a ∈ E_A(v)} μ(a) = 0` for all `v �
 * Balance alone does not give the tours: `not_isAlternatingEulerianTour_doubleInterval`,
   `not_isAlternatingEulerianTour_cycle`, `not_isTelomericDecomposition_cycle`.
 * Objective (2) is the negative Poisson log-likelihood up to a constant
-  (`neg_log_prod_poissonProbMeasure`, read from `poissonProbMeasure`); it is separable and
-  convex (`convexOn_negLogLikelihood`, `strictConvexOn_poissonTerm`), its unconstrained minimizer
-  is `μ_j = r_j / ρ_j` (`negLogLikelihood_div_le`, `negLogLikelihood_eq_div_iff`), and a balanced
-  `μ` with `ρ_j μ_j = r_j` for every `j` is a maximum-likelihood solution of (2)–(3)
-  (`isMaxLikelihood_of_mul_eq`).
+  (`neg_log_prod_poissonProbMeasure`, `neg_log_likelihood`, read from `poissonProbMeasure`); it is
+  separable and convex (`convexOn_negLogLikelihood`, `strictConvexOn_poissonTerm`), its
+  unconstrained minimizer is `μ_j = r_j / ρ_j` (`negLogLikelihood_div_le`,
+  `negLogLikelihood_eq_div_iff`), and a balanced `μ` with `ρ_j μ_j = r_j` for every `j` is a
+  maximum-likelihood solution of (2)–(3) (`isMaxLikelihood_of_mul_eq`).
+* `IsMaxLikelihood`, which minimizes objective (2) over balanced multiplicities of positive
+  likelihood, is maximum likelihood: `μ` is such a minimizer exactly when it is balanced, its
+  Poisson likelihood `likelihood ρ r μ` is positive, and no balanced multiplicity has a larger
+  likelihood (`isMaxLikelihood_iff`).
 
 ## Conventions
 
@@ -98,7 +102,10 @@ subject to `μ(e_I(v)) - μ(e_R(v)) - ∑_{a ∈ E_A(v)} μ(a) = 0` for all `v �
   an interval in a non-rearranged genome). Objective (2) is defined for real multiplicities, so
   its convexity concerns the real relaxation `x_j > 0`. Lean's `log 0 = 0` gives a term `0` where
   `ρ_j μ_j = 0`; there the Poisson probability of `r_j > 0` reads is zero, and
-  `IsMaxLikelihood` compares only multiplicities of positive likelihood.
+  `IsMaxLikelihood` compares only multiplicities of positive likelihood. A multiplicity whose
+  likelihood is not positive has likelihood zero (`likelihood_eq_zero_of_not_positiveLikelihood`),
+  so `IsMaxLikelihood` maximizes the likelihood over all balanced multiplicities
+  (`isMaxLikelihood_iff`).
 
 ## Reference
 
@@ -1031,9 +1038,10 @@ def referenceMultiplicity : Edge ι κ α → ℕ
   | .reference _ => 1
   | .variant _ => 0
 
-/-- The reference chromosome as a walk of `G_μ` for `μ = referenceMultiplicity`, read from `s_1`
-to the end `t_j` of interval `j`: `s_1 → t_1 → s_2 → ⋯ → s_j → t_j`, through the interval edges
-and the reference edges between them. -/
+/-- The steps of the reference chromosome from `s_1` to the end `t_j` of interval `j`:
+`s_1 → t_1 → s_2 → ⋯ → s_j → t_j`, through the interval edges and the reference edges between them,
+as steps of `G_μ` for `μ = referenceMultiplicity`. For the last interval it is an alternating
+Eulerian tour (`isAlternatingEulerianTour_referenceTour`). -/
 def referenceTour (m : ℕ) (α : Type*) :
     Fin (m + 1) → List (Step (referenceMultiplicity : Edge (Fin (m + 1)) (Fin m) α → ℕ)) :=
   Fin.induction [⟨⟨.interval 0, ⟨0, Nat.one_pos⟩⟩, .s 0, .t 0⟩] fun k l =>
@@ -1332,36 +1340,19 @@ section Likelihood
 open MeasureTheory ProbabilityTheory MathlibExt.Probability.PoissonWeakConvergence
 open scoped NNReal
 
-/-- The Poisson probability `P(r | λ) = e^{-λ} λ^r / r!` of `r` reads when `λ` reads are expected,
-read from the Poisson probability measure `poissonProbMeasure λ` on `ℝ`. -/
-theorem poissonProbMeasure_real_singleton (lam : ℝ≥0) (r : ℕ) :
-    (poissonProbMeasure lam : Measure ℝ).real {(r : ℝ)} =
-      Real.exp (-(lam : ℝ)) * (lam : ℝ) ^ r / r.factorial := by
-  have hmeas : Measurable (Nat.cast : ℕ → ℝ) := measurable_from_nat
-  rw [show ((poissonProbMeasure lam : ProbabilityMeasure ℝ) : Measure ℝ) =
-    (poissonMeasure lam).map (Nat.cast : ℕ → ℝ) from rfl, measureReal_def,
-    Measure.map_apply hmeas (measurableSet_singleton _),
-    show (Nat.cast : ℕ → ℝ) ⁻¹' {(r : ℝ)} = {r} from by ext n; simp, ← measureReal_def,
-    poissonMeasure_real_singleton]
-
-/-- With no expected reads, observing `r > 0` reads has probability zero. -/
-theorem poissonProbMeasure_zero_real_singleton {r : ℕ} (hr : r ≠ 0) :
-    (poissonProbMeasure 0 : Measure ℝ).real {(r : ℝ)} = 0 := by
-  rw [poissonProbMeasure_real_singleton]
-  simp [hr]
-
 /-- The term `ρ x - r log(ρ x)` of objective (2) for one interval: `r` reads, `ρ` expected reads per
 copy (in the source `ρ_j = λ_j / τ = N L_j / (L_R τ)`, with `N` concordant reads in all, interval
 length `L_j`, reference length `L_R` and `τ` expected copies of an interval in a non-rearranged
 sample) and multiplicity `x`. Lean's `log 0 = 0` makes it `0` at `ρ x = 0`, where the Poisson
-probability of `r > 0` reads is zero (`poissonProbMeasure_zero_real_singleton`); it equals the
-negative log-likelihood up to a constant exactly where `ρ x > 0` or `r = 0`
-(`neg_log_poissonProbMeasure_real_singleton`). -/
+probability of `r > 0` reads is zero (`poissonProbMeasure_zero_real_singleton`). Where `ρ x > 0` or
+`r = 0`, it equals `-log P(r | ρ x) - log r!` (`neg_log_poissonProbMeasure_real_singleton`). -/
 noncomputable def poissonTerm (ρ r x : ℝ) : ℝ := ρ * x - r * Real.log (ρ * x)
 
-/-- **Poisson negative log-likelihood of interval multiplicities.** Objective Eq. (2): the
-negative Poisson log-likelihood, constant terms removed, of the interval multiplicities `x j`
-(`μ_j = μ(e_I(j))` for integer multiplicities): `∑_j (ρ_j x_j - r_j log(ρ_j x_j))`.
+/-- **Poisson negative log-likelihood of interval multiplicities.** Objective Eq. (2) at the
+interval multiplicities `x j` (`μ_j = μ(e_I(j))` for integer multiplicities):
+`∑_j (ρ_j x_j - r_j log(ρ_j x_j))`. Where every interval with reads has `ρ_j x_j > 0`, it is the
+negative Poisson log-likelihood with the constant `∑_j log r_j!` removed
+(`neg_log_prod_poissonProbMeasure`, `IntervalAdjacencyGraph.neg_log_likelihood`).
 
 Source: L. Oesper, A. Ritz, S. J. Aerni, R. Drebin, B. J. Raphael, Reconstructing cancer genomes
 from paired-end sequencing data, BMC Bioinformatics 13 (Suppl 6), S10 (2012), Eq. (2);
@@ -1369,18 +1360,6 @@ from paired-end sequencing data, BMC Bioinformatics 13 (Suppl 6), S10 (2012), Eq
 noncomputable def negLogLikelihood {ι : Type*} [Fintype ι] (ρ : ι → ℝ≥0) (r : ι → ℕ)
     (x : ι → ℝ) : ℝ :=
   ∑ j, poissonTerm (ρ j) (r j) (x j)
-
-/-- One interval: `-log P(r | λ) = λ - r log λ + log r!` whenever `λ > 0` or `r = 0`. -/
-theorem neg_log_poissonProbMeasure_real_singleton (lam : ℝ≥0) (r : ℕ) (h : 0 < lam ∨ r = 0) :
-    -Real.log ((poissonProbMeasure lam : Measure ℝ).real {(r : ℝ)}) =
-      (lam : ℝ) - r * Real.log lam + Real.log r.factorial := by
-  rw [poissonProbMeasure_real_singleton]
-  rcases h with h | rfl
-  · have hl : (lam : ℝ) ≠ 0 := by positivity
-    rw [Real.log_div (by positivity) (by positivity), Real.log_mul (by positivity)
-      (pow_ne_zero _ hl), Real.log_exp, Real.log_pow]
-    ring
-  · simp
 
 /-- **The objective is the negative log-likelihood.** If the read count of interval `j` is Poisson
 with mean `ρ_j x_j`, independently over intervals, the likelihood of the counts `r` is
@@ -1537,14 +1516,85 @@ namespace IntervalAdjacencyGraph
 
 variable {ι κ α : Type*} (G : IntervalAdjacencyGraph ι κ α)
 
-/-- Every interval with reads has a positive expected count `ρ_j μ_j`, so the likelihood of the
-counts is positive. -/
+/-- **Poisson likelihood of interval multiplicities.** The likelihood `∏_j P(r_j | ρ_j μ_j)` of
+the read counts `r` under the multiplicity `μ`, the read count of interval `j` being Poisson with
+mean `ρ_j μ_j` (`μ_j = μ(e_I(j))`), independently over intervals: the factor of interval `j` is the
+probability that the Poisson law `poissonProbMeasure (ρ_j μ_j)` on `ℝ` gives the point `r_j`.
+
+Source: L. Oesper, A. Ritz, S. J. Aerni, R. Drebin, B. J. Raphael, Reconstructing cancer genomes
+from paired-end sequencing data, BMC Bioinformatics 13 (Suppl 6), S10 (2012), Methods, Eq. (2);
+<https://doi.org/10.1186/1471-2105-13-S6-S10>. -/
+noncomputable def likelihood [Fintype ι] (ρ : ι → ℝ≥0) (r : ι → ℕ) (μ : Edge ι κ α → ℕ) : ℝ :=
+  ∏ j, (poissonProbMeasure (ρ j * μ (.interval j)) : Measure ℝ).real {(r j : ℝ)}
+
+/-- Every interval with reads has a positive expected count `ρ_j μ_j`. This holds exactly when
+the Poisson likelihood `likelihood ρ r μ` of the counts is positive (`positiveLikelihood_iff`). -/
 def PositiveLikelihood (ρ : ι → ℝ≥0) (r : ι → ℕ) (μ : Edge ι κ α → ℕ) : Prop :=
   ∀ j, r j ≠ 0 → 0 < (ρ j : ℝ) * μ (.interval j)
 
+/-- A Poisson point probability is positive exactly when the point is `0` or the rate is
+positive. -/
+private theorem real_singleton_pos_iff (lam : ℝ≥0) (r : ℕ) :
+    0 < (poissonProbMeasure lam : Measure ℝ).real {(r : ℝ)} ↔ (r ≠ 0 → 0 < (lam : ℝ)) := by
+  rw [poissonProbMeasure_real_singleton]
+  constructor
+  · intro h hr
+    by_contra hl
+    have h0 : (lam : ℝ) = 0 := le_antisymm (not_lt.1 hl) lam.coe_nonneg
+    rw [h0, zero_pow hr] at h
+    simp at h
+  · intro h
+    rcases eq_or_ne r 0 with rfl | hr
+    · simp [Real.exp_pos]
+    · have hl : 0 < lam := by exact_mod_cast h hr
+      positivity
+
+/-- **Positive likelihood.** The Poisson likelihood of the read counts is positive exactly when
+every interval with reads has a positive expected count `ρ_j μ_j`. -/
+theorem positiveLikelihood_iff [Fintype ι] {ρ : ι → ℝ≥0} {r : ι → ℕ} {μ : Edge ι κ α → ℕ} :
+    PositiveLikelihood ρ r μ ↔ 0 < likelihood ρ r μ := by
+  constructor
+  · intro h
+    refine Finset.prod_pos fun j _ => (real_singleton_pos_iff _ _).2 fun hr => ?_
+    push_cast
+    exact h j hr
+  · intro h j hr
+    by_contra hj
+    have h0 : (poissonProbMeasure (ρ j * μ (.interval j)) : Measure ℝ).real {(r j : ℝ)} = 0 := by
+      refine le_antisymm (not_lt.1 fun hp => hj ?_) measureReal_nonneg
+      have h' := (real_singleton_pos_iff _ _).1 hp hr
+      push_cast at h'
+      exact h'
+    rw [likelihood, Finset.prod_eq_zero (Finset.mem_univ j) h0] at h
+    exact lt_irrefl _ h
+
+/-- **Zero likelihood.** If some interval with reads has expected count `ρ_j μ_j = 0`, the
+Poisson likelihood of the read counts is zero. -/
+theorem likelihood_eq_zero_of_not_positiveLikelihood [Fintype ι] {ρ : ι → ℝ≥0} {r : ι → ℕ}
+    {μ : Edge ι κ α → ℕ} (h : ¬ PositiveLikelihood ρ r μ) : likelihood ρ r μ = 0 :=
+  le_antisymm (not_lt.1 (mt positiveLikelihood_iff.2 h))
+    (Finset.prod_nonneg fun _ _ => measureReal_nonneg)
+
+/-- **Negative log of the Poisson likelihood.** If every interval with reads has a positive expected
+count, the negative logarithm of the Poisson likelihood of the read counts is objective (2) at
+`x_j = μ_j` plus the constant `∑_j log r_j!`. -/
+theorem neg_log_likelihood [Fintype ι] {ρ : ι → ℝ≥0} {r : ι → ℕ} {μ : Edge ι κ α → ℕ}
+    (hμ : PositiveLikelihood ρ r μ) :
+    -Real.log (likelihood ρ r μ) =
+      negLogLikelihood ρ r (fun j => (μ (.interval j) : ℝ)) + ∑ j, Real.log (r j).factorial := by
+  have h := neg_log_prod_poissonProbMeasure ρ r (fun j => (μ (.interval j) : ℝ≥0)) fun j => by
+    rcases eq_or_ne (r j) 0 with hr | hr
+    · exact Or.inr hr
+    · left
+      exact_mod_cast hμ j hr
+  rw [likelihood, h]
+  simp only [NNReal.coe_natCast]
+
 /-- **Maximum-likelihood balanced multiplicities, Eqs. (2)–(3).** `μ` satisfies the balance
 constraints (3) outside `T`, has positive likelihood, and minimizes objective (2) among all
-multiplicities with these two properties.
+multiplicities with these two properties. Equivalently, `μ` is balanced, has positive likelihood
+and maximizes the Poisson likelihood `likelihood ρ r` over all balanced multiplicities
+(`isMaxLikelihood_iff`).
 
 Source: L. Oesper, A. Ritz, S. J. Aerni, R. Drebin, B. J. Raphael, Reconstructing cancer genomes
 from paired-end sequencing data, BMC Bioinformatics 13 (Suppl 6), S10 (2012), Eqs. (2) and (3);
@@ -1555,6 +1605,33 @@ def IsMaxLikelihood [Fintype ι] [Fintype κ] [Fintype α] [DecidableEq ι]
     ∀ ν, G.Balanced T ν → PositiveLikelihood ρ r ν →
       negLogLikelihood ρ r (fun j => μ (.interval j)) ≤
         negLogLikelihood ρ r (fun j => ν (.interval j))
+
+/-- **Minimizing objective (2) is maximizing the likelihood.** `μ` is a maximum-likelihood
+balanced multiplicity (Eqs. (2)–(3)) exactly when it is balanced outside `T`, its Poisson
+likelihood is positive, and no multiplicity balanced outside `T` has a larger likelihood. -/
+theorem isMaxLikelihood_iff [Fintype ι] [Fintype κ] [Fintype α] [DecidableEq ι]
+    {T : Set (IntervalEnd ι)} {ρ : ι → ℝ≥0} {r : ι → ℕ} {μ : Edge ι κ α → ℕ} :
+    G.IsMaxLikelihood T ρ r μ ↔ G.Balanced T μ ∧ 0 < likelihood ρ r μ ∧
+      ∀ ν, G.Balanced T ν → likelihood ρ r ν ≤ likelihood ρ r μ := by
+  have key : ∀ {ν : Edge ι κ α → ℕ}, PositiveLikelihood ρ r μ → PositiveLikelihood ρ r ν →
+      (negLogLikelihood ρ r (fun j => (μ (.interval j) : ℝ)) ≤
+          negLogLikelihood ρ r (fun j => (ν (.interval j) : ℝ)) ↔
+        likelihood ρ r ν ≤ likelihood ρ r μ) := by
+    intro ν hμ hν
+    have hμ' := neg_log_likelihood hμ
+    have hν' := neg_log_likelihood hν
+    rw [← Real.log_le_log_iff (positiveLikelihood_iff.1 hν) (positiveLikelihood_iff.1 hμ)]
+    constructor <;> intro h <;> linarith
+  constructor
+  · rintro ⟨hbal, hμ, hmin⟩
+    refine ⟨hbal, positiveLikelihood_iff.1 hμ, fun ν hν => ?_⟩
+    by_cases hpos : PositiveLikelihood ρ r ν
+    · exact (key hμ hpos).1 (hmin ν hν hpos)
+    · rw [likelihood_eq_zero_of_not_positiveLikelihood hpos]
+      exact (positiveLikelihood_iff.1 hμ).le
+  · rintro ⟨hbal, hpos, hmax⟩
+    have hμ := positiveLikelihood_iff.2 hpos
+    exact ⟨hbal, hμ, fun ν hν hνpos => (key hμ hνpos).2 (hmax ν hν)⟩
 
 /-- **When the counts fit exactly.** A balanced multiplicity whose expected counts equal the read
 counts (`ρ_j μ_j = r_j` for every interval) is a maximum-likelihood balanced multiplicity. -/
