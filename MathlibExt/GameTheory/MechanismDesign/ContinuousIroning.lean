@@ -38,9 +38,13 @@ several bidders.
 
 ## References
 
-* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §6,
-  (6.1)–(6.5), with zero revision effects, in the tail formulation of
-  `IronedVirtualValuation`.
+* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §6, with
+  zero revision effects, in the tail formulation of `IronedVirtualValuation`: (6.1)–(6.5)
+  construct the ironed value; `integral_sub_eq_layer` is the tail form of the integration by
+  parts (6.9); `integral_virtualValue_mul_le` and `integral_virtualValue_mul_eq` are the ironing
+  inequality (6.12) and its pooling equality (6.13); and
+  `integral_payment_mul_density_le_postedPrice` is the one-bidder case stated after the proof
+  of the theorem in §6.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleParameter
@@ -174,6 +178,15 @@ private theorem clamp_eq {Q : ℝ → ℝ} (hh : 0 ≤ h) {t : ℝ} (ht : t ∈ 
     Q (projIcc 0 h hh t) = Q t := by
   rw [projIcc_of_mem hh ht]
 
+/-- The layer cut reads `Q` only on `[0, h]`, so clamping the report does not change it. -/
+private theorem layerCut_clamp {Q : ℝ → ℝ} (hh : 0 ≤ h) (y : ℝ) :
+    layerCut (fun t ↦ Q (projIcc 0 h hh t)) h y = layerCut Q h y := by
+  have hs : layerSet (fun t ↦ Q (projIcc 0 h hh t)) h y = layerSet Q h y := by
+    ext t
+    exact and_congr_right fun ht ↦ by simp only [clamp_eq (Q := Q) hh ht]
+  unfold layerCut
+  rw [hs]
+
 /-- A function nondecreasing on `[0, h]` times an integrable function is integrable. -/
 private theorem intervalIntegrable_mul_of_monotoneOn {u Q : ℝ → ℝ} (hh : 0 ≤ h)
     (hu : IntervalIntegrable u volume 0 h) (hQ : MonotoneOn Q (Icc 0 h)) :
@@ -202,18 +215,22 @@ theorem integral_sub_eq (H : IsIronedVirtualValue f h hf bar) {v : ℝ} (hv : v 
     exact Icc_subset_Icc_left hv.1
   exact intervalIntegral.integral_sub (hbar.mono_set hv') (hφ.mono_set hv')
 
-/-- The ironing gap: `∫ bar Q f - ∫ φ Q f` as an integral over levels of tail gaps. -/
-theorem integral_sub_eq_layer (H : IsIronedVirtualValue f h hf bar) (hh : 0 ≤ h) {Q : ℝ → ℝ}
+/-- **The ironing gap in layer-cake form**, the tail form of Myerson's integration by parts
+(6.9). For `Q` nondecreasing on `[0, h]`, `∫ bar Q f - ∫ φ Q f` is the integral over levels
+`y ∈ (Q 0, Q h]` of the tail integral of `(bar - φ) f` from the cut `layerCut Q h y`. -/
+theorem integral_sub_eq_layer (H : IsIronedVirtualValue f h hf bar) {Q : ℝ → ℝ}
     (hQ : MonotoneOn Q (Icc 0 h)) :
     (∫ t in 0..h, bar t * Q t * f t) - ∫ t in 0..h, virtualValue f 0 h hf t * Q t * f t =
-      ∫ y in Ioc (Q 0) (Q h), ∫ t in layerCut (fun t ↦ Q (projIcc 0 h hh t)) h y..h,
+      ∫ y in Ioc (Q 0) (Q h), ∫ t in layerCut Q h y..h,
         (bar t * f t - virtualValue f 0 h hf t * f t) := by
+  have hh := H.support_pos.le
   have hbar := H.intervalIntegrable_mul_density
   have hφ := intervalIntegrable_virtualValue_mul (hf := hf) hh H.density_pos
   have htot : ∫ t in 0..h, (bar t * f t - virtualValue f 0 h hf t * f t) = 0 := by
     rw [H.integral_sub_eq ⟨le_rfl, hh⟩, H.total_eq, sub_self]
   have hcore := integral_mul_monotone_eq hh (hbar.sub hφ) (monotone_clamp hh hQ) htot
   rw [clamp_eq (Q := Q) hh ⟨le_rfl, hh⟩, clamp_eq (Q := Q) hh ⟨hh, le_rfl⟩] at hcore
+  simp only [layerCut_clamp hh] at hcore
   rw [← hcore]
   have i1 := intervalIntegrable_mul_of_monotoneOn hh hbar hQ
   have i2 := intervalIntegrable_mul_of_monotoneOn hh hφ hQ
@@ -228,39 +245,38 @@ theorem integral_sub_eq_layer (H : IsIronedVirtualValue f h hf bar) (hh : 0 ≤ 
   simp only [clamp_eq hh ht]
   ring
 
-/-- **Ironing inequality** (Myerson 1981, §6, tail form). For an allocation nondecreasing on
+/-- **Ironing inequality** (Myerson 1981, (6.12), tail form). For an allocation nondecreasing on
 `[0, h]`, the expected virtual surplus is at most the expected ironed virtual surplus. -/
 theorem integral_virtualValue_mul_le (H : IsIronedVirtualValue f h hf bar) {Q : ℝ → ℝ}
     (hQ : MonotoneOn Q (Icc 0 h)) :
     ∫ t in 0..h, virtualValue f 0 h hf t * Q t * f t ≤ ∫ t in 0..h, bar t * Q t * f t := by
   have hh := H.support_pos.le
-  have hlay := H.integral_sub_eq_layer H.support_pos.le hQ
-  have : 0 ≤ ∫ y in Ioc (Q 0) (Q h),
-      ∫ t in layerCut (fun t ↦ Q (projIcc 0 h hh t)) h y..h,
-        (bar t * f t - virtualValue f 0 h hf t * f t) := by
+  have hlay := H.integral_sub_eq_layer hQ
+  have : 0 ≤ ∫ y in Ioc (Q 0) (Q h), ∫ t in layerCut Q h y..h,
+      (bar t * f t - virtualValue f 0 h hf t * f t) := by
     refine setIntegral_nonneg measurableSet_Ioc fun y _ ↦ ?_
-    have hc := (layerCut_spec hh ((monotone_clamp hh hQ).monotoneOn _) y).1
+    have hc := (layerCut_spec hh hQ y).1
     rw [H.integral_sub_eq hc]
     exact sub_nonneg.mpr (H.tail_le _ hc)
   linarith
 
-/-- **Equality under pooling.** If the allocation is nondecreasing on `[0, h]` and locally
-constant (relative to `[0, h]`) at every point where the tail inequality of `bar` is strict,
-the expected virtual surplus equals the expected ironed virtual surplus. -/
+/-- **Equality under pooling** (Myerson 1981, (6.13), tail form). If the allocation is
+nondecreasing on `[0, h]` and locally constant (relative to `[0, h]`) at every point where the
+tail inequality of `bar` is strict, the expected virtual surplus equals the expected ironed
+virtual surplus. -/
 theorem integral_virtualValue_mul_eq (H : IsIronedVirtualValue f h hf bar) {Q : ℝ → ℝ}
     (hQ : MonotoneOn Q (Icc 0 h))
     (hpool : ∀ v ∈ Icc 0 h, virtualTail f (virtualValue f 0 h hf) v h < virtualTail f bar v h →
       ∃ ε > 0, ∀ t ∈ Icc 0 h, |t - v| < ε → Q t = Q v) :
     ∫ t in 0..h, virtualValue f 0 h hf t * Q t * f t = ∫ t in 0..h, bar t * Q t * f t := by
   have hh := H.support_pos.le
-  have hlay := H.integral_sub_eq_layer H.support_pos.le hQ
-  set Qt : ℝ → ℝ := fun t ↦ Q (projIcc 0 h hh t)
-  have hzero : ∫ y in Ioc (Q 0) (Q h), ∫ t in layerCut Qt h y..h,
+  have hlay := H.integral_sub_eq_layer hQ
+  have hzero : ∫ y in Ioc (Q 0) (Q h), ∫ t in layerCut Q h y..h,
       (bar t * f t - virtualValue f 0 h hf t * f t) = 0 := by
     rw [setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ (0 : ℝ)) ?_, integral_zero]
     intro y _
-    obtain ⟨hc, hgt, hlt⟩ := layerCut_spec hh ((monotone_clamp hh hQ).monotoneOn _) y
-    set c := layerCut Qt h y
+    obtain ⟨hc, hgt, hlt⟩ := layerCut_spec hh hQ y
+    set c := layerCut Q h y
     simp only
     rw [H.integral_sub_eq hc]
     by_contra hne
@@ -286,7 +302,6 @@ theorem integral_virtualValue_mul_eq (H : IsIronedVirtualValue f h hf bar) {Q : 
     have ht0 : c - δ ∈ Icc 0 h := ⟨by linarith, by linarith⟩
     have hq1 := hgt (c + δ) ht1 (by linarith)
     have hq0 := hlt (c - δ) ht0 (by linarith)
-    simp only [clamp_eq hh ht1, clamp_eq hh ht0] at hq1 hq0
     have e1 := hloc (c + δ) ht1 (by rw [add_sub_cancel_left, abs_of_pos hδ]; exact hδε)
     have e0 := hloc (c - δ) ht0 (by
       rw [show c - δ - c = -δ by ring, abs_neg, abs_of_pos hδ]; exact hδε)
@@ -345,7 +360,7 @@ theorem integral_payment_mul_density_le_max (H : IsIronedVirtualValue f h hf bar
 value that is nonpositive below `r ∈ [0, h]`, nonnegative above it, with no strict tail gap at
 `r`. Then the posted price `r` earns at least as much as every incentive-compatible,
 individually rational mechanism with allocation probabilities in `[0, 1]` (Myerson 1981, §6,
-one bidder, seller value `0`). -/
+the one-bidder case stated after the proof of the theorem, seller value `0`). -/
 theorem integral_payment_mul_density_le_postedPrice (H : IsIronedVirtualValue f h hf bar)
     (hfc : ContinuousOn f (Icc 0 h)) {r : ℝ} (hr : r ∈ Icc 0 h)
     (hneg : ∀ t ∈ Icc 0 h, t < r → bar t ≤ 0) (hpos : ∀ t ∈ Icc 0 h, r < t → 0 ≤ bar t)
