@@ -89,13 +89,26 @@ private theorem word_prependSame (s : Bool) (n : ℕ) (x : F s) (y : W s n) :
       (prependSame R A B s n (x ⊗ₜ[R] y)) =
       factorMap R A B C alpha beta s x * wordMap R A B C alpha beta s n y := by
   cases n with
-  | zero => rw [prependSame_single]; exact map_mul _ x y
+  | zero =>
+      let y₀ : F s := y
+      have h := prependSame_single R A B s x y₀
+      exact (congrArg (wordMap R A B C alpha beta s 0) h).trans
+        (map_mul (factorMap R A B C alpha beta s) x y₀)
   | succ n =>
       induction y using TensorProduct.inductionOn with
       | tmul z w =>
           rw [prependSame_tmul,wordMap_tmul,map_mul,
             wordMap_tmul,mul_assoc]
-      | add u v hu hv => simp only [TensorProduct.tmul_add,map_add,mul_add,hu,hv]
+      | add u v hu hv =>
+          have hl := map_add
+            ((wordMap R A B C alpha beta s (n + 1)).comp
+              ((prependSame R A B s (n + 1)).comp
+                (TensorProduct.mk R (F s) (W s (n + 1)) x))) u v
+          have hr := map_add
+            ((LinearMap.mul R C (factorMap R A B C alpha beta s x)).comp
+              (wordMap R A B C alpha beta s (n + 1))) u v
+          exact hl.trans
+            ((congrArg₂ (fun a b : C => a + b) hu hv).trans hr.symm)
 
 private theorem dense_prepend (s t : Bool) (n : ℕ) (x : F s) (y : W t n) :
     liftLinear R A B C alpha beta (prepend R A B s t n (x ⊗ₜ[R] y)) =
@@ -106,7 +119,11 @@ private theorem dense_prepend (s t : Bool) (n : ℕ) (x : F s) (y : W t n) :
     exact word_prependSame R A B C alpha beta s n x y
   · have ht : t=(!s) := by cases s <;> cases t <;> simp_all
     subst t
-    rw [prepend_other,liftLinear_word,wordMap_tmul]
+    have hEval := liftLinear_word R A B C alpha beta s (n + 1)
+      (show W s (n + 1) from x ⊗ₜ[R] y)
+    exact (congrArg (liftLinear R A B C alpha beta)
+      (prepend_other R A B s n x y)).trans
+        (hEval.trans (wordMap_tmul R A B C alpha beta s n x y))
 
 private theorem dense_factorAction (s : Bool) (x : F s) (y : D) :
     liftLinear R A B C alpha beta (L s x y) =
@@ -114,9 +131,14 @@ private theorem dense_factorAction (s : Bool) (x : F s) (y : D) :
   refine DirectSum.induction_on y ?_ ?_ ?_
   · simp only [map_zero,mul_zero]
   · rintro ⟨t,n⟩ w
-    change liftLinear R A B C alpha beta (L s x (ι t n w)) = _
-    rw [factorAction_word,liftLinear_word]
-    exact dense_prepend R A B C alpha beta s t n x w
+    change liftLinear R A B C alpha beta (L s x (ι t n w)) =
+      factorMap R A B C alpha beta s x * liftLinear R A B C alpha beta (ι t n w)
+    have hAction := congrArg (liftLinear R A B C alpha beta)
+      (factorAction_word R A B s t n x w)
+    have hEval := dense_prepend R A B C alpha beta s t n x w
+    have hWord := congrArg (fun v : C => factorMap R A B C alpha beta s x * v)
+      (liftLinear_word R A B C alpha beta t n w)
+    exact (hAction.trans hEval).trans hWord.symm
   · intro u v hu hv
     simp only [map_add,mul_add,hu,hv]
 
@@ -131,8 +153,15 @@ private theorem dense_wordAction (s : Bool) (n : ℕ) :
       | tmul a w =>
           rw [wordAction_tmul,dense_factorAction,ih (!s) w y,
             wordMap_tmul,mul_assoc]
-      | add u v hu hv
-          => simp only [map_add,LinearMap.add_apply,add_mul,hu,hv]
+      | add u v hu hv =>
+          have hl := map_add
+            ((liftLinear R A B C alpha beta).comp ((wordAction R A B s (n + 1)).flip y))
+              u v
+          have hr := map_add
+            (((LinearMap.mul R C).flip (liftLinear R A B C alpha beta y)).comp
+              (wordMap R A B C alpha beta s (n + 1))) u v
+          exact hl.trans
+            ((congrArg₂ (fun a b : C => a + b) hu hv).trans hr.symm)
 
 /-- The ordered evaluator is multiplicative for the alternating-word product. -/
 theorem liftLinear_mul (x y : D) :
@@ -142,9 +171,14 @@ theorem liftLinear_mul (x y : D) :
   refine DirectSum.induction_on x ?_ ?_ ?_
   · simp only [map_zero,LinearMap.zero_apply,zero_mul]
   · rintro ⟨s,n⟩ w
-    change liftLinear R A B C alpha beta (product R A B (ι s n w) y) = _
-    rw [product_word,liftLinear_word]
-    exact dense_wordAction R A B C alpha beta s n w y
+    change liftLinear R A B C alpha beta (product R A B (ι s n w) y) =
+      liftLinear R A B C alpha beta (ι s n w) * liftLinear R A B C alpha beta y
+    have hProduct := congrArg (liftLinear R A B C alpha beta)
+      (product_word R A B s n w y)
+    have hEval := dense_wordAction R A B C alpha beta s n w y
+    have hWord := congrArg (fun v : C => v * liftLinear R A B C alpha beta y)
+      (liftLinear_word R A B C alpha beta s n w)
+    exact (hProduct.trans hEval).trans hWord.symm
   · intro u v hu hv
     simp only [map_add,LinearMap.add_apply,add_mul,hu,hv]
 
@@ -187,7 +221,12 @@ private theorem hom_word (g : D →ₙₐ[R] C)
             · exact hleft a.down
             · exact hright a.down
           rw [hfactor, ih (!s) w]
-      | add x y hx hy => simp only [map_add, hx, hy]
+      | add x y hx hy =>
+          have hInclusion := congrArg (fun v : D => g v) (map_add (ι s (n + 1)) x y)
+          have hMap := map_add g (ι s (n + 1) x) (ι s (n + 1) y)
+          have hWord := map_add (wordMap R A B C alpha beta s (n + 1)) x y
+          exact hInclusion.trans
+            (hMap.trans ((congrArg₂ (fun a b : C => a + b) hx hy).trans hWord.symm))
 
 /-- The prescribed two factor values uniquely determine the constructed nonunital homomorphism. -/
 theorem lift_unique (g : D →ₙₐ[R] C)
