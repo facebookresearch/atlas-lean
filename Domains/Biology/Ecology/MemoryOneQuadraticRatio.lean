@@ -77,8 +77,9 @@ section Coefficients
 
 variable {K : Type*} [CommRing K]
 
--- The matrix `Q` of Glynatsi and Knight's Eq. (5), over any commutative ring, with
--- `q = (q 0, q 1, q 2, q 3)` for their `(q₁, q₂, q₃, q₄)`.
+-- The matrix `Q` of Glynatsi and Knight's Eq. (5), for stage payoffs `R, S, T, P` and the
+-- opponent's vector `q`, over any commutative ring; `q 0, q 1, q 2, q 3` are their
+-- `q₁, q₂, q₃, q₄`.
 def numeratorQ (R S T P : K) (q : Fin 4 → K) : Matrix (Fin 4) (Fin 4) K :=
   !![0, -(q 0 - q 2) * (P * q 1 - P - T * q 3), (q 0 - q 1) * (P * q 2 - S * q 3),
       (q 0 - q 3) * (S * q 1 - S - T * q 2);
@@ -145,27 +146,31 @@ end Coefficients
 
 /-! ### The quadratic forms -/
 
--- The quadratic form `½ p A pᵀ + b · p + c`.
+-- The quadratic form `½ p A pᵀ + b · p + c` of `p ∈ ℝ⁴`, with `p A pᵀ = p ⬝ᵥ A *ᵥ p`.
 noncomputable def quadraticForm (A : Matrix (Fin 4) (Fin 4) ℝ) (b : Fin 4 → ℝ) (c : ℝ)
     (p : Fin 4 → ℝ) : ℝ :=
   1 / 2 * (p ⬝ᵥ A *ᵥ p) + b ⬝ᵥ p + c
 
--- The numerator `½ p Q pᵀ + c · p + a` of `u_q(p)`.
+-- The numerator `½ p Q pᵀ + c · p + a` of Glynatsi and Knight's Eq. (4), with `Q, c, a` taken
+-- at the stage payoffs `R, S, T, P` and the opponent's vector `q`.
 noncomputable def payoffNumerator (R S T P : ℝ) (q p : Fin 4 → ℝ) : ℝ :=
   quadraticForm (numeratorQ R S T P q) (numeratorC R S T P q) (numeratorA T P q) p
 
--- The denominator `½ p Q̄ pᵀ + c̄ · p + ā` of `u_q(p)`.
+-- The denominator `½ p Q̄ pᵀ + c̄ · p + ā` of Glynatsi and Knight's Eq. (4), with `Q̄, c̄, ā`
+-- taken at the opponent's vector `q`.
 noncomputable def payoffDenominator (q p : Fin 4 → ℝ) : ℝ :=
   quadraticForm (denominatorQ q) (denominatorC q) (denominatorA q) p
 
-/- The denominator is minus the Press–Dyson determinant `D(p, q, 1)`. -/
+/- For all real vectors `p, q`, the denominator is minus the Press–Dyson determinant
+`D(p, q, 1)`. -/
 theorem pdDet_one (p q : Fin 4 → ℝ) : pdDet p q 1 = -payoffDenominator q p := by
   simp only [pdDet, payoffDenominator, quadraticForm, denominatorQ, denominatorC,
     denominatorA, pTilde, qTilde, Matrix.det_succ_row_zero, Fin.sum_univ_succ]
   simp [Matrix.submatrix, Fin.succAbove, dotProduct, mulVec, Fin.sum_univ_four, Fin.lt_def]
   ring
 
-/- The numerator is minus the Press–Dyson determinant `D(p, q, (R, S, T, P))`. -/
+/- For all real vectors `p, q` and payoffs, the numerator is minus the Press–Dyson determinant
+`D(p, q, (R, S, T, P))`. -/
 theorem pdDet_payoffX (R S T P : ℝ) (p q : Fin 4 → ℝ) :
     pdDet p q (payoffX R S T P) = -payoffNumerator R S T P q p := by
   simp only [pdDet, payoffNumerator, quadraticForm, numeratorQ, numeratorC, numeratorA,
@@ -191,11 +196,14 @@ fixed by `Classical.choose`: `u_q(p)` is the payoff of the stationary distributi
 only one, and of one of them otherwise. When `p` or `q` is not in `[0, 1]⁴`, `v = 0` and
 `u_q(p) = 0`.
 
-Source: N. E. Glynatsi and V. A. Knight, Scientific Reports 10 (2020), 17287, Eqs. (2)–(3). -/
+Source: N. E. Glynatsi and V. A. Knight, Scientific Reports 10 (2020), 17287, Eqs. (2)–(3),
+which take `v` to be the stationary distribution; the choice among several, and the value outside
+`[0, 1]⁴`, are conventions of this definition. -/
 noncomputable def longRunPayoff (R S T P : ℝ) (p q : Fin 4 → ℝ) : ℝ :=
   stationaryVector p q ⬝ᵥ payoffX R S T P
 
-/- The chosen vector is a stationary distribution of `M(p, q)`. -/
+/- For memory-one strategies `p, q ∈ [0, 1]⁴`, the chosen vector is a stationary distribution
+of `M(p, q)`. -/
 theorem isStationary_stationaryVector {p q : Fin 4 → ℝ} (hp : IsStrategy p)
     (hq : IsStrategy q) : IsStationary (markovMatrix p q) (stationaryVector p q) := by
   rw [stationaryVector, dite_eq_left ⟨hp, hq⟩]
@@ -203,8 +211,9 @@ theorem isStationary_stationaryVector {p q : Fin 4 → ℝ} (hp : IsStrategy p)
     Classical.choose_spec (exists_stationary (markovMatrix_mem_rowStochastic_of_mem_Icc hp hq))
   exact ⟨h2, h0, h1⟩
 
-/- Glynatsi and Knight's Theorem 1 with the explicit coefficients of their Eqs. (5)–(8), for
-every stationary distribution, when the denominator is nonzero. -/
+/- Glynatsi and Knight's Theorem 1 with the explicit coefficients of their Eqs. (5)–(8): for
+memory-one strategies `p, q ∈ [0, 1]⁴` with nonzero denominator, every stationary distribution
+`v` of `M(p, q)` has `v · (R, S, T, P)` equal to the ratio. -/
 theorem dotProduct_payoffX_eq_div {R S T P : ℝ} {p q v : Fin 4 → ℝ} (hp : IsStrategy p)
     (hq : IsStrategy q) (hv : IsStationary (markovMatrix p q) v)
     (hD : payoffDenominator q p ≠ 0) :
@@ -214,7 +223,8 @@ theorem dotProduct_payoffX_eq_div {R S T P : ℝ} {p q v : Fin 4 → ℝ} (hp : 
     exact neg_ne_zero.mpr hD
   rw [dotProduct_eq_div_pdDet hp hq hv hD', pdDet_payoffX, pdDet_one, neg_div_neg_eq]
 
-/- The long-run payoff is the ratio when the denominator is nonzero. -/
+/- For memory-one strategies `p, q ∈ [0, 1]⁴` with nonzero denominator, the long-run payoff
+is the ratio. -/
 theorem longRunPayoff_eq_div {R S T P : ℝ} {p q : Fin 4 → ℝ} (hp : IsStrategy p)
     (hq : IsStrategy q) (hD : payoffDenominator q p ≠ 0) :
     longRunPayoff R S T P p q = payoffNumerator R S T P q p / payoffDenominator q p :=
@@ -345,16 +355,18 @@ private theorem isStrategy_update {p : Fin 4 → ℝ} (hp : IsStrategy p) (k : F
   · simpa using ht
   · simpa [h] using hp i
 
+/- The quadratic form is differentiable in `p`. -/
 private theorem differentiable_quadraticForm (A : Matrix (Fin 4) (Fin 4) ℝ) (b : Fin 4 → ℝ)
     (c : ℝ) : Differentiable ℝ (quadraticForm A b c) := by
   unfold quadraticForm
   simp only [dotProduct, mulVec]
   fun_prop
 
-/- Glynatsi and Knight's Theorem 2, for local maximizers: at a local maximizer `p*` over
-`[0, 1]⁴` of the total long-run payoff at which every chain `M(p*, q⁽ⁱ⁾)` has a unique
-stationary distribution, each coordinate `k` with `0 < p*_k < 1` has a vanishing partial
-derivative, so `p*` is in the candidate set. -/
+/- Glynatsi and Knight's Theorem 2, for local maximizers: let `q⁽¹⁾, …, q⁽ᴺ⁾` be memory-one
+strategies and `p* ∈ [0, 1]⁴` a local maximizer over `[0, 1]⁴` of the total long-run payoff
+`∑ᵢ u_{q⁽ⁱ⁾}` such that every chain `M(p*, q⁽ⁱ⁾)` has a unique stationary distribution. Then
+each coordinate `k` with `0 < p*_k < 1` has a vanishing partial derivative, so `p*` is in the
+candidate set. -/
 theorem mem_candidateSet_of_isLocalMaxOn {R S T P : ℝ} {N : ℕ} {qs : Fin N → Fin 4 → ℝ}
     (hqs : ∀ i, IsStrategy (qs i)) {pstar : Fin 4 → ℝ} (hp : IsStrategy pstar)
     (hmax : IsLocalMaxOn (fun p => ∑ i, longRunPayoff R S T P p (qs i)) {p | IsStrategy p}
@@ -409,20 +421,21 @@ theorem mem_candidateSet_of_isLocalMaxOn {R S T P : ℝ} {N : ℕ} {qs : Fin N �
 
 /-! ### The page's statement -/
 
-/-- **Memory-one payoffs are quadratic ratios, and best responses are candidates.** Let
-`R, S, T, P` be real stage payoffs (the prisoner's dilemma inequalities are not needed). There
-are `4 × 4` matrices `Q, Q̄`, symmetric with zero diagonals, vectors `c, c̄` and constants
-`a, ā`, all with entries in the integer polynomials in `q₁, …, q₄, R, S, T, P` (the variables
+/-- **Memory-one payoffs are quadratic ratios, and best responses are candidates.** There are
+`4 × 4` matrices `Q, Q̄`, symmetric with zero diagonals, vectors `c, c̄` and constants `a, ā`,
+all with entries in the integer polynomials in `q₁, …, q₄, R, S, T, P` (the variables
 `Sum.inl 0, …, Sum.inl 3` and `Sum.inr 0, …, Sum.inr 3`), with `a = -P q₂ + P + T q₄` and
-`ā = -q₂ + q₄ + 1`, such that the following hold. For `q = (q₁, q₂, q₃, q₄)` (`q 0, …, q 3`)
-and `p ∈ ℝ⁴`, write `num_q(p) = ½ p Q pᵀ + c · p + a` and `den_q(p) = ½ p Q̄ pᵀ + c̄ · p + ā`,
-with the coefficients evaluated at `q` and the payoffs.
+`ā = -q₂ + q₄ + 1`, such that the following hold for all real stage payoffs `R, S, T, P` (the
+prisoner's dilemma inequalities are not needed). For `q = (q₁, q₂, q₃, q₄)` (`q 0, …, q 3`) and
+`p ∈ ℝ⁴`, write `num_q(p) = ½ p Q pᵀ + c · p + a` and `den_q(p) = ½ p Q̄ pᵀ + c̄ · p + ā`, with
+the coefficients evaluated at `q` and the payoffs.
 
 1. For memory-one strategies `p, q ∈ [0, 1]⁴`, `den_q(p) ≠ 0` exactly when the outcome chain
-   `M(p, q)` (`markovMatrix`) has a unique stationary distribution, and if `den_q(p) ≠ 0` then
-   every stationary distribution `v` of `M(p, q)` has `v · (R, S, T, P) = num_q(p) / den_q(p)`.
+   `M(p, q)` (`markovMatrix`) has a unique stationary distribution. If `den_q(p) ≠ 0`, the
+   long-run payoff `u_q(p)` (`longRunPayoff`) and `v · (R, S, T, P)`, for every stationary
+   distribution `v` of `M(p, q)`, equal `num_q(p) / den_q(p)`.
 2. For memory-one strategies `p` and `q⁽¹⁾, …, q⁽ᴺ⁾` with every `den_{q⁽ⁱ⁾}(p) ≠ 0`, the average
-   long-run payoff `(1/N) ∑ᵢ u_{q⁽ⁱ⁾}(p)` (`longRunPayoff`) equals
+   long-run payoff `(1/N) ∑ᵢ u_{q⁽ⁱ⁾}(p)` equals
    `(1/N) ∑ᵢ num_{q⁽ⁱ⁾}(p) / den_{q⁽ⁱ⁾}(p)`.
 3. For memory-one opponents `q⁽¹⁾, …, q⁽ᴺ⁾`, if `p* ∈ [0, 1]⁴` maximizes `∑ᵢ u_{q⁽ⁱ⁾}` over
    `[0, 1]⁴` and every chain `M(p*, q⁽ⁱ⁾)` has a unique stationary distribution, then `p*` is in
@@ -430,11 +443,11 @@ with the coefficients evaluated at `q` and the payoffs.
 
 Source: N. E. Glynatsi and V. A. Knight, "Using a theory of mind to find best responses to
 memory-one strategies", Scientific Reports 10 (2020), 17287: Eqs. (2)–(3) (the setting),
-Theorem 1 with Eqs. (4)–(8) (item 1; its coefficients are those of Eqs. (5)–(8)), Eq. (9)
-(item 2, as a sum of ratios rather than over a common denominator) and Theorem 2 with Eq. (11)
-(item 3). The source states neither uniqueness condition; that the denominator vanishes exactly
-when the stationary distribution is not unique is proved here, through Press and Dyson's
-determinant formula. -/
+Theorem 1 with Eqs. (4)–(8) (item 1; the proof takes the coefficients of Eqs. (5)–(8)),
+Eq. (9) (item 2, as a sum of ratios rather than over a common denominator) and Theorem 2 with
+Eq. (11) (item 3). The source states no uniqueness condition; that the denominator vanishes
+exactly when the stationary distribution is not unique is proved here, through Press and
+Dyson's determinant formula. -/
 theorem memoryOne_payoff_quadratic_ratio :
     ∃ (Q Qbar : Matrix (Fin 4) (Fin 4) (MvPolynomial (Fin 4 ⊕ Fin 4) ℤ))
       (c cbar : Fin 4 → MvPolynomial (Fin 4 ⊕ Fin 4) ℤ) (a abar : MvPolynomial (Fin 4 ⊕ Fin 4) ℤ),
@@ -451,8 +464,9 @@ theorem memoryOne_payoff_quadratic_ratio :
             (aeval (Sum.elim q ![R, S, T, P]) abar) p
         (∀ p q : Fin 4 → ℝ, IsStrategy p → IsStrategy q →
           (den q p ≠ 0 ↔ ∃! v, IsStationary (markovMatrix p q) v) ∧
-          (den q p ≠ 0 → ∀ v, IsStationary (markovMatrix p q) v →
-            v ⬝ᵥ payoffX R S T P = num q p / den q p)) ∧
+          (den q p ≠ 0 → longRunPayoff R S T P p q = num q p / den q p ∧
+            ∀ v, IsStationary (markovMatrix p q) v →
+              v ⬝ᵥ payoffX R S T P = num q p / den q p)) ∧
         (∀ (N : ℕ) (qs : Fin N → Fin 4 → ℝ) (p : Fin 4 → ℝ), IsStrategy p →
           (∀ i, IsStrategy (qs i)) → (∀ i, den (qs i) p ≠ 0) →
           1 / (N : ℝ) * ∑ i, longRunPayoff R S T P p (qs i) =
@@ -489,7 +503,7 @@ theorem memoryOne_payoff_quadratic_ratio :
     · simp [denominatorA]
   simp only [hnum, hden]
   refine ⟨fun p q hp hq => ⟨payoffDenominator_ne_zero_iff hp hq,
-    fun hD v hv => dotProduct_payoffX_eq_div hp hq hv hD⟩,
+    fun hD => ⟨longRunPayoff_eq_div hp hq hD, fun v hv => dotProduct_payoffX_eq_div hp hq hv hD⟩⟩,
     fun N qs p hp hqs hD => ?_, fun N qs pstar hqs hp hmax huniq =>
     mem_candidateSet_of_isLocalMaxOn hqs hp hmax.isLocalMaxOn huniq⟩
   congr 1
