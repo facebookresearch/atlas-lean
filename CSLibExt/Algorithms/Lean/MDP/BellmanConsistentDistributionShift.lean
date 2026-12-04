@@ -45,9 +45,9 @@ an extended nonnegative real (`bellmanConsistentDistributionShift`).
   deterministic policy, `𝒞(d_π; μ, F, π)` is at most the single-policy concentrability
   coefficient `singlePolicyConcentrability`.
 * `bellmanConsistentDistributionShift_singleton_stochQValue`: the coefficient can be far below
-  the density ratio: the class `{Q^π}`, whose function takes values in `[0, R_max / (1 - γ)]`
-  when the rewards lie in `[0, R_max]`, has coefficient `0` for all distributions, while the
-  density ratio is `∞` as soon as `ν` charges a pair that `μ` does not.
+  the density ratio. When `ν` charges a pair that `μ` does not, the density ratio is `∞`, while
+  the class `{Q^π}`, whose function takes values in `[0, R_max / (1 - γ)]` when the rewards lie
+  in `[0, R_max]`, has coefficient `0`.
 * `bellmanConsistentDistributionShift_le_of_linear`: in a linear MDP, for a class of linear
   functions of the features, a lower bound `κ > 0` on the eigenvalues of the feature covariance
   `Σ_μ = ∑ p, μ(p) φ(p) φ(p)ᵀ` bounds the coefficient by `B / κ` for every distribution `ν`, where
@@ -373,13 +373,13 @@ private theorem occupancy_congr (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ
 /-- **Single-policy concentrability bounds the Bellman-consistent coefficient at the occupancy.**
 Let $M$ be a Markov decision process with finitely many states $S$ and actions $A$, real rewards
 and transition probabilities, let $0 \le \gamma < 1$, let $\sigma : S \to A$ be a deterministic
-policy, $s_0$ a state, $\mu$ a distribution on $S \times A$ and $\mathcal{F}$ a class of
-functions $S \times A \to \mathbb{R}$. With $d_\sigma$ the normalized discounted state-action
-occupancy of $\sigma$ from $s_0$,
+policy, read as a stochastic one, $s_0$ a state, $\mu$ a distribution on $S \times A$ and
+$\mathcal{F}$ a class of functions $S \times A \to \mathbb{R}$. With $d_\sigma$ the normalized
+discounted state-action occupancy of $\sigma$ from $s_0$,
 
 $$
 \mathscr{C}(d_\sigma; \mu, \mathcal{F}, \sigma) \le C^\sigma
-  = \max_{(s, a)} \frac{d_\sigma(s, a)}{\mu(s, a)},
+  = \sup_{(s, a)} \frac{d_\sigma(s, a)}{\mu(s, a)},
 $$
 
 the single-policy concentrability coefficient of $\sigma$ from $s_0$
@@ -439,10 +439,10 @@ private theorem stochQValue_mem_Icc_of_reward (hM : M.Stochastic) (hγ0 : 0 ≤ 
 /-- **The Bellman-consistent coefficient can be far below the density ratio.**
 Let $M$ be a Markov decision process with finitely many states $S$ and actions $A$, rewards in
 $[0, R_{\max}]$ and transition probabilities, let $0 \le \gamma < 1$ and let $\pi$ be a
-stochastic policy with action value $Q^\pi$. Then $Q^\pi$ takes values in $[0, V_{\max}]$, where
-$V_{\max} = R_{\max} / (1 - \gamma)$, and for all distributions $\nu$ and $\mu$ on $S \times A$
-the class $\{Q^\pi\}$ has $\mathscr{C}(\nu; \mu, \{Q^\pi\}, \pi) = 0$. If moreover
-$\nu(s, a) > 0 = \mu(s, a)$ at some pair $(s, a)$, then $\lVert \nu / \mu \rVert_\infty = \infty$.
+stochastic policy with action value $Q^\pi$, and let $\nu$ and $\mu$ be distributions on
+$S \times A$ with $\nu(s, a) > 0 = \mu(s, a)$ at some pair $(s, a)$. Then $Q^\pi$ takes values in
+$[0, V_{\max}]$, where $V_{\max} = R_{\max} / (1 - \gamma)$, and the class $\{Q^\pi\}$ has
+$\mathscr{C}(\nu; \mu, \{Q^\pi\}, \pi) = 0$, while $\lVert \nu / \mu \rVert_\infty = \infty$.
 
 Source: T. Xie, C.-A. Cheng, N. Jiang, P. Mineiro and A. Agarwal, *Bellman-consistent Pessimism
 for Offline Reinforcement Learning*, NeurIPS 2021, arXiv:2106.06926v6, Section 2, after
