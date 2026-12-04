@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RamanujanTauModNineteen.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "08da168bc0b860d121f676c8671ef6664e24837e1cb2b37d265be3730d6d54e7", "rationale": "Moved from WantedExt/NumberTheory/GeneralizedTauRegularPartitionWanted.lean when the congruence for Ramanujan's tau modulo 19 was proved, keeping the same name and statement. Also: Reuse the existing expanded pentagonal-series coefficient proof from the shared module and remove the local linter exception. Also: Extract the ATLAS-only expanded pentagonal-series coefficient proof and its private interval bound to `MathlibExt/Combinatorics/Enumerative/PentagonalExpand.lean` (published SHA-256: `8931e433443a9a0035eaafb3adad715bea7acaa35c8d29bdce4e56a5f8ccf6ef`). Also: Move and prove the modulo 13 congruence by reusing the coefficient argument for the modulo 19 result. Also: Move and prove the modulo 11 fourfold pentagonal congruence, reusing the Frobenius and coefficient arguments and exposing the two coefficient lemmas."}
+  ]
+}
