@@ -24,6 +24,10 @@ The source comparison identifies the weak-equivalence nerve of the DG S model wi
 - [Cofibrant DG Hom preserves target quasi-isomorphisms](../../../../../CategoryTheory/enriched-categories/dg-noncommutative-geometry/projective-dg-module-models/cofibrant-dg-hom-quasi-isomorphisms.md)
 - [The cofibrant DG enhancement recovers the derived category](../../../../../CategoryTheory/enriched-categories/dg-noncommutative-geometry/projective-dg-module-models/cofibrant-dg-h-zero-derived-comparison.md)
 
+- [The unpointed DG-category model structure](../../../../../CategoryTheory/enriched-categories/dg-noncommutative-geometry/dg-category-models/tabuada-dg-category-model.md)
+- [Construction of functorial augmented DG frame systems](../../../../../CategoryTheory/enriched-categories/dg-noncommutative-geometry/dg-category-models/dg-frame-system-construction.md)
+- [DG frames compute the model mapping function complex](../../../../../CategoryTheory/enriched-categories/dg-noncommutative-geometry/dg-category-models/dg-frame-mapping-function-complex.md)
+
 ## Sources
 
 - Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Construction4.14, pp499–500, weak-equivalence pairs and equation(4.18); Remark4.44, pp538–539, simplicial representability.

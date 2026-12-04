@@ -45,3 +45,7 @@ Existence is derived from conventional sufficient hypotheses. Existence of a loc
 - [Enriched-category development route](../../../CategoryTheory/enriched-categories/development-route/README.md)
 - [Simplicial and Segal presentations of higher categories](../../simplicial-homotopy-theory/development-route/README.md)
 - [Higher-category semantics of complete Segal models](../../../CategoryTheory/higher-categories/development-route/complete-segal-semantics/README.md)
+
+- [Recognition of model structures](model-structure-recognition/README.md)
+
+- [Reedy diagram models and resolutions](reedy-diagram-models/README.md)
