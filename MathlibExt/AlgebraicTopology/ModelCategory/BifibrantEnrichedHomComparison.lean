@@ -15,9 +15,10 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.ProjectedEnrichedHomCha
 
 The original trivial-cofibration r at QX earns cofibrancy of R(QX), and the
 original R factory earns its fibrancy. The actual transformations r_Q and
-R(q) compare the full bifibrant Hom with the same chosen Q/R Hom. Their weak
-inversion and the actual bifunctor localization construct the required natural
-Iso on the two homotopy-category variables, retaining every original map.
+R(q) compare the full bifibrant Hom with the same chosen Q/R Hom. Under
+`HomClassCompatibility` (the fixed-object SM7 conditions), their weak inversion
+and bifunctor localization give a natural isomorphism in the two homotopy-category
+variables, retaining every original map.
 -/
 
 @[expose] public section
@@ -111,7 +112,9 @@ theorem rawIso_app (h : HomClassCompatibility (V := V) (C := C)) (X Y : C) :
   simp only [component, fromQ_app, toR_app]
   rfl
 
-/-- The full bifibrant mapping functor actually inverts both original weak classes. -/
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+The bifibrant mapping bifunctor `raw` inverts weak equivalences
+in both variables. -/
 theorem raw_inverts (h : HomClassCompatibility (V := V) (C := C)) :
     MorphismProperty.IsInvertedBy₂ (weakEquivalences C).op (weakEquivalences C)
       (raw (V := V) qc rc) := by

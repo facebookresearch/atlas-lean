@@ -14,7 +14,8 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.ChosenEnrichedHomLocali
 /-!
 # Invertible full Hom changes from original weak maps
 
-If both source functors take cofibrant values, both target functors take
+Assume `HomClassCompatibility` (the fixed-object SM7 conditions). If both
+source functors take cofibrant values, both target functors take
 fibrant values, and the two natural transformations are componentwise weak
 equivalences, Brown’s lemma makes both full Hom changes weak in `V`. The weak
 localization then makes the entire bivariant transformation invertible.
@@ -39,7 +40,8 @@ variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [ModelCategory V]
   {C : Type uC} [Category.{vC} C] [ModelCategory C] [EnrichedOrdinaryCategory V C]
   {F F' G G' : C ⥤ C} (σ : F' ⟶ F) (τ : G ⟶ G')
 
-/-- If `F` and `F'` take cofibrant values, `G` and `G'` take fibrant values, and
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+If `F` and `F'` take cofibrant values, `G` and `G'` take fibrant values, and
 `σ` and `τ` are componentwise weak equivalences, the bivariant change becomes
 invertible in the weak localization of `V`. -/
 theorem change_isIso (h : HomClassCompatibility (V := V) (C := C))
@@ -64,7 +66,8 @@ theorem change_isIso (h : HomClassCompatibility (V := V) (C := C))
       (hom_source_weak h (σ.app X.unop) (G.obj Y))
       (hom_target_weak h (F'.obj X.unop) (τ.app Y)))
 
-/-- If `F` and `F'` take cofibrant values, `G` and `G'` take fibrant values, and
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+If `F` and `F'` take cofibrant values, `G` and `G'` take fibrant values, and
 `σ` and `τ` are componentwise weak equivalences, this is the induced bivariant
 Hom isomorphism in the weak localization of `V`. -/
 def iso (h : HomClassCompatibility (V := V) (C := C))
