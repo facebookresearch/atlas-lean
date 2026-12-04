@@ -130,9 +130,6 @@ private theorem gaussianMass_eq (hD : MeasurableSet D) (hcone : IsConeAtOrigin D
   classical
   have dir_meas : MeasurableSet (sphereDirections D) :=
     hD.preimage continuous_subtype_val.measurable
-  have exp_meas : Measurable (fun v : E => ENNReal.ofReal (Real.exp (-‖v‖ ^ 2))) :=
-    ENNReal.measurable_ofReal.comp
-      ((Real.continuous_exp.comp (continuous_neg.comp (continuous_norm.pow 2))).measurable)
   have radial_eq : ∀ u : Metric.sphere (0 : E) 1,
       (∫⁻ r : Set.Ioi (0 : ℝ), (sphereDirections D ×ˢ Set.univ).indicator
           (fun p : Metric.sphere (0 : E) 1 × Set.Ioi (0 : ℝ) =>
@@ -193,26 +190,17 @@ private theorem gaussianMass_eq (hD : MeasurableSet D) (hcone : IsConeAtOrigin D
       intro w
       have hw0 : w.val ≠ 0 := w.property
       have hnorm : 0 < ‖w.val‖ := norm_pos_iff.mpr hw0
+      have hdir : (homeomorphUnitSphereProd E w).1 ∈ sphereDirections D ↔ w.val ∈ D := by
+        change ((homeomorphUnitSphereProd E w).1 : E) ∈ D ↔ w.val ∈ D
+        rw [homeomorphUnitSphereProd_apply_fst_coe]
+        exact hcone ‖w.val‖⁻¹ (inv_pos.mpr hnorm) w.val
       by_cases hDw : w.val ∈ D
-      · have hdir : (homeomorphUnitSphereProd E w).1 ∈ sphereDirections D := by
-          change ((homeomorphUnitSphereProd E w).1 : E) ∈ D
-          rw [homeomorphUnitSphereProd_apply_fst_coe]
-          exact (hcone ‖w.val‖⁻¹ (inv_pos.mpr hnorm) w.val).mpr hDw
-        rw [Set.indicator_of_mem hDw]
-        rw [Set.indicator_of_mem (Set.mem_prod.mpr ⟨hdir, Set.mem_univ _⟩)]
+      · rw [Set.indicator_of_mem hDw]
+        rw [Set.indicator_of_mem (Set.mem_prod.mpr ⟨hdir.mpr hDw, Set.mem_univ _⟩)]
         congr 1
         simp only [homeomorphUnitSphereProd_apply_snd_coe]
-      · have hdir : (homeomorphUnitSphereProd E w).1 ∉ sphereDirections D := by
-          intro hmem
-          apply hDw
-          have hmem' : ‖w.val‖⁻¹ • w.val ∈ D := by
-            have hcoe : ((homeomorphUnitSphereProd E w).1 : E) ∈ D := hmem
-            rwa [homeomorphUnitSphereProd_apply_fst_coe] at hcoe
-          have hscaled : ‖w.val‖ • (‖w.val‖⁻¹ • w.val) ∈ D :=
-            (hcone ‖w.val‖ hnorm (‖w.val‖⁻¹ • w.val)).mpr hmem'
-          rwa [smul_smul, mul_inv_cancel₀ hnorm.ne', one_smul] at hscaled
-        rw [Set.indicator_of_notMem hDw]
-        rw [Set.indicator_of_notMem (fun h => hdir (Set.mem_prod.mp h).1)]
+      · rw [Set.indicator_of_notMem hDw]
+        rw [Set.indicator_of_notMem (fun h => hDw (hdir.mp (Set.mem_prod.mp h).1))]
     rw [MeasureTheory.lintegral_congr point_eq]
     rw [MeasureTheory.lintegral_subtype_comap
       ((measurableSet_singleton (0 : E)).compl)
@@ -267,16 +255,15 @@ private theorem sector_eq (hcone : IsConeAtOrigin D) :
     have hu1 : ‖(u : E)‖ = 1 := by
       have hprop := u.property
       rwa [Metric.mem_sphere, dist_zero_right] at hprop
+    have htu : ‖t • (u : E)‖ = t := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.1.le, hu1, mul_one]
     refine ⟨⟨?_, ?_⟩, ?_⟩
     · exact (hcone t ht.1 (u : E)).mpr huD
-    · rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs,
-        abs_of_nonneg ht.1.le, hu1, mul_one]
+    · rw [Metric.mem_ball, dist_zero_right, htu]
       exact ht.2
-    · simp only [Set.mem_singleton_iff]
-      intro hzero
-      have hnorm0 : ‖t • (u : E)‖ = 0 := by rw [hzero, norm_zero]
-      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.1.le, hu1, mul_one] at hnorm0
-      exact ht.1.ne' hnorm0
+    · change t • (u : E) ≠ 0
+      rw [← norm_ne_zero_iff, htu]
+      exact ht.1.ne'
   · rintro ⟨⟨hvD, hvball⟩, hv0⟩
     have hv0' : v ≠ 0 := by simpa using hv0
     have hn : 0 < ‖v‖ := norm_pos_iff.mpr hv0'
@@ -328,49 +315,11 @@ theorem solidAngle_eq_volume_ratio (hD : MeasurableSet D) (hcone : IsConeAtOrigi
         rw [ENNReal.toReal_natCast]
         exact_mod_cast Module.finrank_pos.ne')]
   have scaleD : D ∩ Metric.ball (0 : E) r = r • (D ∩ Metric.ball (0 : E) 1) := by
+    rw [Set.smul_set_inter₀ hr.ne', smul_unitBall_of_pos hr]
+    congr 1
     ext v
-    constructor
-    · intro hv
-      have hvnorm : ‖v‖ < r := by
-        have hdist := Metric.mem_ball.mp hv.2
-        rwa [dist_zero_right] at hdist
-      refine ⟨r⁻¹ • v, ⟨(hcone r⁻¹ (inv_pos.mpr hr) v).mpr hv.1, ?_⟩, ?_⟩
-      · rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs,
-          abs_of_pos (inv_pos.mpr hr)]
-        rw [mul_comm]
-        exact (div_lt_one hr).mpr hvnorm
-      · change r • (r⁻¹ • v) = v
-        rw [smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
-    · rintro ⟨w, hw, rfl⟩
-      have hwnorm : ‖w‖ < 1 := by
-        have hdist := Metric.mem_ball.mp hw.2
-        rwa [dist_zero_right] at hdist
-      refine ⟨(hcone r hr w).mpr hw.1, ?_⟩
-      rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos hr]
-      calc r * ‖w‖ < r * 1 := mul_lt_mul_of_pos_left hwnorm hr
-        _ = r := mul_one r
-  have scaleBall : Metric.ball (0 : E) r = r • Metric.ball (0 : E) 1 := by
-    ext v
-    constructor
-    · intro hv
-      have hvnorm : ‖v‖ < r := by
-        have hdist := Metric.mem_ball.mp hv
-        rwa [dist_zero_right] at hdist
-      refine ⟨r⁻¹ • v, ?_, ?_⟩
-      · rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs,
-          abs_of_pos (inv_pos.mpr hr)]
-        rw [mul_comm]
-        exact (div_lt_one hr).mpr hvnorm
-      · change r • (r⁻¹ • v) = v
-        rw [smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
-    · rintro ⟨w, hw, rfl⟩
-      have hwnorm : ‖w‖ < 1 := by
-        have hdist := Metric.mem_ball.mp hw
-        rwa [dist_zero_right] at hdist
-      rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos hr]
-      calc r * ‖w‖ < r * 1 := mul_lt_mul_of_pos_left hwnorm hr
-        _ = r := mul_one r
-  rw [ratio_one, scaleD, scaleBall,
+    rw [Set.mem_smul_set_iff_inv_smul_mem₀ hr.ne', hcone r⁻¹ (inv_pos.mpr hr)]
+  rw [ratio_one, scaleD, ← smul_unitBall_of_pos hr,
     MeasureTheory.Measure.addHaar_smul_of_nonneg MeasureTheory.volume hr.le,
     MeasureTheory.Measure.addHaar_smul_of_nonneg MeasureTheory.volume hr.le,
     ENNReal.toReal_mul, ENNReal.toReal_mul, mul_div_mul_left]
@@ -407,18 +356,13 @@ theorem gaussianMass_productCone (hW : MeasurableSet W) :
   classical
   rw [preimage_orthogonalProjectionOnto_eq]
   set e := K.orthogonalDecomposition with e_def
-  have gauss_meas : Measurable (fun v : E => ENNReal.ofReal (Real.exp (-‖v‖ ^ 2))) :=
-    ENNReal.measurable_ofReal.comp
-      ((Real.continuous_exp.comp (continuous_neg.comp (continuous_norm.pow 2))).measurable)
   have step1 : gaussianMass {v : E | (WithLp.ofLp (e v)).2 ∈ W} =
       ∫⁻ q : WithLp 2 (K × Kᗮ), (Set.univ ×ˢ W).indicator
           (fun p : K × Kᗮ => ENNReal.ofReal
             (Real.exp (-(‖p.1‖ ^ 2 + ‖p.2‖ ^ 2)))) (WithLp.ofLp q) := by
-    rw [show gaussianMass {v : E | (WithLp.ofLp (e v)).2 ∈ W} =
-        ∫⁻ v : E, ({v : E | (WithLp.ofLp (e v)).2 ∈ W}).indicator
-          (fun v : E => ENNReal.ofReal (Real.exp (-‖v‖ ^ 2))) v from
-      (MeasureTheory.lintegral_indicator
-        (by measurability : MeasurableSet {v : E | (WithLp.ofLp (e v)).2 ∈ W}) _).symm]
+    unfold gaussianMass
+    rw [← MeasureTheory.lintegral_indicator
+      (by measurability : MeasurableSet {v : E | (WithLp.ofLp (e v)).2 ∈ W})]
     rw [← e.measurePreserving.lintegral_comp_emb e.toHomeomorph.measurableEmbedding]
     apply MeasureTheory.lintegral_congr
     intro v
@@ -466,15 +410,10 @@ theorem gaussianMass_productCone (hW : MeasurableSet W) :
           Set.indicator_of_notMem hw, mul_zero]
     rw [MeasureTheory.lintegral_congr hpoint]
     exact MeasureTheory.lintegral_prod_mul (μ := MeasureTheory.volume) (ν := MeasureTheory.volume)
-      (show Measurable (fun a : K => ENNReal.ofReal (Real.exp (-‖a‖ ^ 2))) from
-        ENNReal.measurable_ofReal.comp
-          ((Real.continuous_exp.comp
-            (continuous_neg.comp (continuous_norm.pow 2))).measurable)).aemeasurable
+      (by fun_prop : Measurable (fun a : K => ENNReal.ofReal (Real.exp (-‖a‖ ^ 2)))).aemeasurable
       (Measurable.indicator
-        (show Measurable (fun w : Kᗮ => ENNReal.ofReal (Real.exp (-‖w‖ ^ 2))) from
-          ENNReal.measurable_ofReal.comp
-            ((Real.continuous_exp.comp
-              (continuous_neg.comp (continuous_norm.pow 2))).measurable)) hW).aemeasurable
+        (by fun_prop : Measurable (fun w : Kᗮ => ENNReal.ofReal (Real.exp (-‖w‖ ^ 2))))
+        hW).aemeasurable
   rw [step3]
   unfold gaussianMass
   rw [MeasureTheory.setLIntegral_univ, ← MeasureTheory.lintegral_indicator hW]
@@ -493,25 +432,10 @@ theorem gaussianMass_image_linearIsometryEquiv {E F : Type*}
   classical
   have image_meas : MeasurableSet (f '' S) :=
     f.toHomeomorph.measurableEmbedding.measurableSet_image.mpr hS
-  have whole_image : gaussianMass (f '' S) =
-      ∫⁻ y, (f '' S).indicator (fun v : F => ENNReal.ofReal (Real.exp (-‖v‖ ^ 2))) y := by
-    unfold gaussianMass
-    exact (MeasureTheory.lintegral_indicator image_meas _).symm
-  have whole_source : gaussianMass S =
-      ∫⁻ x, S.indicator (fun v : E => ENNReal.ofReal (Real.exp (-‖v‖ ^ 2))) x := by
-    unfold gaussianMass
-    exact (MeasureTheory.lintegral_indicator hS _).symm
-  rw [whole_image, whole_source,
-    ← f.measurePreserving.lintegral_comp_emb f.toHomeomorph.measurableEmbedding]
-  apply MeasureTheory.lintegral_congr
-  intro x
-  by_cases hx : x ∈ S
-  · rw [Set.indicator_of_mem (Set.mem_image_of_mem f hx), Set.indicator_of_mem hx]
-    rw [f.norm_map]
-  · rw [Set.indicator_of_notMem hx]
-    apply Set.indicator_of_notMem
-    rintro ⟨y, hy, hyx⟩
-    exact hx (f.injective hyx ▸ hy)
+  unfold gaussianMass
+  rw [← f.measurePreserving.setLIntegral_comp_preimage image_meas
+    (by fun_prop : Measurable (fun v : F => ENNReal.ofReal (Real.exp (-‖v‖ ^ 2))))]
+  simp only [Set.preimage_image_eq _ f.injective, f.norm_map]
 
 
 section ProductCancellation
