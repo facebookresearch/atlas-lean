@@ -109,14 +109,6 @@ private theorem ord_sub_algebraMap_eq_of_ord_neg {t : F} (ht : t ≠ 0) (c : K)
     lt_of_le_of_lt (w.adicValuation_algebraMap_le_one c) ((ord_neg_iff w ht).1 h)
   rw [Place.ord, Place.ord, Valuation.map_sub_eq_of_lt_left _ hv]
 
-private theorem ord_eq_zero_of_ord_sub_algebraMap_pos {t : F} {c : K} (hc : c ≠ 0)
-    (htc : t - algebraMap K F c ≠ 0) (h : 0 < w.ord (t - algebraMap K F c)) : w.ord t = 0 := by
-  have hv : w.adicValuation (t - algebraMap K F c) < w.adicValuation (algebraMap K F c) := by
-    rw [adicValuation_algebraMap w hc]; exact (ord_pos_iff w htc).1 h
-  have : t = (t - algebraMap K F c) + algebraMap K F c := by ring
-  rw [Place.ord, this, Valuation.map_add_eq_of_lt_right _ hv, adicValuation_algebraMap w hc,
-    WithZero.log_one, neg_zero]
-
 private theorem ord_eq_of_ord_sub_algebraMap_neg {t : F} (c : K) (htc : t - algebraMap K F c ≠ 0)
     (h : w.ord (t - algebraMap K F c) < 0) : w.ord t = w.ord (t - algebraMap K F c) := by
   have := ord_sub_algebraMap_eq_of_ord_neg w htc (-c) h
