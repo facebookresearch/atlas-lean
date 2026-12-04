@@ -1,6 +1,6 @@
 # A finite identity splitting with controlled head and tail
 
-For every finite-dimensional normed space $N$ and $\delta>0$, there is a positive finite list of rank-at-most-one maps summing to $I_N$, with $\|H_k\|+\|Q_k\|\le1+\delta$ at every prefix.
+For every finite-dimensional real or complex normed space $N$ and $\delta>0$, there is a positive finite list $(B_j)_{j=1}^p$ of rank-at-most-one operators summing to $I_N$. For each prefix $1\le k\le p$, its head $H_k=\sum_{j\le k}B_j$ and tail $Q_k=\sum_{j>k}B_j$ satisfy $\|H_k\|+\|Q_k\|\le1+\delta$.
 
 ## Proof sketch
 

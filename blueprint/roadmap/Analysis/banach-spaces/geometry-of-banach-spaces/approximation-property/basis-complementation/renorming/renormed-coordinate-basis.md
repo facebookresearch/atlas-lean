@@ -10,10 +10,10 @@ Equivalent norms preserve the same unique ordered expansions and bounded coordin
 
 - [The monotone coordinate basis of the coefficient space](../coefficient-spaces/coefficient-unit-basis-monotone.md)
 - [The continuous-coordinate Schauder model](../../../schauder-bases/schauder-coordinate-model.md)
+- [The controlled norm is equivalent and complete](controlled-norm-equivalence.md)
 
 ## Proof depends on
 
-- [The controlled norm is equivalent and complete](controlled-norm-equivalence.md)
 - [Explicit formula for the controlled gauge](explicit-controlled-gauge.md)
 
 ## Sources

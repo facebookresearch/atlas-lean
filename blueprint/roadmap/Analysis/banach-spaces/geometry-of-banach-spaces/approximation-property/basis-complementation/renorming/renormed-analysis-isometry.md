@@ -10,6 +10,7 @@ The synthesis term gives $\rho(Ax)\ge\|BAx\|=\|x\|$. The controlled expansion gi
 
 - [Analysis and synthesis operators](../coefficient-spaces/analysis-synthesis-operators.md)
 - [Explicit formula for the controlled gauge](explicit-controlled-gauge.md)
+- [The controlled norm is equivalent and complete](controlled-norm-equivalence.md)
 
 ## Proof depends on
 

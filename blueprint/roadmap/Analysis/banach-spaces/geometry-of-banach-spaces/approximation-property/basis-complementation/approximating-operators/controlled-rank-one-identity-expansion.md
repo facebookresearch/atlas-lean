@@ -9,6 +9,8 @@ Substitute the normalized rank-at-most-one factorizations into the ordered opera
 ## Depends on
 
 - [Normalized factorization of rank-at-most-one maps](unit-vector-rank-one-factorization.md)
+- [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
+- [Indexing positive finite blocks](positive-block-indexing.md)
 
 ## Proof depends on
 

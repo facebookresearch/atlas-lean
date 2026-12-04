@@ -9,6 +9,7 @@ For a compact set $K\subset E$, approximate the compact image $i(K)$ by a finite
 ## Depends on
 
 - [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
+- [Bounded linear operators between normed spaces](../../../../../operator-theory/bounded-operators/norms-and-operator-topologies/bounded-linear-operator.md)
 
 ## Sources
 
