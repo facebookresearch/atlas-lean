@@ -11,3 +11,7 @@ Groupoids over a manifold, connections in them and their curvature, the combinat
 - [Actions of groupoids on bundles](action-of-a-groupoid.md)
 - [The Lie derivative](lie-derivative.md)
 - [Déplacements in groupoids](deplacements.md)
+- [The groupoid of linear fibre isomorphisms](linear-fibre-groupoid.md)
+- [Natural structures and Lie derivatives](natural-structures/README.md)
+- [Covariant bundle-valued form calculus](covariant-form-calculus/README.md)
+- [Jet groupoids](jet-groupoids/README.md)

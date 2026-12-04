@@ -1,0 +1,26 @@
+# Classical bundle-valued differential forms
+
+Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
+notion with formally étale open inclusions used for Kock manifolds. Identities
+are uniform in generalized elements and parameters.
+
+For a locally trivial KL vector bundle $E\to M$, a classical $E$-valued
+$k$-form assigns an element of $E_x$ to $k$ tangent vectors in $T_xM$,
+alternating and linear in every tangent variable, with all parameter
+families retained. This defines the form notion, not its covariant derivative.
+
+## Depends on
+
+- [Locally trivial KL vector bundles](../../groups-and-their-lie-algebras/kl-vector-bundle.md)
+- [Tangent spaces of an infinitesimally linear object are modules](../../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-are-modules.md)
+- [Internal module objects](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+
+## Proof depends on
+
+
+## Sources
+
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, §4.7 classical forms and the bundle-valued extension after Theorem 6.4.2. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
