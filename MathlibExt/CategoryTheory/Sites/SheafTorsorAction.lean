@@ -114,7 +114,7 @@ theorem isTorsor_toAction (T : SheafTorsor M) : IsTorsor J (groupSheaf M) T.toAc
 
 /-- An `M`-torsor from a torsor under `groupSheaf M` in the sense of
 `MathlibExt.CategoryTheory.SheafTorsorGroupoids`, with `m` acting as `Multiplicative.ofAdd m`,
-when sheaves of sets on the site admit sheafification. -/
+when sheafification of presheaves of sets exists on the site. -/
 def ofAction [HasSheafify J (Type w)]
     (X : MathlibExt.CategoryTheory.SheafTorsorGroupoids.Action J (groupSheaf M))
     (hX : IsTorsor J (groupSheaf M) X) : SheafTorsor M where
@@ -141,22 +141,22 @@ def ofAction [HasSheafify J (Type w)]
     rintro V g ⟨t, -⟩
     exact ⟨t⟩
 
-/-- Going from an `M`-torsor to an action and back gives the torsor back, when sheaves of sets on
-the site admit sheafification. -/
+/-- Going from an `M`-torsor to an action and back gives the torsor back, when sheafification of
+presheaves of sets exists on the site. -/
 @[simp]
 lemma ofAction_toAction [HasSheafify J (Type w)] (T : SheafTorsor M) :
     ofAction T.toAction T.isTorsor_toAction = T := rfl
 
 /-- Going from a torsor under `groupSheaf M` to an `M`-torsor and back gives the action back, when
-sheaves of sets on the site admit sheafification. -/
+sheafification of presheaves of sets exists on the site. -/
 @[simp]
 lemma toAction_ofAction [HasSheafify J (Type w)]
     (X : MathlibExt.CategoryTheory.SheafTorsorGroupoids.Action J (groupSheaf M))
     (hX : IsTorsor J (groupSheaf M) X) : (ofAction X hX).toAction = X := rfl
 
 /-- `M`-torsors are the objects of the torsor groupoid
-`MathlibExt.CategoryTheory.SheafTorsorGroupoids.TorsorGroupoid J (groupSheaf M)`, when sheaves of
-sets on the site admit sheafification. -/
+`MathlibExt.CategoryTheory.SheafTorsorGroupoids.TorsorGroupoid J (groupSheaf M)`, when
+sheafification of presheaves of sets exists on the site. -/
 def equivTorsorGroupoid [HasSheafify J (Type w)] :
     SheafTorsor M ≃ TorsorGroupoid J (groupSheaf M) where
   toFun T := ⟨⟨T.toAction, T.isTorsor_toAction⟩⟩
