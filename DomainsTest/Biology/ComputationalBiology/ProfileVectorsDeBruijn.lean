@@ -109,6 +109,19 @@ example : (fun _ => 1) ∈ profilesFromTo S₀ 3 ![0] ![0] :=
 example : (0 : S₀ → ℤ) ∉ profilesFromTo S₀ 3 ![0] ![0] :=
   fun ⟨x, hx, _, _, h⟩ => zero_not_mem_profiles ⟨x, hx, h⟩
 
+/-! The profile of `0111` separates the first-node and last-node conditions. -/
+
+example : restrictedProfile S₀ 3 x₁ ∈ profilesFrom S₀ 3 ![0] := ⟨x₁, by decide, by decide, rfl⟩
+example : restrictedProfile S₀ 3 x₁ ∈ profilesTo S₀ 3 ![1] := ⟨x₁, by decide, by decide, rfl⟩
+example : restrictedProfile S₀ 3 x₁ ∉ profilesFrom S₀ 3 ![1] := by
+  rintro ⟨x, hx, hf, h⟩; revert x; decide
+example : restrictedProfile S₀ 3 x₁ ∉ profilesTo S₀ 3 ![0] := by
+  rintro ⟨x, hx, hf, h⟩; revert x; decide
+example : restrictedProfile S₀ 3 x₁ ∉ profilesFromTo S₀ 3 ![0] ![0] := by
+  rintro ⟨x, hx, hf, hl, h⟩; revert x; decide
+example : restrictedProfile S₀ 3 x₁ ∉ closedProfiles S₀ 3 := fun h =>
+  absurd (closedProfiles_subset_nonnegSolutions S₀ 3 h).1 (by decide)
+
 /-- The class of a word of length `4` whose `2`-grams lie in `S₀`. -/
 abbrev cls (x : Fin (3 + 1) → Fin 2) (hx : AllGramsIn S₀ 3 x) : ProfileClass S₀ 3 :=
   Quotient.mk _ ⟨x, hx⟩
@@ -180,6 +193,12 @@ def u₁ : S₀ → ℤ := fun s => if (s : Fin 2 → Fin 2) = ![1, 1] then 0 el
 def u₂ : S₀ → ℤ := fun s => if (s : Fin 2 → Fin 2) = ![0, 1] then 2 else
   if (s : Fin 2 → Fin 2) = ![1, 0] then 1 else 0
 
+/-- A vector with `A(S₀) u₃ = b` and a negative entry `-1` at the loop `11`. -/
+def u₃ : S₀ → ℤ := fun s => if (s : Fin 2 → Fin 2) = ![1, 1] then -1 else 1
+
+example : (constraintMatrix S₀).mulVec u₃ = (1 : ℤ) • rhs S₀ := by decide
+example : u₃ ∉ nonnegSolutions S₀ 1 := fun h =>
+  absurd ((h.2 : ∀ s, (0 : S₀ → ℤ) s ≤ u₃ s) ⟨![1, 1], by decide⟩) (by decide)
 example : (fun _ => 1) ∈ nonnegSolutions S₀ 3 := ⟨by decide, fun _ => zero_le_one⟩
 example : (fun _ => 1) ∉ nonnegSolutions S₀ 2 := fun h => absurd h.1 (by decide)
 example : u₁ ∈ nonnegSolutions S₀ 2 := ⟨by decide, by decide⟩
