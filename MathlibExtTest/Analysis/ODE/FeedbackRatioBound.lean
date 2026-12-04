@@ -14,8 +14,9 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Tests for the feedback ratio bound
 
-Three concrete pairs `(m, s)`, each with `s` the solution of `s' = α max(m', 0) - ω (s - α m)`
-from `s(0) = 0`, so that the feedback inequality holds with equality:
+Three concrete pairs `(m, s)`, each with `s` the solution of `s' = α max(m', 0) - ω (s - α m)`, so
+that the feedback inequality holds with equality: from `s(0) = 0` for the first two pairs and from
+`s(0) = -1` for the third:
 
 * `m(t) = 1 + t` (increasing), `α = 2`, `ω = 1`, `s(t) = 2 + 2t - 2e^{-t}`;
 * `m(t) = e^{-t}` (decreasing, so `max(m', 0) = 0`), `α = 1`, `ω = 1`, `s(t) = t e^{-t}`;
