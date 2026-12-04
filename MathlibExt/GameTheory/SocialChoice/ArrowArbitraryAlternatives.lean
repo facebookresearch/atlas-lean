@@ -19,13 +19,12 @@ that assumption: the alternatives may form any type, in any universe, with at le
 elements; the electorate stays finite and nonempty.
 
 The proof reduces to the finite theorem. Every type carries a strict total order (Szpilrajn's
-extension of equality). For a finite set `S` of alternatives, a strict profile on `S` extends to
-one on all alternatives by ranking `S` above its complement, ordering `S` as given and the
-complement by that fixed order. Restricting the social order back to `S` gives a Pareto and IIA
-social welfare function on `S`, which has a dictator by the finite theorem, and IIA transfers this
-voter's power to every profile over all alternatives, for pairs inside `S`. Dictators on a set
-with two distinct alternatives are unique, so the dictator of a fixed triple also dictates on the
-triple together with any further pair.
+extension of equality). Fix a finite set `S` containing three distinct alternatives. Extend each
+ballot on `S` by ranking `S` above its complement and using the fixed order on the complement.
+Restricting the social order back to `S` gives a Pareto and IIA rule. The finite theorem gives a
+dictator on `S`, and IIA transfers that voter's comparisons within `S` to every unrestricted
+profile. Two distinct alternatives suffice for uniqueness, not existence, of a dictator. Thus the
+dictator on a fixed triple is also the dictator on that triple together with any further pair.
 -/
 
 @[expose] public section
