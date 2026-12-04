@@ -75,7 +75,8 @@ public theorem IsPPositionSet.preimage {α β : Type*} {R : β → β → Prop} 
   exact ⟨y, hz, hzP⟩
 
 -- For `A, B ⊆ {1, …, n}` with the same reduced positions, the reductions agree: by
--- `slowANimReduction_eq_min` (Lemma 3), each chops at the largest height whose chop is reduced.
+-- `slowANimReduction_eq_min` (Lemma 3), each chops at the largest height whose chop is reduced,
+-- found as in the proof of `slowANimReduced_slowANimReduction`.
 public theorem slowANimReduction_eq_of_reduced_iff {n : ℕ} {A B : Finset ℕ}
     (hA : A ⊆ Finset.Icc 1 n) (hB : B ⊆ Finset.Icc 1 n)
     (h : ∀ p : Fin n → ℕ, SlowANimReduced A p ↔ SlowANimReduced B p) (p : Fin n → ℕ) :

@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GameTheory/SlowANimAllOrAllButOne.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a56cd27a0181a0c1d9e8c0e14c648e9600244cc53fb6b01cbe39e5a405fcca1a", "rationale": "Move and prove slowANimReduced_mem_pPositions_n_sub_one_n_iff from WantedExt/Combinatorics/SlowANimWanted.lean, preserving its name, statement and docstring."}
+    {"path": "MathlibExt/GameTheory/SlowANimAllOrAllButOne.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77acef0ad1dd6d73db7933c9255181798f76fb6e8a45211d7ca4d9e5302b7642", "rationale": "Move and prove slowANimReduced_mem_pPositions_n_sub_one_n_iff from WantedExt/Combinatorics/SlowANimWanted.lean, preserving its name, statement and docstring."}
   ]
 }
