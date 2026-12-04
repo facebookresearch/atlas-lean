@@ -31,7 +31,6 @@ of overhead.
 namespace Cslib.Planning.MotionPlanning.PolygonalWorkspace
 
 open Set
-open VerticalCells
 
 /-- Bottom-left vertex of the outer triangle at scale `S` with offset `δ`. -/
 def triA (S δ : ℝ) : plane := !₂[-3 * S - 2 * δ, -2 * S]
@@ -122,7 +121,6 @@ theorem isClosed_outerTriRegion (S δ : ℝ) : IsClosed (outerTriRegion S δ) :=
           6 * S * p 0 + (6 * S + δ) * p 1 ≤ 6 * S ^ 2 - 2 * S * δ} ∩
         {p : plane | -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ}) :=
     rfl
-  rw [hsub]
   exact IsClosed.inter h1 (IsClosed.inter h2 h3)
 
 /-- The explicit outer-triangle region is bounded. -/
@@ -148,7 +146,7 @@ theorem isBounded_outerTriRegion (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
   have g0 : p.ofLp 0 = p 0 := rfl
   have g1 : p.ofLp 1 = p 1 := rfl
   have hsq : ‖p‖ ^ 2 ≤ (5 * S + 2 * δ) ^ 2 := by
-    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two, g0, g1]
+    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
     have hnn : (0:ℝ) ≤ ‖p 0‖ ^ 2 + ‖p 1‖ ^ 2 := by positivity
     rw [Real.sq_sqrt hnn]
     simp only [Real.norm_eq_abs, sq_abs]
@@ -184,7 +182,6 @@ theorem isOpen_outerTriInterior (S δ : ℝ) : IsOpen (outerTriInterior S δ) :=
           6 * S * p 0 + (6 * S + δ) * p 1 < 6 * S ^ 2 - 2 * S * δ} ∩
         {p : plane | -6 * S * p 0 + δ * p 1 < 18 * S ^ 2 + 10 * S * δ}) :=
     rfl
-  rw [hsub]
   exact IsOpen.inter h1 (IsOpen.inter h2 h3)
 
 /-- The open outer triangle lies inside the closed region. -/
@@ -263,10 +260,8 @@ private theorem not_mem_interior_of_bot (S δ : ℝ) (p : plane)
       abs_of_pos (by linarith : (0:ℝ) < ε / 2)]
     linarith
   have hqmem := hεsub hqball
-  simp only [outerTriRegion, mem_ofPred_eq] at hqmem
   obtain ⟨h1, _h2, _h3⟩ := hqmem
   have hc1 : q 1 = p 1 + -(ε / 2) := by simp [hq, outer_e_down]
-  rw [hc1] at h1
   linarith
 
 /-- Points on the right edge line are outside the interior. -/
@@ -282,7 +277,6 @@ private theorem not_mem_interior_of_right (S δ : ℝ) (hS : 0 < S) (p : plane)
       abs_of_pos (by linarith : (0:ℝ) < ε / 2)]
     linarith
   have hqmem := hεsub hqball
-  simp only [outerTriRegion, mem_ofPred_eq] at hqmem
   obtain ⟨_h1, h2, _h3⟩ := hqmem
   have hc0 : q 0 = p 0 + ε / 2 := by simp [hq, outer_e_right]
   have hc1 : q 1 = p 1 := by simp [hq, outer_e_right]
@@ -303,7 +297,6 @@ private theorem not_mem_interior_of_left (S δ : ℝ) (hS : 0 < S) (p : plane)
       abs_of_pos (by linarith : (0:ℝ) < ε / 2)]
     linarith
   have hqmem := hεsub hqball
-  simp only [outerTriRegion, mem_ofPred_eq] at hqmem
   obtain ⟨_h1, _h2, h3⟩ := hqmem
   have hc0 : q 0 = p 0 + -(ε / 2) := by simp [hq, outer_e_left]
   have hc1 : q 1 = p 1 := by simp [hq, outer_e_left]
@@ -317,9 +310,7 @@ theorem interior_outerTriRegion_eq (S δ : ℝ) (hS : 0 < S) :
   apply Set.eq_of_subset_of_subset
   · intro p hmem
     have hsub : p ∈ outerTriRegion S δ := interior_subset hmem
-    simp only [outerTriRegion, mem_ofPred_eq] at hsub
     obtain ⟨hle1, hle2, hle3⟩ := hsub
-    simp only [outerTriInterior, mem_ofPred_eq]
     have hf1 : -2 * S < p 1 := by
       by_contra hcon
       have heq : p 1 = -2 * S := by linarith
@@ -365,7 +356,6 @@ private theorem seg_triAC_triCD_inter (S δ : ℝ) (hS : 0 < S) :
       have e0c := e0
       rw [hc1, hd0, hb0] at e0c
       linarith [e0c]
-    simp only [Set.mem_singleton_iff]
     ext i
     fin_cases i
     · show a * (-3 * S - 2 * δ) + b * (3 * S) = 3 * S
@@ -373,7 +363,6 @@ private theorem seg_triAC_triCD_inter (S δ : ℝ) (hS : 0 < S) :
     · show a * (-2 * S) + b * (-2 * S) = -2 * S
       linear_combination -2 * S * hab
   · intro hp
-    simp only [Set.mem_singleton_iff] at hp
     subst hp
     exact ⟨right_mem_segment ℝ (triA S δ) (triC S),
       left_mem_segment ℝ (triC S) (triD S δ)⟩
@@ -409,11 +398,9 @@ private theorem seg_triCD_triDA_inter (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ) :
       · exact absurd h hpos.ne'
     have hb1 : b = 1 := by linarith [hbd, hd0]
     have ha0 : a = 0 := by linarith [hab, hb1]
-    simp only [Set.mem_singleton_iff]
     rw [ha0, hb1]
     simp
   · intro hp
-    simp only [Set.mem_singleton_iff] at hp
     subst hp
     exact ⟨right_mem_segment ℝ (triC S) (triD S δ),
       left_mem_segment ℝ (triD S δ) (triA S δ)⟩
@@ -436,11 +423,9 @@ private theorem seg_triDA_triAC_inter (S δ : ℝ) (hS : 0 < S) :
       mul_left_cancel₀ (ne_of_gt hS) e1'
     have ha0 : a = 0 := by linarith [e1'', hab, hcd]
     have hb1 : b = 1 := by linarith [hab, ha0]
-    simp only [Set.mem_singleton_iff]
     rw [ha0, hb1]
     simp
   · intro hp
-    simp only [Set.mem_singleton_iff] at hp
     subst hp
     exact ⟨right_mem_segment ℝ (triD S δ) (triA S δ),
       left_mem_segment ℝ (triA S δ) (triC S)⟩
@@ -490,13 +475,12 @@ private theorem seg_mem_AC_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     have hpx_lo : -3 * S - 2 * δ ≤ p 0 := le_of_mul_le_mul_left h3' hS6
     set t : ℝ := (p 0 + 3 * S + 2 * δ) / (6 * S + 2 * δ) with ht
     have ht0 : (0:ℝ) ≤ t := by
-      rw [ht]
       exact div_nonneg (by linarith) hpos.le
     have ht1 : t ≤ 1 := by
-      rw [ht, div_le_one hpos]
+      rw [div_le_one hpos]
       linarith
     have htmul : t * (6 * S + 2 * δ) = p 0 + 3 * S + 2 * δ := by
-      rw [ht, div_mul_cancel₀ _ hpos.ne']
+      rw [div_mul_cancel₀ _ hpos.ne']
     refine ⟨1 - t, t, by linarith, ht0, by ring, ?_⟩
     ext i
     fin_cases i
@@ -546,13 +530,12 @@ private theorem seg_mem_CD_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     have hp1_hi : p 1 ≤ 4 * S := le_of_mul_le_mul_left hsum hpos2
     set t : ℝ := (p 1 + 2 * S) / (6 * S) with ht
     have ht0 : (0:ℝ) ≤ t := by
-      rw [ht]
       exact div_nonneg (by linarith) hS6.le
     have ht1 : t ≤ 1 := by
-      rw [ht, div_le_one hS6]
+      rw [div_le_one hS6]
       linarith
     have htmul : t * (6 * S) = p 1 + 2 * S := by
-      rw [ht, div_mul_cancel₀ _ hS6.ne']
+      rw [div_mul_cancel₀ _ hS6.ne']
     refine ⟨1 - t, t, by linarith, ht0, by ring, ?_⟩
     ext i
     fin_cases i
@@ -608,13 +591,12 @@ private theorem seg_mem_DA_iff (S δ : ℝ) (hS : 0 < S) (hδ : 0 < δ)
     have hp1_hi : p 1 ≤ 4 * S := le_of_mul_le_mul_left hsum hpos2
     set t : ℝ := (p 1 + 2 * S) / (6 * S) with ht
     have ht0 : (0:ℝ) ≤ t := by
-      rw [ht]
       exact div_nonneg (by linarith) hS6.le
     have ht1 : t ≤ 1 := by
-      rw [ht, div_le_one hS6]
+      rw [div_le_one hS6]
       linarith
     have htmul : t * (6 * S) = p 1 + 2 * S := by
-      rw [ht, div_mul_cancel₀ _ hS6.ne']
+      rw [div_mul_cancel₀ _ hS6.ne']
     refine ⟨t, 1 - t, ht0, by linarith, by ring, ?_⟩
     ext i
     fin_cases i
@@ -747,7 +729,7 @@ private theorem outerTri_boundary_unfold (S δ : ℝ) :
     rw [outerTri_cyclicEdges]
   rw [h]
   ext p
-  simp only [mem_ofPred_eq, mem_union, List.mem_cons, List.not_mem_nil, or_false]
+  simp only [List.mem_cons, List.not_mem_nil, or_false]
   constructor
   · rintro ⟨e, he, hp⟩
     rcases he with rfl | rfl | rfl
@@ -851,7 +833,6 @@ private theorem mem_quarterBox_of_convex_comb {S : ℝ} {x y : plane}
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   have h1 : (a • x + b • y) 1 = a * x 1 + b * y 1 := by
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  rw [h0, h1]
   refine ⟨?_, ?_⟩
   · calc |a * x 0 + b * y 0| ≤ |a * x 0| + |b * y 0| := abs_add_le _ _
       _ = a * |x 0| + b * |y 0| := by
@@ -873,7 +854,6 @@ private theorem exists_add_smul_mem_frontier_of_mem {s : Set plane}
   have hcont : Continuous fun t : ℝ => p + t • u := by fun_prop
   have hTclosed : IsClosed T := by
     have hTeq : T = Set.Ici 0 ∩ (fun t : ℝ => p + t • u) ⁻¹' s := rfl
-    rw [hTeq]
     exact IsClosed.inter isClosed_Ici (IsClosed.preimage hcont hsclosed)
   obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hsb
   have hnpos : (0 : ℝ) < ‖u‖ := norm_pos_iff.mpr hu
@@ -881,7 +861,6 @@ private theorem exists_add_smul_mem_frontier_of_mem {s : Set plane}
     refine ⟨(C + ‖p‖) / ‖u‖, fun t ht => ?_⟩
     obtain ⟨ht0, hmem⟩ := ht
     have hdist : dist (p + t • u) p ≤ C + ‖p‖ := by
-      rw [dist_eq_norm]
       calc ‖(p + t • u) - p‖ ≤ ‖p + t • u‖ + ‖p‖ := norm_sub_le _ _
         _ ≤ C + ‖p‖ := by linarith [hC _ hmem]
     have htu : t * ‖u‖ = dist (p + t • u) p := by
@@ -956,7 +935,7 @@ private theorem subset_convex_of_frontier_subset {s U : Set plane}
         exact div_nonneg ht1 (le_of_lt hpos)
       have hsum : lam + (1 - lam) = 1 := by ring
       have key : lam * t1 = (1 - lam) * t2 := by
-        rw [hlamdef, hlam1]
+        rw [hlam1]
         ring
       have hvec : lam • (p + t1 • u0) + (1 - lam) • (p + t2 • (-u0)) = p := by
         simp only [smul_add, smul_smul]
@@ -1004,7 +983,6 @@ private theorem convex_outerTriInterior (S δ : ℝ) :
   have h1 : (a • x + b • y) 1 = a * x 1 + b * y 1 := by
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   have g1 : -2 * S < (a • x + b • y) 1 := by
-    rw [h1]
     exact convex_Ioi (-2 * S) hx1 hy1 ha hb hab
   have g2 : 6 * S * ((a • x + b • y) 0) + (6 * S + δ) * ((a • x + b • y) 1) <
       6 * S ^ 2 - 2 * S * δ := by
@@ -1276,11 +1254,12 @@ private theorem clamp_mem_boundedWorkspace {obs : List Poly}
   · rw [boundedWorkspace_holes]
     exact clamp_mem_planeFree hpstr hp
 
-/-- Common enclosing-workspace construction for a query pair: a radius
-bounding every obstacle vertex and query coordinate, the bounded
-workspace at that radius in general position with three extra
-vertices, clamp invariance of the queries, and the comparisons between
-its free space and the whole-plane free space. -/
+/-- Common enclosing-workspace construction for a query pair: some
+radius and bounded workspace with the obstacles as holes, in general
+position with three extra vertices, such that clamping at the radius
+fixes both queries, sends whole-plane free points into the workspace
+free space, and the workspace free space lies in the whole-plane free
+space. -/
 private theorem exists_enclosing_workspace {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
     {qI qG : plane} :
@@ -1288,11 +1267,7 @@ private theorem exists_enclosing_workspace {obs : List Poly}
       W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
       clampPlane (R₀ + 1) qI = qI ∧ clampPlane (R₀ + 1) qG = qG ∧
       (∀ p ∈ planeFree obs, clampPlane (R₀ + 1) p ∈ W.freeSpace) ∧
-      W.freeSpace ⊆ planeFree obs ∧
-      (∀ q ∈ planeFree obs, |q 0| ≤ R₀ + 1 → |q 1| ≤ R₀ + 1 →
-        q ∈ W.freeSpace) ∧
-      |qI 0| ≤ R₀ + 1 ∧ |qI 1| ≤ R₀ + 1 ∧
-      |qG 0| ≤ R₀ + 1 ∧ |qG 1| ≤ R₀ + 1 := by
+      W.freeSpace ⊆ planeFree obs := by
   set cl : List ℝ := (obs.map Poly.vertices).flatten.map (fun p => p 0) ++
     (obs.map Poly.vertices).flatten.map (fun p => p 1) ++
     [qI 0, qI 1, qG 0, qG 1] with hcl
@@ -1385,18 +1360,9 @@ private theorem exists_enclosing_workspace {obs : List Poly}
     obtain ⟨-, hx2⟩ := hx
     exact hx2
   refine ⟨R₀, boundedWorkspace hdis hS hδ hδS hverts, hWh, hGPW, hcount,
-    hqIfix, hqGfix, ?_, hsub, ?_, ?_, ?_, ?_, ?_⟩
-  · intro p hp
-    exact clamp_mem_boundedWorkspace hdis hS hδ hδS hverts hp hpstr
-  · intro q hq hq0 hq1
-    have hq0le : |q 0| ≤ (4 * R₀ + 4) / 4 := by linarith
-    have hq1le : |q 1| ≤ (4 * R₀ + 4) / 4 := by linarith
-    exact ⟨mem_interior_outerTriPoly_of_quarterBox _ _ hS hδ hδS
-      hq0le hq1le, hq⟩
-  · exact le_trans (le_of_lt hqI0lt) (by linarith)
-  · exact le_trans (le_of_lt hqI1lt) (by linarith)
-  · exact le_trans (le_of_lt hqG0lt) (by linarith)
-  · exact le_trans (le_of_lt hqG1lt) (by linarith)
+    hqIfix, hqGfix, ?_, hsub⟩
+  intro p hp
+  exact clamp_mem_boundedWorkspace hdis hS hδ hδS hverts hp hpstr
 
 /-- For every whole-plane query there is an enclosing bounded
 workspace in general position whose holes are the obstacles, with
@@ -1408,10 +1374,13 @@ theorem exists_boundedWorkspace {obs : List Poly}
     ∃ W : Workspace, W.holes = obs ∧ W.GeneralPosition ∧
       W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
       qI ∈ W.freeSpace ∧ qG ∈ W.freeSpace := by
-  obtain ⟨_R₀, W, hWh, hGPW, hcount, -, -, -, -, hmem, hqI0, hqI1, hqG0,
-    hqG1⟩ := exists_enclosing_workspace hdis hGP
-  exact ⟨W, hWh, hGPW, hcount, hmem qI hqI hqI0 hqI1,
-    hmem qG hqG hqG0 hqG1⟩
+  obtain ⟨R₀, W, hWh, hGPW, hcount, hqIfix, hqGfix, hclamp, -⟩ :=
+    exists_enclosing_workspace hdis hGP (qI := qI) (qG := qG)
+  refine ⟨W, hWh, hGPW, hcount, ?_, ?_⟩
+  · have h := hclamp qI hqI
+    rwa [hqIfix] at h
+  · have h := hclamp qG hqG
+    rwa [hqGfix] at h
 
 /-- Whole-plane connectivity reduces to bounded-workspace
 connectivity: for every query pair some enclosing workspace in
@@ -1423,8 +1392,8 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
     ∃ W : Workspace, W.holes = obs ∧ W.GeneralPosition ∧
       W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
       (JoinedIn (planeFree obs) qI qG ↔ JoinedIn W.freeSpace qI qG) := by
-  obtain ⟨R₀, W, hWh, hGPW, hcount, hqIfix, hqGfix, hclamp, hsub, -,
-    -, -, -, -⟩ := exists_enclosing_workspace hdis hGP
+  obtain ⟨R₀, W, hWh, hGPW, hcount, hqIfix, hqGfix, hclamp, hsub⟩ :=
+    exists_enclosing_workspace hdis hGP
   refine ⟨W, hWh, hGPW, hcount, ?_⟩
   constructor
   · intro hJ
