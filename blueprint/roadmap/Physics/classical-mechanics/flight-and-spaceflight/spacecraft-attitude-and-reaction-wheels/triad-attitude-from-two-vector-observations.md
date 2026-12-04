@@ -42,11 +42,16 @@ For part 3, a rotation $A$ preserves cross products, so $A r_1 = b_1$ and $A r_2
 
 ## Depends on
 
-None.
+- [Oriented cross product in Euclidean three-space](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
 
 ## Proof depends on
 
-None.
+- [Oriented cross product in Euclidean three-space](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
+- [An orthogonal map transforms cross products with its determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
+- [Orthogonality of the cross product](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-self-cross.md)
+- [The vector triple-product identity](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross-cross-eq-smul-sub-smul.md)
+- [The scalar triple product equals a determinant](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-cross-eq-det.md): each orthonormal frame completed by its oriented cross product has determinant one.
+- [Lagrange’s identity for two cross products](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-cross-cross.md)
 
 ## Sources
 

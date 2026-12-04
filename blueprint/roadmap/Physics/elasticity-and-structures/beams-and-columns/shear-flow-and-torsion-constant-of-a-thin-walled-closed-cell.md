@@ -1,6 +1,6 @@
 # Shear flow and torsion constant of a thin-walled closed cell
 
-This page states Bredt's formulas for a single-cell thin-walled closed section with a smooth simple midline and varying positive wall thickness, in the thin-wall model in which shear stress is tangent to the midline and uniform through the thickness, longitudinal normal-stress gradients are neglected, and the section warps freely. The analogous [rectangular cell](prismatic-members/closed-cell-torsion-constant-eq.md) is the case of four straight walls of equal thickness.
+This page states Bredt's formulas for a single-cell thin-walled closed section with a smooth simple midline and varying positive wall thickness, in the thin-wall model in which shear stress is tangent to the midline and uniform through the thickness, longitudinal normal-stress gradients are neglected, and the section warps freely. The [uniform-thickness rectangular cell](prismatic-members/closed-cell-torsion-constant-eq.md) is a piecewise-smooth analogue: its four corners fall outside the regularity assumption below.
 
 **Theorem.** Let $\rho : \mathbb{R} \to \mathbb{R}^2$ be a continuously differentiable, $2\pi$-periodic parametrization of the wall midline with $\rho'(p) \ne 0$ for all $p$, and let
 

@@ -8,9 +8,11 @@ $$
 \widehat u=\frac{s\,d}{\Delta t}.
 $$
 
-For example, $s=0.1$ millimeters per pixel and a displacement of three pixels in ten milliseconds represent a mean speed of $0.03$ meters per second in the displacement direction. A projective or spatially varying calibration cannot in general be reduced to this one scalar.
+## Interpretation
 
-Even an exact displacement of a single tracer gives the tracer's velocity *averaged along its path* during the interval, not the instantaneous velocity at a fixed point. A real window estimates pattern displacement, commonly by cross-correlation. Nonuniform displacement across the window, traces leaving the plane, and tracer slip can all prevent this estimate from representing a local fluid velocity. Uncertainty in image scale, displacement and timing must be distinguished from this model discrepancy.
+For example, with a scale of $0.1$ millimeters per pixel, a three-pixel displacement in ten milliseconds gives an estimated mean velocity of magnitude $0.03$ meters per second in the displacement direction. The speed averaged along a curved path can be larger. A projective or spatially varying calibration cannot in general be reduced to this one scalar.
+
+Even an exact displacement of a single tracer gives the tracer's velocity *averaged along its path* during the interval, not the instantaneous velocity at a fixed point. A real window estimates pattern displacement, commonly by cross-correlation. Nonuniform displacement across the window, tracers leaving the plane, and tracer slip can all prevent this estimate from representing a local fluid velocity. Uncertainty in image scale, displacement and timing must be distinguished from this model discrepancy.
 
 ## Depends on
 

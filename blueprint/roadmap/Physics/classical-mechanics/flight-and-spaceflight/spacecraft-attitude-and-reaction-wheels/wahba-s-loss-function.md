@@ -6,7 +6,11 @@ $$
 L(A) = \frac12 \sum_{i=1}^{n} a_i \,\lVert b_i - A r_i \rVert^2 ,
 $$
 
-where $\lVert \cdot \rVert$ is the Euclidean norm. Wahba's problem is to minimize $L$ over the special orthogonal group $SO(3) = \{A : A^{\mathsf T} A = I,\ \det A = 1\}$, and a minimizer is called an optimal attitude matrix. An attitude matrix maps the reference-frame components of a vector to its body-frame components, so error-free measurements satisfy $b_i = A r_i$ for every $i$, and then $L(A) = 0$.
+where $\lVert \cdot \rVert$ is the Euclidean norm. Wahba's problem is to minimize $L$ over the special orthogonal group $SO(3) = \{A : A^{\mathsf T} A = I,\ \det A = 1\}$, and a minimizer is called an optimal attitude matrix. An attitude matrix maps reference-frame components to body-frame components.
+
+## Remarks
+
+For an exact fit the measurements satisfy $b_i = A r_i$ for every $i$, and then $L(A) = 0$.
 
 The weights are not normalized: multiplying all of them by the same positive number multiplies $L$ by that number and leaves its minimizers over $SO(3)$ unchanged. Choosing $a_i = \sigma_i^{-2}$ for positive measurement standard deviations $\sigma_i$ gives larger weights to more precise observations.
 

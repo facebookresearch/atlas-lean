@@ -1,6 +1,6 @@
 # Kelvin–Helmholtz instability of a vortex sheet
 
-Two inviscid fluid layers sliding past each other along a flat interface have, in the linearized theory, normal modes whose frequency solves a quadratic. Without gravity and surface tension every wavelength grows; gravity with the heavier fluid below stabilizes long waves, surface tension stabilizes short ones, and with both a finite velocity difference is needed.
+Two inviscid fluid layers sliding past each other along a flat interface have, in the linearized theory, normal modes whose frequency solves a quadratic. For unequal layer velocities without gravity or surface tension, every wavelength has a growing mode; gravity with the heavier fluid below stabilizes long waves, surface tension stabilizes short ones, and with both a finite velocity difference is needed.
 
 Let $\rho_1, \rho_2 > 0$, $U_1, U_2 \in \mathbb R$, $g \ge 0$ and $\gamma \ge 0$. In the base state, fluid 1 of density $\rho_1$ fills $z > 0$ with velocity $U_1 e_x$, fluid 2 of density $\rho_2$ fills $z < 0$ with velocity $U_2 e_x$, gravity is $-g e_z$, and the interface $z = 0$ carries surface tension $\gamma$. The linearized problem for two-dimensional irrotational disturbances, with velocity potentials $\phi_1(x, z, t)$ for $z > 0$ and $\phi_2(x, z, t)$ for $z < 0$ and interface displacement $z = \eta(x, t)$, is
 
@@ -50,7 +50,7 @@ Item 4 follows because $D(k) < 0$ means
 
 $$(U_1 - U_2)^2 > \frac{\rho_1 + \rho_2}{\rho_1\rho_2}\Big(\gamma k + \frac{g(\rho_2 - \rho_1)}{k}\Big),$$
 
-and the right side is smallest at $k^2 = g(\rho_2 - \rho_1)/\gamma$. With $U_1 = U_2 = 0$ and $\rho_1 > \rho_2$ the same relation describes the Rayleigh–Taylor instability of a heavy fluid above a light one. The interface carries a sheet of vorticity of strength $U_1 - U_2$ per unit length, which the growing mode rolls up; in a real fluid viscosity smooths the sheet into a shear layer and limits the analysis to wavelengths long compared with that layer.
+and the right side is smallest at $k^2 = g(\rho_2 - \rho_1)/\gamma$. With $U_1 = U_2 = 0$ and $\rho_1 > \rho_2$ the same relation describes the Rayleigh–Taylor instability of a heavy fluid above a light one. The interface carries a sheet of vorticity of strength $U_1 - U_2$ per unit length. A linear mode remains sinusoidal; roll-up can occur during the subsequent nonlinear evolution. In a real fluid, viscosity smooths the sheet into a shear layer and limits this analysis to wavelengths long compared with the layer thickness.
 
 ## Sources
 
