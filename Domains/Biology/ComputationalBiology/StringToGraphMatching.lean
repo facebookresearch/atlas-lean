@@ -38,10 +38,12 @@ the bound on the number of label edits.
 
 ## Main results
 
-* `hasCompatiblePath_iff_of_length_eq`: when all labels and all blocks of the query have one
-  positive length, a compatible path is a path that reads equal blocks at equal vertices.
+* `hasCompatiblePath_iff_of_length_eq`: when all labels and all `h` blocks of the query have one
+  positive length, the labeled graph has a compatible path exactly when it has a path with `h`
+  vertices that reads equal blocks at equal vertices.
 * `hasCompatiblePath_iff_exists_nodup_of_length_one` (Lemma 1): with labels of length one and a
-  query of pairwise distinct symbols, compatible paths are simple paths with `|s|` vertices.
+  query of pairwise distinct symbols, the labeled graph has a compatible path exactly when it has a
+  simple path with `|s|` vertices.
 * `hasCompatiblePath_binaryQuery_iff` (Lemma 2): the binary reduction from simple paths.
 * `isCompatible_iff_exists_isRestrictedApproxMatching`: compatibility is feasibility of
   restricted approximate matching.
