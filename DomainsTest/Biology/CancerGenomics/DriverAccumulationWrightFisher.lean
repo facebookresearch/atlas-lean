@@ -92,10 +92,15 @@ theorem relFitness_zero : relFitness P₁ 0 a1 = 0 := by
 /-! ### Child classes -/
 
 theorem reachTopProb_P₁_a0 : reachTopProb P₁ a0 = 1 / 2 := by
-  rw [reachTopProb_eq_sum]
+  norm_num [reachTopProb, binomTail]
+
+theorem reachTopProb_P₁_a0_ne_one : reachTopProb P₁ a0 ≠ 1 := by
+  rw [reachTopProb_P₁_a0]
   norm_num
 
-theorem reachTopProb_P₁_a1 : reachTopProb P₁ a1 = 1 := reachTopProb_last P₁
+/-- A top-class parent: `binomTail 0 0 u = 1`. -/
+theorem reachTopProb_P₁_a1 : reachTopProb P₁ a1 = 1 := by
+  norm_num [reachTopProb, binomTail_zero]
 
 theorem childClassProb_P₂_c0_c0 : childClassProb P₂ c0 c0 = 1 / 8 := by
   simp [childClassProb]
@@ -109,7 +114,7 @@ theorem childClassProb_P₂_c0_c1 : childClassProb P₂ c0 c1 = 3 / 8 := by
 not the exact-two mass `3/8`. -/
 theorem childClassProb_P₂_c0_c2 : childClassProb P₂ c0 c2 = 1 / 2 := by
   simp only [childClassProb, lt_self_iff_false, ↓reduceIte]
-  rw [reachTopProb_eq_sum]
+  rw [reachTopProb, binomTail]
   rw [show Finset.Icc (P₂.k - ((c0 : Fin (P₂.k + 1)) : ℕ)) (P₂.d - ((c0 : Fin (P₂.k + 1)) : ℕ))
     = {2, 3} by decide]
   norm_num
@@ -124,7 +129,7 @@ theorem childClassProb_P₂_c1_c0 : childClassProb P₂ c1 c0 = 0 := by
 
 theorem childClassProb_P₂_c1_c2 : childClassProb P₂ c1 c2 = 3 / 4 := by
   simp only [childClassProb, lt_self_iff_false, ↓reduceIte]
-  rw [reachTopProb_eq_sum]
+  rw [reachTopProb, binomTail]
   rw [show Finset.Icc (P₂.k - ((c1 : Fin (P₂.k + 1)) : ℕ)) (P₂.d - ((c1 : Fin (P₂.k + 1)) : ℕ))
     = {1, 2} by decide]
   norm_num
