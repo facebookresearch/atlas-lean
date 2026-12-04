@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.GameTheory.SlowANim
@@ -30,15 +29,16 @@ public import MathlibExt.GameTheory.SlowANimPlayableGraph
 /-!
 # P-positions of Slow`A`-Nim
 
-Statements from Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite
-Families of Slow`A`-Nim*, INTEGERS 26 (2026), Article G3 (arXiv:2404.06608v3).
+This module states nothing of its own: it re-exports the modules of `MathlibExt` that prove
+results of Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
+Slow`A`-Nim*, INTEGERS 26 (2026), Article G3 (arXiv:2404.06608v3).
 
 `SN(n, A)` is played on `n` stacks (a position is `p : Fin n → ℕ`); a move selects a nonempty
 set `S` of `|S| ∈ A` nonempty stacks and removes exactly one token from each. The paper takes
-`A ⊆ {1, …, n}`; every statement below carries that hypothesis. P-positions are the existing
-`MetaMathlibExt.SpragueGrundy.IsP` of the game `slowANimGame n A`. The paper writes positions
-in canonical (non-decreasing) form; here stacks are labelled and canonical form is imposed
-only where a statement refers to it (Theorem 3).
+`A ⊆ {1, …, n}`. P-positions are the existing `MetaMathlibExt.SpragueGrundy.IsP` of the game
+`slowANimGame n A`. The paper writes positions in canonical (non-decreasing) form; in the modules
+re-exported here, stacks are labelled and canonical form is imposed only where a statement refers
+to it (Theorem 3).
 -/
 
 namespace MetaMathlibExt

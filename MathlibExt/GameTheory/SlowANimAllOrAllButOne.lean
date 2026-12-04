@@ -42,16 +42,17 @@ As in the source, the proof applies Proposition 7 (`isPPositionSet_extend`) to t
 $n - 1$ stacks, whose P-positions Theorem 6 gives
 (`slowANimReduced_n_sub_one_isPPositionSet`), the added moves on all stacks, and the set $Q$ of
 the positions with $s = n - 2$ and $o = n$. For $n \ge 2$ both games have the same reduced
-positions and the same reductions, as their least move size is $n - 1$
-(`slowANimReduced_n_sub_one_n_iff`, `slowANimReduction_n_sub_one_n`). For $n \ge 2$, a move on
-all stacks from a reduced position that needs reduction has the same reduction as the move that
+positions, by the NIRB criterion (Theorem 4), as their least move size is $n - 1$, hence the same
+reductions (`slowANimReduction_eq_of_reduced_iff`), and Theorem 6 carries over to the reduced
+positions of Slow $\{n - 1, n\}$-Nim along `IsPPositionSet.preimage`. For $n \ge 2$, a move on all
+stacks from a reduced position needs reduction only when the total is $(n - 1)$ times the largest
+height, by Lemma 4 (`slowANim_generalReduction`), and its reduction is then that of the move that
 omits a maximal stack, so it is a move of Slow $\{n - 1\}$-Nim in the playable graph.
 
-Supporting lemmas, public for reuse: `IsPPositionSet.preimage` (a set of P-positions pulled back
-along a surjection is one for the pulled-back moves), `slowANimReduction_eq_of_reduced_iff` (for
-$A, B \subseteq \{1, \dots, n\}$ with the same reduced positions, the reductions agree) and
-`mem_slowANimMoves_n_sub_one_n_iff` (for $n \ge 1$, a move of Slow $\{n - 1, n\}$-Nim plays on
-$n - 1$ stacks or on all of them).
+For $n = 2$, the source's argument for condition 3 of Proposition 7, that playing on all stacks
+from a position with $s = n - 2$ and $o = n$ needs no reduction as $s \notin \{0, n - 1\}$, does not
+apply, as $n - 2 = 0$; the proof rules that reduction out separately: the total would equal the
+largest height, although both stacks are nonempty.
 
 ## References
 
@@ -64,69 +65,47 @@ namespace MetaMathlibExt
 
 open slowANimAllButOne
 
--- Relabelling positions along a surjection `f` keeps a set of P-positions: if `P` is a set of
--- P-positions for `R`, then `f ⁻¹' P` is one for the moves `fun x y => R (f x) (f y)`.
-public theorem IsPPositionSet.preimage {α β : Type*} {R : β → β → Prop} {P : Set β}
-    (hP : IsPPositionSet R P) {f : α → β} (hf : Function.Surjective f) :
-    IsPPositionSet (fun x y => R (f x) (f y)) (f ⁻¹' P) := by
-  refine ⟨fun x y hx hxy hy => hP.1 _ _ hx hxy hy, fun x hx => ?_⟩
-  obtain ⟨z, hz, hzP⟩ := hP.2 (f x) hx
-  obtain ⟨y, rfl⟩ := hf z
-  exact ⟨y, hz, hzP⟩
+namespace slowANimAllOrAllButOne
 
--- For `A, B ⊆ {1, …, n}` with the same reduced positions, the reductions agree: by
--- `slowANimReduction_eq_min` (Lemma 3), each chops at the largest height whose chop is reduced,
--- found as in the proof of `slowANimReduced_slowANimReduction`.
-public theorem slowANimReduction_eq_of_reduced_iff {n : ℕ} {A B : Finset ℕ}
-    (hA : A ⊆ Finset.Icc 1 n) (hB : B ⊆ Finset.Icc 1 n)
-    (h : ∀ p : Fin n → ℕ, SlowANimReduced A p ↔ SlowANimReduced B p) (p : Fin n → ℕ) :
-    slowANimReduction A p = slowANimReduction B p := by
-  classical
-  let caps := (Finset.Iic (Finset.univ.sup p)).filter fun m =>
-    SlowANimReduced A (fun i => min (p i) m)
-  have hne : caps.Nonempty := ⟨0, by simp [caps, slowANimReduced_zero]⟩
-  obtain ⟨hm, hred⟩ := Finset.mem_filter.mp (Finset.max'_mem caps hne)
-  have hmax (k : ℕ) (hk : caps.max' hne < k) (htop : k ≤ Finset.univ.sup p) :
-      ¬ SlowANimReduced A fun i => min (p i) k := fun hkred => (not_le_of_gt hk)
-    (Finset.le_max' caps k (Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr htop, hkred⟩))
-  rw [slowANimReduction_eq_min n A hA p _ (Finset.mem_Iic.mp hm) hred hmax,
-    slowANimReduction_eq_min n B hB p _ (Finset.mem_Iic.mp hm) ((h _).mp hred)
-      fun k hk htop => (h _).not.mp (hmax k hk htop)]
+-- For `n ≥ 2`, `{n - 1} ⊆ {1, …, n}`.
+private theorem subset_n_sub_one {n : ℕ} (hn : 2 ≤ n) :
+    ({n - 1} : Finset ℕ) ⊆ Finset.Icc 1 n := by
+  simp only [Finset.singleton_subset_iff, Finset.mem_Icc]
+  omega
+
+-- For `n ≥ 2`, `{n - 1, n} ⊆ {1, …, n}`, and its least element is `n - 1`.
+private theorem subset_n_sub_one_n {n : ℕ} (hn : 2 ≤ n) :
+    ({n - 1, n} : Finset ℕ) ⊆ Finset.Icc 1 n ∧
+      ({n - 1, n} : Finset ℕ).min' (Finset.insert_nonempty _ _) = n - 1 := by
+  refine ⟨fun x hx => ?_, ?_⟩
+  · simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    simp only [Finset.mem_Icc]
+    omega
+  · rw [Finset.min'_insert _ _ (Finset.singleton_nonempty _), Finset.min'_singleton]
+    omega
+
+-- For `n ≥ 2`, the NIRB criterion (Theorem 4, `slowANimReduced_iff_nirb`) for Slow {n - 1}-Nim.
+private theorem reduced_iff_nirb {n : ℕ} (hn : 2 ≤ n) (v : Fin n → ℕ) :
+    SlowANimReduced {n - 1} v ↔ (n - 1) * Finset.univ.sup v ≤ ∑ i, v i := by
+  simpa using
+    slowANimReduced_iff_nirb n {n - 1} (subset_n_sub_one hn) (Finset.singleton_nonempty _) v
 
 -- For `n ≥ 2`, Slow {n - 1, n}-Nim and Slow {n - 1}-Nim have the same reduced positions, by the
 -- NIRB criterion, as both least move sizes are `n - 1`.
-public theorem slowANimReduced_n_sub_one_n_iff {n : ℕ} (hn : 2 ≤ n) (p : Fin n → ℕ) :
+private theorem reduced_n_sub_one_n_iff {n : ℕ} (hn : 2 ≤ n) (p : Fin n → ℕ) :
     SlowANimReduced {n - 1, n} p ↔ SlowANimReduced {n - 1} p := by
-  have hA : ({n - 1} : Finset ℕ) ⊆ Finset.Icc 1 n := by
-    simp only [Finset.singleton_subset_iff, Finset.mem_Icc]
-    omega
-  have hB : ({n - 1, n} : Finset ℕ) ⊆ Finset.Icc 1 n := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_Icc]
-    omega
-  have hmin : ({n - 1, n} : Finset ℕ).min' (Finset.insert_nonempty _ _) = n - 1 :=
-    le_antisymm (Finset.min'_le _ _ (Finset.mem_insert_self _ _))
-      (Finset.le_min' _ _ _ fun y hy => by
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-        omega)
-  rw [slowANimReduced_iff_nirb n _ hB (Finset.insert_nonempty _ _),
-    slowANimReduced_iff_nirb n _ hA (Finset.singleton_nonempty _), hmin, Finset.min'_singleton]
+  obtain ⟨hB, hmin⟩ := subset_n_sub_one_n hn
+  rw [slowANimReduced_iff_nirb n _ hB (Finset.insert_nonempty _ _), hmin, reduced_iff_nirb hn]
 
--- For `n ≥ 2`, hence the same reductions.
-public theorem slowANimReduction_n_sub_one_n {n : ℕ} (hn : 2 ≤ n) (p : Fin n → ℕ) :
-    slowANimReduction {n - 1, n} p = slowANimReduction {n - 1} p := by
-  apply slowANimReduction_eq_of_reduced_iff _ _ (slowANimReduced_n_sub_one_n_iff hn)
-  · intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_Icc]
-    omega
-  · simp only [Finset.singleton_subset_iff, Finset.mem_Icc]
-    omega
+-- For `n ≥ 2`, hence the same reductions (`slowANimReduction_eq_of_reduced_iff`).
+private theorem reduction_n_sub_one_n {n : ℕ} (hn : 2 ≤ n) (p : Fin n → ℕ) :
+    slowANimReduction {n - 1, n} p = slowANimReduction {n - 1} p :=
+  slowANimReduction_eq_of_reduced_iff (subset_n_sub_one_n hn).1 (subset_n_sub_one hn)
+    (reduced_n_sub_one_n_iff hn) p
 
 -- For `n ≥ 1`, a move of Slow {n - 1, n}-Nim plays on `n - 1` stacks, as in Slow {n - 1}-Nim, or
 -- on all `n` stacks, all of them nonempty.
-public theorem mem_slowANimMoves_n_sub_one_n_iff {n : ℕ} (hn : 1 ≤ n) {p q : Fin n → ℕ} :
+private theorem mem_moves_n_sub_one_n_iff {n : ℕ} (hn : 1 ≤ n) {p q : Fin n → ℕ} :
     q ∈ slowANimMoves {n - 1, n} p ↔
       q ∈ slowANimMoves {n - 1} p ∨ ((∀ i, 1 ≤ p i) ∧ q = slowANimAfter p Finset.univ) := by
   simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
@@ -142,18 +121,34 @@ public theorem mem_slowANimMoves_n_sub_one_n_iff {n : ℕ} (hn : 1 ≤ n) {p q :
     · exact ⟨Finset.univ, ⟨⟨⟨0, hn⟩, Finset.mem_univ _⟩,
         Or.inr (by rw [Finset.card_univ, Fintype.card_fin]), fun i _ => hpos i⟩, rfl⟩
 
-namespace slowANimAllOrAllButOne
+-- All stacks but `j` are `n - 1` stacks.
+private theorem card_univ_erase {n : ℕ} (j : Fin n) : (Finset.univ.erase j).card = n - 1 := by
+  rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
 
--- Playing on all `n` stacks lowers each by one: with all of them nonempty, it removes `n` tokens
--- and changes every parity (`lower_sum` and `lower_odds` of `SlowANimReducedOptions`).
+-- For `n ≥ 2`, playing on all stacks but `j`, each of them nonempty, is a move of
+-- Slow {n - 1}-Nim.
+private theorem erase_mem_moves {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ} (j : Fin n)
+    (hp : ∀ i ∈ Finset.univ.erase j, 1 ≤ p i) :
+    slowANimAfter p (Finset.univ.erase j) ∈ slowANimMoves {n - 1} p := by
+  have hS := card_univ_erase j
+  simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter]
+  refine ⟨_, ⟨Finset.mem_univ _, Finset.card_pos.mp (by omega), ?_, hp⟩, rfl⟩
+  rw [hS]
+  exact Finset.mem_singleton_self _
+
+-- Playing on all stacks takes one token from each nonempty stack, as `lower` of
+-- `SlowANimReducedOptions` does.
 private theorem after_univ_eq {n : ℕ} (p : Fin n → ℕ) : slowANimAfter p Finset.univ = lower p := by
   funext i
   simp [slowANimAfter, lower]
 
+-- With every stack nonempty, playing on all `n` stacks removes `n` tokens
+-- (`sum_slowANimAfter_add_card`) and changes the parity of every stack (`lower_odds` of
+-- `SlowANimReducedOptions`).
 private theorem sum_after_univ {n : ℕ} {p : Fin n → ℕ} (hpos : ∀ i, 1 ≤ p i) :
     (∑ i, slowANimAfter p Finset.univ i) + n = ∑ i, p i := by
-  rw [after_univ_eq]
-  exact lower_sum hpos
+  simpa only [Finset.card_univ, Fintype.card_fin] using
+    sum_slowANimAfter_add_card p Finset.univ fun i _ => hpos i
 
 private theorem oddCount_after_univ {n : ℕ} {p : Fin n → ℕ} (hpos : ∀ i, 1 ≤ p i) :
     (Finset.univ.filter fun i => Odd (slowANimAfter p Finset.univ i)).card =
@@ -161,7 +156,8 @@ private theorem oddCount_after_univ {n : ℕ} {p : Fin n → ℕ} (hpos : ∀ i,
   rw [after_univ_eq]
   exact lower_odds hpos
 
--- For `n ≥ 2`, the residue and the number of odd stacks after playing on all stacks.
+-- For `n ≥ 2` and every stack nonempty, the residue and the number of odd stacks after playing on
+-- all stacks.
 private theorem after_univ_facts {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ} (hpos : ∀ i, 1 ≤ p i)
     {s o s' o' : ℕ} (hs : (∑ i, p i) % (2 * (n - 1)) = s)
     (ho : (Finset.univ.filter fun i => Odd (p i)).card = o)
@@ -181,63 +177,38 @@ private theorem after_univ_facts {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ} (h
 
 -- For `n ≥ 2` and a reduced position `p` of Slow {n - 1}-Nim with every stack nonempty, if the
 -- option played on all stacks is not reduced, then the total of `p` is `(n - 1) M`, where `M` is
--- its maximum.
+-- its maximum: case (R1) of Lemma 4 (`slowANim_generalReduction`) for `A = {n - 1, n}`, which
+-- the source applies here.
 private theorem total_of_not_reduced {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     (hp : SlowANimReduced {n - 1} p) (hpos : ∀ i, 1 ≤ p i)
     (hq : ¬ SlowANimReduced {n - 1} (slowANimAfter p Finset.univ)) :
     ∑ i, p i = (n - 1) * Finset.univ.sup p := by
-  have hA : ({n - 1} : Finset ℕ) ⊆ Finset.Icc 1 n := by
-    simp only [Finset.singleton_subset_iff, Finset.mem_Icc]
-    omega
-  have nirb (v : Fin n → ℕ) :
-      SlowANimReduced {n - 1} v ↔ (n - 1) * Finset.univ.sup v ≤ ∑ i, v i := by
-    simpa using slowANimReduced_iff_nirb n {n - 1} hA (Finset.singleton_nonempty _) v
-  have h1 := (nirb p).mp hp
-  have h2 := mt (nirb _).mpr hq
-  have hsum := sum_after_univ hpos
-  have hsup : Finset.univ.sup (slowANimAfter p Finset.univ) ≤ Finset.univ.sup p - 1 := by
-    apply Finset.sup_le
-    intro i _
-    have := Finset.le_sup (f := p) (Finset.mem_univ i)
-    simp only [slowANimAfter, Finset.mem_univ, ite_true]
-    omega
-  have hmul := Nat.mul_le_mul_left (n - 1) hsup
-  have hM : 1 ≤ Finset.univ.sup p :=
-    (hpos ⟨0, by omega⟩).trans (Finset.le_sup (f := p) (Finset.mem_univ _))
-  have hsplit : (n - 1) * (Finset.univ.sup p - 1) + (n - 1) = (n - 1) * Finset.univ.sup p := by
-    rw [← Nat.mul_succ]
-    congr 1
-    omega
-  omega
+  obtain ⟨hB, hmin⟩ := subset_n_sub_one_n hn
+  have h := slowANim_generalReduction n {n - 1, n} hB (Finset.insert_nonempty _ _) p
+    ((reduced_n_sub_one_n_iff hn p).mpr hp) Finset.univ
+    (by simp) (fun i _ => hpos i) (by rwa [reduced_n_sub_one_n_iff hn])
+  rw [hmin, Finset.card_univ, Fintype.card_fin] at h
+  rcases h with ⟨-, -, h1, h2⟩ | ⟨⟨i, -, hi⟩, -⟩
+  · omega
+  · exact absurd (Finset.mem_univ i) hi
 
--- For `n ≥ 2` and such `p`, if the option played on all stacks is not reduced, then its reduction
--- is also that of the option that omits a maximal stack: both chop at `M - 2` (Lemmas 3 and 6).
+-- For `n ≥ 2` and a reduced position `p` of Slow {n - 1}-Nim with every stack nonempty, if the
+-- option played on all stacks is not reduced, then its reduction is also that of the option that
+-- omits a maximal stack, a move of Slow {n - 1}-Nim: both chop at `M - 2` (Lemmas 3 and 6).
 private theorem reduction_of_not_reduced {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     (hp : SlowANimReduced {n - 1} p) (hpos : ∀ i, 1 ≤ p i)
     (hq : ¬ SlowANimReduced {n - 1} (slowANimAfter p Finset.univ)) :
     ∃ q ∈ slowANimMoves {n - 1} p,
       slowANimReduction {n - 1} (slowANimAfter p Finset.univ) = slowANimReduction {n - 1} q := by
-  have hA : ({n - 1} : Finset ℕ) ⊆ Finset.Icc 1 n := by
-    simp only [Finset.singleton_subset_iff, Finset.mem_Icc]
-    omega
-  have nirb (v : Fin n → ℕ) :
-      SlowANimReduced {n - 1} v ↔ (n - 1) * Finset.univ.sup v ≤ ∑ i, v i := by
-    simpa using slowANimReduced_iff_nirb n {n - 1} hA (Finset.singleton_nonempty _) v
+  have hA := subset_n_sub_one hn
   have htot := total_of_not_reduced hn hp hpos hq
   obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ ⟨⟨0, by omega⟩, Finset.mem_univ _⟩ p
   have hle (i : Fin n) : p i ≤ Finset.univ.sup p := Finset.le_sup (Finset.mem_univ i)
-  have hM : 1 ≤ Finset.univ.sup p := hj ▸ hpos j
-  have hS : (Finset.univ.erase j).card = n - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
+  have hS := card_univ_erase j
   have hSp : ∀ i ∈ Finset.univ.erase j, 1 ≤ p i := fun i _ => hpos i
   have hjS : j ∉ Finset.univ.erase j := Finset.notMem_erase j _
-  have hmove : slowANimAfter p (Finset.univ.erase j) ∈ slowANimMoves {n - 1} p := by
-    simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter]
-    refine ⟨_, ⟨Finset.mem_univ _, Finset.card_pos.mp (by omega), ?_, hSp⟩, rfl⟩
-    rw [hS]
-    exact Finset.mem_singleton_self _
   have hred' : ¬ SlowANimReduced {n - 1} (slowANimAfter p (Finset.univ.erase j)) := by
-    rw [nirb]
+    rw [reduced_iff_nirb hn]
     have hsum' := sum_slowANimAfter_add_card p _ hSp
     rw [hS] at hsum'
     have hjq : slowANimAfter p (Finset.univ.erase j) j = Finset.univ.sup p := by
@@ -245,17 +216,13 @@ private theorem reduction_of_not_reduced {n : ℕ} (hn : 2 ≤ n) {p : Fin n →
     have hsup' : Finset.univ.sup p ≤ Finset.univ.sup (slowANimAfter p (Finset.univ.erase j)) :=
       hjq ▸ Finset.le_sup (Finset.mem_univ j)
     have := Nat.mul_le_mul_left (n - 1) hsup'
-    have hsplit : (n - 1) * (Finset.univ.sup p - 1) + (n - 1) = (n - 1) * Finset.univ.sup p := by
-      rw [← Nat.mul_succ]
-      congr 1
-      omega
     omega
   have h6 := slowANim_n_sub_one_option_of_not_reduced n hn p hp _ hS hSp hred'
   dsimp only at h6
   have hmod : (∑ i, p i) % (2 * (n - 1)) % (n - 1) = 0 := by
     rw [Nat.mod_mod_of_dvd _ (Dvd.intro_left 2 rfl), htot, Nat.mul_mod_right]
   have hr' := (h6.2.2.2 hmod).1
-  refine ⟨_, hmove, ?_⟩
+  refine ⟨_, erase_mem_moves hn j hSp, ?_⟩
   rw [hr']
   have hcap : (fun i => min (slowANimAfter p Finset.univ i) (Finset.univ.sup p - 2)) =
       fun i => if p i = Finset.univ.sup p then p i - 2 else p i - 1 := by
@@ -293,8 +260,7 @@ private theorem le_sum_of_pos {n : ℕ} {p : Fin n → ℕ} (hpos : ∀ i, 1 ≤
   rw [← Finset.add_sum_erase Finset.univ p (Finset.mem_univ j)]
   have h : ∑ i ∈ Finset.univ.erase j, 1 ≤ ∑ i ∈ Finset.univ.erase j, p i :=
     Finset.sum_le_sum fun i _ => hpos i
-  rw [Finset.sum_const_nat fun _ _ => rfl, Finset.card_erase_of_mem (Finset.mem_univ j),
-    Finset.card_univ, Fintype.card_fin, Nat.mul_one] at h
+  rw [Finset.sum_const_nat fun _ _ => rfl, card_univ_erase, Nat.mul_one] at h
   omega
 
 -- Arithmetic of condition 1 of the proof of Theorem 8, for `n ≥ 2`: from a position in the
@@ -311,9 +277,10 @@ private theorem not_cond_of_after_univ {n s o s' o' : ℕ} (hn : 2 ≤ n) (hslt 
   · have := h2 hs
     omega
 
--- Condition 2, for `n ≥ 2`: if a move of Slow {n - 1}-Nim from a reduced position leads to
--- `(n - 2, n)`, then the position is `(2n - 3, 1)`, the move needs no reduction and omits the odd
--- stack, and omitting an even stack instead leads to `(n - 2, n - 2)`, in the pattern.
+-- Condition 2, for `n ≥ 2`: if the reduction of a move of Slow {n - 1}-Nim from a reduced position
+-- has `s = n - 2` and `o = n`, then the position has `s = 2n - 3` and `o = 1`, the move needs no
+-- reduction and omits the odd stack, and omitting an even stack instead leads to `s = o = n - 2`,
+-- in the pattern.
 private theorem exists_move_of_move_to_q {n : ℕ} (hn : 2 ≤ n) {p q : Fin n → ℕ}
     (hp : SlowANimReduced {n - 1} p) (hq : q ∈ slowANimMoves {n - 1} p)
     (hQ : (∑ i, slowANimReduction {n - 1} q i) % (2 * (n - 1)) = n - 2 ∧
@@ -378,18 +345,13 @@ private theorem exists_move_of_move_to_q {n : ℕ} (hn : 2 ≤ n) {p q : Fin n �
     · rw [hij]
       omega
     · exact hSp i ((Finset.mem_insert.mp (hall ▸ Finset.mem_univ i)).resolve_left hij)
-  have hS' : (Finset.univ.erase e).card = n - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ e), Finset.card_univ, Fintype.card_fin]
   have he' : e ∉ Finset.univ.erase e := Finset.notMem_erase e _
-  refine ⟨slowANimAfter p (Finset.univ.erase e), ?_, ?_⟩
-  · simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter]
-    refine ⟨_, ⟨Finset.mem_univ _, Finset.card_pos.mp (by omega), ?_, hlegal⟩, rfl⟩
-    rw [hS']
-    exact Finset.mem_singleton_self _
+  refine ⟨slowANimAfter p (Finset.univ.erase e), erase_mem_moves hn e hlegal, ?_⟩
   generalize hs' : (∑ i, slowANimReduction {n - 1} (slowANimAfter p (Finset.univ.erase e)) i) %
     (2 * (n - 1)) = s'
   generalize ho' : (Finset.univ.filter fun i =>
     Odd (slowANimReduction {n - 1} (slowANimAfter p (Finset.univ.erase e)) i)).card = o'
+  have hS' := card_univ_erase e
   rcases slowANim_n_sub_one_option_cases hn hp hS' hlegal he' hs ho rfl hs' ho' with
     ⟨-, h1, h2, h3, h4⟩ | ⟨-, -, -, hO, -⟩
   · have := h2 (by omega)
@@ -399,8 +361,9 @@ private theorem exists_move_of_move_to_q {n : ℕ} (hn : 2 ≤ n) {p q : Fin n �
   · have := hO (by omega)
     omega
 
--- Condition 3, for `n ≥ 2`: from a reduced position `(n - 2, n)`, every stack is odd, and playing
--- on all stacks needs no reduction and leads to `(2n - 4, 0)`, in the pattern.
+-- Condition 3, for `n ≥ 2`: in a reduced position of Slow {n - 1}-Nim with `s = n - 2` and `o = n`,
+-- every stack is odd, and playing on all stacks needs no reduction and leads to `s = 2n - 4` and
+-- `o = 0`, in the pattern.
 private theorem after_univ_of_q {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     (hp : SlowANimReduced {n - 1} p) (hs : (∑ i, p i) % (2 * (n - 1)) = n - 2)
     (ho : (Finset.univ.filter fun i => Odd (p i)).card = n) :
@@ -455,14 +418,12 @@ public theorem slowANimReduced_n_sub_one_n_isPPositionSet (n : ℕ) (hn : 2 ≤ 
         let o := (Finset.univ.filter fun i => Odd (q.1 i)).card
         (s < n - 2 ∧ o ≤ s) ∨ (s = n - 2 ∧ o % 2 = n % 2 ∧ o ≠ n) ∨
           (n - 2 < s ∧ s < 2 * n - 3 ∧ o ≤ 2 * (n - 2) - s)} := by
-  have hA : ({n - 1} : Finset ℕ) ⊆ Finset.Icc 1 n := by
-    simp only [Finset.singleton_subset_iff, Finset.mem_Icc]
-    omega
+  have hA := subset_n_sub_one hn
   let e : {p : Fin n → ℕ // SlowANimReduced {n - 1, n} p} →
       {p : Fin n → ℕ // SlowANimReduced {n - 1} p} :=
-    fun x => ⟨x.1, (slowANimReduced_n_sub_one_n_iff hn x.1).mp x.2⟩
+    fun x => ⟨x.1, (reduced_n_sub_one_n_iff hn x.1).mp x.2⟩
   have he : Function.Surjective e := fun y =>
-    ⟨⟨y.1, (slowANimReduced_n_sub_one_n_iff hn y.1).mpr y.2⟩, rfl⟩
+    ⟨⟨y.1, (reduced_n_sub_one_n_iff hn y.1).mpr y.2⟩, rfl⟩
   -- The pattern of Theorem 6, the position `(n - 2, n)`, the moves on `n - 1` stacks and the
   -- moves on all stacks, each followed by the reduction.
   let P : Set {p : Fin n → ℕ // SlowANimReduced {n - 1, n} p} :=
@@ -482,7 +443,7 @@ public theorem slowANimReduced_n_sub_one_n_isPPositionSet (n : ℕ) (hn : 2 ≤ 
     omega
   have h1 : ∀ x y, x ∈ P \ Q → y ∈ P \ Q → ¬ E x y := by
     rintro ⟨x, hx2⟩ ⟨y, hy2⟩ ⟨hxP, hxQ⟩ ⟨hyP, hyQ⟩ ⟨hpos, hyeq⟩
-    have hx := (slowANimReduced_n_sub_one_n_iff hn x).mp hx2
+    have hx := (reduced_n_sub_one_n_iff hn x).mp hx2
     by_cases hq : SlowANimReduced {n - 1} (slowANimAfter x Finset.univ)
     · change y = _ at hyeq
       rw [slowANimReduction_eq_self_of_reduced hq] at hyeq
@@ -508,17 +469,17 @@ public theorem slowANimReduced_n_sub_one_n_isPPositionSet (n : ℕ) (hn : 2 ≤ 
       exact hPM.1 ⟨x, hx2⟩ ⟨y, hy2⟩ hxP ⟨q', hq', hyeq.trans hr⟩ hyP
   have h2 : ∀ x, x ∉ P → (∃ y ∈ Q, M x y) → ∃ y ∈ P \ Q, M x y ∨ E x y := by
     rintro ⟨x, hx2⟩ - ⟨⟨y, hy2⟩, hyQ, q, hq, hyeq⟩
-    have hx := (slowANimReduced_n_sub_one_n_iff hn x).mp hx2
+    have hx := (reduced_n_sub_one_n_iff hn x).mp hx2
     change y = _ at hyeq
     subst hyeq
     obtain ⟨q', hq', hC, hnQ⟩ := exists_move_of_move_to_q hn hx hq hyQ
-    exact ⟨⟨slowANimReduction {n - 1} q', (slowANimReduced_n_sub_one_n_iff hn _).mpr
+    exact ⟨⟨slowANimReduction {n - 1} q', (reduced_n_sub_one_n_iff hn _).mpr
       (slowANimReduced_slowANimReduction hA q')⟩, ⟨hC, hnQ⟩, Or.inl ⟨q', hq', rfl⟩⟩
   have h3 : ∀ x ∈ Q, ∃ y ∈ P \ Q, E x y := by
     rintro ⟨x, hx2⟩ ⟨hs, ho⟩
-    have hx := (slowANimReduced_n_sub_one_n_iff hn x).mp hx2
+    have hx := (reduced_n_sub_one_n_iff hn x).mp hx2
     obtain ⟨hpos, hq, hC, hnQ⟩ := after_univ_of_q hn hx hs ho
-    exact ⟨⟨slowANimAfter x Finset.univ, (slowANimReduced_n_sub_one_n_iff hn _).mpr hq⟩,
+    exact ⟨⟨slowANimAfter x Finset.univ, (reduced_n_sub_one_n_iff hn _).mpr hq⟩,
       ⟨hC, hnQ⟩, hpos, (slowANimReduction_eq_self_of_reduced hq).symm⟩
   have key := isPPositionSet_extend M E P Q hPM hQP h1 h2 h3
   have hrel : (fun x y => M x y ∨ E x y) = SlowANimReducedGraphMove {n - 1, n} := by
@@ -526,13 +487,13 @@ public theorem slowANimReduced_n_sub_one_n_isPPositionSet (n : ℕ) (hn : 2 ≤ 
     apply propext
     constructor
     · rintro (⟨q, hq, h⟩ | ⟨hpos, h⟩)
-      · exact ⟨q, (mem_slowANimMoves_n_sub_one_n_iff (by omega)).mpr (Or.inl hq),
-          h.trans (slowANimReduction_n_sub_one_n hn q).symm⟩
-      · exact ⟨_, (mem_slowANimMoves_n_sub_one_n_iff (by omega)).mpr (Or.inr ⟨hpos, rfl⟩),
-          h.trans (slowANimReduction_n_sub_one_n hn _).symm⟩
+      · exact ⟨q, (mem_moves_n_sub_one_n_iff (by omega)).mpr (Or.inl hq),
+          h.trans (reduction_n_sub_one_n hn q).symm⟩
+      · exact ⟨_, (mem_moves_n_sub_one_n_iff (by omega)).mpr (Or.inr ⟨hpos, rfl⟩),
+          h.trans (reduction_n_sub_one_n hn _).symm⟩
     · rintro ⟨q, hq, h⟩
-      rw [slowANimReduction_n_sub_one_n hn] at h
-      rcases (mem_slowANimMoves_n_sub_one_n_iff (by omega)).mp hq with hq | ⟨hpos, rfl⟩
+      rw [reduction_n_sub_one_n hn] at h
+      rcases (mem_moves_n_sub_one_n_iff (by omega)).mp hq with hq | ⟨hpos, rfl⟩
       · exact Or.inl ⟨q, hq, h⟩
       · exact Or.inr ⟨hpos, h⟩
   have hset : P \ Q = {q : {p : Fin n → ℕ // SlowANimReduced {n - 1, n} p} |

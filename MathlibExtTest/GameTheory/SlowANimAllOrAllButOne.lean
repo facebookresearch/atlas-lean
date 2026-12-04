@@ -71,18 +71,13 @@ example {P : Set {p : Fin 2 → ℕ // SlowANimReduced {2 - 1, 2} p}}
   rw [hiff]
   omega
 
--- The two games have the same reduced positions and reductions, and a move of Slow {3, 4}-Nim
--- plays on three stacks or on all four.
-example (p : Fin 4 → ℕ) : SlowANimReduced {4 - 1, 4} p ↔ SlowANimReduced {4 - 1} p :=
-  slowANimReduced_n_sub_one_n_iff (by decide) p
-
-example : slowANimReduction {4 - 1, 4} (![1, 2, 5, 6] : Fin 4 → ℕ) =
-    slowANimReduction {4 - 1} (![1, 2, 5, 6] : Fin 4 → ℕ) :=
-  slowANimReduction_n_sub_one_n (by decide) _
-
-example (p : Fin 4 → ℕ) (hp : ∀ i, 1 ≤ p i) :
-    slowANimAfter p Finset.univ ∈ slowANimMoves {4 - 1, 4} p :=
-  (mem_slowANimMoves_n_sub_one_n_iff (by decide)).2 (Or.inr ⟨hp, rfl⟩)
+-- Slow {2}-Nim and Slow {2, 3}-Nim on three stacks have the same reduced positions, by the NIRB
+-- criterion, so every position has the same reduction in both.
+example (p : Fin 3 → ℕ) : slowANimReduction {2} p = slowANimReduction {2, 3} p := by
+  refine slowANimReduction_eq_of_reduced_iff (by decide) (by decide) (fun q => ?_) p
+  have hmin : ({2, 3} : Finset ℕ).min' (Finset.insert_nonempty _ _) = 2 := by decide
+  rw [slowANimReduced_iff_nirb 3 {2} (by decide) (by decide),
+    slowANimReduced_iff_nirb 3 {2, 3} (by decide) (by decide), Finset.min'_singleton, hmin]
 
 -- Pulling back a set of P-positions along a surjection.
 example {R : ℕ → ℕ → Prop} {P : Set ℕ} (hP : IsPPositionSet R P) :
