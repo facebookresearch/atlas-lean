@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.DominantStrategy
 public import MathlibExt.GameTheory.IndirectInvasion
-public import MathlibExt.GameTheory.NormalForm
 public import MathlibExt.GameTheory.RepeatedPrisonersDilemma
+import MathlibExt.GameTheory.NormalForm
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -29,8 +29,8 @@ receives `g.stage (a 1) (a 0)`. The concrete payoffs `(T, R, P, S) = (5, 3, 1, 0
 * `RepeatedPrisonersDilemma.Payoffs.isStrictlyDominant_false`: if defecting pays strictly more
   against either action of the opponent (`R < T` and `S < P`), defecting is a strictly dominant
   strategy of each player.
-* `RepeatedPrisonersDilemma.Payoffs.stageGame_isNash_iff`: under the same hypotheses mutual
-  defection is the unique pure Nash equilibrium, derived from strict dominance
+* `RepeatedPrisonersDilemma.Payoffs.symmetricGame_stage_isNash_iff`: under the same hypotheses
+  mutual defection is the unique pure Nash equilibrium, derived from strict dominance
   (`StrategicGame.isNash_of_forall_isStrictlyDominant` and
   `StrategicGame.eq_of_isNash_of_forall_isStrictlyDominant`).
 * `RepeatedPrisonersDilemma.Payoffs.classic_reward_lt_temptation` and
@@ -89,7 +89,7 @@ theorem isStrictlyDominant_false (g : Payoffs) (hRT : g.reward < g.temptation)
 /-- **Unique equilibrium.** If defecting pays strictly more against either action of the opponent
 (`R < T` and `S < P`), mutual defection is the unique pure Nash equilibrium of
 `symmetricGame g.stage`. Both directions follow from strict dominance. -/
-theorem stageGame_isNash_iff (g : Payoffs) (hRT : g.reward < g.temptation)
+theorem symmetricGame_stage_isNash_iff (g : Payoffs) (hRT : g.reward < g.temptation)
     (hSP : g.sucker < g.punishment) (a : Fin 2 → Bool) :
     (symmetricGame g.stage).IsNash a ↔ a = fun _ => false :=
   ⟨fun h => StrategicGame.eq_of_isNash_of_forall_isStrictlyDominant _ _ _

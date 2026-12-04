@@ -100,7 +100,7 @@ theorem classic_defect_nash_eq_minmax_lt_cooperate (i : Fin 2) :
     (pdGame classic).IsNash (fun _ => false) ∧
       (pdGame classic).payoff i (fun _ => false) = (pdGame classic).minmaxPayoff i ∧
       (pdGame classic).payoff i (fun _ => false) < (pdGame classic).payoff i fun _ => true := by
-  refine ⟨(classic.stageGame_isNash_iff classic_reward_lt_temptation
+  refine ⟨(classic.symmetricGame_stage_isNash_iff classic_reward_lt_temptation
     classic_sucker_lt_punishment _).2 rfl, ?_, ?_⟩
   · rw [classic_minmaxPayoff, stageGame_payoff_defect]
     rfl
