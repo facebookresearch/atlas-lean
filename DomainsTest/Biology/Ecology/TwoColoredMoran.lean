@@ -175,34 +175,11 @@ example : fixationProb twoVertices (colorFitness twoColoring 2 3) (colorFitness 
 -- The star `K_{3,1}`: three green leaves (the first part) around a red centre (the second part).
 private abbrev star : SimpleGraph (Fin 3 ⊕ Fin 1) := completeBipartiteGraph (Fin 3) (Fin 1)
 
-private theorem star_degree_inl (i : Fin 3) : star.degree (Sum.inl i) = 1 := by
-  rw [← SimpleGraph.card_neighborFinset_eq_degree]
-  have : star.neighborFinset (Sum.inl i) = univ.map Function.Embedding.inr := by
-    ext w
-    rcases w with j | j
-    · simp
-    · simp [Subsingleton.elim j 0]
-  rw [this, card_map, card_univ, Fintype.card_fin]
-
-private theorem star_degree_inr (j : Fin 1) : star.degree (Sum.inr j) = 3 := by
-  rw [← SimpleGraph.card_neighborFinset_eq_degree]
-  have : star.neighborFinset (Sum.inr j) = univ.map Function.Embedding.inl := by
-    ext w
-    cases w <;> simp
-  rw [this, card_map, card_univ, Fintype.card_fin]
-
-private theorem star_connected : star.Connected := by
-  have h (v : Fin 3 ⊕ Fin 1) : star.Reachable v (Sum.inr 0) := by
-    rcases v with i | j
-    · exact (show star.Adj (Sum.inl i) (Sum.inr 0) by simp).reachable
-    · obtain rfl : j = 0 := Subsingleton.elim j 0
-      exact SimpleGraph.Reachable.refl _
-  have : Nonempty (Fin 3 ⊕ Fin 1) := ⟨Sum.inr 0⟩
-  exact ⟨fun u v => (h u).trans (h v).symm⟩
+private theorem star_connected : star.Connected := SimpleGraph.connected_completeBipartiteGraph
 
 private theorem star_hkG : ∀ v, bipartiteColoring 3 1 v = .green → star.degree v = 1 := by
   rintro (i | j) h
-  · exact star_degree_inl i
+  · rw [SimpleGraph.degree_completeBipartiteGraph_inl, Fintype.card_fin]
   · have hr : bipartiteColoring 3 1 (Sum.inr j) = .red := rfl
     rw [hr] at h
     exact absurd h (by decide)
@@ -212,7 +189,7 @@ private theorem star_hkR : ∀ v, bipartiteColoring 3 1 v = .red → star.degree
   · have hg : bipartiteColoring 3 1 (Sum.inl i) = .green := rfl
     rw [hg] at h
     exact absurd h (by decide)
-  · exact star_degree_inr j
+  · rw [SimpleGraph.degree_completeBipartiteGraph_inr, Fintype.card_fin]
 
 private theorem star_card_green : #{v | bipartiteColoring 3 1 v = .green} = 3 := by decide
 

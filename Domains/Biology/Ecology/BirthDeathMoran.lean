@@ -11,6 +11,7 @@ module
 public import Domains.Biology.Ecology.DeathBirthMoran
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Finite
+import MathlibExt.Combinatorics.SimpleGraph.EdgeBoundary
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -25,8 +26,8 @@ for a resident at `u`. In one step of the birth-death Moran process an individua
 reproduce with probability proportional to its fitness, and its offspring replaces the individual
 at a uniformly random neighbour. On a nonempty vertex set, with positive fitness values, the
 process is the Markov chain on mutant sets `S ⊆ V` whose transition matrix is
-`transitionMatrix G a b`, and `fixationProb G a b` is the fixation probability of a single mutant
-placed at a uniformly random vertex.
+`transitionMatrix G a b`, and `fixationProb G a b` is then the fixation probability of a single
+mutant placed at a uniformly random vertex (`fixationProbFrom_spec`).
 
 ## Main definitions
 
@@ -52,7 +53,8 @@ neighbour places its offspring on itself, which leaves the state unchanged; on a
 this happens only on the graph with one vertex. The absorption lemmas follow those of
 `DeathBirthMoran`, for this transition matrix, and the maximum principle behind
 `fixationProbFrom_eq_of_harmonic` follows the one in `IsothermalTheorem`, where it is private and
-written for constant fitness.
+written for constant fitness; it finds an edge leaving a nonempty proper set of vertices with
+`SimpleGraph.Preconnected.exists_adj_of_mem_of_notMem`.
 
 `fitness`, `dispersal` and `fixationProbFrom` are undocumented parts of the model. Supporting
 public lemmas: `fitness_pos`, `sum_fitness_pos`, `dispersal_nonneg`, `sum_dispersal`,
@@ -120,9 +122,9 @@ noncomputable def transitionMatrix (a b : V → ℝ) : Matrix (Finset V) (Finset
     if replace S u v = T then 1 else 0
 
 -- The limit of the entry `Pⁿ(S, univ)` of the `n`-th power of the transition matrix (`limUnder`
--- gives an unspecified value where it does not exist). On a nonempty vertex set, for positive
--- fitness values, it is the fixation probability of the birth-death Moran process started from
--- the mutant set `S` (`fixationProbFrom_spec`).
+-- gives an unspecified value where it does not exist), for any real fitness values.
+-- `fixationProbFrom_spec` shows that, on a nonempty vertex set with positive fitness values, it is
+-- the probability that the mutants started from the mutant set `S` fix.
 noncomputable def fixationProbFrom (a b : V → ℝ) (S : Finset V) : ℝ :=
   limUnder atTop fun n => (transitionMatrix G a b ^ n) S univ
 
@@ -131,9 +133,8 @@ noncomputable def fixationProbFrom (a b : V → ℝ) (S : Finset V) : ℝ :=
 vertices of `G`, `ρ(S)` is the limit as `n → ∞` of the entry `Pⁿ(S, V)` of the `n`-th power of
 `P = transitionMatrix G a b` at the all-mutant state `V`, and `a u` and `b u` are the fitness
 values of a mutant and of a resident at `u`. `limUnder` gives an unspecified value where the limit
-does not exist, and Lean's convention `x / 0 = 0` gives `0` for an empty vertex set. For positive
-fitness values on a nonempty vertex set it is the source's fixation probability `ρ_A`: the
-probability that a single mutant, placed at a uniformly random vertex, takes over the population.
+does not exist, and Lean's convention `x / 0 = 0` gives `0` for an empty vertex set. The
+definition accepts any real fitness values; the source's process has positive ones.
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
 graphs", PLoS Comput. Biol. 16 (2020) e1008402, Results section (the fixation probability `ρ_A` of
@@ -435,19 +436,6 @@ section Uniqueness
 
 variable {G} {a b : V → ℝ}
 
--- On a connected graph some edge leaves every nonempty proper subset of the vertices.
-omit [DecidableEq V] [DecidableRel G.Adj] in
-private theorem exists_adj_of_ne_empty_of_ne_univ (hG : G.Connected) {S : Finset V}
-    (hS : S ≠ ∅) (hU : S ≠ univ) : ∃ u ∈ S, ∃ v ∉ S, G.Adj u v := by
-  obtain ⟨u, hu⟩ := nonempty_iff_ne_empty.mpr hS
-  obtain ⟨v, hv⟩ : ∃ v, v ∉ S := by
-    by_contra! h
-    exact hU (eq_univ_of_forall h)
-  obtain ⟨p⟩ := hG.preconnected u v
-  obtain ⟨d, -, hd1, hd2⟩ := p.exists_boundary_dart (S : Set V) (mem_coe.mpr hu)
-    (fun h => hv (mem_coe.mp h))
-  exact ⟨d.fst, mem_coe.mp hd1, d.snd, fun h => hd2 (mem_coe.mpr h), d.adj⟩
-
 -- Maximum principle: on a connected graph, with positive fitness values, a function that is
 -- harmonic at every state other than `∅` and `univ` and nonpositive at those two states is
 -- nonpositive.
@@ -470,7 +458,14 @@ private theorem le_zero_of_harmonic (hG : G.Connected) (ha : ∀ v, 0 < a v) (hb
   have hBU : B ≠ univ := by
     rintro rfl
     linarith
-  obtain ⟨u, hu, v, hv, huv⟩ := exists_adj_of_ne_empty_of_ne_univ hG hB0 hBU
+  -- an edge leaves `B`, which contains a vertex and misses another
+  obtain ⟨w, hw⟩ := nonempty_iff_ne_empty.mpr hB0
+  obtain ⟨z, hz⟩ : ∃ z, z ∉ B := by
+    by_contra! h
+    exact hBU (eq_univ_of_forall h)
+  obtain ⟨u, hu, v, hv, huv⟩ := hG.preconnected.exists_adj_of_mem_of_notMem (s := (B : Set V))
+    (mem_coe.mpr hw) (fun h => hz (mem_coe.mp h))
+  rw [mem_coe] at hu hv
   set p : V → V → ℝ := fun x y => fitness a b B x / (∑ w, fitness a b B w) * dispersal G x y
     with hpdef
   have hp (x y : V) : 0 ≤ p x y :=
