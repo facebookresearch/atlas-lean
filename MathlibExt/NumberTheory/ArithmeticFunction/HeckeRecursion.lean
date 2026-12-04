@@ -167,8 +167,9 @@ private lemma heckeCoefficientSum_cross_mul {A : ArithmeticFunction ℂ} (D : �
     mul_mul_mul_comm, hA.map_mul_of_coprime hcop]
   ring
 
-/-- For completely multiplicative correction factors in the Hecke recursion, the product
-`A m * A n` at positive arguments is the weighted sum
+/-- For a normalized arithmetic function (`A 1 = 1`) satisfying the Hecke recursion
+with completely multiplicative correction factors, the product `A m * A n` at
+positive arguments is the weighted sum
 `∑ d ∈ (m.gcd n).divisors, D d * A (m * n / d ^ 2)` over the divisors of `m.gcd n`. -/
 public theorem apply_mul_apply_eq_sum_divisors_gcd_of_hecke_recursion {A : ArithmeticFunction ℂ} (D : ℕ →* ℂ)
     (h1 : A 1 = 1) (hrec : ∀ q : ℕ, q.Prime → ∀ n : ℕ,
