@@ -135,6 +135,39 @@ theorem iUnion_trim_rightHalf_thirds :
     ((isLargest_rightHalf_thirds 2).mpr rfl)
   exact iUnion_trimmedPiece_union_trimmings thirds_isOrdered hmem.1 hmem.2
 
+/-- A zero runner-up can put the trim coordinate at the excluded left endpoint of a piece. -/
+theorem strict_trim_at_excluded_left :
+    let D : ThreePieces := ⟨true, 0, 1 / 4, 1 / 2, 1⟩
+    IsLargest (pieceValues rightHalf D) 2 ∧
+      runnerUp (pieceValues rightHalf D) 2 < pieceValues rightHalf D 2 ∧
+      trimPoint rightHalf D 2 = D.left 2 ∧ trimPoint rightHalf D 2 ∉ D.piece 2 := by
+  let D : ThreePieces := ⟨true, 0, 1 / 4, 1 / 2, 1⟩
+  have hv : pieceValues rightHalf D = ![0, 0, 1] := by
+    funext m
+    rw [pieceValues_eq]
+    fin_cases m
+    · change rightHalf.eval 0 (1 / 4) = 0
+      rw [rightHalf_eval le_rfl (by norm_num) (by norm_num)]
+      norm_num
+    · change rightHalf.eval (1 / 4) (1 / 2) = 0
+      rw [rightHalf_eval (by norm_num) (by norm_num) (by norm_num)]
+      norm_num
+    · change rightHalf.eval (1 / 2) 1 = 1
+      rw [rightHalf_eval (by norm_num) (by norm_num) le_rfl]
+      norm_num
+  have hβ : runnerUp (pieceValues rightHalf D) 2 = 0 := by rw [hv]; norm_num [runnerUp]
+  have hlt : runnerUp (pieceValues rightHalf D) 2 < pieceValues rightHalf D 2 := by
+    rw [hβ, hv]; norm_num
+  have hcut : trimPoint rightHalf D 2 = D.left 2 := by
+    rw [trimPoint, ite_eq_left hlt, hβ]
+    change rightHalf.cutFrom (1 / 2) 0 = 1 / 2
+    rw [rightHalf_cutFrom_of_half_le le_rfl le_rfl (by norm_num)]; norm_num
+  change IsLargest (pieceValues rightHalf D) 2 ∧ _
+  refine ⟨?_, hlt, hcut, ?_⟩
+  · rw [hv]; intro m; fin_cases m <;> norm_num
+  · rw [hcut]
+    exact fun h => (lt_irrefl (D.left 2)) h.1
+
 /-- **Tie boundary.** For `unif` every piece is largest and ties with the runner-up, so there is
 no trim and no trimmings, whichever piece is named. -/
 theorem no_trim_unif_thirds (k : Fin 3) :
@@ -153,8 +186,9 @@ theorem no_trim_unif_thirds (k : Fin 3) :
     trimmings_eq_empty_of_not_lt unif thirds k hn,
     trimmedPiece_eq_piece_of_not_lt unif thirds k hn⟩
 
-/-- **Query provenance.** When the named piece is strictly better than the runner-up, the trim
-point is the Robertson–Webb cut response from the piece's left end to the runner-up value. -/
+/-- For pieces with ordered endpoints in `[0, 1]`, if the named largest piece is strictly
+better than the runner-up, its trim coordinate is the Robertson–Webb cut response from the left
+endpoint to the runner-up value. -/
 public theorem trimPoint_eq_cut_of_lt (W : RWValuation) {D : ThreePieces} {k : Fin 3}
     (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀) (h1 : D.x₃ ≤ 1) (hk : IsLargest (pieceValues W D) k)
     (hlt : runnerUp (pieceValues W D) k < pieceValues W D k) :
