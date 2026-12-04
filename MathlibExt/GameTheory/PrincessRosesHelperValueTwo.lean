@@ -73,7 +73,7 @@ private def ValueTwoU (x y z : ℕ) : Prop :=
       (z ≤ x + 4 ∨ x + 1 < y) ∧ z + 2 ≠ x + y)
 
 -- The sorted triples of value two in Theorem 13, region by region: `U`, `R` (`z < x + y`,
--- `y > 2x + 1`), `L` (`z ≥ x + y`, `y ≤ 2x`; `(y + 2z) % 4 = (2x + 3) % 4` says
+-- `y > 2x + 1`), `L` (`z ≥ x + y`, `y ≤ 2x`; for `x ≤ z`, `(y + 2z) % 4 = (2x + 3) % 4` says
 -- `y + 2z - 2x ≡ 3 (mod 4)`) and `D` (`z ≥ x + y`, `y > 2x`).
 private def ValueTwo (x y z : ℕ) : Prop :=
   (z < x + y ∧ y ≤ 2 * x + 1 ∧ ValueTwoU x y z) ∨
@@ -487,8 +487,8 @@ private theorem exists_valueTwo_of_mem_U_OOO {x y z : ℕ} (hxy : x ≤ y) (hyz 
       exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
         valueTwo_i₆ (by omega)⟩
 
--- In `R`, the move depends only on the parities, as `[E, O, O]` is the value-two pattern of both
--- `R` and `D`; a triple with `y + z - x ≡ 1 (mod 4)` has value one.
+-- In `R`, the move depends only on the parities; its result lies in `R`, in `D` or, from
+-- `y = 2x + 2`, in `U`. A triple of `R` with `y + z - x ≡ 1 (mod 4)` has value one.
 private theorem exists_valueTwo_of_mem_R {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
     (hUR : z < x + y) (hR : 2 * x + 1 < y) (hA : 0 < x % 2 + y % 2 + z % 2)
     (h1 : ¬ Equiv (princessRosesHelper (x, y, z)) (nimHeap 1)) (h2 : ¬ ValueTwo x y z) :
@@ -540,8 +540,8 @@ private theorem exists_valueTwo_of_mem_R {x y z : ℕ} (hxy : x ≤ y) (hyz : y 
     · exact ⟨_, _, _, princessRosesHelper_sub_one_mem hxy hyz (by omega),
         valueTwo_R (by omega)⟩
 
--- In `L`, the move depends on `y + 2z - 2x` modulo 4 and the parity of `y`; `[E, E, O]` has value
--- one.
+-- In `L`, the move depends on the parity of `y`, on `y + 2z - 2x` modulo 4 and on whether `x < y`;
+-- a triple of `L` of parity `[E, E, O]` has value one.
 private theorem exists_valueTwo_of_mem_L {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
     (hLD : x + y ≤ z) (hL : y ≤ 2 * x) (hA : 0 < x % 2 + y % 2 + z % 2)
     (h1 : ¬ (x % 2 = 0 ∧ y % 2 = 0 ∧ z % 2 = 1)) (h2 : ¬ ValueTwo x y z) :
