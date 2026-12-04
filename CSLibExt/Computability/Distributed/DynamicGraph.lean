@@ -15,13 +15,13 @@ public import Mathlib.Data.Fintype.Card
 
 A dynamic directed graph is a family of edge relations indexed by the round.
 A temporal path takes exactly one edge per round, so waiting at a vertex requires a self-loop.
-If the same root reaches every vertex in the reflexive-transitive closure of every sufficiently
+If every vertex has a self-loop in every round and the same root reaches every vertex in the reflexive-transitive closure of every sufficiently
 late block relation, it reaches every vertex by an actual temporal path of uniformly bounded length.
 
 The mathematical source is Bernadette Charron-Bost and Louis Penet de Monterno's
 *Self-stabilizing clock synchronization in dynamic networks* (arXiv:2207.06243v1),
 Section 2 and the finite-radius argument used for Theorem 19.
-The Lean declarations are adapted from the repository formalization in
+The Lean declarations are adapted from the upstream formalization in
 `FormalizedPapers/ComputerScience/CharronBostPenetDeMonterno2022/ClockSynchronization/SelfAdaptivePeriod.lean`.
 -/
 
@@ -86,7 +86,7 @@ theorem shift {V : Type*} (G : ℕ → V → V → Prop) (a s n : ℕ) (i j : V)
   | succ n ih =>
       simp only [TemporalPath, ih, Nat.add_assoc]
 
-/-- If `r` is a root of every `Δ`-round block relation starting from round `s`, then from
+/-- If `r` is a root of every `Δ`-round block relation starting from round `s`, and every vertex has a self-loop in every round, then from
 any `t ≥ s` it can reach every vertex in exactly `Fintype.card V * Δ` rounds. -/
 theorem uniform_radius {V : Type*} [Fintype V] {G : ℕ → V → V → Prop}
     (hloop : ∀ t i, G t i i) {s Δ : ℕ} {r : V}
@@ -137,7 +137,7 @@ theorem uniform_radius {V : Type*} [Fintype V] {G : ℕ → V → V → Prop}
       omega
   exact (memA _ _).1 (by simp [full])
 
-/-- If all late block relations have the same root set `Z`, the uniform radius
+/-- If all late block relations have the same root set `Z`, and every vertex has a self-loop in every round, the uniform radius
 holds from every root in `Z`. This is the root-set form of the finite-radius result. -/
 theorem uniform_radius_of_root_set {V : Type*} [Fintype V] {G : ℕ → V → V → Prop}
     (hloop : ∀ t i, G t i i) {s Δ : ℕ} {Z : Finset V}

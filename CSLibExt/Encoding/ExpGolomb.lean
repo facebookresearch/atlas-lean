@@ -129,7 +129,7 @@ theorem leadingZeros_cons_false (bs : List Bool) :
 
 set_option backward.privateInPublic true in
 set_option backward.privateInPublic.warn false in
-/-- Decode the first unsigned Exp-Golomb codeword and return the unread suffix.
+/-- Decode the first unsigned Exp-Golomb codeword, returning the decoded value `2 ^ lz - 1 + value(payload)` and the unread suffix.
 Return `none` if the delimiter or any required payload bit is missing. -/
 def decodeUnsigned (bs : List Bool) : Option (Nat × List Bool) :=
   match leadingZeros bs with
@@ -137,7 +137,7 @@ def decodeUnsigned (bs : List Bool) : Option (Nat × List Bool) :=
   | some (lz, rest) => (readBits lz rest).map (fun p => (2 ^ lz - 1 + p.1, p.2))
 
 /-- After the first one bit, use the next `lz` bits as a big-endian payload and leave the
-remaining bits unread, where `lz` is the number of leading zeros. Decoding returns `none` if
+remaining bits unread, where `lz` is the number of leading zeros. The decoded value is `2 ^ lz - 1 + value(payload)`. Decoding returns `none` if
 the delimiter or the full payload is missing. -/
 theorem decodeUnsigned_eq_spec (bs : List Bool) :
     decodeUnsigned bs =

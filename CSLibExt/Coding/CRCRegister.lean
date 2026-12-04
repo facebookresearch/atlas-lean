@@ -149,7 +149,7 @@ theorem crcBit_lt {w P c : Nat} (hP : P < 2 ^ w) (hc : c < 2 ^ w) : crcBit P c <
   · omega
 
 /-- Bits above the register's width leave after enough steps: `n` steps take a value below
-`2^(w + n)` below `2^w`. -/
+`2^(w + n)` below `2^w`, when the generator and starting value are below `2^w`. -/
 theorem crcBits_lt_of_lt {w n P x : Nat} (hP : P < 2 ^ w) (hx : x < 2 ^ (w + n)) :
     crcBits P n x < 2 ^ w := by
   induction n generalizing x with
@@ -166,12 +166,12 @@ theorem crcBits_lt_of_lt {w n P x : Nat} (hP : P < 2 ^ w) (hx : x < 2 ^ (w + n))
     · exact Nat.xor_lt_two_pow hx2 (by omega)
     · exact hx2
 
-/-- Iterating the bit step preserves the width bound. -/
+/-- Iterating the bit step preserves the width bound, when the generator and starting value are below `2^w`. -/
 theorem crcBits_lt {w n P c : Nat} (hP : P < 2 ^ w) (hc : c < 2 ^ w) :
     crcBits P n c < 2 ^ w :=
   crcBits_lt_of_lt hP (Nat.lt_of_lt_of_le hc (Nat.pow_le_pow_right (by decide) (by omega)))
 
-/-- A byte step preserves the width bound, including widths below eight. -/
+/-- A byte step preserves the width bound, including widths below eight, when the generator and starting value are below `2^w`. -/
 theorem crcByte_lt {w P c : Nat} (hP : P < 2 ^ w) (hc : c < 2 ^ w) (b : UInt8) :
     crcByte P c b < 2 ^ w := by
   have h1 : 2 ^ w ≤ 2 ^ (w + 8) := Nat.pow_le_pow_right (by decide) (by omega)
@@ -179,7 +179,7 @@ theorem crcByte_lt {w P c : Nat} (hP : P < 2 ^ w) (hc : c < 2 ^ w) (b : UInt8) :
   have hb := b.toNat_lt
   exact crcBits_lt_of_lt hP (Nat.xor_lt_two_pow (by omega) (by omega))
 
-/-- The register stays within its width over the entire input. -/
+/-- The register stays within its width over the entire input, when the generator and starting value are below `2^w`. -/
 theorem crcReg_lt {w P c : Nat} (hP : P < 2 ^ w) (hc : c < 2 ^ w) (bytes : List UInt8) :
     crcReg P c bytes < 2 ^ w := by
   induction bytes generalizing c with

@@ -159,7 +159,7 @@ theorem foldl_add (ws : List Nat) (h : Words16 ws) (acc : Nat) :
     congr 1
     omega
 
-/-- Carries can be deferred to the end of the sum (RFC 1071 §2(C)). -/
+/-- For a list of 16-bit words, carries can be deferred to the end of the sum (RFC 1071 §2(C)). -/
 theorem sum_eq_normalize (ws : List Nat) (h : Words16 ws) : sum ws = normalize ws.sum := by
   have := foldl_add ws h 0
   simpa [normalize, sum] using this
@@ -168,13 +168,13 @@ theorem sum_eq_normalize (ws : List Nat) (h : Words16 ws) : sum ws = normalize w
 theorem sum_lt (ws : List Nat) (h : Words16 ws) : sum ws < 65536 := by
   rw [sum_eq_normalize ws h]; exact normalize_lt _
 
-/-- Permuting the words preserves their ones' complement sum (RFC 1071 §2(A)). -/
+/-- Permuting a list of 16-bit words preserves their ones' complement sum (RFC 1071 §2(A)). -/
 theorem sum_perm {ws vs : List Nat} (h : Words16 ws) (p : ws.Perm vs) :
     sum ws = sum vs := by
   have hv : Words16 vs := fun w hw => h w (p.mem_iff.mpr hw)
   rw [sum_eq_normalize ws h, sum_eq_normalize vs hv, p.sum_nat]
 
-/-- Two groups may be summed separately and combined with end-around addition (RFC 1071 §2(A)). -/
+/-- Two groups of 16-bit words may be summed separately and combined with end-around addition (RFC 1071 §2(A)). -/
 theorem sum_append (a b : List Nat) (ha : Words16 a) (hb : Words16 b) :
     sum (a ++ b) = add (sum a) (sum b) := by
   have hab : Words16 (a ++ b) := by
@@ -186,7 +186,7 @@ theorem sum_append (a b : List Nat) (ha : Words16 a) (hb : Words16 b) :
     normalize_normalize_add a.sum (normalize b.sum), Nat.add_comm a.sum (normalize b.sum),
     normalize_normalize_add b.sum a.sum, Nat.add_comm b.sum a.sum]
 
-/-- A sum can be split between octets `j` and `k` of the same word. Put `[j, 0]` in
+/-- For lists of 16-bit words, a sum can be split between octets `j` and `k` of the same word. Put `[j, 0]` in
 the first group and `[0, k]` in the second to preserve byte positions (RFC 1071 §2(A), example 3). -/
 theorem sum_split_word (a b : List Nat) (j k : Nat) (ha : Words16 a) (hb : Words16 b)
     (hj : j < 256) (hk : k < 256) :
@@ -240,7 +240,7 @@ private theorem foldl_add_swapBytes (ws : List Nat) (h : Words16 ws) (acc : Nat)
     apply ih (fun x hx => h x (by simp [hx]))
     unfold add; split <;> omega
 
-/-- Summing byte-swapped words gives the byte-swapped sum (RFC 1071 §2(B)). -/
+/-- Summing byte-swapped 16-bit words gives the byte-swapped sum (RFC 1071 §2(B)). -/
 theorem sum_swapBytes (ws : List Nat) (h : Words16 ws) :
     sum (ws.map swapBytes) = swapBytes (sum ws) := by
   have := foldl_add_swapBytes ws h 0 (by omega)
@@ -259,7 +259,7 @@ theorem verifies_iff (ws : List Nat) (h : Words16 ws) :
   · exact ⟨fun h0 => absurd h0 (by omega), fun h0 => absurd hs h0.1⟩
   · exact ⟨fun h0 => ⟨hs, by omega⟩, fun h0 => by omega⟩
 
-/-- Prepending the checksum gives a word list that verifies (RFC 1071 §1). -/
+/-- Prepending the checksum to a list of 16-bit words gives a word list that verifies (RFC 1071 §1). -/
 theorem verifies_checksum (ws : List Nat) (h : Words16 ws) :
     verifies (checksum ws :: ws) = true := by
   have hc : Words16 (checksum ws :: ws) := by
@@ -296,7 +296,7 @@ private theorem words16_replace {pre post : List Nat} {m : Nat} (h : Words16 (pr
   · exact hm'
   · exact h w (by simp [hw])
 
-/-- The RFC 1624 update agrees with the recomputed checksum when the new ordinary sum is nonzero. -/
+/-- For a list of 16-bit words, the RFC 1624 update agrees with the recomputed checksum when the new ordinary sum is nonzero. -/
 theorem updateChecksum_eq_checksum (pre post : List Nat) (m m' : Nat)
     (h : Words16 (pre ++ m :: post)) (hm' : m' < 65536)
     (hne : (pre ++ m' :: post).sum ≠ 0) :
@@ -316,7 +316,7 @@ theorem updateChecksum_eq_checksum (pre post : List Nat) (m m' : Nat)
     normalize_eq_of_ne_zero _ _ (by unfold complement; omega) (by omega) (by omega) (by unfold complement; omega)
   rw [this]
 
-/-- For an all-zero replacement list, the RFC 1624 update returns positive zero while
+/-- For an all-zero replacement list of 16-bit words, the RFC 1624 update returns positive zero while
 recomputation returns negative zero (`0xFFFF`). -/
 theorem updateChecksum_all_zero (pre post : List Nat) (m m' : Nat)
     (h : Words16 (pre ++ m :: post)) (hm' : m' < 65536)
@@ -338,7 +338,7 @@ theorem updateChecksum_all_zero (pre post : List Nat) (m m' : Nat)
   rw [this]
   refine ⟨by unfold complement; omega, by unfold complement; omega⟩
 
-/-- The legacy RFC 1141 update agrees with a nonzero recomputed checksum. If recomputation
+/-- For lists of 16-bit words, the legacy RFC 1141 update agrees with a nonzero recomputed checksum. If recomputation
 gives positive zero, the update gives negative zero except in the stated degenerate case. -/
 theorem updateChecksumLegacy_vs_checksum (pre post : List Nat) (m m' : Nat)
     (h : Words16 (pre ++ m :: post)) (hm' : m' < 65536) :

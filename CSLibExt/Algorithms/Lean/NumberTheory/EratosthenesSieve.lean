@@ -23,7 +23,7 @@ function.
 This is a plain Lean implementation with functional correctness proofs.
 Time and space complexity are outside the scope of this development.
 
-The implementation and correctness proof are adapted from the repository's
+The implementation and correctness proof are adapted from the upstream
 formalization of Pierre Dusart, *Explicit estimates of some functions over
 primes* (2018), Ramanujan J. 45, 227–251, DOI 10.1007/s11139-016-9839-4.
 -/
