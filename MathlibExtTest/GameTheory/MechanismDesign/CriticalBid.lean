@@ -47,3 +47,45 @@ example (p : (Fin 1 → ℝ) → Fin 1 → ℝ) :
   have hm := myerson_monotone h 0 (fun _ ↦ 0) (by simp)
     (z := 2) (z' := 5) (by norm_num) (by norm_num) (by norm_num)
   norm_num at hm
+
+namespace CriticalBidProfileTests
+
+/-- One item; bidder zero wins a tie and bidder one must strictly exceed the rival. -/
+private noncomputable def serve (r : Fin 2 → ℝ) (i : Fin 2) : Bool :=
+  if i = 0 then decide (r 1 ≤ r 0) else decide (r 0 < r 1)
+
+private theorem monotoneSlice (i : Fin 2) (r : Fin 2 → ℝ) :
+    MonotoneOn (fun t ↦ serve (Function.update r i t) i) (Ici 0) := by
+  intro s _ t _ hst
+  fin_cases i
+  · simp [serve, show (1 : Fin 2) ≠ 0 by decide]
+    exact fun h ↦ decide_eq_true ((of_decide_eq_true h).trans hst)
+  · simp [serve, show (0 : Fin 2) ≠ 1 by decide]
+    exact fun h ↦ decide_eq_true ((of_decide_eq_true h).trans_le hst)
+
+/-- Apply the multi-bidder theorem; the cutoff is computed on the opponents' fixed bids. -/
+example : DSIC (fun r i ↦ if serve r i then 1 else 0)
+    (fun r i ↦ payment (winningReports serve i r) (r i)) :=
+  dsic serve fun i r _ ↦ monotoneSlice i r
+
+example : winningReports serve 0 (fun _ ↦ 3) = Ici 3 ∧
+    winningReports serve 1 (fun _ ↦ 3) = Ioi 3 := by
+  constructor <;> ext t <;> simp [winningReports, serve, show (0 : Fin 2) ≠ 1 by decide,
+    show (1 : Fin 2) ≠ 0 by decide] <;> intro h <;> linarith
+
+example (v b : ℝ) : v * allocation (Ici 3) b - payment (Ici 3) b ≤
+    v * allocation (Ici 3) v - payment (Ici 3) v :=
+  truthful (IsUpperSet.Ici _) (fun _ h ↦ le_trans (by norm_num : (0 : ℝ) ≤ 3) h) v b
+
+example (v : ℝ) : 0 ≤ v * allocation (Ioi 3) v - payment (Ioi 3) v ∧ payment (Ioi 3) 0 = 0 :=
+  individuallyRational_normalized (W := Ioi 3)
+    (fun _ h ↦ le_trans (by norm_num : (0 : ℝ) ≤ 3) h.le) v
+
+example : myersonPayment (allocation (Ici 3)) 3 = 3 ∧
+    myersonPayment (allocation ∅) 4 = 0 ∧ myersonPayment (allocation (Ici 0)) 4 = 0 := by
+  rw [myersonPayment_eq (IsUpperSet.Ici 3) (fun _ h ↦ le_trans (by norm_num) h) (by norm_num),
+    myersonPayment_eq isUpperSet_empty (empty_subset _) (by norm_num),
+    myersonPayment_eq (IsUpperSet.Ici 0) (Subset.rfl) (by norm_num)]
+  norm_num [payment, cutoff, csInf_Ici]
+
+end CriticalBidProfileTests

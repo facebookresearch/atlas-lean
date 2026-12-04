@@ -135,4 +135,51 @@ theorem dsic {n : ℕ} (x : (Fin n → ℝ) → Fin n → Bool)
   simpa only [winningReports_update, Function.update_self, hav _ hv, hav _ hz] using
     truthful hu (fun _ h ↦ h.1) v z
 
+/-- Service is monotone for an upper set of winning reports, regardless of whether its
+boundary point wins. Together with `myerson_monotone`, this relates the binary threshold
+and allocation-curve conventions. -/
+theorem allocation_monotone {W : Set ℝ} (hu : IsUpperSet W) : Monotone (allocation W) := by
+  classical
+  intro s t hst
+  by_cases hs : s ∈ W
+  · simp [allocation, hs, hu hst hs]
+  · by_cases ht : t ∈ W <;> simp [allocation, hs, ht]
+
+/-- At a truthful nonnegative profile, each bidder covers its payment; an updated zero bid
+pays zero. Outside the type domain no welfare or feasibility assertion is made. -/
+theorem profile_individuallyRational_normalized {n : ℕ} (x : (Fin n → ℝ) → Fin n → Bool)
+    (b : Fin n → ℝ) (hb : ∀ j, 0 ≤ b j) (i : Fin n) :
+    0 ≤ b i * (if x b i then 1 else 0) - payment (winningReports x i b) (b i) ∧
+      payment (winningReports x i (Function.update b i 0)) 0 = 0 := by
+  classical
+  have hx : winningReports x i b ⊆ Ici 0 := fun _ h ↦ h.1
+  simpa [allocation, winningReports, hb i] using individuallyRational_normalized hx (b i)
+
+/-- At a nonnegative profile, the winner's critical bid (or zero on a loss) agrees with
+Myerson's payment for the bidder's actual own-report curve. -/
+theorem profile_myersonPayment_eq {n : ℕ} (x : (Fin n → ℝ) → Fin n → Bool)
+    (b : Fin n → ℝ) (hb : ∀ j, 0 ≤ b j) (i : Fin n)
+    (hm : MonotoneOn (fun z ↦ x (Function.update b i z) i) (Ici 0)) :
+    myersonPayment (fun z ↦ if x (Function.update b i z) i then 1 else 0) (b i) =
+      payment (winningReports x i b) (b i) := by
+  classical
+  let W := winningReports x i b
+  have hn : W ⊆ Ici 0 := fun _ h ↦ h.1
+  have hu : IsUpperSet W := by
+    intro s t hst hs
+    refine ⟨hs.1.trans hst, ?_⟩
+    have h : x (Function.update b i s) i ≤ x (Function.update b i t) i :=
+      hm hs.1 (hs.1.trans hst) hst
+    rw [hs.2] at h
+    exact le_antisymm (Bool.le_true _) h
+  have halloc (t : ℝ) (ht : 0 ≤ t) : allocation W t =
+      (if x (Function.update b i t) i then 1 else 0) := by simp [W, allocation, winningReports, ht]
+  rw [← myersonPayment_eq hu hn (hb i)]
+  unfold myersonPayment
+  rw [halloc _ (hb i)]
+  congr 1
+  apply intervalIntegral.integral_congr_Ioo_of_le (hb i)
+  intro z hz
+  exact (halloc z hz.1.le).symm
+
 end MathlibExt.GameTheory.MechanismDesign.CriticalBid
