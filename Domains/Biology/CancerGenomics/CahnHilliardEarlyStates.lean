@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
-public import MathlibExt.Analysis.PDE.PoissonDirichlet
+public import MathlibExt.Analysis.PDE.CylinderSobolev
 
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 
@@ -59,6 +59,7 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem
   (E partialDeriv mixedDeriv)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted
   (IsTestFunctionOn IsWeakPartialDerivOn MemH1On)
+open MathlibExt.Analysis.PDE
 
 variable {n : ℕ}
 
@@ -73,16 +74,16 @@ Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, §3, hy
 def HasC2Boundary (Ω : Set (E n)) : Prop :=
   ∃ ρ : E n → ℝ, ContDiff ℝ 2 ρ ∧ Ω = {x | ρ x < 0} ∧ ∀ x, ρ x = 0 → fderiv ℝ ρ x ≠ 0
 
-/-- **Weak derivative on an open set, with `L²` witnesses.** For a multi-index `m`, `g` is the
-weak derivative `D^m u` of `u` on `Ω` when `u, g ∈ L²(Ω)` and
+/-- **Weak derivative in `L²` on a set.** For a multi-index `m`, `g` is the weak derivative
+`D^m u` of `u` on `Ω` in `L²` when `u, g ∈ L²(Ω)` and `g` is a weak derivative `D^m u` on `Ω` in
+the sense of `CylinderSobolev.IsWeakDerivOn`: `u` and `g` are locally integrable on `Ω` and
 `∫_Ω u D^m ψ = (-1)^{|m|} ∫_Ω g ψ` for every `ψ ∈ C_c^∞(Ω)`.
 
 Source: J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3,
 Definition 3.1. -/
-def IsWeakDerivOn (Ω : Set (E n)) (m : Fin n → ℕ) (u g : E n → ℝ) : Prop :=
+def IsL2WeakDerivOn (Ω : Set (E n)) (m : Fin n → ℕ) (u g : E n → ℝ) : Prop :=
   MemLp u 2 (volume.restrict Ω) ∧ MemLp g 2 (volume.restrict Ω) ∧
-    ∀ ψ : E n → ℝ, IsTestFunctionOn Ω ψ →
-      ∫ x in Ω, u x * mixedDeriv m ψ x = (-1) ^ (∑ i, m i) * ∫ x in Ω, g x * ψ x
+    CylinderSobolev.IsWeakDerivOn Ω m u g
 
 /-- **Weak gradient in `L²`.** `Du` is a weak gradient of `u` on `Ω` when `u ∈ L²(Ω)` and, for
 every `i`, `Du i ∈ L²(Ω)` is the weak partial derivative `∂ᵢu` on `Ω`
@@ -94,28 +95,22 @@ def IsWeakGradient (Ω : Set (E n)) (u : E n → ℝ) (Du : Fin n → E n → �
   MemLp u 2 (volume.restrict Ω) ∧
     ∀ i, MemLp (Du i) 2 (volume.restrict Ω) ∧ IsWeakPartialDerivOn Ω i u (Du i)
 
-/-- **Sobolev space `Hᵏ(Ω)`.** `u ∈ Hᵏ(Ω)` when every weak derivative `D^m u` with
-`|m| ≤ k` exists in `L²(Ω)`.
-
-Source: J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3,
-Definition 3.23. -/
-def MemHk (Ω : Set (E n)) (k : ℕ) (u : E n → ℝ) : Prop :=
-  ∀ m : Fin n → ℕ, ∑ i, m i ≤ k → ∃ g, IsWeakDerivOn Ω m u g
-
 /-- **Weak Laplacian in `L²`.** `L` is the weak Laplacian of `u` on `Ω` when `u, L ∈ L²(Ω)` and
 `∫_Ω u Δψ = ∫_Ω L ψ` for every `ψ ∈ C_c^∞(Ω)`, where `Δ` is Mathlib's Laplacian
-(`InnerProductSpace.instLaplacian`).
+(`InnerProductSpace.instLaplacian`). Unlike `CylinderSobolev.IsWeakLaplacianOn`, it applies
+Mathlib's `Δ` to the test function and asks for `L²` membership rather than local
+integrability.
 
 Source: J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3,
 Definition 3.1 (summed over the multi-indices `2 eᵢ`). -/
-def IsWeakLaplacian (Ω : Set (E n)) (u L : E n → ℝ) : Prop :=
+def IsL2WeakLaplacian (Ω : Set (E n)) (u L : E n → ℝ) : Prop :=
   MemLp u 2 (volume.restrict Ω) ∧ MemLp L 2 (volume.restrict Ω) ∧
     ∀ ψ : E n → ℝ, IsTestFunctionOn Ω ψ →
       ∫ x in Ω, u x * Δ ψ x = ∫ x in Ω, L x * ψ x
 
 /-- **Neumann space `W`.** The source's `W = {u ∈ H²(Ω) | ∂ₙu = 0 on ∂Ω}`, with weak gradient
-`Du` and weak Laplacian `Lu`, encoded as `u ∈ H²(Ω)` with the zero normal derivative in
-Green's form,
+`Du` and weak Laplacian `Lu`, encoded as `u ∈ H²(Ω)` (`CylinderSobolev.MemSobolevOn 2 2`) with
+the zero normal derivative in Green's form,
 `∫_Ω (Lu v + Du · Dv) = 0` for every `v ∈ H¹(Ω)` with weak gradient `Dv`.
 Unlike `MathlibExt.Analysis.PDE.NeumannCylinder.MemNeumannH2` (cylinder setting), this takes
 explicit `H²` witnesses `Du`, `Lu` and is applied slice-wise in time (`IsL2W`).
@@ -123,7 +118,7 @@ explicit `H²` witnesses `Du`, `Lu` and is applied slice-wise in time (`IsL2W`).
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, §3 (the space `W`). -/
 def MemNeumannH2 (Ω : Set (E n)) (u : E n → ℝ) (Du : Fin n → E n → ℝ) (Lu : E n → ℝ) :
     Prop :=
-  MemHk Ω 2 u ∧ IsWeakGradient Ω u Du ∧ IsWeakLaplacian Ω u Lu ∧
+  CylinderSobolev.MemSobolevOn 2 2 Ω u ∧ IsWeakGradient Ω u Du ∧ IsL2WeakLaplacian Ω u Lu ∧
     ∀ v : E n → ℝ, ∀ Dv : Fin n → E n → ℝ, IsWeakGradient Ω v Dv →
       ∫ x in Ω, (Lu x * v x + ∑ i, Du i x * Dv i x) = 0
 
@@ -145,13 +140,13 @@ def MemL2Q (Ω : Set (E n)) (T : ℝ) (u : ℝ → E n → ℝ) : Prop :=
   MemLp (fun p : ℝ × E n => u p.1 p.2) 2 (volume.restrict (Ioo 0 T ×ˢ Ω))
 
 /-- **`L²(0, T; Hᵏ(Ω))`.** For every multi-index `m` with `|m| ≤ k` there is `g ∈ L²(Q_T)`
-with `g t = D^m (u t)` weakly on `Ω` for almost every `t ∈ (0, T)`.
+with `g t = D^m (u t)` weakly on `Ω` (`IsL2WeakDerivOn`) for almost every `t ∈ (0, T)`.
 
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925,
 Theorem 3.2 (the space `L²(0, T; H³(Ω))`). -/
 def MemL2Hk (Ω : Set (E n)) (T : ℝ) (k : ℕ) (u : ℝ → E n → ℝ) : Prop :=
   ∀ m : Fin n → ℕ, ∑ i, m i ≤ k → ∃ g : ℝ → E n → ℝ, MemL2Q Ω T g ∧
-    ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), IsWeakDerivOn Ω m (u t) (g t)
+    ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), IsL2WeakDerivOn Ω m (u t) (g t)
 
 /-- **`L²(0, T; H¹(Ω))` with a named gradient.** `u` and every component `Du i` are in `L²(Q_T)`,
 and `Du · t` is a weak gradient of `u t` on `Ω` for almost every `t ∈ (0, T)`.
@@ -573,12 +568,6 @@ theorem tikhonovCost_nonneg {Ω : Set (E n)} {F : ℝ → ℝ} (hF : ∀ y, 0 �
 
 /-! ### Constant states -/
 
-private theorem mixedDeriv_zero' (ψ : E n → ℝ) : mixedDeriv (0 : Fin n → ℕ) ψ = ψ := by
-  rw [mixedDeriv]
-  induction (List.finRange n) with
-  | nil => simp
-  | cons j l ih => simp
-
 private theorem isTestFunctionOn_partialDeriv {Ω : Set (E n)} (i : Fin n) {ψ : E n → ℝ}
     (hψ : IsTestFunctionOn Ω ψ) : IsTestFunctionOn Ω (partialDeriv i ψ) := by
   obtain ⟨hs, hc, hsub⟩ := hψ
@@ -631,19 +620,25 @@ theorem setIntegral_mixedDeriv_eq_zero {Ω : Set (E n)} {m : Fin n → ℕ} (hm 
     exact hm (funext h)
   exact (foldr_test_and_integral m _ hψ).2 ⟨i, List.mem_finRange i, hi⟩
 
-/-- **Constants lie in every `Hᵏ(Ω)`.** On a set `Ω` of finite measure, the constant `a` has
-the weak derivative `a` for `m = 0` and `0` for every `m ≠ 0`.
+/-- **Constants lie in every `Hᵏ(Ω)`.** On a set `Ω` of finite measure, the constant `a` lies in
+`Hᵏ(Ω) = W^{k,2}(Ω)` (`CylinderSobolev.MemSobolevOn k 2`): its weak derivative is `a` for
+`m = 0` and `0` for every `m ≠ 0`.
 
 Source: J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3,
 Definitions 3.1 and 3.23. -/
-theorem memHk_const {Ω : Set (E n)} (hfin : volume Ω < ⊤) (k : ℕ) (a : ℝ) :
-    MemHk Ω k (fun _ => a) := by
+theorem memSobolevOn_const {Ω : Set (E n)} (hfin : volume Ω < ⊤) (k : ℕ) (a : ℝ) :
+    CylinderSobolev.MemSobolevOn k 2 Ω (fun _ => a) := by
   have : IsFiniteMeasure (volume.restrict Ω) := ⟨by simpa using hfin⟩
-  intro m _
+  refine ⟨memLp_const a, ?_⟩
+  rw [CylinderSobolev.sobolevNorm]
+  refine ENNReal.sum_lt_top.2 fun m _ => ?_
   by_cases hm : m = 0
   · subst hm
-    exact ⟨fun _ => a, memLp_const a, memLp_const a, fun ψ _ => by simp [mixedDeriv_zero']⟩
-  · refine ⟨fun _ => 0, memLp_const a, memLp_const 0, fun ψ hψ => ?_⟩
+    exact lt_of_le_of_lt (iInf₂_le (fun _ => a) ⟨aestronglyMeasurable_const,
+      CylinderSobolev.isWeakDerivOn_zero_self (locallyIntegrableOn_const a)⟩)
+      (memLp_const a).eLpNorm_lt_top
+  · refine lt_of_le_of_lt (iInf₂_le (0 : E n → ℝ) ⟨aestronglyMeasurable_zero,
+      locallyIntegrableOn_const a, locallyIntegrableOn_zero, fun ψ hψ => ?_⟩) (by simp)
     simp [integral_const_mul, setIntegral_mixedDeriv_eq_zero hm hψ]
 
 private theorem laplacian_eq_sum_partialDeriv {ψ : E n → ℝ} (hψ : ContDiff ℝ ∞ ψ) (x : E n) :
@@ -666,7 +661,7 @@ Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, §3 (th
 theorem memNeumannH2_const {Ω : Set (E n)} (hfin : volume Ω < ⊤) (a : ℝ) :
     MemNeumannH2 Ω (fun _ => a) (fun _ _ => 0) (fun _ => 0) := by
   have : IsFiniteMeasure (volume.restrict Ω) := ⟨by simpa using hfin⟩
-  refine ⟨memHk_const hfin 2 a, isWeakGradient_const hfin a,
+  refine ⟨memSobolevOn_const hfin 2 a, isWeakGradient_const hfin a,
     ⟨memLp_const a, memLp_const 0, fun ψ hψ => ?_⟩, fun v Dv _ => by simp⟩
   have hint : ∀ i, Integrable (fun x => partialDeriv i (partialDeriv i ψ) x)
       (volume.restrict Ω) := fun i => by
@@ -698,10 +693,11 @@ theorem const_mem_spaces {Ω : Set (E n)} (hfin : volume Ω < ⊤) (T : ℝ) (k 
   by_cases h0 : m = 0
   · subst h0
     exact ⟨fun _ _ => a, memLp_const a, ae_of_all _ fun _ =>
-      ⟨memLp_const a, memLp_const a, fun ψ _ => by simp [mixedDeriv_zero']⟩⟩
+      ⟨memLp_const a, memLp_const a,
+        CylinderSobolev.isWeakDerivOn_zero_self (locallyIntegrableOn_const a)⟩⟩
   · exact ⟨fun _ _ => 0, memLp_const 0, ae_of_all _ fun _ =>
-      ⟨memLp_const a, memLp_const 0, fun ψ hψ => by
-        simp [integral_const_mul, setIntegral_mixedDeriv_eq_zero h0 hψ]⟩⟩
+      ⟨memLp_const a, memLp_const 0, locallyIntegrableOn_const a, locallyIntegrableOn_const 0,
+        fun ψ hψ => by simp [integral_const_mul, setIntegral_mixedDeriv_eq_zero h0 hψ]⟩⟩
 
 /-- **Constants in `L²(0, T; W)`.** On `Ω` of finite measure, the constant `a` with the zero
 gradient and the zero Laplacian lies in `L²(0, T; W)` (`IsL2W`).
