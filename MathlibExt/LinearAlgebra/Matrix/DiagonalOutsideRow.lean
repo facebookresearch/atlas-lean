@@ -19,8 +19,8 @@ Let `M` be a square matrix whose rows other than row `i` vanish off the diagonal
 whenever `k ≠ i` and `l ≠ k`. Listing the index `i` first makes `M` upper triangular, so its
 determinant is the product of its diagonal entries, its characteristic polynomial is
 `∏ k, (X - M k k)`, and, for a real matrix, its complex eigenvalues are its diagonal entries.
-Jacobian matrices of Lotka–Volterra-type systems `x_k' = x_k g_k(x)` at an equilibrium with a
-single nonzero coordinate `x_i` have this shape.
+Jacobian matrices of Lotka–Volterra-type systems `x_k' = x_k g_k(x)`, with each `g_k`
+differentiable, at a state whose only nonzero coordinate is `x_i` have this shape.
 
 ## Main results
 
