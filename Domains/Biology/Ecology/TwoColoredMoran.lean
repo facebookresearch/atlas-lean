@@ -671,10 +671,10 @@ random node among `A`. Then:
 4. `ρ_B` is given by items 2 and 3 with the roles of `(a_G, a_R)` and `(b_G, b_R)` exchanged;
 5. `ρ_A` and `ρ_B` depend on the graph only through `(N_G, N_R, k_G, k_R)`:
    `ρ_A = F(a_G, a_R, b_G, b_R)` and `ρ_B = F(b_G, b_R, a_G, a_R)` (`biregularFixation`), where
-   `F(x_G, x_R, y_G, y_R)` is the right-hand side of item 2 with `(x_G, x_R, y_G, y_R)` in place
-   of `(a_G, a_R, b_G, b_R)` when `x_G x_R ≠ y_G y_R`, and `1 / (N_G + N_R)` otherwise. So,
-   applied to two graphs as above with the same `N_G`, `N_R`, `k_G` and `k_R`, the theorem gives
-   them the same `ρ_A` and the same `ρ_B`;
+   `F(x_G, x_R, y_G, y_R)` is the right-hand side of item 2, with `N_G + N_R` for `N` and
+   `(x_G, x_R, y_G, y_R)` in place of `(a_G, a_R, b_G, b_R)`, when `x_G x_R ≠ y_G y_R`, and
+   `1 / (N_G + N_R)` otherwise. So, applied to two graphs as above with the same `N_G`, `N_R`,
+   `k_G` and `k_R`, the theorem gives them the same `ρ_A` and the same `ρ_B`;
 6. if `k_G = k_R` (`G` is regular) and `G` has at least two nodes, then `N_G = N_R`, and `G` has
    the same `ρ_A` and `ρ_B` as the complete bipartite graph `K_{N/2,N/2}` with its first part
    green and its second part red, whatever the degree.
