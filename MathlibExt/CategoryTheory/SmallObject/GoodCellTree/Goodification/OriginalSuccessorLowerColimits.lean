@@ -15,7 +15,6 @@ public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.O
 public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.CellTreeLabelAdjoin
 public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.CellTreeLabelTransport
 public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.OriginalCellWellOrderEnumeration
-public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.ActualCoconeColimitTransport
 public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.CellTreeIncrement
 
 /-!
