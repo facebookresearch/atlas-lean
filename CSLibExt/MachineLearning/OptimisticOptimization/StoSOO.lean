@@ -53,6 +53,9 @@ node of largest average.
 * `StoSOO.isExplorationTree_tree`: the tree of StoSOO is an exploration tree at every step.
 * `StoSOO.expanded_nonempty`: after `k + 1` evaluations the tree has an expanded node, so this
   condition of `IsRun` follows from `k + 1 ≤ n`.
+* `StoSOO.count_le_state`, `StoSOO.top_le_state`, `StoSOO.fst_le_of_mem_evals`: the count at every
+  point stays at most `k`, and the largest depth of a sweep and the depth of every evaluated node
+  at most `H`.
 * `StoSOO.state_add_of_level_eq_zero`, `StoSOO.state_add_top_add_two`: a sweep that starts at the
   level `0` visits the depths `0, …, top` in order, one per step, and the next sweep starts
   `top + 2` steps after it, with `v_max = 0` and the largest depth `min (depth T) H`.
@@ -157,6 +160,15 @@ theorem TieRule.argmax_of_forall_eq (τ : TieRule K) {β : Type*} [LinearOrder �
   refine filter_true_of_mem fun a ha ↦ le_antisymm (le_sup' v ha) ?_
   obtain ⟨b, hb, he⟩ := exists_mem_eq_sup' hS v
   rw [he, h b hb a ha]
+
+theorem TieRule.argmax_congr (τ : TieRule K) {β : Type*} [LinearOrder β] {S : Finset (Node K)}
+    {v v' : Node K → β} (h : ∀ a ∈ S, v a = v' a) : τ.argmax S v = τ.argmax S v' := by
+  unfold TieRule.argmax
+  split_ifs with hS
+  · have hsup : S.sup' hS v = S.sup' hS v' := Finset.sup'_congr hS rfl h
+    congr 1
+    exact Finset.filter_congr fun a ha ↦ by rw [h a ha, hsup]
+  · rfl
 
 /-! ### Counts, averages and b-values -/
 
@@ -270,6 +282,11 @@ open Classical in
 /- The set `P_H` of the centers of the nodes of depth at most `H`. -/
 noncomputable def centersUpTo (P : HierarchicalPartition X K) (H : ℕ) : Finset X :=
   (nodesUpTo K H).image (point P)
+
+theorem point_mem_centersUpTo {P : HierarchicalPartition X K} {H : ℕ} {a : Node K}
+    (ha : a.1 ≤ H) : point P a ∈ centersUpTo P H := by
+  classical
+  exact mem_image.2 ⟨a, mem_nodesUpTo.2 ha, rfl⟩
 
 /-! ### The steps of StoSOO -/
 
@@ -592,6 +609,23 @@ theorem count_append_singleton (P : HierarchicalPartition X K) (ev : List (Node 
     (x : X) : count P (ev ++ [a]) x = count P ev x + if point P a = x then 1 else 0 := by
   simp only [count_eq_countP, List.countP_append, List.countP_singleton, decide_eq_true_eq]
 
+open Classical in
+theorem count_append (P : HierarchicalPartition X K) (ev ev' : List (Node K)) (x : X) :
+    count P (ev ++ ev') x = count P ev x + count P ev' x := by
+  simp only [count_eq_countP, List.countP_append]
+
+theorem count_eq_zero_of_forall (P : HierarchicalPartition X K) {ev : List (Node K)} {x : X}
+    (h : ∀ a ∈ ev, point P a ≠ x) : count P ev x = 0 := by
+  classical
+  rw [count_eq_countP, List.countP_eq_zero]
+  simpa using h
+
+theorem count_le_of_prefix (P : HierarchicalPartition X K) {ev ev' : List (Node K)}
+    (h : ev <+: ev') (x : X) : count P ev x ≤ count P ev' x := by
+  obtain ⟨t, rfl⟩ := h
+  rw [count_append]
+  exact Nat.le_add_right _ _
+
 /-! ### Sweeps -/
 
 /- Past the last depth `top` of a sweep, a step starts a new sweep: the level `0`, the largest
@@ -657,6 +691,100 @@ theorem lt_sweepStart_succ (P : HierarchicalPartition X K) (k H : ℕ) (τ : Tie
     sweepStart P k H τ b s < sweepStart P k H τ b (s + 1) := by
   rw [sweepStart]
   omega
+
+
+/-! ### Invariants of the steps -/
+
+/- A step depends on the b-values only at the leaves of the current depth, and only when the
+current depth is at most the largest depth of the sweep. -/
+theorem step_congr (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    {b b' : List (Node K) → Node K → EReal} (s : State K)
+    (h : s.level ≤ s.top → ∀ a ∈ leaves s.tree s.level, b s.evals a = b' s.evals a) :
+    step P k H τ b s = step P k H τ b' s := by
+  by_cases htop : s.top < s.level
+  · simp only [step, htop, ↓reduceIte]
+  · have h' := h (not_lt.1 htop)
+    have harg := τ.argmax_congr h'
+    by_cases hne : (leaves s.tree s.level).Nonempty
+    · have hb := h' _ (τ.argmax_mem hne (b s.evals))
+      simp only [step, htop, hne, ↓reduceIte, ← harg, hb]
+    · simp only [step, htop, hne, ↓reduceIte]
+
+theorem evals_prefix_step (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) (s : State K) :
+    s.evals <+: (step P k H τ b s).1.evals := by
+  rcases step_evals P k H τ b s with he | ⟨a, -, -, he⟩
+  · rw [he]
+  · rw [he]
+    exact List.prefix_append _ _
+
+theorem evals_prefix_state (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) {j j' : ℕ} (h : j ≤ j') :
+    (state P k H τ b j).evals <+: (state P k H τ b j').evals := by
+  induction h with
+  | refl => exact List.prefix_refl _
+  | step _ ih => exact ih.trans (evals_prefix_step P k H τ b _)
+
+theorem top_le_state (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) : ∀ j, (state P k H τ b j).top ≤ H
+  | 0 => by simp [state, init]
+  | j + 1 => by
+    have ih := top_le_state P k H τ b j
+    rw [state_succ]
+    unfold step
+    split_ifs <;> simp [ih]
+
+/- The count at every point stays at most `k`. -/
+theorem count_le_state (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) : ∀ j x, count P (state P k H τ b j).evals x ≤ k
+  | 0, x => by simp [state, init, count_nil]
+  | j + 1, x => by
+    have ih := count_le_state P k H τ b j
+    rw [state_succ]
+    rcases step_evals P k H τ b (state P k H τ b j) with he | ⟨a, -, ha, he⟩
+    · rw [he]
+      exact ih x
+    · classical
+      rw [he, count_append_singleton]
+      by_cases hx : point P a = x
+      · subst hx
+        simp only [↓reduceIte]
+        omega
+      · simp only [hx, ↓reduceIte, Nat.add_zero]
+        exact ih x
+
+/- From a state whose largest depth `top` of the sweep is at most `H`, a step evaluates nothing, or
+the center of a node of depth at most `H`. -/
+theorem step_evals_depth (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) (s : State K) (hs : s.top ≤ H) :
+    (step P k H τ b s).1.evals = s.evals ∨ ∃ a : Node K, a.1 ≤ H ∧
+      (step P k H τ b s).1.evals = s.evals ++ [a] := by
+  unfold step
+  split_ifs with h1 h2 h3 h4
+  · exact Or.inl rfl
+  · refine Or.inr ⟨_, ?_, rfl⟩
+    have := (mem_filter.1 (τ.argmax_mem h2 (b s.evals))).2.1
+    omega
+  · exact Or.inl rfl
+  · exact Or.inl rfl
+  · exact Or.inl rfl
+
+/- StoSOO evaluates only centers of nodes of depth at most `H`. -/
+theorem fst_le_of_mem_evals (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) : ∀ j, ∀ a ∈ (state P k H τ b j).evals, a.1 ≤ H
+  | 0 => by simp [state, init]
+  | j + 1 => by
+    have ih := fst_le_of_mem_evals P k H τ b j
+    rw [state_succ]
+    rcases step_evals_depth P k H τ b _ (top_le_state P k H τ b j) with he | ⟨a, ha, he⟩
+    · rw [he]
+      exact ih
+    · rw [he]
+      intro c hc
+      rcases List.mem_append.1 hc with hc | hc
+      · exact ih c hc
+      · rw [List.mem_singleton.1 hc]
+        exact ha
 
 end StoSOO
 
