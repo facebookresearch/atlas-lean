@@ -1,6 +1,6 @@
 # Total complexes and sequential filtrations
 
-Bicomplex totals, partial-total filtrations, degree coordinates and sequential inverse limits.
+Comparisons and degree coordinates for cochain totals, canonical partial-total tower packaging, and sequential-limit splitting; general bicomplexes and total complexes are in complexes and homology, and the partial-total filtration and its spectral sequence are in spectral sequences.
 
 - [A finite filtration with one possible graded degree](a-finite-filtration-with-one-possible-graded-deg/README.md)
 - [Changing degreewise coordinates of a complex](changing-degreewise-coordinates-of-a-complex/README.md)

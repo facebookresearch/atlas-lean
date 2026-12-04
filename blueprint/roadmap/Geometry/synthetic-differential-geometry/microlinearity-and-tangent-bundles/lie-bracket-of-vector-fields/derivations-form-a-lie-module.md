@@ -40,7 +40,7 @@ its additional axiom. All equations are internal and hold with arbitrary paramet
 
 ## Depends on
 
-- [Commutative ring object in a cartesian monoidal category](../../../../CategoryTheory/monoidal-categories/commutative-ring-object.md)
+- [Commutative ring object in a cartesian monoidal category](../../../../CategoryTheory/monoidal-categories/cartesian-monoidal-categories-and-algebra-objects/commutative-ring-object.md)
 - [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
 - [Categories with finite limits](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/finite-limits.md)
 - [Modules satisfying the vector form of the Kock–Lawvere axiom](../../kock-lawvere-axiom/modules-satisfying-the-kock-lawvere-axiom/kock-lawvere-axiom-for-modules.md)
