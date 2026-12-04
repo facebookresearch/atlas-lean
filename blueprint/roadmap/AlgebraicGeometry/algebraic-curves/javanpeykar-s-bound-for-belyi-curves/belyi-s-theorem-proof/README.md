@@ -12,4 +12,5 @@ of a composite, and the constancy of the degree.
 - [Finitely many branch points in characteristic zero](branch-points-of-a-finite-morphism-of-curves.md)
 - [Branch points of a polynomial map of the projective line](branch-points-of-a-polynomial-map.md)
 - [Moving finitely many rational points to $0$, $1$ and $\infty$](three-point-reduction.md)
+- [Critical values of the three-point reduction](three-point-reduction-critical-values.md)
 - [A finite morphism of curves has constant degree](degree-of-a-finite-morphism-of-curves.md)
