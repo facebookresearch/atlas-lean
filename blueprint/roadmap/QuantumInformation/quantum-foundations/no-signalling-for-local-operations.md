@@ -6,7 +6,9 @@ $\mathrm{Tr}_{Y'}((\mathrm{id}_X \otimes \Psi)(\rho)) = \mathrm{Tr}_Y(\rho)$: th
 the unconditioned marginal; the state of $X$ conditioned on a particular outcome of a measurement on $Y$ can differ
 from $\mathrm{Tr}_Y(\rho)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partial trace over the second factor](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md)
 - [Quantum channel](../quantum-operations/quantum-channel.md)
