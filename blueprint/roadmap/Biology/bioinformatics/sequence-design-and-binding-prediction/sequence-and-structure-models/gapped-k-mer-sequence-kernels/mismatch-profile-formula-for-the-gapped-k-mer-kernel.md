@@ -1,6 +1,6 @@
 # Mismatch-profile formula for the gapped k-mer kernel
 
-Let $K$ be the gkm-kernel of gapped $k$-mers of word length $l$ with $k$ informative positions, $1 \le k \le l$, and let $S_1$ and $S_2$ be sequences of length at least $l$, with full $l$-mers $u^{(1)}_1, \dots, u^{(1)}_{n_1}$ and $u^{(2)}_1, \dots, u^{(2)}_{n_2}$, where $n_1 = \mathrm{length}(S_1) - l + 1$ and $n_2 = \mathrm{length}(S_2) - l + 1$. Then the similarity score $K(S_1, S_2)$ is always between $0$ and $1$, and $K(S, S)$ is equal to $1$.
+For DNA sequences, the number $M$ of all gapped $k$-mers of word length $l$ with $k$ informative positions is $M = \binom{l}{k} 4^k$. Let $K$ be the gkm-kernel of gapped $k$-mers of word length $l$ with $k$ informative positions, $1 \le k \le l$, and let $S_1$ and $S_2$ be sequences of length at least $l$, with full $l$-mers $u^{(1)}_1, \dots, u^{(1)}_{n_1}$ and $u^{(2)}_1, \dots, u^{(2)}_{n_2}$, where $n_1 = \mathrm{length}(S_1) - l + 1$ and $n_2 = \mathrm{length}(S_2) - l + 1$. Then the similarity score $K(S_1, S_2)$ is always between $0$ and $1$, and $K(S, S)$ is equal to $1$.
 
 **Proposition (mismatch-profile formula).** Only the full $l$-mers present in the two sequences can contribute to the similarity score, via all gapped $k$-mers derived from them: the inner product is the double sum
 
@@ -18,7 +18,7 @@ where the **mismatch profile** $N_m(S_1, S_2)$ is the number of pairs $(i, j)$ s
 
 ## Remarks
 
-Ghandi, Lee, Mohammad-Noori and Beer state these results in Results, "Calculation of sequence similarity score using gapped k-mers": $K(S_1, S_2)$ "is always between 0 and 1, and $K(S, S)$ is equal to 1" in the sentence after Eq. (1); "only the full l-mers present in the two sequences can contribute to the similarity score via all gapped k-mers derived from them" and the double sum, Eq. (2), in the paragraph before it; the dependence of $h$ on the number of mismatches and the grouping, Eq. (3), and $h_m$, Eq. (4), in the sentences after Eq. (2); and the cost of "the direct and sequential evaluation of the kernel function between all training sequences" in the second paragraph after Eq. (4).
+Ghandi, Lee, Mohammad-Noori and Beer state these results in Results, "Calculation of sequence similarity score using gapped k-mers": the count, "for DNA sequences, $M = \binom{l}{k} 4^k$", before Eq. (1); $K(S_1, S_2)$ "is always between 0 and 1, and $K(S, S)$ is equal to 1" in the sentence after Eq. (1); "only the full l-mers present in the two sequences can contribute to the similarity score via all gapped k-mers derived from them" and the double sum, Eq. (2), in the paragraph before it; the dependence of $h$ on the number of mismatches and the grouping, Eq. (3), and $h_m$, Eq. (4), in the sentences after Eq. (2); and the cost of "the direct and sequential evaluation of the kernel function between all training sequences" in the second paragraph after Eq. (4).
 
 ## Expansion
 
@@ -28,4 +28,4 @@ Derived here, not stated in the source: there are $\binom{l}{k} b^k$ gapped $k$-
 
 ## Sources
 
-- M. Ghandi, D. Lee, M. Mohammad-Noori and M. A. Beer, "Enhanced regulatory sequence prediction using gapped k-mer features", PLoS Computational Biology 10 (2014), e1003711, Results, "Calculation of sequence similarity score using gapped k-mers": the sentence after Eq. (1), the paragraph before Eq. (2), Eqs. (2)–(4) with the clause after Eq. (2) that counts the full $l$-mers, and the second paragraph after Eq. (4), on the cost of "the direct and sequential evaluation of the kernel function", <https://doi.org/10.1371/journal.pcbi.1003711> (PMC4102394).
+- M. Ghandi, D. Lee, M. Mohammad-Noori and M. A. Beer, "Enhanced regulatory sequence prediction using gapped k-mer features", PLoS Computational Biology 10 (2014), e1003711, Results, "Calculation of sequence similarity score using gapped k-mers": the count of gapped $k$-mers for DNA before Eq. (1), the sentence after Eq. (1), the paragraph before Eq. (2), Eqs. (2)–(4) with the clause after Eq. (2) that counts the full $l$-mers, and the second paragraph after Eq. (4), on the cost of "the direct and sequential evaluation of the kernel function", <https://doi.org/10.1371/journal.pcbi.1003711> (PMC4102394).
