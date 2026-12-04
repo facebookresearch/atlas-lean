@@ -49,14 +49,24 @@ Eq. (16)), and averaging over the singletons gives the formula; `ζ^V = ζ_G ^ N
 when `a_G a_R ≠ b_G b_R`. When `a_G a_R = b_G b_R` and `k_G` and `k_R` are positive,
 `ζ_G = ζ_R = 1` and the formula reads `0 / 0`; then the sum `∑_{x ∈ S} m_x`, with `m_x = a_G k_R`
 on green and `m_x = b_R k_G` on red nodes, solves the first-step equations instead, and the
-fixation probability is `1 / N`. The graph with one node, whose single node has no neighbour, has
-fixation probability `1`.
+fixation probability is `1 / N`. For positive fitness values the graph with one node, whose
+single node has no neighbour, has fixation probability `1`.
+
+Item 5 of `fixationProb_twoColored_biregular` compares graphs on vertex types in any universe, so
+the theorem has a universe parameter that its arguments do not determine: a use of it gives that
+universe explicitly, as the tests do (`fixationProb_twoColored_biregular.{_, 0}`).
+`fixationProb_eq_fixationFormula` and `fixationProb_eq_inv_card` state items 2 and 3 without it.
 
 Undocumented parts of the statement: `NodeColor`, `colorFitness`, `zetaGreen`, `zetaRed`,
-`fixationFormula`, `bipartiteColoring`, and a `DecidableRel` instance for the adjacency of
+`fixationFormula`, `bipartiteColoring` (Mathlib's `CompleteBipartiteGraph.bicoloring`, with
+`false` read as green and `true` as red), and a `DecidableRel` instance for the adjacency of
 `completeBipartiteGraph`, which Mathlib does not provide, scoped to this namespace. Supporting
-public results: `card_green_add_card_red`, `sum_colorFitness`, `prod_colorFitness`,
-`fixationProbFrom_eq_prod`, `fixationProb_eq_fixationFormula` and `fixationProb_eq_inv_card`.
+public results: `card_green_add_card_red`, `sum_colorFitness` and `prod_colorFitness` (counting
+nodes by color), and, on a connected graph with a proper coloring, green nodes of degree `k_G`,
+red nodes of degree `k_R` and positive fitness values, `fixationProbFrom_eq_prod` (the fixation
+probability from any mutant set, when `ζ_G ^ N_G * ζ_R ^ N_R ≠ 1`),
+`fixationProb_eq_fixationFormula` (item 2, when `a_G a_R ≠ b_G b_R`) and
+`fixationProb_eq_inv_card` (item 3, when `a_G a_R = b_G b_R`).
 
 ## References
 
@@ -73,8 +83,6 @@ namespace Domains.Biology.Ecology.TwoColoredMoran
 
 open BirthDeathMoran
 
-universe u
-
 /-! ### The setting -/
 
 -- The two colors of the nodes of a two-colored graph.
@@ -83,7 +91,7 @@ inductive NodeColor where
   | red
   deriving DecidableEq
 
-variable {V : Type u}
+variable {V : Type*}
 
 -- The value `xG` on a green node and `xR` on a red node: the color-to-fitness map of a type with
 -- fitness `xG` on green and `xR` on red nodes.
@@ -110,11 +118,13 @@ scoped instance (W₁ W₂ : Type*) : DecidableRel (completeBipartiteGraph W₁ 
   fun v w => inferInstanceAs (Decidable (v.isLeft ∧ w.isRight ∨ v.isRight ∧ w.isLeft))
 
 -- The proper two-coloring of the complete bipartite graph `K_{m,n}` with green left part and red
--- right part.
+-- right part: Mathlib's `CompleteBipartiteGraph.bicoloring`, with `false` read as green and `true`
+-- as red.
 def bipartiteColoring (m n : ℕ) :
     (completeBipartiteGraph (Fin m) (Fin n)).Coloring NodeColor :=
-  SimpleGraph.Coloring.mk (fun v => if v.isLeft then .green else .red) (by
-    rintro (i | i) (j | j) h <;> simp_all)
+  (completeBipartiteGraph (Fin m) (Fin n)).recolorOfEmbedding
+    ⟨fun b => if b then .red else .green, by decide⟩
+    (SimpleGraph.CompleteBipartiteGraph.bicoloring (Fin m) (Fin n))
 
 -- The left part of `K_{m,n}` is green and the right part red.
 private theorem bipartiteColoring_inl {m n : ℕ} (i : Fin m) :
@@ -175,6 +185,7 @@ private theorem zetaRed_pos (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 
   unfold zetaRed
   rcases hk with hk | hk <;> positivity
 
+-- For positive `a_G`, `a_R`, `b_R`, and `k_G` or `k_R` positive,
 -- `1 - ζ_G = k_R (a_G a_R - b_G b_R) / (a_R (a_G k_R + b_R k_G))` (the source's Eq. (28a)).
 private theorem one_sub_zetaGreen (haG : 0 < aG) (haR : 0 < aR) (hbR : 0 < bR)
     (hk : 0 < kG ∨ 0 < kR) :
@@ -184,6 +195,7 @@ private theorem one_sub_zetaGreen (haG : 0 < aG) (haR : 0 < aR) (hbR : 0 < bR)
   rw [eq_div_iff hY.ne', sub_mul, one_mul, div_mul_cancel₀ _ hY.ne']
   ring
 
+-- For positive `a_G`, `a_R`, `b_G`, and `k_G` or `k_R` positive,
 -- `1 - ζ_R = k_G (a_G a_R - b_G b_R) / (a_G (a_R k_G + b_G k_R))` (the source's Eq. (28b)).
 private theorem one_sub_zetaRed (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG)
     (hk : 0 < kG ∨ 0 < kR) :
@@ -193,8 +205,9 @@ private theorem one_sub_zetaRed (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG)
   rw [eq_div_iff hX.ne', sub_mul, one_mul, div_mul_cancel₀ _ hX.ne']
   ring
 
--- The contribution of an edge from a green node to a red node: the source's Eq. (17a) for the
--- random walk of a biregular graph, multiplied by `ζ_G`.
+-- For positive fitness values and positive degrees `k_G` and `k_R`, the contribution of an edge
+-- from a green node to a red node vanishes: the source's Eq. (17a) for the random walk of a
+-- biregular graph, multiplied by `ζ_G`.
 private theorem edge_green (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR)
     (hkG : 0 < kG) (hkR : 0 < kR) :
     aG * (kG : ℝ)⁻¹ * zetaGreen aG aR bG bR kG kR * (zetaRed aG aR bG bR kG kR - 1) +
@@ -205,8 +218,9 @@ private theorem edge_green (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0
   field_simp
   ring
 
--- The contribution of an edge from a red node to a green node: the source's Eq. (17b) for the
--- random walk of a biregular graph, multiplied by `ζ_R`.
+-- For positive fitness values and positive degrees `k_G` and `k_R`, the contribution of an edge
+-- from a red node to a green node vanishes: the source's Eq. (17b) for the random walk of a
+-- biregular graph, multiplied by `ζ_R`.
 private theorem edge_red (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR)
     (hkG : 0 < kG) (hkR : 0 < kR) :
     aR * (kR : ℝ)⁻¹ * zetaRed aG aR bG bR kG kR * (zetaGreen aG aR bG bR kG kR - 1) +
@@ -260,8 +274,9 @@ private theorem green_of_adj_of_red {u v : V} (h : G.Adj u v) (hu : c u = .red) 
   · rfl
   · exact absurd (hu.trans hv.symm) hne
 
--- The product `ζ^S = ∏_{x ∈ S} ζ_x` solves the first-step equations (the source's Eqs. (11)–(14)
--- and (17)).
+-- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
+-- `k_R` and positive fitness values, the product `ζ^S = ∏_{x ∈ S} ζ_x` solves the first-step
+-- equations at every mutant set `S` (the source's Eqs. (11)–(14) and (17)).
 private theorem sum_transitionMatrix_mul_prod (hG : G.Connected)
     (hkG : ∀ v, c v = .green → G.degree v = kG) (hkR : ∀ v, c v = .red → G.degree v = kR)
     (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR) (S : Finset V) :
@@ -298,8 +313,10 @@ private theorem sum_transitionMatrix_mul_prod (hG : G.Connected)
   · rw [dispersal_eq_zero huv hadj, dispersal_eq_zero huv.symm fun h => hadj h.symm]
     ring
 
--- When `a_G a_R = b_G b_R`, the sum `∑_{x ∈ S} m_x` with `m_x = a_G k_R` on green and
--- `m_x = b_R k_G` on red nodes solves the first-step equations.
+-- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
+-- `k_R` and positive fitness values with `a_G a_R = b_G b_R`, the sum `∑_{x ∈ S} m_x`, with
+-- `m_x = a_G k_R` on green and `m_x = b_R k_G` on red nodes, solves the first-step equations at
+-- every mutant set `S`.
 private theorem sum_transitionMatrix_mul_sum (hG : G.Connected)
     (hkG : ∀ v, c v = .green → G.degree v = kG) (hkR : ∀ v, c v = .red → G.degree v = kR)
     (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR) (hD : aG * aR = bG * bR)
@@ -341,7 +358,8 @@ private theorem sum_transitionMatrix_mul_sum (hG : G.Connected)
   · rw [dispersal_eq_zero huv hadj, dispersal_eq_zero huv.symm fun h => hadj h.symm]
     ring
 
--- For positive fitness values the weights of the transition matrix from a state sum to `1`.
+-- On a connected (hence nonempty) graph, for positive fitness values, the weights of the
+-- transition matrix from a state sum to `1`.
 private theorem sum_transitionMatrix_row (hG : G.Connected)
     (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR) (S : Finset V) :
     ∑ T, transitionMatrix G (colorFitness c aG aR) (colorFitness c bG bR) S T = 1 := by
@@ -353,8 +371,9 @@ private theorem sum_transitionMatrix_row (hG : G.Connected)
   simpa using sum_transitionMatrix_mul_of_forall (G := G) ha hb S (g := fun _ => 1) (c := 1)
     fun _ _ => rfl
 
--- The fixation probability from a mutant set `S`: `ρ_A(S) = (1 - ζ^S) / (1 - ζ^V)`, the source's
--- Eq. (16), when `ζ^V ≠ 1`.
+-- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
+-- `k_R` and positive fitness values, if `ζ^V ≠ 1` then the fixation probability from a mutant set
+-- `S` is `ρ_A(S) = (1 - ζ^S) / (1 - ζ^V)`, the source's Eq. (16).
 theorem fixationProbFrom_eq_prod (hG : G.Connected)
     (hkG : ∀ v, c v = .green → G.degree v = kG) (hkR : ∀ v, c v = .red → G.degree v = kR)
     (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR)
@@ -378,7 +397,9 @@ theorem fixationProbFrom_eq_prod (hG : G.Connected)
   rw [sum_transitionMatrix_row hG haG haR hbG hbR,
     sum_transitionMatrix_mul_prod hG hkG hkR haG haR hbG hbR]
 
--- The fixation probability from a mutant set when `a_G a_R = b_G b_R`.
+-- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
+-- `k_R` and positive fitness values with `a_G a_R = b_G b_R`, if the total weight `∑_x m_x` is
+-- nonzero then the fixation probability from a mutant set `S` is `∑_{x ∈ S} m_x / ∑_x m_x`.
 private theorem fixationProbFrom_eq_sum_div (hG : G.Connected)
     (hkG : ∀ v, c v = .green → G.degree v = kG) (hkR : ∀ v, c v = .red → G.degree v = kR)
     (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR) (hD : aG * aR = bG * bR)
@@ -397,7 +418,8 @@ private theorem fixationProbFrom_eq_sum_div (hG : G.Connected)
   simp_rw [mul_div_assoc', ← sum_div]
   rw [sum_transitionMatrix_mul_sum hG hkG hkR haG haR hbG hbR hD]
 
--- On a connected graph with at least two nodes both colors occur and both degrees are positive.
+-- On a connected graph with at least two nodes and a proper coloring whose green nodes have
+-- degree `k_G` and red nodes degree `k_R`, both colors occur and both degrees are positive.
 omit [DecidableEq V] in
 private theorem pos_of_nontrivial [Nontrivial V] (hG : G.Connected)
     (hkG : ∀ v, c v = .green → G.degree v = kG) (hkR : ∀ v, c v = .red → G.degree v = kR) :
@@ -414,7 +436,9 @@ private theorem pos_of_nontrivial [Nontrivial V] (hG : G.Connected)
     refine ⟨hkG w hcw ▸ hdw, hkR v hcv ▸ hdv, card_pos.mpr ⟨w, by simp [hcw]⟩,
       card_pos.mpr ⟨v, by simp [hcv]⟩⟩
 
--- When `a_G a_R ≠ b_G b_R` the denominator `1 - ζ_G ^ N_G * ζ_R ^ N_R` does not vanish.
+-- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
+-- `k_R` and positive fitness values with `a_G a_R ≠ b_G b_R`, the denominator
+-- `1 - ζ_G ^ N_G * ζ_R ^ N_R` does not vanish.
 omit [DecidableEq V] in
 private theorem prod_zeta_ne_one (hG : G.Connected)
     (hkG : ∀ v, c v = .green → G.degree v = kG) (hkR : ∀ v, c v = .red → G.degree v = kR)
@@ -502,7 +526,8 @@ private theorem prod_zeta_ne_one (hG : G.Connected)
       exact ((mul_le_of_le_one_right (pow_nonneg hzG.le _) (pow_le_one₀ hzR.le h2.le)).trans_lt
         (pow_lt_one₀ hzG.le h1 hNG.ne')).ne
 
--- The formula for `ρ_A` when `a_G a_R ≠ b_G b_R`.
+-- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
+-- `k_R` and positive fitness values with `a_G a_R ≠ b_G b_R`, `ρ_A` is given by the formula.
 theorem fixationProb_eq_fixationFormula (hG : G.Connected)
     (hkG : ∀ v, c v = .green → G.degree v = kG) (hkR : ∀ v, c v = .red → G.degree v = kR)
     (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR) (hD : aG * aR ≠ bG * bR) :
@@ -522,7 +547,8 @@ theorem fixationProb_eq_fixationFormula (hG : G.Connected)
     ← prod_colorFitness, hcard]
   field_simp
 
--- `ρ_A = 1 / N` when `a_G a_R = b_G b_R`.
+-- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
+-- `k_R` and positive fitness values with `a_G a_R = b_G b_R`, `ρ_A = 1 / N`.
 theorem fixationProb_eq_inv_card (hG : G.Connected)
     (hkG : ∀ v, c v = .green → G.degree v = kG) (hkR : ∀ v, c v = .red → G.degree v = kR)
     (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR) (hD : aG * aR = bG * bR) :
@@ -638,7 +664,7 @@ random node among `A`. Then:
 4. `ρ_B` is given by items 2 and 3 with the roles of `(a_G, a_R)` and `(b_G, b_R)` exchanged;
 5. `ρ_A` and `ρ_B` depend on the graph only through `(N_G, N_R, k_G, k_R)`: every connected
    finite simple graph with a proper green and red coloring with the same `N_G`, `N_R`, `k_G` and
-   `k_R`, on a vertex type in the same universe as that of `G`, has the same `ρ_A` and `ρ_B`;
+   `k_R` has the same `ρ_A` and `ρ_B`;
 6. if `k_G = k_R` (`G` is regular) and `G` has at least two nodes, then `N_G = N_R`, and `G` has
    the same `ρ_A` and `ρ_B` as the complete bipartite graph `K_{N/2,N/2}` with its first part
    green and its second part red, whatever the degree.
@@ -647,11 +673,14 @@ Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process o
 graphs", PLoS Comput. Biol. 16 (2020) e1008402: Eq. (1) (the color-to-fitness matrix), Theorem 1
 and Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two
 sentences after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end
-of the proof of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`). The source's
-Eq. (3) for `ρ_B` prints `a_R k_G + a_G k_R` where the exchange gives `b_R k_G + a_G k_R`. Derived
-here: item 5, read off from items 2 and 3; the proof of item 3, from a martingale that is linear
-in the state, as the formula of item 2 reads `0 / 0` in that case; and the restriction of item 6
-to graphs with at least two nodes, as the graph with one node is regular with `N_G ≠ N_R`. -/
+of the proof of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the
+source obtains from Eq. (26) by Rolle's theorem). In the `N_R` term of the numerator of its
+Eq. (3) for `ρ_B`, the source prints the denominator `b_G (a_R k_G + a_G k_R)` where the exchange
+gives `b_G (b_R k_G + a_G k_R)`; the same factor in the denominator of Eq. (3) is printed
+correctly. Derived here: item 5, read off from items 2 and 3; the proof of item 3, from a
+martingale that is linear in the state, as the formula of item 2 reads `0 / 0` in that case; and
+the restriction of item 6 to graphs with at least two nodes, as the graph with one node is regular
+with `N_G ≠ N_R`. -/
 theorem fixationProb_twoColored_biregular (hG : G.Connected) (c : G.Coloring NodeColor)
     {kG kR : ℕ} (hkG : ∀ v, c v = .green → G.degree v = kG)
     (hkR : ∀ v, c v = .red → G.degree v = kR) {aG aR bG bR : ℝ} (haG : 0 < aG) (haR : 0 < aR)
@@ -673,7 +702,7 @@ theorem fixationProb_twoColored_biregular (hG : G.Connected) (c : G.Coloring Nod
             zetaRed bG bR aG aR kG kR ^ #{v | c v = .red})) ∧
     (bG * bR = aG * aR →
       fixationProb G (colorFitness c bG bR) (colorFitness c aG aR) = 1 / Fintype.card V) ∧
-    (∀ {W : Type u} [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj]
+    (∀ {W : Type*} [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj]
         (d : H.Coloring NodeColor), H.Connected → (∀ w, d w = .green → H.degree w = kG) →
         (∀ w, d w = .red → H.degree w = kR) → #{w | d w = .green} = #{v | c v = .green} →
         #{w | d w = .red} = #{v | c v = .red} →

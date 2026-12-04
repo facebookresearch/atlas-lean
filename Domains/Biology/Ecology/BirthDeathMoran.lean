@@ -23,9 +23,10 @@ Each vertex of a finite simple graph `G` holds one individual, a mutant or a res
 individual's fitness depends on its type and on its vertex: `a u` for a mutant at `u` and `b u`
 for a resident at `u`. In one step of the birth-death Moran process an individual is chosen to
 reproduce with probability proportional to its fitness, and its offspring replaces the individual
-at a uniformly random neighbour. With positive fitness values the process is the Markov chain on
-mutant sets `S ⊆ V` whose transition matrix is `transitionMatrix G a b`, and `fixationProb G a b`
-is the fixation probability of a single mutant placed at a uniformly random vertex.
+at a uniformly random neighbour. On a nonempty vertex set, with positive fitness values, the
+process is the Markov chain on mutant sets `S ⊆ V` whose transition matrix is
+`transitionMatrix G a b`, and `fixationProb G a b` is the fixation probability of a single mutant
+placed at a uniformly random vertex.
 
 ## Main definitions
 
@@ -129,7 +130,9 @@ noncomputable def fixationProbFrom (a b : V → ℝ) (S : Finset V) : ℝ :=
 vertices of `G`, `ρ(S)` is the limit as `n → ∞` of the entry `Pⁿ(S, V)` of the `n`-th power of
 `P = transitionMatrix G a b` at the all-mutant state `V`, and `a u` and `b u` are the fitness
 values of a mutant and of a resident at `u`. `limUnder` gives an unspecified value where the limit
-does not exist, and Lean's convention `x / 0 = 0` gives `0` for an empty vertex set.
+does not exist, and Lean's convention `x / 0 = 0` gives `0` for an empty vertex set. For positive
+fitness values on a nonempty vertex set it is the source's fixation probability `ρ_A`: the
+probability that a single mutant, placed at a uniformly random vertex, takes over the population.
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
 graphs", PLoS Comput. Biol. 16 (2020) e1008402, Results section (the fixation probability `ρ_A` of
@@ -207,16 +210,16 @@ theorem sum_transitionMatrix_mul (G : SimpleGraph V) [DecidableRel G.Adj] (a b :
   simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
     ite_true]
 
--- For positive fitness values the selection and dispersal weights of the pairs `(u, v)` sum
--- to `1`.
+-- On a nonempty vertex set, for positive fitness values, the selection and dispersal weights of the
+-- pairs `(u, v)` sum to `1`.
 theorem sum_selection_mul_dispersal [Nonempty V] (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v)
     (S : Finset V) :
     ∑ u, ∑ v, fitness a b S u / (∑ w, fitness a b S w) * dispersal G u v = 1 := by
   simp_rw [← mul_sum, sum_dispersal, mul_one, ← sum_div]
   exact div_self (sum_fitness_pos ha hb S).ne'
 
--- The one-step expectation of a function that takes the value `c` on every mutant set reachable
--- in one step is `c`.
+-- On a nonempty vertex set, for positive fitness values, the one-step expectation of a function
+-- that takes the value `c` on every mutant set reachable in one step is `c`.
 theorem sum_transitionMatrix_mul_of_forall [Nonempty V] (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v)
     (S : Finset V) {g : Finset V → ℝ} {c : ℝ} (hg : ∀ u v, g (replace S u v) = c) :
     ∑ T, transitionMatrix G a b S T * g T = c := by
@@ -224,7 +227,7 @@ theorem sum_transitionMatrix_mul_of_forall [Nonempty V] (ha : ∀ v, 0 < a v) (h
   simp_rw [hg, ← sum_mul]
   rw [sum_selection_mul_dispersal ha hb S, one_mul]
 
--- For positive fitness values the transition matrix is stochastic.
+-- On a nonempty vertex set, for positive fitness values, the transition matrix is stochastic.
 theorem transitionMatrix_mem_rowStochastic [Nonempty V] (ha : ∀ v, 0 < a v)
     (hb : ∀ v, 0 < b v) : transitionMatrix G a b ∈ Matrix.rowStochastic ℝ (Finset V) := by
   rw [Matrix.mem_rowStochastic_iff_sum]
@@ -280,8 +283,9 @@ theorem sum_mul_sub_eq_sum_cut (G : SimpleGraph V) [DecidableRel G.Adj] (a b : V
   have hv' : v ∉ S := (mem_sdiff.mp hv).2
   simp [hu, hv']
 
--- For positive fitness values, a function `g` of the mutant set solves the first-step equation at
--- `S` when its expected change along the edges that leave `S` (`sum_mul_sub_eq_sum_cut`) is zero.
+-- On a nonempty vertex set, for positive fitness values, a function `g` of the mutant set solves
+-- the first-step equation at `S` when its expected change along the edges that leave `S`
+-- (`sum_mul_sub_eq_sum_cut`) is zero.
 theorem sum_transitionMatrix_mul_eq_of_sum_cut [Nonempty V] (ha : ∀ v, 0 < a v)
     (hb : ∀ v, 0 < b v) (S : Finset V) (g : Finset V → ℝ)
     (h : ∑ u ∈ S, ∑ v ∈ univ \ S, (a u * dispersal G u v * (g (insert v S) - g S) +
@@ -311,7 +315,8 @@ section Absorption
 
 variable {G} {a b : V → ℝ} [Nonempty V]
 
--- The probability `Pⁿ(S, univ)` of fixation within `n` steps increases with `n`.
+-- On a nonempty vertex set, for positive fitness values, the probability `Pⁿ(S, univ)` of fixation
+-- within `n` steps increases with `n`.
 theorem monotone_pow_apply_univ (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S : Finset V) :
     Monotone fun n => (transitionMatrix G a b ^ n) S univ := by
   have hP := transitionMatrix_mem_rowStochastic (G := G) ha hb
@@ -329,7 +334,8 @@ theorem monotone_pow_apply_univ (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S :
           (fun T _ => mul_nonneg (Matrix.nonneg_of_mem_rowStochastic (pow_mem hP n))
             (Matrix.nonneg_of_mem_rowStochastic hP)) (mem_univ univ)
 
--- The probability of fixation within `n` steps converges to `fixationProbFrom`.
+-- On a nonempty vertex set, for positive fitness values, the probability of fixation within `n`
+-- steps converges to `fixationProbFrom`.
 theorem tendsto_fixationProbFrom (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S : Finset V) :
     Tendsto (fun n => (transitionMatrix G a b ^ n) S univ) atTop
       (𝓝 (fixationProbFrom G a b S)) := by
@@ -338,7 +344,8 @@ theorem tendsto_fixationProbFrom (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S 
     ⟨1, by rintro _ ⟨n, rfl⟩; exact Matrix.le_one_of_mem_rowStochastic (pow_mem hP n)⟩
   rwa [fixationProbFrom, h.limUnder_eq]
 
--- For positive fitness values the fixation probabilities lie in `[0, 1]`.
+-- On a nonempty vertex set, for positive fitness values, the fixation probabilities lie in
+-- `[0, 1]`.
 theorem fixationProbFrom_nonneg (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S : Finset V) :
     0 ≤ fixationProbFrom G a b S :=
   ge_of_tendsto' (tendsto_fixationProbFrom ha hb S) fun n =>
@@ -349,7 +356,8 @@ theorem fixationProbFrom_le_one (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S :
   le_of_tendsto' (tendsto_fixationProbFrom ha hb S) fun n =>
     Matrix.le_one_of_mem_rowStochastic (pow_mem (transitionMatrix_mem_rowStochastic ha hb) n)
 
--- The first-step equations: the fixation probability is harmonic for the transition matrix.
+-- The first-step equations: on a nonempty vertex set, for positive fitness values, the fixation
+-- probability is harmonic for the transition matrix.
 theorem fixationProbFrom_eq_sum (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S : Finset V) :
     fixationProbFrom G a b S = ∑ T, transitionMatrix G a b S T * fixationProbFrom G a b T := by
   have h1 := (tendsto_fixationProbFrom (G := G) ha hb S).comp (tendsto_add_atTop_nat 1)
@@ -359,7 +367,8 @@ theorem fixationProbFrom_eq_sum (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S :
     exact tendsto_finsetSum _ fun T _ => (tendsto_fixationProbFrom ha hb T).const_mul _
   exact tendsto_nhds_unique h1 h2
 
--- For positive fitness values the fixation probability is `1` from `univ` and `0` from `∅`.
+-- On a nonempty vertex set, for positive fitness values, the fixation probability is `1` from
+-- `univ` and `0` from `∅`.
 theorem fixationProbFrom_univ (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) :
     fixationProbFrom G a b univ = 1 := by
   have h (n : ℕ) : (transitionMatrix G a b ^ n) univ univ = 1 := by
