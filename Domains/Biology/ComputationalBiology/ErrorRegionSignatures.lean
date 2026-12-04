@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Assembly.DeBruijn
+public import Domains.Biology.ComputationalBiology.UniqueLmerAbundance
 public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 
 /-!
@@ -16,7 +17,8 @@ public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 
 Skums et al. (2012) correct amplicon reads from the abundance of their `k`-mers (the KEC algorithm).
 A read `r = r₀ r₁ ⋯ r_{n-1}` is a list over an alphabet `α`, positions start at `0`, and `S_k(p)`
-(`kmerAt k r p`) is the `k`-mer of `r` starting at `p`, for `p + k ≤ n` the entry `p` of the base
+is the `k`-mer of `r` starting at `p`, the window `(r.drop p).take k` of the base
+`UniqueLmerAbundance.lmer k r p`; for `p + k ≤ n` it is the entry `p` of the base
 `DeBruijn.kmers k r`. Its `k`-count (`kCount`) is its number of occurrences over a multiset of
 reads, counted with multiplicity, and for an error threshold `t_er` a `k`-mer is solid (`IsSolid`)
 when its `k`-count exceeds `t_er` and weak otherwise. An error region (`IsErrorRegion`) is a maximal
@@ -91,27 +93,16 @@ such a region and the letters after it; every statement below holds for any soli
 namespace Domains.Biology.ComputationalBiology.ErrorRegionSignatures
 
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
+open Domains.Biology.ComputationalBiology.UniqueLmerAbundance (lmer)
 
 variable {α : Type*}
 
 /-! ### k-mers, k-counts and error regions -/
 
-/-- **The `k`-mer of a read at a position.** For a read `r = r₀ r₁ ⋯ r_{n-1}` over `α` and a
-position `p`, `S_k(p)` is the window `r_p r_{p+1} ⋯ r_{p+k-1}`: `(r.drop p).take k`. For
-`p + k ≤ n` it is the entry `p` of `DeBruijn.kmers k r` (`getElem?_kmers`); for `p + k > n` it
-has fewer than `k` letters.
-
-Source: P. Skums, Z. Dimitrova, D. S. Campo, G. Vaughan, L. Rossi, J. C. Forbi, J. Yokosawa,
-A. Zelikovsky and Y. Khudyakov, "Efficient error correction for next-generation sequencing of
-viral amplicons", BMC Bioinformatics 13(Suppl 10) (2012), S6, Methods, section "KEC algorithm"
-(notation `S_k(i)`). -/
-def kmerAt (k : ℕ) (r : List α) (p : ℕ) : List α :=
-  (r.drop p).take k
-
 /-- **`k`-count.** The `k`-count of a word `s` in a multiset of reads is the total number of its
 occurrences as a `k`-mer of the reads, each read counted with its multiplicity: the sum over the
 reads `r'` of the number of positions `i` with `i + k ≤ |r'|` and `S_k(i) = s` in `r'`. The
-`k`-count `KC_k(p)` of position `p` of a read `r` is `kCount k reads (kmerAt k r p)`.
+`k`-count `KC_k(p)` of position `p` of a read `r` is `kCount k reads (lmer k r p)`.
 
 Source: P. Skums, Z. Dimitrova, D. S. Campo, G. Vaughan, L. Rossi, J. C. Forbi, J. Yokosawa,
 A. Zelikovsky and Y. Khudyakov, "Efficient error correction for next-generation sequencing of
@@ -141,8 +132,8 @@ A. Zelikovsky and Y. Khudyakov, "Efficient error correction for next-generation 
 viral amplicons", BMC Bioinformatics 13(Suppl 10) (2012), S6, Methods, section "KEC algorithm",
 step (3) "Finding error regions". -/
 def IsErrorRegion (solid : List α → Prop) (k : ℕ) (r : List α) (b e : ℕ) : Prop :=
-  b ≤ e ∧ e + k ≤ r.length ∧ (∀ q, b ≤ q → q ≤ e → ¬ solid (kmerAt k r q)) ∧
-    (b = 0 ∨ solid (kmerAt k r (b - 1))) ∧ (e + k = r.length ∨ solid (kmerAt k r (e + 1)))
+  b ≤ e ∧ e + k ≤ r.length ∧ (∀ q, b ≤ q → q ≤ e → ¬ solid (lmer k r q)) ∧
+    (b = 0 ∨ solid (lmer k r (b - 1))) ∧ (e + k = r.length ∨ solid (lmer k r (e + 1)))
 
 /-- **Tail region.** An interval `[b, e]` of start positions of `k`-mers of `r` is a tail when it
 touches an end of the read: `b = 0` or `e + k = |r|` (the source's `b = 1` or `e = n - k + 1`,
@@ -232,8 +223,8 @@ A. Zelikovsky and Y. Khudyakov, "Efficient error correction for next-generation 
 viral amplicons", BMC Bioinformatics 13(Suppl 10) (2012), S6, Methods, section "KEC algorithm",
 step (4a), Lemma 1 (the `k`-mers of `r` that the error leaves correct). -/
 def Preserved (k : ℕ) (t r : List α) (q : ℕ) : Prop :=
-  kmerAt k r q = kmerAt k t q ∨
-    (r.length ≤ q + t.length ∧ kmerAt k r q = kmerAt k t (q + t.length - r.length))
+  lmer k r q = lmer k t q ∨
+    (r.length ≤ q + t.length ∧ lmer k r q = lmer k t (q + t.length - r.length))
 
 /-- **Weak windows caused by the error.** `CausedBy solid k t r` says that the solid windows of
 `r` are exactly the windows preserved from `t`: for every start `q` with `q + k ≤ |r|`, `S_k(q)`
@@ -245,20 +236,20 @@ A. Zelikovsky and Y. Khudyakov, "Efficient error correction for next-generation 
 viral amplicons", BMC Bioinformatics 13(Suppl 10) (2012), S6, Methods, section "KEC algorithm",
 step (4a), Lemma 1 (an error region "caused by" an error). -/
 def CausedBy (solid : List α → Prop) (k : ℕ) (t r : List α) : Prop :=
-  ∀ q, q + k ≤ r.length → (solid (kmerAt k r q) ↔ Preserved k t r q)
+  ∀ q, q + k ≤ r.length → (solid (lmer k r q) ↔ Preserved k t r q)
 
 /-! ### Windows -/
 
-/-- **Letters of a window.** The letter `i` of `S_k(q)` is the letter `q + i` of `r` for
-`i < k`, and there is none for `i ≥ k`.
+/-- **Letters of a window.** The letter `i` of `S_k(q)` (`lmer k r q`) is the letter `q + i` of
+`r` for `i < k`, and there is none for `i ≥ k`.
 
 Source: P. Skums, Z. Dimitrova, D. S. Campo, G. Vaughan, L. Rossi, J. C. Forbi, J. Yokosawa, A.
 Zelikovsky and Y. Khudyakov, "Efficient error correction for next-generation sequencing of viral
 amplicons", BMC Bioinformatics 13(Suppl 10) (2012), S6, Methods, section "KEC algorithm", notation
 `S_k(i)`. -/
-theorem getElem?_kmerAt (k : ℕ) (r : List α) (q i : ℕ) :
-    (kmerAt k r q)[i]? = if i < k then r[q + i]? else none := by
-  simp [kmerAt, List.getElem?_take, List.getElem?_drop]
+theorem getElem?_lmer (k : ℕ) (r : List α) (q i : ℕ) :
+    (lmer k r q)[i]? = if i < k then r[q + i]? else none := by
+  simp [lmer, List.getElem?_take, List.getElem?_drop]
 
 /-- **Windows as entries of the `k`-mer list.** For `q + k ≤ |r|`, `S_k(q)` is the entry `q` of
 `DeBruijn.kmers k r`.
@@ -268,8 +259,8 @@ Zelikovsky and Y. Khudyakov, "Efficient error correction for next-generation seq
 amplicons", BMC Bioinformatics 13(Suppl 10) (2012), S6, Methods, section "KEC algorithm", step (1)
 and notation `S_k(i)`. -/
 theorem getElem?_kmers (k : ℕ) (r : List α) {q : ℕ} (hq : q + k ≤ r.length) :
-    (kmers k r)[q]? = some (kmerAt k r q) := by
-  simp [kmers, kmerAt, List.getElem?_map, List.getElem?_range (show q < r.length + 1 - k by omega)]
+    (kmers k r)[q]? = some (lmer k r q) := by
+  simp [kmers, lmer, List.getElem?_map, List.getElem?_range (show q < r.length + 1 - k by omega)]
 
 /-- **Equal windows.** Two windows of length `k` are equal exactly when they agree letter by
 letter: `S_k(q)` of `r` equals `S_k(q')` of `t` if and only if `r[q + i]? = t[q' + i]?` for every
@@ -279,16 +270,16 @@ Source: P. Skums, Z. Dimitrova, D. S. Campo, G. Vaughan, L. Rossi, J. C. Forbi, 
 Zelikovsky and Y. Khudyakov, "Efficient error correction for next-generation sequencing of viral
 amplicons", BMC Bioinformatics 13(Suppl 10) (2012), S6, Methods, section "KEC algorithm", notation
 `S_k(i)`. -/
-theorem kmerAt_eq_kmerAt_iff {k : ℕ} {r t : List α} {q q' : ℕ} :
-    kmerAt k r q = kmerAt k t q' ↔ ∀ i < k, r[q + i]? = t[q' + i]? := by
+theorem lmer_eq_lmer_iff {k : ℕ} {r t : List α} {q q' : ℕ} :
+    lmer k r q = lmer k t q' ↔ ∀ i < k, r[q + i]? = t[q' + i]? := by
   constructor
   · intro h i hi
     have h' := congrArg (·[i]?) h
-    simpa [getElem?_kmerAt, hi] using h'
+    simpa [getElem?_lmer, hi] using h'
   · intro h
     apply List.ext_getElem?
     intro i
-    rw [getElem?_kmerAt, getElem?_kmerAt]
+    rw [getElem?_lmer, getElem?_lmer]
     split_ifs with hi
     · exact h i hi
     · rfl
@@ -330,11 +321,11 @@ theorem not_preserved_rep_iff {k : ℕ} {u v : List α} {c c' : α} (hc : c ≠ 
     simpa using hc.symm
   have hlen : (u ++ c' :: v).length = (u ++ c :: v).length := by simp
   have hP : Preserved k (u ++ c :: v) (u ++ c' :: v) q ↔
-      kmerAt k (u ++ c' :: v) q = kmerAt k (u ++ c :: v) q := by
+      lmer k (u ++ c' :: v) q = lmer k (u ++ c :: v) q := by
     unfold Preserved
     rw [hlen, Nat.add_sub_cancel]
     exact ⟨fun h => h.elim id And.right, Or.inl⟩
-  rw [hP, kmerAt_eq_kmerAt_iff]
+  rw [hP, lmer_eq_lmer_iff]
   constructor
   · intro h
     by_contra hq
@@ -385,7 +376,7 @@ theorem not_preserved_ins_iff {k p : ℕ} {u v : List α} {w : α} (hp : 1 ≤ p
       ite_eq_left (by omega)]
     exact fun h => getElem?_pred_length hu h.symm
   unfold Preserved
-  rw [kmerAt_eq_kmerAt_iff, kmerAt_eq_kmerAt_iff]
+  rw [lmer_eq_lmer_iff, lmer_eq_lmer_iff]
   constructor
   · intro h
     by_contra hq
@@ -446,7 +437,7 @@ theorem not_preserved_del_iff {k m : ℕ} {u v : List α} {c : α} (hu : u.getLa
       ite_eq_left (by omega)]
     exact getElem?_pred_length hu
   unfold Preserved
-  rw [kmerAt_eq_kmerAt_iff, kmerAt_eq_kmerAt_iff]
+  rw [lmer_eq_lmer_iff, lmer_eq_lmer_iff]
   constructor
   · intro h
     by_contra hq
@@ -506,7 +497,7 @@ private theorem region_of_iff {solid : List α → Prop} {k : ℕ} {t r : List �
   obtain ⟨hbe, hek, hweak, hb, he⟩ := hx
   simp only [IsTail, not_or] at hnt
   obtain ⟨hb0, hek'⟩ := hnt
-  have hw : ∀ q, q + k ≤ r.length → (¬ solid (kmerAt k r q) ↔ q < A ∧ B ≤ q + k) :=
+  have hw : ∀ q, q + k ≤ r.length → (¬ solid (lmer k r q) ↔ q < A ∧ B ≤ q + k) :=
     fun q hq => (not_congr (hC q hq)).trans (hP q)
   have h1 := (hw b (by omega)).1 (hweak b le_rfl hbe)
   have h2 := (hw e hek).1 (hweak e hbe le_rfl)
@@ -809,17 +800,17 @@ theorem exists_ambiguous_rep_ins_one {x y : α} (hxy : x ≠ y) {k : ℕ} (hk : 
     intro n
     rw [hr, getElem?_run, hXl, hX]
     split_ifs <;> simp [List.getElem?_replicate, hxy] <;> omega
-  have key : ∀ q, y ∈ kmerAt k (X ++ y :: X) q ↔ q ≤ k ∧ k < q + k := by
+  have key : ∀ q, y ∈ lmer k (X ++ y :: X) q ↔ q ≤ k ∧ k < q + k := by
     intro q
     rw [List.mem_iff_getElem?]
     constructor
     · rintro ⟨i, hi⟩
-      rw [getElem?_kmerAt] at hi
+      rw [getElem?_lmer] at hi
       split_ifs at hi with hik
       · have := (hy _).1 hi
         omega
     · rintro ⟨h1, h2⟩
-      exact ⟨k - q, by rw [getElem?_kmerAt, ite_eq_left (by omega),
+      exact ⟨k - q, by rw [getElem?_lmer, ite_eq_left (by omega),
         show q + (k - q) = k by omega, hy]⟩
   have caused : ∀ t : List α, (∀ q, ¬ Preserved k t (X ++ y :: X) q ↔ q ≤ k ∧ k < q + k) →
       CausedBy (fun s => y ∉ s) k t (X ++ y :: X) := by
@@ -876,21 +867,21 @@ theorem exists_ambiguous_ins_two_del_zero {x y : α} (hxy : x ≠ y) {k : ℕ} (
     rw [getElem?_run, hXl, hX]
     split_ifs <;> simp [List.getElem?_replicate, hxy] <;> omega
   let solid : List α → Prop := fun s => ∀ i, s[i]? = some y → s[i + 1]? ≠ some y
-  have key : ∀ q, ¬ solid (kmerAt k (X ++ List.replicate 2 y ++ X) q) ↔ q ≤ k ∧ k + 2 ≤ q + k := by
+  have key : ∀ q, ¬ solid (lmer k (X ++ List.replicate 2 y ++ X) q) ↔ q ≤ k ∧ k + 2 ≤ q + k := by
     intro q
     simp only [solid, not_forall, not_not]
     constructor
     · rintro ⟨i, hi, hi'⟩
-      rw [getElem?_kmerAt] at hi hi'
+      rw [getElem?_lmer] at hi hi'
       split_ifs at hi hi' with h1 h2
       · have := (hy _).1 hi
         have := (hy _).1 hi'
         omega
     · rintro ⟨h1, h2⟩
       refine ⟨k - q, ?_, ?_⟩
-      · rw [getElem?_kmerAt, ite_eq_left (by omega), show q + (k - q) = k by omega, hy]
+      · rw [getElem?_lmer, ite_eq_left (by omega), show q + (k - q) = k by omega, hy]
         exact Or.inl rfl
-      · rw [getElem?_kmerAt, ite_eq_left (by omega), show q + (k - q + 1) = k + 1 by omega, hy]
+      · rw [getElem?_lmer, ite_eq_left (by omega), show q + (k - q + 1) = k + 1 by omega, hy]
         exact Or.inr rfl
   have caused : ∀ t : List α,
       (∀ q, ¬ Preserved k t (X ++ List.replicate 2 y ++ X) q ↔ q ≤ k ∧ k + 2 ≤ q + k) →
