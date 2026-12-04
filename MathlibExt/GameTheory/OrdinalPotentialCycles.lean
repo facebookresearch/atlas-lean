@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.Logic.Relation
 public import Mathlib.Order.Monotone.Basic
+import Mathlib.Order.WellFounded
 public import MathlibExt.GameTheory.PotentialTypes
 
 @[expose] public section
@@ -31,7 +32,7 @@ For games with finitely many strategy profiles:
 * `exists_isOrdinalPotential_iff_hasNoWeakImprovementCycle`: an ordinal potential exists if and
   only if no closed path of nonworsening unilateral moves contains a strict improvement. This is
   the finite case of Voorneveld and Norde's characterisation, which is stated for countable
-  strategy spaces and numbered Theorem 4.1 in §4 of the 1996 working paper.
+  spaces of profiles and numbered Theorem 4.1 in §4 of the 1996 working paper.
 * `exists_isGeneralizedOrdinalPotential_iff_hasFIP`: a generalized ordinal potential exists if
   and only if every improvement path is finite (Monderer and Shapley 1996, Lemma 2.5).
 * `hasFIP_of_isOrdinalPotential`: finite ordinal potential games have the finite improvement
@@ -40,10 +41,10 @@ For games with finitely many strategy profiles:
   equilibrium is reachable from every profile along an improvement path. This needs no
   finiteness.
 
-Both potentials constructed here are counts. `strictLowerPotential` counts the profiles strictly
-below a profile, where "strictly below" means reachable by nonworsening moves of which at least
-one is a strict improvement; ties therefore receive equal potential. `improvementReachPotential`
-counts the profiles reachable by a nonempty improvement path.
+On a finite profile space, both potentials constructed here are counts. `strictLowerPotential`
+counts profiles reachable by nonworsening moves that include a strict improvement; ties therefore
+receive equal potential. `improvementReachPotential` counts profiles reachable by a nonempty
+strict improvement path.
 
 ## References
 
@@ -83,20 +84,21 @@ def HasNoWeakImprovementCycle : Prop :=
 def HasFIP : Prop :=
   ¬ ∃ f : ℕ → (∀ i, A i), ∀ n, ImprovingMove cost (f (n + 1)) (f n)
 
-/-- The number of profiles strictly below `s`. -/
+/-- The number of profiles strictly below `s`, or zero if there are infinitely many. -/
 noncomputable def strictLowerCount (s : ∀ i, A i) : ℕ :=
   {t | StrictlyBelowByMoves cost t s}.ncard
 
-/-- The number of profiles strictly below `s`, as a real number. -/
+/-- The number of profiles strictly below `s`, cast to a real; zero if there are infinitely many. -/
 noncomputable def strictLowerPotential (s : ∀ i, A i) : ℝ :=
   (strictLowerCount cost s : ℝ)
 
-/-- The number of profiles reachable from `s` by a nonempty improvement path. -/
+/-- The number of profiles reachable from `s` by a nonempty strict improvement path,
+or zero if infinitely many profiles are reachable. -/
 noncomputable def improvementReachCount (s : ∀ i, A i) : ℕ :=
   {t | TransGen (ImprovingMove cost) t s}.ncard
 
-/-- The number of profiles reachable from `s` by a nonempty improvement path, as a real
-number. -/
+/-- The real-valued count of profiles reachable from `s` by a nonempty strict improvement path.
+It is zero when infinitely many profiles are reachable. -/
 noncomputable def improvementReachPotential (s : ∀ i, A i) : ℝ :=
   (improvementReachCount cost s : ℝ)
 
@@ -256,37 +258,12 @@ section FIP
 
 /-- The finite improvement property is well-foundedness of the improving-move relation. -/
 theorem hasFIP_iff_wellFounded : HasFIP cost ↔ WellFounded (ImprovingMove cost) := by
-  constructor
-  · intro hfip
-    refine ⟨fun s => ?_⟩
-    by_contra hs
-    have step : ∀ x : {x // ¬ Acc (ImprovingMove cost) x},
-        ∃ y : {y // ¬ Acc (ImprovingMove cost) y}, ImprovingMove cost y.1 x.1 := by
-      rintro ⟨x, hx⟩
-      by_contra hno
-      exact hx (Acc.intro x fun y hy =>
-        Classical.byContradiction fun hy' => hno ⟨⟨y, hy'⟩, hy⟩)
-    choose g hg using step
-    exact hfip ⟨fun n => (g^[n] ⟨s, hs⟩).1, fun n => by
-      simp only [Function.iterate_succ_apply']
-      exact hg _⟩
-  · rintro hwf ⟨f, hf⟩
-    obtain ⟨m, ⟨n, rfl⟩, hmin⟩ := hwf.has_min (Set.range f) ⟨f 0, 0, rfl⟩
-    exact hmin (f (n + 1)) ⟨n + 1, rfl⟩ (hf n)
-
-/-- A well-founded relation has no cycles: its transitive closure is irreflexive. -/
-theorem not_transGen_self_of_wellFounded {α : Type*} {r : α → α → Prop}
-    (h : WellFounded r) (a : α) : ¬ TransGen r a a := by
-  intro ha
-  obtain ⟨m, hm, hmin⟩ := h.transGen.has_min {a} ⟨a, rfl⟩
-  rw [Set.mem_singleton_iff] at hm
-  subst hm
-  exact hmin m rfl ha
+  rw [HasFIP, wellFounded_iff_isEmpty_descending_chain, isEmpty_subtype, not_exists]
 
 /-- A cycle of strict improvements refutes the finite improvement property. -/
 theorem not_hasFIP_of_improvementCycle {s : ∀ i, A i}
     (h : TransGen (ImprovingMove cost) s s) : ¬ HasFIP cost :=
-  fun hfip => not_transGen_self_of_wellFounded (hasFIP_iff_wellFounded.1 hfip) s h
+  fun hfip => (hasFIP_iff_wellFounded.1 hfip).transGen.irrefl.irrefl s h
 
 /-- With finitely many profiles, a generalized ordinal potential gives the finite improvement
 property (Monderer–Shapley 1996, Lemma 2.5, one direction). -/
@@ -305,7 +282,7 @@ theorem improvementReachCount_lt_of_improvingMove [Finite (∀ i, A i)]
       {x | TransGen (ImprovingMove cost) x s} :=
     fun _ hx => TransGen.tail hx h
   have hss := (Set.ssubset_iff_of_subset hsub).2
-    ⟨t, TransGen.single h, not_transGen_self_of_wellFounded hwf t⟩
+    ⟨t, TransGen.single h, hwf.transGen.irrefl.irrefl t⟩
   exact Set.ncard_lt_ncard hss
 
 /-- With finitely many profiles and the finite improvement property, the improvement reach

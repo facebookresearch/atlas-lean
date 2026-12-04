@@ -84,6 +84,13 @@ theorem tie_hasFIP : HasFIP tieCost :=
 example : HasFIP tieCost ∧ ¬ ∃ Φ : (Bool → Bool) → ℝ, IsOrdinalPotential tieCost Φ :=
   ⟨tie_hasFIP, tie_no_ordinalPotential⟩
 
+/-- The canonical potential constructed from FIP decreases on every strict improvement in
+this game, but cannot preserve all ties: this same function is generalized ordinal, not ordinal. -/
+example : IsGeneralizedOrdinalPotential tieCost (improvementReachPotential tieCost) ∧
+    ¬ IsOrdinalPotential tieCost (improvementReachPotential tieCost) :=
+  ⟨isGeneralizedOrdinalPotential_improvementReachPotential tie_hasFIP,
+   fun h => tie_no_ordinalPotential ⟨_, h⟩⟩
+
 /-- From the costly profile, a pure Nash equilibrium is reachable by improvements. -/
 example : ∃ t, ReflTransGen (ImprovingMove tieCost) t (prof false false) ∧
     IsPureNash tieCost t :=
