@@ -194,7 +194,7 @@ lemma integral_inv_sq : ∫ x in Ioi (1 : ℝ), (x ^ 2)⁻¹ = 1 := by
   have h := integral_Ioi_rpow_of_lt (show (-2 : ℝ) < -1 by norm_num) one_pos
   rw [← setIntegral_congr_fun measurableSet_Ioi (fun x (hx : x ∈ Ioi (1 : ℝ)) => by
     have : (0 : ℝ) < x := lt_trans one_pos hx
-    show x ^ (-2 : ℝ) = (x ^ 2)⁻¹
+    change x ^ (-2 : ℝ) = (x ^ 2)⁻¹
     simp [Real.rpow_neg this.le])]
   rw [h]; norm_num
 
@@ -485,7 +485,7 @@ lemma contValue_one : contValue 1 = cStar := by
   unfold contValue cStar
   refine congrArg (2 + ·) (setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_)
   have hx1 : (1 : ℝ) ≤ x := le_of_lt hx
-  show 1 - Real.exp (-Q (max x 1)) = integrand x
+  change 1 - Real.exp (-Q (max x 1)) = integrand x
   rw [max_eq_left hx1]; rfl
 
 /-- The closed form of JQ Lemma 4 is antitone in `γ`; its value at `γ = 1` is `C*`. -/
