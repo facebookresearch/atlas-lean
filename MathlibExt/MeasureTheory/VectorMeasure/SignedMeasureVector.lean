@@ -21,9 +21,10 @@ import MathlibExt.MeasureTheory.VectorMeasure.RegularVariation
 
 A finite family `μ : ι → SignedMeasure S` of signed measures on a measurable space `S` is read as a
 vector of signed measures, with the vector `μ(B) = (μ^{(i)}(B))_i` of values at a set `B`. For a
-linear map `L` of Euclidean spaces, `SignedMeasure.mapVector L μ` is the vector of signed measures
-whose values at every set are `L` applied to those of `μ`, and for a measurable `g` with values in
-`[0, 1]`, the vector of its integrals of `g` is `L` applied to that of `μ`.
+linear map `L` from `EuclideanSpace ℝ ι` to `EuclideanSpace ℝ κ`, the real functions on any type
+`κ`, `SignedMeasure.mapVector L μ` is the family, indexed by `κ`, of signed measures whose values at
+every set are `L` applied to those of `μ`, and for a measurable `g` with values in `[0, 1]`, the
+vector of its integrals of `g` is `L` applied to that of `μ`.
 
 For such a `g`, the integral of `g` against a signed measure `ν` is at most `sup_B |ν(B)|` in
 absolute value, the supremum over the measurable sets. That supremum for `ν = σ - τ` is bounded by
@@ -45,9 +46,12 @@ is half of it when `σ` and `τ` have the same total mass.
 * `SignedMeasure.iSup_eNorm_sub_le_etvDist`: `sup_B |σ(B) - τ(B)| ≤ etvDist σ τ`.
 * `SignedMeasure.two_mul_iSup_eNorm_sub_eq_etvDist`: `2 sup_B |σ(B) - τ(B)| = etvDist σ τ` when
   `σ` and `τ` have the same total mass.
-* `SignedMeasure.iSup_eNorm_sum_sub_le_etvDist` and `SignedMeasure.eNorm_inner_sub_integral_le`:
-  the last three facts for a linear combination `∑ i, c i • μ i` of signed measures against a
-  finite measure `P`.
+* `SignedMeasure.iSup_eNorm_sum_sub_le_etvDist`: for a linear combination `σ = ∑ i, c i • μ i` of
+  signed measures and a finite measure `P`, `sup_B |σ(B) - P(B)| ≤ etvDist σ P`, and twice the
+  supremum is `etvDist σ P` when `P` is a probability measure and `∑ i, c i μ^{(i)}(S) = 1`.
+* `SignedMeasure.eNorm_inner_sub_integral_le`: for such `σ` and `P` and a measurable `g` with
+  values in `[0, 1]`, `|⟪θ, c⟫ - ∫ g dP| ≤ sup_B |σ(B) - P(B)|`, where `θ = (∫ g dμ^{(i)})_i`, so
+  that `⟪θ, c⟫ = ∫ g dσ`.
 -/
 
 @[expose] public section
@@ -94,8 +98,8 @@ private theorem integral_eq_posPart_sub_negPart (ν : SignedMeasure S) {g : S �
       Integrable.of_mem_Icc 0 1 hg.aemeasurable (Filter.Eventually.of_forall hg01)
         (μ := ν.toJordanDecomposition.negPart)
 
-/-- **Integral of a function with values between 0 and 1 against a signed measure.** Let $\nu$ be
-a signed measure on a measurable space $S$ and $g : S \to [0, 1]$ a measurable function. Then
+/-- **The supremum over events bounds integrals of functions between 0 and 1.** Let $\nu$ be a
+signed measure on a measurable space $S$ and $g : S \to [0, 1]$ a measurable function. Then
 
 $$
 \Big\lvert \int_S g \, d\nu \Big\rvert \le \sup_B \lvert \nu(B) \rvert ,
@@ -297,7 +301,7 @@ theorem eNorm_inner_sub_integral_le [Fintype ι] (P : Measure S) [IsFiniteMeasur
 
 /-! ### Linear images of vectors of signed measures -/
 
--- The coordinates of `L v` for a linear map `L` of Euclidean spaces:
+-- The coordinates of `L v` for a linear map `L` from `EuclideanSpace ℝ ι` to `EuclideanSpace ℝ κ`:
 -- `(L v)_k = ∑ j, (L e_j)_k v_j`.
 private theorem apply_eq_sum_single [Fintype ι] [DecidableEq ι]
     (L : EuclideanSpace ℝ ι →ₗ[ℝ] EuclideanSpace ℝ κ) (v : EuclideanSpace ℝ ι) (k : κ) :
@@ -307,9 +311,10 @@ private theorem apply_eq_sum_single [Fintype ι] [DecidableEq ι]
 
 /-- **Image of a vector of signed measures under a linear map.** Let $S$ be a measurable space,
 $\iota$ a finite type and $\kappa$ a type, let $\mu = (\mu^{(j)})_{j \in \iota}$ be signed measures
-on $S$, and let $L : \mathbb{R}^\iota \to \mathbb{R}^\kappa$ be a linear map of Euclidean spaces.
-The image of $\mu$ under $L$ is the family $L\mu = ((L\mu)^{(k)})_{k \in \kappa}$ of the signed
-measures
+on $S$, and let $L : \mathbb{R}^\iota \to \mathbb{R}^\kappa$ be a linear map from the Euclidean
+space $\mathbb{R}^\iota$ to the real functions on $\kappa$ (`EuclideanSpace ℝ ι` and
+`EuclideanSpace ℝ κ`). The image of $\mu$ under $L$ is the family
+$L\mu = ((L\mu)^{(k)})_{k \in \kappa}$ of the signed measures
 
 $$
 (L\mu)^{(k)} = \sum_{j \in \iota} (L e_j)_k \, \mu^{(j)},
@@ -325,9 +330,10 @@ noncomputable def mapVector [Fintype ι] [DecidableEq ι]
 
 /-- **Values of the image of a vector of signed measures.** Let $\mu = (\mu^{(j)})_{j \in \iota}$ be
 signed measures on a measurable space $S$, for a finite type $\iota$, and let
-$L : \mathbb{R}^\iota \to \mathbb{R}^\kappa$ be a linear map of Euclidean spaces. For every set
-$B \subseteq S$ and every $k \in \kappa$, the signed measure $(L\mu)^{(k)}$ of `mapVector` gives
-$B$ the value $\big(L(\mu(B))\big)_k$, where $\mu(B) = (\mu^{(j)}(B))_{j \in \iota}$: the vector of
+$L : \mathbb{R}^\iota \to \mathbb{R}^\kappa$ be a linear map to the real functions on a type
+$\kappa$ (`EuclideanSpace ℝ ι` and `EuclideanSpace ℝ κ`). For every set $B \subseteq S$ and every
+$k \in \kappa$, the signed measure $(L\mu)^{(k)}$ of `mapVector` gives $B$ the value
+$\big(L(\mu(B))\big)_k$, where $\mu(B) = (\mu^{(j)}(B))_{j \in \iota}$: the vector of
 values of $L\mu$ at $B$ is $L$ applied to that of $\mu$.
 
 Source: derived here from the definition and the linearity of $L$. -/
@@ -347,10 +353,10 @@ theorem mapVector_neg_id [Fintype ι] [DecidableEq ι] (μ : ι → SignedMeasur
 
 /-- **Integrals against the image of a vector of signed measures.** Let
 $\mu = (\mu^{(j)})_{j \in \iota}$ be signed measures on a measurable space $S$, for a finite type
-$\iota$, let $L : \mathbb{R}^\iota \to \mathbb{R}^\kappa$ be a linear map of Euclidean spaces, and
-let $g : S \to [0, 1]$ be measurable. Then the vector of the integrals of $g$ against the signed
-measures $(L\mu)^{(k)}$ of `mapVector` is $L$ applied to the vector of the integrals of $g$ against
-the $\mu^{(j)}$:
+$\iota$, let $L : \mathbb{R}^\iota \to \mathbb{R}^\kappa$ be a linear map to the real functions on a
+type $\kappa$ (`EuclideanSpace ℝ ι` and `EuclideanSpace ℝ κ`), and let $g : S \to [0, 1]$ be
+measurable. Then the vector of the integrals of $g$ against the signed measures $(L\mu)^{(k)}$ of
+`mapVector` is $L$ applied to the vector of the integrals of $g$ against the $\mu^{(j)}$:
 
 $$
 \Big( \int_S g \, d(L\mu)^{(k)} \Big)_{k \in \kappa}
