@@ -7,7 +7,6 @@ How many samples reinforcement learning needs: planning in an empirical model bu
 - [Structured function approximation](structured-function-approximation/README.md)
 - [Epsilon-horizon time of a discounted Markov decision process](epsilon-horizon-time.md)
 - [T-step discounted return of a policy in a Markov decision process](truncated-discounted-value.md)
-- [Linear Markov decision process with a feature map](is-linear-mdp.md)
 - [Integrated normalization of the signed measures of a linear MDP](integrated-normalization.md)
 - [The features of a linear MDP lie in an affine hyperplane](linear-transition-feature-constraints.md)
 - [Tabular MDPs are linear MDPs](is-linear-mdp-tabular.md)
