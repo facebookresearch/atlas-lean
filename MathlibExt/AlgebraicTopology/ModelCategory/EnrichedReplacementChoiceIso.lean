@@ -112,6 +112,31 @@ def rawChoiceIso (h : HomClassCompatibility (V := V) (C := C)) :
     raw (V := V) q₁ r₁ ≅ raw q₂ r₂ :=
   firstPath q₁ q₂ r₁ r₂ h ≪≫ (secondPath q₁ q₂ r₁ r₂ h).symm
 
+/-- The actual raw comparison commutes with the maps from the full original enriched Hom.
+Both paths use the replacement counit and unit squares, before descending in either variable. -/
+theorem rawChoiceIso_homMap (h : HomClassCompatibility (V := V) (C := C)) (X Y : C) :
+    (weakEquivalences V).Q.map (ReplacementEnrichedHomMap.homMap q₁.q r₁.r X Y) ≫
+        ((rawChoiceIso q₁ q₂ r₁ r₂ h).hom.app (op X)).app Y =
+      (weakEquivalences V).Q.map (ReplacementEnrichedHomMap.homMap q₂.q r₂.r X Y) := by
+  let γ := (weakEquivalences V).Q
+  let first : γ.obj (q₁.Q.obj X ⟶[V] r₁.R.obj Y) ≅
+      γ.obj (q₂.Q.obj (q₁.Q.obj X) ⟶[V] r₂.R.obj (r₁.R.obj Y)) :=
+    ((firstPath q₁ q₂ r₁ r₂ h).app (op X)).app Y
+  let second : γ.obj (q₂.Q.obj X ⟶[V] r₂.R.obj Y) ≅
+      γ.obj (q₂.Q.obj (q₁.Q.obj X) ⟶[V] r₂.R.obj (r₁.R.obj Y)) :=
+    ((secondPath q₁ q₂ r₁ r₂ h).app (op X)).app Y
+  change γ.map (component q₁.q r₁.r X Y) ≫ (first.hom ≫ second.inv) =
+    γ.map (component q₂.q r₂.r X Y)
+  rw [← Category.assoc, Iso.comp_inv_eq]
+  let left := component (V := V) (qComparisonLeft q₁ q₂) (rComparisonLeft r₁ r₂) X Y
+  let right := component (V := V) (qComparisonRight q₁ q₂) (rComparisonRight r₁ r₂) X Y
+  have square : component (V := V) q₁.q r₁.r X Y ≫ left =
+      component (V := V) q₂.q r₂.r X Y ≫ right := by
+    dsimp only [left, right]
+    rw [component_comp, component_comp, Q_comparison_counits q₁ q₂, R_comparison_units r₁ r₂]
+  exact ((γ.map_comp _ left).symm.trans (congrArg γ.map square)).trans
+    (γ.map_comp _ right)
+
 /-- The replacement-choice comparison lifts naturally in both homotopy-category variables. -/
 def derivedChoiceIso (h : HomClassCompatibility (V := V) (C := C)) :
     derived q₁ r₁ h ≅ derived q₂ r₂ h :=

@@ -30,7 +30,6 @@ noncomputable section
 open CategoryTheory MonoidalCategory Opposite HomotopicalAlgebra
 open ChosenEnrichedHomLocalization EnrichedReplacementChoiceIso EnrichedHomClassesFromAdjunctions
 open CofibrantReplacementData FibrantReplacementData ReplacementEnrichedHomMap
-open CategoryTheory.Enriched.BivariantHomChange
 
 namespace MathlibExtTest.DerivedEnrichedHom
 
@@ -68,31 +67,6 @@ example (X Y : C) : ((secondPath q₁ q₂ r₁ r₂ h).hom.app (op X)).app Y =
     (γV).map (eHomWhiskerRight V (q₂.Q.map (q₁.q.app X)) (r₂.R.obj Y) ≫
       eHomWhiskerLeft V (q₂.Q.obj (q₁.Q.obj X)) (r₂.R.map (r₁.r.app Y))) :=
   secondPath_app q₁ q₂ r₁ r₂ h X Y
-
-private theorem rawComparison (X Y : C) :
-    (γV).map (homMap q₁.q r₁.r X Y) ≫ ((rawChoiceIso q₁ q₂ r₁ r₂ h).hom.app (op X)).app Y =
-      (γV).map (homMap q₂.q r₂.r X Y) := by
-  let first : (γV).obj (q₁.Q.obj X ⟶[V] r₁.R.obj Y) ≅
-      (γV).obj (q₂.Q.obj (q₁.Q.obj X) ⟶[V] r₂.R.obj (r₁.R.obj Y)) :=
-    ((firstPath q₁ q₂ r₁ r₂ h).app (op X)).app Y
-  let second : (γV).obj (q₂.Q.obj X ⟶[V] r₂.R.obj Y) ≅
-      (γV).obj (q₂.Q.obj (q₁.Q.obj X) ⟶[V] r₂.R.obj (r₁.R.obj Y)) :=
-    ((secondPath q₁ q₂ r₁ r₂ h).app (op X)).app Y
-  change (γV).map (homMap q₁.q r₁.r X Y) ≫ (first.hom ≫ second.inv) = _
-  rw [← Category.assoc, Iso.comp_inv_eq]
-  change (γV).map (component q₁.q r₁.r X Y) ≫
-      ((change (qComparisonLeft q₁ q₂) (rComparisonLeft r₁ r₂) γV).app (op X)).app Y =
-    (γV).map (component q₂.q r₂.r X Y) ≫
-      ((change (qComparisonRight q₁ q₂) (rComparisonRight r₁ r₂) γV).app (op X)).app Y
-  rw [change_app, change_app]
-  let left := component (V := V) (qComparisonLeft q₁ q₂) (rComparisonLeft r₁ r₂) X Y
-  let right := component (V := V) (qComparisonRight q₁ q₂) (rComparisonRight r₁ r₂) X Y
-  have square : component (V := V) q₁.q r₁.r X Y ≫ left =
-      component (V := V) q₂.q r₂.r X Y ≫ right := by
-    dsimp only [left, right]
-    rw [component_comp, component_comp, Q_comparison_counits q₁ q₂, R_comparison_units r₁ r₂]
-  exact (((γV).map_comp _ left).symm.trans (congrArg (γV).map square)).trans
-    ((γV).map_comp _ right)
 
 variable [MonoidalCategory (weakEquivalences V).Localization] [(weakEquivalences V).Q.LaxMonoidal]
 
@@ -135,7 +109,7 @@ private theorem comparisonOnPoint (X : C) :
     (valueIso q₂ r₂ h X X).inv
   exact congrArg (fun k => Functor.LaxMonoidal.ε γV ≫ (γV).map (eId V X) ≫ k)
     ((Category.assoc pre mor post).symm.trans
-      (congrArg (fun k => k ≫ post) (rawComparison d q₁ q₂ r₁ r₂ X X)))
+      (congrArg (fun k => k ≫ post) (rawChoiceIso_homMap q₁ q₂ r₁ r₂ h X X)))
 
 private def twistQ (q : CofibrantReplacementData (C := C)) (a : q.Q ≅ q.Q) :
     CofibrantReplacementData (C := C) where

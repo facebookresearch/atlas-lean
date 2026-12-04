@@ -36,7 +36,6 @@ open CategoryTheory CategoryTheory.Functor MonoidalCategory Opposite
 namespace HomotopicalAlgebra.EnrichedReplacementChoiceNaturality
 
 open ChosenEnrichedHomLocalization EnrichedReplacementChoiceIso
-open CofibrantReplacementData FibrantReplacementData
 open CategoryTheory.Enriched.BivariantHomChange
 
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [ModelCategory V]
@@ -56,28 +55,6 @@ def originalToDerived (q : CofibrantReplacementData (C := C))
 
 variable (q₁ q₂ : CofibrantReplacementData (C := C))
   (r₁ r₂ : FibrantReplacementData (C := C)) (h : HomClassCompatibility (V := V) (C := C))
-
-private theorem raw_square (X Y : C) :
-    ((change q₁.q r₁.r γV).app (op X)).app Y ≫
-        ((rawChoiceIso q₁ q₂ r₁ r₂ h).hom.app (op X)).app Y =
-      ((change q₂.q r₂.r γV).app (op X)).app Y := by
-  let first : (γV).obj (q₁.Q.obj X ⟶[V] r₁.R.obj Y) ≅
-      (γV).obj (q₂.Q.obj (q₁.Q.obj X) ⟶[V] r₂.R.obj (r₁.R.obj Y)) :=
-    ((firstPath q₁ q₂ r₁ r₂ h).app (op X)).app Y
-  let second : (γV).obj (q₂.Q.obj X ⟶[V] r₂.R.obj Y) ≅
-      (γV).obj (q₂.Q.obj (q₁.Q.obj X) ⟶[V] r₂.R.obj (r₁.R.obj Y)) :=
-    ((secondPath q₁ q₂ r₁ r₂ h).app (op X)).app Y
-  change (γV).map (component q₁.q r₁.r X Y) ≫ (first.hom ≫ second.inv) =
-    (γV).map (component q₂.q r₂.r X Y)
-  rw [← Category.assoc, Iso.comp_inv_eq]
-  let left := component (V := V) (qComparisonLeft q₁ q₂) (rComparisonLeft r₁ r₂) X Y
-  let right := component (V := V) (qComparisonRight q₁ q₂) (rComparisonRight r₁ r₂) X Y
-  have square : component (V := V) q₁.q r₁.r X Y ≫ left =
-      component (V := V) q₂.q r₂.r X Y ≫ right := by
-    dsimp only [left, right]
-    rw [component_comp, component_comp, Q_comparison_counits q₁ q₂, R_comparison_units r₁ r₂]
-  exact (((γV).map_comp _ left).symm.trans (congrArg (γV).map square)).trans
-    ((γV).map_comp _ right)
 
 /-- The actual replacement-choice comparison commutes with the map from the original full
 Hom, as a natural transformation in both variables. Only the chosen bifunctors are descended. -/
@@ -111,6 +88,6 @@ theorem originalToDerived_choice :
     _ = pre₁ ≫ middle ≫ coord₂.inv :=
       congrArg (fun k => pre₁ ≫ k) (coord₁.inv_hom_id_assoc _)
     _ = _ := (Category.assoc pre₁ middle coord₂.inv).symm.trans
-      (congrArg (fun k => k ≫ coord₂.inv) (raw_square q₁ q₂ r₁ r₂ h X Y))
+      (congrArg (fun k => k ≫ coord₂.inv) (rawChoiceIso_homMap q₁ q₂ r₁ r₂ h X Y))
 
 end HomotopicalAlgebra.EnrichedReplacementChoiceNaturality

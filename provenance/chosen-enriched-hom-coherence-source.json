@@ -16,7 +16,7 @@
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.ChosenDerivedEnrichedComposition",
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenDerivedEnrichedComposition.lean",
-      "sha256": "d1a1636b77ac1a6d29dcb744d78b0ccee5ef2fdd72fcc4fe8f400253a2d1afd5",
+      "sha256": "b86da67d5391148b4588d2d76f000d9448eb837e574917ae650e63176469847a",
       "lines": 147
     },
     {
@@ -34,8 +34,14 @@
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedReplacementChoiceIso",
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedReplacementChoiceIso.lean",
-      "sha256": "2b06a87e91ae3f819d4d3c83c2d8b1b36c1ad5d16ae0439273765851dbd31788",
-      "lines": 123
+      "sha256": "be04e3ae7f924142b696e7f5b5b66953b48743188fc14de60e4f2606446cc024",
+      "lines": 148
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedReplacementChoiceNaturality",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedReplacementChoiceNaturality.lean",
+      "sha256": "e510f97accbb9f4f51b81effca52dc7084b22b8108ceb6c1d48482abaf1bea99",
+      "lines": 93
     },
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.ProjectedEnrichedHomChange",
@@ -72,7 +78,7 @@
     "brown_factorization_argument": "Tsutomu Okano and Avocado",
     "existing_file_copyright_notices_retained": true
   },
-  "mathematical_scope": "Full enriched Hom changes, chosen Q/R Hom bifunctor localization and its replacement-choice natural isomorphism; an enrichment for each individual choice using the existing Hom transport. No intrinsic enriched choice coherence is claimed.",
+  "mathematical_scope": "Full enriched Hom changes, chosen Q/R Hom bifunctor localization and its replacement-choice natural isomorphism, which commutes with the original full Hom maps before descent and after restriction. Each individual choice gives an enrichment using the existing Hom transport. No enriched comparison between choices is claimed.",
   "requirements": [
     "Enriched ordinary source category over a monoidal value model category",
     "Original separate cofibrant/fibrant replacement records",
@@ -87,14 +93,14 @@
     "warnings_as_errors": true,
     "lean_threads": 1,
     "heap_limit_mib": 8192,
-    "compiled_production_cone_modules": 13,
-    "checked_api_axiom_sets": 16,
+    "compiled_production_cone_modules": 14,
+    "checked_api_axiom_sets": 19,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "semantic_clients_checked": 2,
+    "semantic_clients_checked": 3,
     "full_repository_build_performed": false
   },
   "separate_remaining": [
@@ -107,16 +113,23 @@
     {
       "module": "MathlibExtTest.AlgebraicTopology.ModelCategory.DerivedEnrichedHom",
       "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/DerivedEnrichedHom.lean",
-      "sha256": "27806a613bd3e22d5963da66c4bb0f33664e1388e171e7baa1085484da9c418b",
-      "lines": 181,
-      "meaning": "Combined imports; PointsetData compatibility, localized generator actions, actual comparison paths, independent localized identity representative for a changed counit, chosen unit and composition."
+      "sha256": "5c4541ff38e3febfa00f8e6f383dbbc5a41b1898bc993fa56178dbbe1a0763d1",
+      "lines": 155,
+      "meaning": "Combined imports, both localized generator actions, both replacement paths, an original identity representative, and chosen units and composition. Uses the public raw Hom-map compatibility lemma."
     },
     {
-      "module": "MathlibExtTest.CategoryTheory.Enriched.HomFamilyTransportNoninitialTest",
-      "path": "MathlibExtTest/CategoryTheory/Enriched/HomFamilyTransportNoninitialTest.lean",
-      "sha256": "e53ae96f57cd0375a52e91616c5b5d9b4f2801885239166450ab04a1604d8dfa",
+      "module": "MathlibExtTest.AlgebraicTopology.ModelCategory.EnrichedReplacementChoiceNaturality",
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/EnrichedReplacementChoiceNaturality.lean",
+      "sha256": "635ea7f5c875370eddc2a4b38db1657ec26c341b63e7fe5b6a8d46baf3bcd6ee",
+      "lines": 109,
+      "meaning": "An arbitrary original morphism under an independently changed actual counit, evaluated against the literal replacement word."
+    },
+    {
+      "module": "MathlibExtTest.CategoryTheory.Enriched.HomTransportNoninitialTest",
+      "path": "MathlibExtTest/CategoryTheory/Enriched/HomTransportNoninitialTest.lean",
+      "sha256": "bc27c2aa65107932c6644fcdc0f1ffba2b343f966f7a2cf1e728b919cda0518c",
       "lines": 113,
-      "meaning": "Noninitial ZMod-2 Hom; translation changes identity, composition and comparison, which recovers the original unit."
+      "meaning": "Noninitial ZMod-2 Hom with a translated unit and multiplication, using the existing Hom transport and its comparison functor."
     }
   ]
 }
