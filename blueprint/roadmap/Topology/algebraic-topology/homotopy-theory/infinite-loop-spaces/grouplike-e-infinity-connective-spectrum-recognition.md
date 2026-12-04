@@ -18,4 +18,4 @@ equivalence. The source states this as the commutative-group-space recognition.
 ## Sources
 
 - Gaitsgory–Rozenblyum, A Study in Derived Algebraic Geometry, Vol. I, AMS, 2017, Chapter I.1: Some higher algebra — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §6.2.9; compare homological/cohomological t-grading.
-- J. Peter May, E∞ Ring Spaces and E∞ Ring Spectra, Lecture Notes in Math. 577, Springer, 1977 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/e_infty.pdf), ChapterVII, one-operad recognition.
+- J. Peter May, E∞ Ring Spaces and E∞ Ring Spectra, Lecture Notes in Math. 577, Springer, 1977 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/e_infty.pdf), Chapter VII, one-operad recognition.
