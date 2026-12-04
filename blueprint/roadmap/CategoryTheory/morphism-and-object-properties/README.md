@@ -4,3 +4,4 @@ Properties of morphisms and of objects and their stability under composition, ba
 
 - [Natural number objects](natural-number-objects/README.md)
 - [Curriculum guide](curriculum/README.md)
+- [Weak factorization systems and the retract argument](weak-factorization-systems-and-the-retract-argum/README.md)
