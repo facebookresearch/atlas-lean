@@ -1,14 +1,16 @@
 # Highway runoff monitoring
 
-How much sediment did a pavement export during a storm? Work from flow and concentration to mass, combine storms without losing their volume weights, and test the result against two monitored highway sections.
+How much sediment left a pavement during a storm? Start with the load and the water volume from the same outlet. Then compare storms of different sizes and test what the measurements can tell you about two pavement sections.
 
-## Reading order
+## Start with the curriculum
 
-1. [Event sediment load](event-sediment-load.md): distinguish a mass from a concentration reading.
-2. [Event-mean concentration](event-mean-concentration.md): compare the volume mean with a time mean.
-3. [Pooling concentrations across runoff events](volume-weighted-multi-event-emc.md): decide how much weight a small storm should receive.
-4. [Which pavement exported less sediment?](civil-environmental-highway-capstone.md): reconcile the measured runoff, sump and trench inventories on two pavement sections.
+- [Undergraduate civil and environmental engineering](undergraduate-civil-and-environmental-engineering.md)
 
-## Course context
+## From one storm to a pavement decision
 
-The [eight-semester undergraduate civil and environmental engineering curriculum](undergraduate-civil-and-environmental-engineering.md) connects this case with structures, soil, transport, construction and environmental quality. The reading order is instructional; only the two dependency sections on each statement page specify mathematical prerequisites.
+- [Event sediment load summed over runoff volume increments](event-sediment-load.md)
+- [Event-mean concentration is a volume-weighted mean](event-mean-concentration.md)
+- [Pooling concentrations across runoff events](volume-weighted-multi-event-emc.md)
+- [Which pavement exported less sediment?](civil-environmental-highway-capstone.md)
+
+The pooling worksheet reads each storm as one category, its runoff volume as the category size, and its sediment concentration as the rate. Compare the [ratio of totals](../../../../Biology/population-dynamics/life-tables-and-direct-standardization/crude-rate-central-death-rate.md) with the [share-weighted sum of rates](../../../../Biology/population-dynamics/life-tables-and-direct-standardization/crude-rate-eq-sum-population-share-mul.md) before interpreting the field record.

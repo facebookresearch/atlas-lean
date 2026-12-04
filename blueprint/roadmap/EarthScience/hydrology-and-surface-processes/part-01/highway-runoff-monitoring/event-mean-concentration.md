@@ -2,7 +2,7 @@
 
 Two samples collected an hour apart do not necessarily represent equal amounts of water. Event-mean concentration gives each unit of runoff the same weight, rather than each sample or hour.
 
-**Definition.** For one runoff event at one outlet, let $M$ be its [sediment load](event-sediment-load.md) in kg and $V>0$ its runoff volume in m³ over the same interval. For a finite partition, write $V_i$ for each interval's volume and $c_i$ for the flow-weighted concentration on each positive-volume interval. The **event-mean concentration** (EMC), in kg/m³, is
+**Definition.** Use the event interval $[a,b]$, outlet, discharge $Q$ and [sediment load](event-sediment-load.md) $M$ from the load definition. Define its runoff volume in m³ by $V=\int_a^b Q(t)\,dt$ and assume $V>0$. The **event-mean concentration** (EMC), in kg/m³, is
 
 $$
 C_{\mathrm{event}}=\frac{M}{V}.
@@ -10,7 +10,7 @@ $$
 
 ## Volume weighting
 
-**Remark.** With $V=\sum_i V_i$, substituting the interval expression for the load gives
+**Remark.** Partition the event into finitely many disjoint intervals. On interval $I_i$, let $V_i=\int_{I_i} Q(t)\,dt$; if $V_i>0$, let $c_i$ be its sediment mass divided by $V_i$. Additivity gives $V=\sum_i V_i$. Substituting the interval expression for the load gives
 
 $$
 C_{\mathrm{event}}=\sum_{i:V_i>0}\frac{V_i}{V}\,c_i.
