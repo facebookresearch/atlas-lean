@@ -8,7 +8,7 @@ Equivalently use 1/2 Tr(F(FT+TF)). This conditional expression is only defined o
 
 ## Depends on
 
-- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 
 ## Proof depends on
 

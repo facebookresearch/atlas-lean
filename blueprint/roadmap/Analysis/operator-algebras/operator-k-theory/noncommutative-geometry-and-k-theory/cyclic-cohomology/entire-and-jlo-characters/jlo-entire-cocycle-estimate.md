@@ -14,7 +14,7 @@ Schatten Hölder applied with heat exponents 1/t_i bounds each integrand by the 
 ## Proof depends on
 
 - [Hölder multiplication for Schatten operators](../../../../../operator-theory/spectral-theory/schatten-holder-inequality.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 
 ## Sources
 

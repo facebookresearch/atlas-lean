@@ -8,7 +8,7 @@ framed-disk operations give the little-disks En presentation.
 ## Depends on
 
 - [B-framed manifolds in the factorization-homology domain](b-framed-manifold-category.md)
-- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
+- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
 
 ## Sources
 

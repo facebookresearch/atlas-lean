@@ -9,7 +9,7 @@ The operator P+Q−I anticommutes with P−Q and squares to I−(P−Q)². It pa
 ## Depends on
 
 - [Atkinson's compact-parametrix characterization](atkinson-compact-parametrix.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 
 ## Proof depends on
 

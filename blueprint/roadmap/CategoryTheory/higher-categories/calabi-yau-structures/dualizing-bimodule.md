@@ -7,7 +7,7 @@ Properness means that every mapping complex is perfect over k.
 ## Depends on
 
 - [Proper DG categories](../../enriched-categories/dg-noncommutative-geometry/proper-dg-category.md)
-- [Bimodule object in higher algebra](../../monoidal-categories/derived-morita-theory/tensor-products-and-bimodules/bimodule-object.md)
+- [Bimodule object in higher algebra](../../monoidal-categories/higher-algebra/derived-morita-theory/tensor-products-and-bimodules/bimodule-object.md)
 
 ## Sources
 
