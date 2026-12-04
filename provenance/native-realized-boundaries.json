@@ -1,0 +1,19 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/SimplicialSet/BoundaryDesc.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizedBoundaryZeroRangeEmpty.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/Boundary.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/BoundaryProductFace.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/Topology/RealizedBoundaries.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18729",
+  "public_sources": [
+    "M. Hovey, Model Categories, Section 2.4.",
+    "J. P. May, A Concise Course in Algebraic Topology."
+  ],
+  "source_credit": "Original simplicial-boundary and topological-realization formalization contributors; source bodies, existing licenses and author credits retained.",
+  "proof_scope": "Compatible standard-boundary face descent, the ordered one-boundary comparison, empty realized zero-boundary range, realized boundary closed T1 embeddings, and original singleton-face/product-cover witness maps.",
+  "validation": "Four production modules and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 29 exact full public type/axiom readbacks use standard axioms only. Original universe-polymorphic boundary results and point-set product-cover universe are retained. No whole local build or independent local review."
+}
