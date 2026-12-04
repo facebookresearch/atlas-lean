@@ -1645,20 +1645,22 @@ the smoothed best response", Computational and Mathematical Methods in Medicine 
 Item 1 is Eqs. (4)–(6) and the remarks after them (`s ∈ (0, 1)`, the cases `k = 0` and
 `k → ∞`, and `s(0) = 1 / 2`). Item 2 is the remark after Eq. (2) (`N' = A - d N`, the formula
 for `N(t)`, and `Γ` positively invariant and globally attracting). Item 3 is Eq. (7) with the
-value of `s` at `W_p = 0`. Item 4 is Eq. (8) and the next-generation computation (A.1)–(A.3) of
-the Appendix, with `ℱ = β S I / N^q`, `𝒱 = r I + d I`,
-`𝔽 = 2 β A / ((A / d)^q (2 d + ϕ (1 - tanh (k α / 2))))` and `𝕍 = r + d`. Items 5 and 6 are its
-Theorems 1 and 2; the source determines `E₁` by Eqs. (11)–(14), through the intersection of a
-decreasing and an increasing function. In item 7, the formula `R₀ = β S₀* / ((A / d)^q (r + d))`
-combines Eq. (7) with (A.2)–(A.3); Section 4 states that `R₀` increases with `k` for fixed `ϕ`,
-`β` and `α`, Eq. (23) gives the limit as `k → ∞`, which the source identifies with the
-reproduction number of its system (19) without vaccination, and Eq. (24) gives `R₀` at `α = 0`.
+value of `s` at `W_p = 0`; that `E₀` is the only equilibrium with `I = 0` is in the proof of
+Theorem 1, which notes that every other equilibrium has `I ≠ 0`. Item 4 is Eq. (8) and the
+next-generation computation (A.1)–(A.3) of the Appendix, with `ℱ = β S I / N^q`,
+`𝒱 = r I + d I`, `𝔽 = 2 β A / ((A / d)^q (2 d + ϕ (1 - tanh (k α / 2))))` and `𝕍 = r + d`.
+Items 5 and 6 are its Theorems 1 and 2; the source determines `E₁` by Eqs. (11)–(14), through
+the intersection of a decreasing and an increasing function. In item 7, the formula
+`R₀ = β S₀* / ((A / d)^q (r + d))` combines Eq. (7) with (A.2)–(A.3); Section 4 states that,
+when `k`, `α`, `ϕ` and `β` are positive, `R₀` increases with `k` for fixed `ϕ`, `β` and `α`;
+Eq. (23) gives the limit as `k → ∞`, which the source identifies with the reproduction number of
+its system (19) without vaccination, and Eq. (24) gives `R₀` at `α = 0`.
 Standard; not stated in the cited source: the invariance of `ℝ⁴₊` (the source assumes the
-variables nonnegative), the conventions for `N ^ q` and for division by zero, that `E₀` is the
-only equilibrium with `I = 0`, `S₀* + V₀* = A / d`, the precise meanings given here to global
-attraction, to local (exponential) stability with existence of solutions, and to instability, the
-hypotheses under which `R₀` is monotone or strictly increasing in `k`, and the inequality of
-item 7 (after Eq. (24) the source remarks only that
+variables nonnegative), the conventions for `N ^ q` and for division by zero,
+`S₀* + V₀* = A / d`, the precise meanings given here to global attraction, to local
+(exponential) stability with existence of solutions, and to instability, the weak monotonicity
+of `R₀` in `k` for `α ≥ 0` and `ϕ, β ≥ 0`, the extension of the monotonicity to every real `k`,
+and the inequality of item 7 (after Eq. (24) the source remarks only that
 `Aβ / ((r + d) (d + ϕ) (A / d)^q) < 1` does not guarantee that `R₀[α := 0] < 1`). -/
 theorem sirv_logit_threshold_dynamics (p : Params) (hA : 0 < p.A) (hd : 0 < p.d)
     (hq₀ : 0 ≤ p.q) (hq₁ : p.q ≤ 1) (hk : 0 ≤ p.k) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
