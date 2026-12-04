@@ -8,9 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Bioinformatics.Assembly.DeBruijn
+public import CSLibExt.Bioinformatics.Assembly.BlockExchangeKmers
 public import CSLibExt.Bioinformatics.Indexing.MaximalRepeats
-public import MathlibExt.Combinatorics.Words.BlockExchangeWindows
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.Linarith
 
@@ -18,9 +17,10 @@ import Mathlib.Tactic.Linarith
 # Ukkonen's condition for shotgun sequencing, in its bridging form
 
 A DNA sequence `s` of length `G` is read by reads of length `L`: the read starting at a
-position `t` is the length-`L` subsequence `s_t^L`. A **repeat** of length `ℓ` is a subsequence
-occurring at two positions `t₁ ≠ t₂` that is maximal, meaning the letters to the left of the two
-occurrences differ and so do the letters to the right; this is
+position `t` is the length-`L` subsequence `s_t^L`, which is
+`Domains.Biology.ComputationalBiology.UniqueLmerAbundance.lmer L s t`. A **repeat** of length `ℓ`
+is a subsequence occurring at two positions `t₁ ≠ t₂` that is maximal, meaning the letters to the
+left of the two occurrences differ and so do the letters to the right; this is
 `Cslib.Bioinformatics.Indexing.MaximalRepeats.IsMaximalRepeatedPair`. A pair of repeats, one at
 `t₁ < t₃` and one at `t₂ < t₄`, is **interleaved** when `t₁ < t₂ < t₃ < t₄`, and the length of
 the pair is the length of the shorter repeat. A **triple repeat** is a subsequence occurring at
@@ -30,28 +30,28 @@ each side, that is, when the read starts in the interval of length `L - ℓ - 1`
 copy.
 
 The mechanism behind Ukkonen's condition is an exchange of the segments lying between the
-repeats, carried out here by `MetaMathlibExt.windows_exchange_interleaved` and
-`MetaMathlibExt.windows_exchange_triple` on the list of length-`L` windows, which is the list of
-reads of the sequence at all starting positions and agrees with
-`Cslib.Bioinformatics.Assembly.DeBruijn.kmers` (`kmers_eq_windows`).
+repeats, carried out by
+`Cslib.Bioinformatics.Assembly.BlockExchangeKmers.kmers_exchange_interleaved` and
+`Cslib.Bioinformatics.Assembly.BlockExchangeKmers.kmers_exchange_triple` on
+`Cslib.Bioinformatics.Assembly.DeBruijn.kmers L s`, the list of the reads of length `L` of the
+sequence at all starting positions.
 
 At read lengths `L ≤ ℓ + 1`, no read can reach across a copy of a repeat of length `ℓ`, and the
 exchange produces a second sequence of the same length with the same reads at every position,
 with the same multiplicities: `exists_confusable_of_interleaved` for an interleaved pair whose
 four copies are pairwise disjoint and lie inside the sequence, and
 `exists_confusable_of_tripleRepeat` for a triple repeat with three pairwise disjoint copies whose
-first two right letters differ. The likelihood of an observed read data set, under reads drawn
-independently from the starting positions, is a function of that list of windows
-(`readLikelihood`), so it is the same for the two sequences
-(`exists_readLikelihood_eq_of_interleaved`) and no assembler can separate them. This is the
-read-length bound `L > L_crit := max{ℓ_interleaved, ℓ_triple} + 1`.
+first two right letters differ. `readLikelihood L s R` is computed from the multiplicities of
+the words of `R` in `kmers L s` and from the length of `s`, so the two sequences give every read
+data set the same value (`exists_readLikelihood_eq_of_interleaved`). The source states the
+resulting read-length bound as `L > L_crit := max{ℓ_interleaved, ℓ_triple} + 1`.
 
 For read lengths above that bound the same exchange still applies whenever every copy of the
 repeats is unbridged, which is the bridging form of the condition recorded as a wanted statement
-in `WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted`. Its coverage
-consequence is `reads_ge_of_error_prob_le`: when the longest interleaved pair stays unbridged
-with probability `(p_ℓ^unbridged)²` and the error probability is then at least `1/2`, an error
-probability at most `ε` forces `N ≥ G/(2 (L - ℓ - 1)) ln(1/(2ε))` reads.
+in `WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted`. The inequality
+behind the source's coverage bound, Eq. (4), is `reads_ge_of_error_prob_le`: for `0 < G`,
+`0 < L - ℓ - 1` and `0 < ε`, the hypothesis `unbridgedProb N G L ℓ ^ 2 / 2 ≤ ε` gives
+`G / (2 (L - ℓ - 1)) · log (1 / (2 ε)) ≤ N`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsections
@@ -64,26 +64,18 @@ namespace Domains.Biology.ComputationalBiology.ShotgunAssemblyUkkonen
 
 open Cslib.Algorithms.Lean.StringMatching
 open Cslib.Bioinformatics.Indexing.MaximalRepeats
-open MetaMathlibExt (windows)
+open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
+open Cslib.Bioinformatics.Assembly.BlockExchangeKmers
+  (kmers_exchange_interleaved kmers_exchange_triple)
 
 variable {α : Type*} {s A B : List α} {L t₁ t₂ t₃ t₄ : ℕ}
 
 /-! ### Reads, bridging, and repeat patterns -/
 
-/-- **Read of a sequence at a position.** The read of length `L` of the sequence `s` starting at
-the zero-based position `t` is the length-`L` subsequence `s_t^L = (s.drop t).take L`; it is
-shorter than `L` when fewer than `L` letters remain.
-
-Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
-sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
-"Ukkonen's condition", where `s_t^ℓ` denotes the length-`ℓ` subsequence of `s` starting at the
-position `t`. -/
-def readAt (L t : ℕ) (s : List α) : List α := (s.drop t).take L
-
-/-- **Bridged copy.** A copy of a length-`ℓ` subsequence at the zero-based position `c` is
-bridged by the reads of length `L` starting at the positions listed in `T` when some read covers
-the copy and at least one letter on each side of it: `t < c` and `c + ℓ < t + L` for some
-`t ∈ T`, that is, `t` lies in the interval of length `L - ℓ - 1` that precedes the copy.
+/-- **Bridged copy.** For a read length `L`, a list `T` of zero-based read starting positions,
+a position `c` and a length `ℓ`, `IsBridged L T c ℓ` holds when `t < c` and `c + ℓ < t + L` for
+some `t ∈ T`: the positions `t, …, t + L - 1` of the read starting at `t` then include `c - 1`
+and `c + ℓ`, the positions just before and just after the copy at `c, …, c + ℓ - 1`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", Figure 5, where
@@ -91,11 +83,11 @@ a subsequence is bridged exactly when some read covers at least one base on both
 that is, arrives in the preceding interval of length `L - ℓ - 1`. -/
 def IsBridged (L : ℕ) (T : List ℕ) (c ℓ : ℕ) : Prop := ∃ t ∈ T, t < c ∧ c + ℓ < t + L
 
-/-- **Interleaved pair of maximal repeats.** The sequence `s` carries an interleaved pair of
-maximal repeats `A` at `t₁, t₃` and `B` at `t₂, t₄` when `(t₁, t₃, A)` and `(t₂, t₄, B)` are
-maximal repeated pairs of `s` and the four copies are pairwise disjoint and lie inside `s` in the
-order `t₁ < t₂ < t₃ < t₄`, written here as `t₁ + |A| ≤ t₂`, `t₂ + |B| ≤ t₃`, `t₃ + |A| ≤ t₄` and
-`t₄ + |B| ≤ |s|`.
+/-- **Interleaved pair of maximal repeats.** `IsInterleavedRepeatPair s A B t₁ t₂ t₃ t₄` holds
+when `(t₁, t₃, A)` and `(t₂, t₄, B)` are maximal repeated pairs of `s`
+(`IsMaximalRepeatedPair`) and `t₁ + |A| ≤ t₂`, `t₂ + |B| ≤ t₃`, `t₃ + |A| ≤ t₄` and
+`t₄ + |B| ≤ |s|`, so that the copies of `A` at `t₁`, of `B` at `t₂`, of `A` at `t₃` and of `B` at
+`t₄` follow one another inside `s` without overlapping.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
@@ -106,12 +98,12 @@ def IsInterleavedRepeatPair (s A B : List α) (t₁ t₂ t₃ t₄ : ℕ) : Prop
   IsMaximalRepeatedPair s t₁ t₃ A ∧ IsMaximalRepeatedPair s t₂ t₄ B ∧
     t₁ + A.length ≤ t₂ ∧ t₂ + B.length ≤ t₃ ∧ t₃ + A.length ≤ t₄ ∧ t₄ + B.length ≤ s.length
 
-/-- **Triple repeat.** The sequence `s` carries a triple repeat `A` at `t₁, t₂, t₃` when `A`
-occurs at the three positions, the three letters to the left of the occurrences are not all
-equal, the three letters to the right are not all equal, and the three copies are pairwise
-disjoint and lie inside `s` in the order `t₁ < t₂ < t₃`, written here as `t₁ + |A| ≤ t₂`,
-`t₂ + |A| ≤ t₃` and `t₃ + |A| ≤ |s|`. A missing letter at either end of the sequence is the
-virtual start or end character, `leftChar` and `rightChar` returning `none`.
+/-- **Triple repeat.** `IsTripleRepeat s A t₁ t₂ t₃` holds when `A` occurs in `s` at the three
+positions (`MatchAt`), the three letters to the left of the occurrences are not all equal, the
+three letters to the right are not all equal, and `t₁ + |A| ≤ t₂`, `t₂ + |A| ≤ t₃` and
+`t₃ + |A| ≤ |s|`, so that the three copies follow one another inside `s` without overlapping. A
+missing letter at either end of the sequence is the virtual start or end character, `leftChar`
+and `rightChar` returning `none`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
@@ -145,16 +137,6 @@ instance decidableIsTripleRepeat (s A : List α) (t₁ t₂ t₃ : ℕ) :
   infer_instance
 
 end Decidable
-
-/-- **The reads of a sequence are its windows.** The list of the reads of length `L` of `s` at
-every starting position, `Cslib.Bioinformatics.Assembly.DeBruijn.kmers L s`, is the list of
-length-`L` windows `MetaMathlibExt.windows L s`.
-
-Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
-sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
-"Ukkonen's condition", where the reads of a sequence are its length-`L` subsequences `s_t^L`. -/
-theorem kmers_eq_windows (L : ℕ) (s : List α) :
-    Cslib.Bioinformatics.Assembly.DeBruijn.kmers L s = windows L s := rfl
 
 /-! ### Splitting a sequence at its repeated factors -/
 
@@ -190,8 +172,8 @@ private theorem getElem?_eq_head?_drop (s : List α) (n : ℕ) : s[n]? = (s.drop
 sequence `s` carry an interleaved pair of maximal repeats `A` at `t₁, t₃` and `B` at `t₂, t₄`
 with pairwise disjoint copies, and let the read length `L` satisfy `2 ≤ L`, `L ≤ |A| + 1` and
 `L ≤ |B| + 1`, so that no read reaches across a copy. Then some sequence `s'` differs from `s`,
-has the same length, and has the same reads at all starting positions with the same
-multiplicities.
+has the same length, and has `kmers L s'` a permutation of `kmers L s`: the same reads of length
+`L` at all starting positions, with the same multiplicities.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
@@ -199,7 +181,7 @@ sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds"
 repeats are swapped to produce another sequence of the same length. -/
 theorem exists_confusable_of_interleaved (hL : 2 ≤ L) (hA : L ≤ A.length + 1)
     (hB : L ≤ B.length + 1) (h : IsInterleavedRepeatPair s A B t₁ t₂ t₃ t₄) :
-    ∃ s' : List α, s' ≠ s ∧ s'.length = s.length ∧ (windows L s').Perm (windows L s) := by
+    ∃ s' : List α, s' ≠ s ∧ s'.length = s.length ∧ (kmers L s').Perm (kmers L s) := by
   obtain ⟨⟨-, hA₁, hA₃, -, hrA⟩, ⟨-, hB₂, hB₄, -, -⟩, o₁, o₂, o₃, o₄⟩ := h
   have hBne : B ≠ [] := by
     intro hnil
@@ -258,14 +240,14 @@ theorem exists_confusable_of_interleaved (hL : 2 ≤ L) (hA : L ≤ A.length + 1
     simp only [List.length_append]
     omega
   · rw [hdec]
-    exact (MetaMathlibExt.windows_exchange_interleaved (by omega) (by omega) (by omega)
-      c₀ x c₁ z c₂).symm
+    exact (kmers_exchange_interleaved (by omega) (by omega) (by omega) c₀ x c₁ z c₂).symm
 
 /-- **A sequence with a triple repeat has a confusable partner.** Let the sequence `s` carry a
 triple repeat `A` at `t₁, t₂, t₃` with pairwise disjoint copies, let the letters following the
-first two copies differ, and let the read length `L` satisfy `2 ≤ L` and `L ≤ |A| + 1`, so that
-no read reaches across a copy. Then some sequence `s'` differs from `s`, has the same length, and
-has the same reads at all starting positions with the same multiplicities.
+first two copies differ (`rightChar s A t₁ ≠ rightChar s A t₂`), and let the read length `L`
+satisfy `2 ≤ L` and `L ≤ |A| + 1`, so that no read reaches across a copy. Then some sequence `s'`
+differs from `s`, has the same length, and has `kmers L s'` a permutation of `kmers L s`: the
+same reads of length `L` at all starting positions, with the same multiplicities.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
@@ -273,7 +255,7 @@ sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds"
 unbridged copies of a triple repeat allow the exchange analogous to that of Figure 4. -/
 theorem exists_confusable_of_tripleRepeat (hL : 2 ≤ L) (hA : L ≤ A.length + 1)
     (h : IsTripleRepeat s A t₁ t₂ t₃) (hr : rightChar s A t₁ ≠ rightChar s A t₂) :
-    ∃ s' : List α, s' ≠ s ∧ s'.length = s.length ∧ (windows L s').Perm (windows L s) := by
+    ∃ s' : List α, s' ≠ s ∧ s'.length = s.length ∧ (kmers L s').Perm (kmers L s) := by
   obtain ⟨hA₁, hA₂, hA₃, -, -, o₁, o₂, o₃⟩ := h
   have hAne : A ≠ [] := by
     intro hnil
@@ -323,16 +305,15 @@ theorem exists_confusable_of_tripleRepeat (hL : 2 ≤ L) (hA : L ≤ A.length + 
     simp only [List.length_append]
     omega
   · rw [hdec]
-    exact (MetaMathlibExt.windows_exchange_triple (by omega) (by omega) c₀ d₁ d₂ c₃).symm
+    exact (kmers_exchange_triple (by omega) (by omega) c₀ d₁ d₂ c₃).symm
 
 /-! ### Likelihood of the observed reads -/
 
-/-- **Likelihood of an observed read data set.** Reads of length `L` are drawn independently,
-each from a starting position chosen uniformly among the `|s| + 1 - L` positions at which a
-length-`L` read fits in the sequence `s`, so the likelihood of observing the reads listed in
-`R`, in order, is the product over `r ∈ R` of the number of positions of `s` carrying the read
-`r`, divided by `|s| + 1 - L`. The value is `0` when some read of `R` does not occur in `s`, and
-the empty product `1` when `R` is empty.
+/-- **Likelihood of an observed read data set.** For a read length `L`, a sequence `s` and a list
+`R` of words, `readLikelihood L s R = ∏_{r ∈ R} (kmers L s).count r / (|s| + 1 - L)`, the product
+taken over the entries of `R` in order, where `(kmers L s).count r` is the number of starting
+positions `t` with `t + L ≤ |s|` at which `(s.drop t).take L = r`, and `|s| + 1 - L` is the
+natural-number difference, cast to `ℝ`, with `x / 0 = 0`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Problem statement", where `N`
@@ -340,18 +321,18 @@ noiseless reads of a fixed length `L` are drawn uniformly and independently from
 and Section "Lower bounds", subsection "Ukkonen's condition", which compares the likelihood of
 observing the reads under two sequences. -/
 noncomputable def readLikelihood [DecidableEq α] (L : ℕ) (s : List α) (R : List (List α)) : ℝ :=
-  (R.map fun r => ((windows L s).count r : ℝ) / ((s.length + 1 - L : ℕ) : ℝ)).prod
+  (R.map fun r => ((kmers L s).count r : ℝ) / ((s.length + 1 - L : ℕ) : ℝ)).prod
 
-/-- **Sequences with the same windows have the same read likelihood.** If two sequences have the
-same length and the same list of length-`L` windows up to order, every read data set has the same
-likelihood under both.
+/-- **Sequences with the same `L`-mers have the same read likelihood.** If two sequences `s'` and
+`s` have the same length and `kmers L s'` is a permutation of `kmers L s`, then
+`readLikelihood L s' R = readLikelihood L s R` for every list `R` of words.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
 "Ukkonen's condition", Theorem 1, whose conclusion is that the likelihood of observing the reads
 is the same under the two sequences. -/
-theorem readLikelihood_eq_of_windows_perm [DecidableEq α] {s s' : List α}
-    (hlen : s'.length = s.length) (hperm : (windows L s').Perm (windows L s))
+theorem readLikelihood_eq_of_kmers_perm [DecidableEq α] {s s' : List α}
+    (hlen : s'.length = s.length) (hperm : (kmers L s').Perm (kmers L s))
     (R : List (List α)) : readLikelihood L s' R = readLikelihood L s R := by
   unfold readLikelihood
   congr 1
@@ -359,10 +340,12 @@ theorem readLikelihood_eq_of_windows_perm [DecidableEq α] {s s' : List α}
   rw [hperm.count_eq, hlen]
 
 /-- **Below the critical read length an interleaved pair makes two sequences equally likely.**
-Under the hypotheses of `exists_confusable_of_interleaved`, the confusable sequence `s'` gives
-every read data set exactly the likelihood it has under `s`, so no reconstruction can prefer one
-sequence to the other, and a reconstruction that must choose between them errs with probability
-at least `1/2`.
+Let the sequence `s` carry an interleaved pair of maximal repeats `A` at `t₁, t₃` and `B` at
+`t₂, t₄` (`IsInterleavedRepeatPair s A B t₁ t₂ t₃ t₄`: both are maximal repeated pairs of `s`,
+and `t₁ + |A| ≤ t₂`, `t₂ + |B| ≤ t₃`, `t₃ + |A| ≤ t₄`, `t₄ + |B| ≤ |s|`), and let the read length
+`L` satisfy `2 ≤ L`, `L ≤ |A| + 1` and `L ≤ |B| + 1`. Then some sequence `s'` differs from `s`,
+has the same length, and satisfies `readLikelihood L s' R = readLikelihood L s R` for every list
+`R` of words.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
@@ -374,25 +357,21 @@ theorem exists_readLikelihood_eq_of_interleaved [DecidableEq α] (hL : 2 ≤ L)
     ∃ s' : List α, s' ≠ s ∧ s'.length = s.length ∧
       ∀ R : List (List α), readLikelihood L s' R = readLikelihood L s R := by
   obtain ⟨s', hne, hlen, hperm⟩ := exists_confusable_of_interleaved hL hA hB h
-  exact ⟨s', hne, hlen, fun R => readLikelihood_eq_of_windows_perm hlen hperm R⟩
+  exact ⟨s', hne, hlen, fun R => readLikelihood_eq_of_kmers_perm hlen hperm R⟩
 
 /-! ### The coverage consequence -/
 
-/-- **Probability that a copy is unbridged.** With `N` reads of length `L` whose starting points
-form a Poisson process of rate `N / G` along a sequence of length `G`, a given copy of a
-length-`ℓ` subsequence is unbridged exactly when no read starts in the preceding interval of
-length `(L - ℓ - 1)⁺`, an event of probability `exp (-(N / G) (L - ℓ - 1)⁺)`.
+/-- **Unbridged probability.** For real numbers `N`, `G`, `L` and `ℓ`,
+`unbridgedProb N G L ℓ = exp (-(N / G) · max (L - ℓ - 1) 0)`, with `N / G = 0` when `G = 0`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
 "Ukkonen's condition", Eq. (3) together with Figure 5. -/
 noncomputable def unbridgedProb (N G L ℓ : ℝ) : ℝ := Real.exp (-(N / G) * max (L - ℓ - 1) 0)
 
-/-- **Read-count lower bound from an unbridged interleaved pair.** Let the longest interleaved
-pair have shorter repeat of length `ℓ`, let the read length satisfy `ℓ + 1 < L`, and let the
-sequence length `G` and the tolerance `ε` be positive. The pair stays unbridged with probability
-`(p_ℓ^unbridged)²`, and the error probability is then at least half of that, so an error
-probability at most `ε` forces `G/(2 (L - ℓ - 1)) ln(1/(2ε)) ≤ N`.
+/-- **Read-count lower bound from the unbridged probability.** Let `N`, `G`, `L`, `ℓ` and `ε` be
+real numbers with `0 < G`, `0 < L - ℓ - 1` and `0 < ε`, and suppose
+`unbridgedProb N G L ℓ ^ 2 / 2 ≤ ε`. Then `G / (2 (L - ℓ - 1)) · log (1 / (2 ε)) ≤ N`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection

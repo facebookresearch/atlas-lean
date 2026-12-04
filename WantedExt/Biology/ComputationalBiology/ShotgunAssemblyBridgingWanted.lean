@@ -9,13 +9,13 @@ LICENSE file in the root directory of this source tree.
 /-
 # The bridging form of Ukkonen's condition
 
-A DNA sequence `s` is read by reads of length `L` starting at the positions listed in `T`, each
-read being `readAt L t s`. A copy of a length-`ℓ` subsequence at a position `c` is bridged when
-some read covers it together with at least one letter on each side (`IsBridged`). Ukkonen's
-condition rules out reconstruction when a repeat is longer than the reads; its bridging form
-replaces the length comparison by the weaker requirement that every copy of the repeats stay
-unbridged, and keeps the same conclusion: another sequence of the same length carries exactly
-the same reads.
+A DNA sequence `s` is read by reads of length `L` starting at the positions listed in `T`, each read
+being `UniqueLmerAbundance.lmer L s t = (s.drop t).take L`. A copy of a length-`ℓ` subsequence at a
+position `c` is bridged when some read covers it together with at least one letter on each side
+(`IsBridged`). Ukkonen's condition rules out reconstruction when a repeat is longer than the reads;
+its bridging form replaces the length comparison by the weaker requirement that every copy of the
+repeats stay unbridged, and keeps the same conclusion: another sequence of the same length carries
+exactly the same reads.
 
 Both statements assume that the repeated factors are nonempty, that the copies of the repeats
 are pairwise disjoint and lie inside the sequence (through `IsInterleavedRepeatPair` and
@@ -42,12 +42,14 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.ShotgunAssemblyUkkonen
+public import Domains.Biology.ComputationalBiology.UniqueLmerAbundance
 
 @[expose] public section
 
 namespace WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted
 
 open Domains.Biology.ComputationalBiology.ShotgunAssemblyUkkonen
+open Domains.Biology.ComputationalBiology.UniqueLmerAbundance (lmer)
 
 /-- **Unbridged interleaved repeats leave the observed reads unchanged (Theorem 1).** Let the
 sequence `s` carry an interleaved pair of maximal repeats `A` at the positions `t₁, t₃` and `B`
@@ -69,7 +71,7 @@ theorem_wanted exists_confusable_of_unbridged_interleaved {α : Type*} {s A B : 
     (hb₂ : ¬ IsBridged L T t₂ B.length) (hb₄ : ¬ IsBridged L T t₄ B.length) :
     ∃ s' : List α, s' ≠ s ∧ s'.length = s.length ∧
       ∃ T' : List ℕ, T'.length = T.length ∧ (∀ t' ∈ T', t' + L ≤ s'.length) ∧
-        T'.map (fun t => readAt L t s') = T.map (fun t => readAt L t s)
+        T'.map (fun t => lmer L s' t) = T.map (fun t => lmer L s t)
 
 /-- **An unbridged triple repeat leaves the observed reads unchanged (Theorem 1).** Let the
 sequence `s` carry a triple repeat `A` at the positions `t₁, t₂, t₃`, with `A` nonempty, the
@@ -92,7 +94,7 @@ theorem_wanted exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
     (hb₃ : ¬ IsBridged L T t₃ A.length) :
     ∃ s' : List α, s' ≠ s ∧ s'.length = s.length ∧
       ∃ T' : List ℕ, T'.length = T.length ∧ (∀ t' ∈ T', t' + L ≤ s'.length) ∧
-        T'.map (fun t => readAt L t s') = T.map (fun t => readAt L t s)
+        T'.map (fun t => lmer L s' t) = T.map (fun t => lmer L s t)
 
 end WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted
 
