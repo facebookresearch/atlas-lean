@@ -24,14 +24,15 @@ Here `det A = b₁ b₂ b₃ - a₁ a₂ a₃`.
 (`existsUnique_interiorRestPoint`). `Domains.Biology.Ecology.RockPaperScissorsStability` defines
 global stability (`IsGloballyStable`) and proves the four equivalences (`zeeman_tfae`) with the
 function `lyapunovFunction`, whose rate of change along solutions in the interior of `S₃` is
-`hasDerivAt_lyapunovFunction`. Recorded here: the closed orbits for `det A = 0`, and
-convergence to the heteroclinic cycle for `det A < 0`, for solutions on `[0, ∞)` starting in the
-interior of `S₃`. Solutions are those of the library's replicator equation
-`MathlibExt.Biology.Dynamics.Replicator.IsSolution` (`Domains.Biology.Dynamics.Replicator`) with
-the linear fitness `y ↦ A y`, and a point of the simplex is the library's
-`MathlibExt.Biology.Dynamics.AsymmetricESS.IsMixed` (`Domains.Biology.Dynamics.AsymmetricESS`).
-Zeeman (1980) and Hofbauer–Sigmund (1998, §7.7) were not read; the statements follow Hofbauer and
-Sigmund (2003), §2.4.
+`hasDerivAt_lyapunovFunction`. `Domains.Biology.Ecology.RockPaperScissorsClosedOrbits` proves
+that for `det A = 0` every solution on `[0, ∞)` starting in the interior of `S₃` is periodic
+(`periodic_of_det_eq_zero`). Recorded here: convergence to the heteroclinic cycle for `det A < 0`,
+for solutions on `[0, ∞)` starting in the interior of `S₃`. Solutions are those of the library's
+replicator equation `MathlibExt.Biology.Dynamics.Replicator.IsSolution`
+(`Domains.Biology.Dynamics.Replicator`) with the linear fitness `y ↦ A y`, and a point of the
+simplex is the library's `MathlibExt.Biology.Dynamics.AsymmetricESS.IsMixed`
+(`Domains.Biology.Dynamics.AsymmetricESS`). Zeeman (1980) and Hofbauer–Sigmund (1998, §7.7) were
+not read; the statements follow Hofbauer and Sigmund (2003), §2.4.
 
 Sources: E. C. Zeeman, "Population dynamics from game theory", in *Global Theory of Dynamical
 Systems*, Lecture Notes in Math. 819, Springer (1980); J. Hofbauer and K. Sigmund, "Evolutionary
@@ -62,16 +63,6 @@ open Domains.Biology.Ecology.RockPaperScissors (rpsMatrix InInterior)
 simplex (`IsMixed z`: every `zᵢ ≥ 0` and `∑ zᵢ = 1`) and some coordinate vanishes. For `S₃` this
 is the heteroclinic cycle `e₁ → e₂ → e₃ → e₁`. -/
 def InBoundary (z : Fin 3 → ℝ) : Prop := IsMixed z ∧ ∃ i, z i = 0
-
-/-- **Closed orbits when `det A = 0`.** Let `aᵢ > 0`, `bᵢ > 0` with `det A = 0`. Then every
-solution on `[0, ∞)` with `x(0)` in the interior of `S₃` is periodic: there is `T > 0` with
-`x(t + T) = x(t)` for every `t ≥ 0`.
-
-Sources: Zeeman (1980); Hofbauer and Sigmund (2003), Theorem 2. -/
-public theorem_wanted periodic_of_det_eq_zero (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i)
-    (hb : ∀ i, 0 < b i) (hdet : (rpsMatrix a b).det = 0) (x : ℝ → Fin 3 → ℝ)
-    (hx : Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x) (hx₀ : InInterior (x 0)) :
-    ∃ T : ℝ, 0 < T ∧ ∀ t : ℝ, 0 ≤ t → x (t + T) = x t
 
 /-- **Convergence to the heteroclinic cycle when `det A < 0`.** Let `aᵢ > 0`, `bᵢ > 0` with
 `det A < 0`, and let `z` be the interior rest point. Then every solution `x` on `[0, ∞)` with
