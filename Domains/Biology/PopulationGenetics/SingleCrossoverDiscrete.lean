@@ -500,7 +500,7 @@ theorem linCoeff_univ (ρ : Fin n → ℝ) (G : Finset (Fin n)) :
     rw [sdiff_eq_empty_iff_subset.2 (subset_univ _), sum_empty, sub_zero], mul_one]
 
 -- **Factorisation of the coefficients over the segments of `G`** (von Wangenheim, Baake and Baake
--- 2010, Theorem 5): `z(G, K) = ∏_{B ∈ blocks G} z^{(B)}(∅, K ∩ I_B)`.
+-- 2010, Theorem 5): for `G ⊆ K`, `z(G, K) = ∏_{B ∈ blocks G} z^{(B)}(∅, K ∩ I_B)`.
 theorem linCoeff_eq_prod {ρ : Fin n → ℝ} {G K : Finset (Fin n)} (hGK : G ⊆ K) :
     linCoeff ρ G K = ∏ B ∈ blocks G, linCoeffIn ρ B ∅ (K ∩ innerCuts B) := by
   have hdisj : ((blocks G : Finset (Finset (Fin (n + 1)))) :
@@ -559,7 +559,7 @@ theorem exists_mem_blocks_mem_innerCuts {G : Finset (Fin n)} {β : Fin n} (hβ :
     simp [hβ]
   simpa using h
 
--- Each factor `1 - ∑_{k ∈ I_B} ρ_k` of an eigenvalue lies in `[0, 1]`.
+-- For `ρ_k ≥ 0` at every link and `∑_k ρ_k ≤ 1`, every eigenvalue `λ_G` lies in `[0, 1]`.
 theorem eigenvalue_nonneg {ρ : Fin n → ℝ} (hρ : ∀ k, 0 ≤ ρ k) (hρ1 : ∑ k, ρ k ≤ 1)
     (G : Finset (Fin n)) : 0 ≤ eigenvalue ρ G :=
   prod_nonneg fun _ _ => sub_nonneg.2 ((sum_le_univ_sum_of_nonneg hρ).trans hρ1)
@@ -569,8 +569,8 @@ theorem eigenvalue_le_one {ρ : Fin n → ℝ} (hρ : ∀ k, 0 ≤ ρ k) (hρ1 :
   prod_le_one₀ (fun _ _ => sub_nonneg.2 ((sum_le_univ_sum_of_nonneg hρ).trans hρ1))
     fun _ _ => sub_le_self _ (sum_nonneg fun k _ => hρ k)
 
--- Adding one link to `G` strictly increases the eigenvalue (the step of the source's proof of Lemma
--- 5).
+-- For `ρ_k > 0` at every link and `∑_k ρ_k ≤ 1`, adding one link to `G` strictly increases the
+-- eigenvalue (the step of the source's proof of Lemma 5).
 theorem eigenvalue_lt_eigenvalue_insert {ρ : Fin n → ℝ} (hρ : ∀ k, 0 < ρ k)
     (hρ1 : ∑ k, ρ k ≤ 1) {G : Finset (Fin n)} {β : Fin n} (hβ : β ∉ G) :
     eigenvalue ρ G < eigenvalue ρ (insert β G) := by
@@ -881,8 +881,9 @@ private theorem sum_sum_filter_comm {M : Type*} [AddCommMonoid M]
   refine sum_comm' fun K H => ?_
   simp only [mem_filter, mem_univ, true_and, mem_powerset, and_true]
 
--- The solution in terms of the diagonalising operators: `Φ^t(p) = ∑_H (∑_{K ⊆ H} c*(K, H)) λ_H^t
--- U_H(p)`.
+-- The solution in terms of the diagonalising operators: for `ρ_k > 0` at every link,
+-- `∑_k ρ_k ≤ 1` and a weight `p` of total mass `1`,
+-- `Φ^t(p) = ∑_H (∑_{K ⊆ H} c*(K, H)) λ_H^t U_H(p)`.
 theorem iterate_eq_sum_eigenOperator {ρ : Fin n → ℝ} (hρ : ∀ k, 0 < ρ k) (hρ1 : ∑ k, ρ k ≤ 1)
     {p : (∀ i, X i) → ℝ} (hp : ∑ y, p y = 1) (t : ℕ) :
     (recombinationStep ρ)^[t] p =
