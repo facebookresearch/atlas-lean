@@ -18,7 +18,7 @@ The SIR fields are evaluated at the asymmetric state `(S, I, R) = (5, 3, 1)` wit
 number is tested with distinct `β`, `σ`, `α`, the simplex against a violation of each of its four
 conditions, and the lockdown policy `X = 2`, `Y = 5`, `βp = 1`, `βm = 1 / 4` at open and
 lockdown days of two periods. A disease-free state is a solution and a state with infectives is
-not; the theorems are applied to these data.
+not; all theorems except `tendstoUniformlyOn_fpsp` are applied to these data.
 -/
 
 @[expose] public section

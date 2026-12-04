@@ -16,12 +16,12 @@ public import Mathlib.MeasureTheory.Function.Floor
 # Tests for `MathlibExt.Analysis.ODE.ControlAffineAveraging`
 
 Each definition is tested by unfolding it on concrete data: the control-affine field with two
-different modulations and two state-dependent input fields, `periodMean` with a non-unit and a
-negative period, admissibility with both bounds violated separately and at a negative time,
+different modulations and a constant and a state-dependent input field, `periodMean` with a non-unit
+and a negative period, admissibility with both bounds violated separately and at a negative time,
 solutions of a state-dependent and of a time-dependent system with near-miss non-solutions, and
-positive invariance of `[0, 1]` for the zero system but not for a constant drift or a constant
-input field, and of `{0}` not for `x' = 2 √|x|`, one of whose solutions leaves it. The main
-theorems are applied to concrete instances.
+positive invariance of `[0, 1]` for the zero system but not for a constant drift or a constant input
+field, and of `{0}` not for `x' = 2 √|x|`, one of whose solutions leaves it. `periodMean_mem_Icc`
+and `norm_integral_sub_periodMean_smul_le` are applied to `Int.fract`.
 -/
 
 @[expose] public section
