@@ -15,20 +15,24 @@ public import Mathlib.Order.Interval.Set.Defs
 /-!
 # Finite-horizon convergence of a step map on an invariant set
 
-A step map `Φ` approximates a trajectory `x` of `x' = F x` on `[0, H]`. Unlike
+A step map `Φ` with step `h > 0` is compared with any curve `x : ℝ → X` on `[0, H]` through
+the Euler step `p + h • F p` of a field `F`. Unlike
 `MathlibExt.Analysis.ODE.OneStepMethod.norm_sub_le_of_lipschitzWith`, the field `F` need only be
-Lipschitz on a set `S` that `Φ` maps into itself and that contains the trajectory, as for a
-polynomial field on a compact simplex. The step is compared with the Euler step `p + h • F p`
-through its local defect rather than written in increment form.
+Lipschitz on a set `S` that `Φ` maps into itself and that contains the start and the curve, as for
+a polynomial field on a compact simplex. No differential equation is assumed: the curve enters
+only through its local defect against the Euler step.
 
 ## Main results
 
-* `le_exp_mul_of_le_one_add_mul`: the recursion `u (k + 1) ≤ (1 + L h) u k + δ` for `k < N`
-  gives `u k ≤ exp (L h k) (u 0 + k δ)` for `k ≤ N`.
-* `norm_iterate_sub_le_of_defect`: if `F` is `K`-Lipschitz on `S`, the step has local
-  defect `‖Φ p - p - h • F p‖ ≤ Cs h²` on `S`, and the trajectory has local defect
-  `‖x (t + h) - x t - h • F (x t)‖ ≤ Cx h²`, then
-  `‖Φ^[k] y₀ - x (k h)‖ ≤ exp (K H) (‖y₀ - x 0‖ + (Cs + Cx) H h)` whenever `k h ≤ H`.
+* `le_exp_mul_of_le_one_add_mul`: if `0 ≤ L h`, `0 ≤ δ`, `0 ≤ u 0` and
+  `u (k + 1) ≤ (1 + L h) u k + δ` for every `k < N`, then `u k ≤ exp (L h k) (u 0 + k δ)` for
+  every `k ≤ N`.
+* `norm_iterate_sub_le_of_defect`: let `h > 0` and `K, Cs, Cx ≥ 0`, let `Φ` map `S` into itself,
+  let `‖F p - F q‖ ≤ K ‖p - q‖` and `‖Φ p - p - h • F p‖ ≤ Cs h²` for `p, q ∈ S`, and let
+  `x : ℝ → X` be any curve with `x t ∈ S` for `t ∈ [0, H]` and
+  `‖x (t + h) - x t - h • F (x t)‖ ≤ Cx h²` whenever `0 ≤ t` and `t + h ≤ H`. Then for every
+  `y₀ ∈ S` and every `k` with `k h ≤ H`,
+  `‖Φ^[k] y₀ - x (k h)‖ ≤ exp (K H) (‖y₀ - x 0‖ + (Cs + Cx) H h)`.
 
 ## References
 
@@ -42,11 +46,13 @@ open Set Real
 
 namespace MathlibExt.Analysis.ODE.OneStepMethod
 
-/-- One-step error recursion to the exponential Grönwall bound, for steps `k ≤ N`. Mathlib's
-`discrete_gronwall` needs the recursion at every index from the start; here it holds only for
-`k < N`, as for a mesh on a finite horizon. -/
+/-- **Exponential bound from a recursion up to `N`.** Let `u : ℕ → ℝ`, `L h δ : ℝ` and `N : ℕ`
+with `0 ≤ L h`, `0 ≤ δ` and `0 ≤ u 0`. If `u (k + 1) ≤ (1 + L h) u k + δ` for every `k < N`,
+then `u k ≤ exp (L h k) (u 0 + k δ)` for every `k ≤ N`. Mathlib's `discrete_gronwall` needs
+the recursion at every index from its start; here it is assumed only for `k < N`, as for a mesh
+on a finite horizon. -/
 theorem le_exp_mul_of_le_one_add_mul {u : ℕ → ℝ} {L h δ : ℝ} {N : ℕ} (hL : 0 ≤ L * h)
-    (hδ : 0 ≤ δ) (hnn : ∀ k ≤ N, 0 ≤ u k) (hu : ∀ k < N, u (k + 1) ≤ (1 + L * h) * u k + δ) :
+    (hδ : 0 ≤ δ) (hu0 : 0 ≤ u 0) (hu : ∀ k < N, u (k + 1) ≤ (1 + L * h) * u k + δ) :
     ∀ k ≤ N, u k ≤ exp (L * h * k) * (u 0 + k * δ) := by
   intro k
   induction k with
@@ -55,27 +61,27 @@ theorem le_exp_mul_of_le_one_add_mul {u : ℕ → ℝ} {L h δ : ℝ} {N : ℕ} 
     intro hk
     have ih := ih (Nat.le_of_succ_le hk)
     have h1 : 1 + L * h ≤ exp (L * h) := by linarith [add_one_le_exp (L * h)]
-    have hu0 := hnn 0 (Nat.zero_le N)
-    have huk := hnn k (by omega)
     have hE : 0 ≤ u 0 + k * δ := add_nonneg hu0 (mul_nonneg k.cast_nonneg hδ)
     have hexp1 : 1 ≤ exp (L * h * (k + 1)) := one_le_exp (mul_nonneg hL (by positivity))
     push_cast
     calc u (k + 1) ≤ (1 + L * h) * u k + δ := hu k hk
       _ ≤ exp (L * h) * (exp (L * h * k) * (u 0 + k * δ)) + exp (L * h * (k + 1)) * δ := by
           have a1 : (1 + L * h) * u k ≤ exp (L * h) * (exp (L * h * k) * (u 0 + k * δ)) :=
-            mul_le_mul h1 ih huk (exp_pos _).le
+            (mul_le_mul_of_nonneg_left ih (by linarith)).trans
+              (mul_le_mul_of_nonneg_right h1 (mul_nonneg (exp_pos _).le hE))
           have a2 : δ ≤ exp (L * h * (k + 1)) * δ := le_mul_of_one_le_left hδ hexp1
           linarith
       _ = exp (L * h * (k + 1)) * (u 0 + (k + 1) * δ) := by
           rw [← mul_assoc, ← exp_add]
           ring_nf
 
-/-- **Uniform finite-horizon consistency (abstract form).** Let a step map `Φ` on a normed space
-map a set `S` into itself, and let a field `F` satisfy `‖F p - F q‖ ≤ K ‖p - q‖` on `S`
-(nothing is assumed of `F` off `S`, and `F` need not map `S` into itself). Suppose the step has
-local defect `‖Φ p - p - h • F p‖ ≤ Cs h²` on `S`, and the exact samples `x t` of a trajectory on
-`[0, H]` stay in `S` and have local defect `‖x (t + h) - x t - h • F (x t)‖ ≤ Cx h²`. Then for
-every `k` with `k h ≤ H`,
+/-- **Error of a step map on a finite horizon.** In a real seminormed space `X` (with
+`‖r • v‖ = |r| ‖v‖`), let `S ⊆ X`, let
+`h > 0` and `K, Cs, Cx ≥ 0`, and let `Φ, F : X → X` with `Φ p ∈ S`,
+`‖F p - F q‖ ≤ K ‖p - q‖` and `‖Φ p - p - h • F p‖ ≤ Cs h²` for all `p, q ∈ S` (nothing is
+assumed of `F` off `S`). Let `x : ℝ → X` be any curve, not necessarily a solution of an
+equation, with `x t ∈ S` for `t ∈ [0, H]` and `‖x (t + h) - x t - h • F (x t)‖ ≤ Cx h²` whenever
+`0 ≤ t` and `t + h ≤ H`. Then for every `y₀ ∈ S` and every `k : ℕ` with `k h ≤ H`,
 `‖Φ^[k] y₀ - x (k h)‖ ≤ exp (K H) (‖y₀ - x 0‖ + (Cs + Cx) H h)`. -/
 theorem norm_iterate_sub_le_of_defect {X : Type*} [SeminormedAddCommGroup X] [Module ℝ X]
     [NormSMulClass ℝ X] {S : Set X} {Φ F : X → X} {x : ℝ → X} {K Cs Cx H h : ℝ}
@@ -126,7 +132,7 @@ theorem norm_iterate_sub_le_of_defect {X : Type*} [SeminormedAddCommGroup X] [Mo
           · exact hx _ hj0 hjh
       _ = (1 + K * h) * u j + (Cs + Cx) * h ^ 2 := by rw [hu_def]; ring
   have hbound := le_exp_mul_of_le_one_add_mul (u := u) (mul_nonneg hK hh.le)
-    (mul_nonneg (add_nonneg hCs hCx) (sq_nonneg h)) (fun _ _ => norm_nonneg _) hstep k le_rfl
+    (mul_nonneg (add_nonneg hCs hCx) (sq_nonneg h)) (norm_nonneg _) hstep k le_rfl
   simp only [hu_def, Function.iterate_zero_apply, Nat.cast_zero, zero_mul] at hbound
   refine hbound.trans ?_
   have hkH : K * h * k ≤ K * H := by
