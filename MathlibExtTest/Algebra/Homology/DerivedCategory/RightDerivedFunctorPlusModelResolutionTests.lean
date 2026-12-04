@@ -56,14 +56,16 @@ private abbrev eH : K₀.homology 0 ≅ A :=
   HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 A
 
 private lemma classMap_decode : cycleMap ≫ K₀.homologyπ 0 ≫ eH.hom = 𝟙 A := by
+  have hcycle : cycleMap ≫ K₀.iCycles 0 = eX.inv := by
+    dsimp only [cycleMap]
+    exact HomologicalComplex.liftCycles_i _ _ _ _ _
   rw [HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom,
-    HomologicalComplex.singleObjCyclesSelfIso_hom, ← Category.assoc,
-    HomologicalComplex.liftCycles_i, Iso.inv_hom_id]
+    HomologicalComplex.singleObjCyclesSelfIso_hom, ← Category.assoc]
+  exact (congrArg (fun m => m ≫ eX.hom) hcycle).trans eX.inv_hom_id
 
 private lemma rawClass_decode : eH.hom rawClass = (1 : ℤ) := by
   have h := ConcreteCategory.congr_hom classMap_decode (1 : ℤ)
-  simpa only [rawClass, rawCycle, ConcreteCategory.comp_apply, Category.id_comp,
-    ModuleCat.id_apply] using h
+  simpa only [rawClass, rawCycle, ConcreteCategory.comp_apply, ConcreteCategory.id_apply] using h
 
 private lemma rawClass_ne_zero : rawClass ≠ 0 := by
   intro h
@@ -95,11 +97,31 @@ private abbrev τ₂ : F ⟶ F := (2 : ℕ) • 𝟙 F
 
 private lemma modelSquare :
     R.w ≫ (InjectiveObject.ι C).mapCochainComplexPlus.map g₂ = f₂ ≫ R.w := by
-  simp only [g₂, f₂, Functor.map_nsmul, Functor.map_id,
-    Preadditive.comp_nsmul, Preadditive.nsmul_comp, Category.comp_id, Category.id_comp]
+  apply (CochainComplex.Plus.ι C).map_injective
+  have hg : g₂.hom = (2 : ℕ) • 𝟙 R.X₁.obj := rfl
+  have hf : f₂.hom = (2 : ℕ) • 𝟙 K₀ := rfl
+  change R.w.hom ≫ ((InjectiveObject.ι C).mapHomologicalComplex (ComplexShape.up ℤ)).map
+      g₂.hom = f₂.hom ≫ R.w.hom
+  rw [hg, hf, CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  simp only [Preadditive.comp_nsmul, Preadditive.nsmul_comp,
+    Category.comp_id, Category.id_comp]
 
 example : eH.hom rawClass = (1 : ℤ) ∧ rawClass ≠ 0 :=
   ⟨rawClass_decode, rawClass_ne_zero⟩
+
+private lemma rawFClass_decode :
+    eH.hom (HomologicalComplex.homologyMap (idChart K₀).hom 0 rawFClass) = (1 : ℤ) := by
+  have hid : HomologicalComplex.homologyMap (idChart K₀).inv 0 ≫
+      HomologicalComplex.homologyMap (idChart K₀).hom 0 = 𝟙 (K₀.homology 0) := by
+    simpa only [CategoryTheory.Functor.mapIso_inv, CategoryTheory.Functor.mapIso_hom,
+      HomologicalComplex.homologyFunctor_map] using
+      ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).mapIso
+        (idChart K₀)).inv_hom_id
+  have hraw : HomologicalComplex.homologyMap (idChart K₀).hom 0
+      (HomologicalComplex.homologyMap (idChart K₀).inv 0 rawClass) = rawClass := by
+    simpa only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] using
+      ConcreteCategory.congr_hom hid rawClass
+  exact (congrArg eH.hom hraw).trans rawClass_decode
 
 private lemma rawFClass_ne_zero : rawFClass ≠ 0 := by
   intro h
@@ -109,8 +131,8 @@ private lemma rawFClass_ne_zero : rawFClass ≠ 0 := by
       (by simpa only [map_zero] using h)
 
 private lemma hModel_ne_zero : hModel ≠ 0 := by
-  letI : QuasiIso R.w.hom := R.hw
-  letI : QuasiIso (F.mapCochainComplexPlus.map R.w).hom :=
+  have : QuasiIso R.w.hom := R.hw
+  have : QuasiIso (F.mapCochainComplexPlus.map R.w).hom :=
     inferInstanceAs (QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map R.w.hom))
   intro h
   apply rawFClass_ne_zero
@@ -122,18 +144,23 @@ example : hModel ≠ 0 := hModel_ne_zero
 
 -- The decoder is earned from naturality of the fixed native unit on the chosen resolution.
 private instance unitIsIso : IsIso (F.rightDerivedFunctorPlusUnit.app K) := by
-  letI : QuasiIso R.w.hom := R.hw
-  letI : QuasiIso (F.mapCochainComplexPlus.map R.w).hom :=
+  have : QuasiIso R.w.hom := R.hw
+  have : QuasiIso (F.mapCochainComplexPlus.map R.w).hom :=
     inferInstanceAs (QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map R.w.hom))
-  letI : IsIso (DerivedCategory.Plus.Q.map R.w) :=
+  have : IsIso (DerivedCategory.Plus.Q.map R.w) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C) R.w R.hw
-  letI : IsIso (DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map R.w)) :=
+  have : IsIso (DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map R.w)) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C)
-      (F.mapCochainComplexPlus.map R.w) inferInstance
-  letI : IsIso (F.rightDerivedFunctorPlusUnit.app I) := inferInstance
+      (F.mapCochainComplexPlus.map R.w)
+      (show QuasiIso (F.mapCochainComplexPlus.map R.w).hom from inferInstance)
+  have : IsIso (F.rightDerivedFunctorPlusUnit.app I) := inferInstance
+  have : IsIso (F.rightDerivedFunctorPlusUnit.app
+      ((CochainComplex.Plus.localizerMorphism C).functor.obj R.X₁)) := by
+    change IsIso (F.rightDerivedFunctorPlusUnit.app I)
+    infer_instance
   have h := F.rightDerivedFunctorPlusUnit.naturality R.w
   simp only [Functor.comp_map] at h
-  letI : IsIso (F.rightDerivedFunctorPlusUnit.app K ≫
+  have : IsIso (F.rightDerivedFunctorPlusUnit.app K ≫
       F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map R.w)) := by
     rw [← h]
     infer_instance
@@ -206,14 +233,9 @@ private lemma model_reader_fac :
 private lemma model_reader_value :
     reader ((F.rightDerivedFunctorPlusModelHomologyIso R 0).hom hModel) = (1 : ℤ) := by
   have h := ConcreteCategory.congr_hom model_reader_fac rawFClass
-  simp only [hModel, ConcreteCategory.comp_apply] at h
+  simp only [ConcreteCategory.comp_apply] at h
   rw [h]
-  have hChart := ConcreteCategory.congr_hom
-    ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).mapIso
-      (idChart K₀)).inv_hom_id rawClass
-  simpa only [rawFClass, Functor.mapIso_inv, Functor.mapIso_hom,
-    ConcreteCategory.comp_apply, ModuleCat.id_apply] using
-      (congrArg eH.hom hChart).trans rawClass_decode
+  exact rawFClass_decode
 
 example :
     reader ((F.rightDerivedFunctorPlusModelHomologyIso R 0).hom hModel) = (1 : ℤ) :=
@@ -231,8 +253,8 @@ example :
   change eH.hom
     (((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).map f₂.hom)
       rawClass) = (2 : ℤ)
-  rw [hf, Functor.map_nsmul, Functor.map_id]
-  simp only [ModuleCat.nsmul_apply, ModuleCat.id_apply, map_nsmul, rawClass_decode]
+  rw [hf, CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  simp only [ModuleCat.nsmul_apply, ConcreteCategory.id_apply, map_nsmul, rawClass_decode]
   norm_num
 
 private abbrev modelMap₂ : F.mapCochainComplexPlus.obj I ⟶ F.mapCochainComplexPlus.obj I :=
@@ -242,14 +264,20 @@ example :
     reader ((F.rightDerivedFunctorPlusModelHomologyIso R 0).hom
       (HomologicalComplex.homologyMap modelMap₂.hom 0 hModel)) = (2 : ℤ) := by
   have hm : modelMap₂ = (2 : ℕ) • 𝟙 (F.mapCochainComplexPlus.obj I) := by
-    simp only [modelMap₂, g₂, Functor.map_nsmul, Functor.map_id]
+    apply (CochainComplex.Plus.ι C).map_injective
+    have hg : g₂.hom = (2 : ℕ) • 𝟙 R.X₁.obj := rfl
+    change (F.mapHomologicalComplex (ComplexShape.up ℤ)).map
+      (((InjectiveObject.ι C).mapHomologicalComplex (ComplexShape.up ℤ)).map g₂.hom) =
+        (2 : ℕ) • 𝟙 ((F.mapCochainComplexPlus.obj I).obj)
+    rw [hg, CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id,
+      CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
   have hmh : modelMap₂.hom =
       (2 : ℕ) • 𝟙 ((F.mapCochainComplexPlus.obj I).obj) := congrArg (fun f => f.hom) hm
   change reader ((F.rightDerivedFunctorPlusModelHomologyIso R 0).hom
     (((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).map
       modelMap₂.hom) hModel)) = (2 : ℤ)
-  rw [hmh, Functor.map_nsmul, Functor.map_id]
-  simp only [ModuleCat.nsmul_apply, ModuleCat.id_apply, map_nsmul, model_reader_value]
+  rw [hmh, CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  simp only [ModuleCat.nsmul_apply, ConcreteCategory.id_apply, map_nsmul, model_reader_value]
   norm_num
 
 example :
@@ -275,23 +303,18 @@ example :
   have ht : τ₂.mapCochainComplexPlus.app K =
       (2 : ℕ) • 𝟙 (F.mapCochainComplexPlus.obj K) := by
     simp only [τ₂, two_nsmul, NatTrans.mapCochainComplexPlus_add,
-      NatTrans.mapCochainComplexPlus_id, NatTrans.add_app, NatTrans.id_app]
+      NatTrans.mapCochainComplexPlus_id, CategoryTheory.NatTrans.app_add,
+      NatTrans.id_app]
   have hth : (τ₂.mapCochainComplexPlus.app K).hom =
       (2 : ℕ) • 𝟙 ((F.mapCochainComplexPlus.obj K).obj) :=
     congrArg (fun f => f.hom) ht
   change eH.hom (HomologicalComplex.homologyMap (idChart K₀).hom 0
     (((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).map
       (τ₂.mapCochainComplexPlus.app K).hom) rawFClass)) = (2 : ℤ)
-  rw [hth, Functor.map_nsmul, Functor.map_id]
-  simp only [ModuleCat.nsmul_apply, ModuleCat.id_apply, map_nsmul]
-  have hChart := ConcreteCategory.congr_hom
-    ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).mapIso
-      (idChart K₀)).inv_hom_id rawClass
+  rw [hth, CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  simp only [ModuleCat.nsmul_apply, ConcreteCategory.id_apply, map_nsmul]
   have hc : eH.hom (HomologicalComplex.homologyMap (idChart K₀).hom 0 rawFClass) =
-      (1 : ℤ) := by
-    simpa only [rawFClass, Functor.mapIso_inv, Functor.mapIso_hom,
-      ConcreteCategory.comp_apply, ModuleCat.id_apply] using
-        (congrArg eH.hom hChart).trans rawClass_decode
+      (1 : ℤ) := rawFClass_decode
   rw [hc]
   norm_num
 
