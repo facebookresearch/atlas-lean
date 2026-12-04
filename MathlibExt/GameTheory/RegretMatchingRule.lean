@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.RegretMatching
-public import MathlibExt.GameTheory.PriceOfAnarchy
+import MathlibExt.GameTheory.PriceOfAnarchy
 
 /-!
 # Regret matching: the rule as a mixed action, inertia, and non-vacuity
