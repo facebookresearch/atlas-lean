@@ -52,14 +52,13 @@ open Finset
 
 namespace Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 
-/-- The state space `S_N = {(ℓ, m) | ℓ, m ≥ 0, ℓ + m ≤ N}` of the pair (cells carrying a given
-mutation, cells without it), as a finite set.
+/-- The finite set `S_N = {(ℓ, m) | ℓ, m ≥ 0, ℓ + m ≤ N}`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(2). -/
 def fixedSizeStates (N : ℕ) : Finset (ℕ × ℕ) :=
   (range (N + 1) ×ˢ range (N + 1)).filter fun x ↦ x.1 + x.2 ≤ N
 
-/-- The absorbing targets `A = {(0, 0)} ∪ {(r, s) | r, s ≥ 0, r + s = N}`, as a finite set.
+/-- The finite set `A = {(0, 0)} ∪ {(r, s) | r, s ≥ 0, r + s = N}`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(2). -/
 def absorbingTargets (N : ℕ) : Finset (ℕ × ℕ) :=
@@ -508,9 +507,10 @@ private lemma succ_mul_polyaRatio_right (a b : ℕ) :
   field_simp
   ring
 
-/-- The absorption probabilities of the Pólya urn: without cell death, from `(ℓ, m)` with
-`1 ≤ ℓ ≤ r` and `m ≥ 1`, the chain is absorbed at `(r, N - r)` with probability
-`C(N - ℓ - m, r - ℓ) · ((r-1)! (N-r-1)! / (N-1)!) · ((ℓ+m-1)! / ((ℓ-1)! (m-1)!))`. -/
+/-- The closed form
+`C(N - ℓ - m, r - ℓ) · ((r-1)! (N-r-1)! / (N-1)!) · ((ℓ+m-1)! / ((ℓ-1)! (m-1)!))` for `1 ≤ ℓ ≤ r`
+and `m ≥ 1`, and `0` otherwise; for `1 ≤ r ≤ N - 1` it solves the system (23) with the boundary
+conditions (52) at `p = 0` for the target `(r, N - r)` (`polya_isFixedSizeHarmonic`). -/
 private noncomputable def polya (N r ℓ m : ℕ) : ℝ :=
   if 1 ≤ ℓ ∧ 1 ≤ m ∧ ℓ ≤ r then
     ((N - ℓ - m).choose (r - ℓ) : ℝ) * (((r - 1)! : ℝ) * ((N - r - 1)! : ℝ) / ((N - 1)! : ℝ)) *

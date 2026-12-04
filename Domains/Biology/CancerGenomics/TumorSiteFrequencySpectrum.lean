@@ -60,8 +60,8 @@ open Real Filter Topology Asymptotics Set
 
 namespace Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 
-/-- Parameters of a supercritical binary birth–death tumour: every cell divides into two at rate
-`divisionRate = r₀` and dies at rate `deathRate = d₀`, per unit time, with `0 ≤ d₀ < r₀`.
+/-- Parameters of a supercritical binary birth–death tumour: a division rate `divisionRate = r₀` and
+a death rate `deathRate = d₀` per cell and unit time, with `0 ≤ d₀ < r₀`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1. -/
 structure BirthDeathParams where
@@ -76,32 +76,30 @@ namespace BirthDeathParams
 
 variable (P : BirthDeathParams)
 
-/-- The net growth rate `λ₀ = r₀ - d₀` of the tumour.
+/-- The net growth rate `λ₀ = r₀ - d₀`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1. -/
 def netGrowthRate : ℝ := P.divisionRate - P.deathRate
 
-/-- The extinction probability `p₀ = d₀ / r₀` of a tumour, or of any clone, started from one cell
-(eq. (1)).
+/-- The ratio `p₀ = d₀ / r₀` (eq. (1)).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1, eq. (1). -/
 noncomputable def extinctionProb : ℝ := P.deathRate / P.divisionRate
 
-/-- The survival probability `q₀ = 1 - p₀` of a tumour, or of any clone, started from one cell
-(eq. (2); `survivalProb_eq` shows `q₀ = λ₀ / r₀`).
+/-- The quantity `q₀ = 1 - p₀` (eq. (2); `survivalProb_eq` shows `q₀ = λ₀ / r₀`).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1, eq. (2). -/
 noncomputable def survivalProb : ℝ := 1 - P.extinctionProb
 
-/-- The fixed time `t_N = log (q₀ N + p₀) / λ₀` at which a surviving tumour has expected size `N`
-(eq. (18); `fixedTime_spec` shows `(e^{λ₀ t_N} - p₀) / q₀ = N` for `N ≥ 1`).
+/-- The time `t_N = log (q₀ N + p₀) / λ₀` (eq. (18); `fixedTime_spec` shows
+`(e^{λ₀ t_N} - p₀) / q₀ = N` for `N ≥ 1`).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1, eq. (18). -/
 noncomputable def fixedTime (N : ℕ) : ℝ :=
   Real.log (P.survivalProb * N + P.extinctionProb) / P.netGrowthRate
 
-/-- The fixed time `t̃_N = log N / λ₀` at which the skeleton of a tumour conditioned on survival
-has expected size `N` (eq. (10); `skeletonFixedTime_spec` shows `e^{λ₀ t̃_N} = N` for `N ≥ 1`).
+/-- The time `t̃_N = log N / λ₀` (eq. (10); `skeletonFixedTime_spec` shows `e^{λ₀ t̃_N} = N` for
+`N ≥ 1`).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 3.2, eq. (10). -/
 noncomputable def skeletonFixedTime (N : ℕ) : ℝ := Real.log N / P.netGrowthRate
@@ -243,17 +241,16 @@ theorem hasSum_kendall_conditionalMean_fixedTime {N : ℕ} (hN : 1 ≤ N) :
 
 end BirthDeathParams
 
-/-- The integral `∫₀^{1-1/N} (1 - y) y^{j-1} dy` of the expected skeleton spectrum (eq. (12)),
-with the natural-number exponent `j - 1` (so `j = 0` gives the exponent `0`) and Lean's `1/0 = 0`
-(so `N = 0` gives the upper limit `1`). The source takes `N, j ≥ 1`.
+/-- The integral `∫₀^{1-1/N} (1 - y) y^{j-1} dy` of eq. (12), with the natural-number exponent
+`j - 1` (so `j = 0` gives the exponent `0`) and Lean's `1/0 = 0` (so `N = 0` gives the upper limit
+`1`). The source takes `N, j ≥ 1`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 1(1), eq. (12). -/
 noncomputable def skeletonSpectrumIntegral (N j : ℕ) : ℝ :=
   ∫ y in (0 : ℝ)..(1 - 1 / (N : ℝ)), (1 - y) * y ^ (j - 1)
 
-/-- The integral `∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p y) dy` of the expected fixed-time spectrum of
-the whole tumour (eq. (20)), with the natural-number exponent `j - 1` and Lean's `1/0 = 0`. The
-source takes `N, j ≥ 1` and `p = p₀ ∈ [0, 1)`, for which the integrand is continuous on `[0, 1]`.
+/-- The integral `∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p y) dy` of eq. (20), with the natural-number
+exponent `j - 1` and Lean's `1/0 = 0`. The source takes `N, j ≥ 1` and `p = p₀ ∈ [0, 1)`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (20). -/
 noncomputable def totalSpectrumIntegral (p : ℝ) (N j : ℕ) : ℝ :=

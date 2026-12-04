@@ -23,7 +23,7 @@ open Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 namespace DomainsTest.Biology.CancerGenomics.TumorFixedSizeHarmonic
 
 /-- An explicit solution for `N = 2` and the target `(1, 1)`: every state of `S₂` is a boundary
-state, and only `(1, 1)` is absorbed at `(1, 1)`. -/
+state, and `h211` is `1` at `(1, 1)` and `0` elsewhere. -/
 def h211 : ℕ → ℕ → ℝ := fun ℓ m ↦ if (ℓ, m) = (1, 1) then 1 else 0
 
 example (p : ℝ) : IsFixedSizeHarmonic 2 p 1 1 h211 := by
