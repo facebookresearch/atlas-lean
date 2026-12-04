@@ -415,6 +415,8 @@ example : tri.next 0 1 = 2 := by decide
 
 example : ¬ tri.AdjacentAt 0 1 2 := by decide
 
+example : ¬ tri.AdjacentAt 0 2 1 := by decide
+
 example : tri.AdjacentAt 0 0 2 ∧ tri.AdjacentAt 0 2 0 := by decide
 
 example : quadPlane.AdjacentAt 0 0 1 := by decide
