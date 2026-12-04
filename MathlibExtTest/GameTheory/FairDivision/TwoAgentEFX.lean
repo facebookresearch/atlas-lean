@@ -16,10 +16,9 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Tests for the two-agent sorted greedy cut and choose
 
-Numerical runs of the technique in `MathlibExt.GameTheory.FairDivision.TwoAgentEFX`: the heavy
-profile of week 8 (exercise 8.3), a profile in which ties occur for both the cutter and the
-chooser, a profile with zero values, the empty set of goods, and two stronger claims that fail:
-the outcome need not be envy-free, and without sorting the greedy partition need not be EFX.
+The examples run `TwoAgentEFX` on the weights `(3, 1, 1)`, on ties for the cutter and chooser,
+on zero-valued goods, and on the empty set of goods. Two counterexamples show that the outcome
+need not be envy-free and that greedy placement without sorting need not be EFX.
 -/
 
 namespace MathlibExtTest.GameTheory.FairDivision.TwoAgentEFX
@@ -33,7 +32,7 @@ open MathlibExt.GameTheory.FairDivision.Indivisible
 /-- Heavy profile: both agents value goods `0, 1, 2` at `3, 1, 1`. -/
 def heavyVal : Fin 2 → Fin 3 → ℝ := fun _ => ![3, 1, 1]
 
-/-- The run of exercise 8.3: good `0` to bundle `0` (a tie), goods `1` and `2` to bundle `1`. -/
+/-- The first good goes to bundle `0` on a tie; the other two goods go to bundle `1`. -/
 def heavySide : Fin 3 → Fin 2 := ![0, 1, 1]
 
 theorem heavy_run : IsSortedGreedyCut heavyVal (Equiv.refl (Fin 3)) heavySide := by
@@ -81,7 +80,6 @@ theorem heavy_not_isEF : ¬ IsEF heavyVal (cutChooseAlloc heavySide 0) := by
 /-- Agent `0` values both goods at `1`; agent `1` values both at `2`. -/
 def tieVal : Fin 2 → Fin 2 → ℝ := ![![1, 1], ![2, 2]]
 
-/-- The first good meets two empty bundles, so either side is legal. -/
 theorem tie_run_left : IsSortedGreedyCut tieVal (Equiv.refl (Fin 2)) ![0, 1] := by
   refine ⟨fun a b hab => ?_, fun k b => ?_⟩
   · fin_cases a <;> fin_cases b <;> simp_all [tieVal]
@@ -142,7 +140,7 @@ theorem zero_alloc : cutChooseAlloc zeroSide 1 = ![0, 1, 1] := by
 
 /-! ### No goods -/
 
-/-- With no goods, every side map is a legal run and the outcome is EFX. -/
+/-- With no goods, every side map is a legal sorted greedy cut for any two-agent profile. -/
 theorem empty_run (v : Fin 2 → Fin 0 → ℝ) (side : Fin 0 → Fin 2) :
     IsSortedGreedyCut v (Equiv.refl (Fin 0)) side :=
   ⟨fun a => a.elim0, fun k => k.elim0⟩
