@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.CumulativeBestResponse
+public import MathlibExt.GameTheory.OptimisticHedgeFixedPoint
 public import MathlibExt.GameTheory.Regret
 public import MathlibExt.GameTheory.SupportEnumeration
 
@@ -26,7 +27,10 @@ with opposite signs: the row player, who maximizes, has the losses `-(A *ᵥ q t
 player, who minimizes, has the losses `p t ᵥ* A`. So a bound on every pure-comparator regret is
 exactly a bound on the external regret `Regret.externalRegret`.
 
-The *duality gap* of a pair `(p, q)` is `maxᵢ u(i, q) - minⱼ u(p, j)`; it is nonnegative. Summing
+The *duality gap* of a pair `(p, q)` is `maxᵢ u(i, q) - minⱼ u(p, j)`; it is nonnegative.
+`MathlibExt.GameTheory.OptimisticHedge.dualityGap` uses the opposite convention, a loss matrix
+whose row player minimizes: the same game in the convention here has the transposed matrix and
+the players swapped (`dualityGap_transpose_eq_optimisticHedge`). Summing
 the two regrets, the stage payoffs `u(p t, q t)` cancel, since they enter the two regrets with
 opposite signs, and the gap of the average strategies is at most `(Rrow + Rcol) / T`. The proof
 reuses `NoRegretEquilibrium.no_regret_approx_saddle`.
@@ -53,6 +57,8 @@ learning algorithm such as Hedge or fictitious play.
 * `payoff_avg_sub_le`, `dualityGap_avg_le`, `dualityGap_avg_le_of_externalRegret_le`: the gap of
   the averages is at most `(Rrow + Rcol) / T`, from pure-comparator or external regret bounds.
 * `dualityGap_nonneg`, `sub_le_dualityGap`.
+* `dualityGap_transpose_eq_optimisticHedge`: `dualityGap Aᵀ q p` is
+  `OptimisticHedge.dualityGap A (p, q)`.
 * `cycle_rowRegret_bounds`, `cycle_colRegret_bounds`, `cycle_rowRegret_of_mod_four_eq_zero`,
   `cycle_colRegret_of_mod_four_eq_zero`: bounded regrets on every prefix of the matching-pennies
   cycle, zero at block ends.
@@ -249,6 +255,25 @@ theorem sub_le_dualityGap {m n : ℕ} [NeZero m] [NeZero n] (A : Matrix (Fin m) 
   exact sub_le_sub (le_sup' (fun i => (StdSimplex.single (R := ℝ) i).weights ⬝ᵥ
     (A *ᵥ q.weights)) (mem_univ i)) (inf'_le (fun j => p.weights ⬝ᵥ
       (A *ᵥ (StdSimplex.single (R := ℝ) j).weights)) (mem_univ j))
+
+/-- **The loss convention of `OptimisticHedge`.** In `OptimisticHedge.dualityGap A (p, q)` the
+row player of the loss matrix `A` minimizes and the column player maximizes. The same game in the
+row-maximizing convention here has the matrix `Aᵀ`, with the column player's `q` as rows and the
+row player's `p` as columns, and the two duality gaps agree. -/
+theorem dualityGap_transpose_eq_optimisticHedge {m n : ℕ} [NeZero m] [NeZero n]
+    (A : Matrix (Fin m) (Fin n) ℝ) (p : StdSimplex ℝ (Fin m)) (q : StdSimplex ℝ (Fin n)) :
+    dualityGap A.transpose q p = OptimisticHedge.dualityGap A (p.weights, q.weights) := by
+  have col (j : Fin n) :
+      (StdSimplex.single (R := ℝ) j).weights ⬝ᵥ (A.transpose *ᵥ p.weights) =
+        OptimisticHedge.colGain A p.weights j := by
+    rw [ZeroSumBestResponse.single_weights_dotProduct]
+    rfl
+  have row (i : Fin m) :
+      q.weights ⬝ᵥ (A.transpose *ᵥ (StdSimplex.single (R := ℝ) i).weights) =
+        OptimisticHedge.rowLoss A q.weights i := by
+    rw [dotProduct_mulVec, dotProduct_comm, ZeroSumBestResponse.single_weights_dotProduct]
+    simp only [vecMul, dotProduct, Matrix.transpose_apply, OptimisticHedge.rowLoss, mul_comm]
+  simp only [dualityGap, OptimisticHedge.dualityGap, col, row]
 
 /-- **Gap of the averages.** If every pure row regret is at most `Rrow` and every pure column
 regret at most `Rcol`, the duality gap of the average strategies is at most `(Rrow + Rcol) / T`.
