@@ -1,10 +1,12 @@
 # The omega-twisted tensor product
 
 For $M,N\in\mathcal C^*$ define
+
 $$
 (M\otimes_\omega N)^0=(M^0\otimes N^0)\oplus(M^1\otimes N^1\otimes\omega),\qquad
 (M\otimes_\omega N)^1=(M^0\otimes N^1)\oplus(M^1\otimes N^0).
 $$
+
 The unit is $(\mathbf1,0)$. The even-even symmetry is $\tau$; the odd-odd symmetry is $-\tau\otimes\mathrm{id}_\omega$; on the odd component the two mixed summands are interchanged by $\tau$. Associativity uses the associator of $\mathcal C$ and its symmetry to move each extra $\omega$ into the prescribed position.
 
 ## Depends on

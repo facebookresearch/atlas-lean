@@ -1,7 +1,9 @@
 # The tensor category of twisted-bialgebra modules
 
 For right Γ-modules M,N the coefficient tensor M⊗_R N is a Γ-module by
+
 $$(m\otimes n)x=\sum_i(mx′_i)\otimes(nx″_i),\quad\Delta x=\sum_ix′_i\otimes x″_i.$$
+
 The unit is R with rx=ε(η(r)x). These make Mod_Γ symmetric monoidal, and its forgetful functor to Mod_R is symmetric monoidal.
 
 ## Proof sketch

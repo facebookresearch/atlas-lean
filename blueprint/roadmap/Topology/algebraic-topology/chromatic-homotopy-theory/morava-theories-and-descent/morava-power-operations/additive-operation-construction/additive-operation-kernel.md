@@ -1,7 +1,9 @@
 # Additive operations as primitives
 
 Let Δ+=γ2^-1T(diagonal):T(E*)→T(E*)⊗T(E*). Define Γ⊂P to be the operations additive on every T-algebra. Then
+
 $$\Gamma=\{f\in P:\Delta^+(f)=f\otimes1+1\otimes f\}.$$
+
 Γ is an associative ring under addition and operation composition.
 
 ## Proof sketch
