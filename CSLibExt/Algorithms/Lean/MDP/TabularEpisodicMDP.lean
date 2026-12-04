@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.MDP.LinearBellmanClosure
 public import CSLibExt.Algorithms.Lean.MDP.LinearMixtureMDP
+public import MathlibExt.Probability.ProbabilityMassFunction.ExpectationBind
 
 /-!
 # Tabular episodic Markov decision processes with stage-dependent transitions
@@ -297,13 +298,6 @@ private theorem pathValue_congr {k k' : ℕ} (e : k = k') (h : ℕ) (hk : h + k 
 private theorem pathValue_zero (h : ℕ) (hk : h + 0 = H) (x : S) : pathValue M π 0 h hk x = 0 := by
   simp [pathValue, trajectoryReturn]
 
--- `E[c + g] = c + E[g]` under a probability mass function on a finite type.
-private theorem expect_const_add {α : Type*} [Finite α] [MeasurableSpace α]
-    [MeasurableSingletonClass α] (c : ℝ) (p : PMF α) (g : α → ℝ) :
-    p.expect (fun ω => c + g ω) = c + p.expect g := by
-  have := Fintype.ofFinite α
-  rw [show (fun ω => c + g ω) = (fun _ => c) + g from rfl, PMF.expect_add, PMF.expect_const]
-
 -- One step of the trajectory law: the expected return over `k + 1` transitions is the first
 -- reward plus the `P_h`-average of the expected returns over the next `k`.
 private theorem pathValue_succ (k h : ℕ) (hk : h + (k + 1) = H) (x : S) :
@@ -315,7 +309,7 @@ private theorem pathValue_succ (k h : ℕ) (hk : h + (k + 1) = H) (x : S) :
   have : MeasurableSingletonClass S := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
   simp only [pathValue, ← PMF.expect_eq_sum]
   rw [trajectoryLaw, PMF.expect_bind]
-  simp_rw [PMF.expect_map, Function.comp_def, trajectoryReturn_cons, expect_const_add]
+  simp_rw [PMF.expect_map, Function.comp_def, trajectoryReturn_cons, PMF.expect_const_add]
 
 -- `V_H^π ≡ 0`.
 theorem value_last (x : S) : M.value π (Fin.last H) x = 0 :=
