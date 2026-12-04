@@ -22,7 +22,8 @@ occurrence, and distinct terminal histories give distinct occurrences.
 Two decision occurrences lie in the same information cell when they carry the same player
 and information-set label. An occurrence `r` other than the root is a subgame root when
 
-* its cell is a singleton (*singleton entry*), and
+* if `r` is a decision occurrence, no other occurrence has its information label
+  (*singleton entry*); chance and terminal occurrences have no label, so this condition is vacuous;
 * no information cell is cut: every cell-mate of an occurrence below `r` is again below `r`.
 
 Following the usual convention, the whole game is a subgame, so the root qualifies
@@ -41,10 +42,12 @@ is a point mass, it gives every player's strategic-form payoff.
 * M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT Press, 1994,
   Definitions 97.1–97.2 (subgames and subgame perfect equilibrium for extensive games with
   perfect information, where every history starts a subgame).
-* L. Ferrari, *Dynamic Games of Complete Information*, lecture slides, University of Rome
-  Tor Vergata, slide 7: a subgame begins at a decision node that is a singleton information
-  set, includes all nodes following it and no others, and does not cut any information set;
-  the whole game is an improper subgame.
+* R. Gibbons, *A Primer in Game Theory* (1992), §2.4.B, pp. 122–123: a proper subgame with
+  a player decision at its root starts at a singleton cell, includes all its successors and
+  cuts no cell. Gibbons excludes the whole game by convention. Here we include it, and also
+  allow a continuation at a chance node or terminal leaf, as in `PerfectInfoChanceGame`.
+  These latter nodes have no player information cell: a non-root chance node qualifies exactly
+  when it cuts no cell, and a terminal leaf always qualifies.
 -/
 
 @[expose] public section
