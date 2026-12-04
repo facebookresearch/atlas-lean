@@ -90,8 +90,8 @@ private theorem isSolution_const_iff {β γ μ δ p ξ c q ν S I x : ℝ} :
     · rw [h2]; exact hasDerivAt_const t I
     · rw [payoff_sub, h3]; exact hasDerivAt_const t x
 
--- With no infection, the equilibria are the disease-free states `(S⁰, 0, 0)` and `(S⁰, 0, 1)`,
--- `S⁰ = (μ (1 - q) + δ) / (μ + ν + δ)`, for any real parameters with `μ + ν + δ ≠ 0`, `c ≠ 0`.
+-- With no infection, the equilibria are the disease-free states `(Sf, 0, 0)` and `(Sf, 0, 1)`,
+-- `Sf = (μ (1 - q) + δ) / (μ + ν + δ)`, for any real parameters with `μ + ν + δ ≠ 0`, `c ≠ 0`.
 private theorem isSolution_const_diseaseFree_iff {β γ μ δ p ξ c q ν S x : ℝ}
     (hk : μ + ν + δ ≠ 0) (hc : c ≠ 0) :
     IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => 0) (fun _ => x) ↔
@@ -1353,5 +1353,100 @@ private theorem partialX_eq_and_payoff {β γ μ δ p ξ c : ℝ} (hβ : 0 < β)
   · simp only [K, S₀]
     field_simp
     ring
+
+/-! ### The clauses of the main theorem -/
+
+-- The disease-free equilibria of the model with vaccination (`β, γ, μ, c > 0`, `δ, p ≥ 0`,
+-- `0 ≤ q ≤ 1`, `ν ≥ 0`): they are `(Sf, 0, 0)` and `(Sf, 0, 1)`; the first is
+-- locally asymptotically stable for all solutions if `R₀ Sf < 1` and not Lyapunov stable for the
+-- feasible solutions if `R₀ Sf > 1`; the second is never Lyapunov stable for them.
+private theorem diseaseFree_clauses {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
+    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 ≤ p) (hc : 0 < c) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+    (hν : 0 ≤ ν) :
+    (∀ S x : ℝ, IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => 0) (fun _ => x) ↔
+      S = (μ * (1 - q) + δ) / (μ + ν + δ) ∧ (x = 0 ∨ x = 1)) ∧
+    (β / (γ + μ) * ((μ * (1 - q) + δ) / (μ + ν + δ)) < 1 →
+      (∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+        (S 0, I 0, x 0) ∈ (univ : Set (ℝ × ℝ × ℝ)) →
+        dist (S 0, I 0, x 0) ((μ * (1 - q) + δ) / (μ + ν + δ), 0, 0) < η →
+        ∀ t, 0 ≤ t → dist (S t, I t, x t) ((μ * (1 - q) + δ) / (μ + ν + δ), 0, 0) < ε) ∧
+      ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+        (S 0, I 0, x 0) ∈ (univ : Set (ℝ × ℝ × ℝ)) →
+        dist (S 0, I 0, x 0) ((μ * (1 - q) + δ) / (μ + ν + δ), 0, 0) < η →
+        Tendsto (fun t => (S t, I t, x t)) atTop
+          (𝓝 ((μ * (1 - q) + δ) / (μ + ν + δ), 0, 0))) ∧
+    (1 < β / (γ + μ) * ((μ * (1 - q) + δ) / (μ + ν + δ)) →
+      ¬ ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+        (S 0, I 0, x 0) ∈ {X : ℝ × ℝ × ℝ | 0 ≤ X.1 ∧ 0 ≤ X.2.1 ∧ X.1 + X.2.1 ≤ 1 ∧
+          0 ≤ X.2.2 ∧ X.2.2 ≤ 1} →
+        dist (S 0, I 0, x 0) ((μ * (1 - q) + δ) / (μ + ν + δ), 0, 0) < η →
+        ∀ t, 0 ≤ t → dist (S t, I t, x t) ((μ * (1 - q) + δ) / (μ + ν + δ), 0, 0) < ε) ∧
+    ¬ ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c q ν S I x →
+        (S 0, I 0, x 0) ∈ {X : ℝ × ℝ × ℝ | 0 ≤ X.1 ∧ 0 ≤ X.2.1 ∧ X.1 + X.2.1 ≤ 1 ∧
+          0 ≤ X.2.2 ∧ X.2.2 ≤ 1} →
+        dist (S 0, I 0, x 0) ((μ * (1 - q) + δ) / (μ + ν + δ), 0, 1) < η →
+        ∀ t, 0 ≤ t → dist (S t, I t, x t) ((μ * (1 - q) + δ) / (μ + ν + δ), 0, 1) < ε := by
+  set Sf := (μ * (1 - q) + δ) / (μ + ν + δ) with hSfdef
+  have hk : 0 < μ + ν + δ := by linarith
+  have hSf0 : 0 ≤ Sf := div_nonneg (by nlinarith) hk.le
+  have hSf1 : Sf ≤ 1 := by rw [div_le_one hk]; nlinarith
+  have hγμ : 0 < γ + μ := by linarith
+  refine ⟨fun S x => isSolution_const_diseaseFree_iff hk.ne' hc.ne', fun hR => ?_,
+    fun hR => ?_, ?_⟩
+  · have heq : IsSolution β γ μ δ p ξ c q ν (fun _ => Sf) (fun _ => 0) (fun _ => 0) :=
+      (isSolution_const_diseaseFree_iff hk.ne' hc.ne').2 ⟨rfl, Or.inl rfl⟩
+    have hJ : jacobian β γ μ δ p ξ c ν Sf 0 0 =
+        !![-(μ + ν) - δ, -(β * Sf) - δ, 0; 0, β * Sf - (γ + μ), 0; 0, 0, -c] := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [jacobian, transmissionFactor]
+    have hneg : β * Sf - (γ + μ) < 0 := by
+      have : β / (γ + μ) * Sf = β * Sf / (γ + μ) := by ring
+      rw [this, div_lt_one hγμ] at hR
+      linarith
+    have hH : (jacobian β γ μ δ p ξ c ν Sf 0 0).IsHurwitz := by
+      rw [hJ]; exact isHurwitz_triangular (by linarith) hneg (by linarith)
+    obtain ⟨h1, η, hη, h2⟩ := stable_of_isHurwitz (q := q) heq hH
+    exact ⟨fun ε hε => (h1 ε hε).imp fun η' hη' => ⟨hη'.1, fun S I x h _ => hη'.2 S I x h⟩,
+      η, hη, fun S I x h _ => h2 S I x h⟩
+  · have hpos : 0 < β * Sf - (γ + μ) := by
+      have : β / (γ + μ) * Sf = β * Sf / (γ + μ) := by ring
+      rw [this, one_lt_div hγμ] at hR
+      linarith
+    have hSfpos : 0 < Sf := by
+      by_contra h
+      push Not at h
+      have : β * Sf ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hβ.le h
+      linarith
+    exact not_stable_of_infection_grows hβ.le hγ.le hμ.le hδ hp0 hq0 hq1 hν hSfpos hSf1 hpos
+  · exact not_stable_of_adherence_falls hβ.le hγ.le hμ.le hδ hp0 hq0 hq1 hν hSf0 le_rfl
+      (by linarith) (by simp; linarith)
+
+-- The endemic equilibria with `x = 0` and `x = 1` of the model with vaccination, in terms of
+-- `R₀ = β / (γ + μ)` (`β, γ, μ, p > 0`, `δ ≥ 0`, any real `q, ν`): for `I ≠ 0`, `(S, I, 0)` is an
+-- equilibrium iff `S = 1 / R₀` and `I = (μ (1 - q) + δ - (μ + ν + δ) / R₀) / (γ + μ + δ)`, and
+-- `(S, I, 1)` iff the same holds with `p R₀` for `R₀`.
+private theorem boundary_clauses {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
+    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) :
+    (∀ S I : ℝ, I ≠ 0 →
+      (IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => 0) ↔
+        S = 1 / (β / (γ + μ)) ∧
+          I = (μ * (1 - q) + δ - (μ + ν + δ) / (β / (γ + μ))) / (γ + μ + δ))) ∧
+    (∀ S I : ℝ, I ≠ 0 →
+      (IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => 1) ↔
+        S = 1 / (p * (β / (γ + μ))) ∧
+          I = (μ * (1 - q) + δ - (μ + ν + δ) / (p * (β / (γ + μ)))) / (γ + μ + δ))) := by
+  have hγμ : 0 < γ + μ := by linarith
+  have hg : γ + μ + δ ≠ 0 := by linarith
+  refine ⟨fun S I hI => ?_, fun S I hI => ?_⟩
+  · rw [isSolution_const_noAdherence_iff hI hβ.ne' hg]
+    have e1 : 1 / (β / (γ + μ)) = (γ + μ) / β := one_div_div _ _
+    have e2 : (μ + ν + δ) / (β / (γ + μ)) = (μ + ν + δ) * ((γ + μ) / β) := by
+      field_simp
+    rw [e1, e2]
+  · rw [isSolution_const_fullAdherence_iff hI hp0.ne' hβ.ne' hg]
+    have e1 : 1 / (p * (β / (γ + μ))) = (γ + μ) / (p * β) := by field_simp
+    have e2 : (μ + ν + δ) / (p * (β / (γ + μ))) = (μ + ν + δ) * ((γ + μ) / (p * β)) := by
+      field_simp
+    rw [e1, e2]
 
 end Domains.Biology.Epidemiology.NPIAdherence
