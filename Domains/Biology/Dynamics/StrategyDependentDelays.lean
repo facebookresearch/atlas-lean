@@ -119,7 +119,8 @@ def payoff (u v x : ℝ) : ℝ := u * x + v * (1 - x)
 `  - (1 - x(t - τ_D)) p(t - τ_D) U_D(x(t - τ_D)) x(t)) / p(t)` and
 `p'(t) = -p(t) + x(t - τ_C) p(t - τ_C) U_C(x(t - τ_C))`
 `  + (1 - x(t - τ_D)) p(t - τ_D) U_D(x(t - τ_D))`,
-with `U_C = payoff a b` and `U_D = payoff c d`. No sign is imposed on the history.
+with `U_C = payoff a b` and `U_D = payoff c d`. No sign is imposed on the history; the intended
+delays are `τ_C, τ_D ≥ 0`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.A, equations (5), (7) and
 (8). -/
