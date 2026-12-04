@@ -86,13 +86,6 @@ theorem jumpPMF_yule_empty {A : Finset (List ℕ)} (hA : A.Nonempty) :
   · exact absurd h (ENNReal.ofReal_pos.2 (holdRate_pos _ _)).ne'
   · exact h
 
-theorem measurableSet_singleton_empty : MeasurableSet ({∅} : Set (Finset (List ℕ))) := by
-  have : ({∅} : Set (Finset (List ℕ))) = ⋂ a : List ℕ, {s | a ∉ s} := by
-    ext s
-    simp [Finset.eq_empty_iff_forall_notMem]
-  rw [this]
-  exact MeasurableSet.iInter fun a ↦ measurableSet_notMem_finset a
-
 /-- Almost surely every step of the Yule process maps each nonempty population to a nonempty one:
 the step at index `k` sends `A` to a draw from `jumpPMF A`, which never empties `A`. -/
 theorem ae_steps_nonempty :
@@ -120,7 +113,7 @@ theorem ae_steps_nonempty :
     have : {B : Finset (List ℕ) | ¬ B.Nonempty} = {∅} := by
       ext B
       simp [Finset.not_nonempty_iff_eq_empty]
-    rw [this, PMF.toMeasure_apply_singleton _ _ measurableSet_singleton_empty,
+    rw [this, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton (∅ : Finset (List ℕ))),
       jumpPMF_yule_empty hA]
   exact (hmp.quasiMeasurePreserving.ae hae).mono fun _ h _ ↦ h
 

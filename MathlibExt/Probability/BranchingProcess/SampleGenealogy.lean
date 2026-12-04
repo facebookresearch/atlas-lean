@@ -64,7 +64,8 @@ where `b_i(Γ)` is the number of blocks of `γ_{i+1}` inside the block `Γ` of `
 * `mem_part_ancestralPartition_iff_of_unique`: when every sampled individual has exactly one
   ancestor in `A`, two of them are in the same block if and only if they have a common ancestor
   in `A`.
-* `ancestralPartition_root`: in the founding population `{[]}`, a sample forms one block.
+* `ancestralPartition_root`: in the founding population `{[]}`, the ancestral partition of a
+  sample is the top partition (one block when the sample is nonempty).
 * `sampleTreeProb_eq_toOuterMeasure`: `sampleTreeProb` is the probability of the event under the
   uniform law on the injective samples; `sampleTreeProb_of_lt`: it is `0` when fewer than `m`
   individuals are alive.
@@ -129,8 +130,8 @@ theorem mem_part_ancestralPartition_iff_of_unique {m : ℕ} {A : Finset (List �
     have : u = u' := (hw u ⟨hu, hl⟩).trans (hw u' ⟨hu', hl'⟩).symm
     exact ⟨u, hu, hk, this ▸ hn⟩
 
-/-- In the founding population `{[]}`, a sample forms one block: the root `[]` is a prefix of
-every label. -/
+/-- In the founding population `{[]}`, the ancestral partition of a sample is the top partition
+(one block when the sample is nonempty): the root `[]` is a prefix of every label. -/
 theorem ancestralPartition_root {m : ℕ} (x : Fin m → List ℕ) :
     ancestralPartition {[]} x = ⊤ := by
   classical
