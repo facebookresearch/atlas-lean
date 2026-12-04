@@ -1,0 +1,24 @@
+{
+  "production_paths": [
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedEmbedding.lean",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedEmbeddingTransfinite.lean",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedT1Embedding.lean",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedEmbeddingColimits.lean",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedT1EmbeddingCoproducts.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CGWHClosedCellTransfinite.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/RealizationPresentation.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/SSetRealizationColimitPresentation.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/Topology/ClosedCellsRealization.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18710",
+  "public_sources": [
+    "M. Hovey, Model Categories, Section 2.4.",
+    "N. P. Strickland, The category of CGWH spaces.",
+    "J. P. May, A Concise Course in Algebraic Topology."
+  ],
+  "source_credit": "Original topological and simplicial-realization formalization contributors; source bodies, existing license blocks and author credits retained.",
+  "proof_scope": "Closed embeddings and relative T1 closed embeddings under pushout, coproduct and transfinite composition; full native injective-successor colimit maps; nondegenerate-simplex realization quotient and tautological-colimit kernel relation.",
+  "validation": "Eight production modules and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 50 exact full public type/axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
