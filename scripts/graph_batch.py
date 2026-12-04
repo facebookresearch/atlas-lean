@@ -124,6 +124,8 @@ SUBJECT = "Sync the graph with the Lean merged up to "
 # The first line of a refresh's message (refresh_subject): then the first 12 digits of the batch, " with main at " and
 # those of the commit of main it merges.
 REFRESH_SUBJECT = "Refresh the graph-sync batch "
+# A refresh's whole first line, as refresh_subject writes it: what makes a merged head a refresh's claim (merged_batch).
+REFRESH_ENVELOPE = re.compile(rf"{re.escape(REFRESH_SUBJECT)}[0-9a-f]{{12}} with main at [0-9a-f]{{12}}")
 REPOSITORY = "facebookresearch/atlas-lean"
 MERGE = re.compile(r"Merge pull request #(\d+) from \S+")
 PLACE = re.compile(r"Place:[ \t]*(.*?)[ \t]*")
@@ -360,12 +362,13 @@ def batch_range(commit: str, head: str) -> tuple[str, str] | None:
 def merged_batch(commit: str, head: str) -> tuple[str, str, str] | None:
     """(the batch, its base, the commit it brought the graph up to) when *commit*, the head of a merged pull request, is
     a batch (batch_of), or a refresh of one whose trees are exactly what refresh writes (refresh_links, check_refresh),
-    which merges the batch as it is; None when it is neither and its message is no refresh's. BatchError, naming the
-    merge, for a merged head whose message is a refresh's but which is no refresh of a batch of main, or whose re-check
-    fails: no batch can then tell where the last one ended, so make and verify stop (they fail closed)."""
+    which merges the batch as it is; None when it is neither and its first line is not a refresh's (REFRESH_ENVELOPE),
+    as for an ordinary pull request. BatchError, naming the merge, for a merged head whose first line is a refresh's but
+    which is no refresh of a batch of main, or whose re-check fails: no batch can then tell where the last one ended, so
+    make and verify stop (they fail closed)."""
     if found := batch_of(commit, head):
         return commit, *found
-    if not git("log", "-1", "--format=%s", commit).decode("utf-8", "replace").startswith(REFRESH_SUBJECT):
+    if not REFRESH_ENVELOPE.fullmatch(git("log", "-1", "--format=%s", commit).decode("utf-8", "replace").strip()):
         return None
     if (refreshed := refresh_links(commit, head)) is None:
         problem = ("it is no refresh of a batch of main: a merge whose first parent is the batch or a refresh of it, "
@@ -387,15 +390,22 @@ def merged_heads(head: str) -> frozenset[str]:
     return frozenset(parts[2] for parts in (line.split() for line in lines) if len(parts) > 2)
 
 
+def batch_heads(head: str, since: str | None = None) -> list[str]:
+    """The heads of the pull requests merged into *head*'s first-parent history (merged_heads), after *since* if given,
+    whose message carries a batch's trailer or a refresh's subject, in topological order, the newest first: those
+    last_batch reads, and those verify re-checks from a newer main (verify_commit)."""
+    listing = git("log", "--topo-order", "--format=%H", "--fixed-strings", f"--grep={THROUGH_TRAILER}: ",
+                  f"--grep={REFRESH_SUBJECT}", head, *([f"^{since}"] if since else []))
+    return [commit for commit in listing.decode().split() if commit in merged_heads(head)]
+
+
 def last_batch(head: str) -> tuple[str, str, str] | None:
     """The newest batch merged into *head*, as (its commit, its base, the commit it brought the graph up to): the head
-    of a merged pull request (merged_heads) that is a batch, or a refresh of one (merged_batch, which fails closed on a
+    of a merged pull request (batch_heads) that is a batch, or a refresh of one (merged_batch, which fails closed on a
     merged refresh that its re-check refuses). Each batch is made on a main that holds the one before, and a refresh is
     a child of its batch, so the first in topological order is the newest."""
-    listing = git("log", "--topo-order", "--format=%H", "--fixed-strings", f"--grep={THROUGH_TRAILER}: ",
-                  f"--grep={REFRESH_SUBJECT}", head)
-    for commit in listing.decode().split():
-        if commit in merged_heads(head) and (found := merged_batch(commit, head)):
+    for commit in batch_heads(head):
+        if found := merged_batch(commit, head):
             return found
     return None
 
@@ -2452,7 +2462,9 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
     would merge it (refreshed_tree), with one entry a module in the taxonomy. The scoped check
     then finds nothing that the merge, or the last refresh, from the commit of main it merges, breaks, such as a second
     page for a declaration or a link to one main no longer has; BatchError otherwise. With *recompute*, also run the
-    sync as make does, on the commit the batch was made on, for what the batch does (Verdict.made)."""
+    sync as make does, on the commit the batch was made on, for what the batch does (Verdict.made). A merged head after
+    the batch's `Graph-sync-through:` commit whose message is a refresh's but that its re-check refuses stops it, as it
+    stops base and make (merged_batch)."""
     head = commit_of("HEAD")
     found = batch_of(commit, head)
     if found is None:
@@ -2461,6 +2473,10 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
                          "on main's first-parent history, that changes only a batch's files. Run verify from an "
                          "up-to-date checkout of main")
     base, through = found
+    # Every batch or refresh merged since the batch was made, as base and make read them: one whose re-check fails stops
+    # verify too (merged_batch).
+    for merged in batch_heads(head, through):
+        merged_batch(merged, head)
     if (last := last_batch(through)) is not None and not is_ancestor(base, last[2]):
         raise BatchError(f"the batch starts at {base}, after {last[2]}, where the last batch before it ended: it skips "
                          "the Lean merged in between")
