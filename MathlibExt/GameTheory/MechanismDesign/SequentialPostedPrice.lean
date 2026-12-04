@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.ODE.PolyhedralInvariant
 public import MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism
 
 import Mathlib.Tactic.Linarith
@@ -20,15 +21,21 @@ A seller with one item fixes an order of the bidders `Fin n` and a personal pric
 each bidder `i`. The item is offered to the bidders in that order; a bidder whose bid is at
 least its own price accepts (ties accept), and the first bidder in the order who accepts gets
 the item and pays its price. Nobody else gets anything or pays anything, and if nobody
-accepts the item stays unsold (Alaei, Hartline, Niazadeh, Pountourakis and Yuan 2019, §2;
-Jin, Lu, Tang and Xiao 2020, §2).
+accepts the item stays unsold. This is the sequential posted-pricing mechanism of Jin, Lu, Tang
+and Xiao (§2.2), with ties accepted as there, and with all real prices allowed rather than only
+nonnegative ones.
 
 The order is a permutation `σ : Equiv.Perm (Fin n)`: `σ k` is the bidder who receives the
 `k`-th offer, and bidder `i` is offered at position `σ.symm i`. Prices are indexed by bidders.
-The mechanism `sequentialPostedPrice σ p` is a `QuasilinearMechanism` whose allocations lie
-in `fractionalSingleItem (Fin n)`, the nonnegative allocations of total at most one; it uses
-only the deterministic points of that set, a unit vector after a sale and the zero vector
-otherwise.
+Jin et al. write the order the other way round, with their `σ` sending each buyer to its
+position (they post `p_{σ⁻¹(i)}` to the `i`-th coming buyer), so their `SPM(σ, p)` is
+`sequentialPostedPrice σ.symm p`; the two readings agree only for involutive orders.
+
+The mechanism `sequentialPostedPrice σ p` is a `QuasilinearMechanism` whose feasible set is the
+solid simplex `MathlibExt.Analysis.ODE.solidSimplex (Fin n)`, the nonnegative allocations of
+total at most one: fractional allocations of one divisible item, or the winning probabilities of
+a lottery over who gets one item. The mechanism uses only the deterministic points of that set,
+a unit vector after a sale and the zero vector otherwise.
 
 ## Main results
 
@@ -44,7 +51,8 @@ otherwise.
   `SingleItemPricing.sum_alloc_sequentialPostedPrice_const`: with the same price `p` for
   every bidder, for every order, the total payment is `p` if some bid is at least `p` and `0`
   otherwise, and the item is sold exactly in the first case. This is the anonymous posted
-  price, equality for every bid profile.
+  price of Alaei, Hartline, Niazadeh, Pountourakis and Yuan (§2), equality for every bid
+  profile.
 * `SingleItemPricing.sequentialPostedPrice_alloc_mem`: the allocation is feasible at every
   bid profile, negative bids included.
 * `SingleItemPricing.isFirstAcceptor_iff_perm`,
@@ -54,11 +62,12 @@ otherwise.
 
 ## References
 
-* S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, "Optimal auctions vs.
-  anonymous pricing", *Games and Economic Behavior* 118 (2019), 494–510, §2.
 * Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-  *SIAM Journal on Computing*, doi:10.1137/19M126178X; §2 of the author version,
-  arXiv:1804.00480v2 (2020).
+  *SIAM Journal on Computing* 49(5) (2020), 927–958, doi:10.1137/19M126178X; §2.2 of the
+  author version, arXiv:1804.00480v2 (2020): the sequential posted-pricing mechanism.
+* S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, "Optimal auctions vs.
+  anonymous pricing", *Games and Economic Behavior* 118 (2019), 494–510, §2: anonymous
+  pricing.
 -/
 
 @[expose] public section
@@ -67,21 +76,16 @@ open Finset
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- **Fractional single-item allocations.** The allocations `x : ι → ℝ` of one divisible item
-(or of the probabilities of a lottery over who gets one item): every share is nonnegative and
-the shares add up to at most one. -/
-def fractionalSingleItem (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
-  {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1}
+open MathlibExt.Analysis.ODE (solidSimplex)
 
-/-- The zero allocation, the item unsold, is a fractional single-item allocation. -/
-theorem zero_mem_fractionalSingleItem (ι : Type*) [Fintype ι] :
-    (0 : ι → ℝ) ∈ fractionalSingleItem ι :=
+/-- The zero allocation, the item unsold, lies in the solid simplex. -/
+theorem _root_.MathlibExt.Analysis.ODE.zero_mem_solidSimplex (ι : Type*) [Fintype ι] :
+    (0 : ι → ℝ) ∈ solidSimplex ι :=
   ⟨fun _ => le_rfl, by simp⟩
 
-/-- Every unit vector, the item given to one bidder, is a fractional single-item
-allocation. -/
-theorem unitVectors_subset_fractionalSingleItem (ι : Type*) [Fintype ι] [DecidableEq ι] :
-    unitVectors ι ⊆ fractionalSingleItem ι := by
+/-- Every unit vector, the item given to one bidder, lies in the solid simplex. -/
+theorem _root_.MathlibExt.GameTheory.MechanismDesign.unitVectors_subset_solidSimplex
+    (ι : Type*) [Fintype ι] [DecidableEq ι] : unitVectors ι ⊆ solidSimplex ι := by
   rintro _ ⟨i, rfl⟩
   refine ⟨fun j => ?_, ?_⟩
   · by_cases h : j = i
@@ -99,7 +103,7 @@ def IsFirstAcceptor (σ : Equiv.Perm (Fin n)) (p b : Fin n → ℝ) (i : Fin n) 
   p i ≤ b i ∧ ∀ j, σ.symm j < σ.symm i → b j < p j
 
 /-- There is at most one first acceptor. -/
-theorem IsFirstAcceptor.eq {σ : Equiv.Perm (Fin n)} {p b : Fin n → ℝ} {i j : Fin n}
+theorem IsFirstAcceptor.unique {σ : Equiv.Perm (Fin n)} {p b : Fin n → ℝ} {i j : Fin n}
     (hi : IsFirstAcceptor σ p b i) (hj : IsFirstAcceptor σ p b j) : i = j := by
   by_contra hne
   have hpos : σ.symm i ≠ σ.symm j := fun h => hne (σ.symm.injective h)
@@ -130,7 +134,7 @@ bidder's term. -/
 theorem sum_ite_isFirstAcceptor {σ : Equiv.Perm (Fin n)} {p b : Fin n → ℝ} {i : Fin n}
     [DecidablePred (IsFirstAcceptor σ p b)] (hi : IsFirstAcceptor σ p b i) (c : Fin n → ℝ) :
     ∑ j, (if IsFirstAcceptor σ p b j then c j else 0) = c i := by
-  rw [sum_eq_single i (fun j _ hji => ite_eq_right fun hj => absurd (hj.eq hi) hji)
+  rw [sum_eq_single i (fun j _ hji => ite_eq_right fun hj => absurd (hj.unique hi) hji)
     (fun h => absurd (mem_univ i) h), ite_eq_left hi]
 
 /-- With no first acceptor, a sum over the bidders of a term that only the first acceptor
@@ -171,11 +175,11 @@ theorem isFirstAcceptor_one_iff (p b : Fin n → ℝ) (i : Fin n) :
     IsFirstAcceptor 1 p b i ↔ p i ≤ b i ∧ ∀ j, j < i → b j < p j := by
   simp only [IsFirstAcceptor, Equiv.Perm.one_def, Equiv.refl_symm, Equiv.refl_apply]
 
-/-- Giving `1` to the first acceptor and `0` to everyone else is a fractional single-item
-allocation. -/
+/-- Giving `1` to the first acceptor and `0` to everyone else is an allocation in the solid
+simplex. -/
 theorem ite_isFirstAcceptor_mem (σ : Equiv.Perm (Fin n)) (p b : Fin n → ℝ)
     [DecidablePred (IsFirstAcceptor σ p b)] :
-    (fun i => if IsFirstAcceptor σ p b i then (1 : ℝ) else 0) ∈ fractionalSingleItem (Fin n) := by
+    (fun i => if IsFirstAcceptor σ p b i then (1 : ℝ) else 0) ∈ solidSimplex (Fin n) := by
   refine ⟨fun i => ?_, ?_⟩
   · dsimp only
     split_ifs <;> norm_num
@@ -188,9 +192,9 @@ theorem ite_isFirstAcceptor_mem (σ : Equiv.Perm (Fin n)) (p b : Fin n → ℝ)
 /-- **Sequential posted-price mechanism.** Offer the item to the bidders `Fin n` in the order
 `σ` (`σ k` is offered `k`-th) at the personal prices `p`; the first bidder `i` with
 `p i ≤ b i` gets the item and pays `p i`, everyone else gets nothing and pays nothing. Its
-allocations are fractional single-item allocations at every bid profile. -/
+allocations lie in the solid simplex at every bid profile. -/
 noncomputable def sequentialPostedPrice (σ : Equiv.Perm (Fin n)) (p : Fin n → ℝ) :
-    QuasilinearMechanism (Fin n) (fractionalSingleItem (Fin n)) where
+    QuasilinearMechanism (Fin n) (solidSimplex (Fin n)) where
   alloc b i := by
     classical
     exact if IsFirstAcceptor σ p b i then 1 else 0
@@ -220,33 +224,37 @@ theorem sequentialPostedPrice_pay :
   simp only [sequentialPostedPrice]
 
 /-- The first acceptor gets the item. -/
-theorem sequentialPostedPrice_alloc_of_isFirstAcceptor (h : IsFirstAcceptor σ p b i) :
+theorem sequentialPostedPrice_alloc_of_isFirstAcceptor {σ : Equiv.Perm (Fin n)}
+    {p b : Fin n → ℝ} {i : Fin n} (h : IsFirstAcceptor σ p b i) :
     (sequentialPostedPrice σ p).alloc b i = 1 := by
   classical
   rw [sequentialPostedPrice_alloc, ite_eq_left h]
 
 /-- A bidder who is not the first acceptor gets nothing. -/
-theorem sequentialPostedPrice_alloc_of_not (h : ¬ IsFirstAcceptor σ p b i) :
+theorem sequentialPostedPrice_alloc_of_not_isFirstAcceptor {σ : Equiv.Perm (Fin n)}
+    {p b : Fin n → ℝ} {i : Fin n} (h : ¬ IsFirstAcceptor σ p b i) :
     (sequentialPostedPrice σ p).alloc b i = 0 := by
   classical
   rw [sequentialPostedPrice_alloc, ite_eq_right h]
 
 /-- The first acceptor pays its own price. -/
-theorem sequentialPostedPrice_pay_of_isFirstAcceptor (h : IsFirstAcceptor σ p b i) :
+theorem sequentialPostedPrice_pay_of_isFirstAcceptor {σ : Equiv.Perm (Fin n)}
+    {p b : Fin n → ℝ} {i : Fin n} (h : IsFirstAcceptor σ p b i) :
     (sequentialPostedPrice σ p).pay b i = p i := by
   classical
   rw [sequentialPostedPrice_pay, ite_eq_left h]
 
 /-- A bidder who is not the first acceptor pays nothing. -/
-theorem sequentialPostedPrice_pay_of_not (h : ¬ IsFirstAcceptor σ p b i) :
+theorem sequentialPostedPrice_pay_of_not_isFirstAcceptor {σ : Equiv.Perm (Fin n)}
+    {p b : Fin n → ℝ} {i : Fin n} (h : ¬ IsFirstAcceptor σ p b i) :
     (sequentialPostedPrice σ p).pay b i = 0 := by
   classical
   rw [sequentialPostedPrice_pay, ite_eq_right h]
 
-/-- **Feasibility at every bid profile**, negative bids included: the allocation is a
-fractional single-item allocation. -/
+/-- **Feasibility at every bid profile**, negative bids included: the allocation lies in the
+solid simplex. -/
 theorem sequentialPostedPrice_alloc_mem :
-    (sequentialPostedPrice σ p).alloc b ∈ fractionalSingleItem (Fin n) := by
+    (sequentialPostedPrice σ p).alloc b ∈ solidSimplex (Fin n) := by
   classical
   exact ite_isFirstAcceptor_mem σ p b
 
