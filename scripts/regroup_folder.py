@@ -25,11 +25,12 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   as `card_moves.py new-moves SLUG` makes one, or, with --fragment NAME, added to that fragment of the branch, which
   BASE (origin/main by default, as `card_moves.py new-moves`) and every remote's main branch must lack: `<remote>/main`
   for every remote the checkout knows, whatever BASE says (a pull request's own pushed topic branch is no
-  publication); a remote without a main branch makes adding to a fragment refuse, and so does a fragment a merge brought
-  into the branch (main's, merged while origin/main lags, say: fetch origin/main first). One fragment holds a pull
-  request's rows (docs/BLUEPRINT.md), so a run without --fragment refuses while the branch already has a fragment BASE
-  lacks (one that a main branch or an operation in progress brought in excepted); the choice is made again just before
-  the fragment is written;
+  publication); a remote without a main branch makes adding to a fragment refuse, and so does a fragment that a line
+  of history the branch merged in has (main's, merged while origin/main lags, say: fetch origin/main first; or a
+  co-author's that `git pull` merged: rebase onto it instead). One fragment holds a pull request's rows
+  (docs/BLUEPRINT.md), so a run without --fragment refuses while the branch already has a fragment BASE lacks (one
+  that a main branch or an operation in progress brought in excepted); the choice is made again just before the
+  fragment is written;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
   G's page in the order FOLDER listed them, each item as FOLDER wrote it but for its link; an entry FOLDER does not
   list comes after them, by name, titled by its page's heading; a section of FOLDER's page that this leaves empty
@@ -114,14 +115,15 @@ whole, or a folder page whose own list holds other lines among its items, which 
 by-module, a FOLDER that is no topic folder, whose pages come from fewer than two modules, or whose pages give no
 module two of them; an empty or multi-line --title; a scripts/taxonomy.json or blueprint/links/*.jsonl that is not a
 regular file (a symbolic link, say), which a regroup would read through and rewrite whole, and, for a field nest, a
-scripts/taxonomy.json that mixes line endings (one written with CRLF throughout keeps them); a file the narrowed copy
-would take that is a symbolic link or is reached through one (a linked folder below blueprint/), which it never
-follows; a BASE the branch does not contain (merge it first, or pass a --base the branch contains), one against which
-card_moves.py new-moves would refuse to start the fragment, a branch that already has a fragment beside it and no
---fragment, a --fragment that is published or not the branch's (one a merge brought in included), or a commit or tree
-of the ledger Git cannot read (an origin/main or other main branch that exists but cannot be read included); and a
-merge, cherry-pick, revert or rebase in progress in the checkout. A folder that still holds more than 24 entries once
-regrouped, or more than 120 for a folder whose navigation is `module`, is warned about.
+scripts/taxonomy.json that mixes line endings (one written with CRLF throughout keeps them); a file or folder the
+narrowed copy would take that is a symbolic link or is reached through one (a linked folder below blueprint/), even an
+empty folder, which it never follows; a BASE the branch does not contain (merge it first, or pass a --base the branch
+contains), one against which card_moves.py new-moves would refuse to start the fragment, a branch that already has a
+fragment beside it and no --fragment, a --fragment that is published or not the branch's (one a line it merged in has
+included), or a commit or tree of the ledger Git cannot read (an origin/main or other main branch that exists but
+cannot be read included); and a merge, cherry-pick, revert or rebase in progress in the checkout. A folder that still
+holds more than 24 entries once regrouped, or more than 120 for a folder whose navigation is `module`, is warned
+about.
 """
 
 from __future__ import annotations
@@ -1149,7 +1151,7 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
     def take(relative: str) -> None:
         """Copy a file of the vault, and the folder pages above it. A symbolic link, or anything else that is not a
         regular file, is refused, never followed: the copy would write its target's bytes into the checkout. So is a
-        file reached through a linked folder below the vault (move._linked), such as a folder take_tree copies whole."""
+        file reached through a linked folder below the vault (move._linked)."""
         if relative in pages or not os.path.lexists(real / relative):
             return
         if not stat.S_ISREG(os.lstat(real / relative).st_mode):
@@ -1168,6 +1170,11 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
             parent = parent.parent
 
     def take_tree(relative: str) -> None:
+        """Copy a file of the vault, or a folder whole but for the links in it, with take. A root that is a symbolic
+        link or is reached through one (move._linked), an empty folder or a missing path behind one included, is
+        refused before anything there is read."""
+        if move._linked(real, real / relative):
+            raise Refused(f"{relative}: a symbolic link or reached through one, which the copy will not follow")
         if (real / relative).is_file():
             take(relative)
         elif (real / relative).is_dir():
@@ -1941,25 +1948,25 @@ def new_fragments(base: str, fragments: int | None) -> list[str]:
 
 
 def merged_in(name: str, base: str) -> tuple[str, str] | None:
-    """The merge that brought the fragment *name* into the branch, and the parent it came from; None when a commit of
-    the branch added it, or HEAD lacks it (a fragment not yet committed). Read on HEAD's first-parent line since the
-    commit *base*, each commit against its first parent: when the newest that adds the fragment is a merge and another
-    of its parents has the fragment, the merge brought it in from that parent, as merging main brings in a fragment
-    main published (main itself takes in each pull request's by such a merge). A fragment of another branch merged in,
-    a co-author's that `git pull` merged say, is merged in too: rebasing onto it (`git pull --rebase`) makes it the
-    branch's. A commit or tree Git cannot read raises Unreadable."""
-    path = f"{card_moves.FRAGMENTS}/{name}"
+    """A merge on HEAD's first-parent line since the commit *base* one of whose other parents has the fragment *name*,
+    the newest, and that parent; None when there is none. The fragment is then on another line of history, which the
+    branch merged in, whichever commit added it: a fragment main published comes in so when the branch merges a newer
+    main while origin/main lags (main itself takes in each pull request's fragment by such a merge), and so does the
+    branch's own once main has merged it and the branch merges that main back. A fragment the branch's own line adds
+    and no merged line has is none, but a co-author's that `git pull` merged, or the branch's own pushed copy merged
+    back, is one too: rebasing onto it instead (`git pull --rebase`) leaves no such merge, so the fragment can be
+    named. This reads only the local history, not what main has published since origin/main was fetched. A commit or
+    tree Git cannot read raises Unreadable."""
     try:
-        added = git("-c", "log.follow=false", "log", "--first-parent", "--diff-merges=first-parent", "--no-renames",
-                    "--diff-filter=A", "--format=%H", "HEAD", f"^{base}", "--", path).split()
-        parents = git("rev-parse", f"{added[0]}^@").split() if added else []
+        merges = git("rev-list", "--first-parent", "--min-parents=2", "--parents", "HEAD", f"^{base}").splitlines()
     except subprocess.CalledProcessError as error:
         reason = (error.stderr or "").strip().splitlines()
-        raise Unreadable(f"HEAD: the history of {path} cannot be read from Git"
+        raise Unreadable(f"HEAD ({base[:12]}..HEAD): its merges cannot be read from Git"
                          + (f" ({reason[-1]})" if reason else "")) from None
-    for parent in parents[1:]:
-        if name in fragment_names(parent, f"a parent of the merge {added[0][:12]}"):
-            return added[0], parent
+    for merge, _, *others in (line.split() for line in merges):
+        for parent in others:
+            if name in fragment_names(parent, f"a parent of the merge {merge[:12]}"):
+                return merge, parent
     return None
 
 
@@ -1974,8 +1981,8 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
     fragments a main branch or an operation brought in, and never pick a fragment to write to. While a remote has no
     main branch, whether such a fragment is published cannot be told, and the refusal says so. A named fragment must
     be one of the checkout's that *base* lacks, that origin/main (which must exist) and every other published commit
-    lack, that no merge brought into the branch (merged_in: main's, merged while origin/main lags, say), and the
-    branch's only such fragment, with no remote lacking a main branch. A
+    lack, that no line of history the branch merged in has (merged_in: main's, merged while origin/main lags, say),
+    and the branch's only such fragment, with no remote lacking a main branch. A
     commit or tree this needs that Git cannot read refuses, naming it. *shown* names BASE in a refusal (--base as
     given)."""
     shown = shown or base
@@ -2015,9 +2022,9 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
         if holders := [label for label, commit in published.commits if named in fragment_names(commit, label)]:
             return None, f"--fragment {named}: a fragment {', '.join(holders)} has, published, which is never edited"
         if came := merged_in(named, base):
-            return None, (f"--fragment {named}: the merge {came[0][:12]} brought it in from {came[1][:12]}, so no "
-                          "commit of the branch made it: it may be a fragment main published after origin/main was "
-                          "last fetched, which is never edited; fetch origin/main first")
+            return None, (f"--fragment {named}: the merge {came[0][:12]} merged in {came[1][:12]}, which has it: it "
+                          "may be a fragment main has published since origin/main was last fetched, which is never "
+                          "edited; fetch origin/main first")
         if others := [name for name in own if name != named]:
             return None, (f"--fragment {named}: the branch also has fragments that {shown} lacks ({listed(others)}); "
                           "one fragment holds a pull request's rows")

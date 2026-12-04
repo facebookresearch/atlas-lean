@@ -1713,34 +1713,43 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(fixture.status(), "")
 
     def test_a_folder_the_copy_takes_through_a_symbolic_link_is_refused(self) -> None:
-        # The moved page's folder of implementation notes, .implementation-notes/<its node id>/, is a symbolic link to
-        # a folder outside the repository. `autoform move` carries no such folder for a page, but the narrowed copy
-        # takes it whole and never follows a link: every run that makes the copy refuses, nothing written, and no file
-        # of the linked folder is read into the checkout. --whole-vault, which makes no copy, moves as `autoform move`
-        # does and leaves the link as it is.
-        fixture = Fixture(self)
-        outside = fixture.root.parent / f"{fixture.root.name}-outside"
-        outside.mkdir()
-        self.addCleanup(shutil.rmtree, outside, True)
-        (outside / "note.md").write_text("A secret outside the repository.\n")
-        notes = fixture.root / "blueprint" / ".implementation-notes" / FIRST_1
-        notes.parent.mkdir(parents=True)
-        notes.symlink_to(outside, target_is_directory=True)
-        fixture.base = fixture.commit("a linked folder of notes")
-        before = self.snapshot(fixture)
-        for extra in (("--dry-run",), ("--whole-vault", "--dry-run"), ()):
-            with self.subTest(extra=extra):
-                result = fixture.tool(*NEST, *extra)
-                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn(f".implementation-notes/{FIRST_1}/note.md: reached through a symbolic link",
-                              result.stderr)
-                self.assertIn("(nothing written in the checkout)", result.stderr)
-                self.assertEqual(self.snapshot(fixture), before)
-                self.assertEqual(fixture.status(), "")
-        result = fixture.tool(*NEST, "--whole-vault", "--skip-checks")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertTrue(notes.is_symlink())
-        self.assertFalse([path for path, data in self.snapshot(fixture).items() if b"A secret" in data])
+        # The moved page's folder of implementation notes, .implementation-notes/<its node id>/, is a symbolic link to a
+        # folder outside the repository that holds a note, or to an empty folder inside the vault; or
+        # .implementation-notes itself is a link to that empty folder. `autoform move` carries no such folder for a
+        # page, but the narrowed copy takes it whole: every run that makes the copy refuses before it reads anything
+        # behind the link, nothing written, and no byte from behind it reaches the checkout. --whole-vault, which makes
+        # no copy, moves as `autoform move` does and leaves the link as it is.
+        for case in ("outside", "empty", "parent"):
+            with self.subTest(case=case):
+                fixture = Fixture(self)
+                outside = fixture.root.parent / f"{fixture.root.name}-outside"
+                outside.mkdir()
+                self.addCleanup(shutil.rmtree, outside, True)
+                (outside / "note.md").write_text("A secret outside the repository.\n")
+                (fixture.root / "blueprint" / "empty").mkdir()
+                notes = fixture.root / "blueprint" / ".implementation-notes"
+                if case == "parent":
+                    notes.symlink_to("empty", target_is_directory=True)
+                else:
+                    (notes / FIRST_1).parent.mkdir(parents=True)
+                    target = outside if case == "outside" else os.path.relpath(notes.parent / "empty",
+                                                                                 (notes / FIRST_1).parent)
+                    (notes / FIRST_1).symlink_to(target, target_is_directory=True)
+                fixture.base = fixture.commit(f"a linked folder of notes ({case})")
+                before = self.snapshot(fixture)
+                for extra in (("--dry-run",), ("--whole-vault", "--dry-run"), ()):
+                    result = fixture.tool(*NEST, *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertRegex(result.stderr, r"\.implementation-notes/\S+: a symbolic link or reached through "
+                                                    "one, which the copy will not follow")
+                    self.assertIn("(nothing written in the checkout)", result.stderr)
+                    self.assertEqual(self.snapshot(fixture), before)
+                    self.assertEqual(fixture.status(), "")
+                if case == "outside":
+                    result = fixture.tool(*NEST, "--whole-vault", "--skip-checks")
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertTrue((notes / FIRST_1).is_symlink())
+                    self.assertFalse([path for path, data in self.snapshot(fixture).items() if b"A secret" in data])
 
     def test_sigterm_and_sighup_roll_the_apply_back(self) -> None:
         for name in ("SIGTERM", "SIGHUP"):
@@ -2173,7 +2182,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
             with self.subTest(extra=extra):
                 result = fixture.tool(*NEST, "--fragment", name, *extra)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn(f"--fragment {name}: the merge {merge[:12]} brought it in from {newer[:12]}",
+                self.assertIn(f"--fragment {name}: the merge {merge[:12]} merged in {newer[:12]}, which has it",
                               result.stderr)
                 self.assertIn("fetch origin/main first", result.stderr)
                 self.assertEqual(self.snapshot(fixture), before)
@@ -2192,6 +2201,55 @@ class LinksSignalsAndLedger(unittest.TestCase):
         self.assertEqual(named.returncode, 0, named.stdout + named.stderr)
         self.assertIn(f"the fragment named by --fragment, scripts/card-moves.d/{ours},", named.stdout)
         self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+
+    def test_the_branch_s_fragment_that_main_merged_is_never_named_while_origin_main_lags(self) -> None:
+        # A regroup commit of the topic branch adds its fragment, and main takes the branch in by a pull request's
+        # merge; the branch goes on, then merges that main while origin/main still names the older commit. The fragment
+        # is one the branch's own line added, but the main it merged has it, published: --fragment naming it is refused
+        # in every mode, saying to fetch origin/main first, and the fragment keeps its one row. Before that merge, the
+        # topic line, which merged nothing holding the fragment, names it.
+        fixture = Fixture(self)
+        old = fixture.base
+        fixture.git("switch", "-qc", "topic")
+        made = fixture.tool(*NEST, "--skip-checks")
+        self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+        fragment = next((fixture.root / "scripts/card-moves.d").iterdir())
+        rows = fragment.read_bytes()
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "the branch's first regroup")
+        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other", "--fragment", fragment.name)
+        own = fixture.tool(*second, "--plan-only")
+        self.assertEqual(own.returncode, 0, own.stdout + own.stderr)
+        fixture.git("switch", "-q", "main")
+        fixture.git("merge", "-q", "--no-ff", "-m", "Merge pull request: the first regroup", "topic")
+        published = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("switch", "-q", "topic")
+        fixture.write("notes.txt", "More work on the branch.\n")
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "more work on the branch")
+        fixture.git("merge", "-q", "--no-ff", "--no-edit", published)
+        merge = fixture.git("rev-parse", "HEAD").strip()
+        self.assertEqual(fixture.git("rev-parse", "refs/remotes/origin/main").strip(), old)
+        before = self.snapshot(fixture)
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*second, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"--fragment {fragment.name}: the merge {merge[:12]} merged in {published[:12]}, which "
+                              "has it", result.stderr)
+                self.assertIn("fetch origin/main first", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+        self.assertEqual(fragment.read_bytes(), rows)
+        check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", published],
+                               cwd=fixture.root, capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        # Once origin/main is current, the fragment is refused as published, beside the older base too.
+        fixture.git("update-ref", "refs/remotes/origin/main", published)
+        result = fixture.tool(*second, "--base", old, "--plan-only")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"--fragment {fragment.name}: a fragment origin/main has, published, which is never edited",
+                      result.stderr)
 
     def test_a_ledger_tree_git_cannot_read_is_refused_never_taken_for_an_absence(self) -> None:
         # origin/main resolves, but the tree of its scripts/card-moves.d is gone from the object store: git exits
@@ -2983,8 +3041,8 @@ class LinksSignalsAndLedger(unittest.TestCase):
 
     def test_a_field_nest_keeps_the_taxonomy_s_line_endings(self) -> None:
         # scripts/taxonomy.json written with CRLF: a field nest previews and writes the same edit as for the file
-        # written with LF, and the file keeps CRLF throughout. A file whose lines end in both is refused in every mode
-        # before anything is written.
+        # written with LF, and the file keeps CRLF throughout. A file whose lines end in both, or with a line ending in
+        # a lone CR, is refused in every mode before anything is written.
         arguments = ("nest", "Algebra/polynomials", "topic-a", "single.md", "--title", "Several variables",
                      "--description", "Polynomials in several variables.", "--skip-checks")
 
@@ -2997,11 +3055,12 @@ class LinksSignalsAndLedger(unittest.TestCase):
         self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
         self.assertEqual(lf.tool(*arguments).returncode, 0)
         wanted = (lf.root / "scripts/taxonomy.json").read_bytes()
-        for mixed in (False, True):
-            with self.subTest(mixed=mixed):
+        for ending, count in ((b"\r\n", -1), (b"\r\n", 1), (b"\r", 1)):
+            mixed = count == 1
+            with self.subTest(ending=ending, mixed=mixed):
                 fixture = Fixture(self)
                 path = fixture.root / "scripts" / "taxonomy.json"
-                path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n", 1 if mixed else -1))
+                path.write_bytes(path.read_bytes().replace(b"\n", ending, count))
                 fixture.base = fixture.commit("the taxonomy with CRLF line endings")
                 before = self.snapshot(fixture)
                 if mixed:
