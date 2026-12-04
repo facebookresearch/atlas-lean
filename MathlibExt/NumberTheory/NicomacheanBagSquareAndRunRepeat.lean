@@ -102,53 +102,51 @@ private theorem bagList_length (m : ℕ) : (bagList m).length = m ^ 2 := by
   dsimp [bagList]
   rw [length_flatMap_range', List.length_range', sq]
 
-private theorem bag_pow_sum (l : List ℕ) (m k : ℕ) :
-    ((l.flatMap fun i => (List.range' 1 m).map fun j => ((i * j : ℕ) : ℝ)).map
-      (· ^ k)).sum =
-      (l.map fun i => (i : ℝ) ^ k).sum *
-        ((List.range' 1 m).map fun j => (j : ℝ) ^ k).sum := by
+private theorem sum_flatMap_range' (l : List ℕ) (m : ℕ) (g : ℝ → ℝ) (h : ℕ → ℝ)
+    (hspec : ∀ i j : ℕ, g ((i * j : ℕ) : ℝ) = h i * h j) :
+    ((l.flatMap fun i => (List.range' 1 m).map fun j => ((i * j : ℕ) : ℝ)).map g).sum =
+      (l.map h).sum * ((List.range' 1 m).map h).sum := by
   induction l with
   | nil => simp
   | cons a l ih =>
-    rw [List.flatMap_cons, List.map_append, List.sum_append, ih]
-    have hrow : (((List.range' 1 m).map fun j => ((a * j : ℕ) : ℝ)).map (· ^ k)).sum =
-        (a : ℝ) ^ k * ((List.range' 1 m).map fun j => (j : ℝ) ^ k).sum := by
-      rw [List.map_map]
-      have hfn : ((fun x : ℝ => x ^ k) ∘ fun j : ℕ => ((a * j : ℕ) : ℝ)) =
-          fun j : ℕ => (a : ℝ) ^ k * (j : ℝ) ^ k := by
+    have hrow : (((List.range' 1 m).map fun j => ((a * j : ℕ) : ℝ)).map g).sum =
+        h a * ((List.range' 1 m).map h).sum := by
+      have hmap : ((List.range' 1 m).map fun j => ((a * j : ℕ) : ℝ)).map g =
+          (List.range' 1 m).map fun j => h a * h j := by
+        rw [List.map_map]
+        congr 1
         funext j
-        dsimp
-        rw [Nat.cast_mul, mul_pow]
-      rw [hfn, List.sum_map_mul_left]
-    rw [hrow, List.map_cons, List.sum_cons]
+        exact hspec a j
+      rw [hmap]
+      exact List.sum_map_mul_left (List.range' 1 m) h (h a)
+    rw [List.flatMap_cons, List.map_append, List.sum_append, ih, hrow]
+    change h a * ((List.range' 1 m).map h).sum +
+        (l.map h).sum * ((List.range' 1 m).map h).sum =
+      (h a + (l.map h).sum) * ((List.range' 1 m).map h).sum
     ring
 
 private theorem bagList_sum (m : ℕ) :
     (bagList m).sum = ((m : ℝ) * ((m : ℝ) + 1) / 2) ^ 2 := by
-  have h := bag_pow_sum (List.range' 1 m) m 1
-  have hpow : (fun x : ℝ => x ^ 1) = id := funext pow_one
-  have h1 : ((bagList m).map (· ^ 1)).sum = (bagList m).sum := by
-    dsimp [bagList]
-    rw [hpow, List.map_id]
-  have h2 : ((List.range' 1 m).map fun i => (i : ℝ) ^ 1).sum =
-      (m : ℝ) * ((m : ℝ) + 1) / 2 := by
-    simpa only [pow_one] using range'_one_sum m
-  change ((bagList m).map (· ^ 1)).sum = _ at h
-  rw [h1, h2] at h
-  rw [h, sq]
+  have h := sum_flatMap_range' (List.range' 1 m) m id (fun i : ℕ => (i : ℝ))
+    (fun i j => by push_cast; ring)
+  rw [List.map_id] at h
+  dsimp [bagList]
+  rw [h, range'_one_sum m, sq]
 
 private theorem bagList_sq_sum (m : ℕ) :
     ((bagList m).map (· ^ 2)).sum =
       ((m : ℝ) * ((m : ℝ) + 1) * (2 * (m : ℝ) + 1) / 6) ^ 2 := by
-  have h := bag_pow_sum (List.range' 1 m) m 2
-  change ((bagList m).map (· ^ 2)).sum = _ at h
-  rw [h, range'_one_sq_sum, sq]
+  have h := sum_flatMap_range' (List.range' 1 m) m (· ^ 2) (fun i : ℕ => (i : ℝ) ^ 2)
+    (fun i j => by push_cast; ring)
+  dsimp [bagList]
+  rw [h, range'_one_sq_sum m, sq]
 
 private theorem bagList_cube_sum (m : ℕ) :
     ((bagList m).map (· ^ 3)).sum = ((m : ℝ) * ((m : ℝ) + 1) / 2) ^ 4 := by
-  have h := bag_pow_sum (List.range' 1 m) m 3
-  change ((bagList m).map (· ^ 3)).sum = _ at h
-  rw [h, range'_one_cube_sum]
+  have h := sum_flatMap_range' (List.range' 1 m) m (· ^ 3) (fun i : ℕ => (i : ℝ) ^ 3)
+    (fun i j => by push_cast; ring)
+  dsimp [bagList]
+  rw [h, range'_one_cube_sum m]
   ring
 
 private theorem map_add_sum (σ : List ℝ) (x : ℝ) :
@@ -237,7 +235,7 @@ private theorem bagRoot_sSup_eq {m : ℕ} (hm : 3 ≤ m) :
     sSup {x : ℝ | nicomacheanNu ((bagList m).map (· + x)) = 0} = bagT m := by
   obtain ⟨hS, hT⟩ := bagS_lt_zero_lt_bagT hm
   refine IsGreatest.csSup_eq ⟨?_, ?_⟩
-  · show nicomacheanNu ((bagList m).map (· + bagT m)) = 0
+  · change nicomacheanNu ((bagList m).map (· + bagT m)) = 0
     rw [nicomacheanNu_bagList_add]
     ring
   · intro x hx
@@ -280,14 +278,14 @@ private theorem sqrt_factor_secondDifference_tendsto :
   have hden : Tendsto
       (fun m : ℕ => Real.sqrt (105 + 102 * (m : ℝ)⁻¹ + 33 * (m : ℝ)⁻¹ ^ 2) + (a + b * (m : ℝ)⁻¹))
       atTop (𝓝 (2 * a)) := by
-    have hsum := hin.sqrt.add (tendsto_const_nhds.add (tendsto_const_nhds.mul hinv))
+    have hsum := hin.sqrt.add
+      ((tendsto_const_nhds (x := a)).add ((tendsto_const_nhds (x := b)).mul hinv))
     simpa [a, two_mul] using hsum
   have hg : Tendsto (fun m : ℕ => c * g m) atTop (𝓝 (c * (1 / (2 * a)))) :=
     tendsto_const_nhds.mul (hnum.div hden (by positivity))
   let L : ℕ → ℝ := fun m => ((m : ℝ) - 1) * (a * m + b)
   have hev : (fun m : ℕ => c * g m) =ᶠ[atTop] (fun m : ℕ => f m - L m) := by
-    rw [eventually_atTop]
-    refine ⟨1, fun m hm => ?_⟩
+    refine eventually_atTop.2 ⟨1, fun m hm => ?_⟩
     have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
     have hm_ne : (m : ℝ) ≠ 0 := ne_of_gt hm_pos
     have hm1 : 0 ≤ (m : ℝ) - 1 := sub_nonneg.mpr (by exact_mod_cast hm)
@@ -341,7 +339,7 @@ private theorem sqrt_factor_secondDifference_tendsto :
   have hcongr : (fun m : ℕ => 2 * a + ((f (m + 2) - L (m + 2)) - 2 * (f (m + 1) - L (m + 1)) +
       (f m - L m))) = fun m => f (m + 2) - 2 * f (m + 1) + f m := by
     funext m
-    linear_combination hL_diff m
+    linarith [hL_diff m]
   rw [hcongr, add_zero] at htot
   exact htot
 
@@ -457,7 +455,7 @@ private theorem pairA_pairB_interleave (n : ℕ) :
   | zero => decide
   | succ n ih =>
     rcases ih with ⟨h1, h2, h3, h4⟩
-    dsimp [pairA, pairB]
+    dsimp [pairA, pairB] at h1 h2 h3 h4 ⊢
     omega
 
 private theorem pairA_rec (n : ℕ) :
@@ -554,8 +552,9 @@ private theorem jSeq_strictMono : StrictMono jSeq := by
   refine strictMono_nat_of_lt_succ fun k => ?_
   have h1 := (jSeq_dSeq_spec k).1
   have h2 := (jSeq_dSeq_spec (k + 1)).1
-  have hlt := uvSeq_strictMono (Nat.lt_succ_self k)
-  omega
+  have hlt : (uvSeq k).1 < (uvSeq (k + 1)).1 := uvSeq_strictMono (Nat.lt_succ_self k)
+  have hltZ : (jSeq k : ℤ) < (jSeq (k + 1) : ℤ) := by omega
+  exact_mod_cast hltZ
 
 private def iterT : ℕ → ℤ × ℤ → ℤ × ℤ
   | 0, p => p
@@ -604,23 +603,28 @@ private theorem pell_neg_seven_descent : ∀ V : ℕ, 0 < V → ∀ u : ℤ, 0 <
   by_cases hV5 : V ≤ 5
   · have hVcases : V = 1 ∨ V = 2 ∨ V = 3 ∨ V = 4 ∨ V = 5 := by omega
     rcases hVcases with rfl | rfl | rfl | rfl | rfl
-    · exfalso; nlinarith [sq_nonneg u]
-    · have hfac : (u - 1) * (u + 1) = 0 := by linear_combination hpell
+    · norm_num at hpell
+      exfalso; linarith [sq_nonneg u]
+    · norm_num at hpell
+      have hfac : (u - 1) * (u + 1) = 0 := by linear_combination hpell
       rcases mul_eq_zero.mp hfac with h | h
       · refine ⟨0, Or.inl ?_⟩
         have hu1 : u = 1 := by linarith
         rw [hu1]; rfl
       · exfalso; linarith
-    · exfalso
+    · norm_num at hpell
+      exfalso
       have : u ≤ 3 ∨ 4 ≤ u := by omega
       rcases this with h | h <;> nlinarith
-    · have hfac : (u - 5) * (u + 5) = 0 := by linear_combination hpell
+    · norm_num at hpell
+      have hfac : (u - 5) * (u + 5) = 0 := by linear_combination hpell
       rcases mul_eq_zero.mp hfac with h | h
       · refine ⟨0, Or.inr ?_⟩
         have hu5 : u = 5 := by linarith
         rw [hu5]; rfl
       · exfalso; linarith
-    · exfalso
+    · norm_num at hpell
+      exfalso
       have : u ≤ 6 ∨ 7 ≤ u := by omega
       rcases this with h | h <;> nlinarith
   · have hV6 : (6 : ℤ) ≤ V := by omega
@@ -649,11 +653,13 @@ private theorem pell_neg_seven_descent : ∀ V : ℕ, 0 < V → ∀ u : ℤ, 0 <
     refine ⟨n + 1, ?_⟩
     rcases hn with hn | hn
     · left
-      rw [hstep, ← hn]
-      rfl
+      rw [hstep]
+      dsimp [iterT]
+      rw [← hn]
     · right
-      rw [hstep, ← hn]
-      rfl
+      rw [hstep]
+      dsimp [iterT]
+      rw [← hn]
 
 private theorem jSeq_surj {j : ℕ} (hj : 0 < j) (d : ℕ) (hd : 2 * j ^ 2 + 3 * j + 2 = d ^ 2) :
     ∃ k : ℕ, jSeq k = j := by
@@ -669,8 +675,12 @@ private theorem jSeq_surj {j : ℕ} (hj : 0 < j) (d : ℕ) (hd : 2 * j ^ 2 + 3 *
   have hu_pos : 0 < u := by dsimp [u]; omega
   have hpell : u ^ 2 - 2 * (V : ℤ) ^ 2 = -7 := by
     have hdZ : (d : ℤ) ^ 2 = 2 * (j : ℤ) ^ 2 + 3 * (j : ℤ) + 2 := by exact_mod_cast hd.symm
-    dsimp [u, V]
-    push_cast
+    have hV_cast : (V : ℤ) = 2 * (d : ℤ) := by
+      dsimp [V]
+      rw [Nat.cast_mul]
+      norm_num
+    dsimp [u]
+    rw [hV_cast]
     linear_combination -8 * hdZ
   obtain ⟨n, hn⟩ := pell_neg_seven_descent V hV_pos u hu_pos hpell
   have hu_mod : u % 4 = 3 := by dsimp [u]; omega
@@ -717,25 +727,21 @@ private theorem generatingFunction_j_aux (f : ℕ → ℤ)
   · simp only [F, map_add, map_sub, map_neg, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0]
     norm_num
   · simp only [F, map_add, map_sub, map_neg, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0, h1]
     norm_num
   · simp only [F, map_add, map_sub, map_neg, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0, h1, h2]
     norm_num
   · simp only [F, map_add, map_sub, map_neg, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0, h1, h2, h3]
     norm_num
   · have hf4 := hrec 0
@@ -743,7 +749,6 @@ private theorem generatingFunction_j_aux (f : ℕ → ℤ)
     simp only [F, map_add, map_sub, map_neg, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0, h1, h2, h3]
     linarith
   · have h1m : 1 ≤ k + 5 := by omega
@@ -784,25 +789,21 @@ private theorem generatingFunction_m_aux (f : ℕ → ℤ)
   · simp only [F, map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0]
     norm_num
   · simp only [F, map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0, h1]
     norm_num
   · simp only [F, map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0, h1, h2]
     norm_num
   · simp only [F, map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0, h1, h2, h3]
     norm_num
   · have hf4 := hrec 0
@@ -810,7 +811,6 @@ private theorem generatingFunction_m_aux (f : ℕ → ℤ)
     simp only [F, map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
-    simp only [ite_true, ite_false]
     rw [h0, h1, h2, h3]
     linarith
   · have h1m : 1 ≤ k + 5 := by omega
@@ -884,7 +884,7 @@ theorem nicomachean_bagSquare_root_secondDifference_tendsto :
         fun m => t (m + 2) - 2 * t (m + 1) + t m := by
       funext m
       dsimp [t]
-      linear_combination hp m
+      linarith [hp m]
     rw [heq_fn, heq_lim] at hraw
     exact hraw
   have hs_lim : Tendsto (fun m => s (m + 2) - 2 * s (m + 1) + s m) atTop
@@ -900,13 +900,12 @@ theorem nicomachean_bagSquare_root_secondDifference_tendsto :
         fun m => s (m + 2) - 2 * s (m + 1) + s m := by
       funext m
       dsimp [s]
-      linear_combination hp m
+      linarith [hp m]
     rw [heq_fn, heq_lim] at hraw
     exact hraw
   have hev : (fun m => t (m + 2) - 2 * t (m + 1) + t m) =ᶠ[atTop]
       (fun m => ρ (m + 2) - 2 * ρ (m + 1) + ρ m) := by
-    rw [eventually_atTop]
-    refine ⟨3, fun m hm => ?_⟩
+    refine eventually_atTop.2 ⟨3, fun m hm => ?_⟩
     have h0 : ρ m = t m := bagRoot_sSup_eq hm
     have h1 : ρ (m + 1) = t (m + 1) := bagRoot_sSup_eq (by omega)
     have h2 : ρ (m + 2) = t (m + 2) := bagRoot_sSup_eq (by omega)
@@ -957,14 +956,16 @@ theorem nicomachean_run_repeat_generatingFunctions :
       Set.mem_ofPred.mpr (hP_mem k)
   have hJ_eq : ∀ k, J k = jSeq k := by
     intro k
-    have heq := Nat.eq_nth_of_strictMonoOn_of_mapsTo_of_surjOn jSeq
-      (fun j hj => by
-        obtain ⟨i, hi⟩ := hP_surj j (Set.mem_ofPred.mp hj)
-        exact ⟨i, fun hf => absurd hf hP_inf, hi⟩)
-      (fun i _ => Set.mem_ofPred.mpr (hP_mem i))
-      (jSeq_strictMono.strictMonoOn _)
-      (fun hf => absurd hf hP_inf)
-    exact heq.symm
+    have hEqOn : Set.EqOn jSeq J
+        {n : ℕ | ∀ hf : Set.Finite (Set.ofPred P), n < hf.toFinset.card} :=
+      Nat.eq_nth_of_strictMonoOn_of_mapsTo_of_surjOn (p := P) jSeq
+        (fun j hj => by
+          obtain ⟨i, hi⟩ := hP_surj j (Set.mem_ofPred.mp hj)
+          exact ⟨i, fun hf => absurd hf hP_inf, hi⟩)
+        (fun i _ => Set.mem_ofPred.mpr (hP_mem i))
+        (jSeq_strictMono.strictMonoOn
+          {n : ℕ | ∀ hf : Set.Finite (Set.ofPred P), n < hf.toFinset.card})
+    exact (@hEqOn k fun hf => absurd hf hP_inf).symm
   have hM_eq : ∀ k, M k = jSeq k + dSeq k := by
     intro k
     dsimp [M]

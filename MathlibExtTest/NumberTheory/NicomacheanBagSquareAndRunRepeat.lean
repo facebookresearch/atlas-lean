@@ -51,7 +51,7 @@ example :
     simp [List.range']
   have hρ1 : ρ 1 = 0 := by
     refine IsGreatest.csSup_eq ⟨?_, ?_⟩
-    · show nicomacheanNu _ = 0
+    · change nicomacheanNu _ = 0
       rw [hlist, nicomacheanNu]
       norm_num
     · intro x hx
@@ -95,7 +95,6 @@ example :
     PowerSeries.coeff_mk, PowerSeries.coeff_X_pow, PowerSeries.coeff_X, PowerSeries.coeff_one] at
     hJ0_eq
   norm_num at hJ0_eq
-  simp only [ite_true, ite_false, mul_zero, add_zero, sub_zero, mul_one] at hJ0_eq
   have hJ0 : J 0 = 2 := by omega
   let FM : PowerSeries ℤ := PowerSeries.mk fun k => (M k : ℤ)
   have hM0_eq : (PowerSeries.coeff 0)
@@ -111,7 +110,6 @@ example :
     PowerSeries.coeff_mk, PowerSeries.coeff_X_pow, PowerSeries.coeff_X, PowerSeries.coeff_one] at
     hM0_eq
   norm_num at hM0_eq
-  simp only [ite_true, ite_false, mul_zero, add_zero, sub_zero, mul_one] at hM0_eq
   have hM0 : M 0 = 6 := by omega
   exact ⟨hJ0, hM0, hnu 0⟩
 
