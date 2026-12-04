@@ -813,6 +813,7 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_codex_workflow.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_merge_queue_checks.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_next_task.py -v
@@ -826,6 +827,8 @@ if [[ "$tool_tests" == run ]]; then
       -s "$REPO_ROOT/scripts/import_optimizer" -p 'test_*.py' -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_quality_eval.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_quality_review.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_tau_ceti.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_statement_quality.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_audit_parallel.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_formal_math_sync.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_remerge_bookkeeping.py -v
