@@ -15,12 +15,12 @@ import Mathlib.Data.Fintype.Powerset
 /-!
 # Exact knapsack auction regressions
 
-Every example runs the verified dynamic program `solve` through `Auction.winners`. The main market
-is CS364A Lecture 4's style of instance: capacity `5` and (weight, bid) pairs `(2, 3)`, `(3, 5)`,
-`(5, 7)`. The dynamic program selects the first two bidders for welfare `8`. Critical bids are
-pinned by `Nat.find_eq_iff` against the solver itself, including the two equality cases where the
-solver's fixed tie rule decides: bidder `0` at bid `2` and bidder `1` at bid `4` tie with
-bidder `2` and win, while bidder `2` at bid `8` ties with the pair and loses.
+The allocation and payment examples use the verified solver's `Auction.winners`. Other examples
+check the priority relation, the solver's reported value and cost, and the capacity's bit length.
+The main market has capacity `5` and (weight, bid) pairs `(2, 3)`, `(3, 5)`, `(5, 7)`. The solver
+selects the first two bidders for welfare `8`. The tests use `Nat.find_eq_iff` to pin the critical
+bids against the solver itself. Bidder `0` at bid `2` and bidder `1` at bid `4` each win a tie
+with bidder `2`; bidder `2` at bid `8` loses a tie with the pair.
 -/
 
 open Cslib.Algorithms.Lean.TimeM.Knapsack Cslib.Algorithms.Lean.TimeM.Knapsack.Auction
@@ -108,6 +108,17 @@ example : LaterExcludedFirst (winners w₀ (Function.update b₀ 2 8) 5) {2} :=
   winners_laterExcludedFirst _ _ _ _ (by decide) (by decide)
 example : ¬ LaterExcludedFirst ({2} : Finset (Fin 3)) {0, 1} := by
   unfold LaterExcludedFirst; decide
+
+/-- Under strict inclusion, `{0}` and `{1}` each have a later witness, but the two witnesses
+`{0,2}` and `{1,2}` are incomparable: there is no greatest differing index. -/
+example :
+    let S : Finset (Finset (Fin 3)) := {{0}, {1}}
+    let T : Finset (Finset (Fin 3)) := {{0, 2}, {1, 2}}
+    let D := (S \ T) ∪ (T \ S)
+    LaterExcludedFirst S T ∧ ¬ ∃ j ∈ D, ∀ k ∈ D, k ⊆ j := by
+  dsimp only
+  unfold LaterExcludedFirst
+  decide
 
 /-- Two identical bidders competing for one slot: the earlier index wins. -/
 example : winners ![1, 1] ![4, 4] 1 = {0} := by decide
