@@ -12,6 +12,7 @@ public import Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
 public import MathlibExt.Probability.FiniteMarkovChainConvergence
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.Convex.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -47,9 +48,14 @@ stage payoffs `R = b - c`, `S = -c`, `T = b`, `P = 0` averaged over `v`.
   reactive `p̃`; a deterministic reactive strategy does at least as well as any reactive one; a
   best response to `q` is found among ALLD, ALLC, TFT and ATFT, and `q` is a Nash equilibrium if
   and only if no one of these four earns more against it, comparing the payoffs of every
-  stationary distribution. Its parts are `existsUnique_isStationary_of_mem_Ioo`,
-  `exists_reactive_isStationary`, `exists_deterministic_reactive_ge`,
-  `exists_deterministic_reactive_best_response` and `forall_payoff_le_iff`.
+  stationary distribution.
+
+## Implementation notes
+
+The parts of the main result, `existsUnique_isStationary_of_mem_Ioo`,
+`exists_reactive_isStationary`, `exists_deterministic_reactive_ge`,
+`exists_deterministic_reactive_best_response` and `forall_payoff_le_iff`, are public for the
+pages that build on this one.
 
 ## References
 
@@ -79,8 +85,10 @@ own move `j` and player 1's new move `k`:
 `       [p_DC q_CC, p_DC (1-q_CC), (1-p_DC) q_CD, (1-p_DC)(1-q_CD)],`
 `       [p_DD q_DC, p_DD (1-q_DC), (1-p_DD) q_DD, (1-p_DD)(1-q_DD)]]`.
 
-Player 1 cooperates with probability `p_ij` after the pair `(i, j)`; player 2, whose own last
-move was `j`, then cooperates with probability `q_jk` after player 1's new move `k`.
+When every entry of `p` and of `q` lies in `[0, 1]`, `M_A` is read as the transition matrix of
+the pair of last moves: player 1 cooperates with probability `p_ij` after the pair `(i, j)`, and
+player 2, whose own last move was `j`, then cooperates with probability `q_jk` after player 1's
+new move `k`.
 
 Source: P. S. Park, M. A. Nowak and C. Hilbe, Nature Communications 13 (2022), 737, Methods,
 Eq. 8, and Supplementary Note 1, Eq. (5). -/
@@ -90,16 +98,30 @@ def alternatingMatrix (p q : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
      p 2 * q 0, p 2 * (1 - q 0), (1 - p 2) * q 1, (1 - p 2) * (1 - q 1);
      p 3 * q 2, p 3 * (1 - q 2), (1 - p 3) * q 3, (1 - p 3) * (1 - q 3)]
 
-/- A reactive strategy ignores the player's own last move: `p_CC = p_DC` and `p_CD = p_DD`. -/
+/-- **Reactive strategy in the alternating donation game.** A real vector
+`p = (p_CC, p_CD, p_DC, p_DD)`, indexed `0 = CC`, `1 = CD`, `2 = DC`, `3 = DD` with the player's
+own move first, is reactive when `p_CC = p_DC` and `p_CD = p_DD`: its entries do not depend on
+the player's own last move.
+
+Source: P. S. Park, M. A. Nowak and C. Hilbe, Nature Communications 13 (2022), 737, Model
+description. -/
 def IsReactive (p : Fin 4 → ℝ) : Prop :=
   p 0 = p 2 ∧ p 1 = p 3
 
-/- A deterministic strategy has every entry equal to `0` or `1`. -/
+/-- **Deterministic strategy in the alternating donation game.** A real vector
+`p = (p_CC, p_CD, p_DC, p_DD)` is deterministic when each of its four entries is `0` or `1`.
+
+Source: P. S. Park, M. A. Nowak and C. Hilbe, Nature Communications 13 (2022), 737, Model
+description. -/
 def IsDeterministic (p : Fin 4 → ℝ) : Prop :=
   ∀ i, p i = 0 ∨ p i = 1
 
-/- The effective strategy `p_ε = (1 - ε) p + ε (1 - p)` of a player who flips each intended
-move with probability `ε`. -/
+/-- **Effective strategy with errors in the alternating donation game.** For a real `ε` and a
+real vector `p`, `withErrors ε p` is the vector `p_ε` with entries `(1 - ε) p_i + ε (1 - p_i)`.
+When `ε ∈ [0, 1]` and every entry of `p` lies in `[0, 1]`, it is read as the effective strategy
+of a player using `p` who flips each intended move with probability `ε`.
+
+Source: P. S. Park, M. A. Nowak and C. Hilbe, Nature Communications 13 (2022), 737, Methods. -/
 def withErrors (ε : ℝ) (p : Fin 4 → ℝ) : Fin 4 → ℝ :=
   fun i => (1 - ε) * p i + ε * (1 - p i)
 
@@ -158,9 +180,6 @@ private theorem vecMul_eq_of_eqs {p q v : Fin 4 → ℝ}
   ext j
   fin_cases j
   exacts [h0, h1, h2, h3]
-
-private theorem sum_four (v : Fin 4 → ℝ) : ∑ i, v i = v 0 + v 1 + v 2 + v 3 :=
-  Fin.sum_univ_four v
 
 /- **The alternating transition matrix is stochastic.** If every entry of `p` and of `q`
 lies in `[0, 1]`, then `alternatingMatrix p q` has nonnegative entries and each of its rows sums
@@ -256,17 +275,9 @@ private theorem weightedAvg_mem {a b x y : ℝ} {I : Set ℝ} (hI : I.OrdConnect
   split_ifs with h
   · exact hx
   · have hab : 0 < a + b := lt_of_le_of_ne (add_nonneg ha hb) (Ne.symm h)
-    have hmin : min x y ≤ (a * x + b * y) / (a + b) := by
-      rw [le_div_iff₀ hab]
-      nlinarith [min_le_left x y, min_le_right x y]
-    have hmax : (a * x + b * y) / (a + b) ≤ max x y := by
-      rw [div_le_iff₀ hab]
-      nlinarith [le_max_left x y, le_max_right x y]
-    rcases le_total x y with hxy | hxy
-    · exact hI.out hx hy
-        ⟨by simpa [min_eq_left hxy] using hmin, by simpa [max_eq_right hxy] using hmax⟩
-    · exact hI.out hy hx
-        ⟨by simpa [min_eq_right hxy] using hmin, by simpa [max_eq_left hxy] using hmax⟩
+    convert convex_iff_div.1 (hI.convex (𝕜 := ℝ)) hx hy ha hb hab using 1
+    simp only [smul_eq_mul]
+    field_simp
 
 /- **Reactive marginalization** (Park, Nowak and Hilbe 2022, Supplementary Note 2,
 Proposition 1). If `v` is a stationary distribution of `M_A(p, q)`, it is one of `M_A(p̃, q)`
@@ -359,7 +370,7 @@ private theorem reactive_payoff {b c x y : ℝ} {q v : Fin 4 → ℝ}
     (leaveC q x + leaveD q y) * (v ⬝ᵥ payoffX (b - c) (-c) b 0) =
       b * leaveD q y - c * (x * leaveD q y + y * leaveC q x) := by
   obtain ⟨hbal, hcoop⟩ := reactive_balance hv
-  rw [sum_four] at hs
+  rw [Fin.sum_univ_four] at hs
   rw [dotProduct_payoffX_donation]
   linear_combination (b - c * x + c * y) * hbal +
     (b * leaveD q y - c * x * leaveD q y - c * y * leaveC q x) * hs -
@@ -371,7 +382,7 @@ private theorem reactive_stationary_eq {x y : ℝ} {q v w : Fin 4 → ℝ}
     (hv : v ᵥ* alternatingMatrix ![x, y, x, y] q = v) (hvs : ∑ i, v i = 1)
     (hw : w ᵥ* alternatingMatrix ![x, y, x, y] q = w) (hws : ∑ i, w i = 1)
     (hD : leaveC q x + leaveD q y ≠ 0) : v = w := by
-  rw [sum_four] at hvs hws
+  rw [Fin.sum_univ_four] at hvs hws
   obtain ⟨hbv, -⟩ := reactive_balance hv
   obtain ⟨hbw, -⟩ := reactive_balance hw
   have hmv : (v 0 + v 2) * (leaveC q x + leaveD q y) = leaveD q y := by
@@ -435,7 +446,7 @@ private theorem reactiveDist_isStationary {q : Fin 4 → ℝ} (hq : IsStrategy q
             (mul_nonneg (mul_nonneg hD hy') (hq' _).1)
         | exact add_nonneg (mul_nonneg (mul_nonneg hC hx') (hq' _).2)
             (mul_nonneg (mul_nonneg hD hy') (hq' _).2)
-  · rw [sum_four, r0, r1, r2, r3]
+  · rw [Fin.sum_univ_four, r0, r1, r2, r3]
     linear_combination hs
 
 
@@ -595,9 +606,10 @@ stationary distribution `v'` of `alternatingMatrix d q` with
 one stationary distribution, `d` can be taken with `alternatingMatrix d q` having exactly one.
 
 Source: P. S. Park, M. A. Nowak and C. Hilbe, Nature Communications 13 (2022), 737,
-Supplementary Note 2, Lemma 1 and Proposition 3 (stated there for well-defined payoffs); the
-argument here replaces the derivative in Lemma 1 by a weighted average of endpoint ratios, and
-treats separately the case of several stationary distributions. -/
+Supplementary Note 2, Lemma 1 and Proposition 3 (stated there for well-defined payoffs, without
+the clause on a unique stationary distribution, which is derived here); the argument here
+replaces the derivative in Lemma 1 by a weighted average of endpoint ratios, and treats
+separately the case of several stationary distributions. -/
 theorem exists_deterministic_reactive_ge {b c : ℝ} (hc : 0 ≤ c) {p q v : Fin 4 → ℝ}
     (hp : IsStrategy p) (hpr : IsReactive p) (hq : IsStrategy q)
     (hv : IsStationary (alternatingMatrix p q) v) :
@@ -623,7 +635,7 @@ theorem exists_deterministic_reactive_ge {b c : ℝ} (hc : 0 ≤ c) {p q v : Fin
     · exact ⟨zero_le_one, le_rfl⟩
   obtain ⟨hvM, hv0, hv1⟩ := hv
   have hsum := hv1
-  rw [sum_four] at hsum
+  rw [Fin.sum_univ_four] at hsum
   by_cases hpos : 0 < leaveC q x + leaveD q y
   · obtain ⟨x', y', hx', hy', hpos', hle⟩ := exists_vertex_ge (b := b) (c := c) hq hx hy hpos
     obtain ⟨hr, hd⟩ := hdet x' y' hx' hy'
@@ -751,8 +763,9 @@ stationary distribution `v` of `alternatingMatrix p q`,
 `(v_CC + v_DC) b - (v_CC + v_CD) c` is largest for `d` and `v'`.
 
 Source: P. S. Park, M. A. Nowak and C. Hilbe, Nature Communications 13 (2022), 737,
-Supplementary Note 2, Propositions 1 and 3; the maximum over the stationary distributions of the
-four strategies is attained because they form a compact set. -/
+Supplementary Note 2, Propositions 1 and 3 and the remark after Proposition 3; the maximum over
+the stationary distributions of the four strategies is attained because they form a compact
+set, which is derived here. -/
 theorem exists_deterministic_reactive_best_response {b c : ℝ} (hc : 0 ≤ c) {q : Fin 4 → ℝ}
     (hq : IsStrategy q) :
     ∃ d ∈ ({![0, 0, 0, 0], ![1, 1, 1, 1], ![1, 0, 1, 0], ![0, 1, 0, 1]} : Set (Fin 4 → ℝ)),
@@ -863,10 +876,11 @@ them.
 Source: P. S. Park, M. A. Nowak and C. Hilbe, "Cooperation in alternating interactions with
 memory constraints", Nature Communications 13 (2022), 737: Methods, Eqs. 8–9 and "Calculation of
 payoffs" (item 1), Supplementary Note 1 (item 2), Supplementary Note 2, Proposition 1 (item 3),
-Lemma 1 and Proposition 3 (item 4) and Theorem 1 (items 5 and 6), stated there for payoffs that
-are well defined, and for error rates `0 < ε < 1/2`. The case of several stationary distributions
-in items 4–6, the second half of item 3, the error rates `1/2 ≤ ε < 1` in item 1 and the
-existence of a best response in item 5 are derived here. -/
+Lemma 1 and Proposition 3 (item 4), the remark after Proposition 3 (item 5) and Theorem 1
+(item 6), stated there for payoffs that are well defined, and for error rates `0 < ε < 1/2`.
+The case of several stationary distributions in items 4–6, the second halves of items 3 and 4,
+the error rates `1/2 ≤ ε < 1` in item 1 and the existence of a best response in item 5 are
+derived here. -/
 theorem alternatingMatrix_reactive_reduction {b c : ℝ} (hc : 0 < c) (hcb : c < b) :
     (∀ p q : Fin 4 → ℝ, (∀ i, p i ∈ Ioo (0 : ℝ) 1) → (∀ i, q i ∈ Ioo (0 : ℝ) 1) →
         ∃! v, IsStationary (alternatingMatrix p q) v) ∧
