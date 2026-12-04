@@ -38,7 +38,8 @@ labeled rankings `Label.order` of `CyclicRankAggregation`.
 * Exercise 14.3. The general results are in `CondorcetDomainBounds`: `card_singlePeakedOrders`
   (`2 ^ n` single-peaked orders on `n + 1` alternatives, by deleting the last-ranked endpoint),
   `exists_isCondorcetDomain_ncard_two_pow`, `isCondorcetDomain_pair` and
-  `not_isCondorcetDomain_of_cyclic_triple`. On nine alternatives: `256` single-peaked rankings
+  `not_isCondorcetDomain_of_cyclic_triple`. On nine alternatives (guide alternative `k` is
+  `k - 1 : Fin 9`): `256` single-peaked rankings
   (`card_singlePeaked_nine`) forming a Condorcet domain (`exists_condorcetDomain_nine_ncard`;
   a lower bound only), any two rankings form a Condorcet domain (`pair_domain_nine`), and three
   rankings with a cyclic pattern on `0, 1, 2` rule a domain out (`not_isCondorcetDomain_cyc9`).
@@ -233,7 +234,10 @@ theorem max_condorcetDomain_three :
   ⟨⟨spDomain3, isCondorcetDomain_spDomain3, ncard_spDomain3⟩,
     fun _ hD => ncard_le_four_of_isCondorcetDomain hD⟩
 
-/-! ## Exercise 14.3 on nine alternatives -/
+/-! ## Exercise 14.3 on nine alternatives
+
+The guide's axis `1 < 2 < ⋯ < 9` is `Fin 9` here: guide alternative `k` is `k - 1 : Fin 9`.
+-/
 
 /-- Three alternatives: `2 ^ 2 = 4` single-peaked orders, the four of exercise 10.1. -/
 example : Nat.card (SinglePeakedOrders 3) = 4 := card_singlePeakedOrders 2
