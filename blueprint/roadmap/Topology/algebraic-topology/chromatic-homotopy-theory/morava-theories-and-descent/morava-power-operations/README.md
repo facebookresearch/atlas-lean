@@ -18,3 +18,9 @@ The statements below develop morava power operations.
 - [Algebraic approximation to power operations](algebraic-approximation/README.md)
 
 - [Construction of additive power operations](additive-operation-construction/README.md)
+
+- [Graded operation algebras](graded-operation-algebras/README.md)
+
+- [Critical weights and Frobenius congruences](critical-weights-and-congruences/README.md)
+
+- [Deformation sheaves and power operations](deformation-sheaf-comparison/README.md)
