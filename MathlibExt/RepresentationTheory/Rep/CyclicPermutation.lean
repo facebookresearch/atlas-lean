@@ -237,7 +237,8 @@ theorem cyclicPermutation_two_exact
       subst i
       have hpair : f 0 + f 1 = 0 := by
         rw [cyclicPermutationAugmentation_apply] at hsum
-        simpa only [Fin.sum_univ_two] using hsum
+        change (∑ i : Fin 2, f i) = 0 at hsum
+        exact (Fin.sum_univ_two f).symm.trans hsum
       have hself : f 0 + f 0 = 0 := by
         calc
           f 0 + f 0 = (2 : ℕ) • f 0 := (two_nsmul _).symm
