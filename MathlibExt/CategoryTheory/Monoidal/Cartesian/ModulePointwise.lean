@@ -153,9 +153,8 @@ def presheafOfInternal (M : ModuleObjCat (R ⋙ forget RingCat)) : PresheafOfMod
   map_comp f g := ModuleCat.hom_ext (LinearMap.ext (fun x ↦
     congrArg (fun h ↦ h x) (M.X.map_comp f g)))
 
-/-- For an internal module over the pointwise ring of `R`, the recovered presheaf has component
-`(presheafOfInternal R M).obj X = ModuleCat.of (R.obj X) (M.X.obj X)` and restriction
-`M.X.map f` on elements. -/
+/-- For an internal module over the pointwise ring of `R`, restriction in the recovered
+presheaf satisfies `(presheafOfInternal R M).map f x = M.X.map f x`. -/
 lemma presheafOfInternal_map_apply (M : ModuleObjCat (R ⋙ forget RingCat)) {X Y : Cᵒᵖ}
     (f : X ⟶ Y) (x : M.X.obj X) : (presheafOfInternal R M).map f x = M.X.map f x :=
   rfl

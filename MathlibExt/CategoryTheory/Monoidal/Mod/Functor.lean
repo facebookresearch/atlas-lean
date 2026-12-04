@@ -62,9 +62,10 @@ def mapModObj (F : C ⥤ D) [F.LaxMonoidal]
     simp only [Category.assoc]
     rw [LaxMonoidal.μ_natural_right_assoc]
 
-/-- For an equivariant arrow `f : X ⟶ Y` between `R`-actions in a monoidal category, its image
-under a lax monoidal functor is equivariant for the image actions, with carrier `F.map f`. -/
-lemma mapModObj_hom (F : C ⥤ D) [F.LaxMonoidal]
+/-- For a lax monoidal `F : C ⥤ D` between monoidal categories and an equivariant arrow
+`f : X ⟶ Y` between `R`-actions, `F.map f` is equivariant for the image actions
+`mapModObj F R X` and `mapModObj F R Y`. -/
+lemma isModHom_map (F : C ⥤ D) [F.LaxMonoidal]
     {R X Y : C} [MonObj R] [ModObj R X] [ModObj R Y]
     (f : X ⟶ Y) [IsModHom R f] :
     letI := mapModObj F R X
