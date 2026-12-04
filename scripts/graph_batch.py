@@ -69,7 +69,8 @@ check reads it; and a batch merged through such a refresh counts as merged, whil
 merged head after the last batch's `Graph-sync-through:` commit whose message's first line is a refresh's subject but
 that fails that check, unless scripts/graph-batch-resolved.txt, a code-owned list read from the main being checked,
 names its merge with a reason (see refresh_claim, merged_batch, resolved_merges, last_batch). Every git command the
-tool runs reads git's defaults for the settings that change a merge or a checkout (see pin_git), and every merge takes
+tool runs reads git's defaults for the settings that change a merge or a checkout (see pin_git), every command first
+refuses attributes from $GIT_DIR/info/attributes that would change one (see runner_preflight), and every merge takes
 attributes from the tree alone and refuses a configured merge driver it would reach (see merge_run), so a runner's
 configuration does not change its results.
 
@@ -137,6 +138,11 @@ CHECKOUT_CONFIG = (("core.autocrlf", "false"), ("core.eol", "lf"), ("attr.tree",
 # The merge drivers a merge reaches by name whatever the attributes say: merge.default's and git's own, which a
 # configured driver of the same name would replace (merge_outside).
 BUILTIN_DRIVERS = frozenset({"text", "binary", "union"})
+# The attributes that change how git merges a file, checks it out or compares it with a tree, which
+# $GIT_DIR/info/attributes may not set, directly or through a macro (runner_preflight): git's `binary` macro unsets
+# three of them. The tool's diffs list names and object ids only, which the diff attribute does not change.
+CHANGING_ATTRIBUTES = frozenset({"merge", "conflict-marker-size", "text", "eol", "crlf", "filter", "ident",
+                                 "working-tree-encoding", "binary"})
 # The docstring baseline the scoped sync writes: {"docstrings": {declaration: digest}}, one line a declaration, which a
 # batch's pull request and main both add lines to (merge_digests).
 DIGESTS_PATH = "scripts/wiki-sync.json"
@@ -1963,18 +1969,48 @@ def named_drivers(tree: str) -> frozenset[str]:
                      for token in data.decode("utf-8", "replace").split() if token.startswith("merge="))
 
 
+def attribute_lines(text: str) -> list[tuple[str, list[str]]]:
+    """Each line of a gitattributes file as (its pattern, or `[attr]<name>` for a macro, the names of the attributes it
+    sets, unsets or leaves unspecified), blank and comment lines left out."""
+    lines = [line.split() for line in text.splitlines()]
+    return [(tokens[0], [token.lstrip("-!").split("=", 1)[0] for token in tokens[1:]]) for tokens in lines
+            if tokens and not tokens[0].startswith("#")]
+
+
+def runner_preflight() -> None:
+    """RunnerError when $GIT_DIR/info/attributes sets one of CHANGING_ATTRIBUTES, directly or through a macro it or the
+    checkout's root .gitattributes defines: git applies that file above the tree's own attributes, whatever the command
+    line says, to every merge, checkout and comparison, so it would change what the tool certifies. Other attributes
+    (export-ignore, linguist-*, …) change none of these and pass. main runs it before any command does anything, and
+    merge_outside before each merge."""
+    path = Path(git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes").decode().strip())
+    if not path.is_file():
+        return
+    lines = attribute_lines(path.read_text(encoding="utf-8", errors="replace"))
+    root = blob(commit_of("HEAD"), ".gitattributes") or b""
+    macros = {"binary": ["diff", "merge", "text"]}
+    macros.update({pattern[len("[attr]"):]: names for pattern, names in attribute_lines(root.decode("utf-8", "replace"))
+                   + lines if pattern.startswith("[attr]")})
+
+    def changing(name: str, seen: frozenset[str] = frozenset()) -> bool:
+        return name in CHANGING_ATTRIBUTES or (name in macros and name not in seen
+                                               and any(changing(other, seen | {name}) for other in macros[name]))
+
+    if found := sorted({name for pattern, names in lines if not pattern.startswith("[attr]") for name in names
+                        if changing(name)}):
+        raise RunnerError(f"{path} sets {', '.join(found)}, which change{'s' * (len(found) == 1)} how git merges, "
+                          "checks out or compares files, above the tree's own attributes whatever the command line "
+                          "says: run the tool from a clone whose info/attributes does not set "
+                          f"{'it' if len(found) == 1 else 'them'}, or remove {'it' if len(found) == 1 else 'them'} "
+                          "from that file")
+
+
 def merge_outside(ours: str) -> None:
     """RunnerError when something outside the tree could still change a merge into *ours* that merge_run pins: an
-    attribute that $GIT_DIR/info/attributes sets, which git reads above any other attributes whatever the command line
-    says, or a merge driver git's configuration defines under a name the merge reaches, git's own (BUILTIN_DRIVERS) or
-    one that the .gitattributes files of *ours* name, which git would run instead of its own. A driver nothing
-    names is harmless."""
-    path = Path(git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes").decode().strip())
-    if path.is_file() and any(line.strip() and not line.lstrip().startswith("#")
-                              for line in path.read_text(encoding="utf-8", errors="replace").splitlines()):
-        raise RunnerError(f"{path} sets attributes, which git applies to every merge above the tree's own: the tool "
-                          "merges with the tree's attributes alone, so empty that file, or run the tool from another "
-                          "clone")
+    attribute that $GIT_DIR/info/attributes sets that changes a merge (runner_preflight), or a merge driver git's
+    configuration defines under a name the merge reaches, git's own (BUILTIN_DRIVERS) or one that the .gitattributes
+    files of *ours* name, which git would run instead of its own. A driver nothing names is harmless."""
+    runner_preflight()
     if (drivers := configured_drivers()) and (reached := sorted(drivers & (BUILTIN_DRIVERS | named_drivers(ours)))):
         raise RunnerError(f"git's configuration defines the merge driver{'s' * (len(reached) > 1)} "
                           f"{', '.join(reached)}, which a merge would run instead of git's own: run the tool where "
@@ -3377,6 +3413,7 @@ def main(argv: list[str]) -> int:
     options = parser.parse_args(argv)
     pin_git()
     try:
+        runner_preflight()
         return {"make": make, "verify": run_verify, "refresh": run_refresh, "base": run_base}[options.command](options)
     except (BatchError, sync.GitError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)

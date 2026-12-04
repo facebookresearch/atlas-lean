@@ -3930,7 +3930,7 @@ class Batches(unittest.TestCase):
         info.write_text("# A comment is no attribute.\n* merge=union\n")
         result = self.tool("base")
         self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn(f"{info} sets attributes, which git applies to every merge above the tree's own", result.stderr)
+        self.assertIn(f"{info} sets merge, which changes how git merges, checks out or compares files", result.stderr)
         info.write_text("# A comment is no attribute.\n")
         self.assertEqual(self.tool("base").returncode, 0)
         # A driver the tree's own attributes name is one a merge would run: refused too, while merge.unused stays
@@ -3942,6 +3942,33 @@ class Batches(unittest.TestCase):
         self.assertIn("defines the merge driver custom, which a merge would run", result.stderr)
         self.git("config", "--unset", "merge.custom.driver")
         self.assertIn("outside: nothing", self.tool("base", setup=check).stdout)
+
+    def test_attributes_from_info_that_change_files_stop_every_command_first(self) -> None:
+        # The review's case: verify of a batch from the commit it was made on merges nothing, yet an untracked rule in
+        # $GIT_DIR/info/attributes checks its pages out with CRLF, so the scoped check blamed every page. Every command
+        # now refuses such a rule before it does anything, naming the file; macros that set one count too.
+        commit, through = self.batch_on_main()
+        info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
+        info.parent.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(info.unlink, True)
+        for rules, names in (("*.md text eol=crlf\n", "eol, text"), ("*.json -text\n", "text"),
+                             ("*.md binary\n", "binary"), ("[attr]crlfy text eol=crlf\n*.md crlfy\n", "crlfy"),
+                             ("*.md !merge\n", "merge"), ("*.lean filter=lfs\n", "filter")):
+            with self.subTest(rules=rules):
+                info.write_text(rules)
+                for args in (("base",), ("make", "--base", self.base), ("verify", commit), ("refresh", commit)):
+                    result = self.tool(*args)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f"error: {info} sets {names}, which change", result.stderr)
+                    self.assertNotIn("scoped check", result.stderr)
+        # Attributes that change no merge, checkout or comparison pass, through a refresh and its verify.
+        info.write_text("# Kept for exports.\n\nREADME.md export-ignore\n*.md linguist-documentation\n"
+                        "[attr]docs linguist-documentation\nblueprint/** docs\n")
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_head_with_a_refresh_subject_that_is_no_refresh_is_refused(self) -> None:
         # Its subject names another batch, or a main commit no later than the batch's own: no refresh, for refresh and
