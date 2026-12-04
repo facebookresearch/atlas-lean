@@ -19,3 +19,7 @@ Group actions enrich spaces and spectra with fixed-point data. Representation sp
 
 
 - [Freed hopkins teleman](freed-hopkins-teleman/README.md)
+
+- [Chromatic completion](chromatic-completion/README.md)
+- [Equivariant algebraic k theory](equivariant-algebraic-k-theory/README.md)
+- [Tate constructions](tate-constructions/README.md)

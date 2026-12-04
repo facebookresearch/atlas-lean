@@ -19,6 +19,7 @@ composition of coordinate changes.
 ## Proof depends on
 
 - [Complex cobordism cooperations](mu-cooperations.md)
+- [The split p-typical Lazard coefficient map](formal-groups-and-orientations/p-typical-formal-groups/p-typical-lazard-retract.md)
 
 ## Sources
 
