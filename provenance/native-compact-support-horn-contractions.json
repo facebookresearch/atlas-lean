@@ -1,0 +1,26 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/SSetRealizationCompactSupport.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/Horn.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizedGeneratorCardinal.lean",
+    "MathlibExt/Topology/Convenient/StdSimplex.lean",
+    "MathlibExt/Topology/Convenient/StdSimplexHornRetract.lean",
+    "MathlibExt/Topology/Convenient/StdSimplexHornLocus.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizedHornLocusPolymorphic.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizedHornRetraction.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizedHornHomotopyMap.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizedHornHomotopyEndpoints.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizedHornHomotopy.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/Topology/CompactSupportHornContractions.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18745",
+  "public_sources": [
+    "M. Hovey, Model Categories, Section 2.4.",
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I, Section 1."
+  ],
+  "source_credit": "Original compact-support and horn-contraction formalization contributors; source bodies, existing licenses and author credits retained.",
+  "proof_scope": "Finite subcomplex support for compact realization subsets, the original regular successor-continuum generator bound, standard-simplex delta generation, closed realized horns, and explicit retraction/homotopy endpoint/fixed-point laws in positive dimension.",
+  "validation": "Eleven production modules and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 42 exact full public type/axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
