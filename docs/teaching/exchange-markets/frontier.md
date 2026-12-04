@@ -2,7 +2,7 @@
 
 **As of December 4, 2026.** In [Braverman, Liu, Xue & Zhou, *Hardness of Approximate Hylland–Zeckhauser Equilibria*, v2 (June 2026), §1.3, Open Problem 1](https://arxiv.org/html/2606.00951v2), the unknown is computational hardness. It is not existence of a linear Fisher equilibrium. This is a neighboring *priced fractional assignment* model, not ordinal matching: unlike the Fisher model in Weeks 9–11, every consumer must buy exactly one unit in total.
 
-**Question.** For a positive number of agents and goods of equal cardinality $n$, give each good unit supply. The input is a matrix of rational utility coefficients $u_{ij}\in[0,1]$ (the normalization in §2). A feasible fractional allocation $x$ is nonnegative, with every row and every column summing to one. Write $U_i(x_k)=\sum_j u_{ij}x_{kj}$. Does there exist a fixed constant $\varepsilon>0$, independent of $n$, for which finding an allocation satisfying **both** conditions is PPAD-hard?
+**Question.** For a positive number of agents and goods of equal cardinality $n$, give each good unit supply. For a finitely encoded instance, take rational utility coefficients $u_{ij}$; §2 normalizes them to $[0,1]$. A feasible fractional allocation $x$ is nonnegative, with every row and every column summing to one. Write $U_i(x_k)=\sum_j u_{ij}x_{kj}$. Does there exist a fixed constant $\varepsilon>0$, independent of $n$, for which finding an allocation satisfying **both** conditions is PPAD-hard?
 
 1. For every pair $i,k$, $U_i(x_k)-U_i(x_i)\leq\varepsilon$ (additive envy).
 2. There is no feasible $y$ with $U_i(y_i)\ge U_i(x_i)$ for every $i$ and $\sum_i U_i(y_i)-\sum_i U_i(x_i)\geq\varepsilon n$ (additive relaxed Pareto optimality).

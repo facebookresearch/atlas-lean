@@ -1,3 +1,5 @@
+# Consumers and exchange
+
 [Course home](README.md) · [Proof index](proofs.md)
 
 ## Week 1. Bundles, endowments, trade
@@ -25,7 +27,7 @@ In Atlas, `ExchangeEconomy.IsFeasible E x` is exactly `(∀ i, 0 ≤ x i) ∧ �
 
 **Compute.** With endowments (1,0) and (0,1), compare no trade and a complete swap. **Explain.** At (1,2), can the first agent afford the swap? **Boundary.** Give a nonnegative but infeasible assignment.
 
-Both allocations sum to (1,1); neither requires disposal. After the swap the first agent needs a bundle worth 2 but owns only 1 in value. Assigning the first agent two units of good 1 already exceeds its entire supply: individual nonnegativity cannot repair that.
+Both allocations sum to (1,1); neither requires disposal. After the swap the first agent needs a bundle worth 2 but owns only 1 in value. Giving each agent (1,1) yields nonnegative bundles, but aggregate consumption is (2,2) against supply (1,1): individual nonnegativity cannot repair that.
 
 
 ## Week 2. Budgets at interior and boundary prices
@@ -44,7 +46,7 @@ The budget set is `B(p, w) = {x ∈ X | p · x ≤ w}` (`budgetSet X p w`). On t
 
 > `(hp : ∀ l, 0 < p l) (hB : (budgetSet (consumptionSet L) p w).Nonempty) (hu : ContinuousOn u (budgetSet (consumptionSet L) p w)) : ∃ x, IsMarshallianDemand u (consumptionSet L) p w x`.
 
-The predicate here is `MathlibExt.Economics.Consumer.IsMarshallianDemand`. At a boundary price the budget can be unbounded. With strictly positive prices and negative wealth it is empty.
+The predicate here is `MathlibExt.Economics.Consumer.IsMarshallianDemand`. At a boundary price the budget can be unbounded. With strictly positive prices and negative wealth it is empty; see [`no_demand_negative_wealth`](../../../DomainsTest/Economics/Consumer/MarshallianDemand.lean) at prices (1,2) and wealth −1.
 
 ### Problems and worked solutions
 
