@@ -1,0 +1,23 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/CompactlyGenerated/FiniteRealization.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CompactlyGeneratedGenerators.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CompactlyGeneratedModelClasses.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CompactlyGeneratedSmallObject.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CompactlyGeneratedModelStructure.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/CompactlyGeneratedModelConstruction.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18896",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Theorem 2.1.19 and Section 2.4.",
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I."
+  ],
+  "source_credit": "Original topological and simplicial-model formalization contributors; existing licenses/authors retained, repository license headers supplied where absent.",
+  "proof_scope": "Finite realizations as compactly generated spaces, internal realized boundary/horn generators at the original generator cardinal with universes u and v, inverse-image cofibration/fibration/weak-equivalence classes, both small-object packages, the trivial-fibration equality and horn acyclicity discharged from proved TopCat and Kan-complex results, the opt-in boundary-generated ModelCategory on CompactlyGenerated via two-family Smith recognition, and fixed-cardinal cofibrant-generation data.",
+  "validation": "Five original production modules, the unchanged GeneratedRecognition provider bytes and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions. Seven declaration axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
