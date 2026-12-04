@@ -33,9 +33,9 @@ columns `t⁺ r i`, `t⁻ r i` whose difference is the signed charge. The rows a
 row normalization, forbidden outcomes, and, as selected by `Requirements`, every unilateral
 dominant-strategy deviation (`Function.update r i θ'`, evaluated at the true type `r i`), ex-post
 individual rationality, prior-weighted Bayesian incentive rows and prior-weighted interim
-individual rationality rows. The Bayesian rows use unnormalized weights of an arbitrary joint
-prior, so types of zero marginal mass give vacuous rows while positive-mass types are still
-compared with every report, including zero-mass reports.
+individual rationality rows. Bayesian rows use sums weighted by the joint profile weights.
+When these weights are nonnegative, a type of zero marginal mass imposes vacuous interim rows.
+All types remain possible reports. For signed weights, a zero sum need not imply a zero row.
 
 Main results, over any linearly ordered field (`ℚ` and `ℝ` in particular):
 
