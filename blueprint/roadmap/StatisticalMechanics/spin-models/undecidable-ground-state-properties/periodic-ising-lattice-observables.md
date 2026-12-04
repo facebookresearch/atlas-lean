@@ -22,14 +22,6 @@ Toward a theorem: in the source's construction (section "The Cellular Automata E
 
 For finite Ising lattices, Gu and Perales relate these emergent properties to the NP-completeness of the ground-state decision problem: given an explicitly encoded finite square-lattice Ising Hamiltonian with integer coefficients and an integer threshold $E$, does some configuration have energy at most $E$? A threshold, or equivalently an additive constant in the Hamiltonian, is part of the input; with the threshold fixed at $0$ and no constant the all-zero configuration always has energy $0$ (Gu and Perales, Sections I and V, after Barahona).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Mile Gu, Christian Weedbrook, Álvaro Perales and Michael A. Nielsen, "More really is different", *Physica D: Nonlinear Phenomena* 238(9–10), 2009, pp. 835–839, doi:[10.1016/j.physd.2008.12.016](https://doi.org/10.1016/j.physd.2008.12.016), with an erratum in *Physica D* 239(6), 2010, p. 340, doi:[10.1016/j.physd.2009.12.001](https://doi.org/10.1016/j.physd.2009.12.001) (not read); read in the author version arXiv:0809.0151v1, <https://arxiv.org/abs/0809.0151v1>: the sections "Reductionism and the Periodic Ising Lattice", "The Approach", "The Cellular Automata Encoding" and "Undecidable Macroscopic Observables", Appendix A ("Universality of Ising blocks"), and the "Discussion and Conclusion".
