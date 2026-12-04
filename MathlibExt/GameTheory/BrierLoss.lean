@@ -72,6 +72,12 @@ theorem neg_brierLoss_eq {X : Type*} [Fintype X] [DecidableEq X] (q : X → ℝ)
     ite_true, quadraticRule]
   ring
 
+/-- When coordinate one has reported probability `q`, the two squared categorical errors are
+identical. Binary categorical Brier loss therefore doubles the single-indicator loss. -/
+theorem brierLoss_binary (q : ℝ) (i : Fin 2) :
+    brierLoss ![1 - q, q] i = 2 * ((if i = 1 then 1 else 0) - q) ^ 2 := by
+  fin_cases i <;> simp [brierLoss, Fin.sum_univ_two] <;> ring
+
 /-- Reporting the belief uniquely minimizes expected categorical Brier loss. -/
 theorem isStrictlyProper_neg_brierLoss (X : Type*) [Fintype X] [DecidableEq X] :
     IsStrictlyProper X (fun q i => -brierLoss q i) := by
