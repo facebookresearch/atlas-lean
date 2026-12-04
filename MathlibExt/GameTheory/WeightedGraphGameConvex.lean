@@ -80,10 +80,9 @@ theorem isSupermodularOn_toGame [Fintype Vertex] (G : WeightedGraph Vertex)
     sum_le_sum_of_subset_of_nonneg hAB fun j _ _ => hw e j
   linarith
 
-/-- **A graph game with nonnegative edge weights is convex**: `v(S) + v(T) ≤ v(S ∪ T) + v(S ∩ T)`
-for all coalitions `S` and `T`. Consequently its marginal vectors and its Shapley value are core
-allocations (`CoopGame.IsConvex.isCoreAllocation_marginalVector`,
-`CoopGame.IsConvex.isCoreAllocation_shapleyFormula`). -/
+/-- **A graph game with nonnegative edge weights is convex.** If `0 ≤ G.weight i j` for all
+`i` and `j`, then `G.toGame` is convex: `v(S) + v(T) ≤ v(S ∪ T) + v(S ∩ T)` for all coalitions
+`S` and `T`. -/
 theorem isConvex_toGame [Fintype Vertex] (G : WeightedGraph Vertex) (hw : ∀ i j, 0 ≤ G.weight i j) :
     G.toGame.IsConvex :=
   CoopGame.isConvex_of_isSupermodularOn (G.isSupermodularOn_toGame hw)

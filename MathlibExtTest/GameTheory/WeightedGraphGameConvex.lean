@@ -19,8 +19,7 @@ open MathlibExt.GameTheory.BondarevaShapleyWanted
 
 namespace MathlibExtTest.GameTheory.WeightedGraphGameConvex
 
-/-- A triangle with nonnegative weights `1`, `2`, `3`, and a weight-zero absent edge would
-also be allowed. -/
+/-- A triangle with nonnegative edge weights `1`, `2`, `3`. -/
 def triangle : WeightedGraph (Fin 3) where
   weight := ![![0, 1, 2], ![1, 0, 3], ![2, 3, 0]]
   weight_symm i j := by fin_cases i <;> fin_cases j <;> rfl
@@ -48,7 +47,7 @@ example : triangle.toGame.charFun ↑({0, 1, 2} : Finset (Fin 3)) -
   simp [triangle]
   norm_num
 
-/-- The graph of the course exercise: weights `2`, `2` and `−1` on the edges `01`, `02`, `12`. -/
+/-- A triangle with weights `2`, `2` and `−1` on the edges `01`, `02`, `12`. -/
 def signedTriangle : WeightedGraph (Fin 3) where
   weight := ![![0, 2, 2], ![2, 0, -1], ![2, -1, 0]]
   weight_symm i j := by fin_cases i <;> fin_cases j <;> rfl
