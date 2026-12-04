@@ -68,7 +68,7 @@ example : (ModuleObjCat.linearHomAddGrpObj M N).neg = ModuleObjCat.linearHomNeg 
 example :
     letI := ModuleObjCat.linearHomAddGrpObj M N
     IsCommAddMonObj (ModuleObjCat.linearHom M N) :=
-  ModuleObjCat.linearHomIsCommAddMonObj M N
+  ModuleObjCat.isCommAddMonObj_linearHom M N
 
 example : ModuleObjCat.linearHomZero M N ▷ ModuleObjCat.linearHom M N ≫
     ModuleObjCat.linearHomAdd M N = (λ_ _).hom := ModuleObjCat.linearHomZero_add M N
@@ -142,11 +142,11 @@ example : (ModuleObjCat.linearHomModule M N).moduleObj.toModObj.smul =
     ModuleObjCat.linearHomSMul M N := ModuleObjCat.linearHomModule_smul M N
 
 example : η[R] ▷ ModuleObjCat.linearHom M N ≫ ModuleObjCat.linearHomSMul M N =
-    (λ_ _).hom := ModuleObjCat.linearHomOne_smul M N
+    (λ_ _).hom := ModuleObjCat.linearHom_one_smul M N
 
 example : μ[R] ▷ ModuleObjCat.linearHom M N ≫ ModuleObjCat.linearHomSMul M N =
     (α_ R R _).hom ≫ (R ◁ ModuleObjCat.linearHomSMul M N) ≫
-      ModuleObjCat.linearHomSMul M N := ModuleObjCat.linearHomMul_smul M N
+      ModuleObjCat.linearHomSMul M N := ModuleObjCat.linearHom_mul_smul M N
 
 example {T : C} (c : T ⟶ R) (f g : T ⟶ ModuleObjCat.linearHom M N) :
     lift c (lift f g ≫ ModuleObjCat.linearHomAdd M N) ≫ ModuleObjCat.linearHomSMul M N =
@@ -158,7 +158,7 @@ example {T : C} (c d : T ⟶ R) (f : T ⟶ ModuleObjCat.linearHom M N) :
     lift (lift c d ≫ σ[R]) f ≫ ModuleObjCat.linearHomSMul M N =
       lift (lift c f ≫ ModuleObjCat.linearHomSMul M N)
         (lift d f ≫ ModuleObjCat.linearHomSMul M N) ≫ ModuleObjCat.linearHomAdd M N :=
-  ModuleObjCat.linearHomAdd_smul M N c d f
+  ModuleObjCat.linearHom_add_smul M N c d f
 
 end Scalar
 
