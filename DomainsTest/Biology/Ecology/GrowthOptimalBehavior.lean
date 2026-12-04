@@ -216,7 +216,7 @@ example : {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (fun c' => (∑ _t ∈ Finset.range 1
   rw [(time_averaged_maximizers (Measure.dirac ()) (fun _ _ => (2 : ℝ)) (fun _ _ => 1)
     (fun _ => measurable_const) (fun _ => measurable_const)
     (fun _ => Eventually.of_forall fun _ => ⟨by norm_num, by norm_num⟩)
-    (fun _ => memLp_const _) (fun _ => memLp_const _) 1 one_pos).2.1]
+    (fun _ => integrable_const _) (fun _ => integrable_const _) 1 one_pos).2.1]
   simp only [Nat.cast_one, inv_one, one_smul, Finset.range_one, Finset.sum_singleton,
     Measure.map_const, measure_univ]
   have h : ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂(Measure.dirac ((2 : ℝ), (1 : ℝ))) < 1 := by
