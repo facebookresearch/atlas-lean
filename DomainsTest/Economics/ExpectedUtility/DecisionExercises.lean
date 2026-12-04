@@ -164,8 +164,7 @@ private theorem single_weights (x y : Fin 3) :
 
 /-- A polynomial value of lottery weights with the Allais pattern: `p₁ + (6/5) p₂ + p₁² / 10`,
 where `p₁` is the chance of USD 1M (prize `1`) and `p₂` the chance of USD 5M (prize `2`). It
-restates the witness behind `Allais.exists_isPreferenceRelation_allais`, which the library keeps
-private. -/
+restates the private witness used to prove `Allais.exists_isPreferenceRelation_allais`. -/
 noncomputable def allaisV (p : StdSimplex ℝ (Fin 3)) : ℝ :=
   p.weights 1 + 6 / 5 * p.weights 2 + 1 / 10 * p.weights 1 ^ 2
 
@@ -314,7 +313,7 @@ theorem flat_representations :
 theorem flat_two_calibrations :
     flat.Indiff middle (mix 0 le_rfl zero_le_one (.single 2) (.single 0)) ∧
       flat.Indiff middle (mix 1 zero_le_one le_rfl (.single 2) (.single 0)) ∧
-      mix 0 le_rfl zero_le_one (.single 2) (.single 0) ≠
+      mix (X := Fin 3) 0 le_rfl zero_le_one (.single 2) (.single 0) ≠
         mix 1 zero_le_one le_rfl (.single 2) (.single 0) := by
   refine ⟨⟨trivial, trivial⟩, ⟨trivial, trivial⟩, ?_⟩
   rw [mix_zero, mix_one]
