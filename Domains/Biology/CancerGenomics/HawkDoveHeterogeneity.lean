@@ -53,8 +53,6 @@ states for the mixed strategies of a matrix game, here on the cube `[0, 1]^types
 
 ## Main results
 
-* `isEvolutionarilyStable_pairPayoff_iff`: in a homogeneous population `v / c` is the unique
-  evolutionarily stable strategy.
 * `payoff_eq`: the expansion `U(α, β) = (v / 2) (1 - ∑ I, x I β I) + ∑ J, f_J(β) α J`, Eq. (5).
 * `typePayoff_lt_typePayoff_iff`: when both cells use the same strategy, `U_J < U_I` if and only
   if `α I < α J` (Appendix B).
@@ -207,9 +205,8 @@ Eq. (6). -/
 noncomputable def alphaB3 (n : ℕ) (v c xA xE : ℝ) : ℝ :=
   (((n : ℝ) - 1) * v / c - n * xE) / ((n : ℝ) - n * xA - n * xE - 1)
 
-/-- **Aggression on A above the threshold.** The aggression on type A at the evolutionarily
-stable strategies `(α_A, 1)` of the two-type game and `(α_A, 1, 1)` of the three-type game for
-`x_A > x̄_A`: `α_A = 0` if `x_A ≤ x̄_A + 1 / n`, and
+/-- **Aggression on A above the threshold.** The aggression on type A in the displays before
+Eq. (2) and in Proposition 2 of the source: `α_A = 0` if `x_A ≤ x̄_A + 1 / n`, and
 `α_A = ((n - 1) v / c - n (1 - x_A)) / (n x_A - 1)` otherwise. The source states the two cases
 with `x_A < x̄_A + 1 / n` and `x_A > x̄_A + 1 / n`; both formulas give `0` at
 `x_A = x̄_A + 1 / n`.
