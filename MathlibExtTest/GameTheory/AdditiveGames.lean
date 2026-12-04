@@ -180,3 +180,27 @@ example : IsCoreAllocation partners (fun i => if i = 0 then 3 else -1) ∧
 example (v : CoopGame (Fin 0)) : IsAdditive v ∧ IsCohesive v := by
   have hv : IsAdditive v := ⟨0, fun S => by simp [Subsingleton.elim S ∅, v.empty]⟩
   exact ⟨hv, hv.isCohesive⟩
+
+-- On the infinite player set `ℕ`, finite coalitions are worth `0` and infinite ones `-1`.
+open Classical in
+private noncomputable def finiteZero : CoopGame ℕ where
+  charFun S := if S.Finite then 0 else -1
+  empty := by simp
+
+-- The game is additive with all amounts `0`: additivity constrains only finite coalitions.
+private theorem finiteZero_isAdditive : IsAdditive finiteZero :=
+  ⟨0, fun S => by simp [finiteZero, S.finite_toSet]⟩
+
+-- Every standalone worth is `0`, so the game agrees with the zero game on every finite coalition,
+-- yet it is not the zero game and not monotone (`v(∅) = 0 > -1 = v(ℕ)`): the singletons determine
+-- only the finite coalitions, and the conclusion of `IsAdditive.monotone_iff` fails for this game
+-- on an infinite player set.
+example : IsAdditive finiteZero ∧ (∀ i, finiteZero.charFun {i} = 0) ∧
+    ¬ Monotone finiteZero.charFun ∧ finiteZero ≠ 0 := by
+  have hinf : ¬ (Set.univ : Set ℕ).Finite := Set.infinite_univ
+  refine ⟨finiteZero_isAdditive, fun i => by simp [finiteZero], fun hm => ?_, fun h => ?_⟩
+  · have := hm (Set.empty_subset Set.univ)
+    simp [finiteZero, hinf] at this
+    norm_num at this
+  · have := congrArg (fun v : CoopGame ℕ => v.charFun Set.univ) h
+    simp [finiteZero, hinf, charFun_zero] at this
