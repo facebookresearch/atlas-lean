@@ -421,6 +421,18 @@ lemma ghsiAgreementProb_sum_eq_one (K : Sym2 V → ℝ) (hf : V → ℝ) :
   rw [← Finset.sum_div, hmass]
   exact div_self (pow_ne_zero 2 (ZJ_pos _ _ _).ne')
 
+/-- If `wT a` depends only on the coordinates of `a` in the agreement set of `q` and `wU a` only
+on those in its complement, then `∑ a, wT a * wU a` is the product of the sum of `wT` over the
+agreement coordinates and the sum of `wU` over the disagreement coordinates. -/
+private lemma ghsi_sum_mul_split (q : ConfigSpace V) (wT wU : ConfigSpace V → ℝ)
+    (hwT : ∀ a, wT a = wT (ghsLTComplete q (ghsLSplitEquiv q a).1))
+    (hwU : ∀ a, wU a = wU (ghsLUComplete q (ghsLSplitEquiv q a).2)) :
+    ∑ a : ConfigSpace V, wT a * wU a =
+      (∑ st, wT (ghsLTComplete q st)) * ∑ su, wU (ghsLUComplete q su) :=
+  (Finset.sum_congr rfl fun a _ => congrArg₂ (· * ·) (hwT a) (hwU a)).trans
+    (ghsL_split_sum_product q (fun st => wT (ghsLTComplete q st))
+      (fun su => wU (ghsLUComplete q su)))
+
 lemma ghsiAgreementProb_fkg (K : Sym2 V → ℝ) (hf : V → ℝ)
     (hK : ∀ e, 0 ≤ K e) (hhf : ∀ x, 0 ≤ hf x) :
     FKGLatticeCondition (ghsiAgreementProb G K hf) := by
@@ -439,45 +451,21 @@ lemma ghsiAgreementProb_fkg (K : Sym2 V → ℝ) (hf : V → ℝ)
     have hmass : ghsiFibreMass G K hf q =
         (∑ st : T, fT st) * ∑ su : U, fU su := by
       unfold ghsiFibreMass ghsiFibreWeight
-      calc
-        (∑ a : ConfigSpace V,
-            wJ G.edgeFinset K hf a * wJ G.edgeFinset K hf (ghsLMate q a)) =
-            ∑ a : ConfigSpace V,
-              fT (ghsLSplitEquiv q a).1 * fU (ghsLSplitEquiv q a).2 := by
-          apply Finset.sum_congr rfl
-          intro a _
-          rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight,
-            ghsiTWeight_split, ghsiUWeight_split]
-        _ = _ := ghsL_split_sum_product q fT fU
+      simp_rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight]
+      exact ghsi_sum_mul_split q (ghsiTWeight G K hf q) (ghsiUWeight G K q)
+        (ghsiTWeight_split G K hf q) (ghsiUWeight_split G K q)
     have ht : ghsiTZ G K hf (ghsLAgreeFinset q) =
         (∑ st : T, fT st) * Fintype.card U := by
       unfold ghsiTZ ZJ
-      have hs := ghsL_split_sum_product (V := V) q fT (fun _ : U => (1 : ℝ))
-      rw [show (∑ a : ConfigSpace V,
-          wJ (ghsvp_vertexEdges G.edgeFinset (ghsLAgreeFinset q))
-            (fun e => 2 * K e)
-            (fun x => if x ∈ ghsLAgreeFinset q then 2 * hf x else 0) a) =
-          ∑ a : ConfigSpace V, fT (ghsLSplitEquiv q a).1 * (1 : ℝ) by
-        apply Finset.sum_congr rfl
-        intro a _
-        rw [← ghsiTWeight_eq_wJ_restricted,
-          ghsiTWeight_split]
-        simp [fT]]
-      simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ] using hs
+      simp_rw [← ghsiTWeight_eq_wJ_restricted]
+      simpa [fT, U] using ghsi_sum_mul_split q (ghsiTWeight G K hf q) (fun _ => 1)
+        (ghsiTWeight_split G K hf q) (fun _ => rfl)
     have hu : ghsiUZ G K (ghsLAgreeFinset q)ᶜ =
         Fintype.card T * ∑ su : U, fU su := by
       unfold ghsiUZ ZJ
-      have hs := ghsL_split_sum_product (V := V) q (fun _ : T => (1 : ℝ)) fU
-      rw [show (∑ a : ConfigSpace V,
-          wJ (ghsvp_vertexEdges G.edgeFinset (ghsLAgreeFinset q)ᶜ)
-            (fun e => 2 * K e) (fun _ => 0) a) =
-          ∑ a : ConfigSpace V, (1 : ℝ) * fU (ghsLSplitEquiv q a).2 by
-        apply Finset.sum_congr rfl
-        intro a _
-        rw [← ghsiUWeight_eq_wJ,
-          ghsiUWeight_split]
-        simp [fU]]
-      simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ] using hs
+      simp_rw [← ghsiUWeight_eq_wJ]
+      simpa [fU, T] using ghsi_sum_mul_split q (fun _ => 1) (ghsiUWeight G K q)
+        (fun _ => rfl) (ghsiUWeight_split G K q)
     have hcard : Fintype.card (ConfigSpace V) = Fintype.card T * Fintype.card U := by
       rw [Fintype.card_congr (ghsLSplitEquiv q), Fintype.card_prod]
     rw [ghsiSubsetMass_eq_four_mul_tZ_uZ, ht, hu, hmass, hcard]
@@ -524,117 +512,71 @@ lemma ghsiTWeight_pos (K : Sym2 V → ℝ) (hf : V → ℝ)
   unfold ghsiTWeight
   positivity
 
+/-- If `wT, FT` depend only on the coordinates in the agreement set of `q` and `wU, FU` only on
+those in its complement, then the `wT * wU`-weighted average of `FU * FT` is the `wU`-weighted
+average of `FU` times the `wT`-weighted average of `FT`. -/
+private lemma ghsi_weightedAvg_mul_split (q : ConfigSpace V) (wT FT wU FU : ConfigSpace V → ℝ)
+    (hwT : ∀ a, wT a = wT (ghsLTComplete q (ghsLSplitEquiv q a).1))
+    (hFT : ∀ a, FT a = FT (ghsLTComplete q (ghsLSplitEquiv q a).1))
+    (hwU : ∀ a, wU a = wU (ghsLUComplete q (ghsLSplitEquiv q a).2))
+    (hFU : ∀ a, FU a = FU (ghsLUComplete q (ghsLSplitEquiv q a).2)) :
+    (∑ a : ConfigSpace V, wT a * wU a * (FU a * FT a)) / ∑ a : ConfigSpace V, wT a * wU a =
+      (∑ a : ConfigSpace V, wU a * FU a) / (∑ a : ConfigSpace V, wU a) *
+        ((∑ a : ConfigSpace V, wT a * FT a) / ∑ a : ConfigSpace V, wT a) := by
+  have hT (f : ConfigSpace V → ℝ)
+      (hf : ∀ a, f a = f (ghsLTComplete q (ghsLSplitEquiv q a).1)) :
+      ∑ a : ConfigSpace V, f a = (∑ st, f (ghsLTComplete q st)) *
+        ∑ _su : (v : {v : V // ¬ q v = true}) → Bool, (1 : ℝ) := by
+    simpa only [mul_one] using ghsi_sum_mul_split q f (fun _ => 1) hf (fun _ => rfl)
+  have hU (g : ConfigSpace V → ℝ)
+      (hg : ∀ a, g a = g (ghsLUComplete q (ghsLSplitEquiv q a).2)) :
+      ∑ a : ConfigSpace V, g a = (∑ _st : (v : {v : V // q v = true}) → Bool, (1 : ℝ)) *
+        ∑ su, g (ghsLUComplete q su) := by
+    simpa only [one_mul] using ghsi_sum_mul_split q (fun _ => 1) g (fun _ => rfl) hg
+  have hm : ∑ _st : (v : {v : V // q v = true}) → Bool, (1 : ℝ) ≠ 0 := by simp
+  have hn : ∑ _su : (v : {v : V // ¬ q v = true}) → Bool, (1 : ℝ) ≠ 0 := by simp
+  rw [show (∑ a : ConfigSpace V, wT a * wU a * (FU a * FT a)) =
+      ∑ a : ConfigSpace V, (wT a * FT a) * (wU a * FU a) from
+    Finset.sum_congr rfl fun a _ => by ring]
+  rw [ghsi_sum_mul_split q (fun a => wT a * FT a) (fun a => wU a * FU a)
+      (fun a => congrArg₂ (· * ·) (hwT a) (hFT a)) (fun a => congrArg₂ (· * ·) (hwU a) (hFU a)),
+    ghsi_sum_mul_split q wT wU hwT hwU,
+    hU (fun a => wU a * FU a) (fun a => congrArg₂ (· * ·) (hwU a) (hFU a)), hU wU hwU,
+    hT (fun a => wT a * FT a) (fun a => congrArg₂ (· * ·) (hwT a) (hFT a)), hT wT hwT,
+    mul_div_mul_left _ _ hm, mul_div_mul_right _ _ hn]
+  ring
+
 lemma ghsiFibreUU_eq_uExpectation (K : Sym2 V → ℝ) (hf : V → ℝ)
     (o x : V) (q : ConfigSpace V) :
     ghsiFibreUU G K hf o x q = ghsiUExpectation G K q
       (fun a => uvar a (ghsLMate q a) o * uvar a (ghsLMate q a) x) := by
-  let fT : ((v : {v : V // q v = true}) → Bool) → ℝ := fun st =>
-    ghsiTWeight G K hf q (ghsLTComplete q st)
-  let fU : ((v : {v : V // ¬ q v = true}) → Bool) → ℝ := fun su =>
-    ghsiUWeight G K q (ghsLUComplete q su)
-  let uuObs : ((v : {v : V // ¬ q v = true}) → Bool) → ℝ := fun su =>
-    uvar (ghsLUComplete q su) (ghsLMate q (ghsLUComplete q su)) o *
-      uvar (ghsLUComplete q su) (ghsLMate q (ghsLUComplete q su)) x
-  have hM : ghsiFibreMass G K hf q = ∑ a : ConfigSpace V,
-      fT (ghsLSplitEquiv q a).1 * fU (ghsLSplitEquiv q a).2 := by
-    unfold ghsiFibreMass ghsiFibreWeight
-    apply Finset.sum_congr rfl
-    intro a _
-    rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight,
-      ghsiTWeight_split, ghsiUWeight_split]
-  have hN : ghsiFibreNumerator G K hf
-      (fun a b => uvar a b o * uvar a b x) q = ∑ a : ConfigSpace V,
-      fT (ghsLSplitEquiv q a).1 *
-        (fU (ghsLSplitEquiv q a).2 * uuObs (ghsLSplitEquiv q a).2) := by
-    unfold ghsiFibreNumerator ghsiFibreWeight
-    apply Finset.sum_congr rfl
-    intro a _
-    change (wJ G.edgeFinset K hf a * wJ G.edgeFinset K hf (ghsLMate q a)) *
-      (uvar a (ghsLMate q a) o * uvar a (ghsLMate q a) x) = _
-    rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight,
-      ghsiTWeight_split, ghsiUWeight_split, ghsL_uvar_mul_split]
-    ring
-  have hZU : (∑ a : ConfigSpace V, ghsiUWeight G K q a) =
-      ∑ a : ConfigSpace V, (1 : ℝ) * fU (ghsLSplitEquiv q a).2 := by
-    apply Finset.sum_congr rfl
-    intro a _
-    rw [ghsiUWeight_split]
-    simp [fU]
-  have hNU : (∑ a : ConfigSpace V, ghsiUWeight G K q a *
-      (uvar a (ghsLMate q a) o * uvar a (ghsLMate q a) x)) =
-      ∑ a : ConfigSpace V, (1 : ℝ) *
-        (fU (ghsLSplitEquiv q a).2 * uuObs (ghsLSplitEquiv q a).2) := by
-    apply Finset.sum_congr rfl
-    intro a _
-    rw [ghsiUWeight_split, ghsL_uvar_mul_split]
-    ring
-  have hcross := ghsL_split_cross_product (V := V) q fT (fun _ => (1 : ℝ))
-    (fun su => fU su * uuObs su) fU
-  unfold ghsiFibreUU ghsiFibreExpectation ghsiUExpectation
-  have hm : ghsiFibreMass G K hf q ≠ 0 := (ghsiFibreMass_pos G K hf q).ne'
-  have hu : (∑ a : ConfigSpace V, ghsiUWeight G K q a) ≠ 0 :=
-    (Finset.sum_pos (fun a _ => ghsiUWeight_pos G K q a) Finset.univ_nonempty).ne'
-  field_simp [hm, hu]
-  rw [hN, hM, hZU]
-  rw [show (∑ a, ghsiUWeight G K q a * uvar a (ghsLMate q a) o *
-      uvar a (ghsLMate q a) x) =
-      ∑ a : ConfigSpace V, (1 : ℝ) *
-        (fU (ghsLSplitEquiv q a).2 * uuObs (ghsLSplitEquiv q a).2) by
-      simpa [mul_assoc] using hNU]
-  simpa [mul_comm] using hcross
+  have hzt : (∑ a : ConfigSpace V, ghsiTWeight G K hf q a) ≠ 0 :=
+    (Finset.sum_pos (fun a _ => ghsiTWeight_pos G K hf q a) Finset.univ_nonempty).ne'
+  have h := ghsi_weightedAvg_mul_split q (ghsiTWeight G K hf q) (fun _ => 1)
+    (ghsiUWeight G K q) (fun a => uvar a (ghsLMate q a) o * uvar a (ghsLMate q a) x)
+    (ghsiTWeight_split G K hf q) (fun _ => rfl) (ghsiUWeight_split G K q)
+    (fun a => ghsL_uvar_mul_split q a o x)
+  simp only [mul_one, div_self hzt] at h
+  unfold ghsiFibreUU ghsiFibreExpectation ghsiFibreNumerator ghsiFibreMass ghsiFibreWeight
+    ghsiUExpectation
+  simp_rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight]
+  exact h
 
 lemma ghsiFibreT_eq_tExpectation (K : Sym2 V → ℝ) (hf : V → ℝ)
     (y : V) (q : ConfigSpace V) :
     ghsiFibreT G K hf y q = ghsiTExpectation G K hf q
       (fun a => tvar a (ghsLMate q a) y) := by
-  let fT : ((v : {v : V // q v = true}) → Bool) → ℝ := fun st =>
-    ghsiTWeight G K hf q (ghsLTComplete q st)
-  let fU : ((v : {v : V // ¬ q v = true}) → Bool) → ℝ := fun su =>
-    ghsiUWeight G K q (ghsLUComplete q su)
-  let tObs : ((v : {v : V // q v = true}) → Bool) → ℝ := fun st =>
-    tvar (ghsLTComplete q st) (ghsLMate q (ghsLTComplete q st)) y
-  have hM : ghsiFibreMass G K hf q = ∑ a : ConfigSpace V,
-      fT (ghsLSplitEquiv q a).1 * fU (ghsLSplitEquiv q a).2 := by
-    unfold ghsiFibreMass ghsiFibreWeight
-    apply Finset.sum_congr rfl
-    intro a _
-    rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight,
-      ghsiTWeight_split, ghsiUWeight_split]
-  have hN : ghsiFibreNumerator G K hf (fun a b => tvar a b y) q =
-      ∑ a : ConfigSpace V,
-        (fT (ghsLSplitEquiv q a).1 * tObs (ghsLSplitEquiv q a).1) *
-          fU (ghsLSplitEquiv q a).2 := by
-    unfold ghsiFibreNumerator ghsiFibreWeight
-    apply Finset.sum_congr rfl
-    intro a _
-    change (wJ G.edgeFinset K hf a * wJ G.edgeFinset K hf (ghsLMate q a)) *
-      tvar a (ghsLMate q a) y = _
-    rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight,
-      ghsiTWeight_split, ghsiUWeight_split, ghsL_tvar_split]
-    ring
-  have hZT : (∑ a : ConfigSpace V, ghsiTWeight G K hf q a) =
-      ∑ a : ConfigSpace V, fT (ghsLSplitEquiv q a).1 * (1 : ℝ) := by
-    apply Finset.sum_congr rfl
-    intro a _
-    rw [ghsiTWeight_split]
-    simp [fT]
-  have hNT : (∑ a : ConfigSpace V, ghsiTWeight G K hf q a *
-      tvar a (ghsLMate q a) y) = ∑ a : ConfigSpace V,
-      (fT (ghsLSplitEquiv q a).1 * tObs (ghsLSplitEquiv q a).1) * (1 : ℝ) := by
-    apply Finset.sum_congr rfl
-    intro a _
-    rw [ghsiTWeight_split, ghsL_tvar_split]
-    simp [fT, tObs]
-  have hcross := ghsL_split_cross_product (V := V) q
-    (fun st => fT st * tObs st) fT (fun _ => (1 : ℝ)) fU
-  unfold ghsiFibreT ghsiFibreExpectation ghsiTExpectation
-  have hm : ghsiFibreMass G K hf q ≠ 0 := (ghsiFibreMass_pos G K hf q).ne'
-  have ht : (∑ a : ConfigSpace V, ghsiTWeight G K hf q a) ≠ 0 :=
-    (Finset.sum_pos (fun a _ => ghsiTWeight_pos G K hf q a)
-      Finset.univ_nonempty).ne'
-  field_simp [hm, ht]
-  rw [hN, hM, hZT, hNT]
-  simpa [mul_comm] using hcross.symm
+  have hzu : (∑ a : ConfigSpace V, ghsiUWeight G K q a) ≠ 0 :=
+    (Finset.sum_pos (fun a _ => ghsiUWeight_pos G K q a) Finset.univ_nonempty).ne'
+  have h := ghsi_weightedAvg_mul_split q (ghsiTWeight G K hf q)
+    (fun a => tvar a (ghsLMate q a) y) (ghsiUWeight G K q) (fun _ => 1)
+    (ghsiTWeight_split G K hf q) (fun a => ghsL_tvar_split q a y) (ghsiUWeight_split G K q)
+    (fun _ => rfl)
+  simp only [mul_one, one_mul, div_self hzu] at h
+  unfold ghsiFibreT ghsiFibreExpectation ghsiFibreNumerator ghsiFibreMass ghsiFibreWeight
+    ghsiTExpectation
+  simp_rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight]
+  exact h
 
 /-! ## D. Monotonicity of the fibre expectations -/
 
@@ -779,66 +721,22 @@ lemma ghsiFibreT_eq_agreementMag (K : Sym2 V → ℝ) (hf : V → ℝ)
   · have hqy : q y = true := (mem_ghsLAgreeFinset q y).mp hy
     unfold ghsiAgreementMag ghsvp_vertexCorrField expJ
     rw [ite_eq_left hy]
-    let fT : ((v : {v : V // q v = true}) → Bool) → ℝ := fun st =>
-      ghsiTWeight G K hf q (ghsLTComplete q st)
-    let tObs : ((v : {v : V // q v = true}) → Bool) → ℝ := fun st =>
-      spin (ghsLTComplete q st) y
-    let gO : ((v : {v : V // ¬ q v = true}) → Bool) → ℝ := fun su =>
-      ghsiOutFieldWeight hf q (ghsLUComplete q su)
-    have htvar (a : ConfigSpace V) : tvar a (ghsLMate q a) y = spin a y := by
-      rw [ghsL_tvar_mate, ite_eq_left hqy]
-    have htlocal (a : ConfigSpace V) : spin a y = tObs (ghsLSplitEquiv q a).1 := by
-      unfold tObs spin
+    have htlocal (a : ConfigSpace V) :
+        spin a y = spin (ghsLTComplete q (ghsLSplitEquiv q a).1) y := by
+      unfold spin
       rw [ghsLTComplete_eq_on q a hqy]
-    have hbase (a : ConfigSpace V) : ghsiTWeight G K hf q a =
-        fT (ghsLSplitEquiv q a).1 := by rw [ghsiTWeight_split]
-    have hout (a : ConfigSpace V) : ghsiOutFieldWeight hf q a =
-        gO (ghsLSplitEquiv q a).2 := by rw [ghsiOutFieldWeight_split]
-    have hcross := ghsL_split_cross_product (V := V) q
-      (fun st => fT st * tObs st) fT (fun _ => (1 : ℝ)) gO
-    unfold ghsiTExpectation
-    have hzt : (∑ a : ConfigSpace V, ghsiTWeight G K hf q a) ≠ 0 :=
-      (Finset.sum_pos (fun a _ => ghsiTWeight_pos G K hf q a)
-        Finset.univ_nonempty).ne'
-    have hza : ZJ (ghsvp_vertexEdges G.edgeFinset (ghsLAgreeFinset q))
-        (fun e => 2 * K e) (fun x => 2 * hf x) ≠ 0 := (ZJ_pos _ _ _).ne'
-    field_simp [hzt, hza]
-    have hL1 : (∑ a : ConfigSpace V,
-        ghsiTWeight G K hf q a * tvar a (ghsLMate q a) y) =
-        ∑ a : ConfigSpace V,
-          (fT (ghsLSplitEquiv q a).1 * tObs (ghsLSplitEquiv q a).1) * (1 : ℝ) := by
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [hbase, htvar, htlocal]
-      ring
-    have hL0 : (∑ a : ConfigSpace V, ghsiTWeight G K hf q a) =
-        ∑ a : ConfigSpace V, fT (ghsLSplitEquiv q a).1 * (1 : ℝ) := by
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [hbase]
-      ring
-    have hR1 : (∑ a : ConfigSpace V, spinProd {y} a *
-        wJ (ghsvp_vertexEdges G.edgeFinset (ghsLAgreeFinset q))
-          (fun e => 2 * K e) (fun x => 2 * hf x) a) =
-        ∑ a : ConfigSpace V,
-          (fT (ghsLSplitEquiv q a).1 * tObs (ghsLSplitEquiv q a).1) *
-            gO (ghsLSplitEquiv q a).2 := by
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [ghsi_wJ_field_eq_tWeight_mul_out, hbase, hout]
-      simp only [spinProd, Finset.prod_singleton]
-      rw [htlocal]
-      ring
-    have hR0 : ZJ (ghsvp_vertexEdges G.edgeFinset (ghsLAgreeFinset q))
-        (fun e => 2 * K e) (fun x => 2 * hf x) =
-        ∑ a : ConfigSpace V,
-          fT (ghsLSplitEquiv q a).1 * gO (ghsLSplitEquiv q a).2 := by
-      unfold ZJ
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [ghsi_wJ_field_eq_tWeight_mul_out, hbase, hout]
-    rw [hL1, hL0, hR1, hR0]
-    simpa [mul_comm] using hcross
+    have hzo : (∑ a : ConfigSpace V, ghsiOutFieldWeight hf q a) ≠ 0 :=
+      (Finset.sum_pos (fun a _ => Real.exp_pos _) Finset.univ_nonempty).ne'
+    have h := ghsi_weightedAvg_mul_split q (ghsiTWeight G K hf q) (fun a => spin a y)
+      (ghsiOutFieldWeight hf q) (fun _ => 1) (ghsiTWeight_split G K hf q) htlocal
+      (ghsiOutFieldWeight_split hf q) (fun _ => rfl)
+    simp only [mul_one, one_mul, div_self hzo] at h
+    unfold ghsiTExpectation ZJ
+    simp_rw [ghsL_tvar_mate, ite_eq_left hqy, ghsi_wJ_field_eq_tWeight_mul_out, spinProd,
+      Finset.prod_singleton]
+    rw [← h]
+    congr 1
+    exact Finset.sum_congr rfl fun a _ => by ring
   · have hqy : ¬ q y = true := fun h => hy ((mem_ghsLAgreeFinset q y).mpr h)
     unfold ghsiAgreementMag ghsiTExpectation
     rw [ite_eq_right hy]
@@ -869,73 +767,15 @@ lemma ghsi_fibreFactorization (K : Sym2 V → ℝ) (hf : V → ℝ)
     ghsiFibreExpectation G K hf
         (fun a b => uvar a b o * uvar a b x * tvar a b y) q =
       ghsiFibreUU G K hf o x q * ghsiFibreT G K hf y q := by
-  let fT : ((v : {v : V // q v = true}) → Bool) → ℝ := fun st =>
-    ghsiTWeight G K hf q (ghsLTComplete q st)
-  let fU : ((v : {v : V // ¬ q v = true}) → Bool) → ℝ := fun su =>
-    ghsiUWeight G K q (ghsLUComplete q su)
-  let tObs : ((v : {v : V // q v = true}) → Bool) → ℝ := fun st =>
-    tvar (ghsLTComplete q st) (ghsLMate q (ghsLTComplete q st)) y
-  let uuObs : ((v : {v : V // ¬ q v = true}) → Bool) → ℝ := fun su =>
-    uvar (ghsLUComplete q su) (ghsLMate q (ghsLUComplete q su)) o *
-      uvar (ghsLUComplete q su) (ghsLMate q (ghsLUComplete q su)) x
-  have hweight (a : ConfigSpace V) : ghsiFibreWeight G K hf q a =
-      fT (ghsLSplitEquiv q a).1 * fU (ghsLSplitEquiv q a).2 := by
-    unfold ghsiFibreWeight
-    rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight,
-      ghsiTWeight_split, ghsiUWeight_split]
-  have htobs (a : ConfigSpace V) : tvar a (ghsLMate q a) y =
-      tObs (ghsLSplitEquiv q a).1 := ghsL_tvar_split q a y
-  have huuobs (a : ConfigSpace V) :
-      uvar a (ghsLMate q a) o * uvar a (ghsLMate q a) x =
-        uuObs (ghsLSplitEquiv q a).2 := ghsL_uvar_mul_split q a o x
-  have hUUT : ghsiFibreNumerator G K hf
-      (fun a b => uvar a b o * uvar a b x * tvar a b y) q =
-      ∑ a : ConfigSpace V,
-        (fT (ghsLSplitEquiv q a).1 * tObs (ghsLSplitEquiv q a).1) *
-          (fU (ghsLSplitEquiv q a).2 * uuObs (ghsLSplitEquiv q a).2) := by
-    unfold ghsiFibreNumerator
-    apply Finset.sum_congr rfl
-    intro a _
-    change ghsiFibreWeight G K hf q a *
-      (uvar a (ghsLMate q a) o * uvar a (ghsLMate q a) x *
-        tvar a (ghsLMate q a) y) = _
-    rw [hweight, htobs, huuobs]
-    ring
-  have hMass : ghsiFibreMass G K hf q =
-      ∑ a : ConfigSpace V,
-        fT (ghsLSplitEquiv q a).1 * fU (ghsLSplitEquiv q a).2 := by
-    unfold ghsiFibreMass
-    exact Finset.sum_congr rfl (fun a _ => hweight a)
-  have hT : ghsiFibreNumerator G K hf (fun a b => tvar a b y) q =
-      ∑ a : ConfigSpace V,
-        (fT (ghsLSplitEquiv q a).1 * tObs (ghsLSplitEquiv q a).1) *
-          fU (ghsLSplitEquiv q a).2 := by
-    unfold ghsiFibreNumerator
-    apply Finset.sum_congr rfl
-    intro a _
-    change ghsiFibreWeight G K hf q a * tvar a (ghsLMate q a) y = _
-    rw [hweight, htobs]
-    ring
-  have hUU : ghsiFibreNumerator G K hf
-      (fun a b => uvar a b o * uvar a b x) q =
-      ∑ a : ConfigSpace V,
-        fT (ghsLSplitEquiv q a).1 *
-          (fU (ghsLSplitEquiv q a).2 * uuObs (ghsLSplitEquiv q a).2) := by
-    unfold ghsiFibreNumerator
-    apply Finset.sum_congr rfl
-    intro a _
-    change ghsiFibreWeight G K hf q a *
-      (uvar a (ghsLMate q a) o * uvar a (ghsLMate q a) x) = _
-    rw [hweight, huuobs]
-    ring
-  have hcross := ghsL_split_cross_product (V := V) q
-    (fun st => fT st * tObs st) fT
-    (fun su => fU su * uuObs su) fU
-  unfold ghsiFibreUU ghsiFibreT ghsiFibreExpectation
-  have hm : ghsiFibreMass G K hf q ≠ 0 := (ghsiFibreMass_pos G K hf q).ne'
-  field_simp [hm]
-  rw [hUUT, hMass, hUU, hT]
-  simpa [mul_comm] using hcross
+  rw [ghsiFibreUU_eq_uExpectation, ghsiFibreT_eq_tExpectation]
+  unfold ghsiFibreExpectation ghsiFibreNumerator ghsiFibreMass ghsiFibreWeight
+    ghsiUExpectation ghsiTExpectation
+  simp_rw [ghsi_duplicateWeight_eq_tWeight_mul_uWeight]
+  exact ghsi_weightedAvg_mul_split q (ghsiTWeight G K hf q)
+    (fun a => tvar a (ghsLMate q a) y) (ghsiUWeight G K q)
+    (fun a => uvar a (ghsLMate q a) o * uvar a (ghsLMate q a) x)
+    (ghsiTWeight_split G K hf q) (fun a => ghsL_tvar_split q a y) (ghsiUWeight_split G K q)
+    (fun a => ghsL_uvar_mul_split q a o x)
 
 /-! ## E. The GHS inequality -/
 
