@@ -19,8 +19,8 @@ The examples unfold every definition of the model. The test dissimilarity `D x y
 not symmetric, so swapping the sequence and the center changes the kernel; the test parameter has
 two clusters with different weights `1/4, 3/4`, variances `1, 4` and centers `x 2 = 3`,
 `x 0 = 0`, so swapping indices changes every value. The center-prior and joint-prior examples use
-the three test sequences; the evidence and posterior examples use one observed sequence, where only
-one cluster can have its own center.
+three sequences, except the zero center prior for too many clusters, which uses one; the evidence
+and posterior examples use one observed sequence, where only one cluster can have its own center.
 -/
 
 set_option autoImplicit false
