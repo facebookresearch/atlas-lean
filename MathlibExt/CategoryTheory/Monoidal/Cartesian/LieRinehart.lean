@@ -398,44 +398,50 @@ namespace IsLieRinehartAlgebra
 variable {i : R ⟶ A} [IsRingHom i] {L : C} [ModuleObj A L] {bracket : L ⊗ L ⟶ L}
   {anchor : L ⊗ A ⟶ A} (hA : IsLieRinehartAlgebra i L bracket anchor) (T : C)
 
-/-- The generalized functions form an algebra over the generalized scalars through the ring map
-`r ↦ r ≫ i`. -/
+/-- For a commutative ring object `R`, the generalized functions form an algebra over the
+generalized scalars through the ring map `r ↦ r ≫ i`. -/
 instance : Algebra (T ⟶ R) (hA.Functions T) :=
   RingHom.toAlgebra { IsMonHom.monoidHom i T, IsAddMonHom.addMonoidHom i T with }
 
-/-- The structure map of the stage-wise algebra is postcomposition with `i`. -/
+/-- For a commutative ring object `R`, the structure map of the stage-wise algebra is
+postcomposition with `i`. -/
 lemma algebraMap_functions (r : T ⟶ R) :
     algebraMap (T ⟶ R) (hA.Functions T) r = (r ≫ i : T ⟶ A) := rfl
 
-/-- The generalized scalars act on generalized sections through `r ↦ r ≫ i`. -/
+/-- For a commutative ring object `R`, the generalized scalars act on generalized sections through
+`r ↦ r ≫ i`. -/
 instance : Module (T ⟶ R) (hA.Sections T) :=
   Module.compHom (hA.Sections T) (algebraMap (T ⟶ R) (hA.Functions T))
 
-/-- A generalized scalar `r : T ⟶ R` acts on generalized functions as multiplication by
-`r ≫ i`. -/
+/-- For a commutative ring object `R`, a generalized scalar `r : T ⟶ R` acts on generalized
+functions as multiplication by `r ≫ i`. -/
 lemma functions_smul (r : T ⟶ R) (a : hA.Functions T) :
     r • a = ((r ≫ i) * (show T ⟶ A from a) : T ⟶ A) := rfl
 
-/-- A generalized scalar `r : T ⟶ R` acts on generalized sections as `r ≫ i`. -/
+/-- For a commutative ring object `R`, a generalized scalar `r : T ⟶ R` acts on generalized
+sections as `r ≫ i`. -/
 lemma sections_smul (r : T ⟶ R) (x : hA.Sections T) :
     r • x = ((r ≫ i) • (show T ⟶ L from x) : T ⟶ L) := rfl
 
-/-- The actions of generalized scalars and functions on generalized sections are compatible. -/
+/-- For a commutative ring object `R`, the actions of generalized scalars and functions on
+generalized sections are compatible. -/
 instance : IsScalarTower (T ⟶ R) (hA.Functions T) (hA.Sections T) where
   smul_assoc r a x := mul_smul (r ≫ i) (show T ⟶ A from a) (show T ⟶ L from x)
 
-/-- At every stage `T`, the generalized sections of an internal Lie–Rinehart algebra over
-`i : R ⟶ A` form a Lie algebra over the generalized scalars `T ⟶ R`. -/
+/-- For a commutative ring object `R`, at every stage `T`, the generalized sections of an internal
+Lie–Rinehart algebra over `i : R ⟶ A` form a Lie algebra over the generalized scalars `T ⟶ R`. -/
 instance : LieAlgebra (T ⟶ R) (hA.Sections T) where
   lie_smul r x y := hA.lie_algebraMap_smul x y r
 
-/-- At every stage `T`, the anchor is bilinear over the generalized scalars `T ⟶ R`. -/
+/-- For a commutative ring object `R`, at every stage `T`, the anchor is bilinear over the
+generalized scalars `T ⟶ R`. -/
 instance : LieModule (T ⟶ R) (hA.Sections T) (hA.Functions T) where
   smul_lie r x a := hA.anchor_smul_left (r ≫ i) a x
   lie_smul r x a := hA.anchor_algebraMap_mul x r a
 
-/-- At every stage `T`, an internal Lie–Rinehart algebra over `i : R ⟶ A` gives a Lie–Rinehart
-algebra over `T ⟶ R` of generalized functions `T ⟶ A` and generalized sections `T ⟶ L`. -/
+/-- For a commutative ring object `R`, at every stage `T`, an internal Lie–Rinehart algebra over
+`i : R ⟶ A` gives a Lie–Rinehart algebra over `T ⟶ R` of generalized functions `T ⟶ A` and
+generalized sections `T ⟶ L`. -/
 instance : LieRinehartAlgebra (T ⟶ R) (hA.Functions T) (hA.Sections T) where
 
 end IsLieRinehartAlgebra
