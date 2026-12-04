@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/MotzkinNumber.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9985056ca770d98dd0f484d4ec55d8a23a3cd996c0b1ae31d108a6e5f07e2d9a", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 6bf472232 (Use the hockey-stick convolution API in MotzkinNumber and ShiftedEulerianHankel); Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0069a9c727fa67e95cd0d10fb169ae35be329494ea2e93b83e745a6cff5cc169"}
+  ]
+}

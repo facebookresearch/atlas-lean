@@ -41,7 +41,7 @@ Robertson's secondary theorem says the response of a mean breeding value equals 
 
 ## Proof depends on
 
-- [Price equation](../../population-genetics/natural-selection-fisher-s-theorem-and-the-price/price.md)
+- [Price equation](../../population-genetics/selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/price.md)
 
 ## Sources
 

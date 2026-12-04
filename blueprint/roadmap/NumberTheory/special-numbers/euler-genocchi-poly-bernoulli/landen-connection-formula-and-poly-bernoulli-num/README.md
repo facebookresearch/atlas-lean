@@ -36,7 +36,9 @@
 - [Defining relation of the Landen exponential variable](landen-exp-variable-spec.md)
 - [Generalized poly-Bernoulli numbers of the first kind](generalized-poly-bernoulli-c.md)
 - [Generalized poly-Bernoulli numbers of the second kind](generalized-poly-bernoulli-b.md)
+- [Coefficient expression for $B_n$ at a nonempty index](generalized-poly-bernoulli-b-eq-coeff.md)
 - [Generalized poly-Bernoulli numbers $C_n$ as Taylor coefficients](generalized-poly-bernoulli-c-eq-coeff.md)
+- [Constant coefficient of the Landen exponential variable](constant-coeff-landen-exp-variable.md)
 - [Landen connection formula](multiple-polylog-landen-connection.md)
 - [Sum formula](generalized-multiple-polylog-sum-formula.md)
 - [Generalized Landen connection formula](generalized-multiple-polylog-landen-conn.md)
@@ -45,3 +47,7 @@
 - [Sum formula for generalized poly-Bernoulli numbers $C_n$](generalized-poly-bernoulli-c-sum-formula.md)
 - [Sum formula for generalized poly-Bernoulli numbers $B_n$](generalized-poly-bernoulli-b-sum-formula.md)
 - [Landen formula for generalized poly-Bernoulli numbers $C_n$](generalized-poly-bernoulli-c-landen.md)
+
+## Weight-two values of the zeroth generalized poly-Bernoulli numbers
+
+- [Zeroth generalized poly-Bernoulli numbers for identity forms at weight two](generalized-poly-bernoulli-weight-two-ze.md)

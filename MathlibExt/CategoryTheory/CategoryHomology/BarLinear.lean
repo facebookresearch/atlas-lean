@@ -40,7 +40,8 @@ variable {J : Type uJ} [Category.{vJ} J]
   [HasCoproducts.{max uJ vJ} V]
   {M N : J ⥤ V}
 
-/-- The degreewise coefficient-bar map preserves addition. -/
+/-- For `α,β : M ⟶ N`, the degree-`n` coefficient map preserves their sum:
+`coefficientBarMap (α + β) n = coefficientBarMap α n + coefficientBarMap β n`. -/
 theorem coefficientBarMap_add (α β : M ⟶ N) (n : ℕ) :
     coefficientBarMap (α + β) n = coefficientBarMap α n + coefficientBarMap β n := by
   let η (γ : M ⟶ N) : Discrete.functor (coefficientBarFamily M n) ⟶
@@ -64,7 +65,8 @@ theorem coefficientBarMap_add (α β : M ⟶ N) (n : ℕ) :
       (colim (J := Discrete (ComposableArrows J n)) (C := V)).map (η β)
   rw [hη, Functor.map_add]
 
-/-- Additivity of the simplicial coefficient-bar functor. -/
+/-- The simplicial coefficient-bar functor is additive: its map sends
+`α + β` to the sum of its maps on `α` and `β` in every degree. -/
 instance coefficientBarSimplicialFunctor_additive :
     (coefficientBarSimplicialFunctor (C := J) (A := V)).Additive where
   map_add {M N α β} := by
@@ -102,9 +104,10 @@ private theorem bar_simplicial_scalar_id (M : J ⥤ V) (s : S) :
     s • 𝟙 (CategoryHomology.coefficientBarObj M n.unop.len)
   exact bar_scalar_id M s n.unop.len
 
-/-- Linearity for every coefficient simplicial-bar morphism. `linear_iff` turns the proved
-identity-scalar formula into the arbitrary-map formula using `(s • id) >> f = s • f` and
-functorial composition. -/
+/-- For every semiring `S` and `S`-linear coefficient category, the simplicial
+coefficient-bar functor satisfies `F.map (s • α) = s • F.map α` for every scalar `s : S`
+and coefficient transformation `α`. The identity-scalar characterization `Functor.linear_iff`
+proves this formula for arbitrary transformations from the scalar-identity formulas. -/
 instance coefficientBarSimplicialFunctor_linear :
     Functor.Linear S (CategoryHomology.coefficientBarSimplicialFunctor
       (C := J) (A := V)) := by
