@@ -17,6 +17,7 @@ Choose $T$ to measure a feature the model is supposed to reproduce. For example,
 ## Depends on
 
 - [The posterior predictive distribution](posterior-predictive-distribution.md)
+- [Measurable function](../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Proof depends on
 
