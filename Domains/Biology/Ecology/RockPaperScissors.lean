@@ -52,9 +52,9 @@ replicator equation exactly when every payoff `(A z)ᵢ` equals the mean payoff
 
 Every point `w` with `∑ wᵢ = 1` and three equal payoffs satisfies `wᵢ (n₁ + n₂ + n₃) = nᵢ`. For
 `aᵢ, bᵢ > 0` every `nᵢ` is positive, and at `zᵢ = nᵢ / (n₁ + n₂ + n₃)` every payoff equals
-`(b₁ b₂ b₃ - a₁ a₂ a₃) / (n₁ + n₂ + n₃)`, so `z` is the one interior rest point. Since
-`det A = b₁ b₂ b₃ - a₁ a₂ a₃` (`det_rpsMatrix`), the payoff `zᵀ A z` has the sign of `det A`. The
-source states existence and uniqueness; this explicit solution is derived here.
+`(b₁ b₂ b₃ - a₁ a₂ a₃) / (n₁ + n₂ + n₃)`, so `z` is the one interior rest point. As
+`det A = b₁ b₂ b₃ - a₁ a₂ a₃` (`det_rpsMatrix`), for `aᵢ, bᵢ > 0` the payoff `zᵀ A z` has the sign
+of `det A`. The source states existence and uniqueness; this explicit solution is derived here.
 
 ## References
 
