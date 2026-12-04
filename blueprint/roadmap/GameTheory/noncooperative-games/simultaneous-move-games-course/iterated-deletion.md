@@ -114,4 +114,4 @@ End game $\{r_2\} \times \{R\}$, with payoffs (4, 2). It is terminal because eac
 ### Read the Lean proofs
 
 - [Three legal eliminations, with their witnesses still available](https://github.com/facebookresearch/atlas-lean/blob/a3dcc44cd36d7008d3947051cfc3c02534ecba34/MathlibExtTest/GameTheory/StrategicFormExercises/IteratedDeletion.lean#L91): `elim_pure_stall`, `elim_step_three_support`, `survivorsTwo_not_mem_B`, `orderDependence_payoff_images_ne`.
-- [Nonempty survivors, the round bound and schedule independence](https://github.com/facebookresearch/atlas-lean/blob/4e4f1c927e96f098179d89f01549b695783bce5d/MathlibExt/GameTheory/FiniteRationalizability.lean#L559): `nonempty_of_reflTransGen`, `length_le_of_isStrictDeletionStep`, `eq_of_isStrictDeletionTerminal`.
+- [Nonempty survivors, the round bound and schedule independence](https://github.com/facebookresearch/atlas-lean/blob/ff99ea7ca3baefd298f35bde4734511b21476b33/MathlibExt/GameTheory/FiniteRationalizability.lean#L559): `nonempty_of_reflTransGen`, `length_le_of_isStrictDeletionStep`, `eq_of_isStrictDeletionTerminal`.
