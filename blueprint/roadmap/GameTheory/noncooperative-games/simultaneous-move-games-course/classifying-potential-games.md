@@ -8,7 +8,7 @@ After this unit you can:
 
 1. define exact, ordinal and generalized ordinal potentials in utility form and in cost form, negating utilities and potential together;
 2. compute path integrals along unilateral paths and use the four-cycle test to decide whether a finite game has an exact potential;
-3. prove the four-cycle criterion for two-player finite games and state it for finitely many players;
+3. prove the four-cycle criterion, first for two players and then for any finite number of players;
 4. state and prove the finite characterization of ordinal potential games by weak improvement cycles;
 5. separate the classes with examples that involve ties.
 
