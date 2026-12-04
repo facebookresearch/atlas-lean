@@ -35,7 +35,8 @@ remaining weight can be assigned to the zero price. This uses no interval envelo
 The same scalar inequalities apply to a bidder's allocation and payment at fixed rival reports.
 
 See Hart and Nisan, *Approximate Revenue Maximization with Multiple Items*, §2, for the
-one-good revenue benchmark.
+one-good revenue benchmark, and R. B. Myerson, *Optimal Auction Design*, Mathematics of
+Operations Research 6 (1981), 58–73, for the optimality of a posted price for one buyer.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue
