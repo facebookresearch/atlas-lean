@@ -52,7 +52,7 @@ Read each declaration's hypotheses before using it. Several differ from the text
 
 Each worked solution ends with **Checked in Lean**, which links the exact checks of that exercise: a line of a Lean file in this directory, a library test, or a file in a pending pull request (marked as such, pinned to a commit, and not part of the library at the revision these pages pin). These files are not modules of the library, and the repository's continuous integration does not build them.
 
-**Status.** Several of the files import library modules that are not in `main` at revision [`6f0b82b`](https://github.com/facebookresearch/atlas-lean/tree/6f0b82b3c2de2822f29aa2343786e5ae1a3f0201) (December 4, 2026), so on that `main` those files do not compile yet; they compile on a checkout that also contains the pull requests adding those modules:
+**Status.** Every Lean file in this directory imports at least one library module that is not in `main` at revision [`6f0b82b`](https://github.com/facebookresearch/atlas-lean/tree/6f0b82b3c2de2822f29aa2343786e5ae1a3f0201) (December 4, 2026), so on that `main` none of them compiles yet; they compile on a checkout that also contains the pull requests adding those modules:
 
 | Lean file | Library modules it needs that are not in `main` at `6f0b82b` |
 | --- | --- |
