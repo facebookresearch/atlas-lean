@@ -26,7 +26,7 @@ The proof compares, for a coalition $S$, each member's payment in $\pi$ with wha
 
 ## Exercises
 
-1. **(a)** The complementarity game $u_N$ on $n$ players is worth $1$ on $N$ and $0$ elsewhere. Show it is convex, compute the marginal vector of an order, and describe the core.
+1. **(a)** The complementarity game $u_N$ on $n \ge 1$ players is worth $1$ on $N$ and $0$ elsewhere. Show it is convex, compute the marginal vector of an order, and describe the core.
 2. **(a)** Show that the squared game $v(S) = |S|^2$ on three players is convex, and check that the marginal vector $(1, 3, 5)$ of Week 4, Exercise 4 is in its core.
 3. **(b)** Show that every additive game is convex (with equality), including $v(S) = -|S|$, which is strictly decreasing. What are its marginal vectors?
 4. **(b)** Show that the majority game $[2; 1, 1, 1]$ violates the lattice inequality, and that $[3; 2, 1, 1]$ violates it although its core is nonempty.

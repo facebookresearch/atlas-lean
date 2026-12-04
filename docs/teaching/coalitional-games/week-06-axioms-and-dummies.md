@@ -68,5 +68,5 @@ In ATLAS: SYM is `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_of_areInt
 - **Using "dummy" in AGT's sense with OR's axiom.** AGT's dummy is OR's null player; OR's DUM pays a dummy $v(\{i\})$, which may be nonzero or negative.
 - **"A dummy is null."** Only when $v(\{i\}) = 0$ (Proposition 6.2). Every null player is a dummy.
 - **Reading efficiency as stability.** Exercise 5 is efficient, not individually rational, and the core is empty.
-- **Uniqueness from AGT's three displayed axioms.** The zero map satisfies them; efficiency is needed (Week 7).
+- **Uniqueness from AGT's three displayed axioms.** The zero map satisfies them and, with at least one agent, is not the Shapley value; efficiency is needed (Week 7).
 - **Assuming nonnegative shares.** AGT's Definition 15.25 asks for them; the Shapley formula produces negative ones whenever a dummy has negative worth.

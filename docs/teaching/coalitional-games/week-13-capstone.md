@@ -52,15 +52,15 @@ Each claim below is false, and the check it fails is named.
 
 ## Checked in Lean
 
-Every committee fact above is a theorem about public definitions in [WeightedVotingExamples.lean](../../../MathlibExt/GameTheory/WeightedVotingExamples.lean), where $A, B, C$ are `0, 1, 2` and `vetoGame` is `weightedGame ![2, 1, 1] 3`:
+The declarations below, in [WeightedVotingExamples.lean](../../../MathlibExt/GameTheory/WeightedVotingExamples.lean), prove exactly the claims named in each row; there $A, B, C$ are `0, 1, 2`, `vetoGame` is `weightedGame ![2, 1, 1] 3` and `majorityGame` is `weightedGame ![1, 1, 1] 2`.
 
-| Solution | Declarations in `MathlibExt.GameTheory.WeightedVotingExamples` |
-| --- | --- |
-| 1 | `vetoGame_charFun`, `vetoGame_charFun_AB`, `vetoGame_charFun_AC`, `vetoGame_charFun_BC` |
-| 2 | `univ_order3` (the six orders are all orders), `pivot_orderABC`, `pivot_orderACB`, `pivot_orderBAC`, `pivot_orderBCA`, `pivot_orderCAB`, `pivot_orderCBA`, `shapleyFormula_vetoGame` |
-| 4 | `isVeto_vetoGame_iff`, `isCoreAllocation_vetoGame_iff` |
-| 5 | `shapleyFormula_vetoGame_rejected_AB`, `shapleyFormula_vetoGame_rejected_AC`, `not_isCoreAllocation_shapleyFormula_vetoGame` |
-| 7 | `majorityGame_charFun`, `majorityGame_charFun_pairs`, `majorityGame_charFun_singleton`, `shapleyFormula_majorityGame` |
-| 8 | `isBalancedWeights_halfPairWeights`, `sum_halfPairWeights_mul_majorityGame`, `not_isBalanced_majorityGame`, `not_exists_isCoreAllocation_majorityGame` |
+| Solution | Claim | Declarations in `MathlibExt.GameTheory.WeightedVotingExamples` |
+| --- | --- | --- |
+| 1 | the worth of every coalition; $\{B, C\}$ loses, $\{A, B\}$ and $\{A, C\}$ win | `vetoGame_charFun`, `vetoGame_charFun_BC`, `vetoGame_charFun_AB`, `vetoGame_charFun_AC` |
+| 2 | the six listed orders are all orders, the pivot of each, and $\varphi = (2/3, 1/6, 1/6)$ | `univ_order3`, `pivot_orderABC`, `pivot_orderACB`, `pivot_orderBAC`, `pivot_orderBCA`, `pivot_orderCAB`, `pivot_orderCBA`, `shapleyFormula_vetoGame` |
+| 4 | $A$ is the only veto player; the core is $\{(1, 0, 0)\}$ | `isVeto_vetoGame_iff`, `isCoreAllocation_vetoGame_iff` |
+| 5 | $\{A, B\}$ and $\{A, C\}$ reject $\varphi$, which is not a core allocation | `shapleyFormula_vetoGame_rejected_AB`, `shapleyFormula_vetoGame_rejected_AC`, `not_isCoreAllocation_shapleyFormula_vetoGame` |
+| 7 | the worths of $[2; 1, 1, 1]$ and $\varphi = (1/3, 1/3, 1/3)$ | `majorityGame_charFun`, `majorityGame_charFun_pairs`, `majorityGame_charFun_singleton`, `shapleyFormula_majorityGame` |
+| 8 | the half-pair weights are balanced with weighted worth $3/2$; the game is not balanced; the core is empty | `isBalancedWeights_halfPairWeights`, `sum_halfPairWeights_mul_majorityGame`, `not_isBalanced_majorityGame`, `not_exists_isCoreAllocation_majorityGame` |
 
-Solution 3's dividends are `market_mobiusCoeff` in [ShapleyValueAxioms.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxioms.lean), on the same worth table. The test file [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks the mistakes above that concern vote shares, the losing pair $\{B, C\}$, the equal split and unbalanced pair weights. Solutions 6 and 9 have written proofs only.
+Solution 3's dividends are checked for OR's worth table of the same game as `market_mobiusCoeff` in [ShapleyValueAxioms.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxioms.lean); its subset-formula computation is written only. The test file [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks four of the mistakes above: $A$'s power is not its vote share $2/4$, $\{B, C\}$ does not win, the equal split is not a core allocation of either committee, and weight $1$ on every pair is not balanced. Solutions 6 and 9, the exact-division witness in Solution 5, and the partition check in Solution 8 have written proofs only.

@@ -1,8 +1,8 @@
 # Week 8. Fractional balancing
 
-Every partition of the players gives the grand coalition a test: can the blocks, working separately, earn more than $N$? A game can pass every partition test and still have an empty core. The missing tests are fractional: let each player split one unit of time among several coalitions. This week shows that fractional tests are always necessary for a nonempty core, and Week 9 shows they are sufficient.
+Every partition of the players gives the grand coalition a test: can the blocks, working separately, earn more than $N$? A game can pass every partition test and still have an empty core. The missing tests are fractional: let each player split one unit of participation among several coalitions. This week shows that fractional tests are always necessary for a nonempty core, and Week 9 shows they are sufficient.
 
-**Objectives.** After this week you can check whether a collection of weights is balanced, compute a fractional schedule's earnings, prove weak duality by interchanging sums, and exhibit a cohesive game that fractional weights show to have an empty core.
+**Objectives.** After this week you can check whether a collection of weights is balanced, compute the weighted worth of a fractional cover, prove weak duality by interchanging sums, and exhibit a cohesive game that fractional weights show to have an empty core.
 
 **Uses.** Coalition bounds force efficiency (2.6); the core as an inequality system (3.3).
 
@@ -12,7 +12,7 @@ Every partition of the players gives the grand coalition a test: can the blocks,
 
 **8.1 Definition (OR p. 262; AGT 15.5).** A *balanced collection of weights* assigns $\lambda_S \ge 0$ to each nonempty coalition $S$ so that $\sum_{S \ni i} \lambda_S = 1$ for every player $i$. A game is *balanced* if $\sum_S \lambda_S v(S) \le v(N)$ for every balanced collection.
 
-OR's interpretation: each player has one unit of time to divide among the coalitions containing her; $S$ can be active for a fraction $\lambda_S$ of the time only if all its members are, and then earns $\lambda_S v(S)$. A game is balanced when no feasible schedule earns more than $v(N)$.
+OR's interpretation (p. 262): each player has one unit of time to divide among the coalitions containing her; $S$ can be active for a fraction $\lambda_S$ of the time only if all its members are, and then earns $\lambda_S v(S)$. Read it as a fractional relaxation of coverage, not as a calendar. The coverage equations limit each player's total participation to one unit, but coalitions that share a member cannot literally be active at the same moment: in $[2; 1, 1, 1]$ the three pairs overlap pairwise, so running each for half a unit takes $3/2$ units of calendar time, although each player takes part for exactly one unit. A game is balanced when no fractional cover of the players has weighted worth above $v(N)$.
 
 In ATLAS, `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights w` asks for $w(\varnothing) = 0$, $w(S) \ge 0$ and coverage $\sum_{S \ni j} w(S) = 1$; `MathlibExt.GameTheory.BondarevaShapleyWanted.IsBalanced v` quantifies over nonnegative weights on all coalitions, the empty one included; and `MathlibExt.GameTheory.ApproximateCore.isBalanced_iff_forall_isBalancedWeights` shows that the empty coalition's weight makes no difference, since $v(\varnothing) = 0$ (**ATLAS**).
 
@@ -22,7 +22,7 @@ OR's definition takes the weights in $[0, 1]$; Lemma 8.2 says the upper bound is
 
 > **Theorem 8.3 (weak duality; ATLAS; course proof).** If $x(S) \ge v(S)$ for every nonempty $S$ and $\lambda$ is a balanced collection, then $\sum_S \lambda_S v(S) \le x(N)$. In particular, a game with a nonempty core is balanced.
 
-The proof interchanges two finite sums and is the first half of OR's proof of Proposition 262.1. ATLAS states it in cost orientation as `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights.total_le_weightedCost`: if `IsBalancedWeights w` and $x(S) \le c(S)$ for every $S$, then $x(N) \le \sum_S w(S)\, c(S)$, with no sign condition on $x$ ([CoreDualCertificate.lean](../../../MathlibExt/GameTheory/CoreDualCertificate.lean)). The worth form is the same inequality for $c = -v$ and $-x$ (**ATLAS**). It holds for every coalitionally rational $x$, feasible or not, which is what makes it a certificate tool: one $x$ bounds every schedule.
+The proof interchanges two finite sums and is the first half of OR's proof of Proposition 262.1. ATLAS states it in cost orientation as `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights.total_le_weightedCost`: if `IsBalancedWeights w` and $x(S) \le c(S)$ for every $S$, then $x(N) \le \sum_S w(S)\, c(S)$, with no sign condition on $x$ ([CoreDualCertificate.lean](../../../MathlibExt/GameTheory/CoreDualCertificate.lean)). The worth form is the same inequality for $c = -v$ and $-x$ (**ATLAS**). It holds for every coalitionally rational $x$, feasible or not, which is what makes it a certificate tool: one $x$ bounds the weighted worth of every balanced collection.
 
 > **Proposition 8.4 (course proof; one direction ATLAS).** A collection of weights taking only the values $0$ and $1$ is balanced exactly when the coalitions of weight $1$ form a partition of $N$. Consequently a game is cohesive (OR 258.1) exactly when $\sum_S \lambda_S v(S) \le v(N)$ for every $0/1$ balanced collection.
 
@@ -50,7 +50,7 @@ ATLAS's `MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_indicator` prov
 
 ## Checked in Lean
 
-- Exercises 1–2 and 8.5: [WeightedVotingExamples.lean](../../../MathlibExt/GameTheory/WeightedVotingExamples.lean) proves `isBalancedWeights_halfPairWeights` and `sum_halfPairWeights_mul_majorityGame` (the half-pair schedule earns $3/2$ in $[2; 1, 1, 1]$), and its test file [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks that weight $1$ on every pair is not balanced.
+- Exercises 1–2 and 8.5: [WeightedVotingExamples.lean](../../../MathlibExt/GameTheory/WeightedVotingExamples.lean) proves `isBalancedWeights_halfPairWeights` and `sum_halfPairWeights_mul_majorityGame` (the half-pair cover has weighted worth $3/2$ in $[2; 1, 1, 1]$), and its test file [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks that weight $1$ on every pair is not balanced.
 - Theorem 8.3 for a feasible but not budget-balanced point: [CoreDualCertificate.lean](../../../MathlibExtTest/GameTheory/CoreDualCertificate.lean).
 - Balanced versus integral weights: `fractionalWeights` and `singletonWeights` in [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean).
 - Lemma 8.2, the converse half of Proposition 8.4, and Exercises 3, 4 and 6 have written proofs only.

@@ -69,7 +69,7 @@ OR Exercise 294.2 shows that SYM, DUM and ADD are also each needed.
 - Theorem 7.3 on the same game: the Shapley value is $(2/3, 1/6, 1/6)$.
 - Lemma 7.4 with a negative coefficient: any efficient, symmetric, dummy-respecting payoff for $-2\,u_{\{1,2\}}$ on three players is $(-1, -1, 0)$.
 - Theorem 7.5 at its exact type, and in random-order form.
-- 7.6: the standalone rule satisfies SYM, DUM and ADD and is not efficient on two players; the zero rule violates DUM.
+- 7.6: the standalone rule satisfies SYM, DUM and ADD and is not efficient on two players; the zero rule violates DUM on two players.
 - OR's domain: a sum of unanimity games is cohesive, $-u_N$ is not, the market game is cohesive although its dividend at $N$ is $-1$, and the cohesive form of Proposition 293.1 determines the value of the market game.
 - Exercises 1–4 and Exercise 6's superadditivity have written solutions only.
 

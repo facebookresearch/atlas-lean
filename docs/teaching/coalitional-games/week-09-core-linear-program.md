@@ -1,6 +1,6 @@
 # Week 9. The core as a linear program and its dual
 
-Asking whether the core is empty is asking whether a system of linear inequalities has a solution, and linear programming duality turns a "no" into a short certificate: a balanced collection of weights on which the coalitions, working part-time, beat the grand coalition. This week states the two programs as Jain and Mahdian write them, in cost orientation, translates them to worths, and proves that a game has a nonempty core exactly when no certificate exists.
+Asking whether the core is empty is asking whether a system of linear inequalities has a solution, and linear programming duality turns a "no" into a short certificate: a balanced collection of weights whose weighted worth exceeds the grand coalition's. This week states the two programs as Jain and Mahdian write them, in cost orientation, translates them to worths, and proves that a game has a nonempty core exactly when no certificate exists.
 
 **Objectives.** After this week you can write the two linear programs of a cost-sharing game, translate between cost and worth orientation, prove that a game has a nonempty core exactly when no balanced certificate exists, and produce a certificate for an empty core with signed costs.
 
