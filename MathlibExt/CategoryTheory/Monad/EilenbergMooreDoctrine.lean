@@ -61,16 +61,6 @@ It satisfies the exchange, pentagon and triangle equations of Mathlib's functor 
 scoped instance (B : Type u₀) [Bicategory.{w₀, v₀} B] : Bicategory (MonadBicat B) :=
   inferInstanceAs (Bicategory (LaxFunctor (LocallyDiscrete (Discrete PUnit.{1})) B))
 
-end MonadBicat
-
-end Bicategory.LaxTrans
-
-namespace Monad.EMDoctrine
-
-open scoped Bicategory.LaxTrans.MonadBicat Lax.LaxTrans Lax.LaxTrans.LaxFunctor
-
-namespace Object
-
 /-- The category underlying a monad in `Cat` is its value at the unique context. -/
 abbrev carrier (X : Bicategory.LaxTrans.MonadBicat Cat.{v, u}) : Cat.{v, u} :=
   X.obj ⟨⟨PUnit.unit⟩⟩
@@ -136,21 +126,28 @@ def ofMonad (C : Type u) [Category.{v} C] (T : Monad C) :
 theorem ofMonad_monad (C : Type u) [Category.{v} C] (T : Monad C) :
     monad (ofMonad C T) = T := rfl
 
-end Object
+end MonadBicat
+
+end Bicategory.LaxTrans
+
+namespace Monad.EMDoctrine
+
+open Bicategory.LaxTrans (MonadBicat)
+open scoped Bicategory.LaxTrans.MonadBicat Lax.LaxTrans Lax.LaxTrans.LaxFunctor
 
 namespace OneCell
 
 /-- The carrier functor of a lax transformation between monads in `Cat` is its component
 at the unique context. -/
 abbrev carrier {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y) :
-    Object.carrier X ⥤ Object.carrier Y :=
+    MonadBicat.carrier X ⥤ MonadBicat.carrier Y :=
   (M.app ⟨⟨PUnit.unit⟩⟩).toFunctor
 
 /-- Evaluation of a lax transformation gives `λ : F ⋙ S ⟶ T ⋙ F`, satisfying
 `η^S_(F A) ≫ λ_A = F(η^T_A)` and
 `μ^S_(F A) ≫ λ_A = S(λ_A) ≫ λ_(T A) ≫ F(μ^T_A)`. -/
 def baseChange {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y) :
-    EMBaseChange (Object.monad X) (Object.monad Y) (carrier M) where
+    EMBaseChange (MonadBicat.monad X) (MonadBicat.monad Y) (carrier M) where
   comparison :=
     (M.naturality (𝟙 (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1})))).toNatTrans
   unit_app A := by
@@ -164,14 +161,14 @@ def baseChange {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y) :
 /-- A lax transformation acts on algebras by `(A,a) ↦ (F A,λ_A ≫ F(a))`, and on
 morphisms by the image of their carrier morphisms under `F`. -/
 def lift {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y) :
-    (Object.monad X).Algebra ⥤ (Object.monad Y).Algebra :=
+    (MonadBicat.monad X).Algebra ⥤ (MonadBicat.monad Y).Algebra :=
   (baseChange M).lift
 
 /-- An ordinary monad comparison gives a lax transformation between the corresponding
 monads in `Cat`, with component `F` and naturality component `λ`. -/
 def ofBaseChange {C D : Type u} [Category.{v} C] [Category.{v} D]
     {T : Monad C} {S : Monad D} {F : C ⥤ D} (M : EMBaseChange T S F) :
-    Object.ofMonad C T ⟶ Object.ofMonad D S where
+    MonadBicat.ofMonad C T ⟶ MonadBicat.ofMonad D S where
   app _ := F.toCatHom
   naturality _ := M.comparison.toCatHom₂
   naturality_naturality := by
@@ -249,13 +246,13 @@ end TwoCell
 namespace OneCell
 
 private theorem identity_comparison (X : Bicategory.LaxTrans.MonadBicat Cat.{v, u})
-    (A : Object.carrier X) :
-    (baseChange (𝟙 X)).comparison.app A = 𝟙 ((Object.monad X).obj A) := by
+    (A : MonadBicat.carrier X) :
+    (baseChange (𝟙 X)).comparison.app A = 𝟙 ((MonadBicat.monad X).obj A) := by
   change 𝟙 _ ≫ 𝟙 _ = 𝟙 _
   exact Category.id_comp _
 
 private theorem composite_comparison {X Y Z : Bicategory.LaxTrans.MonadBicat Cat.{v, u}}
-    (M : X ⟶ Y) (N : Y ⟶ Z) (A : Object.carrier X) :
+    (M : X ⟶ Y) (N : Y ⟶ Z) (A : MonadBicat.carrier X) :
     (baseChange (M ≫ N)).comparison.app A =
       (baseChange N).comparison.app ((carrier M).obj A) ≫
         (carrier N).map ((baseChange M).comparison.app A) := by
@@ -266,10 +263,10 @@ private theorem composite_comparison {X Y Z : Bicategory.LaxTrans.MonadBicat Cat
 /-- The identity lax transformation acts as the identity on algebras up to a natural
 isomorphism with identity forward and inverse carrier components. -/
 def liftIdIso (X : Bicategory.LaxTrans.MonadBicat Cat.{v, u}) :
-    lift (𝟙 X) ≅ 𝟭 (Object.monad X).Algebra :=
+    lift (𝟙 X) ≅ 𝟭 (MonadBicat.monad X).Algebra :=
   NatIso.ofComponents
     (fun A => Monad.Algebra.isoMk (Iso.refl _) (by
-      change (Object.monad X).map (𝟙 A.A) ≫ A.a =
+      change (MonadBicat.monad X).map (𝟙 A.A) ≫ A.a =
         ((baseChange (𝟙 X)).comparison.app A.A ≫ A.a) ≫ 𝟙 A.A
       rw [identity_comparison, Functor.map_id, Category.comp_id]
       rfl))
@@ -285,7 +282,7 @@ def liftCompIso {X Y Z : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y
     lift (M ≫ N) ≅ lift M ⋙ lift N :=
   NatIso.ofComponents
     (fun A => Monad.Algebra.isoMk (Iso.refl _) (by
-      change (Object.monad Z).map (𝟙 _) ≫
+      change (MonadBicat.monad Z).map (𝟙 _) ≫
           ((baseChange N).comparison.app ((carrier M).obj A.A) ≫
             (carrier N).map ((baseChange M).comparison.app A.A ≫ (carrier M).map A.a)) =
         ((𝟙 _ ≫ (baseChange N).comparison.app ((carrier M).obj A.A) ≫ 𝟙 _ ≫
@@ -304,7 +301,7 @@ def liftCompIso {X Y Z : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y
 comparison with the same unit and multiplication equations. -/
 def strongBaseChange {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y)
     [IsIso (baseChange M).comparison] :
-    StrongEMBaseChange (Object.monad X) (Object.monad Y) (carrier M) where
+    StrongEMBaseChange (MonadBicat.monad X) (MonadBicat.monad Y) (carrier M) where
   toEMBaseChange := baseChange M
   comparison_isIso := inferInstance
 
@@ -312,7 +309,7 @@ def strongBaseChange {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X �
 is the comparison component, and the inverse carrier is its categorical inverse. -/
 def freeIso {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y)
     [IsIso (baseChange M).comparison] :
-    carrier M ⋙ (Object.monad Y).free ≅ (Object.monad X).free ⋙ lift M :=
+    carrier M ⋙ (MonadBicat.monad Y).free ≅ (MonadBicat.monad X).free ⋙ lift M :=
   (strongBaseChange M).freeIso
 
 end OneCell
@@ -322,7 +319,7 @@ to `(A,a) ↦ (F A,λ_A ≫ F(a))`, and a modification to its carrier components
 and composition isomorphisms have identity carrier maps in both directions. The
 pseudofunctor satisfies both whiskering laws and associator and unitor preservation. -/
 def semantics : Pseudofunctor (Bicategory.LaxTrans.MonadBicat Cat.{v, u}) Cat.{v, max v u} where
-  obj X := Cat.of (Object.monad X).Algebra
+  obj X := Cat.of (MonadBicat.monad X).Algebra
   map M := (OneCell.lift M).toCatHom
   map₂ α := (TwoCell.lift α).toCatHom₂
   map₂_id M := congrArg NatTrans.toCatHom₂ (TwoCell.lift_id M)
@@ -377,30 +374,30 @@ def liftAdjunction {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} {f : X ⟶ 
 
 /-- An indexed family of monads in `Cat` is a pseudofunctor from a bicategory `B` such
 that every evaluated comparison `F ⋙ S ⟶ T ⋙ F` is invertible. -/
-structure IndexedDoctrine (B : Type u₀) [Bicategory.{w₀, v₀} B] where
+structure IndexedMonadFamily (B : Type u₀) [Bicategory.{w₀, v₀} B] where
   /-- The pseudofunctor of monads in `Cat`, lax transformations and modifications. -/
   toPseudofunctor : Pseudofunctor B (Bicategory.LaxTrans.MonadBicat Cat.{v, u})
   /-- Invertibility of each evaluated substitution comparison. -/
   comparison_isIso : ∀ {X Y : B} (f : X ⟶ Y),
     IsIso (OneCell.baseChange (toPseudofunctor.map f)).comparison
 
-namespace IndexedDoctrine
+namespace IndexedMonadFamily
 
 variable {B : Type u₀} [Bicategory.{w₀, v₀} B]
 
 /-- Each evaluated comparison along `f` in an indexed family is invertible. -/
-instance (D : IndexedDoctrine.{w₀, v₀, u₀, v, u} B) {X Y : B} (f : X ⟶ Y) :
+instance (D : IndexedMonadFamily.{w₀, v₀, u₀, v, u} B) {X Y : B} (f : X ⟶ Y) :
     IsIso (OneCell.baseChange (D.toPseudofunctor.map f)).comparison :=
   D.comparison_isIso f
 
 /-- Substitution along `f` identifies free-algebra transports. Its hom carrier at `A` is
 the evaluated comparison component, and its inverse carrier is the component's inverse. -/
-def freeBaseChangeIso (D : IndexedDoctrine.{w₀, v₀, u₀, v, u} B) {X Y : B} (f : X ⟶ Y) :
-    OneCell.carrier (D.toPseudofunctor.map f) ⋙ (Object.monad (D.toPseudofunctor.obj Y)).free ≅
-      (Object.monad (D.toPseudofunctor.obj X)).free ⋙ OneCell.lift (D.toPseudofunctor.map f) :=
+def freeBaseChangeIso (D : IndexedMonadFamily.{w₀, v₀, u₀, v, u} B) {X Y : B} (f : X ⟶ Y) :
+    OneCell.carrier (D.toPseudofunctor.map f) ⋙ (MonadBicat.monad (D.toPseudofunctor.obj Y)).free ≅
+      (MonadBicat.monad (D.toPseudofunctor.obj X)).free ⋙ OneCell.lift (D.toPseudofunctor.map f) :=
   OneCell.freeIso (D.toPseudofunctor.map f)
 
-end IndexedDoctrine
+end IndexedMonadFamily
 
 /-- Any pseudofunctor of monads in `Cat` gives a pseudofunctor of algebra categories by
 composition with `semantics`; invertibility of its evaluated monad comparisons is not required. -/

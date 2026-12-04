@@ -214,7 +214,6 @@ def carrierIso (R : StrongBaseChange P Q F H) : H ⋙ V ≅ U ⋙ F :=
     (Functor.associator H Q.equivalence.functor Q.comonad.forget).symm ≪≫
     Functor.isoWhiskerRight R.liftIso Q.comonad.forget ≪≫
     Functor.associator P.equivalence.functor R.comonadComparison.lift Q.comonad.forget ≪≫
-    Functor.isoWhiskerLeft P.equivalence.functor (Iso.refl _) ≪≫
     (Functor.associator P.equivalence.functor P.comonad.forget F).symm ≪≫
     Functor.isoWhiskerRight P.forgetIso F
 

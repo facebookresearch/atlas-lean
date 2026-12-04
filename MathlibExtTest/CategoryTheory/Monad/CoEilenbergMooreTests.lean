@@ -232,6 +232,7 @@ end CoEilenbergMooreTests.Copresentation
 namespace CoEilenbergMooreTests.MonadSemantics
 
 open CategoryTheory.Monad CategoryTheory.Monad.EMDoctrine
+open Bicategory.LaxTrans (MonadBicat)
 
 open scoped Bicategory.LaxTrans.MonadBicat Lax.LaxTrans Lax.LaxTrans.LaxFunctor
 
@@ -241,71 +242,71 @@ example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
     (OneCell.baseChange (OneCell.ofBaseChange M)).comparison.app A = M.comparison.app A := rfl
 
 example (C : Type u₁) [Category.{v₁} C] (T : Monad C) :
-    Object.monad (Object.ofMonad C T) = T := Object.ofMonad_monad C T
+    (MonadBicat.ofMonad C T).monad = T := MonadBicat.ofMonad_monad C T
 
 example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
     (T : Monad C) (S : Monad D) (F : C ⥤ D) (M : EMBaseChange T S F) (A : T.Algebra) :
     ((OneCell.lift (OneCell.ofBaseChange M)).obj A).A = F.obj A.A := rfl
 
 -- Semantic constraints have identity carrier components in both directions.
-example (X : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}) (A : (Object.monad X).Algebra) :
+example (X : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}) (A : X.monad.Algebra) :
     Monad.Algebra.Hom.f ((semantics.mapId X).inv.toNatTrans.app A) = 𝟙 A.A := rfl
 
 example {X Y Z : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}}
-    (M : X ⟶ Y) (N : Y ⟶ Z) (A : (Object.monad X).Algebra) :
+    (M : X ⟶ Y) (N : Y ⟶ Z) (A : (MonadBicat.monad X).Algebra) :
     Monad.Algebra.Hom.f ((semantics.mapComp M N).hom.toNatTrans.app A) = 𝟙 _ := rfl
 
 -- Semantic action on objects and on modifications.
 example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}}
-    (M : X ⟶ Y) (A : (Object.monad X).Algebra) :
+    (M : X ⟶ Y) (A : (MonadBicat.monad X).Algebra) :
     Monad.Algebra.a ((semantics.map M).toFunctor.obj A) =
       (OneCell.baseChange M).comparison.app A.A ≫ (OneCell.carrier M).map A.a := rfl
 
 example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D] (T : Monad C) (S : Monad D)
     {F Q : C ⥤ D} {M : EMBaseChange T S F} {N : EMBaseChange T S Q}
-    (α : EMBaseChange.TwoCell M N) (A : (Object.monad (Object.ofMonad C T)).Algebra) :
+    (α : EMBaseChange.TwoCell M N) (A : (MonadBicat.monad (MonadBicat.ofMonad C T)).Algebra) :
     Monad.Algebra.Hom.f ((semantics.map₂ (TwoCell.ofBaseChange α)).toNatTrans.app A) =
       α.carrier.app A.A := rfl
 
 -- The inverse free-algebra component is the categorical inverse of the comparison.
 example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}}
     (M : X ⟶ Y) [IsIso (OneCell.baseChange M).comparison]
-    (A : Object.carrier X) :
+    (A : X.carrier) :
     Monad.Algebra.Hom.f ((OneCell.freeIso M).inv.app A) =
       (inv (OneCell.baseChange M).comparison).app A := rfl
 
-example {B : Type} [Bicategory.{0, 0} B] (D : IndexedDoctrine.{0, 0, 0, v₁, u₁} B)
-    {b c : B} (f : b ⟶ c) (A : Object.carrier (D.toPseudofunctor.obj b)) :
+example {B : Type} [Bicategory.{0, 0} B] (D : IndexedMonadFamily.{0, 0, 0, v₁, u₁} B)
+    {b c : B} (f : b ⟶ c) (A : MonadBicat.carrier (D.toPseudofunctor.obj b)) :
     Monad.Algebra.Hom.f ((D.freeBaseChangeIso f).inv.app A) =
       (inv (OneCell.baseChange (D.toPseudofunctor.map f)).comparison).app A := rfl
 
-example {B : Type} [Bicategory.{0, 0} B] (D : IndexedDoctrine.{0, 0, 0, v₁, u₁} B) (b : B) :
+example {B : Type} [Bicategory.{0, 0} B] (D : IndexedMonadFamily.{0, 0, 0, v₁, u₁} B) (b : B) :
     ((algebraSemantics D.toPseudofunctor).obj b : Type _) =
-      (Object.monad (D.toPseudofunctor.obj b)).Algebra := rfl
+      (MonadBicat.monad (D.toPseudofunctor.obj b)).Algebra := rfl
 
 -- The lifted adjunction's unit is the evaluated semantic unit.
 example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g : Y ⟶ X}
-    (A : Bicategory.Adjunction f g) (B : (Object.monad X).Algebra) :
+    (A : Bicategory.Adjunction f g) (B : (MonadBicat.monad X).Algebra) :
     ((liftAdjunction A).unit.app B).f =
       (((semantics.mapId X).inv ≫ semantics.map₂ A.unit ≫
         (semantics.mapComp f g).hom).toNatTrans.app B).f := rfl
 
 -- Counit evaluation uses the inverse compositor, then the counit, then the unitor.
 example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g : Y ⟶ X}
-    (A : Bicategory.Adjunction f g) (B : (Object.monad Y).Algebra) :
+    (A : Bicategory.Adjunction f g) (B : (MonadBicat.monad Y).Algebra) :
     ((liftAdjunction A).counit.app B).f =
       (((semantics.mapComp g f).inv ≫ semantics.map₂ A.counit ≫
         (semantics.mapId Y).hom).toNatTrans.app B).f := rfl
 
 -- The lifted unit and counit have the carrier components of the bicategorical unit and counit.
 example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g : Y ⟶ X}
-    (A : Bicategory.Adjunction f g) (B : (Object.monad X).Algebra) :
+    (A : Bicategory.Adjunction f g) (B : (MonadBicat.monad X).Algebra) :
     ((liftAdjunction A).unit.app B).f = (TwoCell.carrier A.unit).app B.A := by
   change 𝟙 _ ≫ (TwoCell.carrier A.unit).app B.A ≫ 𝟙 _ = _
   rw [Category.id_comp, Category.comp_id]
 
 example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g : Y ⟶ X}
-    (A : Bicategory.Adjunction f g) (B : (Object.monad Y).Algebra) :
+    (A : Bicategory.Adjunction f g) (B : (MonadBicat.monad Y).Algebra) :
     ((liftAdjunction A).counit.app B).f = (TwoCell.carrier A.counit).app B.A := by
   change 𝟙 _ ≫ (TwoCell.carrier A.counit).app B.A ≫ 𝟙 _ = _
   rw [Category.id_comp, Category.comp_id]
@@ -518,12 +519,13 @@ example : (coalgebraAdjunction.unit.app A).f = Multiplicative.ofAdd (1 : ℤ) :=
 example : (coalgebraAdjunction.counit.app A).f = Multiplicative.ofAdd (-1 : ℤ) := rfl
 
 open CategoryTheory.Monad.EMDoctrine
+open Bicategory.LaxTrans (MonadBicat)
 open scoped Bicategory.LaxTrans.MonadBicat Lax.LaxTrans Lax.LaxTrans.LaxFunctor
 
 private def monadObject : Bicategory.LaxTrans.MonadBicat Cat.{0, 0} :=
-  Object.ofMonad C (Monad.id C)
+  MonadBicat.ofMonad C (Monad.id C)
 
-private def algebra : (Object.monad monadObject).Algebra where
+private def algebra : (MonadBicat.monad monadObject).Algebra where
   A := SingleObj.star (Multiplicative ℤ)
   a := 𝟙 (SingleObj.star (Multiplicative ℤ))
   unit := rfl
