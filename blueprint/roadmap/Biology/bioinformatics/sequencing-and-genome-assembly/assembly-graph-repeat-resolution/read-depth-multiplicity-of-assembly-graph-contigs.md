@@ -10,7 +10,7 @@
 
 ## Depends on
 
-- [Depth of coverage of a base](../lander-waterman-coverage-model/depth.md)
+- [Depth of coverage of a base](../../coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/depth.md)
 
 ## Proof sketch
 

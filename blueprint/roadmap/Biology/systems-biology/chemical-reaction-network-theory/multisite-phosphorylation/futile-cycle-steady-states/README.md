@@ -19,4 +19,3 @@
 ## Futile Cycle Steady States Wanted
 
 - [Positive Steady States](positive-steady-states.md)
-- [At most `2n - 1` positive steady states](encard-positive-steady-states-le.md)
