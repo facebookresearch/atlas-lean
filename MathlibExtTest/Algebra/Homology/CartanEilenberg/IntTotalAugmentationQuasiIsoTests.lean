@@ -67,7 +67,7 @@ private def bicomplex (b : ℤ) :
   resolutionZeroTarget (original b)
 
 private def augmentationIso (b : ℤ) : (bicomplex b).flip.X 0 ≅ original b :=
-  resolutionZeroRowIso (original b)
+  HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 (original b)
 
 private abbrev augmentation (b : ℤ) : (bicomplex b).flip.X 0 ⟶ original b :=
   (augmentationIso b).hom
@@ -442,6 +442,41 @@ example : cornerInput ≫ ((grid (-3)).total (ComplexShape.down ℤ)).d (-1) (-2
     (((grid (-3)).total (ComplexShape.down ℤ)).d (-1) (-2))
     (((grid (-3)).total (ComplexShape.down ℤ)).d (-2) (-3)) minusThreeDetector,
     HomologicalComplex.d_comp_d, zero_comp, comp_zero]
+
+/-- The finite containing set includes the upper resolution endpoint. -/
+example : diagonalSupport (-3) (-1) =
+    ({(-1, 0), (-2, 1), (-3, 2)} : Finset (ℤ × ℤ)) := by
+  decide
+
+example : (-3, 2) ∈ diagonalSupport (-3) (-1) := by
+  decide
+
+example : (-4, 3) ∉ diagonalSupport (-3) (-1) := by
+  decide
+
+/-- Below the bound the containing set still has its documented singleton. -/
+example : diagonalSupport (-3) (-4) = ({(-4, 0)} : Finset (ℤ × ℤ)) := by
+  decide
+
+/-- Every actual CE cell on that below-bound diagonal vanishes. -/
+example (p q : ℤ) (hpq : p + q = -4) :
+    IsZero (((model (-3)).bicomplex.X p).X q) :=
+  (model (-3)).cell_isZero_of_total_degree_lt (-3) (-4)
+    (original_zero_below (-3)) (by omega) p q hpq
+
+/-- A genuine nonzero bound cell exercises the nonzero-cell membership API. -/
+example : (-3, 0) ∈ diagonalSupport (-3) (-3) := by
+  apply (model (-3)).cell_mem_diagonalSupport (-3) (-3)
+    (original_zero_below (-3)) (-3) 0 (by omega)
+  let e : (((model (-3)).bicomplex.X (-3)).X 0) ≅ V :=
+    (HomologicalComplex.eval C (ComplexShape.down ℤ) (-3)).mapIso
+      (augmentationIso (-3)) ≪≫ originalAtBoundIso (-3)
+  intro h
+  have hz : e.inv = 0 := h.eq_of_tgt _ _
+  have hV : (𝟙 V) = 0 := by
+    rw [← e.inv_hom_id, hz, zero_comp]
+  have hv := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hV
+  norm_num at hv
 
 #print axioms CategoryTheory.CartanEilenbergResolutionInt.quasiIso_totalAugmentation_of_termwise_bound
 #print axioms CochainComplex.InjectiveCartanEilenbergResolutionInt.quasiIso_productTotalAugmentation_of_termwise_bound

@@ -92,8 +92,9 @@ def resolutionZeroTarget (A : ChainComplex C ℤ) :
   HomologicalComplex₂.flip
     ((HomologicalComplex.single (ChainComplex C ℤ) (ComplexShape.down ℤ) 0).obj A)
 
-/-- The recorded vertical zero law constructs the actual augmentation on
-the full integer resolution grid. -/
+/-- The map to the singleton complex in resolution degree zero is induced by
+the stored row augmentation `Q.aug`; its other resolution coordinates are zero.
+The recorded vertical zero law supplies the required chain-map square. -/
 def resolutionRowAugmentation : Q.bicomplex.flip ⟶
     (HomologicalComplex.single (ChainComplex C ℤ) (ComplexShape.down ℤ) 0).obj A :=
   HomologicalComplex.mkHomToSingle Q.aug (by
@@ -125,8 +126,7 @@ theorem resolutionZeroTarget_cell_isZero (A : ChainComplex C ℤ)
   exact (HomologicalComplex.eval C (ComplexShape.down ℤ) p).map_isZero
     (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℤ) 0 A q hq)
 
-/-- The native singleton comparison identifies the target's actual augmentation row. -/
-def resolutionZeroRowIso (A : ChainComplex C ℤ) :
+private def resolutionZeroRowIso (A : ChainComplex C ℤ) :
     (resolutionZeroTarget A).flip.X 0 ≅ A :=
   HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 A
 
@@ -344,7 +344,9 @@ private theorem boundedSignedCellIso_naturality
   change (φ.f (b + p)).f q ≫ 𝟙 _ = 𝟙 _ ≫ (φ.f (b + p)).f q
   exact (Category.comp_id _).trans (Category.id_comp _).symm
 
-/-- The canonical coordinate map from a signed restricted total to the original total. -/
+/-- The signed nonnegative total coordinate in degree `n` maps to integer total
+degree `b + n`. Its summand `(p,q)` maps to the original coordinate `(b + p,q)`
+through the native cell identification and original total injection. -/
 def boundedTotalXMap
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (b : ℤ) (n : ℕ) [K.HasTotal (ComplexShape.down ℤ)] :
@@ -616,8 +618,9 @@ private theorem d₂_boundedTotalXMap
         smul_smul]
       rw [boundedVerticalSign]
 
-/-- The explicit finite-support coordinate map commutes with both actual
-total differentials, including the boundary and integer-offset sign. -/
+/-- If every original grid cell `K(p,q)` vanishes for `p < b` or `q < 0`, the
+finite-coordinate map commutes with both actual total differentials, including
+the boundary and integer-offset sign. Both support hypotheses are on `K`. -/
 theorem boundedTotalXMap_comm
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (b : ℤ) (i j : ℕ) [K.HasTotal (ComplexShape.down ℤ)]
@@ -640,7 +643,9 @@ theorem boundedTotalXMap_comm
   rw [d₁_boundedTotalXMap K b j p q hBelow h,
     d₂_boundedTotalXMap K b j p q hNeg h]
 
-/-- The actual bounded signed total is the restriction of the original integer total. -/
+/-- If every original grid cell `K(p,q)` vanishes for `p < b` or `q < 0`, its
+signed nonnegative total identifies with the restriction of its integer total
+along `n ↦ b + n`. Both support hypotheses are on the original grid. -/
 def boundedTotalRestrictionIso
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (b : ℤ) [K.HasTotal (ComplexShape.down ℤ)]
@@ -724,7 +729,9 @@ theorem boundedTotalRestrictionIso_hom_f
     boundedTotalXMap K b n at hh
   exact hh
 
-/-- The signed restriction comparison uses the original morphism on each total degree. -/
+/-- If both original grids `K` and `L` vanish for `p < b` or `q < 0`, the signed
+restriction comparison square commutes with their actual bicomplex morphism,
+using its original induced map on each integer total degree. -/
 theorem boundedTotalRestrictionIso_hom_naturality
     {K L : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)}
     (φ : K ⟶ L) (b : ℤ)
@@ -749,8 +756,9 @@ theorem boundedTotalRestrictionIso_hom_naturality
       (HomologicalComplex₂.total.map φ (ComplexShape.down ℤ)).f (b + n)
   exact (boundedTotalXMap_naturality φ b n).symm
 
-/-- The original total comparison is natural through actual zero extension,
-the actual signed total map and the supported reconstruction isomorphism. -/
+/-- If both original grids `K` and `L` vanish for `p < b` or `q < 0`, the total
+comparison square commutes with their actual bicomplex morphism through zero
+extension, the signed total map and the supported reconstruction isomorphism. -/
 theorem boundedTotalIso_hom_naturality
     {K L : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)}
     (φ : K ⟶ L) (b : ℤ)
@@ -837,7 +845,8 @@ theorem quasiIso_totalMap_augmentationBicomplexMap
   exact quasiIso_of_comp_left (boundedTotalIso Q.bicomplex b hKBelow hKNeg).hom
     (HomologicalComplex₂.total.map Q.augmentationBicomplexMap (ComplexShape.down ℤ))
 
-/-- The original target augmentation on its native total. -/
+/-- The target-total map to `A` uses the native singleton identification on the
+summand `(n,0)` in total degree `n`, and is zero on every other summand. -/
 def resolutionZeroTotalAugmentation (A : ChainComplex C ℤ)
     [(resolutionZeroTarget A).HasTotal (ComplexShape.down ℤ)] :
     (resolutionZeroTarget A).total (ComplexShape.down ℤ) ⟶ A :=
@@ -934,13 +943,15 @@ theorem quasiIso_totalAugmentation_of_termwise_bound
     (HomologicalComplex₂.total.map Q.augmentationBicomplexMap (ComplexShape.down ℤ))
     (resolutionZeroTotalAugmentation A)
 
-/-- Explicit finite diagonal support in the original integer coordinates. -/
+/-- A finite containing set of diagonal coordinates: the pairs `(n-q,q)` with
+`0 ≤ q ≤ max (n-b) 0`, including both endpoints. The actual nonzero CE cells on
+the diagonal belong to this set under the original bound. For `n < b`, its
+value is the singleton `{(n,0)}` while every CE cell on that diagonal vanishes. -/
 def diagonalSupport (b n : ℤ) : Finset (ℤ × ℤ) :=
   (Finset.range ((n - b).toNat + 1)).image
     (fun q : ℕ => (n - (q : ℤ), (q : ℤ)))
 
-/-- The actual original-complex bound propagates to every entry of its CE column. -/
-theorem cell_isZero_of_original_bound (b : ℤ)
+private theorem cell_isZero_of_original_bound (b : ℤ)
     (hA : ∀ p : ℤ, p < b → IsZero (A.X p)) (p q : ℤ) (hp : p < b) :
     IsZero ((Q.bicomplex.X p).X q) :=
   Q.col_zero p (hA p hp) q
@@ -966,7 +977,7 @@ theorem totalDegree_isZero_of_original_bound
   exact (Q.cell_isZero_of_total_degree_lt b n hA hn p q hpq).eq_of_src _ _
 
 /-- Every nonzero entry on a fixed total diagonal belongs to the
-explicit finite support determined by the original bound. -/
+explicit finite containing set determined by the original bound. -/
 theorem cell_mem_diagonalSupport (b n : ℤ)
     (hA : ∀ p : ℤ, p < b → IsZero (A.X p)) (p q : ℤ) (hpq : p + q = n)
     (hcell : ¬ IsZero ((Q.bicomplex.X p).X q)) : (p, q) ∈ diagonalSupport b n := by
