@@ -1240,4 +1240,365 @@ theorem not_isAttractor_theta_zero (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 �
   have hge : θ₁ ≤ 0 := ge_of_tendsto hlim ((eventually_ge_atTop 0).mono fun t ht => hγθ t ht)
   linarith
 
+/-! ### Best responses, incentives and the follow-the-crowd responses -/
+
+-- The best responses are the minimizers over `[0, 1]` of the utility.
+theorem bestResponses_eq_minimizers (k : ℕ) (θ ψ : ℝ) :
+    bestResponses P C k θ ψ =
+      {q | q ∈ Icc (0 : ℝ) 1 ∧ IsMinOn (fun q' => utility P C k q' θ ψ) (Icc 0 1) q} := rfl
+
+-- A positive net cost of vaccinating makes `0` the unique best response.
+theorem bestResponses_eq_zero {k : ℕ} {θ ψ : ℝ} (h : 0 < incentive P C k θ ψ) :
+    bestResponses P C k θ ψ = {0} :=
+  PrematureVaccineESS.affineBestResponses_eq_zero h
+
+-- A negative net cost of vaccinating makes `1` the unique best response.
+theorem bestResponses_eq_one {k : ℕ} {θ ψ : ℝ} (h : incentive P C k θ ψ < 0) :
+    bestResponses P C k θ ψ = {1} :=
+  PrematureVaccineESS.affineBestResponses_eq_one h
+
+-- A unique best response is `0` with a positive net cost or `1` with a negative one.
+theorem eq_of_bestResponses_eq_singleton {k : ℕ} {θ ψ q : ℝ}
+    (h : bestResponses P C k θ ψ = {q}) :
+    (q = 0 ∧ 0 < incentive P C k θ ψ) ∨ (q = 1 ∧ incentive P C k θ ψ < 0) :=
+  PrematureVaccineESS.eq_of_affineBestResponses_eq_singleton h
+
+-- For `λ ≥ 0`, `ν_b > 0`, `ν_e ≥ 0` and `c_{v_2}, c̄_{v_2} > 0`, along states with `ψ ≥ 0` that
+-- tend to `x` with `θ(x), ψ(x) ≥ 0`, the net cost of vaccinating tends to that at `x`.
+theorem tendsto_incentive (hlam : 0 ≤ P.lam) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe)
+    (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) (k : ℕ) {l : Filter ℝ} {y : ℝ → Fin 3 → ℝ}
+    {x : Fin 3 → ℝ} (hy : Tendsto y l (𝓝 x)) (hy1 : ∀ᶠ ε in l, 0 ≤ y ε 1) (hx0 : 0 ≤ x 0)
+    (hx1 : 0 ≤ x 1) :
+    Tendsto (fun ε => incentive P C k (y ε 0) (y ε 1)) l (𝓝 (incentive P C k (x 0) (x 1))) := by
+  have h0 := tendsto_pi_nhds.1 hy 0
+  have h1 := tendsto_pi_nhds.1 hy 1
+  have hside : Tendsto (fun ε => PrematureVaccineESS.sideEffectCost (toPrematureCosts C) (y ε 1))
+      l (𝓝 (PrematureVaccineESS.sideEffectCost (toPrematureCosts C) (x 1))) :=
+    (PrematureVaccineESS.continuousWithinAt_sideEffectCost (C := toPrematureCosts C) hcv2 hcvBar
+      hx1).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨h1, hy1⟩)
+  have hden : P.lam * x 0 + avail P (x 1) ≠ 0 := by
+    unfold avail; have := mul_nonneg hlam hx0; have := mul_nonneg hνe hx1; linarith
+  have hprob : Tendsto (fun ε => infectionProb P (y ε 0) (y ε 1)) l
+      (𝓝 (infectionProb P (x 0) (x 1))) := by
+    unfold infectionProb avail at *
+    exact (h0.const_mul P.lam).div ((h0.const_mul P.lam).add
+      (tendsto_const_nhds.add (h1.const_mul P.νe))) hden
+  unfold incentive
+  exact (((tendsto_const_nhds.add (tendsto_const_nhds.mul hside)).sub
+    (hprob.mul tendsto_const_nhds)).sub tendsto_const_nhds)
+
+-- The follow-the-crowd response `min {β ψ, 1}`.
+noncomputable abbrev fc (β : ℝ) : ℝ → ℝ → ℝ := response (fun _ ψ => ψ) β
+
+-- For `β ≥ 0`, the follow-the-crowd response takes values in `[0, 1]` on the triangle.
+theorem fc_mem_Icc {β : ℝ} (hβ : 0 ≤ β) (θ ψ : ℝ) (h : (θ, ψ) ∈ triangle) :
+    0 ≤ fc β θ ψ ∧ fc β θ ψ ≤ 1 :=
+  ⟨le_min (mul_nonneg hβ h.2.1) zero_le_one, min_le_right _ _⟩
+
+-- For `β ≥ 0`, the follow-the-crowd response is Lipschitz.
+theorem lipschitzWith_fc {β : ℝ} (hβ : 0 ≤ β) :
+    LipschitzWith (Real.toNNReal β) (Function.uncurry (fc β)) := by
+  apply LipschitzWith.of_dist_le_mul
+  rintro ⟨a, b⟩ ⟨c, d⟩
+  simp only [Function.uncurry_apply_pair, fc, response, Real.dist_eq,
+    Real.coe_toNNReal _ hβ]
+  calc |min (β * b) 1 - min (β * d) 1| ≤ max |β * b - β * d| |(1 : ℝ) - 1| :=
+        abs_min_sub_min_le_max _ _ _ _
+    _ = β * |b - d| := by
+        rw [sub_self, abs_zero, max_eq_left (abs_nonneg _), ← mul_sub, abs_mul, abs_of_nonneg hβ]
+    _ ≤ β * dist (a, b) (c, d) := by
+        apply mul_le_mul_of_nonneg_left _ hβ
+        rw [Prod.dist_eq, Real.dist_eq]
+        exact le_max_right _ _
+
+/-! ### Branches of equilibria and evolutionarily stable limits -/
+
+-- For `b, ν_b > 0`, `ν_e ≥ 0`, `c ≥ 0` and `ϱ(F(c)) ≠ 0`, `F` is continuous at `c`.
+theorem continuousAt_freeState (hb : 0 < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) {c : ℝ}
+    (hc : 0 ≤ c) (hϱ : rate P 0 (psiEc (P := P) c) ≠ 0) :
+    ContinuousAt (freeState (P := P)) c := by
+  have hden := psiEc_den_pos (P := P) hb hνb hνe hc
+  have hψ : ContinuousAt (fun c : ℝ => psiEc (P := P) c) c := by
+    unfold psiEc
+    refine ContinuousAt.div (by fun_prop) ?_ hden.ne'
+    exact (by fun_prop : ContinuousAt (fun c : ℝ => P.b + c * P.νb - c * P.νe) c).add
+      (Real.continuous_sqrt.continuousAt.comp (by fun_prop))
+  have hR : ContinuousAt (fun c : ℝ => rate P 0 (psiEc (P := P) c)) c := by
+    unfold rate avail
+    fun_prop
+  rw [continuousAt_pi]
+  intro i
+  fin_cases i
+  · exact continuousAt_const
+  · exact hψ
+  · exact continuousAt_const.div hR hϱ
+
+-- For `b ρ - c ν_e ≠ 0` and `ϱ(E(c)) ≠ 0`, `E` is continuous at `c`.
+theorem continuousAt_endemicState {c : ℝ} (hden : P.b * rho P - c * P.νe ≠ 0)
+    (hϱ : rate P (thetaNV P - psiOc (P := P) c) (psiOc (P := P) c) ≠ 0) :
+    ContinuousAt (endemicState (P := P)) c := by
+  have hψ : ContinuousAt (fun c : ℝ => psiOc (P := P) c) c := by
+    unfold psiOc
+    exact ContinuousAt.div (by fun_prop) (by fun_prop) hden
+  have hR : ContinuousAt (fun c : ℝ =>
+      rate P (thetaNV P - psiOc (P := P) c) (psiOc (P := P) c)) c := by
+    unfold rate avail
+    have := hψ
+    fun_prop
+  rw [continuousAt_pi]
+  intro i
+  fin_cases i
+  · exact continuousAt_const.sub hψ
+  · exact hψ
+  · exact continuousAt_const.div hR hϱ
+
+-- `ψ_e(0) = 0` and `ψ_o(0) = 0`.
+theorem psiEc_zero : psiEc (P := P) 0 = 0 := by simp [psiEc]
+
+theorem psiOc_zero : psiOc (P := P) 0 = 0 := by simp [psiOc]
+
+-- `ε p → 0` and `(1 - ε) + ε p → 1` as `ε → 0⁺`.
+private theorem tendsto_mul_right_zero (p : ℝ) :
+    Tendsto (fun ε : ℝ => ε * p) (𝓝[>] 0) (𝓝 0) := by
+  have : Tendsto (fun ε : ℝ => ε * p) (𝓝 0) (𝓝 (0 * p)) :=
+    (continuous_id.mul continuous_const).tendsto 0
+  rw [zero_mul] at this
+  exact tendsto_nhdsWithin_of_tendsto_nhds this
+
+private theorem tendsto_mix_one (p : ℝ) :
+    Tendsto (fun ε : ℝ => (1 - ε) * 1 + ε * p) (𝓝[>] 0) (𝓝 1) := by
+  set f : ℝ → ℝ := fun ε => (1 - ε) * 1 + ε * p with hf
+  have : Tendsto f (𝓝 0) (𝓝 (f 0)) := (by fun_prop : Continuous f).tendsto 0
+  have hf0 : f 0 = 1 := by simp [hf]
+  rw [hf0] at this
+  exact tendsto_nhdsWithin_of_tendsto_nhds this
+
+-- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), for
+-- `c_{v_2}, c̄_{v_2} > 0`, if `ρ < 1` and `h(0, 0) > 0`, the non-vaccinating response `π(0)` is an
+-- ESSS at `F(0) = (0, 0, η)`; the mutants' branch is `F(ε p)`.
+theorem isESSS_zero_free (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd : P.d < P.b)
+    (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) (k : ℕ)
+    (hρ1 : rho P < 1) (hh : 0 < incentive P C k 0 0) :
+    IsESSS P C k (fc 0) (freeState (P := P) 0) := by
+  obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
+  have hresp : ∀ θ ψ, fc 0 θ ψ = 0 := fun θ ψ => by simp [response]
+  have hmix : ∀ p ε θ ψ, mixResponse (fc 0) p ε θ ψ = ε * p := fun p ε θ ψ => by
+    simp [mixResponse, hresp]
+  have hx0 : freeState (P := P) 0 0 = 0 := rfl
+  have hx1 : freeState (P := P) 0 1 = 0 := psiEc_zero
+  have hlt : P.lam < P.r + P.b := by
+    have hrb : 0 < P.r + P.b := by linarith
+    have := hρ1; rw [rho, div_lt_one hrb] at this; exact this
+  have hA : ∀ c, 0 ≤ c → (1 - psiEc (P := P) c) * P.lam - P.r - P.b < 0 := by
+    intro c hc
+    have := (psiEc_spec (P := P) hb hνb hνe hc).2.1
+    nlinarith
+  refine ⟨freeState_isAttractor hlam hr hd hbd hνb hνe le_rfl (hA 0 le_rfl)
+    (Eventually.of_forall fun y => hresp _ _), ?_, fun p hp => ?_⟩
+  · rw [hx0, hx1, hresp]
+    exact bestResponses_eq_zero hh
+  have hϱ : rate P 0 (psiEc (P := P) 0) ≠ 0 :=
+    (rate_pos hlam.le hr hνb.le hνe (by linarith) le_rfl (by rw [psiEc_zero])
+      (by rw [psiEc_zero]; norm_num)).ne'
+  have hy : Tendsto (fun ε => freeState (P := P) (ε * p)) (𝓝[>] 0)
+      (𝓝 (freeState (P := P) 0)) :=
+    (continuousAt_freeState hb hνb hνe le_rfl hϱ).tendsto.comp (tendsto_mul_right_zero p)
+  have hy1 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ freeState (P := P) (ε * p) 1 := by
+    filter_upwards [self_mem_nhdsWithin] with ε hε
+    exact (psiEc_spec (P := P) hb hνb hνe (mul_nonneg (le_of_lt hε) hp.1)).2.1
+  have hinc := tendsto_incentive (P := P) (C := C) hlam.le hνb hνe hcv2 hcvBar k hy hy1
+    (by rw [hx0]) (by rw [hx1])
+  rw [hx0, hx1] at hinc
+  have hpos : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < incentive P C k (freeState (P := P) (ε * p) 0)
+      (freeState (P := P) (ε * p) 1) := hinc.eventually (lt_mem_nhds hh)
+  refine ⟨fun ε => freeState (P := P) (ε * p), hy, ?_⟩
+  filter_upwards [self_mem_nhdsWithin, hpos] with ε hε hposε
+  have hεp : 0 ≤ ε * p := mul_nonneg (le_of_lt hε) hp.1
+  refine ⟨freeState_isAttractor hlam hr hd hbd hνb hνe hεp (hA _ hεp)
+    (Eventually.of_forall fun y => hmix _ _ _ _), ?_⟩
+  rw [hx0, hx1, hresp]
+  exact bestResponses_eq_zero hposε
+
+-- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), for
+-- `c_{v_2}, c̄_{v_2} > 0`, if `ρ > 1` and `h_i > 0`, the non-vaccinating response `π(0)` is an
+-- ESSS at `E(0) = (θ*_nv, 0, η)`; the mutants' branch is `E(ε p)`.
+theorem isESSS_zero_endemic (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd : P.d < P.b)
+    (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) (k : ℕ)
+    (hρ1 : 1 < rho P) (hhi : 0 < hI P C k) :
+    IsESSS P C k (fc 0) (endemicState (P := P) 0) := by
+  obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
+  have hresp : ∀ θ ψ, fc 0 θ ψ = 0 := fun θ ψ => by simp [response]
+  have hmix : ∀ p ε θ ψ, mixResponse (fc 0) p ε θ ψ = ε * p := fun p ε θ ψ => by
+    simp [mixResponse, hresp]
+  have hρinv : 1 / rho P < 1 := by rw [div_lt_one hρ]; exact hρ1
+  have hρinv0 : 0 < 1 / rho P := by positivity
+  have hθnv : 0 < thetaNV P := by simp only [thetaNV]; linarith
+  have hx0 : endemicState (P := P) 0 0 = thetaNV P := by
+    simp [endemicState, psiOc_zero]
+  have hx1 : endemicState (P := P) 0 1 = 0 := by simp [endemicState, psiOc_zero]
+  have hbρ : 0 < P.b * rho P := mul_pos hb hρ
+  refine ⟨endemicState_isAttractor hlam hr hd hbd hνb hνe le_rfl (by simpa using hbρ)
+    (by rw [psiOc_zero, sub_zero]; exact hθnv) (Eventually.of_forall fun y => hresp _ _), ?_,
+    fun p hp => ?_⟩
+  · rw [hresp, hx0, hx1]
+    exact bestResponses_eq_zero hhi
+  have hϱ : rate P (thetaNV P - psiOc (P := P) 0) (psiOc (P := P) 0) ≠ 0 :=
+    (rate_pos hlam.le hr hνb.le hνe (by linarith) (by rw [psiOc_zero, sub_zero]; exact hθnv.le)
+      (by rw [psiOc_zero]) (by rw [psiOc_zero, sub_zero, sub_zero]; simp only [thetaNV]; linarith)).ne'
+  have hy : Tendsto (fun ε => endemicState (P := P) (ε * p)) (𝓝[>] 0)
+      (𝓝 (endemicState (P := P) 0)) :=
+    (continuousAt_endemicState (by simpa using hbρ.ne') hϱ).tendsto.comp
+      (tendsto_mul_right_zero p)
+  have hcν : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ε * p * P.νe < P.b * rho P := by
+    have : Tendsto (fun ε : ℝ => ε * p * P.νe) (𝓝[>] 0) (𝓝 (0 * P.νe)) :=
+      (tendsto_mul_right_zero p).mul_const _
+    rw [zero_mul] at this
+    exact this.eventually (gt_mem_nhds hbρ)
+  have hθev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < endemicState (P := P) (ε * p) 0 := by
+    have := (tendsto_pi_nhds.1 hy 0)
+    rw [hx0] at this
+    exact this.eventually (lt_mem_nhds hθnv)
+  have hy1 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ endemicState (P := P) (ε * p) 1 := by
+    filter_upwards [self_mem_nhdsWithin, hcν] with ε hε hcνε
+    exact div_nonneg (mul_nonneg (mul_nonneg (le_of_lt hε) hp.1) hνb.le) (by linarith)
+  have hinc := tendsto_incentive (P := P) (C := C) hlam.le hνb hνe hcv2 hcvBar k hy hy1
+    (by rw [hx0]; exact hθnv.le) (by rw [hx1])
+  rw [hx0, hx1] at hinc
+  have hpos : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < incentive P C k (endemicState (P := P) (ε * p) 0)
+      (endemicState (P := P) (ε * p) 1) := hinc.eventually (lt_mem_nhds hhi)
+  refine ⟨fun ε => endemicState (P := P) (ε * p), hy, ?_⟩
+  filter_upwards [self_mem_nhdsWithin, hcν, hθev, hpos] with ε hε hcνε hθε hposε
+  refine ⟨endemicState_isAttractor hlam hr hd hbd hνb hνe (mul_nonneg (le_of_lt hε) hp.1)
+    hcνε hθε (Eventually.of_forall fun y => hmix _ _ _ _), ?_⟩
+  rw [hresp]
+  exact bestResponses_eq_zero hposε
+
+-- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), for
+-- `c_{v_2}, c̄_{v_2} > 0`, if `(1 - ψ*_e) λ < r + b`, `h_v < 0` and `β ψ*_e > 1`, the
+-- follow-the-crowd response `π(β)` is an ESSS at `F(1) = (0, ψ*_e, η)`; the mutants' branch is
+-- `F((1 - ε) + ε p)`.
+theorem isESSS_one_free (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd : P.d < P.b)
+    (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) (k : ℕ)
+    {β : ℝ} (hβ : 1 < β * psiE P) (hA : (1 - psiE P) * P.lam - P.r - P.b < 0)
+    (hhv : hV P C k < 0) : IsESSS P C k (fc β) (freeState (P := P) 1) := by
+  obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
+  have hψE : psiE P = psiEc (P := P) 1 := psiE_eq hb hνb hνe
+  obtain ⟨-, hψEpos, hψE1⟩ := psiE_spec (P := P) hb hνb hνe
+  have hx0 : freeState (P := P) 1 0 = 0 := rfl
+  have hx1 : freeState (P := P) 1 1 = psiE P := hψE.symm
+  have hq : ∀ᶠ y in 𝓝 (freeState (P := P) 1), fc β (y 0) (y 1) = 1 :=
+    PrematureVaccineESS.eventually_response_eq_one (s := fun _ ψ => ψ) (by fun_prop)
+      (by show 1 < β * freeState (P := P) 1 1; rw [hx1]; exact hβ)
+  have hq1 : fc β (freeState (P := P) 1 0) (freeState (P := P) 1 1) = 1 := hq.self_of_nhds
+  refine ⟨freeState_isAttractor hlam hr hd hbd hνb hνe zero_le_one (by rw [← hψE]; exact hA) hq,
+    ?_, fun p hp => ?_⟩
+  · rw [hq1, hx0, hx1]
+    exact bestResponses_eq_one hhv
+  obtain ⟨U, hU, hUo, hxU⟩ := eventually_nhds_iff.1 hq
+  have hϱ : rate P 0 (psiEc (P := P) 1) ≠ 0 :=
+    (rate_pos hlam.le hr hνb.le hνe (by linarith) le_rfl (by rw [← hψE]; exact hψEpos.le)
+      (by rw [← hψE]; linarith)).ne'
+  have hy : Tendsto (fun ε => freeState (P := P) ((1 - ε) * 1 + ε * p)) (𝓝[>] 0)
+      (𝓝 (freeState (P := P) 1)) :=
+    (continuousAt_freeState hb hνb hνe zero_le_one hϱ).tendsto.comp (tendsto_mix_one p)
+  have hcpos : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < (1 - ε) * 1 + ε * p :=
+    (tendsto_mix_one p).eventually (lt_mem_nhds one_pos)
+  have hAev : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      (1 - psiEc (P := P) ((1 - ε) * 1 + ε * p)) * P.lam - P.r - P.b < 0 := by
+    have h1 := tendsto_pi_nhds.1 hy 1
+    have : Tendsto (fun ε => (1 - freeState (P := P) ((1 - ε) * 1 + ε * p) 1) * P.lam - P.r - P.b)
+        (𝓝[>] 0) (𝓝 ((1 - freeState (P := P) 1 1) * P.lam - P.r - P.b)) :=
+      (((tendsto_const_nhds.sub h1).mul_const _).sub_const _).sub_const _
+    rw [hx1] at this
+    exact this.eventually (gt_mem_nhds hA)
+  have hUev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), freeState (P := P) ((1 - ε) * 1 + ε * p) ∈ U :=
+    hy.eventually (hUo.mem_nhds hxU)
+  have hy1 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ freeState (P := P) ((1 - ε) * 1 + ε * p) 1 := by
+    filter_upwards [hcpos] with ε hε
+    exact (psiEc_spec (P := P) hb hνb hνe hε.le).2.1
+  have hinc := tendsto_incentive (P := P) (C := C) hlam.le hνb hνe hcv2 hcvBar k hy hy1
+    (by rw [hx0]) (by rw [hx1]; exact hψEpos.le)
+  rw [hx0, hx1] at hinc
+  have hneg : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      incentive P C k (freeState (P := P) ((1 - ε) * 1 + ε * p) 0)
+        (freeState (P := P) ((1 - ε) * 1 + ε * p) 1) < 0 :=
+    hinc.eventually (gt_mem_nhds hhv)
+  refine ⟨fun ε => freeState (P := P) ((1 - ε) * 1 + ε * p), hy, ?_⟩
+  filter_upwards [hcpos, hAev, hUev, hneg] with ε hcε hAε hUε hnegε
+  refine ⟨freeState_isAttractor hlam hr hd hbd hνb hνe hcε.le hAε ?_, ?_⟩
+  · filter_upwards [hUo.mem_nhds hUε] with z hz
+    simp only [mixResponse]
+    rw [hU z hz]
+  · rw [hq1]
+    exact bestResponses_eq_one hnegε
+
+-- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), for
+-- `c_{v_2}, c̄_{v_2} > 0`, if `ρ > 1`, `ν_e < b ρ - ν_b / θ*_nv`, `h^o_v < 0` and `β ψ*_o > 1`,
+-- the follow-the-crowd response `π(β)` is an ESSS at `E(1) = (θ*_o, ψ*_o, η)`; the mutants'
+-- branch is `E((1 - ε) + ε p)`.
+theorem isESSS_one_endemic (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd : P.d < P.b)
+    (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) (k : ℕ)
+    (hρ1 : 1 < rho P) (hT : P.νe < threshold P) {β : ℝ} (hβ : 1 < β * psiO P)
+    (hhvo : hVo P C k < 0) : IsESSS P C k (fc β) (endemicState (P := P) 1) := by
+  obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
+  obtain ⟨hψO, hθO⟩ := (psiO_thetaO_pos_iff (P := P) hb hνb hρ1).2 hT
+  obtain ⟨hx0, hx1⟩ := endemicState_one (P := P)
+  have hden : 0 < P.b * rho P - P.νe := by
+    by_contra h
+    push Not at h
+    have : psiO P ≤ 0 := div_nonpos_of_nonneg_of_nonpos hνb.le h
+    linarith
+  have hq : ∀ᶠ y in 𝓝 (endemicState (P := P) 1), fc β (y 0) (y 1) = 1 :=
+    PrematureVaccineESS.eventually_response_eq_one (s := fun _ ψ => ψ) (by fun_prop)
+      (by show 1 < β * endemicState (P := P) 1 1; rw [hx1]; exact hβ)
+  have hq1 : fc β (endemicState (P := P) 1 0) (endemicState (P := P) 1 1) = 1 := hq.self_of_nhds
+  have hθ1 : 0 < thetaNV P - psiOc (P := P) 1 := by
+    have : endemicState (P := P) 1 0 = thetaNV P - psiOc (P := P) 1 := rfl
+    rw [← this, hx0]; exact hθO
+  refine ⟨endemicState_isAttractor hlam hr hd hbd hνb hνe zero_le_one (by linarith) hθ1 hq,
+    ?_, fun p hp => ?_⟩
+  · rw [hq1, hx0, hx1]
+    exact bestResponses_eq_one hhvo
+  obtain ⟨U, hU, hUo, hxU⟩ := eventually_nhds_iff.1 hq
+  have hψ1 : psiOc (P := P) 1 = psiO P := by simp [psiOc, psiO]
+  have hϱ : rate P (thetaNV P - psiOc (P := P) 1) (psiOc (P := P) 1) ≠ 0 :=
+    (rate_pos hlam.le hr hνb.le hνe (by linarith) hθ1.le (by rw [hψ1]; exact hψO.le)
+      (by
+        have : 1 / rho P > 0 := by positivity
+        simp only [thetaNV]; linarith)).ne'
+  have hy : Tendsto (fun ε => endemicState (P := P) ((1 - ε) * 1 + ε * p)) (𝓝[>] 0)
+      (𝓝 (endemicState (P := P) 1)) :=
+    (continuousAt_endemicState (by linarith) hϱ).tendsto.comp (tendsto_mix_one p)
+  have hcpos : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < (1 - ε) * 1 + ε * p :=
+    (tendsto_mix_one p).eventually (lt_mem_nhds one_pos)
+  have hcν : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ((1 - ε) * 1 + ε * p) * P.νe < P.b * rho P := by
+    have : Tendsto (fun ε : ℝ => ((1 - ε) * 1 + ε * p) * P.νe) (𝓝[>] 0) (𝓝 (1 * P.νe)) :=
+      (tendsto_mix_one p).mul_const _
+    rw [one_mul] at this
+    exact this.eventually (gt_mem_nhds (by linarith))
+  have hθev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < endemicState (P := P) ((1 - ε) * 1 + ε * p) 0 := by
+    have := tendsto_pi_nhds.1 hy 0
+    rw [hx0] at this
+    exact this.eventually (lt_mem_nhds hθO)
+  have hUev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), endemicState (P := P) ((1 - ε) * 1 + ε * p) ∈ U :=
+    hy.eventually (hUo.mem_nhds hxU)
+  have hy1 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ endemicState (P := P) ((1 - ε) * 1 + ε * p) 1 := by
+    filter_upwards [hcpos, hcν] with ε hε hcνε
+    exact div_nonneg (mul_nonneg hε.le hνb.le) (by linarith)
+  have hinc := tendsto_incentive (P := P) (C := C) hlam.le hνb hνe hcv2 hcvBar k hy hy1
+    (by rw [hx0]; exact hθO.le) (by rw [hx1]; exact hψO.le)
+  rw [hx0, hx1] at hinc
+  have hneg : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      incentive P C k (endemicState (P := P) ((1 - ε) * 1 + ε * p) 0)
+        (endemicState (P := P) ((1 - ε) * 1 + ε * p) 1) < 0 :=
+    hinc.eventually (gt_mem_nhds hhvo)
+  refine ⟨fun ε => endemicState (P := P) ((1 - ε) * 1 + ε * p), hy, ?_⟩
+  filter_upwards [hcpos, hcν, hθev, hUev, hneg] with ε hcε hcνε hθε hUε hnegε
+  refine ⟨endemicState_isAttractor hlam hr hd hbd hνb hνe hcε.le hcνε hθε ?_, ?_⟩
+  · filter_upwards [hUo.mem_nhds hUε] with z hz
+    simp only [mixResponse]
+    rw [hU z hz]
+  · rw [hq1]
+    exact bestResponses_eq_one hnegε
+
 end Domains.Biology.Epidemiology.DynamicVaccineSupplyESS
