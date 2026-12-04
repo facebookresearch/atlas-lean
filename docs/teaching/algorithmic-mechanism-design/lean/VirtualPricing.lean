@@ -22,8 +22,8 @@ Checked solutions for the Chawla–Hartline–Kleinberg part of week 12. Two fix
 
 * **Part A, the printed theorem.** Two items with independent values uniform on `[1, 3]`. The
   virtual valuation is `2t - 3`, `ν₁/₂ = 2√2 - 1`, the prices `r(ν₁/₂) = 1 + √2` leave the buyer
-  without an item with probability `1/2`, earn `(1 + √2)/2`, and `chk_theorem14` bounds every
-  real price vector by three times that.
+  without an item with probability `1/2` and earn `(1 + √2)/2`. The calibrated-reserve theorem
+  bounds the revenue of every real price vector by three times that amount.
 * **Part B, a flat piece.** One item with density `1/t²` on `[1, 2]` and `1/4` on `(2, 4]`:
   virtual valuation `0` on `[1, 2]` and `2t - 4` on `[2, 4]`. The no-sale probability of
   `r(ν)` is `0` for `ν ≤ 0` and above `1/2` for `ν > 0`, so the printed `ν₁/₂` does not exist;
@@ -114,7 +114,7 @@ theorem chk_on_u13 (q : Fin 2 → ℝ) :
     expectedRevenue (fun (_ : Fin 2) (_ : ℝ) => (1 / 2 : ℝ)) (fun _ => 1) (fun _ => 3) q ≤
       3 * ((1 + √2) / 2) := by
   rw [← expectedRevenue_half]
-  exact chk_theorem14 (u13 (Fin 2)) (fun _ => by norm_num) _ noSaleProb_half q
+  exact (u13 (Fin 2)).expectedRevenue_le_three_mul_reservePrice _ noSaleProb_half q
 
 /-- The strictly increasing case of the library supplies `ν₁/₂` without computing it. -/
 theorem strict_on_u13 :
