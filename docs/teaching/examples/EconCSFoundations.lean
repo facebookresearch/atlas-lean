@@ -7,14 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Computability.BinaryNatEncoding
-import MathlibExt.Computability.Complexity
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.Real.Basic
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Fintype.Sigma
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.Sigma
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -49,6 +49,8 @@ Clause map:
   witness), `rare_atom_uniform`.
 - D5, a graph word. `triangleWord`, `triangleWord_eq` (the triangle as `11110 111`, eight bits).
 -/
+
+@[expose] public section
 
 namespace AtlasTeaching.EconCSFoundations
 
