@@ -18,16 +18,21 @@ import Mathlib.Tactic.FinCases
 
 Three general facts about Condorcet domains (`IsCondorcetDomain`):
 
-* `isCondorcetDomain_pair`: any two strict orders on any type form a Condorcet domain. In an odd
-  electorate casting only two ballot types, one type is cast by a strict majority
-  (`majorityPrefers_iff_of_majority_ballot`), and strict majority is that order.
+* `isCondorcetDomain_pair`: any two strict orders on any type form a Condorcet domain. This is
+  elementary: in an odd electorate casting only two ballot types, one type is cast by a strict
+  majority (`majorityPrefers_iff_of_majority_ballot`), and strict majority is that order.
 * `not_isCondorcetDomain_of_cyclic_triple`: a domain containing three orders whose
   restrictions to three alternatives `a, b, c` are `abc`, `bca` and `cab` is not a Condorcet
   domain, on any type of alternatives: the three-voter profile of those orders has
-  `a` beating `b`, `b` beating `c`, and `a` not beating `c`.
+  `a` beating `b`, `b` beating `c`, and `a` not beating `c`. This is the three-ballot
+  Condorcet example (Nisan 2007, §9.2.1); its extension to orders on further alternatives is
+  proved here.
 * `card_singlePeakedOrders`: there are `2 ^ n` single-peaked strict orders on the axis
-  `Fin (n + 1)`, so `exists_isCondorcetDomain_ncard_two_pow` gives a Condorcet domain of size
-  `2 ^ n` on `n + 1` alternatives (Black). The count is structural: the alternative ranked last
+  `Fin (n + 1)`. Karpov et al. (2026), §1, state this count; it is proved here by deleting the
+  bottom-ranked endpoint. With Black's theorem that odd majorities are transitive when every
+  ballot is single-peaked on a common axis (`isCondorcetDomain_of_singlePeaked`),
+  `exists_isCondorcetDomain_ncard_two_pow` gives a Condorcet domain of size `2 ^ n` on `n + 1`
+  alternatives. The count is structural: the alternative ranked last
   by a single-peaked order is an endpoint of the axis (`isRankedLast_zero_or_last`); deleting it
   leaves a single-peaked order on the remaining alternatives (`isSinglePeaked_restrictSuccAbove`),
   and ranking either endpoint last below a single-peaked order of the others gives a
@@ -36,9 +41,14 @@ Three general facts about Condorcet domains (`IsCondorcetDomain`):
   those on `n + 1` (`singlePeakedOrdersEquivSum`).
 
 These are lower-bound and obstruction tools only; nothing here concerns the maximum size of a
-Condorcet domain. Source: Karpov, Markström, Riis and Zhou, *Improved lower bounds for the
-maximum size of Condorcet domains* (2026), §§1–2, arXiv:2601.07336; D. Black, *On the Rationale
-of Group Decision-making* (1948).
+Condorcet domain.
+
+Sources: A. Karpov, K. Markström, S. Riis and B. Zhou, *Improved lower bounds for the maximum
+size of Condorcet domains* (2026), arXiv:2601.07336, §2 (the definition) and §1 (the count of
+single-peaked orders); N. Nisan, *Introduction to mechanism design (for computer scientists)*,
+in *Algorithmic Game Theory* (2007), §9.2.1 (Condorcet's paradox); D. Black, *On the Rationale
+of Group Decision-making* (1948), credited only for odd-majority transitivity under a common
+axis.
 -/
 
 @[expose] public section
@@ -90,7 +100,8 @@ theorem majorityPrefers_iff_of_majority_ballot {X V : Type*} [Fintype V] (P : Pr
     omega
 
 /-- **Two orders form a Condorcet domain.** For any strict orders `r` and `s` on any type, every
-odd profile casting only `r` and `s` has a transitive strict majority. -/
+odd profile casting only `r` and `s` has a transitive strict majority. This is elementary: one
+of the two ballots is cast by a strict majority, and strict majority is that ballot. -/
 theorem isCondorcetDomain_pair {X : Type*} (r s : StrictTotalOrder X) :
     IsCondorcetDomain ({r, s} : Set (StrictTotalOrder X)) := by
   classical
@@ -120,7 +131,8 @@ theorem isCondorcetDomain_pair {X : Type*} (r s : StrictTotalOrder X) :
 
 /-- **A cyclic triple is an obstruction.** If a domain contains orders `r₁`, `r₂`, `r₃` ranking
 three alternatives `a, b, c` as `abc`, `bca` and `cab` respectively, it is not a Condorcet
-domain, whatever the other alternatives. -/
+domain, whatever the other alternatives. The three-ballot profile is Condorcet's example
+(Nisan 2007, §9.2.1); the extension to orders on further alternatives is proved here. -/
 theorem not_isCondorcetDomain_of_cyclic_triple {X : Type*} {D : Set (StrictTotalOrder X)}
     {r₁ r₂ r₃ : StrictTotalOrder X} (h₁ : r₁ ∈ D) (h₂ : r₂ ∈ D) (h₃ : r₃ ∈ D) {a b c : X}
     (h₁ab : r₁.lt a b) (h₁bc : r₁.lt b c) (h₂bc : r₂.lt b c) (h₂ca : r₂.lt c a)
@@ -388,14 +400,17 @@ theorem card_singlePeakedOrders_one : Nat.card (SinglePeakedOrders 1) = 1 := by
   exact propext ⟨fun h => absurd h (r.1.irrefl a), fun h => absurd h (s.1.irrefl a)⟩
 
 /-- **Counting single-peaked orders.** There are `2 ^ n` single-peaked strict orders on the axis
-`Fin (n + 1)`. -/
+`Fin (n + 1)`. Karpov et al. (2026), §1, state this count; it is proved here by deleting the
+bottom-ranked endpoint (`singlePeakedOrdersEquivSum`). -/
 theorem card_singlePeakedOrders (n : ℕ) : Nat.card (SinglePeakedOrders (n + 1)) = 2 ^ n := by
   induction n with
   | zero => exact card_singlePeakedOrders_one
   | succ n ih =>
     rw [Nat.card_congr (singlePeakedOrdersEquivSum n), Nat.card_sum, ih, pow_succ, mul_two]
 
-/-- The single-peaked orders on `Fin (n + 1)` form a Condorcet domain of size `2 ^ n`. -/
+/-- The single-peaked orders on `Fin (n + 1)` form a Condorcet domain of size `2 ^ n`: the size
+is `card_singlePeakedOrders`, and the domain property is Black's odd-majority transitivity under
+a common axis (`isCondorcetDomain_of_singlePeaked`). -/
 theorem exists_isCondorcetDomain_ncard_two_pow (n : ℕ) :
     ∃ D : Set (StrictTotalOrder (Fin (n + 1))), IsCondorcetDomain D ∧ D.ncard = 2 ^ n := by
   refine ⟨{r | IsSinglePeaked (fun _ : Unit => r)},
