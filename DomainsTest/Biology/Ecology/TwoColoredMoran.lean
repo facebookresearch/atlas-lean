@@ -16,9 +16,6 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the fixation probability on properly two-colored biregular graphs
 
-`fixationProb_twoColored_biregular` has a universe parameter, that of the graphs its item 5
-compares, which its arguments do not determine; the tests give it as `.{0, 0}`.
-
 * The complete graph on two vertices, one green and one red: `N_G = N_R = k_G = k_R = 1`. With
   `a_G = 2` and `a_R = b_G = b_R = 1`, `ζ_G = 2/3` and `ζ_R = 3/4`, and the formula gives
   `ρ_A = (1 - 17/24) / (1 - 1/2) = 7/12`. A direct computation agrees: a single `A` on the green
@@ -35,6 +32,8 @@ compares, which its arguments do not determine; the tests give it as `.{0, 0}`.
   `N_R = k_G = 1`. The theorem gives the source's Example 1, Eq. (25), for `N = 4`.
 * The cycle on six nodes, colored by parity, is regular of degree `2`, and so has the same
   fixation probabilities as `K_{3,3}`, which is regular of degree `3`.
+* Two connected graphs with proper colorings and the same `N_G`, `N_R`, `k_G` and `k_R`, on vertex
+  types in any universes, have the same `ρ_A`, by item 5 applied to each.
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
 graphs", PLoS Comput. Biol. 16 (2020) e1008402, Theorem 1 with Eqs. (2)–(3) and Appendix,
@@ -85,7 +84,7 @@ private noncomputable def twoSolution (p q : ℝ) (S : Finset (Fin 2)) : ℝ :=
 -- The formula gives `7/12` for `a_G = 2`, `a_R = b_G = b_R = 1`.
 example : fixationProb twoVertices (colorFitness twoColoring 2 1) (colorFitness twoColoring 1 1) =
     7 / 12 := by
-  rw [(fixationProb_twoColored_biregular.{0, 0} SimpleGraph.connected_top twoColoring hkG hkR
+  rw [(fixationProb_twoColored_biregular SimpleGraph.connected_top twoColoring hkG hkR
     (by norm_num : (0 : ℝ) < 2) one_pos one_pos one_pos).2.1 (by norm_num)]
   simp only [card_green, card_red, zetaGreen, zetaRed, Fintype.card_fin]
   norm_num
@@ -126,7 +125,7 @@ example : fixationProb twoVertices (colorFitness twoColoring 2 1) (colorFitness 
 -- `11/20`.
 example : fixationProb twoVertices (colorFitness twoColoring 1 3) (colorFitness twoColoring 2 1) =
     11 / 20 := by
-  rw [(fixationProb_twoColored_biregular.{0, 0} SimpleGraph.connected_top twoColoring hkG hkR
+  rw [(fixationProb_twoColored_biregular SimpleGraph.connected_top twoColoring hkG hkR
     (by norm_num : (0 : ℝ) < 2) one_pos one_pos (by norm_num : (0 : ℝ) < 3)).2.2.2.1
     (by norm_num)]
   simp only [card_green, card_red, zetaGreen, zetaRed, Fintype.card_fin]
@@ -167,7 +166,7 @@ example : fixationProb twoVertices (colorFitness twoColoring 1 3) (colorFitness 
 -- With `a_G a_R = b_G b_R` the fixation probability is `1 / N = 1/2`.
 example : fixationProb twoVertices (colorFitness twoColoring 2 3) (colorFitness twoColoring 1 6) =
     1 / 2 := by
-  rw [(fixationProb_twoColored_biregular.{0, 0} SimpleGraph.connected_top twoColoring hkG hkR
+  rw [(fixationProb_twoColored_biregular SimpleGraph.connected_top twoColoring hkG hkR
     (by norm_num : (0 : ℝ) < 2) (by norm_num) one_pos (by norm_num)).2.2.1 (by norm_num)]
   simp
 
@@ -229,7 +228,7 @@ example (aG aR bG bR : ℝ) (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 
           bG * (aG * 3 + bR) / (aG * (aR + bG * 3)))) /
         (1 - (bR * (aR + bG * 3) / (aR * (aG * 3 + bR))) ^ 3 *
           (bG * (aG * 3 + bR) / (aG * (aR + bG * 3)))) := by
-  rw [(fixationProb_twoColored_biregular.{0, 0} star_connected (bipartiteColoring 3 1)
+  rw [(fixationProb_twoColored_biregular star_connected (bipartiteColoring 3 1)
     star_hkG star_hkR haG haR hbG hbR).2.1 hD, star_card_green, star_card_red]
   simp only [zetaGreen, zetaRed, Fintype.card_sum, Fintype.card_fin]
   push_cast
@@ -252,8 +251,25 @@ example (aG aR bG bR : ℝ) (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 
       fixationProb (completeBipartiteGraph (Fin (Fintype.card (Fin 6) / 2))
           (Fin (Fintype.card (Fin 6) / 2)))
         (colorFitness (bipartiteColoring _ _) aG aR) (colorFitness (bipartiteColoring _ _) bG bR) :=
-  ((fixationProb_twoColored_biregular.{0, 0} SimpleGraph.connected_cycleGraph_add_one
+  ((fixationProb_twoColored_biregular SimpleGraph.connected_cycleGraph_add_one
     cycleColoring (kG := 2) (kR := 2) (fun v _ => degree_cycle v) (fun v _ => degree_cycle v)
     haG haR hbG hbR).2.2.2.2.2.2 rfl (by simp)).2.1
+
+/-! ### Two graphs with the same parameters -/
+
+-- Two connected graphs with proper colorings and the same `N_G`, `N_R`, `k_G` and `k_R`, on vertex
+-- types in any universes, have the same `ρ_A`: item 5 gives both the value `biregularFixation`.
+example {V : Type*} {W : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    {G : SimpleGraph V} [DecidableRel G.Adj] {H : SimpleGraph W} [DecidableRel H.Adj]
+    (hG : G.Connected) (hH : H.Connected) (c : G.Coloring NodeColor) (d : H.Coloring NodeColor)
+    {kG kR : ℕ} (hcG : ∀ v, c v = .green → G.degree v = kG)
+    (hcR : ∀ v, c v = .red → G.degree v = kR) (hdG : ∀ w, d w = .green → H.degree w = kG)
+    (hdR : ∀ w, d w = .red → H.degree w = kR) (hNG : #{w | d w = .green} = #{v | c v = .green})
+    (hNR : #{w | d w = .red} = #{v | c v = .red}) {aG aR bG bR : ℝ} (haG : 0 < aG) (haR : 0 < aR)
+    (hbG : 0 < bG) (hbR : 0 < bR) :
+    fixationProb H (colorFitness d aG aR) (colorFitness d bG bR) =
+      fixationProb G (colorFitness c aG aR) (colorFitness c bG bR) := by
+  rw [(fixationProb_twoColored_biregular hH d hdG hdR haG haR hbG hbR).2.2.2.2.2.1.1,
+    (fixationProb_twoColored_biregular hG c hcG hcR haG haR hbG hbR).2.2.2.2.2.1.1, hNG, hNR]
 
 end DomainsTest.Biology.Ecology.TwoColoredMoran

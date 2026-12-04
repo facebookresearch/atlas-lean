@@ -54,21 +54,21 @@ the formula reads `0 / 0`; then the sum `∑_{x ∈ S} m_x`, with `m_x = a_G k_R
 is `1 / N`. For positive fitness values the graph with one node, whose single node has no neighbour,
 has fixation probability `1`.
 
-Item 5 of `fixationProb_twoColored_biregular` compares graphs on vertex types in any universe, so
-the theorem has a universe parameter that its arguments do not determine: a use of it gives that
-universe explicitly, as the tests do with `fixationProb_twoColored_biregular.{0, 0}`.
-`fixationProb_eq_fixationFormula` and `fixationProb_eq_inv_card` state items 2 and 3 without it.
+Item 5 of `fixationProb_twoColored_biregular` states that `ρ_A` and `ρ_B` depend on the graph only
+through `(N_G, N_R, k_G, k_R)` as their equality to `biregularFixation`, an explicit function of
+these parameters and the fitness values; applying the theorem to two graphs with the same
+parameters gives them the same `ρ_A` and `ρ_B`.
 
 Undocumented parts of the statement: `NodeColor`, `colorFitness`, `zetaGreen`, `zetaRed`,
-`fixationFormula`, `bipartiteColoring` (Mathlib's `CompleteBipartiteGraph.bicoloring`, with
-`false` read as green and `true` as red), and a `DecidableRel` instance for the adjacency of
-`completeBipartiteGraph`, which Mathlib does not provide, scoped to this namespace. Supporting
-public results: `card_green_add_card_red`, `sum_colorFitness` and `prod_colorFitness` (counting
-nodes by color), and, on a connected graph with a proper coloring, green nodes of degree `k_G`,
-red nodes of degree `k_R` and positive fitness values, `fixationProbFrom_eq_prod` (the fixation
-probability from any mutant set, when `ζ_G ^ N_G * ζ_R ^ N_R ≠ 1`),
-`fixationProb_eq_fixationFormula` (item 2, when `a_G a_R ≠ b_G b_R`) and
-`fixationProb_eq_inv_card` (item 3, when `a_G a_R = b_G b_R`).
+`fixationFormula`, `biregularFixation`, `bipartiteColoring` (Mathlib's
+`CompleteBipartiteGraph.bicoloring`, with `false` read as green and `true` as red), and a
+`DecidableRel` instance for the adjacency of `completeBipartiteGraph`, which Mathlib does not
+provide, scoped to this namespace. Supporting public results: `card_green_add_card_red`,
+`sum_colorFitness` and `prod_colorFitness` (counting nodes by color), and, on a connected graph with
+a proper coloring, green nodes of degree `k_G`, red nodes of degree `k_R` and positive fitness
+values, `fixationProbFrom_eq_prod` (the fixation probability from any mutant set, when
+`ζ_G ^ N_G * ζ_R ^ N_R ≠ 1`), `fixationProb_eq_fixationFormula` (item 2, when `a_G a_R ≠ b_G b_R`)
+and `fixationProb_eq_inv_card` (item 3, when `a_G a_R = b_G b_R`).
 
 ## References
 
@@ -113,6 +113,11 @@ noncomputable def zetaRed (aG aR bG bR : ℝ) (kG kR : ℕ) : ℝ :=
 noncomputable def fixationFormula (aG aR bG bR : ℝ) (NG NR kG kR : ℕ) : ℝ :=
   (1 - (NG * zetaGreen aG aR bG bR kG kR + NR * zetaRed aG aR bG bR kG kR) / (NG + NR)) /
     (1 - zetaGreen aG aR bG bR kG kR ^ NG * zetaRed aG aR bG bR kG kR ^ NR)
+
+-- `fixationFormula aG aR bG bR NG NR kG kR` when `a_G a_R ≠ b_G b_R`, and `1 / (N_G + N_R)`
+-- otherwise, with Lean's convention `x / 0 = 0`.
+noncomputable def biregularFixation (aG aR bG bR : ℝ) (NG NR kG kR : ℕ) : ℝ :=
+  if aG * aR = bG * bR then 1 / ((NG : ℝ) + NR) else fixationFormula aG aR bG bR NG NR kG kR
 
 -- Adjacency in a complete bipartite graph is decidable (Mathlib has no instance for it); scoped to
 -- this namespace.
@@ -664,9 +669,12 @@ random node among `A`. Then:
    `ρ_A = (1 - (N_G ζ_G + N_R ζ_R) / N) / (1 - ζ_G ^ N_G * ζ_R ^ N_R)`;
 3. if `a_G a_R = b_G b_R`, then `ρ_A = 1 / N`;
 4. `ρ_B` is given by items 2 and 3 with the roles of `(a_G, a_R)` and `(b_G, b_R)` exchanged;
-5. `ρ_A` and `ρ_B` depend on the graph only through `(N_G, N_R, k_G, k_R)`: every connected
-   finite simple graph with a proper green and red coloring with the same `N_G`, `N_R`, `k_G` and
-   `k_R` has the same `ρ_A` and `ρ_B`;
+5. `ρ_A` and `ρ_B` depend on the graph only through `(N_G, N_R, k_G, k_R)`:
+   `ρ_A = F(a_G, a_R, b_G, b_R)` and `ρ_B = F(b_G, b_R, a_G, a_R)` (`biregularFixation`), where
+   `F(x_G, x_R, y_G, y_R)` is the right-hand side of item 2 with `(x_G, x_R, y_G, y_R)` in place
+   of `(a_G, a_R, b_G, b_R)` when `x_G x_R ≠ y_G y_R`, and `1 / (N_G + N_R)` otherwise. So,
+   applied to two graphs as above with the same `N_G`, `N_R`, `k_G` and `k_R`, the theorem gives
+   them the same `ρ_A` and the same `ρ_B`;
 6. if `k_G = k_R` (`G` is regular) and `G` has at least two nodes, then `N_G = N_R`, and `G` has
    the same `ρ_A` and `ρ_B` as the complete bipartite graph `K_{N/2,N/2}` with its first part
    green and its second part red, whatever the degree.
@@ -704,14 +712,10 @@ theorem fixationProb_twoColored_biregular (hG : G.Connected) (c : G.Coloring Nod
             zetaRed bG bR aG aR kG kR ^ #{v | c v = .red})) ∧
     (bG * bR = aG * aR →
       fixationProb G (colorFitness c bG bR) (colorFitness c aG aR) = 1 / Fintype.card V) ∧
-    (∀ {W : Type*} [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj]
-        (d : H.Coloring NodeColor), H.Connected → (∀ w, d w = .green → H.degree w = kG) →
-        (∀ w, d w = .red → H.degree w = kR) → #{w | d w = .green} = #{v | c v = .green} →
-        #{w | d w = .red} = #{v | c v = .red} →
-        fixationProb H (colorFitness d aG aR) (colorFitness d bG bR) =
-            fixationProb G (colorFitness c aG aR) (colorFitness c bG bR) ∧
-          fixationProb H (colorFitness d bG bR) (colorFitness d aG aR) =
-            fixationProb G (colorFitness c bG bR) (colorFitness c aG aR)) ∧
+    (fixationProb G (colorFitness c aG aR) (colorFitness c bG bR) =
+        biregularFixation aG aR bG bR #{v | c v = .green} #{v | c v = .red} kG kR ∧
+      fixationProb G (colorFitness c bG bR) (colorFitness c aG aR) =
+        biregularFixation bG bR aG aR #{v | c v = .green} #{v | c v = .red} kG kR) ∧
     (kG = kR → 1 < Fintype.card V →
       #{v | c v = .green} = #{v | c v = .red} ∧
       fixationProb G (colorFitness c aG aR) (colorFitness c bG bR) =
@@ -747,21 +751,18 @@ theorem fixationProb_twoColored_biregular (hG : G.Connected) (c : G.Coloring Nod
   · exact fixationProb_eq_inv_card hG hkG hkR haG haR hbG hbR hD
   · rw [fixationProb_eq_fixationFormula hG hkG hkR hbG hbR haG haR hD, fixationFormula, hcard]
   · exact fixationProb_eq_inv_card hG hkG hkR hbG hbR haG haR hD
-  · -- the formulas depend only on `(N_G, N_R, k_G, k_R)`
-    intro W _ _ H _ d hH hdG hdR hNG hNR
-    have hcardW : Fintype.card W = Fintype.card V := by
-      rw [← card_green_add_card_red d, ← card_green_add_card_red c, hNG, hNR]
+  · -- the fixation probabilities are a function of `(N_G, N_R, k_G, k_R)` and the fitness values
     constructor
     · by_cases hD : aG * aR = bG * bR
-      · rw [fixationProb_eq_inv_card hH hdG hdR haG haR hbG hbR hD,
-          fixationProb_eq_inv_card hG hkG hkR haG haR hbG hbR hD, hcardW]
-      · rw [fixationProb_eq_fixationFormula hH hdG hdR haG haR hbG hbR hD,
-          fixationProb_eq_fixationFormula hG hkG hkR haG haR hbG hbR hD, hNG, hNR]
+      · rw [fixationProb_eq_inv_card hG hkG hkR haG haR hbG hbR hD, biregularFixation,
+          ite_eq_left hD, hcard]
+      · rw [fixationProb_eq_fixationFormula hG hkG hkR haG haR hbG hbR hD, biregularFixation,
+          ite_eq_right hD]
     · by_cases hD : bG * bR = aG * aR
-      · rw [fixationProb_eq_inv_card hH hdG hdR hbG hbR haG haR hD,
-          fixationProb_eq_inv_card hG hkG hkR hbG hbR haG haR hD, hcardW]
-      · rw [fixationProb_eq_fixationFormula hH hdG hdR hbG hbR haG haR hD,
-          fixationProb_eq_fixationFormula hG hkG hkR hbG hbR haG haR hD, hNG, hNR]
+      · rw [fixationProb_eq_inv_card hG hkG hkR hbG hbR haG haR hD, biregularFixation,
+          ite_eq_left hD, hcard]
+      · rw [fixationProb_eq_fixationFormula hG hkG hkR hbG hbR haG haR hD, biregularFixation,
+          ite_eq_right hD]
   · -- a regular graph and the complete bipartite graph `K_{N/2,N/2}`
     intro hk h1
     have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp h1
