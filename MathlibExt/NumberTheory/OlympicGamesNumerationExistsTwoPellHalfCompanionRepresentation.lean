@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Mathlib.NumberTheory.Rayleigh
+public import MathlibExt.Data.Nat.GreedyDigits
 public import MathlibExt.NumberTheory.BronzeMetallicIdentities
 public import MathlibExt.NumberTheory.GreedyOddFibonacciFloor
 public import MathlibExt.NumberTheory.OddFibonacciGoldenRatio
@@ -20,6 +21,7 @@ public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.NumberTheory.PellSilverRatio
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Order.Filter.AtTopBot.Tendsto
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -106,26 +108,6 @@ private lemma mixed_strictMono (R : ℕ → ℕ)
       R n = R (2 * (n / 2) + 1) := congrArg R hn
       _ < R (2 * (n / 2) + 2) := h.2.2.1
       _ = R (n + 1) := congrArg R (by omega)
-
-private lemma greedy_digits (R : ℕ → ℕ) (h₀ : R 0 = 1) (hmono : StrictMono R)
-    (n t : ℕ) (ht : t < R n) :
-    ∃ a : ℕ → ℕ, ∀ m, (∑ k ∈ range m, a k * R k) < R m ∧
-      (n ≤ m → (∑ k ∈ range m, a k * R k) = t) := by
-  have hpos (m : ℕ) : 0 < R m := by
-    have := hmono.monotone (Nat.zero_le m)
-    omega
-  induction n generalizing t with
-  | zero =>
-    have ht₀ : t = 0 := by omega
-    exact ⟨fun _ ↦ 0, fun m ↦ by simp [ht₀, hpos m]⟩
-  | succ n ih =>
-    obtain ⟨a, ha⟩ := ih (t % R n) (Nat.mod_lt _ (hpos n))
-    refine ⟨fun k ↦ a k + if k = n then t / R n else 0, fun m ↦ ?_⟩
-    simp only [add_mul, ite_mul, zero_mul, sum_add_distrib, sum_ite_eq', mem_range]
-    by_cases hnm : n < m
-    · rw [ite_eq_left hnm, (ha m).2 hnm.le, Nat.mod_add_div']
-      exact ⟨ht.trans_le (hmono.monotone hnm), fun _ ↦ rfl⟩
-    · simp [hnm, (ha m).1, show ¬ n + 1 ≤ m from by omega]
 
 private lemma prefix_single (R a : ℕ → ℕ)
     (ha : ∀ m, (∑ k ∈ range m, a k * R k) < R m) (j : ℕ) :
@@ -222,26 +204,6 @@ private lemma digit_conditions (R : ℕ → ℕ)
     have := h he
     omega
 
-private lemma exists_place (R : ℕ → ℕ) (h₀ : R 0 = 1) (hmono : StrictMono R)
-    (t : ℕ) (ht : 0 < t) : ∃ n, R n ≤ t ∧ t < R (n + 1) := by
-  have hex : ∃ m, t < R m := by
-    refine ⟨t + 1, ?_⟩
-    have h := hmono.add_le_nat (t + 1) 0
-    simp only [h₀, Nat.add_zero] at h
-    omega
-  let m := Nat.find hex
-  have hm : t < R m := Nat.find_spec hex
-  have hm₀ : 0 < m := by
-    by_contra! h
-    have he : m = 0 := by omega
-    rw [he, h₀] at hm
-    omega
-  refine ⟨m - 1, ?_, ?_⟩
-  · have h := Nat.find_min hex (show m - 1 < m by omega)
-    omega
-  · have he : m - 1 + 1 = m := by omega
-    simpa only [he] using hm
-
 @[expose] public section
 
 /-- **Numeration by doubled Pell and half-companion Pell numbers.** Let $P_n$ be the Pell numbers
@@ -266,8 +228,8 @@ public theorem exists_two_pell_halfCompanion_representation (R : ℕ → ℕ)
       (∀ k, a (2 * k) = 3 → a (2 * k + 2) < 3) := by
   have h₀ : R 0 = 1 := by simp [hR]
   have hmono := mixed_strictMono R hR
-  obtain ⟨n, hlo, hhi⟩ := exists_place R h₀ hmono t ht
-  obtain ⟨a, ha⟩ := greedy_digits R h₀ hmono (n + 1) t hhi
+  obtain ⟨n, -, hlo, hhi⟩ := hmono.tendsto_atTop.exists_le_lt_succ (show R 0 ≤ t by omega)
+  obtain ⟨a, ha⟩ := exists_nat_greedy_digits R h₀ hmono (n + 1) t hhi
   exact ⟨n, a, hlo, hhi, ((ha (n + 1)).2 le_rfl).symm,
     digit_conditions R hR a (fun m ↦ (ha m).1)⟩
 

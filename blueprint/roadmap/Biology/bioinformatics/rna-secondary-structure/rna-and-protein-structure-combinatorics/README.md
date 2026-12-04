@@ -17,3 +17,4 @@ Enumeration, shapes and design of RNA secondary and topological structures, RNAâ
 - [Shapes of topological RNA structures](shapes-of-topological-rna-structures/README.md)
 - [Topological RNA structures of fixed genus](topological-rna-structures-of-fixed-genus/README.md)
 - [Valid plane trees for RNA folding](valid-plane-trees-for-rna-folding/README.md)
+- [RNASecondary Structure Asymptotics](rnasecondary-structure-asymptotics/README.md)

@@ -40,3 +40,16 @@ The [Poisson likelihood of an observed count](../../../Biology/statistical-genet
 - [Neyman–Scott inconsistency for groups of any size](neyman-scott-incidental-parameter-inconsistency.md)
 - [The Neyman–Scott problem](neyman-scott/README.md)
 - [Hidden Markov and latent structure models](hidden-markov-and-latent-structure-models/README.md)
+
+## Maximum likelihood estimate of a Poisson rate
+
+- [The Poisson kernel is largest at the count](exp-neg-mul-pow-le.md)
+- [Maximum likelihood estimate of a Poisson rate](sep-is-max-on-poisson-lik-mul.md)
+- [No maximum likelihood estimate among positive rates for a zero count](exists-is-max-on-poisson-lik-mul-ioi-iff.md)
+
+## Maximum likelihood for a bounded binomial size
+
+- [Binomial size likelihood ratio](binomial-size-likelihood-ratio.md)
+- [Is Max On binomial size iff](is-max-on-binomial-size-iff.md)
+- [Is Max On binomial size iff floor](is-max-on-binomial-size-iff-floor.md)
+- [Binomial size mle](binomial-size-mle.md)
