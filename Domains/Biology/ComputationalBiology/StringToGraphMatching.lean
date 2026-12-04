@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Finset.Sum
 public import Mathlib.Data.List.Nodup
+public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
@@ -511,16 +512,6 @@ theorem labelEditCost_eq_card_of_length_one {σ τ : V → List α} (hσ : ∀ v
 /-! ### Graphs at distance one from a DAG -/
 
 omit [Fintype V] [DecidableEq α] in
-/-- **Acyclic digraphs.** A digraph is acyclic, a DAG, when no vertex reaches itself by a
-nonempty sequence of arcs: the transitive closure of the arc relation is irreflexive.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 4 (directed acyclic
-graphs). -/
-def IsAcyclic (G : Digraph V) : Prop :=
-  ∀ v, ¬ Relation.TransGen G.Adj v v
-
-omit [Fintype V] [DecidableEq α] in
 /-- **Deleting a vertex.** The digraph `deleteVertex G w` has the arcs of `G` between vertices
 other than `w`. The vertex `w` stays, with no arcs.
 
@@ -532,12 +523,12 @@ def deleteVertex (G : Digraph V) (w : V) : Digraph V where
 
 omit [Fintype V] [DecidableEq α] in
 /-- **Distance one from a DAG.** A digraph has distance one from a DAG when removing a single
-vertex leaves an acyclic digraph.
+vertex leaves an acyclic digraph (`Digraph.IsAcyclic`).
 
 Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
 matching", arXiv:2001.01961 (2020), Section 4, before Lemma 3. -/
 def IsDistanceOneFromDAG (G : Digraph V) : Prop :=
-  ∃ w, IsAcyclic (deleteVertex G w)
+  ∃ w, (deleteVertex G w).IsAcyclic
 
 /-! ### The Set Cover construction -/
 
