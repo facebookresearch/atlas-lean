@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.GaloisConjugationTorsor
 /-! Tests for `MathlibExt.AlgebraicGeometry.GaloisConjugationTorsor`. -/
 
 open CategoryTheory AlgebraicGeometry MathlibExt.AlgebraicGeometry.AbelianSchemes
+open CategoryTheory.MonoidalCategory
 open MathlibExt.AlgebraicGeometry.GeometricAdicGaloisOperators
 
 namespace GaloisConjugationTorsorTest
@@ -27,8 +28,13 @@ namespace GaloisConjugationTorsorTest
 variable {k : Type} [Field k] (K : Type) [Field K] [Algebra k K] (A : AbelianScheme (Spec (.of k)))
   (n : ℤ)
 
+local notation "AK" => AbelianScheme.model (AbelianScheme.baseChange A (fieldMap k K))
+local notation "pt" => 𝟙_ (Over (Spec (CommRingCat.of K))) ⟶ AK
+local notation "A_[" n "]" => AddSubgroup.torsionBy (Additive (pt)) n
+
+open CategoryTheory.MonObj in
 /-- The Galois covering of multiplication by `n` acts by translations. -/
-example (H : MultiplicationGaloisCovering K A n) (a : torsionPoints K A n) :
+example (H : MultiplicationGaloisCovering K A n) (a : A_[n]) :
     ((multiplicationGaloisCovering K A n H).act a).left =
       (GrpObj.mulRight (Additive.toMul a.1)).hom.left :=
   rfl

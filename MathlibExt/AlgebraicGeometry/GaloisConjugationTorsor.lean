@@ -17,7 +17,8 @@ public import MathlibExt.AlgebraicGeometry.SmallEtaleTorsionCoefficients
 
 Let `A` be an abelian scheme over a field `k`, `K/k` an extension and `σ ∈ Aut(K/k)`, and let
 `n_{A_K}` be multiplication by `n` on `A_K`. Translations by the `n`-torsion points
-`A_n(K)` (`torsionPoints`) lie over `n_{A_K}`, so they give the morphism
+`A_n(K)` (Mathlib's `AddSubgroup.torsionBy`, denoted `A_[n]` in this file) lie over `n_{A_K}`, so
+they give the morphism
 `A_K × A_n(K) ⟶ A_K ×_{n, A_K, n} A_K`, `(y, a) ↦ (y, y + a)` (`translationPairing`).
 
 * `MultiplicationGaloisCovering`: the hypothesis that `n_{A_K}` is a Galois covering with group
@@ -116,8 +117,12 @@ attribute [local instance] Functor.monObjObj
 variable {k : Type} [Field k] (K : Type) [Field K] [Algebra k K]
   (A : AbelianScheme (Spec (.of k))) (n : ℤ)
 
+local notation "AK" => AbelianScheme.model (AbelianScheme.baseChange A (fieldMap k K))
+local notation "pt" => 𝟙_ (Over (Spec (CommRingCat.of K))) ⟶ AK
+local notation "A_[" n "]" => AddSubgroup.torsionBy (Additive (pt)) n
+
 -- Translation by an `n`-torsion point lies over multiplication by `n`.
-theorem mulRight_left_comp_multiplication (a : torsionPoints K A n) :
+theorem mulRight_left_comp_multiplication (a : A_[n]) :
     (GrpObj.mulRight (Additive.toMul a.1)).hom.left ≫
         ((A.baseChange (fieldMap k K)).multiplication n).left =
       ((A.baseChange (fieldMap k K)).multiplication n).left := by
@@ -127,7 +132,8 @@ theorem mulRight_left_comp_multiplication (a : torsionPoints K A n) :
 -- Translation by a product is the composite of the translations.
 theorem mulRight_mul_hom (a b : 𝟙_ (Over (Spec (.of K))) ⟶ (A.baseChange (fieldMap k K)).model) :
     (GrpObj.mulRight (a * b)).hom = (GrpObj.mulRight a).hom ≫ (GrpObj.mulRight b).hom := by
-  rw [mulRight_hom_eq, mulRight_hom_eq, mulRight_hom_eq, comp_mul, comp_mul, Category.comp_id,
+  simp only [GrpObj.mulRight_hom, ← Hom.mul_def]
+  rw [comp_mul, comp_mul, Category.comp_id,
     ← Category.assoc, CartesianMonoidalCategory.toUnit_unique
       (_ ≫ CartesianMonoidalCategory.toUnit _) (CartesianMonoidalCategory.toUnit _),
     _root_.mul_assoc]
@@ -136,12 +142,12 @@ theorem mulRight_mul_hom (a b : 𝟙_ (Over (Spec (.of K))) ⟶ (A.baseChange (f
 theorem mulRight_one_hom :
     (GrpObj.mulRight (1 : 𝟙_ (Over (Spec (.of K))) ⟶ (A.baseChange (fieldMap k K)).model)).hom =
       𝟙 _ := by
-  rw [mulRight_hom_eq, comp_one, _root_.mul_one]
+  rw [GrpObj.mulRight_hom, ← Hom.mul_def, comp_one, _root_.mul_one]
 
 /-- The morphism `A_K × A_n(K) ⟶ A_K ×_{n, A_K, n} A_K`, `(y, a) ↦ (y, y + a)`, given on the copy
 indexed by `a ∈ A_n(K)` by the identity and the translation `t_a`. -/
 def translationPairing :
-    (∐ fun _ : torsionPoints K A n ↦ (A.baseChange (fieldMap k K)).model.left) ⟶
+    (∐ fun _ : A_[n] ↦ (A.baseChange (fieldMap k K)).model.left) ⟶
       pullback ((A.baseChange (fieldMap k K)).multiplication n).left
         ((A.baseChange (fieldMap k K)).multiplication n).left :=
   Sigma.desc fun a ↦ pullback.lift (𝟙 _) (GrpObj.mulRight (Additive.toMul a.1)).hom.left
@@ -158,7 +164,7 @@ structure MultiplicationGaloisCovering : Prop where
 /-- Multiplication by `n` on `A_K`, as a Galois covering of `A_K` with group `A_n(K)` acting by
 translations, under `MultiplicationGaloisCovering`. -/
 def multiplicationGaloisCovering (H : MultiplicationGaloisCovering K A n) :
-    Scheme.Etale.GaloisCovering (geometricFibre A.model K) (torsionPoints K A n) where
+    Scheme.Etale.GaloisCovering (geometricFibre A.model K) A_[n] where
   P := @Scheme.Etale.mk (geometricFibre A.model K) _
     ((A.baseChange (fieldMap k K)).multiplication n).left H.etale
   act a := MorphismProperty.Over.homMk (GrpObj.mulRight (Additive.toMul a.1)).hom.left
@@ -178,7 +184,7 @@ def multiplicationGaloisCovering (H : MultiplicationGaloisCovering K A n) :
 /-- The group `A_n(K)` as a coefficient module of main's étale cohomology (`ULift`ed to its
 universe). -/
 abbrev torsionModule : ModuleCat.{1} Scalar :=
-  ModuleCat.of Scalar (ULift.{1} (torsionPoints K A n))
+  ModuleCat.of Scalar (ULift.{1} A_[n])
 
 /-- The action `s` of `σ ∈ Aut(K/k)` on the coefficient module `A_n(K)` (`galoisTorsionEquiv`). -/
 def torsionModuleIso (σ : K ≃ₐ[k] K) : torsionModule K A n ≅ torsionModule K A n :=
