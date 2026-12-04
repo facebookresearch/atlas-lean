@@ -35,3 +35,5 @@ The statements below develop morava power operations.
 - [Residue-local module dual detection](complete-module-dual-detection/README.md)
 
 - [Actual residue-module locality](residue-module-locality/README.md)
+
+- [Relative residue and Morava localization](residue-morava-class-comparison/README.md)

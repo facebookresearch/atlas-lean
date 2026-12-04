@@ -10,3 +10,5 @@ The statements below develop bordism and cooperations.
 - [Polynomial ordinary homology of MU](mu-ordinary-homology.md)
 - [The mod-p Thom comodule of MU](mu-mod-p-thom-comodule.md)
 - [The two orientations on E∧MU](mu-orientation-change-coordinates.md)
+
+- [BP spectral height support](bp-spectral-height-support/README.md)
