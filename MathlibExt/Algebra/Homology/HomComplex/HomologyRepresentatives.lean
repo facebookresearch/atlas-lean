@@ -14,7 +14,6 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 public import MathlibExt.Algebra.Homology.HomComplex.CocycleBoundary
-public import MathlibExt.Algebra.Homology.ShortComplex.CycleClassProjection
 public import Mathlib.CategoryTheory.Linear.Basic
 public import MathlibExt.Algebra.Homology.HomComplex.Map
 
@@ -37,10 +36,12 @@ universe u v
 namespace CategoryTheory.DerivedCoyoneda
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- Let C be abelian, Z an object and K an integer cochain complex. Write F_Z=Hom_C(Z,−), valued in
-abelian groups, and H_Z(K)=HomComplex(Z[0],K). There is a canonical isomorphism F_Z(K) ≅ H_Z(K)
-of cochain complexes. In degree n it sends f : Z → K^n to the homogeneous cochain from Z[0] with
-sole possibly nonzero component f; both differentials are f ↦ f ≫ d_K. -/
+/-- Let C be abelian, Z an object and K an integer cochain complex. Write F_Z=Hom_C(Z,−)
+and H_Z(K)=HomComplex(Z[0],K). The cochain-complex isomorphism e_K : F_Z(K) ≅ H_Z(K)
+is `Hom.isoOfComponents` with degree-n component
+`(Cochain.fromSingleEquiv (zero_add n)).symm.toAddCommGrpIso`.
+Thus its component sends f : Z → K^n to `Cochain.fromSingleMk f (zero_add n)`;
+the differential compatibility is the native `δ_fromSingleMk` identity. -/
 def mappedComplexIsoHomSingle (Z : C) (K : CochainComplex C ℤ) :
     ((preadditiveCoyoneda.obj (op Z)).mapHomologicalComplex (.up ℤ)).obj K ≅
       CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) K := by
@@ -95,9 +96,11 @@ namespace CochainComplex.HomComplex
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable (K L : CochainComplex C ℤ) (q : ℤ)
 
-/-- Let C be abelian, K,L integer cochain complexes and q ∈ ℤ. The additive map
-cocycleClassMap sends a degree-q cocycle z in HomComplex(K,L) to its canonical class in
-H^q(HomComplex(K,L)), using the cycle inclusion and cycle-to-homology projection. -/
+/-- Let C be abelian, K,L integer cochain complexes and q ∈ ℤ. For
+`h = leftHomologyData K L q`, the additive cocycle-class map is the composite
+`h.π ≫ h.homologyIso.inv`. On a cocycle z it has value `h.homologyIso.inv (h.π z)`.
+Equivalently, it is `CohomologyClass.mk z` transported by `(homologyAddEquiv K L q).symm`
+to the native homology object. -/
 def cocycleClassMap : AddCommGrpCat.of (Cocycle K L q) ⟶ (HomComplex K L).homology q :=
   (leftHomologyData K L q).π ≫ (leftHomologyData K L q).homologyIso.inv
 
@@ -268,10 +271,12 @@ universe u v
 namespace CategoryTheory.DerivedCoyoneda
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a ∈ ℤ. There is a canonical
-cochain-complex isomorphism h_{a,K} : HomComplex(Z[0],K)[a] ≅ HomComplex(Z[0],K[a]). Its
-degree-q terms identify Hom_C(Z,K^{q+a}) on both sides and preserve the signed shift
-differential. -/
+/-- Let C be abelian, Z an object, K an integer cochain complex and a ∈ ℤ.
+Write e_K : F_Z(K) ≅ HomComplex(Z[0],K) for `mappedComplexIsoHomSingle`, and let
+σ_{a,K} : F_Z(K[a]) ≅ F_Z(K)[a] be the mapped-Coyoneda shift isomorphism.
+The target-shift comparison is the composite
+`shiftFunctor.mapIso e_K.symm ≪≫ σ_{a,K}.symm ≪≫ e_{K[a]}`,
+from HomComplex(Z[0],K)[a] to HomComplex(Z[0],K[a]). -/
 def homSingleShiftIso (Z : C) (K : CochainComplex C ℤ) (a : ℤ) :
     (CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) K)⟦a⟧ ≅
       CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) (K⟦a⟧) :=
