@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.SyntheticDifferentialGeometry.Smooth.CartesianOpenSite
+import MathlibExt.Geometry.SyntheticDifferentialGeometry.Smooth.CartesianOpenSite
 import MathlibExt.Geometry.Manifold.Algebra.Precomposition
 import MathlibExt.CategoryTheory.Sites.LocallyCartesianClosed
 import MathlibExt.CategoryTheory.Sites.SheafRepresentablePresentation
@@ -32,7 +32,7 @@ open SyntheticDifferentialGeometry.Smooth.CartesianSpace
 
 universe w t s
 
-namespace DomainsTest.SyntheticDifferentialGeometry.Smooth.CartesianSiteTests
+namespace MathlibExtTest.Geometry.SyntheticDifferentialGeometry.Smooth.CartesianSiteTests
 
 -- This presentation by natural-number dimensions is local to the equivalence test.
 @[instance_reducible]
@@ -425,4 +425,4 @@ example {X Y : CartesianSpace} (f : X ⟶ Y)
     (h : C^∞⟮𝓘(ℝ, Y.Carrier), Y.Carrier; ℝ⟯) (x : X.Carrier) :
     ContMDiffMap.compRightAlgHom ℝ ℝ f h x = h (f x) := rfl
 
-end DomainsTest.SyntheticDifferentialGeometry.Smooth.CartesianSiteTests
+end MathlibExtTest.Geometry.SyntheticDifferentialGeometry.Smooth.CartesianSiteTests
