@@ -211,6 +211,6 @@ theorem apply_function_smul (c : ℂ) (f : C(X, ℂ)) (x : E) : apply (B := B) (
   apply value_unique (B := B)
   intro z s
   simp only [CStarModule.rightInner_smul_right, rightInner_apply (B := B),
-    _root_.ContinuousMap.smul_apply, smul_smul]
+    _root_.ContinuousMap.smul_apply, smul_smul, smul_eq_mul]
 
 end CStarModule.ContinuousMap.ScalarMultiplier
