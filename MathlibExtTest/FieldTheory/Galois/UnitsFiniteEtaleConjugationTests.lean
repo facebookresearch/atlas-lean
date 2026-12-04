@@ -148,8 +148,11 @@ private abbrev bundledConjugation :=
 private lemma bundledConjugation_value :
     (GaloisUnits.down ℝ ℂ (DiscreteAbelianAction.homToAdd bundledConjugation x)).val =
       -Complex.I := by
-  rw [GaloisUnits.FieldMap.coefficientMap_up]
-  exact Complex.conj_I
+  have h := GaloisUnits.FieldMap.coefficientMap_up.{0, 0, 1, 0, 0}
+    conjugationFieldMap unitI
+  have hv := congrArg (fun y : GaloisUnits.Carrier.{0, 0, 1} ℝ ℂ =>
+    (GaloisUnits.down ℝ ℂ y).val) h
+  exact hv.trans Complex.conj_I
 
 example : (GaloisUnits.down ℝ ℂ
     (DiscreteAbelianAction.homToAdd bundledConjugation x)).val = -Complex.I :=
@@ -165,10 +168,14 @@ example : (GaloisUnits.down ℝ ℂ
           conjugationFieldMap conjugationFieldMap).hom ≫
         (DiscreteAbelianAction.res (GaloisUnits.FieldMap.restrictContinuous conjugationFieldMap)).map
           bundledConjugation ≫ bundledConjugation) x)).val = Complex.I := by
-  rw [GaloisUnits.FieldMap.coefficientMap_comp]
-  rw [GaloisUnits.FieldMap.coefficientMap_up]
-  change Complex.conj (Complex.conj Complex.I) = Complex.I
-  simp only [map_neg, Complex.conj_I, neg_neg]
+  have h := GaloisUnits.FieldMap.coefficientMap_comp.{0, 0, 1, 0, 0, 0, 0}
+    conjugationFieldMap conjugationFieldMap
+  have hx := congrArg (fun f => DiscreteAbelianAction.homToAdd f x) h
+  have hunit := GaloisUnits.FieldMap.coefficientMap_up.{0, 0, 1, 0, 0}
+    (GaloisUnits.FieldMap.comp conjugationFieldMap conjugationFieldMap) unitI
+  have hv := congrArg (fun y : GaloisUnits.Carrier.{0, 0, 1} ℝ ℂ =>
+    (GaloisUnits.down ℝ ℂ y).val) (hx.trans hunit)
+  exact hv.trans (by simp only [map_neg, Complex.conj_I, neg_neg])
 
 
 /- Two algebra projections cover the product spectrum jointly, but neither covers alone. -/
@@ -227,8 +234,8 @@ example : CategoryTheory.Sieve.ofArrows (fun _ : Unit => op finiteReal)
       ⋃ _i : Unit, Set.range
         ((AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleToEtale ℝ).map
           firstProjection).left := by rw [hr]; trivial
-  simp only [Set.mem_iUnion, Set.mem_range] at hz
-  rcases hz with ⟨_, y, hy⟩
+  obtain ⟨_, hz⟩ := Set.mem_iUnion.mp hz
+  obtain ⟨y, hy⟩ := hz
   have he : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inl y) =
       (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inr realPrime) :=
     (PrimeSpectrum.primeSpectrumProd_symm_inl y).trans ((firstProjection_points y).symm.trans hy)
@@ -244,8 +251,8 @@ example : CategoryTheory.Sieve.ofArrows (fun _ : Unit => op finiteReal)
       ⋃ _i : Unit, Set.range
         ((AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleToEtale ℝ).map
           secondProjection).left := by rw [hr]; trivial
-  simp only [Set.mem_iUnion, Set.mem_range] at hz
-  rcases hz with ⟨_, y, hy⟩
+  obtain ⟨_, hz⟩ := Set.mem_iUnion.mp hz
+  obtain ⟨y, hy⟩ := hz
   have he : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inr y) =
       (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inl realPrime) :=
     (PrimeSpectrum.primeSpectrumProd_symm_inr y).trans ((secondProjection_points y).symm.trans hy)
