@@ -36,8 +36,8 @@ allocation (`primalObjective_allocationIndicator`).
 A pair `(u, p)` is dual feasible exactly when it is nonnegative and `maxSurplus v p ≤ u`
 (`mem_dualFeasible_iff_maxSurplus_le`), so `maxSurplus v p` is the least dual utility at `p`
 (`maxSurplus_le_of_mem_dualFeasible`); it is itself dual feasible when prices and empty-bundle
-values are nonnegative (`maxSurplus_mem_dualFeasible`). Checking the dual on reported demanded
-bundles is `dualFeasible_iff_of_mem_demand` in the bundle query module.
+values are nonnegative (`maxSurplus_mem_dualFeasible`). In particular, for nonnegative `(u, p)`
+it suffices to check each bidder's dual constraint at one bundle of maximum net value.
 
 ## References
 
