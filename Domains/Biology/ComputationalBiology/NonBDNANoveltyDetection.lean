@@ -59,6 +59,10 @@ procedure at level `α` to the p-values of all motif windows.
   minimizes `J`, taken in `[0, ∞]` (`WindowLaw.extendedPopulationLoss`), over every almost
   everywhere measurable, almost everywhere nonnegative score, and `K⋆(x) ≤ K̃(x)` at every window
   with `(1 + c) p(x, y = 0, s = 1) < p(x, y = 0) / 2`.
+* `WindowLaw.extendedPopulationLoss_eq_ofReal`, `WindowLaw.extendedPopulationLoss_eq_top`: for an
+  almost everywhere measurable, almost everywhere nonnegative score `K`, the loss in `[0, ∞]` is
+  `J(K)` when `x ↦ K(x) p(x, y = 0, s = 0)` is integrable and `∞` otherwise. They are derived
+  here, not the source's.
 * `upperTailPValue_eq`: with at least one held-out window, the upper-tail p-value is the
   fraction of held-out windows whose statistic exceeds `S(z)`.
 
@@ -286,9 +290,13 @@ noncomputable def populationLoss (ω δ : ℝ) (K : X → ℝ) : ℝ :=
 `K : X → ℝ`, `P.extendedPopulationLoss ω δ K` is `J(K)` with each expectation taken in `[0, ∞]`:
 the sum of `∫⁻ x, ENNReal.ofReal (δ * K x * P.bDNADens x) ∂P.ref` and
 `ENNReal.ofReal ω * ∫⁻ x, ENNReal.ofReal (max 0 (δ - δ * K x) * P.motifWindowDens x) ∂P.ref`.
+This reading holds for `ω ≥ 0`, `δ ≥ 0` and `K ≥ 0`, as `ENNReal.ofReal` sends a negative value
+to `0`, for instance the factor `ω` of the hinge term when `ω < 0`.
 For `ω ≥ 0`, `δ > 0`, `p(y = 0, s = 0) > 0` and an almost everywhere measurable, almost
 everywhere nonnegative score `K`, it is `P.populationLoss ω δ K` when `x ↦ K x * P.dens x 0 0` is
-integrable, and `∞` otherwise, where the Bochner integral in `P.populationLoss ω δ K` is `0`.
+integrable (`extendedPopulationLoss_eq_ofReal`), and `∞` otherwise
+(`extendedPopulationLoss_eq_top`), where the first Bochner integral of `P.populationLoss ω δ K`,
+`∫ x, δ * K x * P.bDNADens x ∂P.ref`, is `0`.
 
 Source: M. Hosseini, A. Palmer, W. Manka, P. G. S. Grady, V. Patchigolla, J. Bi,
 R. J. O'Neill, Z. Chi and D. Aguiar, "Deep statistical modelling of nanopore sequencing
@@ -418,8 +426,9 @@ and suppose `p(y = 0, s = 0) = P.labelProb 0 0 > 0`. For every `P.ref`-almost ev
 measurable score `K : X → ℝ` with `K ≥ 0` `P.ref`-almost everywhere and
 `x ↦ K x * P.dens x 0 0` integrable,
 `P.populationLoss ω δ (P.motifRule ω) ≤ P.populationLoss ω δ K`. For a score with
-`x ↦ K x * P.dens x 0 0` not integrable, the Bochner integral in `P.populationLoss ω δ K` is `0`;
-`likelihoodRatio_optimality` covers every score with `P.extendedPopulationLoss`.
+`x ↦ K x * P.dens x 0 0` not integrable, the first Bochner integral of `P.populationLoss ω δ K`,
+`∫ x, δ * K x * P.bDNADens x ∂P.ref`, is `0`; `likelihoodRatio_optimality` covers every score
+with `P.extendedPopulationLoss`.
 
 Source: M. Hosseini, A. Palmer, W. Manka, P. G. S. Grady, V. Patchigolla, J. Bi,
 R. J. O'Neill, Z. Chi and D. Aguiar, "Deep statistical modelling of nanopore sequencing
@@ -504,8 +513,13 @@ private theorem integrable_hinge_motifWindowDens {δ : ℝ} (hδ : 0 ≤ δ) {K 
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (le_max_left _ _) hm)]
     exact mul_le_mul_of_nonneg_right (max_le hδ (by nlinarith [mul_nonneg hδ hx])) hm
 
-/-- The `[0, ∞]` loss of a score with `x ↦ K x * P.dens x 0 0` integrable is its loss. -/
-private theorem extendedPopulationLoss_eq_ofReal {ω δ : ℝ} (hω : 0 ≤ ω) (hδ : 0 ≤ δ)
+/-- **The `[0, ∞]` loss of an integrable score.** Let `ω` and `δ` be reals with `ω ≥ 0` and
+`δ ≥ 0`, and suppose `p(y = 0, s = 0) = P.labelProb 0 0 > 0`. For every `P.ref`-almost everywhere
+measurable score `K : X → ℝ` with `K ≥ 0` `P.ref`-almost everywhere and `x ↦ K x * P.dens x 0 0`
+integrable, `P.extendedPopulationLoss ω δ K = ENNReal.ofReal (P.populationLoss ω δ K)`.
+
+This is derived here, not the source's. -/
+theorem extendedPopulationLoss_eq_ofReal {ω δ : ℝ} (hω : 0 ≤ ω) (hδ : 0 ≤ δ)
     (h₀₀ : 0 < P.labelProb 0 0) {K : X → ℝ} (hK : AEMeasurable K P.ref)
     (hK0 : ∀ᵐ x ∂P.ref, 0 ≤ K x) (hKi : Integrable (fun x => K x * P.dens x 0 0) P.ref) :
     P.extendedPopulationLoss ω δ K = ENNReal.ofReal (P.populationLoss ω δ K) := by
@@ -522,8 +536,13 @@ private theorem extendedPopulationLoss_eq_ofReal {ω δ : ℝ} (hω : 0 ≤ ω) 
     ← ENNReal.ofReal_mul hω, ← ENNReal.ofReal_add (integral_nonneg_of_ae h1n)
       (mul_nonneg hω (integral_nonneg_of_ae h2n))]
 
-/-- The `[0, ∞]` loss of a score with `x ↦ K x * P.dens x 0 0` not integrable is `∞`. -/
-private theorem extendedPopulationLoss_eq_top {ω δ : ℝ} (hδ : 0 < δ)
+/-- **The `[0, ∞]` loss of a non-integrable score.** Let `δ` be a real with `δ > 0`, and suppose
+`p(y = 0, s = 0) = P.labelProb 0 0 > 0`. For every real `ω` and every `P.ref`-almost everywhere
+measurable score `K : X → ℝ` with `K ≥ 0` `P.ref`-almost everywhere and `x ↦ K x * P.dens x 0 0`
+not integrable, `P.extendedPopulationLoss ω δ K = ⊤`.
+
+This is derived here, not the source's. -/
+theorem extendedPopulationLoss_eq_top {ω δ : ℝ} (hδ : 0 < δ)
     (h₀₀ : 0 < P.labelProb 0 0) {K : X → ℝ} (hK : AEMeasurable K P.ref)
     (hK0 : ∀ᵐ x ∂P.ref, 0 ≤ K x) (hKi : ¬ Integrable (fun x => K x * P.dens x 0 0) P.ref) :
     P.extendedPopulationLoss ω δ K = ⊤ := by

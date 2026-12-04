@@ -29,9 +29,10 @@ the third window shows that without this hypothesis the motif rule can flag a wi
 structure rule does not. The loss in `[0, ∞]` of the motif rule is `7/10` too, and the
 minimum over every nonnegative score. A law on the windows `x : ℕ`, with
 `p(x, 0, 0) = (1/2)^(x + 2)` and `p(0, 0, 1) = 1/2`, has the score `K(x) = 2^(x + 1)`, whose loss
-in `[0, ∞]` is `∞` while the loss `J`, a Bochner integral, is `0`, below the `1/2` of the motif
-rule. The empirical side is evaluated on real windows: the reconstruction
-score and the loss of Eq. (2) with an asymmetric loss `d`, a non-identity encoder, unequal
+in `[0, ∞]` is `∞` while the loss `J` is `0`, below the `1/2` of the motif rule: the first Bochner
+integral of `J` is `0` as its integrand is not integrable, and the hinge term is `0` as `K ≥ 1`.
+The empirical side is evaluated on real windows: the reconstruction score and the loss of
+Eq. (2) with an asymmetric loss `d`, a non-identity encoder, unequal
 sample sizes and a negative regularization coefficient, the two empirical p-values of a
 non-monotone statistic (with ties), and the Benjamini–Hochberg calls.
 -/
@@ -494,9 +495,10 @@ private theorem natLaw_motifRule : natLaw.motifRule 1 = fun x => if x = 0 then 1
     norm_num
 
 /-- The score `K x = 2^(x + 1)` against `natLaw`: `K x * p(x, y = 0, s = 0) = 1/2` at every window,
-so it is not integrable. Its `[0, ∞]` loss is `∞`, while the loss `J`, a Bochner integral, is `0`,
-below the loss `1/2` of the motif rule: the integrability that `populationLoss_motifRule_le`
-assumes cannot be dropped from `J` itself. -/
+so it is not integrable. Its `[0, ∞]` loss is `∞`, while the loss `J` is `0`, below the loss `1/2`
+of the motif rule: the first Bochner integral of `J` is `0` as its integrand is not integrable, and
+the hinge term is `0` as `K ≥ 1`. The integrability that `populationLoss_motifRule_le` assumes
+cannot be dropped from `J` itself. -/
 example : natLaw.extendedPopulationLoss 1 1 (fun x => 2 ^ (x + 1)) = ⊤ ∧
     natLaw.populationLoss 1 1 (fun x => 2 ^ (x + 1)) = 0 ∧
     natLaw.populationLoss 1 1 (natLaw.motifRule 1) = 1 / 2 := by
