@@ -11,3 +11,6 @@ categorical setting of synthetic differential geometry, not a particular model.
 - [Vector fields and infinitesimal transformations](vector-fields-and-infinitesimal-transformations/README.md)
 - [Directional derivatives](directional-derivatives/README.md)
 - [Lie bracket of vector fields](lie-bracket-of-vector-fields/README.md)
+- [Iterated tangent bundles](iterated-tangent-bundles/README.md)
+- [Cotangent vectors and differentials](cotangent-vectors-and-differentials/README.md)
+- [Flows of vector fields](flows-of-vector-fields/README.md)
