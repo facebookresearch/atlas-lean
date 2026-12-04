@@ -48,13 +48,15 @@ homologous positions on `S`).
 
 * `exists_isOptimalChain`: optimal chains exist.
 * `recoverability_nonneg`, `recoverability_le_one`: `0 ≤ R(C) ≤ 1`.
-* `isProbabilityMeasure_law`, `integral_law`: the law is a probability measure, and expectations
-  are finite weighted sums.
-* `law_real_isAnchor_homologous`, `law_real_isAnchor_of_ne`: a homologous anchor is present with
-  probability `(1 - θ)^k` and any other anchor with probability `σ^{-k}`.
-* `integral_numHomologous`, `integral_numSpurious`, `integral_numAnchors`: `E[N_H] = m (1 - θ)^k`,
-  `E[N_S] = m (n - 1) σ^{-k}` and `E[N] = E[N_H] + E[N_S]`.
-* `one_sub_rpow_eq`, `four_rpow_eq`: at `k = C log₄ n`, `(1 - θ)^k = n^{-C α}` and `4^k = n^C`.
+* `isProbabilityMeasure_law`, `integral_law`: for `σ ≥ 2` and `0 ≤ θ ≤ 1`, the law is a
+  probability measure, and expectations are finite weighted sums.
+* `law_real_isAnchor_homologous`, `law_real_isAnchor_of_ne`: if moreover `p + m ≤ n`, a homologous
+  anchor `(p + j, j)` with `j < m` is present with probability `(1 - θ)^k` and any other anchor
+  `(i, j)` with `i < n` and `j < m` with probability `σ^{-k}`.
+* `integral_numHomologous`, `integral_numSpurious`, `integral_numAnchors`: if moreover `p + m ≤ n`
+  and `k ≥ 1`, `E[N_H] = m (1 - θ)^k`, `E[N_S] = m (n - 1) σ^{-k}` and `E[N] = E[N_H] + E[N_S]`.
+* `one_sub_rpow_eq`, `four_rpow_eq`: for `n > 0` and `θ < 1`, at `k = C log₄ n`,
+  `(1 - θ)^k = n^{-C α}` and `4^k = n^C`.
 * `mutationExponent_lt`, `exists_seedConstant_iff`: `θ < 0.206` gives `α < 1/6`, and for
   `0 < α < 1/2` some `C` satisfies `C > 2 / (1 - 2 α)` and `C α < 1/2` exactly when `α < 1/6`.
 

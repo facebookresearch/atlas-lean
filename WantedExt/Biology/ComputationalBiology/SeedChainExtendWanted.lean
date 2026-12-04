@@ -17,7 +17,7 @@ public import Domains.Biology.ComputationalBiology.SeedChainExtend
 Shaw and Yu's main theorem for `k`-mer seed-chain-extend on random strings, in the model of
 `Domains.Biology.ComputationalBiology.SeedChainExtend`: a uniformly random DNA string `S` of
 `n + k - 1` letters and a copy `S′` of `m + k - 1` of its letters, from position `p`, with
-independent point substitutions at rate `θ`. With `α = -log₄ (1 - θ)`, `θ < 0.206`,
+independent point substitutions at rate `θ`. With `0 < θ < 0.206`, `α = -log₄ (1 - θ)`,
 `C > 2 / (1 - 2 α)`, `m = Ω(n^{2 C α + ε})`, `m < n`, `k = ⌈C log₄ n⌉` and gap parameter
 `ζ = 1 / (6 g(n))`, every optimal chain has expected extension cost `O(m n^{C α} log n)` and
 expected recoverability `1 - O(1 / √m)`, and the expected chaining cost `N log N` is
