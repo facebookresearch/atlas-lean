@@ -30,7 +30,7 @@ limit points. The statement also asks for solutions of the fast system for every
 
 namespace WantedExt.Biology.Epidemiology.PolettiImitationEntryExitWanted
 
-open Domains.Biology.Epidemiology.PolettiImitation
+open Domains.Biology.Epidemiology.PolettiImitationEntryExit
 open Set Filter
 open scoped Topology
 

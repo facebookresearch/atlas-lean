@@ -45,7 +45,7 @@ the entry–exit integral `I₀ = ∫₀^{t₁} (k - (mn - ma) I(t)) dt` (Eq. (2
   `IsFastSolution.isSolution_comp_div`, `mul_behaviorRate_inv`: the model in the slow and the fast
   time.
 * `IsSlowLimitSolution`, `critical_iff`, `isSlowLimitSolution_const_iff`, `isSolution_const_iff`:
-  the critical set and the SIR flows on the sheets, which stay invariant for every `ρ`.
+  the critical set and the SIR flows on the sheets, which solve Eqs. (7)–(9) for every `ρ`.
 * `IsFastLimitSolution`, `isFastLimitSolution_const_iff`,
   `IsFastLimitSolution.tendsto_of_lt_threshold`, `IsFastLimitSolution.tendsto_of_threshold_lt`,
   `deriv_fastLimitField_neg_iff`: equilibria of the fast limit system, the fast jumps between the
@@ -91,7 +91,7 @@ on `x = sheet P I₀ j`.
 open Real Set Filter MeasureTheory
 open scoped Topology
 
-namespace Domains.Biology.Epidemiology.PolettiImitation
+namespace Domains.Biology.Epidemiology.PolettiImitationEntryExit
 
 open MathlibExt.Biology.Epidemiology MathlibExt.Biology.Dynamics
 
@@ -393,7 +393,7 @@ theorem isSlowLimitSolution_const_iff (P : Params) {b : ℝ} (hb : b = 0 ∨ b =
     · simpa [infectedRate] using h.hasDerivAt_infected t ht
     · simp [sheet_mul b hb]
 
-/-- **The sheets stay invariant for every imitation rate.** For `b = 0` or `b = 1`,
+/-- **The sheets carry the same SIR flows for every imitation rate.** For `b = 0` or `b = 1`,
 `(S, I, b)` solves Eqs. (7)–(9) iff it solves the slow limit system on the sheet `x = b`: for
 `ε > 0` the triangles `x = 0` and `x = 1` carry the same SIR flows.
 
@@ -853,8 +853,9 @@ theorem IsSlowLimitSolution.entryExitNormal_neg {P : Params} (hP : P.Admissible)
 /-! ### Singular orbits -/
 
 /-- **Sheet of the `j`-th slow arc.** A singular orbit from `(S₀, I₀, x₀)` first jumps to `x = 1`
-when `I₀ < I_c` and to `x = 0` otherwise, and its slow arcs then alternate between the sheets: the
-`j`-th arc lies on `x = 1` iff `j` is even exactly when `I₀ < I_c`.
+when `I₀ < I_c` and to `x = 0` when `I₀ > I_c`, and its slow arcs then alternate between the
+sheets: the `j`-th arc lies on `x = 1` iff `j` is even exactly when `I₀ < I_c` (at `I₀ = I_c`, where
+the source builds no singular orbit, the first arc is put on `x = 0`).
 
 Source: S. Schecter, J. Math. Biol. 82 (2021), article 54, Sect. 4.6. -/
 noncomputable def sheet (P : Params) (I₀ : ℝ) (j : ℕ) : ℝ :=
@@ -880,7 +881,8 @@ def IsExitTime (P : Params) (I : ℝ → ℝ) (t₁ : ℝ) : Prop :=
 arc `j` is a slow orbit on the sheet `x = sheet P I₀ j`, the first arc starts at `(S₀, I₀)`,
 each arc `j < n` leaves its sheet at its exit time `τ j` and arc `j + 1` starts at that exit point,
 and the final arc `n` lies on `x = 1` and never leaves it. Joined by fast jumps in `x`, these arcs
-form the singular orbit of Sect. 4.6 that terminates after finitely many steps.
+form the singular orbit of Sect. 4.6 that terminates after finitely many steps when no arc exits
+at `I = I_c` (case 2b, where the source's construction stops; Theorem 1 assumes this).
 
 Source: S. Schecter, J. Math. Biol. 82 (2021), article 54, Sect. 4.6. -/
 structure IsSingularOrbit (P : Params) (S₀ I₀ : ℝ) (n : ℕ) (S I : ℕ → ℝ → ℝ) (τ : ℕ → ℝ) :
@@ -976,4 +978,4 @@ theorem exists_isSingularOrbit_one {P : Params} (hP : P.Admissible) {S₀ I₀ :
     simp only [one_ne_zero, ite_false]
     linarith
 
-end Domains.Biology.Epidemiology.PolettiImitation
+end Domains.Biology.Epidemiology.PolettiImitationEntryExit

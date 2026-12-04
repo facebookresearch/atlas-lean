@@ -31,6 +31,11 @@ inequality of `Params.Admissible` is tested at a boundary parameter set where it
   `0` on a sheet: one with no switch, one with one switch, and, for each clause of
   `IsSingularOrbit`, an example that fails it.
 * Membership in `singularOrbitSet` for explicit arcs, component by component.
+* Non-degenerate checks: `P₂` (`ma = 3 ≠ γ`, `mn - ma = 4 ≠ βn`) for the threshold, the payoffs and
+  admissibility; for `Ph` (`γ = 0`), moving solutions with `S + I = 0` of Eqs. (7)–(9) and of the
+  fast system with `ε = 1/2`, and a logistic `x` off the sheets with `I ≡ 1/5` for `ρ = 6` and
+  `ε = 1/7`; a slow-limit solution on the switching plane `I = I_c` with `x = 1/2`; and, for `Ps`, a
+  singular orbit along which `S` moves, whose second arc starts at the exit value `S = -1/e`.
 -/
 
 @[expose] public section
@@ -40,7 +45,7 @@ open scoped Topology
 
 namespace DomainsTest.Biology.Epidemiology.PolettiImitationEntryExit
 
-open Domains.Biology.Epidemiology.PolettiImitation
+open Domains.Biology.Epidemiology.PolettiImitationEntryExit
 open MathlibExt.Biology.Dynamics.Logistic (logistic logistic_zero hasDerivAt_logistic
   logistic_denom_pos)
 
@@ -735,5 +740,207 @@ example : ((10 : ℝ), (2 : ℝ), (1 : ℝ)) ∈ setX ∧ ((13 : ℝ), (2 : ℝ)
   simp only [mem_setX, mem_Icc, Prod.mk.injEq]
   norm_num
   exact ⟨3, by norm_num, by norm_num⟩
+
+/-! ### Non-degenerate parameters and solutions
+
+`P₂` keeps the rates of `P₁` but takes `ma = 3`, so `ma ≠ γ` and `mn - ma = 4 ≠ βn`. `Ph`
+(`βn = 1`, `βa = 3`, `γ = 0`) has explicit solutions with moving `S` and `I` on the sheet `x = 1`
+(`S + I = 0`, `S = -1/(1 + t)`), and with `S = 0`, `I ≡ 1/5` and a logistic `x` off the sheets. -/
+
+/-- **Admissible parameters with `ma ≠ γ`.** `βn = 5`, `βa = 3/2`, `γ = 2`, `mn = 7`, `ma = 3`,
+`k = 3/4`, so `I_c = 3/16`. -/
+noncomputable def P₂ : Params := ⟨5, 3 / 2, 2, 7, 3, 3 / 4⟩
+
+/-- `P₂` is admissible. -/
+example : P₂.Admissible := by
+  constructor <;> norm_num [P₂]
+
+/-- `k = mn - ma = 4` violates only `k / (mn - ma) < 1`, with `mn - γ = 5` and `βn = 5`. -/
+example : ¬ (⟨5, 3 / 2, 2, 7, 3, 4⟩ : Params).Admissible := fun h => by
+  have := h.k_div_lt_one
+  norm_num at this
+
+/-- Threshold and payoffs of `P₂` at `I = 1/5`: `I_c = 3/16`, `p_a = -3/4 - 3/5 = -27/20`, gap
+`3/4 - 4/5 = -1/20`. -/
+example : threshold P₂ = 3 / 16 ∧ payoffAltered P₂ (1 / 5) = -27 / 20 ∧
+    payoffGap P₂ (1 / 5) = -1 / 20 := by
+  norm_num [threshold, payoffAltered, payoffGap, P₂]
+
+/-- **Test parameters with moving explicit solutions.** `βn = 1`, `βa = 3`, `γ = 0`. -/
+noncomputable def Ph : Params := ⟨1, 3, 0, 7, 2, 3 / 4⟩
+
+/-- **Derivative of `1/(1 + c t)`.** -/
+theorem hasDerivAt_inv_one_add {c t : ℝ} (h : 1 + c * t ≠ 0) :
+    HasDerivAt (fun t => (1 + c * t)⁻¹) (-c / (1 + c * t) ^ 2) t := by
+  have h1 : HasDerivAt (fun t => 1 + c * t) c t := by
+    simpa using ((hasDerivAt_id t).const_mul c).const_add 1
+  exact h1.inv h
+
+/-- **Moving explicit solution of Eqs. (7)–(9).** For `Ph` on the sheet `x ≡ 1`,
+`S = -1/(1 + t)` and `I = 1/(1 + t)` solve `S′ = -βn S I` and `I′ = βn S I - γ I`. -/
+example : IsSolution Ph 6 (fun t => -(1 + 1 * t)⁻¹) (fun t => (1 + 1 * t)⁻¹) (fun _ => 1) where
+  hasDerivAt_susceptible t ht :=
+    (hasDerivAt_inv_one_add (c := 1) (by positivity)).neg.congr_deriv (by
+      simp only [susceptibleRate, transmission_one, Ph]
+      field_simp)
+  hasDerivAt_infected t ht :=
+    (hasDerivAt_inv_one_add (c := 1) (by positivity)).congr_deriv (by
+      simp only [infectedRate, transmission_one, Ph, zero_mul, sub_zero]
+      field_simp)
+  hasDerivAt_behavior t _ := by simpa [behaviorRate] using hasDerivAt_const t (1 : ℝ)
+
+/-- **Moving explicit solution of the fast system with `ε = 1/2`.** For `Ph` on `x ≡ 1`,
+`S = -1/(1 + τ/2)` and `I = 1/(1 + τ/2)`. -/
+example : IsFastSolution Ph (1 / 2) (fun τ => -(1 + 1 / 2 * τ)⁻¹) (fun τ => (1 + 1 / 2 * τ)⁻¹)
+    (fun _ => 1) where
+  hasDerivAt_susceptible τ hτ :=
+    (hasDerivAt_inv_one_add (c := 1 / 2) (by positivity)).neg.congr_deriv (by
+      simp only [susceptibleRate, transmission_one, Ph]
+      field_simp)
+  hasDerivAt_infected τ hτ :=
+    (hasDerivAt_inv_one_add (c := 1 / 2) (by positivity)).congr_deriv (by
+      simp only [infectedRate, transmission_one, Ph, zero_mul, sub_zero]
+      field_simp)
+  hasDerivAt_behavior τ _ := by simpa [fastBehaviorRate] using hasDerivAt_const τ (1 : ℝ)
+
+/-- **Behavior off the sheets with infectives, Eqs. (7)–(9).** For `Ph` with `S ≡ 0`,
+`I ≡ 1/5` and `ρ = 6`, `x` follows the logistic curve with rate
+`(βa - βn) I + ρ (k - (mn - ma) I) = 2/5 - 3/2 = -11/10`. -/
+example : IsSolution Ph 6 (fun _ => 0) (fun _ => 1 / 5) (logistic (-11 / 10) 1 (1 / 4)) where
+  hasDerivAt_susceptible t _ := by simpa [susceptibleRate] using hasDerivAt_const t (0 : ℝ)
+  hasDerivAt_infected t _ := by simpa [infectedRate, Ph] using hasDerivAt_const t (1 / 5 : ℝ)
+  hasDerivAt_behavior t _ := (hasDerivAt_logistic_one (by norm_num) (by norm_num) t).congr_deriv
+    (by simp only [behaviorRate, payoffGap, Ph]; ring)
+
+/-- **Behavior off the sheets in the fast system, `ε = 1/7`.** For `Ph` with `S ≡ 0`,
+`I ≡ 1/5`, `x` follows the logistic curve with rate
+`ε (βa - βn) I + (k - (mn - ma) I) = 2/35 - 1/4 = -27/140`. -/
+example : IsFastSolution Ph (1 / 7) (fun _ => 0) (fun _ => 1 / 5)
+    (logistic (-27 / 140) 1 (1 / 4)) where
+  hasDerivAt_susceptible τ _ := by simpa [susceptibleRate] using hasDerivAt_const τ (0 : ℝ)
+  hasDerivAt_infected τ _ := by simpa [infectedRate, Ph] using hasDerivAt_const τ (1 / 5 : ℝ)
+  hasDerivAt_behavior τ _ := (hasDerivAt_logistic_one (by norm_num) (by norm_num) τ).congr_deriv
+    (by simp only [fastBehaviorRate, payoffGap, Ph]; ring)
+
+/-- **A slow-limit solution on the switching plane.** For `P₁` with `γ = 0` the constant state
+`(0, I_c, 1/2)` solves Eqs. (16)–(18): `x = 1/2` lies on neither sheet, and Eq. (18) holds because
+`k - (mn - ma) I_c = 0`. -/
+example : IsSlowLimitSolution ⟨5, 3 / 2, 0, 7, 2, 3 / 4⟩ (fun _ => 0) (fun _ => 3 / 20)
+    (fun _ => 1 / 2) where
+  hasDerivAt_susceptible t _ := by simpa [susceptibleRate] using hasDerivAt_const t (0 : ℝ)
+  hasDerivAt_infected t _ := by simpa [infectedRate] using hasDerivAt_const t (3 / 20 : ℝ)
+  constraint t _ := by norm_num [payoffGap]
+
+/-! ### A singular orbit along which `S` moves
+
+`Ps` (`βn = 0`, `βa = 1`, `γ = 0`, `mn - ma = (3/4)(e - 1)`, so `I_c = 1/(e - 1)`) has the explicit
+slow arc `S = -1/(1 + t)`, `I = 1/(1 + t)` on `x = 0` (`S + I = 0`). Its entry–exit integral
+`(3/4) s - (3/4)(e - 1) log (1 + s)` first vanishes at `s = e - 1`, where `S = -1/e ≠ S₀ = -1`. -/
+
+/-- **Test parameters with a moving slow arc on `x = 0`.** `βn = 0`, `βa = 1`, `γ = 0`,
+`mn = 2 + (3/4)(e - 1)`, `ma = 2`, `k = 3/4`. -/
+noncomputable def Ps : Params := ⟨0, 1, 0, 2 + 3 / 4 * (exp 1 - 1), 2, 3 / 4⟩
+
+/-- **Entry–exit integral along the moving arc.** For `s ≥ 0`, along `I(t) = 1/(1 + t)` the
+entry–exit integral of `Ps` is `(3/4) s - (3/4)(e - 1) log (1 + s)`. -/
+theorem entryExitAltered_Ps {s : ℝ} (hs : 0 ≤ s) :
+    entryExitAltered Ps (fun t => (1 + 1 * t)⁻¹) s =
+      3 / 4 * s - 3 / 4 * (exp 1 - 1) * Real.log (1 + s) := by
+  have h : ∀ t ∈ uIcc 0 s, HasDerivAt
+      (fun t => 3 / 4 * t - 3 / 4 * (exp 1 - 1) * Real.log (1 + t))
+      (payoffGap Ps ((1 + 1 * t)⁻¹)) t := by
+    intro t ht
+    rw [uIcc_of_le hs] at ht
+    have h1 : 1 + t ≠ 0 := by linarith [ht.1]
+    have := ((hasDerivAt_id' t).const_mul (3 / 4)).sub
+      ((((hasDerivAt_id' t).const_add 1).log h1).const_mul (3 / 4 * (exp 1 - 1)))
+    convert this using 1
+    simp only [payoffGap, Ps]
+    field_simp
+    ring
+  have hc : ContinuousOn (fun t => payoffGap Ps ((1 + 1 * t)⁻¹)) (uIcc 0 s) := by
+    rw [uIcc_of_le hs]
+    unfold payoffGap
+    exact continuousOn_const.sub (continuousOn_const.mul
+      ((continuousOn_const.add (continuousOn_const.mul continuousOn_id)).inv₀ fun t ht =>
+        ne_of_gt (by have h := ht.1; dsimp; linarith)))
+  rw [entryExitAltered, intervalIntegral.integral_eq_sub_of_hasDerivAt h hc.intervalIntegrable]
+  simp
+
+/-- **`e - 1` is the exit time of the moving arc.** The entry–exit integral vanishes at
+`s = e - 1` and is negative on `(0, e - 1)`, since `log (1 + s) > s / (e - 1)` there by strict
+concavity of `log`. -/
+theorem isExitTime_Ps : IsExitTime Ps (fun t => (1 + 1 * t)⁻¹) (exp 1 - 1) := by
+  have he : 1 < exp 1 - 1 := by linarith [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
+  refine ⟨by linarith, ?_, fun s hs => ?_⟩
+  · rw [entryExitAltered_Ps (by linarith), add_sub_cancel, Real.log_exp]
+    ring
+  · rw [entryExitAltered_Ps hs.1.le]
+    set b := s / (exp 1 - 1) with hb
+    have hb0 : 0 < b := div_pos hs.1 (by linarith)
+    have hb1 : b < 1 := (div_lt_one (by linarith)).2 hs.2
+    have hne : (1 : ℝ) ≠ exp 1 := ne_of_lt (by linarith)
+    have hlog := strictConcaveOn_log_Ioi.2 (mem_Ioi.2 one_pos) (mem_Ioi.2 (exp_pos 1)) hne
+      (sub_pos.2 hb1) hb0 (by ring)
+    have hx : (1 - b) • (1 : ℝ) + b • exp 1 = 1 + s := by
+      simp only [smul_eq_mul, hb]
+      field_simp
+      ring
+    rw [hx, smul_eq_mul, smul_eq_mul, Real.log_one, Real.log_exp] at hlog
+    have hbs : (exp 1 - 1) * b = s := by
+      rw [hb]
+      field_simp
+    have : 3 / 4 * s < 3 / 4 * (exp 1 - 1) * Real.log (1 + s) := by nlinarith
+    linarith
+
+/-- **A singular orbit along which `S` moves.** For `Ps` from `(S₀, I₀) = (-1, 1)`
+(`I₀ > I_c = 1/(e - 1)`), the first arc `(-1/(1 + t), 1/(1 + t))` lies on `x = 0` up to its exit
+time `e - 1`; the final arc on `x = 1` starts at the exit point `(-1/e, 1/e)`, not at `S₀ = -1`, and
+is constant (`βn = γ = 0`) with `k - (mn - ma)/e = 3/(4e) > 0`. -/
+example : IsSingularOrbit Ps (-1) 1 1
+    (fun j => if j = 0 then fun t => -(1 + 1 * t)⁻¹ else fun _ => -(exp 1)⁻¹)
+    (fun j => if j = 0 then fun t => (1 + 1 * t)⁻¹ else fun _ => (exp 1)⁻¹)
+    (fun _ => exp 1 - 1) := by
+  have he : 1 < exp 1 - 1 := by linarith [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
+  have hth : threshold Ps = (exp 1 - 1)⁻¹ := by
+    simp only [threshold, Ps]
+    field_simp
+    ring
+  have h0 : sheet Ps 1 0 = 0 := by
+    have : ¬ (1 : ℝ) < (exp 1 - 1)⁻¹ := not_lt.2 ((inv_le_one₀ (by linarith)).2 he.le)
+    simp [sheet, hth, this]
+  have h1 : sheet Ps 1 1 = 1 := by
+    have : ¬ (1 : ℝ) < (exp 1 - 1)⁻¹ := not_lt.2 ((inv_le_one₀ (by linarith)).2 he.le)
+    simp [sheet, hth, this]
+  refine ⟨fun j hj => ?_, ⟨by simp, by simp⟩, fun j hj => ?_, fun j hj => ?_, h1, fun s hs => ?_⟩
+  · rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hj with rfl | rfl
+    · simp only [↓reduceIte, h0]
+      exact
+        { hasDerivAt_susceptible := fun t ht =>
+            (hasDerivAt_inv_one_add (c := 1) (by positivity)).neg.congr_deriv (by
+              simp only [susceptibleRate, transmission_zero, Ps]
+              field_simp)
+          hasDerivAt_infected := fun t ht =>
+            (hasDerivAt_inv_one_add (c := 1) (by positivity)).congr_deriv (by
+              simp only [infectedRate, transmission_zero, Ps, zero_mul, sub_zero]
+              field_simp)
+          constraint := fun t _ => by simp }
+    · simp only [one_ne_zero, ↓reduceIte, h1]
+      exact
+        { hasDerivAt_susceptible := fun t _ => by
+            simpa [susceptibleRate, Ps] using hasDerivAt_const t (-(exp 1)⁻¹)
+          hasDerivAt_infected := fun t _ => by
+            simpa [infectedRate, Ps] using hasDerivAt_const t (exp 1)⁻¹
+          constraint := fun t _ => by simp }
+  · obtain rfl := Nat.lt_one_iff.1 hj
+    simpa using isExitTime_Ps
+  · obtain rfl := Nat.lt_one_iff.1 hj
+    simp only [zero_add, one_ne_zero, ↓reduceIte, one_mul, add_sub_cancel, and_self]
+  · simp only [one_ne_zero, ↓reduceIte]
+    refine (entryExitAltered_pos continuous_const (fun t _ => ?_) hs).ne'
+    simp only [payoffGap, Ps]
+    have hpos := exp_pos 1
+    field_simp
+    nlinarith
 
 end DomainsTest.Biology.Epidemiology.PolettiImitationEntryExit
