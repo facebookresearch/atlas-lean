@@ -208,9 +208,10 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasProjectiveResolutions C]
   {D : Type uD} [Category.{vD} D] [Abelian D]
 
 /-- Given a splitting of every source complex `B.X p` and an additive functor `F`,
-the signed mapped row homology computes the ordinary left-derived functor at `X`
-using the supplied projective resolution. Its underlying complex is required to be
-the nonnegative restriction of `B.verticalHomologyComplexOfShapes q`. -/
+the degree-`n` homology of the nonnegative restriction of the signed mapped
+row-homology complex identifies with `(F.leftDerived n).obj X`. The supplied
+projective resolution has underlying complex the nonnegative restriction of
+`B.verticalHomologyComplexOfShapes q`. -/
 def signedVerticalHomologyLeftDerivedIso
     (B : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (q : ℤ) (s : ∀ p : ℤ, Splitting (B.X p))
