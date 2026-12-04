@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/EvenPseudoprimeModSixteenReciprocals.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "499e0007b76e47b3af5389f422dd845f974d054134484f2c33abb6eb77134365", "rationale": "Move the wanted statement and docstring from WantedExt/NumberTheory/EvenPseudoprimeWanted.lean and prove the two reciprocal-sum bounds modulo sixteen."}
+  ]
+}

@@ -44,13 +44,125 @@ private noncomputable def cAbove (d h : ℕ) : ℝ :=
   ∏ p ∈ (d.primeFactors.erase (d.primeFactors.sup id)).filter (fun p : ℕ => oesterleU d h ≤ p),
     (1 + 1 / (p : ℝ))
 
+-- `(1 + a)(1 + b)/(1 - b) ≤ (1 + ε)²/(1 - ε)` for `0 ≤ a, b ≤ ε < 1`.
+private lemma closing_alphaOne_le {a b ε : ℝ} (ha : 0 ≤ a) (haε : a ≤ ε) (hb : 0 ≤ b)
+    (hbε : b ≤ ε) (hε : ε < 1) : (1 + a) * (1 + b) / (1 - b) ≤ (1 + ε) ^ 2 / (1 - ε) := by
+  rw [div_le_div_iff₀ (by linarith) (by linarith)]
+  have h1 : (1 + a) * ((1 + b) * (1 - ε)) ≤ (1 + ε) * ((1 + b) * (1 - ε)) :=
+    mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg (by linarith) (by linarith))
+  have h2 : (1 + ε) * ((1 + b) * (1 - ε)) ≤ (1 + ε) * ((1 + ε) * (1 - b)) :=
+    mul_le_mul_of_nonneg_left (by nlinarith) (by linarith)
+  nlinarith [h1, h2]
 
+-- Facts on `t = V^{-1/4}` for `V ≥ e²` with `|V^{-1/4} log V| ≤ ε`.
+private lemma closing_quarter_facts {V ε : ℝ} (hVe : exp 2 ≤ V)
+    (hid : |V ^ (-(1 / 4) : ℝ) * log V| ≤ ε) :
+    1 < V ∧ 2 ≤ log V ∧ 0 ≤ V ^ (-(1 / 4) : ℝ) ∧ V ^ (-(1 / 4) : ℝ) ≤ ε / 2 ∧
+      V ^ (-(1 / 4) : ℝ) * log V ≤ ε ∧ V ^ (-(1 / 2) : ℝ) = (V ^ (-(1 / 4) : ℝ)) ^ 2 ∧
+      V⁻¹ = (V ^ (-(1 / 4) : ℝ)) ^ 4 := by
+  have hV1 : 1 < V := lt_of_lt_of_le (by have := add_one_le_exp (2 : ℝ); linarith) hVe
+  have hlogV : 2 ≤ log V := by rw [le_log_iff_exp_le (by linarith)]; exact hVe
+  have ht0 : 0 ≤ V ^ (-(1 / 4) : ℝ) := by positivity
+  have htl := (abs_le.1 hid).2
+  refine ⟨hV1, hlogV, ht0, by nlinarith, htl, ?_, ?_⟩
+  · rw [← rpow_natCast, ← rpow_mul (by linarith)]; norm_num
+  · rw [← rpow_natCast, ← rpow_mul (by linarith), ← rpow_neg_one]; norm_num
 
+-- The bound for `α₅` from its error terms.
+private lemma closing_alphaFive_bound {ε a b x y k₄ k₆ : ℝ} (hε1 : ε ≤ 1 / 100) (ha0 : 0 ≤ a)
+    (ha : a ≤ ε) (hb0 : 0 ≤ b) (hb : b ≤ ε) (hk₄ : 0 ≤ k₄) (hk₆ : 0 ≤ k₆) (hx0 : 0 ≤ x)
+    (hx : x ≤ ε) (hy0 : 0 ≤ y) (hy : y ≤ ε) :
+    0 ≤ (1 + a) * (1 + b) / (1 - b) + k₄ * x + k₆ * y ∧
+      (1 + a) * (1 + b) / (1 - b) + k₄ * x + k₆ * y ≤ (1 + ε) ^ 2 / (1 - ε) + (k₄ + k₆) * ε := by
+  have h1 : 0 ≤ (1 + a) * (1 + b) / (1 - b) :=
+    div_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith)
+  have h2 := closing_alphaOne_le ha0 ha hb0 hb (by linarith)
+  refine ⟨by positivity, ?_⟩
+  nlinarith [mul_le_mul_of_nonneg_left hx hk₄, mul_le_mul_of_nonneg_left hy hk₆]
 
+-- `α₄ ≤ 5` for `t ≤ 1/200`.
+private lemma closing_alphaFour_le {t : ℝ} (ht0 : 0 ≤ t) (ht : t ≤ 1 / 200) :
+    0 ≤ (1 + t ^ 2) ^ 2 / (1 - t) ^ 4 ∧ (1 + t ^ 2) ^ 2 / (1 - t) ^ 4 ≤ 5 := by
+  have h1 : (1 + t ^ 2) ^ 2 ≤ 4 := by
+    have : t ^ 2 ≤ 1 := by nlinarith
+    have := pow_le_pow_left₀ (by positivity) (by linarith : 1 + t ^ 2 ≤ 2) 2
+    linarith [show (2 : ℝ) ^ 2 = 4 by norm_num]
+  have h2 : (4 : ℝ) / 5 ≤ (1 - t) ^ 4 := by
+    have : (199 : ℝ) / 200 ≤ 1 - t := by linarith
+    have := pow_le_pow_left₀ (by norm_num) this 4
+    have h45 : (4 : ℝ) / 5 ≤ (199 / 200) ^ 4 := by norm_num
+    linarith
+  refine ⟨by positivity, ?_⟩
+  rw [div_le_iff₀ (by linarith)]
+  linarith
 
+-- The bound for `α₆` from its error terms.
+private lemma closing_alphaSix_bound {ε t lV S G L c2 κ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 100)
+    (ht0 : 0 ≤ t) (ht : t ≤ ε / 2) (htl : t * lV ≤ ε) (hS : -4 * G ≤ S)
+    (hG : G ≤ ε * L) (hL : 1 ≤ L) (hc2 : -(ε * L) ≤ c2) (hκ : κ ≤ ε * L) :
+    (1 - 2 * ε) * (1 - 14 * ε) ≤
+      ((1 - t ^ 2) / (1 + t ^ 2)) ^ 2 * (1 + (S - 4 * t ^ 2 / (1 - t ^ 4) * lV + c2 - κ) / L) := by
+  have ht1 : t ≤ 1 := by linarith
+  have ht2 : t ^ 2 ≤ t := by nlinarith
+  have ht4 : t ^ 4 ≤ t := by nlinarith [pow_le_one₀ ht0 ht1 (n := 3)]
+  have hA₃ : 4 * t ^ 2 / (1 - t ^ 4) * lV ≤ 8 * ε := by
+    have h1 : t ^ 2 * lV ≤ ε := by nlinarith
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
+    nlinarith
+  have hbr : 1 - 14 * ε ≤ 1 + (S - 4 * t ^ 2 / (1 - t ^ 4) * lV + c2 - κ) / L := by
+    have : -(14 * ε) * L ≤ S - 4 * t ^ 2 / (1 - t ^ 4) * lV + c2 - κ := by nlinarith
+    have := (le_div_iff₀ (by linarith)).2 this
+    linarith
+  have hα₂ : 1 - 2 * ε ≤ ((1 - t ^ 2) / (1 + t ^ 2)) ^ 2 := by
+    have h1 : 1 - ε ≤ (1 - t ^ 2) / (1 + t ^ 2) := by
+      rw [le_div_iff₀ (by positivity)]
+      nlinarith
+    nlinarith [pow_le_pow_left₀ (by linarith) h1 2]
+  exact mul_le_mul hα₂ hbr (by linarith) (by positivity)
 
+-- The product over the primes of `P(d)` at least `U` is at most `1 + ε`.
+private lemma closing_prod_above_le {Q : Finset ℕ} {U B ε : ℝ} (hU1 : 1 ≤ U)
+    (hQ : ∀ p ∈ Q, U ≤ p) (hcard : (Q.card : ℝ) ≤ B)
+    (he : (1 + U ^ (-(1 / 2) : ℝ)) ^ B ≤ 1 + ε) :
+    1 ≤ ∏ p ∈ Q, (1 + 1 / (p : ℝ)) ∧ ∏ p ∈ Q, (1 + 1 / (p : ℝ)) ≤ 1 + ε := by
+  have hU0 : 0 < U := by linarith
+  set x := U ^ (-(1 / 2) : ℝ)
+  have hx0 : 0 ≤ x := by positivity
+  have hpx : ∀ p ∈ Q, 1 + 1 / (p : ℝ) ≤ 1 + x := fun p hp => by
+    have h1 : 1 / (p : ℝ) ≤ 1 / U := one_div_le_one_div_of_le hU0 (hQ p hp)
+    have h2 : 1 / U ≤ x := by
+      simp only [x]
+      rw [rpow_neg hU0.le, ← sqrt_eq_rpow, one_div]
+      refine inv_anti₀ (sqrt_pos.2 hU0) ?_
+      calc √U ≤ √(U ^ 2) := sqrt_le_sqrt (by nlinarith)
+        _ = U := sqrt_sq hU0.le
+    linarith
+  refine ⟨one_le_prod₀ fun p _ => by
+    have : 0 ≤ 1 / (p : ℝ) := by positivity
+    linarith, ?_⟩
+  calc ∏ p ∈ Q, (1 + 1 / (p : ℝ)) ≤ ∏ p ∈ Q, (1 + x) :=
+        prod_le_prod₀ (fun p _ => by positivity) hpx
+    _ = (1 + x) ^ (Q.card : ℝ) := by rw [prod_const, rpow_natCast]
+    _ ≤ (1 + x) ^ B := rpow_le_rpow_of_exponent_le (by linarith) hcard
+    _ ≤ 1 + ε := he
 
-
+-- The `c₃ α₄` term of `α₆` is at most `ε log d`.
+private lemma closing_kappa_le {c₃ A₄ n Pq C h lam L ε : ℝ} (hA₄0 : 0 ≤ A₄) (hA₄ : A₄ ≤ 5)
+    (hn : 0 < n) (hPq0 : 0 ≤ Pq) (hPq : Pq ≤ C * √h) (hC : 0 ≤ C) (hh : 1 ≤ h)
+    (hlam : |c₃| * 5 / n * C ≤ ε * lam) (hL : lam * h ≤ L) (hε : 0 ≤ ε) :
+    c₃ * A₄ / n * Pq ≤ ε * L := by
+  have hsqrt : √h ≤ h := by
+    calc √h ≤ √(h ^ 2) := sqrt_le_sqrt (by nlinarith)
+      _ = h := sqrt_sq (by linarith)
+  calc c₃ * A₄ / n * Pq ≤ |c₃| * 5 / n * (C * √h) := by
+        have : c₃ * A₄ ≤ |c₃| * 5 :=
+          (le_abs_self _).trans (by rw [abs_mul, abs_of_nonneg hA₄0]; exact
+            mul_le_mul_of_nonneg_left hA₄ (abs_nonneg _))
+        exact mul_le_mul (div_le_div_of_nonneg_right this hn.le) hPq hPq0 (by positivity)
+    _ = |c₃| * 5 / n * C * √h := by ring
+    _ ≤ |c₃| * 5 / n * C * h := mul_le_mul_of_nonneg_left hsqrt (by positivity)
+    _ ≤ ε * lam * h := mul_le_mul_of_nonneg_right hlam (by linarith)
+    _ ≤ ε * L := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hL hε
 
 -- `V = (d/4)^{1/h} ≥ e²` once `d ≥ e^{λh}` with `λ ≥ 2 + log 4`.
 private lemma exp_two_le_cV {d h : ℕ} {lam : ℝ} (hh : 1 ≤ h) (hlam : 2 + log 4 ≤ lam)
@@ -65,10 +177,14 @@ private lemma exp_two_le_cV {d h : ℕ} {lam : ℝ} (hh : 1 ≤ h) (hlam : 2 + l
     rpow_le_rpow (exp_pos _).le (by rw [le_div_iff₀ (by norm_num)]; exact h4) (by positivity)
   rwa [← exp_mul, show 2 * (h : ℝ) * (1 / h) = 2 by field_simp] at this
 
--- `(1 + U^{-1/2})^{2 log₂ h} - 1 ≤ ε` for `ε ≤ 1`, from `(h/√U)(|L| + 3)⁴ ≤ ε`: the factor
--- `(|L| + 3)⁴` is at least `81`, so `h/√U ≤ ε/81`; with `u = U^{-1/2}` and `s = 2 log₂ h ≤ 2h`,
--- `(1 + u)^s - 1 ≤ e^{us} - 1 ≤ 2us ≤ 4ε/81`.
-private lemma one_add_rpow_neg_half_rpow_sub_one_le {U ε L : ℝ} {h : ℕ} (hh : 1 ≤ h)
+/-- **A bound for `(1 + U^{-1/2})^{2 log₂ h}`.** Let `h ≥ 1` be a natural number, `U > 0`,
+`ε ≤ 1` and `L` real numbers with `|(h/√U)(|L| + 3)⁴| ≤ ε`. Then
+`|(1 + U^{-1/2})^{2 log₂ h} - 1| ≤ ε`.
+
+The factor `(|L| + 3)⁴` is at least `81`, so `h/√U ≤ ε/81`; with `u = U^{-1/2}` and
+`s = 2 log₂ h < 2h`, `(1 + u)^s - 1 ≤ e^{us} - 1 ≤ 2us ≤ 4ε/81 ≤ ε`. The proof is worked out
+here. -/
+theorem one_add_rpow_neg_half_rpow_sub_one_le {U ε L : ℝ} {h : ℕ} (hh : 1 ≤ h)
     (hU : 0 < U) (hε : ε ≤ 1) (hb : |(h : ℝ) / √U * (|L| + 3) ^ 4| ≤ ε) :
     |(1 + U ^ (-(1 / 2) : ℝ)) ^ (2 * logb 2 (h : ℝ)) - 1| ≤ ε := by
   have hhR : (1 : ℝ) ≤ h := by exact_mod_cast hh
@@ -248,15 +364,18 @@ private lemma closing_eps {M : ℝ} (hM : 0 < M) {c₁ : ℂ} (hc₁ : c₁ ≠ 
     exact mul_le_mul h5 hA (zero_le_one.trans hA1) (h50.trans h5)
 
 
-/-- **The ratio of Oesterlé's closing constants.** Let `M > 0`, `c₁ ≠ 0`, `c₂` and `c₃` be the
-constants of the evaluation of `J(U)` (they depend only on `Ψ`, `M` and the path `Δ`). There are
+/-- **The ratio of Oesterlé's closing constants.** Let `M > 0`, `c₁ ≠ 0`, and let `c₂`, `c₃` be
+any constants (in the application, `c₁`, `c₂`, `c₃` are the constants of the evaluation of
+`J(U)`, which depend only on `Ψ`, `M` and the path `Δ`). There are
 `λ₀` and a function `c₇` with `c₇(λ) → 0` as `λ → ∞` such that the following holds for every
 `λ ≥ λ₀`. Let `-d` be a fundamental discriminant, `h = h(-d)` its class number, with
 `d ≥ e^{λh}`, let `U = (√d/2)^{1/m}` be Oesterlé's parameter (`oesterleU`), `V = (d/4)^{1/h}`,
 `P(d)` the set of primes dividing `d` other than the largest one, `P ⊆ P(d)`, and let
 `α_p, β_p, α'_p, β'_p` satisfy (C2). With `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`,
-`α₅ = α₁ + (c₄/c₅)(h/√U)(|log(dM/U)| + 3)⁴ + (c₆/c₅)(h/√d)` (the constants of the bound for
-`J(U*)`) and `α₆ = closingAlphaSix α β α' β' P V d c₁ c₂ c₃`:
+`α₅ = α₁ + (c₄/c₅)(h/√U)(|log(dM/U)| + 3)⁴ + (c₆/c₅)(h/√d)`, where `c₄ = M/72`,
+`c₅ = (2π⁴/3) M^{3/2}` and `c₆ = 4π² e M^{3/2} max(2, log 4M)` (the constants of the bound for
+`J(U*)`; Oesterlé prints `c₄ = M/96`, p. 317, and the larger `M/72` is used here), and
+`α₆ = closingAlphaSix α β α' β' P V d c₁ c₂ c₃`:
 `V ≥ e²`, `α₆ > 0`, `α₅/α₆ ≤ 1 + c₇(λ)`, and even
 `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`, which absorbs the primes of `P(d)` at least
 `U`. The statement is existential; the proof gives `λ₀` and `c₇` explicitly (Oesterlé calls them
@@ -264,7 +383,8 @@ effectively computable), and they depend only on `M`, `c₁`, `c₂`, `c₃`, no
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, `λ₀` and `c₇(λ)` (p. 319, "on vérifie
-aisément"), with `P(d)` restricted to the primes below `U` in `α₆`. -/
+aisément"), with `α₆` taken over any `P ⊆ P(d)`, such as the primes of `P(d)` below `U`, in
+place of `P(d)`. -/
 theorem exists_closingConstants_ratio_le {M : ℝ} (hM : 0 < M) {c₁ : ℂ} (hc₁ : c₁ ≠ 0) (c₂ : ℂ)
     (c₃ : ℝ) :
     ∃ lam₀ : ℝ, ∃ c₇ : ℝ → ℝ, Tendsto c₇ atTop (𝓝 0) ∧ ∀ lam : ℝ, lam₀ ≤ lam → ∀ d : ℕ,

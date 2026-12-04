@@ -20,7 +20,9 @@ public import MathlibExt.NumberTheory.LSeries.OesterleSumInverseFirstCoefficient
 
 Oesterlé's (3.5.2)–(3.5.6) and the existence of `λ₀` and `c₇(λ) → 0` with `α₆ > 0` and
 `α₅/α₆ ≤ 1 + c₇(λ)` for `d ≥ e^{λh}`, `λ ≥ λ₀`
-(`MetaMathlibExt.OesterleFundamentalIdentity.oesterle_closing_inequalities`).
+(`MetaMathlibExt.OesterleFundamentalIdentity.oesterle_closing_inequalities`), and the equality of
+the integrals `J` of two functions that agree on a half-plane
+(`MetaMathlibExt.OesterleFundamentalIdentity.oesterleIntegral_congr`).
 -/
 
 @[expose] public section
@@ -31,31 +33,20 @@ namespace OesterleFundamentalIdentity
 open Complex Set Filter Topology
 open scoped LSeries.notation
 
--- The Kronecker symbol at a prime: `χ_D(p) = 0 ↔ p ∣ D`, and `χ_D(p) ∈ {0, -1, 1}`.
-private lemma kroneckerSym_prime_facts {D : ℤ} {p : ℕ} (hp : p.Prime) :
-    (kroneckerSym D p = 0 ↔ (p : ℤ) ∣ D) ∧
-      (kroneckerSym D p ≠ 0 → kroneckerSym D p ≠ -1 → kroneckerSym D p = 1) := by
-  rw [kroneckerSym_prime D p hp]
-  by_cases h2 : p = 2
-  · subst h2
-    rw [kroneckerAtPrime_two]
-    unfold kroneckerAtTwo
-    have hdvd : ((2 : ℕ) : ℤ) ∣ D ↔ D % 2 = 0 := by
-      rw [Int.dvd_iff_emod_eq_zero]; norm_num
-    split_ifs with he h8
-    · exact ⟨⟨fun _ => hdvd.2 he, fun _ => rfl⟩, fun h => absurd rfl h⟩
-    · exact ⟨⟨fun h => absurd h one_ne_zero, fun h => absurd (hdvd.1 h) he⟩, fun _ _ => rfl⟩
-    · exact ⟨⟨fun h => absurd h (by norm_num), fun h => absurd (hdvd.1 h) he⟩,
-        fun _ h => absurd rfl h⟩
-  · have := Fact.mk hp
-    have hk : kroneckerAtPrime D p = legendreSym p D := by simp [kroneckerAtPrime, h2, hp]
-    rw [hk]
-    refine ⟨by rw [legendreSym.eq_zero_iff, ZMod.intCast_zmod_eq_zero_iff_dvd], fun h0 hm => ?_⟩
-    rcases legendreSym.eq_one_or_neg_one p (a := D)
-        (fun h => h0 ((legendreSym.eq_zero_iff p D).2 h)) with h | h
-    · exact h
-    · exact absurd h hm
-
+/-- Two functions `H₁` and `H₂` that agree on `Re s > a` give the same integral
+`∫_{Re s = σ} d^{s-1} γ(s) Ψ(s) H(s) (s - 1)^{-3} ds/2πi` (`oesterleIntegral`) on every line
+`Re s = σ` with `σ > a`. -/
+theorem oesterleIntegral_congr {d M σ a : ℝ} {ψ : ℕ → ℂ} {H₁ H₂ : ℂ → ℂ} (hσ : a < σ)
+    (hH : ∀ s : ℂ, a < s.re → H₁ s = H₂ s) :
+    oesterleIntegral d M ψ H₁ σ = oesterleIntegral d M ψ H₂ σ := by
+  have hfun : oesterleIntegrand d M ψ H₁ σ = oesterleIntegrand d M ψ H₂ σ := by
+    funext t
+    have hre : a < ((σ : ℂ) + t * I).re := by
+      simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
+        sub_self, add_zero]
+      exact hσ
+    simp only [oesterleIntegrand, hH _ hre]
+  simp only [oesterleIntegral, hfun]
 
 -- Parameters with the same Euler factors on `Re s > 1/2` give the same values, derivatives at `1`,
 -- `α₆` and integrals `J(U)`.
@@ -91,35 +82,55 @@ private lemma transfer_params {α β α' β' α₁ β₁ α₁' β₁' : ℕ →
     unfold closingAlphaSix
     rw [hsum]
   · intro U' d M σ ψ hσ
-    have hfun : oesterleIntegrand d M ψ (partialEuler α₁ β₁ α₁' β₁' U') σ =
-        oesterleIntegrand d M ψ (partialEuler α β α' β' U') σ := by
-      funext t
-      have hre : 1 / 2 < ((σ : ℂ) + t * I).re := by
-        simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
-          sub_self, add_zero]
-        exact hσ
-      simp only [oesterleIntegrand, hpart U' _ hre]
-    simp only [oesterleIntegral, hfun]
+    exact oesterleIntegral_congr hσ fun s hs => hpart U' s hs
 
 
 /-- **The closing inequalities of Oesterlé's proof.** Let `M > 0`, `γ(s) = M^s Γ(s)²` and
-`Ψ = L(ψ, ·)` satisfy the hypotheses of the evaluation of `J(U)` (`Ψ'` its holomorphic extension to
-an open `W ⊇ {Re s ≥ 1}` with `γΨ'` of rapid decay, `Ψ' = (s - 1) Ψ₁`, `Ψ₁(1) ≠ 0`, `σ > 3/2`,
-`0 < η ≤ 1/4`, `η' > 0`) and Oesterlé's condition (C1) on `ψ`; let `c₁ = M Ψ₁(1)`,
-`c₂ = φ'(1)/φ(1)` for `φ(s) = M^s Γ(s)² Ψ₁(s)`, and `c₃` the constant of (3.2.2), and let
-`σ' > 1`. There are `λ₀` and `c₇` with `c₇(λ) → 0` such that the following holds for `λ ≥ λ₀`.
-Let `-d` be a fundamental discriminant, `h = h(-d)`, `d ≥ e^{λh}`, `U = (√d/2)^{1/m}`,
-`V = (d/4)^{1/h}`, `P(d)` the primes dividing `d` other than the largest, `P_U(d)` those below
-`U`, `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`, and let `G = ∑ g_n n^{-s} = ∏_p G_p` satisfy
-(C1) and (C2). Then Oesterlé's (3.5.1)–(3.5.6) hold, with `P_U(d)` in (3.5.2)–(3.5.4) and `α₆`
-and `Re c₂` in `α₆`; and `V ≥ e²`, `α₆ > 0`,
-`α₅/α₆ ≤ 1 + c₇(λ)`, and `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`. The statement is
-existential; the proof gives `λ₀` and `c₇` explicitly.
+`Ψ = L(ψ, ·)`, and assume the hypotheses of the evaluation of `J(U)`: `Ψ'` agrees with `Ψ` on
+`Re s > 1` and is defined on an open set `W ⊇ {Re s ≥ 1}`, `γΨ'` is of rapid decay in the vertical
+strips of `Re s ≥ 1`, `Ψ' = (s - 1) Ψ₁` on `W` with `Ψ₁` holomorphic on `W` and `Ψ₁(1) ≠ 0`,
+`σ > 3/2`, `0 < η ≤ 1/4`, `η' > 0` and the rectangle `[1 - η, σ] × [-η', η']` lies in `W` (`hR`).
+Assume Oesterlé's condition (C1) on `ψ`, `|ψ_n n^{-1/2}| ≤ z_n` with `z_n` the coefficients of
+`ζ(2s)²`, and let `σ' > 1`. Write
+`J(H, τ) = ∫_{Re s = τ} d^{s-1} γ(s) Ψ(s) H(s) (s - 1)^{-3} ds/2πi` (`oesterleIntegral`), and let
+* `c₁ = M Ψ₁(1)`, `c₂ = φ'(1)/φ(1)` for `φ(s) = M^s Γ(s)² Ψ₁(s)`, and
+  `c₃ = ∫_Δ |γ(s) Ψ'(s) (s - 1)^{-3}| |ds| / 2π` over the indented path `Δ` with apex `1`
+  (`residueRemainderConst M Ψ' η η'`);
+* `c₄ = M/72`, `c₅ = (2π⁴/3) M^{3/2}` and `c₆ = 4π² e M^{3/2} max(2, log 4M)`; `c₄ = M/72` is the
+  constant proved here.
+
+There are `λ₀` and a function `c₇` with `c₇(λ) → 0` as `λ → ∞` such that the following holds for
+every `λ ≥ λ₀`. Let `-d` be a fundamental discriminant, `h = h(-d)`, `m = oesterleM h`,
+`U = (√d/2)^{1/m}` (`oesterleU d h`), `V = (d/4)^{1/h}`, `P(d)` the set of primes dividing `d`
+other than the largest, and `P_U(d) = {p ∈ P(d) : p < U}`. Let `G = ∑ g_n n^{-s}` converge
+absolutely on `Re s > 3/2` and equal `∏_p G_p` there, where `G_p` are Oesterlé's Euler factors with
+parameters `α_p, β_p, α'_p, β'_p` of absolute value at most `√p` (C2), and let
+`|g_n n^{-1/2}| ≤ (b ⍟ b)(n)` for `n ≥ 1`, where `b` are the coefficients of the series of the
+reduced forms of discriminant `-d` (C1). Let `G(U, s) = ∏_{p < U} G_p(s)`, and put
+* `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`, `α₂ = ((1 - V^{-1/2})/(1 + V^{-1/2}))²`,
+  `α₃ = 4 V^{-1/2} log V / (1 - V^{-1})`, `α₄ = (1 + V^{-1/2})²/(1 - V^{-1/4})⁴`;
+* `α₅ = α₁ + (c₄/c₅)(h/√U)(|log(dM/U)| + 3)⁴ + (c₆/c₅)(h/√d)`;
+* `α₆ = α₂ (1 + (∑_{p ∈ P_U(d)} Re(G_p'(1)/G_p(1)) - α₃ + Re c₂ -
+  (c₃ α₄/|c₁|) ∏_{p ∈ P_U(d)} (1 - p^{-1/4})^{-2}) / log d)` (`closingAlphaSix`).
+
+If `d ≥ e^{λh}`, then:
+* (3.5.1) `1 ≤ ∑_q 1/a_q ≤ α₁ ∏_{p ∈ P(d)} (1 + 1/p)`, the sum over the reduced forms
+  `q = (a_q, b_q, c_q)` of discriminant `-d`;
+* (3.5.2) `α₂ ∏_{p ∈ P_U(d)} |G_p(1)| ≤ |G(U, 1)|`;
+* (3.5.3) `∑_{p ∈ P_U(d)} Re(G_p'(1)/G_p(1)) - α₃ ≤ Re(G'(U, 1)/G(U, 1))`;
+* (3.5.4) `|G(U, s)| ≤ α₄ ∏_{p ∈ P_U(d)} (1 - p^{-1/4})^{-2} |G(U, 1)|` for `Re s ≥ 3/4`;
+* (3.5.5) `|J(U*)| ≤ c₅ α₅ h ∏_{p ∈ P(d)} (1 + 1/p)`, where `J(U*) = J(G*, σ' + 1/2)` and `G*` is
+  the series of the `g_n` over the `n` with a prime factor at least `U`;
+* (3.5.6) `|c₁| α₆ log d ∏_{p ∈ P_U(d)} |G_p(1)| ≤ |J(U)|`, where `J(U) = J(G(U, ·), σ)`;
+* `V ≥ e²`, `α₆ > 0`, `α₅/α₆ ≤ 1 + c₇(λ)` and
+  `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`.
+
+The statement is existential; the proof gives `λ₀` and `c₇` explicitly.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, `V`, `P(d)`, (3.5.1)–(3.5.6), `α₁`–`α₆`,
 `λ₀` and `c₇(λ)` (pp. 318–319), with `P(d)` restricted to the primes below `U` in (3.5.2)–(3.5.4)
-and `α₆`. -/
+and `α₆`, and `Re c₂` in `α₆`. -/
 theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' Ψ₁ : ℂ → ℂ}
     {ψ : ℕ → ℂ} (hWo : IsOpen W) (hsub : {s : ℂ | 1 ≤ s.re} ⊆ W)
     (hΨ'eq : ∀ s : ℂ, 1 < s.re → Ψ' s = LSeries ψ s)
@@ -203,7 +214,7 @@ theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' 
   obtain ⟨L1, L2, L3⟩ := oesterle_lemme_one hD (by rw [hnat]; exact hd4)
   rw [hnat] at L1 L2 L3
   have hdvd : ∀ p : ℕ, p.Prime → (kroneckerSym (-(d : ℤ)) p = 0 ↔ p ∣ d) := fun p hp => by
-    rw [(kroneckerSym_prime_facts hp).1, Int.dvd_neg, Int.natCast_dvd_natCast]
+    rw [(kroneckerSym_prime_cases hp).1, Int.dvd_neg, Int.natCast_dvd_natCast]
   have hP : ∀ p, p ∈ PU ↔ p.Prime ∧ (p : ℝ) < U ∧ kroneckerSym (-(d : ℤ)) p = 0 := by
     intro p
     simp only [PU, Pd, Finset.mem_filter, Finset.mem_erase, Nat.mem_primeFactors]
@@ -216,12 +227,12 @@ theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' 
       linarith
   have hV : ∀ p : ℕ, p.Prime → (p : ℝ) < U → kroneckerSym (-(d : ℤ)) p ≠ 0 →
       kroneckerSym (-(d : ℤ)) p ≠ -1 → V ≤ p := fun p hp _ h0 hm =>
-    L2 p hp ((kroneckerSym_prime_facts hp).2 h0 hm)
+    L2 p hp ((kroneckerSym_prime_cases hp).2 h0 hm)
   have hone : ∀ p q : ℕ, p.Prime → q.Prime → (p : ℝ) < U → (q : ℝ) < U →
       kroneckerSym (-(d : ℤ)) p ≠ 0 → kroneckerSym (-(d : ℤ)) p ≠ -1 →
       kroneckerSym (-(d : ℤ)) q ≠ 0 → kroneckerSym (-(d : ℤ)) q ≠ -1 → p = q :=
     fun p q hp hq hpU hqU hp0 hpm hq0 hqm => L1 p q hp hq hpU.le hqU.le
-      ((kroneckerSym_prime_facts hp).2 hp0 hpm) ((kroneckerSym_prime_facts hq).2 hq0 hqm)
+      ((kroneckerSym_prime_cases hp).2 hp0 hpm) ((kroneckerSym_prime_cases hq).2 hq0 hqm)
   -- the change of parameters
   obtain ⟨A, B, A', B', hC2', hagree, hpart, hshape⟩ := exists_params_localShapeBelow hD.2 hg
     hprod hC2 hgC1 (fun p _ i => h132 (p ^ i)) hP hV hone

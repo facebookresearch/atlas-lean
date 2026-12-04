@@ -21,3 +21,7 @@
 ## Dual Abelian Scheme
 
 - [Classifying Map](classifying-map.md)
+
+## Galois conjugation commutes with multiplication by `n`
+
+- [Galois conjugation commutes with multiplication by `n`](galois-scheme-operator-comm-multiplicati.md)
