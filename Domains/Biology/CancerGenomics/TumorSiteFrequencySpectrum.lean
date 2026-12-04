@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
+public import Domains.Biology.CancerGenomics.ExponentialPopulationSFS
 
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -34,15 +35,18 @@ expressions:
 
 * `skeletonSpectrumIntegral_eq`: the closed form of the integral of eq. (12),
   `∫₀^{1-1/N} (1 - y) y^{j-1} dy = (1 - 1/N)^j (1 / (j (j+1)) + (1/N) (1 / (j+1)))`;
-* `integral_eq_transitionSeries`, `tendsto_totalSpectrumIntegral`: as `N → ∞` the integral of
-  eq. (20) tends to `∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1))` (eq. (21));
-* `isEquivalent_transitionSeries_atTop`, `isEquivalent_transitionSeries_nhdsLT_one`: the power-law
+* `tendsto_totalSpectrumIntegral`: as `N → ∞` the integral of eq. (20) tends to the series
+  `ExponentialPopulationSFS.bdSfsConstant p₀ j = ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1))` of eq. (21),
+  which `ExponentialPopulationSFS.hasSum_bdSfsConstant` sums to
+  `∫₀¹ (1 - y) y^{j-1} / (1 - p₀ y) dy`;
+* `isEquivalent_bdSfsConstant_atTop`, `isEquivalent_bdSfsConstant_nhdsLT_one`: the power-law
   limits of eqs. (24) and (25): the series is asymptotic to `(1 / q₀) / (j (j+1))` as `j → ∞`, and
   to `1 / j` as `p₀ → 1`;
 * the link with Kendall's law of the linear birth–death process with rates `r₀` and `d₀`
-  (`MathlibExt.Probability.LinearBirthDeath`): its extinction probability `α(t)` tends to `p₀`,
-  `1 - α(t) = q₀ e^{λ₀ t} / (e^{λ₀ t} - p₀)` for `t ≥ 0` (eq. (44)), and its conditional mean given
-  a positive value is `(e^{λ₀ t} - p₀) / q₀` (eq. (17)), equal to `N` at `t_N`.
+  (`MathlibExt.Probability.LinearBirthDeath`): its extinction probability `α(t)` tends to `p₀`, and
+  its conditional mean given a positive value is `(e^{λ₀ t} - p₀) / q₀` (eq. (17)), equal to `N` at
+  `t_N`; `LinearBirthDeath.one_sub_extinctionProb_of_ne` gives `1 - α(t)` in closed form
+  (eq. (44)).
 
 The stochastic statements themselves are in
 `WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`.
@@ -56,6 +60,7 @@ Appendices A, B and F. <https://doi.org/10.48550/arXiv.2102.11959>
 @[expose] public section
 
 open Real Filter Topology Asymptotics Set
+open Domains.Biology.CancerGenomics.ExponentialPopulationSFS (bdSfsConstant hasSum_bdSfsConstant)
 
 namespace Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 
@@ -164,34 +169,6 @@ theorem tendsto_kendall_extinctionProb :
   MathlibExt.Probability.LinearBirthDeath.tendsto_extinctionProb_of_lt P.deathRate_nonneg
     P.deathRate_lt_divisionRate
 
-/-- For `t ≥ 0`, Kendall's extinction probability `α(t)` of the linear birth–death process with
-rates `r₀` and `d₀` satisfies `1 - α(t) = q₀ e^{λ₀ t} / (e^{λ₀ t} - p₀)` (eq. (44)).
-
-Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Appendix B, eq. (44). -/
-theorem kendall_survival {t : ℝ} (ht : 0 ≤ t) :
-    1 - MathlibExt.Probability.LinearBirthDeath.extinctionProb P.divisionRate P.deathRate t =
-      P.survivalProb * exp (P.netGrowthRate * t) /
-        (exp (P.netGrowthRate * t) - P.extinctionProb) := by
-  have hr := P.divisionRate_pos
-  have hne : P.divisionRate ≠ P.deathRate := P.deathRate_lt_divisionRate.ne'
-  have hE : 1 ≤ exp (P.netGrowthRate * t) :=
-    one_le_exp (mul_nonneg P.netGrowthRate_pos.le ht)
-  have hp := P.extinctionProb_mem_Ico
-  have h1 : exp (P.netGrowthRate * t) - P.extinctionProb ≠ 0 := by linarith [hp.2]
-  have h2 : P.divisionRate * exp (P.netGrowthRate * t) - P.deathRate ≠ 0 := by
-    have := P.deathRate_lt_divisionRate
-    nlinarith
-  simp only [MathlibExt.Probability.LinearBirthDeath.extinctionProb, hne, ↓reduceIte]
-  unfold survivalProb extinctionProb netGrowthRate at *
-  have hr0 := hr.ne'
-  have h3 : exp ((P.divisionRate - P.deathRate) * t) - P.deathRate / P.divisionRate =
-      (P.divisionRate * exp ((P.divisionRate - P.deathRate) * t) - P.deathRate) /
-        P.divisionRate := by
-    field_simp
-  rw [h3, one_sub_div h2]
-  field_simp
-  ring
-
 /-- For `t ≥ 0`, Kendall's law `pₙ(t)` of the linear birth–death process with rates `r₀` and `d₀`
 satisfies `∑ₙ n pₙ(t) / (1 - p₀(t)) = (e^{λ₀ t} - p₀) / q₀` (eq. (17)).
 
@@ -211,9 +188,14 @@ theorem hasSum_kendall_conditionalMean {t : ℝ} (ht : 0 ≤ t) :
   have hq := P.survivalProb_mem_Ioc
   have h1 : exp (P.netGrowthRate * t) - P.extinctionProb ≠ 0 := by linarith [hp.2]
   have hE0 : exp (P.netGrowthRate * t) ≠ 0 := (exp_pos _).ne'
+  have hr := P.divisionRate_pos
+  have hne : P.divisionRate ≠ P.deathRate := P.deathRate_lt_divisionRate.ne'
+  have hden := MathlibExt.Probability.LinearBirthDeath.denom_ne_zero (t := t) hr.le ht hne
+  have hl : P.divisionRate - P.deathRate ≠ 0 := sub_ne_zero.2 hne
   change _ = _ / (1 - MathlibExt.Probability.LinearBirthDeath.extinctionProb _ _ t)
-  rw [P.kendall_survival ht]
-  unfold netGrowthRate at *
+  rw [MathlibExt.Probability.LinearBirthDeath.one_sub_extinctionProb_of_ne hr.le ht hne]
+  unfold survivalProb extinctionProb netGrowthRate at *
+  have hr0 := hr.ne'
   field_simp
 
 /-- At `t = t_N` with `N ≥ 1`, Kendall's law `pₙ(t)` of the linear birth–death process with rates
@@ -252,13 +234,6 @@ exponent `j - 1` and Lean's `1/0 = 0`. The source takes `N, j ≥ 1` and `p = p�
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (20). -/
 noncomputable def totalSpectrumIntegral (p : ℝ) (N j : ℕ) : ℝ :=
   ∫ y in (0 : ℝ)..(1 - 1 / (N : ℝ)), (1 - y) * y ^ (j - 1) / (1 - p * y)
-
-/-- The series `∑_{k ≥ 0} p^k / ((j+k) (j+k+1))` of eq. (21), as a `tsum`: it is `0` when the
-terms are not summable, and with Lean's `x / 0 = 0` its `k = 0` term is `0` when `j = 0`.
-
-Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (21). -/
-noncomputable def transitionSeries (p : ℝ) (j : ℕ) : ℝ :=
-  ∑' k : ℕ, p ^ k / (((j : ℝ) + k) * ((j : ℝ) + k + 1))
 
 /-- For every real `a` and natural `n`,
 `∫₀^a (1 - y) y^n dy = a^{n+1} / (n+1) - a^{n+2} / (n+2)`. -/
@@ -319,68 +294,12 @@ private lemma continuousOn_integrand {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (j 
   have : p * y ≤ p := mul_le_of_le_one_right hp0 hy.2
   linarith
 
-/-- For `0 ≤ p < 1` and `j ≥ 1`, the series `∑_{k ≥ 0} p^k / ((j+k) (j+k+1))` converges to
-`∫₀¹ (1 - y) y^{j-1} / (1 - p y) dy`, by expanding `(1 - p y)⁻¹ = ∑_k p^k y^k` and integrating
-termwise (proof of eq. (21)).
-
-Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Appendix B, proof of
-Proposition 2(1). -/
-theorem hasSum_transitionSeries {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ} (hj : 1 ≤ j) :
-    HasSum (fun k : ℕ ↦ p ^ k / (((j : ℝ) + k) * ((j : ℝ) + k + 1)))
-      (∫ y in (0 : ℝ)..1, (1 - y) * y ^ (j - 1) / (1 - p * y)) := by
-  have key := intervalIntegral.hasSum_integral_of_dominated_convergence (μ := MeasureTheory.volume)
-    (a := 0) (b := 1) (F := fun (k : ℕ) (y : ℝ) ↦ p ^ k * ((1 - y) * y ^ (j - 1 + k)))
-    (f := fun y ↦ (1 - y) * y ^ (j - 1) / (1 - p * y)) (fun k _ ↦ p ^ k)
-    (fun k ↦ (by fun_prop : Continuous fun y : ℝ ↦ p ^ k * ((1 - y) * y ^ (j - 1 + k)))
-      |>.aestronglyMeasurable)
-    (fun k ↦ MeasureTheory.ae_of_all _ fun y hy ↦ by
-      rw [uIoc_of_le zero_le_one] at hy
-      have h1 : 0 ≤ 1 - y := by linarith [hy.2]
-      have h2 : (1 - y) * y ^ (j - 1 + k) ≤ 1 := by
-        have a : 1 - y ≤ 1 := by linarith [hy.1]
-        have b : y ^ (j - 1 + k) ≤ 1 := pow_le_one₀ hy.1.le hy.2
-        nlinarith [pow_nonneg hy.1.le (j - 1 + k)]
-      rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg hp0 _) (mul_nonneg h1
-        (pow_nonneg hy.1.le _)))]
-      exact mul_le_of_le_one_right (pow_nonneg hp0 _) h2)
-    (MeasureTheory.ae_of_all _ fun y _ ↦ summable_geometric_of_lt_one hp0 hp1)
-    intervalIntegrable_const
-    (MeasureTheory.ae_of_all _ fun y hy ↦ by
-      rw [uIoc_of_le zero_le_one] at hy
-      have hpy : p * y < 1 := by nlinarith [hy.1, hy.2]
-      have h := (hasSum_geometric_of_lt_one (mul_nonneg hp0 hy.1.le) hpy).mul_left
-        ((1 - y) * y ^ (j - 1))
-      convert h using 1
-      · funext k
-        rw [pow_add, mul_pow]
-        ring
-      · rw [div_eq_mul_inv])
-  convert key using 1
-  funext k
-  rw [intervalIntegral.integral_const_mul, integral_one_sub_mul_pow]
-  obtain ⟨n, rfl⟩ : ∃ n, j = n + 1 := ⟨j - 1, by omega⟩
-  simp only [Nat.add_sub_cancel, one_pow]
-  push_cast
-  have h1 : (n : ℝ) + 1 + k ≠ 0 := by positivity
-  have h2 : (n : ℝ) + 1 + k + 1 ≠ 0 := by positivity
-  have h3 : (n : ℝ) + k + 1 ≠ 0 := by positivity
-  have h4 : (n : ℝ) + k + 2 ≠ 0 := by positivity
-  field_simp
-  ring
-
-/-- For `0 ≤ p < 1` and `j ≥ 1`,
-`∫₀¹ (1 - y) y^{j-1} / (1 - p y) dy = ∑_{k ≥ 0} p^k / ((j+k) (j+k+1))` (eq. (21)).
-
-Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (21). -/
-theorem integral_eq_transitionSeries {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ} (hj : 1 ≤ j) :
-    ∫ y in (0 : ℝ)..1, (1 - y) * y ^ (j - 1) / (1 - p * y) = transitionSeries p j :=
-  (hasSum_transitionSeries hp0 hp1 hj).tsum_eq.symm
-
-/-- For `0 ≤ p < 1` and `j ≥ 1`, the series is positive: `0 < ∑_{k ≥ 0} p^k / ((j+k) (j+k+1))`. -/
-theorem transitionSeries_pos {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ} (hj : 1 ≤ j) :
-    0 < transitionSeries p j := by
-  have h := hasSum_transitionSeries hp0 hp1 hj
-  rw [transitionSeries, h.tsum_eq]
+/-- For `0 ≤ p < 1` and `j ≥ 1`, the series `bdSfsConstant` of eq. (21) is positive:
+`0 < ∑_{k ≥ 0} p^k / ((j+k) (j+k+1))`. -/
+theorem bdSfsConstant_pos {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ} (hj : 1 ≤ j) :
+    0 < bdSfsConstant p j := by
+  have h := hasSum_bdSfsConstant hp0 hp1 hj
+  rw [bdSfsConstant, h.tsum_eq]
   have hj' : (0 : ℝ) < j := by exact_mod_cast hj
   refine lt_of_lt_of_le ?_ (le_hasSum h 0 fun k _ ↦ by positivity)
   simp only [pow_zero, Nat.cast_zero, add_zero]
@@ -391,7 +310,7 @@ theorem transitionSeries_pos {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ} (
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (21). -/
 theorem tendsto_totalSpectrumIntegral {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ} (hj : 1 ≤ j) :
-    Tendsto (fun N : ℕ ↦ totalSpectrumIntegral p N j) atTop (𝓝 (transitionSeries p j)) := by
+    Tendsto (fun N : ℕ ↦ totalSpectrumIntegral p N j) atTop (𝓝 (bdSfsConstant p j)) := by
   have hc := continuousOn_integrand hp0 hp1 j
   have hint : MeasureTheory.IntegrableOn (fun y : ℝ ↦ (1 - y) * y ^ (j - 1) / (1 - p * y))
       (uIcc 0 1) MeasureTheory.volume := by
@@ -411,7 +330,7 @@ theorem tendsto_totalSpectrumIntegral {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j
           linarith
         · have : 0 ≤ 1 / (N : ℝ) := by positivity
           linarith
-  rw [← integral_eq_transitionSeries hp0 hp1 hj]
+  rw [bdSfsConstant, (hasSum_bdSfsConstant hp0 hp1 hj).tsum_eq]
   exact ((hprim 1 right_mem_uIcc).tendsto).comp hlim
 
 /-- **The large-`N` asymptotics of the fixed-time spectrum integral** (eq. (21)). For `0 ≤ p < 1`,
@@ -423,8 +342,8 @@ Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2
 theorem isEquivalent_totalSpectrum (w : ℝ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ}
     (hj : 1 ≤ j) :
     (fun N : ℕ ↦ w * N * totalSpectrumIntegral p N j) ~[atTop]
-      fun N : ℕ ↦ w * N * transitionSeries p j := by
-  have h := (isEquivalent_const_iff_tendsto (transitionSeries_pos hp0 hp1 hj).ne').2
+      fun N : ℕ ↦ w * N * bdSfsConstant p j := by
+  have h := (isEquivalent_const_iff_tendsto (bdSfsConstant_pos hp0 hp1 hj).ne').2
     (tendsto_totalSpectrumIntegral hp0 hp1 hj)
   exact (IsEquivalent.refl (u := fun N : ℕ ↦ w * (N : ℝ))).mul h
 
@@ -453,13 +372,13 @@ theorem hasSum_one_div_mul_add_one {j : ℕ} (hj : 1 ≤ j) :
 (proof of eq. (24), by dominated convergence with the bound `p^k`).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Appendix F. -/
-theorem tendsto_mul_transitionSeries_atTop {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
-    Tendsto (fun j : ℕ ↦ ((j : ℝ) * (j + 1)) * transitionSeries p j) atTop (𝓝 (1 - p)⁻¹) := by
-  have hrw : (fun j : ℕ ↦ ((j : ℝ) * (j + 1)) * transitionSeries p j) =
+theorem tendsto_mul_bdSfsConstant_atTop {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
+    Tendsto (fun j : ℕ ↦ ((j : ℝ) * (j + 1)) * bdSfsConstant p j) atTop (𝓝 (1 - p)⁻¹) := by
+  have hrw : (fun j : ℕ ↦ ((j : ℝ) * (j + 1)) * bdSfsConstant p j) =
       fun j : ℕ ↦
         ∑' k : ℕ, ((j : ℝ) * (j + 1)) * (p ^ k / (((j : ℝ) + k) * ((j : ℝ) + k + 1))) := by
     funext j
-    rw [transitionSeries, tsum_mul_left]
+    rw [bdSfsConstant, tsum_mul_left]
   rw [hrw, ← tsum_geometric_of_lt_one hp0 hp1]
   refine tendsto_tsum_of_dominated_convergence (bound := fun k ↦ p ^ k)
     (summable_geometric_of_lt_one hp0 hp1) (fun k ↦ ?_) (Eventually.of_forall fun j k ↦ ?_)
@@ -492,14 +411,14 @@ factor `w / (1 - p)` is `w / q₀`. (The source states it for `0 < p₀ < 1`.)
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.2, eq. (24), and
 Appendix F. -/
-theorem isEquivalent_transitionSeries_atTop (w N : ℝ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
-    (fun j : ℕ ↦ w * N * transitionSeries p j) ~[atTop]
+theorem isEquivalent_bdSfsConstant_atTop (w N : ℝ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
+    (fun j : ℕ ↦ w * N * bdSfsConstant p j) ~[atTop]
       fun j : ℕ ↦ w / (1 - p) * N * (1 / ((j : ℝ) * (j + 1))) := by
   have hq : 0 < 1 - p := by linarith
-  have h : (fun j : ℕ ↦ transitionSeries p j) ~[atTop]
+  have h : (fun j : ℕ ↦ bdSfsConstant p j) ~[atTop]
       fun j : ℕ ↦ (1 - p)⁻¹ * (1 / ((j : ℝ) * (j + 1))) := by
     refine isEquivalent_of_tendsto_one ?_
-    have := (tendsto_mul_transitionSeries_atTop hp0 hp1).const_mul (1 - p)
+    have := (tendsto_mul_bdSfsConstant_atTop hp0 hp1).const_mul (1 - p)
     rw [mul_inv_cancel₀ hq.ne'] at this
     refine this.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with j hj
@@ -515,8 +434,8 @@ theorem isEquivalent_transitionSeries_atTop (w N : ℝ) {p : ℝ} (hp0 : 0 ≤ p
 eq. (25), by dominated convergence with the bound `1 / ((j+k) (j+k+1))`).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Appendix F. -/
-theorem tendsto_transitionSeries_nhdsLT_one {j : ℕ} (hj : 1 ≤ j) :
-    Tendsto (fun p : ℝ ↦ transitionSeries p j) (𝓝[<] 1) (𝓝 (1 / (j : ℝ))) := by
+theorem tendsto_bdSfsConstant_nhdsLT_one {j : ℕ} (hj : 1 ≤ j) :
+    Tendsto (fun p : ℝ ↦ bdSfsConstant p j) (𝓝[<] 1) (𝓝 (1 / (j : ℝ))) := by
   have hj' : (0 : ℝ) < j := by exact_mod_cast hj
   rw [← (hasSum_one_div_mul_add_one hj).tsum_eq]
   refine tendsto_tsum_of_dominated_convergence (hasSum_one_div_mul_add_one hj).summable
@@ -533,11 +452,11 @@ theorem tendsto_transitionSeries_nhdsLT_one {j : ℕ} (hj : 1 ≤ j) :
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.2, eq. (25), and
 Appendix F. -/
-theorem isEquivalent_transitionSeries_nhdsLT_one (w N : ℝ) {j : ℕ} (hj : 1 ≤ j) :
-    (fun p : ℝ ↦ w * N * transitionSeries p j) ~[𝓝[<] 1] fun _ ↦ w * N / j := by
+theorem isEquivalent_bdSfsConstant_nhdsLT_one (w N : ℝ) {j : ℕ} (hj : 1 ≤ j) :
+    (fun p : ℝ ↦ w * N * bdSfsConstant p j) ~[𝓝[<] 1] fun _ ↦ w * N / j := by
   have hj' : (0 : ℝ) < j := by exact_mod_cast hj
   have h := (isEquivalent_const_iff_tendsto (one_div_pos.2 hj').ne').2
-    (tendsto_transitionSeries_nhdsLT_one hj)
+    (tendsto_bdSfsConstant_nhdsLT_one hj)
   refine ((IsEquivalent.refl (u := fun _ : ℝ ↦ w * N)).mul h).congr_right
     (Eventually.of_forall fun p ↦ ?_)
   simp only [Pi.mul_apply, Function.const_apply]
@@ -549,8 +468,8 @@ theorem isEquivalent_transitionSeries_nhdsLT_one (w N : ℝ) {j : ℕ} (hj : 1 �
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.2, eq. (24). -/
 theorem BirthDeathParams.isEquivalent_spectrum_atTop (P : BirthDeathParams) (w : ℝ) (N : ℕ) :
-    (fun j : ℕ ↦ w * N * transitionSeries P.extinctionProb j) ~[atTop]
+    (fun j : ℕ ↦ w * N * bdSfsConstant P.extinctionProb j) ~[atTop]
       fun j : ℕ ↦ w / P.survivalProb * N * (1 / ((j : ℝ) * (j + 1))) :=
-  isEquivalent_transitionSeries_atTop w N P.extinctionProb_mem_Ico.1 P.extinctionProb_mem_Ico.2
+  isEquivalent_bdSfsConstant_atTop w N P.extinctionProb_mem_Ico.1 P.extinctionProb_mem_Ico.2
 
 end Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
