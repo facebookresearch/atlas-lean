@@ -53,8 +53,7 @@ namespace MathlibExt.GameTheory.SimpleGame
 variable {Player : Type*} [Fintype Player]
 
 /-- **At most one pivot per order in a monotone game.** If `v` is monotone, two players that are
-both pivotal for their predecessors in the same order are equal: the earlier one's coalition
-with it already wins and lies inside the later one's predecessors, which lose. -/
+both pivotal for their predecessors in the same order are equal. -/
 theorem isPivotal_predecessors_unique {v : CoopGame Player} (hm : Monotone v.charFun)
     {e : Fin (Fintype.card Player) ≃ Player} {i j : Player}
     (hi : IsPivotal v ↑(predecessors e i) i) (hj : IsPivotal v ↑(predecessors e j) j) :
@@ -77,9 +76,8 @@ theorem isPivotal_predecessors_unique {v : CoopGame Player} (hm : Monotone v.cha
   · exact e.symm.injective h
   · exact (key j i hj hi h).elim
 
-/-- **Every order of a simple game has a pivotal player.** The first prefix of the order that
-wins is a winning coalition whose last member is pivotal for the losing prefix before it.
-Monotonicity is not needed. -/
+/-- **Every order of a simple game has a pivotal player.** If `v` is simple, every order of
+arrival has a player who is pivotal for its predecessors. -/
 theorem exists_isPivotal_predecessors {v : CoopGame Player} (hs : IsSimple v)
     (e : Fin (Fintype.card Player) ≃ Player) :
     ∃ i, IsPivotal v ↑(predecessors e i) i := by
@@ -124,8 +122,7 @@ theorem existsUnique_isPivotal_predecessors {v : CoopGame Player} (hs : IsSimple
   exact ⟨i, hi, fun j hj => isPivotal_predecessors_unique hm hj hi⟩
 
 /-- **The pivot counts add up to `n!`.** In a monotone simple game on `n` players, the numbers of
-orders in which each player is pivotal add up to the number `n!` of all orders, since each order
-has exactly one pivot. -/
+orders in which each player is pivotal add up to `n!`. -/
 theorem sum_card_pivotalOrders [DecidableEq Player] {v : CoopGame Player} (hs : IsSimple v)
     (hm : Monotone v.charFun) :
     ∑ i, (pivotalOrders v i).card = (Fintype.card Player).factorial := by
