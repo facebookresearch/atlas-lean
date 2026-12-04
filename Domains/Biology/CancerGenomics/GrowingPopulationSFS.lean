@@ -85,9 +85,10 @@ counts `aboveCount` (mutations carried by more than a fraction `x` of the cells)
 `sampleCount` (the sum over mutations of the hypergeometric probability
 `ProbabilityTheory.hypergeometricReal` of `m` carriers among `n` cells drawn without
 replacement), the persistence event `Persists` and the number `immortalCount` of cells with an
-infinite line of descent state Eq. (2), Theorem 1 and the sample spectrum of the proof of
-Theorem 2 for this process in `WantedExt.Biology.CancerGenomics.GrowingPopulationSFSWanted`,
-which states Theorem 2 itself for the coalescent of Section 3.
+infinite line of descent are defined for this process.
+`WantedExt.Biology.CancerGenomics.GrowingPopulationSFSWanted` states Eq. (2) and Theorem 1 for it
+through `immortalCount`, `aboveCount` and `Persists`, and Theorem 2 for `m = 1` for the coalescent
+of Section 3.
 
 ## Conventions
 
