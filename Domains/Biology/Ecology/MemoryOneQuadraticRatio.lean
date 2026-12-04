@@ -42,14 +42,13 @@ polynomials in `q` and the payoffs (`numeratorQ`, `denominatorQ`, `numeratorC`,
 Press–Dyson determinants `D(p, q, (R, S, T, P))` and `D(p, q, 1)` (`pdDet_payoffX`,
 `pdDet_one`), so the ratio is Press and Dyson's formula for the stationary payoff
 (`dotProduct_eq_div_pdDet`). For memory-one strategies the denominator is nonzero exactly
-when `M(p, q)` has a unique stationary distribution (`payoffDenominator_ne_zero_iff`), which
-fails for instance for `p = (1, 1, 0, 0)` against every `q`. At a local maximizer `p*` over
-`[0, 1]⁴` of the total long-run payoff against opponents `q⁽¹⁾, …, q⁽ᴺ⁾`, at which every chain
-has a unique stationary distribution, each coordinate of `p*` is `0`, `1` or a zero of the
-matching partial derivative (`mem_candidateSet_of_isLocalMaxOn`).
+when `M(p, q)` has a unique stationary distribution, which fails for instance for
+`p = (1, 1, 0, 0)` against every `q`.
 
 The theorem `memoryOne_payoff_quadratic_ratio` states Theorems 1 and 2 of Glynatsi and Knight
-together, with the uniqueness condition.
+together, with that uniqueness condition, and Theorem 2 for local maximizers over `[0, 1]⁴`.
+The undocumented lemmas `payoffDenominator_ne_zero_iff` and `mem_candidateSet_of_isLocalMaxOn`
+support it: the first proves the uniqueness clause, the second the clause on maximizers.
 
 ## References
 
@@ -189,12 +188,10 @@ noncomputable def stationaryVector (p q : Fin 4 → ℝ) : Fin 4 → ℝ :=
   else 0
 
 /-- **Long-run payoff of a memory-one strategy.** For stage payoffs `R, S, T, P` and vectors
-`p, q`, the long-run payoff of `p` against `q` is `u_q(p) = v · (R, S, T, P)`, where `v` is a
-stationary distribution of the outcome chain `M(p, q)` (`markovMatrix`): `v ≥ 0`, `∑ v = 1` and
-`v M(p, q) = v`. When `p, q ∈ [0, 1]⁴` are memory-one strategies, such a `v` exists and one is
-fixed by `Classical.choose`: `u_q(p)` is the payoff of the stationary distribution when there is
-only one, and of one of them otherwise. When `p` or `q` is not in `[0, 1]⁴`, `v = 0` and
-`u_q(p) = 0`.
+`p, q`, the long-run payoff of `p` against `q` is `u_q(p) = v · (R, S, T, P)`. For
+`p, q ∈ [0, 1]⁴`, `v` is the stationary distribution of the outcome chain `M(p, q)`
+(`markovMatrix`), a vector with `v ≥ 0`, `∑ v = 1` and `v M(p, q) = v`, that `Classical.choose`
+picks from `exists_stationary` (any one of them when there are several); otherwise `v = 0`.
 
 Source: N. E. Glynatsi and V. A. Knight, Scientific Reports 10 (2020), 17287, Eqs. (2)–(3),
 which take `v` to be the stationary distribution; the choice among several, and the value outside
@@ -246,10 +243,7 @@ private theorem exists_ne_isStationary {M : Matrix (Fin 4) (Fin 4) ℝ}
       _ = (a ᵥ* M) j := by
         simp only [vecMul, dotProduct, ha, abs_mul, abs_of_nonneg (hM0 _ j)]
   have hmass : ∑ j, (a ᵥ* M) j = ∑ i, a i := by
-    simp only [vecMul, dotProduct]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Finset.mul_sum, sum_row_of_mem_rowStochastic hM i, mul_one]
+    rw [← dotProduct_one, ← dotProduct_mulVec, one_vecMul_of_mem_rowStochastic hM, dotProduct_one]
   have haM : a ᵥ* M = a := by
     have h0 : ∑ j, ((a ᵥ* M) j - a j) = 0 := by
       rw [Finset.sum_sub_distrib, hmass, sub_self]
@@ -333,19 +327,21 @@ theorem payoffDenominator_ne_zero_iff {p q : Fin 4 → ℝ} (hp : IsStrategy p)
 
 /-- **Candidate set for memory-one best responses.** For stage payoffs `R, S, T, P` and opponents
 `q⁽¹⁾, …, q⁽ᴺ⁾` (`qs`), let `F(p) = ∑ᵢ u_{q⁽ⁱ⁾}(p)` be the total long-run payoff
-(`longRunPayoff`). The candidate set `S_q` is the set of `p ∈ ℝ⁴` for which some set `J` of
-coordinates has `p_j ∈ {0, 1}` for every `j ∈ J` and, for every coordinate `k ∉ J`, the
+(`longRunPayoff`). The candidate set `S_q` is the set of `p ∈ [0, 1]⁴` for which some set `J`
+of coordinates has `p_j ∈ {0, 1}` for every `j ∈ J` and, for every coordinate `k ∉ J`, the
 partial derivative of `F` in `p_k` exists at `p` and is `0`: the function
 `t ↦ F(p with p_k replaced by t)` has derivative `0` at `t = p_k`. It also contains the vertices
 `{0, 1}⁴`.
 
 Source: N. E. Glynatsi and V. A. Knight, Scientific Reports 10 (2020), 17287, Theorem 2,
-Eq. (11). -/
+Eq. (11), within `[0, 1]⁴`: the source takes `p ∈ ℝ⁴`, and the restriction to `[0, 1]⁴` is this
+definition's. -/
 def candidateSet (R S T P : ℝ) {N : ℕ} (qs : Fin N → Fin 4 → ℝ) : Set (Fin 4 → ℝ) :=
-  {p | ∃ J : Finset (Fin 4), (∀ j ∈ J, p j = 0 ∨ p j = 1) ∧
-      ∀ k ∉ J, HasDerivAt (fun t => ∑ i, longRunPayoff R S T P (Function.update p k t) (qs i))
-        0 (p k)} ∪
-    {p | ∀ j, p j = 0 ∨ p j = 1}
+  {p | IsStrategy p} ∩
+    ({p | ∃ J : Finset (Fin 4), (∀ j ∈ J, p j = 0 ∨ p j = 1) ∧
+        ∀ k ∉ J, HasDerivAt (fun t => ∑ i, longRunPayoff R S T P (Function.update p k t) (qs i))
+          0 (p k)} ∪
+      {p | ∀ j, p j = 0 ∨ p j = 1})
 
 /- Changing one coordinate of a memory-one strategy to a value in `[0, 1]` gives one. -/
 private theorem isStrategy_update {p : Fin 4 → ℝ} (hp : IsStrategy p) (k : Fin 4) {t : ℝ}
@@ -376,8 +372,8 @@ theorem mem_candidateSet_of_isLocalMaxOn {R S T P : ℝ} {N : ℕ} {qs : Fin N �
   classical
   have hD : ∀ i, payoffDenominator (qs i) pstar ≠ 0 := fun i =>
     (payoffDenominator_ne_zero_iff hp (hqs i)).2 (huniq i)
-  refine Or.inl ⟨Finset.univ.filter fun j => pstar j = 0 ∨ pstar j = 1,
-    fun j hj => (Finset.mem_filter.mp hj).2, fun k hk => ?_⟩
+  refine ⟨hp, Or.inl ⟨Finset.univ.filter fun j => pstar j = 0 ∨ pstar j = 1,
+    fun j hj => (Finset.mem_filter.mp hj).2, fun k hk => ?_⟩⟩
   have hk' : pstar k ∈ Set.Ioo (0 : ℝ) 1 := by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_or] at hk
     exact ⟨lt_of_le_of_ne (hp k).1 (Ne.symm hk.1), lt_of_le_of_ne (hp k).2 hk.2⟩
@@ -437,17 +433,19 @@ the coefficients evaluated at `q` and the payoffs.
 2. For memory-one strategies `p` and `q⁽¹⁾, …, q⁽ᴺ⁾` with every `den_{q⁽ⁱ⁾}(p) ≠ 0`, the average
    long-run payoff `(1/N) ∑ᵢ u_{q⁽ⁱ⁾}(p)` equals
    `(1/N) ∑ᵢ num_{q⁽ⁱ⁾}(p) / den_{q⁽ⁱ⁾}(p)`.
-3. For memory-one opponents `q⁽¹⁾, …, q⁽ᴺ⁾`, if `p* ∈ [0, 1]⁴` maximizes `∑ᵢ u_{q⁽ⁱ⁾}` over
-   `[0, 1]⁴` and every chain `M(p*, q⁽ⁱ⁾)` has a unique stationary distribution, then `p*` is in
-   the candidate set `S_q` (`candidateSet`).
+3. For memory-one opponents `q⁽¹⁾, …, q⁽ᴺ⁾`, if `p* ∈ [0, 1]⁴` is a local maximizer of
+   `∑ᵢ u_{q⁽ⁱ⁾}` over `[0, 1]⁴`, as a best response is, and every chain `M(p*, q⁽ⁱ⁾)` has a
+   unique stationary distribution, then `p*` is in the candidate set `S_q` (`candidateSet`).
 
 Source: N. E. Glynatsi and V. A. Knight, "Using a theory of mind to find best responses to
 memory-one strategies", Scientific Reports 10 (2020), 17287: Eqs. (2)–(3) (the setting),
 Theorem 1 with Eqs. (4)–(8) (item 1; the proof takes the coefficients of Eqs. (5)–(8)),
 Eq. (9) (item 2, as a sum of ratios rather than over a common denominator) and Theorem 2 with
-Eq. (11) (item 3). The source states no uniqueness condition; that the denominator vanishes
-exactly when the stationary distribution is not unique is proved here, through Press and
-Dyson's determinant formula. -/
+Eq. (11) (item 3, for best responses). The source states no uniqueness condition. That the
+denominator vanishes exactly when the stationary distribution is not unique is proved here:
+when it is nonzero, Press and Dyson's determinant formula fixes the stationary distribution;
+when it vanishes, the positive and negative parts of a null vector of their determinant's
+matrix give two. -/
 theorem memoryOne_payoff_quadratic_ratio :
     ∃ (Q Qbar : Matrix (Fin 4) (Fin 4) (MvPolynomial (Fin 4 ⊕ Fin 4) ℤ))
       (c cbar : Fin 4 → MvPolynomial (Fin 4 ⊕ Fin 4) ℤ) (a abar : MvPolynomial (Fin 4 ⊕ Fin 4) ℤ),
@@ -473,7 +471,7 @@ theorem memoryOne_payoff_quadratic_ratio :
             1 / (N : ℝ) * ∑ i, num (qs i) p / den (qs i) p) ∧
         (∀ (N : ℕ) (qs : Fin N → Fin 4 → ℝ) (pstar : Fin 4 → ℝ), (∀ i, IsStrategy (qs i)) →
           IsStrategy pstar →
-          IsMaxOn (fun p => ∑ i, longRunPayoff R S T P p (qs i)) {p | IsStrategy p} pstar →
+          IsLocalMaxOn (fun p => ∑ i, longRunPayoff R S T P p (qs i)) {p | IsStrategy p} pstar →
           (∀ i, ∃! v, IsStationary (markovMatrix pstar (qs i)) v) →
           pstar ∈ candidateSet R S T P qs) := by
   refine ⟨numeratorQ (X (.inr 0)) (X (.inr 1)) (X (.inr 2)) (X (.inr 3)) fun i => X (.inl i),
@@ -505,7 +503,7 @@ theorem memoryOne_payoff_quadratic_ratio :
   refine ⟨fun p q hp hq => ⟨payoffDenominator_ne_zero_iff hp hq,
     fun hD => ⟨longRunPayoff_eq_div hp hq hD, fun v hv => dotProduct_payoffX_eq_div hp hq hv hD⟩⟩,
     fun N qs p hp hqs hD => ?_, fun N qs pstar hqs hp hmax huniq =>
-    mem_candidateSet_of_isLocalMaxOn hqs hp hmax.isLocalMaxOn huniq⟩
+    mem_candidateSet_of_isLocalMaxOn hqs hp hmax huniq⟩
   congr 1
   exact Finset.sum_congr rfl fun i _ => longRunPayoff_eq_div hp (hqs i) (hD i)
 
