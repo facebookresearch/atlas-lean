@@ -156,7 +156,7 @@ class EarlierLeft(unittest.TestCase):
         self.released = [batch.Released(self.r, "X/r.md", 99, "Ext.r2", ("Ext.r1",), ("Ext.r2",), False)]
 
     def counted(self, path=None, failing=()) -> tuple[dict, list]:
-        def link_plan(base, through, covered, taxonomy, indexes):
+        def link_plan(base, through, covered, taxonomy, indexes, held=frozenset()):
             if base in failing:
                 raise batch.BatchError("its taxonomy is not readable")
             return batch.LinkPlan(left=[(a, p, w, list(n)) for a, p, w, n in self.plans[base]])
@@ -907,6 +907,46 @@ class ResolvedList(unittest.TestCase):
                 with self.assertRaises(batch.BatchError) as raised:
                     batch.resolved_lines(text if isinstance(text, bytes) else text.encode(), "here")
                 self.assertIn(problem, str(raised.exception))
+
+
+class HeldLists(unittest.TestCase):
+    def test_a_hold_list_as_make_reads_it_and_the_commit_records_it(self) -> None:
+        one, two = "af_" + "a" * 24, "af_" + "b" * 24
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "held.txt"
+            path.write_text(f"# Held for an expansion in flight.\n\n{one}\n  {two}  # until #12 merges\n{one}\n")
+            self.assertEqual(batch.read_held(path), {one, two})
+            for line in ("af_x", one.upper(), f"{one} {two}", f"{one}# no blank before the comment", f"Graph: {one}"):
+                with self.subTest(line=line):
+                    path.write_text(f"{one}\n{line}\n")
+                    with self.assertRaises(batch.BatchError) as raised:
+                        batch.read_held(path)
+                    self.assertEqual(str(raised.exception), f"the hold list {path}, line 2 (`{line}`), is no article id: "
+                                     "write one `af_<24 hexadecimal digits>` a line, with blank lines and `#` comments")
+            with self.assertRaisesRegex(batch.BatchError, "^the hold list .* cannot be read"):
+                batch.read_held(Path(folder) / "missing.txt")
+        message = (f"Sync the graph\n\nText.\n\nGraph-sync-base: {'b' * 40}\nGraph-sync-through: {'c' * 40}\n"
+                   f"Graph-sync-held: {one}\nGraph-sync-held: {two}\n")
+        self.assertEqual(batch.held_trailers(message), [one, two])
+        # The batch's own trailers still read as they did.
+        self.assertEqual(batch.trailers(message), {"Graph-sync-base": "b" * 40, "Graph-sync-through": "c" * 40})
+        self.assertEqual(batch.held_trailers(message.replace("Graph-sync-held", "Graph-sync-release")), [])
+        with self.assertRaisesRegex(batch.BatchError, "^the batch's Graph-sync-held trailer cannot be read: "
+                                                      "`everything` is no article id$"):
+            batch.held_trailers("Graph-sync-held: everything\n")
+
+    def test_a_held_page_cannot_be_released(self) -> None:
+        article, page = "af_" + "a" * 24, "Algebra/groups/sylow-theorems/held.md"
+        plan = batch.LinkPlan(left=[(article, page, "#1 names it; it is on a hold list (`Graph-sync-held:`), so the "
+                                     "batch does not link it", ["Ext.a", "Ext.b"])], held=[article])
+        with self.assertRaises(batch.BatchError) as raised:
+            batch.release_plan(plan, [batch.Release(article, 2, "Ext.a", ("Ext.b",))], "b" * 40, "c" * 40)
+        self.assertEqual(str(raised.exception), f"--release releases {article} (`{page}`), which is on the hold list "
+                                                "(`Graph-sync-held:`): the batch leaves a held page whole, so release "
+                                                "nothing for it")
+        # Its short line names the reason.
+        self.assertEqual(batch.left_line(page, plan.left[0][2], plan.left[0][3]),
+                         f"- `{page}`, #1: it is on a hold list; 2 given no page")
 
 
 class DigestMerges(unittest.TestCase):
@@ -3306,6 +3346,171 @@ class Batches(unittest.TestCase):
         commit = self.git("rev-parse", "HEAD")
         self.git("reset", "-q", "--hard", through)
         return commit, through
+
+    def held_pages(self) -> tuple[str, str, str]:
+        """Two planned pages that #51 and #52 name, each with one candidate in its topic, which a batch links; and an
+        id that no `Graph:` line names: (the first, the second, that id)."""
+        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        held, other, idle = ("af_" + digits * 12 for digits in ("d1", "d2", "d3"))
+        self.planned(f"{sylow}/held.md", held)
+        self.planned(f"{sylow}/other.md", other)
+        self.base = self.commit("planned pages")
+        self.merge(51, lambda: self.add(wanted, "hd_a"), f"Graph: {held}\n")
+        self.merge(52, lambda: self.add(wanted, "ot_a"), f"Graph: {other}\n")
+        return held, other, idle
+
+    def hold_list(self, *articles: str) -> str:
+        path = self.root.parent / f"{self.root.name}-held.txt"
+        self.addCleanup(path.unlink, True)
+        path.write_text("# The hold list.\n" + "".join(f"{article}\n" for article in articles))
+        return str(path)
+
+    def test_a_held_page_is_left_for_an_editor_and_its_candidate_gets_no_page(self) -> None:
+        sylow = "Algebra/groups/sylow-theorems"
+        held, other, idle = self.held_pages()
+        made = self.tool("make", "--base", self.base, "--held", self.hold_list(held, idle))
+        self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+        self.assertIn(f"On the hold list, so left unlinked: 1 planned pages that `Graph:` lines name: {held}; 1 ids of "
+                      "the list name no planned page this batch's pull requests name, and change nothing.", made.stdout)
+        message = self.git("log", "-1", "--format=%B")
+        self.assertTrue(message.endswith(f"\nGraph-sync-held: {held}"), message)
+        self.assertIn("1 planned pages on a hold list left unlinked.", " ".join(message.split()))
+        rows, credited = self.rows(), self.credited()
+        # The held page stays planned, its one candidate gets no page; the other page is linked as before.
+        self.assertNotIn("object", rows[held])
+        self.assertEqual(rows[other]["object"], [{"location": {"declaration": "Ext.ot_a"}}])
+        self.assertNotIn("Ext.hd_a", credited)
+        self.assertFalse((self.root / "blueprint/roadmap/Algebra/not-yet-classified").exists()
+                         and "hd_a" in "".join(path.name for path in (self.root / "blueprint/roadmap").rglob("*.md")))
+        body = self.root.parent / f"{self.root.name}-verified.md"
+        self.addCleanup(body.unlink, True)
+        result = self.tool("verify", "--body", str(body))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"The planned pages on its hold list, so left unlinked: {held}\n", result.stdout)
+        self.assertIn(", leaving 1 planned pages on a hold list unlinked, as its Graph-sync-held trailers say.",
+                      result.stdout)
+        text = body.read_text()
+        self.assertIn(f"- `{held}` (`{sylow}/held.md`): #51 names it; it is on a hold list (`Graph-sync-held:`), so the "
+                      "batch does not link it; given no page: `Ext.hd_a`\n", text)
+        self.assertIn("- 1 planned pages on a hold list left unlinked, among those left for an editor, as the batch "
+                      "commit's `Graph-sync-held:` trailers record.\n", text)
+        self.assertIn("A page on a hold list (`--held`), which its reason says, is left the same way whatever its "
+                      "candidates", text)
+        self.assertIn(", leaving 1 planned pages on a hold list unlinked, as its `Graph-sync-held:` trailers say.",
+                      text)
+        self.assertNotIn(idle, text + result.stdout)
+
+    def test_a_hold_list_that_names_no_claimed_page_changes_nothing(self) -> None:
+        held, other, idle = self.held_pages()
+        plain = self.description("--base", self.base)
+        first = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        listed = self.description("--base", self.base, "--held", self.hold_list(idle))
+        second = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.git("log", "-1", "--format=%B", first), self.git("log", "-1", "--format=%B", second))
+        self.assertEqual(plain.replace(first, second), listed)
+        # The trees are the same, the fresh article ids of the new pages' rows aside.
+        for path in self.git("diff", "--name-only", first, second).split():
+            with self.subTest(path=path):
+                self.assertTrue(path.startswith("blueprint/links/") and path.endswith(".jsonl"), path)
+                rows = [[{key: value for key, value in json.loads(line).items() if key != "id"}
+                         for line in self.git("show", f"{commit}:{path}").splitlines()] for commit in (first, second)]
+                self.assertEqual(rows[0], rows[1])
+        self.assertNotIn("Graph-sync-held", self.git("log", "-1", "--format=%B", second))
+
+    def test_verify_reads_the_hold_list_from_the_batch_commit(self) -> None:
+        held, other, idle = self.held_pages()
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit = self.git("rev-parse", "HEAD")
+        message = self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        tree, parent = self.git("rev-parse", f"{commit}^{{tree}}"), self.git("rev-parse", "HEAD")
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        wrong = ("the batch's Graph-sync-held trailers are not the held pages of its link plan, one a page, in the "
+                 "order of their ids")
+        cases = (
+            # Without its trailer the plan links the held page, which the batch does not.
+            (message.replace(f"\nGraph-sync-held: {held}", ""), "the scoped check does not find the batch's wiki"),
+            (message + f"\nGraph-sync-held: {idle}", f"{wrong}: no `Graph:` line of a pull request its range merged "
+                                                    f"names {idle} as a planned page"),
+            (message + f"\nGraph-sync-held: {held}", wrong),
+            # A page the batch links, which the trailer says it holds.
+            (message + f"\nGraph-sync-held: {other}", "the scoped check does not find the batch's wiki"),
+            (message + "\nGraph-sync-held: everything", "the batch's Graph-sync-held trailer cannot be read"))
+        for text, said in cases:
+            with self.subTest(said=said):
+                forged = self.git("commit-tree", tree, "-p", parent, "-m", text)
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(said, result.stderr)
+
+    def test_make_refuses_a_release_of_a_held_page(self) -> None:
+        held, other, idle = self.held_pages()
+        head = self.git("rev-parse", "HEAD")
+        result = self.tool("make", "--base", self.base, "--held", self.hold_list(held), "--release",
+                           f"{held}@200:Ext.hd_x=Ext.hd_a")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"error: --release releases {held} (`Algebra/groups/sylow-theorems/held.md`), which is on the "
+                      "hold list (`Graph-sync-held:`): the batch leaves a held page whole, so release nothing for it",
+                      result.stderr)
+        self.assertEqual((self.git("rev-parse", "HEAD"), self.git("status", "--porcelain")), (head, ""))
+        # So does verify, for a batch whose trailers hold and release one page.
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        forged = self.git("commit-tree", self.git("rev-parse", f"{commit}^{{tree}}"), "-p", self.git("rev-parse", "HEAD"),
+                          "-m", message.replace("\nGraph-sync-held:",
+                                                f"\nGraph-sync-release: {held}@200:Ext.hd_x=Ext.hd_a\nGraph-sync-held:"))
+        result = self.tool("verify", forged)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: its Graph-sync-release trailer releases {held}", result.stderr)
+
+    def test_an_earlier_batchs_hold_list_is_read_from_its_trailers(self) -> None:
+        # A batch leaves a held page for an editor and lands; a later batch from the same base holds it too. Past the
+        # bound, make and verify recompute the first batch with its own `Graph-sync-held:` trailers, which left the page
+        # the same way: it counts under that batch. Recomputed without them, the first batch would have linked it.
+        held, other, idle = self.held_pages()
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        first = self.git("rev-parse", "HEAD")
+        self.land(60, "batch-1")
+        self.merge(61, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_hold"))
+        spy = ("batch.BODY_LIMIT = 1; batch.body_problem = lambda text: None; earlier = batch.earlier_left; "
+               "batch.earlier_left = lambda *args: (lambda found: print(f'earlier: {found}', file=sys.stderr) or found)"
+               "(earlier(*args))")
+        counted = f"earlier: ({{'{held}': (60, '{first}')}}, [])"
+        result = self.tool("make", "--base", self.base, "--held", self.hold_list(held), setup=spy)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(counted, result.stderr)
+        verified = self.tool("verify", setup=spy)
+        self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
+        self.assertIn(counted, verified.stderr)
+        # The first batch's trailer, gone, would make it link the page, which it did not.
+        self.assertIn("planned pages on a hold list", self.git("log", "-1", "--format=%B", first))
+
+    def test_a_refresh_keeps_the_hold_list(self) -> None:
+        held, other, idle = self.held_pages()
+        through = self.git("rev-parse", "HEAD")
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", through)
+        main = self.graph_pr(9, self.cosets)
+        self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
+        refreshed, _ = self.refresh(commit)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"The planned pages on its hold list, so left unlinked: {held}\n", result.stdout)
+        self.assertIn(f"{refreshed} refreshes it with main at {main}", result.stdout)
+        # The refresh's message carries none of the batch's trailers, and one that copies them in is refused, as any
+        # refresh with its message edited.
+        message = self.git("log", "-1", "--format=%B", refreshed)
+        self.assertNotIn(batch.HELD_TRAILER, message)
+        copied = self.git("commit-tree", self.git("rev-parse", f"{refreshed}^{{tree}}"), "-p", commit, "-p", main,
+                          "-m", message.rstrip("\n") + f"\n\n{batch.HELD_TRAILER}: {held}\n")
+        result = self.tool("verify", copied)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{copied} is not the refresh of the batch {commit} with main at {main} that refresh writes: its "
+                      "message differs from the one refresh writes", result.stderr)
 
     def test_a_refresh_merges_main_into_a_batch_whose_digests_conflict(self) -> None:
         commit, through = self.batch_on_main()
