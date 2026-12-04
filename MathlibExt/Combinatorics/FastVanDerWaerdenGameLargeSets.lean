@@ -15,23 +15,24 @@ import Mathlib.Tactic.Ring
 /-!
 # No fast Maker win for targets of at least five elements
 
-If Maker, starting with no number claimed, wins the $S$-game within $|S|$ moves, then $S$ is
-symmetric (Lemma 1), and for $|S| \ge 4$ its symmetry type $(i, j)$ is unique (Lemma 5). Call a
-rational $z \notin X$ a completion of a finite set $X$ of rationals if $X \cup \{z\}$ is a copy
+Let $S = \{s_0 < s_1 < \dots < s_{n-1}\}$ be a finite set of $n \ge 5$ natural numbers. If Maker,
+starting with no number claimed, wins the $S$-game within $n$ moves, then $S$, viewed as a set of
+rationals, is symmetric (Lemma 1), of a type $(i, j)$ that is unique as $n \ge 4$ (Lemma 5). Call
+a rational $z \notin X$ a completion of a finite set $X$ of rationals if $X \cup \{z\}$ is a copy
 of $S$. As in the proof of Lemma 6, a set with two different completions is then a copy of
-$S \setminus \{s_j\}$, and no set has three different completions. If moreover $|S| \ge 5$, then
-$S \setminus \{s_j\}$ has at least four elements and so at most one symmetry type, which gives:
-if $x_1 \ne x_2$ are not in $X$ and both $X \cup \{x_1\}$ and $X \cup \{x_2\}$ are copies of
-$S \setminus \{s_j\}$, then $X \cup \{x_1, x_2\}$ is a copy of $S$.
+$S \setminus \{s_j\}$, and no set has three different completions. As $S \setminus \{s_j\}$ has
+$n - 1 \ge 4$ elements, it has at most one symmetry type too, which gives: if $x_1 \ne x_2$ are
+not in $X$ and both $X \cup \{x_1\}$ and $X \cup \{x_2\}$ are copies of $S \setminus \{s_j\}$,
+then $X \cup \{x_1, x_2\}$ is a copy of $S$.
 
-Breaker uses this right after Maker's $(|S| - 2)$-th selection. If there is a free number $x$
-such that two different numbers each complete a copy of $S$ together with $x$ and Maker's numbers,
+Breaker uses this right after Maker's $(n - 2)$-th selection. If there is a free number $x$ such
+that two different numbers each complete a copy of $S$ together with $x$ and Maker's numbers,
 Breaker claims one such $x$; otherwise he claims any free number. Whatever number Maker claims
 next, at most one number that Breaker has not claimed then completes a copy of $S$ together with
-Maker's numbers, and Breaker claims it. So Maker's $|S|$-th selection completes no copy of $S$.
+Maker's numbers, and Breaker claims it. So Maker's $n$-th selection completes no copy of $S$.
 
-The source proves the case $|S| = 5$ through the canonical forms of the three symmetry types and
-reduces larger sets to it; the argument here covers every $|S| \ge 5$ at once.
+The source proves the case $n = 5$ through the canonical forms of the three symmetry types and
+reduces larger sets to it; the argument here covers every $n \ge 5$ at once.
 
 ## Main results
 
@@ -67,7 +68,8 @@ private theorem isRatCopy_symm {A B : Finset ℚ} (h : IsRatCopy A B) : IsRatCop
   obtain ⟨a, b, ha, rfl⟩ := h
   exact ratCopy_of_equal_images _ _ 1 0 a b one_pos ha (by simp)
 
--- Two distinct elements whose erasures are copies of each other give a symmetry type.
+-- If `u ≠ v` are in `P` and `P \ {u}` is a copy of `P \ {v}`, then `P` is symmetric of a type
+-- whose two positions are those of `u` and `v`.
 private theorem exists_isSymmetricOfType_of_erase {P : Finset ℚ} {u v : ℚ} (hu : u ∈ P)
     (hv : v ∈ P) (huv : u ≠ v) (h : IsRatCopy (P.erase v) (P.erase u)) :
     ∃ p q : Fin P.card, IsSymmetricOfType P p q ∧
@@ -175,7 +177,7 @@ private theorem isRatCopy_erase_of_two_completions {P R : Finset ℚ} (hP : 4 �
 -- let `φ(x) = p x + r` with `p > 0` map `A \ {e}` onto `A \ {w₁}`, with `φ(e) = w₂`. If `X` is the
 -- image of `A \ {w₁}` under `g(x) = c x + d` and of `A \ {e}` under `h(x) = c' x + d'`, with
 -- `c, c' > 0`, and `insert y X` is the image of `A` under `g`, then adding `h(e)` to
--- `insert y X` gives the image of `P` under `g`.
+-- `insert y X` gives a copy of `P`, its image under `g`.
 private theorem isRatCopy_insert_of_shift {P X : Finset ℚ} {w₁ w₂ e p r c d c' d' y : ℚ}
     (hw₂ : w₂ ∈ P) (hp : 0 < p) (hc : 0 < c) (hc' : 0 < c')
     (hcard : 2 ≤ ((P.erase w₂).erase e).card) (hpe : p * e + r = w₂)
@@ -324,9 +326,8 @@ private theorem exists_block {S : Finset ℕ} (hS : 5 ≤ S.card) {w₁ w₂ p r
     have hz₀y : z₀ ≠ y := fun h => hz₀B (by rw [h]; exact mem_insert_self y B)
     have hxy : x ≠ y := fun h => hxB (by rw [h]; exact mem_insert_self y B)
     -- Then `x` is a candidate, so Breaker's first block `y` is one too.
-    have hcy : cand y := hy x ⟨hxM, z, z₀, hzz₀, hzR, hz₀R, hzc, hz₀⟩
-      (fun h => hxB (mem_insert_of_mem h))
     have hcx : cand x := ⟨hxM, z, z₀, hzz₀, hzR, hz₀R, hzc, hz₀⟩
+    have hcy : cand y := hy x hcx (fun h => hxB (mem_insert_of_mem h))
     -- So `y` is a third completion of Maker's numbers.
     have hK := isRatCopy_insert_insert (by omega) hw₁ hw₂ hw hp hsym
       (fun h => hxy (Nat.cast_injective h)) (cast_notMem hxM) (cast_notMem hyM)
