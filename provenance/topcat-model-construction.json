@@ -1,0 +1,38 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHomotopyEquivCoproducts.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatSDRPushoutWeakHomotopy.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/TopCatHornCoproductSDR.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHornCoproductPushoutWeakHomotopy.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHornCoproductPushoutProperty.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHornCardinalWeakHomotopyPerDiagram.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHornCellWeakHomotopy.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/BoundaryRLPSingularRLP.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/BoundaryRLPWeakHomotopyConditional.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatBoundaryRelativeCellSmallness.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatBoundarySmallObject.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatBoundaryWFS.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHornSmallObject.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHornWFS.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/Realization/RealizedHornLeBoundaryCofibrations.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatGeneratorRLPComparison.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatModelCompatibilityConditional.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/BoundaryRLPSingularRLPReflection.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/HornRLPSingularRLP.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatTrivialFibrationRecognition.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatTrivialCofibrationRecognition.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatModelCompatibilityFromSSet.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatModelCompatibility.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/TopCatModelConstruction.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18896",
+  "public_sources": [
+    "M. Hovey, Model Categories, Theorem 2.1.19 and Section 2.4.",
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I."
+  ],
+  "source_credit": "Original topological and simplicial-model formalization contributors; existing licenses/authors retained, repository license headers supplied where absent.",
+  "proof_scope": "Realized horn/boundary small-object packages and weak factorization systems at the original generator cardinal in universe u; horn-cell (J.rlp.llp) weak homotopy closure via SDR pushouts, coproducts and the closed-T1 transfinite theorem at the original cardinal ordinal; boundary-RLP maps are weak homotopy equivalences; both model-compatibility equalities J.rlp ⊓ W = I.rlp and I.rlp.llp ⊓ W = J.rlp.llp, discharged from proved TopCat and Kan-complex results; both factorizations of an arbitrary map. No model-category instance or cofibrant-generation recognition is constructed.",
+  "validation": "Twenty-two original production modules, one integration module and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions; 90 parent-closure providers qualified or reused from authenticated SDK36 receipts. Nine declaration axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
