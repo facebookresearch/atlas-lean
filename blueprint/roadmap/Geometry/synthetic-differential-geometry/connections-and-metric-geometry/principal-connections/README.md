@@ -7,4 +7,8 @@ structure-group reduction.
 - [Principal bundles](principal-bundle.md)
 - [Principal connections and connection forms](principal-connection.md)
 - [Flat principal connections](flat-principal-connections.md)
-- [Reduction of structure group by a connection](reduction-of-structure-group.md)
+- [Curvature in a subgroup makes horizontality modulo it involutive](reduction-of-structure-group.md)
+
+- [Definitions](definitions/README.md)
+
+- [Supporting results](supporting-results/README.md)

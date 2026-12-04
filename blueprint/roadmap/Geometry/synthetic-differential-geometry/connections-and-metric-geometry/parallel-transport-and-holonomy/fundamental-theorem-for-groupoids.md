@@ -1,38 +1,33 @@
 # The fundamental theorem of calculus for groupoids
 
-Work in an arbitrary ringed topos $(\mathcal E,R)$, with $R$ a commutative $\mathbb Q$-algebra
-object satisfying the KL axioms for $D_k(V)$ and $\widetilde D(m,n)$. A manifold is given locally by
-formally open charts in finite-free $R$-modules, using the specified openness and cover notion.
-Write $x\sim_k y$ for the $k$th neighbour relation and $M_k(x)$ for its monad; $\sim$ and $M(x)$
-mean first order. No particular smooth model is chosen.
+Work in a ringed topos $(\mathcal E,R)$ with a commutative $\mathbb Q$-algebra object $R$ satisfying
+the KL axioms for $D_k(V)$ and $\widetilde D(m,n)$. Manifolds use the specified openness and
+finite-free chart structures. $M_k(x)$ is the $k$th monad, and $\sim$ means first-order
+neighbouring.
 
-For a path connection $\sigma:M^R\to\Phi$ define its derivative by
-$\sigma'(x,y)=\sigma([x,y])$ for $x\sim y$, where
-$[x,y](t)=(1-t)x+ty$ is the canonical $M$-valued infinitesimal path.
-If $(\Phi,A)$ admits path integration and
-$A(x,y)A(y,z)=A(x,z)$ for every infinitesimal 2-simplex contained in the
-image of some $[a,b]:R\to M$ with $a\sim b$, then
+If $(\Phi,A)$ admits path integration and is flat on every infinitesimal
+triangle contained in the image of $[a,b]$ with $a\sim b$, then
+$$(\operatorname{hol}_A)'=A.$$
+Conversely, for a path connection $\sigma$ whose derivative admits path
+integration, $\operatorname{hol}_{\sigma'}=\sigma$.
+The second proof uses $[\gamma(s),\gamma(t)]=\gamma\circ[s,t]$ for $s\sim t$.
+These are recovery identities, not global path independence or total trivialization.
 
-$$
-(\operatorname{hol}_A)'=A.
-$$
-
-Conversely, if $\sigma$ is a path connection and $\sigma'$ admits path
-integration, then $\operatorname{hol}_{\sigma'}=\sigma$.
-These two recovery identities are the fundamental theorem for groupoids.
-They do not assert global path independence of every flat connection or
-existence of a total trivialization on an arbitrary base.
-
-All identities and defining laws are uniform in generalized elements and parameters.
+All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
+- [Path connections in an internal groupoid](definitions/path-connection.md) — `af_b9363d7206a73fb9955a2707`
+- [Unique path integration of a groupoid connection](definitions/path-integration-property.md) — `af_5fe32198731e3b570ead73f4`
 - [Holonomy along a path](holonomy-of-a-connection.md) — `af_1b1ee2d1cff37d5e0f750122`
-- [Maps preserve affine combinations of mutual neighbours](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/affine-combinations-of-neighbours.md) — `af_0001b9d2f9700331fa6cca83`
+- [The derivative of a path connection](definitions/derivative-of-path-connection.md) — `af_5eeb4095cfa0b9ab964b2df2`
+- [Canonical affine combinations in a manifold](../affine-connections/definitions/canonical-manifold-affine-combination.md) — `af_57ce216238c2399b05e08f57`
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 
-None.
+- [Affine combinations of mutual neighbours in a manifold](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/affine-combinations-in-a-manifold.md) — `af_1427be11fa7be66736141ba9`
 
 ## Sources
 
