@@ -14,7 +14,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for power bounds on binomial coefficients
 
-Instances of the four bounds at small parameters, the boundary cases `n = 0` and `n = N`, and
+Instances of the five bounds at small parameters, the boundary cases `n = 0` and `n = N`, and
 the numerical values they bound (`C(6, 2) = 15`, `C(8, 2) = 28`, `C(4, 1) = 4`).
 -/
 
@@ -51,6 +51,10 @@ example : ((256 : ℝ) / 27) ^ 2 ≤ (4 * (2 : ℕ) + 1) * ((4 * 2).choose 2 : �
   Nat.pow_le_mul_choose_four_mul 2
 
 example : ((256 : ℝ) / 27) ^ 2 ≤ 9 * 28 := by norm_num
+
+example : (Nat.choose 8 2 : ℝ) = 28 := by norm_num [Nat.choose]
+
+example : (Nat.choose 4 1 : ℝ) = 4 := by norm_num [Nat.choose]
 
 /-- `m = 0`: `0 ≤ log₂ C(0, 0) + log₂ 1 = 0`. -/
 example : (8 - 3 * logb 2 3) * (0 : ℕ) ≤
