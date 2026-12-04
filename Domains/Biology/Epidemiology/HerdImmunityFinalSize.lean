@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.FixedDurationLockdownFinalSize
+public import Domains.Biology.Epidemiology.SIRSingleSwitchIntervention
 public import MathlibExt.Analysis.SpecialFunctions.LambertWPrincipalBranch
 public import Mathlib.Topology.MetricSpace.Thickening
 import Domains.Biology.Epidemiology.ICUConstrainedSIR
@@ -24,28 +25,34 @@ In time units of the infectious period, `τ = γ t`, the SIR model with a time-v
 reproduction number `ℛ(τ) = β(τ) / γ` reads `Ṡ = -ℛ(τ) S I`, `İ = ℛ(τ) S I - I` on the state space
 `𝒳 = {(S, I) : S, I ≥ 0, S + I ≤ 1}` (`stateSpace`). Solutions are taken in the integral form of
 the controlled system of `FixedDurationLockdownFinalSize` with `β = γ = 1` and contact control
-`ℛ`, `IsSolution 1 1 ℛ S I`. Social distancing is a control in `Ω_ℛ` (`controlSet`):
-`Rmin ≤ ℛ ≤ Rmax` on a window `[τs, τf]` and `ℛ = Rmax` elsewhere, where `R̄ = Rmax` is the
-reproduction number without intervention. The herd-immunity level is
-`S* = min {1, 1 / R̄}` (`herdImmunity`), and the final susceptible fraction is
-`Φ(S, I) = -W₀(-R̄ S e^{-R̄ (S + I)}) / R̄` (`finalSusceptible`), with `W₀` the principal real
-branch of the Lambert W function.
+`ℛ`, `IsSolution 1 1 ℛ S I`. Social distancing is a control in `Ω_ℛ` (`controlSet`): the
+schedules `ℛ = R̄ u` with `u` in the set `U_{α,τs,τf}` of
+`FixedDurationLockdownFinalSize.controlSet` for `α = Rmin / R̄`, where `R̄ = Rmax` is the
+reproduction number without intervention; for `R̄ > 0` these are the schedules with
+`Rmin ≤ ℛ ≤ R̄` on a window `[τs, τf]` and `ℛ = R̄` elsewhere (`mem_controlSet_iff`). The
+herd-immunity level is `S* = min {1, 1 / R̄}` (`herdImmunity`). The final susceptible fraction is
+`Φ(S, I) = SIRSingleSwitchIntervention.finalSusceptible R̄ S I`, whose limit along the
+uncontrolled flow is `SIRSingleSwitchIntervention.tendsto_finalSusceptible_of_isSolution`;
+`finalSusceptible_eq_lambertW` writes it as `Φ(S, I) = -W₀(-R̄ S e^{-R̄ (S + I)}) / R̄`, with `W₀`
+the principal real branch `lambertW` of the Lambert W function.
 
 ## Main results
 
 Throughout, `R̄ = Rmax > 0`; for the uncontrolled model `ℛ ≡ R̄`.
 
-* `tendsto_finalSusceptible`: from `(S(0), I(0)) ∈ 𝒳` with `I(0) > 0`, `I(τ) → 0` and
-  `S(τ) → Φ(S(0), I(0))`; `eq_of_infected_zero`: if `I(0) = 0` the state never moves.
+* `finalSusceptible_eq_lambertW`: `Φ(S, I) = -W₀(-R̄ S e^{-R̄ (S + I)}) / R̄`, for every real `R̄`.
 * `finalSusceptible_eq_iff`: for `S, I ≥ 0` and `R̄ x ≤ 1`, `Φ(S, I) = x` iff
-  `x e^{-R̄ x} = S e^{-R̄ (S + I)}`.
+  `x e^{-R̄ x} = S e^{-R̄ (S + I)}`; `finalSusceptible_zero_of_mul_le`,
+  `finalSusceptible_zero_le`: `Φ(S, 0) = S` if `0 ≤ S` and `R̄ S ≤ 1`, and `Φ(S, 0) ≤ S` if `S ≥ 0`.
 * `isMaxOn_finalSusceptible`, `finalSusceptible_herdImmunity`: `(S*, 0)` maximizes `Φ` over `𝒳`
   with value `S*`; `finalSusceptible_lt_herdImmunity`: `Φ(S, I) < S*` on `𝒳` when `I > 0`;
   `isLUB_finalSusceptible`: `S*` is the supremum of `Φ` over the states of `𝒳` with `I > 0`;
-  `eq_of_finalSusceptible_eq_herdImmunity`: `(S*, 0)` is the only maximizer on `𝒳`.
+  `eq_of_finalSusceptible_eq_herdImmunity`: `(S*, 0)` is the only maximizer on `𝒳`;
+  `continuousOn_finalSusceptible`: `Φ` is continuous on `𝒳`.
 * `isMaxOn_finalSusceptible_of_add_le`, `isMaxOn_finalSusceptible_of_lt_add`: over the states
   of `𝒳` with `I ≥ δ`, `Φ` is maximal at `(S*, δ)` if `δ ≥ 0` and `S* + δ ≤ 1`, and at
   `(1 - δ, δ)` if `0 ≤ δ ≤ 1` and `S* + δ > 1`.
+* `eq_of_infected_zero`: if `I(0) = 0` the state never moves.
 * `isAsymptoticallyStableSet_stableEquilibria`: the herd-immunity equilibrium set
   `𝒳_s^st = {(S̄, 0) : 0 ≤ S̄ ≤ S*}` (`stableEquilibria`) is asymptotically stable
   (`IsAsymptoticallyStableSet`) with domain of attraction `𝒳 \ 𝒳_s^un`, where
@@ -76,13 +83,17 @@ open scoped Topology
 namespace Domains.Biology.Epidemiology.HerdImmunityFinalSize
 
 open FixedDurationLockdownFinalSize (IsSolution finalSizeInvariant basicReproductionNumber)
-open MetaMathlibExt (lambertW lambertW_eq_iff neg_one_le_lambertW lambertW_nonpos
-  lambertW_strictMonoOn lambertW_zero continuousOn_lambertW)
+open SIRSingleSwitchIntervention (finalSusceptible finalSusceptibleOfFirstIntegral firstIntegral
+  finalSusceptibleOfFirstIntegral_spec finalSusceptibleOfFirstIntegral_strictMonoOn
+  eq_finalSusceptible tendsto_finalSusceptible_of_isSolution)
+open MetaMathlibExt (lambertW lambertW_eq_iff neg_one_le_lambertW lambertW_nonpos lambertW_of_lt
+  lambertW_neg_exp_neg_one lambertW_zero continuousOn_lambertW lambertMap_apply
+  existsUnique_lambertMap_preimage)
 
 /-! ### Definitions -/
 
 /-- **Herd-immunity threshold.** For the reproduction number `R̄ = Rmax` without intervention,
-`S* = min {1, 1 / R̄}`. With Lean's convention `0⁻¹ = 0`, `herdImmunity 0 = 0`.
+`S* = min {1, 1 / R̄}`, where `1 / R̄ = R̄⁻¹` follows Lean's convention `0⁻¹ = 0`.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
@@ -97,26 +108,16 @@ Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. 
 arXiv:2111.05652v1 (2021), Section 2 (the set `𝒳` after eq. (2)). -/
 def stateSpace : Set (ℝ × ℝ) := {x | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ x.1 + x.2 ≤ 1}
 
-/-- **Admissible social-distancing controls.** `Ω_ℛ` is the set of measurable reproduction-number
-schedules `ℛ : ℝ → ℝ` with `Rmin ≤ ℛ(τ) ≤ Rmax` for `τ ∈ [τs, τf]` and `ℛ(τ) = Rmax` for every
-other `τ`. Measurability makes the integral form of the controlled system meaningful; values at
-negative times do not enter the dynamics.
+/-- **Admissible social-distancing controls.** For the reproduction number `R̄ = Rmax` without
+intervention, `Ω_ℛ` is the set of schedules `ℛ = R̄ u`, that is `ℛ(τ) = R̄ u(τ)`, with `u` in the
+set `U_{α,τs,τf}` of `FixedDurationLockdownFinalSize.controlSet` for `α = Rmin / R̄`: the
+measurable `u` with `α ≤ u(τ) ≤ 1` for `τ ∈ [τs, τf]` and `u(τ) = 1` for every other `τ`.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
 arXiv:2111.05652v1 (2021), Section 2, eq. (2). -/
-def controlSet (Rmin Rmax τs τf : ℝ) : Set (ℝ → ℝ) :=
-  {ρ | Measurable ρ ∧ (∀ t ∈ Icc τs τf, Rmin ≤ ρ t ∧ ρ t ≤ Rmax) ∧ ∀ t ∉ Icc τs τf, ρ t = Rmax}
-
-/-- **Lambert-W final susceptible fraction.** For the reproduction number `R̄ = Rmax`,
-`Φ(S, I) = -W₀(-R̄ S e^{-R̄ (S + I)}) / R̄`, with `W₀ = lambertW` the principal real branch of
-the Lambert W function. With Lean's conventions, `Φ = 0` when `Rmax = 0` (division by `0`).
-
-Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
-*Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
-arXiv:2111.05652v1 (2021), Section 2.1, eq. (6). -/
-noncomputable def finalSusceptible (Rmax S I : ℝ) : ℝ :=
-  -lambertW (-(Rmax * S * Real.exp (-(Rmax * (S + I))))) / Rmax
+noncomputable def controlSet (Rmin Rmax τs τf : ℝ) : Set (ℝ → ℝ) :=
+  (fun u t => Rmax * u t) '' FixedDurationLockdownFinalSize.controlSet (Rmin / Rmax) τs τf
 
 /-- **Disease-free states.** The pairs `(S̄, 0)` with `0 ≤ S̄ ≤ 1`.
 
@@ -148,7 +149,7 @@ def unstableEquilibria (Rmax : ℝ) : Set (ℝ × ℝ) :=
 solution (`IsSolution 1 1 (fun _ => Rmax) S I`) starting in `stateSpace` at distance less than
 `δ` from `A` stays at distance less than `ε` from `A` for all `τ ≥ 0`. Distances are those of
 `ℝ × ℝ`, the maximum of the coordinate distances; being at distance less than `δ` from `A` means
-lying in `thickening δ A`, which is empty when `A` is empty.
+lying in `thickening δ A`.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
@@ -160,9 +161,7 @@ def IsStableSet (Rmax : ℝ) (A : Set (ℝ × ℝ)) : Prop :=
 
 /-- **Attractivity of a set for the uncontrolled SIR model.** `A` attracts `D`: every solution of
 `Ṡ = -R̄ S I`, `İ = R̄ S I - I` with `R̄ = Rmax` starting in `D` lies, for every `ε > 0`, in
-`thickening ε A` for all large `τ`. For nonempty `A` this says that the distance from the state to
-`A` tends to `0` (`Metric.mem_thickening_iff_infDist_lt`); for empty `A`, `thickening ε A` is
-empty and no solution starting in `D` qualifies.
+`thickening ε A` for all large `τ`.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
@@ -179,6 +178,33 @@ Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. 
 arXiv:2111.05652v1 (2021), Appendix 1, Definition 5.4. -/
 def IsAsymptoticallyStableSet (Rmax : ℝ) (D A : Set (ℝ × ℝ)) : Prop :=
   IsStableSet Rmax A ∧ IsAttractiveSet Rmax D A
+
+/-! ### Social-distancing controls -/
+
+/-- **Social-distancing controls as bounds on the reproduction number.** For `R̄ = Rmax > 0`,
+`ℛ ∈ Ω_ℛ` if and only if `ℛ` is measurable, `Rmin ≤ ℛ(τ) ≤ R̄` for `τ ∈ [τs, τf]` and `ℛ(τ) = R̄`
+for every other `τ`.
+
+Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
+*Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
+arXiv:2111.05652v1 (2021), Section 2, eq. (2). -/
+theorem mem_controlSet_iff {Rmin Rmax τs τf : ℝ} {ρ : ℝ → ℝ} (hR : 0 < Rmax) :
+    ρ ∈ controlSet Rmin Rmax τs τf ↔ Measurable ρ ∧
+      (∀ t ∈ Icc τs τf, Rmin ≤ ρ t ∧ ρ t ≤ Rmax) ∧ ∀ t ∉ Icc τs τf, ρ t = Rmax := by
+  constructor
+  · rintro ⟨u, ⟨hm, hin, hout⟩, rfl⟩
+    refine ⟨measurable_const.mul hm, fun t ht => ?_, fun t ht => by simp only [hout t ht, mul_one]⟩
+    obtain ⟨h1, h2⟩ := hin t ht
+    refine ⟨?_, by simpa using mul_le_mul_of_nonneg_left h2 hR.le⟩
+    have := mul_le_mul_of_nonneg_left h1 hR.le
+    rwa [mul_div_cancel₀ _ hR.ne'] at this
+  · rintro ⟨hm, hin, hout⟩
+    refine ⟨fun t => ρ t / Rmax, ⟨hm.div_const _, fun t ht => ?_, fun t ht => ?_⟩, ?_⟩
+    · obtain ⟨h1, h2⟩ := hin t ht
+      exact ⟨div_le_div_of_nonneg_right h1 hR.le, (div_le_one hR).2 h2⟩
+    · simp only [hout t ht, div_self hR.ne']
+    · funext t
+      exact mul_div_cancel₀ _ hR.ne'
 
 /-! ### Bridges to the controlled SIR models of the library -/
 
@@ -206,12 +232,13 @@ private theorem isAdmissible {ρ : ℝ → ℝ} {Rmin Rmax : ℝ} (hm : Measurab
   le t := by linarith [(hb t).1]
 
 private theorem bounds_of_mem_controlSet {ρ : ℝ → ℝ} {Rmin Rmax τs τf : ℝ}
-    (hρ : ρ ∈ controlSet Rmin Rmax τs τf) (hle : Rmin ≤ Rmax) :
-    ∀ t, Rmin ≤ ρ t ∧ ρ t ≤ Rmax := by
-  intro t
+    (hρ : ρ ∈ controlSet Rmin Rmax τs τf) (hR : 0 < Rmax) (hle : Rmin ≤ Rmax) :
+    Measurable ρ ∧ ∀ t, Rmin ≤ ρ t ∧ ρ t ≤ Rmax := by
+  obtain ⟨hm, hin, hout⟩ := (mem_controlSet_iff hR).1 hρ
+  refine ⟨hm, fun t => ?_⟩
   by_cases ht : t ∈ Icc τs τf
-  · exact hρ.2.1 t ht
-  · rw [hρ.2.2 t ht]
+  · exact hin t ht
+  · rw [hout t ht]
     exact ⟨hle, le_rfl⟩
 
 private theorem toICU_const {S I : ℝ → ℝ} {Rmax : ℝ} (h : IsSolution 1 1 (fun _ => Rmax) S I) :
@@ -287,6 +314,24 @@ private theorem shift {ρ S I : ℝ → ℝ} {Rmax T : ℝ} (h : IsSolution 1 1 
     simp only [add_zero]
     linarith
 
+/-- Restarted at time `1`, an integral-form solution of the uncontrolled model solves the SIR
+system of `SIRSingleSwitchIntervention`, which asks for derivatives at every `t ≥ 0`. -/
+private theorem toSIR {Rmax : ℝ} (c : ℝ) {S I : ℝ → ℝ} (h : IsSolution 1 1 (fun _ => Rmax) S I) :
+    MathlibExt.Biology.Epidemiology.SIR.IsSolution (1 * Rmax) 1 1 (fun t => S (1 + t))
+      (fun t => I (1 + t)) (fun t => c - S (1 + t) - I (1 + t)) := by
+  have hd : ∀ t, 0 ≤ t → HasDerivAt S (-(Rmax * 1 * S (1 + t) * I (1 + t))) (1 + t) ∧
+      HasDerivAt I (Rmax * 1 * S (1 + t) * I (1 + t) - 1 * I (1 + t)) (1 + t) := fun t ht =>
+    h.hasDerivAt_of_eqOn (b := 2 + t) (c := Rmax) le_rfl (fun _ _ => rfl)
+      ⟨by linarith, by linarith⟩
+  refine ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => ?_⟩
+  · convert (hd t ht).1.comp_const_add 1 t using 1
+    ring
+  · convert (hd t ht).2.comp_const_add 1 t using 1
+    ring
+  · convert (((hd t ht).1.comp_const_add 1 t).const_sub c).sub
+      ((hd t ht).2.comp_const_add 1 t) using 1
+    ring
+
 /-! ### Solutions of the uncontrolled and controlled systems -/
 
 /-- **Trajectories of the uncontrolled model exist.** For every real `R̄` and all `S₀, I₀ ≥ 0`,
@@ -338,17 +383,18 @@ theorem eq_of_infected_zero {Rmax : ℝ} {S I : ℝ → ℝ} (h : IsSolution 1 1
   · rw [uIcc_of_le ht] at hτ
     simp [hI' τ hτ.1]
 
-/-- **The state space is invariant under admissible controls.** Let `Rmin ≤ Rmax` and
+/-- **The state space is invariant under admissible controls.** Let `0 < Rmax`, `Rmin ≤ Rmax` and
 `ℛ ∈ Ω_ℛ = controlSet Rmin Rmax τs τf`. A solution of `Ṡ = -ℛ(τ) S I`, `İ = ℛ(τ) S I - I`
 (`IsSolution 1 1 ℛ S I`) that starts in `stateSpace` stays in `stateSpace` for all `τ ≥ 0`.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
 arXiv:2111.05652v1 (2021), Section 2 (the constraint `(S, I) ∈ 𝒳` for all `τ ≥ 0`). -/
-theorem mem_stateSpace {Rmin Rmax τs τf : ℝ} {ρ S I : ℝ → ℝ} (hle : Rmin ≤ Rmax)
+theorem mem_stateSpace {Rmin Rmax τs τf : ℝ} {ρ S I : ℝ → ℝ} (hR : 0 < Rmax) (hle : Rmin ≤ Rmax)
     (hρ : ρ ∈ controlSet Rmin Rmax τs τf) (h : IsSolution 1 1 ρ S I)
     (h0 : (S 0, I 0) ∈ stateSpace) {t : ℝ} (ht : 0 ≤ t) : (S t, I t) ∈ stateSpace := by
-  have hA := isAdmissible hρ.1 (bounds_of_mem_controlSet hρ hle)
+  obtain ⟨hm, hb⟩ := bounds_of_mem_controlSet hρ hR hle
+  have hA := isAdmissible hm hb
   have hC := toICU (u := fun t => Rmax - ρ t) h fun _ => rfl
   obtain ⟨hS0, hI0, hsum⟩ := h0
   have hSt : 0 ≤ S t := by
@@ -415,31 +461,42 @@ private theorem mul_exp_le_herdImmunity {R S : ℝ} (hR : 0 < R) (hS0 : 0 ≤ S)
     rw [he]
     exact mul_exp_le_mul_exp hS0 hS1 (by have := mul_herdImmunity_le_one hR; rwa [he] at this)
 
-private theorem finalSusceptible_le_of_le {R S I S' I' : ℝ} (hR : 0 < R) (hS' : 0 ≤ S')
-    (hI' : 0 ≤ I') (h : S * Real.exp (-(R * (S + I))) ≤ S' * Real.exp (-(R * (S' + I')))) :
-    finalSusceptible R S I ≤ finalSusceptible R S' I' := by
-  have h' := neg_exp_neg_one_le_arg hR.le hS' hI'
-  have hle : -(R * S' * Real.exp (-(R * (S' + I')))) ≤ -(R * S * Real.exp (-(R * (S + I)))) := by
-    rw [neg_le_neg_iff, mul_assoc, mul_assoc]
-    exact mul_le_mul_of_nonneg_left h hR.le
-  unfold finalSusceptible
-  rw [div_le_div_iff_of_pos_right hR, neg_le_neg_iff]
-  exact lambertW_strictMonoOn.monotoneOn h' (h'.trans hle) hle
+private theorem firstIntegral_mem {R S I : ℝ} (hR : 0 < R) (hS : 0 ≤ S) (hI : 0 ≤ I) :
+    firstIntegral R S I ∈ Icc 0 (Real.exp (-1) / R) := by
+  have h := neg_exp_neg_one_le_arg hR.le hS hI
+  refine ⟨by unfold firstIntegral; positivity, (le_div_iff₀ hR).2 ?_⟩
+  unfold firstIntegral
+  linarith [show S * Real.exp (-(R * (S + I))) * R = R * S * Real.exp (-(R * (S + I))) by ring]
 
-private theorem finalSusceptible_lt_of_lt {R S I S' I' : ℝ} (hR : 0 < R) (hS' : 0 ≤ S')
-    (hI' : 0 ≤ I') (h : S * Real.exp (-(R * (S + I))) < S' * Real.exp (-(R * (S' + I')))) :
-    finalSusceptible R S I < finalSusceptible R S' I' := by
-  have h' := neg_exp_neg_one_le_arg hR.le hS' hI'
-  have hlt : -(R * S' * Real.exp (-(R * (S' + I')))) < -(R * S * Real.exp (-(R * (S + I)))) := by
-    rw [neg_lt_neg_iff, mul_assoc, mul_assoc]
-    exact mul_lt_mul_of_pos_left h hR
-  unfold finalSusceptible
-  rw [div_lt_div_iff_of_pos_right hR, neg_lt_neg_iff]
-  exact lambertW_strictMonoOn h' (h'.trans hlt.le) hlt
+/-- **Lambert-W form of the final susceptible fraction.** For all reals `R̄`, `S` and `I`, the
+final susceptible fraction `Φ(S, I) = SIRSingleSwitchIntervention.finalSusceptible R̄ S I` equals
+`-W₀(-R̄ S e^{-R̄ (S + I)}) / R̄`, with `W₀ = lambertW` the principal real branch of the Lambert W
+function.
 
-/-- **Lambert-W form of the final-size relation.** Let `R̄ > 0`, `S, I ≥ 0` and `R̄ x ≤ 1`. Then
-`Φ(S, I) = x` if and only if `x e^{-R̄ x} = S e^{-R̄ (S + I)}`; the bound `x ≤ 1/R̄` selects the
-principal branch `W₀`.
+Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
+*Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
+arXiv:2111.05652v1 (2021), Section 2.1, eq. (6). -/
+theorem finalSusceptible_eq_lambertW (R S I : ℝ) :
+    finalSusceptible R S I = -lambertW (-(R * S * Real.exp (-(R * (S + I))))) / R := by
+  have hm : R * S * Real.exp (-(R * (S + I))) = R * firstIntegral R S I := by
+    rw [firstIntegral, mul_assoc]
+  rw [hm]
+  unfold finalSusceptible finalSusceptibleOfFirstIntegral
+  split_ifs with h
+  · have hy := (existsUnique_lambertMap_preimage _ h).exists.choose_spec
+    rw [(lambertW_eq_iff h.le (existsUnique_lambertMap_preimage _ h).exists.choose.2.le).2
+      (by rwa [lambertMap_apply] at hy)]
+  · have hW : lambertW (-(R * firstIntegral R S I)) = -1 := by
+      rcases (not_lt.1 h).lt_or_eq with h' | h'
+      · exact lambertW_of_lt h'
+      · rw [h', lambertW_neg_exp_neg_one]
+    rw [hW, neg_neg]
+
+/-- **The final-size relation on the closed state space.** Let `R̄ > 0`, `S, I ≥ 0` and
+`R̄ x ≤ 1`. Then `Φ(S, I) = x` if and only if `x e^{-R̄ x} = S e^{-R̄ (S + I)}`. This extends
+`SIRSingleSwitchIntervention.finalSusceptible_spec`, stated for `S, I > 0`, and
+`SIRSingleSwitchIntervention.eq_finalSusceptible`, stated for `x ∈ [0, 1/R̄]`, to all `S, I ≥ 0`
+and all `x` with `R̄ x ≤ 1`.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
@@ -447,25 +504,17 @@ arXiv:2111.05652v1 (2021), Section 2.1, eqs. (5) and (6). -/
 theorem finalSusceptible_eq_iff {R S I x : ℝ} (hR : 0 < R) (hS : 0 ≤ S) (hI : 0 ≤ I)
     (hx : R * x ≤ 1) :
     finalSusceptible R S I = x ↔ x * Real.exp (-(R * x)) = S * Real.exp (-(R * (S + I))) := by
-  have harg := neg_exp_neg_one_le_arg hR.le hS hI
-  have hy : -1 ≤ -(R * x) := by linarith
-  have key : -(R * x) * Real.exp (-(R * x)) = -(R * S * Real.exp (-(R * (S + I)))) ↔
-      x * Real.exp (-(R * x)) = S * Real.exp (-(R * (S + I))) := by
-    constructor
-    · intro h
-      apply mul_left_cancel₀ hR.ne'
-      linarith
-    · intro h
-      linear_combination (-R) * h
-  rw [← key, ← lambertW_eq_iff harg hy]
-  unfold finalSusceptible
+  have hm := firstIntegral_mem hR hS hI
   constructor
+  · rintro rfl
+    have hm' : R * firstIntegral R S I ≤ Real.exp (-1) := by
+      linarith [(le_div_iff₀ hR).1 hm.2, mul_comm R (firstIntegral R S I)]
+    exact (finalSusceptibleOfFirstIntegral_spec hR hm.1 hm').2
   · intro h
-    field_simp at h
-    linarith
-  · intro h
-    rw [h]
-    field_simp
+    have hx0 : 0 ≤ x := not_lt.1 fun hc => by
+      linarith [mul_neg_of_neg_of_pos hc (Real.exp_pos (-(R * x))),
+        mul_nonneg hS (Real.exp_pos (-(R * (S + I)))).le]
+    exact (eq_finalSusceptible hR ⟨hx0, by rw [le_div_iff₀ hR]; linarith⟩ h).symm
 
 /-- **Nonnegativity of the final susceptible fraction.** For `R̄ > 0`, every real `I` and `S ≥ 0`,
 `Φ(S, I) ≥ 0`.
@@ -475,7 +524,7 @@ Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. 
 arXiv:2111.05652v1 (2021), Section 2.1, eq. (6). -/
 theorem finalSusceptible_nonneg {R S : ℝ} (I : ℝ) (hR : 0 < R) (hS : 0 ≤ S) :
     0 ≤ finalSusceptible R S I := by
-  unfold finalSusceptible
+  rw [finalSusceptible_eq_lambertW]
   refine div_nonneg (neg_nonneg.2 (lambertW_nonpos ?_)) hR.le
   have : 0 ≤ R * S * Real.exp (-(R * (S + I))) := by positivity
   linarith
@@ -500,8 +549,7 @@ theorem finalSusceptible_zero_le {R S : ℝ} (hR : 0 < R) (hS : 0 ≤ S) :
     finalSusceptible R S 0 ≤ S := by
   rcases le_total (R * S) 1 with h | h
   · exact (finalSusceptible_zero_of_mul_le hR hS h).le
-  · unfold finalSusceptible
-    rw [div_le_iff₀ hR]
+  · rw [finalSusceptible_eq_lambertW, div_le_iff₀ hR]
     have := neg_one_le_lambertW (-(R * S * Real.exp (-(R * (S + 0)))))
     linarith
 
@@ -527,8 +575,9 @@ theorem finalSusceptible_le_herdImmunity {R S I : ℝ} (hR : 0 < R) (hx : (S, I)
   obtain ⟨hS, hI, hsum⟩ := hx
   simp only at hS hI hsum
   rw [← finalSusceptible_herdImmunity hR]
-  refine finalSusceptible_le_of_le hR (herdImmunity_pos hR).le le_rfl ?_
-  rw [exp_split, add_zero]
+  refine (finalSusceptibleOfFirstIntegral_strictMonoOn hR).monotoneOn (firstIntegral_mem hR hS hI)
+    (firstIntegral_mem hR (herdImmunity_pos hR).le le_rfl) ?_
+  rw [firstIntegral, firstIntegral, exp_split, add_zero]
   calc S * Real.exp (-(R * S)) * Real.exp (-(R * I)) ≤ S * Real.exp (-(R * S)) * 1 :=
         mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.2 (by nlinarith)) (by positivity)
     _ ≤ _ := by rw [mul_one]; exact mul_exp_le_herdImmunity hR hS (by linarith)
@@ -560,11 +609,12 @@ theorem finalSusceptible_lt_herdImmunity {R S I : ℝ} (hR : 0 < R) (hx : (S, I)
   obtain ⟨hS, -, hsum⟩ := hx
   simp only at hS hsum
   rcases eq_or_lt_of_le hS with h0 | hpos
-  · rw [← h0]
-    simpa [finalSusceptible, lambertW_zero] using herdImmunity_pos hR
+  · rw [← h0, finalSusceptible_eq_lambertW]
+    simpa [lambertW_zero] using herdImmunity_pos hR
   rw [← finalSusceptible_herdImmunity hR]
-  refine finalSusceptible_lt_of_lt hR (herdImmunity_pos hR).le le_rfl ?_
-  rw [exp_split, add_zero]
+  refine (finalSusceptibleOfFirstIntegral_strictMonoOn hR) (firstIntegral_mem hR hS hI.le)
+    (firstIntegral_mem hR (herdImmunity_pos hR).le le_rfl) ?_
+  rw [firstIntegral, firstIntegral, exp_split, add_zero]
   calc S * Real.exp (-(R * S)) * Real.exp (-(R * I)) < S * Real.exp (-(R * S)) * 1 :=
         mul_lt_mul_of_pos_left (Real.exp_lt_one_iff.2 (by nlinarith)) (by positivity)
     _ ≤ _ := by rw [mul_one]; exact mul_exp_le_herdImmunity hR hS (by linarith)
@@ -594,8 +644,9 @@ theorem eq_of_finalSusceptible_eq_herdImmunity {R S I : ℝ} (hR : 0 < R)
         rw [he] at hgt
         exact absurd this hgt.ne'
       have hlt : finalSusceptible R S 0 < finalSusceptible R (herdImmunity R) 0 := by
-        refine finalSusceptible_lt_of_lt hR (herdImmunity_pos hR).le le_rfl ?_
-        rw [add_zero, add_zero, he, mul_inv_cancel₀ hR.ne']
+        refine (finalSusceptibleOfFirstIntegral_strictMonoOn hR) (firstIntegral_mem hR hS le_rfl)
+          (firstIntegral_mem hR (herdImmunity_pos hR).le le_rfl) ?_
+        rw [firstIntegral, firstIntegral, add_zero, add_zero, he, mul_inv_cancel₀ hR.ne']
         have := mul_exp_neg_lt_exp_neg_one hRS
         calc S * Real.exp (-(R * S)) = R⁻¹ * (R * S * Real.exp (-(R * S))) := by field_simp
           _ < R⁻¹ * Real.exp (-1) := mul_lt_mul_of_pos_left this (inv_pos.2 hR)
@@ -620,8 +671,9 @@ theorem isMaxOn_finalSusceptible_of_add_le {R δ : ℝ} (hR : 0 < R) (hδ : 0 �
   rintro ⟨S, I⟩ ⟨⟨hS, hI, hsum⟩, hδI⟩
   simp only at hS hI hsum hδI
   change finalSusceptible R S I ≤ finalSusceptible R (herdImmunity R) δ
-  refine finalSusceptible_le_of_le hR (herdImmunity_pos hR).le hδ ?_
-  rw [exp_split, exp_split]
+  refine (finalSusceptibleOfFirstIntegral_strictMonoOn hR).monotoneOn (firstIntegral_mem hR hS hI)
+    (firstIntegral_mem hR (herdImmunity_pos hR).le hδ) ?_
+  rw [firstIntegral, firstIntegral, exp_split, exp_split]
   exact mul_le_mul (mul_exp_le_herdImmunity hR hS (by linarith))
     (Real.exp_le_exp.2 (by nlinarith)) (Real.exp_pos _).le
     (mul_nonneg (herdImmunity_pos hR).le (Real.exp_pos _).le)
@@ -642,8 +694,9 @@ theorem isMaxOn_finalSusceptible_of_lt_add {R δ : ℝ} (hR : 0 < R) (hδ0 : 0 �
   rintro ⟨S, I⟩ ⟨⟨hS, hI, hsum⟩, hδI⟩
   simp only at hS hI hsum hδI
   change finalSusceptible R S I ≤ finalSusceptible R (1 - δ) δ
-  refine finalSusceptible_le_of_le hR (by linarith) hδ0 ?_
-  rw [exp_split, exp_split]
+  refine (finalSusceptibleOfFirstIntegral_strictMonoOn hR).monotoneOn (firstIntegral_mem hR hS hI)
+    (firstIntegral_mem hR (by linarith) hδ0) ?_
+  rw [firstIntegral, firstIntegral, exp_split, exp_split]
   have hb : R * (1 - δ) ≤ 1 :=
     (mul_le_mul_of_nonneg_left (by linarith) hR.le).trans (mul_herdImmunity_le_one hR)
   exact mul_le_mul (mul_exp_le_mul_exp hS (by linarith) hb)
@@ -672,7 +725,8 @@ theorem continuousOn_finalSusceptible {R : ℝ} (hR : 0 < R) :
     fun_prop
   have hmaps : MapsTo (fun x : ℝ × ℝ => -(R * x.1 * Real.exp (-(R * (x.1 + x.2))))) stateSpace
       (Ici (-Real.exp (-1))) := fun x hx => neg_exp_neg_one_le_arg hR.le hx.1 hx.2.1
-  exact ((continuousOn_lambertW.comp harg.continuousOn hmaps).neg).div_const R
+  exact (((continuousOn_lambertW.comp harg.continuousOn hmaps).neg).div_const R).congr
+    fun x _ => finalSusceptible_eq_lambertW R x.1 x.2
 
 /-- **Supremum of the final susceptible fraction.** For `R̄ > 0`, `S*` is the least upper bound of
 `Φ(S, I)` over the states `(S, I) ∈ 𝒳` with `I > 0`; it is not attained there
@@ -744,32 +798,28 @@ theorem exists_dist_lt_of_herdImmunity_sub_lt {R η : ℝ} (hR : 0 < R) (hη : 0
 
 /-! ### Final size of the uncontrolled epidemic -/
 
-private theorem mul_exp_eq_of_finalSizeInvariant_eq {R x S I : ℝ} (hR : 0 < R) (hx : 0 < x)
-    (hS : 0 < S) (h : finalSizeInvariant R x 0 = finalSizeInvariant R S I) :
-    x * Real.exp (-(R * x)) = S * Real.exp (-(R * (S + I))) := by
+private theorem firstIntegral_eq_of_finalSizeInvariant_eq {R S I S' I' : ℝ} (hR : 0 < R)
+    (hS' : 0 < S') (hS : 0 < S) (h : finalSizeInvariant R S' I' = finalSizeInvariant R S I) :
+    firstIntegral R S' I' = firstIntegral R S I := by
   unfold finalSizeInvariant at h
+  unfold firstIntegral
   have e : R * R⁻¹ = 1 := mul_inv_cancel₀ hR.ne'
-  have h1 : Real.log x + -(R * x) = Real.log S + -(R * (S + I)) := by
+  have h1 : Real.log S' + -(R * (S' + I')) = Real.log S + -(R * (S + I)) := by
     have hm := congrArg (fun z => R * z) h
-    linarith [show R * R⁻¹ * Real.log x = Real.log x by rw [e, one_mul],
+    linarith [show R * R⁻¹ * Real.log S' = Real.log S' by rw [e, one_mul],
       show R * R⁻¹ * Real.log S = Real.log S by rw [e, one_mul]]
   have := congrArg Real.exp h1
-  rwa [Real.exp_add, Real.exp_add, Real.exp_log hx, Real.exp_log hS] at this
+  rwa [Real.exp_add, Real.exp_add, Real.exp_log hS', Real.exp_log hS] at this
 
-/-- **Lambert-W final size of the uncontrolled epidemic.** Let `R̄ > 0` and let `(S, I)` solve
-`Ṡ = -R̄ S I`, `İ = R̄ S I - I` on `[0, ∞)` from a state `(S(0), I(0)) ∈ 𝒳` with `I(0) > 0`.
-Then `I(τ) → 0` and `S(τ) → Φ(S(0), I(0))` as `τ → ∞`; the epidemic final size is
-`1 - Φ(S(0), I(0))`.
-
-Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
-*Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
-arXiv:2111.05652v1 (2021), Section 2.1, eqs. (5)–(7). -/
-theorem tendsto_finalSusceptible {Rmax : ℝ} {S I : ℝ → ℝ} (hR : 0 < Rmax)
+/-- The final-size limit of `SIRSingleSwitchIntervention.tendsto_finalSusceptible_of_isSolution`,
+transferred to the integral form `IsSolution 1 1 (fun _ => Rmax) S I` by restarting at time `1`,
+together with `I(τ) → 0` from `IsSolution.tendsto_final_size`. -/
+private theorem tendsto_of_isSolution {Rmax : ℝ} {S I : ℝ → ℝ} (hR : 0 < Rmax)
     (h : IsSolution 1 1 (fun _ => Rmax) S I) (h0 : (S 0, I 0) ∈ stateSpace) (hI : 0 < I 0) :
     Tendsto S atTop (𝓝 (finalSusceptible Rmax (S 0) (I 0))) ∧ Tendsto I atTop (𝓝 0) := by
   have hC := toICU_const h
-  obtain ⟨hS0, -, hsum⟩ := h0
-  simp only at hS0 hsum
+  obtain ⟨hS0, -, -⟩ := h0
+  simp only at hS0
   rcases eq_or_lt_of_le hS0 with hz | hpos
   · have hSt : ∀ t, 0 ≤ t → S t = 0 := fun t ht => by
       rw [hC.s_eq_mul_exp admissible_zero ht, ← hz, zero_mul]
@@ -782,35 +832,45 @@ theorem tendsto_finalSusceptible {Rmax : ℝ} {S I : ℝ → ℝ} (hR : 0 < Rmax
         simp [hSt τ hτ.1]
     refine ⟨?_, ?_⟩
     · have hΦ : finalSusceptible Rmax (S 0) (I 0) = 0 := by
-        simp [finalSusceptible, ← hz, lambertW_zero]
+        simp [finalSusceptible_eq_lambertW, ← hz, lambertW_zero]
       rw [hΦ]
       exact tendsto_const_nhds.congr' (eventually_atTop.2 ⟨0, fun t ht => (hSt t ht).symm⟩)
     · have ht : Tendsto (fun t => I 0 * Real.exp (-t)) atTop (𝓝 (I 0 * 0)) :=
         Real.tendsto_exp_neg_atTop_nhds_zero.const_mul _
       rw [mul_zero] at ht
       exact ht.congr' (eventually_atTop.2 ⟨0, fun t ht => (hIt t ht).symm⟩)
-  have htri : (S 0, I 0) ∈ ICUConstrainedSIR.triangle :=
-    ⟨⟨hpos, by linarith⟩, ⟨hI, by linarith⟩, hsum⟩
-  obtain ⟨-, s, hs, hi, hs0, -, hsth⟩ := hC.asymptotics admissible_zero hR one_pos htri
-  have hcons : ∀ t, 0 ≤ t →
-      finalSizeInvariant Rmax (S t) (I t) = finalSizeInvariant Rmax (S 0) (I 0) := fun t ht => by
-    have := h.finalSizeInvariant_eq_of_eqOn one_ne_zero (c := Rmax) hR.ne' le_rfl ht
-      (fun _ _ => rfl) hpos
-    simpa [basicReproductionNumber] using this
-  have hlim : Tendsto (fun t => finalSizeInvariant Rmax (S t) (I t)) atTop
-      (𝓝 (finalSizeInvariant Rmax s 0)) :=
-    (hs.add hi).sub ((hs.log hs0.ne').const_mul _)
-  have heq : finalSizeInvariant Rmax s 0 = finalSizeInvariant Rmax (S 0) (I 0) :=
-    tendsto_nhds_unique hlim
-      (tendsto_const_nhds.congr' (eventually_atTop.2 ⟨0, fun t ht => (hcons t ht).symm⟩))
-  have hsR : Rmax * s ≤ 1 := by
-    unfold ICUConstrainedSIR.threshold at hsth
-    rw [sub_zero, lt_div_iff₀ hR] at hsth
-    linarith
-  refine ⟨?_, hi⟩
-  rw [(finalSusceptible_eq_iff hR hpos.le hI.le hsR).2
-    (mul_exp_eq_of_finalSizeInvariant_eq hR hs0 hpos heq)]
-  exact hs
+  have hS1 : 0 < S 1 := by
+    rw [hC.s_eq_mul_exp admissible_zero zero_le_one]
+    exact mul_pos hpos (Real.exp_pos _)
+  have hI1 : 0 < I 1 := hC.i_pos admissible_zero hI zero_le_one
+  have hsir := toSIR (S 1 + I 1) h
+  have hR0 : (fun t => S 1 + I 1 - S (1 + t) - I (1 + t)) 0 = 0 := by simp
+  have hS1' : 0 < (fun t => S (1 + t)) 0 := by simpa using hS1
+  have hI1' : 0 < (fun t => I (1 + t)) 0 := by simpa using hI1
+  have hlimS := tendsto_finalSusceptible_of_isSolution hsir one_pos hR hS1' hI1' hR0.ge
+  obtain ⟨-, -, -, hlimI, -⟩ := hsir.tendsto_final_size (by positivity) one_pos zero_le_one
+    hS1'.le hI1'.le hR0.ge
+  have hcons := h.finalSizeInvariant_eq_of_eqOn one_ne_zero (c := Rmax) hR.ne' le_rfl
+    zero_le_one (fun _ _ => rfl) hpos
+  have hfi : firstIntegral Rmax (S 1) (I 1) = firstIntegral Rmax (S 0) (I 0) :=
+    firstIntegral_eq_of_finalSizeInvariant_eq hR hS1 hpos
+      (by simpa [basicReproductionNumber] using hcons)
+  have hback : Tendsto (fun t : ℝ => t + -1) atTop atTop := tendsto_atTop_add_const_right _ _
+    tendsto_id
+  refine ⟨?_, ?_⟩
+  · have hΦ : finalSusceptible Rmax (S (1 + 0)) (I (1 + 0)) =
+        finalSusceptible Rmax (S 0) (I 0) := by
+      rw [add_zero]
+      exact congrArg (finalSusceptibleOfFirstIntegral Rmax) hfi
+    rw [hΦ] at hlimS
+    refine (hlimS.comp hback).congr fun t => ?_
+    simp only [Function.comp_apply]
+    congr 1
+    ring
+  · refine (hlimI.comp hback).congr fun t => ?_
+    simp only [Function.comp_apply]
+    congr 1
+    ring
 
 /-! ### Stability of the herd-immunity equilibrium set -/
 
@@ -831,9 +891,9 @@ private theorem envelope {Rmax : ℝ} {S I : ℝ → ℝ} (hR : 0 < Rmax)
     exact finalSusceptible_zero_le hR hS0
   rcases eq_or_lt_of_le hS0 with hz | hSpos
   · rw [hC.s_eq_mul_exp admissible_zero ht, ← hz, zero_mul]
-    simp [finalSusceptible, lambertW_zero]
+    simp [finalSusceptible_eq_lambertW, lambertW_zero]
   have hanti := hC.strictAntiOn_s admissible_zero hR hSpos hIpos
-  refine le_of_tendsto (tendsto_finalSusceptible hR h h0 hIpos).1
+  refine le_of_tendsto (tendsto_of_isSolution hR h h0 hIpos).1
     (eventually_atTop.2 ⟨t, fun τ hτ => ?_⟩)
   exact hanti.antitoneOn (mem_Ici.2 ht) (mem_Ici.2 (ht.trans hτ)) hτ
 
@@ -911,7 +971,7 @@ theorem isAttractiveSet_stableEquilibria {Rmax : ℝ} (hR : 0 < Rmax) :
     refine mem_thickening_iff.2 ⟨(S 0, 0), ⟨h0.1, hS1, rfl⟩, ?_⟩
     rw [hSt, hIt, dist_self]
     exact hε
-  · obtain ⟨hS, hIl⟩ := tendsto_finalSusceptible hR h h0 hI
+  · obtain ⟨hS, hIl⟩ := tendsto_of_isSolution hR h h0 hI
     have hmem : (finalSusceptible Rmax (S 0) (I 0), (0 : ℝ)) ∈ stableEquilibria Rmax :=
       ⟨finalSusceptible_nonneg _ hR h0.1, finalSusceptible_le_herdImmunity hR h0, rfl⟩
     exact ((hS.prodMk_nhds hIl).eventually (ball_mem_nhds _ hε)).mono fun t ht =>
@@ -960,7 +1020,7 @@ private theorem not_isStableSet_of_lt {Rmax : ℝ} {A : Set (ℝ × ℝ)} {a : �
     simp only [sub_sub_cancel_left, abs_neg, sub_zero, abs_of_pos hη0, max_self]
     exact hηδ
   have hlt := finalSusceptible_lt_herdImmunity hR h0 (by rw [hI0]; exact hη0)
-  obtain ⟨T, hT⟩ := eventually_atTop.1 ((tendsto_finalSusceptible hR h h0
+  obtain ⟨T, hT⟩ := eventually_atTop.1 ((tendsto_of_isSolution hR h h0
     (by rw [hI0]; exact hη0)).1.eventually (gt_mem_nhds hlt))
   set T' := max T 0
   have hT' : S T' < s := hT T' (le_max_left _ _)
@@ -1045,7 +1105,8 @@ private theorem not_isAttractiveSet_of_ne {Rmax δ : ℝ} {p q : ℝ × ℝ} (hq
 /-- **No herd-immunity equilibrium attracts on its own.** For every real `R̄`, every
 `p ∈ 𝒳_s^st` and every `δ > 0`, the singleton `{p}` does not attract the states of `𝒳` at
 distance less than `δ` from `p`: nearby disease-free states are equilibria different from `p`.
-So no single equilibrium of `𝒳_s^st` is asymptotically stable.
+So no single equilibrium of `𝒳_s^st` is asymptotically stable with a domain of attraction
+containing a relative neighbourhood of `p` in `𝒳`.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
@@ -1102,12 +1163,14 @@ theorem tendsto_finalSusceptible_of_mem_controlSet {Rmin Rmax τs τf : ℝ} {ρ
       Tendsto S atTop (𝓝 (finalSusceptible Rmax (S τf) (I τf))) ∧ Tendsto I atTop (𝓝 0) ∧
       finalSusceptible Rmax (S τf) (I τf) < herdImmunity Rmax := by
   have hR : 0 < Rmax := hRmin.trans_le hle
-  have hA := isAdmissible hρ.1 (bounds_of_mem_controlSet hρ hle)
+  obtain ⟨hm, hb⟩ := bounds_of_mem_controlSet hρ hR hle
+  have hA := isAdmissible hm hb
   have hC := toICU (u := fun t => Rmax - ρ t) h fun _ => rfl
   have hIf : 0 < I τf := hC.i_pos hA hI hτf
-  have hX := mem_stateSpace hle hρ h h0 hτf
-  have hsh := shift h hτf fun t ht => hρ.2.2 t fun hm => absurd hm.2 (not_le.2 ht)
-  obtain ⟨h1, h2⟩ := tendsto_finalSusceptible hR hsh (by simpa using hX) (by simpa using hIf)
+  have hX := mem_stateSpace hR hle hρ h h0 hτf
+  have hout := ((mem_controlSet_iff hR).1 hρ).2.2
+  have hsh := shift h hτf fun t ht => hout t fun hm => absurd hm.2 (not_le.2 ht)
+  obtain ⟨h1, h2⟩ := tendsto_of_isSolution hR hsh (by simpa using hX) (by simpa using hIf)
   simp only [add_zero] at h1
   have hback : Tendsto (fun t => t + -τf) atTop atTop := tendsto_atTop_add_const_right _ _
     tendsto_id

@@ -55,9 +55,7 @@ open scoped Topology
 open scoped Classical in
 /-- **Principal real branch of the Lambert W function.** If some real `y ≥ -1` satisfies
 `lambertMap y = x`, that is `y e^y = x`, then `lambertW x` is such a `y`, chosen by
-`Classical.choose`; otherwise `lambertW x = -1`. Since `y ↦ y e^y` is strictly increasing on
-`[-1, ∞)` (`lambertMap_strictMonoOn_Ici`), the chosen `y` is unique, and such a `y` exists exactly
-when `x ≥ -e⁻¹` (`exists_lambertMap_eq`, `neg_exp_neg_one_le_lambertMap`).
+`Classical.choose`; otherwise `lambertW x = -1`.
 
 Source: R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey and D. E. Knuth, *On the
 Lambert W function*, Advances in Computational Mathematics 5 (1996), 329–359, Section 1 and
