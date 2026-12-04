@@ -123,5 +123,5 @@ Both contradict the hypothesis; the cases "row plays B" and "column plays a pure
 
 ### Read the Lean proofs
 
-- [The diagonal two-one game: uniqueness, optimal certificates and value](https://github.com/facebookresearch/atlas-lean/blob/f421a1498bc24bc4c462c93998ae5ef67241fb34/MathlibExt/GameTheory/DiagonalTwoOneGame.lean#L91): `no_pure_saddle`, `indifference_iff`, `isBimatrixNash_iff`, `existsUnique_isBimatrixNash`, `bilinPayoff_mix_mix`, `isRowLPOptimal_splitLift`, `isColLPOptimal_splitLift`, `matrixGameValue_payoff`.
+- [The diagonal two-one game: uniqueness, optimal certificates and value](https://github.com/facebookresearch/atlas-lean/blob/38b760d8b8f7a5d46229b7e16824105d1f447b9e/MathlibExt/GameTheory/DiagonalTwoOneGame.lean#L91): `no_pure_saddle`, `indifference_iff`, `isBimatrixNash_iff`, `existsUnique_isBimatrixNash`, `bilinPayoff_mix_mix`, `isRowLPOptimal_splitLift`, `isColLPOptimal_splitLift`, `matrixGameValue_payoff`.
 - [Exercise B1: certifying the shifted value and the unchanged equilibrium set](https://github.com/facebookresearch/atlas-lean/blob/defd2abcb8e16282c765b9e248ab28d2eb206a06/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L777): `capstoneShifted_certificate`, `capstone_optimal_iff_shifted`, `capstone_shift_isMixedNash`.
