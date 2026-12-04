@@ -1044,9 +1044,13 @@ batch <12 hex> with main at <12 hex>`, but that fails that check stops `base`,
 `make` and `verify`, naming its merge, wherever it lands after the last batch's
 `Graph-sync-through:` commit. Once that merge is understood, a reviewed pull
 request adds its full commit name, a space and the reason to the code-owned
-`scripts/graph-batch-resolved.txt`, and the three pass over it; a malformed line
-there stops them too. Every merge the tool computes pins git's rename settings,
-so a runner's configuration does not change what it certifies. **Publishing a
+`scripts/graph-batch-resolved.txt`, and the three pass over it, as the list on
+the `main` being checked says; a malformed line there stops them too. Every git
+command the tool runs reads git's own defaults for the settings that change a
+merge or a checkout, its merges take attributes from the tree alone, and it
+refuses to merge with a configured merge driver that a merge would use, or with
+`$GIT_DIR/info/attributes`, so a runner's configuration does not change what it
+certifies. **Publishing a
 refresh:** its first parent is the pull request's current head, so pushing it
 to the pull request's branch is a fast-forward that needs no force; its second
 parent is the commit of `main` it merges, so the pull request, whose changes
