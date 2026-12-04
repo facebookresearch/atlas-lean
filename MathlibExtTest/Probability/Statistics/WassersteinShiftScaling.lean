@@ -56,7 +56,7 @@ example (γ : ℝ) (ρ ν μ : ProbabilityMeasure ℝ) :
       P.map (f ∘ Prod.snd) = (ν.prod μ).map f := fun {f} hf ↦ by
     rw [← hsnd]
     exact Subtype.ext (Measure.map_map hf measurable_snd).symm
-  exact (wasserstein_conv_map_mul_le one_le_two γ ρ ν μ).2 P measurable_fst.aemeasurable
+  exact (wasserstein_indep_shift_scaling_le one_le_two γ ρ ν μ).2 P measurable_fst.aemeasurable
     (measurable_fst.comp measurable_snd).aemeasurable
     (measurable_snd.comp measurable_snd).aemeasurable
     (hind.comp measurable_id measurable_fst) (hind.comp measurable_id measurable_snd) hfst
