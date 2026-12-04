@@ -19,13 +19,16 @@ import Mathlib.Tactic
 * the coefficients of the linearisation against the source's examples: for four sites
   `T_∅(Φ(p)) = (1 - ρ_{1/2} - ρ_{3/2} - ρ_{5/2}) T_∅(p) - ρ_{1/2} ρ_{5/2} T_{3/2}(p)` (Section 4),
   that is `z(∅, {1}) = -ρ_0 ρ_2`, and `z(∅, {0}) = 0` for three sites;
-* the diagonalising coefficient `c(∅, {3/2}) = ρ_{1/2} ρ_{5/2} / (ρ_{3/2} + ρ_{1/2} ρ_{5/2})` for
-  four sites, and the two-site coefficient functions `a_∅(t) = (1 - ρ)^t`,
+* `U_∅ = T_∅` for three sites, the diagonalising coefficient
+  `c(∅, {3/2}) = ρ_{1/2} ρ_{5/2} / (ρ_{3/2} + ρ_{1/2} ρ_{5/2})` for four sites, and the two-site
+  coefficient functions `a_∅(t) = (1 - ρ)^t`,
   `a_{1/2}(t) = 1 - (1 - ρ)^t` (the source's eq. (17));
 * the perfectly linked law on three biallelic sites (mass `1/2` on each of the types
   `(true, true, true)` and `(false, false, false)`), which is not a product: at the type
-  `(true, true, true)`, `R_{1/2}` and `R_{3/2}` give `1/4`, `T_∅` gives `1/8`, and one step of
-  `Φ` with `ρ = (1/4, 1/2)` gives `5/16`, all computed from the definitions;
+  `(true, true, true)`, `R_{1/2}` and `R_{3/2}` give `1/4`, `T_∅` gives `1/8`, one step of `Φ`
+  with `ρ = (1/4, 1/2)` gives `5/16`, and the recombinators of the subsystem of the sites `0` and
+  `2`, which is not a run, give `1/4` (cut at `1/2`) and `1/2` (no cut), all computed from the
+  definitions;
 * non-vacuity of the hypotheses `ρ_k > 0`, `∑ ρ_k ≤ 1`, and the main theorem applied to the
   perfectly linked law: `T_∅` is an eigenvector with eigenvalue `1/4`, so that
   `T_∅(Φ(p)) = 1/32` at `(true, true, true)`, and the iterates converge exponentially fast to
@@ -118,8 +121,8 @@ example (ρ : Fin 3 → ℝ) : linCoeff ρ ∅ {1} = -(ρ 0 * ρ 2) := by
 example (ρ : Fin 3 → ℝ) : linCoeff ρ ∅ ∅ = 1 - (ρ 0 + ρ 1 + ρ 2) := by
   rw [linCoeff_empty_empty, Fin.sum_univ_three]
 
--- Three sites: `z(∅, {0}) = 0`, so `T_∅` is not coupled to `T_{1/2}`.
-example (ρ : Fin 2 → ℝ) : linCoeff ρ ∅ {0} = 0 := by
+-- Three sites: `z(∅, {1/2}) = 0`, so `T_∅` is not coupled to `T_{1/2}`.
+theorem linCoeff_empty_zero_three (ρ : Fin 2 → ℝ) : linCoeff ρ ∅ {0} = 0 := by
   have hps : ({0} : Finset (Fin 2)).powerset = {∅, {0}} := by decide
   rw [linCoeff, linCoeffIn, filter_true_of_mem fun F _ => empty_subset F, hps,
     sum_insert (by decide), sum_singleton, ← blocks, ← blocks, blocks_empty,
@@ -129,7 +132,33 @@ example (ρ : Fin 2 → ℝ) : linCoeff ρ ∅ {0} = 0 := by
     show innerCuts ({1, 2} : Finset (Fin 3)) \ {0} = {1} by decide]
   simp
 
+-- Three sites: `z(∅, {3/2}) = 0` too.
+theorem linCoeff_empty_one_three (ρ : Fin 2 → ℝ) : linCoeff ρ ∅ {1} = 0 := by
+  have hps : ({1} : Finset (Fin 2)).powerset = {∅, {1}} := by decide
+  rw [linCoeff, linCoeffIn, filter_true_of_mem fun F _ => empty_subset F, hps,
+    sum_insert (by decide), sum_singleton, ← blocks, ← blocks, blocks_empty,
+    show blocks ({1} : Finset (Fin 2)) = {{0, 1}, {2}} by decide, prod_singleton,
+    prod_pair (by decide), show innerCuts (univ : Finset (Fin 3)) \ {1} = {0} by decide,
+    show innerCuts ({0, 1} : Finset (Fin 3)) \ {1} = {0} by decide,
+    show innerCuts ({2} : Finset (Fin 3)) \ {1} = ∅ by decide]
+  simp
+
 /-! ### Coefficients of the diagonalisation and of the solution -/
+
+-- Three sites: every `c(∅, H)` with `H ≠ ∅` vanishes, so `U_∅ = T_∅`, for every `ρ` and `p`.
+example (ρ : Fin 2 → ℝ) (p : (Fin 3 → Bool) → ℝ) : eigenOperator ρ ∅ p = ldOperator ∅ p := by
+  have hU : (univ.filter fun H : Finset (Fin 2) => ∅ ⊆ H) = {∅, {0}, {1}, univ} := by decide
+  have h0 : eigenCoeff ρ ∅ {0} = 0 := by
+    rw [eigenCoeff_of_ssubset ρ (by decide),
+      show (({0} : Finset (Fin 2)).powerset.filter fun K => ∅ ⊆ K ∧ K ≠ {0}) = {∅} by decide,
+      sum_singleton, linCoeff_empty_zero_three, mul_zero, zero_div]
+  have h1 : eigenCoeff ρ ∅ {1} = 0 := by
+    rw [eigenCoeff_of_ssubset ρ (by decide),
+      show (({1} : Finset (Fin 2)).powerset.filter fun K => ∅ ⊆ K ∧ K ≠ {1}) = {∅} by decide,
+      sum_singleton, linCoeff_empty_one_three, mul_zero, zero_div]
+  rw [eigenOperator, hU, sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
+    sum_singleton, eigenCoeff_self, h0, h1, eigenCoeff_univ ρ (by decide)]
+  simp
 
 -- Four sites: `c(∅, {3/2}) = ρ_{1/2} ρ_{5/2} / (ρ_{3/2} + ρ_{1/2} ρ_{5/2})`, for every `ρ`.
 example (ρ : Fin 3 → ℝ) : eigenCoeff ρ ∅ {1} = ρ 0 * ρ 2 / (ρ 1 + ρ 0 * ρ 2) := by
@@ -221,6 +250,21 @@ theorem recombinator_univ_linked₃ : recombinator univ linked₃ (fun _ => true
     marginalAt_linked₃, show marginalAt {0} linkedCount (fun _ => true) = 1 by decide,
     show marginalAt {1} linkedCount (fun _ => true) = 1 by decide,
     show marginalAt {2} linkedCount (fun _ => true) = 1 by decide]
+  norm_num
+
+-- A subsystem that is not a run: the sites `0` and `2`, cut at link `1/2`, form the blocks `{0}`
+-- and `{2}`; with no cut they form one block.
+example : subRecombinator {0, 2} {0} linked₃ (fun _ => true) = 1 / 4 := by
+  rw [subRecombinator, show blocksIn ({0, 2} : Finset (Fin 3)) {0} = {{0}, {2}} by decide,
+    prod_pair (by decide), marginalAt_linked₃, marginalAt_linked₃,
+    show marginalAt {0} linkedCount (fun _ => true) = 1 by decide,
+    show marginalAt {2} linkedCount (fun _ => true) = 1 by decide]
+  norm_num
+
+example : subRecombinator {0, 2} ∅ linked₃ (fun _ => true) = 1 / 2 := by
+  rw [subRecombinator, show blocksIn ({0, 2} : Finset (Fin 3)) ∅ = {{0, 2}} by decide,
+    prod_singleton, marginalAt_linked₃,
+    show marginalAt {0, 2} linkedCount (fun _ => true) = 1 by decide]
   norm_num
 
 -- `T_∅ = R_∅ - R_{1/2} - R_{3/2} + R_{1/2, 3/2}` at `(true, true, true)`.

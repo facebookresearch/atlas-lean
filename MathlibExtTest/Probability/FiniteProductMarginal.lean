@@ -15,7 +15,8 @@ import Mathlib.Tactic
 
 * the marginals of the perfectly linked distribution on two biallelic sites (mass `1/2` on each
   of the types `(true, true)` and `(false, false)`), computed from the definition;
-* the product of its two one-site marginals is the uniform distribution, of total mass `1`;
+* the product of its two one-site marginals is `1/4` at every point (the uniform distribution),
+  and has total mass `1`;
 * a marginal of a marginal, and the marginal of a product weight `x ↦ a(x₀) b(x₁)`.
 -/
 
@@ -56,12 +57,13 @@ example (x : Fin 2 → Bool) : marginalAt ∅ linked x = 1 := by
   rw [marginalAt_empty, sum_fin_two_bool]
   norm_num [linked]
 
--- The product of the one-site marginals of the perfectly linked distribution is uniform.
-example : ∏ A ∈ ({{0}, {1}} : Finset (Finset (Fin 2))), marginalAt A linked ![true, false] =
-    1 / 4 := by
+-- The product of the one-site marginals of the perfectly linked distribution is `1/4` at every
+-- point: it is the uniform distribution.
+example (x : Fin 2 → Bool) :
+    ∏ A ∈ ({{0}, {1}} : Finset (Finset (Fin 2))), marginalAt A linked x = 1 / 4 := by
   rw [prod_pair (by decide)]
   simp only [marginalAt, sum_filter, sum_fin_two_bool]
-  norm_num [linked]
+  cases h0 : x 0 <;> cases h1 : x 1 <;> norm_num [linked, h0, h1]
 
 -- It has total mass `(∑ linked) ^ 2 = 1`.
 example : ∑ x, ∏ A ∈ ({{0}, {1}} : Finset (Finset (Fin 2))), marginalAt A linked x = 1 := by
