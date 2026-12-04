@@ -151198,6 +151198,7 @@
 "WantedExt.Physics.parallelPlate_capacitance": "4a0b495d490c5ad1",
 "WantedExt.Physics.positiveSpan_formClosure": "b4b0d274e2411fca",
 "WantedExt.Physics.reynolds_lubrication": "31a37c9b7f15fbcb",
+"WantedExt.Physics.sl2c_trace_identity_mandelstam": "ea84418be1517ef1",
 "WantedExt.Physics.spin_exchange_identity": "a890dc5d654f042a",
 "WantedExt.Physics.symmetricTwoState_decay_amplitudes": "284b1969374a80c8",
 "WantedExt.Physics.tangentPoint_rotationCurve": "65fd52d5723d4ef0",

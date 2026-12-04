@@ -8,17 +8,13 @@ Setting for the second part. Let $P \to \Sigma$ be a principal bundle with struc
 2. $T[\gamma]$ does not depend on the point chosen in the fibre, $T[\gamma^{-1}] = T[\gamma]$, and $T$ of the constant loop is $2$.
 3. $T[\alpha]\, T[\beta] = T[\alpha\beta] + T[\alpha\beta^{-1}]$ for loops $\alpha, \beta$ based at $x$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
-
 ## Expansion
 
 By the Cayley–Hamilton theorem a $2 \times 2$ matrix with determinant one satisfies $B^2 - (\operatorname{tr} B) B + I = 0$, so $B + B^{-1} = (\operatorname{tr} B)\, I$; multiplying by $A$ and taking traces gives part 1. Part 2 holds because a change of point conjugates $h_\gamma$, and $\operatorname{tr}(B^{-1}) = \operatorname{tr} B$ follows from the same identity. Part 3 is part 1 applied to holonomies. In Major's spinor convention ($\varepsilon_{01}=\varepsilon^{01}=1$), $\varepsilon_{AB}\varepsilon^{CD} = \delta_A{}^C \delta_B{}^D - \delta_A{}^D \delta_B{}^C$. This is the spinor identity underlying the skein relation used in the [theta network evaluation](theta-network-evaluation.md).
+
+Proof prerequisites:
+
+- [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
 
 ## Sources
 
