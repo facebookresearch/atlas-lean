@@ -406,10 +406,9 @@ private theorem cover_all {R : ι → List α} {l₁ l₂ : ℕ} {z : List α} (
 
 /-! ### de Bruijn graphs -/
 
-/-- **The de Bruijn graph spells a string whose `k`-mers are all read `k`-mers.** For `1 ≤ k`, if
-at each position `i < |z|` of a nonempty circular string `z` some `k`-mer of the reads occurs, then
-`B_k(R)` spells `z`: the walk through the `k`-mers starting at the positions `0, …, |z| - 1` spells
-`z`.
+/-- **For `1 ≤ k`, the de Bruijn graph spells a nonempty string whose `k`-mers are all read
+`k`-mers.** For `1 ≤ k`, if at each position `i < |z|` of a nonempty circular string `z` some
+`k`-mer of the reads occurs, then `B_k(R)` spells `z`.
 
 Source: C. Jain, "Coverage-preserving sparsification of overlap graphs for long-read assembly",
 Bioinformatics 39(3) (2023), btad124, Section 3, proof of Theorem 1. -/
@@ -465,9 +464,9 @@ theorem spells_deBruijnGraph_of_forall_occursAt [DecidableEq α] [Fintype ι] (R
     rw [hsp, hfl]
     simpa using cseg_isRotated hz' 0
 
-/-- **Theorem 1: de Bruijn graphs are coverage-preserving.** For coverage parameters `l₂ < l₁` and
-every `k` with `1 ≤ k ≤ l₂ + 1`, the de Bruijn graph `B_k(R)` spells every string of
-`C(R, l₁, l₂, φ)`.
+/-- **Theorem 1: for `l₂ < l₁` and `1 ≤ k ≤ l₂ + 1`, de Bruijn graphs are coverage-preserving.** For
+coverage parameters `l₂ < l₁` and every `k` with `1 ≤ k ≤ l₂ + 1`, the de Bruijn graph `B_k(R)`
+spells every string of `C(R, l₁, l₂, φ)`.
 
 Source: C. Jain, "Coverage-preserving sparsification of overlap graphs for long-read assembly",
 Bioinformatics 39(3) (2023), btad124, Section 3, Theorem 1. -/
@@ -647,8 +646,9 @@ private theorem exists_chain (R : ι → List α) {l₁ l₂ : ℕ} (hl : l₂ <
       simp only [ht, h, ↓reduceIte]
       omega
 
-/-- **Theorem 2: overlap graphs are coverage-preserving.** For coverage parameters `1 ≤ l₂ < l₁`
-and every `k ≤ l₂`, the overlap multigraph `O_k(R)` spells every string of `C(R, l₁, l₂, φ)`.
+/-- **Theorem 2: for `1 ≤ l₂ < l₁` and `k ≤ l₂`, overlap graphs are coverage-preserving.** For
+coverage parameters `1 ≤ l₂ < l₁` and every `k ≤ l₂`, the overlap multigraph `O_k(R)` spells every
+string of `C(R, l₁, l₂, φ)`.
 
 Source: C. Jain, "Coverage-preserving sparsification of overlap graphs for long-read assembly",
 Bioinformatics 39(3) (2023), btad124, Section 3, Theorem 2 and Lemmas 1–4. -/
