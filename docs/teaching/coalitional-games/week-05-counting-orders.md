@@ -24,7 +24,9 @@ Lemma 5.2 is not a special case of Lemma 5.1: for $i \in S$ the expression $s!(n
 
 The second form substitutes $T = S \cup \{i\}$. ATLAS states it with `MathlibExt.GameTheory.ShapleyValue.shapleyWeight n t` $= (t-1)!\,(n-t)!/n!$, the linear map `MathlibExt.GameTheory.ShapleyValue.shapleyFormula`, and `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_apply` for the sum over $T \ni i$. `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_average_marginal` is the equality of the subset sum with the average over all `Fin (Fintype.card Player) ≃ Player` of $v(P \cup \{i\}) - v(P)$, divided by $n!$, and `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_average_marginalVector` states it with `marginalVector` (**ATLAS**). Lemmas 5.1 and 5.2 are `MathlibExt.GameTheory.ShapleyValue.card_orders_predecessors_eq` and `MathlibExt.GameTheory.ShapleyValue.card_orders_predecessors_eq_of_mem`: the number of orders `e` with `predecessors e i = S` is `S.card.factorial * (Fintype.card Player - 1 - S.card).factorial` when $i \notin S$ and $0$ when $i \in S$ (**ATLAS**). The `shapleyWeight` docstring warns that it uses natural-number subtraction and that values outside $1 \le t \le n$, such as `shapleyWeight n 0 = 1`, are not probabilities.
 
-> **Corollary 5.4 (course proof).** $\sum_{S \subseteq N \setminus \{i\}} s!\,(n-1-s)!/n! = 1$.
+> **Corollary 5.4 (ATLAS; course proof).** $\sum_{S \subseteq N \setminus \{i\}} s!\,(n-1-s)!/n! = 1$.
+
+In ATLAS: `MathlibExt.GameTheory.ShapleyValue.sum_factorial_mul_factorial` (the counts $s!(n-1-s)!$ over $S \subseteq N \setminus \{i\}$ add up to $n!$) and `MathlibExt.GameTheory.ShapleyValue.sum_factorial_mul_factorial_div` (the weights add up to $1$) (**ATLAS**; [ShapleyOrderTables.lean](../../../MathlibExt/GameTheory/ShapleyOrderTables.lean)).
 
 > **Corollary 5.5 (course proof; ATLAS).** $\sum_{i \in N} \varphi_i(v) = v(N)$.
 
@@ -55,7 +57,10 @@ The course proof of 5.5 averages Corollary 4.4 over orders. ATLAS proves the sam
 - Exercises 1 and 5: [ShapleyRandomOrder.lean](../../../MathlibExtTest/GameTheory/ShapleyRandomOrder.lean) checks that two of the $24$ orders of four players give player $1$ (written `0` there) the predecessor set of two other players, both by Lemma 5.1 and by enumerating all $24$ orders, and that a set containing the player is never its predecessor set although $s!(n-1-s)!$ is positive.
 - Exercise 2: the weights $1/3, 1/6, 1/3$ are checked in [ShapleyValueFormula.lean](../../../MathlibExtTest/GameTheory/ShapleyValueFormula.lean).
 - Theorem 5.3 on a game with only a grand-coalition worth: [ShapleyRandomOrder.lean](../../../MathlibExtTest/GameTheory/ShapleyRandomOrder.lean) computes the three-player value $1/3$ by enumerating orders and, independently, from the subset formula.
-- Corollary 5.4 and Exercises 3 and 4 have written solutions only.
+- Corollary 5.4 and Exercise 2: [ShapleyOrderTables.lean](../../../MathlibExtTest/GameTheory/ShapleyOrderTables.lean) checks the counts $2, 1, 1, 2$ for the coalitions without one of three players, adding up to $3! = 6$, the frequencies $1/3, 1/6, 1/6, 1/3$ adding up to $1$, the overcount when coalitions containing the player are included (Exercise 5's point), and the one-player case.
+- Exercise 3: `MathlibExt.GameTheory.FacilityCostShapley.shapleyFormula_facilityCost` proves AGT's values $(23/6, 11/6, 7/3)$, and `MathlibExt.GameTheory.FacilityCostShapley.sum_incrementalCost_orders` the six orders' incremental costs summing to $23, 11, 14$ ([FacilityCostShapley.lean](../../../MathlibExt/GameTheory/FacilityCostShapley.lean)).
+- Exercise 4: OR Example 294.1, $[3; 1, 1, 1, 2]$, is the case $m = 3$ of `MathlibExt.GameTheory.LargePartyVoting.shapleyFormula_largePartyGame_zero` with the large party relabeled (Week 12, Exercise 2).
+- Exercise 4's counting argument has a written solution only.
 
 ## Boundary mistakes
 

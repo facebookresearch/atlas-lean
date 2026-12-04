@@ -18,9 +18,9 @@ Week 6 showed that the Shapley value satisfies four axioms. This week shows that
 
 In ATLAS the dividends are `MathlibExt.GameTheory.ShapleyValue.mobiusCoeff v T`. `MathlibExt.GameTheory.ShapleyValue.game_expansion` writes $v$ as the sum over nonempty $T$ of `mobiusCoeff v T • unanimity T`, `MathlibExt.GameTheory.ShapleyValue.mobius_inversion` gives $v(S) = \sum_{T \subseteq S} \alpha_T(v)$, `MathlibExt.GameTheory.ShapleyValue.linearIndependent_unanimity` is the linear independence, and `MathlibExt.GameTheory.ShapleyValue.mobiusCoeff_unique` says any expansion over nonempty coalitions has these coefficients (**ATLAS**).
 
-> **Theorem 7.3 (course proof).** $\varphi_i(v) = \sum_{T \ni i} \alpha_T(v)/|T|$.
+> **Theorem 7.3 (ATLAS; course proof).** $\varphi_i(v) = \sum_{T \ni i} \alpha_T(v)/|T|$.
 
-ATLAS has the value of each basis game, `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_unanimity`: $\varphi_i(u_T) = 1/|T|$ for $i \in T$ and $0$ otherwise (**ATLAS**); Theorem 7.3 follows from it, `game_expansion` and linearity.
+In ATLAS it is `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_sum_mobiusCoeff_div`, the sum over the coalitions containing $i$ of `mobiusCoeff v T / T.card` ([ShapleyValueAxiomBridges.lean](../../../MathlibExt/GameTheory/ShapleyValueAxiomBridges.lean)); it rests on the value of each basis game, `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_unanimity`: $\varphi_i(u_T) = 1/|T|$ for $i \in T$ and $0$ otherwise (**ATLAS**).
 
 > **Lemma 7.4 (forced shares; ATLAS; course proof).** Let $\psi$ satisfy EFF, SYM and DUM. For every nonempty $T$ and every real $c$, $\psi_i(c\, u_T) = c/|T|$ if $i \in T$ and $0$ otherwise.
 
@@ -71,7 +71,9 @@ OR Exercise 294.2 shows that SYM, DUM and ADD are also each needed.
 - Theorem 7.5 at its exact type, and in random-order form.
 - 7.6: the standalone rule satisfies SYM, DUM and ADD and is not efficient on two players; the zero rule violates DUM on two players.
 - OR's domain: a sum of unanimity games is cohesive, $-u_N$ is not, the market game is cohesive although its dividend at $N$ is $-1$, and the cohesive form of Proposition 293.1 determines the value of the market game.
-- Exercises 1–4 and Exercise 6's superadditivity have written solutions only.
+- Theorem 7.3 on the game $u_{\{1,2\}} + 2u_N - u_{\{3\}}$ of Week 11, Exercise 2: [ShapleyValueAxiomBridges.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxiomBridges.lean) checks its dividends, $\varphi_1 = 1/2 + 2/3 = 7/6$ and $\varphi_3 = 2/3 - 1 = -1/3$, and that summing every dividend over its size over *all* coalitions gives $1/6$, not a player's payoff.
+- Exercise 6: [UnanimitySuperadditive.lean](../../../MathlibExt/GameTheory/UnanimitySuperadditive.lean) proves that each unanimity game is superadditive (`MathlibExt.GameTheory.ShapleyValue.isSuperadditive_unanimity`), that nonnegative combinations are (`MathlibExt.GameTheory.ShapleyValue.isSuperadditive_sum_smul_unanimity`), and that they are cohesive (`MathlibExt.GameTheory.ShapleyValue.isCohesive_sum_smul_unanimity`).
+- Exercises 1–4 have written solutions only.
 
 ## Boundary mistakes
 

@@ -18,9 +18,9 @@ Which properties of the Shapley value can you read off its definition, and which
 
 > **Proposition 6.2 (ATLAS; course proof).** A null player is a dummy with $v(\{i\}) = 0$, and a dummy with $v(\{i\}) = 0$ is null. A dummy with $v(\{i\}) \ne 0$ is not null.
 
-> **Proposition 6.3 (course proof).** Let $\tau$ be the transposition of $i$ and $j$. Players $i$ and $j$ are interchangeable if and only if $v(\tau(S)) = v(S)$ for every $S$.
+> **Proposition 6.3 (ATLAS; course proof).** Let $\tau$ be the transposition of $i$ and $j$. Players $i$ and $j$ are interchangeable if and only if $v(\tau(S)) = v(S)$ for every $S$.
 
-ATLAS's `MathlibExt.GameTheory.ShapleyValue.IsSymmetric φ` asks that $\varphi(v)_{\sigma(i)} = \varphi(v)_i$ for every permutation $\sigma$ with $v(\sigma(S)) = v(S)$ for all $S$ (**ATLAS**). Proposition 6.3 is the bridge from OR's pairwise condition to that permutation form: apply it with $\sigma = \tau$. Proposition 6.2 is `MathlibExt.GameTheory.ShapleyValue.isNullPlayer_iff_isDummy_and`; the forward direction of Proposition 6.3 is `MathlibExt.GameTheory.ShapleyValue.AreInterchangeable.charFun_swap_image` (**ATLAS**).
+ATLAS's `MathlibExt.GameTheory.ShapleyValue.IsSymmetric φ` asks that $\varphi(v)_{\sigma(i)} = \varphi(v)_i$ for every permutation $\sigma$ with $v(\sigma(S)) = v(S)$ for all $S$ (**ATLAS**). Proposition 6.3 is the bridge from OR's pairwise condition to that permutation form: apply it with $\sigma = \tau$. Proposition 6.2 is `MathlibExt.GameTheory.ShapleyValue.isNullPlayer_iff_isDummy_and`; Proposition 6.3 is `MathlibExt.GameTheory.ShapleyValue.areInterchangeable_iff_charFun_swap_image`, with the forward direction `MathlibExt.GameTheory.ShapleyValue.AreInterchangeable.charFun_swap_image` and the converse `MathlibExt.GameTheory.ShapleyValue.areInterchangeable_of_charFun_swap_image` (**ATLAS**; [ShapleyValueAxiomBridges.lean](../../../MathlibExt/GameTheory/ShapleyValueAxiomBridges.lean)).
 
 > **Theorem 6.4 (ATLAS; course proof).** The Shapley value satisfies
 > 1. **SYM**: interchangeable players receive equal payoffs;
@@ -30,7 +30,7 @@ ATLAS's `MathlibExt.GameTheory.ShapleyValue.IsSymmetric φ` asks that $\varphi(v
 
 In ATLAS: SYM is `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_of_areInterchangeable` (and `shapleyFormula_isSymmetric` in permutation form); DUM is `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_of_isDummy`, with `shapleyFormula_satisfiesNullPlayerAxiom` for null players; additivity is `map_add` for the linear map `shapleyFormula`; EFF is `shapleyFormula_isEfficient` (**ATLAS**; [ShapleyValueAxioms.lean](../../../MathlibExt/GameTheory/ShapleyValueAxioms.lean)).
 
-> **Proposition 6.5 (course proof).** The Shapley value need not be individually rational, and need not lie in the core even when the core is nonempty.
+> **Proposition 6.5 (ATLAS; course proof).** The Shapley value need not be individually rational, and need not lie in the core even when the core is nonempty.
 
 **AGT's version of the axioms.** AGT Definition 15.25 calls a value "a function that assigns to each cost function $c$ a vector $\varphi(c) \in \mathbb{R}^n$ of nonnegative numbers", and Theorem 15.26 states that the Shapley value is the unique value satisfying anonymity, dummy and additivity. Two cautions. Shapley cost shares can be negative (Exercise 1 with a negative standalone worth), so the nonnegativity clause excludes games the formula handles. And without efficiency the uniqueness claim fails: the zero map satisfies anonymity, AGT's dummy axiom (null players get $0$) and additivity, and on any nonempty set of agents it is not the Shapley value (it pays $0$ in $u_N$). OR avoids this by building efficiency into the word "value" (p. 290). Week 7 states and proves the uniqueness theorem with efficiency included.
 
@@ -61,7 +61,9 @@ In ATLAS: SYM is `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_of_areInt
 - Exercise 1's distinction on the signed additive game of Week 1: both players are dummies, player $2$ (written `1`) is a dummy of worth $-1$ and not null, and the Shapley value pays $(3, -1)$, a negative payoff.
 - A truly null player: in $3\,u_{\{1\}}$ on two players, player $2$ is null, hence a dummy of standalone worth $0$ (Exercise 3, first game).
 - The zero rule fails OR's DUM for a dummy of nonzero worth (the caution about AGT's axioms).
-- Proposition 6.5, Exercises 2, 4 and 5 and the converse of Proposition 6.3 have written proofs only.
+- Proposition 6.3: [ShapleyValueAxiomBridges.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxiomBridges.lean) checks a three-player game in which swapping players $1$ and $2$ fixes every worth, so they are interchangeable and get equal Shapley payoffs, and in which players $1$ and $3$ are not interchangeable, both directly and through the swap.
+- Proposition 6.5 and Exercise 5: [ShapleyTwoPlayer.lean](../../../MathlibExt/GameTheory/ShapleyTwoPlayer.lean) proves the two-player formula $\varphi_i = v(\{i\}) + (v(N) - v(\{1\}) - v(\{2\}))/2$ (`MathlibExt.GameTheory.ShapleyTwoPlayer.shapleyFormula_fin_two`), that it is individually rational exactly when $v(\{1\}) + v(\{2\}) \le v(N)$ (`MathlibExt.GameTheory.ShapleyTwoPlayer.shapleyFormula_individuallyRational_fin_two_iff`), and, for Exercise 5's game, $\varphi = (0, 0)$ below each standalone worth (`MathlibExt.GameTheory.ShapleyTwoPlayer.shapleyFormula_subadditivePair_lt`) with an empty core (`MathlibExt.GameTheory.ShapleyTwoPlayer.not_exists_isCoreAllocation_subadditivePair`). The core half of Proposition 6.5 is AGT Example 15.24, `MathlibExt.GameTheory.FacilityCostShapley.exists_isGammaCore_and_not_isGammaCore_shapleyFormula`, and in worth form `MathlibExt.GameTheory.WeightedVotingVariants.exists_isCoreAllocation_and_not_isCoreAllocation_shapleyFormula`.
+- Exercises 2 and 4 have written solutions only.
 
 ## Boundary mistakes
 

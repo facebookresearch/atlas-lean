@@ -28,9 +28,9 @@ This is `MathlibExt.GameTheory.BondarevaShapleyWanted.bondareva_shapley`: `(∃ 
 
 The translation is negation: $\alpha$ is in the cost core of $c$ if and only if $-\alpha$ is in the worth core of the game $-c$. ATLAS records this as `MathlibExt.GameTheory.ApproximateCore.isGammaCore_one_iff_isCoreAllocation`: $\alpha$ is in the $1$-core of $c$ (`IsGammaCore c 1 α`) exactly when `IsCoreAllocation (-c) (-α)` (**ATLAS**). Theorem 9.2 itself is `MathlibExt.GameTheory.ApproximateCore.exists_costCore_iff` ([CoreDualCertificate.lean](../../../MathlibExt/GameTheory/CoreDualCertificate.lean)) (**ATLAS**).
 
-> **Corollary 9.3 (dual certificate; ATLAS in cost orientation; course proof from 9.1).** Exactly one of the following holds: (i) the core of $v$ is nonempty; (ii) there is a balanced collection $\lambda$ with $\sum_S \lambda_S v(S) > v(N)$. In cost orientation, (ii) reads $\sum_S \lambda_S c(S) < c(A)$.
+> **Corollary 9.3 (dual certificate; ATLAS; course proof from 9.1).** Exactly one of the following holds: (i) the core of $v$ is nonempty; (ii) there is a balanced collection $\lambda$ with $\sum_S \lambda_S v(S) > v(N)$. In cost orientation, (ii) reads $\sum_S \lambda_S c(S) < c(A)$.
 
-The cost form of Corollary 9.3 is `MathlibExt.GameTheory.ApproximateCore.no_costCore_iff_exists_certificate`: there is no $\alpha$ in the $1$-core exactly when some `IsBalancedWeights w` has $\sum_S w(S)\, c(S) < c(A)$ (**ATLAS**). Corollary 9.3 is a threshold statement: it decides whether the optimum of (15.1) reaches $c(A)$. The value of the optimum when it does not is the strong duality of `costCoreLP_optimum_attained`.
+The cost form of Corollary 9.3 is `MathlibExt.GameTheory.ApproximateCore.no_costCore_iff_exists_certificate`: there is no $\alpha$ in the $1$-core exactly when some `IsBalancedWeights w` has $\sum_S w(S)\, c(S) < c(A)$ (**ATLAS**). The worth form is `MathlibExt.GameTheory.ApproximateCore.not_exists_isCoreAllocation_iff_exists_balancedGap`, with `MathlibExt.GameTheory.ApproximateCore.exists_isCoreAllocation_iff_forall_isBalancedWeights` for balancedness over weights with zero empty weight, and `MathlibExt.GameTheory.ApproximateCore.not_isCoreAllocation_of_balancedGap` to apply one certificate to a given profile (**ATLAS**; [CoreWorthCertificate.lean](../../../MathlibExt/GameTheory/CoreWorthCertificate.lean)). Corollary 9.3 is a threshold statement: it decides whether the optimum of (15.1) reaches $c(A)$. The value of the optimum when it does not is the strong duality of `costCoreLP_optimum_attained`.
 
 ## Exercises
 
@@ -57,7 +57,9 @@ The cost form of Corollary 9.3 is `MathlibExt.GameTheory.ApproximateCore.no_cost
 - Exercise 4 with $c_1 = c_2 = 2$, $c_{12} = 5$: [CoreDualCertificate.lean](../../../MathlibExtTest/GameTheory/CoreDualCertificate.lean) checks that the singleton cover costs $4 < 5$ and so the cost core is empty, that weak duality bounds a feasible point that does not recover the full cost, and that a negative cost admits a negative charge and no certificate.
 - Strong duality on three agents (singletons and pairs cost $1$, all three cost $2$): [CoreLPOptimum.lean](../../../MathlibExtTest/GameTheory/CoreLPOptimum.lean) checks that the common optimum is $3/2$, attained by equal charges $1/2$ and by the half-pair weights, while the full budget $2$ is infeasible. It also checks a game with no nonnegative feasible charges and the empty agent type.
 - Exercise 5: `rebateCosts` in [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean).
-- Exercises 1–3, Theorem 9.2's proof by negation and the worth form of Corollary 9.3 have written proofs only.
+- Exercise 1: `MathlibExt.GameTheory.FacilityCostShapley.isGammaCore_facilityCost_abc` and `MathlibExt.GameTheory.FacilityCostShapley.isGammaCore_facilityCost_cba` ([FacilityCostShapley.lean](../../../MathlibExt/GameTheory/FacilityCostShapley.lean)).
+- The worth form of Corollary 9.3 on two players: `MathlibExt.GameTheory.ShapleyTwoPlayer.subadditivePair_balancedGap` gives the singleton certificate for the game of Week 6, Exercise 5 ([ShapleyTwoPlayer.lean](../../../MathlibExt/GameTheory/ShapleyTwoPlayer.lean)); [CoreWorthCertificate.lean](../../../MathlibExtTest/GameTheory/CoreWorthCertificate.lean) tests the worth-form certificates.
+- Exercises 2–3 and Theorem 9.2's proof by negation have written proofs only.
 
 ## Boundary mistakes
 

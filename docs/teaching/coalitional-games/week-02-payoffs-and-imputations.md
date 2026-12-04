@@ -18,7 +18,9 @@ A payoff profile can fail in two different ways: it can promise more than the gr
 
 **2.4 Definition (OR p. 278).** An *imputation* is a feasible payoff profile with $x_i \ge v(\{i\})$ for every $i$ (individual rationality). ATLAS's `MathlibExt.GameTheory.Nucleolus.preimputations` is the set of $x$ with $\sum_i x_i = v(N)$, and `MathlibExt.GameTheory.Nucleolus.imputations` adds $v(\{i\}) \le x_i$ for every $i$ (**ATLAS**).
 
-> **Proposition 2.5 (course proof).** The set of imputations is nonempty if and only if $\sum_{i \in N} v(\{i\}) \le v(N)$. When $N \ne \varnothing$ and the *surplus* $\sigma = v(N) - \sum_i v(\{i\})$ is positive, it is the set $\{v(\{i\}) + \sigma t_i\}$ with $t \ge 0$, $\sum_i t_i = 1$; when $\sigma = 0$ it is the single profile $x_i = v(\{i\})$.
+> **Proposition 2.5 (ATLAS; course proof).** The set of imputations is nonempty if and only if $\sum_{i \in N} v(\{i\}) \le v(N)$. When $N \ne \varnothing$ and the *surplus* $\sigma = v(N) - \sum_i v(\{i\})$ is positive, it is the set $\{v(\{i\}) + \sigma t_i\}$ with $t \ge 0$, $\sum_i t_i = 1$; when $\sigma = 0$ it is the single profile $x_i = v(\{i\})$.
+
+In ATLAS: `MathlibExt.GameTheory.Nucleolus.imputations_nonempty_iff` (nonempty iff $\sum_i v(\{i\}) \le v(N)$, the empty player set included), `MathlibExt.GameTheory.Nucleolus.imputations_eq_image_of_pos` (the simplex parametrization when $\sigma > 0$; no hypothesis $N \ne \varnothing$ is needed, since $\sigma > 0$ forces it) and `MathlibExt.GameTheory.Nucleolus.imputations_eq_singleton` (the single imputation when $\sigma = 0$) (**ATLAS**; [ImputationsAndCore.lean](../../../MathlibExt/GameTheory/ImputationsAndCore.lean)).
 
 > **Proposition 2.6 (ATLAS; course proof).** Call $x$ *coalitionally rational* if $x(S) \ge v(S)$ for every nonempty $S$. If $x$ is coalitionally rational, then $x$ is feasible if and only if it is disposal-feasible for $N$.
 
@@ -28,7 +30,7 @@ This is the content of `MathlibExt.GameTheory.BondarevaShapleyWanted.isCoreAlloc
 
 The proof uses only the singleton coalitions. In ATLAS it is `MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation.mem_imputations`: an allocation satisfying `IsCoreAllocation v x` lies in `imputations v` ([ExactCoalitionBlocking.lean](../../../MathlibExt/GameTheory/ExactCoalitionBlocking.lean)) (**ATLAS**). Week 3 shows that the feasible, coalitionally rational profiles are exactly the core, so Proposition 2.7 says the core lies inside the imputations.
 
-**Empty player set.** If $N = \varnothing$ there is exactly one payoff profile, the empty one. Its total is $0 = v(\varnothing) = v(N)$, so it is feasible, an imputation and coalitionally rational. The checked examples in [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean) and [NontransferableUtility.lean](../../../MathlibExtTest/GameTheory/NontransferableUtility.lean) include this case.
+**Empty player set.** If $N = \varnothing$ there is exactly one payoff profile, the empty one. Its total is $0 = v(\varnothing) = v(N)$, so it is feasible, an imputation and coalitionally rational. The checked examples in [ExactCoalitionBlocking.lean](../../../MathlibExtTest/GameTheory/ExactCoalitionBlocking.lean) (every profile of a game with no players is an imputation, by way of the core) and [ImputationsAndCore.lean](../../../MathlibExtTest/GameTheory/ImputationsAndCore.lean) (every game with no players has an imputation) include this case.
 
 ## Exercises
 
@@ -52,7 +54,8 @@ The proof uses only the singleton coalitions. In ATLAS it is `MathlibExt.GameThe
 
 - [ExactCoalitionBlocking.lean](../../../MathlibExtTest/GameTheory/ExactCoalitionBlocking.lean) uses the game of Exercise 1 (`projects`). It checks that the signed split $(3, -1)$ is a core allocation, that every core allocation of the game is an imputation (Proposition 2.7), that $(0, 2)$ is efficient (a preimputation) yet blocked by $\{1\}$, that paying nothing is disposal-feasible for the grand coalition but not an exact division (Exercise 3's distinction), and that on an empty player type every profile is an imputation.
 - Proposition 2.6 is `MathlibExt.GameTheory.BondarevaShapleyWanted.isCoreAllocation_iff_sum_le` in [BondarevaShapley.lean](../../../MathlibExt/GameTheory/BondarevaShapley.lean).
-- Proposition 2.5 and Exercises 2–4 have written proofs only.
+- [ImputationsAndCore.lean](../../../MathlibExtTest/GameTheory/ImputationsAndCore.lean) checks Exercise 1 (the single imputation $(3, -1)$), Exercise 2 (the equal-surplus imputation $(14/3, -4/3, 5/3)$ as the simplex point $t = (1/3, 1/3, 1/3)$), the first half of Exercise 3 ($(3, 1, 1)$ is feasible and not an imputation), a game whose standalone worths exceed $v(N)$ and so has no imputations, why the simplex form needs $\sigma > 0$, and the empty player set.
+- Exercise 4 and the coalition list in Exercise 3 have written solutions only.
 
 ## Boundary mistakes
 

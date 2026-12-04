@@ -16,17 +16,17 @@ OR's interpretation (p. 262): each player has one unit of time to divide among t
 
 In ATLAS, `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights w` asks for $w(\varnothing) = 0$, $w(S) \ge 0$ and coverage $\sum_{S \ni j} w(S) = 1$; `MathlibExt.GameTheory.BondarevaShapleyWanted.IsBalanced v` quantifies over nonnegative weights on all coalitions, the empty one included; and `MathlibExt.GameTheory.ApproximateCore.isBalanced_iff_forall_isBalancedWeights` shows that the empty coalition's weight makes no difference, since $v(\varnothing) = 0$ (**ATLAS**).
 
-> **Lemma 8.2 (course proof).** In a balanced collection every $\lambda_S \le 1$.
+> **Lemma 8.2 (ATLAS; course proof).** In a balanced collection every $\lambda_S \le 1$.
 
-OR's definition takes the weights in $[0, 1]$; Lemma 8.2 says the upper bound is automatic once the coalitions are nonempty.
+OR's definition takes the weights in $[0, 1]$; Lemma 8.2 says the upper bound is automatic once the coalitions are nonempty. In ATLAS it is `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights.le_one`, for every nonempty coalition (**ATLAS**; [IntegralBalancedWeights.lean](../../../MathlibExt/GameTheory/IntegralBalancedWeights.lean)).
 
 > **Theorem 8.3 (weak duality; ATLAS; course proof).** If $x(S) \ge v(S)$ for every nonempty $S$ and $\lambda$ is a balanced collection, then $\sum_S \lambda_S v(S) \le x(N)$. In particular, a game with a nonempty core is balanced.
 
 The proof interchanges two finite sums and is the first half of OR's proof of Proposition 262.1. ATLAS states it in cost orientation as `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights.total_le_weightedCost`: if `IsBalancedWeights w` and $x(S) \le c(S)$ for every $S$, then $x(N) \le \sum_S w(S)\, c(S)$, with no sign condition on $x$ ([CoreDualCertificate.lean](../../../MathlibExt/GameTheory/CoreDualCertificate.lean)). The worth form is the same inequality for $c = -v$ and $-x$ (**ATLAS**). It holds for every coalitionally rational $x$, feasible or not, which is what makes it a certificate tool: one $x$ bounds the weighted worth of every balanced collection.
 
-> **Proposition 8.4 (course proof; one direction ATLAS).** A collection of weights taking only the values $0$ and $1$ is balanced exactly when the coalitions of weight $1$ form a partition of $N$. Consequently a game is cohesive (OR 258.1) exactly when $\sum_S \lambda_S v(S) \le v(N)$ for every $0/1$ balanced collection.
+> **Proposition 8.4 (ATLAS; course proof).** A collection of weights taking only the values $0$ and $1$ is balanced exactly when the coalitions of weight $1$ form a partition of $N$. Consequently a game is cohesive (OR 258.1) exactly when $\sum_S \lambda_S v(S) \le v(N)$ for every $0/1$ balanced collection.
 
-ATLAS's `MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_indicator` proves the "partition gives balanced weights" direction, and `MathlibExt.GameTheory.ApproximateCore.IsIntegralBalancedWeights` names the $0/1$ collections (**ATLAS**).
+ATLAS's `MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_iff_of_zero_or_one` proves the first sentence: $0/1$ weights are balanced exactly when the coalitions of weight $1$ are the parts of a partition of the agent set. `MathlibExt.GameTheory.ApproximateCore.isIntegralBalancedWeights_iff_exists_finpartition` says the same for `MathlibExt.GameTheory.ApproximateCore.IsIntegralBalancedWeights`: such weights are the indicator of the parts of a partition (**ATLAS**; [IntegralBalancedWeights.lean](../../../MathlibExt/GameTheory/IntegralBalancedWeights.lean)); `isBalancedWeights_indicator` is the direction from partitions. The second sentence is `MathlibExt.GameTheory.ShapleyValue.isCohesive_iff_forall_isIntegralBalancedWeights`: a game is `IsCohesive` exactly when $\sum_S w(S)\, v(S) \le v(N)$ for every `IsIntegralBalancedWeights w` (**ATLAS**; [CohesiveBalancedWeights.lean](../../../MathlibExt/GameTheory/CohesiveBalancedWeights.lean)). With Theorem 9.1 it shows that every balanced game is cohesive.
 
 **8.5 Partitions are not enough.** In the majority game $[2; 1, 1, 1]$ (OR Example 260.3 with $n = 3$) every partition passes, so the game is cohesive, but the three pairs with weight $1/2$ each earn $3/2 > 1 = v(N)$. The checked examples `fractionalWeights` (balanced, not integral) and `singletonWeights` (integral) in [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean) separate the two notions.
 
@@ -53,7 +53,9 @@ ATLAS's `MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_indicator` prov
 - Exercises 1–2 and 8.5: [WeightedVotingExamples.lean](../../../MathlibExt/GameTheory/WeightedVotingExamples.lean) proves `isBalancedWeights_halfPairWeights` and `sum_halfPairWeights_mul_majorityGame` (the half-pair cover has weighted worth $3/2$ in $[2; 1, 1, 1]$), and its test file [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks that weight $1$ on every pair is not balanced.
 - Theorem 8.3 for a feasible but not budget-balanced point: [CoreDualCertificate.lean](../../../MathlibExtTest/GameTheory/CoreDualCertificate.lean).
 - Balanced versus integral weights: `fractionalWeights` and `singletonWeights` in [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean).
-- Lemma 8.2, the converse half of Proposition 8.4, and Exercises 3, 4 and 6 have written proofs only.
+- Lemma 8.2, Proposition 8.4 and Exercise 4: [IntegralBalancedWeights.lean](../../../MathlibExtTest/GameTheory/IntegralBalancedWeights.lean) checks that balanced weights give a pair weight at most $1$, that the bound fails at the empty coalition without the zero empty weight, that weight $1$ on $\{1, 2\}$ and on $\{1\}$ is not balanced (Exercise 4), that the singleton partition and the grand coalition give integral balanced weights, that two overlapping coalitions cannot both have weight $1$, and that with no agents the only integral balanced weights are zero.
+- The second sentence of Proposition 8.4: [CohesiveBalancedWeights.lean](../../../MathlibExtTest/GameTheory/CohesiveBalancedWeights.lean) checks both directions on a general game, that every balanced game is cohesive, that an additive game meets the inequality for every integral family, and that the two-player game with $v(\{1\}) = v(\{2\}) = 1 = v(N)$ violates it for an integral family.
+- Exercises 3 and 6 have written proofs only.
 
 ## Boundary mistakes
 

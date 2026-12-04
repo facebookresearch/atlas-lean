@@ -18,11 +18,14 @@ Proof idea: $\varphi(v) = \frac{1}{n!} \sum_\pi m^\pi$ (Definition 291.2), each 
 
 **Two counterexamples to "nonempty core, so Shapley is in it".**
 
-1. **AGT Example 15.24.** The facility location cost game of Example 15.2 has a nonempty core (Example 15.4), but $\varphi = (23/6, 11/6, 7/3)$ charges $\{b, c\}$ a total of $25/6 > 4 = c(\{b, c\})$.
+1. **AGT Example 15.24.** The facility location cost game of Example 15.2 has a nonempty core (Example 15.4), but $\varphi = (23/6, 11/6, 7/3)$ charges $\{b, c\}$ a total of $25/6 > 4 = c(\{b, c\})$. ATLAS proves this for AGT's table: `MathlibExt.GameTheory.FacilityCostShapley.exists_isGammaCore_and_not_isGammaCore_shapleyFormula`, with `MathlibExt.GameTheory.FacilityCostShapley.facilityCost_charFun_bc_lt_shapleyFormula` for the overcharged pair (**ATLAS**; [FacilityCostShapley.lean](../../../MathlibExt/GameTheory/FacilityCostShapley.lean)).
 2. **OR Example 294.3.** On $\{1, 2, 3\}$ let $v(N) = v(\{1, 2\}) = v(\{1, 3\}) = 1$ and $v(S) = 0$ otherwise. The core is $\{(1, 0, 0)\}$ and $\varphi = (2/3, 1/6, 1/6)$. This is the voting game $[3; 2, 1, 1]$ of the Week 13 capstone, where ATLAS proves both facts: `MathlibExt.GameTheory.WeightedVotingExamples.isCoreAllocation_vetoGame_iff` and `MathlibExt.GameTheory.WeightedVotingExamples.not_isCoreAllocation_shapleyFormula_vetoGame` (**ATLAS**).
+
 **A contrasting positive case: graph games.** In the graph game of a weighted graph, the worth of a coalition is the total weight of the edges with both endpoints in it (DP §1). ATLAS proves that the Shapley payoff of each vertex is half its weighted degree (`MathlibExt.GameTheory.GraphGame.WeightedGraph.shapleyFormula_toGame`) and that it lies in the core exactly when every cut has nonnegative weight (`MathlibExt.GameTheory.GraphGame.WeightedGraph.isCoreAllocation_shapleyFormula_iff`), which is also exactly when the core is nonempty (`MathlibExt.GameTheory.GraphGame.WeightedGraph.exists_isCoreAllocation_iff`) (**ATLAS**; DP Theorem 1, Lemmas 1–2). Here "nonempty core, so Shapley is in it" is true, a special property of this class. It does not come from (A): in the triangle with $w_{12} = 2$, $w_{13} = 2$, $w_{23} = -1$, every cut is nonnegative and the Shapley payoff $(2, 1/2, 1/2)$ is in the core, but the order $1, 2, 3$ pays $(0, 2, 1)$, which $\{1, 3\}$ blocks ($v(\{1, 3\}) = 2 > 1$). Week 14 shows that deciding whether *some* cut is negative is NP-complete, so deciding whether *every* cut is nonnegative is coNP-complete.
 
-> **Proposition 11.2 (course proof).** A graph game with nonnegative edge weights is convex.
+> **Proposition 11.2 (ATLAS; course proof).** A graph game with nonnegative edge weights is convex.
+
+In ATLAS it is `MathlibExt.GameTheory.GraphGame.WeightedGraph.isConvex_toGame`, with the marginal form `MathlibExt.GameTheory.GraphGame.WeightedGraph.isSupermodularOn_toGame`; the step it rests on, $\Delta_i(S) = \sum_{j \in S} w_{ij}$ for $i \notin S$, is `MathlibExt.GameTheory.GraphGame.WeightedGraph.toGame_marginal` (**ATLAS**; [WeightedGraphGameConvex.lean](../../../MathlibExt/GameTheory/WeightedGraphGameConvex.lean)).
 
 ## Exercises
 
@@ -49,7 +52,10 @@ Proof idea: $\varphi(v) = \frac{1}{n!} \sum_\pi m^\pi$ (Definition 291.2), each 
 - Theorem 11.1 on the two-player complementarity game: [ConvexGame.lean](../../../MathlibExtTest/GameTheory/ConvexGame.lean) checks that its Shapley value $(1/2, 1/2)$, computed from the subset formula, is a core allocation, while one order alone pays $(0, 1)$.
 - Counterexample 2: the Week 13 declarations above, and `shapleyFormula_market` in [ShapleyValueAxioms.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxioms.lean), which computes the same value for OR's worth table.
 - The positive case: [WeightedGraphGameTests.lean](../../../MathlibExtTest/GameTheory/WeightedGraphGameTests.lean) checks a two-vertex graph with a negative edge (empty core, Shapley payoffs $-1$ each) and one with a positive edge (half-degrees in the core).
-- Proposition 11.2, AGT Example 15.24 and Exercises 1, 2, 4 and 7 have written solutions only.
+- Proposition 11.2 and Exercise 6: [WeightedGraphGameConvex.lean](../../../MathlibExtTest/GameTheory/WeightedGraphGameConvex.lean) checks a triangle with weights $1, 2, 3$ (convex, so every marginal vector and the Shapley value are core allocations) and the triangle with weights $2, 2, -1$ of Exercises 6–7: it is not convex, its nonnegativity hypothesis fails at exactly the negative edge, and its Shapley allocation is still a core allocation.
+- Exercise 2: [ShapleyValueAxiomBridges.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxiomBridges.lean) checks $\varphi_1 = 7/6$ and $\varphi_3 = -1/3$ for the same game; its core check has a written solution only.
+- Counterexample 1: [FacilityCostShapley.lean](../../../MathlibExtTest/GameTheory/FacilityCostShapley.lean) tests the cost table, the Shapley shares and the two core allocations.
+- Exercises 1 and 4 and the six marginal vectors of Exercise 7 have written solutions only.
 
 ## Boundary mistakes
 

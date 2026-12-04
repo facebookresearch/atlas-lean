@@ -63,4 +63,26 @@ The declarations below, in [WeightedVotingExamples.lean](../../../MathlibExt/Gam
 | 7 | the worths of $[2; 1, 1, 1]$ and $\varphi = (1/3, 1/3, 1/3)$ | `majorityGame_charFun`, `majorityGame_charFun_pairs`, `majorityGame_charFun_singleton`, `shapleyFormula_majorityGame` |
 | 8 | the half-pair weights are balanced with weighted worth $3/2$; the game is not balanced; the core is empty | `isBalancedWeights_halfPairWeights`, `sum_halfPairWeights_mul_majorityGame`, `not_isBalanced_majorityGame`, `not_exists_isCoreAllocation_majorityGame` |
 
-Solution 3's dividends are checked for OR's worth table of the same game as `market_mobiusCoeff` in [ShapleyValueAxioms.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxioms.lean); its subset-formula computation is written only. The test file [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks four of the mistakes above: $A$'s power is not its vote share $2/4$, $\{B, C\}$ does not win, the equal split is not a core allocation of either committee, and weight $1$ on every pair is not balanced. Solutions 6 and 9, the exact-division witness in Solution 5, and the partition check in Solution 8 have written proofs only.
+Solution 3's dividends are checked for OR's worth table of the same game as `market_mobiusCoeff` in [ShapleyValueAxioms.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxioms.lean); its subset-formula computation is written only. The test file [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks four of the mistakes above: $A$'s power is not its vote share $2/4$, $\{B, C\}$ does not win, the equal split is not a core allocation of either committee, and weight $1$ on every pair is not balanced. Solution 6 is in [WeightedVotingVariants.lean](../../../MathlibExt/GameTheory/WeightedVotingVariants.lean): for $[3; 3, 1, 1]$, `MathlibExt.GameTheory.WeightedVotingVariants.dictatorGame_charFun` ($v(S) = 1$ exactly when $A \in S$), `MathlibExt.GameTheory.WeightedVotingVariants.isNullPlayer_dictatorGame` ($B$ and $C$ are null), `MathlibExt.GameTheory.WeightedVotingVariants.shapleyFormula_dictatorGame` ($\varphi = (1, 0, 0)$) and `MathlibExt.GameTheory.WeightedVotingVariants.isCoreAllocation_dictatorGame_iff` (the core is $\{(1, 0, 0)\}$). Solution 9, the exact-division witness in Solution 5, and the partition check in Solution 8 have written proofs only.
+
+**Running the checks yourself.** From the root of the repository, build the module and its tests:
+
+```sh
+lake build MathlibExt.GameTheory.WeightedVotingExamples MathlibExtTest.GameTheory.WeightedVotingExamples
+```
+
+A minimal file of your own that restates the three main conclusions and compiles only if they hold:
+
+```lean
+import MathlibExt.GameTheory.WeightedVotingExamples
+
+open MathlibExt.GameTheory.ShapleyValue MathlibExt.GameTheory.BondarevaShapleyWanted
+open MathlibExt.GameTheory.WeightedVotingExamples
+
+example : shapleyFormula vetoGame = ![2 / 3, 1 / 6, 1 / 6] := shapleyFormula_vetoGame
+example (x : Fin 3 → ℝ) : IsCoreAllocation vetoGame x ↔ x = ![1, 0, 0] :=
+  isCoreAllocation_vetoGame_iff x
+example : ¬ ∃ x, IsCoreAllocation majorityGame x := not_exists_isCoreAllocation_majorityGame
+```
+
+Check it with `lake env lean` followed by the file's path, run from the repository root.

@@ -22,9 +22,13 @@ OR calls this description "obviously equivalent". In ATLAS it is the definition:
 
 **Waste-allowing formulations.** ATLAS states blocking for games without transferable payoff, where the TU game enters through the disposal-feasible sets of Week 2. `MathlibExt.GameTheory.ShapleyValue.CoopGame.blocks_toNTUGame_iff` says that a finite coalition $S$ blocks $x$ in the embedding exactly when $\sum_{i \in S} x_i < v(S)$, and `MathlibExt.GameTheory.ShapleyValue.CoopGame.mem_core_toNTUGame_iff` that the core of the embedding is the set of $x$ satisfying `IsCoreAllocation` (**ATLAS**). The two formulations give the same core even though the embedding allows the grand coalition to dispose of worth: Proposition 2.6 forces efficiency. Theorem 3.2 is the sharper exact-division statement, in which the improving vector divides $v(S)$ exactly: `MathlibExt.GameTheory.ShapleyValue.CoopGame.blocks_iff_exact_division` says that $S$ blocks $x$ in the embedding exactly when $S$ is nonempty and some $y$ has $\sum_{i \in S} y_i = v(S)$ and $x_i < y_i$ for every $i \in S$ ([ExactCoalitionBlocking.lean](../../../MathlibExt/GameTheory/ExactCoalitionBlocking.lean)). With `blocks_toNTUGame_iff` this is Theorem 3.2 (**ATLAS**).
 
-> **Proposition 3.4 (course proof).** The core is the intersection of finitely many closed half-spaces and one hyperplane, so it is a closed convex polyhedron, possibly empty.
+> **Proposition 3.4 (ATLAS; course proof).** The core is the intersection of finitely many closed half-spaces and one hyperplane, so it is a closed convex polyhedron, possibly empty.
 
-> **Proposition 3.5 (OR Exercise 261.2; course proof).** Call $v$ *zero-sum* if $v(S) + v(N \setminus S) = v(N)$ for every $S$. A zero-sum game that is not additive has an empty core.
+In ATLAS: `MathlibExt.GameTheory.BondarevaShapleyWanted.setOf_isCoreAllocation_eq` writes the core as the hyperplane $\sum_i x_i = v(N)$ intersected with one closed half-space $v(S) \le x(S)$ per coalition, and `MathlibExt.GameTheory.BondarevaShapleyWanted.isClosed_setOf_isCoreAllocation` and `MathlibExt.GameTheory.BondarevaShapleyWanted.convex_setOf_isCoreAllocation` give closedness and convexity (**ATLAS**; [ImputationsAndCore.lean](../../../MathlibExt/GameTheory/ImputationsAndCore.lean)). "Polyhedron" here means that explicit finite intersection.
+
+> **Proposition 3.5 (OR Exercise 261.2; ATLAS; course proof).** Call $v$ *zero-sum* if $v(S) + v(N \setminus S) = v(N)$ for every $S$. A zero-sum game that is not additive has an empty core.
+
+In ATLAS it is `MathlibExt.GameTheory.BondarevaShapleyWanted.not_exists_isCoreAllocation_of_zeroSum`, with the zero-sum condition as a hypothesis and "not additive" as `¬ IsAdditive v`; its two steps are `MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation.charFun_eq_sum_of_zeroSum` (a core allocation is exact on every coalition) and `MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation.isAdditive_of_zeroSum` (**ATLAS**; [AdditiveGames.lean](../../../MathlibExt/GameTheory/AdditiveGames.lean)).
 
 **Coalitions, not strategies.** A Nash equilibrium of a strategic game asks whether a single player gains by changing strategy, and ATLAS's `MathlibExt.GameTheory.isKResilient_one_iff_isPureNash` identifies 1-resilience with pure Nash equilibrium for cost games (**ATLAS**). Blocking in a coalitional game involves no strategies: it compares a coalition's worth with what the proposal gives its members.
 
@@ -53,7 +57,9 @@ OR calls this description "obviously equivalent". In ATLAS it is the definition:
 - Theorem 3.2 and the equality case of Exercise 2: [ExactCoalitionBlocking.lean](../../../MathlibExtTest/GameTheory/ExactCoalitionBlocking.lean) builds an exact-division witness with `blocks_iff_exact_division` and checks that a singleton paid exactly its worth does not block.
 - The empty coalition: `MathlibExt.GameTheory.NTUGame.not_blocks_empty`, used in [NontransferableUtility.lean](../../../MathlibExtTest/GameTheory/NontransferableUtility.lean), which also checks that the grand coalition blocks a wasteful profile.
 - Corollary 3.3 is the definition `IsCoreAllocation` together with `mem_core_toNTUGame_iff`.
-- Proposition 3.4, Proposition 3.5 and Exercises 1, 3, 4 and 6 have written proofs only.
+- Exercise 2: [ImputationsAndCore.lean](../../../MathlibExtTest/GameTheory/ImputationsAndCore.lean) checks that $(1/3, 1/3, 1/3)$ is a core allocation of OR Example 259.1 with $\alpha = 2/3$, uses convexity to average two core allocations, and checks that the core is closed even when empty and that with no players every profile is a core allocation.
+- Proposition 3.5: [AdditiveGames.lean](../../../MathlibExtTest/GameTheory/AdditiveGames.lean) checks that the three-player majority game is zero-sum and not additive, so its core is empty, and that an additive game is zero-sum with a core allocation exact on every coalition.
+- Exercises 1, 3, 4 and 6 have written solutions only.
 
 ## Boundary mistakes
 
