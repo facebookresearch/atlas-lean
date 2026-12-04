@@ -49,9 +49,10 @@ example : ¬ (2 + 2 + 10 ≤ 12) := by decide
 /-- `[1]` is a no-instance of PARTITION, so its knapsack instance is infeasible. -/
 example : ¬ MultipleKnapsackFeasible
     (vetoKnapsack (partitionToVeto [1]).1 (partitionToVeto [1]).2.1 0 (1 + 2)) := fun h => by
-  have := (vetoManipulable_iff_vetoKnapsack (partitionToVeto [1]).1 (partitionToVeto [1]).2.1
-    (p := 0) (by decide)).mpr h
-  obtain ⟨s, hs, he⟩ := (partitionToVeto_iff [1]).mp this
+  have := (vetoKnapsack_feasible_iff (partitionToVeto [1]).1 (partitionToVeto [1]).2.1 0).mp h
+  rw [lowOpponent_zero, highOpponent_zero, vetoCount_partitionToVeto_zero,
+    vetoCount_partitionToVeto_one, vetoCount_partitionToVeto_two] at this
+  obtain ⟨s, hs, he⟩ := (partitionToVeto_sublist_iff [1]).mp this
   rcases List.sublist_cons_iff.mp hs with hs | ⟨r, rfl, hr⟩
   · rw [List.sublist_nil.mp hs] at he
     simp at he
@@ -62,8 +63,9 @@ example : ¬ MultipleKnapsackFeasible
 example (ks : List ℕ) : PartitionFeasible ks ↔ MultipleKnapsackFeasible
     (vetoKnapsack (partitionToVeto ks).1 (partitionToVeto ks).2.1 0
       ((partitionToVeto ks).2.1.length + 2)) := by
-  rw [← partitionToVeto_iff]
-  exact vetoManipulable_iff_vetoKnapsack _ _ (partitionToVeto_wellFormed ks).2
+  rw [vetoKnapsack_feasible_iff, lowOpponent_zero, highOpponent_zero,
+    vetoCount_partitionToVeto_zero, vetoCount_partitionToVeto_one, vetoCount_partitionToVeto_two]
+  exact (partitionToVeto_sublist_iff ks).symm
 
 /-- With target `ws.length + 3` the instance is never feasible. -/
 example : ¬ MultipleKnapsackFeasible
@@ -80,11 +82,14 @@ example : vetoKnapsack [([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] [3] 1 3 
 
 /-- Target `1`: honest vetoes `3` against `1`, `1` against `0`, `2` against `2`; one manipulator
 of weight `3`. Vetoing `0` gives totals `4, 3, 2`: `1` loses to `2`. Vetoing `2` gives
-`1, 3, 5`: `1` still loses to `0`. So no manipulation works. -/
-theorem noManipulation :
-    ¬ VetoManipulable [([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] [3] 1 := by
-  rw [vetoManipulable_iff_sublist]
-  rintro ⟨-, s, hs, h1, h2⟩
+`1, 3, 5`: `1` still loses to `0`. So the weight split fails. -/
+theorem noSplit : ¬ ∃ s : List ℕ, s.Sublist [3] ∧
+    vetoCount [([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] 1 <
+      vetoCount [([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] (lowOpponent 1) + s.sum ∧
+    vetoCount [([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] 1 <
+      vetoCount [([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] (highOpponent 1) +
+        ([3].sum - s.sum) := by
+  rintro ⟨s, hs, h1, h2⟩
   rcases List.sublist_cons_iff.mp hs with hs | ⟨r, rfl, hr⟩
   · rw [List.sublist_nil.mp hs] at h1 h2
     revert h1 h2
@@ -95,7 +100,15 @@ theorem noManipulation :
 
 example : ¬ MultipleKnapsackFeasible
     (vetoKnapsack [([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] [3] 1 (1 + 2)) := fun h =>
-  noManipulation ((vetoManipulable_iff_vetoKnapsack _ [3] (p := 1) (by decide)).mpr h)
+  noSplit ((vetoKnapsack_feasible_iff _ [3] 1).mp h)
+
+/-- No linear ballot of the single manipulator puts `1` strictly least. -/
+example : ¬ ∃ T : List (List ℕ), T.length = [3].length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
+    ∀ c < 3, c ≠ 1 →
+      vetoCount ([([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] ++ T.zip [3]) 1 <
+        vetoCount ([([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] ++ T.zip [3]) c := by
+  rw [exists_ballots_iff_sublist _ _ (by decide)]
+  exact noSplit
 
 /-- Target `1`, honest vetoes `2` against `1`, `1` against each of `0` and `2`; manipulators of
 weights `2, 2`: one vetoes `0` and one vetoes `2`, giving totals `3, 2, 3`. The knapsack instance
@@ -104,12 +117,20 @@ has `W = 4`, `M = 7` (low opponent `0`, high opponent `2`): items `(2, 1), (2, 1
 example : vetoKnapsack [([0, 2, 1], 2), ([1, 2, 0], 1), ([0, 1, 2], 1)] [2, 2] 1 4 =
     ([(2, 1), (2, 1), (10, 1), (17, 1)], [12, 19], 4) := by decide
 
-example : VetoManipulable [([0, 2, 1], 2), ([1, 2, 0], 1), ([0, 1, 2], 1)] [2, 2] 1 :=
-  (vetoManipulable_iff_vetoKnapsack _ _ (by decide)).mpr
-    ⟨[0, 1, 0, 1], by decide, by decide, by decide, by decide⟩
+/-- The packing `[0, 1, 0, 1]` gives ballots: the manipulator in the first knapsack vetoes `0`,
+the one in the second vetoes `2`. -/
+example : ∃ T : List (List ℕ), T.length = [2, 2].length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
+    ∀ c < 3, c ≠ 1 →
+      vetoCount ([([0, 2, 1], 2), ([1, 2, 0], 1), ([0, 1, 2], 1)] ++ T.zip [2, 2]) 1 <
+        vetoCount ([([0, 2, 1], 2), ([1, 2, 0], 1), ([0, 1, 2], 1)] ++ T.zip [2, 2]) c :=
+  (exists_ballots_iff_sublist _ _ (by decide)).mpr ((vetoKnapsack_feasible_iff _ _ 1).mp
+    ⟨[0, 1, 0, 1], by decide, by decide, by decide, by decide⟩)
 
-example : VetoManipulable [([0, 2, 1], 2), ([1, 2, 0], 1), ([0, 1, 2], 1)] [2, 2] 1 :=
-  ⟨[vetoBallot 0, vetoBallot 2], rfl, by decide, by decide⟩
+example : ∀ c < 3, c ≠ 1 →
+    vetoCount ([([0, 2, 1], 2), ([1, 2, 0], 1), ([0, 1, 2], 1)] ++
+      [vetoBallot 0, vetoBallot 2].zip [2, 2]) 1 <
+    vetoCount ([([0, 2, 1], 2), ([1, 2, 0], 1), ([0, 1, 2], 1)] ++
+      [vetoBallot 0, vetoBallot 2].zip [2, 2]) c := by decide
 
 /-! ## The arithmetic core -/
 

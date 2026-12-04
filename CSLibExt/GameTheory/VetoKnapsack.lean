@@ -12,11 +12,11 @@ public import CSLibExt.GameTheory.VetoPartition
 public import CSLibExt.Computability.Complexity.Karp.MultipleKnapsack
 
 /-!
-# Veto manipulation with three candidates as a MULTIPLE KNAPSACK instance
+# The veto weight split as a MULTIPLE KNAPSACK instance
 
 The arithmetic content of a reduction from constructive coalitional weighted manipulation under
-veto with three candidates (`VetoManipulable`) to MULTIPLE KNAPSACK
-(`MultipleKnapsackFeasible`).
+veto with three candidates to MULTIPLE KNAPSACK (`MultipleKnapsackFeasible`): the weight-split
+condition of `exists_ballots_iff_sublist` is the feasibility of a two-knapsack instance.
 
 Let `W` be the total manipulator weight, `v` the honest weight vetoing the target `p`, and
 `e₁`, `e₂` the honest weights vetoing the two other candidates. With `M = W + e₁ + e₂ + 1`,
@@ -28,8 +28,8 @@ With target `ws.length + 2` every item must be packed. `F₂` does not fit in th
 because `M > W + e₂`, and `F₁` and `F₂` do not fit together in the second, because
 `M > W + e₁`. So `F₁` goes in the first knapsack and `F₂` in the second. The manipulators in the
 first knapsack, of total weight `A`, are those vetoing the first other candidate, and the two
-capacity constraints become `v < e₂ + (W - A)` and `v < e₁ + A`: the honest-totals condition of
-`vetoManipulable_iff_sublist`.
+capacity constraints become `v < e₂ + (W - A)` and `v < e₁ + A`: the weight-split condition of
+`exists_ballots_iff_sublist`.
 
 Main results:
 
@@ -38,9 +38,9 @@ Main results:
   `v < e₂ + (ws.sum - s.sum)`.
 * `vetoKnapsackOf_not_feasible`: with target `ws.length + 3` it is never feasible, since the
   total value of all items is `ws.length + 2`.
-* `vetoManipulable_iff_vetoKnapsack`: for a candidate `p < 3`, the manipulators can make `p`
-  the unique veto winner exactly when `vetoKnapsack S ws p (ws.length + 2)` is feasible. Here
-  the two other candidates are taken in increasing order.
+* `vetoKnapsack_feasible_iff`: `vetoKnapsack S ws p (ws.length + 2)`, built from the honest veto
+  counts of `p`, `lowOpponent p` and `highOpponent p`, is feasible exactly when the weight-split
+  condition of `exists_ballots_iff_sublist` holds for `S`, `ws` and `p`.
 
 Only instance semantics are covered here; encodings and running times are not.
 -/
@@ -56,12 +56,6 @@ against the target and `e₁`, `e₂` against the two other candidates, and targ
 def vetoKnapsackOf (ws : List ℕ) (v e₁ e₂ t : ℕ) : MultipleKnapsackInstance :=
   (ws.map (·, 1) ++ [(v + 1 + (ws.sum + e₁ + e₂ + 1), 1), (v + 1 + 2 * (ws.sum + e₁ + e₂ + 1), 1)],
     [ws.sum + e₂ + (ws.sum + e₁ + e₂ + 1), ws.sum + e₁ + 2 * (ws.sum + e₁ + e₂ + 1)], t)
-
-/-- The smaller of the two candidates other than `p`. -/
-def lowOpponent (p : ℕ) : ℕ := if p = 0 then 1 else 0
-
-/-- The larger of the two candidates other than `p`. -/
-def highOpponent (p : ℕ) : ℕ := if p = 2 then 1 else 2
 
 /-- The multiple-knapsack instance of a veto manipulation instance `(S, ws, p)` with target
 value `t`: `vetoKnapsackOf` applied to the honest veto weights of `p`, `lowOpponent p` and
@@ -302,39 +296,17 @@ theorem vetoKnapsackOf_not_feasible (ws : List ℕ) (v e₁ e₂ : ℕ) :
   have := packed_le ws A
   split_ifs at hv <;> omega
 
-/-! ### Veto manipulation -/
+/-! ### Veto counts -/
 
-private theorem exists_complement {s ws : List ℕ} (h : s.Sublist ws) :
-    ∃ r : List ℕ, r.Sublist ws ∧ s.sum + r.sum = ws.sum := by
-  induction h with
-  | slnil => exact ⟨[], .slnil, rfl⟩
-  | cons a _ ih =>
-    obtain ⟨r, hr, he⟩ := ih
-    exact ⟨a :: r, hr.cons_cons a, by simp only [List.sum_cons]; omega⟩
-  | cons_cons a _ ih =>
-    obtain ⟨r, hr, he⟩ := ih
-    exact ⟨r, hr.cons a, by simp only [List.sum_cons]; omega⟩
-
-/-- The honest-totals condition is symmetric in the two other candidates: swap the sublist for
-its complement. -/
-private theorem honest_swap (ws : List ℕ) (v e₁ e₂ : ℕ) :
-    (∃ s : List ℕ, s.Sublist ws ∧ v < e₁ + s.sum ∧ v < e₂ + (ws.sum - s.sum)) →
-      ∃ s : List ℕ, s.Sublist ws ∧ v < e₂ + s.sum ∧ v < e₁ + (ws.sum - s.sum) := by
-  rintro ⟨s, hs, h1, h2⟩
-  obtain ⟨r, hr, he⟩ := exists_complement hs
-  exact ⟨r, hr, by omega, by omega⟩
-
-/-- **Veto manipulation as MULTIPLE KNAPSACK.** For a candidate `p < 3` and arbitrary ballots
-`S`, the manipulators with weights `ws` can make `p` the unique veto winner exactly when
-`vetoKnapsack S ws p (ws.length + 2)` is feasible. -/
-theorem vetoManipulable_iff_vetoKnapsack (S : List (List ℕ × ℕ)) (ws : List ℕ) {p : ℕ}
-    (hp : p < 3) :
-    VetoManipulable S ws p ↔ MultipleKnapsackFeasible (vetoKnapsack S ws p (ws.length + 2)) := by
-  rw [vetoManipulable_iff_sublist, and_iff_right hp, vetoKnapsack, vetoKnapsackOf_feasible_iff]
-  interval_cases p
-  · exact Iff.rfl
-  · exact ⟨honest_swap _ _ _ _, honest_swap _ _ _ _⟩
-  · exact Iff.rfl
+/-- **The weight split as MULTIPLE KNAPSACK.** `vetoKnapsack S ws p` with target
+`ws.length + 2` is feasible exactly when some sublist `s` of `ws` satisfies
+`vetoCount S p < vetoCount S (lowOpponent p) + s.sum` and
+`vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum)`. -/
+theorem vetoKnapsack_feasible_iff (S : List (List ℕ × ℕ)) (ws : List ℕ) (p : ℕ) :
+    MultipleKnapsackFeasible (vetoKnapsack S ws p (ws.length + 2)) ↔
+      ∃ s : List ℕ, s.Sublist ws ∧ vetoCount S p < vetoCount S (lowOpponent p) + s.sum ∧
+        vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum) :=
+  vetoKnapsackOf_feasible_iff _ _ _ _
 
 /-- `vetoKnapsack` with target `ws.length + 3` is never feasible. -/
 theorem vetoKnapsack_not_feasible (S : List (List ℕ × ℕ)) (ws : List ℕ) (p : ℕ) :
