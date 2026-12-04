@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.GameTheory.PrisonersDilemmaStageGame
 public import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.FinCases
 
 /-! Examples for `MathlibExt.GameTheory.PrisonersDilemmaStageGame`. In the prisoner's dilemma
 `(T, R, P, S) = (5, 3, 1, 0)` the four payoff cells of each player are read from
@@ -69,13 +68,13 @@ theorem test_classic_dominance_witness_values :
 
 /-- Mutual defection is a Nash equilibrium of the `(5, 3, 1, 0)` stage game. -/
 theorem test_classic_defect_nash : (symmetricGame Payoffs.classic.stage).IsNash fun _ => false :=
-  (Payoffs.classic.stageGame_isNash_iff Payoffs.classic_reward_lt_temptation
+  (Payoffs.classic.symmetricGame_stage_isNash_iff Payoffs.classic_reward_lt_temptation
     Payoffs.classic_sucker_lt_punishment _).2 rfl
 
 /-- Mutual cooperation is not a Nash equilibrium of the `(5, 3, 1, 0)` stage game. -/
 theorem test_classic_cooperate_not_nash :
     ¬ (symmetricGame Payoffs.classic.stage).IsNash fun _ => true := by
-  rw [Payoffs.classic.stageGame_isNash_iff Payoffs.classic_reward_lt_temptation
+  rw [Payoffs.classic.symmetricGame_stage_isNash_iff Payoffs.classic_reward_lt_temptation
     Payoffs.classic_sucker_lt_punishment]
   intro h
   simpa using congrFun h 0
@@ -84,8 +83,8 @@ theorem test_classic_cooperate_not_nash :
 theorem test_classic_asymmetric_not_nash :
     ¬ (symmetricGame Payoffs.classic.stage).IsNash (prof true false) ∧
       ¬ (symmetricGame Payoffs.classic.stage).IsNash (prof false true) := by
-  rw [Payoffs.classic.stageGame_isNash_iff Payoffs.classic_reward_lt_temptation
-    Payoffs.classic_sucker_lt_punishment, Payoffs.classic.stageGame_isNash_iff
+  rw [Payoffs.classic.symmetricGame_stage_isNash_iff Payoffs.classic_reward_lt_temptation
+    Payoffs.classic_sucker_lt_punishment, Payoffs.classic.symmetricGame_stage_isNash_iff
     Payoffs.classic_reward_lt_temptation Payoffs.classic_sucker_lt_punishment]
   constructor
   · intro h
@@ -123,9 +122,9 @@ defects is a stage equilibrium: the cooperator is indifferent between `S` and `P
 defector earns `T > R`. -/
 theorem test_boundarySP_asymmetric_nash :
     (symmetricGame boundarySP.stage).IsNash (prof true false) := by
-  rw [StrategicGame.isNash_iff_update_le]
-  intro i t
-  fin_cases i <;> cases t <;> norm_num [symmetricGame, Payoffs.stage, boundarySP, prof]
+  rw [StrategicGame.isNash_iff_update_le, Fin.forall_fin_two]
+  constructor <;> intro t <;> cases t <;>
+    norm_num [symmetricGame, Payoffs.stage, boundarySP, prof]
 
 /-- At the boundary `S = P`, the asymmetric equilibrium differs from mutual defection, so the
 uniqueness conclusion fails without `S < P`. -/
