@@ -16,7 +16,7 @@ $\omega$ on $M$, $[X]^*(\omega)=\omega([X])\cdot\mathrm{Vol}$.
 
 - [The volume form on R^k](volume-form.md)
 - [Infinitesimal parallelepipeda](infinitesimal-parallelepipeda.md)
-- [Pullback of combinatorial forms commutes with the coboundary](../coboundary-and-wedge-products/pullback-of-forms.md)
+- [Pullbacks of combinatorial forms](pullbacks-of-combinatorial-forms.md)
 - [Simplicial differential forms](simplicial-differential-form.md)
 - [Cubical differential forms](cubical-differential-form.md)
 
