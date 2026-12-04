@@ -325,7 +325,10 @@ theorem founderSFS_half (f : ℝ) :
 /-! ### The random two-type model -/
 
 /-- **Law of the interarrival times.** `arrivalLaw` is the product, on `ℕ → ℝ`, of countably
-many copies of Mathlib's exponential law `expMeasure 1` of rate `1`. -/
+many copies of Mathlib's exponential law `expMeasure 1` of rate `1`.
+
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4
+(interarrival times of a Poisson process). -/
 noncomputable def arrivalLaw : Measure (ℕ → ℝ) :=
   haveI := isProbabilityMeasure_expMeasure (one_pos : (0 : ℝ) < 1)
   Measure.infinitePi fun _ : ℕ => expMeasure 1
@@ -338,7 +341,10 @@ instance isProbabilityMeasure_arrivalLaw : IsProbabilityMeasure arrivalLaw := by
 /-- **Founding times of the type-1 families.** For interarrival times `e`,
 `mutationTime l₀ u₁ V₀ e i = l₀⁻¹ log (l₀ Γ_{i+1} / (u₁ V₀))`, where
 `Γ_{i+1} = e 0 + ⋯ + e i` is `ProbabilityTheory.PoissonProcess.arrivalTime`; Mathlib's `log` has
-`log 0 = 0` and `log (-x) = log x`. -/
+`log 0 = 0` and `log (-x) = log x`.
+
+Source: H.-R. Tung, R. Durrett, PLoS Comput. Biol. 17 (2021) e1008701, A two-type model and
+Limit theorems (type-0 to type-1 mutations at rate `u₁` from `Z₀*(t) = V₀ e^{λ₀ t}`). -/
 noncomputable def mutationTime (l₀ u₁ V₀ : ℝ) (e : ℕ → ℝ) (i : ℕ) : ℝ :=
   l₀⁻¹ * Real.log
     (l₀ * PoissonProcess.arrivalTime (fun k (e : ℕ → ℝ) => e k) (i + 1) e / (u₁ * V₀))
@@ -348,14 +354,20 @@ noncomputable def mutationTime (l₀ u₁ V₀ : ℝ) (e : ℕ → ℝ) (i : ℕ
 `popSize 1 1 (1 - l₁) (t - s_i) (ω i)` when `s_i = mutationTime l₀ u₁ V₀ e i ≤ t`, and of `0`
 otherwise: family `i` is the birth–death cell tree of `BirthDeathTumourTree` with one founder,
 birth rate `1` and death rate `1 - l₁`, observed `t - s_i` after its founding. The sum is
-Mathlib's `tsum` (`0` for a series that is not summable). -/
+Mathlib's `tsum` (`0` for a series that is not summable).
+
+Source: H.-R. Tung, R. Durrett, PLoS Comput. Biol. 17 (2021) e1008701, A two-type model and
+Limit theorems (the type-1 population `Z₁*(t)` with `a₁ = 1`). -/
 noncomputable def typeOneSize (l₀ l₁ u₁ V₀ t : ℝ) (p : (ℕ → ℝ) × (ℕ → Noise)) : ℝ :=
   ∑' i, if mutationTime l₀ u₁ V₀ p.1 i ≤ t then
     (popSize 1 1 (1 - l₁) (t - mutationTime l₀ u₁ V₀ p.1 i) (p.2 i) : ℝ) else 0
 
 /-- **Law of the two-type model.** `twoTypeLaw` is the product of `arrivalLaw` (interarrival
 times of the type-1 mutations) and countably many copies of `noiseLaw 0` (noise of the type-1
-families; `typeOneSize` reads no mutation counts). -/
+families; `typeOneSize` reads no mutation counts).
+
+Source: H.-R. Tung, R. Durrett, PLoS Comput. Biol. 17 (2021) e1008701, A two-type model and
+Limit theorems. -/
 noncomputable def twoTypeLaw : Measure ((ℕ → ℝ) × (ℕ → Noise)) :=
   arrivalLaw.prod (Measure.infinitePi fun _ : ℕ => noiseLaw 0)
 

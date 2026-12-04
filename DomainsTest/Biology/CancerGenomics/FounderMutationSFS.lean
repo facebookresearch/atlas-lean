@@ -22,7 +22,7 @@ Concrete values, positive and negative, of every definition of
 
 @[expose] public section
 
-open MeasureTheory Real
+open MeasureTheory ProbabilityTheory Real
 open scoped unitInterval
 open Domains.Biology.CancerGenomics.FounderMutationSFS
 open Domains.Biology.CancerGenomics.BirthDeathTumourTree
@@ -153,6 +153,68 @@ example : twoTypeLaw ≠ 0 := by
   have h1 := measure_univ (μ := twoTypeLaw)
   rw [h] at h1
   simp at h1
+
+/-- Each interarrival time has the exponential law of rate `1`. -/
+theorem arrivalLaw_map_eval (k : ℕ) : arrivalLaw.map (fun e => e k) = expMeasure 1 := by
+  have := isProbabilityMeasure_expMeasure (one_pos : (0 : ℝ) < 1)
+  unfold arrivalLaw
+  exact (measurePreserving_eval_infinitePi (fun _ : ℕ => expMeasure 1) k).map_eq
+
+/-- The rate is `1`, not `2`: the distribution functions differ at `1`. -/
+example : arrivalLaw.map (fun e => e 0) ≠ expMeasure 2 := by
+  rw [arrivalLaw_map_eval]
+  intro h
+  have h1 := cdf_expMeasure_eq (one_pos : (0 : ℝ) < 1) 1
+  have h2 := cdf_expMeasure_eq (two_pos : (0 : ℝ) < 2) 1
+  rw [h] at h1
+  rw [h1] at h2
+  norm_num at h2
+
+/-- The first marginal of the two-type law is `arrivalLaw`. -/
+theorem twoTypeLaw_map_fst : twoTypeLaw.map Prod.fst = arrivalLaw := by
+  unfold twoTypeLaw
+  rw [Measure.map_fst_prod, measure_univ, one_smul]
+
+/-- The mutation count of the founder of family `0` is `0` almost surely (`noiseLaw 0`). -/
+theorem twoTypeLaw_map_count :
+    twoTypeLaw.map (fun p => (p.2 0 (0, [])).2.2) = poissonMeasure 0 := by
+  have m1 : Measurable (Prod.snd : (ℕ → ℝ) × (ℕ → Noise) → ℕ → Noise) := measurable_snd
+  have m2 : Measurable (fun w : ℕ → Noise => w 0) := measurable_pi_apply 0
+  have m3 : Measurable (fun ω : Noise => ω (0, [])) := measurable_pi_apply _
+  have m4 : Measurable (fun c : CellNoise => c.2.2) := measurable_snd.snd
+  have h1 : twoTypeLaw.map Prod.snd = Measure.infinitePi fun _ : ℕ => noiseLaw 0 := by
+    unfold twoTypeLaw
+    rw [Measure.map_snd_prod, measure_univ, one_smul]
+  have h2 : (Measure.infinitePi fun _ : ℕ => noiseLaw 0).map (fun w : ℕ → Noise => w 0) =
+      noiseLaw 0 :=
+    (measurePreserving_eval_infinitePi (fun _ : ℕ => noiseLaw 0) 0).map_eq
+  have h3 : (noiseLaw 0).map (fun ω : Noise => ω (0, [])) = cellLaw 0 := by
+    unfold noiseLaw
+    exact (measurePreserving_eval_infinitePi (fun _ : Cell => cellLaw 0) (0, [])).map_eq
+  calc twoTypeLaw.map (fun p => (p.2 0 (0, [])).2.2)
+      = (((twoTypeLaw.map Prod.snd).map (fun w : ℕ → Noise => w 0)).map
+          (fun ω : Noise => ω (0, []))).map (fun c : CellNoise => c.2.2) := by
+        rw [Measure.map_map m4 m3, Measure.map_map (m4.comp m3) m2,
+          Measure.map_map ((m4.comp m3).comp m2) m1]
+        rfl
+    _ = ((cellLaw 0).map Prod.snd).map Prod.snd := by
+        rw [h1, h2, h3, Measure.map_map measurable_snd measurable_snd]
+        rfl
+    _ = poissonMeasure 0 := by
+        unfold cellLaw
+        rw [Measure.map_snd_prod, measure_univ, one_smul, Measure.map_snd_prod, measure_univ,
+          one_smul]
+
+/-- The noise is `noiseLaw 0`, not `noiseLaw 1`: the count is not `Poisson(1)`. -/
+example : twoTypeLaw.map (fun p => (p.2 0 (0, [])).2.2) ≠ poissonMeasure 1 := by
+  rw [twoTypeLaw_map_count]
+  intro h
+  have h0 := congrArg (fun μ : Measure ℕ => μ.real {0}) h
+  simp only [poissonMeasure_real_singleton] at h0
+  norm_num at h0
+  have he : Real.exp (-1) < 1 := by
+    simp
+  linarith
 
 theorem mutationTime_ones (i : ℕ) :
     mutationTime (1 / 2) (1 / 2) 1 (fun _ => 1) i = 2 * Real.log ((i : ℝ) + 1) := by
