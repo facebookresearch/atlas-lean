@@ -17,10 +17,14 @@ import Mathlib.MeasureTheory.Measure.Real
 Building blocks for the Selfridge–Conway protocol on the cake `[0, 1]`, for Robertson–Webb
 valuations (`MathlibExt.GameTheory.FairDivision.RobertsonWebb.RWValuation`).
 
-* `cutFrom V x α` is the Robertson–Webb cut response `V.cut x α`, made total by a fallback that
-  is never used under the hypotheses of the lemmas. If `0 ≤ x ≤ y ≤ 1` and
-  `0 ≤ α ≤ V.eval x y`, the response lies in `[x, y]` and `(x, cutFrom V x α]` has value `α`
-  (`cutFrom_spec_of_le`): the cut never leaves the interval it was asked about.
+* `RWValuation.cutFrom V x α` is the Robertson–Webb cut response `V.cut x α`, made total by a
+  fallback that is never used under the hypotheses of the lemmas. If `0 ≤ x ≤ y ≤ 1` and
+  `0 ≤ α ≤ V.eval x y`, the response lies in `[x, y]` and `(x, V.cutFrom x α]` has value `α`
+  (`RWValuation.cutFrom_spec_of_le`): the cut never leaves the interval it was asked about.
+  These cut lemmas, and the evaluation facts `RWValuation.eval_nonneg`,
+  `RWValuation.eval_self` and `RWValuation.eval_mono_right`, are stated for any
+  Robertson–Webb valuation in the `RWValuation` namespace; the rest of the file is specific to
+  Selfridge–Conway.
 * `cell c l r` is the interval `[l, r]` when `c` is `true` and `(l, r]` otherwise. Every piece
   of the protocol is a cell; only a piece starting at the left end `0` of the cake is closed.
 * `ThreePieces` is an interval cut at two points into three consecutive cells. When the points
@@ -48,67 +52,72 @@ No trisection oracle is assumed: both cut points are answers of `RWValuation.cut
 set_option autoImplicit false
 
 open Function MeasureTheory Set
-open MathlibExt.GameTheory.FairDivision.RobertsonWebb
 
-namespace MathlibExt.GameTheory.FairDivision.SelfridgeConway
+namespace MathlibExt.GameTheory.FairDivision.RobertsonWebb
 
 /-! ### Evaluation queries -/
 
 /-- Evaluation queries are nonnegative. -/
-theorem eval_nonneg (V : RWValuation) (x y : ℝ) : 0 ≤ V.eval x y :=
+theorem RWValuation.eval_nonneg (V : RWValuation) (x y : ℝ) : 0 ≤ V.eval x y :=
   measureReal_nonneg
 
 /-- The empty interval `(x, x]` has value zero. -/
-theorem eval_self (V : RWValuation) (x : ℝ) : V.eval x x = 0 := by
+theorem RWValuation.eval_self (V : RWValuation) (x : ℝ) : V.eval x x = 0 := by
   simp [RWValuation.eval]
 
-/-- Evaluation queries are monotone in the right endpoint. -/
-theorem eval_mono_right (V : RWValuation) {x y z : ℝ} (hxy : x ≤ y) (hyz : y ≤ z) :
+/-- Evaluation queries are monotone in the right endpoint. For `y < x` the left side is the value
+of the empty interval `(x, y]`. -/
+theorem RWValuation.eval_mono_right (V : RWValuation) {x y z : ℝ} (hyz : y ≤ z) :
     V.eval x y ≤ V.eval x z := by
-  have h := V.eval_add_eval hxy hyz
-  have h0 := eval_nonneg V y z
-  linarith
+  have := V.probability
+  exact measureReal_mono (Ioc_subset_Ioc_right hyz)
 
 /-! ### Cut queries inside an interval -/
 
 /-- The Robertson–Webb cut response `V.cut x α`, the least `z ∈ [x, 1]` with
 `V.eval x z = α`, whenever `x ∈ [0, 1]` and `0 ≤ α ≤ V.eval x 1`. Outside that range the
 query is not asked, and the value `x` is a fallback that no lemma below uses. -/
-noncomputable def cutFrom (V : RWValuation) (x α : ℝ) : ℝ :=
+noncomputable def RWValuation.cutFrom (V : RWValuation) (x α : ℝ) : ℝ :=
   if h : x ∈ Icc (0 : ℝ) 1 ∧ α ∈ Icc (0 : ℝ) (V.eval x 1) then V.cut x α h.1 h.2 else x
 
-/-- `cutFrom` is the cut response on the range where the cut query is asked. -/
-theorem cutFrom_eq_cut (V : RWValuation) {x α : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
-    (hα : α ∈ Icc (0 : ℝ) (V.eval x 1)) : cutFrom V x α = V.cut x α hx hα := by
-  unfold cutFrom
+/-- `V.cutFrom` is the cut response on the range where the cut query is asked. -/
+theorem RWValuation.cutFrom_eq_cut (V : RWValuation) {x α : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
+    (hα : α ∈ Icc (0 : ℝ) (V.eval x 1)) : V.cutFrom x α = V.cut x α hx hα := by
+  unfold RWValuation.cutFrom
   exact dite_eq_left ⟨hx, hα⟩
 
-/-- `cutFrom V x α` is the least point of `[x, 1]` at which `(x, ·]` is worth `α`. -/
-theorem isLeast_cutFrom (V : RWValuation) {x α : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
+/-- `V.cutFrom x α` is the least point of `[x, 1]` at which `(x, ·]` is worth `α`. -/
+theorem RWValuation.isLeast_cutFrom (V : RWValuation) {x α : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
     (hα : α ∈ Icc (0 : ℝ) (V.eval x 1)) :
-    IsLeast {z ∈ Icc x 1 | V.eval x z = α} (cutFrom V x α) := by
-  rw [cutFrom_eq_cut V hx hα]
+    IsLeast {z ∈ Icc x 1 | V.eval x z = α} (V.cutFrom x α) := by
+  rw [V.cutFrom_eq_cut hx hα]
   exact V.cut_spec x α hx hα
 
 /-- **A cut inside an interval stays inside it.** If `0 ≤ x ≤ y ≤ 1` and
-`0 ≤ α ≤ V.eval x y`, the cut response `cutFrom V x α` lies in `[x, y]` and `(x, cutFrom V x α]`
-is worth `α`. -/
-theorem cutFrom_spec_of_le (V : RWValuation) {x y α : ℝ} (hx0 : 0 ≤ x) (hxy : x ≤ y)
-    (hy1 : y ≤ 1) (hα0 : 0 ≤ α) (hαy : α ≤ V.eval x y) :
-    x ≤ cutFrom V x α ∧ cutFrom V x α ≤ y ∧ V.eval x (cutFrom V x α) = α := by
+`0 ≤ α ≤ V.eval x y`, the cut response `V.cutFrom x α` lies in `[x, y]` and
+`(x, V.cutFrom x α]` is worth `α`. -/
+theorem RWValuation.cutFrom_spec_of_le (V : RWValuation) {x y α : ℝ} (hx0 : 0 ≤ x)
+    (hxy : x ≤ y) (hy1 : y ≤ 1) (hα0 : 0 ≤ α) (hαy : α ≤ V.eval x y) :
+    x ≤ V.cutFrom x α ∧ V.cutFrom x α ≤ y ∧ V.eval x (V.cutFrom x α) = α := by
   have hx : x ∈ Icc (0 : ℝ) 1 := ⟨hx0, hxy.trans hy1⟩
-  have hα : α ∈ Icc (0 : ℝ) (V.eval x 1) := ⟨hα0, hαy.trans (eval_mono_right V hxy hy1)⟩
-  have hL := isLeast_cutFrom V hx hα
+  have hα : α ∈ Icc (0 : ℝ) (V.eval x 1) := ⟨hα0, hαy.trans (V.eval_mono_right hy1)⟩
+  have hL := V.isLeast_cutFrom hx hα
   obtain ⟨⟨hc, hc1⟩, hceval⟩ := hL.1
   refine ⟨hc, ?_, hceval⟩
   by_contra hcy
   replace hcy := lt_of_not_ge hcy
   rcases lt_or_eq_of_le hαy with hlt | heq
-  · have hmono := eval_mono_right V hxy hcy.le
+  · have hmono := V.eval_mono_right (x := x) hcy.le
     linarith
   · have hymem : y ∈ {z ∈ Icc x 1 | V.eval x z = α} := ⟨⟨hxy, hy1⟩, heq.symm⟩
     have hle := hL.2 hymem
     linarith
+
+end MathlibExt.GameTheory.FairDivision.RobertsonWebb
+
+open MathlibExt.GameTheory.FairDivision.RobertsonWebb
+
+namespace MathlibExt.GameTheory.FairDivision.SelfridgeConway
 
 /-! ### Cells -/
 
@@ -258,13 +267,12 @@ theorem piece_subset_whole (h : D.IsOrdered) (k : Fin 3) : D.piece k ⊆ D.whole
   rw [← iUnion_piece h]
   exact subset_iUnion D.piece k
 
-/-- The three pieces are pairwise disjoint. -/
-theorem pairwise_disjoint_piece (h : D.IsOrdered) : Pairwise (Disjoint on D.piece) := by
-  obtain ⟨h1, h2, h3⟩ := h
+/-- The three pieces are pairwise disjoint as soon as the two cut points are ordered. -/
+theorem pairwise_disjoint_piece (h : D.x₁ ≤ D.x₂) : Pairwise (Disjoint on D.piece) := by
   have h01 : Disjoint (D.piece 0) (D.piece 1) := disjoint_cell_Ioc _ _ _ _
   have h12 : Disjoint (D.piece 1) (D.piece 2) := disjoint_cell_Ioc false _ _ _
   have h02 : Disjoint (D.piece 0) (D.piece 2) :=
-    (disjoint_cell_Ioc D.closedLeft D.x₀ D.x₁ D.x₃).mono_right (Ioc_subset_Ioc_left h2)
+    (disjoint_cell_Ioc D.closedLeft D.x₀ D.x₁ D.x₃).mono_right (Ioc_subset_Ioc_left h)
   intro i j hij
   fin_cases i <;> fin_cases j
   all_goals first
@@ -277,12 +285,12 @@ end ThreePieces
 
 /-- The first cut of a trisection: the cut response `cut(x, V.eval x y / 3)`. -/
 noncomputable def trisect₁ (V : RWValuation) (x y : ℝ) : ℝ :=
-  cutFrom V x (V.eval x y / 3)
+  V.cutFrom x (V.eval x y / 3)
 
 /-- The second cut of a trisection: the cut response `cut(x₁, V.eval x y / 3)` from the first
 cut `x₁ = trisect₁ V x y`. -/
 noncomputable def trisect₂ (V : RWValuation) (x y : ℝ) : ℝ :=
-  cutFrom V (trisect₁ V x y) (V.eval x y / 3)
+  V.cutFrom (trisect₁ V x y) (V.eval x y / 3)
 
 /-- The trisection of the interval from `x` to `y` by `V`, closed at `x` exactly when `c`
 holds. -/
@@ -297,16 +305,16 @@ theorem trisect_spec (V : RWValuation) {x y : ℝ} (hx0 : 0 ≤ x) (hxy : x ≤ 
       V.eval (trisect₁ V x y) (trisect₂ V x y) = V.eval x y / 3 ∧
       V.eval (trisect₂ V x y) y = V.eval x y / 3 := by
   set t := V.eval x y with ht
-  have ht0 : 0 ≤ t := eval_nonneg V x y
+  have ht0 : 0 ≤ t := V.eval_nonneg x y
   obtain ⟨ha1, ha2, ha3⟩ :=
-    cutFrom_spec_of_le V hx0 hxy hy1 (α := t / 3) (by positivity) (by linarith)
+    V.cutFrom_spec_of_le hx0 hxy hy1 (α := t / 3) (by positivity) (by linarith)
   have hsplit1 := V.eval_add_eval ha1 ha2
   change x ≤ trisect₁ V x y at ha1
   change trisect₁ V x y ≤ y at ha2
   change V.eval x (trisect₁ V x y) = t / 3 at ha3
   change V.eval x (trisect₁ V x y) + V.eval (trisect₁ V x y) y = t at hsplit1
   obtain ⟨hb1, hb2, hb3⟩ :=
-    cutFrom_spec_of_le V (hx0.trans ha1) ha2 hy1 (α := t / 3) (by positivity) (by linarith)
+    V.cutFrom_spec_of_le (hx0.trans ha1) ha2 hy1 (α := t / 3) (by positivity) (by linarith)
   change trisect₁ V x y ≤ trisect₂ V x y at hb1
   change trisect₂ V x y ≤ y at hb2
   change V.eval (trisect₁ V x y) (trisect₂ V x y) = t / 3 at hb3
