@@ -26,7 +26,7 @@ abelian coefficient-category hypotheses.
 
 noncomputable section
 
-open CategoryTheory Limits
+open CategoryTheory Limits CategoryTheory.nerve
 
 universe v₁ v₂ u₁ u₂
 
@@ -37,173 +37,114 @@ variable {C : Type u₁} [Category.{v₁} C]
   [HasCoproducts.{max u₁ v₁} A]
   {M N P : CategoryTheory.Functor C A}
 
-/-- Degreewise map of coefficient bar objects induced by a natural transformation of coefficients.
--/
+/-- The degree-`n` coproduct map induced by `α : M ⟶ N` keeps each chain index
+`F : ComposableArrows C n` and applies `α.app F.left` to its coefficient. Its summand
+formula is `coefficientBarι M F ≫ coefficientBarMap α n = α.app F.left ≫ coefficientBarι N F`. -/
 noncomputable def coefficientBarMap (α : M ⟶ N) (n : ℕ) :
     coefficientBarObj M n ⟶ coefficientBarObj N n :=
   Limits.Sigma.map (f := coefficientBarFamily N n)
     (g := coefficientBarFamily M n) (fun F ↦ α.app F.left)
 
-/-- Formula for a coefficient bar map on a coproduct summand. -/
+/-- For `F : ComposableArrows C n`, the coefficient map acts on the `F`-summand
+at the left endpoint: `coefficientBarι M F ≫ coefficientBarMap α n =
+α.app F.left ≫ coefficientBarι N F`. -/
 @[reassoc (attr := simp)]
 theorem coefficientBarι_map (α : M ⟶ N) {n : ℕ}
     (F : ComposableArrows C n) :
     coefficientBarι M F ≫ coefficientBarMap α n =
       α.app F.left ≫ coefficientBarι N F := by
-  let η : Discrete.functor (coefficientBarFamily M n) ⟶
-      Discrete.functor (coefficientBarFamily N n) :=
-    Discrete.natTrans fun X ↦ α.app X.as.left
-  change colimit.ι (Discrete.functor (coefficientBarFamily M n))
-      (Discrete.mk F) ≫ colimMap η =
-    α.app F.left ≫
-      colimit.ι (Discrete.functor (coefficientBarFamily N n)) (Discrete.mk F)
-  exact ι_colimMap η (Discrete.mk F)
+  dsimp only [coefficientBarι, coefficientBarMap]
+  exact Sigma.ι_map (fun F : ComposableArrows C n ↦ α.app F.left) F
 
-/-- The degreewise coefficient bar map preserves identity natural transformations. -/
+/-- In degree `n`, the identity transformation induces the identity map:
+`coefficientBarMap (𝟙 M) n = 𝟙 (coefficientBarObj M n)`. -/
 @[simp]
 theorem coefficientBarMap_id (n : ℕ) :
     coefficientBarMap (𝟙 M) n = 𝟙 _ := by
-  apply coefficientBar_hom_ext M
-  intro F
-  rw [coefficientBarι_map]
-  change 𝟙 _ ≫ coefficientBarι M F = coefficientBarι M F ≫ 𝟙 _
-  rw [Category.id_comp, Category.comp_id]
+  change Limits.Sigma.map (fun F : ComposableArrows C n ↦ 𝟙 (M.obj F.left)) = 𝟙 _
+  exact Limits.Sigma.map_id
 
-/-- The degreewise coefficient bar map preserves composition of coefficient natural
-transformations. -/
+/-- For `α : M ⟶ N` and `β : N ⟶ P`, the degree-`n` map of their composite is
+`coefficientBarMap (α ≫ β) n = coefficientBarMap α n ≫ coefficientBarMap β n`. -/
 @[simp]
 theorem coefficientBarMap_comp (α : M ⟶ N) (β : N ⟶ P) (n : ℕ) :
     coefficientBarMap (α ≫ β) n =
       coefficientBarMap α n ≫ coefficientBarMap β n := by
+  change Limits.Sigma.map (fun F : ComposableArrows C n ↦ α.app F.left ≫ β.app F.left) =
+    Limits.Sigma.map (fun F : ComposableArrows C n ↦ α.app F.left) ≫
+      Limits.Sigma.map (fun F : ComposableArrows C n ↦ β.app F.left)
+  exact (Limits.Sigma.map_comp_map
+    (fun F : ComposableArrows C n ↦ β.app F.left)
+    (fun F : ComposableArrows C n ↦ α.app F.left)).symm
+
+/-- Let `M,N : C → A` be covariant coefficient functors, with `A` admitting the
+chain-indexed coproducts. A natural transformation `α : M → N` commutes with the bar map
+of every simplex arrow `f : Δ → Δ'`: coefficient transport in degree `Δ.len` followed by
+reindexing equals reindexing followed by coefficient transport in degree `Δ'.len`. -/
+theorem coefficientBarMap_naturality_simplex (α : M ⟶ N)
+    {Δ Δ' : SimplexCategoryᵒᵖ} (f : Δ ⟶ Δ') :
+    coefficientBarMap α Δ.unop.len ≫ coefficientBarSimplexMap N f =
+      coefficientBarSimplexMap M f ≫ coefficientBarMap α Δ'.unop.len := by
   apply coefficientBar_hom_ext M
   intro F
+  have hN : coefficientBarι N F ≫ coefficientBarSimplexMap N f =
+      N.map (nerve.mapLeftHom f F) ≫ coefficientBarι N ((nerve C).map f F) :=
+    coefficientBarι_simplexMap (Δ := Δ) (Δ' := Δ') N f F
+  have hα : coefficientBarι M ((nerve C).map f F) ≫
+      coefficientBarMap α Δ'.unop.len =
+        α.app ((nerve C).map f F).left ≫ coefficientBarι N ((nerve C).map f F) :=
+    coefficientBarι_map α ((nerve C).map f F)
+  have hNat : α.app F.left ≫ N.map (nerve.mapLeftHom f F) =
+      M.map (nerve.mapLeftHom f F) ≫ α.app ((nerve C).map f F).left :=
+    (α.naturality (nerve.mapLeftHom f F)).symm
   calc
-    coefficientBarι M F ≫ coefficientBarMap (α ≫ β) n =
-        (α ≫ β).app F.left ≫ coefficientBarι P F :=
-      coefficientBarι_map (α ≫ β) F
-    _ = (α.app F.left ≫ β.app F.left) ≫ coefficientBarι P F := rfl
-    _ = α.app F.left ≫ (β.app F.left ≫ coefficientBarι P F) :=
-      Category.assoc _ _ _
+    coefficientBarι M F ≫ coefficientBarMap α Δ.unop.len ≫
+        coefficientBarSimplexMap N f =
+          α.app F.left ≫ coefficientBarι N F ≫ coefficientBarSimplexMap N f :=
+      coefficientBarι_map_assoc α F (coefficientBarSimplexMap N f)
     _ = α.app F.left ≫
-        (coefficientBarι N F ≫ coefficientBarMap β n) := by
-      rw [coefficientBarι_map]
-    _ = (α.app F.left ≫ coefficientBarι N F) ≫
-        coefficientBarMap β n := (Category.assoc _ _ _).symm
-    _ = (coefficientBarι M F ≫ coefficientBarMap α n) ≫
-        coefficientBarMap β n := by rw [coefficientBarι_map]
-    _ = coefficientBarι M F ≫
-        (coefficientBarMap α n ≫ coefficientBarMap β n) :=
+        (N.map (nerve.mapLeftHom f F) ≫ coefficientBarι N ((nerve C).map f F)) :=
+      congrArg (fun k : N.obj F.left ⟶ coefficientBarObj N Δ'.unop.len =>
+        α.app F.left ≫ k) hN
+    _ = (α.app F.left ≫ N.map (nerve.mapLeftHom f F)) ≫
+        coefficientBarι N ((nerve C).map f F) := (Category.assoc _ _ _).symm
+    _ = (M.map (nerve.mapLeftHom f F) ≫ α.app ((nerve C).map f F).left) ≫
+        coefficientBarι N ((nerve C).map f F) :=
+      congrArg (fun k : M.obj F.left ⟶ N.obj ((nerve C).map f F).left =>
+        k ≫ coefficientBarι N ((nerve C).map f F)) hNat
+    _ = M.map (nerve.mapLeftHom f F) ≫
+        (α.app ((nerve C).map f F).left ≫ coefficientBarι N ((nerve C).map f F)) :=
       Category.assoc _ _ _
+    _ = M.map (nerve.mapLeftHom f F) ≫
+        (coefficientBarι M ((nerve C).map f F) ≫ coefficientBarMap α Δ'.unop.len) :=
+      congrArg (fun k : M.obj ((nerve C).map f F).left ⟶
+          coefficientBarObj N Δ'.unop.len => M.map (nerve.mapLeftHom f F) ≫ k) hα.symm
+    _ = coefficientBarι M F ≫ coefficientBarSimplexMap M f ≫
+        coefficientBarMap α Δ'.unop.len :=
+      (coefficientBarι_simplexMap_assoc (Δ := Δ) (Δ' := Δ') M f F
+        (coefficientBarMap α Δ'.unop.len)).symm
 
-/-- Coefficient bar maps commute with faces. -/
+/-- For `i : Fin (n + 2)`, coefficient transport commutes with the `i`-th face:
+`coefficientBarMap α (n + 1) ≫ coefficientBarFace N i =
+coefficientBarFace M i ≫ coefficientBarMap α n`. -/
 theorem coefficientBarMap_naturality_face (α : M ⟶ N)
     {n : ℕ} (i : Fin (n + 2)) :
     coefficientBarMap α (n + 1) ≫ coefficientBarFace N i =
       coefficientBarFace M i ≫ coefficientBarMap α n := by
-  apply coefficientBar_hom_ext M
-  intro F
-  have hMapSource := coefficientBarι_map α F
-  have hMapTarget := coefficientBarι_map α ((nerve C).δ i F)
-  have hFaceM := coefficientBarι_face M i F
-  have hFaceN := coefficientBarι_face N i F
-  have hNat := α.naturality (faceLeftHom i F)
-  change M.map (faceLeftHom i F) ≫ α.app _ =
-    α.app _ ≫ N.map (faceLeftHom i F) at hNat
-  calc
-    coefficientBarι M F ≫
-          (coefficientBarMap α (n + 1) ≫ coefficientBarFace N i) =
-        (coefficientBarι M F ≫ coefficientBarMap α (n + 1)) ≫
-          coefficientBarFace N i := (Category.assoc _ _ _).symm
-    _ = (α.app F.left ≫ coefficientBarι N F) ≫
-          coefficientBarFace N i := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarFace N i) hMapSource
-    _ = α.app F.left ≫
-          (coefficientBarι N F ≫ coefficientBarFace N i) :=
-      Category.assoc _ _ _
-    _ = α.app F.left ≫
-          (coefficientFaceHom N i F ≫
-            coefficientBarι N ((nerve C).δ i F)) := by
-      exact congrArg (fun k ↦ α.app F.left ≫ k) hFaceN
-    _ = (α.app F.left ≫ coefficientFaceHom N i F) ≫
-          coefficientBarι N ((nerve C).δ i F) :=
-      (Category.assoc _ _ _).symm
-    _ = (coefficientFaceHom M i F ≫
-          α.app ((nerve C).δ i F).left) ≫
-            coefficientBarι N ((nerve C).δ i F) := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarι N ((nerve C).δ i F)) hNat.symm
-    _ = coefficientFaceHom M i F ≫
-          (α.app ((nerve C).δ i F).left ≫
-            coefficientBarι N ((nerve C).δ i F)) :=
-      Category.assoc _ _ _
-    _ = coefficientFaceHom M i F ≫
-          (coefficientBarι M ((nerve C).δ i F) ≫
-            coefficientBarMap α n) := by
-      exact congrArg (fun k ↦ coefficientFaceHom M i F ≫ k) hMapTarget.symm
-    _ = (coefficientFaceHom M i F ≫
-          coefficientBarι M ((nerve C).δ i F)) ≫
-            coefficientBarMap α n := (Category.assoc _ _ _).symm
-    _ = (coefficientBarι M F ≫ coefficientBarFace M i) ≫
-            coefficientBarMap α n := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarMap α n) hFaceM.symm
-    _ = coefficientBarι M F ≫
-          (coefficientBarFace M i ≫ coefficientBarMap α n) :=
-      Category.assoc _ _ _
+  exact coefficientBarMap_naturality_simplex α (SimplexCategory.δ i).op
 
-/-- Coefficient bar maps commute with degeneracies. -/
+/-- For `i : Fin (n + 1)`, coefficient transport commutes with the `i`-th degeneracy:
+`coefficientBarMap α n ≫ coefficientBarDegeneracy N i =
+coefficientBarDegeneracy M i ≫ coefficientBarMap α (n + 1)`. -/
 theorem coefficientBarMap_naturality_degeneracy (α : M ⟶ N)
     {n : ℕ} (i : Fin (n + 1)) :
     coefficientBarMap α n ≫ coefficientBarDegeneracy N i =
       coefficientBarDegeneracy M i ≫ coefficientBarMap α (n + 1) := by
-  apply coefficientBar_hom_ext M
-  intro F
-  have hMapSource := coefficientBarι_map α F
-  have hMapTarget := coefficientBarι_map α ((nerve C).σ i F)
-  have hDegM := coefficientBarι_degeneracy M i F
-  have hDegN := coefficientBarι_degeneracy N i F
-  have hNat := α.naturality (degeneracyLeftHom i F)
-  change M.map (degeneracyLeftHom i F) ≫ α.app _ =
-    α.app _ ≫ N.map (degeneracyLeftHom i F) at hNat
-  calc
-    coefficientBarι M F ≫
-          (coefficientBarMap α n ≫ coefficientBarDegeneracy N i) =
-        (coefficientBarι M F ≫ coefficientBarMap α n) ≫
-          coefficientBarDegeneracy N i := (Category.assoc _ _ _).symm
-    _ = (α.app F.left ≫ coefficientBarι N F) ≫
-          coefficientBarDegeneracy N i := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarDegeneracy N i) hMapSource
-    _ = α.app F.left ≫
-          (coefficientBarι N F ≫ coefficientBarDegeneracy N i) :=
-      Category.assoc _ _ _
-    _ = α.app F.left ≫
-          (coefficientDegeneracyHom N i F ≫
-            coefficientBarι N ((nerve C).σ i F)) := by
-      exact congrArg (fun k ↦ α.app F.left ≫ k) hDegN
-    _ = (α.app F.left ≫ coefficientDegeneracyHom N i F) ≫
-          coefficientBarι N ((nerve C).σ i F) :=
-      (Category.assoc _ _ _).symm
-    _ = (coefficientDegeneracyHom M i F ≫
-          α.app ((nerve C).σ i F).left) ≫
-            coefficientBarι N ((nerve C).σ i F) := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarι N ((nerve C).σ i F)) hNat.symm
-    _ = coefficientDegeneracyHom M i F ≫
-          (α.app ((nerve C).σ i F).left ≫
-            coefficientBarι N ((nerve C).σ i F)) :=
-      Category.assoc _ _ _
-    _ = coefficientDegeneracyHom M i F ≫
-          (coefficientBarι M ((nerve C).σ i F) ≫
-            coefficientBarMap α (n + 1)) := by
-      exact congrArg (fun k ↦ coefficientDegeneracyHom M i F ≫ k) hMapTarget.symm
-    _ = (coefficientDegeneracyHom M i F ≫
-          coefficientBarι M ((nerve C).σ i F)) ≫
-            coefficientBarMap α (n + 1) := (Category.assoc _ _ _).symm
-    _ = (coefficientBarι M F ≫ coefficientBarDegeneracy M i) ≫
-            coefficientBarMap α (n + 1) := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarMap α (n + 1)) hDegM.symm
-    _ = coefficientBarι M F ≫
-          (coefficientBarDegeneracy M i ≫ coefficientBarMap α (n + 1)) :=
-      Category.assoc _ _ _
+  exact coefficientBarMap_naturality_simplex α (SimplexCategory.σ i).op
 
-/-- Morphism of simplicial coefficient-bar data. -/
+/-- The simplicial-data morphism induced by `α : M ⟶ N`, whose degree-`n`
+component is `coefficientBarMap α n`; it keeps the chain and acts by `α.app F.left`
+on each summand. Its face and degeneracy squares are the coefficient naturality laws. -/
 noncomputable def coefficientBarDataMap (α : M ⟶ N) :
     coefficientBarData M ⟶ coefficientBarData N where
   app := coefficientBarMap α
@@ -228,21 +169,42 @@ theorem coefficientBarDataMap_comp (α : M ⟶ N) (β : N ⟶ P) :
   intro n
   exact coefficientBarMap_comp α β n
 
-/-- Coefficient bar as a functor to simplicial data. -/
+/-- The coefficient functor `M ↦ coefficientBarData M`, sending `α : M ⟶ N`
+to the degreewise coproduct map `coefficientBarDataMap α` with summand component `α.app F.left`. -/
 noncomputable def coefficientBarDataFunctor :
     (C ⥤ A) ⥤ SimplicialObject.Data A where
   obj := coefficientBarData
   map := coefficientBarDataMap
 
-/-- Coefficient bar as a functor to simplicial objects. -/
-noncomputable def coefficientBarSimplicialFunctor :
-    (C ⥤ A) ⥤ SimplicialObject A :=
-  coefficientBarDataFunctor ⋙ SimplicialObject.Data.toSimplicialFunctor
-
-/-- Simplicial coefficient-bar map induced by a natural transformation. -/
+/-- The map between canonical simplicial bars induced by `α : M ⟶ N`.
+At `Δ : SimplexCategoryᵒᵖ` its component is `coefficientBarMap α Δ.unop.len`, keeping each
+chain index and acting on its left coefficient by `α.app F.left`. -/
 noncomputable def coefficientBarSimplicialMap (α : M ⟶ N) :
-    coefficientBarSimplicial M ⟶ coefficientBarSimplicial N :=
-  SimplicialObject.Data.toSimplicialNatTrans (coefficientBarDataMap α)
+    coefficientBarSimplicial M ⟶ coefficientBarSimplicial N where
+  app Δ := coefficientBarMap α Δ.unop.len
+  naturality := by
+    intro Δ Δ' f
+    exact (coefficientBarMap_naturality_simplex α f).symm
+
+/-- The functor `M ↦ coefficientBarSimplicial M`, with
+`α ↦ coefficientBarSimplicialMap α`; in every degree its map is the coproduct of
+`F ↦ α.app F.left` over the chains in that degree. -/
+noncomputable def coefficientBarSimplicialFunctor :
+    (C ⥤ A) ⥤ SimplicialObject A where
+  obj := coefficientBarSimplicial
+  map := coefficientBarSimplicialMap
+  map_id M := by
+    apply NatTrans.ext
+    funext Δ
+    change coefficientBarMap (𝟙 M) Δ.unop.len =
+      𝟙 (coefficientBarObj M Δ.unop.len)
+    exact coefficientBarMap_id (M := M) Δ.unop.len
+  map_comp {M N P} α β := by
+    apply NatTrans.ext
+    funext Δ
+    change coefficientBarMap (α ≫ β) Δ.unop.len =
+      coefficientBarMap α Δ.unop.len ≫ coefficientBarMap β Δ.unop.len
+    exact coefficientBarMap_comp α β Δ.unop.len
 
 /-- The coefficient simplicial bar functor evaluates to the simplicial bar of its given
 coefficient diagram. -/
@@ -262,7 +224,10 @@ section
 
 variable [Abelian A]
 
-/-- Normalized coefficient-bar complex as a functor of coefficients. -/
+/-- The functor sending `M` to the normalized Moore complex of
+`coefficientBarSimplicial M`, and `α` to the normalized Moore complex map induced by
+`coefficientBarSimplicialMap α`. It is the composite with
+`AlgebraicTopology.normalizedMooreComplex A`. -/
 noncomputable def normalizedCoefficientBarComplexFunctor :
     (C ⥤ A) ⥤ ChainComplex A ℕ :=
   coefficientBarSimplicialFunctor ⋙ AlgebraicTopology.normalizedMooreComplex A
@@ -274,7 +239,9 @@ theorem normalizedCoefficientBarComplexFunctor_obj (M : C ⥤ A) :
     (normalizedCoefficientBarComplexFunctor (C := C) (A := A)).obj M =
       normalizedCoefficientBarComplex M := rfl
 
-/-- Category homology with coefficients as a functor of the coefficient system. -/
+/-- The functor sending `M` to degree-`n` homology of its normalized Moore
+coefficient bar, and `α` to the homology map induced by the normalized chain map of
+`coefficientBarSimplicialMap α`. -/
 noncomputable def homologyWithCoefficientsFunctor (n : ℕ) :
     (C ⥤ A) ⥤ A :=
   normalizedCoefficientBarComplexFunctor ⋙

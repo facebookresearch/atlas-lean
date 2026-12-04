@@ -79,7 +79,7 @@ def biproductKernelForkIsLimit :
 
 variable [HasKernel (biproduct.map f)]
 
-/-- The given kernel of the finite biproduct map is its kernel biproduct. -/
+/-- The given kernel of the biproduct map is its kernel biproduct. -/
 def biproductKernelIso : (⨁ fun i => kernel (f i)) ≅ kernel (biproduct.map f) :=
   IsLimit.conePointUniqueUpToIso (biproductKernelForkIsLimit f) (limit.isLimit _)
 

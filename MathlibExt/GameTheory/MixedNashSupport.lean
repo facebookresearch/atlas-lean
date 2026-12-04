@@ -27,6 +27,7 @@ every pure action in the support of `σ i` is a pure best response to `σ_{-i}`.
 ## Main definitions and results
 
 * `pureExpectedPayoff`: the payoff `U_i(a, σ_{-i})` of a pure action against a mixed profile.
+* `pureExpectedPayoff_neg`: negating the payoffs negates the value of a pure deviation.
 * `expectedPayoff_update_eq_sum_update_single`: `U_i` is affine in each player's mixed strategy.
 * `expectedPayoff_update_eq_sum`: `U_i(τ, σ_{-i}) = ∑ₐ τ(a) U_i(a, σ_{-i})`.
 * `forall_expectedPayoff_update_le_iff`: the support characterization of mixed best responses.
@@ -59,6 +60,15 @@ noncomputable def pureExpectedPayoff {ι : Type*} [Fintype ι] [DecidableEq ι] 
     [∀ i, Fintype (A i)] (u : ι → (∀ i, A i) → ℝ) (σ : ∀ i, StdSimplex ℝ (A i)) (i : ι)
     (a : A i) : ℝ :=
   expectedPayoff u (Function.update σ i (StdSimplex.single a)) i
+
+/-- **Negating the payoff of a pure deviation.** For finitely many players with finite action
+sets, negating all real payoffs negates the expected payoff to player `i` when it switches to
+the pure action `a` and all other players keep their mixed strategies from `σ`. -/
+theorem pureExpectedPayoff_neg {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*}
+    [∀ i, Fintype (A i)] (u : ι → (∀ i, A i) → ℝ) (σ : ∀ i, StdSimplex ℝ (A i))
+    (i : ι) (a : A i) :
+    pureExpectedPayoff (fun j s => -u j s) σ i a = -pureExpectedPayoff u σ i a := by
+  rw [pureExpectedPayoff, pureExpectedPayoff, expectedPayoff_neg]
 
 /-- Helper: expected payoff of `i` from the other players' mix, given `j` plays `b`. -/
 private noncomputable def restPayoff {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*}
