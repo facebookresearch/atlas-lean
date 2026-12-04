@@ -13,7 +13,7 @@ with $k-1$ is used at order zero and no canonical splitting is assumed.
 ## Depends on
 
 - [The pointwise module structure on section jets](../../jets-and-jet-bundles/jet-module-structure.md)
-- [Internal module objects](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [Module Obj](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/module-obj.md)
 
 ## Proof depends on
 

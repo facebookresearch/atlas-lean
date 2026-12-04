@@ -11,10 +11,11 @@ with the external space of Schwartz distributions is asserted.
 ## Depends on
 
 - [Commutative ring object in a cartesian monoidal category](../../../../CategoryTheory/monoidal-categories/commutative-ring-object.md)
-- [Internal objects of linear maps](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Linear Hom](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/linear-hom.md)
 - [Function objects as internal modules](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/function-module.md)
 - [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
 - [Limit of a diagram: a cone with the universal property](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
+- [Pointwise modules of internal linear maps](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/pointwise-linear-hom-module.md)
 
 ## Proof depends on
 

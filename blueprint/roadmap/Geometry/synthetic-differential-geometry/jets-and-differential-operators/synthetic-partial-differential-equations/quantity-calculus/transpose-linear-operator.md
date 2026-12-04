@@ -9,7 +9,7 @@ A nonlinear $f\mapsto f^2$ does not give a quantity-preserving transpose.
 ## Depends on
 
 - [Distributions as extensive quantities](../distributions-synthetic.md)
-- [Internal objects of linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Linear Hom](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/linear-hom.md)
 
 ## Proof depends on
 

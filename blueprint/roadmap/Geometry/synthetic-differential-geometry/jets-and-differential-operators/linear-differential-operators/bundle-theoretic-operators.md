@@ -15,7 +15,7 @@ composition or the separate nonholonomous-jet theorem.
 
 - [The jet bundle J^k E](../jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 - [The pointwise module structure on section jets](../jets-and-jet-bundles/jet-module-structure.md)
-- [Internal module objects](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [Module Obj](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/module-obj.md)
 
 ## Proof depends on
 

@@ -14,7 +14,7 @@ in parameters. This is the source's global-section operator notion.
 ## Depends on
 
 - [The internal section functor](../../../../../CategoryTheory/fibered-categories-and-descent/locally-cartesian-closed-categories/section-functor.md)
-- [Internal objects of linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Linear Hom](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/linear-hom.md)
 - [The jet bundle J^k E](../../jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 - [Locally trivial KL vector bundles](../../../synthetic-lie-theory/groups-and-their-lie-algebras/kl-vector-bundle.md)
 

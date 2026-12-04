@@ -15,7 +15,7 @@ and order-extension results have their own providers.
 
 - [The jet bundle J^k E](../jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 - [The pointwise module structure on section jets](../jets-and-jet-bundles/jet-module-structure.md)
-- [Internal objects of linear maps](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Linear Hom](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/linear-hom.md)
 - [Locally trivial KL vector bundles](../../synthetic-lie-theory/groups-and-their-lie-algebras/kl-vector-bundle.md)
 
 ## Proof depends on

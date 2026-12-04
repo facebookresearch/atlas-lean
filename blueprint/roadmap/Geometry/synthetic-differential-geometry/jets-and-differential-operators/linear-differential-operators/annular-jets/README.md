@@ -11,3 +11,4 @@
 - [The first-symbol exact sequence](first-symbol-exact-sequence.md)
 - [The linear-deplacement anchor exact sequence](deplacement-anchor-exact-sequence.md)
 - [Linear deplacements form the scalar-symbol pullback](linear-deplacement-pullback.md)
+- [Local module coordinates for linear deplacements](linear-deplacement-module-in-local-coordinates.md)

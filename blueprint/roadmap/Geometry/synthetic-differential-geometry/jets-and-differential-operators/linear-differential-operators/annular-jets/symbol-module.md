@@ -13,8 +13,9 @@ on arbitrary section jets without an extension or splitting.
 ## Depends on
 
 - [Annular section jets](annular-section-jet.md)
-- [Internal objects of linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Linear Hom](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/linear-hom.md)
 - [Locally trivial KL vector bundles](../../../synthetic-lie-theory/groups-and-their-lie-algebras/kl-vector-bundle.md)
+- [Pointwise modules of internal linear maps](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/pointwise-linear-hom-module.md)
 
 ## Proof depends on
 

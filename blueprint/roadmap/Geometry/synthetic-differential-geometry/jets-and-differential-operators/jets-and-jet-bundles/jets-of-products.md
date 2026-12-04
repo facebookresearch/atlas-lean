@@ -16,7 +16,7 @@ linear clause uses the stated internal-module and jet-module constructions.
 
 - [k-jets](k-jet.md)
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
-- [Internal module objects](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [Module Obj](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/module-obj.md)
 - [The pointwise module structure on section jets](jet-module-structure.md)
 - [The jet bundle of the product bundle](jet-bundle-isomorphism.md)
 

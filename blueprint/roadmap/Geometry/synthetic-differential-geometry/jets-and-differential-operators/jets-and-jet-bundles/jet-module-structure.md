@@ -14,7 +14,7 @@ fibres or connection is used in the pointwise construction.
 ## Depends on
 
 - [The jet bundle J^k E](jet-bundle-of-a-bundle.md)
-- [Internal module objects](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [Module Obj](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/module-obj.md)
 - [Locally trivial KL vector bundles](../../synthetic-lie-theory/groups-and-their-lie-algebras/kl-vector-bundle.md)
 
 ## Proof depends on
