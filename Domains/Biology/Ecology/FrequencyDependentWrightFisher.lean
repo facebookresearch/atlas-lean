@@ -348,4 +348,349 @@ theorem strictMono_fixationProb (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0
   BinomialChain.strictMono_fixationProb (isAbsorbing hN ha hb hc hd hw0 hw1)
     (strictMono_xi hN ha hb hc hd hw0 hw1)
 
+/-! ### Partial derivatives in the payoffs and the selection parameter -/
+
+-- The fitnesses are affine in each payoff and in the selection parameter.
+private theorem hasDerivAt_fitA_a (N : ℕ) (b w : ℝ) (i : ℕ) (a : ℝ) :
+    HasDerivAt (fun x => fitA N x b w i) (w * (((i : ℝ) - 1) / ((N : ℝ) - 1))) a := by
+  have h : (fun x => fitA N x b w i) = fun x => (w * (((i : ℝ) - 1) / ((N : ℝ) - 1))) * x +
+      (1 - w + w * (b * ((N : ℝ) - i) / ((N : ℝ) - 1))) := by
+    funext x
+    simp only [fitA]
+    ring
+  rw [h]
+  simpa using ((hasDerivAt_id' a).const_mul (w * (((i : ℝ) - 1) / ((N : ℝ) - 1)))).add_const
+    (1 - w + w * (b * ((N : ℝ) - i) / ((N : ℝ) - 1)))
+
+private theorem hasDerivAt_fitA_b (N : ℕ) (a w : ℝ) (i : ℕ) (b : ℝ) :
+    HasDerivAt (fun x => fitA N a x w i) (w * (((N : ℝ) - i) / ((N : ℝ) - 1))) b := by
+  have h : (fun x => fitA N a x w i) = fun x => (w * (((N : ℝ) - i) / ((N : ℝ) - 1))) * x +
+      (1 - w + w * (a * ((i : ℝ) - 1) / ((N : ℝ) - 1))) := by
+    funext x
+    simp only [fitA]
+    ring
+  rw [h]
+  simpa using ((hasDerivAt_id' b).const_mul (w * (((N : ℝ) - i) / ((N : ℝ) - 1)))).add_const
+    (1 - w + w * (a * ((i : ℝ) - 1) / ((N : ℝ) - 1)))
+
+private theorem hasDerivAt_fitA_w (N : ℕ) (a b : ℝ) (i : ℕ) (w : ℝ) :
+    HasDerivAt (fun x => fitA N a b x i)
+      ((a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1) - 1) w := by
+  have h : (fun x => fitA N a b x i) = fun x =>
+      ((a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1) - 1) * x + 1 := by
+    funext x
+    simp only [fitA]
+    ring
+  rw [h]
+  simpa using ((hasDerivAt_id' w).const_mul
+    ((a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1) - 1)).add_const 1
+
+private theorem hasDerivAt_fitB_c (N : ℕ) (d w : ℝ) (i : ℕ) (c : ℝ) :
+    HasDerivAt (fun x => fitB N x d w i) (w * ((i : ℝ) / ((N : ℝ) - 1))) c := by
+  have h : (fun x => fitB N x d w i) = fun x => (w * ((i : ℝ) / ((N : ℝ) - 1))) * x +
+      (1 - w + w * (d * ((N : ℝ) - i - 1) / ((N : ℝ) - 1))) := by
+    funext x
+    simp only [fitB]
+    ring
+  rw [h]
+  simpa using ((hasDerivAt_id' c).const_mul (w * ((i : ℝ) / ((N : ℝ) - 1)))).add_const
+    (1 - w + w * (d * ((N : ℝ) - i - 1) / ((N : ℝ) - 1)))
+
+private theorem hasDerivAt_fitB_d (N : ℕ) (c w : ℝ) (i : ℕ) (d : ℝ) :
+    HasDerivAt (fun x => fitB N c x w i) (w * (((N : ℝ) - i - 1) / ((N : ℝ) - 1))) d := by
+  have h : (fun x => fitB N c x w i) = fun x => (w * (((N : ℝ) - i - 1) / ((N : ℝ) - 1))) * x +
+      (1 - w + w * (c * (i : ℝ) / ((N : ℝ) - 1))) := by
+    funext x
+    simp only [fitB]
+    ring
+  rw [h]
+  simpa using ((hasDerivAt_id' d).const_mul (w * (((N : ℝ) - i - 1) / ((N : ℝ) - 1)))).add_const
+    (1 - w + w * (c * (i : ℝ) / ((N : ℝ) - 1)))
+
+private theorem hasDerivAt_fitB_w (N : ℕ) (c d : ℝ) (i : ℕ) (w : ℝ) :
+    HasDerivAt (fun x => fitB N c d x i)
+      ((c * (i : ℝ) + d * ((N : ℝ) - i - 1)) / ((N : ℝ) - 1) - 1) w := by
+  have h : (fun x => fitB N c d x i) = fun x =>
+      ((c * (i : ℝ) + d * ((N : ℝ) - i - 1)) / ((N : ℝ) - 1) - 1) * x + 1 := by
+    funext x
+    simp only [fitB]
+    ring
+  rw [h]
+  simpa using ((hasDerivAt_id' w).const_mul
+    ((c * (i : ℝ) + d * ((N : ℝ) - i - 1)) / ((N : ℝ) - 1) - 1)).add_const 1
+
+-- The quotient rule for `ξ = i F / (i F + (N - i) G)` along a parameter.
+private theorem hasDerivAt_xi_of {F G : ℝ → ℝ} {F' G' t₀ : ℝ} (N i : ℕ)
+    (hF : HasDerivAt F F' t₀) (hG : HasDerivAt G G' t₀)
+    (hden : (i : ℝ) * F t₀ + ((N : ℝ) - i) * G t₀ ≠ 0) :
+    HasDerivAt (fun t => (i : ℝ) * F t / ((i : ℝ) * F t + ((N : ℝ) - i) * G t))
+      ((i : ℝ) * ((N : ℝ) - i) * (F' * G t₀ - F t₀ * G') /
+        ((i : ℝ) * F t₀ + ((N : ℝ) - i) * G t₀) ^ 2) t₀ := by
+  have h := (hF.const_mul (i : ℝ)).fun_div ((hF.const_mul (i : ℝ)).fun_add
+    (hG.const_mul ((N : ℝ) - i))) hden
+  convert h using 1
+  field_simp
+  ring
+
+-- The sign of the derivative of `ξ_N(i)` is that of `F' g - f G'`.
+private theorem xi_deriv_pos_iff {N i : ℕ} (hi0 : 0 < i) (hiN : i < N) {F' G' f g den : ℝ}
+    (hden : 0 < den) :
+    (0 < (i : ℝ) * ((N : ℝ) - i) * (F' * g - f * G') / den ^ 2 ↔ 0 < F' * g - f * G') ∧
+    (0 ≤ (i : ℝ) * ((N : ℝ) - i) * (F' * g - f * G') / den ^ 2 ↔ 0 ≤ F' * g - f * G') := by
+  have hi : (0 : ℝ) < i := by exact_mod_cast hi0
+  have hNi : (0 : ℝ) < (N : ℝ) - i := by
+    have : (i : ℝ) < N := by exact_mod_cast hiN
+    linarith
+  have hk : 0 < (i : ℝ) * ((N : ℝ) - i) / den ^ 2 := by positivity
+  have he : (i : ℝ) * ((N : ℝ) - i) * (F' * g - f * G') / den ^ 2 =
+      (i : ℝ) * ((N : ℝ) - i) / den ^ 2 * (F' * g - f * G') := by ring
+  rw [he]
+  exact ⟨mul_pos_iff_of_pos_left hk, mul_nonneg_iff_of_pos_left hk⟩
+
+-- The derivative of `ξ_N(i)` is a positive multiple of `F' g - f G'`.
+private theorem xi_deriv_factor {N i : ℕ} (hi0 : 0 < i) (hiN : i < N) (X : ℝ) {den : ℝ}
+    (hden : 0 < den) :
+    0 < (i : ℝ) * ((N : ℝ) - i) / den ^ 2 ∧
+      (i : ℝ) * ((N : ℝ) - i) * X / den ^ 2 = (i : ℝ) * ((N : ℝ) - i) / den ^ 2 * X := by
+  have hi : (0 : ℝ) < i := by exact_mod_cast hi0
+  have hNi : (0 : ℝ) < (N : ℝ) - i := by
+    have : (i : ℝ) < N := by exact_mod_cast hiN
+    linarith
+  exact ⟨by positivity, by ring⟩
+
+-- The partial derivative in `a`: it exists, and it is positive when `N ≥ 3`.
+theorem exists_hasDerivAt_fixationProb_a (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hw0 : 0 < w) (hw1 : w ≤ 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
+    (hiN : (i : ℕ) < N) :
+    ∃ D, HasDerivAt (fun x => fixationProb N x b c d w i) D a ∧ (3 ≤ N → 0 < D) := by
+  have hev : ∀ᶠ x in 𝓝 a, BinomialChain.IsAbsorbing N fun j => xi N x b c d w j :=
+    (eventually_gt_nhds ha).mono fun x hx => isAbsorbing hN hx hb hc hd hw0.le hw1
+  have hξ' : ∀ j : Fin (N + 1), HasDerivAt (fun x => xi N x b c d w j)
+      ((j : ℝ) * ((N : ℝ) - j) * (w * (((j : ℝ) - 1) / ((N : ℝ) - 1)) * fitB N c d w j -
+        fitA N a b w j * 0) / ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2)
+        a := fun j =>
+    hasDerivAt_xi_of N j (hasDerivAt_fitA_a N b w j a) (hasDerivAt_const a _)
+      (xi_den_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
+  by_cases h3 : 3 ≤ N
+  · have hM : (0 : ℝ) < (N : ℝ) - 1 := by
+      have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+      linarith
+    have hnonneg : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N →
+        0 ≤ (k : ℝ) * ((N : ℝ) - k) * (w * (((k : ℝ) - 1) / ((N : ℝ) - 1)) * fitB N c d w k -
+          fitA N a b w k * 0) /
+          ((k : ℝ) * fitA N a b w k + ((N : ℝ) - k) * fitB N c d w k) ^ 2 := by
+      intro k hk0 hkN
+      have hg := fitB_pos hN hc hd hw0.le hw1 hkN
+      have hk1 : (0 : ℝ) ≤ (k : ℝ) - 1 := by
+        have : (1 : ℝ) ≤ k := by exact_mod_cast hk0
+        linarith
+      refine ((xi_deriv_pos_iff hk0 hkN
+        (xi_den_pos hN ha hb hc hd hw0.le hw1 hkN.le)).2).mpr ?_
+      rw [mul_zero, sub_zero]
+      positivity
+    have hk₀ : 0 < ((2 : ℕ) : ℝ) * ((N : ℝ) - (2 : ℕ)) *
+        (w * ((((2 : ℕ) : ℝ) - 1) / ((N : ℝ) - 1)) * fitB N c d w 2 - fitA N a b w 2 * 0) /
+        (((2 : ℕ) : ℝ) * fitA N a b w 2 + ((N : ℝ) - (2 : ℕ)) * fitB N c d w 2) ^ 2 := by
+      have hg := fitB_pos hN hc hd hw0.le hw1 (i := 2) (by omega)
+      refine ((xi_deriv_pos_iff (i := 2) (by omega) (by omega)
+        (xi_den_pos hN ha hb hc hd hw0.le hw1 (i := 2) (by omega))).1).mpr ?_
+      rw [mul_zero, sub_zero]
+      norm_num
+      positivity
+    obtain ⟨D, hD, hpos⟩ := BinomialChain.exists_hasDerivAt_fixationProb_pos hev hξ'
+      (strictMono_xi hN ha hb hc hd hw0.le hw1).monotone hnonneg
+      (k₀ := ⟨2, by omega⟩) (by simp) (by simp; omega) hk₀ hi0 hiN
+    exact ⟨D, hD, fun _ => hpos⟩
+  · obtain ⟨D, hD⟩ := BinomialChain.exists_hasDerivAt_fixationProb hev hξ' i
+    exact ⟨D, hD, fun h => absurd h h3⟩
+
+-- The partial derivative in `b` exists and is positive.
+theorem exists_hasDerivAt_fixationProb_b (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hw0 : 0 < w) (hw1 : w ≤ 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
+    (hiN : (i : ℕ) < N) :
+    ∃ D, HasDerivAt (fun x => fixationProb N a x c d w i) D b ∧ 0 < D := by
+  have hev : ∀ᶠ x in 𝓝 b, BinomialChain.IsAbsorbing N fun j => xi N a x c d w j :=
+    (eventually_gt_nhds hb).mono fun x hx => isAbsorbing hN ha hx hc hd hw0.le hw1
+  have hξ' : ∀ j : Fin (N + 1), HasDerivAt (fun x => xi N a x c d w j)
+      ((j : ℝ) * ((N : ℝ) - j) * (w * (((N : ℝ) - j) / ((N : ℝ) - 1)) * fitB N c d w j -
+        fitA N a b w j * 0) / ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2)
+        b := fun j =>
+    hasDerivAt_xi_of N j (hasDerivAt_fitA_b N a w j b) (hasDerivAt_const b _)
+      (xi_den_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
+  have hM : (0 : ℝ) < (N : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  have hpos : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N →
+      0 < (k : ℝ) * ((N : ℝ) - k) * (w * (((N : ℝ) - k) / ((N : ℝ) - 1)) * fitB N c d w k -
+        fitA N a b w k * 0) /
+        ((k : ℝ) * fitA N a b w k + ((N : ℝ) - k) * fitB N c d w k) ^ 2 := by
+    intro k hk0 hkN
+    obtain ⟨hK, he⟩ := xi_deriv_factor hk0 hkN (w * (((N : ℝ) - k) / ((N : ℝ) - 1)) *
+      fitB N c d w k - fitA N a b w k * 0) (xi_den_pos hN ha hb hc hd hw0.le hw1 hkN.le)
+    rw [he]
+    have hg := fitB_pos hN hc hd hw0.le hw1 hkN
+    have hNk : (0 : ℝ) < (N : ℝ) - k := by
+      have : (k : ℝ) < N := by exact_mod_cast hkN
+      linarith
+    refine mul_pos hK ?_
+    rw [mul_zero, sub_zero]
+    positivity
+  have h1N : (1 : ℕ) < N := by omega
+  exact BinomialChain.exists_hasDerivAt_fixationProb_pos hev hξ'
+    (strictMono_xi hN ha hb hc hd hw0.le hw1).monotone (fun k hk0 hkN => (hpos k hk0 hkN).le)
+    (k₀ := ⟨1, by omega⟩) (by simp) (by simpa using h1N) (hpos _ (by simp) (by simpa using h1N))
+    hi0 hiN
+
+-- The partial derivative in `c` exists and is negative.
+theorem exists_hasDerivAt_fixationProb_c (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hw0 : 0 < w) (hw1 : w ≤ 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
+    (hiN : (i : ℕ) < N) :
+    ∃ D, HasDerivAt (fun x => fixationProb N a b x d w i) D c ∧ D < 0 := by
+  have hev : ∀ᶠ x in 𝓝 c, BinomialChain.IsAbsorbing N fun j => xi N a b x d w j :=
+    (eventually_gt_nhds hc).mono fun x hx => isAbsorbing hN ha hb hx hd hw0.le hw1
+  have hξ' : ∀ j : Fin (N + 1), HasDerivAt (fun x => xi N a b x d w j)
+      ((j : ℝ) * ((N : ℝ) - j) * (0 * fitB N c d w j -
+        fitA N a b w j * (w * ((j : ℝ) / ((N : ℝ) - 1)))) /
+        ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2) c := fun j =>
+    hasDerivAt_xi_of N j (hasDerivAt_const c _) (hasDerivAt_fitB_c N d w j c)
+      (xi_den_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
+  have hM : (0 : ℝ) < (N : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  have hneg : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N →
+      (k : ℝ) * ((N : ℝ) - k) * (0 * fitB N c d w k -
+        fitA N a b w k * (w * ((k : ℝ) / ((N : ℝ) - 1)))) /
+        ((k : ℝ) * fitA N a b w k + ((N : ℝ) - k) * fitB N c d w k) ^ 2 < 0 := by
+    intro k hk0 hkN
+    obtain ⟨hK, he⟩ := xi_deriv_factor hk0 hkN (0 * fitB N c d w k -
+      fitA N a b w k * (w * ((k : ℝ) / ((N : ℝ) - 1))))
+      (xi_den_pos hN ha hb hc hd hw0.le hw1 hkN.le)
+    rw [he]
+    have hf := fitA_pos hN ha hb hw0.le hw1 hk0 hkN.le
+    have hk : (0 : ℝ) < k := by exact_mod_cast hk0
+    refine mul_neg_of_pos_of_neg hK ?_
+    have : 0 < fitA N a b w k * (w * ((k : ℝ) / ((N : ℝ) - 1))) := by positivity
+    linarith
+  have h1N : (1 : ℕ) < N := by omega
+  exact BinomialChain.exists_hasDerivAt_fixationProb_neg hev hξ'
+    (strictMono_xi hN ha hb hc hd hw0.le hw1).monotone (fun k hk0 hkN => (hneg k hk0 hkN).le)
+    (k₀ := ⟨1, by omega⟩) (by simp) (by simpa using h1N) (hneg _ (by simp) (by simpa using h1N))
+    hi0 hiN
+
+-- The partial derivative in `d`: it exists, and it is negative when `N ≥ 3`.
+theorem exists_hasDerivAt_fixationProb_d (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hw0 : 0 < w) (hw1 : w ≤ 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
+    (hiN : (i : ℕ) < N) :
+    ∃ D, HasDerivAt (fun x => fixationProb N a b c x w i) D d ∧ (3 ≤ N → D < 0) := by
+  have hev : ∀ᶠ x in 𝓝 d, BinomialChain.IsAbsorbing N fun j => xi N a b c x w j :=
+    (eventually_gt_nhds hd).mono fun x hx => isAbsorbing hN ha hb hc hx hw0.le hw1
+  have hξ' : ∀ j : Fin (N + 1), HasDerivAt (fun x => xi N a b c x w j)
+      ((j : ℝ) * ((N : ℝ) - j) * (0 * fitB N c d w j -
+        fitA N a b w j * (w * (((N : ℝ) - j - 1) / ((N : ℝ) - 1)))) /
+        ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2) d := fun j =>
+    hasDerivAt_xi_of N j (hasDerivAt_const d _) (hasDerivAt_fitB_d N c w j d)
+      (xi_den_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
+  by_cases h3 : 3 ≤ N
+  · have hM : (0 : ℝ) < (N : ℝ) - 1 := by
+      have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+      linarith
+    have hnonpos : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N →
+        (k : ℝ) * ((N : ℝ) - k) * (0 * fitB N c d w k -
+          fitA N a b w k * (w * (((N : ℝ) - k - 1) / ((N : ℝ) - 1)))) /
+          ((k : ℝ) * fitA N a b w k + ((N : ℝ) - k) * fitB N c d w k) ^ 2 ≤ 0 := by
+      intro k hk0 hkN
+      obtain ⟨hK, he⟩ := xi_deriv_factor hk0 hkN (0 * fitB N c d w k -
+        fitA N a b w k * (w * (((N : ℝ) - k - 1) / ((N : ℝ) - 1))))
+        (xi_den_pos hN ha hb hc hd hw0.le hw1 hkN.le)
+      rw [he]
+      have hf := fitA_pos hN ha hb hw0.le hw1 hk0 hkN.le
+      have hNk : (0 : ℝ) ≤ (N : ℝ) - k - 1 := by
+        have : (k : ℝ) + 1 ≤ N := by exact_mod_cast hkN
+        linarith
+      refine mul_nonpos_of_nonneg_of_nonpos hK.le ?_
+      have : 0 ≤ fitA N a b w k * (w * (((N : ℝ) - k - 1) / ((N : ℝ) - 1))) := by positivity
+      linarith
+    have hk₀ : ((1 : ℕ) : ℝ) * ((N : ℝ) - (1 : ℕ)) * (0 * fitB N c d w 1 -
+        fitA N a b w 1 * (w * (((N : ℝ) - (1 : ℕ) - 1) / ((N : ℝ) - 1)))) /
+        (((1 : ℕ) : ℝ) * fitA N a b w 1 + ((N : ℝ) - (1 : ℕ)) * fitB N c d w 1) ^ 2 < 0 := by
+      obtain ⟨hK, he⟩ := xi_deriv_factor (i := 1) (N := N) (by omega) (by omega)
+        (0 * fitB N c d w 1 - fitA N a b w 1 * (w * (((N : ℝ) - (1 : ℕ) - 1) / ((N : ℝ) - 1))))
+        (xi_den_pos hN ha hb hc hd hw0.le hw1 (i := 1) (by omega))
+      rw [he]
+      have hf := fitA_pos hN ha hb hw0.le hw1 (a := a) (b := b) (i := 1) le_rfl (by omega)
+      have hN3 : (0 : ℝ) < (N : ℝ) - (1 : ℕ) - 1 := by
+        have : (3 : ℝ) ≤ N := by exact_mod_cast h3
+        push_cast
+        linarith
+      refine mul_neg_of_pos_of_neg hK ?_
+      have : 0 < fitA N a b w 1 * (w * (((N : ℝ) - (1 : ℕ) - 1) / ((N : ℝ) - 1))) := by
+        positivity
+      linarith
+    obtain ⟨D, hD, hneg⟩ := BinomialChain.exists_hasDerivAt_fixationProb_neg hev hξ'
+      (strictMono_xi hN ha hb hc hd hw0.le hw1).monotone hnonpos
+      (k₀ := ⟨1, by omega⟩) (by simp) (by simp; omega) hk₀ hi0 hiN
+    exact ⟨D, hD, fun _ => hneg⟩
+  · obtain ⟨D, hD⟩ := BinomialChain.exists_hasDerivAt_fixationProb hev hξ' i
+    exact ⟨D, hD, fun h => absurd h h3⟩
+
+-- The partial derivative in `w` exists for `0 < w < 1`, and it is positive when `g_N < f_N` at
+-- every interior state.
+theorem exists_hasDerivAt_fixationProb_w (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hw0 : 0 < w) (hw1 : w < 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
+    (hiN : (i : ℕ) < N) :
+    ∃ D, HasDerivAt (fun x => fixationProb N a b c d x i) D w ∧
+      ((∀ j, 1 ≤ j → j < N → fitB N c d w j < fitA N a b w j) → 0 < D) := by
+  have hev : ∀ᶠ x in 𝓝 w, BinomialChain.IsAbsorbing N fun j => xi N a b c d x j := by
+    filter_upwards [Ioo_mem_nhds hw0 hw1] with x hx
+    exact isAbsorbing hN ha hb hc hd hx.1.le hx.2.le
+  have hξ' : ∀ j : Fin (N + 1), HasDerivAt (fun x => xi N a b c d x j)
+      ((j : ℝ) * ((N : ℝ) - j) *
+        (((a * ((j : ℝ) - 1) + b * ((N : ℝ) - j)) / ((N : ℝ) - 1) - 1) * fitB N c d w j -
+          fitA N a b w j * ((c * (j : ℝ) + d * ((N : ℝ) - j - 1)) / ((N : ℝ) - 1) - 1)) /
+        ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2) w := fun j =>
+    hasDerivAt_xi_of N j (hasDerivAt_fitA_w N a b j w) (hasDerivAt_fitB_w N c d j w)
+      (xi_den_pos hN ha hb hc hd hw0.le hw1.le (Nat.lt_succ_iff.mp j.2)).ne'
+  by_cases hdom : ∀ j, 1 ≤ j → j < N → fitB N c d w j < fitA N a b w j
+  · -- `F' g - f G'` is the difference of the expected payoffs, `(f - g) / w`
+    have hpos : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N →
+        0 < (k : ℝ) * ((N : ℝ) - k) *
+          (((a * ((k : ℝ) - 1) + b * ((N : ℝ) - k)) / ((N : ℝ) - 1) - 1) * fitB N c d w k -
+            fitA N a b w k * ((c * (k : ℝ) + d * ((N : ℝ) - k - 1)) / ((N : ℝ) - 1) - 1)) /
+          ((k : ℝ) * fitA N a b w k + ((N : ℝ) - k) * fitB N c d w k) ^ 2 := by
+      intro k hk0 hkN
+      obtain ⟨hK, he⟩ := xi_deriv_factor hk0 hkN
+        (((a * ((k : ℝ) - 1) + b * ((N : ℝ) - k)) / ((N : ℝ) - 1) - 1) * fitB N c d w k -
+          fitA N a b w k * ((c * (k : ℝ) + d * ((N : ℝ) - k - 1)) / ((N : ℝ) - 1) - 1))
+        (xi_den_pos hN ha hb hc hd hw0.le hw1.le hkN.le)
+      rw [he]
+      refine mul_pos hK ?_
+      have hfg := hdom k hk0 hkN
+      have hdiff : fitA N a b w k - fitB N c d w k =
+          w * ((a * ((k : ℝ) - 1) + b * ((N : ℝ) - k)) / ((N : ℝ) - 1) -
+            (c * (k : ℝ) + d * ((N : ℝ) - k - 1)) / ((N : ℝ) - 1)) := by
+        simp only [fitA, fitB]
+        ring
+      have hX : ((a * ((k : ℝ) - 1) + b * ((N : ℝ) - k)) / ((N : ℝ) - 1) - 1) *
+            fitB N c d w k -
+          fitA N a b w k * ((c * (k : ℝ) + d * ((N : ℝ) - k - 1)) / ((N : ℝ) - 1) - 1) =
+          (a * ((k : ℝ) - 1) + b * ((N : ℝ) - k)) / ((N : ℝ) - 1) -
+            (c * (k : ℝ) + d * ((N : ℝ) - k - 1)) / ((N : ℝ) - 1) := by
+        simp only [fitA, fitB]
+        ring
+      rw [hX]
+      by_contra hcon
+      push Not at hcon
+      have : w * ((a * ((k : ℝ) - 1) + b * ((N : ℝ) - k)) / ((N : ℝ) - 1) -
+          (c * (k : ℝ) + d * ((N : ℝ) - k - 1)) / ((N : ℝ) - 1)) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos hw0.le hcon
+      linarith
+    have h1N : (1 : ℕ) < N := by omega
+    obtain ⟨D, hD, hDpos⟩ := BinomialChain.exists_hasDerivAt_fixationProb_pos hev hξ'
+      (strictMono_xi hN ha hb hc hd hw0.le hw1.le).monotone
+      (fun k hk0 hkN => (hpos k hk0 hkN).le) (k₀ := ⟨1, by omega⟩) (by simp)
+      (by simpa using h1N) (hpos _ (by simp) (by simpa using h1N)) hi0 hiN
+    exact ⟨D, hD, fun _ => hDpos⟩
+  · obtain ⟨D, hD⟩ := BinomialChain.exists_hasDerivAt_fixationProb hev hξ' i
+    exact ⟨D, hD, fun h => absurd h hdom⟩
+
 end Domains.Biology.Ecology.FrequencyDependentWrightFisher
