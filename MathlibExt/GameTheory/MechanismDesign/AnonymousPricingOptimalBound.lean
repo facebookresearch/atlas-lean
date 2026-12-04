@@ -16,9 +16,9 @@ public import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.Acceptance
 **Specialization.** Values are independent, bidder `i`'s value having a continuous positive
 density `f i` on a compact interval `[a i, b i]` with `0 ≤ a i < b i` and `∫ f i = 1`
 (`SingleParameter.valueLaw`). Regularity is concavity on `[0, 1]` of the bidder's revenue
-curve `R i` (`ExAnteRelaxation.IsDensityRevenueCurve`). Laws with atoms or unbounded support
-are not covered here; for them the threshold/chord step (`ThresholdChordPricing`) is proved
-in general, but the optimal-revenue step is not.
+curve `R i` (`ExAnteRelaxation.IsDensityRevenueCurve`). For raw-regular laws with atoms or
+unbounded support, `AnonymousPricingOptimalBoundGeneral` gives the bound when incentive
+compatibility holds on the entire nonnegative report space.
 
 Every ex post feasible, Bayesian incentive-compatible, interim individually rational
 mechanism, with measurable allocation probabilities and integrable payments, has expected
