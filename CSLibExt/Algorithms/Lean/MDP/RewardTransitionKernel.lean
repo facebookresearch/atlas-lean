@@ -31,15 +31,25 @@ reward and the next state jointly. With states `X` and actions `A`, a reward–t
 and measurability it uses. For finite `X`, measurable singletons (`MeasurableSingletonClass X`)
 make every subset of `X` measurable.
 
+The slice of `p(· | x, a)` at a next state `x'` is defined through the set `ℝ × {x'}`, which is
+an event exactly when `{x'}` is measurable; the masses below are outer measures of such sets.
+They are probabilities of next states when singletons are measurable, but not in general: with
+the trivial σ-algebra on two states, both sets `ℝ × {x'}` have mass `1` under every probability
+measure.
+
 ## Main definitions
 
 * `RewardTransitionKernel X A`: the kernel `p`.
-* `κ.rewardMeasure x a x'`: the measure `p(·, x' | x, a)` on `ℝ`, given on Borel sets `B` by
-  `p(B, x' | x, a) = p(B × {x'} | x, a)` (`rewardMeasure_apply`).
-* `κ.transitionProb x a x'`: the transition probability `P(x' | x, a) = p(ℝ, x' | x, a)`.
-* `κ.condRewardLaw x a x'`: the conditional reward law `ρ_{x,a,x'} = p(·, x' | x, a) / P(x' | x, a)`
-  given the next state, the reward law of `p(· | x, a)` conditioned on the event that the next
-  state is `x'` (Mathlib's `ProbabilityTheory.cond`). It is the zero measure when
+* `κ.rewardMeasure x a x'`: the measure `p(·, x' | x, a)` on `ℝ`, the restriction of
+  `p(· | x, a)` to the set `ℝ × {x'}` projected to the reward coordinate, given on Borel sets `B`
+  by the outer measure `p(B, x' | x, a) = p(B × {x'} | x, a)` (`rewardMeasure_apply`).
+* `κ.transitionProb x a x'`: the real number `P(x' | x, a) = p(ℝ, x' | x, a)`, the outer mass of
+  the set `ℝ × {x'}`. When `{x'}` is measurable, it is the probability that the next state is
+  `x'`, the transition probability.
+* `κ.condRewardLaw x a x'`: `ρ_{x,a,x'} = p(·, x' | x, a) / P(x' | x, a)`, the projection to the
+  reward coordinate of `p(· | x, a)` restricted to the set `ℝ × {x'}` and normalized by its mass
+  (Mathlib's `ProbabilityTheory.cond`). When `{x'}` is measurable and `P(x' | x, a) > 0`, it is
+  the law of the reward given the event that the next state is `x'`. It is the zero measure when
   `P(x' | x, a) = 0`, a case the model leaves undefined.
 * `κ.rewardMoment q`: the reward moment `M_q = sup_{(x,a)} (∫ |r|^q p(dr, dx' | x, a))^{1/q}` in
   `[0, ∞]`, Mathlib's `eLpNorm'` of the reward coordinate (the model takes `1 ≤ q < ∞`).
@@ -50,8 +60,8 @@ make every subset of `X` measurable.
 
 * `rewardMeasure_univ`: each `p(·, x' | x, a)` is a finite measure of total mass `P(x' | x, a)`.
 * `transitionProb_stochastic`: for finite `X` with measurable singletons and any reward function
-  `r`, the Markov decision process with rewards `r` and transition probabilities `P(x' | x, a)`
-  is stochastic (`MDP.Stochastic`).
+  `r`, the Markov decision process with rewards `r` and the masses `P(x' | x, a)` as transition
+  probabilities is stochastic (`MDP.Stochastic`).
 * `condRewardLaw_eq_smul`: `ρ_{x,a,x'} = P(x' | x, a)⁻¹ • p(·, x' | x, a)`, and
   `isProbabilityMeasure_condRewardLaw`: when `P(x' | x, a) ≠ 0`, `ρ_{x,a,x'}` is a probability
   measure.
@@ -166,17 +176,21 @@ instance [MeasurableSpace A] [Countable X] [Countable A] [MeasurableSingletonCla
     [MeasurableSingletonClass A] : IsMarkovKernel κ.toKernel :=
   ⟨fun p ↦ κ.isProbabilityMeasure_law p.1 p.2⟩
 
-/-! ### The slices at a next state and the transition probabilities -/
+/-! ### The slices at a next state and their masses -/
 
 /-- **Reward measure of a reward–transition kernel at a next state.** Let $\mathsf{p}$ be a
 reward–transition kernel with states $\mathcal{X}$ and actions $\mathcal{A}$. For a state–action
 pair $(x, a)$ and a next state $x' \in \mathcal{X}$, $\mathsf{p}(\cdot, x' \mid x, a)$ is the
-measure on $\mathbb{R}$ given on Borel sets $B \subseteq \mathbb{R}$ by
+image under the reward coordinate of the restriction of $\mathsf{p}(\cdot \mid x, a)$ to the set
+$\mathbb{R} \times \{x'\}$: the measure on $\mathbb{R}$ given on Borel sets
+$B \subseteq \mathbb{R}$ by
 
 $$\mathsf{p}(B, x' \mid x, a) = \mathsf{p}(B \times \{x'\} \mid x, a),$$
 
-the image under the reward coordinate of the restriction of $\mathsf{p}(\cdot \mid x, a)$ to the
-event that the next state is $x'$.
+the outer measure of the set $B \times \{x'\}$ under $\mathsf{p}(\cdot \mid x, a)$. When $\{x'\}$
+is measurable, $\mathbb{R} \times \{x'\}$ is the event that the next state is $x'$, and
+$\mathsf{p}(B, x' \mid x, a)$ is the probability that the reward lies in $B$ and the next state
+is $x'$.
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
 Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.3, equation (3),
@@ -184,14 +198,17 @@ which integrates against $\mathsf{p}(dr, x' \mid x, a)$. -/
 noncomputable def rewardMeasure (x : X) (a : A) (x' : X) : Measure ℝ :=
   ((κ.law x a).restrict (Prod.snd ⁻¹' {x'})).fst
 
-/-- **Transition probabilities of a reward–transition kernel.** Let $\mathsf{p}$ be a
-reward–transition kernel with states $\mathcal{X}$ and actions $\mathcal{A}$. For a state–action
-pair $(x, a)$ and a next state $x'$, the transition probability is the real number
+/-- **Next-state masses of a reward–transition kernel.** Let $\mathsf{p}$ be a reward–transition
+kernel with states $\mathcal{X}$ and actions $\mathcal{A}$. For a state–action pair $(x, a)$ and a
+next state $x'$, $P(x' \mid x, a)$ is the real number
 
 $$P(x' \mid x, a) = \mathsf{p}(\mathbb{R}, x' \mid x, a)
   = \mathsf{p}(\mathbb{R} \times \{x'\} \mid x, a),$$
 
-the total mass of $\mathsf{p}(\cdot, x' \mid x, a)$.
+the total mass of $\mathsf{p}(\cdot, x' \mid x, a)$, that is the outer measure of the set
+$\mathbb{R} \times \{x'\}$ under $\mathsf{p}(\cdot \mid x, a)$. When $\{x'\}$ is measurable, this
+set is the event that the next state is $x'$, and $P(x' \mid x, a)$ is its probability, the
+transition probability from $(x, a)$ to $x'$.
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning*, ICML 2017, arXiv:1707.06887v1, Section 2, write $P(\cdot \mid x, a)$ for the transition
@@ -201,15 +218,18 @@ noncomputable def transitionProb (x : X) (a : A) (x' : X) : ℝ :=
 
 /-- **Conditional reward law of a reward–transition kernel.** Let $\mathsf{p}$ be a
 reward–transition kernel with states $\mathcal{X}$ and actions $\mathcal{A}$, a state–action pair
-$(x, a)$ and a next state $x'$. The conditional reward law given the next state $x'$ is the law
-of the reward under $\mathsf{p}(\cdot \mid x, a)$ conditioned on the event that the next state is
-$x'$: the image under the reward coordinate of
+$(x, a)$ and a next state $x'$. The measure $\rho_{x,a,x'}$ on $\mathbb{R}$ is the image under the
+reward coordinate of $\mathsf{p}(\cdot \mid x, a)$ restricted to the set $\mathbb{R} \times \{x'\}$
+and normalized by the mass of that set,
 
 $$\mathsf{p}(\cdot \mid x, a)\big(\,\cdot\, \cap (\mathbb{R} \times \{x'\})\big)
   \,/\, \mathsf{p}(\mathbb{R} \times \{x'\} \mid x, a),$$
 
-that is $\rho_{x,a,x'} = \mathsf{p}(\cdot, x' \mid x, a) / P(x' \mid x, a)$. Convention: when
-$P(x' \mid x, a) = 0$, $\rho_{x,a,x'}$ is the zero measure, as conditioning on an event of
+where $\mathsf{p}(\cdot \mid x, a)$ gives the outer measure of a set that need not be measurable;
+that is $\rho_{x,a,x'} = \mathsf{p}(\cdot, x' \mid x, a) / P(x' \mid x, a)$. When $\{x'\}$ is
+measurable and $P(x' \mid x, a) > 0$, $\rho_{x,a,x'}$ is the law of the reward under
+$\mathsf{p}(\cdot \mid x, a)$ conditioned on the event that the next state is $x'$. Convention:
+when $P(x' \mid x, a) = 0$, $\rho_{x,a,x'}$ is the zero measure, as conditioning on a set of
 measure zero gives the zero measure.
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
@@ -299,13 +319,15 @@ theorem law_snd_singleton [MeasurableSingletonClass X] (x : X) (a : A) (x' : X) 
     (κ.law x a).snd {x'} = ENNReal.ofReal (κ.transitionProb x a x') := by
   rw [Measure.snd_apply (measurableSet_singleton x'), law_preimage_snd_singleton]
 
-/-- **The transition probabilities of a reward–transition kernel form a stochastic MDP.** Let
+/-- **The next-state masses of a reward–transition kernel form a stochastic MDP.** Let
 $\mathsf{p}$ be a reward–transition kernel with a finite set of states $\mathcal{X}$, whose
 singletons are measurable (so every subset of $\mathcal{X}$ is), and a set of actions
-$\mathcal{A}$. For every reward function $r : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$, the
-Markov decision process on $\mathcal{X}$ and $\mathcal{A}$ with real entries, rewards $r(x, a)$
-and transition probabilities $P(x' \mid x, a)$ is stochastic: $0 \le P(x' \mid x, a)$ for all
-$x, a, x'$, and $\sum_{x'} P(x' \mid x, a) = 1$ for all $x, a$.
+$\mathcal{A}$, so that each set $\mathbb{R} \times \{x'\}$ is the event that the next state is
+$x'$ and $P(x' \mid x, a)$ is its probability. For every reward function
+$r : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$, the Markov decision process on $\mathcal{X}$
+and $\mathcal{A}$ with real entries, rewards $r(x, a)$ and the masses $P(x' \mid x, a)$ as
+transition probabilities is stochastic: $0 \le P(x' \mid x, a)$ for all $x, a, x'$, and
+$\sum_{x'} P(x' \mid x, a) = 1$ for all $x, a$.
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
 Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, for the

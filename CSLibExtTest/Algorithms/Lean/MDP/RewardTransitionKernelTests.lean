@@ -44,7 +44,8 @@ private theorem joint_transitionProb (x : Bool) (x' : Bool) :
 example : joint.transitionProb true () false = 1 / 2 ∧ joint.transitionProb true () true = 1 / 2 :=
   ⟨joint_transitionProb _ _, joint_transitionProb _ _⟩
 
--- The transition probabilities form a stochastic MDP, whatever the reward function.
+-- On `Bool`, whose singletons are measurable, the masses `P(x' | x, a)` are transition
+-- probabilities: they form a stochastic MDP, whatever the reward function.
 example : ({ reward := fun _ _ ↦ 0, prob := joint.transitionProb } : MDP Bool Unit ℝ).Stochastic :=
   joint.transitionProb_stochastic _
 
@@ -196,5 +197,42 @@ example : cauchyKernel.rewardMoment 1 = ∞ ∧
 example (x₀ : ℝ) (s : ℝ≥0) (hs : s ≠ 0) (κ : RewardTransitionKernel Bool Unit)
     (h : (κ.law false ()).fst = cauchyMeasure x₀ s) : κ.meanReward false () = 0 :=
   (κ.rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure hs h).2.2
+
+/-! ### Without measurable singletons -/
+
+-- Two states carrying the trivial σ-algebra, so that neither singleton is measurable.
+private inductive Coarse
+  | up
+  | down
+
+private instance : MeasurableSpace Coarse := ⊥
+
+-- The reward is `0` and the next state is `up`.
+private noncomputable def coarse : RewardTransitionKernel Coarse Unit where
+  law _ _ := Measure.dirac ((0 : ℝ), Coarse.up)
+  isProbabilityMeasure_law _ _ := inferInstance
+
+-- Every measurable subset of `ℝ × Coarse` is `B × Coarse` for a Borel set `B`, so for every kernel
+-- on `Coarse` each set `ℝ × {x'}` has outer mass `1`.
+private theorem coarse_transitionProb (κ : RewardTransitionKernel Coarse Unit) (x x' : Coarse) :
+    κ.transitionProb x () x' = 1 := by
+  rw [RewardTransitionKernel.transitionProb_eq, measureReal_def]
+  obtain ⟨t, hst, ht, hμ⟩ := exists_measurable_superset (κ.law x ()) (Prod.snd ⁻¹' {x'})
+  have hprod : (Prod.instMeasurableSpace : MeasurableSpace (ℝ × Coarse)) =
+      MeasurableSpace.comap Prod.fst Real.measurableSpace := by
+    change Real.measurableSpace.comap Prod.fst ⊔ (⊥ : MeasurableSpace Coarse).comap Prod.snd = _
+    rw [MeasurableSpace.comap_bot, sup_bot_eq]
+  have ht' : MeasurableSet[MeasurableSpace.comap Prod.fst Real.measurableSpace] t := hprod ▸ ht
+  obtain ⟨B, -, rfl⟩ := ht'
+  have hB : B = univ :=
+    eq_univ_of_forall fun r ↦ hst (show (r, x').2 ∈ ({x'} : Set Coarse) from rfl)
+  rw [← hμ, hB, preimage_univ, measure_univ, ENNReal.toReal_one]
+
+-- So the two next states both have mass `1` under one probability measure: without measurable
+-- singletons the masses `P(x' | x, a)` are no probabilities of next states, which is why
+-- `transitionProb_stochastic` assumes `MeasurableSingletonClass`.
+example : Coarse.up ≠ Coarse.down ∧ coarse.transitionProb Coarse.up () Coarse.up = 1 ∧
+    coarse.transitionProb Coarse.up () Coarse.down = 1 :=
+  ⟨Coarse.noConfusion, coarse_transitionProb _ _ _, coarse_transitionProb _ _ _⟩
 
 end CSLibExtTest.Algorithms.Lean.MDP.RewardTransitionKernel
