@@ -97,38 +97,6 @@ theorem_wanted silverGame_pPositions (P : Set ℕ)
     (∀ x y, x ∈ P → beattyOctalMove (1 + Real.sqrt 2) ((2 + Real.sqrt 2) / 2) x y → y ∉ P) ∧
       ∀ x, x ∉ P → ∃ y, beattyOctalMove (1 + Real.sqrt 2) ((2 + Real.sqrt 2) / 2) x y ∧ y ∈ P
 
-/-- **Mixed bronze numeration.** Let $B_n$ be the bronze numbers ($B_0 = 0$, $B_1 = 1$,
-$B_{n+2} = 3B_{n+1} + B_n$, the Lucas sequence $U(3, -1)$), and let $C_n = B_{n+1} - 2B_n$ and
-$D_n = B_{n+1} - B_n$ be the companion bronze numbers of the first and second type. Let $R$ be
-the integer sequence with $R_{3m} = D_{2m}$, $R_{3m+1} = 3B_{2m+1}$ and
-$R_{3m+2} = B_{2m+1} + C_{2m+2}$ for all $m \ge 0$. Then for every positive integer $t$ there are
-a natural number $n$ and natural numbers $a_0, a_1, a_2, \dots$ such that $R_n \le t < R_{n+1}$,
-$t = \sum_{k=0}^{n} a_k R_k$, $a_k = 0$ for every $k > n$, and: (3) $a_0 \le 2$, and
-$a_0 \le 1$ if $a_1 = 1$ or $a_2 = 1$; (4) for every $k > 0$, $a_k \le 4$ if $3 \mid k$ and
-$a_k \le 1$ otherwise; (5) for every $k$ with $a_k = 4$, $a_{k-1} = a_{k+1} = 0$,
-$a_{k-3} < 4$ and $a_{k+3} < 4$; (6) for every $m \ge 0$, if $a_{3m+1} = 1$ then
-$a_{3m+2} = 0$, and if $a_{3m+2} = 1$ then $a_{3m+1} = 0$; (7) for every $m \ge 1$ with
-$a_{3m} = 3$, if $a_{3m+1} = 1$ or $a_{3m+2} = 1$ then $a_{3m-1} = a_{3m-2} = 0$, and if
-$a_{3m-1} = 1$ or $a_{3m-2} = 1$ then $a_{3m+1} = a_{3m+2} = 0$.
-
-Source: Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
-Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, Theorem 8. -/
-theorem_wanted exists_mixed_bronze_representation (R : ℕ → ℤ)
-    (hR : ∀ k, R k =
-      if k % 3 = 0 then bronzeCompanionSecond (2 * (k / 3))
-      else if k % 3 = 1 then 3 * lucasU bronzeLucasParams (2 * (k / 3) + 1)
-      else lucasU bronzeLucasParams (2 * (k / 3) + 1) + bronzeCompanionFirst (2 * (k / 3) + 2))
-    {t : ℕ} (ht : 0 < t) :
-    ∃ (n : ℕ) (a : ℕ → ℕ), R n ≤ t ∧ (t : ℤ) < R (n + 1) ∧
-      (t : ℤ) = ∑ k ∈ range (n + 1), (a k : ℤ) * R k ∧ (∀ k, n < k → a k = 0) ∧
-      a 0 ≤ 2 ∧ ((a 1 = 1 ∨ a 2 = 1) → a 0 ≤ 1) ∧
-      (∀ k, 0 < k → (k % 3 = 0 → a k ≤ 4) ∧ (k % 3 ≠ 0 → a k ≤ 1)) ∧
-      (∀ k, a k = 4 → a (k - 1) = 0 ∧ a (k + 1) = 0 ∧ a (k - 3) < 4 ∧ a (k + 3) < 4) ∧
-      (∀ m, (a (3 * m + 1) = 1 → a (3 * m + 2) = 0) ∧ (a (3 * m + 2) = 1 → a (3 * m + 1) = 0)) ∧
-      ∀ m, 1 ≤ m → a (3 * m) = 3 →
-        ((a (3 * m + 1) = 1 ∨ a (3 * m + 2) = 1) → a (3 * m - 1) = 0 ∧ a (3 * m - 2) = 0) ∧
-        ((a (3 * m - 1) = 1 ∨ a (3 * m - 2) = 1) → a (3 * m + 1) = 0 ∧ a (3 * m + 2) = 0)
-
 end
 
 end MetaMathlibExt
