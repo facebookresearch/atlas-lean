@@ -42,21 +42,25 @@ to minimizing `Φ_{R₀}` at the end of the lockdown.
 
 ## Main results
 
-* `hasDerivAt_finalSizeInvariant`: `d/dt Φ_R(S, I) = (β u / R - γ) I`.
-* `IsSolution.finalSizeInvariant_eq_of_eqOn`: on an interval where `u = c ≠ 0`, `Φ_{c R₀}` is
-  conserved; for `c = 1` this is conservation of `Φ_{R₀}` without distancing.
+* `hasDerivAt_finalSizeInvariant`: at a time where `S ≠ 0` and the controlled equations hold
+  classically with `u = c`, `d/dt Φ_R(S, I) = (β c / R - γ) I`.
+* `IsSolution.finalSizeInvariant_eq_of_eqOn`: for `β ≠ 0`, on an interval `[a, b]` with `0 ≤ a`
+  such that `u = c ≠ 0` on `(a, b)` and `S(a) > 0`, `Φ_{c R₀}` is conserved; for `c = 1` this is
+  conservation of `Φ_{R₀}` without distancing.
 * `existsUnique_finalSizeInvariant_zero_eq`, `finalSizeInvariant_zero_le_iff`: for `R ≥ 1` every
   value `Φ_R(S, I)` with `S > 0`, `I ≥ 0` equals `Φ_R(x, 0)` for exactly one `x ∈ [0, 1/R]`, and
   on `(0, 1/R]` a larger value of `Φ_R(·, 0)` means a smaller `x`.
-* `IsSolution.tendsto_finalSusceptible`: if `u = 1` after a time `T'` with `S(T'), I(T') > 0`,
-  then `S(t) → S_∞`, `I(t) → 0`, `0 < S_∞ < S_herd`, and `S_∞` is the unique root in
-  `[0, S_herd]` of `Φ_{R₀}(S_∞, 0) = Φ_{R₀}(S(T'), I(T'))`.
+* `IsSolution.tendsto_finalSusceptible`: for `γ > 0` and `R₀ > 1`, if `u = 1` after a time
+  `T' ≥ 0` with `S(T'), I(T') > 0`, then `S(t) → S_∞`, `I(t) → 0`, `0 < S_∞ < S_herd`, and
+  `S_∞` is the unique root in `[0, S_herd]` of `Φ_{R₀}(S_∞, 0) = Φ_{R₀}(S(T'), I(T'))`.
 * `IsSolution.finalSizeInvariant_lockdownControl`,
-  `IsSolution.finalSizeInvariant_lockdownControl_zero`: the value of `Φ_{R₀}` at the end of a
-  bang-bang lockdown, `Φ_{R₀}(S_0, I_0) + R₀⁻¹ (α⁻¹ - 1) log (S(T') / S(T))` for `α > 0` and
+  `IsSolution.finalSizeInvariant_lockdownControl_zero`: for `β ≠ 0`, `0 ≤ T ≤ T'` and
+  `S(0) > 0`, the value of `Φ_{R₀}` at the end of the bang-bang lockdown `u_{T,T'}`,
+  `Φ_{R₀}(S_0, I_0) + R₀⁻¹ (α⁻¹ - 1) log (S(T') / S(T))` for `α > 0` and
   `Φ_{R₀}(S_0, I_0) + (e^{-γ (T' - T)} - 1) I(T)` for `α = 0`.
 * `IsSolution.switchingFunction_eq_zero`: for `α = 0` the switching function `ψ` of the optimal
-  start time vanishes identically.
+  start time vanishes under a complete lockdown: `ψ(T) = 0` whenever `u = 0` on `(T, T + D)`,
+  `T, D ≥ 0` and `I(T) ≠ 0`.
 * `isSolution_of_sir`: a solution of the Kermack–McKendrick model with population `1` is a
   solution without distancing (`u = 1`).
 
@@ -83,8 +87,9 @@ final size?*, arXiv:2009.14648 (2020), Section 2 (`R₀ := β / γ > 1`). -/
 noncomputable def basicReproductionNumber (β γ : ℝ) : ℝ := β / γ
 
 /-- **Herd-immunity threshold.** `S_herd = γ / β`, which equals `1 / R₀`
-(`herdImmunityThreshold_eq_inv`): without distancing, for `β > 0` and `I > 0`, the infective
-fraction grows exactly when the susceptible fraction exceeds `S_herd`.
+(`herdImmunityThreshold_eq_inv`). Where `u = 1` on an open interval of `(0, ∞)`, a solution has
+`I' = (β S - γ) I` there (`IsSolution.hasDerivAt_of_eqOn`); so for `β > 0` and `I > 0`, `I' > 0`
+exactly when `S > S_herd`.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 2, eq. (2). -/
@@ -104,10 +109,12 @@ noncomputable def finalSizeInvariant (R S I : ℝ) : ℝ := S + I - R⁻¹ * log
   `S(t) = S(0) - ∫₀ᵗ u(s) β S(s) I(s) ds`,  `I(t) = I(0) + ∫₀ᵗ (u(s) β S(s) I(s) - γ I(s)) ds`.
 
 The integral form admits controls that are only measurable and bounded, such as bang-bang
-lockdowns, at whose switching times the derivatives of `S` and `I` jump; where `u` is locally
-constant the derivatives exist (`IsSolution.hasDerivAt_of_eqOn`). The integrability field rules
-out Lean's value `0` for the integral of a non-integrable function. Changing `u` on a null set
-does not change the solutions.
+lockdowns, at whose switching times the derivatives of `S` and `I` jump. If `u` is constant on
+an open interval `(a, b) ⊆ (0, ∞)`, then at every `t ∈ (a, b)` both `S` and `I` are
+differentiable and satisfy the equations (`IsSolution.hasDerivAt_of_eqOn`). The
+integrability field rules out Lean's value `0` for the integral of a non-integrable function.
+Only the values of `u` on `[0, ∞)` enter, through integrals, so changing `u` on a null set does
+not change the solutions.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 2, system (1). -/
@@ -134,9 +141,10 @@ def controlSet (α T T' : ℝ) : Set (ℝ → ℝ) :=
   {u | Measurable u ∧ (∀ t ∈ Icc T T', α ≤ u t ∧ u t ≤ 1) ∧ ∀ t ∉ Icc T T', u t = 1}
 
 /-- **Bang-bang lockdown.** `u_{T,T'}(t) = α` for `t ∈ [T, T']` and `u_{T,T'}(t) = 1` otherwise:
-maximal distancing during the whole window. The source's formula
-`1_{[0,T]} + α 1_{[T,T']} + 1_{[T',∞)}` gives the same function except at the two switching
-times, a null set that changes no solution.
+maximal distancing during the whole window. For `0 ≤ T ≤ T'`, the source's formula
+`1_{[0,T]} + α 1_{[T,T']} + 1_{[T',∞)}` agrees with `u_{T,T'}` on `[0, ∞)` except at the
+switching times `T` and `T'`; solutions depend only on the values of the control on `[0, ∞)`
+up to a null set.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 2, eq. (3). -/
@@ -144,8 +152,8 @@ noncomputable def lockdownControl (α T T' : ℝ) (t : ℝ) : ℝ := if t ∈ Ic
 
 /-- **Switching function of the optimal start time.** For the infective fraction `I` of the
 solution under the lockdown `u_{T,T+D}`,
-`ψ(T) = 1 - I(T + D) / I(T) + (α - 1) γ ∫_T^{T+D} I(T + D) / I(t) dt`. Only the values of `I` on
-`[T, T + D]` enter.
+`ψ(T) = 1 - I(T + D) / I(T) + (α - 1) γ ∫_T^{T+D} I(T + D) / I(t) dt`. For `D ≥ 0`, only the
+values of `I` on `[T, T + D]` enter.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 2, eq. (4). -/
@@ -240,9 +248,10 @@ private theorem hasDerivAt_primitive {f : ℝ → ℝ} {a b t : ℝ}
   intervalIntegral.integral_hasDerivAt_right hint (hf.stronglyMeasurableAtFilter isOpen_Ioo t ht)
     (hf.continuousAt (isOpen_Ioo.mem_nhds ht))
 
-/-- **Classical derivatives where the control is constant.** If `u = c` on an open interval
-`(a, b)` with `a ≥ 0`, then at every `t ∈ (a, b)` the solution is differentiable with
-`S'(t) = -c β S(t) I(t)` and `I'(t) = c β S(t) I(t) - γ I(t)`.
+/-- **Classical derivatives where the control is constant.** Let `(S, I)` solve the controlled
+SIR system with control `u`. If `u = c` on an open interval `(a, b)` with `a ≥ 0`, then at every
+`t ∈ (a, b)` the solution is differentiable with `S'(t) = -c β S(t) I(t)` and
+`I'(t) = c β S(t) I(t) - γ I(t)`.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 2, system (1). -/
@@ -300,8 +309,9 @@ private theorem eq_mul_exp_integral {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤
         rw [mul_assoc, ← exp_add, neg_add_cancel, exp_zero, mul_one]
     _ = f a * exp (∫ s in a..b, g s) := by rw [← sub_eq_zero.1 hc.symm]
 
-/-- **Susceptibles where the control is constant.** If `u = c` on `(a, b)` with `0 ≤ a ≤ b`,
-then `S(b) = S(a) e^{-∫_a^b c β I}`; in particular `S(b) > 0` when `S(a) > 0`.
+/-- **Susceptibles where the control is constant.** Let `(S, I)` solve the controlled SIR system
+with control `u`. If `u = c` on `(a, b)` with `0 ≤ a ≤ b`, then
+`S(b) = S(a) e^{-∫_a^b c β I}`; in particular `S(b) > 0` when `S(a) > 0`.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 2, system (1). -/
@@ -314,7 +324,8 @@ theorem IsSolution.susceptible_eq_mul_exp_of_eqOn {β γ : ℝ} {u S I : ℝ →
     (continuousOn_const.mul (h.continuousOn_infected.mono hsub)).neg
     fun t ht => (h.hasDerivAt_of_eqOn ha hu ht).1.congr_deriv (by ring)
 
-/-- **Infectives where the control is constant.** If `u = c` on `(a, b)` with `0 ≤ a ≤ b`, then
+/-- **Infectives where the control is constant.** Let `(S, I)` solve the controlled SIR system
+with control `u`. If `u = c` on `(a, b)` with `0 ≤ a ≤ b`, then
 `I(b) = I(a) e^{∫_a^b (c β S - γ)}`; in particular `I(b) > 0` when `I(a) > 0`.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
@@ -329,8 +340,9 @@ theorem IsSolution.infected_eq_mul_exp_of_eqOn {β γ : ℝ} {u S I : ℝ → �
     ((continuousOn_const.mul (h.continuousOn_susceptible.mono hsub)).sub continuousOn_const)
     fun t ht => (h.hasDerivAt_of_eqOn ha hu ht).2.congr_deriv (by ring)
 
-/-- **Complete lockdown.** If `u = 0` on `(a, b)` with `0 ≤ a ≤ b`, then nobody is infected on
-`[a, b]` and the infectives decay at rate `γ`: `S(b) = S(a)` and `I(b) = I(a) e^{-γ (b - a)}`.
+/-- **Complete lockdown.** Let `(S, I)` solve the controlled SIR system with control `u`. If
+`u = 0` on `(a, b)` with `0 ≤ a ≤ b`, then nobody is infected on `[a, b]` and the infectives decay
+at rate `γ`: `S(b) = S(a)` and `I(b) = I(a) e^{-γ (b - a)}`.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 4.4, Step 4 (`S` is constant during a lockdown
@@ -345,8 +357,9 @@ theorem IsSolution.eq_of_eqOn_zero {β γ : ℝ} {u S I : ℝ → ℝ} (h : IsSo
     simp only [zero_mul, zero_sub, intervalIntegral.integral_const, smul_eq_mul]
     ring_nf
 
-/-- **Conservation of the invariant where the control is constant.** If `u = c ≠ 0` on `(a, b)`
-with `0 ≤ a ≤ b`, `β ≠ 0` and `S(a) > 0`, then, with `R₀ = β / γ`,
+/-- **Conservation of the invariant where the control is constant.** Let `(S, I)` solve the
+controlled SIR system with control `u`. If `u = c ≠ 0` on `(a, b)` with `0 ≤ a ≤ b`, `β ≠ 0` and
+`S(a) > 0`, then, with `R₀ = β / γ`,
 `Φ_{c R₀}(S(b), I(b)) = Φ_{c R₀}(S(a), I(a))`. For `c = 1` (no distancing) this is conservation
 of `Φ_{R₀}`. For `γ = 0`, Lean's `β / 0 = 0` makes it conservation of `S + I`.
 
@@ -605,8 +618,9 @@ theorem IsSolution.tendsto_finalSusceptible {β γ : ℝ} {u S I : ℝ → ℝ}
 
 /-! ### Bang-bang lockdowns -/
 
-/-- **Positivity along a bang-bang lockdown.** For `0 ≤ T ≤ T'`, a solution under `u_{T,T'}` with
-`S(0) > 0` and `I(0) > 0` has `S(t) > 0` and `I(t) > 0` for every `t ≥ 0`.
+/-- **Positivity along a bang-bang lockdown.** Let `0 ≤ T ≤ T'`, and let `(S, I)` solve the
+controlled SIR system under `u_{T,T'}` with `S(0) > 0` and `I(0) > 0`. Then `S(t) > 0` and
+`I(t) > 0` for every `t ≥ 0`.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 2, system (1) and eq. (3). -/
@@ -631,8 +645,9 @@ theorem IsSolution.pos_of_lockdownControl {β γ α T T' : ℝ} {S I : ℝ → �
 
 /-- **Final value of a bang-bang lockdown.** Let `γ > 0`, `R₀ = β / γ > 1` and `0 ≤ T ≤ T'`, and
 let `(S, I)` solve the controlled SIR system under `u_{T,T'}` with `S(0) > 0` and `I(0) > 0`.
-Then `S(t)` has a limit `S_∞` (`IsFinalSusceptible`) with `0 < S_∞ < S_herd` and
-`Φ_{R₀}(S_∞, 0) = Φ_{R₀}(S(T'), I(T'))`.
+Then there is `s` such that `IsFinalSusceptible β γ (S 0) (I 0) (lockdownControl α T T') s`
+(the susceptible fraction of some solution under `u_{T,T'}` from `(S(0), I(0))` tends to `s`),
+`0 < s < S_herd` and `Φ_{R₀}(s, 0) = Φ_{R₀}(S(T'), I(T'))`.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Lemma 2. -/
@@ -654,7 +669,7 @@ theorem IsSolution.isFinalSusceptible_lockdownControl {β γ α T T' : ℝ} {S I
 Then, with `R₀ = β / γ`,
 `Φ_{R₀}(S(T'), I(T')) = Φ_{R₀}(S(0), I(0)) + R₀⁻¹ (α⁻¹ - 1) log (S(T') / S(T))`.
 For `T' = T + D` this is the cost `j(T) = c₀ + (γ / β) (1/α - 1) ln (S^T(T + D) / S^T(T))`, with
-`c₀ = Φ_{R₀}(S(0), I(0))`, whose minimization over `T` gives the optimal start time.
+`c₀ = Φ_{R₀}(S(0), I(0))`.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 4.4, Step 1 (the expression of `j(T)` after
@@ -682,8 +697,7 @@ theorem IsSolution.finalSizeInvariant_lockdownControl {β γ α T T' : ℝ} {S I
 
 /-- **The invariant at the end of a complete lockdown.** Let `β ≠ 0`, `0 ≤ T ≤ T'`, and let
 `(S, I)` solve the controlled SIR system under `u_{T,T'}` with `α = 0` and `S(0) > 0`. Then,
-with `R₀ = β / γ`, `Φ_{R₀}(S(T'), I(T')) = Φ_{R₀}(S(0), I(0)) + (e^{-γ (T' - T)} - 1) I(T)`. For
-`T' = T + D`, minimizing this over `T` means maximizing `I(T)`.
+with `R₀ = β / γ`, `Φ_{R₀}(S(T'), I(T')) = Φ_{R₀}(S(0), I(0)) + (e^{-γ (T' - T)} - 1) I(T)`.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 4.4, Step 4 (`j(T) = (e^{-γD} - 1) I(T) + c₀`). -/
@@ -701,10 +715,10 @@ theorem IsSolution.finalSizeInvariant_lockdownControl_zero {β γ T T' : ℝ} {S
   rw [hS₂, hI₂]
   linear_combination h₁
 
-/-- **The switching function vanishes for a complete lockdown.** If `u = 0` on `(T, T + D)` with
-`T ≥ 0`, `D ≥ 0` and `I(T) ≠ 0`, then `ψ(T) = 0` for `α = 0`, whatever `γ`: there
+/-- **The switching function vanishes for a complete lockdown.** Let `(S, I)` solve the
+controlled SIR system with control `u`. If `u = 0` on `(T, T + D)` with `T ≥ 0`, `D ≥ 0` and
+`I(T) ≠ 0`, then `ψ(T) = 0` for `α = 0`, whatever `γ`: there
 `I(T + D) / I(t) = e^{-γ (T + D - t)}`, and `γ ∫_T^{T+D} e^{-γ (T + D - t)} dt = 1 - e^{-γ D}`.
-So for `α = 0` the sign of `ψ` carries no information on the optimal start time.
 
 Source: P.-A. Bliman and M. Duprez, *How best can finite-time social distancing reduce epidemic
 final size?*, arXiv:2009.14648 (2020), Section 2, eq. (4) (the function `ψ`), and Section 4.4,
