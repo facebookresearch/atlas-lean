@@ -26,8 +26,8 @@ at `m = 0` whose fingerprints of other lengths are never compared; a reversed co
 one-bit code of two-letter words are not. The codes of one-letter and two-letter words are
 Hamming-aware with XOR (constants `1, 2` for both, and `2, 1` for one letter); the code of
 two-letter words is not for constants `1, 1`; the projection `fun _ z => z` is Hamming-aware for
-constants `2, 1` but not `1, 2`; operations that need differences of the wrong length fail. The
-theorems are instantiated at the end.
+constants `2, 1` but not `1, 2`; operations that need differences longer or shorter than `w`
+fail. The theorems are instantiated at the end.
 -/
 
 @[expose] public section
@@ -93,6 +93,8 @@ example : withinMismatches (bsHash 3 wCATTAGG) (bsHash 3 wCATTCGG) 2 = true ∧
 example : xorBits [true, true, false, false] [true, false, true, false] =
     [false, true, true, false] := by
   decide +kernel
+-- Arguments of different lengths: the result is as long as the shorter one.
+example : xorBits [true, false, true] [true] = [false] := by decide +kernel
 
 -- The hash of `CATTAGGA` with `m = 3`, `w = 2`: fingerprints 11, 10, 01, 10, 00, 00.
 example : (kmers 3 tCATTAGGA).map (bsHash 2) =
@@ -151,8 +153,6 @@ theorem not_isDeBruijnHash_firstLetter : ¬IsDeBruijnHash 2 2 fun P => bsEncode 
   intro h
   have := h.length_eq [A, A] rfl
   simp [bsEncode] at this
-
-example : IsDeBruijnHash 7 3 (bsHash 3) := isDeBruijnHash_bsHash (by decide)
 
 /-! ### Hamming-aware hash functions -/
 
@@ -264,7 +264,8 @@ theorem isHammingAware_twoLetter : IsHammingAware 2 2 bsEncode xorBits 1 2 := by
       _ ≤ 2 ^ (k + 2) * 2 ^ (k + 2) := Nat.le_mul_of_pos_right _ (Nat.pow_pos (by omega))
 
 /-- **A bound too small for two-letter words.** The code of two-letter words is not
-Hamming-aware with `|Z(k)| ≤ 2^k`: one mismatch already gives three fingerprint changes. -/
+Hamming-aware with `|Z(k)| ≤ 2^k`: the words within one mismatch of `CC` already have three
+fingerprints, `00`, `10` and `01`. -/
 theorem not_isHammingAware_twoLetter : ¬IsHammingAware 2 2 bsEncode xorBits 1 1 := by
   rintro ⟨Z, hlen, hcard, hincl⟩
   have key : ∀ P' : List (Fin 4), withinMismatches [1, 1] P' 1 = true →
@@ -299,6 +300,21 @@ theorem not_isHammingAware_lengthOp :
   obtain ⟨z, hz, e⟩ := hincl 0 [0] [0] rfl (by decide)
   have hl := hlen 0 z hz
   simp [lengthOp, hl] at e
+
+/-- An operation that only accepts the empty difference. -/
+def emptyOp (_x z : List Bool) : List Bool := if z = [] then [true] else [false]
+
+/-- **Differences must not be shorter than `w` either.** With `emptyOp`, the constant fingerprint
+`[true]` would need the empty difference, so it is not Hamming-aware for `w = 1`. -/
+theorem not_isHammingAware_emptyOp :
+    ¬IsHammingAware 1 1 (fun _ : List (Fin 4) => [true]) emptyOp 1 1 := by
+  rintro ⟨Z, hlen, -, hincl⟩
+  obtain ⟨z, hz, e⟩ := hincl 0 [0] [0] rfl (by decide)
+  have hl := hlen 0 z hz
+  have hne : z ≠ [] := by
+    rintro rfl
+    simp at hl
+  simp [emptyOp, hne] at e
 
 /-- **An operation that returns its second argument.** With `fun _ z => z`, the witness set must
 hold every fingerprint, so the one-letter code is Hamming-aware with `|Z(k)| ≤ 2`. -/
@@ -350,9 +366,18 @@ theorem not_isHammingAware_flipOp : ¬IsHammingAware 1 1 bsEncode flipOp 1 2 := 
   rw [hf] at e
   exact absurd e (by decide)
 
-example : IsHammingAware 7 3 (bsHash 3) xorBits 1 3 := isHammingAware_bsHash (by decide) (by decide)
-
 /-! ### The theorems, instantiated -/
+
+example : IsDeBruijnHash 7 3 (bsHash 3) := isDeBruijnHash_bsHash (by decide)
+
+example : ∃ y : List Bool, y.length = 3 ∧
+    kmerEdge y = (bsHash 2 [C, A, T], bsHash 2 [A, T, T]) :=
+  ((isDeBruijnHash_iff_kmerEdge (m := 3) (by decide) _).mp
+    (isDeBruijnHash_bsHash (by decide))).2 [C, A, T, T] rfl
+
+example : (bsHash 3 wCATTAGG).length = 3 := length_bsHash (by decide)
+
+example : IsHammingAware 7 3 (bsHash 3) xorBits 1 3 := isHammingAware_bsHash (by decide) (by decide)
 
 example : kmers 2 (textHash 3 (bsHash 2) tCATTAGGA) =
     (kmers 3 tCATTAGGA).map (bsHash 2) :=
@@ -360,6 +385,10 @@ example : kmers 2 (textHash 3 (bsHash 2) tCATTAGGA) =
 
 example : (textHash 3 (bsHash 2) tCATTAGGA).length = 7 :=
   length_textHash (isDeBruijnHash_bsHash (by decide)) (by decide) (by decide)
+
+example : ∃! H : List Bool, H.length = 7 ∧ kmers 2 H = (kmers 3 tCATTAGGA).map (bsHash 2) :=
+  existsUnique_textHash (m := 3) (w := 2) (T := tCATTAGGA) (isDeBruijnHash_bsHash (by decide))
+    (by decide) (by decide)
 
 example : MatchAt (bsHash 2 [T, A, G]) (textHash 3 (bsHash 2) tCATTAGGA) 3 :=
   matchAt_textHash (isDeBruijnHash_bsHash (by decide)) (by decide) rfl (by decide)
