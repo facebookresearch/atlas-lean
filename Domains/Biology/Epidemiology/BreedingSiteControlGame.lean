@@ -133,10 +133,11 @@ structure Params.Admissible (p : Params) : Prop where
 `Kmax` without control (`w = 0`) and `Kmin` under full control (`w = 1`). -/
 def carryingCapacity (p : Params) (w : ℝ) : ℝ := p.Kmax - w * (p.Kmax - p.Kmin)
 
-/-- **The breeding-site control game.** The right-hand side of
+/-- **Vector field of the breeding-site control game.** The right-hand side of
 `L_v' = r b A_v (1 - L_v / K_v(w)) - (νL + μL) L_v`, `A_v' = νL L_v - μA A_v`,
 `w' = k w (1 - w) (-rc + rd m A_v)`, at the state `x` with `x 0 = L_v`, `x 1 = A_v` and `x 2 = w`.
-With the convention `x / 0 = 0`, the quotient `L_v / K_v(w)` is `0` where `K_v(w) = 0`. -/
+With the convention that division by `0` gives `0`, the quotient `L_v / K_v(w)` is `0` where
+`K_v(w) = 0`. -/
 noncomputable def vectorField (p : Params) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![p.r * p.b * x 1 * (1 - x 0 / carryingCapacity p (x 2)) - (p.νL + p.μL) * x 0,
     p.νL * x 0 - p.μA * x 1,
