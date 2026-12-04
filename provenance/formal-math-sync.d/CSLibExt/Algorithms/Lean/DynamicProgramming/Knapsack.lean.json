@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/Knapsack.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "65e6e2641a588f6f5f5c93e283ce80fa9b7bc52963b0c9c81cce8536d86d3f46", "rationale": "Extend the capacity-indexed solver proof with an index-only characterization of its tie-breaking for exact knapsack auctions.", "upstream_sha256": "8bb4e764af870746df37ab813f8cc5c1d160a92d8fe2ec3104125b9026ea9660"}
+    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/Knapsack.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "50bb0c5ee5193cc5137ed72528f23dab4c58d5a3c3820e265459d3884f15e023", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Extend the capacity-indexed solver proof with an index-only characterization of its tie-breaking for exact knapsack auctions.", "upstream_sha256": "8bb4e764af870746df37ab813f8cc5c1d160a92d8fe2ec3104125b9026ea9660"}
   ]
 }
