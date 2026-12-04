@@ -48,8 +48,9 @@ space `tangentSpace M N` of `Δ_M × Δ_N`, the pairs of vectors whose coordinat
 polynomial of that restriction has modulus at most `1` (`IsLinearlyStable`, Mehta, Panageas and
 Piliouras 2015, Definition 8). The source takes the Jacobian of the map in an affine chart that
 eliminates one coordinate of each player, `x_{i₀} = 1 - ∑_{i ≠ i₀} xᵢ` and
-`y_{j₀} = 1 - ∑_{j ≠ j₀} yⱼ` (`chartJacobian`, `hasFDerivAt_chart`, `chartInv_fst`); it has the
-characteristic polynomial of the restriction above (`charpoly_chartJacobian`).
+`y_{j₀} = 1 - ∑_{j ≠ j₀} yⱼ` (`chartJacobian`, `hasFDerivAt_chart`, `chartInv_fst`); where
+`xᵀ B y ≠ 0`, it has the characteristic polynomial of the restriction above
+(`charpoly_chartJacobian`).
 
 ## Main definitions
 
@@ -62,18 +63,19 @@ characteristic polynomial of the restriction above (`charpoly_chartJacobian`).
 * `tangentSpace M N`, `tangentJacobian B r`, `IsLinearlyStable B r`: linear stability of a fixed
   point (Definition 8 of the source).
 * `chartLin`, `chartInvLin`, `chartJacobian B r i₀ j₀`: the affine chart of `Δ_M × Δ_N` that drops
-  the coordinates `i₀` and `j₀`, and the Jacobian of the map in it.
+  the coordinates `i₀` and `j₀`, and `P ∘ Df(r) ∘ L`, the Jacobian of the map in it where
+  `xᵀ B y ≠ 0`.
 * `profileChart i₀ j₀`: the coordinates of a pair of mixed strategies in that chart.
 
 ## Main results
 
 * `replicatorMap_mem_range`: for a matrix with positive entries the map sends `Δ_M × Δ_N` to
   itself.
-* `isFixedPt_replicatorMap_iff`: the fixed points are the profiles at which every strategy in
-  use earns the mean payoff.
+* `isFixedPt_replicatorMap_iff`: where `xᵀ B y ≠ 0`, the fixed points are the profiles at which
+  every strategy in use earns the mean payoff.
 * `exists_isOpen_contDiffOn_replicatorMap`: for a matrix with positive entries the map is smooth
   on an open neighbourhood of `Δ_M × Δ_N`.
-* `fderiv_replicatorMap_apply`: the derivative of the map.
+* `fderiv_replicatorMap_apply`: the derivative of the map where `xᵀ B y ≠ 0`.
 * `IsWeaklyStable.isPure`: if the entries of each row and of each column of `B` are distinct,
   every weakly stable Nash equilibrium is pure (Lemma 6 of the source, which states it for "a row
   or a column"; both are needed, as in its Theorem 13).
@@ -82,13 +84,15 @@ characteristic polynomial of the restriction above (`charpoly_chartJacobian`).
   a Nash equilibrium (Lemma 9 of the source).
 * `isWeaklyStable_of_isLinearlyStable`: a linearly stable fixed point with positive payoff is a
   weakly stable Nash equilibrium (Lemma 10 of the source).
-* `hasFDerivAt_chart`, `charpoly_chartJacobian`: the chart Jacobian is the derivative of the map
-  in the chart and has the characteristic polynomial of the tangent Jacobian.
+* `hasFDerivAt_chart`, `charpoly_chartJacobian`: where `xᵀ B y ≠ 0`, the chart Jacobian is the
+  derivative of the map in the chart and has the characteristic polynomial of the tangent
+  Jacobian.
 * `profileChart_injective`: the chart is injective on `Δ_M × Δ_N`.
-* `setOf_not_tendsto_isWeaklyStable_subset`, `setOf_not_tendsto_isPure_subset`: if every orbit
-  converges to a fixed point, an initial condition whose orbit converges to no weakly stable (no
-  pure) Nash equilibrium converges to a fixed point that is not linearly stable (the deduction of
-  Theorem 13 from Theorem 12 in the source).
+* `setOf_not_tendsto_isWeaklyStable_subset`, `setOf_not_tendsto_isPure_subset`: for a matrix with
+  positive entries (for the second, also with distinct entries in each row and in each column), if
+  every orbit converges to a fixed point, an initial condition whose orbit converges to no weakly
+  stable (no pure) Nash equilibrium converges to a fixed point that is not linearly stable (the
+  deduction of Theorem 13 from Theorem 12 in the source).
 
 ## References
 

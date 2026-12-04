@@ -63,9 +63,10 @@ weight vectors `profileVec w`. Then:
 
 1. (convergence) the orbit `t ↦ (alleleUpdate B)^[t] (profileVec w)` of every `w` converges to
    `profileVec r` for some pair `r` of mixed strategies that is a fixed point of the update;
-2. (diffeomorphism) the update is injective on `Δ_M × Δ_N`, the range of `profileVec`, and maps
-   it onto itself, and its inverse there is the restriction of a map that is smooth on an open set
-   containing `Δ_M × Δ_N`;
+2. (diffeomorphism) the update is injective on `Δ_M × Δ_N`, the range of `profileVec`, every
+   point of `Δ_M × Δ_N` is the image of a point of it, and its inverse there is the restriction of
+   a map that is smooth on an open set containing `Δ_M × Δ_N` (that the update maps `Δ_M × Δ_N`
+   into itself is `replicatorMap_mem_range`, with `alleleUpdate_eq_replicatorMap`);
 3. (unstable fixed points are avoided) for every `i₀ ∈ M` and `j₀ ∈ N`, the set of `w` whose orbit
    converges to a fixed point that is not linearly stable (`IsLinearlyStable`: its Jacobian on
    the tangent space of `Δ_M × Δ_N` has an eigenvalue of modulus greater than `1`) has Lebesgue
