@@ -9,10 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Diffusion.WrightFisher
+public import MathlibExt.Analysis.Calculus.HigherPartials
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
@@ -30,7 +32,7 @@ The frequencies `X = (X_1, …, X_d) ∈ [0, 1]^d` of the beneficial allele solv
 Wright–Fisher diffusions (2.1) with selection coefficient `α`, migration coefficient `μ`,
 backward migration rates `b(i, j)` and relative colony sizes `ρ_i`. The diffusion is encoded
 by its martingale problem (`IsDiffusionSolution`) with the generator `wfGenerator`, whose
-partial derivatives are one-variable derivatives along coordinate lines (`partialDeriv`).
+partial derivatives are `MetaMathlibExt.partialDeriv`, derivatives along coordinate axes.
 Conditioning on fixation replaces the selection drift by `α x_i (1 - x_i) coth(α ∑_j x_j ρ_j)`
 (`conditionedDrift`, system (2.5)).
 
@@ -61,13 +63,14 @@ Conditioning on fixation replaces the selection drift by `α x_i (1 - x_i) coth(
 * `wfGenerator_fixationProbability`: for a migration model, the fixation probability (2.4)
   solves the backward equation `L h = 0` everywhere.
 * `drift_add_hTransform`: for `α ≠ 0`, nonzero weights and `∑ x_j ρ_j ≠ 0`, the Doob
-  `h`-transform drift `b_i + (x_i (1 - x_i) / ρ_i) ∂_i h / h` with `h` the fixation probability
-  equals the drift of (2.5).
+  `h`-transform drift `m_i + (x_i (1 - x_i) / ρ_i) ∂_i h / h`, with `m_i` the `i`-th drift of
+  (2.1) and `h` the fixation probability, equals the drift of (2.5).
 * `wfGenerator_dualityFunction`: the generator of (2.1) applied to `x ↦ ∏ (1 - x_i)^{k_i}`
   equals the generator of the ancestral selection graph applied in `k`, the identity behind the
   moment duality (3.2).
-* `markedGenerator_fst`: the first component `L` of the process of Proposition 3.1 moves as the
-  counting process of the ancestral selection graph with the forward rates.
+* `markedGenerator_fst`: on functions of its first component `L`, the process of
+  Proposition 3.1 has the generator of the counting process of the ancestral selection graph
+  with the forward rates.
 * `deterministicEpidemicTime_eq`: for an irreducible graph and `γ ≤ 1`,
   `S_{𝓘^{ι,γ}} = (1 - γ) Δ_ι`.
 * `infectionUpdate_epidemicTimes`, `eq_epidemicTimes`: the infection times of the random epidemic
@@ -94,6 +97,7 @@ open scoped NNReal ENNReal
 
 open MathlibExt.Biology.PopulationGenetics.Diffusion (kimuraFixation kimuraSlope
   hasDerivAt_kimuraFixation one_sub_exp_ne_zero)
+open MetaMathlibExt (partialDeriv)
 
 variable {d : ℕ}
 
@@ -204,15 +208,6 @@ allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1
 noncomputable def weightedFreq (ρ x : Fin d → ℝ) : ℝ :=
   ∑ j, x j * ρ j
 
-/-- **Partial derivative along a coordinate line.** `∂_i f (x)` is the derivative at `x_i` of
-`t ↦ f (x₁, …, x_{i-1}, t, x_{i+1}, …, x_d)` (Lean's `deriv`, so `0` where that function is not
-differentiable).
-
-Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
-allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769, Section 2. -/
-noncomputable def partialDeriv (i : Fin d) (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
-  deriv (fun t => f (Function.update x i t)) (x i)
-
 /-- **Drift of the interacting Wright–Fisher diffusions.** The `i`-th drift of (2.1):
 `α x_i (1 - x_i) + μ ∑_j b(i, j) (x_j - x_i)`.
 
@@ -235,16 +230,17 @@ noncomputable def conditionedDrift (α μ : ℝ) (b : Fin d → Fin d → ℝ) (
 
 /-- **Generator of the interacting Wright–Fisher diffusions.** For a drift field `m` and colony
 weights `ρ`:
-`(L f)(x) = ∑_i (m(x)_i ∂_i f(x) + x_i (1 - x_i) / (2 ρ_i) ∂_i ∂_i f(x))`: drift field `m`
-and diffusion coefficient `x_i (1 - x_i) / ρ_i` in colony `i`.
+`(L f)(x) = ∑_i (m(x)_i ∂_i f(x) + x_i (1 - x_i) / (2 ρ_i) ∂_i ∂_i f(x))`, where `∂_i f` is
+`MetaMathlibExt.partialDeriv f i`: drift field `m` and diffusion coefficient
+`x_i (1 - x_i) / ρ_i` in colony `i`.
 
 Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
 allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769,
 eqs. (2.1) and (2.5). -/
 noncomputable def wfGenerator (m : (Fin d → ℝ) → Fin d → ℝ) (ρ : Fin d → ℝ)
     (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
-  ∑ i, (m x i * partialDeriv i f x +
-    x i * (1 - x i) / (2 * ρ i) * partialDeriv i (partialDeriv i f) x)
+  ∑ i, (m x i * partialDeriv f i x +
+    x i * (1 - x i) / (2 * ρ i) * partialDeriv (partialDeriv f i) i x)
 
 /-- **Fixation probability.** `h(x) = (1 - e^{-2α ∑_i x_i ρ_i}) / (1 - e^{-2α})` (equation
 (2.4)), written as Kimura's formula `kimuraFixation α` at the weighted frequency; for `α = 0`
@@ -255,6 +251,22 @@ allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1
 T. Nagylaki, *Geographical invariance in population genetics*, J. Theor. Biol. 99 (1982). -/
 noncomputable def fixationProbability (α : ℝ) (ρ x : Fin d → ℝ) : ℝ :=
   kimuraFixation α (weightedFreq ρ x)
+
+private theorem partialDeriv_eq_update (f : (Fin d → ℝ) → ℝ) (i : Fin d) (x : Fin d → ℝ) :
+    partialDeriv f i x = deriv (fun t => f (Function.update x i t)) (x i) := by
+  rw [MetaMathlibExt.partialDeriv_spec]
+  have key := deriv_comp_sub_const (f := fun u : ℝ => f (x + u • Pi.single i (1 : ℝ)))
+    (a := x i) (x := x i)
+  rw [sub_self] at key
+  rw [← key]
+  congr 1
+  funext t
+  congr 1
+  funext j
+  by_cases hj : j = i
+  · subst hj
+    simp
+  · simp [hj]
 
 private theorem weightedFreq_update (ρ x : Fin d → ℝ) (i : Fin d) (t : ℝ) :
     weightedFreq ρ (Function.update x i t) = weightedFreq ρ x + (t - x i) * ρ i := by
@@ -279,31 +291,33 @@ private theorem hasDerivAt_comp_update {g : ℝ → ℝ} {g' : ℝ → ℝ}
   exact h
 
 /-- **Partial derivative of the fixation probability.**
-`∂_i h(x) = K e^{-2α s} ρ_i` with `s = ∑_j x_j ρ_j` and `K = kimuraSlope α`.
+`∂_i h(x) = K e^{-2α s} ρ_i` with `s = ∑_j x_j ρ_j` and `K = kimuraSlope α`, that is
+`K = 2α / (1 - e^{-2α})` for `α ≠ 0` and `K = 1` for `α = 0`.
 
 Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
 allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769, eq. (2.4). -/
 theorem partialDeriv_fixationProbability (α : ℝ) (ρ x : Fin d → ℝ) (i : Fin d) :
-    partialDeriv i (fixationProbability α ρ) x =
+    partialDeriv (fixationProbability α ρ) i x =
       kimuraSlope α * Real.exp (-2 * α * weightedFreq ρ x) * ρ i := by
-  unfold partialDeriv fixationProbability
+  rw [partialDeriv_eq_update]
+  unfold fixationProbability
   have h := hasDerivAt_comp_update (hasDerivAt_kimuraFixation α) ρ x i (x i)
   rw [Function.update_eq_self] at h
   exact h.deriv
 
 /-- **Second partial derivative of the fixation probability.**
-`∂_i ∂_i h(x) = -2α K e^{-2α s} ρ_i²` with `s = ∑_j x_j ρ_j` and `K = kimuraSlope α`.
+`∂_i ∂_i h(x) = -2α K e^{-2α s} ρ_i²` with `s = ∑_j x_j ρ_j` and `K = kimuraSlope α`, that is
+`K = 2α / (1 - e^{-2α})` for `α ≠ 0` and `K = 1` for `α = 0`.
 
 Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
 allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769, eq. (2.4). -/
 theorem partialDeriv_partialDeriv_fixationProbability (α : ℝ) (ρ x : Fin d → ℝ) (i : Fin d) :
-    partialDeriv i (partialDeriv i (fixationProbability α ρ)) x =
+    partialDeriv (partialDeriv (fixationProbability α ρ) i) i x =
       -2 * α * kimuraSlope α * Real.exp (-2 * α * weightedFreq ρ x) * ρ i ^ 2 := by
-  have hfun : partialDeriv i (fixationProbability α ρ) =
+  have hfun : partialDeriv (fixationProbability α ρ) i =
       fun y => kimuraSlope α * Real.exp (-2 * α * weightedFreq ρ y) * ρ i :=
     funext fun y => partialDeriv_fixationProbability α ρ y i
-  rw [hfun]
-  unfold partialDeriv
+  rw [hfun, partialDeriv_eq_update]
   have hg : ∀ s, HasDerivAt (fun s => kimuraSlope α * Real.exp (-2 * α * s) * ρ i)
       (kimuraSlope α * (Real.exp (-2 * α * s) * (-2 * α)) * ρ i) s := by
     intro s
@@ -317,9 +331,9 @@ theorem partialDeriv_partialDeriv_fixationProbability (α : ℝ) (ρ x : Fin d �
 
 /-- **Kolmogorov backward equation for the fixation probability.** If every weight `ρ_i` is
 nonzero and `∑_i ρ_i b(i, j) = ρ_j ∑_k b(j, k)` for every `j`, then for all real `α` and `μ`
-the fixation probability `h(x) = (1 - e^{-2α ∑ x_i ρ_i}) / (1 - e^{-2α})` satisfies `L h = 0`
-at every `x ∈ ℝ^d`, where `L` is the generator of (2.1) with selection coefficient `α` and
-migration coefficient `μ`.
+the fixation probability `h(x) = (1 - e^{-2α ∑ x_i ρ_i}) / (1 - e^{-2α})` (for `α = 0`,
+`h(x) = ∑ x_i ρ_i`) satisfies `L h = 0` at every `x ∈ ℝ^d`, where `L` is the generator of (2.1)
+with selection coefficient `α` and migration coefficient `μ`.
 
 Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
 allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769,
@@ -345,8 +359,8 @@ theorem wfGenerator_fixationProbability {b : Fin d → Fin d → ℝ} {ρ : Fin 
 
 /-- **Doob `h`-transform drift of the fixation probability.** For `α ≠ 0`, nonzero weights and
 `s = ∑_j x_j ρ_j ≠ 0`, the Doob `h`-transform of the drift of (2.1) by the fixation probability
-`h`, namely `b_i(x) + (x_i (1 - x_i) / ρ_i) ∂_i h(x) / h(x)`, equals the drift of (2.5),
-`α x_i (1 - x_i) coth(α s) + μ ∑_j b(i, j) (x_j - x_i)`.
+`h`, namely `m_i(x) + (x_i (1 - x_i) / ρ_i) ∂_i h(x) / h(x)` with `m_i(x)` the `i`-th drift of
+(2.1), equals the drift of (2.5), `α x_i (1 - x_i) coth(α s) + μ ∑_j b(i, j) (x_j - x_i)`.
 
 Source: Greven, Pfaffelhuber, Pokalyuk, Wakolbinger, *The fixation time of a strongly beneficial
 allele in a structured population*, Electron. J. Probab. 21 (2016), arXiv:1402.1769,
@@ -354,7 +368,7 @@ eqs. (2.4) and (2.5). -/
 theorem drift_add_hTransform {α : ℝ} (hα : α ≠ 0) (μ : ℝ) (b : Fin d → Fin d → ℝ)
     {ρ x : Fin d → ℝ} (hρ : ∀ i, ρ i ≠ 0) (hs : weightedFreq ρ x ≠ 0) (i : Fin d) :
     drift α μ b x i + x i * (1 - x i) / ρ i *
-        (partialDeriv i (fixationProbability α ρ) x / fixationProbability α ρ x) =
+        (partialDeriv (fixationProbability α ρ) i x / fixationProbability α ρ x) =
       conditionedDrift α μ b ρ x i := by
   rw [partialDeriv_fixationProbability]
   unfold fixationProbability conditionedDrift drift kimuraFixation kimuraSlope
@@ -442,9 +456,9 @@ private theorem restProd_add_single (x : Fin d → ℝ) (k : Fin d → ℕ) {i j
   ring
 
 private theorem partialDeriv_dualityFunction (k : Fin d → ℕ) (i : Fin d) (y : Fin d → ℝ) :
-    partialDeriv i (fun z => dualityFunction z k) y =
+    partialDeriv (fun z => dualityFunction z k) i y =
       -(k i : ℝ) * (1 - y i) ^ (k i - 1) * restProd y k i := by
-  unfold partialDeriv
+  rw [partialDeriv_eq_update]
   simp_rw [dualityFunction_update]
   have h := (((hasDerivAt_id (y i)).const_sub 1).pow (k i)).mul_const (restProd y k i)
   simp only [id, Pi.pow_apply] at h
@@ -453,13 +467,12 @@ private theorem partialDeriv_dualityFunction (k : Fin d → ℕ) (i : Fin d) (y 
 
 private theorem partialDeriv_partialDeriv_dualityFunction (k : Fin d → ℕ) (i : Fin d)
     (x : Fin d → ℝ) :
-    partialDeriv i (partialDeriv i (fun z => dualityFunction z k)) x =
+    partialDeriv (partialDeriv (fun z => dualityFunction z k) i) i x =
       (k i : ℝ) * ((k i - 1 : ℕ) : ℝ) * (1 - x i) ^ (k i - 1 - 1) * restProd x k i := by
-  have hfun : partialDeriv i (fun z => dualityFunction z k) = fun y =>
+  have hfun : partialDeriv (fun z => dualityFunction z k) i = fun y =>
       -(k i : ℝ) * (1 - y i) ^ (k i - 1) * restProd y k i :=
     funext fun y => partialDeriv_dualityFunction k i y
-  rw [hfun]
-  unfold partialDeriv
+  rw [hfun, partialDeriv_eq_update]
   simp only [restProd_update, Function.update_self]
   have h := ((((hasDerivAt_id (x i)).const_sub 1).pow (k i - 1)).const_mul
     (-(k i : ℝ))).mul_const (restProd x k i)
@@ -469,9 +482,9 @@ private theorem partialDeriv_partialDeriv_dualityFunction (k : Fin d → ℕ) (i
 
 private theorem duality_term (α μ : ℝ) (b : Fin d → Fin d → ℝ) (ρ x : Fin d → ℝ)
     (k : Fin d → ℕ) (i : Fin d) :
-    drift α μ b x i * partialDeriv i (fun z => dualityFunction z k) x +
+    drift α μ b x i * partialDeriv (fun z => dualityFunction z k) i x +
         x i * (1 - x i) / (2 * ρ i) *
-          partialDeriv i (partialDeriv i (fun z => dualityFunction z k)) x =
+          partialDeriv (partialDeriv (fun z => dualityFunction z k) i) i x =
       α * k i * (dualityFunction x (k + Pi.single i 1) - dualityFunction x k) +
         ((k i).choose 2 : ℝ) / ρ i * (dualityFunction x (k - Pi.single i 1) - dualityFunction x k) +
         ∑ j, μ * b i j * k i *
