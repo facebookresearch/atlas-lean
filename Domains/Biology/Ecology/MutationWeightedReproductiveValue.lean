@@ -46,7 +46,7 @@ mutation-weighted reproductive value is `π^mut_i = z^mut_i / d°_i`
 
 ## Main results
 
-* `mutationWeightedReproductiveValue_spec`: for nonnegative replacement probabilities on
+* `mutationWeightedReproductiveValue_spec`: for nonnegative replacement weights `e` on
   `N ≥ 1` sites with every death probability `d°_i` positive, `A` is stochastic; if some site
   can propagate its offspring to every site (through replacements of positive probability), `A`
   has exactly one stationary distribution `z`; `πᵢ = zᵢ / d°_i` solves the balance equation
@@ -162,9 +162,9 @@ theorem hasSum_ancestralWalk_pow {e : Matrix (Fin N) (Fin N) ℝ} (he : ∀ i j,
   funext t
   rw [smul_pow, Matrix.smul_apply, smul_eq_mul, mul_assoc]
 
-/-- **Ancestral-walk properties of the mutation-weighted reproductive value.** Let `e` be
-replacement probabilities on the sites `Fin N` of a population of size `N ≥ 1`: `e i j ≥ 0` is
-the probability that the individual at `i` replaces the one at `j` in one step. Suppose that
+/-- **Ancestral-walk properties of the mutation-weighted reproductive value.** Let
+`e : Matrix (Fin N) (Fin N) ℝ` be nonnegative, with `N ≥ 1`; in the model, `e i j` is the
+probability that the individual at site `i` replaces the one at site `j` in one step. Suppose that
 every death probability `d°_i = ∑ⱼ e j i` (`deathProb e i`) is positive, and let
 `A = ancestralWalk e`, `z^mut = meanFirstMutationWeight e` and
 `π^mut = mutationWeightedReproductiveValue e`. Then:
