@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/GameTheory/SnortQueenGraph.lean", "published_sha256": "cfc54f5d7a312b3e1683b3c3f55b762ef043891effdd9913a6e72e20a54da89d", "rationale": "Move queenGraph and its decidable adjacency instance unchanged from WantedExt/GraphTheory/SnortOppositionsWanted.lean and prove the Peaceable Queens odd-side result (Theorem 12), preserving the original name, statement and docstring."}
+  ]
+}
