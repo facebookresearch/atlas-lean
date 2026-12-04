@@ -19,3 +19,17 @@ Relative elementary operations on unimodular pairs lead to group-valued symbols 
 - [Equal first rows differ by a lower transvection](first-row-fiber-is-lower-transvection.md)
 
 - [An elementary-trivial rank-three homomorphism gives a Mennicke symbol](rank-three-homomorphism-gives-mennicke-symbol.md)
+
+- [A unit residue makes a Mennicke symbol trivial](mennicke-symbol-unit-residue-vanishing.md)
+
+- [A relative pair has a representative modulo a smaller principal ideal](principal-stricter-ideal-pair-representative.md)
+
+- [A unimodular pair admits a coprime residue adjustment](dedekind-coprime-residue-adjustment.md)
+
+- [Mennicke–Newman common first coordinate](mennicke-newman-common-first-coordinate.md)
+
+- [Residue units give a Mennicke homomorphism](residue-unit-mennicke-homomorphism.md)
+
+- [A finite symbol family lies in one residue-unit image](finite-symbol-family-residue-unit-image.md)
+
+- [The image of a Dedekind Mennicke symbol is an abelian subgroup](mennicke-symbol-image-is-abelian-subgroup.md)

@@ -4,7 +4,7 @@ Let $A$ be a commutative ring, $C$ a group, and $h:SL_3(A)\to C$ a homomorphism 
 
 ## Proof sketch
 
-Completion gives $U$, and the first-row fiber lemma makes its value independent of the completion. Right elementary operations prove normalization and elementary invariance. For multiplicativity use the complete 3-by-3 calculation in Theorem 5.4. The signed swaps $w_{ij}=e_{ij}(1)e_{ji}(-1)e_{ij}(1)$ give its two permutations: $\varepsilon_1=(w_{12}w_{23})^{-1}$ and $\varepsilon_5=w_{13}$. The three intervening elementary row/column corrections obtain a rank-two block with first row $(a,b_1b_2)$. Every correction has $h$-value $1$, so its value is the product of the two input values.
+Completion gives $U$, and the first-row fiber lemma makes its value independent of the completion. Here the relative ideal is the unit ideal $A$, so the elementary coefficients are unrestricted. Right elementary operations prove normalization and elementary invariance. For multiplicativity use the complete 3-by-3 calculation in Theorem 5.4. With $w_{ij}=e_{ij}(1)e_{ji}(-1)e_{ij}(1)$, its permutations are $\varepsilon_1=(w_{12}w_{23})^{-1}$ and $\varepsilon_5=w_{13}$. The intervening corrections are $\varepsilon_2=e_{13}(c_2)$, $\varepsilon_3=e_{21}(-c_1d_2)e_{31}(b_2)$ and $\varepsilon_4=e_{12}(-b_1)$, where $(c_i,d_i)$ are the second rows of the two input completions. They obtain a rank-two block with first row $(a,b_1b_2)$. Every correction has $h$-value $1$, so the resulting value is the product of the two input values.
 
 ## Depends on
 

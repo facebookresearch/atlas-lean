@@ -4,7 +4,7 @@ Let $A$ be a semilocal commutative ring and suppose $(a,b)\in W_A(A)$. Then some
 
 ## Proof sketch
 
-At each maximal ideal choose residue $t=0$ when $a$ is nonzero in the residue field and residue $t=1$ otherwise; in the latter case $b$ is nonzero. Distinct maximal ideals are comaximal, so the Chinese remainder isomorphism lifts these finitely many choices to one $t\in A$. The element $a+tb$ lies in no maximal ideal. A nonunit generates a proper ideal; a chain of proper ideals has a proper union, so Zorn’s lemma extends it to a maximal ideal. Hence $a+tb$ is a unit.
+At each maximal ideal choose residue $t=0$ when $a$ is nonzero in the residue field and residue $t=1$ otherwise; in the latter case $b$ is nonzero. The distinct-maximal-ideal comaximality theorem and the Chinese remainder isomorphism lift these finitely many choices to one $t\in A$. The element $a+tb$ belongs to no maximal ideal. The native nonunit-maximal-ideal theorem then implies that it is a unit.
 
 ## Depends on
 
@@ -14,6 +14,8 @@ At each maximal ideal choose residue $t=0$ when $a$ is nonzero in the residue fi
 ## Proof depends on
 
 - [Chinese remainder theorem as an algebra isomorphism](../../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
+- [Distinct maximal ideals are comaximal](../../../commutative-rings/maximal-ideals-and-quotients/distinct-maximal-ideals-are-comaximal.md)
+- [A nonunit belongs to a maximal ideal](../../../commutative-rings/maximal-ideals-and-quotients/nonunit-is-contained-in-a-maximal-ideal.md)
 
 ## Sources
 

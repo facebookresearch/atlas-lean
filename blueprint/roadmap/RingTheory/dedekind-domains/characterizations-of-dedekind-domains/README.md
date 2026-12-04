@@ -13,3 +13,5 @@
 - [Dedekind domains from two generators with one prescribed](is-dedekind-domain-of-forall-exists-span.md)
 
 - [A nonzero principal quotient of a Dedekind domain is semilocal](nonzero-principal-quotient-is-semilocal.md)
+
+- [Prime divisors and residue quotients](prime-divisors-and-residue-quotients/README.md)

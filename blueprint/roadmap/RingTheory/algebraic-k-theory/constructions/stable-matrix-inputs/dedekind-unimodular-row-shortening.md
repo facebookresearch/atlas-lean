@@ -4,17 +4,18 @@ Let $A$ be a Dedekind domain, $m\ge3$, and $\sum_{i=1}^m a_iA=A$. There are $t_1
 
 ## Proof sketch
 
-If $a_m=0$, no changes are needed. If $a_{m-1}=0$, put $a_m$ in that coordinate. Otherwise reduce modulo the nonzero element $a_{m-1}$; this quotient is semilocal. At each maximal ideal choose the coefficient of $a_m$ in the first coordinate to be 1 if all preceding coordinates vanish there, and 0 otherwise. The Chinese remainder theorem supplies one coefficient with these residues. Thus the shortened coordinates generate the unit ideal modulo $a_{m-1}$ and hence in A.
+If $a_m=0$, no changes are needed. If $a_{m-1}=0$, put $a_m$ in that coordinate. Otherwise reduce modulo $a_{m-1}\ne0$; this quotient is semilocal. At each of its maximal ideals choose the coefficient of $a_m$ in the first coordinate to be $1$ if all preceding coordinates vanish there, and $0$ otherwise. Distinct maximal ideals are comaximal, so the Chinese remainder theorem supplies one coefficient with these residues. The shortened coordinates lie in no common maximal ideal of the quotient. The proper-ideal maximal-containment theorem makes their generated ideal the unit ideal. Lifting the coefficient to $A$ and including $a_{m-1}$ gives the asserted shortening.
 
 ## Depends on
 
-- [Relative unimodular pairs](../../mennicke-symbols/relative-unimodular-pairs.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 
 ## Proof depends on
 
 - [A nonzero principal quotient of a Dedekind domain is semilocal](../../../dedekind-domains/characterizations-of-dedekind-domains/nonzero-principal-quotient-is-semilocal.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
+- [Distinct maximal ideals are comaximal](../../../commutative-rings/maximal-ideals-and-quotients/distinct-maximal-ideals-are-comaximal.md)
+- [A proper ideal lies in a maximal ideal](../../../commutative-rings/maximal-ideals-and-quotients/proper-ideal-is-contained-in-a-maximal-ideal.md)
 
 ## Sources
 
