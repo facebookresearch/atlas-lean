@@ -618,4 +618,83 @@ example : oosCircularDec (MetaMathlibExt.BitstringEncoding.bitEncode
   simp only [decodeInstance_x3]
   exact decide_true_of _ ⟨⟨0, by decide⟩, accepts3⟩
 
+/-! ### Review additions -/
+
+/-- Every realization of `(→s₁, s₂)` conflicts with some realization of `(s₀, s₁)`, but not every
+pair of realizations conflicts, so the pair is not conflicting. -/
+example : ¬ IsConflictingPair pS pU := by decide
+
+/-- A conflicting pair (`(s₁, ←s₂)` with `(→s₂, ←s₃)`) beside a semi-conflicting one makes the
+assembly neither non-conflicting nor semi-conflicting. -/
+example : ¬ IsSemiConflicting ![pU, pR, pO] := by decide
+
+/-- A solution is a non-conflicting realization: with weight `0` every realization reaches the
+largest objective, and the conflicting `q2bad` is still no solution. -/
+example : ¬ IsOOSSolution A2 ![o02] ![0] q2bad := fun h => absurd h.1 (by decide)
+
+/-- The assembly `{(1, 2)}` rejects the constraint `(→s₀, ←s₂)`, whose first scaffold is not one
+of its scaffolds. -/
+example : ¬ OOSAccepts [⟨1, 2, none, none, by decide⟩]
+    [(⟨0, 2, some true, some false, by decide⟩, 1)] 0 := by
+  rintro ⟨-, h, -⟩
+  exact absurd (h _ (List.mem_singleton_self _)).1 (by decide)
+
+/-- The branching assembly `{(0, 1), (0, 2), (0, 3)}` has realizations but no non-conflicting
+one, so it is rejected even with no constraints and the bound `0`. -/
+example : ¬ OOSAccepts [⟨0, 1, none, none, by decide⟩, ⟨0, 2, none, none, by decide⟩,
+    ⟨0, 3, none, none, by decide⟩] [] 0 := by
+  rintro ⟨-, -, q, hq, -⟩
+  exact absurd (hq.isNonBranching 0) (by decide)
+
+/-- The path `0 — 1 — 2` of constraints, which joins scaffold `1` to two scaffolds. -/
+abbrev OsPath : List (AssemblyPoint ℕ × ℕ) :=
+  [(⟨0, 1, none, none, by decide⟩, 1), (⟨1, 2, none, none, by decide⟩, 1)]
+
+example : IsNonBranchingCOG OsPath := by
+  intro s
+  have hsub : (contractedOrderGraph fun l : Fin OsPath.length => (OsPath.get l).1).neighborSet s ⊆
+      ({s - 1, s + 1} : Set ℕ) := by
+    intro t ht
+    simp only [SimpleGraph.mem_neighborSet, contractedOrderGraph, SimpleGraph.fromRel_adj] at ht
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    obtain ⟨-, ⟨l, h1, h2⟩ | ⟨l, h1, h2⟩⟩ := ht <;> fin_cases l <;> simp at h1 h2 <;> omega
+  calc _ ≤ ({s - 1, s + 1} : Set ℕ).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
+    _ ≤ ({s + 1} : Set ℕ).ncard + 1 := Set.ncard_insert_le _ _
+    _ = 2 := by rw [Set.ncard_singleton]
+
+/-- The linear genome `(0, 1), (1, 2), (2, 3)` with unknown orientations. -/
+abbrev AsLin3 : List (AssemblyPoint ℕ) :=
+  [⟨0, 1, none, none, by decide⟩, ⟨1, 2, none, none, by decide⟩, ⟨2, 3, none, none, by decide⟩]
+
+/-- The encoded instance `(AsLin3, OsStar, 0)`: an accepted OOS instance whose constraints
+branch at scaffold `0`. -/
+abbrev xStar : OOSInstance :=
+  ([(0, 1, 0, 0), (1, 2, 0, 0), (2, 3, 0, 0)],
+    [((0, 1, 0, 0), 1), ((0, 2, 0, 0), 1), ((0, 3, 0, 0), 1)], 0)
+
+private theorem decodeInstance_xStar : decodeInstance xStar = some (AsLin3, OsStar, 0) := by
+  simp [decodeInstance, decodePoint, decodeOrientation]
+
+private theorem accepts_xStar : OOSAccepts AsLin3 OsStar 0 := by
+  refine ⟨by decide, by decide, ![(true, true), (true, true), (true, true)], by decide, ?_⟩
+  rw [Nat.cast_zero]
+  exact Finset.sum_nonneg fun l _ => by split <;> positivity
+
+example : oosDec (MetaMathlibExt.BitstringEncoding.bitEncode xStar) = true := by
+  unfold oosDec oosDecWith
+  rw [MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode]
+  simp only [decodeInstance_xStar]
+  exact decide_true_of _ ⟨trivial, accepts_xStar⟩
+
+example : noosDec (MetaMathlibExt.BitstringEncoding.bitEncode xStar) = false := by
+  unfold noosDec oosDecWith
+  rw [MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode]
+  simp only [decodeInstance_xStar]
+  exact decide_false_of _ fun h => not_nonBranching_star h.1
+
+/-- The oriented point `(→s₁, s₂)` of `A2` gives the edge `s₁ — s₂` of the contracted order
+graph. -/
+example : (contractedOrderGraph A2).Adj 1 2 := by
+  simp [contractedOrderGraph, SimpleGraph.fromRel_adj, Fin.exists_fin_two]
+
 end DomainsTest.Biology.ComputationalBiology.OrderedScaffoldOrientation
