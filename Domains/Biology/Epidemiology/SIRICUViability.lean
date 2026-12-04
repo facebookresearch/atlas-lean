@@ -103,25 +103,22 @@ Source: Della Rossa, Freddi and Goreac, arXiv:2407.08425, Remark 2.2. -/
 def triangle : Set (ℝ × ℝ) := {x | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ x.1 + x.2 ≤ 1}
 
 /-- **Uncontrolled SIR orbit through the peak point.** For transmission rate `β`, recovery rate
-`γ` and level `i_M`, `peakOrbit β γ iM s = i_M - s + γ/β + (γ/β) log (β s / γ)`: the infected
-fraction at susceptible fraction `s > 0` on the orbit of `s' = -β s i`, `i' = β s i - γ i` through
-`(γ / β, i_M)`, the level set of `s + i - (γ/β) log s` there. (Lean's `log` is `0` at `0`.)
+`γ` and level `i_M`, `peakOrbit β γ iM s = i_M - s + γ/β + (γ/β) log (β s / γ)`. Lean's
+conventions apply: `log 0 = 0`, `log (-x) = log x` and `x / 0 = 0`.
 
 Source: Della Rossa, Freddi and Goreac, arXiv:2407.08425, equation (3.3). -/
 def peakOrbit (β γ iM s : ℝ) : ℝ := iM - s + γ / β + γ / β * log (β * s / γ)
 
 /-- **No-effort boundary `Γ_A`.** `Γ_A(s) = i_M` for `s ≤ γ / β`, and
-`Γ_A(s) = max 0 (i_M - s + γ/β + (γ/β) log (β s / γ))` for `s > γ / β`: the curve of
-equation (3.3) of the source, truncated at `0` where it becomes negative, so that the
-infection-free states `(s, 0)` lie below it.
+`Γ_A(s) = max 0 (i_M - s + γ/β + (γ/β) log (β s / γ))` for `s > γ / β` (`peakOrbit` truncated
+at `0`).
 
 Source: Della Rossa, Freddi and Goreac, arXiv:2407.08425, Theorem 3.5 (1), equation (3.3). -/
 def noEffortBoundary (β γ iM s : ℝ) : ℝ :=
   if s ≤ γ / β then iM else max 0 (peakOrbit β γ iM s)
 
 /-- **Lockdown threshold `s_M*`.** `s_M* = inf {s > γ / β_* | i_M - s + γ/β_* +
-(γ/β_*) log (β_* s / γ) ≤ 0}`, which for `β_*, γ, i_M > 0` is the unique root of that expression
-on `(γ / β_*, ∞)` (`lockdownThreshold_spec`).
+(γ/β_*) log (β_* s / γ) ≤ 0}`, with Lean's convention `sInf ∅ = 0`.
 
 Source: Avram, Freddi and Goreac, arXiv:2108.10589, Section 2. -/
 def lockdownThreshold (βmin γ iM : ℝ) : ℝ :=
@@ -136,27 +133,24 @@ def lockdownBoundary (βmin γ iM s : ℝ) : ℝ :=
   if s ≤ γ / βmin then iM
   else if s < lockdownThreshold βmin γ iM then peakOrbit βmin γ iM s else 0
 
-/-- **Maximal-vaccination level function.** `F(s, i) = s + i - γ/β - i_M + (v_M/β) log (i / i_M)
-- (γ/β) log (β s / γ)`; for `s, i > 0` it vanishes exactly on the orbit of the system with
-constant vaccination `v ≡ v_M` through `(γ / β, i_M)`.
+/-- **Maximal-vaccination level function.** `vaccinationLevel β γ iM vM s i = F(s, i)` with
+`F(s, i) = s + i - γ/β - i_M + (v_M/β) log (i / i_M) - (γ/β) log (β s / γ)`. Lean's conventions
+apply: `log 0 = 0`, `log (-x) = log x` and `x / 0 = 0`.
 
 Source: Della Rossa, Freddi and Goreac, arXiv:2407.08425, Theorem 3.5 (2), equation (3.4). -/
 def vaccinationLevel (β γ iM vM s i : ℝ) : ℝ :=
   s + i - γ / β - iM + vM / β * log (i / iM) - γ / β * log (β * s / γ)
 
 /-- **Vaccination boundary `Γ_B`.** `Γ_B(s) = i_M` for `s ≤ γ / β`, and for `s > γ / β`,
-`Γ_B(s) = inf {i > 0 | 0 ≤ F(s, i)}` with `F = vaccinationLevel β γ iM vM`. For `β, γ, i_M > 0`
-and `v_M > 0` this is the unique positive solution `i` of `F(s, i) = 0`
-(`vaccinationBoundary_spec`); for `v_M = 0` it is the no-effort boundary `Γ_A`
-(`vaccinationBoundary_zero`).
+`Γ_B(s) = inf {i > 0 | 0 ≤ F(s, i)}` with `F = vaccinationLevel β γ iM vM` and Lean's
+convention `sInf ∅ = 0`.
 
 Source: Della Rossa, Freddi and Goreac, arXiv:2407.08425, Theorem 3.5 (2). -/
 def vaccinationBoundary (β γ iM vM s : ℝ) : ℝ :=
   if s ≤ γ / β then iM else sInf {i | 0 < i ∧ 0 ≤ vaccinationLevel β γ iM vM s i}
 
 /-- **First integral of the SIR model with constant controls.** `s + i + w log i - c log s`.
-With `c = γ / b` and `w = v₀ / b` it is constant along trajectories with constant transmission
-rate `b > 0` and constant vaccination rate `v₀` while `s, i > 0` (`firstIntegral_const_eq`).
+Lean's conventions apply: `log 0 = 0` and `log (-x) = log x`.
 
 Source: Della Rossa, Freddi and Goreac, arXiv:2407.08425, Theorem 2.1 (4), equation (2.3). -/
 def firstIntegral (c w s i : ℝ) : ℝ := s + i + w * log i - c * log s
@@ -184,8 +178,7 @@ structure IsTrajectory (γ : ℝ) (b v s i : ℝ → ℝ) : Prop where
 
 /-- **Carathéodory trajectory of the controlled SIR model.** `s` and `i` are absolutely
 continuous on every interval `[0, T]`, and for almost every `t > 0` they are differentiable with
-`s'(t) = -b(t) s(t) i(t) - v(t) s(t)` and `i'(t) = b(t) s(t) i(t) - γ i(t)`: the solutions of the
-source for measurable controls.
+`s'(t) = -b(t) s(t) i(t) - v(t) s(t)` and `i'(t) = b(t) s(t) i(t) - γ i(t)`.
 
 Source: Della Rossa, Freddi and Goreac, arXiv:2407.08425, Theorem 2.1. -/
 structure IsCaratheodoryTrajectory (γ : ℝ) (b v s i : ℝ → ℝ) : Prop where
