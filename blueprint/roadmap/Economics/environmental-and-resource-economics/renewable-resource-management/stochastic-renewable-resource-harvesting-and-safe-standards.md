@@ -6,10 +6,10 @@ In the model of Mitra and Roy, time is discrete. At each date the planner observ
 2. $f$ is continuous, differentiable in $x > 0$, with $f'(x, r)$ continuous on $(0,\infty) \times [a,b]$;
 3. there is $\bar x > 0$ with $f(x, b) < x$ for all $x \ge \bar x$, and $y_0 \in (0, \bar x]$;
 4. $\nu = \inf_r \liminf_{x \downarrow 0} f'(x, r) > 0$;
-5. with $\hat x(r)$ the largest maximizer of the average product $f(x, r)/x$ (and $\hat x(r) = 0$ if that average is unbounded near $0$), $f(\cdot, r)$ is concave on $[\hat x(r), \infty)$; write $\hat x = \sup_r \hat x(r)$;
+5. with $\hat x(r)$ the supremum of the maximizers of the average product $f(x, r)/x$ when $\liminf_{x \downarrow 0} f(x, r)/x < \infty$, and $\hat x(r) = 0$ otherwise, $f(\cdot, r)$ is concave on $[\hat x(r), \infty)$; write $\hat x = \sup_r \hat x(r)$;
 6. $\mu\{r : f(x, r) > f(x, a)\} = 1$ for every $x > 0$.
 
-Welfare $u : \mathbb{R}_+ \to \mathbb{R} \cup \{-\infty\}$ is concave with $\lim_{c \downarrow 0} u(c) = u(0)$, continuously differentiable on $(0, \infty)$, and either strictly increasing or increasing up to some $\xi > 0$ and decreasing after it (set $\xi = \infty$ in the first case). The planner maximizes $\mathbb{E}\sum_t \delta^t u(c_t)$, $\delta \in (0,1)$, and some policy has value $> -\infty$ from every positive stock. The source considers stationary optimal policies given by measurable selections $H$ of the optimal escapement correspondence; such a policy generates stocks $y_t = f(H(y_{t-1}), r_t)$.
+Welfare $u : \mathbb{R}_+ \to \mathbb{R} \cup \{-\infty\}$ is concave with $\lim_{c \downarrow 0} u(c) = u(0)$, continuously differentiable on $(0, \infty)$, and either (i) there is $\xi > 0$ with $u'(c) > 0$ for $c \in (0, \xi)$ and $u'(c) < 0$ for $c > \xi$, or (ii) $u'(c) > 0$ for all $c > 0$ (set $\xi = \infty$ in case (ii)). The planner maximizes $\mathbb{E}\sum_t \delta^t u(c_t)$, $\delta \in (0,1)$, and some policy has value $> -\infty$ from every positive stock. The source considers stationary optimal policies given by measurable selections $H$ of the optimal escapement correspondence; such a policy generates stocks $y_t = f(H(y_{t-1}), r_t)$.
 
 A stock $y^\ast > 0$ is a *safe standard of conservation* if, from every initial stock $y > y^\ast$, optimal stocks satisfy $\liminf_t y_t \ge y^\ast$ almost surely. *Global conservation* holds if there are safe standards in every interval $(0, \epsilon)$; *extinction* from $y$ means $y_t \to 0$ almost surely.
 

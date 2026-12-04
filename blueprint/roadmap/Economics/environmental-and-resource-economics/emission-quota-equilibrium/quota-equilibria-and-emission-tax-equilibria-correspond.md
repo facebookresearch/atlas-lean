@@ -77,4 +77,4 @@ None beyond the pages linked under Depends on.
 
 ## Sources
 
-- R. M. Anderson and H. Duanmu, "Cap-and-trade and carbon tax meet Arrow–Debreu", *Econometrica* 93(2):357–393, 2025, <https://doi.org/10.3982/ECTA22923>; version of record: Section 3.1, Propositions 1 and 2, printed pp. 371–372; Section 5.1, Theorems 3 and 4, printed pp. 376–377; Appendix A.5, printed pp. 389–390.
+- R. M. Anderson and H. Duanmu, "Cap-and-trade and carbon tax meet Arrow–Debreu", *Econometrica* 93(2):357–393, 2025, <https://doi.org/10.3982/ECTA22923>; version of record: Section 3.1, Propositions 1 and 2, printed pp. 371–372; Section 5.1, Theorems 3 and 4, printed pp. 376–377; Appendix A.5, printed p. 391.

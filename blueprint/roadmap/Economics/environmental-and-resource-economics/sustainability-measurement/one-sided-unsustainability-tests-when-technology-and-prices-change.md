@@ -35,7 +35,7 @@ $$
 
 By the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md), $U^\ast$ is constant there.
 
-Parts 2 and 3 are the source's Proposition 4, (20) and (21), and part 4 is its augmented Hartwick rule (22). Part 3 assumes $R(t) > 0$, as the green-NNP test of Proposition 1 does. With $\mathcal S$ independent of time, $\Psi_t = 0$, and part 4 reduces to the Hartwick result of the [Hartwick rule](hartwick-rule/hartwick-result-and-its-converse.md) page in its setting of competitive paths.
+Parts 2 and 3 are the source's Proposition 4, (20) and (21), and part 4 is its augmented Hartwick rule (22). Part 3 assumes $R(t) > 0$, as the green-NNP test of Proposition 1 does; this hypothesis is not among the extra assumptions the source states for Proposition 4, whose proof is that of Proposition 1. With $\mathcal S$ independent of time, $\Psi_t = 0$, and part 4 reduces to the Hartwick result of the [Hartwick rule](hartwick-rule/hartwick-result-and-its-converse.md) page in its setting of competitive paths.
 
 ## Depends on
 
@@ -48,4 +48,4 @@ Parts 2 and 3 are the source's Proposition 4, (20) and (21), and part 4 is its a
 
 ## Sources
 
-- J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; version of record: Section 3, the augmented variables and relations (17)–(19), Proposition 4 (equations (20)–(21)) and the augmented Hartwick rule (22), printed pp. 619–620.
+- J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; version of record: Section 3, the augmented variables and relations (17)–(19), Proposition 4 (equations (20)–(21)) and the augmented Hartwick rule (22), printed pp. 620–621.

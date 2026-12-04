@@ -43,4 +43,4 @@ This is the source's Proposition 5, equation (23), with the integration of (A.2)
 
 ## Sources
 
-- J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; version of record: Section 3, Proposition 5 (equation (23)), printed p. 620; Appendix, the proof of Proposition 5 ((A.1)–(A.2)), printed p. 628.
+- J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; version of record: Section 3, Proposition 5 (equation (23)), printed p. 621; Appendix, the proof of Proposition 5 ((A.1)–(A.2)), printed p. 629.

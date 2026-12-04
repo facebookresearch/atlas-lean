@@ -26,7 +26,7 @@ As on [one-sided tests when technology and prices change](one-sided-unsustainabi
 
 *Part 3.* Multiplying by $N > 0$, $N\,Q\cdot(i^\ast - nk^\ast) = Q\cdot I^\ast - nQ\cdot K^\ast$. Likewise $N y^\dagger = P\cdot C^\ast + Q\cdot(I^\ast - nK^\ast) + Nq_t$. Finally, $\frac{d}{dt}\ln(Ny^\dagger) = n + \dot y^\dagger/y^\dagger$, which is at most $n$ exactly when $\dot y^\dagger \le 0$, given $y^\dagger > 0$.
 
-Parts 1 and 2 are the source's Proposition 8, equation (50), with its extra assumption ($R > n$, uniqueness and non-constant individual utility). Part 3 gives its total-unit forms (52)–(53). The source's statement (51) of the individual value of time is the analogue of [the value of time](the-value-of-time-is-the-discounted-stream-of-exogenous-growth-in-green-nnp.md) with $R - n$ in place of $R$.
+Parts 1 and 2 are the source's Proposition 8, equation (50). The source's extra assumption (uniqueness, non-constant individual utility and $R > n$) covers both tests; part 1 here does not need $R > n$, and part 2 keeps it. Part 3 gives its total-unit forms (52)–(53). The source's statement (51) of the individual value of time is the analogue of [the value of time](the-value-of-time-is-the-discounted-stream-of-exogenous-growth-in-green-nnp.md) with $R - n$ in place of $R$.
 
 ## Depends on
 
@@ -39,4 +39,4 @@ Parts 1 and 2 are the source's Proposition 8, equation (50), with its extra assu
 
 ## Sources
 
-- J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; version of record: Section 4, definitions (30)–(31), Proposition 8 (equation (50)), the individual value of time (51), and the total-unit forms (52)–(53), printed pp. 623–626.
+- J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; version of record: Section 4, definitions (30)–(31), Proposition 8 (equation (50)), the individual value of time (51), and the total-unit forms (52)–(53), printed pp. 624–627.

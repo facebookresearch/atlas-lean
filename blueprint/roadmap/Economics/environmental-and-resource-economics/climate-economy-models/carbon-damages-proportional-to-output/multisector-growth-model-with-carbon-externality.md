@@ -31,4 +31,4 @@ None.
 
 ## Sources
 
-- M. Golosov, J. Hassler, P. Krusell and A. Tsyvinski, "Optimal taxes on fossil fuel in general equilibrium", *Econometrica* 82(1):41–88, 2014, <https://doi.org/10.3982/ECTA10217>; published version on a coauthor's website: Section 2.1 (equations (1)–(4), (7)), Section 2.2 (Assumptions 1–3, equation (5)), Section 2.3 (equations (8)–(9)).
+- M. Golosov, J. Hassler, P. Krusell and A. Tsyvinski, "Optimal taxes on fossil fuel in general equilibrium", *Econometrica* 82(1):41–88, 2014, <https://doi.org/10.3982/ECTA10217>; this page follows the working paper (NBER Working Paper 17348, August 2011): Section 2.1 (equations (1)–(4)), Section 2.2 (Assumptions 1–3, equation (5)), Section 2.3 (equations (7)–(9)). Its correspondence with the published article has not been assessed.

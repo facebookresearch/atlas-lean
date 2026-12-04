@@ -62,7 +62,7 @@ which gives the formula. At $t = \bar t$ the formula reads $\phi = \gamma\zeta^2
 
 *Part 4.* Since $a, \gamma, \zeta > 0$, $P > 0$ exactly when $\bar S < a\phi/(\gamma\zeta^2)$. With $\tilde g = g$ the right side is $c/b_0 = S_0^\ast$.
 
-This is the source's Proposition 3 and Appendix E. The premium share $P e^{-a(\bar t - t)}$ grows at the rate $a$, and in levels the premium grows at $\rho + \eta\tilde g$. The theorem uses $\tilde g$ in the coefficient of $\bar S$; with $\tilde g = g$ it is the coefficient of the source's (33). Measured against output per capita, which grows at $\tilde g$, the premium grows at $\rho - n + \eta\tilde g$. The source's further remark, that emissions are lower everywhere on the constrained path than on the unconstrained one, is not claimed here.
+This is the source's Proposition 3 and Appendix E. The premium share $P e^{-a(\bar t - t)}$ grows at the rate $a$, and in levels the premium grows at $\rho + \eta\tilde g$. The theorem uses $\tilde g$ in the coefficient of $\bar S$; with $\tilde g = g$ it is the coefficient of the source's (33). Measured against output per capita, which grows at $\tilde g$, the premium grows at $\rho - n + \eta\tilde g$. The source's (33) prints the discount factor of the premium as $e^{-(\rho - n + \eta\tilde g)(\bar t - t)}$, with aggregate output $Q_{\bar t}$; part 3 here has $e^{-(\rho + \eta\tilde g)(\bar t - t)}$, which is what follows when aggregate output grows at $\tilde g + n$, as in the source's Proposition 2. The source's further remark, that emissions are lower everywhere on the constrained path than on the unconstrained one, is not claimed here.
 
 ## Depends on
 
