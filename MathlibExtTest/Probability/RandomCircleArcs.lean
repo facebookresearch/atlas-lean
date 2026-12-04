@@ -22,9 +22,10 @@ Three arcs of length `1/4` starting at `0`, `3/10` and `1/2` exercise the gap pr
 and `2` are followed by a gap, arc `1` is not, since arc `2` starts `1/5` after it), the gap count
 and the covered points. Two-arc fixtures check the closed right end and the open left end of the
 window, a window that wraps around `1`, and the role of the set of present arcs; three arcs of
-length `2/5` starting at `0`, `1/3` and `2/3` cover the circle. The uniform starting points are
-checked on products of intervals, computed from the product measure, and the public theorems
-are instantiated on small cases.
+length `2/5` starting at `0`, `1/3` and `2/3` cover the circle, and an arc contains its starting
+point. The uniform starting points are checked on products of intervals, computed from the product
+measure, and Stevens' theorem, the probability for specified arcs and the complete-coverage
+probability are instantiated on small cases.
 -/
 
 @[expose] public section
@@ -126,6 +127,10 @@ example : ¬ IsCovered (1 / 4) Finset.univ x3 (9 / 10) := by
   rintro ⟨i, -, hi⟩
   fin_cases i <;> norm_num [x3, Int.fract] at hi
 
+/-- The closed arc contains its starting point: the point `0` lies on arc `0`. -/
+example : IsCovered (1 / 4) Finset.univ x3 0 :=
+  ⟨0, Finset.mem_univ _, by norm_num [x3]⟩
+
 /-- Points are taken modulo `1`: `11/10` lies on arc `0`. -/
 example : IsCovered (1 / 4) Finset.univ x3 (11 / 10) :=
   ⟨0, Finset.mem_univ _, by norm_num [x3, Int.fract]⟩
@@ -183,6 +188,19 @@ example : (startLaw (Fin 1)).real (Set.univ.pi fun _ => Ici (1 / 2)) = 1 / 2 := 
 `1/3`. -/
 example : (startLaw (Fin 2)).real {x | gapCount (1 / 3) x = 2} = 1 / 3 := by
   rw [measureReal_gapCount_eq (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+/-- Stevens' theorem for two arcs of length `1/3`: exactly one of them is followed by a gap with
+probability `2/3`. -/
+example : (startLaw (Fin 2)).real {x | gapCount (1 / 3) x = 1} = 2 / 3 := by
+  rw [measureReal_gapCount_eq (by norm_num) (by norm_num) (by norm_num)]
+  norm_num [show Finset.Icc 1 2 = {1, 2} by decide]
+
+/-- One specified arc of length `1/4` among three is followed by a gap with probability
+`(3/4)^2`. -/
+example : startLaw (Fin 3) {x | ∀ i ∈ ({0} : Finset (Fin 3)), IsGapAfter (1 / 4)
+    Finset.univ x i} = ENNReal.ofReal (3 / 4) ^ 2 := by
+  rw [startLaw_setOf_forall_isGapAfter (by norm_num) (Finset.subset_univ _)]
   norm_num
 
 /-- Two specified arcs of length `1/4` among three are both followed by a gap with probability

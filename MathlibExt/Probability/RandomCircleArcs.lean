@@ -42,16 +42,16 @@ a gap, and the probability that the arcs cover the whole circle.
 
 * `MeasureTheory.measureReal_setOf_ncard_eq`: inclusion–exclusion for the probability that
   exactly `g` of finitely many measurable events occur.
-* `isGapAfter_iff` and `coversCircle_iff`: an arc is followed by a gap iff the circle just past
-  its end is uncovered, and the present arcs cover the circle iff none of them is followed by a
-  gap.
-* `startLaw_setOf_forall_isGapAfter`: `k` specified arcs among `m` present arcs are each followed
-  by a gap with probability `max (1 - k a) 0 ^ (m - 1)`.
+* `isGapAfter_iff` and `coversCircle_iff`: for `0 < a < 1`, an arc is followed by a gap iff the
+  circle just past its end is uncovered, and a nonempty set of present arcs covers the circle iff
+  none of them is followed by a gap.
+* `startLaw_setOf_forall_isGapAfter`: for `0 < a`, `k` specified arcs among `m` present arcs are
+  each followed by a gap with probability `max (1 - k a) 0 ^ (m - 1)`.
 * `measureReal_gapCount_eq` (Stevens' theorem): for `n ≥ 1` arcs and `0 < a < 1`,
   $P(G = g) = \binom{n}{g} \sum_{k = g}^{K} (-1)^{k-g} \binom{n-g}{k-g} (1 - k a)^{n-1}$ with
   $K = \min(n, \lfloor 1/a \rfloor)$.
-* `measureReal_coversCircle_eq`: the circle is covered with probability
-  $\sum_{k = 0}^{K} (-1)^k \binom{n}{k} (1 - k a)^{n-1}$.
+* `measureReal_coversCircle_eq`: for `n ≥ 1` arcs and `0 < a < 1`, the circle is covered with
+  probability $\sum_{k = 0}^{K} (-1)^k \binom{n}{k} (1 - k a)^{n-1}$.
 
 ## Implementation notes
 

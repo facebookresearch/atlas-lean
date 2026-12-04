@@ -21,9 +21,10 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 Three reads with labels `(target, other, target)` starting at `0`, `1/10` and `1/2`, of length
 `1/4`, exercise the target reads and the target gap count: both target reads are followed by a
 gap among the target reads, although the non-target read starts inside the window of the first
-one. The label law is checked on a three-read labelling with abundance `1/4`, and the
-read-sample law on a product event, both computed from the product measures; the public theorems
-are instantiated on small cases.
+one; with no target read the gap count is `0`. The label law is checked on a three-read labelling
+with abundance `1/4`, and the read-sample law on a product event, both computed from the product
+measures; the gap census, the probabilities for specified reads and of complete coverage, and the
+reduction at `p = 1` are instantiated on small cases.
 -/
 
 @[expose] public section
@@ -67,6 +68,10 @@ example : targetGapCount (1 / 4) b3 x3 = 2 := by
     · exact iff_of_false (fun h => by simp [b3] at h) (by simp)
     · exact iff_of_true ⟨rfl, h2⟩ (by simp)
   rw [targetGapCount, this, Set.ncard_pair (by decide)]
+
+/-- With no target read the target gap count is `0`. -/
+example : targetGapCount (1 / 4) (fun _ : Fin 2 => false) ![0, 1 / 2] = 0 := by
+  simp [targetGapCount]
 
 /-- All reads would close the first target read's gap: the non-target read starts `1/10` after
 it, so the target reads, not all reads, decide the gaps. -/
@@ -126,6 +131,19 @@ reads followed by a gap with probability `1/16 · 1/3`. -/
 example : (readLaw 2 pQuarter).real {ω | targetGapCount (1 / 3) ω.1 ω.2 = 2} =
     1 / 16 * (1 / 3) := by
   rw [measureReal_targetGapCount_eq pQuarter (by norm_num) (by norm_num)]
+  norm_num [pQuarter]
+
+/-- The gap census for two reads of length `1/3` and abundance `1/4`: exactly one gap with
+probability `5/12`. -/
+example : (readLaw 2 pQuarter).real {ω | targetGapCount (1 / 3) ω.1 ω.2 = 1} = 5 / 12 := by
+  rw [measureReal_targetGapCount_eq pQuarter (by norm_num) (by norm_num)]
+  norm_num [pQuarter, show Finset.Icc 1 2 = {1, 2} by decide]
+
+/-- One read of length `1/2` never covers the target: the complete-coverage probability is `0`. -/
+example : (readLaw 1 pQuarter).real
+    {ω | (∃ i, ω.1 i = true) ∧ CoversCircle (1 / 2) (targetReads ω.1) ω.2} = 0 := by
+  rw [measureReal_targetCovered_eq pQuarter (by norm_num) (by norm_num), Finset.Icc_self,
+    Finset.sum_singleton, measureReal_targetGapCount_eq pQuarter (by norm_num) (by norm_num)]
   norm_num [pQuarter]
 
 /-- One specified read of length `1/3` among two is a target read followed by a gap with

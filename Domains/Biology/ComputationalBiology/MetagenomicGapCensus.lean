@@ -33,14 +33,14 @@ theorem, a gap of the target's coverage is counted by the target read it follows
 
 ## Main results
 
-* `measureReal_setOf_forall_targetGap`: `k` specified reads are target reads followed by gaps
-  with probability $p^k (1 - k a)^{k - 1} (1 - p k a)^{N - k}$ when $k a \le 1$.
+* `measureReal_setOf_forall_targetGap`: for `0 < a`, `k` specified reads are target reads
+  followed by gaps with probability $p^k (1 - k a)^{k - 1} (1 - p k a)^{N - k}$ when $k a \le 1$.
 * `measureReal_targetGapCount_eq` (gap census): for `0 < a < 1`, every `g` and
   $K = \min(N, \lfloor 1/a \rfloor)$,
   $$P(G = g) = \sum_{k = g}^{K} (-1)^{k - g} \binom{k}{g} \binom{N}{k} p^k (1 - k a)^{k - 1}
     (1 - p k a)^{N - k}.$$
-* `measureReal_targetCovered_eq`: the target receives at least one read and is completely
-  covered with probability $1 - (1 - p)^N - \sum_{g = 1}^{N} P(G = g)$.
+* `measureReal_targetCovered_eq`: for `0 < a < 1`, the target receives at least one read and is
+  completely covered with probability $1 - (1 - p)^N - \sum_{g = 1}^{N} P(G = g)$.
 * `measureReal_targetGapCount_one`: for `p = 1` the gap census is Stevens' theorem with `n = N`
   (`ProbabilityTheory.RandomCircleArcs.measureReal_gapCount_eq`).
 
