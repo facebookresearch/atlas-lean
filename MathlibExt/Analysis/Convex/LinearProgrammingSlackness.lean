@@ -15,8 +15,8 @@ import Mathlib.Tactic.Linarith
 # Complementary slackness for the inequality-form linear program
 
 For `max cᵀx` with `Ax ≤ b`, `x ≥ 0`, the dual minimizes `bᵀy` with
-`Aᵀy ≥ c`, `y ≥ 0`. The duality gap is the sum of the prices of unused
-resources and the reduced costs of active variables. For a feasible pair
+`Aᵀy ≥ c`, `y ≥ 0`. The duality gap is the sum of each resource slack times its price and
+each activity level times its reduced cost. For a feasible pair
 those terms are nonnegative, so equality holds exactly when each vanishes.
 
 Source: S. Boyd and L. Vandenberghe, *Convex Optimization* (2004), §§5.2 and 5.5.2.
