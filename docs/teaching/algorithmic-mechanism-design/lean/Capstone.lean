@@ -7,13 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.GameTheory.SingleMindedGreedyBound
+public import CSLibExt.GameTheory.SingleMindedGreedyBound
 meta import CSLibExt.GameTheory.SingleMindedGreedy
 meta import CSLibExt.GameTheory.SingleMindedGreedyBound
-import CSLibExt.GameTheory.SingleMindedPayment
-import MathlibExt.GameTheory.MechanismDesign.MaximalInRange
+public import CSLibExt.GameTheory.SingleMindedPayment
+public import MathlibExt.GameTheory.MechanismDesign.MaximalInRange
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -186,7 +188,8 @@ theorem losPayment_eq : losPayment req bid order 0 = 4 * √2 := by
 
 /-- **Equality follows the fixed priority.** Bidding exactly `4 √2` ties the score `4` of both
 blockers, and bidder `0` precedes both, so it wins. -/
-theorem wins_at_price : (0 : Fin 3) ∈ winners (update req 0 {0, 1}) (update bid 0 (4 * √2)) order := by
+theorem wins_at_price :
+    (0 : Fin 3) ∈ winners (update req 0 {0, 1}) (update bid 0 (4 * √2)) order := by
   rw [← losPrice_eq]
   refine (losPrice_mem_winners_iff order_nodup (by decide) (by decide)).mpr ?_
   intro j hj _
@@ -305,10 +308,14 @@ alternative `2`, the menu is `{1, 2}`; otherwise it is `{0, 1}`. -/
 noncomputable def menu (v : Unit → Fin 3 → ℝ) : Set (Fin 3) :=
   if v () 2 ≤ v () 0 then {1, 2} else {0, 1}
 
-/-- Exact maximization inside the current menu, ties to the larger index. -/
+/-- Exact maximization inside the current menu. Ties select `2` in `{1, 2}` and `0` in `{0, 1}`. -/
 noncomputable def rule (v : Unit → Fin 3 → ℝ) : Fin 3 :=
   if v () 2 ≤ v () 0 then (if v () 1 ≤ v () 2 then 2 else 1)
   else (if v () 1 ≤ v () 0 then 0 else 1)
+
+theorem rule_ties :
+    rule (fun _ ↦ ![1, 1, 5]) = 0 ∧ rule (fun _ ↦ ![5, 1, 1]) = 2 := by
+  norm_num [rule]
 
 theorem welfare_unit (v : Unit → Fin 3 → ℝ) (a : Fin 3) : VCG.welfare v a = v () a := by
   simp [VCG.welfare]

@@ -28,8 +28,8 @@ Each week page has learning objectives, the prerequisite library declarations by
 ## What the labels mean
 
 - **Library theorem**: a declaration in `MathlibExt` or `CSLibExt`, proved with no axioms beyond `propext`, `Classical.choice` and `Quot.sound`.
-- **Checked**: the solution is a named theorem in one of the course files in [`lean/`](lean/). Each file imports the library modules, defines only concrete instances, and computes its numbers with the library's own definitions (by kernel evaluation where the data are rational or natural) or derives them from library theorems.
-- **Hand solution**: worked mathematics that no Lean file checks.
+- **Checked**: a theorem or worked `example` in the [course Lean files](lean/) checks the solution. These files use the library definitions to compute outcomes and the library theorems to prove guarantees; the capstone also proves the conversion from rational allocations to real-valued payments.
+- **Hand solution**: the argument is worked out in the lesson rather than in a course Lean file. The lesson says when a library test independently checks the same case.
 - **Open (dated)**: a research question; no theorem assumes it.
 
 ## Checking the course files
@@ -44,11 +44,25 @@ lake env lean -DwarningAsError=true "$course/Capstone.lean"
 
 For the bids `6, 4, 4` on `{a,b}`, `{a}`, `{b}`, the output is `([0], 6, 8)`: winning bidders, realized welfare, optimal welfare. The same file checks the winning payment `4√2` and the effect of changing the reported bundle or bid.
 
+To reuse the capstone in another Lean file, compile it once and put that build directory on the import path:
+
+```sh
+course=docs/teaching/algorithmic-mechanism-design/lean
+mkdir -p .lake/course-examples
+lake env lean --root="$course" -o .lake/course-examples/Capstone.olean "$course/Capstone.lean"
+LEAN_PATH="$PWD/.lake/course-examples${LEAN_PATH:+:$LEAN_PATH}" lake env lean --stdin <<'LEAN'
+import Capstone
+open AlgorithmicMechanismDesign.Capstone
+#check losPrice_eq
+#check MovingMenu.profitable_lie
+LEAN
+```
+
 To build the imports of all ten solution files and check each file, including the two-item virtual-pricing example:
 
 ```sh
 course=docs/teaching/algorithmic-mechanism-design/lean
-awk '$1 == "import" {print $2}' "$course"/*.lean | sort -u | xargs lake build || exit 1
+awk '$1 == "import" {print $2} $2 == "import" {print $3}' "$course"/*.lean | sort -u | xargs lake build || exit 1
 for file in "$course"/*.lean; do
   lake env lean -DwarningAsError=true "$file" || exit 1
 done

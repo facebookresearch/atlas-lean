@@ -10,7 +10,7 @@
 
 ## Lesson
 
-With natural weights, capacity `W` and natural bids, fill the include/exclude table row by row; each row reads only the previous one, so every item is used at most once, zero weights included. On equal include/exclude values the program excludes the later item, so among all optimal sets it returns the one that, at the largest index where two optimal sets differ, excludes. The cost is `n(W + 1) + n` ticks, at most `3nW` when `W > 0`; doubling `W` adds one bit of input and `nW` cells. Exact maximization is monotone in each bidder's bid whatever its tie rule; the critical bid is the least natural winning bid, found by searching the solver itself.
+With natural weights, capacity `W` and natural bids, fill the include/exclude table row by row; each row reads only the previous one, so every item is used at most once, zero weights included. On equal include/exclude values the program excludes the later item, so among all optimal sets it returns the one that, at the largest index where two optimal sets differ, excludes. The cost is `n(W + 1) + n` ticks. For positive `W` this is at most `3nW`; doubling a positive capacity adds one bit of input and `nW` cells. Exact maximization is monotone in each bidder's bid whatever its tie rule. For an individually fitting item, the critical bid is the least natural bid at which the solver selects it. An oversized item can never win and is never charged.
 
 Natural bids make the threshold discrete: a bidder excluded at a tie loses at the tie value and wins first one unit above it. Utility zero belongs to a bidder whose *true value* equals its critical bid; another bidder that merely *reports* the critical bid can lose money.
 
