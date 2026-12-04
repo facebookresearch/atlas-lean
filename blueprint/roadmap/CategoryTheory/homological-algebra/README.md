@@ -12,6 +12,7 @@ Homological algebra studies abelian categories through projective resolutions an
 - [Colimits after adjoining the fixed source to carrier diagrams](colimits-after-adjoining-the-fixed-source-to-car/README.md)
 - [Degree decomposition by incoming and outgoing images](degree-decomposition-by-incoming-and-outgoing-im/README.md)
 - [Degree decompositions of split complexes](degree-decompositions-of-split-complexes/README.md)
+- [Classes of concrete module cycles](classes-of-concrete-module-cycles/README.md)
 - [Degree maps from a self-homotopy of zero](degree-maps-from-a-self-homotopy-of-zero/README.md)
 - [Functorial transport of split exact complexes](functorial-transport-of-split-exact-complexes/README.md)
 - [Homology and degree objects of zero-differential complexes](homology-and-degree-objects-of-zero-differential/README.md)
@@ -22,4 +23,3 @@ Homological algebra studies abelian categories through projective resolutions an
 - [Splittings transferred through homotopy retracts](splittings-transferred-through-homotopy-retracts/README.md)
 
 - [Homological algebra: a graduate reading guide](curriculum/README.md)
-- [Addition of degree-one Leibniz cochains](dg-total-leibniz-combination.md)
