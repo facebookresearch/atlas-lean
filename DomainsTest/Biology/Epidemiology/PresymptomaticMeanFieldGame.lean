@@ -18,10 +18,11 @@ give `φ̄(i) = 1 > 0`, `φ̄(a) = 1/2` and `β^crit = α` for `λ^{SA} φ̄(a) 
 the threshold (`β = 1/4`) full activity of a susceptible is optimal with value `-1/6`, above it
 (`β = 3/4`) isolation is optimal with value `0` and the optimal activity vanishes almost
 everywhere, and at the threshold (`β = 1/2`) the half-active stationary law is optimal too.
-Infected agents isolate with values `1/2` and `1`. A population of two attributes has the
-isolating equilibrium. Also concrete values of `generator`, `isolatingLaw`, `cost` and
-`IsStateActivityLaw` for an agent recovered at time `0`, whose cost is `φ(r)`, also for
-`φ(r) = 5`.
+Infected agents isolate with values `1/2` and `1`. A population of two attributes (a finite
+case of the countable attribute types) has the isolating equilibrium, and with no infectious
+activity its feedback law is optimal also from a presymptomatic start. Also concrete values of
+`generator`, `isolatingLaw`, `cost` and `IsStateActivityLaw` for an agent recovered at time `0`,
+whose cost is `φ(r)`, also for `φ(r) = 5`.
 -/
 
 open MeasureTheory Set
@@ -80,7 +81,7 @@ example : IsOptimalFrom params (fun _ => 3 / 4) (fun _ => 1 / 2) (isolatingLaw 0
   have h := (isolation_threshold_and_equilibrium params (β := 3 / 4) (α := 1 / 2)
     (by norm_num) (by norm_num)).2.2.1 (by rw [kappa_eq]; norm_num)
   refine ⟨h.1, fun ρ μ hl h0 hc => ?_⟩
-  filter_upwards [h.2.1 ρ μ hl h0 hc] with t ht
+  filter_upwards [h.2 ρ μ hl h0 hc] with t ht
   exact ht.2.2 (by rw [kappa_eq]; norm_num)
 
 /-- At the threshold (`β = 1/2 = α`), the stationary law with activity `1/2` for a susceptible
@@ -92,10 +93,8 @@ example : ∃ ρ, IsStateActivityLaw params (fun _ => 1 / 2) ρ
     (by norm_num) (by norm_num) (by norm_num) (p₀ := Pi.single .s 1)
     fun x => by by_cases hx : x = .s <;> simp [hx]
   refine ⟨ρ, hl, h0, ?_⟩
-  have h := (isolation_threshold_and_equilibrium params (β := 1 / 2) (α := 1 / 2)
-    (by norm_num) (by norm_num)).2.2.1 (by rw [kappa_eq])
-  exact h.2.2 (by rw [kappa_eq]) ρ _ hl h0
-    (Filter.Eventually.of_forall fun t => by simp [isolatingLaw])
+  exact cost_eq_zero_at_threshold params (β := 1 / 2) (α := 1 / 2) (by norm_num) (by norm_num)
+    (by rw [kappa_eq]) ρ _ hl h0 (Filter.Eventually.of_forall fun t => by simp [isolatingLaw])
 
 /-- Infected agents isolate: from `a` the value is `φ̄(a) = 1/2` and from `i` it is
 `φ̄(i) = 1`. -/
@@ -136,14 +135,24 @@ example : ∃ ρ : Bool → ℝ → AgentState → ℝ,
     ∀ θ t, 0 ≤ t → ρ θ t .s = if θ then 1 else 1 / 2 := by
   obtain ⟨ρ, h0, hmfe, -, hs⟩ := (isolation_threshold_and_equilibrium params (β := 0) (α := 0)
     le_rfl (by norm_num)).2.2.2.2 Bool (fun _ => 1 / 2) (fun _ => by norm_num)
-    (by norm_num) (fun θ => if θ then params else params₂)
+    (by simpa [Fintype.sum_bool] using hasSum_fintype (fun _ : Bool => (1 / 2 : ℝ)))
+    (fun θ => if θ then params else params₂)
     (fun θ x => if θ then (if x = .s then 1 else 0)
       else (if x = .s ∨ x = .i then 1 / 2 else 0))
     (fun θ x => by cases θ <;> cases x <;> norm_num)
     (fun θ => by cases θ <;> norm_num [sum_agentState])
   refine ⟨ρ, h0, ?_, fun θ t ht => by rw [hs θ t ht]; cases θ <;> simp⟩
-  convert hmfe using 3 with t θ
+  convert hmfe using 2 with t
+  rw [tsum_fintype]
+  refine Finset.sum_congr rfl fun θ _ => ?_
   cases θ <;> simp
+
+/-- With no infectious activity and the reward `α = 1/2`, being active when susceptible and
+isolating when infected is optimal also from a presymptomatic start. -/
+example : ∃ v, IsOptimalFrom params (fun _ => 0) (fun _ => 1 / 2) (isolatingLaw 1)
+    (Pi.single .a 1) v :=
+  isOptimalFrom_noInfection params measurable_const (fun _ _ => by norm_num)
+    (fun _ _ => by norm_num) fun x => by by_cases hx : x = .a <;> simp [hx]
 
 /-- The generator has rate `λ^{SA} b` from `s` to `a`, and is a rate matrix for `b ≥ 0`. -/
 example : generator params (1 / 2) .s .a = 1 ∧ generator params (1 / 2) .s .s = -1 ∧
