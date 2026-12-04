@@ -63,7 +63,7 @@ set, and its experiments are not stated here.
 
 @[expose] public section
 
-namespace Domains.Biology.Transcriptomics.SafeSequences
+namespace MathlibExt.Combinatorics.Digraph.SafeSequences
 
 open Relation
 open scoped List
@@ -528,7 +528,8 @@ theorem isSafeFor_tfae (hG : IsSTDAG G s t) (C : Set V) (X : List V) :
 /-- **Characterization of safe sequences.** Let `G` be an `s`-`t` DAG and `X` a list of nodes.
 The following are equivalent: `X` is safe for path covers; some node `u` has every `s`-`t`
 path through `u` containing `X` as a sublist; `X` is a sublist of the extension of some node
-`v`, the concatenation of the sequences of `s`-`v` and `v`-`t` cutnodes.
+`v`: the sequence of `s`-`v` cutnodes followed by the sequence of `v`-`t` cutnodes without
+its first entry, which repeats `v`, so that `v` is kept once.
 
 Source: F. Sena, R. Rizzi and A. I. Tomescu, *Safe Sequences via Dominators in DAGs for
 Path-Covering Problems*, ESA 2025; arXiv:2411.03871v4, Section 1.1, Theorem 1 (proof in
@@ -828,4 +829,4 @@ theorem isMaximalSafe_iff_exists_leaf (hG : IsSTDAG G s t) (hc : IsCompressed G)
 
 end Safety
 
-end Domains.Biology.Transcriptomics.SafeSequences
+end MathlibExt.Combinatorics.Digraph.SafeSequences

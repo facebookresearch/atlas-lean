@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Transcriptomics.SafeSequences
+public import MathlibExt.Combinatorics.Digraph.SafeSequences
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -24,9 +24,9 @@ and the characterizations instantiated.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.Transcriptomics.SafeSequences
+namespace MathlibExtTest.Combinatorics.Digraph.SafeSequences
 
-open Domains.Biology.Transcriptomics.SafeSequences Relation
+open MathlibExt.Combinatorics.Digraph.SafeSequences Relation
 open scoped List
 
 /-- Arc relation of the diamond `0 → 1`, `0 → 2`, `1 → 3`, `2 → 3`. -/
@@ -416,4 +416,4 @@ theorem path3_not_sourceLeaf_1 : ¬ IsSourceDomLeaf path3 0 1 := fun h =>
   absurd (h 2 (isCutnode_of_closed (fun y => y = 0 ∨ y = 1) (by decide) (by decide)
     (by decide))) (by decide)
 
-end DomainsTest.Biology.Transcriptomics.SafeSequences
+end MathlibExtTest.Combinatorics.Digraph.SafeSequences
