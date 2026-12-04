@@ -1,0 +1,82 @@
+{
+  "parent": "9cc216d185b7d67ddbf3214d67238bde6d66c5f7",
+  "old_verified_source_PR": 18846,
+  "old_source_head": "f9498ae705bbd68c5e46c43de78b9c2ce4e25a02",
+  "source_packet_sha256": "99836003cdca721519a56b2d22c7e79f7e6581d3b1c28d11d4954024643758c4",
+  "statements": 7,
+  "native": 5,
+  "planned": 2,
+  "original_IDs_preserved": true,
+  "all_native_bodies_and_full_scopes_unchanged": true,
+  "no_old_branch_history_imported": true,
+  "Mathlib_pin": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "native5_existing_compiled_artifact": "e2861b4831dba90a9a91bf70b2b8a81943ad4a65da5f577f8daf7d223bb454e3",
+  "native_module_import_set": [
+    "Mathlib.Algebra.Module.FinitePresentation",
+    "Mathlib.LinearAlgebra.TensorProduct.RightExactness",
+    "Mathlib.RingTheory.Flat.Basic"
+  ],
+  "immutable_Stacks_commit": "4b53ec5fe12449b50e00511aadb90359d0e230b2",
+  "entries": [
+    {
+      "id": "af_9422762b99f298c15a54dabf",
+      "path": "blueprint/roadmap/Algebra/modules/finite-presentations-and-tensor-products/noetherian-finite-modules-finitely-presented.md",
+      "native": "Module.finitePresentation_of_finite",
+      "body_sha256": "e54e0d50ba5844b8fb92e85a534752b925b058e465687262f92c2950135dd3b9",
+      "prior_body_sha256": "e54e0d50ba5844b8fb92e85a534752b925b058e465687262f92c2950135dd3b9"
+    },
+    {
+      "id": "af_0aff535dc25be1ceda845336",
+      "path": "blueprint/roadmap/Algebra/modules/finite-presentations-and-tensor-products/finite-presentation-right-exact-free-ladder.md",
+      "native": "Module.FinitePresentation.exists_fin'",
+      "body_sha256": "1bd04fad768b90945076ffe3dd4a1299ab192fe6ff8396cb400ef3f696881bb4",
+      "prior_body_sha256": "1bd04fad768b90945076ffe3dd4a1299ab192fe6ff8396cb400ef3f696881bb4"
+    },
+    {
+      "id": "af_df7536bd9061e8eed4fdfdc3",
+      "path": "blueprint/roadmap/Algebra/modules/finite-presentations-and-tensor-products/tensor-preserves-right-exact-pairs.md",
+      "native": "rTensor_exact",
+      "body_sha256": "31d3fbf7525d40dcf034736e2b34efe9dc16e64e3179da0f5f9ae981f7dc81b7",
+      "prior_body_sha256": "31d3fbf7525d40dcf034736e2b34efe9dc16e64e3179da0f5f9ae981f7dc81b7"
+    },
+    {
+      "id": "af_41bd4768c8c7bf2b8a0b3cc7",
+      "path": "blueprint/roadmap/Algebra/modules/finite-presentations-and-tensor-products/right-tensor-preserves-surjections.md",
+      "native": "LinearMap.rTensor_surjective",
+      "body_sha256": "dbf9f2b21e7d81ee486dec3a6f1a46791c6b39d82aecaee1e25a6999a6e6cb1b",
+      "prior_body_sha256": "dbf9f2b21e7d81ee486dec3a6f1a46791c6b39d82aecaee1e25a6999a6e6cb1b"
+    },
+    {
+      "id": "af_d0f94721297c7f4c17e936db",
+      "path": "blueprint/roadmap/Algebra/modules/finite-presentations-and-tensor-products/flatness-of-a-linear-retract.md",
+      "native": "Module.Flat.of_retract",
+      "body_sha256": "4a794c4c82cfe07b74af1acf34ecb58f2be4f64af728d92851416a3b2e90e104",
+      "prior_body_sha256": "4a794c4c82cfe07b74af1acf34ecb58f2be4f64af728d92851416a3b2e90e104"
+    },
+    {
+      "id": "af_9efe0727c0766044c0cf3ef9",
+      "path": "blueprint/roadmap/Algebra/modules/finite-presentations-and-tensor-products/products-preserve-right-exact-module-pairs.md",
+      "native": null,
+      "body_sha256": "0c75d87d86fb399cae6f5ade2cf2a87e2c825a0caf945e4b16ada5b845a9f825",
+      "prior_body_sha256": "91cc3769144c066590da68cdf908d0c9b94609bd1cc8dce0e30d9efb890b35b1"
+    },
+    {
+      "id": "af_5d1b0c1d9c9f5c1f0fdbc01a",
+      "path": "blueprint/roadmap/Algebra/modules/finite-presentations-and-tensor-products/finite-presentation-tensor-products.md",
+      "native": null,
+      "body_sha256": "5ee8dc2848f186190a06de6c1d4b9c7ee79081de880d4999436474ead3664b26",
+      "prior_body_sha256": "5738845cbcb1293348175cdc6c14b7938a2ccabf98b7280034e08841dc8e076e"
+    },
+    {
+      "id": "af_bcbea865cb6747097be4c676",
+      "path": "blueprint/roadmap/Algebra/modules/finite-presentations-and-tensor-products/README.md",
+      "native": null,
+      "body_sha256": "76ecdc393a90be97faea22eac44777b5507a4ce7dbdfbdbfee4cb7c15602d450",
+      "prior_body_sha256": "a560bb1b6cc39980eee32523df76ff4f8392acf05060a941ddef18e8447f79ad"
+    }
+  ],
+  "arbitrary_product_index_and_coefficient_modules": true,
+  "finite_factor_bijectivity_used_only_for_finite_free_presentation_columns": true,
+  "all_other_completion_Tor_BF_model_and_parent_holds_unchanged": true,
+  "no_handwritten_native_kind_status_or_dependencies": true
+}
