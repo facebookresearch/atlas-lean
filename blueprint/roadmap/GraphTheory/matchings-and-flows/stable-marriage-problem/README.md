@@ -32,6 +32,7 @@
 - [One round of the Gale–Shapley algorithm](gs-proposals-succ.md)
 - [Gale–Shapley rounds with no participants](gale-shapley-rounds-of-zero.md)
 - [A profile has at most $n$ soulmate pairs](soulmate-pair-count-le.md)
+- [Counting soulmate pairs by mutual first choices](soulmate-pair-count-eq-card-mutual-first.md)
 - [Latin squares of order zero](latin-square-count-zero.md)
 - [Gale–Shapley rounds when all men have the same preferences](gale-shapley-rounds-of-same-taste.md)
 - [When the Gale–Shapley algorithm ends in one round](gale-shapley-rounds-eq-one-iff.md)

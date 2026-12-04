@@ -21,14 +21,6 @@ $$\begin{pmatrix} a & 0 \\ 0 & 1/a \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ (1-a
 \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ a - 1 & 1 \end{pmatrix}
 \begin{pmatrix} 1 & -1/a \\ 0 & 1 \end{pmatrix}.$$
 
-## Depends on
-
-This node has no prerequisites.
-
-## Proof depends on
-
-This node has no prerequisites.
-
 ## Sources
 
 - K. Conrad, *Simplicity of $\mathrm{PSL}_n(F)$*, expository note,
