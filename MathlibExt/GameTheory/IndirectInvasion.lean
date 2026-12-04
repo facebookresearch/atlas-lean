@@ -217,10 +217,10 @@ theorem IsEvolutionarilyStable.eq_of_reflTransGen (hs : IsEvolutionarilyStable E
     by_contra hne
     exact not_isEvolutionarilyStable_of_isNeutralMutant hbc hne hs
 
-/-- **Evolutionarily stable strategies are robust against indirect invasions.** In the symmetric
-two-player game in which `E a b` is the payoff of the strategy `a` against the strategy `b`, an
-evolutionarily stable strategy `s` (`IsEvolutionarilyStable E s`) is robust against indirect
-invasions (`IsRobustAgainstIndirectInvasions E s`).
+/-- **Evolutionarily stable strategies of a symmetric game resist indirect invasions.** In the
+symmetric two-player game in which `E a b` is the payoff of the strategy `a` against the strategy
+`b`, an evolutionarily stable strategy `s` (`IsEvolutionarilyStable E s`) is robust against
+indirect invasions (`IsRobustAgainstIndirectInvasions E s`).
 
 Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2,
 Figure 1 (ESS is the tightest of the refinements); the proof is derived here. -/
@@ -235,10 +235,10 @@ theorem IsEvolutionarilyStable.isRobustAgainstIndirectInvasions (hs : IsEvolutio
   rw [hs.eq_of_reflTransGen h]
   exact isNeutrallyStable_iff_forall_not_canInvade.1 hnss t
 
-/-- **Strategies robust against indirect invasions are neutrally stable.** In the symmetric
-two-player game in which `E a b` is the payoff of the strategy `a` against the strategy `b`, a
-strategy `s` robust against indirect invasions (`IsRobustAgainstIndirectInvasions E s`) is
-neutrally stable (`IsNeutrallyStable E s`).
+/-- **Robust strategies of a symmetric game are neutrally stable.** In the symmetric two-player
+game in which `E a b` is the payoff of the strategy `a` against the strategy `b`, a strategy `s`
+robust against indirect invasions (`IsRobustAgainstIndirectInvasions E s`) is neutrally stable
+(`IsNeutrallyStable E s`).
 
 Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2 (an
 RAII strategy is an NSS that resists indirect invasions) and Figure 1. -/
@@ -246,10 +246,10 @@ theorem IsRobustAgainstIndirectInvasions.isNeutrallyStable
     (hs : IsRobustAgainstIndirectInvasions E s) : IsNeutrallyStable E s :=
   hs.1
 
-/-- **Neutrally stable strategies are Nash equilibria.** In the symmetric two-player game in which
-`E a b` is the payoff of the strategy `a` against the strategy `b`, with a nonempty strategy set,
-if the strategy `s` is neutrally stable (`IsNeutrallyStable E s`), both players playing `s` is a
-Nash equilibrium of `symmetricGame E`.
+/-- **Neutrally stable strategies of a symmetric game are Nash equilibria.** In the symmetric
+two-player game in which `E a b` is the payoff of the strategy `a` against the strategy `b`, with
+a nonempty strategy set, if the strategy `s` is neutrally stable (`IsNeutrallyStable E s`), both
+players playing `s` is a Nash equilibrium of `symmetricGame E`.
 
 Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 2.2,
 Figure 1 (every refinement is contained in the set of Nash equilibria); the proof is derived

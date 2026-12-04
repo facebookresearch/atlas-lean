@@ -75,10 +75,12 @@ section OfAction
 
 variable {c : (t : ℕ) → (Fin t → Fin 4) → Prop} {t : ℕ} {h : Fin t → Fin 4}
 
+/- `ofAction c` cooperates after a history exactly when `c` holds there. -/
 theorem ofAction_coop_eq_one_iff : (ofAction c).coop t h = 1 ↔ c t h := by
   simp only [ofAction]
   split_ifs with hc <;> simp [hc]
 
+/- `ofAction c` is pure. -/
 theorem isPure_ofAction (c : (t : ℕ) → (Fin t → Fin 4) → Prop) : IsPure (ofAction c) :=
   fun t h => by
     simp only [ofAction]
@@ -117,6 +119,7 @@ decreasing_by exact i.isLt
 
 variable {σ τ σ' τ' : Strategy}
 
+/- The equation that defines the play. -/
 theorem play_eq (σ τ : Strategy) (t : ℕ) : play σ τ t = outcome σ τ t fun i => play σ τ i := by
   rw [play]
 
@@ -132,6 +135,7 @@ theorem outcome_eq_zero_or_two_iff (σ τ : Strategy) (t : ℕ) (h : Fin t → F
   unfold outcome
   split_ifs <;> simp_all
 
+/- The outcome of a round from the two players' actions. -/
 theorem outcome_eq_zero {t : ℕ} {h : Fin t → Fin 4} (hσ : σ.coop t h = 1)
     (hτ : τ.coop t (Equiv.swap 1 2 ∘ h) = 1) : outcome σ τ t h = 0 := by
   simp [outcome, hσ, hτ]
@@ -178,6 +182,8 @@ theorem play_congr
 
 /-! ### Pure strategies play deterministically -/
 
+/- A history of `t + 1` rounds is the first `t + 1` values of `f` exactly when its first `t`
+rounds are those of `f` and its last round is `f t`. -/
 private theorem eq_fun_succ_iff {t : ℕ} (h : Fin (t + 1) → Fin 4) (f : ℕ → Fin 4) :
     h = (fun i : Fin (t + 1) => f i) ↔
       Fin.init h = (fun i : Fin t => f i) ∧ h (Fin.last t) = f t := by
@@ -190,11 +196,15 @@ private theorem eq_fun_succ_iff {t : ℕ} (h : Fin (t + 1) → Fin 4) (f : ℕ �
     · simpa using h₂
     · simpa [Fin.init] using congrFun h₁ j
 
+/- For pure strategies, the weight of an outcome after a history is `1` for the outcome of that
+round and `0` for the others. -/
 theorem stepProb_of_isPure (hσ : IsPure σ) (hτ : IsPure τ) (t : ℕ) (h : Fin t → Fin 4)
     (o : Fin 4) : stepProb σ τ t h o = if o = outcome σ τ t h then 1 else 0 := by
   rcases hσ t h with h₁ | h₁ <;> rcases hτ t (Equiv.swap 1 2 ∘ h) with h₂ | h₂ <;>
     fin_cases o <;> simp [stepProb, outcome, h₁, h₂]
 
+/- For pure strategies, the weight of a history is `1` for the history of the play and `0` for
+the others. -/
 theorem histProb_of_isPure (hσ : IsPure σ) (hτ : IsPure τ) :
     ∀ (t : ℕ) (h : Fin t → Fin 4),
       histProb σ τ t h = if h = (fun i : Fin t => play σ τ i) then 1 else 0
@@ -239,6 +249,7 @@ theorem dotProduct_discountedDist_of_isPure (hσ : IsPure σ) (hτ : IsPure τ) 
 
 /-! ### A strategy playing itself -/
 
+/- Exchanging `CD` and `DC` fixes `CC` and `DD`. -/
 private theorem swap_zero : Equiv.swap (1 : Fin 4) 2 0 = 0 := by decide
 
 private theorem swap_three : Equiv.swap (1 : Fin 4) 2 3 = 3 := by decide
