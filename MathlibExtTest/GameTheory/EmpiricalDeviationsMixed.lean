@@ -17,7 +17,7 @@ open MathlibExt.GameTheory.CorrelatedEquilibrium
 open MathlibExt.GameTheory.Regret
 open scoped BigOperators
 
-namespace MathlibExtTest.EmpiricalDeviationsMixed
+namespace MathlibExtTest.GameTheory.EmpiricalDeviationsMixed
 
 /-! ### Conditional gains on a two-round matching history
 
@@ -178,6 +178,176 @@ example : ∑ t, ∑ a, unif t 0 a * (mixedLoss matchCost unif 0 t a -
   simp only [Fin.sum_univ_one, Fin.sum_univ_two, mixedLoss_unif]
   simp
 
+/-! ### Two rounds of different product laws
+
+Both two-round examples below play different product laws in the two rounds, so the averaged
+law is a genuine mixture. In the first, both players lean towards action `0` and then towards
+action `1`: the swap regrets vanish, so the average is an exact correlated equilibrium, yet it is
+not the product of its marginals. In the second, player `1` leans the other way: exchanging
+player `0`'s actions gains `1/2` in total, so the average is an all-map approximate correlated
+equilibrium with error `1/4 = (1/2)/T` and not with error `1/8`. -/
+
+/-- In the matching game, player `0`'s expected loss is the probability that player `1` plays
+the other action. -/
+theorem mixedLoss_matchCost_zero {T : ℕ} (σ : Fin T → Fin 2 → Fin 2 → ℝ) (t : Fin T) (a : Fin 2) :
+    mixedLoss matchCost σ 0 t a = if a = 0 then σ t 1 1 else σ t 1 0 := by
+  have he : (Finset.univ.erase (0 : Fin 2)) = {1} := by decide
+  simp only [mixedLoss, pureCost, othersWeight, he, Finset.prod_singleton]
+  rw [sum_fin_two_pi]
+  fin_cases a <;> simp [matchCost]
+
+/-- Player `1` pays nothing, so its expected losses vanish. -/
+theorem mixedLoss_matchCost_one {T : ℕ} (σ : Fin T → Fin 2 → Fin 2 → ℝ) (t : Fin T) (a : Fin 2) :
+    mixedLoss matchCost σ 1 t a = 0 := by
+  simp [mixedLoss, pureCost, matchCost]
+
+/-- Player `1`'s swap regret vanishes. -/
+theorem swapRegret_matchCost_one {T : ℕ} (σ : Fin T → Fin 2 → Fin 2 → ℝ) :
+    swapRegret (fun t => σ t 1) (mixedLoss matchCost σ 1) = 0 := by
+  simp [swapRegret, expectedLoss, mixedLoss_matchCost_one]
+
+/-- The minimum over the four maps `Fin 2 → Fin 2`, checked map by map. -/
+theorem inf'_fin_two_maps (f : (Fin 2 → Fin 2) → ℝ) (c : ℝ) (δ₀ : Fin 2 → Fin 2)
+    (h₀ : f δ₀ = c) (h : ∀ x y : Fin 2, c ≤ f ![x, y]) :
+    Finset.univ.inf' Finset.univ_nonempty f = c := by
+  refine le_antisymm (h₀ ▸ Finset.inf'_le _ (Finset.mem_univ δ₀)) (Finset.le_inf' _ _ fun δ _ => ?_)
+  have hδ : δ = ![δ 0, δ 1] := by funext j; fin_cases j <;> rfl
+  rw [hδ]
+  exact h _ _
+
+/-- Player `0`'s swap regret in the matching game, as expected loss minus the best remapping's
+loss. -/
+theorem swapRegret_matchCost_zero {T : ℕ} (σ : Fin T → Fin 2 → Fin 2 → ℝ) :
+    swapRegret (fun t => σ t 0) (mixedLoss matchCost σ 0) =
+      (∑ t, ∑ a, σ t 0 a * (if a = 0 then σ t 1 1 else σ t 1 0)) -
+        Finset.univ.inf' Finset.univ_nonempty fun δ : Fin 2 → Fin 2 =>
+          ∑ t, ∑ a, σ t 0 a * (if δ a = 0 then σ t 1 1 else σ t 1 0) := by
+  simp only [swapRegret, expectedLoss, mixedLoss_matchCost_zero]
+
+/-- Both players lean towards `0`, then towards `1`. -/
+noncomputable def σsame : Fin 2 → Fin 2 → Fin 2 → ℝ :=
+  ![fun _ => ![3 / 4, 1 / 4], fun _ => ![1 / 4, 3 / 4]]
+
+/-- Player `0` leans towards `0` then `1`; player `1` the other way. -/
+noncomputable def σrev : Fin 2 → Fin 2 → Fin 2 → ℝ :=
+  ![![![3 / 4, 1 / 4], ![1 / 4, 3 / 4]], ![![1 / 4, 3 / 4], ![3 / 4, 1 / 4]]]
+
+theorem σsame_nonneg : ∀ t i a, 0 ≤ σsame t i a := by
+  intro t i a; fin_cases t <;> fin_cases a <;> norm_num [σsame]
+
+theorem σsame_sum : ∀ t i, ∑ a, σsame t i a = 1 := by
+  intro t i; fin_cases t <;> norm_num [σsame, Fin.sum_univ_two]
+
+theorem σrev_nonneg : ∀ t i a, 0 ≤ σrev t i a := by
+  intro t i a; fin_cases t <;> fin_cases i <;> fin_cases a <;> norm_num [σrev]
+
+theorem σrev_sum : ∀ t i, ∑ a, σrev t i a = 1 := by
+  intro t i; fin_cases t <;> fin_cases i <;> norm_num [σrev, Fin.sum_univ_two]
+
+/-- With the same lean, the identity is the best remapping: player `0`'s swap regret is `0`. -/
+theorem swapRegret_σsame : swapRegret (fun t => σsame t 0) (mixedLoss matchCost σsame 0) = 0 := by
+  rw [swapRegret_matchCost_zero, inf'_fin_two_maps _ (3 / 4) id
+    (by simp [σsame, Fin.sum_univ_two]; norm_num)
+    (by intro x y; fin_cases x <;> fin_cases y <;> simp [σsame, Fin.sum_univ_two] <;> norm_num)]
+  simp [σsame, Fin.sum_univ_two]
+  norm_num
+
+/-- With opposite leans, exchanging the actions is the best remapping: player `0`'s swap regret
+is `5/4 - 3/4 = 1/2`. -/
+theorem swapRegret_σrev : swapRegret (fun t => σrev t 0) (mixedLoss matchCost σrev 0) = 1 / 2 := by
+  rw [swapRegret_matchCost_zero, inf'_fin_two_maps _ (3 / 4) ![1, 0]
+    (by simp [σrev, Fin.sum_univ_two]; norm_num)
+    (by intro x y; fin_cases x <;> fin_cases y <;> simp [σrev, Fin.sum_univ_two] <;> norm_num)]
+  simp [σrev, Fin.sum_univ_two]
+  norm_num
+
+/-- **An exact correlated equilibrium from different product laws.** -/
+theorem isSwitchingCorrelatedEq_σsame :
+    IsSwitchingCorrelatedEq matchCost (𝔼 t, productDist (σsame t)) fun _ => 0 := by
+  refine (isSwitchingCorrelatedEq_expect_productDist_iff_swapRegret σsame_nonneg σsame_sum _).2
+    fun i => ?_
+  fin_cases i
+  · simp [swapRegret_σsame]
+  · simp [swapRegret_matchCost_one]
+
+/-- The averaged law puts mass `3/16` on `(0, 1)`, while both of its marginals are uniform, so it
+is not the product of its marginals. -/
+example : (𝔼 t, productDist (σsame t)) ![0, 1] = 3 / 16 ∧
+    (∀ i a, marginal (𝔼 t, productDist (σsame t)) i a = 1 / 2) := by
+  refine ⟨?_, fun i a => ?_⟩
+  · rw [Finset.expect_apply, Finset.expect_eq_sum_div_card]
+    simp [productDist, σsame, Fin.sum_univ_two, Fin.prod_univ_two]
+    norm_num
+  · rw [marginal_expect_productDist σsame i (fun t l _ => σsame_sum t l) a,
+      Finset.expect_eq_sum_div_card]
+    fin_cases a <;> simp [σsame, Fin.sum_univ_two] <;> norm_num
+
+/-- A nonzero gain checks the factor `T = 2`: exchanging player `0`'s actions loses `1/2` in
+total, `T` times its expected all-map gain `-1/4` under the averaged law. -/
+example : ∑ t, ∑ a, σsame t 0 a * (mixedLoss matchCost σsame 0 t a -
+      mixedLoss matchCost σsame 0 t (![1, 0] a)) = -1 / 2 ∧
+    ∑ s, (𝔼 t, productDist (σsame t)) s * mapGain matchCost 0 ![1, 0] s = -1 / 4 := by
+  have h1 : ∑ t, ∑ a, σsame t 0 a * (mixedLoss matchCost σsame 0 t a -
+      mixedLoss matchCost σsame 0 t (![1, 0] a)) = -1 / 2 := by
+    simp [mixedLoss_matchCost_zero, σsame, Fin.sum_univ_two]
+    norm_num
+  refine ⟨h1, ?_⟩
+  have h2 := sum_sum_mul_sub_mixedLoss_eq matchCost σsame 0 ![1, 0]
+  rw [h1] at h2
+  push_cast at h2
+  linarith
+
+/-- **Positive control.** With opposite leans, the averaged law is an all-map approximate
+correlated equilibrium with error `(1/2)/T = 1/4` for every player, and not with error `1/8`. -/
+example : IsSwitchingCorrelatedEq matchCost (𝔼 t, productDist (σrev t)) (fun _ => 1 / 4) ∧
+    ¬ IsSwitchingCorrelatedEq matchCost (𝔼 t, productDist (σrev t)) fun _ => 1 / 8 := by
+  have hiff := isSwitchingCorrelatedEq_expect_productDist_iff_swapRegret (cost := matchCost)
+    σrev_nonneg σrev_sum
+  refine ⟨(hiff _).2 fun i => ?_, fun h => ?_⟩
+  · fin_cases i
+    · simp [swapRegret_σrev]; norm_num
+    · simp [swapRegret_matchCost_one]
+  · have := (hiff _).1 h 0
+    rw [swapRegret_σrev] at this
+    norm_num at this
+
+/-- The averaged law of the opposite leans puts mass `5/16` on `(0, 1)`. -/
+example : (𝔼 t, productDist (σrev t)) ![0, 1] = 5 / 16 := by
+  rw [Finset.expect_apply, Finset.expect_eq_sum_div_card]
+  simp [productDist, σrev, Fin.sum_univ_two, Fin.prod_univ_two]
+  norm_num
+
+/-! ### Conditional gains: a negative control -/
+
+/-- The point mass at the mismatch `(0, 1)`. -/
+noncomputable def pointMass01 : (Fin 2 → Fin 2) → ℝ := Pi.single ![0, 1] 1
+
+/-- The point mass at `(0, 1)` is not a correlated equilibrium: player `0` is told `0` with
+probability `1`, and switching to `1` gains `1` conditionally on that recommendation. -/
+example : marginal pointMass01 0 0 = 1 ∧ condGain matchCost pointMass01 0 0 1 = 1 ∧
+    ¬ IsCorrelatedEq matchCost pointMass01 0 := by
+  have hm : marginal pointMass01 0 0 = 1 := by simp [marginal, pointMass01, Pi.single_apply]
+  have hg : condGain matchCost pointMass01 0 0 1 = 1 := by
+    rw [condGain, hm, div_one]
+    have : ∀ s, pointMass01 s * switchGain matchCost 0 0 1 s =
+        if s = ![0, 1] then switchGain matchCost 0 0 1 ![0, 1] else 0 := fun s => by
+      rw [pointMass01, Pi.single_apply]
+      split_ifs with h
+      · rw [h, one_mul]
+      · rw [zero_mul]
+    rw [sum_congr rfl fun s _ => this s, sum_ite_eq']
+    simp [switchGain, matchCost]
+  refine ⟨hm, hg, fun h => ?_⟩
+  have := ((isCorrelatedEq_zero_iff_condGain pointMass01).1 h).2 0 0 1 (by rw [hm]; norm_num)
+  rw [hg] at this
+  norm_num at this
+
+/-- At a recommendation of probability zero the conditional gain is `0` by convention, whatever
+the switch. -/
+example (k : Fin 2) : condGain matchCost pointMass01 0 1 k = 0 := by
+  have hm : marginal pointMass01 0 1 = 0 := by simp [marginal, pointMass01, Pi.single_apply]
+  rw [condGain, hm, div_zero]
+
 /-! ### Theorem 4.12 and its exact forms -/
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*} [∀ i, Fintype (S i)]
@@ -226,4 +396,4 @@ example {T : ℕ} [NeZero T] {σ : Fin T → ∀ i, S i → ℝ} (hσ0 : ∀ t i
     IsCoarseCorrelatedEq cost (𝔼 t, productDist (σ t)) ε :=
   (isCoarseCorrelatedEq_expect_productDist_iff_externalRegret hσ0 hσ1 ε).2 h
 
-end MathlibExtTest.EmpiricalDeviationsMixed
+end MathlibExtTest.GameTheory.EmpiricalDeviationsMixed
