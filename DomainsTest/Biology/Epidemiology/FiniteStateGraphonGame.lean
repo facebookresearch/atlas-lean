@@ -23,8 +23,9 @@ Two states `0, 1` throughout.
   non-symmetric weight `w(x, y) = y + 2x`, impact `K(a, e) = a e + 1`, running cost
   `f^x(t, e, z, a) = x a + z + t e` and terminal cost `g^x(e, z) = (e + 1) z + x`. It tests the
   rate matrix, the Hamiltonian, `Δ_e`, the minimized Hamiltonian, the feedback, the controlled
-  rates, the aggregate on four integrands that separate the roles of `x`, `y`, `t`, `e`, `φ`
-  and `p`, the cost from time `1`, and admissibility on `[1, 2]` and `[0, 2]`.
+  rates, the aggregate on five integrands at the players `0` and `1` that separate the roles of
+  `x`, `y`, `t`, `e`, `φ` and `p`, the cost from time `1`, and admissibility on `[1, 2]` and
+  `[0, 2]`.
 * `M₂` (control set `[1, 2]`, no jumps, cost `a²`) separates the two clauses of the minimizer.
 * `M₃` (one jump `0 → 1` at rate `1`, `T = 2`) has a state distribution flow from time `1` that is
   no flow from time `0`.
@@ -32,7 +33,8 @@ Two states `0, 1` throughout.
   `Z_t = t`) has the HJB solution `u(t) = (t + 2 - 3 e^{t - 1}, 1)`; three perturbations each
   break one clause.
 * `M₅` (no jumps, cost `a`, control set `[0, 1]`) has the Nash equilibrium `φ ≡ 0`; the profile
-  `φ ≡ 1`, a wrong initial distribution, the inadmissible `φ ≡ -1` and a non-flow each fail.
+  `φ ≡ 1`, a wrong initial distribution, the inadmissible `φ ≡ -1`, a non-flow and the profiles
+  that deviate from `0` only at the player `1` or only at the player `0` each fail.
 * `M₆` (no jumps, impact `2 + a`, cost `a² + z e`, terminal cost `z`) has the forward–backward
   solution `Z ≡ 2`, `u(t) = (2, 4 - 2t)`, `p ≡ (1/3, 2/3)`; five perturbations each break one
   clause, one of them an aggregate `2 + t` that agrees with `2` only at `t = 0`.
@@ -117,6 +119,13 @@ example : M₁.aggregate (fun y _ _ => y) (fun _ t _ => t) 0 3 = 4 := by
 example : M₁.aggregate (fun _ _ _ => 0) (fun y _ _ => y) 0 0 = 2 / 3 := by
   rw [Model.aggregate, setIntegral_congr_fun measurableSet_Icc
     (g := fun y => 0 + 0 * y + 2 * y ^ 2) (fun y _ => by simp [M₁]; ring),
+    integral_Icc_quadratic]
+  norm_num
+
+/-- With `φ = 0`, `p = y` and `x = 1`, the integrand is `(y + 2) · 2y`, so `Z¹₀ = 2/3 + 2`. -/
+example : M₁.aggregate (fun _ _ _ => 0) (fun y _ _ => y) 1 0 = 8 / 3 := by
+  rw [Model.aggregate, setIntegral_congr_fun measurableSet_Icc
+    (g := fun y => 0 + 4 * y + 2 * y ^ 2) (fun y _ => by simp [M₁]; ring),
     integral_Icc_quadratic]
   norm_num
 
@@ -464,6 +473,26 @@ example : ¬ M₅.IsNashEquilibrium (fun _ _ _ => 0) (fun _ t => ![1 / 2 + t, 1 
     · exact (hasDerivAt_id (1 / 2 : ℝ)).const_add (1 / 2)
     · exact hasDerivAt_const (1 / 2 : ℝ) (1 / 2 : ℝ)
   have := congrFun (hf.unique hd) 0
+  norm_num at this
+
+/-- The profile `0` below the player `1` and `1` at the player `1` fails only at `x = 1`. -/
+example : ¬ M₅.IsNashEquilibrium (fun x _ _ => if x < 1 then 0 else 1)
+    (fun _ _ => ![1 / 2, 1 / 2]) := by
+  intro h
+  have := (h 1 ⟨zero_le_one, le_rfl⟩).2.2.2 (fun _ _ => 0) (fun _ => ![1 / 2, 1 / 2])
+    ⟨fun t _ e => ⟨le_rfl, zero_le_one⟩, fun e => continuousOn_const⟩
+    (M₅_isStateFlow_const _ _ _ _) rfl
+  rw [M₅_cost_const, M₅_cost_const] at this
+  norm_num at this
+
+/-- The profile `1` at the player `0` and `0` above it fails only at `x = 0`. -/
+example : ¬ M₅.IsNashEquilibrium (fun x _ _ => if 0 < x then 0 else 1)
+    (fun _ _ => ![1 / 2, 1 / 2]) := by
+  intro h
+  have := (h 0 ⟨le_rfl, zero_le_one⟩).2.2.2 (fun _ _ => 0) (fun _ => ![1 / 2, 1 / 2])
+    ⟨fun t _ e => ⟨le_rfl, zero_le_one⟩, fun e => continuousOn_const⟩
+    (M₅_isStateFlow_const _ _ _ _) rfl
+  rw [M₅_cost_const, M₅_cost_const] at this
   norm_num at this
 
 /-- `M₆`: no jumps, control set `[-1, 1]`, impact `2 + a`, running cost `a² + z e`, terminal
