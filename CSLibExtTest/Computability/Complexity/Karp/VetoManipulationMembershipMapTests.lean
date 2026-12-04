@@ -52,6 +52,26 @@ abbrev MK := List (ℕ × ℕ) × List ℕ × ℕ
       (delimit (bitEncode ([2] : List ℕ)) ++ []))) ==
   some ([(2, 1), (5 + 1 + 3, 1), (5 + 1 + 6, 1)], [2 + 0 + 3, 2 + 0 + 6], 3)
 
+-- Target 2 has different low- and high-opponent totals (1 and 3). Swapping them changes
+-- the capacities, even though both filler items still have the same values.
+#guard bitDecode (α := MK) (vetoMKMap (bitEncode
+    (([([1, 2, 0], 1), ([2, 0, 1], 3), ([0, 1, 2], 2)], [5], 2) : Inst))) ==
+  some ([(5, 1), (13, 1), (23, 1)], [18, 26], 3)
+
+-- Noncanonical payloads for both a manipulator weight and the preferred candidate: the
+-- map must preserve the decoded instance, not necessarily its canonical encoding.
+private def noncanonicalElection : List Bool :=
+  delimit [] ++ delimit (delimit [true, false]) ++ [false]
+
+#guard bitDecode (α := Inst) noncanonicalElection == some ([], [5], 2)
+#guard bitDecode (α := MK) (vetoMKMap noncanonicalElection) ==
+  some ([(5, 1), (7, 1), (13, 1)], [11, 17], 3)
+
+-- The outer frames close, but the inner list of weights ends inside a frame.
+#guard pClass [false, true, true, false, true] == 1
+#guard bitDecode (α := Inst) [false, true, true, false, true] == none
+#guard vetoMKMap [false, true, true, false, true] == bitEncode (([], [], 1) : MK)
+
 -- Invalid inputs go to the fixed no-instance.
 #guard vetoMKMap (bitEncode (([([0, 1, 3], 3)], [1], 1) : Inst)) ==
   bitEncode (([], [], 1) : MK)

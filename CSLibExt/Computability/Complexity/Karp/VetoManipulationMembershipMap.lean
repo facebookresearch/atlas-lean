@@ -30,8 +30,10 @@ of `0, 1, 2`, and `p < 3`), the map outputs an encoding of the instance with
 
 where `W = ws.sum`, `n = ws.length`, `M = W + e₁ + e₂ + 1`, `v` is the weight of the votes of `S`
 ranking `p` last, and `e₁`, `e₂` are those of the lower and the higher of the two other
-candidates (`vetoMKMap_of_valid`). On every other bit string it outputs the encoding of the
-no-instance with no items, no knapsacks and target `1` (`vetoMKMap_of_not_valid`).
+candidates (`vetoMKMap_of_valid`). The guarantee is about the decoded tuple: the map copies
+manipulator weight payloads, so the output need not use canonical bytes. On every other input it
+outputs the canonical encoding of the no-instance with no items, no knapsacks and target `1`
+(`vetoMKMap_of_not_valid`).
 
 The map is assembled from finite-state passes and the base polynomial-time sum: the base
 PARTITION-to-SUBSET-SUM map computes the sum of a framed list of numbers, the ranking-and-weight
