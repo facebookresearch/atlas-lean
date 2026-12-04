@@ -1199,26 +1199,6 @@ private lemma mvt_bounds {f : ℝ → ℝ} {x ρ m M : ℝ}
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_right (hM ξ hξK) (abs_nonneg b)
 
-/-- `a (e^a - 1) ≥ a² / 2` and `|e^a - 1| ≤ 2 |a|` for `|a| ≤ 1/2`. -/
-private lemma exp_sub_one_bounds {a : ℝ} (ha : |a| ≤ 1 / 2) :
-    a ^ 2 / 2 ≤ a * (exp a - 1) ∧ |exp a - 1| ≤ 2 * |a| := by
-  have h1 := add_one_le_exp a
-  have h2 := add_one_le_exp (-a)
-  have hea : exp a * exp (-a) = 1 := by rw [← exp_add]; simp
-  have hpos := exp_pos a
-  rcases le_total 0 a with ha0 | ha0
-  · rw [abs_of_nonneg ha0] at ha ⊢
-    -- `e^a ≤ 1 / (1 - a)`
-    have h3 : exp a * (1 - a) ≤ 1 := by nlinarith
-    refine ⟨by nlinarith, ?_⟩
-    rw [abs_of_nonneg (by linarith)]
-    nlinarith
-  · rw [abs_of_nonpos ha0] at ha ⊢
-    have h3 : exp a * (1 - a) ≤ 1 := by nlinarith
-    refine ⟨by nlinarith, ?_⟩
-    rw [abs_of_nonpos (by nlinarith)]
-    nlinarith
-
 /-- Uniform constants for the quasi-steady states on an interval `[σlo, σhi]` of `cs`. -/
 private structure QssRegion (g h : ℝ → ℝ) (γ u σlo σhi ρ mg Mg mh Mh ML L0 : ℝ) : Prop where
   pos : 0 < σlo
@@ -1433,7 +1413,7 @@ private lemma exists_qssRegion (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h 
       refine Metric.mem_cthickening_of_dist_le _ J ρh JK ⟨σ, hσ, rfl⟩ ?_
       rw [Real.dist_eq, show J * exp y - J = J * (exp y - 1) by ring, abs_mul,
         abs_of_pos hJ0]
-      have h1 := (exp_sub_one_bounds (hy'.trans hρle)).2
+      have h1 := Real.abs_exp_sub_one_le (hy'.trans (hρle.trans (by norm_num)))
       have h2 : 2 * |y| * J ≤ 2 * ρ * Jhi := by
         have := mul_le_mul hy' hJb.2 hJ0.le hρpos.le
         nlinarith
