@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Multiset.Bind
 public import Mathlib.Logic.Relation
+public import MathlibExt.Combinatorics.Graph.ArcNetworkWalk
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -20,9 +21,10 @@ import Mathlib.Tactic.Ring
 # Edge multisets realizable as a single s-t walk or trail
 
 Directed graphs are finite sets of ordered pairs `(u, v)` (edges from `u` to `v`) on a finite
-node type, and a walk is an edge list in which consecutive edges share an end and a start. A
-finite multiset `W` of edges is realizable as an `s`-`t` walk when some nonempty walk from `s` to
-`t` traverses each edge `(u, v)` exactly `W.count (u, v)` times.
+node type. Walks reuse the arc walks of `MathlibExt.Combinatorics.Graph.ArcNetworkWalk`, with the
+pairs themselves as arcs: `ArcNetwork.IsArcWalk Prod.fst Prod.snd s t l`. A finite multiset `W` of
+edges is realizable as an `s`-`t` walk when some nonempty such walk `l` from `s` to `t` traverses
+each edge `(u, v)` exactly `W.count (u, v)` times.
 
 - `isWalkRealizable_iff`: for `s ≠ t`, `W` is realizable as an `s`-`t` walk if and only if the
   balance condition (B) holds (excess `0` off `{s, t}`, `1` at `t`, `-1` at `s`) and every node
@@ -40,8 +42,10 @@ finite multiset `W` of edges is realizable as an `s`-`t` walk when some nonempty
   decomposition into at most `k` `s`-`t` walks (respectively trails).
 
 The flow-network setting follows Definitions 1–4 of the source; the standing weak-connectivity
-assumption of its Section 2.1 is not imposed. The flow equations are kept in their bilinear form
-`wᵢ * xᵢ(u, v)`.
+assumption of its Section 2.1 is not imposed. The integer programs here keep their products of
+decision variables, `y (u, v) * (d v - d u)` in the reachability constraints and `wᵢ * xᵢ(u, v)`
+in the flow equations, so they are nonlinear integer programs; the linearizations of these
+products are not formalized.
 
 Source: F. H. C. Dias, L. Williams, B. Mumey and A. I. Tomescu, "Minimum flow decomposition in
 graphs with cycles using integer linear programming", arXiv:2209.00042 (2022), Section 2
@@ -56,20 +60,38 @@ set_option relaxedAutoImplicit false
 namespace MathlibExt.Combinatorics.Graph.EdgeMultisetWalk
 
 open Finset
+open ArcNetwork (IsArcWalk)
 
 variable {V : Type*}
 
 /-! ## Walks, excess, reachability -/
 
-/-- **Edge-list walk.** `IsEdgeWalk u w l` holds when the list of ordered pairs `l` is
-`[(u₀, u₁), (u₁, u₂), …, (uₙ₋₁, uₙ)]` with `n ≥ 0`, `u₀ = u` and `uₙ = w`, so consecutive edges
-share an end and a start. The constructor `nil u` gives the empty list from `u` to `u`, and
-`cons` prepends an edge `(u, v)` to a walk from `v`.
+private inductive EdgeWalk : V → V → List (V × V) → Prop
+  | nil (u : V) : EdgeWalk u u []
+  | cons {u v w : V} {l : List (V × V)} : EdgeWalk v w l → EdgeWalk u w ((u, v) :: l)
 
-Source: Dias, Williams, Mumey and Tomescu, arXiv:2209.00042 (2022), Section 2.1. -/
-inductive IsEdgeWalk : V → V → List (V × V) → Prop
-  | nil (u : V) : IsEdgeWalk u u []
-  | cons {u v w : V} {l : List (V × V)} : IsEdgeWalk v w l → IsEdgeWalk u w ((u, v) :: l)
+private theorem isArcWalk_iff_edgeWalk {u w : V} {l : List (V × V)} :
+    IsArcWalk Prod.fst Prod.snd u w l ↔ EdgeWalk u w l := by
+  induction l generalizing u with
+  | nil =>
+    constructor
+    · intro h
+      rw [h.1 rfl]
+      exact EdgeWalk.nil w
+    · intro h
+      cases h
+      exact ArcNetwork.walk_nil
+  | cons a l ih =>
+    obtain ⟨x, y⟩ := a
+    constructor
+    · intro h
+      obtain ⟨h1, h2⟩ := ArcNetwork.walk_cons_pair h
+      change x = u at h1
+      subst h1
+      exact EdgeWalk.cons (ih.1 h2)
+    · intro h
+      cases h with
+      | cons h' => exact ArcNetwork.walk_cons_mk rfl (ih.2 h')
 
 /-- **Excess of an edge multiset at a node.** For a finite multiset `W` of ordered pairs and a
 node `v`, `excess W v` is the number of elements of `W` with second coordinate `v` minus the
@@ -122,13 +144,15 @@ Source: Dias, Williams, Mumey and Tomescu, arXiv:2209.00042 (2022), Lemma 1, con
 def HasExitEdges (W : Multiset (V × V)) (t : V) : Prop :=
   ∀ v, IsNodeOf W v → scc W v ≠ {t} → ∃ e ∈ W, e.1 ∈ scc W v ∧ e.2 ∉ scc W v
 
-/-- **Realizable as one walk.** `IsWalkRealizable s t W` says that some list `l` satisfies
-`IsEdgeWalk s t l`, `l ≠ []` and `(l : Multiset (V × V)) = W`, so `l` traverses each `(u, v)`
-exactly `W.count (u, v)` times.
+/-- **Realizable as one walk.** `IsWalkRealizable s t W` says that some list `l` of ordered pairs
+satisfies `ArcNetwork.IsArcWalk Prod.fst Prod.snd s t l` (an arc walk from `s` to `t` whose arcs
+are the pairs themselves, with tail `e.1` and head `e.2`), `l ≠ []` and
+`(l : Multiset (V × V)) = W`, so `l` traverses each `(u, v)` exactly `W.count (u, v)` times.
 
 Source: Dias, Williams, Mumey and Tomescu, arXiv:2209.00042 (2022), Lemma 2. -/
 def IsWalkRealizable (s t : V) (W : Multiset (V × V)) : Prop :=
-  ∃ l : List (V × V), IsEdgeWalk s t l ∧ l ≠ [] ∧ (l : Multiset (V × V)) = W
+  ∃ l : List (V × V), IsArcWalk Prod.fst Prod.snd s t l ∧ l ≠ [] ∧
+    (l : Multiset (V × V)) = W
 
 /-- **Realizable as one trail.** For a finite set `W` of ordered pairs,
 `IsTrailRealizable s t W` is `IsWalkRealizable s t W.val`: some nonempty edge-list walk from `s`
@@ -140,17 +164,17 @@ def IsTrailRealizable (s t : V) (W : Finset (V × V)) : Prop :=
 
 /-! ### Elementary facts -/
 
-private theorem IsEdgeWalk.append' {u v w : V} {l₁ l₂ : List (V × V)}
-    (h₁ : IsEdgeWalk u v l₁) (h₂ : IsEdgeWalk v w l₂) : IsEdgeWalk u w (l₁ ++ l₂) := by
+private theorem EdgeWalk.append' {u v w : V} {l₁ l₂ : List (V × V)}
+    (h₁ : EdgeWalk u v l₁) (h₂ : EdgeWalk v w l₂) : EdgeWalk u w (l₁ ++ l₂) := by
   induction h₁ with
   | nil => exact h₂
-  | cons _ ih => exact IsEdgeWalk.cons (ih h₂)
+  | cons _ ih => exact EdgeWalk.cons (ih h₂)
 
-private theorem IsEdgeWalk.eq_of_nil' {u w : V} (h : IsEdgeWalk u w []) : u = w := by
+private theorem EdgeWalk.eq_of_nil' {u w : V} (h : EdgeWalk u w []) : u = w := by
   cases h
   rfl
 
-private theorem IsEdgeWalk.exists_last {u w : V} {l : List (V × V)} (h : IsEdgeWalk u w l)
+private theorem EdgeWalk.exists_last {u w : V} {l : List (V × V)} (h : EdgeWalk u w l)
     (hne : l ≠ []) : ∃ a, (a, w) ∈ l := by
   induction h with
   | nil => exact absurd rfl hne
@@ -229,7 +253,7 @@ private theorem reachableIn_mono {W W' : Multiset (V × V)} (h : ∀ e ∈ W, e 
   | tail _ hbc ih => exact Relation.ReflTransGen.tail ih (h _ hbc)
 
 private theorem excess_of_walk [DecidableEq V] {u w : V} {l : List (V × V)}
-    (h : IsEdgeWalk u w l) (v : V) :
+    (h : EdgeWalk u w l) (v : V) :
     excess (l : Multiset (V × V)) v = (if w = v then 1 else 0) - (if u = v then 1 else 0) := by
   induction h with
   | nil => simp [excess]
@@ -238,7 +262,7 @@ private theorem excess_of_walk [DecidableEq V] {u w : V} {l : List (V × V)}
     dsimp only
     ring
 
-private theorem reach_of_walk {u w : V} {l : List (V × V)} (h : IsEdgeWalk u w l) :
+private theorem reach_of_walk {u w : V} {l : List (V × V)} (h : EdgeWalk u w l) :
     AllReachableFrom (l : Multiset (V × V)) u := by
   induction h with
   | nil => rintro x ⟨e, he, -⟩; simp at he
@@ -260,7 +284,7 @@ private theorem reach_of_walk {u w : V} {l : List (V × V)} (h : IsEdgeWalk u w 
 private theorem exists_walk_aux [Finite V] [DecidableEq V] (n : ℕ) :
     ∀ (W : Multiset (V × V)) (s t : V), Multiset.card W ≤ n →
       (∀ v, excess W v = (if t = v then 1 else 0) - (if s = v then 1 else 0)) →
-      AllReachableFrom W s → ∃ l, IsEdgeWalk s t l ∧ (l : Multiset (V × V)) = W := by
+      AllReachableFrom W s → ∃ l, EdgeWalk s t l ∧ (l : Multiset (V × V)) = W := by
   classical
   have : Fintype V := Fintype.ofFinite V
   induction n with
@@ -273,7 +297,7 @@ private theorem exists_walk_aux [Finite V] [DecidableEq V] (n : ℕ) :
       by_contra hne
       simp [excess, hne] at h
     subst hst
-    exact ⟨[], IsEdgeWalk.nil s, rfl⟩
+    exact ⟨[], EdgeWalk.nil s, rfl⟩
   | succ n ih =>
     intro W s t hc hb hr
     by_cases hW : W = 0
@@ -283,7 +307,7 @@ private theorem exists_walk_aux [Finite V] [DecidableEq V] (n : ℕ) :
         by_contra hne
         simp [excess, hne] at h
       subst hst
-      exact ⟨[], IsEdgeWalk.nil s, rfl⟩
+      exact ⟨[], EdgeWalk.nil s, rfl⟩
     obtain ⟨e, he⟩ := Multiset.exists_mem_of_ne_zero hW
     obtain ⟨v, hsv⟩ : ∃ v, (s, v) ∈ W := by
       rcases Relation.ReflTransGen.cases_head (hr e.1 ⟨e, he, Or.inl rfl⟩) with h | ⟨c, hc, -⟩
@@ -388,7 +412,7 @@ private theorem exists_walk_aux [Finite V] [DecidableEq V] (n : ℕ) :
     have hcB : Multiset.card B ≤ n := (Multiset.card_le_card (Multiset.filter_le _ _)).trans hc'
     obtain ⟨lA, hlA, hlAe⟩ := ih A v t hcA hbA allA
     obtain ⟨lB, hlB, hlBe⟩ := ih B s s hcB hbB allB
-    refine ⟨lB ++ (s, v) :: lA, hlB.append' (IsEdgeWalk.cons hlA), ?_⟩
+    refine ⟨lB ++ (s, v) :: lA, hlB.append' (EdgeWalk.cons hlA), ?_⟩
     rw [← Multiset.coe_add, ← Multiset.cons_coe, hlAe, hlBe, ← hAB, Multiset.add_cons, add_comm]
 
 /-- **Edge multisets realizable as one s-t walk (Lemma 2).** Let `V` be a finite node type, let
@@ -404,7 +428,8 @@ theorem isWalkRealizable_iff [Finite V] [DecidableEq V] {s t : V} (hst : s ≠ t
     (W : Multiset (V × V)) :
     IsWalkRealizable s t W ↔ IsSTBalanced W s t ∧ AllReachableFrom W s := by
   constructor
-  · rintro ⟨l, hl, -, rfl⟩
+  · rintro ⟨l, hl₀, -, rfl⟩
+    have hl := isArcWalk_iff_edgeWalk.1 hl₀
     refine ⟨⟨fun v hvs hvt => ?_, ?_, ?_⟩, reach_of_walk hl⟩
     · rw [excess_of_walk hl]
       simp [Ne.symm hvs, Ne.symm hvt]
@@ -415,7 +440,7 @@ theorem isWalkRealizable_iff [Finite V] [DecidableEq V] {s t : V} (hst : s ≠ t
   · rintro ⟨hb, hr⟩
     obtain ⟨l, hl, hle⟩ :=
       exists_walk_aux (Multiset.card W) W s t le_rfl (bal_of hst hb) hr
-    refine ⟨l, hl, ?_, hle⟩
+    refine ⟨l, isArcWalk_iff_edgeWalk.2 hl, ?_, hle⟩
     rintro rfl
     exact hst hl.eq_of_nil'
 
@@ -575,8 +600,9 @@ traversal counts `x : V × V → ℕ`, node labels `d : V → ℕ` and selectors
 are: `outflow s ≤ 1`; `inflow v = outflow v` for `v ≠ s`, `v ≠ t`; `d s = 1`; `d v = 0` whenever
 `v ≠ s` and `inflow v = 0`; `y e ≤ 1` for every `e`; `1 ≤ x e` whenever `e ∈ E` and `y e = 1`;
 and, for every `v ≠ s` with `1 ≤ inflow v`, `∑_{(u, v) ∈ E} y (u, v) = 1` and
-`1 ≤ ∑_{(u, v) ∈ E} y (u, v) * (d v - d u)`, computed in `ℤ`. Values of `x` off `E` do not
-occur in the constraints.
+`1 ≤ ∑_{(u, v) ∈ E} y (u, v) * (d v - d u)`, computed in `ℤ`. The last constraint multiplies the
+decision variables `y` and `d`, so the system is a nonlinear integer program. Values of `x` off
+`E` do not occur in the constraints.
 
 Source: Dias, Williams, Mumey and Tomescu, arXiv:2209.00042 (2022), Section 3.3, constraints of
 Lemma 3. -/
@@ -866,12 +892,13 @@ structure FlowNetwork (V : Type*) [DecidableEq V] where
   conservation : ∀ v, v ≠ s → v ≠ t →
     ∑ e ∈ E.filter (fun e => e.2 = v), f e = ∑ e ∈ E.filter (fun e => e.1 = v), f e
 
-/-- **Walk of a flow network.** `N.IsWalk l` says that `l ≠ []`, that `IsEdgeWalk u w l` holds for
-some nodes `u` and `w`, and that every element of `l` lies in `N.E`.
+/-- **Walk of a flow network.** `N.IsWalk l` says that `l ≠ []`, that
+`ArcNetwork.IsArcWalk Prod.fst Prod.snd u w l` holds for some nodes `u` and `w`, and that every
+element of `l` lies in `N.E`.
 
 Source: Dias, Williams, Mumey and Tomescu, arXiv:2209.00042 (2022), Section 2.1. -/
 def FlowNetwork.IsWalk [DecidableEq V] (N : FlowNetwork V) (l : List (V × V)) : Prop :=
-  l ≠ [] ∧ (∃ u w, IsEdgeWalk u w l) ∧ ∀ e ∈ l, e ∈ N.E
+  l ≠ [] ∧ (∃ u w, IsArcWalk Prod.fst Prod.snd u w l) ∧ ∀ e ∈ l, e ∈ N.E
 
 /-- **Flow decomposition (Definition 2).** A list `D` of pairs `(Wᵢ, wᵢ)` is a flow
 decomposition of `N` of size `D.length` when every `Wᵢ` satisfies `N.IsWalk Wᵢ`, every weight
@@ -893,22 +920,23 @@ inductive ElementKind
   | trail
   | walk
 
-/-- **Admissible elements (Definition 3).** For a flow network `N` and an edge list `l`,
-`pathOrCycle` admits `l` when either `IsEdgeWalk N.s N.t l`, `l ≠ []` and the node list
-`N.s :: l.map Prod.snd` has no duplicate (an `s`-`t` path), or, for some node `u`,
-`IsEdgeWalk u u l`, `l ≠ []` and `l.map Prod.snd` has no duplicate (a cycle). `trail` admits `l`
-when `IsEdgeWalk N.s N.t l`, `l ≠ []` and `l` has no duplicate edge. `walk` admits `l` when
-`IsEdgeWalk N.s N.t l` and `l ≠ []`.
+/-- **Admissible elements (Definition 3).** For a flow network `N` and an edge list `l`, write
+`A u w` for `ArcNetwork.IsArcWalk Prod.fst Prod.snd u w l`. Then `pathOrCycle` admits `l` when
+either `A N.s N.t`, `l ≠ []` and the node list `N.s :: l.map Prod.snd` has no duplicate (an
+`s`-`t` path), or, for some node `u`, `A u u`, `l ≠ []` and `l.map Prod.snd` has no duplicate (a
+cycle). `trail` admits `l` when `A N.s N.t`, `l ≠ []` and `l` has no duplicate edge. `walk`
+admits `l` when `A N.s N.t` and `l ≠ []`.
 
 Source: Dias, Williams, Mumey and Tomescu, arXiv:2209.00042 (2022), Section 2.1 and
 Definition 3. -/
 def ElementKind.Admits [DecidableEq V] (K : ElementKind) (N : FlowNetwork V)
     (l : List (V × V)) : Prop :=
   match K with
-  | .pathOrCycle => (IsEdgeWalk N.s N.t l ∧ l ≠ [] ∧ (N.s :: l.map Prod.snd).Nodup) ∨
-      ∃ u, IsEdgeWalk u u l ∧ l ≠ [] ∧ (l.map Prod.snd).Nodup
-  | .trail => IsEdgeWalk N.s N.t l ∧ l ≠ [] ∧ l.Nodup
-  | .walk => IsEdgeWalk N.s N.t l ∧ l ≠ []
+  | .pathOrCycle =>
+      (IsArcWalk Prod.fst Prod.snd N.s N.t l ∧ l ≠ [] ∧ (N.s :: l.map Prod.snd).Nodup) ∨
+        ∃ u, IsArcWalk Prod.fst Prod.snd u u l ∧ l ≠ [] ∧ (l.map Prod.snd).Nodup
+  | .trail => IsArcWalk Prod.fst Prod.snd N.s N.t l ∧ l ≠ [] ∧ l.Nodup
+  | .walk => IsArcWalk Prod.fst Prod.snd N.s N.t l ∧ l ≠ []
 
 /-- **k-flow decomposition problems (Definition 3).** `N.HasDecomposition K k` says that `N` has
 a flow decomposition `D` with `D.length ≤ k` all of whose walks are admitted by `K`.
@@ -941,7 +969,9 @@ structure WalkVars (V : Type*) where
 /-- **Decomposition program.** For a flow network `N`, a list `S` of walk variables satisfies
 the decomposition program with `k` walks when `S.length = k`; every `q ∈ S` satisfies
 `IsReachILP N.E N.s N.t q.x q.d q.y` and `1 ≤ q.w`, together with `q.x e ≤ 1` for every `e` when
-`binary = true`; and `∑_{q ∈ S} q.w * q.x e = N.f e` for every edge `e ∈ N.E`.
+`binary = true`; and `∑_{q ∈ S} q.w * q.x e = N.f e` for every edge `e ∈ N.E`. The flow
+equations multiply the decision variables `q.w` and `q.x`, so the program is a nonlinear integer
+program.
 
 Source: Dias, Williams, Mumey and Tomescu, arXiv:2209.00042 (2022), Sections 2.3 and 3.3. -/
 def FlowNetwork.IsDecompositionILP [DecidableEq V] (N : FlowNetwork V) (k : ℕ) (binary : Bool)
@@ -989,7 +1019,7 @@ private theorem IsReachILP.congr' [DecidableEq V] {E : Finset (V × V)} {s t : V
     exact h8 v hvs (by rw [hs]; exact h0)
 
 private theorem ne_of_walk_source {E : Finset (V × V)} {s t : V}
-    (hs : ∀ u, (u, s) ∉ E) {l : List (V × V)} (hl : IsEdgeWalk s t l) (hne : l ≠ [])
+    (hs : ∀ u, (u, s) ∉ E) {l : List (V × V)} (hl : EdgeWalk s t l) (hne : l ≠ [])
     (hE : ∀ e ∈ l, e ∈ E) : s ≠ t := by
   rintro rfl
   obtain ⟨a, ha⟩ := hl.exists_last hne
@@ -997,7 +1027,8 @@ private theorem ne_of_walk_source {E : Finset (V × V)} {s t : V}
 
 private theorem decompositionILP_iff [Finite V] [DecidableEq V] (N : FlowNetwork V) (k : ℕ)
     (b : Bool) (K : ElementKind)
-    (hK : ∀ l, K.Admits N l ↔ IsEdgeWalk N.s N.t l ∧ l ≠ [] ∧ (b = true → l.Nodup)) :
+    (hK : ∀ l, K.Admits N l ↔
+      IsArcWalk Prod.fst Prod.snd N.s N.t l ∧ l ≠ [] ∧ (b = true → l.Nodup)) :
     (∃ S, N.IsDecompositionILP k b S) ↔ N.HasDecomposition K k := by
   classical
   have hs : ∀ u, (u, N.s) ∉ N.E := (N.noIn_iff N.s).2 rfl
@@ -1016,7 +1047,8 @@ private theorem decompositionILP_iff [Finite V] [DecidableEq V] (N : FlowNetwork
     let F : WalkVars V → List (V × V) := fun q =>
       if h : IsWalkRealizable N.s N.t (ofCounts N.E q.x) then h.choose else []
     have hF : ∀ q, IsWalkRealizable N.s N.t (ofCounts N.E q.x) →
-        IsEdgeWalk N.s N.t (F q) ∧ F q ≠ [] ∧ (F q : Multiset (V × V)) = ofCounts N.E q.x := by
+        IsArcWalk Prod.fst Prod.snd N.s N.t (F q) ∧ F q ≠ [] ∧
+          (F q : Multiset (V × V)) = ofCounts N.E q.x := by
       intro q h
       simp only [F]
       split_ifs
@@ -1074,14 +1106,15 @@ private theorem decompositionILP_iff [Finite V] [DecidableEq V] (N : FlowNetwork
       rw [← hm] at hnd
       exact Multiset.coe_nodup.1 hnd
   · rintro ⟨D, ⟨hDw, hDf⟩, hlen, hDK⟩
-    have hpk : ∀ p ∈ D, IsEdgeWalk N.s N.t p.1 ∧ p.1 ≠ [] ∧ (b = true → p.1.Nodup) :=
+    have hpk : ∀ p ∈ D,
+        IsArcWalk Prod.fst Prod.snd N.s N.t p.1 ∧ p.1 ≠ [] ∧ (b = true → p.1.Nodup) :=
       fun p hp => (hK _).1 (hDK p hp)
     have feas : ∀ p ∈ D,
         ∃ d y, IsReachILP N.E N.s N.t (fun e => (p.1 : Multiset (V × V)).count e) d y := by
       intro p hp
       obtain ⟨hw, hne, -⟩ := hpk p hp
       have hE : ∀ e ∈ p.1, e ∈ N.E := (hDw p hp).1.2.2
-      have hst := ne_of_walk_source hs hw hne hE
+      have hst := ne_of_walk_source hs (isArcWalk_iff_edgeWalk.1 hw) hne hE
       exact (isReachILP_feasible_iff hs _ (fun e he => hE e (Multiset.mem_coe.1 he))).2
         (Or.inr ((isWalkRealizable_iff hst _).1 ⟨p.1, hw, hne, rfl⟩))
     obtain ⟨d0, y0, h0⟩ :=
@@ -1127,8 +1160,9 @@ private theorem decompositionILP_iff [Finite V] [DecidableEq V] (N : FlowNetwork
 
 /-- **Exact decomposition program for walks.** Let `N` be a flow network on a finite node type and
 let `k` be a natural number. The decomposition program with `k` copies of the reachability
-constraints, weights `1 ≤ wᵢ` and flow equations `∑ᵢ wᵢ * xᵢ e = N.f e` for `e ∈ N.E` has a
-solution if and only if `N` has a flow decomposition into at most `k` `s`-`t` walks.
+constraints, weights `1 ≤ wᵢ` and flow equations `∑ᵢ wᵢ * xᵢ e = N.f e` for `e ∈ N.E` (a
+nonlinear integer program, with the products of decision variables kept) has a solution if and
+only if `N` has a flow decomposition into at most `k` `s`-`t` walks.
 
 Source: F. H. C. Dias, L. Williams, B. Mumey and A. I. Tomescu, "Minimum flow decomposition in
 graphs with cycles using integer linear programming", arXiv:2209.00042 (2022), Section 3.3,
@@ -1140,8 +1174,9 @@ theorem FlowNetwork.decompositionILP_walk_iff [Finite V] [DecidableEq V] (N : Fl
 /-- **Exact decomposition program for trails.** Let `N` be a flow network on a finite node type
 and let `k` be a natural number. The decomposition program with `k` copies of the reachability
 constraints, binary traversal counts `xᵢ e ≤ 1`, weights `1 ≤ wᵢ` and flow equations
-`∑ᵢ wᵢ * xᵢ e = N.f e` for `e ∈ N.E` has a solution if and only if `N` has a flow decomposition
-into at most `k` `s`-`t` trails.
+`∑ᵢ wᵢ * xᵢ e = N.f e` for `e ∈ N.E` (a nonlinear integer program, with the products of decision
+variables kept) has a solution if and only if `N` has a flow decomposition into at most `k`
+`s`-`t` trails.
 
 Source: F. H. C. Dias, L. Williams, B. Mumey and A. I. Tomescu, "Minimum flow decomposition in
 graphs with cycles using integer linear programming", arXiv:2209.00042 (2022), Section 3.3,
