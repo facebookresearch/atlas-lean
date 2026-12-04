@@ -23,10 +23,10 @@ open MetaMathlibExt
 -- Boundary odd case `n = 1, s = 0` (`δ = 1`, `q = 3`, `c = 0`, `g = -1`).
 example : IsGenFrobeniusNumber (triangularTriple 1) 0 (-1) := by
   obtain ⟨g, hg, eq⟩ := isGenFrobeniusNumber_triangularTriple 1 0 (by decide +kernel)
-  dsimp only at eq
-  have hsq : Nat.sqrt 0 = 0 := by decide
+  have hsq : Nat.sqrt 0 = 0 := by decide +kernel
+  have hδ : (Nat.sqrt 0 : ℤ) * Nat.sqrt 0 + Nat.sqrt 0 ≤ (0 : ℕ) := by decide +kernel
   have hev : ¬ Even 1 := by decide
-  rw [hsq, if_neg hev] at eq
+  rw [ite_eq_left hδ, hsq, ite_eq_right hev] at eq
   norm_num at eq
   have hg1 : g = -1 := by omega
   simpa only [hg1] using hg
@@ -34,10 +34,10 @@ example : IsGenFrobeniusNumber (triangularTriple 1) 0 (-1) := by
 -- Even case with `δ = 1`: `n = 2, s = 0` gives `g = 17` for `(3, 6, 10)`.
 example : IsGenFrobeniusNumber (triangularTriple 2) 0 17 := by
   obtain ⟨g, hg, eq⟩ := isGenFrobeniusNumber_triangularTriple 2 0 (by decide +kernel)
-  dsimp only at eq
-  have hsq : Nat.sqrt 0 = 0 := by decide
+  have hsq : Nat.sqrt 0 = 0 := by decide +kernel
+  have hδ : (Nat.sqrt 0 : ℤ) * Nat.sqrt 0 + Nat.sqrt 0 ≤ (0 : ℕ) := by decide +kernel
   have hev : Even 2 := by decide
-  rw [hsq, if_pos hev] at eq
+  rw [ite_eq_left hδ, hsq, ite_eq_left hev] at eq
   norm_num at eq
   have hg1 : g = 17 := by omega
   simpa only [hg1] using hg
@@ -45,10 +45,10 @@ example : IsGenFrobeniusNumber (triangularTriple 2) 0 17 := by
 -- Even case with `δ = 0`: `n = 6, s = 1` gives `4(g + 1) = 7 * 8 * (4 * 6) = 1344`, so `g = 335`.
 example : IsGenFrobeniusNumber (triangularTriple 6) 1 335 := by
   obtain ⟨g, hg, eq⟩ := isGenFrobeniusNumber_triangularTriple 6 1 (by decide +kernel)
-  dsimp only at eq
-  have hsq : Nat.sqrt 1 = 1 := by decide
+  have hsq : Nat.sqrt 1 = 1 := by decide +kernel
+  have hδ : ¬ ((Nat.sqrt 1 : ℤ) * Nat.sqrt 1 + Nat.sqrt 1 ≤ (1 : ℕ)) := by decide +kernel
   have hev : Even 6 := by decide
-  rw [hsq, if_pos hev] at eq
+  rw [ite_eq_right hδ, hsq, ite_eq_left hev] at eq
   norm_num at eq
   have hg1 : g = 335 := by omega
   simpa only [hg1] using hg
@@ -56,10 +56,10 @@ example : IsGenFrobeniusNumber (triangularTriple 6) 1 335 := by
 -- Odd case with `δ = 1, c = 1`: `n = 5, s = 3` gives `g = 293` for `(15, 21, 28)`.
 example : IsGenFrobeniusNumber (triangularTriple 5) 3 293 := by
   obtain ⟨g, hg, eq⟩ := isGenFrobeniusNumber_triangularTriple 5 3 (by decide +kernel)
-  dsimp only at eq
-  have hsq : Nat.sqrt 3 = 1 := by decide
+  have hsq : Nat.sqrt 3 = 1 := by decide +kernel
+  have hδ : (Nat.sqrt 3 : ℤ) * Nat.sqrt 3 + Nat.sqrt 3 ≤ (3 : ℕ) := by decide +kernel
   have hev : ¬ Even 5 := by decide
-  rw [hsq, if_neg hev] at eq
+  rw [ite_eq_left hδ, hsq, ite_eq_right hev] at eq
   norm_num at eq
   have hg1 : g = 293 := by omega
   simpa only [hg1] using hg
@@ -110,10 +110,10 @@ example : ∃ g₀ g₁ g₂ : ℤ,
   obtain ⟨g₀, hg₀, _⟩ := isGenFrobeniusNumber_triangularTriple 5 0 (by decide +kernel)
   obtain ⟨g₁, hg₁, _⟩ := isGenFrobeniusNumber_triangularTriple 5 1 (by decide +kernel)
   obtain ⟨g₂, hg₂, _⟩ := isGenFrobeniusNumber_triangularTriple 5 2 (by decide +kernel)
-  have h1 := (isGenFrobeniusNumber_triangularTriple_succ_sub 5 0
-    (by decide +kernel) g₀ g₁ hg₀ hg₁).2.2 (by decide) 1 (by decide) |>.1 (by decide)
-  have h2 := (isGenFrobeniusNumber_triangularTriple_succ_sub 5 1
-    (by decide +kernel) g₁ g₂ hg₁ hg₂).2.2 (by decide) 1 (by decide) |>.2 (by decide)
+  have h1 := ((isGenFrobeniusNumber_triangularTriple_succ_sub 5 0
+    (by decide +kernel) g₀ g₁ hg₀ hg₁).2.2 (by decide) 1 (by decide)).1 (by decide)
+  have h2 := ((isGenFrobeniusNumber_triangularTriple_succ_sub 5 1
+    (by decide +kernel) g₁ g₂ hg₁ hg₂).2.2 (by decide) 1 (by decide)).2 (by decide)
   norm_num at h1 h2
   exact ⟨g₀, g₁, g₂, hg₀, hg₁, hg₂, h1, h2⟩
 
@@ -124,7 +124,7 @@ example : ∃ g₀ g₁ g₂ : ℤ,
 example (s : ℕ) : ¬ triangularFrobeniusBound 0 s < 0 := by
   have h0 : Even (0 : ℕ) := ⟨0, rfl⟩
   have hsq : 1 ≤ Nat.sqrt (s + 1) := Nat.le_sqrt.mpr (by omega)
-  simp only [triangularFrobeniusBound, if_pos h0, Nat.cast_zero]
+  simp only [triangularFrobeniusBound, ite_eq_left h0, Nat.cast_zero]
   omega
 
 -- Below the bound at `n = 1, s = 1`, `triangularTriple 1 = ![1, 3, 6]` has Frobenius number `2`,
@@ -183,8 +183,8 @@ example : ∃ g₀ g₁ : ℤ,
       4 * (g₁ - g₀) ≠ 6 * ((5 + 1) * (5 + 2)) := by
   obtain ⟨g₀, hg₀, _⟩ := isGenFrobeniusNumber_triangularTriple 5 0 (by decide +kernel)
   obtain ⟨g₁, hg₁, _⟩ := isGenFrobeniusNumber_triangularTriple 5 1 (by decide +kernel)
-  have h1 := (isGenFrobeniusNumber_triangularTriple_succ_sub 5 0
-    (by decide +kernel) g₀ g₁ hg₀ hg₁).2.2 (by decide) 1 (by decide) |>.1 (by decide)
+  have h1 := ((isGenFrobeniusNumber_triangularTriple_succ_sub 5 0
+    (by decide +kernel) g₀ g₁ hg₀ hg₁).2.2 (by decide) 1 (by decide)).1 (by decide)
   refine ⟨g₀, g₁, hg₀, hg₁, ?_⟩
   omega
 
