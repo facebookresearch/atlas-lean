@@ -70,13 +70,15 @@ example : expect secondPriceRevenue = 3 / 2 := expectedRevenue_secondPrice
 example : expect (reserveRevenue 3) = 9 / 4 := expectedRevenue_reserve_three
 example : expect secondPriceWelfare = 5 / 2 := expectedWelfare_secondPrice
 example : expect (reserveWelfare 3) = 9 / 4 := expectedWelfare_reserve_three
-example : IsDominantStrategyIncentiveCompatible (VCG.quasilinear saleValue) secondPrice :=
+example :
+    IsDominantStrategyIncentiveCompatible (Taxation.quasilinearUtility saleValue) secondPrice :=
   secondPrice_isDominantStrategyIncentiveCompatible
-example : IsExPostIndividuallyRational (VCG.quasilinear saleValue) secondPrice :=
+example : IsExPostIndividuallyRational (Taxation.quasilinearUtility saleValue) secondPrice :=
   secondPrice_isExPostIndividuallyRational
-example : IsDominantStrategyIncentiveCompatible (VCG.quasilinear reserveValue) (reserve 3) :=
+example :
+    IsDominantStrategyIncentiveCompatible (Taxation.quasilinearUtility reserveValue) (reserve 3) :=
   reserve_isDominantStrategyIncentiveCompatible 3
-example : IsExPostIndividuallyRational (VCG.quasilinear reserveValue) (reserve 3) :=
+example : IsExPostIndividuallyRational (Taxation.quasilinearUtility reserveValue) (reserve 3) :=
   reserve_isExPostIndividuallyRational 3
 
 /-- DSIC is also Bayesian incentive compatibility for the independent prior, through the existing
@@ -84,7 +86,7 @@ private-values lemma. -/
 example :
     IsBayesIncentiveCompatible prior (fun θ => by rw [prior_eq]; norm_num)
       (by have h := expect_one; simpa [expect] using h)
-      (fun i θ => VCG.quasilinear reserveValue i (θ i)) (reserve 3) :=
+      (fun i θ => Taxation.quasilinearUtility reserveValue i (θ i)) (reserve 3) :=
   isBayesIncentiveCompatible_of_isDominantStrategyIncentiveCompatible
     (reserve_isDominantStrategyIncentiveCompatible 3) _ _
 
@@ -95,16 +97,18 @@ example : VCG.direct vcgWinner (VCG.grovesPayment vcgWinner VCG.clarkePivot) sal
 /-- Every report is a deviation: a high buyer `0` facing a low rival cannot gain by reporting
 low in the ordinary auction; its value stays the true value `3`. -/
 example :
-    VCG.quasilinear saleValue 0 high (secondPrice (Function.update ![high, low] 0 low)) ≤
-      VCG.quasilinear saleValue 0 high (secondPrice ![high, low]) :=
+    Taxation.quasilinearUtility saleValue 0 high
+        (secondPrice (Function.update ![high, low] 0 low)) ≤
+      Taxation.quasilinearUtility saleValue 0 high (secondPrice ![high, low]) :=
   secondPrice_isDominantStrategyIncentiveCompatible 0 ![high, low] low
 
 /-- The same deviation computed: both reports win at price `1`, so the gain is exactly `0`. -/
 example :
-    VCG.quasilinear saleValue 0 high (secondPrice (Function.update ![high, low] 0 low)) = 2 ∧
-      VCG.quasilinear saleValue 0 high (secondPrice ![high, low]) = 2 := by
-  norm_num [VCG.quasilinear, secondPrice, saleValue, secondPriceWinner, secondPricePayment,
-    Function.update_apply]
+    Taxation.quasilinearUtility saleValue 0 high
+        (secondPrice (Function.update ![high, low] 0 low)) = 2 ∧
+      Taxation.quasilinearUtility saleValue 0 high (secondPrice ![high, low]) = 2 := by
+  norm_num [Taxation.quasilinearUtility, secondPrice, saleValue, secondPriceWinner,
+    secondPricePayment, Function.update_apply]
 
 /-! ### Derivation: revenue and welfare rank the two mechanisms differently -/
 
@@ -131,7 +135,7 @@ example :
 example :
     expect secondPriceWelfare =
       expect secondPriceRevenue +
-        expect (fun θ => ∑ i, VCG.quasilinear saleValue i (θ i) (secondPrice θ)) := by
+        expect (fun θ => ∑ i, Taxation.quasilinearUtility saleValue i (θ i) (secondPrice θ)) := by
   rw [expectedWelfare_secondPrice, expectedRevenue_secondPrice, expectedSurplus_secondPrice]
   norm_num
 
@@ -150,15 +154,17 @@ noncomputable def firstPrice (θ : Fin 2 → Value) : Fin 2 × (Fin 2 → ℝ) :
 ex-post individually rational (truthful payoffs are `0`) but not DSIC: a high buyer `0` facing a
 low rival bids low, still wins by priority, and pays `1` instead of `3`. -/
 example :
-    IsExPostIndividuallyRational (VCG.quasilinear saleValue) firstPrice ∧
-      ¬ IsDominantStrategyIncentiveCompatible (VCG.quasilinear saleValue) firstPrice := by
+    IsExPostIndividuallyRational (Taxation.quasilinearUtility saleValue) firstPrice ∧
+      ¬ IsDominantStrategyIncentiveCompatible (Taxation.quasilinearUtility saleValue)
+        firstPrice := by
   refine ⟨fun i θ => ?_, fun h => ?_⟩
   · rw [profile_eq θ]
     fin_cases i <;> cases θ 0 <;> cases θ 1 <;>
-      norm_num [VCG.quasilinear, firstPrice, saleValue, secondPriceWinner, firstPricePayment]
+      norm_num [Taxation.quasilinearUtility, firstPrice, saleValue, secondPriceWinner,
+        firstPricePayment]
   · have := h 0 ![high, low] low
-    norm_num [VCG.quasilinear, firstPrice, saleValue, secondPriceWinner, firstPricePayment,
-      Function.update_apply] at this
+    norm_num [Taxation.quasilinearUtility, firstPrice, saleValue, secondPriceWinner,
+      firstPricePayment, Function.update_apply] at this
 
 /-- **The reserve rule is not welfare-maximizing**, so its incentive compatibility cannot be read
 off `VCG.isDominantStrategyIncentiveCompatible_groves` with this winner rule: at two low types,
@@ -196,11 +202,41 @@ example :
 /-- **A reserve above every value sells nothing**, yet stays DSIC and IR. -/
 example :
     expect (reserveRevenue 4) = 0 ∧
-      IsDominantStrategyIncentiveCompatible (VCG.quasilinear reserveValue) (reserve 4) ∧
-      IsExPostIndividuallyRational (VCG.quasilinear reserveValue) (reserve 4) := by
+      IsDominantStrategyIncentiveCompatible (Taxation.quasilinearUtility reserveValue) (reserve 4) ∧
+      IsExPostIndividuallyRational (Taxation.quasilinearUtility reserveValue) (reserve 4) := by
   refine ⟨?_, reserve_isDominantStrategyIncentiveCompatible 4,
     reserve_isExPostIndividuallyRational 4⟩
   rw [expect_eq]
   norm_num [reserveRevenue, reservePayment, reserveWinner]
+
+/-! ### Exercise: a rare high value reverses the revenue ranking -/
+
+/-- Each buyer independently has the high value with probability one tenth. -/
+private noncomputable def rareMass (v : Value) : ℝ :=
+  match v with
+  | low => 9 / 10
+  | high => 1 / 10
+
+private noncomputable def rareMean (g : (Fin 2 → Value) → ℝ) : ℝ :=
+  ∑ θ, (rareMass (θ 0) * rareMass (θ 1)) * g θ
+
+private theorem rareMean_eq (g : (Fin 2 → Value) → ℝ) :
+    rareMean g = (81 * g ![low, low] + 9 * g ![low, high] +
+      9 * g ![high, low] + g ![high, high]) / 100 := by
+  have hs : ∀ q : Value × Value, (finTwoArrowEquiv Value).symm q = ![q.1, q.2] := fun _ => rfl
+  unfold rareMean
+  rw [← (finTwoArrowEquiv Value).symm.sum_comp]
+  simp only [Fintype.sum_prod_type, Value.sum_univ, hs, Matrix.cons_val_zero, Matrix.cons_val_one,
+    rareMass]
+  ring
+
+/-- At high-value probability one tenth, posting a reserve of three earns less than second price. -/
+theorem rareHigh_reverses_revenue :
+    rareMean (fun _ => 1) = 1 ∧ rareMean (reserveRevenue 3) = 57 / 100 ∧
+      rareMean secondPriceRevenue = 102 / 100 ∧ rareMean (reserveRevenue 3) <
+        rareMean secondPriceRevenue := by
+  simp only [rareMean_eq]
+  norm_num [reserveRevenue, secondPriceRevenue, reservePayment, secondPricePayment, reserveWinner,
+    secondPriceWinner, Fin.sum_univ_two]
 
 end DomainsTest.Economics.MechanismDesign.TwoBidderReserve

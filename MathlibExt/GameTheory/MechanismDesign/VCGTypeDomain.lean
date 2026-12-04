@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.RevelationPrinciple
+public import MathlibExt.GameTheory.MechanismDesign.TaxationPrinciple
 public import MathlibExt.GameTheory.MechanismDesign.VCG
 
 /-!
@@ -67,11 +68,6 @@ variable {A : Type*}
 /-- **Valuations of a type profile.** Agent `i` of type `θ i` has the valuation `val i (θ i)`. -/
 def ofTypes (val : ∀ i, Θ i → A → ℝ) (θ : ∀ i, Θ i) : ι → A → ℝ := fun i => val i (θ i)
 
-/-- **Quasi-linear utility of a type.** Agent `i` of type `θᵢ` values the outcome `o`, an
-alternative `o.1` and a payment vector `o.2`, at `val i θᵢ o.1 - o.2 i`. -/
-def quasilinear (val : ∀ i, Θ i → A → ℝ) (i : ι) (θi : Θ i) (o : A × (ι → ℝ)) : ℝ :=
-  val i θi o.1 - o.2 i
-
 /-- **The direct mechanism on types.** Agents report types; the mechanism with alternative rule
 `F` and payment rule `P` on valuation profiles is run on the reported valuations. -/
 def direct (F : (ι → A → ℝ) → A) (P : (ι → A → ℝ) → ι → ℝ) (val : ∀ i, Θ i → A → ℝ)
@@ -95,7 +91,7 @@ compatibility of the paired rule `v ↦ (F v, P v)`. -/
 theorem isIncentiveCompatible_iff {F : (ι → A → ℝ) → A} {P : (ι → A → ℝ) → ι → ℝ} :
     IsIncentiveCompatible F P ↔
       IsDominantStrategyIncentiveCompatible
-        (quasilinear (Θ := fun _ : ι => A → ℝ) fun _ w => w) fun v => (F v, P v) :=
+        (Taxation.quasilinearUtility (V := fun _ : ι => A → ℝ) fun _ w => w) fun v => (F v, P v) :=
   Iff.rfl
 
 /-- **Restriction to a type domain.** A mechanism that is incentive compatible over all real
@@ -103,7 +99,7 @@ valuations is dominant-strategy incentive compatible on every type domain: no ag
 any report `θi' : Θ i`, whatever the others report. -/
 theorem isDominantStrategyIncentiveCompatible_ofTypes {F : (ι → A → ℝ) → A}
     {P : (ι → A → ℝ) → ι → ℝ} (hF : IsIncentiveCompatible F P) (val : ∀ i, Θ i → A → ℝ) :
-    IsDominantStrategyIncentiveCompatible (quasilinear val) (direct F P val) := by
+    IsDominantStrategyIncentiveCompatible (Taxation.quasilinearUtility val) (direct F P val) := by
   intro i θ θi'
   have h := hF i (ofTypes val θ) (val i θi')
   rw [← ofTypes_update] at h
@@ -115,7 +111,8 @@ dominant-strategy incentive compatible on every type domain (Nisan 2007, Theorem
 theorem isDominantStrategyIncentiveCompatible_groves [Fintype ι] {F : (ι → A → ℝ) → A}
     {h : ι → (ι → A → ℝ) → ℝ} (hF : ∀ v a, welfare v a ≤ welfare v (F v))
     (hh : IndependentOfOwn h) (val : ∀ i, Θ i → A → ℝ) :
-    IsDominantStrategyIncentiveCompatible (quasilinear val) (direct F (grovesPayment F h) val) :=
+    IsDominantStrategyIncentiveCompatible (Taxation.quasilinearUtility val)
+      (direct F (grovesPayment F h) val) :=
   isDominantStrategyIncentiveCompatible_ofTypes (isIncentiveCompatible_groves hF hh) val
 
 /-- **Ex-post individual rationality of VCG with Clarke pivot payments.** If `F` maximizes the
@@ -124,7 +121,8 @@ gets a nonnegative utility at every type profile (Nisan 2007, Lemma 9.20). -/
 theorem isExPostIndividuallyRational_clarke [Fintype ι] [Fintype A] [Nonempty A]
     {F : (ι → A → ℝ) → A} (hF : ∀ v a, welfare v a ≤ welfare v (F v))
     {val : ∀ i, Θ i → A → ℝ} (hval : ∀ i θi a, 0 ≤ val i θi a) :
-    IsExPostIndividuallyRational (quasilinear val) (direct F (grovesPayment F clarkePivot) val) :=
+    IsExPostIndividuallyRational (Taxation.quasilinearUtility val)
+      (direct F (grovesPayment F clarkePivot) val) :=
   fun i θ => clarke_utility_nonneg (hF _) (fun j a => hval j (θ j) a) i
 
 end VCG
