@@ -21,9 +21,10 @@ import Mathlib.Tactic.Ring
 The additive values `(2, 0)`, `(0, 2)`, `(3, 3)` have masses `1/4`, `1/4`, `1/2`.
 For this constructed exercise, independent posted prices and pure bundling both earn at most `3`.
 Writing a menu entry as `(first marginal, second marginal; expected payment)`, the menu with the
-outside option and `(1/2, 0; 1/2)`, `(0, 1; 2)`, `(1, 1; 5)` earns `25/8`. Its half-item lottery
-charges `1` on success and nothing on failure. A deterministic menu attains the unrestricted
-finite-type DSIC and IR optimum `7/2`. The upper bound is a finite LP certificate: it uses two
+outside option and `(1/2, 0; 1/2)`, `(0, 1; 2)`, `(1, 1; 5)` earns `25/8` when utility ties are
+broken in the seller's favor, toward the higher expected payment. Its half-item lottery charges `1`
+on success and nothing on failure. A deterministic menu attains the unrestricted finite-type DSIC
+and IR optimum `7/2`. The upper bound is a finite LP certificate: it uses two
 individual-rationality rows, two deviation rows, and marginal capacity bounds.
 
 Menus and menu entries are as in Hart and Nisan, *Selling Multiple Correlated Goods: Revenue
@@ -71,7 +72,7 @@ theorem mass_nonneg (t : BuyerType) : 0 ≤ mass t := by
 /-- Expectation under the fixed first-buyer law. -/
 noncomputable def average (f : BuyerType → ℝ) : ℝ := ∑ t, mass t * f t
 
-/-- The expectation written in the order of the three support points. -/
+/-- `average f = (f left + f right + 2 f high) / 4`. -/
 theorem average_eq (f : BuyerType → ℝ) :
     average f = (f .left + f .right + 2 * f .high) / 4 := by
   have hall : (Finset.univ : Finset BuyerType) = {.left, .right, .high} := by
@@ -95,7 +96,8 @@ structure ExpectedOutcome where
   /-- Expected transfer to the seller. -/
   payment : ℝ
 
-/-- Additivity makes expected utility depend only on the marginal probabilities. -/
+/-- Expected utility is the sum of the two singleton values times their delivery probabilities,
+minus the expected payment. -/
 noncomputable def utility (t : BuyerType) (o : ExpectedOutcome) : ℝ :=
   value t .first * o.alloc .first + value t .second * o.alloc .second - o.payment
 
@@ -180,7 +182,10 @@ def chosen : BuyerType → Entry
   | .right => .right
   | .high => .bundle
 
-/-- Complete utility table: outside, left singleton option, right singleton, then bundle. -/
+/-- Complete utility table, with columns outside, left entry, right singleton and bundle. Under the
+lottery menu the rows of the left, right and high types are `(0, 1/2, -2, -3)`,
+`(0, -1/2, 0, -3)` and `(0, 1, 1, 1)`; the deterministic menu changes only the left-entry column,
+to `0`, `-2`, `1`. -/
 theorem utility_table (m : Menu) (t : BuyerType) :
     (utility t (menuOutcome m .outside), utility t (menuOutcome m .left),
       utility t (menuOutcome m .right), utility t (menuOutcome m .bundle)) =
@@ -206,7 +211,7 @@ theorem chosen_beats (m : Menu) (t : BuyerType) (e : Entry) (hne : e ≠ chosen 
 noncomputable def menuRule (m : Menu) (t : BuyerType) : ExpectedOutcome :=
   menuOutcome m (chosen t)
 
-/-- All deviations within the type space are covered by the menu comparison. -/
+/-- Under either menu, no type gains expected utility by reporting another type. -/
 theorem menu_truthful (m : Menu) : Truthful (menuRule m) := by
   intro t r
   by_cases he : chosen r = chosen t
@@ -234,20 +239,19 @@ theorem menu_ir (m : Menu) : IndividuallyRational (menuRule m) := by
   exact div_nonneg
     (add_nonneg (menu_realized_ir m t false) (menu_realized_ir m t true)) (by norm_num)
 
-/-- The lottery menu charges `1/2`, `2`, `5` in expectation, earning `25/8`. -/
+/-- The lottery menu earns `25/8`. Its truthful expected payments, `1/2`, `2` and `5`, come from
+`charge` at the entries that `chosen` selects. -/
 theorem lottery_revenue : revenue (menuRule .lottery) = 25 / 8 := by
   rw [revenue, average_eq]
   norm_num [menuRule, chosen, menuOutcome, charge, coinMean]
 
-/-- The deterministic menu charges `2`, `2`, `5`, earning `7/2`. -/
+/-- The deterministic menu earns `7/2`, from truthful payments `2`, `2` and `5`. -/
 theorem deterministic_revenue : revenue (menuRule .deterministic) = 7 / 2 := by
   rw [revenue, average_eq]
   norm_num [menuRule, chosen, menuOutcome, charge, coinMean]
 
-/-- The finite LP upper certificate against *arbitrary real* feasible marginals and transfers.
-The two high-to-low IC rows and twice each low-type IR row give
-`4R ≤ 12 + a + d - 3b - 3c`, where the low types get marginals `(a,b)` and `(c,d)`.
-The last step uses `a,d ≤ 1` and `b,c ≥ 0`. -/
+/-- Every feasible, truthful, individually rational rule for this law has expected revenue at most
+`7/2`. Marginals are arbitrary reals in `[0, 1]` and transfers are arbitrary reals. -/
 theorem revenue_le (rule : BuyerType → ExpectedOutcome) (hf : Feasible rule)
     (ht : Truthful rule) (hi : IndividuallyRational rule) : revenue rule ≤ 7 / 2 := by
   have hirA := hi .left
@@ -256,6 +260,10 @@ theorem revenue_le (rule : BuyerType → ExpectedOutcome) (hf : Feasible rule)
   have hicB := ht .high .right
   simp only [utility, value, zero_mul, zero_add, add_zero] at hirA hirB hicA hicB
   rw [revenue, average_eq]
+  -- With high-type marginals `(x, y)` and low-type marginals `(a, b)` and `(c, d)`, the two
+  -- high-to-low IC rows and twice each low-type IR row give
+  -- `4R ≤ 6 (x + y) + a + d - 3b - 3c`. Then `x, y ≤ 1` give the constant `12`, and
+  -- `a, d ≤ 1` and `b, c ≥ 0` give `4R ≤ 14`.
   have hmid : (rule .left).payment + (rule .right).payment + 2 * (rule .high).payment ≤
       12 + (rule .left).alloc .first + (rule .right).alloc .second -
         3 * (rule .left).alloc .second - 3 * (rule .right).alloc .first := by
@@ -264,7 +272,8 @@ theorem revenue_le (rule : BuyerType → ExpectedOutcome) (hf : Feasible rule)
   linarith only [hmid, (hf .left .first).2, (hf .right .second).2,
     (hf .left .second).1, (hf .right .first).1]
 
-/-- The unrestricted finite-type expected revenue optimum is attained by deterministic delivery. -/
+/-- The greatest revenue among feasible, truthful and individually rational rules for this law is
+`7/2`, attained by the deterministic menu. -/
 theorem optimal_revenue : IsGreatest
     {r : ℝ | ∃ rule : BuyerType → ExpectedOutcome,
       Feasible rule ∧ Truthful rule ∧ IndividuallyRational rule ∧ revenue rule = r} (7 / 2) := by
@@ -273,8 +282,8 @@ theorem optimal_revenue : IsGreatest
   rintro r ⟨rule, hf, ht, hi, rfl⟩
   exact revenue_le rule hf ht hi
 
-/-- On either singleton marginal, no posted price earns more than `3/2`. The buyer buys at
-equality. A nonpositive price earns at most `0`, so no sign condition is needed. -/
+/-- On either singleton marginal, no real posted price earns more than `3/2`. The buyer buys at
+equality. -/
 theorem item_posted_le (j : Item) (p : ℝ) :
     average (fun t ↦ if p ≤ value t j then p else 0) ≤ 3 / 2 := by
   rw [average_eq]

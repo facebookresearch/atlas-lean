@@ -46,6 +46,15 @@ example (coin : Bool) : gets .lottery .right coin .second = true ∧
     gets .lottery .right coin .first = false ∧ charge .lottery .right coin = 2 := by
   cases coin <;> norm_num [gets, charge]
 
+-- The bundle delivers both items at `5`, and the outside option nothing at `0`, on both coins.
+example (coin : Bool) : gets .lottery .bundle coin .first = true ∧
+    gets .lottery .bundle coin .second = true ∧ charge .lottery .bundle coin = 5 := by
+  cases coin <;> norm_num [gets, charge]
+
+example (coin : Bool) : gets .lottery .outside coin .first = false ∧
+    gets .lottery .outside coin .second = false ∧ charge .lottery .outside coin = 0 := by
+  cases coin <;> norm_num [gets, charge]
+
 -- Utility rows in the order outside, left lottery, right singleton, bundle.
 example : (utility .left (menuOutcome .lottery .outside),
     utility .left (menuOutcome .lottery .left), utility .left (menuOutcome .lottery .right),
