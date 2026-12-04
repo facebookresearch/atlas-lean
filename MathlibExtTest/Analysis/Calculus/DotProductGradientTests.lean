@@ -36,8 +36,8 @@ example (x z : Fin 2 → ℝ) :
 example (x z v : Fin 2 → ℝ) : HasDerivAt (fun t : ℝ => (z + t • v) ⬝ᵥ x) (v ⬝ᵥ x) 0 :=
   hasDerivAt_line_of_hasFDerivAt (hasFDerivAt_dotProduct x z) v
 
-/-- Along the line `τ ↦ τ • ![1, 2]`, `τ ↦ ![3, 4] ⬝ᵥ (τ • ![1, 2])` has derivative `11` within every
-set. -/
+/-- Along the line `τ ↦ τ • ![1, 2]`, `τ ↦ ![3, 4] ⬝ᵥ (τ • ![1, 2])` has derivative `11`
+within every set. -/
 example (s : Set ℝ) (t : ℝ) :
     HasDerivWithinAt (fun τ : ℝ => ![(3 : ℝ), 4] ⬝ᵥ (τ • ![(1 : ℝ), 2])) 11 s t := by
   have h := hasDerivWithinAt_dotProduct ![(3 : ℝ), 4]

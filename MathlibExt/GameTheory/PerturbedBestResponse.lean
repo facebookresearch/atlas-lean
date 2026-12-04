@@ -41,9 +41,10 @@ near `int 𝕏`, strictly convex on `int 𝕏`, and steep, i.e. the gradient of 
 
 The steepness condition is stated for the gradient along the simplex: the vector of partial
 derivatives minus the mean of its entries, which is its orthogonal projection onto the tangent
-space `{v | ∑ i, v i = 0}`. It depends only on the values of `Q` on `int 𝕏`, as does the whole
-notion of admissibility, and since all norms on `ι → ℝ` are equivalent, the choice of the sup
-norm in the steepness condition does not matter.
+space `{v | ∑ i, v i = 0}`. At a point of `int 𝕏` where `Q` is differentiable, this gradient
+depends only on the values of `Q` on `int 𝕏`; the `C²` condition, in contrast, involves the values
+of `Q` on neighbourhoods of the points of `int 𝕏` in `ι → ℝ`. Since all norms on `ι → ℝ` are
+equivalent, the choice of the sup norm in the steepness condition does not matter.
 
 ## Main results
 
@@ -285,7 +286,6 @@ private theorem bary_bounds [Nonempty ι] : (∀ i, 0 ≤ bary (ι := ι) i) ∧
   ⟨fun _ => inv_nonneg.mpr card_pos'.le, fun _ => inv_le_one_of_one_le₀ (by
     exact_mod_cast Fintype.card_pos)⟩
 
--- A continuous linear functional on `ι → ℝ` in coordinates.
 /-! ### Existence and uniqueness of the maximizer -/
 
 section Admissible
@@ -841,8 +841,8 @@ with `x t` in the relative interior of the simplex. Then `t ↦ S(x t, p t)` has
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
-which states that `𝒮` is continuously differentiable and uses its derivative in (11) and (28),
-and Appendix B, equation (35), which uses `∇ₓ𝒮(x, p) = ∇Q(x) - p`; the formula
+which states that `𝒮` is continuously differentiable and uses its derivative in (11), and
+Appendix B, which uses it in (28) and uses `∇ₓ𝒮(x, p) = ∇Q(x) - p` in (35); the formula
 `∇ₚ𝒮(x, p) = C(p) - x` is derived here. -/
 theorem hasDerivWithinAt_storage (hQ : IsAdmissiblePerturbation Q) {x p : ℝ → ι → ℝ}
     {x' p' : ι → ℝ} {s : Set ℝ} {t : ℝ} (hx : HasDerivWithinAt x x' s t)
