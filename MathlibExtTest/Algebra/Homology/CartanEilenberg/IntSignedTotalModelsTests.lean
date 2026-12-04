@@ -109,8 +109,12 @@ private abbrev rowResolution (S : ShortComplex C) (hS : S.ShortExact)
           exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
             (by simpa only [Iso.refl_hom, Category.id_comp, Category.comp_id] using
               (rowComplex_d_one_zero S).symm)
-            (by simpa only [Iso.refl_hom, Category.id_comp, Category.comp_id] using
-              (rowAugmentation_f_zero S).symm)
+            (by
+              let g₀ : S.X₂ ⟶ S.X₃ := (rowAugmentation S).f 0
+              have hg₀ : g₀ = S.g := rowAugmentation_f_zero S
+              change 𝟙 S.X₂ ≫ S.g = g₀ ≫ 𝟙 S.X₃
+              exact (Category.id_comp S.g).trans
+                (hg₀.symm.trans (Category.comp_id g₀).symm))
         all_goals rfl
     | succ n =>
         rw [quasiIsoAt_iff_exactAt']
@@ -359,15 +363,15 @@ private theorem homologyAugmentationOfResolution_eq (p : ℤ) :
     (homologyNatIsoOfResolution R p).hom.f 0 ≫ R.π.f 0 ≫
       (originalHomologyIsoOfResolution (X := X) p).inv
   rw [zeroHomology_map _ p rfl rfl rfl rfl]
-  change (rowHomologyIsoOfResolution R 0 p).hom ≫
-      ((R.complex.extendXIso ComplexShape.embeddingDownNatToInt
-        (i := 0) (i' := (0 : ℤ)) rfl).hom ≫ R.π.f 0) ≫
-        (originalHomologyIsoOfResolution (X := X) p).inv =
-    ((rowHomologyIsoOfResolution R 0 p).hom ≫
-      (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
-        (i := 0) (i' := (0 : ℤ)) rfl).hom) ≫ R.π.f 0 ≫
-        (originalHomologyIsoOfResolution (X := X) p).inv
-  simp only [Category.assoc]
+  let a := rowHomologyIsoOfResolution R 0 p
+  let e : (columnOfResolution R).X 0 ≅ R.complex.X 0 :=
+    R.complex.extendXIso ComplexShape.embeddingDownNatToInt
+      (i := 0) (i' := (0 : ℤ)) rfl
+  let π₀ : R.complex.X 0 ⟶ X := R.π.f 0
+  let b := originalHomologyIsoOfResolution (X := X) p
+  change a.hom ≫ ((e.hom ≫ π₀) ≫ b.inv) = (a.hom ≫ e.hom) ≫ π₀ ≫ b.inv
+  exact (congrArg (fun f => a.hom ≫ f) (Category.assoc e.hom π₀ b.inv)).trans
+    (Category.assoc a.hom e.hom (π₀ ≫ b.inv)).symm
 
 private theorem homologyAugmentationOfResolution_quasiIso (p : ℤ) :
     QuasiIso (homologyAugmentationOfResolution R p) := by
