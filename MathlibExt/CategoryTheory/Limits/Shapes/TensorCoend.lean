@@ -13,11 +13,11 @@ public import MathlibExt.CategoryTheory.Limits.Shapes.CoendPreservation
 /-!
 # The original tensor-coend algorithm and its constructed forget comparison
 
-The original coefficient/weight tensor diagram and coend are retained
-literally. A terminal weight constructs the full constant realization
-comparison. A natural tensor comparison and ordinary colimit preservation
-construct the realization comparison, with every coefficient and weight
-map on its original coend generator. No realization outcome is an input.
+The coefficient/weight tensor diagram and its coend define realization.
+A terminal object of the indexing category gives the constant-coefficient
+comparison, by evaluating the weight functor there. A natural tensor comparison
+and ordinary colimit preservation give the realization comparison on every
+coend generator.
 -/
 
 @[expose] public section
@@ -61,13 +61,15 @@ theorem map_ι {X Y : Jᵒᵖ ⥤ C} (f : X ⟶ Y) (j : J) :
       (T.map (f.app (op j))).app (K.obj j) ≫ coend.ι ((diagram T K).obj Y) j :=
   coend.ι_map ((diagram T K).map f) j
 
-/-- The terminal original weight constructs both constant realization comparison directions. -/
+/-- For `t` terminal in `J`, the coend with constant coefficient `X` is isomorphic to
+`(T.obj X).obj (K.obj t)`. No terminality of `K.obj t` is required. -/
 def constantIso (X : C) (t : J) (ht : IsTerminal t) :
     (functor T K).obj ((Functor.const Jᵒᵖ).obj X) ≅ (T.obj X).obj (K.obj t) :=
   (coendFunctor J C).mapIso (constantDiagramIso T K X) ≪≫
     ConstantCoend.iso (K ⋙ T.obj X) t ht
 
-/-- The constant comparison keeps every original scalar map to the terminal weight. -/
+/-- On the generator at `j`, the constant comparison applies the weight functor to
+`ht.from j : j ⟶ t` and then tensors with `X`. -/
 theorem constantIso_ι (X : C) (t : J) (ht : IsTerminal t) (j : J) :
     coend.ι ((diagram T K).obj ((Functor.const Jᵒᵖ).obj X)) j ≫
         (constantIso T K X t ht).hom = (T.obj X).map (K.map (ht.from j)) := by

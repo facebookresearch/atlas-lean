@@ -19,11 +19,11 @@
     },
     {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/TensorCoend.lean",
-      "sha256": "5210b76c6997393a96412d83b744a92e04f85a369667975558a6226f2dfacbda"
+      "sha256": "c268461fce601f7d76df02322702a89e3ef8b36f23d2c8ffd0b03f32841eb4f0"
     },
     {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/TensorCoendAugmentation.lean",
-      "sha256": "8cd5736f42d1217ffaebe79ba2a68f079e8fa3ea43a5384079441519b1933502"
+      "sha256": "1fdeb40d1baa1b193ef4370aa9e2eea95ab651eff2f70b42b1395e69413451ed"
     },
     {
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/ReedyGenerated.lean",

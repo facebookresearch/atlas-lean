@@ -12,10 +12,11 @@ public import MathlibExt.CategoryTheory.Limits.Shapes.TensorCoend
 /-!
 # Original augmented tensor-coend maps and complete comparison naturality
 
-The terminal weight and actual tensor unit construct the original
-augmentation and every generator equation. Postcomposition with the full
-carrier realization comparison retains every original coefficient map.
-These proofs precede substitution of large native scalar sources.
+An augmentation of the coefficient diagram to the constant diagram on `A`
+induces a map from its tensor coend to `A` after choosing an isomorphism
+`(T.obj A).obj (K.obj t) ≅ A` at a terminal index `t`. The generator formula
+records this choice. The carrier realization comparison is natural in the
+coefficient diagram.
 -/
 
 @[expose] public section
@@ -30,13 +31,15 @@ variable {J : Type uJ} [Category.{vJ} J] {S : Type uS} [Category.{vS} S]
   {C : Type uC} [Category.{vC} C] (T : C ⥤ S ⥤ C) (K : J ⥤ S)
   [∀ F : Jᵒᵖ ⥤ J ⥤ C, HasCoend F]
 
-/-- The original augmented coefficient and actual terminal tensor unit construct augmentation. -/
+/-- The map from the tensor coend of `X` to `A` induced by `p`, using the chosen
+identification `u` at the terminal index `t`. -/
 def augmentationTo (X : Jᵒᵖ ⥤ C) (A : C) (p : X ⟶ (Functor.const Jᵒᵖ).obj A)
     (t : J) (ht : IsTerminal t) (u : (T.obj A).obj (K.obj t) ≅ A) :
     (functor T K).obj X ⟶ A :=
   (functor T K).map p ≫ (constantIso T K A t ht ≪≫ u).hom
 
-/-- Each augmentation generator is its original coefficient map, scalar collapse and unit. -/
+/-- On the generator at `j`, the augmentation applies the coefficient map `p.app (op j)`,
+then the weight map along `ht.from j`, and finally the chosen `u.hom`. -/
 @[reassoc]
 theorem augmentationTo_ι (X : Jᵒᵖ ⥤ C) (A : C)
     (p : X ⟶ (Functor.const Jᵒᵖ).obj A) (t : J) (ht : IsTerminal t)

@@ -13,6 +13,7 @@ public import MathlibExt.CategoryTheory.Limits.Shapes.TensorCoendAugmentation
 public import MathlibExt.AlgebraicTopology.ModelCategory.ReedyGenerated
 public import MathlibExt.AlgebraicTopology.SimplicialObject.CotensorMatchingNaturality
 public import MathlibExt.AlgebraicTopology.SimplicialSet.ProdStdSimplexOneCompat
+public import MathlibExt.AlgebraicTopology.SimplicialSet.StandardSimplexBoundaryColimit
 
 /-! Integration clients for the original tensor-coend, matching and prism constructions. -/
 
@@ -52,6 +53,14 @@ variable {J : Type uJ} [Category.{vJ} J] {S : Type uS} [Category.{vS} S]
   [∀ F : Jᵒᵖ ⥤ J ⥤ D, HasCoend F]
   [∀ F : Jᵒᵖ ⥤ J ⥤ C, PreservesColimit (multispanIndexCoend F).multispan G]
 
+-- The identification at the terminal index is a parameter, not a tensor unitor.
+example (X : Jᵒᵖ ⥤ C) (A : C) (p : X ⟶ (Functor.const Jᵒᵖ).obj A)
+    (t : J) (ht : IsTerminal t) (u : (T.obj A).obj (K.obj t) ≅ A) (j : J) :
+    coend.ι ((TensorCoend.diagram T K).obj X) j ≫ TensorCoend.augmentationTo T K X A p t ht u =
+      (T.map (p.app (op j))).app (K.obj j) ≫
+        (T.obj A).map (K.map (ht.from j)) ≫ u.hom :=
+  TensorCoend.augmentationTo_ι T K X A p t ht u j
+
 example {X Y : Jᵒᵖ ⥤ C} (f : X ⟶ Y) :
     (TensorCoend.functor T' K).map (Functor.whiskerRight f G) ≫
         (TensorCoend.forgetIso T K G T' e Y).inv =
@@ -62,6 +71,44 @@ example {X Y : Jᵒᵖ ⥤ C} (f : X ⟶ Y) :
     Iso.inv_hom_id, Category.id_comp]
 
 end Coends
+
+section BoundaryAugmentation
+
+open SSet.StandardSimplexBoundaryColimit
+
+private def zeroWeightUnit (A : SSet.{w}) : A ⊗ Δ[0] ≅ A :=
+  (tensorLeft A).mapIso
+    (SSet.stdSimplex.isTerminalObj₀.uniqueUpToIso
+      CartesianMonoidalCategory.isTerminalTensorUnit) ≪≫ ρ_ A
+
+private abbrev simplexWeights : SimplexCategory ⥤ SSet.{w} := SSet.stdSimplex
+
+private abbrev faceDiagram (simplex : SimplexCategory) :
+    SimplexCategory.reedy.Latching simplex ⥤ SSet.{w} :=
+  SimplexCategory.reedy.latchingDiagram simplexWeights simplex
+
+-- Augment the coend of the latching colimit to the simplex via its boundary.
+-- On a face and a coend generator this uses the original simplex face map.
+example (simplex : SimplexCategory) (face : SimplexCategory.reedy.Latching simplex)
+    (j : SimplexCategory) :
+    (colimit.ι (faceDiagram.{w} simplex) face ▷ simplexWeights.obj j) ≫
+        coend.ι ((TensorCoend.diagram (curriedTensor SSet.{w}) simplexWeights).obj
+          ((Functor.const SimplexCategoryᵒᵖ).obj (colimit (faceDiagram simplex)))) j ≫
+        TensorCoend.augmentationTo (curriedTensor SSet.{w}) simplexWeights _
+          (simplexWeights.obj simplex)
+          ((Functor.const SimplexCategoryᵒᵖ).map ((colimitIso simplex).hom ≫
+            (SSet.boundary simplex.len).ι))
+          ⦋0⦌ SimplexCategory.isTerminalZero (zeroWeightUnit (simplexWeights.obj simplex)) =
+      (simplexWeights.map (SimplexCategory.reedy.latchingArrow face) ▷ simplexWeights.obj j) ≫
+        (simplexWeights.obj simplex ◁ simplexWeights.map (SimplexCategory.isTerminalZero.from j)) ≫
+        (zeroWeightUnit (simplexWeights.obj simplex)).hom := by
+  rw [TensorCoend.augmentationTo_ι]
+  change (_ ▷ simplexWeights.obj j) ≫
+    (((colimitIso simplex).hom ≫ (SSet.boundary simplex.len).ι) ▷ simplexWeights.obj j) ≫ _ = _
+  rw [← Category.assoc, ← comp_whiskerRight, colimitIso_ι_hom_assoc, boundaryCocone_ι]
+  rfl
+
+end BoundaryAugmentation
 
 section Prisms
 
