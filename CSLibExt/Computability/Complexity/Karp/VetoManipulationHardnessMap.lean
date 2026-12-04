@@ -97,7 +97,8 @@ weight of the vote ranking $0$ last and those numbers as manipulator weights. -/
 def vetoFrame (y : List Bool) : List Bool :=
   vetoHead ++ (quadClose (field true false y) ++ delimit (field false true y))
 
-/-- **The PARTITION-to-veto map on bit strings.** -/
+/-- On any bit string, first apply the total PARTITION-to-SUBSET-SUM map `reduceToSubsetSum`,
+then apply `vetoFrame` to re-encode that output as a three-candidate veto election. -/
 def vetoMap : List Bool → List Bool := vetoFrame ∘ reduceToSubsetSum
 
 /-- A constant output is a finite-state scan. -/
@@ -164,7 +165,9 @@ theorem vetoMap_of_bitDecode_some {x : List Bool} {as : List ℕ}
   rw [vetoMap, Function.comp_apply, reduceToSubsetSum, h, vetoFrame_encodeSS]
   simp only [Nat.mul_comm]
 
-/-- **The map on encoded PARTITION instances.** -/
+/-- For every list of PARTITION weights `as` with sum `s`, the map sends `bitEncode as` to the
+encoded election with votes `([1, 2, 0], s)`, `([0, 2, 1], 1)` and `([0, 1, 2], 1)`,
+manipulator weights `as.map (2 * ·)` in input order, and preferred candidate `0`. -/
 theorem vetoMap_bitEncode (as : List ℕ) :
     vetoMap (bitEncode as) = bitEncode (([([1, 2, 0], as.sum), ([0, 2, 1], 1), ([0, 1, 2], 1)],
       as.map (2 * ·), 0) : List (List ℕ × ℕ) × List ℕ × ℕ) :=
