@@ -66,10 +66,10 @@ enough positive error rates.
 `goodFraction` is the unique rest point of the residents' reputation dynamics, and
 `reputationDrift_eq_zero_iff` gives a mutant's. `mutantPayoff_sub_mutantPayoff` splits the payoff
 difference between a mutant and the residents into one term for each situation and recipient's
-reputation, weighted by how often it occurs: the change in `actionValue`, the donor's cost plus
-`obs q s · v` times the weight of a good record, where `v = marginalValue b p q a` is the source's
-marginal value of a good reputation. So an action rule beats every mutant when each of its moves
-is the strictly better one there (`mutantPayoff_lt_of_forall_lt`,
+reputation, weighted by how often it occurs: the change in `actionValue`, minus the donor's cost
+plus `obs q s · v` times the weight of a good record, where `v = marginalValue b p q a` is the
+source's marginal value of a good reputation. So an action rule beats every mutant when each of
+its moves is the strictly better one there (`mutantPayoff_lt_of_forall_lt`,
 `isEvolutionarilyStable_of_forall_lt`, and `isESSUnderRareErrors_of_forall_lt` at rare errors),
 and is evolutionarily stable only if each of its moves is at least as good as the other one
 (`actionValue_le_of_isEvolutionarilyStable`, `actionValue_le_of_isESSUnderRareErrors`).
