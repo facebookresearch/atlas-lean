@@ -18,7 +18,7 @@ definitions and from Mathlib, MathlibExt and CSLibExt lemmas, without the theore
 module:
 
 * `proportions` on two samples, `numConsistent`, `numInconsistent` and `consistencyPrior` on three
-  samples; `marginalLik` at `λ = (2, 3)`.
+  samples.
 * A gene `P` with two samples of `2` and `1` reads, two isoforms and read probabilities
   `10 d + 3 i + j + 11`, with the origins `Z` (read `0` of sample `0` from isoform `0`, the other
   reads from isoform `1`) and `Z₁` (every read from isoform `1`): `readLik`, `completeLik`,
@@ -147,32 +147,21 @@ example : consistencyPrior ![true, false, true] (2 / 7) = 2 / 7 * (5 / 7) * (2 /
 
 /-! ### Dirichlet–multinomial marginal likelihoods for `λ = (2, 3)` -/
 
-private theorem marginalLik_one_one : marginalLik ![2, 3] ![1, 1] = 1 / 5 := by
-  norm_num [marginalLik, multiBeta, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3,
-      gamma_4, gamma_5, gamma_6, gamma_7, gamma_8, gamma_9, gamma_10, gamma_11, gamma_12, gamma_13,
-      gamma_14]
+private theorem dirichletMarginal_one_one : dirichletMarginal ![2, 3] ![1, 1] = 1 / 5 := by
+  norm_num [dirichletMarginal, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3, gamma_4,
+      gamma_5, gamma_6, gamma_7]
 
-private theorem marginalLik_zero_one : marginalLik ![2, 3] ![0, 1] = 3 / 5 := by
-  norm_num [marginalLik, multiBeta, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3,
-      gamma_4, gamma_5, gamma_6, gamma_7, gamma_8, gamma_9, gamma_10, gamma_11, gamma_12, gamma_13,
-      gamma_14]
+private theorem dirichletMarginal_zero_one : dirichletMarginal ![2, 3] ![0, 1] = 3 / 5 := by
+  norm_num [dirichletMarginal, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3, gamma_4,
+      gamma_5, gamma_6, gamma_7]
 
-private theorem marginalLik_one_two : marginalLik ![2, 3] ![1, 2] = 4 / 35 := by
-  norm_num [marginalLik, multiBeta, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3,
-      gamma_4, gamma_5, gamma_6, gamma_7, gamma_8, gamma_9, gamma_10, gamma_11, gamma_12, gamma_13,
-      gamma_14]
+private theorem dirichletMarginal_one_two : dirichletMarginal ![2, 3] ![1, 2] = 4 / 35 := by
+  norm_num [dirichletMarginal, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3, gamma_4,
+      gamma_5, gamma_6, gamma_7, gamma_8]
 
-private theorem marginalLik_zero_two : marginalLik ![2, 3] ![0, 2] = 2 / 5 := by
-  norm_num [marginalLik, multiBeta, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3,
-      gamma_4, gamma_5, gamma_6, gamma_7, gamma_8, gamma_9, gamma_10, gamma_11, gamma_12, gamma_13,
-      gamma_14]
-
-/-- `B(λ + k) / B(λ)` at `λ = (2, 3)` and `k = (0, 1)` is `3/5`. -/
-example : marginalLik ![2, 3] ![0, 1] = 3 / 5 := marginalLik_zero_one
-
-/-- At `k = (1, 2)` the marginal likelihood is `2/5 · 3/6 · 4/7 = 4/35`. -/
-example : marginalLik ![2, 3] ![1, 2] = 4 / 35 := marginalLik_one_two
-
+private theorem dirichletMarginal_zero_two : dirichletMarginal ![2, 3] ![0, 2] = 2 / 5 := by
+  norm_num [dirichletMarginal, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3, gamma_4,
+      gamma_5, gamma_6, gamma_7]
 
 /-! ### Likelihoods of the two-sample gene -/
 
@@ -200,8 +189,8 @@ private theorem collapsedLik_Z :
     funext j
     fin_cases j <;> simp [counts_Z]
   rw [ReadData.collapsedLik, readLik_Z, show P.pooledCounts Z ![true, false] = ![1, 1] from h0,
-    marginalLik_one_one, Fin.prod_univ_two]
-  simp [h1, marginalLik_zero_one]
+    dirichletMarginal_one_one, Fin.prod_univ_two]
+  simp [h1, dirichletMarginal_zero_one]
 
 /-- The collapsed likelihood of `Z` with `E = (1, 0)` is `readLik Z` times
 `B(λ + (1, 1)) / B(λ)` times `B(λ + (0, 1)) / B(λ)`. -/
@@ -238,7 +227,7 @@ private theorem counts_Z_one : counts (Z 1) = ![0, 1] := by
 `(2/7)/(5/7) · (4/35) / ((1/5) (3/5)) = 8/21`. -/
 example : P.consistentOdds ![2, 3] Z ![true, false] 1 (2 / 7) = 8 / 21 := by
   rw [ReadData.consistentOdds, update_true, update_false, pool_TT, pool_TF, counts_Z_one,
-    marginalLik_one_two, marginalLik_one_one, marginalLik_zero_one]
+    dirichletMarginal_one_two, dirichletMarginal_one_one, dirichletMarginal_zero_one]
   norm_num
 
 /-- The full conditional probability that sample `1` is consistent is `8/29 = (8/21)/(1 + 8/21)`,
@@ -246,7 +235,7 @@ computed from the two collapsed joint probabilities. -/
 example : P.consistentConditional ![2, 3] Z ![true, false] 1 (2 / 7) = 8 / 29 := by
   rw [ReadData.consistentConditional, update_true, update_false, ReadData.collapsedJoint,
     ReadData.collapsedJoint, collapsedLik_Z, ReadData.collapsedLik, readLik_Z, pool_TT,
-    marginalLik_one_two]
+    dirichletMarginal_one_two]
   norm_num [consistencyPrior, Fin.prod_univ_two]
 
 /-! ### Reassigning the first read -/
@@ -279,10 +268,12 @@ private theorem collapsedLik_Z₁ :
     fin_cases j <;> simp [hc]
   have hv : Z₁ 0 ⟨0, by decide⟩ = 1 ∧ Z₁ 0 ⟨1, by decide⟩ = 1 ∧ Z₁ 1 ⟨0, by decide⟩ = 1 := by
     decide
-  rw [ReadData.collapsedLik, hp, marginalLik_zero_two, Fin.prod_univ_two]
+  rw [ReadData.collapsedLik, hp, dirichletMarginal_zero_two, Fin.prod_univ_two]
   simp only [ReadData.readLik, Fin.prod_univ_two, prod_reads_zero, prod_reads_one, hv.1, hv.2.1,
     hv.2.2]
-  norm_num [h1, marginalLik_zero_one, P_lik]
+  norm_num [h1, P_lik]
+  rw [dirichletMarginal_zero_one]
+  norm_num
 
 /-- The full conditional of the origin of read `0` of sample `0`: isoform `0` has probability
 `10890 / (10890 + 23760) = 11/35`. -/
@@ -383,18 +374,6 @@ private theorem lintegral_betaMeasure_pow {a b : ℝ} (ha : 0 < a) (hb : 0 < b) 
   simp_rw [hpt]
   rw [lintegral_const_mul _ (hm _ _), lintegral_betaPDF_eq_one (by positivity) (by positivity),
     mul_one]
-
-private theorem lintegral_dirichletMeasure_pow {lam : Fin 2 → ℝ} (hlam : ∀ j, 0 < lam j)
-    (k : Fin 2 → ℕ) :
-    ∫⁻ θ, ∏ j, ENNReal.ofReal (θ j) ^ k j ∂dirichletMeasure lam =
-      ENNReal.ofReal (multiBeta (fun j ↦ lam j + k j) / multiBeta lam) := by
-  have : IsProbabilityMeasure (dirichletMeasure fun j ↦ lam j + k j) :=
-    isProbabilityMeasure_dirichletMeasure fun j ↦ by have := hlam j; positivity
-  have h := congrArg (fun μ : Measure (Fin 2 → ℝ) ↦ μ Set.univ)
-    (withDensity_prod_pow_dirichletMeasure hlam k)
-  simp only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, smul_apply,
-    measure_univ, smul_eq_mul, mul_one] at h
-  exact h
 
 private theorem lam_pos : ∀ j, 0 < (![2, 3] : Fin 2 → ℝ) j := by
   intro j
@@ -539,14 +518,14 @@ example : P₂.evidence ![2, 3] 5 7 Z₂ (fun _ ↦ true) = ENNReal.ofReal (231 
     (f := fun α ↦ ENNReal.ofReal 231 * ∏ j, ENNReal.ofReal (α j) ^ (![2, 0] : Fin 2 → ℕ) j)
     (g := fun _ ↦ 1) (h := fun γ ↦ ENNReal.ofReal (γ ^ 2 * (1 - γ) ^ 0)) lam_pos (by norm_num)
     (by norm_num) ((measurable_prod_ofReal_pow _).const_mul _) measurable_const (by fun_prop),
-    lintegral_const_mul _ (measurable_prod_ofReal_pow _), lintegral_dirichletMeasure_pow lam_pos,
+    lintegral_const_mul _ (measurable_prod_ofReal_pow _),
+    lintegral_prod_pow_dirichletMeasure lam_pos,
     lintegral_betaMeasure_pow (by norm_num) (by norm_num)]
   have : IsProbabilityMeasure (dirichletMeasure (![2, 3] : Fin 2 → ℝ)) :=
     isProbabilityMeasure_dirichletMeasure lam_pos
-  have hD : multiBeta (fun j ↦ (![2, 3] : Fin 2 → ℝ) j + ((![2, 0] : Fin 2 → ℕ) j : ℝ)) /
-      multiBeta ![2, 3] = 1 / 5 := by
-    norm_num [multiBeta, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3, gamma_4, gamma_5,
-        gamma_6, gamma_7, gamma_8, gamma_9, gamma_10, gamma_11, gamma_12, gamma_13, gamma_14]
+  have hD : dirichletMarginal ![2, 3] ![2, 0] = 1 / 5 := by
+    norm_num [dirichletMarginal, Fin.sum_univ_succ, Fin.prod_univ_succ, gamma_2, gamma_3, gamma_4,
+        gamma_5, gamma_6, gamma_7]
   have hB : beta (5 + ((2 : ℕ) : ℝ)) (7 + ((0 : ℕ) : ℝ)) / beta 5 7 = 5 / 26 := by
     norm_num [beta, gamma_2, gamma_3, gamma_4, gamma_5, gamma_6, gamma_7, gamma_8, gamma_9,
         gamma_10, gamma_11, gamma_12, gamma_13, gamma_14]
@@ -656,15 +635,11 @@ private theorem lamₛ_pos : ∀ j, 0 < (![2] : Fin 1 → ℝ) j := by
 
 private theorem dirₛ_pow (k : ℕ) :
     ∫⁻ θ, ENNReal.ofReal (θ 0) ^ k ∂dirichletMeasure (![2] : Fin 1 → ℝ) = 1 := by
-  have : IsProbabilityMeasure (dirichletMeasure fun j ↦ (![2] : Fin 1 → ℝ) j + k) :=
-    isProbabilityMeasure_dirichletMeasure fun j ↦ by have := lamₛ_pos j; positivity
-  have h := congrArg (fun μ : Measure (Fin 1 → ℝ) ↦ μ Set.univ)
-    (withDensity_prod_pow_dirichletMeasure lamₛ_pos fun _ ↦ k)
-  simp only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, smul_apply,
-    measure_univ, smul_eq_mul, mul_one, Fin.prod_univ_succ, Fin.prod_univ_zero] at h
+  have h := lintegral_prod_pow_dirichletMeasure lamₛ_pos fun _ ↦ k
+  simp only [Fin.prod_univ_succ, Fin.prod_univ_zero, mul_one] at h
   rw [h]
   have hG : Real.Gamma (2 + k) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
-  simp [multiBeta, hG]
+  simp [dirichletMarginal, hG]
 
 private theorem measurable_αₛ : Measurable fun θ : Fin 1 → ℝ ↦ ENNReal.ofReal (θ 0) :=
   ENNReal.measurable_ofReal.comp (measurable_pi_apply 0)
