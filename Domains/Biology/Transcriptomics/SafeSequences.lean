@@ -76,7 +76,7 @@ reachability is the reflexive-transitive closure of adjacency.
 
 Source: F. Sena, R. Rizzi and A. I. Tomescu, *Safe Sequences via Dominators in DAGs for
 Path-Covering Problems*, ESA 2025, LIPIcs 351, paper 55; preprint arXiv:2411.03871v4,
-Section 1, footnote 1. -/
+Section 1, footnote 3. -/
 structure IsSTDAG (G : Digraph V) (s t : V) : Prop where
   /-- `G` has no directed cycle. -/
   isAcyclic : G.IsAcyclic
