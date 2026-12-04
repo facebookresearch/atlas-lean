@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/AmicableWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8421962d1a47d14576bad7c105247d72860d0abf8c23d04cc83a277740845a5a", "rationale": "Moved sum_sigma_div_lt from WantedExt/NumberTheory/AmicableWanted.lean to the proved module with the same name and statement. The existing pair count and its zero lemma moved with their original names and bodies so the remaining wanted statements can import them. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #983) Also: Moved tendsto_density_not_dvd_sigma to MathlibExt/NumberTheory/DivisorSumDensity.lean with its original name and statement and re-exported the proof. Also: corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: Move the proved multiamicable scaling theorem to MathlibExt and re-export it here without changing its statement or the remaining wanted theorem.", "upstream_sha256": "004eaacfadad6d4505d8dbdfe9ac2e40fc17de9d98a510dba20e0b1fe2e9c05b"}
+  ]
+}

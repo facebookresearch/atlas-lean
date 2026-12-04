@@ -13,6 +13,12 @@ module
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeData
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Category.Grp.EpiMono
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
+public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic
 
 /-!
@@ -24,6 +30,12 @@ The coaugmentation of the integer unit is nonzero, its image in the horseshoe ha
 first biproduct coordinate, and its projection to the right resolution is zero. The same
 constructed data gives degreewise splittings and the exact mapped diagram for the identity
 functor; no middle resolution or exactness result is supplied as an input.
+
+A second fixture uses the nonsplit sequence Z --×3--> Z --> Z/3 and the covariant
+Hom(Z/3, -) functor. Both integer Hom groups vanish. The quotient identity is formed
+before the degree-zero right-derived comparison, and the actual horseshoe connecting
+map sends its class to a nonzero degree-one right-derived class. Exactness of the public
+long-sequence window proves the boundary is injective; no connecting value is assumed.
 -/
 
 @[expose] public section
@@ -102,3 +114,135 @@ example (n : ℕ) : Nonempty ((D.diagram.map
 example : (D.mapped (𝟭 C)).ShortExact := D.mapped_shortExact (𝟭 C)
 
 end MathlibExtTest.InjectiveHorseshoeDerivedInteger
+
+
+namespace MathlibExtTest.InjectiveHorseshoeNonsplitDelta
+
+private abbrev C := ModuleCat.{0} ℤ
+private abbrev Z : C := ModuleCat.of ℤ ℤ
+private abbrev Q : C := ModuleCat.of ℤ (ZMod 3)
+
+private def timesThree : Z ⟶ Z := ModuleCat.ofHom
+  { toFun := fun x => 3 * x
+    map_add' := by intro x y; ring
+    map_smul' := by intro a x; simp only [smul_eq_mul, RingHom.id_apply]; ring }
+
+private def quotientThree : Z ⟶ Q :=
+  ModuleCat.ofHom (Int.castAddHom (ZMod 3)).toIntLinearMap
+
+private def S : ShortComplex C := ShortComplex.mk timesThree quotientThree (by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change ((3 * x : ℤ) : ZMod 3) = 0
+  rw [Int.cast_mul, Int.cast_ofNat]
+  have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
+  rw [h3, zero_mul])
+
+private theorem short_exact : S.ShortExact := by
+  refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
+  · apply (ShortComplex.moduleCat_exact_iff S).2
+    change ∀ x : ℤ, (x : ZMod 3) = 0 → ∃ y : ℤ, 3 * y = x
+    intro x hx
+    have hcast : (x : ZMod 3) = 0 := hx
+    obtain ⟨y, hy⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd x 3).1 hcast
+    exact ⟨y, hy.symm⟩
+  · apply (ModuleCat.mono_iff_injective timesThree).2
+    change Function.Injective (fun x : ℤ => 3 * x)
+    intro x y hxy
+    change 3 * x = 3 * y at hxy
+    omega
+  · apply (ModuleCat.epi_iff_surjective quotientThree).2
+    change Function.Surjective (fun x : ℤ => (x : ZMod 3))
+    exact ZMod.intCast_surjective
+
+private theorem hom_to_integer_zero (f : Q ⟶ Z) : f = 0 := by
+  apply ModuleCat.hom_ext
+  ext x
+  have hx : (3 : ℤ) • x = 0 := by
+    rw [zsmul_eq_mul, Int.cast_ofNat]
+    have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
+    rw [h3, zero_mul]
+  have hf := f.hom.map_smul (3 : ℤ) x
+  rw [hx, f.hom.map_zero] at hf
+  have hm : (3 : ℤ) * (f.hom x : ℤ) = 0 := by
+    simpa only [RingHom.id_apply, smul_eq_mul] using hf.symm
+  exact (mul_eq_zero.mp hm).resolve_left (by decide : (3 : ℤ) ≠ 0)
+
+private theorem quotient_identity_nonzero : (𝟙 Q : Q ⟶ Q) ≠ 0 := by
+  intro h
+  have hvalue := congrArg (fun f : Q ⟶ Q => f.hom (1 : ZMod 3)) h
+  change (1 : ZMod 3) = 0 at hvalue
+  exact (by decide : (1 : ZMod 3) ≠ 0) hvalue
+
+private theorem nonsplit : ¬ Nonempty S.Splitting := by
+  rintro ⟨split⟩
+  have hs : split.s = 0 := hom_to_integer_zero split.s
+  have hc : (split.s : Q ⟶ Z) ≫ (quotientThree : Z ⟶ Q) = 0 :=
+    (congrArg (fun g : Q ⟶ Z => g ≫ quotientThree) hs).trans zero_comp
+  have hid : (𝟙 Q : Q ⟶ Q) = 0 := split.s_g.symm.trans hc
+  exact quotient_identity_nonzero hid
+
+private abbrev F : C ⥤ AddCommGrpCat.{0} :=
+  preadditiveCoyoneda.obj (Opposite.op Q)
+
+private def H : Functor.RightDerived.HorseshoeData S short_exact :=
+  Functor.RightDerived.HorseshoeData.ofEndpoints S short_exact
+    (InjectiveResolution.of S.X₁) (InjectiveResolution.of S.X₃)
+
+private theorem hom_integer_isZero : IsZero (F.obj Z) := by
+  letI : Subsingleton (F.obj Z) := ⟨fun f g =>
+    (hom_to_integer_zero f).trans (hom_to_integer_zero g).symm⟩
+  exact AddCommGrpCat.isZero_of_subsingleton _
+
+private theorem derived_zero_integer_isZero : IsZero ((F.rightDerived 0).obj Z) :=
+  hom_integer_isZero.of_iso (F.rightDerivedZeroIsoSelf.app Z)
+
+-- This class is formed from the quotient identity before applying the boundary.
+private def quotientIdentity : (F.rightDerived 0).obj Q :=
+  (F.toRightDerivedZero.app Q) (𝟙 Q : Q ⟶ Q)
+
+private theorem quotient_identity_class_nonzero : quotientIdentity ≠ 0 := by
+  intro hz
+  have hinj : Function.Injective (F.toRightDerivedZero.app Q) :=
+    (AddCommGrpCat.mono_iff_injective _).1 inferInstance
+  have hid : (𝟙 Q : Q ⟶ Q) = 0 :=
+    hinj (hz.trans (F.toRightDerivedZero.app Q).hom.map_zero.symm)
+  exact quotient_identity_nonzero hid
+
+private def delta : (F.rightDerived 0).obj Q ⟶ (F.rightDerived 1).obj Z :=
+  H.delta F 0 1 rfl
+
+private theorem delta_mono : Mono delta := by
+  let E := H.longSequence_exact F 0 1 rfl
+  have hzero : (E.sc 1).f = 0 := derived_zero_integer_isZero.eq_zero_of_src _
+  have hm : Mono (E.sc 1).g := ((E.sc 1).exact_iff_mono hzero).1 (E.exact 1)
+  exact hm
+
+private def boundaryIdentity : (F.rightDerived 1).obj Z := delta quotientIdentity
+
+private theorem boundary_identity_nonzero : boundaryIdentity ≠ 0 := by
+  intro hz
+  letI : Mono delta := delta_mono
+  have hinj : Function.Injective delta := (AddCommGrpCat.mono_iff_injective delta).1
+    inferInstance
+  exact quotient_identity_class_nonzero
+    (hinj (hz.trans delta.hom.map_zero.symm))
+
+example : S.ShortExact := short_exact
+
+example : ¬ Nonempty S.Splitting := nonsplit
+
+example (f : Q ⟶ Z) : f = 0 := hom_to_integer_zero f
+
+example : quotientIdentity ≠ 0 := quotient_identity_class_nonzero
+
+example : Mono (H.delta F 0 1 rfl) := delta_mono
+
+example : (H.delta F 0 1 rfl) quotientIdentity ≠ 0 := boundary_identity_nonzero
+
+example : (H.longSequence F 0 1 rfl).Exact := H.longSequence_exact F 0 1 rfl
+
+example : (H.longSequence F 0 1 rfl).map' 2 3 = H.delta F 0 1 rfl := rfl
+
+end MathlibExtTest.InjectiveHorseshoeNonsplitDelta

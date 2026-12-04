@@ -48,16 +48,16 @@ example (M : I ⥤ A) {X Y : I} (f : X ⟶ Y) :
   fail_if_success
     have : Abelian A := inferInstance
   let F : ComposableArrows Iᵒᵖ 1 := ComposableArrows.mk₁ f.op
-  have hface : (CategoryHomology.faceLeftHom (1 : Fin 2) F).unop = 𝟙 Y := by
+  have hface : (nerve.faceLeftHom (1 : Fin 2) F).unop = 𝟙 Y := by
     rfl
-  have hmap : M.map ((CategoryHomology.faceLeftHom (1 : Fin 2) F).unop) =
+  have hmap : M.map ((nerve.faceLeftHom (1 : Fin 2) F).unop) =
       𝟙 (M.obj Y) :=
     (congrArg (fun (g : Y ⟶ Y) ↦ M.map g) hface).trans (M.map_id Y)
   let a : (roosCosimplicial M).obj (SimplexCategory.mk 0) ⟶ M.obj Y :=
     roosπ M ((nerve Iᵒᵖ).δ 0 F) ≫ M.map f
   let b : (roosCosimplicial M).obj (SimplexCategory.mk 0) ⟶ M.obj Y :=
     roosπ M ((nerve Iᵒᵖ).δ 1 F) ≫
-      M.map ((CategoryHomology.faceLeftHom (1 : Fin 2) F).unop)
+      M.map ((nerve.faceLeftHom (1 : Fin 2) F).unop)
   have hd : (roosComplex M).d 0 1 ≫ roosπ M F = a - b :=
     roosComplex_d_zero_π M F
   have h := congrArg
@@ -73,10 +73,10 @@ example (M : I ⥤ A) {X Y : I} (f : X ⟶ Y) :
         (congrArg (fun (k : (∏ᶜ (roosFamily M 0)) ⟶ M.obj X) ↦ k ≫ M.map f) hfirst)
   have hb : (roosObjIso M 0).inv ≫ b = terminalProjection M f :=
     (Category.assoc (roosObjIso M 0).inv (roosπ M ((nerve Iᵒᵖ).δ 1 F))
-      (M.map ((CategoryHomology.faceLeftHom (1 : Fin 2) F).unop))).symm.trans
+      (M.map ((nerve.faceLeftHom (1 : Fin 2) F).unop))).symm.trans
         ((congrArg
           (fun (k : (∏ᶜ (roosFamily M 0)) ⟶ M.obj Y) ↦
-            k ≫ M.map ((CategoryHomology.faceLeftHom (1 : Fin 2) F).unop)) hlastπ).trans
+            k ≫ M.map ((nerve.faceLeftHom (1 : Fin 2) F).unop)) hlastπ).trans
           ((congrArg (fun (g : M.obj Y ⟶ M.obj Y) ↦ terminalProjection M f ≫ g)
             hmap).trans (Category.comp_id _)))
   exact h.trans ((Preadditive.comp_sub (roosObjIso M 0).inv a b).trans
