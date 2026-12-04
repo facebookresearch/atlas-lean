@@ -209,13 +209,13 @@ example : oneSidedMarket.budget 0 * oneSidedMarket.utility 0 1 <
 /-! ## The price certificate applied directly -/
 
 /-- The certificate theorem proves optimality without building an equilibrium: for the tied
-market and `tiedSplit`, the prices `(1, 1)` are nonnegative, total `2 = 1 + 1`, and bound every
+market, `tiedSplit` is feasible, and the prices `(1, 1)` total `2 = 1 + 1` and bound every
 marginal rate. -/
 example : tiedMarket.IsEisenbergGaleOptimal tiedSplit := by
   refine LinearFisherMarket.isEisenbergGaleOptimal_of_price_certificate (p := ![1, 1])
-    tiedSplit_isEquilibrium.2.1 ?_ ?_ ?_ ?_
-  · intro i; fin_cases i <;> norm_num [tiedMarket, tiedSplit, dotProduct, Fin.sum_univ_two]
-  · intro j; fin_cases j <;> norm_num
+    ⟨?_, ?_⟩ ?_ ?_
+  · intro i j; fin_cases i <;> fin_cases j <;> norm_num [tiedSplit]
+  · intro j; fin_cases j <;> norm_num [tiedSplit, Fin.sum_univ_two]
   · norm_num [tiedMarket, Fin.sum_univ_two]
   · intro i j
     fin_cases i <;> fin_cases j <;> norm_num [tiedMarket, tiedSplit, dotProduct, Fin.sum_univ_two]
