@@ -35,7 +35,7 @@ open scoped BigOperators ENNReal
 
 namespace Cslib.Games.VASSMarkov
 
-/-- The owner of a control state of a VASS-MDP. -/
+/-- The owner type of a VASS-MDP has two constructors, `controller` and `random`. -/
 inductive Owner where
   | controller
   | random
@@ -77,7 +77,8 @@ def Edge.Fits (e : Edge Q n) (c : Config Q n) : Prop :=
 instance [DecidableEq Q] (e : Edge Q n) (c : Config Q n) : Decidable (e.Fits c) :=
   inferInstanceAs (Decidable (_ ∧ ∀ i : Fin n, 0 ≤ (c.counters i : ℤ) + e.update i))
 
-/-- The successor along an edge whose guard holds. Nothing is truncated on a legal move. -/
+/-- For a legal edge `e` out of `c`, `e.next c` has state `e.target` and counter vector
+$i \mapsto \operatorname{toNat}(c_i+e_i)$, where $e_i$ is the signed update at coordinate $i$. -/
 def Edge.next (e : Edge Q n) (c : Config Q n) (_ : e.Fits c) : Config Q n :=
   ⟨e.target, fun i ↦ ((c.counters i : ℤ) + e.update i).toNat⟩
 
@@ -86,9 +87,9 @@ theorem Edge.next_counters (e : Edge Q n) (c : Config Q n) (he : e.Fits c) (i : 
     ((e.next c he).counters i : ℤ) = (c.counters i : ℤ) + e.update i :=
   Int.toNat_of_nonneg (he.2 i)
 
-/-- A weighted VASS-MDP of positive dimension over the finite control type `Q`. The edge
-labels are actual triples, not names for a multiset of triples. Weights on controller edges
-are immaterial. -/
+/-- A weighted VASS-MDP has $n>0$ counters, an owner map on the finite control type `Q`, a finite
+set $E$ of triples $(q,z,q')$ with $z\in\mathbb{Z}^n$, and a weight map
+$w : E\to\mathbb{N}_{>0}$. -/
 structure Model (Q : Type*) (n : ℕ) [Finite Q] where
   /-- The source model has at least one counter. -/
   dimension_pos : 0 < n
@@ -103,7 +104,7 @@ namespace Model
 
 variable [Finite Q] [DecidableEq Q] (M : Model Q n)
 
-/-- Exactly the edges in the table that are enabled at the given configuration. -/
+/-- The enabled set at `c` is `M.edges.filter (·.Fits c)`. -/
 def enabled (c : Config Q n) : Finset (Edge Q n) := M.edges.filter (·.Fits c)
 
 @[simp] theorem mem_enabled {c : Config Q n} {e : Edge Q n} :
@@ -112,7 +113,8 @@ def enabled (c : Config Q n) : Finset (Edge Q n) := M.edges.filter (·.Fits c)
 /-- A labeled game move from `c`: an enabled edge in the table. -/
 abbrev Move (c : Config Q n) := ↥(M.enabled c)
 
-/-- The next configuration of an enabled move. -/
+/-- For an enabled move `e` at `c`, `M.successor e` is `e.val.next c` with the guard witnessed
+by the move's membership in `M.enabled c`. -/
 def successor {c : Config Q n} (e : M.Move c) : Config Q n :=
   e.val.next c (M.mem_enabled.mp e.property).2
 
@@ -170,7 +172,7 @@ instance : Countable M.History :=
     cases h
     rfl).countable
 
-/-- The history at time zero. -/
+/-- At time zero, `History.start M c` has empty past `[]` and current configuration `c`. -/
 def History.start (c : Config Q n) : M.History := ⟨[], c, .initial c⟩
 
 /-- Append one enabled edge label and advance the current configuration. -/
@@ -183,9 +185,9 @@ theorem History.extend_injective (h : M.History) : Function.Injective (h.extend 
   intro e f heq
   exact M.successor_injective h.current (congrArg History.current heq)
 
-/-- A deterministic strategy chooses an enabled move on each legal history ending at a
-non-deadlocked controller state. Since `successor` is injective, this is exactly a choice of
-successor configuration; retaining edge labels in the history does not add parallel actions. -/
+/-- A strategy is a dependent function taking a legal history `h`, a proof that its current
+state has owner `controller`, and a proof that `M.enabled h.current` is nonempty, and returning
+an element of `M.enabled h.current`. -/
 def Strategy := ∀ h : M.History, M.owner h.current.state = .controller →
   (M.enabled h.current).Nonempty → M.Move h.current
 
@@ -234,8 +236,9 @@ private theorem map_apply_injective {α β : Type*} (p : PMF α) (f : α → β)
   · intro b hb
     exact ite_eq_right fun h ↦ hb (hf h.symm)
 
-/-- The random player's distribution on successor configurations. No such distribution is
-required at a deadlock or a controller configuration. -/
+/-- At a non-deadlocked random configuration `c`, the successor distribution is
+`(M.randomMove c hr hne).map M.successor`, with `hr` and `hne` the owner and nonemptiness
+proofs. It is the pushforward of the distribution on enabled moves. -/
 noncomputable def randomSuccessor (c : Config Q n) (hr : M.owner c.state = .random)
     (hne : (M.enabled c).Nonempty) : PMF (Config Q n) :=
   (M.randomMove c hr hne).map M.successor
@@ -254,8 +257,10 @@ theorem randomSuccessor_pos_iff (c d : Config Q n) (hr : M.owner c.state = .rand
   exact ⟨fun ⟨e, _, he⟩ ↦ ⟨e, he⟩,
     fun ⟨e, he⟩ ↦ ⟨e, (PMF.mem_support_iff _ _).mpr (M.randomMove_pos _ hr hne e).ne', he⟩⟩
 
-/-- The transition on legal histories induced by a strategy. A real move always appends
-one label. At a deadlock only the chain encoding stays at the unchanged history. -/
+/-- For strategy `σ` at history `h`, `transition σ h` is `PMF.pure h` if the enabled set is empty.
+At a non-deadlocked controller history it is `PMF.pure (h.extend M (σ h hc hne))`, where `hc`
+and `hne` are the controller and nonemptiness proofs. At a non-deadlocked random history it
+is the enabled-move distribution pushed forward by `h.extend M`. -/
 noncomputable def transition (σ : M.Strategy) (h : M.History) : PMF M.History :=
   if hne : (M.enabled h.current).Nonempty then
     if hc : M.owner h.current.state = .controller then
@@ -303,16 +308,16 @@ theorem transition_random_pos_iff (σ : M.Strategy) (h h' : M.History)
   exact ⟨fun ⟨e, _, he⟩ ↦ ⟨e, he⟩,
     fun ⟨e, he⟩ ↦ ⟨e, (PMF.mem_support_iff _ _).mpr (M.randomMove_pos _ hr hne e).ne', he⟩⟩
 
-/-- Fixing a strategy yields a countable-state discrete-time Markov chain on legal histories,
-with each history labeled by its current control state. -/
+/-- The strategy-induced chain on legal histories has initial history `History.start M c`,
+transition `M.transition σ`, and label map `h ↦ {h.current.state}`. -/
 noncomputable def chain (σ : M.Strategy) (c : Config Q n) : DTMC M.History Q where
   initial := History.start M c
   transition := M.transition σ
   label h := {h.current.state}
 
-/-- Outcome paths encode exactly the maximal strategy-respecting plays: the positive steps
-append enabled labels until deadlock (respecting the controller choice), then repeat the last
-history forever. If there is no deadlock, every step is a real move. -/
+/-- An outcome of strategy `σ` from `c` is an `InfinitePath` of `D = M.chain σ c` from `D.initial`.
+Its entries are legal histories, beginning at `History.start M c`, and each step has positive
+probability in `D`. -/
 noncomputable abbrev Outcome (σ : M.Strategy) (c : Config Q n) :=
   (M.chain σ c).InfinitePath (M.chain σ c).initial
 
@@ -329,21 +334,24 @@ theorem Outcome.states_add_eq_of_deadlocked {σ : M.Strategy} {c : Config Q n}
       PMF.mem_support_pure_iff] at hp
     exact hp
 
-/-- The probability measure of the induced chain on encoded outcome plays. -/
+/-- The measure on outcomes is `D.pathMeasure D.initial` for the induced chain
+`D = M.chain σ c`. -/
 noncomputable def outcomeMeasure (σ : M.Strategy) (c : Config Q n) : Measure (M.Outcome σ c) :=
   (M.chain σ c).pathMeasure (M.chain σ c).initial
 
 instance (σ : M.Strategy) (c : Config Q n) : IsProbabilityMeasure (M.outcomeMeasure σ c) :=
   inferInstanceAs (IsProbabilityMeasure ((M.chain σ c).pathMeasure (M.chain σ c).initial))
 
-/-- The two control-state objectives used in the qualitative questions. -/
+/-- The control-state objective selector has two constructors, `reach` and `repeated`. -/
 inductive Objective where
   | reach
   | repeated
 
-/-- Reachability includes time zero and the final configuration of a finite maximal play.
-Repeated reachability requires visits at arbitrarily late positions that have a real next
-move. In particular, repeating the history at a target deadlock is not a repeated visit. -/
+/-- For target state $q$ and outcome $p$, write $h_k$ for `p.states k`. The `reach` event is
+$\{p\mid \exists k,\ h_k.\mathrm{current.state}=q\}$. The `repeated` event is
+$\{p\mid \forall m,\ \exists k\ge m,\ h_k.\mathrm{current.state}=q\ \land\
+\mathrm{enabled}(h_k.\mathrm{current})\ne\varnothing\}$. Here `enabled` is the enabled edge set
+of the fixed model. -/
 def event (o : Objective) (σ : M.Strategy) (c : Config Q n) (target : Q) : Set (M.Outcome σ c) :=
   match o with
   | .reach => {p | ∃ k : ℕ, (p.states k).current.state = target}
