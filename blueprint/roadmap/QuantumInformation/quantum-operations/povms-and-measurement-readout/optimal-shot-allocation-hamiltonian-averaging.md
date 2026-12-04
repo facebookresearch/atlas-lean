@@ -14,18 +14,18 @@ attained exactly at $M_\ell=|w_\ell|\sigma_\ell\bigl(\sum_{k\in I}|w_k|\sigma_k\
 
 Graduate/research. This governs the measurement cost of variational quantum eigensolvers for chemistry, where the $w_\ell$ are combinations of one- and two-electron integrals. Correlated estimators (for example two identical terms measured on the same shots) change the variance, which is why mutual independence is assumed; the result is a quantum-measurement statistics statement used by chemistry.
 
-## Depends on
-
-- [Expectation value of an observable](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/expectation-value.md)
-
-## Proof depends on
-
-- [Variance of a finite sum](../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md)
-- [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-
 ## Expansion
 
 Variance: a single shot of $H_\ell$ has outcomes $\pm1$ with mean $\langle H_\ell\rangle$, hence variance $\sigma_\ell^2$; the mean of $M_\ell$ independent shots has variance $\sigma_\ell^2/M_\ell$, scaling by $w_\ell$ multiplies it by $w_\ell^2$ (Mathlib `variance_const_mul`), and independence makes covariances vanish in the variance of the sum (Mathlib `IndepFun.variance_sum`). Optimum on $I$: by Cauchy–Schwarz, $\bigl(\sum_{\ell\in I}|w_\ell|\sigma_\ell\bigr)^2\le\bigl(\sum_{\ell\in I}M_\ell\bigr)\bigl(\sum_{\ell\in I}w_\ell^2\sigma_\ell^2/M_\ell\bigr)\le\bigl(\sum_{\ell\in I}M_\ell\bigr)\epsilon^2$, with equality iff $M_\ell\propto|w_\ell|\sigma_\ell$ and the constraint is tight, which fixes the stated allocation. The final inequality uses $\sigma_\ell\le1$. The review of Cao, Aspuru-Guzik and coauthors writes $\sigma_i=1-\langle O_i\rangle^2$ (a variance) and then uses $\sigma_i$ as a standard deviation in its Eq. (73); Rubin, Babbush and McClean use the standard deviation consistently, as here.
+
+Statement prerequisites:
+
+- [Expectation value of an observable](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/expectation-value.md)
+
+Proof prerequisites:
+
+- [Variance of a finite sum](../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Sources
 
