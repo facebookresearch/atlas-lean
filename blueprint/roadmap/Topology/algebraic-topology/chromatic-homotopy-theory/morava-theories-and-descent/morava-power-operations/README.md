@@ -26,3 +26,5 @@ The statements below develop morava power operations.
 - [Deformation sheaves and power operations](deformation-sheaf-comparison/README.md)
 
 - [Flat Morava module proof inputs](flat-module-proof/README.md)
+
+- [Spectral Lazard theorem](spectral-lazard-proof/README.md)
