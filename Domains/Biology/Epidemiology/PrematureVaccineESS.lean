@@ -764,17 +764,20 @@ private theorem contDiffAt_field_zero {y : Fin 3 → ℝ} (hη : y 2 ≠ 0)
       hR hϱ).sub (contDiffAt_apply ℝ (fun _ : Fin 3 => ℝ) 2 y)
 
 -- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), when `ρ > 1`, no
--- state `(0, 0, η)` is an attractor of a response that vanishes at `ψ = 0`: forward solutions
--- trapped in the boxes `[θ₁, 1 - 1 / ρ] × {0} × [η₁, η₂]`, which start as close to it as wanted,
--- keep `θ ≥ θ₁` (`exists_forward_solution_in_Icc`).
-private theorem not_isAttractor_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
-    (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hρ1 : 1 < rho P) {q : ℝ → ℝ → ℝ}
-    (hq : ∀ θ, q θ 0 = 0) {x : Fin 3 → ℝ} (hx0 : x 0 = 0) (hx1 : x 1 = 0) :
-    ¬ IsAttractor P q x := by
+-- state `(0, 0, η)` is an attractor of a vector field `F` that agrees on the face `ψ = 0` with
+-- the field of the non-vaccinating response: forward solutions trapped in the boxes
+-- `[θ₁, 1 - 1 / ρ] × {0} × [η₁, η₂]`, which start as close to it as wanted, keep `θ ≥ θ₁`
+-- (`exists_forward_solution_in_Icc`).
+theorem not_isAttractorOf_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
+    (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hρ1 : 1 < rho P)
+    {F : (Fin 3 → ℝ) → Fin 3 → ℝ} (hF : ∀ y, y 1 = 0 → F y = field P (fun _ _ => 0) y)
+    {x : Fin 3 → ℝ} (hx0 : x 0 = 0) (hx1 : x 1 = 0) :
+    ¬ IsAttractorOf F x := by
   rintro ⟨hreg, h0, -, δ, hδ, hatt⟩
   obtain ⟨hb, hρ, -, hρl, -⟩ := std_facts hlam hr hd hbd hν hde
   have hbd' : 0 < P.b - P.d := by linarith
   have hbdpos : 0 < P.b + P.d := by linarith
+  rw [hF x hx1] at h0
   obtain ⟨-, -, h3⟩ := field_eq_zero_cases hlam hr hd hbd hν hde hreg h0
   rw [hx0, hx1] at h3
   -- the box
@@ -830,25 +833,23 @@ private theorem not_isAttractor_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd :
     obtain ⟨hy1, hy0, hy0', -, -⟩ := hbox y hy
     rw [hy1]
     exact hrate (y 0) (by linarith) (by linarith)
-  -- the field of `q` equals that of the constant response `0` on the box
-  have hEq : EqOn (field P fun _ _ => 0) (field P q) (Icc lo hi) := by
-    intro y hy
-    have hy1 := (hbox y hy).1
-    simp only [field, hy1, hq]
+  -- `F` equals the field of the constant response `0` on the box
+  have hEq : EqOn (field P fun _ _ => 0) F (Icc lo hi) := fun y hy => (hF y (hbox y hy).1).symm
   have hcd : ContDiffOn ℝ 1 (field P fun _ _ => 0) (Icc lo hi) := by
     intro y hy
     obtain ⟨-, -, -, hy2, -⟩ := hbox y hy
     exact (contDiffAt_field_zero (by linarith) (by linarith [(hϱbox y hy).1])).contDiffWithinAt
   obtain ⟨K, hK⟩ := hcd.exists_lipschitzOnWith one_ne_zero (convex_Icc lo hi) isCompact_Icc
-  have hKq : LipschitzOnWith K (field P q) (Icc lo hi) := by
+  have hKq : LipschitzOnWith K F (Icc lo hi) := by
     intro a ha c hc
     rw [← hEq ha, ← hEq hc]
     exact hK ha hc
   -- the field points into the box on its faces
   have hin : ∀ y ∈ Icc lo hi, ∀ i,
-      (y i = lo i → 0 ≤ field P q y i) ∧ (y i = hi i → field P q y i ≤ 0) := by
+      (y i = lo i → 0 ≤ F y i) ∧ (y i = hi i → F y i ≤ 0) := by
     intro y hy i
     obtain ⟨hy1, hy0, hy0', hy2, -⟩ := hbox y hy
+    rw [hF y hy1]
     have hϱ := hϱbox y hy
     have hk : 0 < y 2 * rate P (y 0) (y 1) := mul_pos (by linarith) (by linarith)
     have hk0 : 0 < y 2 * rate P (y 0) 0 := hy1 ▸ hk
@@ -863,7 +864,7 @@ private theorem not_isAttractor_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd :
       · have hy0e : y 0 = θ₂ := h
         have : (1 - y 0 - 0) * P.lam - P.r - P.b = 0 := by rw [hy0e, hθ₂]; linarith
         rw [this, mul_zero, zero_div]
-    · rw [show (⟨1, by norm_num⟩ : Fin 3) = 1 from rfl, field_one hde, hy1, hq]
+    · rw [show (⟨1, by norm_num⟩ : Fin 3) = 1 from rfl, field_one hde, hy1]
       simp
     · rw [show (⟨2, by norm_num⟩ : Fin 3) = 2 from rfl, field_two hde]
       refine ⟨fun h => ?_, fun h => ?_⟩
@@ -885,7 +886,7 @@ private theorem not_isAttractor_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd :
     · exact hx2hi
   obtain ⟨γ, hγ0, hγbox, hγ⟩ :=
     MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc hlohi hKq hin 0 hx₀
-  have hγsol : IsSolution P q γ := fun t ht => hγ t ht
+  have hγsol : ∀ t, 0 ≤ t → HasDerivAt γ (F (γ t)) t := fun t ht => hγ t ht
   have hγreg : γ 0 ∈ region := by
     rw [hγ0]
     exact ⟨hθ₁pos.le, le_rfl, by simp only [x₀]; norm_num; linarith, by
@@ -902,6 +903,16 @@ private theorem not_isAttractor_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd :
   have hge : θ₁ ≤ 0 :=
     ge_of_tendsto hlim ((eventually_ge_atTop 0).mono fun t ht => (hbox _ (hγbox t ht)).2.1)
   linarith
+
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), when `ρ > 1`, no
+-- state `(0, 0, η)` is an attractor of a response that vanishes at `ψ = 0`
+-- (`not_isAttractorOf_origin`).
+private theorem not_isAttractor_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
+    (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hρ1 : 1 < rho P) {q : ℝ → ℝ → ℝ}
+    (hq : ∀ θ, q θ 0 = 0) {x : Fin 3 → ℝ} (hx0 : x 0 = 0) (hx1 : x 1 = 0) :
+    ¬ IsAttractor P q x :=
+  not_isAttractorOf_origin hlam hr hd hbd hν hde hρ1 (fun y hy1 => by simp only [field, hy1, hq])
+    hx0 hx1
 
 /-! ### Incentives, responses and branches of equilibria -/
 
