@@ -33,8 +33,8 @@ For probability measures `μ` and `ν` on a measurable space, write
   `∫ g dμ - ∫ g dν` over these test functions.
 * `tsum_singleton_sub_eq_zero_and_two_mul_totalVariationDist_eq_two`: the sum
   `∑ x, |μ{x} - ν{x}|` of the differences of point masses, which is `2 TV(μ, ν)` for discrete
-  laws, does not give it for laws without atoms: for the uniform laws on `[0, 1]` and `[1, 2]` it
-  is `0`, while `2 TV = 2`.
+  laws, can miss it for laws without atoms: for the uniform laws on `[0, 1]` and `[1, 2]` it is
+  `0`, while `2 TV = 2`.
 
 `2 TV(μ, ν)` is Mathlib's `tvDist μ ν` for probability measures
 (`MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist`).
@@ -161,9 +161,9 @@ theorem isGreatest_integral_sub_integral [IsProbabilityMeasure μ] [IsProbabilit
   · rintro d ⟨g, hg, hg1, rfl⟩
     exact integral_sub_integral_le_two_mul_totalVariationDist hg hg1
 
-/-- **Point masses miss the total variation between laws without atoms.** For the uniform laws
-$\mu$ on $[0, 1]$ and $\nu$ on $[1, 2]$, Lebesgue measure restricted to these intervals, every
-point of $\mathbb{R}$ has mass $0$ under both, so
+/-- **Point masses miss the total variation between two uniform laws on the real line.** For the
+uniform laws $\mu$ on $[0, 1]$ and $\nu$ on $[1, 2]$, Lebesgue measure restricted to these
+intervals, every point of $\mathbb{R}$ has mass $0$ under both, so
 $$
 \sum_{x \in \mathbb{R}} |\mu(\{x\}) - \nu(\{x\})| = 0,
 $$

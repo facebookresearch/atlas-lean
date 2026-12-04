@@ -14,7 +14,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Tests for the witness rank of a class of models of a contextual decision process
 
-The test process has horizon `1`, contexts `0` on the first level and `1, 2` on the second,
+The first test process has horizon `1`, contexts `0` on the first level and `1, 2` on the second,
 actions `Bool`, and the initial context `0`. Every reward law is a Dirac mass.
 
 * The true model `M⋆` (`mTrue`) moves every context to `1` with reward `0`. The candidate `M'`
@@ -36,6 +36,18 @@ actions `Bool`, and the initial context `0`. Every reward law is a Dirac mass.
   `κ ∈ (0, 1]` and `β ≥ 1`: every matrix of `𝒩_{κ,0}` has entries at least `κ` in the column of
   `M'`, so it is not `0`, and the matrix with column `M'` equal to `1` and column `M⋆` equal to
   `0` factors as `(1, 1)ᵀ (0, 1)`, so it attains the witness rank.
+
+A second process has horizon `2`, contexts `0` on the first level, `1, 2` on the second and `3` on
+the third, actions `Bool`, the initial context `0` and Dirac reward laws, so that the context
+reached at step `1` depends on the model and on the policy. The true model `dTrue` moves `0` to `1`
+under `true` and to `2` under `false`, with reward `0`; the candidate `dCand` moves `0` to `2`
+under `true` and to `1` under `false`, with reward `1` in the context `1` and `0` elsewhere; both
+move `1` and `2` to `3`.
+
+* With contexts from `π = true` in the true model and actions from `π' = false`, the context at
+  step `1` is `1`: the witnessed misfit of `dCand` for the test functions bounded by `1` is `2`
+  and its average Bellman error is `1`. With contexts from `π = false`, the context is `2` and
+  both are `0`. Contexts drawn in `dCand`, or by `π'`, would reach `2` in the first case.
 -/
 
 @[expose] public section
@@ -327,5 +339,105 @@ theorem boundedFactorizationRank_columnMatrix {κ β : ℝ} (hκ0 : 0 < κ) (hκ
   rw [witnessRank_clipClass hκ0 hκ1 hβ]
   exact le_antisymm (boundedFactorizationRank_columnMatrix_le hβ)
     (one_le_boundedFactorizationRank_of_mem hκ0 (columnMatrix_mem hκ1))
+
+section StepOne
+
+/-- The levels of a second process, of horizon `2`: context `0` on the first level, `1` and `2` on
+the second, and `3` on the third. -/
+def deepLevel : Fin 4 → Fin (2 + 1) := ![0, 1, 1, 2]
+
+/-- The model of the second process starting in `0`, moving `x` to `next x a` under the action
+`a`, with reward `rew x` in the context `x`. -/
+noncomputable def deepModel (next : Fin 4 → Bool → Fin 4)
+    (hnext : ∀ x a, (deepLevel x : ℕ) < 2 → (deepLevel (next x a) : ℕ) = deepLevel x + 1)
+    (rew : Fin 4 → ℝ) (hrew : ∀ x, rew x ∈ Set.Icc (0 : ℝ) 1) :
+    ContextualDecisionProcess (Fin 4) Bool deepLevel where
+  init := PMF.pure 0
+  trans x a := PMF.pure (next x a)
+  reward x _ := Measure.dirac (rew x)
+  isProbabilityMeasure_reward _ _ := inferInstance
+  ae_reward_mem_Icc x _ := (ae_dirac_iff measurableSet_Icc).mpr (hrew x)
+  level_eq_zero_of_mem_support_init x hx := by
+    rw [PMF.support_pure, Set.mem_singleton_iff] at hx
+    subst hx
+    rfl
+  level_eq_succ_of_mem_support_trans x a x' hx hx' := by
+    rw [PMF.support_pure, Set.mem_singleton_iff] at hx'
+    subst hx'
+    exact hnext x a hx
+
+/-- The true model of the second process: `true` moves `0` to `1` and `false` moves it to `2`,
+the other contexts move to `3`, and every reward is `0`. -/
+noncomputable def dTrue : ContextualDecisionProcess (Fin 4) Bool deepLevel :=
+  deepModel (fun x a => if x = 0 then (if a then 1 else 2) else 3) (by decide) (fun _ => 0)
+    (fun _ => ⟨le_rfl, zero_le_one⟩)
+
+/-- The candidate of the second process: `true` moves `0` to `2` and `false` moves it to `1`, the
+other contexts move to `3`, and the reward is `1` in the context `1` and `0` elsewhere. -/
+noncomputable def dCand : ContextualDecisionProcess (Fin 4) Bool deepLevel :=
+  deepModel (fun x a => if x = 0 then (if a then 2 else 1) else 3) (by decide)
+    (fun x => if x = 1 then 1 else 0) (fun x => by split_ifs <;> simp)
+
+theorem stepLaw_deepModel (next hnext rew hrew) (x : Fin 4) (a : Bool) :
+    (deepModel next hnext rew hrew).stepLaw x a = Measure.dirac (rew x, next x a) := by
+  simp [stepLaw, deepModel, PMF.toMeasure_pure, Measure.dirac_prod_dirac]
+
+-- The context reached at step `1` is `next 0 (π 0)`.
+theorem contextLaw_deepModel_one (next hnext rew hrew) (π : Fin 4 → Bool) :
+    (deepModel next hnext rew hrew).contextLaw π 1 = PMF.pure (next 0 (π 0)) := by
+  change (PMF.pure 0).bind (fun x => PMF.pure (next x (π x))) = _
+  rw [PMF.pure_bind]
+
+-- `Q_{M'}(1, a) = 1`, and `Q_{M'}` vanishes on the contexts `2` and `3`.
+theorem optActionValue_dCand (x : Fin 4) (a : Bool) (hx : x ≠ 0) :
+    dCand.optActionValue x a = if x = 1 then 1 else 0 := by
+  fin_cases x
+  · exact absurd rfl hx
+  all_goals
+    simp [dCand, deepModel, optActionValue, deepLevel, actionValueToGo, valueToGo, meanReward]
+
+open Classical in
+-- With contexts from `π = true` in `M⋆` and actions from `π' = false`, the context at step `1` is
+-- `1`, where `M'_{1, false} = δ_{(1, 3)}` and `M⋆_{1, false} = δ_{(0, 3)}`: `𝒲 = 2`. Contexts drawn
+-- in `M'`, or by `π'`, would reach `2`, where the two laws agree.
+theorem witnessedMisfit_bounded_step_one :
+    witnessedMisfit dTrue (fun _ => true) (fun _ => false) dCand 1
+      {f | Measurable f ∧ ∀ z, |f z| ≤ 1} = 2 := by
+  rw [(witnessedMisfit_eq_integral_totalVariationDist dTrue dCand (fun _ => true)
+    (fun _ => false) 1).1]
+  simp only [dTrue, dCand, contextLaw_deepModel_one, PMF.toMeasure_pure, integral_dirac,
+    stepLaw_deepModel, MathlibExt.Probability.TotalVariationDistance.totalVariationDist_dirac]
+  norm_num
+  rfl
+
+open Classical in
+-- With contexts from `π = false`, the context at step `1` is `2`, where the laws agree: `𝒲 = 0`.
+theorem witnessedMisfit_bounded_step_one_false :
+    witnessedMisfit dTrue (fun _ => false) (fun _ => false) dCand 1
+      {f | Measurable f ∧ ∀ z, |f z| ≤ 1} = 0 := by
+  rw [(witnessedMisfit_eq_integral_totalVariationDist dTrue dCand (fun _ => false)
+    (fun _ => false) 1).1]
+  simp only [dTrue, dCand, contextLaw_deepModel_one, PMF.toMeasure_pure, integral_dirac,
+    stepLaw_deepModel, MathlibExt.Probability.TotalVariationDistance.totalVariationDist_dirac]
+  norm_num
+
+-- `𝓔_B = Q_{M'}(1, false) - 0 - Q_{M'}(3, false) = 1` at step `1`, with contexts from `π = true`
+-- in `M⋆`; at the context `2` it would be `0`.
+theorem avgBellmanError_step_one :
+    avgBellmanError dTrue (fun _ => true) (fun _ => false) dCand 1 = 1 := by
+  simp only [avgBellmanError, contextLaw_deepModel_one, dTrue, PMF.toMeasure_pure,
+    stepLaw_deepModel]
+  rw [integral_dirac, integral_dirac]
+  norm_num [optActionValue_dCand]
+
+-- With contexts from `π = false`, `𝓔_B = Q_{M'}(2, false) - 0 - Q_{M'}(3, false) = 0`.
+theorem avgBellmanError_step_one_false :
+    avgBellmanError dTrue (fun _ => false) (fun _ => false) dCand 1 = 0 := by
+  simp only [avgBellmanError, contextLaw_deepModel_one, dTrue, PMF.toMeasure_pure,
+    stepLaw_deepModel]
+  rw [integral_dirac, integral_dirac]
+  norm_num [optActionValue_dCand]
+
+end StepOne
 
 end Cslib.Algorithms.Lean.MarkovDecision.WitnessRankTest
