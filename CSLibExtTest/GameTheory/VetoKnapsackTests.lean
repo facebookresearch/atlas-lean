@@ -102,7 +102,8 @@ example : ¬ MultipleKnapsackFeasible
     (vetoKnapsack [([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] [3] 1 (1 + 2)) := fun h =>
   noSplit ((vetoKnapsack_feasible_iff _ [3] 1).mp h)
 
-/-- No linear ballot of the single manipulator puts `1` strictly least. -/
+/-- No ballot by the single manipulator gives candidate `1` strictly fewer vetoes than both
+opponents. -/
 example : ¬ ∃ T : List (List ℕ), T.length = [3].length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
     ∀ c < 3, c ≠ 1 →
       vetoCount ([([0, 2, 1], 3), ([1, 2, 0], 1), ([0, 1, 2], 2)] ++ T.zip [3]) 1 <
