@@ -6,23 +6,23 @@ $$
 s=(q+x)\bmod 8,\qquad D=M(r,0,M(e,s,q)).
 $$
 
-For any common initial word and any finite sequence of sampled inputs, the register outputs, including that initial word, equal the states of the [accumulator instruction recurrence](accumulator-instruction-step.md) at every edge. This is equality of sampled words in an ideal synchronous model, not of continuous-time waveforms.
+For any common initial word and any finite sequence of sampled inputs, assume the combinational output has settled to the indicated $D$ before each rising edge and meets the register's hold requirement. Then the register outputs, including that initial word, equal the states of the [accumulator instruction recurrence](accumulator-instruction-step.md) at every edge. This is equality of sampled words, not of continuous-time waveforms.
 
 ## Wire the feedback before tracing it
 
 ```text
 q (old register output) ─┐
-                        ├─► [3-bit adder, carry-in 0] ─► low sum ─► 1 ┐
-x (operand) ────────────┘                                          ├─► [mux e] ─► 0 ┐
-q (hold feedback) ───────────────────────────────────────────────► 0 ┘              ├─► [mux r] ─► D ─► [3-bit ↑ register] ─► q
-zero word ───────────────────────────────────────────────────────────────────────► 1 ┘
+                         ├─► [3-bit adder, carry-in 0] ─► low sum ─► 1 ┐
+x (operand) ─────────────┘                                             ├─► [mux e] ─► 0 ┐
+q (hold feedback) ─────────────────────────────────────────────────► 0 ┘                ├─► [mux r] ─► D ─► [3-bit ↑ register] ─► q
+zero word ──────────────────────────────────────────────────────────────────────────► 1 ┘
 ```
 
-The numbers on the mux inputs are select values, not data values. All data paths carry three bits. Both occurrences of $q$ on the left are the **same** register output on the right. They do not feed a combinational output back into itself. The inner mux chooses sum or old state; the outer mux can replace either choice with zero. The clock drives the register, not the adder or a select input.
+The numbers on the mux inputs are select values, not data values. All data paths carry three bits; each word mux is three one-bit selectors sharing a select wire. Both occurrences of $q$ on the left are the **same** register output on the right. They do not feed a combinational output back into itself. The inner mux chooses sum or old state; the outer mux can replace either choice with zero. The clock drives the register, not the adder or a select input.
 
 ## Why all input sequences agree
 
-Assume the two old states agree just before an edge. If reset is high, the outer mux supplies zero regardless of enable. Otherwise it passes the inner mux: with enable high the low sum is the unsigned sum modulo eight, and with enable low the input is the old state. These are exactly the three cases of the instruction step. The register captures that input on the rising edge. The empty input sequence preserves the common initial word; applying the one-edge argument to the next input proves agreement for every prefix. If the initial words are unknown and different, the first sampled reset brings both to zero; the argument then applies from that point on.
+Assume the two old states agree just before an edge. If reset is high, the outer mux supplies zero regardless of enable. Otherwise it passes the inner mux: with enable high its output is the low sum, and with enable low it is the old state. Thus the two muxes and plain register realize the [reset-and-enable register rule](reset-enable-register.md) with data $s$: the captured word is $R(q,r,e,s)=F(q,r,e,x)$. The empty input sequence preserves the common initial word; applying this one-edge argument to the next input proves agreement for every prefix. Even from different initial words, a sampled reset, if one occurs, brings both to zero; the argument then applies from that point on.
 
 ## Worked trace
 
@@ -36,7 +36,7 @@ Start observing **after** a reset edge. Each later row consumes one input, not o
 | Add five | 0 | 1 | 5 | 6 | 3 | 3 |
 | Reset while enabled | 1 | 1 | 7 | 3 | 2 | 0 |
 
-The observed words are **0, 6, 6, 3, 0**. On the add-five edge an unbounded integer accumulator would store $11$ rather than $3$; its trace would be $0,6,6,11,0$. Even a faulty three-bit adder that returns zero only for the operand pair $(0,1)$ and otherwise returns the correct low sum passes this trace. Starting from reset, a single enabled add of one distinguishes that circuit. Neither the example nor the induction supplies a clock period or a setup or hold margin.
+The observed words are **0, 6, 6, 3, 0**. On the add-five edge an unbounded integer accumulator would store $11$ rather than $3$; its trace would be $0,6,6,11,0$. A faulty three-bit adder that differs from the correct adder only on the ordered pair (old word, operand) $=(0,1)$, where it outputs zero, also passes this trace. Starting from reset, a single enabled add of one distinguishes that circuit. Neither the example nor the induction supplies a clock period or a setup or hold margin.
 
 ## Depends on
 
