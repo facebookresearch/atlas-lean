@@ -25,7 +25,7 @@ ordinary Poincaré duality.
 
 ## Proof depends on
 
-- [The cohomology long exact sequence of a pair](../homology-cohomology/cohomology-long-exact-sequence-pair.md): compare it by capping to the homology sequence at the boundary.
+- [The cohomology long exact sequence of a pair](../homology-cohomology/singular-cohomology/relative-cochain-sequence/full-native-cohomology-sequence-comparison.md): compare it by capping to the homology sequence at the boundary.
 - [Long exact sequence of a pair in singular homology](../homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md): its lift-and-boundary formula is the integral model for the comparison.
 
 ## Expansion

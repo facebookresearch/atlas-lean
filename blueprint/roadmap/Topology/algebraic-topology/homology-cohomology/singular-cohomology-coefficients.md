@@ -11,8 +11,13 @@ $$H^n(X; G) = \ker\bigl(\delta\colon C^n(X;G) \to C^{n+1}(X;G)\bigr) \big/ \oper
 
 Here $C^{-1}(X; G) = 0$, so $H^0(X; G)$ is the kernel of $\delta$ on $C^0(X; G)$.
 
+## Construction
+
+The existing positive native Hom cochain functor is applied to the integral singular chain model in abelian groups. The explicit cochain comparison identifies all simplex functions, the positive coboundary and contravariant maps; native homology is then taken on this constructed cochain complex of upward shape. The relative comparison identifies Hom of the quotient with the restriction kernel and preserves coefficient maps and the degree-zero convention.
+
 ## Depends on
 
+- [The native absolute singular cohomology dictionary](singular-cohomology/contravariant-cochain-model/absolute-singular-cohomology-native-dictionary.md)
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 - [Topological space](../../topological-spaces/topological-space.md)
 - [Kernel of a homomorphism from a group](../../../GroupTheory/group-basics/group-homomorphism-kernel.md)

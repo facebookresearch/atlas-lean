@@ -20,7 +20,7 @@ generator (or to zero when the smaller space is a point).
 ## Proof depends on
 
 - [Cellular homology](cellular-homology.md)
-- [The cohomology long exact sequence of a pair](cohomology-long-exact-sequence-pair.md), to pass between classes with support and absolute classes.
+- [The cohomology long exact sequence of a pair](singular-cohomology/relative-cochain-sequence/full-native-cohomology-sequence-comparison.md), to pass between classes with support and absolute classes.
 - [Small singular chains for a cover](singular-cohomology/subdivision-and-small-cochains/support-preserving-small-chain-retraction.md), for excision on relative cochains in a coordinate chart.
 - [Local cross products of integral cohomology generators](local-cohomology-product-of-generators.md), for the product in the coordinate chart.
 

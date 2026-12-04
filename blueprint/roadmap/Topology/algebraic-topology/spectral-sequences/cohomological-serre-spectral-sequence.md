@@ -26,7 +26,7 @@ The cohomological sequence is built from cohomology of the filtered space, with 
 ## Proof depends on
 
 - [Exact couples](../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md): the cohomology exact sequences of consecutive inverse images build the spectral sequence.
-- [The cohomology long exact sequence of a pair](../homology-cohomology/cohomology-long-exact-sequence-pair.md): relative cohomology of consecutive stages and the connecting maps give its first page and differential.
+- [The cohomology long exact sequence of a pair](../homology-cohomology/singular-cohomology/relative-cochain-sequence/full-native-cohomology-sequence-comparison.md): relative cohomology of consecutive stages and the connecting maps give its first page and differential.
 
 ## Expansion
 

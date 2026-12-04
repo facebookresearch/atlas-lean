@@ -21,7 +21,7 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 - [The integral cohomology ring of finite complex projective space](projective-space-cohomology.md)
 - [The integral cohomology ring of infinite complex projective space](infinite-projective-space-cohomology.md)
 - [Relative singular cohomology](relative-cohomology.md)
-- [The cohomology long exact sequence of a pair](cohomology-long-exact-sequence-pair.md)
+- [The cohomology long exact sequence of a pair](singular-cohomology/relative-cochain-sequence/full-native-cohomology-sequence-comparison.md)
 - [Local coefficient systems](local-coefficients.md)
 - [Singular homology with local coefficients](homology-with-local-coefficients.md)
 - [Singular cohomology with local coefficients](cohomology-with-local-coefficients.md)

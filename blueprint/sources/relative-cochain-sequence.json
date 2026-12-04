@@ -1,0 +1,687 @@
+{
+  "scope": "Six new Mathlib primitive pages,35 source cochain construction/proof clauses andeight existing native description completions. No new Lean implementation.",
+  "parent": "fa05a3312853bb4da271e6710e5ed66a2e498928",
+  "source": [
+    {
+      "citation": "Allen Hatcher, Algebraic Topology, Cambridge University Press (2002)",
+      "url": "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf",
+      "locator": "Section3.1 pp.197–200, full singular cochain definition, degree-zero computation, relative kernel/extension construction, and extension-coboundary connecting formula; exactness chases use Theorem2.16 pp.116–117 with cochain shape.",
+      "settlement": "Published book; full displayed passages and native positive Hom cochain definitions/short-exact theorem checked. Explicit functor and indexing comparisons are derived here from their formulas."
+    }
+  ],
+  "mathlib_pin": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Lean": "leanprover/lean4:v4.36.0",
+  "compiled_evidence": {
+    "Mathlib": {
+      "run": 47207692248,
+      "artifact": 15784433080,
+      "form": "actual compiled graph nodes and complete signatures; not a raw dump"
+    },
+    "project": {
+      "run": 47263170966,
+      "artifact": 15811084583,
+      "source": "b8e127e3e6aba2ea38cb25eae05ba068aeade2e1",
+      "form": "actual mixed declaration/type/value dump"
+    }
+  },
+  "project_import_closure": {
+    "MathlibExt/Algebra/Homology/HomCochainComplex.lean": {
+      "sha256": "d5b0aeb5e403b5d6619b2ad203f7cd358c6f23b0df25bb1d91955a014d174641",
+      "compiled_source_sha256": "d5b0aeb5e403b5d6619b2ad203f7cd358c6f23b0df25bb1d91955a014d174641",
+      "identical": true
+    },
+    "MathlibExt/Algebra/Homology/HomologyMapSquare.lean": {
+      "sha256": "d2046e6d42584df333b11bc138b112baaf34eb5c562e80ed3eb3758dfe81e3de",
+      "compiled_source_sha256": "d2046e6d42584df333b11bc138b112baaf34eb5c562e80ed3eb3758dfe81e3de",
+      "identical": true
+    },
+    "MathlibExt/Algebra/Homology/HomCochainComplexShortExact.lean": {
+      "sha256": "3dd98229fd3d7d2215c37b55871f9ce45426711dcbeebcdd0128bb500d602ca3",
+      "compiled_source_sha256": "3dd98229fd3d7d2215c37b55871f9ce45426711dcbeebcdd0128bb500d602ca3",
+      "identical": true
+    },
+    "MathlibExt/Algebra/Homology/HomologySequenceFunctor.lean": {
+      "sha256": "e6e46179868d297e27a54ebd3c96a5ad273d482bd1ee4311bb2c21a4ee22e8ea",
+      "compiled_source_sha256": "e6e46179868d297e27a54ebd3c96a5ad273d482bd1ee4311bb2c21a4ee22e8ea",
+      "identical": true
+    },
+    "MathlibExt/Algebra/Homology/ExactSequence.lean": {
+      "sha256": "45c1d7d50febca70f2fd8ebf869b64a042b9f99c4d8402359ef86bf7cef5faee",
+      "compiled_source_sha256": "45c1d7d50febca70f2fd8ebf869b64a042b9f99c4d8402359ef86bf7cef5faee",
+      "identical": true
+    },
+    "MathlibExt/CategoryTheory/ComposableArrows/Opposite.lean": {
+      "sha256": "e95d210eae5f94119239f9d9719b92fe2c85087ff942bbaa0689eafffbf130e5",
+      "compiled_source_sha256": "e95d210eae5f94119239f9d9719b92fe2c85087ff942bbaa0689eafffbf130e5",
+      "identical": true
+    },
+    "MathlibExt/CategoryTheory/ComposableArrows/Edge.lean": {
+      "sha256": "7053bdddd3b06f3c7913a3857349b868a3fbf50f4f7c6eb0d093a4eb52f2db61",
+      "compiled_source_sha256": "7053bdddd3b06f3c7913a3857349b868a3fbf50f4f7c6eb0d093a4eb52f2db61",
+      "identical": true
+    },
+    "MathlibExt/Algebra/Homology/ShortComplex/ShortExactSequences.lean": {
+      "sha256": "b401874679b2ec23584610d8c53172a4abacc5062a6ff863db596fb0b4986925",
+      "compiled_source_sha256": "b401874679b2ec23584610d8c53172a4abacc5062a6ff863db596fb0b4986925",
+      "identical": true
+    },
+    "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean": {
+      "sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "compiled_source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "identical": true
+    },
+    "MathlibExt/Topology/Category/TopPair.lean": {
+      "sha256": "89723dea4bc2eef8e6a196491bb235a4f8ed8f458a424f4f80c931f26375ce15",
+      "compiled_source_sha256": "89723dea4bc2eef8e6a196491bb235a4f8ed8f458a424f4f80c931f26375ce15",
+      "identical": true
+    },
+    "MathlibExt/Algebra/Homology/ShortComplex/CokernelSequence.lean": {
+      "sha256": "88f7bae04f2cc13c1624b1212a10752c62589116164f20cf1ebc0b9d12ecf94d",
+      "compiled_source_sha256": "88f7bae04f2cc13c1624b1212a10752c62589116164f20cf1ebc0b9d12ecf94d",
+      "identical": true
+    },
+    "MathlibExt/AlgebraicTopology/SingularHomology/Integral.lean": {
+      "sha256": "e011a4db8daf47f14fcaf5a06a8a0f2a26031ac721e64a27d83f8e8261bacb17",
+      "compiled_source_sha256": "e011a4db8daf47f14fcaf5a06a8a0f2a26031ac721e64a27d83f8e8261bacb17",
+      "identical": true
+    }
+  },
+  "native_records": [
+    {
+      "id": "af_e439e8a2f56168357759f2fb",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/opposite-complexes-and-duality/native-complex-opposites/opposite-complex-functor.md",
+      "declaration": "HomologicalComplex.opFunctor",
+      "module": "Mathlib.Algebra.Homology.Opposite",
+      "signature": "HomologicalComplex.opFunctor.{u_1, v_1, u_2} {ι : Type u_1} (V : Type u_2) [CategoryTheory.Category.{v_1, u_2} V]\n  (c : ComplexShape ι) [CategoryTheory.Limits.HasZeroMorphisms V] :\n  CategoryTheory.Functor (HomologicalComplex V c)ᵒᵖ (HomologicalComplex Vᵒᵖ c.symm)",
+      "source_path": "Mathlib/Algebra/Homology/Opposite.lean",
+      "source_sha256": "9195cf9867897e74fb96ea7ce7a85b3c70ece6e429bf0f78396d77e46a042883"
+    },
+    {
+      "id": "af_1c1d3d28856bbc3ea79dea4e",
+      "path": "blueprint/roadmap/CategoryTheory/additive-and-abelian-categories/additive-yoneda-embedding/abelian-hom-presheaf/additive-hom-presheaf.md",
+      "declaration": "CategoryTheory.preadditiveYoneda",
+      "module": "Mathlib.CategoryTheory.Preadditive.Yoneda.Basic",
+      "signature": "CategoryTheory.preadditiveYoneda.{v, u} {C : Type u} [CategoryTheory.Category.{v, u} C] [CategoryTheory.Preadditive C] :\n  CategoryTheory.Functor C (CategoryTheory.Functor Cᵒᵖ AddCommGrpCat)",
+      "source_path": "Mathlib/CategoryTheory/Preadditive/Yoneda/Basic.lean",
+      "source_sha256": "f358deb3973d6e83804d931be76638a8aff0c4c44af370f90c136a8bf37a3921"
+    },
+    {
+      "id": "af_e8a73262b3e186d75f602cfe",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/additivity-and-linearity-of-homology/native-prolongation/map-complexes-by-a-functor.md",
+      "declaration": "CategoryTheory.Functor.mapHomologicalComplex",
+      "module": "Mathlib.Algebra.Homology.Additive",
+      "signature": "CategoryTheory.Functor.mapHomologicalComplex.{u_1, v_2, u_3, v_3, u_4} {ι : Type u_1} {W₁ : Type u_3} {W₂ : Type u_4}\n  [CategoryTheory.Category.{v_2, u_3} W₁] [CategoryTheory.Category.{v_3, u_4} W₂]\n  [CategoryTheory.Limits.HasZeroMorphisms W₁] [CategoryTheory.Limits.HasZeroMorphisms W₂]\n  (F : CategoryTheory.Functor W₁ W₂) [F.PreservesZeroMorphisms] (c : ComplexShape ι) :\n  CategoryTheory.Functor (HomologicalComplex W₁ c) (HomologicalComplex W₂ c)",
+      "source_path": "Mathlib/Algebra/Homology/Additive.lean",
+      "source_sha256": "7924138af634254f86ffb87c993a85647f76b04c9c5d1b8ec96721f063a095fb"
+    },
+    {
+      "id": "af_f26228e2db3eaf9478a5b394",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/additivity-and-linearity-of-homology/native-prolongation/prolonged-natural-transformation.md",
+      "declaration": "CategoryTheory.NatTrans.mapHomologicalComplex",
+      "module": "Mathlib.Algebra.Homology.Additive",
+      "signature": "CategoryTheory.NatTrans.mapHomologicalComplex.{u_1, v_2, u_3, v_3, u_4} {ι : Type u_1} {W₁ : Type u_3} {W₂ : Type u_4}\n  [CategoryTheory.Category.{v_2, u_3} W₁] [CategoryTheory.Category.{v_3, u_4} W₂]\n  [CategoryTheory.Limits.HasZeroMorphisms W₁] [CategoryTheory.Limits.HasZeroMorphisms W₂]\n  {F G : CategoryTheory.Functor W₁ W₂} [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms] (α : F ⟶ G)\n  (c : ComplexShape ι) : F.mapHomologicalComplex c ⟶ G.mapHomologicalComplex c",
+      "source_path": "Mathlib/Algebra/Homology/Additive.lean",
+      "source_sha256": "7924138af634254f86ffb87c993a85647f76b04c9c5d1b8ec96721f063a095fb"
+    },
+    {
+      "id": "af_30594d26b23276a69a579c0a",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/category-of-short-complexes/native-opposites-and-mapping/opposite-short-complex-functor.md",
+      "declaration": "CategoryTheory.ShortComplex.opFunctor",
+      "module": "Mathlib.Algebra.Homology.ShortComplex.Basic",
+      "signature": "CategoryTheory.ShortComplex.opFunctor.{v_1, u_1} (C : Type u_1) [CategoryTheory.Category.{v_1, u_1} C]\n  [CategoryTheory.Limits.HasZeroMorphisms C] :\n  CategoryTheory.Functor (CategoryTheory.ShortComplex C)ᵒᵖ (CategoryTheory.ShortComplex Cᵒᵖ)",
+      "source_path": "Mathlib/Algebra/Homology/ShortComplex/Basic.lean",
+      "source_sha256": "3634982385be4ed1822b37cacc3b212f9d7212cb537d6bc5b143fee56117c987"
+    },
+    {
+      "id": "af_bd1517e57550f4ae669605fa",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/category-of-short-complexes/native-opposites-and-mapping/map-short-complex-by-a-functor.md",
+      "declaration": "CategoryTheory.Functor.mapShortComplex",
+      "module": "Mathlib.Algebra.Homology.ShortComplex.Basic",
+      "signature": "CategoryTheory.Functor.mapShortComplex.{v_1, u_1, v_2, u_2} {C : Type u_1} {D : Type u_2}\n  [CategoryTheory.Category.{v_1, u_1} C] [CategoryTheory.Category.{v_2, u_2} D]\n  [CategoryTheory.Limits.HasZeroMorphisms C] [CategoryTheory.Limits.HasZeroMorphisms D] (F : CategoryTheory.Functor C D)\n  [F.PreservesZeroMorphisms] : CategoryTheory.Functor (CategoryTheory.ShortComplex C) (CategoryTheory.ShortComplex D)",
+      "source_path": "Mathlib/Algebra/Homology/ShortComplex/Basic.lean",
+      "source_sha256": "3634982385be4ed1822b37cacc3b212f9d7212cb537d6bc5b143fee56117c987"
+    },
+    {
+      "id": "af_54ad428f20cd9f3bf11a4d1d",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-functor.md",
+      "declaration": "HomologicalComplex.homCochainComplexFunctor",
+      "module": "MathlibExt.Algebra.Homology.HomCochainComplex",
+      "signature": "HomologicalComplex.homCochainComplexFunctor.{v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Preadditive C] (G : C) : CategoryTheory.Functor (ChainComplex C ℕ)ᵒᵖ (CochainComplex AddCommGrpCat ℕ)",
+      "source_path": "MathlibExt/Algebra/Homology/HomCochainComplex.lean",
+      "source_sha256": "d5b0aeb5e403b5d6619b2ad203f7cd358c6f23b0df25bb1d91955a014d174641",
+      "existing_credit_preserved": true
+    },
+    {
+      "id": "af_45cc6bfe2f2d220480cff0dd",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-bifunctor.md",
+      "declaration": "HomologicalComplex.homCochainComplexBifunctor",
+      "module": "MathlibExt.Algebra.Homology.HomCochainComplex",
+      "signature": "HomologicalComplex.homCochainComplexBifunctor.{v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Preadditive C] :\n  CategoryTheory.Functor C (CategoryTheory.Functor (ChainComplex C ℕ)ᵒᵖ (CochainComplex AddCommGrpCat ℕ))",
+      "source_path": "MathlibExt/Algebra/Homology/HomCochainComplex.lean",
+      "source_sha256": "d5b0aeb5e403b5d6619b2ad203f7cd358c6f23b0df25bb1d91955a014d174641",
+      "existing_credit_preserved": true
+    },
+    {
+      "id": "af_94b41a4552703be4047fd295",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-functor-obj-x.md",
+      "declaration": "HomologicalComplex.homCochainComplexFunctor_obj_X",
+      "module": "MathlibExt.Algebra.Homology.HomCochainComplex",
+      "signature": "HomologicalComplex.homCochainComplexFunctor_obj_X.{v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Preadditive C] (G : C) (K : ChainComplex C ℕ) (n : ℕ) :\n  ((HomologicalComplex.homCochainComplexFunctor C G).obj (Opposite.op K)).X n = ↧(K.X n ⟶ G)",
+      "source_path": "MathlibExt/Algebra/Homology/HomCochainComplex.lean",
+      "source_sha256": "d5b0aeb5e403b5d6619b2ad203f7cd358c6f23b0df25bb1d91955a014d174641",
+      "existing_credit_preserved": true
+    },
+    {
+      "id": "af_7e48a64a5ad61baaf62f0e7e",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-homology-functor.md",
+      "declaration": "HomologicalComplex.homCochainComplexHomologyFunctor",
+      "module": "MathlibExt.Algebra.Homology.HomCochainComplex",
+      "signature": "HomologicalComplex.homCochainComplexHomologyFunctor.{v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Preadditive C] (K : ChainComplex C ℕ) (n : ℕ) : CategoryTheory.Functor C AddCommGrpCat",
+      "source_path": "MathlibExt/Algebra/Homology/HomCochainComplex.lean",
+      "source_sha256": "d5b0aeb5e403b5d6619b2ad203f7cd358c6f23b0df25bb1d91955a014d174641",
+      "existing_credit_preserved": true
+    },
+    {
+      "id": "af_433c02f534b8362bc6c48c5e",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/exact-hom-cochain-sequences-in-both-input-direct/hom-cochain-short-complex.md",
+      "declaration": "HomologicalComplex.homCochainShortComplex",
+      "module": "MathlibExt.Algebra.Homology.HomCochainComplexShortExact",
+      "signature": "HomologicalComplex.homCochainShortComplex.{v, u} {C : Type u} [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Preadditive C] (S : CategoryTheory.ShortComplex (ChainComplex C ℕ)) (G : C) :\n  CategoryTheory.ShortComplex (CochainComplex AddCommGrpCat ℕ)",
+      "source_path": "MathlibExt/Algebra/Homology/HomCochainComplexShortExact.lean",
+      "source_sha256": "3dd98229fd3d7d2215c37b55871f9ce45426711dcbeebcdd0128bb500d602ca3",
+      "existing_credit_preserved": true
+    },
+    {
+      "id": "af_3fccce79a3202ac385531a2c",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/exact-hom-cochain-sequences-in-both-input-direct/hom-cochain-short-complex-short-exact-of.md",
+      "declaration": "HomologicalComplex.homCochainShortComplex_shortExact_of_degreewise_splitMono",
+      "module": "MathlibExt.Algebra.Homology.HomCochainComplexShortExact",
+      "signature": "HomologicalComplex.homCochainShortComplex_shortExact_of_degreewise_splitMono.{v, u} {C : Type u}\n  [CategoryTheory.Category.{v, u} C] [CategoryTheory.Abelian C] (S : CategoryTheory.ShortComplex (ChainComplex C ℕ))\n  (hS : S.ShortExact)\n  (hsplit : (n : ℕ) → CategoryTheory.SplitMono (S.map (HomologicalComplex.eval C (ComplexShape.down ℕ) n)).f) (G : C) :\n  (HomologicalComplex.homCochainShortComplex S G).ShortExact",
+      "source_path": "MathlibExt/Algebra/Homology/HomCochainComplexShortExact.lean",
+      "source_sha256": "3dd98229fd3d7d2215c37b55871f9ce45426711dcbeebcdd0128bb500d602ca3",
+      "existing_credit_preserved": true
+    },
+    {
+      "id": "af_4a600244f5fb8f333a4d753c",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/exact-hom-cochain-sequences-in-both-input-direct/hom-cochain-complex-bifunctor-of-functor.md",
+      "declaration": "HomologicalComplex.homCochainComplexBifunctorOfFunctor",
+      "module": "MathlibExt.Algebra.Homology.HomCochainComplexShortExact",
+      "signature": "HomologicalComplex.homCochainComplexBifunctorOfFunctor.{v, u, v', u'} {C : Type u} [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Preadditive C] {X : Type u'} [CategoryTheory.Category.{v', u'} X]\n  (K : CategoryTheory.Functor X (ChainComplex C ℕ)) :\n  CategoryTheory.Functor C (CategoryTheory.Functor Xᵒᵖ (CochainComplex AddCommGrpCat ℕ))",
+      "source_path": "MathlibExt/Algebra/Homology/HomCochainComplexShortExact.lean",
+      "source_sha256": "3dd98229fd3d7d2215c37b55871f9ce45426711dcbeebcdd0128bb500d602ca3",
+      "existing_credit_preserved": true
+    },
+    {
+      "id": "af_2d85c6e60aa429dcb02f5181",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/exact-hom-cochain-sequences-in-both-input-direct/hom-cochain-complex-coefficient-functor.md",
+      "declaration": "HomologicalComplex.homCochainComplexCoefficientFunctor",
+      "module": "MathlibExt.Algebra.Homology.HomCochainComplexShortExact",
+      "signature": "HomologicalComplex.homCochainComplexCoefficientFunctor.{v, u} {C : Type u} [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Preadditive C] (K : ChainComplex C ℕ) : CategoryTheory.Functor C (CochainComplex AddCommGrpCat ℕ)",
+      "source_path": "MathlibExt/Algebra/Homology/HomCochainComplexShortExact.lean",
+      "source_sha256": "3dd98229fd3d7d2215c37b55871f9ce45426711dcbeebcdd0128bb500d602ca3",
+      "existing_credit_preserved": true
+    }
+  ],
+  "cochain_conventions": [
+    "Hom cochains of unnormalized integral chains in Ab; arbitrary coefficient G",
+    "Positive dφ=φ∂ from native opposite-complex/additive-Yoneda construction",
+    "Cochainelements are all simplex functions, with no support restriction",
+    "Native cohomology uses the constructed upward-shape cochain complex",
+    "Degreewise split inclusion gives Hom short exactness; no chain splitting or injective-G hypothesis",
+    "The cohomological boundary has positive extension-coboundary sign",
+    "H^0 has zero incoming boundaries; its relative inclusion is injective",
+    "PEmpty and literal empty subtype are compared by their pair isomorphism"
+  ],
+  "ordinary_retirement": {
+    "statement": "af_e26fa587161133d5000dbcac",
+    "page": "Topology/algebraic-topology/homology-cohomology/cohomology-long-exact-sequence-pair",
+    "replaced_by": "af_2429490d5a591cec1e5c9784"
+  },
+  "retired_source_path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/cohomology-long-exact-sequence-pair.md",
+  "new_precise_successor": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/full-native-cohomology-sequence-comparison.md",
+  "planned_leaves": [
+    {
+      "id": "af_9f83852cf56644f1c408550b",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/positive-hom-cochain-model.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-functor.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-bifunctor.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/opposite-complexes-and-duality/native-complex-opposites/opposite-complex-functor.md",
+        "blueprint/roadmap/CategoryTheory/additive-and-abelian-categories/additive-yoneda-embedding/abelian-hom-presheaf/additive-hom-presheaf.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/additivity-and-linearity-of-homology/native-prolongation/map-complexes-by-a-functor.md"
+      ]
+    },
+    {
+      "id": "af_2e5482e684effec207f2ffc9",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochains-as-all-simplex-functions.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-simplex-sum-model.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-functor-obj-x.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/positive-hom-cochain-model.md"
+      ]
+    },
+    {
+      "id": "af_0c45e7a944f2a5655b5b20d1",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochain-coboundary-face-formula.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochains-as-all-simplex-functions.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/positive-hom-cochain-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-boundary-model.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_35324a370b552233fffc6b67",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/continuous-map-cochain-pullback.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochains-as-all-simplex-functions.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochain-coboundary-face-formula.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-space-map-model.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/exact-hom-cochain-sequences-in-both-input-direct/hom-cochain-complex-bifunctor-of-functor.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_640cadc080569b59ce27d8f6",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/coefficient-map-cochain-action.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochains-as-all-simplex-functions.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/positive-hom-cochain-model.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-bifunctor.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/additivity-and-linearity-of-homology/native-prolongation/prolonged-natural-transformation.md"
+      ]
+    },
+    {
+      "id": "af_77612b803080a058424441dd",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/native-degree-homology/homology-functor.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-in-concrete-abelian-categories/native-cycle-quotients/abelian-homology-isomorphism.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-short-complex/native-homology-map-data/homology-data-naturality.md"
+      ]
+    },
+    {
+      "id": "af_12e33a80734caf2ec9922aa5",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/absolute-singular-cohomology-native-dictionary.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochains-as-all-simplex-functions.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochain-coboundary-face-formula.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/continuous-map-cochain-pullback.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/coefficient-map-cochain-action.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md",
+        "blueprint/roadmap/Topology/not-yet-classified/integral/singular-integral-chain-functor.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-homology-functor.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_313fe027924b1b3a9d8034d0",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-pair-hom-cochain-family.md",
+      "kind": "def",
+      "depends_on": [
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/pair-short-exact-family/singular-pair-short-complex-functor.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/exact-hom-cochain-sequences-in-both-input-direct/hom-cochain-short-complex.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-bifunctor.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/category-of-short-complexes/native-opposites-and-mapping/opposite-short-complex-functor.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/category-of-short-complexes/native-opposites-and-mapping/map-short-complex-by-a-functor.md"
+      ]
+    },
+    {
+      "id": "af_a9ae5416fc67fdc741f25ffc",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-pair-inclusion-degreewise-split.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/integral-pair-short-exact-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/embedding-pair-image-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-simplex-sum-model.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-subspace-image-model.md"
+      ]
+    },
+    {
+      "id": "af_3c433eec5a6906e9daf60fc0",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-relative-cochain-short-exact.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-pair-hom-cochain-family.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-pair-inclusion-degreewise-split.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/pair-short-exact-family/singular-pair-short-complex-short-exact.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/exact-hom-cochain-sequences-in-both-input-direct/hom-cochain-short-complex-short-exact-of.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_51ada865500813d6b4bda69b",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-hom-cochains-as-restriction-kernel.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochains-as-all-simplex-functions.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-cokernel-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/embedding-pair-image-model.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-subspace-image-model.md"
+      ]
+    },
+    {
+      "id": "af_59b81d70f4e52d8bd191f2c2",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-kernel-cochain-subcomplex.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-hom-cochains-as-restriction-kernel.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochain-coboundary-face-formula.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-cokernel-model.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_8e67085326a0638516cb0b89",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-cochain-pullback-and-coefficients.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-hom-cochains-as-restriction-kernel.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-kernel-cochain-subcomplex.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/continuous-map-cochain-pullback.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/coefficient-map-cochain-action.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-space-map-model.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_d034eb11f4b24f1a6eb0122f",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-singular-cohomology-native-dictionary.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-kernel-cochain-subcomplex.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-cochain-pullback-and-coefficients.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-pair-hom-cochain-family.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_ff70b717b12ed3fc78dd906f",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extension-by-zero-cochain-section.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochains-as-all-simplex-functions.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/embedding-pair-image-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-pair-inclusion-degreewise-split.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_217bb55b8b0f105187c7505b",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-relative-cochain-short-exact.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-hom-cochains-as-restriction-kernel.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-kernel-cochain-subcomplex.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extension-by-zero-cochain-section.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_a314df2f75564f049ce52c1f",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extended-cocycle-coboundary-is-relative.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extension-by-zero-cochain-section.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochain-coboundary-face-formula.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_9b7f16f38ef264b3ca2e9f3e",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extended-coboundary-relative-cocycle.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extended-cocycle-coboundary-is-relative.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_eed2268fa41e9ab808fbce3e",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-extension-independence.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extended-cocycle-coboundary-is-relative.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extended-coboundary-relative-cocycle.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_ed98f07e2b008a58282cec8c",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-representative-independence.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extension-by-zero-cochain-section.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extended-cocycle-coboundary-is-relative.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extended-coboundary-relative-cocycle.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-extension-independence.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_fa18cf663f13d5071da30d81",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-class-homomorphism.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extended-cocycle-coboundary-is-relative.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extended-coboundary-relative-cocycle.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-extension-independence.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-representative-independence.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_62edaead61d4da21f2d3e884",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-cohomology-boundary-positive-formula.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-class-homomorphism.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/functorial-exact-six-term-homology-sequences/nat-trans-of-family.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/connecting-morphism-lifting-formula.md"
+      ]
+    },
+    {
+      "id": "af_aa4c6a2ed738e9112fe0dd1d",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cohomology-kernel-inclusion-lift.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-class-homomorphism.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_92db51e94623a9b8af0e5455",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/absolute-cohomology-kernel-restriction-lift.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/extension-by-zero-cochain-section.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_0b7831d5edf4c741fa0f26b7",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/subspace-cohomology-kernel-boundary-lift.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-class-homomorphism.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_a3a65f9b2656be42478e0c2f",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-degree-zero-cohomology-inclusion-injective.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_399114c1191387e07e0fadd8",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-boundary-pair-naturality.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/continuous-map-cochain-pullback.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-cochain-pullback-and-coefficients.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-class-homomorphism.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-naturality/connecting-morphism-naturality.md"
+      ]
+    },
+    {
+      "id": "af_2bdae45c96593d64ca63b3fb",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-boundary-coefficient-naturality.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/coefficient-map-cochain-action.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-cochain-pullback-and-coefficients.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-connecting-class-homomorphism.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-naturality/connecting-morphism-naturality.md"
+      ]
+    },
+    {
+      "id": "af_520e47850aaab6a0abfc9f43",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/degree-zero-cochains-as-point-functions.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochains-as-all-simplex-functions.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochain-coboundary-face-formula.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-simplex-sum-model.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_a39b2e07cb910367778c69c4",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-degree-zero-cohomology-point-description.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/degree-zero-cochains-as-point-functions.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-hom-cochains-as-restriction-kernel.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_e052f4afaacdc9589992c4c7",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/empty-space-cochains-and-cohomology-zero.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/singular-cochains-as-all-simplex-functions.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/native-cochain-cohomology-cocycle-quotient.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/empty-space-singular-chains/empty-space-singular-chain-complex-zero.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_edaddc5d0e8a394da7ba480c",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/empty-pair-cohomology-sequence-reduction.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-hom-cochains-as-restriction-kernel.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-kernel-cochain-subcomplex.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/empty-space-cochains-and-cohomology-zero.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-cokernel-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-pair-hom-cochain-family.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-singular-cohomology-native-dictionary.md"
+      ]
+    },
+    {
+      "id": "af_127ef36bf4187528e5e0c163",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-six-term-cohomology-segment-comparison.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/absolute-singular-cohomology-native-dictionary.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/contravariant-cochain-model/relative-singular-cohomology-native-dictionary.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-cohomology-boundary-positive-formula.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/functorial-exact-six-term-homology-sequences/exact-sequence-functor-of-family.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md"
+      ]
+    },
+    {
+      "id": "af_6fca8c04649764d769c93ecd",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/full-cohomology-sequence-complex.md",
+      "kind": "def",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-pair-hom-cochain-family.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cochain-short-exact-kernel-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-cohomology-boundary-positive-formula.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-boundary-pair-naturality.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-boundary-coefficient-naturality.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/chain-complex.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/quotient-homology-then-boundary-zero.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/boundary-then-inclusion-homology-zero.md"
+      ]
+    },
+    {
+      "id": "af_2429490d5a591cec1e5c9784",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/full-native-cohomology-sequence-comparison.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/full-cohomology-sequence-complex.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/native-six-term-cohomology-segment-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-degree-zero-cohomology-inclusion-injective.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-boundary-pair-naturality.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/cohomology-boundary-coefficient-naturality.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/empty-pair-cohomology-sequence-reduction.md",
+        "blueprint/roadmap/Algebra/modules/exact-sequence-groups.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/relative-cohomology-kernel-inclusion-lift.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/absolute-cohomology-kernel-restriction-lift.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-cohomology/relative-cochain-sequence/subspace-cohomology-kernel-boundary-lift.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md"
+      ]
+    }
+  ]
+}
