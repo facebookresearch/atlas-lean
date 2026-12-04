@@ -222,6 +222,30 @@ private noncomputable def jumpEquiv {j n : ℕ} (hj : 1 ≤ j) (hjn : j < n) :
               ⟨x.val, by have := x.isLt; omega⟩ := Fin.ext (show x.val - 1 + 1 = x.val by omega)
           simpa only [he] using hstep
 
+/-- In a line permutation of a nonempty line `Fin n`, either the first point is fixed or the
+jump length `j` is less than `n`. -/
+private theorem fixesFirst_or_lt {j n : ℕ} (hn : 0 < n) (p : LinePerm j n) :
+    FixesFirst hn p ∨ j < n := by
+  refine (first_fixed_or_jump p hn).imp_right fun h => ?_
+  exact h ▸ (p.val ⟨0, hn⟩).isLt
+
+open scoped Classical in
+/-- For `1 ≤ j`, `0 < n` and any `f : LinePerm j n → M` into an additive commutative monoid `M`,
+the sum of `f` over `LinePerm j n` is the sum of `f ∘ fixedEquiv` over `LinePerm j (n - 1)`
+(the permutations fixing the first point) plus, when `j < n`, the sum of `f ∘ jumpEquiv` over
+`LinePerm j (n - (j + 1))` (those starting with a jump); when `n ≤ j` the jump part is `0`. -/
+private theorem sum_linePerm {M : Type*} [AddCommMonoid M] {j n : ℕ} (hj : 1 ≤ j) (hn : 0 < n)
+    (f : LinePerm j n → M) :
+    ∑ p, f p = ∑ q : LinePerm j (n - 1), f (fixedEquiv j n hn q).val +
+      if hjn : j < n then ∑ q : LinePerm j (n - (j + 1)), f (jumpEquiv hj hjn q).val else 0 := by
+  rw [← (Equiv.sumCompl (FixesFirst hn)).sum_comp, Fintype.sum_sum_type,
+    ← (fixedEquiv j n hn).sum_comp]
+  congr 1
+  split_ifs with hjn
+  · exact ((jumpEquiv hj hjn).sum_comp _).symm
+  · exact Fintype.sum_eq_zero _ fun p =>
+      (p.property ((fixesFirst_or_lt hn p.val).resolve_right hjn)).elim
+
 private theorem card_linePerm (j n : ℕ) (hj : 1 ≤ j) :
     Nat.card (LinePerm j n) = fibonacciP j (n + 1) := by
   classical
@@ -233,24 +257,13 @@ private theorem card_linePerm (j n : ℕ) (hj : 1 ≤ j) :
         ⟨⟨identityLine j 0⟩, fun p => Subtype.ext (Equiv.ext fun x => Fin.elim0 x)⟩
       rw [Nat.card_unique, fibonacciP_eq_one j 1 le_rfl hj]
     · have hn' : 0 < n := by omega
-      have hfixed := Nat.card_congr (fixedEquiv j n hn')
-      by_cases hjn : j < n
-      · calc
-          Nat.card (LinePerm j n) =
-              Nat.card (LinePerm j (n - 1) ⊕ LinePerm j (n - (j + 1))) :=
-            Nat.card_congr (((fixedEquiv j n hn').sumCongr (jumpEquiv hj hjn)).trans
-              (Equiv.sumCompl (FixesFirst hn'))).symm
-          _ = fibonacciP j (n + 1) := by
-            rw [Nat.card_sum, ih (n - 1) (by omega), ih (n - (j + 1)) (by omega),
-              fibonacciP_rec j (n + 1) (by omega)]
-            congr 2 <;> omega
-      · have hfix (p : LinePerm j n) : FixesFirst hn' p := by
-          rcases first_fixed_or_jump p hn' with h | h
-          · exact h
-          · have := (p.val ⟨0, hn'⟩).isLt
-            omega
-        rw [← Nat.card_congr (Equiv.subtypeUnivEquiv hfix), ← hfixed,
-          ih (n - 1) (by omega), show n - 1 + 1 = n by omega]
+      rw [Nat.card_eq_fintype_card, Fintype.card_eq_sum_ones, sum_linePerm hj hn']
+      simp only [← Fintype.card_eq_sum_ones, ← Nat.card_eq_fintype_card]
+      split_ifs with hjn
+      · rw [ih (n - 1) (by omega), ih (n - (j + 1)) (by omega),
+          fibonacciP_rec j (n + 1) (by omega)]
+        congr 2 <;> omega
+      · rw [add_zero, ih (n - 1) (by omega), show n - 1 + 1 = n by omega]
         by_cases he : n = j
         · subst n
           rw [fibonacciP_rec j (j + 1) (by omega)]
@@ -518,39 +531,24 @@ private theorem lineExcedancePolynomial_eq (j n : ℕ) (hj : 1 ≤ j) :
         ⟨⟨identityLine j 0⟩, fun p => Subtype.ext (Equiv.ext fun x => Fin.elim0 x)⟩
       simp [lineExcedancePolynomial, excedanceCount_eq_sum, oneTBonacciPolynomial_zero]
     | succ n =>
-      let fixed := fixedEquiv j (n + 1) (Nat.succ_pos n)
-      have hfixed (p : LinePerm j n) :
-          excedanceCount (n + 1) (fixed p).val.val = excedanceCount n p.val := by
+      have hfixed (p : LinePerm j (n + 1 - 1)) :
+          excedanceCount (n + 1) (fixedEquiv j (n + 1) (Nat.succ_pos n) p).val.val =
+            excedanceCount (n + 1 - 1) p.val := by
         change excedanceCount (n + 1) (appendLine _ (identityLine j 1) p).val.val = _
         rw [excedanceCount_appendLine]
         simp [excedanceCount_eq_sum, identityLine]
-      by_cases h : j ≤ n
-      · let t := n + 1 - (j + 1)
-        let jump := jumpEquiv hj (Nat.lt_succ_of_le h)
-        let e := (fixed.sumCongr jump).trans (Equiv.sumCompl (FixesFirst (Nat.succ_pos n)))
-        have hjump (p : LinePerm j t) :
-            excedanceCount (n + 1) (jump p).val.val = 1 + excedanceCount t p.val := by
-          change excedanceCount (n + 1) (appendLine _ (cycleLine j) p).val.val = _
-          rw [excedanceCount_appendLine, excedanceCount_cycleLine hj]
-        rw [lineExcedancePolynomial, ← e.sum_comp, Fintype.sum_sum_type]
-        change (∑ p : LinePerm j n,
-          (Polynomial.X : Polynomial ℕ) ^ excedanceCount (n + 1) (fixed p).val.val) +
-          (∑ p : LinePerm j t, Polynomial.X ^ excedanceCount (n + 1) (jump p).val.val) = _
-        simp only [hfixed, hjump, pow_add, pow_one, ← Finset.mul_sum]
-        change lineExcedancePolynomial j n + Polynomial.X * lineExcedancePolynomial j t = _
-        rw [ih n (by omega), ih t (by dsimp [t]; omega),
-          oneTBonacciPolynomial_succ_of_le j n h, show t = n - j from Nat.succ_sub_succ_eq_sub n j]
-      · have hall (p : LinePerm j (n + 1)) : FixesFirst (Nat.succ_pos n) p := by
-          rcases first_fixed_or_jump p (Nat.succ_pos n) with h₀ | h₀
-          · exact h₀
-          · have := (p.val ⟨0, Nat.succ_pos n⟩).isLt
-            omega
-        let e := fixed.trans (Equiv.subtypeUnivEquiv hall)
-        rw [lineExcedancePolynomial, ← e.sum_comp]
-        change (∑ p : LinePerm j n,
-          (Polynomial.X : Polynomial ℕ) ^ excedanceCount (n + 1) (fixed p).val.val) = _
-        simp only [hfixed]
-        exact (ih n (by omega)).trans (oneTBonacciPolynomial_succ_of_lt j n (by omega)).symm
+      have hjump (hjn : j < n + 1) (p : LinePerm j (n + 1 - (j + 1))) :
+          excedanceCount (n + 1) (jumpEquiv hj hjn p).val.val =
+            1 + excedanceCount (n + 1 - (j + 1)) p.val := by
+        change excedanceCount (n + 1) (appendLine _ (cycleLine j) p).val.val = _
+        rw [excedanceCount_appendLine, excedanceCount_cycleLine hj]
+      rw [lineExcedancePolynomial, sum_linePerm hj (Nat.succ_pos n)]
+      simp only [hfixed, hjump, pow_add, pow_one, ← Finset.mul_sum,
+        ← lineExcedancePolynomial.eq_1, ih (n + 1 - 1) (by omega), Nat.add_sub_cancel]
+      split_ifs with hjn
+      · rw [ih (n + 1 - (j + 1)) (by omega), oneTBonacciPolynomial_succ_of_le j n (by omega),
+          Nat.succ_sub_succ_eq_sub n j]
+      · rw [add_zero, oneTBonacciPolynomial_succ_of_lt j n (by omega)]
 
 private theorem excedanceCount_multiplePermEquiv {m j i r : ℕ} (hr : r < m)
     (p : ∀ a : Fin m, LinePerm j (residueSize i r a)) :
@@ -806,10 +804,6 @@ private theorem lineStarts_spec (j : ℕ) (hj : 1 ≤ j) (n : ℕ) :
     by_cases hn : 0 < n
     · have fixedLen : 1 + (n - 1) = n := by omega
       have jumpLen (hjn : j < n) : j + 1 + (n - (j + 1)) = n := by omega
-      have jump_lt (p : LinePerm j n) (hf : ¬ FixesFirst hn p) : j < n := by
-        have hh := (first_fixed_or_jump p hn).resolve_left hf
-        have hlt := (p.val ⟨0, hn⟩).isLt
-        rwa [hh] at hlt
       constructor
       · intro p
         by_cases hf : FixesFirst hn p
@@ -819,7 +813,7 @@ private theorem lineStarts_spec (j : ℕ) (hj : 1 ≤ j) (n : ℕ) :
           rw [← hq, upStarts_fixedEquiv]
           have h := (startsFit_image_add_iff j 1 (n - 1) _).mpr ((ih _ (by omega)).1 q)
           simpa only [fixedLen] using h
-        · have hjn := jump_lt p hf
+        · have hjn := (fixesFirst_or_lt hn p).resolve_left hf
           let e := jumpEquiv hj hjn
           let q := e.symm ⟨p, hf⟩
           have hq : (e q).val = p := congrArg Subtype.val (e.apply_symm_apply ⟨p, hf⟩)

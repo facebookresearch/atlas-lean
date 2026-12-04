@@ -28,7 +28,6 @@ Estimating a policy's value and learning a good policy from a fixed batch of dat
 - [Importance-sampling estimates of a target policy's value from behavior-policy data](importance-sampling-estimates.md)
 - [Recursive form of the step-wise importance-sampling estimate](step-is-recursion.md)
 - [The H-step value is the expected discounted return of trajectories with random rewards](integral-discounted-return-eq-h-step-val.md)
-- [Bellman-consistent distribution-shift coefficient of a policy and a value class](bellman-consistent-distribution-shift-2.md)
 - [The Bellman-consistent coefficient never exceeds the density ratio](bellman-consistent-distribution-shift-le.md)
 - [A finite Bellman-consistent coefficient at the occupancy bounds the evaluation error](abs-expect-sub-stoch-value-le.md)
 - [Single-policy concentrability bounds the Bellman-consistent coefficient at the occupancy](bellman-consistent-distribution-shift-oc.md)
