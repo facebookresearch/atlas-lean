@@ -29,6 +29,8 @@ The monoidal structure is the full-subcategory structure
 `cartesianMonoidal` retains Mathlib's chosen terminal object, products, and
 projections and gives this same monoidal superclass to the Cartesian structure
 needed by native group objects. No alternative internal Hom is selected.
+Consumers should enable `attribute [local instance] Sheaf.cartesianMonoidal`
+when using the group operations and Cartesian-coordinate lemmas below.
 -/
 
 @[expose] public section
@@ -53,6 +55,7 @@ abbrev cartesianMonoidal : CartesianMonoidalCategory (Sheaf J (Type w)) :=
 
 attribute [local instance] cartesianMonoidal
 
+/-- The sheaf inclusion uses its native strict monoidal structure, with identity comparisons. -/
 local instance : (sheafToPresheaf J (Type w)).Monoidal :=
   ObjectProperty.monoidalι _
 
@@ -104,7 +107,7 @@ def unitsInclusion (M : Mon (Sheaf J (Type w))) : (unitsGroup J M).X ⟶ M.X :=
       naturality _ _ _ := by ext; rfl }
 
 /-- The units inclusion of an internal monoid sheaf preserves the unit. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem unitsInclusion_one (M : Mon (Sheaf J (Type w))) :
     η[(unitsGroup J M).X] ≫ unitsInclusion J M = η[M.X] := by
   apply (sheafToPresheaf J (Type w)).map_injective
@@ -112,7 +115,7 @@ theorem unitsInclusion_one (M : Mon (Sheaf J (Type w))) :
   rfl
 
 /-- The units inclusion of an internal monoid sheaf preserves multiplication. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem unitsInclusion_mul (M : Mon (Sheaf J (Type w))) :
     μ[(unitsGroup J M).X] ≫ unitsInclusion J M =
       (unitsInclusion J M ⊗ₘ unitsInclusion J M) ≫ μ[M.X] := by
@@ -150,14 +153,14 @@ def automorphismInclusion (X : Sheaf J (Type w)) [Closed X] :
 
 /-- For any site and closed sheaf `X`, the automorphism inclusion sends the
 internal group identity to `MonoidalClosed.id X`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem automorphismInclusion_one (X : Sheaf J (Type w)) [Closed X] :
     η[(automorphismGroup J X).X] ≫ automorphismInclusion J X = MonoidalClosed.id X :=
   unitsInclusion_one J (MonoidalClosed.endMon X)
 
 /-- For any site and closed sheaf `X`, the automorphism inclusion carries
 internal group multiplication to `MonoidalClosed.comp X X X`, first factor first. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem automorphismInclusion_mul (X : Sheaf J (Type w)) [Closed X] :
     μ[(automorphismGroup J X).X] ≫ automorphismInclusion J X =
       (automorphismInclusion J X ⊗ₘ automorphismInclusion J X) ≫

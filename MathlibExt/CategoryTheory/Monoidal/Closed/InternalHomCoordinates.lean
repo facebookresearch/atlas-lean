@@ -36,6 +36,7 @@ are the inverses of the chosen finite-product comparison maps. -/
 def ihomMonoidal (A : C) [Closed A] : (ihom A).Monoidal :=
   Functor.Monoidal.ofChosenFiniteProducts _
 
+/-- Use the canonical finite-product monoidal structure for the fixed right adjoint `ihom A`. -/
 local instance (A : C) [Closed A] : (ihom A).Monoidal := ihomMonoidal A
 
 /-- With only `A` closed, uncurrying the canonical product comparison of

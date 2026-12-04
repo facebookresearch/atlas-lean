@@ -31,26 +31,26 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 /-- For a monoid object `M` in a Cartesian monoidal category and a global
 element `a : 𝟙_ C ⟶ M`, left translation is `(toUnit M ≫ a) * 𝟙 M`,
 namely `x ↦ a * x`. -/
-def leftTranslationByPoint (M : C) [MonObj M] (a : 𝟙_ C ⟶ M) : M ⟶ M :=
+def mulLeft (M : C) [MonObj M] (a : 𝟙_ C ⟶ M) : M ⟶ M :=
   (toUnit M ≫ a) * 𝟙 M
 
 /-- For a global monoid element `a` and any probe map `q : W ⟶ M`,
 postcomposing with left translation gives `(toUnit W ≫ a) * q`. -/
 @[reassoc]
-theorem comp_leftTranslationByPoint (M : C) [MonObj M] (a : 𝟙_ C ⟶ M)
+theorem comp_mulLeft (M : C) [MonObj M] (a : 𝟙_ C ⟶ M)
     {W : C} (q : W ⟶ M) :
-    q ≫ leftTranslationByPoint M a = (toUnit W ≫ a) * q := by
-  simp [leftTranslationByPoint, comp_mul]
+    q ≫ mulLeft M a = (toUnit W ≫ a) * q := by
+  simp [mulLeft, comp_mul]
 
 /-- A monoidal functor between Cartesian monoidal categories carries left
 translation of a monoid object by `a` to left translation of its image
 monoid by `ε F ≫ F.map a`. -/
-theorem map_leftTranslationByPoint
+theorem map_mulLeft
     {D : Type u'} [Category.{v'} D] [CartesianMonoidalCategory D]
     (F : C ⥤ D) [F.Monoidal] (M : C) [MonObj M] (a : 𝟙_ C ⟶ M) :
-    F.map (leftTranslationByPoint M a) =
-      leftTranslationByPoint (F.obj M) (Functor.LaxMonoidal.ε F ≫ F.map a) := by
-  simp only [leftTranslationByPoint, Functor.map_mul, F.map_id, F.map_comp]
+    F.map (mulLeft M a) =
+      mulLeft (F.obj M) (Functor.LaxMonoidal.ε F ≫ F.map a) := by
+  simp only [mulLeft, Functor.map_mul, F.map_id, F.map_comp]
   congr 1
   rw [← Category.assoc, Functor.Monoidal.toUnit_ε]
 

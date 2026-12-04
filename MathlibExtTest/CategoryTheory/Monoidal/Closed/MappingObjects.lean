@@ -61,7 +61,7 @@ example {P A : C} [Closed A] (e : P ≅ 𝟙_ C) :
     (pointedHomEquiv A A e).symm (e.hom ≫ MonoidalClosed.id A) = 𝟙 A := by
   rw [← pointedHomEquiv_id, Equiv.symm_apply_apply]
 
-example {P : C} [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C) (X : C) :
+example {P : C} [Closed P] (e : P ≅ 𝟙_ C) (X : C) :
     (pointedIhomIso e).hom.app X ≫ (pointedIhomIso e).inv.app X = 𝟙 _ := by
   simp
 
@@ -72,7 +72,7 @@ example (A B : C) [Closed A] [Closed B] [Closed (A ⊗ B)] {X Y : C} (f : X ⟶ 
 example {A B X : C} [Closed A] [Closed B] (a : A ⟶ B) (f : B ⟶ X) :
     curry' (a ≫ f) = curry' f ≫ (pre a).app X := curry'_pre a f
 
-example {P : C} [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C) (X : C) :
+example {P : C} [Closed P] (e : P ≅ 𝟙_ C) (X : C) :
     uncurry ((pointedIhomIso e).inv.app X) = e.hom ▷ X ≫ (λ_ X).hom :=
   pointedIhomIso_inv_uncurry e X
 
@@ -84,7 +84,7 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 
 noncomputable local instance (A : C) [Closed A] : (ihom A).Monoidal := ihomMonoidal A
 
-example {P : C} [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C) (X : C) :
+example {P : C} [Closed P] (e : P ≅ 𝟙_ C) (X : C) :
     (pointedIhomIso e).inv.app X = curry (CartesianMonoidalCategory.snd P X) :=
   pointedIhomIso_inv_eq_curry_snd e X
 
@@ -156,12 +156,12 @@ example (A B : C) [Closed A] [Closed B] {X : C}
     uncurry' (p ≫ (ihomInterchange A B).hom.app X) =
       curry ((β_ A B).inv ≫ uncurry (uncurry' p)) := uncurry'_ihomInterchange A B p
 
-example {A P X : C} [Closed A] [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C)
+example {A P X : C} [Closed A] [Closed P] (e : P ≅ 𝟙_ C)
     (f : A ⟶ X) :
     uncurry (f ≫ (pointedIhomIso e).inv.app X) =
       (β_ A P).inv ≫ uncurry (pointedHomEquiv A X e f) := pointedBase_uncurry e f
 
-example (A D X : C) [Closed A] [Closed D] {P : C} [Closed P] [Closed (𝟙_ C)]
+example (A D X : C) [Closed A] [Closed D] {P : C} [Closed P]
     (z : P ⟶ D) (e : P ≅ 𝟙_ C) (f : A ⟶ X)
     (γ : {γ : D ⟶ (ihom A).obj X // z ≫ γ = pointedHomEquiv A X e f}) :
     (basedPointedInterchangeEquiv A D X z e f).symm
