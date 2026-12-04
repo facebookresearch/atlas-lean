@@ -9,15 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Bioinformatics.LongestRunSubsequence
 public import CSLibExt.Computability.Complexity.Defs
-public import Domains.Biology.ComputationalBiology.LongestRunSubsequence
 public import Mathlib.Computability.Partrec
 
 /-!
 # Complexity of the longest run subsequence problem
 
 Strings, run subsequences and the decision form `HasRunSubseqOfLength S k` of Longest Run
-Subsequence (LRS) are those of `Domains.Biology.ComputationalBiology.LongestRunSubsequence`.
+Subsequence (LRS) are those of `CSLibExt.Bioinformatics.LongestRunSubsequence`.
 Complexity is stated with the repository's frameworks: decision problems on bitstrings, read
 through the canonical bitstring encoding (`lrsDec` is LRS over the symbols `ℕ`), NP-hardness
 `Cslib.Complexity.NPHard` (every problem in NP reduces to it by a polynomial-time many-one
@@ -45,7 +45,7 @@ Complexity, and Observation 6 with its proof).
 
 namespace WantedExt.Biology.ComputationalBiology.LongestRunSubsequenceWanted
 
-open Domains.Biology.ComputationalBiology.LongestRunSubsequence
+open Cslib.Bioinformatics.LongestRunSubsequence
 open MetaMathlibExt.BitstringEncoding (bitEncode)
 open MetaMathlibExt.ComplexityTheory (IsPolyTime)
 
