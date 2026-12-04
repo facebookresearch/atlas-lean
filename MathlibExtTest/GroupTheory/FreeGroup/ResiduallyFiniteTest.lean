@@ -40,6 +40,9 @@ theorem swap_generators_injective :
 theorem infinite_rank_residuallyFinite : Group.ResiduallyFinite (FreeGroup ℕ) :=
   inferInstance
 
+-- The residual-finiteness instance applies at finite rank too.
+example : Group.ResiduallyFinite (FreeGroup (Fin 2)) := inferInstance
+
 private def shift : (ℕ → Equiv.Perm Bool) →* (ℕ → Equiv.Perm Bool) :=
   MonoidHom.pi fun n ↦ Pi.evalMonoidHom (fun _ ↦ Equiv.Perm Bool) n.succ
 
