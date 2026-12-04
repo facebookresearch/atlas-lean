@@ -47,6 +47,7 @@ split diagram at a degree in the image of its shape embedding.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
+open scoped ZeroObject
 open CategoryTheory.DerivedCoyoneda
 
 namespace MathlibExtTest.PositiveCoefficientResolutionValue
@@ -82,14 +83,18 @@ private theorem rationalSequence_exact : Function.Exact integerInclusion rationa
 
 private theorem rationalSequence_comp : integerInclusion ≫ rationalQuotient = 0 := by
   apply ModuleCat.hom_ext
-  ext n
+  apply LinearMap.ext
+  intro n
+  change rationalQuotient.hom (integerInclusion.hom n) = 0
   exact rationalSequence_exact.apply_apply_eq_zero n
 
 private instance integerInclusion_mono : Mono integerInclusion :=
   (ModuleCat.mono_iff_injective _).mpr (by
     intro x y h
     have h' : (x : ℚ) = (y : ℚ) := by
-      simpa only [integerInclusion, LinearMap.toSpanSingleton_apply, zsmul_one] using h
+      change (LinearMap.toSpanSingleton ℤ ℚ 1) x =
+        (LinearMap.toSpanSingleton ℤ ℚ 1) y at h
+      simpa only [LinearMap.toSpanSingleton_apply, zsmul_eq_mul, mul_one] using h
     exact_mod_cast h')
 
 private instance rationalQuotient_epi : Epi rationalQuotient :=
@@ -115,7 +120,14 @@ private def resolutionDifferential : ∀ n, resolutionTerm n ⟶ resolutionTerm 
 private def rationalCocomplex : CochainComplex C ℕ :=
   CochainComplex.of resolutionTerm resolutionDifferential (by
     intro n
-    cases n <;> simp only [resolutionDifferential, comp_zero, zero_comp])
+    cases n with
+    | zero =>
+      change rationalQuotient ≫ (0 : QZ ⟶ (0 : C)) = 0
+      exact comp_zero
+    | succ n =>
+      change (0 : resolutionTerm (n + 1) ⟶ resolutionTerm (n + 2)) ≫
+        (0 : resolutionTerm (n + 2) ⟶ resolutionTerm (n + 3)) = 0
+      exact zero_comp)
 
 private theorem rationalCocomplex_d_zero_one : rationalCocomplex.d 0 1 = rationalQuotient := by
   rfl
@@ -154,10 +166,14 @@ private def rationalResolution : InjectiveResolution Z where
         · refine (ShortComplex.exact_and_mono_f_iff_of_iso ?_).mpr
             ⟨rationalSequence_shortExact.exact, inferInstance⟩
           refine ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_
-          · simp only [rationalAugmentation,
-              CochainComplex.fromSingle₀Equiv_symm_apply_f_zero,
-              Category.id_comp, Category.comp_id]
-          · simp only [rationalCocomplex_d_zero_one, Category.id_comp, Category.comp_id]
+          · have haug : rationalAugmentation.f 0 = integerInclusion :=
+              CochainComplex.fromSingle₀Equiv_symm_apply_f_zero _ _
+            change 𝟙 _ ≫ integerInclusion = rationalAugmentation.f 0 ≫ 𝟙 _
+            exact (Category.id_comp integerInclusion).trans
+              (haug.symm.trans (Category.comp_id _).symm)
+          · change 𝟙 _ ≫ rationalQuotient = rationalCocomplex.d 0 1 ≫ 𝟙 _
+            exact (Category.id_comp rationalQuotient).trans
+              (rationalCocomplex_d_zero_one.symm.trans (Category.comp_id _).symm)
         all_goals rfl
     | succ n =>
         rw [quasiIsoAt_iff_exactAt]
@@ -171,7 +187,8 @@ private abbrev fifth : Z5 ⟶ QZ := ModuleCat.ofHom fifthCharacter.toIntLinearMa
 private abbrev twoFifths : Z5 ⟶ QZ := fifth + fifth
 
 private theorem fifth_value : fifth.hom (1 : ZMod 5) = ((1 / 5 : ℚ) : AddCircle (1 : ℚ)) := by
-  simpa only [fifth, AddMonoidHom.coe_toIntLinearMap, CharacterModule.int.divByNat,
+  change fifthCharacter (1 : ZMod 5) = ((1 / 5 : ℚ) : AddCircle (1 : ℚ))
+  simpa only [fifthCharacter, CharacterModule.int.divByNat, Int.cast_one,
     LinearMap.toSpanSingleton_apply_one, one_div] using
       ZMod.lift_coe 5
         ⟨CharacterModule.int.divByNat 5, CharacterModule.int.divByNat_self 5⟩ (1 : ℤ)
@@ -197,7 +214,7 @@ private theorem hom_five_to_rationals_eq_zero (f : Z5 ⟶ Q) : f = 0 := by
     rw [← map_nsmul]
     rw [show (5 : ℕ) • (1 : ZMod 5) = 0 by decide, map_zero]
   have h5' : (5 : ℚ) * f.hom (1 : ZMod 5) = 0 := by
-    simpa only [nsmul_eq_mul] using h5
+    simpa only [nsmul_eq_mul, Nat.cast_ofNat] using h5
   have h1 : f.hom (1 : ZMod 5) = 0 :=
     (mul_eq_zero.mp h5').resolve_left (by norm_num)
   apply ModuleCat.hom_ext
@@ -206,7 +223,7 @@ private theorem hom_five_to_rationals_eq_zero (f : Z5 ⟶ Q) : f = 0 := by
   obtain ⟨n, hn⟩ := ZMod.intCast_surjective (n := 5) a
   rw [← hn]
   have hmap : f.hom (n : ZMod 5) = n • f.hom (1 : ZMod 5) := by
-    simpa only [zsmul_one] using map_zsmul f.hom (1 : ZMod 5) n
+    simpa only [zsmul_one] using map_zsmul f.hom n (1 : ZMod 5)
   rw [hmap, h1, zsmul_zero]
 
 private theorem fifth_cycle : fifth ≫ rationalResolution.cocomplex.d 1 2 = 0 := by
@@ -223,10 +240,22 @@ private abbrev fifthExt : Abelian.Ext Z5 Z 1 :=
 private abbrev twoFifthsExt : Abelian.Ext Z5 Z 1 :=
   rationalResolution.extMk twoFifths 2 rfl twoFifths_cycle
 
+private theorem extOne_zero_has_boundary {X Y : C} (I : InjectiveResolution Y)
+    (f : X ⟶ I.cocomplex.X 1) (hf : f ≫ I.cocomplex.d 1 2 = 0)
+    (h : I.extMk f 2 rfl hf = 0) :
+    ∃ g : X ⟶ I.cocomplex.X 0, g ≫ I.cocomplex.d 0 1 = f :=
+  (I.extMk_eq_zero_iff f 2 rfl hf 0 rfl).mp h
+
+private theorem extMk_congr_hom {X Y : C} (I : InjectiveResolution Y) (n : ℕ)
+    (f g : X ⟶ I.cocomplex.X n) (hf : f ≫ I.cocomplex.d n (n + 1) = 0)
+    (hg : g ≫ I.cocomplex.d n (n + 1) = 0) (h : f = g) :
+    I.extMk f (n + 1) rfl hf = I.extMk g (n + 1) rfl hg := by
+  cases h
+  rfl
+
 private theorem fifthExt_ne_zero : fifthExt ≠ 0 := by
   intro h
-  obtain ⟨g, hg⟩ :=
-    (rationalResolution.extMk_eq_zero_iff fifth 2 rfl fifth_cycle 0 rfl).mp h
+  obtain ⟨g, hg⟩ := extOne_zero_has_boundary rationalResolution fifth fifth_cycle h
   have hg0 : g = 0 := hom_five_to_rationals_eq_zero g
   rw [hg0, zero_comp] at hg
   exact fifth_ne_zero hg.symm
@@ -237,9 +266,15 @@ private def doubleRationalResolution : InjectiveResolution.Hom
     rationalResolution rationalResolution doubleIntegers where
   hom := 𝟙 rationalResolution.cocomplex + 𝟙 rationalResolution.cocomplex
   ι_f_zero_comp_hom_f_zero := by
-    rw [CochainComplex.single₀_map_f_zero]
-    simp only [doubleIntegers, HomologicalComplex.add_f_apply, HomologicalComplex.id_f,
-      Preadditive.comp_add, Preadditive.add_comp, Category.comp_id, Category.id_comp]
+    have hcoeff : ((CochainComplex.single₀ C).map doubleIntegers).f 0 =
+        𝟙 (((CochainComplex.single₀ C).obj Z).X 0) +
+          𝟙 (((CochainComplex.single₀ C).obj Z).X 0) := by
+      dsimp only [doubleIntegers]
+      rw [CategoryTheory.Functor.map_add, CategoryTheory.Functor.map_id,
+        HomologicalComplex.add_f_apply, HomologicalComplex.id_f]
+    rw [hcoeff, HomologicalComplex.add_f_apply, HomologicalComplex.id_f]
+    simp only [Preadditive.comp_add, Preadditive.add_comp,
+      Category.comp_id, Category.id_comp]
 
 private theorem fifth_postcomp_double :
     fifth ≫ doubleRationalResolution.hom.f 1 = twoFifths := by
@@ -249,8 +284,11 @@ private theorem fifth_postcomp_double :
 private theorem fifthExt_coefficient :
     (Abelian.extFunctorObj Z5 1).map doubleIntegers fifthExt = twoFifthsExt := by
   change fifthExt.comp (Abelian.Ext.mk₀ doubleIntegers) (add_zero 1) = _
-  simpa only [fifthExt, twoFifthsExt, fifth_postcomp_double] using
-    rationalResolution.extMk_comp_mk₀ fifth 2 rfl fifth_cycle doubleRationalResolution
+  have h := rationalResolution.extMk_comp_mk₀ fifth 2 rfl fifth_cycle doubleRationalResolution
+  exact h.trans (extMk_congr_hom rationalResolution 1
+    (fifth ≫ doubleRationalResolution.hom.f 1) twoFifths
+    ((congrArg (fun m => m ≫ rationalResolution.cocomplex.d 1 2)
+      fifth_postcomp_double).trans twoFifths_cycle) twoFifths_cycle fifth_postcomp_double)
 
 /-- The seed uses the actual cycle and native homology projection before the comparison. -/
 private def derivedSeed (X : C) {Y : C} (I : InjectiveResolution Y) (n : ℕ)
@@ -312,8 +350,10 @@ example : rightDerivedCoyonedaObjAddEquiv Z5 rationalResolution 1
     (((preadditiveCoyoneda.obj (Opposite.op Z5)).rightDerived 1).map
       doubleIntegers positiveDerivedSeed) = twoFifthsExt := by
   rw [rightDerivedCoyonedaObjAddEquiv_naturality Z5 rationalResolution 1
-    rationalResolution doubleRationalResolution positiveDerivedSeed,
-    comparison_derivedSeed]
+    rationalResolution doubleRationalResolution positiveDerivedSeed]
+  have hseed : rightDerivedCoyonedaObjAddEquiv Z5 rationalResolution 1 positiveDerivedSeed =
+      fifthExt := comparison_derivedSeed Z5 rationalResolution 1 fifth fifth_cycle
+  rw [hseed]
   exact fifthExt_coefficient
 
 private abbrev sixResolution : InjectiveResolution Z6 := injectiveResolution Z6
@@ -327,7 +367,10 @@ private abbrev sixRepresentative (x : ZMod 6) : Z ⟶ sixResolution.cocomplex.X 
 
 private theorem sixRepresentative_cycle (x : ZMod 6) :
     sixRepresentative x ≫ sixResolution.cocomplex.d 0 1 = 0 := by
-  rw [sixRepresentative, Category.assoc, sixResolution.ι_f_zero_comp_complex_d, comp_zero]
+  have hcycle : sixInclusion ≫ sixResolution.cocomplex.d 0 1 = 0 :=
+    sixResolution.ι_f_zero_comp_complex_d
+  exact (Category.assoc (sixCoefficient x) sixInclusion _).trans
+    ((congrArg (fun m => sixCoefficient x ≫ m) hcycle).trans comp_zero)
 
 private abbrev sixExt (x : ZMod 6) : Abelian.Ext Z Z6 0 :=
   sixResolution.extMk (sixRepresentative x) 1 rfl (sixRepresentative_cycle x)
@@ -338,15 +381,22 @@ private def doubleSixResolution :
     InjectiveResolution.Hom sixResolution sixResolution doubleSix where
   hom := 𝟙 sixResolution.cocomplex + 𝟙 sixResolution.cocomplex
   ι_f_zero_comp_hom_f_zero := by
-    rw [CochainComplex.single₀_map_f_zero]
-    simp only [doubleSix, HomologicalComplex.add_f_apply, HomologicalComplex.id_f,
-      Preadditive.comp_add, Preadditive.add_comp, Category.comp_id, Category.id_comp]
+    have hcoeff : ((CochainComplex.single₀ C).map doubleSix).f 0 =
+        𝟙 (((CochainComplex.single₀ C).obj Z6).X 0) +
+          𝟙 (((CochainComplex.single₀ C).obj Z6).X 0) := by
+      dsimp only [doubleSix]
+      rw [CategoryTheory.Functor.map_add, CategoryTheory.Functor.map_id,
+        HomologicalComplex.add_f_apply, HomologicalComplex.id_f]
+    rw [hcoeff, HomologicalComplex.add_f_apply, HomologicalComplex.id_f]
+    simp only [Preadditive.comp_add, Preadditive.add_comp,
+      Category.comp_id, Category.id_comp]
 
 private theorem sixRepresentative_postcomp (x : ZMod 6) :
     sixRepresentative x ≫ doubleSixResolution.hom.f 0 = sixRepresentative (x + x) := by
   have hx : sixCoefficient (x + x) = sixCoefficient x + sixCoefficient x := by
     apply ModuleCat.hom_ext
-    ext z
+    apply LinearMap.ext
+    intro z
     change z • (x + x) = z • x + z • x
     exact smul_add z x x
   change sixRepresentative x ≫ (𝟙 _ + 𝟙 _) = _
@@ -358,9 +408,13 @@ private theorem sixRepresentative_postcomp (x : ZMod 6) :
 private theorem sixExt_coefficient (x : ZMod 6) :
     (Abelian.extFunctorObj Z 0).map doubleSix (sixExt x) = sixExt (x + x) := by
   change (sixExt x).comp (Abelian.Ext.mk₀ doubleSix) (add_zero 0) = _
-  simpa only [sixExt, sixRepresentative_postcomp] using
-    sixResolution.extMk_comp_mk₀ (sixRepresentative x) 1 rfl
-      (sixRepresentative_cycle x) doubleSixResolution
+  have h := sixResolution.extMk_comp_mk₀ (sixRepresentative x) 1 rfl
+    (sixRepresentative_cycle x) doubleSixResolution
+  exact h.trans (extMk_congr_hom sixResolution 0
+    (sixRepresentative x ≫ doubleSixResolution.hom.f 0) (sixRepresentative (x + x))
+    ((congrArg (fun m => m ≫ sixResolution.cocomplex.d 0 1)
+      (sixRepresentative_postcomp x)).trans (sixRepresentative_cycle (x + x)))
+    (sixRepresentative_cycle (x + x)) (sixRepresentative_postcomp x))
 
 private theorem sixExt_four_ne_zero : sixExt 4 ≠ 0 := by
   intro h
@@ -368,10 +422,14 @@ private theorem sixExt_four_ne_zero : sixExt 4 ≠ 0 := by
     DerivedCoyoneda.extMk_zero_eq_zero Z sixResolution (sixRepresentative_cycle 4) h
   have hc : sixCoefficient 4 ≫ sixInclusion = (0 : Z ⟶ Z6) ≫ sixInclusion :=
     hr.trans (zero_comp (f := sixInclusion)).symm
+  have : Mono sixInclusion := by
+    change Mono (sixResolution.ι.f 0)
+    infer_instance
   have hf : sixCoefficient 4 = 0 := (cancel_mono sixInclusion).mp hc
   have hv : (4 : ZMod 6) = 0 := by
-    simpa only [sixCoefficient, LinearMap.toSpanSingleton_apply_one] using
-      ConcreteCategory.congr_hom hf (1 : ℤ)
+    have hv := ConcreteCategory.congr_hom hf (1 : ℤ)
+    change (LinearMap.toSpanSingleton ℤ (ZMod 6) 4) 1 = 0 at hv
+    simpa only [LinearMap.toSpanSingleton_apply_one] using hv
   exact (by decide : (4 : ZMod 6) ≠ 0) hv
 
 example : (sixCoefficient 1).hom (1 : ℤ) = (1 : ZMod 6) := by
@@ -417,8 +475,12 @@ private def NatSplit : NatS.Splitting :=
 private abbrev NatSplits (n : ℕ) := NatSplit.map (HomologicalComplex.eval C (.up ℕ) n)
 private abbrev embedding := ComplexShape.embeddingUpNat
 private abbrev inImage := HomologicalComplex.extendDiagramSplitting NatS NatSplits embedding 0
-private abbrev firstCoordinateIso := NatU.extendXIso embedding (rfl : embedding.f 0 = (0 : ℤ))
-private abbrev middleCoordinateIso :=
+private abbrev firstCoordinateIso :
+    ((NatS.map (embedding.extendFunctor C)).map (eval C (.up ℤ) 0)).X₁ ≅ NatU.X 0 :=
+  NatU.extendXIso embedding (rfl : embedding.f 0 = (0 : ℤ))
+private abbrev middleCoordinateIso :
+    ((NatS.map (embedding.extendFunctor C)).map (eval C (.up ℤ) 0)).X₂ ≅
+      (NatU ⊞ NatU).X 0 :=
   (NatU ⊞ NatU).extendXIso embedding (rfl : embedding.f 0 = (0 : ℤ))
 
 private theorem inImage_retraction : inImage.r ≫ firstCoordinateIso.hom =
@@ -426,10 +488,14 @@ private theorem inImage_retraction : inImage.r ≫ firstCoordinateIso.hom =
   classical
   let h : ∃ n : ℕ, embedding.f n = (0 : ℤ) := ⟨0, rfl⟩
   have hn : Classical.choose h = 0 :=
-    embedding.injective (Classical.choose_spec h)
+    embedding.injective_f (Classical.choose_spec h)
   dsimp only [inImage]
   unfold HomologicalComplex.extendDiagramSplitting
   simp only [dif_pos h, hn]
+  dsimp only [ShortComplex.Splitting.ofIso, ShortComplex.Splitting.map,
+    ShortComplex.mapNatIso, ShortComplex.mapNatTrans, NatSplits, NatSplit,
+    ShortComplex.Splitting.ofHasBinaryBiproduct,
+    ComplexShape.Embedding.extendFunctorCompEvalIso]
   change (middleCoordinateIso.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 ≫
     firstCoordinateIso.inv) ≫ firstCoordinateIso.hom = _
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -439,10 +505,14 @@ private theorem inImage_section : inImage.s ≫ middleCoordinateIso.hom =
   classical
   let h : ∃ n : ℕ, embedding.f n = (0 : ℤ) := ⟨0, rfl⟩
   have hn : Classical.choose h = 0 :=
-    embedding.injective (Classical.choose_spec h)
+    embedding.injective_f (Classical.choose_spec h)
   dsimp only [inImage]
   unfold HomologicalComplex.extendDiagramSplitting
   simp only [dif_pos h, hn]
+  dsimp only [ShortComplex.Splitting.ofIso, ShortComplex.Splitting.map,
+    ShortComplex.mapNatIso, ShortComplex.mapNatTrans, NatSplits, NatSplit,
+    ShortComplex.Splitting.ofHasBinaryBiproduct,
+    ComplexShape.Embedding.extendFunctorCompEvalIso]
   change (firstCoordinateIso.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫
     middleCoordinateIso.inv) ≫ middleCoordinateIso.hom = _
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -457,20 +527,29 @@ example : ((biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ middleCoordinateIso.inv
     inImage.r ≫ firstCoordinateIso.hom).hom (1 : ℤ) = (1 : ℤ) := by
   have h : (biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ middleCoordinateIso.inv ≫
       inImage.r ≫ firstCoordinateIso.hom = 𝟙 Z := by
-    rw [inImage_retraction]
-    simp only [Iso.inv_hom_id_assoc, ← HomologicalComplex.comp_f, biprod.inl_fst,
-      HomologicalComplex.id_f]
-  exact ConcreteCategory.congr_hom h (1 : ℤ)
+    have hr := congrArg
+      (fun m => (biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ middleCoordinateIso.inv ≫ m)
+      inImage_retraction
+    have hb : (biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫
+        (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 (NatU.X 0) :=
+      by simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
+        HomologicalComplex.congr_hom (biprod.inl_fst (X := NatU) (Y := NatU)) 0
+    simpa only [Category.assoc, Iso.inv_hom_id_assoc, hb] using hr
+  simpa only [ConcreteCategory.id_apply] using ConcreteCategory.congr_hom h (1 : ℤ)
 
 example : (firstCoordinateIso.inv ≫ inImage.s ≫ middleCoordinateIso.hom ≫
     (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0).hom (1 : ℤ) = (1 : ℤ) := by
   have h : firstCoordinateIso.inv ≫ inImage.s ≫ middleCoordinateIso.hom ≫
       (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 Z := by
-    rw [← Category.assoc inImage.s middleCoordinateIso.hom
-      ((biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0), inImage_section]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc, ← HomologicalComplex.comp_f,
-      biprod.inr_snd, HomologicalComplex.id_f]
-  exact ConcreteCategory.congr_hom h (1 : ℤ)
+    have hs := congrArg
+      (fun m => firstCoordinateIso.inv ≫ m ≫ (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0)
+      inImage_section
+    have hb : (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫
+        (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 (NatU.X 0) :=
+      by simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
+        HomologicalComplex.congr_hom (biprod.inr_snd (X := NatU) (Y := NatU)) 0
+    simpa only [Category.assoc, Iso.inv_hom_id_assoc, hb] using hs
+  simpa only [ConcreteCategory.id_apply] using ConcreteCategory.congr_hom h (1 : ℤ)
 
 #print axioms fifthExt_ne_zero
 #print axioms comparison_derivedSeed
