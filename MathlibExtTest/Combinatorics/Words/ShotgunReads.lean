@@ -20,7 +20,8 @@ public import Mathlib.Tactic.FinCases
 Binary words of lengths 2 to 4 exercise reads at given starts, read multisets with repeated
 reads, distinct factors inside one word and across words, a collection that is identifiable only
 up to exchanging its two words, a collection that another collection with the same letters
-imitates, and the two reconstruction theorems on concrete collections.
+imitates, a collection of distinct words whose reads a collection with a repeated word shares,
+and the two reconstruction theorems on concrete collections.
 -/
 
 @[expose] public section
@@ -110,6 +111,22 @@ example : ¬ IsIdentifiable 1 (![![0, 1, 0], ![1, 1, 1]] : Fin 2 → Fin 3 → F
       (![0, 0, 1] : Fin 3 → Fin 2) ≠ (![![0, 1, 0], ![1, 1, 1]] : Fin 2 → Fin 3 → Fin 2) k := by
     decide
   exact key (σ 0) (congrFun hσ 0)
+
+/-- The words `00000, 10001, 00001, 10000` have the length-3 reads of
+`00001, 10000, 00001, 10000`, which repeats two words, so no permutation relabels one into the
+other. -/
+example : ¬ IsIdentifiable 3
+    (![![0, 0, 0, 0, 0], ![1, 0, 0, 0, 1], ![0, 0, 0, 0, 1], ![1, 0, 0, 0, 0]] :
+      Fin 4 → Fin 5 → Fin 2) := by
+  intro h
+  obtain ⟨σ, hσ⟩ := h ![![0, 0, 0, 0, 1], ![1, 0, 0, 0, 0], ![0, 0, 0, 0, 1], ![1, 0, 0, 0, 0]]
+    (by decide)
+  have hX : Function.Injective
+      (![![0, 0, 0, 0, 0], ![1, 0, 0, 0, 1], ![0, 0, 0, 0, 1], ![1, 0, 0, 0, 0]] :
+        Fin 4 → Fin 5 → Fin 2) := by
+    decide
+  have e := (congrFun hσ 0).symm.trans (congrFun hσ 2)
+  exact absurd (σ.injective (hX e)) (by decide)
 
 /-- The length-2 factors `00, 01, 11, 10` of `001, 110` are distinct, so its length-3 reads
 determine it. -/

@@ -19,9 +19,9 @@ public import Mathlib.Tactic.NormNum
 
 Binary letter laws with probabilities $(1/4, 3/4)$ and $(3/4, 1/4)$ and point masses exercise the
 Rényi entropy of order two, the cross collision exponent with its disjoint-support convention,
-and the sample law of two genomes of length one with different letter laws, computed from the
-product measure directly. The repeat probability and the Cauchy–Schwarz bound are checked on the
-same laws.
+and the sample law of two genomes of length one and of length two with different letter laws,
+computed from the product measure directly. The repeat probability and the Cauchy–Schwarz bound
+are checked on the same laws.
 -/
 
 @[expose] public section
@@ -175,6 +175,21 @@ example : (renyiTwo lawQuarter + renyiTwo lawThreeQuarters) / 2 ≤
   refine half_add_renyiTwo_le_collisionExponent _ _ ?_
   rw [Fin.sum_univ_two, lawQuarter_toReal.1, lawQuarter_toReal.2, lawThreeQuarters_toReal.1,
     lawThreeQuarters_toReal.2]
+  norm_num
+
+/-- Two genomes of length two: the sample `01, 00` has probability
+$1/4 \cdot 3/4 \cdot 3/4 \cdot 3/4 = 27/256$, every letter of a genome having that genome's law
+independently of the other letters. -/
+example : (sampleLaw 2 ![lawQuarter, lawThreeQuarters]).real
+    {(![![0, 1], ![0, 0]] : Fin 2 → Fin 2 → Fin 2)} = 27 / 256 := by
+  rw [measureReal_def, sampleLaw, ← Set.univ_pi_singleton, Measure.pi_pi, Fin.prod_univ_two]
+  rw [← Set.univ_pi_singleton ((![![0, 1], ![0, 0]] : Fin 2 → Fin 2 → Fin 2) 0),
+    ← Set.univ_pi_singleton ((![![0, 1], ![0, 0]] : Fin 2 → Fin 2 → Fin 2) 1), Measure.pi_pi,
+    Measure.pi_pi, Fin.prod_univ_two, Fin.prod_univ_two]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+  rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_mul, lawQuarter_toReal.1,
+    lawQuarter_toReal.2, lawThreeQuarters_toReal.1]
   norm_num
 
 end DomainsTest.Biology.ComputationalBiology.MetagenomeIdentifiability
