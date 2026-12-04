@@ -63,7 +63,7 @@ theorem toPresheafFiber_skyscraperSheafAdjunction_counit (M : A)
       (𝟙 (Φ.skyscraperSheaf M))).symm.trans hc
   let π : (Φ.skyscraperPresheaf M).obj (op X) ⟶ M :=
     Pi.π (fun (_ : Φ.fiber.obj X) ↦ M) x
-  have hπ : (𝟙 (Φ.skyscraperPresheaf M)).app (op X) ≫ π = π :=
+  have hπ : (𝟙 ((Φ.skyscraperPresheaf M).obj (op X))) ≫ π = π :=
     Category.id_comp π
   exact (congrArg
       (fun g : Φ.presheafFiber.obj (Φ.skyscraperPresheaf M) ⟶ M ↦
