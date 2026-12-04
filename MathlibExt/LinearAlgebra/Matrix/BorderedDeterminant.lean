@@ -19,8 +19,9 @@ For an `(n + 1) × (n + 1)` matrix `A` with leading `n × n` block `B`, last col
 corner), last row `v` (left of the corner) and corner entry `d`,
 `det A = d * det B - ∑ i j, v i * adj(B) i j * u j` (Cauchy's expansion along a border).
 
-The proof expands `det A` along the last row and computes each cofactor of the last column by a
-further expansion of `B` with one column replaced.
+The proof expands `det A` along the last row; the cofactors used are those of the last row,
+that is, the last column of the adjugate. Each non-corner minor is then expanded along its last
+column, by a further expansion of `B` with one column replaced.
 
 ## Main results
 

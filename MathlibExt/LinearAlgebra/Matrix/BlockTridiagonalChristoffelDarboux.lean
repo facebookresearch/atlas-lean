@@ -35,8 +35,9 @@ open Matrix Finset
 
 namespace Matrix
 
-/-- For solutions `P`, `Q` of the block tridiagonal recurrences with eigenvalues `x`, `y` and
-symmetric diagonal blocks, `(x - y) * ∑ k ∈ range (n + 1), P k ⬝ᵥ Q k` equals
+/-- For solutions `P`, `Q` of the block tridiagonal recurrences with recurrence parameters `x`, `y`
+and symmetric diagonal blocks, where the brackets `⬝ᵥ` are bilinear,
+`(x - y) * ∑ k ∈ range (n + 1), P k ⬝ᵥ Q k` equals
 `A n *ᵥ P (n + 1) ⬝ᵥ Q n - P n ⬝ᵥ A n *ᵥ Q (n + 1)`. -/
 theorem sub_mul_sum_dotProduct_eq_of_blockTridiagonal {R : Type*} [CommRing R]
     {ι : ℕ → Type*} [∀ k, Fintype (ι k)]

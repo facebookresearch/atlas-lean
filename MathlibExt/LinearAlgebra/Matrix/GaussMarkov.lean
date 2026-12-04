@@ -16,7 +16,7 @@ public import Mathlib.Algebra.Order.Star.Real
 Let `X : n → p → ℝ` be a design matrix and `B, A : p → n → ℝ` two left inverses of `X`
 (`B X = A X = 1`), where every row combination `zᵀ B` lies in the column space of `X`. Then
 `‖zᵀ B‖² ≤ ‖zᵀ A‖²` for every `z`, hence also after multiplying by a noise variance `σ² ≥ 0`. In
-the linear model `y = X β + e` with uncorrelated errors of variance `σ²`, `B y` and `A y` are linear
+the linear model `y = X β + e` with zero-mean uncorrelated errors of variance `σ²`, `B y` and `A y` are linear
 unbiased estimators of `β` and the two sides are the variances of `zᵀ B y` and `zᵀ A y`: this is
 the Gauss–Markov theorem in coordinates. The proof writes `zᵀ A = zᵀ B + d` with `d ⊥ col X`.
 -/
@@ -25,8 +25,9 @@ the Gauss–Markov theorem in coordinates. The proof writes `zᵀ A = zᵀ B + d
 
 namespace Matrix
 
-/-- **Gauss–Markov inequality**: if `B` and `A` are left inverses of `X` and the rows of `zᵀ B`
-lie in the column space of `X`, then `σ² ‖zᵀ B‖² ≤ σ² ‖zᵀ A‖²` for `σ² ≥ 0`. -/
+/-- **Gauss–Markov inequality**: if `B` and `A` are left inverses of `X` and, for every contrast
+`z`, the row `(zᵀ B)ᵀ` lies in the column space of `X`, then `σ² ‖zᵀ B‖² ≤ σ² ‖zᵀ A‖²`
+for `σ² ≥ 0`. -/
 theorem gauss_markov_sum_sq_le
     {n p : Type*} [Fintype n] [Fintype p] [DecidableEq p]
     (X : n → p → ℝ) (B A : p → n → ℝ)

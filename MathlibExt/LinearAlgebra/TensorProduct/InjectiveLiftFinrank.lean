@@ -19,8 +19,9 @@ import Mathlib.RingTheory.Flat.Basic
 
 Let `μ : E × F → H` be a bilinear map over a field `K` whose induced map `E ⊗ F → H` is injective.
 Then for subspaces `V₁ ≤ E` and `V₂ ≤ F`, the image of `V₁ ⊗ V₂` in `H` (spanned by the values
-`μ v₁ v₂`) has dimension `dim V₁ * dim V₂`: tensoring the inclusions of subspaces is injective over
-a field, so the composite `V₁ ⊗ V₂ → H` is injective.
+`μ v₁ v₂`) has finrank `finrank V₁ * finrank V₂`: tensoring the inclusions of subspaces is injective over
+a field, so the composite `V₁ ⊗ V₂ → H` is injective. Finrank agrees with ordinary dimension
+only in the finite-dimensional case.
 -/
 
 @[expose] public section
@@ -29,8 +30,9 @@ open scoped TensorProduct
 
 namespace TensorProduct
 
-/-- If `TensorProduct.lift μ` is injective, the image of `V₁ ⊗ V₂` under it has dimension
-`finrank V₁ * finrank V₂`. -/
+/-- If `TensorProduct.lift μ` is injective, the image of `V₁ ⊗ V₂` under it has finrank
+`finrank V₁ * finrank V₂`. This is a finrank identity; it identifies finrank with ordinary
+dimension only when the spaces involved are finite-dimensional. -/
 theorem finrank_range_lift_comp_map_subtype
     {K E F H : Type*} [Field K]
     [AddCommGroup E] [Module K E]

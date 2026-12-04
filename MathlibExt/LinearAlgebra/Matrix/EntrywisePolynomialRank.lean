@@ -25,8 +25,9 @@ open Matrix Fintype Finset Polynomial
 
 namespace Matrix
 
-/-- Applying a polynomial `p` entrywise to a product `A * B` with inner dimension `R` gives a
-matrix of rank at most `∑ c ∈ p.support, |R| ^ c`. -/
+/-- Applying a polynomial `p` entrywise to a product `A * B` with finite columns and finite
+inner dimension `R` (the row type need not be finite) gives a matrix of rank at most
+`∑ c ∈ p.support, |R| ^ c`. -/
 theorem rank_of_eval_mul_le_sum_card_pow {n m R : Type*} [Fintype m] [Fintype R]
     {F : Type*} [Field F] (A : Matrix n R F) (B : Matrix R m F) (p : F[X]) :
     (Matrix.of (fun i j => Polynomial.eval ((A * B) i j) p)).rank ≤

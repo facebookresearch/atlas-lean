@@ -28,7 +28,7 @@ If an alternating bilinear form `B` on a vector space vanishes on `ker φ × ker
 
 namespace LinearMap
 
-/-- An alternating bilinear form vanishing on `ker φ × ker φ` has the form
+/-- Over a field `K`, an alternating bilinear form vanishing on `ker φ × ker φ` has the form
 `B x y = φ x * ψ y - ψ x * φ y` for some functional `ψ`. -/
 theorem exists_eq_wedge_of_alternating_of_ker
     {K V : Type*} [Field K] [AddCommGroup V] [Module K V]

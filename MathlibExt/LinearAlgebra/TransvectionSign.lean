@@ -15,18 +15,23 @@ import Mathlib.Tactic.Ring.RingNF
 /-!
 # Equal transvections determine their vector up to sign
 
-Let `ω : V → V → F` be linear in its second argument and nondegenerate in the sense that every
-nonzero `x` has some `z` with `ω z x ≠ 0`. For nonzero `a, b`, the maps `z ↦ z + ω z a • a` and
-`z ↦ z + ω z b • b` agree if and only if `b = a` or `b = -a`. Agreement forces `b` to be a multiple
-`c • a`, and then `c² = 1`.
+Let `ω : V → V → F` satisfy scalar homogeneity in its second argument,
+`ω z (c • x) = c * ω z x`, and be nondegenerate in the sense that every
+nonzero `x` has some `z` with `ω z x ≠ 0`. For nonzero `a, b`, the displayed maps
+`z ↦ z + ω z a • a` and `z ↦ z + ω z b • b` agree if and only if `b = a` or `b = -a`.
+Agreement forces `b` to be a multiple `c • a`, and then `c² = 1`. The displayed maps are
+transvections only under the further form hypotheses that make them linear; the theorem itself
+is the equality criterion for the displayed maps.
 -/
 
 @[expose] public section
 
 namespace Module
 
-/-- For a form `ω` that is linear and nondegenerate in its second argument, the transvections
-`z ↦ z + ω z a • a` and `z ↦ z + ω z b • b` (with `a, b ≠ 0`) agree iff `b = a` or `b = -a`. -/
+/-- For a form `ω` that is scalar-homogeneous and nondegenerate in its second argument, the
+displayed maps `z ↦ z + ω z a • a` and `z ↦ z + ω z b • b` (with `a, b ≠ 0`) agree iff
+`b = a` or `b = -a`. These maps are called transvections only in the specialization where
+the form hypotheses make them linear. -/
 theorem forall_add_smul_eq_iff_eq_or_eq_neg
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     (ω : V → V → F)

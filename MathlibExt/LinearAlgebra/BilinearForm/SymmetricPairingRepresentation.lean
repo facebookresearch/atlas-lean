@@ -14,9 +14,10 @@ public import Mathlib.Algebra.Module.Equiv.Defs
 /-!
 # Representing bilinear maps through a symmetric nondegenerate pairing
 
-Let `pairing : V ≃ₗ[K] (V →ₗ[K] K)` be a symmetric nondegenerate pairing on a vector space `V`.
+Let `pairing : V ≃ₗ[K] (V →ₗ[K] K)` be a symmetric perfect pairing on a vector space `V`,
+that is, an isomorphism onto the full algebraic dual `V →ₗ[K] K` with `pairing v w = pairing w v`.
 Every bilinear map `G : V → V → K` is represented by a unique endomorphism `g` with
-`G v w = pairing (g v) w`, and `G` is symmetric and nondegenerate (bijective as a map to the dual)
+`G v w = pairing (g v) w`, and `G` is symmetric and perfect (bijective onto that algebraic dual)
 if and only if `g` is self-adjoint for the pairing and bijective.
 -/
 
@@ -24,8 +25,9 @@ if and only if `g` is self-adjoint for the pairing and bijective.
 
 namespace LinearMap
 
-/-- Through a symmetric nondegenerate pairing, a bilinear map `G` is `pairing (g ·) ·` for a unique
-endomorphism `g`, and `G` is symmetric and nondegenerate iff `g` is self-adjoint and bijective. -/
+/-- Through a symmetric perfect pairing, a bilinear map `G` is `pairing (g ·) ·` for a unique
+endomorphism `g`, and `G` is symmetric and perfect (bijective onto the algebraic dual) iff
+`g` is self-adjoint and bijective. -/
 theorem existsUnique_apply_eq_pairing_and_symm_bijective_iff
     {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (pairing : V ≃ₗ[K] (V →ₗ[K] K))

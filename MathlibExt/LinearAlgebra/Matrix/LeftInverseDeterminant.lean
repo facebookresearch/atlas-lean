@@ -24,7 +24,7 @@ namespace Matrix
 
 variable {F ι κ : Type*} [Field F] [Fintype ι] [DecidableEq ι] [Fintype κ]
 
-/-- Every left multiple of `A` is singular if and only if `A` has no left
+/-- Over a field `F`, every left multiple of `A` is singular if and only if `A` has no left
 inverse. -/
 theorem forall_det_mul_eq_zero_iff_not_exists_mul_eq_one (A : Matrix κ ι F) :
     (∀ X : Matrix ι κ F, (X * A).det = 0) ↔ ¬ ∃ B : Matrix ι κ F, B * A = 1 := by

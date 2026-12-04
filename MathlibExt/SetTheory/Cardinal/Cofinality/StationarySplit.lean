@@ -65,24 +65,3 @@ theorem exists_pairwise_disjoint_isStationary_of_Iio_embedding {A B : Type u}
       exact h1.trans h2.symm
     have hval := congrArg (fun t : Iio z => t.1) ((e z).injective heq)
     exact haa' (q.injective (Subtype.ext hval))
-
-/-- The initial ordinal of the successor of an infinite cardinal has a family of pairwise
-disjoint stationary subsets indexed by the whole ordinal. -/
-theorem exists_pairwise_disjoint_isStationary_succ {k : Cardinal.{u}} (hk : ℵ₀ ≤ k) :
-    ∃ s : (succ k).ord.ToType → Set (succ k).ord.ToType,
-      (∀ a, IsStationary (s a)) ∧ Pairwise (Disjoint on s) := by
-  let A := (succ k).ord.ToType
-  have hA : Order.cof A = succ k := (Ordinal.cof_toType _).trans (isRegular_succ hk).cof_ord
-  let : IsRegularCardinalOrder A := ⟨by rw [Ordinal.type_toType, hA]⟩
-  let : NoMaxOrder A := Cardinal.noMaxOrder (hk.trans (le_succ k))
-  let : Nonempty A := Cardinal.mk_ne_zero_iff.mp (by simp [A])
-  let : Nonempty k.out := Cardinal.mk_ne_zero_iff.mp (by
-    simpa using (aleph0_pos.trans_le hk).ne')
-  have hle (a : A) : #(Iio a) ≤ #k.out := by
-    rw [mk_out, ← lt_succ_iff]
-    simpa only [A, Cardinal.mk_toType, Cardinal.card_ord] using
-      (Cardinal.mk_Iio_lt a (by simp [A]))
-  let e (a : A) : Iio a ↪ k.out := ((Cardinal.le_def _ _).mp (hle a)).some
-  exact exists_pairwise_disjoint_isStationary_of_Iio_embedding
-    (by rw [hA]; exact (hk.trans_lt (lt_succ k)).ne')
-    (by rw [hA, mk_out]; exact lt_succ k) e

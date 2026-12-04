@@ -85,7 +85,9 @@ private theorem derivative_charpolyRev
     by_cases caseh : i = j <;> simp [Matrix.one_apply, caseh]
   rw [h, mul_neg, trace_neg]
 
-/-- Newton's trace recurrence for the coefficients of the reversed characteristic polynomial.
+/-- Newton's trace recurrence for the coefficients of the reversed characteristic polynomial:
+for `d ≥ 1`, writing `cᵢ` for the coefficients of `charpolyRev`,
+`d * c_d = -∑_{i + j = d - 1} cᵢ * tr (D ^ (j + 1))`.
 The successor index ranges over all positive degrees, including those above the matrix size. -/
 public theorem coeff_charpolyRev_succ_mul_eq_neg_sum
     {R : Type*} [CommRing R] {I : Type*} [Fintype I] [DecidableEq I]
@@ -137,7 +139,8 @@ private theorem coeff_charpolyRev_eq
         (Nat.lt_of_not_ge hk))
 
 /-- Cayley–Hamilton written as a convolution with the coefficients of the reversed
-characteristic polynomial. -/
+characteristic polynomial: for a matrix of size `N`,
+`∑_{i + j = N} cᵢ • A ^ j = 0`, where `cᵢ` are the coefficients of `charpolyRev`. -/
 public theorem sum_antidiagonal_coeff_charpolyRev_smul_pow_eq_zero
     {R : Type*} [CommRing R] {I : Type*} [Fintype I] [DecidableEq I]
     (A : Matrix I I R) :
@@ -149,42 +152,5 @@ public theorem sum_antidiagonal_coeff_charpolyRev_smul_pow_eq_zero
   refine Finset.sum_congr rfl fun j hj => ?_
   have hj' : j ≤ Fintype.card I := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   simp only [Prod.swap, coeff_charpolyRev_eq, ite_eq_left (Nat.sub_le _ _), Nat.sub_sub_self hj']
-
-/-- Newton's trace recurrence for the coefficients of the characteristic polynomial in descending
-order. A coefficient past the matrix size is read as zero. -/
-public theorem coeff_charpoly_mul_add_sum_trace_eq_zero
-    {R : Type*} [CommRing R] {I : Type*} [Fintype I] [DecidableEq I]
-    (A : Matrix I I R) {k : ℕ}
-    (hk : 1 ≤ k) :
-    (k : R) * (if k ≤ Fintype.card I then A.charpoly.coeff (Fintype.card I - k) else 0) +
-      ∑ j ∈ Finset.Icc 1 k, trace (A ^ j) *
-        (if k - j ≤ Fintype.card I then A.charpoly.coeff (Fintype.card I - (k - j)) else 0) =
-      0 := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  simp_rw [← coeff_charpolyRev_eq]
-  have hsum :
-      (∑ j ∈ Finset.Icc 1 (k + 1), trace (A ^ j) * A.charpolyRev.coeff (k + 1 - j)) =
-        ∑ u ∈ Finset.antidiagonal k, A.charpolyRev.coeff u.1 * trace (A ^ (u.2 + 1)) := by
-    rw [← Finset.Nat.sum_antidiagonal_swap
-      (f := fun u => A.charpolyRev.coeff u.1 * trace (A ^ (u.2 + 1))),
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    refine Finset.sum_bij (fun j _ => j - 1) ?_ ?_ ?_ ?_
-    · intro j hj
-      simp only [Finset.mem_Icc] at hj
-      simp only [Finset.mem_range, Nat.succ_eq_add_one]
-      omega
-    · intro i hi j hj hij
-      simp only [Finset.mem_Icc] at hi hj
-      omega
-    · intro j hj
-      simp only [Finset.mem_range, Nat.succ_eq_add_one] at hj
-      exact ⟨j + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
-    · intro j hj
-      simp only [Finset.mem_Icc] at hj
-      change trace (A ^ j) * A.charpolyRev.coeff (k + 1 - j) =
-        A.charpolyRev.coeff (k - (j - 1)) * trace (A ^ (j - 1 + 1))
-      rw [show k - (j - 1) = k + 1 - j by omega, show j - 1 + 1 = j by omega, mul_comm]
-  rw [hsum, Nat.cast_succ, mul_comm (↑k + 1 : R),
-    coeff_charpolyRev_succ_mul_eq_neg_sum, neg_add_cancel]
 
 end Matrix

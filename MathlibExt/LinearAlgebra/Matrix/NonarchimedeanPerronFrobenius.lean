@@ -18,11 +18,12 @@ import Mathlib.Topology.MetricSpace.Ultra.Pi
 /-!
 # Nonarchimedean Perron–Frobenius theorem
 
-For a square matrix over a complete nonarchimedean normed field with entries close to one,
-`Matrix.nonarchimedean_perron_frobenius` gives a simple dominant eigenvalue, a corresponding
+For a square matrix `A` over a complete nonarchimedean normed field with
+`‖A i j - 1‖ ≤ δ` for all `i, j`, where `0 ≤ δ < ‖(n : K)‖ ^ 2` with `n` the cardinality of the
+index type, `Matrix.nonarchimedean_perron_frobenius` gives a simple dominant eigenvalue, a corresponding
 eigenvector close to the all-ones vector, and convergence of the normalized matrix powers.
 
-The proof is adapted from the repository's formalization of Robert Costa, Patrick Dynes, and
+The proof is adapted from an upstream formalization of Robert Costa, Patrick Dynes, and
 Clayton Petsche, *A p-adic Perron-Frobenius theorem* (2015), arXiv:1509.01702v2 (7 April 2016), Theorem 6.
 The source is the `Main` module of the `PadicPerronFrobenius` development.
 -/
@@ -474,8 +475,9 @@ private theorem dominant_extension {K ι : Type*} [NormedField K] [IsUltrametric
   have hh := dominant hyme (by simpa only [f, norm_algebraMap'] using hrlam) hc hmu hne
   simpa only [f, norm_algebraMap'] using hh
 
-/-- Write `n` for the cardinality of the index type. If every entry of `A` is within distance
-`δ` of one and `δ < ‖n‖ ^ 2`, then `A` has a simple eigenvalue of norm `‖n‖` that strictly
+/-- Write `n` for the cardinality of the index type. Over a complete nonarchimedean normed field,
+with the ultrametric norm, if `0 ≤ δ`, every entry of `A` is within distance `δ` of one and
+`δ < ‖n‖ ^ 2`, then `A` has a simple eigenvalue of norm `‖n‖` that strictly
 dominates every distinct eigenvalue over any normed field extension in the universe of `K`.
 The eigenvalue lies within `δ / ‖n‖` of `n` in the base field, and a corresponding eigenvector has every
 entry within that distance of one. The normalized powers converge to an idempotent with range the eigenspace. -/

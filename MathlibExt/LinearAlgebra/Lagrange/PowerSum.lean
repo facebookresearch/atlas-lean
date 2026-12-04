@@ -26,7 +26,7 @@ difference `∑ j, (T - α j) ^ n / ∏ i ≠ j, (α j - α i)`.
 
 namespace Lagrange
 
-/-- For injective nodes `α : Fin (n + 1) → F` and any `T`,
+/-- Over a field `F`, for injective nodes `α : Fin (n + 1) → F` and any `T`,
 `∑ j, (T - α j) ^ n * (∏ i ≠ j, (α j - α i))⁻¹ = (-1) ^ n`. -/
 theorem sum_sub_pow_mul_inv_prod_sub_eq_neg_one_pow {F : Type*} [Field F] {n : ℕ}
     (α : Fin (n + 1) → F) (hα : Function.Injective α) (T : F) :

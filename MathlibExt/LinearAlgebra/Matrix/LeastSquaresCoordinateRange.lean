@@ -27,8 +27,10 @@ open Finset
 
 namespace Matrix
 
-/-- For invertible `A`, the `i`-th coordinates of the vectors `x` with `‖A x - b‖² ≤ ε²` fill the
-interval `[(A⁻¹ b) i - ε ‖(A⁻¹) i‖, (A⁻¹ b) i + ε ‖(A⁻¹) i‖]`. -/
+/-- For invertible `A` and `ε ≥ 0`, the `i`-th coordinates of the vectors `x` with
+`‖A x - b‖² ≤ ε²`, the squared Euclidean norm of the residual, fill the closed interval
+`[(A⁻¹ b) i - ε ‖(A⁻¹) i‖, (A⁻¹ b) i + ε ‖(A⁻¹) i‖]`, where `‖(A⁻¹) i‖` is the Euclidean
+norm of the `i`-th row of `A⁻¹`; the interval has radius zero when `ε = 0`. -/
 theorem exists_residual_le_apply_eq_iff_mem_Icc {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.det ≠ 0)
     (b : Fin n → ℝ) (ε : ℝ) (hε : 0 ≤ ε) (i : Fin n) :

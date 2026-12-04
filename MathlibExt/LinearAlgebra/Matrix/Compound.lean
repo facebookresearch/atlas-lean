@@ -15,7 +15,9 @@ public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 # Compound matrices and the Cauchy–Binet formula
 
 The degree-`k` compound matrix records the `k × k` minors with rows and columns taken in
-increasing order. It represents the induced map on the `k`th exterior power.
+increasing order. The individual minors are defined for arbitrary linearly ordered index types;
+the exterior-power interpretation below, which represents the induced map on the `k`th exterior
+power, requires the additional finite-index hypotheses stated there.
 
 The exterior-power proof is adapted from the repository's formalization of Kamio, Koizumi, and Nakazawa,
 *Quadratic residues and domino tilings* (2023), <https://arxiv.org/abs/2311.13597>.
@@ -120,9 +122,9 @@ theorem det_mul_eq_sum_minors {R : Type*} [CommRing R] {n m : ℕ}
       rw [compound_mul, Matrix.mul_apply]
       simp only [compound_apply, full, Equiv.symm_apply_apply, OrderEmbedding.coe_id]
 
-/-- For an `n × m` matrix, the row Gram determinant is the sum of squares of the
+/-- For a real `n × m` matrix, `det (A * A.transpose)` is the sum of squares of the
 `n × n` minors selected by `n`-element column subsets. When `n > m` the sum is
-empty and the determinant is zero. This is the identity used in the repository's formalization of
+empty and the determinant is zero. This is the real Gram identity used in the upstream formalization of
 Richard Kenyon's *Tiling a rectangle with the fewest squares* (1994),
 <https://arxiv.org/abs/math/9411215>. -/
 theorem gram_det_eq_sum_minors {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ) :

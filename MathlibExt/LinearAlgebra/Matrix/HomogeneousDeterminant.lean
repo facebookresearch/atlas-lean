@@ -24,8 +24,8 @@ open scoped BigOperators
 
 namespace Matrix
 
-/-- If every entry in row `i` is homogeneous of degree `w i`, then the determinant is
-homogeneous of degree `∑ i, w i`. -/
+/-- For a finite square matrix of polynomials over a commutative ring, if every entry in row
+`i` is homogeneous of degree `w i`, then the determinant is homogeneous of degree `∑ i, w i`. -/
 theorem isHomogeneous_det_of_row {R ι σ : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι (MvPolynomial σ R)) (w : ι → ℕ)
     (hM : ∀ i j, (M i j).IsHomogeneous (w i)) :

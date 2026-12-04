@@ -25,8 +25,9 @@ inverse of `B : V → range B`.
 
 namespace LinearMap
 
-/-- If `ker B ≤ ker A`, then `A = X ∘ B` for an endomorphism `X` with
-`finrank (range X) = finrank (range A)`. -/
+/-- Over a field `K`, if `ker B ≤ ker A`, then `A = X ∘ B` for an endomorphism `X` with
+`finrank (range X) = finrank (range A)`. The constructed witness has `range X = range A`;
+only the finrank equality is stated publicly. -/
 theorem exists_eq_comp_finrank_range_eq_of_ker_le
     {K V W : Type*} [Field K]
     [AddCommGroup V] [Module K V]

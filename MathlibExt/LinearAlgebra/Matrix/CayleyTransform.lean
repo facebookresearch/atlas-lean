@@ -17,8 +17,9 @@ public import Mathlib.Tactic.Linarith
 /-!
 # The Cayley transform and `J`-skew matrices
 
-If `1 - H` is invertible with inverse `A`, the Cayley transform `C = A (1 + H)` preserves the bilinear
-form `J` (`Cᵀ J C = J`) if and only if `H` is `J`-skew (`Hᵀ J + J H = 0`).
+For finite real matrices, if `1 - H` is invertible with inverse `A`, the Cayley transform
+`C = A (1 + H)` preserves the bilinear form `J` (`Cᵀ J C = J`) if and only if `H` is `J`-skew
+(`Hᵀ J + J H = 0`).
 
 ## Main declarations
 
@@ -31,8 +32,8 @@ open Matrix
 
 namespace Matrix
 
-/-- If `A` is the inverse of `1 - H`, then `(A (1 + H))ᵀ J (A (1 + H)) = J` if and only if
-`Hᵀ J + J H = 0`. -/
+/-- For finite real matrices, if `A` is the inverse of `1 - H`, then
+`(A (1 + H))ᵀ J (A (1 + H)) = J` if and only if `Hᵀ J + J H = 0`. -/
 theorem cayley_transpose_mul_mul_eq_iff {n : Type} [Fintype n] [DecidableEq n]
     (J H A : Matrix n n ℝ)
     (hleft : A * (1 - H) = 1)

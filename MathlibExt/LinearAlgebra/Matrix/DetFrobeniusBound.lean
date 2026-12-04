@@ -14,7 +14,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # A determinant bound by the Frobenius norm
 
-For an `n × n` complex matrix, `|det A| ≤ (‖A‖_F / √n) ^ n`, where `‖A‖_F² = ∑ |A i j|²` (AM–GM applied
+For an `n × n` complex matrix with positive dimension `n > 0`,
+`|det A| ≤ (‖A‖_F / √n) ^ n`, where `‖A‖_F² = ∑ |A i j|²` (AM–GM applied
 to the eigenvalues of `Aᴴ A`).
 
 ## Main declarations
