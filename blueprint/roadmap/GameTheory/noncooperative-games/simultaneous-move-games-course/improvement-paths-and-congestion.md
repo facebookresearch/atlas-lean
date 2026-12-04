@@ -109,4 +109,4 @@ Improvement path from ($\{2\}$, $\{1, 2\}$): B switches to $\{2\}$, her cost $6 
 ### Read the Lean proofs
 
 - [Strict improvement and arrival at a pure equilibrium](https://github.com/facebookresearch/atlas-lean/blob/85b0e8b264b3ccae754b5a316b7124d32172c931/MathlibExt/GameTheory/OrdinalPotentialCycles.lean#L258): `hasFIP_iff_wellFounded`, `exists_reflTransGen_isPureNash_of_hasFIP`.
-- [An alternating best-response cycle and the congestion path from 7 to 3](https://github.com/facebookresearch/atlas-lean/blob/a4d255eccc36e6616f9cf2a8fbc5ef4679e58b6b/MathlibExtTest/GameTheory/CongestionAndNeutralMoves.lean#L209): `neutralPlay_add_four`, `neutralPlay_ne_succ`, `neutralPlay_isBestResponse`, `cost_table`, `potential_strictPath`, `isPureNash_iff`, `coord_local_not_global`.
+- [An alternating best-response cycle and the congestion path from 7 to 3](https://github.com/facebookresearch/atlas-lean/blob/63f953616e7f450a48a5719087a6041ae78164ed/MathlibExtTest/GameTheory/CongestionAndNeutralMoves.lean#L209): `neutralPlay_add_four`, `neutralPlay_ne_succ`, `neutralPlay_isBestResponse`, `cost_table`, `potential_strictPath`, `isPureNash_iff`, `coord_local_not_global`.
