@@ -4,3 +4,5 @@ The ordinary-coefficient construction adds generators to represent cohomology an
 
 - [Algebras and free generators](algebra-and-generators/README.md)
 - [Cohomology and the minimal-model induction](cohomology-and-induction/README.md)
+- [Sullivan cylinders and contractible pairs](cylinders-and-contractible-pairs/README.md)
+- [Sullivan homotopy and lifting](homotopy-and-lifting/README.md)
