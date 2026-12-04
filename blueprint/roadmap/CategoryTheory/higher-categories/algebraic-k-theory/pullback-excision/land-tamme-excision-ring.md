@@ -5,7 +5,7 @@ For the pullback E_1-ring square, define A_prime odot_A^(B_prime) B=End_Q(b), wh
 ## Depends on
 
 - [The pullback quotient has its specified single generator](pullback-excision-quotient-generator.md)
-- [A small stable category with one generator is a perfect-module category](../../../monoidal-categories/derived-morita-theory/small-stable-single-generator-morita.md)
+- [A small stable category with one generator is a perfect-module category](../../../monoidal-categories/higher-algebra/derived-morita-theory/small-stable-single-generator-morita.md)
 
 ## Sources
 
