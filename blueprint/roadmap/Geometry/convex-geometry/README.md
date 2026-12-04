@@ -31,3 +31,5 @@ Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theo
 - [Convex set](convex-set.md)
 - [Ellipsoidal bodies](is-ellipsoidal-body.md)
 - [Extremal volume and area bounds](extremal-volume-and-area-bounds/README.md)
+
+- [Compactness of standard simplices](topology-of-the-standard-simplex/README.md)

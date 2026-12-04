@@ -21,7 +21,7 @@ of two generators is a generator.
 
 ## Proof depends on
 
-- [Small singular chains for a cover](small-singular-chains.md): use excision for the relative cochains and the open sets specifying their supports.
+- [Small singular chains for a cover](singular-cohomology/subdivision-and-small-cochains/support-preserving-small-chain-retraction.md): use excision for the relative cochains and the open sets specifying their supports.
 - [The cohomology long exact sequence of a pair](cohomology-long-exact-sequence-pair.md): the groups of the punctured pairs reduce to the cohomology of spheres.
 - [The Eilenberg–Zilber theorem](eilenberg-zilber-theorem.md): the relative cross product is induced by the chain comparison for products.
 
