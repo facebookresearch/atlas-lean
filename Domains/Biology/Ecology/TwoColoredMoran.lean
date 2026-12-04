@@ -643,11 +643,13 @@ random node among `B` and of a single `B` placed at a uniformly random node amon
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
 graphs", PLoS Comput. Biol. 16 (2020) e1008402: Eq. (1) (the color-to-fitness matrix), Theorem 1
-and Eq. (2) (item 2), Remark 1 (item 1), and the Appendix, Eqs. (11)–(24) (the proof) and the two
-sentences after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6). The source's
-Eq. (3) for `ρ_B` prints `a_R k_G + a_G k_R` where the exchange gives `b_R k_G + a_G k_R`. Items 3
-and 5, and the restriction of item 6 to graphs with at least two nodes, are derived here: the
-graph with one node is regular, with `N_G ≠ N_R`. -/
+and Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two
+sentences after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end
+of the proof of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`). The source's
+Eq. (3) for `ρ_B` prints `a_R k_G + a_G k_R` where the exchange gives `b_R k_G + a_G k_R`. Derived
+here: item 5, read off from items 2 and 3; the proof of item 3, from a martingale that is linear
+in the state, as the formula of item 2 reads `0 / 0` in that case; and the restriction of item 6
+to graphs with at least two nodes, as the graph with one node is regular with `N_G ≠ N_R`. -/
 theorem fixationProb_twoColored_biregular (hG : G.Connected) (c : G.Coloring NodeColor)
     {kG kR : ℕ} (hkG : ∀ v, c v = .green → G.degree v = kG)
     (hkR : ∀ v, c v = .red → G.degree v = kR) {aG aR bG bR : ℝ} (haG : 0 < aG) (haR : 0 < aR)
