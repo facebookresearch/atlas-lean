@@ -26,11 +26,11 @@ public import CSLibExt.Bioinformatics.RNA.SparseSankoff
   inserted `2`-loops, external pairs, multiloops), and sparse triples with (C1), (C2) and (C3)
   failing in turn in each sequence.
 * The loop matrix: a `5 × 5` table, predecessors and Lemma 1 at one entry; the sparsified matrix
-  of `(0, 6)` and `(0, 5)` at two threshold settings, single entries isolating each gate, and
-  Lemma 1 at one entry.
+  of `(0, 6)` and `(0, 5)` at two threshold settings, single entries isolating each gate, a
+  pair-match score that reads all four ends of the matched pairs, and Lemma 1 at one entry.
 * Counts: `entryCount` and `caseCount` at three threshold settings, and the quadratic bounds.
 * Ensembles: product weights (McCaskill base-pair probabilities) and the Boltzmann ensemble of a
-  loop energy model (support, weight and normalization).
+  loop energy model (support, weight at `RT = 1` and `RT = 2`, and normalization).
 -/
 
 @[expose] public section
@@ -186,6 +186,8 @@ example : ¬ EA.IsRepresented (1 / 4) (3 / 8) (1 / 8) (1, 5) 1 := by decide +ker
 example : ¬ EA.IsRepresented (1 / 4) 0 (1 / 8) (0, 6) 0 := by decide +kernel
 example : ¬ EA.IsRepresented (1 / 4) 0 (1 / 8) (0, 6) 6 := by decide +kernel
 example : EA.IsRepresented (1 / 4) 0 (1 / 8) (0, 6) 1 := by decide +kernel
+-- At equality: `(1, 5)` lies in the loop of `(0, 6)` with probability exactly `3 / 16`.
+example : EA.IsRepresented (1 / 4) (3 / 8) (3 / 16) (0, 6) 5 := by decide +kernel
 
 /-- Two structures of weight `1`: the stems `(0, 6)` and `(0, 5)`. -/
 def EC : Ensemble gcP 2 sA ℚ where
@@ -345,6 +347,30 @@ example : ¬ IsSparse EB EA (1 / 4) (1 / 2) (1 / 8) T₂ P₂ Al₁' :=
 example : ¬ IsSparse EB EA (1 / 4) (1 / 8) (1 / 4) T₂ P₂ Al₁' :=
   fun h => absurd h.innerB (by decide +kernel)
 
+/-- `(T₂, P₂, Al₁')` is a structure alignment triple of `B` and `A`. -/
+theorem isTriple₁' : IsTriple gcP 2 sB gcP 2 sA T₂ P₂ Al₁' where
+  structureA := isStructure_T₂
+  structureB := isStructure_of_mem P₂ (by decide)
+  alignment := by decide
+  coverA := by decide
+  coverB := by decide
+
+-- (C1) at equality: `(0, 6)` has probability exactly `5 / 16`, in either sequence.
+example : IsSparse EA EB (5 / 16) (1 / 4) (1 / 8) P₂ T₂ Al₁ where
+  triple := isTriple₁
+  pairA := by decide +kernel
+  pairB := by decide +kernel
+  matchLoop := by decide +kernel
+  innerA := by decide +kernel
+  innerB := by decide +kernel
+example : IsSparse EB EA (5 / 16) (1 / 4) (1 / 8) T₂ P₂ Al₁' where
+  triple := isTriple₁'
+  pairA := by decide +kernel
+  pairB := by decide +kernel
+  matchLoop := by decide +kernel
+  innerA := by decide +kernel
+  innerB := by decide +kernel
+
 example : EA.IsRepresented (1 / 4) (1 / 4) (1 / 8) (1, 5) 3 ∧
     EB.IsRepresented (1 / 4) (1 / 4) (1 / 8) (1, 4) 2 :=
   isSparse₁.isRepresented_of_mem (e := (3, 2)) (by decide) (by decide) (by decide) (by decide)
@@ -381,6 +407,8 @@ example : predecessor (fun x => x = 1 ∨ x = 3) 4 = 3 := by decide
 example : predecessor (fun x => x = 1 ∨ x = 3) 2 = 1 := by decide
 example : predecessor (fun x => x = 2) 1 = 0 := by decide
 example : predecessor (fun x => x = 1) 3 = 1 := by decide
+-- A represented position is its own predecessor.
+example : predecessor (fun x => x = 1 ∨ x = 3) 3 = 3 := by decide
 
 -- Lemma 1: rows `1, 3` and columns `1, 2, 3` carry all enabled cases, so the entry `(4, 4)` is
 -- the entry `(3, 3)` plus one deletion and one insertion.
@@ -478,6 +506,28 @@ unseal loopTable in
 example : sparseLoopTable EB EA (1 / 4) (3 / 16) (1 / 4) σ₀ (-1) score₀ (0, 5) (0, 6) 4 5 = -9 := by
   decide +kernel
 
+-- (C3) fails for `(1, 5)` in the loop of `(0, 6)` (`3 / 16 < 1 / 4`), though `(1, 4)` passes in
+-- the loop of `(0, 5)`: only gaps.
+unseal loopTable in
+example : sparseLoopTable EA EB (1 / 4) (1 / 2) (1 / 4) σ₀ (-1) score₀ (0, 6) (0, 5) 5 4 = -9 := by
+  decide +kernel
+
+/-- Pair-match scores `1000 a₁.1 + 100 a₁.2 + 10 b₁.1 + b₁.2`, which read all four ends. -/
+def score₁ (a₁ b₁ : ℕ × ℕ) : ℤ := 1000 * a₁.1 + 100 * a₁.2 + 10 * b₁.1 + b₁.2
+
+-- The match of `(1, 5)` with `(1, 4)` passes both pairs to the score:
+-- `score₁ (1, 5) (1, 4) = 1514`.
+unseal loopTable in
+example :
+    sparseLoopTable EA EB (1 / 4) (3 / 8) (1 / 8) σ₀ (-1) score₁ (0, 6) (0, 5) 5 4 = 1514 := by
+  decide +kernel
+
+-- At `θ₁ = 2 / 5` the pair `(1, 5)` (probability `7 / 16`) is a candidate but `(0, 5)` (`6 / 16`)
+-- is not: the match is made with the left end `1`.
+unseal loopTable in
+example : sparseLoopTable EA EB (2 / 5) (3 / 8) (1 / 8) σ₀ (-1) score₀ (0, 6) (0, 5) 5 4 = 15 := by
+  decide +kernel
+
 /-! ### Quadratic time and space -/
 
 example : entryCount EA EB (1 / 4) (3 / 8) (1 / 8) = 97 := by decide +kernel
@@ -522,6 +572,10 @@ example : P₁ ∈ (boltzmann gcP 2 sA L₀ 1).support :=
 example : (boltzmann gcP 2 sA L₀ 1).weight P₁ = Real.exp (-4) := by
   have hb : branches ({(0, 6)} : Finset (ℕ × ℕ)) (0, 6) = ∅ := by decide
   simp [boltzmann, freeEnergy, loopEnergy, P₁, hb, L₀]
+example : (boltzmann gcP 2 sA L₀ 2).weight P₁ = Real.exp (-2) := by
+  have hb : branches ({(0, 6)} : Finset (ℕ × ℕ)) (0, 6) = ∅ := by decide
+  simp [boltzmann, freeEnergy, loopEnergy, P₁, hb, L₀]
+  norm_num
 
 /-- An ensemble whose only structure has weight `0`: every probability is `0` (division by a zero
 total weight). -/
