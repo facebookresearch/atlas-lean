@@ -27,9 +27,9 @@ scores `0`. Genes `0` and `1` mutate the same patient, so `V({0, 1}) = V({0})`, 
 The decision problems are checked on encoded instances: the size `k = 0` (where the max `k`-set
 problem accepts the empty set and the connected one accepts nothing), a size equal to the number
 of genes, malformed instances, and an interaction graph with and without the edge that makes a
-covering pair of genes connected. The maximum-degree condition of Theorem 2 holds for a path
-with `C = 1` and fails for it with `C = 0`, although the path leaves a gene isolated, and fails for
-the complete graph on four genes with `C = 1`.
+covering pair of genes connected. The degree condition of Theorem 2, some gene of degree at most
+`C n^{1/γ}`, holds for a path with `C = 1`, and with `C = 0` through its isolated gene, and fails
+for the complete graph on four genes with `C = 1`.
 -/
 
 public section
@@ -436,56 +436,57 @@ theorem kInst_numGenes : ((kInst 2).numGenes : ℝ) = 4 := by
   rw [show (kInst 2).numGenes = 4 from rfl]
   norm_num
 
-/-- The path has maximum degree `2 = 1 · 4^{1/2}`. -/
-example : pathInst.MaxDegreeLe 2 1 := by
-  intro v
-  have h : ∀ v : Fin (kInst 2).numGenes,
-      (univ.filter fun w => v ≠ w ∧ (((v : ℕ), (w : ℕ)) ∈ [(0, 1), (1, 2)] ∨
-        ((w : ℕ), (v : ℕ)) ∈ [(0, 1), (1, 2)])).card ≤ 2 := by decide
-  rw [degree_eq _ _ v, kInst_numGenes, four_rpow_half, one_mul]
-  exact_mod_cast h v
-
-/-- With `C = 0` the condition fails for the path: gene `0` has a neighbour. The isolated gene `3`
-does not help, as the condition bounds every vertex. -/
-example (γ : ℝ) : ¬ pathInst.MaxDegreeLe γ 0 := by
-  intro h
-  have h0 := h ⟨0, by decide⟩
+/-- Gene `0` of the path has degree `1 ≤ 2 = 1 · 4^{1/2}`. -/
+example : pathInst.HasVertexOfDegreeLe 2 1 := by
+  refine ⟨⟨0, by decide⟩, ?_⟩
   have hc : (univ.filter fun w : Fin (kInst 2).numGenes => (⟨0, by decide⟩ : Fin _) ≠ w ∧
       ((((⟨0, by decide⟩ : Fin (kInst 2).numGenes) : ℕ), (w : ℕ)) ∈ [(0, 1), (1, 2)] ∨
         ((w : ℕ), ((⟨0, by decide⟩ : Fin (kInst 2).numGenes) : ℕ)) ∈ [(0, 1), (1, 2)])).card =
       1 := by
     decide
-  rw [degree_eq, hc, zero_mul] at h0
-  norm_num at h0
+  rw [degree_eq, hc, kInst_numGenes, four_rpow_half, one_mul]
+  norm_num
 
-/-- The complete graph on four genes has degree `3 > 2 = 1 · 4^{1/2}`. -/
-example : ¬ denseInst.MaxDegreeLe 2 1 := by
-  intro h
-  have h0 := h ⟨0, by decide⟩
-  have hc : (univ.filter fun w : Fin (kInst 2).numGenes => (⟨0, by decide⟩ : Fin _) ≠ w ∧
-      ((((⟨0, by decide⟩ : Fin (kInst 2).numGenes) : ℕ), (w : ℕ)) ∈ completeEdges 4 ∨
-        ((w : ℕ), ((⟨0, by decide⟩ : Fin (kInst 2).numGenes) : ℕ)) ∈ completeEdges 4)).card =
+/-- With `C = 0` the condition holds for the path through its isolated gene `3`, of degree `0`:
+it bounds the degree of one gene, not of every gene. -/
+example (γ : ℝ) : pathInst.HasVertexOfDegreeLe γ 0 := by
+  refine ⟨⟨3, by decide⟩, ?_⟩
+  have hc : (univ.filter fun w : Fin (kInst 2).numGenes => (⟨3, by decide⟩ : Fin _) ≠ w ∧
+      ((((⟨3, by decide⟩ : Fin (kInst 2).numGenes) : ℕ), (w : ℕ)) ∈ [(0, 1), (1, 2)] ∨
+        ((w : ℕ), ((⟨3, by decide⟩ : Fin (kInst 2).numGenes) : ℕ)) ∈ [(0, 1), (1, 2)])).card =
+      0 := by
+    decide
+  rw [degree_eq, hc, zero_mul]
+  norm_num
+
+/-- Every gene of the complete graph on four genes has degree `3 > 2 = 1 · 4^{1/2}`. -/
+example : ¬ denseInst.HasVertexOfDegreeLe 2 1 := by
+  rintro ⟨v, hv⟩
+  have hc : ∀ v : Fin (kInst 2).numGenes, (univ.filter fun w => v ≠ w ∧
+      (((v : ℕ), (w : ℕ)) ∈ completeEdges 4 ∨ ((w : ℕ), (v : ℕ)) ∈ completeEdges 4)).card =
       3 := by
     decide
-  rw [degree_eq, hc, kInst_numGenes, four_rpow_half, one_mul] at h0
-  norm_num at h0
+  rw [degree_eq, hc, kInst_numGenes, four_rpow_half, one_mul] at hv
+  norm_num at hv
 
-/-- `pairEdgeInst` has maximum degree `1 ≤ 1 · 3^{1/γ}` for every `γ > 0`. -/
-theorem pairEdgeInst_maxDegreeLe {γ : ℝ} (hγ : 0 < γ) : pairEdgeInst.MaxDegreeLe γ 1 := by
-  intro v
+/-- Gene `0` of `pairEdgeInst` has degree `1 ≤ 1 · 3^{1/γ}` for every `γ > 0`. -/
+theorem pairEdgeInst_hasVertexOfDegreeLe {γ : ℝ} (hγ : 0 < γ) :
+    pairEdgeInst.HasVertexOfDegreeLe γ 1 := by
+  refine ⟨pairGene0, ?_⟩
   have h : ∀ v : Fin pairInst.numGenes,
       (univ.filter fun w => v ≠ w ∧ (((v : ℕ), (w : ℕ)) ∈ [(0, 1)] ∨
         ((w : ℕ), (v : ℕ)) ∈ [(0, 1)])).card ≤ 1 := by decide
-  rw [degree_eq _ _ v, one_mul]
+  rw [degree_eq _ _ pairGene0, one_mul]
   have h1 : (1 : ℝ) ≤ (pairInst.numGenes : ℝ) ^ (1 / γ) :=
     Real.one_le_rpow (by rw [show pairInst.numGenes = 3 from rfl]; norm_num) (by positivity)
-  exact le_trans (by exact_mod_cast h v) h1
+  exact le_trans (by exact_mod_cast h pairGene0) h1
 
 -- So it is a yes-instance of the restricted problem of Theorem 2 with `γ = 2` and `C = 1`.
-example : maxConnectedKSetLogRankMaxDegreeDec 2 1 (BitstringEncoding.bitEncode pairEdgeInst) =
-    true :=
-  (maxConnectedKSetLogRankMaxDegreeDec_bitEncode _ _ _).2
-    ⟨pairEdgeInst_wellFormed, pairEdgeInst_maxDegreeLe (by norm_num), pairEdgeInst_feasible⟩
+example : maxConnectedKSetLogRankVertexDegreeDec 2 1
+    (BitstringEncoding.bitEncode pairEdgeInst) = true :=
+  (maxConnectedKSetLogRankVertexDegreeDec_bitEncode _ _ _).2
+    ⟨pairEdgeInst_wellFormed, pairEdgeInst_hasVertexOfDegreeLe (by norm_num),
+      pairEdgeInst_feasible⟩
 
 end DomainsTest.Biology.CancerGenomics.ConnectedKSetLogRank
 

@@ -21,16 +21,16 @@ by the log-rank score `w(S) = V(xˢ) / √(m₁ (m - m₁))` of
 `Domains.Biology.CancerGenomics.ConnectedKSetLogRank`:
 
 1. the max `k`-set log-rank problem is NP-hard (`maxKSetLogRank_npHard`);
-2. the max connected `k`-set log-rank problem is NP-hard on graphs with a hub of degree
-   `O(n^{1/c})`, for a constant `c > 1`, read as graphs of maximum degree `O(n^{1/c})`
-   (`maxConnectedKSetLogRank_npHard_of_maxDegree_le`); it is NP-hard on general graphs
+2. the max connected `k`-set log-rank problem is NP-hard on graphs with at least one node of
+   degree `O(n^{1/c})`, for a constant `c > 1`
+   (`maxConnectedKSetLogRank_npHard_of_exists_degree_le`); it is NP-hard on general graphs
    (`maxConnectedKSetLogRank_npHard`), as on the complete graph it is the max `k`-set problem
    (`maxConnectedKSetLogRankDec_completeEdges`).
 
 An optimization problem is NP-hard here through its threshold decision version: is there a
 feasible set `S` of `k` genes with `w(S) ≥ B`, for a rational threshold `B`? These decision
 problems are `maxKSetLogRankDec`, `maxConnectedKSetLogRankDec` and
-`maxConnectedKSetLogRankMaxDegreeDec`.
+`maxConnectedKSetLogRankVertexDegreeDec`.
 
 Encoding: instances are decoded from a bitstring with the repository's canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
@@ -73,7 +73,7 @@ subnetworks associated with survival in genome-wide cancer studies*, Frontiers i
 public theorem_wanted maxKSetLogRank_npHard :
     Cslib.Complexity.NPHard maxKSetLogRankDec
 
-/-- **The max connected $k$-set log-rank problem is NP-hard on graphs whose hub has degree
+/-- **The max connected $k$-set log-rank problem is NP-hard on graphs with a node of degree
 $O(n^{1/c})$** (Altieri, Hansen and Vandin, Theorem 2). Given $m$ patients sorted by survival
 time with censoring indicators $c_j \in \{0, 1\}$, an $n \times m$ binary mutation matrix $M$
 over genes $G$, an interaction graph $I$ on $G$, a size $k$ and a rational threshold $B$, the max
@@ -85,20 +85,15 @@ $$w(S) = \frac{V(x^S, c)}{\sqrt{m_1 (m - m_1)}} \ge B,$$
 with $x^S$, $m_1$ and the log-rank statistic $V$ as for the max $k$-set problem, and $w(S) = 0$
 when $m_1 = 0$ or $m_1 = m$. Let $\gamma > 1$ (the source's constant $c$, renamed to keep it
 apart from the censoring vector). Then there is a constant $C > 0$ such that the problem
-restricted to instances whose interaction graph, on $n$ genes, has every vertex of degree at most
-$C n^{1/\gamma}$ (`maxConnectedKSetLogRankMaxDegreeDec γ C`, which rejects every other
-bitstring) is NP-hard (`Cslib.Complexity.NPHard`).
-
-The source states the theorem for graphs with at least one node of degree $O(n^{1/c})$, a node
-its introduction calls a hub of large degree. The class here is the graphs whose maximum degree,
-that of the hub, is $O(n^{1/c})$: a bound on one vertex alone would hold in every graph with an
-isolated vertex.
+restricted to instances whose interaction graph, on $n$ genes, has at least one vertex of degree
+at most $C n^{1/\gamma}$ (`maxConnectedKSetLogRankVertexDegreeDec γ C`, which rejects every
+other bitstring) is NP-hard (`Cslib.Complexity.NPHard`).
 
 Source: F. Altieri, T. V. Hansen and F. Vandin, *NoMAS: a computational approach to find mutated
 subnetworks associated with survival in genome-wide cancer studies*, Frontiers in Genetics 10
 (2019) 265 (PMC6468148), Section 2.1, Theorem 2. -/
-public theorem_wanted maxConnectedKSetLogRank_npHard_of_maxDegree_le (γ : ℝ) (hγ : 1 < γ) :
-    ∃ C : ℝ, 0 < C ∧ Cslib.Complexity.NPHard (maxConnectedKSetLogRankMaxDegreeDec γ C)
+public theorem_wanted maxConnectedKSetLogRank_npHard_of_exists_degree_le (γ : ℝ) (hγ : 1 < γ) :
+    ∃ C : ℝ, 0 < C ∧ Cslib.Complexity.NPHard (maxConnectedKSetLogRankVertexDegreeDec γ C)
 
 /-- **The max connected $k$-set log-rank problem is NP-hard on general graphs** (Altieri, Hansen
 and Vandin, Section 2.1). Given $m$ patients sorted by survival time with censoring indicators
