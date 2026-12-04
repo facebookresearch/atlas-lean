@@ -13,7 +13,8 @@ public import MathlibExt.Analysis.Control.NonIdealRelay
 /-!
 # Tests for the non-ideal relay
 
-Thresholds `α = 1 < β = 3`. Every example below unfolds `IsOn` directly:
+Thresholds `α = 1 < β = 3`. The examples unfold `IsOn` directly, except the last four, which
+apply the main theorems:
 
 * an input reaching `β` for the first time at the current time switches the relay on (the upper
   threshold is inclusive and the switching time may be the current time);
@@ -23,6 +24,9 @@ Thresholds `α = 1 < β = 3`. Every example below unfolds `IsOn` directly:
   started off stays off there;
 * a relay started on is off once the input has touched `α`, even if the input later rises
   between the thresholds;
+* an input that was at `β` only before time `0` does not switch on a relay started off, and a
+  relay switched on and then off by the input stays off when the input rises back between the
+  thresholds;
 * the main theorems applied to a constant input and to a continuous input.
 -/
 
@@ -89,6 +93,29 @@ example : ¬ IsOn 1 3 true (fun s => 1 + s) 1 := by
     linarith [ht₁.2]
   · have := hα 0 ⟨le_rfl, zero_le_one⟩
     norm_num at this
+
+/-- An input `2 - s` that was at `β = 3` only at the negative time `-1` leaves the relay started
+off still off at time `0`: switching times are taken in `[0, t]`. -/
+example : ¬ IsOn 1 3 false (fun s => 2 - s) 0 := by
+  rintro (⟨t₁, ht₁, hβ, -⟩ | ⟨hr, -⟩)
+  · obtain rfl : t₁ = 0 := le_antisymm ht₁.2 ht₁.1
+    norm_num at hβ
+  · exact Bool.false_ne_true hr
+
+/-- The input `|s - 2| + 1` starts at `β = 3`, falls to `α = 1` at time `2` and rises back to
+`2 ∈ (α, β)` at time `3`: the relay switched on at time `0` was switched off at time `2` and is
+still off at time `3`. -/
+example : ¬ IsOn 1 3 false (fun s => |s - 2| + 1) 3 := by
+  rintro (⟨t₁, ht₁, hβ, hα⟩ | ⟨hr, -⟩)
+  · simp only at hβ
+    have ht : t₁ < 2 := by
+      by_contra h
+      push Not at h
+      rw [abs_of_nonneg (by linarith)] at hβ
+      linarith [ht₁.2]
+    have := hα 2 ⟨ht, by norm_num⟩
+    norm_num at this
+  · exact Bool.false_ne_true hr
 
 /-- `isOn_const_iff` at the constant input `2` reproduces the two examples above. -/
 example : IsOn 1 3 true (fun _ => 2) 5 ∧ ¬ IsOn 1 3 false (fun _ => 2) 5 :=

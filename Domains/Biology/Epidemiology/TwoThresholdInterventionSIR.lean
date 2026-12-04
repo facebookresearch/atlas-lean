@@ -182,7 +182,7 @@ theorem isEquilibrium_endemic {R₀ : ℝ} (ρ : ℝ) (hR₀ : R₀ ≠ 0) :
 every `R₀` and `ρ`.
 
 Source: Dmitrii Rachinskii and Samiha Rouf, *Dynamics of SIR model with heterogeneous response
-to intervention policy*, arXiv:2103.07989 (2021), Section 2.1, equilibrium (3). -/
+to intervention policy*, arXiv:2103.07989 (2021), Section 2.1, infection-free equilibrium (0, 1). -/
 theorem isEquilibrium_infectionFree (R₀ ρ : ℝ) : IsEquilibrium R₀ ρ 0 1 := by
   constructor <;> simp [infectedRate, susceptibleRate]
 
@@ -278,8 +278,8 @@ theorem det_jacobian_endemic_sub {R₀ : ℝ} (ρ : ℝ) (hR₀ : R₀ ≠ 0) (z
   field_simp
   ring
 
-/-- **The endemic equilibrium is a focus.** For `R₀ ≠ 0` and `ρ > 0`, the linearization at `E`
-has no real eigenvalue, the defining property of a focus, exactly when `ρ R₀² < 4 (R₀ - 1)`.
+/-- **Focus criterion at the endemic equilibrium.** For `R₀ ≠ 0` and `ρ > 0`, the linearization at
+`E` has no real eigenvalue, the defining property of a focus, exactly when `ρ R₀² < 4 (R₀ - 1)`.
 
 Source: Dmitrii Rachinskii and Samiha Rouf, *Dynamics of SIR model with heterogeneous response
 to intervention policy*, arXiv:2103.07989 (2021), Section 2.1, focus condition (4). -/
@@ -592,8 +592,8 @@ theorem IsSolutionWith.lyapunov_le_of_forall {R : ℝ → ℝ} {R₀ ρ : ℝ} {
       exact neg_nonpos.2 (by positivity))
 
 /-- **Sublevel sets of the Lyapunov function are bounded away from the axes.** For `R₀ > 1`,
-`ρ > 0` and every `c`, there are `0 < m ≤ M` such that every `I, S > 0` with `V(I, S) ≤ c` lies
-in the box `[m, M]²`.
+`ρ > 0` and every `c`, there are `m > 0` and `M` such that every `I, S > 0` with `V(I, S) ≤ c`
+lies in the box `[m, M]²`.
 
 Source: Dmitrii Rachinskii and Samiha Rouf, *Dynamics of SIR model with heterogeneous response
 to intervention policy*, arXiv:2103.07989 (2021), Section 2.1, global stability of (3). -/
