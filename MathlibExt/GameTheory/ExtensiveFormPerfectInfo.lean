@@ -74,6 +74,8 @@ def unrelabelOcc {I' : ι → Type v'} {A' : ∀ i, I' i → Type w} (f : ∀ i,
   | .decision _ _ _, none => none
   | .decision _ _ next, some o => some ⟨o.1, unrelabelOcc f (next o.1) o.2⟩
 
+/-- Reading occurrences of a relabelled tree back as occurrences of the original is
+injective. -/
 theorem unrelabelOcc_injective {I' : ι → Type v'} {A' : ∀ i, I' i → Type w}
     (f : ∀ i, I i → I' i) (t : ExtensiveFormGame ι I (fun i h => A' i (f i h))) :
     Function.Injective (unrelabelOcc f t) := by
@@ -196,8 +198,9 @@ theorem Profile.ofPlan_toPlan {t : PerfectInfoGame ι} (τ : Profile t) :
     change Profile.node j child a (fun k => ofPlan (child k) (sub k).toPlan) = _
     simp only [ih]
 
-/-- **Outcome preservation for every complete plan.** Playing a complete plan in the extensive
-form gives, as a point mass, the outcome of the tree profile in which each owner follows it. -/
+/-- **Point-mass payoff law for complete plans.** For every complete plan of the embedded
+extensive game, play gives the point mass at the terminal payoff vector of the tree profile
+`Profile.ofPlan t σ`, in which the owner of each decision node follows the plan. -/
 theorem payoffLaw_toExtensiveForm (t : PerfectInfoGame ι)
     (σ : ∀ i, ExtensiveFormGame.PureStrategy t.Act i) :
     t.toExtensiveForm.payoffLaw σ = PMF.pure (Profile.ofPlan t σ).outcome := by
@@ -209,7 +212,9 @@ theorem payoffLaw_toExtensiveForm (t : PerfectInfoGame ι)
     refine (ExtensiveFormGame.payoffLaw_relabel _ _ σ).trans ?_
     exact ih _ _
 
-/-- **Outcome preservation for tree profiles.** -/
+/-- **Point-mass payoff law for tree profiles.** For every tree profile, playing its complete
+plan in the embedded extensive game gives the point mass at that profile's terminal payoff
+vector. -/
 theorem payoffLaw_toExtensiveForm_toPlan {t : PerfectInfoGame ι} (τ : Profile t) :
     t.toExtensiveForm.payoffLaw τ.toPlan = PMF.pure τ.outcome := by
   rw [payoffLaw_toExtensiveForm, Profile.ofPlan_toPlan]
