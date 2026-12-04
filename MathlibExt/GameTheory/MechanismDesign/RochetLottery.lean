@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.CyclicImplementability
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
-/-! # Rochet's theorem for lotteries in the published form
+/-! # Rochet's theorem for lotteries and the Rochet price
 
 One agent has a type in an arbitrary set; `u v w` is the gross utility of true type `v` from
 the outcome assigned to report `w`, and a price `p w` is charged for report `w`. A price
@@ -23,17 +24,25 @@ implements `u` when truthful reporting is optimal for every type, and `u` is cyc
 monotone when every finite closed walk of types has nonnegative total gain, each step `w → v`
 gaining `u v v - u v w`.
 
+The Rochet price anchored at a type `a` is the infimum of the costs of the finite paths from
+`a` to `v`, each edge weighted by its gain (`SocialChoiceMonotonicity.pathCosts`). The direct
+step makes the costs nonempty, and appending the return step `v → a` closes any path, so cyclic
+monotonicity bounds every cost below by minus the gain of the return step. Neither finiteness of
+the type set nor a shortest path is used. The price implements `u` (`isImplementedBy_price`),
+vanishes at the anchor (`price_self`), lies between minus the return-step gain and the
+direct-step gain, and is the greatest implementing price that is zero at the anchor
+(`IsImplementedBy.sub_le_price`).
+
 For finitely many alternatives `A`, an arbitrary type set `D ⊆ ℝ^A` and a rule `f` assigning
 each report a lottery in `Convexity.StdSimplex ℝ A`, `rochet_wrap` is Rochet's theorem with the
 published cycle condition (3), `∑ᵢ (vᵢ - vᵢ₊₁) · f(vᵢ) ≥ 0` for every `k ≥ 2` and
 `v₁, …, v_k` with `v_{k+1} = v₁`. Its proof encodes each valuation as its expected-value
 function on lotteries and applies the characterization
 `SocialChoiceMonotonicity.isCyclicallyMonotone_iff_exists_dsic` to the resulting single-agent
-rule; this module makes no separate construction of payments. `isCyclicallyMonotone_iff_wrap`
-and `walkGain_eq_sum_source` convert between the destination-valued closed walks used here and
-the published wrap-around sums; no reversal is involved. The cycle algebra does not use that
-lottery weights are nonnegative or sum to one; the encoding uses point-mass lotteries to recover
-each valuation from its expected values.
+rule. `isCyclicallyMonotone_iff_wrap` and `walkGain_eq_sum_source` convert between the
+destination-valued closed walks used here and the published wrap-around sums; no reversal is
+involved. The cycle algebra does not use that lottery weights are nonnegative or sum to one;
+the encoding uses point-mass lotteries to recover each valuation from its expected values.
 
 ## References
 
@@ -72,6 +81,17 @@ def IsCyclicallyMonotone : Prop :=
 private theorem snoc_zero {n : ℕ} (c : Fin (n + 1) → T) (x : T) :
     (Fin.snoc c x : Fin (n + 1 + 1) → T) 0 = c 0 := by
   simp
+
+/-- Appending one step to a walk adds the gain of that step. -/
+theorem walkGain_snoc {n : ℕ} (c : Fin (n + 1) → T) (x : T) :
+    walkGain u (Fin.snoc c x : Fin (n + 1 + 1) → T) =
+      walkGain u c + gain u (c (Fin.last n)) x := by
+  unfold walkGain
+  rw [Fin.sum_univ_castSucc]
+  congr 1
+  · refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [Fin.succ_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc]
+  · rw [Fin.snoc_castSucc, Fin.succ_last, Fin.snoc_last]
 
 variable {u} in
 /-- The closed walk `w → v → w` gives the two-type inequality, i.e. weak monotonicity
@@ -144,6 +164,100 @@ theorem isCyclicallyMonotone_iff_wrap : IsCyclicallyMonotone u ↔ IsCyclicallyM
       simpa only [castSucc_finRotate_of_closed c hc] using h
 
 end Abstract
+
+section Price
+
+variable {T : Type*} (u : T → T → ℝ)
+
+open SocialChoiceMonotonicity (pathCosts pathCosts_snoc pathCosts_nonempty pathCosts_bddBelow
+  neg_le_of_mem_pathCosts sInf_pathCosts_le_add)
+
+/-- The Rochet price anchored at `a`: `sInf` of the costs of the finite paths from `a` to `v`,
+each edge weighted by its gain. For a cyclically monotone `u` these costs are bounded below
+(`SocialChoiceMonotonicity.pathCosts_bddBelow`), so this is their infimum (`isGLB_price`); no
+path attaining it is required. Without cyclic monotonicity the costs can be unbounded below,
+and `sInf` is then only a default value. -/
+noncomputable def price (a v : T) : ℝ := sInf (pathCosts (gain u) a v)
+
+/-- A path cost for the gain weights is the total gain of a walk. -/
+theorem mem_pathCosts_gain {a v : T} {d : ℝ} :
+    d ∈ pathCosts (gain u) a v ↔
+      ∃ (n : ℕ) (c : Fin (n + 1) → T), c 0 = a ∧ c (Fin.last n) = v ∧ d = walkGain u c :=
+  Iff.rfl
+
+theorem zero_mem_pathCosts_gain (a : T) : (0 : ℝ) ∈ pathCosts (gain u) a a :=
+  ⟨0, fun _ ↦ a, rfl, rfl, by simp⟩
+
+/-- The direct step is a path. -/
+theorem gain_mem_pathCosts (a v : T) : gain u a v ∈ pathCosts (gain u) a v := by
+  simpa using pathCosts_snoc (c := v) (zero_mem_pathCosts_gain u a)
+
+variable {u} in
+/-- The anchored price is the greatest lower bound of the path costs. -/
+theorem isGLB_price (hcm : IsCyclicallyMonotone u) (a v : T) :
+    IsGLB (pathCosts (gain u) a v) (price u a v) :=
+  isGLB_csInf (pathCosts_nonempty _ a v) (pathCosts_bddBelow hcm a v)
+
+variable {u} in
+/-- The return step bounds the price below. -/
+theorem neg_gain_le_price (hcm : IsCyclicallyMonotone u) (a v : T) :
+    -gain u v a ≤ price u a v :=
+  le_csInf (pathCosts_nonempty _ a v) fun _ hd ↦ neg_le_of_mem_pathCosts hcm hd
+
+variable {u} in
+/-- The direct step bounds the price above. -/
+theorem price_le_gain (hcm : IsCyclicallyMonotone u) (a v : T) : price u a v ≤ gain u a v :=
+  csInf_le (pathCosts_bddBelow hcm a v) (gain_mem_pathCosts u a v)
+
+variable {u} in
+/-- The anchor has price zero. -/
+theorem price_self (hcm : IsCyclicallyMonotone u) (a : T) : price u a a = 0 := by
+  apply le_antisymm
+  · exact csInf_le (pathCosts_bddBelow hcm a a) (zero_mem_pathCosts_gain u a)
+  · refine le_csInf (pathCosts_nonempty _ a a) ?_
+    rintro _ ⟨n, c, h0, hn, rfl⟩
+    exact hcm n c (hn.trans h0.symm)
+
+variable {u} in
+/-- The price satisfies every incentive constraint. -/
+theorem price_le_price_add_gain (hcm : IsCyclicallyMonotone u) (a w v : T) :
+    price u a v ≤ price u a w + gain u w v :=
+  sInf_pathCosts_le_add hcm a w v
+
+variable {u} in
+/-- For a cyclically monotone `u`, the price anchored at any type implements `u`. -/
+theorem isImplementedBy_price (hcm : IsCyclicallyMonotone u) (a : T) :
+    IsImplementedBy u (price u a) := fun v w ↦ by
+  have := price_le_price_add_gain hcm a w v
+  unfold gain at this
+  linarith
+
+variable {u} in
+/-- Summing the incentive constraints of `p` along a walk: the price differences telescope to
+`p (c n) - p (c 0)`, which is at most the total gain of the walk. -/
+theorem IsImplementedBy.sub_le_walkGain {p : T → ℝ} (hp : IsImplementedBy u p) {n : ℕ}
+    (c : Fin (n + 1) → T) : p (c (Fin.last n)) - p (c 0) ≤ walkGain u c := by
+  have hle : ∑ k : Fin n, (p (c k.succ) - p (c k.castSucc)) ≤ walkGain u c :=
+    Finset.sum_le_sum fun k _ ↦ by
+      have := hp (c k.succ) (c k.castSucc)
+      unfold gain
+      linarith
+  rw [Finset.sum_sub_distrib] at hle
+  have hs := Fin.sum_univ_succ (fun j ↦ p (c j))
+  have hq := Fin.sum_univ_castSucc (fun j ↦ p (c j))
+  linarith
+
+variable {u} in
+/-- **Maximality among normalized implementing prices.** Any implementing price, normalized to
+zero at the anchor `a`, is at most the Rochet price anchored at `a`, which itself implements
+`u` (`isImplementedBy_price`) and is zero at `a` (`price_self`). -/
+theorem IsImplementedBy.sub_le_price {p : T → ℝ} (hp : IsImplementedBy u p) (a v : T) :
+    p v - p a ≤ price u a v := by
+  refine le_csInf (pathCosts_nonempty _ a v) ?_
+  rintro _ ⟨n, c, rfl, rfl, rfl⟩
+  exact hp.sub_le_walkGain c
+
+end Price
 
 section Lottery
 
@@ -269,7 +383,7 @@ private theorem exists_dsic_encodedRule_iff (f : D → Convexity.StdSimplex ℝ 
 /-- **Rochet's theorem for lotteries** (Ashlagi et al. 2010, §2, (1) and Theorem 1), from the
 existing characterization `SocialChoiceMonotonicity.isCyclicallyMonotone_iff_exists_dsic`: a
 lottery rule on an arbitrary type set `D ⊆ ℝ^A` has an implementing price exactly when its
-expected utility is cyclically monotone. -/
+expected utility is cyclically monotone; `isImplementedBy_price` gives the Rochet price. -/
 theorem exists_price_iff_isCyclicallyMonotone (f : D → Convexity.StdSimplex ℝ A) :
     (∃ p : D → ℝ, IsImplementedBy (lotteryUtility f) p) ↔
       IsCyclicallyMonotone (lotteryUtility f) :=

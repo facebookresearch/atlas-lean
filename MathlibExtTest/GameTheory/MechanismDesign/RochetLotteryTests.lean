@@ -251,4 +251,157 @@ example : ∀ k, 2 ≤ k → ∀ v : Fin k → itemTypes,
       (sellLottery (v i)).weights a :=
   (rochet_wrap sellLottery).1 ⟨_, itemPrice_implements⟩
 
+/-! ## The Rochet price
+
+The exercises below reconstruct a price from anchored path costs. -/
+
+-- The anchored price is squeezed between the return edge and the direct edge, and it
+-- implements the rule.
+example {T : Type*} (u : T → T → ℝ) (hcm : IsCyclicallyMonotone u) (a v : T) :
+    -gain u v a ≤ price u a v ∧ price u a v ≤ gain u a v ∧ IsImplementedBy u (price u a) :=
+  ⟨neg_gain_le_price hcm a v, price_le_gain hcm a v, isImplementedBy_price hcm a⟩
+
+-- A walk may revisit its anchor; the price is at most the total of `a → a → v`.
+example {T : Type*} (u : T → T → ℝ) (hcm : IsCyclicallyMonotone u) (a v : T) :
+    price u a v ≤ gain u a a + gain u a v :=
+  csInf_le (SocialChoiceMonotonicity.pathCosts_bddBelow hcm a v)
+    ⟨2, ![a, a, v], rfl, rfl, by simp [Fin.sum_univ_two]⟩
+
+-- The anchor has price zero.
+example {T : Type*} (u : T → T → ℝ) (hcm : IsCyclicallyMonotone u) (a : T) :
+    price u a a = 0 :=
+  price_self hcm a
+
+/-! ### The randomized rule's Rochet price
+
+The price `(0, 1/2, 3/2)` above is exactly the Rochet price anchored at type `0`: for type `2`
+the walk `0 → 1 → 2` (total `3/2`) beats the direct step `0 → 2` (total `2`). -/
+
+-- The anchor, type `0`, has price `0`.
+example : price (lotteryUtility sellLottery) (itemReport 0) (itemReport 0) = 0 :=
+  price_self isCyclicallyMonotone_sell _
+
+-- The Rochet price of type `1` is the direct-step gain `1/2`.
+example : price (lotteryUtility sellLottery) (itemReport 0) (itemReport 1) = 1 / 2 := by
+  apply le_antisymm
+  · have h := price_le_gain isCyclicallyMonotone_sell (itemReport 0) (itemReport 1)
+    simp only [gain, utility_item] at h
+    norm_num [sellProb] at h
+    exact h
+  · have h := itemPrice_implements.sub_le_price (itemReport 0) (itemReport 1)
+    simpa [itemIndex_report, itemPrice] using h
+
+-- The direct step to type `2` costs `2` ...
+example : gain (lotteryUtility sellLottery) (itemReport 0) (itemReport 2) = 2 := by
+  simp only [gain, utility_item]
+  norm_num [sellProb]
+
+-- ... but the Rochet price of type `2` is `3/2`, attained by the walk `0 → 1 → 2`.
+example : price (lotteryUtility sellLottery) (itemReport 0) (itemReport 2) = 3 / 2 := by
+  apply le_antisymm
+  · have hmem : gain (lotteryUtility sellLottery) (itemReport 0) (itemReport 1) +
+        gain (lotteryUtility sellLottery) (itemReport 1) (itemReport 2) ∈
+        SocialChoiceMonotonicity.pathCosts (gain (lotteryUtility sellLottery)) (itemReport 0)
+          (itemReport 2) :=
+      ⟨2, ![itemReport 0, itemReport 1, itemReport 2], rfl, rfl,
+        by simp [Fin.sum_univ_two]⟩
+    have h :=
+      csInf_le (SocialChoiceMonotonicity.pathCosts_bddBelow isCyclicallyMonotone_sell _ _) hmem
+    simp only [gain, utility_item] at h
+    norm_num [sellProb] at h
+    exact h
+  · have h := itemPrice_implements.sub_le_price (itemReport 0) (itemReport 2)
+    simpa [itemIndex_report, itemPrice] using h
+
+/-! ## The infimum need not be attained
+
+Types are natural numbers, the gross utility is `-slack w v`, so the gain of a step is its
+slack. Leaving `0` for `n ≥ 2` costs `1 / n`, stepping from `n ≥ 2` to `1` is free, staying
+put is free and every other step costs `1`. All slacks are nonnegative, so the rule is
+cyclically monotone. The price of `1` anchored at `0` is `0`, but every walk from `0` to `1`
+has a positive total: no walk attains the infimum. -/
+
+private noncomputable def slack (w v : ℕ) : ℝ :=
+  if w = v then 0 else if w = 0 ∧ 2 ≤ v then 1 / v else if 2 ≤ w ∧ v = 1 then 0 else 1
+
+private noncomputable def slackUtility (v w : ℕ) : ℝ := -slack w v
+
+private theorem slack_nonneg (w v : ℕ) : 0 ≤ slack w v := by
+  unfold slack
+  split_ifs <;> positivity
+
+private theorem slack_zero_pos {v : ℕ} (hv : v ≠ 0) : 0 < slack 0 v := by
+  unfold slack
+  split_ifs with h₁ h₂ h₃
+  · omega
+  · exact one_div_pos.2 (by exact_mod_cast (show 0 < v by omega))
+  · omega
+  · norm_num
+
+private theorem gain_slack (w v : ℕ) : gain slackUtility w v = slack w v := by
+  unfold gain slackUtility
+  rw [show slack v v = 0 by simp [slack]]
+  ring
+
+private theorem walkGain_slack_nonneg {n : ℕ} (c : Fin (n + 1) → ℕ) :
+    0 ≤ walkGain slackUtility c :=
+  Finset.sum_nonneg fun k _ ↦ by
+    rw [gain_slack]
+    exact slack_nonneg _ _
+
+private theorem isCyclicallyMonotone_slack : IsCyclicallyMonotone slackUtility :=
+  fun _ c _ ↦ walkGain_slack_nonneg c
+
+private theorem walkGain_slack_pos : ∀ (n : ℕ) (c : Fin (n + 1) → ℕ), c 0 = 0 →
+    c (Fin.last n) ≠ 0 → 0 < walkGain slackUtility c
+  | 0, c, h₀, hl => absurd h₀ hl
+  | n + 1, c, h₀, hl => by
+    rw [← Fin.snoc_init_self c, walkGain_snoc]
+    by_cases hz : Fin.init c (Fin.last n) = 0
+    · have h₁ := walkGain_slack_nonneg (Fin.init c)
+      have h₂ : 0 < gain slackUtility (Fin.init c (Fin.last n)) (c (Fin.last (n + 1))) := by
+        rw [hz, gain_slack]
+        exact slack_zero_pos hl
+      linarith
+    · have h₁ := walkGain_slack_pos n (Fin.init c) (by simpa [Fin.init] using h₀) hz
+      have h₂ : 0 ≤ gain slackUtility (Fin.init c (Fin.last n)) (c (Fin.last (n + 1))) := by
+        rw [gain_slack]
+        exact slack_nonneg _ _
+      linarith
+
+-- The price of `1` anchored at `0` is zero.
+example : price slackUtility 0 1 = 0 := by
+  apply le_antisymm
+  · by_contra h
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt (not_le.mp h)
+    have hmem : slack 0 (n + 2) + slack (n + 2) 1 ∈
+        SocialChoiceMonotonicity.pathCosts (gain slackUtility) 0 1 :=
+      ⟨2, ![0, n + 2, 1], rfl, rfl, by simp [Fin.sum_univ_two, gain_slack]⟩
+    have hle :=
+      csInf_le (SocialChoiceMonotonicity.pathCosts_bddBelow isCyclicallyMonotone_slack 0 1) hmem
+    have e₁ : slack 0 (n + 2) = 1 / ((n + 2 : ℕ) : ℝ) := by
+      unfold slack
+      split_ifs <;> first | contradiction | omega | rfl
+    have e₂ : slack (n + 2) 1 = 0 := by
+      unfold slack
+      split_ifs <;> first | contradiction | omega | rfl
+    have e₃ : ((n + 2 : ℕ) : ℝ) = (n : ℝ) + 2 := by push_cast; ring
+    have hlt : 1 / ((n : ℝ) + 2) < 1 / ((n : ℝ) + 1) :=
+      one_div_lt_one_div_of_lt (by positivity) (by linarith)
+    rw [e₁, e₂, e₃] at hle
+    unfold price at hn
+    linarith
+  · refine le_csInf (SocialChoiceMonotonicity.pathCosts_nonempty _ 0 1) ?_
+    rintro _ ⟨n, c, -, -, rfl⟩
+    exact walkGain_slack_nonneg c
+
+-- The constructed price still implements the rule.
+example : IsImplementedBy slackUtility (price slackUtility 0) :=
+  isImplementedBy_price isCyclicallyMonotone_slack 0
+
+-- No walk from `0` to `1` attains it.
+example : ∀ r ∈ SocialChoiceMonotonicity.pathCosts (gain slackUtility) 0 1, 0 < r := by
+  rintro _ ⟨n, c, h₀, hl, rfl⟩
+  exact walkGain_slack_pos n c h₀ (by rw [hl]; exact one_ne_zero)
+
 end MathlibExtTest.GameTheory.MechanismDesign.RochetLottery
