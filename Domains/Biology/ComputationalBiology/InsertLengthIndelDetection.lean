@@ -13,6 +13,7 @@ public import MathlibExt.Probability.Distributions.GaussianErf
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
+import MathlibExt.Probability.Distributions.CochranIndependence
 
 /-!
 # Sampling and covering probabilities for insert-length detection of indels
@@ -365,7 +366,8 @@ and a variant size `δ`, `confidenceProbTwoTailed rate s δ` is the sum over `k 
 
 Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
 variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Theorem 4, Eq. (8), and
-Corollary 6. -/
+Corollary 6; the sum here is the full Poisson series over all `k ≥ 0`, as on the roadmap page,
+not truncated after the `N + 1` terms of Eq. (8) from `k = 0` (Methods, Numerical Methods). -/
 noncomputable def confidenceProbTwoTailed (rate : ℝ≥0) (s δ : ℝ) : ℝ :=
   ∑' k, (poissonMeasure rate).real {k} * samplingProbTwoTailed s δ k
 
@@ -375,7 +377,8 @@ and a variant size `δ`, `confidenceProbOneTailed rate s δ` is the sum over `k 
 
 Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
 variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Theorem 4, Eq. (8), and
-Corollary 5. -/
+Corollary 5; the sum here is the full Poisson series over all `k ≥ 0`, as on the roadmap page,
+not truncated after the `N + 1` terms of Eq. (8) from `k = 0` (Methods, Numerical Methods). -/
 noncomputable def confidenceProbOneTailed (rate : ℝ≥0) (s δ : ℝ) : ℝ :=
   ∑' k, (poissonMeasure rate).real {k} * samplingProbOneTailed s δ k
 
@@ -386,7 +389,9 @@ type `t` and zygosity `z`, `falsePositiveStandard N G r μ s δ t z` is `1` minu
 
 Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
 variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Theorem 4 (`α = 1 - P(C)`)
-and Corollary 5. -/
+and Corollary 5; here `P(C)` is the full Poisson series `confidenceProbOneTailed` over all
+`k ≥ 0`, as on the roadmap page, not truncated after the `N + 1` terms of Eq. (8) from `k = 0`
+(Methods, Numerical Methods). -/
 noncomputable def falsePositiveStandard (N : ℕ) (G r μ s δ : ℝ) (t : IndelType)
     (z : Zygosity) : ℝ :=
   1 - confidenceProbOneTailed (coverRate N G (minLength r δ t) μ s z) s δ
@@ -398,7 +403,9 @@ the rate `coverRate N G (2r) μ s z`.
 
 Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
 variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Theorem 4 (`α = 1 - P(C)`)
-and Corollary 6. -/
+and Corollary 6; here `P(C)` is the full Poisson series `confidenceProbTwoTailed` over all
+`k ≥ 0`, as on the roadmap page, not truncated after the `N + 1` terms of Eq. (8) from `k = 0`
+(Methods, Numerical Methods). -/
 noncomputable def falsePositiveSymmetric (N : ℕ) (G r μ s δ : ℝ) (z : Zygosity) : ℝ :=
   1 - confidenceProbTwoTailed (coverRate N G (2 * r) μ s z) s δ
 
@@ -422,12 +429,6 @@ Theorem 4, Eq. (8), and Methods, Numerical Methods (the `N + 1` terms of Eq. (8)
 theorem samplingProbOneTailed_zero (s δ : ℝ) : samplingProbOneTailed s δ 0 = 1 / 2 := by
   simp [samplingProbOneTailed, erf_zero]
 
-private theorem erf_mem_Icc' (x : ℝ) : erf x ∈ Icc (-1) 1 := by
-  rw [erf_eq_two_mul_cdf_sub_one]
-  have h0 := cdf_nonneg (gaussianReal 0 1) (√2 * x)
-  have h1 := cdf_le_one (gaussianReal 0 1) (√2 * x)
-  constructor <;> linarith
-
 private theorem summable_poisson_mul {rate : ℝ≥0} {s : ℕ → ℝ} (hs : ∀ k, |s k| ≤ 1) :
     Summable fun k => (poissonMeasure rate).real {k} * s k := by
   have hP : Summable fun k => (poissonMeasure rate).real {k} := by
@@ -450,7 +451,7 @@ theorem confidenceProbOneTailed_eq_add (rate : ℝ≥0) (s δ : ℝ) :
       = (poissonMeasure rate).real {0} / 2
         + ∑' k, (poissonMeasure rate).real {k + 1} * samplingProbOneTailed s δ (k + 1) := by
   have hs : ∀ k, |samplingProbOneTailed s δ k| ≤ 1 := fun k => by
-    have := erf_mem_Icc' (δ * √k / (s * √2))
+    have := erf_mem_Icc (δ * √k / (s * √2))
     rw [samplingProbOneTailed, abs_le]
     constructor <;> linarith [this.1, this.2]
   rw [confidenceProbOneTailed, (summable_poisson_mul hs).tsum_eq_zero_add,
@@ -468,7 +469,7 @@ theorem confidenceProbTwoTailed_eq_tsum_succ (rate : ℝ≥0) (s δ : ℝ) :
     confidenceProbTwoTailed rate s δ
       = ∑' k, (poissonMeasure rate).real {k + 1} * samplingProbTwoTailed s δ (k + 1) := by
   have hs : ∀ k, |samplingProbTwoTailed s δ k| ≤ 1 := fun k => by
-    have := erf_mem_Icc' (δ * √k / (s * √2))
+    have := erf_mem_Icc (δ * √k / (s * √2))
     rw [samplingProbTwoTailed, abs_le]
     exact ⟨this.1, this.2⟩
   rw [confidenceProbTwoTailed, (summable_poisson_mul hs).tsum_eq_zero_add,

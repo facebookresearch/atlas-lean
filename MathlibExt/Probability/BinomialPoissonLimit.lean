@@ -21,7 +21,7 @@ Let `N n` be numbers of trials and `p n ∈ [0, 1]` success probabilities with `
 `e^{-r} rᵏ / k!`. The binomial law is Mathlib's `binomial`, the law of the number of successes
 among independent trials with a common success probability; the proof specializes the analytic
 core `elem_symm_poly_tendsto_poisson` to rows with equal entries. Mathlib's
-`ProbabilityTheory.tendsto_choose_mul_pow_of_tendsto_mul_atTop` is the special case `N n = n`.
+`ProbabilityTheory.tendsto_choose_mul_pow_of_tendsto_mul_atTop` covers the case `N n = n`.
 
 ## Main results
 
@@ -48,7 +48,7 @@ namespace ProbabilityTheory
 every natural number `k`, the probability `C(N n, k) (p n)ᵏ (1 - p n)^(N n - k)` that the
 binomial law with `N n` trials and success probability `p n` gives to `k` tends to the Poisson
 probability `e^{-r} rᵏ / k!`. Mathlib's
-`ProbabilityTheory.tendsto_choose_mul_pow_of_tendsto_mul_atTop` is the special case `N n = n`.
+`ProbabilityTheory.tendsto_choose_mul_pow_of_tendsto_mul_atTop` covers the case `N n = n`.
 
 Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
 variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Methods, Proof of Theorem 3

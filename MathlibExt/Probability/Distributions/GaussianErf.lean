@@ -8,18 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Distributions.CochranIndependence
 public import MathlibExt.Probability.Distributions.GaussianCdf
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Probability.Distributions.Gaussian.Real
+import MathlibExt.Probability.Distributions.CochranIndependence
 
 /-!
 # The Gaussian error function and Gaussian interval probabilities
 
 The Gauss error function `erf x = (2 / √π) ∫₀ˣ e^{-t²} dt` is the standard normal cdf `Φ` in
-another scale: `erf x = 2 Φ(√2 x) - 1`. Hence `erf 0 = 0`, `erf (-x) = -erf x` and
-`erf x → 1` as `x → ∞`.
+another scale: `erf x = 2 Φ(√2 x) - 1`. Hence `erf 0 = 0`, `erf (-x) = -erf x`,
+`erf x → 1` as `x → ∞`, `erf` is strictly increasing and `-1 ≤ erf x ≤ 1`; in particular
+`0 ≤ erf x` for `x ≥ 0` and `0 < erf x` for `x > 0`.
 
 For a Gaussian law `N(μ, v)` with variance `v ≠ 0`:
 
@@ -36,6 +37,7 @@ For a Gaussian law `N(μ, v)` with variance `v ≠ 0`:
 
 * `erf`, `erf_eq_two_mul_cdf_sub_one`, `cdf_gaussianReal_std_eq_erf`, `erf_zero`, `erf_neg`,
   `tendsto_erf_atTop`.
+* `strictMono_erf`, `erf_mem_Icc`, `erf_le_one`, `erf_nonneg_of_nonneg`, `erf_pos_of_pos`.
 * `gaussianReal_real_Icc_eq_erf`, `gaussianReal_real_Iic_eq_erf`, `gaussianReal_real_Ici_eq_erf`.
 * `pi_gaussianReal_real_sampleMean_mem_Icc`, `pi_gaussianReal_real_sampleMean_le`,
   `pi_gaussianReal_real_le_sampleMean`.
@@ -153,6 +155,53 @@ theorem tendsto_erf_atTop : Tendsto erf atTop (𝓝 1) := by
   refine h2.congr fun x => ?_
   simp only [Function.comp_apply]
   exact (erf_eq_two_mul_cdf_sub_one x).symm
+
+/-- **The error function is strictly increasing.** For real numbers `x < y`, `erf x < erf y`.
+
+Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
+variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Methods, Proof of Theorem 1
+(the change of variables `x = (l' - λ) / (√2 σ_S)`, which writes `erf` through the normal cdf). -/
+theorem strictMono_erf : StrictMono erf := by
+  intro x y hxy
+  rw [erf_eq_two_mul_cdf_sub_one, erf_eq_two_mul_cdf_sub_one]
+  have h := strictMono_cdf_gaussianReal 0 (v := 1) one_ne_zero
+    (mul_lt_mul_of_pos_left hxy (by positivity : (0 : ℝ) < √2))
+  linarith
+
+/-- **Range of the error function.** For every real `x`, `-1 ≤ erf x ≤ 1`.
+
+Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
+variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Methods, Proof of Theorem 1
+(the change of variables `x = (l' - λ) / (√2 σ_S)`, which writes `erf` through the normal cdf). -/
+theorem erf_mem_Icc (x : ℝ) : erf x ∈ Icc (-1) 1 := by
+  rw [erf_eq_two_mul_cdf_sub_one]
+  have h0 := cdf_nonneg (gaussianReal 0 1) (√2 * x)
+  have h1 := cdf_le_one (gaussianReal 0 1) (√2 * x)
+  constructor <;> linarith
+
+/-- **Upper bound of the error function.** For every real `x`, `erf x ≤ 1`.
+
+Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
+variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Methods, Proof of Theorem 1
+(the change of variables `x = (l' - λ) / (√2 σ_S)`, which writes `erf` through the normal cdf). -/
+theorem erf_le_one (x : ℝ) : erf x ≤ 1 :=
+  (erf_mem_Icc x).2
+
+/-- **Nonnegativity of the error function.** For every real `x ≥ 0`, `0 ≤ erf x`.
+
+Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
+variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Methods, Proof of Theorem 1
+(the change of variables `x = (l' - λ) / (√2 σ_S)`, which writes `erf` through the normal cdf). -/
+theorem erf_nonneg_of_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ erf x := by
+  simpa only [erf_zero] using strictMono_erf.monotone hx
+
+/-- **Positivity of the error function.** For every real `x > 0`, `0 < erf x`.
+
+Source: M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural
+variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Methods, Proof of Theorem 1
+(the change of variables `x = (l' - λ) / (√2 σ_S)`, which writes `erf` through the normal cdf). -/
+theorem erf_pos_of_pos {x : ℝ} (hx : 0 < x) : 0 < erf x := by
+  simpa only [erf_zero] using strictMono_erf hx
 
 private theorem cdf_gaussianReal_add (μ δ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     cdf (gaussianReal μ v) (μ + δ) = (1 + erf (δ / √(2 * (v : ℝ)))) / 2 := by

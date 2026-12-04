@@ -195,7 +195,7 @@ example : falsePositiveStandard 0 100 5 30 2 3 .insertion .homozygous = 1 / 2 :=
 
 /-- With standard deviation `0`, the rate the standard model passes for an insertion is
 `(30 - 20) / 100`; the one-tailed confidence probability itself is `1 / 2` at every rate for
-`s = 0` (`cp1_s0`). -/
+`s = 0` (tested below). -/
 example : falsePositiveStandard 1 100 5 30 0 10 .insertion .homozygous
     = 1 - confidenceProbOneTailed (1 / 10) 0 10 := by
   unfold falsePositiveStandard coverRate
@@ -208,7 +208,7 @@ example : falsePositiveStandard 1 100 5 30 0 10 .insertion .homozygous
 
 /-- With standard deviation `0`, the rate the standard model passes for a deletion is
 `(30 - 10) / 100`; the one-tailed confidence probability itself is `1 / 2` at every rate for
-`s = 0` (`cp1_s0`). -/
+`s = 0` (tested below). -/
 example : falsePositiveStandard 1 100 5 30 0 10 .deletion .homozygous
     = 1 - confidenceProbOneTailed (1 / 5) 0 10 := by
   unfold falsePositiveStandard coverRate
@@ -219,42 +219,26 @@ example : falsePositiveStandard 1 100 5 30 0 10 .deletion .homozygous
   congr 1
   norm_num [spanProb, coverDenominator, minLength]
 
-theorem wsum (r : ℝ≥0) : ∑' k : ℕ, (poissonMeasure r).real {k} = 1 := by
+private theorem tsum_poisson_real_singleton (r : ℝ≥0) :
+    ∑' k : ℕ, (poissonMeasure r).real {k} = 1 := by
   simp only [poissonMeasure_real_singleton]
   exact (hasSum_one_poissonMeasure r).tsum_eq
 
-theorem summable_w (r : ℝ≥0) : Summable fun k : ℕ => (poissonMeasure r).real {k} := by
+private theorem summable_poisson_real_singleton (r : ℝ≥0) :
+    Summable fun k : ℕ => (poissonMeasure r).real {k} := by
   simp only [poissonMeasure_real_singleton]
   exact (hasSum_one_poissonMeasure r).summable
 
--- For `s = 0` the one-tailed confidence probability is `1 / 2` at every rate.
-theorem cp1_s0 (r : ℝ≥0) (δ : ℝ) : confidenceProbOneTailed r 0 δ = 1 / 2 := by
+/-- For `s = 0` the one-tailed confidence probability is `1 / 2` at every rate. -/
+example (r : ℝ≥0) (δ : ℝ) : confidenceProbOneTailed r 0 δ = 1 / 2 := by
   unfold confidenceProbOneTailed samplingProbOneTailed
   simp only [zero_mul, div_zero, erf_zero, add_zero]
-  rw [tsum_mul_right, wsum]
+  rw [tsum_mul_right, tsum_poisson_real_singleton]
   norm_num
 
-theorem erf_nonneg_of_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ erf x := by
-  rw [erf_eq_two_mul_cdf_sub_one]
-  have h := (strictMono_cdf_gaussianReal 0 (v := 1) one_ne_zero).monotone
-    (show (0 : ℝ) ≤ √2 * x by positivity)
-  rw [cdf_gaussianReal_zero] at h
-  linarith
-
-theorem erf_pos_of_pos {x : ℝ} (hx : 0 < x) : 0 < erf x := by
-  rw [erf_eq_two_mul_cdf_sub_one]
-  have h := strictMono_cdf_gaussianReal 0 (v := 1) one_ne_zero
-    (show (0 : ℝ) < √2 * x by positivity)
-  rw [cdf_gaussianReal_zero] at h
-  linarith
-
-theorem erf_le_one_x (x : ℝ) : erf x ≤ 1 := by
-  rw [erf_eq_two_mul_cdf_sub_one]
-  have := cdf_le_one (gaussianReal 0 1) (√2 * x)
-  linarith
-
--- The two-tailed confidence probability at rate `1`, `s = 2`, `δ = 3` as an explicit series.
-theorem s1 : confidenceProbTwoTailed 1 2 3
+/-- The two-tailed confidence probability at rate `1`, `s = 2`, `δ = 3` as an explicit
+series. -/
+example : confidenceProbTwoTailed 1 2 3
     = ∑' k : ℕ, rexp (-1) / k.factorial * erf (3 * √k / (2 * √2)) := by
   unfold confidenceProbTwoTailed samplingProbTwoTailed
   congr 1
@@ -263,8 +247,9 @@ theorem s1 : confidenceProbTwoTailed 1 2 3
   push_cast
   ring
 
--- The one-tailed confidence probability at rate `1`, `s = 2`, `δ = 3` as an explicit series.
-theorem s3 : confidenceProbOneTailed 1 2 3
+/-- The one-tailed confidence probability at rate `1`, `s = 2`, `δ = 3` as an explicit
+series. -/
+example : confidenceProbOneTailed 1 2 3
     = ∑' k : ℕ, rexp (-1) / k.factorial * ((1 + erf (3 * √k / (2 * √2))) / 2) := by
   unfold confidenceProbOneTailed samplingProbOneTailed
   congr 1
@@ -273,33 +258,37 @@ theorem s3 : confidenceProbOneTailed 1 2 3
   push_cast
   ring
 
-theorem hs2 : Summable fun k : ℕ => (poissonMeasure 1).real {k} * samplingProbTwoTailed 2 3 k :=
+private theorem summable_twoTailed_one_two_three :
+    Summable fun k : ℕ => (poissonMeasure 1).real {k} * samplingProbTwoTailed 2 3 k :=
   Summable.of_nonneg_of_le
     (fun k => mul_nonneg measureReal_nonneg (erf_nonneg_of_nonneg (by positivity)))
-    (fun k => mul_le_of_le_one_right measureReal_nonneg (erf_le_one_x _)) (summable_w 1)
+    (fun k => mul_le_of_le_one_right measureReal_nonneg (erf_le_one _))
+    (summable_poisson_real_singleton 1)
 
--- The two-tailed confidence probability at rate `1`, `s = 2`, `δ = 3` is positive.
-theorem s2 : 0 < confidenceProbTwoTailed 1 2 3 := by
+/-- The two-tailed confidence probability at rate `1`, `s = 2`, `δ = 3` is positive. -/
+private theorem confidenceProbTwoTailed_one_two_three_pos :
+    0 < confidenceProbTwoTailed 1 2 3 := by
   unfold confidenceProbTwoTailed
-  refine Summable.tsum_pos hs2
+  refine Summable.tsum_pos summable_twoTailed_one_two_three
     (fun k => mul_nonneg measureReal_nonneg (erf_nonneg_of_nonneg (by positivity))) 1 ?_
   refine mul_pos ?_ (erf_pos_of_pos (by positivity))
   rw [poissonMeasure_real_singleton]
   positivity
 
--- The one-tailed confidence probability at rate `1`, `s = 2`, `δ = 3` exceeds `1 / 2`.
-theorem s4 : 1 / 2 < confidenceProbOneTailed 1 2 3 := by
+/-- The one-tailed confidence probability at rate `1`, `s = 2`, `δ = 3` exceeds `1 / 2`. -/
+example : 1 / 2 < confidenceProbOneTailed 1 2 3 := by
   have e : confidenceProbOneTailed 1 2 3
       = (∑' k : ℕ, (poissonMeasure 1).real {k}) / 2 + confidenceProbTwoTailed 1 2 3 / 2 := by
     unfold confidenceProbOneTailed confidenceProbTwoTailed
     rw [← tsum_div_const, ← tsum_div_const,
-      ← Summable.tsum_add ((summable_w 1).div_const 2) (hs2.div_const 2)]
+      ← Summable.tsum_add ((summable_poisson_real_singleton 1).div_const 2)
+        (summable_twoTailed_one_two_three.div_const 2)]
     congr 1
     ext k
     unfold samplingProbOneTailed samplingProbTwoTailed
     ring
-  rw [e, wsum]
-  linarith [s2]
+  rw [e, tsum_poisson_real_singleton]
+  linarith [confidenceProbTwoTailed_one_two_three_pos]
 
 -- Standard model at `s = 2`: the insertion uses `m = 20` and the deletion `m = 10`.
 example : falsePositiveStandard 1 100 5 30 2 10 .insertion .homozygous
@@ -318,8 +307,9 @@ example : falsePositiveSymmetric 1 100 5 30 2 3 .homozygous
   unfold falsePositiveSymmetric
   norm_num
 
--- `IsNullModel` at the nonzero mean `1`: a positive and a negative example.
-theorem nm_pos : IsNullModel (Measure.infinitePi fun _ : ℕ => gaussianReal 1 4) (fun _ => 0)
+/-- Positive example at the nonzero mean `1`: the coordinates of the infinite product of `N(1, 4)`
+laws, with no spanning insert, form a null model with mean `1` and standard deviation `2`. -/
+example : IsNullModel (Measure.infinitePi fun _ : ℕ => gaussianReal 1 4) (fun _ => 0)
     (fun i ω => ω i) 1 2 := by
   have h4 : ((2 : ℝ) ^ 2).toNNReal = 4 := by
     rw [show (2 : ℝ) ^ 2 = ((4 : ℝ≥0) : ℝ) by norm_num, Real.toNNReal_coe]
@@ -331,7 +321,8 @@ theorem nm_pos : IsNullModel (Measure.infinitePi fun _ : ℕ => gaussianReal 1 4
       fun _ => measurable_id
   · exact indepFun_const_left _ _
 
-theorem nm_neg : ¬ IsNullModel (Measure.infinitePi fun _ : ℕ => gaussianReal 1 4) (fun _ => 0)
+/-- Negative example: the same coordinates form no null model with mean `0`. -/
+example : ¬ IsNullModel (Measure.infinitePi fun _ : ℕ => gaussianReal 1 4) (fun _ => 0)
     (fun i ω => ω i) 0 2 := by
   intro h
   have hlaw := (h.hasLaw_L 0).map_eq
