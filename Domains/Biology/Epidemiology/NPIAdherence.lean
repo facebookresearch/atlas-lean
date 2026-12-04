@@ -1690,4 +1690,146 @@ private theorem partial_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ :
       exact not_stable_of_adherence_falls hβ.le hγ.le hμ.le hδ hp0.le le_rfl zero_le_one le_rfl
         hS₀.le (mul_pos hθ (by linarith)).le (by linarith) (hs2.1 hx1)
 
+-- The threshold for the no-adherence endemic equilibrium `E₀` of the model without vaccination
+-- (`β, γ, μ, ξ, c > 0`, `δ ≥ 0`, `0 < p < 1`, `R₀ > 1`): `E₀` is Lyapunov stable for the feasible
+-- solutions iff `c / ξ` is at least the threshold, it then also attracts the feasible solutions
+-- that start near it, and the threshold condition is `xₘ ≤ 0`.
+private theorem threshold_clause {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ) (hμ : 0 < μ)
+    (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c)
+    (hR : 1 < β / (γ + μ)) :
+    let Ω : Set (ℝ × ℝ × ℝ) :=
+      {X | 0 ≤ X.1 ∧ 0 ≤ X.2.1 ∧ X.1 + X.2.1 ≤ 1 ∧ 0 ≤ X.2.2 ∧ X.2.2 ≤ 1}
+    let E₀ : ℝ × ℝ × ℝ :=
+      (1 / (β / (γ + μ)), (μ + δ) / (μ + δ + γ) * (1 - 1 / (β / (γ + μ))), 0)
+    let thr := (β / (γ + μ) - 1) * (1 - p) * (γ + μ) * (μ + δ) / (γ + μ + δ)
+    let xₘ := 1 / (1 - p) * (1 - (γ + μ) / (β * ((1 - p) * (γ + μ) * ξ / c *
+        ((μ + δ) / ((1 - p) * (γ + μ) * (μ + δ) * ξ / c + γ + μ + δ)))))
+    ((∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c 0 0 S I x →
+        (S 0, I 0, x 0) ∈ Ω → dist (S 0, I 0, x 0) E₀ < η →
+        ∀ t, 0 ≤ t → dist (S t, I t, x t) E₀ < ε) ↔ thr ≤ c / ξ) ∧
+    (thr ≤ c / ξ → ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c 0 0 S I x →
+        (S 0, I 0, x 0) ∈ Ω → dist (S 0, I 0, x 0) E₀ < η →
+        Tendsto (fun t => (S t, I t, x t)) atTop (𝓝 E₀)) ∧
+    (thr ≤ c / ξ ↔ xₘ ≤ 0) := by
+  intro Ω E₀ thr xₘ
+  have hγμ : 0 < γ + μ := by linarith
+  have hm : 0 < μ + δ := by linarith
+  have hR₀ : 0 < β / (γ + μ) := by positivity
+  set S₀ := 1 / (β / (γ + μ)) with hS₀def
+  set I₀ := (μ + δ) / (μ + δ + γ) * (1 - S₀) with hI₀def
+  have hS₀ : 0 < S₀ := by positivity
+  have hS₁ : S₀ < 1 := by rw [hS₀def, div_lt_one hR₀]; exact hR
+  have hθ : 0 < (μ + δ) / (μ + δ + γ) := div_pos hm (by linarith)
+  have hI₀ : 0 < I₀ := mul_pos hθ (by linarith)
+  set D₀ := (1 - p) * ξ * β * I₀ - c with hD₀def
+  have hthr : D₀ = ξ * thr - c := by
+    simp only [hD₀def, hI₀def, hS₀def, thr]
+    field_simp
+    ring
+  have hthr' : thr ≤ c / ξ ↔ D₀ ≤ 0 := by
+    rw [le_div_iff₀ hξ, hthr]
+    constructor <;> intro h <;> linarith
+  obtain ⟨hs1, -, -⟩ := partial_signs hβ hγ hμ hδ hp0 hp1 hξ hc
+  have hxD : xₘ ≤ 0 ↔ D₀ ≤ 0 := by
+    rw [← not_lt, ← not_lt]
+    exact not_congr hs1
+  have hH : D₀ ≤ 0 → NoAdherenceHyp β γ μ δ p ξ c S₀ I₀ := fun hD =>
+    { hβ := hβ, hγ := hγ, hm := hm, hξ := hξ, hp0 := hp0.le, hp1 := hp1, hS₀ := hS₀,
+      hS₁ := hS₁.le, hI₀ := hI₀
+      hE := by simp only [hS₀def]; field_simp
+      hN₀ := by simp only [hI₀def]; field_simp; ring
+      hD := hD }
+  refine ⟨⟨fun hstab => ?_, fun hthr0 => ?_⟩, fun hthr0 => ?_, hthr'.trans hxD.symm⟩
+  · by_contra hlt
+    rw [hthr'] at hlt
+    push Not at hlt
+    have hθ1 : (μ + δ) / (μ + δ + γ) ≤ 1 := by rw [div_le_one (by linarith)]; linarith
+    have := mul_le_mul_of_nonneg_right hθ1 (by linarith : (0 : ℝ) ≤ 1 - S₀)
+    exact not_stable_of_adherence_grows hβ.le hγ.le hμ.le hδ hp0.le le_rfl zero_le_one le_rfl
+      hS₀.le hI₀.le (by linarith) hlt hstab
+  · intro ε hε
+    obtain ⟨η, hη, h⟩ := noAdherence_lyapunovStable (hH (hthr'.1 hthr0)) ε hε
+    exact ⟨η, hη, fun S I x hsol hΩ hd => h S I x hsol hΩ.2.2.2.1 hd⟩
+  · obtain ⟨η, hη, h⟩ := noAdherence_attracting (hH (hthr'.1 hthr0))
+    exact ⟨η, hη, fun S I x hsol hΩ hd => h S I x hsol hΩ.2.2.2.1 hd⟩
+
+-- The partial-adherence quantities of the model without vaccination depend on `c` and `ξ` only
+-- through `c / ξ` (any real parameters; `ξ / c = (c / ξ)⁻¹` also with `x / 0 = 0`).
+private theorem partial_ratio {β γ μ δ p : ℝ} (c' ξ' c'' ξ'' : ℝ) (h : c' / ξ' = c'' / ξ'') :
+    let Iₘ (c ξ : ℝ) : ℝ := (μ + δ) / ((1 - p) * (γ + μ) * (μ + δ) * ξ / c + γ + μ + δ)
+    let Sₘ (c ξ : ℝ) : ℝ := (1 - p) * (γ + μ) * ξ / c * Iₘ c ξ
+    let xₘ (c ξ : ℝ) : ℝ := 1 / (1 - p) * (1 - (γ + μ) / (β * Sₘ c ξ))
+    Sₘ c' ξ' = Sₘ c'' ξ'' ∧ Iₘ c' ξ' = Iₘ c'' ξ'' ∧ xₘ c' ξ' = xₘ c'' ξ'' := by
+  intro Iₘ Sₘ xₘ
+  have key : ξ' / c' = ξ'' / c'' := by rw [← inv_div, h, inv_div]
+  have hI : Iₘ c' ξ' = Iₘ c'' ξ'' := by
+    simp only [Iₘ, mul_div_assoc, key]
+  have hS : Sₘ c' ξ' = Sₘ c'' ξ'' := by
+    simp only [Sₘ, hI, mul_div_assoc, key]
+  exact ⟨hS, hI, by simp only [xₘ, hS]⟩
+
+-- The partial-adherence equilibria of the model with vaccination (`β, γ, μ, ξ, c > 0`, `δ ≥ 0`,
+-- `0 < p < 1`, `ν ≥ 0`, any real `q`): for `I ≠ 0` and `0 < x < 1`, `(S, I, x)` is an equilibrium
+-- iff it is `(Sₘ, Iₘ, xₘ)` with the vaccination formulas.
+private theorem partial_vaccination_clause {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
+    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) (hν : 0 ≤ ν) :
+    ∀ S I x : ℝ, I ≠ 0 → 0 < x → x < 1 →
+      (IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => x) ↔
+        S = (1 - p) * (γ + μ) * ξ / c *
+            ((μ * (1 - q) + δ) / ((1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ)) ∧
+          I = (μ * (1 - q) + δ) / ((1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ) ∧
+          x = 1 / (1 - p) * (1 - (γ + μ) / (β * ((1 - p) * (γ + μ) * ξ / c *
+            ((μ * (1 - q) + δ) / ((1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ)))))) := by
+  intro S I x hI hx0 hx1
+  have hq : 0 < 1 - p := by linarith
+  have hden : 0 < (1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ := by
+    have : 0 ≤ (1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c := by
+      have : 0 ≤ μ + ν + δ := by linarith
+      positivity
+    linarith
+  rw [isSolution_const_partial_iff hI hx0 hx1 hβ.ne' hc.ne' hξ.ne' hq.ne' (by linarith) hden.ne']
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨h1, h2, by rw [h3, h1]⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨h1, h2, by rw [h3, h1]⟩
+
+-- The adherence equation is the two-strategy replicator equation of the symmetric matrix game
+-- whose payoff matrix at infection level `I` is
+-- `[[-β I ξ, -p β I ξ], [-p β I ξ - c, -p² β I ξ - c]]` (any real parameters): pointwise,
+-- `x (1 - x) (π_A - π_N) = x (π_A - π̄)` for the mean payoff `π̄`, and, at a fixed infection level,
+-- `x` solves the adherence equation for `t ≥ 0` iff `(1 - x, x)` solves the replicator equation.
+private theorem replicator_clauses (β ξ p c : ℝ) :
+    (∀ I x : ℝ, x * (1 - x) * (payoffAdherent β ξ p c I x - payoffNonadherent β ξ p I x) =
+      x * (payoffAdherent β ξ p c I x - MathlibExt.Biology.Dynamics.Replicator.meanFitness
+        (fun y => !![-(β * I * ξ), -(p * β * I * ξ); -(p * β * I * ξ) - c,
+          -(p ^ 2 * β * I * ξ) - c] *ᵥ y) ![1 - x, x])) ∧
+    (∀ (I : ℝ) (x : ℝ → ℝ), (∀ t, 0 ≤ t → HasDerivAt x (x t * (1 - x t) *
+        (payoffAdherent β ξ p c I (x t) - payoffNonadherent β ξ p I (x t))) t) ↔
+      MathlibExt.Biology.Dynamics.Replicator.IsSolution
+        (fun y => !![-(β * I * ξ), -(p * β * I * ξ); -(p * β * I * ξ) - c,
+          -(p ^ 2 * β * I * ξ) - c] *ᵥ y) fun t => ![1 - x t, x t]) := by
+  refine ⟨fun I x => ?_, fun I x => ⟨fun h => ⟨fun i t ht => ?_⟩, fun h t ht => ?_⟩⟩
+  · simp [MathlibExt.Biology.Dynamics.Replicator.meanFitness, payoffAdherent, payoffNonadherent,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    ring
+  · fin_cases i
+    · have := (h t ht).const_sub 1
+      convert this using 1
+      simp only [Fin.zero_eta, Matrix.cons_val_zero]
+      simp [MathlibExt.Biology.Dynamics.Replicator.meanFitness, payoffAdherent,
+        payoffNonadherent, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      ring
+    · convert h t ht using 1
+      simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero]
+      simp [MathlibExt.Biology.Dynamics.Replicator.meanFitness, payoffAdherent,
+        payoffNonadherent, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      ring
+  · have := h.hasDerivAt 1 t ht
+    simp only [Matrix.cons_val_one, Matrix.cons_val_zero] at this
+    convert this using 1
+    simp [MathlibExt.Biology.Dynamics.Replicator.meanFitness, payoffAdherent, payoffNonadherent,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    ring
+
 end Domains.Biology.Epidemiology.NPIAdherence
