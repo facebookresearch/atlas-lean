@@ -12,7 +12,6 @@ Topics added since this subject's fields were last revised.
 - [Agnostic Finite Class](agnostic-finite-class/README.md)
 - [Async Iteration](async-iteration/README.md)
 - [Avl Join](avl-join/README.md)
-- [Bakery Liveness](bakery-liveness/README.md)
 - [Basic](basic/README.md)
 - [Bayes Ball](bayes-ball/README.md)
 - [Calibrated Hallucination](calibrated-hallucination/README.md)
