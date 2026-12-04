@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.LongestRunSubsequence
+public import CSLibExt.Bioinformatics.LongestRunSubsequence
 
 /-!
 # Tests for the longest run subsequence problem
@@ -21,9 +21,9 @@ map and the bitstring decision problem. The string of Figure 1 of Dondi and Siko
 
 @[expose] public section
 
-namespace DomainsTest.Biology.ComputationalBiology.LongestRunSubsequence
+namespace CSLibExtTest.Bioinformatics.LongestRunSubsequence
 
-open Domains.Biology.ComputationalBiology.LongestRunSubsequence
+open Cslib.Bioinformatics.LongestRunSubsequence
 open MetaMathlibExt.BitstringEncoding (bitEncode bitDecode_bitEncode)
 
 /-! ### Runs -/
@@ -140,6 +140,10 @@ example : lrsKernel [0, 1, 0] 2 = ([], 0) := by decide
 /-- `0120` has three distinct symbols, so the instance `(0120, 3)` is mapped to `([], 0)`. -/
 example : lrsKernel [0, 1, 2, 0] 3 = ([], 0) := by decide
 
+/-- `0` occurs three times in `000`, which has only one distinct symbol, so the frequency rule
+alone maps the instance `(000, 3)` to `([], 0)`. -/
+example : lrsKernel [0, 0, 0] 3 = ([], 0) := by decide
+
 /-- In `0101` every symbol occurs twice and there are two distinct symbols, so the instance
 `(0101, 3)` is kept. -/
 example : lrsKernel [0, 1, 0, 1] 3 = ([0, 1, 0, 1], 3) := by decide
@@ -180,6 +184,6 @@ example : lrsDec (bitEncode (([0, 1, 0] : List ℕ), 3)) = false := by
 /-- The empty bitstring does not decode to a pair and is rejected. -/
 example : lrsDec [] = false := by decide
 
-end DomainsTest.Biology.ComputationalBiology.LongestRunSubsequence
+end CSLibExtTest.Bioinformatics.LongestRunSubsequence
 
 end

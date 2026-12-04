@@ -53,7 +53,8 @@ on bitstrings, read through the repository's canonical bitstring encoding of pai
 * `length_lt_sq_of_count_lt`: if every symbol of `S` occurs fewer than `k` times in `S` and `S`
   has fewer than `k` distinct symbols, then `S` has fewer than `k ^ 2` positions.
 * `lrsKernel_spec`: for every string `S` and number `k`, the pair `(S', k') = lrsKernel S k` is
-  an instance of LRS with the same answer as `(S, k)`, with `S'.length ≤ k ^ 2` and `k' ≤ k`.
+  an instance of LRS with the same answer as `(S, k)`, where `S'` is a string of at most `k²`
+  symbols (`S'.length ≤ k ^ 2`) and `k' ≤ k`.
 
 Source: R. Dondi and F. Sikora, "The longest run subsequence problem: further complexity
 results", 32nd Annual Symposium on Combinatorial Pattern Matching (CPM 2021), LIPIcs 191,
@@ -66,7 +67,7 @@ LIPIcs 172, 6:1–6:13, doi:10.4230/LIPIcs.WABI.2020.6, Problem 1 and Section 3.
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.LongestRunSubsequence
+namespace Cslib.Bioinformatics.LongestRunSubsequence
 
 open MetaMathlibExt.BitstringEncoding (bitDecode)
 open MetaMathlibExt.ComplexityTheory (DecisionProblem)
@@ -388,7 +389,9 @@ theorem exampleString_longestRunSubseq :
 
 /-- **A run subsequence of length k from a frequent symbol.** For symbols with decidable
 equality, a string `S : List α`, a symbol `a` and a number `k : ℕ` with `k ≤ S.count a`, the
-string `S` has a run subsequence of length `k`, namely `List.replicate k a`.
+string `S` has a run subsequence of length `k`.
+
+(The proof constructs the run subsequence `List.replicate k a`.)
 
 Source: R. Dondi and F. Sikora, "The longest run subsequence problem: further complexity
 results", CPM 2021, LIPIcs 191, 14:1–14:15, doi:10.4230/LIPIcs.CPM.2021.14 (arXiv:2011.08119v2),
@@ -400,9 +403,11 @@ theorem hasRunSubseqOfLength_of_le_count [DecidableEq α] {S : List α} {a : α}
     List.length_replicate⟩
 
 /-- **A run subsequence of length k from k distinct symbols.** For symbols with decidable
-equality, a string `S : List α` and a number `k : ℕ` such that `S` has at least `k` distinct symbols
-(`k ≤ S.toFinset.card`), the string `S` has a run subsequence of length `k`, made of one
-occurrence of each of `k` distinct symbols.
+equality, a string `S : List α` and a number `k : ℕ` such that `S` has at least `k` distinct
+symbols (`k ≤ S.toFinset.card`), the string `S` has a run subsequence of length `k`.
+
+(The proof constructs the run subsequence `S.dedup.take k`, made of one occurrence of each of
+`k` distinct symbols of `S`.)
 
 Source: R. Dondi and F. Sikora, "The longest run subsequence problem: further complexity
 results", CPM 2021, LIPIcs 191, 14:1–14:15, doi:10.4230/LIPIcs.CPM.2021.14 (arXiv:2011.08119v2),
@@ -448,10 +453,11 @@ Section 2, proof of Observation 6. -/
 def lrsKernel [DecidableEq α] (S : List α) (k : ℕ) : List α × ℕ :=
   if (∃ a ∈ S, k ≤ S.count a) ∨ k ≤ S.toFinset.card then ([], 0) else (S, k)
 
-/-- **The k² kernel of longest run subsequence.** For symbols with decidable equality, a string
-`S : List α` and a number `k : ℕ`, write `(S', k') = lrsKernel S k`. Then `S` has a run
-subsequence of length `k` exactly when `S'` has a run subsequence of length `k'`; moreover
-`S'.length ≤ k ^ 2` and `k' ≤ k`.
+/-- **A kernel of at most k² symbols for longest run subsequence.** For symbols with decidable
+equality, a string `S : List α` and a number `k : ℕ`, write `(S', k') = lrsKernel S k`. Then `S`
+has a run subsequence of length `k` exactly when `S'` has a run subsequence of length `k'`;
+moreover `S'` is a string of at most `k²` symbols, `S'.length ≤ k ^ 2` (a count of symbols, not
+a length in bits), and `k' ≤ k`.
 
 Source: R. Dondi and F. Sikora, "The longest run subsequence problem: further complexity
 results", CPM 2021, LIPIcs 191, 14:1–14:15, doi:10.4230/LIPIcs.CPM.2021.14 (arXiv:2011.08119v2),
@@ -484,6 +490,6 @@ def lrsDec : DecisionProblem := fun x =>
   | some p => decide (HasRunSubseqOfLength p.1 p.2)
   | none => false
 
-end Domains.Biology.ComputationalBiology.LongestRunSubsequence
+end Cslib.Bioinformatics.LongestRunSubsequence
 
 end
