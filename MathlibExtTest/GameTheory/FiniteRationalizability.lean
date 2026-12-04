@@ -153,8 +153,8 @@ theorem halfTM_dominates_B : G.IsStrictlyDominatedByMixed 0 B halfTM := by
   rcases A1_cases (σ 1) with h | h <;> rw [h] <;> norm_num
 
 /-- Hence `B` is a best reply to no joint belief at all. -/
-example (μ : StdSimplex ℝ (OpponentProfile A 0)) : ¬ G.IsBestReplyToBelief 0 μ Set.univ B :=
-  G.not_isBestReplyToBelief_of_isStrictlyDominatedByMixed (X := ⊤) halfTM_dominates_B
+example (μ : StdSimplex ℝ (OpponentProfile A 0)) : ¬ G.IsBestResponseToBelief 0 μ Set.univ B :=
+  G.not_isBestResponseToBelief_of_isStrictlyDominatedByMixed (X := ⊤) halfTM_dominates_B
     (fun _ _ _ ↦ Set.mem_univ _)
 
 /-! ### A legal schedule of three steps -/
@@ -303,7 +303,7 @@ def Y : ∀ i, Set (A i) := fam {B} {L}
 /-- With best replies taken only inside the family, `{B} × {L}` would justify itself. -/
 theorem Y_restricted_justified :
     ∀ i, ∀ a ∈ Y i, ∃ μ : StdSimplex ℝ (OpponentProfile A i),
-      IsBeliefWithin μ Y ∧ G.IsBestReplyToBelief i μ (Y i) a := by
+      IsBeliefWithin μ Y ∧ G.IsBestResponseToBelief i μ (Y i) a := by
   have hmem : ∀ j, prof B L j ∈ Y j
     | 0 => rfl
     | 1 => rfl
@@ -353,9 +353,9 @@ theorem Gc_payoff_row_update (c : ℝ) (σ : ∀ i, A i) (b : A 0) :
   simp [Gc]
 
 theorem exists_bestReply_B_iff (c : ℝ) :
-    (∃ μ : StdSimplex ℝ (OpponentProfile A 0), (Gc c).IsBestReplyToBelief 0 μ Set.univ B) ↔
+    (∃ μ : StdSimplex ℝ (OpponentProfile A 0), (Gc c).IsBestResponseToBelief 0 μ Set.univ B) ↔
       3 / 2 ≤ c := by
-  rw [(Gc c).exists_isBestReplyToBelief_iff_not_isStrictlyDominatedByMixed]
+  rw [(Gc c).exists_isBestResponseToBelief_univ_iff_not_exists_isStrictlyDominatedByMixed]
   constructor
   · intro h
     by_contra hc
@@ -456,14 +456,14 @@ theorem toProfile_injective : Function.Injective toProfile := by
   exact Prod.ext h1 h2
 
 theorem payoff0_toProfile (xy : S3 1 × S3 2) (a : S3 0) :
-    G3.payoff 0 (withAction (toProfile xy) a) = u0 a xy.1 xy.2 := by
-  simp [G3, toProfile]
+    G3.payoff 0 ((Equiv.piSplitAt 0 S3).symm (a, toProfile xy)) = u0 a xy.1 xy.2 := by
+  simp [G3, Equiv.piSplitAt, toProfile]
 
 theorem beliefPayoff_map (ν : StdSimplex ℝ (S3 1 × S3 2)) (a : S3 0) :
     G3.beliefPayoff 0 (ν.map toProfile) a =
       ν.weights (L1, L2) * u0 a L1 L2 + ν.weights (L1, R2) * u0 a L1 R2 +
       (ν.weights (R1, L2) * u0 a R1 L2 + ν.weights (R1, R2) * u0 a R1 R2) := by
-  let g := fun τ => G3.payoff 0 (withAction τ a)
+  let g := fun τ => G3.payoff 0 ((Equiv.piSplitAt 0 S3).symm (a, τ))
   have h : (∑ τ, (ν.map toProfile).weights τ * g τ) = ∑ xy, ν.weights xy * g (toProfile xy) := by
     refine (Fintype.sum_of_injective toProfile toProfile_injective _ _
       (fun τ hτ => ?_) (fun xy => ?_)).symm
@@ -487,7 +487,7 @@ noncomputable def diag : StdSimplex ℝ (S3 1 × S3 2) :=
 
 /-- Against the correlated belief, `Mid` is a best reply among all four actions. -/
 theorem mid_bestReply_correlated :
-    G3.IsBestReplyToBelief 0 (diag.map toProfile) Set.univ Mid := by
+    G3.IsBestResponseToBelief 0 (diag.map toProfile) Set.univ Mid := by
   intro b _
   have hw : ∀ xy, diag.weights xy = diagWeights xy :=
     fun xy ↦ StdSimplex.ofWeights_weights _ _ _ _
@@ -499,7 +499,7 @@ theorem mid_bestReply_correlated :
 
 /-- Against every independent belief, some action does strictly better than `Mid`. -/
 theorem mid_not_bestReply_independent (p : StdSimplex ℝ (S3 1)) (r : StdSimplex ℝ (S3 2)) :
-    ¬ G3.IsBestReplyToBelief 0 ((p.prod r).map toProfile) Set.univ Mid := by
+    ¬ G3.IsBestResponseToBelief 0 ((p.prod r).map toProfile) Set.univ Mid := by
   intro h
   have hp : p.weights L1 + p.weights R1 = 1 := (sum_S31 _).symm.trans p.total_of_fintype
   have hr : r.weights L2 + r.weights R2 = 1 := (sum_S32 _).symm.trans r.total_of_fintype
