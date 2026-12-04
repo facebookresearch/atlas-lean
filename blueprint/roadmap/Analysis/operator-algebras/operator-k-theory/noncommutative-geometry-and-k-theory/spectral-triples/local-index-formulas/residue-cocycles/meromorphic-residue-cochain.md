@@ -22,5 +22,5 @@ The bracket continuation defines a meromorphic germ for each tuple, and [D,I]=0 
 
 ## Sources
 
-- Nigel Higson, The Residue Index Theorem of Connes and Moscovici, Surveys in Noncommutative Geometry, Clay Mathematics Proceedings 6, AMS/CMI, 2006, 71–126 — [source edition](https://www.claymath.org/library/proceedings/cmip06.pdf), Definitions2.13,2.29–2.31, pp.78–79,83–84; Definition5.4, pp.104–105; ordinary-trace odd variant§7.4, pp.116–117.
+- Nigel Higson, The Residue Index Theorem of Connes and Moscovici, Surveys in Noncommutative Geometry, Clay Mathematics Proceedings 6, AMS/CMI, 2006, 71–126 — [source edition](https://www.claymath.org/library/proceedings/cmip06.pdf), Definition2.13, pp.78–79; unnumbered opening of§2.6 coefficient-cochain construction and Definitions2.30–2.31, pp.83–84; Definition5.4, pp.104–105; ordinary-trace odd variant§7.4, pp.116–117.
 - Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [source edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Definition5 and the Hochschild coboundary, p.192; coefficient model reused with its existing construction hold.
