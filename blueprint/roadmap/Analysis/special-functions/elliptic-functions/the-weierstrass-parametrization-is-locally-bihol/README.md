@@ -1,0 +1,16 @@
+# The Weierstrass parametrization is locally biholomorphic
+
+- [The affine part of the Weierstrass parametrization is holomorphic](analytic-at-weierstrass-p-prod.md)
+- [Has Deriv At weierstrass P](has-deriv-at-weierstrass-p.md)
+- [The second derivative of $\wp$](deriv-deriv-weierstrass-p.md)
+- [The affine Weierstrass curve of a lattice is nonsingular](curve-nonsingular.md)
+- [$\wp''$ does not vanish at the half periods](deriv-deriv-weierstrass-p-ne-zero.md)
+- [$\wp$ is a local biholomorphism away from the lattice and the half periods](is-local-diffeomorph-at-weierstrass-p.md)
+- [$\wp'$ is a local biholomorphism at the half periods](is-local-diffeomorph-at-deriv-weierstras.md)
+- [The Weierstrass parametrization is holomorphic at the lattice points in the chart at infinity](analytic-at-chart-at-infinity.md)
+- [$\wp/\wp'$ has derivative $-1/2$ at the lattice points](has-deriv-at-weierstrass-p-div-deriv-wei.md)
+- [Deriv weierstrass P div deriv Weierstrass P](deriv-weierstrass-p-div-deriv-weierstras.md)
+- [The parametrization is a local biholomorphism at the point at infinity](is-local-diffeomorph-at-weierstrass-p-di.md)
+- [$1/\wp'$ has a zero of order $3$ at the lattice points](analytic-order-at-inv-deriv-weierstrass.md)
+- [The parametrization satisfies the equation of the chart at infinity](inv-deriv-weierstrass-p-eq.md)
+- [The Weierstrass parametrization is locally biholomorphic in the charts of $E_L$](is-local-diffeomorph-at-chart.md)
