@@ -140,6 +140,12 @@ example {q : Fin 4 → ℝ} (hq : IsStrategy q) :
 /- The vertices `{0, 1}⁴` are candidates. -/
 example {R S T P : ℝ} {N : ℕ} (qs : Fin N → Fin 4 → ℝ) :
     ![1, 0, 1, 0] ∈ candidateSet R S T P qs :=
-  Or.inr fun j => by fin_cases j <;> simp
+  ⟨isStrategy_of_mem fun i => by fin_cases i <;> norm_num, Or.inr fun j => by fin_cases j <;> simp⟩
+
+/- A point outside `[0, 1]⁴` is no candidate. -/
+example {R S T P : ℝ} {N : ℕ} (qs : Fin N → Fin 4 → ℝ) :
+    ![2, 0, 0, 0] ∉ candidateSet R S T P qs := fun h => by
+  have := (h.1 0).2
+  norm_num at this
 
 end DomainsTest.Biology.Ecology.MemoryOneQuadraticRatio
