@@ -19,6 +19,11 @@ private theorem pseudoJacobi_two_weightSum (l : ℝ) :
   norm_num [pseudoJacobiWeightSum, pseudoJacobiWeight, Finset.sum_range_succ, Finset.prod_range_succ]
   ring_nf
 
+-- At d = 2 and λ = 2, both weights are one.
+private theorem pseudoJacobi_two_weights_at_two :
+    pseudoJacobiWeight 2 (2 : ℝ) 0 = 1 ∧ pseudoJacobiWeight 2 (2 : ℝ) 1 = 1 := by
+  norm_num [pseudoJacobiWeight, Finset.prod_range_succ]
+
 -- At the excluded lower endpoint m = a², no parameter in the allowed range gives the required value.
 private theorem no_pseudoJacobi_parameter_at_lower_endpoint : ¬ ∃ l : ℝ, 2 ≤ l ∧ pseudoJacobiWeightSum 2 l = 1 := by
   rintro ⟨l, hl, hv⟩

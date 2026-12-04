@@ -116,6 +116,20 @@ example (w : Fin 2 → Fin 2 → ℝ) (hw : ∀ i j, 0 < w i j) :
 example : oddsRatio opposite = 5 / 3 ∧ oddsRatio (normalizedCells opposite) = 5 / 3 :=
   ⟨oddsRatio_opposite, (oddsRatio_normalizedCells opposite opposite_pos).trans oddsRatio_opposite⟩
 
+-- Rows (1, 2) and (3, 4) have total 10 and odds ratio 2/3, before and after normalization.
+private noncomputable def rowsTable : Fin 2 → Fin 2 → ℝ :=
+  ![![1, 2], ![3, 4]]
+
+private theorem rowsTable_pos (i j : Fin 2) : 0 < rowsTable i j := by
+  fin_cases i <;> fin_cases j <;> norm_num [rowsTable]
+
+private theorem oddsRatio_rowsTable : oddsRatio rowsTable = 2 / 3 := by
+  norm_num [oddsRatio, rowsTable]
+
+example : oddsRatio rowsTable = 2 / 3 ∧ oddsRatio (normalizedCells rowsTable) = 2 / 3 :=
+  ⟨oddsRatio_rowsTable,
+    (oddsRatio_normalizedCells rowsTable rowsTable_pos).trans oddsRatio_rowsTable⟩
+
 -- A zero denominator uses totalized real division.
 example : oddsRatio ![![1, 0], ![1, 1]] = 0 := by
   norm_num [oddsRatio]
