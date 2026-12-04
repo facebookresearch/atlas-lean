@@ -18,6 +18,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 - [Geometric distributions](geometric-distribution.md) — `af_7a5b97a436a9391099242c25`
 - [Involutive pre-distributions](definitions/involutive-pre-distribution.md) — `af_b4b723ddf37173d9ae19df08`
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
 
 ## Proof depends on
 

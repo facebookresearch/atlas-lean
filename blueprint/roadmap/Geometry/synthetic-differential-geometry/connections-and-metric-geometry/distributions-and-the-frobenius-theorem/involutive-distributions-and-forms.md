@@ -28,8 +28,9 @@ All laws and assertions are uniform in generalized elements and parameters.
 - [Combinatorial cotangents](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/combinatorial-cotangent.md) — `af_b1e630904a6b87579a54ab21`
 - [Simplicial two-cotangents at a point](definitions/two-cotangent.md) — `af_f1f4de692b03757885333a56`
 - [The simplicial coboundary of cochains](../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/coboundary-of-a-form.md) — `af_5c1f4937f0c2143491a53f03`
-- [The cup product of combinatorial forms](../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/wedge-of-combinatorial-forms.md) — `af_c83ce6ca2bb1a4c760088866`
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
+- [The pointwise wedge of two one-cotangents](definitions/pointwise-cotangent-wedge.md) — `af_f0233e5610bda89daaf9f8b8`
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
 
 ## Proof depends on
 
@@ -37,7 +38,6 @@ All laws and assertions are uniform in generalized elements and parameters.
 - [Two-cotangents have unique alternating bilinear chart extensions](supporting-results/two-cotangent-extension.md) — `af_23bc6b141e544f6e43664feb`
 - [The adapted-coordinate alternating two-form ideal lemma](supporting-results/adapted-alternating-two-form-ideal.md) — `af_ff064d49c7bb7026ec31cf98`
 - [Mutual infinitesimal neighbours determine an alternating bilinear map](supporting-results/alternating-bilinear-model-determination.md) — `af_226bf009905ab77bc4162fad`
-- [The cup product of simplicial forms is a form](../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/cup-product-of-forms-is-a-form.md) — `af_23035e898da036d9f968a7f5`
 
 ## Sources
 

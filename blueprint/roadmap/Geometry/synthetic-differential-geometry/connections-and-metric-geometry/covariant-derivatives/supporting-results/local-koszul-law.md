@@ -17,6 +17,8 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 - [The principal part of a transported section jet](../definitions/covariant-principal-part.md) — `af_018d00f5ee3f496162e31819`
 - [Tangent vectors as differential operators](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/tangent-vectors-as-derivations.md) — `af_a82f113ca6d487ff4403d4ea`
+- [Manifolds](../../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 

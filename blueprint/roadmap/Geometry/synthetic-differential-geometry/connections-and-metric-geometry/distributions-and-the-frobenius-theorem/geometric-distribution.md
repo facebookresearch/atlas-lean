@@ -16,6 +16,8 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 - [Pre-distributions on a neighbour graph](definitions/pre-distribution.md) — `af_f34d4d7e50b1997b5566b30d`
 - [Linear subsets of first monads](definitions/linear-submonad.md) — `af_116ed5c939aa86b9d9324f6f`
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 

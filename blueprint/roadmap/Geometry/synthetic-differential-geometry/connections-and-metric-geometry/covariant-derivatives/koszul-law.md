@@ -17,6 +17,8 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 - [The differential operator of a linear connection](covariant-derivative-of-a-linear-connection.md) — `af_888b68118ca420306861ed38`
 - [Directional derivative along a vector field](../../microlinearity-and-tangent-bundles/directional-derivatives/directional-derivative.md) — `af_7fe47b9d1a25e70a11f54e0a`
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 

@@ -17,6 +17,8 @@ All laws and assertions are uniform in generalized elements and parameters.
 - [The one-form of a framing](../definitions/framing-one-form.md) — `af_79ce580c1e224657acf5e190`
 - [The affine connection induced by a framing](../definitions/framing-induced-connection.md) — `af_9f3f6d748ef64b40e0e3722d`
 - [Infinitesimal integrability of an affine connection](../definitions/affine-integrability.md) — `af_740b8b4a3b7b3fae2c090f72`
+- [Manifolds](../../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 
