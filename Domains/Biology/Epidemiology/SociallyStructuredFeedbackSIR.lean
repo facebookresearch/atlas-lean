@@ -682,11 +682,13 @@ private theorem integral_stepControl [IsFiniteMeasure μ] {β κ : Λ → Λ →
   rw [← integral_const_mul, ← integral_sub h1 (h2.const_mul c)]
   congr 1; funext b; unfold stepControl; ring
 
-/-- **The Euler quotient of the susceptibles tends to the feedback model.** With stationary
-slopes `c(h)` as in `tendsto_stepControl_slope`, the difference quotient
-`(s(a, t + h) - s(a)) / h` of the explicit Euler step tends, as `h → 0⁺`, to
-`-s(a) ∫_Λ (β(a, a_*) - s(a) i(a_*) ψ'(I(t)) / κ(a, a_*)) i(a_*) da_*`, the right-hand side of the
-feedback-controlled model.
+/-- **The Euler quotient of the susceptibles tends to the feedback model.** For bounded measurable
+`s`, `i`, `γ`, `β` on a finite feature measure, a measurable penalty `κ ≥ κ₀ > 0`, and `ψ'`
+nondecreasing and continuous at `I(t)`, with stationary slopes `c(h)` (`c(h) = ψ'(I(t + h))` for
+every `h > 0`, where `I(t + h)` is computed by the explicit Euler step under the control
+`s(a) i(a_*) c(h) / κ(a, a_*)`), the difference quotient `(s(a, t + h) - s(a)) / h` of that step
+tends, as `h → 0⁺`, to `-s(a) ∫_Λ (β(a, a_*) - s(a) i(a_*) ψ'(I(t)) / κ(a, a_*)) i(a_*) da_*`, the
+right-hand side of the feedback-controlled model.
 
 Source: G. Albi, L. Pareschi and M. Zanella, *Control with uncertain data of socially structured
 compartmental epidemic models*, J. Math. Biol. 82 (2021) 63, Eq. (13a) and the limit `h → 0` before
@@ -719,9 +721,14 @@ theorem tendsto_eulerSusceptible_div [IsFiniteMeasure μ] {ψ : ℝ → ℝ} {β
   field_simp
   ring
 
-/-- **The Euler quotient of the infected tends to the feedback model.** With stationary slopes
-`c(h)` as in `tendsto_stepControl_slope`, `(i(a, t + h) - i(a)) / h` tends, as `h → 0⁺`, to
-`s(a) ∫_Λ (β(a, a_*) - s(a) i(a_*) ψ'(I(t)) / κ(a, a_*)) i(a_*) da_* - γ(a) i(a)`.
+/-- **The Euler quotient of the infected tends to the feedback model.** For bounded measurable `s`,
+`i`, `γ`, `β` on a finite feature measure, a measurable penalty `κ ≥ κ₀ > 0`, and `ψ'` nondecreasing
+and continuous at `I(t)`, with stationary slopes `c(h)` (`c(h) = ψ'(I(t + h))` for every `h > 0`,
+where `I(t + h)` is computed by the explicit Euler step under the control
+`s(a) i(a_*) c(h) / κ(a, a_*)`), the difference quotient `(i(a, t + h) - i(a)) / h` of that step
+tends, as `h → 0⁺`, to
+`s(a) ∫_Λ (β(a, a_*) - s(a) i(a_*) ψ'(I(t)) / κ(a, a_*)) i(a_*) da_* - γ(a) i(a)`, the right-hand
+side of the feedback-controlled model.
 
 Source: G. Albi, L. Pareschi and M. Zanella, *Control with uncertain data of socially structured
 compartmental epidemic models*, J. Math. Biol. 82 (2021) 63, Eq. (13b) and the limit `h → 0` before
@@ -898,9 +905,10 @@ theorem IsFeedbackSolution.admissible {β : Λ → Λ → ℝ} {γ : Λ → ℝ}
 
 /-! ### Item 4: homogeneous mixing -/
 
-/-- **Feedback field under homogeneous mixing.** For susceptible and infected fractions `S` and
-`I`, the feedback-controlled model with a single social class has the vector field
-`S' = -(β - S I ψ'(I) / κ) S I` and `I' = (β - S I ψ'(I) / κ) S I - γ I`.
+/-- **Feedback field under homogeneous mixing.** The map
+`(S, I) ↦ (-(β - S I ψ'(I) / κ) S I, (β - S I ψ'(I) / κ) S I - γ I)`. `isFeedbackSolution_dirac_iff`
+shows that a solution of the feedback-controlled model with a single social class (one-point feature
+space, Dirac measure, constant `β`, `γ`, `κ`) obeys this field at every `t ≥ 0`.
 
 Source: G. Albi, L. Pareschi and M. Zanella, *Control with uncertain data of socially structured
 compartmental epidemic models*, J. Math. Biol. 82 (2021) 63, Eq. (15). -/
