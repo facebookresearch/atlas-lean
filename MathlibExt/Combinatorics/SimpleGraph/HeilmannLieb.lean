@@ -18,9 +18,9 @@ public import MathlibExt.Combinatorics.SimpleGraph.MatchingPolynomial
 We use the signed, unweighted convention: every matched edge contributes `-1`. We split
 matchings according to whether they leave a designated vertex uncovered or use an edge incident
 to it. The resulting recurrence controls the ratio of the matching polynomial to the polynomial
-with that vertex deleted. The reciprocal of a ratio in the upper half-plane has negative imaginary
-part. For the radius bound, each ratio in a recursive call has one fewer available neighbor,
-namely the vertex just deleted.
+with that vertex deleted. We use Spier's ratio argument for real-rootedness. To obtain the
+Heilmann–Lieb radius bound, we also use the fact that a vertex in a recursive call has lost
+the neighbor just deleted.
 
 ## References
 
@@ -291,10 +291,11 @@ private theorem sum_matchingsOn_erase {s : Finset V} {v : V} (hv : v ∈ s) :
 
 end FiniteMatchings
 
-/-- **Vertex-deletion recurrence for the matching polynomial.** For an active set `s` in a
-finite graph, if `v ∈ s`, its induced graph's matching polynomial is `X` times the polynomial
-with `v` deleted, minus the sum of the polynomials with `v` and one of its active neighbors
-both deleted. -/
+/-- **Vertex-deletion recurrence for the matching polynomial.** Let `s` be a finite set of
+vertices of a finite simple graph `G`, and let `v ∈ s`. The matching polynomial of the graph
+induced by `s` is `X` times the matching polynomial of the graph induced by `s \ {v}`, minus
+the sum, over neighbors `u` of `v` in `s`, of the matching polynomials of the graphs induced
+by `s \ {v, u}`. -/
 public theorem matchingPolynomial_induce_erase [Finite V] [DecidableRel G.Adj]
     {s : Finset V} {v : V} (hv : v ∈ s) :
     (G.induce (s : Set V)).matchingPolynomial =

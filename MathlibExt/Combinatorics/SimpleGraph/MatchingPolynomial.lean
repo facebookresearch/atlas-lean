@@ -385,8 +385,9 @@ private theorem term_eq {σ : Equiv.Perm V} (hσ : ∀ v, σ v ≠ v → G.Adj v
   simp [pow_mul]
 
 open Classical in
-/-- The matching polynomial is the sum of `(-1) ^ i * X ^ (N - 2 * i)` over the matchings,
-where `i` is the number of edges of the matching. -/
+/-- **The matching polynomial as a sum over matching subgraphs.** For a simple graph `G` on a
+finite vertex type with `N` vertices, sum `(-1) ^ i * X ^ (N - 2 * i)` over its matching
+subgraphs, where `i` is the number of edges in the subgraph. -/
 theorem matchingPolynomial_eq_sum_isMatching :
     G.matchingPolynomial = ∑ M ∈ univ.filter (fun M : G.Subgraph => M.IsMatching),
       (-1) ^ M.edgeSet.ncard * X ^ (Fintype.card V - 2 * M.edgeSet.ncard) := by
