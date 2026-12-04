@@ -120,7 +120,7 @@ of filtrations `ℱ_α`, probability measures `μ_α` and processes `X_α` such 
 
 `E[T*_α] - (4 c_cat / √π) (1 / √α) ~ 3 log α / (2α)`,
 
-with `c_cat = catalanConstant`, and there is `c > 0` with `V[T*_α] ~ c / α`.
+with `c_cat = Real.catalanConstant`, and there is `c > 0` with `V[T*_α] ~ c / α`.
 
 Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
 alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
@@ -130,7 +130,7 @@ theorem_wanted fixationTime_recessive (Ω : Type) [mΩ : MeasurableSpace Ω]
     (X : ℝ → ℝ≥0 → Ω → ℝ)
     (hX : ∀ α, 0 < α → IsWrightFisherDriftSolution (conditionedSweepDrift α 0) (ℱ α) (μ α) (X α))
     (hX0 : ∀ α, 0 < α → ∀ᵐ ω ∂μ α, X α 0 ω = 0) :
-    ((fun α => ∫ ω, (fixationTime (X α) ω : ℝ) ∂μ α - 4 * catalanConstant / √π * (1 / √α))
+    ((fun α => ∫ ω, (fixationTime (X α) ω : ℝ) ∂μ α - 4 * Real.catalanConstant / √π * (1 / √α))
         ~[atTop] fun α => 3 * log α / (2 * α)) ∧
       ∃ c : ℝ, 0 < c ∧
         (fun α => variance (fun ω => (fixationTime (X α) ω : ℝ)) (μ α)) ~[atTop] fun α => c / α
@@ -245,18 +245,18 @@ theorem_wanted lineageBeneficialProb_incomplete (h : ℝ) (hh : h ∈ Ioo (0 : �
 
 /-- **Green integral of the diffusion conditioned to explode.** The integral
 `∫₀^∞ G^{Y,*}(0, ξ) dξ` (`meanExplosionTime`) equals `4 c_cat / √π`, with
-`c_cat = catalanConstant`.
+`c_cat = Real.catalanConstant`.
 
 Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
 alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
 proof of Lemma 6.3, equation (6.10). -/
-theorem_wanted meanExplosionTime_eq : meanExplosionTime = 4 * catalanConstant / √π
+theorem_wanted meanExplosionTime_eq : meanExplosionTime = 4 * Real.catalanConstant / √π
 
 /-- **Mean explosion time of the diffusion conditioned to explode.** For every sample space
 `Ω`, filtration `ℱ`, probability measure `μ` and process `Y` solving the martingale problem
 `IsExplodingSolution ℱ μ Y` with `Y 0 = 0` almost surely, the explosion time
 `T_Y* = explosionTime Y` is integrable and `E[T_Y*] = 4 c_cat / √π`, with
-`c_cat = catalanConstant`.
+`c_cat = Real.catalanConstant`.
 
 Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
 alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
@@ -265,7 +265,7 @@ theorem_wanted explosionTime_mean (Ω : Type) [mΩ : MeasurableSpace Ω] (ℱ : 
     (μ : Measure Ω) [IsProbabilityMeasure μ] (Y : ℝ≥0 → Ω → ℝ≥0∞)
     (hY : IsExplodingSolution ℱ μ Y) (hY0 : ∀ᵐ ω ∂μ, Y 0 ω = 0) :
     Integrable (fun ω => (explosionTime Y ω : ℝ)) μ ∧
-      ∫ ω, (explosionTime Y ω : ℝ) ∂μ = 4 * catalanConstant / √π
+      ∫ ω, (explosionTime Y ω : ℝ) ∂μ = 4 * Real.catalanConstant / √π
 
 /-- **The rescaled recessive sweep duration converges to the explosion time.** Let `h = 0`.
 For every sample space `Ω` and every family of filtrations `ℱ_α`, probability measures `μ_α`

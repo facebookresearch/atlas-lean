@@ -417,10 +417,10 @@ example : explosionTime (fun (t : ℝ≥0) (_ : Unit) => if 1 ≤ t then (⊤ : 
 /-! ### Catalan's constant -/
 
 /-- `8 / 9 ≤ c_cat ≤ 1`. -/
-example : catalanConstant ∈ Icc (8 / 9 : ℝ) 1 := catalanConstant_mem_Icc
+example : Real.catalanConstant ∈ Icc (8 / 9 : ℝ) 1 := catalanConstant_mem_Icc
 
 /-- Negative example: `c_cat ≠ 1`, since `c_cat ≤ 1 - 1 / 9 + 1 / 25`. -/
-example : catalanConstant ≠ 1 := by
+example : Real.catalanConstant ≠ 1 := by
   set f : ℕ → ℝ := fun k => 1 / (2 * (k : ℝ) + 1) ^ 2 with hf
   have hfa : Antitone f := by
     intro a b hab
@@ -430,8 +430,8 @@ example : catalanConstant ≠ 1 := by
     have : (0 : ℝ) ≤ a := Nat.cast_nonneg a
     nlinarith
   have hl : Tendsto (fun n => ∑ i ∈ Finset.range n, (-1) ^ i * f i) atTop
-      (𝓝 catalanConstant) := by
-    refine summable_catalan.hasSum.tendsto_sum_nat.congr fun n =>
+      (𝓝 Real.catalanConstant) := by
+    refine Real.hasSum_catalanConstant.tendsto_sum_nat.congr fun n =>
       Finset.sum_congr rfl fun i _ => ?_
     simp only [hf]
     ring
