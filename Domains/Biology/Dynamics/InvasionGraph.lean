@@ -436,6 +436,303 @@ theorem growthRate_eq_zero_of_mem_speciesSupport (hΦ : m.IsSolutionSemiflow Φ)
 
 end Measure
 
+section Scheme
+
+variable [MeasurableSpace E] [BorelSpace E] (Φ : Flow ℝ≥0 m.K)
+
+/-- **Assumption (A3a).** For every ergodic measure `μ` of `Φ` (an extreme invariant Borel
+probability measure) carried by `Γ₀ = Γ ∩ K₀`, the growth rate `r_j(μ)` is nonzero for every
+species `j ∉ S(μ)`. -/
+def InvasionRatesNonzero (Γ : Set m.K) : Prop :=
+  ∀ μ, IsExtremeInvariant Φ μ → μ (Γ ∩ m.extinctionSet) = 1 →
+    ∀ j ∉ m.speciesSupport μ, m.growthRate μ j ≠ 0
+
+/-- **Assumption (A3b).** Any two ergodic measures `μ, ν` of `Φ` with the same species support
+give every species growth rates of the same sign: `sgn r_j(μ) = sgn r_j(ν)`. -/
+def InvasionSignsAgree : Prop :=
+  ∀ μ ν, IsExtremeInvariant Φ μ → IsExtremeInvariant Φ ν →
+    m.speciesSupport μ = m.speciesSupport ν →
+      ∀ j, SignType.sign (m.growthRate μ j) = SignType.sign (m.growthRate ν j)
+
+open scoped Classical in
+/-- **Invasion sign of a species set.** `r_i(S)` is the sign of `r_i(μ)` for an ergodic measure
+`μ` of `Φ` with species support `S`, chosen with `Classical.choose`, and `0` when no ergodic
+measure has species support `S`. Under (A3b) it does not depend on the choice
+(`invasionSign_eq`). -/
+noncomputable def invasionSign (i : Fin n) (S : Finset (Fin n)) : SignType :=
+  if h : ∃ μ, IsExtremeInvariant Φ μ ∧ m.speciesSupport μ = S then
+    SignType.sign (m.growthRate h.choose i)
+  else 0
+
+/-- **Proper subcommunities.** `𝒮` is the set of species sets `S ≠ [n]` that are the species
+support of some ergodic measure of `Φ`. -/
+def subcommunities : Set (Finset (Fin n)) :=
+  {S | S ≠ Finset.univ ∧ ∃ μ, IsExtremeInvariant Φ μ ∧ m.speciesSupport μ = S}
+
+/-- **Invasion scheme.** The sign table `(r_i(S))_{S ∈ 𝒮, i ∈ [n]}` of the invasion signs of the
+species at the proper subcommunities. -/
+noncomputable def invasionScheme (S : m.subcommunities Φ) (i : Fin n) : SignType :=
+  m.invasionSign Φ i S
+
+/-- **Invasion graph.** The directed graph on the proper subcommunities `𝒮` with an edge
+`S → T` iff `S ≠ T`, `r_j(S) > 0` for every `j ∈ T \ S`, and `r_i(T) < 0` for every
+`i ∈ S \ T`. -/
+noncomputable def invasionGraph : Digraph (m.subcommunities Φ) where
+  Adj S T := (S : Finset (Fin n)) ≠ T ∧
+    (∀ j ∈ (T : Finset (Fin n)) \ S, 0 < m.invasionSign Φ j S) ∧
+    ∀ i ∈ (S : Finset (Fin n)) \ T, m.invasionSign Φ i T < 0
+
+variable {Φ}
+
+omit [BorelSpace E] in
+/-- **The invasion sign is well defined.** Under (A3b), `r_i(S(μ)) = sgn r_i(μ)` for every
+ergodic measure `μ`. -/
+theorem invasionSign_eq (hA3b : m.InvasionSignsAgree Φ) {μ : Measure m.K}
+    (hμ : IsExtremeInvariant Φ μ) (i : Fin n) :
+    m.invasionSign Φ i (m.speciesSupport μ) = SignType.sign (m.growthRate μ i) := by
+  have h : ∃ ν, IsExtremeInvariant Φ ν ∧ m.speciesSupport ν = m.speciesSupport μ := ⟨μ, hμ, rfl⟩
+  rw [invasionSign, dite_eq_left_of_eq_true (eq_true h)]
+  exact hA3b _ _ h.choose_spec.1 hμ h.choose_spec.2 i
+
+omit [BorelSpace E] in
+theorem invasionGraph_adj_iff {S T : m.subcommunities Φ} :
+    (m.invasionGraph Φ).Adj S T ↔ (S : Finset (Fin n)) ≠ T ∧
+      (∀ j ∈ (T : Finset (Fin n)) \ S, 0 < m.invasionSign Φ j S) ∧
+      ∀ i ∈ (S : Finset (Fin n)) \ T, m.invasionSign Φ i T < 0 :=
+  Iff.rfl
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- A continuous function agrees on a compact set with a bounded continuous function. -/
+private theorem exists_boundedContinuous_eqOn {C : Set m.K} (hC : IsCompact C) {h : m.K → ℝ}
+    (hh : Continuous h) : ∃ g : m.K →ᵇ ℝ, ∀ z ∈ C, g z = h z := by
+  obtain ⟨B, hB⟩ := hC.exists_bound_of_continuousOn hh.continuousOn
+  refine ⟨BoundedContinuousFunction.mkOfBound
+    ⟨fun z => max (min (h z) |B|) (-|B|), (hh.min continuous_const).max continuous_const⟩
+      (2 * |B|) fun x y => ?_, fun z hz => ?_⟩
+  · simp only [ContinuousMap.coe_mk, Real.dist_eq]
+    have h1 : ∀ w, max (min (h w) |B|) (-|B|) ≤ |B| := fun w =>
+      max_le (min_le_right _ _) (by linarith [abs_nonneg B])
+    have h2 : ∀ w, -|B| ≤ max (min (h w) |B|) (-|B|) := fun w => le_max_right _ _
+    rw [abs_le]
+    constructor <;> linarith [h1 x, h1 y, h2 x, h2 y]
+  · have hb := hB z hz
+    rw [Real.norm_eq_abs] at hb
+    have hzB : h z ≤ |B| := (le_abs_self _).trans (hb.trans (le_abs_self B))
+    have hzB' : -|B| ≤ h z := by
+      have := neg_abs_le (h z)
+      linarith [hb.trans (le_abs_self B)]
+    change max (min (h z) |B|) (-|B|) = h z
+    rw [min_eq_left hzB, max_eq_left hzB']
+
+/-- From an invariant probability measure carried by a compact set `A` inside a face `F(S)` and
+inside `Γ₀`, the Bauer maximum principle gives an ergodic measure with species support `S`,
+carried by `A` and by `Γ₀`, that does at least as well for a given bounded continuous function. -/
+private theorem exists_ergodic_of_invariant {Γ₀ A : Set m.K} (hA : IsCompact A) (hAΓ : A ⊆ Γ₀)
+    {S : Finset (Fin n)} (hAS : A ⊆ m.face S) {η : Measure m.K}
+    (hη : η ∈ invariantProbabilityMeasures Φ) (hηA : η A = 1) (g : m.K →ᵇ ℝ) :
+    ∃ ν, IsExtremeInvariant Φ ν ∧ m.speciesSupport ν = S ∧ ν Γ₀ = 1 ∧ (∀ᵐ z ∂ν, z ∈ A) ∧
+      ∫ x, g x ∂η ≤ ∫ x, g x ∂ν := by
+  obtain ⟨ν, hν, hνA, hνg⟩ :=
+    exists_isExtremeInvariant_forall_integral_le (fun t => Φ.continuous_toFun t) hA hη hηA g
+  have := hν.isProbabilityMeasure
+  have hle : ∀ {B : Set m.K}, A ⊆ B → ν B = 1 := fun hAB =>
+    le_antisymm prob_le_one (hνA ▸ measure_mono hAB)
+  refine ⟨ν, hν, m.speciesSupport_eq_of_measure_face_eq_one (hle hAS), hle hAΓ, ?_, hνg⟩
+  have hc : ν Aᶜ = 0 := by rw [prob_compl_eq_zero_iff hA.measurableSet]; exact hνA
+  exact measure_eq_zero_iff_ae_notMem.1 hc |>.mono fun z hz => by simpa using hz
+
+/-- **Transitions between subcommunities are edges of the invasion graph.** Let `Φ` be a
+solution semiflow with continuous per-capita growth rates, `Γ ⊆ K` compact, and assume (A3a) for
+`Γ` and (A3b). Let `γ : ℝ → K` be a complete trajectory of `Φ` (`γ (s + t) = Φ_t (γ s)` for all
+real `s` and `t ≥ 0`) lying in `Γ₀ = Γ ∩ K₀`, whose `α`-limit set (the cluster points of `γ` at
+`-∞`) lies in `F(S)` and whose `ω`-limit set (the cluster points at `+∞`) lies in `F(T)`, with
+`T ≠ S`. Then `S` and `T` are proper subcommunities and `S → T` is an edge of the invasion graph.
+
+Source: J. Hofbauer and S. J. Schreiber, *Permanence via invasion graphs*, J. Math. Biol. 85
+(2022) 54, Remark 1 and Appendix A, Lemma 2. -/
+theorem invasionGraph_adj_of_trajectory (hΦ : m.IsSolutionSemiflow Φ)
+    (hf : ∀ i, Continuous fun z : m.K => m.f i z) {Γ : Set m.K} (hΓ : IsCompact Γ)
+    (hA3a : m.InvasionRatesNonzero Φ Γ) (hA3b : m.InvasionSignsAgree Φ) {γ : ℝ → m.K}
+    (hγ : ∀ (s : ℝ) (t : ℝ≥0), γ (s + t) = Φ t (γ s))
+    (hγΓ : ∀ s, γ s ∈ Γ ∩ m.extinctionSet) {S T : Finset (Fin n)}
+    (hα : ∀ p, MapClusterPt p atBot γ → p ∈ m.face S)
+    (hω : ∀ p, MapClusterPt p atTop γ → p ∈ m.face T) (hST : S ≠ T) :
+    ∃ (hS : S ∈ m.subcommunities Φ) (hT : T ∈ m.subcommunities Φ),
+      (m.invasionGraph Φ).Adj ⟨S, hS⟩ ⟨T, hT⟩ := by
+  classical
+  set Γ₀ := Γ ∩ m.extinctionSet with hΓ₀def
+  have hΓ₀ : IsCompact Γ₀ := hΓ.inter_right m.isClosed_extinctionSet
+  set Aα := {p | MapClusterPt p atBot γ} with hAα
+  set Aω := {p | MapClusterPt p atTop γ} with hAω
+  have hAαΓ : Aα ⊆ Γ₀ := fun p hp =>
+    hΓ₀.isClosed.mem_of_mapClusterPt hp (Eventually.of_forall hγΓ)
+  have hAωΓ : Aω ⊆ Γ₀ := fun p hp =>
+    hΓ₀.isClosed.mem_of_mapClusterPt hp (Eventually.of_forall hγΓ)
+  have hAαc : IsCompact Aα := hΓ₀.of_isClosed_subset isClosed_setOfPred_clusterPt hAαΓ
+  have hAωc : IsCompact Aω := hΓ₀.of_isClosed_subset isClosed_setOfPred_clusterPt hAωΓ
+  obtain ⟨ηα, hηα, hηαA, hηαg⟩ :=
+    exists_mem_invariantProbabilityMeasures_alphaLimit Φ hγ hΓ₀ fun s _ => hγΓ s
+  obtain ⟨ηω, hηω, hηωA, hηωg⟩ :=
+    exists_mem_invariantProbabilityMeasures_omegaLimit Φ hγ hΓ₀ fun s _ => hγΓ s
+  have := hηα.2
+  have := hηω.2
+  have hAαne : Aα.Nonempty := nonempty_of_measure_ne_zero (hηαA ▸ one_ne_zero)
+  have hAωne : Aω.Nonempty := nonempty_of_measure_ne_zero (hηωA ▸ one_ne_zero)
+  -- the sign pattern of the densities is constant along the trajectory
+  have hpat : ∀ j s, 0 < m.density j (γ s) ↔ 0 < m.density j (γ 0) := by
+    intro j s
+    rcases le_or_gt 0 s with hs | hs
+    · have h := hγ 0 s.toNNReal
+      rw [Real.coe_toNNReal _ hs, zero_add] at h
+      rw [h, hΦ.density_pos_iff hf]
+    · have h := hγ s (-s).toNNReal
+      rw [Real.coe_toNNReal _ (by linarith), add_neg_cancel] at h
+      rw [h, hΦ.density_pos_iff hf]
+  -- species of the limit faces are present along the trajectory
+  have hpresent : ∀ {A : Set m.K} {F : Filter ℝ} {R : Finset (Fin n)}, A = {p | MapClusterPt p F γ} →
+      A.Nonempty → (∀ p ∈ A, p ∈ m.face R) → ∀ j ∈ R, 0 < m.density j (γ 0) := by
+    intro A F R hA hne hR j hj
+    obtain ⟨p, hp⟩ := hne
+    have hpj : 0 < m.density j p := ((hR p hp) j).2 hj
+    by_contra h0
+    have hzero : ∀ s, m.density j (γ s) = 0 := fun s =>
+      le_antisymm (not_lt.1 fun h => h0 ((hpat j s).1 h)) (m.density_nonneg j (γ s))
+    have hcl : IsClosed {z : m.K | m.density j z = 0} :=
+      isClosed_eq (m.continuous_density j) continuous_const
+    rw [hA] at hp
+    have := hcl.mem_of_mapClusterPt hp (Eventually.of_forall hzero)
+    exact hpj.ne' this
+  have hSpres := hpresent hAα hAαne fun p hp => hα p hp
+  have hTpres := hpresent hAω hAωne fun p hp => hω p hp
+  -- an upper bound for each density on `Γ₀`
+  have hbound : ∀ j, ∃ M, ∀ s, m.density j (γ s) ≤ M := fun j => by
+    obtain ⟨M, hM⟩ := hΓ₀.exists_bound_of_continuousOn (m.continuous_density j).continuousOn
+    exact ⟨M, fun s => (le_abs_self _).trans ((Real.norm_eq_abs _) ▸ hM _ (hγΓ s))⟩
+  -- the limit faces are proper subcommunities
+  have hface_ne : ∀ {A : Set m.K} {R : Finset (Fin n)}, A.Nonempty → A ⊆ Γ₀ →
+      (∀ p ∈ A, p ∈ m.face R) → R ≠ Finset.univ := by
+    rintro A R ⟨p, hp⟩ hAΓ hR rfl
+    have : p ∈ m.face Finset.univ ∩ m.extinctionSet := ⟨hR p hp, (hAΓ hp).2⟩
+    rw [m.face_univ_inter_extinctionSet] at this
+    exact this
+  have hSsub : S ∈ m.subcommunities Φ := by
+    obtain ⟨ν, hν, hνS, -⟩ := exists_ergodic_of_invariant hAαc hAαΓ (fun p hp => hα p hp) hηα
+      hηαA 0
+    exact ⟨hface_ne hAαne hAαΓ fun p hp => hα p hp, ν, hν, hνS⟩
+  have hTsub : T ∈ m.subcommunities Φ := by
+    obtain ⟨ν, hν, hνT, -⟩ := exists_ergodic_of_invariant hAωc hAωΓ (fun p hp => hω p hp) hηω
+      hηωA 0
+    exact ⟨hface_ne hAωne hAωΓ fun p hp => hω p hp, ν, hν, hνT⟩
+  refine ⟨hSsub, hTsub, hST, fun j hj => ?_, fun i hi => ?_⟩
+  · -- species gained can invade `S`
+    obtain ⟨hjT, hjS⟩ := Finset.mem_sdiff.1 hj
+    have hj0 : 0 < m.density j (γ 0) := hTpres j hjT
+    obtain ⟨g, hg⟩ := exists_boundedContinuous_eqOn hΓ₀ (hf j)
+    obtain ⟨M, hM⟩ := hbound j
+    have hlog : ∀ T' : ℝ, 0 < T' →
+        T'⁻¹ * (Real.log (m.density j (γ 0)) - Real.log M) ≤
+          T'⁻¹ * ∫ s in -T'..0, g (γ s) := by
+      intro T' hT'
+      have hpos : 0 < m.density j (γ (-T')) := (hpat j _).2 hj0
+      have hlaw := hΦ.log_density_sub hf hpos hT'.le
+      have hend : Φ T'.toNNReal (γ (-T')) = γ 0 := by
+        rw [← hγ, Real.coe_toNNReal _ hT'.le, neg_add_cancel]
+      rw [hend] at hlaw
+      have hint : ∫ s in (0 : ℝ)..T', m.f j (Φ s.toNNReal (γ (-T'))) =
+          ∫ s in -T'..0, g (γ s) := by
+        have : ∫ s in (0 : ℝ)..T', m.f j (Φ s.toNNReal (γ (-T'))) =
+            ∫ s in (0 : ℝ)..T', g (γ (-T' + s)) := by
+          refine intervalIntegral.integral_congr fun s hs => ?_
+          rw [uIcc_of_le hT'.le] at hs
+          have h := hγ (-T') s.toNNReal
+          rw [Real.coe_toNNReal _ hs.1] at h
+          rw [← h, hg _ (hγΓ _)]
+        rw [this, intervalIntegral.integral_comp_add_left (fun s => g (γ s)), add_zero,
+          neg_add_cancel]
+      rw [← hint, ← hlaw]
+      refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 hT'.le)
+      have := Real.log_le_log hpos (hM (-T'))
+      linarith
+    have hnonneg : 0 ≤ ∫ x, g x ∂ηα := by
+      refine le_of_forall_pos_le_add fun ε hε => ?_
+      have hlim : Tendsto (fun T' : ℝ => T'⁻¹ * (Real.log (m.density j (γ 0)) - Real.log M))
+          atTop (𝓝 0) := by
+        simpa using tendsto_inv_atTop_zero.mul_const
+          (Real.log (m.density j (γ 0)) - Real.log M)
+      have hev : ∀ᶠ T' in atTop, -ε ≤ T'⁻¹ * ∫ s in -T'..0, g (γ s) := by
+        filter_upwards [hlim.eventually (lt_mem_nhds (neg_lt_zero.2 hε)),
+          eventually_gt_atTop 0] with T' h1 h2
+        exact h1.le.trans (hlog T' h2)
+      have := (hηαg g).1 (-ε) hev
+      linarith
+    obtain ⟨ν, hν, hνS, hνΓ, hνA, hνg⟩ :=
+      exists_ergodic_of_invariant hAαc hAαΓ (fun p hp => hα p hp) hηα hηαA g
+    have hrate : m.growthRate ν j = ∫ x, g x ∂ν := by
+      refine integral_congr_ae ?_
+      filter_upwards [hνA] with z hz using (hg z (hAαΓ hz)).symm
+    have hpos : 0 < m.growthRate ν j := by
+      refine lt_of_le_of_ne (hrate ▸ hnonneg.trans hνg) fun h => ?_
+      exact hA3a ν hν hνΓ j (hνS ▸ hjS) h.symm
+    change 0 < m.invasionSign Φ j S
+    rw [← hνS, invasionSign_eq hA3b hν, sign_pos hpos]
+    decide
+  · -- species lost cannot invade `T`
+    obtain ⟨hiS, hiT⟩ := Finset.mem_sdiff.1 hi
+    have hi0 : 0 < m.density i (γ 0) := hSpres i hiS
+    obtain ⟨g, hg⟩ := exists_boundedContinuous_eqOn hΓ₀ (hf i)
+    obtain ⟨M, hM⟩ := hbound i
+    have hlog : ∀ T' : ℝ, 0 < T' →
+        T'⁻¹ * ∫ s in (0 : ℝ)..T', g (γ s) ≤
+          T'⁻¹ * (Real.log M - Real.log (m.density i (γ 0))) := by
+      intro T' hT'
+      have hlaw := hΦ.log_density_sub hf hi0 hT'.le
+      have hpos : 0 < m.density i (γ T') := (hpat i _).2 hi0
+      have hend : Φ T'.toNNReal (γ 0) = γ T' := by
+        rw [← hγ, Real.coe_toNNReal _ hT'.le, zero_add]
+      rw [hend] at hlaw
+      have hint : ∫ s in (0 : ℝ)..T', m.f i (Φ s.toNNReal (γ 0)) =
+          ∫ s in (0 : ℝ)..T', g (γ s) := by
+        refine intervalIntegral.integral_congr fun s hs => ?_
+        rw [uIcc_of_le hT'.le] at hs
+        have h := hγ 0 s.toNNReal
+        rw [Real.coe_toNNReal _ hs.1, zero_add] at h
+        rw [← h, hg _ (hγΓ _)]
+      rw [← hint, ← hlaw]
+      refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 hT'.le)
+      have := Real.log_le_log hpos (hM T')
+      linarith
+    have hnonpos : ∫ x, g x ∂ηω ≤ 0 := by
+      refine le_of_forall_pos_le_add fun ε hε => ?_
+      have hlim : Tendsto (fun T' : ℝ => T'⁻¹ * (Real.log M - Real.log (m.density i (γ 0))))
+          atTop (𝓝 0) := by
+        simpa using tendsto_inv_atTop_zero.mul_const
+          (Real.log M - Real.log (m.density i (γ 0)))
+      have hev : ∀ᶠ T' in atTop, T'⁻¹ * ∫ s in (0 : ℝ)..T', g (γ s) ≤ ε := by
+        filter_upwards [hlim.eventually (gt_mem_nhds hε), eventually_gt_atTop 0] with T' h1 h2
+        exact (hlog T' h2).trans h1.le
+      have := (hηωg g).2 ε hev
+      linarith
+    obtain ⟨ν, hν, hνT, hνΓ, hνA, hνg⟩ :=
+      exists_ergodic_of_invariant hAωc hAωΓ (fun p hp => hω p hp) hηω hηωA (-g)
+    have hrate : m.growthRate ν i = ∫ x, g x ∂ν := by
+      refine integral_congr_ae ?_
+      filter_upwards [hνA] with z hz using (hg z (hAωΓ hz)).symm
+    have hle : ∫ x, g x ∂ν ≤ ∫ x, g x ∂ηω := by
+      have h1 : ∫ x, (-g) x ∂ηω = -∫ x, g x ∂ηω := by
+        simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg]
+      have h2 : ∫ x, (-g) x ∂ν = -∫ x, g x ∂ν := by
+        simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg]
+      rw [h1, h2] at hνg
+      linarith
+    have hneg : m.growthRate ν i < 0 := by
+      refine lt_of_le_of_ne (hrate ▸ hle.trans hnonpos) fun h => ?_
+      exact hA3a ν hν hνΓ i (hνT ▸ hiT) h
+    change m.invasionSign Φ i T < 0
+    rw [← hνT, invasionSign_eq hA3b hν, sign_neg hneg]
+    decide
+
+end Scheme
+
 end EcologicalModel
 
 end Domains.Biology.Dynamics.InvasionGraph
