@@ -46,6 +46,21 @@ example : ∃ A p, IsWalrasian twin A p ∧ ∀ j, p j ≤ 2 := by
   refine ⟨A, p, h, fun j => (hb j).trans (le_of_eq ?_)⟩
   norm_num [twin]
 
+-- Give the good to `true`. At price `1/2` the losing bidder can gain `1/2` by taking it:
+-- exactly the allowed error at `1/2`, but strictly more than the allowed error at `1/4`.
+example : let A : Bool → Finset Unit := fun i => if i then {()} else ∅
+    let p : Unit → ℝ := fun _ => 1 / 2
+    p ∈ approxEquilibriumPrices twin 2 A (1 / 2) ∧
+      p ∉ approxEquilibriumPrices twin 2 A (1 / 4) := by
+  dsimp only
+  constructor
+  · refine ⟨fun _ => by constructor <;> norm_num, fun _ hu => ?_, fun i T => ?_⟩
+    · exact (hu true (by simp)).elim
+    · cases i <;> rcases unitBundles T with rfl | rfl <;> norm_num [twin]
+  · intro hp
+    have h := hp.2.2 false {()}
+    norm_num [twin] at h
+
 -- Equilibria are not unique: either bidder may take the item at price `1`.
 example : IsWalrasian twin (fun i => if i then {()} else ∅) (fun _ => 1) := by
   refine ⟨?_, fun _ => by norm_num, fun i S => ?_, fun j hj => absurd (hj true) (by simp)⟩
@@ -126,11 +141,12 @@ example (w : Bool → Bool → ℝ) (hw : ∀ i j, 0 ≤ w i j) :
   exact ⟨A, p, h⟩
 
 -- The approximate equilibrium welfare bound holds for every feasible comparison allocation.
-example : ∃ A : Bool → Finset Unit, ∀ T : Bool → Finset Unit, Set.univ.PairwiseDisjoint T →
-    ∑ i, twin i (T i) ≤ ∑ i, twin i (A i) + 1 / 10 := by
-  obtain ⟨A, -, -, -, -, -, hw⟩ := exists_approxEquilibrium_of_isGrossSubstitutes twin
+example : ∃ A : Bool → Finset Unit, Set.univ.PairwiseDisjoint A ∧
+    ∀ T : Bool → Finset Unit, Set.univ.PairwiseDisjoint T →
+      ∑ i, twin i (T i) ≤ ∑ i, twin i (A i) + 1 / 10 := by
+  obtain ⟨A, -, hA, -, -, -, hw⟩ := exists_approxEquilibrium_of_isGrossSubstitutes twin
     twin_empty twin_monotone twin_isGrossSubstitutes (ε := 1 / 10) (by norm_num)
-  exact ⟨A, fun T hT => by simpa using hw T hT⟩
+  exact ⟨A, hA, fun T hT => by simpa using hw T hT⟩
 
 -- Only the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms exists_isWalrasian_of_isGrossSubstitutes
