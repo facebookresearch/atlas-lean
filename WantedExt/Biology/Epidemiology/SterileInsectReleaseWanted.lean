@@ -17,9 +17,14 @@ public import Domains.Biology.Epidemiology.SterileInsectRelease
 The model, its equilibria, the global exponential stability of extinction for `𝒩 < 1`, the
 apparent-reproduction-number criterion and the state, robust and observer-based feedback laws are
 in `Domains.Biology.Epidemiology.SterileInsectRelease`. Recorded here are the remaining parts of
-Bliman's Theorems 1 and 6: global asymptotic stability of the extinction state when `𝒩 = 1`,
-global attraction and local exponential stability of the positive equilibrium when `𝒩 > 1`, and
-propagation of the order between the system and its interval observer.
+Bliman's Theorems 1 and 6, for solutions in the nonnegative orthant:
+
+* when `𝒩 = 1`, global asymptotic stability of the extinction state;
+* when `𝒩 > 1`, convergence to the positive equilibrium of every solution with `E(0) ≠ 0` or
+  `F(0) ≠ 0`, and local exponential stability of that equilibrium;
+* for a solution of the clamped system (16a) and a trajectory of the interval observer (16b) with
+  gain `ω_M ≥ 0`, driven by the measured male count `M + M_s`: if `E ≤ E^U`, `M ≤ M^U`,
+  `F ≤ F^U` and `0 ≤ M_s^L ≤ M_s` at `t = 0`, then these inequalities hold for every `t ≥ 0`.
 -/
 
 @[expose] public section

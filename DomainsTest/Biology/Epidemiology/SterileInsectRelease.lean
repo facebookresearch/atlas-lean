@@ -14,13 +14,16 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Tests for the sterile insect release model
 
-Two parameter sets: `P` (`βE = 6`, `K = 2`, `νE = 1`, `ν = 1/3`, `δE = 1`, `δM = 3`,
-`δF = 1/2`, `δs = 5`, `γ = 1/4`, so `𝒩 = 2` and the positive equilibrium is `(1, 2/9, 2/3)`)
-and `Q` (`βE = 1`, `K = 3`, `νE = 2`, `ν = 1/4`, `δE = 1`, `δM = 1/2`, `δF = 1`, `δs = 2`,
+Three parameter sets: `P` (`βE = 6`, `K = 2`, `νE = 1`, `ν = 1/3`, `δE = 1`, `δM = 3`,
+`δF = 1/2`, `δs = 5`, `γ = 1/4`, so `𝒩 = 2` and the positive equilibrium is `(1, 2/9, 2/3)`),
+`Q` (`βE = 1`, `K = 3`, `νE = 2`, `ν = 1/4`, `δE = 1`, `δM = 1/2`, `δF = 1`, `δs = 2`,
 `γ = 2`, so `𝒩 = 1/6`, and the formula of `positiveEquilibrium` gives `(-15, -45, -15/2)`, an
-equilibrium outside the nonnegative orthant). Every definition is evaluated by unfolding it, with
-positive and negative instances; the solution predicates are checked on equilibria, on a
-decaying sterile-male population, and on functions that break exactly one clause.
+equilibrium outside the nonnegative orthant) and `R` (`P` with `δM = 5` and `δs = 9`). Every
+definition is evaluated by unfolding it, with positive and negative instances; the solution
+predicates are checked on equilibria, on a decaying sterile-male population, on releases into an
+empty habitat, on a stationary observer with nonzero estimates, on a solution of (2) for `R` that
+starts beyond the carrying capacity and so solves neither (16a) nor (16b), and on functions that
+break exactly one clause.
 -/
 
 @[expose] public section
@@ -354,5 +357,157 @@ example : ConvergesExp (fun _ => 0) (fun _ => 0) (fun _ => 0) :=
   isControlledSolution_decay.convergesExp_of_apparentNumber_le (θ := 1 / 2) (T := 0)
     (by norm_num) (by norm_num) le_rfl fun t _ => by
       norm_num [apparentNumber, matingFraction]
+
+/-! ### The clamp, the release rate and the observer estimates -/
+
+/-- **Test parameters with `𝒩 = 2` and faster male mortalities.** As `P`, but with `δM = 5`
+and `δs = 9`.
+
+Source: P.-A. Bliman, *Basic offspring number and robust feedback design for the biological
+control of vectors by sterile insect release technique*, Proc. 2025 European Control Conference
+(ECC); preprint arXiv:2410.23729v2, Section II, Eqs. (1) and (2). -/
+noncomputable def R : Params where
+  βE := 6
+  K := 2
+  νE := 1
+  ν := 1 / 3
+  δE := 1
+  δM := 5
+  δF := 1 / 2
+  δs := 9
+  γ := 1 / 4
+  βE_pos := by norm_num
+  K_pos := by norm_num
+  νE_pos := by norm_num
+  ν_pos := by norm_num
+  ν_lt_one := by norm_num
+  δE_pos := by norm_num
+  δM_pos := by norm_num
+  δF_pos := by norm_num
+  δs_pos := by norm_num
+  γ_pos := by norm_num
+
+private lemma hasDerivAt_mul_exp (b c t : ℝ) :
+    HasDerivAt (fun x : ℝ => b * exp (c * x)) (b * (c * exp (c * t))) t :=
+  (((hasDerivAt_id' t).const_mul c).exp.const_mul b).congr_deriv (by ring)
+
+private lemma exp_mul_eight (t : ℝ) : exp (-8 * t) = exp (-4 * t) * exp (-4 * t) := by
+  rw [← exp_add]; ring_nf
+
+private lemma eq_of_hasDerivWithinAt_zero {f : ℝ → ℝ} {d d' : ℝ}
+    (h : HasDerivWithinAt f d (Ici 0) 0) (h' : HasDerivWithinAt f d' (Ici 0) 0) : d = d' :=
+  UniqueDiffWithinAt.eq_deriv _ (uniqueDiffOn_Ici 0 0 (Set.mem_Ici.2 le_rfl)) h h'
+
+/-- **A controlled solution that starts beyond the carrying capacity.** With parameters `R`,
+`E(t) = 1 + 2e^{-4t}` (so `E(0) = 3 > K = 2`), `M(t) = 2/15 + (4/3) e^{-4t}`, `F ≡ 2/3`,
+`Ms(t) = (16/15) e^{-4t} + (32/3) e^{-8t}` and the release rate
+`u(t) = (16/3) e^{-4t} + (32/3) e^{-8t}` solve the controlled system (2): the sterile males
+keep `E M / (M + γ Ms) = 1`, so `F` stays at `2/3`.
+
+Source: P.-A. Bliman, *Basic offspring number and robust feedback design for the biological
+control of vectors by sterile insect release technique*, Proc. 2025 European Control Conference
+(ECC); preprint arXiv:2410.23729v2, Section II, Eq. (2). -/
+theorem isControlledSolution_above_capacity :
+    IsControlledSolution R (fun t => 16 / 3 * exp (-4 * t) + 32 / 3 * exp (-8 * t))
+      (fun t => 1 + 2 * exp (-4 * t)) (fun t => 2 / 15 + 4 / 3 * exp (-4 * t))
+      (fun _ => 2 / 3) (fun t => 16 / 15 * exp (-4 * t) + 32 / 3 * exp (-8 * t)) := by
+  intro t _
+  have hx := exp_pos (-4 * t)
+  have h8 := exp_mul_eight t
+  refine ⟨by positivity, ?_, ?_, ?_, ?_, by positivity, by positivity, by norm_num,
+    by positivity⟩
+  · refine ((hasDerivAt_mul_exp 2 (-4) t).const_add 1).hasDerivWithinAt.congr_deriv ?_
+    norm_num [aquaticField, R]
+    ring
+  · refine ((hasDerivAt_mul_exp (4 / 3) (-4) t).const_add (2 / 15)).hasDerivWithinAt.congr_deriv ?_
+    norm_num [maleField, R]
+    ring
+  · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (2 / 3 : ℝ) using 1
+    simp only [controlledFemaleField, matingFraction, R]
+    rw [h8]
+    have hD : 0 < 2 / 15 + 4 / 3 * exp (-4 * t) +
+        1 / 4 * (16 / 15 * exp (-4 * t) + 32 / 3 * (exp (-4 * t) * exp (-4 * t))) := by
+      positivity
+    field_simp
+    ring
+  · refine ((hasDerivAt_mul_exp (16 / 15) (-4) t).add
+      (hasDerivAt_mul_exp (32 / 3) (-8) t)).hasDerivWithinAt.congr_deriv ?_
+    simp only [sterileField, R]
+    rw [h8]
+    ring
+
+/- The same functions do not solve the clamped system (16a): at `t = 0`, where
+`E = 3 > K = 2`, the clamped aquatic field is `-6`, while `E'(0) = -8`. -/
+example : ¬ IsClampedSolution R (fun t => 16 / 3 * exp (-4 * t) + 32 / 3 * exp (-8 * t))
+      (fun t => 1 + 2 * exp (-4 * t)) (fun t => 2 / 15 + 4 / 3 * exp (-4 * t))
+      (fun _ => 2 / 3) (fun t => 16 / 15 * exp (-4 * t) + 32 / 3 * exp (-8 * t)) := by
+  intro h
+  have := eq_of_hasDerivWithinAt_zero (h 0 le_rfl).2.1
+    ((hasDerivAt_mul_exp 2 (-4) 0).const_add 1).hasDerivWithinAt
+  norm_num [clampedAquaticField, R] at this
+
+/- Nor are they a trajectory of the interval observer (16b), for the same reason. -/
+example : ¬ IsObserver R 1 (fun t => 16 / 3 * exp (-4 * t) + 32 / 3 * exp (-8 * t))
+    (fun t => 2 / 15 + 4 / 3 * exp (-4 * t) + (16 / 15 * exp (-4 * t) + 32 / 3 * exp (-8 * t)))
+    (fun t => 1 + 2 * exp (-4 * t)) (fun t => 2 / 15 + 4 / 3 * exp (-4 * t))
+    (fun _ => 2 / 3) (fun t => 16 / 15 * exp (-4 * t) + 32 / 3 * exp (-8 * t)) := by
+  intro h
+  have := eq_of_hasDerivWithinAt_zero (h 0 le_rfl).1
+    ((hasDerivAt_mul_exp 2 (-4) 0).const_add 1).hasDerivWithinAt
+  norm_num [clampedAquaticField, R] at this
+
+/-- **Releases into an empty habitat.** With `u ≡ 5`, `Ms ≡ 1` and no wild population, the
+sterile males are stationary, `5 - 5 · 1 = 0`, in the controlled and in the clamped system with
+parameters `P`.
+
+Source: P.-A. Bliman, *Basic offspring number and robust feedback design for the biological
+control of vectors by sterile insect release technique*, Proc. 2025 European Control Conference
+(ECC); preprint arXiv:2410.23729v2, Section II, Eq. (2d), and Section VI-B, Eq. (16a). -/
+theorem isControlledSolution_release_and_isClampedSolution_release :
+    IsControlledSolution P (fun _ => 5) (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 1) ∧
+      IsClampedSolution P (fun _ => 5) (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 1) := by
+  constructor
+  · intro t _
+    refine ⟨by norm_num, ?_, ?_, ?_, ?_, le_rfl, le_rfl, le_rfl, zero_le_one⟩
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ) using 1
+      simp [aquaticField]
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ) using 1
+      simp [maleField]
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ) using 1
+      simp [controlledFemaleField, matingFraction]
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (1 : ℝ) using 1
+      norm_num [sterileField, P]
+  · intro t _
+    refine ⟨by norm_num, ?_, ?_, ?_, ?_, le_rfl, le_rfl, le_rfl, zero_le_one⟩
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ) using 1
+      simp [clampedAquaticField]
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ) using 1
+      simp [maleField]
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ) using 1
+      simp [controlledFemaleField, matingFraction]
+    · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (1 : ℝ) using 1
+      norm_num [sterileField, P]
+
+/-- **A stationary interval observer with nonzero estimates.** With gain `1`, measured count
+`17/3`, release rate `10`, `EU = 1/2`, `MU = 1`, `FU = 2/9` and `MsL = 2`, every observer field
+vanishes for the parameters `P`: `6 (2/9) (3/4) - 2 (1/2) = 0`, `1/3 - 3 + (17/3 - 2 - 1) = 0`,
+`(1/3) (1/2) (1 / (1 + 1/2)) - (1/2) (2/9) = 0` and `10 - 5 · 2 = 0`.
+
+Source: P.-A. Bliman, *Basic offspring number and robust feedback design for the biological
+control of vectors by sterile insect release technique*, Proc. 2025 European Control Conference
+(ECC); preprint arXiv:2410.23729v2, Section VI-B, Eq. (16b). -/
+theorem isObserver_stationary_estimates :
+    IsObserver P 1 (fun _ => 10) (fun _ => 17 / 3) (fun _ => 1 / 2) (fun _ => 1) (fun _ => 2 / 9)
+      (fun _ => 2) := by
+  intro t _
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (1 / 2 : ℝ) using 1
+    norm_num [clampedAquaticField, P]
+  · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (1 : ℝ) using 1
+    norm_num [observerMaleField, maleField, P]
+  · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (2 / 9 : ℝ) using 1
+    norm_num [controlledFemaleField, matingFraction, P]
+  · convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (2 : ℝ) using 1
+    norm_num [sterileField, P]
 
 end DomainsTest.Biology.Epidemiology.SterileInsectRelease
