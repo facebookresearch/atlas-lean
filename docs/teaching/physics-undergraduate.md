@@ -38,6 +38,8 @@ MIT subjects are cited by number (for example 8.13, Experimental Physics I), Oxf
 |---|---|---|---|
 | Electrostatics, magnetostatics and Maxwell's equations | MIT 8.07 (restricted elective); Oxford first and second year (electric and magnetic fields; electromagnetism); Berkeley Physics 7B, 110A | [`Electromagnetism.ThreeDimension.gaussLawElectric`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/ThreeDimension/MaxwellEquations.lean#L66) (Physlib)<br>[`Electromagnetism.ThreeDimension.ampereLaw`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/ThreeDimension/MaxwellEquations.lean#L77) (Physlib) | Covered upstream |
 
+For an upper-division application of those field equations to moving matter, follow [From particle orbits to collective plasma waves](physics-space-plasmas.md).
+
 ### Waves and optics
 
 | Topic | Where it is taught | What exists | Status |
