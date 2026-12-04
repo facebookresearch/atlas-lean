@@ -18,13 +18,14 @@ import Mathlib.Data.Fintype.Pigeonhole
 
 For finite bidders and items with normalized, monotone, gross substitutes valuations, a
 Walrasian equilibrium exists, with every price at most `∑ i, v i univ`
-(`exists_isWalrasian_of_isGrossSubstitutes`). The proof runs the ascending `ε`-auction of
-`MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionAscending` for `ε = 1 / (n + 1)`.
-Some allocation `A` is the outcome for infinitely many `n`. For that `A`, the sets of
-bounded prices that make `A` an `ε`-equilibrium are compact, closed and decreasing in `ε`,
-and each is nonempty, so their intersection contains a price vector that makes `A` an exact
-Walrasian equilibrium. Neither an integral optimum of the configuration LP nor a convergent
-price adjustment process is assumed.
+(`exists_isWalrasian_of_isGrossSubstitutes`). For each error `εₙ = 1 / (n + 1)`, the
+approximate existence theorem supplies a feasible allocation with bounded approximate prices.
+Only finitely many allocations are possible, so one allocation `A` recurs at arbitrarily large
+indices. For this fixed `A`, the admissible price sets shrink as `n` increases: prices that
+satisfy a smaller error also satisfy a larger one. Recurrence therefore gives a nonempty set
+at every index. These nested compact sets have a common price vector; letting the error tend
+to zero gives exact demand for `A`. No integral LP optimum or convergence of auction prices
+is assumed.
 
 ## References
 
@@ -53,7 +54,7 @@ def approxEquilibriumPrices [DecidableEq M] (v : ι → Finset M → ℝ) (B : �
   {p | (∀ j, 0 ≤ p j ∧ p j ≤ B) ∧ (∀ j, (∀ i, j ∉ A i) → p j = 0) ∧
     ∀ i T, v i T - ∑ j ∈ T, p j - ε * (T \ A i).card ≤ v i (A i) - ∑ j ∈ A i, p j}
 
-/-- A smaller error gives fewer approximate equilibrium prices. -/
+/-- Every price vector admissible at error `ε` is also admissible at error `ε'` if `ε ≤ ε'`. -/
 theorem approxEquilibriumPrices_mono [DecidableEq M] {v : ι → Finset M → ℝ} {B : ℝ}
     {A : ι → Finset M} {ε ε' : ℝ} (h : ε ≤ ε') :
     approxEquilibriumPrices v B A ε ⊆ approxEquilibriumPrices v B A ε' := by
@@ -90,11 +91,9 @@ theorem isCompact_approxEquilibriumPrices [DecidableEq M]
 
 /-- **Kelso–Crawford existence theorem.** For finite bidders and items, if every valuation
 is normalized, monotone and has gross substitutes, then there is a Walrasian equilibrium whose
-prices are at most `∑ i, v i univ`. Empty bidder or item types are allowed. Some allocation is
-the outcome of the ascending `ε`-auction for infinitely many `ε = 1 / (n + 1)`; Cantor's
-intersection theorem for its compact sets of approximate equilibrium prices gives exact
-equilibrium prices. Kelso and Crawford (1982); Gul and Stacchetti (1999), §3; Blumrosen and
-Nisan (2007), §11.7.1, Theorem 11.30. -/
+prices are at most `∑ i, v i univ`. Empty bidder or item types are allowed.
+Sources: Kelso and Crawford (1982); Gul and Stacchetti (1999), §3. For the approximate
+equilibrium used in the proof, see Blumrosen and Nisan (2007), §11.7.1, Theorem 11.30. -/
 theorem exists_isWalrasian_of_isGrossSubstitutes [Fintype ι] [Fintype M]
     (v : ι → Finset M → ℝ) (hnorm : ∀ i, v i ∅ = 0) (hmono : ∀ i, Monotone (v i))
     (hgs : ∀ i, IsGrossSubstitutes (v i)) :
