@@ -22,8 +22,8 @@ again has such a law.
 ## Main results
 
 * `ProbabilityTheory.map_sum_multivariateGaussian_of_iIndepFun`: a finite sum of independent
-  almost everywhere measurable random vectors with laws $\mathcal N(m_k, S_k)$ has law
-  $\mathcal N(\sum_k m_k, \sum_k S_k)$.
+  almost everywhere measurable random vectors with laws $\mathcal N(m_k, S_k)$, for positive
+  semidefinite $S_k$, has law $\mathcal N(\sum_k m_k, \sum_k S_k)$.
 
 The proof compares characteristic functions.
 
