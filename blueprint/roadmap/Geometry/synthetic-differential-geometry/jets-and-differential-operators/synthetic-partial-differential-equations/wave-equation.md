@@ -1,47 +1,44 @@
 # The wave equation in dimensions 1, 2 and 3
 
-Work in a cartesian closed category with finite limits and a commutative
-$R$ supporting the SDG differential calculus. Assume the order-free
-integration axiom: every $f:R\to R$ has a unique primitive zero at zero.
-Assume trigonometric maps with $\cos^2+\sin^2=1$, $\cos'=-\sin$,
-$\sin'=\cos$, and specified $\pi$ with $\cos\pi=-1$, $\cos0=1$, as in
-Kock–Reyes. The extensive-quantity modules are Euclidean and inherit this
-integration. No order relation on $R$ is assumed.
+Assume parameterwise scalar differential calculus, weak order-free entire
+integration, and the period-normalized trigonometric data, including
+$\sin\pi=0$ and the actual $2\pi$ period. Use the corresponding sphere and
+ball quantities. For $\ddot Q=\Delta Q$:
 
-For $n=1$, set $S=\delta_1+\delta_{-1}$; for $n=3$, let $S$ be the spherical
-quantity
-$$
-\langle S,f\rangle=\int_0^{2\pi}\int_0^\pi
- f(\cos\theta\sin\phi,\sin\theta\sin\phi,\cos\phi)\sin\phi\,d\phi\,d\theta.
-$$
-For $H_t(x)=tx$, write $S^t=(H_t)_*S$, $S_t=t^{n-1}S^t$,
-$B=\int_0^1S_u\,du$, $B^t=(H_t)_*B$, and $B_t=t^nB^t$.
-With distributional $\Delta=\sum_i\partial_i^2$, the following quantities
-solve $\ddot Q=\Delta Q$:
+- In dimension one, $S^t$ has initial state $(2\delta_0,0)$ and $B_t$ has
+  initial state $(0,2\delta_0)$.
+- In dimension three, $S^t+t^2\Delta B^t$ has state $(4\pi\delta_0,0)$ and
+  $tS^t$ has state $(0,4\pi\delta_0)$.
+- Push the two three-dimensional solutions forward to the first two
+  coordinates for the dimension-two solutions, with the same states.
 
-- In dimension one, $Q(t)=S^t$ has initial state $(2\delta_0,0)$ and
-  $Q(t)=B_t$ has initial state $(0,2\delta_0)$.
-- In dimension three, $Q(t)=S^t+t^2\Delta B^t$ has state
-  $(4\pi\delta_0,0)$ and $Q(t)=tS^t$ has state $(0,4\pi\delta_0)$.
-- In dimension two, push these two three-dimensional solutions forward by
-  the orthogonal projection $p:R^3\to R^2$; their states are again
-  $(4\pi\delta_0,0)$ and $(0,4\pi\delta_0)$.
-
-Projection commutes with $\Delta$ and time differentiation. These are the
-fundamental solutions specified by the source, not existence or uniqueness
-for arbitrary initial data and not a density-kernel formula requiring
-square roots or order.
+These are the source's fundamental solutions, not arbitrary-data uniqueness
+or density kernels. The proof uses the sphere and ball derivative results,
+quantity-calculus inheritance, cancellation, and projection/Laplacian compatibility.
+The previously insufficient condition $\cos\pi=-1$ alone does not select a
+period: the boundary and period data required by the source's proof are explicit.
+No order or concrete smooth model is assumed.
 
 ## Depends on
 
 - [Distributions as extensive quantities](distributions-synthetic.md)
-- [The derivative of a map of the line](../../kock-lawvere-axiom/the-kock-lawvere-axiom/derivative.md)
+- [Period-normalized trigonometric data](fundamental-wave-solutions/period-data.md)
+- [Order-free entire integration](quantity-calculus/order-free-integration.md)
+- [Period-normalized sphere quantities](fundamental-wave-solutions/sphere-quantity.md)
+- [Ball quantities from spherical shells](fundamental-wave-solutions/ball-quantity.md)
+- [Distributional derivatives in the extensive convention](quantity-calculus/quantity-derivative.md)
 
 ## Proof depends on
 
+- [Extensive-quantity modules are Euclidean](quantity-calculus/euclidean-quantity-module.md)
+- [Extensive quantities inherit entire integration](quantity-calculus/quantity-integration.md)
+- [Time derivative of a diluted sphere quantity](fundamental-wave-solutions/sphere-time-derivative.md)
+- [Time derivatives of scaled ball quantities](fundamental-wave-solutions/ball-time-derivative.md)
+- [Orthogonal projection commutes with the quantity Laplacian](fundamental-wave-solutions/projection-laplacian.md)
+- [Time differentiation commutes with linear transposition](quantity-calculus/transpose-time-differentiation.md)
 
 ## Sources
 
-- A. Kock and G. E. Reyes, "Some calculus with extensive quantities: wave
-  equation", *Theory and Applications of Categories* 11(14) (2003), 321–336,
-  §1 hypotheses, §4 sphere and ball definitions, Theorem 6.1 and equations (13)–(16), Theorems 7.1–7.3, with Proposition 2.2 for projection. [Journal-formatted article](https://users-math.au.dk/kock/korey7.pdf).
+- A. Kock and G. E. Reyes, “Some calculus with extensive quantities: wave equation”,
+  *Theory and Applications of Categories* 11(14) (2003), 321–336, Theorems 7.1–7.3, §§5–6 proof ingredients; the period and polar endpoint data implicit in §5 are required explicitly.
+  [Published article](https://users-math.au.dk/kock/korey7.pdf).
