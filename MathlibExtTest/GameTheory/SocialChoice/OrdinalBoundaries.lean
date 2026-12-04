@@ -13,10 +13,10 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
-/-! # Binary indifference, restricted range and restricted domain
+/-! # Binary indifference and restricted range
 
-These exercises separate three distinct restrictions: May permits indifference in individual
-ballots, a constant choice rule restricts the range, and a fixed axis restricts the domain.
+May permits indifference both in individual ballots and in the social outcome. By contrast,
+a constant choice rule always returns one alternative, however many are available.
 -/
 
 namespace MathlibExtTest.GameTheory.SocialChoice.OrdinalBoundaries
@@ -44,7 +44,7 @@ example : let t : Fin 3 → Vote := ![⟨1, by decide⟩, ⟨-1, by decide⟩, �
     (May.majority (Function.update t 2 ⟨1, by decide⟩) : ℤ) = 1 := by decide +kernel
 
 open GibbardSatterthwaiteWanted in
-/-- Always choosing `A` prevents manipulation, but neither reaches `B` nor follows any fixed
+/-- Always choosing `0` prevents manipulation, but neither reaches `1` nor follows any fixed
 voter at every profile. Source: Nisan (2007), §9.2.4, Theorem 9.8 (range boundary). -/
 public theorem constant_choice_boundary (V : Type*) :
     let F : SocialChoiceFunction (Fin 3) V := fun _ => 0
