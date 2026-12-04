@@ -15,7 +15,8 @@ import Mathlib.Tactic.NormNum
 
 /-! Tests for optimal radiotherapy fractionation with dose bounds in the three regimes of the
 healing problem: the boundary case `⌊λ₀⌋ = ⌊ρ₀⌋`, hyperfractionation for `ω_δ > 0`,
-hypofractionation for `ω_δ < 0` (both of its candidates), and the degenerate case `ω_δ = 0`. -/
+hypofractionation for `ω_δ < 0` (both of its candidates), and the degenerate case `ω_δ = 0`, also
+with `⌊λ₀⌋ = ⌊ρ₀⌋`. -/
 
 public section
 
@@ -341,6 +342,24 @@ example : Pz.IsOptimal 4 (fun _ => Pz.equalDose 4) := by
     rw [Params.lambda0, max_eq_right] <;> norm_num [Params.phi0, Pz, mk]
   · rw [Nat.le_floor_iff (by norm_num [Params.rho0, Params.phi0, Pz, mk])]
     norm_num [Params.rho0, Params.phi0, Pz, mk]
+
+/-- `ω_δ = 0` outside the regime `⌊λ₀⌋ < ⌊ρ₀⌋` of Proposition 3: `α_T = β_T = 1`,
+`d_max = 11/10` and `γ_OAR = 231/50 = 2 φ₀ d_max`, so `λ₀ = 2` and `ρ₀ = 231/100`. -/
+noncomputable def Pzb : Params :=
+  mk 1 1 (11 / 10) (231 / 50) one_pos one_pos (by norm_num) (by norm_num)
+
+/-- Two fractions at `d_max` exhaust the budget, so they are optimal although `⌊λ₀⌋ = ⌊ρ₀⌋`. -/
+example : ⌊Pzb.lambda0⌋₊ = 2 ∧ ⌊Pzb.rho0⌋₊ = 2 ∧ Pzb.IsOptimal 2 (fun _ => 11 / 10) := by
+  refine ⟨?_, ?_, Pzb.isOptimal_of_omega_eq_zero ?_ ⟨by norm_num, fun _ => ?_, ?_⟩ ?_⟩
+  · have h : Pzb.lambda0 = 2 := by
+      rw [Params.lambda0, max_eq_right] <;> norm_num [Params.phi0, Pzb, mk]
+    rw [h]; norm_num
+  · rw [Nat.floor_eq_iff (by norm_num [Params.rho0, Params.phi0, Pzb, mk])]
+    norm_num [Params.rho0, Params.phi0, Pzb, mk]
+  · norm_num [Params.omega, Pzb, mk]
+  · norm_num [Pzb, mk]
+  · norm_num [Params.oarEffect, Pzb, mk]
+  · norm_num [Params.oarEffect, Pzb, mk]
 
 end OmegaZero
 
