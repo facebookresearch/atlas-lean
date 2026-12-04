@@ -52,9 +52,9 @@ hit probabilities lie in `[0, 1]` exactly when `0 ≤ u₀ ≤ 1`.
   `Pr(T₀ > t) = 1 - π θ² u₀² λ ∫_0^t 𝓜_u(1) du = exp(-π θ² u₀² λ ∫_0^t 𝓜_u(1) / 𝓜_u(0) du)`;
   the generic `ProbabilityTheory.survivalMGF` lemmas give `Pr(T₀ ≤ t) = 1 - 𝓜_t(0)`, and
   `∂_s^k 𝓜_t(0) / 𝓜_t(0) = E[(-Z_t)^k | T₀ > t]` when `Z_t` has an exponential moment on
-  `{T₀ > t}`. The squared distance after a Poisson number of Gaussian jumps has none, so for the
-  SLFV pair the identity is read with derivatives from the right at `s = 0`, as stated in
-  `WantedExt`. With exactly Gaussian parental jumps,
+  `{T₀ > t}`. For `λ u₀ > 0` and `t > 0` the squared distance after a Poisson number of Gaussian
+  jumps has none, so for the SLFV pair the identity is read with derivatives from the right at
+  `s = 0`, as stated in `WantedExt`. With exactly Gaussian parental jumps,
   `IsPairTransitionFamily.hasDerivAt_survivalMGF` is the exact equation
   `∂_t 𝓜_t(s) = 2Δλ (𝓜_t(s/(1+s))/(1+s) - 𝓜_t(s) - 2u₀ 𝓜_t(1+s/(3s+4))/(3s+4))
   + (Δλu₀/2) 𝓜_t(1+s)`, `Δ = 2π θ² u₀`.
@@ -1066,10 +1066,12 @@ private lemma IsPairTransitionFamily.continuousAt_survivalMGF {lam u₀ θ : ℝ
   filter_upwards [Ioi_mem_nhds ht] with u hu
   exact (hκ.survivalMGF_eq_add_integral hθ hs (le_of_lt hu)).symm
 
-/-- **Exact Laplace-transform equation of the Gaussian SLFV pair.** Under the hypotheses of
-`IsPairTransitionFamily.survivalMGF_eq_add_integral`, for `s ≥ 0` and `t > 0`,
+/-- **Exact Laplace-transform equation of the Gaussian SLFV pair.** Let `κ` be the transition
+laws of the lineage pair with exactly Gaussian parental jumps (`gaussianParentLaw θ`, `θ ≠ 0`)
+started from `x₀, y₀`, and `𝓜_t(s) = E[e^{-s Z_t} 𝟙{T₀ > t}]` with `Z = D / (4θ²)`. For `s ≥ 0`
+and `t > 0`, `t ↦ 𝓜_t(s)` is differentiable at `t` with
 `∂_t 𝓜_t(s) = 2Δλ (𝓜_t(s/(1+s))/(1+s) - 𝓜_t(s) - 2u₀ 𝓜_t(1+s/(3s+4))/(3s+4)) + (Δλu₀/2) 𝓜_t(1+s)`
-with `Δ = 2π θ² u₀`.
+and `Δ = 2π θ² u₀`.
 
 Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
 Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
