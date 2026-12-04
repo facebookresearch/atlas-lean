@@ -21,3 +21,4 @@ Cyclic and paracyclic indexing retain the ordered multiplication and translation
 - [The periodic cyclic edgewise subdivision functor](periodic-cyclic-edgewise-subdivision.md)
 - [Subdivision lifts to free cyclic sets and associative operators](cyclic-subdivision-associative-lift.md)
 - [Subdivision preserves the normalized circle-action realization](subdivision-realization-circle-equivariance.md)
+- [The natural realization-to-Tate comparison](realization-to-tate-comparison-map.md)

@@ -17,3 +17,4 @@ The statements below develop topological cyclic homology.
 
 - [Cyclic assembly](cyclic-assembly/README.md)
 - [The circle copower mapping property of THH](circle-copower-thh-mapping-property.md)
+- [Cyclotomic spectra and TC maps](cyclotomic-spectra-and-tc-maps/README.md)
