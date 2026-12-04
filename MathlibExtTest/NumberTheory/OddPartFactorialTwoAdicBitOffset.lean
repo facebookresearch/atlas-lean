@@ -18,6 +18,21 @@ import MathlibExt.NumberTheory.OddPartFactorialTwoAdicBitOffset
 open MetaMathlibExt
 open scoped Nat
 
+-- The first admissible exponent has no odd blocks.
+example : oddPart (Nat.factorial (2 ^ 1)) = 1 := by
+  rw [oddPart_factorial_eq_prod_h 1 (by decide)]
+  decide
+
+-- The first nonempty product has only the factor three.
+example : oddPart (Nat.factorial (2 ^ 2)) = 3 := by
+  rw [oddPart_factorial_eq_prod_h 2 (by decide)]
+  decide
+
+-- The previous block now occurs twice, giving 3^2 * (5 * 7).
+example : oddPart (Nat.factorial (2 ^ 3)) = 315 := by
+  rw [oddPart_factorial_eq_prod_h 3 (by decide)]
+  decide
+
 private theorem factorization_eight_factorial : (8 !).factorization 2 = 7 := by
   rw [Nat.factorization_factorial (b := 4) Nat.prime_two (by decide)]
   norm_num [Finset.sum_Ico_succ_top]
