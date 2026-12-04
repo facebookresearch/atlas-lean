@@ -395,7 +395,7 @@ end Run.IsLegal
 
 /-! ### Cut points -/
 
-/-- A run makes at most five cuts. -/
+/-- A run records at most five distinct cut coordinates in `ρ.cutPoints V`. -/
 theorem Run.card_cutPoints_le (ρ : Run) : (ρ.cutPoints V).card ≤ 5 := by
   unfold Run.cutPoints
   refine (Finset.card_insert_le _ _).trans ?_
