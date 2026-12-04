@@ -62,7 +62,7 @@ $n\to\infty$ with the taxa fixed,
 $$\beta_j^*-(\beta_{n,j}+\delta_n)\to0\quad\text{in probability}.$$
 
 Source: Lin and Peddada, *Nature Methods* 21 (2024), Methods, equation (12); the source's
-unstated regularity conditions are replaced here by the explicit hypotheses above. -/
+unstated regularity conditions are replaced by the explicit hypotheses of this statement. -/
 theorem_wanted tendstoInMeasure_prelimBeta_sub {κ τ : Type*} [Fintype κ] [DecidableEq κ]
     [Fintype τ] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : (n : ℕ) → Matrix (Fin n) κ ℝ) (k₀ : κ) (hk₀ : ∀ n i, X n i k₀ = 1)
@@ -108,8 +108,9 @@ $$\frac{\beta_{jk}^*-(b_{jk}+\delta_{n,k})}{\sqrt{(\Sigma_{n,j})_{kk}}}\to N(0,1
 \quad\text{in distribution}.$$
 
 Source: Lin and Peddada, *Nature Methods* 21 (2024), Methods, equations (8) and (9), for one slope
-coordinate; the source's unstated regularity conditions are replaced here by the explicit
-hypotheses above, and the limit in equation (9) by the sandwich matrix at each sample size. -/
+coordinate; the source's unstated regularity conditions are replaced by the explicit
+hypotheses of this statement, and the limit in equation (9) by the sandwich matrix at each
+sample size. -/
 theorem_wanted tendstoInDistribution_prelimBeta_slope {κ τ : Type*} [Fintype κ]
     [DecidableEq κ] [Fintype τ] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (X : (n : ℕ) → Matrix (Fin n) κ ℝ) (k₀ : κ)
