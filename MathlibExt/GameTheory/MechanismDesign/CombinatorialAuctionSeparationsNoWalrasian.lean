@@ -19,11 +19,10 @@ import Mathlib.Tactic.NormNum
 
 Two goods and two bidders: a unit-demand bidder worth `2` for any nonempty bundle and a
 single-minded bidder worth `3` for the pair only. Both valuations are normalized and monotone,
-and integer valued. The best integral allocation is worth `3`, but the configuration LP has
-a feasible fractional point worth `7 / 2`: half of each singleton for the first bidder and
-half of the pair for the second. There is no Walrasian equilibrium, proved here directly from
-the demand, disjointness and market-clearing conditions. The pair-only bidder is not gross
-substitutes.
+and integer valued. Example 11.14 gives this market and its failure of Walrasian existence.
+We also give an explicit fractional certificate: half of each singleton for the first bidder
+and half of the pair for the second. This feasible point is worth `7 / 2`, whereas the best
+integral allocation is worth `3`. The pair-only bidder is not gross substitutes.
 
 The example is one market; it does not say that every market with a valuation outside gross
 substitutes lacks an equilibrium.
@@ -45,7 +44,8 @@ bidder `1` wants the pair only, at value `3`. -/
 def noWalrasianValueNat (i : Fin 2) (S : Finset (Fin 2)) : ℕ :=
   if i = 0 then (if S.Nonempty then 2 else 0) else (if S = univ then 3 else 0)
 
-/-- **The valuation profile of Example 11.14.** -/
+/-- **Two bidders and two goods (Example 11.14).** Bidder `0` values each nonempty bundle
+at `2`; bidder `1` values the pair at `3`. All other values are zero. -/
 def noWalrasianValue (i : Fin 2) (S : Finset (Fin 2)) : ℝ := noWalrasianValueNat i S
 
 private theorem empty_ne_univ_fin2 : (∅ : Finset (Fin 2)) ≠ univ := by decide
@@ -128,11 +128,8 @@ theorem noWalrasianValue_integral_lt_fractional (A : Fin 2 → Finset (Fin 2))
   rw [noWalrasianFractional_objective]
   linarith [noWalrasianValue_integral_le A hA]
 
-/-- **No Walrasian equilibrium.** If the pair-only bidder holds the pair, the unit-demand
-bidder holds nothing and each price is at least two, so the pair costs more than three.
-Otherwise the pair-only bidder gets nothing of value, so each good outside the unit-demand
-bidder's bundle is free while the pair costs at least three; the unit-demand bidder's
-preference over singletons then forces every price to zero. -/
+/-- **No Walrasian equilibrium.** For every allocation `A` and every item-price vector `p`,
+`(A, p)` is not a Walrasian equilibrium for this two-bidder profile. -/
 theorem noWalrasianValue_not_isWalrasian (A : Fin 2 → Finset (Fin 2)) (p : Fin 2 → ℝ) :
     ¬ IsWalrasian noWalrasianValue A p := by
   intro h
@@ -167,7 +164,9 @@ theorem noWalrasianValue_not_isWalrasian (A : Fin 2 → Finset (Fin 2)) (p : Fin
       by_cases hj1 : j ∈ A 1
       · exact le_antisymm ((single_le_sum (fun k _ => hp k) hj1).trans hs1) (hp j)
       · exact h.unallocated_price_eq_zero j (fun i => by fin_cases i <;> assumption)
-    rcases fin2_bundle_cases (A 0) with h0 | h0 | h0 | h0
+    have cases_of_bundle : ∀ S : Finset (Fin 2), S = ∅ ∨ S = {0} ∨ S = {1} ∨ S = {0, 1} :=
+      by decide
+    rcases cases_of_bundle (A 0) with h0 | h0 | h0 | h0
     · linarith [hzero 0 (by simp [h0]), hzero 1 (by simp [h0])]
     · rw [h0] at e1
       simp [noWalrasianValue, noWalrasianValueNat] at e1
