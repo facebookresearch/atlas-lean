@@ -42,7 +42,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.PatternOccurrenceMoments
+namespace MathlibExt.Combinatorics.Words.PatternOccurrenceMoments
 
 section PublicDefs
 
@@ -977,4 +977,4 @@ public theorem variance_occurrences_bernoulli {V : Type*} [Fintype V] [Decidable
   rw [hN_cast]
   ring
 
-end Domains.Biology.ComputationalBiology.PatternOccurrenceMoments
+end MathlibExt.Combinatorics.Words.PatternOccurrenceMoments

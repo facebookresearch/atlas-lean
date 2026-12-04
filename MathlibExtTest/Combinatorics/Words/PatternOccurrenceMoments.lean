@@ -11,12 +11,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.ComputationalBiology.PatternOccurrenceMoments
+import MathlibExt.Combinatorics.Words.PatternOccurrenceMoments
 import Mathlib.Tactic.NormNum
 
-namespace DomainsTest.Biology.ComputationalBiology.PatternOccurrenceMoments
+namespace MathlibExtTest.Combinatorics.Words.PatternOccurrenceMoments
 
-open Domains.Biology.ComputationalBiology.PatternOccurrenceMoments
+open MathlibExt.Combinatorics.Words.PatternOccurrenceMoments
 
 private noncomputable def testPi : Bool → ℝ
   | false => 2 / 5
@@ -86,4 +86,4 @@ example :
     (by simp [bernoulliProb, patFT, testQ, Fin.prod_univ_two])
     3 (by norm_num)
 
-end DomainsTest.Biology.ComputationalBiology.PatternOccurrenceMoments
+end MathlibExtTest.Combinatorics.Words.PatternOccurrenceMoments
