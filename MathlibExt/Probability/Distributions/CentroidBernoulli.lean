@@ -227,10 +227,10 @@ theorem iIndepFun_centroidBernoulli (μ : ι → Bool) (ε : ι → I) :
   iIndepFun_pi (X := fun _ (b : Bool) => b) fun _ => aemeasurable_id
 
 /-- **Products of Bernoulli laws in centroid–dispersion form.** For success probabilities
-`p : ι → [0, 1]` over a finite index set, let `μ j = true` if `1 / 2 ≤ p j` and `false`
-otherwise, and let `ε j = 1 - p j` if `1 / 2 ≤ p j` and `ε j = p j` otherwise. Then every
-`ε j ≤ 1 / 2`, and the product of the Bernoulli laws `Ber(true, false, p j)` (coordinate `j`
-equal to `true` with probability `p j`) is `centroidBernoulli μ ε`.
+`p : ι → [0, 1]` over a finite index set, there exist a centroid `μ : ι → Bool` and dispersions
+`ε : ι → [0, 1]` with `ε j ≤ 1 / 2` for every `j` such that the product of the Bernoulli laws
+`Ber(true, false, p j)` (coordinate `j` equal to `true` with probability `p j`) is
+`centroidBernoulli μ ε`.
 
 Source: Gautreau et al. (2020), PLoS Comput. Biol. 16(3), e1007732, Materials and Methods,
 "Modeling the P/A matrix via a multivariate Bernoulli Mixture Model" (`ε_k ∈ [0, 1/2]^N`). -/

@@ -34,6 +34,11 @@ public import Mathlib.Tactic.NormNum
   `K = 4`), and the dispersions rise and fall, for example `(1/2, 1, 1/2)` for `K = 3` and
   `(1/3, 2/3, 1, 2/3, 1/3)` for `K = 5`.
 * Dimensions: `K (N + 2) = 12` and `K (2N + 1) = 15` for `K = 3`, `N = 2`.
+* Direct computations from the definitions, not through the module's theorems: the law at `(1, 1)`
+  and the matrix law, the assignment of `(1/10, 1/10, 4/5)` (not to the shell), the class of the
+  centroid over no genomes (persistent), the BIC `2 log (16/75) + log (73/900) - 6 log 3` of a
+  matrix with `F = 3` rows `(1, 1)`, `(1, 1)`, `(0, 1)` over `N = 2` genomes, and ICL below BIC
+  from the six posterior membership probabilities.
 -/
 
 @[expose] public section
@@ -351,5 +356,64 @@ example : partitionClass (fun _ : Fin 2 => initCentroid 3 0) = .persistent :=
 
 example : partitionClass (fun _ : Fin 2 => initCentroid 3 2) = .cloud :=
   partitionClass_initCentroid_last (by norm_num)
+
+/-! ## Direct computations from the definitions -/
+
+theorem θ₀_weight_toReal (k : Fin 3) : (θ₀.weight k).toReal = w k :=
+  π₀_toReal k
+
+theorem weight_θ₀ (x : Fin 2 → Bool) (k : Fin 3) :
+    centroidBernoulliWeight (θ₀.centroid k) (fun j => (θ₀.dispersion k j : ℝ)) x =
+      (if x 0 = c k 0 then 1 - d k 0 else d k 0) * (if x 1 = c k 1 then 1 - d k 1 else d k 1) := by
+  rw [centroidBernoulliWeight_eq_prod_ite, Fin.prod_univ_two]
+  rfl
+
+example : θ₀.law.real {![true, true]} = 16 / 75 := by
+  rw [Params.law, centroidBernoulliMixture_real_singleton, Fin.sum_univ_three]
+  simp only [θ₀_weight_toReal, weight_θ₀]
+  norm_num [w, c, d]
+
+example : (θ₀.matrixLaw 2).real {X₀} = 16 / 75 * (73 / 900) := by
+  rw [Params.matrixLaw, centroidBernoulliMixtureSample_real_singleton, Fin.prod_univ_two,
+    Fin.sum_univ_three, Fin.sum_univ_three]
+  simp only [θ₀_weight_toReal, weight_θ₀]
+  norm_num [w, c, d, X₀]
+
+example : assign (![1 / 10, 1 / 10, 4 / 5] : Fin 3 → ℝ) ≠ none := by
+  unfold assign
+  split_ifs with h
+  · simp
+  · exact (h ⟨2, by norm_num⟩).elim
+
+example : partitionClass (fun _ : Fin 0 => true) = .persistent := by decide
+
+/-- The matrix with rows `(1, 1)`, `(1, 1)` and `(0, 1)`: three families over two genomes. -/
+def X₁ : Fin 3 → Fin 2 → Bool := ![![true, true], ![true, true], ![false, true]]
+
+example : bicCriterion θ₀ X₁ = 2 * log (16 / 75) + log (73 / 900) - 6 * log 3 := by
+  rw [bicCriterion, bic, Fintype.card_fin]
+  simp only [logLik, Fin.sum_univ_three]
+  rw [show X₁ 0 = ![true, true] from rfl, show X₁ 1 = ![true, true] from rfl,
+    show X₁ 2 = ![false, true] from rfl, marginal_TT, marginal_FT]
+  norm_num [paramDim]
+  ring
+
+example : iclCriterion θ₀ X₀ < bicCriterion θ₀ X₀ := by
+  rw [iclCriterion, icl, bicCriterion]
+  have pos : ∀ t : ℝ, 0 < t → t < 1 → 0 < negMulLog t := fun t h0 h1 => by
+    simp only [negMulLog]
+    exact mul_pos_of_neg_of_neg (by linarith) (log_neg h0 h1)
+  have hE : 0 < classificationEntropy fun i k => posterior joint θ₀ (X₀ i) k := by
+    simp only [classificationEntropy, Fin.sum_univ_two, Fin.sum_univ_three]
+    rw [show X₀ 0 = ![true, true] from rfl, show X₀ 1 = ![false, true] from rfl, posterior_TT_0,
+      posterior_TT_1, posterior_TT_2, posterior_FT_0, posterior_FT_1, posterior_FT_2]
+    have := pos (9 / 16) (by norm_num) (by norm_num)
+    have := pos (25 / 64) (by norm_num) (by norm_num)
+    have := pos (3 / 64) (by norm_num) (by norm_num)
+    have := pos (12 / 73) (by norm_num) (by norm_num)
+    have := pos (25 / 73) (by norm_num) (by norm_num)
+    have := pos (36 / 73) (by norm_num) (by norm_num)
+    linarith
+  linarith
 
 end DomainsTest.Biology.Omics.PartitionedPangenome

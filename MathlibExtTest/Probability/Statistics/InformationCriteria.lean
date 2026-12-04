@@ -23,6 +23,8 @@ public import Mathlib.Tactic.NormNum
   `log 3 - (2/3) log 2 > 0`, so `icl 1 2 1` is `1 - log 3 + (2/3) log 2`, strictly below `bic`;
   the hard memberships `(1, 0)` and `(0, 1)` of two observations have entropy `0`, and then `icl`
   equals `bic`.
+* The membership probabilities `(1/2, 1/4, 1/4)` of one observation in three components, a row
+  that `t ↦ 1 - t` does not preserve, have classification entropy `(3/2) log 2`.
 -/
 
 @[expose] public section
@@ -90,5 +92,15 @@ example : icl 7 3 2 tHard = bic 7 3 2 := by
 example : icl 7 3 2 tHard = 7 - 3 / 2 * log 2 := by
   rw [icl, classificationEntropy_tHard, sub_zero]
   norm_num [bic]
+
+/-- One observation with membership probabilities `(1/2, 1/4, 1/4)`. -/
+noncomputable def tThree : Fin 1 → Fin 3 → ℝ := fun _ => ![1 / 2, 1 / 4, 1 / 4]
+
+example : classificationEntropy tThree = 3 / 2 * log 2 := by
+  have h4 : log (4 : ℝ) = 2 * log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, log_pow]
+    norm_num
+  simp [classificationEntropy, tThree, Fin.sum_univ_three, negMulLog, h4]
+  ring
 
 end MathlibExtTest.Probability.Statistics.InformationCriteria

@@ -29,6 +29,11 @@ Two coordinates, the centroid `μ₀ = (1, 0)` and the asymmetric dispersions `�
   dispersions `(1/10, 2/5)` gives `{(1, 1)}` the probability `29/300`, not the value `21/100` of
   swapped proportions; the joint law gives `(1, (1, 1))` the probability `3/100` and the second
   marginal `29/300`, and the sample `((1, 1), (1, 0))` has probability `29/300 · 107/600`.
+* Direct computations from the definitions (through `Measure.pi_singleton`,
+  `Measure.sum_apply_of_countable` and `Measure.prod_prod`, not through the module's theorems):
+  the product formula and the law at `(1, 1)` are `4/5 · 1/3`, the mixture at `(1, 1)` is
+  `29/300`, the sample above has probability `29/300 · 107/600`, and the joint law gives the
+  component `1` the probability `3/4`.
 -/
 
 @[expose] public section
@@ -202,5 +207,64 @@ example :
   rw [← centroidBernoulliMixture_real_singleton, ← centroidBernoulliMixture_real_singleton,
     mixture_real_singleton, mixture_real_singleton]
   norm_num
+
+/-! ## Direct computations from the definitions -/
+
+theorem ber_real (m b : Bool) (p : I) :
+    (bernoulliMeasure (!m) m p).real {b} = if b = m then 1 - (p : ℝ) else p := by
+  rw [bernoulliMeasure_real_apply p (measurableSet_singleton b)]
+  cases m <;> cases b <;> simp [coe_symm_eq]
+
+theorem cb_real (μ : Fin 2 → Bool) (ε : Fin 2 → I) (x : Fin 2 → Bool) :
+    (centroidBernoulli μ ε).real {x} =
+      (bernoulliMeasure (!μ 0) (μ 0) (ε 0)).real {x 0} *
+        (bernoulliMeasure (!μ 1) (μ 1) (ε 1)).real {x 1} := by
+  rw [measureReal_def, centroidBernoulli, Measure.pi_singleton, ENNReal.toReal_prod,
+    Fin.prod_univ_two]
+  rfl
+
+theorem mixture_real_direct (x : Fin 2 → Bool) :
+    (centroidBernoulliMixture π₂ μs εs).real {x} =
+      w₂ 0 * (centroidBernoulli (μs 0) (εs 0)).real {x} +
+        w₂ 1 * (centroidBernoulli (μs 1) (εs 1)).real {x} := by
+  rw [measureReal_def, centroidBernoulliMixture, Measure.sum_apply_of_countable, tsum_fintype,
+    Fin.sum_univ_two, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul,
+    ENNReal.toReal_add (ENNReal.mul_ne_top (PMF.apply_ne_top _ _) (measure_ne_top _ _))
+      (ENNReal.mul_ne_top (PMF.apply_ne_top _ _) (measure_ne_top _ _)),
+    ENNReal.toReal_mul, ENNReal.toReal_mul, π₂_toReal, π₂_toReal, ← measureReal_def,
+    ← measureReal_def]
+
+example : centroidBernoulliWeight μ₀ (fun j => (ε₀ j : ℝ)) ![true, true] = 4 / 5 * (1 / 3) := by
+  simp [centroidBernoulliWeight, Fin.prod_univ_two]
+  norm_num
+
+example : (centroidBernoulli μ₀ ε₀).real {![true, true]} = 4 / 5 * (1 / 3) := by
+  rw [cb_real, ber_real, ber_real]
+  norm_num
+
+example : (centroidBernoulliMixture π₂ μs εs).real {![true, true]} = 29 / 300 := by
+  rw [mixture_real_direct, cb_real, cb_real]
+  simp only [ber_real]
+  norm_num [w₂]
+
+example :
+    (centroidBernoulliMixtureSample 2 π₂ μs εs).real {![![true, true], ![true, false]]} =
+      29 / 300 * (107 / 600) := by
+  rw [measureReal_def, centroidBernoulliMixtureSample, Measure.pi_singleton, ENNReal.toReal_prod,
+    Fin.prod_univ_two, ← measureReal_def, ← measureReal_def]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [mixture_real_direct, mixture_real_direct, cb_real, cb_real, cb_real, cb_real]
+  simp only [ber_real]
+  norm_num [w₂]
+
+example : (centroidBernoulliMixtureJoint π₂ μs εs).real ({1} ×ˢ Set.univ) = 3 / 4 := by
+  rw [measureReal_def, centroidBernoulliMixtureJoint, Measure.sum_apply_of_countable,
+    tsum_fintype, Fin.sum_univ_two, smul_apply, smul_apply, Measure.prod_prod, Measure.prod_prod,
+    measure_univ, measure_univ, smul_eq_mul, smul_eq_mul, Measure.dirac_apply,
+    Measure.dirac_apply]
+  simp only [Set.mem_singleton_iff, zero_ne_one, not_false_eq_true, Set.indicator_of_notMem,
+    Set.indicator_of_mem, Pi.one_apply, mul_one, mul_zero, zero_add]
+  rw [π₂_toReal]
+  norm_num [w₂]
 
 end MathlibExtTest.Probability.Distributions.CentroidBernoulli
