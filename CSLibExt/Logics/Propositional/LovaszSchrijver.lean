@@ -14,15 +14,25 @@ public import MathlibExt.Algebra.MvPolynomial.Multilinearize
 # Lovász–Schrijver proof systems
 
 A proof is a sequence of polynomial inequalities with an explicit rule and polynomial at each
-line. Addition and multiplication refer to earlier lines. The right factor of a multiplication
-must be a positive scalar or one of the variables, including twins; the positive semidefinite
-system also admits squares without premises. Degree measures the largest total degree of a line,
+line. Addition refers to two earlier lines. Multiplication multiplies an earlier line by a
+positive scalar or by one of the variables, including twins: a variable factor must itself be an
+earlier line, whereas a positive scalar needs no premise line. The positive semidefinite system
+also admits squares without premises. Degree measures the largest total degree of a line,
 whereas rank measures nesting of multiplications by variables.
+
+Atserias and Ochremiak restrict the factor of the multiplication rule (5), whose premises are two
+inequalities, to "either a positive scalar or a variable" (§2.3, p. 9). Their Sherali–Adams
+system is the subsystem of LS in which all multiplications precede all additions, and its proofs
+are the static identities (6) (p. 10), which multiply by arbitrary positive scalars. Were the
+scalar a premise line, every line derived from the axioms alone without the square rule would have
+integer coefficients, and no such line could supply `1 / 2`; so a positive scalar factor needs no
+premise line.
 
 ## References
 
 * A. Atserias and J. Ochremiak, [Proof complexity meets algebra][ao], §2.3, (2), (4) and (5),
-  and “Some proof systems from the literature”, for the rules, LS/LS+ restrictions and measures.
+  and “Some proof systems from the literature” (p. 9) with the static form (6) (p. 10), for the
+  rules, LS/LS+ restrictions and measures.
 
 [ao]: https://arxiv.org/abs/1711.07320v2
 -/
@@ -153,7 +163,10 @@ inductive Rule (σ : Type*) where
   | axiom (ax : Axiom σ)
   /-- An addition with the indicated left and right premises. -/
   | add (left right : Nat)
-  /-- A multiplication whose right premise must be the indicated allowed factor. -/
+  /-- A multiplication of the left line by the indicated allowed factor. For a variable factor the
+  right line must be that variable; a positive scalar needs no premise line, and for a scalar
+  factor the `right` index is unused, kept so that the rule's fields do not depend on the
+  factor. -/
   | multiply (left right : Nat) (factor : Factor σ)
   /-- The square of an arbitrary polynomial, with no premises, only in LS+. -/
   | square (p : Polynomial σ)
@@ -177,8 +190,12 @@ def polynomialAt {σ : Type*} (pr : Proof σ) (i : Nat) : Polynomial σ :=
   (pr[i]?.map Line.polynomial).getD 0
 
 /-- Each justification must match its asserted polynomial, and each premise must have a strict
-backward reference. A multiplication additionally checks the factor type and its exact right
-line; a positive scalar is not an implicit extra hypothesis. -/
+backward reference. A multiplication multiplies its left line by an allowed factor: a variable
+factor must be the polynomial of its right line, an earlier line, whereas a positive scalar needs
+no premise line, and the right index of a scalar multiplication is not read. This follows
+Atserias and Ochremiak, whose LS multiplies by "either a positive scalar or a variable" (§2.3,
+p. 9), together with the static form (6) of their Sherali–Adams subsystem (p. 10), whose positive
+scalars are arbitrary and so cannot be required to be earlier lines. -/
 def ValidAt {σ : Type*} (system : System) (H : Set (Polynomial σ))
     (pr : Proof σ) (i : Nat) : Prop :=
   match pr[i]? with
@@ -188,8 +205,11 @@ def ValidAt {σ : Type*} (system : System) (H : Set (Polynomial σ))
     | .axiom ax => line.polynomial = ax.polynomial
     | .add j k => j < i ∧ k < i ∧ line.polynomial = pr.polynomialAt j + pr.polynomialAt k
     | .multiply j k factor =>
-        j < i ∧ k < i ∧ factor.allowed ∧ pr.polynomialAt k = factor.polynomial ∧
-          line.polynomial = pr.polynomialAt j * pr.polynomialAt k
+        j < i ∧ factor.allowed ∧ match factor with
+          | .scalar _ => line.polynomial = pr.polynomialAt j * factor.polynomial
+          | .variable _ =>
+              k < i ∧ pr.polynomialAt k = factor.polynomial ∧
+                line.polynomial = pr.polynomialAt j * pr.polynomialAt k
     | .square p => system = .lsPlus ∧ line.polynomial = p ^ 2
 
 /-- A proof of `goal` is nonempty, valid at each line, and ends with `goal`. -/
@@ -231,13 +251,16 @@ def polynomialSize {σ : Type*} (p : Polynomial σ) : Nat :=
 def symbolSize {σ : Type*} (pr : Proof σ) : Nat :=
   pr.foldl (fun n line => n + polynomialSize line.polynomial) 0
 
-/-- Maximum number of variable multiplications on a dependency path to a line. A missing line
-or a binary rule with an invalid forward reference has rank zero. -/
+/-- Maximum number of variable multiplications on a dependency path to a line. A multiplication
+by a scalar depends on its left line only. A missing line or a rule with an invalid forward
+reference has rank zero. -/
 def rankAt {σ : Type*} (pr : Proof σ) (i : Nat) : Nat :=
   match pr[i]?.map Line.rule with
   | some (.add j k) => if j < i ∧ k < i then max (rankAt pr j) (rankAt pr k) else 0
-  | some (.multiply j k factor) =>
-      if j < i ∧ k < i then max (rankAt pr j) (rankAt pr k) + factor.rankCost else 0
+  | some (.multiply j k factor) => match factor with
+    | .scalar _ => if j < i then rankAt pr j + factor.rankCost else 0
+    | .variable _ =>
+        if j < i ∧ k < i then max (rankAt pr j) (rankAt pr k) + factor.rankCost else 0
   | _ => 0
 termination_by i
 
@@ -269,10 +292,17 @@ private theorem soundAt {σ : Type*} {pr : Proof σ} {system : System} {H : Set 
         rw [hline, map_add]
         exact add_nonneg (ih j hj (hj.trans hi)) (ih k hk (hk.trans hi))
       | multiply j k factor =>
-        simp only [hr] at hv
-        obtain ⟨hj, hk, _, _, hline⟩ := hv
-        rw [hline, map_mul]
-        exact mul_nonneg (ih j hj (hj.trans hi)) (ih k hk (hk.trans hi))
+        cases factor with
+        | scalar c =>
+          simp only [hr, Factor.allowed, Factor.polynomial] at hv
+          obtain ⟨hj, hc, hline⟩ := hv
+          rw [hline, map_mul, eval_C]
+          exact mul_nonneg (ih j hj (hj.trans hi)) hc.le
+        | «variable» x =>
+          simp only [hr] at hv
+          obtain ⟨hj, _, hk, _, hline⟩ := hv
+          rw [hline, map_mul]
+          exact mul_nonneg (ih j hj (hj.trans hi)) (ih k hk (hk.trans hi))
       | square p =>
         simp only [hr] at hv
         rw [hv.2, map_pow]
