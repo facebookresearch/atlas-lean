@@ -13,8 +13,9 @@ import MathlibExt.Geometry.Euclidean.Sphere.ZoneCovering
 /-!
 # Tests for spherical zones and cyclic zone normals
 
-* A unit vector lies in the spherical zone of half-width `π / 2` about a
-  perpendicular unit vector, witnessed by itself.
+* The unit vector `!₂[1, 0]` lies in the spherical zone of half-width `π / 2`
+  about itself, witnessed by the perpendicular unit vector `!₂[0, 1]` at the
+  boundary angle.
 * A single unit normal with half-width `π / 2` admits one cyclic turn.
 -/
 
@@ -22,27 +23,28 @@ import MathlibExt.Geometry.Euclidean.Sphere.ZoneCovering
 
 open InnerProductGeometry
 
-/-- A vector in the Euclidean plane given by its coordinates. -/
-private noncomputable abbrev vec2 (f : Fin 2 → ℝ) : EuclideanSpace ℝ (Fin 2) :=
-  (EuclideanSpace.equiv (Fin 2) ℝ).symm f
-
-/-- The unit vector `![0, 1]` lies in the spherical zone of half-width `π / 2`
-about `![1, 0]`, witnessed by itself. -/
-example : vec2 ![0, 1] ∈ sphericalZone (vec2 ![1, 0]) (Real.pi / 2) := by
+/-- The unit vector `!₂[1, 0]` lies in the spherical zone of half-width `π / 2`
+about `!₂[1, 0]`, witnessed by `!₂[0, 1]` at the boundary angle. -/
+example : (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) ∈
+    sphericalZone (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) (Real.pi / 2) := by
   rw [mem_sphericalZone]
-  refine ⟨?_, vec2 ![0, 1], ?_, ?_, ?_⟩
+  refine ⟨?_, (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)), ?_, ?_, ?_⟩
   · simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
   · simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
   · simp [EuclideanSpace.inner_eq_star_dotProduct]
-  · have hne : vec2 ![0, 1] ≠ 0 := by
-      simp
-    rw [angle_self hne]
-    exact Real.pi_div_two_pos.le
+  · have hangle :
+        angle (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
+          (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) = Real.pi / 2 := by
+      simp only [angle, EuclideanSpace.inner_eq_star_dotProduct,
+        EuclideanSpace.norm_eq, Fin.sum_univ_two]
+      norm_num [Real.arccos_zero]
+    rw [hangle]
 
 /-- A singleton family of unit normals with half-width `π / 2` admits one
 cyclic turn, including the wrap-around endpoint. -/
-example : CyclicZoneNormals ![vec2 ![1, 0]] ![Real.pi / 2] := by
-  refine ⟨1, vec2 ![1, 0], vec2 ![0, 1], ![0, Real.pi], ?_, ?_, ?_, rfl, ?_, ?_⟩
+example : CyclicZoneNormals ![(!₂[1, 0] : EuclideanSpace ℝ (Fin 2))] ![Real.pi / 2] := by
+  refine ⟨1, (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)),
+    (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)), ![0, Real.pi], ?_, ?_, ?_, rfl, ?_, ?_⟩
   · simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
   · simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
   · simp [EuclideanSpace.inner_eq_star_dotProduct]
