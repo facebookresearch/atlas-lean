@@ -18,19 +18,25 @@ import Mathlib.Data.Fintype.Lattice
 # Positional determinacy of finite parity games
 
 In a parity game with finitely many positions, every position is won by one of the two players
-with a positional (memoryless) strategy, and one positional strategy for each player suffices for
-all positions. The proof is Zielonka's recursion on the largest priority, here by induction on the
-number of positions, built on the attractors and traps of `CSLibExt.Computability.Games.Attractor`.
+with a positional (memoryless) strategy, and one positional strategy for each player wins from
+every position of its winning region. The proof is Zielonka's recursion on the largest priority,
+here by induction on the number of positions, built on the attractors and traps of
+`CSLibExt.Computability.Games.Attractor`.
 
 ## Main results
 
-* `Cslib.Games.ParityGame.exists_forall_winsFrom_or_winsFrom`: in a finite parity game, a player
-  and the opponent have positional strategies `σ` and `τ` such that every position is won by `σ`
-  or by `τ`.
-* `Cslib.Games.ParityGame.mem_winningRegion_or_mem_winningRegion_opponent`: every position lies
-  in the winning region of a player or in that of the opponent. With
-  `Cslib.Games.ParityGame.disjoint_winningRegion`, the two winning regions partition the
-  positions.
+* `Cslib.Games.ParityGame.mem_winningRegion_or_mem_winningRegion_opponent`: in a parity game with
+  finitely many positions whose priorities are bounded by `d`, every position lies in the winning
+  region of a player or in that of the opponent.
+* `Cslib.Games.ParityGame.uniform_positional_determinacy`: in a parity game with finitely many
+  positions, every position lies in exactly one of the two winning regions, each player has one
+  positional strategy that wins from every position of its winning region, and every play that
+  conforms to a positional strategy, from a position where that strategy wins, stays in the
+  winning region.
+
+Both rest on `Cslib.Games.ParityGame.exists_forall_winsFrom_or_winsFrom`: in a finite parity
+game, a player and the opponent have positional strategies `σ` and `τ` such that every position
+is won by `σ` or by `τ`.
 
 ## Proof
 
@@ -51,15 +57,20 @@ one positional strategy for each player covering all of its positions.
   game: the opponent cannot leave it, and a move of `p` out of it enters `B`.
 
 Subgames are parity games on subtypes, so the attractor and trap API applies to them unchanged;
-the strategies of the game are glued from attractor strategies and strategies of the subgames.
+the strategies of the game are glued from attractor strategies and strategies of the subgames,
+and `attractorStrategy_reaches_of_mem_attractor_of_conformsOn` shows that a glued strategy
+attracts the play as the attractor strategy does.
 
 ## References
 
 * W. Zielonka, "Infinite games on finitely coloured graphs with applications to automata on
-  infinite trees", *Theoretical Computer Science* 200 (1998), 135-183.
+  infinite trees", *Theoretical Computer Science* 200 (1998), 135-183: Section 2.3 (attractors and
+  attractor strategies) and Section 3, Theorem 6 (p. 147; positional determinacy of parity games,
+  stated there for arenas in which moves alternate between the two players and colourings may be
+  partial).
 * M. Jurdziński, "Small progress measures for solving parity games", *STACS 2000*, LNCS 1770,
-  Springer, 2000, 290-301, Theorem 1 (memoryless determinacy, for the condition on the least
-  priority occurring infinitely often).
+  Springer, 2000, 290-301, Theorem 1 (memoryless determinacy, stated there for the condition on the
+  least priority occurring infinitely often).
 -/
 
 @[expose] public section
@@ -152,44 +163,6 @@ private theorem piecewise_next_of_notMem {G : ParityGame Pos} {p : Player} {S : 
     (piecewise S σ σ').next v = σ'.next v :=
   ite_eq_right h
 
-/-! ## Reaching the target of an attractor -/
-
-/-- A play from the `n`-th attractor stage of `T` for `p` that follows the attractor strategy at
-the positions of `p` in the attractor outside `T` is in `T` at some index `i < n`. -/
-private theorem reaches_of_conformsOn {G : ParityGame Pos} {p : Player} {T : Set Pos} (n : ℕ)
-    {π : ωSequence Pos} (hπ : G.IsPlay π)
-    (hconf : ∀ i, π i ∈ G.attractor p T → π i ∉ T → G.owner (π i) = p →
-      π (i + 1) = (G.attractorStrategy p T).next (π i))
-    (h0 : π 0 ∈ G.attractorStage p T n) : ∃ i < n, π i ∈ T := by
-  induction n generalizing π with
-  | zero => exact absurd h0 (Set.notMem_empty _)
-  | succ n ih =>
-    by_cases hT : π 0 ∈ T
-    · exact ⟨0, Nat.succ_pos n, hT⟩
-    have hc : π 0 ∈ G.cpre p (G.attractorStage p T n) := by
-      rw [attractorStage_succ] at h0
-      exact h0.resolve_left hT
-    have h1 : π 1 ∈ G.attractorStage p T n := by
-      by_cases hown : G.owner (π 0) = p
-      · rw [hconf 0 (G.attractorStage_subset_attractor p T (n + 1) h0) hT hown]
-        exact attractorStrategy_next_mem hc hown
-      · rcases hc with ⟨h', _⟩ | ⟨_, hall⟩
-        · exact absurd h' hown
-        · exact hall _ (hπ 0)
-    obtain ⟨i, hi, hiT⟩ := ih (hπ.drop 1) (fun i => hconf (i + 1)) h1
-    exact ⟨i + 1, by omega, hiT⟩
-
-/-- On a finite arena, a play from the attractor of `T` for `p` that follows the attractor
-strategy at the positions of `p` in the attractor outside `T` visits `T`. -/
-private theorem reaches_of_conformsOn_attractor [Finite Pos] {G : ParityGame Pos} {p : Player}
-    {T : Set Pos} {π : ωSequence Pos} (hπ : G.IsPlay π)
-    (hconf : ∀ i, π i ∈ G.attractor p T → π i ∉ T → G.owner (π i) = p →
-      π (i + 1) = (G.attractorStrategy p T).next (π i))
-    (h0 : π 0 ∈ G.attractor p T) : ∃ i, π i ∈ T := by
-  rw [attractor_eq_attractorStage_card] at h0
-  obtain ⟨i, -, hi⟩ := reaches_of_conformsOn _ hπ hconf h0
-  exact ⟨i, hi⟩
-
 /-! ## The largest priority -/
 
 /-- The player favored by a priority `d`: the even player if `d` is even, the odd player
@@ -213,11 +186,6 @@ private theorem wonBy_favored {G : ParityGame Pos} {d : ℕ} (hd : ∀ v, G.prio
     exact hk ▸ hd (π k)⟩
 
 /-! ## Zielonka's induction step -/
-
-private theorem card_lt [Finite Pos] {U : Set Pos} (hU : U ≠ Set.univ) :
-    Nat.card U < Nat.card Pos := by
-  rw [Nat.card_coe_set_eq, ← Set.ncard_univ]
-  exact Set.ncard_lt_ncard (Set.ssubset_univ_iff.mpr hU)
 
 /-- The step of Zielonka's induction: if every proper subgame is positionally determined with
 one strategy for each player, so is the game, for the player favored by its largest priority. -/
@@ -305,7 +273,7 @@ private theorem step [Finite Pos] (G : ParityGame Pos)
     -- `τ` wins from `B`: the attractor strategy reaches `W`.
     have hτwinB : ∀ v ∈ G.attractor (favored d).opponent W, WinsFrom τ v := by
       intro v hv π hπ h0 hconf
-      obtain ⟨k, hk⟩ := reaches_of_conformsOn_attractor hπ
+      obtain ⟨k, -, hk⟩ := attractorStrategy_reaches_of_mem_attractor_of_conformsOn hπ
         (fun i hiB hiW hown => by rw [hconf i hown, hτB _ hiB hiW]) (h0 ▸ hv)
       rw [← wonBy_drop_iff _ _ k]
       exact hτwinW _ hk _ (hπ.drop k) (by simp) (hconf.drop k)
@@ -350,7 +318,7 @@ private theorem step [Finite Pos] (G : ParityGame Pos)
     · -- Each visit to the attractor is followed by a visit to `N`.
       refine wonBy_favored hd (frequently_atTop.mpr fun a => ?_)
       obtain ⟨b, hb, hbA⟩ := frequently_atTop.mp hfreq a
-      obtain ⟨k, hk⟩ := reaches_of_conformsOn_attractor (hπ.drop b)
+      obtain ⟨k, -, hk⟩ := attractorStrategy_reaches_of_mem_attractor_of_conformsOn (hπ.drop b)
         (fun i hiA _ hown => by
           rw [hconf.drop b i hown, hσA _ hiA]) (by simpa using hbA)
       refine ⟨b + k, by omega, ?_⟩
@@ -390,31 +358,18 @@ private theorem aux (n : ℕ) : ∀ {Pos : Type u} [Finite Pos], Nat.card Pos = 
     · exact ⟨Classical.choice (G.nonempty_positionalStrategy p),
         Classical.choice (G.nonempty_positionalStrategy _), fun v => isEmptyElim v⟩
     obtain ⟨v₀, hv₀⟩ := Finite.exists_max G.priority
-    have key := step G (fun U hU hne p' => ih _ (hcard ▸ card_lt hne) rfl (G.subgame U hU) p')
-      hv₀ rfl
+    have key := step G (fun U hU hne p' =>
+      ih _ (hcard ▸ (Nat.card_coe_set_eq U).trans_lt (Set.ncard_lt_card hne)) rfl
+        (G.subgame U hU) p') hv₀ rfl
     rcases Player.eq_or_eq_opponent (favored (G.priority v₀)) p with h | h
     · subst h
       exact key
     · subst h
       exact swap key
 
-/-- **Uniform positional strategies in finite parity games.** Let $G$ be a parity game with
-finitely many positions and let $p$ be a player. Then there are a positional strategy $\sigma$ of
-$p$ and a positional strategy $\tau$ of the opponent of $p$ such that from every position $v$,
-$\sigma$ wins (every play starting at $v$ that conforms to $\sigma$ is won by $p$) or $\tau$ wins
-(every play starting at $v$ that conforms to $\tau$ is won by the opponent of $p$).
-
-Plays are won under the max-parity condition, and every position has a move, as in the definition
-of a parity game; finitely many positions have finitely many priorities, so no bound on the
-priorities is assumed. Since no position lies in the winning regions of both players
-(`disjoint_winningRegion`), $\sigma$ wins from every position of the winning region of $p$, and
-$\tau$ from every position of the winning region of the opponent of $p$.
-
-Source: M. Jurdziński, "Small progress measures for solving parity games", *STACS 2000*, LNCS 1770,
-Springer, 2000, 290-301, Theorem 1 (stated there for the condition on the least priority occurring
-infinitely often); the proof is Zielonka's, W. Zielonka, "Infinite games on finitely coloured
-graphs with applications to automata on infinite trees", *Theoretical Computer Science* 200
-(1998), 135-183. -/
+-- One positional strategy for each player, together winning from every position: Zielonka's
+-- recursion (`aux`). With `disjoint_winningRegion`, each wins from every position of its winning
+-- region.
 theorem exists_forall_winsFrom_or_winsFrom [Finite Pos] (G : ParityGame Pos) (p : Player) :
     ∃ (σ : G.PositionalStrategy p) (τ : G.PositionalStrategy p.opponent),
       ∀ v, WinsFrom σ v ∨ WinsFrom τ v :=
@@ -429,18 +384,55 @@ winning region of a player is the set of positions from which that player has a 
 strategy that wins every play starting there and conforming to it.
 
 Such a bound $d$ exists for every game with finitely many positions, which have finitely many
-priorities. The strategies are those of `exists_forall_winsFrom_or_winsFrom`, from Zielonka's
-recursion on the largest priority.
+priorities.
 
 Source: W. Zielonka, "Infinite games on finitely coloured graphs with applications to automata on
-infinite trees", *Theoretical Computer Science* 200 (1998), 135-183; M. Jurdziński, "Small progress
-measures for solving parity games", *STACS 2000*, LNCS 1770, Springer, 2000, 290-301,
-Theorem 1. -/
+infinite trees", *Theoretical Computer Science* 200 (1998), 135-183, Section 3, Theorem 6
+(p. 147), stated there for arenas in which moves alternate between the two players and colourings
+may be partial. -/
 theorem mem_winningRegion_or_mem_winningRegion_opponent :
     ∀ {Pos : Type u} [Finite Pos] (G : ParityGame Pos) (d : ℕ), (∀ v, G.priority v ≤ d) →
       ∀ (v : Pos) (p : Player), v ∈ G.WinningRegion p ∨ v ∈ G.WinningRegion p.opponent := by
   intro Pos _ G _ _ v p
   obtain ⟨σ, τ, h⟩ := exists_forall_winsFrom_or_winsFrom G p
   exact (h v).imp (fun h => ⟨σ, h⟩) (fun h => ⟨τ, h⟩)
+
+/-- **Uniform positional strategies of a finite parity game.** Let $G$ be a parity game with
+finitely many positions, with the max-parity winning condition and, as in the definition of a
+parity game, at least one move from every position. Then:
+
+* every position lies in exactly one of the winning regions of the even player and of the odd
+  player;
+* each player $p$ has a single positional strategy $\sigma$ that wins from every position of the
+  winning region of $p$: every play starting there and conforming to $\sigma$ is won by $p$;
+* every positional strategy $\sigma$ of a player $p$ keeps the plays it wins inside the winning
+  region of $p$: if $\sigma$ wins from a position $v$, then every position of every play starting
+  at $v$ and conforming to $\sigma$ lies in the winning region of $p$.
+
+Source: W. Zielonka, "Infinite games on finitely coloured graphs with applications to automata on
+infinite trees", *Theoretical Computer Science* 200 (1998), 135-183, Section 3, Theorem 6
+(p. 147), stated there for arenas in which moves alternate between the two players and colourings
+may be partial. -/
+theorem uniform_positional_determinacy [Finite Pos] (G : ParityGame Pos) :
+    (∀ v, Xor (v ∈ G.WinningRegion .even) (v ∈ G.WinningRegion .odd)) ∧
+    (∀ p : Player, ∃ σ : G.PositionalStrategy p, ∀ v ∈ G.WinningRegion p, WinsFrom σ v) ∧
+    ∀ (p : Player) (σ : G.PositionalStrategy p) (v : Pos), WinsFrom σ v →
+      ∀ π, G.IsPlay π → π 0 = v → Conforms σ π → ∀ i, π i ∈ G.WinningRegion p := by
+  refine ⟨fun v => ?_, fun p => ?_, fun p σ v hσ π hπ h0 hconf i => ⟨σ, ?_⟩⟩
+  · -- Every position is in one region (positional determinacy) and in at most one.
+    have hdisj := Set.disjoint_left.mp (disjoint_winningRegion G .even)
+    have : Nonempty Pos := ⟨v⟩
+    obtain ⟨m, hm⟩ := Finite.exists_max G.priority
+    rcases mem_winningRegion_or_mem_winningRegion_opponent G _ hm v .even with h | h
+    · exact Or.inl ⟨h, hdisj h⟩
+    · exact Or.inr ⟨h, fun h' => hdisj h' h⟩
+  · -- The strategy of `p` from `exists_forall_winsFrom_or_winsFrom` wins on the whole region.
+    obtain ⟨σ, τ, h⟩ := exists_forall_winsFrom_or_winsFrom G p
+    exact ⟨σ, fun v hv => (h v).resolve_right fun hτ =>
+      Set.disjoint_left.mp (disjoint_winningRegion G p) hv ⟨τ, hτ⟩⟩
+  · -- A strategy winning from `v` keeps winning along every play that conforms to it.
+    induction i with
+    | zero => exact h0 ▸ hσ
+    | succ i ih => exact ih.of_move σ (hπ i) (hconf i)
 
 end Cslib.Games.ParityGame

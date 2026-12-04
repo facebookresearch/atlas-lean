@@ -27,6 +27,9 @@ belongs to `odd`, has priority `3` and moves to `1` or `2`.
   strategy of `odd` from `2`.
 * In any pair of strategies such as `exists_forall_winsFrom_or_winsFrom` provides, the strategy of
   `even` wins from `0` and `1`, and the strategy of `odd` wins from `2`.
+* A strategy of `even` that wins from `0` moves from `0` to `1`; so does the strategy of `even`
+  that `uniform_positional_determinacy` provides, and every play from `0` that conforms to it
+  stays in the winning region `{0, 1}`.
 * The theorem applies to games whose positions form a type in `Type`.
 -/
 
@@ -150,6 +153,54 @@ example : ∃ (σ : game.PositionalStrategy .even) (τ : game.PositionalStrategy
     WinsFrom σ 0 ∧ WinsFrom σ 1 ∧ WinsFrom τ 2 := by
   obtain ⟨σ, τ, h⟩ := exists_forall_winsFrom_or_winsFrom game .even
   exact ⟨σ, τ, winsFrom_of_forall_winsFrom_or_winsFrom σ τ h⟩
+
+/-- A strategy of `even` that wins from `0` moves from `0` to `1`: if it moved to `2`, the play
+`0, 2, 2, …`, in which `odd` stays at `2`, would conform to it, and its priorities `1, 3, 3, …`
+are all odd. -/
+theorem next_zero_of_winsFrom {σ : game.PositionalStrategy .even} (h : WinsFrom σ 0) :
+    σ.next 0 = 1 := by
+  have hlegal := σ.legal 0 rfl
+  simp only [game] at hlegal
+  rcases hlegal with ⟨-, h1 | h2⟩ | ⟨h01, -⟩ | ⟨h02, -⟩
+  · exact h1
+  · exfalso
+    have hplay : game.IsPlay (0 ::ω ωSequence.const 2) := by
+      intro i
+      cases i with
+      | zero => simp [game]
+      | succ i => simp [game]
+    have hconf : Conforms σ (0 ::ω ωSequence.const 2) := by
+      intro i hi
+      cases i with
+      | zero => simpa using h2.symm
+      | succ i => simp [game] at hi
+    obtain ⟨n, hn, hfreq, -⟩ := h _ hplay rfl hconf
+    obtain ⟨k, hk⟩ := hfreq.exists
+    cases k with
+    | zero =>
+      simp [game] at hk
+      subst hk
+      exact absurd hn (by decide)
+    | succ k =>
+      simp [game] at hk
+      subst hk
+      exact absurd hn (by decide)
+  · exact absurd h01 (by decide)
+  · exact absurd h02 (by decide)
+
+/-- `uniform_positional_determinacy` on this game: every position is in exactly one winning
+region; the strategy of `even` that wins from every position of its winning region moves from `0`
+to `1`; and every play from `0` that conforms to it stays in that region, never visiting `2`. -/
+example : (∀ v, Xor (v ∈ game.WinningRegion .even) (v ∈ game.WinningRegion .odd)) ∧
+    ∃ σ : game.PositionalStrategy .even, σ.next 0 = 1 ∧
+      ∀ π, game.IsPlay π → π 0 = 0 → Conforms σ π → ∀ i, π i ≠ 2 := by
+  obtain ⟨hxor, hσ, hkeep⟩ := uniform_positional_determinacy game
+  obtain ⟨σ, hσ⟩ := hσ .even
+  have h0 : WinsFrom σ 0 := hσ 0 (by simp [winningRegion_even])
+  refine ⟨hxor, σ, next_zero_of_winsFrom h0, fun π hπ hπ0 hconf i h2 => ?_⟩
+  have hmem := hkeep .even σ 0 h0 π hπ hπ0 hconf i
+  rw [winningRegion_even, h2] at hmem
+  simp at hmem
 
 /-- The theorem applies to games whose positions form a type in `Type`. -/
 example : ∀ {Pos : Type} [Finite Pos] (G : ParityGame Pos) (d : ℕ)
