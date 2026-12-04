@@ -193,3 +193,56 @@ example (n : ℕ) {p x : (Fin n → ℝ) → Fin n → ℝ}
       ∂(Measure.pi (valueLaw (fun _ : Fin n => fun _ => (1 : ℝ)) (fun _ => 0) (fun _ => 1))) :=
   integral_sum_pay_le_optimal (fun _ => one_pos) (fun _ => continuousOn_const)
     (fun _ _ _ => one_pos) (fun _ => unit_hreg) hadm
+
+/-! ## Exercise: the payment of a single uniform bidder
+
+One bidder with value uniform on `[0, 1]` wins exactly when the report exceeds `1/2`. At the
+report `3/4` Myerson's payment is `3/4 - ∫₀^{3/4} 1[z > 1/2] dz = 1/2`. -/
+
+theorem single_unit_alloc {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
+    optimalAlloc (fun _ : Fin 1 => fun _ => (1 : ℝ)) (fun _ => 1)
+      (fun _ => unit_integral_eq_one) (update ![3 / 4] 0 z) 0 = if 1 / 2 < z then 1 else 0 := by
+  have hs : (fun j => score (fun _ : Fin 1 => fun _ => (1 : ℝ)) (fun _ => 1)
+      (fun _ => unit_integral_eq_one) j ((update (![3 / 4] : Fin 1 → ℝ) 0 z) j)) =
+      ![2 * z - 1] := by
+    funext j
+    rw [Subsingleton.elim j 0, update_self]
+    exact unit_score 0 hz
+  change scoreWinAlloc _ 0 = _
+  rw [hs]
+  split_ifs with h
+  · exact scoreWinAlloc_of_isScoreWinner ⟨by norm_num; linarith,
+      fun j => by rw [Subsingleton.elim j 0], fun j hj => absurd hj (Fin.not_lt_zero j)⟩
+  · exact scoreWinAlloc_of_not_isScoreWinner fun hw => by
+      have h1 := hw.1
+      norm_num at h1
+      linarith
+
+example : optimalPay (fun _ : Fin 1 => fun _ => (1 : ℝ)) (fun _ => 1)
+    (fun _ => unit_integral_eq_one) ![3 / 4] 0 = 1 / 2 := by
+  set A : ℝ → ℝ := fun z => optimalAlloc (fun _ : Fin 1 => fun _ => (1 : ℝ)) (fun _ => 1)
+    (fun _ => unit_integral_eq_one) (update ![3 / 4] 0 z) 0 with hA
+  have hmono : Monotone A := monotone_optimalAlloc_update (fun _ => one_pos)
+    (fun _ => unit_hreg) _ 0
+  have hint : ∫ z in (0 : ℝ)..3 / 4, A z = 1 / 4 := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1 / 2)
+      hmono.intervalIntegrable hmono.intervalIntegrable]
+    have e1 : ∫ z in (0 : ℝ)..1 / 2, A z = ∫ z in (0 : ℝ)..1 / 2, (0 : ℝ) :=
+      intervalIntegral.integral_congr fun z hz => by
+        rw [uIcc_of_le (by norm_num)] at hz
+        simp only [hA]
+        rw [single_unit_alloc ⟨hz.1, by linarith [hz.2]⟩, ite_eq_right (not_lt.2 hz.2)]
+    have e2 : ∫ z in (1 / 2 : ℝ)..3 / 4, A z = ∫ z in (1 / 2 : ℝ)..3 / 4, (1 : ℝ) :=
+      intervalIntegral.integral_congr_ae (Filter.Eventually.of_forall fun z hz => by
+        rw [uIoc_of_le (by norm_num)] at hz
+        simp only [hA]
+        rw [single_unit_alloc ⟨by linarith [hz.1], by linarith [hz.2]⟩, ite_eq_left hz.1])
+    rw [e1, e2, intervalIntegral.integral_zero, intervalIntegral.integral_const, smul_eq_mul]
+    norm_num
+  have hA34 : A (3 / 4) = 1 := by
+    simp only [hA]
+    rw [single_unit_alloc ⟨by norm_num, by norm_num⟩, ite_eq_left (by norm_num)]
+  change myersonPayment A (3 / 4) = 1 / 2
+  unfold myersonPayment
+  rw [hA34, hint]
+  norm_num
