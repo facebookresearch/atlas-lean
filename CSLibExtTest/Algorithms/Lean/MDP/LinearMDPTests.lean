@@ -28,7 +28,8 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 * Features in the simplex with Dirac measures: by `isLinearMDP_of_simplex`, the process whose
   transitions are all the uniform law on `Bool` is a linear MDP with the feature `(1/2, 1/2)`,
   and its signed measures, the Dirac measures, satisfy the integrated normalization, so the
-  condition is not vacuous.
+  condition is not vacuous. A vector in the box `[0, 1]^2` meets the conditions of
+  `isLinearMDP_of_simplex` on the rewards and the norm.
 * The signed measures `3 δ_false - 2 δ_true` and `3 δ_true - 2 δ_false` of
   `exists_isLinearMDP_not_integratedNormalization` have total masses `(1, 1)` and fail the
   integrated normalization at the indicator of `{false}`.
@@ -118,8 +119,25 @@ example : IsLinearMDP (H := 2) (A := Unit)
   have := (isLinearMDP_of_simplex (S := Bool) (A := Unit) (H := 2)
     (fun _ => (WithLp.toLp 2 fun _ => (1 / 2 : ℝ) : EuclideanSpace ℝ Bool))
     (fun _ => ⟨fun _ => by norm_num, by simp⟩)
-    (fun _ i => Measure.dirac i) (fun _ => 0) (fun _ _ => by simp)).1
+    (fun _ i => Measure.dirac i) (fun _ => 0) (fun _ => by simp) (fun _ _ => by simp)).1
   simpa using this
+
+-- A vector in the box `[0, 1]^2`, here `θ = (1, 1/2)`, gives rewards in `[0, 1]` for features in
+-- the simplex (`simplex_reward_mem_Icc`) and has norm at most `√2`, so `isLinearMDP_of_simplex`
+-- applies to it.
+example (φ : Bool × Unit → EuclideanSpace ℝ (Fin 2))
+    (hφ : ∀ xa, (∀ i, 0 ≤ φ xa i) ∧ ∑ i, φ xa i = 1) :
+    ∃ (P : Fin 1 → Bool × Unit → Measure Bool) (r : Fin 1 → Bool × Unit → ℝ),
+      IsLinearMDP P r φ := by
+  have hθ : ‖(WithLp.toLp 2 ![1, 1 / 2] : EuclideanSpace ℝ (Fin 2))‖ ≤
+      √(Fintype.card (Fin 2)) := by
+    rw [EuclideanSpace.norm_eq, Fintype.card_fin]
+    apply Real.sqrt_le_sqrt
+    simp [Fin.sum_univ_two]
+    norm_num
+  refine ⟨_, _, (isLinearMDP_of_simplex φ hφ (fun _ _ => Measure.dirac true)
+    (fun _ => WithLp.toLp 2 ![1, 1 / 2]) (fun _ => hθ) fun _ xa => ?_).1⟩
+  exact (simplex_reward_mem_Icc φ hφ).2.1 _ (fun i => by fin_cases i <;> norm_num) xa
 
 /-! ### The counterexample to the integrated normalization -/
 

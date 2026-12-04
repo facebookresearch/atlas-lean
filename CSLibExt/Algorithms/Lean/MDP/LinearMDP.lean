@@ -49,7 +49,8 @@ dimension `d = Fintype.card ι`.
   - `isLinearMDP_tabular`: a finite MDP is a linear MDP with the standard basis vectors of
     `ℝ^(S × A)` as features;
   - `isLinearMDP_of_simplex`: features in the probability simplex, with any probability measures
-    as `μ_h^{(i)}` and `θ_h ∈ [0, 1]^d`, give linear MDPs;
+    as `μ_h^{(i)}` and any `θ_h` with `‖θ_h‖ ≤ √d` whose rewards lie in `[0, 1]`, give linear
+    MDPs;
   - `simplex_reward_mem_Icc`: for such features, the source's `‖θ_h‖_∞ ≤ 1` allows negative
     rewards, `θ_h ∈ [0, 1]^d` gives rewards in `[0, 1]`, and it is necessary when every standard
     basis vector is a feature;
@@ -319,19 +320,23 @@ type, $\iota$ a finite type with $d$ elements and $\phi : S \times A \to \mathbb
 feature map whose values lie in the probability simplex
 $\{\psi : \psi_i \ge 0, \ \sum_i \psi_i = 1\}$. For each stage $h = 0, \dots, H - 1$ let
 $\nu_h^{(i)}$, $i \in \iota$, be arbitrary probability measures on $S$ and let
-$\theta_h \in [0, 1]^d$. Then the episodic Markov decision process with the transition kernels
+$\theta_h \in \mathbb{R}^d$ satisfy $\lVert \theta_h \rVert_2 \le \sqrt d$ and
+$0 \le \langle \phi(x, a), \theta_h \rangle \le 1$ for all $(x, a)$. Then the episodic Markov
+decision process with the transition kernels
 $\mathbb{P}_h(\cdot \mid x, a) = \sum_i \phi(x, a)_i \, \nu_h^{(i)}$ and the rewards
 $r_h(x, a) = \langle \phi(x, a), \theta_h \rangle$ is a linear MDP with feature map $\phi$, with
 the signed measures $\mu_h^{(i)} = \nu_h^{(i)}$ and the vectors $\theta_h$; in particular its
-kernels are probability measures and its rewards lie in $[0, 1]$.
+kernels are probability measures.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning with
 Linear Function Approximation*, arXiv:1907.05388v2, Example 2.2, which takes any $\theta_h$ with
-$\lVert \theta_h \rVert_\infty \le 1$ in place of $\theta_h \in [0, 1]^d$. -/
+$\lVert \theta_h \rVert_\infty \le 1$, a bound that gives
+$\lVert \theta_h \rVert_2 \le \sqrt d$; the setting of its Section 2 asks the rewards to lie in
+$[0, 1]$. -/
 theorem isLinearMDP_of_simplex (φ : S × A → EuclideanSpace ℝ ι)
     (hφ : ∀ xa, (∀ i, 0 ≤ φ xa i) ∧ ∑ i, φ xa i = 1) (ν : Fin H → ι → Measure S)
     [∀ h i, IsProbabilityMeasure (ν h i)] (θ : Fin H → EuclideanSpace ℝ ι)
-    (hθ : ∀ h i, θ h i ∈ Icc (0 : ℝ) 1) :
+    (hθ : ∀ h, ‖θ h‖ ≤ √(Fintype.card ι)) (hr : ∀ h xa, ⟪φ xa, θ h⟫_ℝ ∈ Icc (0 : ℝ) 1) :
     IsLinearMDP (fun h xa => ∑ i, ENNReal.ofReal (φ xa i) • ν h i) (fun h xa => ⟪φ xa, θ h⟫_ℝ)
         φ ∧
       ∀ h, IsLinearMDPStage (fun xa => ∑ i, ENNReal.ofReal (φ xa i) • ν h i)
@@ -355,8 +360,7 @@ theorem isLinearMDP_of_simplex (φ : S × A → EuclideanSpace ℝ ι)
       reward_eq := fun xa => rfl
       norm_mass_le := norm_toLp_le_sqrt_card _ fun i => by
         rw [Measure.toSignedMeasure_apply_measurable MeasurableSet.univ, probReal_univ, abs_one]
-      norm_le := norm_toLp_le_sqrt_card _ fun i => abs_le.2
-        ⟨by linarith [(hθ h i).1], (hθ h i).2⟩ }
+      norm_le := hθ h }
   have hnorm : ∀ xa, ‖φ xa‖ ≤ 1 := fun xa => by
     rw [EuclideanSpace.norm_eq, Real.sqrt_le_one]
     calc ∑ i, ‖φ xa i‖ ^ 2 ≤ ∑ i, φ xa i := Finset.sum_le_sum fun i _ => by
@@ -366,8 +370,7 @@ theorem isLinearMDP_of_simplex (φ : S × A → EuclideanSpace ℝ ι)
           rw [Real.norm_of_nonneg h0]
           nlinarith
       _ = 1 := (hφ xa).2
-  exact ⟨⟨hprob, fun h xa => inner_mem_Icc_of_simplex (hφ xa) (hθ h), hnorm,
-    fun h => ⟨_, _, hstage h⟩⟩, hstage⟩
+  exact ⟨⟨hprob, hr, hnorm, fun h => ⟨_, _, hstage h⟩⟩, hstage⟩
 
 omit [MeasurableSpace S] in
 /-- **Rewards of a linear MDP with features in the probability simplex.** Let $\iota$ be a finite
