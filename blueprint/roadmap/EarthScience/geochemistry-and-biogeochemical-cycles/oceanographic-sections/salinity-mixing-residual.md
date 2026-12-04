@@ -2,7 +2,7 @@
 
 Suppose a bottle contains water from two sources, A and B. Use salinity to infer the fraction of each source, then use those fractions to predict a second, dissolved property. The observed tracer is held out of the fraction calculation: it tests the prediction rather than helping to fit it.
 
-**Definition.** Take fixed endmember salinities $S_A<S_B$ and tracer concentrations $C_A,C_B$. Write salinity as mass of dissolved salt per mass of water sample (g/kg), and tracer as amount per mass of water sample (for example, µmol/kg). Use the same basis for both endmembers and the bottle. Here salinity is an ideal conservative mass fraction expressed in g/kg, **not** a raw conductivity reading or a Practical Salinity value relabeled g/kg. Equal densities and additive volumes are not required.
+**Definition.** Take fixed endmember salinities $S_A<S_B$ and tracer concentrations $C_A,C_B$. Use the [mass fraction of a solute](../../../Chemistry/solutions-and-aqueous-equilibria/concentration-units-of-solutions/mass-fraction.md): divide dissolved salt mass by total seawater sample mass in the same mass unit. Multiplying that fraction by 1000 gives the salinity used here in g/kg. Report tracer amount per kilogram of the same sample (for example, µmol/kg). Use these bases for both endmembers and the bottle. This ideal conservative salinity is **not** a raw conductivity reading or a Practical Salinity value relabeled g/kg. Equal densities and additive volumes are not required.
 
 For bottle salinity $S_A\le S\le S_B$ and observed concentration $C_{\rm obs}$, define the B fraction, conservative prediction and **mixing residual** by
 
@@ -26,10 +26,12 @@ With exact values, a nonzero residual rules out the **joint** model: these two r
 
 ## Depends on
 
+- [Mass fraction of a solute](../../../Chemistry/solutions-and-aqueous-equilibria/concentration-units-of-solutions/mass-fraction.md).
 - [Recover two normalized weights from their mean](../../../Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/two-isotope-weights-eq.md).
 
 ## Proof depends on
 
+- [Mass fraction of a solute](../../../Chemistry/solutions-and-aqueous-equilibria/concentration-units-of-solutions/mass-fraction.md).
 - [Recover two normalized weights from their mean](../../../Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/two-isotope-weights-eq.md).
 
 ## Sources
