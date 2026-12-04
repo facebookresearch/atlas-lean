@@ -19,6 +19,7 @@ of the jet bundle is not asserted to be such a prolongation.
 - [k-jets](k-jet.md)
 - [Dependent products along exponentiable morphisms](../../../../CategoryTheory/fibered-categories-and-descent/locally-cartesian-closed-categories/dependent-products.md)
 - [Locally cartesian closed categories](../../../../CategoryTheory/fibered-categories-and-descent/locally-cartesian-closed-categories/locally-cartesian-closed.md)
+- [The neighbour relations of a manifold](../../synthetic-differential-topology/open-inclusions-and-manifolds/neighbour-relations-of-a-manifold.md)
 
 ## Proof depends on
 

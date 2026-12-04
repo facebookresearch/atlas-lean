@@ -6,7 +6,7 @@ commute, so the perceived-colimit comparison remains an isomorphism.
 
 ## Depends on
 
-- [Moerdijk–Reyes microlinear objects](mr-microlinear-object.md)
+- [Microlinearity in the MR R-colimit formulation](../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-microlinear-object.md)
 - [Limit of a diagram: a cone with the universal property](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
 
 ## Proof depends on

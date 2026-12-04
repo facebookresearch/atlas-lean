@@ -20,12 +20,13 @@ principle proves injectivity and transfers the algebra identity.
 ## Depends on
 
 - [The Lie algebra of a microlinear group](lie-algebra-of-a-group.md)
-- [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
+- [The logarithm of a neighbour](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
 - [Enveloping KL algebras of groups](enveloping-kl-algebra.md)
 
 ## Proof depends on
 
 - [Neighbours of zero in an associative algebra](neighbours-of-zero-in-an-algebra.md)
+- [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
 
 ## Sources
 

@@ -15,6 +15,8 @@ families retained. This defines the form notion, not its covariant derivative.
 - [Locally trivial KL vector bundles](../../groups-and-their-lie-algebras/kl-vector-bundle.md)
 - [Tangent spaces of an infinitesimally linear object are modules](../../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-are-modules.md)
 - [Internal module objects](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [Vector bundles](../../../microlinearity-and-tangent-bundles/tangent-bundles/vector-bundle.md)
+- [Linear connections on internal module bundles](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/linear-bundle-connection.md)
 
 ## Proof depends on
 

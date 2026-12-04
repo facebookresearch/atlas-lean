@@ -19,7 +19,7 @@ separate theorem with its exact-sequence proof providers.
 - [The operator of a linear deplacement](annular-jets/linear-deplacement-operator.md)
 - [The principal-symbol restriction map](annular-jets/principal-symbol.md)
 - [First annular jets and the cotangent tensor](annular-jets/cotangent-tensor-identification.md)
-- [Cotangent vectors and the cotangent bundle](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/cotangent-bundle.md)
+- [Classical cotangents and the cotangent bundle](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/cotangent-bundle.md)
 
 ## Proof depends on
 

@@ -16,11 +16,18 @@ and inverse closure. KL axioms alone do not supply this global integration.
 ## Depends on
 
 - [Left-invariant distributions on a group](left-invariant-distribution.md)
-- [The Frobenius theorem](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/frobenius-theorem.md)
+- [The Frobenius integrability principle](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/frobenius-theorem.md)
+- [Leaves of a pre-distribution](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/definitions/leaf.md)
+- [Connectedness for a chosen openness notion](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/definitions/connectedness-for-chosen-opens.md)
+- [Linear subsets of first monads](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/definitions/linear-submonad.md)
 
 ## Proof depends on
 
 - [The involutivity criterion for left-invariant distributions](involutivity-criterion.md)
+- [Linear submonads are connected when the line is connected](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/supporting-results/linear-monads-connected.md)
+- [A leaf through a point is unique](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/supporting-results/leaf-uniqueness.md)
+- [Existing leaves partition their object](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/supporting-results/leaves-form-a-partition.md)
+- [A leaf meets the first monad in its distribution monad](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/supporting-results/leaf-monad-intersection.md)
 
 ## Sources
 

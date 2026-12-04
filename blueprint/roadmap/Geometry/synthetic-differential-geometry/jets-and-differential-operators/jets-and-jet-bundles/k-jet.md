@@ -14,10 +14,11 @@ arbitrary-target definition.
 
 ## Depends on
 
-- [Manifolds and their neighbour relations](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
 - [The neighbour relations of a vector space](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/neighbour-relation.md)
 - [Relative internal Hom objects](../../../../CategoryTheory/fibered-categories-and-descent/locally-cartesian-closed-categories/relative-hom.md)
 - [Dependent products along exponentiable morphisms](../../../../CategoryTheory/fibered-categories-and-descent/locally-cartesian-closed-categories/dependent-products.md)
+- [The neighbour relations of a manifold](../../synthetic-differential-topology/open-inclusions-and-manifolds/neighbour-relations-of-a-manifold.md)
 
 ## Proof depends on
 

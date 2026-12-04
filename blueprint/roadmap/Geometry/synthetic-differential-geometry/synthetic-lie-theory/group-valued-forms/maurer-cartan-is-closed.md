@@ -12,7 +12,7 @@ unit; $(hx)^{-1}(hy)=x^{-1}y$ proves invariance.
 ## Depends on
 
 - [The Maurer–Cartan form](maurer-cartan-form.md)
-- [Closed group-valued 1-forms](closed-group-valued-form.md)
+- [Closed group-valued one-forms](../../connections-and-metric-geometry/affine-connections/definitions/closed-group-one-form.md)
 
 ## Proof depends on
 

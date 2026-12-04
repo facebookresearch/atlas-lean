@@ -1,20 +1,19 @@
-# MR microlinearity gives infinitesimal linearity and Property W
+# MR microlinearity gives Property W
 
-Every MR microlinear object $M$ is infinitesimally linear and has Property W.
-The axis cocone defining $D(n)$ and the axes-constant multiplication cocone
-$D\times D\to D$ are perceived as colimits by $R$ under generalized KL;
-MR microlinearity therefore supplies the same unique extensions into $M$,
-uniformly in parameters.
+With the MR generalized KL property, every MR-microlinear object has Property W.
+The multiplication map $D\times D\to D$, collapsing the axes to zero, gives
+an $R$-colimit cocone. MR preservation supplies the unique axes-constant
+factorization into the object, uniformly in parameters. Infinitesimal
+linearity is the separate shared MR axes theorem.
 
 ## Depends on
 
-- [Moerdijk–Reyes microlinear objects](mr-microlinear-object.md)
-- [Infinitesimally linear object](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/infinitesimally-linear-object.md)
+- [Microlinearity in the MR R-colimit formulation](../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-microlinear-object.md)
+- [The generalized KL property for finite polynomial loci](../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-generalized-kl.md)
 - [Property W](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/property-w.md)
 
 ## Proof depends on
 
-- [The Moerdijk–Reyes generalized KL axiom](mr-generalized-kl-axiom.md)
 
 ## Sources
 

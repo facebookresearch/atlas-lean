@@ -6,3 +6,7 @@ tangent linearity.
 
 - [Bundle connections](bundle-connection.md)
 - [Connections on microlinear objects](connections-on-microlinear-objects.md)
+
+- [Definitions](definitions/README.md)
+
+- [Supporting results](supporting-results/README.md)

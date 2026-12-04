@@ -15,11 +15,14 @@ exterior derivative is a required provider.
 ## Depends on
 
 - [Transported classical covariant exterior derivative](classical-covariant-derivative.md)
-- classical-d — prerequisite `af_3e1b39d71c15e932a611a759`
+- [The coboundary of forms on microcubes](../../../differential-forms-and-de-rham-theory/classical-differential-forms/exterior-derivative.md)
 
 ## Proof depends on
 
 - [Simplicial and classical bundle-valued forms correspond](bundle-form-comparison.md)
+- [Classical forms on a manifold are multilinear](../../../differential-forms-and-de-rham-theory/classical-differential-forms/classical-forms-on-a-manifold-are-multilinear.md)
+- [Classical forms restrict to forms on microcubes](../../../differential-forms-and-de-rham-theory/classical-differential-forms/classical-forms-restrict-to-microcube-forms.md)
+- [The simplicial and cubical coboundaries of a form agree up to a factor](../../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/coboundary-is-exterior-derivative.md)
 
 ## Sources
 

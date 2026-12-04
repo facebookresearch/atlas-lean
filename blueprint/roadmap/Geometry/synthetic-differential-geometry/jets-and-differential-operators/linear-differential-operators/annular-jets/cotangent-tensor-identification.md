@@ -15,16 +15,20 @@ linearity supply the inverse.
 ## Depends on
 
 - [Annular section jets](annular-section-jet.md)
-- [Cotangent vectors and the cotangent bundle](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/cotangent-bundle.md)
+- [Classical cotangents and the cotangent bundle](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/cotangent-bundle.md)
 - [Tensor products of internal modules](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-tensor-product.md)
 - [Locally trivial KL vector bundles](../../../synthetic-lie-theory/groups-and-their-lie-algebras/kl-vector-bundle.md)
-- [The log–exp bijection between first neighbours and tangent vectors](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
+- [The logarithm of a neighbour](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
+- [Combinatorial cotangents](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/combinatorial-cotangent.md)
 
 ## Proof depends on
 
 - [Canonical verticalization of annular jets](annular-verticalization.md)
 - [Degree calculus for bilinear products of jets](../../jets-and-jet-bundles/degree-calculus.md)
 - [Local extension between section-jet orders](../section-jet-extension.md)
+- [Combinatorial and classical cotangents correspond](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/cotangents-correspond.md)
+- [Tangent spaces of an n-dimensional manifold are n-dimensional vector spaces](../../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-of-manifolds.md)
+- [The log–exp bijection between first neighbours and tangent vectors](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
 
 ## Sources
 

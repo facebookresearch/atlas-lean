@@ -20,6 +20,7 @@ This is a higher-degree result, not an unrestricted nonabelian face law.
 
 - [Normalization in an enveloping KL algebra](kl-envelope-normalization.md)
 - [Neighbours of zero in an associative algebra](../groups-and-their-lie-algebras/neighbours-of-zero-in-an-algebra.md)
+- [Whiskers and simplices in an open subset of a coordinate space](../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/coordinates-of-whiskers-and-simplices.md)
 
 ## Sources
 

@@ -18,7 +18,7 @@ two normalization factors in the group/Lie-form comparison.
 
 - [The Maurer–Cartan form](maurer-cartan-form.md)
 - [Classical and simplicial differential forms correspond](../../differential-forms-and-de-rham-theory/comparison-of-combinatorial-and-classical-forms/combinatorial-classical-bijection.md)
-- classical-d — prerequisite `af_3e1b39d71c15e932a611a759`
+- [The coboundary of forms on microcubes](../../differential-forms-and-de-rham-theory/classical-differential-forms/exterior-derivative.md)
 - [Enveloping KL algebras of groups](../groups-and-their-lie-algebras/enveloping-kl-algebra.md)
 
 ## Proof depends on

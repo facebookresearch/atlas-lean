@@ -16,12 +16,17 @@ The individual linear-part bijection is not restated as a new result.
 ## Depends on
 
 - [k-jets](k-jet.md)
-- [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
+- [The logarithm of a neighbour](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
-- [Manifolds and their neighbour relations](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
+- [The neighbour relations of a manifold](../../synthetic-differential-topology/open-inclusions-and-manifolds/neighbour-relations-of-a-manifold.md)
 
 ## Proof depends on
 
+- [Properties of the neighbour relations of a manifold](../../synthetic-differential-topology/open-inclusions-and-manifolds/properties-of-the-neighbour-relations.md)
+- [Open subobjects of a vector space are stable under the neighbour relations](../../synthetic-differential-topology/open-inclusions-and-manifolds/opens-are-formally-open.md)
+- [One-jets correspond to linear maps of tangent spaces](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/one-jets-and-linear-maps.md)
+- [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
 
 ## Sources
 

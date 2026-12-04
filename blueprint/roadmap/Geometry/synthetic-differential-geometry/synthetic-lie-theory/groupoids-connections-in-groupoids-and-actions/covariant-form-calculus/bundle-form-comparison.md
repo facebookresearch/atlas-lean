@@ -15,11 +15,14 @@ linearity of transition maps makes the bijection independent of that choice.
 
 - [Differential forms with values in a vector bundle](../../../differential-forms-and-de-rham-theory/forms-with-values-in-bundles/vector-bundle-valued-forms.md)
 - [Classical bundle-valued differential forms](classical-bundle-form.md)
-- [The log–exp bijection between first neighbours and tangent vectors](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
+- [The logarithm of a neighbour](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
 
 ## Proof depends on
 
 - [Classical and simplicial differential forms correspond](../../../differential-forms-and-de-rham-theory/comparison-of-combinatorial-and-classical-forms/combinatorial-classical-bijection.md)
+- [Classical forms on a manifold are multilinear](../../../differential-forms-and-de-rham-theory/classical-differential-forms/classical-forms-on-a-manifold-are-multilinear.md)
+- [The principal part of the logarithm in coordinates](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/principal-part-of-the-logarithm.md)
+- [The log–exp bijection between first neighbours and tangent vectors](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
 
 ## Sources
 

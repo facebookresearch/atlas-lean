@@ -20,6 +20,7 @@ These are right-handed conventions.
 
 - [Differential forms with values in a group](group-valued-form.md)
 - [Enveloping KL algebras of groups](../groups-and-their-lie-algebras/enveloping-kl-algebra.md)
+- [The simplicial set of infinitesimal simplices](../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/simplicial-set-of-infinitesimal-simplices.md)
 
 ## Proof depends on
 

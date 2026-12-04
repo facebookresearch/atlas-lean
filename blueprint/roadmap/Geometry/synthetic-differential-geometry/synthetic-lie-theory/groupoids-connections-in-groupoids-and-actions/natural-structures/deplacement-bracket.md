@@ -1,5 +1,7 @@
 # The bracket of deplacement fields
 
+Assume the MR generalized KL property for $R$.
+
 Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
 satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
 notion with formally étale open inclusions used for Kock manifolds. Identities
@@ -20,13 +22,15 @@ factorization. A bracket on isolated fibre elements is not asserted.
 
 - [Déplacements in groupoids](../deplacements.md)
 - [The module bundle and linear anchor of deplacements](deplacement-module.md)
-- [Moerdijk–Reyes microlinear objects](../../groups-and-their-lie-algebras/mr-microlinear-object.md)
+- [Microlinearity in the MR R-colimit formulation](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-microlinear-object.md)
 - [Vector field](../../../microlinearity-and-tangent-bundles/vector-fields-and-infinitesimal-transformations/vector-field.md)
 - [Property W](../../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/property-w.md)
+- [The generalized KL property for finite polynomial loci](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-generalized-kl.md)
 
 ## Proof depends on
 
-- [MR microlinearity gives infinitesimal linearity and Property W](../../groups-and-their-lie-algebras/mr-microlinear-il-w.md)
+- [MR microlinearity gives Property W](../../groups-and-their-lie-algebras/mr-microlinear-il-w.md)
+- [MR microlinearity supplies infinitesimal linearity](../../../connections-and-metric-geometry/bundle-connections-and-curvature/supporting-results/mr-microlinear-implies-infinitesimal-linear.md)
 
 ## Sources
 

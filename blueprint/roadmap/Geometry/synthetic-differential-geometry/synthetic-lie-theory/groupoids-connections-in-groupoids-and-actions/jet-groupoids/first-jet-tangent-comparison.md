@@ -15,11 +15,12 @@ provided by the existing log–exp page, not duplicated here.
 
 - [The invertible jet groupoid](jet-groupoid.md)
 - [The groupoid of linear fibre isomorphisms](../linear-fibre-groupoid.md)
-- [The log–exp bijection between first neighbours and tangent vectors](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
+- [The logarithm of a neighbour](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
 
 ## Proof depends on
 
 - [Composition and invertibility of 1-jets](../../../jets-and-differential-operators/jets-and-jet-bundles/composition-of-jets.md)
+- [The log–exp bijection between first neighbours and tangent vectors](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
 
 ## Sources
 

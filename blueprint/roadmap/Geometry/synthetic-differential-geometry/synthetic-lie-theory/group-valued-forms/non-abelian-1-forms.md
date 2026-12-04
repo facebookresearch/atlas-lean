@@ -18,8 +18,9 @@ object, not its external group of global points or only a sheaf special case.
 
 - [Internal automorphism objects](../../../../CategoryTheory/monoidal-categories/group-objects/internal-automorphism-object.md)
 - [Differential forms with values in a group](group-valued-form.md)
-- [Closed group-valued 1-forms](closed-group-valued-form.md)
+- [Closed group-valued one-forms](../../connections-and-metric-geometry/affine-connections/definitions/closed-group-one-form.md)
 - [Bundle connections](../../connections-and-metric-geometry/bundle-connections-and-curvature/bundle-connection.md)
+- [Flat bundle connections](../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/flat-bundle-connection.md)
 
 ## Proof depends on
 

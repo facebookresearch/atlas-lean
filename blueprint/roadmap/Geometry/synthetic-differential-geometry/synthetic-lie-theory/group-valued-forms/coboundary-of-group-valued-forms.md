@@ -20,7 +20,7 @@ with cup product paired by the algebra commutator.
 - [Differential forms with values in a group](group-valued-form.md)
 - [Multiplicative coboundary of group-valued forms](multiplicative-coboundary.md)
 - [Enveloping KL algebras of groups](../groups-and-their-lie-algebras/enveloping-kl-algebra.md)
-- [The coboundary of combinatorial forms](../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/coboundary-of-a-form.md)
+- [The simplicial coboundary of cochains](../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/coboundary-of-a-form.md)
 - [The cup product of combinatorial forms](../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/wedge-of-combinatorial-forms.md)
 
 ## Proof depends on

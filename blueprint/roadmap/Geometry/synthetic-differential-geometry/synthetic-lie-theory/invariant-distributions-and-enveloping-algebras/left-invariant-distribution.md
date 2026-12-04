@@ -16,11 +16,14 @@ involutivity criterion are separate results.
 
 - [The first neighbourhood of the unit of a group](../groups-and-their-lie-algebras/infinitesimal-structure-of-a-group.md)
 - [Geometric distributions](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/geometric-distribution.md)
-- [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
+- [The logarithm of a neighbour](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
 - [Internal module objects](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [The neighbour relations of a manifold](../../synthetic-differential-topology/open-inclusions-and-manifolds/neighbour-relations-of-a-manifold.md)
+- [Linear subsets of first monads](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/definitions/linear-submonad.md)
 
 ## Proof depends on
 
+- [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
 
 ## Sources
 

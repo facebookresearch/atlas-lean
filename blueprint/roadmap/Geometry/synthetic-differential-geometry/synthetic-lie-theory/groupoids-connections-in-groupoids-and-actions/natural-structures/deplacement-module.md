@@ -12,12 +12,14 @@ $A(\Phi)\to TM$ is fibrewise linear by tangent functoriality.
 ## Depends on
 
 - [Déplacements in groupoids](../deplacements.md)
-- [Moerdijk–Reyes microlinear objects](../../groups-and-their-lie-algebras/mr-microlinear-object.md)
+- [Microlinearity in the MR R-colimit formulation](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-microlinear-object.md)
 - [Internal module objects](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [The generalized KL property for finite polynomial loci](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-generalized-kl.md)
 
 ## Proof depends on
 
-- [Tangent modules of MR microlinear objects](../../groups-and-their-lie-algebras/mr-tangent-module.md)
+- [Tangent spaces of an infinitesimally linear object are modules](../../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-are-modules.md)
+- [MR microlinearity supplies infinitesimal linearity](../../../connections-and-metric-geometry/bundle-connections-and-curvature/supporting-results/mr-microlinear-implies-infinitesimal-linear.md)
 
 ## Sources
 

@@ -24,6 +24,9 @@ satisfy this correspondence.
 - [The groupoid of fibre isomorphisms](../../../../CategoryTheory/regular-and-extensive-categories/groupoid-actions-and-bundles/fibre-isomorphism-groupoid.md)
 - [The groupoid of linear fibre isomorphisms](linear-fibre-groupoid.md)
 - [The gauge group bundle of an internal groupoid](../../../../CategoryTheory/regular-and-extensive-categories/groupoid-actions-and-bundles/gauge-group-bundle.md)
+- [Vector bundles](../../microlinearity-and-tangent-bundles/tangent-bundles/vector-bundle.md)
+- [Linear connections on internal module bundles](../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/linear-bundle-connection.md)
+- [Flat bundle connections](../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/flat-bundle-connection.md)
 
 ## Proof depends on
 
