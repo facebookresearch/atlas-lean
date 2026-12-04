@@ -25,10 +25,12 @@ Worked checks for `MathlibExt.GameTheory.LMSRMarket`:
 * two share paths with the same endpoints, the same total and different trader allocations, and
   a one-shot best response;
 * translation by a basket for every real `s` and `b > 0`, including a negative shift at a nonzero
-  state;
-* the loss bound: `n = 1` (loss zero, bound zero, attained), `n = 2` (zero-trade loss zero
-  despite the positive bound; the bound is the supremum and is not attained), and a balanced
-  basket against a one-outcome purchase.
+  state; the cost function value `C (s, s)` is distinguished from the incremental cost `s`;
+* the loss bound with positive liquidity: `n = 1` (loss zero, bound zero, attained), `n = 2`
+  (zero-trade loss zero despite the positive bound; the bound is the supremum and is not
+  attained), and a balanced basket against a one-outcome purchase;
+* the liquidity boundary: at `b = -1` the zero-share loss exceeds `b * log 2`, and at `b = 0` the
+  loss is not bounded by `b * log 2`, so `b ≤ 0` carries no economic guarantee.
 -/
 
 namespace MathlibExtTest.GameTheory.LMSRMarket
@@ -302,8 +304,9 @@ theorem basket_two (s : ℝ) : (![s, s] : Fin 2 → ℝ) = fun i => (0 : Fin 2 �
   funext i
   fin_cases i <;> simp
 
-/-- For every `b > 0` and every real `s`, a basket of `s` shares of both outcomes costs
-`s + b log 2` and has prices `1/2, 1/2`. -/
+/-- For every `b > 0` and every real `s`, the cost function value at the basket `(s, s)` is
+`C (s, s) = s + b log 2`, so buying the basket from zero shares has incremental cost `s`, and the
+prices are `1/2, 1/2`. -/
 theorem basket_cost_prices {b : ℝ} (hb : 0 < b) (s : ℝ) :
     lmsrCost b ![s, s] = s + b * Real.log 2 ∧ lmsrPrice b ![s, s] 0 = 1 / 2 ∧
       lmsrPrice b ![s, s] 1 = 1 / 2 := by
@@ -312,13 +315,14 @@ theorem basket_cost_prices {b : ℝ} (hb : 0 < b) (s : ℝ) :
   simp only [lmsrPrice_zero, Fintype.card_fin]
   refine ⟨by ring, by norm_num, by norm_num⟩
 
-/-- The basket with the negative shift `s = -3`. -/
+/-- The basket with the negative shift `s = -3` at `b = 2`: cost function value
+`C (-3, -3) = -3 + 2 log 2` (incremental cost `-3` from zero shares) and price `1/2`. -/
 theorem basket_neg_three :
     lmsrCost 2 ![-3, -3] = -3 + 2 * Real.log 2 ∧ lmsrPrice 2 ![-3, -3] 0 = 1 / 2 :=
   ⟨(basket_cost_prices two_pos (-3)).1, (basket_cost_prices two_pos (-3)).2.1⟩
 
-/-- A negative shift by `2` at the nonuniform state `(log 3, 0)`: the cost drops by exactly `2`
-and both prices stay `3/4, 1/4`. -/
+/-- A negative shift by `2` at the nonuniform state `(log 3, 0)`, `b = 1`: the cost function
+value drops by exactly `2` and both prices stay `3/4, 1/4`. -/
 theorem negative_shift_nonuniform :
     lmsrCost 1 ![Real.log 3 - 2, -2] = Real.log 4 - 2 ∧
       lmsrPrice 1 ![Real.log 3 - 2, -2] 0 = 3 / 4 ∧
@@ -331,7 +335,8 @@ theorem negative_shift_nonuniform :
 
 /-! ### Worst-case loss -/
 
-/-- `n = 1`: the loss is zero at every share vector, and so is the bound `b log 1`. -/
+/-- `n = 1`, any `b ≠ 0`: the loss is zero at every share vector, and so is the bound `b log 1`.
+-/
 theorem loss_single_outcome {b : ℝ} (hb : b ≠ 0) (q : Fin 1 → ℝ) (i : Fin 1) :
     lmsrLoss b q i = 0 ∧ b * Real.log (Fintype.card (Fin 1)) = 0 := by
   have hi : i = 0 := Subsingleton.elim _ _
@@ -341,20 +346,22 @@ theorem loss_single_outcome {b : ℝ} (hb : b ≠ 0) (q : Fin 1 → ℝ) (i : Fi
     mul_div_cancel₀ _ hb, Pi.zero_apply, zero_div, Real.exp_zero, Real.log_one, mul_zero]
   ring
 
-/-- `n = 1`: the bound is attained (at zero shares). -/
+/-- `n = 1`, positive liquidity `b > 0`: the bound is attained (at zero shares). -/
 theorem loss_single_attained {b : ℝ} (hb : 0 < b) :
     b * Real.log (Fintype.card (Fin 1)) ∈
       Set.range fun x : (Fin 1 → ℝ) × Fin 1 => lmsrLoss b x.1 x.2 :=
   ⟨(0, 0), by show lmsrLoss b 0 0 = _; rw [(loss_single_outcome hb.ne' 0 0).1, (loss_single_outcome hb.ne' 0 0).2]⟩
 
-/-- `n = 2`: zero shares give zero loss although the bound `b log 2` is positive. -/
+/-- `n = 2`, positive liquidity `b > 0`: zero shares give zero loss although the bound `b log 2`
+is positive. -/
 theorem loss_two_zero_trade {b : ℝ} (hb : 0 < b) (i : Fin 2) :
     lmsrLoss b 0 i = 0 ∧ 0 < b * Real.log (Fintype.card (Fin 2)) := by
   refine ⟨by simp [lmsrLoss], ?_⟩
   rw [Fintype.card_fin]
   exact mul_pos hb (Real.log_pos (by norm_num))
 
-/-- `n = 2`: `b log 2` is the supremum of the loss and is not attained. -/
+/-- `n = 2`, positive liquidity `b > 0`: `b log 2` is the supremum of the loss and is not
+attained. -/
 theorem loss_two_sup {b : ℝ} (hb : 0 < b) :
     sSup (Set.range fun x : (Fin 2 → ℝ) × Fin 2 => lmsrLoss b x.1 x.2) = b * Real.log 2 ∧
       b * Real.log 2 ∉ Set.range fun x : (Fin 2 → ℝ) × Fin 2 => lmsrLoss b x.1 x.2 := by
@@ -367,8 +374,9 @@ theorem loss_two_sup {b : ℝ} (hb : 0 < b) :
   push_cast at h
   linarith
 
-/-- `n = 2`: a balanced basket of `s` shares of both outcomes leaves the maker with zero loss at
-both outcomes, while buying `log 3` shares of outcome `0` at `b = 1` costs the maker
+/-- `n = 2`, positive liquidity `b = 1`: a balanced basket of `s` shares of both outcomes leaves
+the maker with zero loss at both outcomes, while buying `log 3` shares of outcome `0` costs the
+maker
 `log 3 - log 2 > 0` if outcome `0` occurs and gains it `log 2` otherwise. -/
 theorem basket_vs_single_purchase (s : ℝ) :
     lmsrLoss 1 ![s, s] 0 = 0 ∧ lmsrLoss 1 ![s, s] 1 = 0 ∧
@@ -388,5 +396,29 @@ theorem basket_vs_single_purchase (s : ℝ) :
   · linarith [Real.log_lt_log (by norm_num : (0 : ℝ) < 2) (by norm_num : (2 : ℝ) < 3)]
   · simp only [lmsrLoss, cost_log3, cost_zero_two, Matrix.cons_val_one, Matrix.cons_val_zero, h4]
     ring
+
+/-! ### The liquidity boundary -/
+
+/-- Negative liquidity `b = -1`, two outcomes, zero shares: the maker's loss is `0`, strictly above
+`b * log 2 = -log 2`, so the bound `lmsrLoss_le` (which assumes `b > 0`) fails and `b < 0` gives
+no economic guarantee. -/
+theorem negative_liquidity_loss (i : Fin 2) :
+    lmsrLoss (-1) (0 : Fin 2 → ℝ) i = 0 ∧
+      (-1) * Real.log (Fintype.card (Fin 2)) < lmsrLoss (-1) (0 : Fin 2 → ℝ) i := by
+  have h0 : lmsrLoss (-1) (0 : Fin 2 → ℝ) i = 0 := by simp [lmsrLoss]
+  refine ⟨h0, ?_⟩
+  rw [h0, Fintype.card_fin]
+  have := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  push_cast
+  linarith
+
+/-- Zero liquidity `b = 0`: the cost is identically `0`, so the loss at shares `(t, 0)` and
+outcome `0` is `t`, which exceeds `0 * log 2 = 0` for every `t > 0`. -/
+theorem zero_liquidity_loss (t : ℝ) (ht : 0 < t) :
+    lmsrLoss 0 ![t, 0] 0 = t ∧ 0 * Real.log (Fintype.card (Fin 2)) < lmsrLoss 0 ![t, 0] 0 := by
+  have h0 : lmsrLoss 0 ![t, 0] 0 = t := by simp [lmsrLoss, lmsrCost]
+  refine ⟨h0, ?_⟩
+  rw [h0, zero_mul]
+  exact ht
 
 end MathlibExtTest.GameTheory.LMSRMarket
