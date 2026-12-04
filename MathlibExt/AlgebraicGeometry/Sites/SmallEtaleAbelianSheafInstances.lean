@@ -82,12 +82,6 @@ instance isGrothendieckAbelian_sheaf_smallEtaleTopology_addCommGrpCat :
       AddCommGrpCat.{max u w} (Scheme.AffineEtale.topology X)
       X.smallEtaleTopology).asEquivalence.symm)
 
-/-- Ext groups of abelian sheaves on the small étale site have carriers
-in the common coefficient universe. -/
-instance hasExt_sheaf_smallEtaleTopology_addCommGrpCat :
-    HasExt.{max u w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) :=
-  hasExt_of_enoughInjectives _
-
 /-- Global sections of abelian sheaves on the small étale site preserve
 sums and zero morphisms. -/
 instance additive_Γ_smallEtaleTopology_addCommGrpCat :
