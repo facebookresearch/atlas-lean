@@ -209,9 +209,10 @@ theorem charFun_sum {ι : Type*} (s : Finset ι)
   | insert _ _ ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, charFun_add, ih]
 
 /-- **Möbius coefficient** (Harsanyi dividend) of a game `v` at a finite coalition `T`:
-`∑_{R ⊆ T} (-1)^{|T| - |R|} v(R)`. By `game_expansion` these are the coefficients of `v` in the
-basis of unanimity games, and by `mobiusCoeff_unique` (in `ShapleyValueAxioms`) they are the
-only such coefficients. -/
+`∑_{R ⊆ T} (-1)^{|T| - |R|} v(R)`. It is defined for any player set and reads only the worths of
+the subcoalitions of `T`. When the player set is finite, the coefficients indexed by nonempty
+coalitions are the unique coefficients in the unanimity expansion (`game_expansion`, and
+`mobiusCoeff_unique` in `ShapleyValueAxioms`). -/
 noncomputable def mobiusCoeff (v : CoopGame Player) (T : Finset Player) : ℝ :=
   ∑ R ∈ T.powerset, (-1 : ℝ) ^ (T.card - R.card) * v.charFun ↑R
 
