@@ -1,0 +1,101 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.GameTheory.MatrixGameCycling
+
+/-! # Tests for regrets, duality gaps and cycling in matrix games -/
+
+open Matrix Convexity Finset
+open MathlibExt.Probability.LearningTheory.NoRegretEquilibrium
+open MathlibExt.GameTheory.MatrixGameCycling
+open MathlibExt.GameTheory.SupportEnumeration (realMatrix matchingPenniesA)
+
+namespace MathlibExtTest.GameTheory.MatrixGameCycling
+
+/-- Matching pennies as a real matrix game. -/
+local notation "MP" => Matrix.of (realMatrix matchingPenniesA)
+
+/-- Exercise: regrets on short prefixes of the cycle, computed by hand. After one round the
+column player regrets not having played column `1`: `u(0,0) - u(0,1) = 1 - (-1) = 2`. -/
+example : colRegret MP (cycleP 1) (cycleQ 1) 1 = 2 := by
+  rw [cycle_colRegret_eq]
+  simp [cycleRow, cycleCol, realMatrix_matchingPenniesA_apply]
+  norm_num
+
+/-- After three rounds the row player's regret against row `0` is `-2`. -/
+example : rowRegret MP (cycleP 3) (cycleQ 3) 0 = -2 := by
+  rw [cycle_rowRegret_eq]
+  simp [sum_range_succ, cycleRow, cycleCol, realMatrix_matchingPenniesA_apply]
+  norm_num
+
+/-- After six rounds the gap of the averages is at most `2 / 3`. -/
+example : dualityGap MP (avgStrategy (by norm_num) (cycleP 6))
+    (avgStrategy (by norm_num) (cycleQ 6)) ≤ 2 / 3 := by
+  have := cycle_dualityGap_avg_le (T := 6) (by norm_num)
+  norm_num at this
+  linarith
+
+/-- After eight rounds (two blocks) the averages have duality gap zero. -/
+example : dualityGap MP (avgStrategy (by norm_num) (cycleP (4 * 2)))
+    (avgStrategy (by norm_num) (cycleQ (4 * 2))) = 0 :=
+  cycle_dualityGap_avg_block 2 (by norm_num)
+
+/-- The profile of round `1000` still has gap `2`. -/
+example : dualityGap MP (StdSimplex.single (cycleRow 1000))
+    (StdSimplex.single (cycleCol 1000)) = 2 :=
+  cycle_dualityGap_last 1000
+
+/-- The pure gap does not shrink with the horizon: no `T` makes it smaller than `1`. -/
+example : ¬ ∃ t, dualityGap MP (StdSimplex.single (cycleRow t))
+    (StdSimplex.single (cycleCol t)) < 1 := by
+  rintro ⟨t, ht⟩
+  rw [cycle_dualityGap_last] at ht
+  norm_num at ht
+
+/-- The general bound on any history, via the canonical approximate-saddle theorem. -/
+example {T : ℕ} (hT : 0 < T) (p q : Fin T → StdSimplex ℝ (Fin 2)) (R : ℝ)
+    (hrow : ∀ i, rowRegret MP p q i ≤ R)
+    (hcol : ∀ j, colRegret MP p q j ≤ R) :
+    dualityGap MP (avgStrategy hT p) (avgStrategy hT q) ≤ 2 * R / T := by
+  have := dualityGap_avg_le hT MP p q hrow hcol
+  rwa [← two_mul] at this
+
+/-- The cancellation identity on the cycle at `T = 4`. -/
+example (i j : Fin 2) :
+    (rowRegret MP (cycleP 4) (cycleQ 4) i +
+        colRegret MP (cycleP 4) (cycleQ 4) j) / 4 =
+      (StdSimplex.single (R := ℝ) i).weights ⬝ᵥ
+          (MP *ᵥ (avgStrategy (by norm_num) (cycleQ 4)).weights) -
+        (avgStrategy (by norm_num) (cycleP 4)).weights ⬝ᵥ
+          (MP *ᵥ (StdSimplex.single (R := ℝ) j).weights) := by
+  have := rowRegret_add_colRegret_div (T := 4) (by norm_num) MP (cycleP 4)
+    (cycleQ 4) i j
+  norm_num at this
+  exact this
+
+/-- Negative control: the stage payoffs cancel only with consistent signs. After one round of the
+cycle the row regret against row `1` is `-2` and the column regret against column `1` is `2`;
+their sum is the payoff difference `0`, while subtracting the column regret instead gives `-4`. -/
+example : rowRegret MP (cycleP 1) (cycleQ 1) 1 = -2 ∧ colRegret MP (cycleP 1) (cycleQ 1) 1 = 2 ∧
+    rowRegret MP (cycleP 1) (cycleQ 1) 1 - colRegret MP (cycleP 1) (cycleQ 1) 1 ≠ 0 := by
+  rw [cycle_rowRegret_eq, cycle_colRegret_eq]
+  simp [cycleRow, cycleCol, realMatrix_matchingPenniesA_apply]
+  norm_num
+
+/-- Bounded regret is a property of the path: along the synchronized play `(0, 0), (1, 1)`
+repeated, the column player's regret against column `1` after four rounds is `4`. -/
+example : colRegret MP (fun t : Fin 4 => StdSimplex.single (R := ℝ) (![0, 1, 0, 1] t : Fin 2))
+    (fun t : Fin 4 => StdSimplex.single (R := ℝ) (![0, 1, 0, 1] t : Fin 2)) 1 = 4 := by
+  simp only [colRegret, MathlibExt.GameTheory.CumulativeBestResponse.single_payoff_single,
+    Fin.sum_univ_four]
+  simp [realMatrix_matchingPenniesA_apply]
+  norm_num
+
+end MathlibExtTest.GameTheory.MatrixGameCycling
