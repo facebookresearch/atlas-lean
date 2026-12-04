@@ -28,10 +28,9 @@ import Mathlib.Topology.Order.Compact
 Let `P` be a row-stochastic matrix on a finite state space `S`
 (`P ∈ Matrix.rowStochastic ℝ S`). For `0 < u ≤ 1` the matrix `1 - (1 - u) • P` is invertible, and
 the *Abel resolvent* `u • (1 - (1 - u) • P)⁻¹` is again row-stochastic. It is the Abel mean
-`∑ₜ u (1 - u)ᵗ Pᵗ` of the powers of `P`, by the Neumann series of `(1 - u) • P`, a nonnegative
-matrix with row sums `1 - u < 1` (`MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one`,
-in `Domains/Economics/InputOutput/LeontiefNeumann.lean`). The proofs here do not use the series,
-only the resolvent's defining equation `(1 - (1 - u) • P) * R = u • 1`.
+`∑ₜ u (1 - u)ᵗ Pᵗ` of the powers of `P`, a Neumann series, as `(1 - u) • P` is nonnegative with
+row sums `1 - u < 1`. The proofs here do not use the series, only the resolvent's defining
+equation `(1 - (1 - u) • P) * R = u • 1`.
 
 The Abel resolvent converges, as `u → 0⁺`, to the matrix all of whose rows equal the stationary
 distribution of `P` whenever that distribution is unique. Unlike the powers `Pⁿ`, it needs no
@@ -40,16 +39,14 @@ the matrix with all entries `1 / 2`. The proof is by compactness: every cluster 
 resolvent is row-stochastic and each of its rows is stationary. Uniqueness holds, for instance,
 when some state `r` is reached from every state `i` with positive probability, `0 < (P ^ n) i r`
 for some `n`: then every harmonic function of `P` is constant, by the maximum principle
-`Matrix.eq_of_harmonic`.
+`Matrix.eq_of_harmonic`. `Matrix.exists_pow_apply_pos_iff_reflTransGen` gives this condition from
+a path of transitions of positive probability.
 
 ## Main results
 
 * `Matrix.isCompact_rowStochastic`: the row-stochastic matrices form a compact set.
 * `Matrix.isUnit_one_sub_smul_of_mem_rowStochastic`: `1 - c • P` is invertible for a
   row-stochastic `P` and `|c| < 1`.
-* `Matrix.exists_pow_apply_pos_iff_reflTransGen`: for an entrywise nonnegative real matrix `M`,
-  some power `M ^ n` has a positive `(i, j)` entry iff `j` is reached from `i` along positive
-  entries of `M`.
 * `smul_inv_one_sub_smul_mem_rowStochastic`: for `0 < u ≤ 1` the Abel resolvent
   `u • (1 - (1 - u) • P)⁻¹` is row-stochastic.
 * `vecMul_smul_inv_one_sub_smul_eq_self`: for `0 < u ≤ 1` a stationary vector of `P` is
@@ -139,44 +136,6 @@ theorem isUnit_one_sub_smul_of_mem_rowStochastic (hP : P ∈ rowStochastic ℝ S
   funext i
   have hi : (x - y) i = 0 := abs_nonpos_iff.mp ((hi₀ i).trans hzero)
   simpa [sub_eq_zero] using hi
-
-/-- **Positive entries of the powers of a nonnegative matrix.** For an entrywise nonnegative real
-matrix `M` over a finite index type and indices `i`, `j`, some power `M ^ n` has a positive
-`(i, j)` entry iff `j` is reached from `i` along positive entries of `M`:
-`(∃ n, 0 < (M ^ n) i j) ↔ Relation.ReflTransGen (fun a b => 0 < M a b) i j`.
-
-Source: derived here, by induction on `n` and on the path. `Matrix.pow_apply_pos_iff_nonempty_path`
-states the same for each `n` and the paths of length `n` in `Matrix.toQuiver M`. -/
-theorem exists_pow_apply_pos_iff_reflTransGen {M : Matrix S S ℝ} (hM : ∀ i j, 0 ≤ M i j)
-    (i j : S) : (∃ n, 0 < (M ^ n) i j) ↔ Relation.ReflTransGen (fun a b => 0 < M a b) i j := by
-  constructor
-  · rintro ⟨n, hn⟩
-    induction n generalizing j with
-    | zero =>
-      rw [pow_zero, Matrix.one_apply] at hn
-      split_ifs at hn with h
-      · exact h ▸ .refl
-      · exact absurd hn (lt_irrefl 0)
-    | succ n ih =>
-      rw [pow_succ, Matrix.mul_apply, Finset.sum_pos_iff_of_nonneg fun l _ =>
-        mul_nonneg (pow_apply_nonneg hM n i l) (hM l j)] at hn
-      obtain ⟨l, -, hl⟩ := hn
-      have h₁ : 0 < (M ^ n) i l := (pow_apply_nonneg hM n i l).lt_of_ne fun h => by
-        rw [← h, zero_mul] at hl
-        exact lt_irrefl 0 hl
-      have h₂ : 0 < M l j := (hM l j).lt_of_ne fun h => by
-        rw [← h, mul_zero] at hl
-        exact lt_irrefl 0 hl
-      exact (ih l h₁).tail h₂
-  · intro h
-    induction h with
-    | refl => exact ⟨0, by simp⟩
-    | @tail b c _ hbc ih =>
-      obtain ⟨n, hn⟩ := ih
-      refine ⟨n + 1, ?_⟩
-      rw [pow_succ, Matrix.mul_apply]
-      exact (mul_pos hn hbc).trans_le (Finset.single_le_sum (f := fun k => (M ^ n) i k * M k c)
-        (fun k _ => mul_nonneg (pow_apply_nonneg hM n i k) (hM k c)) (Finset.mem_univ b))
 
 end Matrix
 
