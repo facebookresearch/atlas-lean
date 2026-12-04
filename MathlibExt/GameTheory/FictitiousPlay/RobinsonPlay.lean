@@ -25,9 +25,10 @@ import Mathlib.Tactic.Positivity
 # Robinson's iterative method: the bracket gap closes
 
 Let `A : Matrix ι κ ℝ` be a finite real matrix game in which the row player maximizes and the
-column player minimizes. Following J. Robinson, *An iterative method of solving a game*,
-Ann. of Math. (2) 54 (1951), 296–301, a *vector system* (Definition 1, simultaneous version)
-consists of
+column player minimizes. The play predicates below record the simultaneous update from Definition 1
+of J. Robinson, *An iterative method of solving a game*, Ann. of Math. (2) 54 (1951), 296–301.
+They omit the initial condition `min U 0 = max V 0` of that definition; the theorem attributed to
+Robinson supplies it separately. The update uses
 
 * a column-indexed score vector `U t : κ → ℝ` (the payoff of each column against the rows
   played so far, together with an initial offset `U 0`),
@@ -35,35 +36,37 @@ consists of
   so far, together with an initial offset `V 0`),
 * rows `r t` and columns `c t` such that `r t` maximizes `V t` and `c t` minimizes `U t`, with
   ties broken arbitrarily, and
-* the simultaneous recursion `U (t + 1) = U t + A (r t)` and `V (t + 1) = V t + A ⬝ (c t)`.
+* the simultaneous recursions `U (t + 1) j = U t j + A (r t) j` for each column `j` and
+  `V (t + 1) i = V t i + A i (c t)` for each row `i`.
 
 The quantity `V t (r t) - U t (c t) = max V t - min U t` is the *bracket gap*. Robinson's theorem
 asserts that, when the initial bracket is closed (`min U 0 = max V 0`), the normalized gap
 tends to zero; the companion file `MathlibExt.GameTheory.FictitiousPlay.Robinson` then
 identifies the common limit of `min U t / t` and `max V t / t` with the value of the game.
 
-This file proves the combinatorial core, uniformly over all vector systems:
+This file bounds the bracket gap for plays satisfying the simultaneous update:
 
 * `IsRobinsonPlayUpTo.gap_add_le`: the gap grows by at most `2 a` per step when all entries are
   bounded by `a`.
-* `IsRobinsonPlayUpTo.le_add_of_row_used`, `IsRobinsonPlayUpTo.le_add_of_col_used`: Robinson's
-  Lemma 2. If a row (column) is played somewhere in `[s, s + L]`, then at time `s + L` its score is
-  within `2 a L` of the maximum (minimum).
-* `IsRobinsonPlayUpTo.gap_le_of_all_used`: Robinson's Lemma 3. If every row and every column is
-  played in `[s, s + L]` and the initial bracket is closed, then the gap at time `s + L` is at
-  most `4 a L`.
+* `IsRobinsonPlayUpTo.le_add_of_row_used`, `IsRobinsonPlayUpTo.le_add_of_col_used`: played-action
+  variants of Robinson's Lemma 2. If a row (column) is played in `[s, s + L]`, then at the endpoint
+  its score is within `2 a L` of the maximum (minimum). Robinson uses eligible actions, which can
+  include tied best responses that were never selected.
+* `IsRobinsonPlayUpTo.gap_le_of_all_used`: a played-action variant of Robinson's Lemma 3. If every
+  row and column is played in `[s, s + L]` and `max V 0 ≤ min U 0`, the endpoint gap is at most
+  `4 a L`.
 * `IsRobinsonPlayUpTo.gap_le_of_row_unused`, `IsRobinsonPlayUpTo.gap_le_of_col_unused`: the
   reduction step of Robinson's Lemma 4. If some row (column) is never played in `[s, s + L]`,
-  the play on that interval is, after shifting the scores by a constant, a vector system of the
-  matrix with that row (column) deleted.
+  shifting the scores by a constant gives a play on that interval for the smaller matrix with
+  that row (column) deleted.
 * `exists_gap_le_uniform`: Robinson's Lemma 4. For every `ε > 0` there is a time `T`, depending
-  only on `ε`, an entry bound `a` and the size of the matrix, such that every vector system with
-  closed initial bracket has gap at most `ε t` at every time `t ≥ T`.
-* `IsRobinsonPlay.eventually_gap_le`: the same statement for an infinite vector system.
+  only on `ε`, an entry bound `a` and the size of the matrix, such that every play satisfying
+  `max V 0 ≤ min U 0` has gap at most `ε t` at every time `t ≥ T`.
+* `IsRobinsonPlay.eventually_gap_le`: the same statement for an infinite play.
 
 The proof is by strong induction on the number of rows plus columns, as in Robinson's paper.
-Finite-horizon systems (`IsRobinsonPlayUpTo`) are used so that the restriction of a play to an
-interval on which some row is unused is again a vector system, with no need to continue it.
+The finite-horizon predicate `IsRobinsonPlayUpTo` lets the induction use just the interval on
+which an action is unused, without continuing the restricted play past its endpoint.
 -/
 
 @[expose] public section
@@ -74,24 +77,36 @@ open Finset
 
 universe u
 
-/-- A Robinson vector system for the matrix game `A` (row player maximizes), up to time `H`:
-`r t` is a best row against the row scores `V t`, `c t` is a best column against the column
-scores `U t` (ties broken arbitrarily), and both score vectors are updated simultaneously. -/
+/-- The simultaneous update of Robinson's Definition 1 through time `H`, without a condition on
+`U 0` or `V 0`. At each `t ≤ H`, `r t` maximizes `V t` and `c t` minimizes `U t`, with arbitrary
+ties. For `t < H` both update from those choices: `U (t + 1) j = U t j + A (r t) j` for each
+column `j`, and `V (t + 1) i = V t i + A i (c t)` for each row `i`. No update is required at
+`t = H`. -/
 structure IsRobinsonPlayUpTo {ι κ : Type*} (A : Matrix ι κ ℝ) (U : ℕ → κ → ℝ)
     (V : ℕ → ι → ℝ) (r : ℕ → ι) (c : ℕ → κ) (H : ℕ) : Prop where
+  /-- At every time through `H`, the selected row maximizes the current row scores. -/
   row_best : ∀ t ≤ H, ∀ i, V t i ≤ V t (r t)
+  /-- At every time through `H`, the selected column minimizes the current column scores. -/
   col_best : ∀ t ≤ H, ∀ j, U t (c t) ≤ U t j
+  /-- Before `H`, add the selected row's payoff at each column to that column's score. -/
   U_succ : ∀ t < H, ∀ j, U (t + 1) j = U t j + A (r t) j
+  /-- Before `H`, add the payoff of each row at the selected column to that row's score. -/
   V_succ : ∀ t < H, ∀ i, V (t + 1) i = V t i + A i (c t)
 
-/-- A Robinson vector system for the matrix game `A` (row player maximizes): Robinson's
-Definition 1 in its simultaneous form. The initial score vectors are arbitrary; Robinson's
-theorem additionally assumes `min U 0 = max V 0`, i.e. `U 0 (c 0) = V 0 (r 0)`. -/
+/-- The simultaneous update of Robinson's Definition 1 at every natural time `t`, without its
+initial condition `min U 0 = max V 0`. The selected row `r t` maximizes `V t`, and the selected
+column `c t` minimizes `U t`, with arbitrary ties. For every column `j` and row `i`, the next
+scores are `U (t + 1) j = U t j + A (r t) j` and `V (t + 1) i = V t i + A i (c t)`.
+Robinson's original theorem requires the initial condition separately. -/
 structure IsRobinsonPlay {ι κ : Type*} (A : Matrix ι κ ℝ) (U : ℕ → κ → ℝ)
     (V : ℕ → ι → ℝ) (r : ℕ → ι) (c : ℕ → κ) : Prop where
+  /-- The selected row maximizes the row scores at time `t`. -/
   row_best : ∀ t i, V t i ≤ V t (r t)
+  /-- The selected column minimizes the column scores at time `t`. -/
   col_best : ∀ t j, U t (c t) ≤ U t j
+  /-- Each column score increases by the payoff of the row selected at time `t` at that column. -/
   U_succ : ∀ t j, U (t + 1) j = U t j + A (r t) j
+  /-- Each row score increases by the payoff of that row at the column selected at time `t`. -/
   V_succ : ∀ t i, V (t + 1) i = V t i + A i (c t)
 
 section Basic
@@ -169,8 +184,9 @@ theorem gap_add_le (h : IsRobinsonPlayUpTo A U V r c H) (hA : ∀ i j, |A i j| �
   have hc := h.col_best t (by omega) (c (t + d))
   linarith
 
-/-- **Robinson's Lemma 2, rows.** If row `i` is played at some time in `[s, s + L]`, then at time
-`s + L` its score is within `2 a L` of the maximal row score. -/
+/-- **Played-row variant of Robinson's Lemma 2.** If row `i` is played in `[s, s + L]` and every
+matrix entry has absolute value at most `a`, its score at the endpoint is within `2 a L` of the
+maximal row score. -/
 theorem le_add_of_row_used (h : IsRobinsonPlayUpTo A U V r c H) (hA : ∀ i j, |A i j| ≤ a)
     {s L : ℕ} (hsL : s + L ≤ H) {i : ι} (hi : ∃ τ, s ≤ τ ∧ τ ≤ s + L ∧ r τ = i) :
     V (s + L) (r (s + L)) ≤ V (s + L) i + 2 * a * L := by
@@ -184,8 +200,9 @@ theorem le_add_of_row_used (h : IsRobinsonPlayUpTo A U V r c H) (hA : ∀ i j, |
   have h₃ := h.row_best τ (by omega) (r (τ + (s + L - τ)))
   nlinarith
 
-/-- **Robinson's Lemma 2, columns.** If column `j` is played at some time in `[s, s + L]`, then at
-time `s + L` its score is within `2 a L` of the minimal column score. -/
+/-- **Played-column variant of Robinson's Lemma 2.** If column `j` is played in `[s, s + L]` and
+every matrix entry has absolute value at most `a`, its score at the endpoint is within `2 a L` of
+the minimal column score. -/
 theorem le_add_of_col_used (h : IsRobinsonPlayUpTo A U V r c H) (hA : ∀ i j, |A i j| ≤ a)
     {s L : ℕ} (hsL : s + L ≤ H) {j : κ} (hj : ∃ τ, s ≤ τ ∧ τ ≤ s + L ∧ c τ = j) :
     U (s + L) j ≤ U (s + L) (c (s + L)) + 2 * a * L := by
@@ -210,8 +227,9 @@ theorem sum_V_sub_sum_U (h : IsRobinsonPlayUpTo A U V r c H) {T : ℕ} (hT : T �
   rw [hc]
   ring
 
-/-- **Robinson's Lemma 3.** If every row and every column is played somewhere in `[s, s + L]`
-and the initial bracket is closed, then the bracket gap at time `s + L` is at most `4 a L`. -/
+/-- **Played-action variant of Robinson's Lemma 3.** If every row and every column is played in
+`[s, s + L]`, each entry has absolute value at most `a`, and `max V 0 ≤ min U 0`, then the gap
+`max V (s + L) - min U (s + L)` is at most `4 a L`. -/
 theorem gap_le_of_all_used (h : IsRobinsonPlayUpTo A U V r c H) (hA : ∀ i j, |A i j| ≤ a)
     (h0 : V 0 (r 0) ≤ U 0 (c 0)) {s L : ℕ} (hsL : s + L ≤ H)
     (hrow : ∀ i, ∃ τ, s ≤ τ ∧ τ ≤ s + L ∧ r τ = i)
@@ -239,8 +257,8 @@ theorem gap_le_of_all_used (h : IsRobinsonPlayUpTo A U V r c H) (hA : ∀ i j, |
     nlinarith
   exact le_of_mul_le_mul_left key hTpos
 
-/-- The transposed system: a vector system for `A` is a vector system for `-Aᵀ`, with the roles
-of the two players exchanged and the scores negated. The bracket gap is unchanged. -/
+/-- Exchanging the players and negating both scores turns a play for `A` through time `H`
+into a play for `-Aᵀ` through the same time, with the same bracket gap. -/
 theorem transpose (h : IsRobinsonPlayUpTo A U V r c H) :
     IsRobinsonPlayUpTo (-A.transpose) (fun t => -V t) (fun t => -U t) c r H where
   row_best t ht j := by simpa using h.col_best t ht j
@@ -249,8 +267,8 @@ theorem transpose (h : IsRobinsonPlayUpTo A U V r c H) :
   V_succ t ht j := by simp [h.U_succ t ht j]; ring
 
 /-- **Reduction step of Robinson's Lemma 4, rows.** If row `k` is never played in `[s, s + L]`,
-then the increase of the gap over that interval is controlled by any bound valid for the vector
-systems of the matrix with row `k` deleted. -/
+then the increase of the gap over that interval is controlled by a bound on plays of the matrix
+with row `k` deleted whose initial extrema satisfy `max V′ 0 ≤ min U′ 0`. -/
 theorem gap_le_of_row_unused (h : IsRobinsonPlayUpTo A U V r c H) {s L : ℕ}
     (hsL : s + L ≤ H) (k : ι) (hk : ∀ τ, s ≤ τ → τ ≤ s + L → r τ ≠ k) {δ : ℝ}
     (hsub : ∀ (U' : ℕ → κ → ℝ) (V' : ℕ → {x // x ≠ k} → ℝ) (r' : ℕ → {x // x ≠ k})
@@ -288,7 +306,7 @@ theorem gap_le_of_row_unused (h : IsRobinsonPlayUpTo A U V r c H) {s L : ℕ}
   linarith
 
 /-- **Reduction step of Robinson's Lemma 4, columns**, obtained from the row case applied to the
-transposed system. -/
+transposed play. -/
 theorem gap_le_of_col_unused (h : IsRobinsonPlayUpTo A U V r c H) {s L : ℕ}
     (hsL : s + L ≤ H) (k : κ) (hk : ∀ τ, s ≤ τ → τ ≤ s + L → c τ ≠ k) {δ : ℝ}
     (hsub : ∀ (U' : ℕ → ι → ℝ) (V' : ℕ → {y // y ≠ k} → ℝ) (r' : ℕ → {y // y ≠ k})
@@ -305,9 +323,8 @@ end Basic
 
 /-- **Robinson's Lemma 4 (uniform form).** Fix an entry bound `a`, a size `N` and `ε > 0`.
 There is a time `T` such that for every matrix with at most `N` rows plus columns and entries
-bounded by `a` in absolute value, and every vector system for it with closed initial bracket
-(`max V 0 ≤ min U 0`), the bracket gap at every time `t ≥ T` (within the horizon) is at most
-`ε t`. -/
+bounded by `a` in absolute value, and every play satisfying `max V 0 ≤ min U 0`, the bracket
+gap at every time `t ≥ T` (within the horizon) is at most `ε t`. -/
 theorem exists_gap_le_uniform (a : ℝ) (N : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ T : ℕ, ∀ (α β : Type u) [Fintype α] [Fintype β], Fintype.card α + Fintype.card β ≤ N →
       ∀ (A : Matrix α β ℝ), (∀ i j, |A i j| ≤ a) →
@@ -389,8 +406,8 @@ theorem exists_gap_le_uniform (a : ℝ) (N : ℕ) {ε : ℝ} (hε : 0 < ε) :
     have h₂ := mul_le_mul_of_nonneg_left hrem (mul_nonneg two_pos.le ha)
     nlinarith
 
-/-- **Robinson's Lemma 4 for an infinite vector system.** If the initial bracket is closed, then
-for every `ε > 0` the bracket gap is eventually at most `ε t`. -/
+/-- **Robinson's Lemma 4 for an infinite play.** If `max V 0 ≤ min U 0`, then for every
+`ε > 0` the bracket gap is eventually at most `ε t`. -/
 theorem IsRobinsonPlay.eventually_gap_le {ι κ : Type u} [Finite ι] [Finite κ]
     {A : Matrix ι κ ℝ} {U : ℕ → κ → ℝ} {V : ℕ → ι → ℝ} {r : ℕ → ι} {c : ℕ → κ}
     (h : IsRobinsonPlay A U V r c) (h0 : V 0 (r 0) ≤ U 0 (c 0)) {ε : ℝ} (hε : 0 < ε) :

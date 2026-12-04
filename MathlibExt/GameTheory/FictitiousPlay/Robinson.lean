@@ -20,10 +20,11 @@ import Mathlib.Tactic.Ring
 # Robinson's theorem: fictitious play solves finite zero-sum games
 
 Let `A : Matrix (Fin m) (Fin n) ℝ` be a finite matrix game, row player maximizing, with the
-conventions of `MathlibExt.GameTheory.ZeroSumMinimax`. Let `(U, V, r, c)` be a Robinson vector
-system (`IsRobinsonPlay`): `r t` maximizes the row scores `V t`, `c t` minimizes the column scores
-`U t`, ties are broken arbitrarily, and `U (t + 1) = U t + A (r t)`, `V (t + 1) = V t + A ⬝ (c t)`
-simultaneously. If the initial bracket is closed, `min U 0 = max V 0`, then
+conventions of `MathlibExt.GameTheory.ZeroSumMinimax`. The play rule (`IsRobinsonPlay`) records
+Robinson's simultaneous recurrence without Definition 1's initial condition: `r t` maximizes the
+row scores `V t`, `c t` minimizes the column scores `U t`, ties may be broken arbitrarily, and
+`U (t + 1) j = U t j + A (r t) j`, `V (t + 1) i = V t i + A i (c t)`. With the initial
+condition of Definition 1, `min U 0 = max V 0`,
 
 * the normalized bracket gap `(max V t - min U t) / t` tends to `0`
   (`IsRobinsonPlay.tendsto_gap_div`), and
@@ -36,11 +37,9 @@ arbitrary initial scores (`IsRobinsonPlay.tendsto_gap_div_of_any`,
 `IsRobinsonPlay.robinson_of_any`).
 
 The value is `matrixGameValue A`, the maximin value over mixed strategies; by von Neumann's
-minimax theorem `matrixGame_minimax` it is also the minimax value
-(`matrixGameValue_eq_iInf_iSup`). Neither the gap nor the limit is assumed: the upper bound on the
-gap is Robinson's Lemma 4 (`IsRobinsonPlay.eventually_gap_le`), and the matching lower bounds come
-from a saddle point (`matrixGame_exists_isSaddlePointOn`), whose payoff is identified with the
-value in `matrixGameValue_eq_of_isSaddle`.
+minimax theorem `matrixGame_minimax` it is also the minimax value. Neither the gap nor the limit
+is assumed: the upper bound on the gap is Robinson's Lemma 4 (`IsRobinsonPlay.eventually_gap_le`),
+and the matching lower bounds follow from a saddle point (`matrixGame_exists_isSaddlePointOn`).
 
 The selected actions themselves need not converge; see the tests for a constant game in which
 the last played row alternates forever.
@@ -59,14 +58,9 @@ open MathlibExt.GameTheory.ZeroSumLP (matrixGameValue)
 
 variable {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
 
-/-- By von Neumann's minimax theorem, the value is also the minimax payoff. -/
-theorem matrixGameValue_eq_iInf_iSup (hm : 0 < m) (hn : 0 < n) :
-    matrixGameValue A =
-      ⨅ q : StdSimplex ℝ (Fin n), ⨆ p : StdSimplex ℝ (Fin m), p.weights ⬝ᵥ (A *ᵥ q.weights) :=
-  matrixGame_minimax hm hn A
-
 /-- The payoff of a saddle point is the value of the game. -/
-theorem matrixGameValue_eq_of_isSaddle {p₀ : StdSimplex ℝ (Fin m)} {q₀ : StdSimplex ℝ (Fin n)}
+private theorem matrixGameValue_eq_of_isSaddle
+    {p₀ : StdSimplex ℝ (Fin m)} {q₀ : StdSimplex ℝ (Fin n)}
     (hp : ∀ p : StdSimplex ℝ (Fin m),
       p.weights ⬝ᵥ (A *ᵥ q₀.weights) ≤ p₀.weights ⬝ᵥ (A *ᵥ q₀.weights))
     (hq : ∀ q : StdSimplex ℝ (Fin n),
@@ -153,7 +147,7 @@ theorem exists_saddle_bounds (h : IsRobinsonPlay A U V r c) :
     rw [sum_const, card_range, nsmul_eq_mul] at hs
     linarith [h.weighted_V_le p₀ t, h.weighted_V_eq p₀ t]
 
-/-- **Robinson's theorem, gap form.** With a closed initial bracket, the normalized bracket gap
+/-- **Robinson's theorem, gap form.** With `min U 0 = max V 0`, the normalized bracket gap
 `(max V t - min U t) / t` tends to zero. -/
 theorem tendsto_gap_div (h : IsRobinsonPlay A U V r c) (h0 : U 0 (c 0) = V 0 (r 0)) :
     Tendsto (fun t : ℕ => (V t (r t) - U t (c t)) / t) atTop (𝓝 0) := by
@@ -170,7 +164,7 @@ theorem tendsto_gap_div (h : IsRobinsonPlay A U V r c) (h0 : U 0 (c 0) = V 0 (r 
     rw [div_lt_iff₀ htpos]
     nlinarith
 
-/-- Shifting all row scores by a constant gives another vector system with the same actions. -/
+/-- Subtracting the same constant from every row score preserves the play rule and both actions. -/
 theorem sub_V (h : IsRobinsonPlay A U V r c) (g : ℝ) :
     IsRobinsonPlay A U (fun t i => V t i - g) r c where
   row_best t i := by simpa using h.row_best t i
@@ -178,8 +172,8 @@ theorem sub_V (h : IsRobinsonPlay A U V r c) (g : ℝ) :
   U_succ := h.U_succ
   V_succ t i := by simp only [h.V_succ t i]; ring
 
-/-- The normalized gap tends to zero for arbitrary initial scores: shifting the row scores by the
-initial gap closes the bracket without changing the play. (Robinson assumes a closed bracket.) -/
+/-- For arbitrary initial scores, the normalized gap `(max V t - min U t) / t` tends to zero.
+This extends the closed-initial-bracket statement of Robinson. -/
 theorem tendsto_gap_div_of_any (h : IsRobinsonPlay A U V r c) :
     Tendsto (fun t : ℕ => (V t (r t) - U t (c t)) / t) atTop (𝓝 0) := by
   set g := V 0 (r 0) - U 0 (c 0)
@@ -237,13 +231,13 @@ theorem tendsto_max_div_of_tendsto_gap (h : IsRobinsonPlay A U V r c)
       div_mul_cancel₀ _ htpos.ne']
     linarith [(hC t).1]
 
-/-- **Robinson's theorem, lower estimate.** With a closed initial bracket, `min U t / t` tends to
+/-- **Robinson's theorem, lower estimate.** With `min U 0 = max V 0`, `min U t / t` tends to
 the value of the game. -/
 theorem tendsto_min_div (h : IsRobinsonPlay A U V r c) (h0 : U 0 (c 0) = V 0 (r 0)) :
     Tendsto (fun t : ℕ => U t (c t) / t) atTop (𝓝 (matrixGameValue A)) :=
   h.tendsto_min_div_of_tendsto_gap (h.tendsto_gap_div h0)
 
-/-- **Robinson's theorem, upper estimate.** With a closed initial bracket, `max V t / t` tends to
+/-- **Robinson's theorem, upper estimate.** With `min U 0 = max V 0`, `max V t / t` tends to
 the value of the game. -/
 theorem tendsto_max_div (h : IsRobinsonPlay A U V r c) (h0 : U 0 (c 0) = V 0 (r 0)) :
     Tendsto (fun t : ℕ => V t (r t) / t) atTop (𝓝 (matrixGameValue A)) :=
@@ -282,9 +276,9 @@ theorem tendsto_sup'_div (h : IsRobinsonPlay A U V r c)
   simp only [h.inf'_eq, h.sup'_eq] at h0 ⊢
   exact h.tendsto_max_div h0
 
-/-- **Robinson's theorem (1951).** For a finite real matrix game and any Robinson vector system
-(simultaneous fictitious play, arbitrary tie-breaking) whose initial scores satisfy
-`min U 0 = max V 0`, both `min U t / t` and `max V t / t` converge to the value of the game. -/
+/-- **Robinson's theorem (1951).** For a finite real matrix game, suppose play follows the
+simultaneous update with arbitrary tie-breaking and starts with `min U 0 = max V 0`. Then
+`min U t / t` and `max V t / t` both converge to the value of the game. -/
 theorem robinson (h : IsRobinsonPlay A U V r c)
     (h0 : univ.inf' ⟨c 0, mem_univ _⟩ (U 0) = univ.sup' ⟨r 0, mem_univ _⟩ (V 0)) :
     Tendsto (fun t : ℕ => univ.inf' ⟨c 0, mem_univ _⟩ (U t) / t) atTop

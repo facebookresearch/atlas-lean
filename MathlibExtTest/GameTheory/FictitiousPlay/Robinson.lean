@@ -16,13 +16,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Tests for Robinson's theorem
 
-* API checks: the main statements apply to any vector system of any finite matrix game.
+* API checks: with equal initial extrema, any play following the simultaneous update in a
+  finite matrix game has the stated limits.
 * Exercise: the constant game with unequal initial column offsets and a closed bracket. Both
   normalized extrema converge to the value `1`, while the last played row alternates forever
   (ties are broken differently at even and odd times), so the actions do not converge.
-* Diagnostics: a vector system may be stated for a nonzero initial gap, and the general corollary
-  still applies; the closed-bracket hypothesis of the faithful statement is checked to hold in the
-  exercise.
+* Diagnostics: a second play has a nonzero initial gap. It satisfies the update rule but not
+  Definition 1 of Robinson. The corollary for arbitrary initial scores still applies.
+* Rock-paper-scissors: check a two-update prefix coordinate by coordinate and identify the
+  limiting normalized scores using the independently proved value of the game.
 -/
 
 namespace MathlibExtTest.GameTheory.FictitiousPlay.Robinson
@@ -44,7 +46,7 @@ example {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {U : ℕ → Fin n → ℝ}
 example {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ) :
     matrixGameValue A =
       ⨅ q : StdSimplex ℝ (Fin n), ⨆ p : StdSimplex ℝ (Fin m), p.weights ⬝ᵥ (A *ᵥ q.weights) :=
-  matrixGameValue_eq_iInf_iSup hm hn
+  matrixGame_minimax hm hn A
 
 /-- Lemma 4 is uniform in the initial scores and the matrix (given a size and an entry bound). -/
 example (a ε : ℝ) (hε : 0 < ε) : ∃ T : ℕ, ∀ (α β : Type) [Fintype α] [Fintype β],
@@ -127,5 +129,59 @@ theorem bracket₂_open : U₁ 0 (c₁ 0) ≠ V₂ 0 (r₁ 0) := by norm_num [U�
 /-- The faithful statement does not apply, but the corollary for arbitrary initial scores does. -/
 example : Tendsto (fun t : ℕ => univ.sup' ⟨r₁ 0, mem_univ _⟩ (V₂ t) / t) atTop (𝓝 1) := by
   simpa [value₁] using isRobinsonPlay₂.robinson_of_any.2
+
+/-! ## Rock-paper-scissors: update both scores from the same round -/
+
+open MathlibExt.GameTheory.ZeroSumLP (rockPaperScissors matrixGameValue_rockPaperScissors)
+
+/-- Column scores after the successive row choices rock, rock. -/
+private def rpsU : ℕ → Fin 3 → ℝ
+  | 0 => 0
+  | 1 => ![0, -1, 1]
+  | _ => ![0, -2, 2]
+
+/-- Row scores after the successive column choices scissors, paper. -/
+private def rpsV : ℕ → Fin 3 → ℝ
+  | 0 => 0
+  | 1 => ![1, -1, 0]
+  | _ => ![0, -1, 1]
+
+private def rpsRow : ℕ → Fin 3
+  | 0 | 1 => 0
+  | _ => 2
+
+private def rpsCol : ℕ → Fin 3
+  | 0 => 2
+  | _ => 1
+
+/-- From zero scores, choose (rock, scissors) in the initial tie. At times 1 and 2 the
+best-response pairs are (rock, paper) and (scissors, paper), respectively. -/
+example : IsRobinsonPlayUpTo rockPaperScissors rpsU rpsV rpsRow rpsCol 2 where
+  row_best t ht i := by
+    have h : t = 0 ∨ t = 1 ∨ t = 2 := by omega
+    rcases h with rfl | rfl | rfl <;> fin_cases i <;> norm_num [rpsV, rpsRow]
+  col_best t ht j := by
+    have h : t = 0 ∨ t = 1 ∨ t = 2 := by omega
+    rcases h with rfl | rfl | rfl <;> fin_cases j <;> norm_num [rpsU, rpsCol]
+  U_succ t ht j := by
+    have h : t = 0 ∨ t = 1 := by omega
+    rcases h with rfl | rfl <;> fin_cases j <;> norm_num [rpsU, rpsRow, rockPaperScissors]
+  V_succ t ht i := by
+    have h : t = 0 ∨ t = 1 := by omega
+    rcases h with rfl | rfl <;> fin_cases i <;> norm_num [rpsV, rpsCol, rockPaperScissors]
+
+/-- After these two rounds, the normalized lower and upper estimates are `-1` and `1/2`;
+neither equals the game value yet. -/
+example : rpsU 2 (rpsCol 2) / 2 = -1 ∧ rpsV 2 (rpsRow 2) / 2 = 1 / 2 := by
+  norm_num [rpsU, rpsV, rpsRow, rpsCol]
+
+/-- In any infinite rock-paper-scissors play with equal initial extrema, both normalized
+scores tend to the independently computed game value zero. -/
+example {U V : ℕ → Fin 3 → ℝ} {r c : ℕ → Fin 3}
+    (h : IsRobinsonPlay rockPaperScissors U V r c) (h0 : U 0 (c 0) = V 0 (r 0)) :
+    Tendsto (fun t : ℕ => U t (c t) / t) atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ => V t (r t) / t) atTop (𝓝 0) := by
+  simpa only [matrixGameValue_rockPaperScissors] using
+    And.intro (h.tendsto_min_div h0) (h.tendsto_max_div h0)
 
 end MathlibExtTest.GameTheory.FictitiousPlay.Robinson
