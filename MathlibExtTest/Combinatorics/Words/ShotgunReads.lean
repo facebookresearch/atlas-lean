@@ -17,7 +17,7 @@ public import Mathlib.Tactic.FinCases
 /-!
 # Tests for reconstructing a collection of words from its reads
 
-Binary words of lengths 2 to 4 exercise reads at given starts, read multisets with repeated
+Binary words of lengths 2 to 5 exercise reads at given starts, read multisets with repeated
 reads, distinct factors inside one word and across words, a collection that is identifiable only
 up to exchanging its two words, a collection that another collection with the same letters
 imitates, a collection of distinct words whose reads a collection with a repeated word shares,
@@ -28,17 +28,17 @@ and the two reconstruction theorems on concrete collections.
 
 namespace MathlibExtTest.Combinatorics.Words.ShotgunReads
 
-open MetaMathlibExt.ShotgunReads
+open MetaMathlibExt.ShotgunReads MetaMathlibExt.Words
 
 /-! ### Reads -/
 
-example : read (![0, 1, 1, 0] : Fin 4 → Fin 2) 2 ⟨1, by decide⟩ = ![1, 1] := by decide
+example : factorAt (![0, 1, 1, 0] : Fin 4 → Fin 2) 2 1 (by decide) = ![1, 1] := by decide
 
-example : read (![0, 1, 1, 0] : Fin 4 → Fin 2) 2 ⟨2, by decide⟩ = ![1, 0] := by decide
+example : factorAt (![0, 1, 1, 0] : Fin 4 → Fin 2) 2 2 (by decide) = ![1, 0] := by decide
 
-example : read (![0, 1, 1, 0] : Fin 4 → Fin 2) 2 ⟨2, by decide⟩ ≠ ![0, 1] := by decide
+example : factorAt (![0, 1, 1, 0] : Fin 4 → Fin 2) 2 2 (by decide) ≠ ![0, 1] := by decide
 
-example : read (![0, 1, 1, 0] : Fin 4 → Fin 2) 3 ⟨0, by decide⟩ = ![0, 1, 1] := by decide
+example : factorAt (![0, 1, 1, 0] : Fin 4 → Fin 2) 3 0 (by decide) = ![0, 1, 1] := by decide
 
 /-! ### Read multisets -/
 

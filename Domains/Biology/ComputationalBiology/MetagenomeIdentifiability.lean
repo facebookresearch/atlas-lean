@@ -63,6 +63,7 @@ $F(p, p') = -\log \sum_a p(a) p'(a)$ (`collisionExponent`).
 namespace Domains.Biology.ComputationalBiology.MetagenomeIdentifiability
 
 open MeasureTheory Filter Topology MetaMathlibExt.ShotgunReads
+open MetaMathlibExt.Words (factorAt)
 
 variable {A : Type*} [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]
 
@@ -343,21 +344,24 @@ theorem half_add_renyiTwo_le_collisionExponent (p q : PMF A)
 /-- **Probability that two reads agree.** Let `p : Fin M → PMF A` be letter laws and let
 `(k₁, i₁)` and `(k₂, i₂)` be two occurrences of length $\ell$ in genomes of length $N$, in
 different genomes ($k_1 \ne k_2$) or at disjoint windows of one genome ($i_1 + \ell \le i_2$ or
-$i_2 + \ell \le i_1$). Under `sampleLaw N p` the reads `read (X k₁) ℓ i₁` and `read (X k₂) ℓ i₂`
-are equal with probability $(\sum_a p^{k_1}(a) p^{k_2}(a))^\ell$.
+$i_2 + \ell \le i_1$). Under `sampleLaw N p` the reads `factorAt (X k₁) ℓ i₁ _` and
+`factorAt (X k₂) ℓ i₂ _` (the length-$\ell$ factors `MetaMathlibExt.Words.factorAt` of the two
+genomes at the two starts) are equal with probability $(\sum_a p^{k_1}(a) p^{k_2}(a))^\ell$.
 
 Source: Marlee Herring, *A probabilistic analysis of shotgun sequencing for metagenomics*,
 arXiv:2201.05029 (2022), Section 3, equation (3.1). -/
 theorem measureReal_read_eq_read {M N : ℕ} (p : Fin M → PMF A) {ℓ : ℕ} (k₁ k₂ : Fin M)
     (i₁ i₂ : Fin (N + 1 - ℓ)) (h : k₁ ≠ k₂ ∨ i₁.val + ℓ ≤ i₂.val ∨ i₂.val + ℓ ≤ i₁.val) :
-    (sampleLaw N p).real {X | read (X k₁) ℓ i₁ = read (X k₂) ℓ i₂} =
+    (sampleLaw N p).real
+        {X | factorAt (X k₁) ℓ i₁.val (by omega) = factorAt (X k₂) ℓ i₂.val (by omega)} =
       (∑ a, (p k₁ a).toReal * (p k₂ a).toReal) ^ ℓ := by
   classical
   have hi₁ := i₁.isLt
   have hi₂ := i₂.isLt
   let u : Fin ℓ → Fin M × Fin N := fun t => (k₁, ⟨i₁.val + t.val, by omega⟩)
   let v : Fin ℓ → Fin M × Fin N := fun t => (k₂, ⟨i₂.val + t.val, by omega⟩)
-  have hset : {X : Fin M → Fin N → A | read (X k₁) ℓ i₁ = read (X k₂) ℓ i₂} =
+  have hset : {X : Fin M → Fin N → A |
+      factorAt (X k₁) ℓ i₁.val (by omega) = factorAt (X k₂) ℓ i₂.val (by omega)} =
       {X | ∀ t, X (u t).1 (u t).2 = X (v t).1 (v t).2} := by
     ext X
     simp only [Set.mem_ofPred_eq, funext_iff]
@@ -438,7 +442,8 @@ private lemma two_mul_card_evenBlocks_ge (ℓ d : ℕ) (hd : 0 < d) :
 blocks of length `d`. -/
 private lemma measureReal_read_eq_read_self_le {M N : ℕ} (p : Fin M → PMF A) {ℓ : ℕ}
     (k : Fin M) (i₁ i₂ : Fin (N + 1 - ℓ)) (hlt : i₁.val < i₂.val) :
-    (sampleLaw N p).real {X | read (X k) ℓ i₁ = read (X k) ℓ i₂} ≤
+    (sampleLaw N p).real
+        {X | factorAt (X k) ℓ i₁.val (by omega) = factorAt (X k) ℓ i₂.val (by omega)} ≤
       (∑ a, (p k a).toReal * (p k a).toReal) ^
         (Finset.univ.filter fun t : Fin ℓ => (t.val / (i₂.val - i₁.val)) % 2 = 0).card := by
   classical
@@ -467,7 +472,8 @@ private lemma measureReal_read_eq_read_self_le {M N : ℕ} (p : Fin M → PMF A)
       rw [h1]
       exact Nat.add_div_right _ hd0
     omega
-  have hsub : {X : Fin M → Fin N → A | read (X k) ℓ i₁ = read (X k) ℓ i₂} ⊆
+  have hsub : {X : Fin M → Fin N → A |
+      factorAt (X k) ℓ i₁.val (by omega) = factorAt (X k) ℓ i₂.val (by omega)} ⊆
       {X | ∀ t, X (u t).1 (u t).2 = X (v t).1 (v t).2} := by
     intro X hX t
     exact congrFun hX t.1
@@ -485,7 +491,8 @@ private lemma exp_neg_pow (H : ℝ) (n : ℕ) : Real.exp (-H) ^ n = Real.exp (-(
 `exp (-H ℓ)`, or at most `exp (-H ℓ / 2)` when the two windows overlap in one genome. -/
 private lemma measureReal_repeat_le {M N : ℕ} (p : Fin M → PMF A) {H : ℝ} (hH : 0 < H)
     (hp : ∀ m, H ≤ renyiTwo (p m)) {ℓ : ℕ} (a b : Fin M × Fin (N + 1 - ℓ)) (hab : a ≠ b) :
-    (sampleLaw N p).real {X | read (X a.1) ℓ a.2 = read (X b.1) ℓ b.2} ≤
+    (sampleLaw N p).real
+        {X | factorAt (X a.1) ℓ a.2.val (by omega) = factorAt (X b.1) ℓ b.2.val (by omega)} ≤
       Real.exp (-(H * ℓ)) + (if a.1 = b.1 ∧ a.2.val < b.2.val + ℓ ∧ b.2.val < a.2.val + ℓ
         then Real.exp (-(H * ℓ / 2)) else 0) := by
   have hnn : 0 ≤ (if a.1 = b.1 ∧ a.2.val < b.2.val + ℓ ∧ b.2.val < a.2.val + ℓ
@@ -493,7 +500,8 @@ private lemma measureReal_repeat_le {M N : ℕ} (p : Fin M → PMF A) {H : ℝ} 
     split_ifs <;> positivity
   -- one ordered pair of windows in one genome
   have key : ∀ (k : Fin M) (i₁ i₂ : Fin (N + 1 - ℓ)), i₁.val < i₂.val →
-      (sampleLaw N p).real {X | read (X k) ℓ i₁ = read (X k) ℓ i₂} ≤
+      (sampleLaw N p).real
+          {X | factorAt (X k) ℓ i₁.val (by omega) = factorAt (X k) ℓ i₂.val (by omega)} ≤
         Real.exp (-(H * ℓ)) + (if i₁.val < i₂.val + ℓ ∧ i₂.val < i₁.val + ℓ
           then Real.exp (-(H * ℓ / 2)) else 0) := by
     intro k i₁ i₂ hlt
@@ -538,8 +546,10 @@ private lemma measureReal_repeat_le {M N : ℕ} (p : Fin M → PMF A) {H : ℝ} 
         simp only [hcond, and_false, ↓reduceIte]
         exact this
     · have := key k₁ i₂ i₁ hlt
-      have hset : {X : Fin M → Fin N → A | read (X k₁) ℓ i₁ = read (X k₁) ℓ i₂} =
-          {X | read (X k₁) ℓ i₂ = read (X k₁) ℓ i₁} := Set.ext fun X => eq_comm
+      have hset : {X : Fin M → Fin N → A |
+          factorAt (X k₁) ℓ i₁.val (by omega) = factorAt (X k₁) ℓ i₂.val (by omega)} =
+          {X | factorAt (X k₁) ℓ i₂.val (by omega) = factorAt (X k₁) ℓ i₁.val (by omega)} :=
+        Set.ext fun X => eq_comm
       rw [hset]
       by_cases hcond : i₁.val < i₂.val + ℓ ∧ i₂.val < i₁.val + ℓ
       · have hcond' : i₂.val < i₁.val + ℓ ∧ i₁.val < i₂.val + ℓ := ⟨hcond.2, hcond.1⟩
@@ -581,7 +591,9 @@ private lemma measureReal_not_isIdentifiable_le {M N L : ℕ} (p : Fin M → PMF
   classical
   let F : (Fin M × Fin (N + 1 - (L - 1))) × (Fin M × Fin (N + 1 - (L - 1))) →
       Set (Fin M → Fin N → A) := fun q =>
-    if q.1 = q.2 then ∅ else {X | read (X q.1.1) (L - 1) q.1.2 = read (X q.2.1) (L - 1) q.2.2}
+    if q.1 = q.2 then ∅ else
+      {X | factorAt (X q.1.1) (L - 1) q.1.2.val (by omega) =
+        factorAt (X q.2.1) (L - 1) q.2.2.val (by omega)}
   have hsub : {X : Fin M → Fin N → A | ¬ IsIdentifiable L X} ⊆ ⋃ q, F q := by
     intro X hX
     have hnd : ¬ HasDistinctFactors (L - 1) X :=
@@ -876,8 +888,9 @@ private lemma measureReal_inter_read_eq_read {M N L : ℕ} (p : Fin M → PMF A)
     {k₁ k₂ k₃ k₄ : Fin M} (h₁₂ : k₁ ≠ k₂) (h₃₄ : k₃ ≠ k₄) (j j' : Fin (N + 1 - L))
     (hdisj : (k₁ ≠ k₃ ∧ k₁ ≠ k₄ ∧ k₂ ≠ k₃ ∧ k₂ ≠ k₄) ∨ j.val + L ≤ j'.val ∨
       j'.val + L ≤ j.val) :
-    (sampleLaw N p).real ({X | read (X k₁) L j = read (X k₂) L j} ∩
-        {X | read (X k₃) L j' = read (X k₄) L j'}) =
+    (sampleLaw N p).real
+        ({X | factorAt (X k₁) L j.val (by omega) = factorAt (X k₂) L j.val (by omega)} ∩
+          {X | factorAt (X k₃) L j'.val (by omega) = factorAt (X k₄) L j'.val (by omega)}) =
       (∑ a, (p k₁ a).toReal * (p k₂ a).toReal) ^ L *
         (∑ a, (p k₃ a).toReal * (p k₄ a).toReal) ^ L := by
   have hj := j.isLt
@@ -898,8 +911,9 @@ private lemma measureReal_inter_read_eq_read {M N L : ℕ} (p : Fin M → PMF A)
       rcases ha with rfl | rfl <;> rcases hb with h | h <;> tauto
     · omega
     · omega
-  have hset : ({X : Fin M → Fin N → A | read (X k₁) L j = read (X k₂) L j} ∩
-      {X | read (X k₃) L j' = read (X k₄) L j'}) =
+  have hset : ({X : Fin M → Fin N → A |
+      factorAt (X k₁) L j.val (by omega) = factorAt (X k₂) L j.val (by omega)} ∩
+      {X | factorAt (X k₃) L j'.val (by omega) = factorAt (X k₄) L j'.val (by omega)}) =
       {X | ∀ t, X (u t).1 (u t).2 = X (v t).1 (v t).2} := by
     ext X
     simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, funext_iff, Sum.forall, u, v,
@@ -961,7 +975,9 @@ private lemma measureReal_isIdentifiable_le {M N L a : ℕ} (p : Fin M → PMF A
   let valid : Fin M × Fin M × Fin (N + 1 - L) → Prop :=
     fun i => i.1 ≠ i.2.1 ∧ a ≤ i.2.2.val ∧ i.2.2.val + L + a ≤ N
   let B : Fin M × Fin M × Fin (N + 1 - L) → Set (Fin M → Fin N → A) := fun i =>
-    if valid i then {X | read (X i.1) L i.2.2 = read (X i.2.1) L i.2.2} else ∅
+    if valid i then
+      {X | factorAt (X i.1) L i.2.2.val (by omega) = factorAt (X i.2.1) L i.2.2.val (by omega)}
+    else ∅
   let r : Fin M × Fin M × Fin (N + 1 - L) → Fin M × Fin M × Fin (N + 1 - L) → Prop :=
     fun i i' => (i.1 = i'.1 ∨ i.1 = i'.2.1 ∨ i.2.1 = i'.1 ∨ i.2.1 = i'.2.1) ∧
       i.2.2.val < i'.2.2.val + L ∧ i'.2.2.val < i.2.2.val + L
@@ -1238,7 +1254,7 @@ private lemma measureReal_isIdentifiable_le {M N L a : ℕ} (p : Fin M → PMF A
         intro t h1 h2
         have hjl := j.isLt
         have e := congrFun hXB ⟨t.val - j.val, by omega⟩
-        simp only [MetaMathlibExt.ShotgunReads.read] at e
+        simp only [factorAt] at e
         have et : (⟨j.val + (t.val - j.val), by omega⟩ : Fin N) = t :=
           Fin.ext (by change j.val + (t.val - j.val) = t.val; omega)
         rw [et] at e
