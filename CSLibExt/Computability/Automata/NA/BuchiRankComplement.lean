@@ -22,8 +22,8 @@ Kupferman and Vardi complement a nondeterministic Büchi automaton `a` with `n` 
 automaton that reads a word while guessing, level by level, a ranking of the run DAG of `a` on
 it: ranks in `{0, …, 2n}` that never increase along edges and are even on accepting states. The
 word is rejected by `a` exactly when such a ranking exists in which every infinite path gets
-trapped in an odd rank, and a breakpoint construction (the set of states whose rank has stayed
-even since the last breakpoint) turns this into a Büchi condition.
+trapped in an odd rank, and a breakpoint construction (the states reached since the last
+breakpoint along paths of even rank) turns this into a Büchi condition.
 
 * `Cslib.Automata.NA.Buchi.RankState`: the states of the complement for a rank bound `N`: a
   support, an obligation set and a level ranking with values in `{0, …, N}`.
@@ -46,11 +46,13 @@ If `a` rejects the word, the ranks come from Kupferman and Vardi's pruning of th
 (vertices `(q, l)`, a state reachable at time `l`): it removes alternately the finite vertices
 (all vertices they reach lie below some level) and the safe ones (they reach no accepting vertex),
 and the rank of a vertex is the step at which it is removed. A vertex that is not finite has a
-successor that is not finite (a finitely branching König step), so if no vertex is safe after
-removing the finite ones, `a` accepts the word. Hence each round removes a vertex from every level
-beyond some point, and ranks `0, …, 2n` suffice. The ranks and the induced obligation sets form an
-accepting run of the complement: the largest rank in the obligation sets is eventually constant
-and even, and its vertices would form chains from finitely many finite vertices.
+successor that is not finite (a finitely branching König step), so if vertices remain after
+removing the finite ones but none of them is safe, `a` accepts the word. Hence, while vertices
+remain, each round of two steps removes a vertex from every level beyond some point, and ranks
+`0, …, 2n` suffice. The ranks and the induced obligation sets form an accepting run of the
+complement: if the obligation sets were eventually never empty, the largest rank in them would be
+eventually constant and even, and the vertices of that rank would form arbitrarily long chains
+from finitely many finite vertices.
 
 ## References
 
@@ -119,13 +121,15 @@ automaton with states `RankState State N` over `Symbol` such that:
 * its accepting states are the states whose obligation set is empty.
 
 Source: a variant of the complement of O. Kupferman and M. Y. Vardi, "Weak alternating automata
-are not that weak", *ACM Transactions on Computational Logic* 2 (2001), 408-429, Section 5.2, in
-the form of S. Schewe, "Büchi complementation made tight", *STACS 2009*, LIPIcs 3 (2009),
-661-672, Proposition 2.2. There the rank bound is `2n` for `n` states, the support is exactly the
-set of successors of the previous support (initially the start states), and every state of the
-complement has even ranks on accepting states; here `N` is a parameter, the support need only
-contain those successors (and the start states), and even ranks on accepting states are required
-of the target of each transition. -/
+are not that weak", *ACM Transactions on Computational Logic* 2 (2001), 408-429, Section 5.2,
+whose states are a level ranking into `{0, …, 2n}` or undefined, even on accepting states, and a
+set of states owing a visit to an odd rank, with a single start state. S. Schewe, "Büchi
+complementation made tight", *STACS 2009*, LIPIcs 3 (2009), 661-672, Proposition 2.2, keeps the
+states with a defined rank as a separate support, which there is exactly the set of successors of
+the previous support. Here the rank bound `N` is a parameter, the support may contain more states
+than those successors, every state whose support contains the start states of `a` and whose
+obligation set is empty is a start state, and even ranks on accepting states are required of the
+target of each transition. -/
 def rankComplement (a : Buchi State Symbol) (N : ℕ) : Buchi (RankState State N) Symbol where
   Tr x σ y :=
     (∀ q ∈ x.support, ∀ q', a.Tr q σ q' → q' ∈ y.support ∧ y.rank q' ≤ x.rank q) ∧
@@ -154,7 +158,7 @@ theorem mem_rankComplement_accept {a : Buchi State Symbol} {N : ℕ} {x : RankSt
   Iff.rfl
 
 -- If the complement accepts a word, the automaton rejects it.
-private theorem not_mem_language_of_mem_rankComplement (a : Buchi State Symbol) (N : ℕ)
+private theorem notMem_language_of_mem_rankComplement (a : Buchi State Symbol) (N : ℕ)
     {xs : ωSequence Symbol} (hB : xs ∈ language (a.rankComplement N)) : xs ∉ language a := by
   rintro ⟨rs, ⟨hr0, hrtr⟩, hracc⟩
   obtain ⟨ys, ⟨hy0, hytr⟩, hyacc⟩ := hB
@@ -454,7 +458,8 @@ private theorem reachable_of_mem_stage {r : ℕ} {v : State × ℕ} (hv : v ∈ 
     Reachable a xs v :=
   stage_antitone (Nat.zero_le r) hv
 
--- If `a` rejects `xs`, the dag left after removing finite vertices has a safe vertex, if any.
+-- For a set `G` of vertices of the run DAG: if `a` rejects `xs` and some vertex of `G` is not
+-- finite in `G`, then some vertex that is not finite in `G` is safe in the dag of those vertices.
 private theorem exists_isFree [Finite State] (hrej : xs ∉ language a) {G : Set (State × ℕ)}
     (hG : ∀ v ∈ G, Reachable a xs v) {v : State × ℕ} (hv : v ∈ pruneFin a xs G) :
     ∃ u ∈ pruneFin a xs G, IsFree a xs (pruneFin a xs G) u := by
@@ -531,15 +536,15 @@ open Classical in
 private noncomputable def rank (v : State × ℕ) : ℕ :=
   if h : ∃ r, v ∉ stage a xs (r + 1) then Nat.find h else 0
 
-private theorem exists_not_mem_stage [Finite State] (hrej : xs ∉ language a)
+private theorem exists_notMem_stage [Finite State] (hrej : xs ∉ language a)
     (v : State × ℕ) : ∃ r, v ∉ stage a xs (r + 1) := by
   have := Fintype.ofFinite State
   exact ⟨2 * Fintype.card State, by rw [stage_eq_empty hrej]; exact Set.notMem_empty v⟩
 
-private theorem not_mem_stage_rank [Finite State] (hrej : xs ∉ language a) (v : State × ℕ) :
+private theorem notMem_stage_rank [Finite State] (hrej : xs ∉ language a) (v : State × ℕ) :
     v ∉ stage a xs (rank a xs v + 1) := by
   classical
-  have h := exists_not_mem_stage hrej v
+  have h := exists_notMem_stage hrej v
   rw [rank, dite_eq_left h]
   exact Nat.find_spec h
 
@@ -547,7 +552,7 @@ private theorem mem_stage_of_le_rank [Finite State] (hrej : xs ∉ language a)
     {v : State × ℕ} (hv : Reachable a xs v) {r : ℕ} (hr : r ≤ rank a xs v) :
     v ∈ stage a xs r := by
   classical
-  have h := exists_not_mem_stage hrej v
+  have h := exists_notMem_stage hrej v
   cases r with
   | zero => exact hv
   | succ r =>
@@ -559,15 +564,15 @@ private theorem mem_stage_of_le_rank [Finite State] (hrej : xs ∉ language a)
 private theorem rank_le [Fintype State] (hrej : xs ∉ language a) (v : State × ℕ) :
     rank a xs v ≤ 2 * Fintype.card State := by
   classical
-  have h := exists_not_mem_stage hrej v
+  have h := exists_notMem_stage hrej v
   rw [rank, dite_eq_left h]
   exact Nat.find_min' h (by rw [stage_eq_empty hrej]; exact Set.notMem_empty v)
 
 -- Odd ranks go to safe vertices, which are not accepting.
-private theorem not_mem_accept_of_not_even_rank [Finite State] (hrej : xs ∉ language a)
+private theorem notMem_accept_of_not_even_rank [Finite State] (hrej : xs ∉ language a)
     {v : State × ℕ} (hv : Reachable a xs v) (hodd : ¬Even (rank a xs v)) : v.1 ∉ a.accept := by
   have h1 := mem_stage_of_le_rank hrej hv le_rfl
-  have h2 := not_mem_stage_rank hrej v
+  have h2 := notMem_stage_rank hrej v
   rw [stage_succ_of_not_even hodd] at h2
   have hfree : IsFree a xs (stage a xs (rank a xs v)) v := by
     by_contra hnf
@@ -579,7 +584,7 @@ private theorem isFin_of_even_rank [Finite State] (hrej : xs ∉ language a)
     {v : State × ℕ} (hv : Reachable a xs v) (heven : Even (rank a xs v)) :
     IsFin a xs (stage a xs (rank a xs v)) v := by
   have h1 := mem_stage_of_le_rank hrej hv le_rfl
-  have h2 := not_mem_stage_rank hrej v
+  have h2 := notMem_stage_rank hrej v
   rw [stage_succ_of_even heven] at h2
   by_contra hnf
   exact h2 ⟨h1, hnf⟩
@@ -592,7 +597,7 @@ private theorem rank_succ_le [Finite State] (hrej : xs ∉ language a) {v : Stat
   push Not at hlt
   have hw : Reachable a xs (q', v.2 + 1) := hv.succ h
   have hv1 := mem_stage_of_le_rank hrej hv le_rfl
-  have hv2 := not_mem_stage_rank hrej v
+  have hv2 := notMem_stage_rank hrej v
   have hw1 : (q', v.2 + 1) ∈ stage a xs (rank a xs v + 1) := mem_stage_of_le_rank hrej hw hlt
   have hedge : Edge a xs (stage a xs (rank a xs v)) v (q', v.2 + 1) :=
     ⟨hv1, stage_succ_subset _ hw1, rfl, h⟩
@@ -622,9 +627,9 @@ private theorem mem_owingSeq_succ [Fintype State] {l : ℕ} {q' : State} :
       (owingSeq a xs l = ∅ ∨ ∃ q ∈ owingSeq a xs l, a.Tr q (xs l) q') := by
   simp [owingSeq]
 
--- The obligation sets become empty infinitely often: otherwise the largest rank in them is
--- eventually constant and even, and the vertices of that rank form chains inside `G_{2i}`
--- from finitely many finite vertices.
+-- The obligation sets become empty infinitely often: otherwise the largest rank `μ` in them is
+-- eventually constant and even, and the vertices of rank `μ` form arbitrarily long chains inside
+-- `G_μ` from finitely many vertices that are finite in `G_μ`.
 private theorem frequently_owingSeq_eq_empty [Fintype State] (hrej : xs ∉ language a) :
     ∃ᶠ l in atTop, owingSeq a xs l = ∅ := by
   classical
@@ -731,7 +736,7 @@ private theorem mem_language_rankComplement [Fintype State] {N : ℕ}
         exact rank_succ_le hrej hq htr
     · have hq : Reachable a xs (q, l + 1) := by simpa [ys] using hq
       by_contra hodd
-      exact not_mem_accept_of_not_even_rank hrej hq hodd hacc
+      exact notMem_accept_of_not_even_rank hrej hq hodd hacc
     · change q' ∈ owingSeq a xs (l + 1) ↔
         q' ∈ (Finset.univ.filter fun q => Reachable a xs (q, l + 1)) ∧
           Even (rank a xs (q', l + 1)) ∧
@@ -740,14 +745,6 @@ private theorem mem_language_rankComplement [Fintype State] {N : ℕ}
   · exact (frequently_owingSeq_eq_empty hrej).mono fun l hl => mem_rankComplement_accept.2 hl
 
 end RankComplement
-
-end Cslib.Automata.NA.Buchi
-
-namespace Cslib.Automata.NA.Buchi
-
-open Filter ωAcceptor
-
-variable {State Symbol : Type*}
 
 /-- **The rank-based complement accepts exactly the rejected words.** Let `a` be a
 nondeterministic Büchi automaton whose states form a finite type with `n` elements, and let
@@ -761,7 +758,7 @@ complementing automaton built on it, with the rank bound of Lemma 3.2 and Coroll
 theorem language_rankComplement [Fintype State] (a : Buchi State Symbol) {N : ℕ}
     (hN : 2 * Fintype.card State ≤ N) : language (a.rankComplement N) = (language a)ᶜ :=
   ωLanguage.mem_ext fun _ =>
-    ⟨not_mem_language_of_mem_rankComplement a N, RankComplement.mem_language_rankComplement hN⟩
+    ⟨notMem_language_of_mem_rankComplement a N, RankComplement.mem_language_rankComplement hN⟩
 
 -- `4 ^ n * (2 * n + 1) ^ n ≤ 2 ^ (4 * n * (Nat.log2 (n + 1) + 1))`.
 private theorem card_bound (n : ℕ) :
@@ -790,9 +787,9 @@ state counts. The proof takes `c = 4` and for `b` the automaton `rankComplement 
 has `4 ^ n * (2 * n + 1) ^ n` states, with its states numbered.
 
 Source: O. Kupferman and M. Y. Vardi, "Weak alternating automata are not that weak", *ACM
-Transactions on Computational Logic* 2 (2001), 408-429, Section 5.2 (rank-based complementation,
-with `2^O(n log n)` states); S. Schewe, "Büchi complementation made tight", *STACS 2009*,
-LIPIcs 3 (2009), 661-672 (a tight bound). -/
+Transactions on Computational Logic* 2 (2001), 408-429, Section 5 (rank-based complementation
+with `2^O(n log n)` states; the direct construction is in Section 5.2); S. Schewe, "Büchi
+complementation made tight", *STACS 2009*, LIPIcs 3 (2009), 661-672 (a tight bound). -/
 theorem buchi_complement_bounded :
     ∃ c : ℕ, ∀ (n k : ℕ) (a : Buchi (Fin n) (Fin k)),
       ∃ m : ℕ, m ≤ 2 ^ (c * n * (Nat.log2 (n + 1) + 1)) ∧
