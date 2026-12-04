@@ -23,7 +23,72 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 /-!
 # Evolutionarily stable vaccination limits under dynamic vaccine availability
 
-DRAFT
+Singh and Kavitha (2023) extend the evolutionary vaccination game of Singh, Agarwal, Shubham and
+Kavitha (`Domains.Biology.Epidemiology.PrematureVaccineESS`) by a vaccine supply whose
+availability rate `ν_b + ν_e ψ` grows with the vaccinated fraction `ψ`. At each availability
+epoch a susceptible agent vaccinates with the probability `q(θ, ψ)` given by the public's
+response; the source uses the follow-the-crowd responses `π(β) = min {β ψ, 1}` (`fc β`). Its
+ODE (2) for the infected and vaccinated fractions `θ`, `ψ` and a size variable `η` is `field`.
+When `k` of the `M` influencers are vaccinated, an agent that vaccinates with probability `q` at
+a limit state pays `utility`, `u = q h(θ, ψ) + i_p(θ, ψ) c_i + c_f(k)`, and a response is an
+evolutionarily stable strategy against static mutations (ESSS, `IsESSS`) when its equilibrium
+response is the unique static best response (`bestResponses`) at its attractor and remains so
+when a small fraction of the agents vaccinates with a constant probability. The attractor and
+ESSS notions are those of `PrematureVaccineESS` (`IsAttractorOf`, `IsESSASOf`), applied to this
+model's field and best responses.
+
+For rates with `λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0` and `b > d` and costs with
+`c_{v_2}, c̄_{v_2} > 0`, `esss_classification` proves the source's classification of the ESSS
+among the responses `π(β)`, `β ≥ 0`: the self-eradicating limit `(0, 0)` when `ρ < 1` and
+`h(0, 0) > 0`; for `ρ > 1`, the non-vaccinating limit `(θ*_nv, 0)` when `h_i > 0`, the
+eradicating limit `(0, ψ*_e)` when `h_v < 0` and `ν_e > b ρ - ν_b / θ*_nv`, the co-occurring
+limit `(θ*_o, ψ*_o)` when `h^o_v < 0` and `ν_e < b ρ - ν_b / θ*_nv`, and no ESSS otherwise when
+`ν_e ≠ b ρ - ν_b / θ*_nv`; that eradicating and co-occurring ESSS never coexist; the condition
+for complete eradication; and the threshold number of vaccinated influencers of the source's
+Theorem 1.
+
+## Main definitions
+
+* `Params`, `Costs`: the rates and the costs.
+* `field P q`: the ODE for a response `q`.
+* `incentive P C k θ ψ`, `utility P C k q θ ψ`, `bestResponses P C k θ ψ`: the net cost of
+  vaccinating, the cost of an agent and its static best responses at a limit state.
+* `IsESSS P C k q x`: `q` is an ESSS at its attractor `x`.
+* `CompleteEradication P C k`: every ESSS among the responses `π(β)` has `θ = 0`, and one exists.
+
+Auxiliary notation: `rho` (`ρ`), `avail` (`ν_b + ν_e ψ`), `rate` (`ϱ`), `infectionProb`
+(`i_p`), `toPrematureCosts` (the costs that `PrematureVaccineESS.sideEffectCost` reads),
+`thetaNV`, `psiE`, `psiO`, `thetaO` (`θ*_nv`, `ψ*_e`, `ψ*_o`, `θ*_o`), `threshold`
+(`b ρ - ν_b / θ*_nv`), `hI`, `hV`, `hVo` (`h_i`, `h_v`, `h^o_v`), `fc` (`π(β)`), `triangle`, and
+the branches `psiEc`, `psiOc`, `freeState`, `endemicState` of equilibria of constant responses.
+
+## Main results
+
+* `esss_classification`: for `λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d` and
+  `c_{v_2}, c̄_{v_2} > 0`, the source's Lemma 3, the fact that its eradicating and co-occurring
+  ESSS cannot coexist, its condition for complete eradication and its Theorem 1, with
+  `h(0, 0) > 0` and `ρ < 1` in the self-eradicating case; the case `ρ = 1` is
+  `WantedExt.Biology.Epidemiology.DynamicVaccineSupplyESSWanted.isESSS_zero_of_rho_eq_one`.
+
+## Implementation notes
+
+* States are `x = (θ, ψ, η) : Fin 3 → ℝ` with the maximum norm, as in `PrematureVaccineESS`.
+* Attractors are found by Lyapunov's indirect method
+  (`PrematureVaccineESS.isAttractorOf_of_hasFDerivAt`); the Jacobians are block triangular
+  (`Matrix.isHurwitz_of_col_two_eq_zero`). Under `λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d` and
+  `ρ > 1`, the proofs that the states `(0, 0, η)` (for a response that vanishes at `ψ = 0`) and,
+  when `ψ*_e < θ*_nv`, the states with `θ = 0` (for a response with values in `[0, 1]` that is
+  Lipschitz on the triangle) are no attractors use solutions trapped in boxes
+  (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
+* `ψ*_e` is the source's two-case formula (`psiE`); `psiE_eq` shows, for `b, ν_b > 0` and
+  `ν_e ≥ 0`, that it is the value at `c = 1` of the root `psiEc c`, which is continuous in `c`.
+* `c_{v_2} / 0` is read as `∞`, so the side-effect cost at `ψ = 0` is `c̄_{v_2}`, as in the
+  source's Eq. (6) for `h_i`; division by zero gives `0`.
+
+## References
+
+* V. Singh and V. Kavitha, "Stochastic vaccination game among influencers, leader and public",
+  arXiv:2304.02380v2 (2023), Section 3 and Appendix A.
 -/
 
 @[expose] public section
@@ -666,8 +731,8 @@ theorem threshold_iff (hb : 0 < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (h�
       have := hgt h; rw [hg] at this
       by_contra hle; push Not at hle; nlinarith
 
--- For `b, ν_b > 0` and `ρ > 1`: `ψ*_o > 0` and `θ*_o > 0` iff `ν_e < b ρ - ν_b / θ*_nv`.
-theorem psiO_thetaO_pos_iff (hb : 0 < P.b) (hνb : 0 < P.νb) (hρ1 : 1 < rho P) :
+-- For `ν_b > 0` and `ρ > 1`: `ψ*_o > 0` and `θ*_o > 0` iff `ν_e < b ρ - ν_b / θ*_nv`.
+theorem psiO_thetaO_pos_iff (hνb : 0 < P.νb) (hρ1 : 1 < rho P) :
     (0 < psiO P ∧ 0 < thetaO P) ↔ P.νe < threshold P := by
   have hρ : 0 < rho P := by linarith
   have hθ : 0 < thetaNV P := by
@@ -924,7 +989,9 @@ private theorem rate_bounds (hlam : 0 ≤ P.lam) (hr : 0 ≤ P.r) (hνb : 0 ≤ 
   have hψ1 : ψ ≤ 1 := by linarith
   have ha0 : 0 ≤ P.νb + P.νe * ψ := by positivity
   have e1 : P.lam * θ * (1 - θ - ψ) ≤ P.lam := by
-    have h1 : θ * (1 - θ - ψ) ≤ 1 := mul_le_one₀ hθ1 hφ hφ1
+    have h1 : θ * (1 - θ - ψ) ≤ 1 := by
+      calc θ * (1 - θ - ψ) ≤ 1 * 1 := mul_le_mul hθ1 hφ1 hφ zero_le_one
+        _ = 1 := one_mul 1
     calc P.lam * θ * (1 - θ - ψ) = P.lam * (θ * (1 - θ - ψ)) := by ring
       _ ≤ P.lam * 1 := mul_le_mul_of_nonneg_left h1 hlam
       _ = P.lam := mul_one _
@@ -952,7 +1019,7 @@ private theorem lipschitzWith_retract : LipschitzWith 1 retract := by
   intro i
   fin_cases i
   · exact dist_le_pi_dist y z 0
-  · simp only [retract, Matrix.cons_val_one, Matrix.cons_val_zero, Real.dist_eq]
+  · simp only [retract, Real.dist_eq]
     refine (abs_min_sub_min_le_max _ _ _ _).trans (max_le ?_ ?_)
     · simpa [Real.dist_eq] using dist_le_pi_dist y z 1
     · have := dist_le_pi_dist y z 0
@@ -1041,9 +1108,9 @@ private theorem exists_solution_theta_ge (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd
   have hlohi : lo ≤ hi := by
     intro i
     fin_cases i
-    · show θ₁ ≤ thetaNV P; linarith
-    · show (0 : ℝ) ≤ ψb; linarith
-    · show η₁ ≤ η₂; linarith
+    · change θ₁ ≤ thetaNV P; linarith
+    · change (0 : ℝ) ≤ ψb; linarith
+    · change η₁ ≤ η₂; linarith
   have hbox : ∀ y ∈ Icc lo hi, θ₁ ≤ y 0 ∧ y 0 ≤ thetaNV P ∧ 0 ≤ y 1 ∧ y 1 ≤ ψb ∧
       η₁ ≤ y 2 ∧ y 2 ≤ η₂ :=
     fun y hy => ⟨hy.1 0, hy.2 0, hy.1 1, hy.2 1, hy.1 2, hy.2 2⟩
@@ -1052,11 +1119,11 @@ private theorem exists_solution_theta_ge (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd
       η₁ ≤ retract y 2 ∧ retract y 2 ≤ η₂ := by
     intro y hy
     obtain ⟨hy0, hy0', hy1, -, hy2, hy2'⟩ := hbox y hy
-    have e0 : 0 ≤ retract y 0 := by show 0 ≤ y 0; linarith
+    have e0 : 0 ≤ retract y 0 := by change 0 ≤ y 0; linarith
     have e1 : 0 ≤ retract y 1 := by
-      show 0 ≤ min (y 1) (1 - y 0); exact le_min hy1 (by linarith)
+      change 0 ≤ min (y 1) (1 - y 0); exact le_min hy1 (by linarith)
     have e2 : retract y 0 + retract y 1 ≤ 1 := by
-      show y 0 + min (y 1) (1 - y 0) ≤ 1; linarith [min_le_right (y 1) (1 - y 0)]
+      change y 0 + min (y 1) (1 - y 0) ≤ 1; linarith [min_le_right (y 1) (1 - y 0)]
     exact ⟨⟨e0, e1, e2⟩, hy2, hy2'⟩
   obtain ⟨KF, hKF⟩ := lipschitzOnWith_field (P := P) hlam.le hr hνb.le hνe hbdpos hη₁ hq01 hqL
     (η₂ := η₂)
@@ -1123,7 +1190,7 @@ private theorem exists_solution_theta_ge (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd
     · exact le_rfl
     · exact hψ₀
     · exact hη₀
-    · show θ₁ ≤ thetaNV P; linarith
+    · change θ₁ ≤ thetaNV P; linarith
     · exact hψ₀'
     · exact hη₀'
   obtain ⟨γ, hγ0, hγbox, hγ⟩ :=
@@ -1146,7 +1213,7 @@ private theorem exists_solution_theta_ge (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd
         have h1 : retract y 1 = 1 - y 0 :=
           min_eq_right (by linarith [show 1 - y 0 - y 1 ≤ 0 from hus])
         have hφ0 : 1 - retract y 0 - retract y 1 = 0 := by
-          rw [h1]; show 1 - y 0 - (1 - y 0) = 0; ring
+          rw [h1]; change 1 - y 0 - (1 - y 0) = 0; ring
         change 0 ≤ -(field P q (retract y) 0) - field P q (retract y) 1
         rw [field_zero hlam, field_one, hφ0]
         have e0 : 0 ≤ retract y 0 * (P.r + P.b) /
@@ -1171,7 +1238,7 @@ private theorem exists_solution_theta_ge (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd
     funext i
     fin_cases i
     · rfl
-    · show min (γ t 1) (1 - γ t 0) = γ t 1
+    · change min (γ t 1) (1 - γ t 0) = γ t 1
       exact min_eq_left (by linarith [htri t ht])
     · rfl
   have := hγ t ht
@@ -1225,8 +1292,8 @@ theorem not_isAttractor_theta_zero (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 �
   have hγreg : γ 0 ∈ region := by
     rw [hγ0]
     refine ⟨hθ₁pos.le, hx1, ?_, ?_⟩
-    · show θ₁ + x 1 ≤ 1; linarith
-    · show 0 < x 2
+    · change θ₁ + x 1 ≤ 1; linarith
+    · change 0 < x 2
       rw [hx2]; exact div_pos hbd' (by linarith)
   have hγdist : dist (γ 0) x < δ := by
     rw [hγ0, dist_pi_lt_iff hδ]
@@ -1444,7 +1511,8 @@ theorem isESSS_zero_endemic (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     exact bestResponses_eq_zero hhi
   have hϱ : rate P (thetaNV P - psiOc (P := P) 0) (psiOc (P := P) 0) ≠ 0 :=
     (rate_pos hlam.le hr hνb.le hνe (by linarith) (by rw [psiOc_zero, sub_zero]; exact hθnv.le)
-      (by rw [psiOc_zero]) (by rw [psiOc_zero, sub_zero, sub_zero]; simp only [thetaNV]; linarith)).ne'
+      (by rw [psiOc_zero])
+      (by rw [psiOc_zero, sub_zero, sub_zero]; simp only [thetaNV]; linarith)).ne'
   have hy : Tendsto (fun ε => endemicState (P := P) (ε * p)) (𝓝[>] 0)
       (𝓝 (endemicState (P := P) 0)) :=
     (continuousAt_endemicState (by simpa using hbρ.ne') hϱ).tendsto.comp
@@ -1541,7 +1609,7 @@ theorem isESSS_one_endemic (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) 
     (hρ1 : 1 < rho P) (hT : P.νe < threshold P) {β : ℝ} (hβ : 1 < β * psiO P)
     (hhvo : hVo P C k < 0) : IsESSS P C k (fc β) (endemicState (P := P) 1) := by
   obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
-  obtain ⟨hψO, hθO⟩ := (psiO_thetaO_pos_iff (P := P) hb hνb hρ1).2 hT
+  obtain ⟨hψO, hθO⟩ := (psiO_thetaO_pos_iff (P := P) hνb hρ1).2 hT
   obtain ⟨hx0, hx1⟩ := endemicState_one (P := P)
   have hden : 0 < P.b * rho P - P.νe := by
     by_contra h
@@ -1680,7 +1748,7 @@ theorem isESSS_cases (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd :
       · have e : hVo P C k = incentive P C k (x 0) (x 1) := by rw [hVo, hx0', hx1]
         rw [e]
         exact hneg
-      · exact (psiO_thetaO_pos_iff (P := P) hb hνb hρ1).1 ⟨hψpos, hθpos⟩
+      · exact (psiO_thetaO_pos_iff (P := P) hνb hρ1).1 ⟨hψpos, hθpos⟩
 
 /-! ### The number of vaccinated influencers -/
 
@@ -1757,9 +1825,10 @@ Assume now `ρ > 1`.
 Source: V. Singh and V. Kavitha, "Stochastic vaccination game among influencers, leader and
 public", arXiv:2304.02380v2 (2023), Section 3: ODE (2), Lemmas 1 and 2 with Table 1 (the
 attractors), Definition 1 (ESSS), Eqs. (4) and (6) (`h`, `h_i`, `h_v`, `h^o_v`), and Section 3.1:
-Lemma 3 (items 1–5), the remark that the eradicating and co-occurring conditions are mutually
-exclusive (item 6), Eq. (7) and the paragraph "Complete Eradication" (item 7), and Theorem 1 with
-assumption A.1 (item 8), for the follow-the-crowd responses `ϖ(ψ) = min {1, β ψ}` of Section 3.
+Lemma 3 (items 1–5) with its proof in Appendix A, the remark after Lemma 3 that the eradicating
+and co-occurring ESSS cannot coexist (item 6), Eq. (7) and the paragraph "Complete Eradication"
+(item 7), and Theorem 1 with assumption A.1 and the remark that `c_f` increases (item 8), for the
+follow-the-crowd responses `ϖ(ψ) = min {1, β ψ}` of Section 3.
 Footnote 4 of Section 3.1 excludes `ν_e = T` (items 5 and 7). The sign conditions on the rates
 and costs are implicit in the source. Not stated in the cited source: `h(0, 0) > 0` and `ρ < 1`
 instead of `ρ ≤ 1` in item 1 (for `h(0, 0) < 0` the best response at `(0, 0)` is `1`, and at
@@ -1816,7 +1885,7 @@ theorem esss_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 
     have hx1 : freeState (P := P) 1 1 = psiE P := (psiE_eq hb hνb hνe).symm
     refine ⟨2 / psiE P, by positivity, freeState (P := P) 1, rfl, hx1,
       isESSS_one_free hlam hr hd hbd hνb hνe hcv2 hcvBar k hβ hA hhv, ?_⟩
-    show min (2 / psiE P * freeState (P := P) 1 1) 1 = 1
+    change min (2 / psiE P * freeState (P := P) 1 1) 1 = 1
     rw [hx1]; exact min_eq_right hβ.le
   -- item 7 as a reusable fact
   have item7 : ∀ k, P.νe ≠ threshold P →
@@ -1847,12 +1916,12 @@ theorem esss_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 
   refine ⟨item2, item3, ?_, ?_, ?_, item7, ?_⟩
   · -- item 4
     intro k hhvo hT
-    obtain ⟨hψO, hθO⟩ := (psiO_thetaO_pos_iff (P := P) hb hνb hρ1).2 hT
+    obtain ⟨hψO, hθO⟩ := (psiO_thetaO_pos_iff (P := P) hνb hρ1).2 hT
     obtain ⟨hx0, hx1⟩ := endemicState_one (P := P)
     have hβ : 1 < 2 / psiO P * psiO P := by rw [div_mul_cancel₀ _ hψO.ne']; norm_num
     refine ⟨2 / psiO P, by positivity, endemicState (P := P) 1, hx0, hx1,
       isESSS_one_endemic hlam hr hd hbd hνb hνe hcv2 hcvBar k hρ1 hT hβ hhvo, ?_⟩
-    show min (2 / psiO P * endemicState (P := P) 1 1) 1 = 1
+    change min (2 / psiO P * endemicState (P := P) 1 1) 1 = 1
     rw [hx1]; exact min_eq_right hβ.le
   · -- item 5
     intro k hT hhi hnv hno β hβ x hx

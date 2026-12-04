@@ -55,8 +55,12 @@ a vaccinating ESS-AS when `β s(θ_E, ψ_E) > 1`, `μ ρ > μ + 1` and `h(θ_E, 
 * `utility P C q θ ψ`, `bestResponses P C θ ψ`: the cost of an agent and its static best
   responses at a limit state.
 * `IsESSAS P C q x`: `q` is an ESS-AS at its attractor `x`.
+* `IsAttractorOf F x`, `IsESSASOf F B q x`: the same two notions for any vector field `F` on the
+  states and any best-response map `B`; `IsAttractor P q x` is `IsAttractorOf (field P q) x` and
+  `IsESSAS P C q x` is `IsESSASOf (field P) (bestResponses P C) q x`.
 
-Auxiliary notation: `rate` (`ϱ`), `region`, `IsSolution`, `infectionRisk` (`p_I`),
+Auxiliary notation: `affineBestResponses h c` (the minimizers over `[0, 1]` of `q ↦ q h + c`),
+`rate` (`ϱ`), `region`, `IsSolution`, `infectionRisk` (`p_I`),
 `sideEffectCost`, `infectionCost`, `incentive` (`h`), `response` (`min {β s, 1}`),
 `mixResponse` (`(1 - ε) q + ε p`), `rho` (`ρ`), `mu` (`μ`), `hm` (`h_m`), `thetaE` and `psiE`
 (`θ_E`, `ψ_E`).
@@ -79,9 +83,10 @@ Auxiliary notation: `rate` (`ϱ`), `region`, `IsSolution`, `infectionRisk` (`p_I
   equilibria in the sense of Lyapunov for the forward solutions that start in the state region.
 * Attractors are found by Lyapunov's indirect method
   (`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`): the
-  Jacobians are block triangular (`Matrix.isHurwitz_of_col_two_eq_zero`). For `d_e = 0`, the rates above and a response that
-  vanishes at `ψ = 0`, the proof that no state `(0, 0, η)` is an attractor when `ρ > 1` uses
-  solutions trapped in boxes (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
+  Jacobians are block triangular (`Matrix.isHurwitz_of_col_two_eq_zero`). For `d_e = 0`, the
+  rates above and a response that vanishes at `ψ = 0`, the proof that no state `(0, 0, η)` is an
+  attractor when `ρ > 1` uses solutions trapped in boxes
+  (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
 * `p_I(θ) = λ θ / (λ θ + ν)` is the source's Eq. (12), and `c_{v_2} / 0` is read as `∞`, as the
   source's value of `h_m` requires.
 * `MathlibExt.Dynamics.EquilibriumStability` states the stability notions for scalar equations,
