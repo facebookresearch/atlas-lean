@@ -20,6 +20,7 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Streeter–Phelps oxygen deficit](part-01/streeter-phelps-oxygen-deficit/README.md)
 - [Steady diffusive hillslope](part-01/steady-diffusive-hillslope/README.md)
 - [Agricultural water and nutrient budgets](part-01/agricultural-water-and-nutrient-budgets/README.md)
+- [Limnology and freshwater monitoring](part-01/limnology-and-freshwater-monitoring/README.md)
 
 ## [Groundwater, solute transport and soil mechanics](part-02/README.md)
 
