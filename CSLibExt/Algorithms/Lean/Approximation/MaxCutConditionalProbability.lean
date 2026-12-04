@@ -27,7 +27,10 @@ least `OPT / 2` for nonnegative weights. This is a statement about the mean: a s
 cut nothing, and bits that are fair but equal cut nothing at all (`integral_cutWeight_const`).
 
 `fairBits V` is the uniform law on assignments; it is the product of fair coins at the vertices
-(`fairBits_eq_pi`), so its bits are independent and fair.
+(`fairBits_eq_pi`), so its bits are independent and fair. For every partial assignment `p`, the
+event that the bits fixed by `p` take their values has positive probability, the law conditioned
+on it is uniform on the completions of `p`, and `condAvg f p` is the conditional expectation of
+`f` given it (`condAvg_eq_integral_cond`, `cutScore_eq_integral_cond`).
 
 For `k` independent runs, Hoeffding's inequality for averages of bounded independent variables
 bounds the probability that every run cuts at most `(∑ w) / 2 - t` by
@@ -44,6 +47,9 @@ instantiates the first bound with independent uniform runs.
   half the total weight.
 * `maxCutWeight_le_two_mul_integral`: for nonnegative weights, `OPT ≤ 2 E[cut weight]`.
 * `integral_cutWeight_fairBits`: the same for the uniform law on assignments.
+* `condAvg_eq_integral_uniformOn`, `fairBits_real_completions_pos`, `fairBits_cond_completions`,
+  `condAvg_eq_integral_cond`, `cutScore_eq_integral_cond`: the finite conditional averages are
+  conditional expectations under the uniform law, for every partial assignment.
 * `measureReal_forall_cutWeight_le_le`, `measureReal_abs_avg_cutWeight_sub_ge_le`: tails for
   independent repetitions.
 
@@ -226,6 +232,74 @@ theorem integral_cutWeight_fairBits_eq_avg [DecidableEq V] (G : SimpleGraph V)
   rw [integral_cutWeight_fairBits, avg_cutWeight]
 
 end Uniform
+
+/-! ### Conditioning on a partial assignment -/
+
+section Conditioning
+
+variable [Fintype V] [DecidableEq V]
+
+/-- The integral against the uniform law on a finite set is the average over the set. -/
+private lemma integral_uniformOn_finset {α : Type*} [Finite α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (s : Finset α) (f : α → ℝ) :
+    ∫ x, f x ∂uniformOn (s : Set α) = (∑ x ∈ s, f x) / s.card := by
+  classical
+  have := Fintype.ofFinite α
+  rw [integral_fintype Integrable.of_finite]
+  have h : ∀ x, (uniformOn (s : Set α)).real {x} = if x ∈ s then (s.card : ℝ)⁻¹ else 0 := by
+    intro x
+    rw [measureReal_def, ← coe_singleton, uniformOn_apply_finset]
+    by_cases hx : x ∈ s <;> simp [hx]
+  simp only [h, smul_eq_mul, ite_mul, zero_mul, sum_ite_mem, univ_inter]
+  rw [sum_div]
+  exact sum_congr rfl fun x _ => by ring
+
+/-- `condAvg f p` is the mean of `f` under the uniform law on the completions of `p`. -/
+theorem condAvg_eq_integral_uniformOn (f : (V → Bool) → ℝ) (p : V → Option Bool) :
+    condAvg f p = ∫ x, f x ∂uniformOn (completions p : Set (V → Bool)) := by
+  rw [integral_uniformOn_finset, condAvg]
+
+/-- The event that the bits fixed by `p` take their values has probability
+`|completions p| / 2 ^ |V|` under the uniform law on assignments. -/
+theorem fairBits_real_completions (p : V → Option Bool) :
+    (fairBits V).real (completions p : Set (V → Bool)) =
+      (completions p).card / 2 ^ Fintype.card V := by
+  rw [measureReal_def, fairBits, uniformOn_univ, Measure.count_apply_finset, Fintype.card_fun,
+    Fintype.card_bool]
+  simp
+
+/-- That event has positive probability, so conditioning on it is meaningful. -/
+theorem fairBits_real_completions_pos (p : V → Option Bool) :
+    0 < (fairBits V).real (completions p : Set (V → Bool)) := by
+  rw [fairBits_real_completions]
+  have := card_completions_pos p
+  positivity
+
+/-- The uniform law on assignments conditioned on the completions of `p` is the uniform law on
+the completions. -/
+theorem fairBits_cond_completions (p : V → Option Bool) :
+    (fairBits V)[|(completions p : Set (V → Bool))] =
+      uniformOn (completions p : Set (V → Bool)) := by
+  rw [fairBits, uniformOn, cond_cond_eq_cond_inter' MeasurableSet.univ
+    (Set.toFinite _).measurableSet (Measure.count_apply_lt_top.2 Set.finite_univ).ne,
+    Set.univ_inter, uniformOn]
+
+/-- For every partial assignment `p`, `condAvg f p` is the conditional expectation of `f` under
+the uniform law on assignments, given the event that the bits fixed by `p` take their values. -/
+theorem condAvg_eq_integral_cond (f : (V → Bool) → ℝ) (p : V → Option Bool) :
+    condAvg f p = ∫ x, f x ∂(fairBits V)[|{x | ∀ v d, p v = some d → x v = d}] := by
+  rw [← coe_completions, fairBits_cond_completions, condAvg_eq_integral_uniformOn]
+
+omit [DecidableEq V] in
+/-- The closed-form score is the conditional expected cut weight given the fixed bits. -/
+theorem cutScore_eq_integral_cond (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ)
+    (p : V → Option Bool) :
+    cutScore G w p =
+      ∫ x, cutWeight G w x ∂(fairBits V)[|{x | ∀ v d, p v = some d → x v = d}] := by
+  classical
+  rw [cutScore_eq_condAvg, condAvg_eq_integral_cond]
+
+end Conditioning
 
 /-! ### Independent repetitions -/
 
