@@ -1,6 +1,6 @@
 # Deciding quadratic word equations in at most two unknowns with length constraints
 
-A quadratic equation in two unknowns need not have a semilinear set of solution lengths. Nevertheless, one can decide whether those lengths meet any given semilinear set.
+For instance, the [length pairs of $XabY=YabX$](../../word-equations-with-length/quadratic-length-abstraction-not-presburger.md) are not semilinear when $a\ne b$. Nevertheless, one can decide whether the solution lengths of any quadratic equation in at most two unknowns meet a given semilinear set.
 
 Let $A$ be a nonempty finite alphabet, and let $X_1,\ldots,X_d$ be the distinct unknowns occurring in a single [word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md) $U=V$, where $0\le d\le2$. Assume the equation is **quadratic**: every unknown occurs at most twice across $U$ and $V$ together. Constants may repeat arbitrarily. A substitution $h$ fixes constants and assigns a word of $A^*$, possibly empty, to each unknown.
 
@@ -29,4 +29,5 @@ The source recasts the constrained problem as halfspace reachability in a matrix
 ## Sources
 
 - Joel D. Day and Matthew Konefal, [Word Equations with Length Constraints via Weak Arithmetics and Matrix Reachability Problems](https://doi.org/10.1007/978-3-032-09524-4_4), *Reachability Problems* (RP 2025), pp. 51–67, published abstract: the decision problem, the at-most-two-unknown quadratic restriction and the halfspace-reachability formulation.
+- Anthony W. Lin and Rupak Majumdar, [Quadratic Word Equations with Length Constraints, Counter Systems, and Presburger Arithmetic with Divisibility](https://arxiv.org/abs/2007.15478v6), *Logical Methods in Computer Science* 17(4), 2021, Theorem 3.5 and Lemma 3.6 (the nonsemilinear example, not the decision procedure).
 - Seymour Ginsburg and Edwin H. Spanier, [Semigroups, Presburger formulas, and languages](https://doi.org/10.2140/pjm.1966.16.285), *Pacific Journal of Mathematics* 16 (1966), Theorem 1.3 (effective equivalence of presentations of semilinear sets).
