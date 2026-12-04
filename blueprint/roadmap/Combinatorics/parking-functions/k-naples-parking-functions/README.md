@@ -2,7 +2,9 @@
 
 - [The $k$-Naples rule](naples-spot.md)
 - [Naples parking](naples-park.md)
+- [Naples parking on concatenated lists](naples-park-append.md)
 - [$k$-Naples parking function](is-naples-parking-function.md)
+- [Selection by the finite Naples rule](naples-spot-spec.md)
 - [A $2$-Naples parking example](naples-park-example.md)
 - [A $2$-Naples parking function that is not $1$-Naples](is-naples-parking-function-example.md)
 - [Number of ascending $k$-Naples parking functions](ascending-naples-count.md)
