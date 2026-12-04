@@ -14,8 +14,8 @@ public import Mathlib.Basic.Real.Basic
 /-!
 # Exercises on additive combinatorial contracts
 
-Compute a two-action optimizer, distinguish favorable selection from uniqueness, and find the
-point at which the singleton threshold rule fails for a complementary technology.
+Compute a two-action optimizer, distinguish favorable selection from uniqueness, and exhibit a
+share at which the singleton threshold rule fails for a complementary technology.
 -/
 
 @[expose] public section
@@ -53,7 +53,7 @@ theorem exercise_twoItems_tie :
   · simpa only [hset] using twoItems.thresholdReply_bestResponse (1 / 4)
   · simpa only [herase] using (twoItems.thresholdReply_erase_bestResponse heq).1
 
-/-- A real share, not necessarily rational, cannot improve on the computed `3/8`. -/
+/-- No real linear share in `[0,1]`, rational or not, improves on the computed `3/8`. -/
 theorem exercise_twoItems_real_optimum (a : ℝ) (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     (S : Finset (Fin 2)) (hS : (twoItems.ratCast ℝ).BestResponse a S) :
     (twoItems.ratCast ℝ).profit a S ≤ 3 / 8 := by
@@ -116,6 +116,24 @@ def noItems : Model 0 ℚ where
 /-- The zero-action search still returns a feasible share and uses no item evaluations. -/
 theorem exercise_no_items :
     noItems.candidates = [0] ∧ noItems.optimalShare = 0 ∧ noItems.profitItemEvaluations = 0 := by
+  decide +kernel
+
+/-- Two distinct commissions tie for the highest profit, unlike the two-item example above. -/
+def equalProfitItems : Model 2 ℚ where
+  weight i := if i = 0 then 1 / 2 else 1 / 4
+  itemCost _ := 1 / 8
+  weight_nonneg := by decide +kernel
+  weight_sum_le_one := by decide +kernel
+  itemCost_pos := by decide +kernel
+
+/-- Distinct candidate shares can earn the same maximum profit. The search returns the first
+such share in its candidate-list order. -/
+theorem exercise_equal_profit_first_candidate :
+    equalProfitItems.candidates = [0, 1 / 4, 1 / 2] ∧
+      equalProfitItems.shareProfit 0 = 0 ∧
+      equalProfitItems.shareProfit (1 / 4) = 3 / 8 ∧
+      equalProfitItems.shareProfit (1 / 2) = 3 / 8 ∧
+      equalProfitItems.optimalShare = 1 / 4 := by
   decide +kernel
 
 /-- The singleton observations for a technology whose value requires both actions. -/
