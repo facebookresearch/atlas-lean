@@ -210,9 +210,10 @@ example : ∀ P : Set (Fin 2 × Fin 2),
   have hQ : ∀ P ⊆ (Set.univ : Set (Fin 2 × Fin 2)),
       ‖transitionMatrix (deleteEdges B P) ![1 / 2, 1 / 2] ![1 / 2, 0] ![0, 1 / 4]‖ < 1 :=
     fun P _ => (norm_transitionMatrix_le (hf.deleteEdges P) (hrow P)).trans_lt (by norm_num)
-  exact fun P => (supermodular_upper_bound hf Set.univ hQ).1 P (Set.subset_univ P)
+  exact fun P => ((supermodular_upper_bound hf Set.univ).1 hQ).1 P (Set.subset_univ P)
 
--- Its exponential-decay clause with `ε = 1 / 8`, after deleting any set of edges.
+-- Its exponential-decay clause with `ε = 1 / 8`, which needs only the row-sum condition, after
+-- deleting any set of edges.
 example (P : Set (Fin 2 × Fin 2)) (t : ℕ) :
     ‖(trajectory (deleteEdges (!![0, 0; 1 / 2, 0] : Matrix (Fin 2) (Fin 2) ℝ) P)
       ![1 / 2, 1 / 2] ![1 / 2, 0] ![0, 1 / 4] t).1‖ ≤
@@ -224,13 +225,81 @@ example (P : Set (Fin 2 × Fin 2)) (t : ℕ) :
   have hc : ∀ i, (1 - ![1 / 2, 0] i - ![0, 1 / 4] i) * ∑ j, B i j ≤ ![1 / 2, 1 / 2] i - 1 / 8 := by
     intro i
     fin_cases i <;> norm_num [hB, Fin.sum_univ_two]
-  have hQ : ∀ P ⊆ (∅ : Set (Fin 2 × Fin 2)),
-      ‖transitionMatrix (deleteEdges B P) ![1 / 2, 1 / 2] ![1 / 2, 0] ![0, 1 / 4]‖ < 1 := by
-    intro P hP
-    rw [Set.subset_empty_iff.1 hP, deleteEdges, deleteEntries_empty]
-    exact (norm_transitionMatrix_le hf hc).trans_lt (by norm_num)
-  have := ((supermodular_upper_bound hf ∅ hQ).2.2.2 (1 / 8) (by norm_num) hc).2.2 P t
+  have := ((supermodular_upper_bound hf ∅).2 (1 / 8) (by norm_num) hc).2.2 P t
   norm_num at this ⊢
   exact this
+
+-- Feasibility at the boundary: a row sum `1`, healing rates `0` and `1`, and `x₀ + r₀ = 1`.
+example : IsFeasible (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) ![0, 1] ![1, 0] ![0, 1] := by
+  refine ⟨fun i j => ?_, fun i => ?_, fun i => ?_, fun i => ?_, fun i => ?_, fun i => ?_,
+    fun i => ?_⟩ <;> fin_cases i <;> (try fin_cases j) <;> norm_num [Fin.sum_univ_two]
+
+-- Infection bound with removed mass on the infected node and unequal healing rates:
+-- `M = !![1/2, 0; 1/2, 0]`, `(1 - M)⁻¹ = !![2, 0; 1, 1]` and `M + D - I = !![0, 0; 1/2, 0]`, so
+-- the bound is `1 / 2`; applying the product to `x₀ + r₀` would give `3 / 4`, and the reversed
+-- product `(1 - M)⁻¹ (M + D - I)` would give `1 / 4`.
+example : infectionBound (!![0, 0; 1 / 2, 0] : Matrix (Fin 2) (Fin 2) ℝ) ![1 / 2, 1]
+    ![1 / 2, 0] ![1 / 4, 0] = 1 / 2 := by
+  have hM : transitionMatrix (!![0, 0; 1 / 2, 0] : Matrix (Fin 2) (Fin 2) ℝ) ![1 / 2, 1]
+      ![1 / 2, 0] ![1 / 4, 0] = !![1 / 2, 0; 1 / 2, 0] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [transitionMatrix, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply,
+        Matrix.one_apply]
+  have hinv : (1 - !![1 / 2, 0; 1 / 2, 0] : Matrix (Fin 2) (Fin 2) ℝ)⁻¹ = !![2, 0; 1, 1] := by
+    apply inv_eq_left_inv
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+  rw [infectionBound, hM, hinv]
+  norm_num [mulVec, dotProduct, Fin.sum_univ_two, Matrix.mul_apply, diagonal_apply,
+    Matrix.one_apply]
+
+-- New infections on the path `0 → 1 → 2` with healing rates `1, 1, 0` from `x₀ = (1, 0, 0)`:
+-- `m` takes the values `(1, 0, 0)`, `(1, 1/2, 0)` and then `(1, 1/2, 1/4)` forever, so the number
+-- of new infections is `3 / 4`; the value after one step, the largest single node and the
+-- removed mass alone all give `1 / 2`.
+example : newInfections (!![0, 0, 0; 1 / 2, 0, 0; 0, 1 / 2, 0] : Matrix (Fin 3) (Fin 3) ℝ)
+    ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] = 3 / 4 := by
+  set B : Matrix (Fin 3) (Fin 3) ℝ := !![0, 0, 0; 1 / 2, 0, 0; 0, 1 / 2, 0] with hB
+  have h1 : trajectory B ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] 1 = (![0, 1 / 2, 0], ![1, 0, 0]) := by
+    refine Prod.ext ?_ ?_ <;> funext i <;> fin_cases i <;>
+      norm_num [trajectory, step, hB, mulVec, dotProduct, Fin.sum_univ_three]
+  have hfix : step B ![1, 1, 0] (![0, 0, 1 / 4], ![1, 1 / 2, 0]) =
+      (![0, 0, 1 / 4], ![1, 1 / 2, 0]) := by
+    refine Prod.ext ?_ ?_ <;> funext i <;> fin_cases i <;>
+      norm_num [step, hB, mulVec, dotProduct, Fin.sum_univ_three]
+  have h2 : ∀ t, trajectory B ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] (t + 2) =
+      (![0, 0, 1 / 4], ![1, 1 / 2, 0]) := by
+    intro t
+    induction t with
+    | zero =>
+      change step B ![1, 1, 0] (trajectory B ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] 1) = _
+      rw [h1]
+      refine Prod.ext ?_ ?_ <;> funext i <;> fin_cases i <;>
+        norm_num [step, hB, mulVec, dotProduct, Fin.sum_univ_three]
+    | succ t ih =>
+      simp only [trajectory] at ih ⊢
+      rw [show t + 1 + 2 = (t + 2) + 1 by ring, Function.iterate_succ_apply', ih, hfix]
+  have hm : ∀ i t, (trajectory B ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] t).1 i +
+      (trajectory B ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] t).2 i ≤ ![1, 1 / 2, 1 / 4] i := by
+    intro i t
+    rcases t with _ | _ | t
+    · fin_cases i <;> norm_num [trajectory]
+    · rw [h1]; fin_cases i <;> norm_num
+    · rw [h2]; fin_cases i <;> norm_num
+  have hsup : ∀ (i : Fin 3) (t₀ : ℕ),
+      (trajectory B ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] t₀).1 i +
+        (trajectory B ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] t₀).2 i = ![1, 1 / 2, 1 / 4] i →
+      (⨆ t, (trajectory B ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] t).1 i +
+        (trajectory B ![1, 1, 0] ![1, 0, 0] ![0, 0, 0] t).2 i) = ![1, 1 / 2, 1 / 4] i := by
+    intro i t₀ ht₀
+    refine le_antisymm (ciSup_le (hm i)) (le_ciSup_of_le ⟨![1, 1 / 2, 1 / 4] i, ?_⟩ t₀ ht₀.ge)
+    rintro _ ⟨t, rfl⟩
+    exact hm i t
+  have hs0 := hsup 0 0 (by norm_num [trajectory])
+  have hs1 := hsup 1 1 (by rw [h1]; norm_num)
+  have hs2 := hsup 2 2 (by rw [h2 0]; norm_num)
+  rw [newInfections, Fin.sum_univ_three, hs0, hs1, hs2]
+  norm_num
 
 end DomainsTest.Biology.Epidemiology.DiscreteNetworkSIREdgeDeletion

@@ -54,9 +54,9 @@ absolute row sum), and vector norms are the sup norm.
   `‖x(t)‖ ≤ (1 - ε) ^ t ‖x(0)‖`.
 * `step_eq_self_iff`: if every healing rate is positive, the fixed points of the step map are
   exactly the states with no infection.
-* `supermodular_upper_bound`: for a nonempty node set and a candidate set `Q` of deletable edges
-  with `‖M₋ₚ‖ < 1` for every `P ⊆ Q`, the bound, its monotonicity and supermodularity, and, for
-  `ε > 0`, the three consequences of the row-sum condition for every set of deleted edges.
+* `supermodular_upper_bound`: for a nonempty node set and a candidate set `Q` of deletable edges,
+  the bound, its monotonicity and supermodularity when `‖M₋ₚ‖ < 1` for every `P ⊆ Q`, and, for
+  `ε > 0`, the three consequences of the row-sum condition alone for every set of deleted edges.
 
 ## References
 
@@ -551,38 +551,40 @@ private theorem deleteEdges_empty : deleteEdges B ∅ = B :=
 
 /-- **Supermodular upper bound on infections under edge deletion.** Let `Q` be a set of edges.
 Assume `IsFeasible B D x₀ r₀` (nonnegative rates with row sums at most `1`, healing rates in
-`[0, 1]`, nonnegative initial probabilities with `x₀ + r₀ ≤ 1`), that the node set is nonempty,
-and that the `L∞` operator norm of `transitionMatrix (deleteEdges B P) D x₀ r₀` is less than
-`1` for every `P ⊆ Q`. Then:
+`[0, 1]`, nonnegative initial probabilities with `x₀ + r₀ ≤ 1`) and that the node set is
+nonempty. Then:
 
-* `newInfections (deleteEdges B P) D x₀ r₀ ≤ infectionBound (deleteEdges B P) D x₀ r₀` for
-  every `P ⊆ Q`;
-* `P ↦ infectionBound (deleteEdges B P) D x₀ r₀` is non-increasing and supermodular on the
-  subsets of `Q`;
+* if the `L∞` operator norm of `transitionMatrix (deleteEdges B P) D x₀ r₀` is less than `1` for
+  every `P ⊆ Q`, then
+  `newInfections (deleteEdges B P) D x₀ r₀ ≤ infectionBound (deleteEdges B P) D x₀ r₀` for every
+  `P ⊆ Q`, and `P ↦ infectionBound (deleteEdges B P) D x₀ r₀` is non-increasing and
+  supermodular on the subsets of `Q`;
 * if `0 < ε` and `(1 - x₀ i - r₀ i) * ∑ j, B i j ≤ D i - ε` for every node `i`, then for every
   set `P` of edges the `L∞` operator norm of `transitionMatrix (deleteEdges B P) D x₀ r₀` is at
-  most `1 - ε`, a state `s` satisfies `step (deleteEdges B P) D s = s` exactly when `s.1 = 0`,
-  and `‖x(t)‖ ≤ (1 - ε) ^ t * ‖x₀‖` for every time `t` along
+  most `1 - ε`, so the norm condition of the first item holds for every `Q`; a state `s`
+  satisfies `step (deleteEdges B P) D s = s` exactly when `s.1 = 0`; and
+  `‖x(t)‖ ≤ (1 - ε) ^ t * ‖x₀‖` for every time `t` along
   `trajectory (deleteEdges B P) D x₀ r₀`, with the sup norm.
 
 Source: Y. Yi, L. Shan, P. E. Paré and K. H. Johansson, *Edge Deletion Algorithms for
 Minimizing Spread in SIR Epidemic Models*, arXiv:2011.11087v1 (2020), Section 5, Theorem 5.1
 with equation (9), Lemma 5.2 (proof in Appendix A), and Theorem 5.3. -/
-theorem supermodular_upper_bound [Nonempty n] (h : IsFeasible B D x₀ r₀) (Q : Set (n × n))
-    (hQ : ∀ P ⊆ Q, ‖transitionMatrix (deleteEdges B P) D x₀ r₀‖ < 1) :
-    (∀ P ⊆ Q, newInfections (deleteEdges B P) D x₀ r₀ ≤
-        infectionBound (deleteEdges B P) D x₀ r₀) ∧
-      AntitoneOn (fun P => infectionBound (deleteEdges B P) D x₀ r₀) (Set.Iic Q) ∧
-      IsSupermodularOn (fun P => infectionBound (deleteEdges B P) D x₀ r₀) Q ∧
+theorem supermodular_upper_bound [Nonempty n] (h : IsFeasible B D x₀ r₀) (Q : Set (n × n)) :
+    ((∀ P ⊆ Q, ‖transitionMatrix (deleteEdges B P) D x₀ r₀‖ < 1) →
+      (∀ P ⊆ Q, newInfections (deleteEdges B P) D x₀ r₀ ≤
+          infectionBound (deleteEdges B P) D x₀ r₀) ∧
+        AntitoneOn (fun P => infectionBound (deleteEdges B P) D x₀ r₀) (Set.Iic Q) ∧
+        IsSupermodularOn (fun P => infectionBound (deleteEdges B P) D x₀ r₀) Q) ∧
       ∀ ε, 0 < ε → (∀ i, (1 - x₀ i - r₀ i) * ∑ j, B i j ≤ D i - ε) →
         (∀ P, ‖transitionMatrix (deleteEdges B P) D x₀ r₀‖ ≤ 1 - ε) ∧
         (∀ P (s : (n → ℝ) × (n → ℝ)), step (deleteEdges B P) D s = s ↔ s.1 = 0) ∧
         ∀ P t, ‖(trajectory (deleteEdges B P) D x₀ r₀ t).1‖ ≤ (1 - ε) ^ t * ‖x₀‖ := by
-  have hM0 : ‖transitionMatrix B D x₀ r₀‖ < 1 := by
-    simpa [deleteEdges_empty] using hQ ∅ (Set.empty_subset Q)
-  obtain ⟨ha, hs⟩ := infectionBound_deleteEdges h hM0 Q
-  refine ⟨fun P hP => newInfections_le_infectionBound (h.deleteEdges P) (hQ P hP),
-    ha.antitoneOn _, hs, fun ε hε hc => ?_⟩
+  refine ⟨fun hQ => ?_, fun ε hε hc => ?_⟩
+  · have hM0 : ‖transitionMatrix B D x₀ r₀‖ < 1 := by
+      simpa [deleteEdges_empty] using hQ ∅ (Set.empty_subset Q)
+    obtain ⟨ha, hs⟩ := infectionBound_deleteEdges h hM0 Q
+    exact ⟨fun P hP => newInfections_le_infectionBound (h.deleteEdges P) (hQ P hP),
+      ha.antitoneOn _, hs⟩
   have hk : ∀ i, 0 ≤ 1 - x₀ i - r₀ i := fun i => by linarith [h.total_le i]
   have hcP : ∀ P i, (1 - x₀ i - r₀ i) * ∑ j, deleteEdges B P i j ≤ D i - ε := fun P i =>
     (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ => deleteEdges_apply_le h P i j)
