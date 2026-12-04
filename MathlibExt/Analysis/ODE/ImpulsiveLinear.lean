@@ -18,7 +18,7 @@ import Mathlib.Order.Filter.AtTopBot.Floor
 
 A scalar function `x` is *pulsed* with fraction `θ` and period `τ` (`IsPulsed`) when it is
 left-continuous at the pulse times `kτ`, `k ≥ 1`, and jumps to `(1 - θ) x(kτ)` right after every
-pulse time `kτ`, `k ≥ 0`. The linear impulsive equation
+pulse time `kτ`, `k ≥ 0`. For `b > 0`, `τ > 0` and `0 ≤ θ ≤ 1`, the linear impulsive equation
 
   `u'(t) = a - b u(t)` for `t ≠ kτ`, `u(kτ⁺) = (1 - θ) u(kτ)`,
 
@@ -31,8 +31,8 @@ where `u*` (`fixedPoint`) solves `u* = (1 - θ) (a / b + (u* - a / b) e^{-bτ})`
 fixed-point equation of the stroboscopic map sampled right after the pulses
 (`fixedPoint_eq_stroboscopic`). The periodic solution
 attracts every solution exponentially (`abs_sub_periodicSolution_le`), so it is the only
-`τ`-periodic solution (`eq_periodicSolution_of_periodic`). Its largest value, taken just before
-each pulse, is `(a / b) (1 - e^{-bτ}) / (1 - (1 - θ) e^{-bτ})` (`periodicMax`).
+`τ`-periodic solution (`eq_periodicSolution_of_periodic`). For `a ≥ 0` its largest value, taken
+just before each pulse, is `(a / b) (1 - e^{-bτ}) / (1 - (1 - θ) e^{-bτ})` (`periodicMax`).
 
 Differential inequalities compare with the periodic solution in the same way: if
 `x' ≤ a - b x` between the pulses from the pulse time `k₀τ` on, then
@@ -49,12 +49,12 @@ pulses decays like `e^{-bt}` as long as no jump raises it.
 ## Main results
 
 * `isSolution_periodicSolution`, `periodicSolution_add_period`, `periodicSolution_pos`:
-  the periodic solution is a positive `τ`-periodic solution.
+  the periodic solution is a `τ`-periodic solution, positive when `a > 0` and `θ < 1`.
 * `fixedPoint_eq_stroboscopic`, `one_sub_mul_periodicMax`: `u*` is a fixed point of the
   stroboscopic map, and the pulse maps `periodicMax` to `u*`.
 * `periodicSolution_mul_period`, `fixedPoint_le_periodicSolution`,
-  `periodicSolution_le_periodicMax`, `periodicMax_le`: its range lies between `u*` and its value
-  at the pulse times, `periodicMax`, which is at most `a / b`.
+  `periodicSolution_le_periodicMax`, `periodicMax_le`: for `a ≥ 0` its range lies between `u*` and
+  its value at the pulse times, `periodicMax`, which is at most `a / b`.
 * `periodicSolution_const_mul`: it is linear in the input rate `a`.
 * `abs_sub_periodicSolution_le`, `tendsto_sub_periodicSolution`: every solution approaches it
   exponentially.
@@ -121,9 +121,10 @@ pulse vaccination and distributed time delay", Journal of Biomedicine and Biotec
 noncomputable def periodicSolution (a b θ τ t : ℝ) : ℝ :=
   a / b + (fixedPoint a b θ τ - a / b) * exp (-b * (t - (⌈t / τ⌉ - 1) * τ))
 
-/-- **Largest value of the periodic solution.**
+/-- **Value of the periodic solution at the pulse times.**
 `(a / b) (1 - e^{-bτ}) / (1 - (1 - θ) e^{-bτ})`, the value of the periodic solution at the pulse
-times (`periodicSolution_mul_period`).
+times (`periodicSolution_mul_period`) and, for `a ≥ 0`, its largest value
+(`periodicSolution_le_periodicMax`).
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007

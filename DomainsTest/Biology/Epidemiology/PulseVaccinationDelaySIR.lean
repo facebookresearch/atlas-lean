@@ -28,7 +28,11 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 * Changing the history of that constant solution at the single time `-1` (in `S` or in `I`)
   breaks continuity, so the changed pairs are not solutions.
 * Parameter sets, each changing one or two parameters of `pA`, that violate a standing
-  assumption.
+  assumption, and `pA` with `R₀ = 1`, the boundary case of Corollary 1, which satisfies them.
+* `pY`: `μ = R₀ = 0`, `h = 1`, `f = 1`, `θ = 1/2`, `τ = 1`, so that `S' = 0` and `I' = -I`:
+  `(0, e^{-t})` is a solution (the infected do not jump at the pulses); with the bump
+  `max 0 (t (1 - t))`, `(bump, 0)` fails only the susceptible equation and `(0, bump)` only the
+  infected equation, each only on the first period `(0, 1)`.
 -/
 
 @[expose] public section
@@ -316,5 +320,69 @@ theorem not_admissible_kernel : ¬ ({ pA with f := fun _ => 1 } : Params).Admiss
     have := log_lt_sub_one_of_pos (show (0 : ℝ) < 3 by norm_num) (by norm_num)
     linarith
   linarith
+
+
+/-- `pA` with `R₀ = 1`, the boundary case of Corollary 1, satisfies the standing assumptions. -/
+theorem pA_R₀_one_admissible : ({ pA with R₀ := 1 } : Params).Admissible where
+  μ_pos := pA_admissible.μ_pos
+  R₀_pos := one_pos
+  h_pos := pA_admissible.h_pos
+  θ_pos := pA_admissible.θ_pos
+  θ_lt_one := pA_admissible.θ_lt_one
+  τ_pos := pA_admissible.τ_pos
+  kernel := pA_admissible.kernel
+
+/-- `μ = 0`, `R₀ = 0`, `h = 1`, `f = 1`, `θ = 1/2`, `τ = 1`: the equations decouple into `S' = 0`
+and `I' = -I`. -/
+noncomputable def pY : Params where
+  μ := 0
+  R₀ := 0
+  h := 1
+  f := fun _ => 1
+  θ := 1 / 2
+  τ := 1
+
+private theorem pY_incidence (S I : ℝ → ℝ) (t : ℝ) : pY.incidence S I t = 0 := by
+  simp [Params.incidence, pY]
+
+/-- `(0, e^{-t})` solves `pY`: the infected do not jump at the pulses. -/
+theorem pY_isSolution_exp : pY.IsSolution (fun _ => 0) (fun t => exp (-t)) := by
+  refine ⟨⟨fun k => continuousWithinAt_const, fun k => ?_⟩, fun k t _ => ?_, fun k t _ => ?_,
+    continuousOn_const, (by fun_prop : Continuous fun t : ℝ => exp (-t)).continuousOn⟩
+  · rw [mul_zero]; exact tendsto_const_nhds
+  · exact (hasDerivAt_const t (0 : ℝ)).congr_deriv (by rw [pY_incidence]; simp [pY])
+  · exact (hasDerivAt_neg t).exp.congr_deriv (by rw [pY_incidence]; ring)
+
+/-- The bump `max 0 (t (1 - t))`, positive on `(0, 1)` and `0` elsewhere. -/
+noncomputable def bump (t : ℝ) : ℝ := max 0 (t * (1 - t))
+
+private theorem hasDerivAt_bump_quarter : HasDerivAt bump (1 / 2) (1 / 4) := by
+  have hd := (hasDerivAt_id' (1 / 4 : ℝ)).mul ((hasDerivAt_id' (1 / 4 : ℝ)).const_sub 1)
+  have hev : bump =ᶠ[𝓝 (1 / 4)] fun y => y * (1 - y) := by
+    filter_upwards [Ioo_mem_nhds (show (0 : ℝ) < 1 / 4 by norm_num)
+      (show (1 / 4 : ℝ) < 1 by norm_num)] with s hs
+    rw [bump]
+    exact max_eq_right (mul_nonneg hs.1.le (by linarith [hs.2]))
+  exact (hd.congr_of_eventuallyEq hev).congr_deriv (by norm_num)
+
+private theorem quarter_mem :
+    (1 / 4 : ℝ) ∈ Ioo (((0 : ℕ) : ℝ) * pY.τ) ((((0 : ℕ) : ℝ) + 1) * pY.τ) := by
+  simp only [pY, CharP.cast_eq_zero, zero_mul, zero_add, one_mul]; constructor <;> norm_num
+
+/-- `(bump, 0)` fails only the susceptible equation, and only on the first period `(0, 1)`:
+`S'(1/4) = 1/2`, while the model asks for `0`. -/
+theorem pY_not_isSolution_bump_S : ¬ pY.IsSolution bump (fun _ => 0) := by
+  intro h
+  have := (h.hasDerivAt_S 0 _ quarter_mem).unique hasDerivAt_bump_quarter
+  rw [pY_incidence] at this
+  norm_num [pY] at this
+
+/-- `(0, bump)` fails only the infected equation, and only on the first period `(0, 1)`:
+`I'(1/4) = 1/2`, while the model asks for `-I(1/4) = -3/16`. -/
+theorem pY_not_isSolution_bump_I : ¬ pY.IsSolution (fun _ => 0) bump := by
+  intro h
+  have := (h.hasDerivAt_I 0 _ quarter_mem).unique hasDerivAt_bump_quarter
+  rw [pY_incidence, bump] at this
+  norm_num at this
 
 end DomainsTest.Biology.Epidemiology.PulseVaccinationDelaySIR

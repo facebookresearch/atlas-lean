@@ -24,6 +24,10 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 * The constant `1` changed to `5` at `t = 0` is not continuous, so it is not a solution.
 * The trivial solution of `y' = -6 y + 3 ∫₀⁴ y(t - s)/2 ds` is not globally asymptotically
   stable: the constant `1` is a solution.
+* The ramp `s/2`, which vanishes at `0`, is a delay kernel on `[0, 2]`.
+* With `a₂ = 0`, `e^{-2 max(t, 0)}`, which has a corner at `0`, solves `y' = -2 y`; the constant `1`
+  changed to `5` at the past time `-1` satisfies the equation at every `t > 0` but is not
+  continuous, so it is not a solution.
 -/
 
 @[expose] public section
@@ -119,6 +123,38 @@ theorem not_isGloballyAsymptoticallyStable :
     ¬ IsGloballyAsymptoticallyStable 6 3 4 (fun _ => 1 / 2) := by
   intro h
   have := tendsto_nhds_unique (h.2 _ isSolution_const) tendsto_const_nhds
+  norm_num at this
+
+
+/-- The ramp `s/2` vanishes at `0` and is a delay kernel on `[0, 2]`. -/
+theorem isDelayKernel_ramp : IsDelayKernel 2 (fun s => s / 2) :=
+  ⟨fun _ hs => div_nonneg hs.1 two_pos.le, (continuous_id.div_const 2).intervalIntegrable _ _,
+    by rw [intervalIntegral.integral_div, integral_id]; norm_num⟩
+
+/-- With `a₂ = 0`, `e^{-2 max(t, 0)}`, constant before `0` with a corner at `0`, solves
+`y' = -2 y` at every `t > 0`: no derivative is asked at `t = 0`. -/
+theorem isSolution_corner :
+    IsSolution 2 0 4 (fun _ => 1 / 2) (fun t => exp (-2 * max t 0)) := by
+  refine ⟨by fun_prop, fun t ht => ?_⟩
+  have hev : (fun t => exp (-2 * max t 0)) =ᶠ[𝓝 t] fun t => exp (-2 * t) := by
+    filter_upwards [Ioi_mem_nhds ht] with s hs
+    rw [max_eq_left (le_of_lt hs)]
+  have hd : HasDerivAt (fun t => exp (-2 * t)) (exp (-2 * t) * (-2 * 1)) t :=
+    ((hasDerivAt_id t).const_mul (-2)).exp
+  refine (hd.congr_of_eventuallyEq hev).congr_deriv ?_
+  simp only [max_eq_left ht.le]; ring
+
+/-- The constant `1` changed to `5` at the single past time `-1` satisfies
+`y' = -6 y + 3 ∫₀⁴ y(t - s)/2 ds` at every `t > 0`, but its history is not continuous, so it is
+not a solution. -/
+theorem not_isSolution_historyJump :
+    ¬ IsSolution 6 3 4 (fun _ => 1 / 2) (fun t => if t = -1 then 5 else 1) := by
+  intro h
+  have h1 := (h.1.tendsto (-1)).mono_left (nhdsWithin_le_nhds (s := {(-1 : ℝ)}ᶜ))
+  have hev : (fun t : ℝ => if t = -1 then (5 : ℝ) else 1) =ᶠ[𝓝[≠] (-1)] fun _ => 1 := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    simp [show t ≠ -1 from ht]
+  have := tendsto_nhds_unique (h1.congr' hev) tendsto_const_nhds
   norm_num at this
 
 end MathlibExtTest.Analysis.ODE.DistributedDelayLinear
