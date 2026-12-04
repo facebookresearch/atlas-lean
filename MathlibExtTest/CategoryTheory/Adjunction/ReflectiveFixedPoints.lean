@@ -10,6 +10,7 @@ module
 import MathlibExt.CategoryTheory.Adjunction.ReflectiveFixedPoints
 import MathlibExt.CategoryTheory.Monad.FixedPointsExponentialIdeal
 import MathlibExt.CategoryTheory.Cohesive.Basic
+import Mathlib.CategoryTheory.Monoidal.Types.Basic
 
 /-!
 # Tests of fixed objects of an adjunction with a fully faithful right adjoint
@@ -114,6 +115,53 @@ example [CartesianMonoidalCategory C] [MonoidalClosed C]
     ExponentialIdeal q.toMonad.fixedPointInclusion := inferInstance
 
 end FullyFaithful
+
+section Padding
+
+/-- The adjunction `tensorRight PUnit ⊣ 𝟭` on `Type u`, with unit `x ↦ (x, PUnit.unit)` and
+counit `Prod.fst`: its right adjoint is fully faithful and every type is fixed, but its unit and
+counit are not identities. -/
+abbrev pad : tensorUnitRight (Type u) ⊣ 𝟭 (Type u) :=
+  Adjunction.id.ofNatIsoLeft (rightUnitorNatIso (Type u)).symm
+
+-- `ULift Bool`, which the truncation monad does not fix, is fixed here.
+example : pad.toMonad.fixedPointProperty (ULift.{u} Bool) :=
+  inferInstanceAs (IsIso (pad.unit.app (ULift.{u} Bool)))
+
+example (X : Type u) : (pad.toMonad.toFixedPoints.obj X).obj = (X ⊗ 𝟙_ (Type u)) := rfl
+
+example (X : Type u) (x : X) :
+    pad.toMonad.fixedPointsAdjunction.unit.app X x = (x, PUnit.unit) := rfl
+
+example (Y : Type u) : (pad.fixedPointsEquivalence.functor.obj Y).obj = Y := rfl
+
+example (X : pad.toMonad.FixedPoints) :
+    pad.fixedPointsEquivalence.inverse.obj X = (X.obj ⊗ 𝟙_ (Type u)) := rfl
+
+-- The unit of the equivalence is `y ↦ (y, PUnit.unit)`, the inverse of the counit `Prod.fst`.
+theorem pad_unitIso_hom_app (Y : Type u) :
+    pad.fixedPointsEquivalence.unitIso.hom.app Y = (ρ_ Y).inv := by
+  rw [fixedPointsEquivalence_unitIso_hom_app]
+  exact IsIso.inv_eq_of_inv_hom_id (by simp)
+
+example (Y : Type u) (y : Y) :
+    pad.fixedPointsEquivalence.unitIso.hom.app Y y = (y, PUnit.unit) := by
+  rw [pad_unitIso_hom_app]
+  rfl
+
+-- The counit of the equivalence at a fixed object has carrier `Prod.fst`, the inverse of the unit
+-- of `pad`.
+theorem pad_counitIso_hom_app_hom (X : pad.toMonad.FixedPoints) :
+    (pad.fixedPointsEquivalence.counitIso.hom.app X).hom = (ρ_ X.obj).hom := by
+  rw [fixedPointsEquivalence_counitIso_hom_app_hom]
+  exact IsIso.inv_eq_of_inv_hom_id (by simp)
+
+example (X : pad.toMonad.FixedPoints) (p : X.obj ⊗ 𝟙_ (Type u)) :
+    (pad.fixedPointsEquivalence.counitIso.hom.app X).hom p = p.1 := by
+  rw [pad_counitIso_hom_app_hom]
+  rfl
+
+end Padding
 
 section Cohesive
 

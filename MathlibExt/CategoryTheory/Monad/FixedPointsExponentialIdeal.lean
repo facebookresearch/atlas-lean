@@ -127,55 +127,59 @@ theorem fixedPointInclusion_exponentialIdeal [MonoidalClosed C]
 `B` be a fixed object of `T` such that `B.obj` is closed in `C` and `B.obj ⟹ Y.obj` is fixed by
 `T` for every fixed object `Y` (hypothesis `h`). Then `B` is closed in `T.FixedPoints`,
 with the Cartesian monoidal structure of `C`: `ihom B` sends a fixed object `Y` to `B.obj ⟹ Y.obj`
-and a morphism `f` to `(ihom B.obj).map f.hom`, the unit at `Y` has carrier
-`(ihom.coev B.obj).app Y.obj`, and the counit at `Y` has carrier `(ihom.ev B.obj).app Y.obj`. -/
+and a morphism `f` to `(ihom B.obj).map f.hom`. The adjunction is the restriction
+(`Adjunction.restrictFullyFaithful`) of `ihom.adjunction B.obj` along the inclusion of the fixed
+objects; its unit at `Y` has carrier `(ihom.coev B.obj).app Y.obj`, and its counit at `Y` has
+carrier `(ihom.ev B.obj).app Y.obj`. -/
 @[instance_reducible]
 def fixedPointsClosed (B : T.FixedPoints) [Closed B.obj]
     (h : ∀ Y : T.FixedPoints, T.fixedPointProperty ((ihom B.obj).obj Y.obj)) : Closed B where
   rightAdj := T.fixedPointProperty.lift (T.fixedPointInclusion ⋙ ihom B.obj) fun Y ↦ h Y
-  adj :=
-    { unit :=
-        { app Y := ObjectProperty.homMk ((ihom.coev B.obj).app Y.obj)
-          naturality {Y Y'} f := by
-            apply ObjectProperty.hom_ext
-            change f.hom ≫ (ihom.coev B.obj).app Y'.obj =
-              (ihom.coev B.obj).app Y.obj ≫ (ihom B.obj).map (B.obj ◁ f.hom)
-            exact ihom.coev_naturality B.obj f.hom }
-      counit :=
-        { app Y := ObjectProperty.homMk ((ihom.ev B.obj).app Y.obj)
-          naturality {Y Y'} f := by
-            apply ObjectProperty.hom_ext
-            change B.obj ◁ (ihom B.obj).map f.hom ≫ (ihom.ev B.obj).app Y'.obj =
-              (ihom.ev B.obj).app Y.obj ≫ f.hom
-            exact ihom.ev_naturality B.obj f.hom }
-      left_triangle_components Y := by
-        apply ObjectProperty.hom_ext
-        change B.obj ◁ (ihom.coev B.obj).app Y.obj ≫ (ihom.ev B.obj).app (B.obj ⊗ Y.obj) =
-          𝟙 (B.obj ⊗ Y.obj)
-        exact ihom.ev_coev B.obj Y.obj
-      right_triangle_components Y := by
-        apply ObjectProperty.hom_ext
-        change (ihom.coev B.obj).app ((ihom B.obj).obj Y.obj) ≫
-            (ihom B.obj).map ((ihom.ev B.obj).app Y.obj) = 𝟙 ((ihom B.obj).obj Y.obj)
-        exact ihom.coev_ev B.obj Y.obj }
+  adj := (ihom.adjunction B.obj).restrictFullyFaithful T.fixedPointProperty.fullyFaithfulι
+    T.fixedPointProperty.fullyFaithfulι (Iso.refl _) (Iso.refl _)
+
+variable (B : T.FixedPoints) [Closed B.obj]
+  (h : ∀ Y : T.FixedPoints, T.fixedPointProperty ((ihom B.obj).obj Y.obj))
+
+/-- The unit of `T.fixedPointsClosed B h` at a fixed object `Y` has carrier
+`(ihom.coev B.obj).app Y.obj`. -/
+@[simp]
+theorem fixedPointsClosed_unit_app_hom (Y : T.FixedPoints) :
+    ((T.fixedPointsClosed B h).adj.unit.app Y).hom = (ihom.coev B.obj).app Y.obj := by
+  change T.fixedPointProperty.ι.map (((ihom.adjunction B.obj).restrictFullyFaithful
+    T.fixedPointProperty.fullyFaithfulι T.fixedPointProperty.fullyFaithfulι (L := tensorLeft B)
+    (R := (T.fixedPointsClosed B h).rightAdj) (Iso.refl _) (Iso.refl _)).unit.app Y) = _
+  rw [Adjunction.map_restrictFullyFaithful_unit_app]
+  simp
+
+/-- The counit of `T.fixedPointsClosed B h` at a fixed object `Y` has carrier
+`(ihom.ev B.obj).app Y.obj`. -/
+@[simp]
+theorem fixedPointsClosed_counit_app_hom (Y : T.FixedPoints) :
+    ((T.fixedPointsClosed B h).adj.counit.app Y).hom = (ihom.ev B.obj).app Y.obj := by
+  change T.fixedPointProperty.ι.map (((ihom.adjunction B.obj).restrictFullyFaithful
+    T.fixedPointProperty.fullyFaithfulι T.fixedPointProperty.fullyFaithfulι (L := tensorLeft B)
+    (R := (T.fixedPointsClosed B h).rightAdj) (Iso.refl _) (Iso.refl _)).counit.app Y) = _
+  rw [Adjunction.map_restrictFullyFaithful_counit_app]
+  change 𝟙 _ ≫ B.obj ◁ 𝟙 ((ihom B.obj).obj Y.obj) ≫ (ihom.ev B.obj).app Y.obj = _
+  simp
 
 /-- The Hom equivalence of `T.fixedPointsClosed B h` sends `f : B ⊗ Y ⟶ Z` to the morphism with
 carrier `curry f.hom`. -/
-theorem fixedPointsClosed_homEquiv_apply_hom (B : T.FixedPoints) [Closed B.obj]
-    (h : ∀ Y : T.FixedPoints, T.fixedPointProperty ((ihom B.obj).obj Y.obj))
-    {Y Z : T.FixedPoints} (f : B ⊗ Y ⟶ Z) :
+theorem fixedPointsClosed_homEquiv_apply_hom {Y Z : T.FixedPoints} (f : B ⊗ Y ⟶ Z) :
     ((T.fixedPointsClosed B h).adj.homEquiv Y Z f).hom = curry f.hom := by
-  rw [Adjunction.homEquiv_unit]
+  rw [Adjunction.homEquiv_unit, ObjectProperty.FullSubcategory.comp_hom,
+    fixedPointsClosed_unit_app_hom]
   rfl
 
 /-- The inverse Hom equivalence of `T.fixedPointsClosed B h` sends
 `g : Y ⟶ (T.fixedPointsClosed B h).rightAdj.obj Z` to the morphism with carrier
 `uncurry g.hom`. -/
-theorem fixedPointsClosed_homEquiv_symm_apply_hom (B : T.FixedPoints) [Closed B.obj]
-    (h : ∀ Y : T.FixedPoints, T.fixedPointProperty ((ihom B.obj).obj Y.obj))
-    {Y Z : T.FixedPoints} (g : Y ⟶ (T.fixedPointsClosed B h).rightAdj.obj Z) :
+theorem fixedPointsClosed_homEquiv_symm_apply_hom {Y Z : T.FixedPoints}
+    (g : Y ⟶ (T.fixedPointsClosed B h).rightAdj.obj Z) :
     (((T.fixedPointsClosed B h).adj.homEquiv Y Z).symm g).hom = uncurry g.hom := by
-  rw [Adjunction.homEquiv_counit]
+  rw [Adjunction.homEquiv_counit, ObjectProperty.FullSubcategory.comp_hom,
+    fixedPointsClosed_counit_app_hom]
   rfl
 
 end CategoryTheory.Monad

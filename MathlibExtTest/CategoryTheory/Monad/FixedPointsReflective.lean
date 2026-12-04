@@ -178,11 +178,13 @@ example (Y : T.FixedPoints) :
 
 example (Y : T.FixedPoints) :
     letI := T.fixedPointsClosed B (ihomFixed T B)
-    ((ihom.coev B).app Y).hom = (ihom.coev B.obj).app Y.obj := rfl
+    ((ihom.coev B).app Y).hom = (ihom.coev B.obj).app Y.obj :=
+  T.fixedPointsClosed_unit_app_hom B _ Y
 
 example (Y : T.FixedPoints) :
     letI := T.fixedPointsClosed B (ihomFixed T B)
-    ((ihom.ev B).app Y).hom = (ihom.ev B.obj).app Y.obj := rfl
+    ((ihom.ev B).app Y).hom = (ihom.ev B.obj).app Y.obj :=
+  T.fixedPointsClosed_counit_app_hom B _ Y
 
 example {Y Z : T.FixedPoints} (f : B ⊗ Y ⟶ Z) :
     letI := T.fixedPointsClosed B (ihomFixed T B)

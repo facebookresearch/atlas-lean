@@ -10,6 +10,7 @@ module
 import MathlibExt.CategoryTheory.Monoidal.Closed.RightAdjointInternalHom
 import MathlibExt.CategoryTheory.Monad.FixedPointsExponentialIdeal
 import MathlibExt.CategoryTheory.Cohesive.Basic
+import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Tests of internal Homs into the image of a right adjoint
@@ -129,12 +130,66 @@ example (Y : T.FixedPoints) :
     · rw [Category.assoc, prodComparison_snd, h₂, Category.assoc, whiskerLeft_snd,
         ← Category.assoc, whiskerRight_snd]
       rfl
+  have hev : ((ihom.ev (T.toFixedPoints.obj A)).app Y).hom = (ihom.ev (T.obj A)).app Y.obj :=
+    T.fixedPointsClosed_counit_app_hom _ _ Y
   change T.η.app (A ⊗ B) ≫ prodComparison T.toFunctor A B ≫ T.obj A ◁ inv (T.η.app B) ≫
-      (ihom.ev (T.obj A)).app Y.obj = uncurry ((pre (B := A) (T.η.app A)).app Y.obj)
-  rw [uncurry_pre, reassoc_of% key, ← MonoidalCategory.whiskerLeft_comp_assoc, IsIso.hom_inv_id,
-    MonoidalCategory.whiskerLeft_id, Category.id_comp]
+      ((ihom.ev (T.toFixedPoints.obj A)).app Y).hom = uncurry ((pre (B := A) (T.η.app A)).app Y.obj)
+  rw [hev, uncurry_pre, reassoc_of% key, ← MonoidalCategory.whiskerLeft_comp_assoc,
+    IsIso.hom_inv_id, MonoidalCategory.whiskerLeft_id, Category.id_comp]
 
 end FixedPoints
+
+section Padding
+
+/-- The adjunction `tensorRight PUnit ⊣ 𝟭` on `Type u`, with unit `x ↦ (x, PUnit.unit)` and
+counit `Prod.fst`: a reflection of `Type u` in which every type is fixed but whose unit, counit and
+comparison isomorphisms are not identities. -/
+abbrev pad : tensorUnitRight (Type u) ⊣ 𝟭 (Type u) :=
+  Adjunction.id.ofNatIsoLeft (rightUnitorNatIso (Type u)).symm
+
+instance : Limits.PreservesLimitsOfShape (Discrete Limits.WalkingPair) (tensorUnitRight (Type u)) :=
+  Limits.preservesLimitsOfShape_of_natIso (rightUnitorNatIso (Type u)).symm
+
+example (X : Type u) (x : X) : pad.unit.app X x = (x, PUnit.unit) := rfl
+
+example (Y : Type u) (p : Y ⊗ 𝟙_ (Type u)) : pad.counit.app Y p = p.1 := rfl
+
+-- The inverse component `(A × PUnit ⟶ Y) ⟶ (A ⟶ Y)` inserts `PUnit.unit`.
+theorem pad_inv_app (A Y : Type u) (h : A ⊗ 𝟙_ (Type u) ⟶ Y) :
+    (pad.rightInternalHomIso A).inv.app Y h = ↾fun a ↦ h (a, PUnit.unit) := by
+  rw [rightInternalHomIso_inv_app]
+  rfl
+
+theorem pad_inv_app_fst (A Y : Type u) (g : A ⟶ Y) :
+    (pad.rightInternalHomIso A).inv.app Y (↾fun p : A ⊗ 𝟙_ (Type u) ↦ g p.1) = g := by
+  rw [pad_inv_app]
+  rfl
+
+-- The forward component `(A ⟶ Y) ⟶ (A × PUnit ⟶ Y)` precomposes with `Prod.fst`.
+theorem pad_hom_app (A Y : Type u) (g : A ⟶ Y) :
+    (pad.rightInternalHomIso A).hom.app Y g = ↾fun p : A ⊗ 𝟙_ (Type u) ↦ g p.1 := by
+  conv_lhs => rw [← pad_inv_app_fst A Y g]
+  exact Iso.inv_hom_id_apply ((pad.rightInternalHomIso A).app Y) _
+
+-- Different maps have different comparisons: negation and the identity of `ULift Bool`.
+example : (pad.rightInternalHomIso (ULift.{u} Bool)).hom.app (ULift.{u} Bool)
+      (↾fun b ↦ ⟨!b.down⟩) ≠
+    (pad.rightInternalHomIso (ULift.{u} Bool)).hom.app (ULift.{u} Bool) (𝟙 _) := by
+  rw [pad_hom_app, pad_hom_app]
+  intro h
+  have := congrArg
+    (fun f : ULift.{u} Bool ⊗ 𝟙_ (Type u) ⟶ ULift.{u} Bool ↦ (f (⟨true⟩, PUnit.unit)).down) h
+  simp at this
+
+example : (pad.rightInternalHomIso (ULift.{u} Bool)).inv.app (ULift.{u} Bool)
+      (↾fun p ↦ ⟨!p.1.down⟩) ≠
+    (pad.rightInternalHomIso (ULift.{u} Bool)).inv.app (ULift.{u} Bool) (↾fun p ↦ p.1) := by
+  rw [pad_inv_app, pad_inv_app]
+  intro h
+  have := congrArg (fun f : ULift.{u} Bool ⟶ ULift.{u} Bool ↦ (f ⟨true⟩).down) h
+  simp at this
+
+end Padding
 
 section Cohesive
 
