@@ -18,8 +18,8 @@ import all MathlibExt.GraphTheory.SnortOppositionsExistsLargeTreeSnortSecondPlay
 The `n`-firework `firework G u v n` adds `n` leaves to the vertex `u` of `G` and `n` leaves to
 the vertex `v`. This module defines Snort response pairs and proves that the second player wins
 Snort on the `n`-firework when `|V(G)| ≤ n`, the distance from `u` to `v` is at least `3`, and
-`(u, v)` and `(v, u)` are both response pairs: the position in which one player has coloured `u`
-and the other `v` is lost by whoever moves next.
+`(u, v)` is a response pair: the position in which one player has coloured `u` and the other `v`
+is lost by whoever moves next.
 
 The second player answers the first move with `u` or `v`; one of them is legal, as no vertex is
 adjacent or equal to both. Once the first player has coloured the other one of `u` and `v`, at
@@ -32,11 +32,10 @@ where the leaves that both players may still colour count only by their parity.
 
 ## Main results
 
-* `IsSnortResponsePair G u v`: `u ≠ v`, `u` and `v` are not adjacent, and the first player,
-  having coloured `u` while the second player coloured `v`, loses when moving next.
-* `snortSecondPlayerWins_firework`: the second player wins Snort on the `n`-firework of `G` at
-  `(u, v)` when `(u, v)` and `(v, u)` are both response pairs, the distance from `u` to `v` is at
-  least `3` and `|V(G)| ≤ n`.
+* `IsSnortResponsePair G u v`: `u ≠ v`, `u` and `v` are not adjacent, and the position in which
+  the first player has coloured `u` and the second player `v` is lost by whoever moves next.
+* `snortSecondPlayerWins_firework`: the second player wins Snort on the `n`-firework of `G` at a
+  response pair `(u, v)` whose distance is at least `3`, when `|V(G)| ≤ n`.
 
 ## References
 
@@ -53,18 +52,21 @@ variable {V : Type*}
 
 /-- **Snort response pairs.** In Snort on a finite graph $G$, a pair $(u, v)$ of vertices is a
 response pair if $u \neq v$, $u$ and $v$ are not adjacent (so the first player colouring $u$ and
-the second answering $v$ is legal), and the first player, now to move, loses from the position
-in which the first player has coloured $u$ and the second player has coloured $v$.
+the second answering $v$ is legal), and the position in which the first player has coloured $u$
+and the second player has coloured $v$ is lost by whoever moves next: by the first player if the
+first player is to move there, and by the second player if the second player is.
 
-The outcome is computed with a bound of $|V(G)| - 2$ further moves, the number of uncoloured
+The outcomes are computed with a bound of $|V(G)| - 2$ further moves, the number of uncoloured
 vertices, so the bound never cuts the game short.
 
 Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Section 3 (response
-pair). -/
+Related to SNORT*, INTEGERS 26 (2026), Article G2, Definition 3, which asks that the position
+after the two moves be a second-player win. The source defines response pairs only on graphs on
+which the second player wins Snort; this definition applies to every finite graph. -/
 def IsSnortResponsePair [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (u v : V) : Prop :=
-  u ≠ v ∧ ¬ G.Adj u v ∧ snortMoverWins G (Fintype.card V - 2) {u} {v} = false
+  u ≠ v ∧ ¬ G.Adj u v ∧ snortMoverWins G (Fintype.card V - 2) {u} {v} = false ∧
+    snortMoverWins G (Fintype.card V - 2) {v} {u} = false
 
 instance [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) (n : ℕ) :
     DecidableRel (firework G u v n).Adj := by
@@ -719,33 +721,29 @@ private theorem fw_loses_after_reply [DecidableRel (firework G u v n).Adj] (huv 
 
 end Firework
 
-/-- **Second-player wins on fireworks in Snort.** Let $G$ be a finite simple graph and let $u$
-and $v$ be vertices of $G$ whose distance in $G$ is at least $3$ (infinite distance, when $u$
-and $v$ lie in different components, is allowed) such that both $(u, v)$ and $(v, u)$ are
-response pairs of $G$: after the first player colours one of $u$ and $v$ and the second player
-colours the other, the first player, now to move, loses. Then for every natural number $n$ at
-least the number $|V(G)|$ of vertices of $G$, the second player wins Snort on the $n$-firework
-of $G$ at $(u, v)$.
+/-- **Second-player wins on fireworks in Snort.** Let $G$ be a finite simple graph and let
+$(u, v)$ be a response pair of $G$ whose distance in $G$ is at least $3$ (infinite distance, when
+$u$ and $v$ lie in different components, is allowed). Then for every natural number $n$ at least
+the number $|V(G)|$ of vertices of $G$, the second player wins Snort on the $n$-firework of $G$
+at $(u, v)$.
 
-The source calls $(u, v)$ a response pair when the position left after these two moves is a
-second-player win, that is, lost by whoever moves next; it remarks that $(v, u)$ is then a
-response pair too, and its proof uses both orders. The hypothesis that the second player wins
-Snort on $G$, under which the source defines response pairs, is not needed.
+The source also assumes that the second player wins Snort on $G$, as it defines response pairs
+only on such graphs; the proof does not use it.
 
 Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
 Related to SNORT*, INTEGERS 26 (2026), Article G2, Theorem 4. -/
 public theorem snortSecondPlayerWins_firework [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) (huv : IsSnortResponsePair G u v)
-    (hvu : IsSnortResponsePair G v u) (hdist : 3 ≤ G.edist u v) (n : ℕ)
-    (hn : Fintype.card V ≤ n) [DecidableRel (firework G u v n).Adj] :
+    (hdist : 3 ≤ G.edist u v) (n : ℕ) (hn : Fintype.card V ≤ n)
+    [DecidableRel (firework G u v n).Adj] :
     SnortSecondPlayerWins (firework G u v n) := by
   have hne : u ≠ v := huv.1
   have hpair : ∀ b, snortMoverWins G (Fintype.card V - 2) {fwHub u v (!b)} {fwHub u v b} =
       false := by
     intro b
     cases b
-    · exact hvu.2.2
-    · exact huv.2.2
+    · exact huv.2.2.2
+    · exact huv.2.2.1
   have h2 := two_le_card hne
   unfold SnortSecondPlayerWins
   have hcard : Fintype.card (V ⊕ (Fin n × Bool)) = Fintype.card V + 2 * n - 2 + 1 + 1 := by
