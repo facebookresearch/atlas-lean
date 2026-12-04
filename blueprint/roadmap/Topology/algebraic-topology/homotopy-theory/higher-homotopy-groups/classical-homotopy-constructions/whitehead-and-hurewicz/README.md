@@ -9,7 +9,6 @@ The statements below develop whitehead and hurewicz.
 - [CW structures on covering spaces](covering-cw-structure.md)
 - [CW trees are contractible](cw-tree-contractible.md)
 - [Compact subsets of CW complexes lie in finite subcomplexes](cw-compact-subset-finite-subcomplex.md)
-- [Compact subsets of a CW complex](cw-compact-subspace-finite-subcomplex.md)
 - [Compactly generated products of CW complexes](cw-product-compactly-generated.md)
 - [Loop spaces of CW complexes have CW type](loop-space-cw-type.md)
 - [Quotients by a CW subcomplex](cw-quotient-by-subcomplex.md)
