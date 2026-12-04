@@ -24,6 +24,11 @@ example : allTables.length = 256 := length_allTables
 example : ∀ k : Fin 256, indexOfTable (tableOfIndex k) = k := by decide +kernel
 example : tableOfIndex 232 = majorityTable := by decide +kernel
 
+-- In the course's most-significant-bit-first display, voter 1 is Lean index 2.
+-- The low-bit projection (Lean index 0) has a different truth table.
+example : indexOfTable (ruleTableEquiv (dictator 2)) = 240 ∧
+    indexOfTable (ruleTableEquiv (dictator 0)) = 170 := by decide +kernel
+
 -- An asymmetric rule and its relabelling by `swap 0 1` stay two distinct rules and tables.
 private def firstNotSecond : Rule (Fin 3) := fun p => p 0 && !p 1
 
