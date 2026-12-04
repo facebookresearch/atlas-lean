@@ -38,7 +38,7 @@ game with `N = 4` and `!![1, 1; 2, 1]` below the neutral line.
 namespace DomainsTest.Biology.Ecology.MoranGameGraphShapes
 
 open Domains.Biology.Ecology.MoranGameGraphShapes
-open MathlibExt.Probability.BirthDeathChain (rho scale)
+open MathlibExt.Probability.BirthDeathChain (prob rho scale)
 
 -- The fitnesses are the pay-offs averaged over the rest of the population, mixed with the
 -- baseline `1 - w`.
@@ -98,6 +98,17 @@ example : ratio 3 4 1 2 2 1 1 = 1 / 2 ∧ ratio 3 4 1 2 2 1 2 = 5 / 4 ∧
 
 /-! ### Applying the results -/
 
+-- The step matrix of the game with `N = 2`, the pay-off matrix `!![1, 1; 2, 1]` and `w = 1` is
+-- stochastic, and from the interior state the chain moves up with probability `1/6`: the
+-- mutant reproduces with probability `f 1 / (f 1 + g 1) = 1/3` and the resident dies with
+-- probability `1/2`.
+example : gameMatrix 2 1 1 2 1 1 ∈ Matrix.rowStochastic ℝ (Fin 3) :=
+  gameMatrix_mem_rowStochastic (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+
+example : gameMatrix 2 1 1 2 1 1 1 2 = 1 / 6 := by
+  norm_num [gameMatrix, prob, up, fitA, fitB]
+
 -- In the dominance scenario `B ←← A`, here with `N = 4` and the pay-off matrix `!![1, 1; 2, 1]`
 -- at `w = 1`, where `r 1 = 3/4` and `r 3 = 1/2`, the graph is below the neutral line at every
 -- interior state.
@@ -114,11 +125,12 @@ example : ∀ i, 1 ≤ i → i < 4 → fixation 4 1 1 2 1 1 i < (i : ℝ) / 4 :=
 example : ∃! ibar : ℕ, 2 ≤ ibar ∧ ibar < 3 ∧
     (∀ i, 1 ≤ i → i < ibar → (i : ℝ) / 3 ≤ fixation 3 (23 / 4) (33 / 4) 10 1 1 i) ∧
     ∀ i, ibar ≤ i → i < 3 → fixation 3 (23 / 4) (33 / 4) 10 1 1 i < (i : ℝ) / 3 := by
-  obtain ⟨hr1, hr2, hA, hB, -⟩ := crossing_at_pred_example
+  obtain ⟨hr1, hr2, hp1, hp2⟩ := crossing_at_pred_example
   have H := moranGame_fixation_graph_shapes (N := 3) (a := 23 / 4) (b := 33 / 4) (c := 10)
     (d := 1) (w := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)
-  exact (H.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hr1 hr2).2.1 hA hB
+  exact (H.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (by rw [hr1]; norm_num) (by rw [hr2]; norm_num)).2.1
+    (by rw [hp1]; norm_num) (by rw [hp2]; norm_num)
 
 -- The neutral case `w = 0` gives the fixation probabilities `i / N`.
 example : fixation 4 1 2 3 4 0 1 = 1 / 4 ∧ fixation 4 1 2 3 4 0 2 = 2 / 4 ∧

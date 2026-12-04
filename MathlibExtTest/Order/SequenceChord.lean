@@ -22,9 +22,9 @@ import Mathlib.Tactic.NormNum
   increase, crosses the chord through `(0, 0)` and `(4, 4)` once, downwards: it is at the chord
   at the index `1` and at or below it at every later index below `4`, and strictly below it from
   the index `2` on.
-* The hill `0, 3, 4, 4`, whose increments `3, 1, 0` do not increase, crosses the chord through
-  `(0, 0)` and `(3, 4)` once, upwards: it is strictly above the chord at the index `1`, hence at
-  the index `2` as well.
+* The hill `0, 3, 4, 4`, whose increments `3, 1, 0` do not increase, stays above the chord
+  through `(0, 0)` and `(3, 4)` once it is: it is strictly above the chord at the index `1`,
+  hence at the index `2` as well. It never crosses the chord downwards.
 -/
 
 namespace MathlibExtTest.Order.SequenceChord
@@ -80,12 +80,24 @@ example : (3 : ℝ) * convexSeq 1 < 1 * convexSeq 3 ∧ (3 : ℝ) * convexSeq 2 
     norm_num at this ⊢
     linarith
 
-/-- A convex sequence is weakly below the chord, also at the endpoints. -/
-example : (3 : ℝ) * convexSeq 3 ≤ 3 * convexSeq 3 := by
-  have := mul_le_mul_of_increments_monotoneOn (by norm_num [convexSeq])
-    convexSeq_strictMonoOn.monotoneOn (i := 3) (by norm_num)
-  norm_num at this
-  linarith
+/-- A convex sequence is weakly below the chord at an interior index, and at the endpoints. -/
+example : (3 : ℝ) * convexSeq 2 ≤ 2 * convexSeq 3 ∧ (3 : ℝ) * convexSeq 3 ≤ 3 * convexSeq 3 := by
+  constructor
+  · have := mul_le_mul_of_increments_monotoneOn (by norm_num [convexSeq])
+      convexSeq_strictMonoOn.monotoneOn (i := 2) (by norm_num)
+    norm_num at this ⊢
+    linarith
+  · have := mul_le_mul_of_increments_monotoneOn (by norm_num [convexSeq])
+      convexSeq_strictMonoOn.monotoneOn (i := 3) (by norm_num)
+    norm_num at this
+    linarith
+
+private theorem concaveSeq_antitoneOn :
+    AntitoneOn (fun k => concaveSeq (k + 1) - concaveSeq k) (Set.Iio 3) := by
+  intro p hp q hq hpq
+  have hp' : p < 3 := Set.mem_Iio.1 hp
+  have hq' : q < 3 := Set.mem_Iio.1 hq
+  interval_cases q <;> interval_cases p <;> norm_num [concaveSeq]
 
 private theorem concaveSeq_strictAntiOn :
     StrictAntiOn (fun k => concaveSeq (k + 1) - concaveSeq k) (Set.Iio 3) := by
@@ -106,6 +118,13 @@ example :
       concaveSeq_strictAntiOn (i := 2) (by norm_num) (by norm_num)
     norm_num at this ⊢
     linarith
+
+/-- A concave sequence is weakly above the chord at an interior index. -/
+example : (2 : ℝ) * concaveSeq 3 ≤ 3 * concaveSeq 2 := by
+  have := mul_le_mul_of_increments_antitoneOn (by norm_num [concaveSeq]) concaveSeq_antitoneOn
+    (i := 2) (by norm_num)
+  norm_num at this ⊢
+  linarith
 
 private theorem valleySeq_isUnimodal :
     IsUnimodal (fun k => -(valleySeq (k + 1) - valleySeq k)) (4 - 1) := by

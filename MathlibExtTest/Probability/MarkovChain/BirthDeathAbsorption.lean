@@ -127,7 +127,7 @@ private theorem half_le : ∀ i ≤ 2, 0 ≤ half i ∧ 0 ≤ half i ∧ half i 
   unfold half
   split_ifs <;> norm_num
 
-private theorem half_pos : ∀ m, 0 < m → m < 2 → 0 < half m ∧ 0 < half m := by
+private theorem half_interior_pos : ∀ m, 0 < m → m < 2 → 0 < half m ∧ 0 < half m := by
   intro m hm0 hm2
   obtain rfl : m = 1 := by omega
   norm_num [half]
@@ -139,12 +139,13 @@ example : Matrix.of (prob half half 2) ∈ Matrix.rowStochastic ℝ (Fin 3) :=
 
 /-- The interior state reaches the top state. -/
 example : ∃ n, 0 < (Matrix.of (prob half half 2) ^ n) 1 (Fin.last 2) :=
-  exists_pow_apply_pos_last half_le half_pos 1 (by norm_num)
+  exists_pow_apply_pos_last half_le (fun m hm0 hm2 => (half_interior_pos m hm0 hm2).1) 1
+    (by norm_num)
 
 /-- From the interior state the chain is absorbed at the top state with probability `1/2`. -/
 example : Tendsto (fun n => (Matrix.of (prob half half 2) ^ n) 1 (Fin.last 2)) atTop
     (𝓝 (1 / 2)) := by
-  have h := tendsto_pow_apply_last (a := half) (b := half) (N := 2) (by norm_num) half_le half_pos
+  have h := tendsto_pow_apply_last (a := half) (b := half) (N := 2) (by norm_num) half_le half_interior_pos
     (by norm_num [half]) (by norm_num [half]) (by norm_num [half]) (by norm_num [half]) 1
   norm_num [scale, rho, half, Finset.sum_range_succ, Finset.prod_range_succ] at h
   simpa using h

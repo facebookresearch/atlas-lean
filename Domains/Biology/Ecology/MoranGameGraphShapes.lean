@@ -74,7 +74,7 @@ individuals with pay-off matrix `!![a, b; c, d]`, intensity of selection `w` and
 of type `A`, an `A` individual meets the `N - 1` others, so it scores
 `a (i-1) / (N-1) + b (N-i) / (N-1)`, and its fitness is
 `f i = 1 - w + w (a (i-1) / (N-1) + b (N-i) / (N-1))`. The definition accepts any real
-parameters, with Lean's convention `x / 0 = 0` at `N = 1`.
+parameters, with `x / 0` read as `0` at `N = 1`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
@@ -87,7 +87,7 @@ individuals with pay-off matrix `!![a, b; c, d]`, intensity of selection `w` and
 of type `A`, a `B` individual meets the `N - 1` others, so it scores
 `c i / (N-1) + d (N-i-1) / (N-1)`, and its fitness is
 `g i = 1 - w + w (c i / (N-1) + d (N-i-1) / (N-1))`. The definition accepts any real parameters,
-with Lean's convention `x / 0 = 0` at `N = 1`.
+with `x / 0` read as `0` at `N = 1`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
@@ -97,7 +97,7 @@ noncomputable def fitB (N : ℕ) (c d w : ℝ) (i : ℕ) : ℝ :=
 
 /-- **Relative fitness of `A` in the two-strategy Moran game.** With `i` individuals of type `A`,
 `r i = f i / g i`, the fitness of an `A` individual divided by that of a `B` individual. The
-definition accepts any real parameters, with Lean's convention `x / 0 = 0`.
+definition accepts any real parameters, with `x / 0` read as `0`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
@@ -106,8 +106,8 @@ noncomputable def ratio (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ := fitA N a 
 
 /-- **Up-step weight of the two-strategy Moran game.** With `i` individuals of type `A`,
 `α i = i f i / (i f i + (N - i) g i) · (N - i) / N`, where `f` is `fitA N a b w` and `g` is
-`fitB N c d w`. The definition accepts any real parameters, with Lean's convention `x / 0 = 0`;
-the model's states are `0 ≤ i ≤ N`.
+`fitB N c d w`. The definition accepts any real parameters, with `x / 0` read as `0`; the
+model's states are `0 ≤ i ≤ N`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
@@ -118,8 +118,8 @@ noncomputable def up (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
 
 /-- **Down-step weight of the two-strategy Moran game.** With `i` individuals of type `A`,
 `β i = (N - i) g i / (i f i + (N - i) g i) · i / N`, where `f` is `fitA N a b w` and `g` is
-`fitB N c d w`. The definition accepts any real parameters, with Lean's convention `x / 0 = 0`;
-the model's states are `0 ≤ i ≤ N`.
+`fitB N c d w`. The definition accepts any real parameters, with `x / 0` read as `0`; the
+model's states are `0 ≤ i ≤ N`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
@@ -144,8 +144,8 @@ noncomputable def gameMatrix (N : ℕ) (a b c d w : ℝ) : Matrix (Fin (N + 1)) 
 /-- **Normalized scale function of the two-strategy Moran game.** `π i = S i / S N`, where `S` is
 the scale function `MathlibExt.Probability.BirthDeathChain.scale` of the chain with up- and
 down-step weights `α` (`up`) and `β` (`down`), that is, `S i = ∑_{k < i} ∏_{m=1}^{k} β m / α m`.
-The definition accepts any real parameters, with Lean's convention `x / 0 = 0`; the model's
-states are `0 ≤ i ≤ N`.
+The definition accepts any real parameters, with `x / 0` read as `0`; the model's states are
+`0 ≤ i ≤ N`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
@@ -558,7 +558,9 @@ variable (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0
 
 include hN ha hb hc hd hw0 hw1
 
--- The relative fitness exceeds `1` exactly when the fitness of `A` exceeds that of `B`.
+-- At a state `i < N`, where the fitness of a `B` individual is positive, the relative fitness
+-- exceeds `1` exactly when the fitness of an `A` individual exceeds that of a `B` individual,
+-- and likewise for the two other comparisons.
 omit ha hb in
 theorem one_lt_ratio_iff {i : ℕ} (hiN : i < N) :
     1 < ratio N a b c d w i ↔ fitB N c d w i < fitA N a b w i :=
@@ -883,7 +885,7 @@ theorem increment_succ_eq (i : ℕ) :
     increment N a b c d w (i + 1) = fixation N a b c d w (i + 1) - fixation N a b c d w i := rfl
 
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the dominance scenario `B ←← A` the
--- graph lies strictly below the neutral line `i / N`.
+-- graph lies strictly below the neutral line `i / N` at the states `1 ≤ i < N`.
 theorem fixation_lt_div_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
     (h2 : ratio N a b c d w (N - 1) < 1) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
     fixation N a b c d w i < (i : ℝ) / N := by
@@ -898,7 +900,7 @@ theorem fixation_lt_div_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
   linarith
 
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the dominance scenario `B →→ A` the
--- graph lies strictly above the neutral line `i / N`.
+-- graph lies strictly above the neutral line `i / N` at the states `1 ≤ i < N`.
 theorem div_lt_fixation_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
     (h2 : 1 < ratio N a b c d w (N - 1)) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
     (i : ℝ) / N < fixation N a b c d w i := by
@@ -913,8 +915,9 @@ theorem div_lt_fixation_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
   linarith
 
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the coexistence case the increments first
--- decrease and then increase: their negatives are unimodal with pivot `m - 1`, where `m` is the
--- first interior state with `r m ≤ 1`.
+-- decrease and then increase: their negatives are unimodal, the pivot of the statement being
+-- `m - 1` for an interior state `m` with `r > 1` below it and `r ≤ 1` at it and `r < 1` above
+-- it.
 theorem increments_valley_of_coexistence {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
     (hlt : ∀ i, 1 ≤ i → i < m → 1 < ratio N a b c d w i) (hle : ratio N a b c d w m ≤ 1)
     (hgt : ∀ i, m < i → i < N → ratio N a b c d w i < 1) :
@@ -938,8 +941,9 @@ theorem increments_valley_of_coexistence {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
     linarith
 
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, in the coordination case the increments
--- first increase and then decrease: they are unimodal with pivot `m - 1`, where `m` is the
--- first interior state with `r m ≥ 1`.
+-- first increase and then decrease: they are unimodal, the pivot of the statement being
+-- `m - 1` for an interior state `m` with `r < 1` below it and `r ≥ 1` at it and `r > 1` above
+-- it.
 theorem increments_hill_of_coordination {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
     (hlt : ∀ i, 1 ≤ i → i < m → ratio N a b c d w i < 1) (hle : 1 ≤ ratio N a b c d w m)
     (hgt : ∀ i, m < i → i < N → 1 < ratio N a b c d w i) :
@@ -1048,16 +1052,17 @@ theorem div_le_fixation_of_coordination (h1 : ratio N a b c d w 1 < 1)
 
 /-! ### An example where the graph crosses the neutral line at `N - 1` -/
 
--- With `N = 3`, `w = 1` and the pay-off matrix `!![23/4, 33/4; 10, 1]` the invasion scenario is
--- `B →← A` with `ρ_A > 1/N` and `ρ_B > 1/N`, and the graph crosses the neutral line at
--- `N - 1 = 2`: the crossing index of item 7 of `moranGame_fixation_graph_shapes` can be `N - 1`,
--- which the source's range `{2, …, N-2}` excludes.
+-- With `N = 3`, `w = 1` and the pay-off matrix `!![23/4, 33/4; 10, 1]` the relative fitnesses
+-- are `r 1 = 3/2` and `r 2 = 7/10`, and `π 1 = 21/55`, `π 2 = 7/11`: the invasion scenario is
+-- `B →← A` with `ρ_A = 21/55 > 1/3` and `ρ_B = 4/11 > 1/3`, and the graph crosses the neutral
+-- line at `N - 1 = 2`, so the crossing index of item 7 of `moranGame_fixation_graph_shapes` can
+-- be `N - 1`, which the source's range `{2, …, N-2}` excludes.
 omit hN ha hb hc hd hw0 hw1 in
 theorem crossing_at_pred_example :
-    1 < ratio 3 (23 / 4) (33 / 4) 10 1 1 1 ∧ ratio 3 (23 / 4) (33 / 4) 10 1 1 2 < 1 ∧
-      1 / (3 : ℝ) < fixation 3 (23 / 4) (33 / 4) 10 1 1 1 ∧
-      1 / (3 : ℝ) < 1 - fixation 3 (23 / 4) (33 / 4) 10 1 1 2 ∧
-      fixation 3 (23 / 4) (33 / 4) 10 1 1 2 < 2 / (3 : ℝ) := by
+    ratio 3 (23 / 4) (33 / 4) 10 1 1 1 = 3 / 2 ∧
+      ratio 3 (23 / 4) (33 / 4) 10 1 1 2 = 7 / 10 ∧
+      fixation 3 (23 / 4) (33 / 4) 10 1 1 1 = 21 / 55 ∧
+      fixation 3 (23 / 4) (33 / 4) 10 1 1 2 = 7 / 11 := by
   norm_num [ratio, fixation, scale, rho, up, down, fitA, fitB, Finset.sum_range_succ,
     Finset.prod_range_succ]
 
@@ -1096,24 +1101,26 @@ single mutants, whose neutral value is `1 / N`. Then, in the order of the conjun
    and `r (N-1) < 1` (a convex graph), and `π i > i / N` with `dπ` decreasing when `r 1 > 1` and
    `r (N-1) > 1` (a concave graph).
 7. If `r 1 > 1 > r (N-1)` (the coexistence scenarios) there is exactly one `i*` with
-   `1 ≤ i* < N`, `dπ (i+1) < dπ i` for `i < i*`, `dπ i < dπ (i+1)` for `i* < i < N` and
+   `1 ≤ i* < N`, `dπ (i+1) < dπ i` for `1 ≤ i < i*`, `dπ i < dπ (i+1)` for `i* < i < N` and
    `dπ i* ≤ dπ (i*+1)`: the graph is concave and then convex. With `ρ_A > 1/N` and
-   `ρ_B > 1/N` there is moreover exactly one `ī` with `2 ≤ ī < N`, `π i ≥ i / N` for `i < ī` and
-   `π i < i / N` for `ī ≤ i < N`; with `ρ_A > 1/N` and `ρ_B < 1/N`, `π i > i / N` throughout,
-   and with `ρ_A < 1/N` and `ρ_B > 1/N`, `π i < i / N` throughout.
+   `ρ_B > 1/N` there is moreover exactly one `ī` with `2 ≤ ī < N`, `π i ≥ i / N` for
+   `1 ≤ i < ī` and `π i < i / N` for `ī ≤ i < N`; with `ρ_A > 1/N` and `ρ_B < 1/N`,
+   `π i > i / N` for `1 ≤ i < N`, and with `ρ_A < 1/N` and `ρ_B > 1/N`, `π i < i / N` for
+   `1 ≤ i < N`.
 8. If `r 1 < 1 < r (N-1)` (the coordination scenarios) the mirror statements hold: exactly one
-   `i*` with `dπ i < dπ (i+1)` for `i < i*`, `dπ (i+1) < dπ i` for `i* < i < N` and
-   `dπ (i*+1) ≤ dπ i*`; with `ρ_A < 1/N` and `ρ_B < 1/N` exactly one `ī` with `2 ≤ ī < N`,
-   `π i ≤ i / N` for `i < ī` and `π i > i / N` for `ī ≤ i < N`; with `ρ_A > 1/N` and
-   `ρ_B < 1/N`, `π i > i / N` throughout, and with `ρ_A < 1/N` and `ρ_B > 1/N`, `π i < i / N`
-   throughout.
-9. Without its last condition the inflection point need not be unique: if `dπ (i+1) < dπ i` for
-   `i ≤ j` and `dπ i < dπ (i+1)` for `i > j`, both `j` and `j + 1` satisfy the first two
-   conditions of item 7; and this happens, for `N = 3`, `w = 1` and the pay-off matrix
-   `!![1, 2; 2, 1]`, where both `1` and `2` satisfy those two conditions.
+   `i*` with `1 ≤ i* < N`, `dπ i < dπ (i+1)` for `1 ≤ i < i*`, `dπ (i+1) < dπ i` for
+   `i* < i < N` and `dπ (i*+1) ≤ dπ i*`; with `ρ_A < 1/N` and `ρ_B < 1/N` exactly one `ī` with
+   `2 ≤ ī < N`, `π i ≤ i / N` for `1 ≤ i < ī` and `π i > i / N` for `ī ≤ i < N`; with
+   `ρ_A > 1/N` and `ρ_B < 1/N`, `π i > i / N` for `1 ≤ i < N`, and with `ρ_A < 1/N` and
+   `ρ_B > 1/N`, `π i < i / N` for `1 ≤ i < N`.
+9. Without its last condition the inflection point need not be unique: for `1 ≤ j` with
+   `j + 1 < N`, if `dπ (i+1) < dπ i` for `1 ≤ i ≤ j` and `dπ i < dπ (i+1)` for `j < i < N`,
+   both `j` and `j + 1` satisfy the first two conditions of item 7; and this happens, for
+   `N = 3`, `w = 1` and the pay-off matrix `!![1, 2; 2, 1]`, where `r 1 > 1 > r 2` and both `1`
+   and `2` satisfy those two conditions.
 10. The crossing index of item 7 reaches `N - 1`: for `N = 3`, `w = 1` and the pay-off matrix
-   `!![23/4, 33/4; 10, 1]`, the invasion scenario is `r 1 > 1 > r 2` with `ρ_A > 1/3` and
-   `ρ_B > 1/3`, and `π i ≥ i / 3` for `i < 2` while `π i < i / 3` for `2 ≤ i < 3`.
+   `!![23/4, 33/4; 10, 1]`, `r 1 = 3/2`, `r 2 = 7/10`, `ρ_A = 21/55 > 1/3`, `ρ_B = 4/11 > 1/3`
+   and `π 2 = 7/11`, so `π i ≥ i / 3` for `1 ≤ i < 2` while `π i < i / 3` for `2 ≤ i < 3`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
@@ -1222,11 +1229,17 @@ theorem moranGame_fixation_graph_shapes :
         (∀ i, 1 ≤ i → i < j + 1 → increment N a b c d w (i + 1) < increment N a b c d w i) ∧
           ∀ i, j + 1 < i → i < N →
             increment N a b c d w i < increment N a b c d w (i + 1)) ∧
-    ((∀ i : ℕ, 1 ≤ i → i < 1 → increment 3 1 2 2 1 1 (i + 1) < increment 3 1 2 2 1 1 i) ∧
+    (1 < ratio 3 1 2 2 1 1 1 ∧ ratio 3 1 2 2 1 1 2 < 1 ∧
+        (∀ i : ℕ, 1 ≤ i → i < 1 → increment 3 1 2 2 1 1 (i + 1) < increment 3 1 2 2 1 1 i) ∧
         (∀ i : ℕ, 1 < i → i < 3 → increment 3 1 2 2 1 1 i < increment 3 1 2 2 1 1 (i + 1)) ∧
         (∀ i : ℕ, 1 ≤ i → i < 2 → increment 3 1 2 2 1 1 (i + 1) < increment 3 1 2 2 1 1 i) ∧
         ∀ i : ℕ, 2 < i → i < 3 → increment 3 1 2 2 1 1 i < increment 3 1 2 2 1 1 (i + 1)) ∧
-    1 < ratio 3 (23 / 4) (33 / 4) 10 1 1 1 ∧ ratio 3 (23 / 4) (33 / 4) 10 1 1 2 < 1 ∧
+    ratio 3 (23 / 4) (33 / 4) 10 1 1 1 = 3 / 2 ∧
+      ratio 3 (23 / 4) (33 / 4) 10 1 1 2 = 7 / 10 ∧
+      fixation 3 (23 / 4) (33 / 4) 10 1 1 1 = 21 / 55 ∧
+      1 - fixation 3 (23 / 4) (33 / 4) 10 1 1 2 = 4 / 11 ∧
+      fixation 3 (23 / 4) (33 / 4) 10 1 1 2 = 7 / 11 ∧
+      1 < ratio 3 (23 / 4) (33 / 4) 10 1 1 1 ∧ ratio 3 (23 / 4) (33 / 4) 10 1 1 2 < 1 ∧
       1 / (3 : ℝ) < fixation 3 (23 / 4) (33 / 4) 10 1 1 1 ∧
       1 / (3 : ℝ) < 1 - fixation 3 (23 / 4) (33 / 4) 10 1 1 2 ∧
       (∀ i : ℕ, 1 ≤ i → i < 2 → (i : ℝ) / 3 ≤ fixation 3 (23 / 4) (33 / 4) 10 1 1 i) ∧
@@ -1471,21 +1484,24 @@ theorem moranGame_fixation_graph_shapes :
       have h23 : increment 3 1 2 2 1 1 2 < increment 3 1 2 2 1 1 3 := by
         norm_num [increment, fixation, scale, rho, up, down, fitA, fitB, Finset.sum_range_succ,
           Finset.prod_range_succ]
-      refine ⟨fun i hi0 hi1 => absurd hi1 (by omega), fun i hi1 hi3 => ?_,
+      refine ⟨by norm_num [ratio, fitA, fitB], by norm_num [ratio, fitA, fitB],
+        fun i hi0 hi1 => absurd hi1 (by omega), fun i hi1 hi3 => ?_,
         fun i hi0 hi2 => ?_, fun i hi2 hi3 => absurd hi3 (by omega)⟩
       · obtain rfl : i = 2 := by omega
         exact h23
       · obtain rfl : i = 1 := by omega
         exact h21
     · -- the crossing index reaches `N - 1`, for `N = 3`, `w = 1` and `!![23/4, 33/4; 10, 1]`
-      obtain ⟨hr1, hr2, hA, hB, h2⟩ := crossing_at_pred_example
-      refine ⟨hr1, hr2, hA, hB, fun i hi0 hi2 => ?_, fun i hi2 hi3 => ?_⟩
+      obtain ⟨hr1, hr2, hp1, hp2⟩ := crossing_at_pred_example
+      refine ⟨hr1, hr2, hp1, by rw [hp2]; norm_num, hp2, by rw [hr1]; norm_num,
+        by rw [hr2]; norm_num, by rw [hp1]; norm_num, by rw [hp2]; norm_num,
+        fun i hi0 hi2 => ?_, fun i hi2 hi3 => ?_⟩
       · obtain rfl : i = 1 := by omega
-        push_cast
-        linarith
+        rw [hp1]
+        norm_num
       · obtain rfl : i = 2 := by omega
-        push_cast
-        linarith
+        rw [hp2]
+        norm_num
 
 end Scenarios
 
