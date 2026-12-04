@@ -13,3 +13,4 @@
 - [Block-exploration reduction from bandit feedback to full information: regret $O(T^{2/3} N^{1/3} \ln N)$](bandit-block-exploration-reduction.md)
 - [Regret of multiplicative weights: $\eta \sum |\ell| + \ln n/\eta$ and $2\sqrt{T \ln n}$ at every horizon](multiplicative-weights-regret-bound.md)
 - [General $\Omega(\sqrt{T \ln N})$ lower bound on expected external regret](sqrt-t-log-n-experts-lower-bound.md)
+- [External regret bound from pure comparators](external-regret-le-iff-forall-comparator.md)

@@ -10,3 +10,5 @@ Analytic tableaux for classical propositional logic: expansion rules, soundness,
 - [Hintikka's lemma](hintikka-s-lemma.md)
 - [Maximal open tableau paths are satisfiable](maximal-open-paths-are-satisfiable.md)
 - [Completeness of propositional tableaux](completeness-of-propositional-tableaux.md)
+- [Expansion rules of the propositional tableau](propositional-tableau-rule-eq-some-iff.md)
+- [Formulas without a propositional tableau expansion](propositional-tableau-rule-eq-none-iff.md)
