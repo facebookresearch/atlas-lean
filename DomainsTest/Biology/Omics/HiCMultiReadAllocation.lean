@@ -35,8 +35,9 @@ Ground truth from the definitions:
 * allocation: reads `0` and `2` go to `p01` (posterior `3/4` and `3/5`), the uni-read `1` to `p12`,
   and read `3`, whose largest posterior is exactly `1/2`, to no bin pair.
 * with origins `z = (p01, p12, p12, p02)`, the joint likelihood is `(1/2)(1/3)(1/3)(1/6) = 1/108`.
-* Lemma 1: the observed alignment vector of read `0` has likelihood `1`, the vector of `{p01}` has
-  likelihood `0`.
+* Lemma 1: the observed alignment vector of read `0` has likelihood `1`; the vector of `{p01}` and
+  the all-ones vector have likelihood `0`.
+* a read with no alignable bin pair is not a multi-read.
 * the contact prior is `Dir(2, 1, 3/2)`, whose first coordinate has mean `2 / (9/2) = 4/9`.
 -/
 
@@ -107,6 +108,11 @@ theorem isUniRead_one : IsUniRead S 1 := by unfold IsUniRead; decide
 theorem not_isUniRead_zero : ¬ IsUniRead S 0 := by unfold IsUniRead; decide
 theorem isMultiRead_three : IsMultiRead S 3 := by unfold IsMultiRead; decide
 theorem not_isMultiRead_one : ¬ IsMultiRead S 1 := by unfold IsMultiRead; decide
+theorem isMultiRead_zero : IsMultiRead S 0 := by unfold IsMultiRead; decide
+
+/-- A read with no alignable bin pair is not a multi-read. -/
+example : ¬ IsMultiRead (fun _ : Fin 1 => (∅ : Finset (BinPair 3))) 0 := by
+  unfold IsMultiRead; decide
 
 theorem alignmentIndicator_values :
     alignmentIndicator S 0 p02 = 1 ∧ alignmentIndicator S 0 p12 = 0 ∧
@@ -132,6 +138,13 @@ theorem alignmentLikelihood_other :
   rw [univ_eq, prod_insert (by decide), prod_insert (by decide), prod_singleton]
   have h2 : p02 ∈ S 0 := by decide
   simp [h2, Ne.symm ne01_02]
+
+/-- The all-ones alignment vector claims `p12`, which read `0` does not align to: likelihood `0`. -/
+theorem alignmentLikelihood_all_ones : alignmentLikelihood S 0 (fun _ => 1) = 0 := by
+  unfold alignmentLikelihood
+  rw [univ_eq, prod_insert (by decide), prod_insert (by decide), prod_singleton]
+  have h3 : p12 ∉ S 0 := by decide
+  simp [h3]
 
 /-! ### Joint likelihood -/
 
@@ -226,7 +239,7 @@ theorem expectedCount_p01 : expectedCount S π p01 = 37 / 20 := by
     decide), sum_pair ne02_12, π01, π02, π12, ne01_12]
   norm_num
 
-theorem mStep_p01 : mStep S 4 spline π p01 = 57 / 110 := by
+theorem mStep_p01 : mStep S spline π p01 = 57 / 110 := by
   unfold mStep mapStep pseudoCount
   rw [expectedCount_p01, univ_eq, sum_insert (by decide), sum_pair ne02_12, spline01, spline02,
     spline12]
@@ -243,14 +256,31 @@ theorem expectedCount_p02 : expectedCount S π p02 = 5 / 12 := by
     sum_pair ne02_12, π01, π02, π12, Ne.symm ne01_02, ne02_12]
   norm_num
 
-theorem mStep_p02 : mStep S 4 spline π p02 = 5 / 66 := by
+theorem mStep_p02 : mStep S spline π p02 = 5 / 66 := by
   unfold mStep mapStep pseudoCount
   rw [expectedCount_p02, univ_eq, sum_insert (by decide), sum_pair ne02_12, spline01, spline02,
     spline12]
   norm_num
 
+theorem expectedCount_p12 : expectedCount S π p12 = 26 / 15 := by
+  unfold expectedCount responsibility
+  have hS0 : S 0 = {p01, p02} := rfl
+  have hS1 : S 1 = {p12} := rfl
+  have hS2 : S 2 = {p01, p12} := rfl
+  have hS3 : S 3 = {p01, p02, p12} := rfl
+  rw [Fin.sum_univ_four, hS0, hS1, hS2, hS3]
+  simp [sum_pair ne01_12, sum_insert (show p01 ∉ ({p02, p12} : Finset _) by decide),
+    sum_pair ne02_12, π01, π02, π12, Ne.symm ne01_12, Ne.symm ne02_12]
+  norm_num
+
+theorem mStep_p12 : mStep S spline π p12 = 67 / 165 := by
+  unfold mStep mapStep pseudoCount
+  rw [expectedCount_p12, univ_eq, sum_insert (by decide), sum_pair ne02_12, spline01, spline02,
+    spline12]
+  norm_num
+
 /-- Without the pseudo-counts the M-step would give `(37/20) / 4 = 37/80`. -/
-theorem mStep_p01_ne : mStep S 4 spline π p01 ≠ 37 / 80 := by
+theorem mStep_p01_ne : mStep S spline π p01 ≠ 37 / 80 := by
   rw [mStep_p01]
   norm_num
 

@@ -12,8 +12,9 @@ public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.ConditionalProbability
+public import MathlibExt.Probability.WeightLaw
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import MathlibExt.Analysis.Convex.StdSimplexWeights
 
 /-!
 # MAP EM for categorical data observed as sets
@@ -38,14 +39,14 @@ the categories are bin pairs, `Sᵢ` is the set of bin pairs to which read pair 
   `z` together with the observed sets.
 * `posteriorKernel S c π`: `(∏ᵢ ∑_{j ∈ Sᵢ} πⱼ) · ∏ⱼ πⱼ ^ cⱼ`, the observed-data likelihood times
   the Dirichlet kernel.
-* `categorical π`: the categorical law `∑ⱼ πⱼ δⱼ` on `ι`.
+* `MathlibExt.Probability.weightLaw π`, reused: the categorical law `∑ⱼ πⱼ δⱼ` on `ι`.
 
 ## Main results
 
 * `sum_completeLikelihood`: summing the complete-data likelihood over all latent categories gives
   the observed-data likelihood `∏ᵢ ∑_{j ∈ Sᵢ} πⱼ`; `completeLikelihood_eq_prod_pow` writes it as
   `∏ⱼ πⱼ ^ #{i | zᵢ = j}` when every `zᵢ ∈ Sᵢ`.
-* `pi_categorical_alignable` and `cond_pi_categorical_eval`: for independent categorical draws,
+* `pi_weightLaw_alignable` and `cond_pi_weightLaw_eval`: for independent categorical draws,
   the event `∀ i, zᵢ ∈ Sᵢ` has probability `∏ᵢ ∑_{j ∈ Sᵢ} πⱼ`, and conditionally on it the
   probability that `zᵢ = j` is the E-step weight `rᵢⱼ`.
 * `sum_responsibility`, `sum_expectedCount`, `sum_mapStep`, `mapStep_nonneg`: the E-step weights
@@ -278,65 +279,47 @@ theorem completeLikelihood_eq_prod_pow [Fintype ι] {S : Fin N → Finset ι} (�
   rw [mem_filter] at hi
   rw [ite_eq_left (hz i), hi.2]
 
-/-! ### The categorical law and the E-step as a conditional probability -/
+/-! ### The categorical law and the E-step as a conditional probability
+
+The categorical law with weights `π` is `MathlibExt.Probability.weightLaw π`, the measure
+`∑ⱼ πⱼ⁺ δⱼ` with `πⱼ⁺ = max(πⱼ, 0)`.
+-/
 
 section Measure
 
 variable [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
 
-/-- **Categorical law.** For real weights $\pi$ on a finite set of categories, the categorical
-law is the measure $\sum_j \pi_j^{+} \delta_j$, where $\pi_j^{+} = \max(\pi_j, 0)$ and $\delta_j$
-is the unit mass at $j$.
-
-Source: Y. Zheng, F. Ay, S. Keleş, "Generative modeling of multi-mapping reads with mHi-C advances
-analysis of Hi-C studies", eLife 8 (2019) e38070, Materials and methods, "mHi-C generative model
-and parameter estimation", Eq. 1. -/
-noncomputable def categorical (π : ι → ℝ) : Measure ι :=
-  ∑ j, ENNReal.ofReal (π j) • Measure.dirac j
+open MathlibExt.Probability (weightLaw)
 
 omit [DecidableEq ι] in
 /-- **Mass of a set under the categorical law.** For real weights $\pi$ on a finite set of
-categories and every set $s$ of categories,
-$\bigl(\sum_j \pi_j^{+} \delta_j\bigr)(s) = \sum_j \pi_j^{+} \mathbf 1[j \in s]$, where
-$\pi_j^{+} = \max(\pi_j, 0)$.
+categories and every set $s$ of categories, the categorical law $\sum_j \pi_j^{+} \delta_j$
+(`weightLaw π`), where $\pi_j^{+} = \max(\pi_j, 0)$, gives $s$ the mass
+$\sum_j \pi_j^{+} \mathbf 1[j \in s]$.
 
 Source: Y. Zheng, F. Ay, S. Keleş, "Generative modeling of multi-mapping reads with mHi-C advances
 analysis of Hi-C studies", eLife 8 (2019) e38070, Materials and methods, "mHi-C generative model
 and parameter estimation", Eq. 1. -/
-theorem categorical_apply (π : ι → ℝ) (s : Set ι) :
-    categorical π s = ∑ j, ENNReal.ofReal (π j) * s.indicator 1 j := by
-  simp [categorical, Measure.dirac_apply]
+theorem weightLaw_apply (π : ι → ℝ) (s : Set ι) :
+    weightLaw π s = ∑ j, ENNReal.ofReal (π j) * s.indicator 1 j := by
+  simp [weightLaw, Measure.dirac_apply]
 
 omit [DecidableEq ι] in
 /-- **Mass of a finite set under the categorical law.** For real weights $\pi$ with $\pi_j \ge 0$
 for every category $j$ and every finite set $s$ of categories, the categorical law
-$\sum_j \pi_j \delta_j$ gives $s$ the mass $\sum_{j \in s} \pi_j$.
+$\sum_j \pi_j \delta_j$ (`weightLaw π`) gives $s$ the mass $\sum_{j \in s} \pi_j$.
 
 Source: Y. Zheng, F. Ay, S. Keleş, "Generative modeling of multi-mapping reads with mHi-C advances
 analysis of Hi-C studies", eLife 8 (2019) e38070, Materials and methods, "mHi-C generative model
 and parameter estimation", Eq. 1. -/
-theorem categorical_apply_finset {π : ι → ℝ} (hπ : ∀ j, 0 ≤ π j) (s : Finset ι) :
-    categorical π (s : Set ι) = ENNReal.ofReal (∑ j ∈ s, π j) := by
-  rw [categorical_apply, ENNReal.ofReal_sum_of_nonneg fun j _ => hπ j]
+theorem weightLaw_apply_finset {π : ι → ℝ} (hπ : ∀ j, 0 ≤ π j) (s : Finset ι) :
+    weightLaw π (s : Set ι) = ENNReal.ofReal (∑ j ∈ s, π j) := by
+  rw [weightLaw_apply, ENNReal.ofReal_sum_of_nonneg fun j _ => hπ j]
   rw [← sum_subset (subset_univ s)]
   · refine sum_congr rfl fun j hj => ?_
     simp [Set.indicator_of_mem (mem_coe.mpr hj)]
   · intro j _ hj
     simp [Set.indicator_of_notMem (mt mem_coe.mp hj)]
-
-omit [DecidableEq ι] in
-/-- **The categorical law is a finite measure.** For real weights $\pi$ on a finite set of
-categories, the categorical law $\sum_j \max(\pi_j, 0) \, \delta_j$ has finite total mass.
-
-Source: Y. Zheng, F. Ay, S. Keleş, "Generative modeling of multi-mapping reads with mHi-C advances
-analysis of Hi-C studies", eLife 8 (2019) e38070, Materials and methods, "mHi-C generative model
-and parameter estimation", Eq. 1. -/
-instance (π : ι → ℝ) : IsFiniteMeasure (categorical π) :=
-  ⟨by
-    rw [categorical_apply]
-    exact ENNReal.sum_lt_top.mpr fun j _ =>
-      ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        (by by_cases h : j ∈ Set.univ <;> simp)⟩
 
 omit [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [MeasurableSingletonClass ι] in
 private theorem setOf_forall_mem (S : Fin N → Finset ι) :
@@ -354,11 +337,11 @@ $$\mathbb P(z_i \in S_i \text{ for every } i) = \prod_{i=1}^N \sum_{j \in S_i} \
 Source: Y. Zheng, F. Ay, S. Keleş, "Generative modeling of multi-mapping reads with mHi-C advances
 analysis of Hi-C studies", eLife 8 (2019) e38070, Materials and methods, "mHi-C generative model
 and parameter estimation", Eq. 1 and Lemma 1. -/
-theorem pi_categorical_alignable {π : ι → ℝ} (hπ : ∀ j, 0 ≤ π j) (S : Fin N → Finset ι) :
-    Measure.pi (fun _ : Fin N => categorical π) {z | ∀ i, z i ∈ S i} =
+theorem pi_weightLaw_alignable {π : ι → ℝ} (hπ : ∀ j, 0 ≤ π j) (S : Fin N → Finset ι) :
+    Measure.pi (fun _ : Fin N => weightLaw π) {z | ∀ i, z i ∈ S i} =
       ENNReal.ofReal (∏ i, ∑ j ∈ S i, π j) := by
   rw [setOf_forall_mem, Measure.pi_pi]
-  simp_rw [categorical_apply_finset hπ]
+  simp_rw [weightLaw_apply_finset hπ]
   rw [ENNReal.ofReal_prod_of_nonneg fun i _ => sum_nonneg fun j _ => hπ j]
 
 /-- **The E-step weight is a conditional probability.** Let $\pi$ be nonnegative weights on a
@@ -372,9 +355,9 @@ Source: Y. Zheng, F. Ay, S. Keleş, "Generative modeling of multi-mapping reads 
 analysis of Hi-C studies", eLife 8 (2019) e38070, Materials and methods, "mHi-C generative model
 and parameter estimation", E-step display
 ($Z^{(t)}_{i,(j,k)} = E(Z_{i,(j,k)} \mid \mathbf Y_i, \pi)$). -/
-theorem cond_pi_categorical_eval {π : ι → ℝ} (hπ : ∀ j, 0 ≤ π j) {S : Fin N → Finset ι}
+theorem cond_pi_weightLaw_eval {π : ι → ℝ} (hπ : ∀ j, 0 ≤ π j) {S : Fin N → Finset ι}
     (hS : ∀ i, 0 < ∑ j ∈ S i, π j) (i : Fin N) (j : ι) :
-    (Measure.pi fun _ : Fin N => categorical π)[|{z | ∀ i, z i ∈ S i}] {z | z i = j} =
+    (Measure.pi fun _ : Fin N => weightLaw π)[|{z | ∀ i, z i ∈ S i}] {z | z i = j} =
       ENNReal.ofReal (responsibility S π i j) := by
   set T : Fin N → Finset ι := fun i' => if i' = i then S i ∩ {j} else S i' with hT
   have hset : {z : Fin N → ι | ∀ i, z i ∈ S i} ∩ {z | z i = j} =
@@ -400,8 +383,8 @@ theorem cond_pi_categorical_eval {π : ι → ℝ} (hπ : ∀ j, 0 ≤ π j) {S 
         simp only [ite_true] at this
         exact mem_singleton.mp (mem_inter.mp this).2
   have hmeas : MeasurableSet {z : Fin N → ι | ∀ i, z i ∈ S i} := (Set.toFinite _).measurableSet
-  rw [cond_apply hmeas, hset, Measure.pi_pi, pi_categorical_alignable hπ]
-  simp_rw [categorical_apply_finset hπ]
+  rw [cond_apply hmeas, hset, Measure.pi_pi, pi_weightLaw_alignable hπ]
+  simp_rw [weightLaw_apply_finset hπ]
   rw [← ENNReal.ofReal_prod_of_nonneg fun i' _ => sum_nonneg fun j' _ => hπ j',
     mul_comm, ← div_eq_mul_inv,
     ← ENNReal.ofReal_div_of_pos (prod_pos fun i' _ => hS i')]
@@ -420,46 +403,12 @@ end Measure
 /-! ### The M-step maximizes the expected complete-data posterior kernel -/
 
 omit [DecidableEq ι] in
-/-- A weighted kernel `∏ⱼ qⱼ ^ wⱼ` over sub-probability vectors `q` is largest at `q = w / ∑ w`. -/
+/-- A weighted kernel `∏ⱼ qⱼ ^ wⱼ` over probability vectors `q` is largest at `q = w / ∑ w`. -/
 private theorem prod_rpow_le_prod_div_rpow [Fintype ι] {w q : ι → ℝ} (hw : ∀ j, 0 ≤ w j)
-    (hW : 0 < ∑ j, w j) (hq : ∀ j, 0 ≤ q j) (hq1 : ∑ j, q j ≤ 1) :
+    (hW : 0 < ∑ j, w j) (hq : ∀ j, 0 ≤ q j) (hq1 : ∑ j, q j = 1) :
     ∏ j, q j ^ w j ≤ ∏ j, (w j / ∑ j', w j') ^ w j := by
-  set W := ∑ j', w j' with hWdef
-  set a : ι → ℝ := fun j => w j / W with ha
-  have ha0 : ∀ j, 0 ≤ a j := fun j => div_nonneg (hw j) hW.le
-  have ha1 : ∑ j, a j = 1 := by
-    simp only [ha]
-    rw [← sum_div, div_self hW.ne']
-  have hamgm := Real.geom_mean_le_arith_mean_weighted univ a (fun j => q j / a j)
-    (fun j _ => ha0 j) ha1 (fun j _ => div_nonneg (hq j) (ha0 j))
-  have hsum : ∑ j, a j * (q j / a j) ≤ 1 := by
-    refine le_trans (sum_le_sum fun j _ => ?_) hq1
-    rcases (ha0 j).eq_or_lt with h | h
-    · rw [← h, zero_mul]
-      exact hq j
-    · rw [mul_div_cancel₀ _ h.ne']
-  have hapos : ∀ j, 0 < a j ^ a j := fun j => by
-    rcases (ha0 j).eq_or_lt with h | h
-    · rw [← h, Real.rpow_zero]
-      exact one_pos
-    · exact Real.rpow_pos_of_pos h _
-  have hpos : 0 < ∏ j, a j ^ a j := prod_pos fun j _ => hapos j
-  have hdiv : ∏ j, (q j / a j) ^ a j = (∏ j, q j ^ a j) / ∏ j, a j ^ a j := by
-    rw [← prod_div_distrib]
-    exact prod_congr rfl fun j _ => Real.div_rpow (hq j) (ha0 j) _
-  have h1 : ∏ j, q j ^ a j ≤ ∏ j, a j ^ a j := by
-    have := hamgm.trans hsum
-    rwa [hdiv, div_le_one hpos] at this
-  have h2 := Real.rpow_le_rpow (prod_nonneg fun j _ => Real.rpow_nonneg (hq j) _) h1 hW.le
-  rw [← Real.finsetProd_rpow _ _ (fun j _ => Real.rpow_nonneg (hq j) _),
-    ← Real.finsetProd_rpow _ _ (fun j _ => Real.rpow_nonneg (ha0 j) _)] at h2
-  have key : ∀ x : ι → ℝ, (∀ j, 0 ≤ x j) → ∏ j, (x j ^ a j) ^ W = ∏ j, x j ^ w j :=
-    fun x hx => prod_congr rfl fun j _ => by
-      rw [← Real.rpow_mul (hx j)]
-      congr 1
-      simp only [ha]
-      exact div_mul_cancel₀ _ hW.ne'
-  rwa [key q hq, key a ha0] at h2
+  simpa only [Convexity.StdSimplex.normalizeWeights_of_pos hW] using
+    Convexity.StdSimplex.prod_rpow_le_prod_rpow_normalizeWeights hw hq hq1
 
 /-- **The M-step maximizes the expected complete-data posterior kernel.** Let $S_1, \dots, S_N$ be
 finite sets of categories, $\pi$ nonnegative weights with $\sum_{j \in S_i} \pi_j > 0$ for every
@@ -480,7 +429,7 @@ theorem prod_rpow_le_prod_mapStep_rpow [Fintype ι] {S : Fin N → Finset ι} {c
   have hW : ∑ j, (expectedCount S π j + c j) = N + ∑ j, c j := by
     rw [sum_add_distrib, sum_expectedCount hS]
   have h := prod_rpow_le_prod_div_rpow (w := fun j => expectedCount S π j + c j)
-    (fun j => add_nonneg (expectedCount_nonneg hπ j) (hc j)) (hW ▸ hD) hq hq1.le
+    (fun j => add_nonneg (expectedCount_nonneg hπ j) (hc j)) (hW ▸ hD) hq hq1
   simp only [hW] at h
   exact h
 
