@@ -33,9 +33,10 @@ two graphs. Words are lists over a linearly ordered alphabet `α` with an involu
   maximal unitigs are `IsBidWalk`, `IsBidUnitig` and `IsMaximalBidUnitig`, and `FirstLoop` and
   `LastLoop` say that the first or the last endpoint side of a walk carries a lonely inverted
   loop.
-* The walk map `F_W` (`walkMap`) sends each `k`-mer `x` to the vertex side
-  `F_V(x) = signed c x` with `orient(F_V(x)) = x` (`BidirectedDeBruijn.signed` and
-  `BidirectedDeBruijn.decode`).
+* The walk map `F_W` (`walkMap`) replaces each word `x` of a walk by `signed c x`, its canonical
+  strand with a strand bit (`BidirectedDeBruijn.signed`). By `bijOn_signed`, `signed c` is the
+  source's bijection `F_V` from the vertices of `G_dbl(K)` onto the vertex sides of `G_bid(K)`, and
+  `orient(signed c x) = x` (`BidirectedDeBruijn.decode_signed`).
 
 ## Main results
 
@@ -57,15 +58,16 @@ two graphs. Words are lists over a linearly ordered alphabet `α` with an involu
   of mirror edges gives one bidirected edge, and `F_W` is a spelling-preserving bijection between
   the walks of the two graphs.
 * `isMaximalBidUnitig_iff`, `NoCircularUnitig.nodup_of_isChain` and `nodup_of_isBidWalk`: maximal
-  unitigs are the unitigs that are not a proper subwalk of another unitig, and without circular
-  unitigs no walk with the degrees of a unitig repeats a vertex or a vertex side.
+  unitigs are the unitigs that are not a proper subwalk of another unitig, and if `G_dbl(K)` has
+  no circular unitig, no walk of either graph with the degrees of a unitig repeats a vertex or a
+  vertex side.
 
 ## Implementation notes
 
 * The source excludes periodic cycles from unitigs and admits simple cycles; here the vertices or
-  vertex sides of a unitig are pairwise distinct. Without circular unitigs in `G_dbl(K)`, the
-  hypothesis of every result above that compares maximal unitigs, the two notions agree
-  (`NoCircularUnitig.nodup_of_isChain`, `nodup_of_isBidWalk`).
+  vertex sides of a unitig are pairwise distinct. The two notions agree under the hypotheses of
+  `NoCircularUnitig.nodup_of_isChain` and `nodup_of_isBidWalk`, which every result above that
+  compares maximal unitigs assumes.
 * The source works over the DNA alphabet `{A, C, G, T}`; here any linearly ordered alphabet with
   an involutive complement that fixes no letter will do, and the order serves only to choose the
   canonical strand.
@@ -84,7 +86,7 @@ two graphs. Words are lists over a linearly ordered alphabet `α` with an involu
 
 set_option autoImplicit false
 
-namespace Domains.Biology.ComputationalBiology.DoubledBidirectedUnitigs
+namespace Cslib.Bioinformatics.Assembly.DoubledBidirectedUnitigs
 
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmerEdge kmers spell)
 open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (rc rc_rc rc_ne_of_odd Endpt signed decode
@@ -227,9 +229,8 @@ instance (c : α → α) (K : Finset (List α)) : DecidablePred (IsBidWalk c K) 
 
 /-- **Unitig of the bidirected de Bruijn graph.** A walk `[(u₀, s₀), …, (u_n, s_n)]` of
 `G_bid(K)` through pairwise distinct vertex sides with `d(u_i, 1 - s_i) = 1` for `0 ≤ i < n` and
-`d(u_i, s_i) = 1` for `0 < i ≤ n`. The source excludes periodic cycles instead of repeated sides,
-so it also admits circular unitigs; without circular unitigs in the doubled graph, every walk
-with these degrees has distinct sides (`nodup_of_isBidWalk`).
+`d(u_i, s_i) = 1` for `0 < i ≤ n`. The source requires instead that the walk is not a periodic
+cycle; `nodup_of_isBidWalk` gives hypotheses under which the two notions agree.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
@@ -304,10 +305,11 @@ doi:10.1101/gr.276601.122, Methods (Preliminaries: Walks and unitigs in bidirect
 def bidSpell (c : α → α) (t : List (Endpt α)) : List α :=
   spell (t.map (decode c))
 
-/-- **Walk map from the doubled to the bidirected graph.** The map `F_W` sending a walk
-`[x₀, …, x_n]` of `G_dbl(K)` to `[F_V(x₀), …, F_V(x_n)]`, where `F_V(x) = (u, s)` is the vertex
-side with `orient(u, s) = x`: for a canonical `K`, the canonical strand of `x` with its strand bit
-(`BidirectedDeBruijn.signed`; `bijOn_signed`).
+/-- **Walk map from the doubled to the bidirected graph.** The map `F_W` sending a list
+`[x₀, …, x_n]` of words to `[signed c x₀, …, signed c x_n]`, each word replaced by its canonical
+strand with a strand bit (`BidirectedDeBruijn.signed`). Under the hypotheses of `bijOn_signed`,
+`signed c` is the source's bijection `F_V` from the vertices of `G_dbl(K)` onto the vertex sides
+of `G_bid(K)`, sending `x` to the vertex side `(u, s)` with `orient(u, s) = x`.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
@@ -317,9 +319,7 @@ def walkMap (c : α → α) (w : List (List α)) : List (Endpt α) :=
   w.map (signed c)
 
 /-- **First half of a palindromic unitig.** The map `head` sending `w = [x₀, …, x_n]` to
-`F_W([x₀, …, x_{m-1}])` with `m = ⌊(n + 1) / 2⌋`, the walk map of the first half of `w`. It is
-applied to the palindromic maximal unitigs of `G_dbl(K)`, for which `n` is odd, and then gives
-`F_W([x₀, …, x_{(n-1)/2}])`.
+`F_W([x₀, …, x_{m-1}])` with `m = ⌊(n + 1) / 2⌋`, the walk map of the first half of `w`.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
@@ -329,7 +329,6 @@ def headMap (c : α → α) (w : List (List α)) : List (Endpt α) :=
   walkMap c (w.take (w.length / 2))
 
 end Bidirected
-
 
 /-! ### Reverse complements and mirror walks -/
 
@@ -557,13 +556,18 @@ private theorem isUnitig_mirror (hc : Function.Involutive c) {w : List (List α)
 
 end DoubledLemmas
 
-
 /-! ### Vertex sides, edges and degrees of the bidirected graph -/
 
 section SideLemmas
 
 variable {c : α → α} {K : Finset (List α)}
 
+/-- **Membership in the vertex sides.** A vertex side `p = (u, s)` is a vertex side of `G_bid(K)`
+exactly when its word `u` lies in `K`, whatever its side `s`.
+
+Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
+unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
+doi:10.1101/gr.276601.122, Methods (Preliminaries: Bidirected dBG). -/
 theorem mem_sides {p : Endpt α} : p ∈ sides K ↔ (ofLex p).1 ∈ K := by
   constructor
   · intro h
@@ -768,7 +772,6 @@ private theorem Setup.isLonelyLoop_signed {k : ℕ} (H : Setup c K k) {x : List 
 
 end BidirectedLemmas
 
-
 /-! ### Unitigs of the doubled graph without circular unitigs -/
 
 section NoCircular
@@ -880,7 +883,6 @@ private theorem NoCircularUnitig.append_mirror (hc : Function.Involutive c)
     exact h a ha
 
 end NoCircular
-
 
 /-! ### Transport between the doubled and the bidirected graph -/
 
@@ -1070,7 +1072,6 @@ private theorem Setup.half (H : Setup c K k) {w : List (List α)}
 
 end Transport
 
-
 /-! ### Reversal, maximality and the walk correspondence -/
 
 section Results
@@ -1215,8 +1216,9 @@ theorem mk_mem_edges_iff (hc : Function.Involutive c) (hf : ∀ a, c a ≠ a) {k
   refine ⟨H.mk_edges x y, fun hx hy => ?_⟩
   rw [H.toggle_signed ((rc_mem_doubled hc).2 hy), rc_rc hc, ← H.toggle_signed hx, Sym2.eq_swap]
 
-/-- **Spelling of the walk map.** The bidirected walk `F_W(w)` spells the same string as the
-walk `w` of the doubled graph: `orient(F_V(x)) = x` for every word `x`.
+/-- **Spelling of the walk map.** For an involutive complement `c`, the bidirected walk `F_W(w)`
+spells the same string as the list of words `w`, since `orient(signed c x) = x` for every word `x`
+(`BidirectedDeBruijn.decode_signed`).
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
@@ -1274,7 +1276,6 @@ theorem nodup_of_isBidWalk (hc : Function.Involutive c) (hf : ∀ a, c a ≠ a) 
   exact (List.nodup_map_iff (signed_injective hc)).2 (hnc.nodup_of_isChain _ hmem hF)
 
 end Results
-
 
 /-! ### Maximal unitigs of the doubled and the bidirected graph -/
 
@@ -1503,9 +1504,9 @@ theorem maximalUnitigs_doubled_bidirected (hc : Function.Involutive c) (hf : ∀
 /-- **Without palindromic suffixes both graphs have the same maximal unitigs.** For a canonical
 set `K` of `k`-mers with `k` odd over an alphabet with an involutive complement that fixes no
 letter, suppose that the doubled de Bruijn graph `G_dbl(K)` has no circular unitig and that no
-`k`-mer `x` of `K ∪ K̄` has a palindromic suffix, `suf(x) ≠ rc c (suf(x))`, so that `G_dbl(K)`
-has no self-mirror edge `x → x̄`. Then the walk map `F_W` is a bijection from the maximal unitigs
-of `G_dbl(K)` onto the maximal unitigs of `G_bid(K)`.
+`k`-mer `x` of `K ∪ K̄` has a palindromic suffix, `suf(x) ≠ rc c (suf(x))`. Then the walk map
+`F_W` is a bijection from the maximal unitigs of `G_dbl(K)` onto the maximal unitigs of
+`G_bid(K)`.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
@@ -1544,4 +1545,4 @@ theorem bijOn_walkMap_of_forall_tail_ne (hc : Function.Involutive c) (hf : ∀ a
 
 end Main
 
-end Domains.Biology.ComputationalBiology.DoubledBidirectedUnitigs
+end Cslib.Bioinformatics.Assembly.DoubledBidirectedUnitigs

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.DoubledBidirectedUnitigs
+public import CSLibExt.Bioinformatics.Assembly.DoubledBidirectedUnitigs
 
 /-!
 # Tests for maximal unitigs of doubled versus bidirected de Bruijn graphs
@@ -28,9 +28,8 @@ their doubled graphs. Most checks evaluate the definitions directly with `decide
 
 @[expose] public section
 
-namespace DomainsTest.Biology.ComputationalBiology.DoubledBidirectedUnitigs
+namespace Cslib.Bioinformatics.Assembly.DoubledBidirectedUnitigs
 
-open Domains.Biology.ComputationalBiology.DoubledBidirectedUnitigs
 open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (dnaComplement dnaComplement_involutive
   dnaComplement_ne Endpt rc)
 open Cslib.Bioinformatics.Assembly.CompactedDeBruijn (IsUnitig IsNonBranching IsCircular
@@ -209,6 +208,14 @@ example : IsMaximalBidUnitig dnaComplement K₂
     [sd [1, 0, 1] false, sd [0, 1, 1] false, sd [1, 1, 2] false] := by
   decide
 
+-- Its two shorter subwalks `(CAC, 0), (ACC, 0)` and `(ACC, 0), (CCG, 0)` are unitigs that extend at
+-- one end, so they are not maximal.
+example : IsBidUnitig dnaComplement K₂ [sd [1, 0, 1] false, sd [0, 1, 1] false] ∧
+    ¬IsMaximalBidUnitig dnaComplement K₂ [sd [1, 0, 1] false, sd [0, 1, 1] false] ∧
+    IsBidUnitig dnaComplement K₂ [sd [0, 1, 1] false, sd [1, 1, 2] false] ∧
+    ¬IsMaximalBidUnitig dnaComplement K₂ [sd [0, 1, 1] false, sd [1, 1, 2] false] := by
+  decide
+
 -- `(ATA, 0)` has a lonely inverted loop at its first endpoint side, `(ATA, 1)` at its last one;
 -- the empty list has no endpoint sides.
 example : ¬FirstLoop dnaComplement K₁ [] ∧ ¬LastLoop dnaComplement K₁ [] := by
@@ -267,4 +274,4 @@ example : IsMaximalBidUnitig dnaComplement K₁ (headMap dnaComplement [[3, 0, 3
     (by decide) (by decide) (by unfold IsCanonical; decide) noCircularUnitig_K₁).2.2.2.1
     ⟨by decide, by decide⟩
 
-end DomainsTest.Biology.ComputationalBiology.DoubledBidirectedUnitigs
+end Cslib.Bioinformatics.Assembly.DoubledBidirectedUnitigs
