@@ -5,14 +5,7 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-/-
-Portions of this file are adapted from
-`SyntheticGeometry/Cohesive/Infinitesimal.lean` and
-`SyntheticGeometry/Cohesive/Modal/LeftExactMonad.lean`.
-The source notices read "Copyright (c) 2026. All rights reserved." and
-"Copyright (c) 2026 Tsutomu Okano. All rights reserved.", respectively.
-Author: Tsutomu Okano. Licensed under the Apache License, Version 2.0.
--/
+
 module
 
 public import MathlibExt.CategoryTheory.PointedEndofunctor

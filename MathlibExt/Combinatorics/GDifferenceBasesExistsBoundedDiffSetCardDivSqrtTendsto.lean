@@ -20,6 +20,18 @@ open scoped BigOperators
 
 @[expose] public section
 
+/-- If `v` is injective on `S`, then the number of ordered pairs in `S.image v` with
+difference `x` equals the number of pairs `(a, b) ∈ S ×ˢ S` with `v a - v b = x`. -/
+private theorem subRepCount_image_eq_card_filter {α G : Type*} [AddCommGroup G] [DecidableEq G]
+    (S : Finset α) (v : α → G) (hv : Set.InjOn v S) (x : G) :
+    subRepCount (S.image v) x = ((S ×ˢ S).filter (fun ab => v ab.1 - v ab.2 = x)).card := by
+  rw [subRepCount, ← Finset.prodMap_image_product v v S S, Finset.filter_image]
+  apply Finset.card_image_of_injOn
+  have hpair : Set.InjOn (Prod.map v v) ↑(S ×ˢ S) := by
+    rw [Finset.coe_product]
+    exact hv.prodMap hv
+  exact hpair.mono fun ab hab => (Finset.mem_filter.mp hab).1
+
 private theorem ruzsa_graph_bound (M d g : ℕ) [NeZero M] [NeZero d] (hd : 0 < d)
     (hMd : M = g * d) (K : Type*) [Field K] [DecidableEq K]
     (f : ZMod M → K) (hf : Function.Injective f)
@@ -38,31 +50,8 @@ private theorem ruzsa_graph_bound (M d g : ℕ) [NeZero M] [NeZero d] (hd : 0 < 
   · intro x hx
     let R := (Finset.univ ×ˢ Finset.univ).filter
       (fun ab : ZMod M × ZMod M => v ab.1 - v ab.2 = x)
-    have hR : subRepCount A x = R.card := by
-      have heq : ((A ×ˢ A).filter (fun ab => ab.1 - ab.2 = x)) =
-          R.image (fun ab => (v ab.1, v ab.2)) := by
-        ext ab
-        rcases ab with ⟨u, w⟩
-        constructor
-        · intro hab
-          obtain ⟨hab, heq⟩ := Finset.mem_filter.mp hab
-          obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
-          obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp ha
-          obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hb
-          exact Finset.mem_image.mpr ⟨(a, b), Finset.mem_filter.mpr
-            ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, heq⟩, rfl⟩
-        · rintro hab
-          obtain ⟨⟨a, b⟩, hmem, heqpair⟩ := Finset.mem_image.mp hab
-          have hu : v a = u := congrArg Prod.fst heqpair
-          have hw : v b = w := congrArg Prod.snd heqpair
-          subst u w
-          obtain ⟨_, heq⟩ := Finset.mem_filter.mp hmem
-          exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
-            ⟨Finset.mem_image_of_mem v (Finset.mem_univ a),
-              Finset.mem_image_of_mem v (Finset.mem_univ b)⟩, heq⟩
-      rw [subRepCount, heq, Finset.card_image_of_injective]
-      intro a b h
-      exact Prod.ext (hvinj (congrArg Prod.fst h)) (hvinj (congrArg Prod.snd h))
+    have hR : subRepCount A x = R.card :=
+      subRepCount_image_eq_card_filter Finset.univ v hvinj.injOn x
     rw [hR]
     let index := fun ab : ZMod M × ZMod M => (ab.1 - ab.2).val / d
     rw [← Finset.card_range g]
@@ -156,20 +145,14 @@ private theorem subRepCount_le_of_injOn {G H : Type*} [AddCommGroup G] [AddCommG
     (hinj : Set.InjOn f A) (hmem : ∀ a ∈ A, f a ∈ B) (x : G) (y : H)
     (hsub : ∀ a ∈ A, ∀ b ∈ A, a - b = x → f a - f b = y) :
     subRepCount A x ≤ subRepCount B y := by
-  apply Finset.card_le_card_of_injOn (fun ab => (f ab.1, f ab.2))
-  · intro ab hab
-    obtain ⟨hprod, heq⟩ := Finset.mem_filter.mp hab
-    obtain ⟨ha, hb⟩ := Finset.mem_product.mp hprod
-    change (f ab.1, f ab.2) ∈ (B ×ˢ B).filter (fun cd => cd.1 - cd.2 = y)
-    exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hmem _ ha, hmem _ hb⟩,
-      hsub _ ha _ hb heq⟩
-  · intro ab hab cd hcd heq
-    obtain ⟨hprod1, _⟩ := Finset.mem_filter.mp hab
-    obtain ⟨hprod2, _⟩ := Finset.mem_filter.mp hcd
-    obtain ⟨ha, hb⟩ := Finset.mem_product.mp hprod1
-    obtain ⟨hc, hd⟩ := Finset.mem_product.mp hprod2
-    exact Prod.ext (hinj ha hc (congrArg Prod.fst heq))
-      (hinj hb hd (congrArg Prod.snd heq))
+  calc subRepCount A x = ((A ×ˢ A).filter (fun ab => ab.1 - ab.2 = x)).card := rfl
+    _ ≤ ((A ×ˢ A).filter (fun ab => f ab.1 - f ab.2 = y)).card :=
+      Finset.card_le_card (Finset.monotone_filter_right _ fun ab hab heq =>
+        hsub _ (Finset.mem_product.mp hab).1 _ (Finset.mem_product.mp hab).2 heq)
+    _ = subRepCount (A.image f) y := (subRepCount_image_eq_card_filter A f hinj y).symm
+    _ ≤ subRepCount B y := Finset.card_le_card (Finset.filter_subset_filter _
+      (Finset.product_subset_product (Finset.image_subset_iff.mpr hmem)
+        (Finset.image_subset_iff.mpr hmem)))
 
 private theorem integer_lift (N g : ℕ) [NeZero N] (D : Finset (ZMod N))
     (hD : ∀ x, x ≠ 0 → subRepCount D x ≤ g) :
