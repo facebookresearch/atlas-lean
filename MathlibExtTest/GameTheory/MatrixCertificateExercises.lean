@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.SupportEnumeration
 public import MathlibExt.GameTheory.ZeroSumLP
+import MathlibExt.Analysis.Convex.StdSimplexWeights
 import MathlibExt.Analysis.Convex.LinearProgrammingCertificate
 import Mathlib.Tactic
 
@@ -40,6 +41,21 @@ those providers.
 * `oneRow_separated_bounds`, `oneRow_one_sided_bounds`: feasible bounds `-2 < 3` and `-1 < 3`;
   neither, or only one, is optimal.
 * `oneRow_optimal_negative_part`: the negative value forces the negative part of the split.
+
+## Constant payoff shifts (week 14 robustness)
+
+* `isMaximinStrategy_iff`, `isMinimaxStrategy_iff`: for `m, n ≥ 1`, optimal strategies are
+  exactly those that guarantee the value against every pure reply.
+* `matrixGameValue_add_const`: adding `c` to every entry adds `c` to the value.
+* `isMaximinStrategy_add_const_iff`, `isMinimaxStrategy_add_const_iff`: the maximin and minimax
+  sets do not change.
+* `isMixedNash_add_const_of_optimal`: an optimal pair is a mixed Nash equilibrium of the zero-sum
+  game and of every shifted one; `isBimatrixNash_add_const_iff`: the mixed equilibria of the
+  bimatrix form `(A + c, -(A + c))` are those of `(A, -A)`.
+* `capstoneShifted_certificate`, `capstone_value_of_shift`, `capstone_optimal_iff_shifted`,
+  `capstone_shift_isMixedNash`: the week-14 table `[[2, 0], [0, 1]]` shifted by `-3` has value
+  `-7/3` with the mix `(1/3, 2/3)` for both players; the shift theorems recover the value `2/3`,
+  the same optimal sets and the same equilibrium.
 
 ## Week 11: support enumeration
 
@@ -74,6 +90,7 @@ open Convexity Matrix
 open MathlibExt.GameTheory
 open MathlibExt.GameTheory.ZeroSumLP MathlibExt.GameTheory.ZeroSumOptimal
 open MathlibExt.GameTheory.SupportEnumeration MathlibExt.GameTheory.LemkeHowsonWanted
+open MathlibExt.GameTheory.MixedNashExistence (IsMixedNash)
 
 /-! ### General certificate facts (week 10) -/
 
@@ -135,6 +152,164 @@ theorem value_eq_of_certificate (p : StdSimplex ℝ (Fin m)) (q : StdSimplex ℝ
   exact ⟨hv.symm, ep ▸ hmax, eq ▸ hmin⟩
 
 end Certificates
+
+/-! ### Constant payoff shifts -/
+
+section Shift
+
+variable {m n : ℕ}
+
+/-- Helper: a row strategy's payoff is bounded below uniformly in the column strategy. -/
+private theorem payoff_bound_below (A : Matrix (Fin m) (Fin n) ℝ) (p : StdSimplex ℝ (Fin m))
+    (q : StdSimplex ℝ (Fin n)) :
+    -(∑ j, |(p.weights ᵥ* A) j|) ≤ p.weights ⬝ᵥ (A *ᵥ q.weights) := by
+  rw [Matrix.dotProduct_mulVec, dotProduct, ← Finset.sum_neg_distrib]
+  refine Finset.sum_le_sum fun j _ => ?_
+  have h0 := q.nonneg j
+  have h1 := StdSimplex.weights_apply_le_one q j
+  have ha := neg_abs_le ((p.weights ᵥ* A) j)
+  have hb := abs_nonneg ((p.weights ᵥ* A) j)
+  nlinarith [mul_nonneg (by linarith : 0 ≤ (p.weights ᵥ* A) j + |(p.weights ᵥ* A) j|) h0,
+    mul_nonneg hb (by linarith : 0 ≤ 1 - q.weights j)]
+
+/-- Helper: a column strategy's payoff is bounded above uniformly in the row strategy. -/
+private theorem payoff_bound_above (A : Matrix (Fin m) (Fin n) ℝ) (p : StdSimplex ℝ (Fin m))
+    (q : StdSimplex ℝ (Fin n)) :
+    p.weights ⬝ᵥ (A *ᵥ q.weights) ≤ ∑ i, |(A *ᵥ q.weights) i| := by
+  rw [dotProduct]
+  refine Finset.sum_le_sum fun i _ => ?_
+  have h0 := p.nonneg i
+  have h1 := StdSimplex.weights_apply_le_one p i
+  have ha := le_abs_self ((A *ᵥ q.weights) i)
+  have hb := abs_nonneg ((A *ᵥ q.weights) i)
+  nlinarith [mul_nonneg (by linarith : 0 ≤ |(A *ᵥ q.weights) i| - (A *ᵥ q.weights) i) h0,
+    mul_nonneg hb (by linarith : 0 ≤ 1 - p.weights i)]
+
+/-- Helper: the payoff of `p` against the pure column `j`. -/
+private theorem payoff_single_right (A : Matrix (Fin m) (Fin n) ℝ) (p : StdSimplex ℝ (Fin m))
+    (j : Fin n) : p.weights ⬝ᵥ (A *ᵥ (StdSimplex.single j).weights) = (p.weights ᵥ* A) j := by
+  rw [Matrix.dotProduct_mulVec]
+  simp [dotProduct, StdSimplex.weights_single, Finsupp.single_apply]
+
+/-- Helper: the payoff of the pure row `i` against `q`. -/
+private theorem payoff_single_left (A : Matrix (Fin m) (Fin n) ℝ) (q : StdSimplex ℝ (Fin n))
+    (i : Fin m) : (StdSimplex.single i).weights ⬝ᵥ (A *ᵥ q.weights) = (A *ᵥ q.weights) i := by
+  simp [dotProduct, StdSimplex.weights_single, Finsupp.single_apply]
+
+/-- **Maximin strategies are those guaranteeing the value.** With at least one row and one
+column, `p` is maximin iff `matrixGameValue A ≤ (pᵀA)ⱼ` for every column `j`. -/
+theorem isMaximinStrategy_iff (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+    (p : StdSimplex ℝ (Fin m)) :
+    IsMaximinStrategy A p ↔ ∀ j, matrixGameValue A ≤ (p.weights ᵥ* A) j := by
+  constructor
+  · intro h j
+    have hle : (⨅ q : StdSimplex ℝ (Fin n), p.weights ⬝ᵥ (A *ᵥ q.weights)) ≤
+        p.weights ⬝ᵥ (A *ᵥ (StdSimplex.single j).weights) :=
+      ciInf_le ⟨_, Set.forall_mem_range.2 fun q => payoff_bound_below A p q⟩ _
+    rw [h, payoff_single_right] at hle
+    exact hle
+  · intro h
+    obtain ⟨-, y, -, hy, -, hyv⟩ := exists_isRowLPOptimal_isColLPOptimal hm hn A
+    obtain ⟨q, -, hq⟩ := hy.1.exists_stdSimplex
+    rw [hyv] at hq
+    exact (value_eq_of_certificate p q h hq).2.1
+
+/-- **Minimax strategies are those conceding at most the value.** With at least one row and one
+column, `q` is minimax iff `(Aq)ᵢ ≤ matrixGameValue A` for every row `i`. -/
+theorem isMinimaxStrategy_iff (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+    (q : StdSimplex ℝ (Fin n)) :
+    IsMinimaxStrategy A q ↔ ∀ i, (A *ᵥ q.weights) i ≤ matrixGameValue A := by
+  constructor
+  · intro h i
+    have hle : (StdSimplex.single i).weights ⬝ᵥ (A *ᵥ q.weights) ≤
+        ⨆ p : StdSimplex ℝ (Fin m), p.weights ⬝ᵥ (A *ᵥ q.weights) :=
+      le_ciSup ⟨_, Set.forall_mem_range.2 fun p => payoff_bound_above A p q⟩ _
+    rw [IsMinimaxStrategy, ← matrixGame_minimax hm hn A] at h
+    rw [h, payoff_single_left] at hle
+    exact hle
+  · intro h
+    obtain ⟨x, -, hx, -, hxv, -⟩ := exists_isRowLPOptimal_isColLPOptimal hm hn A
+    obtain ⟨p, -, hp⟩ := hx.1.exists_stdSimplex
+    rw [hxv] at hp
+    exact (value_eq_of_certificate p q hp h).2.2
+
+/-- Adding `c` to every entry adds `c` to every column payoff of a row strategy. -/
+theorem vecMul_add_const (A : Matrix (Fin m) (Fin n) ℝ) (c : ℝ) (p : StdSimplex ℝ (Fin m))
+    (j : Fin n) : (p.weights ᵥ* (A + Matrix.of fun _ _ => c)) j = (p.weights ᵥ* A) j + c := by
+  rw [Matrix.vecMul_add, Pi.add_apply]
+  congr 1
+  simp only [Matrix.vecMul, dotProduct, Matrix.of_apply]
+  rw [← Finset.sum_mul, p.total_of_fintype, one_mul]
+
+/-- Adding `c` to every entry adds `c` to every row payoff against a column strategy. -/
+theorem add_const_mulVec (A : Matrix (Fin m) (Fin n) ℝ) (c : ℝ) (q : StdSimplex ℝ (Fin n))
+    (i : Fin m) : ((A + Matrix.of fun _ _ => c) *ᵥ q.weights) i = (A *ᵥ q.weights) i + c := by
+  rw [Matrix.add_mulVec, Pi.add_apply]
+  congr 1
+  simp only [Matrix.mulVec, dotProduct, Matrix.of_apply]
+  rw [← Finset.mul_sum, q.total_of_fintype, mul_one]
+
+/-- **Shift invariance of the value.** For every real `m × n` matrix with `m, n ≥ 1` and every
+real `c`, adding `c` to every entry adds `c` to the value. -/
+theorem matrixGameValue_add_const (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+    (c : ℝ) : matrixGameValue (A + Matrix.of fun _ _ => c) = matrixGameValue A + c := by
+  obtain ⟨x, y, hx, hy, hxv, hyv⟩ := exists_isRowLPOptimal_isColLPOptimal hm hn A
+  obtain ⟨p, -, hp⟩ := hx.1.exists_stdSimplex
+  obtain ⟨q, -, hq⟩ := hy.1.exists_stdSimplex
+  rw [hxv] at hp
+  rw [hyv] at hq
+  exact (value_eq_of_certificate p q (fun j => by rw [vecMul_add_const]; linarith [hp j])
+    (fun i => by rw [add_const_mulVec]; linarith [hq i])).1
+
+/-- **Shift invariance of the maximin set.** -/
+theorem isMaximinStrategy_add_const_iff (hm : 0 < m) (hn : 0 < n)
+    (A : Matrix (Fin m) (Fin n) ℝ) (c : ℝ) (p : StdSimplex ℝ (Fin m)) :
+    IsMaximinStrategy (A + Matrix.of fun _ _ => c) p ↔ IsMaximinStrategy A p := by
+  rw [isMaximinStrategy_iff hm hn, isMaximinStrategy_iff hm hn, matrixGameValue_add_const hm hn]
+  simp only [vecMul_add_const, add_le_add_iff_right]
+
+/-- **Shift invariance of the minimax set.** -/
+theorem isMinimaxStrategy_add_const_iff (hm : 0 < m) (hn : 0 < n)
+    (A : Matrix (Fin m) (Fin n) ℝ) (c : ℝ) (q : StdSimplex ℝ (Fin n)) :
+    IsMinimaxStrategy (A + Matrix.of fun _ _ => c) q ↔ IsMinimaxStrategy A q := by
+  rw [isMinimaxStrategy_iff hm hn, isMinimaxStrategy_iff hm hn, matrixGameValue_add_const hm hn]
+  simp only [add_const_mulVec, add_le_add_iff_right]
+
+/-- An optimal pair of `A` is a mixed Nash equilibrium of the zero-sum game `A` and of every
+shifted game `A + c`. -/
+theorem isMixedNash_add_const_of_optimal (hm : 0 < m) (hn : 0 < n)
+    {A : Matrix (Fin m) (Fin n) ℝ} {p : StdSimplex ℝ (Fin m)} {q : StdSimplex ℝ (Fin n)}
+    (hp : IsMaximinStrategy A p) (hq : IsMinimaxStrategy A q) (c : ℝ) :
+    IsMixedNash (zeroSumPayoffs A) (zeroSumProfile p q) ∧
+      IsMixedNash (zeroSumPayoffs (A + Matrix.of fun _ _ => c)) (zeroSumProfile p q) :=
+  ⟨matrixGame_isMixedNash_of_optimal hm hn hp hq,
+    matrixGame_isMixedNash_of_optimal hm hn ((isMaximinStrategy_add_const_iff hm hn A c p).2 hp)
+      ((isMinimaxStrategy_add_const_iff hm hn A c q).2 hq)⟩
+
+/-- Helper: a constant shift of a payoff table shifts every expected payoff by the constant. -/
+private theorem bilinPayoff_shift {M N : Type*} [Fintype M] [Fintype N] (C : M → N → ℝ)
+    (c : ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
+    bilinPayoff (fun i j => C i j + c) x y = bilinPayoff C x y + c := by
+  rw [bilinPayoff_eq_left, bilinPayoff_eq_left]
+  have h : ∀ i, ∑ j, (C i j + c) * y.weights j = ∑ j, C i j * y.weights j + c := by
+    intro i
+    simp only [add_mul, Finset.sum_add_distrib, ← Finset.mul_sum, y.total_of_fintype, mul_one]
+  simp only [h, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, x.total_of_fintype, one_mul]
+
+/-- **Shift invariance of all mixed equilibria in bimatrix form.** For any finite payoff table
+`A` and real `c`, a mixed pair is a Nash equilibrium of `(A + c, -(A + c))` iff it is one of
+`(A, -A)`. -/
+theorem isBimatrixNash_add_const_iff {M N : Type*} [Fintype M] [Fintype N] (A : M → N → ℝ)
+    (c : ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
+    IsBimatrixNash (fun i j => A i j + c) (fun i j => -(A i j + c)) x y ↔
+      IsBimatrixNash A (fun i j => -A i j) x y := by
+  have hneg : (fun i j => -(A i j + c)) = fun i j => -A i j + -c := by
+    funext i j
+    ring
+  rw [hneg]
+  simp only [IsBimatrixNash, bilinPayoff_shift, add_le_add_iff_right]
+
+end Shift
 
 /-! ### Week 9: the one-row game `[[3, -1]]` -/
 
@@ -579,5 +754,66 @@ theorem asym_certificate :
 theorem asym_third_column_strict :
     ∑ i, (![1 / 3, 2 / 3] : Fin 2 → ℚ) i * asymB i 2 < 2 / 3 := by
   decide +kernel
+
+/-! ### Week 14: the shift by `-3` -/
+
+/-- The week-14 table `[[2, 0], [0, 1]]`. -/
+def capstone : Matrix (Fin 2) (Fin 2) ℝ := !![2, 0; 0, 1]
+
+/-- The week-14 table shifted by `-3`: `[[-1, -3], [-3, -2]]`, with only negative entries. -/
+def capstoneShifted : Matrix (Fin 2) (Fin 2) ℝ := capstone + Matrix.of fun _ _ => (-3 : ℝ)
+
+/-- The mixed strategy `(1/3, 2/3)`. -/
+noncomputable def oneThirdMix : StdSimplex ℝ (Fin 2) :=
+  StdSimplex.ofWeights ![1 / 3, 2 / 3] (fun i => by fin_cases i <;> norm_num)
+    (by rw [Fin.sum_univ_two]; norm_num)
+
+theorem oneThirdMix_weights (i : Fin 2) : oneThirdMix.weights i = ![1 / 3, 2 / 3] i :=
+  StdSimplex.ofWeights_weights _ _ _ i
+
+/-- **The shifted game, certified directly.** `(1/3, 2/3)` guarantees `-7/3` to the row player
+and concedes at most `-7/3` to the column player, so the value is `-7/3` and the mix is optimal
+for both players. -/
+theorem capstoneShifted_certificate :
+    matrixGameValue capstoneShifted = -7 / 3 ∧ IsMaximinStrategy capstoneShifted oneThirdMix ∧
+      IsMinimaxStrategy capstoneShifted oneThirdMix := by
+  apply value_eq_of_certificate
+  · intro j
+    fin_cases j <;>
+      norm_num [capstoneShifted, capstone, Matrix.vecMul, dotProduct, Fin.sum_univ_two,
+        oneThirdMix_weights]
+  · intro i
+    fin_cases i <;>
+      norm_num [capstoneShifted, capstone, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+        oneThirdMix_weights]
+
+/-- **Client of `matrixGameValue_add_const`.** The unshifted value is `-7/3 + 3 = 2/3`. -/
+theorem capstone_value_of_shift : matrixGameValue capstone = 2 / 3 := by
+  have h := matrixGameValue_add_const (by norm_num) (by norm_num) capstone (-3)
+  rw [← capstoneShifted, capstoneShifted_certificate.1] at h
+  linarith
+
+/-- **Client of the set invariance.** The two tables have the same maximin and the same minimax
+strategies. -/
+theorem capstone_optimal_iff_shifted (p q : StdSimplex ℝ (Fin 2)) :
+    (IsMaximinStrategy capstoneShifted p ↔ IsMaximinStrategy capstone p) ∧
+      (IsMinimaxStrategy capstoneShifted q ↔ IsMinimaxStrategy capstone q) :=
+  ⟨isMaximinStrategy_add_const_iff (by norm_num) (by norm_num) capstone (-3) p,
+    isMinimaxStrategy_add_const_iff (by norm_num) (by norm_num) capstone (-3) q⟩
+
+/-- The same pair `((1/3, 2/3), (1/3, 2/3))` is a mixed Nash equilibrium of both zero-sum games,
+and the bimatrix forms of the two tables have the same mixed equilibria. -/
+theorem capstone_shift_isMixedNash :
+    IsMixedNash (zeroSumPayoffs capstone) (zeroSumProfile oneThirdMix oneThirdMix) ∧
+      IsMixedNash (zeroSumPayoffs capstoneShifted) (zeroSumProfile oneThirdMix oneThirdMix) ∧
+      ∀ x y : StdSimplex ℝ (Fin 2),
+        IsBimatrixNash (fun i j => capstone i j + -3) (fun i j => -(capstone i j + -3)) x y ↔
+          IsBimatrixNash (fun i j => capstone i j) (fun i j => -capstone i j) x y := by
+  have hp := (capstone_optimal_iff_shifted oneThirdMix oneThirdMix).1.1
+    capstoneShifted_certificate.2.1
+  have hq := (capstone_optimal_iff_shifted oneThirdMix oneThirdMix).2.1
+    capstoneShifted_certificate.2.2
+  obtain ⟨h1, h2⟩ := isMixedNash_add_const_of_optimal (by norm_num) (by norm_num) hp hq (-3)
+  exact ⟨h1, h2, fun x y => isBimatrixNash_add_const_iff (fun i j => capstone i j) (-3) x y⟩
 
 end MathlibExtTest.GameTheory.MatrixCertificateExercises
