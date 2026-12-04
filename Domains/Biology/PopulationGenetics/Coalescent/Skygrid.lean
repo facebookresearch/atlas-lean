@@ -25,9 +25,10 @@ sample in the time units of the genealogies. In their model `k` lineages coalesc
 constant on a grid `0 < x₁ < ⋯ < x_M = T` with cutoff `T` (equally spaced in their basic form):
 `N_e(t) = exp γ_k` for `x_{k - 1} < t ≤ x_k` (`x₀ = 0`, `k ≤ M`) and `N_e(t) = exp γ_{M + 1}` for
 `t > x_M`. Here the grid points are `x : Fin M → ℝ`, `x i` standing for `x_{i + 1}`, and the log
-sizes are `γ : Fin (M + 1) → ℝ`, `γ k` standing for `γ_{k + 1}`. The cell `cell x t` of a time `t`
-is the number of grid points below `t`, and `popSize x γ t = exp (γ (cell x t))`; for a
-nondecreasing grid, `cell_eq_iff` shows that the cells are these intervals.
+sizes are `γ : Fin (M + 1) → ℝ`, `γ k` standing for `γ_{k + 1}`; `M` is the number of grid points,
+as in the source, not a number of gene copies. The cell `cell x t` of a time `t` is the number of
+grid points below `t`, and `popSize x γ t = exp (γ (cell x t))`; for a nondecreasing grid,
+`cell_eq_iff` shows that the cells are these intervals.
 
 A genealogy enters through its intervals between consecutive sampling and coalescent times
 (`LineageInterval`): their start and end, their number `n` of lineages and whether they end in a

@@ -45,9 +45,10 @@ open Real MeasureTheory Finset Matrix
 
 namespace ProbabilityTheory
 
-/-- The unnormalized density of the **first-order random-walk prior** with precision `τ` on
-`x : Fin (n + 1) → ℝ`: `τ ^ (n / 2) * exp (-(τ / 2) * ∑_{i < n} (x (i + 1) - x i) ^ 2)`, with the
-real power `τ ^ (n / 2)`; the precision is meant to be positive. -/
+/-- The unnormalized density of the **first-order random-walk prior** (a first-order Gaussian
+Markov random field) with precision `τ` on `x : Fin (n + 1) → ℝ`:
+`τ ^ (n / 2) * exp (-(τ / 2) * ∑_{i < n} (x (i + 1) - x i) ^ 2)`, with the real power
+`τ ^ (n / 2)`; the precision is meant to be positive. -/
 noncomputable def randomWalkPriorDensity (n : ℕ) (τ : ℝ) (x : Fin (n + 1) → ℝ) : ℝ :=
   τ ^ ((n : ℝ) / 2) * exp (-(τ / 2) * ∑ i : Fin n, (x i.succ - x i.castSucc) ^ 2)
 
@@ -65,7 +66,7 @@ theorem randomWalkPriorDensity_add_const (n : ℕ) (τ c : ℝ) (x : Fin (n + 1)
     randomWalkPriorDensity n τ (fun i => x i + c) = randomWalkPriorDensity n τ x := by
   simp only [randomWalkPriorDensity, add_sub_add_right_eq_sub]
 
-/-- On a box `[m, m + 1) ^ (n + 1)`, consecutive coordinates differ by less than `1`, so the
+/-- On a box `[m, m + 1) ^ (n + 1)`, consecutive coordinates differ by at most `1`, so the
 density is at least `τ ^ (n / 2) * exp (-(τ / 2) * n)`. -/
 private lemma le_randomWalkPriorDensity_of_mem_box {n : ℕ} {τ : ℝ} (hτ : 0 < τ) (m : ℝ)
     {x : Fin (n + 1) → ℝ} (hx : x ∈ Set.univ.pi fun _ => Set.Ico m (m + 1)) :
