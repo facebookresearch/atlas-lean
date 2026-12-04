@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.PopulationGenetics.StructuredSweepFixation
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -30,6 +31,7 @@ two epidemic processes.
 namespace DomainsTest.Biology.PopulationGenetics.StructuredSweep
 
 open Domains.Biology.PopulationGenetics.StructuredSweep
+open MetaMathlibExt (partialDeriv)
 open MeasureTheory Filter Set
 open scoped NNReal ENNReal Topology
 
@@ -76,30 +78,26 @@ example : weightedFreq ρ2 ![1, 0] ≠ 1 := by norm_num [weightedFreq, ρ2, Fin.
 def b1 : Fin 1 → Fin 1 → ℝ := fun _ _ => 0
 
 theorem partialDeriv_coord (y : Fin 1 → ℝ) :
-    partialDeriv 0 (fun x : Fin 1 → ℝ => x 0) y = 1 := by
-  simp [partialDeriv]
+    partialDeriv (fun x : Fin 1 → ℝ => x 0) 0 y = 1 := by
+  simp [MetaMathlibExt.partialDeriv_spec]
 
 theorem partialDeriv_partialDeriv_coord (y : Fin 1 → ℝ) :
-    partialDeriv 0 (partialDeriv 0 (fun x : Fin 1 → ℝ => x 0)) y = 0 := by
-  simp [partialDeriv]
+    partialDeriv (partialDeriv (fun x : Fin 1 → ℝ => x 0) 0) 0 y = 0 := by
+  have h : partialDeriv (fun x : Fin 1 → ℝ => x 0) 0 = fun _ => 1 := funext partialDeriv_coord
+  simp [h, MetaMathlibExt.partialDeriv_spec]
 
 /-- The partial derivative of `x ↦ x₀ x₁` in the first coordinate at `(2, 3)` is `3`. -/
-example : partialDeriv 0 (fun x : Fin 2 → ℝ => x 0 * x 1) ![2, 3] = 3 := by
-  unfold partialDeriv
-  have h : (fun t => Function.update (![2, 3] : Fin 2 → ℝ) 0 t 0 *
-      Function.update (![2, 3] : Fin 2 → ℝ) 0 t 1) = fun t => t * 3 := by
-    funext t
-    simp [Function.update]
-  rw [h, ((hasDerivAt_id _).mul_const 3).deriv]
+theorem partialDeriv_mul_two_three :
+    partialDeriv (fun x : Fin 2 → ℝ => x 0 * x 1) 0 ![2, 3] = 3 := by
+  rw [MetaMathlibExt.partialDeriv_spec]
+  have hd : HasDerivAt (fun t : ℝ => (2 + t) * 3) 3 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).const_add 2).mul_const 3
+  convert hd.deriv using 2
+  funext t
   simp
 
-example : partialDeriv 0 (fun x : Fin 2 → ℝ => x 0 * x 1) ![2, 3] ≠ 2 := by
-  unfold partialDeriv
-  have h : (fun t => Function.update (![2, 3] : Fin 2 → ℝ) 0 t 0 *
-      Function.update (![2, 3] : Fin 2 → ℝ) 0 t 1) = fun t => t * 3 := by
-    funext t
-    simp [Function.update]
-  rw [h, ((hasDerivAt_id _).mul_const 3).deriv]
+example : partialDeriv (fun x : Fin 2 → ℝ => x 0 * x 1) 0 ![2, 3] ≠ 2 := by
+  rw [partialDeriv_mul_two_three]
   norm_num
 
 example : drift 1 0 b1 ![1 / 2] 0 = 1 / 4 := by norm_num [drift, b1]
@@ -114,15 +112,16 @@ theorem conditionedDrift_half :
   norm_num [conditionedDrift, weightedFreq, b1]
 
 /-- Conditioning on fixation strictly increases the drift at `1 / 2`. -/
-example : conditionedDrift 1 0 b1 ![1] ![1 / 2] 0 ≠ drift 1 0 b1 ![1 / 2] 0 := by
+example : drift 1 0 b1 ![1 / 2] 0 < conditionedDrift 1 0 b1 ![1] ![1 / 2] 0 := by
   rw [conditionedDrift_half]
-  norm_num [drift, b1]
+  have hd : drift 1 0 b1 ![1 / 2] 0 = 1 / 4 := by norm_num [drift, b1]
   have h1 : 1 < Real.exp 1 := by
     have := Real.add_one_le_exp (1 : ℝ)
     linarith
-  intro h
-  have hne : Real.exp 1 - 1 ≠ 0 := by linarith
-  field_simp at h
+  have hq : 1 < (Real.exp 1 + 1) / (Real.exp 1 - 1) := by
+    rw [lt_div_iff₀ (by linarith)]
+    linarith
+  rw [hd]
   linarith
 
 example : conditionedDrift 1 1 b2 ρ2 ![1, 1] 0 = 0 := by
@@ -268,10 +267,15 @@ example {Ω : Type*} {m : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMea
 first-order operator along the diagonal. -/
 theorem wfGenerator_weight_zero (f : (Fin 1 → ℝ) → ℝ) (y : Fin 1 → ℝ) :
     wfGenerator (fun x _ => 1 - x 0) 0 f y = (1 - y 0) * deriv (fun u => f fun _ => u) (y 0) := by
-  have hu : ∀ t : ℝ, Function.update y 0 t = fun _ => t := fun t => by
+  have hu : ∀ t : ℝ, y + t • Pi.single 0 (1 : ℝ) = fun _ => y 0 + t := fun t => by
     funext j
-    rw [Fin.fin_one_eq_zero j, Function.update_self]
-  simp [wfGenerator, partialDeriv, hu]
+    rw [Fin.fin_one_eq_zero j]
+    simp
+  have hp : partialDeriv f 0 y = deriv (fun u => f fun _ => u) (y 0) := by
+    rw [MetaMathlibExt.partialDeriv_spec]
+    simp_rw [hu]
+    rw [deriv_comp_const_add (f := fun u => f fun _ => u), add_zero]
+  simp [wfGenerator, hp]
 
 /-- A deterministic entrance law from `0`: weight `0`, drift `1 - x` and the path `1 - e^{-t}`. -/
 theorem isEntranceLaw_exp {Ω : Type*} {m : MeasurableSpace Ω} (P : Measure Ω)
@@ -457,7 +461,8 @@ example (F : (Fin 2 → ℕ) × (Fin 2 → ℕ) → ℝ) : markedGenerator 1 1 b
 example : markedGenerator 1 0 b1 ![1] G2 (![1], ![1]) ≠ 0 := by
   rw [markedGenerator_G2]; norm_num
 
-/-- On functions of `ℓ` alone the marked graph moves as the ancestral selection graph. -/
+/-- On functions of `ℓ` alone the marked graph has the generator of the ancestral selection
+graph. -/
 example (F : (Fin 2 → ℕ) → ℝ) :
     markedGenerator 1 1 b2 ρ2 (fun z => F z.1) (![3, 1], ![1, 0]) =
       asgGenerator 1 1 b2 ρ2 F ![3, 1] :=
