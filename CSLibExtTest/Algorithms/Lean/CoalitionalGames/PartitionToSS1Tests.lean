@@ -63,6 +63,13 @@ sublist `[3]`, so its image is an SS1 yes-instance. -/
 example : IsSS1Yes (partitionToSS1 [1, 0, 3, 2]) :=
   (partitionFeasible_iff_isSS1Yes _).1 ⟨[3], by decide, by decide⟩
 
+/-- The even branch discards the zero, sorts the two remaining weights, and appends `1`. -/
+example : partitionToSS1 [1, 0, 3] = [3, 1, 1] := by
+  rw [partitionToSS1, ite_eq_left (show Even ([1, 0, 3] : List ℕ).sum from ⟨2, rfl⟩), ss1Weights]
+  change ([1, 3] : List ℕ).mergeSort (fun x y => decide (y ≤ x)) ++ [1] = [3, 1, 1]
+  rw [List.mergeSort_pair]
+  decide
+
 /-- `(1, 0, 3)` has even total `4` but no sublist summing to `2`, so its image is not. -/
 example : ¬ IsSS1Yes (partitionToSS1 [1, 0, 3]) := by
   rw [← partitionFeasible_iff_isSS1Yes]
