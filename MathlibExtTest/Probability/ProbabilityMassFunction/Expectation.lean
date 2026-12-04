@@ -105,4 +105,14 @@ example : ((PMF.uniformFinset ({0, 2} : Finset ℕ) (by simp)).map
     show (4 : ℝ≥0∞) = 2 * 2 by norm_num, ← mul_assoc,
     ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul]
 
+/-- Expectation under a bind: draw `i` uniformly from `Fin 2`, then `0` when `i = 0` and a uniform
+point of `Fin 2` otherwise. The indicator of `1` has expectation `1 / 2 * 0 + 1 / 2 * 1 / 2`. -/
+example : ((PMF.uniformFintype (Fin 2)).bind fun i =>
+    if i = 0 then PMF.pure 0 else PMF.uniformFintype (Fin 2)).expect
+      (fun j => if j = 1 then (1 : ℝ) else 0) = 1 / 4 := by
+  rw [PMF.expect_bind, PMF.expect_uniformOfFintype]
+  simp only [Fin.sum_univ_two, Fin.isValue, ↓reduceIte, one_ne_zero, PMF.expect_eq_sum,
+    PMF.pure_apply, PMF.uniformFintype_apply, Fintype.card_fin]
+  norm_num
+
 #print axioms PMF.expect_eq_sum
