@@ -174,13 +174,16 @@ private theorem projection_distance_mul_separation_le {n : ℕ}
     (hd.trans (hop.trans (by simpa [mul_comm] using
       mul_le_mul_of_nonneg_left hR (norm_nonneg R.symm.toContinuousLinearMap))))
 
-/-- The refined Ritz bound (3.4) in orthogonal-projection form. The normalized companion eigenvector
-determines the first block of the supplied decomposition. If `z` has residual no larger than
-any unit vector in the trial subspace `S`, its distance from the eigenvector line is controlled
-by the eigenvalue error, the distance of `x` from `S`, and the separation of the lower pencil,
-divided by `‖P_S x‖ * sep`, where `‖P_S x‖ > 0` and the separation `sep = 1 / ‖R⁻¹‖` is
-positive because the lower block `R` is invertible. For a unit `z` this distance is the sine of
-the angle with the line. -/
+/-- The refined Ritz bound (3.4) in orthogonal-projection form. Write `T` for
+`quadraticCompanionA D K - μ • quadraticCompanionB M`. Then
+`‖z - (ℂ ∙ x).starProjection z‖ ≤ Real.sqrt (1 + ‖lam‖ ^ 2) *
+(‖lam - μ‖ * (‖quadraticCompanionB M‖ + ‖T‖) + ‖T‖ * ‖x - S.starProjection x‖) /
+(‖S.starProjection x‖ * ‖R.symm.toContinuousLinearMap‖⁻¹)`,
+where `‖S.starProjection x‖ > 0` and `‖R.symm.toContinuousLinearMap‖⁻¹ > 0` because the
+lower block `R` is invertible. The normalized companion eigenvector determines the first
+block of the supplied decomposition. If `z` has residual no larger than any unit vector in
+the trial subspace `S`, this bound controls its distance from the eigenvector line. For a
+unit `z` this distance is the sine of the angle with the line. -/
 theorem refined_ritz_projection_bound {n : ℕ}
     (M D K : State n →L[ℂ] State n) (S : Submodule ℂ (State n))
     (lam μ α β : ℂ) (x z : State n)
