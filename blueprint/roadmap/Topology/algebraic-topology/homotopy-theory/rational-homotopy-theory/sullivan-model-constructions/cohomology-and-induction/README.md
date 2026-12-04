@@ -1,0 +1,17 @@
+# Cohomology and the minimal-model induction
+
+- [Adding classes in a prescribed degree](closed-generator-extension-cohomology.md)
+- [Killing independent cohomology classes](kernel-killing-cohomology.md)
+- [Degree bounds force decomposability](decomposable-degree-bound.md)
+- [Unions of nested cochain algebras](sequential-union-cochain-algebra.md)
+- [Cohomology of a nested union](cohomology-sequential-union.md)
+- [Repeated kernel killing gives injectivity](repeated-kernel-killing.md)
+- [Ordered Sullivan extension structures](sullivan-extension-sequence.md)
+- [Minimality of ordered stage unions](minimality-of-stage-union.md)
+- [Stages of an ordinary-coefficient model](cohomology-model-stage.md)
+- [Advancing a minimal-model stage](advance-cohomology-model-stage.md)
+- [Ordinary-coefficient minimal Sullivan models](ordinary-coefficient-minimal-model.md)
+- [Construction of an ordinary-coefficient minimal model](ordinary-coefficient-minimal-model-existence.md)
+- [A single kernel step without degree-one generators](simply-connected-stage-kernel.md)
+- [Finite degree components of a finite-type free algebra](finite-graded-free-algebra-components.md)
+- [Finite-type minimal models in the simply connected case](simply-connected-finite-type-minimal-model.md)
