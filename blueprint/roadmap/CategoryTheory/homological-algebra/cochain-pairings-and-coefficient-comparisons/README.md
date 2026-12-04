@@ -1,9 +1,8 @@
 # Cochains, category homology and exact functors
 
-Hom cochains and graded pairings, Chevalley–Eilenberg complexes, homology of small categories, and exact-functor coefficient comparisons.
+Hom cochain pairings, exactness and coefficient comparisons, selected Lie boundary compatibilities, homology and bar objects of small categories, and exact-functor kernel comparisons; general Hom cochains from a chain complex and canonical Chevalley–Eilenberg models are in complexes and homology.
 
 - [Category bar objects with coefficients](category-bar-objects-with-coefficients/README.md)
-- [Classes of concrete module cycles](classes-of-concrete-module-cycles/README.md)
 - [Connecting morphisms and graded cochain pairings](connecting-morphisms-and-graded-cochain-pairings/README.md)
 - [Contravariant Hom cochains of natural-index chain complexes](contravariant-hom-cochains-of-natural-index-chai/README.md)
 - [Exact additive functors from an all-projective abelian category](exact-additive-functors-from-an-all-projective-a/README.md)
@@ -22,3 +21,4 @@ Hom cochains and graded pairings, Chevalley–Eilenberg complexes, homology of s
 - [Universal coefficient sequences for full Hom cochain products](universal-coefficient-sequences-for-full-hom-coc/README.md)
 - [Upper-tail vanishing from ordinary coefficient cohomological dimension](upper-tail-vanishing-from-ordinary-coefficient-c/README.md)
 - [Addition of degree-one co-Leibniz cochains](dg-total-co-leibniz-combination.md)
+- [Addition of degree-one Leibniz cochains](dg-total-leibniz-combination.md)
