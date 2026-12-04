@@ -334,7 +334,7 @@ theorem minAggregateEffort_P3 : minAggregateEffort P3 = 1 := by
   have := (isLeast_aggregateEffort (G := P3) 1).unique hleast
   simpa using this
 
-/-- The equilibrium after each signal is the specialized profile of `{1}` at `e₁(μₛ)`. -/
+/-- An equilibrium selection: the specialized profile of `{1}` at `e₁(μₛ)`. -/
 example : IsEquilibriumSelection P3 M1 (1 / 4) π₁
     (fun s => specializedProfile (e₁ (posterior (1 / 4) π₁ s)).toNNReal {1}) := by
   intro s
