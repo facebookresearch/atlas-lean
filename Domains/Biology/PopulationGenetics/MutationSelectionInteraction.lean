@@ -66,7 +66,8 @@ An equilibrium is a zero of `F`. Stability uses the notions of
 solution on `[0, ∞)` exists from every starting value and that the equilibrium is Lyapunov stable
 and attracts every solution that starts close enough (the source defines a stable equilibrium as
 one attracting all nearby solutions, and also calls it locally asymptotically stable); "stable in
-`[0, 1]`" means the same for the solutions starting in `[0, 1]`, and "unstable" not stable.
+`[0, 1]`" means the same for the solutions starting in `[0, 1]`, and "unstable" not Lyapunov
+stable.
 
 ## References
 
@@ -643,13 +644,12 @@ Equilibria for `ν₀ = 0` (Proposition 2.3 as far as the page states it, not th
 Here "stable" means that a solution on `[0, ∞)` exists from every starting value and that the
 equilibrium is Lyapunov stable and attracts every solution that starts within some `δ > 0`;
 "stable in `[0, 1]`" means Lyapunov stable and attracting for the solutions starting in `[0, 1]`,
-which exist by item 1; "unstable" means not stable.
+which exist by item 1; "unstable" means not Lyapunov stable.
 
 4. If `γ = s = 0`, `1` is the only equilibrium, and it is stable.
-5. If `γ = 0 < s`, the equilibria are `1` and `u / s`; the smaller is stable in `[0, 1]`, and
-   the larger is unstable: if `u ≠ s` it is not even Lyapunov stable, and if `u = s`, so that both
-   are `1`, no solution on `[0, ∞)` starts above `1` (the source's proof calls `1` unstable in `ℝ`
-   there).
+5. If `γ = 0 < s`, the equilibria are `1` and `u / s`; the smaller is stable in `[0, 1]`; if
+   `u ≠ s`, the larger is unstable; if `u = s`, so that both are `1`, no solution on `[0, ∞)`
+   starts above `1` (the source's proof calls `1` unstable in `ℝ` there).
 6. If `γ > 0` and `u > u⋆`, `1` is the only equilibrium, and it is stable.
 7. If `γ > 0` and `u ≤ u⋆`, the equilibria are `1`, `ȳ₋` and `ȳ₊`.
 
@@ -684,10 +684,6 @@ theorem equilibria_and_convergence (hs : 0 ≤ s) (hγ : 0 ≤ γ) (hu : 0 < u) 
       (IsLyapunovStable (IsSolution s γ u 0) (min 1 (u / s)) (Icc 0 1) ∧
         ∃ δ > 0, IsGloballyAttracting (IsSolution s γ u 0) (min 1 (u / s))
           (Icc 0 1 ∩ Metric.ball (min 1 (u / s)) δ)) ∧
-      ¬ ((∀ y₀, ∃ y, IsSolution s γ u 0 y ∧ y 0 = y₀) ∧
-        IsLyapunovStable (IsSolution s γ u 0) (max 1 (u / s)) univ ∧
-        ∃ δ > 0, IsGloballyAttracting (IsSolution s γ u 0) (max 1 (u / s))
-          (Metric.ball (max 1 (u / s)) δ)) ∧
       (u ≠ s → ¬ IsLyapunovStable (IsSolution s γ u 0) (max 1 (u / s)) univ) ∧
       (u = s → ∀ y, IsSolution s γ u 0 y → y 0 ≤ 1)) ∧
     (0 < γ → criticalRate s γ < u → (∀ y, field s γ u 0 y = 0 ↔ y = 1) ∧
@@ -733,13 +729,7 @@ theorem equilibria_and_convergence (hs : 0 ≤ s) (hγ : 0 ≤ γ) (hu : 0 < u) 
     have hle : u = s → ∀ y, IsSolution s 0 u 0 y → y 0 ≤ 1 := fun hus y hy => by
       subst hus
       exact hy.apply_zero_le_one_of_eq hs0
-    refine ⟨field_eq_zero_iff_of_gamma_eq_zero hs0, stable_min_of_gamma_eq_zero hs0 hu,
-      fun h => ?_, not_isLyapunovStable_max_of_gamma_eq_zero hs0, hle⟩
-    obtain ⟨hex, hst, -⟩ := h
-    rcases eq_or_ne u s with hus | hus
-    · obtain ⟨y, hy, hy0⟩ := hex 2
-      have := hle hus y hy
-      linarith
-    · exact not_isLyapunovStable_max_of_gamma_eq_zero hs0 hus hst
+    exact ⟨field_eq_zero_iff_of_gamma_eq_zero hs0, stable_min_of_gamma_eq_zero hs0 hu,
+      not_isLyapunovStable_max_of_gamma_eq_zero hs0, hle⟩
 
 end Domains.Biology.PopulationGenetics.MutationSelectionInteraction
