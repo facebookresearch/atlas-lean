@@ -897,143 +897,26 @@ theorem parabolic_solution_nonneg {D L T : ℝ} (hD : 0 < D)
     (hbL : ∀ t : ℝ, t ∈ Set.Icc 0 T → 0 ≤ c t L)
     {t x : ℝ} (ht : t ∈ Set.Icc 0 T) (hx : x ∈ Set.Icc 0 L) :
     0 ≤ c t x := by
-  have key : ∀ eps : ℝ, 0 < eps → ∀ t x : ℝ, t ∈ Set.Icc 0 T → x ∈ Set.Icc 0 L →
-      0 ≤ c t x + (eps * t + eps) := by
-    intro eps heps t x ht hx
-    have hcont_eps : ContinuousOn (fun p : ℝ × ℝ => c p.1 p.2 + (eps * p.1 + eps))
-        (Set.Icc 0 T ×ˢ Set.Icc 0 L) := by
-      have haff : Continuous (fun r : ℝ => eps * r + eps) := by
-        rw [continuous_iff_continuousAt]
-        intro r
-        exact (hasDerivAt_affine (a := eps) (b := eps) (x := r)).continuousAt
-      have h1 : ContinuousOn (fun p : ℝ × ℝ => eps * p.1 + eps)
-          (Set.Icc 0 T ×ˢ Set.Icc 0 L) :=
-        haff.continuousOn.comp continuous_fst.continuousOn (fun p _ => Set.mem_univ _)
-      exact hcont.add h1
-    have hrect_compact : IsCompact (Set.Icc 0 T ×ˢ Set.Icc 0 L) :=
-      isCompact_Icc.prod isCompact_Icc
-    have hrect_ne : (Set.Icc 0 T ×ˢ Set.Icc 0 L).Nonempty :=
-      ⟨(0, 0), Set.mk_mem_prod ⟨le_refl 0, hT.le⟩ ⟨le_refl 0, hL.le⟩⟩
-    obtain ⟨p0, hp0mem, hmin0⟩ := hrect_compact.exists_isMinOn hrect_ne hcont_eps
-    obtain ⟨t0, x0⟩ := p0
-    have hpair : t0 ∈ Set.Icc 0 T ∧ x0 ∈ Set.Icc 0 L := hp0mem
-    have ht0 : t0 ∈ Set.Icc 0 T := hpair.1
-    have hx0 : x0 ∈ Set.Icc 0 L := hpair.2
-    have hmin_time : IsMinOn (fun τ => c τ x0 + (eps * τ + eps)) (Set.Icc 0 T) t0 :=
-      Filter.eventually_principal.mpr (fun τ hτ => by
-        have hmem : (τ, x0) ∈ Set.Icc 0 T ×ˢ Set.Icc 0 L := Set.mk_mem_prod hτ hx0
-        have h := hmin0 hmem
-        change c t0 x0 + (eps * t0 + eps) ≤ c τ x0 + (eps * τ + eps)
-        exact h)
-    have hmin_space : IsMinOn (fun y => c t0 y + (eps * t0 + eps)) (Set.Icc 0 L) x0 :=
-      Filter.eventually_principal.mpr (fun y hy => by
-        have hmem : (t0, y) ∈ Set.Icc 0 T ×ˢ Set.Icc 0 L := Set.mk_mem_prod ht0 hy
-        have h := hmin0 hmem
-        change c t0 x0 + (eps * t0 + eps) ≤ c t0 y + (eps * t0 + eps)
-        exact h)
-    have htime_deriv : HasDerivAt (fun τ => c τ x0 + (eps * τ + eps)) (ct t0 x0 + eps) t0 :=
-      (hct t0 x0 ht0 hx0).add
-        (hasDerivAt_affine (a := eps) (b := eps) (x := t0))
-    by_contra hneg2
-    push Not at hneg2
-    have hle : (fun p : ℝ × ℝ => c p.1 p.2 + (eps * p.1 + eps)) (t0, x0) ≤
-        (fun p : ℝ × ℝ => c p.1 p.2 + (eps * p.1 + eps)) (t, x) :=
-      hmin0 (Set.mk_mem_prod ht hx)
-    have hle' : c t0 x0 + (eps * t0 + eps) ≤ c t x + (eps * t + eps) := hle
-    have hmin_neg : c t0 x0 + (eps * t0 + eps) < 0 := by linarith
-    have ht0' : 0 ≤ t0 ∧ t0 ≤ T := ht0
-    have hx0' : 0 ≤ x0 ∧ x0 ≤ L := hx0
-    have ht0_ne : t0 ≠ 0 := by
-      intro hcon
-      have h1 : 0 ≤ c 0 x0 := hinit x0 hx0
-      have h2 : c t0 x0 + (eps * t0 + eps) = c 0 x0 + (eps * 0 + eps) := by rw [hcon]
-      have h3 : 0 < eps * 0 + eps := by
-        have heq : eps * 0 + eps = eps := by ring
-        linarith
-      linarith
-    have hx0_ne0 : x0 ≠ 0 := by
-      intro hcon
-      have h1 : 0 ≤ c t0 0 := hb0 t0 ht0
-      have h2 : c t0 x0 + (eps * t0 + eps) = c t0 0 + (eps * t0 + eps) := by rw [hcon]
-      have hmul : 0 ≤ eps * t0 := mul_nonneg heps.le ht0'.1
-      have h3 : 0 < eps * t0 + eps := by linarith
-      linarith
-    have hx0_neL : x0 ≠ L := by
-      intro hcon
-      have h1 : 0 ≤ c t0 L := hbL t0 ht0
-      have h2 : c t0 x0 + (eps * t0 + eps) = c t0 L + (eps * t0 + eps) := by rw [hcon]
-      have hmul : 0 ≤ eps * t0 := mul_nonneg heps.le ht0'.1
-      have h3 : 0 < eps * t0 + eps := by linarith
-      linarith
-    have hx0Ioo : x0 ∈ Set.Ioo 0 L := by
-      change 0 < x0 ∧ x0 < L
-      exact ⟨lt_of_le_of_ne hx0'.1 (Ne.symm hx0_ne0), lt_of_le_of_ne hx0'.2 hx0_neL⟩
-    have hct_le : ct t0 x0 + eps ≤ 0 := by
-      by_cases ht0T : t0 = T
-      · have hmem_time : Set.Icc 0 T ∈ nhdsWithin t0 (Set.Iio t0) := by
-          rw [ht0T]
-          have hIoi : Set.Ioi 0 ∈ nhds T := Ioi_mem_nhds hT
-          have h1 : Set.Ioi 0 ∈ nhdsWithin T (Set.Iio T) :=
-            mem_nhdsWithin_of_mem_nhds hIoi
-          have h2 : Set.Iio T ∈ nhdsWithin T (Set.Iio T) := self_mem_nhdsWithin
-          have hinter : Set.Ioi 0 ∩ Set.Iio T ∈ nhdsWithin T (Set.Iio T) :=
-            Filter.inter_mem h1 h2
-          apply Filter.mem_of_superset hinter
-          intro y hy
-          have hy' : 0 < y ∧ y < T := hy
-          change 0 ≤ y ∧ y ≤ T
-          exact ⟨hy'.1.le, hy'.2.le⟩
-        exact isMinOn_hasDerivAt_le_zero htime_deriv hmin_time hmem_time
-      · have ht0Ioo : t0 ∈ Set.Ioo 0 T := by
-          change 0 < t0 ∧ t0 < T
-          exact ⟨lt_of_le_of_ne ht0'.1 (Ne.symm ht0_ne), lt_of_le_of_ne ht0'.2 ht0T⟩
-        have ht0Ioo' : 0 < t0 ∧ t0 < T := ht0Ioo
-        have hmem_time_nhds : Set.Icc 0 T ∈ nhds t0 :=
-          Filter.mem_of_superset (Ioo_mem_nhds ht0Ioo'.1 ht0Ioo'.2)
-            Set.Ioo_subset_Icc_self
-        have hct_eq : ct t0 x0 + eps = 0 :=
-          isMinOn_hasDerivAt_eq_zero htime_deriv hmin_time hmem_time_nhds
-        exact le_of_eq hct_eq
-    have hcxx_nonneg : 0 ≤ cxx t0 x0 :=
-      second_deriv_nonneg_of_isMinOn (g := fun y => cx t0 y) (gd := fun y => cxx t0 y)
-        (fun y hy => hasDerivAt_add_const (C := eps * t0 + eps) (hcx t0 y ht0 hy))
-        (fun y hy => hcxx t0 y ht0 hy)
-        hx0Ioo hmin_space
-    have hpde := hPDE t0 x0 ht0 hx0
-    have hk0 : 0 ≤ k t0 x0 := hk t0 x0 ht0 hx0
-    have hs0 : 0 ≤ s t0 x0 := hs t0 x0 ht0 hx0
-    have hE_pos : 0 < eps * t0 + eps := by
-      have hmul : 0 ≤ eps * t0 := mul_nonneg heps.le ht0'.1
-      linarith
-    have hkE : 0 ≤ k t0 x0 * (eps * t0 + eps) := mul_nonneg hk0 hE_pos.le
-    have hdist : k t0 x0 * (c t0 x0 + (eps * t0 + eps)) =
-        k t0 x0 * c t0 x0 + k t0 x0 * (eps * t0 + eps) := by ring
-    have hLHS_eq : (ct t0 x0 + eps) - D * cxx t0 x0 + k t0 x0 * (c t0 x0 + (eps * t0 + eps)) =
-        s t0 x0 + eps + k t0 x0 * (eps * t0 + eps) := by linarith
-    have hLHS_pos : 0 < (ct t0 x0 + eps) - D * cxx t0 x0 +
-        k t0 x0 * (c t0 x0 + (eps * t0 + eps)) := by
-      rw [hLHS_eq]
-      linarith
-    have hDc : 0 ≤ D * cxx t0 x0 := mul_nonneg hD.le hcxx_nonneg
-    have hkV : k t0 x0 * (c t0 x0 + (eps * t0 + eps)) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos hk0 hmin_neg.le
-    have hLHS_nonpos : (ct t0 x0 + eps) - D * cxx t0 x0 +
-        k t0 x0 * (c t0 x0 + (eps * t0 + eps)) ≤ 0 := by
-      linarith
+  -- `hL` and `hT` are not needed: the one-sided theorem also covers `L ≤ 0` and `T ≤ 0`.
+  have _ : 0 < L ∧ 0 < T := ⟨hL, hT⟩
+  have hPDE' : ∀ t x : ℝ, t ∈ Set.Ioc 0 T → x ∈ Set.Ioo 0 L →
+      ct t x - D * cxx t x = s t x - k t x * c t x := by
+    intro t x ht hx
+    have h := hPDE t x (Set.Ioc_subset_Icc_self ht) (Set.Ioo_subset_Icc_self hx)
     linarith
-  by_contra hneg
-  push Not at hneg
-  have ht' : 0 ≤ t ∧ t ≤ T := ht
-  have ht1 : 0 < t + 1 := by linarith
-  have hcn : 0 < -(c t x) := by linarith
-  have hpos2 : 0 < -(c t x) / (t + 1) := div_pos hcn ht1
-  obtain ⟨eps, heps0, hepilt⟩ := exists_between hpos2
-  have hkey := key eps heps0 t x ht hx
-  have hmul : eps * (t + 1) < -(c t x) := by
-    have h := mul_lt_mul_of_pos_right hepilt ht1
-    rw [div_mul_cancel₀ _ (ne_of_gt ht1)] at h
-    exact h
-  have hring : eps * t + eps = eps * (t + 1) := by ring
-  linarith
+  have hbound : ∀ t x : ℝ, t ∈ Set.Ioc 0 T → x ∈ Set.Ioo 0 L →
+      c t x ≤ 0 → 0 * c t x ≤ s t x - k t x * c t x := by
+    intro t x ht hx hc0
+    have hkc : k t x * c t x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos
+      (hk t x (Set.Ioc_subset_Icc_self ht) (Set.Ioo_subset_Icc_self hx)) hc0
+    have hs0 : 0 ≤ s t x := hs t x (Set.Ioc_subset_Icc_self ht) (Set.Ioo_subset_Icc_self hx)
+    linarith
+  exact parabolic_solution_nonneg_of_oneSided (K := 0) (r := fun u x t => s t x - k t x * u)
+    hD.le
+    (fun t x ht hx =>
+      (hct t x (Set.Ioc_subset_Icc_self ht) (Set.Ioo_subset_Icc_self hx)).hasDerivWithinAt)
+    (fun t x ht hx => hcx t x (Set.Ioc_subset_Icc_self ht) (Set.Ioo_subset_Icc_self hx))
+    (fun t x ht hx => hcxx t x (Set.Ioc_subset_Icc_self ht) (Set.Ioo_subset_Icc_self hx))
+    hcont hPDE' hbound hinit hb0 hbL ht hx
 
 end MathlibExt.Analysis.PDE.ScalarParabolicComparison
