@@ -58,8 +58,9 @@ of Foo, Leder and Schweinsberg (2020).
   the couplings behind the stochastic bounds of Proposition 14 of the source.
 * `IsMutationModel.rescale`: for `L, α > 0`, the model on the torus of side `L` with speed `α` and
   rates `μ_i`, rescaled by `rescaleMap`, is the model on the unit torus with speed `1` and rates
-  `μ_i L^{d+1} / α`, and its waiting times are `(α / L) σ_k`. With `N = L^d` this is the exact
-  rescaling `α σ_k / N^{1/d} = Z_{d,k}(μ_1 N^{(d+1)/d} / α, …)` behind Theorem 12 of the source.
+  `μ_i L^{d+1} / α`, and its waiting times are `(α / L) σ_k`. For `d ≥ 1` and `N = L^d` this
+  is the exact rescaling `α σ_k / N^{1/d} = Z_{d,k}(μ_1 N^{(d+1)/d} / α, …)` behind Theorem 12
+  of the source.
 * `tendsto_rate_two`: the rate condition of Corollary 13 of the source implies the one of
   Theorem 12 for the second mutation.
 * `integral_pow_mul_sub_pow`, `volumeBound_eq`, `integral_volumeBound`: the Beta integral
@@ -627,16 +628,6 @@ private theorem pi_const_eq_smul {n : ℕ} {β : Type*} [MeasurableSpace β] {ν
   rw [smul_apply, Measure.pi_pi, smul_eq_mul, h]
   simp [Finset.prod_mul_distrib, Finset.prod_const]
 
-/-- A product measure with a rescaled second factor. -/
-private theorem prod_eq_smul_of_eq {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    (μ : Measure α) {ν ν' : Measure β} [SFinite ν] [SFinite ν'] {c : ℝ≥0∞} (h : ν' = c • ν) :
-    μ.prod ν' = c • μ.prod ν := by
-  ext s hs
-  rw [Measure.prod_apply hs, smul_apply, Measure.prod_apply hs, smul_eq_mul,
-    ← lintegral_const_mul _ (measurable_measure_prodMk_left hs)]
-  refine lintegral_congr fun x => ?_
-  rw [h, smul_apply, smul_eq_mul]
-
 /-- **Rescaling the circle measure.** For `0 < L`, the image of `circleVolume L` under
 `AddCircle.equivAddCircle L 1` is `L • circleVolume 1`.
 
@@ -709,7 +700,7 @@ theorem map_rescaleMap_spaceTimeVolume {L α : ℝ} (hL : 0 < L) (hα : 0 < α) 
   unfold spaceTimeVolume
   rw [show rescaleMap L hL.ne' α d = Prod.map (torusScale L hL.ne' d) (fun s => α / L * s)
       from rfl, ← Measure.map_prod_map _ _ hS hT, hpi, Measure.prod_smul_left,
-    prod_eq_smul_of_eq _ htime, smul_smul, ← ENNReal.ofReal_pow hL.le,
+    htime, Measure.prod_smul_right, smul_smul, ← ENNReal.ofReal_pow hL.le,
     ← ENNReal.ofReal_mul (by positivity), show L ^ d * (L / α) = L ^ (d + 1) / α by ring]
 
 /-- **Exact rescaling to the unit torus.** Let `0 < L` and `0 < α`, and let the sets `M i` form the
@@ -718,7 +709,8 @@ model on `Torus L d` with rates `μ i` (`IsMutationModel P L d k μ M`). Then th
 `μ i L^{d+1} / α`, and for every `ω` the waiting time for `k` mutations of the rescaled sets with
 speed `1` is `(α / L)` times the waiting time of `M` with speed `α`.
 
-With `N = L^d` the rates are `μ_i N^{(d+1)/d} / α` and the time factor is `α / N^{1/d}`.
+For `d ≥ 1` and `N = L^d` the rates are `μ_i N^{(d+1)/d} / α` and the time factor is
+`α / N^{1/d}`.
 
 Source: J. Foo, K. Leder, J. Schweinsberg, *Mutation timing in a spatial model of evolution*,
 arXiv:2001.01175 (2020), proof of Theorem 12. -/
@@ -746,9 +738,10 @@ theorem IsMutationModel.rescale {P : Measure Ω} {L α : ℝ} {d k : ℕ} {μ : 
   rw [hν] at h2
   exact h2
 
-/-- **Rates of the two-mutation critical regime.** Let `d ≠ 0` and, along a filter, let `N > 0`,
-`α ≠ 0` and `μ₁ ≠ 0`. If `μ₁ N^{(d+1)/d} / α → c₁` and `μ₂ α^d / (N μ₁)^{d+1} → c₂`, then
-`μ₂ N^{(d+1)/d} / α → c₂ c₁^{d+1}`.
+/-- **Rates of the two-mutation critical regime.** Let `d ≠ 0`, and let `N`, `α`, `μ₁`, `μ₂` be
+real functions on an index type with a filter such that `N n > 0`, `α n ≠ 0` and `μ₁ n ≠ 0` for
+every index `n`. If `μ₁ N^{(d+1)/d} / α → c₁` and `μ₂ α^d / (N μ₁)^{d+1} → c₂` along the
+filter, then `μ₂ N^{(d+1)/d} / α → c₂ c₁^{d+1}`.
 
 Source: J. Foo, K. Leder, J. Schweinsberg, *Mutation timing in a spatial model of evolution*,
 arXiv:2001.01175 (2020), proof of Corollary 13. -/
