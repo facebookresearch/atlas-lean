@@ -1,3 +1,5 @@
+# Existence and welfare
+
 [Course home](README.md) · [Proof index](proofs.md)
 
 ## Week 6. Existence versus optimality
@@ -65,7 +67,7 @@ Each has wealth 1 and achieves utility 1, the largest affordable value. The orig
 
 **Learning objectives**
 
-1. State the second welfare theorem as Atlas proves it, with every hypothesis: exact total allocation, finitely many consumer types, a nonempty set of goods, utilities continuous, quasiconcave and locally nonsatiated on `ℝ^L₊`.
+1. State the second welfare theorem as Atlas proves it, with every hypothesis: exact total allocation, finitely many consumers, finitely many and at least one good, utilities continuous, quasiconcave and locally nonsatiated on `ℝ^L₊`.
 2. Distinguish a price **quasi**-equilibrium with transfers (strictly preferred bundles cost at least as much) from a price equilibrium with transfers (budget optimality).
 3. Use the cheaper-point condition to upgrade, and know that the supporting price is only **nonzero**: it need not be coordinatewise nonnegative.
 

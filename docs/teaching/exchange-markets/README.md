@@ -10,7 +10,7 @@ At prices `(1,1)`, two people with identical tastes and different endowments may
 
 **Assessment:** problem sets from Weeks 1–8 (30%); a Fisher primal/price certificate with a failing comparison allocation (25%); a bracketed-price search with a proved error bound and a nonconvergence control (20%); the complete demand and equilibrium characterization in Week 14 (25%). In each submission, state the missing hypothesis that the boundary case detects.
 
-### Primary readings
+## Primary readings
 
 - **O:** Osborne & Rubinstein, [*Models in Microeconomic Theory*, 2nd ed., 2023](https://doi.org/10.11647/OBP.0361), chs. 5 and 10, especially Examples 5.7 and 10.3 and Propositions 10.1, 10.2, 10.4. Example 10.3 uses general positive corner endowments; Week 14 specializes both quantities to 2. Their separate [*A Course in Game Theory*, MIT Press, 1994](https://arielrubinstein.tau.ac.il/books.html), §1.3, “Game Theory and the Theory of Competitive Equilibrium,” introduces the strategic-versus-price-taking distinction. Its extensive, repeated and coalitional games are not needed for the existence proof here.
 - **MWG:** Mas-Colell, Whinston & Green, *Microeconomic Theory* (Oxford, 1995), §§3.B–D, 16.B–D and 17.B–C. For the separation and cheaper-point step compare K. C. Border, [*The Second Welfare Theorem*](https://healy.econ.ohio-state.edu/kcb/Notes/SecondWelfare.pdf), rev. January 2016, pp. 1–2.

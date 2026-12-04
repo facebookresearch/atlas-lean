@@ -1,3 +1,5 @@
+# Price adjustment, indivisibles and capstone
+
 [Course home](README.md) · [Proof index](proofs.md)
 
 ## Week 12. Gross substitutes and bracketed price adjustment
@@ -12,7 +14,7 @@
 
 **Reading:** AGT ch. 6 (Codenotti and Varadarajan), §6.1.4, for gross substitutes; O Proposition 10.2, for two-good existence; B&V §4.2.5, Algorithm 4.1, for comparison with a feasibility oracle. The numerical result used here is the sign-based [bisection theorem](../../../MathlibExt/Analysis/Calculus/Bisection.lean).
 
-*Definitions* (aggregate excess demand `z` on strictly positive prices). **WGS**: for all `p, p′ > 0` with `p ≤ p′` and every good `i` with `p′ᵢ = pᵢ`, `zᵢ(p′) ≥ zᵢ(p)`. **GS**: the same with strict inequality whenever `p′ ≠ p`. Raising other goods' prices weakly (strictly) raises demand for a good whose price is unchanged. GS ⇒ WGS immediately. The converse fails: `z ≡ 0` is WGS but not GS, and every price clears, so WGS alone does not give unique prices. Aggregation: weak inequalities add; if all are weak and at least one is strict, the aggregate is strict.
+*Definitions* (aggregate excess demand `z` on strictly positive prices). **WGS**: for all `p, p′ > 0` with `p ≤ p′` and every good `i` with `p′ᵢ = pᵢ`, `zᵢ(p′) ≥ zᵢ(p)`. **GS**: the same with strict inequality whenever `p′ ≠ p`. Raising other goods' prices weakly (strictly) raises demand for a good whose price is unchanged. GS ⇒ WGS immediately. The converse fails with at least two goods: `z ≡ 0` is WGS but not GS, and every positive price clears. This is why the uniqueness remark following the WGS definition in AGT §6.1.4 needs more than WGS alone. Aggregation: weak inequalities add; if all are weak and at least one is strict, the aggregate is strict.
 
 *Two-good bisection theorem.* Fix good 2 as numeraire, `p = (q, 1)`, and let `0 < a ≤ b`. Suppose `q ↦ Z₁(q)` is continuous on `[a, b]` with `Z₁(a) ≥ 0 ≥ Z₁(b)`, demands are optimal selections, and budgets are exhausted. Let `f = −Z₁`. Then `f(a) ≤ 0 ≤ f(b)`, and for **every** bisection sequence `(u, v)` of `f` from `a` to `b`, `bisection_approximate_root_with_rate` gives `c ∈ [a, b]` with `Z₁(c) = 0`, midpoints `(uₙ + vₙ)/2 → c`, and `|(uₙ + vₙ)/2 − c| ≤ (b − a)/2^(n+1)`. Walras' law (Week 4) gives `Z₂(c) = 0`: **both** markets clear at `(c, 1)`. Turning this into `IsWalrasianEquilibrium` uses optimality and nonnegativity of the selections, as in the Week 6 bridge.
 

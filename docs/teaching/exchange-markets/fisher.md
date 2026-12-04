@@ -1,3 +1,5 @@
+# Linear Fisher markets
+
 [Course home](README.md) · [Proof index](proofs.md)
 
 ## Week 9. Fisher budgets and complementary slackness
