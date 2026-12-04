@@ -14,9 +14,9 @@ public import Domains.Biology.Epidemiology.StagedWaningImmunity
 # Tests for `Domains.Biology.Epidemiology.StagedWaningImmunity`
 
 Direct evaluations of every definition of the staged-waning-immunity model on a three-stage
-example with distinct rates (`β = (3, 5, 7)`, `p = (0, 1/4, 1/2)`, `δ = 3`, `ω = 2`, `r = 2`,
-`μ = 1/2`), checked against values computed by hand from Elgart's system (2.1), together with
-negative examples for the predicates.
+example (`β = (3, 5, 7)`, `p = (0, 1/4, 1/2)`, `δ = 3`, `ω = 2`, `r = 2`, `μ = 1/2`), with a
+second recovery rate `r = 1` that separates `r` from `ω`, checked against values computed by hand
+from Elgart's system (2.1), together with negative examples for the predicates.
 -/
 
 @[expose] public section
@@ -80,6 +80,15 @@ example : field 2 P₁ xT (.inr 1) = -21 / 40 := by
     Fin.sum_univ_succ, Fin.sum_univ_zero]
 
 example : field 2 P₁ xT (.inr 2) = 59 / 200 := by
+  norm_num [field, xT, P₁, suscMatrix, outRate, boost, wane, Matrix.mulVec, dotProduct,
+    Fin.sum_univ_succ, Fin.sum_univ_zero]
+
+-- The recovery rate `r` and the booster rate `ω` play different roles: with `r = 1` (and still
+-- `ω = 2`) the prevalence and `S_0` components change.
+example : field 2 { P₁ with r := 1 } xT (.inl ()) = 17 / 50 := by
+  norm_num [field, xT, P₁, Fin.sum_univ_succ, Fin.sum_univ_zero]
+
+example : field 2 { P₁ with r := 1 } xT (.inr 0) = -11 / 100 := by
   norm_num [field, xT, P₁, suscMatrix, outRate, boost, wane, Matrix.mulVec, dotProduct,
     Fin.sum_univ_succ, Fin.sum_univ_zero]
 
@@ -151,6 +160,19 @@ example : ¬ IsSolution 2 P₁ (fun _ => xT) := fun h => by
   have := congrFun h0 (.inl ())
   norm_num [field, xT, P₁, Fin.sum_univ_succ, Fin.sum_univ_zero] at this
 
+-- A solution needs its derivative at `t = 0` too: this curve jumps from `xT` to the
+-- equilibrium `E₁` and is constant for `t > 0`.
+example : ¬ IsSolution 2 P₁ (fun t => if t ≤ 0 then xT else E₁) := fun h => by
+  have hc := ((h 0 le_rfl).continuousAt.tendsto).mono_left
+    (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+  have he : (fun t : ℝ => if t ≤ 0 then xT else E₁) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
+      fun _ => E₁ := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    simp [not_le.2 (Set.mem_Ioi.1 ht)]
+  have h2 := tendsto_nhds_unique (hc.congr' he) tendsto_const_nhds
+  have := congrFun h2 (.inl ())
+  norm_num [xT, E₁] at this
+
 example : IsFeasible 2 E₁ := by
   refine ⟨fun k => ?_, ?_⟩
   · rcases k with u | i
@@ -167,6 +189,30 @@ example : ¬ IsFeasible 2 (Sum.elim (fun _ => 1 / 2) ![-1 / 2, 1 / 2, 1 / 2]) :=
 example : ¬ IsFeasible 2 (Sum.elim (fun _ => 0) ![1 / 2, 1 / 2, 1 / 2]) := fun h => by
   have := h.2
   norm_num [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero] at this
+
+-- The prevalence counts in the normalization: the stages of `xT` add up to `9 / 10`, and its
+-- prevalence `1 / 10` brings the total to `1`.
+example : IsFeasible 2 xT := by
+  refine ⟨fun k => ?_, ?_⟩
+  · rcases k with u | i
+    · norm_num [xT]
+    · fin_cases i <;> norm_num [xT]
+  · norm_num [xT, Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero]
+
+-- Stages adding up to `1` are not enough once the prevalence is positive.
+example : ¬ IsFeasible 2 (Sum.elim (fun _ => 1 / 10) ![0, 0, 1]) := fun h => by
+  have := h.2
+  norm_num [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero] at this
+
+-- Nonnegative components adding up to less than `1` are not feasible either.
+example : ¬ IsFeasible 2 (Sum.elim (fun _ => 0) ![0, 0, 1 / 2]) := fun h => by
+  have := h.2
+  norm_num [Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero] at this
+
+-- The prevalence must be nonnegative too: here only `I` is negative, and the total is `1`.
+example : ¬ IsFeasible 2 (Sum.elim (fun _ => -1 / 10) ![1 / 10, 1 / 2, 1 / 2]) := fun h => by
+  have := h.1 (.inl ())
+  norm_num at this
 
 /-! ### The disease-free state and the reproduction number -/
 

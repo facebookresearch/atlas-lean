@@ -10,7 +10,7 @@ module
 
 public import Domains.Biology.Epidemiology.NextGenerationMatrix
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-import MathlibExt.LinearAlgebra.Matrix.MetzlerColumnSum
+import MathlibExt.LinearAlgebra.Matrix.MetzlerGershgorin
 import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 import MathlibExt.Analysis.ODE.MaximalSolution
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -98,7 +98,7 @@ uniqueness, location and stability of the endemic equilibrium for small `δ > 0`
   the Hurwitz property of the Jacobian at the disease-free state comes from the next-generation
   theorem (`NextGenerationMatrix.isHurwitz_sub_iff_R0_lt_one`) for the infected block and from
   the column sums of the Metzler matrix `suscMatrix`
-  (`MetaMathlibExt.Matrix.isHurwitz_of_colSum_neg`) for the susceptible block.
+  (`Matrix.isHurwitz_of_sum_col_neg`) for the susceptible block.
 * Instability is an escape argument: near the disease-free state the prevalence grows at least
   like `e^{κ t}` for some `κ > 0`, along solutions of a Lipschitz extension of the field.
 
@@ -553,9 +553,14 @@ theorem field_dfe (hP : Admissible n P) (hn : 0 < n) : field n P (dfe n P) = 0 :
   · exact hrest k hk
 
 private theorem suscMatrix_mulVec_injective (hP : Admissible n P) :
-    Function.Injective (suscMatrix n P).mulVec :=
-  MetaMathlibExt.Matrix.mulVec_injective_of_colSum_neg (suscMatrix_offDiag_nonneg hP)
-    fun k => by rw [suscMatrix_colSum hP.p_zero]; linarith [hP.μ_pos]
+    Function.Injective (suscMatrix n P).mulVec := by
+  have hH : (suscMatrix n P).IsHurwitz :=
+    Matrix.isHurwitz_of_sum_col_neg (suscMatrix_offDiag_nonneg hP)
+      fun k => by rw [suscMatrix_colSum hP.p_zero]; linarith [hP.μ_pos]
+  have hM : (-suscMatrix n P).IsNonsingularMMatrix :=
+    ⟨fun i j hij => neg_nonpos.2 (suscMatrix_offDiag_nonneg hP i j hij), by rwa [neg_neg]⟩
+  rw [Matrix.mulVec_injective_iff_isUnit, ← IsUnit.neg_iff]
+  exact hM.isUnit
 
 /-- **Uniqueness of the disease-free equilibrium.** For admissible parameters (`Admissible n P`) and
 `n ≥ 1`, every state `y` with prevalence `y (.inl ()) = 0` and `field n P y = 0` is `dfe n P`.
@@ -692,7 +697,7 @@ Source: S. Elgart, *A perturbative approach to the analysis of many-compartment 
 characterized by the presence of waning immunity*, arXiv:2109.05605v2 (2021), Section 3.2 (the
 Geršgorin argument after Eq. (3.14): the eigenvalues have real part at most `-μ`). -/
 theorem isHurwitz_suscMatrix (hP : Admissible n P) : (suscMatrix n P).IsHurwitz :=
-  MetaMathlibExt.Matrix.isHurwitz_of_colSum_neg (suscMatrix_offDiag_nonneg hP)
+  Matrix.isHurwitz_of_sum_col_neg (suscMatrix_offDiag_nonneg hP)
     fun k => by rw [suscMatrix_colSum hP.p_zero]; linarith [hP.μ_pos]
 
 /-- **Local exponential stability of the disease-free state.** For admissible parameters
