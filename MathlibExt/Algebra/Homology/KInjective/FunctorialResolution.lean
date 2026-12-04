@@ -153,15 +153,28 @@ theorem quasiIso_colimMap
     let : QuasiIso (α.app j) := hα j
     change IsIso (HomologicalComplex.homologyMap (α.app j) n)
     infer_instance
-  let : IsIso β := inferInstance
+  let : IsIso β := NatIso.isIso_of_isIso_app β
   let eA := preservesColimitIso H A
   let eB := preservesColimitIso H B
   have hcomm : H.map (colim.map α) ≫ eB.hom = eA.hom ≫ colim.map β := by
     apply (isColimitOfPreserves H (colimit.isColimit A)).hom_ext
     intro j
-    simp only [Functor.mapCocone_ι_app, ← H.map_comp, colimit.ι_map]
-    simp only [H.map_comp, Category.assoc, ι_preservesColimitIso_hom,
-      colimit.ι_map, Functor.whiskerRight_app]
+    change H.map (colimit.ι A j) ≫ (H.map (colim.map α) ≫ eB.hom) =
+      H.map (colimit.ι A j) ≫ (eA.hom ≫ colim.map β)
+    calc
+      _ = H.map (colimit.ι A j ≫ colim.map α) ≫ eB.hom := by
+        rw [H.map_comp, Category.assoc]
+      _ = H.map (α.app j ≫ colimit.ι B j) ≫ eB.hom := by
+        rw [colimit.ι_map]
+      _ = H.map (α.app j) ≫ colimit.ι (B ⋙ H) j := by
+        rw [H.map_comp, Category.assoc]
+        exact congrArg (fun q => H.map (α.app j) ≫ q)
+          (ι_preservesColimitIso_hom H B j)
+      _ = colimit.ι (A ⋙ H) j ≫ colim.map β := by
+        simpa only [β, Functor.whiskerRight_app] using (colimit.ι_map β j).symm
+      _ = H.map (colimit.ι A j) ≫ (eA.hom ≫ colim.map β) := by
+        exact (congrArg (fun q => q ≫ colim.map β)
+          (ι_preservesColimitIso_hom H A j).symm).trans (Category.assoc _ _ _)
   have hiso : IsIso (H.map (colim.map α) ≫ eB.hom) := by
     rw [hcomm]
     infer_instance
