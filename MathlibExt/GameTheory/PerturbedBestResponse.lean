@@ -847,8 +847,8 @@ theorem hasDerivWithinAt_storage (hQ : IsAdmissiblePerturbation Q) {x p : ℝ �
     have := HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ => (hxi i).mul (hpi i)
     convert this using 1 <;> simp [dotProduct, Pi.mul_apply, Finset.sum_add_distrib]
   convert (hpt.sub hxp).add hQx using 1
-  · ext τ; simp only [storage, Pi.add_apply, Pi.sub_apply]; ring
-  · simp only [Function.comp_apply, Real.dotL_apply, sub_dotProduct]
+  · ext τ; simp only [storage, Function.comp_apply, Pi.add_apply, Pi.sub_apply]; ring
+  · simp only [Real.dotL_apply, sub_dotProduct]
     rw [dotProduct_comm p' (choice Q (p t))]
     ring
 
