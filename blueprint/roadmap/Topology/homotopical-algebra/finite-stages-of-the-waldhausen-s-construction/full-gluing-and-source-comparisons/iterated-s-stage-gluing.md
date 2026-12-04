@@ -1,7 +1,9 @@
 # Iterated S-stages inherit full gluing
 
 Let $\mathcal C$ be a small full Waldhausen category. For every finite list of stage degrees $(n_1,\ldots,n_r)$, the iterated category
+
 $$S_{n_r}\bigl(\cdots S_{n_1}(\mathcal C)\cdots\bigr)$$
+
 has the full Waldhausen structure. The construction is exact in every simplex direction and is functorial in zero-preserving exact functors of the base category. This assertion applies to each strict or zero-object diagonal stage convention chosen for the iterates.
 
 ## Proof sketch

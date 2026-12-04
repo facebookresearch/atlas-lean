@@ -7,7 +7,9 @@ There are a source stage $B$, with $B_{ii}=0$ for every $i$, and a natural isomo
 ## Proof sketch
 
 Replace each diagonal object by zero and retain the off-diagonal objects. For an interval object $x$, let $\varepsilon_x:B_x\cong A_x$ be the canonical zero-object isomorphism or the identity. For $u:x\to y$, define
+
 $$B(u)=\varepsilon_y^{-1}\circ A(u)\circ\varepsilon_x.$$
+
 The functor laws and a whole natural isomorphism follow from these formulas. Apply stage transport to the inverse of that natural isomorphism, preserving every cofiber triple. The existing actual-square pushout theorem identifies each square through the diagonal as a pushout. Since the normalized diagonal equals the chosen zero, this is the source cofiber square and proves strict-stage membership. A chosen normalization inverse is not thereby asserted to commute strictly with every index collapse.
 
 ## Depends on

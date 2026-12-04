@@ -1,9 +1,13 @@
 # Subquotient functors preserve relative stage pushouts
 
 Let $A\xrightarrow{f}B$ be a relative cofibration of source $S_n$ stages and $A\to D$ any stage map. Form the zero-row pushouts
+
 $$P_j=B_{0j}\amalg_{A_{0j}}D_{0j}.$$
+
 For $i\le j$, suppose the induced map $P_i\to P_j$ is a cofibration, so $P_j/P_i:=P_j\amalg_{P_i}0$ exists. There is a canonical isomorphism
+
 $$P_j/P_i\ \cong\ B_{ij}\amalg_{A_{ij}}D_{ij}.$$
+
 The pushout on the right exists by subquotient cofibration transfer. These isomorphisms commute with the interval maps induced by the given diagrams.
 
 ## Proof sketch

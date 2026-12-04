@@ -1,7 +1,9 @@
 # Strict and IsZero S-stage nerves are levelwise equivalent
 
 For a small full Waldhausen category $\mathcal C$, take ordinary nerve in the objectwise weak-equivalence direction. The strict-stage inclusions give a map of bisimplicial sets
+
 $$NwS_\bullet^{\mathrm{str}}(\mathcal C)\longrightarrow NwS_\bullet^z(\mathcal C).$$
+
 At each fixed stage degree $n$, the map of nerves is a simplicial homotopy equivalence. The comparison sends the constant-zero stage to the constant-zero stage.
 
 ## Proof sketch

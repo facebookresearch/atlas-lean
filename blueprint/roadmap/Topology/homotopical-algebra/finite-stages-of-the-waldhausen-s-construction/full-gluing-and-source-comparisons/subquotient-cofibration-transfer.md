@@ -1,7 +1,9 @@
 # Relative cofibrations induce cofibrations on subquotients
 
 Let $f:A\to B$ be a map of source $S_n$ stages in a small category with cofibrations and a chosen zero object. Suppose $f$ satisfies the successive zero-row relative cofibration criterion. Then every $f_{ij}:A_{ij}\to B_{ij}$ is a cofibration and, for every $0\le i\le j\le k\le n$, the induced map
+
 $$B_{ij}\amalg_{A_{ij}}A_{ik}\longrightarrow B_{ik}$$
+
 is a cofibration. Thus the map on every cofiber triple satisfies the relative cofibration condition.
 
 ## Proof sketch

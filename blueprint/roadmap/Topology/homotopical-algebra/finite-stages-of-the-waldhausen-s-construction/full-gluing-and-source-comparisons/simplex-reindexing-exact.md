@@ -1,7 +1,9 @@
 # Simplex reindexing is Waldhausen exact
 
 Let $\mathcal C$ be a small full Waldhausen category. For every order-preserving map $\alpha:[m]\to[n]$, interval precomposition
+
 $$\alpha^*:S_n(\mathcal C)\longrightarrow S_m(\mathcal C),\qquad (\alpha^*A)_{ij}=A_{\alpha(i),\alpha(j)},$$
+
 is exact: it preserves the zero stage, relative cofibrations, objectwise weak equivalences and pushouts along relative cofibrations. This holds both for strict source stages and for zero-object diagonal stages, with the full structures specified above.
 
 ## Proof sketch

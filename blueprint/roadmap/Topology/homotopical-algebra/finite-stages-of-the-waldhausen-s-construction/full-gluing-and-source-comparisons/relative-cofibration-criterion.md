@@ -3,7 +3,9 @@
 Let $\mathcal C$ be a small category with a chosen zero object and cofibrations containing all isomorphisms and maps out of zero. Pushouts along cofibrations exist and their cobase-change legs are cofibrations. Let $A,B:\operatorname{Ar}[n]\to\mathcal C$ be source $S_n$ diagrams: $A_{ii}=B_{ii}=0$, and every triple $i\le j\le k$ gives the prescribed cofiber square. Let $f:A\to B$ be a natural transformation.
 
 For $i\le j$, write
+
 $$r_{ij}:B_{0i}\amalg_{A_{0i}}A_{0j}\longrightarrow B_{0j}$$
+
 for the induced map. The following are equivalent:
 
 1. Every $r_{i,i+1}$, for $0\le i<n$, is a cofibration.

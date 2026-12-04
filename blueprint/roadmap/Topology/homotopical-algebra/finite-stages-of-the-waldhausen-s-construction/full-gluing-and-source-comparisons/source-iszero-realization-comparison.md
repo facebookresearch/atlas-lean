@@ -1,7 +1,9 @@
 # Source and IsZero S-realizations agree
 
 Let $\mathcal C$ be a small full Waldhausen category. The strict-stage inclusion induces a basepoint-preserving weak homotopy equivalence
+
 $$B\bigl(NwS_\bullet^{\mathrm{str}}(\mathcal C)\bigr)\longrightarrow B\bigl(NwS_\bullet^z(\mathcal C)\bigr),$$
+
 where $B$ is double geometric realization and the basepoint is the constant-zero stage. The same assertion holds for any finite number of iterated $S$ directions, using the inclusion in every strict-versus-zero-object diagonal direction and total geometric realization of the resulting multisimplicial nerve.
 
 ## Proof sketch

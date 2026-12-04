@@ -1,7 +1,9 @@
 # Strict and IsZero weak-equivalence subcategories agree
 
 Let $\mathcal C$ be a small category with cofibrations and weak equivalences containing isomorphisms and closed under composition. Write $wS_n^{\mathrm{str}}(\mathcal C)$ and $wS_n^z(\mathcal C)$ for the categories with all the corresponding stage objects and only their objectwise weak-equivalence natural transformations. The strict-stage inclusion
+
 $$wS_n^{\mathrm{str}}(\mathcal C)\longrightarrow wS_n^z(\mathcal C)$$
+
 is an equivalence of ordinary categories.
 
 ## Proof sketch

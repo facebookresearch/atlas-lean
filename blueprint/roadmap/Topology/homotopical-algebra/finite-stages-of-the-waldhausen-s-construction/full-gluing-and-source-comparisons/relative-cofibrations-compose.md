@@ -5,7 +5,9 @@ Let $\mathcal C$ be a small category with cofibrations and a chosen zero object,
 ## Proof sketch
 
 Fix $i\le j$. The relative map for the composite factors as
+
 $$D_{0i}\amalg_{A_{0i}}A_{0j}\longrightarrow D_{0i}\amalg_{B_{0i}}B_{0j}\longrightarrow D_{0j}.$$
+
 The first arrow is the cobase change, along the induced map from $B_{0i}\amalg_{A_{0i}}A_{0j}$ to $D_{0i}\amalg_{A_{0i}}A_{0j}$, of the relative cofibration $B_{0i}\amalg_{A_{0i}}A_{0j}\to B_{0j}$. The second is the relative cofibration for $g$. Pushout associativity identifies their composite with the relative map for $gf$. Cobase change and composition in $\mathcal C$ preserve cofibrations. Apply the interval criterion and then restrict to consecutive indices.
 
 ## Depends on

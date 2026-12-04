@@ -1,7 +1,9 @@
 # Strict-zero stages and IsZero stages have equivalent categories
 
 For a small category $\mathcal C$ with cofibrations and a chosen zero object, let $S_n^{\mathrm{str}}(\mathcal C)$ be the full category of source stage diagrams with chosen-zero diagonals, and $S_n^z(\mathcal C)$ the full category of stage diagrams whose diagonal values are zero objects. The inclusion
+
 $$S_n^{\mathrm{str}}(\mathcal C)\longrightarrow S_n^z(\mathcal C)$$
+
 is fully faithful and essentially surjective, hence an equivalence of ordinary categories.
 
 ## Proof sketch
