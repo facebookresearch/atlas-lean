@@ -10,3 +10,7 @@
 - [Stabilizer Multiplier apply](stabilizer-multiplier-apply.md)
 - [The multiplier of a finite stabilizer is injective](stabilizer-multiplier-injective.md)
 - [Finite stabilizers of holomorphic actions are cyclic](is-cyclic-stabilizer.md)
+
+## Automorphism bounds
+
+- [Arithmetic of the Hurwitz bound](hurwitz-automorphism-bound/README.md)

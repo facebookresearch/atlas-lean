@@ -15,43 +15,11 @@ public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibility
 public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceInitialZero
 public import MathlibExt.NumberTheory.Recurrences.RegularRecurrencePeriods
+public import MathlibExt.NumberTheory.Recurrences.UniformDistributionMod
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- The number of `n < L` with `w n ≡ x (mod m)`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Section 1. -/
-public def residueCount (w : ℕ → ℤ) (m L : ℕ) (x : ℤ) : ℕ :=
-  ((Finset.range L).filter fun n => w n ≡ x [ZMOD m]).card
-
-/-- `w` is uniformly distributed modulo `m`: it is purely periodic modulo `m` and each residue
-modulo `m` appears exactly the same number `E = λ_w(m)/m ≥ 1` of times in a least period.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Section 1. -/
-public def IsUniformlyDistributedMod (w : ℕ → ℤ) (m : ℕ) : Prop :=
-  0 < recurrencePeriodMod w m ∧
-    ∀ x : ℤ, m * residueCount w m (recurrencePeriodMod w m) x = recurrencePeriodMod w m
-
-/-- A constant sequence has period length `1` modulo every `m`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Section 1. -/
-public theorem recurrencePeriodMod_const (c : ℤ) (m : ℕ) :
-    recurrencePeriodMod (fun _ => c) m = 1 := by
-  have hmem : 1 ∈ {ℓ | 0 < ℓ ∧ ∀ n : ℕ, (fun _ : ℕ => c) (n + ℓ) ≡ (fun _ : ℕ => c) n [ZMOD m]} :=
-    ⟨one_pos, fun _ => Int.ModEq.refl _⟩
-  apply le_antisymm (Nat.sInf_le hmem)
-  refine Nat.one_le_iff_ne_zero.mpr fun h => ?_
-  rcases Nat.sInf_eq_zero.mp h with h0 | h0
-  · exact lt_irrefl 0 h0.1
-  · exact (Set.eq_empty_iff_forall_notMem.mp h0) 1 hmem
 
 /-- A constant sequence has restricted period `1` modulo every `m` (witnessed by the multiplier
 `1`).
@@ -105,21 +73,6 @@ public theorem_wanted velez_uniformlyDistributed_subsequence
     (∀ x : ℤ, residueCount (fun n => w (s + n * E)) (p ^ e) (p ^ e) x = 1) ∧
       (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
       (p = 2 → E = 1)
-
-/-- **Theorem 1.2** (Bumby). Let `p` be prime and `w(a, b)` uniformly distributed modulo `p`
-(`p ∤ b`) with `λ_w(p) = p E`. If `c` is a multiple of `E` with `gcd(c, p) = 1`, then for every
-`s ≥ 0` the terms `w_s, w_{s+c}, …, w_{s+(p-1)c}` are congruent modulo `p` to an arithmetic
-progression with nonzero difference.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 1.2, quoting Bumby (`integers-2025-A1-thm-1-2`). -/
-public theorem_wanted bumby_uniformlyDistributed_arithmeticProgression
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hb : ¬ (p : ℤ) ∣ b)
-    (hud : IsUniformlyDistributedMod w p) {c : ℕ} (hc : recurrencePeriodMod w p / p ∣ c)
-    (hcp : Nat.Coprime c p) (s : ℕ) :
-    ∃ A B : ℤ, ¬ (p : ℤ) ∣ B ∧ ∀ i < p, w (s + i * c) ≡ A + i * B [ZMOD p]
 
 /-- **Theorem 2.3 (i).** For a prime `p` with `p ∤ b` and `D = a² + 4b`: `w(a, b)` is uniformly
 distributed modulo `p` iff `p ∣ D` and `w` is `p`-regular. In this case `h(p) = p`; if `p ≥ 3` then

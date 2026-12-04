@@ -230,7 +230,6 @@ Topics added since this subject's fields were last revised.
 - [Top Marked Cylinder Functor](top-marked-cylinder-functor/README.md)
 - [Truncated Alternating Face Map Complex](truncated-alternating-face-map-complex/README.md)
 - [Weak Hausdorff Space](weak-hausdorff-space/README.md)
-- [Zassenhaus Neighborhood](zassenhaus-neighborhood/README.md)
 - [Linear Simplex](lin-simplex-barycenter.md)
 - [Delta Generated Product](prod-of-locally-compact-left.md)
 - [Set](inter.md)
