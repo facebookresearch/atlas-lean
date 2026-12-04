@@ -19,10 +19,11 @@ problems are those of `Domains.Biology.ComputationalBiology.OrderedScaffoldOrien
 decision problem reads a bitstring through the canonical bitstring encoding of `OOSInstance`, an
 assembly given as a list of encoded points, a list of encoded orientation-imposing points with
 natural-number weights, and a bound `K`; it accepts when the instance decodes, satisfies the
-problem's condition, and some non-conflicting realization of the assembly reaches the objective
-`K` (`OOSAccepts`). NP-hardness is `Cslib.Complexity.NPHard` (every decision problem in NP has a
-polynomial-time many-one reduction to it) and polynomial time is membership in
-`Cslib.Complexity.P`.
+problem's condition, and passes `OOSAccepts`: the assembly points are pairwise distinct, every
+orientation-imposing point has both scaffolds among the scaffolds of the assembly and a positive
+weight, and some non-conflicting realization of the assembly reaches the objective `K`.
+NP-hardness is `Cslib.Complexity.NPHard` (every decision problem in NP has a polynomial-time
+many-one reduction to it) and polynomial time is membership in `Cslib.Complexity.P`.
 
 ## Statements
 
@@ -55,7 +56,8 @@ open Domains.Biology.ComputationalBiology.OrderedScaffoldOrientation
 /-- **NP-hardness of orienting a linear genome.** The decision problem `oosLinearDec`, which
 accepts the encoded OOS instances whose assembly is the linear genome
 `List.ofFn (linearGenome n)` for some `n` (the unoriented points `(0, 1), …, (n - 1, n)`) and
-for which some non-conflicting realization reaches the objective `K`, is NP-hard.
+that pass `OOSAccepts` (positively weighted orientation-imposing points on scaffolds of the
+assembly, and a non-conflicting realization reaching the objective `K`), is NP-hard.
 
 Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
 Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.3, Lemma 6. -/
@@ -63,16 +65,18 @@ theorem_wanted oosLinearDec_npHard : Cslib.Complexity.NPHard oosLinearDec
 
 /-- **NP-hardness of orienting a circular genome.** The decision problem `oosCircularDec`, which
 accepts the encoded OOS instances whose assembly is the circular genome
-`(0, 1), …, (n + 1, n + 2), (0, n + 2)` with unknown orientations for some `n` and for which some
-non-conflicting realization reaches the objective `K`, is NP-hard.
+`(0, 1), …, (n + 1, n + 2), (0, n + 2)` with unknown orientations for some `n` and that pass
+`OOSAccepts` (positively weighted orientation-imposing points on scaffolds of the assembly, and a
+non-conflicting realization reaching the objective `K`), is NP-hard.
 
 Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
 Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.3, Lemma 7. -/
 theorem_wanted oosCircularDec_npHard : Cslib.Complexity.NPHard oosCircularDec
 
 /-- **NP-hardness of the orientation of ordered scaffolds problem.** The decision problem
-`oosDec`, which accepts the encoded OOS instances `(A, O, K)` for which some non-conflicting
-realization of `A` reaches the objective `K`, is NP-hard.
+`oosDec`, which accepts the encoded OOS instances `(A, O, K)` with `OOSAccepts A O K` (pairwise
+distinct points of `A`, positively weighted points of `O` on scaffolds of `A`, and a
+non-conflicting realization of `A` reaching the objective `K`), is NP-hard.
 
 Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
 Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.3, Theorem 8. -/
@@ -81,7 +85,9 @@ theorem_wanted oosDec_npHard : Cslib.Complexity.NPHard oosDec
 /-- **Polynomial time for non-branching orientation-imposing points.** The decision problem
 `noosDec`, which accepts the encoded OOS instances `(A, O, K)` whose orientation-imposing points
 `O` are non-branching (every scaffold is joined by points of `O` to at most two other scaffolds)
-and for which some non-conflicting realization of `A` reaches the objective `K`, belongs to `P`.
+and with `OOSAccepts A O K` (pairwise distinct points of `A`, positively weighted points of `O`
+on scaffolds of `A`, and a non-conflicting realization of `A` reaching the objective `K`), belongs
+to `P`.
 
 Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
 Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.5, Theorem 14. -/

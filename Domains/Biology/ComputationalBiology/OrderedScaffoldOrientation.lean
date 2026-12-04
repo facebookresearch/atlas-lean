@@ -265,7 +265,7 @@ instance (s : S) (p : AssemblyPoint S) : Decidable (Involves s p) :=
   inferInstanceAs (Decidable (_ ∨ _))
 
 /-- **Degree in the order multigraph.** The order multigraph `OG(A)` has one edge
-`{A i}.fst — {A i}.snd` for every index `i`, so the degree of the scaffold `s`, counted with
+`(A i).fst — (A i).snd` for every index `i`, so the degree of the scaffold `s`, counted with
 multiplicity, is the number of indices `i` such that `s` belongs to `A i`.
 
 Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
@@ -1803,8 +1803,10 @@ noncomputable def oosDecWith (P : List (AssemblyPoint ℕ) → List (AssemblyPoi
   | none => false
 
 /-- **The orientation of ordered scaffolds problem as a decision problem.** `oosDec` accepts the
-encoded OOS instances `(A, O, K)` for which some non-conflicting realization of `A` reaches the
-objective `K`, with no restriction on the assembly.
+encoded OOS instances `(A, O, K)` with `OOSAccepts A O K`: the points of `A` are pairwise
+distinct, every point of `O` has both scaffolds in `S(A)` and a positive weight, and some
+non-conflicting realization of `A` reaches the objective `K`. No further condition is put on the
+assembly.
 
 Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
 Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.3, Theorem 8. -/
