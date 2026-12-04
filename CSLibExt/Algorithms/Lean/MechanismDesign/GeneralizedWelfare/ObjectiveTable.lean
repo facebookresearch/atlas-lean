@@ -23,12 +23,12 @@ Theorem 3 pays the agent `v (o θ)`. This file runs the construction on the supp
 * the outcome at `θ` is the least-indexed maximizer of the row `g θ ·` (`gChosen`);
 * the payment is recovered from the same row, `g θ (o θ) - u θ (o θ)` (`gMechanism`), which is
   `v (o θ)` for every decomposition `v` (`gMechanism_eq_mechanism`);
-* the decision checks the promise and compares the threshold with the expected objective
-  (`gDecide`), and agrees with `samdDecideG` on every input (`gDecide_eq_samdDecideG`).
+* the decision checks the promise and compares the threshold with the weighted objective
+  `∑ θ, γ θ * g θ (o θ)`, `γ = J.prior` (`gDecide`), equal to `samdDecideG` on every input
+  (`gDecide_eq_samdDecideG`).
 
-Pointwise and expected optimality need no promise (`g_le_gChosen`,
-`expectedValue_le_gChosen`); nonmanipulability does (`gMechanism_isNonmanipulable`), and the
-tests exhibit a table off the promise where the row-local payment is manipulable.
+Pointwise optimality, and weighted optimality for `γ ≥ 0`, need no promise (`g_le_gChosen`,
+`expectedValue_le_gChosen`; an expectation if `γ` sums to 1); `gMechanism_isNonmanipulable` does.
 
 ## References
 
@@ -54,8 +54,8 @@ theorem g_le_gChosen (J : GInstance α n m) (θ : Fin n) (o : Fin (m + 1)) :
     J.g θ o ≤ J.g θ (gChosen J θ) :=
   le_firstArgmax _ o
 
-/-- Expected optimality for the supplied objective over all outcome rules, with or without
-the promise. -/
+/-- Weighted optimality for the supplied objective: for nonnegative type weights, no outcome rule
+beats the row maximizers, with or without the promise (an expectation if the weights sum to 1). -/
 theorem expectedValue_le_gChosen (J : GInstance α n m) (hp : ∀ θ, 0 ≤ J.prior θ)
     (o : Fin n → Fin (m + 1)) :
     expectedValue J.prior J.g o ≤ expectedValue J.prior J.g (gChosen J) :=
@@ -88,7 +88,7 @@ theorem gMechanism_isNonmanipulable (J : GInstance α n m) (h : IsGeneralizedWel
   exact mechanism_isNonmanipulable (J.toInstance θ₀)
 
 /-- Decision from the tables: check the promise against `θ₀`, then compare the threshold with
-the expected objective of the row maximizers. -/
+the weighted objective of the row maximizers (an expectation for probability weights). -/
 def gDecide (J : GInstance α n m) (θ₀ : Fin n) : Bool :=
   checkGeneralizedWelfare J.u J.g θ₀ &&
     decide (J.threshold ≤ expectedValue J.prior J.g (gChosen J))
@@ -107,7 +107,7 @@ theorem gDecide_eq_samdDecideG (J : GInstance α n m) (θ₀ : Fin n) :
     simp only [Bool.true_and, samdDecide, hc', GInstance.objective_toInstance J θ₀ h]
     rfl
 
-/-- Total specification of the table-read decision. -/
+/-- For nonnegative weights: `true` iff `g` decomposes and the weighted threshold is reached. -/
 theorem gDecide_eq_true_iff (J : GInstance α n m) (θ₀ : Fin n) (hp : ∀ θ, 0 ≤ J.prior θ) :
     gDecide J θ₀ = true ↔ IsGeneralizedWelfare J.u J.g ∧ J.SAMDYes := by
   rw [gDecide_eq_samdDecideG]
