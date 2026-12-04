@@ -20,8 +20,8 @@ In the zero Hilbert space the trace is zero. Divergent nonnegative sums retain t
 value $\infty$.
 
 The [diagonal trace formula](positive-diagonal-basis-trace.md) identifies this
-intrinsic convention with the orthonormal-basis trace of the positive covariance
-operators in Hairer's Proposition 4.17.
+intrinsic convention with the orthonormal-basis trace of the diagonal covariance
+operators in Hairer's series construction in Proposition 4.17.
 
 ## Depends on
 

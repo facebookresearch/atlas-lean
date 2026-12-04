@@ -1,6 +1,6 @@
 # Bessel inequality for finite orthonormal sums
 
-Let $\mathbb K$ be a real or complex scalar field and let $E$ be a seminormed
+Let $\mathbb K$ be a RCLike (real or complex) scalar field and let $E$ be a seminormed
 inner-product space over $\mathbb K$. For an orthonormal family
 $(v_i)_{i\in I}$, a finite subset $s\subset I$, and $x\in E$,
 
