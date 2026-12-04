@@ -36,7 +36,7 @@ $$
 
 At the boundary the second branch gives zero. Below it, extending the power formula would give nonsense: at $n=2$ and $x=-\log 4$ it gives $1$, although the event is impossible. For each **fixed** real $x$, eventually $n>e^{-x}$. The second branch then applies, and $(1+t/n)^n\to e^t$ with $t=-e^{-x}$ gives the pointwise limit $\exp(-e^{-x})$. It is continuous, so this is [convergence in distribution](../../../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md).
 
-At $x=0$, the exact value for $n=2$ is $(1-1/2)^2=1/4$; the limiting value is $e^{-1}\approx0.367879$. These are probabilities at the same normalized cutoff, not two estimates of one finite-sample probability. For another occurrence of the limit, see [the slowest of independent first-passage times](../../../../Biology/systems-biology/stochastic-biochemical-dynamics/slowest-first-passage-times/gumbel-type-limit-of-the-slowest-first-passage-times.md): the largest of unit-rate exponentials is its case $k=p=0$ and $A=\lambda=1$. The direct calculation here needs none of that result's machinery.
+At $x=0$, the exact value for $n=2$ is $(1-1/2)^2=1/4$; the limiting value is $e^{-1}\approx0.367879$. Thus $1/4$ is exact; using the limit at $n=2$ overstates the probability by about $0.118$. For another occurrence of the limit, see [the slowest of independent first-passage times](../../../../Biology/systems-biology/stochastic-biochemical-dynamics/slowest-first-passage-times/gumbel-type-limit-of-the-slowest-first-passage-times.md): the largest of unit-rate exponentials is its case $k=p=0$ and $A=\lambda=1$. The direct calculation here needs none of that result's machinery.
 
 ## Contrast: a bounded parent
 
@@ -46,6 +46,8 @@ For IID uniform observations on $[0,1]$, $M_n\le1$. Hence $M_n-\log n\le1-\log n
 
 - [Distribution functions](../properties-of-distribution-functions/distribution-function-properties.md)
 - [Gumbel distribution function](../../continuous/the-gumbel-distribution-function-and-its-quantil/gumbel-cdf.md)
+- [Convergence in distribution](../../../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md) for the meaning of a maximum domain of attraction.
+- [Regularly varying functions](../../../infinite-divisibility-regular-variation/regular-variation/is-regularly-varying.md) for the Fréchet tail condition.
 
 ## Proof depends on
 
@@ -53,5 +55,5 @@ For IID uniform observations on $[0,1]$, $M_n\le1$. Hence $M_n-\log n\le1-\log n
 
 ## Sources
 
-- [QRM Tutorial, *Extreme value theory*](https://raw.githubusercontent.com/qrmtutorial/qrm/7ef6cf15b9f19775dfc1f58fb16d955cb4673de0/slides/qrm_05.pdf#page=4), §§5.1.1–5.1.2, Definitions 5.1–5.2 and Theorems 5.3 and 5.7 (the family, classification and Fréchet domain); Examples 5.4–5.5 (exponential and Pareto).
-- Richard A. Davis, [*Extreme Value Theory in Time Series Analysis*](https://irma.math.unistra.fr/~guillou/meeting/Davis1.pdf#page=4), Strasbourg (2008), slide 7, “Classical EVT: Examples,” items 1–2 (uniform and exponential normalizations).
+- [QRM Tutorial, *Extreme value theory*](https://raw.githubusercontent.com/qrmtutorial/qrm/7ef6cf15b9f19775dfc1f58fb16d955cb4673de0/slides/qrm_05.pdf#page=4), §§5.1.1–5.1.2, Definitions 5.1–5.2 and Theorems 5.3 and 5.7 (the family, classification and Fréchet domain).
+- Richard A. Davis, [*Extreme Value Theory in Time Series Analysis*](https://irma.math.unistra.fr/~guillou/meeting/Davis1.pdf#page=4), Strasbourg (2008), slide 7, examples 1–2 (uniform and exponential normalizations), and slide 9, example 3 (the Pareto tail $t^{-\alpha}$).
