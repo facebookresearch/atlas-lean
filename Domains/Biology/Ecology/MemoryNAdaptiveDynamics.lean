@@ -120,9 +120,7 @@ matrix on histories has entry `x · y` at `(h, h')` when `h'` is `h` with its ol
 and a new outcome `o` appended (`Fin.init h' = Fin.tail h`), and `0` otherwise. Here `x` is `p h`
 if the own move of `o` is `C` and `1 - p h` if it is `D`, and `y` is `q h̄` if the co-player's move
 of `o` is `C` and `1 - q h̄` if it is `D`, where `h̄` is `h` with `CD` and `DC` exchanged in every
-outcome. When the entries of `p` and `q` lie in `[0, 1]`, it is the transition matrix of the
-histories when the focal player cooperates with probability `p h` and the co-player with
-probability `q h̄` after the history `h`.
+outcome (the co-player's view of `h`).
 
 Source: P. LaPorte, C. Hilbe and M. A. Nowak, PLoS Comput. Biol. 19 (2023), e1010987, Eq. (4)
 (memory one) and Methods, proof of Proposition 7 (memory `n`). -/
@@ -152,7 +150,7 @@ theorem sum_ownFactor_mul_coFactor (x y : ℝ) : ∑ o : Fin 4, ownFactor x o * 
   ring
 
 /- Summing over the histories that follow `h` is summing over the new outcome. -/
-theorem sum_ite_init_eq_tail (h : History n) (g : Fin 4 → ℝ) :
+private theorem sum_ite_init_eq_tail (h : History n) (g : Fin 4 → ℝ) :
     ∑ h' : History n, (if Fin.init h' = Fin.tail h then g (h' (Fin.last n)) else 0) =
       ∑ o, g o := by
   rw [← (Fin.snocEquiv fun _ => Fin 4).sum_comp]
@@ -338,8 +336,9 @@ theorem adaptiveDynamics_apply (R S T P : ℝ) (p : History n → ℝ) (k : Hist
 def refHistory : History n :=
   fun _ => 0
 
--- The matrix `I - M(p, q)` with the column of `refHistory` replaced by ones: a vector `v` solves
--- `v (I - M) = 0`, `∑ v = 1` exactly when `v` times it is the indicator of `refHistory`.
+-- The matrix `I - M(p, q)` with the column of `refHistory` replaced by ones (for row-stochastic
+-- `M`, `v (I - M) = 0` and `∑ v = 1` exactly when `v` times this matrix is the indicator of
+-- `refHistory`).
 noncomputable def systemMatrix (p q : History n → ℝ) : Matrix (History n) (History n) ℝ :=
   (1 - transition p q).updateCol refHistory fun _ => 1
 
@@ -453,12 +452,6 @@ theorem systemMatrix_update (q : History n → ℝ) (h : History n) (y : ℝ) :
       · ring
     · simp [Function.update_of_ne hi, Pi.single_eq_of_ne hi]
 
-theorem vecMul_vecMulVec_single (c u : History n → ℝ) (h : History n) :
-    c ᵥ* vecMulVec (Pi.single h 1) u = c h • u := by
-  rw [Matrix.vecMul_vecMulVec]
-  congr 1
-  simp [dotProduct, Pi.single_apply]
-
 /- Along a coordinate line through an interior strategy, the stationary distribution against that
 strategy is an explicit rational function of the coordinate. -/
 theorem stationaryVector_update {q : History n → ℝ} (hq : IsInterior q) (h : History n) {y : ℝ}
@@ -485,7 +478,8 @@ theorem stationaryVector_update {q : History n → ℝ} (hq : IsInterior q) (h :
     rw [hσ]
     field_simp
   have hc : (π + σ • w) ᵥ* systemMatrix (Function.update q h y) q = Pi.single refHistory 1 := by
-    rw [systemMatrix_update, Matrix.vecMul_sub, Matrix.vecMul_smul, vecMul_vecMulVec_single,
+    rw [systemMatrix_update, Matrix.vecMul_sub, Matrix.vecMul_smul, Matrix.vecMul_vecMulVec,
+      dotProduct_single, mul_one,
       Matrix.add_vecMul, Matrix.smul_vecMul, hπB, hwB]
     have hcoef : σ - (y - q h) * (π + σ • w) h = 0 := by
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
@@ -671,11 +665,12 @@ theorem continuousAt_invarianceFactor (R S T P : ℝ) (s : Fin n → Bool) {q : 
       (continuous_id.dotProduct continuous_const).continuousAt (hvec _))
 
 /-- **Invariance of mirror-image responses under memory-n adaptive dynamics.** Let `R, S, T, P`
-be any stage payoffs, `s` a sequence of `n` moves, and `a = (C s; D s)`, `b = (D s; C s)` the
-histories of `n + 1` outcomes whose oldest outcome is `CD`, respectively `DC`, and whose later
-outcomes are `s₁s₁, …, sₙsₙ`. Let `p` solve `ṗ = adaptiveDynamics R S T P p` at every time of a
-preconnected set `I ⊆ ℝ` (an interval), with every coordinate of `p(t)` in `(0, 1)`. If
-`p_a(t₀) = p_b(t₀)` at some `t₀ ∈ I`, then `p_a(t) = p_b(t)` for every `t ∈ I`.
+be any stage payoffs, `s` a sequence of `n` moves (`true` for `C`, `false` for `D`), and
+`a = (C s; D s)`, `b = (D s; C s)` the histories of `n + 1` outcomes whose oldest outcome is `CD`,
+respectively `DC`, and whose later outcomes are `s₁s₁, …, sₙsₙ`. Let `p` solve
+`ṗ = adaptiveDynamics R S T P p` at every time of a preconnected set `I ⊆ ℝ` (an interval), with
+every coordinate of `p(t)` in `(0, 1)`. If `p_a(t₀) = p_b(t₀)` at some `t₀ ∈ I`, then
+`p_a(t) = p_b(t)` for every `t ∈ I`.
 
 Source: P. LaPorte, C. Hilbe and M. A. Nowak, PLoS Comput. Biol. 19 (2023), e1010987, Methods,
 Proposition 7 and Eqs. (40)–(44), for memory-`(n + 1)` strategies. The source shows that the
