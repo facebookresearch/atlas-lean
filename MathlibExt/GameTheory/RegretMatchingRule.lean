@@ -95,17 +95,16 @@ theorem switchGain_le {cost : ι → (∀ i, S i) → ℝ} {M : ℝ} (hM : ∀ i
   · linarith [le_abs_self (cost i s), neg_abs_le (cost i (Function.update s i k))]
   · linarith [abs_nonneg (cost i s)]
 
-/-- **Footnote 5 of Hart and Mas-Colell**: if `|cost i s| ≤ M` for all players and profiles and
-`μ > 2 M (|Sᵢ| - 1)`, every regret-matching weight of player `i` is nonnegative, so together
-with `sum_regretMatching` the weights are a mixed action. -/
-theorem regretMatching_nonneg {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ}
-    (hM : ∀ i s, |cost i s| ≤ M) {i : ι} (hμ : 2 * M * ((Fintype.card (S i) : ℝ) - 1) < μ)
-    {t : ℕ} (h : Fin (t + 1) → ∀ i, S i) (k : S i) : 0 ≤ regretMatching cost μ h i k := by
-  set j := h (Fin.last t) i with hj
+/-- The switching mass of regret matching is at most `(|Sᵢ| - 1) · 2M / μ` under the bounds of
+footnote 5. -/
+private lemma switchMass_le {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ}
+    (hM : ∀ i s, |cost i s| ≤ M) {i : ι} (hμ0 : 0 < μ) (hcard : 1 ≤ Fintype.card (S i))
+    {t : ℕ} (h : Fin (t + 1) → ∀ i, S i) :
+    ∑ l ∈ univ.erase (h (Fin.last t) i),
+        max (condRegret cost h i (h (Fin.last t) i) l / (t + 1)) 0 / μ ≤
+      ((Fintype.card (S i) : ℝ) - 1) * (2 * M / μ) := by
+  set j := h (Fin.last t) i
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM i (h 0))
-  have hcard : 1 ≤ Fintype.card (S i) := Fintype.card_pos_iff.2 ⟨j⟩
-  have hcard' : (1 : ℝ) ≤ Fintype.card (S i) := by exact_mod_cast hcard
-  have hμ0 : 0 < μ := lt_of_le_of_lt (by nlinarith) hμ
   have ht : (0 : ℝ) < t + 1 := by positivity
   have hD : ∀ l, max (condRegret cost h i j l / (t + 1)) 0 ≤ 2 * M := by
     intro l
@@ -116,17 +115,27 @@ theorem regretMatching_nonneg {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ}
     simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at this
     push_cast at this
     linarith
+  have := Finset.sum_le_card_nsmul (univ.erase j)
+    (fun l => max (condRegret cost h i j l / (t + 1)) 0 / μ) (2 * M / μ)
+    (fun l _ => div_le_div_of_nonneg_right (hD l) hμ0.le)
+  rw [card_erase_of_mem (mem_univ j), card_univ, nsmul_eq_mul,
+    Nat.cast_sub hcard, Nat.cast_one] at this
+  exact this
+
+/-- **Footnote 5 of Hart and Mas-Colell**: if `|cost i s| ≤ M` for all players and profiles and
+`μ > 2 M (|Sᵢ| - 1)`, every regret-matching weight of player `i` is nonnegative, so together
+with `sum_regretMatching` the weights are a mixed action. -/
+theorem regretMatching_nonneg {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ}
+    (hM : ∀ i s, |cost i s| ≤ M) {i : ι} (hμ : 2 * M * ((Fintype.card (S i) : ℝ) - 1) < μ)
+    {t : ℕ} (h : Fin (t + 1) → ∀ i, S i) (k : S i) : 0 ≤ regretMatching cost μ h i k := by
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM i (h 0))
+  have hcard : 1 ≤ Fintype.card (S i) := Fintype.card_pos_iff.2 ⟨h 0 i⟩
+  have hcard' : (1 : ℝ) ≤ Fintype.card (S i) := by exact_mod_cast hcard
+  have hμ0 : 0 < μ := lt_of_le_of_lt (by nlinarith) hμ
+  have hsum := switchMass_le hM hμ0 hcard h
   unfold regretMatching
   split_ifs with hk
-  · have hsum : ∑ l ∈ univ.erase j, max (condRegret cost h i j l / (t + 1)) 0 / μ ≤
-        ((Fintype.card (S i) : ℝ) - 1) * (2 * M / μ) := by
-      have := Finset.sum_le_card_nsmul (univ.erase j)
-        (fun l => max (condRegret cost h i j l / (t + 1)) 0 / μ) (2 * M / μ)
-        (fun l _ => div_le_div_of_nonneg_right (hD l) hμ0.le)
-      rw [card_erase_of_mem (mem_univ j), card_univ, nsmul_eq_mul,
-        Nat.cast_sub hcard, Nat.cast_one] at this
-      exact this
-    have : ((Fintype.card (S i) : ℝ) - 1) * (2 * M / μ) ≤ 1 := by
+  · have : ((Fintype.card (S i) : ℝ) - 1) * (2 * M / μ) ≤ 1 := by
       rw [mul_div_assoc', div_le_one hμ0]
       linarith
     linarith
@@ -138,29 +147,11 @@ theorem regretMatching_last_pos {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ
     (hM : ∀ i s, |cost i s| ≤ M) {i : ι} (hμ : 2 * M * ((Fintype.card (S i) : ℝ) - 1) < μ)
     {t : ℕ} (h : Fin (t + 1) → ∀ i, S i) :
     0 < regretMatching cost μ h i (h (Fin.last t) i) := by
-  set j := h (Fin.last t) i with hj
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM i (h 0))
-  have hcard : 1 ≤ Fintype.card (S i) := Fintype.card_pos_iff.2 ⟨j⟩
+  have hcard : 1 ≤ Fintype.card (S i) := Fintype.card_pos_iff.2 ⟨h 0 i⟩
   have hcard' : (1 : ℝ) ≤ Fintype.card (S i) := by exact_mod_cast hcard
   have hμ0 : 0 < μ := lt_of_le_of_lt (by nlinarith) hμ
-  have ht : (0 : ℝ) < t + 1 := by positivity
-  have hD : ∀ l, max (condRegret cost h i j l / (t + 1)) 0 ≤ 2 * M := by
-    intro l
-    refine max_le ?_ (by linarith)
-    rw [div_le_iff₀ ht]
-    have : condRegret cost h i j l ≤ ∑ _s : Fin (t + 1), 2 * M :=
-      sum_le_sum fun s _ => switchGain_le hM i j l (h s)
-    simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at this
-    push_cast at this
-    linarith
-  have hsum : ∑ l ∈ univ.erase j, max (condRegret cost h i j l / (t + 1)) 0 / μ ≤
-      ((Fintype.card (S i) : ℝ) - 1) * (2 * M / μ) := by
-    have := Finset.sum_le_card_nsmul (univ.erase j)
-      (fun l => max (condRegret cost h i j l / (t + 1)) 0 / μ) (2 * M / μ)
-      (fun l _ => div_le_div_of_nonneg_right (hD l) hμ0.le)
-    rw [card_erase_of_mem (mem_univ j), card_univ, nsmul_eq_mul,
-      Nat.cast_sub hcard, Nat.cast_one] at this
-    exact this
+  have hsum := switchMass_le hM hμ0 hcard h
   have hlt : ((Fintype.card (S i) : ℝ) - 1) * (2 * M / μ) < 1 := by
     rw [mul_div_assoc', div_lt_one hμ0]
     linarith
@@ -194,8 +185,9 @@ theorem condRegret_self (cost : ι → (∀ i, S i) → ℝ) {T : ℕ} (play : F
 
 /-- **With two actions, external and conditional regret coincide**: if player `i` has exactly
 two actions `j ≠ a`, the total regret against always playing `a` is the total conditional regret
-for `j → a`. So a history with no positive conditional regret but a positive external one, or
-the reverse, needs a player with at least three actions. -/
+for `j → a`. Nonpositive conditional regrets give nonpositive external regrets for any number of
+actions (`regret_nonpos_of_condRegret_nonpos`); the converse can fail only for a player with at
+least three actions. -/
 theorem regret_eq_condRegret_of_card_eq_two (cost : ι → (∀ i, S i) → ℝ) {T : ℕ}
     (play : Fin T → ∀ i, S i) {i : ι} (hcard : Fintype.card (S i) = 2) {j a : S i}
     (hja : j ≠ a) : regret cost play i a = condRegret cost play i j a := by
@@ -205,12 +197,14 @@ theorem regret_eq_condRegret_of_card_eq_two (cost : ι → (∀ i, S i) → ℝ)
     rw [card_univ, hcard, card_pair hja]
   rw [regret_eq_sum_condRegret, huniv, sum_pair hja, condRegret_self, add_zero]
 
-set_option linter.unusedFintypeInType false in
-/-- No positive conditional regret implies no positive external regret. The converse fails:
-see `regret_diag` and `condRegret_diag_two_zero`. -/
-theorem regret_nonpos_of_condRegret_nonpos {cost : ι → (∀ i, S i) → ℝ} {T : ℕ}
-    {play : Fin T → ∀ i, S i} {i : ι} (h : ∀ j k, condRegret cost play i j k ≤ 0) (a : S i) :
-    regret cost play i a ≤ 0 := by
+omit [∀ i, Fintype (S i)] in
+/-- No positive conditional regret implies no positive external regret. The converse fails for
+three actions: see `CyclicRecommendation.regret_diagonalPlay` and
+`CyclicRecommendation.condRegret_diagonalPlay_two_zero` in `RegretMatchingCyclic`. -/
+theorem regret_nonpos_of_condRegret_nonpos [∀ i, Finite (S i)] {cost : ι → (∀ i, S i) → ℝ}
+    {T : ℕ} {play : Fin T → ∀ i, S i} {i : ι} (h : ∀ j k, condRegret cost play i j k ≤ 0)
+    (a : S i) : regret cost play i a ≤ 0 := by
+  let : ∀ i, Fintype (S i) := fun i => Fintype.ofFinite (S i)
   rw [regret_eq_sum_condRegret]
   exact sum_nonpos fun j _ => h j a
 
