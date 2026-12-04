@@ -380,6 +380,49 @@ class AgainstMake(unittest.TestCase):
         self.assertIn(f"note: {self.MODULE} gets no pages", checked.stdout)
         self.assertIn("0 docstrings added or changed in 1 Lean file", checked.stdout)
 
+    def test_a_branch_that_merged_main_starts_from_the_newest_batch_it_holds(self) -> None:
+        # The module is at the first batch's through, gone at the second's, and back on main with a `Place:` line; a
+        # branch from before the second batch merges main and adds #18066's pattern to it. The branch's own
+        # first-parent history holds only the first batch; make, on main, starts from the second.
+        def first() -> None:
+            self.case.cosets()
+            self.case.module(f"{self.MODULE}.lean", ["old_rule"])
+
+        def drop() -> None:
+            (self.case.root / f"{self.MODULE}.lean").unlink()
+            self.case.add("MathlibExt/Algebra/Groups.lean", "harmless")
+
+        self.case.merge(100, first)
+        made = self.case.tool("make", "--base", self.case.base)
+        self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+        self.case.land(101, "first-batch")
+        self.case.git("branch", "topic")
+        self.case.merge(102, drop)
+        made = self.case.tool("make")
+        self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+        self.case.land(103, "second-batch")
+        main = self.case.merge(104, lambda: self.case.module(f"{self.MODULE}.lean", ["new_family"]),
+                               f"Graph: new\nPlace: {self.MODULE} -> Algebra/rings | Fresh rules\n")
+        self.case.git("switch", "-q", "topic")
+        self.case.write("notes.txt", "Topic work.\n")
+        self.case.commit("Topic work")
+        self.case.git("merge", "-q", "--no-ff", "-m", "Merge main into topic", "main")
+        self.case.add_text(f"{self.MODULE}.lean", f"/-- {BROKEN} -/\ntheorem additional_rule : True := trivial")
+        topic = self.case.commit("A declaration in the module main brought back")
+        checked = self.check(main, topic)
+        self.case.git("switch", "-q", "main")
+        self.case.git("merge", "-q", "--no-ff", "-m", "Merge pull request #105 from someone/topic", "topic")
+        self.case.bodies["105"] = "Graph: new\n"
+        made = self.case.tool("make")
+        self.assertEqual(made.returncode, 1, made.stdout + made.stderr)
+        self.assertIn("2 math delimiters on them do not pair", made.stderr)
+        self.assertIn("the docstring of `Ext.additional_rule`", made.stderr)
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        self.assertEqual(checked.stdout.count("Ext.additional_rule: a math delimiter that does not pair"), 2,
+                         checked.stdout)
+        self.assertIn(f"note: {self.MODULE} has no place yet", checked.stdout)
+        self.assertNotIn("gets no pages", checked.stdout)
+
     def test_with_no_batch_yet_a_module_in_a_folder_with_no_subject_is_checked_as_placed(self) -> None:
         # With no batch to say how old a module is, the check takes it as one the next batch may place.
         self.case.write(f"{self.MODULE}.lean",
