@@ -18,3 +18,7 @@ Source-grounded spectral-calculus definitions and operator-zeta results.
 - [Analytic phase calculus](phase-calculus/README.md)
 
 - [Even cyclic phase transgressions](phase-transgressions/README.md)
+
+## Further results
+
+- [Bounded even residue index pairings](even-index-pairings/README.md)

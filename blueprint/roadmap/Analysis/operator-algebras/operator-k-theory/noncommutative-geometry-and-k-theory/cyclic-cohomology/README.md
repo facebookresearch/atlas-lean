@@ -19,3 +19,7 @@ The statements below develop cyclic cohomology.
 ## Further results
 
 - [External complex algebra unitization](external-complex-algebra-unitization.md)
+
+## Further results
+
+- [Normalized even periodic pairings](normalized-periodic-pairings/README.md)
