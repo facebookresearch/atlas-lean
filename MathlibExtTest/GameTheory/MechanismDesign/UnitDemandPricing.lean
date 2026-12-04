@@ -484,7 +484,7 @@ theorem integral_inv_sq {t : ℝ} (ht : 1 ≤ t) : ∫ s in (1 : ℝ)..t, 1 / s 
       have : (1 : ℝ) ≤ x := hx.1
       exact pow_ne_zero 2 (by linarith)
 
-/-- Density `1/t²` on `[1, 4]` and `1/16` on `(4, 8]` (Reviewer A's witness): virtual valuation
+/-- Density `1/t²` on `[1, 4]` and `1/16` on `(4, 8]`: virtual valuation
 `0` on `[1, 4]` and `2t - 8` on `[4, 8]`. -/
 noncomputable def flatDensity (t : ℝ) : ℝ := if t ≤ 4 then 1 / t ^ 2 else 1 / 16
 
