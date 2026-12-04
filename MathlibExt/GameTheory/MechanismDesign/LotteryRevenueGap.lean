@@ -43,10 +43,13 @@ Every deterministic incentive compatible and individually rational mechanism ear
 (`revenue_lt_of_isDeterministic`), and selling the goods separately at price `2` attains
 `10/3` (`deterministicRevenue_isGreatest`). The bound is proved by linear certificates on the
 incentive and participation constraints after splitting on two allocation coordinates only:
-it already holds when merely good 2 for the buyer with values `(1, 2)` (levels `(0, 1)`) and
-good 1 for the buyer with values `(2, 1)` (levels `(1, 0)`) are allocated with probability `0`
-or `1` (`revenue_le_of_integral`). Integrality of the first of these coordinates alone already
-gives `121/36 < 61/18` (`revenue_le_of_secondGood_integral`).
+for incentive compatible, individually rational, feasible mechanisms it already holds when
+merely good 2 for the buyer with values `(1, 2)` (levels `(0, 1)`) and good 1 for the buyer
+with values `(2, 1)` (levels `(1, 0)`) are allocated with probability `0` or `1`
+(`revenue_le_of_secondGood_firstGood_integral`). Integrality of the first of these
+coordinates alone already bounds revenue by `121/36 < 61/18`
+(`revenue_le_of_secondGood_integral`), and allocating that good with probability `0` bounds it
+by `119/36` (`revenue_le_of_secondGood_eq_zero`).
 
 The comparison is with all deterministic mechanisms, not only with selling separately or as a
 bundle. Uniqueness of the optimal mechanism, also claimed in the source, is not formalized
@@ -57,7 +60,9 @@ here.
 * `lottery_isTruthful`, `lottery_isIndividuallyRational`, `lottery_isFeasible`,
   `lottery_revenue`
 * `revenue_le_of_isTruthful`, `optimalRevenue_isGreatest`
-* `revenue_le_of_integral`, `revenue_le_of_isDeterministic`, `revenue_lt_of_isDeterministic`,
+* `revenue_le_of_secondGood_eq_zero`, `revenue_le_of_secondGood_integral`,
+  `revenue_le_of_secondGood_firstGood_integral`
+* `revenue_le_of_isDeterministic`, `revenue_lt_of_isDeterministic`,
   `deterministicRevenue_isGreatest`
 
 ## References
@@ -249,9 +254,9 @@ theorem lottery_hasTaxationMenus :
   rintro _ ⟨w, rfl⟩
   simpa only [reportProfile_self, entryUtility] using entryUtility_le_choice v (choice w)
 
-/-- The lottery mechanism is dominant-strategy incentive compatible, by the taxation
-principle. -/
+/-- The lottery mechanism is dominant-strategy incentive compatible. -/
 theorem lottery_isTruthful : IsTruthful lotteryAlloc lotteryPay := by
+  -- The taxation principle, applied to the menu condition `lottery_hasTaxationMenus`.
   have h := taxationPrinciple_iff.mpr lottery_hasTaxationMenus
   intro i θ s
   exact h i θ s
@@ -278,12 +283,12 @@ theorem lottery_revenue : revenue lotteryPay = 61 / 18 := by
 /-! ### Optimality of the lottery menu -/
 
 /-- Every incentive compatible, individually rational, feasible mechanism earns at most
-`61/18`. The certificate is the weighted sum of sixteen participation and incentive
-constraints from the proof of Proposition 12 of the source (weights divided by `36`), plus
-the capacity constraints. -/
+`61/18`. -/
 theorem revenue_le_of_isTruthful {alloc : BuyerType → ℝ × ℝ} {pay : BuyerType → ℝ}
     (hIC : IsTruthful alloc pay) (hIR : IsIndividuallyRational alloc pay)
     (hfeas : IsFeasible alloc) : revenue pay ≤ 61 / 18 := by
+  -- The certificate: the sixteen participation and incentive constraints of the proof of
+  -- Proposition 12 of the source, with its weights divided by `36`, plus capacity constraints.
   have hic := isTruthful_iff.mp hIC
   have hir : ∀ t, 0 ≤ value t (alloc t) - pay t := hIR
   rw [revenue_eq]
@@ -337,8 +342,9 @@ theorem optimalRevenue_isGreatest :
 
 /-! ### Deterministic mechanisms -/
 
-/-- If good 2 is never allocated to the buyer with values `(1, 2)` (levels `(0, 1)`), revenue is
-at most `119/36`; the other coordinates may be fractional. -/
+/-- For an incentive compatible, individually rational, feasible mechanism, if good 2 is never
+allocated to the buyer with values `(1, 2)` (levels `(0, 1)`), revenue is at most `119/36`; the
+other allocation probabilities may be fractional. -/
 theorem revenue_le_of_secondGood_eq_zero {alloc : BuyerType → ℝ × ℝ} {pay : BuyerType → ℝ}
     (hIC : IsTruthful alloc pay) (hIR : IsIndividuallyRational alloc pay)
     (hfeas : IsFeasible alloc) (h12 : (alloc (0, 1)).2 = 0) :
@@ -384,8 +390,9 @@ theorem revenue_le_of_secondGood_eq_zero {alloc : BuyerType → ℝ × ℝ} {pay
       (4/9 : ℝ) * cap1_22 + (4/9 : ℝ) * cap2_22 + (7/9 : ℝ) * nn1_00 + (7/9 : ℝ) * nn2_00 +
       (1/4 : ℝ) * h12
 
-/-- If good 2 is allocated to the buyer with values `(1, 2)` (levels `(0, 1)`) with probability
-`0` or `1`, revenue is at most `121/36 < 61/18`; the other coordinates may be fractional. -/
+/-- For an incentive compatible, individually rational, feasible mechanism, if good 2 is
+allocated to the buyer with values `(1, 2)` (levels `(0, 1)`) with probability `0` or `1`, revenue
+is at most `121/36 < 61/18`; the other allocation probabilities may be fractional. -/
 theorem revenue_le_of_secondGood_integral {alloc : BuyerType → ℝ × ℝ} {pay : BuyerType → ℝ}
     (hIC : IsTruthful alloc pay) (hIR : IsIndividuallyRational alloc pay)
     (hfeas : IsFeasible alloc) (h12 : (alloc (0, 1)).2 = 0 ∨ (alloc (0, 1)).2 = 1) :
@@ -435,11 +442,12 @@ theorem revenue_le_of_secondGood_integral {alloc : BuyerType → ℝ × ℝ} {pa
         (1/3 : ℝ) * cap1_20 + (7/9 : ℝ) * cap1_21 + (5/9 : ℝ) * cap1_22 + (5/9 : ℝ) * cap2_22 +
         (2/9 : ℝ) * nn1_00 + (25/36 : ℝ) * nn2_00 + (4/9 : ℝ) * nn1_01 - (1/12 : ℝ) * h12
 
-/-- If good 2 is allocated to the buyer with values `(1, 2)` (levels `(0, 1)`) and good 1 to the
-buyer with values `(2, 1)` (levels `(1, 0)`) with probability `0` or `1`, revenue is at most
-`10/3`; the other coordinates may be fractional. Each of the three cases is closed by a linear
-certificate. -/
-theorem revenue_le_of_integral {alloc : BuyerType → ℝ × ℝ} {pay : BuyerType → ℝ}
+/-- For an incentive compatible, individually rational, feasible mechanism, if good 2 is
+allocated to the buyer with values `(1, 2)` (levels `(0, 1)`) and good 1 to the buyer with values
+`(2, 1)` (levels `(1, 0)`) with probability `0` or `1`, revenue is at most `10/3`. Only these two
+allocation probabilities need to be `0` or `1`; the other sixteen may be fractional. -/
+theorem revenue_le_of_secondGood_firstGood_integral
+    {alloc : BuyerType → ℝ × ℝ} {pay : BuyerType → ℝ}
     (hIC : IsTruthful alloc pay) (hIR : IsIndividuallyRational alloc pay)
     (hfeas : IsFeasible alloc) (h12 : (alloc (0, 1)).2 = 0 ∨ (alloc (0, 1)).2 = 1)
     (h21 : (alloc (1, 0)).1 = 0 ∨ (alloc (1, 0)).1 = 1) :
@@ -527,7 +535,8 @@ theorem revenue_le_of_integral {alloc : BuyerType → ℝ × ℝ} {pay : BuyerTy
 theorem revenue_le_of_isDeterministic {alloc : BuyerType → ℝ × ℝ} {pay : BuyerType → ℝ}
     (hIC : IsTruthful alloc pay) (hIR : IsIndividuallyRational alloc pay)
     (hdet : IsDeterministic alloc) : revenue pay ≤ 10 / 3 :=
-  revenue_le_of_integral hIC hIR hdet.isFeasible (hdet (0, 1)).2 (hdet (1, 0)).1
+  revenue_le_of_secondGood_firstGood_integral hIC hIR hdet.isFeasible (hdet (0, 1)).2
+    (hdet (1, 0)).1
 
 /-- **Hart–Reny, Example 4**: every deterministic incentive compatible, individually rational
 mechanism earns strictly less than the lottery menu. -/
