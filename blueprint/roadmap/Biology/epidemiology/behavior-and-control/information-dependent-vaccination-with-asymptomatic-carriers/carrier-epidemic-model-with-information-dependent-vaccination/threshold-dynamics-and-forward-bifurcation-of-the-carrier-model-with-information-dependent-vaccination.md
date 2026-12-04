@@ -1,12 +1,13 @@
 # Threshold dynamics and forward bifurcation of the carrier model with information-dependent vaccination
 
-**Setting.** Consider the $SVCIRM$ carrier model with information-dependent vaccination rate $\nu_0 + bM$, its absorbing region $\Omega$, disease-free equilibrium $E_0$ and basic reproduction number
+**Setting.** Consider the $SVCIRM$ carrier model with information-dependent vaccination rate $\nu_0 + bM$, its positively invariant region $\Omega$, disease-free equilibrium $E_0$ and basic reproduction number
 
 $$\mathcal R_0 = \frac{\beta \mu}{(\mu + \nu_0)(\sigma + \delta + \mu)} \Bigl(\epsilon + \frac{\sigma}{\rho + \mu + d}\Bigr),$$
 
 as defined in [Reproduction number of the carrier model with information-dependent vaccination](reproduction-number-of-the-carrier-model-with-information-dependent-vaccination.md).
 
 **Results.**
+
 1. (Proposition 1) If $\mathcal R_0 > 1$ the model has a unique endemic equilibrium $E^*$; if $\mathcal R_0 < 1$ it has none.
 2. (Proposition 2) $E_0$ is locally asymptotically stable in $\Omega$ if $\mathcal R_0 < 1$ and unstable if $\mathcal R_0 > 1$.
 3. (Proposition 3) If $\mathcal R_0 < 1$, $E_0$ is globally asymptotically stable in $\Omega$.
