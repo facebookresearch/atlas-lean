@@ -23,10 +23,13 @@ The value tests evaluate the definitions with base lemmas only (`stickyKernel_ap
 module: the proximity at rates other than `1` and durations other than `1`, the entries of the
 generator and of `T_i` in both directions and on the diagonal, a column of three sequences, a
 window of two sequences, a window of one sequence, a background window, the star phylogeny as a
-tree, a pruning step, and Felsenstein's likelihood on the star phylogeny of two leaves. The
-composition and stationarity identities are checked at the fixtures by evaluation too. The last
-section applies the module's theorems to the fixtures: `wex` and `fex` are probability vectors,
-and `mutationRate wex 0 3` is a rate matrix.
+tree, a pruning step, and Felsenstein's likelihood on the star phylogeny of two leaves. A window
+of three sequences and its background probability pin which proximity belongs to which sequence,
+which windows of one or two sequences cannot: under a probability vector, a column of two
+sequences depends on their proximities only through their product. The composition and
+stationarity identities are checked at the fixtures by evaluation too. The last section applies
+the module's theorems to the fixtures: `wex` and `fex` are probability vectors, and
+`mutationRate wex 0 3` is a rate matrix.
 -/
 
 @[expose] public section
@@ -141,6 +144,16 @@ example : windowProb wex ![1 / 3] ![![2], ![3]] = 3 / 50 := by
 example : backgroundProb fex ![1 / 3, 3 / 5] ![![0, 2], ![3, 3]] = 189 / 31250 := by
   norm_num [backgroundProb, windowProb, columnProb, transition, stickyKernel_apply,
     Fin.sum_univ_four, Fin.prod_univ_two, fex]
+
+-- Three sequences with proximities `1/3, 3/5, 1/4`: columns `(A, G, G)` and `(T, C, T)`. Pairing
+-- the proximities with the sequences in any other order changes both values.
+example : windowProb wex ![1 / 3, 3 / 5, 1 / 4] ![![0, 2, 2], ![3, 1, 3]] = 9 / 25000 := by
+  norm_num [windowProb, columnProb, transition, stickyKernel_apply, Fin.sum_univ_four,
+    Fin.prod_univ_two, Fin.prod_univ_three, wex]
+
+example : backgroundProb fex ![1 / 3, 3 / 5, 1 / 4] ![![0, 2, 2], ![3, 1, 3]] = 21 / 125000 := by
+  norm_num [backgroundProb, windowProb, columnProb, transition, stickyKernel_apply,
+    Fin.sum_univ_four, Fin.prod_univ_two, Fin.prod_univ_three, fex]
 
 /-! ### Trees -/
 
