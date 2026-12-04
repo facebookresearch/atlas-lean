@@ -10,3 +10,7 @@ The statements below develop duality and compactness.
 - [The derived function spectrum](function-spectrum.md)
 
 ## Further constructions and comparisons
+
+- [Compactness and tensor-ring models](finite-source-nilpotence-models/README.md)
+
+- [Finite spectra are the compact spectra](finite-spectrum-compactness.md)

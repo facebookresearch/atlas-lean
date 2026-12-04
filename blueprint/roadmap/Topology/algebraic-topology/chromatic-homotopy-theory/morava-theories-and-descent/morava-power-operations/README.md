@@ -28,3 +28,12 @@ The statements below develop morava power operations.
 - [Completion and finite-weight continuity proof inputs](completion-continuity-proof/README.md)
 
 - [Free completion towers](free-completion-tower-proof/README.md)
+
+- [Flat Morava module proof inputs](flat-module-proof/README.md)
+- [Spectral Lazard theorem](spectral-lazard-proof/README.md)
+
+- [Residue-local module dual detection](complete-module-dual-detection/README.md)
+
+- [Actual residue-module locality](residue-module-locality/README.md)
+
+- [Relative residue and Morava localization](residue-morava-class-comparison/README.md)

@@ -11264,3 +11264,6 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/enriched-categories/topological-categories/topological-enriched-bar.md"}], "id": "af_db6a3cb924c11f183b008342"}
 {"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/enriched-categories/topological-categories/path-component-category.md"}], "id": "af_f6cb40eaee983487ec751151"}
 {"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/enriched-categories/topological-categories/enriched-bar-in-tensored-category.md"}], "id": "af_fd6c73ecaab0ad2e98a3d900", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/adjunctions-and-kan-extensions/infinity-kan-extensions/filtered-cofinality/filtered-dominated-full-subcategory.md"}], "id": "af_976a72b7565d4549f702a746", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/adjunctions-and-kan-extensions/infinity-kan-extensions/filtered-cofinality/filtered-infinity-category-contractibility.md"}], "id": "af_906e88af5f501f1d970d573e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/adjunctions-and-kan-extensions/infinity-kan-extensions/filtered-cofinality/README.md"}], "id": "af_03f167e4f24868f115f57b38"}

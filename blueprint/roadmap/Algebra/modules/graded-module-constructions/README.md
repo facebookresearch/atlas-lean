@@ -9,3 +9,6 @@ Graded ring and module data over a commutative base, balanced tensors, and recon
 - [Invertible even coefficients shift every module component](periodic-graded-component-shift.md)
 - [Reconstructing a periodic module from its two parity components](periodic-graded-module-reconstruction.md)
 - [Periodic graded tensor becomes the omega-twisted parity tensor](periodic-graded-tensor-parity-comparison.md)
+
+- [Graded right modules over an associative graded algebra](graded-right-module-over-associative-algebra.md)
+- [The graded balanced tensor of a right and a left module](graded-right-left-balanced-tensor.md)
