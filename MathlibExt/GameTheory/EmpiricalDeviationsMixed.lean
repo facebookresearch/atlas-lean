@@ -62,18 +62,6 @@ never divides on a null event.
 
 @[expose] public section
 
-namespace MathlibExt.GameTheory.Regret
-
-/-- Bounded external regret means that every fixed comparator's regret is bounded. -/
-theorem externalRegret_le_iff {K : Type*} [Fintype K] [Nonempty K] {T : ℕ}
-    (play loss : Fin T → K → ℝ) (r : ℝ) :
-    externalRegret play loss ≤ r ↔ ∀ k, expectedLoss play loss - cumulativeLoss loss k ≤ r := by
-  rw [externalRegret, sub_le_comm, Finset.le_inf'_iff]
-  simp only [Finset.mem_univ, true_implies]
-  exact forall_congr' fun k => sub_le_comm
-
-end MathlibExt.GameTheory.Regret
-
 namespace MathlibExt.GameTheory.EmpiricalDeviations
 
 open Finset
@@ -98,13 +86,14 @@ variable [Fintype ι] [∀ i, Fintype (S i)]
 variable (cost : ι → (∀ i, S i) → ℝ) {T : ℕ}
 
 /-- Player `i`'s expected loss vector in round `t`: the expected cost
-`CorrelatedEquilibrium.pureCost` of each pure strategy against the others' mixed strategies. -/
+`CorrelatedEquilibrium.pureCost cost (σ t) i a` of each pure strategy `a` against the others'
+mixed strategies `σ t`. -/
 noncomputable def mixedLoss (σ : Fin T → ∀ i, S i → ℝ) (i : ι) : Fin T → S i → ℝ :=
   fun t a => pureCost cost (σ t) i a
 
 omit [∀ i, DecidableEq (S i)] in
-/-- `T` times an expectation under the average of `T ≥ 1` laws is the sum of the per-round
-expectations (`EmpiricalJointLaw.sum_expect_mul`, unnormalized). -/
+/-- For `T ≥ 1` laws `μ t` on profiles and any function `g`, `T` times the expectation of `g`
+under the average `𝔼 t, μ t` is `∑ t, ∑ s, μ t s * g s`. -/
 theorem natCast_mul_sum_expect_mul [NeZero T] (μ : Fin T → (∀ i, S i) → ℝ)
     (g : (∀ i, S i) → ℝ) :
     (T : ℝ) * ∑ s, (𝔼 t, μ t) s * g s = ∑ t, ∑ s, μ t s * g s := by
@@ -113,29 +102,33 @@ theorem natCast_mul_sum_expect_mul [NeZero T] (μ : Fin T → (∀ i, S i) → �
     mul_div_cancel₀ _ hT]
 
 omit [∀ i, DecidableEq (S i)] in
-/-- The average of the product laws of mixed strategies is a distribution. -/
+/-- If every `σ t i` is a probability distribution and `T ≥ 1`, the average
+`𝔼 t, productDist (σ t)` of the product laws is a distribution on profiles. -/
 theorem isDistribution_expect_productDist [NeZero T] {σ : Fin T → ∀ i, S i → ℝ}
     (hσ0 : ∀ t i a, 0 ≤ σ t i a) (hσ1 : ∀ t i, ∑ a, σ t i a = 1) :
     IsDistribution (𝔼 t, productDist (σ t)) :=
   isDistribution_expect fun t => isDistribution_productDist (hσ0 t) (hσ1 t)
 
-/-- The all-map gain of a product distribution in expected-loss form. -/
+/-- Under a product law, the expected all-map gain of `δ` is
+`∑ a, σ i a * (pureCost cost σ i a - pureCost cost σ i (δ a))`. -/
 theorem sum_productDist_mul_mapGain (σ : ∀ i, S i → ℝ) (i : ι) (δ : S i → S i) :
     ∑ s, productDist σ s * mapGain cost i δ s =
       ∑ a, σ i a * (pureCost cost σ i a - pureCost cost σ i (δ a)) := by
   rw [sum_mul_mapGain]
   exact sum_congr rfl fun j _ => sum_productDist_mul_switchGain cost σ i j (δ j)
 
-/-- **Mixed all-map identity**: the total expected gain
-of the remapping `δ` is `T` times its gain under the averaged law. -/
+/-- **Total expected gain of a remapping.** For mixed strategies over `T ≥ 1` rounds, the total
+expected gain of the remapping `δ` of player `i`'s strategies against its expected losses is
+`T` times the expected all-map gain of `δ` under the average of the product laws. -/
 theorem sum_sum_mul_sub_mixedLoss_eq [NeZero T] (σ : Fin T → ∀ i, S i → ℝ) (i : ι) (δ : S i → S i) :
     ∑ t, ∑ a, σ t i a * (mixedLoss cost σ i t a - mixedLoss cost σ i t (δ a)) =
       T * ∑ s, (𝔼 t, productDist (σ t)) s * mapGain cost i δ s := by
   rw [natCast_mul_sum_expect_mul]
   exact sum_congr rfl fun t _ => (sum_productDist_mul_mapGain cost (σ t) i δ).symm
 
-/-- **Mixed pair identity.** The total expected gain of moving weight from `j` to `k` is `T`
-times the pair gain under the averaged law. -/
+/-- **Total expected gain of a switch.** For mixed strategies over `T ≥ 1` rounds, the total
+expected gain of moving player `i`'s weight from `j` to `k` is `T` times the expected pair gain
+for `j → k` under the average of the product laws. -/
 theorem sum_mul_sub_mixedLoss_eq [NeZero T] (σ : Fin T → ∀ i, S i → ℝ) (i : ι) (j k : S i) :
     ∑ t, σ t i j * (mixedLoss cost σ i t j - mixedLoss cost σ i t k) =
       T * ∑ s, (𝔼 t, productDist (σ t)) s * switchGain cost i j k s := by
@@ -158,7 +151,9 @@ theorem sum_productDist_mul_update (σ : ∀ i, S i → ℝ) (i : ι) (hσ1 : �
   simp only [mul_sub, sum_sub_distrib, ← sum_mul, hσ1, one_mul] at h2
   linarith
 
-/-- **Mixed fixed-comparator identity.** -/
+/-- **Mixed fixed-comparator identity.** If player `i`'s mixed strategies each sum to one, its
+expected loss minus the cumulative expected loss of always playing `k` is `T` times the drop in
+its expected cost under the averaged law when it deviates to `k`. -/
 theorem expectedLoss_sub_cumulativeLoss_mixed [NeZero T] {σ : Fin T → ∀ i, S i → ℝ} (i : ι)
     (hσ1 : ∀ t, ∑ a, σ t i a = 1) (k : S i) :
     expectedLoss (fun t => σ t i) (mixedLoss cost σ i) - cumulativeLoss (mixedLoss cost σ i) k =
@@ -175,10 +170,20 @@ theorem expectedLoss_sub_cumulativeLoss_mixed [NeZero T] {σ : Fin T → ∀ i, 
   beta_reduce at h2
   rw [e1, e2, mul_sub, natCast_mul_sum_expect_mul (fun t => productDist (σ t)) (cost i), h2]
 
+/-- External regret is at most `r` iff every fixed comparator's regret is at most `r`. This
+restates a lemma of `CSLibExt`, which this library cannot import, so it stays private. -/
+private theorem externalRegret_le_iff {K : Type*} [Fintype K] [Nonempty K] {T : ℕ}
+    (play loss : Fin T → K → ℝ) (r : ℝ) :
+    externalRegret play loss ≤ r ↔ ∀ k, expectedLoss play loss - cumulativeLoss loss k ≤ r := by
+  rw [externalRegret, sub_le_comm, Finset.le_inf'_iff]
+  simp only [Finset.mem_univ, true_implies]
+  exact forall_congr' fun k => sub_le_comm
+
 variable [∀ i, Nonempty (S i)] [NeZero T] {cost}
 
-/-- **Mixed external regret and CCE.** For mixed strategies, the averaged law is an `ε`-CCE iff
-every player's external regret against its expected losses is at most `T ε`. -/
+/-- **Mixed external regret and CCE.** If every `σ t i` is a probability distribution and
+`T ≥ 1`, the average of the product laws is an `ε`-CCE iff, for every player `i`, the external
+regret of `i`'s mixed strategies against its expected losses is at most `T ε`. -/
 theorem isCoarseCorrelatedEq_expect_productDist_iff_externalRegret {σ : Fin T → ∀ i, S i → ℝ}
     (hσ0 : ∀ t i a, 0 ≤ σ t i a) (hσ1 : ∀ t i, ∑ a, σ t i a = 1) (ε : ℝ) :
     IsCoarseCorrelatedEq cost (𝔼 t, productDist (σ t)) ε ↔
@@ -186,19 +191,21 @@ theorem isCoarseCorrelatedEq_expect_productDist_iff_externalRegret {σ : Fin T �
   have hT : (0 : ℝ) < T := by exact_mod_cast NeZero.pos T
   constructor
   · rintro ⟨-, h⟩ i
-    rw [Regret.externalRegret_le_iff]
+    rw [externalRegret_le_iff]
     intro k
     rw [expectedLoss_sub_cumulativeLoss_mixed cost i fun t => hσ1 t i]
     have := h i k
     exact mul_le_mul_of_nonneg_left (by linarith) hT.le
   · intro h
     refine ⟨isDistribution_expect_productDist hσ0 hσ1, fun i k => ?_⟩
-    have := (Regret.externalRegret_le_iff _ _ _).1 (h i) k
+    have := (externalRegret_le_iff _ _ _).1 (h i) k
     rw [expectedLoss_sub_cumulativeLoss_mixed cost i fun t => hσ1 t i] at this
     linarith [le_of_mul_le_mul_left this hT]
 
-/-- **Mixed internal regret and CE.** For mixed strategies, the averaged law is an `ε`-correlated
-equilibrium iff every player's internal regret against its expected losses is at most `T ε`. -/
+/-- **Mixed internal regret and CE.** If every `σ t i` is a probability distribution and
+`T ≥ 1`, the average of the product laws is an `ε`-correlated equilibrium in the one-switch model
+iff, for every player `i`, the internal regret of `i`'s mixed strategies against its expected
+losses is at most `T ε`. -/
 theorem isCorrelatedEq_expect_productDist_iff_internalRegret {σ : Fin T → ∀ i, S i → ℝ}
     (hσ0 : ∀ t i a, 0 ≤ σ t i a) (hσ1 : ∀ t i, ∑ a, σ t i a = 1) (ε : ℝ) :
     IsCorrelatedEq cost (𝔼 t, productDist (σ t)) ε ↔
@@ -221,10 +228,9 @@ theorem isCorrelatedEq_expect_productDist_iff_internalRegret {σ : Fin T → ∀
     rw [internalRegret_eq_sup', sup'_le_iff] at hi
     exact hi (j, k) (mem_univ _)
 
-/-- **Mixed all-map identity.** Player `i`'s swap
-regret against its expected losses is at most `T ε` iff every remapping `δ` of its strategies
-gains at most `ε` under the averaged law: the all-map form of approximate correlated equilibrium
-(Blum and Mansour, Definition 4.11). -/
+/-- **Mixed swap regret and all-map gains.** For `T ≥ 1`, player `i`'s swap regret against its
+expected losses is at most `T ε` iff every remapping `δ` of its strategies has expected all-map
+gain at most `ε` under the average of the product laws. -/
 theorem swapRegret_mixed_le_iff (σ : Fin T → ∀ i, S i → ℝ) (i : ι) (ε : ℝ) :
     swapRegret (fun t => σ t i) (mixedLoss cost σ i) ≤ T * ε ↔
       ∀ δ : S i → S i,
@@ -254,9 +260,10 @@ theorem isSwitchingCorrelatedEq_expect_productDist_iff_swapRegret {σ : Fin T �
   simp only [isSwitchingCorrelatedEq_iff_sum_mul_mapGain_le, swapRegret_mixed_le_iff,
     isDistribution_expect_productDist hσ0 hσ1, true_and]
 
-/-- **Swap regret to the one-switch model.** If every player's swap regret against its expected
-losses is at most `T ε`, the time average of the product laws is an `ε`-correlated equilibrium in
-the one-switch model. -/
+/-- **Mixed swap regret to the one-switch model.** If every `σ t i` is a probability
+distribution, `T ≥ 1`, and every player's swap regret against its expected losses is at most
+`T ε`, the average of the product laws is an `ε`-correlated equilibrium in the one-switch
+model. -/
 theorem isCorrelatedEq_expect_productDist_of_swapRegret_le {σ : Fin T → ∀ i, S i → ℝ}
     (hσ0 : ∀ t i a, 0 ≤ σ t i a) (hσ1 : ∀ t i, ∑ a, σ t i a = 1) {ε : ℝ}
     (h : ∀ i, swapRegret (fun t => σ t i) (mixedLoss cost σ i) ≤ T * ε) :
@@ -264,9 +271,9 @@ theorem isCorrelatedEq_expect_productDist_of_swapRegret_le {σ : Fin T → ∀ i
   isCorrelatedEq_of_isSwitchingCorrelatedEq
     ((isSwitchingCorrelatedEq_expect_productDist_iff_swapRegret hσ0 hσ1 _).2 h)
 
-/-- **From the one-switch model to swap regret, with the factor `|Sᵢ|`.** If the averaged law is
-an `ε`-correlated equilibrium in the one-switch model, player `i`'s swap regret is at most
-`T |Sᵢ| ε`. -/
+/-- **Mixed one-switch model to swap regret.** For `T ≥ 1`, if the average of the product laws
+is an `ε`-correlated equilibrium in the one-switch model, player `i`'s swap regret against its
+expected losses is at most `T |Sᵢ| ε`. -/
 theorem swapRegret_mixed_le_of_isCorrelatedEq_expect_productDist {σ : Fin T → ∀ i, S i → ℝ}
     {ε : ℝ} (h : IsCorrelatedEq cost (𝔼 t, productDist (σ t)) ε) (i : ι) :
     swapRegret (fun t => σ t i) (mixedLoss cost σ i) ≤ T * (Fintype.card (S i) * ε) := by
@@ -278,8 +285,8 @@ theorem swapRegret_mixed_le_of_isCorrelatedEq_expect_productDist {σ : Fin T →
     _ ≤ _ := mul_le_mul_of_nonneg_left (sum_mul_mapGain_le_of_isCorrelatedEq h i δ) hT.le
 
 omit [DecidableEq ι] [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)] in
-/-- **Realized histories are mixed histories of point masses:** the average of the product laws
-of the point masses at the realized actions is the empirical distribution. -/
+/-- **Point-mass law of a realized history.** For `T ≥ 1`, the average of the product laws of
+the point masses at the realized actions is the empirical distribution of the history. -/
 theorem expect_productDist_diracPlay (play : Fin T → ∀ i, S i) :
     (𝔼 t, productDist fun i => diracPlay play i t) = empirical play := by
   rw [empirical_eq_expect_single]
@@ -290,10 +297,9 @@ theorem expect_productDist_diracPlay (play : Fin T → ∀ i, S i) :
   simp only [diracPlay, Pi.single_apply, @eq_comm _ (play t i)]
 
 omit [∀ i, Nonempty (S i)] [NeZero T] in
-/-- **Realized losses are mixed losses of point masses:** against the point masses at the
-realized actions, the expected loss vector `mixedLoss` is the counterfactual loss vector
-`inducedLoss`, so the regrets of `MathlibExt.GameTheory.EmpiricalDeviations` for realized play
-are the mixed regrets of point masses. -/
+/-- **Point-mass losses of a realized history.** Against the point masses at the realized
+actions, player `i`'s expected loss vector `mixedLoss` is its counterfactual loss vector
+`inducedLoss`. -/
 theorem mixedLoss_diracPlay (play : Fin T → ∀ i, S i) (i : ι) :
     mixedLoss cost (fun t l => diracPlay play l t) i = inducedLoss cost play i := by
   funext t a
@@ -323,19 +329,21 @@ variable {cost : ι → (∀ i, S i) → ℝ}
 
 variable (cost) in
 /-- The gain of switching `j → k` conditional on the recommendation `j`: the unconditional pair
-gain divided by the probability `EmpiricalJointLaw.marginal ψ i j` that `i` is told `j`. It is
-meaningful only when that probability is positive; the results below never use it otherwise. -/
+gain `∑ s, ψ s * switchGain cost i j k s` divided by the probability
+`EmpiricalJointLaw.marginal ψ i j` that `i` is told `j`. When that probability is zero the
+quotient is `0` by convention; the results below use it only when the probability is positive. -/
 noncomputable def condGain (ψ : (∀ i, S i) → ℝ) (i : ι) (j k : S i) : ℝ :=
   (∑ s, ψ s * switchGain cost i j k s) / marginal ψ i j
 
-/-- On a recommendation of positive probability, the unconditional pair gain is the probability
-times the conditional gain. -/
+/-- If the recommendation `j` has positive probability, the unconditional pair gain for `j → k`
+is that probability times the conditional gain. -/
 theorem sum_mul_switchGain_eq_mul_condGain (ψ : (∀ i, S i) → ℝ) (i : ι) (j k : S i)
     (hpos : 0 < marginal ψ i j) :
     ∑ s, ψ s * switchGain cost i j k s = marginal ψ i j * condGain cost ψ i j k := by
   rw [condGain, mul_div_cancel₀ _ hpos.ne']
 
-/-- A recommendation of probability zero carries no unconditional gain. -/
+/-- If `ψ` is nonnegative and the recommendation `j` has probability zero, the unconditional pair
+gain for `j → k` is zero. -/
 theorem sum_mul_switchGain_eq_zero_of_marginal_eq_zero {ψ : (∀ i, S i) → ℝ}
     (hψ : ∀ s, 0 ≤ ψ s) (i : ι) (j k : S i) (h0 : marginal ψ i j = 0) :
     ∑ s, ψ s * switchGain cost i j k s = 0 := by
@@ -351,9 +359,9 @@ theorem sum_mul_switchGain_eq_zero_of_marginal_eq_zero {ψ : (∀ i, S i) → �
     rw [this, zero_mul]
   · rw [mul_zero]
 
-/-- **Correlated equilibria via conditional gains.** A distribution is a correlated
-equilibrium iff no recommendation of positive probability has a positive conditional gain;
-recommendations of probability zero impose nothing. -/
+/-- **Correlated equilibria via conditional gains.** `ψ` is a correlated equilibrium iff it is a
+distribution and every switch `j → k` from a recommendation `j` of positive probability has
+nonpositive conditional gain. -/
 theorem isCorrelatedEq_zero_iff_condGain (ψ : (∀ i, S i) → ℝ) :
     IsCorrelatedEq cost ψ 0 ↔
       IsDistribution ψ ∧ ∀ i (j k : S i), 0 < marginal ψ i j → condGain cost ψ i j k ≤ 0 := by
