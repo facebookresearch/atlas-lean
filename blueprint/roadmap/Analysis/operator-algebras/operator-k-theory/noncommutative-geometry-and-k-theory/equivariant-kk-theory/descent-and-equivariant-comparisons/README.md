@@ -25,3 +25,7 @@ The statements below develop descent and equivariant comparisons.
 - [Regular equivariant Hilbert modules](equivariant-regular-hilbert-module.md)
 - [Restriction in equivariant KK](restriction-of-equivariant-kk.md)
 - [The equivariant KK abelian group](equivariant-kk-group-operations.md)
+
+## Further results
+
+- [The graded compact Green–Julg comparison](compact-graded-green-julg-kk.md)

@@ -21,3 +21,9 @@ The statements below develop assembly and dirac theory.
 - [The reduced Baum–Connes assembly map](baum-connes-assembly-map.md)
 - [Topological group K-theory with coefficients](topological-group-k-theory-with-coefficients.md)
 - [Universal proper group spaces](universal-proper-group-space.md)
+
+## Further results
+
+- [Graded analytic assembly](graded-baum-connes-assembly-map.md)
+- [Compatibility with the regular quotient](assembly-regular-quotient-compatibility.md)
+- [Comparison with ordinary assembly](graded-ordinary-assembly-comparison.md)
