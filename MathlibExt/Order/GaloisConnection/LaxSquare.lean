@@ -25,7 +25,7 @@ Let `f ⊣ fr` and `p₁ ⊣ p₁r` be Galois connections, and `p₀`, `g` monot
 
 namespace GaloisConnection
 
-/-- For Galois connections `f ⊣ fr` and `p₁ ⊣ p₁r` and a lax square `f ∘ p₀ ≤ g ∘ p₁`, the comma
+/-- For Galois connections `f ⊣ fr` and `p₁ ⊣ p₁r`, with `p₀` and `g` monotone, and a lax square `f ∘ p₀ ≤ g ∘ p₁`, the comma
 condition `f a ≤ g b ↔ ∃ w, a ≤ p₀ w ∧ p₁ w ≤ b` is equivalent to `p₀ ∘ p₁r = fr ∘ g`. -/
 theorem le_iff_exists_iff_comp_eq {α β γ δ : Type*} [PartialOrder α] [PartialOrder β]
     [PartialOrder γ] [PartialOrder δ]

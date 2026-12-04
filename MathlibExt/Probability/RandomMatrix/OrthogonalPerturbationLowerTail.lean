@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.Star.Unitary
 /-!
 # Orthogonal perturbations of a complex diagonal matrix
 
-This result is copied from this repository's formalization of Mark Rudelson and
+This result is copied from the upstream formalization of Mark Rudelson and
 Roman Vershynin's paper *Invertibility of random matrices: unitary and orthogonal
 perturbations* (arXiv:1206.5180v2, Theorem 1.3) in
 `FormalizedPapers/Probability/RudelsonVershynin2013/OrthogonalPerturbations/LowerTail.lean`.

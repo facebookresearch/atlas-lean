@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.MvPolynomial.Stable
-public import MathlibExt.Combinatorics.MonotoneColumnPermanent
 public import Mathlib.LinearAlgebra.Matrix.Permanent
 
 import Mathlib.Data.Fin.Tuple.Sort
@@ -20,7 +19,6 @@ import Mathlib.Data.Fin.Tuple.Sort
 Brändén, Haglund, Visontai, and Wagner, *Proof of the monotone column permanent conjecture*
 (arXiv:1010.2565v2). The multivariate proof is adapted from the formalization in
 `FormalizedPapers.Combinatorics.BrandenHaglundVisontaiWagner2010.MonotoneColumnPermanent`.
-The univariate theorem follows by setting all column variables equal.
 -/
 
 @[expose] public section
@@ -632,14 +630,5 @@ theorem isRealStable_permanent_add_column_vars_of_antitone {n : ℕ} (A : Matrix
       Complex.coe_algebraMap] using hn
 
 
-/-- The monotone column permanent theorem. If each column of a real square matrix `A` is
-weakly increasing, the permanent of the polynomial matrix `A + X J`, with `J` the
-all-ones matrix, has only real roots. This is the fixed-`n` instance of `monotoneColumnPermanentConjecture_holds`. -/
-theorem isRealRooted_permanent_add_X_of_monotone {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (hA : ∀ j, Monotone (fun i => A i j)) :
-    (((A.map Polynomial.C + Matrix.of fun _ _ => Polynomial.X).permanent :
-      Polynomial ℝ).map (algebraMap ℝ ℂ)).IsRealRooted := by
-  exact MathlibExt.Combinatorics.MonotoneColumnPermanentAMR156Problem0025Wanted.monotoneColumnPermanentConjecture_holds
-    n A (fun i i' j hij => hA j hij)
 
 end Matrix

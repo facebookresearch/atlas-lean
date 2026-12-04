@@ -27,7 +27,7 @@ functional with `φ c = 1`. Then `f` factors as `M → P → N` through a submod
 
 namespace LinearMap
 
-/-- A surjection `f : M → N` with `f c = 0` and a functional `φ` with `φ c = 1` factors through a
+/-- A surjective linear map `f : M →ₗ[R] N` with `f c = 0` and a functional `φ` with `φ c = 1` factors through a
 submodule `P` as `f = h ∘ g` with `g`, `h` surjective and `ker g = R ∙ c`. -/
 theorem exists_factor_submodule_of_apply_eq_zero
     {R M N : Type*}

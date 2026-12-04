@@ -50,26 +50,12 @@ private abbrev OpenUnitInterval := Set.Ioo (0 : ℝ) 1
 namespace IntervalAction
 
 private lemma orderIso_left (f : ClosedUnitInterval ≃o ClosedUnitInterval) :
-    f ⟨0, le_rfl, zero_le_one⟩ = ⟨0, le_rfl, zero_le_one⟩ := by
-  apply Subtype.ext
-  apply le_antisymm
-  · have h : (⟨0, le_rfl, zero_le_one⟩ : ClosedUnitInterval) ≤
-        f.symm ⟨0, le_rfl, zero_le_one⟩ := (f.symm _).property.1
-    have hf := f.monotone h
-    rw [f.apply_symm_apply] at hf
-    exact hf
-  · exact (f _).property.1
+    f ⟨0, le_rfl, zero_le_one⟩ = ⟨0, le_rfl, zero_le_one⟩ :=
+  OrderIso.map_bot f
 
 private lemma orderIso_right (f : ClosedUnitInterval ≃o ClosedUnitInterval) :
-    f ⟨1, zero_le_one, le_rfl⟩ = ⟨1, zero_le_one, le_rfl⟩ := by
-  apply Subtype.ext
-  apply le_antisymm
-  · exact (f _).property.2
-  · have h : f.symm ⟨1, zero_le_one, le_rfl⟩ ≤
-        (⟨1, zero_le_one, le_rfl⟩ : ClosedUnitInterval) := (f.symm _).property.2
-    have hf := f.monotone h
-    rw [f.apply_symm_apply] at hf
-    exact hf
+    f ⟨1, zero_le_one, le_rfl⟩ = ⟨1, zero_le_one, le_rfl⟩ :=
+  OrderIso.map_top f
 
 private lemma orderIso_interior (f : ClosedUnitInterval ≃o ClosedUnitInterval)
     (x : ClosedUnitInterval) (hx₀ : 0 < (x : ℝ)) (hx₁ : (x : ℝ) < 1) :
@@ -4065,6 +4051,7 @@ namespace OrderIso
 
 /-- Theorem A: an irreducible C¹ action of a finitely generated virtually solvable group
 on the closed unit interval is semiconjugate on its interior to an irreducible affine action.
+Each group element acts by an increasing interval diffeomorphism, viewed as an order isomorphism of the interval.
 If the affine image is non-abelian, the same semiconjugacy is a homeomorphism.
 
 Regularity is within `[0,1]`; applying it to inverse group elements gives C¹ inverses.

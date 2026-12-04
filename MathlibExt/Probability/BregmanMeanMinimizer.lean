@@ -28,7 +28,7 @@ open MeasureTheory
 
 namespace MeasureTheory
 
-/-- If `φ a + φ' a * (b - a) ≤ φ b` for all `a`, `b` and `E[Y] = μ`, then for every `x`,
+/-- If `φ a + φ' a * (b - a) ≤ φ b` for all `a`, `b`, with `Y` and `φ(Y)` integrable and `E[Y] = μ`, then for every `x`,
 `E[φ(Y) - φ(μ) - φ'(μ) (Y - μ)] ≤ E[φ(Y) - φ(x) - φ'(x) (Y - x)]`. -/
 theorem integral_bregman_mean_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P]

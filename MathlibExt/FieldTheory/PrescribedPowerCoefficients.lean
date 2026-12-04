@@ -48,8 +48,8 @@ private lemma power_add_remainder {R : Type*} [CommRing R] (x y : R) (q : ℕ) :
           ring
 
 private lemma polynomial_coeff_pow_zero {R : Type*} [CommRing R] (f : R[X]) (n : ℕ) :
-    (f ^ n).coeff 0 = f.coeff 0 ^ n := by
-  exact (Polynomial.constantCoeff (R := R)).map_pow f n
+    (f ^ n).coeff 0 = f.coeff 0 ^ n :=
+  (Polynomial.constantCoeff (R := R)).map_pow f n
 
 private lemma polynomial_pow_perturb_low {R : Type*} [CommRing R]
     (f : R[X]) (c : R) (d n j : ℕ) (hj : j < d) :

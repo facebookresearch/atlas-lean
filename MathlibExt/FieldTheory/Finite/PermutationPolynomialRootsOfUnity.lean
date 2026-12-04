@@ -225,14 +225,4 @@ theorem isPermutationPolynomial_X_pow_mul_comp_iff {F : Type*} [Field F] [Finite
   simpa only [IsPermutationPolynomial, eval_mul, eval_pow, eval_X, eval_comp] using
     bijective_eval_X_pow_mul_comp_iff h r d hr hd hdvd
 
-/-- A positive power of `X` permutes a finite field exactly when the exponent is coprime
-to the order of the multiplicative group. -/
-theorem isPermutationPolynomial_X_pow_iff_coprime {F : Type*} [Field F] [Finite F]
-    (r : ℕ) (hr : 0 < r) :
-    (X ^ r : F[X]).IsPermutationPolynomial ↔ Nat.Coprime r (Nat.card F - 1) := by
-  have hbij : Set.BijOn (fun x : F => x ^ r) {x : F | x = 1} {x : F | x = 1} :=
-    (Set.bijOn_id _).congr fun x (hx : x = 1) => by simp [hx]
-  simpa [hbij] using
-    isPermutationPolynomial_X_pow_mul_comp_iff (1 : F[X]) r 1 hr Nat.one_pos (one_dvd _)
-
 end Polynomial

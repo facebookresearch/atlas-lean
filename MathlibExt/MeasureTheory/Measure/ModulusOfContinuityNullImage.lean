@@ -759,11 +759,6 @@ private lemma sum_Ico_add_singleton {f : ℕ → ℝ} {n m : ℕ} (h : n ≤ m) 
     ∑ k ∈ Finset.Ico n (m + 1), f k = ∑ k ∈ Finset.Ico n m, f k + f m := by
   rw [Finset.sum_Ico_succ_top h]
 
-private lemma sum_Ico_chain {f : ℕ → ℝ} {n m k : ℕ} (hnm : n ≤ m) (hmk : m ≤ k) :
-    ∑ i ∈ Finset.Ico n k, f i =
-      ∑ i ∈ Finset.Ico n m, f i + ∑ i ∈ Finset.Ico m k, f i := by
-  exact (Finset.sum_Ico_consecutive f hnm hmk).symm
-
 private lemma next_large_exists {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hns : ¬ Summable a)
     {L : ℕ → ℕ → ℝ} {B : ℝ} (hB : ∀ n m, ∑ k ∈ Finset.Ico (n + 1) m, L n k ≤ B)
     (n : ℕ) : ∃ m, n < m ∧ L n m * a n < a m := by
@@ -779,7 +774,7 @@ private lemma next_large_exists {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hns :
       have := hB n (n + 1)
       simpa using this))
   · have hnm' : n + 1 ≤ m := le_of_not_ge hnm
-    rw [← Nat.Ico_zero_eq_range, sum_Ico_chain (Nat.zero_le (n + 1)) hnm']
+    rw [← Nat.Ico_zero_eq_range, (Finset.sum_Ico_consecutive _ (Nat.zero_le (n + 1)) hnm').symm]
     rw [Nat.Ico_zero_eq_range]
     apply add_le_add le_rfl
     calc
@@ -861,7 +856,7 @@ private lemma multiscale_subsequence {a : ℕ → ℝ} (ha : ∀ n, 0 < a n) (hn
     nlinarith [hPpos k]
   have hblock : ∀ k, ∑ i ∈ Finset.Ico (u k) (u (k + 1)), a i ≤ (B + 1) * a (u k) := by
     intro k
-    rw [sum_Ico_chain (Nat.le_succ (u k)) (Nat.succ_le_iff.mpr (hu (Nat.lt_succ_self k)))]
+    rw [(Finset.sum_Ico_consecutive _ (Nat.le_succ (u k)) (Nat.succ_le_iff.mpr (hu (Nat.lt_succ_self k)))).symm]
     simp only [Finset.Ico_self, Finset.sum_Ico_succ_top (le_refl (u k)), Finset.sum_empty, zero_add]
     have ht : ∑ i ∈ Finset.Ico (u k + 1) (u (k + 1)), a i ≤ B * a (u k) := by
       calc
@@ -897,8 +892,8 @@ private lemma multiscale_subsequence {a : ℕ → ℝ} (ha : ∀ n, 0 < a n) (hn
     induction k with
     | zero => simpa only [hu0, Nat.zero_add, Finset.sum_range_one] using hblock 0
     | succ k ih =>
-      rw [sum_Ico_chain (by simpa only [← hu0] using hu.monotone (Nat.zero_le (k + 1)))
-        (hu.monotone (Nat.le_succ (k + 1))), Finset.sum_range_succ, mul_add]
+      rw [(Finset.sum_Ico_consecutive _ (by simpa only [← hu0] using hu.monotone (Nat.zero_le (k + 1)))
+        (hu.monotone (Nat.le_succ (k + 1)))).symm, Finset.sum_range_succ, mul_add]
       exact add_le_add ih (hblock (k + 1))
   have hsumb : ∀ k, ∑ j ∈ Finset.range (k + 1), a (u j) ≤ 2 * s k := by
     intro k
@@ -946,7 +941,7 @@ private lemma multiscale_subsequence {a : ℕ → ℝ} (ha : ∀ n, 0 < a n) (hn
     (fun i hi hnot => (ha i).le)
   have h0u' : n₀ ≤ u (m + 1) := by simpa only [← hu0] using hu.monotone (Nat.zero_le (m + 1))
   have h0u : n₀ ≤ u (m + 1) + 1 := h0u'.trans (Nat.le_succ _)
-  rw [← Nat.Ico_zero_eq_range (u (m + 1) + 1), sum_Ico_chain (Nat.zero_le n₀) h0u] at hsup
+  rw [← Nat.Ico_zero_eq_range (u (m + 1) + 1), (Finset.sum_Ico_consecutive _ (Nat.zero_le n₀) h0u).symm] at hsup
   exact hsup.trans (add_le_add le_rfl ((hprefix m).trans
     (mul_le_mul_of_nonneg_left (hM (mem_range_self m)) (by linarith))))
 
@@ -1023,16 +1018,16 @@ private lemma telescoping_summable {a b : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (
     | succ k ih =>
       have h := hnext (u k)
       change ∑ i ∈ Finset.Ico (u k + 1) (u (k + 1) + 1), a i ≤ K * (b (u k) - b (u (k + 1))) at h
-      rw [sum_Ico_chain (by omega : 1 ≤ u k + 1)
-        (Nat.add_le_add_right (hu.monotone (Nat.le_succ k)) 1)]
+      rw [(Finset.sum_Ico_consecutive _ (by omega : 1 ≤ u k + 1)
+        (Nat.add_le_add_right (hu.monotone (Nat.le_succ k)) 1)).symm]
       linarith
   refine summable_of_sum_range_le (c := a 0 + K * b 0) ha ?_
   intro m
   have hmu : m ≤ u m + 1 := (hu.id_le m).trans (Nat.le_succ _)
   have hle := Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hmu)
     (fun i hi hnot => ha i)
-  rw [← Nat.Ico_zero_eq_range (u m + 1), sum_Ico_chain (by omega : 0 ≤ 1)
-    (by omega : 1 ≤ u m + 1)] at hle
+  rw [← Nat.Ico_zero_eq_range (u m + 1), (Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 1)
+    (by omega : 1 ≤ u m + 1)).symm] at hle
   have hs := hsum m
   have hK' := mul_nonneg hK (hb (u m))
   norm_num only [Finset.sum_Ico_succ_top (le_refl 0), Finset.Ico_self,
@@ -2647,7 +2642,7 @@ private lemma summable_of_geometric_blocks {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ 
     | zero => simp
     | succ n ih =>
       rw [← Nat.Ico_zero_eq_range (q * (n + 1)),
-        sum_Ico_chain (Nat.zero_le (q * n)) (Nat.mul_le_mul_left q (Nat.le_succ n)),
+        (Finset.sum_Ico_consecutive _ (Nat.zero_le (q * n)) (Nat.mul_le_mul_left q (Nat.le_succ n))).symm,
         Nat.Ico_zero_eq_range, Finset.sum_range_succ, mul_add]
       apply add_le_add ih
       have h := Finset.sum_le_sum (s := Finset.Ico (q * n) (q * (n + 1)))

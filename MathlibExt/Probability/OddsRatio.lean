@@ -18,7 +18,7 @@ import Mathlib.Algebra.BigOperators.Field
 The odds ratio is the ratio of diagonal to off-diagonal products. The interaction-scale
 comparisons give conditions under which cellwise reweighting increases or decreases this ratio.
 
-The scale comparisons and selection inequalities adapt this repository's formalization of
+The scale comparisons and selection inequalities adapt the upstream formalization of
 Zhichao Jiang and Peng Ding's paper *The Directions of Selection Bias* (arXiv:1609.07834v2,
 Results 0 and 4), `FormalizedPapers/Probability/JiangDing2017/SelectionBias/Bias.lean`.
 The producer of the supplied legacy proof is unverified.
@@ -31,7 +31,7 @@ namespace ProbabilityTheory
 open scoped BigOperators
 
 /-- The odds ratio of a binary joint table with positive cells, with rows indexing outcomes
-and columns indexing exposures. The table can have any positive total mass. The real-valued
+and columns indexing exposures, given by `w 1 1 * w 0 0 / (w 1 0 * w 0 1)`. The table can have any positive total mass. The real-valued
 formula uses the usual totalized real division, so a zero denominator gives zero. -/
 @[expose] noncomputable def oddsRatio (w : Fin 2 → Fin 2 → ℝ) : ℝ :=
   w 1 1 * w 0 0 / (w 1 0 * w 0 1)
@@ -96,7 +96,7 @@ theorem oddsRatio_normalizedCells (w : Fin 2 → Fin 2 → ℝ) (hw : ∀ i j, 0
     oddsRatio (normalizedCells w) = oddsRatio w :=
   oddsRatio_normalize w _ (total_pos w hw).ne'
 
-/-- If the two changes from the baseline have nonnegative product, subadditivity on the
+/-- If `0 ≤ p00` and the two changes from the baseline have nonnegative product, subadditivity on the
 risk-difference scale implies submultiplicativity on the risk-ratio scale. -/
 theorem mul_le_mul_of_add_le_add_of_sub_mul_sub_nonneg {p00 p01 p10 p11 : ℝ}
     (hp00 : 0 ≤ p00) (hbase : 0 ≤ (p01 - p00) * (p10 - p00))
@@ -105,7 +105,7 @@ theorem mul_le_mul_of_add_le_add_of_sub_mul_sub_nonneg {p00 p01 p10 p11 : ℝ}
   have h := mul_nonneg hp00 (sub_nonneg.mpr hadd)
   nlinarith only [hbase, h]
 
-/-- If the two changes from the baseline have nonpositive product, superadditivity on the
+/-- If `0 ≤ p00` and the two changes from the baseline have nonpositive product, superadditivity on the
 risk-difference scale implies supermultiplicativity on the risk-ratio scale. -/
 theorem mul_le_mul_of_add_le_add_of_sub_mul_sub_nonpos {p00 p01 p10 p11 : ℝ}
     (hp00 : 0 ≤ p00) (hbase : (p01 - p00) * (p10 - p00) ≤ 0)
@@ -114,7 +114,7 @@ theorem mul_le_mul_of_add_le_add_of_sub_mul_sub_nonpos {p00 p01 p10 p11 : ℝ}
   have h := mul_nonneg hp00 (sub_nonneg.mpr hadd)
   nlinarith only [hbase, h]
 
-/-- If the two changes from the baseline have nonnegative product, the cross-multiplied
+/-- If `p00 < 1`, `0 ≤ p11`, and the two changes from the baseline have nonnegative product, the cross-multiplied
 submultiplicative odds-scale comparison implies the corresponding risk-scale comparison. -/
 theorem mul_le_mul_of_odds_le_of_sub_mul_sub_nonneg {p00 p01 p10 p11 : ℝ}
     (hp00 : p00 < 1) (hp11 : 0 ≤ p11) (hbase : 0 ≤ (p01 - p00) * (p10 - p00))
@@ -126,7 +126,7 @@ theorem mul_le_mul_of_odds_le_of_sub_mul_sub_nonneg {p00 p01 p10 p11 : ℝ}
     nlinarith only [hbase', hodds]
   exact le_of_mul_le_mul_right h (sub_pos.mpr hp00)
 
-/-- If the two changes from the baseline have nonpositive product, the cross-multiplied
+/-- If `p00 < 1`, `0 ≤ p11`, and the two changes from the baseline have nonpositive product, the cross-multiplied
 supermultiplicative odds-scale comparison implies the corresponding risk-scale comparison. -/
 theorem mul_le_mul_of_odds_le_of_sub_mul_sub_nonpos {p00 p01 p10 p11 : ℝ}
     (hp00 : p00 < 1) (hp11 : 0 ≤ p11) (hbase : (p01 - p00) * (p10 - p00) ≤ 0)
@@ -139,7 +139,7 @@ theorem mul_le_mul_of_odds_le_of_sub_mul_sub_nonpos {p00 p01 p10 p11 : ℝ}
   exact le_of_mul_le_mul_right h (sub_pos.mpr hp00)
 
 /-- Cellwise selection with a submultiplicative risk interaction weakly decreases
-the odds ratio. The scale comparison lemmas can supply the risk interaction inequality. -/
+the odds ratio, for positive original cells and a positive off-diagonal selection product. The scale comparison lemmas can supply the risk interaction inequality. -/
 theorem selected_oddsRatio_le (w s : Fin 2 → Fin 2 → ℝ) (hw : ∀ i j, 0 < w i j)
     (hs : 0 < s 1 0 * s 0 1) (h : s 1 1 * s 0 0 ≤ s 1 0 * s 0 1) :
     oddsRatio (fun i j => w i j * s i j) ≤ oddsRatio w := by
@@ -147,7 +147,7 @@ theorem selected_oddsRatio_le (w s : Fin 2 → Fin 2 → ℝ) (hw : ∀ i j, 0 <
   exact mul_le_of_le_one_right (oddsRatio_pos w hw).le ((div_le_one hs).2 h)
 
 /-- Cellwise selection with a supermultiplicative risk interaction weakly increases
-the odds ratio. -/
+the odds ratio, for positive original cells and a positive off-diagonal selection product. -/
 theorem le_selected_oddsRatio (w s : Fin 2 → Fin 2 → ℝ) (hw : ∀ i j, 0 < w i j)
     (hs : 0 < s 1 0 * s 0 1) (h : s 1 0 * s 0 1 ≤ s 1 1 * s 0 0) :
     oddsRatio w ≤ oddsRatio (fun i j => w i j * s i j) := by
@@ -155,7 +155,7 @@ theorem le_selected_oddsRatio (w s : Fin 2 → Fin 2 → ℝ) (hw : ∀ i j, 0 <
   exact le_mul_of_one_le_right (oddsRatio_pos w hw).le ((one_le_div hs).2 h)
 
 /-- Normalized cellwise selection with a submultiplicative risk interaction weakly decreases
-the odds ratio. -/
+the odds ratio, with all cells of both tables positive. -/
 theorem normalized_selected_oddsRatio_le (w s : Fin 2 → Fin 2 → ℝ)
     (hw : ∀ i j, 0 < w i j) (hs : ∀ i j, 0 < s i j)
     (h : s 1 1 * s 0 0 ≤ s 1 0 * s 0 1) :
@@ -165,7 +165,7 @@ theorem normalized_selected_oddsRatio_le (w s : Fin 2 → Fin 2 → ℝ)
   exact selected_oddsRatio_le w s hw (mul_pos (hs 1 0) (hs 0 1)) h
 
 /-- Normalized cellwise selection with a supermultiplicative risk interaction weakly increases
-the odds ratio. -/
+the odds ratio, with all cells of both tables positive. -/
 theorem le_normalized_selected_oddsRatio (w s : Fin 2 → Fin 2 → ℝ)
     (hw : ∀ i j, 0 < w i j) (hs : ∀ i j, 0 < s i j)
     (h : s 1 0 * s 0 1 ≤ s 1 1 * s 0 0) :

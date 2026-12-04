@@ -17,7 +17,7 @@ An implicative structure equips a complete lattice with an implication antitone 
 argument and preserving arbitrary meets in its second argument. Application in a fixed second
 argument is left adjoint to implication with that argument fixed on the left.
 
-The application results are promoted from this repository's FormalizedPapers formalization
+The application results are promoted from the upstream FormalizedPapers formalization
 `FormalizedPapers.Logic.Miquel2020.ImplicativeAlgebras.Main` of Alexandre Miquel,
 *Implicative algebras: a new foundation for realizability and forcing*, arXiv:1802.00528v4,
 Definitions 2.1 and 2.11 and Proposition 2.12.
