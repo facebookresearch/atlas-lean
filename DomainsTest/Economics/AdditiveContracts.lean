@@ -87,6 +87,17 @@ theorem exercise_all_out_of_range :
       outOfRange.thresholdReply 1 = ∅ ∧ outOfRange.shareProfit outOfRange.optimalShare = 0 := by
   decide +kernel
 
+-- Above the allowed interval [0,1], the candidate list need not represent the threshold bundle.
+-- In the same example the second item breaks even at share 2, which is not a candidate.
+example : outOfRange.candidates = [0] ∧ outOfRange.thresholdReply 0 = ∅ ∧
+    outOfRange.thresholdReply 2 = {1} ∧
+    ¬ ∃ b ∈ outOfRange.candidates, outOfRange.thresholdReply b = outOfRange.thresholdReply 2 := by
+  refine ⟨exercise_all_out_of_range.1, by decide +kernel, by decide +kernel, ?_⟩
+  rintro ⟨b, hb, heq⟩
+  rw [exercise_all_out_of_range.1, List.mem_singleton] at hb
+  subst b
+  exact (by decide +kernel : outOfRange.thresholdReply 0 ≠ outOfRange.thresholdReply 2) heq
+
 /-- Two actions enter together at `1/2`, and the third enters at the endpoint `1`. -/
 def equalAndEndpoint : Model 3 ℚ where
   weight _ := 1 / 4
