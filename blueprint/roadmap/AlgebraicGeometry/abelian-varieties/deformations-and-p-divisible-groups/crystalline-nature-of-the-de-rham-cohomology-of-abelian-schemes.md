@@ -4,7 +4,7 @@ This node is still to be broken down: its geometric statement has a source, Masu
 theorem, and its identification with the form that Alpöge's library states is open.
 
 Let $R \to R_0$ be a surjection of rings whose kernel $I$ carries nilpotent divided powers, $A$ an
-[abelian scheme](../abelian-scheme.md) over $R$ and $A_0 = A \times_R R_0$. Then the comparison map
+[abelian scheme](../abelian-schemes/abelian-scheme.md) over $R$ and $A_0 = A \times_R R_0$. Then the comparison map
 from the first crystalline cohomology $H^1_{\mathrm{cris}}(A_0/R)$ of $A_0$ relative to $R$, with
 coefficients in the structure sheaf, to the first de Rham cohomology $H^1 = H^1_{\mathrm{dR}}(A/R)$
 of the page on [de Rham cohomology of abelian schemes](de-rham-cohomology-of-abelian-schemes.md) is
@@ -36,7 +36,7 @@ comparison above; that identification is part of this target.
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md)
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md)
 - [De Rham cohomology of abelian schemes](de-rham-cohomology-of-abelian-schemes.md), for
   $H^1_{\mathrm{dR}}(A/R)$
 - [Grothendieck–Messing deformation theorem](grothendieck-messing-theorem.md), for the definition of a

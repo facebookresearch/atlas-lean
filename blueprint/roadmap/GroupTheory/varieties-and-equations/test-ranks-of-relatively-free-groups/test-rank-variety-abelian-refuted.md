@@ -3,10 +3,11 @@
 There is a set $W$ of laws
 in the free group $F_\mathbb{N}$ on countably many generators such that for every $r \ge 1$ the
 free $r$-generator group $G_r$ of the variety defined by $W$ has test rank $r$, but the variety is
-not abelian: some group satisfying the laws $W$ is not abelian.
+not abelian: some group in `Type` satisfying the laws $W$ is not abelian.
 
-The witness is the variety defined by $[[x, y], z] = 1$ and $[x, y]^p = 1$ for a prime $p$, which
-contains the non-abelian group $\mathrm{UT}_3(\mathbb{F}_p)$.
+The witness used here is the variety defined by $[[x, y], z] = 1$ and $[x, y]^2 = 1$, the case
+$p = 2$ of the varieties $M_p$ in the source below; it contains the non-abelian dihedral group of
+order $8$, which is isomorphic to $\mathrm{UT}_3(\mathbb{F}_2)$ (a standard fact, not proved here).
 
 ## Sources
 
