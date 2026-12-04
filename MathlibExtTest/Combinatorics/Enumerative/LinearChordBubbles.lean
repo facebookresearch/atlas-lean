@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.LinearChordBubbles
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 open MetaMathlibExt
@@ -34,8 +35,15 @@ example : (∑ p ∈ Finset.Icc 1 (8 : ℕ), (p : ℚ) * bubbleCount 4 p) = 630 
   convert sum_mul_bubbleCount 4 (by decide) using 1
   norm_num [Nat.factorial]
 
--- Two singleton bubbles in the nested diagram and one full bubble in the crossing diagram.
-example : (∑ p ∈ Finset.Icc 1 (4 : ℕ), (bubbleCount 2 p : ℚ)) = 3 := by decide +kernel
+-- The size-one and size-four bubbles already account for the whole first moment.
+example : (∑ p ∈ Finset.Icc 1 (2 * 2 : ℕ), (bubbleCount 2 p : ℚ)) = 3 := by
+  have hIcc : Finset.Icc 1 (2 * 2) = ({1, 2, 3, 4} : Finset ℕ) := by decide
+  have hw := sum_mul_bubbleCount 2 (by decide)
+  rw [hIcc] at hw ⊢
+  norm_num [Finset.sum_insert, Nat.factorial, bubbleCount_two_one, bubbleCount_two_four] at hw ⊢
+  have h₂ : (0 : ℚ) ≤ bubbleCount 2 2 := Nat.cast_nonneg _
+  have h₃ : (0 : ℚ) ≤ bubbleCount 2 3 := Nat.cast_nonneg _
+  linarith
 
 -- Evaluate the total for eight vertices via the closed formula rather than enumerating diagrams.
 example : (∑ p ∈ Finset.Icc 1 (8 : ℕ), (bubbleCount 4 p : ℚ)) = 165 := by
