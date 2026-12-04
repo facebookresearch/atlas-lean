@@ -231,6 +231,119 @@ theorem hasDerivWithinAt_dotProduct {x : ℝ → Fin n → ℝ} {x' : Fin n → 
   have := HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ => (hxi i).const_mul (v i)
   simpa [dotProduct] using this
 
+/-! ### Two comparison lemmas -/
+
+-- A dissipation argument: if `W` is antitone and bounded below on `[t₀, ∞)`, `g ≥ 0` grows at
+-- most linearly, and `W` drops at a fixed rate on every interval where `g ≥ ε`, then `g → 0`.
+theorem tendsto_zero_of_dissipation {W g : ℝ → ℝ} {t₀ M m : ℝ}
+    (hW : AntitoneOn W (Ici t₀)) (hWm : ∀ t, t₀ ≤ t → m ≤ W t)
+    (hg0 : ∀ t, t₀ ≤ t → 0 ≤ g t)
+    (hgM : ∀ s t, t₀ ≤ s → s ≤ t → g t - g s ≤ M * (t - s))
+    (hdis : ∀ ε > 0, ∃ δ > 0, ∀ s t, t₀ ≤ s → s ≤ t → (∀ τ ∈ Icc s t, ε ≤ g τ) →
+      W t ≤ W s - δ * (t - s)) :
+    Tendsto g atTop (𝓝 0) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨δ, hδ, hdrop⟩ := hdis (ε / 2) (by linarith)
+  set h : ℝ := ε / (2 * (|M| + 1)) with hh
+  have hhpos : 0 < h := by positivity
+  have hMh : |M| * h ≤ ε / 2 := by
+    rw [hh]
+    have : |M| * (ε / (2 * (|M| + 1))) = ε / 2 * (|M| / (|M| + 1)) := by field_simp
+    rw [this]
+    have : |M| / (|M| + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]; linarith
+    nlinarith
+  -- each late time with `g ≥ ε` ends an interval of length `h` on which `W` drops by `δ h`
+  have hstep : ∀ T, t₀ ≤ T → ∃ T', T ≤ T' ∧ W T' ≤ W T - δ * h := by
+    intro T hT
+    obtain ⟨t, ht, hgt⟩ := hcon (T + h)
+    rw [Real.dist_eq, sub_zero] at hgt
+    have hgt' : ε ≤ g t := by
+      have := hg0 t (by linarith)
+      rwa [abs_of_nonneg this] at hgt
+    have hint : ∀ τ ∈ Icc (t - h) t, ε / 2 ≤ g τ := by
+      intro τ hτ
+      have h1 := hgM τ t (by linarith [hτ.1]) hτ.2
+      have h2 : M * (t - τ) ≤ |M| * h := by
+        have : t - τ ≤ h := by linarith [hτ.1]
+        calc M * (t - τ) ≤ |M| * (t - τ) := by
+              gcongr; · linarith [hτ.2]
+              · exact le_abs_self M
+          _ ≤ |M| * h := by gcongr
+      linarith
+    have hd := hdrop (t - h) t (by linarith) (by linarith) hint
+    have hmono : W (t - h) ≤ W T := hW (by simp only [mem_Ici]; linarith)
+      (by simp only [mem_Ici]; linarith) (by linarith)
+    refine ⟨t, by linarith, ?_⟩
+    have : W t ≤ W (t - h) - δ * h := by
+      have : t - (t - h) = h := by ring
+      rw [this] at hd; exact hd
+    linarith
+  -- iterating, `W` would go below its lower bound
+  have hiter : ∀ k : ℕ, ∃ T, t₀ ≤ T ∧ W T ≤ W t₀ - k * (δ * h) := by
+    intro k
+    induction k with
+    | zero => exact ⟨t₀, le_rfl, by simp⟩
+    | succ k ih =>
+      obtain ⟨T, hT, hWT⟩ := ih
+      obtain ⟨T', hTT', hWT'⟩ := hstep T hT
+      exact ⟨T', hT.trans hTT', by push_cast; linarith⟩
+  obtain ⟨k, hk⟩ := exists_nat_gt ((W t₀ - m) / (δ * h))
+  obtain ⟨T, hT, hWT⟩ := hiter k
+  have := hWm T hT
+  have hk' : W t₀ - m < k * (δ * h) := by
+    rwa [div_lt_iff₀ (by positivity)] at hk
+  linarith
+
+-- A barrier argument: if `f' ≤ -c < 0` whenever `f ≥ L` (at times after `t₀`), then
+-- eventually `f ≤ L`.
+theorem eventually_le_of_deriv_le {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 < c)
+    (hf : ∀ t, t₀ < t → HasDerivAt f (f' t) t)
+    (hneg : ∀ t, t₀ < t → L ≤ f t → f' t ≤ -c) :
+    ∀ᶠ t in atTop, f t ≤ L := by
+  have hcont : ∀ a b, t₀ < a → ContinuousOn f (Icc a b) := fun a b ha τ hτ =>
+    (hf τ (by linarith [hτ.1])).continuousAt.continuousWithinAt
+  -- some time after `t₀` has `f < L`
+  obtain ⟨t₁, ht₁, hft₁⟩ : ∃ t₁, t₀ < t₁ ∧ f t₁ < L := by
+    by_contra hcon
+    push Not at hcon
+    set a := t₀ + 1
+    have ha : t₀ < a := by linarith
+    obtain ⟨b, hb⟩ := exists_gt (a + (f a - L + 1) / c)
+    have hab : a ≤ b := by
+      have : 0 ≤ (f a - L + 1) / c := div_nonneg (by linarith [hcon a ha]) hc.le
+      linarith
+    have := image_le_of_deriv_right_le_deriv_boundary (hcont a b ha)
+      (fun τ hτ => (hf τ (by linarith [hτ.1])).hasDerivWithinAt)
+      (B := fun τ => f a - c * (τ - a)) (B' := fun _ => -c) (by simp)
+      (by fun_prop) (fun τ _ => by
+        simpa using ((hasDerivAt_id τ).sub_const a).const_mul c |>.const_sub (f a) |>.hasDerivWithinAt)
+      (fun τ hτ => hneg τ (by linarith [hτ.1]) (hcon τ (by linarith [hτ.1])))
+      ⟨hab, le_rfl⟩
+    have hfb := hcon b (by linarith)
+    have : c * (b - a) > f a - L + 1 - 1 + 1 - 1 := by
+      have := (div_lt_iff₀ hc).1 (show (f a - L + 1) / c < b - a by linarith)
+      linarith
+    nlinarith
+  refine eventually_atTop.2 ⟨t₁, fun t ht => ?_⟩
+  exact image_le_of_deriv_right_lt_deriv_boundary' (hcont t₁ t ht₁)
+    (fun τ hτ => (hf τ (by linarith [hτ.1])).hasDerivWithinAt) (B := fun _ => L) (B' := fun _ => 0)
+    hft₁.le continuousOn_const (fun τ _ => hasDerivWithinAt_const τ _ L)
+    (fun τ hτ hfτ => by linarith [hneg τ (by linarith [hτ.1]) hfτ.ge]) ⟨ht, le_rfl⟩
+
+-- The mirror image: if `f' ≥ c > 0` whenever `f ≤ L`, then eventually `L ≤ f`.
+theorem eventually_ge_of_deriv_ge {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 < c)
+    (hf : ∀ t, t₀ < t → HasDerivAt f (f' t) t)
+    (hpos : ∀ t, t₀ < t → f t ≤ L → c ≤ f' t) :
+    ∀ᶠ t in atTop, L ≤ f t := by
+  have := eventually_le_of_deriv_le (f := fun t => -f t) (f' := fun t => -f' t) (L := -L) hc
+    (fun t ht => (hf t ht).neg) (fun t ht hft => by linarith [hpos t ht (by linarith)])
+  filter_upwards [this] with t ht
+  linarith
+
 /-! ### Standing hypotheses and invariants -/
 
 section Convergence
@@ -388,6 +501,42 @@ theorem I_pos {t : ℝ} (ht : 0 ≤ t) : 0 < I t := by
   have hcont : ContinuousOn I (Icc 0 t) := h.continuousOn_I.mono Icc_subset_Ici_self
   obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht hcont ⟨hneg, h.hI0.le⟩
   exact hne s hs.1 hs0
+
+theorem B_ge {t : ℝ} (ht : 0 ≤ t) : Finset.univ.inf' Finset.univ_nonempty P.β ≤ P.β ⬝ᵥ x t := by
+  calc Finset.univ.inf' Finset.univ_nonempty P.β
+      = ∑ i, Finset.univ.inf' Finset.univ_nonempty P.β * x t i := by
+        rw [← Finset.mul_sum, h.sum_x ht, mul_one]
+    _ ≤ ∑ i, P.β i * x t i := Finset.sum_le_sum fun i _ =>
+        mul_le_mul_of_nonneg_right (Finset.inf'_le _ (Finset.mem_univ i)) (h.x_nonneg ht i)
+
+theorem βlow_pos : 0 < Finset.univ.inf' Finset.univ_nonempty P.β := by
+  obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty P.β
+  rw [hi]; exact h.hβ i
+
+-- The derivative of the Lyapunov function `W = 𝒮(x, p̃) / κ + 𝒮_EPG(I, R, 𝓑)` at positive times,
+-- with `p̃ = q β⃗ + p₀`.
+theorem hasDerivAt_W {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun τ => P.κ⁻¹ * storage Q (x τ) (q τ • P.β + P.payoffBase) +
+        P.epgStorage (I τ) (R τ) (P.β ⬝ᵥ x τ))
+      (-(P.κ⁻¹ * ((choice Q (q t • P.β + P.payoffBase) - x t) ⬝ᵥ (q t • P.β + P.payoffBase) -
+          fderiv ℝ Q (x t) (choice Q (q t • P.β + P.payoffBase) - x t)) +
+        (P.β ⬝ᵥ x t * I t - P.η * (P.β ⬝ᵥ x t - P.σ)) ^ 2 +
+        P.ω / P.γ * (P.β ⬝ᵥ x t * R t - (1 - P.η) * (P.β ⬝ᵥ x t - P.σ)) ^ 2)) t := by
+  have hx := h.x_deriv ht.le
+  have hq := h.sol.planner t ht.le
+  have hp := (hq.smul_const P.β).add_const P.payoffBase
+  have hS := hasDerivWithinAt_storage h.hQ hx hp (h.x_mem ht)
+  have hBd := hasDerivWithinAt_dotProduct P.β hx
+  have hE := hasDerivWithinAt_epgStorage (P := P) (B := fun τ => P.β ⬝ᵥ x τ)
+    (h.sol.infected t ht.le) (h.sol.recovered t ht.le) hBd (h.I_pos ht.le) (h.B_pos ht.le)
+    (h.B_gt ht.le) h.hγ h.hω h.hκ.ne'
+  have htot := ((hS.const_mul P.κ⁻¹).add hE).hasDerivAt (Ici_mem_nhds ht)
+  refine htot.congr_deriv ?_
+  simp only [dotProduct_smul, smul_eq_mul]
+  rw [dotProduct_comm P.β (choice Q (q t • P.β + P.payoffBase) - x t)]
+  have hκ := h.hκ.ne'
+  field_simp
+  ring
 
 end Standing
 

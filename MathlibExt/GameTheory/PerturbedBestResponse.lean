@@ -477,6 +477,28 @@ private theorem eq_of_isMax (hQ : IsAdmissiblePerturbation Q) {p y y' : ι → �
   simp only [smul_eq_mul] at hs
   linarith
 
+/-- **Admissible perturbations are bounded below on the simplex.** For an admissible
+perturbation `Q` there is `m` with `m ≤ Q z` for every `z` in the relative interior of the
+simplex.
+
+Source: not stated in the cited source (S. Park, J. Certório, N. C. Martins and R. J. La,
+*Epidemic population games and perturbed best response dynamics*, IEEE Trans. Automat. Control
+70 (2025); arXiv:2401.15475); derived here from the convexity of `Q`. -/
+theorem exists_forall_le_perturbation (hQ : IsAdmissiblePerturbation Q) :
+    ∃ m : ℝ, ∀ z ∈ simplexInterior ι, m ≤ Q z := by
+  have hn := card_pos' (ι := ι)
+  have hbary : bary (ι := ι) ∈ simplexInterior ι :=
+    core_subset (inv_pos.mpr hn) (bary_mem_core le_rfl)
+  refine ⟨Q bary - ‖fderiv ℝ Q bary‖, fun w hw => ?_⟩
+  have h1 := grad_ineq hQ hbary hw
+  have h3 : ‖w - bary‖ ≤ 1 := norm_sub_le_one (mem_bounds hw).1 (mem_bounds hw).2
+    bary_bounds.1 bary_bounds.2
+  have h2 := (fderiv ℝ Q bary).le_opNorm (w - bary)
+  have h4 : ‖fderiv ℝ Q bary‖ * ‖w - bary‖ ≤ ‖fderiv ℝ Q bary‖ :=
+    mul_le_of_le_one_right (norm_nonneg _) h3
+  rw [Real.norm_eq_abs] at h2
+  linarith [neg_abs_le (fderiv ℝ Q bary (w - bary))]
+
 /-- **Perturbed best responses are well defined.** For an admissible perturbation `Q` and every
 payoff vector `p`, the choice `choice Q p` lies in the relative interior of the simplex and
 maximizes the perturbed payoff `z ↦ z ⬝ᵥ p - Q z` over it.
@@ -853,20 +875,23 @@ theorem hasDerivWithinAt_storage (hQ : IsAdmissiblePerturbation Q) {x p : ℝ �
     ring
 
 /-- **The `δ`-storage function controls the distance to the rest point.** For an admissible
-perturbation `Q`, a compact subset `K` of the relative interior of the simplex, a bound `P` and
-`η > 0`, there is `δ > 0` with `δ ≤ S(x, p)` whenever `x ∈ K`, `‖p‖ ≤ P` and
-`η ≤ ‖x - choice Q p‖`.
+perturbation `Q`, `ε > 0`, a bound `P` and `η > 0`, there is `δ > 0` with `δ ≤ S(x, p)` whenever
+`x` lies in the relative interior of the simplex with every coordinate at least `ε`, `‖p‖ ≤ P`
+(sup norm) and `η ≤ ‖x - choice Q p‖`.
 
 Source: not stated in the cited source (S. Park, J. Certório, N. C. Martins and R. J. La,
 *Epidemic population games and perturbed best response dynamics*, IEEE Trans. Automat. Control
 70 (2025); arXiv:2401.15475), whose Appendix B infers `ẋ → 0` from `𝒮 → 0` by the strict
 convexity of `Q` (equation (24)); derived here by compactness. -/
-theorem exists_le_storage (hQ : IsAdmissiblePerturbation Q) {K : Set (ι → ℝ)}
-    (hK : IsCompact K) (hKint : K ⊆ simplexInterior ι) (P : ℝ) {η : ℝ} (hη : 0 < η) :
-    ∃ δ > 0, ∀ x ∈ K, ∀ p : ι → ℝ, ‖p‖ ≤ P → η ≤ ‖x - choice Q p‖ → δ ≤ storage Q x p := by
+theorem exists_le_storage (hQ : IsAdmissiblePerturbation Q) {ε : ℝ} (hε : 0 < ε) (P : ℝ)
+    {η : ℝ} (hη : 0 < η) :
+    ∃ δ > 0, ∀ x ∈ simplexInterior ι, (∀ i, ε ≤ x i) → ∀ p : ι → ℝ, ‖p‖ ≤ P →
+      η ≤ ‖x - choice Q p‖ → δ ≤ storage Q x p := by
+  have hK : IsCompact (core (ι := ι) ε) := isCompact_core hε.le
+  have hKint : core (ι := ι) ε ⊆ simplexInterior ι := core_subset hε
   have hcc : Continuous fun w : (ι → ℝ) × (ι → ℝ) => ‖w.1 - choice Q w.2‖ :=
     (continuous_fst.sub ((continuous_choice hQ).comp continuous_snd)).norm
-  have hAc : IsCompact ((K ×ˢ Metric.closedBall (0 : ι → ℝ) P) ∩
+  have hAc : IsCompact ((core ε ×ˢ Metric.closedBall (0 : ι → ℝ) P) ∩
       {w : (ι → ℝ) × (ι → ℝ) | η ≤ ‖w.1 - choice Q w.2‖}) :=
     (hK.prod (isCompact_closedBall 0 P)).inter_right (isClosed_le continuous_const hcc)
   have hdot : Continuous fun w : (ι → ℝ) × (ι → ℝ) => w.1 ⬝ᵥ w.2 :=
@@ -878,16 +903,16 @@ theorem exists_le_storage (hQ : IsAdmissiblePerturbation Q) {K : Set (ι → ℝ
     exact ContinuousAt.comp (g := Q) (f := fun w : (ι → ℝ) × (ι → ℝ) => choice Q w.2)
       (hQ.contDiffAt _ (choice_spec hQ w.2).1).continuousAt hch.continuousAt
   have hSc : ContinuousOn (fun w : (ι → ℝ) × (ι → ℝ) => storage Q w.1 w.2)
-      ((K ×ˢ Metric.closedBall (0 : ι → ℝ) P) ∩
+      ((core ε ×ˢ Metric.closedBall (0 : ι → ℝ) P) ∩
         {w : (ι → ℝ) × (ι → ℝ) | η ≤ ‖w.1 - choice Q w.2‖}) := by
     have hQx : ContinuousOn (fun w : (ι → ℝ) × (ι → ℝ) => Q w.1)
-        ((K ×ˢ Metric.closedBall (0 : ι → ℝ) P) ∩
+        ((core ε ×ˢ Metric.closedBall (0 : ι → ℝ) P) ∩
           {w : (ι → ℝ) × (ι → ℝ) | η ≤ ‖w.1 - choice Q w.2‖}) :=
       (continuousOn_of hQ).comp continuous_fst.continuousOn fun w hw => hKint hw.1.1
     refine ContinuousOn.sub ?_ ?_
     · exact ((hdot.comp (hch.prodMk continuous_snd)).sub hQch).continuousOn
     · exact hdot.continuousOn.sub hQx
-  by_cases hAne : ((K ×ˢ Metric.closedBall (0 : ι → ℝ) P) ∩
+  by_cases hAne : ((core ε ×ˢ Metric.closedBall (0 : ι → ℝ) P) ∩
       {w : (ι → ℝ) × (ι → ℝ) | η ≤ ‖w.1 - choice Q w.2‖}).Nonempty
   · obtain ⟨w₀, hw₀, hmin⟩ := hAc.exists_isMinOn hAne hSc
     have hpos : 0 < storage Q w₀.1 w₀.2 := by
@@ -897,10 +922,10 @@ theorem exists_le_storage (hQ : IsAdmissiblePerturbation Q) {K : Set (ι → ℝ
         have h2 : η ≤ ‖w₀.1 - choice Q w₀.2‖ := hw₀.2
         rw [h1, sub_self, norm_zero] at h2
         linarith
-    refine ⟨_, hpos, fun x hx p hp hxp => ?_⟩
-    exact isMinOn_iff.1 hmin (x, p) ⟨⟨hx, mem_closedBall_zero_iff.2 hp⟩, hxp⟩
-  · refine ⟨1, one_pos, fun x hx p hp hxp => ?_⟩
-    exact absurd ⟨(x, p), ⟨hx, mem_closedBall_zero_iff.2 hp⟩, hxp⟩ hAne
+    refine ⟨_, hpos, fun x hx hxε p hp hxp => ?_⟩
+    exact isMinOn_iff.1 hmin (x, p) ⟨⟨⟨hxε, hx.2⟩, mem_closedBall_zero_iff.2 hp⟩, hxp⟩
+  · refine ⟨1, one_pos, fun x hx hxε p hp hxp => ?_⟩
+    exact absurd ⟨(x, p), ⟨⟨hxε, hx.2⟩, mem_closedBall_zero_iff.2 hp⟩, hxp⟩ hAne
 
 end Admissible
 
