@@ -209,6 +209,4 @@ private theorem complement_involutive :
     graph.degreeComplement none (graph.degreeComplement none recurrentOnly) = recurrentOnly :=
   degreeComplement_degreeComplement graph none recurrentOnly
 
-example : ¬ IsStronglyRecurrent graph none recurrentOnly := not_strong
-
 end SandpileTests

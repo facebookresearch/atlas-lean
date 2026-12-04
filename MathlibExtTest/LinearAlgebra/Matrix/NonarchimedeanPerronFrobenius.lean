@@ -17,8 +17,6 @@ set_option linter.privateModule false
 
 open Filter Matrix Topology
 
-private instance : Fact (Nat.Prime 3) := ⟨by decide⟩
-
 private noncomputable def nearOneMatrix : Matrix (Fin 2) (Fin 2) ℚ_[3] :=
   !![4, 1; 1, 4]
 
