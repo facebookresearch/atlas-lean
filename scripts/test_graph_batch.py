@@ -814,6 +814,27 @@ class Describe(unittest.TestCase):
         self.assertIn("exactly what the sync writes.\n", self.describe())
 
 
+class ResolvedList(unittest.TestCase):
+    def test_the_committed_list_has_the_shape_the_tool_reads(self) -> None:
+        # A malformed line would stop base, make and verify for everyone until another reviewed pull request fixed it:
+        # the repository's own list must pass the checks resolved_merges makes before main's history.
+        path = ROOT / batch.RESOLVED_PATH
+        listed = batch.resolved_lines(path.read_bytes(), "in this checkout")
+        self.assertTrue(all(len(merge) == 40 and reason.strip() for merge, (_, reason) in listed.items()))
+
+    def test_a_malformed_line_or_a_merge_listed_twice_is_named(self) -> None:
+        merge = "0123456789abcdef0123456789abcdef01234567"
+        self.assertEqual(batch.resolved_lines(f"# Resolved.\n\n{merge} A reason.\n".encode(), "here"),
+                         {merge: (3, "A reason.")})
+        for text, problem in ((f"{merge}\n", "line 1, here, is not a merge's full commit name"),
+                              (f"{merge} Once.\n{merge} Twice.\n", f"line 2, here, lists {merge} again"),
+                              (b"\xff\n", "here is not UTF-8")):
+            with self.subTest(text=text):
+                with self.assertRaises(batch.BatchError) as raised:
+                    batch.resolved_lines(text if isinstance(text, bytes) else text.encode(), "here")
+                self.assertIn(problem, str(raised.exception))
+
+
 class DigestMerges(unittest.TestCase):
     """scripts/wiki-sync.json merged key by key, from the file where the batch was made, the batch's and main's."""
 
@@ -4041,6 +4062,55 @@ class Batches(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", f"{again}^{{tree}}"), tree)
         result = self.tool("verify", refreshed)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def fake_git(self, script: str) -> dict:
+        """An environment whose `git` runs *script*, a shell fragment, before the real git."""
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, True)
+        (folder / "git").write_text(f"#!/bin/sh\n{script}\nexec {shutil.which('git')} \"$@\"\n")
+        (folder / "git").chmod(0o755)
+        return {**os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}
+
+    def test_an_old_git_stops_every_command_first(self) -> None:
+        # The review's case: every merge passes --attr-source, new in git 2.41, whose merge-tree crash 2.43 fixed. An
+        # older git stops every command before it does anything, naming the version; git 2.43 runs.
+        commit, _ = self.batch_on_main()
+        for version in ("git version 2.42.0", "git version 2.40.1 (Apple Git-143)", "git version unknown"):
+            with self.subTest(version=version):
+                old = self.fake_git(f'[ "$1" = --version ] && {{ echo "{version}"; exit 0; }}')
+                for args in (("base",), ("make", "--base", self.base), ("verify", commit), ("refresh", commit)):
+                    result = self.tool(*args, env=old)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f"error: the tool needs git 2.43 or later, for the --attr-source its merges pass: "
+                                  f"this runner has {version}", result.stderr)
+        current = self.fake_git('[ "$1" = --version ] && { echo "git version 2.43.0"; exit 0; }')
+        result = self.tool("verify", commit, env=current)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_git_failure_in_a_recheck_is_the_runners_error(self) -> None:
+        # The review's case: a merge-tree that fails, as an old git's could, while base re-checks a merged valid
+        # refresh, is the runner's error, never the refresh's, so it stops base whether or not the merge is listed.
+        commit, through = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        land = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        failing = self.fake_git('for arg in "$@"; do [ "$arg" = merge-tree ] && { echo "fatal: simulated" >&2; '
+                                'exit 128; }; done')
+        for listed in (False, True):
+            with self.subTest(listed=listed):
+                if listed:
+                    self.resolve(11, f"{land} A valid refresh, listed to check that a failing git still stops base.")
+                result = self.tool("base", env=failing)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"error: git merge-tree could not merge {commit} into ", result.stderr)
+                self.assertIn("(exit 128: fatal: simulated): git itself failed, which says nothing of the commits",
+                              result.stderr)
+                self.assertNotIn("its re-check fails", result.stderr)
+                result = self.tool("base")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
 
     def test_a_head_with_a_refresh_subject_that_is_no_refresh_is_refused(self) -> None:
         # Its subject names another batch, or a main commit no later than the batch's own: no refresh, for refresh and
