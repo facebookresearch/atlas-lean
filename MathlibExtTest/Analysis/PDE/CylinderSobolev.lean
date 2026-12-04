@@ -17,9 +17,8 @@ import Mathlib.Tactic.NormNum
 Tests for the Sobolev and Bochner–Sobolev classes on a space-time cylinder: the multi-indices of
 order at most `k`, cylinder membership, the zero function in every class, constants in `L^p` as
 order-`0` Sobolev functions and time-independent `L^∞`-in-time functions, and the rejection of a
-weak-derivative witness that is not locally integrable (`x ↦ 1/x₀` on the unit interval of `ℝ¹`),
-which an integral-only definition, with integrals `0` for non-integrable integrands, would not
-reject.
+weak-derivative witness that is not locally integrable (`x ↦ 1/x₀` on the unit ball `(-1, 1)` of
+`ℝ¹`).
 -/
 
 @[expose] public section

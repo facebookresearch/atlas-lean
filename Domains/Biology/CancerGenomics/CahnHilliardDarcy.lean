@@ -310,8 +310,7 @@ private theorem one_div_le_exp_abs {s : ℝ} (hs : s ∈ Ioo (-1 : ℝ) 1) :
 
 /-- **The Flory–Huggins potential satisfies (A1) and (A1)′.** For `0 < Θ < Θ₀`, the mixing entropy
 `F(s) = Θ/2 [(1 + s) ln(1 + s) + (1 - s) ln(1 - s)]` satisfies the assumptions (A1) and (A1)′ of
-Abatangelo, Cavaterra, Grasselli and Wu, with `κ = 1/2` and `C = Θ + 2/Θ`: the physically relevant
-case of the source's Remark 3.1.
+Abatangelo, Cavaterra, Grasselli and Wu: the physically relevant case of the source's Remark 3.1.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), Remarks
 3.1 and 3.3. -/
@@ -404,7 +403,8 @@ theorem isSingularPotential_floryHuggins {Θ Θ₀ : ℝ} (hΘ : 0 < Θ) (hΘ₀
 
 /-- **Symmetry and curvature of the Flory–Huggins potential.** Let `F = floryHuggins Θ`,
 `Ψ(s) = F(s) - Θ₀ s²/2`, `Ψ' = F' - Θ₀ s` and `Ψ'' = F'' - Θ₀`. For `0 < Θ < Θ₀`:
-`Ψ(-s) = Ψ(s)` for every `s`, `Ψ'(0) = 0`, `Ψ''(0) = Θ - Θ₀ < 0`, and `Ψ''(s) → +∞` as `s → 1⁻`.
+`Ψ(-s) = Ψ(s)` for every `s`, `Ψ'(0) = 0`, `Ψ''(0) < 0`, and `Ψ''(s) → +∞` as `s → 1⁻`. The value
+`Ψ''(0) = Θ - Θ₀` follows from `floryHuggins_derivs`.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (1.2)
 and Remark 3.1. -/
