@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.SyntheticDifferentialGeometry.Smooth.KockLawvereCriterion
+import MathlibExt.Geometry.SyntheticDifferentialGeometry.Smooth.KockLawvereCriterion
 
 /-!
 # Consumers of real smooth characters, dual points and coordinate criteria
@@ -25,7 +25,7 @@ open scoped ContDiff Manifold TensorProduct
 open SyntheticDifferentialGeometry.Smooth
 open SyntheticDifferentialGeometry.Smooth.CartesianSpace
 
-namespace DomainsTest.SyntheticDifferentialGeometry.Smooth.SmoothCharacterTests
+namespace MathlibExtTest.Geometry.SyntheticDifferentialGeometry.Smooth.SmoothCharacterTests
 
 /-! ## Fixtures -/
 
@@ -365,4 +365,4 @@ example (F : Functions 0 →ₐ[ℝ] DualNumber ℝ) (f : Functions 0) :
   · rw [Subsingleton.elim (pointCoordinates F).1 0]
   · rw [Subsingleton.elim (pointCoordinates F).2 0, map_zero]
 
-end DomainsTest.SyntheticDifferentialGeometry.Smooth.SmoothCharacterTests
+end MathlibExtTest.Geometry.SyntheticDifferentialGeometry.Smooth.SmoothCharacterTests

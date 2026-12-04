@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.SyntheticDifferentialGeometry.Smooth.DualPoints
+public import MathlibExt.Geometry.SyntheticDifferentialGeometry.Smooth.DualPoints
 public import MathlibExt.RingTheory.DualNumber.CoordinateClassification
 
 /-!
