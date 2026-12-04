@@ -28,10 +28,11 @@ cascade truncated after `t` filters stores `Tₜ` explicitly and answers a query
 
 The filters are Bloom filters of `CSLibExt` (`Cslib.Algorithms.Lean.BloomFilter`): a filter
 storing a finite set is the empty filter into which every element of the set has been inserted
-once, in any order (`storeSet`, `storeSet_eq_insertAll`). The filter `Bᵢ₊₁` has its own number of
-bits and its own list of hash functions (`CascadeHashes`). The de Bruijn graph of `T₀` is the
-node-centric graph `deBruijnAdj T₀` of `CSLibExt`: `u → v` when the length-`(k - 1)` suffix of
-`u` is the length-`(k - 1)` prefix of `v`.
+once, in any order (`BloomFilter.storeSet` and `BloomFilter.storeSet_eq_insertAll` of
+`CSLibExt`). The filter `Bᵢ₊₁` has its own number of bits and its own list of hash functions
+(`CascadeHashes`). The de Bruijn graph of `T₀` is the node-centric graph `deBruijnAdj T₀` of
+`CSLibExt`: `u → v` when the length-`(k - 1)` suffix of `u` is the length-`(k - 1)` prefix of
+`v`.
 
 ## Indexing
 
@@ -42,7 +43,6 @@ over a finite alphabet and `nbhd = potentialNeighbors`.
 
 ## Main definitions
 
-* `storeSet`: the Bloom filter with given hash functions that stores a finite set.
 * `CascadeHashes`, `criticalFalsePositives`, `cascadeSet` and `cascadeFilter`: the sets `Tᵢ`
   and the filters `Bᵢ₊₁` of the cascade.
 * `queryFrom` and `query`: the query procedure of Lemma 1, truncated after `t` filters.
@@ -55,7 +55,6 @@ over a finite alphabet and `nbhd = potentialNeighbors`.
 
 ## Main results
 
-* `mayContain_storeSet_of_mem`: a Bloom filter accepts every element it stores.
 * `disjoint_cascadeSet_zero_one`, `cascadeSet_add_two_subset`, `cascadeSet_two_mul_subset` and
   `cascadeSet_two_mul_add_one_subset`: `T₀ ∩ T₁ = ∅`, `T₀ ⊇ T₂ ⊇ T₄ ⊇ ⋯` and
   `T₁ ⊇ T₃ ⊇ T₅ ⊇ ⋯`.
@@ -105,81 +104,6 @@ open Cslib.Algorithms.Lean
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmerEdge)
 open Cslib.Bioinformatics.Assembly.CompactedDeBruijn (deBruijnAdj)
 
-section Store
-
-variable {α : Type*} {m : ℕ}
-
--- Insertion keeps the hash functions.
-private theorem hashes_insert (F : BloomFilter α m) (x : α) : (F.insert x).hashes = F.hashes :=
-  rfl
-
--- Two Bloom filters with the same hash functions and the same bits are equal.
-private theorem bloomFilter_ext {F G : BloomFilter α m} (hh : F.hashes = G.hashes)
-    (hb : F.bits = G.bits) : F = G := by
-  cases F
-  cases G
-  cases hh
-  cases hb
-  rfl
-
-/-- **Bloom filter insertions commute.** For a Bloom filter `F` and elements `x` and `y`,
-inserting `x` and then `y` gives the same filter as inserting `y` and then `x`. -/
-theorem insert_insert_comm (F : BloomFilter α m) (x y : α) :
-    (F.insert x).insert y = (F.insert y).insert x := by
-  refine bloomFilter_ext rfl (Vector.ext fun i hi => Bool.eq_iff_iff.mpr ?_)
-  have h1 := BloomFilter.bit_insert_iff (F.insert x) y ⟨i, hi⟩
-  have h2 := BloomFilter.bit_insert_iff (F.insert y) x ⟨i, hi⟩
-  have h3 := BloomFilter.bit_insert_iff F x ⟨i, hi⟩
-  have h4 := BloomFilter.bit_insert_iff F y ⟨i, hi⟩
-  simp only [Fin.getElem_fin, hashes_insert] at h1 h2 h3 h4
-  rw [h1, h2, h3, h4]
-  exact or_right_comm
-
-instance : RightCommutative (BloomFilter.insert (α := α) (m := m)) := ⟨insert_insert_comm⟩
-
-/-- **Bloom filter storing a finite set.** For a list `hashes` of hash functions
-`α → {0, …, m - 1}` and a finite set `S ⊆ α`, `storeSet hashes S` is the Bloom filter with these
-hash functions obtained from the empty filter by inserting every element of `S`. Insertions
-commute (`insert_insert_comm`), so the order of the insertions does not matter.
-
-Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
-memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
-"Preliminaries".
-https://doi.org/10.1186/1748-7188-9-2 -/
-def storeSet (hashes : List (α → Fin m)) (S : Finset α) : BloomFilter α m :=
-  S.val.foldl BloomFilter.insert (BloomFilter.empty hashes)
-
-/-- **A stored set is inserted element by element.** For every list `l` that lists each element of
-a finite set `S` exactly once, in any order, the Bloom filter that stores `S` is the empty filter
-after inserting the elements of `l` one after another. -/
-theorem storeSet_eq_insertAll (hashes : List (α → Fin m)) {S : Finset α} {l : List α}
-    (hl : (l : Multiset α) = S.val) :
-    storeSet hashes S = (BloomFilter.empty hashes).insertAll l := by
-  rw [storeSet, ← hl, Multiset.coe_foldl]
-  rfl
-
-/-- **Membership query of a stored set.** The Bloom filter with hash functions `hashes` that
-stores `S` accepts `y` if and only if, for every hash function `h`, some element `x ∈ S` and some
-hash function `h'` satisfy `h' x = h y`. -/
-theorem mayContain_storeSet_iff (hashes : List (α → Fin m)) (S : Finset α) (y : α) :
-    (storeSet hashes S).mayContain y = true ↔ ∀ h ∈ hashes, ∃ x ∈ S, ∃ h' ∈ hashes, h' x = h y := by
-  rw [storeSet_eq_insertAll hashes (Finset.coe_toList S),
-    BloomFilter.mayContain_insertAll_empty_iff]
-  simp only [Finset.mem_toList]
-
-/-- **A Bloom filter has no false negatives.** The Bloom filter that stores a finite set `S`
-accepts every element of `S`.
-
-Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
-memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
-"Preliminaries".
-https://doi.org/10.1186/1748-7188-9-2 -/
-theorem mayContain_storeSet_of_mem (hashes : List (α → Fin m)) {S : Finset α} {x : α}
-    (hx : x ∈ S) : (storeSet hashes S).mayContain x = true :=
-  (mayContain_storeSet_iff hashes S x).2 fun h hh => ⟨x, hx, h, hh, rfl⟩
-
-end Store
-
 /-- **Hash functions of a cascade of Bloom filters.** For every `i : ℕ`, the filter `Bᵢ₊₁` of a
 cascade has `bits i` bits and the list `hashes i` of hash functions `α → {0, …, bits i - 1}`.
 
@@ -207,7 +131,8 @@ memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 
 "Cascading Bloom filter".
 https://doi.org/10.1186/1748-7188-9-2 -/
 def criticalFalsePositives : Finset α :=
-  (T₀.biUnion nbhd).filter fun v => (storeSet (H.hashes 0) T₀).mayContain v = true ∧ v ∉ T₀
+  (T₀.biUnion nbhd).filter fun v =>
+    (BloomFilter.storeSet (H.hashes 0) T₀).mayContain v = true ∧ v ∉ T₀
 
 /-- **Sets of a cascading Bloom filter.** `cascadeSet H T₀ nbhd i` is the set `Tᵢ`: `T₀` is the
 set of nodes, `T₁` is the set of critical false positives, and for `i ≥ 0` the set `Tᵢ₊₂` consists
@@ -221,7 +146,7 @@ def cascadeSet : ℕ → Finset α
   | 0 => T₀
   | 1 => criticalFalsePositives H T₀ nbhd
   | i + 2 => (cascadeSet i).filter fun v =>
-      (storeSet (H.hashes (i + 1)) (cascadeSet (i + 1))).mayContain v = true
+      (BloomFilter.storeSet (H.hashes (i + 1)) (cascadeSet (i + 1))).mayContain v = true
 
 /-- **Filters of a cascading Bloom filter.** `cascadeFilter H T₀ nbhd i` is the filter `Bᵢ₊₁`:
 the Bloom filter with `H.bits i` bits and the hash functions `H.hashes i` that stores `Tᵢ`.
@@ -231,7 +156,7 @@ memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 
 "Cascading Bloom filter".
 https://doi.org/10.1186/1748-7188-9-2 -/
 def cascadeFilter (i : ℕ) : BloomFilter α (H.bits i) :=
-  storeSet (H.hashes i) (cascadeSet H T₀ nbhd i)
+  BloomFilter.storeSet (H.hashes i) (cascadeSet H T₀ nbhd i)
 
 /-- **Querying a truncated cascade from a given filter.** `queryFrom H T₀ nbhd u i n` asks the
 filters `Bᵢ₊₁, …, Bᵢ₊ₙ` in turn whether they accept `u`. If `Bⱼ₊₁` is the first of them that
@@ -353,7 +278,7 @@ https://doi.org/10.1186/1748-7188-9-2 -/
 theorem not_mem_cascadeSet_of_mayContain_eq_false {i : ℕ} {u : α}
     (hu : (cascadeFilter H T₀ nbhd i).mayContain u = false) : u ∉ cascadeSet H T₀ nbhd i := by
   intro h
-  rw [cascadeFilter, mayContain_storeSet_of_mem _ h] at hu
+  rw [cascadeFilter, BloomFilter.mayContain_storeSet_of_mem _ h] at hu
   exact absurd hu (by decide)
 
 /-- **A queried word that passes the first filters lies in two consecutive sets.** Let `u` be a
@@ -464,7 +389,7 @@ variable {σ : Type*} [Fintype σ] [DecidableEq σ]
 /-- **Right extensions of a word.** For a word `u` over a finite alphabet `Σ`, the right
 extensions of `u` are the words `u.tail ++ [a]` for `a ∈ Σ`: delete the first letter of `u` and
 append a letter. For a `k`-mer `u` with `k ≥ 1` they are the `k`-mers whose length-`(k - 1)`
-prefix is the length-`(k - 1)` suffix of `u`.
+prefix is the length-`(k - 1)` suffix of `u` (`mem_rightExtensions_iff`).
 
 Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
 memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
@@ -476,7 +401,7 @@ def rightExtensions (u : List σ) : Finset (List σ) :=
 /-- **Left extensions of a word.** For a word `u` over a finite alphabet `Σ`, the left extensions
 of `u` are the words `a :: u.dropLast` for `a ∈ Σ`: delete the last letter of `u` and prepend a
 letter. For a `k`-mer `u` with `k ≥ 1` they are the `k`-mers whose length-`(k - 1)` suffix is the
-length-`(k - 1)` prefix of `u`.
+length-`(k - 1)` prefix of `u` (`mem_leftExtensions_iff`).
 
 Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
 memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
@@ -487,7 +412,7 @@ def leftExtensions (u : List σ) : Finset (List σ) :=
 
 /-- **Potential neighbours of a de Bruijn graph node.** The potential neighbours of a word `u`
 are its right and its left extensions: for a `k`-mer `u` with `k ≥ 1`, the `k`-mers that overlap
-`u` by `k - 1` letters.
+`u` by `k - 1` letters (`mem_rightExtensions_iff` and `mem_leftExtensions_iff`).
 
 Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
 memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
@@ -604,9 +529,10 @@ end DeBruijn
 section Memory
 
 /-- **Base of the optimal Bloom filter false-positive rate.** `fpBase` is the number
-`c = (1 / 2) ^ log 2 = exp (-(log 2) ^ 2) ≈ 0.6185`: a Bloom filter with `r` bits per stored
-element and the optimal number `r log 2` of hash functions has the false-positive rate
-`(1 / 2) ^ (r log 2) = c ^ r` in the exponential approximation.
+`c = (1 / 2) ^ log 2 = exp (-(log 2) ^ 2) ≈ 0.6185` (`fpBase_eq_exp` and `fpBase_mem_Ioo`): a
+Bloom filter with `r` bits per stored element and the optimal number `r log 2` of hash functions
+has the false-positive rate `(1 / 2) ^ (r log 2) = c ^ r` in the exponential approximation
+(`expApprox_at_optimum_eq_fpBase_rpow`).
 
 Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
 memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
