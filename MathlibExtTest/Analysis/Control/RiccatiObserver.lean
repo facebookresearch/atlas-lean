@@ -35,12 +35,12 @@ example : estimate (2 : M1) (fun _ => 1) (fun _ => 3) = fun _ => 7 := by
   simp [estimate, ofNat_mulVec]
   norm_num
 
-/-- `innovation H C K L z y = H x̂ + K (y - C x̂)` with `x̂ = z + L y`: for `H = 2`, `C = 1`,
+/-- `observerArgument H C K L z y = H x̂ + K (y - C x̂)` with `x̂ = z + L y`: for `H = 2`, `C = 1`,
 `K = 3`, `L = 0`, `z = 1` and `y = 5`, `x̂ = 1` and `v = 2 * 1 + 3 * (5 - 1) = 14`. -/
-example : innovation (2 : M1) (1 : M1) (3 : M1) (0 : M1) (fun _ => 1) (fun _ => 5) =
+example : observerArgument (2 : M1) (1 : M1) (3 : M1) (0 : M1) (fun _ => 1) (fun _ => 5) =
     fun _ => 14 := by
   ext i
-  simp [innovation, estimate, ofNat_mulVec]
+  simp [observerArgument, estimate, ofNat_mulVec]
   norm_num
 
 /-- The observer field `M z + (M L + J) y + N G f(v)`: for `A = -1`, `C = G = H = J = 1`,
@@ -142,25 +142,30 @@ example : ∀ a ∈ (univ : Set V1), ∀ b ∈ (univ : Set V1),
 /-- The nonlinearity `f(w) = w²` of the next example. -/
 def square (w : V1) : V1 := fun i => w i ^ 2
 
+/-- The observer's argument `v` in the next example. -/
+def vEx : V1 := observerArgument (1 : M1) (1 : M1) (3 : M1) (0 : M1) 0 ((1 : M1) *ᵥ fun _ => 1)
+
 /-- Lipschitz continuity on `X` alone does not give (13) once `v` leaves `H(X)`: `f(w) = w²` is
 `2`-Lipschitz on `X = [0, 1]` (with `H = 1`), but for `x = 1 ∈ X`, `z = 0`, `L = 0`, `C = 1`
-and `K = 3` the innovation is `v = 3 ∉ X`, and `‖f(x) - f(v)‖² = 64 > 16 = 2² ‖(H - K C) e‖²`. -/
+and `K = 3` the observer's argument is `v = 3 ∉ X`, and
+`‖f(x) - f(v)‖² = 64 > 16 = 2² ‖(H - K C) e‖²`. -/
 example :
     (∀ a ∈ {w : V1 | 0 ≤ w 0 ∧ w 0 ≤ 1}, ∀ b ∈ {w : V1 | 0 ≤ w 0 ∧ w 0 ≤ 1},
       (square ((1 : M1) *ᵥ a) - square ((1 : M1) *ᵥ b)) ⬝ᵥ
           (square ((1 : M1) *ᵥ a) - square ((1 : M1) *ᵥ b)) ≤
         (2 : ℝ) ^ 2 * (((1 : M1) *ᵥ (a - b)) ⬝ᵥ ((1 : M1) *ᵥ (a - b)))) ∧
-    innovation (1 : M1) (1 : M1) (3 : M1) (0 : M1) 0 ((1 : M1) *ᵥ fun _ => 1) = (fun _ => 3) ∧
-    ¬ (square ((1 : M1) *ᵥ fun _ => 1) -
-          square (innovation (1 : M1) (1 : M1) (3 : M1) (0 : M1) 0 ((1 : M1) *ᵥ fun _ => 1))) ⬝ᵥ
-        (square ((1 : M1) *ᵥ fun _ => 1) -
-          square (innovation (1 : M1) (1 : M1) (3 : M1) (0 : M1) 0 ((1 : M1) *ᵥ fun _ => 1))) ≤
+    vEx = (fun _ => 3) ∧
+    ¬ (square ((1 : M1) *ᵥ fun _ => 1) - square vEx) ⬝ᵥ
+        (square ((1 : M1) *ᵥ fun _ => 1) - square vEx) ≤
       (2 : ℝ) ^ 2 *
         ((((1 : M1) - (3 : M1) * (1 : M1)) *ᵥ
             ((fun _ => 1) - estimate (0 : M1) 0 ((1 : M1) *ᵥ fun _ => 1))) ⬝ᵥ
           (((1 : M1) - (3 : M1) * (1 : M1)) *ᵥ
             ((fun _ => 1) - estimate (0 : M1) 0 ((1 : M1) *ᵥ fun _ => 1)))) := by
-  refine ⟨fun a ha b hb => ?_, ?_, ?_⟩
+  have hv : vEx = fun _ => 3 := by
+    ext i
+    simp [vEx, observerArgument, estimate, ofNat_mulVec]
+  refine ⟨fun a ha b hb => ?_, hv, ?_⟩
   · simp only [mem_ofPred_eq] at ha hb
     simp only [square, one_mulVec, dotProduct, Finset.univ_unique, Fin.default_eq_zero,
       Finset.sum_singleton, Pi.sub_apply]
@@ -169,9 +174,8 @@ example :
         (a 0 + b 0) ^ 2 * ((a 0 - b 0) * (a 0 - b 0)) := by ring
     rw [hfac]
     nlinarith [mul_self_nonneg (a 0 - b 0)]
-  · ext i
-    simp [innovation, estimate, ofNat_mulVec]
-  · simp [square, innovation, estimate, dotProduct, sub_mulVec, ofNat_mulVec]
+  · rw [hv]
+    simp [square, estimate, dotProduct, sub_mulVec, ofNat_mulVec]
     norm_num
 
 end MathlibExtTest.Analysis.Control.RiccatiObserver
