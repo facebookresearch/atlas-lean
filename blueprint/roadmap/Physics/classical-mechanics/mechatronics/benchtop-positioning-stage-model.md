@@ -65,10 +65,10 @@ $$
 
 **Equal constants.** We assume $K_t=K_b=K$. For this reciprocal electromechanical model their numerical values agree in coherent SI units. This is the convention of the Michigan/CMU model.
 
-**5. Encoder.** The incremental encoder measures the unwrapped motor angle $\theta_m$, not $\theta_L$. Its output is an integer count $n(t)\in\mathbb{Z}$, and the count changes by $\pm 1$ each time $\theta_m$ crosses one of a set of levels spaced exactly $\Delta$ apart. For a disk with $N$ lines per revolution and decoding factor $c\in\{1,2,4\}$ (for example, $c=4$ for quadrature edge decoding),
+**5. Encoder.** The incremental encoder measures the unwrapped motor angle $\theta_m$, not $\theta_L$. Its output is an integer count $n(t)\in\mathbb{Z}$, and the count changes by $\pm 1$ each time $\theta_m$ crosses one of a set of levels spaced exactly $\Delta$ apart. For a disk with $n_{\rm lines}\geq1$ physical lines per revolution and decoding factor $c\in\{1,2,4\}$, write $N=c\,n_{\rm lines}$ for **decoded counts per revolution**. For example, 1024 lines with four-edge quadrature decoding give 4096 counts, not 1024. The spacing is
 
 $$
-\Delta=\frac{2\pi}{c\,N}\ \text{rad},\qquad N\ge 1.
+\Delta=\frac{2\pi}{N}\ \text{rad}.
 $$
 
 This page does not fix the quantization map from $\theta_m$ to $n$: floor, rounding, offset and the reference level of the count are conventions chosen on later pages.

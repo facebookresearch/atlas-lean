@@ -1,6 +1,6 @@
 # Two-inertia flexible-shaft model of the stage
 
-The benchtop positioning stage is modeled as two rigid rotors, the motor and the load, joined by a massless torsional spring and damper. There is no gearbox, so both angles are measured in one physical shaft coordinate.
+This variant of the [benchtop stage](benchtop-positioning-stage-model.md) replaces its rigid transmission by a compliant shaft at unit gear ratio. The motor and load are two rigid rotors joined by a massless torsional spring and damper, with both angles measured in one physical shaft coordinate.
 
 ## Setting
 
