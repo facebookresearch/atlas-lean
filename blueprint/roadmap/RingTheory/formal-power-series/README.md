@@ -30,3 +30,5 @@ Rings of formal power series in one or several variables and Hahn series, with f
 - [Exact finite-height formal groups become isomorphic over a strict henselian ring](strictly-henselian-finite-height-formal-group-isomorphism.md)
 - [Honda coefficient field extension is faithfully flat](honda-field-extension-coefficient-faithful-flatness.md)
 - [The category of height-n formal groups over perfect fields](perfect-field-height-n-formal-group-category.md)
+
+- [Weierstrass preparation and division](weierstrass-preparation-and-division/README.md)
