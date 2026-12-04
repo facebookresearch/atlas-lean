@@ -55,15 +55,50 @@ from profile to profile.
 
 ## References
 
-* N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
-  Cambridge University Press, 2007, Section 9.6.2 (first-price equilibrium for two uniform
-  bidders) and Section 9.6.3 (revenue equivalence).
-* V. Krishna, *Auction Theory*, 2nd ed., Academic Press, 2010, Chapter 2 (symmetric equilibrium
-  of the first-price auction, expected revenue with uniform values) and Section 3.2.1 (the
-  all-pay auction).
+Primary sources:
+
+* W. Vickrey, *Counterspeculation, auctions, and competitive sealed tenders*, J. Finance 16
+  (1961), 8–37, p. 15 (ties broken by a random drawing), pp. 16–17 ("the homogeneous rectangular
+  case") and Appendix I, pp. 29–31. In his sealed high-bid game, which he calls the Dutch
+  auction, each of `N` bidders with values uniform on `(0, 1)` bids `(N - 1) / N` times its
+  value, and Vickrey states without proof that no bidder gains by deviating. Appendix I computes
+  the expected price `(N - 1) / (N + 1)`, both for this game and for the progressive auction,
+  whose price is the second-highest value.
+* J. G. Riley and W. F. Samuelson, *Optimal auctions*, Amer. Econ. Rev. 71 (1981), 381–392,
+  Proposition 1, p. 383, proved on pp. 383–384. With independent, identically distributed values
+  and risk-neutral buyers, consider any auction rule in which the highest bid wins, the bidders
+  are treated alike and a common strictly increasing equilibrium exists. Its expected revenue
+  depends only on the lowest value `v_*` at which bidding is worthwhile, so rules with the same
+  `v_*` yield the same expected revenue. A bidder of value `v` then expects to pay
+  `v F(v) ^ (n - 1) - ∫ F ^ (n - 1)`, integrated from the lowest participating value
+  (equation (8b), p. 384). An all-pay bidder pays its bid, so (8b) with `F(v) = v` gives
+  `β_AP`. The proof compares the equilibrium bid only with bids in the range of the equilibrium
+  strategy, through a first-order condition. The paper's Example 1, the "sad loser auction"
+  (p. 387), is a different rule: two buyers pay an entry fee, and only the lower bidder pays its
+  bid.
 * V. Krishna and J. Morgan, *An analysis of the war of attrition and the all-pay auction*,
-  J. Econom. Theory 72 (1997), 343–362, Section 4, Theorem 2 and (11), specialized to
-  independent private values.
+  J. Econom. Theory 72 (1997), 343–362, Section 4, Theorem 2 and (11), p. 351: the symmetric
+  equilibrium `β(x) = ∫ v(t, t) f_{Y₁}(t | t) dt` of the all-pay auction with affiliated signals,
+  ties split equally. Its proof rules out bids above the equilibrium range and compares every bid
+  in it, so it covers every deviation. With independent values uniform on `[0, 1]`,
+  `v(t, t) = t` and `f_{Y₁}(t | t) = (n - 1) t ^ (n - 2)`, so `β = β_AP`.
+
+Textbook treatments:
+
+* N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
+  Cambridge University Press, 2007, Section 9.6.2, pp. 234–236, Lemma 9.45, p. 235 (two uniform
+  bidders bid half their values), and Section 9.6.3, p. 236 (both formats collect `1 / 3`;
+  revenue equivalence).
+* V. Krishna, *Auction Theory*, 2nd ed., Academic Press, 2010, Chapter 2 (the first-price
+  auction) and Section 3.2.1 (unusual auctions, including the all-pay auction).
+
+This file adds the following to those sources. For the first-price auction, it proves for every
+`n ≥ 2` that no legal bid `z ≥ 0`, including bids above `(n - 1) / n`, beats the equilibrium bid:
+Nisan et al. prove the two-bidder case, and Vickrey states the general case without proof. For
+the all-pay auction the same comparison follows Krishna and Morgan's proof. In both formats,
+the mechanisms break ties by the least index, ties are shown to have probability zero
+(`measureReal_comp_eq_uniform`), and the expectations are integrals on an arbitrary probability
+space carrying independent uniform values.
 -/
 
 @[expose] public section
@@ -313,10 +348,14 @@ theorem allPay_utility_eq [Nonempty (Fin n)] (i : Fin n) (v : ℝ) (b : Fin n �
   · rw [ite_eq_left h, h, Pi.single_eq_same, mul_one]
   · rw [ite_eq_right h, Pi.single_eq_of_ne (Ne.symm h), mul_zero]
 
-/-- **Equilibrium first-price bid with uniform values.** `β_FP(t) = (n - 1) t / n`. -/
+/-- **First-price bid for uniform values.** `firstPriceUniformBid n t = (n - 1) / n * t`, that
+is `β_FP(t) = (n - 1) t / n`. For `n ≥ 2` bidders with independent values uniform on `[0, 1]` it
+is a symmetric equilibrium of `firstPrice n` (`firstPrice_bayesNash_uniform`). -/
 noncomputable def firstPriceUniformBid (n : ℕ) (t : ℝ) : ℝ := ((n : ℝ) - 1) / n * t
 
-/-- **Equilibrium all-pay bid with uniform values.** `β_AP(t) = (n - 1) t ^ n / n`. -/
+/-- **All-pay bid for uniform values.** `allPayUniformBid n t = (n - 1) / n * t ^ n`, that is
+`β_AP(t) = (n - 1) t ^ n / n`. For `n ≥ 2` bidders with independent values uniform on `[0, 1]` it
+is a symmetric equilibrium of `allPay n` (`allPay_bayesNash_uniform`). -/
 noncomputable def allPayUniformBid (n : ℕ) (t : ℝ) : ℝ := ((n : ℝ) - 1) / n * t ^ n
 
 private theorem coeff_pos (hn : 2 ≤ n) : 0 < ((n : ℝ) - 1) / n := by
@@ -443,10 +482,10 @@ mutually independent and uniform on `[0, 1]`, and let every bidder `j ≠ i` bid
 `v ∈ [0, 1]`, no legal bid `z ≥ 0`, including bids above the equilibrium range
 `[0, (n - 1) / n]`, gives bidder `i` a higher expected utility than `β_FP(v)`.
 
-Source: N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game
-Theory*, Cambridge University Press, 2007, Section 9.6.2 (two bidders); V. Krishna, *Auction
-Theory*, 2nd ed., Academic Press, 2010, Chapter 2 (symmetric equilibrium of the first-price
-auction). -/
+Sources: W. Vickrey (1961), p. 16, gives this bid for `N` bidders and states without proof that
+no deviation is profitable; Nisan et al. (2007), Lemma 9.45, prove the case of two bidders. The
+comparison with every bid `z ≥ 0` for `n ≥ 3`, with ties shown to have probability zero, is
+proved here. -/
 theorem firstPrice_bayesNash_uniform [Nonempty (Fin n)] (hn : 2 ≤ n)
     (hX : ∀ j, Measurable (X j)) (hind : iIndepFun X μ)
     (hlaw : ∀ j, μ.map (X j) = volume.restrict (Set.Icc 0 1)) (i : Fin n) {v : ℝ}
@@ -504,10 +543,12 @@ mutually independent and uniform on `[0, 1]`, and let every bidder `j ≠ i` bid
 bid. For a value `v ∈ [0, 1]`, no legal bid `z ≥ 0`, including bids above the equilibrium range
 `[0, (n - 1) / n]`, gives bidder `i` a higher expected utility than `β_AP(v)`.
 
-Source: V. Krishna, *Auction Theory*, 2nd ed., Academic Press, 2010, Section 3.2.1 (the all-pay
-auction); V. Krishna and J. Morgan, *An analysis of the war of attrition and the all-pay
-auction*, J. Econom. Theory 72 (1997), 343–362, Section 4, Theorem 2 and (11), specialized to
-independent private values. -/
+Sources: V. Krishna and J. Morgan (1997), Section 4, Theorem 2 and (11), p. 351, whose
+equilibrium specializes to `β_AP` for independent uniform values and whose proof also compares
+every bid; J. G. Riley and W. F. Samuelson (1981), equation (8b), p. 384, whose expected payment
+gives the same bid for a strictly increasing equilibrium. This theorem states the comparison for
+the least-index tie-break, under which ties have probability zero, on an arbitrary probability
+space. -/
 theorem allPay_bayesNash_uniform [Nonempty (Fin n)] (hn : 2 ≤ n)
     (hX : ∀ j, Measurable (X j)) (hind : iIndepFun X μ)
     (hlaw : ∀ j, μ.map (X j) = volume.restrict (Set.Icc 0 1)) (i : Fin n) {v : ℝ}
