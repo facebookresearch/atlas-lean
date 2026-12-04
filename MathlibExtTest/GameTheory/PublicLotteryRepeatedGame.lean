@@ -24,8 +24,14 @@ import Mathlib.Tactic
   - before versus after the draw: at `δ = 1/2` the value is `4/9` before the draw, `13/18` after
     `true` and `11/36` after `false`, and the pre-draw value is the coin-weighted average.
 * The one-shot upper bound: no profile gives player `0` more than the largest stage payoff `1`.
+* Independent mixed actions with positive probabilities `1/4` and `2/3`: the matching player's
+  value is `5/12` before and after every draw.
 * The one-shot verification of subgame perfection: in a game where `true` is dominant for each
   player, always playing `true` is subgame perfect, with value `1`.
+* A negative: `selfPunish` plays `true` on the path and is optimal for player `0` at the root,
+  but after the off-path history `offPath` (one draw in which player `0` played `false`) it
+  keeps player `0` at `false`. The complete deviation `alwaysTrue` then gives `1 > 0`, so
+  `selfPunish` is not subgame perfect.
 -/
 
 namespace MathlibExtTest.GameTheory.PublicLotteryRepeatedGame
@@ -63,6 +69,14 @@ theorem sum_actionProb_single (ρ : Profile (fun _ : Fin 2 => Bool) Bool) (h : H
     rw [actionProb, Finset.prod_eq_zero (Finset.mem_univ j), zero_mul]
     rw [hs j, StdSimplex.weights_single, Finsupp.single_eq_of_ne hj]
   · simp
+
+theorem sum_profile_bool (f : (∀ _ : Fin 2, Bool) → ℝ) :
+    ∑ a, f a = f ![false, false] + f ![false, true] + f ![true, false] + f ![true, true] := by
+  rw [← (piFinTwoEquiv fun _ => Bool).symm.sum_comp, Fintype.sum_prod_type]
+  have he : ∀ x y : Bool, (piFinTwoEquiv fun _ => Bool).symm (x, y) = ![x, y] := by
+    intro x y; ext j; fin_cases j <;> rfl
+  simp only [Fintype.sum_bool, he]
+  ring
 
 section HistoryDependent
 
@@ -235,6 +249,35 @@ theorem value_after_false_history :
   rw [(value_eq_v (δ := 1 / 2) (by norm_num) (by norm_num)).1]
   simp [v, last, matchProb]; norm_num
 
+/-! #### Independent mixed actions -/
+
+/-- Player `0` plays `true` with probability `1/4` and player `1` with probability `2/3`, at
+every history and draw, independently. -/
+noncomputable def mixed : Profile (fun _ : Fin 2 => Bool) Bool :=
+  fun j _ _ => if j = 0 then coin (1 / 4) (by norm_num) (by norm_num)
+    else coin (2 / 3) (by norm_num) (by norm_num)
+
+/-- Under the independent mixed actions the four action profiles have probabilities
+`1/4 · 2/3`, `1/4 · 1/3`, `3/4 · 2/3`, `3/4 · 1/3`, all positive. -/
+theorem actionProb_mixed (h : H) (ω : Bool) :
+    actionProb mixed h ω ![true, true] = 1 / 6 ∧ actionProb mixed h ω ![true, false] = 1 / 12 ∧
+      actionProb mixed h ω ![false, true] = 1 / 2 ∧
+      actionProb mixed h ω ![false, false] = 1 / 4 := by
+  simp [actionProb, Fin.prod_univ_two, mixed, coin_weights]
+  norm_num
+
+/-- The expected normalized payoff of the matching player under independent mixing is
+`P(match) = 1/4 · 2/3 + 3/4 · 1/3 = 5/12`, before and after every draw. -/
+theorem value_mixed {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
+    (∀ h, value G L δ mixed 0 h = 5 / 12) ∧ ∀ h ω, valueAfter G L δ mixed 0 h ω = 5 / 12 := by
+  refine value_eq_and_valueAfter_eq_of_oneShotValue_eq G L (B := 1) hδ0 hδ1 mixed 0
+    (fun _ => 5 / 12) (fun _ _ => 5 / 12) (fun _ => sum_mul_const L.total_of_fintype _)
+    (fun _ => by norm_num) fun h ω => ?_
+  obtain ⟨h1, h2, h3, h4⟩ := actionProb_mixed h ω
+  rw [oneShotValue, sum_profile_bool, h1, h2, h3, h4]
+  simp [G]
+  ring
+
 /-! #### The one-shot upper bound for arbitrary profiles -/
 
 /-- Whatever the profile, player `0`'s expected normalized payoff after any history and draw is
@@ -273,6 +316,93 @@ theorem allTrue_isSubgamePerfect {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
   · refine sum_mul_le_of_le (actionProb_nonneg _ h ω) (sum_actionProb _ h ω) fun a => ?_
     have : D.payoff i a ≤ 1 := by simp only [D]; split_ifs <;> norm_num
     nlinarith
+
+/-! #### A profile that fails only off the equilibrium path -/
+
+/-- Whether player `0` played `false` in the previous period. -/
+def punished (h : H) : Bool :=
+  match h with
+  | [] => false
+  | p :: _ => !(p.2 0)
+
+/-- Both players play `true`, except right after player `0` played `false`, when both play
+`false`. On the path only `true` is played; once player `0` plays `false`, the profile keeps
+both players at `false` forever. -/
+noncomputable def selfPunish : Profile (fun _ : Fin 2 => Bool) Bool :=
+  fun _ h _ => if punished h then StdSimplex.single false else StdSimplex.single true
+
+theorem punished_cons (ω : Bool) (a : ∀ _ : Fin 2, Bool) (h : H) :
+    punished ((ω, a) :: h) = !(a 0) := rfl
+
+/-- Value of `selfPunish` for player `0`: `0` after a punished history, `1` otherwise. -/
+noncomputable def vPunish (h : H) : ℝ := if punished h then 0 else 1
+
+theorem value_selfPunish {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
+    (∀ h, value D L δ selfPunish 0 h = vPunish h) ∧
+      ∀ h ω, valueAfter D L δ selfPunish 0 h ω = vPunish h := by
+  refine value_eq_and_valueAfter_eq_of_oneShotValue_eq D L (B := 1) hδ0 hδ1 selfPunish 0
+    vPunish (fun h _ => vPunish h) (fun h => sum_mul_const L.total_of_fintype _)
+    (fun h => by unfold vPunish; split_ifs <;> norm_num) fun h ω => ?_
+  rw [oneShotValue, sum_actionProb_single selfPunish h ω (fun _ => !(punished h))
+    (fun j => by cases hp : punished h <;> simp [selfPunish, hp])]
+  cases hp : punished h <;> simp [D, vPunish, punished_cons, hp]
+
+/-- Deviation of player `0`: always play `true`. -/
+noncomputable def alwaysTrue : History (fun _ : Fin 2 => Bool) Bool → Bool → StdSimplex ℝ Bool :=
+  fun _ _ => StdSimplex.single true
+
+/-- Against `selfPunish`, the deviation `alwaysTrue` gives player `0` the value `1` after every
+history and draw. -/
+theorem valueAfter_alwaysTrue {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (h : H) (ω : Bool) :
+    valueAfter D L δ (Function.update selfPunish 0 alwaysTrue) 0 h ω = 1 := by
+  refine (value_eq_and_valueAfter_eq_of_oneShotValue_eq D L (B := 1) hδ0 hδ1 _ 0
+    (fun _ => 1) (fun _ _ => 1) (fun _ => sum_mul_const L.total_of_fintype _)
+    (fun _ => by norm_num) fun h ω => ?_).2 h ω
+  rw [oneShotValue, sum_actionProb_single _ h ω ![true, !(punished h)] fun j => ?_]
+  · simp [D]
+  · fin_cases j
+    · simp [alwaysTrue]
+    · cases hp : punished h <;> simp [selfPunish, hp]
+
+/-- The off-path history after one draw: heads came up and player `0` played `false`. -/
+def offPath : H := [(true, ![false, true])]
+
+/-- **At the root `selfPunish` is optimal for player `0`:** no behavior strategy, after either
+draw, beats its value `1`. -/
+theorem selfPunish_root_optimal {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    (τ : History (fun _ : Fin 2 => Bool) Bool → Bool → StdSimplex ℝ Bool) (ω : Bool) :
+    valueAfter D L δ (Function.update selfPunish 0 τ) 0 [] ω ≤
+      valueAfter D L δ selfPunish 0 [] ω := by
+  rw [(value_selfPunish hδ0 hδ1).2]
+  simp only [vPunish, punished, Bool.false_eq_true, ↓reduceIte]
+  refine valueAfter_le_of_oneShotValue_le D L (B := 1) hδ0 hδ1 _ 0 (fun _ => 1) (fun _ _ => 1)
+    (fun _ => (sum_mul_const L.total_of_fintype 1).le) (fun _ => by norm_num)
+    (fun h ω => ?_) [] ω
+  refine sum_mul_le_of_le (actionProb_nonneg _ h ω) (sum_actionProb _ h ω) fun a => ?_
+  have : D.payoff 0 a ≤ 1 := by simp only [D]; split_ifs <;> norm_num
+  nlinarith
+
+/-- **A strictly profitable deviation off the path.** At the history `offPath`, after either
+draw, `selfPunish` gives player `0` the value `0` and the complete strategy `alwaysTrue` gives
+`1`. -/
+theorem selfPunish_offPath_deviation {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (ω : Bool) :
+    valueAfter D L δ selfPunish 0 offPath ω = 0 ∧
+      valueAfter D L δ (Function.update selfPunish 0 alwaysTrue) 0 offPath ω = 1 ∧
+      valueAfter D L δ selfPunish 0 offPath ω <
+        valueAfter D L δ (Function.update selfPunish 0 alwaysTrue) 0 offPath ω := by
+  have h0 : valueAfter D L δ selfPunish 0 offPath ω = 0 := by
+    rw [(value_selfPunish hδ0 hδ1).2]; simp [vPunish, punished, offPath]
+  have h1 := valueAfter_alwaysTrue hδ0 hδ1 offPath ω
+  exact ⟨h0, h1, by rw [h0, h1]; norm_num⟩
+
+/-- **The equilibrium predicate rejects `selfPunish`,** although it is optimal at the root:
+subgame perfection is checked at the off-path history `offPath`. -/
+theorem selfPunish_not_isSubgamePerfect {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
+    ¬ IsSubgamePerfect D L δ selfPunish := by
+  intro hspe
+  have hle := hspe 0 alwaysTrue offPath true
+  have hlt := (selfPunish_offPath_deviation hδ0 hδ1 true).2.2
+  exact absurd hle (not_le.mpr hlt)
 
 end Dominant
 
