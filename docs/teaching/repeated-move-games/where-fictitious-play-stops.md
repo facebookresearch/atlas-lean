@@ -33,11 +33,11 @@ The object is the pair of **empirical marginal frequencies** `(empirical r t, em
 | The product of the marginals stays more than `1/18` from the equilibrium product law | `one_eighteenth_lt_dist_product` |
 | The realized joint law never charges an outcome-`C` cell; the equilibrium product gives each `1/9` | `jointCount_eq_zero_of_outcome_eq_C`, `uniform_mul_uniform` |
 
-Shapley also shows that run lengths grow exponentially and describes the limit cycle. Those are not claimed here, and neither is the continuous-time version.
+Shapley's §5.2 also proves that run lengths grow at least exponentially and states that the empirical strategies approach limit cycles; §5.3 computes and draws those cycles for the separate 0–1 example. None of this is claimed here, and neither is the continuous-time version.
 
 ## Proof method
 
-1. **Phases.** The six cumulative scores (three per player) stay in a region describing the cycle `(0,0) → (0,2) → (2,2) → (2,1) → (1,1) → (1,0)`, where only the one challenger may tie the leader. Any pair of best responses keeps them there and realizes outcome `A` or `B` (`step`, a finite case analysis).
+1. **Phases.** From `t = 1` on (the opening is forced, and at `t = 0` all scores are zero), the six cumulative scores (three per player) stay in a region describing the cycle `(0,0) → (0,2) → (2,2) → (2,1) → (1,1) → (1,0)`, where only the one challenger may tie the leader. Any pair of best responses keeps them there and realizes outcome `A` or `B` (`step`, a finite case analysis).
 2. **Lyapunov bound.** So the sum of the two best cumulative scores grows by at least 3 a round. After the opening both best scores are 2, so the sum is at least `3t + 1` (`invariant`), and the normalized best payoffs sum to strictly more than 3.
 3. **Distance.** Within sup-distance `δ` of the uniform pair each best payoff is at most `1 + 3δ`, so `2 + 6δ > 3` and `δ > 1/6`.
 4. **No limit.** A limit of fictitious play uses only pure best responses to the other limit: a strictly worse action is eventually never played, so its frequency tends to 0 (`complementary_of_tendsto_row`, `complementary_of_tendsto_col`). Such a pair is the uniform pair (`uniform_of_complementary`), which step 3 excludes.
