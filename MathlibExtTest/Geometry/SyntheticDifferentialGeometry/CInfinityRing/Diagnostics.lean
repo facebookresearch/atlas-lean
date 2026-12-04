@@ -20,7 +20,8 @@ import all MathlibExt.Geometry.SyntheticDifferentialGeometry.CInfinityRing.Produ
 The kernel dependencies of the algebra, free-object classifier, manifold function ring,
 and categorical equivalence are printed together. Carrier universes remain arbitrary,
 and the concrete-category interfaces expose functions without replacing operation
-preservation by mere real-algebra preservation.
+preservation by mere real-algebra preservation. Package-scoped checks examine the
+production declarations' documentation, argument use, and simp normal forms.
 -/
 
 noncomputable section

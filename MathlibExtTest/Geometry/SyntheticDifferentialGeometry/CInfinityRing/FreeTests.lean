@@ -112,7 +112,7 @@ example (R : CInfinityRing.{u}) (a b c : R) : a * (b + c) = a * b + a * c := mul
 example (r : ℝ) : realAlgEquiv (real.scalar r) = r := rfl
 example (r : ℝ) : realAlgEquiv.symm (realAlgEquiv r) = r := rfl
 
--- An operation-preserving Hom cannot be inferred from an arbitrary algebra Hom.
+-- Type-level smoke test only; the semantic counterexample is in NonSmoothAlgebraMap.
 example (R S : CInfinityRing.{u}) (_h : R →ₐ[ℝ] S) : True := by
   fail_if_success have _ : Hom R S := _h
   trivial
