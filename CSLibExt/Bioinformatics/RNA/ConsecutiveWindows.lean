@@ -136,7 +136,7 @@ def splitMin (i j : ℕ) : α :=
   (Finset.Ico i j).inf fun k => V i k + mfe V (k + 1) j
 
 /-- **Candidate** (Definition 3 of the source): column `j` is a candidate in row `i` when
-`V(i, j) < V(i, k) + W(k + 1, j)` for every `i ≤ k < j`. Every `j = i` is a candidate.
+`V(i, j) < V(i, k) + W(k + 1, j)` for every `i ≤ k < j`.
 
 Source: Y. Horesh, Y. Wexler, I. Lebenthal, M. Ziv-Ukelson and R. Unger, "RNAslider: a faster
 engine for consecutive windows folding and its application to the analysis of genomic folding
@@ -150,8 +150,7 @@ instance (i j : ℕ) : Decidable (IsCandidate V i j) := by
   unfold IsCandidate; infer_instance
 
 /-- **The optimal folding is closed**: the closed structures on `sᵢ ⋯ sⱼ` beat every split,
-`V(i, j) < W(i, k) + W(k + 1, j)` for every `i ≤ k < j` (so `W(i, j) = V(i, j)` and no optimal
-folding of the segment is unclosed).
+`V(i, j) < W(i, k) + W(k + 1, j)` for every `i ≤ k < j`.
 
 Source: Y. Horesh, Y. Wexler, I. Lebenthal, M. Ziv-Ukelson and R. Unger, "RNAslider: a faster
 engine for consecutive windows folding and its application to the analysis of genomic folding
@@ -648,8 +647,8 @@ theorem bandCost_eq (N L : ℕ) :
 
 open MeasureTheory in
 /-- **Expected running time `O(N L)`** (Theorem 3 of the source, time part), under the
-polymer-folding assumption: if, for a random table `V ω` of closed-structure energies, the
-optimal folding of `sᵢ ⋯ sⱼ` is closed (`IsClosedOptimal`) with probability at most
+polymer-folding assumption: if `0 ≤ b` and, for a random table `V ω` of closed-structure
+energies, the optimal folding of `sᵢ ⋯ sⱼ` is closed (`IsClosedOptimal`) with probability at most
 `b (j - i)^{-c}` for all `i < j`, then the expected operation count of the band algorithm on a
 sequence of length `N` with windows of length `L` is at most `N L (2 + ψ(L))`. Each entry costs
 one comparison, the candidate `k = i` (at most one), and the expected number of candidates
@@ -783,9 +782,10 @@ theorem psi_le_tsum {b c : ℝ} (hb : 0 ≤ b) (hc : 1 < c) (L : ℕ) :
     fun q _ => Real.rpow_nonneg (Nat.cast_nonneg _) _
 
 open MeasureTheory in
-/-- **Expected running time `O(N L)` with a constant independent of `N` and `L`**: under the
-polymer-folding assumption with exponent `c > 1`, the expected operation count of the band
-algorithm is at most `N L (2 + b ∑_{q ≥ 1} q^{-c})`.
+/-- **Expected running time `O(N L)` with a constant independent of `N` and `L`**: if `0 ≤ b`,
+`1 < c` and the polymer-folding bound `μ {ω | IsClosedOptimal (V ω) i j} ≤ b (j - i)^{-c}` holds
+for all `i < j`, then the expected operation count of the band algorithm is at most
+`N L (2 + b ∑_{q ≥ 1} q^{-c})`.
 
 Source: Y. Horesh, Y. Wexler, I. Lebenthal, M. Ziv-Ukelson and R. Unger, "RNAslider: a faster
 engine for consecutive windows folding and its application to the analysis of genomic folding
@@ -870,9 +870,8 @@ open Cslib.Bioinformatics.RNA.PartitionFunction Cslib.Bioinformatics.RNA.Zuker
 variable {B : Type*} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ) (s : List B)
 
 /-- **Blocks of the exterior loop** for Zuker's recursion: a single unpaired base `[i, i]` has
-energy `0`, and a longer block `[i, j]` is a structure closed by the pair `(i, j)`, with Zuker's
-`V` (`⊤` when `i` and `j` cannot close a loop). With this table, `mfe` is the minimum free energy
-of `sᵢ ⋯ sⱼ` (`windowEnergy_zukerBlock`). -/
+energy `0`, and a block `[i, j]` with `i ≠ j` has the energy `V(i, j)` of Zuker's recursion for
+structures closed by the pair `(i, j)`, `(zukerVW pair m s E i (j + 1 - i)).1`. -/
 noncomputable def zukerBlock (E : LoopEnergy) (i j : ℕ) : WithTop ℝ :=
   if i = j then 0 else (zukerVW pair m s E i (j + 1 - i)).1
 
@@ -1046,8 +1045,9 @@ theorem zukerExterior_succ_eq_mfe (E : LoopEnergy) (l : ℕ) :
 
 /-- **The window energies are Zuker minimum free energies**: with the block table
 `zukerBlock` (unpaired bases and Zuker's closed structures), the band algorithm returns, for
-every window start `i` with `i + L ≤ |s|`, the Zuker minimum free energy of the window
-`(s.drop i).take L` under the energies of `E` read from position `i` on. -/
+windows of length `L` with `0 < L` and every window start `i` with `i + L ≤ |s|`, the Zuker
+minimum free energy of the window `(s.drop i).take L` under `shiftEnergy E i`, the energies of
+`E` read from position `i` on. -/
 theorem windowEnergy_zukerBlock (E : LoopEnergy) (L i : ℕ) (hL : 0 < L)
     (hi : i + L ≤ s.length) :
     windowEnergy (zukerBlock pair m s E) s.length L i =
@@ -1070,9 +1070,10 @@ theorem windowEnergy_zukerBlock (E : LoopEnergy) (L i : ℕ) (hL : 0 < L)
   rw [show i + (L' + 1) - 1 = i + L' by omega]
   rfl
 
-/-- **The algorithm computes the minimum free energy of every window**: the window energy is
-the minimum of the loop-model free energy over all secondary structures on the window with
-minimum hairpin `m` (Zuker's theorem `zukerMFE_eq_inf` on the window). -/
+/-- **The algorithm computes the minimum free energy of every window**: for `0 < L` and
+`i + L ≤ |s|`, the window energy at `i` is the minimum, over all secondary structures on the
+window `(s.drop i).take L` with minimum hairpin `m`, of their loop-model free energy under
+`shiftEnergy E i` (Zuker's theorem `zukerMFE_eq_inf` on the window). -/
 theorem windowEnergy_zukerBlock_eq_inf (E : LoopEnergy) (L i : ℕ) (hL : 0 < L)
     (hi : i + L ≤ s.length) :
     windowEnergy (zukerBlock pair m s E) s.length L i =
@@ -1154,8 +1155,9 @@ private theorem splitLabel_none {i j : ℕ} (h : splitLabel V i j = none) : mfe 
     · rw [decide_eq_true_iff, hms, min_eq_right hlt.le, hkeq]
 
 /-- **Trace-back in `O(L)` steps** (the trace-back paragraph after Theorem 3 of the source):
-following the labels from `(i, j)` gives consecutive closed blocks that tile `[i, j]`, whose
-energies `V` add up to `W(i, j)`, and at most `j + 1 - i` of them, one label read per block.
+for `i ≤ j`, following the labels from `(i, j)` gives consecutive closed blocks that tile
+`[i, j]`, whose energies `V` add up to `W(i, j)`, and at most `j + 1 - i` of them, one label read
+per block.
 
 Source: Y. Horesh, Y. Wexler, I. Lebenthal, M. Ziv-Ukelson and R. Unger, "RNAslider: a faster
 engine for consecutive windows folding and its application to the analysis of genomic folding
