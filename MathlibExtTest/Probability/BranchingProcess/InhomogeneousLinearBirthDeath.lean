@@ -32,14 +32,29 @@ example : IsForwardSolution (fun t ↦ 1 + t ^ 2) (fun _ ↦ 1 / 2) 0
   isForwardSolution_prob (by fun_prop) continuousOn_const (fun u _ ↦ by positivity)
     (fun _ _ ↦ by norm_num)
 
-/-- A rate continuous only on `[s, ∞)` is allowed: `b t = √t` from `s = 0`. -/
-example : IsForwardSolution (fun t ↦ √t) (fun _ ↦ 1) 0 (prob (fun t ↦ √t) (fun _ ↦ 1) 0) :=
-  isForwardSolution_prob (by fun_prop) continuousOn_const (fun u _ ↦ sqrt_nonneg u)
+/-- Kendall's law solves the forward equations from `s = 0` for a birth rate that is continuous
+and nonnegative only on `[0, ∞)`: `√t` for `t ≥ 0` and `-1` before, negative and discontinuous
+at `0`. -/
+example : IsForwardSolution (fun t ↦ if t < 0 then -1 else √t) (fun _ ↦ 1) 0
+    (prob (fun t ↦ if t < 0 then -1 else √t) (fun _ ↦ 1) 0) :=
+  isForwardSolution_prob
+    (continuous_sqrt.continuousOn.congr fun t ht ↦ by simp [not_lt.2 (mem_Ici.1 ht)])
+    continuousOn_const (fun u hu ↦ by simp [not_lt.2 hu, sqrt_nonneg])
     (fun _ _ ↦ zero_le_one)
+
+/-- That birth rate is not continuous at `0`. -/
+example : ¬ ContinuousAt (fun t : ℝ ↦ if t < 0 then -1 else √t) 0 := by
+  intro h
+  have hl : Tendsto (fun t : ℝ ↦ if t < 0 then -1 else √t) (𝓝[<] 0) (𝓝 (-1)) :=
+    tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun t ht ↦ by
+      simp [show t < 0 from ht])
+  have := tendsto_nhds_unique (h.tendsto.mono_left nhdsWithin_le_nhds) hl
+  norm_num at this
 
 /-! ### Uniqueness and survival -/
 
-/-- Any solution of the forward equations has Kendall's extinction probability. -/
+/-- For rates continuous on `[0, ∞)` with `d ≥ 0` there, any solution of the forward equations
+from one individual at time `0` has Kendall's extinction probability at time `3`. -/
 example {b d : ℝ → ℝ} {p : ℝ → ℕ → ℝ} (hp : IsForwardSolution b d 0 p)
     (hb : ContinuousOn b (Ici 0)) (hd : ContinuousOn d (Ici 0)) (hd0 : ∀ u, 0 ≤ u → 0 ≤ d u) :
     p 3 0 = extinctionProb b d 0 3 :=
@@ -65,8 +80,8 @@ example (n : ℕ) : prob (fun _ ↦ 2) (fun _ ↦ 1) 1 3 n =
   rw [prob_const (by norm_num) (by norm_num) (by norm_num)]
   norm_num
 
-/-- Haldane's survival probability of the supercritical constant-rate process:
-`1 - d / b = 1 / 2` for `b = 2`, `d = 1`. -/
+/-- The survival probability `1 - d / b = 1 / 2` of the process with constant rates `b = 2`,
+`d = 1`. -/
 example (s : ℝ) : survivalProb (fun _ ↦ 2) (fun _ ↦ 1) s = 1 / 2 := by
   rw [survivalProb_const (by norm_num) (by norm_num)]
   norm_num
