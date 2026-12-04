@@ -4,5 +4,12 @@ Fixed points of nonexpansive, Lipschitz and affine maps: the Browder–Göhde–
 
 - [Browder's demiclosedness principle](browder-s-demiclosedness-principle/README.md)
 - [Browder–Göhde–Kirk fixed-point theorem](browder-g-hde-kirk-fixed-point-theorem/README.md)
+- [Kakutani fixed-point theorem](kakutani-fixed-point-theorem/README.md)
 - [Fixed points of maps whose iterates have null Lipschitz constants](exists-fixed-point-of-iterate-lipschitz.md)
 - [Markov–Kakutani fixed-point theorem](markov-kakutani-common-fixed-point.md)
+- [Fixed points by finite-dimensional approximation](fixed-points-by-finite-dimensional-approximation/README.md)
+- [Fixed points of nonexpansive maps in real reflexive Banach spaces](nonexpansive-fixed-point-in-reflexive-banach-spaces.md)
+
+## Sources
+
+- For the topic *Fixed points by finite-dimensional approximation*, the [Tau Ceti transfer-operator roadmap, §3.1](https://github.com/TauCetiProject/TauCetiRoadmap/tree/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/ProbabilisticAndMetricNumberTheoryPartII) asks for the Schauder–Tychonoff theorem.
