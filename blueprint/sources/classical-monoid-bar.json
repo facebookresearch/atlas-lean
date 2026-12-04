@@ -1,0 +1,104 @@
+{
+  "scope": "Classical geometric monoid bar and action augmentation",
+  "source_pages": [
+    {
+      "path": "blueprint/roadmap/GroupTheory/semigroups-and-monoids/monoid.md",
+      "sources": [
+        {
+          "citation": "The mathlib Community, mathlib4 at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842.",
+          "url": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean",
+          "locator": "Monoid, lines 385–396, including the natural-power fields and equations.",
+          "settlement": "Exact pinned native definition and its surrounding documentation read."
+        }
+      ],
+      "requirement": "Ordinary monoid prerequisite for May §7."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/topological-groups/continuous-monoid-and-group-actions/topological-monoid.md",
+      "sources": [
+        {
+          "citation": "J. Peter May, Classifying spaces and fibrations, Memoirs of the American Mathematical Society 1, no. 155 (1975).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/Classifying.pdf",
+          "locator": "§7, p. 31: topological monoids and action spaces in the compactly generated category U.",
+          "settlement": "Published monograph; original author scan read directly and by OCR."
+        },
+        {
+          "citation": "J. Peter May, The Geometry of Iterated Loop Spaces, Lecture Notes in Mathematics 271, Springer, 1972.",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/gils.pdf",
+          "locator": "§1, p. 2, compactly generated Hausdorff spaces and products.",
+          "settlement": "Published monograph; the point-set conventions read."
+        }
+      ],
+      "requirement": "Ordinary topological monoid parameter."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/topological-groups/continuous-monoid-and-group-actions/continuous-monoid-action.md",
+      "sources": [
+        {
+          "citation": "J. Peter May, Classifying spaces and fibrations, Memoirs of the American Mathematical Society 1, no. 155 (1975).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/Classifying.pdf",
+          "locator": "§7, p. 31: topological monoids and action spaces in the compactly generated category U.",
+          "settlement": "Published monograph; original author scan read directly and by OCR."
+        },
+        {
+          "citation": "J. Peter May, The Geometry of Iterated Loop Spaces, Lecture Notes in Mathematics 271, Springer, 1972.",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/gils.pdf",
+          "locator": "§1, p. 2, compactly generated Hausdorff spaces and products.",
+          "settlement": "Published monograph; the point-set conventions read."
+        },
+        {
+          "citation": "The mathlib Community, mathlib4 at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842.",
+          "url": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/Defs.lean",
+          "locator": "SemigroupAction and MulAction, lines 102–104 and 120–135; left-action laws.",
+          "settlement": "Exact pinned native definition and its surrounding documentation read."
+        }
+      ],
+      "requirement": "Ordinary left and right action data."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/iterated-loop-spaces/bar-realization-and-quasifibrations/topological-monoid-classifying-bar.md",
+      "sources": [
+        {
+          "citation": "J. Peter May, Classifying spaces and fibrations, Memoirs of the American Mathematical Society 1, no. 155 (1975).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/Classifying.pdf",
+          "locator": "§7, definition of B•(Y,G,X), its faces and degeneracies, p. 31.",
+          "settlement": "Published monograph; original author scan read directly and by OCR."
+        }
+      ],
+      "requirement": "Admitted ordinary geometric/two-sided monoid bar head."
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homotopy-theory/iterated-loop-spaces/bar-realization-and-quasifibrations/two-sided-monoid-bar-augmentation.md",
+      "sources": [
+        {
+          "citation": "J. Peter May, Classifying spaces and fibrations, Memoirs of the American Mathematical Society 1, no. 155 (1975).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/Classifying.pdf",
+          "locator": "Proposition 7.5, symmetric conclusion for ε:B(Y,G,G)→Y, p. 33; the preceding augmentation and section convention.",
+          "settlement": "Published monograph; original author scan read directly and by OCR."
+        },
+        {
+          "citation": "J. Peter May, The Geometry of Iterated Loop Spaces, Lecture Notes in Mathematics 271, Springer, 1972.",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/gils.pdf",
+          "locator": "Propositions 9.8–9.9, p. 49; Corollary 11.10, p. 57.",
+          "settlement": "Published monograph; the explicit simplicial contraction and realized homotopy proof read."
+        }
+      ],
+      "requirement": "Admitted symmetric B(E,G,G)→E augmentation/strong-deformation-retraction head."
+    }
+  ],
+  "assumptions": [
+    "May category of compactly generated Hausdorff spaces",
+    "Identity of the monoid is strongly nondegenerate",
+    "Left and right action spaces have no chosen basepoint",
+    "Strong deformation retraction is on underlying spaces",
+    "Monoid multiplication and actions use compactly generated products, not an identification with ordinary product continuity."
+  ],
+  "native_prior_art": [
+    {
+      "id": "af_423b5e23d5d4b4feb3ebc329",
+      "path": "blueprint/roadmap/CategoryTheory/monads/two-sided-bar-constructions-in-a-monoidal-catego/monoidal-bar.md",
+      "declaration": "CategoryTheory.Monad.monoidalBar",
+      "scope": "Generic monoidal simplicial bar; ordinary point-set geometric realization is a further construction."
+    }
+  ]
+}
