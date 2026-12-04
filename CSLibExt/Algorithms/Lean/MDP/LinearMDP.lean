@@ -87,16 +87,16 @@ structure IsLinearMDPStage (P : S × A → Measure S) (r : S × A → ℝ)
   norm_mass_le : ‖(WithLp.toLp 2 fun i => μ i univ : EuclideanSpace ℝ ι)‖ ≤ √(Fintype.card ι)
   norm_le : ‖θ‖ ≤ √(Fintype.card ι)
 
-/-- **Linear MDP.** Consider an episodic Markov decision process with a measurable state space
-$S$, actions $A$ and stages $h = 0, \dots, H - 1$ (the source's $1, \dots, H$): at each stage $h$,
-each state-action pair $(x, a)$ has a transition kernel $\mathbb{P}_h(\cdot \mid x, a)$, which must
-be a probability measure on $S$, and a deterministic reward $r_h(x, a)$, which must lie in
-$[0, 1]$. Let $\phi : S \times A \to \mathbb{R}^d$ be a feature map, where $\mathbb{R}^d$ is the
-Euclidean space $\mathbb{R}^\iota$ of a finite type $\iota$ with $d$ elements. The process is a
-*linear MDP with feature map* $\phi$ if its kernels are probability measures and its rewards lie in
-$[0, 1]$, $\lVert \phi(x, a) \rVert_2 \le 1$ for all $(x, a)$, and, for every stage $h$, there are
-$d$ signed measures $\mu_h = (\mu_h^{(i)})_{i \in \iota}$ on $S$ and a vector
-$\theta_h \in \mathbb{R}^d$ such that
+/-- **Linear MDP.** Consider a decision process with a measurable state space $S$, actions $A$
+and stages $h = 0, \dots, H - 1$ (the source's $1, \dots, H$), given by a measure
+$\mathbb{P}_h(\cdot \mid x, a)$ on $S$, the transition kernel, and a real reward $r_h(x, a)$ for
+each stage $h$ and each state-action pair $(x, a)$. Let $\phi : S \times A \to \mathbb{R}^d$ be a
+feature map, where $\mathbb{R}^d$ is the Euclidean space $\mathbb{R}^\iota$ of a finite type
+$\iota$ with $d$ elements. The process is a *linear MDP with feature map* $\phi$ if it is an
+episodic Markov decision process, that is, every $\mathbb{P}_h(\cdot \mid x, a)$ is a probability
+measure and every $r_h(x, a)$ lies in $[0, 1]$, if $\lVert \phi(x, a) \rVert_2 \le 1$ for all
+$(x, a)$, and if, for every stage $h$, there are $d$ signed measures
+$\mu_h = (\mu_h^{(i)})_{i \in \iota}$ on $S$ and a vector $\theta_h \in \mathbb{R}^d$ such that
 
 $$
 \mathbb{P}_h(B \mid x, a) = \langle \phi(x, a), \mu_h(B) \rangle
@@ -312,7 +312,7 @@ kernels are probability measures and its rewards lie in $[0, 1]$.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning with
 Linear Function Approximation*, arXiv:1907.05388v2, Example 2.2, which takes any $\theta_h$ with
-$\lVert \theta_h \rVert_\infty \le 1$; such a $\theta_h$ can give negative rewards. -/
+$\lVert \theta_h \rVert_\infty \le 1$ in place of $\theta_h \in [0, 1]^d$. -/
 theorem isLinearMDP_of_simplex (φ : S × A → EuclideanSpace ℝ ι)
     (hφ : ∀ xa, (∀ i, 0 ≤ φ xa i) ∧ ∑ i, φ xa i = 1) (ν : Fin H → ι → Measure S)
     [∀ h i, IsProbabilityMeasure (ν h i)] (θ : Fin H → EuclideanSpace ℝ ι)
