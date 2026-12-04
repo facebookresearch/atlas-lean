@@ -36,6 +36,14 @@ private theorem empty_of_zero_side_count : ¬ (regularPolygonalTorus (![2, 0] : 
   intro h
   exact (Nat.lt_irrefl 0) (h 1)
 
+-- A single factor of scale one with three sides contains the point 1.
+private theorem three_sides_contains_one :
+    EuclideanSpace.single (0 : Fin 1) (1 : ℂ) ∈ regularPolygonalTorus ![3] ![1] := by
+  rw [mem_regularPolygonalTorus]
+  intro i
+  fin_cases i
+  exact ⟨1, Polynomial.one_mem_nthRootsFinset (by decide), by simp⟩
+
 -- A product with no factors still contains its empty tuple.
 private theorem empty_product_nonempty : (regularPolygonalTorus (fun _ : Fin 0 => 0) (fun _ => 0)).Nonempty := by
   exact regularPolygonalTorus_nonempty_iff.mpr Fin.elim0
