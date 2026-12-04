@@ -823,8 +823,8 @@
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ResolutionComparison.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "dc02ecab8b76df543ed210739e0057347e4f1e5775ffcb8e1fd2833be0d2490a",
-      "rationale": "Canonical cohomology comparison between injective-resolution choices, natural under resolved maps and additive functor transformations, plus derived exact-functor transport. Three legacy elaboration options are removed; the functor-naturality proofs use a typed native mapped cochain and canonical rightDerived_app_eq formula. Public comparison headers, all source/target universes and resolution hypotheses remain unchanged; legal credits and real upstream fields are retained.",
+      "published_sha256": "a5573d04c5e519ddc9590755752657c75c58546a881b0ab0fc6137c0513ae138",
+      "rationale": "Canonical cohomology comparison between injective-resolution choices, natural under resolved maps and additive functor transformations, plus derived exact-functor transport. Three legacy elaboration options are removed; the functor-naturality proofs use a typed native mapped cochain and canonical rightDerived_app_eq formula. Public comparison headers, all source/target universes and resolution hypotheses remain unchanged; legal credits and real upstream fields are retained. The pinned native coefficient-naturality proofs additionally close two transparent local mapped-cochain definitions by reflexivity; their statements, native comparison formula, universes and hypotheses are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "3551f7b006b54ccab28e6ce1f50ea06889becaa17aeeb50cda783eeab9bead41"
     },

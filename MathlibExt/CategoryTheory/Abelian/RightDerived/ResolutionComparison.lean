@@ -144,6 +144,7 @@ lemma isoRightDerivedObj_inv_naturality_functor
       InjectiveResolution.rightDerived_app_eq α I n
   rw [hr]
   simp only [Iso.inv_hom_id_assoc]
+  rfl
 
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`,
 `F,G : C → D` additive and `α : F → G`. For an injective resolution
@@ -166,6 +167,7 @@ lemma isoRightDerivedObj_hom_naturality_functor
       InjectiveResolution.rightDerived_app_eq α I n
   rw [hr]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rfl
 
 end CategoryTheory.InjectiveResolution
 
