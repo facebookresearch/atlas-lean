@@ -616,7 +616,7 @@ private lemma entropy_split_le_entropy_leaf (hX : ∀ i j, 0 ≤ X i j) {a c b :
 /-- **Refining a coding tree by one leaf (Lemma 2, one tree).** Let the entries of `X` be
 nonnegative and let `T` be a valid coding tree with fewer leaves than bins. Then some valid
 coding tree `T'` has the same width, one more leaf, and `T'.entropy X a ≤ T.entropy X a` for
-every position `a`; it splits one leaf of `T` into two consecutive leaves.
+every position `a`.
 
 Source: Y. W. Zhang, M. B. Wang, S. C. Li, "SuperTAD: robust detection of hierarchical
 topologically associated domains with optimized structural information", Genome Biology 22:45
@@ -1074,8 +1074,11 @@ nonnegative, let `l` be optimal, placed at `a`, among binary coding trees of wid
 `k₁` leaves, let `r` be optimal, placed at `c`, among binary coding trees of width `b - c` with
 `k - k₁` leaves, and let the split `(c, k₁)` attain the recurrence of
 `isLeast_minEntropy_binaryTrees`, that is
-`S(a, c, k₁) + S(c, b, k - k₁) + H_l + H_r = S(a, b, k)`. Then the node with children `l` and
-`r` is optimal, placed at `a`, among all coding trees of width `b - a` with `k` leaves.
+`S(a, c, k₁) + S(c, b, k - k₁) + H_l + H_r = S(a, b, k)`, with
+`S(a', b', k') = minEntropy X a' (binaryTrees (b' - a') k')`,
+`H_l = nodeEntropy X (bins n a c) (bins n a b)` and
+`H_r = nodeEntropy X (bins n c b) (bins n a b)`. Then the node with children `l` and `r` is
+optimal, placed at `a`, among all coding trees of width `b - a` with `k` leaves.
 
 Source: Y. W. Zhang, M. B. Wang, S. C. Li, "SuperTAD: robust detection of hierarchical
 topologically associated domains with optimized structural information", Genome Biology 22:45
