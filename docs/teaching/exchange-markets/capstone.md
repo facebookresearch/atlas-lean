@@ -1,6 +1,6 @@
 # Reproduce the equal-share equilibrium
 
-Use a checkout containing the [equal-share module](https://github.com/facebookresearch/atlas-lean/blob/918ca44c211627e448ff59bc049f77bd4c6b835a/Domains/Economics/Exchange/EqualShare.lean). Build `lake build Domains.Economics.Exchange.EqualShare` from the repository root, save the following as `Capstone.lean`, then run `lake env lean Capstone.lean`. The client imports only the production module: neither a notebook nor any exercise fixture supplies an equilibrium hypothesis for the two price witnesses. The last line prints the transitive axioms for the theorem classifying every clearing price and allocation.
+In this checkout, open the [equal-share module](../../../Domains/Economics/Exchange/EqualShare.lean). Build `lake build Domains.Economics.Exchange.EqualShare` from the repository root, save the following as `Capstone.lean`, then run `lake env lean Capstone.lean`. The client imports only the production module: neither a notebook nor any exercise fixture supplies an equilibrium hypothesis for the two price witnesses. The last line prints the transitive axioms for the theorem classifying every clearing price and allocation.
 
 ```lean
 import Domains.Economics.Exchange.EqualShare
