@@ -21,9 +21,15 @@ whenever its primal is feasible and bounded above. Real strong duality supplies 
 of a joint rational polyhedron; rational feasibility supplies rational primal and dual vectors
 in that same polyhedron. The last two inequalities encode equality of the objectives.
 
-This complements the checker's soundness theorem: certificate existence does not provide a
-polynomial-time procedure to find one. See Boyd and Vandenberghe, *Convex Optimization* (2004),
-§5.2, and Goemans, *Linear Programming* (1994), §11.2, for rationality of basic solutions.
+Together with the checker's soundness theorem `optimal_of_checks_zero`, this result certifies
+optimality against every real competitor, not just rational ones. It gives no polynomial-time
+procedure for finding a certificate.
+
+## References
+
+* For real LP duality, see S. Boyd and L. Vandenberghe, *Convex Optimization* (2004), §5.2.
+* For rationality of basic solutions, see M. X. Goemans, *Linear Programming* (1994), §11.2,
+  Theorem 15. Only rationality, not the denominator bound, is used here.
 -/
 
 public section
@@ -82,8 +88,7 @@ private theorem cast_jointMatrix (A : Matrix (Fin m) (Fin n) ℚ) (b : Fin m →
 
 /-- For rational matrix, supply and objective data, real primal feasibility and an upper
 bound on all real feasible values imply existence of exact rational primal and dual
-certificates accepted by `checksLPGap` at budget zero. Together with `optimal_of_checks_zero`
-this certifies optimality against every real competitor, not just rational competitors. -/
+certificates accepted by `checksLPGap` at budget zero. -/
 theorem exists_checksLPGap_zero {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℚ)
     (b : Fin m → ℚ) (c : Fin n → ℚ)
     (hfeas : ∃ x : Fin n → ℝ, 0 ≤ x ∧ (A.map (↑)) *ᵥ x ≤ fun i => (b i : ℝ))
