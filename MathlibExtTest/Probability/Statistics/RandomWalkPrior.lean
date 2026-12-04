@@ -15,8 +15,8 @@ import Mathlib.Tactic.NormNum
 # Tests for the first-order random-walk prior
 
 The density at a concrete point, computed from the definition and from the matrix form; its
-invariance under a common shift; `Q 1 = 0` for the path graph on three vertices; and the
-improper prior on a single coordinate.
+invariance under a common shift; `Q 1 = 0` for the path graph on three vertices; the constant
+density on a single coordinate; and the improper prior on three coordinates.
 -/
 
 open Real MeasureTheory Matrix ProbabilityTheory

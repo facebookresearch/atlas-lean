@@ -23,8 +23,8 @@ coalescence counts `c = (1, 1, 1)`, the exposures `β = (2, 3/2, 1/2)` and the c
 the likelihood at `γ = 0` from its factors; then the likelihood from
 `likelihood_eq_coalConstant_mul_exp`, the variable-size coalescent form of one interval, the second
 derivative of the log-likelihood (the example satisfies the hypothesis of
-`deriv_deriv_log_likelihood_update`), the posterior at a point, the source's gamma prior, and a
-grid with no points.
+`deriv_deriv_log_likelihood_update`), the posterior at a point and its sign, the source's gamma
+prior, and a grid with no points.
 -/
 
 open Real MeasureTheory ProbabilityTheory Finset
@@ -178,6 +178,11 @@ example : posterior 1 1 x g 0 1 = 3 * exp (-5) := by
   simp
   rw [mul_assoc, ← exp_add]
   norm_num
+
+/-- The posterior is nonnegative for a positive shape and rate, and `0` at a negative precision,
+where the gamma factor vanishes. -/
+example (γ : Fin 3 → ℝ) (τ : ℝ) : 0 ≤ posterior 1 1 x g γ τ ∧ posterior 1 1 x g γ (-1) = 0 :=
+  ⟨posterior_nonneg one_pos one_pos x g γ τ, by norm_num [posterior, gammaPDFReal]⟩
 
 /-- The source's gamma prior on the precision, shape and rate `0.001`, has mean `1` and variance
 `1000`. -/

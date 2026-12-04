@@ -19,8 +19,9 @@ public import MathlibExt.Combinatorics.SimpleGraph.PathGraphLaplacian
 
 For a precision `τ > 0`, the first-order random-walk prior on `x : Fin (n + 1) → ℝ` has the
 unnormalized density `τ ^ (n / 2) · exp (-τ / 2 · ∑_{i < n} (x_{i + 1} - x_i)²)`
-(`randomWalkPriorDensity`). It is the Gaussian Markov random field prior that Gill et al. (2013,
-equation (13)) put on the log population sizes of the skygrid model.
+(`randomWalkPriorDensity`). It is the prior that Gill et al. (2013, equation (13)) put on the log
+population sizes of the skygrid model, which they call a Gaussian Markov random field (GMRF)
+prior; for `τ > 0` it is improper (`not_integrable_randomWalkPriorDensity`).
 
 ## Main results
 
@@ -30,7 +31,8 @@ equation (13)) put on the log population sizes of the skygrid model.
 * `randomWalkPriorDensity_add_const`: adding the same constant to every coordinate does not change
   the density.
 * `not_integrable_randomWalkPriorDensity`: for `τ > 0` the density is not integrable for the
-  Lebesgue measure on `Fin (n + 1) → ℝ`, so the prior is improper.
+  Lebesgue measure on `Fin (n + 1) → ℝ`, so the prior is improper; `randomWalkPriorDensity_nonneg`:
+  for `τ ≥ 0` it is nonnegative.
 
 ## References
 
@@ -45,10 +47,9 @@ open Real MeasureTheory Finset Matrix
 
 namespace ProbabilityTheory
 
-/-- The unnormalized density of the **first-order random-walk prior** (a first-order Gaussian
-Markov random field) with precision `τ` on `x : Fin (n + 1) → ℝ`:
-`τ ^ (n / 2) * exp (-(τ / 2) * ∑_{i < n} (x (i + 1) - x i) ^ 2)`, with the real power
-`τ ^ (n / 2)`; the precision is meant to be positive. -/
+/-- The unnormalized density of the **first-order random-walk prior** with precision `τ` on
+`x : Fin (n + 1) → ℝ`: `τ ^ (n / 2) * exp (-(τ / 2) * ∑_{i < n} (x (i + 1) - x i) ^ 2)`, with the
+real power `τ ^ (n / 2)`; the precision is meant to be positive. -/
 noncomputable def randomWalkPriorDensity (n : ℕ) (τ : ℝ) (x : Fin (n + 1) → ℝ) : ℝ :=
   τ ^ ((n : ℝ) / 2) * exp (-(τ / 2) * ∑ i : Fin n, (x i.succ - x i.castSucc) ^ 2)
 
@@ -66,8 +67,13 @@ theorem randomWalkPriorDensity_add_const (n : ℕ) (τ c : ℝ) (x : Fin (n + 1)
     randomWalkPriorDensity n τ (fun i => x i + c) = randomWalkPriorDensity n τ x := by
   simp only [randomWalkPriorDensity, add_sub_add_right_eq_sub]
 
-/-- On a box `[m, m + 1) ^ (n + 1)`, consecutive coordinates differ by at most `1`, so the
-density is at least `τ ^ (n / 2) * exp (-(τ / 2) * n)`. -/
+-- For `τ ≥ 0` the density is nonnegative.
+theorem randomWalkPriorDensity_nonneg {n : ℕ} {τ : ℝ} (hτ : 0 ≤ τ) (x : Fin (n + 1) → ℝ) :
+    0 ≤ randomWalkPriorDensity n τ x :=
+  mul_nonneg (rpow_nonneg hτ _) (exp_pos _).le
+
+/-- For `τ > 0`, on a box `[m, m + 1) ^ (n + 1)`, consecutive coordinates differ by at most `1`,
+so the density is at least `τ ^ (n / 2) * exp (-(τ / 2) * n)`. -/
 private lemma le_randomWalkPriorDensity_of_mem_box {n : ℕ} {τ : ℝ} (hτ : 0 < τ) (m : ℝ)
     {x : Fin (n + 1) → ℝ} (hx : x ∈ Set.univ.pi fun _ => Set.Ico m (m + 1)) :
     τ ^ ((n : ℝ) / 2) * exp (-(τ / 2) * n) ≤ randomWalkPriorDensity n τ x := by
