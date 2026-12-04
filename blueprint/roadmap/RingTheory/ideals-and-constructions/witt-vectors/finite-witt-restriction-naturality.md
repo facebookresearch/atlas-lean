@@ -9,7 +9,7 @@ Both composite maps apply f to the same first n coefficients. Coefficient extens
 ## Depends on
 
 - [The finite-length Witt homomorphism induced by a ring map](finite-witt-ring-homomorphism.md)
-- [Restriction between finite-length Witt rings](finite-witt-restriction-ring-homomorphism.md)
+- [Restriction between finite-length Witt rings](coefficients-and-truncation/finite-witt-restriction-ring-homomorphism.md)
 
 ## Sources
 

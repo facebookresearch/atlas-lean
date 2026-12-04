@@ -9,11 +9,11 @@ Extend a finite record to a full Witt vector, apply the additive shift, and trun
 ## Depends on
 
 - [The additive Witt Verschiebung](witt-verschiebung-additive-map.md)
-- [The first-n-coordinate Witt ring homomorphism](witt-truncation-ring-homomorphism.md)
+- [The first-n-coordinate Witt ring homomorphism](coefficients-and-truncation/witt-truncation-ring-homomorphism.md)
 
 ## Proof depends on
 
-- [Surjectivity of Witt truncation](witt-truncation-surjectivity.md)
+- [Surjectivity of Witt truncation](coefficients-and-truncation/witt-truncation-surjectivity.md)
 
 ## Sources
 

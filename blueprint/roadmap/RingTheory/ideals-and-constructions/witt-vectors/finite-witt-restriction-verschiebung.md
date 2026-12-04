@@ -9,7 +9,7 @@ Both maps have first coordinate zero and coordinate i>0 equal to source coordina
 ## Depends on
 
 - [Verschiebung between finite-length Witt groups](finite-witt-verschiebung.md)
-- [Restriction between finite-length Witt rings](finite-witt-restriction-ring-homomorphism.md)
+- [Restriction between finite-length Witt rings](coefficients-and-truncation/finite-witt-restriction-ring-homomorphism.md)
 
 ## Sources
 

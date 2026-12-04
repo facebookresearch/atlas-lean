@@ -9,7 +9,7 @@ Its coordinate map is the bijective Frobenius of A applied to each of the finite
 ## Depends on
 
 - [Frobenius on finite Witt rings over characteristic-p coefficients](finite-witt-frobenius.md)
-- [The finite-length Witt coefficient type](truncated-witt-vector.md)
+- [The finite-length Witt coefficient type](coefficients-and-truncation/truncated-witt-vector.md)
 
 ## Sources
 

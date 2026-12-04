@@ -9,11 +9,11 @@ Compose the multiplicative monoid homomorphism with the multiplicative homomorph
 ## Depends on
 
 - [The multiplicative Teichmuller lift](witt-teichmuller-multiplicative-lift.md)
-- [The first-n-coordinate Witt ring homomorphism](witt-truncation-ring-homomorphism.md)
+- [The first-n-coordinate Witt ring homomorphism](coefficients-and-truncation/witt-truncation-ring-homomorphism.md)
 
 ## Proof depends on
 
-- [The finite-length Witt-vector ring structure](truncated-witt-commutative-ring.md)
+- [The finite-length Witt-vector ring structure](coefficients-and-truncation/truncated-witt-commutative-ring.md)
 
 ## Sources
 

@@ -10,12 +10,12 @@ In universal rational polynomial coefficients, the ghost components of the sum a
 
 - [The additive Witt Verschiebung](witt-verschiebung-additive-map.md)
 - [The multiplicative Teichmuller lift](witt-teichmuller-multiplicative-lift.md)
-- [The first-n-coordinate Witt ring homomorphism](witt-truncation-ring-homomorphism.md)
+- [The first-n-coordinate Witt ring homomorphism](coefficients-and-truncation/witt-truncation-ring-homomorphism.md)
 
 ## Proof depends on
 
-- [The Witt ghost homomorphism](witt-ghost-ring-homomorphism.md)
-- [The Witt homomorphism induced by a ring homomorphism](witt-vector-ring-homomorphism.md)
+- [The Witt ghost homomorphism](coefficients-and-truncation/witt-ghost-ring-homomorphism.md)
+- [The Witt homomorphism induced by a ring homomorphism](coefficients-and-truncation/witt-vector-ring-homomorphism.md)
 
 ## Sources
 

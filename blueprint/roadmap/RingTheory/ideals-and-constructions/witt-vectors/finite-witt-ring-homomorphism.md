@@ -8,13 +8,13 @@ The full Witt ring map sends the kernel of length-n truncation into the correspo
 
 ## Depends on
 
-- [The Witt homomorphism induced by a ring homomorphism](witt-vector-ring-homomorphism.md)
-- [The first-n-coordinate Witt ring homomorphism](witt-truncation-ring-homomorphism.md)
+- [The Witt homomorphism induced by a ring homomorphism](coefficients-and-truncation/witt-vector-ring-homomorphism.md)
+- [The first-n-coordinate Witt ring homomorphism](coefficients-and-truncation/witt-truncation-ring-homomorphism.md)
 
 ## Proof depends on
 
-- [Surjectivity of Witt truncation](witt-truncation-surjectivity.md)
-- [The finite-length Witt-vector ring structure](truncated-witt-commutative-ring.md)
+- [Surjectivity of Witt truncation](coefficients-and-truncation/witt-truncation-surjectivity.md)
+- [The finite-length Witt-vector ring structure](coefficients-and-truncation/truncated-witt-commutative-ring.md)
 
 ## Sources
 

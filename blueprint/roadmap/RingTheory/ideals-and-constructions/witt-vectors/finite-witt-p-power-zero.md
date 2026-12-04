@@ -8,8 +8,8 @@ The first r coordinates of p^r in W_p(A) are zero by the p-power coefficient the
 
 ## Depends on
 
-- [The finite-length Witt-vector ring structure](truncated-witt-commutative-ring.md)
-- [The first-n-coordinate Witt ring homomorphism](witt-truncation-ring-homomorphism.md)
+- [The finite-length Witt-vector ring structure](coefficients-and-truncation/truncated-witt-commutative-ring.md)
+- [The first-n-coordinate Witt ring homomorphism](coefficients-and-truncation/witt-truncation-ring-homomorphism.md)
 
 ## Proof depends on
 
