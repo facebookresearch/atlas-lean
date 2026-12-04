@@ -32,8 +32,6 @@ absorbed at `z`.
   `z`, `h` solves the first-step equations `h(x) = ∑_y P(x, y) h(y)` at every state `x`.
 * `Matrix.pow_apply_of_absorbing`: for a stochastic matrix, the chain started at an absorbing
   state `z` stays there: `Pⁿ(z, y)` is `1` for `y = z` and `0` otherwise.
-* `Matrix.pow_apply_eq_zero_of_closed`: for a matrix over any semiring and a set `C` of states
-  with `P(x, y) = 0` for `x ∈ C`, `y ∉ C`, also `Pⁿ(x, y) = 0` for `x ∈ C`, `y ∉ C`.
 * `Matrix.nonpos_of_harmonic`: the maximum principle. For a stochastic matrix under which every
   state outside a set `B` reaches `B` with positive probability, a function that solves the
   first-step equations outside `B` and is nonpositive on `B` is nonpositive everywhere.
@@ -63,29 +61,6 @@ open Finset Filter Topology
 namespace Matrix
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
-
-/-! ### Closed sets of states -/
-
-/-- **A closed set of states of a finite chain is never left.** Let `P` be a square matrix over a
-semiring, indexed by a finite type `X`, and let `C` be a set of states such that `P(x, y) = 0`
-whenever `x ∈ C` and `y ∉ C`. Then `Pⁿ(x, y) = 0` for every `n ∈ ℕ`, every `x ∈ C` and every
-`y ∉ C`. For a stochastic matrix this says that the chain started in `C` stays in `C`.
-
-Source: derived here, by induction on `n`. -/
-theorem pow_apply_eq_zero_of_closed {R : Type*} [Semiring R] {P : Matrix X X R} {C : Set X}
-    (hC : ∀ x ∈ C, ∀ y ∉ C, P x y = 0) (n : ℕ) {x y : X} (hx : x ∈ C) (hy : y ∉ C) :
-    (P ^ n) x y = 0 := by
-  induction n generalizing x with
-  | zero =>
-    rw [pow_zero, Matrix.one_apply_ne]
-    rintro rfl
-    exact hy hx
-  | succ n ih =>
-    rw [pow_succ', Matrix.mul_apply]
-    refine sum_eq_zero fun w _ => ?_
-    by_cases hw : w ∈ C
-    · rw [ih hw, mul_zero]
-    · rw [hC x hx w hw, zero_mul]
 
 /-! ### Absorbing states -/
 
@@ -205,8 +180,9 @@ are `n ∈ ℕ` and `b ∈ B` with `Pⁿ(x, b) > 0`. If `d : X → ℝ` satisfie
 every state `x`.
 
 Source: D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
-proof of Proposition 9.1, for an irreducible chain; here the hypothesis that every state outside
-`B` reaches `B` replaces irreducibility. -/
+proof of Proposition 9.1, for an irreducible chain and a function that vanishes on `B`; here the
+hypothesis that every state outside `B` reaches `B` replaces irreducibility, and the same argument
+allows any function that is nonpositive on `B`. -/
 theorem nonpos_of_harmonic (hP : P ∈ rowStochastic ℝ X) {B : Set X}
     (hB : ∀ x ∉ B, ∃ n, ∃ b ∈ B, 0 < (P ^ n) x b) {d : X → ℝ}
     (hd : ∀ x ∉ B, d x = ∑ y, P x y * d y) (hdB : ∀ b ∈ B, d b ≤ 0) (x : X) : d x ≤ 0 := by
@@ -246,7 +222,8 @@ theorem nonpos_of_harmonic (hP : P ∈ rowStochastic ℝ X) {B : Set X}
   obtain ⟨n, b, hb, hnb⟩ := hB m (hnotB rfl)
   linarith [reach n b hnb, hdB b hb]
 
--- Uniqueness: two solutions of the first-step equations outside `B` that agree on `B` agree.
+-- Uniqueness: for a stochastic matrix under which every state outside `B` reaches `B`, two
+-- solutions of the first-step equations outside `B` that agree on `B` agree everywhere.
 theorem eq_of_harmonic (hP : P ∈ rowStochastic ℝ X) {B : Set X}
     (hB : ∀ x ∉ B, ∃ n, ∃ b ∈ B, 0 < (P ^ n) x b) {f g : X → ℝ}
     (hf : ∀ x ∉ B, f x = ∑ y, P x y * f y) (hg : ∀ x ∉ B, g x = ∑ y, P x y * g y)

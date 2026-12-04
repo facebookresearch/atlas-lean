@@ -15,6 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 import MathlibExt.Combinatorics.SimpleGraph.EdgeBoundary
 import MathlibExt.Probability.MarkovChain.AbsorptionProbability
+import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -73,11 +74,19 @@ probability off the ratio of the probabilities that the mutant count decreases a
 which in every state with both types on a connected undirected regular graph is `1 / r` under Bd
 and `t` under Db updating; here
 `c ^ |S|`, with `c = r⁻¹` under Bd (for `r > 0`) and `c = t` under Db updating, solves the
-first-step equations because on an undirected regular graph the two moves across each edge
-leaving `S` cancel in expectation
+first-step equations because on an undirected regular graph the weighted changes along the two
+moves across each edge leaving `S` cancel
 (`sum_replacementMatrix_mul_eq_of_cut`, `bd_cut`, `db_cut`). On a connected support some edge of
 positive weight leaves every nonempty proper vertex set
-(`SimpleGraph.Preconnected.exists_adj_of_mem_of_notMem`).
+(`SimpleGraph.Preconnected.exists_rel_of_mem_of_notMem`). From a family of states that no pair of
+nonzero weight leaves, every power of the matrix has zero entries towards the other states, by
+Mathlib's `Matrix.BlockTriangular.pow`.
+
+`sum_replacementMatrix_mul`, `sum_mul_sub_eq_sum_cut` and `sum_replacementMatrix_mul_eq_of_cut`
+are adapted from `BirthDeathMoran.sum_transitionMatrix_mul`,
+`BirthDeathMoran.sum_mul_sub_eq_sum_cut` and
+`BirthDeathMoran.sum_transitionMatrix_mul_eq_of_sum_cut`, which are stated for the weights of the
+birth-death process of `BirthDeathMoran`; here they hold for arbitrary pair weights.
 
 `replacementMatrix`, `bdWeight`, `dbWeight` and `twoEdges` (the weights of the two disjoint edges
 of the counterexample) are undocumented parts of the model. Supporting public lemmas:
@@ -191,7 +200,8 @@ section Replacement
 
 variable {p : Finset V → V → V → ℝ}
 
--- The one-step expectation of a function `g` of the mutant set.
+-- The weighted sum of a function `g` over the next states, for any real weights; for nonnegative
+-- weights that sum to `1` over the pairs it is the one-step expectation of `g`.
 theorem sum_replacementMatrix_mul (p : Finset V → V → V → ℝ) (S : Finset V)
     (g : Finset V → ℝ) :
     ∑ T, replacementMatrix p S T * g T = ∑ u, ∑ v, p S u v * g (replace S u v) := by
@@ -203,7 +213,8 @@ theorem sum_replacementMatrix_mul (p : Finset V → V → V → ℝ) (S : Finset
   simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
     ite_true]
 
--- For weights that sum to `1` over the pairs, the one-step expectation of a constant is itself.
+-- For weights that sum to `1` over the pairs, the weighted sum of a constant over the next states
+-- is that constant.
 theorem sum_replacementMatrix_mul_const (hsum : ∀ S, ∑ u, ∑ v, p S u v = 1) (S : Finset V)
     (c : ℝ) : ∑ T, replacementMatrix p S T * c = c := by
   rw [sum_replacementMatrix_mul]
@@ -281,9 +292,10 @@ theorem exists_pow_pos_univ (hp : ∀ S u v, 0 ≤ p S u v) (hsum : ∀ S, ∑ u
             (fun T _ => mul_nonneg (Matrix.nonneg_of_mem_rowStochastic hP)
               (Matrix.nonneg_of_mem_rowStochastic (pow_mem hP n))) (mem_univ _)
 
--- The expected one-step change of a function `g` of the mutant set, as a sum over the ordered
--- pairs `(u, v)` with `u ∈ S` and `v ∉ S`: the offspring of `u` replaces `v`, or the offspring of
--- `v` replaces `u`; the pairs with both vertices on the same side leave the state unchanged.
+-- For any real weights, the weighted sum of the one-step changes of a function `g` of the mutant
+-- set, as a sum over the ordered pairs `(u, v)` with `u ∈ S` and `v ∉ S`: the offspring of `u`
+-- replaces `v`, or the offspring of `v` replaces `u`; the pairs with both vertices on the same side
+-- leave the state unchanged.
 theorem sum_mul_sub_eq_sum_cut (p : Finset V → V → V → ℝ) (S : Finset V) (g : Finset V → ℝ) :
     ∑ u, ∑ v, p S u v * (g (replace S u v) - g S) =
       ∑ u ∈ S, ∑ v ∈ univ \ S, (p S u v * (g (insert v S) - g S) +
@@ -323,8 +335,8 @@ theorem sum_mul_sub_eq_sum_cut (p : Finset V → V → V → ℝ) (S : Finset V)
   simp [hu, hv']
 
 -- For weights that sum to `1` over the pairs, a function `g` of the mutant set solves the
--- first-step equation at `S` when, for every `u ∈ S` and `v ∉ S`, the moves along the pairs
--- `(u, v)` and `(v, u)` cancel in expectation.
+-- first-step equation at `S` when, for every `u ∈ S` and `v ∉ S`, the weighted changes of `g`
+-- along the pairs `(u, v)` and `(v, u)` cancel.
 theorem sum_replacementMatrix_mul_eq_of_cut (hsum : ∀ S, ∑ u, ∑ v, p S u v = 1) (S : Finset V)
     {g : Finset V → ℝ} (h : ∀ u ∈ S, ∀ v ∉ S,
       p S u v * (g (insert v S) - g S) + p S v u * (g (S.erase u) - g S) = 0) :
@@ -377,8 +389,18 @@ theorem fixationProbFrom_eq_zero_of_closed {C : Set (Finset V)}
     · rw [huv, zero_mul]
     · have hne : replace S u v ≠ T := fun h => hT (h ▸ hC S hS u v huv)
       simp [hne]
+  classical
+  -- `C` and its complement are the blocks of a block-triangular matrix (`false < true`)
+  have hBT : (replacementMatrix p).BlockTriangular fun T => decide (T ∈ C) := by
+    intro T T' hlt
+    by_cases hT : T ∈ C
+    · by_cases hT' : T' ∈ C
+      · simp [hT, hT'] at hlt
+      · exact hclosed T hT T' hT'
+    · simp only [decide_eq_false hT] at hlt
+      exact absurd hlt (by cases decide (T' ∈ C) <;> decide)
   have h : (fun n => (replacementMatrix p ^ n) S univ) = fun _ => 0 :=
-    funext fun n => Matrix.pow_apply_eq_zero_of_closed hclosed n hS hU
+    funext fun n => hBT.pow n (by simp [hS, hU])
   rw [fixationProbFrom, h]
   exact tendsto_const_nhds.limUnder_eq
 
@@ -396,12 +418,10 @@ theorem exists_pos_of_connected {W : Matrix V V ℝ} (hsymm : W.IsSymm)
   obtain ⟨z, hz⟩ : ∃ z, z ∉ S := by
     by_contra! h
     exact hSU (eq_univ_of_forall h)
-  obtain ⟨u, hu, v, hv, huv⟩ := hconn.preconnected.exists_adj_of_mem_of_notMem
+  obtain ⟨u, hu, v, hv, h | h⟩ := hconn.preconnected.exists_rel_of_mem_of_notMem
     (s := (S : Set V)) (mem_coe.mpr hw) (fun h => hz (mem_coe.mp h))
-  rw [mem_coe] at hu hv
-  obtain ⟨-, h | h⟩ := (SimpleGraph.fromRel_adj _ u v).mp huv
-  · exact ⟨u, hu, v, hv, h⟩
-  · exact ⟨u, hu, v, hv, hsymm.apply u v ▸ h⟩
+  · exact ⟨u, mem_coe.mp hu, v, fun h' => hv (mem_coe.mpr h'), h⟩
+  · exact ⟨u, mem_coe.mp hu, v, fun h' => hv (mem_coe.mpr h'), hsymm.apply u v ▸ h⟩
 
 /-! ### Bd updating -/
 
@@ -435,9 +455,9 @@ theorem bdMatrix_mem_rowStochastic [Nonempty V] (hW : ∀ i j, 0 ≤ W i j) (hr 
     (hpos : ∀ i, 0 < ∑ l, W i l) : bdMatrix W r ∈ Matrix.rowStochastic ℝ (Finset V) :=
   replacementMatrix_mem_rowStochastic (bdWeight_nonneg hW hr) (sum_bdWeight hr hpos)
 
--- On an undirected regular graph, the two moves of Bd updating across an edge leaving `S` cancel
--- in expectation for the function `S ↦ c ^ |S|` with `c = r⁻¹` when `r > 0`, and for `S ↦ |S|`
--- when `r = 1`.
+-- For symmetric weights with a common row sum, the weighted changes of `S ↦ c ^ |S|`, with
+-- `c = r⁻¹` and `r > 0`, along the two moves of Bd updating across an edge leaving `S` cancel; so
+-- do those of `S ↦ |S|` when `r = 1`.
 theorem bd_cut (hsymm : W.IsSymm) {α : ℝ} (hrow : ∀ i, ∑ j, W i j = α) (hr : 0 < r)
     {S : Finset V} {u v : V} (hu : u ∈ S) (hv : v ∉ S) :
     bdWeight W r S u v * (r⁻¹ ^ #(insert v S) - r⁻¹ ^ #S) +
@@ -493,8 +513,9 @@ theorem dbMatrix_mem_rowStochastic [Nonempty V] (hW : ∀ i j, 0 ≤ W i j) (ht 
     (hpos : ∀ i, 0 < ∑ l, W i l) : dbMatrix W t ∈ Matrix.rowStochastic ℝ (Finset V) :=
   replacementMatrix_mem_rowStochastic (dbWeight_nonneg hW ht) (sum_dbWeight ht hpos)
 
--- On an undirected regular graph, the two moves of Db updating across an edge leaving `S` cancel
--- in expectation for the function `S ↦ t ^ |S|`, and for `S ↦ |S|` when `t = 1`.
+-- For symmetric weights with a common row sum, the weighted changes of `S ↦ t ^ |S|` along the
+-- two moves of Db updating across an edge leaving `S` cancel; so do those of `S ↦ |S|` when
+-- `t = 1`.
 theorem db_cut (hsymm : W.IsSymm) {α : ℝ} (hrow : ∀ i, ∑ j, W i j = α) {S : Finset V}
     {u v : V} (hu : u ∈ S) (hv : v ∉ S) :
     dbWeight W t S u v * (t ^ #(insert v S) - t ^ #S) +
@@ -523,8 +544,8 @@ section Formula
 variable {p : Finset V → V → V → ℝ}
 
 -- For a replacement process whose weights are nonnegative, sum to `1` over the pairs and give
--- every state other than `∅` and `univ` a pair of positive weight that adds a mutant: if the moves
--- across each pair `(u, v)` with `u ∈ S`, `v ∉ S` cancel in expectation for `S ↦ c ^ |S|`, and
+-- every state other than `∅` and `univ` a pair of positive weight that adds a mutant: if the
+-- weighted changes of `S ↦ c ^ |S|` across each pair `(u, v)` with `u ∈ S`, `v ∉ S` cancel, and
 -- `c ^ N ≠ 1`, then the fixation probability from `S` is `(1 - c ^ |S|) / (1 - c ^ N)`.
 theorem fixationProbFrom_eq_of_cut_pow (hp : ∀ S u v, 0 ≤ p S u v)
     (hsum : ∀ S, ∑ u, ∑ v, p S u v = 1)
@@ -546,9 +567,9 @@ theorem fixationProbFrom_eq_of_cut_pow (hp : ∀ S u v, 0 ≤ p S u v)
     exact sum_congr rfl fun T' _ => by ring
   rw [hsplit, sum_replacementMatrix_mul_const hsum T 1, hg]
 
--- Under the same hypotheses on the weights, on a nonempty vertex set: if the moves across each
--- pair `(u, v)` with `u ∈ S`, `v ∉ S` cancel in expectation for `S ↦ |S|`, then the fixation
--- probability from `S` is `|S| / N`.
+-- Under the same hypotheses on the weights, on a nonempty vertex set: if the weighted changes of
+-- `S ↦ |S|` across each pair `(u, v)` with `u ∈ S`, `v ∉ S` cancel, then the fixation probability
+-- from `S` is `|S| / N`.
 theorem fixationProbFrom_eq_of_cut_card [Nonempty V] (hp : ∀ S u v, 0 ≤ p S u v)
     (hsum : ∀ S, ∑ u, ∑ v, p S u v = 1)
     (hstep : ∀ S : Finset V, S ≠ ∅ → S ≠ univ → ∃ u ∈ S, ∃ v ∉ S, 0 < p S u v)
@@ -578,7 +599,7 @@ theorem mem_pair_iff_of_twoEdges_ne_zero {u v : Fin 4} (h : twoEdges u v ≠ 0) 
   fin_cases u <;> fin_cases v <;> simp_all [twoEdges]
 
 -- For a replacement process on `Fin 4` whose pairs of nonzero weight join two vertices on the same
--- side of `{0, 1}`, the mutants started from `{0, 1}` never fix.
+-- side of `{0, 1}`, the limit `fixationProbFrom` from `{0, 1}` is `0`.
 theorem fixationProbFrom_pair_eq_zero {p : Finset (Fin 4) → Fin 4 → Fin 4 → ℝ}
     (hp : ∀ T u v, p T u v ≠ 0 →
       (u ∈ ({0, 1} : Finset (Fin 4)) ↔ v ∈ ({0, 1} : Finset (Fin 4)))) :
@@ -605,7 +626,8 @@ on `V` with an edge `{i, j}` whenever `i ≠ j` and `w_ij > 0` is connected. Let
 `fixationProbFrom (bdMatrix W r) S` and `fixationProbFrom (dbMatrix W t) S`. Then:
 
 1. the matrices `bdMatrix W r` and `dbMatrix W t` are stochastic and the all-mutant state `V` is
-   absorbing for both, so `ρ_Bd(S)` and `ρ_Db(S)` are the probabilities that the mutants started
+   absorbing for both, and the probability `Pᵏ(S, V)` of fixation within `k` steps converges to
+   `ρ_Bd(S)` and to `ρ_Db(S)` as `k → ∞`, so these are the probabilities that the mutants started
    from `S` fix under Bd and under Db updating;
 2. if `r ≠ 1`, then `ρ_Bd(S) = (1 - r⁻¹ ^ n) / (1 - r⁻¹ ^ N)`;
 3. if `t ≠ 1`, then `ρ_Db(S) = (1 - t ^ n) / (1 - t ^ N)`;
@@ -629,7 +651,11 @@ theorem fixationProbFrom_bd_db_of_isSymm_of_regular {W : Matrix V V ℝ} (hW : �
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) {r t : ℝ} (hr : 0 < r)
     (ht : 0 < t) (S : Finset V) :
     (bdMatrix W r ∈ Matrix.rowStochastic ℝ (Finset V) ∧ bdMatrix W r univ univ = 1 ∧
-      dbMatrix W t ∈ Matrix.rowStochastic ℝ (Finset V) ∧ dbMatrix W t univ univ = 1) ∧
+      dbMatrix W t ∈ Matrix.rowStochastic ℝ (Finset V) ∧ dbMatrix W t univ univ = 1 ∧
+      Tendsto (fun k => (bdMatrix W r ^ k) S univ) atTop
+        (𝓝 (fixationProbFrom (bdMatrix W r) S)) ∧
+      Tendsto (fun k => (dbMatrix W t ^ k) S univ) atTop
+        (𝓝 (fixationProbFrom (dbMatrix W t) S))) ∧
     (r ≠ 1 → fixationProbFrom (bdMatrix W r) S =
       (1 - r⁻¹ ^ #S) / (1 - r⁻¹ ^ Fintype.card V)) ∧
     (t ≠ 1 → fixationProbFrom (dbMatrix W t) S = (1 - t ^ #S) / (1 - t ^ Fintype.card V)) ∧
@@ -665,10 +691,12 @@ theorem fixationProbFrom_bd_db_of_isSymm_of_regular {W : Matrix V V ℝ} (hW : �
       fixationProbFrom (dbMatrix W t) S = (1 - t ^ #S) / (1 - t ^ Fintype.card V) :=
     fixationProbFrom_eq_of_cut_pow (dbWeight_nonneg hW ht) (sum_dbWeight ht hpos) (hdb_step ht)
       (hpow ht.le ht1) (fun _ _ hu _ hv => db_cut hsymm hrow hu hv) S
-  refine ⟨⟨bdMatrix_mem_rowStochastic hW hr hpos,
-    replacementMatrix_univ_univ (sum_bdWeight hr hpos), dbMatrix_mem_rowStochastic hW ht hpos,
-    replacementMatrix_univ_univ (sum_dbWeight ht hpos)⟩, fun hr1 => hbd hr hr1 S,
-    fun ht1 => hdb ht ht1 S, ?_, ?_⟩
+  have hbdU := replacementMatrix_univ_univ (sum_bdWeight (W := W) hr hpos)
+  have hdbU := replacementMatrix_univ_univ (sum_dbWeight (W := W) ht hpos)
+  refine ⟨⟨bdMatrix_mem_rowStochastic hW hr hpos, hbdU, dbMatrix_mem_rowStochastic hW ht hpos,
+    hdbU, Matrix.tendsto_pow_apply_of_absorbing (bdMatrix_mem_rowStochastic hW hr hpos) hbdU S,
+    Matrix.tendsto_pow_apply_of_absorbing (dbMatrix_mem_rowStochastic hW ht hpos) hdbU S⟩,
+    fun hr1 => hbd hr hr1 S, fun ht1 => hdb ht ht1 S, ?_, ?_⟩
   · by_cases hr1 : r = 1
     · subst hr1
       have hbd1 : fixationProbFrom (bdMatrix W 1) S = #S / Fintype.card V :=

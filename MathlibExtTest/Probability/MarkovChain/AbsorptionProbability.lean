@@ -22,8 +22,8 @@ moves to `0` or to `2` with probability `1 / 2` each.
 * The chain started at `1` is absorbed at `2` with probability `1 / 2`, the unique solution of
   the first-step equations with the values `0` at `0` and `1` at `2`
   (`Matrix.limUnder_pow_apply_eq_of_harmonic`).
-* The chain started at the absorbing state `0` stays there (`Matrix.pow_apply_of_absorbing`), and
-  never reaches `2` (`Matrix.pow_apply_eq_zero_of_closed` with the closed set `{0}`).
+* The chain started at the absorbing state `0` stays there and never reaches `2`
+  (`Matrix.pow_apply_of_absorbing`).
 * The maximum principle (`Matrix.nonpos_of_harmonic`) bounds every solution of the first-step
   equation at `1` that is nonpositive at the absorbing states.
 -/
@@ -71,11 +71,8 @@ example : (limUnder atTop fun n => (ruin ^ n) 1 2) = 1 / 2 := by
 example (n : ℕ) : (ruin ^ n) 0 0 = 1 := by
   simpa using pow_apply_of_absorbing ruin_mem (z := 0) (by norm_num [ruin]) n 0
 
-example (n : ℕ) : (ruin ^ n) 0 2 = 0 :=
-  pow_apply_eq_zero_of_closed (C := {0}) (fun x hx y hy => by
-    simp only [Set.mem_singleton_iff] at hx hy
-    subst hx
-    fin_cases y <;> simp_all [ruin]) n (by simp) (by simp)
+example (n : ℕ) : (ruin ^ n) 0 2 = 0 := by
+  simpa using pow_apply_of_absorbing ruin_mem (z := 0) (by norm_num [ruin]) n 2
 
 -- The maximum principle: a solution of the first-step equation at `1` that is nonpositive at
 -- `0` and `2` is nonpositive at `1`.
