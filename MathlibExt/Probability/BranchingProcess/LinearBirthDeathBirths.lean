@@ -29,12 +29,14 @@ the mean size (`expectedBirths`).
 
 ## Main results
 
-* `expectedBirths_eq_integral`: `B(T) = ∫₀ᵀ b x e^{(b-d)t} dt` for `0 ≤ T`.
+In the first four results `0 ≤ b`, `0 ≤ d` and `0 ≤ T`.
+
+* `expectedBirths_eq_integral`: `B(T) = ∫₀ᵀ b x e^{(b-d)t} dt`.
 * `expectedBirths_eq_of_ne`: `B(T) = b x (e^{(b-d)T} - 1) / (b - d)` for `b ≠ d`.
 * `expectedBirths_self`: `B(T) = b x T` for `b = d`.
 * `expectedBirths_eq_mul_one_sub`: `B(T) = (b x e^{(b-d)T} / (b - d)) (1 - e^{-(b-d)T})` for
-  `b ≠ d`: the count `b x e^{(b-d)T} / (b - d)` exceeds `B(T)` by the factor
-  `1 / (1 - e^{-(b-d)T})`.
+  `b ≠ d`; for `d < b`, `B(T)` is thus the count `b x e^{(b-d)T} / (b - d)` less the fraction
+  `e^{-(b-d)T}` of it.
 * `tendsto_expectedBirths_div`: for `0 ≤ d < b` and `x ≥ 1`, the ratio of `B(T)` to
   `b x e^{(b-d)T} / (b - d)` tends to `1` as `T → ∞`.
 
@@ -45,8 +47,8 @@ the mean size (`expectedBirths`).
 * A. N. Hata, M. J. Niederst, H. L. Archibald et al., *Tumor cells can follow distinct
   evolutionary paths to become resistant to epidermal growth factor receptor inhibition*,
   Nat. Med. 22 (2016), 262–269, <https://doi.org/10.1038/nm.4040>, Online Methods ("Mathematical
-  modeling of evolution of T790M from drug tolerant cells"), which counts
-  `b x e^{(b-d)T} / (b - d)` birth events on `[0, T]`.
+  modeling of evolution of T790M from drug tolerant cells"), which estimates the number of birth
+  events on `[0, T]` by `b x e^{(b-d)T} / (b - d)`.
 -/
 
 @[expose] public section
@@ -100,10 +102,11 @@ theorem expectedBirths_self (hb : 0 ≤ b) (hT : 0 ≤ T) (x : ℕ) :
     smul_eq_mul]
   ring
 
-/-- **The large-time form of the expected number of births.** For `0 ≤ b`, `0 ≤ d`, `0 ≤ T`,
-`b ≠ d` and `x` individuals at time `0`,
-`B(T) = (b x e^{(b-d)T} / (b - d)) (1 - e^{-(b-d)T})`: `B(T)` is the count
-`b x e^{(b-d)T} / (b - d)` less the fraction `e^{-(b-d)T}` of it. -/
+/-- **The expected number of births against `b x e^{(b-d)T} / (b - d)`.** For `0 ≤ b`, `0 ≤ d`,
+`0 ≤ T`, `b ≠ d` and `x` individuals at time `0`,
+`B(T) = (b x e^{(b-d)T} / (b - d)) (1 - e^{-(b-d)T})`. When `d < b`, `0 < e^{-(b-d)T} ≤ 1`, so
+`B(T)` is the count `b x e^{(b-d)T} / (b - d)` less the fraction `e^{-(b-d)T}` of it, and that
+count is the large-time form of `B(T)` (`tendsto_expectedBirths_div`). -/
 theorem expectedBirths_eq_mul_one_sub (hb : 0 ≤ b) (hd : 0 ≤ d) (hT : 0 ≤ T) (hbd : b ≠ d)
     (x : ℕ) : expectedBirths b d T x =
       b * x * exp ((b - d) * T) / (b - d) * (1 - exp (-((b - d) * T))) := by
