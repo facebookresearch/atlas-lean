@@ -75,7 +75,8 @@ variable {ι : Type*} [Fintype ι]
 /-! ### The model -/
 
 /-- The Malthusian fitness `m i = b i - d i` of class `i`: its birth rate minus its death rate,
-the net per-capita growth rate of the class (Basener and Sanford 2018, §3.1). -/
+the net intrinsic growth rate of the class (Basener and Sanford 2018, §3.1). Without mutation it is
+the per-capita growth rate of the class (`field_noMutation`). -/
 def malthusianFitness (b d : ι → ℝ) (i : ι) : ℝ := b i - d i
 
 /-- The rate `B_i^in = ∑ j, b j f i j P j` at which individuals are born into class `i`, at class
@@ -94,13 +95,13 @@ an offspring of class `i`. -/
 def field (b d : ι → ℝ) (f : ι → ι → ℝ) (P : ι → ℝ) (i : ι) : ℝ := birthsIn b f P i - d i * P i
 
 /-- The class frequencies `P i / ∑ j, P j`, the composition `P / |P|` of a population with class
-sizes `P`. -/
+sizes `P` (`0` when `∑ j, P j = 0`). -/
 noncomputable def frequency (P : ι → ℝ) (i : ι) : ℝ := P i / ∑ j, P j
 
 /-- The mutational term `(1 / |P|) ∑ i, (B_i^in - B_i^out) (m_i - m̄)` of the fundamental
 theorem with mutations (Basener and Sanford 2018, eq. (3.4)), at class sizes `P` with total size
 `|P| = ∑ i, P i`, Malthusian fitnesses `m = b - d` and mean fitness `m̄` under the frequencies
-`P / |P|`. -/
+`P / |P|` (`0` when `|P| = 0`). -/
 noncomputable def mutationalTerm (b d : ι → ℝ) (f : ι → ι → ℝ) (P : ι → ℝ) : ℝ :=
   (∑ i, P i)⁻¹ * ∑ i, (birthsIn b f P i - birthsOut b P i) *
     (malthusianFitness b d i - meanFitness (frequency P) (malthusianFitness b d))
@@ -206,9 +207,10 @@ theorem mutationalTerm_noMutation [DecidableEq ι] (b d P : ι → ℝ) :
     mutationalTerm b d (fun i j => if i = j then 1 else 0) P = 0 := by
   simp [mutationalTerm, birthsIn_noMutation]
 
--- If mutation moves births toward below-average classes (net flux `B^in - B^out ≥ 0` into every
--- class with `m i < m̄` and `≤ 0` into every class with `m i > m̄`), the mutational term is
--- `≤ 0`, and `< 0` as soon as some class with `m i ≠ m̄` has nonzero net flux.
+-- For `|P| > 0`: if mutation moves births toward below-average classes (net flux
+-- `B^in - B^out ≥ 0` into every class with `m i < m̄` and `≤ 0` into every class with `m i > m̄`),
+-- the mutational term is `≤ 0`, and `< 0` as soon as some class with `m i ≠ m̄` has nonzero net
+-- flux.
 theorem mutationalTerm_nonpos_and_neg {P : ι → ℝ} (hS : 0 < ∑ i, P i)
     (hlow : ∀ i, malthusianFitness b d i < meanFitness (frequency P) (malthusianFitness b d) →
       0 ≤ birthsIn b f P i - birthsOut b P i)
@@ -434,12 +436,12 @@ theorem tendsto_of_isSupportIrreducible [DecidableEq ι] [Nonempty ι] (hb : ∀
   exact hlim
 
 /-- **Fundamental theorem of natural selection with mutations** (Basener and Sanford 2018,
-Theorem 2 and Section 4). Let `ι` be a nonempty finite set of classes, `b` and `d` real birth and
-death rates, `f i j` real numbers, read as the probability that a birth to a parent of class `j`
-produces an offspring of class `i`, and `m = b - d` the Malthusian fitnesses; no sign or
-normalization of `b`, `d` or `f` is assumed except where an item states one. Write `P' = F(P)` for
-the
-fitness-class equation `P_i' = ∑ j, b j f i j P j - d i P i` (`field`),
+Theorem 2; item 8 states, for irreducible `W` and nonnegative nonzero initial data, the long-term
+behaviour that their Section 4 asserts without hypotheses). Let `ι` be a nonempty finite set of
+classes, `b` and `d` real birth and death rates, `f i j` real numbers, read as the probability that
+a birth to a parent of class `j` produces an offspring of class `i`, and `m = b - d` the Malthusian
+fitnesses; no sign or normalization of `b`, `d` or `f` is assumed except where an item states one.
+Write `P' = F(P)` for the fitness-class equation `P_i' = ∑ j, b j f i j P j - d i P i` (`field`),
 `B_i^in = ∑ j, b j f i j P j` and `B_i^out = b i P i` for the rates of births into class `i` and by
 its members, `|P| = ∑ i, P i`, `m̄` and `Var(m)` for the mean and the variance of `m` under the
 frequencies `P / |P|`, and `W` for the matrix with entries `w i j = b j f i j - d i δ i j`.
@@ -450,8 +452,8 @@ frequencies `P / |P|`, and `W` for the matrix with entries `w i j = b j f i j - 
    `|P(t)| ≠ 0`. Then `m̄(P(·))` has the derivative
    `Var(m) + (1 / |P|) ∑ i, (B_i^in - B_i^out) (m_i - m̄)` at `t`, all evaluated at `P(t)`.
    This needs no sign or normalization of `b`, `d` or `f`.
-3. Without mutation the same hypotheses give the derivative `Var(m)`: Fisher's fundamental
-   theorem in its Malthusian form.
+3. Without mutation the mutational term vanishes at every `P`, and the hypotheses of item 2 give
+   the derivative `Var(m)`: Fisher's fundamental theorem in its Malthusian form.
 4. If `∑ i, f i j = 1` for every `j`, the net birth flux `B^in - B^out` sums to zero over the
    classes, so the mutational term `(1 / |P|) ∑ i, (B_i^in - B_i^out) (m_i - m̄)` is the same with
    `m̄` replaced by any constant `c`; in this sense it is a covariance over the classes between the
@@ -487,10 +489,11 @@ theorem fundamental_theorem_with_mutations [DecidableEq ι] [Nonempty ι] (b d :
       HasDerivAt (fun s => meanFitness (frequency (P s)) (malthusianFitness b d))
         (fitnessVariance (frequency (P t)) (malthusianFitness b d) +
           mutationalTerm b d f (P t)) t) ∧
-    (∀ (P : ℝ → ι → ℝ) (t : ℝ),
-      HasDerivAt P (field b d (fun i j => if i = j then 1 else 0) (P t)) t → ∑ i, P t i ≠ 0 →
-      HasDerivAt (fun s => meanFitness (frequency (P s)) (malthusianFitness b d))
-        (fitnessVariance (frequency (P t)) (malthusianFitness b d)) t) ∧
+    ((∀ P : ι → ℝ, mutationalTerm b d (fun i j => if i = j then 1 else 0) P = 0) ∧
+      ∀ (P : ℝ → ι → ℝ) (t : ℝ),
+        HasDerivAt P (field b d (fun i j => if i = j then 1 else 0) (P t)) t → ∑ i, P t i ≠ 0 →
+        HasDerivAt (fun s => meanFitness (frequency (P s)) (malthusianFitness b d))
+          (fitnessVariance (frequency (P t)) (malthusianFitness b d)) t) ∧
     ((∀ j, ∑ i, f i j = 1) → ∀ P : ι → ℝ,
       ∑ i, (birthsIn b f P i - birthsOut b P i) = 0 ∧
       ∀ c : ℝ, mutationalTerm b d f P = (∑ i, P i)⁻¹ *
@@ -529,7 +532,7 @@ theorem fundamental_theorem_with_mutations [DecidableEq ι] [Nonempty ι] (b d :
             Tendsto (fun t => Real.log (∑ i, P t i) / t) atTop (𝓝 lam))) := by
   refine ⟨field_eq_mulVec b d f, field_noMutation b d,
     fun P t hP hS => hasDerivAt_meanFitness hP hS,
-    fun P t hP hS => hasDerivAt_meanFitness_noMutation hP hS,
+    ⟨mutationalTerm_noMutation b d, fun P t hP hS => hasDerivAt_meanFitness_noMutation hP hS⟩,
     fun hf P => ⟨sum_birthsIn_sub_birthsOut hf P, mutationalTerm_eq_of_sum_eq_one hf P⟩,
     fun P hP => fitnessVariance_frequency_nonneg hP _,
     fun P hS hlow hhigh => mutationalTerm_nonpos_and_neg hS hlow hhigh,
