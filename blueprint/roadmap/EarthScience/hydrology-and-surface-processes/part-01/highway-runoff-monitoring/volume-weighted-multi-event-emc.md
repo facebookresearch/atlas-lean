@@ -2,7 +2,7 @@
 
 A small storm and a large storm count equally in a list of events but not in a volume of water. Pooling the water gives a volume-weighted mean of the storm concentrations.
 
-Consider a nonempty finite set of disjoint monitored events at one outlet. Use the same constituent, measurement basis and units throughout. Write $V_i>0$ for each event's runoff volume, $M_i\ge 0$ for its mass, and $c_i=M_i/V_i$ for its [event-mean concentration](event-mean-concentration.md). For the union of these events, the pooled concentration satisfies
+**Theorem.** Consider a nonempty finite set of disjoint monitored events at one outlet. Use the same constituent, measurement basis and units throughout. Write $V_i>0$ for each event's runoff volume, $M_i\ge 0$ for its mass, and $c_i=M_i/V_i$ for its [event-mean concentration](event-mean-concentration.md). Define the pooled concentration over their union to be total mass divided by total volume. Then
 
 $$
 \frac{\sum_i M_i}{\sum_j V_j}=\sum_i \frac{V_i}{\sum_j V_j}\,c_i.

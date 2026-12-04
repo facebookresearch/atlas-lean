@@ -2,13 +2,15 @@
 
 A runoff event carries sediment through an outlet. Its load is a mass, not a concentration: an interval of dilute but high flow can carry more sediment than a short, concentrated pulse.
 
-Fix one outlet, one suspended-sediment concentration measure and a bounded event interval $[a,b]$, with $a<b$. Let discharge $Q(t)$ in m³/s and concentration $C(t)$ in kg/m³ be finite, measurable and nonnegative, with $Q$ and $CQ$ integrable. The **event sediment load** in kilograms is
+**Definition.** Fix one outlet, one suspended-sediment concentration measure and a bounded event interval $[a,b]$, with $a<b$. Let discharge $Q(t)$ in m³/s and concentration $C(t)$ in kg/m³ be finite, measurable and nonnegative, with $Q$ and $CQ$ integrable. The **event sediment load** in kilograms is
 
 $$
 M=\int_a^b C(t)Q(t)\,dt.
 $$
 
-Over a finite partition into disjoint time intervals, let $V_i$ be the integral of discharge on interval $i$. On each interval with $V_i>0$, let $c_i$ be the interval sediment mass divided by $V_i$. Then $M=\sum_{i:V_i>0} c_i V_i$: the integral is additive over the partition, and a zero-volume interval carries no mass since its nonnegative discharge vanishes almost everywhere. No concentration reading is needed for a dry interval. If the whole period is dry, its load is zero.
+## Accounting over subintervals
+
+**Remark.** For a finite partition of $[a,b]$ into disjoint time intervals, let $V_i$ be the integral of discharge on interval $i$. On each interval with $V_i>0$, let $c_i$ be the interval sediment mass divided by $V_i$. Then $M=\sum_{i:V_i>0} c_i V_i$: the integral is additive over the partition, and a zero-volume interval carries no mass since its nonnegative discharge vanishes almost everywhere. No concentration reading is needed for a dry interval. If the whole period is dry, its load is zero.
 
 ## From samples to a mass estimate
 
