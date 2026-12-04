@@ -27,7 +27,8 @@ be a normal contraction (`C 0 = 0`, `|C s - C t| ≤ |s - t|`). For `u` of finit
 @[expose] public section
 
 /-- For nonnegative weights `b`, `c` and a normal contraction `C` (`C 0 = 0`, `1`-Lipschitz), the graph energy
-`∑' b (u x - u y)² + 2 ∑' c (u x)²` does not increase when `u` is replaced by `C ∘ u`. -/
+`∑' b (u x - u y)² + 2 ∑' c (u x)²` does not increase when `u` is replaced by `C ∘ u`, provided
+both the edge-square family and the potential-square family are summable. -/
 theorem tsum_graphEnergy_comp_le_of_lipschitz
   {V : Type*}
   (b : V → V → ℝ) (c : V → ℝ) (C : ℝ → ℝ) (u : V → ℝ)

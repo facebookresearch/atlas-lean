@@ -28,9 +28,9 @@ open Set NNReal
 
 namespace LipschitzOnWith
 
-/-- If `f` is Lipschitz on a convex `K` and `L ‖y - x‖ < ‖f y - f x‖` for `x ≠ y ∈ K`, some point
-`x₀ ∈ K` and unit direction `e` give growth `‖f (x₀ + t e) - f x₀‖ ≥ L' t` for an `L' > L` and all small
-`t > 0`, with `x₀ + t e ∈ K`. -/
+/-- If `f` is Lipschitz on a convex `K` and, for `L > 0`, `L ‖y - x‖ < ‖f y - f x‖` for
+`x ≠ y ∈ K`, some point `x₀ ∈ K` and unit direction `e` give growth
+`‖f (x₀ + t e) - f x₀‖ ≥ L' t` for an `L' > L` and all small `t > 0`, with `x₀ + t e ∈ K`. -/
 theorem exists_unit_direction_growth_of_lt_norm_sub {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E]
     {K : Set E} (hK : Convex ℝ K)

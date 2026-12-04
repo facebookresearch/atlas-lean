@@ -15,7 +15,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Kummer's test for series of positive terms
 
-These proofs are adapted from the formalization of Vyacheslav M. Abramov's
+These proofs are adapted from a prior formalization of Vyacheslav M. Abramov's
 *Extension of the Bertrand–De Morgan test and its application*
 ([arXiv:1901.05843v7](https://arxiv.org/abs/1901.05843v7)), in
 `FormalizedPapers.Analysis.Abramov2019.BertrandDeMorgan.ExtendedTest`.

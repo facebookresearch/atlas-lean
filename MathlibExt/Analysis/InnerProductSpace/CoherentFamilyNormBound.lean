@@ -14,8 +14,8 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 /-!
 # Norm bounds for coherent families of unit vectors
 
-Let `v 0, …, v (L-1)` be unit vectors in a complex inner product space with mutual coherence at most `ε`
-(`‖⟪v i, v j⟫‖ ≤ ε` for `i ≠ j`). Then for all coefficients `x`,
+Let `v 0, …, v (L-1)` be unit vectors in a complex inner product space with mutual coherence at most
+`ε ≥ 0` (`‖⟪v i, v j⟫‖ ≤ ε` for `i ≠ j`). Then for all coefficients `x`,
 `|‖∑ x i • v i‖² - ∑ ‖x i‖²| ≤ L ε ∑ ‖x i‖²` (a Gershgorin-type restricted-isometry bound).
 
 ## Main declarations
@@ -27,7 +27,8 @@ Let `v 0, …, v (L-1)` be unit vectors in a complex inner product space with mu
 
 open Finset BigOperators Complex
 
-/-- For unit vectors with pairwise `‖⟪v i, v j⟫‖ ≤ ε`, `|‖∑ x i • v i‖² - ∑ ‖x i‖²| ≤ L ε ∑ ‖x i‖²`. -/
+/-- For `ε ≥ 0` and unit vectors with pairwise `‖⟪v i, v j⟫‖ ≤ ε`,
+`|‖∑ x i • v i‖² - ∑ ‖x i‖²| ≤ L ε ∑ ‖x i‖²`. -/
 theorem abs_norm_sum_smul_sq_sub_le_of_coherence {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E]
     (L : ℕ) (ε : ℝ) (hε : 0 ≤ ε)

@@ -26,8 +26,8 @@ Let `S : Xd → X` and `R : X → Xd` be continuous linear maps with `S ∘ R = 
 
 namespace ContinuousLinearMap
 
-/-- If `S ∘ R = id`, then `S ∘ A = B ∘ S` if and only if `A = R ∘ B ∘ S + A₀` for some `A₀` with
-`S ∘ A₀ = 0`. -/
+/-- If continuous linear maps `S`, `R`, `A`, `B` satisfy `S ∘ R = id`, then `S ∘ A = B ∘ S` if and
+only if `A = R ∘ B ∘ S + A₀` for some continuous linear map `A₀` with `S ∘ A₀ = 0`. -/
 theorem comp_eq_comp_iff_eq_add_of_comp_eq_id
     {𝕜 X Xd : Type*}
     [NontriviallyNormedField 𝕜]

@@ -109,8 +109,8 @@ private lemma exists_unit_mul_eq_norm (z : ℂ) :
 
 namespace InnerProductSpace
 
-/-- For unit vectors `a`, `b`, the greatest value of `‖⟪a, x⟫‖ ^ 2 * ‖⟪b, x⟫‖ ^ 2` over unit `x` is
-`(1 + ‖⟪a, b⟫‖) ^ 2 / 4`. -/
+/-- For unit vectors `a`, `b` in a complex inner product space (complex scalars), the greatest value
+of `‖⟪a, x⟫‖ ^ 2 * ‖⟪b, x⟫‖ ^ 2` over unit `x` is `(1 + ‖⟪a, b⟫‖) ^ 2 / 4`. -/
 theorem isGreatest_norm_inner_sq_mul_norm_inner_sq {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     (a b : V) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
     IsGreatest

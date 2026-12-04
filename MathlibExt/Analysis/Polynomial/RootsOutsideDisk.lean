@@ -17,7 +17,8 @@ import Mathlib.RingTheory.Polynomial.ScaleRoots
 For every `r > 0` there is `C > 0` such that every nonzero `P : ℤ[X]` has at most
 `C * (log ‖P‖∞ + 1)` complex roots (with multiplicity) of absolute value greater than `1 + r / 2`,
 where `‖P‖∞` is the largest absolute value of a coefficient. The proof compares the product of
-`max 1 |ρ⁻¹ z|` over the roots with the sup norm of the rescaled polynomial.
+`max 1 |ρ⁻¹ z|` over the roots with the sup norm of the rescaled polynomial, as distinct from
+the sup norm of the original coefficients.
 
 ## Main results
 

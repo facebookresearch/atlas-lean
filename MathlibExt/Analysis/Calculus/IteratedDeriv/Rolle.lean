@@ -14,7 +14,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 /-!
 # Iterated Rolle's theorem
 
-Copied from this repository's
+Copied from a prior formalization in
 `FormalizedPapers/Analysis/DickeSeelmannVeselic2022/HermiteUncertainty/Main.lean`.
 See Dicke, Seelmann, and Veselić,
 *Uncertainty principle for Hermite functions and null-controllability with sensor sets of

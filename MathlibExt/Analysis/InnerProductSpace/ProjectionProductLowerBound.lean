@@ -16,7 +16,8 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 For orthogonal projections `P`, `Q` (idempotent and self-adjoint linear maps) on a complex inner
 product space and a unit vector `ψ`, `Re ⟪ψ, Q (P ψ)⟫ ≥ -1 / 8`, and the bound is attained in
 `ℂ²`. Writing `⟪ψ, Q P ψ⟫ = ⟪Q ψ, P ψ⟫` and expanding `‖P ψ + Q ψ - ψ / 2‖² ≥ 0`-type estimates
-gives the bound; two rank-one projections onto lines at angle `2π / 3` attain it.
+gives the bound; it is attained by two rank-one projections whose chosen generators have inner
+product `−1/2` (the principal angle between their unoriented lines is `π / 3`).
 
 ## Main results
 

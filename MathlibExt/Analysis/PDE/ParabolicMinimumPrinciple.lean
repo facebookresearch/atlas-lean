@@ -20,7 +20,7 @@ This file gives a comparison theorem for a scalar function on a time interval an
 the whole real line. The proof adds a positive quadratic barrier in space,
 uses a compact rectangle, and then removes the barrier.
 
-The proof is adapted from this repository's formalization of Auffinger and Chen's
+The proof is adapted from a prior formalization of Auffinger and Chen's
 paper *The Parisi formula has a unique minimizer* (arXiv:1402.5132),
 `FormalizedPapers/Probability/AuffingerChen2014/Parisi/StrictConvexity.lean`.
 -/

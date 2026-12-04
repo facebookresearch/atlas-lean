@@ -27,8 +27,8 @@ open scoped RealInnerProductSpace
 
 namespace LinearMap
 
-/-- For a skew-adjoint `J` with `J ∘ J = -1` and self-adjoint `A`, `B`, `⟪J (A x), B x⟫ = 0` for all
-`x` iff `(J ∘ A) ∘ (J ∘ B) = (J ∘ B) ∘ (J ∘ A)`. -/
+/-- In a real inner product space, for a skew-adjoint `J` with `J ∘ J = -1` and self-adjoint `A`,
+`B`, `⟪J (A x), B x⟫ = 0` for all `x` iff `(J ∘ A) ∘ (J ∘ B) = (J ∘ B) ∘ (J ∘ A)`. -/
 theorem inner_comp_eq_zero_iff_commute_of_complexStructure
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (J A B : E →ₗ[ℝ] E)

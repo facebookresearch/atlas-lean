@@ -24,7 +24,7 @@ For nonnegative weights `w` summing to `1` and vectors `v i` in a real inner pro
 
 @[expose] public section
 
-/-- For nonnegative weights summing to `1`,
+/-- For a finite real family and nonnegative weights summing to `1`,
 `∑ i, ∑ j, w i * w j * ⟪v i, v j⟫ - ∑ i, w i * ⟪v i, v i⟫ ≤ 0`. -/
 theorem sum_sum_mul_inner_le_sum_mul_inner_self
     {ι E : Type*} [Fintype ι]

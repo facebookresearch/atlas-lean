@@ -27,7 +27,7 @@ The Kantorovich modification rounds each grid value multiplied by its binomial c
 to an integer. We express the resulting polynomial in Mathlib's Bernstein basis and prove
 necessary endpoint conditions for simultaneous uniform convergence on the unit interval.
 
-The proof is copied from this repository's formalization of Borislav R. Draganov's paper
+The proof is copied from a prior formalization of Borislav R. Draganov's paper
 *Simultaneous approximation by Bernstein polynomials with integer coefficients*,
 arXiv:1804.08248v2, Theorem 3.2. The original Lean development is
 `FormalizedPapers/Analysis/Draganov2018/IntegerBernstein/SimultaneousApproximation.lean`.

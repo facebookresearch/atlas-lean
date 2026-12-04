@@ -27,7 +27,7 @@ point of the convex hull of a set of reals is below some point of the set.
 
 open Set
 
-/-- If `f` is bounded above on the nonempty set `S`, then
+/-- If `f` is a real linear functional bounded above on the nonempty set `S`, then
 `sSup (f '' convexHull ℝ S) = sSup (f '' S)`. -/
 theorem LinearMap.sSup_image_convexHull {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (f : E →ₗ[ℝ] ℝ) (S : Set E) (hne : S.Nonempty) (hbdd : BddAbove (f '' S)) :

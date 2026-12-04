@@ -27,7 +27,8 @@ Let `x' = x - ((⟪a, x⟫ - b) / ‖a‖²) a` be the projection of `x` onto th
 
 open InnerProductSpace
 
-/-- For `a ≠ 0` and `⟪a, x⋆⟫ = b + r`, the projection `x' = x - ((⟪a, x⟫ - b) / ‖a‖²) • a` satisfies
+/-- In a real inner product space, for a nonzero normal `a ≠ 0` and `⟪a, x⋆⟫ = b + r`, the
+projection `x' = x - ((⟪a, x⟫ - b) / ‖a‖²) • a` satisfies
 `‖x' - x⋆‖² = ‖x - x⋆‖² - ⟪a, x - x⋆⟫² / ‖a‖² + r² / ‖a‖²`. -/
 theorem norm_sub_projection_hyperplane_sub_sq {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V]

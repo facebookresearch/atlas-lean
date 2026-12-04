@@ -31,7 +31,8 @@ open scoped InnerProductSpace ComplexOrder
 
 namespace PositiveLinearMap
 
-/-- If a positive functional `ψ` on `H →L[ℂ] H` takes the value `1` on every unitary `π t`, then
+/-- If `π` is a unitary representation of a group `Γ` on `H`, in the sense that each `π t` is
+unitary, and a positive functional `ψ` on `H →L[ℂ] H` takes the value `1` on every `π t`, then
 `ψ (π t * x) = ψ x` and `ψ (π t * x * star (π t)) = ψ x`. -/
 theorem map_unitary_mul_eq_and_map_conj_eq {Γ H : Type*} [Group Γ] [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H]

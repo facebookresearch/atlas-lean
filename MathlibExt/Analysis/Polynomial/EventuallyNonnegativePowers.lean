@@ -28,7 +28,7 @@ if and only if it has the form `X ^ k * g.comp (X ^ l)`, where `g` is strongly p
 and satisfies the two-sided positive covering property. The case `l = 0` allows positive
 monomials.
 
-The proof is copied from this repository's formalization of Michelen and Sahasrabudhe's paper
+The proof is copied from a prior formalization of Michelen and Sahasrabudhe's paper
 *A Characterization of Polynomials Whose High Powers Have Non-negative Coefficients*
 (arXiv:1910.06890v3), `FormalizedPapers/Analysis/MichelenSahasrabudhe/EventualNonnegativity/Classification.lean`.
 The producer of the supplied Lean proof is unverified.
@@ -83,8 +83,8 @@ private lemma coeffNonnegative_pow {f : ℝ[X]} (hf : ∀ n, 0 ≤ f.coeff n) :
       rw [pow_succ]
       exact coeffNonnegative_mul ih hf
 
-/-- Every natural power of a polynomial with nonnegative coefficients
-has nonnegative coefficients. -/
+/-- A polynomial with nonnegative coefficients has nonnegative coefficients in all sufficiently
+high powers, in the sense of `EventuallyPowCoeffNonneg` (here, in fact, in every power). -/
 public lemma eventuallyPowCoeffNonneg_of_coeff_nonneg {f : ℝ[X]} (hf : ∀ n, 0 ≤ f.coeff n) :
     EventuallyPowCoeffNonneg f := by
   exact ⟨0, fun m _ => coeffNonnegative_pow hf m⟩
@@ -2209,7 +2209,10 @@ private lemma classification_eventuallyNonnegative {f : ℝ[X]}
   · exact (eventuallyNonnegative_expand_iff hl g).mpr (strong_cover_eventuallyNonnegative hs hc)
 
 /-- Theorem 3 of Michelen and Sahasrabudhe: classification of nonconstant real polynomials
-whose sufficiently high powers have only nonnegative coefficients. Natural exponents include zero. -/
+whose sufficiently high powers have only nonnegative coefficients. The iff is: `f` is eventually
+nonnegative exactly when there are naturals `k, l` (with `l = 0` available, e.g. for monomials)
+and a polynomial `g` with `f = X ^ k * g.comp (X ^ l)`, `StronglyPositiveOnCircles g`, and
+`PositiveCoeffCover g`. -/
 public theorem eventuallyPowCoeffNonneg_iff (f : ℝ[X]) (hf : ¬ ∃ a : ℝ, f = C a) :
     EventuallyPowCoeffNonneg f ↔
       ∃ (k l : ℕ) (g : ℝ[X]), f = X ^ k * g.comp (X ^ l) ∧

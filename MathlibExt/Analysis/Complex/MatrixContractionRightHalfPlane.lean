@@ -18,9 +18,11 @@ Let `T` be a bounded matrix-valued function, holomorphic on the open right half-
 continuous up to the imaginary axis. If `T (y * I)` is unitary for every real `y`, then `T z` is a
 contraction on the closed right half-plane: `T z * (T z)ᴴ ≤ 1`.
 
-The `L²` operator norm of `T` is at most `1` on the imaginary axis and bounded on the real axis, so
-the Phragmén–Lindelöf principle for the right half-plane gives `‖T z‖ ≤ 1`, which is equivalent to
-`T z * (T z)ᴴ ≤ 1` in the Loewner order.
+The `L²` operator norm of `T` is at most `1` on the imaginary axis and bounded on the closed right
+half-plane, hence on the nonnegative real ray, so the Phragmén–Lindelöf principle for the right
+half-plane gives `‖T z‖ ≤ 1` for `z` in the closed right half-plane, which is equivalent to
+`T z * (T z)ᴴ ≤ 1` in the Loewner order. The growth estimate is the boundedness on the closed
+right half-plane used in the proof.
 
 ## Main results
 
@@ -34,9 +36,10 @@ open scoped ComplexOrder Matrix.Norms.L2Operator MatrixOrder
 
 namespace Matrix
 
-/-- A bounded matrix function, holomorphic on `{0 < re z}` and continuous on its closure, with
-unitary values `T (y * I) * (T (y * I))ᴴ = 1` on the imaginary axis satisfies
-`T z * (T z)ᴴ ≤ 1` for every `z` with `0 ≤ re z`. -/
+/-- A matrix function for a nonempty finite square matrix, bounded on the closed right
+half-plane, holomorphic on `{0 < re z}` and continuous on its closure, with unitary values
+`T (y * I) * (T (y * I))ᴴ = 1` on the imaginary axis, satisfies `T z * (T z)ᴴ ≤ 1` for every
+`z` with `0 ≤ re z`. -/
 theorem mul_conjTranspose_le_one_of_unitary_imaginary_axis {n : Type} [Fintype n]
     [DecidableEq n] [Nonempty n] (T : ℂ → Matrix n n ℂ)
     (hT : DiffContOnCl ℂ T {z : ℂ | 0 < z.re})

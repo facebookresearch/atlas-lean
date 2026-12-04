@@ -14,8 +14,8 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 /-!
 # Minimisers of cyclically invariant strictly convex functions are constant
 
-Let `f : (Fin n → ℝ) → ℝ` be strictly convex on `S`, with `S` and `f` invariant under the cyclic
-shift of coordinates. Then every minimiser of `f` on `S` has all coordinates equal: by strict
+Let `f : (Fin n → ℝ) → ℝ` with `n > 0` be strictly convex on `S`, with `S` and `f` invariant under
+the cyclic shift of coordinates. Then every minimiser of `f` on `S` has all coordinates equal: by strict
 convexity the minimiser is unique, so it equals its own cyclic shift.
 
 ## Main results
@@ -27,8 +27,8 @@ convexity the minimiser is unique, so it equals its own cyclic shift.
 
 namespace StrictConvexOn
 
-/-- If `f` is strictly convex on `S`, `S` and `f` are invariant under the cyclic shift and `x⋆`
-minimises `f` on `S`, then `x⋆ i = x⋆ j` for all `i`, `j`. -/
+/-- If `n > 0`, `f` is strictly convex on `S`, `S` and `f` are invariant under the cyclic shift and
+`x⋆` minimises `f` on `S`, then `x⋆ i = x⋆ j` for all `i`, `j`. -/
 theorem apply_eq_of_isMinOn_of_cyclic {n : ℕ} (hn : 0 < n) (S : Set (Fin n → ℝ))
     (f : (Fin n → ℝ) → ℝ) (hf : StrictConvexOn ℝ S f)
     (hcycleS : ∀ x ∈ S, (fun i : Fin n => x ⟨(i.val + 1) % n, Nat.mod_lt _ hn⟩) ∈ S)

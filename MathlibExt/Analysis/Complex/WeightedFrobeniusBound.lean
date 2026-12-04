@@ -23,7 +23,8 @@ For complex arrays `b : ρ → σ → ℂ`, `c : σ → τ → ℂ` and real wei
 namespace Complex
 
 open Finset in
-/-- With weights `0 ≤ a s ≤ 1`, `∑_{r,t} ‖∑_s a_s b_{rs} c_{st}‖² ≤ (∑ ‖b‖²) (∑ ‖c‖²)`. -/
+/-- With weights `0 ≤ a s ≤ 1` over finite index sets,
+`∑_{r,t} ‖∑_s a_s b_{rs} c_{st}‖² ≤ (∑ ‖b‖²) (∑ ‖c‖²)`. -/
 theorem sum_norm_sum_ofReal_mul_mul_sq_le {ρ σ τ : Type*} [Fintype ρ] [Fintype σ] [Fintype τ]
     (a : σ → ℝ) (ha0 : ∀ s, 0 ≤ a s) (ha1 : ∀ s, a s ≤ 1)
     (b : ρ → σ → ℂ) (c : σ → τ → ℂ) :

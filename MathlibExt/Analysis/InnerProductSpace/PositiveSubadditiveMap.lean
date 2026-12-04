@@ -18,7 +18,8 @@ Let `F` send a complex vector space `X` to positive operators on a complex inner
 `‖F x - F y‖ ≤ ‖F (x - y)‖`.
 
 The operator inequalities give `-F (x - y) ≤ F x - F y ≤ F (x - y)` in the Loewner order, and the
-norm of a self-adjoint operator is the supremum of its Rayleigh quotients.
+norm of a self-adjoint operator is the supremum of the absolute values of its unit-vector
+Rayleigh quotients.
 
 ## Main results
 

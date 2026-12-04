@@ -24,8 +24,9 @@ constant.
 
 @[expose] public section
 
-/-- If `S` contains the constant functions, is closed under subtraction, and every `f ∈ S` has
-`‖f t‖ ≤ ‖f c‖`, then every `f ∈ S` is constant: `f t = f c`. -/
+/-- In a normed additive commutative group, if `S` contains the constant functions, is closed under
+subtraction, and every `f ∈ S` has `‖f t‖ ≤ ‖f c‖`, then every `f ∈ S` is constant:
+`f t = f c`. -/
 theorem eq_apply_of_forall_norm_le_norm_apply {I : Type*} {E : Type*} [NormedAddCommGroup E]
     (c : I) (S : Set (I → E))
     (hR : ∀ f ∈ S, ∀ t : I, ‖f t‖ ≤ ‖f c‖)

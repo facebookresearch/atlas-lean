@@ -36,7 +36,8 @@ private theorem quadratic_unitary_diagonal {ι : Type*} [Fintype ι] [DecidableE
   simp_rw [mulVec_diagonal, pow_two, mul_left_comm]
 
 /-- Cauchy–Schwarz for a real positive semidefinite matrix and its spectral pseudoinverse,
-on vectors orthogonal to its kernel. -/
+on vectors orthogonal to its kernel: for real positive-semidefinite `X` and `v ⟂ ker X`,
+`(vᵀv)² ≤ (vᵀXv)(vᵀX†v)`. -/
 theorem PosSemidef.sq_dotProduct_self_le_mul_spectralPseudoInverse
     {ι : Type*} [Fintype ι] [DecidableEq ι] {X : Matrix ι ι ℝ} (hX : X.PosSemidef)
     (v : ι → ℝ) (hv : ∀ u : ι → ℝ, X *ᵥ u = 0 → star u ⬝ᵥ v = 0) :

@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 An orthogonally equivariant function of a family of vectors takes values in their span in a
 finite-dimensional real inner product space.
 
-The proof is copied from this repository's formalization of Villar, Hogg, Storey-Fisher, Yao,
+The proof is copied from a prior formalization of Villar, Hogg, Storey-Fisher, Yao,
 and Blum-Smith's paper *Scalars are universal: Equivariant machine learning, structured like
 classical physics* (arXiv:2106.06610v4, Lemma 3),
 `FormalizedPapers/LinearAlgebra/VillarEtAl2021/EquivariantSpan/Main.lean`.

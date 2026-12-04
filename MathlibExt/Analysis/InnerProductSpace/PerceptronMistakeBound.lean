@@ -16,7 +16,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 Novikoff's perceptron convergence bound, with features mapped through a linear isometry `M`.
 Suppose the iterates `u` start at `0` and update `u (n+1) = u n + y n • M (ψ n)` on each of `m`
 mistakes (`y n ⟪u n, M (ψ n)⟫ ≤ 0`), with labels `y n = ±1`, `‖ψ n‖ ≤ R`, and a separator `w`
-with margin `ε ≤ y n ⟪w, M (ψ n)⟫` and `‖w‖ ≤ W`. Then `m ε² ≤ W² R²`: `⟪w, u m⟫ ≥ m ε` grows
+with positive margin `ε > 0` satisfying `ε ≤ y n ⟪w, M (ψ n)⟫` and `‖w‖ ≤ W`. Then `m ε² ≤ W² R²`: `⟪w, u m⟫ ≥ m ε` grows
 linearly while `‖u m‖² ≤ m R²` grows at most linearly.
 -/
 
@@ -26,8 +26,8 @@ open scoped RealInnerProductSpace
 
 namespace InnerProductSpace
 
-/-- **Perceptron mistake bound** (Novikoff): `m` mistakes with margin `ε`, feature norms at most
-`R` and separator norm at most `W` force `m ε² ≤ W² R²`. -/
+/-- **Perceptron mistake bound** (Novikoff): `m` mistakes with positive margin `ε > 0`, feature norms
+at most `R` and separator norm at most `W` force `m ε² ≤ W² R²`. -/
 theorem perceptron_mistake_bound
     {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     (m : ℕ) (ε R W : ℝ)

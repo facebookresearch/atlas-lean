@@ -19,7 +19,7 @@ public import Mathlib.Basic.Real.Basic
 If a convex combination `∑ i, r i • e i` of finitely many elements of an ordered real vector lattice
 vanishes, then the infimum of the `e i` is nonpositive. Mathlib's `Finset.inf_le_centerMass` treats
 linearly ordered targets; here the target is only a lattice (for instance a vector lattice of
-functions), where the infimum is not one of the `e i`.
+functions), where the infimum need not be one of the `e i`.
 
 ## Main declarations
 

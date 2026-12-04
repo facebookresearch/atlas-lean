@@ -30,8 +30,8 @@ one summand would stay in a single summand for all times, contradicting the nont
 open Set
 
 /-- If a strongly continuous one-parameter unitary group `U` permutes finitely many nonzero, closed,
-pairwise orthogonal subspaces at times `a` and `b`, and one of the two permutations is nontrivial,
-then `a / b` is rational. -/
+pairwise orthogonal subspaces at nonzero times `a` and `b`, and one of the two permutations is
+nontrivial, then `a / b` is rational. -/
 theorem exists_rat_eq_div_of_permute_orthogonal_summands
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {ι : Type*} [Finite ι]

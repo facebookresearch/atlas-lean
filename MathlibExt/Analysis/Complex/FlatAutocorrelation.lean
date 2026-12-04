@@ -29,7 +29,7 @@ support is a single point.
 
 namespace Complex
 
-/-- If `v` is supported on the finite set `s`, `∑ i ∈ s, normSq (v i) = 1`, and
+/-- If `v` has nonzero support exactly the finite set `s`, `∑ i ∈ s, normSq (v i) = 1`, and
 `∑ i ∈ s, v i * star (v (i + d)) = 0` for every `d > 0`, then `v` is a unit spike at some `k`. -/
 theorem exists_single_of_autocorrelation_eq_zero
     (v : ℤ → ℂ)

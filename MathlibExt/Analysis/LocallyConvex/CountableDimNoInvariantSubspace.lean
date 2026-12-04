@@ -20,7 +20,7 @@ import Mathlib.RingTheory.Polynomial.Chebyshev
 /-!
 # A complete countably dimensional space without the invariant subspace property
 
-Copied from this repository's formalization of Stanislav Shkarin's paper
+Copied from a prior formalization of Stanislav Shkarin's paper
 *A complete locally convex space of countable dimension admitting an operator with no
 invariant subspaces* (arXiv:1009.2644v1, Theorem 1.3),
 `FormalizedPapers/FunctionalAnalysis/Shkarin2010/InvariantSubspaces/Existence.lean`.
@@ -617,9 +617,9 @@ private lemma invariant_subspaces (M : Submodule ℂ V) (hclosed : IsClosed (M :
 end CountableDimNoInvariantSubspace
 
 open CountableDimNoInvariantSubspace in
-/-- Shkarin's Theorem 1.3: a complete Hausdorff locally convex complex vector space
-of countably infinite Hamel dimension admits an operator with only trivial closed
-invariant subspaces. Local convexity uses the restricted real scalar action.
+/-- Shkarin's Theorem 1.3: there exist a complete Hausdorff locally convex complex vector space
+of countably infinite Hamel dimension and a continuous complex-linear operator on it with only
+trivial closed invariant subspaces. Local convexity uses the restricted real scalar action.
 
 Source: arXiv:1009.2644v1, Theorem 1.3, p. 1 (TeX `cdl.tex`, label `main`). -/
 public theorem exists_complete_countableDim_noInvariantSubspaces :
