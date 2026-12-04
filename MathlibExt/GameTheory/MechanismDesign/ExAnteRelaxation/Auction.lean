@@ -22,6 +22,10 @@ positive density `f i` on `[a i, b i]` with `∫ f i = 1`. A mechanism is a meas
 allocation rule `p` with values in `[0, 1]` and an integrable payment rule `x` on value
 profiles; it is *ex post feasible* when `∑ i, p t i ≤ 1` at every profile `t`. Its interim
 rules are `interimAlloc` and `interimPayment` of `VirtualWelfare`.
+Joint payment integrability supplies integrable slices for almost every own report. The formal
+incentive and rent hypotheses concern the displayed Bochner interim rules at every legal report.
+For their usual economic interpretation, each such slice must be integrable; otherwise the
+Bochner interim payment at that exceptional report is zero by convention.
 
 If the mechanism is Bayesian incentive compatible and interim individually rational for the
 lowest type of every bidder, then its expected revenue is at most `∑ i, R i (q i)`, where
@@ -164,7 +168,9 @@ theorem interimAlloc_mem_Icc (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeas
 variable (f : ι → ℝ → ℝ) (a b : ι → ℝ)
 
 /-- **Per-bidder revenue bound.** Under the hypotheses of `integral_sum_payment_le_sum`,
-bidder `i`'s expected payment is at most `R i` at its ex ante sale probability. -/
+bidder `i`'s expected payment is at most `R i` at its ex ante sale probability.
+Joint payment integrability is enough for the inequality on the Bochner interim rules. Reading
+all report-specific payments as expectations also requires integrability at every legal report. -/
 theorem integral_payment_le_revenueBound (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1)
@@ -203,7 +209,9 @@ independent bidders with continuous positive densities on compact intervals, eve
 whose interim rules are Bayesian incentive compatible, with measurable allocations in `[0, 1]`,
 integrable payments and nonnegative lowest-type interim utilities, earns
 `E[∑ i, x i] ≤ ∑ i, R i (E[p i])` for any concave curves `R i` on `[0, 1]` with `R i 0 ≥ 0`
-lying above every posted-price point `(S v, v S v)` of bidder `i`. -/
+lying above every posted-price point `(S v, v S v)` of bidder `i`.
+Joint payment integrability is enough for the inequality on the Bochner interim rules. Reading
+all report-specific payments as expectations also requires integrability at every legal report. -/
 theorem integral_sum_payment_le_sum (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1)
@@ -242,7 +250,9 @@ theorem isExAnteFeasible_integral_alloc (μ : Measure (ι → ℝ)) [IsProbabili
 /-- **Optimal revenue is at most the ex ante relaxation.** Under the hypotheses of
 `integral_sum_payment_le_sum`, an ex post feasible mechanism (`∑ i, p t i ≤ 1` at every
 profile) earns at most the ex ante revenue of the curves `R`, provided the ex ante program of
-`R` is bounded above (as it is when each `R i` is bounded on `[0, 1]`). -/
+`R` is bounded above (as it is when each `R i` is bounded on `[0, 1]`).
+Joint payment integrability is enough for the inequality on the Bochner interim rules. Reading
+all report-specific payments as expectations also requires integrability at every legal report. -/
 theorem integral_sum_payment_le_exAnteRevenue (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1)
@@ -267,7 +277,9 @@ theorem integral_sum_payment_le_exAnteRevenue (hab : ∀ i, a i < b i)
 curves.** If every `R i` is a revenue curve of `f i` (`IsDensityRevenueCurve`) and concave on
 `[0, 1]` (regularity), and the ex ante program is bounded above, every ex post feasible,
 Bayesian incentive-compatible, interim individually rational mechanism earns at most
-`exAnteRevenue R` (Alaei et al. 2019, §2). -/
+`exAnteRevenue R` (Alaei et al. 2019, §2).
+Joint payment integrability is enough for the inequality on the Bochner interim rules. Reading
+all report-specific payments as expectations also requires integrability at every legal report. -/
 theorem integral_sum_payment_le_exAnteRevenue_of_regular (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1)
