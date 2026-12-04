@@ -10,6 +10,8 @@ $$
 L\dot i+Ri+K\omega=u,\qquad J\dot\omega+b\omega=Ki.
 $$
 
+For the geared stage take $\omega=\omega_m$, the **motor-shaft** speed, with $J=J_m+J_L/G^2$ and $b=b_m+b_L/G^2$ referred to that shaft. The load speed is $\omega_m/G$, not the output of the same transfer function with $J$ and $b$ referred to the load.
+
 With zero initial current and speed, its voltage-to-**speed** transfer function is the rational function
 
 $$
@@ -22,7 +24,7 @@ That is, $\Omega(s)=P(s)U(s)$ where the one-sided transforms and derivative rule
 
 ## Depends on
 
-- [Geared stage model](benchtop-positioning-stage-model.md). For the geared stage take $\omega=\omega_m$, the **motor-shaft** speed, with $J=J_m+J_L/G^2$ and $b=b_m+b_L/G^2$ referred to that shaft. The load speed is $\omega_m/G$, not the output of the same transfer function with $J$ and $b$ referred to the load.
+- [Geared stage model](benchtop-positioning-stage-model.md)
 - [Inertia referred to either shaft](reflected-inertia-through-a-rigid-gear.md). Viscous drag is referred to that coordinate by the same squared speed ratio.
 - [Armature voltage equation](../../electromagnetism-and-circuits/circuit-theory/energy-balance-of-a-dc-motor/motor-inductor-law-iff.md)
 - [One-sided Laplace transform](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace.md)
