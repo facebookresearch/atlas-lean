@@ -29,7 +29,10 @@ compared with the neutral value `1 / N`.
   `!![2, 2; 1, 4]` (`ρ_A` above, `ρ_B` below) and `!![4, 1; 2, 2]` (`ρ_A` below, `ρ_B` above).
 
 The neutral case `w = 0` gives `π i = i / N`, and the fitnesses of the game with `N = 3`,
-`w = 1/2` and `!![1, 2; 3, 4]` are the ones the model prescribes.
+`w = 1/2` and `!![1, 2; 3, 4]` are the ones the model prescribes. Two tests apply the results:
+`moranGame_fixation_graph_shapes` gives the crossing index `2 = N - 1` of the `N = 3` example
+with `!![23/4, 33/4; 10, 1]`, and `fixation_lt_div_of_dominance_B` puts the whole graph of the
+game with `N = 4` and `!![1, 1; 2, 1]` below the neutral line.
 -/
 
 namespace DomainsTest.Biology.Ecology.MoranGameGraphShapes
@@ -92,6 +95,30 @@ example : ratio 3 4 1 2 2 1 1 = 1 / 2 ∧ ratio 3 4 1 2 2 1 2 = 5 / 4 ∧
     fixation 3 4 1 2 2 1 1 = 5 / 23 ∧ 1 - fixation 3 4 1 2 2 1 2 = 8 / 23 := by
   norm_num [ratio, fixation, scale, rho, up, down, fitA, fitB, Finset.sum_range_succ,
     Finset.prod_range_succ]
+
+/-! ### Applying the results -/
+
+-- In the dominance scenario `B ←← A`, here with `N = 4` and the pay-off matrix `!![1, 1; 2, 1]`
+-- at `w = 1`, where `r 1 = 3/4` and `r 3 = 1/2`, the graph is below the neutral line at every
+-- interior state.
+example : ∀ i, 1 ≤ i → i < 4 → fixation 4 1 1 2 1 1 i < (i : ℝ) / 4 := by
+  intro i hi0 hi4
+  refine fixation_lt_div_of_dominance_B (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ hi0 hi4
+  · norm_num [ratio, fitA, fitB]
+  · norm_num [ratio, fitA, fitB]
+
+-- The crossing index of the `N = 3` example of the page, with `w = 1` and the pay-off matrix
+-- `!![23/4, 33/4; 10, 1]`, is the unique index in `{2}`, that is, `N - 1`: the bounds
+-- `2 ≤ ibar < 3` of the stating theorem leave no other value.
+example : ∃! ibar : ℕ, 2 ≤ ibar ∧ ibar < 3 ∧
+    (∀ i, 1 ≤ i → i < ibar → (i : ℝ) / 3 ≤ fixation 3 (23 / 4) (33 / 4) 10 1 1 i) ∧
+    ∀ i, ibar ≤ i → i < 3 → fixation 3 (23 / 4) (33 / 4) 10 1 1 i < (i : ℝ) / 3 := by
+  obtain ⟨hr1, hr2, hA, hB, -⟩ := crossing_at_pred_example
+  have H := moranGame_fixation_graph_shapes (N := 3) (a := 23 / 4) (b := 33 / 4) (c := 10)
+    (d := 1) (w := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  exact (H.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hr1 hr2).2.1 hA hB
 
 -- The neutral case `w = 0` gives the fixation probabilities `i / N`.
 example : fixation 4 1 2 3 4 0 1 = 1 / 4 ∧ fixation 4 1 2 3 4 0 2 = 2 / 4 ∧
