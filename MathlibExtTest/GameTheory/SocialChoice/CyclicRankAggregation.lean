@@ -32,14 +32,14 @@ the library objects themselves:
 * `MathlibExt.GameTheory.SocialChoice.ElectionControl.pluralityRule` and
   `MathlibExt.GameTheory.Matching.StableMechanism.rankOrder`.
 
-The library scores filter with classical decidability, so `decide` cannot evaluate them.
-Every ballot here is instead built from a rank vector with `rankOrder`, whose relation is the
-computable `ρ a < ρ b`. The extensional bridges `supporters_eq_rank`, `majorityPrefers_iff_rank`,
-`netPreference_eq_rank`, `rankAbove_eq_rank`, `scoringScore_eq_rank`, `bordaScore_eq_rank`,
-`copelandScore_eq_rank`, `kendallTau_eq_rank` and `fixtureAgreement_eq_rank` rewrite each score
-into a count over rank vectors, which the kernel evaluates. The six labeled rankings of `Fin 3`
-(`Label.order`) are written out by hand as fixtures and checked against the profile
-(`condorcetProfile_eq_labels`), not derived from `CondorcetCycle.crank`.
+The labeled and split-ballot fixtures use `rankOrder`: `a` ranks above `b` when its rank vector
+value is smaller. The library cycle defines its comparisons with `CondorcetCycle.crank`;
+`condorcetProfile_eq_labels` proves its three ballots equal the corresponding labeled fixtures.
+`relabel` instead transports an input ballot's comparisons along the inverse permutation.
+
+The library scores use classically decidable filters. `supporters_eq_rank` identifies the set
+of voters supporting a comparison. Taking its cardinality gives a tally; the score and agreement
+lemmas then express the quantities tested here using rank vectors that the kernel can evaluate.
 
 * Week 2: all six pairwise supporter counts (2 against 1 in each direction, including the
   reverse count `C` over `B` that the library module does not state), the margins, and an even
@@ -109,8 +109,7 @@ theorem filter_univ_congr_rank {α : Type*} [Fintype α] {p q : α → Prop} {_ 
     Finset.univ.filter p = Finset.univ.filter q :=
   Finset.filter_congr fun x _ => h x
 
-/-- The profile whose voter `i` ranks the alternatives by the rank vector `ρ i`
-(rank `0` is the top). -/
+/-- Voter `i` ranks alternatives by the values of `ρ i`, with lower values ranked higher. -/
 def ofRanks {V : Type*} (ρ : V → Fin 3 → ℕ) (hρ : ∀ i, Function.Injective (ρ i)) :
     Profile (Fin 3) V :=
   fun i => rankOrder (ρ i) (hρ i)
@@ -131,7 +130,7 @@ section Bridges
 
 variable {V : Type*} [Fintype V] {P : Profile (Fin 3) V} {ρ : V → Fin 3 → ℕ}
 
-/-- `supporters` as a count over rank vectors. -/
+/-- The supporters of `a` over `b` are exactly the voters whose rank vectors put `a` before `b`. -/
 theorem supporters_eq_rank (hP : ∀ i a b, (P i).lt a b ↔ ρ i a < ρ i b) (a b : Fin 3) :
     supporters P a b = Finset.univ.filter fun i => ρ i a < ρ i b :=
   filter_univ_congr_rank fun i => hP i a b
@@ -322,7 +321,7 @@ theorem cycle_counts :
   simp only [supporters_eq_rank condorcetProfile_lt_crank]
   decide
 
-/-- The reverse count that the library states nowhere: one voter ranks `C` above `B`. -/
+/-- Voter `2` is the only voter in the cycle who ranks `C` above `B`. -/
 theorem cycle_supporters_21 : supporters condorcetProfile 2 1 = {2} := by
   rw [supporters_eq_rank condorcetProfile_lt_crank]
   decide
