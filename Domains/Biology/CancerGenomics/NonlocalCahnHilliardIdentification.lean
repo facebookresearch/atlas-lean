@@ -46,14 +46,16 @@ nonlocal term, together with the trivial solutions of the linearized and adjoint
 
 * Functions on `Q` are curried, `u t x`, with time first; `cyl Ω T = Ioo 0 T ×ˢ Ω`. Integrals over
   `Q` and `Ω` are Lebesgue (Bochner) integrals, taken to be `0` when the integrand is not
-  integrable; every predicate below requires the integrability that makes its integrals genuine.
-* Time derivatives are encoded by primitives: `u ∈ H¹(0,T;L²(Ω))` with `u(0) = u₀` means
-  `u t x = u₀ x + ∫₀ᵗ ∂ₜu s x ds` for a.e. `(t, x) ∈ Q`, with `∂ₜu ∈ L²(Q)` and `u₀ ∈ L²(Ω)`;
-  backward primitives encode terminal values.
-* Spatial weak derivatives on `Q` are tested against `C^∞` functions with compact support in `Q`
-  and require local integrability of both function and witness. A Neumann Laplacian is tested
-  against `C^∞` functions with compact support in `(0, T) × ℝᵈ`, which need not vanish on `∂Ω`:
-  this is the Green-formula form of `Δu = L` together with `∂ₙu = 0`.
+  integrable. `IsWeakSpacePartial` requires local integrability on `Q` of the function and its
+  witness; `HasL2Gradient`, `IsNeumannLaplacian`, the primitives and `HasDualTimeDeriv` require
+  `L²(Q)` (and, for initial or terminal values, `L²(Ω)`) membership of what they integrate;
+  `MemH2On` and `MemW21On` require `L²` and `L¹` membership of the function and its witnesses.
+* Time derivatives are encoded by primitives: `u t x = u₀ x + ∫₀ᵗ ut s x ds` for a.e.
+  `(t, x) ∈ Q`, with `ut ∈ L²(Q)` and `u₀ ∈ L²(Ω)`; backward primitives
+  `u t x = uT x - ∫ₜᵀ ut s x ds` carry terminal values.
+* Spatial weak derivatives on `Q` are tested against `C^∞` functions with compact support in `Q`.
+  A Neumann Laplacian is tested against `C^∞` functions with compact support in `(0, T) × ℝᵈ`,
+  which need not vanish on `(0, T) × ∂Ω` (a Green-formula identity).
 * `F` is relevant on `(-ℓ, ℓ)` with `ℓ ∈ (0, ∞]`; `F'` and `F''` are `deriv F` and
   `deriv (deriv F)`.
 * A control is `u = (P, χ, η, C) ∈ ℝ × ℝ × ℝ × ℝ`, read as `u.1 = P`, `u.2.1 = χ`,
@@ -116,7 +118,7 @@ noncomputable def spaceDeriv (i : Fin d) (ψ : ℝ × E d → ℝ) (p : ℝ × E
 /-- **Space-time test function.** `ψ : ℝ × ℝᵈ → ℝ` is `C^∞`, compactly supported, with support in
 `U`. Smoothness is `ContDiff ℝ ∞`, not the analytic `ContDiff ℝ ⊤`.
 
-Source: Rocca–Scarpa–Signori, arXiv:2009.11159, Section 2.1 (weak formulations). -/
+Source: used for the weak forms of (3.53)–(3.57) in Rocca–Scarpa–Signori, arXiv:2009.11159. -/
 def IsCylTest (U : Set (ℝ × E d)) (ψ : ℝ × E d → ℝ) : Prop :=
   ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧ tsupport ψ ⊆ U
 
@@ -152,9 +154,9 @@ def IsNeumannLaplacian (Ω : Set (E d)) (T : ℝ) (u : ℝ → E d → ℝ) (Du 
       ∫ p in cyl Ω T, L p.1 p.2 * ψ p = -∫ p in cyl Ω T, ∑ i, Du i p.1 p.2 * spaceDeriv i ψ p
 
 /-- **Forward primitive.** `u₀ ∈ L²(Ω)`, `ut ∈ L²(Q)` and `u t x = u₀ x + ∫₀ᵗ ut s x ds` for a.e.
-`(t, x) ∈ Q`: `u ∈ H¹(0,T;L²(Ω))` with time derivative `ut` and initial value `u(0) = u₀`.
+`(t, x) ∈ Q`.
 
-Source: Rocca–Scarpa–Signori, arXiv:2009.11159, Section 2.1 (`H¹(0,T;H)`, initial data). -/
+Source: Rocca–Scarpa–Signori, arXiv:2009.11159, (1.10), (2.13) and (2.16) (`H¹(0,T;H)`). -/
 def IsForwardPrimitive (Ω : Set (E d)) (T : ℝ) (u : ℝ → E d → ℝ) (u₀ : E d → ℝ)
     (ut : ℝ → E d → ℝ) : Prop :=
   MemLp u₀ 2 (volume.restrict Ω) ∧
@@ -162,7 +164,7 @@ def IsForwardPrimitive (Ω : Set (E d)) (T : ℝ) (u : ℝ → E d → ℝ) (u�
     ∀ᵐ p ∂(volume.restrict (cyl Ω T)), u p.1 p.2 = u₀ p.2 + ∫ s in (0 : ℝ)..p.1, ut s p.2
 
 /-- **Backward primitive.** `uT ∈ L²(Ω)`, `ut ∈ L²(Q)` and `u t x = uT x - ∫ₜᵀ ut s x ds` for a.e.
-`(t, x) ∈ Q`: `u ∈ H¹(0,T;L²(Ω))` with time derivative `ut` and terminal value `u(T) = uT`.
+`(t, x) ∈ Q`.
 
 Source: Rocca–Scarpa–Signori, arXiv:2009.11159, (3.74) (terminal conditions). -/
 def IsBackwardPrimitive (Ω : Set (E d)) (T : ℝ) (u : ℝ → E d → ℝ) (uT : E d → ℝ)
@@ -177,12 +179,13 @@ Source: Rocca–Scarpa–Signori, arXiv:2009.11159, Section 2.1 (`‖·‖ = ‖
 noncomputable def sliceNorm (Ω : Set (E d)) (u : ℝ → E d → ℝ) (t : ℝ) : ℝ≥0∞ :=
   eLpNorm (u t) 2 (volume.restrict Ω)
 
-/-- **Dual time-derivative bound.** For some `K`,
+/-- **Dual time-derivative bound.** `u ∈ L²(Q)` and, for some `K`,
 `|∫_Q u ∂ₜψ| ≤ K (∫_Q ψ² + ∑ᵢ (∂ᵢψ)²)^{1/2}` for every `C^∞` function `ψ` with compact support
-in `(0, T) × ℝᵈ`: the distributional time derivative of `u` lies in `L²(0,T;H¹(Ω)*)`.
+in `(0, T) × ℝᵈ`.
 
-Source: Rocca–Scarpa–Signori, arXiv:2009.11159, Section 2.1 (`H¹(0,T;V*)`). -/
+Source: Rocca–Scarpa–Signori, arXiv:2009.11159, Theorem 3.2 (`H¹(0,T;V*)`). -/
 def HasDualTimeDeriv (Ω : Set (E d)) (T : ℝ) (u : ℝ → E d → ℝ) : Prop :=
+  MemLp (fun p : ℝ × E d => u p.1 p.2) 2 (volume.restrict (cyl Ω T)) ∧
   ∃ K : ℝ, ∀ ψ, IsCylTest (Ioo 0 T ×ˢ univ) ψ →
     |∫ p in cyl Ω T, u p.1 p.2 * timeDeriv ψ p| ≤
       K * Real.sqrt (∫ p in cyl Ω T, (ψ p ^ 2 + ∑ i, spaceDeriv i ψ p ^ 2))
@@ -240,7 +243,7 @@ structure ModelData (d : ℕ) where
   gradJ : Fin d → E d → ℝ
   /-- Half-width of the potential's interval `(-ℓ, ℓ)`. -/
   ℓ : ℝ≥0∞
-  /-- Double-well potential. -/
+  /-- Potential function. -/
   F : ℝ → ℝ
   /-- Proliferation profile. -/
   f : ℝ → ℝ
@@ -333,7 +336,7 @@ A1: `A, B, Pmax, χmax, ηmax, Cmax ≥ 0`; A2: `f ≥ 0` is bounded and Lipschi
 `σS ∈ L^∞(Q)` with `0 ≤ σS ≤ 1` a.e. in `Q`; A4: `0 < ℓ`, `F` is `C⁴` and nonnegative on
 `(-ℓ, ℓ)`, `F'(0) = 0`, and `F'(r) - χmax ηmax r → ±∞` as `r → ±ℓ` from inside; A5: `J` is locally
 integrable with the locally integrable weak gradient `gradJ` (`J ∈ W^{1,1}_loc(ℝᵈ)`), `J` is even
-a.e., `a ≥ 0` on `Ω` (so `a_* ≥ 0`), and the ranges defining `a^*` and `b^*` are bounded above;
+a.e., `a ≥ 0` on `Ω`, and the ranges defining `a^*` and `b^*` are bounded above;
 A7: `J ∈ W^{2,1}(B_R)` with `R = diam Ω`, or `J` is admissible. The convexity condition
 `a_* + F'' ≥ C₀ > 0` of A5 and the range A6 of `ε, τ` are hypotheses of the theorems that use them.
 
@@ -398,18 +401,22 @@ control `u = (P, χ, η, C)`, a triple `(φ, μ, σ)` with time derivatives `φt
 `Dφ, Dμ, Dσ`, Hessian `D2φ`, gradient `Dφt` and Hessian `D2φt` of `φt`, Neumann Laplacians
 `Lμ, Lσ` and a separation level `rStar < ℓ`, such that:
 
-* `φ, μ, σ ∈ H¹(0,T;L²(Ω))` with `φ(0) = φ₀`, `μ(0) = μ₀`, `σ(0) = σ₀` (forward primitives);
-* `φ, φt ∈ L²(0,T;H²(Ω))` (all first and second weak spatial derivatives in `L²(Q)`),
-  `φ ∈ W^{1,∞}(0,T;H¹(Ω))` (ess sup over `t` of the `H¹(Ω)` norms of `φ(t)` and `φt(t)` finite)
-  and `φt ∈ L^∞(Q)`;
-* `η ∂ₙφ = 0`: `η (∫_Q Δφ ψ + ∫_Q ∇φ · ∇ψ) = 0` for every `C^∞` function `ψ` with compact
-  support in `(0, T) × ℝᵈ`, where `Δφ = ∑ᵢ D2φ i i`;
+* `φt, μt, σt` are the time derivatives of forward primitives `φ, μ, σ` with initial values
+  `φ₀, μ₀, σ₀` (`IsForwardPrimitive`);
+* `Dφ`, `Dφt` and `D2φ i`, `D2φt i` are `L²(Q)` gradients of `φ`, `φt` and `Dφ i`, `Dφt i`
+  (`HasL2Gradient`), `ess sup_t (‖φ(t)‖ + ∑ᵢ ‖∂ᵢφ(t)‖ + ‖φt(t)‖ + ∑ᵢ ‖∂ᵢφt(t)‖)` is finite (norms of
+  `L²(Ω)`) and `φt ∈ L^∞(Q)`;
+* `η (∫_Q Δφ ψ + ∫_Q ∇φ · ∇ψ) = 0` for every `C^∞` function `ψ` with compact support in
+  `(0, T) × ℝᵈ`, where `Δφ = ∑ᵢ D2φ i i`;
 * `|φ| ≤ rStar` a.e. in `Q`;
-* `μ, σ ∈ L²(0,T;W) ∩ L^∞(0,T;H¹(Ω)) ∩ L^∞(Q)`, with Neumann Laplacians `Lμ, Lσ`;
+* `Lμ, Lσ` are Neumann Laplacians of `μ, σ` with gradients `Dμ, Dσ` (`IsNeumannLaplacian`),
+  `ess sup_t (‖μ(t)‖ + ∑ᵢ ‖∂ᵢμ(t)‖)` and `ess sup_t (‖σ(t)‖ + ∑ᵢ ‖∂ᵢσ(t)‖)` are finite, and
+  `μ, σ ∈ L^∞(Q)`;
 * a.e. in `Q`: `ε μt + φt - Lμ = (P σ - A) f(φ)`,
   `μ = τ φt + a φ - J * φ + F'(φ) - χ σ` and `σt - Lσ + B (σ - σS) + C σ f(φ) = -η Δφ`.
 
-Source: Rocca–Scarpa–Signori, arXiv:2009.11159, (1.6)–(1.10) and Theorem 2.2, (2.14)–(2.16). -/
+Source: Rocca–Scarpa–Signori, arXiv:2009.11159, (1.6)–(1.10) and the class (2.14)–(2.16) of
+Theorem 2.2. -/
 structure StateSolution (M : ModelData d) (ε τ : ℝ) (φ₀ μ₀ σ₀ : E d → ℝ)
     (u : ℝ × ℝ × ℝ × ℝ) where
   /-- Phase field. -/
@@ -483,8 +490,7 @@ noncomputable def StateSolution.lapφ (S : StateSolution M ε τ φ₀ μ₀ σ�
     ℝ :=
   ∑ i, S.D2φ i i t x
 
-/-- **Terminal phase field.** `S.terminal x = φ₀ x + ∫₀ᵀ φt s x ds`, the value `φ(T, x)` given by
-the primitive of `S`.
+/-- **Terminal phase field.** `S.terminal x = φ₀ x + ∫₀ᵀ φt s x ds`.
 
 Source: Rocca–Scarpa–Signori, arXiv:2009.11159, (1.11) (`φ(T)`). -/
 noncomputable def StateSolution.terminal (S : StateSolution M ε τ φ₀ μ₀ σ₀ u) (x : E d) : ℝ :=
@@ -568,10 +574,11 @@ def IsOptimal (M : ModelData d) (c : CostData d) (S : StateSolution M ε τ φ�
 /-! ## Linearized and adjoint systems -/
 
 /-- **Solution of the linearized system.** For a strong solution `S` with control
-`u = (P, χ, η, C)` and an increment `h = (h_P, h_χ, h_η, h_C)`, a triple `(ξ, ν, ζ)` with
-`ξ ∈ H¹(0,T;L²(Ω)) ∩ L^∞(0,T;H¹(Ω))`, `ξ(0) = 0`, and `ν, ζ ∈ L²(0,T;H¹(Ω))` with time
-derivatives in `L²(0,T;H¹(Ω)*)`, such that, for every `C^∞` function `ψ` with compact support in
-`(-∞, T) × ℝᵈ`,
+`u = (P, χ, η, C)` and an increment `h = (h_P, h_χ, h_η, h_C)`, a triple `(ξ, ν, ζ)` such that
+`ξ` is a forward primitive of `ξt` with initial value `0` with an `L²(Q)` gradient `Dξ` and
+`ess sup_t (‖ξ(t)‖ + ∑ᵢ ‖∂ᵢξ(t)‖)` finite (norms of `L²(Ω)`), `ν, ζ` have `L²(Q)` gradients
+`Dν, Dζ` and dual time-derivative bounds (`HasDualTimeDeriv`), and, for every `C^∞` function `ψ`
+with compact support in `(-∞, T) × ℝᵈ`,
 
 * `-∫_Q (ε ν + ξ) ∂ₜψ + ∫_Q ∇ν · ∇ψ =
   ∫_Q ((P σ - A) f'(φ) ξ + P ζ f(φ) + h_P σ f(φ)) ψ`,
@@ -579,8 +586,8 @@ derivatives in `L²(0,T;H¹(Ω)*)`, such that, for every `C^∞` function `ψ` w
   ∫_Q ∇(η ξ + h_η φ) · ∇ψ`,
 
 and `ν = τ ∂ₜξ + a ξ - J * ξ + F''(φ) ξ - χ ζ - h_χ σ` a.e. in `Q`. Test functions need not vanish
-at `t = 0` or on `(0, T) × ∂Ω`, which is where the initial values `ν(0) = ζ(0) = 0` and the Neumann
-conditions of the source enter.
+at `t = 0` or on `(0, T) × ∂Ω`; in these forms the values `(ε ν + ξ)(0) = 0` and `ζ(0) = 0` and the
+boundary conditions `∂ₙν = 0` and `∂ₙζ = ∂ₙ(η ξ + h_η φ)` enter weakly.
 
 Source: Rocca–Scarpa–Signori, arXiv:2009.11159, (3.53)–(3.57) and Theorem 3.2. -/
 structure LinearizedSolution (S : StateSolution M ε τ φ₀ μ₀ σ₀ u) (h : ℝ × ℝ × ℝ × ℝ) where
@@ -628,9 +635,12 @@ structure LinearizedSolution (S : StateSolution M ε τ φ₀ μ₀ σ₀ u) (h 
 /-- **Solution of the adjoint system.** For a strong solution `S` with control `u = (P, χ, η, C)`
 and cost data `c`, a triple `(p, q, r)` with time derivatives `pt, qt, rt`, gradients
 `Dp, Dr, Dpt, Drt`, Neumann Laplacians `Lp, Lr` and a terminal value `qT` of `q`, such that
-`p, r ∈ W^{1,∞}(0,T;L²(Ω)) ∩ H¹(0,T;H¹(Ω)) ∩ L^∞(0,T;W)`, `q ∈ H¹(0,T;L²(Ω)) ∩ L^∞(0,T;L²(Ω))`,
-the terminal conditions `p(T) = 0`, `r(T) = 0` and `τ q(T) = βΩ (φ(T) - φΩ)` hold (the source's
-`ε p(T) = 0` and `(p + τ q)(T) = βΩ (φ(T) - φΩ)` for `ε > 0`), and a.e. in `Q`
+`p` and `r` are backward primitives of `pt` and `rt` with terminal value `0`, `q` is a backward
+primitive of `qt` with terminal value `qT`, and `τ qT = βΩ (S.terminal - φΩ)` a.e. in `Ω` (in place
+of the source's `ε p(T) = 0` and `(p + τ q)(T) = βΩ (φ(T) - φΩ)`, for `ε > 0`); `Lp, Lr` are
+Neumann Laplacians of `p, r` with gradients `Dp, Dr`, and `Dpt, Drt` are `L²(Q)` gradients of
+`pt, rt`; `ess sup_t` of `‖p(t)‖ + ‖pt(t)‖ + ∑ᵢ ‖∂ᵢp(t)‖ + ‖Lp(t)‖`, of the same sum for `r`, and of
+`‖q(t)‖` are finite (norms of `L²(Ω)`); and a.e. in `Q`
 
 * `-(∂ₜp + τ ∂ₜq) + a q - J * q + η Δr + F''(φ) q + C σ f'(φ) r - (P σ - A) f'(φ) p =
   βQ (φ - φQ)`,
@@ -990,10 +1000,10 @@ noncomputable def LinearizedSolution.zero (hΩ : volume M.Ω ≠ ⊤)
       ENNReal.zero_lt_top
   memLp_ν := MemLp.zero' (p := 2)
   grad_ν := hasL2Gradient_const hQ 0
-  dual_ν := ⟨0, fun ψ _ => by simp⟩
+  dual_ν := ⟨MemLp.zero' (p := 2), 0, fun ψ _ => by simp⟩
   memLp_ζ := MemLp.zero' (p := 2)
   grad_ζ := hasL2Gradient_const hQ 0
-  dual_ζ := ⟨0, fun ψ _ => by simp⟩
+  dual_ζ := ⟨MemLp.zero' (p := 2), 0, fun ψ _ => by simp⟩
   weak_ν := fun ψ _ => by simp
   eq_ν := ae_of_all _ fun p => by simp [conv]
   weak_ζ := fun ψ _ => by simp

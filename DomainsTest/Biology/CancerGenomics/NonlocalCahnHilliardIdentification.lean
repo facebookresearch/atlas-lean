@@ -22,7 +22,7 @@ Tests for the nonlocal Cahn–Hilliard identification model: a concrete model wi
 quadratic potential and zero proliferation profile on the unit disc satisfies the standing
 assumptions, with `ε₀ = 1/4` for `C₀ = 2`; a nonzero constant state (zero phase field, nutrient
 `1`, chemical potential `-1/2`) solves the state system for the admissible control
-`(1, 1/2, 1, 1)`, with trivial linearized and adjoint solutions (zero increment, zero targets);
+`(1, 1/2, 0, 1)`, with trivial linearized and adjoint solutions (zero increment, zero targets);
 and a weak derivative witness that is not locally integrable is rejected. The constant state has
 no phase-field dynamics: it witnesses satisfiability, not the identification theory.
 -/
@@ -52,8 +52,11 @@ noncomputable def M0 : ModelData 2 where
   σS := fun _ _ => 0
   Pmax := 1
   χmax := 1
-  ηmax := 1
+  ηmax := 0
   Cmax := 1
+
+/-- The test model has no active transport: ηmax = 0. -/
+theorem ηmax_M0 : M0.ηmax = 0 := rfl
 
 theorem volume_Ω_ne_top : volume M0.Ω ≠ ⊤ :=
   measure_ball_lt_top.ne
@@ -84,7 +87,7 @@ theorem assumptions_M0 : Assumptions M0 where
   B_nonneg := le_rfl
   Pmax_nonneg := zero_le_one
   χmax_nonneg := zero_le_one
-  ηmax_nonneg := zero_le_one
+  ηmax_nonneg := le_rfl
   Cmax_nonneg := zero_le_one
   f_nonneg := fun _ => le_rfl
   f_bounded := ⟨0, fun _ => by simp [M0]⟩
@@ -100,23 +103,21 @@ theorem assumptions_M0 : Assumptions M0 where
     change deriv (fun r : ℝ => r ^ 2) 0 = 0
     simp
   F_right := by
-    have h : (fun r : ℝ => deriv (fun r : ℝ => r ^ 2) r - 1 * 1 * r) = id := by
+    have h : (fun r : ℝ => deriv (fun r : ℝ => r ^ 2) r - 1 * 0 * r) = fun r => 2 * r := by
       funext r
       rw [show deriv (fun r : ℝ => r ^ 2) r = 2 * r by simp]
-      change 2 * r - 1 * 1 * r = r
       ring
-    change Tendsto (fun r : ℝ => deriv (fun r : ℝ => r ^ 2) r - 1 * 1 * r) (rightEnd ⊤) atTop
+    change Tendsto (fun r : ℝ => deriv (fun r : ℝ => r ^ 2) r - 1 * 0 * r) (rightEnd ⊤) atTop
     rw [h]
-    simpa [rightEnd] using tendsto_id
+    simpa [rightEnd] using tendsto_id.const_mul_atTop (two_pos : (0 : ℝ) < 2)
   F_left := by
-    have h : (fun r : ℝ => deriv (fun r : ℝ => r ^ 2) r - 1 * 1 * r) = id := by
+    have h : (fun r : ℝ => deriv (fun r : ℝ => r ^ 2) r - 1 * 0 * r) = fun r => 2 * r := by
       funext r
       rw [show deriv (fun r : ℝ => r ^ 2) r = 2 * r by simp]
-      change 2 * r - 1 * 1 * r = r
       ring
-    change Tendsto (fun r : ℝ => deriv (fun r : ℝ => r ^ 2) r - 1 * 1 * r) (leftEnd ⊤) atBot
+    change Tendsto (fun r : ℝ => deriv (fun r : ℝ => r ^ 2) r - 1 * 0 * r) (leftEnd ⊤) atBot
     rw [h]
-    simpa [leftEnd] using tendsto_id
+    simpa [leftEnd] using tendsto_id.const_mul_atBot (two_pos : (0 : ℝ) < 2)
   J_locallyIntegrable := locallyIntegrable_const 0
   gradJ_weak := fun _ => ⟨locallyIntegrable_const 0, fun _ _ => by simp [M0]⟩
   J_even := ae_of_all _ fun _ => rfl
@@ -149,8 +150,8 @@ theorem epsZero_M0 : epsZero M0 2 = 1 / 4 := by
   simp only [epsZero, caConst, aLower_M0, aUpper_M0, bUpper_M0]
   norm_num
 
-/-- The admissible control `(P, χ, η, C) = (1, 1/2, 1, 1)`. -/
-noncomputable def u0 : ℝ × ℝ × ℝ × ℝ := (1, 1 / 2, 1, 1)
+/-- The admissible control `(P, χ, η, C) = (1, 1/2, 0, 1)`. -/
+noncomputable def u0 : ℝ × ℝ × ℝ × ℝ := (1, 1 / 2, 0, 1)
 
 theorem u0_mem_Uad : u0 ∈ Uad M0 := by
   simp only [u0, Uad, M0, mem_prod, mem_Icc]
@@ -233,7 +234,7 @@ theorem terminal_S0 : S0.terminal = fun _ => 0 := by
   funext x
   simp [StateSolution.terminal, S0, StateSolution.ofConst]
 
-example : cost M0 c0 S0.terminal S0.φ u0 = 13 / 8 := by
+example : cost M0 c0 S0.terminal S0.φ u0 = 9 / 8 := by
   rw [terminal_S0]
   simp [cost, penalty, c0, u0, S0, StateSolution.ofConst]
   norm_num
@@ -248,7 +249,7 @@ noncomputable def adj0 : AdjointSolution c0 S0 :=
     (ae_of_all _ fun _ => by simp [c0, S0, StateSolution.ofConst])
     (ae_of_all _ fun x => by simp [c0, terminal_S0])
 
-example : viLhs c0 S0 adj0 (0, 0, 0, 0) = -13 / 4 := by
+example : viLhs c0 S0 adj0 (0, 0, 0, 0) = -9 / 4 := by
   simp [viLhs, c0, u0, adj0, AdjointSolution.zero]
   norm_num
 

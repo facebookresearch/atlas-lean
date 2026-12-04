@@ -16,10 +16,11 @@ public import Domains.Biology.CancerGenomics.NonlocalCahnHilliardIdentification
 
 Rocca, Scarpa and Signori's main theorem for the identification problem `(CP)_{ε,τ}` of
 `Domains.Biology.CancerGenomics.NonlocalCahnHilliardIdentification`, with both regularizations
-`ε ∈ (0, ε₀)` and `τ ∈ (0, 1)` in force: the state system is well posed in the strong sense, the
-identification problem has a minimizer, the control-to-state map is Fréchet differentiable on the
-admissible box with the linearized system as derivative, the adjoint system is well posed, and
-every optimal control satisfies the first-order variational inequality.
+`ε ∈ (0, ε₀)` and `τ ∈ (0, 1)` in force and without active transport (`ηmax = 0`): the state
+system is well posed in the strong sense, the identification problem has a minimizer, the
+control-to-state map is Fréchet differentiable on the admissible box with the linearized system as
+derivative, the adjoint system is well posed, and every optimal control satisfies the first-order
+variational inequality.
 
 ## References
 
@@ -40,9 +41,10 @@ namespace WantedExt.Biology.CancerGenomics.NonlocalCahnHilliardIdentificationWan
 /-- **Parameter identification in the nonlocal Cahn–Hilliard tumour model** (Rocca, Scarpa and
 Signori, Theorems 2.2, 3.1, 3.2, 3.3, 3.4 and 3.6). Let the model data `M` satisfy the standing
 assumptions (`Assumptions M`: `d ∈ {2, 3}`, `Ω` a smooth bounded domain, `T > 0` and A1–A5, A7),
-let the cost data `c` satisfy C1–C3 (`c.Admissible M`), let `C₀ > 0` with `a_* + F''(r) ≥ C₀` for
-every `r ∈ (-ℓ, ℓ)`, let `0 < ε < ε₀` (`epsZero M C₀`) and `0 < τ < 1` (A6), and let the initial
-data `(φ₀, μ₀, σ₀)` satisfy (2.13) with level `r₀` (`InitialData M φ₀ μ₀ σ₀ r₀`). Then:
+with no active transport, `ηmax = 0` (so every admissible control has `η = 0`), let the cost data
+`c` satisfy C1–C3 (`c.Admissible M`), let `C₀ > 0` with `a_* + F''(r) ≥ C₀` for every
+`r ∈ (-ℓ, ℓ)`, let `0 < ε < ε₀` (`epsZero M C₀`) and `0 < τ < 1` (A6), and let the initial data
+`(φ₀, μ₀, σ₀)` satisfy (2.13) with level `r₀` (`InitialData M φ₀ μ₀ σ₀ r₀`). Then:
 
 1. **Well-posedness.** For every `u ∈ U_ad` there is a strong solution of the state system, and
    any two agree a.e. on `Q`.
@@ -72,7 +74,8 @@ Signori), Theorem 3.1 (minimizer), Theorems 3.2 and 3.3 (linearized system and F
 differentiability), Theorem 3.4 (adjoint system) and Theorem 3.6 (variational inequality (3.77)).
 -/
 public theorem_wanted nonlocalCahnHilliard_parameterIdentification {d : ℕ} (M : ModelData d)
-    (c : CostData d) (hM : Assumptions M) (hc : c.Admissible M) {C₀ : ℝ} (hC₀ : 0 < C₀)
+    (c : CostData d) (hM : Assumptions M) (hη : M.ηmax = 0) (hc : c.Admissible M) {C₀ : ℝ}
+    (hC₀ : 0 < C₀)
     (hconv : ∀ r ∈ potentialDomain M.ℓ, C₀ ≤ aLower M + deriv (deriv M.F) r)
     {ε τ : ℝ} (hε : 0 < ε) (hεε₀ : ε < epsZero M C₀) (hτ : 0 < τ) (hτ₁ : τ < 1)
     {φ₀ μ₀ σ₀ : E d → ℝ} {r₀ : ℝ} (h₀ : InitialData M φ₀ μ₀ σ₀ r₀) :
