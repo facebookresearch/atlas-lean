@@ -97,11 +97,10 @@ adversary's actions `B` may differ, `B = A` being the source's case: an MDP is a
 adversary has a single action, while its agent may have several. The two players draw their
 actions independently given the history, which the source does not state. The source leaves the
 start state of `Opt(Π(ε, T))` unspecified; here it is an argument, and `Opt(Π(ε, T))` is the
-supremum of the guaranteed values over `Π(ε, T)`. Infima and suprema are
-`⨅` and `⨆` in `ℝ`, which are `0` for an empty family, and the lower limit is `Filter.liminf`.
-States and actions lie in one universe, as `MarkovDecision.History` takes its two types in one
-universe. The law of the play is that of the sequences of states and joint actions, the payoffs
-being functions of them.
+supremum of the guaranteed values over `Π(ε, T)`. Infima and suprema are `⨅` and `⨆` in `ℝ`,
+which are `0` for an empty family, and the lower limit is `Filter.liminf`. States and actions lie
+in one universe, as `MarkovDecision.History` takes its two types in one universe. The law of the
+play is that of the sequences of states and joint actions, the payoffs being functions of them.
 
 ## References
 
