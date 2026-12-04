@@ -10,10 +10,8 @@ module
 
 public import MathlibExt.GameTheory.EvolutionaryGame
 public import Mathlib.Data.Set.Basic
-public import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -260,12 +258,15 @@ private theorem equilibriumGood_cases (h0 : 0 < μ) (h1 : μ ≤ 1 / 2) (s : Act
     refine ⟨Or.inl rfl, Or.inr ?_⟩
     simp only [goodRecord, sub_self, sub_zero, div_one]
 
+-- For `0 < μ ≤ 1/2`, the equilibrium fraction of good individuals lies strictly between `0` and
+-- `1`.
 private theorem equilibriumGood_pos_lt_one (h0 : 0 < μ) (h1 : μ ≤ 1 / 2) (s : ActionRule) :
     0 < equilibriumGood μ n s ∧ equilibriumGood μ n s < 1 := by
   rcases equilibriumGood_cases (n := n) h0 h1 s with ⟨-, -, h⟩ | ⟨-, h | h⟩ <;> rw [h] <;>
     constructor <;> linarith
 
--- A strict best reply against each reputation makes an action rule evolutionarily stable.
+-- For `0 < μ ≤ 1/2`, an action rule whose prescribed action is the unique best score against each
+-- reputation is evolutionarily stable.
 private theorem isEvolutionarilyStable_of_score (h0 : 0 < μ) (h1 : μ ≤ 1 / 2) {s : ActionRule}
     (hs : ∀ J X, X ≠ s J → score b c α β μ n s J X < score b c α β μ n s J (s J)) :
     EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) s := by
@@ -294,6 +295,7 @@ private theorem isEvolutionarilyStable_of_score (h0 : 0 < μ) (h1 : μ ≤ 1 / 2
       nlinarith [hg0.le, sub_nonpos.2 (hle .G)]
     linarith
 
+-- A strategy that another strategy beats against it is not evolutionarily stable.
 private theorem not_isEvolutionarilyStable_of_lt {X : Type*} {E : X → X → ℝ} {s t : X}
     (h : E s s < E t s) : ¬ EvolutionaryGame.IsEvolutionarilyStable E s := by
   intro hs
@@ -302,12 +304,13 @@ private theorem not_isEvolutionarilyStable_of_lt {X : Type*} {E : X → X → �
     exact lt_irrefl _ h
   rcases hs t ht with h' | ⟨h', -⟩ <;> linarith
 
+-- A strategy `s` is not evolutionarily stable when some `t ≠ s` earns at least as much as `s`
+-- against `s`, and `s` earns at most as much as `t` against `t`.
 private theorem not_isEvolutionarilyStable_of_le {X : Type*} {E : X → X → ℝ} {s t : X}
     (ht : t ≠ s) (h₁ : E s s ≤ E t s) (h₂ : E s t ≤ E t t) :
     ¬ EvolutionaryGame.IsEvolutionarilyStable E s := by
   intro hs
   rcases hs t ht with h' | ⟨-, h'⟩ <;> linarith
-
 
 private theorem actionRule_ne {x y x' y' : Action} (h : x ≠ x' ∨ y ≠ y') :
     actionRule x y ≠ actionRule x' y' := by
@@ -316,7 +319,8 @@ private theorem actionRule_ne {x y x' y' : Action} (h : x ≠ x' ∨ y ≠ y') :
   · exact h (congrFun he .G)
   · exact h (congrFun he .B)
 
--- The payoff advantage of the mutant `t` among residents `s`, with the scores written out.
+-- The payoff advantage of the mutant `t` among residents `s`, with the scores written out (no
+-- hypotheses).
 private theorem invasionPayoff_sub' (t s : ActionRule) :
     invasionPayoff b c α β μ n t s - invasionPayoff b c α β μ n s s =
       (equilibriumGood μ n s * (cost c α (s .G) - cost c α (t .G) +
@@ -329,7 +333,8 @@ private theorem invasionPayoff_sub' (t s : ActionRule) :
   simp only [score]
   ring
 
--- Unconditional cooperation is never evolutionarily stable: unconditional defectors earn more.
+-- For `c > 0` and `0 < μ ≤ 1/2`, unconditional cooperation is not evolutionarily stable:
+-- unconditional defectors earn more.
 private theorem not_isEvolutionarilyStable_CC (hc : 0 < c) (h0 : 0 < μ) (h1 : μ ≤ 1 / 2) :
     ¬ EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) (actionRule .C .C) := by
   apply not_isEvolutionarilyStable_of_lt (t := actionRule .D .D)
@@ -340,7 +345,8 @@ private theorem not_isEvolutionarilyStable_CC (hc : 0 < c) (h0 : 0 < μ) (h1 : �
     sub_zero] at hd
   nlinarith
 
--- Unconditional defection is always evolutionarily stable.
+-- For `c > 0`, `α > 0` and `0 < μ ≤ 1/2`, unconditional defection is evolutionarily stable under
+-- every norm.
 private theorem isEvolutionarilyStable_DD (hc : 0 < c) (hα : 0 < α) (h0 : 0 < μ)
     (h1 : μ ≤ 1 / 2) :
     EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) (actionRule .D .D) := by
@@ -357,8 +363,8 @@ private theorem invasionPayoff_sub_of_uniform (t : ActionRule) (x : Action) :
   rw [invasionPayoff_sub']
   simp only [actionRule_G, actionRule_B, sub_self, mul_zero, zero_mul, add_zero]
 
--- Against `CD` residents, a donor that defects gains `c` and loses the residents' benefit `b`
--- times the social resolution, so `CD` needs `c < q b`.
+-- For `b > 0`, `c > 0` and `0 < μ ≤ 1/2`, if `CD` is evolutionarily stable then `c < q b`:
+-- otherwise unconditional defectors, who save `c` and lose at most `q b`, do at least as well.
 private theorem lt_of_isEvolutionarilyStable_CD (hb : 0 < b) (hc : 0 < c) (h0 : 0 < μ)
     (h1 : μ ≤ 1 / 2)
     (h : EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n)
@@ -386,10 +392,10 @@ private theorem lt_of_isEvolutionarilyStable_CD (hb : 0 < b) (hc : 0 < c) (h0 : 
     simp only [actionRule_G, actionRule_B, cost] at hd
     nlinarith [mul_nonneg hg0'.le hc.le]
 
-
--- Under a norm that rewards cooperating with good recipients and defecting against bad ones,
--- punishes defecting against good ones and, when punishing costs no more than cooperating,
--- punishing them, `CD` is evolutionarily stable when `c < q b`.
+-- For `c > 0`, `α > 0` and `0 < μ ≤ 1/2`, under a norm that gives a good reputation for
+-- cooperating with good recipients and for defecting against bad ones, and a bad one for
+-- defecting against good ones and, when `α ≤ c`, for punishing them, `CD` is evolutionarily
+-- stable when `c < q b`.
 private theorem isEvolutionarilyStable_CD (hc : 0 < c) (hα : 0 < α) (h0 : 0 < μ)
     (h1 : μ ≤ 1 / 2) (hCG : n .C .G = .G) (hDG : n .D .G = .B) (hDB : n .D .B = .G)
     (hPG : α ≤ c → n .P .G = .B) (hq : c < (1 - 2 * μ) * b) :
@@ -413,8 +419,9 @@ private theorem isEvolutionarilyStable_CD (hc : 0 < c) (hα : 0 < α) (h0 : 0 < 
   · nlinarith
   · nlinarith
 
--- Against `CP` residents, `CP` needs `c < q (b + β)`, else defecting against good recipients
--- pays, and `α < q (b + β)`, else defecting against bad recipients pays.
+-- For `b > 0`, `β > 0` and `0 < μ ≤ 1/2`, if `CP` is evolutionarily stable then `c < q (b + β)`,
+-- else defecting against good recipients does as well, and `α < q (b + β)`, else defecting
+-- against bad recipients does as well.
 private theorem lt_of_isEvolutionarilyStable_CP (hb : 0 < b) (hβ : 0 < β) (h0 : 0 < μ)
     (h1 : μ ≤ 1 / 2)
     (h : EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n)
@@ -478,10 +485,10 @@ private theorem lt_of_isEvolutionarilyStable_CP (hb : 0 < b) (hβ : 0 < β) (h0 
         nlinarith [mul_nonneg hqb hD0, mul_nonneg hqb (sub_nonneg.2 hP1), mul_nonneg hq hβ.le]
       nlinarith [mul_nonneg (sub_nonneg.2 hg1'.le) (neg_nonneg.2 key)]
 
--- Under a norm that rewards cooperating with good recipients and punishing bad ones, gives a
--- bad reputation for defecting, for punishing good recipients when punishing costs no more
--- than cooperating, and for cooperating with bad recipients when cooperating costs no more
--- than punishing, `CP` is evolutionarily stable when `c < q (b + β)` and `α < q (b + β)`.
+-- For `c > 0`, `α > 0` and `0 < μ ≤ 1/2`, under a norm that gives a good reputation for
+-- cooperating with good recipients and for punishing bad ones, and a bad one for defecting, for
+-- punishing good recipients when `α ≤ c` and for cooperating with bad ones when `c ≤ α`, `CP` is
+-- evolutionarily stable when `c < q (b + β)` and `α < q (b + β)`.
 private theorem isEvolutionarilyStable_CP (hc : 0 < c) (hα : 0 < α) (h0 : 0 < μ)
     (h1 : μ ≤ 1 / 2) (hCG : n .C .G = .G) (hDG : n .D .G = .B) (hDB : n .D .B = .B)
     (hPB : n .P .B = .G) (hPG : α ≤ c → n .P .G = .B) (hCB : c ≤ α → n .C .B = .B)
@@ -513,8 +520,8 @@ private theorem eq_G_of_ne_B {r : Reputation} (h : r ≠ .B) : r = .G := by
   · rfl
   · exact absurd rfl h
 
--- `CD` is not evolutionarily stable when the norm rewards defecting against good recipients as
--- it rewards cooperating with them.
+-- For `c > 0` and `0 < μ ≤ 1/2`, `CD` is not evolutionarily stable when the norm gives a good
+-- reputation both for cooperating with and for defecting against good recipients.
 private theorem not_isEvolutionarilyStable_CD_of_DG (hc : 0 < c) (h0 : 0 < μ) (h1 : μ ≤ 1 / 2)
     (hCG : n .C .G = .G) (hDG : n .D .G = .G) :
     ¬ EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) (actionRule .C .D) := by
@@ -526,8 +533,8 @@ private theorem not_isEvolutionarilyStable_CD_of_DG (hc : 0 < c) (h0 : 0 < μ) (
     sub_zero] at hd
   nlinarith [mul_pos hg0 hc]
 
--- `CD` is not evolutionarily stable when punishing costs no more than cooperating and the norm
--- rewards punishing good recipients as it rewards cooperating with them.
+-- For `0 < μ ≤ 1/2` and `α ≤ c`, `CD` is not evolutionarily stable when the norm gives a good
+-- reputation both for cooperating with and for punishing good recipients.
 private theorem not_isEvolutionarilyStable_CD_of_PG (h0 : 0 < μ) (h1 : μ ≤ 1 / 2) (hac : α ≤ c)
     (hCG : n .C .G = .G) (hPG : n .P .G = .G) :
     ¬ EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) (actionRule .C .D) := by
@@ -544,8 +551,8 @@ private theorem not_isEvolutionarilyStable_CD_of_PG (h0 : 0 < μ) (h1 : μ ≤ 1
     simp only [actionRule_G, actionRule_B, cost, hCG, hPG, sub_self, mul_zero, add_zero] at hd
     nlinarith [mul_nonneg hg0'.le (sub_nonneg.2 hac)]
 
--- `CP` is not evolutionarily stable when the norm rewards defecting against good recipients as
--- it rewards cooperating with them.
+-- For `c > 0` and `0 < μ ≤ 1/2`, `CP` is not evolutionarily stable when the norm gives a good
+-- reputation both for cooperating with and for defecting against good recipients.
 private theorem not_isEvolutionarilyStable_CP_of_DG (hc : 0 < c) (h0 : 0 < μ) (h1 : μ ≤ 1 / 2)
     (hCG : n .C .G = .G) (hDG : n .D .G = .G) :
     ¬ EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) (actionRule .C .P) := by
@@ -557,8 +564,8 @@ private theorem not_isEvolutionarilyStable_CP_of_DG (hc : 0 < c) (h0 : 0 < μ) (
     sub_zero] at hd
   nlinarith [mul_pos hg0 hc]
 
--- `CP` is not evolutionarily stable when the norm rewards defecting against bad recipients as it
--- rewards punishing them.
+-- For `α > 0` and `0 < μ ≤ 1/2`, `CP` is not evolutionarily stable when the norm gives a good
+-- reputation both for punishing and for defecting against bad recipients.
 private theorem not_isEvolutionarilyStable_CP_of_DB (hα : 0 < α) (h0 : 0 < μ) (h1 : μ ≤ 1 / 2)
     (hPB : n .P .B = .G) (hDB : n .D .B = .G) :
     ¬ EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) (actionRule .C .P) := by
@@ -570,8 +577,8 @@ private theorem not_isEvolutionarilyStable_CP_of_DB (hα : 0 < α) (h0 : 0 < μ)
     sub_zero, zero_add] at hd
   nlinarith [mul_pos (sub_pos.2 hg1) hα]
 
--- `CP` is not evolutionarily stable when punishing costs no more than cooperating and the norm
--- rewards punishing good recipients as it rewards cooperating with them.
+-- For `0 < μ ≤ 1/2` and `α ≤ c`, `CP` is not evolutionarily stable when the norm gives a good
+-- reputation both for cooperating with and for punishing good recipients.
 private theorem not_isEvolutionarilyStable_CP_of_PG (h0 : 0 < μ) (h1 : μ ≤ 1 / 2) (hac : α ≤ c)
     (hCG : n .C .G = .G) (hPG : n .P .G = .G) :
     ¬ EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) (actionRule .C .P) := by
@@ -588,8 +595,8 @@ private theorem not_isEvolutionarilyStable_CP_of_PG (h0 : 0 < μ) (h1 : μ ≤ 1
     simp only [actionRule_G, actionRule_B, cost, sub_self, mul_zero, add_zero] at hd
     nlinarith [mul_nonneg hg0'.le (sub_nonneg.2 hac)]
 
--- `CP` is not evolutionarily stable when cooperating costs no more than punishing and the norm
--- rewards cooperating with bad recipients as it rewards punishing them.
+-- For `0 < μ ≤ 1/2` and `c ≤ α`, `CP` is not evolutionarily stable when the norm gives a good
+-- reputation both for punishing and for cooperating with bad recipients.
 private theorem not_isEvolutionarilyStable_CP_of_CB (h0 : 0 < μ) (h1 : μ ≤ 1 / 2) (hca : c ≤ α)
     (hPB : n .P .B = .G) (hCB : n .C .B = .G) :
     ¬ EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) (actionRule .C .P) := by
@@ -634,12 +641,15 @@ private theorem cooperative_iff (h0 : 0 < μ) (h1 : μ < 1 / 2) {s : ActionRule}
     · rintro ⟨h₂, h₃⟩
       rcases h₁ with h₁ | h₁ <;> simp_all
 
+-- If `0 < x`, `0 < y` and `x < (1 - 2μ) y`, then `μ < 1/2`.
 private theorem lt_half_of_lt_mul {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (h : x < (1 - 2 * μ) * y) :
     μ < 1 / 2 := by
   by_contra hle
   push Not at hle
   nlinarith
 
+-- For `b, c, α > 0` and `0 < μ ≤ 1/2`, a norm stabilizes `CD` if and only if it is a `CD` norm
+-- and `c < q b`.
 private theorem stabilizes_CD_iff (hb : 0 < b) (hc : 0 < c) (hα : 0 < α) (h0 : 0 < μ)
     (h1 : μ ≤ 1 / 2) :
     Stabilizes b c α β μ n (actionRule .C .D) ↔
@@ -661,6 +671,8 @@ private theorem stabilizes_CD_iff (hb : 0 < b) (hc : 0 < c) (hα : 0 < α) (h0 :
       (s := actionRule .C .D) rfl (by decide)).2 ⟨hCG, hDB⟩, ?_⟩
     exact isEvolutionarilyStable_CD hc hα h0 h1 hCG hDG hDB hPG hq
 
+-- For `b, c, α, β > 0` and `0 < μ ≤ 1/2`, a norm stabilizes `CP` if and only if it is a `CP` norm,
+-- `c < q (b + β)` and `α < q (b + β)`.
 private theorem stabilizes_CP_iff (hb : 0 < b) (hc : 0 < c) (hα : 0 < α) (hβ : 0 < β)
     (h0 : 0 < μ) (h1 : μ ≤ 1 / 2) :
     Stabilizes b c α β μ n (actionRule .C .P) ↔
@@ -688,8 +700,8 @@ private theorem stabilizes_CP_iff (hb : 0 < b) (hc : 0 < c) (hα : 0 < α) (hβ 
       (s := actionRule .C .P) rfl (by decide)).2 ⟨hCG, hPB⟩, ?_⟩
     exact isEvolutionarilyStable_CP hc hα h0 h1 hCG hDG hDB hPB hPG hCB hqc hqα
 
--- Of the rules that cooperate with good recipients, only `CD` and `CP` can be evolutionarily
--- stable.
+-- For `c > 0` and `0 < μ ≤ 1/2`, an evolutionarily stable action rule that cooperates with good
+-- recipients is `CD` or `CP`.
 private theorem eq_CD_or_CP_of_isEvolutionarilyStable (hc : 0 < c) (h0 : 0 < μ)
     (h1 : μ ≤ 1 / 2) {s : ActionRule} (hG : s .G = .C)
     (h : EvolutionaryGame.IsEvolutionarilyStable (invasionPayoff b c α β μ n) s) :
@@ -881,6 +893,5 @@ theorem evolutionarilyStable_cooperative_action_rules {b c α β μ : ℝ} (hb :
       cases J <;> cases X <;> simp only [actionRule_G, actionRule_B, cost] at hX
       all_goals first | exact hDG | exact hDB | exact hPG hX.le | exact hCB hX.le |
         (exfalso; linarith)
-
 
 end Domains.Biology.Ecology.IndirectReciprocityPunishment
