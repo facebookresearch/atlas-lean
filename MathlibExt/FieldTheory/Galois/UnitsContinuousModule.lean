@@ -471,8 +471,8 @@ abbrev targetModule (_e : FieldMap K L K' L') :
 The unit map induced by e.extension intertwines the restricted Gal(L′/K′)-action on source
 units with the Galois action on target units, by the automorphism restriction equation. -/
 def coefficientEquivariant (e : FieldMap K L K' L') :
-    DiscreteAbelianAction.EquivariantAddHom (sourceModule.{u, v, w, a, b} e)
-      (targetModule.{u, v, w, a, b} e) :=
+    DiscreteAbelianAction.underlying (sourceModule.{u, v, w, a, b} e) →+[Gal(L'/K')]
+      DiscreteAbelianAction.underlying (targetModule.{u, v, w, a, b} e) :=
   { __ := coefficientAddHom.{u, v, w, a, b} e
     map_smul' := fun h x => by
       apply ULift.ext
