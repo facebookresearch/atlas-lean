@@ -10,7 +10,9 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Order.Filter.Extr
-import Domains.Biology.Dynamics.PlanarStability
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+import MathlibExt.LinearAlgebra.Matrix.HurwitzBlockTriangular
 import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.Analysis.ODE.RectangularInvariant
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -77,8 +79,7 @@ Auxiliary notation: `rate` (`ϱ`), `region`, `IsSolution`, `infectionRisk` (`p_I
   equilibria in the sense of Lyapunov for the forward solutions that start in the state region.
 * Attractors are found by Lyapunov's indirect method
   (`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`): the
-  Jacobians are block triangular, with a planar block treated by
-  `Domains.Biology.Dynamics.PlanarStability`. For `d_e = 0`, the rates above and a response that
+  Jacobians are block triangular (`Matrix.isHurwitz_of_col_two_eq_zero`). For `d_e = 0`, the rates above and a response that
   vanishes at `ψ = 0`, the proof that no state `(0, 0, η)` is an attractor when `ρ > 1` uses
   solutions trapped in boxes (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
 * `p_I(θ) = λ θ / (λ θ + ν)` is the source's Eq. (12), and `c_{v_2} / 0` is read as `∞`, as the
@@ -183,6 +184,31 @@ def region : Set (Fin 3 → ℝ) := {x | 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ x 0 + x 1 �
 def IsSolution (q : ℝ → ℝ → ℝ) (γ : ℝ → Fin 3 → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt γ (field P q (γ t)) t
 
+/-- **Attractor of a vector field on the states of a vaccination game.** For a vector field
+`F` on the states `x = (θ, ψ, η)` (`x 0, x 1, x 2`), the state `x` is an attractor when it lies in
+the state region (`θ, ψ ≥ 0`, `θ + ψ ≤ 1`, `η > 0`), satisfies `F x = 0`, and is locally
+asymptotically stable in the sense of Lyapunov for the forward solutions of `x' = F x` that start
+in the state region: for every `ε > 0` there is `δ > 0` such that every such solution `γ` (a path
+with a two-sided derivative `F (γ t)` at every `t ≥ 0`) with `dist (γ 0) x < δ` stays within `ε`
+of `x` for `t ≥ 0`, and there is `δ > 0` such that every such solution with `dist (γ 0) x < δ`
+tends to `x`. Distances are those of the maximum norm. The notion quantifies over the solutions
+that exist; it does not assert that solutions exist.
+
+Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
+premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Section 4 (the
+attractors of ODE (11), "locally asymptotically stable in the sense of Lyapunov"); V. Singh and
+V. Kavitha, "Stochastic vaccination game among influencers, leader and public",
+arXiv:2304.02380v2 (2023), Section 3 (the attractors of its ODE (2), "locally asymptotically
+stable equilibria in Lyapunov sense"). Standard; not stated in the cited sources: the maximum
+norm. Not stated in the cited sources: the restriction to the solutions that start in the state
+region. -/
+def IsAttractorOf (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) : Prop :=
+  x ∈ region ∧ F x = 0 ∧
+    (∀ ε > 0, ∃ δ > 0, ∀ γ : ℝ → Fin 3 → ℝ, (∀ t, 0 ≤ t → HasDerivAt γ (F (γ t)) t) →
+      γ 0 ∈ region → dist (γ 0) x < δ → ∀ t, 0 ≤ t → dist (γ t) x < ε) ∧
+    ∃ δ > 0, ∀ γ : ℝ → Fin 3 → ℝ, (∀ t, 0 ≤ t → HasDerivAt γ (F (γ t)) t) →
+      γ 0 ∈ region → dist (γ 0) x < δ → Tendsto γ atTop (𝓝 x)
+
 /-- **Attractor of the vaccination game with a premature vaccine.** For a response `q`, the state
 `x = (θ, ψ, η)` is an attractor when it lies in the state region (`θ, ψ ≥ 0`, `θ + ψ ≤ 1`,
 `η > 0`), is an equilibrium of `field P q`, and is locally asymptotically stable in the sense of
@@ -191,19 +217,14 @@ Lyapunov for the forward solutions that start in the state region: for every `ε
 `field P q (γ t)` at every `t ≥ 0`) with `dist (γ 0) x < δ` stays within `ε` of `x` for `t ≥ 0`,
 and there is `δ > 0` such that every such solution with `dist (γ 0) x < δ` tends to `x`.
 Distances are those of the maximum norm. The notion quantifies over the solutions that exist; it
-does not assert that solutions exist.
+does not assert that solutions exist. It is `IsAttractorOf (field P q) x`.
 
 Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Section 4 (the
 attractors of ODE (11), "locally asymptotically stable in the sense of Lyapunov"). Standard; not
 stated in the cited source: the maximum norm. Not stated in the cited source: the restriction to
 the solutions that start in the state region. -/
-def IsAttractor (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop :=
-  x ∈ region ∧ field P q x = 0 ∧
-    (∀ ε > 0, ∃ δ > 0, ∀ γ, IsSolution P q γ → γ 0 ∈ region → dist (γ 0) x < δ →
-      ∀ t, 0 ≤ t → dist (γ t) x < ε) ∧
-    ∃ δ > 0, ∀ γ, IsSolution P q γ → γ 0 ∈ region → dist (γ 0) x < δ →
-      Tendsto γ atTop (𝓝 x)
+def IsAttractor (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop := IsAttractorOf (field P q) x
 
 -- The source's infection risk `p_I(θ) = λ θ / (λ θ + ν)` (division by zero gives `0`).
 noncomputable def infectionRisk (θ : ℝ) : ℝ := P.lam * θ / (P.lam * θ + P.ν)
@@ -214,6 +235,10 @@ noncomputable def sideEffectCost (ψ : ℝ) : ℝ :=
 
 -- The perceived cost of infection `p_I(θ) (c_{I_1} + c_{I_2} d_e θ)`.
 noncomputable def infectionCost (θ : ℝ) : ℝ := infectionRisk P θ * (C.cI1 + C.cI2 * P.de * θ)
+
+-- The minimizers over `[0, 1]` of the affine cost `q ↦ q h + c`, for any real `h` and `c`.
+def affineBestResponses (h c : ℝ) : Set ℝ :=
+  {q | q ∈ Icc (0 : ℝ) 1 ∧ IsMinOn (fun q' => q' * h + c) (Icc 0 1) q}
 
 -- The vaccination incentive `h(θ, ψ) = c_{v_1} + min {c̄_{v_2}, c_{v_2} / ψ} - p_I(θ) (…)`.
 noncomputable def incentive (θ ψ : ℝ) : ℝ := C.cv1 + sideEffectCost C ψ - infectionCost P C θ
@@ -239,8 +264,8 @@ the vaccination probabilities `q ∈ [0, 1]` that minimize `utility P C q θ ψ`
 Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Definition 1
 (the static best-response set `𝓑`). -/
-def bestResponses (θ ψ : ℝ) : Set ℝ :=
-  {q | q ∈ Icc (0 : ℝ) 1 ∧ IsMinOn (fun q' => utility P C q' θ ψ) (Icc 0 1) q}
+noncomputable def bestResponses (θ ψ : ℝ) : Set ℝ :=
+  affineBestResponses (incentive P C θ ψ) (infectionCost P C θ)
 
 -- The response `q(θ, ψ) = min {β s(θ, ψ), 1}` of the policy `π(β)` of the family with shape `s`,
 -- whose untruncated response is `q̃ = β s`; `β = 0` gives the non-vaccinating policy `π(0)`.
@@ -249,6 +274,29 @@ noncomputable def response (s : ℝ → ℝ → ℝ) (β : ℝ) : ℝ → ℝ �
 -- The response `(1 - ε) q + ε p` of a population in which a fraction `ε` of mutants vaccinates
 -- with the constant probability `p` and the others follow the response `q`.
 def mixResponse (q : ℝ → ℝ → ℝ) (p ε : ℝ) : ℝ → ℝ → ℝ := fun θ ψ => (1 - ε) * q θ ψ + ε * p
+
+/-- **ESS-AS for a family of vector fields and a best-response map.** Let `F q` be the vector field
+on the states `x = (θ, ψ, η)` induced by a response `q : ℝ → ℝ → ℝ` and `B θ ψ` the set of static
+best responses at the infected and vaccinated fractions `θ` and `ψ`. A response `q` is an ESS-AS
+at the state `x` when `x` is an attractor of `F q` (`IsAttractorOf`), the equilibrium response
+`q* = q(θ, ψ)` is the unique static best response at `(θ, ψ)` (`B θ ψ = {q*}`), and it stays so
+against every static mutant: for every `p ∈ [0, 1]` there are states `y ε`, tending to `x` as
+`ε → 0⁺`, such that for all small `ε > 0` the state `y ε` is an attractor of `F` at the response
+`(1 - ε) q + ε p` (`mixResponse`), and `{q*}` is the static best-response set at its fractions.
+
+Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
+premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Definition 1
+(ESS-AS) with the mutant population `π_ε(β, q)` of Section 2 and the attractor `Υ̂_ε` of
+Appendix C, Lemma 6; V. Singh and V. Kavitha, "Stochastic vaccination game among influencers,
+leader and public", arXiv:2304.02380v2 (2023), Definition 1 (ESSS), with the combined response
+`ϖ_ε(q)` of Section 3 and the attractor `Υ*_ε` of Appendix A, Lemma 7. Not stated in the cited
+sources: the choice of that attractor as one of a family of attractors tending to `x`. -/
+def IsESSASOf (F : (ℝ → ℝ → ℝ) → (Fin 3 → ℝ) → Fin 3 → ℝ) (B : ℝ → ℝ → Set ℝ)
+    (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop :=
+  IsAttractorOf (F q) x ∧ B (x 0) (x 1) = {q (x 0) (x 1)} ∧
+    ∀ p ∈ Icc (0 : ℝ) 1, ∃ y : ℝ → Fin 3 → ℝ, Tendsto y (𝓝[>] 0) (𝓝 x) ∧
+      ∀ᶠ ε in 𝓝[>] 0, IsAttractorOf (F (mixResponse q p ε)) (y ε) ∧
+        B (y ε 0) (y ε 1) = {q (x 0) (x 1)}
 
 /-- **Evolutionarily stable strategy against static mutations in the premature-vaccine game.**
 A response `q` is an ESS-AS at its limit state `x = (θ, ψ, η)` when `x` is an attractor of
@@ -264,12 +312,10 @@ premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021)
 (ESS-AS), with the mutant population `π_ε(β, q)` of Section 2, whose vaccination term
 `((1 - ε) q + ε p) φ ν` is that of Appendix C, Eq. (26), and whose attractor is the source's
 `Υ̂_ε` of Appendix C, Lemma 6. Not stated in the cited source: the choice of that attractor as
-one of a family of attractors tending to `x`. -/
+one of a family of attractors tending to `x`. It is `IsESSASOf (field P) (bestResponses P C) q x`.
+-/
 def IsESSAS (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop :=
-  IsAttractor P q x ∧ bestResponses P C (x 0) (x 1) = {q (x 0) (x 1)} ∧
-    ∀ p ∈ Icc (0 : ℝ) 1, ∃ y : ℝ → Fin 3 → ℝ, Tendsto y (𝓝[>] 0) (𝓝 x) ∧
-      ∀ᶠ ε in 𝓝[>] 0, IsAttractor P (mixResponse q p ε) (y ε) ∧
-        bestResponses P C (y ε 0) (y ε 1) = {q (x 0) (x 1)}
+  IsESSASOf (field P) (bestResponses P C) q x
 
 -- `ρ = λ / (r + b + d_e)`.
 noncomputable def rho : ℝ := P.lam / (P.r + P.b + P.de)
@@ -296,56 +342,59 @@ theorem utility_sub (q q' θ ψ : ℝ) :
   simp only [utility]
   ring
 
--- A positive incentive makes `0` the unique best response.
-theorem bestResponses_eq_zero {θ ψ : ℝ} (h : 0 < incentive P C θ ψ) :
-    bestResponses P C θ ψ = {0} := by
+-- For `h > 0`, `0` is the only minimizer over `[0, 1]` of `q ↦ q h + c`.
+theorem affineBestResponses_eq_zero {h c : ℝ} (hh : 0 < h) : affineBestResponses h c = {0} := by
   ext q
-  simp only [bestResponses, mem_ofPred_eq, mem_singleton_iff, isMinOn_iff, mem_Icc]
+  simp only [affineBestResponses, mem_ofPred_eq, mem_singleton_iff, isMinOn_iff, mem_Icc]
   constructor
   · rintro ⟨⟨hq0, -⟩, hmin⟩
     have h0 := hmin 0 ⟨le_rfl, zero_le_one⟩
-    have := utility_sub (P := P) (C := C) q 0 θ ψ
     nlinarith
   · rintro rfl
-    refine ⟨⟨le_rfl, zero_le_one⟩, fun q' hq' => ?_⟩
-    have := utility_sub (P := P) (C := C) q' 0 θ ψ
-    nlinarith [hq'.1]
+    exact ⟨⟨le_rfl, zero_le_one⟩, fun q' hq' => by nlinarith [hq'.1]⟩
 
--- A negative incentive makes `1` the unique best response.
-theorem bestResponses_eq_one {θ ψ : ℝ} (h : incentive P C θ ψ < 0) :
-    bestResponses P C θ ψ = {1} := by
+-- For `h < 0`, `1` is the only minimizer over `[0, 1]` of `q ↦ q h + c`.
+theorem affineBestResponses_eq_one {h c : ℝ} (hh : h < 0) : affineBestResponses h c = {1} := by
   ext q
-  simp only [bestResponses, mem_ofPred_eq, mem_singleton_iff, isMinOn_iff, mem_Icc]
+  simp only [affineBestResponses, mem_ofPred_eq, mem_singleton_iff, isMinOn_iff, mem_Icc]
   constructor
   · rintro ⟨⟨-, hq1⟩, hmin⟩
     have h1 := hmin 1 ⟨zero_le_one, le_rfl⟩
-    have := utility_sub (P := P) (C := C) q 1 θ ψ
     nlinarith
   · rintro rfl
-    refine ⟨⟨zero_le_one, le_rfl⟩, fun q' hq' => ?_⟩
-    have := utility_sub (P := P) (C := C) q' 1 θ ψ
-    nlinarith [hq'.2]
+    exact ⟨⟨zero_le_one, le_rfl⟩, fun q' hq' => by nlinarith [hq'.2]⟩
+
+-- If `q ↦ q h + c` has a unique minimizer `q` over `[0, 1]`, then `q = 0` and `h > 0`, or `q = 1`
+-- and `h < 0`.
+theorem eq_of_affineBestResponses_eq_singleton {h c q : ℝ} (hq : affineBestResponses h c = {q}) :
+    (q = 0 ∧ 0 < h) ∨ (q = 1 ∧ h < 0) := by
+  rcases lt_trichotomy h 0 with hneg | hzero | hpos
+  · rw [affineBestResponses_eq_one hneg, singleton_eq_singleton_iff] at hq
+    exact Or.inr ⟨hq.symm, hneg⟩
+  · exfalso
+    have hmem : ∀ q' ∈ Icc (0 : ℝ) 1, q' ∈ affineBestResponses h c := fun q' hq' =>
+      ⟨hq', fun q'' _ => by simp [hzero]⟩
+    have h0 := hmem 0 ⟨le_rfl, zero_le_one⟩
+    have h1 := hmem 1 ⟨zero_le_one, le_rfl⟩
+    rw [hq, mem_singleton_iff] at h0 h1
+    exact zero_ne_one (h0.trans h1.symm)
+  · rw [affineBestResponses_eq_zero hpos, singleton_eq_singleton_iff] at hq
+    exact Or.inl ⟨hq.symm, hpos⟩
+
+-- A positive incentive makes `0` the unique best response.
+theorem bestResponses_eq_zero {θ ψ : ℝ} (h : 0 < incentive P C θ ψ) :
+    bestResponses P C θ ψ = {0} :=
+  affineBestResponses_eq_zero h
+
+-- A negative incentive makes `1` the unique best response.
+theorem bestResponses_eq_one {θ ψ : ℝ} (h : incentive P C θ ψ < 0) :
+    bestResponses P C θ ψ = {1} :=
+  affineBestResponses_eq_one h
 
 -- A unique best response is `0` with a positive incentive or `1` with a negative one.
 theorem eq_of_bestResponses_eq_singleton {θ ψ q : ℝ} (h : bestResponses P C θ ψ = {q}) :
-    (q = 0 ∧ 0 < incentive P C θ ψ) ∨ (q = 1 ∧ incentive P C θ ψ < 0) := by
-  rcases lt_trichotomy (incentive P C θ ψ) 0 with hneg | hzero | hpos
-  · rw [bestResponses_eq_one hneg, singleton_eq_singleton_iff] at h
-    exact Or.inr ⟨h.symm, hneg⟩
-  · exfalso
-    have hmem : ∀ q' ∈ Icc (0 : ℝ) 1, q' ∈ bestResponses P C θ ψ := by
-      intro q' hq'
-      refine ⟨hq', fun q'' _ => ?_⟩
-      have := utility_sub (P := P) (C := C) q' q'' θ ψ
-      simp only [mem_ofPred_eq]
-      rw [hzero, mul_zero, sub_eq_zero] at this
-      exact this.le
-    have h0 := hmem 0 ⟨le_rfl, zero_le_one⟩
-    have h1 := hmem 1 ⟨zero_le_one, le_rfl⟩
-    rw [h, mem_singleton_iff] at h0 h1
-    exact zero_ne_one (h0.trans h1.symm)
-  · rw [bestResponses_eq_zero hpos, singleton_eq_singleton_iff] at h
-    exact Or.inl ⟨h.symm, hpos⟩
+    (q = 0 ∧ 0 < incentive P C θ ψ) ∨ (q = 1 ∧ incentive P C θ ψ < 0) :=
+  eq_of_affineBestResponses_eq_singleton h
 
 /-! ### The vector field near an equilibrium -/
 
@@ -359,24 +408,6 @@ theorem rate_pos (hlam : 0 ≤ P.lam) (hr : 0 ≤ P.r) (hν : 0 ≤ P.ν) (hde :
   have h3 : 0 ≤ P.r * θ := by positivity
   have h4 : 0 ≤ P.de * θ := by positivity
   linarith
-
--- A real `3 × 3` matrix whose last column is `(0, 0, -1)` is Hurwitz when its upper left
--- `2 × 2` block has negative trace and positive determinant.
-private theorem isHurwitz_of_block (J : Matrix (Fin 3) (Fin 3) ℝ) (h02 : J 0 2 = 0)
-    (h12 : J 1 2 = 0) (h22 : J 2 2 = -1) (hτ : J 0 0 + J 1 1 < 0)
-    (hΔ : 0 < J 0 0 * J 1 1 - J 0 1 * J 1 0) : J.IsHurwitz := by
-  intro z hz
-  have hdet : (algebraMap ℂ (Matrix (Fin 3) (Fin 3) ℂ) z - J.map (algebraMap ℝ ℂ)).det =
-      (z + 1) * (z ^ 2 - ((J 0 0 + J 1 1 : ℝ) : ℂ) * z +
-        ((J 0 0 * J 1 1 - J 0 1 * J 1 0 : ℝ) : ℂ)) := by
-    simp [Algebra.algebraMap_eq_smul_one, Matrix.det_fin_three, h02, h12, h22]
-    ring
-  rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not, hdet] at hz
-  rcases mul_eq_zero.1 hz with h | h
-  · have : z = -1 := by linear_combination h
-    rw [this]
-    norm_num
-  · exact MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot.re_neg h hτ hΔ
 
 -- The coordinate projections of the state space.
 private abbrev pr (i : Fin 3) : (Fin 3 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i
@@ -479,7 +510,7 @@ private theorem jac_isHurwitz (hlam : 0 < P.lam) (hν : 0 < P.ν) (hb : 0 < P.b)
   have hkpos : 0 < k := inv_pos.2 hk
   have hcν : 0 ≤ c * P.ν := mul_nonneg hc hν.le
   have hx0l : 0 ≤ x 0 * P.lam := mul_nonneg hx0 hlam.le
-  apply isHurwitz_of_block
+  apply Matrix.isHurwitz_of_col_two_eq_zero
   · simp [jac]
   · simp [jac]
   · simp [jac]
@@ -506,12 +537,13 @@ private theorem jac_isHurwitz (hlam : 0 < P.lam) (hν : 0 < P.ν) (hb : 0 < P.b)
     · have : 0 < x 0 * P.lam * P.b := by positivity
       nlinarith
 
--- An equilibrium in the state region with a Hurwitz Jacobian is an attractor
--- (Lyapunov's indirect method, `globalSolution_decay_of_hasFDerivAt`).
-private theorem isAttractor_of_hasFDerivAt {q : ℝ → ℝ → ℝ} {x : Fin 3 → ℝ}
-    {J : Matrix (Fin 3) (Fin 3) ℝ} (hx : x ∈ region) (h0 : field P q x = 0)
-    (hJ : HasFDerivAt (field P q) (LinearMap.toContinuousLinearMap (Matrix.toLin' J)) x)
-    (hH : J.IsHurwitz) : IsAttractor P q x := by
+-- A zero `x` in the state region of a vector field `F` that is differentiable at `x` with a
+-- Hurwitz Jacobian is an attractor of `F` (Lyapunov's indirect method,
+-- `globalSolution_decay_of_hasFDerivAt`).
+theorem isAttractorOf_of_hasFDerivAt {F : (Fin 3 → ℝ) → Fin 3 → ℝ} {x : Fin 3 → ℝ}
+    {J : Matrix (Fin 3) (Fin 3) ℝ} (hx : x ∈ region) (h0 : F x = 0)
+    (hJ : HasFDerivAt F (LinearMap.toContinuousLinearMap (Matrix.toLin' J)) x)
+    (hH : J.IsHurwitz) : IsAttractorOf F x := by
   obtain ⟨δ, K, α, hδ, hK, hα, hdecay⟩ :=
     MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt h0 hJ hH
   refine ⟨hx, h0, fun ε hε => ⟨min δ (ε / K), lt_min hδ (div_pos hε hK),
@@ -604,7 +636,7 @@ private theorem isAttractor_of_const (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0
     | 1 => rw [field_one hde, h2, zero_div]; rfl
     | 2 => rw [field_two hde, ← h3, sub_self]; rfl
   have hJ := (hasFDerivAt_field_const hde c hx2.ne' hϱ.ne' h1 h2).congr_of_eventuallyEq hfeq
-  exact isAttractor_of_hasFDerivAt ⟨hx0, hx1, hx01, hx2⟩ (hfeq.eq_of_nhds.trans heq) hJ
+  exact isAttractorOf_of_hasFDerivAt ⟨hx0, hx1, hx01, hx2⟩ (hfeq.eq_of_nhds.trans heq) hJ
     (jac_isHurwitz hlam hν hb (mul_pos hx2 hϱ) hc hx0 hA hstrict)
 
 -- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for `c ≥ 0`, if
@@ -862,7 +894,7 @@ private theorem not_isAttractor_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd :
 /-! ### Incentives, responses and branches of equilibria -/
 
 -- The perceived side-effect cost is positive at `ψ ≥ 0` for `c_{v_2}, c̄_{v_2} > 0`.
-private theorem sideEffectCost_pos (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) {ψ : ℝ}
+theorem sideEffectCost_pos (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) {ψ : ℝ}
     (hψ : 0 ≤ ψ) : 0 < sideEffectCost C ψ := by
   unfold sideEffectCost
   split_ifs with h
@@ -879,7 +911,7 @@ private theorem incentive_zero_pos (hcv1 : 0 ≤ C.cv1) (hcv2 : 0 < C.cv2) (hcvB
 
 -- The perceived side-effect cost is continuous within `[0, ∞)` at every `ψ₀ ≥ 0`, for
 -- `c_{v_2}, c̄_{v_2} > 0`.
-private theorem continuousWithinAt_sideEffectCost (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar)
+theorem continuousWithinAt_sideEffectCost (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar)
     {ψ₀ : ℝ} (hψ₀ : 0 ≤ ψ₀) : ContinuousWithinAt (sideEffectCost C) (Ici 0) ψ₀ := by
   rcases hψ₀.eq_or_lt with h | h
   · subst h
@@ -923,7 +955,7 @@ private theorem tendsto_incentive (hlam : 0 ≤ P.lam) (hν : 0 < P.ν) (hcv2 : 
   exact (tendsto_const_nhds.add hside).sub (hcost.tendsto.comp h0)
 
 -- For a continuous shape `s`, where `β s > 1` the response `min {β s, 1}` is `1` nearby.
-private theorem eventually_response_eq_one {s : ℝ → ℝ → ℝ} (hs : Continuous (Function.uncurry s))
+theorem eventually_response_eq_one {s : ℝ → ℝ → ℝ} (hs : Continuous (Function.uncurry s))
     {β : ℝ} {x : Fin 3 → ℝ} (hx : 1 < β * s (x 0) (x 1)) :
     ∀ᶠ y in 𝓝 x, response s β (y 0) (y 1) = 1 := by
   have hs' : Continuous fun y : Fin 3 → ℝ => s (y 0) (y 1) :=
