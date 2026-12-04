@@ -214,6 +214,15 @@ lemma set_lintegral_inter_preimage
   simp_rw [this]
   rw [lintegral_indicator (hX hA), Measure.restrict_restrict (hX hA), inter_comm]
 
+/-- **Splitting off the first set of a finite intersection.** For sets
+$G_0, \dots, G_{m+1}$ in a type $\Omega$,
+$\bigcap_{i=0}^{m+1} G_i = G_0 \cap \bigcap_{i=0}^{m} G_{i+1}$. -/
+private lemma iInter_fin_succ_split {Omega : Type*} {m : Nat} (G : Fin (m + 2) -> Set Omega) :
+    (⋂ i, G i) = G 0 ∩ ⋂ i : Fin (m + 1), G i.succ := by
+  ext omega
+  simp only [mem_iInter, mem_inter_iff]
+  exact Fin.forall_fin_succ
+
 set_option maxHeartbeats 1600000 in
 /-- **Finite-dimensional distributions given the past.** Let $P$ be a probability measure on a
 measurable space $\Omega$, let $X_0, X_1, \dots$ be measurable maps from $\Omega$ to a measurable
@@ -263,18 +272,8 @@ theorem markov_chain_fdd_aux
   | succ m ih =>
     have h_split : (⋂ i : Fin (m + 2), X (j + 1 + ↑i) ⁻¹' A i) =
         (X (j + 1) ⁻¹' A 0) ∩ (⋂ i : Fin (m + 1), X (j + 2 + ↑i) ⁻¹' A i.succ) := by
-      ext omega
-      simp only [mem_iInter, mem_inter_iff, mem_preimage]
-      constructor
-      · intro h
-        exact ⟨by have := h 0; simp at this; exact this,
-          fun i => by
-            have := h i.succ; simp only [Fin.val_succ] at this
-            convert this using 2; omega⟩
-      · intro ⟨h0, hs⟩ i
-        refine Fin.cases (by simpa using h0) (fun i => ?_) i
-        simp only [Fin.val_succ]
-        have := hs i; convert this using 2; omega
+      rw [iInter_fin_succ_split]
+      simp [Nat.add_right_comm _ _ 1, ← Nat.add_assoc]
     rw [h_split, ← inter_assoc]
     set C' := C ∩ X (j + 1) ⁻¹' A 0
     have hC'_meas : MeasurableSet C' := hC_meas.inter (hmeas (j + 1) (hA 0))
@@ -323,18 +322,8 @@ private theorem markov_chain_fdd
     simp only [markovFDD]
     have h_split : (⋂ i : Fin (m + 2), X (↑i) ⁻¹' A i) =
         (X 0 ⁻¹' A 0) ∩ (⋂ i : Fin (m + 1), X (0 + 1 + ↑i) ⁻¹' A i.succ) := by
-      ext omega
-      simp only [mem_iInter, mem_inter_iff, mem_preimage]
-      constructor
-      · intro h
-        exact ⟨by have := h 0; simp at this; exact this,
-          fun i => by
-            have := h i.succ; simp only [Fin.val_succ] at this
-            convert this using 2; omega⟩
-      · intro ⟨h0, hs⟩ i
-        refine Fin.cases (by simpa using h0) (fun i => ?_) i
-        simp only [Fin.val_succ]
-        have := hs i; convert this using 2; omega
+      rw [iInter_fin_succ_split]
+      simp [Nat.add_comm 1]
     rw [h_split]
     have hC_meas : MeasurableSet (X 0 ⁻¹' A 0) := hmeas 0 (hA 0)
     have hC_comap : @MeasurableSet Omega (MeasurableSpace.comap
