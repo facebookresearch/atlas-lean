@@ -20,13 +20,13 @@ Witnesses for `essas_classification` and `isESSAS_of_one_lt`, with the follow-th
   `(θ_E, ψ_E) = (1/3, 1/3)`, an equilibrium of the full-vaccination response with `η = 3/7`;
 * with the costs `c_{v_1} = c_{v_2} = c̄_{v_2} = 1`, `c_{I_1} = 6`, `c_{I_2} = 0`, `h_m = -14/5 < 0`
   and `h(θ_E, ψ_E) = -2 < 0`: the policy `β = 6` (`q̃(θ_E, ψ_E) = 2`) is an ESS-AS at `(θ_E, ψ_E)`,
-  it satisfies conditions (i) and (ii), and the non-vaccinating policy is no ESS-AS;
+  so some policy satisfies conditions (i) and (ii), and the non-vaccinating policy is no ESS-AS;
 * with `c_{I_1} = 1` instead, `h_m = 6/5 > 0`, and the non-vaccinating policy is an ESS-AS;
 * the rates `λ = r = b = ν = 1`, `d = d_e = 0` give `ρ = 1/2 < 1`, and the non-vaccinating policy
   is an ESS-AS;
 * the rates `λ = 3`, `r = b = ν = 1`, `d = d_e = 0` give `μ ρ = 3/2 < μ + 1`: the policy `β = 3`
   has an attractor at which the disease is eradicated, and with the costs above (`h_m = -1 < 0`)
-  no policy is an ESS-AS;
+  no policy `π(β)` with `β ≥ 0` is an ESS-AS;
 * with `d_e = 1`, the zero of the `θ`-equation at `θ = 1/2` is `φ = 5/12`, not `1 / ρ = 1/2`.
 -/
 

@@ -26,26 +26,30 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 Singh, Agarwal, Shubham and Kavitha (2021) model a growing population facing an SIS epidemic in
 which agents contact a vaccination facility at rate `ν` and vaccinate with a probability
 `q(θ, ψ) = min {q̃(θ, ψ), 1}` that responds to the infected and vaccinated fractions `θ` and `ψ`.
-Their ODE (11) for the fractions and a size variable `η` is `field`. At a limit state an agent
-that vaccinates with probability `q` pays `utility`, `u = q h(θ, ψ) + p_I(θ) (…)`, and a response
-is an evolutionarily stable strategy against static mutations (ESS-AS, `IsESSAS`) when its
-equilibrium vaccination probability is the unique static best response (`bestResponses`) at its
-attractor (`IsAttractor`) and remains so when a small fraction of the agents vaccinates with a
-constant probability.
+Their ODE (11) for the fractions and a size variable `η`, without its indicator `1{η > δ}`, is
+`field`. At a limit state an agent that vaccinates with probability `q` pays `utility`,
+`u = q h(θ, ψ) + p_I(θ) (…)`, and a response is an evolutionarily stable strategy against static
+mutations (ESS-AS, `IsESSAS`) when its equilibrium response is the unique static best response
+(`bestResponses`) at its attractor (`IsAttractor`) and remains so when a small fraction of the
+agents vaccinates with a constant probability.
 
-For a family of policies `π(β)` with untruncated responses `q̃ = β s`, for a continuous shape `s`
-that vanishes at `ψ = 0` (the source's families have `s = ψ`, `ψ (1 - ψ)` and `θ ψ`), and
-without excess deaths, `essas_classification` proves that the non-vaccinating policy `π(0)` is an
-ESS-AS when `ρ < 1`, or when `ρ > 1` and `h_m > 0`; that when `ρ > 1` and `h_m < 0` an ESS-AS
-exists iff some `π(β*)` has an attractor at `(θ_E, ψ_E)` with `q = 1`, `q̃ ≠ 1`, `μ ρ > μ + 1`
-and `h(θ_E, ψ_E) < 0`; and that every such ESS-AS has `q = 1` and the endemic level `θ_E > 0`.
-`isESSAS_of_one_lt` gives the vaccinating ESS-AS for `β s(θ_E, ψ_E) > 1`.
+For rates with `λ, ν > 0`, `r, d ≥ 0` and `b > d`, costs with `c_{v_1} ≥ 0` and
+`c_{v_2}, c̄_{v_2} > 0`, a family of policies `π(β)` with untruncated responses `q̃ = β s` for a
+continuous shape `s` that vanishes at `ψ = 0` (the source's families have `s = ψ`, `ψ (1 - ψ)`
+and `θ ψ`), and no excess deaths (`d_e = 0`), `essas_classification` proves that the
+non-vaccinating policy `π(0)` is an ESS-AS when `ρ < 1`, or when `ρ > 1` and `h_m > 0`; that,
+when `ρ > 1` and `h_m < 0`, an ESS-AS exists iff some `π(β*)` has an attractor at `(θ_E, ψ_E)`
+with `q = 1`, `q̃ ≠ 1`, `μ ρ > μ + 1` and `h(θ_E, ψ_E) < 0`; and that, when `ρ > 1` and
+`h_m < 0`, every ESS-AS has `q = 1` and the endemic level `θ_E > 0`. For a continuous shape `s`
+and under the same conditions on the rates and on `c_{v_2}, c̄_{v_2}`, `isESSAS_of_one_lt` gives
+a vaccinating ESS-AS when `β s(θ_E, ψ_E) > 1`, `μ ρ > μ + 1` and `h(θ_E, ψ_E) < 0`.
 
 ## Main definitions
 
 * `Params`, `Costs`: the rates and the costs.
 * `field P q`: the ODE for a response `q`.
-* `IsAttractor P q x`: `x` is a locally asymptotically stable equilibrium in the state region.
+* `IsAttractor P q x`: `x` is an equilibrium in the state region that is locally asymptotically
+  stable for the forward solutions starting in the state region.
 * `utility P C q θ ψ`, `bestResponses P C θ ψ`: the cost of an agent and its static best
   responses at a limit state.
 * `IsESSAS P C q x`: `q` is an ESS-AS at its attractor `x`.
@@ -57,11 +61,14 @@ Auxiliary notation: `rate` (`ϱ`), `region`, `IsSolution`, `infectionRisk` (`p_I
 
 ## Main results
 
-* `essas_classification`: the source's Lemma 1 and Theorem 5, with the consequences that every
-  vaccinating ESS-AS has the endemic level `θ_E > 0` and that some responses eradicate the
-  disease when `μ ρ < μ + 1`.
-* `isESSAS_of_one_lt`: a policy with `β s(θ_E, ψ_E) > 1` is an ESS-AS when `μ ρ > μ + 1` and
-  `h(θ_E, ψ_E) < 0`.
+* `essas_classification`: under the conditions above, the source's Lemma 1 and Theorem 5 for
+  `d_e = 0`, with the consequences that, when `ρ > 1` and `h_m < 0`, every ESS-AS has `q = 1`
+  and the endemic level `θ_E > 0`, and that, when `μ ρ < μ + 1`, every policy with
+  `β s(0, 1 / (1 + μ)) > 1` has an attractor at which the disease is eradicated; and, for
+  `d_e > 0`, the zero of the `θ`-equation with `θ ≠ 0`, which differs from `1 / ρ`.
+* `isESSAS_of_one_lt`: for `d_e = 0`, `λ, ν > 0`, `r, d ≥ 0`, `b > d`, `c_{v_2}, c̄_{v_2} > 0`
+  and a continuous shape `s`, a policy with `β s(θ_E, ψ_E) > 1` is an ESS-AS when
+  `μ ρ > μ + 1` and `h(θ_E, ψ_E) < 0`.
 
 ## Implementation notes
 
@@ -71,9 +78,9 @@ Auxiliary notation: `rate` (`ϱ`), `region`, `IsSolution`, `infectionRisk` (`p_I
 * Attractors are found by Lyapunov's indirect method
   (`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`): the
   Jacobians are block triangular, with a planar block treated by
-  `Domains.Biology.Dynamics.PlanarStability`. That no state `(0, 0, η)` is an attractor when
-  `ρ > 1` uses solutions trapped in boxes
-  (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
+  `Domains.Biology.Dynamics.PlanarStability`. For `d_e = 0`, the rates above and a response that
+  vanishes at `ψ = 0`, the proof that no state `(0, 0, η)` is an attractor when `ρ > 1` uses
+  solutions trapped in boxes (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
 * `p_I(θ) = λ θ / (λ θ + ν)` is the source's Eq. (12), and `c_{v_2} / 0` is read as `∞`, as the
   source's value of `h_m` requires.
 * `MathlibExt.Dynamics.EquilibriumStability` states the stability notions for scalar equations,
@@ -189,8 +196,8 @@ does not assert that solutions exist.
 Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Section 4 (the
 attractors of ODE (11), "locally asymptotically stable in the sense of Lyapunov"). Standard; not
-stated in the cited source: the restriction to solutions that start in the state region and the
-maximum norm. -/
+stated in the cited source: the maximum norm. Not stated in the cited source: the restriction to
+the solutions that start in the state region. -/
 def IsAttractor (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop :=
   x ∈ region ∧ field P q x = 0 ∧
     (∀ ε > 0, ∃ δ > 0, ∀ γ, IsSolution P q γ → γ 0 ∈ region → dist (γ 0) x < δ →
@@ -198,7 +205,7 @@ def IsAttractor (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop :=
     ∃ δ > 0, ∀ γ, IsSolution P q γ → γ 0 ∈ region → dist (γ 0) x < δ →
       Tendsto γ atTop (𝓝 x)
 
--- The source's infection risk `p_I(θ) = λ θ / (λ θ + ν)`.
+-- The source's infection risk `p_I(θ) = λ θ / (λ θ + ν)` (division by zero gives `0`).
 noncomputable def infectionRisk (θ : ℝ) : ℝ := P.lam * θ / (P.lam * θ + P.ν)
 
 -- The perceived side-effect cost `min {c̄_{v_2}, c_{v_2} / ψ}`, with `c_{v_2} / 0` read as `∞`.
@@ -226,8 +233,8 @@ Standard; not stated in the cited source: the convention for division by zero in
 noncomputable def utility (q θ ψ : ℝ) : ℝ := q * incentive P C θ ψ + infectionCost P C θ
 
 /-- **Static best responses in the vaccination game with a premature vaccine.** At the infected
-and vaccinated fractions `θ` and `ψ` of a limit state, the vaccination probabilities `q ∈ [0, 1]`
-that minimize `utility P C q θ ψ` over `[0, 1]`.
+and vaccinated fractions `θ` and `ψ` of a limit state (the definition takes any real `θ` and `ψ`),
+the vaccination probabilities `q ∈ [0, 1]` that minimize `utility P C q θ ψ` over `[0, 1]`.
 
 Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Definition 1
@@ -245,19 +252,19 @@ def mixResponse (q : ℝ → ℝ → ℝ) (p ε : ℝ) : ℝ → ℝ → ℝ := 
 
 /-- **Evolutionarily stable strategy against static mutations in the premature-vaccine game.**
 A response `q` is an ESS-AS at its limit state `x = (θ, ψ, η)` when `x` is an attractor of
-`field P q` (`IsAttractor`), the equilibrium vaccination probability `q* = q(θ, ψ)` is the unique
-static best response at `(θ, ψ)` (`bestResponses P C θ ψ = {q*}`), and it stays so against
-every static mutant: for every `p ∈ [0, 1]` there are states `y ε`, tending to `x` as `ε → 0⁺`,
-such that for all small `ε > 0` the state `y ε` is an attractor of the population in which a
-fraction `ε` of mutants vaccinates with probability `p` and the others follow `q` (response
-`(1 - ε) q + ε p`), and `{q*}` is the static best-response set at its fractions.
+`field P q` (`IsAttractor`), the equilibrium response `q* = q(θ, ψ)` is the unique static best
+response at `(θ, ψ)` (`bestResponses P C θ ψ = {q*}`, which forces `q* ∈ [0, 1]`), and it stays
+so against every static mutant: for every `p ∈ [0, 1]` there are states `y ε`, tending to `x`
+as `ε → 0⁺`, such that for all small `ε > 0` the state `y ε` is an attractor of the population in
+which a fraction `ε` of mutants vaccinates with probability `p` and the others follow `q`
+(response `(1 - ε) q + ε p`), and `{q*}` is the static best-response set at its fractions.
 
 Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Definition 1
 (ESS-AS), with the mutant population `π_ε(β, q)` of Section 2, whose vaccination term
 `((1 - ε) q + ε p) φ ν` is that of Appendix C, Eq. (26), and whose attractor is the source's
-`Υ̂_ε` of Appendix C, Lemma 6. Standard; not stated in the cited source: the choice of that
-attractor as one of a family of attractors tending to `x`. -/
+`Υ̂_ε` of Appendix C, Lemma 6. Not stated in the cited source: the choice of that attractor as
+one of a family of attractors tending to `x`. -/
 def IsESSAS (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop :=
   IsAttractor P q x ∧ bestResponses P C (x 0) (x 1) = {q (x 0) (x 1)} ∧
     ∀ p ∈ Icc (0 : ℝ) 1, ∃ y : ℝ → Fin 3 → ℝ, Tendsto y (𝓝[>] 0) (𝓝 x) ∧
@@ -374,7 +381,8 @@ private theorem isHurwitz_of_block (J : Matrix (Fin 3) (Fin 3) ℝ) (h02 : J 0 2
 -- The coordinate projections of the state space.
 private abbrev pr (i : Fin 3) : (Fin 3 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i
 
--- The Jacobian matrix of the field of a constant response `c` at an equilibrium, for `d_e = 0`.
+-- The matrix that `hasFDerivAt_field_const` shows to be the Jacobian of the field of the
+-- constant response `c` at `x`, for `d_e = 0`.
 private noncomputable def jac (c : ℝ) (x : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![(x 2 * rate P (x 0) (x 1))⁻¹ * ((1 - x 0 - x 1) * P.lam - P.r - P.b - x 0 * P.lam),
       (x 2 * rate P (x 0) (x 1))⁻¹ * (-(x 0 * P.lam)), 0;
@@ -459,8 +467,8 @@ private theorem hasFDerivAt_field_const (hde : P.de = 0) (c : ℝ) {x : Fin 3 �
       simp [jac, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_three]
       ring
 
--- `jac c x` is Hurwitz when `η ϱ > 0`, `c ≥ 0`, `θ ≥ 0`, `A = φ λ - r - b ≤ 0`, one of the last
--- two strictly, and `λ, ν, b > 0`.
+-- For `λ, ν, b > 0`, `jac c x` is Hurwitz when `η ϱ > 0`, `c ≥ 0`, `θ ≥ 0` and
+-- `A = φ λ - r - b ≤ 0`, with `A < 0` or `θ > 0`.
 private theorem jac_isHurwitz (hlam : 0 < P.lam) (hν : 0 < P.ν) (hb : 0 < P.b) {c : ℝ}
     {x : Fin 3 → ℝ} (hk : 0 < x 2 * rate P (x 0) (x 1)) (hc : 0 ≤ c) (hx0 : 0 ≤ x 0)
     (hA : (1 - x 0 - x 1) * P.lam - P.r - P.b ≤ 0)
@@ -527,7 +535,8 @@ private theorem isAttractor_of_hasFDerivAt {q : ℝ → ℝ → ℝ} {x : Fin 3 
 
 /-! ### Equilibria of constant responses -/
 
--- Consequences of the standing hypotheses `λ, ν > 0`, `r, d ≥ 0`, `b > d` and `d_e = 0`.
+-- The standing hypotheses of the lemmas below are `λ, ν > 0`, `r, d ≥ 0`, `b > d` and
+-- `d_e = 0`; under them `b, ρ, μ > 0`, `(1 / ρ) λ = r + b` and `μ ν = b`.
 private theorem std_facts (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd : P.d < P.b)
     (hν : 0 < P.ν) (hde : P.de = 0) :
     0 < P.b ∧ 0 < rho P ∧ 0 < mu P ∧ 1 / rho P * P.lam = P.r + P.b ∧ mu P * P.ν = P.b := by
@@ -541,14 +550,16 @@ private theorem std_facts (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (
   · simp only [mu]
     field_simp
 
--- The endemic equilibrium `E(c)` of the constant response `c`:
--- `θ = 1 - 1 / ρ - c / (μ ρ)`, `ψ = c / (μ ρ)` and `η = (b - d) / ϱ`.
+-- The state `E(c)` with `θ = 1 - 1 / ρ - c / (μ ρ)`, `ψ = c / (μ ρ)` and `η = (b - d) / ϱ`;
+-- under the standing hypotheses it is an equilibrium of the field of the constant response `c`,
+-- endemic when `θ > 0`.
 private noncomputable def endemicState (c : ℝ) : Fin 3 → ℝ :=
   ![1 - 1 / rho P - c / (mu P * rho P), c / (mu P * rho P),
     (P.b - P.d) / rate P (1 - 1 / rho P - c / (mu P * rho P)) (c / (mu P * rho P))]
 
--- The disease-free equilibrium `F(c)` of the constant response `c`:
--- `θ = 0`, `ψ = c / (c + μ)` and `η = (b - d) / ϱ`.
+-- The state `F(c)` with `θ = 0`, `ψ = c / (c + μ)` and `η = (b - d) / ϱ`; under the standing
+-- hypotheses and for `c ≥ 0` it is a disease-free equilibrium of the field of the constant
+-- response `c`.
 private noncomputable def freeState (c : ℝ) : Fin 3 → ℝ :=
   ![0, c / (c + mu P), (P.b - P.d) / rate P 0 (c / (c + mu P))]
 
@@ -569,9 +580,9 @@ private theorem field_two (hde : P.de = 0) (q : ℝ → ℝ → ℝ) (x : Fin 3 
     field P q x 2 = (P.b - P.d) / rate P (x 0) (x 1) - x 2 := by
   simp [field, hde]
 
--- Under the standing hypotheses, an equilibrium `x` in the state region of a response equal to
--- a constant `c ≥ 0` near `x` is an attractor when `A = φ λ - r - b ≤ 0`, with `A < 0` or
--- `θ > 0`.
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), an equilibrium `x`
+-- in the state region of a response equal to a constant `c ≥ 0` near `x` is an attractor when
+-- `A = φ λ - r - b ≤ 0`, with `A < 0` or `θ > 0`.
 private theorem isAttractor_of_const (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) {c : ℝ} (hc : 0 ≤ c) {x : Fin 3 → ℝ}
     (hx : x ∈ region) (h1 : x 0 * ((1 - x 0 - x 1) * P.lam - P.r - P.b) = 0)
@@ -596,8 +607,9 @@ private theorem isAttractor_of_const (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0
   exact isAttractor_of_hasFDerivAt ⟨hx0, hx1, hx01, hx2⟩ (hfeq.eq_of_nhds.trans heq) hJ
     (jac_isHurwitz hlam hν hb (mul_pos hx2 hϱ) hc hx0 hA hstrict)
 
--- The endemic equilibrium `E(c)` is an attractor of every response equal to `c` near it, when
--- `c ≥ 0` and its `θ` is positive.
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for `c ≥ 0`, if
+-- the `θ` of `E(c)` is positive, then `E(c)` is an attractor of every response equal to `c` near
+-- it.
 private theorem endemicState_isAttractor (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) {c : ℝ} (hc : 0 ≤ c)
     (hθ : 0 < endemicState (P := P) c 0) {q : ℝ → ℝ → ℝ}
@@ -622,8 +634,8 @@ private theorem endemicState_isAttractor (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd
   exact isAttractor_of_const hlam hr hd hbd hν hde hc hreg (by rw [hA, mul_zero]) h2 hx2 hA.le
     (Or.inr hθ) hq
 
--- The disease-free equilibrium `F(c)` is an attractor of every response equal to `c` near it,
--- when `c ≥ 0` and `ρ μ < c + μ`.
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for `c ≥ 0` with
+-- `ρ μ < c + μ`, `F(c)` is an attractor of every response equal to `c` near it.
 private theorem freeState_isAttractor (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) {c : ℝ} (hc : 0 ≤ c)
     (hρμ : rho P * mu P < c + mu P) {q : ℝ → ℝ → ℝ}
@@ -663,8 +675,9 @@ private theorem freeState_isAttractor (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 
   exact isAttractor_of_const hlam hr hd hbd hν hde hc hreg (by rw [hx0, zero_mul]) h2 hx2 hA.le
     (Or.inl hA) hq
 
--- The equilibrium equations in the state region, for `d_e = 0`: `θ = 0` or `φ λ = r + b`,
--- `q φ ν = b ψ` and `η = (b - d) / ϱ`.
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), an equilibrium of
+-- the field of a response `q` in the state region has `θ = 0` or `φ λ = r + b`, `q φ ν = b ψ`
+-- and `η = (b - d) / ϱ`.
 private theorem field_eq_zero_cases (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) {q : ℝ → ℝ → ℝ} {x : Fin 3 → ℝ}
     (hx : x ∈ region) (h0 : field P q x = 0) :
@@ -683,7 +696,7 @@ private theorem field_eq_zero_cases (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 
   rw [field_two hde, Pi.zero_apply, sub_eq_zero] at c2
   exact ⟨mul_eq_zero.1 c0, c1, c2.symm⟩
 
--- The field of the constant response `0` is smooth where `η ≠ 0` and `ϱ ≠ 0`.
+-- The field of the constant response `0` is `C¹` at every state with `η ≠ 0` and `ϱ ≠ 0`.
 private theorem contDiffAt_field_zero {y : Fin 3 → ℝ} (hη : y 2 ≠ 0)
     (hϱ : rate P (y 0) (y 1) ≠ 0) : ContDiffAt ℝ 1 (field P fun _ _ => 0) y := by
   have hR : ContDiffAt ℝ 1 (fun z : Fin 3 → ℝ => rate P (z 0) (z 1)) y := by
@@ -706,9 +719,10 @@ private theorem contDiffAt_field_zero {y : Fin 3 → ℝ} (hη : y 2 ≠ 0)
     exact ((by fun_prop : ContDiffAt ℝ 1 (fun z : Fin 3 → ℝ => P.b - P.d - P.de * z 0) y).div
       hR hϱ).sub (contDiffAt_apply ℝ (fun _ : Fin 3 => ℝ) 2 y)
 
--- When `ρ > 1`, no state `(0, 0, η)` is an attractor of a response that vanishes at `ψ = 0`:
--- forward solutions trapped in the boxes `[θ₁, 1 - 1 / ρ] × {0} × [η₁, η₂]`, which start as
--- close to it as wanted, keep `θ ≥ θ₁` (`exists_forward_solution_in_Icc`).
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), when `ρ > 1`, no
+-- state `(0, 0, η)` is an attractor of a response that vanishes at `ψ = 0`: forward solutions
+-- trapped in the boxes `[θ₁, 1 - 1 / ρ] × {0} × [η₁, η₂]`, which start as close to it as wanted,
+-- keep `θ ≥ θ₁` (`exists_forward_solution_in_Icc`).
 private theorem not_isAttractor_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hρ1 : 1 < rho P) {q : ℝ → ℝ → ℝ}
     (hq : ∀ θ, q θ 0 = 0) {x : Fin 3 → ℝ} (hx0 : x 0 = 0) (hx1 : x 1 = 0) :
@@ -918,7 +932,7 @@ private theorem eventually_response_eq_one {s : ℝ → ℝ → ℝ} (hs : Conti
   filter_upwards [(hc.tendsto x).eventually (lt_mem_nhds hx)] with y hy
   exact min_eq_right hy.le
 
--- `E(c)` depends continuously on `c` where `ϱ ≠ 0`.
+-- `E(c)` is continuous in `c` at every `c₀` such that `ϱ ≠ 0` at the fractions of `E(c₀)`.
 private theorem continuousAt_endemicState {c₀ : ℝ}
     (hϱ : rate P (1 - 1 / rho P - c₀ / (mu P * rho P)) (c₀ / (mu P * rho P)) ≠ 0) :
     ContinuousAt (endemicState (P := P)) c₀ := by
@@ -930,7 +944,8 @@ private theorem continuousAt_endemicState {c₀ : ℝ}
     unfold rate
     fun_prop
 
--- `F(c)` depends continuously on `c` where `c + μ ≠ 0` and `ϱ ≠ 0`.
+-- `F(c)` is continuous in `c` at every `c₀` with `c₀ + μ ≠ 0` such that `ϱ ≠ 0` at the
+-- fractions of `F(c₀)`.
 private theorem continuousAt_freeState {c₀ : ℝ} (hcμ : c₀ + mu P ≠ 0)
     (hϱ : rate P 0 (c₀ / (c₀ + mu P)) ≠ 0) : ContinuousAt (freeState (P := P)) c₀ := by
   have hψ : ContinuousAt (fun c : ℝ => c / (c + mu P)) c₀ :=
@@ -946,8 +961,9 @@ private theorem continuousAt_freeState {c₀ : ℝ} (hcμ : c₀ + mu P ≠ 0)
 
 /-! ### The non-vaccinating policy -/
 
--- If `ρ < 1`, the non-vaccinating policy is an ESS-AS at the disease-free state `F(0)`; the
--- mutants' branch is `F(ε p)`.
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for `c_{v_1} ≥ 0`
+-- and `c_{v_2}, c̄_{v_2} > 0`, if `ρ < 1`, the non-vaccinating policy `π(0)` of every family is
+-- an ESS-AS at the disease-free state `F(0)`; the mutants' branch is `F(ε p)`.
 private theorem isESSAS_zero_of_rho_lt_one (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hcv1 : 0 ≤ C.cv1) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) (s : ℝ → ℝ → ℝ) (hρ1 : rho P < 1) :
@@ -984,8 +1000,10 @@ private theorem isESSAS_zero_of_rho_lt_one (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (
     rw [h0]
     exact bestResponses_eq_zero (incentive_zero_pos hcv1 hcv2 hcvBar h1)
 
--- If `ρ > 1` and `h_m > 0`, the non-vaccinating policy is an ESS-AS at the unvaccinated endemic
--- state `E(0) = (1 - 1 / ρ, 0, η)`; the mutants' branch is `E(ε p)`.
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for
+-- `c_{v_2}, c̄_{v_2} > 0`, if `ρ > 1` and `h_m > 0`, the non-vaccinating policy `π(0)` of every
+-- family is an ESS-AS at the unvaccinated endemic state `E(0) = (1 - 1 / ρ, 0, η)`; the mutants'
+-- branch is `E(ε p)`.
 private theorem isESSAS_zero_of_hm_pos (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) (s : ℝ → ℝ → ℝ) (hρ1 : 1 < rho P) (hm0 : 0 < hm P C) :
@@ -1045,8 +1063,10 @@ private theorem thetaE_pos_iff (hρ : 0 < rho P) (hμ : 0 < mu P) :
   rw [h, div_pos_iff_of_pos_right hμρ]
   constructor <;> intro h' <;> linarith
 
--- A vaccinating policy satisfying the conditions of the theorem is an ESS-AS at its attractor
--- `(θ_E, ψ_E, η)`; the mutants' branch is `E((1 - ε) + ε p)`.
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for
+-- `c_{v_2}, c̄_{v_2} > 0` and a continuous shape `s`: if `π(β)` has an attractor `x` with the
+-- fractions `(θ_E, ψ_E)`, at which `q = 1` and `β s ≠ 1`, and if `θ_E > 0` and
+-- `h(θ_E, ψ_E) < 0`, then `π(β)` is an ESS-AS at `x`; the mutants' branch is `E((1 - ε) + ε p)`.
 private theorem isESSAS_of_vaccinating (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) {s : ℝ → ℝ → ℝ} (hs : Continuous (Function.uncurry s)) {β : ℝ}
@@ -1117,9 +1137,10 @@ private theorem isESSAS_of_vaccinating (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd :
   rw [hx0, hx1, hq1]
   exact bestResponses_eq_one hnegε
 
--- When `ρ > 1` and `h_m < 0`, an ESS-AS of a policy of a family whose shape vanishes at `ψ = 0`
--- vaccinates with probability `1` at its limit state, which is `(θ_E, ψ_E, η)` with `θ_E > 0`
--- and `h(θ_E, ψ_E) < 0`.
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for `c_{v_1} ≥ 0`
+-- and `c_{v_2}, c̄_{v_2} > 0`, when `ρ > 1` and `h_m < 0`, an ESS-AS of a policy `π(β)` of a
+-- family whose shape vanishes at `ψ = 0` has `q = 1` at its state, whose fractions are
+-- `(θ_E, ψ_E)`, with `θ_E > 0` and `h(θ_E, ψ_E) < 0`.
 private theorem vaccinating_of_isESSAS (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hcv1 : 0 ≤ C.cv1) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) {s : ℝ → ℝ → ℝ} (hs0 : ∀ θ, s θ 0 = 0) (hρ1 : 1 < rho P)
@@ -1171,8 +1192,11 @@ private theorem vaccinating_of_isESSAS (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd :
     have hθpos : 0 < thetaE P := hθ ▸ lt_of_le_of_ne hx0 (Ne.symm hx0ne)
     exact ⟨hq1, hθ, hψ, hθpos, by rw [← hθ, ← hψ]; exact hneg⟩
 
--- An ESS-AS of a policy `π(β)` with `β ≥ 0` gives the policy `π(2 β)`, which satisfies the
--- conditions (i) and (ii) of the theorem.
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for `c_{v_1} ≥ 0`,
+-- `c_{v_2}, c̄_{v_2} > 0`, a continuous shape `s` vanishing at `ψ = 0`, `ρ > 1` and `h_m < 0`:
+-- if a policy `π(β)` with `β ≥ 0` is an ESS-AS, then `π(2 β)` satisfies the conditions (i) and
+-- (ii) of the theorem: `2 β > 0`, an attractor at `(θ_E, ψ_E)` with `q = 1` and `q̃ ≠ 1`,
+-- `μ ρ > μ + 1` and `h(θ_E, ψ_E) < 0`.
 private theorem exists_vaccinating_of_isESSAS (hlam : 0 < P.lam) (hr : 0 ≤ P.r)
     (hd : 0 ≤ P.d) (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hcv1 : 0 ≤ C.cv1)
     (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) {s : ℝ → ℝ → ℝ}
@@ -1203,7 +1227,8 @@ private theorem exists_vaccinating_of_isESSAS (hlam : 0 < P.lam) (hr : 0 ≤ P.r
   exact endemicState_isAttractor hlam hr hd hbd hν hde zero_le_one hθE
     (eventually_response_eq_one hs h2)
 
--- If `μ ρ < μ + 1` and `β s(0, 1 / (1 + μ)) > 1`, the policy `π(β)` has the attractor
+-- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for a continuous
+-- shape `s`, if `μ ρ < μ + 1` and `β s(0, 1 / (1 + μ)) > 1`, the policy `π(β)` has the attractor
 -- `F(1) = (0, 1 / (1 + μ), η)`, at which the disease is eradicated.
 private theorem eradicating_attractor (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) {s : ℝ → ℝ → ℝ}
@@ -1223,17 +1248,18 @@ the rates satisfy `λ > 0`, `r, d ≥ 0`, `b > d`, `ν > 0` and `d_e = 0`, and t
 `c_{v_2}, c̄_{v_2} > 0`. Let `s` be a continuous shape and `π(β)` the policy with the response
 `q = min {β s, 1}` (`response s β`). Write `ρ = λ / (r + b + d_e)`, `μ = b / ν`,
 `(θ_E, ψ_E) = (1 - 1 / ρ - 1 / (μ ρ), 1 / (μ ρ))` and `h` for the vaccination incentive
-`h(θ, ψ) = c_{v_1} + min {c̄_{v_2}, c_{v_2} / ψ} - p_I(θ) (c_{I_1} + c_{I_2} d_e θ)` of `utility`.
-If `μ ρ > μ + 1`, `h(θ_E, ψ_E) < 0` and `β s(θ_E, ψ_E) > 1`, then `π(β)` is an ESS-AS
-(`IsESSAS`) at a state whose infected and vaccinated fractions are `(θ_E, ψ_E)`.
+`h(θ, ψ) = c_{v_1} + min {c̄_{v_2}, c_{v_2} / ψ} - p_I(θ) (c_{I_1} + c_{I_2} d_e θ)` of `utility`,
+with `p_I(θ) = λ θ / (λ θ + ν)` and `c_{v_2} / 0` read as `∞`. If `μ ρ > μ + 1`,
+`h(θ_E, ψ_E) < 0` and `β s(θ_E, ψ_E) > 1`, then `π(β)` is an ESS-AS (`IsESSAS`) at a state
+whose infected and vaccinated fractions are `(θ_E, ψ_E)`.
 
 Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Section 5, the
 remarks after Theorem 5, for `ρ > 1` and `h_m < 0` and the shapes `s = ψ`, `ψ (1 - ψ)` and `θ ψ`
 of its families `F_C`, `F_R` and `V_{FC}^1`, with the thresholds `β > μ ρ`,
 `β > (μ ρ)² / (μ ρ - 1)` and `β > (μ ρ)² / (μ ρ - 1 - μ)`, which are `β s(θ_E, ψ_E) > 1` for
-these shapes. Standard; not stated in the cited source: the statement for other shapes and
-without the conditions `ρ > 1` and `h_m < 0`. -/
+these shapes. Not stated in the cited source: the statement for other shapes and without the
+condition `h_m < 0` (`ρ > 1` follows from `μ ρ > μ + 1`). -/
 theorem isESSAS_of_one_lt (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 ≤ P.r)
     (hd : 0 ≤ P.d) (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) {s : ℝ → ℝ → ℝ} (hs : Continuous (Function.uncurry s))
@@ -1248,7 +1274,7 @@ theorem isESSAS_of_one_lt (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 �
     hatt rfl rfl (min_eq_right hβ.le) hβ.ne' hθE hh, rfl, rfl⟩
 
 
-/-- **Evolutionarily stable responses in the premature-vaccine game, without excess deaths.**
+/-- **Evolutionarily stable responses in the premature-vaccine game.**
 Let the rates satisfy `λ > 0`, `r, d ≥ 0`, `b > d` and `ν > 0`, and the costs `c_{v_1} ≥ 0` and
 `c_{v_2}, c̄_{v_2} > 0`. Let `s` be a continuous shape with `s(θ, 0) = 0` for every `θ`, and let
 the policy `π(β)` of its family have the response `q = min {β s, 1}` (`response s β`), whose
@@ -1284,9 +1310,9 @@ Eq. (12) (the formula for `h_m` in item 1), Lemma 1 (item 2), Theorem 5 (item 3)
 Tables 1–3) and on Appendix C, Lemma 6; Section 4, Theorem 2 with Table 1 and Theorem 3 with
 Table 2 (item 5 for `s = ψ` and `s = ψ (1 - ψ)` and `ρ > 1`: the attractor `(0, 1 / (μ + 1))`
 when `μ ρ < μ + 1`). The source assumes `λ > 0` and `b > d + d_e` (Section 2); the other sign
-conditions are implicit in its rates and costs. Standard; not stated in the cited source:
-items 2–5 for other shapes, item 5 for `ρ ≤ 1`, the formula for `ρ` in item 1, and the
-computation for `d_e > 0` (from ODE (11)). -/
+conditions are implicit in its rates and costs. Not stated in the cited source: items 2–5 for
+other shapes and item 5 for `ρ ≤ 1`. Standard; not stated in the cited source: the formula for
+`ρ` in item 1 and the computation for `d_e > 0` (from ODE (11)). -/
 theorem essas_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 ≤ P.r)
     (hd : 0 ≤ P.d) (hbd : P.d < P.b) (hν : 0 < P.ν) (hcv1 : 0 ≤ C.cv1) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) (s : ℝ → ℝ → ℝ) (hs : Continuous (Function.uncurry s))
