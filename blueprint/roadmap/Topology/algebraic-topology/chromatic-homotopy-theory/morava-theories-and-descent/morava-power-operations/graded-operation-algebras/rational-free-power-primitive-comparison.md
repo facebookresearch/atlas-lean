@@ -2,13 +2,16 @@
 
 The canonical primitive inclusion induces
 
-$$\operatorname{Sym}_{E_*}(\Gamma^q\otimes_{E_0}L_q)\otimes\mathbb Q\xrightarrow{\sim}T(L_q)\otimes\mathbb Q.$$
+$$
+\operatorname{Sym}_{E_*}(\Gamma^q\otimes_{E_0}L_q)\otimes\mathbb Q\xrightarrow{\sim}T(L_q)\otimes\mathbb Q.
+$$
+
 
 Here Sym uses graded signs, and the base E0⊗Q need not be a field.
 
 ## Proof sketch
 
-The primitive module is a direct summand before rationalization, so it remains exactly the primitive submodule after rationalization. On a connected weight-graded commutative cocommutative Hopf algebra over a Q-algebra, the convolution logarithm e=Σ_(r≥1)(−1)^(r−1)(id−ηε)^{*r}/r is finite in each weight and projects to primitives; its convolution exponential reconstructs the algebra as the symmetric algebra on those primitives. Apply this weightwise to the free-power Hopf algebra. This proof uses rational denominators, not a field-only Milnor–Moore theorem.
+The full primitive comparison identifies Gamma^q tensor omega^(q/2) with the primitive module; its direct-summand argument and flat rationalization retain that identification after tensoring with Q. On the actual rational free-power Hopf algebra, the finite convolution logarithm projects onto primitives and is an infinitesimal character. Its finite convolution exponential provides the inverse of the symmetric-algebra map. All sums terminate in each external weight. This proves the reconstruction over E_* tensor Q without a field-only theorem or any completion. The separate full primitive/bar/suspension inputs remain genuine proof prerequisites.
 
 ## Depends on
 
@@ -19,10 +22,8 @@ The primitive module is a direct summand before rationalization, so it remains e
 
 - [The even free-power coefficient Hopf algebra is polynomial](even-generator-free-power-polynomial-algebra.md)
 - [The odd free-power coefficient Hopf algebra is exterior](odd-generator-free-power-exterior-hopf-algebra.md)
-
-## Expansion
-
-connected graded Hopf logarithm/symmetric reconstruction over a Q-algebra: precise source-specific reconstruction route recorded; a field-only Hopf theorem cannot silently supply the E0⊗Q statement.
+- [The finite convolution projector onto rational primitives](../rational-hopf-proof/finite-convolution-primitive-projector.md)
+- [The explicit symmetric inverse of rational free powers](../rational-hopf-proof/rational-primitive-symmetric-inverse.md)
 
 ## Sources
 

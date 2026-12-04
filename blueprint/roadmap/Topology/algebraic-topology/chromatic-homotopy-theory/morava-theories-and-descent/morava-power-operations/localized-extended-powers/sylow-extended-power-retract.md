@@ -4,15 +4,16 @@ If $G\le\Sigma_m$ contains a $p$-Sylow subgroup, then $P_G(M)\to P_m(M)$ admits 
 
 ## Proof sketch
 
-For $G\le H$ of prime-to-$p$ index, the transfer for the finite $H$-set $H/G$ gives a section of its augmentation after dividing by the index in the $p$-local sphere. Tensor with the $H$-spectrum $M^{\wedge_Em}$ and take homotopy $H$-orbits. The resulting augmentation is precisely the displayed $G$-to-$H$ extended-power map.
+Use the finite permutation-module section, whose actual equivariant transfer composite has invertible underlying degree. Tensor its equivariant inverse construction with the full permutation object M^(wedge_E m) and apply H-homotopy orbits. The action-groupoid comparison gives exactly P_G(M)→P_m(M), before applying L. This is the named Sylow section proof, which retains the H-action coherences.
 
 ## Depends on
 
 - [Completed extended powers of Morava E-modules](../e-modules-and-completion/completed-e-extended-power.md)
 
-## Expansion
+## Proof depends on
 
-finite-set equivariant transfer/norm augmentation and prime-to-p division exact source support: root reuse/admit actual finite-G transfer page, retain its ambient naive H-action convention.
+- [Prime-to-p permutation-module augmentations split](../permutation-theory-support/prime-to-p-permutation-module-section.md)
+- [Homotopy orbits of an induced permutation diagram](../permutation-theory-support/permutation-orbit-shapiro-comparison.md)
 
 ## Sources
 

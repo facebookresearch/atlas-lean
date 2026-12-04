@@ -6,6 +6,8 @@ For every finite-free $E$-module $M$ and every $m\ge0$, $LP_m(M)$ is finite free
 
 For a single shift of E and m=p, identify the cyclic extended power with the permutation Thom spectrum and use its finite freeness; the Sylow retract gives the symmetric p-power. The binomial formula and the prime-to-p retract at weights below p extend this to finite sums of shifts. Iterate the wreath-product identity for p-power weights. Write m in base p, and use the product of iterated p-wreath groups on its blocks, which contains a Sylow subgroup of Σ_m. Its extended power is a finite tensor product of the already finite-free pieces, and the Sylow retract finishes. Weight0 is E.
 
+The base-p block-subgroup theorem explicitly computes the wreath group orders and their Sylow index. This closes the local order-calculation step, with Sigma_m as the ambient group. The cyclic Thom, parity, binomial and wreath-substitution inputs remain as in the original proof.
+
 ## Depends on
 
 - [Completed extended powers of Morava E-modules](../e-modules-and-completion/completed-e-extended-power.md)
@@ -19,10 +21,7 @@ For a single shift of E and m=p, identify the cyclic extended power with the per
 - [Wreath-product substitution of extended powers](extended-power-wreath-substitution.md)
 - [Finite-free module duality and retract closure](../module-completion-and-freeness/finite-free-module-duality-and-retracts.md)
 - [Localized extended powers and their monad](localized-extended-power-monad.md)
-
-## Expansion
-
-base-p Sylow order calculation: elementary finite-group supporting lemma must be admitted; source proof typo says Sylow ofG, intendedΣ_m.
+- [The base-p wreath subgroup has prime-to-p index](../permutation-theory-support/base-p-wreath-subgroup-sylow-index.md)
 
 ## Sources
 
