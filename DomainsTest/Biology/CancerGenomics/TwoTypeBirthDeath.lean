@@ -160,9 +160,106 @@ theorem mutantSize_test (t : ℝ) :
     mutantSize 1 1 0 0 0 4 t testNoise = mutationCount 1 1 0 4 t testNoise := by
   simp [mutantSize, cloneSize]
 
+/-- The point `1/2` of `[0, 1]`. -/
+noncomputable def half : I :=
+  ⟨1 / 2, by norm_num, by norm_num⟩
+
+/-- A cell forest noise in which, at rates `(1, 0)`, every cell lives one time unit and then
+divides. -/
+noncomputable def splitForest : BirthDeathTumourTree.Noise :=
+  fun _ ↦ (eInv, 0, 0)
+
+/-- The test noise with a dividing wildtype forest. -/
+noncomputable def growNoise : Noise :=
+  (splitForest, fun _ ↦ eInv, fun _ ↦ quietForest)
+
+/-- In the dividing forest with one founder, the born cells are the descendants of founder `0`. -/
+theorem isBorn_split (i : ℕ) (p : List Bool) :
+    BirthDeathTumourTree.IsBorn 1 1 0 splitForest i p ↔ i = 0 := by
+  induction p with
+  | nil => simp [BirthDeathTumourTree.IsBorn]
+  | cons x p ih =>
+    simp [BirthDeathTumourTree.IsBorn, BirthDeathTumourTree.Divides, splitForest, ih]
+
+/-- In the dividing forest every lifetime is `1`. -/
+theorem lifetime_split (c : BirthDeathTumourTree.Cell) :
+    BirthDeathTumourTree.lifetime 1 0 splitForest c = 1 := by
+  simp [BirthDeathTumourTree.lifetime, splitForest, eInv, Real.log_exp]
+
+/-- In the dividing forest a cell of generation `k` is born at time `k`. -/
+theorem birthTime_split (i : ℕ) (p : List Bool) :
+    BirthDeathTumourTree.birthTime 1 0 splitForest i p = p.length := by
+  induction p with
+  | nil => simp [BirthDeathTumourTree.birthTime]
+  | cons x p ih =>
+    simp only [BirthDeathTumourTree.birthTime, ih, lifetime_split, List.length_cons]
+    push_cast
+    ring
+
+/-- In the dividing forest, a cell of generation `k` is alive on `[k, k + 1)`. -/
+theorem isAlive_split (t : ℝ) (c : BirthDeathTumourTree.Cell) :
+    BirthDeathTumourTree.IsAlive 1 1 0 splitForest t c ↔
+      c.1 = 0 ∧ (c.2.length : ℝ) ≤ t ∧ t < c.2.length + 1 := by
+  obtain ⟨i, p⟩ := c
+  simp only [BirthDeathTumourTree.IsAlive, BirthDeathTumourTree.BornBy, isBorn_split,
+    birthTime_split, lifetime_split, and_assoc]
+
+/-- The growing wildtype population is `1` on `[0, 1)`. -/
+theorem wildSize_grow_of_lt {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1) :
+    wildSize 1 1 0 t growNoise = 1 := by
+  have hs : {c | BirthDeathTumourTree.IsAlive 1 1 0 splitForest t c} =
+      {((0 : ℕ), ([] : List Bool))} := by
+    ext ⟨i, p⟩
+    simp only [mem_ofPred_eq, isAlive_split, mem_singleton_iff, Prod.mk.injEq]
+    constructor
+    · rintro ⟨rfl, h0, -⟩
+      have h : p.length < 1 := by exact_mod_cast (show (p.length : ℝ) < 1 by linarith)
+      exact ⟨rfl, List.eq_nil_of_length_eq_zero (by omega)⟩
+    · rintro ⟨rfl, rfl⟩
+      exact ⟨rfl, by simpa using ht0, by simpa using ht1⟩
+  unfold wildSize BirthDeathTumourTree.popSize
+  rw [show growNoise.1 = splitForest from rfl, hs, ncard_singleton]
+
+/-- The growing wildtype population is `2` at time `1`. -/
+theorem wildSize_grow_one : wildSize 1 1 0 1 growNoise = 2 := by
+  have hs : {c | BirthDeathTumourTree.IsAlive 1 1 0 splitForest 1 c} =
+      {((0 : ℕ), [false]), ((0 : ℕ), [true])} := by
+    ext ⟨i, p⟩
+    simp only [mem_ofPred_eq, isAlive_split, mem_insert_iff, mem_singleton_iff, Prod.mk.injEq]
+    constructor
+    · rintro ⟨rfl, h0, h1⟩
+      have h0' : p.length ≤ 1 := by exact_mod_cast h0
+      have h1' : 0 < p.length := by exact_mod_cast (show (0 : ℝ) < p.length by linarith)
+      obtain ⟨x, rfl⟩ := List.length_eq_one_iff.mp (show p.length = 1 by omega)
+      cases x <;> simp
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> norm_num
+  unfold wildSize BirthDeathTumourTree.popSize
+  rw [show growNoise.1 = splitForest from rfl, hs, ncard_pair (by simp)]
+
+/-- The first clock coordinate is at most `1/2` with probability `1/2`. -/
+theorem noiseLaw_clock_le_half :
+    noiseLaw {ω : Noise | (ω.2.1 0 : ℝ) ≤ 1 / 2} = ENNReal.ofReal (1 / 2) := by
+  have hs : {ω : Noise | (ω.2.1 0 : ℝ) ≤ 1 / 2} =
+      univ ×ˢ (((fun x : ℕ → I ↦ x 0) ⁻¹' Iic half) ×ˢ univ) := by
+    ext ω
+    simp only [mem_ofPred_eq, mem_prod, mem_univ, mem_preimage, mem_Iic, true_and, and_true]
+    change ((ω.2.1 0 : ℝ) ≤ (half : ℝ)) ↔ ω.2.1 0 ≤ half
+    exact Subtype.coe_le_coe
+  rw [hs, noiseLaw, Measure.prod_prod, Measure.prod_prod, measure_univ, measure_univ, one_mul,
+    mul_one, ← Measure.map_apply (measurable_pi_apply 0) measurableSet_Iic,
+    Measure.infinitePi_map_eval, unitInterval.volume_Iic]
+  rfl
+
 /-! ### The noise law -/
 
 example : noiseLaw univ = 1 := measure_univ
+
+example : noiseLaw {ω : Noise | (ω.2.1 0 : ℝ) ≤ 1 / 2} = ENNReal.ofReal (1 / 2) :=
+  noiseLaw_clock_le_half
+
+example : noiseLaw {ω : Noise | (ω.2.1 0 : ℝ) ≤ 1 / 2} ≠ 1 := by
+  rw [noiseLaw_clock_le_half, Ne, ENNReal.ofReal_eq_one]
+  norm_num
 
 /-! ### Wildtype population, intensity and clock -/
 
@@ -278,8 +375,29 @@ example : wildHittingTime 1 1 0 2 testNoise = 0 := by
     split_ifs <;> omega
   rw [wildHittingTime, this, Real.sInf_empty]
 
+/-- With a dividing forest the wildtype population first reaches `2` at `t = 1`. -/
+theorem wildHittingTime_grow_two : wildHittingTime 1 1 0 2 growNoise = 1 := by
+  apply IsLeast.csInf_eq
+  refine ⟨⟨zero_le_one, wildSize_grow_one.ge⟩, ?_⟩
+  rintro t ⟨ht0, ht⟩
+  by_contra hlt
+  rw [not_le] at hlt
+  rw [wildSize_grow_of_lt ht0 hlt] at ht
+  omega
+
+example : wildHittingTime 1 1 0 2 growNoise ≠ 0 := by
+  rw [wildHittingTime_grow_two]
+  norm_num
+
+/-- `A + B` reaches `1` at once, as `A(0) = 1`. -/
+example : totalHittingTime 1 1 0 0 0 4 1 testNoise = 0 := by
+  apply IsLeast.csInf_eq
+  refine ⟨⟨le_rfl, ?_⟩, fun t ht ↦ ht.1⟩
+  simp only [wildSize_test]
+  norm_num
+
 /-- `A + B` first reaches `3` when the second mutation happens, at `t = 1/2`. -/
-example : totalHittingTime 1 1 0 0 0 4 3 testNoise = 1 / 2 := by
+theorem totalHittingTime_test_three : totalHittingTime 1 1 0 0 0 4 3 testNoise = 1 / 2 := by
   apply IsLeast.csInf_eq
   refine ⟨⟨by norm_num, ?_⟩, ?_⟩
   · rw [mutantSize_test, mutationCount_test (k := 2) (by norm_num)
@@ -301,6 +419,10 @@ example : totalHittingTime 1 1 0 0 0 4 3 testNoise = 1 / 2 := by
           (by rw [min_eq_left (by linarith)]; push_cast; linarith)]
     rw [mutantSize_test] at ht
     omega
+
+example : totalHittingTime 1 1 0 0 0 4 3 testNoise ≠ 1 / 4 := by
+  rw [totalHittingTime_test_three]
+  norm_num
 
 /-! ### The limits `W` and `V` -/
 
@@ -374,12 +496,30 @@ example (p : ℝ) : wildLimitLaw p 0 = Measure.dirac 0 := rfl
 example : IsProbabilityMeasure (wildLimitLaw (1 / 2) 3) :=
   isProbabilityMeasure_wildLimitLaw (by norm_num) (by norm_num) 3
 
-example : wildLimitLaw 1 1 = expMeasure 1 := by
-  have := isProbabilityMeasure_expMeasure (one_pos : (0 : ℝ) < 1)
-  have : SFinite (wildLimitFactorLaw 1) := by
-    rw [wildLimitFactorLaw_eq one_pos]
+/-- For `p > 0`, the law of the wildtype limit from one founder is the law of one summand. -/
+theorem wildLimitLaw_one {p : ℝ} (hp : 0 < p) : wildLimitLaw p 1 = wildLimitFactorLaw p := by
+  have := isProbabilityMeasure_expMeasure hp
+  have : SFinite (wildLimitFactorLaw p) := by
+    rw [wildLimitFactorLaw_eq hp]
     infer_instance
-  rw [wildLimitLaw, wildLimitLaw, Measure.dirac_zero_conv, wildLimitFactorLaw_eq one_pos]
+  rw [wildLimitLaw, wildLimitLaw, Measure.dirac_zero_conv]
+
+example : wildLimitLaw 1 1 = expMeasure 1 := by
+  rw [wildLimitLaw_one one_pos, wildLimitFactorLaw_eq one_pos]
   simp
+
+example : wildLimitLaw (1 / 2) 1 {0} = ENNReal.ofReal (1 / 2) := by
+  rw [wildLimitLaw_one (by norm_num), wildLimitFactorLaw_singleton_zero (by norm_num)]
+  norm_num
+
+example : wildLimitLaw (1 / 2) 1 {0} ≠ 0 := by
+  rw [wildLimitLaw_one (by norm_num), wildLimitFactorLaw_singleton_zero (by norm_num)]
+  norm_num
+
+example : wildLimitLaw 1 1 ≠ Measure.dirac 0 := by
+  intro h
+  have h0 := congrArg (fun μ : Measure ℝ ↦ μ {0}) h
+  rw [wildLimitLaw_one one_pos, wildLimitFactorLaw_singleton_zero one_pos] at h0
+  simp at h0
 
 end DomainsTest.Biology.CancerGenomics.TwoTypeBirthDeath
