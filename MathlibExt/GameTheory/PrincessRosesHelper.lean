@@ -112,6 +112,46 @@ public theorem mem_princessRosesHelperMoves_of_le {x y z x' y' z' : ℕ}
   refine or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ ?_))))) <;>
     omega
 
+-- The seven options of a sorted triple `(x, y, z)`, in the order of `princessRosesHelperMoveList`,
+-- each under the condition of `mem_princessRosesHelperMoves_of_le` that makes its move legal.
+section moves
+
+variable {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
+include hxy hyz
+
+theorem princessRosesHelper_sub_one_sub_one_sub_one_mem (hx : 0 < x) :
+    (x - 1, y - 1, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inl ⟨hx, rfl⟩)
+
+theorem princessRosesHelper_sub_one_mem (hx : 0 < x) :
+    (x - 1, y, z) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inl ⟨hx, rfl⟩))
+
+theorem princessRosesHelper_sub_one_sub_two_sub_one_mem (hx : 0 < x) (hxy' : x < y) :
+    (x - 1, y - 2, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inr (.inl ⟨hx, hxy', rfl⟩)))
+
+theorem princessRosesHelper_sub_one_sub_one_sub_two_mem (hx : 0 < x) (hyz' : y < z) :
+    (x - 1, y - 1, z - 2) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inr (.inr (.inl ⟨hx, hyz', rfl⟩))))
+
+theorem princessRosesHelper_sub_zero_sub_one_sub_zero_mem (hxy' : x < y) :
+    (x, y - 1, z) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
+    (.inr (.inr (.inr (.inr (.inl ⟨hxy', rfl⟩)))))
+
+theorem princessRosesHelper_sub_zero_sub_one_sub_one_mem (hxy' : x < y) :
+    (x, y - 1, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
+    (.inr (.inr (.inr (.inr (.inr (.inl ⟨hxy', rfl⟩))))))
+
+theorem princessRosesHelper_sub_zero_sub_zero_sub_one_mem (hyz' : y < z) :
+    (x, y, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
+    (.inr (.inr (.inr (.inr (.inr (.inr ⟨hyz', rfl⟩))))))
+
+end moves
+
 /-- **P&R Helper moves decrease the coordinate sum.** For all triples $(x, y, z)$ and
 $(x', y', z')$ of natural numbers, if $(x', y', z')$ is an option of $(x, y, z)$ in the P&R Helper
 game, then $x' + y' + z' < x + y + z$.
