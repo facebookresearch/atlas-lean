@@ -15,3 +15,5 @@ Compactly generated mapping spaces, their component categories and topological n
 - [Cofibrancy hypotheses for an enriched bar](enriched-bar-cofibrancy-hypotheses.md)
 - [Enriched bars preserve weak equivalences on cofibrant inputs](enriched-bar-preserves-cofibrant-weak-equivalences.md)
 - [The enriched bar computes the derived weighted colimit](enriched-bar-computes-derived-weighted-colimit.md)
+
+- [Filtered model colimits](filtered-model-colimits/README.md)
