@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Bioinformatics.RNA.PartitionFunction
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Finset.Powerset
@@ -34,16 +35,25 @@ structure is *saturated* when no arc of $[n]$ can be added to it without leaving
 a 2-regular simple stack is *$k$-saturated* when it is saturated and has exactly $k$ fewer arcs
 than the largest 2-regular simple stacks on $[n]$.
 
-Arcs are pairs of natural numbers and diagrams are finite sets of them, so every count here is
-the cardinality of a filtered power set of `arcs n` and can be evaluated by `decide` for small
-`n`. The coefficient formula of Guo et al. is stated with multivariate power series over `ℚ` in
-`x = X 0` and `y = X 1`.
+Arcs are pairs of natural numbers and diagrams are finite sets of them. An $m$-regular simple
+stack on $[n]$ is represented by a secondary structure in the sense of
+`Cslib.Bioinformatics.RNA.Nussinov.IsStructure` on the sequence `List.replicate n ()` of $n$ unit
+bases, with every pair allowed (`fun _ _ : Unit => True`) and minimum hairpin $m - 1$: the
+position $i \in \{0, \dots, n - 1\}$ stands for the vertex $i + 1$ of $[n]$, and the hairpin
+condition $i + (m - 1) < j$ on a pair $(i, j)$ is the arc length condition $j - i \ge m$ (for
+$m = 0$ the natural-number difference $m - 1$ is $0$). The counts of regular simple stacks filter
+`Cslib.Bioinformatics.RNA.PartitionFunction.structures`, and the largest number of arcs is the
+Nussinov value `Cslib.Bioinformatics.RNA.Nussinov.nussinov`. Extended stacks, whose terminal
+vertices may have degree $2$, are kept as sets of arcs on $[n]$, and their count is the
+cardinality of a filtered power set of `arcs n`. With `structures_unit_eq` every count can be
+evaluated by `decide` for small `n`. The coefficient formula of Guo et al. is stated with
+multivariate power series over `ℚ` in `x = X 0` and `y = X 1`.
 
 ## Main definitions
 
 * `arcs`, `IsNoncrossing`, `degree`: arcs on $[n]$, noncrossing sets of arcs, vertex degrees.
-* `IsRegularSimpleStack`, `IsExtendedRegularSimpleStack`, `IsSaturated`: the classes of stacks
-  and saturation in a class.
+* `IsExtendedRegularSimpleStack`, `IsSaturated`: extended stacks and saturation in a class of
+  sets of arcs.
 * `saturatedCount m n k`: the number $R_s(n, k; m)$ of saturated $m$-regular simple stacks on
   $[n]$ with $k$ arcs; `maxArcs m n`: the largest number of arcs of an $m$-regular simple stack
   on $[n]$; `kSaturatedCount k n`: the number $LO_k(n)$ of $k$-saturated 2-regular simple stacks
@@ -56,12 +66,16 @@ the cardinality of a filtered power set of `arcs n` and can be evaluated by `dec
 
 ## Main results
 
+* `isStructure_unit_iff`, `structures_unit_eq`: a secondary structure on `List.replicate n ()`
+  with every pair allowed and minimum hairpin `m` is a set of pairs $(i, j)$ with
+  $i + m < j < n$ in which distinct pairs share no position and no two pairs cross, and the set
+  of these structures is a filtered power set of such pairs.
 * `eq_empty_of_le`, `saturatedCount_zero_of_le`, `saturatedCount_succ_of_le`: for $n \le m$
   the empty diagram is the only $m$-regular simple stack on $[n]$, so $R_s(n, 0; m) = 1$ and
   $R_s(n, k; m) = 0$ for $k \ge 1$.
 * `saturatedFormula_eq_zero`: for $n + 2 \le m$ the coefficient formula is $0$ for every $k$.
-* `card_le_of_isRegularSimpleStack`: a nonempty $m$-regular simple stack `D` on $[n]$ satisfies
-  $2|D| + (m - 1) \le n$.
+* `card_le_of_isStructure`: a nonempty $m$-regular simple stack `P` on $[n]$ satisfies
+  $2|P| + (m - 1) \le n$.
 * `maxArcs_eq`: for $m \ge 1$, the largest number of arcs of an $m$-regular simple stack on $[n]$
   is $\lfloor (n + 1 - m) / 2 \rfloor$.
 * `kSaturatedCount_eq`, `kSaturatedCount_eq_zero`: for every $n$ and $k$ with
@@ -86,7 +100,7 @@ $LO_0$ and $LO_1$, and the formula for $ELO(n, k)$ are recorded in
 
 namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
-open MvPowerSeries
+open MvPowerSeries Cslib.Bioinformatics.RNA.Nussinov Cslib.Bioinformatics.RNA.PartitionFunction
 
 /-- **Arcs on a vertex set.** The arcs on $[n] = \{1, \dots, n\}$ are the pairs $(i, j)$ with
 $1 \le i < j \le n$.
@@ -110,15 +124,6 @@ Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Section 1. -/
 def degree (D : Finset (ℕ × ℕ)) (v : ℕ) : ℕ :=
   (D.filter fun a => a.1 = v ∨ a.2 = v).card
 
-/-- **Regular simple stack.** For `m n : ℕ`, an $m$-regular simple stack on $[n]$ is a set `D`
-of arcs on $[n]$ that is noncrossing, whose arcs $(i, j)$ all have length $j - i \ge m$, and in
-which every vertex of $[n]$ has degree at most $1$.
-
-Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Section 1. -/
-def IsRegularSimpleStack (m n : ℕ) (D : Finset (ℕ × ℕ)) : Prop :=
-  D ⊆ arcs n ∧ IsNoncrossing D ∧ (∀ a ∈ D, m ≤ a.2 - a.1) ∧
-    ∀ v ∈ Finset.Icc 1 n, degree D v ≤ 1
-
 /-- **Extended regular simple stack.** For `m n : ℕ`, an extended $m$-regular simple stack on
 $[n]$ is a set `D` of arcs on $[n]$ that is noncrossing, whose arcs $(i, j)$ all have length
 $j - i \ge m$, in which the terminal vertices $1$ and $n$ have degree at most $2$ and every other
@@ -140,10 +145,6 @@ def IsSaturated (P : Finset (ℕ × ℕ) → Prop) (n : ℕ) (D : Finset (ℕ ×
 instance (D : Finset (ℕ × ℕ)) : Decidable (IsNoncrossing D) :=
   inferInstanceAs (Decidable (∀ a ∈ D, ∀ b ∈ D, ¬ (a.1 < b.1 ∧ b.1 < a.2 ∧ a.2 < b.2)))
 
-instance (m n : ℕ) : DecidablePred (IsRegularSimpleStack m n) := fun D =>
-  inferInstanceAs (Decidable (D ⊆ arcs n ∧ IsNoncrossing D ∧ (∀ a ∈ D, m ≤ a.2 - a.1) ∧
-    ∀ v ∈ Finset.Icc 1 n, degree D v ≤ 1))
-
 instance (m n : ℕ) : DecidablePred (IsExtendedRegularSimpleStack m n) := fun D =>
   inferInstanceAs (Decidable (D ⊆ arcs n ∧ IsNoncrossing D ∧ (∀ a ∈ D, m ≤ a.2 - a.1) ∧
     ∀ v ∈ Finset.Icc 1 n, degree D v ≤ if v = 1 ∨ v = n then 2 else 1))
@@ -152,32 +153,96 @@ instance (P : Finset (ℕ × ℕ) → Prop) [DecidablePred P] (n : ℕ) :
     DecidablePred (IsSaturated P n) := fun D =>
   inferInstanceAs (Decidable (P D ∧ ∀ a ∈ arcs n, a ∉ D → ¬ P (insert a D)))
 
+/-- **Secondary structures on a uniform sequence.** For natural numbers `m` and `n` and a finite
+set `P` of pairs of natural numbers, `P` is a secondary structure on `List.replicate n ()` with
+every pair allowed and minimum hairpin `m` if and only if every pair $(i, j) \in P$ satisfies
+$i + m < j < n$, distinct pairs of `P` share no position, and no two pairs
+$(i, j), (k, l) \in P$ satisfy $i < k < j < l$.
+
+Source: R. Nussinov, G. Pieczenik, J. R. Griggs and D. J. Kleitman, *Algorithms for loop
+matchings*, SIAM J. Appl. Math. 35 (1978), 68–82; Guo, Jin, Sun and Weng, arXiv:2112.13087
+(2021), Section 1. -/
+theorem isStructure_unit_iff (m n : ℕ) (P : Finset (ℕ × ℕ)) :
+    IsStructure (fun _ _ : Unit => True) m (List.replicate n ()) P ↔
+      (∀ p ∈ P, p.1 + m < p.2 ∧ p.2 < n) ∧
+      (∀ p ∈ P, ∀ q ∈ P, p ≠ q → p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) ∧
+      ∀ p ∈ P, ∀ q ∈ P, ¬ (p.1 < q.1 ∧ q.1 < p.2 ∧ p.2 < q.2) := by
+  constructor
+  · intro h
+    refine ⟨fun p hp => ⟨h.loop p hp, ?_⟩, h.disjoint, h.noncrossing⟩
+    obtain ⟨a, b, -, hb, -⟩ := h.compl p hp
+    simpa using (List.getElem?_eq_some_iff.mp hb).1
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨fun p hp => (h1 p hp).1, fun p hp => ⟨(), (), ?_, ?_, trivial⟩, h2, h3⟩
+    · exact List.getElem?_eq_some_iff.mpr ⟨by have := h1 p hp; simp; omega, by simp⟩
+    · exact List.getElem?_eq_some_iff.mpr ⟨by have := h1 p hp; simp; omega, by simp⟩
+
+instance (m n : ℕ) (P : Finset (ℕ × ℕ)) :
+    Decidable (IsStructure (fun _ _ : Unit => True) m (List.replicate n ()) P) :=
+  decidable_of_iff _ (isStructure_unit_iff m n P).symm
+
+/-- **The structures on a uniform sequence as a filtered power set.** For natural numbers `m`
+and `n`, the set `structures (fun _ _ : Unit => True) m (List.replicate n ())` of secondary
+structures on `n` unit bases with every pair allowed and minimum hairpin `m` is the set of those
+subsets of the pairs $(i, j)$ with $i, j < n$ and $i + m < j$ that are secondary structures.
+
+Source: Nussinov, Pieczenik, Griggs and Kleitman (1978); Guo, Jin, Sun and Weng,
+arXiv:2112.13087 (2021), Section 1. -/
+theorem structures_unit_eq (m n : ℕ) :
+    structures (fun _ _ : Unit => True) m (List.replicate n ()) =
+      (((Finset.range n ×ˢ Finset.range n).filter fun p => p.1 + m < p.2).powerset.filter
+        fun P => IsStructure (fun _ _ : Unit => True) m (List.replicate n ()) P) := by
+  ext P
+  rw [mem_structures, Finset.mem_filter, Finset.mem_powerset]
+  constructor
+  · intro h
+    refine ⟨fun p hp => ?_, h⟩
+    have := ((isStructure_unit_iff m n P).1 h).1 p hp
+    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+    omega
+  · exact fun h => h.2
+
 /-- **Number of saturated regular simple stacks.** `saturatedCount m n k` is the number
-$R_s(n, k; m)$ of saturated $m$-regular simple stacks on $[n]$ with exactly $k$ arcs.
+$R_s(n, k; m)$ of saturated $m$-regular simple stacks on $[n]$ with exactly $k$ arcs: the number
+of secondary structures `P` with $k$ pairs in
+`structures (fun _ _ : Unit => True) (m - 1) (List.replicate n ())`
+such that `insert a P` is not a secondary structure for any pair `a` of positions in
+$\{0, \dots, n - 1\}$ that is not in `P`. A pair $(i, j)$ of positions stands for the arc
+$(i + 1, j + 1)$ on $[n]$, and the minimum hairpin $m - 1$ (a natural-number difference) for the
+arc length condition $j - i \ge m$.
 
 Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Section 3. -/
-def saturatedCount (m n k : ℕ) : ℕ :=
-  ((arcs n).powerset.filter fun D =>
-    IsSaturated (IsRegularSimpleStack m n) n D ∧ D.card = k).card
+noncomputable def saturatedCount (m n k : ℕ) : ℕ :=
+  ((structures (fun _ _ : Unit => True) (m - 1) (List.replicate n ())).filter fun P =>
+    (∀ a ∈ Finset.range n ×ˢ Finset.range n, a ∉ P →
+      ¬ IsStructure (fun _ _ : Unit => True) (m - 1) (List.replicate n ()) (insert a P)) ∧
+    P.card = k).card
 
-/-- **Largest number of arcs of a regular simple stack.** `maxArcs m n` is the largest number of
-arcs of an $m$-regular simple stack on $[n]$, the maximum over all of them of their number of
-arcs.
+/-- **Largest number of arcs of a regular simple stack.** `maxArcs m n` is the Nussinov value
+`nussinov (fun _ _ : Unit => True) (m - 1) (List.replicate n ())`, the largest number of pairs of
+a secondary structure on $n$ unit bases with every pair allowed and minimum hairpin $m - 1$ (by
+`card_le_nussinov` and `exists_isStructure_card_eq`), that is, the largest number of arcs of an
+$m$-regular simple stack on $[n]$.
 
 Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Section 1 (optimal structures in the
-Nussinov–Jacobson energy model). -/
+Nussinov–Jacobson energy model); Nussinov, Pieczenik, Griggs and Kleitman (1978). -/
 def maxArcs (m n : ℕ) : ℕ :=
-  ((arcs n).powerset.filter (IsRegularSimpleStack m n)).sup Finset.card
+  nussinov (fun _ _ : Unit => True) (m - 1) (List.replicate n ())
 
 /-- **Number of `k`-saturated 2-regular simple stacks.** `kSaturatedCount k n` is the number
 $LO_k(n)$ of 2-regular simple stacks on $[n]$ that are saturated and have exactly $k$ fewer arcs
-than `maxArcs 2 n`.
+than `maxArcs 2 n`: the number of secondary structures `P` in
+`structures (fun _ _ : Unit => True) (2 - 1) (List.replicate n ())`
+with `P.card + k = maxArcs 2 n` such that `insert a P` is not a secondary structure for any pair
+`a` of positions in $\{0, \dots, n - 1\}$ that is not in `P`.
 
 Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Section 1 and Section 3 (after Clote
 2006). -/
-def kSaturatedCount (k n : ℕ) : ℕ :=
-  ((arcs n).powerset.filter fun D =>
-    IsSaturated (IsRegularSimpleStack 2 n) n D ∧ D.card + k = maxArcs 2 n).card
+noncomputable def kSaturatedCount (k n : ℕ) : ℕ :=
+  ((structures (fun _ _ : Unit => True) (2 - 1) (List.replicate n ())).filter fun P =>
+    (∀ a ∈ Finset.range n ×ˢ Finset.range n, a ∉ P →
+      ¬ IsStructure (fun _ _ : Unit => True) (2 - 1) (List.replicate n ()) (insert a P)) ∧
+    P.card + k = maxArcs 2 n).card
 
 /-- **Number of saturated extended 2-regular simple stacks.** `extendedSaturatedCount n k` is the
 number $ELO(n, k)$ of saturated extended 2-regular simple stacks on $[n]$ with exactly $k$ arcs.
@@ -325,26 +390,17 @@ def extendedFormula (n k : ℕ) : ℚ :=
       (intChoose t ((n : ℤ) - 2 * k - 2 - t + 3) : ℚ) * extendedP3 k t +
       (intChoose t ((n : ℤ) - 2 * k - 2 - t + 4) : ℚ) * extendedP4 k t)
 
-private theorem mem_arcs {n : ℕ} {a : ℕ × ℕ} :
-    a ∈ arcs n ↔ 1 ≤ a.1 ∧ a.1 ≤ n ∧ 1 ≤ a.2 ∧ a.2 ≤ n ∧ a.1 < a.2 := by
-  simp [arcs, Finset.mem_product, and_assoc]
-
-private theorem eq_of_degree_le_one {D : Finset (ℕ × ℕ)} {v : ℕ} (h : degree D v ≤ 1)
-    {a b : ℕ × ℕ} (ha : a ∈ D) (hb : b ∈ D) (hav : a.1 = v ∨ a.2 = v)
-    (hbv : b.1 = v ∨ b.2 = v) : a = b :=
-  Finset.card_le_one.mp h a (Finset.mem_filter.mpr ⟨ha, hav⟩) b (Finset.mem_filter.mpr ⟨hb, hbv⟩)
-
 /-- **Regular simple stacks on short vertex sets are empty.** For natural numbers `m` and `n`
-with $n \le m$, every $m$-regular simple stack on $[n]$ is the empty set of arcs.
+with $n \le m$, every secondary structure `P` on `List.replicate n ()` with every pair allowed and
+minimum hairpin $m - 1$, that is, every $m$-regular simple stack on $[n]$, is empty.
 
 Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Section 1 (definitions of $m$-regular
 simple stacks). -/
-theorem eq_empty_of_le {m n : ℕ} (hnm : n ≤ m) {D : Finset (ℕ × ℕ)}
-    (hD : IsRegularSimpleStack m n D) : D = ∅ := by
+theorem eq_empty_of_le {m n : ℕ} (hnm : n ≤ m) {P : Finset (ℕ × ℕ)}
+    (hP : IsStructure (fun _ _ : Unit => True) (m - 1) (List.replicate n ()) P) : P = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
-  intro a ha
-  have h1 := mem_arcs.mp (hD.1 ha)
-  have h2 := hD.2.2.1 a ha
+  intro p hp
+  have := ((isStructure_unit_iff _ _ _).1 hP).1 p hp
   omega
 
 /-- **One saturated stack without arcs on short vertex sets.** For natural numbers `m` and `n`
@@ -356,18 +412,15 @@ simple stacks and of saturation). -/
 theorem saturatedCount_zero_of_le {m n : ℕ} (hnm : n ≤ m) : saturatedCount m n 0 = 1 := by
   rw [saturatedCount, Finset.card_eq_one]
   refine ⟨∅, ?_⟩
-  ext D
-  simp only [Finset.mem_filter, Finset.mem_powerset, Finset.mem_singleton, Finset.card_eq_zero]
+  ext P
+  simp only [Finset.mem_filter, mem_structures, Finset.mem_singleton, Finset.card_eq_zero]
   constructor
   · rintro ⟨-, -, h⟩
     exact h
   · rintro rfl
-    refine ⟨Finset.empty_subset _, ⟨⟨Finset.empty_subset _, ?_, ?_, ?_⟩, ?_⟩, rfl⟩
-    · simp [IsNoncrossing]
-    · simp
-    · simp [degree]
-    · intro a _ _ h
-      exact Finset.insert_ne_empty a ∅ (eq_empty_of_le hnm h)
+    refine ⟨(isStructure_unit_iff _ _ _).2 ⟨by simp, by simp, by simp⟩, ?_, rfl⟩
+    intro a _ _ h
+    exact Finset.insert_ne_empty a ∅ (eq_empty_of_le hnm h)
 
 /-- **No saturated stack with arcs on short vertex sets.** For natural numbers `m` and `n` with
 $n \le m$ and every `k : ℕ`, there is no saturated $m$-regular simple stack on $[n]$ with $k + 1$
@@ -378,8 +431,9 @@ simple stacks and of saturation). -/
 theorem saturatedCount_succ_of_le {m n : ℕ} (hnm : n ≤ m) (k : ℕ) :
     saturatedCount m n (k + 1) = 0 := by
   rw [saturatedCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  rintro D - ⟨⟨hD, -⟩, hk⟩
-  rw [eq_empty_of_le hnm hD, Finset.card_empty] at hk
+  rintro P hP ⟨-, hk⟩
+  rw [mem_structures] at hP
+  rw [eq_empty_of_le hnm hP, Finset.card_empty] at hk
   omega
 
 private theorem coeff_X_pow_mul_eq_zero {s : Fin 2} {p : ℕ} {e : Fin 2 →₀ ℕ} (he : e s < p)
@@ -420,116 +474,104 @@ theorem saturatedFormula_eq_zero {m n : ℕ} (hnm : n + 2 ≤ m) (k : ℕ) :
     omega
   · simp
 
-private theorem interior_free {m n : ℕ} {D : Finset (ℕ × ℕ)} (hD : IsRegularSimpleStack m n D)
-    {a : ℕ × ℕ} (ha : a ∈ D) (hmin : ∀ b ∈ D, a.2 - a.1 ≤ b.2 - b.1)
-    {b : ℕ × ℕ} (hb : b ∈ D) {v : ℕ} (hv1 : a.1 < v) (hv2 : v < a.2) : b.1 ≠ v ∧ b.2 ≠ v := by
-  obtain ⟨hsub, hnc, -, hdeg⟩ := hD
-  have hA := mem_arcs.mp (hsub ha)
-  have hB := mem_arcs.mp (hsub hb)
-  have hmb := hmin b hb
-  constructor
-  · rintro rfl
-    rcases lt_trichotomy b.2 a.2 with h | h | h
-    · omega
-    · have := eq_of_degree_le_one (hdeg a.2 (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)) ha hb
-        (Or.inr rfl) (Or.inr h)
-      subst this
-      omega
-    · exact hnc a ha b hb ⟨hv1, hv2, h⟩
-  · rintro rfl
-    rcases lt_trichotomy b.1 a.1 with h | h | h
-    · exact hnc b hb a ha ⟨h, hv1, hv2⟩
-    · have := eq_of_degree_le_one (hdeg a.1 (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)) ha hb
-        (Or.inl rfl) (Or.inl h)
-      subst this
-      omega
-    · omega
-
 /-- **Arc bound for regular simple stacks.** For natural numbers `m` and `n` and a nonempty
-$m$-regular simple stack `D` on $[n]$, $2|D| + (m - 1) \le n$: the $2|D|$ endpoints of the arcs
-and the at least $m - 1$ vertices strictly inside a shortest arc are distinct vertices of $[n]$.
+secondary structure `P` on `List.replicate n ()` with every pair allowed and minimum hairpin
+$m - 1$, that is, a nonempty $m$-regular simple stack on $[n]$, $2|P| + (m - 1) \le n$: the $2|P|$
+endpoints of the pairs and the at least $m - 1$ positions strictly inside a shortest pair are
+distinct positions in $\{0, \dots, n - 1\}$.
 
 Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Section 3 (remark after the proof of
 Theorem 2). -/
-theorem card_le_of_isRegularSimpleStack {m n : ℕ} {D : Finset (ℕ × ℕ)}
-    (hD : IsRegularSimpleStack m n D) (hne : D.Nonempty) : 2 * D.card + (m - 1) ≤ n := by
-  obtain ⟨a, ha, hmin⟩ := D.exists_min_image (fun b => b.2 - b.1) hne
-  have hA := mem_arcs.mp (hD.1 ha)
-  have hlen := hD.2.2.1 a ha
-  set E : Finset ℕ := D.biUnion fun b => {b.1, b.2} with hEdef
-  have hE : E.card = 2 * D.card := by
+theorem card_le_of_isStructure {m n : ℕ} {P : Finset (ℕ × ℕ)}
+    (hP : IsStructure (fun _ _ : Unit => True) (m - 1) (List.replicate n ()) P)
+    (hne : P.Nonempty) : 2 * P.card + (m - 1) ≤ n := by
+  obtain ⟨hb, hdisj, hnc⟩ := (isStructure_unit_iff _ _ _).1 hP
+  obtain ⟨a, ha, hmin⟩ := P.exists_min_image (fun b => b.2 - b.1) hne
+  have hA := hb a ha
+  set E : Finset ℕ := P.biUnion fun b => {b.1, b.2} with hEdef
+  have hE : E.card = 2 * P.card := by
     rw [hEdef, Finset.card_biUnion]
     · rw [Finset.sum_congr rfl (g := fun _ => 2), Finset.sum_const, smul_eq_mul, mul_comm]
-      intro b hb
-      have := mem_arcs.mp (hD.1 hb)
+      intro b hb'
+      have := hb b hb'
       exact Finset.card_pair_eq_two_iff.mpr (by omega)
-    · intro b hb c hc hbc
+    · intro b hb' c hc hbc
       rw [Function.onFun, Finset.disjoint_left]
       intro x hx hx'
-      apply hbc
-      have hb' := mem_arcs.mp (hD.1 hb)
+      have := hdisj b hb' c hc hbc
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx hx'
-      have hxn : x ∈ Finset.Icc 1 n := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-      exact eq_of_degree_le_one (hD.2.2.2 x hxn) hb hc (by tauto) (by tauto)
-  have hdisj : Disjoint E (Finset.Ioo a.1 a.2) := by
+      omega
+  have hint : Disjoint E (Finset.Ioo a.1 a.2) := by
     rw [Finset.disjoint_left]
     intro x hx hxI
     rw [hEdef, Finset.mem_biUnion] at hx
-    obtain ⟨b, hb, hx⟩ := hx
+    obtain ⟨b, hb', hx⟩ := hx
     rw [Finset.mem_Ioo] at hxI
-    have := interior_free hD ha hmin hb hxI.1 hxI.2
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    omega
-  have hsub : E ∪ Finset.Ioo a.1 a.2 ⊆ Finset.Icc 1 n := by
+    have hB := hb b hb'
+    have hmb := hmin b hb'
+    by_cases hab : a = b
+    · subst hab
+      omega
+    · have hd := hdisj a ha b hb' hab
+      have h1 := hnc a ha b hb'
+      have h2 := hnc b hb' a ha
+      omega
+  have hsub : E ∪ Finset.Ioo a.1 a.2 ⊆ Finset.range n := by
     intro x hx
     rw [Finset.mem_union] at hx
-    rw [Finset.mem_Icc]
+    rw [Finset.mem_range]
     rcases hx with hx | hx
     · rw [hEdef, Finset.mem_biUnion] at hx
-      obtain ⟨b, hb, hx⟩ := hx
-      have := mem_arcs.mp (hD.1 hb)
+      obtain ⟨b, hb', hx⟩ := hx
+      have := hb b hb'
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx
       omega
     · rw [Finset.mem_Ioo] at hx
       omega
   have hcard := Finset.card_le_card hsub
-  rw [Finset.card_union_of_disjoint hdisj, hE, Nat.card_Ioo, Nat.card_Icc] at hcard
+  rw [Finset.card_union_of_disjoint hint, hE, Nat.card_Ioo, Finset.card_range] at hcard
   omega
 
 /-- **Formula for the largest number of arcs of a regular simple stack.** For natural numbers
-`m` and `n` with $m \ge 1$, the largest number of arcs of an $m$-regular simple stack on $[n]$ is
-$\lfloor (n + 1 - m) / 2 \rfloor$ (with natural-number subtraction, so $0$ when $n + 1 < m$);
-the nested arcs $(i + 1, n - i)$, $0 \le i < \lfloor (n + 1 - m) / 2 \rfloor$, attain it.
+`m` and `n` with $m \ge 1$, `maxArcs m n = (n + 1 - m) / 2`, that is, the largest number of arcs
+of an $m$-regular simple stack on $[n]$ is $\lfloor (n + 1 - m) / 2 \rfloor$ (with
+natural-number subtraction, so $0$ when $n + 1 < m$); the nested pairs $(i, n - 1 - i)$,
+$0 \le i < \lfloor (n + 1 - m) / 2 \rfloor$, attain it.
 
 Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Section 3 (remark after the proof of
 Theorem 2: at most $\lfloor (n - m + 1)/2 \rfloor$ arcs). -/
 theorem maxArcs_eq {m : ℕ} (hm : 1 ≤ m) (n : ℕ) : maxArcs m n = (n + 1 - m) / 2 := by
   apply le_antisymm
-  · apply Finset.sup_le
-    intro D hD
-    rw [Finset.mem_filter] at hD
-    rcases D.eq_empty_or_nonempty with rfl | hne
+  · obtain ⟨P, hP, hcard⟩ :=
+      exists_isStructure_card_eq (fun _ _ : Unit => True) (m - 1) (List.replicate n ())
+    rw [maxArcs, ← hcard]
+    rcases P.eq_empty_or_nonempty with rfl | hne
     · simp
-    · have := card_le_of_isRegularSimpleStack hD.2 hne
+    · have := card_le_of_isStructure hP hne
       omega
   · set c := (n + 1 - m) / 2 with hc
-    set D₀ : Finset (ℕ × ℕ) := (Finset.range c).image fun i => (i + 1, n - i) with hD₀
-    have hinj : Function.Injective fun i : ℕ => (i + 1, n - i) := by
+    set D₀ : Finset (ℕ × ℕ) := (Finset.range c).image fun i => (i, n - 1 - i) with hD₀
+    have hinj : Function.Injective fun i : ℕ => (i, n - 1 - i) := by
       intro i j h
-      have := congrArg Prod.fst h
-      simpa using this
+      exact congrArg Prod.fst h
     have hcard : D₀.card = c := by
       rw [hD₀, Finset.card_image_of_injective _ hinj, Finset.card_range]
-    have hmem : ∀ a ∈ D₀, ∃ i < c, a = (i + 1, n - i) := by
+    have hmem : ∀ a ∈ D₀, ∃ i < c, a = (i, n - 1 - i) := by
       intro a ha
       rw [hD₀, Finset.mem_image] at ha
       obtain ⟨i, hi, rfl⟩ := ha
       exact ⟨i, Finset.mem_range.mp hi, rfl⟩
-    have hstack : IsRegularSimpleStack m n D₀ := by
-      refine ⟨?_, ?_, ?_, ?_⟩
+    have hstack : IsStructure (fun _ _ : Unit => True) (m - 1) (List.replicate n ()) D₀ := by
+      refine (isStructure_unit_iff _ _ _).2 ⟨?_, ?_, ?_⟩
       · intro a ha
         obtain ⟨i, hi, rfl⟩ := hmem a ha
-        rw [mem_arcs]
+        dsimp only
+        omega
+      · intro a ha b hb hab
+        obtain ⟨i, hi, rfl⟩ := hmem a ha
+        obtain ⟨j, hj, rfl⟩ := hmem b hb
+        have hij : i ≠ j := fun h => hab (by rw [h])
         dsimp only
         omega
       · intro a ha b hb
@@ -537,23 +579,8 @@ theorem maxArcs_eq {m : ℕ} (hm : 1 ≤ m) (n : ℕ) : maxArcs m n = (n + 1 - m
         obtain ⟨j, hj, rfl⟩ := hmem b hb
         dsimp only
         omega
-      · intro a ha
-        obtain ⟨i, hi, rfl⟩ := hmem a ha
-        dsimp only
-        omega
-      · intro v _
-        rw [degree, Finset.card_le_one]
-        intro a ha b hb
-        rw [Finset.mem_filter] at ha hb
-        obtain ⟨⟨i, hi, rfl⟩, hav⟩ := And.intro (hmem a ha.1) ha.2
-        obtain ⟨⟨j, hj, rfl⟩, hbv⟩ := And.intro (hmem b hb.1) hb.2
-        dsimp only at hav hbv
-        have : i = j := by omega
-        rw [this]
     calc c = D₀.card := hcard.symm
-      _ ≤ maxArcs m n :=
-        Finset.le_sup (f := Finset.card)
-          (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hstack.1, hstack⟩)
+      _ ≤ maxArcs m n := card_le_nussinov _ _ _ _ hstack
 
 /-- **`k`-saturated stacks as saturated stacks with a given number of arcs.** For natural numbers
 `k` and `n` with $k \le \lfloor (n - 1)/2 \rfloor$, where $\lfloor (n - 1)/2 \rfloor$ is computed
@@ -601,9 +628,9 @@ theorem kSaturatedCount_small :
     kSaturatedCount_eq_zero (by norm_num), ?_, ?_⟩
   · rw [kSaturatedCount_eq 0 0 (by norm_num)]
     exact saturatedCount_zero_of_le (by norm_num)
-  · rw [kSaturatedCount_eq 1 3 (by norm_num)]
+  · rw [kSaturatedCount_eq 1 3 (by norm_num), saturatedCount, structures_unit_eq]
     decide
-  · rw [kSaturatedCount_eq 1 4 (by norm_num)]
+  · rw [kSaturatedCount_eq 1 4 (by norm_num), saturatedCount, structures_unit_eq]
     decide
 
 end Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
