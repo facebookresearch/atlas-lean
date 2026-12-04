@@ -17,7 +17,7 @@ import MathlibExt.Algebra.Category.ModuleCat.ProjectiveDimensionFunctor
 # Projective dimension under flat base change
 
 The statement and tensor-exactness argument are promoted from `FullProof.pd_baseChange` in
-the repository's `FormalizedPapers.TheoreticalComputerScience.Haah2013.FractalGenerators.Basic`
+an earlier `FormalizedPapers.TheoreticalComputerScience.Haah2013.FractalGenerators.Basic`
 formalization of Haah, *Commuting Pauli Hamiltonians as maps between free modules*
 (arXiv:1204.1063v4).
 -/
