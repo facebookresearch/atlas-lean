@@ -42,7 +42,8 @@ private instance : ContinuousSMul PUnit ℤ := ⟨continuous_of_discreteTopology
 
 private abbrev X := DiscreteAbelianAction.of PUnit ℤ
 private def twice : ℤ →+ ℤ := 2 • AddMonoidHom.id ℤ
-private def f : X ⟶ X := DiscreteAbelianAction.ofAddHom ⟨twice, fun _ _ => rfl⟩
+private def f : X ⟶ X := DiscreteAbelianAction.ofAddHom
+  { __ := twice, map_smul' := fun _ _ => rfl }
 
 example : DiscreteAbelianAction.homToAdd f (3 : ℤ) = (6 : ℤ) := by
   rfl
