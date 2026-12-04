@@ -62,8 +62,8 @@ linearly ordered additive monoid with an absorbing `⊤`, such as `WithTop ℝ`:
   if the optimal folding of `sᵢ ⋯ sⱼ` is closed with probability at most `b (j - i)^{-c}` for
   all `i < j` (the polymer-folding assumption), the expected operation count is at most
   `N L (2 + ψ(L))`, and at most `N L (2 + b ∑_{q ≥ 1} q^{-c})` when `c > 1`.
-* `traceback_spec`: the trace-back of `(i, j)` tiles `[i, j]` with at most `j + 1 - i` closed
-  blocks whose energies add up to `W(i, j)`.
+* `traceback_spec`: for `i ≤ j`, the trace-back of `(i, j)` tiles `[i, j]` with at most
+  `j + 1 - i` closed blocks whose energies add up to `W(i, j)`.
 * `windowEnergy_zukerBlock` and `windowEnergy_zukerBlock_eq_inf`: with Zuker's table, every
   window energy is the Zuker minimum free energy of the window, that is, the least free energy
   of a secondary structure on the window, under the energy model read from the window's first
@@ -768,8 +768,9 @@ theorem lintegral_bandCost_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω
         rw [Finset.sum_const, Finset.sum_const, Finset.card_range, Finset.card_range,
           nsmul_eq_mul, nsmul_eq_mul, mul_assoc]
 
-/-- `ψ(L) ≤ b ∑_{q ≥ 1} q^{-c}` for `c > 1`: the expected candidate count is bounded uniformly in
-`L` by the convergent `p`-series (the source's comparison with the Riemann zeta function).
+/-- `ψ(L) ≤ b ∑_{q ≥ 1} q^{-c}` for `b ≥ 0` and `c > 1`: the expected candidate count is bounded
+uniformly in `L` by the convergent `p`-series (the source's comparison with the Riemann zeta
+function).
 
 Source: Y. Horesh, Y. Wexler, I. Lebenthal, M. Ziv-Ukelson and R. Unger, "RNAslider: a faster
 engine for consecutive windows folding and its application to the analysis of genomic folding
@@ -1112,11 +1113,11 @@ def traceback (i j : ℕ) : List (ℕ × ℕ) :=
   termination_by j - i
   decreasing_by omega
 
-/-- A list of blocks `(a, b)` tiles `[i, j]` when the blocks are consecutive intervals
+/-- A list of blocks `(a, b)` tiles `[i, j]` when the blocks are nonempty consecutive intervals
 `[i, b₁], [b₁ + 1, b₂], …, [·, j]`. -/
 def IsTiling : ℕ → ℕ → List (ℕ × ℕ) → Prop
   | _, _, [] => False
-  | i, j, [p] => p = (i, j)
+  | i, j, [p] => p = (i, j) ∧ i ≤ j
   | i, j, p :: q :: rest => p.1 = i ∧ p.1 ≤ p.2 ∧ IsTiling (p.2 + 1) j (q :: rest)
 
 private theorem splitLabel_some {i j k : ℕ} (h : splitLabel V i j = some k) :
@@ -1169,7 +1170,7 @@ theorem traceback_spec (i j : ℕ) (hij : i ≤ j) :
     rw [traceback]
     split
     · next h =>
-      refine ⟨by simp only [IsTiling], ?_, by simp; omega⟩
+      refine ⟨by simp only [IsTiling, true_and]; exact hij, ?_, by simp; omega⟩
       simp [splitLabel_none V h]
     · next k h =>
       obtain ⟨hik, hkj, heq⟩ := splitLabel_some V h
