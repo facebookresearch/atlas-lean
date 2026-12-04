@@ -21,9 +21,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Rock–paper–scissors: the unique interior rest point
 
-Hofbauer and Sigmund (2003, §2.4) write the payoff matrix of the rock–paper–scissors game, with
-losses `aᵢ` and wins `bᵢ`, as `A = [[0, -a₂, b₃], [b₁, 0, -a₃], [-a₁, b₂, 0]]` (`rpsMatrix a b`,
-with Lean indices `0, 1, 2` for strategies `1, 2, 3`). Its replicator equation
+Hofbauer and Sigmund (2003, §2.4) normalize the payoff matrix of the rock–paper–scissors game to
+a zero diagonal, `A = [[0, -a₂, b₃], [b₁, 0, -a₃], [-a₁, b₂, 0]]` with losses `aᵢ` and wins `bᵢ`
+(`rpsMatrix a b`, with Lean indices `0, 1, 2` for strategies `1, 2, 3`). Its replicator equation
 `xᵢ' = xᵢ ((A x)ᵢ - xᵀ A x)` is the library's `MathlibExt.Biology.Dynamics.Replicator` equation
 with the fitness `y ↦ A y`. A point `z` is in the interior of the simplex `S₃` (`InInterior z`)
 when every `zᵢ > 0` and `∑ zᵢ = 1`.
@@ -46,10 +46,10 @@ three payoffs are equal. Let
 
   `n₁ = a₂ a₃ + a₃ b₂ + b₂ b₃`, `n₂ = a₃ a₁ + a₁ b₃ + b₃ b₁`, `n₃ = a₁ a₂ + a₂ b₁ + b₁ b₂`.
 
-Every point `w` with `∑ wᵢ = 1` and three equal payoffs satisfies `wᵢ (n₁ + n₂ + n₃) = nᵢ`, and
-at `zᵢ = nᵢ / (n₁ + n₂ + n₃)` every payoff equals `(b₁ b₂ b₃ - a₁ a₂ a₃) / (n₁ + n₂ + n₃)`. For
-`aᵢ, bᵢ > 0` every `nᵢ` is positive, so `z` is the one interior rest point. The source states
-existence and uniqueness; this explicit solution is derived here.
+Every point `w` with `∑ wᵢ = 1` and three equal payoffs satisfies `wᵢ (n₁ + n₂ + n₃) = nᵢ`. For
+`aᵢ, bᵢ > 0` every `nᵢ` is positive, and at `zᵢ = nᵢ / (n₁ + n₂ + n₃)` every payoff equals
+`(b₁ b₂ b₃ - a₁ a₂ a₃) / (n₁ + n₂ + n₃)`, so `z` is the one interior rest point. The source
+states existence and uniqueness; this explicit solution is derived here.
 
 ## References
 
