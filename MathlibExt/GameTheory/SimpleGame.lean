@@ -58,8 +58,8 @@ def IsZeroOne (v : CoopGame Player) : Prop :=
   ∀ S : Set Player, v.charFun S = 0 ∨ v.charFun S = 1
 
 /-- **Simple game** (Osborne and Rubinstein 1994, Exercise 261.1). A TU game is simple if every
-coalition is worth `0` or `1` and the grand coalition is worth `1`. The empty coalition is worth
-`0` since `CoopGame` is normalized. Monotonicity is not part of the definition. -/
+coalition is worth `0` or `1` and the grand coalition is worth `1`. Monotonicity is not part of the
+definition. -/
 structure IsSimple (v : CoopGame Player) : Prop where
   /-- Every coalition is worth `0` or `1`. -/
   zeroOne : IsZeroOne v
@@ -76,11 +76,12 @@ def IsVeto (v : CoopGame Player) (i : Player) : Prop :=
   ∀ S : Set Player, IsWinning v S → i ∈ S
 
 /-- **Pivotal player.** Player `i` is pivotal for the coalition `S` in `v` if `S` is worth `0` and
-`S ∪ {i}` is worth `1`, so that `i` turns `S` from losing into winning. Such an `i` is not in
-`S`. -/
+`S ∪ {i}` is worth `1`. -/
 def IsPivotal (v : CoopGame Player) (S : Set Player) (i : Player) : Prop :=
   v.charFun S = 0 ∧ v.charFun (insert i S) = 1
 
+/-- **A pivotal player does not belong to the coalition.** If `i` is pivotal for `S` in `v`, then
+`i ∉ S`. -/
 theorem IsPivotal.notMem {v : CoopGame Player} {S : Set Player} {i : Player}
     (h : IsPivotal v S i) : i ∉ S := by
   intro hi
@@ -96,9 +97,9 @@ theorem marginal_eq_one_iff {v : CoopGame Player} (hv : IsZeroOne v) (S : Set Pl
   unfold IsPivotal
   rcases hv S with h | h <;> rcases hv (insert i S) with h' | h' <;> rw [h, h'] <;> norm_num
 
-/-- **Marginal contributions in a monotone zero-one game.** If `v` is `0`/`1`-valued and monotone
+/-- **Marginal contributions in a monotone zero-one game.** If `v` is `0`/`1`-valued and monotone,
 then the marginal contribution `v(S ∪ {i}) − v(S)` is `1` when `i` is pivotal for `S` and `0`
-otherwise. Without monotonicity a marginal contribution can be `-1`. -/
+otherwise. -/
 theorem marginal_eq_ite {v : CoopGame Player} (hv : IsZeroOne v) (hm : Monotone v.charFun)
     (S : Set Player) (i : Player) [Decidable (IsPivotal v S i)] :
     v.charFun (insert i S) - v.charFun S = if IsPivotal v S i then 1 else 0 := by
@@ -153,8 +154,7 @@ theorem isCoreAllocation_iff_veto {v : CoopGame Player} (hs : IsSimple v) (x : P
       linarith
 
 /-- **The core of a simple game is nonempty exactly when some player has a veto** (Osborne and
-Rubinstein 1994, Exercise 261.1). A veto player can be given the whole unit; conversely an
-allocation of total `1` pays some player a positive amount, and only veto players may be paid. -/
+Rubinstein 1994, Exercise 261.1). -/
 theorem exists_isCoreAllocation_iff {v : CoopGame Player} (hs : IsSimple v) :
     (∃ x, IsCoreAllocation v x) ↔ ∃ i, IsVeto v i := by
   classical
@@ -190,18 +190,27 @@ noncomputable def pivotalOrders (v : CoopGame Player) (i : Player) :
 /-- **Shapley–Shubik index as a pivot count** (Shapley and Shubik 1954; Osborne and Rubinstein
 1994, Definition 291.2). In a monotone `0`/`1`-valued game on `n` players, the Shapley value of
 player `i` is the number of orders in which `i` is pivotal for its predecessors, divided by
-`n!`. This rests on the random-order formula `shapleyFormula_eq_average_marginalVector`. -/
+`n!`. -/
 theorem shapleyFormula_eq_card_pivotalOrders_div {v : CoopGame Player} (hv : IsZeroOne v)
     (hm : Monotone v.charFun) (i : Player) :
     shapleyFormula v i =
       ((pivotalOrders v i).card : ℝ) / (Fintype.card Player).factorial := by
   classical
-  rw [shapleyFormula_eq_average_marginalVector]
+  rw [shapleyFormula_eq_average_marginal]
   congr 1
   rw [pivotalOrders, ← sum_boole]
   refine sum_congr rfl fun e _ => ?_
-  rw [marginalVector, coe_insert]
+  change v.charFun ↑(insert i (predecessors e i)) - v.charFun ↑(predecessors e i) = _
+  rw [coe_insert]
   convert marginal_eq_ite hv hm (↑(predecessors e i)) i
+
+/-- **Monotone games give nonnegative Shapley values.** If `v.charFun` is monotone, then every
+player's Shapley value is nonnegative. -/
+theorem shapleyFormula_nonneg_of_monotone {v : CoopGame Player} (hm : Monotone v.charFun)
+    (i : Player) : 0 ≤ shapleyFormula v i := by
+  rw [shapleyFormula_eq_average_marginal]
+  refine div_nonneg (sum_nonneg fun e _ => ?_) (by positivity)
+  exact sub_nonneg.mpr (hm (coe_subset.mpr (subset_insert i _)))
 
 /-- **Monotone zero-one games give nonnegative Shapley values.** -/
 theorem shapleyFormula_nonneg {v : CoopGame Player} (hv : IsZeroOne v)
@@ -221,9 +230,8 @@ theorem shapleyFormula_pos_iff {v : CoopGame Player} (hv : IsZeroOne v)
   simp
 
 /-- **Positive power from a pivotal coalition.** In a monotone `0`/`1`-valued game, the Shapley
-value of player `i` is positive exactly when `i` is pivotal for some coalition `S` not containing
-it. The coalition is a witness that needs no order: by `card_orders_predecessors_eq`, some order
-puts the players of `S` first and `i` next. -/
+value of player `i` is positive exactly when `i` is pivotal for some finite coalition `S` not
+containing it. -/
 theorem shapleyFormula_pos_iff_exists_coalition {v : CoopGame Player} (hv : IsZeroOne v)
     (hm : Monotone v.charFun) (i : Player) :
     0 < shapleyFormula v i ↔ ∃ S : Finset Player, i ∉ S ∧ IsPivotal v ↑S i := by

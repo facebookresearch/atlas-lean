@@ -79,6 +79,11 @@ example (v : CoopGame (Fin 3)) : shapleyFormula v 0 = orderAverage v 0 := by
 
 /-! ### The public order interface -/
 
+-- The original random-order formula already gives the average in marginal-vector notation.
+example {P : Type*} [DecidableEq P] [Fintype P] (v : CoopGame P) (i : P) :
+    shapleyFormula v i = (∑ e : Fin (Fintype.card P) ≃ P, marginalVector v e i) /
+      (Fintype.card P).factorial := shapleyFormula_eq_average_marginal v i
+
 -- Two concrete orders of two players: `0` then `1`, and `1` then `0`.
 private def ord01 : Fin (Fintype.card (Fin 2)) ≃ Fin 2 := finCongr (Fintype.card_fin 2)
 
