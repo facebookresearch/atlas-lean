@@ -114,6 +114,19 @@ theorem augmentationIdeal_pow_eq_bot (n : ℕ)
     exact hx'
   · exact bot_le
 
+/-- If a native augmentation ideal has zero `m`th power, its filtration is zero
+in every degree `n ≥ m`. This uses two-sided ideal powers in an associative
+algebra, without parity, finiteness or a field hypothesis. -/
+theorem augmentationIdealFiltration_eq_bot_of_pow {m n : ℕ}
+    (h : (RingHom.ker ε.toRingHom) ^ m = ⊥) (hmn : m ≤ n) :
+    ε.augmentationIdealFiltration n = ⊥ := by
+  apply le_antisymm
+  · intro x hx
+    change x ∈ (RingHom.ker ε.toRingHom) ^ n at hx
+    have hx' := Ideal.pow_le_pow_right hmn hx
+    exact (Submodule.mem_bot R).mpr (by simpa only [h, Ideal.mem_bot] using hx')
+  · exact bot_le
+
 /-- If every element of the augmentation kernel is nilpotent, an algebra map
 to any reduced associative `R`-algebra is the scalar augmentation
 `x ↦ algebraMap R B (ε x)`. Finiteness, parity and target commutativity are unnecessary. -/
@@ -167,13 +180,9 @@ theorem nilpotent_ker (W : SuperWeilAlgebra k A) (x : A) (hx : W.augmentation x 
 /-- The augmentation-ideal filtration vanishes in every degree above the stored
 order. The filtration is by native ideal powers, so degree zero is the whole carrier. -/
 theorem filtration_eq_bot (W : SuperWeilAlgebra k A) {n : ℕ} (hn : W.order < n) :
-    W.augmentation.augmentationIdealFiltration n = ⊥ := by
-  have h := W.augmentation.augmentationIdeal_pow_eq_bot W.order W.kernel_products
-  apply le_antisymm
-  · intro x hx
-    change x ∈ (RingHom.ker W.augmentation.toRingHom) ^ n at hx
-    have hx' := Ideal.pow_le_pow_right (Nat.succ_le_iff.mpr hn) hx
-    exact (Submodule.mem_bot k).mpr (by simpa only [h, Ideal.mem_bot] using hx')
-  · exact bot_le
+    W.augmentation.augmentationIdealFiltration n = ⊥ :=
+  W.augmentation.augmentationIdealFiltration_eq_bot_of_pow
+    (W.augmentation.augmentationIdeal_pow_eq_bot W.order W.kernel_products)
+    (Nat.succ_le_iff.mpr hn)
 
 end SuperWeilAlgebra

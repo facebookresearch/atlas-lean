@@ -203,11 +203,6 @@ example (x : T) : GradedTensorProduct.parityComponent p p 1 1 x * (theta R 0 ᵍ
     (theta R 0 ᵍ⊗ₜ[R] 1 : T) * GradedTensorProduct.parityComponent p p 1 1 x :=
   GradedTensorProduct.parityComponent_central (superData R) (superData R) 1 1 (by decide) x _
 
-example : (GradedTensorProduct.superAlgebra (superData R) (superData R)
-    (tensorCancel R)).odd_anticomm _ _ (leftOdd R) (rightOdd R) =
-      (GradedTensorProduct.superAlgebra (superData R) (superData R)
-        (tensorCancel R)).odd_anticomm _ _ (leftOdd R) (rightOdd R) := rfl
-
 example : (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) * ((1 : E R) ᵍ⊗ₜ[R] theta R 1) =
     -(((1 : E R) ᵍ⊗ₜ[R] theta R 1 : T) * (theta R 0 ᵍ⊗ₜ[R] (1 : E R))) :=
   (GradedTensorProduct.superAlgebra (superData R) (superData R)
