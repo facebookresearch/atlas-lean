@@ -20,8 +20,9 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 The main parameter set `P₁` gives the 34 rates pairwise distinct values (with `q₀ = 3 / 2` and
 `y₀ = 5 / 2`). The field is evaluated at a state with all agents present, at a state with no
 agents (`q = y = 0`, where both Heaviside factors vanish), at a state with growing glial cells
-(`g₁' > 0`, where the neuron-loss term vanishes) and at a state with chemotherapy but no
-anti-angiogenic agent. The Jacobian at `E₀` is computed entry by entry; it is Hurwitz for `P₁`
+(`g₁' > 0`, where the neuron-loss term vanishes), at a state with chemotherapy but no
+anti-angiogenic agent and at a state with slowly declining glial cells (`g₁' = -9 / 32`, where the
+neuron-loss term acts). The Jacobian at `E₀` is computed entry by entry; it is Hurwitz for `P₁`
 and stops being Hurwitz when any one of the four stability conditions is broken. Forward
 solutions are tested on a parameter set `P₀` whose field is linear in the agents: the curve with
 chemotherapy level `1 + e^{-2t}` is a solution, so is the same curve altered before time `-1`,
@@ -82,6 +83,9 @@ noncomputable def x₃ : Fin 7 → ℝ := ![1 / 2, 0, 0, 0, 1, 0, 0]
 /-- A state with chemotherapy (`q = 13`) but no anti-angiogenic agent (`y = 0`). -/
 noncomputable def x₄ : Fin 7 → ℝ := ![2, 3, 5, 7, 11, 13, 0]
 
+/-- A state with slowly declining glial cells (`g₁' = -9 / 32` for `P₁`) and neurons present. -/
+noncomputable def x₅ : Fin 7 → ℝ := ![9 / 8, 0, 0, 0, 1, 0, 0]
+
 /-! ### The kill rates and the field -/
 
 example : P₁.d₁ 2 3 = 268 := by norm_num [Params.d₁, P₁]
@@ -123,6 +127,14 @@ example : P₁.field x₄ =
   funext i
   fin_cases i <;>
     norm_num [Params.field, Params.glialRate, Params.d₁, Params.d₂, Params.d₅, P₁, x₄,
+      Set.indicator_apply]
+
+/-- A glial decline slower than `1` (`g₁' = -9 / 32`) already drives the neuron-loss term
+`α g₁' F(-g₁') g₅`. -/
+example : P₁.field x₅ = ![-(9 / 32), 0, 0, 0, -(333 / 32), 12, 15] := by
+  funext i
+  fin_cases i <;>
+    norm_num [Params.field, Params.glialRate, Params.d₁, Params.d₂, Params.d₅, P₁, x₅,
       Set.indicator_apply]
 
 /-! ### The glioma-free equilibrium and its Jacobian -/
