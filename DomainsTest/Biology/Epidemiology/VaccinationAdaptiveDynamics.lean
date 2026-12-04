@@ -53,7 +53,7 @@ example : payoff (1 / 2) (fun p => 1 - p) (1 / 2) (1 / 2) = -1 / 2 := by
 /-! ### Cubic risk functions -/
 
 -- The cubic `c₀ + c₁ p + c₂ p² + c₃ p³` has derivative `c₁ + 2 c₂ p + 3 c₃ p²` at every real `p`.
-private lemma hasDerivAt_cubic (c₀ c₁ c₂ c₃ p : ℝ) :
+private lemma hasDerivAt_cubicPoly (c₀ c₁ c₂ c₃ p : ℝ) :
     HasDerivAt (fun p : ℝ => c₀ + c₁ * p + c₂ * p ^ 2 + c₃ * p ^ 3)
       (c₁ + 2 * c₂ * p + 3 * c₃ * p ^ 2) p := by
   refine HasDerivAt.congr_deriv ((((hasDerivAt_const p c₀).add
@@ -63,27 +63,27 @@ private lemma hasDerivAt_cubic (c₀ c₁ c₂ c₃ p : ℝ) :
   ring
 
 -- Cubics are smooth.
-private lemma contDiff_cubic (c₀ c₁ c₂ c₃ : ℝ) :
+private lemma contDiff_cubicPoly (c₀ c₁ c₂ c₃ : ℝ) :
     ContDiff ℝ ∞ (fun p : ℝ => c₀ + c₁ * p + c₂ * p ^ 2 + c₃ * p ^ 3) := by
   fun_prop
 
 -- The derivative of a cubic.
-private lemma deriv_cubic (c₀ c₁ c₂ c₃ : ℝ) :
+private lemma deriv_cubicPoly (c₀ c₁ c₂ c₃ : ℝ) :
     deriv (fun p : ℝ => c₀ + c₁ * p + c₂ * p ^ 2 + c₃ * p ^ 3) =
       fun p => c₁ + 2 * c₂ * p + 3 * c₃ * p ^ 2 :=
-  funext fun p => (hasDerivAt_cubic c₀ c₁ c₂ c₃ p).deriv
+  funext fun p => (hasDerivAt_cubicPoly c₀ c₁ c₂ c₃ p).deriv
 
 -- A cubic with derivative `≤ 0` on `[0, 1]`, value `1` at `0` and `0` at `1` is a risk function
 -- with `p* = 1`.
-private lemma isRiskFunction_cubic {c₀ c₁ c₂ c₃ : ℝ}
+private lemma isRiskFunction_cubicPoly {c₀ c₁ c₂ c₃ : ℝ}
     (hd : ∀ p ∈ Icc (0 : ℝ) 1, c₁ + 2 * c₂ * p + 3 * c₃ * p ^ 2 ≤ 0) (h0 : c₀ = 1)
     (h1 : c₀ + c₁ + c₂ + c₃ = 0) :
     IsRiskFunction (fun p : ℝ => c₀ + c₁ * p + c₂ * p ^ 2 + c₃ * p ^ 3) 1 := by
   refine ⟨?_, by simp [h0], fun p hp => ?_, le_rfl⟩
   · refine antitoneOn_of_deriv_nonpos (convex_Icc 0 1)
-      (contDiff_cubic c₀ c₁ c₂ c₃).continuous.continuousOn
-      ((contDiff_cubic c₀ c₁ c₂ c₃).differentiable (by simp)).differentiableOn fun p hp => ?_
-    rw [deriv_cubic]
+      (contDiff_cubicPoly c₀ c₁ c₂ c₃).continuous.continuousOn
+      ((contDiff_cubicPoly c₀ c₁ c₂ c₃).differentiable (by simp)).differentiableOn fun p hp => ?_
+    rw [deriv_cubicPoly]
     exact hd p (interior_subset hp)
   · rw [show p = 1 from le_antisymm hp.2 hp.1]
     simpa using h1
@@ -99,10 +99,10 @@ private lemma piSq_eq (p : ℝ) : piSq p = (1 - p) ^ 2 := by
 
 -- `piSq` is a risk function with `p* = 1`.
 private lemma isRiskFunction_piSq : IsRiskFunction piSq 1 :=
-  isRiskFunction_cubic (fun p hp => by nlinarith [hp.2]) rfl (by norm_num)
+  isRiskFunction_cubicPoly (fun p hp => by nlinarith [hp.2]) rfl (by norm_num)
 
 -- `piSq` is smooth.
-private lemma contDiff_piSq : ContDiff ℝ ∞ piSq := contDiff_cubic _ _ _ _
+private lemma contDiff_piSq : ContDiff ℝ ∞ piSq := contDiff_cubicPoly _ _ _ _
 
 -- `piSq` is convex on `[0, 1]`.
 private lemma convexOn_piSq : ConvexOn ℝ (Icc 0 1) piSq := by
@@ -115,7 +115,7 @@ private lemma convexOn_piSq : ConvexOn ℝ (Icc 0 1) piSq := by
 private lemma adaptiveField_piSq (r ε P : ℝ) :
     adaptiveField r ε piSq P = (1 + 2 * ε) * (1 - P) ^ 2 - r := by
   rw [adaptiveField_eq r ε (contDiff_piSq.differentiable (by simp) P),
-    show deriv piSq = _ from deriv_cubic 1 (-2) 1 0]
+    show deriv piSq = _ from deriv_cubicPoly 1 (-2) 1 0]
   simp only [piSq]
   ring
 
@@ -164,10 +164,10 @@ private noncomputable def piCubic : ℝ → ℝ :=
 
 -- `piCubic` is a risk function with `p* = 1`.
 private lemma isRiskFunction_piCubic : IsRiskFunction piCubic 1 :=
-  isRiskFunction_cubic (fun p _ => by nlinarith [sq_nonneg (p - 16 / 45)]) rfl (by norm_num)
+  isRiskFunction_cubicPoly (fun p _ => by nlinarith [sq_nonneg (p - 16 / 45)]) rfl (by norm_num)
 
 -- `piCubic` is smooth.
-private lemma contDiff_piCubic : ContDiff ℝ ∞ piCubic := contDiff_cubic _ _ _ _
+private lemma contDiff_piCubic : ContDiff ℝ ∞ piCubic := contDiff_cubicPoly _ _ _ _
 
 -- For `r = 18/19` and `ε = 1`, the field of `piCubic` is
 -- `24/19 - (174/19) P + (372/19) P² - (240/19) P³ = -(240/19) (P - 1/4) (P - 1/2) (P - 4/5)`.
@@ -175,7 +175,7 @@ private lemma adaptiveField_piCubic :
     adaptiveField (18 / 19) 1 piCubic =
       fun P => 24 / 19 + (-174 / 19) * P + (372 / 19) * P ^ 2 + (-240 / 19) * P ^ 3 := by
   rw [adaptiveField_eq_fun _ _ (contDiff_piCubic.differentiable (by simp)),
-    show deriv piCubic = _ from deriv_cubic _ _ _ _]
+    show deriv piCubic = _ from deriv_cubicPoly _ _ _ _]
   funext P
   simp only [piCubic]
   ring
@@ -192,16 +192,12 @@ private lemma deriv_adaptiveField_piCubic :
     deriv (adaptiveField (18 / 19) 1 piCubic) =
       fun P => -174 / 19 + 2 * (372 / 19) * P + 3 * (-240 / 19) * P ^ 2 := by
   rw [adaptiveField_piCubic]
-  exact deriv_cubic _ _ _ _
+  exact deriv_cubicPoly _ _ _ _
 
-/-- For `piCubic`, `r = 18/19` and `ε = 1`, the equilibria are `1/4`, `1/2` and `4/5`; the field
-has negative derivative at `1/4` and `4/5` and positive derivative at `1/2`. -/
-example : {P ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic P = 0} = {1 / 4, 1 / 2, 4 / 5} ∧
-    deriv (adaptiveField (18 / 19) 1 piCubic) (1 / 4) < 0 ∧
-    0 < deriv (adaptiveField (18 / 19) 1 piCubic) (1 / 2) ∧
-    deriv (adaptiveField (18 / 19) 1 piCubic) (4 / 5) < 0 := by
-  refine ⟨?_, by rw [deriv_adaptiveField_piCubic]; norm_num,
-    by rw [deriv_adaptiveField_piCubic]; norm_num, by rw [deriv_adaptiveField_piCubic]; norm_num⟩
+-- For `r = 18/19` and `ε = 1`, the zeros in `[0, 1]` of the field of `piCubic` are `1/4`, `1/2`
+-- and `4/5`.
+private lemma zeros_piCubic :
+    {P ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic P = 0} = {1 / 4, 1 / 2, 4 / 5} := by
   ext P
   simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, adaptiveField_piCubic_factor]
   constructor
@@ -214,24 +210,37 @@ example : {P ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic P = 0} = {1
     · right; right; linarith
   · rintro (h | h | h) <;> subst h <;> norm_num
 
+-- For `r = 18/19` and `ε = 1`, the field of `piCubic` has a nonzero derivative at each of its
+-- zeros in `[0, 1]`.
+private lemma nondegenerate_piCubic : ∀ P ∈ Icc (0 : ℝ) 1,
+    adaptiveField (18 / 19) 1 piCubic P = 0 → deriv (adaptiveField (18 / 19) 1 piCubic) P ≠ 0 := by
+  intro P _ h0
+  rw [adaptiveField_piCubic_factor] at h0
+  rw [deriv_adaptiveField_piCubic]
+  have : (P - 1 / 4) * (P - 1 / 2) * (P - 4 / 5) = 0 := by nlinarith
+  rcases mul_eq_zero.1 this with h | h
+  · rcases mul_eq_zero.1 h with h | h
+    · rw [show P = 1 / 4 by linarith]; norm_num
+    · rw [show P = 1 / 2 by linarith]; norm_num
+  · rw [show P = 4 / 5 by linarith]; norm_num
+
+/-- For `piCubic`, `r = 18/19` and `ε = 1`, the equilibria are `1/4`, `1/2` and `4/5`; the field
+has negative derivative at `1/4` and `4/5` and positive derivative at `1/2`. -/
+example : {P ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic P = 0} = {1 / 4, 1 / 2, 4 / 5} ∧
+    deriv (adaptiveField (18 / 19) 1 piCubic) (1 / 4) < 0 ∧
+    0 < deriv (adaptiveField (18 / 19) 1 piCubic) (1 / 2) ∧
+    deriv (adaptiveField (18 / 19) 1 piCubic) (4 / 5) < 0 :=
+  ⟨zeros_piCubic, by rw [deriv_adaptiveField_piCubic]; norm_num,
+    by rw [deriv_adaptiveField_piCubic]; norm_num, by rw [deriv_adaptiveField_piCubic]; norm_num⟩
+
 /-- For `piCubic`, `r = 18/19` and `ε = 1` all equilibria are non-degenerate, so, by item 3 of the
 theorem, their number is odd, and the equilibrium `1/2`, with exactly one equilibrium below it, is
 unstable. -/
 example : Odd {P ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic P = 0}.ncard ∧
     0 < deriv (adaptiveField (18 / 19) 1 piCubic) (1 / 2) := by
-  have hnd : ∀ P ∈ Icc (0 : ℝ) 1, adaptiveField (18 / 19) 1 piCubic P = 0 →
-      deriv (adaptiveField (18 / 19) 1 piCubic) P ≠ 0 := by
-    intro P _ h0
-    rw [adaptiveField_piCubic_factor] at h0
-    rw [deriv_adaptiveField_piCubic]
-    have : (P - 1 / 4) * (P - 1 / 2) * (P - 4 / 5) = 0 := by nlinarith
-    rcases mul_eq_zero.1 this with h | h
-    · rcases mul_eq_zero.1 h with h | h
-      · rw [show P = 1 / 4 by linarith]; norm_num
-      · rw [show P = 1 / 2 by linarith]; norm_num
-    · rw [show P = 4 / 5 by linarith]; norm_num
   obtain ⟨-, hodd, halt⟩ := (equilibria_and_saddleNode_bifurcations isRiskFunction_piCubic
-    contDiff_piCubic).2.2.1 (18 / 19) ⟨by norm_num, by norm_num⟩ 1 ⟨zero_le_one, le_rfl⟩ hnd
+    contDiff_piCubic).2.2.1 (18 / 19) ⟨by norm_num, by norm_num⟩ 1 ⟨zero_le_one, le_rfl⟩
+    nondegenerate_piCubic
   refine ⟨hodd, ?_⟩
   have hbelow : {Q ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic Q = 0 ∧ Q < 1 / 2} =
       {1 / 4} := by
@@ -254,8 +263,21 @@ example : Odd {P ∈ Icc (0 : ℝ) 1 | adaptiveField (18 / 19) 1 piCubic P = 0}.
   rw [hbelow, Set.ncard_singleton] at hiff
   rcases lt_trichotomy (deriv (adaptiveField (18 / 19) 1 piCubic) (1 / 2)) 0 with h | h | h
   · exact absurd (hiff.1 h) Nat.not_even_one
-  · exact absurd h (hnd _ h12 hz)
+  · exact absurd h (nondegenerate_piCubic _ h12 hz)
   · exact h
+
+/-- For `piCubic` and `ε = 1`, there is `η > 0` such that, for every real `r` with
+`|r - 18/19| < η`, the field has exactly three zeros in `[0, 1]`, each with a nonzero derivative. -/
+example : ∃ η > 0, ∀ r, |r - 18 / 19| < η →
+    (∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r 1 piCubic P = 0 →
+      deriv (adaptiveField r 1 piCubic) P ≠ 0) ∧
+    {P ∈ Icc (0 : ℝ) 1 | adaptiveField r 1 piCubic P = 0}.ncard = 3 := by
+  obtain ⟨η, hη, h⟩ := (equilibria_and_saddleNode_bifurcations isRiskFunction_piCubic
+    contDiff_piCubic).2.2.2.2.2.1 1 ⟨zero_le_one, le_rfl⟩ (18 / 19) ⟨by norm_num, by norm_num⟩
+    nondegenerate_piCubic
+  refine ⟨η, hη, fun r hr => ⟨(h r hr).1, ?_⟩⟩
+  rw [(h r hr).2, zeros_piCubic]
+  exact Set.ncard_eq_three.2 ⟨1 / 4, 1 / 2, 4 / 5, by norm_num, by norm_num, by norm_num, rfl⟩
 
 /-! ### A cubic with a flat point: a line in the diagram in `ε`, and a fold in `r` -/
 
@@ -265,16 +287,16 @@ private noncomputable def piFlat : ℝ → ℝ :=
 
 -- `piFlat` is a risk function with `p* = 1`.
 private lemma isRiskFunction_piFlat : IsRiskFunction piFlat 1 :=
-  isRiskFunction_cubic (fun p _ => by nlinarith [sq_nonneg (5 * p - 2)]) rfl (by norm_num)
+  isRiskFunction_cubicPoly (fun p _ => by nlinarith [sq_nonneg (5 * p - 2)]) rfl (by norm_num)
 
 -- `piFlat` is smooth.
-private lemma contDiff_piFlat : ContDiff ℝ ∞ piFlat := contDiff_cubic _ _ _ _
+private lemma contDiff_piFlat : ContDiff ℝ ∞ piFlat := contDiff_cubicPoly _ _ _ _
 
 /-- For `piFlat` and `r = 27/35`, the uptake `2/5`, where `π'` vanishes, is an equilibrium for
 every `ε`: the diagram in `ε` contains the line `[0, 1] × {2/5}`, which is no graph over `P`. -/
 example (ε : ℝ) : adaptiveField (27 / 35) ε piFlat (2 / 5) = 0 ∧ deriv piFlat (2 / 5) = 0 := by
   rw [adaptiveField_eq _ _ (contDiff_piFlat.differentiable (by simp) _),
-    show deriv piFlat = _ from deriv_cubic _ _ _ _]
+    show deriv piFlat = _ from deriv_cubicPoly _ _ _ _]
   simp only [piFlat]
   constructor <;> ring
 
@@ -284,7 +306,7 @@ private lemma adaptiveField_piFlat (r : ℝ) :
     adaptiveField r 1 piFlat = fun P => 19 / 7 + (-12) * P + (165 / 7) * P ^ 2 +
       (-100 / 7) * P ^ 3 - r := by
   rw [adaptiveField_eq_fun _ _ (contDiff_piFlat.differentiable (by simp)),
-    show deriv piFlat = _ from deriv_cubic _ _ _ _]
+    show deriv piFlat = _ from deriv_cubicPoly _ _ _ _]
   funext P
   simp only [piFlat]
   ring
@@ -298,11 +320,11 @@ example : adaptiveField (27 / 28) 1 piFlat (7 / 10) = 0 ∧
       fun P => -12 + 2 * (165 / 7) * P + 3 * (-100 / 7) * P ^ 2 := by
     rw [adaptiveField_piFlat]
     funext P
-    have := (hasDerivAt_cubic (19 / 7) (-12) (165 / 7) (-100 / 7) P).sub_const (27 / 28 : ℝ)
+    have := (hasDerivAt_cubicPoly (19 / 7) (-12) (165 / 7) (-100 / 7) P).sub_const (27 / 28 : ℝ)
     exact this.deriv
   have hdd : deriv (deriv (adaptiveField (27 / 28) 1 piFlat)) (7 / 10) = -90 / 7 := by
     rw [hd]
-    have := hasDerivAt_cubic (-12) (2 * (165 / 7)) (3 * (-100 / 7)) 0 (7 / 10)
+    have := hasDerivAt_cubicPoly (-12) (2 * (165 / 7)) (3 * (-100 / 7)) 0 (7 / 10)
     simp only [zero_mul, add_zero] at this
     rw [this.deriv]
     norm_num
