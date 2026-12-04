@@ -59,7 +59,7 @@ private theorem walrasian : IsWalrasian values own (fun _ => 1) where
 
 -- Giving both items to bidder `true` yields `3`, below the Walrasian welfare `5`.
 example : ∑ i, values i (if i then ({true, false} : Finset Bool) else ∅) ≤ ∑ i, values i (own i) :=
-  walrasian.welfare_le (by
+  walrasian.sum_le (by
     intro i _ k _ hik
     cases i <;> cases k <;> simp_all [Function.onFun])
 
@@ -72,7 +72,7 @@ example (B : Bool → Finset Bool) (hB : Set.univ.PairwiseDisjoint B) :
   have hw : IsWalrasian (fun i S => values i S - 7) own (fun _ => 1) :=
     ⟨walrasian.disjoint, walrasian.price_nonneg,
       fun i S => by linarith [walrasian.demand i S], walrasian.unallocated_price_eq_zero⟩
-  exact hw.welfare_le hB
+  exact hw.sum_le hB
 
 /-! ### First welfare theorem, fractional form -/
 
@@ -192,7 +192,7 @@ example {ι M : Type*} [Fintype ι] [Fintype M] [DecidableEq M] (v : ι → Fins
 #print axioms exists_primalObjective_eq_dualObjective
 #print axioms mem_dualFeasible_iff_maxSurplus_le
 #print axioms allocationIndicator_mem_primalFeasible_iff
-#print axioms IsWalrasian.welfare_le
+#print axioms IsWalrasian.sum_le
 #print axioms IsWalrasian.primalObjective_le
 #print axioms exists_isWalrasian_of_isPrimalOptimal_allocationIndicator
 #print axioms exists_isWalrasian_iff_exists_isIntegral_isPrimalOptimal
