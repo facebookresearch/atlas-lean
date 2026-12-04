@@ -45,7 +45,7 @@ private lemma ifdStar_isIFD : IsIFD 1 ifdPayoff ifdStar := by
   fin_cases i <;> norm_num [ifdPayoff, ifdStar]
 
 -- `(1/2, 1/2)` is no IFD at `M = 1`: both patches are occupied, but they pay `3/2` and `1`.
-example : ¬ IsIFD 1 ifdPayoff ifdHalf := by
+private lemma not_ifdHalf_isIFD : ¬ IsIFD 1 ifdPayoff ifdHalf := by
   rintro ⟨-, Vs, h⟩
   have h0 := (h 0).1 (by norm_num [ifdHalf])
   have h1 := (h 1).1 (by norm_num [ifdHalf])
@@ -66,22 +66,23 @@ example : ∑ i, ifdHalf i * ifdPayoff i (ifdHalf i * 1) = 5 / 4 ∧
 -- An IFD with an unoccupied patch that pays exactly `V*` at density `0`: with payoffs
 -- `V₀(x) = 2 - x` and `V₁(x) = 1 - x` at `M = 1`, `(1, 0)` is an IFD, and
 -- `V* = V₀(1) = 1 = V₁(0)`.
-private noncomputable def ifdPayoff' : Fin 2 → ℝ → ℝ :=
+private noncomputable def ifdPayoffTie : Fin 2 → ℝ → ℝ :=
   ![fun x => 2 - x, fun x => 1 - x]
 
-private lemma ifdPayoff'_strictAntiOn (i : Fin 2) : StrictAntiOn (ifdPayoff' i) (Set.Ici 0) := by
+private lemma ifdPayoffTie_strictAntiOn (i : Fin 2) :
+    StrictAntiOn (ifdPayoffTie i) (Set.Ici 0) := by
   intro a _ b _ hab
-  fin_cases i <;> simp [ifdPayoff'] <;> linarith
+  fin_cases i <;> simp [ifdPayoffTie] <;> linarith
 
-private lemma isIFD_boundary : IsIFD 1 ifdPayoff' ![1, 0] := by
+private lemma isIFD_tie : IsIFD 1 ifdPayoffTie ![1, 0] := by
   refine ⟨⟨fun i => by fin_cases i <;> norm_num, by norm_num [Fin.sum_univ_two]⟩, 1,
     fun i => ?_⟩
-  fin_cases i <;> norm_num [ifdPayoff']
+  fin_cases i <;> norm_num [ifdPayoffTie]
 
 example :
-    ∑ i, ifdHalf i * ifdPayoff' i (ifdHalf i * 1) <
-      ∑ i, (![1, 0] : Fin 2 → ℝ) i * ifdPayoff' i (ifdHalf i * 1) := by
-  refine ifd_isESS 1 one_pos ifdPayoff' ifdPayoff'_strictAntiOn _ isIFD_boundary ifdHalf
+    ∑ i, ifdHalf i * ifdPayoffTie i (ifdHalf i * 1) <
+      ∑ i, (![1, 0] : Fin 2 → ℝ) i * ifdPayoffTie i (ifdHalf i * 1) := by
+  refine ifd_isESS 1 one_pos ifdPayoffTie ifdPayoffTie_strictAntiOn _ isIFD_tie ifdHalf
     ifdHalf_isMixed fun h => ?_
   have h0 := congr_fun h 0
   norm_num [ifdHalf] at h0
@@ -98,14 +99,45 @@ example : IsIFD 0 ifdPayoff ifdStar ∧
 -- Strict decrease is needed: with the constant payoffs `0`, which are not strictly decreasing,
 -- `(2/3, 1/3)` is an IFD at `M = 1`, and `(1/2, 1/2)` earns as much against itself as the IFD
 -- does, namely `0`.
-example : IsIFD 1 (fun _ _ => (0 : ℝ)) ifdStar ∧ ¬ StrictAntiOn (fun _ : ℝ => (0 : ℝ)) (Set.Ici 0) ∧
-    ∑ i, ifdHalf i * (0 : ℝ) = ∑ i, ifdStar i * (0 : ℝ) := by
-  refine ⟨⟨ifdStar_isIFD.1, 0, fun _ => ⟨fun _ => rfl, fun _ => le_rfl⟩⟩, fun h => ?_, by simp⟩
-  have := h (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 zero_le_one) zero_lt_one
-  exact lt_irrefl _ this
+private def ifdPayoffZero : Fin 2 → ℝ → ℝ := fun _ _ => 0
+
+example : ¬ StrictAntiOn (ifdPayoffZero 0) (Set.Ici 0) ∧ IsIFD 1 ifdPayoffZero ifdStar ∧
+    ∑ i, ifdHalf i * ifdPayoffZero i (ifdHalf i * 1) =
+      ∑ i, ifdStar i * ifdPayoffZero i (ifdHalf i * 1) := by
+  refine ⟨fun h => ?_, ⟨ifdStar_isIFD.1, 0, fun _ => ⟨fun _ => rfl, fun _ => le_rfl⟩⟩,
+    by simp [ifdPayoffZero]⟩
+  exact lt_irrefl _ (@h 0 (Set.mem_Ici.2 le_rfl) 1 (Set.mem_Ici.2 zero_le_one) zero_lt_one)
+
+-- The IFD hypothesis is needed: `(1/2, 1/2)` is a distribution but no IFD at `M = 1`, and
+-- against `p = (2/3, 1/3)`, at which both patches pay `4/3`, it earns `4/3`, as much as `p`
+-- itself.
+example : IsMixed ifdHalf ∧ ¬ IsIFD 1 ifdPayoff ifdHalf ∧
+    ∑ i, ifdStar i * ifdPayoff i (ifdStar i * 1) =
+      ∑ i, ifdHalf i * ifdPayoff i (ifdStar i * 1) :=
+  ⟨ifdHalf_isMixed, not_ifdHalf_isIFD, by
+    norm_num [ifdPayoff, ifdHalf, ifdStar, Fin.sum_univ_two]⟩
 
 -- `∑ pᵢ = 1` is needed: at `M = 1`, `p = (1, 1)` is nonnegative and differs from the IFD
 -- `(2/3, 1/3)`, but earns `1` against itself, more than the `2/3` that the IFD earns against it.
 example : ¬ (∑ i, (![1, 1] : Fin 2 → ℝ) i * ifdPayoff i ((![1, 1] : Fin 2 → ℝ) i * 1) <
     ∑ i, ifdStar i * ifdPayoff i ((![1, 1] : Fin 2 → ℝ) i * 1)) := by
   norm_num [ifdPayoff, ifdStar, Fin.sum_univ_two]
+
+-- `pᵢ ≥ 0` is needed: with the strictly decreasing payoffs `V₀(x) = 3 - x` and `V₁(x) = 1 - x`
+-- at `M = 1`, `(1, 0)` is an IFD, with `V* = 2 > V₁(0) = 1`, and `p = (5/4, -1/4)`, which sums to
+-- `1`, earns `15/8` against itself, more than the `7/4` that the IFD earns against it.
+private noncomputable def ifdPayoffGap : Fin 2 → ℝ → ℝ :=
+  ![fun x => 3 - x, fun x => 1 - x]
+
+private noncomputable def ifdNeg : Fin 2 → ℝ := ![5 / 4, -1 / 4]
+
+example : (∀ i, StrictAntiOn (ifdPayoffGap i) (Set.Ici 0)) ∧ IsIFD 1 ifdPayoffGap ![1, 0] ∧
+    ∑ i, ifdNeg i = 1 ∧ ∑ i, ifdNeg i * ifdPayoffGap i (ifdNeg i * 1) = 15 / 8 ∧
+    ∑ i, (![1, 0] : Fin 2 → ℝ) i * ifdPayoffGap i (ifdNeg i * 1) = 7 / 4 := by
+  refine ⟨fun i a _ b _ hab => ?_, ⟨⟨fun i => by fin_cases i <;> norm_num, by
+    norm_num [Fin.sum_univ_two]⟩, 2, fun i => ?_⟩, ?_, ?_, ?_⟩
+  · fin_cases i <;> simp [ifdPayoffGap] <;> linarith
+  · fin_cases i <;> norm_num [ifdPayoffGap]
+  · norm_num [ifdNeg, Fin.sum_univ_two]
+  · norm_num [ifdNeg, ifdPayoffGap, Fin.sum_univ_two]
+  · norm_num [ifdNeg, ifdPayoffGap, Fin.sum_univ_two]
