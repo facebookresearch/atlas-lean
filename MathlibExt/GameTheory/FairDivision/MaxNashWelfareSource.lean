@@ -61,7 +61,7 @@ additive (nonnegative) valuations.
 `IsMaxNashWelfare` (file `MaxNashWelfare`) compares positive-agent products globally,
 across *different* positive supports of the same maximum size. The source compares
 products only among allocations into the one set `S` chosen in stage 1. The two notions
-differ in both directions:
+differ in both directions, already for nonnegative item weights:
 
 * `twoStageGap_isSourceMaxNashWelfareFor` and `twoStageGap_not_isMaxNashWelfare`: with
   two agents valuing one good at `1` and `2`, giving the good to the agent who values it
@@ -72,23 +72,41 @@ differ in both directions:
   value for everyone, every allocation is `IsMaxNashWelfare` while the source has no
   outcome at all unless there are no goods (see the test module).
 
-They agree when stage 1 selects every agent (`isSourceMaxNashWelfareFor_univ_iff`), and
-an `IsMaxNashWelfare` allocation that keeps all goods inside its positive set is a source
-outcome (`isSourceMaxNashWelfareFor_of_isMaxNashWelfare`).
+For nonnegative item weights they agree when some allocation gives every agent positive
+value (`isSourceMaxNashWelfareFor_univ_iff`), and an `IsMaxNashWelfare` allocation that
+keeps all goods inside its positive set is a source outcome
+(`isSourceMaxNashWelfareFor_of_isMaxNashWelfare`).
+
+## Hypotheses
+
+The Lean selectors accept arbitrary real weights; the source assumes nonnegative additive
+valuations. The positivity, rescaling and fairness guarantees below use nonnegative item
+weights. These guarantees need not extend to signed weights: with two agents
+who value their own good at `1` and the other good at `-3`, the full set is the largest
+positive set, swapping the goods maximizes the product over it, and the swap has no
+positive agent and is not Pareto optimal (see the test module). Existence of a largest
+positive set and of a stage-2 maximizer for a nonempty choice of `S` holds for all real
+weights.
 
 ## Entirely worthless goods
 
-If no agent values any good positively, the largest simultaneously positive set is `∅`
-(`isLargestPositiveSet_empty_iff`), and stage 2 asks for an allocation of all goods to no
-player, which exists only when there are no goods (`exists_isSourceMaxNashWelfare_iff`).
-The literal source solution is then undefined. `IsCompletedSourceMaxNashWelfare` is the
-natural completion: in that case every allocation is selected; every agent then has value
-zero for every bundle, so every allocation is EF1 and Pareto optimal.
+For at least one agent and nonnegative item weights, `∅` is a largest simultaneously
+positive set exactly when every good is worthless to every agent
+(`isLargestPositiveSet_empty_iff`). With signed weights `∅` can be largest without all
+weights being zero (for example, a single good worth `-1`). When `∅` is largest, stage 2
+asks for an allocation of all goods to no player, which exists only when there are no
+goods; for nonnegative item weights, a source outcome exists exactly when some agent values
+some good positively or there are no goods (`exists_isSourceMaxNashWelfare_iff`). The
+literal source solution is undefined otherwise. `IsCompletedSourceMaxNashWelfare` is the
+natural completion: when `∅` is largest, every allocation is selected. For nonnegative
+item weights every bundle is then worth zero to every agent, so every allocation is EF1
+and Pareto optimal.
 
 ## Proof method
 
-Fix a source outcome `(S, A)`. Multiplying the valuations of the agents in `S` by one
-common constant `K ≥ 1` (`scaleOn`) changes neither EF1 nor Pareto optimality
+Fix nonnegative item weights and a source outcome `(S, A)`. Multiplying the valuations of
+the agents in `S` by one common constant `K ≥ 1` (`scaleOn`) changes neither EF1 nor Pareto
+optimality
 (`isEF1_scale_iff`, `isParetoOptimal_scale_iff`). For `K` large enough, every rival
 allocation whose positive set misses a member of `S` loses at least one factor `K`,
 so `A` becomes a global `IsMaxNashWelfare` allocation for the rescaled valuations
@@ -124,9 +142,10 @@ def IsSourceMaxNashWelfare {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     (v : ι → γ → ℝ) (A : γ → ι) : Prop :=
   ∃ S, IsSourceMaxNashWelfareFor v S A
 
-/-- The natural completion of the source solution: a source MNW allocation, or, when the
-largest simultaneously positive set is empty (all goods worthless to every agent), any
-allocation. -/
+/-- The natural completion of the source solution: a source MNW allocation, or any
+allocation when `∅` is a largest simultaneously positive set. For at least one agent and
+nonnegative item weights, `∅` is largest exactly when every good is worthless to every
+agent (`isLargestPositiveSet_empty_iff`); for signed weights it can be largest otherwise. -/
 def IsCompletedSourceMaxNashWelfare {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     (v : ι → γ → ℝ) (A : γ → ι) : Prop :=
   IsSourceMaxNashWelfare v A ∨ IsLargestPositiveSet v ∅
@@ -160,8 +179,7 @@ theorem isSimultaneouslyPositive_positiveAgents {ι γ : Type*} [Fintype ι] [Fi
     IsSimultaneouslyPositive v (positiveAgents v B) :=
   ⟨B, fun i hi => (mem_positiveAgents v B i).mp hi⟩
 
-/-- A simultaneously positive set has at most as many agents as there are goods: an agent
-with positive value owns at least one good. -/
+/-- A simultaneously positive set has at most as many agents as there are goods. -/
 theorem IsSimultaneouslyPositive.card_le {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     {v : ι → γ → ℝ} {T : Finset ι} (h : IsSimultaneouslyPositive v T) :
     T.card ≤ Fintype.card γ := by
@@ -186,8 +204,8 @@ theorem IsLargestPositiveSet.card_positiveAgents_le {ι γ : Type*} [Fintype ι]
     (B : γ → ι) : (positiveAgents v B).card ≤ S.card :=
   hS.2 _ (isSimultaneouslyPositive_positiveAgents v B)
 
-/-- Existence of a largest simultaneously positive set (for at least one agent; the empty
-set is simultaneously positive because some allocation exists). -/
+/-- For at least one agent and arbitrary real weights, a largest simultaneously positive set
+exists. -/
 theorem exists_isLargestPositiveSet {ι γ : Type*} [Finite ι] [Fintype γ] [DecidableEq ι]
     [Nonempty ι] (v : ι → γ → ℝ) : ∃ S, IsLargestPositiveSet v S := by
   have := Fintype.ofFinite ι
@@ -199,8 +217,8 @@ theorem exists_isLargestPositiveSet {ι γ : Type*} [Finite ι] [Fintype γ] [De
   exact ⟨S, (Finset.mem_filter.mp hS).2,
     fun T hT => hmax T (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hT⟩)⟩
 
-/-- If the largest simultaneously positive set is empty, every good is worthless to every
-agent (for nonnegative weights). -/
+/-- For nonnegative item weights, if `∅` is a largest simultaneously positive set, every good
+is worthless to every agent. -/
 theorem IsLargestPositiveSet.eq_zero_of_empty {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) (h : IsLargestPositiveSet v ∅) :
     ∀ i g, v i g = 0 := by
@@ -240,7 +258,8 @@ def redirectInto {ι γ : Type*} [DecidableEq ι] (S : Finset ι) (s : ι) (B : 
     γ → ι :=
   fun g => if B g ∈ S then B g else s
 
-/-- A redirected allocation gives every good to a member of `S`. -/
+/-- If the fallback agent `s` belongs to `S`, a redirected allocation gives every good to a
+member of `S`. -/
 theorem redirectInto_mem {ι γ : Type*} [DecidableEq ι] {S : Finset ι} {s : ι}
     (hs : s ∈ S) (B : γ → ι) (g : γ) : redirectInto S s B g ∈ S := by
   unfold redirectInto
@@ -256,7 +275,8 @@ theorem bundle_subset_redirectInto {ι γ : Type*} [Fintype γ] [DecidableEq ι]
   simp only [bundle, Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
   simp [redirectInto, hg, hi]
 
-/-- Redirecting into `S` weakly raises the product of the values of the members of `S`. -/
+/-- For nonnegative item weights, redirecting into `S` weakly raises the product of the
+values of the members of `S`. -/
 theorem prod_le_prod_redirectInto {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {S : Finset ι} {s : ι} (B : γ → ι) :
     ∏ i ∈ S, value v B i ≤ ∏ i ∈ S, value v (redirectInto S s B) i :=
@@ -265,8 +285,8 @@ theorem prod_le_prod_redirectInto {ι γ : Type*} [Fintype γ] [DecidableEq ι]
 
 /-! ### Structure of a source outcome -/
 
-/-- In a source outcome, `A` maximizes the product over `S` against every allocation, not
-only against allocations into `S` (redirect the rival into `S` first). -/
+/-- For nonnegative item weights, in a source outcome `A` maximizes the product over `S`
+against every allocation, not only against allocations into `S`. -/
 theorem IsSourceMaxNashWelfareFor.prod_le {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {S : Finset ι} {A : γ → ι}
     (h : IsSourceMaxNashWelfareFor v S A) (B : γ → ι) :
@@ -275,7 +295,8 @@ theorem IsSourceMaxNashWelfareFor.prod_le {ι γ : Type*} [Fintype γ] [Decidabl
   · simp
   exact (prod_le_prod_redirectInto hv (s := s) B).trans (h.2.2 _ (redirectInto_mem hs B))
 
-/-- In a source outcome, every member of `S` has positive value. -/
+/-- For nonnegative item weights, in a source outcome every member of `S` has positive
+value. -/
 theorem IsSourceMaxNashWelfareFor.value_pos {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {S : Finset ι} {A : γ → ι}
     (h : IsSourceMaxNashWelfareFor v S A) : ∀ i ∈ S, 0 < value v A i := by
@@ -288,7 +309,8 @@ theorem IsSourceMaxNashWelfareFor.value_pos {ι γ : Type*} [Fintype γ] [Decida
   · rw [Finset.prod_eq_zero hi h'.symm] at hprod
     exact absurd hprod (lt_irrefl 0)
 
-/-- In a source outcome, the positive agents are exactly the members of `S`. -/
+/-- For nonnegative item weights, in a source outcome the positive agents are exactly the
+members of `S`. -/
 theorem IsSourceMaxNashWelfareFor.positiveAgents_eq {ι γ : Type*} [Fintype ι] [Fintype γ]
     [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {S : Finset ι} {A : γ → ι}
     (h : IsSourceMaxNashWelfareFor v S A) : positiveAgents v A = S := by
@@ -301,9 +323,9 @@ theorem IsSourceMaxNashWelfareFor.positiveAgents_eq {ι γ : Type*} [Fintype ι]
 
 /-! ### Existence -/
 
-/-- **Existence for every stage-1 choice.** For *any* largest simultaneously positive set
-`S` (any tie-breaking), the source's stage 2 has a solution, provided `S` is nonempty or
-there are no goods. -/
+/-- **Existence for every stage-1 choice.** For arbitrary real weights and *any* largest
+simultaneously positive set `S` (any tie-breaking), the source's stage 2 has a solution,
+provided `S` is nonempty or there are no goods. -/
 theorem IsLargestPositiveSet.exists_isSourceMaxNashWelfareFor {ι γ : Type*} [Finite ι]
     [Fintype γ] [DecidableEq ι] {v : ι → γ → ℝ} {S : Finset ι}
     (hS : IsLargestPositiveSet v S) (hne : S.Nonempty ∨ IsEmpty γ) :
@@ -321,8 +343,9 @@ theorem IsLargestPositiveSet.exists_isSourceMaxNashWelfareFor {ι γ : Type*} [F
   exact ⟨A, hS, (Finset.mem_filter.mp hA).2,
     fun B hB => hmax B (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hB⟩)⟩
 
-/-- Stage 2 for `S = ∅` has a solution exactly when `∅` is a largest positive set and there
-are no goods: with goods present, no allocation gives them all to the empty set. -/
+/-- For arbitrary real weights, the source solution with stage-1 choice `S = ∅` selects some
+allocation exactly when `∅` is a largest simultaneously positive set and there are no
+goods. -/
 theorem exists_isSourceMaxNashWelfareFor_empty_iff {ι γ : Type*} [Finite ι] [Fintype γ]
     [DecidableEq ι] (v : ι → γ → ℝ) :
     (∃ A, IsSourceMaxNashWelfareFor v ∅ A) ↔ IsLargestPositiveSet v ∅ ∧ IsEmpty γ := by
@@ -333,8 +356,8 @@ theorem exists_isSourceMaxNashWelfareFor_empty_iff {ι γ : Type*} [Finite ι] [
     exact hS.exists_isSourceMaxNashWelfareFor (Or.inr hγ)
 
 /-- **Exact domain of the literal source solution.** For at least one agent and nonnegative
-weights, a source MNW allocation exists exactly when some agent values some good positively
-or there are no goods. -/
+item weights, a source MNW allocation exists exactly when some agent values some good
+positively or there are no goods. -/
 theorem exists_isSourceMaxNashWelfare_iff {ι γ : Type*} [Finite ι] [Fintype γ]
     [DecidableEq ι] [Nonempty ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) :
     (∃ A, IsSourceMaxNashWelfare v A) ↔ (∃ i g, 0 < v i g) ∨ IsEmpty γ := by
@@ -360,7 +383,8 @@ theorem exists_isSourceMaxNashWelfare_iff {ι γ : Type*} [Finite ι] [Fintype �
     · obtain ⟨A, hA⟩ := hS.exists_isSourceMaxNashWelfareFor (Or.inl hne)
       exact ⟨A, S, hA⟩
 
-/-- Existence for the completed solution: at least one agent suffices. -/
+/-- For at least one agent and arbitrary real weights, the completed solution selects some
+allocation. -/
 theorem exists_isCompletedSourceMaxNashWelfare {ι γ : Type*} [Finite ι] [Fintype γ]
     [DecidableEq ι] [Nonempty ι] (v : ι → γ → ℝ) :
     ∃ A, IsCompletedSourceMaxNashWelfare v A := by
@@ -443,8 +467,9 @@ theorem positiveWelfare_scale {ι γ : Type*} [Fintype ι] [Fintype γ] [Decidab
   rw [positiveAgents_scale c hc B, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun i _ => value_scale c v B i
 
-/-- **Rescaling bridge.** For a source outcome `(S, A)`, a common factor `K ≥ 1` on the
-valuations of the agents in `S` makes `A` a global `IsMaxNashWelfare` allocation. -/
+/-- **Rescaling bridge.** For nonnegative item weights and a source outcome `(S, A)`, there
+is a common factor `K ≥ 1` on the valuations of the agents in `S` for which `A` is a global
+`IsMaxNashWelfare` allocation. -/
 theorem IsSourceMaxNashWelfareFor.exists_isMaxNashWelfare_scaleOn {ι γ : Type*} [Fintype ι]
     [Fintype γ] [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {S : Finset ι}
     {A : γ → ι} (h : IsSourceMaxNashWelfareFor v S A) :
@@ -515,7 +540,7 @@ theorem scaleOn_factor_pos {ι : Type*} [DecidableEq ι] (S : Finset ι) {K : �
   · exact lt_of_lt_of_le one_pos hK
   · exact one_pos
 
-/-- **Theorem 3.2 (EF1), source form.** For nonnegative additive valuations, every
+/-- **Theorem 3.2 (EF1), source form.** For nonnegative item weights, every
 allocation selected by the two-stage source solution, for any choice of largest
 simultaneously positive set, is EF1. -/
 theorem IsSourceMaxNashWelfareFor.isEF1 {ι γ : Type*} [Finite ι] [Fintype γ]
@@ -527,8 +552,9 @@ theorem IsSourceMaxNashWelfareFor.isEF1 {ι γ : Type*} [Finite ι] [Fintype γ]
     fun i g => mul_nonneg (scaleOn_factor_pos S hK1 i).le (hv i g)
   exact (isEF1_scale_iff _ (scaleOn_factor_pos S hK1)).mp (isEF1_of_isMaxNashWelfare hv' hMNW)
 
-/-- **Theorem 3.2 (Pareto optimality), source form.** For nonnegative additive valuations,
-every allocation selected by the two-stage source solution is Pareto optimal. -/
+/-- **Theorem 3.2 (Pareto optimality), source form.** For nonnegative item weights, every
+allocation selected by the two-stage source solution, for any choice of largest
+simultaneously positive set, is Pareto optimal. -/
 theorem IsSourceMaxNashWelfareFor.isParetoOptimal {ι γ : Type*} [Finite ι] [Fintype γ]
     [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {S : Finset ι} {A : γ → ι}
     (h : IsSourceMaxNashWelfareFor v S A) : IsParetoOptimal v A := by
@@ -539,13 +565,15 @@ theorem IsSourceMaxNashWelfareFor.isParetoOptimal {ι γ : Type*} [Finite ι] [F
   exact (isParetoOptimal_scale_iff _ (scaleOn_factor_pos S hK1)).mp
     (isParetoOptimal_of_isMaxNashWelfare _ hv' hMNW)
 
-/-- Theorem 3.2 for `IsSourceMaxNashWelfare`: EF1. -/
+/-- Theorem 3.2 for `IsSourceMaxNashWelfare`: for nonnegative item weights, every source MNW
+allocation is EF1. -/
 theorem IsSourceMaxNashWelfare.isEF1 {ι γ : Type*} [Finite ι] [Fintype γ]
     [DecidableEq γ] [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {A : γ → ι}
     (h : IsSourceMaxNashWelfare v A) : IsEF1 v A :=
   h.elim fun _ hS => hS.isEF1 hv
 
-/-- Theorem 3.2 for `IsSourceMaxNashWelfare`: Pareto optimality. -/
+/-- Theorem 3.2 for `IsSourceMaxNashWelfare`: for nonnegative item weights, every source MNW
+allocation is Pareto optimal. -/
 theorem IsSourceMaxNashWelfare.isParetoOptimal {ι γ : Type*} [Finite ι] [Fintype γ]
     [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {A : γ → ι}
     (h : IsSourceMaxNashWelfare v A) : IsParetoOptimal v A :=
@@ -563,7 +591,8 @@ theorem isParetoOptimal_of_forall_eq_zero {ι γ : Type*} [Fintype γ] [Decidabl
   rintro ⟨B, -, j, hj⟩
   simp [value, bundleValue, h0] at hj
 
-/-- The completed solution is EF1. -/
+/-- For nonnegative item weights, every allocation selected by the completed solution is
+EF1. -/
 theorem IsCompletedSourceMaxNashWelfare.isEF1 {ι γ : Type*} [Finite ι] [Fintype γ]
     [DecidableEq γ] [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {A : γ → ι}
     (h : IsCompletedSourceMaxNashWelfare v A) : IsEF1 v A := by
@@ -571,7 +600,8 @@ theorem IsCompletedSourceMaxNashWelfare.isEF1 {ι γ : Type*} [Finite ι] [Finty
   · exact h.isEF1 hv
   · exact isEF1_of_forall_eq_zero (h0.eq_zero_of_empty hv) A
 
-/-- The completed solution is Pareto optimal. -/
+/-- For nonnegative item weights, every allocation selected by the completed solution is
+Pareto optimal. -/
 theorem IsCompletedSourceMaxNashWelfare.isParetoOptimal {ι γ : Type*} [Finite ι]
     [Fintype γ] [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {A : γ → ι}
     (h : IsCompletedSourceMaxNashWelfare v A) : IsParetoOptimal v A := by
@@ -579,7 +609,7 @@ theorem IsCompletedSourceMaxNashWelfare.isParetoOptimal {ι γ : Type*} [Finite 
   · exact h.isParetoOptimal hv
   · exact isParetoOptimal_of_forall_eq_zero (h0.eq_zero_of_empty hv) A
 
-/-- **Theorem 3.2, packaged.** For at least one agent and nonnegative additive valuations:
+/-- **Theorem 3.2, packaged.** For at least one agent and nonnegative item weights:
 the completed source solution selects some allocation, and every selected allocation is
 EF1 and Pareto optimal. -/
 theorem exists_isCompletedSourceMaxNashWelfare_isEF1_isParetoOptimal {ι γ : Type*}
@@ -591,8 +621,8 @@ theorem exists_isCompletedSourceMaxNashWelfare_isEF1_isParetoOptimal {ι γ : Ty
 
 /-! ### Bridges to the global refined rule -/
 
-/-- An `IsMaxNashWelfare` allocation that gives every good to a positive agent is a source
-outcome for its own positive set. -/
+/-- For nonnegative item weights, an `IsMaxNashWelfare` allocation that gives every good to a
+positive agent is selected by the source solution for its own positive set. -/
 theorem isSourceMaxNashWelfareFor_of_isMaxNashWelfare {ι γ : Type*} [Fintype ι] [Fintype γ]
     [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {A : γ → ι}
     (hA : IsMaxNashWelfare v A) (hsupp : ∀ g, A g ∈ positiveAgents v A) :
@@ -620,8 +650,8 @@ theorem isSourceMaxNashWelfareFor_of_isMaxNashWelfare {ι γ : Type*} [Fintype �
       rw [Finset.prod_eq_zero hiA hz]
       exact (positiveWelfare_pos v A).le
 
-/-- When stage 1 selects every agent, a source outcome is an `IsMaxNashWelfare`
-allocation. -/
+/-- For nonnegative item weights, an allocation selected by the source solution for
+`S = univ` is an `IsMaxNashWelfare` allocation. -/
 theorem IsSourceMaxNashWelfareFor.isMaxNashWelfare_of_eq_univ {ι γ : Type*} [Fintype ι]
     [Fintype γ] [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {A : γ → ι}
     (h : IsSourceMaxNashWelfareFor v Finset.univ A) : IsMaxNashWelfare v A := by
@@ -635,9 +665,9 @@ theorem IsSourceMaxNashWelfareFor.isMaxNashWelfare_of_eq_univ {ι γ : Type*} [F
   rw [hB, hpos]
   exact h.2.2 B fun _ => Finset.mem_univ _
 
-/-- **Positive case.** If some allocation gives every agent positive value, the source
-solution (with the forced choice `S = univ`) and `IsMaxNashWelfare` select the same
-allocations. -/
+/-- **Positive case.** For nonnegative item weights, if some allocation gives every agent
+positive value, an allocation is selected by the source solution for `S = univ` exactly
+when it is an `IsMaxNashWelfare` allocation. -/
 theorem isSourceMaxNashWelfareFor_univ_iff {ι γ : Type*} [Fintype ι] [Fintype γ]
     [DecidableEq ι] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g)
     (hfull : ∃ B : γ → ι, ∀ i, 0 < value v B i) (A : γ → ι) :
@@ -680,7 +710,7 @@ theorem twoStageGap_values :
   have hr1 : bundle twoStageGapRival 1 = Finset.univ := by decide
   simp [value, bundleValue, ha0, ha1, hr0, hr1, twoStageGapVal, h10]
 
-/-- The source solution may choose `S = {0}` and then must give the good to agent `0`. -/
+/-- Giving the good to agent `0` is selected by the source solution for `S = {0}`. -/
 theorem twoStageGap_isSourceMaxNashWelfareFor :
     IsSourceMaxNashWelfareFor twoStageGapVal {0} twoStageGapAlloc := by
   obtain ⟨h0, -, -, -⟩ := twoStageGap_values
@@ -692,8 +722,7 @@ theorem twoStageGap_isSourceMaxNashWelfareFor :
   · have hBA : B = twoStageGapAlloc := funext fun g => Finset.mem_singleton.mp (hB g)
     rw [hBA]
 
-/-- The same allocation is not a global `IsMaxNashWelfare` allocation: the rival has the
-same number of positive agents and product `2 > 1`. -/
+/-- Giving the good to agent `0` is not an `IsMaxNashWelfare` allocation. -/
 theorem twoStageGap_not_isMaxNashWelfare :
     ¬ IsMaxNashWelfare twoStageGapVal twoStageGapAlloc := by
   obtain ⟨h0, h1, r0, r1⟩ := twoStageGap_values
@@ -710,7 +739,8 @@ theorem twoStageGap_not_isMaxNashWelfare :
   simp only [positiveWelfare, hA, hR, Finset.prod_singleton, h0, r1] at hle
   norm_num at hle
 
-/-- Source outcomes are not always global maximum Nash welfare allocations. -/
+/-- There are nonnegative item weights on two agents and one good and an allocation that is
+a source MNW allocation but not an `IsMaxNashWelfare` allocation. -/
 theorem exists_isSourceMaxNashWelfare_not_isMaxNashWelfare :
     ∃ (v : Fin 2 → Fin 1 → ℝ) (A : Fin 1 → Fin 2),
       (∀ i g, 0 ≤ v i g) ∧ IsSourceMaxNashWelfare v A ∧ ¬ IsMaxNashWelfare v A := by
