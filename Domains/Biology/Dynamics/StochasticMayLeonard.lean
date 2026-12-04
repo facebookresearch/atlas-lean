@@ -1075,4 +1075,64 @@ theorem extremePoints_stationaryLaws {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 �
   exact ⟨hδ ν₁ h₁ fun j => (eq_zero_of_mem_openSegment h₁.1 h₂.1 hμ (hz j)).1,
     hδ ν₂ h₂ fun j => (eq_zero_of_mem_openSegment h₁.1 h₂.1 hμ (hz j)).2⟩
 
+theorem extinctionLaw_ne_survivorLaw (r Ω : ℝ) (i : Fin 3) :
+    extinctionLaw ≠ survivorLaw r Ω i := fun h => by
+  have := congrFun h 0
+  simp [extinctionLaw, survivorLaw_zero] at this
+
+theorem survivorLaw_ne {r Ω : ℝ} (hc : 0 < r * Ω) {i j : Fin 3} (hij : i ≠ j) :
+    survivorLaw r Ω i ≠ survivorLaw r Ω j := fun h => by
+  have h' := congrFun h (Pi.single i 1)
+  rw [survivorLaw_of_ne (Ne.symm hij) (by simp)] at h'
+  exact (survivorLaw_single_one_pos hc i).ne' h'
+
+theorem ncard_four {r Ω : ℝ} (hc : 0 < r * Ω) :
+    ({extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} :
+      Set ((Fin 3 → ℕ) → ℝ)).ncard = 4 := by
+  have h1 : extinctionLaw ∉ ({survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} :
+      Set ((Fin 3 → ℕ) → ℝ)) := by
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    exact ⟨extinctionLaw_ne_survivorLaw r Ω 0, extinctionLaw_ne_survivorLaw r Ω 1,
+      extinctionLaw_ne_survivorLaw r Ω 2⟩
+  have h2 : survivorLaw r Ω 0 ∉ ({survivorLaw r Ω 1, survivorLaw r Ω 2} :
+      Set ((Fin 3 → ℕ) → ℝ)) := by
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    exact ⟨survivorLaw_ne hc (by decide), survivorLaw_ne hc (by decide)⟩
+  rw [Set.ncard_insert_of_notMem h1, Set.ncard_insert_of_notMem h2,
+    Set.ncard_pair (survivorLaw_ne hc (by decide))]
+
+open MeasureTheory ProbabilityTheory in
+/-- The survivor law on its axis is the zero-truncated Poisson law. -/
+theorem survivorLaw_single_eq_cond {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) (n : ℕ) :
+    survivorLaw r Ω i (Pi.single i n) =
+      ((poissonMeasure (Real.toNNReal (r * Ω)))[|Set.Ici 1]).real {n} := by
+  have hcoe : ((Real.toNNReal (r * Ω) : NNReal) : ℝ) = r * Ω := Real.coe_toNNReal _ hc.le
+  rw [survivorLaw_single, measureReal_def, cond_apply measurableSet_Ici, ENNReal.toReal_mul,
+    ENNReal.toReal_inv, ← measureReal_def, ← measureReal_def, poissonMeasure_real_Ici]
+  simp only [Finset.sum_range_one, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, mul_one,
+    hcoe]
+  split_ifs with hn
+  · rw [Set.inter_eq_right.2 (Set.singleton_subset_iff.2 hn), poissonMeasure_real_singleton,
+      hcoe, Real.exp_neg]
+    have h1 : Real.exp (r * Ω) - 1 ≠ 0 := by linarith [Real.add_one_lt_exp hc.ne']
+    have h2 : Real.exp (r * Ω) ≠ 0 := (Real.exp_pos _).ne'
+    have h3 : 1 - (Real.exp (r * Ω))⁻¹ ≠ 0 := by
+      rw [sub_ne_zero, ne_comm, inv_ne_one]
+      exact (Real.one_lt_exp_iff.2 hc).ne'
+    field_simp
+  · rw [Set.inter_singleton_eq_empty.2 (by simpa using hn)]
+    simp
+
+/-- The mean-field vector field. -/
+noncomputable def meanField (r α β Ω : ℝ) (N : Fin 3 → ℝ) : Fin 3 → ℝ := fun i =>
+  N i * (r - N i / Ω - α / Ω * N (i + 1) - β / Ω * N (i + 2))
+
+theorem massActionField_eq_meanField (b d α β Ω : ℝ) (N : Fin 3 → ℝ) :
+    network.massActionField (rateConstants b d α β Ω) N = meanField (b - d) α β Ω N := by
+  funext s
+  simp only [ReactionNetwork.massActionField, sum_reaction]
+  fin_cases s <;>
+    simp [network, rateConstants, meanField, Fin.sum_univ_three, Fin.prod_univ_three,
+      Pi.single_apply] <;> ring
+
 end Domains.Biology.Dynamics.StochasticMayLeonard
