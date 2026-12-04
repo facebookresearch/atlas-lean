@@ -333,7 +333,7 @@ private theorem actualLiftedValue_eq (n : ℤ) :
       ULift.up (rawCycle n).val := by
     change hP.i (cP n) = ULift.up (rawCycle n).val
     exact cP_value n
-  exact Functor.rightDerivedCompIsoOfPreservesHomology_inv_cycleClass F P (𝟙 P)
+  exact Functor.rightDerivedCompIso_hom_cycleClass F P (𝟙 P)
     integerObject 0 hP (cP n) (rawCycle n) hval
 
 private def liftedDecoder (x : U.obj ((F.rightDerived 0).obj integerObject)) : ℤ :=
@@ -367,7 +367,7 @@ private theorem actualNegatedValue_eq : actualNegatedValue = expectedLiftedValue
     change -(ULift.up (mappedInjection.f 0 (3 : ℤ))) =
       ULift.up (mappedInjection.f 0 (-3 : ℤ))
     exact (congrArg ULift.up ((mappedInjection.f 0).hom.map_neg (3 : ℤ))).symm
-  exact Functor.rightDerivedCompIsoOfPreservesHomology_inv_cycleClass F P (-𝟙 P)
+  exact Functor.rightDerivedCompIso_hom_cycleClass F P (-𝟙 P)
     integerObject 0 hP (cP 3) (rawCycle (-3)) hval
 
 /-- The raw cycle class is independently detected as `3` before any derived transport. -/
