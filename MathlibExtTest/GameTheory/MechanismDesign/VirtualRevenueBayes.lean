@@ -1,0 +1,144 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.GameTheory.MechanismDesign.VirtualRevenueBayes
+import Mathlib.MeasureTheory.Measure.Dirac.Def
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+
+/-! Client for the Bayesian version.
+
+The value is `3` for sure; the mechanism posts the price `3`, except that the report `2` gets
+nothing and pays `1`. Type `3` is truthful against every report and individually rational, so
+the hypotheses hold at almost every type. Type `2`, a null type, has utility `-1`
+(`not_individuallyRational_two`) and gains by reporting `0`, so the mechanism is not incentive
+compatible on `[0, ∞)` (`not_isIncentiveCompatibleOn`). The bound gives `3 ≤ 3`, tight. -/
+
+open Set MeasureTheory Filter Topology
+open MathlibExt.GameTheory.MechanismDesign.SingleParameter
+open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
+open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw (rightSlope)
+
+namespace MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBayes
+
+/-! ### The point mass at `3` -/
+
+noncomputable abbrev δ3 : Measure ℝ := Measure.dirac 3
+
+theorem acceptProb_δ3 (p : ℝ) : acceptProb δ3 p = if p ≤ 3 then 1 else 0 := by
+  unfold acceptProb
+  rw [measureReal_def, Measure.dirac_apply' _ measurableSet_Ici]
+  by_cases h : p ≤ 3 <;> simp [h, Set.indicator]
+
+theorem δ3_Iio_zero : δ3 (Iio 0) = 0 := by
+  rw [Measure.dirac_apply' _ measurableSet_Iio]
+  simp [Set.indicator]
+
+theorem quantilePrice_δ3 {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) : quantilePrice δ3 q = 3 := by
+  have hset : {v | q ≤ acceptProb δ3 v} = Iic 3 := by
+    ext v
+    simp only [mem_ofPred_eq, mem_Iic, acceptProb_δ3]
+    by_cases h : v ≤ 3
+    · simp [h, hq.2]
+    · simp only [h, iff_false, ite_false, not_le]
+      exact hq.1
+  rw [quantilePrice, hset, csSup_Iic]
+
+theorem revenueCurve_δ3 {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) : revenueCurve δ3 q = 3 * q := by
+  rw [revenueCurve, quantilePrice_δ3 hq, mul_comm]
+
+theorem isRegular_δ3 : IsRegular δ3 := by
+  refine ⟨convex_Ioc 0 1, fun x hx y hy a b ha hb hab => ?_⟩
+  have hz : a • x + b • y ∈ Ioc (0 : ℝ) 1 := convex_Ioc 0 1 hx hy ha hb hab
+  rw [revenueCurve_δ3 hx, revenueCurve_δ3 hy, revenueCurve_δ3 hz]
+  simp only [smul_eq_mul]
+  exact le_of_eq (by ring)
+
+theorem rightSlope_δ3 {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
+    rightSlope (revenueCurve δ3) q = 3 := by
+  have hev : revenueCurve δ3 =ᶠ[𝓝[Ioi q] q] fun x => 3 * x := by
+    filter_upwards [Ioo_mem_nhdsGT hq.2] with x hx
+    exact revenueCurve_δ3 ⟨hq.1.trans hx.1, hx.2.le⟩
+  have hd : HasDerivWithinAt (revenueCurve δ3) 3 (Ioi q) q := by
+    have h1 : HasDerivWithinAt (fun x : ℝ => 3 * x) 3 (Ioi q) q := by
+      simpa using (hasDerivWithinAt_id q (Ioi q)).const_mul (3 : ℝ)
+    exact h1.congr_of_eventuallyEq hev (revenueCurve_δ3 ⟨hq.1, hq.2.le⟩)
+  exact hd.derivWithin (uniqueDiffWithinAt_Ioi q)
+
+theorem limitAtZero_δ3 : limitAtZero (revenueCurve δ3) = 0 := by
+  have hint : ∫ q in (0 : ℝ)..(1 / 2), rightSlope (revenueCurve δ3) q = 3 / 2 := by
+    have : ∫ q in (0 : ℝ)..(1 / 2), rightSlope (revenueCurve δ3) q =
+        ∫ q in (0 : ℝ)..(1 / 2), (3 : ℝ) := by
+      refine intervalIntegral.integral_congr_ae ?_
+      filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_singleton (1 / 2 : ℝ))]
+        with q hq12 hq
+      rw [uIoc_of_le (by norm_num)] at hq
+      exact rightSlope_δ3 ⟨hq.1, by linarith [lt_of_le_of_ne hq.2 hq12]⟩
+    rw [this, intervalIntegral.integral_const, smul_eq_mul]; norm_num
+  rw [limitAtZero, hint, revenueCurve_δ3 ⟨by norm_num, by norm_num⟩]; norm_num
+
+/-- The virtual-revenue value of an allocation that is `1` at the price `3`. -/
+theorem virtualRevenue_δ3 {Q : ℝ → ℝ} (hQ3 : Q 3 = 1) :
+    limitAtZero (revenueCurve δ3) * 1 +
+      ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * Q (quantilePrice δ3 q) = 3 := by
+  have hae : ∀ᵐ q ∂(volume.restrict (Ioc (0 : ℝ) 1)),
+      rightSlope (revenueCurve δ3) q * Q (quantilePrice δ3 q) = 3 := by
+    rw [ae_restrict_iff' measurableSet_Ioc]
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_singleton (1 : ℝ))] with q hq1 hq
+    rw [rightSlope_δ3 ⟨hq.1, lt_of_le_of_ne hq.2 hq1⟩, quantilePrice_δ3 hq, hQ3, mul_one]
+  rw [integral_congr_ae hae, limitAtZero_δ3]
+  simp [Real.volume_real_Ioc_of_le zero_le_one]
+
+theorem integral_δ3 {f : ℝ → ℝ} : ∫ t, f t ∂δ3 = f 3 := integral_dirac f 3
+
+/-! ### The mechanism -/
+
+noncomputable def Q (t : ℝ) : ℝ := if t = 2 then 0 else if 3 ≤ t then 1 else 0
+noncomputable def P (t : ℝ) : ℝ := if t = 2 then 1 else if 3 ≤ t then 3 else 0
+
+theorem not_individuallyRational_two : ¬ 0 ≤ truthfulUtility Q P 2 := by
+  simp [truthfulUtility, Q, P]
+
+theorem not_isIncentiveCompatibleOn : ¬ ∀ b, IsIncentiveCompatibleOn Q P 0 b := by
+  intro h
+  have := h 2 0 ⟨le_rfl, by norm_num⟩ 2 ⟨by norm_num, le_rfl⟩
+  norm_num [truthfulUtility, Q, P] at this
+
+theorem ae_δ3 {p : ℝ → Prop} (h : p 3) : ∀ᵐ t ∂δ3, p t := by
+  rw [ae_dirac_eq]; exact h
+
+theorem hIC3 : ∀ s, 0 ≤ s → (3 : ℝ) * Q s - P s ≤ truthfulUtility Q P 3 := by
+  intro s _
+  simp only [truthfulUtility, Q, P]
+  norm_num
+  split_ifs <;> norm_num
+
+theorem hP : Integrable P δ3 := integrable_dirac (by simp)
+
+theorem revenue : ∫ t, P t ∂δ3 = 3 := by rw [integral_δ3]; norm_num [P]
+
+/-- The Bayesian version on this mechanism, and the value of its bound: tight. -/
+example : ∫ t, P t ∂δ3 ≤ limitAtZero (revenueCurve δ3) * 1 +
+      ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * Q (quantilePrice δ3 q) ∧
+    ∫ t, P t ∂δ3 = limitAtZero (revenueCurve δ3) * 1 +
+      ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * Q (quantilePrice δ3 q) := by
+  refine ⟨integral_payment_le_virtualRevenue_ae δ3_Iio_zero isRegular_δ3 (ae_δ3 hIC3)
+    (ae_δ3 (by norm_num [Q])) (ae_δ3 (by norm_num [truthfulUtility, Q, P])) hP zero_le_one
+    (ae_δ3 (by norm_num [Q])), ?_⟩
+  rw [revenue, virtualRevenue_δ3 (by norm_num [Q])]
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_payment_le_virtualRevenue_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms integral_payment_le_virtualRevenue_ae
+
+end MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBayes
