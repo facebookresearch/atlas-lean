@@ -31,6 +31,27 @@ example : (Measure.pi (fun _ : Fin 1 => Measure.dirac (3 : ℝ))).real
   rw [anonymousSaleProbability_eq]
   simp [measureReal_def]
 
+-- Compute the integral directly, without invoking either product formula.
+example : (∫ v, anonymousReceipt 3 v ∂Measure.pi
+    (fun _ : Fin 1 => Measure.dirac (3 : ℝ))) = 3 := by
+  have he : Measure.pi (fun _ : Fin 1 => Measure.dirac (3 : ℝ)) =
+      Measure.dirac (fun _ : Fin 1 => (3 : ℝ)) := by
+    apply Measure.pi_eq
+    intro s hs
+    rw [Measure.dirac_apply' _ (MeasurableSet.pi (Set.to_countable _) (fun i _ => hs i))]
+    have hmem : (fun _ : Fin 1 => (3 : ℝ)) ∈ univ.pi s ↔ 3 ∈ s 0 := by
+      change (∀ i ∈ (univ : Set (Fin 1)), (3 : ℝ) ∈ s i) ↔ _
+      simp [Fin.forall_fin_one]
+    by_cases h : (3 : ℝ) ∈ s 0
+    · have hw := hmem.mpr h
+      rw [indicator_of_mem hw]
+      simp [indicator_of_mem h]
+    · have hw : (fun _ : Fin 1 => (3 : ℝ)) ∉ univ.pi s := fun hv => h (hmem.mp hv)
+      rw [indicator_of_notMem hw]
+      simp [indicator_of_notMem h]
+  rw [he, integral_dirac]
+  simp [anonymousReceipt]
+
 example : (1 : ℝ) - ProbabilityTheory.cdf (Measure.dirac (3 : ℝ)) 3 = 0 := by
   simp [ProbabilityTheory.cdf_eq_real, measureReal_def, Measure.dirac_apply' _ measurableSet_Iic]
 
