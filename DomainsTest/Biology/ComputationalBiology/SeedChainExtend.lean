@@ -119,6 +119,72 @@ example : ¬ IsOptimalChain 1 [5, 0, 1] [0, 1] (1 / 10) [(0, 0), (1, 1), (2, 2)]
   revert h
   decide
 
+/-- The anchors of `0199992` and `012` for `k = 1`. -/
+theorem anchors_0199992_012 (a : ℕ × ℕ)
+    (h : IsAnchor 1 [0, 1, 9, 9, 9, 9, 2] [0, 1, 2] a.1 a.2) :
+    a = (0, 0) ∨ a = (1, 1) ∨ a = (6, 2) := by
+  obtain ⟨h1, h2⟩ := h
+  have hi : a.1 < 7 := by
+    by_contra hc
+    exact h1 (List.getElem?_eq_none (by
+      rw [show (kmers 1 [0, 1, 9, 9, 9, 9, 2]).length = 7 by decide]
+      omega))
+  have hj : a.2 < 3 := by
+    by_contra hc
+    rw [List.getElem?_eq_none (l := kmers 1 [0, 1, 2]) (by
+      rw [show (kmers 1 [0, 1, 2]).length = 3 by decide]
+      omega)] at h2
+    exact h1 h2
+  obtain ⟨i, j⟩ := a
+  simp only at hi hj h1 h2
+  interval_cases i <;> interval_cases j <;> revert h1 h2 <;> decide
+
+/-- The chains of `0199992` and `012` for `k = 1`: the increasing lists of the anchors `(0, 0)`,
+`(1, 1)` and `(6, 2)`. -/
+theorem chains_0199992_012 (c : List (ℕ × ℕ))
+    (hc : IsChain 1 [0, 1, 9, 9, 9, 9, 2] [0, 1, 2] c) :
+    c = [] ∨ c = [(0, 0)] ∨ c = [(1, 1)] ∨ c = [(6, 2)] ∨ c = [(0, 0), (1, 1)] ∨
+      c = [(0, 0), (6, 2)] ∨ c = [(1, 1), (6, 2)] ∨ c = [(0, 0), (1, 1), (6, 2)] := by
+  obtain ⟨hA, hC⟩ := hc
+  match c, hA, hC with
+  | [], _, _ => simp
+  | [a], hA, _ =>
+    rcases anchors_0199992_012 a (hA a (by simp)) with rfl | rfl | rfl <;> simp
+  | [a, b], hA, hC =>
+    have ha := anchors_0199992_012 a (hA a (by simp))
+    have hb := anchors_0199992_012 b (hA b (by simp))
+    simp only [List.isChain_cons_cons, List.isChain_singleton, and_true] at hC
+    rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;> simp at hC ⊢
+  | [a, b, d], hA, hC =>
+    have ha := anchors_0199992_012 a (hA a (by simp))
+    have hb := anchors_0199992_012 b (hA b (by simp))
+    have hd := anchors_0199992_012 d (hA d (by simp))
+    simp only [List.isChain_cons_cons, List.isChain_singleton, and_true] at hC
+    rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
+      rcases hd with rfl | rfl | rfl <;> simp at hC ⊢
+  | a :: b :: d :: e :: f, hA, hC =>
+    have ha := anchors_0199992_012 a (hA a (by simp))
+    have hb := anchors_0199992_012 b (hA b (by simp))
+    have hd := anchors_0199992_012 d (hA d (by simp))
+    have he := anchors_0199992_012 e (hA e (by simp))
+    simp only [List.isChain_cons_cons] at hC
+    rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
+      rcases hd with rfl | rfl | rfl <;> rcases he with rfl | rfl | rfl <;> simp at hC
+
+/-- For `ζ = 1/5` the far anchor `(6, 2)` adds more to `ζ` times the span than to the number of
+anchors, so the optimal chain of `0199992` and `012` stops at `(1, 1)`. -/
+example : IsOptimalChain 1 [0, 1, 9, 9, 9, 9, 2] [0, 1, 2] (1 / 5) [(0, 0), (1, 1)] := by
+  refine ⟨by decide, fun c hc => ?_⟩
+  rcases chains_0199992_012 c hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    norm_num [score, span]
+
+/-- For `ζ = 1/7` the far anchor `(6, 2)` pays for its span, so the optimal chain of `0199992` and
+`012` takes all three anchors. -/
+example : IsOptimalChain 1 [0, 1, 9, 9, 9, 9, 2] [0, 1, 2] (1 / 7) [(0, 0), (1, 1), (6, 2)] := by
+  refine ⟨by decide, fun c hc => ?_⟩
+  rcases chains_0199992_012 c hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    norm_num [score, span]
+
 /-! ### Alignment cells and recoverability -/
 
 /-- The cells of the anchor `(2, 5)` for `k = 3`. -/
@@ -148,6 +214,12 @@ example : recoverability 2 1 7 [(1, 0), (5, 4)] = 6 / 7 := by
   rw [recoverability, show recoverableCount 2 1 7 [(1, 0), (5, 4)] = 6 by decide]
   norm_num
 
+/-- When the last anchor `(6, 5)` ends at the last letter of `S′`, the chain `(1, 0), (6, 5)`
+recovers the whole homologous diagonal of length `7`. -/
+example : recoverability 2 1 7 [(1, 0), (6, 5)] = 1 := by
+  rw [recoverability, show recoverableCount 2 1 7 [(1, 0), (6, 5)] = 7 by decide]
+  norm_num
+
 /-- An empty `S′` has recoverability `0`. -/
 example : recoverability 2 1 0 [(1, 0)] = 0 := by simp [recoverability]
 
@@ -169,6 +241,12 @@ example : numAnchors 2 [0, 1, 0, 1, 1] [1, 0, 1] = 3 ∧
 `(1, 0)`, `(0, 1)` and `(2, 1)`, two of them homologous for the offset `p = 1`. -/
 example : numAnchors 2 [0, 1, 0, 1] [1, 0, 1] = 3 ∧ numHomologous 2 1 [0, 1, 0, 1] [1, 0, 1] = 2 ∧
     numSpurious 2 1 [0, 1, 0, 1] [1, 0, 1] = 1 := by
+  decide
+
+/-- A repeated `k`-mer gives spurious anchors beside the homologous ones: `000` against itself for
+`k = 2` has four anchors, two of them homologous for the offset `p = 0`. -/
+example : numAnchors 2 [0, 0, 0] [0, 0, 0] = 4 ∧ numHomologous 2 0 [0, 0, 0] [0, 0, 0] = 2 ∧
+    numSpurious 2 0 [0, 0, 0] [0, 0, 0] = 2 := by
   decide
 
 /-- The chaining cost `3 log 3`. -/
