@@ -31,7 +31,7 @@ Witnesses for the hypotheses of
   every `0 < r < 1`, so they do not tend to `0` as `r → 1`;
 * `1 - (23/19) p + (64/19) p² - (60/19) p³`, with `p* = 1`, whose field for `r = 18/19`, `ε = 1`
   is `-(240/19) (P - 1/4) (P - 1/2) (P - 4/5)`: three non-degenerate equilibria, stable, unstable
-  and stable;
+  and stable, and for `r` near `18/19` still three, all non-degenerate;
 * `1 - (12/7) p + (30/7) p² - (25/7) p³`, with `p* = 1` and `π'(2/5) = 0`: for `r = 27/35`, `2/5`
   is an equilibrium for every `ε`, and for `ε = 1` the point `7/10` is a fold at `r = 27/28`;
 * `smoothTransition (1 - 2 p)`, a smooth risk function with `p* = 1/2`, which also satisfies the
@@ -119,8 +119,8 @@ private lemma adaptiveField_piSq (r ε P : ℝ) :
   simp only [piSq]
   ring
 
-/-- For `π(p) = (1 - p)²` and `ε = 1`, every equilibrium for every `0 < r < 1` exceeds `2/5`:
-the equilibrium `1 - √(r/3)` does not tend to `0` as `r → 1`. -/
+/-- For `π(p) = (1 - p)²` and `ε = 1`, every equilibrium for every `0 < r < 1` exceeds `2/5`, so
+the equilibria do not tend to `0` as `r → 1`. -/
 example : ∀ r ∈ Ioo (0 : ℝ) 1, ∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r 1 piSq P = 0 → 2 / 5 < P := by
   intro r hr P hP h
   rw [adaptiveField_piSq] at h
