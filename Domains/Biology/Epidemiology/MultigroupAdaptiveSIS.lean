@@ -29,10 +29,11 @@ from community `j` to community `i`, it reads
   `ż_ij = -ζ_ij z_ij f^br_ij(y_i, y_j, ȳ) + ξ_ij (1 - z_ij) f^cr_ij(y_i, y_j, ȳ)`,
   `ȳ = (1/n) ∑_j y_j`,
 
-with curing rates `δ_i > 0`, a nonnegative irreducible matrix of infection rates `β_ij`,
-link-breaking and link-creation rates `ζ_ij, ξ_ij > 0`, and awareness functions `f^br_ij`,
-`f^cr_ij` nonnegative on `[0, 1]³` with `ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` (`Params`,
-`Params.prevalenceRate`, `Params.linkRate`). At zero prevalence the link densities are
+with nonnegative curing rates `δ_i`, infection rates `β_ij` forming an irreducible matrix,
+nonnegative link-breaking and link-creation rates `ζ_ij, ξ_ij`, and awareness functions
+`f^br_ij`, `f^cr_ij` nonnegative on `[0, 1]³`. This formalization assumes moreover `δ_i > 0`,
+`ζ_ij, ξ_ij > 0` and `ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` (`Params`, `Params.prevalenceRate`,
+`Params.linkRate`). At zero prevalence the link densities are
 `z^DFE_ij = ξ_ij f^cr_ij(0) / (ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0))` (`Params.zDFE`), the
 next-generation matrix is `F = (β_ij z^DFE_ij / δ_i)` (`Params.nextGenMatrix`), and `R₀` is the
 next-generation number `ρ(M V⁻¹)` of `Domains.Biology.Epidemiology.NextGenerationMatrix` with
@@ -102,14 +103,16 @@ namespace Domains.Biology.Epidemiology.MultigroupAdaptiveSIS
 open MathlibExt.Biology.Epidemiology MathlibExt.Biology.Ecology
 
 /-- **Parameters of the multigroup adaptive NIMFA model** for communities of equal size indexed
-by `ι` (Achterberg, Sensi and Sottile 2025, Section 2): curing rates `δ_i > 0`; infection
-rates `β_ij` from community `j` to community `i`, forming an irreducible matrix
-(`Matrix.IsIrreducible`: every `β_ij ≥ 0`, and for all `i, j` there is a chain
-`i = k₀, …, k_m = j` with `m ≥ 1` and every `β_{k_l k_{l+1}} > 0`); link-breaking rates
+by `ι`: curing rates `δ_i > 0`; infection rates `β_ij` from community `j` to community `i`,
+forming an irreducible matrix (`Matrix.IsIrreducible`: every `β_ij ≥ 0`, and for all `i, j` there
+is a chain `i = k₀, …, k_m = j` with `m ≥ 1` and every `β_{k_l k_{l+1}} > 0`); link-breaking rates
 `ζ_ij > 0` and link-creation rates `ξ_ij > 0` of the links from community `j` to community `i`;
 and awareness functions `f^br_ij` (link breaking) and `f^cr_ij` (link creation) of the triple
 `(y_i, y_j, ȳ)` of two local prevalences and the mean prevalence, nonnegative on `[0, 1]³`, with
-`ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` for all `i, j`. -/
+`ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` for all `i, j`. Achterberg, Sensi and Sottile (2025,
+Section 2) take the rates `δ_i`, `β_ij`, `ζ_ij`, `ξ_ij` nonnegative, `β` irreducible and the
+awareness functions nonnegative on `[0, 1]³`; the positivity of `δ_i`, `ζ_ij` and `ξ_ij` and the
+condition `ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` are assumptions of this formalization. -/
 structure Params (ι : Type*) where
   /-- The curing rate `δ_i` of community `i`. -/
   δ : ι → ℝ
