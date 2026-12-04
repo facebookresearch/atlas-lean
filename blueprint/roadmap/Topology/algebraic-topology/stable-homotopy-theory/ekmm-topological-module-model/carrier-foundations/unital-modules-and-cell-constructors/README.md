@@ -17,3 +17,6 @@ The point-set construction keeps its indexing, topology and structural maps expl
 - [The source cell R-module construction](cell-r-module-filtration.md)
 - [The actual balanced smash over an S-algebra](balanced-r-module-smash.md)
 - [The R-linear function object as an S-module equalizer](r-linear-function-equalizer.md)
+
+- [The derived free EKMM module is the internal smash](derived-free-module-smash-comparison.md)
+- [An arbitrary free suspension module has its full homogeneous basis](free-suspension-module-homotopy-basis.md)

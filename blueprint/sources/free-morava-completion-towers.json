@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "issue_scope": [
+    4295,
+    4296
+  ],
+  "source_packet_sha256": "ca2594c9b99894f9d6f1c14080a5326385fbf80a5ff5f054fc90587d58519292",
+  "source_guards": {
+    "spectral_sequence_before": "193857a9eab3a4d7177011825e6ecc70e352ede0d2efd48904042ffbac0eac9e",
+    "spectral_sequence_after": "da73c4742b787c24ec2e21522501913114710a69d0699a36b9327250a32c8563",
+    "id": "af_275dba026d1e8e847e9b6fed",
+    "not_ready_preserved": true
+  },
+  "parents": [
+    "76f8a0edd1ed7d7032ead2486068bcdb77660fb3",
+    "8d41f5b8f42fa58170b3801c29a7b230fb0cfe57"
+  ],
+  "entries": [
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/stable-homotopy-theory/ekmm-topological-module-model/carrier-foundations/unital-modules-and-cell-constructors/derived-free-module-smash-comparison.md",
+      "id": "af_7027c7511c1d650f858a7867",
+      "source_body_sha256": "4e8df38be3d4a3f6e026aa39ae22ac453d3e9eb6331d0d150ec3b350906be660",
+      "published_body_sha256": "4e8df38be3d4a3f6e026aa39ae22ac453d3e9eb6331d0d150ec3b350906be660",
+      "sources": [
+        {
+          "citation": "A.D.Elmendorf, I.Kriz, M.A.Mandell and J.P.May, Rings, Modules, and Algebras in Stable Homotopy Theory, AMS Mathematical Surveys and Monographs47(1997).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf",
+          "locator": "TheoremIII1.4 and proof, p.53; source-free functor DefinitionIII1.2 and PropositionIII1.3 p.52.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        }
+      ],
+      "proof_holds": [
+        {
+          "requirement": "Actual EKMM operadic/internal smash comparison or the tame replacement and CW comparison in the source proof",
+          "status": "The exact theorem and route are retained. The authored carrier66 free constructor alone does not prove this derived comparison."
+        }
+      ],
+      "native_credit": false
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/stable-homotopy-theory/ekmm-topological-module-model/carrier-foundations/unital-modules-and-cell-constructors/free-suspension-module-homotopy-basis.md",
+      "id": "af_e2c64f8369069875b707a42f",
+      "source_body_sha256": "0fa34b05b5a53df2aaa954d518e5d57654515d7ff45d7f18d506dfd11b7769c1",
+      "published_body_sha256": "0fa34b05b5a53df2aaa954d518e5d57654515d7ff45d7f18d506dfd11b7769c1",
+      "sources": [
+        {
+          "citation": "A.D.Elmendorf, I.Kriz, M.A.Mandell and J.P.May, Rings, Modules, and Algebras in Stable Homotopy Theory, AMS Mathematical Surveys and Monographs47(1997).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf",
+          "locator": "CorollaryIII1.5 p.53, unrestricted wedge of sphere spectra; PropositionIII1.3 p.52, homotopy representability.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        }
+      ],
+      "proof_holds": [],
+      "native_credit": false
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/morava-theories-and-descent/morava-power-operations/free-completion-tower-proof/homotopy-free-morava-e-module.md",
+      "id": "af_7ba3d20522c078a12f373d30",
+      "source_body_sha256": "e0baca921e0c700e6179e252be39bed363bb293862d15c9cef1745ee2f6dd4b9",
+      "published_body_sha256": "e0baca921e0c700e6179e252be39bed363bb293862d15c9cef1745ee2f6dd4b9",
+      "sources": [
+        {
+          "citation": "A.D.Elmendorf, I.Kriz, M.A.Mandell and J.P.May, Rings, Modules, and Algebras in Stable Homotopy Theory, AMS Mathematical Surveys and Monographs47(1997).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf",
+          "locator": "IV§5 equation5.1 and basis-sphere realization, p.83.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        },
+        {
+          "citation": "T.Barthel and M.Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065.",
+          "url": "https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf",
+          "locator": "Proposition3.12 p.2079, all-module context; no finite-rank hypothesis.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        }
+      ],
+      "proof_holds": [],
+      "native_credit": false
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/morava-theories-and-descent/morava-power-operations/free-completion-tower-proof/finite-length-free-coefficient-resolution.md",
+      "id": "af_ae2418158c3cd9e8817036ee",
+      "source_body_sha256": "53d4f03517a8015dd963e257921c494213a16747db79b2f7db6589fed47fe2eb",
+      "published_body_sha256": "53d4f03517a8015dd963e257921c494213a16747db79b2f7db6589fed47fe2eb",
+      "sources": [
+        {
+          "citation": "The Stacks Project, Regular rings and global dimension.",
+          "url": "https://stacks.math.columbia.edu/tag/00OC",
+          "locator": "Proposition10.110.5 and preceding Proposition10.110.1 (065U), regular-local global dimension; Lemma10.109.12 (065T) and10.109.11 (0D1U) give the all-module passage.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        },
+        {
+          "citation": "The Stacks Project, Projective modules over a local ring.",
+          "url": "https://stacks.math.columbia.edu/tag/058Z",
+          "locator": "Theorem10.85.4 and proof through Lemmas10.85.1–3; countable-projective decomposition10.84.5 (058Y), constructed in10.84.4 (058X).",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        }
+      ],
+      "proof_holds": [
+        {
+          "requirement": "Regular-local global-dimension upper bound and arbitrary-projective local freeness with their exact all-module proofs",
+          "status": "The full source arguments are checked and their scope distinguished from finite native freeness; generic support leaves still need admission/decomposition. No finite-length versus finite-rank substitution."
+        }
+      ],
+      "native_credit": false
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/morava-theories-and-descent/morava-power-operations/free-completion-tower-proof/free-coefficient-resolution-cofiber-tower.md",
+      "id": "af_93a896c61bc1eeb4de14255f",
+      "source_body_sha256": "a559bb74189ddc1f747d209fe0620078306f1d99bbb83c69976da1c43dc6caaa",
+      "published_body_sha256": "a559bb74189ddc1f747d209fe0620078306f1d99bbb83c69976da1c43dc6caaa",
+      "sources": [
+        {
+          "citation": "A.D.Elmendorf, I.Kriz, M.A.Mandell and J.P.May, Rings, Modules, and Algebras in Stable Homotopy Theory, AMS Mathematical Surveys and Monographs47(1997).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf",
+          "locator": "IV§5, equations5.1–5.2 and properties(i)–(v), p.83.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        }
+      ],
+      "proof_holds": [],
+      "native_credit": false
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/morava-theories-and-descent/morava-power-operations/free-completion-tower-proof/morava-e-modules-are-e-n-local.md",
+      "id": "af_a6fbb371c100b4406fa615c4",
+      "source_body_sha256": "8f208c6775f31324e53ce9e83288a244fc0623d7b3ea1deee4a0dfb3e008caa2",
+      "published_body_sha256": "3f1634ac405dd7337a2e27e52a5b455524397e40af2458b990e7dae963aeeec2",
+      "sources": [
+        {
+          "citation": "M.Hovey and N.P.Strickland, Morava K-theories and localisation, MemoirsAMS139, no.666(1999).",
+          "url": "https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kn-private.pdf",
+          "locator": "Proposition7.10(e), pp.44–45, E(n)-local input for K(n)-localization by Moore towers.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        },
+        {
+          "citation": "C.Rezk, The congruence criterion for power operations in Morava E-theory, HHA11(2)(2009)327–379.",
+          "url": "https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf",
+          "locator": "Proposition3.1 proof, p.334; its all-module locality step is E(n)-locality via the smashing E(n) localization, not the erroneous K-local wording.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        }
+      ],
+      "proof_holds": [
+        {
+          "requirement": "The actual E(n)-smashing localization theorem and Morava E being E(n)-local",
+          "status": "This is a genuine chromatic prerequisite. Its source-complete canonical theorem is in frozen pages4296 but not inferred published or closed; Root must preserve its actual proof ancestry and current alias on admission."
+        }
+      ],
+      "native_credit": false
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/morava-theories-and-descent/morava-power-operations/free-completion-tower-proof/free-module-regular-quotient-homotopy.md",
+      "id": "af_e251e662f0bd6b62fc7a98a9",
+      "source_body_sha256": "a5a80d4ff242233c17ce017d5b7cb11166c625f66b9a24fb8087aba8f042cee4",
+      "published_body_sha256": "a5a80d4ff242233c17ce017d5b7cb11166c625f66b9a24fb8087aba8f042cee4",
+      "sources": [
+        {
+          "citation": "A.D.Elmendorf, I.Kriz, M.A.Mandell and J.P.May, Rings, Modules, and Algebras in Stable Homotopy Theory, AMS Mathematical Surveys and Monographs47(1997).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf",
+          "locator": "PropositionIII3.9, pp.60–61, whole relative free-tensor coefficient comparison and its arbitrary-free-map naturality proof.",
+          "settlement": "Full source statement and split-coequalizer proof read. Derived input uses the actual cell-module replacement, no extra coefficient-ring realization claim."
+        },
+        {
+          "citation": "M.Hovey and N.P.Strickland, Morava K-theories and localisation, MemoirsAMS139, no.666(1999).",
+          "url": "https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kn-private.pdf",
+          "locator": "Proposition4.22, pp.30–32, actual cofinal Moore-system modules; Proposition7.10(e), pp.44–45.",
+          "settlement": "Actual source system and theorem read; no arbitrary choice of all exponent tuples asserted to realize finite Moore spectra."
+        }
+      ],
+      "proof_holds": [],
+      "native_credit": false
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/morava-theories-and-descent/morava-power-operations/free-completion-tower-proof/free-morava-module-completion-homotopy.md",
+      "id": "af_983b6fcb78561f4118e6fa80",
+      "source_body_sha256": "50935ac8125c8c76f926b7fcf22b6df8335f00958735f0a8cad2312518b03344",
+      "published_body_sha256": "50935ac8125c8c76f926b7fcf22b6df8335f00958735f0a8cad2312518b03344",
+      "sources": [
+        {
+          "citation": "M.Hovey and N.P.Strickland, Morava K-theories and localisation, MemoirsAMS139, no.666(1999).",
+          "url": "https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kn-private.pdf",
+          "locator": "Proposition7.10(e) pp.44–45 and Proposition8.4(c) proof pp.46–47, Moore tower/Milnor free case; no finite-rank assumption.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        },
+        {
+          "citation": "M.Hovey, Some spectral sequences in Morava E-theory, earlier author draft1March2004.",
+          "url": "https://drewkh.folk.ntnu.no/hovey_ss.pdf",
+          "locator": "Corollary2.4 p.12; its free completion argument is the stated published HS/Milnor route.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        }
+      ],
+      "proof_holds": [],
+      "native_credit": false
+    },
+    {
+      "path": "blueprint/roadmap/Topology/algebraic-topology/chromatic-homotopy-theory/morava-theories-and-descent/morava-power-operations/free-completion-tower-proof/finite-localized-free-tower-spectral-sequence.md",
+      "id": "af_6b5894cf9237bd09fe5ac739",
+      "source_body_sha256": "11425d913e48226dba2157299232274a14c784065da98600b042c420218cde7a",
+      "published_body_sha256": "11425d913e48226dba2157299232274a14c784065da98600b042c420218cde7a",
+      "sources": [
+        {
+          "citation": "A.D.Elmendorf, I.Kriz, M.A.Mandell and J.P.May, Rings, Modules, and Algebras in Stable Homotopy Theory, AMS Mathematical Surveys and Monographs47(1997).",
+          "url": "https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf",
+          "locator": "IV§5 equations5.3–5.4, p.83, and finite-tower specialization of the exact-couple filtration/convergence argument pp.83–84; comparison maps p.84.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        },
+        {
+          "citation": "T.Barthel and M.Frankland, Completed power operations for Morava E-theory, AGT15(2015)2065–2131, DOI10.2140/agt.2015.15.2065.",
+          "url": "https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf",
+          "locator": "Proposition3.12 p.2079, actual published all-module completion spectral sequence and finite-height strip.",
+          "settlement": "Actual indicated settled source and proof read; earlier Hovey draft is used only as a checked proof companion, not substituted for a journal edition."
+        }
+      ],
+      "proof_holds": [
+        {
+          "requirement": "Finite tower exact-couple cycles/boundaries and resolution-comparison naturality",
+          "status": "Actual source formulas and finite-filtration argument are given. Reuse the proper module exact-couple construction; no generic unexpanded spectral-sequence definition alone clears it."
+        }
+      ],
+      "native_credit": false
+    }
+  ]
+}

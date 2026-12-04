@@ -26,3 +26,5 @@ The statements below develop morava power operations.
 - [Deformation sheaves and power operations](deformation-sheaf-comparison/README.md)
 
 - [Completion and finite-weight continuity proof inputs](completion-continuity-proof/README.md)
+
+- [Free completion towers](free-completion-tower-proof/README.md)
