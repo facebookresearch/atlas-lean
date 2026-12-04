@@ -21,23 +21,27 @@ by the chance or behavior probability of each branch taken (`occurrenceReach_cha
 `occurrenceReach_decision_some`), and at a terminal occurrence it is the probability of that
 terminal history (`occurrenceReach_leafOccurrence`).
 
-Node masses of a whole tree do not form a probability law: along a single path every node is
-reached together. Two occurrences are comparable whenever some terminal history extends both
-(`isBelow_total`), so the reach events of an information cell are disjoint when no two
-of its occurrences lie on one path (`NoAbsentmindedness`). Under that hypothesis the reach
-probabilities of the cell's occurrences add up to the probability that play enters the cell
-(`sum_occurrenceReach_cellOccurrences`), at most `1`. Without it the sum can exceed `1`.
+Node masses of a whole tree need not form a probability distribution: along a single path
+every node is reached together. Two occurrences are comparable whenever some terminal history
+extends both (`isBelow_total_of_common_extension`), so the reach events of an information cell
+are disjoint when no two of its occurrences lie on one path (`NoAbsentmindedness`). Under that
+hypothesis the reach probabilities of the cell's occurrences add up to the probability that play
+enters the cell (`sum_occurrenceReach_cellOccurrences`), at most `1`. With repeated visits to a
+cell the sum can exceed `1`, and then it differs from the probability of entering the cell.
 
 Beliefs at a cell are weights on occurrences that vanish off the cell and sum to `1`
-(`IsBeliefAt`). Bayes consistency is the division-free mass identity
-`μ o * cellReach = occurrenceReach o` on the occurrences of the cell, where `cellReach` is the
-`finiteEvidence` of the reach weights against the cell indicator. The reach weights are not
-assumed to be normalized. When the cell is reached the normalized update `finitePosterior` is
-the unique consistent belief. Under no absentmindedness, and when play enters the cell with
-positive probability, it is the conditional probability of passing through each occurrence
-given that play enters the cell (`cellPosterior_eq_occurrenceReach_div_enterProb`). When the
-cell is not reached the identity is silent and the totalized quotient is not a belief. Perfect
-recall, which rules out absentmindedness, is not assumed or defined here.
+(`IsBeliefAt`). `cellReach` is the sum of the real reach weights `occurrenceReachReal` over the
+occurrences of the cell, written as the `finiteEvidence` of the reach weights against the cell
+indicator; the reach weights are not assumed to be normalized. Bayes consistency requires, for
+each occurrence `o` of the cell, `μ o * cellReach = occurrenceReachReal o`, and imposes no
+condition off the cell. `cellPosterior` is the cell-indicator-weighted reach of each occurrence
+divided by `cellReach`: it sums to `1` when `cellReach` is positive, and it is the zero function
+when `cellReach` is zero. When the cell is reached, `cellPosterior` is the unique consistent
+belief. Under no absentmindedness, and when play enters the cell with positive probability, it
+is the conditional probability of passing through each occurrence given that play enters the
+cell (`cellPosterior_eq_occurrenceReach_div_enterProb`). When the cell is not reached the
+identity is silent and the zero function `cellPosterior` is not a belief. Perfect recall, which
+rules out absentmindedness, is not assumed or defined here.
 
 ## References
 
@@ -97,7 +101,7 @@ theorem isBelow_decision_some_some_iff {i : ι} {h : I i}
     exact ⟨s, rfl⟩
 
 /-- Two occurrences with a common extension lie on one path: one extends the other. -/
-theorem isBelow_total {t : ExtensiveFormGame ι I A} {o o' x : t.Occurrence}
+theorem isBelow_total_of_common_extension {t : ExtensiveFormGame ι I A} {o o' x : t.Occurrence}
     (h : t.IsBelow o x) (h' : t.IsBelow o' x) : t.IsBelow o o' ∨ t.IsBelow o' o := by
   induction t with
   | terminal _ => exact Or.inl ⟨o', rfl⟩
@@ -260,7 +264,7 @@ theorem sum_occurrenceReach_cellOccurrences [∀ i h, Fintype (A i h)] (σ : ∀
     · intro o ho hne
       refine Set.indicator_of_notMem (fun hb => ?_) _
       have hb' : t.IsBelow o (t.leafOccurrence l) := hb
-      rcases isBelow_total hb₀ hb' with h | h
+      rcases isBelow_total_of_common_extension hb₀ hb' with h | h
       · exact hne (hc o₀ o ho₀ (mem_cellOccurrences.1 ho) h).symm
       · exact hne (hc o o₀ (mem_cellOccurrences.1 ho) ho₀ h)
     · exact fun h => absurd (mem_cellOccurrences.2 ho₀) h
@@ -281,13 +285,17 @@ noncomputable def cellIndicator (t : ExtensiveFormGame ι I A) (c : Σ i, I i)
     (o : t.Occurrence) : ℝ :=
   if t.InCell c o then 1 else 0
 
-/-- The reach weight of the cell `c`: the evidence of the cell indicator under the reach weights.
-These weights are not assumed to be normalized. -/
+/-- The reach weight of the cell `c`: the sum of `occurrenceReachReal` over the occurrences of
+`c` (`cellReach_eq_sum`), written as the evidence of the cell indicator under the reach weights,
+which are not assumed to be normalized. Without absentmindedness it is the probability of
+entering `c` (`cellReach_eq_toReal_enterProb`); with repeated visits it can differ from it. -/
 noncomputable def cellReach [∀ i h, Fintype (A i h)] (σ : ∀ i, BehaviorStrategy A i)
     (t : ExtensiveFormGame ι I A) (c : Σ i, I i) : ℝ :=
   finiteEvidence (t.occurrenceReachReal σ) (t.cellIndicator c)
 
-/-- The normalized Bayes update of the reach weights on the cell `c`. -/
+/-- The Bayes update of the reach weights on the cell `c`: the cell-indicator-weighted reach of
+each occurrence divided by `cellReach`. It sums to `1` when `cellReach` is positive
+(`isBeliefAt_cellPosterior`) and is the zero function when `cellReach` is zero. -/
 noncomputable def cellPosterior [∀ i h, Fintype (A i h)] (σ : ∀ i, BehaviorStrategy A i)
     (t : ExtensiveFormGame ι I A) (c : Σ i, I i) : t.Occurrence → ℝ :=
   finitePosterior (t.occurrenceReachReal σ) (t.cellIndicator c)
@@ -325,8 +333,9 @@ def IsBeliefAt [∀ i h, Fintype (A i h)] (t : ExtensiveFormGame ι I A) (c : Σ
     (μ : t.Occurrence → ℝ) : Prop :=
   (∀ o, 0 ≤ μ o) ∧ (∀ o, ¬ t.InCell c o → μ o = 0) ∧ ∑ o, μ o = 1
 
-/-- Bayes consistency at the cell `c` as a division-free mass identity on its occurrences. At a
-cell of zero reach it imposes nothing. -/
+/-- Bayes consistency at the cell `c` as a division-free mass identity: for each occurrence `o`
+of `c`, `μ o * t.cellReach σ c = t.occurrenceReachReal σ o`. It imposes no condition on `μ` off
+`c`, and at a cell of zero reach weight it imposes nothing. -/
 def IsBayesConsistentAt [∀ i h, Fintype (A i h)] (σ : ∀ i, BehaviorStrategy A i)
     (t : ExtensiveFormGame ι I A) (c : Σ i, I i) (μ : t.Occurrence → ℝ) : Prop :=
   ∀ o, t.InCell c o → μ o * t.cellReach σ c = t.occurrenceReachReal σ o
