@@ -10,8 +10,10 @@ module
 
 public import CSLibExt.Algorithms.Lean.MDP.LinearBellmanClosure
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.VectorMeasure.Integral
+public import Mathlib.Probability.Kernel.Basic
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 import MathlibExt.MeasureTheory.VectorMeasure.RegularVariation
@@ -19,17 +21,19 @@ import MathlibExt.MeasureTheory.VectorMeasure.RegularVariation
 /-!
 # Linear Markov decision processes
 
-An episodic Markov decision process with horizon `H`, a measurable state space `S` and actions `A`
-is given by its transition kernels `P : Fin H → S × A → Measure S` and its rewards
-`r : Fin H → S × A → ℝ`: at each stage `h`, each state-action pair `(x, a)` has the law
-`P h (x, a)` of the next state, a probability measure on `S`, and the reward `r h (x, a) ∈ [0, 1]`.
-Feature maps take values in the Euclidean space `EuclideanSpace ℝ ι` of a finite type `ι`, of
-dimension `d = Fintype.card ι`.
+An episodic Markov decision process with horizon `H`, a measurable state space `S` and a
+measurable action space `A` is given by its transition kernels
+`P : Fin H → ProbabilityTheory.Kernel (S × A) S` and its rewards `r : Fin H → S × A → ℝ`: at each
+stage `h`, each state-action pair `(x, a)` has the law `P h (x, a)` of the next state, a
+probability measure on `S` that depends measurably on `(x, a)`, and the reward
+`r h (x, a) ∈ [0, 1]`, measurable in `(x, a)`. Feature maps take values in the Euclidean space
+`EuclideanSpace ℝ ι` of a finite type `ι`, of dimension `d = Fintype.card ι`.
 
 ## Main definitions
 
-* `IsLinearMDP P r φ`: `(P, r)` is an episodic MDP that is a linear MDP with feature map `φ`. For
-  every stage `h` there are `d` signed measures `μ_h^{(i)}` on `S` and a vector `θ_h` with
+* `IsLinearMDP P r φ`: `(P, r)` is an episodic MDP, with Markov kernels and measurable rewards in
+  `[0, 1]`, that is a linear MDP with feature map `φ`. For every stage `h` there are `d` signed
+  measures `μ_h^{(i)}` on `S` and a vector `θ_h` with
   `P_h(B | x, a) = ∑ i, φ(x, a)_i μ_h^{(i)}(B)` for every measurable `B` and
   `r_h(x, a) = ⟪φ(x, a), θ_h⟫`, under the normalization `‖φ(x, a)‖ ≤ 1` and
   `max {‖μ_h(S)‖, ‖θ_h‖} ≤ √d`. Stage `h` with given `μ_h` and `θ_h` is
@@ -48,9 +52,9 @@ dimension `d = Fintype.card ι`.
     the features lie in an affine hyperplane;
   - `isLinearMDP_tabular`: a finite MDP is a linear MDP with the standard basis vectors of
     `ℝ^(S × A)` as features;
-  - `isLinearMDP_of_simplex`: features in the probability simplex, with any probability measures
-    as `μ_h^{(i)}` and any `θ_h` with `‖θ_h‖ ≤ √d` whose rewards lie in `[0, 1]`, give linear
-    MDPs;
+  - `isLinearMDP_of_simplex`: measurable features in the probability simplex, with any
+    probability measures as `μ_h^{(i)}` and any `θ_h` with `‖θ_h‖ ≤ √d` whose rewards lie in
+    `[0, 1]`, give linear MDPs;
   - `simplex_reward_mem_Icc`: for such features, the source's `‖θ_h‖_∞ ≤ 1` allows negative
     rewards, `θ_h ∈ [0, 1]^d` gives rewards in `[0, 1]`, and it is necessary when every standard
     basis vector is a feature;
@@ -61,8 +65,12 @@ dimension `d = Fintype.card ι`.
 
 ## Implementation notes
 
-* The kernels are families of measures indexed by `(x, a)`, with no measurability in `(x, a)`,
-  rather than Mathlib kernels.
+* The transition kernels are Mathlib kernels, `ProbabilityTheory.Kernel (S × A) S`, measurable
+  maps into the measures on `S` for the product σ-algebra on `S × A`; for a finite action set with
+  every subset measurable, this asks that each `x ↦ P h (x, a)` be measurable. `IsLinearMDP` asks
+  each `P h (x, a)` to be a probability measure, which makes `P h` a Markov kernel
+  (`IsLinearMDP.isMarkovKernel`), and each reward `r h` to be measurable. No measurability of the
+  feature map is asked; `isLinearMDP_of_simplex` asks it of its features to build the kernels.
 * The integrated normalization implies the bound on the total masses
   (`IntegratedNormalization.norm_mass_le`) and the bound `c √d` for measurable functions with
   values in `[0, c]` (`IntegratedNormalization.norm_integral_le`); probability measures satisfy
@@ -70,10 +78,11 @@ dimension `d = Fintype.card ι`.
 * `exists_optimal_qValue_linear_not_isLinearMDP` reads the witness of part 2 of
   `bellman_closure_forces_linear_transitions` (`CSLibExt.Algorithms.Lean.MDP.LinearBellmanClosure`),
   whose kernels are probability mass functions on one state and whose optimal action values are
-  the finite-horizon ones of `CSLibExt.Algorithms.Lean.MDP.FiniteHorizon`, as a process with
-  measures as kernels. `exists_pmf_linear_of_transition_eq` turns signed measures `μ_i` that
-  represent kernels given by probability mass functions into the vectors `(μ_i({x'}))_i` of
-  `LinearBellmanClosure`, which do not exist for that witness.
+  the finite-horizon ones of `CSLibExt.Algorithms.Lean.MDP.FiniteHorizon`, as a process whose
+  transition kernel is the Mathlib kernel of these laws (`Kernel.ofFunOfCountable`).
+  `exists_pmf_linear_of_transition_eq` turns signed measures `μ_i` that represent kernels given by
+  probability mass functions into the vectors `(μ_i({x'}))_i` of `LinearBellmanClosure`, which do
+  not exist for that witness.
 
 ## References
 
@@ -88,7 +97,7 @@ dimension `d = Fintype.card ι`.
 
 set_option autoImplicit false
 
-open MeasureTheory Set
+open MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
@@ -109,16 +118,17 @@ structure IsLinearMDPStage (P : S × A → Measure S) (r : S × A → ℝ)
   norm_le : ‖θ‖ ≤ √(Fintype.card ι)
 
 /-- **Linear Markov decision process with a feature map.** Consider a decision process with a
-measurable state space $S$, actions $A$ and stages $h = 0, \dots, H - 1$ (the source's
-$1, \dots, H$), given by a measure $\mathbb{P}_h(\cdot \mid x, a)$ on $S$, the transition kernel,
-and a real reward $r_h(x, a)$ for each stage $h$ and each state-action pair $(x, a)$. Let
-$\phi : S \times A \to \mathbb{R}^d$ be a feature map, where $\mathbb{R}^d$ is the Euclidean space
-$\mathbb{R}^\iota$ of a finite type $\iota$ with $d$ elements. The process is a
-*linear MDP with feature map* $\phi$ if it is an episodic Markov decision process, that is, every
-$\mathbb{P}_h(\cdot \mid x, a)$ is a probability measure and every $r_h(x, a)$ lies in $[0, 1]$, if
-$\lVert \phi(x, a) \rVert_2 \le 1$ for all $(x, a)$, and if, for every stage $h$, there are $d$
-signed measures $\mu_h = (\mu_h^{(i)})_{i \in \iota}$ on $S$ and a vector
-$\theta_h \in \mathbb{R}^d$ such that
+measurable state space $S$, a measurable action space $A$ and stages $h = 0, \dots, H - 1$ (the
+source's $1, \dots, H$), given for each stage $h$ by a transition kernel $\mathbb{P}_h$ from
+$S \times A$ to $S$, that is, a measurable map $(x, a) \mapsto \mathbb{P}_h(\cdot \mid x, a)$ into
+the measures on $S$, where $S \times A$ carries the product σ-algebra, and by a reward
+$r_h : S \times A \to \mathbb{R}$. Let $\phi : S \times A \to \mathbb{R}^d$ be a feature map, where
+$\mathbb{R}^d$ is the Euclidean space $\mathbb{R}^\iota$ of a finite type $\iota$ with $d$
+elements. The process is a *linear MDP with feature map* $\phi$ if it is an episodic Markov
+decision process, that is, every $\mathbb{P}_h(\cdot \mid x, a)$ is a probability measure and every
+$r_h$ is measurable with values in $[0, 1]$, if $\lVert \phi(x, a) \rVert_2 \le 1$ for all
+$(x, a)$, and if, for every stage $h$, there are $d$ signed measures
+$\mu_h = (\mu_h^{(i)})_{i \in \iota}$ on $S$ and a vector $\theta_h \in \mathbb{R}^d$ such that
 
 $$
 \mathbb{P}_h(B \mid x, a) = \langle \phi(x, a), \mu_h(B) \rangle
@@ -129,18 +139,25 @@ $$
 for all $(x, a)$ and every measurable $B \subseteq S$, and
 $\max \{\lVert \mu_h(S) \rVert_2, \lVert \theta_h \rVert_2\} \le \sqrt d$, where
 $\mu_h(S) = (\mu_h^{(i)}(S))_{i \in \iota}$ is the vector of total masses. The feature map is a
-parameter, while $\mu_h$ and $\theta_h$ are only asserted to exist. Signed measures take real
-values, so they are finite. The kernels and rewards need not be measurable in $(x, a)$. The source
-takes $A$ finite and $H \ge 1$, which the definition does not use.
+parameter, while $\mu_h$ and $\theta_h$ are only asserted to exist; no measurability of $\phi$ is
+asked. Signed measures take real values, so they are finite. The source takes $A$ finite and
+$H \ge 1$, which the definition does not use.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning with
-Linear Function Approximation*, arXiv:1907.05388v2, Section 2 (the episodic setting) and
-Assumption A. -/
-def IsLinearMDP (P : Fin H → S × A → Measure S) (r : Fin H → S × A → ℝ)
+Linear Function Approximation*, arXiv:1907.05388v2, Section 2 (the episodic setting, with the
+transition kernels $\mathbb{P}_h$) and Assumption A; the source does not state that the rewards are
+measurable. -/
+def IsLinearMDP [MeasurableSpace A] (P : Fin H → Kernel (S × A) S) (r : Fin H → S × A → ℝ)
     (φ : S × A → EuclideanSpace ℝ ι) : Prop :=
-  (∀ h xa, IsProbabilityMeasure (P h xa)) ∧ (∀ h xa, r h xa ∈ Icc (0 : ℝ) 1) ∧
-    (∀ xa, ‖φ xa‖ ≤ 1) ∧
+  (∀ h xa, IsProbabilityMeasure (P h xa)) ∧ (∀ h, Measurable (r h)) ∧
+    (∀ h xa, r h xa ∈ Icc (0 : ℝ) 1) ∧ (∀ xa, ‖φ xa‖ ≤ 1) ∧
     ∀ h, ∃ (μ : ι → SignedMeasure S) (θ : EuclideanSpace ℝ ι), IsLinearMDPStage (P h) (r h) φ μ θ
+
+-- The kernels of a linear MDP are Markov kernels.
+theorem IsLinearMDP.isMarkovKernel [MeasurableSpace A] {P : Fin H → Kernel (S × A) S}
+    {r : Fin H → S × A → ℝ} {φ : S × A → EuclideanSpace ℝ ι} (hL : IsLinearMDP P r φ) (h : Fin H) :
+    IsMarkovKernel (P h) :=
+  ⟨hL.1 h⟩
 
 /-- **Integrated normalization of the signed measures of a linear MDP.** Let
 $\mu = (\mu^{(i)})_{i \in \iota}$ be $d$ signed measures on a measurable space $S$, where $\iota$
@@ -243,7 +260,8 @@ theorem integratedNormalization_of_isProbabilityMeasure (ν : ι → Measure S)
 
 /-- **The features of a linear MDP lie in an affine hyperplane.** Let
 $\mathbb{P}(\cdot \mid x, a)$, for $(x, a) \in S \times A$, be probability measures on a
-measurable space $S$, the transition kernels of one stage of an episodic Markov decision process.
+measurable space $S$, for instance the values of the transition kernel of one stage of an episodic
+Markov decision process.
 Let $\phi : S \times A \to \mathbb{R}^d$ and $d$ signed measures
 $\mu = (\mu^{(i)})_{i \in \iota}$ on $S$ satisfy
 $\mathbb{P}(B \mid x, a) = \phi(x, a)^{\mathsf T} \mu(B)$, that is,
@@ -275,20 +293,20 @@ theorem linear_transition_feature_constraints (P : S × A → Measure S)
     Finset.sum_const_zero] at this
   exact zero_ne_one this
 
-/-- **Tabular MDPs are linear MDPs.** Let $S$ and $A$ be finite, with any σ-algebra on $S$, and
-consider an episodic Markov decision process with states $S$, actions $A$, transition kernels
-$\mathbb{P}_h(\cdot \mid x, a)$ that are probability measures and rewards $r_h(x, a) \in [0, 1]$.
-It is a linear MDP with $d = |S||A|$ and the feature map $\phi(x, a) = e_{(x, a)}$, the standard
-basis vector of $\mathbb{R}^{S \times A}$ at the pair $(x, a)$. At every stage $h$, the signed
-measures $\mu_h^{(x, a)} = \mathbb{P}_h(\cdot \mid x, a)$ and the vector
+/-- **Tabular MDPs are linear MDPs.** Let $S$ and $A$ be finite, with any σ-algebras, and consider
+an episodic Markov decision process with states $S$ and actions $A$: Markov kernels $\mathbb{P}_h$
+from $S \times A$ to $S$ and measurable rewards $r_h$ with values in $[0, 1]$. It is a linear MDP
+with $d = |S||A|$ and the feature map $\phi(x, a) = e_{(x, a)}$, the standard basis vector of
+$\mathbb{R}^{S \times A}$ at the pair $(x, a)$. At every stage $h$, the signed measures
+$\mu_h^{(x, a)} = \mathbb{P}_h(\cdot \mid x, a)$ and the vector
 $\theta_h = (r_h(x, a))_{(x, a) \in S \times A}$ represent its transitions and rewards within the
 normalization.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning with
 Linear Function Approximation*, arXiv:1907.05388v2, Example 2.1. -/
 theorem isLinearMDP_tabular [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (P : Fin H → S × A → Measure S) [∀ h xa, IsProbabilityMeasure (P h xa)]
-    (r : Fin H → S × A → ℝ) (hr : ∀ h xa, r h xa ∈ Icc (0 : ℝ) 1) :
+    [MeasurableSpace A] (P : Fin H → Kernel (S × A) S) [∀ h, IsMarkovKernel (P h)]
+    (r : Fin H → S × A → ℝ) (hrm : ∀ h, Measurable (r h)) (hr : ∀ h xa, r h xa ∈ Icc (0 : ℝ) 1) :
     Fintype.card (S × A) = Fintype.card S * Fintype.card A ∧
       IsLinearMDP P r (fun xa => EuclideanSpace.single xa 1) ∧
       ∀ h, IsLinearMDPStage (P h) (r h) (fun xa => EuclideanSpace.single xa 1)
@@ -303,7 +321,7 @@ theorem isLinearMDP_tabular [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq
       norm_le := norm_toLp_le_sqrt_card _ fun xa => abs_le.2
         ⟨by linarith [(hr h xa).1], (hr h xa).2⟩ }
   exact ⟨Fintype.card_prod S A,
-    ⟨fun _ _ => inferInstance, hr, fun xa => by simp, fun h => ⟨_, _, hstage h⟩⟩, hstage⟩
+    ⟨fun _ _ => inferInstance, hrm, hr, fun xa => by simp, fun h => ⟨_, _, hstage h⟩⟩, hstage⟩
 
 -- Rewards from features in the probability simplex: `θ ∈ [0, 1]^d` gives `⟪ψ, θ⟫ ∈ [0, 1]`.
 private theorem inner_mem_Icc_of_simplex {ψ θ : EuclideanSpace ℝ ι}
@@ -315,32 +333,41 @@ private theorem inner_mem_Icc_of_simplex {ψ θ : EuclideanSpace ℝ ι}
         mul_le_of_le_one_right (hψ.1 i) (hθ i).2
     _ = 1 := hψ.2
 
-/-- **Features in the probability simplex give linear MDPs.** Let $S$ be a measurable space, $A$ a
-type, $\iota$ a finite type with $d$ elements and $\phi : S \times A \to \mathbb{R}^\iota$ a
+/-- **Features in the probability simplex give linear MDPs.** Let $S$ and $A$ be measurable spaces,
+$\iota$ a finite type with $d$ elements and $\phi : S \times A \to \mathbb{R}^\iota$ a measurable
 feature map whose values lie in the probability simplex
 $\{\psi : \psi_i \ge 0, \ \sum_i \psi_i = 1\}$. For each stage $h = 0, \dots, H - 1$ let
 $\nu_h^{(i)}$, $i \in \iota$, be arbitrary probability measures on $S$ and let
 $\theta_h \in \mathbb{R}^d$ satisfy $\lVert \theta_h \rVert_2 \le \sqrt d$ and
-$0 \le \langle \phi(x, a), \theta_h \rangle \le 1$ for all $(x, a)$. Then the episodic Markov
-decision process with the transition kernels
-$\mathbb{P}_h(\cdot \mid x, a) = \sum_i \phi(x, a)_i \, \nu_h^{(i)}$ and the rewards
-$r_h(x, a) = \langle \phi(x, a), \theta_h \rangle$ is a linear MDP with feature map $\phi$, with
-the signed measures $\mu_h^{(i)} = \nu_h^{(i)}$ and the vectors $\theta_h$; in particular its
-kernels are probability measures.
+$0 \le \langle \phi(x, a), \theta_h \rangle \le 1$ for all $(x, a)$. Then the maps
+$(x, a) \mapsto \sum_i \phi(x, a)_i \, \nu_h^{(i)}$ are transition kernels $\mathbb{P}_h$, and
+with the rewards $r_h(x, a) = \langle \phi(x, a), \theta_h \rangle$ they make an episodic Markov
+decision process that is a linear MDP with feature map $\phi$, with the signed measures
+$\mu_h^{(i)} = \nu_h^{(i)}$ and the vectors $\theta_h$.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning with
 Linear Function Approximation*, arXiv:1907.05388v2, Example 2.2, which takes any $\theta_h$ with
 $\lVert \theta_h \rVert_\infty \le 1$, a bound that gives
 $\lVert \theta_h \rVert_2 \le \sqrt d$; the setting of its Section 2 asks the rewards to lie in
-$[0, 1]$. -/
-theorem isLinearMDP_of_simplex (φ : S × A → EuclideanSpace ℝ ι)
-    (hφ : ∀ xa, (∀ i, 0 ≤ φ xa i) ∧ ∑ i, φ xa i = 1) (ν : Fin H → ι → Measure S)
-    [∀ h i, IsProbabilityMeasure (ν h i)] (θ : Fin H → EuclideanSpace ℝ ι)
-    (hθ : ∀ h, ‖θ h‖ ≤ √(Fintype.card ι)) (hr : ∀ h xa, ⟪φ xa, θ h⟫_ℝ ∈ Icc (0 : ℝ) 1) :
-    IsLinearMDP (fun h xa => ∑ i, ENNReal.ofReal (φ xa i) • ν h i) (fun h xa => ⟪φ xa, θ h⟫_ℝ)
-        φ ∧
-      ∀ h, IsLinearMDPStage (fun xa => ∑ i, ENNReal.ofReal (φ xa i) • ν h i)
-        (fun xa => ⟪φ xa, θ h⟫_ℝ) φ (fun i => (ν h i).toSignedMeasure) (θ h) := by
+$[0, 1]$. The source does not state that $\phi$ is measurable, which makes the maps kernels. -/
+theorem isLinearMDP_of_simplex [MeasurableSpace A] (φ : S × A → EuclideanSpace ℝ ι)
+    (hφm : Measurable φ) (hφ : ∀ xa, (∀ i, 0 ≤ φ xa i) ∧ ∑ i, φ xa i = 1)
+    (ν : Fin H → ι → Measure S) [∀ h i, IsProbabilityMeasure (ν h i)]
+    (θ : Fin H → EuclideanSpace ℝ ι) (hθ : ∀ h, ‖θ h‖ ≤ √(Fintype.card ι))
+    (hr : ∀ h xa, ⟪φ xa, θ h⟫_ℝ ∈ Icc (0 : ℝ) 1) :
+    ∃ P : Fin H → Kernel (S × A) S,
+      (∀ h xa, P h xa = ∑ i, ENNReal.ofReal (φ xa i) • ν h i) ∧
+      IsLinearMDP P (fun h xa => ⟪φ xa, θ h⟫_ℝ) φ ∧
+      ∀ h, IsLinearMDPStage (P h) (fun xa => ⟪φ xa, θ h⟫_ℝ) φ (fun i => (ν h i).toSignedMeasure)
+        (θ h) := by
+  have hcoord : ∀ i, Measurable fun xa => φ xa i := fun i =>
+    (measurable_pi_apply i).comp ((WithLp.measurable_ofLp 2 (ι → ℝ)).comp hφm)
+  let P : Fin H → Kernel (S × A) S := fun h =>
+    { toFun := fun xa => ∑ i, ENNReal.ofReal (φ xa i) • ν h i
+      measurable' := Measure.measurable_of_measurable_coe _ fun B _ => by
+        simp only [FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul]
+        exact Finset.measurable_sum _ fun i _ =>
+          (ENNReal.measurable_ofReal.comp (hcoord i)).mul_const _ }
   have hreal : ∀ h xa B, (∑ i, ENNReal.ofReal (φ xa i) • ν h i).real B =
       ∑ i, φ xa i * (ν h i).real B := fun h xa B => by
     simp only [measureReal_def, FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul]
@@ -353,10 +380,10 @@ theorem isLinearMDP_of_simplex (φ : S × A → EuclideanSpace ℝ ι)
       simp only [FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul, measure_univ,
         mul_one]
       rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => (hφ xa).1 i, (hφ xa).2, ENNReal.ofReal_one]⟩
-  have hstage : ∀ h, IsLinearMDPStage (fun xa => ∑ i, ENNReal.ofReal (φ xa i) • ν h i)
-      (fun xa => ⟪φ xa, θ h⟫_ℝ) φ (fun i => (ν h i).toSignedMeasure) (θ h) := fun h =>
+  have hstage : ∀ h, IsLinearMDPStage (P h) (fun xa => ⟪φ xa, θ h⟫_ℝ) φ
+      (fun i => (ν h i).toSignedMeasure) (θ h) := fun h =>
     { transition_eq := fun xa B hB => by
-        simp only [hreal, Measure.toSignedMeasure_apply_measurable hB]
+        simp only [P, Kernel.coe_mk, hreal, Measure.toSignedMeasure_apply_measurable hB]
       reward_eq := fun xa => rfl
       norm_mass_le := norm_toLp_le_sqrt_card _ fun i => by
         rw [Measure.toSignedMeasure_apply_measurable MeasurableSet.univ, probReal_univ, abs_one]
@@ -370,7 +397,10 @@ theorem isLinearMDP_of_simplex (φ : S × A → EuclideanSpace ℝ ι)
           rw [Real.norm_of_nonneg h0]
           nlinarith
       _ = 1 := (hφ xa).2
-  exact ⟨⟨hprob, hr, hnorm, fun h => ⟨_, _, hstage h⟩⟩, hstage⟩
+  have hrm : ∀ h, Measurable fun xa => ⟪φ xa, θ h⟫_ℝ := fun h => by
+    simp_rw [inner_eq_sum]
+    exact Finset.measurable_sum _ fun i _ => (hcoord i).mul_const _
+  exact ⟨P, fun _ _ => rfl, ⟨hprob, hrm, hr, hnorm, fun h => ⟨_, _, hstage h⟩⟩, hstage⟩
 
 omit [MeasurableSpace S] in
 /-- **Rewards of a linear MDP with features in the probability simplex.** Let $\iota$ be a finite
@@ -417,11 +447,12 @@ theorem simplex_reward_mem_Icc [DecidableEq ι] (φ : S × A → EuclideanSpace 
 
 /-- **The integrated normalization does not follow from the bound on the total masses.** There are
 an episodic Markov decision process with two states, one action and one stage, and a feature map
-$\phi$ into $\mathbb{R}^2$, such that the process is a linear MDP with feature map $\phi$ and no
-pair of signed measures $\mu = (\mu^{(1)}, \mu^{(2)})$ that represents its transitions,
-$\mathbb{P}(B \mid x, a) = \sum_i \phi(x, a)_i \, \mu^{(i)}(B)$ for all $(x, a)$ and every
-measurable $B$, satisfies the integrated normalization. In particular the signed measures of the
-linear MDP, whose vector of total masses has norm at most $\sqrt 2 = \sqrt d$, do not satisfy it.
+$\phi$ into $\mathbb{R}^2$ with values in the probability simplex, such that the process is a
+linear MDP with feature map $\phi$ and no pair of signed measures $\mu = (\mu^{(1)}, \mu^{(2)})$
+that represents its transitions, $\mathbb{P}(B \mid x, a) = \sum_i \phi(x, a)_i \, \mu^{(i)}(B)$
+for all $(x, a)$ and every measurable $B$, satisfies the integrated normalization. In particular
+the signed measures of the linear MDP, whose vector of total masses has norm at most
+$\sqrt 2 = \sqrt d$, do not satisfy it.
 
 Proof idea: the transitions keep the state, the rewards are $0$, and the features of the states
 $0$ and $1$ are $(3/5, 2/5)$ and $(2/5, 3/5)$, in the probability simplex. The signed measures
@@ -436,12 +467,13 @@ normalization), and C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficie
 Learning with Linear Function Approximation*, arXiv:1907.05388v2, Assumption A (the linear MDP and
 its normalization); neither source states this result. -/
 theorem exists_isLinearMDP_not_integratedNormalization :
-    ∃ (P : Fin 1 → Bool × Unit → Measure Bool) (r : Fin 1 → Bool × Unit → ℝ)
+    ∃ (P : Fin 1 → Kernel (Bool × Unit) Bool) (r : Fin 1 → Bool × Unit → ℝ)
       (φ : Bool × Unit → EuclideanSpace ℝ (Fin 2)),
+      (∀ xa, (∀ i, 0 ≤ φ xa i) ∧ ∑ i, φ xa i = 1) ∧
       IsLinearMDP P r φ ∧ ∀ (h : Fin 1) (μ : Fin 2 → SignedMeasure Bool),
         (∀ xa B, MeasurableSet B → (P h xa).real B = ∑ i, φ xa i * μ i B) →
           ¬ IntegratedNormalization μ := by
-  let P : Fin 1 → Bool × Unit → Measure Bool := fun _ xa => Measure.dirac xa.1
+  let P : Fin 1 → Kernel (Bool × Unit) Bool := fun _ => Kernel.deterministic Prod.fst measurable_fst
   let φ : Bool × Unit → EuclideanSpace ℝ (Fin 2) := fun xa =>
     if xa.1 then WithLp.toLp 2 ![2 / 5, 3 / 5] else WithLp.toLp 2 ![3 / 5, 2 / 5]
   let δ : Bool → SignedMeasure Bool := fun b => (Measure.dirac b).toSignedMeasure
@@ -450,21 +482,26 @@ theorem exists_isLinearMDP_not_integratedNormalization :
   have hδ : ∀ b B, MeasurableSet B → δ b B = (Measure.dirac b).real B := fun b B hB =>
     Measure.toSignedMeasure_apply_measurable hB
   have hδu : ∀ b, δ b univ = 1 := fun b => by rw [hδ b univ MeasurableSet.univ, probReal_univ]
-  refine ⟨P, fun _ _ => 0, φ, ⟨fun _ _ => inferInstance, fun _ _ => ⟨le_rfl, zero_le_one⟩,
-    fun xa => ?_, fun h => ⟨μ, 0, ?_⟩⟩, fun h μ' hP hμ' => ?_⟩
+  refine ⟨P, fun _ _ => 0, φ, fun xa => ?_, ⟨fun _ _ => inferInstance, fun _ => measurable_const,
+    fun _ _ => ⟨le_rfl, zero_le_one⟩, fun xa => ?_, fun h => ⟨μ, 0, ?_⟩⟩, fun h μ' hP hμ' => ?_⟩
+  · refine ⟨fun i => ?_, ?_⟩ <;> rcases xa with ⟨_ | _, _⟩
+    all_goals first
+      | (fin_cases i <;> simp [φ] <;> norm_num)
+      | (simp [φ, Fin.sum_univ_two]; norm_num)
   · rcases xa with ⟨_ | _, _⟩ <;>
       simp [φ, EuclideanSpace.norm_eq, Fin.sum_univ_two] <;> norm_num
   · refine ⟨fun xa B hB => ?_, fun xa => by simp, ?_, by simp⟩
     · rcases xa with ⟨_ | _, _⟩ <;>
-        simp [P, φ, μ, Fin.sum_univ_two, sub_apply, smul_apply, hδ _ B hB] <;> ring
+        simp [P, φ, μ, Fin.sum_univ_two, sub_apply, smul_apply, hδ _ B hB,
+          Kernel.deterministic_apply] <;> ring
     · refine norm_toLp_le_sqrt_card _ (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;>
         simp only [μ, Matrix.cons_val_zero, Matrix.cons_val_one, sub_apply, smul_apply,
           smul_eq_mul, hδu] <;> norm_num
   · -- Every representing family has `μ'^{(1)}({false}) = 3` and `μ'^{(2)}({false}) = -2`.
     have hf := hP (false, ()) {false} (measurableSet_singleton false)
     have ht := hP (true, ()) {false} (measurableSet_singleton false)
-    simp only [P, φ, Fin.sum_univ_two, Measure.dirac_real_apply_of_mem (mem_singleton false)]
-      at hf ht
+    simp only [P, φ, Fin.sum_univ_two, Kernel.deterministic_apply,
+      Measure.dirac_real_apply_of_mem (mem_singleton false)] at hf ht
     simp only [Bool.false_eq_true, ↓reduceIte, PiLp.toLp_apply, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_fin_one] at hf ht
     rw [Measure.dirac_real_apply, indicator_of_notMem (by simp)] at ht
@@ -500,39 +537,45 @@ private theorem linearIndependent_dirac [MeasurableSingletonClass S] :
   simpa using h
 
 /-- **The transitions of a linear MDP can have infinitely many degrees of freedom.** Let $S$ be an
-infinite measurable space in which singletons are measurable, $A$ a nonempty type, $H \ge 1$, and
+infinite measurable space in which singletons are measurable, $A$ a nonempty measurable space,
+$H \ge 1$, and
 take $d = 1$ with the constant feature map $\phi(x, a) = 1$. Then the transition kernels
 $\mathbb{P}_h(\cdot \mid x, a)$ of the linear MDPs with feature map $\phi$, at all stages and
 pairs $(x, a)$ and read as signed measures, span an infinite-dimensional real vector space: no
 finite number of parameters, entering linearly, describes them, although $\phi$ is fixed and
 $d = 1$.
 
-Proof idea: for every $y \in S$, the process that moves to $y$ from every state at every stage,
-with zero rewards, is a linear MDP with feature map $\phi$ (with $\mu_h = \delta_y$), and the
-Dirac measures $\delta_y$, $y \in S$, are linearly independent.
+Proof idea: for every $y \in S$, the process whose transition kernels are constant, equal to the
+Dirac measure $\delta_y$, with zero rewards, is a linear MDP with feature map $\phi$ (with
+$\mu_h = \delta_y$), and the Dirac measures $\delta_y$, $y \in S$, are linearly independent.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning with
 Linear Function Approximation*, arXiv:1907.05388v2, Section 2.1, the remark after Assumption A that
 the transition model of a linear MDP can still have infinite degrees of freedom since the measures
 $\mu_h$ are unknown. -/
-theorem not_finiteDimensional_span_transition [Infinite S] [MeasurableSingletonClass S]
-    [Nonempty A] [NeZero H] :
+theorem not_finiteDimensional_span_transition [MeasurableSpace A] [Infinite S]
+    [MeasurableSingletonClass S] [Nonempty A] [NeZero H] :
     ¬ FiniteDimensional ℝ (Submodule.span ℝ {σ : SignedMeasure S |
-      ∃ (P : Fin H → S × A → Measure S) (r : Fin H → S × A → ℝ),
+      ∃ (P : Fin H → Kernel (S × A) S) (r : Fin H → S × A → ℝ),
         IsLinearMDP P r (fun _ => EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) ∧
           ∃ h xa, ∀ B, MeasurableSet B → σ B = (P h xa).real B}) := by
   intro hfin
-  set T : Set (SignedMeasure S) := {σ | ∃ (P : Fin H → S × A → Measure S) (r : Fin H → S × A → ℝ),
+  set T : Set (SignedMeasure S) := {σ | ∃ (P : Fin H → Kernel (S × A) S)
+    (r : Fin H → S × A → ℝ),
     IsLinearMDP P r (fun _ => EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) ∧
       ∃ h xa, ∀ B, MeasurableSet B → σ B = (P h xa).real B}
   have hmem : ∀ y : S, (Measure.dirac y).toSignedMeasure ∈ Submodule.span ℝ T := fun y =>
-    Submodule.subset_span ⟨fun _ _ => Measure.dirac y, fun _ _ => 0,
-      ⟨fun _ _ => inferInstance, fun _ _ => ⟨le_rfl, zero_le_one⟩, fun _ => by simp,
+    Submodule.subset_span ⟨fun _ => Kernel.const (S × A) (Measure.dirac y), fun _ _ => 0,
+      ⟨fun _ _ => by rw [Kernel.const_apply]; infer_instance, fun _ => measurable_const,
+        fun _ _ => ⟨le_rfl, zero_le_one⟩, fun _ => by simp,
         fun h => ⟨fun _ => (Measure.dirac y).toSignedMeasure, 0,
-          ⟨fun xa B hB => by simp [Measure.toSignedMeasure_apply_measurable hB], fun xa => by simp,
+          ⟨fun xa B hB => by
+              simp [Kernel.const_apply, Measure.toSignedMeasure_apply_measurable hB],
+            fun xa => by simp,
             norm_toLp_le_sqrt_card _ fun i => by
               simp [Measure.toSignedMeasure_apply_measurable MeasurableSet.univ], by simp⟩⟩⟩,
-      0, (y, Classical.arbitrary A), fun B hB => Measure.toSignedMeasure_apply_measurable hB⟩
+      0, (y, Classical.arbitrary A), fun B hB => by
+        rw [Kernel.const_apply]; exact Measure.toSignedMeasure_apply_measurable hB⟩
   have hli : LinearIndependent ℝ fun y : S => (⟨_, hmem y⟩ : Submodule.span ℝ T) :=
     LinearIndependent.of_comp (Submodule.span ℝ T).subtype linearIndependent_dirac
   exact @not_finite S _ hli.finite
@@ -566,8 +609,10 @@ $h \in \{0, \dots, H - 1\}$ of an episode of $H$ stages they are $Q_{H - 1 - h}$
 $w_k \in \mathbb{R}^1$.
 2. No signed measure $\mu$ represents the kernel, read as probability measures:
 $P(B \mid x, a) = \phi(x, a) \, \mu(B)$ fails for some pair $(x, a)$ and some measurable set $B$.
-3. Hence, for every horizon $H \ge 1$, the episodic Markov decision process with the kernel $P$
-and the reward $r$ at every stage is not a linear MDP with feature map $\phi$.
+3. Hence, for every horizon $H \ge 1$, the episodic Markov decision process with the kernel $P$,
+read as the transition kernel $(x, a) \mapsto P(\cdot \mid x, a)$ (measurable, as every map on a
+finite space with every subset measurable is), and the reward $r$ at every stage is not a linear
+MDP with feature map $\phi$.
 
 Proof idea: the witness of part 2 of the Bellman-closure theorem for linear action values, with
 zero reward, the only kernel on one state and the features $1$ and $0$ of the two actions, has
@@ -585,7 +630,8 @@ theorem exists_optimal_qValue_linear_not_isLinearMDP :
           (FiniteHorizon.finiteHorizonValue (MDP.ofPMF r P) 1 k) x a) ∈ linearQClass φ) ∧
       (¬ ∃ μ : Fin 1 → SignedMeasure Unit, ∀ x a B, MeasurableSet B →
           (P x a).toMeasure.real B = ∑ i, φ x a i * μ i B) ∧
-      ∀ H, 0 < H → ¬ IsLinearMDP (H := H) (fun _ xa => (P xa.1 xa.2).toMeasure)
+      ∀ H, 0 < H → ¬ IsLinearMDP (H := H)
+        (fun _ => Kernel.ofFunOfCountable fun xa : Unit × Bool => (P xa.1 xa.2).toMeasure)
         (fun _ xa => r xa.1 xa.2)
         (fun xa => (WithLp.toLp 2 (φ xa.1 xa.2) : EuclideanSpace ℝ (Fin 1))) := by
   obtain ⟨r, P, φ, hr, -, hreal, hnot, -⟩ := exists_realizable_not_linear_transition
@@ -593,7 +639,7 @@ theorem exists_optimal_qValue_linear_not_isLinearMDP :
       (P x a).toMeasure.real B = ∑ i, φ x a i * μ i B := fun ⟨μ, hμ⟩ =>
     hnot (exists_pmf_linear_of_transition_eq P φ μ hμ)
   refine ⟨r, P, φ, hr, hreal, hrep, fun H hH hL => ?_⟩
-  obtain ⟨μ, θ, hst⟩ := hL.2.2.2 ⟨0, hH⟩
+  obtain ⟨μ, θ, hst⟩ := hL.2.2.2.2 ⟨0, hH⟩
   exact hrep ⟨μ, fun x a B hB => hst.transition_eq (x, a) B hB⟩
 
 end Cslib.Algorithms.Lean.MarkovDecision
