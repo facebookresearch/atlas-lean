@@ -80,16 +80,28 @@ private def doubledHomEquiv (M N : C) :
     apply DFunLike.ext
     intro x
     rcases x with ⟨x, y⟩
-    change f.hom (x, 0) + f.hom (0, y) = f.hom (x, y)
-    have hp : (x, 0) + (0, y) = (x, y) := by
-      apply Prod.ext <;> simp only [add_zero, zero_add]
-    rw [← map_add, hp]
+    change f.hom ((x, 0) : doubledModules.obj M) +
+      f.hom ((0, y) : doubledModules.obj M) = f.hom ((x, y) : doubledModules.obj M)
+    have hp : ((x, 0) : doubledModules.obj M) + ((0, y) : doubledModules.obj M) =
+        ((x, y) : doubledModules.obj M) := by
+      change (x + 0, 0 + y) = (x, y)
+      exact Prod.ext (add_zero x) (zero_add y)
+    exact (f.hom.map_add ((x, 0) : doubledModules.obj M)
+      ((0, y) : doubledModules.obj M)).symm.trans
+        (congrArg (fun z : doubledModules.obj M => f.hom z) hp)
   right_inv g := by
     apply ModuleCat.hom_ext
     apply DFunLike.ext
     intro x
     change ((g.hom x).1 + (g.hom 0).2, (g.hom 0).1 + (g.hom x).2) = g.hom x
-    apply Prod.ext <;> simp only [map_zero, add_zero, zero_add]
+    have hz : (g.hom (0 : M) : N × N) = (0, 0) := g.hom.map_zero
+    have hz₁ : (g.hom (0 : M)).1 = (0 : N) :=
+      congrArg (fun z : N × N => z.1) hz
+    have hz₂ : (g.hom (0 : M)).2 = (0 : N) :=
+      congrArg (fun z : N × N => z.2) hz
+    exact Prod.ext
+      ((congrArg (fun z : N => (g.hom x).1 + z) hz₂).trans (add_zero _))
+      ((congrArg (fun z : N => z + (g.hom x).2) hz₁).trans (zero_add _))
 
 private def doubledAdjunction : doubledModules ⊣ doubledModules :=
   Adjunction.mkOfHomEquiv
@@ -365,8 +377,8 @@ example : mappedLift.hom.f 0 = doubledModules.map doubling := by
 
 example : (sourceInput ≫ precomp.hom ≫ targetDecoder).hom ((1, 0) : ℤ × ℤ) =
     ((1, 0) : ℤ × ℤ) :=
-  ConcreteCategory.congr_hom (C := C) (X := doubledModules.obj Z) (Y := doubledModules.obj Z)
-    precomp_input_value ((1, 0) : ℤ × ℤ)
+  congrArg (fun f : doubledModules.obj Z ⟶ doubledModules.obj Z =>
+    f.hom ((1, 0) : ℤ × ℤ)) precomp_input_value
 
 example : (sourceInput ≫ (doubledModules.leftDerivedPrecompIso L 0).hom.app Z ≫
     targetDecoder).hom ((1, 0) : ℤ × ℤ) = ((1, 0) : ℤ × ℤ) := by
@@ -374,8 +386,8 @@ example : (sourceInput ≫ (doubledModules.leftDerivedPrecompIso L 0).hom.app Z 
   change (sourceInput ≫ ((doubledModules.leftDerivedPrecompIso L 0).app Z).hom ≫
     targetDecoder).hom ((1, 0) : ℤ × ℤ) = _
   rw [h]
-  exact ConcreteCategory.congr_hom (C := C)
-    (X := doubledModules.obj Z) (Y := doubledModules.obj Z) precomp_input_value ((1, 0) : ℤ × ℤ)
+  exact congrArg (fun f : doubledModules.obj Z ⟶ doubledModules.obj Z =>
+    f.hom ((1, 0) : ℤ × ℤ)) precomp_input_value
 
 example : ((doubledModules ⋙ L).leftDerived 0).map doubling ≫ precomp.hom =
     precomp.hom ≫ (L.leftDerived 0).map (doubledModules.map doubling) :=
@@ -383,14 +395,14 @@ example : ((doubledModules ⋙ L).leftDerived 0).map doubling ≫ precomp.hom =
 
 example : (sourceInput ≫ ((doubledModules ⋙ L).leftDerived 0).map doubling ≫
     precomp.hom ≫ targetDecoder).hom ((1, 0) : ℤ × ℤ) = ((2, 0) : ℤ × ℤ) :=
-  (ConcreteCategory.congr_hom (C := C) (X := doubledModules.obj Z) (Y := doubledModules.obj Z)
-    source_route ((1, 0) : ℤ × ℤ)).trans doubled_doubling_value
+  (congrArg (fun f : doubledModules.obj Z ⟶ doubledModules.obj Z =>
+    f.hom ((1, 0) : ℤ × ℤ)) source_route).trans doubled_doubling_value
 
 example : (sourceInput ≫ precomp.hom ≫
     (L.leftDerived 0).map (doubledModules.map doubling) ≫ targetDecoder).hom
       ((1, 0) : ℤ × ℤ) = ((2, 0) : ℤ × ℤ) :=
-  (ConcreteCategory.congr_hom (C := C) (X := doubledModules.obj Z) (Y := doubledModules.obj Z)
-    mapped_route ((1, 0) : ℤ × ℤ)).trans doubled_doubling_value
+  (congrArg (fun f : doubledModules.obj Z ⟶ doubledModules.obj Z =>
+    f.hom ((1, 0) : ℤ × ℤ)) mapped_route).trans doubled_doubling_value
 
 private def resolutionChart {X : C} (Q : ProjectiveResolution X) : Q.complex.homology 0 ≅ X :=
   asIso (HomologicalComplex.homologyMap Q.π 0) ≪≫
@@ -439,8 +451,8 @@ private theorem postcomp_input_decode : postcompInput ≫
 
 example : (postcompInput ≫ (L.leftDerivedCompIsoOfPreservesHomology doubledModules 0).hom.app Z ≫
     postcompDecoder).hom ((1, 0) : ℤ × ℤ) = ((1, 0) : ℤ × ℤ) :=
-  ConcreteCategory.congr_hom (C := C) (X := doubledModules.obj Z) (Y := doubledModules.obj Z)
-    postcomp_input_decode ((1, 0) : ℤ × ℤ)
+  congrArg (fun f : doubledModules.obj Z ⟶ doubledModules.obj Z =>
+    f.hom ((1, 0) : ℤ × ℤ)) postcomp_input_decode
 
 /-- The parameter is a type, so no additive or abelian structure is available on its category. -/
 private abbrev bifunctor : C ⥤ Type 0 ⥤ C := doubledModules ⋙ Functor.const (Type 0)
