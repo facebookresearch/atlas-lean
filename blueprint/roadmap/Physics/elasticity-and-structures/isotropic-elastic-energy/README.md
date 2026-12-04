@@ -11,3 +11,4 @@
 - [The isotropic elastic energy of a nonzero small strain is positive](elastic-energy-pos.md)
 - [An infinitesimal rigid rotation stores no elastic energy](elastic-energy-of-skew.md)
 - [Griffith energy balance for brittle fracture](griffith-energy-balance-for-brittle-fracture.md)
+- [Bulk and shear moduli from Young's modulus and Poisson's ratio](bulk-and-shear-moduli-from-young-s-modulus-and-poisson-s-ratio.md)

@@ -22,6 +22,7 @@
 - [Statistic encodings with a unique parking function](unique-parking-function-stat-enc-iff.md)
 - [Tie-and-value map](peakless-tieless-of-nondecreasing.md)
 - [Example of the tie-and-value map](peakless-tieless-of-nondecreasing-exampl.md)
+- [Computing the tie-and-value map as a word](of-fn-peakless-tieless-of-nondecreasing.md)
 - [Nondecreasing and peakless-tieless parking functions are in bijection](peakless-tieless-of-nondecreasing-bij-on.md)
 - [Fuel-bounded ascent-to-descent rearrangement](ascent-to-descent-rearrangement-aux.md)
 - [Ascent-to-descent rearrangement](ascent-to-descent-rearrangement.md)

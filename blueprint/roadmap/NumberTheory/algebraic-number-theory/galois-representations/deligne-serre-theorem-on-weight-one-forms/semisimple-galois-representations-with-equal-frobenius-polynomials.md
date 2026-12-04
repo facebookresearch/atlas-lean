@@ -33,8 +33,10 @@ positive Dirichlet density, and they apply the lemma with $X$ the set of primes 
 This node is still to be broken down. A good expansion states and links:
 
 - the theorem that a semisimple linear representation of a group is determined up to isomorphism by its
-  characteristic polynomials, and in characteristic $0$ by its traces (Curtis–Reiner, §30.16 and th. 30.16, as cited in
-  Deligne–Serre (1974), pp. 513 and 523);
+  characteristic polynomials, which is
+  [Semisimple representations with the same characteristic polynomials are isomorphic](proof-of-realizability-over-a-finite-subfield/semisimple-representations-with-equal-characteristic-polynomials-are-isomorphic.md),
+  and in characteristic $0$ by its traces (Curtis–Reiner, §30.16 and th. 30.16, as cited in Deligne–Serre (1974),
+  pp. 513 and 523);
 - the continuity of $g \mapsto \det(1 - \rho(g)T)$ on $G$, which with the density of the Frobenius elements gives equal
   characteristic polynomials (or traces) at every element of $G$.
 

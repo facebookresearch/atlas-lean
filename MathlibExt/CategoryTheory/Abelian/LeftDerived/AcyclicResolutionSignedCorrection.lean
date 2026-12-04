@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.AcyclicResolutionNormalizationSign
+public import MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolutionSignedNormalization
 
 /- Proof implementation note.
 ## # Canonical natural scalar correction of the retained acyclic comparison
