@@ -89,7 +89,7 @@ be a tree HMM with `D = card V` nodes, `m` hidden states and `n` observations pe
 bounds: `σ₁` on the `m`-th singular value of every `Oᵘ`, `σ₂` on the `m`-th singular value of
 every `P^{u,u}_{1,2}`, `σ₃` on the `m^{|H_u|}`-th singular value of every `P^{H_u,H_u}_{1,3}`,
 and `π_min` on every probability `πᵘᵢ` of state `i` at node `u` at time `2`. Let
-`0 < δ < 1`, `ε > 0`, and let `X 0, X 1, …` be independent measurable random observation
+`0 < δ ≤ 1/2`, `ε > 0`, and let `X 0, X 1, …` be independent measurable random observation
 triples on a probability space, each with law `M.obsLaw`. If `N` is at least `C` times the
 maximum of `D² / (σ₂² σ₃²)`, `m / (σ₁² σ₂²)`, `m² / (σ₁⁶ σ₃⁶ π_min³)`,
 `m / (σ₂² σ₁⁸ ε²)` and `m² / (σ₃⁶ σ₁¹⁴ π_min⁴ ε²)`, each times `log (D / δ)`, then with
@@ -114,7 +114,7 @@ Theorem 5.1. -/
 public theorem_wanted finiteSample (c₀ C₀ : ℝ) (hc₀ : 0 < c₀) :
     ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V] [DecidableEq V] {m n : ℕ} (M : TreeHMM V m n)
       (td : (Fin m → Fin m → Fin m → ℝ) → Fin m → Fin m → ℝ), IsRobustDecomposer td c₀ C₀ →
-      ∀ σ₁ σ₂ σ₃ πmin δ ε : ℝ, 0 < σ₁ → 0 < σ₂ → 0 < σ₃ → 0 < πmin → 0 < δ → δ < 1 → 0 < ε →
+      ∀ σ₁ σ₂ σ₃ πmin δ ε : ℝ, 0 < σ₁ → 0 < σ₂ → 0 < σ₃ → 0 < πmin → 0 < δ → δ ≤ 1 / 2 → 0 < ε →
       (∀ u, IsSingularLowerBound (M.O u) m σ₁) →
       (∀ u, IsSingularLowerBound (nodeMoment12 M.obsLaw u) m σ₂) →
       (∀ u, IsSingularLowerBound (pathMoment13 M.obsLaw (M.path u))
