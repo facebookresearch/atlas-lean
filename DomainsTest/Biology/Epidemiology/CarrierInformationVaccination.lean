@@ -188,9 +188,10 @@ example (T t : ℝ) (ht : t ∈ Icc 0 T) : dfe table1 ∈ feasibleRegion table1 
   (reproduction_number table1 table1_isAdmissible).2.2.2.1 (fun _ => dfe table1) T
     (fun s _ => hasDerivAt_const_dfe s) dfe_mem_feasibleRegion t ht
 
-/-- A disease-free solution started outside `Ω`, at `(S, V, C, I, R, M) = (2 Ñ, 0, 0, 0, 0, 0)`
-with `Ñ = Λ / μ`: `S(t) = S₀ + (2 Ñ - S₀) e^{-(μ + ν₀) t}`, `N(t) = Ñ (1 + e^{-μ t})` and
-`V = N - S`. -/
+/-- The curve started at `(S, V, C, I, R, M) = (2 Ñ, 0, 0, 0, 0, 0)`, with `Ñ = Λ / μ`, given by
+`S(t) = S₀ + (2 Ñ - S₀) e^{-(μ + ν₀) t}` with `S₀ = Λ / (μ + ν₀)`, `N(t) = Ñ (1 + e^{-μ t})`,
+`V = N - S` and `C = I = R = M = 0`. For admissible parameters it is a disease-free solution
+(`hasDerivAt_escapingSolution`) that starts, and stays, outside `Ω` (the example below). -/
 noncomputable def escapingSolution (p : Parameters) (t : ℝ) : Fin 6 → ℝ :=
   ![p.Λ / (p.μ + p.ν₀) + (2 * (p.Λ / p.μ) - p.Λ / (p.μ + p.ν₀)) *
       Real.exp (-((p.μ + p.ν₀) * t)),
@@ -227,9 +228,10 @@ theorem hasDerivAt_escapingSolution {p : Parameters} (hp : p.IsAdmissible) (t : 
     refine (hasDerivAt_const t (0 : ℝ)).congr_deriv ?_
     simp [field, forceOfInfection, escapingSolution]
 
-/-- Along `escapingSolution`, the total population is `Ñ (1 + e^{-μ t}) > Ñ` at every time, so
-the solution never enters `Ω`, although it starts with nonnegative compartments and `N > 0` and
-`reproduction_number` brings it within any `η > 0` of `Ω`'s bounds. -/
+/-- For admissible parameters, the total population along `escapingSolution` is
+`Ñ (1 + e^{-μ t}) > Ñ` at every time, so the solution never enters `Ω`, although it starts with
+nonnegative compartments and `N > 0` and `reproduction_number` brings it within any `η > 0` of
+`Ω`'s bounds. -/
 example {p : Parameters} (hp : p.IsAdmissible) (t : ℝ) :
     escapingSolution p t ∉ feasibleRegion p := by
   rintro ⟨-, -, -, hN⟩
@@ -239,8 +241,9 @@ example {p : Parameters} (hp : p.IsAdmissible) (t : ℝ) :
   have hΛμ : 0 < p.Λ / p.μ := div_pos hp.Λ_pos hp.μ_pos
   nlinarith [Real.exp_pos (-(p.μ * t))]
 
-/-- `escapingSolution` starts with nonnegative compartments and index and `N = 2 Ñ > 0`, so the
-attraction statement of `reproduction_number` applies to it. -/
+/-- For admissible parameters, `escapingSolution` starts with nonnegative compartments and index
+and `N = 2 Ñ > 0`, so the attraction statement of `reproduction_number` applies to it: eventually
+`N ≤ Ñ + η`, for every `η > 0`. -/
 example {p : Parameters} (hp : p.IsAdmissible) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ t in atTop, totalPopulation (escapingSolution p t) ≤ p.Λ / p.μ + η := by
   have h0 : ∀ i, 0 ≤ escapingSolution p 0 i := by
