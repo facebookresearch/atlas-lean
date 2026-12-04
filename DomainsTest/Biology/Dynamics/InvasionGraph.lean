@@ -696,6 +696,30 @@ theorem not_adj_one_empty : ¬ (lv.invasionGraph lvFlow).Adj ⟨{1}, mem_one⟩ 
 theorem not_adj_self (S : lv.subcommunities lvFlow) : ¬ (lv.invasionGraph lvFlow).Adj S S :=
   fun h => h.1 rfl
 
+/-- **The invasion graph of the community**: its edges are exactly `∅ → {0}`, `∅ → {1}` and
+`{1} → {0}`. -/
+theorem invasionGraph_adj_iff' (S T : lv.subcommunities lvFlow) :
+    (lv.invasionGraph lvFlow).Adj S T ↔
+      ((S : Finset (Fin 2)) = ∅ ∧ (T : Finset (Fin 2)) = {0}) ∨
+        ((S : Finset (Fin 2)) = ∅ ∧ (T : Finset (Fin 2)) = {1}) ∨
+        ((S : Finset (Fin 2)) = {1} ∧ (T : Finset (Fin 2)) = {0}) := by
+  obtain ⟨S, hS⟩ := S
+  obtain ⟨T, hT⟩ := T
+  have hS' := hS
+  have hT' := hT
+  rw [subcommunities_eq] at hS' hT'
+  simp only [mem_insert_iff, mem_singleton_iff] at hS' hT'
+  rcases hS' with rfl | rfl | rfl <;> rcases hT' with rfl | rfl | rfl
+  · exact iff_of_false (not_adj_self _) (by simp)
+  · exact iff_of_true adj_empty_zero (Or.inl ⟨rfl, rfl⟩)
+  · exact iff_of_true adj_empty_one (Or.inr (Or.inl ⟨rfl, rfl⟩))
+  · exact iff_of_false not_adj_zero_empty (by simp)
+  · exact iff_of_false (not_adj_self _) (by simp)
+  · exact iff_of_false not_adj_zero_one (by simp)
+  · exact iff_of_false not_adj_one_empty (by simp)
+  · exact iff_of_true adj_one_zero (Or.inr (Or.inr ⟨rfl, rfl⟩))
+  · exact iff_of_false (not_adj_self _) (by simp)
+
 /-! ### Assumption (A2): the square `[0, 1]²` attracts every orbit -/
 
 /-- The compact set `[0, 1]²` of states. -/
