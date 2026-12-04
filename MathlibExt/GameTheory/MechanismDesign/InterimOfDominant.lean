@@ -13,16 +13,15 @@ public import MathlibExt.GameTheory.MechanismDesign.VirtualWelfare
 
 /-! # From dominant strategies to interim incentive compatibility
 
-A sealed-bid mechanism `M : QuasilinearMechanism ι X` that is dominant-strategy incentive
-compatible and individually rational at every nonnegative profile is, after integrating out the
-other bids, Bayesian incentive compatible and interim individually rational, in the sense of the
-interim allocation and payment rules `SingleParameter.interimAlloc` and
-`SingleParameter.interimPayment`. The profile law `μ` is any finite measure under which almost
-every profile is nonnegative; it need not be a product. The own-report slices of the allocation
-and payment rules must be integrable, so that the interim rules are genuine expectations.
+A dominant-strategy incentive inequality and an ex-post participation inequality can each be
+integrated over a measure `μ` on profiles. The measure need not be finite or normalized; the
+assumptions are almost-sure nonnegativity of the profiles and integrability of the relevant
+own-report slices. The same slice measure is used for every report.
 
-The pointwise inequalities hold at profiles whose `i`-th entry is overwritten by the report;
-`Function.update_idem` turns the profile `update t i v` reporting `s` into `update t i s`.
+For a product of probability laws these integrals are the usual interim expectations over
+the other bidders' types. In that setting the results give Bayesian incentive compatibility
+and interim individual rationality. For a correlated law, averaging the overwritten profile
+is not conditioning on the bidder's true type.
 
 ## References
 
@@ -41,9 +40,8 @@ open SingleParameter
 
 variable {ι : Type*} [DecidableEq ι] {X : Set (ι → ℝ)}
 
-/-- **Interim utility as an expectation.** If the own-report slices at `s` are integrable, a
-bidder of value `v` reporting `s` gets the expectation of its ex-post utility at the profiles
-whose `i`-th entry is `s`. -/
+/-- **Integrated utility.** For integrable own-report slices at `s`, the difference of the
+integrated allocation value and payment equals the integral of the ex-post utility. -/
 theorem mul_interimAlloc_sub_interimPayment (M : QuasilinearMechanism ι X)
     (μ : Measure (ι → ℝ)) (i : ι) (v s : ℝ)
     (hp : Integrable (fun t => M.alloc (Function.update t i s) i) μ)
@@ -53,10 +51,10 @@ theorem mul_interimAlloc_sub_interimPayment (M : QuasilinearMechanism ι X)
   unfold interimAlloc interimPayment utility
   rw [integral_sub (hp.const_mul v) hx, integral_const_mul]
 
-/-- **DSIC implies interim incentive compatibility.** Let almost every profile under the finite
-measure `μ` be nonnegative, `0 ≤ a`, and the own-report slices of bidder `i` be integrable at
-every report in `[a, b]`. If `M` is DSIC, the interim rules of bidder `i` are incentive
-compatible on `[a, b]`. -/
+/-- **Integrating the dominant-strategy inequalities.** Suppose the profiles are almost
+surely nonnegative under `μ`, and the own-report slices are integrable for all reports in
+`[a,b]`, where `0 ≤ a`. The resulting integrated rules are incentive compatible on `[a,b]`.
+For a product of probability laws these are the bidder's Bayesian interim rules. -/
 theorem isIncentiveCompatibleOn_interim_of_isDSIC (M : QuasilinearMechanism ι X)
     (hM : M.IsDSIC) (μ : Measure (ι → ℝ)) (hμ : ∀ᵐ t ∂μ, ∀ j, 0 ≤ t j) {a b : ℝ}
     (ha : 0 ≤ a) (i : ι)
