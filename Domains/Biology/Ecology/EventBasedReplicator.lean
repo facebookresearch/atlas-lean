@@ -27,8 +27,8 @@ Argasinski and Broom (2018) build eco-evolutionary game dynamics from the rates 
 individuals take part in events. An event of a given type happens to an individual at some rate,
 yields on average some newborns and kills its participant with some probability; the rate times
 the newborns is a per-capita fertility rate, the rate times the death probability a per-capita
-mortality rate, and the population grows at the sum of these vital rates over the event types
-(the source's Eq. (1)).
+mortality rate, and the per-capita growth rate is the sum over the event types of the fertility
+rate minus the mortality rate (the source's Eq. (1)).
 
 Here the individuals, of strategies `i : ι`, play a focal game at rate `τ_F` and take part in
 background events, lumped into one class, at rate `τ_B`; a background event yields `W_B` newborns
@@ -191,12 +191,12 @@ noncomputable def rescaledField (x : ι → ℝ) : ι → ℝ := fun i =>
       (1 - size x / M.capacity) - (1 - M.survival (freq x) i) - M.backgroundMortalityRate)
 
 /-- **Frequency field of the event-based focal-game model** (Argasinski and Broom 2018,
-Eq. (6)). At the population size `n` and the frequencies `q` it is
-`(1 - n/K) F(q) + G(q)`, where `F` is the replicator field (`replicatorField`) of the trade-off
+Eq. (6)). At the population size `N` and the frequencies `q` it is
+`(1 - N/K) F(q) + G(q)`, where `F` is the replicator field (`replicatorField`) of the trade-off
 matrix `A` with entries `A_{ij} = s_i(e_j) W_i(e_j)`, so that
 `F_i(q) = q_i ((A q)_i - q · A q)`, and `G_i(q) = q_i (s_i(q) - ∑_j q_j s_j(q))`. With
 `V_i(q) = (A q)_i = ∑_j q_j s_i(e_j) W_i(e_j)`, its coordinates are
-`q_i [(V_i(q) - ∑_j q_j V_j(q)) (1 - n/K) + s_i(q) - ∑_j q_j s_j(q)]`.
+`q_i [(V_i(q) - ∑_j q_j V_j(q)) (1 - N/K) + s_i(q) - ∑_j q_j s_j(q)]`.
 
 Source: K. Argasinski and M. Broom, Theory Biosci. 137 (2018) 33–50, Eq. (6). -/
 noncomputable def frequencyField (N : ℝ) (q : ι → ℝ) : ι → ℝ :=
@@ -204,8 +204,8 @@ noncomputable def frequencyField (N : ℝ) (q : ι → ℝ) : ι → ℝ :=
     fun i => q i * (M.survival q i - ∑ j, q j * M.survival q j)
 
 /-- **Size field of the event-based focal-game model** (Argasinski and Broom 2018, Eq. (7)). At
-the frequencies `q` and the population size `n` it is
-`n [(Φ + ∑_i q_i V_i(q)) (1 - n/K) + ∑_i q_i s_i(q) - 1 - Ψ]`, where
+the frequencies `q` and the population size `N` it is
+`N [(Φ + ∑_i q_i V_i(q)) (1 - N/K) + ∑_i q_i s_i(q) - 1 - Ψ]`, where
 `V_i(q) = ∑_j q_j s_i(e_j) W_i(e_j)`, `θ = τ_B / τ_F`, `Φ = θ W_B` and `Ψ = θ d_B` (with
 `x / 0 = 0`, `θ = 0` when `τ_F = 0`).
 
@@ -436,28 +436,31 @@ end Signs
 
 /-- **Frequency and size equations of the event-based focal-game model and the size attractor**
 (Argasinski and Broom 2018, Eqs (4)–(8)). Write `V_i(q) = ∑_j q_j s_i(e_j) W_i(e_j)`,
-`θ = τ_B / τ_F`, `Φ = θ W_B` and `Ψ = θ d_B`, and let `A` be the trade-off matrix, with entries
-`A_{ij} = s_i(e_j) W_i(e_j)`.
+`θ = τ_B / τ_F` (`0` when `τ_F = 0`, as `x / 0 = 0`), `Φ = θ W_B` and `Ψ = θ d_B`, and let `A`
+be the trade-off matrix, with entries `A_{ij} = s_i(e_j) W_i(e_j)`.
 
-1. Rescaling time by `τ_F > 0`: if `n` solves the per-strategy growth equations (`IsSolution`),
-   then `m(t) = n(t / τ_F)` solves `m_i' = m_i [(V_i(q) + Φ) (1 - m/K) - (1 - s_i(q)) - Ψ]` on
-   `[0, ∞)`, where `m = ∑_i m_i` and `q_i = m_i / m` (all `0` when `m = 0`).
-2. At every `t ≥ 0` with `m(t) ≠ 0`, the frequencies `q_i = m_i / m` and the size `m` have,
-   within `[0, ∞)`, the derivatives `q_i' = (frequencyField m q)_i` and `m' = sizeField q m`:
-   `q_i' = q_i [(V_i(q) - ∑_j q_j V_j(q)) (1 - m/K) + s_i(q) - ∑_j q_j s_j(q)]` and
-   `m' = m [(Φ + ∑_i q_i V_i(q)) (1 - m/K) + ∑_i q_i s_i(q) - 1 - Ψ]`.
-3. For every size `n`, every vector `q` and every `i`, the coordinate `i` of the frequency field
-   `(1 - n/K) F(q) + G(q)` (with `F` the replicator field of `A`) is
-   `q_i [(V_i(q) - ∑_j q_j V_j(q)) (1 - n/K) + s_i(q) - ∑_j q_j s_j(q)]`, and `V_i(q) = (A q)_i`.
+1. Let `τ_F > 0` and let `n` solve the per-strategy growth equations (`IsSolution`). In the time
+   rescaled by `τ_F`, the abundances are `m_i(t) = n_i(t / τ_F)`, the population size is
+   `N(t) = ∑_i m_i(t)` and the frequencies are `q_i(t) = m_i(t) / N(t)` (all `0` when
+   `N(t) = 0`). Each strategy solves `m_i' = m_i [(V_i(q) + Φ) (1 - N/K) - (1 - s_i(q)) - Ψ]`
+   on `[0, ∞)`.
+2. In the setting of item 1, at every `t ≥ 0` with `N(t) ≠ 0`, the frequencies and the size
+   have, within `[0, ∞)`, the derivatives `q_i' = (frequencyField N q)_i` and
+   `N' = sizeField q N`:
+   `q_i' = q_i [(V_i(q) - ∑_j q_j V_j(q)) (1 - N/K) + s_i(q) - ∑_j q_j s_j(q)]` and
+   `N' = N [(Φ + ∑_i q_i V_i(q)) (1 - N/K) + ∑_i q_i s_i(q) - 1 - Ψ]`.
+3. For every size `N`, every vector `q` and every `i`, the coordinate `i` of the frequency field
+   `(1 - N/K) F(q) + G(q)` (with `F` the replicator field of `A`) is
+   `q_i [(V_i(q) - ∑_j q_j V_j(q)) (1 - N/K) + s_i(q) - ∑_j q_j s_j(q)]`, and `V_i(q) = (A q)_i`.
 4. Let `K > 0`, fix any vector `q` with `c = Φ + ∑_i q_i V_i(q) > 0`, and let
    `ñ = (1 - (Ψ + 1 - ∑_i q_i s_i(q)) / c) K` be the density nullcline (`nullcline`). For the
-   size equation `n' = sizeField q n` with `q` held fixed:
-   * `sizeField q n = n c (ñ - n) / K` for every `n`: the equation is logistic;
-   * from every `n(0) > 0` it has a solution on `[0, ∞)`, and two solutions on `[0, ∞)` with the
+   size equation `N' = sizeField q N` with `q` held fixed:
+   * `sizeField q N = N c (ñ - N) / K` for every `N`: the equation is logistic;
+   * from every `N(0) > 0` it has a solution on `[0, ∞)`, and two solutions on `[0, ∞)` with the
      same initial value agree there;
-   * if `ñ > 0`, then `ñ` is Lyapunov stable for the solutions with `n(0) > 0` and attracts every
+   * if `ñ > 0`, then `ñ` is Lyapunov stable for the solutions with `N(0) > 0` and attracts every
      one of them;
-   * if `ñ ≤ 0`, then `0` is Lyapunov stable for the solutions with `n(0) > 0` and attracts every
+   * if `ñ ≤ 0`, then `0` is Lyapunov stable for the solutions with `N(0) > 0` and attracts every
      one of them: the population dies out.
 
 A solution on `[0, ∞)` has, at every `t ≥ 0`, the derivative the equation gives within `[0, ∞)`
