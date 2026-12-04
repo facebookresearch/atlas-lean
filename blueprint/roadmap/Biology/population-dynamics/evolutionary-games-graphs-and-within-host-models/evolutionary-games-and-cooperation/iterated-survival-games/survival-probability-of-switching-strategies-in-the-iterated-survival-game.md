@@ -11,16 +11,28 @@ A(S_j;S_i) ={}& a^{2(n-j)}(bc)^{j-i}d^{2i}
 + d(1-d)\,a^{2(n-j)}(bc)^{j-i}\,\frac{a_0^{\,i}-d^{2i}}{a_0-d^2},
 \end{aligned}$$
 
-and for $j \le i$ the same formula holds with $b$ and $c$ exchanged and $i$ and $j$ exchanged. Each quotient denotes the corresponding finite geometric sum, so the formula is defined for all parameter values. In particular, against a fully cooperative partner,
+and for $j \le i$ the same formula holds with $b$ and $c$ exchanged and $i$ and $j$ exchanged. Each quotient denotes the corresponding finite geometric sum, so the formula is defined for all parameter values. In particular, against a fully cooperative partner, if $a_0 \ne a^2$ and $a_0 \ne bc$,
 
 $$A(S_j;S_0) = \frac{a-a^2}{a_0-a^2}\,a_0^{\,n} + a^{2n}\left[\frac{a_0-c}{a_0-bc}\Big(\frac{bc}{a^2}\Big)^{j} + \Big(\frac{c-bc}{a_0-bc}-\frac{a-a^2}{a_0-a^2}\Big)\Big(\frac{a_0}{a^2}\Big)^{j}\right],$$
 
 which does not depend on $d$.
 
+## Remarks
+
+The source prints the formula against $S_0$, its Eq. (14), without the conditions $a_0 \ne a^2$ and $a_0 \ne bc$, although it divides by $a_0 - a^2$ and by $a_0 - bc$ (Sect. 3). It treats $a_0 = a^2$ separately, where "we cannot use the results for geometric series", with its Eq. (21) (Sect. 3.2). The formula also needs $a_0 \ne bc$, a case the source never treats; the Expansion gives the value there. Its remark that the quotients of its formulas "represent sums of geometric series which are well-defined for all payoff values" (Sect. 2, after Eq. (11)) concerns quotients that are geometric sums, as in the formula for $j \ge i$, and not those of Eq. (14).
+
 ## Proof sketch
 
 Track one individual through the states (alive with partner, alive alone, dead). For a pair of behaviours $XY$ the one-step transition matrix is upper triangular with diagonal entries equal to the pair survival probability ($a^2$, $bc$ or $d^2$), $a_0$ and $1$; these are its eigenvalues, and diagonalizing gives closed-form matrix powers, for example the first row of $A_{CC}^k$ is $\big(a^{2k},\ a(1-a)\frac{a_0^k - a^{2k}}{a_0-a^2},\ \cdot\big)$. For $j \ge i$ the game is the product $A_{CC}^{\,n-j}A_{DC}^{\,j-i}A_{DD}^{\,i}$, and $A(S_j;S_i)$ is the sum of the first two entries of its first row. The four terms are the four disjoint ways to survive: the partner also survives the whole game, or the partner dies during the $CC$, the mixed, or the $DD$ phase, after which the individual survives alone at rate $a_0$. In the mixed phase the individual (playing $D$) survives with probability $c$ while its cooperating partner dies with probability $1-b$, giving the factor $c(1-b)$. Setting $i = 0$ removes the $DD$ phase and yields the formula against $S_0$; note that $n$ and $j$ separate, so the optimal $j$ against $S_0$ is independent of $n$ once $n$ is large enough.
 
+## Expansion
+
+Derived here, not stated in the source: without its two conditions the formula against $S_0$ is undefined, while the formula for $j \ge i$ at $i = 0$, with its quotients read as geometric sums, gives $A(S_j;S_0)$ for all parameter values:
+
+$$A(S_j;S_0) = a^{2(n-j)}(bc)^{j} + a(1-a)\,a_0^{\,j}\sum_{k=0}^{n-j-1}a_0^{\,k}a^{2(n-j-1-k)} + c(1-b)\,a^{2(n-j)}\sum_{k=0}^{j-1}a_0^{\,k}(bc)^{j-1-k}.$$
+
+For example, with $n = 2$, $j = 0$, $a = 1/2$ and $a_0 = a^2 = 1/4$, the individual survives both steps with probability $A(S_0;S_0) = a^3 + a(1-a)\,a_0 = 3/16$, while the formula against $S_0$ divides by $a_0 - a^2 = 0$. At $a_0 = a^2$ the geometric-sum form is the source's Eq. (21), $A(S_j;S_0) = a^{2n}\big[\frac{a^2-c}{a^2-bc}\big(\frac{bc}{a^2}\big)^{j} + (n-j)\frac{1-a}{a} + \frac{c-bc}{a^2-bc}\big]$ when $a^2 \ne bc$.
+
 ## Sources
 
-- O. Salagnac and J. Wakeley, "The consequences of switching strategies in a two-player iterated survival game", Journal of Mathematical Biology 82 (2021), Sect. 2 "Markov model of individual survival and preliminary calculations", Eqs. (6)–(14), <https://doi.org/10.1007/s00285-021-01569-3>, PMCID PMC7867574.
+- O. Salagnac and J. Wakeley, "The consequences of switching strategies in a two-player iterated survival game", Journal of Mathematical Biology 82 (2021), Sect. 2 "Markov model of individual survival and preliminary calculations", Eqs. (6)–(13), Sect. 3 "Playing with a fully cooperative partner", Eq. (14), and Sect. 3.2, Eq. (21), <https://doi.org/10.1007/s00285-021-01569-3>, PMCID PMC7867574.
