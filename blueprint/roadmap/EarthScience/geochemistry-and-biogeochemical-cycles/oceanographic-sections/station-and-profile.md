@@ -18,7 +18,7 @@ In the same cast, bottle 35 closed at 39.0 dbar. These two rows help form a **pr
 - **What current would balance a pressure gradient?** The [geostrophic velocity](../../geophysical-fluid-dynamics/geostrophic-balance/geostrophic-velocity.md) uses a *horizontal* pressure gradient and nonzero Coriolis parameter. Pressure increasing down one cast is not that input.
 - **Which way does a model overturn?** [Stommel's transport sign](../../geophysical-fluid-dynamics/stommel-s-thermohaline-box-model/stommel-exchange-sign.md) compares thermal and haline density contrasts in two boxes. A box transport is not the fraction of a particular bottle that came from one water mass.
 
-**Field notebook.** Report the oxygen measurement with its sample identifier and basis. Before looking at the next station, say whether it is a second sample from this profile, another profile along the section, or a repeat visit. A table sorted only by pressure loses that distinction.
+**Field notebook.** Report the oxygen measurement with its sample identifier and basis. For the next observation, use the station, cast, bottle and time to tell whether it is a second sample from this profile, another profile along the section, or a repeat visit. Pressure alone cannot distinguish these cases.
 
 ## Sources
 
