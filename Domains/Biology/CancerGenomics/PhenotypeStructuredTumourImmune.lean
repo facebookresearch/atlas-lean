@@ -1191,6 +1191,7 @@ measure `n^∞` carried by `[0, 1]`. Write `ρ^∞ = n^∞(ℝ)`, `ℓ^∞ = eff
 4. `ρ^∞ = max_{x ∈ [0, 1]} (r(x) - μ(x) φ^∞) / d(x)` and
    `φ^∞ = (ρ^∞ / k₂) ∫₀¹ ψ(y) ω(x^∞, y) / (ν(y) ρ^∞ + k₁) dy`;
 5. `ρ^∞ ≥ (r(x) - μ(x) φ̄) / d(x)` for every `x ∈ [0, 1]`, that is,
+   `ρ^∞ ≥ max_x (r(x) - μ(x) φ̄) / d(x)`; in particular
    `ρ^∞ ≥ min_x (r(x) - μ(x) φ̄) / d(x)`.
 
 Source: Z. Kaid, C. Pouchol and J. Clairambault, *A phenotype-structured model for the
