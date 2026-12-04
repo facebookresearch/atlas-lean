@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.SymmetricKey.CarterWegmanPolynomial
+public import CSLibExt.Crypto.SymmetricKey.CarterWegmanPrediction
 public import Mathlib.FieldTheory.Finite.GaloisField
 
 /-!
@@ -17,7 +18,8 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 Checks of `xpolyHash` and of Boneh and Shoup's Lemma 7.8:
 * the coefficient order of equation (7.23), and the hash of the empty message;
 * a difference probability that attains the bound `(ℓ + 1) / p` at `p = 7` and `ℓ = 2`, so the
-  bound cannot be lowered there and the universality bound `ℓ / p` fails for `H_xpoly`;
+  bound cannot be lowered there; as a difference-unpredictability bound, `ℓ / p` fails for
+  `H_xpoly`;
 * the edge case `ℓ = 0`, and a composite modulus and unbounded lengths, where the bound fails;
 * the case `F = GF(2ⁿ)` of the general theorem, Remark 7.4;
 * the attack of Exercise 7.29, which shows that `H_xpoly` without a pad is not a PUF;
@@ -76,7 +78,8 @@ theorem xpolyHash_isDifferenceUnpredictable_seven_two :
   exact h
 
 /-- The bound of Lemma 7.8 is attained at `p = 7` and `ℓ = 2`: `H_xpoly` is no `ε`-DUF for
-`ε < 3 / 7`. In particular the polynomial hash's universality bound `ℓ / p = 2 / 7` fails. -/
+`ε < 3 / 7`. In particular, `2 / 7` is no difference-unpredictability bound for `H_xpoly` (the
+witness has difference `6`, so this says nothing about a `2 / 7` collision bound). -/
 theorem xpolyHash_not_isDifferenceUnpredictable_seven_two_of_lt {ε : ℝ} (hε : ε < 3 / 7) :
     ¬ IsDifferenceUnpredictable
       (fun (k : ZMod 7) (m : {m : List (ZMod 7) // m.length ≤ 2}) => xpolyHash k m.1) ε := by
@@ -189,60 +192,19 @@ theorem xpolyHash_isDifferenceUnpredictable_galoisField (n ℓ : ℕ) :
     push_cast at hgen
     exact hgen
 
-/-- Boneh and Shoup, Exercise 7.29: an adversary that asks for the hash `t₀ = k` of the empty
-message and predicts `t₀ ^ 2` for the message `(0)` wins for every key. -/
-theorem pairwisePredictionProbability_xpolyHash_nil {F : Type*} [CommRing F] [Fintype F] {ℓ : ℕ}
-    (hℓ : 1 ≤ ℓ) :
+/-- At `ZMod 7` and `ℓ = 2`, the Exercise 7.29 adversary of `CarterWegmanPrediction` wins
+with probability `1`: the empty message reveals the key. -/
+theorem pairwisePredictionProbability_xpolyHash_nil_zmod_seven :
     pairwisePredictionProbability
-      (fun (k : F) (m : {m : List F // m.length ≤ ℓ}) => xpolyHash k m.1) ⟨[], by simp⟩
-      (fun t => (⟨[0], by simpa using hℓ⟩, t ^ 2)) = 1 := by
-  classical
-  have hpoly : ∀ k : F, Cslib.Crypto.PolynomialHashing.polyHash k [0] = k := by
-    intro k
-    simp [Cslib.Crypto.PolynomialHashing.polyHash]
-  have hsingle : ∀ k : F, xpolyHash k [0] = k ^ 2 := by
-    intro k
-    simp [xpolyHash, hpoly, pow_two]
-  have h01 : ([0] : List F) ≠ [] := by simp
-  have hall : ∀ k : F, (⟨[0], by simpa using hℓ⟩ : {m : List F // m.length ≤ ℓ}) ≠
-      (⟨[], by simp⟩ : {m : List F // m.length ≤ ℓ}) ∧
-      xpolyHash k [0] = (xpolyHash k []) ^ 2 := by
-    intro k
-    constructor
-    · exact fun h => h01 (congrArg Subtype.val h)
-    · rw [hsingle, xpolyHash_nil]
-  have hmy : ((Finset.univ.filter fun k : F =>
-      (⟨[0], by simpa using hℓ⟩ : {m : List F // m.length ≤ ℓ}) ≠
-        (⟨[], by simp⟩ : {m : List F // m.length ≤ ℓ}) ∧
-        xpolyHash k [0] = (xpolyHash k []) ^ 2).card : ℝ) / Fintype.card F = 1 := by
-    have hfilter : (Finset.univ.filter fun k : F =>
-        (⟨[0], by simpa using hℓ⟩ : {m : List F // m.length ≤ ℓ}) ≠
-          (⟨[], by simp⟩ : {m : List F // m.length ≤ ℓ}) ∧
-          xpolyHash k [0] = (xpolyHash k []) ^ 2) = Finset.univ :=
-      Finset.filter_true_of_mem (fun k _ => hall k)
-    rw [hfilter, Finset.card_univ]
-    have hpos : (0 : ℝ) < Fintype.card F :=
-      Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr ⟨0⟩)
-    rw [div_self (ne_of_gt hpos)]
-  unfold pairwisePredictionProbability
-  rw [Finset.filter_congr_decidable]
-  exact hmy
+      (fun (k : ZMod 7) (m : {m : List (ZMod 7) // m.length ≤ 2}) => xpolyHash k m.1)
+      ⟨[], by simp⟩ (fun t => (⟨[0], by simp⟩, t ^ 2)) = 1 :=
+  pairwisePredictionProbability_xpolyHash_nil (by norm_num)
 
-/-- Hence `H_xpoly` is no `ε`-PUF for `ε < 1` once `ℓ ≥ 1` (Exercise 7.29): the pad of
-equation (7.33) is needed. -/
-theorem xpolyHash_not_isPairwiseUnpredictable {F : Type*} [CommRing F] [Fintype F] {ℓ : ℕ}
-    (hℓ : 1 ≤ ℓ) {ε : ℝ} (hε : ε < 1) :
+/-- At `ZMod 7` and `ℓ = 2`, `H_xpoly` is no `ε`-PUF for `ε < 1`. -/
+theorem xpolyHash_not_isPairwiseUnpredictable_zmod_seven {ε : ℝ} (hε : ε < 1) :
     ¬ IsPairwiseUnpredictable
-      (fun (k : F) (m : {m : List F // m.length ≤ ℓ}) => xpolyHash k m.1) ε := by
-  intro h
-  obtain ⟨-, -, hpuf⟩ := h
-  have hle := hpuf ⟨[], by simp⟩ (fun t => (⟨[0], by simpa using hℓ⟩, t ^ 2))
-  have h1 : pairwisePredictionProbability
-      (fun (k : F) (m : {m : List F // m.length ≤ ℓ}) => xpolyHash k m.1) ⟨[], by simp⟩
-      (fun t => (⟨[0], by simpa using hℓ⟩, t ^ 2)) = 1 :=
-    pairwisePredictionProbability_xpolyHash_nil hℓ
-  rw [h1] at hle
-  linarith
+      (fun (k : ZMod 7) (m : {m : List (ZMod 7) // m.length ≤ 2}) => xpolyHash k m.1) ε :=
+  xpolyHash_not_isPairwiseUnpredictable (by norm_num) hε
 
 /-- The Carter–Wegman MAC with `H_xpoly` and a truly random pad is a one-time MAC: Theorem 7.12
 applied to equation (7.33). Every forger with at most one tagging query forges with probability at
