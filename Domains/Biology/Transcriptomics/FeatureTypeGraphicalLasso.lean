@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.GraphicalLasso
 public import MathlibExt.Probability.Statistics.PCA
+public import CSLibExt.MachineLearning.GraphicalModels.PoissonMarkovNetwork
 import Domains.Biology.Omics.CovarianceBridge
 
 /-!
@@ -38,7 +39,8 @@ matrix `|Λ|`, so its existence, uniqueness and optimality conditions come from 
 * `Penalties`, `penaltyMatrix`: the five penalties and the matrix `Λ` of Equation (2), for any
   features with a gene and a type.
 * `objective`, `IsEstimate`: the objective of Equation (1) and its minimizers over positive
-  definite matrices; `network`: the graph joining `r ≠ c` when `Θ r c ≠ 0`.
+  definite matrices. The network of a precision matrix `Θ`, joining `r ≠ c` when `Θ r c ≠ 0`, is
+  `Cslib.MachineLearning.GraphicalModels.PoissonMarkovNetwork.markovGraph Θ`.
 * `partialCorr`: the partial correlation `-Θ r c / √(Θ r r Θ c c)` of two features given the
   others.
 
@@ -65,7 +67,7 @@ matrix `|Λ|`, so its existence, uniqueness and optimality conditions come from 
   `IsEstimate.abs_inv_sub_eq_of_adj`, `IsEstimate.not_adj_of_abs_inv_sub_lt`: for nonnegative
   penalties and symmetric `S`, `|(Θ⁻¹) r c - S r c| ≤ Λ r c`, with equality on every edge, so a
   pair with `|(Θ⁻¹) r c - S r c| < Λ r c` is not an edge.
-* `network_adj_iff_partialCorr_ne_zero`, `abs_partialCorr_lt_one`,
+* `markovGraph_adj_iff_partialCorr_ne_zero`, `abs_partialCorr_lt_one`,
   `partialCorrelation_submatrix_inv`, `condIndepFun_iff_not_adj`: for positive definite `Θ`, the
   edges are the pairs of distinct features with nonzero partial correlation, which lies in
   `(-1, 1)`; it is the partial correlation of the Gaussian model with covariance `Θ⁻¹`, in which
@@ -91,6 +93,7 @@ open MathlibExt.Probability.Statistics.GaussianGraphicalModel
   (gaussLogLik IsSupportedOn partialCorrelation partialCorrelation_eq rest measurable_rest
     condIndepFun_iff_inv_apply_eq_zero)
 open MathlibExt.Probability.Statistics.PCA (sampleCov sampleCov_posSemidef sampleCov_apply colMean)
+open Cslib.MachineLearning.GraphicalModels.PoissonMarkovNetwork (markovGraph markovGraph_adj)
 
 /-! ### Total expression and isoform ratios -/
 
@@ -484,7 +487,6 @@ theorem penaltyMatrix_ne_zero (hs : pen.same ≠ 0) (htt : pen.teTE ≠ 0) (hti 
   split_ifs
   exacts [hs, Penalties.cross_ne_zero htt hti hii _ _]
 
-
 /-! ### The estimate -/
 
 variable [Fintype ι]
@@ -702,36 +704,15 @@ theorem IsEstimate.inv_apply_self_of_diag_eq_zero (hd : pen.diag = 0) {S Θ : Ma
     (h : IsEstimate S (penaltyMatrix gene type pen) Θ) (r : ι) : Θ⁻¹ r r = S r r := by
   simpa [hd] using h.inv_apply_self r
 
-/-- **The network of a precision matrix.** Features `r ≠ c` are joined when `Θ r c ≠ 0`
-(`SimpleGraph.fromRel` also joins them when `Θ c r ≠ 0`, the same condition for a symmetric `Θ`,
-`network_adj_iff`).
-
-Source: A. Saha, Y. Kim, A. D. H. Gewirtz et al., "Co-expression networks reveal the tissue-specific
-regulation of transcription and splicing", Genome Research 27 (2017), 1843–1858, Methods,
-"Per-tissue Transcriptome-Wide Networks", and Figure 1B. -/
-def network (Θ : Matrix ι ι ℝ) : SimpleGraph ι :=
-  SimpleGraph.fromRel fun r c => Θ r c ≠ 0
-
-omit [DecidableEq ι] [Fintype ι] in
-/-- **Edges of the network of a symmetric matrix.** For a symmetric `Θ`, `r` and `c` are joined iff
-`r ≠ c` and `Θ r c ≠ 0`.
-
-Source: A. Saha, Y. Kim, A. D. H. Gewirtz et al., "Co-expression networks reveal the tissue-specific
-regulation of transcription and splicing", Genome Research 27 (2017), 1843–1858, Methods,
-"Per-tissue Transcriptome-Wide Networks". -/
-theorem network_adj_iff {Θ : Matrix ι ι ℝ} (hΘ : Θ.IsSymm) {r c : ι} :
-    (network Θ).Adj r c ↔ r ≠ c ∧ Θ r c ≠ 0 := by
-  rw [network, SimpleGraph.fromRel_adj, hΘ.apply c r, or_self]
-
 omit [DecidableEq ι] [Fintype ι] in
 /-- **A precision matrix vanishes off its network.** `Θ r c = 0` for distinct `r, c` that are not
-joined: the support condition (`IsSupportedOn`) of Dempster's covariance selection model on that
-graph.
+joined in `markovGraph Θ`, the network joining `r ≠ c` when `Θ r c ≠ 0`: the support condition
+(`IsSupportedOn`) of Dempster's covariance selection model on that graph.
 
 Source: A. Saha, Y. Kim, A. D. H. Gewirtz et al., "Co-expression networks reveal the tissue-specific
 regulation of transcription and splicing", Genome Research 27 (2017), 1843–1858, Methods,
 "Per-tissue Transcriptome-Wide Networks", and Figure 1B. -/
-theorem isSupportedOn_network (Θ : Matrix ι ι ℝ) : IsSupportedOn (network Θ) Θ :=
+theorem isSupportedOn_markovGraph (Θ : Matrix ι ι ℝ) : IsSupportedOn (markovGraph Θ) Θ :=
   fun r c hrc hadj => by
     by_contra h
     exact hadj ((SimpleGraph.fromRel_adj _ r c).2 ⟨hrc, Or.inl h⟩)
@@ -760,15 +741,16 @@ theorem IsEstimate.abs_inv_sub_le (hpen : pen.Nonneg) {S Θ : Matrix ι ι ℝ} 
   exact mul_le_of_le_one_right (hP0 r c) hΓ
 
 /-- **Edges sit on the boundary.** For nonnegative penalties and a symmetric `S`, every edge `r c`
-of the estimate's network has `|(Θ⁻¹) r c - S r c| = Λ r c`, the penalty of its class.
+of the estimate's network `markovGraph Θ` has `|(Θ⁻¹) r c - S r c| = Λ r c`, the penalty of its
+class.
 
 Source: J. Friedman, T. Hastie and R. Tibshirani, "Sparse inverse covariance estimation with the
 graphical lasso", Biostatistics 9 (2008), 432–441, Section 2 (the sub-gradient equation). -/
 theorem IsEstimate.abs_inv_sub_eq_of_adj (hpen : pen.Nonneg) {S Θ : Matrix ι ι ℝ}
     (hS : S.IsSymm) (h : IsEstimate S (penaltyMatrix gene type pen) Θ) {r c : ι}
-    (hadj : (network Θ).Adj r c) :
+    (hadj : (markovGraph Θ).Adj r c) :
     |Θ⁻¹ r c - S r c| = penaltyMatrix gene type pen r c := by
-  have h0 : Θ r c ≠ 0 := ((network_adj_iff h.1.1.isSymm).1 hadj).2
+  have h0 : Θ r c ≠ 0 := ((markovGraph_adj h.1.1.isSymm).1 hadj).2
   obtain ⟨Γ, hsign, -, hkkt⟩ := (isEstimate_iff_exists_subgradient hpen hS h.1).1 h
   have hrc := congrFun (congrFun hkkt r) c
   simp only [Matrix.sub_apply, hadamard_apply, Matrix.zero_apply] at hrc
@@ -779,13 +761,13 @@ theorem IsEstimate.abs_inv_sub_eq_of_adj (hpen : pen.Nonneg) {S Θ : Matrix ι �
   · simp [Real.sign_of_pos h']
 
 /-- **Screening.** For nonnegative penalties and a symmetric `S`, features with
-`|(Θ⁻¹) r c - S r c| < Λ r c` are not joined in the estimate's network.
+`|(Θ⁻¹) r c - S r c| < Λ r c` are not joined in the estimate's network `markovGraph Θ`.
 
 Source: J. Friedman, T. Hastie and R. Tibshirani, "Sparse inverse covariance estimation with the
 graphical lasso", Biostatistics 9 (2008), 432–441, Section 2 (the sub-gradient equation). -/
 theorem IsEstimate.not_adj_of_abs_inv_sub_lt (hpen : pen.Nonneg) {S Θ : Matrix ι ι ℝ}
     (hS : S.IsSymm) (h : IsEstimate S (penaltyMatrix gene type pen) Θ) {r c : ι}
-    (hlt : |Θ⁻¹ r c - S r c| < penaltyMatrix gene type pen r c) : ¬ (network Θ).Adj r c :=
+    (hlt : |Θ⁻¹ r c - S r c| < penaltyMatrix gene type pen r c) : ¬ (markovGraph Θ).Adj r c :=
   fun hadj => hlt.ne (h.abs_inv_sub_eq_of_adj hpen hS hadj)
 
 /-! ### Partial correlations and conditional independence -/
@@ -813,16 +795,16 @@ theorem partialCorr_eq_zero_iff {Θ : Matrix ι ι ℝ} (hΘ : Θ.PosDef) {r c :
 
 omit [DecidableEq ι] [Fintype ι] in
 /-- **Edges are nonzero partial correlations.** For a positive definite `Θ`, features `r ≠ c` are
-joined iff their partial correlation given all the other features is nonzero.
+joined in `markovGraph Θ` iff their partial correlation given all the other features is nonzero.
 
 Source: A. Saha, Y. Kim, A. D. H. Gewirtz et al., "Co-expression networks reveal the tissue-specific
 regulation of transcription and splicing", Genome Research 27 (2017), 1843–1858, Results,
 "Reconstructing Transcriptome-Wide Networks across human tissues"; J. Friedman, T. Hastie and R.
 Tibshirani, "Sparse inverse covariance estimation with the graphical lasso", Biostatistics 9 (2008),
 432–441, Section 1. -/
-theorem network_adj_iff_partialCorr_ne_zero {Θ : Matrix ι ι ℝ} (hΘ : Θ.PosDef) {r c : ι} :
-    (network Θ).Adj r c ↔ r ≠ c ∧ partialCorr Θ r c ≠ 0 := by
-  rw [network_adj_iff hΘ.1.isSymm]
+theorem markovGraph_adj_iff_partialCorr_ne_zero {Θ : Matrix ι ι ℝ} (hΘ : Θ.PosDef) {r c : ι} :
+    (markovGraph Θ).Adj r c ↔ r ≠ c ∧ partialCorr Θ r c ≠ 0 := by
+  rw [markovGraph_adj hΘ.1.isSymm]
   simp only [ne_eq, partialCorr_eq_zero_iff hΘ]
 
 omit [DecidableEq ι] [Fintype ι] in
@@ -867,7 +849,7 @@ theorem partialCorrelation_submatrix_inv {κ : Type*} [Fintype κ] [DecidableEq 
 /-- **Conditional independence in the Gaussian model.** If `V = (X₀, X₁, Y)` is Gaussian with
 covariance `Θ⁻¹` for a positive definite `Θ`, its coordinates listed as `Fin 2 ⊕ κ` by `e`, then
 `X₀` and `X₁` are conditionally independent given `Y` iff the features `e (inl 0)` and `e (inl 1)`
-are not joined in the network of `Θ` (the pairwise Markov property,
+are not joined in the network `markovGraph Θ` (the pairwise Markov property,
 `MathlibExt.Probability.Statistics.GaussianGraphicalModel.condIndepFun_iff_inv_apply_eq_zero`).
 
 Source: J. Friedman, T. Hastie and R. Tibshirani, "Sparse inverse covariance estimation with the
@@ -880,12 +862,12 @@ theorem condIndepFun_iff_not_adj {κ : Type*} [Fintype κ] [DecidableEq κ] {Ω 
     {Θ : Matrix ι ι ℝ} (hΘ : Θ.PosDef) (e : Fin 2 ⊕ κ ≃ ι)
     (hlaw : P.map V = multivariateGaussian μ (Θ⁻¹.submatrix e e)) :
     ((fun ω => V ω (.inl 0)) ⟂ᵢ[fun ω => rest (V ω), measurable_rest.comp hV; P]
-      (fun ω => V ω (.inl 1))) ↔ ¬ (network Θ).Adj (e (.inl 0)) (e (.inl 1)) := by
+      (fun ω => V ω (.inl 1))) ↔ ¬ (markovGraph Θ).Adj (e (.inl 0)) (e (.inl 1)) := by
   have hu : IsUnit Θ.det := isUnit_iff_ne_zero.2 hΘ.det_pos.ne'
   have hne : e (.inl 0) ≠ e (.inl 1) := fun h => by simpa using e.injective h
   rw [condIndepFun_iff_inv_apply_eq_zero hV (hΘ.inv.submatrix e.injective) hlaw,
     inv_submatrix_equiv, nonsing_inv_nonsing_inv _ hu, submatrix_apply,
-    network_adj_iff hΘ.1.isSymm]
+    markovGraph_adj hΘ.1.isSymm]
   tauto
 
 end Domains.Biology.Transcriptomics.FeatureTypeGraphicalLasso
