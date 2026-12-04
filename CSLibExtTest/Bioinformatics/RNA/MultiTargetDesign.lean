@@ -24,8 +24,8 @@ Concrete checks of `CSLibExt.Bioinformatics.RNA.MultiTargetDesign`, evaluated by
   values and rational functions: bags, children, subtrees, messages, the root value against the
   brute-force sum over all 32 assignments, choice probabilities, backtracking probabilities,
   table entries and costs, with and without an admissibility test;
-* the elimination form of two tree decompositions (a path of bags and a single bag), including
-  the tie-break between positions with the same top node, and the nodes of hyperedges;
+* the elimination form of three tree decompositions (a path of bags, a single bag and a fork),
+  including the tie-break between positions with the same top node, and the nodes of hyperedges;
 * the design model: canonical pairs, purines, GC content, valid designs, stacks, the features of
   the stacking model, the dependency hypergraph, the design functions, cc-validity, and the
   Boltzmann distribution, expectations, variance, calibration objective and tolerance window of a
@@ -287,6 +287,8 @@ example : stackPairs ({(0, 4), (1, 2)} : Finset (Fin 6 × Fin 6)) = ∅ := by de
 example : stackPairs ({(0, 4), (1, 3)} : Finset (Fin 6 × Fin 6)) = {((0, 4), (1, 3))} := by
   decide
 example : stackPairs (R4 0) = {((0, 3), (1, 2))} := by decide
+-- Adjacent right ends alone do not make a stack.
+example : stackPairs ({(0, 5), (2, 4)} : Finset (Fin 6 × Fin 6)) = ∅ := by decide
 
 /-- A code of the nucleotides. -/
 def code : Nucleotide → ℝ
@@ -562,6 +564,36 @@ example : ¬ WithinTolerance F1 (fun _ => 2) (1 / 3) (fun _ => G) := by
   intro h
   have := h 0
   simp [F1, gc1, IsGC] at this
+  norm_num at this
+
+-- A negative target, as for free energies: the window is `[E⋆ (1 + ε), E⋆ (1 − ε)]`.
+example : WithinTolerance F1 (fun _ => -1) 1 (fun _ => A) := by
+  intro ℓ
+  simp [F1, gc1, IsGC]
+example : ¬ WithinTolerance F1 (fun _ => -1) (1 / 2) (fun _ => A) := by
+  intro h
+  have := h 0
+  simp [F1, gc1, IsGC] at this
+  norm_num at this
+-- A value above the target, and a deviation of `2`.
+example : ¬ WithinTolerance F1 (fun _ => 1 / 2) (1 / 2) (fun _ => G) := by
+  intro h
+  have := h 0
+  simp [F1, gc1, IsGC] at this
+  norm_num at this
+example : WithinTolerance F1 (fun _ => 3) (2 / 3) (fun _ => G) := by
+  intro ℓ
+  simp [F1, gc1, IsGC]
+  norm_num
+
+/-- Two features, both the GC content. -/
+def F2 : Fin 2 → Feature 1 := fun _ => gcFeature
+
+-- Every feature must be within tolerance: the second target is missed.
+example : ¬ WithinTolerance F2 ![1, 2] 0 (fun _ => G) := by
+  intro h
+  have := h 1
+  simp [F2, gc1, IsGC] at this
   norm_num at this
 
 end Cslib.Bioinformatics.RNA.MultiTargetDesign
