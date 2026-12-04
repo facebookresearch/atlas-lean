@@ -1,6 +1,7 @@
 # The relative-power Thom kernel pushout
 
 For m=p^r and the complex permutation bundle rho_m^C over BΣ_m, the square
+
 $$
 \begin{matrix}
 E^0CP^\infty&\xrightarrow{\overline P_m}&E^0(CP^\infty\times B\Sigma_m)/J\\
@@ -8,6 +9,7 @@ E^0CP^\infty&\xrightarrow{\overline P_m}&E^0(CP^\infty\times B\Sigma_m)/J\\
 E_0&\longrightarrow&E^0P(\rho_m^C)/(\mathrm{transfers})
 \end{matrix}
 $$
+
 is a pushout of E0-algebras. Here ell classifies the tautological line of the projective bundle, pi is its projection, and overline P_m is the relative power operation followed by the proper partition-transfer quotient.
 
 ## Proof sketch
