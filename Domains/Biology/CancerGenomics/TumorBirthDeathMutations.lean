@@ -40,7 +40,8 @@ mutations in `ℝ≥0∞`, so no value is truncated:
   `BirthDeathTumourTree.familySize` (`cloneSize_eq_familySize`);
 * `siteFrequencySpectrum P ω t j` and `skeletonSiteFrequencySpectrum P ω t j`: the numbers `S_j(t)`
   and `S̃_j(t)` of new mutations of non-founder cells carried by exactly `j` cells, respectively
-  `j` skeleton cells, at time `t`;
+  `j` skeleton cells, at time `t`; for `j ≥ 1`, when finitely many cells are alive, `S_j(t)` is
+  `BirthDeathTumourTree.sfsNewCount 1 r₀ d₀ t j ω` (`siteFrequencySpectrum_eq_sfsNewCount`);
 * `survivalEvent`, `reachesSize` and `hittingTime`: the event `Ω∞` that some cell is alive at every
   time `t ≥ 0`, the event `{τ_N < ∞}` and the time `τ_N`.
 
@@ -136,6 +137,73 @@ living descendant).
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1. -/
 noncomputable def siteFrequencySpectrum (ω : Noise) (t : ℝ) (j : ℕ) : ℝ≥0∞ :=
   ∑' c : Cell, if c.2 ≠ [] ∧ P.cloneSize ω t c = j then (newMutations ω c : ℝ≥0∞) else 0
+
+private lemma isBorn_of_append {b d : ℝ} {ω : Noise} {i : ℕ} (p : List Bool) :
+    ∀ s : List Bool, BirthDeathTumourTree.IsBorn 1 b d ω i (s ++ p) →
+      BirthDeathTumourTree.IsBorn 1 b d ω i p
+  | [], h => h
+  | _ :: s, h => isBorn_of_append p s h.1
+
+private lemma birthTime_le_append {b d : ℝ} (hbd : 0 < b + d) (ω : Noise) (i : ℕ)
+    (p : List Bool) : ∀ s : List Bool,
+      BirthDeathTumourTree.birthTime b d ω i p ≤ BirthDeathTumourTree.birthTime b d ω i (s ++ p)
+  | [] => le_rfl
+  | _ :: s => by
+      have h1 := birthTime_le_append hbd ω i p s
+      have h2 := BirthDeathTumourTree.lifetime_nonneg hbd ω (i, s ++ p)
+      simp only [List.cons_append, BirthDeathTumourTree.birthTime]
+      linarith
+
+private lemma bornBy_of_isDescendant {b d : ℝ} (hbd : 0 < b + d) {ω : Noise} {t : ℝ}
+    {c c' : Cell} (hd : IsDescendant c c') (ha : IsAlive 1 b d ω t c') :
+    BirthDeathTumourTree.BornBy 1 b d ω t c := by
+  obtain ⟨h1, s, hs⟩ := hd
+  obtain ⟨⟨hb, ht⟩, -⟩ := ha
+  rw [← hs, h1] at hb ht
+  exact ⟨isBorn_of_append c.2 s hb, (birthTime_le_append hbd ω c.1 c.2 s).trans ht⟩
+
+/-- For `j ≥ 1`, when finitely many cells are alive at time `t`, `S_j(t)` is
+`BirthDeathTumourTree.sfsNewCount 1 r₀ d₀ t j ω`. -/
+theorem siteFrequencySpectrum_eq_sfsNewCount {ω : Noise} {t : ℝ} {j : ℕ} (hj : 1 ≤ j)
+    (h : {c : Cell | IsAlive 1 P.divisionRate P.deathRate ω t c}.Finite) :
+    P.siteFrequencySpectrum ω t j =
+      (BirthDeathTumourTree.sfsNewCount 1 P.divisionRate P.deathRate t j ω : ℝ≥0∞) := by
+  have hj0 : j ≠ 0 := by omega
+  have hbd : 0 < P.divisionRate + P.deathRate := by
+    linarith [P.divisionRate_pos, P.deathRate_nonneg]
+  have hD : ∀ c : Cell, {c' : Cell | IsAlive 1 P.divisionRate P.deathRate ω t c' ∧
+      IsDescendant c c'}.Finite := fun c ↦ h.subset fun c' hc' ↦ hc'.1
+  have hne : ∀ c : Cell,
+      BirthDeathTumourTree.familySize 1 P.divisionRate P.deathRate t ω c = j →
+        ∃ c', IsAlive 1 P.divisionRate P.deathRate ω t c' ∧ IsDescendant c c' := by
+    intro c hf
+    have h0 : BirthDeathTumourTree.familySize 1 P.divisionRate P.deathRate t ω c ≠ 0 := by
+      rw [hf]
+      exact hj0
+    exact Set.nonempty_of_ncard_ne_zero h0
+  have hmem : ∀ c : Cell, (c.2 ≠ [] ∧ P.cloneSize ω t c = j) ↔
+      c ∈ BirthDeathTumourTree.branches 1 P.divisionRate P.deathRate t j ω := by
+    intro c
+    rw [P.cloneSize_eq_familySize (hD c), Nat.cast_inj]
+    constructor
+    · rintro ⟨h2, hf⟩
+      obtain ⟨c', hc'⟩ := hne c hf
+      exact ⟨h2, bornBy_of_isDescendant hbd hc'.2 hc'.1, hf⟩
+    · rintro ⟨h2, -, hf⟩
+      exact ⟨h2, hf⟩
+  have hB : (BirthDeathTumourTree.branches 1 P.divisionRate P.deathRate t j ω).Finite := by
+    refine (h.biUnion fun c' _ ↦
+      (Set.finite_singleton c'.1).prod (List.finite_toSet c'.2.tails)).subset ?_
+    intro c hc
+    obtain ⟨c', hc'⟩ := hne c hc.2.2
+    exact Set.mem_biUnion hc'.1
+      ⟨Set.mem_singleton_iff.2 hc'.2.1.symm, (List.mem_tails _ _).2 hc'.2.2⟩
+  rw [siteFrequencySpectrum, BirthDeathTumourTree.sfsNewCount,
+    finsum_mem_eq_finite_toFinset_sum _ hB, Nat.cast_sum]
+  refine (tsum_eq_sum (s := hB.toFinset) ?_).trans (Finset.sum_congr rfl fun c hc ↦ ?_)
+  · intro c hc
+    exact ite_eq_right fun h' ↦ hc (hB.mem_toFinset.2 ((hmem c).1 h'))
+  · exact ite_eq_left ((hmem c).2 (hB.mem_toFinset.1 hc))
 
 /-- **The skeleton site frequency spectrum** `S̃_j(t)`: the sum of the new mutations `K` of the
 non-founder cells `c` with `skeletonCloneSize c = j` at time `t`,
