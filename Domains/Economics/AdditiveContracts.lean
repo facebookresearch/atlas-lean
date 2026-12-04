@@ -26,9 +26,10 @@ One agent chooses a bundle of elementary actions. Each action adds to both succe
 and cost; failure pays zero and success pays the contractual share. This is not a game among
 separate agents. A favorable tie includes each action whose incremental utility is zero.
 
-The input consists of `n` pairs of singleton weights and costs, represented by exact rationals
-rather than a table of `2^n` bundle values or a demand oracle. The rational implementation scans
-share zero and every in-range singleton threshold; repeated thresholds need not be deduplicated.
+The input consists of `n` pairs of singleton weights and strictly positive costs, given as exact
+rationals rather than a table of `2^n` bundle values or a demand oracle. The search is over linear
+shares in `[0,1]`: it scores zero and each in-range singleton threshold. Repeated thresholds need
+not be deduplicated. The scoring bound counts item evaluations, not binary bit operations.
 
 Source: Dütting, Ezra, Feldman and Kesselheim, *Combinatorial Contracts*, arXiv:2109.14260v2,
 §3, additive example following Observation 3.5.
@@ -253,8 +254,8 @@ theorem shareProfit_eq (a : K) : M.shareProfit a = M.profit a (M.thresholdReply 
 /-- Compute and store one score per candidate before running the maximum scan. -/
 def candidateScores : List (K × K) := M.candidates.map fun a => (a, M.shareProfit a)
 
-/-- Evaluate each candidate share and return the share with the highest score. Ties between
-shares are resolved by list order, starting with zero. On rational input this is executable. -/
+/-- Evaluate each candidate linear share and return the first maximizer in list order,
+starting with zero. On rational input this is executable. -/
 def optimalShare : K := (((candidateScores M).argmax Prod.snd).getD (0, 0)).1
 
 /-- The number of item evaluations charged to scoring: one for each action at each candidate.
@@ -274,20 +275,46 @@ theorem profitItemEvaluations_le : M.profitItemEvaluations ≤ n * (n + 1) := by
   rw [M.profitItemEvaluations_eq]
   exact Nat.mul_le_mul_left n M.candidates_length_le
 
-/-- The score scan returns a listed candidate and beats every other listed candidate. -/
-theorem optimalShare_best_candidate : M.optimalShare ∈ M.candidates ∧
-    ∀ b ∈ M.candidates, M.shareProfit b ≤ M.shareProfit M.optimalShare := by
-  cases h : (candidateScores M).argmax Prod.snd with
+private theorem exists_candidate_argmax :
+    ∃ a ∈ M.candidates, (M.candidateScores.argmax Prod.snd) = some (a, M.shareProfit a) := by
+  cases h : M.candidateScores.argmax Prod.snd with
   | none =>
     have hempty := List.argmax_eq_none.mp h
     simp [candidateScores, candidates] at hempty
   | some p =>
-    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp (List.argmax_mem h : p ∈ candidateScores M)
-    have hout : M.optimalShare = a := by simp [optimalShare, h]
-    rw [hout]
-    refine ⟨ha, fun b hb => ?_⟩
-    have hb' : (b, M.shareProfit b) ∈ candidateScores M := List.mem_map.mpr ⟨b, hb, rfl⟩
-    exact List.le_of_mem_argmax (f := Prod.snd) hb' h
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp (List.argmax_mem h : p ∈ M.candidateScores)
+    exact ⟨a, ha, rfl⟩
+
+/-- The score scan returns a listed linear share and beats every other listed linear share. -/
+theorem optimalShare_best_candidate : M.optimalShare ∈ M.candidates ∧
+    ∀ b ∈ M.candidates, M.shareProfit b ≤ M.shareProfit M.optimalShare := by
+  obtain ⟨a, ha, h⟩ := exists_candidate_argmax M
+  have hout : M.optimalShare = a := by simp [optimalShare, h]
+  rw [hout]
+  refine ⟨ha, fun b hb => ?_⟩
+  have hb' : (b, M.shareProfit b) ∈ M.candidateScores := List.mem_map.mpr ⟨b, hb, rfl⟩
+  exact List.le_of_mem_argmax (f := Prod.snd) hb' h
+
+private theorem idxOf_scorePair (a : K) (l : List K) :
+    (l.map fun b => (b, M.shareProfit b)).idxOf (a, M.shareProfit a) = l.idxOf a := by
+  induction l with
+  | nil => rfl
+  | cons b l ih =>
+    by_cases h : a = b
+    · subst b
+      simp
+    · simp [Ne.symm h, ih]
+
+/-- Among the profit-maximizing candidate shares, the search returns the first in list order. -/
+theorem optimalShare_earliest_maximizer {b : K} (hb : b ∈ M.candidates)
+    (ht : M.shareProfit b = M.shareProfit M.optimalShare) :
+    M.candidates.idxOf M.optimalShare ≤ M.candidates.idxOf b := by
+  obtain ⟨a, _, h⟩ := exists_candidate_argmax M
+  have hout : M.optimalShare = a := by simp [optimalShare, h]
+  rw [hout] at ht ⊢
+  have hb' : (b, M.shareProfit b) ∈ M.candidateScores := List.mem_map.mpr ⟨b, hb, rfl⟩
+  have hle := (List.mem_argmax_iff (f := Prod.snd)).mp h |>.2.2 _ hb' ht.ge
+  simpa only [candidateScores, idxOf_scorePair M] using hle
 
 section Ordered
 
@@ -300,7 +327,7 @@ theorem optimalShare_selected :
   have hf := M.candidate_feasible M.optimalShare_best_candidate.1
   exact ⟨hf, M.thresholdReply_selected hf.2⟩
 
-/-- The returned feasible contract beats every share in `[0,1]` with every agent best response. -/
+/-- The returned contract beats every linear share in `[0,1]` with every agent best response. -/
 theorem optimalShare_maximizes {a : K} (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     {S : Finset (Fin n)} (hS : M.BestResponse a S) :
     M.profit a S ≤ M.profit M.optimalShare (M.thresholdReply M.optimalShare) := by
@@ -369,8 +396,8 @@ theorem ratCast_optimalShare_selected :
   refine ⟨⟨h0, h1⟩, ?_⟩
   simpa only [Q.thresholdReply_ratCast] using (Q.ratCast K).thresholdReply_selected h1
 
-/-- A rationally computed share maximizes profit even against shares in the larger field, with
-any best response at the competing share. In particular competitors may be irrational. -/
+/-- A rationally computed share maximizes profit even against linear shares in `[0,1]` in the
+larger field, with any agent best response. In particular competitors may be irrational. -/
 theorem ratCast_optimalShare_maximizes {a : K} (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     {S : Finset (Fin n)} (hS : (Q.ratCast K).BestResponse a S) :
     (Q.ratCast K).profit a S ≤
@@ -442,8 +469,8 @@ theorem toHiddenAction_selected_share_iff (a : ℝ) (S : Finset (Fin n)) :
   simp only [HiddenAction.Model.Selected, Selected, N.toHiddenAction_bestResponse_share_iff,
     N.toHiddenAction_profit_share]
 
-/-- In the hidden-action model, the computed rational share beats every real share with an
-agent best response. The computed bundle is principal-favorable for its own wage. -/
+/-- In the hidden-action model, the computed rational share beats every real linear share in
+`[0,1]` with an agent best response. Its own bundle is principal-favorable for its wage. -/
 theorem ratCast_optimalShare_hiddenAction (Q : Model n ℚ) :
     let H := (Q.ratCast ℝ).toHiddenAction
     let w := fun o : Fin 2 => if o = 1 then (Q.optimalShare : ℝ) else 0
