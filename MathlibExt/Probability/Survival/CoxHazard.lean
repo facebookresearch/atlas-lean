@@ -44,8 +44,10 @@ Conventions: `T` takes values in `[0, ∞]`, and is `∞` when the integrated in
 reaches the clock. A conditional expectation given an event `A` is written as a ratio with
 `Pr(A)`, read as `0` when `Pr(A) = 0`.
 
-References: D. R. Cox, "Some statistical methods connected with series of events", J. R. Stat.
-Soc. B 17 (1955), 129–164 (doubly stochastic Poisson processes).
+References: D. R. Cox, "Some statistical methods connected with series of events", Journal of
+the Royal Statistical Society, Series B 17 (1955), 129–157 (doubly stochastic Poisson
+processes); J. Wirtz and S. Guindon, Theoretical Population Biology 146 (2022), 15–28
+(arXiv:2109.05833v1), Sections 3–4 (hazard representation and survival-restricted transform).
 -/
 
 @[expose] public section
@@ -70,7 +72,12 @@ private lemma absolutelyContinuousOnInterval_exp_comp {g : ℝ → ℝ} {a b : �
 
 /-- **The exponential of minus an integrated rate solves the survival equation.** For a rate `a`
 integrable on `[0, t]`, the function `S(s) = exp(-∫_0^s a)` satisfies
-`S(t) = 1 - ∫_0^t a(u) S(u) du`. -/
+`S(t) = 1 - ∫_0^t a(u) S(u) du`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.1, Eqs. (17)–(18). -/
 theorem exp_neg_integral_eq_one_sub_integral {a : ℝ → ℝ} {t : ℝ}
     (ha : IntervalIntegrable a volume 0 t) :
     exp (-∫ u in 0..t, a u) = 1 - ∫ u in 0..t, a u * exp (-∫ v in 0..u, a v) := by
@@ -94,7 +101,12 @@ theorem exp_neg_integral_eq_one_sub_integral {a : ℝ → ℝ} {t : ℝ}
 
 /-- **Uniqueness for the linear survival equation.** If `a` is integrable on `[0, t]`, `t ≥ 0`,
 `a y` is integrable on `[0, t]`, and `y(s) = 1 + ∫_0^s a(u) y(u) du` for every `s ∈ [0, t]`,
-then `y(t) = exp(∫_0^t a)`. -/
+then `y(t) = exp(∫_0^t a)`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.1, Eqs. (17)–(18). -/
 theorem eq_exp_integral_of_eq_one_add_integral {a y : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (ha : IntervalIntegrable a volume 0 t)
     (hay : IntervalIntegrable (fun u => a u * y u) volume 0 t)
@@ -138,7 +150,12 @@ theorem eq_exp_integral_of_eq_one_add_integral {a y : ℝ → ℝ} {t : ℝ} (ht
 `Pr(T ≤ s + h | T > s) = h E[r_s | T > s] + o(h)`), with `H` integrable on `[0, t]`. Then
 `S(t) = exp(-∫_0^t H(u) / S(u) du)`, the exponential of minus the integrated conditional hazard
 `E[r_u | T > u] = H(u) / S(u)` (`S` is automatically positive, and the quotient is read as `0`
-where `S` vanishes). -/
+where `S` vanishes).
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.1, Eqs. (17)–(21). -/
 theorem survival_eq_exp_neg_integral_hazard {S H : ℝ → ℝ} {c t : ℝ} (hc : 0 ≤ c) (ht : 0 ≤ t)
     (hH : IntervalIntegrable H volume 0 t)
     (hHS : ∀ u ∈ Icc 0 t, 0 ≤ H u ∧ H u ≤ c * S u)
@@ -191,14 +208,23 @@ theorem survival_eq_exp_neg_integral_hazard {S H : ℝ → ℝ} {c t : ℝ} (hc 
 
 /-! ### The first point of a Cox process -/
 
-/-- **Integrated intensity of a rate path.** `m(t) = ∫_0^t ρ(u) du` for a rate path `ρ`. -/
+/-- **Integrated intensity of a rate path.** `m(t) = ∫_0^t ρ(u) du` for a rate path `ρ`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.2, Eq. (23). -/
 noncomputable def integratedIntensity (ρ : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ u in 0..t, ρ u
 
 /-- **First point of a Cox process.** Given a rate path `ρ ≥ 0` and the first point `e` of a
 unit-rate Poisson process on `[0, ∞)`, the first point of the Poisson process with intensity `ρ`
 obtained from it by the time change `m(t) = ∫_0^t ρ` is `inf {s ≥ 0 : e ≤ m(s)}`, which is `∞`
-when `m` never reaches `e`. -/
+when `m` never reaches `e`.
+
+Source: D. R. Cox, "Some statistical methods connected with series of events", Journal of
+the Royal Statistical Society, Series B 17 (1955), 129–157,
+doi:10.1111/j.2517-6161.1955.tb00188.x. -/
 noncomputable def coxFirstPoint (ρ : ℝ → ℝ) (e : ℝ) : ℝ≥0∞ :=
   ⨅ (s : ℝ≥0) (_ : e ≤ integratedIntensity ρ s), (s : ℝ≥0∞)
 
@@ -219,7 +245,11 @@ private lemma integratedIntensity_mono {ρ : ℝ → ℝ} (hρ0 : ∀ u, 0 ≤ �
 
 /-- **Survival event of the first point of a Cox process.** For a nonnegative locally integrable
 rate `ρ` and `t ≥ 0`, the first point exceeds `t` exactly when the integrated intensity at `t`
-is below the unit-rate clock `e`: `t < T ↔ m(t) < e`. -/
+is below the unit-rate clock `e`: `t < T ↔ m(t) < e`.
+
+Source: D. R. Cox, "Some statistical methods connected with series of events", Journal of
+the Royal Statistical Society, Series B 17 (1955), 129–157,
+doi:10.1111/j.2517-6161.1955.tb00188.x. -/
 theorem ofReal_lt_coxFirstPoint_iff {ρ : ℝ → ℝ} (hρ0 : ∀ u, 0 ≤ ρ u)
     (hρi : ∀ a b, IntervalIntegrable ρ volume a b) {e t : ℝ} (ht : 0 ≤ t) :
     ENNReal.ofReal t < coxFirstPoint ρ e ↔ integratedIntensity ρ t < e := by
@@ -267,7 +297,11 @@ variable {Ω 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒴]
 any measurable space `𝒴`, for example the path of a driving process) determines the
 intensity `u ↦ r(Y, u)`, jointly measurable with `0 ≤ r ≤ c`; the clock `E` is a
 standard exponential variable (`Pr(E > a) = e^{-a}` for `a ≥ 0`, the first point of a unit-rate
-Poisson process), independent of `Y`. -/
+Poisson process), independent of `Y`.
+
+Source: D. R. Cox, "Some statistical methods connected with series of events", Journal of
+the Royal Statistical Society, Series B 17 (1955), 129–157,
+doi:10.1111/j.2517-6161.1955.tb00188.x. -/
 structure IsCoxConstruction (μ : Measure Ω) (Y : Ω → 𝒴) (E : Ω → ℝ) (r : 𝒴 → ℝ → ℝ) (c : ℝ) :
     Prop where
   /-- The path information is a random variable. -/
@@ -286,7 +320,11 @@ structure IsCoxConstruction (μ : Measure Ω) (Y : Ω → 𝒴) (E : Ω → ℝ)
   rate_le : ∀ y u, r y u ≤ c
 
 /-- **First point of a Cox construction.** The first point of the Poisson process with
-intensity `u ↦ r(Y, u)`, driven by the exponential clock `E`. -/
+intensity `u ↦ r(Y, u)`, driven by the exponential clock `E`.
+
+Source: D. R. Cox, "Some statistical methods connected with series of events", Journal of
+the Royal Statistical Society, Series B 17 (1955), 129–157,
+doi:10.1111/j.2517-6161.1955.tb00188.x. -/
 noncomputable def coxTime (Y : Ω → 𝒴) (E : Ω → ℝ) (r : 𝒴 → ℝ → ℝ) (ω : Ω) : ℝ≥0∞ :=
   coxFirstPoint (r (Y ω)) (E ω)
 
@@ -307,7 +345,11 @@ private lemma survival_iff (h : IsCoxConstruction μ Y E r c) {t : ℝ} (ht : 0 
     ENNReal.ofReal t < coxTime Y E r ω ↔ integratedIntensity (r (Y ω)) t < E ω :=
   ofReal_lt_coxFirstPoint_iff (h.rate_nonneg _) (h.intervalIntegrable_rate _) ht
 
-/-- **The survival event is measurable.** -/
+/-- **The survival event is measurable.** For `t ≥ 0`, `{T > t}` is an event.
+
+Source: D. R. Cox, "Some statistical methods connected with series of events", Journal of
+the Royal Statistical Society, Series B 17 (1955), 129–157,
+doi:10.1111/j.2517-6161.1955.tb00188.x. -/
 theorem measurableSet_survival (h : IsCoxConstruction μ Y E r c) {t : ℝ} (ht : 0 ≤ t) :
     MeasurableSet {ω | ENNReal.ofReal t < coxTime Y E r ω} := by
   have : {ω | ENNReal.ofReal t < coxTime Y E r ω} =
@@ -320,7 +362,15 @@ theorem measurableSet_survival (h : IsCoxConstruction μ Y E r c) {t : ℝ} (ht 
 /-- **Cox survival, weighted by a function of the path.** For every bounded measurable `f` on the
 path space and `t ≥ 0`, `E[f(Y) 𝟙{T > t}] = E[f(Y) exp(-m_Y(t))]`, where
 `m_Y(t) = ∫_0^t r(Y, u) du`: given the path, the first point exceeds `t` with probability
-`exp(-m_Y(t))`. -/
+`exp(-m_Y(t))`.
+
+Source: D. R. Cox, "Some statistical methods connected with series of events", Journal of
+the Royal Statistical Society, Series B 17 (1955), 129–157,
+doi:10.1111/j.2517-6161.1955.tb00188.x;
+J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.2, Eq. (23). -/
 theorem integral_mul_indicator_survival [IsProbabilityMeasure μ]
     (h : IsCoxConstruction μ Y E r c) {f : 𝒴 → ℝ} (hf : Measurable f) {C : ℝ}
     (hfC : ∀ y, |f y| ≤ C) {t : ℝ} (ht : 0 ≤ t) :
@@ -363,7 +413,15 @@ theorem integral_mul_indicator_survival [IsProbabilityMeasure μ]
 
 /-- **Conditional survival given the path (Cox description).** For every measurable set `B` of
 paths and `t ≥ 0`, `Pr(T > t, Y ∈ B) = E[exp(-m_Y(t)); Y ∈ B]`: given the path,
-`Pr(T ≤ t | Y) = 1 - exp(-∫_0^t r(Y, u) du)`. -/
+`Pr(T ≤ t | Y) = 1 - exp(-∫_0^t r(Y, u) du)`.
+
+Source: D. R. Cox, "Some statistical methods connected with series of events", Journal of
+the Royal Statistical Society, Series B 17 (1955), 129–157,
+doi:10.1111/j.2517-6161.1955.tb00188.x;
+J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.2, Eq. (23). -/
 theorem measureReal_survival_inter [IsProbabilityMeasure μ] (h : IsCoxConstruction μ Y E r c)
     {B : Set 𝒴} (hB : MeasurableSet B) {t : ℝ} (ht : 0 ≤ t) :
     μ.real ({ω | ENNReal.ofReal t < coxTime Y E r ω} ∩ Y ⁻¹' B) =
@@ -389,7 +447,15 @@ theorem measureReal_survival_inter [IsProbabilityMeasure μ] (h : IsCoxConstruct
 
 /-- **Distribution of the first point of a Cox construction.** For `t ≥ 0`,
 `Pr(T ≤ t) = 1 - E[exp(-∫_0^t r(Y, u) du)]`: the conditional distribution given the path,
-averaged over all paths. -/
+averaged over all paths.
+
+Source: D. R. Cox, "Some statistical methods connected with series of events", Journal of
+the Royal Statistical Society, Series B 17 (1955), 129–157,
+doi:10.1111/j.2517-6161.1955.tb00188.x;
+J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.2, Eq. (24). -/
 theorem measureReal_le (h : IsCoxConstruction μ Y E r c) [IsProbabilityMeasure μ] {t : ℝ}
     (ht : 0 ≤ t) :
     μ.real {ω | coxTime Y E r ω ≤ ENNReal.ofReal t} =
@@ -405,7 +471,12 @@ theorem measureReal_le (h : IsCoxConstruction μ Y E r c) [IsProbabilityMeasure 
 `Pr(T > t) = exp(-∫_0^t E[r(Y, u) 𝟙{T > u}] / Pr(T > u) du)`: the survival probability is the
 exponential of minus the integrated conditional hazard `E[r(Y, u) | T > u]`. Unlike the Cox
 formula `Pr(T > t) = E[exp(-∫_0^t r(Y, u) du)]`, the expectation here is conditioned on survival
-and sits inside the exponential. -/
+and sits inside the exponential.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.1, Eq. (20), and Remark 1. -/
 theorem measureReal_survival_eq_exp_neg_integral_hazard [IsProbabilityMeasure μ]
     (h : IsCoxConstruction μ Y E r c) {t : ℝ} (ht : 0 ≤ t) :
     μ.real {ω | ENNReal.ofReal t < coxTime Y E r ω} =
@@ -512,31 +583,57 @@ end IsCoxConstruction
 
 /-- **Survival-restricted Laplace transform.** For a random variable `Z` and an event `A`,
 `M(s) = E[e^{-s Z} 𝟙_A]`: the moment-generating function of `-Z` under `μ` restricted to `A`.
-For a process `Z_t` and a random time `T`, `A = {T > t}` gives `𝓜_t(s) = E[e^{-s Z_t} 𝟙{T > t}]`. -/
+For a process `Z_t` and a random time `T`, `A = {T > t}` gives `𝓜_t(s) = E[e^{-s Z_t} 𝟙{T > t}]`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eq. (30). -/
 noncomputable def survivalMGF (μ : Measure Ω) (Z : Ω → ℝ) (A : Set Ω) (s : ℝ) : ℝ :=
   mgf (fun ω => -Z ω) (μ.restrict A) s
 
-/-- **Survival-restricted Laplace transform as an integral.** `M(s) = ∫_A e^{-s Z} dμ`. -/
+/-- **Survival-restricted Laplace transform as an integral.** `M(s) = ∫_A e^{-s Z} dμ`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eq. (30). -/
 theorem survivalMGF_eq (μ : Measure Ω) (Z : Ω → ℝ) (A : Set Ω) (s : ℝ) :
     survivalMGF μ Z A s = ∫ ω in A, exp (-s * Z ω) ∂μ := by
   simp only [survivalMGF, mgf, mul_neg, neg_mul]
 
-/-- **The transform at zero is the survival probability.** `M(0) = Pr(A)`. -/
+/-- **The transform at zero is the survival probability.** `M(0) = Pr(A)`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eqs. (30)–(31). -/
 theorem survivalMGF_zero (μ : Measure Ω) (Z : Ω → ℝ) (A : Set Ω) :
     survivalMGF μ Z A 0 = μ.real A := by
   rw [survivalMGF, mgf_zero']
   simp [Measure.real]
 
 /-- **Distribution function from the transform at zero.** For a probability measure and a
-measurable event `A = {T₀ > t}`, `Pr(T₀ ≤ t) = Pr(Aᶜ) = 1 - M(0)`. -/
+measurable event `A = {T₀ > t}`, `Pr(T₀ ≤ t) = Pr(Aᶜ) = 1 - M(0)`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eq. (31). -/
 theorem measureReal_compl_eq_one_sub_survivalMGF_zero {μ : Measure Ω} [IsProbabilityMeasure μ]
     (Z : Ω → ℝ) {A : Set Ω} (hA : MeasurableSet A) :
     μ.real Aᶜ = 1 - survivalMGF μ Z A 0 := by
   rw [survivalMGF_zero, measureReal_compl hA, probReal_univ]
 
-/-- **Conditional moments from derivatives of the transform.** If `E[e^{ε Z} 𝟙_A] < ∞` for some
-`ε > 0` (that is, `0` is interior to the set where `e^{-s Z} 𝟙_A` is integrable), then for every
-`k`, `∂_s^k M(0) / M(0) = E[(-Z)^k 𝟙_A] / Pr(A)`, the conditional moment `E[(-Z)^k | A]`. -/
+/-- **Conditional moments from derivatives of the transform.** If `E[e^{ε |Z|} 𝟙_A] < ∞` for
+some `ε > 0` (that is, `0` is interior to the set of `s` for which `e^{-s Z} 𝟙_A` is
+integrable), then for every
+`k`, `∂_s^k M(0) / M(0) = E[(-Z)^k 𝟙_A] / Pr(A)`, the conditional moment `E[(-Z)^k | A]`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eqs. (32)–(34). -/
 theorem iteratedDeriv_survivalMGF_zero_div {μ : Measure Ω} {Z : Ω → ℝ} {A : Set Ω}
     (h0 : 0 ∈ interior (integrableExpSet (fun ω => -Z ω) (μ.restrict A))) (k : ℕ) :
     iteratedDeriv k (survivalMGF μ Z A) 0 / survivalMGF μ Z A 0 =
