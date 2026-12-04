@@ -37,7 +37,7 @@ Write bidders `P, Q` and items `a, b`. (The Lean tests index both by `Bool`: `P`
 
 **7.2 (application).** `P` values only the pair, `v_P({a, b}) = 3`; `Q` wants any one item, `v_Q(S) = 2` for every nonempty `S`. Find the best integral welfare, show that half of the pair for `P` and half of each single item for `Q` is LP feasible, compute its objective, and conclude that no Walrasian equilibrium exists.
 
-**7.3 (challenge).** (a) In the market of 7.1, change the price of the unsold item `b` to `1`. Which condition fails? Then leave both items unsold at price `7/2` each: show that disjointness, nonnegative prices and demand hold, and compare the welfare with the first fractional point of 7.1. (b) One bidder values every bundle of two items at `−1`. Show that the empty allocation at zero prices is Walrasian, that the LP bound fails, and that the ordinary welfare theorem still holds. Which step of the proof breaks in each part?
+**7.3 (challenge).** (a) In the market of 7.1, change the price of the unsold item `b` to `1`. Which condition fails? Then leave both items unsold at price `7/2` each: show that disjointness, nonnegative prices and demand hold, and compare the welfare with the first fractional point of 7.1. (b) One bidder values every subset of the two-item set, including the empty bundle, at `−1`. Show that the empty allocation at zero prices is Walrasian, that the LP bound fails, and that the ordinary welfare theorem still holds. Which step of the proof breaks in each part?
 
 **Further exercise 7.4.** Bidder 1 is additive with value `2` per item; bidder 2 is unit-demand with `v₂(S) = 3` if `a ∈ S`, else `1` if `b ∈ S`, else `0`. Check that `A₁ = {b}`, `A₂ = {a}` with `p_a = 2`, `p_b = 1` is Walrasian and optimal.
 

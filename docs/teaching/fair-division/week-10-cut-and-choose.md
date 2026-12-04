@@ -50,7 +50,7 @@ Every answer below is a Lean example in [`CakeDivisionExercises.lean`](../../../
 
 **10.7.** The cutter is `D` from week 9 (height `1/2` on `(0, 1/2]`, `3/2` on `(1/2, 1]`) and the chooser is uniform. Run the protocol and give the cross-values.
 
-**10.8.** The cutter is uniform and the chooser is the right-half valuation (twice the length of the part of a set in `[1/2, 1]`). Let the cutter cut at any `y ∈ (1/2, 1)` instead of its sincere `1/2`. For which `y` does the chooser take `(y, 1]`? Show that the cutter can get any value below `3/4` but not `3/4` itself. Which guarantee survives insincere cutting?
+**10.8.** The cutter is uniform and the chooser is the right-half valuation (twice the length of the part of a set in `[1/2, 1]`). Let the cutter cut at any `y ∈ (1/2, 1)` instead of its sincere `1/2`. For which `y` does the chooser take `(y, 1]`? Show that the cutter can attain every value in `(1/2, 3/4)` but cannot attain `3/4` itself. Which guarantee survives insincere cutting?
 
 ## Worked solutions
 
@@ -69,7 +69,7 @@ Envy inequalities: `1/2 ≤ 1/2` and `1/2 ≤ 1/2` for the cutter, `3/8 < 5/8` (
 
 **10.4.** (a) The strict chooser would hold `[0, 1/4]` worth `3/8` and see `(1/4, 1]` worth `5/8`: not envy-free. (b) The tie chooser's cross-values stay `1/2`: envy-free. Lean: `strict_swap_not_isEnvyFree`, `tie_swap_isEnvyFree`.
 
-**10.5.** The strict chooser values `[0, 3/4]` at `3/4 + 1/8 = 7/8 ≥ 1/2` and takes it; the cutter gets `(3/4, 1]`, worth `1/2` to it. The allocation differs from 10.2 (the point `0` changes owner), but it is still envy-free: cross-values `1/2, 1/2` for the cutter and `1/8, 7/8` for the chooser. Envy-freeness depends on the cutter's half-cut, not on which half-cut. Lean: `strictChooser_eval_zero_threeQuarters`, `strict_cutAt_threeQuarters`, `strict_cutAt_threeQuarters_ne`, `strict_cutAt_threeQuarters_isEnvyFree`.
+**10.5.** The strict chooser values `[0, 3/4]` at `3/4 + 1/8 = 7/8 ≥ 1/2` and takes it; the cutter gets `(3/4, 1]`, worth `1/2` to it. The cutter changes from `[0, 1/4]` in 10.2 to `(3/4, 1]` here. The allocation differs, but it is still envy-free: cross-values `1/2, 1/2` for the cutter and `1/8, 7/8` for the chooser. Envy-freeness depends on the cutter's half-cut, not on which half-cut. Lean: `strictChooser_eval_zero_threeQuarters`, `strict_cutAt_threeQuarters`, `strict_cutAt_threeQuarters_ne`, `strict_cutAt_threeQuarters_isEnvyFree`.
 
 **10.6.** Every interval `(0, z]` has value `0` (if `z < 1/2`) or `1` (if `z ≥ 1/2`), so no `z` attains `1/2`. A Robertson–Webb valuation gives `{1/2}` measure `0`, but the point mass gives it `1`. Lean: `atom_supported`, `atom_no_halfCut`, `atom_not_rwValuation`.
 

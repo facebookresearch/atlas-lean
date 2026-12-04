@@ -6,14 +6,14 @@
 
 ## Two refinements of "maximize the product"
 
-The raw Nash product `∏ᵢ vᵢ(Aᵢ)` is `0` whenever some agent gets nothing it values, and then every allocation ties. Two refinements fix this.
+An allocation has raw Nash product `∏ᵢ vᵢ(Aᵢ) = 0` if any agent receives zero utility. If **every** allocation leaves at least one agent with zero utility, all raw products tie at zero. The following refinements distinguish outcomes in that case.
 
 - **Two-stage source rule** (Caragiannis, Kurokawa, Moulin, Procaccia, Shah and Wang, *The Unreasonable Fairness of Maximum Nash Welfare*, EC 2016, §3; ACM TEAC 7(3), 2019, Definition 3.1 and Algorithm 1, p. 12:8). Stage 1: choose a set `S` of agents of maximum size such that some allocation makes every member of `S` positive. Stage 2: among allocations giving every good to a member of `S`, maximize `∏_{i ∈ S} vᵢ(Aᵢ)`; agents outside `S` get nothing. Ties between several largest `S` may be broken arbitrarily.
 - **One-stage refinement.** Let `P(A)` be the set of agents with positive value and `W(A) = ∏_{i ∈ P(A)} vᵢ(Aᵢ)` (the empty product is `1`). `A` is selected if no allocation has more positive agents, and no allocation with the same number of positive agents has a larger `W`. Allocations with *different* positive sets of the same size compete on `W`.
 
 **Lean.** The source rule is `IsSourceMaxNashWelfareFor v S A` (for a fixed stage-1 choice `S`, with `IsSimultaneouslyPositive` and `IsLargestPositiveSet` for stage 1) and `IsSourceMaxNashWelfare` (for some `S`), in [`MaxNashWelfareSource.lean`](../../../MathlibExt/GameTheory/FairDivision/MaxNashWelfareSource.lean). The one-stage rule is `IsMaxNashWelfare`, with `positiveAgents` and `positiveWelfare`, in [`MaxNashWelfare.lean`](../../../MathlibExt/GameTheory/FairDivision/MaxNashWelfare.lean).
 
-**Worthless goods.** If no agent values any good positively, the largest positive set is empty and stage 2 has to give every good to nobody, which is possible only when there are no goods. The source rule is then undefined. `IsCompletedSourceMaxNashWelfare` adopts the harmless convention that in this case every allocation is selected (every bundle is worth `0` to everyone, so every allocation is EF1 and PO). The one-stage rule needs no convention: it selects every allocation.
+**Worthless goods.** If no agent positively values any good, the only feasible positive support is empty. When there is at least one good, no total owner map can send every good into that empty support, so the literal rule selects nothing. When there are no goods, the empty owner map already satisfies it. `IsCompletedSourceMaxNashWelfare` selects every allocation in the all-zero case: every bundle is worth `0` to everyone, so every allocation is EF1 and PO. The one-stage rule also selects every allocation.
 
 ## Main results (Lean theorems)
 
@@ -21,7 +21,7 @@ For nonnegative additive values:
 
 - Source rule (Theorem 3.2): `IsSourceMaxNashWelfareFor.isEF1`, `IsSourceMaxNashWelfareFor.isParetoOptimal`, `IsSourceMaxNashWelfare.isEF1`, `IsSourceMaxNashWelfare.isParetoOptimal`, and the packaged `exists_isCompletedSourceMaxNashWelfare_isEF1_isParetoOptimal` (at least one agent: the completed rule selects some allocation, and every selected allocation is EF1 and PO).
 - One-stage rule: `exists_isMaxNashWelfare` and `isParetoOptimal_of_isMaxNashWelfare` in [`MaxNashWelfare.lean`](../../../MathlibExt/GameTheory/FairDivision/MaxNashWelfare.lean); `isEF1_of_isMaxNashWelfare` and the exchange inequality `exchange_le` in [`MaxNashWelfareEF1.lean`](../../../MathlibExt/GameTheory/FairDivision/MaxNashWelfareEF1.lean).
-- Bridges: when some allocation makes everyone positive, the two rules select the same allocations (`isSourceMaxNashWelfareFor_univ_iff`); a one-stage allocation that keeps every good inside its positive set is a source outcome (`isSourceMaxNashWelfareFor_of_isMaxNashWelfare`); in general the rules differ (`exists_isSourceMaxNashWelfare_not_isMaxNashWelfare`).
+- Bridges: when some allocation makes everyone positive, `univ` is a feasible support and hence the only possible maximum-cardinality support. For this forced choice the two rules agree (`isSourceMaxNashWelfareFor_univ_iff`); a one-stage allocation that keeps every good inside its positive set is a source outcome (`isSourceMaxNashWelfareFor_of_isMaxNashWelfare`); in general the rules differ (`exists_isSourceMaxNashWelfare_not_isMaxNashWelfare`).
 
 ## Why MNW is Pareto optimal and EF1
 

@@ -13,6 +13,7 @@ import Mathlib.Tactic.NormNum
 import MathlibExtTest.GameTheory.FairDivision.DraftExercises
 import MathlibExtTest.GameTheory.FairDivision.CakeDivisionExercises
 import MathlibExt.GameTheory.FairDivision.RoundRobin
+import MathlibExt.GameTheory.FairDivision.TwoAgentEFX
 import MathlibExt.GameTheory.FairDivision.MaxNashWelfareSource
 import MathlibExtTest.GameTheory.FairDivision.SelfridgeConway
 import MathlibExt.GameTheory.FairDivision.RentalHarmony
@@ -41,6 +42,11 @@ example : IsEF1 heavy split ∧ ¬ IsEFX heavy split := heavy_isEF1_not_isEFX
 example : IsEFX unitWeight split ∧ ¬ IsEF unitWeight split ∧ ¬ IsProportional unitWeight split :=
   units_isEFX_not_isEF_not_isProportional
 example : IsEFXPositive withZero split ∧ ¬ IsEFX withZero split := zero_isEFXPositive_not_isEFX
+
+-- On the same heavy profile, another complete allocation *is* all-goods EFX. The earlier
+-- example refutes a converse for a fixed allocation, not EFX existence for the profile.
+example : ∃ A : Fin 3 → Fin 2, IsEFX heavy A :=
+  exists_isEFX_fin_two heavy (fun i g => by unfold heavy; split_ifs <;> norm_num)
 
 -- The one-good economy can select the agent who values the good at one, even though the
 -- other agent values it at two. Fairness is proved for this tie choice as well.
@@ -120,10 +126,15 @@ example : let A := roundRobinAllocation (Equiv.refl (Fin 2)) picks
 example : ¬ IsEF heavy split := fun h => heavy_isEF1_not_isEFX.2
   (isEF_to_isEFX heavy split (fun i g => by unfold heavy; split_ifs <;> norm_num) h)
 
-example : (∃ A, IsCompletedSourceMaxNashWelfare heavy A) ∧
+theorem completedMNW {ι γ : Type*} [Finite ι] [Fintype γ] [DecidableEq γ] [DecidableEq ι]
+    [Nonempty ι] (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) :
+    (∃ A, IsCompletedSourceMaxNashWelfare v A) ∧
+    ∀ A, IsCompletedSourceMaxNashWelfare v A → IsEF1 v A ∧ IsParetoOptimal v A :=
+  exists_isCompletedSourceMaxNashWelfare_isEF1_isParetoOptimal hv
+
+theorem heavyCompletedMNW : (∃ A, IsCompletedSourceMaxNashWelfare heavy A) ∧
     ∀ A, IsCompletedSourceMaxNashWelfare heavy A → IsEF1 heavy A ∧ IsParetoOptimal heavy A :=
-  exists_isCompletedSourceMaxNashWelfare_isEF1_isParetoOptimal
-    (fun i g => by unfold heavy; split_ifs <;> norm_num)
+  completedMNW heavy (fun i g => by unfold heavy; split_ifs <;> norm_num)
 
 -- Removing a chore can increase the value of the target bundle, including one's own.
 example (A : Unit → Unit) : ¬ IsEF1 (fun (_ _ : Unit) => (-1 : ℝ)) A := by
@@ -136,7 +147,11 @@ example (A : Unit → Unit) : ¬ IsEF1 (fun (_ _ : Unit) => (-1 : ℝ)) A := by
 example : ¬ Nonempty (Unit → Fin 0) := fun ⟨A⟩ => (A ()).elim0
 
 open RobertsonWebb in
-example : let A := cutAndChoose ![cutter, tieChooser]
+theorem tieAllocation : cutAndChoose ![cutter, tieChooser] =
+    ![Set.Ioc (1 / 4) 1, Set.Icc 0 (1 / 4)] := cutAndChoose_tie
+
+open RobertsonWebb in
+theorem tieValues : let A := cutAndChoose ![cutter, tieChooser]
     cutter.measure.real (A 0) = 1 / 2 ∧ cutter.measure.real (A 1) = 1 / 2 ∧
     tieChooser.measure.real (A 0) = 1 / 2 ∧ tieChooser.measure.real (A 1) = 1 / 2 := tie_crossValues
 
@@ -149,6 +164,74 @@ open MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction in
 example {ι M : Type*} [Fintype ι] [Fintype M] {v : ι → Finset M → ℝ} {A B : ι → Finset M}
     {p : M → ℝ} (h : IsWalrasian v A p) (hb : Set.univ.PairwiseDisjoint B) :
     ∑ i, v i (B i) ≤ ∑ i, v i (A i) := h.sum_le hb
+
+section CakeControls
+open RobertsonWebb
+
+-- B.5: the general protocol proof and the four computed comparisons have different inputs.
+theorem strictFairByProtocol : IsEnvyFree ![cutter, strictChooser]
+    (cutAndChoose ![cutter, strictChooser]) := cutAndChoose_isEnvyFree _
+
+theorem strictFairByValues : IsEnvyFree ![cutter, strictChooser]
+    (cutAndChoose ![cutter, strictChooser]) := strict_isEnvyFree
+
+-- D.11: empty shares pass every envy comparison, but fail the half-share bound.
+theorem emptyCakeControl (V : Fin 2 → RWValuation) :
+    IsEnvyFree V (fun _ => ∅) ∧ ¬ RobertsonWebb.IsProportional V (fun _ => ∅) := by
+  refine ⟨fun _ _ => le_rfl, fun h => ?_⟩
+  have h0 := h 0
+  norm_num [MeasureTheory.measureReal_empty] at h0
+
+end CakeControls
+
+section RentControls
+open RentalHarmony MathlibExtTest.GameTheory.FairDivision.RentalHarmony
+
+-- C.8: discharge the hypotheses of the existence theorem, not just the equal-price example.
+theorem thresholdRent : ∃ p ∈ priceSimplex (Fin 2), ∃ σ : Equiv.Perm (Fin 2),
+    ∀ i, σ i ∈ thresholdDemand ![1 / 3, 2 / 3] i p :=
+  exists_prices_perm_mem_demand (thresholdDemand _)
+    (fun i p _ => thresholdDemand_nonempty _ i p) (thresholdDemand_closed _)
+    (thresholdDemand_miserly _ (fun i => by fin_cases i <;> norm_num))
+
+-- D.13: each preference profile rules out every permutation, not just a proposed price.
+theorem rentWithoutMiserliness :
+    (∀ p (σ : Equiv.Perm (Fin 2)), ¬ ∀ i, σ i ∈ constFavorite i p) ∧
+    ¬ ∀ i, ∀ p ∈ priceSimplex (Fin 2), ∀ j, p j = 0 → ∀ k ∈ constFavorite i p, p k = 0 :=
+  ⟨constFavorite_no_harmony, constFavorite_not_miserly⟩
+
+theorem rentWithoutClosedness :
+    (∀ p (σ : Equiv.Perm (Fin 2)), ¬ ∀ i, σ i ∈ openSwitch i p) ∧
+    ¬ ∀ i j, IsClosed {p | p ∈ priceSimplex (Fin 2) ∧ j ∈ openSwitch i p} :=
+  ⟨openSwitch_no_harmony, openSwitch_not_closed⟩
+
+end RentControls
+
+section MarketControl
+open MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
+
+-- D.12: the only bidder values the only item at one. At price two it demands the empty bundle.
+private def marketValue (_ : Unit) (S : Finset Unit) : ℝ := if () ∈ S then 1 else 0
+
+theorem unsoldMarketControl :
+    Set.univ.PairwiseDisjoint (fun _ : Unit => (∅ : Finset Unit)) ∧
+    (∀ _ : Unit, (0 : ℝ) ≤ 2) ∧
+    (∀ (i : Unit) (S : Finset Unit), marketValue i S - ∑ _ ∈ S, (2 : ℝ) ≤ marketValue i ∅) ∧
+    ¬ IsWalrasian marketValue (fun _ => ∅) (fun _ => 2) := by
+  refine ⟨fun _ _ _ _ _ => Finset.disjoint_empty_left _, fun _ => by norm_num, ?_, ?_⟩
+  · intro i S
+    by_cases h : () ∈ S
+    · have hs : S = {()} := by ext x; cases x; simp [h]
+      rw [hs]; norm_num [marketValue]
+    · have hs : S = ∅ := by ext x; cases x; simp [h]
+      rw [hs]; norm_num [marketValue]
+  · intro heq
+    have h := heq.unallocated_price_eq_zero () (fun _ => Finset.notMem_empty _)
+    norm_num at h
+
+theorem unsoldLosesWelfare : marketValue () ∅ < marketValue () {()} := by norm_num [marketValue]
+
+end MarketControl
 
 end FurtherChecks
 
