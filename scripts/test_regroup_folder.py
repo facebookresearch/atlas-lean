@@ -1712,6 +1712,36 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(self.snapshot(fixture), before)
                 self.assertEqual(fixture.status(), "")
 
+    def test_a_folder_the_copy_takes_through_a_symbolic_link_is_refused(self) -> None:
+        # The moved page's folder of implementation notes, .implementation-notes/<its node id>/, is a symbolic link to
+        # a folder outside the repository. `autoform move` carries no such folder for a page, but the narrowed copy
+        # takes it whole and never follows a link: every run that makes the copy refuses, nothing written, and no file
+        # of the linked folder is read into the checkout. --whole-vault, which makes no copy, moves as `autoform move`
+        # does and leaves the link as it is.
+        fixture = Fixture(self)
+        outside = fixture.root.parent / f"{fixture.root.name}-outside"
+        outside.mkdir()
+        self.addCleanup(shutil.rmtree, outside, True)
+        (outside / "note.md").write_text("A secret outside the repository.\n")
+        notes = fixture.root / "blueprint" / ".implementation-notes" / FIRST_1
+        notes.parent.mkdir(parents=True)
+        notes.symlink_to(outside, target_is_directory=True)
+        fixture.base = fixture.commit("a linked folder of notes")
+        before = self.snapshot(fixture)
+        for extra in (("--dry-run",), ("--whole-vault", "--dry-run"), ()):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f".implementation-notes/{FIRST_1}/note.md: reached through a symbolic link",
+                              result.stderr)
+                self.assertIn("(nothing written in the checkout)", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+        result = fixture.tool(*NEST, "--whole-vault", "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(notes.is_symlink())
+        self.assertFalse([path for path, data in self.snapshot(fixture).items() if b"A secret" in data])
+
     def test_sigterm_and_sighup_roll_the_apply_back(self) -> None:
         for name in ("SIGTERM", "SIGHUP"):
             for extra in ((), ("--whole-vault",)):
@@ -2115,6 +2145,54 @@ class LinksSignalsAndLedger(unittest.TestCase):
             self.assertIn(f"--fragment {named}: ", result.stderr)
             self.assertIn(why, result.stderr)
 
+    def test_fragment_refuses_a_fragment_a_merge_brought_in_while_origin_main_lags(self) -> None:
+        # The branch merges a newer main that carries a fragment, but the local origin/main still names the older
+        # commit, so nothing marks that fragment as published and it is the only one the base lacks. --fragment naming
+        # it is refused in every mode, naming the merge that brought it in and saying to fetch origin/main first, and
+        # so is the run without --fragment. Once origin/main is current, the run writes the branch's own fragment, and
+        # a later run names that one, which a commit of the branch added.
+        fixture = Fixture(self)
+        old = fixture.base
+        fixture.write("notes.txt", "A change of the branch.\n")
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "the branch's own change")
+        name = f"{datetime.now(timezone.utc) - timedelta(days=1):%Y%m%dT%H%M%S}Z-elsewhere.jsonl"
+        text = ('{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                '"article_id": "af_000000000000000000000fff"}\n')
+        fixture.git("checkout", "-q", "-b", "mainline", old)
+        fixture.write(f"scripts/card-moves.d/{name}", text)
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "main merges another change")
+        newer = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("checkout", "-q", "main")
+        fixture.git("merge", "-q", "--no-edit", newer)
+        merge = fixture.git("rev-parse", "HEAD").strip()
+        self.assertEqual(fixture.git("rev-parse", "refs/remotes/origin/main").strip(), old)
+        before = self.snapshot(fixture)
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, "--fragment", name, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"--fragment {name}: the merge {merge[:12]} brought it in from {newer[:12]}",
+                              result.stderr)
+                self.assertIn("fetch origin/main first", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+        default = fixture.tool(*NEST, "--plan-only")
+        self.assertEqual(default.returncode, 1, default.stdout + default.stderr)
+        self.assertIn("if they came from main, fetch origin/main first", default.stderr)
+        fixture.git("update-ref", "refs/remotes/origin/main", newer)
+        made = fixture.tool(*NEST, "--skip-checks")
+        self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+        ours = next(path.name for path in (fixture.root / "scripts/card-moves.d").iterdir() if path.name != name)
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "the branch's first regroup")
+        named = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other", "--fragment", ours,
+                             "--plan-only")
+        self.assertEqual(named.returncode, 0, named.stdout + named.stderr)
+        self.assertIn(f"the fragment named by --fragment, scripts/card-moves.d/{ours},", named.stdout)
+        self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+
     def test_a_ledger_tree_git_cannot_read_is_refused_never_taken_for_an_absence(self) -> None:
         # origin/main resolves, but the tree of its scripts/card-moves.d is gone from the object store: git exits
         # non-zero. That is no confirmed absence of fragments; every mode refuses, naming the ref.
@@ -2149,11 +2227,11 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(fixture.status(), "")
 
     def test_a_published_regroup_fragment_merged_while_origin_main_lags_keeps_its_bytes(self) -> None:
-        # The independent review's fixture: a regroup's fragment lands on main (upstream/main); a fork's origin/main
-        # still names the older commit; the topic branch gets a real merge of the newer main; then a second regroup
-        # with the default --base. upstream/main is a remote's main, so the fragment is published: the run writes its
-        # own beside it, and the published fragment keeps its bytes and passes the check against that main. With no
-        # ref holding it (upstream/main removed), the run is refused instead.
+        # A regroup's fragment lands on main (upstream/main); a fork's origin/main still names the older commit; the
+        # topic branch gets a real merge of the newer main; then a second regroup with the default --base. upstream/main
+        # is a remote's main, so the fragment is published: the run writes its own beside it, and the published fragment
+        # keeps its bytes and passes the check against that main. With no ref holding it (upstream/main removed), the
+        # run is refused instead.
         fixture = Fixture(self)
         old = fixture.base
         fixture.git("branch", "topic", old)
@@ -2183,9 +2261,9 @@ class LinksSignalsAndLedger(unittest.TestCase):
         self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_an_unreadable_ledger_tree_of_a_newer_main_refuses_plan_and_apply(self) -> None:
-        # The independent review's fixture: main publishes a fragment, the topic branch starts there, main then adds
-        # another; origin/main resolves to that tip, whose scripts/card-moves.d tree object is held away, so git
-        # ls-tree exits 128. With --base the older commit, --plan-only and the apply refuse, writing nothing.
+        # Main publishes a fragment, the topic branch starts there, main then adds another; origin/main resolves to that
+        # tip, whose scripts/card-moves.d tree object is held away, so git ls-tree exits 128. With --base the older
+        # commit, --plan-only and the apply refuse, writing nothing.
         fixture = Fixture(self)
         old = fixture.base
         made = fixture.tool(*NEST)
@@ -2216,7 +2294,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(self.snapshot(fixture), snapshot)
 
     def test_a_section_holding_only_an_emptied_subsection_loses_its_heading(self) -> None:
-        # The independent review's fixture: "## Late" holds only "### Its only subsection", whose one item moves.
+        # A section, "## Late", holds only "### Its only subsection", whose one item moves.
         readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
         for extra in ((), ("--whole-vault",)):
             with self.subTest(extra=extra):
@@ -2253,10 +2331,9 @@ class LinksSignalsAndLedger(unittest.TestCase):
         return name, text, upstream
 
     def test_a_run_is_refused_while_a_merge_cherry_pick_revert_or_rebase_is_in_progress(self) -> None:
-        # The independent review's fixtures: a real `git merge --no-ff --no-commit upstream/main`, and an octopus one
-        # (`... notes upstream/main`, two ids in MERGE_HEAD, the published fragment in the second), each with
-        # --base upstream/main~1 and no origin/main. The staged fragment is published, never the branch's: every
-        # mode refuses, nothing written, the staged bytes kept.
+        # A real `git merge --no-ff --no-commit upstream/main`, and an octopus one (`... notes upstream/main`, two ids
+        # in MERGE_HEAD, the published fragment in the second), each with --base upstream/main~1 and no origin/main. The
+        # staged fragment is published, never the branch's: every mode refuses, nothing written, the staged bytes kept.
         for octopus in (False, True):
             with self.subTest(octopus=octopus):
                 fixture = Fixture(self)
@@ -2358,9 +2435,9 @@ class LinksSignalsAndLedger(unittest.TestCase):
         self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 1)
 
     def test_a_pending_merge_of_upstream_is_refused_whether_origin_main_is_stale_or_absent(self) -> None:
-        # The independent review's fixture (merging.py): upstream publishes a regroup's fragment; the topic branch
-        # diverges, then `git merge --no-ff --no-commit upstream/main` stages that fragment, absent from HEAD; origin/main
-        # is stale (the old base) or absent; --base upstream/main~1. Plan and apply refuse; the fragment keeps its bytes.
+        # Upstream publishes a regroup's fragment; the topic branch diverges, then `git merge --no-ff --no-commit
+        # upstream/main` stages that fragment, absent from HEAD; origin/main is stale (the old base) or absent; --base
+        # upstream/main~1. Plan and apply refuse; the fragment keeps its bytes.
         for origin in ("present", "absent"):
             with self.subTest(origin=origin):
                 fixture = Fixture(self)
@@ -2394,9 +2471,8 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_a_pending_octopus_merge_is_refused_whichever_parent_carries_the_fragment(self) -> None:
-        # The independent review's fixture (multiple-merge-parents.py): `git merge --no-ff --no-commit notes
-        # upstream/main` writes two ids to MERGE_HEAD, the published fragment in the second; origin/main is the old
-        # base; default --base. The run refuses; the fragment keeps its bytes.
+        # `git merge --no-ff --no-commit notes upstream/main` writes two ids to MERGE_HEAD, the published fragment in
+        # the second; origin/main is the old base; default --base. The run refuses; the fragment keeps its bytes.
         fixture = Fixture(self)
         base = fixture.base
         fixture.git("branch", "topic", base)
@@ -2428,9 +2504,9 @@ class LinksSignalsAndLedger(unittest.TestCase):
         self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_a_staged_published_fragment_with_a_literal_or_tracking_base_gets_a_new_fragment_beside_it(self) -> None:
-        # The independent review's fixture (source-controls.py): upstream's fragment checked out (staged, no operation
-        # in progress), the branch's upstream set to upstream/main, --base upstream/main~1 or its shorthand
-        # @{upstream}~1. Both spellings plan and apply alike: a new fragment; the staged one keeps its bytes.
+        # Upstream's fragment checked out (staged, no operation in progress), the branch's upstream set to
+        # upstream/main, --base upstream/main~1 or its shorthand @{upstream}~1. Both spellings plan and apply alike: a
+        # new fragment; the staged one keeps its bytes.
         for base in ("upstream/main~1", "@{upstream}~1"):
             with self.subTest(base=base):
                 fixture = Fixture(self)
@@ -2452,9 +2528,8 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_an_origin_main_commit_that_cannot_be_read_refuses_plan_and_apply(self) -> None:
-        # The independent review's fixture (source-controls.py): origin/main names upstream's tip, whose commit object
-        # is held away (ref, trees, file and base intact); its fragment is staged; --base the older commit. Plan and
-        # apply refuse; the staged fragment keeps its bytes.
+        # origin/main names upstream's tip, whose commit object is held away (ref, trees, file and base intact); its
+        # fragment is staged; --base the older commit. Plan and apply refuse; the staged fragment keeps its bytes.
         fixture = Fixture(self)
         old = fixture.base
         name, text, tip = self.upstream_with_a_fragment(fixture)
@@ -2473,10 +2548,10 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(fragment.read_text(), text)
 
     def test_a_merge_begun_after_preflight_leaves_the_published_fragment_alone(self) -> None:
-        # The independent review's fixture (late-merge.py): after preflight, right as build_scratch (narrow) or
-        # placeholders (--whole-vault) starts, `git merge --no-ff --no-commit upstream/main` stages a published
-        # fragment. Without --fragment the run writes its own new fragment; with --fragment naming the branch's own,
-        # it refuses at the ledger write and rolls back. The published fragment keeps its bytes.
+        # After preflight, right as build_scratch (narrow) or placeholders (--whole-vault) starts, `git merge --no-ff
+        # --no-commit upstream/main` stages a published fragment. Without --fragment the run writes its own new
+        # fragment; with --fragment naming the branch's own, it refuses at the ledger write and rolls back. The
+        # published fragment keeps its bytes.
         for named in (False, True):
             for extra, function in (((), "build_scratch"), (("--whole-vault",), "placeholders")):
                 with self.subTest(named=named, extra=extra):
@@ -2519,9 +2594,9 @@ class LinksSignalsAndLedger(unittest.TestCase):
                         self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_a_pull_request_s_own_pushed_branch_is_no_publication(self) -> None:
-        # The independent review's case: the topic branch tracks origin/topic; the first regroup is committed and
-        # pushed there, not on main. A second default run refuses (one fragment per pull request); with --fragment it
-        # adds to the pushed fragment, and card_moves.py check --base origin/main passes.
+        # The topic branch tracks origin/topic; the first regroup is committed and pushed there, not on main. A second
+        # default run refuses (one fragment per pull request); with --fragment it adds to the pushed fragment, and
+        # card_moves.py check --base origin/main passes.
         for extra in ((), ("--whole-vault",)):
             with self.subTest(extra=extra):
                 fixture = Fixture(self)
@@ -2587,10 +2662,9 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertIn(f"--fragment {name}: a fragment upstream/main has, published", named.stderr)
 
     def test_a_second_regroup_on_a_pushed_pull_request_names_its_fragment(self) -> None:
-        # The independent review's fixture (topic-upstream.py): topic tracks origin/topic, the first regroup committed
-        # and pushed there, origin/main unchanged. A follow-up regroup, independent of the first or nested inside its
-        # new folder, is refused by default and plans with --fragment; the fragment keeps its bytes and the check
-        # against main passes.
+        # The topic branch tracks origin/topic, the first regroup committed and pushed there, origin/main unchanged. A
+        # follow-up regroup, independent of the first or nested inside its new folder, is refused by default and plans
+        # with --fragment; the fragment keeps its bytes and the check against main passes.
         for follow in (("nest", "Algebra/groups/big-topic", "first-3.md", "--title", "Other"),
                        ("nest", "Algebra/groups/big-topic/nested", "first-1.md", "--title", "Deeper")):
             with self.subTest(follow=follow):
@@ -2622,9 +2696,8 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_an_unreadable_upstream_main_refuses_by_default_and_named(self) -> None:
-        # The independent review's fixture (topic-upstream.py): the branch tracks upstream/main, whose commit object
-        # is held away while the ref stays; its fragment is staged. The default plan and a named apply both refuse,
-        # naming upstream/main; the staged bytes stay.
+        # The branch tracks upstream/main, whose commit object is held away while the ref stays; its fragment is staged.
+        # The default plan and a named apply both refuse, naming upstream/main; the staged bytes stay.
         fixture = Fixture(self)
         base = fixture.base
         name, text, tip = self.upstream_with_a_fragment(fixture)
@@ -2708,10 +2781,10 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(fixture.status(), "")
 
     def test_a_fork_base_by_parent_or_reflog_protects_upstream_s_merged_fragment(self) -> None:
-        # The independent review's fixture (selection-controls.py): a fork; upstream/main advances (with a reflog) to
-        # a commit carrying a fragment; topic merges it and tracks its own pushed origin/topic; --base names the older
-        # upstream commit as upstream/main~1 or as upstream/main@{1}. The default plan writes a new fragment; the named
-        # apply is refused; the published bytes stay and the check against upstream passes.
+        # A fork: upstream/main advances (with a reflog) to a commit carrying a fragment; topic merges it and tracks its
+        # own pushed origin/topic; --base names the older upstream commit as upstream/main~1 or as upstream/main@{1}.
+        # The default plan writes a new fragment; the named apply is refused; the published bytes stay and the check
+        # against upstream passes.
         for expr in ("upstream/main~1", "upstream/main@{1}"):
             with self.subTest(expr=expr):
                 fixture = Fixture(self)
@@ -2783,12 +2856,11 @@ class LinksSignalsAndLedger(unittest.TestCase):
                     self.assertEqual(len(fragment.read_text().splitlines()), 3)
 
     def test_a_trunk_only_upstream_and_a_single_branch_topic_clone_refuse_appending(self) -> None:
-        # The independent review's fixtures (fallback-controls.py). A: a real upstream whose only branch, and default,
-        # is trunk, publishing the first regroup's fragment; the PR branches from upstream/trunk, untracked and then
-        # tracking it. B: a `clone --shared --single-branch` of a checkout on the PR's topic, whose origin/HEAD names
-        # origin/topic and which has no origin/main, tracked and then with its tracking unset. Neither can tell what
-        # is published: every default run and every --fragment refuses, the fragment keeps its bytes, and the
-        # published ledger still checks.
+        # Two checkouts. A: a real upstream whose only branch, and default, is trunk, publishing the first regroup's
+        # fragment; the PR branches from upstream/trunk, untracked and then tracking it. B: a `clone --shared
+        # --single-branch` of a checkout on the PR's topic, whose origin/HEAD names origin/topic and which has no
+        # origin/main, tracked and then with its tracking unset. Neither can tell what is published: every default run
+        # and every --fragment refuses, the fragment keeps its bytes, and the published ledger still checks.
         follow = ("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other")
         again = ("nest", "Algebra/groups/big-topic/nested", "first-1.md", "--title", "Deeper")
         scratch = Path(tempfile.mkdtemp(prefix="regroup-remotes-"))
@@ -2908,6 +2980,46 @@ class LinksSignalsAndLedger(unittest.TestCase):
                     self.assertEqual(self.snapshot(fixture), before)
                     self.assertTrue(path.is_symlink())
                     self.assertEqual(fixture.status(), "")
+
+    def test_a_field_nest_keeps_the_taxonomy_s_line_endings(self) -> None:
+        # scripts/taxonomy.json written with CRLF: a field nest previews and writes the same edit as for the file
+        # written with LF, and the file keeps CRLF throughout. A file whose lines end in both is refused in every mode
+        # before anything is written.
+        arguments = ("nest", "Algebra/polynomials", "topic-a", "single.md", "--title", "Several variables",
+                     "--description", "Polynomials in several variables.", "--skip-checks")
+
+        def previewed(result: subprocess.CompletedProcess) -> list[str]:
+            lines = result.stdout.split("scripts/taxonomy.json:\n", 1)[1].splitlines()
+            return lines[:next(number for number, line in enumerate(lines) if not line.startswith("  "))]
+
+        lf = Fixture(self)
+        dry = lf.tool(*arguments, "--dry-run")
+        self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
+        self.assertEqual(lf.tool(*arguments).returncode, 0)
+        wanted = (lf.root / "scripts/taxonomy.json").read_bytes()
+        for mixed in (False, True):
+            with self.subTest(mixed=mixed):
+                fixture = Fixture(self)
+                path = fixture.root / "scripts" / "taxonomy.json"
+                path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n", 1 if mixed else -1))
+                fixture.base = fixture.commit("the taxonomy with CRLF line endings")
+                before = self.snapshot(fixture)
+                if mixed:
+                    for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+                        result = fixture.tool(*arguments, *extra)
+                        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                        self.assertIn("scripts/taxonomy.json: its lines do not all end alike", result.stderr)
+                        self.assertEqual(self.snapshot(fixture), before)
+                    continue
+                preview = fixture.tool(*arguments, "--dry-run")
+                self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+                self.assertEqual(previewed(preview), previewed(dry))
+                result = fixture.tool(*arguments)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("wrote scripts/taxonomy.json", result.stdout)
+                data = path.read_bytes()
+                self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
+                self.assertEqual(data.replace(b"\r\n", b"\n"), wanted)
 
     def test_a_signal_ignored_when_the_run_starts_stays_ignored(self) -> None:
         # As under nohup: SIGHUP ignored before the run. A hangup during the apply does not stop it.
