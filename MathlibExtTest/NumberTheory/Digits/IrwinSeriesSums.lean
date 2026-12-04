@@ -99,7 +99,8 @@ example (v : ℕ → ℕ → ℝ) (hv : ComplementaryMomentRecurrence 2 1 v) :
     cases m with
     | zero => simp
     | succ m =>
-      rw [if_pos (by omega), hv0 (m + 1) (by omega), if_neg (Nat.succ_ne_zero m), sub_zero,
+      rw [ite_eq_left (by omega : 1 ≤ m + 1), hv0 (m + 1) (by omega),
+        ite_eq_right (Nat.succ_ne_zero m), sub_zero,
         show (1 : ℝ) + 1 = 2 by norm_num, pow_succ', one_div, inv_pow]
       field_simp
   have hgeom : HasSum (fun m : ℕ => (1 / 2 : ℝ) ^ m - if m = 0 then (1 : ℝ) else 0) 1 := by

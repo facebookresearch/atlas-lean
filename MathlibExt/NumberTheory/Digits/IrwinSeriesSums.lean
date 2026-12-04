@@ -136,7 +136,7 @@ private theorem ordinaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d < b) 
     have h0 := integral_irwinMeasure_zero b d hb hd (fun y => y ^ m) (hmeas m) (hbdd m)
     rw [hmul 0 m, zero_pow (by omega), zero_add, hsum_split 0 m] at h0
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
-    rw [← mul_assoc, ← pow_succ', mul_one_div_cancel hbR, one_mul] at hmulb
+    rw [← mul_assoc, ← pow_succ', ← mul_assoc, mul_one_div_cancel hbR, one_mul] at hmulb
     linarith only [hmulb]
   · intro j hj m
     have h0 := integral_irwinMeasure_succ b d hb hd (fun y => y ^ m) (hmeas m) (hbdd m) j hj
@@ -314,7 +314,6 @@ private theorem complementaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d 
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
     rw [← mul_assoc, ← pow_succ', mul_add, ← mul_assoc, mul_one_div_cancel hbR, one_mul,
       ← mul_assoc, mul_one_div_cancel hbR, one_mul] at hmulb
-    simp only [Nat.cast_pow]
     linarith only [hmulb]
 
 private theorem complementaryMomentRecurrence_unique (b d : ℕ) (hb : 1 < b)
@@ -501,8 +500,9 @@ private theorem irwinSum_hasSum_prefix (b d : ℕ) (hb : 1 < b) (hd : d < b)
     have hz : ∀ m ∉ Finset.Ico 1 (b ^ (l - 1)), f₁ m = 0 := by
       intro m hm
       dsimp only [f₁]
-      rw [if_neg (fun h => hm h.1)]
-    have hs := hasSum_sum_of_ne_finset_zero hz
+      rw [ite_eq_right (fun h => hm h.1)]
+    have hs : HasSum f₁ (∑ m ∈ Finset.Ico 1 (b ^ (l - 1)), f₁ m) :=
+      hasSum_sum_of_ne_finset_zero hz
     have heq : (∑ m ∈ Finset.Ico 1 (b ^ (l - 1)), f₁ m) =
         ∑ n ∈ Finset.Ico 1 (b ^ (l - 1)),
           if digitCount b d n = k then (1 : ℝ) / n else 0 := by
@@ -621,6 +621,7 @@ public theorem irwinSum_orderedHasSum_alternating
       rwa [hcongr] at hOrd
     · simp only [g, hnk, ↓reduceIte]
       rw [orderedHasSum_iff]
+      simp only [Finset.sum_const_zero]
       exact tendsto_const_nhds
   have hsum := orderedHasSum_drop_zero _ _
     (orderedHasSum_sum (Finset.Ico (b ^ (l - 1)) (b ^ l)) g _ heach)
@@ -812,7 +813,7 @@ private theorem irwinSum_succ_lt (b d k : ℕ) (hb : 1 < b) (hd : d < b)
       dsimp only [f]
       simp only [Nat.sub_self, pow_zero, pow_one]
       split_ifs with hm
-      · refine Finset.sum_congr rfl fun n hn => by rw [if_pos (hk_le n hn)]
+      · refine Finset.sum_congr rfl fun n hn => by rw [ite_eq_left (hk_le n hn)]
       · rfl
     have hC : ((∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
           if digitCount b d n = k then (1 : ℝ) / n else 0) +
@@ -822,7 +823,7 @@ private theorem irwinSum_succ_lt (b d k : ℕ) (hb : 1 < b) (hd : d < b)
       dsimp only [C]
       simp only [Nat.sub_self, pow_zero, pow_one, Finset.Ico_self, Finset.sum_empty, zero_add]
       congr 1
-      refine Finset.sum_congr rfl fun n hn => by rw [if_pos (hk_le n hn)]
+      refine Finset.sum_congr rfl fun n hn => by rw [ite_eq_left (hk_le n hn)]
     rw [hfun] at hf_raw
     rwa [show (irwinSum b d k -
         (∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
@@ -843,7 +844,7 @@ private theorem irwinSum_succ_lt (b d k : ℕ) (hb : 1 < b) (hd : d < b)
       dsimp only [g]
       simp only [Nat.sub_self, pow_zero, pow_one]
       split_ifs with hm
-      · refine Finset.sum_congr rfl fun n hn => by rw [if_pos (hkp_le n hn)]
+      · refine Finset.sum_congr rfl fun n hn => by rw [ite_eq_left (hkp_le n hn)]
       · rfl
     have hC : ((∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
           if digitCount b d n = k + 1 then (1 : ℝ) / n else 0) +
@@ -853,7 +854,7 @@ private theorem irwinSum_succ_lt (b d k : ℕ) (hb : 1 < b) (hd : d < b)
       dsimp only [C]
       simp only [Nat.sub_self, pow_zero, pow_one, Finset.Ico_self, Finset.sum_empty, zero_add]
       congr 1
-      refine Finset.sum_congr rfl fun n hn => by rw [if_pos (hkp_le n hn)]
+      refine Finset.sum_congr rfl fun n hn => by rw [ite_eq_left (hkp_le n hn)]
     rw [hfun] at hg_raw
     rwa [show (irwinSum b d (k + 1) -
         (∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
@@ -886,7 +887,7 @@ private theorem irwinSum_succ_lt (b d k : ℕ) (hb : 1 < b) (hd : d < b)
     · exact le_rfl
   have hlt1 : g 1 < f 1 := by
     dsimp [f, g]
-    rw [if_pos le_rfl, if_pos le_rfl]
+    rw [ite_eq_left (le_refl 1), ite_eq_left (le_refl 1)]
     exact Finset.sum_lt_sum_of_nonempty ⟨1, Finset.mem_Ico.mpr ⟨le_rfl, hb⟩⟩ (hterm_lt 1 le_rfl)
   have htsum : (∑' m, g m) < ∑' m, f m :=
     Summable.tsum_lt_tsum_of_nonneg hg_nonneg hle hlt1 hf.summable
