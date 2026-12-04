@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RearickLogarithm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d501c06296ebbc2a3a915bd43dd56bb1b2a1996ee4d9394aa9288eecaac4711", "rationale": "Record the ATLAS-side changes already merged in 6eab161a95fa9dd2edc2d3d5e29a7f026e97c339 (NumberTheory: retire private copies of Mathlib lemmas (Q to Z)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "1414a2d36b49cb29bfc8ee6b753086e2e6089e589450c371b9864b1e240d9b97"}
+  ]
+}
