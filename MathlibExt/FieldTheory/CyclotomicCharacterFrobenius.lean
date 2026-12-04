@@ -85,9 +85,9 @@ algebraic closure `k̄ = AlgebraicClosure k` that does not lie over `ℓ` (`¬ A
 `ℓ` is a unit of `A`), and `σ ∈ G_k` an element of the inertia subgroup of `A`
 (`σ ∈ A.inertiaSubgroupIn k`). Then `Field.ellAdicCyclotomicCharacter k ℓ σ = 1`.
 
-Source: J. S. Milne, *Algebraic Number Theory*, version 3.08, Theorem 6.4 (c), p. 99: a prime
-`p ∤ n` is unramified in `ℚ(ζ_n)`, so inertia at `p` fixes the `ℓ`-power roots of unity for
-`p ≠ ℓ`. -/
+Classical case over `ℚ`: J. S. Milne, *Algebraic Number Theory*, version 3.08, Theorem 6.4 (c),
+p. 99: a prime `p ∤ n` is unramified in `ℚ(ζ_n)`, so inertia at `p` fixes the `ℓ`-power roots of
+unity for `p ≠ ℓ`. -/
 theorem ellAdicCyclotomicCharacter_eq_one_of_mem_inertiaSubgroupIn (ℓ : ℕ) [Fact ℓ.Prime]
     {A : ValuationSubring (AlgebraicClosure k)} (hA : ¬ A.LiesOverPrime ℓ)
     {σ : AlgebraicClosure k ≃ₐ[k] AlgebraicClosure k} (hσ : σ ∈ A.inertiaSubgroupIn k) :
@@ -107,8 +107,9 @@ the algebraic closure `k̄ = AlgebraicClosure k` that does not lie over `ℓ`
 (`A.IsFrobeniusAt σ q`: `σ` lies in the decomposition subgroup of `A` and acts on the residue
 field of `A` by `x ↦ x ^ q`). Then `(Field.ellAdicCyclotomicCharacter k ℓ σ : ℤ_[ℓ]) = q`.
 
-Source: J. S. Milne, *Algebraic Number Theory*, version 3.08, Example 8.18, p. 143: for a prime
-`p ∤ n`, the Frobenius element at `p` in `Gal(ℚ(ζ_n)/ℚ)` maps `ζ_n` to `ζ_n ^ p`. -/
+Classical case over `ℚ`: J. S. Milne, *Algebraic Number Theory*, version 3.08, Example 8.18,
+p. 143: for a prime `p ∤ n`, the Frobenius element at `p` in `Gal(ℚ(ζ_n)/ℚ)` maps `ζ_n` to
+`ζ_n ^ p`. -/
 theorem ellAdicCyclotomicCharacter_eq_of_isFrobeniusAt (ℓ : ℕ) [Fact ℓ.Prime]
     {A : ValuationSubring (AlgebraicClosure k)} (hA : ¬ A.LiesOverPrime ℓ)
     {σ : AlgebraicClosure k ≃ₐ[k] AlgebraicClosure k} {q : ℕ} (hσ : A.IsFrobeniusAt σ q) :
