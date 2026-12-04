@@ -42,5 +42,5 @@ example : Q 3 < Q 2 := strictAntiOn_Q (by norm_num : (1 : ℝ) < 2) (by norm_num
 example : contValue 1 = cStar ∧ contValue 3 ≤ contValue 2 :=
   ⟨contValue_one, antitone_contValue (by norm_num)⟩
 
--- Outside `(1, ∞)` nothing is claimed: `Q` is positive only for `x > 1`.
+-- The positivity statement used in the pricing results has domain `(1, ∞)`.
 example : 0 < Q 2 := Q_pos (by norm_num)
