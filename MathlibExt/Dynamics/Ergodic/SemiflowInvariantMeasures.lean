@@ -31,11 +31,14 @@ probability measure `(b - a)⁻¹ γ_* (Lebesgue on (a, b])`, whose integral of 
 `α`-limit set (respectively the `ω`-limit set) of the trajectory: this is the argument of the
 Krylov–Bogolyubov theorem, run for continuous time.
 
-Two further facts about invariant measures are recorded: an invariant probability measure of a
-family of maps is carried by every closed set that attracts every point
-(`measure_eq_one_of_forall_eventually_mem`), and the integral of an integrable coboundary
-`φ ∘ T - φ` of a measure-preserving map of a finite measure space vanishes even when `φ` itself is
-not integrable (`integral_comp_sub_eq_zero`).
+The same argument along a forward orbit gives the Krylov–Bogolyubov theorem for a continuous
+semiflow on a metric space: every nonempty compact forward-invariant set carries an invariant
+probability measure (`exists_mem_invariantProbabilityMeasures_of_mapsTo`). Further facts are
+recorded: the `ω`-limit set of an orbit attracted by a compact set is nonempty and lies in that
+set; an invariant probability measure of a family of maps is carried by every closed set that
+attracts every point (`measure_eq_one_of_forall_eventually_mem`); and the integral of an
+integrable coboundary `φ ∘ T - φ` of a measure-preserving map of a finite measure space vanishes
+even when `φ` itself is not integrable (`integral_comp_sub_eq_zero`).
 
 ## Main definitions
 
@@ -49,10 +52,11 @@ not integrable (`integral_comp_sub_eq_zero`).
   every bounded continuous function is a limit point of its backward time averages.
 * `exists_mem_invariantProbabilityMeasures_omegaLimit`: the same for the `ω`-limit set and
   forward time averages.
-* `exists_mem_invariantProbabilityMeasures_of_mapsTo`: the Krylov–Bogolyubov theorem for
-  semiflows on compact forward-invariant sets.
+* `exists_mem_invariantProbabilityMeasures_of_mapsTo`: a nonempty compact forward-invariant set
+  of a continuous semiflow on a metric space carries an invariant probability measure.
 * `omegaLimit_subset_of_forall_eventually_mem`, `nonempty_omegaLimit_of_forall_eventually_mem`:
-  `ω`-limit sets of orbits attracted by a closed (compact) set lie in it (are nonempty).
+  the `ω`-limit set of an orbit attracted by a closed set lies in it, and is nonempty when the set
+  is compact.
 * `measure_eq_one_of_forall_eventually_mem`: invariant probability measures are carried by
   attracting closed sets.
 * `integral_comp_sub_eq_zero`: integrable coboundaries have integral zero.
