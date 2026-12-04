@@ -26,6 +26,8 @@ open scoped Simplicial
 
 namespace RealizationPrerequisites
 
+local notation "Δop" => SimplicialObject.reedyStructure
+
 section Parametrized
 
 variable {P : Type uP} [Category.{vP} P] {V : Type uV} [Category.{vV} V]
@@ -142,7 +144,7 @@ end Prisms
 section ScalarMatching
 
 example (j : SimplexCategory) :
-    Arrow.mk (ReedyStructure.matchingMap SimplexCategory.reedyOp
+    Arrow.mk (ReedyStructure.matchingMap Δop
       (SimplicialCotensorMatching.resolution (𝟭 SSet.{w}ᵒᵖ)) (op j)) ≅
         Arrow.mk ((𝟭 SSet.{w}ᵒᵖ).map (SSet.boundary j.len).ι.op) :=
   SimplicialCotensorMatching.matchingArrowIso (𝟭 SSet.{w}ᵒᵖ) (𝟭 SSet.{w}ᵒᵖ)
@@ -156,14 +158,14 @@ open HomotopicalAlgebra
 variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
   {κ : Cardinal.{w}} [Fact κ.IsRegular] [OrderBot κ.ord.ToType]
   (d : CofibrantGenerationData C κ)
-  [∀ j, HasLimitsOfShape (SimplexCategory.reedyOp.Matching j) C]
-  [∀ j, HasColimitsOfShape (SimplexCategory.reedyOp.Latching j) C]
+  [∀ j, HasLimitsOfShape ((Δop).Matching j) C]
+  [∀ j, HasColimitsOfShape ((Δop).Latching j) C]
 
 example {X Y Z : SimplicialObject C} (f : X ⟶ Y) (g : X ⟶ Z)
-    (hf : ∀ j, cofibrations C (ReedyStructure.latchingCorner SimplexCategory.reedyOp f j)) :
-    letI := ReedyModel.generatedModelCategory SimplexCategory.reedyOp d
+    (hf : ∀ j, cofibrations C (ReedyStructure.latchingCorner Δop f j)) :
+    letI := ReedyModel.generatedModelCategory Δop d
     cofibrations (SimplicialObject C) (pushout.inr f g) := by
-  let _ := ReedyModel.generatedModelCategory SimplexCategory.reedyOp d
+  let _ := ReedyModel.generatedModelCategory Δop d
   have h : cofibrations (SimplicialObject C) f := hf
   exact (cofibrations (SimplicialObject C)).pushout_inr f g h
 

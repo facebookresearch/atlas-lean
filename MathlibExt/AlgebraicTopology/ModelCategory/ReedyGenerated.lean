@@ -38,8 +38,8 @@ variable {J : Type uJ} [Category.{vJ} J]
   [∀ j, HasLimitsOfShape (r.Matching j) C] [∀ j, HasColimitsOfShape (r.Latching j) C]
   {κ : Cardinal.{w}} [Fact κ.IsRegular] [OrderBot κ.ord.ToType] (d : CofibrantGenerationData C κ)
 
-/-- The original selected fixed-cardinal source factories construct the actual ordinary Reedy
-model. -/
+/-- The Reedy model structure on the diagrams for the chosen generation data.
+The model structure itself is independent of the choice of that data. -/
 @[instance_reducible]
 def generatedModelCategory : ModelCategory (J ⥤ C) :=
   let _ := d
@@ -58,22 +58,6 @@ def generatedFibrantFactorizationData :
     letI := generatedModelCategory r d
     FunctorialFactorizationData (trivialCofibrations (J ⥤ C)) (fibrations (J ⥤ C)) :=
   fibrantFactorizationData r d.fibrantFactorizationData
-
-/-- Original source generation data constructs the same five classes
-and both complete functorial factor records. -/
-theorem generatedConstructs :
-    letI := generatedModelCategory r d
-    ∃ (c : FunctorialFactorizationData (cofibrations (J ⥤ C)) (trivialFibrations (J ⥤ C)))
-      (f : FunctorialFactorizationData (trivialCofibrations (J ⥤ C)) (fibrations (J ⥤ C))),
-      c = generatedCofibrantFactorizationData r d ∧ f = generatedFibrantFactorizationData r d ∧
-      weakEquivalences (J ⥤ C) = (weakEquivalences C).functorCategory J ∧
-      cofibrations (J ⥤ C) = CategoryTheory.ReedyStructure.latchingClass r (cofibrations C) ∧
-      fibrations (J ⥤ C) = CategoryTheory.ReedyStructure.matchingClass r (fibrations C) ∧
-      trivialCofibrations (J ⥤ C) =
-        CategoryTheory.ReedyStructure.latchingClass r (trivialCofibrations C) ∧
-      trivialFibrations (J ⥤ C) =
-        CategoryTheory.ReedyStructure.matchingClass r (trivialFibrations C) :=
-  constructs r d.cofibrantFactorizationData d.fibrantFactorizationData
 
 end HomotopicalAlgebra.ReedyModel
 

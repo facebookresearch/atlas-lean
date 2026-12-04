@@ -26,6 +26,8 @@ open CategoryTheory Limits Opposite Simplicial
 
 namespace CategoryTheory.SimplicialCotensorMatching
 
+local notation "Δop" => SimplicialObject.reedyStructure
+
 variable {C : Type u} [Category.{v} C]
 
 /-- A full coefficient transformation acts at every original simplex cotensor. -/
@@ -43,49 +45,49 @@ variable {F F' : SSet.{w}ᵒᵖ ⥤ C} (α : F ⟶ F')
 
 /-- The complete caller matching comparison is the original boundary component. -/
 theorem matchingComparisonWith_eq_boundary (j : SimplexCategory) :
-    SimplexCategory.reedyOp.matchingComparisonWith (resolutionMap α) (op j)
+    (Δop).matchingComparisonWith (resolutionMap α) (op j)
       (matchingCone F j) (matchingCone F' j) (matchingIsLimit F' G' adj' j) =
         α.app (op (SSet.boundary j.len : SSet.{w})) := by
   apply (matchingIsLimit F' G' adj' j).hom_ext
   intro b
-  rw [SimplexCategory.reedyOp.matchingComparisonWith_π, matchingCone_π, matchingCone_π]
+  rw [(Δop).matchingComparisonWith_π, matchingCone_π, matchingCone_π]
   exact α.naturality (faceMap.{w} j b).op
 
 section Canonical
 
-variable [∀ j, HasLimitsOfShape (SimplexCategory.reedyOp.Matching j) C]
+variable [∀ j, HasLimitsOfShape ((Δop).Matching j) C]
   (F : SSet.{w}ᵒᵖ ⥤ C) (G : C ⥤ SSet.{w}ᵒᵖ) (adj : G ⊣ F)
 
 /-- The actual canonical matching object is the cotensor of the complete standard boundary. -/
 def boundaryIso (j : SimplexCategory) :
-    limit (SimplexCategory.reedyOp.matchingDiagram (resolution F) (op j)) ≅
+    limit ((Δop).matchingDiagram (resolution F) (op j)) ≅
       F.obj (op (SSet.boundary j.len : SSet.{w})) :=
-  (ReedyStructure.matchingLimitIso SimplexCategory.reedyOp (op j) (resolution F)
+  (ReedyStructure.matchingLimitIso Δop (op j) (resolution F)
     (matchingCone F j) (matchingIsLimit F G adj j)).symm
 
 /-- Every canonical projection retains its original proper-face map. -/
 @[reassoc]
 theorem boundaryIso_inv_π (j : SimplexCategory)
-    (b : SimplexCategory.reedyOp.Matching (op j)) :
+    (b : (Δop).Matching (op j)) :
     (boundaryIso F G adj j).inv ≫
-      limit.π (SimplexCategory.reedyOp.matchingDiagram (resolution F) (op j)) b =
+      limit.π ((Δop).matchingDiagram (resolution F) (op j)) b =
         F.map (faceMap.{w} j b).op := by
   rw [boundaryIso, Iso.symm_inv, ReedyStructure.matchingLimitIso_π, matchingCone_π]
 
 /-- The inverse comparison retains the same entire canonical matching projection. -/
 @[reassoc]
 theorem boundaryIso_hom_faceMap (j : SimplexCategory)
-    (b : SimplexCategory.reedyOp.Matching (op j)) :
+    (b : (Δop).Matching (op j)) :
     (boundaryIso F G adj j).hom ≫ F.map (faceMap.{w} j b).op =
-      limit.π (SimplexCategory.reedyOp.matchingDiagram (resolution F) (op j)) b := by
+      limit.π ((Δop).matchingDiagram (resolution F) (op j)) b := by
   rw [← matchingCone_π F, boundaryIso, Iso.symm_hom,
     ReedyStructure.matchingLimitIso_inv_π]
 
 /-- The full canonical matching map retains the original entire boundary inclusion. -/
 theorem matchingMap_eq_boundary (j : SimplexCategory) :
-    ReedyStructure.matchingMap SimplexCategory.reedyOp (resolution F) (op j) ≫
+    ReedyStructure.matchingMap Δop (resolution F) (op j) ≫
       (boundaryIso F G adj j).hom = F.map (SSet.boundary j.len).ι.op := by
-  have h := ReedyStructure.matchingMapWith_limitIso SimplexCategory.reedyOp
+  have h := ReedyStructure.matchingMapWith_limitIso Δop
     (op j) (resolution F) (matchingCone F j) (matchingIsLimit F G adj j)
   rw [matchingMapWith_eq_boundaryMap F G adj] at h
   rw [← h, Category.assoc]
@@ -93,11 +95,11 @@ theorem matchingMap_eq_boundary (j : SimplexCategory) :
 
 /-- The complete matching arrow, including its source and target, is the boundary cotensor. -/
 def matchingArrowIso (j : SimplexCategory) :
-    Arrow.mk (ReedyStructure.matchingMap SimplexCategory.reedyOp (resolution F) (op j)) ≅
+    Arrow.mk (ReedyStructure.matchingMap Δop (resolution F) (op j)) ≅
       Arrow.mk (F.map (SSet.boundary j.len).ι.op) :=
   Arrow.isoMk (Iso.refl ((resolution F).obj (op j))) (boundaryIso F G adj j) (by
     change (𝟙 _) ≫ F.map (SSet.boundary j.len).ι.op =
-      ReedyStructure.matchingMap SimplexCategory.reedyOp (resolution F) (op j) ≫
+      ReedyStructure.matchingMap Δop (resolution F) (op j) ≫
         (boundaryIso F G adj j).hom
     rw [Category.id_comp]
     exact (matchingMap_eq_boundary F G adj j).symm)

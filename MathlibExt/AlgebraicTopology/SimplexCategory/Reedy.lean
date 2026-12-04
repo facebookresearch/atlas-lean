@@ -37,10 +37,6 @@ def reedy : CategoryTheory.ReedyStructure SimplexCategory ℕ :=
     factor := fun {_ _} f =>
       SimplicialObject.ReedyR4OneDegreeFunctorPreflight.canonicalSimplexFactor f.op }
 
-/-- Compatibility name for the canonical Reedy structure on simplicial objects. -/
-abbrev reedyOp : CategoryTheory.ReedyStructure SimplexCategoryᵒᵖ ℕ :=
-  SimplicialObject.reedyStructure
-
 /-- The original simplex length is the actual Reedy degree. -/
 @[simp]
 theorem reedy_degree (i : SimplexCategory) : reedy.degree i = i.len := rfl
