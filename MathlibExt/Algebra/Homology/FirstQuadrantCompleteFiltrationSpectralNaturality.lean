@@ -193,6 +193,21 @@ noncomputable def horizontalCompleteFiltrationTriangulatedSpectralObjectMap
         exact h.symm
     have h := ((HomotopyCategory.quotient C
       (ComplexShape.up ℤ)).mapTriangle.map τ).comm₃
+    let Q := HomotopyCategory.quotient C (ComplexShape.up ℤ)
+    have hIdKa : Q.map (𝟙 (CochainComplex.mappingCone (F.map a))) =
+        𝟙 (Q.obj (CochainComplex.mappingCone (F.map a))) := Q.map_id _
+    have hIdKb : Q.map (𝟙 (CochainComplex.mappingCone (F.map b))) =
+        𝟙 (Q.obj (CochainComplex.mappingCone (F.map b))) := Q.map_id _
+    have hIdLa : Q.map (𝟙 (CochainComplex.mappingCone (G.map a))) =
+        𝟙 (Q.obj (CochainComplex.mappingCone (G.map a))) := Q.map_id _
+    have hIdLb : Q.map (𝟙 (CochainComplex.mappingCone (G.map b))) =
+        𝟙 (Q.obj (CochainComplex.mappingCone (G.map b))) := Q.map_id _
+    have hShiftKa : (𝟙 (Q.obj (CochainComplex.mappingCone (F.map a))))⟦(1 : ℤ)⟧' =
+        𝟙 ((Q.obj (CochainComplex.mappingCone (F.map a)))⟦(1 : ℤ)⟧) :=
+      (shiftFunctor (HomotopyCategory C (ComplexShape.up ℤ)) (1 : ℤ)).map_id _
+    have hShiftLa : (𝟙 (Q.obj (CochainComplex.mappingCone (G.map a))))⟦(1 : ℤ)⟧' =
+        𝟙 ((Q.obj (CochainComplex.mappingCone (G.map a)))⟦(1 : ℤ)⟧) :=
+      (shiftFunctor (HomotopyCategory C (ComplexShape.up ℤ)) (1 : ℤ)).map_id _
     simpa [F, G, η, τ, Triangle.homMk,
       CategoryTheory.Triangulated.SpectralObject.δ,
       CategoryTheory.Triangulated.SpectralObject.precomp,
@@ -200,6 +215,7 @@ noncomputable def horizontalCompleteFiltrationTriangulatedSpectralObjectMap
       HomotopyCategory.spectralObjectMappingCone,
       horizontalCompleteFiltrationMappingConeNatTrans,
       CochainComplex.mappingCone.map_id, CategoryTheory.Functor.map_id,
+      hIdKa, hIdKb, hIdLa, hIdLb, hShiftKa, hShiftLa,
       Category.id_comp, Category.comp_id, Category.assoc] using h
 
 @[simp]
