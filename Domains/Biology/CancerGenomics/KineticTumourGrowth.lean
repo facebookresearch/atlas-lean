@@ -112,12 +112,9 @@ noncomputable section
 
 /-- **Transition function of the kinetic tumour growth model.** For a relative tumour volume
 `y = x / x_L`, a growth rate `μ` and a growth exponent `δ`, `Φ_δ(y) = (μ / (2 δ)) (1 - y ^ δ)`
-for `δ ≠ 0` (with `Real.rpow`) and `Φ_0(y) = -(μ / 2) log y` for `δ = 0`. For `δ ≠ 0`,
-`x > 0` and `x_L > 0` the growth rate `Φ_δ(x / x_L) x` of the deterministic law
-`dx/dt = Φ_δ(x / x_L) x` is `p x ^ (δ + 1) - q x` with `q = -μ / (2 δ)` and
-`p = -μ / (2 δ x_L ^ δ)` (`transition_mul_eq`), the von Bertalanffy form for `-1 ≤ δ < 0`, and
-the Gompertz branch is the limit of the other one as `δ → 0` (`tendsto_transition_zero`). The
-function is meant for `y > 0`.
+for `δ ≠ 0` (with `Real.rpow`) and `Φ_0(y) = -(μ / 2) log y` for `δ = 0`. The source's
+deterministic growth law is `dx/dt = Φ_δ(x / x_L) x`, von Bertalanffy growth for
+`-1 ≤ δ < 0` and Gompertz growth for `δ = 0`. The function is meant for `y > 0`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.1, equations (3), (4) and (5), and
 Section 2.2, equation (10). -/
@@ -157,10 +154,10 @@ structure IsNoFluxEquilibrium (μ σ xL δ : ℝ) (f : ℝ → ℝ) : Prop where
   integral_eq_one : ∫ x in Ioi 0, f x = 1
 
 /-- **Lognormal equilibrium of Gompertz growth.** With `γ = σ² / μ` and `k = log x_L - γ`,
-`f^∞(x) = exp(-(log x - k)² / (2 γ)) / (√(2 π γ) x)` for `x > 0`, and `0` for `x ≤ 0`. For
-`μ > 0` and `σ ≠ 0` it is the density of `exp Y` with `Y` normal of mean `k` and variance `γ`
-(`integral_mul_lognormalEquilibrium`), and if also `x_L > 0` it is the unique no-flux
-equilibrium of Gompertz growth (`eqOn_lognormalEquilibrium`).
+`f^∞(x) = exp(-(log x - k)² / (2 γ)) / (√(2 π γ) x)` for `x > 0`, and `0` for `x ≤ 0`. The
+formula is meant for `μ > 0`, `σ ≠ 0` and `x_L > 0`. If `γ ≤ 0`, then `√(2 π γ) = 0` and
+Lean's convention `1 / 0 = 0` make the value `0`; `log` is `Real.log`, with `log 0 = 0` and
+`log x_L = log |x_L|`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, the lognormal density after equation
 (13). -/
@@ -170,9 +167,8 @@ def lognormalEquilibrium (μ σ xL x : ℝ) : ℝ :=
       exp (-(log x - (log xL - σ ^ 2 / μ)) ^ 2 / (2 * (σ ^ 2 / μ)))
   else 0
 
-/-- **Shape parameter of the Amoroso equilibrium.** `k = 1 / (γ |δ|) + 1`, with `γ = σ² / μ`;
-`k > 1` when `μ > 0`, `σ ≠ 0` and `δ ≠ 0` (`one_lt_amorosoShape`). The formula is meant for
-`δ ≠ 0`: at `δ = 0` Lean's convention `1 / 0 = 0` gives `k = 1`.
+/-- **Shape parameter of the Amoroso equilibrium.** `k = 1 / (γ |δ|) + 1`, with `γ = σ² / μ`.
+The formula is meant for `δ ≠ 0`: at `δ = 0` Lean's convention `1 / 0 = 0` gives `k = 1`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, after equation (13). -/
 def amorosoShape (μ σ δ : ℝ) : ℝ := 1 / (σ ^ 2 / μ * |δ|) + 1
@@ -187,9 +183,9 @@ def amorosoScale (μ σ xL δ : ℝ) : ℝ := xL * (1 / (σ ^ 2 / μ * δ ^ 2)) 
 /-- **Amoroso equilibrium of von Bertalanffy growth.** With the shape `k` (`amorosoShape`) and
 the scale `θ` (`amorosoScale`),
 `f^∞(x) = (|δ| / Γ(k / |δ|)) θ ^ k / x ^ (k + 1) exp(-(θ / x) ^ |δ|)` for `x > 0`, and `0` for
-`x ≤ 0`. For `μ > 0`, `σ ≠ 0`, `x_L > 0` and `δ < 0` it is a probability density on `(0, ∞)`,
-a generalized inverse gamma (Amoroso) law (`integral_amorosoEquilibrium`), and the unique
-no-flux equilibrium (`eqOn_amorosoEquilibrium`).
+`x ≤ 0`: the generalized inverse gamma (Amoroso) form, with `Real.rpow` powers and `Γ` the real
+Gamma function. The formula is meant for `δ < 0`, `μ > 0`, `σ ≠ 0` and `x_L > 0`; it depends on
+`δ` only through `|δ|`, and at `δ = 0` the factor `|δ|` makes the value `0`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, the Amoroso density after equation (13).
 -/
@@ -1449,11 +1445,12 @@ private lemma collisionIncrement_eq {Φε : ℝ → ℝ} {ν : Measure ℝ} [IsP
     ring
 
 /-- **Quasi-invariant limit of one transition.** Let `φ` be differentiable with differentiable
-`φ'` and `K`-Lipschitz `φ''`. For every transition size `ε > 0` let `ν_ε` be a probability law
-of the noise with `∫ |η|³ dν_ε < ∞`, mean `0` and variance `∫ η² dν_ε = ε σ²`, and assume
-`(∫ |η|³ dν_ε) / ε → 0` and `Φε(ε, x / x_L) / ε → Φ_δ(x / x_L)` as `ε → 0⁺`. Then
-`⟨φ(x') - φ(x)⟩ / ε → Φ_δ(x / x_L) x φ'(x) + (σ² / 2) x² φ''(x)` as `ε → 0⁺`
-(`collisionIncrement`, `fokkerPlanckGenerator`).
+`φ'` and `K`-Lipschitz `φ''`. Let `ν_ε` be a probability law of the noise `η` for every real
+`ε`, and for every transition size `ε > 0` let `ν_ε` have `∫ |η|³ dν_ε < ∞`, mean `0` and
+variance `∫ η² dν_ε = ε σ²`. Assume `(∫ |η|³ dν_ε) / ε → 0` and
+`Φε(ε, x / x_L) / ε → Φ_δ(x / x_L)` as `ε → 0⁺`. Then
+`⟨φ(x') - φ(x)⟩ / ε → Φ_δ(x / x_L) x φ'(x) + (σ² / 2) x² φ''(x)` as `ε → 0⁺`, where
+`x' = x + Φε(ε, x / x_L) x + x η` (`collisionIncrement`, `fokkerPlanckGenerator`).
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, equation (9) and the limit that follows
 it. -/
@@ -1516,15 +1513,17 @@ theorem tendsto_collisionIncrement_div {μ σ xL δ x : ℝ} {Φε : ℝ → ℝ
   exact (hmain.add hR).congr' (Eventually.of_forall fun ε => by ring)
 
 /-- **Quasi-invariant limit of the kinetic equation.** Let `φ` be differentiable with
-differentiable `φ'`, `|φ'| ≤ M₁`, `|φ''| ≤ M₂` and `K`-Lipschitz `φ''`. For every transition
-size `ε > 0` let `ν_ε` be a probability law of the noise with `∫ |η|³ dν_ε < ∞`, mean `0` and
-variance `ε σ²`, assume `(∫ |η|³ dν_ε) / ε → 0` as `ε → 0⁺`, and let the transition
-functions `Φε(ε, ·)` be measurable with `|Φε(ε, x / x_L)| ≤ ε g(x)` for `x > 0` and
-`Φε(ε, x / x_L) / ε → Φ_δ(x / x_L)` for every `x > 0`. Let `f` be measurable, `f ≥ 0` on
+differentiable `φ'`, `|φ'| ≤ M₁`, `|φ''| ≤ M₂` and `K`-Lipschitz `φ''`. Let `ν_ε` be a
+probability law of the noise `η` for every real `ε`, and for every transition size `ε > 0` let
+`ν_ε` have `∫ |η|³ dν_ε < ∞`, mean `0` and variance `ε σ²`; assume `(∫ |η|³ dν_ε) / ε → 0` as
+`ε → 0⁺`. For every `ε > 0` let `Φε(ε, ·)` be measurable with `|Φε(ε, x / x_L)| ≤ ε g(x)` for
+`x > 0`, and let `Φε(ε, x / x_L) / ε → Φ_δ(x / x_L)` as `ε → 0⁺` for every `x > 0`.
+Let `f` be measurable, `f ≥ 0` on
 `(0, ∞)`, with `(x g(x) + x² g(x)² + x³ g(x)³ + x² + x³) f(x)` integrable on `(0, ∞)`. Then, in the
 time scale `τ = ε t`, the right-hand side of the weak kinetic equation converges to that of the weak
 Fokker–Planck equation: `(1 / ε) ∫_{(0, ∞)} ⟨φ(x') - φ(x)⟩ f(x) dx → ∫_{(0, ∞)} (L φ)(x) f(x) dx` as
-`ε → 0⁺`, where `(L φ)(x) = Φ_δ(x / x_L) x φ'(x) + (σ² / 2) x² φ''(x)`.
+`ε → 0⁺`, where `x' = x + Φε(ε, x / x_L) x + x η` and
+`(L φ)(x) = Φ_δ(x / x_L) x φ'(x) + (σ² / 2) x² φ''(x)`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, equations (8) to (11). -/
 theorem tendsto_integral_collisionIncrement_div {μ σ xL δ M₁ M₂ : ℝ} {Φε : ℝ → ℝ → ℝ}
