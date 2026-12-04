@@ -1,6 +1,7 @@
 # Palindromes, LCP Arrays and Multi-Pattern Matching
 
 - [Specification of the Aho-Corasick failure and output functions](aho-corasick-failure-and-output.md)
+- [Predecessor Height](predecessor-height.md)
 - [KMP border chain](border-chain.md)
 - [Borders and periods of words](borders-and-periods.md)
 - [Maximal palindromic radius](maximal-palindromic-radius.md)
