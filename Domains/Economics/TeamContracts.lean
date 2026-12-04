@@ -18,16 +18,17 @@ import Mathlib.Tactic.Ring
 
 An effort profile assigns each agent their own Boolean action. In a unilateral deviation only
 one agent's action changes, unlike a single agent choosing an entire bundle of actions. A
-contract pays for the observed outcome, not for effort. We minimize payments for a specified
-pure Nash profile, not over all profiles. The resulting contract need not make the target the
-only equilibrium.
+contract pays for the observed outcome, not for effort. For a specified pure Nash profile, we
+compare nonnegative wage schedules that support that profile. A least such schedule need not
+make the target the only equilibrium.
 
 ## Main results
 
 * `Model.isNash_successOnly_iff` checks both the active and inactive agents' incentives.
 * `Model.isLeast_wage` gives the least nonnegative wage at every outcome for a feasible target
   with nonnegative active marginals.
-* `Model.profit_marginalBonus_additive` specializes the fixed-target profit to additive success.
+* `Model.profit_marginalBonus_additive` computes profit for the marginal-bonus schedule
+  when success is additive.
 
 ## References
 
@@ -103,7 +104,8 @@ noncomputable def marginalBonus {ι : Type*} (M : Model ι)
     [DecidableEq ι] (a : ι → Bool) (i : ι) : ℝ :=
   if a i = true ∧ 0 < M.marginal a i then M.cost i / M.marginal a i else 0
 
-/-- The candidate's active bonus is the cost-to-marginal-success ratio. -/
+/-- For an active agent with positive marginal success, the candidate bonus equals the agent's
+cost divided by that marginal success. -/
 theorem marginalBonus_of_active {ι : Type*} (M : Model ι) [DecidableEq ι] {a : ι → Bool} {i : ι}
     (hi : a i = true) (h : 0 < M.marginal a i) :
     M.marginalBonus a i = M.cost i / M.marginal a i := ite_eq_left ⟨hi, h⟩
@@ -155,7 +157,9 @@ noncomputable def game {ι : Type*} (M : Model ι)
   payoff i a := M.utility w a i
   strategy_nonempty _ := ⟨false⟩
 
-/-- The Nash inequalities at the target for both working and shirking agents. -/
+/-- A profile is Nash if and only if, for every agent, effort cost is at most the incentive to
+work when active and at least that incentive when inactive. The incentive is the success wage
+minus the failure wage, multiplied by the agent's marginal success. Both inequalities allow ties. -/
 theorem isNash_iff_marginal {ι : Type*} (M : Model ι)
     [DecidableEq ι] (w : ι → Bool → ℝ) (a : ι → Bool) :
     (M.game w).IsNash a ↔ ∀ i,
@@ -171,7 +175,9 @@ theorem isNash_iff_marginal {ι : Type*} (M : Model ι)
   · simp only [Bool.forall_bool, Std.le_refl, and_true, ↓reduceIte]
     constructor <;> intro h <;> linarith
 
-/-- Success-only bonuses are multiplied by the individual's marginal success in the Nash test. -/
+/-- Under success-only wages, a profile is Nash if and only if every active agent's cost is at
+most their bonus times their marginal success, and every inactive agent's cost is at least that
+product. Both inequalities allow equality. -/
 theorem isNash_successOnly_iff {ι : Type*} (M : Model ι)
     [DecidableEq ι] (b : ι → ℝ) (a : ι → Bool) :
     (M.game (successOnly b)).IsNash a ↔ ∀ i,
@@ -232,8 +238,9 @@ theorem isLeast_wage {ι : Type*} (M : Model ι) [DecidableEq ι] {a : ι → Bo
   ⟨⟨M.marginalBonus_limitedLiability a, M.marginalBonus_isNash h⟩,
     fun _ hw i o => M.marginalBonus_le_wage hw.1 hw.2 i o⟩
 
-/-- Under nonnegative active marginals, a target is feasible exactly when every active agent
-has positive marginal success or zero cost. -/
+/-- When active marginals are nonnegative, there exists a limited-liability wage that supports
+the target as a pure Nash equilibrium if and only if every active agent has positive marginal
+success or zero cost. -/
 theorem exists_limitedLiability_isNash_iff {ι : Type*} (M : Model ι) [DecidableEq ι] (a : ι → Bool)
     (hmono : ∀ i, a i = true → 0 ≤ M.marginal a i) :
     (∃ w, LimitedLiability w ∧ (M.game w).IsNash a) ↔
@@ -263,8 +270,9 @@ theorem profit_le_marginalBonus {ι : Type*} (M : Model ι) [DecidableEq ι] [Fi
     (mul_le_mul_of_nonneg_left (M.marginalBonus_le_wage hw ha i false)
       (sub_nonneg.2 (M.success_le_one a)))
 
-/-- In the additive case, each Nash incentive test uses a fixed weight independent of what
-other agents do. The presence of multiple agents still requires separate Nash inequalities. -/
+/-- With additive success and success-only wages, a profile is Nash if and only if each active
+agent's effort cost is at most their bonus times their weight and each inactive agent's cost is
+at least that product. Equality is allowed, and the baseline success probability cancels. -/
 theorem isNash_successOnly_iff_additive {ι : Type*} (M : Model ι)
     [DecidableEq ι] [Fintype ι] (base : ℝ)
     (weight : ι → ℝ) (hadd : ∀ a, M.success a = base + ∑ i, if a i then weight i else 0)
@@ -273,8 +281,9 @@ theorem isNash_successOnly_iff_additive {ι : Type*} (M : Model ι)
       if a i then M.cost i ≤ b i * weight i else b i * weight i ≤ M.cost i := by
   simp only [isNash_successOnly_iff, M.marginal_eq_weight base weight hadd]
 
-/-- With zero baseline, unit reward and positive active weights, the optimal payoff at the
-specified target is its total weight times one minus the sum of its cost-to-weight ratios. -/
+/-- With additive success, zero baseline, unit reward and positive active weights, profit under
+the success-only marginal-bonus schedule at the target is `(sum of active weights) ×
+(1 − sum of active cost-to-weight ratios)`. -/
 theorem profit_marginalBonus_additive {ι : Type*} (M : Model ι) [DecidableEq ι] [Fintype ι]
     (weight : ι → ℝ) (hadd : ∀ a, M.success a = ∑ i, if a i then weight i else 0)
     (a : ι → Bool) (hpos : ∀ i, a i = true → 0 < weight i) :
