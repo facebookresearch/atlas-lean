@@ -48,6 +48,14 @@ open MathlibExt.CategoryTheory.DGCoherentIndexModels
 
 universe u
 
+/-- Compatibility name for the identity restriction of right DG modules. -/
+@[deprecated MathlibExt.CategoryTheory.DGRestrictionIdentity.dg_restriction_identity
+  (since := "2026-12-04")]
+public noncomputable abbrev dg_restriction_identity (k : Type u) [Field k] (A : DGCat k)
+    (T : EnvelopingMap (𝟙 A)) (R : RestrictionModel T.functor) :
+    RestrictionIdentityModel A T R :=
+  MathlibExt.CategoryTheory.DGRestrictionIdentity.dg_restriction_identity k A T R
+
 /-- The actual induction identity is its fixed enriched-adjunction mate. -/
 def_wanted dg_induction_identity (k : Type u) [Field k] (A : DGCat k)
     (T : EnvelopingMap (𝟙 A)) (R : RestrictionModel T.functor) (L : ExtensionModel T.functor R)

@@ -17,7 +17,7 @@ open MathlibExt.CategoryTheory.DGQuasiFunctorModels
 open MathlibExt.CategoryTheory.DGScalarExtensionModels
 open MathlibExt.CategoryTheory.DGBimoduleEnvelopingModels
 open MathlibExt.CategoryTheory.DGBimodulePushforwardModels
-open WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
+open MathlibExt.CategoryTheory.DGRestrictionIdentity
 
 universe u
 
