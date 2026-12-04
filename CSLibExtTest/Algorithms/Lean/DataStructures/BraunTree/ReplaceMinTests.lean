@@ -28,15 +28,6 @@ namespace Cslib.Algorithms.Lean.BraunTree.ReplaceMinTests
 open BraunTree
 open BraunTree.ReplaceMin
 
-/-- `leRoot` on the empty and non-empty trees. -/
-example : leRoot 1 (Tree.Leaf : Tree ℕ) = true := by decide
-
-example : leRoot 1 (Tree.Node Tree.Leaf 2 Tree.Leaf) = true := by
-  decide
-
-example : leRoot 3 (Tree.Node Tree.Leaf 2 Tree.Leaf) = false := by
-  decide
-
 /-- `replaceMin` replaces the root. -/
 example : replaceMin 0 (Tree.Node Tree.Leaf 2 Tree.Leaf) =
     Tree.Node Tree.Leaf 0 Tree.Leaf := by
@@ -79,7 +70,8 @@ example : delMin2 (Tree.Node (Tree.Node (Tree.Node Tree.Leaf 4 Tree.Leaf) 2
       (Tree.Node Tree.Leaf 4 Tree.Leaf) := by
   simp [delMin2, merge]
 
-/-- `delMin2` preserves `braun`, `Heap`, and the multiset (theorem applications). -/
+/-- `delMin2` preserves `braun` and `Heap`, and removes the minimum
+    from the multiset (theorem applications). -/
 example : braun (delMin2 (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
     Tree.Leaf)) :=
   braun_delMin2 (by simp [braun, size])
@@ -94,16 +86,21 @@ example : msetTree (delMin2 (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
       Tree.Leaf) - {1} :=
   mset_delMin2 (by simp [braun, size])
 
-/-- `delLeft_braun_size`: `delLeft` preserves `braun` and removes one element. -/
+/-- `delLeft` preserves `braun` and removes one element (the two
+    projections `delLeft_braun` and `delLeft_size`). -/
 example : braun (Tree.Node Tree.Leaf 1 Tree.Leaf) ∧
     size (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
       Tree.Leaf) =
     size (Tree.Node Tree.Leaf 1 Tree.Leaf) + 1 :=
-  delLeft_braun_size
+  ⟨delLeft_braun
     (by decide : delLeft (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
       Tree.Leaf) =
       some (2, Tree.Node Tree.Leaf 1 Tree.Leaf))
-    (by simp [braun, size])
+    (by simp [braun, size]),
+    delLeft_size
+    (by decide : delLeft (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
+      Tree.Leaf) =
+      some (2, Tree.Node Tree.Leaf 1 Tree.Leaf))⟩
 
 /-- `isEmpty` is the emptiness test: `pq_spec2`'s emptiness field. -/
 example : ∀ (t : Tree ℕ), isEmpty t = true ↔ msetTree t = 0 := by

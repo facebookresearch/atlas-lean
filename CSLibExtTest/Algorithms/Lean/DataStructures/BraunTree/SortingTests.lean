@@ -46,11 +46,12 @@ open BraunTree.Sorting
 example : listOfA (heapOfA [3, 1, 2]) = [1, 2, 3] := by
   simp [listOfA, heapOfA, insert, merge]
 
-/-- Algorithm B sorts `[3, 1, 2]` (via `sorted_listOfB`). -/
+/-- Algorithm B extraction from an Algorithm A heap sorts `[3, 1, 2]` (via `sorted_listOfB`). -/
 example : (listOfB' (heapOfA [3, 1, 2])).Pairwise (· ≤ ·) :=
   sorted_listOfB _ (braun_heapOfA _) (heap_heapOfA _)
 
-/-- Algorithm B preserves the multiset of `[3, 1, 2]` (via `mset_listOfB`). -/
+/-- Algorithm B extraction from an Algorithm A heap preserves the
+    multiset of `[3, 1, 2]` (via `mset_listOfB`). -/
 example : ((listOfB' (heapOfA [3, 1, 2]) : List Nat) : Multiset Nat) =
     ([3, 1, 2] : Multiset Nat) := by
   rw [mset_listOfB _ (braun_heapOfA _), mset_heapOfA]
