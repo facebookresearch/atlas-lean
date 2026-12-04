@@ -29,16 +29,16 @@ For `b, d ≥ 0` and `κ > 0` this probability is `1 - a ^ n`, where
 Riccati field `riccati b d κ z = b z² - (b + d + κ) z + d`
 (`IsForwardSolution.tendsto_one_sub_tsum`, `killingProb_eq`): by the duality,
 `∑ m, p t m = φ(t) ^ n`, where `φ' = riccati φ` and `φ 0 = 1`, and `φ` decreases to `a`. From
-one individual the killing probability `P = 1 - a` solves the
-first-step equation `(b + d + κ) P = d · 0 + b (1 - (1 - P)²) + κ · 1`, and it is the only number
-in `[0, 1]` that does (`killingProb_one_first_step`); from `n` individuals it is
-`1 - (1 - P) ^ n` (`killingProb_eq_one_sub_pow`). For `b > 0`,
+one individual the killing probability `P = 1 - a` solves the first-step equation
+`(b + d + κ) P = d · 0 + b (1 - (1 - P)²) + κ · 1`, and it is the only number in `[0, 1]` that
+does (`killingProb_one_first_step`); from `n` individuals it is `1 - (1 - P) ^ n`
+(`killingProb_eq_one_sub_pow`). For `b > 0` and `d, κ ≥ 0` with `κ > 0` or `b ≤ d`,
 `P = (b - d - κ + √((b + d + κ)² - 4 b d)) / (2 b)` (`killingProb_one_eq`). Without killing,
-`κ = 0`, the process is never killed (`killingProb_eq_zero`).
+`κ = 0`, and for `b, d ≥ 0`, the process is never killed (`killingProb_eq_zero`).
 
 ## Main definitions
 
-* `riccatiRoot b d κ`: the least zero of the Riccati field.
+* `riccatiRoot b d κ`: the least zero of the Riccati field, for `b, d, κ ≥ 0` with `b + d + κ > 0`.
 * `killingProb b d κ n`: the probability that the process started from `n` individuals is ever
   killed.
 
@@ -185,7 +185,7 @@ theorem riccati_neg_of_riccatiRoot_lt (hb : 0 ≤ b) (hd : 0 ≤ d) (hκ : 0 < �
   have hneg : b * (z + a) - (b + d + κ) < 0 := by nlinarith
   nlinarith
 
--- For `b > 0`, `riccatiRoot b d κ = (b + d + κ - √((b + d + κ)² - 4 b d)) / (2 b)`.
+-- For `b > 0` and `d, κ ≥ 0`, `riccatiRoot b d κ = (b + d + κ - √((b + d + κ)² - 4 b d)) / (2 b)`.
 theorem riccatiRoot_eq_of_pos (hb : 0 < b) (hd : 0 ≤ d) (hκ : 0 ≤ κ) :
     riccatiRoot b d κ = (b + d + κ - √((b + d + κ) ^ 2 - 4 * b * d)) / (2 * b) := by
   have hD := Real.sq_sqrt (riccatiRadicand_nonneg hb.le hd hκ)
@@ -201,7 +201,8 @@ theorem riccatiRoot_eq_of_pos (hb : 0 < b) (hd : 0 ≤ d) (hκ : 0 ≤ κ) :
 birth and death rates `b`, `d` be nonnegative and the killing rate `κ` positive, and let `p` solve
 the forward equations from `n` individuals (`IsForwardSolution b d κ n p`). Then the mass
 `1 - ∑ m, p t m` of the cemetery at time `t` tends to `1 - a ^ n` as `t → ∞`, where
-`a = riccatiRoot b d κ` is the least zero of the Riccati field. -/
+`a = riccatiRoot b d κ` is the least zero of the Riccati field (`riccati_riccatiRoot`,
+`riccati_pos_of_lt_riccatiRoot`). -/
 theorem IsForwardSolution.tendsto_one_sub_tsum (hb : 0 ≤ b) (hd : 0 ≤ d) (hκ : 0 < κ) {n : ℕ}
     {p : ℝ → ℕ → ℝ} (hp : IsForwardSolution b d κ n p) :
     Tendsto (fun t ↦ 1 - ∑' m, p t m) atTop (𝓝 (1 - riccatiRoot b d κ ^ n)) := by
