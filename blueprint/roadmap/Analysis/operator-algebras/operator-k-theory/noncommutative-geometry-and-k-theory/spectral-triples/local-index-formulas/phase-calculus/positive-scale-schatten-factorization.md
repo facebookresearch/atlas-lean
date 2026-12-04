@@ -1,7 +1,9 @@
 # Schatten factorization of a positive smoothing bound
 
 Let the residue data have analytic-dimension bound $d$. If $a>0$, $1\le p<\infty$ and $ap>d$, and if $T:H_\infty\to H_\infty$ extends boundedly from $H$ to $H^a$, then $T\in S_p(H)$ and
+
 $$\|T\|_{S_p}\le\|\Lambda^{-a}\|_{S_p}\|\Lambda^aT\|.$$
+
 In particular $[F,b]\in S_p(H)$ for $b\in A$ whenever $p\ge1$ and $p>d$.
 
 ## Proof sketch
