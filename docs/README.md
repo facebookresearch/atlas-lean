@@ -37,6 +37,7 @@ into detail.
 
 ## Records and guides
 
+- [Social choice and rank aggregation](teaching/social-choice-rank-aggregation.md): compare the axioms and computational cost of voting rules, from two alternatives to a certified three-way majority cycle.
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
 - [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
 
