@@ -124,7 +124,7 @@ The [Kendall distance](../../blueprint/roadmap/GameTheory/social-choice/voting-r
 
 **Exercise 6.1.** Take $P = \{\texttt{ABC}, \texttt{ACB}\}$ and $Q = \{\texttt{ABC}, \texttt{BAC}\}$. Find the optimal rankings of $P$, $Q$ and $P + Q$, and check the [Kemeny–Condorcet property](../../blueprint/roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/condorcet-consistency/is-kemeny-ranking-top-of-is-condorcet-wi.md).
 
-*Solution.* For $P$, `ABC` and `ACB` score 1 and every other ranking scores at least 3, so the optimum set is $\{\texttt{ABC}, \texttt{ACB}\}$; similarly $Q$'s is $\{\texttt{ABC}, \texttt{BAC}\}$. In $P + Q$, `ABC` scores $0 + 1 + 0 + 1 = 2$, while `ACB` and `BAC` score 4 and the other rankings more, so the optimum set is $\{\texttt{ABC}\}$, the intersection. $A$ beats $B$ and $C$ three to one, so it is the Condorcet winner of $P+Q$, and it tops the optimal ranking.
+*Solution.* For $P$, `ABC` and `ACB` score 1 and every other ranking scores at least 3, so the optimum set is $\{\texttt{ABC}, \texttt{ACB}\}$; similarly $Q$'s is $\{\texttt{ABC}, \texttt{BAC}\}$. In $P + Q$, `ABC` scores $0 + 1 + 0 + 1 = 2$, while `ACB` and `BAC` score 4 and the other rankings more, so the optimum set is $\{\texttt{ABC}\}$, the intersection. $A$ beats $B$ three to one and $C$ four to none, so it is the Condorcet winner of $P+Q$, and it tops the optimal ranking.
 
 **Exercise 6.2.** Take $P = \{\texttt{ABC}\}$ and $Q = \{\texttt{CBA}\}$. Compare the optima of $P + Q$ with the intersection.
 
