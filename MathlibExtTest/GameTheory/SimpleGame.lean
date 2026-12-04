@@ -84,7 +84,7 @@ example : shapleyFormula dictator 1 = 0 := by
     simp only [dictator] at h0 h1
     split_ifs at h0 h1 with ha hb <;> simp_all
   exact le_antisymm (not_lt.mp hnot)
-    (shapleyFormula_nonneg isSimple_dictator.zeroOne monotone_dictator 1)
+    (shapleyFormula_nonneg_of_monotone monotone_dictator 1)
 
 /-! ### A simple game that is not monotone
 
@@ -158,16 +158,13 @@ example : ¬ IsZeroOne
     (⟨fun S => if S = Set.univ then 2 else 0, by simp [Set.empty_ne_univ]⟩ : CoopGame (Fin 2)) :=
   fun h => by rcases h Set.univ with h | h <;> norm_num at h
 
--- Monotonicity alone suffices for nonnegative Shapley values, without `IsZeroOne`.
+-- The public nonnegativity theorem uses only the named monotonicity hypothesis, even when
+-- the payoff can be greater than one.
 example (i : Fin 2) : 0 ≤ shapleyFormula ((2 : ℝ) • dictator) i := by
-  refine shapleyFormula_nonneg_of_monotone ?_ i
+  refine shapleyFormula_nonneg_of_monotone (hm := ?_) i
   intro S T hST
   change 2 * dictator.charFun S ≤ 2 * dictator.charFun T
   linarith [monotone_dictator hST]
-
--- Named-argument regression test for `shapleyFormula_nonneg`.
-example (i : Fin 2) : 0 ≤ shapleyFormula dictator i :=
-  shapleyFormula_nonneg (hv := isSimple_dictator.zeroOne) (hm := monotone_dictator) i
 
 /-! ### Concrete pivot counts and a no-veto simple game with an empty core -/
 
