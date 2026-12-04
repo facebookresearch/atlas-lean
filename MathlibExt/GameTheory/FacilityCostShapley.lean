@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.WeightedVotingExamples
+public import MathlibExt.GameTheory.ApproximateCore
+public import MathlibExt.GameTheory.ShapleyRandomOrder
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -41,7 +43,6 @@ namespace MathlibExt.GameTheory.FacilityCostShapley
 open Finset
 open MathlibExt.GameTheory.ShapleyValue
 open MathlibExt.GameTheory.ApproximateCore
-open MathlibExt.GameTheory.WeightedVotingExamples
 
 /-- **The cost table of Jain and Mahdian's Example 15.2**, indexed by which of `a = 0`, `b = 1`
 and `c = 2` belong to the coalition. -/
@@ -98,10 +99,10 @@ theorem facilityCostNat_mono :
     ∀ S T : Finset (Fin 3), S ⊆ T → facilityCostNat S ≤ facilityCostNat T := by
   decide
 
-/-- **Incremental costs of the six orders.** Summing the incremental cost of each agent over the
-six orders gives `23`, `11` and `14`. -/
+/-- **Incremental costs of the six orders.** Summed over the six orders of arrival, the
+incremental costs of `a`, `b` and `c` are `23`, `11` and `14`. -/
 theorem sum_incrementalCost_orders : ∀ i : Fin 3,
-    ∑ e ∈ ({orderABC, orderACB, orderBAC, orderBCA, orderCAB, orderCBA} : Finset Order3),
+    ∑ e : Fin (Fintype.card (Fin 3)) ≃ Fin 3,
       (facilityCostNat (insert i (predecessors e i)) - facilityCostNat (predecessors e i)) =
         ![23, 11, 14] i := by
   decide
@@ -109,7 +110,7 @@ theorem sum_incrementalCost_orders : ∀ i : Fin 3,
 /-- **The Shapley cost shares are `(23/6, 11/6, 7/3)`** (Jain and Mahdian, Example 15.24): the
 average over the six orders of the incremental costs. -/
 theorem shapleyFormula_facilityCost : shapleyFormula facilityCost = ![23 / 6, 11 / 6, 7 / 3] := by
-  have hmarg (e : Order3) (i : Fin 3) :
+  have hmarg (e : Fin (Fintype.card (Fin 3)) ≃ Fin 3) (i : Fin 3) :
       facilityCost.charFun ↑(insert i (predecessors e i)) -
           facilityCost.charFun ↑(predecessors e i) =
         ((facilityCostNat (insert i (predecessors e i)) - facilityCostNat (predecessors e i) :
@@ -119,9 +120,10 @@ theorem shapleyFormula_facilityCost : shapleyFormula facilityCost = ![23 / 6, 11
   have hfact : ((Fintype.card (Fin 3)).factorial : ℝ) = 6 := by
     simp [Nat.factorial]
   funext i
-  have hsum : (∑ e : Order3, ((facilityCostNat (insert i (predecessors e i)) -
-      facilityCostNat (predecessors e i) : ℕ) : ℝ)) / 6 = ![23 / 6, 11 / 6, 7 / 3] i := by
-    rw [← Nat.cast_sum, univ_order3, sum_incrementalCost_orders]
+  have hsum : (∑ e : Fin (Fintype.card (Fin 3)) ≃ Fin 3,
+      ((facilityCostNat (insert i (predecessors e i)) - facilityCostNat (predecessors e i) :
+        ℕ) : ℝ)) / 6 = ![23 / 6, 11 / 6, 7 / 3] i := by
+    rw [← Nat.cast_sum, sum_incrementalCost_orders]
     fin_cases i <;> norm_num
   rw [shapleyFormula_eq_average_marginal, hfact, ← hsum]
   congr 1
