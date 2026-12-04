@@ -4,6 +4,7 @@ Algorithms deciding questions about finite automata, regular expressions and con
 
 - [A reading path through automated reasoning](automated-reasoning-reading-path.md)
 - [Encodings of context-free grammars](encodings-of-context-free-grammars/README.md)
+- [First-order theory purification](first-order-theory-purification/README.md)
 - [Primitive recursive list operations](primitive-recursive-list-operations/README.md)
 - [Emptiness of context-free grammars](emptiness-of-context-free-grammars/README.md)
 - [Computable reduction of context-free grammars](computable-reduction-of-context-free-grammars/README.md)

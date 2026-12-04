@@ -216,68 +216,26 @@ def extendZeroFromPositiveNNReal
   toFun := positiveNNRealExtendZero
   map_zero' := by
     ext x
-    rcases eq_or_ne x 0 with rfl | hx
-    · exact positiveNNRealExtendZeroFun_zero 0
-    · have hxpos : 0 < x := pos_iff_ne_zero.mpr hx
-      change positiveNNRealExtendZeroFun (0 : C₀(Set.Ioi (0 : ℝ≥0), A)) x = 0
-      rw [positiveNNRealExtendZeroFun_apply_of_pos _ hxpos]
-      rfl
+    exact congrFun (Function.extend_zero Subtype.val) x
   map_add' f g := by
     ext x
-    rcases eq_or_ne x 0 with rfl | hx
-    · change positiveNNRealExtendZeroFun (f + g) 0 =
-        positiveNNRealExtendZeroFun f 0 + positiveNNRealExtendZeroFun g 0
-      rw [positiveNNRealExtendZeroFun_zero,
-        positiveNNRealExtendZeroFun_zero,
-        positiveNNRealExtendZeroFun_zero, add_zero]
-    · have hxpos : 0 < x := pos_iff_ne_zero.mpr hx
-      change positiveNNRealExtendZeroFun (f + g) x =
-        positiveNNRealExtendZeroFun f x + positiveNNRealExtendZeroFun g x
-      rw [positiveNNRealExtendZeroFun_apply_of_pos _ hxpos,
-        positiveNNRealExtendZeroFun_apply_of_pos _ hxpos,
-        positiveNNRealExtendZeroFun_apply_of_pos _ hxpos]
-      rfl
+    change Subtype.val.extend (⇑f + ⇑g) 0 x =
+      (positiveNNRealExtendZeroFun f + positiveNNRealExtendZeroFun g) x
+    rw [positiveNNRealExtendZeroFun, positiveNNRealExtendZeroFun, ← Function.extend_add, add_zero]
   map_mul' f g := by
     ext x
-    rcases eq_or_ne x 0 with rfl | hx
-    · change positiveNNRealExtendZeroFun (f * g) 0 =
-        positiveNNRealExtendZeroFun f 0 * positiveNNRealExtendZeroFun g 0
-      rw [positiveNNRealExtendZeroFun_zero,
-        positiveNNRealExtendZeroFun_zero,
-        positiveNNRealExtendZeroFun_zero, mul_zero]
-    · have hxpos : 0 < x := pos_iff_ne_zero.mpr hx
-      change positiveNNRealExtendZeroFun (f * g) x =
-        positiveNNRealExtendZeroFun f x * positiveNNRealExtendZeroFun g x
-      rw [positiveNNRealExtendZeroFun_apply_of_pos _ hxpos,
-        positiveNNRealExtendZeroFun_apply_of_pos _ hxpos,
-        positiveNNRealExtendZeroFun_apply_of_pos _ hxpos]
-      rfl
+    change Subtype.val.extend (⇑f * ⇑g) 0 x =
+      (positiveNNRealExtendZeroFun f * positiveNNRealExtendZeroFun g) x
+    rw [positiveNNRealExtendZeroFun, positiveNNRealExtendZeroFun, ← Function.extend_mul, mul_zero]
   map_smul' c f := by
     ext x
-    rcases eq_or_ne x 0 with rfl | hx
-    · change positiveNNRealExtendZeroFun (c • f) 0 =
-        c • positiveNNRealExtendZeroFun f 0
-      rw [positiveNNRealExtendZeroFun_zero,
-        positiveNNRealExtendZeroFun_zero, smul_zero]
-    · have hxpos : 0 < x := pos_iff_ne_zero.mpr hx
-      change positiveNNRealExtendZeroFun (c • f) x =
-        c • positiveNNRealExtendZeroFun f x
-      rw [positiveNNRealExtendZeroFun_apply_of_pos _ hxpos,
-        positiveNNRealExtendZeroFun_apply_of_pos _ hxpos]
-      rfl
+    change Subtype.val.extend (c • ⇑f) 0 x = (c • positiveNNRealExtendZeroFun f) x
+    rw [positiveNNRealExtendZeroFun, ← Function.extend_smul, smul_zero]
   map_star' f := by
     ext x
-    rcases eq_or_ne x 0 with rfl | hx
-    · change positiveNNRealExtendZeroFun (star f) 0 =
-        star (positiveNNRealExtendZeroFun f 0)
-      rw [positiveNNRealExtendZeroFun_zero,
-        positiveNNRealExtendZeroFun_zero, star_zero]
-    · have hxpos : 0 < x := pos_iff_ne_zero.mpr hx
-      change positiveNNRealExtendZeroFun (star f) x =
-        star (positiveNNRealExtendZeroFun f x)
-      rw [positiveNNRealExtendZeroFun_apply_of_pos _ hxpos,
-        positiveNNRealExtendZeroFun_apply_of_pos _ hxpos]
-      rfl
+    change Subtype.val.extend (star ∘ ⇑f) 0 x = star (positiveNNRealExtendZeroFun f x)
+    rw [positiveNNRealExtendZeroFun, Function.apply_extend star, Pi.comp_zero, star_zero,
+      Function.const_zero]
 
 @[simp]
 theorem extendZeroFromPositiveNNReal_apply
