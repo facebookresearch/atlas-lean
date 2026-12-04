@@ -179,16 +179,16 @@ theorem coe_atkinLehner (W : AtkinLehnerDatum N Q) (k : ℤ) (f : CuspForm (Gamm
 
 -- The square of the Atkin–Lehner operator is multiplication by `Q ^ (k - 2)`; for `Q = N` and
 -- `k = 2` this is the Fricke involution `CuspForm.fricke_fricke_two`. It uses
--- `W.mat ^ 2 = Q γ₀` with `γ₀ ∈ Γ₀(N)` (`CuspForm.IsGamma0Newform.alGL_mul_alGL`,
--- `CuspForm.IsGamma0Newform.alSqSL_mem`).
+-- `W.mat ^ 2 = Q γ₀` with `γ₀ ∈ Γ₀(N)` (`ModularForm.AtkinLehnerDatum.alGL_mul_alGL`,
+-- `ModularForm.AtkinLehnerDatum.sqSL_mem`).
 theorem atkinLehner_atkinLehner (W : AtkinLehnerDatum N Q) (k : ℤ) (f : CuspForm (Gamma0 N) k) :
     atkinLehner W k (atkinLehner W k f) = ((Q : ℂ) ^ (k - 2)) • f := by
   apply DFunLike.coe_injective
   rw [FunLike.coe_smul]
   change (⇑f ∣[k] W.alGL) ∣[k] W.alGL = _
-  rw [← SlashAction.slash_mul, IsGamma0Newform.alGL_mul_alGL W,
+  rw [← SlashAction.slash_mul, W.alGL_mul_alGL,
     SlashAction.slash_mul, SlashInvariantFormClass.slash_action_eq f _
-      (Subgroup.mem_map_of_mem _ (IsGamma0Newform.alSqSL_mem W)),
+      (Subgroup.mem_map_of_mem _ W.sqSL_mem),
     slash_scalar_natCast]
 
 -- The Atkin–Lehner operator preserves the Petersson product on `S₂(Γ₀(N))`; for `Q = N` this is
@@ -204,10 +204,8 @@ theorem petersson_atkinLehner_atkinLehner (W : AtkinLehnerDatum N Q)
   exact (setIntegral_gammaFundamentalSet_comp_smul hneg hneg W.alGL
     (fun γ hγ => W.exists_alGL_mul_mapGL_eq hγ) (fun δ hδ => W.exists_mapGL_mul_alGL_eq hδ)
     fun δ hδ τ => by
-      rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
-      exact congrArg (fun φ => φ τ) (congrArg₂ (UpperHalfPlane.petersson 2)
-        (SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hδ))
-        (SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hδ)))).symm
+      rw [GammaFundamentalSet.smul_eq_mapGL_smul]
+      exact SlashInvariantFormClass.petersson_smul (Subgroup.mem_map_of_mem _ hδ)).symm
 
 end CuspForm
 
