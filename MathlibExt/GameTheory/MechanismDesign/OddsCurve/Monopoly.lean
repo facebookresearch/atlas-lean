@@ -1,0 +1,160 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.GameTheory.MechanismDesign.OddsCurve.Construction
+
+@[expose] public section
+
+/-! # Monopoly prices and maximizing quantiles
+
+For a continuous concave revenue curve `r` with `r(0) ≥ 0` and `r(1) ≥ 0`, the revenue of a
+price `p` is `p S(p)` with `S(p) = Pr[value ≥ p]`. Then (`isMonopoly_iff`):
+
+`v` maximizes `p ↦ p S(p)`  ↔  `S(v)` maximizes `r` on `[0, 1]` and `r(S(v)) = v S(v)`.
+
+The second condition cannot be dropped: for the point mass at `1` (`r(q) = q`), the quantile `1`
+maximizes `r`, and every price `v ≤ 1` sells with probability `1`, but only `v = 1` is a
+monopoly price. Monopoly prices need not be unique either: on a flat maximal piece of `r`, as for
+`r(q) = min(2q, 1)`, every price in `[1, 2]` earns the maximal revenue `1` (Jin, Lu, Qi, Tang and
+Xiao break ties by the largest price). Both cases are checked in the tests.
+
+Two kinds of price interval are distinct here. A constant piece of the price map `q ↦ r(q)/q`
+is an atom of the value law (as at the top of a triangular law) and is allowed. A gap in the
+support (an interval of prices with zero mass inside the support) cannot occur for continuous
+`r`, because `q ↦ r(q)/q` is then continuous on `(0, 1]`.
+
+`curve_max_of_odds` specializes to the curve of convex odds: if `v ∈ (0, ū]` maximizes
+`p/(1 + Y(p))` on `(0, ū)`, then `q̄ = 1/(1 + Y(v))` maximizes the curve and `r(q̄) = v q̄`.
+-/
+
+open MeasureTheory Set Filter Topology
+
+namespace MathlibExt.GameTheory.MechanismDesign.OddsCurve
+
+open RevenueCurveLaw
+
+variable {r : ℝ → ℝ}
+
+/-- Expected revenue of the price `p` against the value law of `r`. -/
+noncomputable def revenue (r : ℝ → ℝ) (p : ℝ) : ℝ := p * sellQuantile r p
+
+lemma curve_nonneg_of_concave (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1)
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : 0 ≤ r x := by
+  have := hr.2 (⟨le_rfl, zero_le_one⟩ : (0 : ℝ) ∈ Icc 0 1)
+    (⟨zero_le_one, le_rfl⟩ : (1 : ℝ) ∈ Icc 0 1) (by linarith [hx.2] : (0 : ℝ) ≤ 1 - x) hx.1
+    (by ring)
+  simp only [smul_eq_mul, mul_zero, zero_add, mul_one] at this
+  nlinarith [hx.1, hx.2]
+
+/-- `p S(p) ≤ r(S(p))`. -/
+lemma revenue_le (hc : ContinuousOn r (Icc 0 1)) (h0 : 0 ≤ r 0) (p : ℝ) :
+    revenue r p ≤ r (sellQuantile r p) := (sellQuantile_mem hc h0 p).2
+
+/-- Every quantile's revenue is reached by its price `r(q)/q`. -/
+lemma le_revenue {q : ℝ}
+    (hq : q ∈ Ioc (0 : ℝ) 1) (hrq : 0 ≤ r q) : r q ≤ revenue r (r q / q) := by
+  have hmem : q ∈ sellSet r (r q / q) := ⟨⟨hq.1.le, hq.2⟩, by rw [div_mul_cancel₀ _ hq.1.ne']⟩
+  have hle : q ≤ sellQuantile r (r q / q) := le_csSup (bddAbove_sellSet _) hmem
+  calc r q = r q / q * q := by rw [div_mul_cancel₀ _ hq.1.ne']
+    _ ≤ r q / q * sellQuantile r (r q / q) :=
+        mul_le_mul_of_nonneg_left hle (div_nonneg hrq hq.1.le)
+
+/-- **Monopoly price ↔ maximizing quantile.** -/
+theorem isMonopoly_iff (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
+    (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1) (v : ℝ) :
+    (∀ p, revenue r p ≤ revenue r v) ↔
+      (∀ x ∈ Icc (0 : ℝ) 1, r x ≤ r (sellQuantile r v)) ∧
+        r (sellQuantile r v) = v * sellQuantile r v := by
+  set s := sellQuantile r v
+  have hs := sellQuantile_mem hc h0 v
+  constructor
+  · intro hmax
+    -- every positive quantile is dominated by `R(v)`
+    have hpos : ∀ x ∈ Ioc (0 : ℝ) 1, r x ≤ revenue r v := fun x hx =>
+      (le_revenue hx (curve_nonneg_of_concave hr h0 h1 ⟨hx.1.le, hx.2⟩)).trans (hmax _)
+    -- and so is `0`, by continuity
+    have hzero : r 0 ≤ revenue r v := by
+      have ht : Tendsto r (𝓝[Ioc 0 1] 0) (𝓝 (r 0)) :=
+        ((hc 0 ⟨le_rfl, zero_le_one⟩).mono Ioc_subset_Icc_self)
+      have : (𝓝[Ioc (0 : ℝ) 1] 0).NeBot := left_nhdsWithin_Ioc_neBot zero_lt_one
+      exact le_of_tendsto ht (eventually_nhdsWithin_of_forall hpos)
+    have hall : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ revenue r v := fun x hx => by
+      rcases eq_or_lt_of_le hx.1 with h' | h'
+      · rw [← h']; exact hzero
+      · exact hpos x ⟨h', hx.2⟩
+    have heq : r s = v * s := le_antisymm (hall s hs.1) (revenue_le hc h0 v)
+    exact ⟨fun x hx => (hall x hx).trans (le_of_eq heq.symm), heq⟩
+  · rintro ⟨hmax, heq⟩ p
+    calc revenue r p ≤ r (sellQuantile r p) := revenue_le hc h0 p
+      _ ≤ r s := hmax _ (sellQuantile_mem hc h0 p).1
+      _ = revenue r v := heq
+
+/-! ### For the curve of convex odds -/
+
+namespace OddsData
+
+variable {u : ℝ} {Y : ℝ → ℝ} (h : OddsData u Y)
+include h
+
+/-- **Monopoly price in odds coordinates.** If `v ∈ (0, ū]` maximizes `p/(1 + Y(p))` over
+`(0, ū)` (with a left limit `Y(ū)` when `v = ū`), then `q̄ = 1/(1 + Y(v))` maximizes the curve,
+`r(q̄) = v q̄`, and `q̄ ∈ [0, 1]`. -/
+theorem curve_max_of_odds {v : ℝ} (hv : v ∈ Ioc 0 u)
+    (hmax : ∀ p ∈ Ioo 0 u, p / (1 + Y p) ≤ v / (1 + Y v))
+    (hlim : v = u → Tendsto Y (𝓝[<] u) (𝓝 (Y u))) :
+    1 / (1 + Y v) ∈ Icc (0 : ℝ) 1 ∧
+      (∀ x ∈ Icc (0 : ℝ) 1, curveOfOdds u Y x ≤ curveOfOdds u Y (1 / (1 + Y v))) ∧
+      curveOfOdds u Y (1 / (1 + Y v)) = v * (1 / (1 + Y v)) := by
+  have hc := h.continuousOn_curve
+  have hr := h.concaveOn_curve
+  have h0 : 0 ≤ curveOfOdds u Y 0 := h.curve_zero.ge
+  have h1 := h.curve_one_nonneg
+  -- the selling quantile of `v`
+  have hSv : sellQuantile (curveOfOdds u Y) v = 1 / (1 + Y v) := by
+    rcases eq_or_lt_of_le hv.2 with hvu | hvu
+    · subst hvu; exact h.sellQuantile_curve_top_of_tendsto (hlim rfl)
+    · exact h.sellQuantile_curve ⟨hv.1, hvu⟩
+  have hSv' := sellQuantile_mem hc h0 v
+  rw [hSv] at hSv'
+  -- `v` maximizes the revenue over all prices
+  have hRv : revenue (curveOfOdds u Y) v = v / (1 + Y v) := by
+    rw [revenue, hSv, mul_one_div]
+  have hRv0 : 0 ≤ revenue (curveOfOdds u Y) v := by
+    rw [revenue, hSv]; exact mul_nonneg hv.1.le hSv'.1.1
+  have hin : ∀ p ∈ Ioo 0 u, revenue (curveOfOdds u Y) p ≤ revenue (curveOfOdds u Y) v := by
+    intro p hp
+    rw [hRv, revenue, h.sellQuantile_curve hp, mul_one_div]
+    exact hmax p hp
+  have hall : ∀ p, revenue (curveOfOdds u Y) p ≤ revenue (curveOfOdds u Y) v := by
+    intro p
+    rcases le_or_gt p 0 with hp0 | hp0
+    · rw [revenue, h.sellQuantile_curve_of_nonpos hp0, mul_one]; linarith
+    rcases lt_trichotomy p u with hpu | hpu | hpu
+    · exact hin p ⟨hp0, hpu⟩
+    · -- at the top: `ū S(ū) ≤ p' S(p')` in the limit `p' → ū⁻`
+      subst hpu
+      have hle : ∀ p' ∈ Ioo 0 p, p' * sellQuantile (curveOfOdds p Y) p ≤
+          revenue (curveOfOdds p Y) v := fun p' hp' =>
+        le_trans (mul_le_mul_of_nonneg_left (sellQuantile_antitone hc h0 hp'.2.le) hp'.1.le)
+          (hin p' hp')
+      have ht : Tendsto (fun p' => p' * sellQuantile (curveOfOdds p Y) p) (𝓝[<] p)
+          (𝓝 (p * sellQuantile (curveOfOdds p Y) p)) :=
+        ((continuous_id.mul continuous_const).tendsto p).mono_left nhdsWithin_le_nhds
+      refine le_of_tendsto ht ?_
+      filter_upwards [Ioo_mem_nhdsLT hp0] with p' hp'
+      exact hle p' hp'
+    · rw [revenue, h.sellQuantile_curve_of_lt hpu, mul_zero]; exact hRv0
+  obtain ⟨hmx, heq⟩ := (isMonopoly_iff hr hc h0 h1 v).1 hall
+  rw [hSv] at hmx heq
+  exact ⟨hSv'.1, hmx, heq⟩
+
+end OddsData
+
+end MathlibExt.GameTheory.MechanismDesign.OddsCurve
