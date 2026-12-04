@@ -27,19 +27,21 @@ singular vectors and of whitening eigenvectors. The tensor power step of Algorit
 routine `td` with the recovery guarantee `IsRobustDecomposer td c₀ C₀` (constants `c₀ > 0` and
 `C₀`), in place of the randomized robust tensor power method, so no probability over random
 initializations appears. Columns are matched through permutations `σ u` of the hidden states,
-one for each node, and the same permutations serve the initial and transition estimates of
-Algorithm 2.
+one for each node, and the same permutations serve the estimates of Algorithm 2.
 
 * `consistency` (Theorem 1): under Assumptions 1 and 2, there is `ε(N) → 0` such that the
   probability that every output of Algorithm 1 is within `ε(N)` of the emission matrices, in
   operator norm and up to column permutations, tends to `1`.
 * `finiteSample` (Theorem 2): there is a constant `C`, depending only on `c₀` and `C₀`, such
-  that `N ≥ C max(…)` samples give, with probability at least `1 - δ`, estimates of the emission
-  matrices, initial laws and transition laws within `ε`, all up to one permutation per node.
+  that, for `0 < δ ≤ 1/2`, `N ≥ C max(…)` samples give, with probability at least `1 - δ`,
+  estimates within `ε` of the emission matrices, of the law of the root's first state `z¹ᵣ` and
+  the joint law of `(z²ᵣ, z¹ᵣ)` at the root `r`, and, for every node `u` with parent `w`, of the
+  joint laws of `(z¹ᵤ, z¹_w)` and of `(z²ᵤ, z²_w, z¹ᵤ)`, all up to one permutation per node.
 
-The exact population identities behind both theorems (path partitioning, product projections,
-the projected symmetrization of Lemma 8 and whitened recovery) are proved in
-`Domains.Biology.Omics.TreeHMMSpectral`.
+The exact population identities behind both theorems (path partitioning, product projections
+and the projected symmetrization of Lemma 8) are proved in
+`Domains.Biology.Omics.TreeHMMSpectral`, and whitened recovery in
+`MathlibExt.LinearAlgebra.TensorContraction`.
 -/
 
 @[expose] public section
@@ -48,7 +50,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Matrix
 
 namespace WantedExt.Biology.TreeHMMSpectralWanted
 
-open Domains.Biology.Omics.TreeHMMSpectral
+open Domains.Biology.Omics.TreeHMMSpectral MathlibExt.LinearAlgebra.TensorContraction
 
 /-- **Consistency of product-projection spectral learning for tree HMMs.** Let `M` be a tree
 HMM with node set `V`, `m` hidden states and `n` observations per node, such that every
@@ -95,7 +97,7 @@ maximum of `D² / (σ₂² σ₃²)`, `m / (σ₁² σ₂²)`, `m² / (σ₁⁶ 
 `m / (σ₂² σ₁⁸ ε²)` and `m² / (σ₃⁶ σ₁¹⁴ π_min⁴ ε²)`, each times `log (D / δ)`, then with
 probability at least `1 - δ` every output `Ô` of Algorithm 1 on the empirical law of
 `X 0, …, X (N - 1)` admits permutations `σ u` of the hidden states such that, for every node
-`u` and with every estimate below computed by Algorithm 2 from `Ô` and the same empirical law:
+`u` and with each estimate computed by Algorithm 2 from `Ô` and the same empirical law:
 
 * `‖Oᵘ - Ôᵘ Π^{σ u}‖ ≤ ε` in operator norm;
 * if `u` is the root, the initial-law estimate, read through `σ u`, is within `ε` of the law of

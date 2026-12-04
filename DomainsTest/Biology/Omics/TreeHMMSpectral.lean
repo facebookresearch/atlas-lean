@@ -14,9 +14,6 @@ public import Mathlib.Tactic.NormNum
 
 /-! Tests for the population identities of product-projection spectral learning for tree HMMs.
 
-* **Tensors.** `P(A, B, C)` of the constant tensor `1` on one index with `A = B = C = (2)` is
-  `8`; `∑ₕ Xₕ ⊗ Xₕ ⊗ Xₕ` for `X = (1 2)` is `1 + 8 = 9`; the cubic form of the constant
-  tensor `1` is `v³`, so it is `8` at `v = 2` and `-1` at `v = -1`.
 * **Symmetrization.** With identity projections the first and second symmetrization matrices
   are `P₂₃` and `P₂₁` when `P₁₃` and `P₃₁` are the identity, and `0` when they are `0`; the
   symmetrized second moment of `!![0, 1; 0, 0]` is its symmetric part.
@@ -37,34 +34,9 @@ public import Mathlib.Tactic.NormNum
 @[expose] public section
 
 open Matrix Finset Domains.Biology.Omics.TreeHMMSpectral
+open MathlibExt.LinearAlgebra.TensorContraction
 
 namespace DomainsTest.Biology.Omics.TreeHMMSpectral
-
-/-! ### Tensors -/
-
-example : tensorApply (fun (_ _ _ : Fin 1) => (1 : ℝ)) !![2] !![2] !![2] 0 0 0 = 8 := by
-  simp [tensorApply]
-  norm_num
-
-example : tensorApply (fun (_ _ _ : Fin 1) => (1 : ℝ)) !![2] !![2] !![-1] 0 0 0 ≠ 4 := by
-  simp [tensorApply]
-  norm_num
-
-example : tripleProduct !![(1 : ℝ), 2] !![(1 : ℝ), 2] !![(1 : ℝ), 2] 0 0 0 = 9 := by
-  simp [tripleProduct, Fin.sum_univ_two]
-  norm_num
-
-example : tripleProduct !![(1 : ℝ), 2] !![(1 : ℝ), 2] !![(1 : ℝ), 2] 0 0 0 ≠ 3 := by
-  simp [tripleProduct, Fin.sum_univ_two]
-  norm_num
-
-example : tensorEval (fun (_ _ _ : Fin 1) => (1 : ℝ)) ![2] = 8 := by
-  simp [tensorEval]
-  norm_num
-
-example : tensorEval (fun (_ _ _ : Fin 1) => (1 : ℝ)) ![-1] ≠ 1 := by
-  simp [tensorEval]
-  norm_num
 
 /-! ### Symmetrization -/
 
@@ -104,23 +76,6 @@ example : symmetrizedTriple (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1)
     !![2] 1 (fun _ _ _ => 5) 0 0 0 ≠ 5 := by
   simp [symmetrizedTriple, tensorApply]
 
-/-! ### Products over a path -/
-
-example : pathRestrict ({0} : Finset (Fin 2)) ![(5 : ℕ), 7] ⟨0, by simp⟩ = 5 := rfl
-
-example : pathRestrict ({0} : Finset (Fin 2)) ![(5 : ℕ), 7] ⟨0, by simp⟩ ≠ 7 := by
-  simp [pathRestrict]
-
-example : pathKron (univ : Finset (Fin 2)) (fun _ => !![(2 : ℝ)]) (fun _ => 0) (fun _ => 0) =
-    4 := by
-  simp [pathKron]
-  norm_num
-
-example : pathKron (univ : Finset (Fin 2)) (fun v => if v = 0 then !![(0 : ℝ)] else !![2])
-    (fun _ => 0) (fun _ => 0) = 0 := by
-  simp only [pathKron, of_apply]
-  exact Finset.prod_eq_zero (i := ⟨0, by simp⟩) (Finset.mem_univ _) (by simp)
-
 /-! ### Moments -/
 
 /-- The observation triple `(0, 1, 0)` on one node. -/
@@ -129,8 +84,8 @@ def x₀ : ObsTriple Unit 2 := (fun _ => 0, fun _ => 1, fun _ => 0)
 /-- The point mass at `x₀`. -/
 noncomputable def p₀ : ObsTriple Unit 2 → ℝ := fun x => if x = x₀ then 1 else 0
 
-private theorem pathRestrict_const (c : Fin 2) :
-    pathRestrict (univ : Finset Unit) (fun _ => c) = fun _ => c := rfl
+private theorem restrict_univ_const (c : Fin 2) :
+    (univ : Finset Unit).restrict (fun _ => c) = fun _ => c := rfl
 
 private theorem moment_p₀ (f : ObsTriple Unit 2 → ℝ) : moment p₀ f = f x₀ := by
   simp [moment, p₀]
@@ -159,51 +114,51 @@ example : nodeMoment12 p₀ () 1 1 = 0 := by
 
 example : pathMoment12 p₀ univ (fun _ => 0) (fun _ => 1) = 1 := by
   rw [pathMoment12, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const]
+  simp [x₀, restrict_univ_const]
 
 example : pathMoment12 p₀ univ (fun _ => 0) (fun _ => 0) = 0 := by
   rw [pathMoment12, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const, funext_iff]
+  simp [x₀, restrict_univ_const, funext_iff]
 
 example : pathMoment13 p₀ univ (fun _ => 0) (fun _ => 0) = 1 := by
   rw [pathMoment13, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const]
+  simp [x₀, restrict_univ_const]
 
 example : pathMoment13 p₀ univ (fun _ => 0) (fun _ => 1) = 0 := by
   rw [pathMoment13, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const, funext_iff]
+  simp [x₀, restrict_univ_const, funext_iff]
 
 example : moment23 p₀ () univ 1 (fun _ => 0) = 1 := by
   rw [moment23, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const]
+  simp [x₀, restrict_univ_const]
 
 example : moment23 p₀ () univ 0 (fun _ => 0) = 0 := by
   rw [moment23, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const]
+  simp [x₀, restrict_univ_const]
 
 example : moment21 p₀ () univ 1 (fun _ => 0) = 1 := by
   rw [moment21, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const]
+  simp [x₀, restrict_univ_const]
 
 example : moment21 p₀ () univ 1 (fun _ => 1) = 0 := by
   rw [moment21, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const, funext_iff]
+  simp [x₀, restrict_univ_const, funext_iff]
 
 example : moment12 p₀ univ () (fun _ => 0) 1 = 1 := by
   rw [moment12, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const]
+  simp [x₀, restrict_univ_const]
 
 example : moment12 p₀ univ () (fun _ => 0) 0 = 0 := by
   rw [moment12, of_apply, moment_p₀]
-  simp [x₀, pathRestrict_const]
+  simp [x₀, restrict_univ_const]
 
 example : moment123 p₀ univ () (fun _ => 0) 1 (fun _ => 0) = 1 := by
   rw [moment123, moment_p₀]
-  simp [x₀, pathRestrict_const]
+  simp [x₀, restrict_univ_const]
 
 example : moment123 p₀ univ () (fun _ => 0) 1 (fun _ => 1) = 0 := by
   rw [moment123, moment_p₀]
-  simp [x₀, pathRestrict_const, funext_iff]
+  simp [x₀, restrict_univ_const, funext_iff]
 
 /-! ### Tree HMMs -/
 
@@ -282,17 +237,14 @@ example : ¬ ∃ M : TreeHMM Unit 1 1, M.parent () = some () := by
   have := M.depth_lt () () h
   omega
 
-/-- Functions from a one-point type into `Fin 2` are their value at the point. -/
-def evalEquiv {ι : Type*} [Subsingleton ι] (i₀ : ι) : (ι → Fin 2) ≃ Fin 2 where
-  toFun h := h i₀
-  invFun a _ := a
-  left_inv h := funext fun i => congrArg h (Subsingleton.elim i₀ i)
-  right_inv _ := rfl
-
-private theorem sum_fun_two {ι : Type*} [Subsingleton ι] [Fintype ι] [DecidableEq ι] (i₀ : ι)
+private theorem sum_fun_two {ι : Type*} [Unique ι] [Fintype ι] [DecidableEq ι]
     (f : (ι → Fin 2) → ℝ) : ∑ h, f h = f (fun _ => 0) + f (fun _ => 1) := by
-  rw [← (evalEquiv i₀).symm.sum_comp, Fin.sum_univ_two]
+  rw [← (Equiv.funUnique ι (Fin 2)).symm.sum_comp, Fin.sum_univ_two]
   rfl
+
+/-- The path of the single node of `M₁` has one element. -/
+instance : Unique (M₁.path ()) :=
+  ⟨⟨⟨(), M₁.mem_path_self ()⟩⟩, fun _ => Subsingleton.elim _ _⟩
 
 example : M₁.initWeight (fun _ => 1) = 2 / 3 := by
   simp [TreeHMM.initWeight, M₁_W, M₁_parent]
@@ -314,12 +266,12 @@ example : M₁.emitWeight (fun _ => 0) (fun _ => 1) = 0 := by
   simp [TreeHMM.emitWeight, M₁_O]
 
 example : M₁.obsLaw (fun _ => 0, fun _ => 0, fun _ => 1) = 1 / 12 := by
-  simp only [TreeHMM.obsLaw, sum_fun_two ()]
+  simp only [TreeHMM.obsLaw, sum_fun_two]
   simp [TreeHMM.initWeight, TreeHMM.transWeight, TreeHMM.emitWeight, M₁_W, M₁_T, M₁_O, M₁_parent]
   norm_num
 
 example : M₁.obsLaw (fun _ => 1, fun _ => 1, fun _ => 0) = 0 := by
-  simp only [TreeHMM.obsLaw, sum_fun_two ()]
+  simp only [TreeHMM.obsLaw, sum_fun_two]
   simp [TreeHMM.initWeight, TreeHMM.transWeight, TreeHMM.emitWeight, M₁_W, M₁_T, M₁_O, M₁_parent]
 
 example : M₂.ancestorIter 1 1 = some 0 := by
@@ -381,15 +333,15 @@ example : M₁.pathTrans (M₁.path ()) (fun _ => 1) (fun _ => 1) = 0 := by
   simp [TreeHMM.pathParentState, M₁_T, M₁_parent]
 
 example : M₁.pathEmit (M₁.path ()) (fun _ => 1) (fun _ => 1) = 1 := by
-  rw [TreeHMM.pathEmit, pathKron, of_apply, prod_path_M₁]
+  rw [TreeHMM.pathEmit, finsetKron, of_apply, prod_path_M₁]
   simp [ M₁_O]
 
 example : M₁.pathEmit (M₁.path ()) (fun _ => 1) (fun _ => 0) = 0 := by
-  rw [TreeHMM.pathEmit, pathKron, of_apply, prod_path_M₁]
+  rw [TreeHMM.pathEmit, finsetKron, of_apply, prod_path_M₁]
   simp [ M₁_O]
 
 private theorem pathEmit_M₁ : M₁.pathEmit (M₁.path ()) = 1 := by
-  rw [TreeHMM.pathEmit, show M₁.O = fun _ => 1 from rfl, pathKron_one]
+  rw [TreeHMM.pathEmit, show M₁.O = fun _ => 1 from rfl, finsetKron_one]
 
 example : M₁.forwardMatrix () (fun _ => 0) (fun _ => 1) = 1 / 6 := by
   rw [TreeHMM.forwardMatrix, pathEmit_M₁, Matrix.one_mul, diagonal_mul]
@@ -415,7 +367,7 @@ example : M₁.backwardMatrix () (fun _ => 1) (fun _ => 1) = 0 := by
 private theorem pathStateLaw_M₁ (h : M₁.path () → Fin 2) : M₁.pathStateLaw () h =
     1 / 3 * M₁.pathTrans (M₁.path ()) (fun _ => 0) h +
       2 / 3 * M₁.pathTrans (M₁.path ()) (fun _ => 1) h := by
-  rw [TreeHMM.pathStateLaw, sum_fun_two ⟨(), M₁.mem_path_self ()⟩]
+  rw [TreeHMM.pathStateLaw, sum_fun_two]
   simp only [TreeHMM.pathInit, prod_path_M₁]
   simp [TreeHMM.pathParentState, M₁_W, M₁_parent]
 
@@ -433,7 +385,7 @@ example : M₁.pathStateLaw () (fun _ => 1) = 1 / 6 := by
 
 private theorem nodeStateLaw_M₁ (i : Fin 2) :
     M₁.nodeStateLaw () i = M₁.pathStateLaw () (fun _ => i) := by
-  rw [TreeHMM.nodeStateLaw, Finset.sum_filter, sum_fun_two ⟨(), M₁.mem_path_self ()⟩]
+  rw [TreeHMM.nodeStateLaw, Finset.sum_filter, sum_fun_two]
   fin_cases i <;> simp
 
 example : M₁.nodeStateLaw () 0 = 5 / 6 := by
@@ -455,34 +407,34 @@ example : M₁.nodeEmitPath () 1 (fun _ => 0) = 0 := by
   simp [TreeHMM.nodeEmitPath, M₁_O]
 
 example : M₁.initLaw () 0 = 1 / 3 := by
-  simp [TreeHMM.initLaw, sum_fun_two (), TreeHMM.initWeight, M₁_W, M₁_parent]
+  simp [TreeHMM.initLaw, sum_fun_two, TreeHMM.initWeight, M₁_W, M₁_parent]
 
 example : M₁.initLaw () 1 ≠ 1 / 3 := by
-  simp [TreeHMM.initLaw, sum_fun_two (), TreeHMM.initWeight, M₁_W, M₁_parent]
+  simp [TreeHMM.initLaw, sum_fun_two, TreeHMM.initWeight, M₁_W, M₁_parent]
   norm_num
 
 example : M₁.rootPairLaw () 1 0 = 1 / 6 := by
-  simp [TreeHMM.rootPairLaw, sum_fun_two (), TreeHMM.initWeight, TreeHMM.transWeight, M₁_W, M₁_T,
+  simp [TreeHMM.rootPairLaw, sum_fun_two, TreeHMM.initWeight, TreeHMM.transWeight, M₁_W, M₁_T,
       M₁_parent]
   norm_num
 
 example : M₁.rootPairLaw () 1 1 = 0 := by
-  simp [TreeHMM.rootPairLaw, sum_fun_two (), TreeHMM.initWeight, TreeHMM.transWeight, M₁_W, M₁_T,
+  simp [TreeHMM.rootPairLaw, sum_fun_two, TreeHMM.initWeight, TreeHMM.transWeight, M₁_W, M₁_T,
       M₁_parent]
 
 example : M₁.initPairLaw () () 0 0 = 1 / 3 := by
-  simp [TreeHMM.initPairLaw, sum_fun_two (), TreeHMM.initWeight, M₁_W, M₁_parent]
+  simp [TreeHMM.initPairLaw, sum_fun_two, TreeHMM.initWeight, M₁_W, M₁_parent]
 
 example : M₁.initPairLaw () () 0 1 = 0 := by
-  simp [TreeHMM.initPairLaw, sum_fun_two (), TreeHMM.initWeight, M₁_W, M₁_parent]
+  simp [TreeHMM.initPairLaw, sum_fun_two, TreeHMM.initWeight, M₁_W, M₁_parent]
 
 example : M₁.transTripleLaw () () 1 1 0 = 1 / 6 := by
-  simp [TreeHMM.transTripleLaw, sum_fun_two (), TreeHMM.initWeight, TreeHMM.transWeight, M₁_W,
+  simp [TreeHMM.transTripleLaw, sum_fun_two, TreeHMM.initWeight, TreeHMM.transWeight, M₁_W,
       M₁_T, M₁_parent]
   norm_num
 
 example : M₁.transTripleLaw () () 1 0 0 = 0 := by
-  simp [TreeHMM.transTripleLaw, sum_fun_two (), TreeHMM.initWeight, TreeHMM.transWeight, M₁_W,
+  simp [TreeHMM.transTripleLaw, sum_fun_two, TreeHMM.initWeight, TreeHMM.transWeight, M₁_W,
       M₁_T, M₁_parent]
 
 /-! ### Algorithms and norms -/
@@ -514,15 +466,6 @@ example : ¬ IsTensorOpNormLE (fun (_ _ _ : Fin 1) => (2 : ℝ)) 1 := by
   rintro ⟨-, h⟩
   have := h ![1] ![1] ![1]
   simp [dotProduct] at this
-
-example : IsSingularLowerBound (1 : Matrix (Fin 2) (Fin 2) ℝ) 2 1 :=
-  ⟨1, by simp, fun x => by simp⟩
-
-example : ¬ IsSingularLowerBound (0 : Matrix (Fin 2) (Fin 2) ℝ) 1 1 := by
-  rintro ⟨E, -, h⟩
-  have := h ![1]
-  simp [dotProduct] at this
-  norm_num at this
 
 example : IsTopLeftSingular !![(2 : ℝ), 0; 0, 1] !![(1 : ℝ); 0] := by
   refine ⟨?_, fun _ => 4, ?_, fun i x hx => ?_⟩
@@ -629,23 +572,6 @@ example : ¬ IsRobustDecomposer (μ := Fin 1) (fun _ _ _ => 0) (1 / 2) 1 := by
   have := (hσ 0).2
   simp [dotProduct] at this
   norm_num at this
-
-example : leftPinv (1 : Matrix (Fin 2) (Fin 2) ℝ) = 1 := by
-  simp [leftPinv]
-
-example : leftPinv (0 : Matrix (Fin 2) (Fin 2) ℝ) * 0 ≠ 1 := by
-  simp
-
-example : leftPinv !![(1 : ℝ); 0] = !![1, 0] := by
-  have h : (!![(1 : ℝ); 0])ᵀ * !![(1 : ℝ); 0] = 1 := by
-    ext i j
-    fin_cases i
-    fin_cases j
-    simp [Matrix.mul_apply, Fin.sum_univ_two]
-  rw [leftPinv, h, inv_one, Matrix.one_mul]
-  ext i j
-  fin_cases i
-  fin_cases j <;> simp
 
 example : rootInitEstimate p₀ (1 : Matrix (Fin 2) (Fin 2) ℝ) () 0 = 1 := by
   simp [rootInitEstimate, leftPinv, moment_p₀, x₀]

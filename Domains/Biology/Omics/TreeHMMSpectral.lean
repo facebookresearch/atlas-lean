@@ -7,10 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import MathlibExt.LinearAlgebra.TensorContraction
+public import Mathlib.Data.Finset.Pi
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Population identities of product-projection spectral learning for tree HMMs
@@ -24,19 +23,20 @@ A tree HMM has one hidden state in `Fin m` and one observation in `Fin n` per no
 tree. At the first time point a node's state is drawn given its parent's state; afterwards it
 is drawn given its own previous state and its parent's current state; each observation is drawn
 given the state of its node. `TreeHMM.obsLaw` is the law of the observations at the first three
-time points, the only data Algorithms 1 and 2 use, and `moment` takes expectations under any
-weight on observation triples, so the same moments serve the population law and the empirical
-law of a sample.
+time points, the only data Algorithms 1 and 2 use. For any weight `p` on observation triples,
+`moment p f` is the weighted sum `∑ x, p x * f x`, the expectation of `f` when `p` is
+nonnegative with total mass `1`, so the same moments serve the population law and the empirical
+law of a sample. The tensor contractions, the whitening identity, Kronecker products over a set
+of nodes and the left pseudoinverse are in `MathlibExt.LinearAlgebra.TensorContraction`.
 
 The results proved here are the exact population identities behind Algorithm 1.
 
 * `TreeHMM.sum_obsLaw_mul` marginalizes every node off the root-to-`u` path: the path
   observations of the first three time points come from the tree HMM restricted to the path
   (Lemma 1 and Corollary 1).
-* `pathKron_mul_pathKron` is the mixed-product rule for products over the path, so the path
-  emission matrix is the Kronecker product of the node emission matrices (Lemma 4), and
-  `pathKron_mul_pathKron_of_mul_eq` says that projecting every node onto a subspace that
-  contains the range of its emission matrix leaves the path emission matrix unchanged.
+* `TreeHMM.pathEmit` is the Kronecker product `finsetKron` of the node emission matrices over
+  the path (Lemma 4); by `finsetKron_mul_finsetKron_of_mul_eq`, node matrices `Pᵛ` with
+  `Pᵛ Oᵛ = Oᵛ` for every node leave the path emission matrix unchanged.
 * `TreeHMM.pathMoment13_obsLaw` and its companions write the path moments as three-view
   products through the path state at time `2`.
 * `TreeHMM.symmetrizedPair_population` and `TreeHMM.symmetrizedTriple_population` are Lemma 8:
@@ -44,9 +44,10 @@ The results proved here are the exact population identities behind Algorithm 1.
   invertible, the projected symmetrized moments of Algorithm 1 are `∑ᵢ πᵢ θᵢ ⊗ θᵢ` and
   `∑ᵢ πᵢ θᵢ ⊗ θᵢ ⊗ θᵢ`, where `θᵢ` is the `i`-th column of `(Û^u)ᵀ O^u` and `πᵢ` is the
   weight `nodeStateLaw u i` of state `i` at node `u` at time `2`.
-* `whitened_recovery` is the population form of Algorithm 3: whitening by any `W` with
-  `Wᵀ M₂ W = 1` makes the columns `vᵢ = √πᵢ Wᵀ θᵢ` orthonormal, `G(vᵢ, vᵢ, vᵢ) = 1 / √πᵢ` for
-  the whitened tensor `G = M₃(W, W, W)`, and `θᵢ = G(vᵢ, vᵢ, vᵢ) (Wᵀ)⁻¹ vᵢ`.
+* `whitened_recovery` (in `MathlibExt.LinearAlgebra.TensorContraction`) is the population form
+  of Algorithm 3: for a square `Θ`, weights `πᵢ > 0` and a square `W` with `Wᵀ M₂ W = 1`,
+  whitening by `W` makes the columns `vᵢ = √πᵢ Wᵀ θᵢ` orthonormal, `G(vᵢ, vᵢ, vᵢ) = 1 / √πᵢ`
+  for the whitened tensor `G = M₃(W, W, W)`, and `θᵢ = G(vᵢ, vᵢ, vᵢ) (Wᵀ)⁻¹ vᵢ`.
 
 The finite-sample statements (Theorems 1 and 2) are in
 `WantedExt.Biology.TreeHMMSpectralWanted`.
@@ -54,94 +55,9 @@ The finite-sample statements (Theorems 1 and 2) are in
 
 @[expose] public section
 
-open Matrix Finset
+open Matrix Finset MathlibExt.LinearAlgebra.TensorContraction
 
 namespace Domains.Biology.Omics.TreeHMMSpectral
-
-/-! ### Third-order tensors -/
-
-section Tensor
-
-variable {α β γ ι₁ ι₂ ι₃ κ : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fintype κ]
-
-/-- **Multilinear transform of a third-order tensor.** For `P : α → β → γ → ℝ` and matrices
-`A`, `B`, `C` whose rows are indexed by `α`, `β`, `γ`, the entry `(i, j, k)` is
-`∑ a, ∑ b, ∑ c, P a b c * A a i * B b j * C c k`, the tensor written `P(A, B, C)`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Section 2,
-paragraph "Tensors". -/
-def tensorApply (P : α → β → γ → ℝ) (A : Matrix α ι₁ ℝ) (B : Matrix β ι₂ ℝ)
-    (C : Matrix γ ι₃ ℝ) : ι₁ → ι₂ → ι₃ → ℝ :=
-  fun i j k => ∑ a, ∑ b, ∑ c, P a b c * A a i * B b j * C c k
-
-/-- **Sum of rank-one tensors.** For matrices `X`, `Y`, `Z` with columns indexed by `κ`, the
-entry `(a, b, c)` is `∑ h, X a h * Y b h * Z c h`, the sum over `h` of the tensor products of
-the `h`-th columns.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Section 2,
-paragraph "Tensors". -/
-def tripleProduct (X : Matrix α κ ℝ) (Y : Matrix β κ ℝ) (Z : Matrix γ κ ℝ) :
-    α → β → γ → ℝ :=
-  fun a b c => ∑ h, X a h * Y b h * Z c h
-
-/-- **Cubic form of a third-order tensor.** For `G : α → α → α → ℝ` and `v : α → ℝ`, this is
-`∑ i, ∑ j, ∑ k, G i j k * v i * v j * v k`, the value written `G(v, v, v)`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix E.4,
-Algorithm 3. -/
-def tensorEval (G : α → α → α → ℝ) (v : α → ℝ) : ℝ :=
-  ∑ i, ∑ j, ∑ k, G i j k * v i * v j * v k
-
-private theorem sum_mul_sum_mul_sum (p : α → ℝ) (q : β → ℝ) (r : γ → ℝ) :
-    (∑ a, p a) * (∑ b, q b) * (∑ c, r c) = ∑ a, ∑ b, ∑ c, p a * q b * r c := by
-  rw [Finset.sum_mul_sum, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Finset.sum_mul]
-  refine Finset.sum_congr rfl fun b _ => ?_
-  rw [Finset.mul_sum]
-
-private theorem sum_comm_four (f : α → β → γ → κ → ℝ) :
-    ∑ a, ∑ b, ∑ c, ∑ h, f a b c h = ∑ h, ∑ a, ∑ b, ∑ c, f a b c h := by
-  calc ∑ a, ∑ b, ∑ c, ∑ h, f a b c h = ∑ a, ∑ b, ∑ h, ∑ c, f a b c h :=
-        Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => Finset.sum_comm
-    _ = ∑ a, ∑ h, ∑ b, ∑ c, f a b c h := Finset.sum_congr rfl fun a _ => Finset.sum_comm
-    _ = ∑ h, ∑ a, ∑ b, ∑ c, f a b c h := Finset.sum_comm
-
-/-- **Multilinear transform of a sum of rank-one tensors.** Transforming
-`∑ₕ Xₕ ⊗ Yₕ ⊗ Zₕ` by `(A, B, C)` gives `∑ₕ (Aᵀ X)ₕ ⊗ (Bᵀ Y)ₕ ⊗ (Cᵀ Z)ₕ`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix C.2, proof of
-Lemma 3. -/
-theorem tensorApply_tripleProduct (X : Matrix α κ ℝ) (Y : Matrix β κ ℝ) (Z : Matrix γ κ ℝ)
-    (A : Matrix α ι₁ ℝ) (B : Matrix β ι₂ ℝ) (C : Matrix γ ι₃ ℝ) :
-    tensorApply (tripleProduct X Y Z) A B C = tripleProduct (Aᵀ * X) (Bᵀ * Y) (Cᵀ * Z) := by
-  funext i j k
-  simp only [tensorApply, tripleProduct, Matrix.mul_apply, Matrix.transpose_apply]
-  simp_rw [sum_mul_sum_mul_sum, Finset.sum_mul]
-  rw [sum_comm_four]
-  refine Finset.sum_congr rfl fun h _ => Finset.sum_congr rfl fun a _ =>
-    Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
-  ring
-
-/- **Cubic form of a sum of rank-one tensors.** For `G = ∑ₕ Xₕ ⊗ Yₕ ⊗ Zₕ`,
-`G(v, v, v) = ∑ₕ (Xₕ · v) (Yₕ · v) (Zₕ · v)`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix E.4. -/
-theorem tensorEval_tripleProduct (X Y Z : Matrix α κ ℝ) (v : α → ℝ) :
-    tensorEval (tripleProduct X Y Z) v = ∑ h, (Xᵀ *ᵥ v) h * (Yᵀ *ᵥ v) h * (Zᵀ *ᵥ v) h := by
-  simp only [tensorEval, tripleProduct, mulVec, dotProduct, Matrix.transpose_apply]
-  simp_rw [sum_mul_sum_mul_sum, Finset.sum_mul]
-  rw [sum_comm_four]
-  refine Finset.sum_congr rfl fun h _ => Finset.sum_congr rfl fun a _ =>
-    Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
-  ring
-
-end Tensor
 
 /-! ### Projected symmetrization (Lemma 8) -/
 
@@ -297,176 +213,6 @@ theorem symmetrizedTriple_eq (U : Matrix ν μ ℝ) (UH A C : Matrix ι κ ℝ)
 
 end Symmetrization
 
-/-! ### Whitening (Algorithm 3) -/
-
-section Whitening
-
-variable {μ : Type*} [Fintype μ] [DecidableEq μ]
-
-/-- **Whitened recovery of the components.** Let `M₂ = Θ diag(π) Θᵀ` and
-`M₃ = ∑ᵢ πᵢ θᵢ ⊗ θᵢ ⊗ θᵢ` for a square matrix `Θ` with columns `θᵢ` and weights `πᵢ > 0`, and
-let `W` be a square matrix with `Wᵀ M₂ W = 1`. Put `vᵢ = √πᵢ Wᵀ θᵢ` (the columns of
-`Wᵀ Θ diag(√π)`) and `G = M₃(W, W, W)`. Then the `vᵢ` are orthonormal,
-`G(vᵢ, vᵢ, vᵢ) = 1 / √πᵢ`, and `θᵢ = G(vᵢ, vᵢ, vᵢ) (Wᵀ)⁻¹ vᵢ`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix E.4,
-Algorithm 3 and the proof of Lemma 11, steps 1 and 5. -/
-theorem whitened_recovery (Θ : Matrix μ μ ℝ) (π : μ → ℝ) (hπ : ∀ i, 0 < π i)
-    (W : Matrix μ μ ℝ) (hW : Wᵀ * (Θ * diagonal π * Θᵀ) * W = 1) (j : μ) :
-    (Wᵀ * Θ * diagonal (fun i => √(π i)))ᵀ * (Wᵀ * Θ * diagonal (fun i => √(π i))) = 1 ∧
-    tensorEval (tensorApply (tripleProduct (Θ * diagonal π) Θ Θ) W W W)
-        (fun a => (Wᵀ * Θ * diagonal (fun i => √(π i))) a j) = (√(π j))⁻¹ ∧
-    tensorEval (tensorApply (tripleProduct (Θ * diagonal π) Θ Θ) W W W)
-        (fun a => (Wᵀ * Θ * diagonal (fun i => √(π i))) a j) •
-      ((Wᵀ)⁻¹ *ᵥ fun a => (Wᵀ * Θ * diagonal (fun i => √(π i))) a j) = fun a => Θ a j := by
-  set D2 : Matrix μ μ ℝ := diagonal fun i => √(π i)
-  set Dinv : Matrix μ μ ℝ := diagonal fun i => (√(π i))⁻¹
-  set N := Wᵀ * Θ * D2
-  have hsqrt : ∀ i, √(π i) ≠ 0 := fun i => (Real.sqrt_pos.mpr (hπ i)).ne'
-  have hsq : D2 * D2ᵀ = diagonal π := by
-    rw [diagonal_transpose, diagonal_mul_diagonal]
-    congr 1
-    funext i
-    exact Real.mul_self_sqrt (hπ i).le
-  have hNN : N * Nᵀ = 1 := by
-    rw [← hW]
-    simp only [N, transpose_mul, transpose_transpose, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc D2 D2ᵀ, hsq]
-  have hNtN : Nᵀ * N = 1 := mul_eq_one_comm.mp hNN
-  have hL : Wᵀ * Θ = N * Dinv := by
-    simp only [N, D2, Dinv, Matrix.mul_assoc, diagonal_mul_diagonal]
-    rw [show (fun i => √(π i) * (√(π i))⁻¹) = fun _ => (1 : ℝ) from
-      funext fun i => mul_inv_cancel₀ (hsqrt i), diagonal_one, Matrix.mul_one]
-  have hLN : (Wᵀ * Θ)ᵀ * N = Dinv := by
-    rw [hL, transpose_mul, Matrix.mul_assoc, hNtN, Matrix.mul_one, diagonal_transpose]
-  have hcol : ∀ A : Matrix μ μ ℝ, (A *ᵥ fun a => N a j) = fun h => (A * N) h j := by
-    intro A
-    funext h
-    simp only [mulVec, dotProduct, Matrix.mul_apply]
-  have hG : tensorEval (tensorApply (tripleProduct (Θ * diagonal π) Θ Θ) W W W)
-      (fun a => N a j) = (√(π j))⁻¹ := by
-    rw [tensorApply_tripleProduct, tensorEval_tripleProduct]
-    simp only [hcol]
-    have e1 : (Wᵀ * (Θ * diagonal π))ᵀ * N = diagonal π * Dinv := by
-      rw [show Wᵀ * (Θ * diagonal π) = Wᵀ * Θ * diagonal π from (Matrix.mul_assoc _ _ _).symm,
-        transpose_mul, diagonal_transpose, Matrix.mul_assoc, hLN]
-    rw [e1, hLN]
-    simp only [Dinv, diagonal_mul_diagonal, diagonal_apply]
-    rw [Finset.sum_eq_single j (fun h _ hh => by simp [hh]) (by simp)]
-    simp only [↓reduceIte]
-    set s := √(π j) with hs
-    have h2 : s * s = π j := Real.mul_self_sqrt (hπ j).le
-    rw [← h2]
-    field_simp [hsqrt j]
-  refine ⟨hNtN, hG, ?_⟩
-  rw [hG, hcol]
-  have hWdet : IsUnit Wᵀ.det := by
-    have hl : (Wᵀ * (Θ * diagonal π * Θᵀ)) * W = 1 := hW
-    have := isUnit_det_of_left_inverse hl
-    rwa [det_transpose]
-  have hinv : (Wᵀ)⁻¹ * N = Θ * D2 := by
-    simp only [N, ← Matrix.mul_assoc]
-    rw [nonsing_inv_mul _ hWdet, Matrix.one_mul]
-  rw [hinv]
-  funext a
-  simp only [Pi.smul_apply, smul_eq_mul, D2, mul_diagonal]
-  field_simp [hsqrt j]
-
-end Whitening
-
-/-! ### Products over a path -/
-
-section PathKron
-
-variable {V : Type*}
-
-/-- **Restriction to a set of nodes.** For `H : Finset V` and `y : V → β`, this is the
-function `v ↦ y v` on the nodes of `H`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Section 2, paragraph
-"Meta-States and Observations". -/
-def pathRestrict (H : Finset V) {β : Type*} (y : V → β) : H → β :=
-  fun v => y v
-
-/-- **Product matrix over a set of nodes.** For `H : Finset V` and node matrices
-`X v : Matrix α β ℝ`, the entry `(a, h)` for `a : H → α`, `h : H → β` is
-`∏ v : H, X v (a v) (h v)`, the Kronecker product `⊗_{v ∈ H} X v` with rows and columns indexed
-by tuples.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Section 3.1,
-Algorithm 1, line 6, and Appendix C.3, Lemma 4. -/
-def pathKron (H : Finset V) {α β : Type*} (X : V → Matrix α β ℝ) :
-    Matrix (H → α) (H → β) ℝ :=
-  of fun a h => ∏ v : H, X v (a v) (h v)
-
-variable {α β γ : Type*}
-
-/-- **Mixed-product rule over a path.** `(⊗ᵥ Xᵥ)(⊗ᵥ Yᵥ) = ⊗ᵥ (Xᵥ Yᵥ)`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix E.2, proof of
-Lemma 7. -/
-theorem pathKron_mul_pathKron [DecidableEq V] [Fintype β] (H : Finset V) (X : V → Matrix α β ℝ)
-    (Y : V → Matrix β γ ℝ) :
-    pathKron H X * pathKron H Y = pathKron H fun v => X v * Y v := by
-  ext a c
-  simp only [pathKron, Matrix.mul_apply, of_apply, ← Finset.prod_mul_distrib]
-  exact (Fintype.prod_sum fun (v : H) (j : β) => X v (a v) j * Y v j (c v)).symm
-
-/- **Product of identity matrices.** `⊗ᵥ 1 = 1`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix E.2. -/
-theorem pathKron_one [DecidableEq β] (H : Finset V) :
-    pathKron H (fun _ => (1 : Matrix β β ℝ)) = 1 := by
-  ext a h
-  rw [Matrix.one_apply]
-  simp only [pathKron, of_apply]
-  by_cases hah : a = h
-  · subst hah
-    simp only [Matrix.one_apply_eq, Finset.prod_const_one, ↓reduceIte]
-  · obtain ⟨v, hv⟩ := Function.ne_iff.mp hah
-    simp only [hah, ↓reduceIte]
-    exact Finset.prod_eq_zero (Finset.mem_univ v) (Matrix.one_apply_ne hv)
-
-/- **Transpose of a product matrix.** `(⊗ᵥ Xᵥ)ᵀ = ⊗ᵥ Xᵥᵀ`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix E.3. -/
-theorem pathKron_transpose (H : Finset V) (X : V → Matrix α β ℝ) :
-    (pathKron H X)ᵀ = pathKron H fun v => (X v)ᵀ := by
-  ext a h
-  rfl
-
-/- **Invertible product matrices.** If every `Xᵥ` is invertible, so is `⊗ᵥ Xᵥ`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix E.3, proof of
-Lemma 8. -/
-theorem isUnit_det_pathKron [DecidableEq V] [Fintype β] [DecidableEq β] (H : Finset V)
-    (X : V → Matrix β β ℝ) (hX : ∀ v, IsUnit (X v).det) : IsUnit (pathKron H X).det :=
-  isUnit_det_of_right_inverse (B := pathKron H fun v => (X v)⁻¹) (by
-    rw [pathKron_mul_pathKron]
-    simp_rw [mul_nonsing_inv _ (hX _)]
-    exact pathKron_one H)
-
-/-- **Product projections lose nothing.** If every node matrix `Pᵥ` fixes the node emission
-matrix, `Pᵥ Oᵥ = Oᵥ`, then `⊗ᵥ Pᵥ` fixes the path emission matrix `⊗ᵥ Oᵥ`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Section 3,
-paragraph "Product Projections", and Appendix C.3, Lemma 4. -/
-theorem pathKron_mul_pathKron_of_mul_eq [DecidableEq V] [Fintype β] (H : Finset V)
-    (P : V → Matrix β β ℝ) (O : V → Matrix β γ ℝ) (hP : ∀ v, P v * O v = O v) :
-    pathKron H P * pathKron H O = pathKron H O := by
-  rw [pathKron_mul_pathKron]
-  simp_rw [hP]
-
-end PathKron
-
 /-! ### Summing out nodes -/
 
 section Kernels
@@ -557,20 +303,20 @@ theorem sum_restrict_fiber (rank : V → ℕ) (K : V → β → (V → β) → �
     (hK : ∀ v y, ∑ a, K v a y = 1) (H : Finset V)
     (hdep : ∀ v ∈ Hᶜ, ∀ w, rank v ≤ rank w → ∀ a b y, K v a (Function.update y w b) = K v a y)
     {u : V} (hu : u ∈ H) (h : H → β) (F : (V → β) → ℝ) (c : ℝ)
-    (hF : ∀ y, pathRestrict H y = h → F y = c) :
-    ∑ y ∈ univ.filter (fun y => pathRestrict H y = h), F y * ∏ v ∈ Hᶜ, K v (y v) y = c := by
+    (hF : ∀ y, Finset.restrict H y = h → F y = c) :
+    ∑ y ∈ univ.filter (fun y => Finset.restrict H y = h), F y * ∏ v ∈ Hᶜ, K v (y v) y = c := by
   set y₀ : V → β := fun v => if hv : v ∈ H then h ⟨v, hv⟩ else h ⟨u, hu⟩
-  have hfil : univ.filter (fun y => pathRestrict H y = h) =
+  have hfil : univ.filter (fun y => Finset.restrict H y = h) =
       univ.filter (fun y => ∀ v ∉ Hᶜ, y v = y₀ v) := by
     ext y
     simp only [mem_filter, mem_univ, true_and, Finset.mem_compl, not_not]
     constructor
     · rintro rfl v hv
-      simp [y₀, hv, pathRestrict]
+      simp [y₀, hv, Finset.restrict]
     · intro hy
       funext ⟨v, hv⟩
-      simp [pathRestrict, hy v hv, y₀, hv]
-  have hc : ∀ y ∈ univ.filter (fun y => pathRestrict H y = h),
+      simp [Finset.restrict, hy v hv, y₀, hv]
+  have hc : ∀ y ∈ univ.filter (fun y => Finset.restrict H y = h),
       F y * ∏ v ∈ Hᶜ, K v (y v) y = c * ∏ v ∈ Hᶜ, K v (y v) y :=
     fun y hy => by rw [hF y (mem_filter.mp hy).2]
   rw [Finset.sum_congr rfl hc, ← Finset.mul_sum, hfil,
@@ -625,8 +371,8 @@ section Moments
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
 
-/-- **Expectation under a weight on observation triples.** `∑ x, p x * f x`, the expectation
-of `f` under the weight `p`.
+/-- **Weighted sum over observation triples.** `∑ x, p x * f x` for a weight `p`; when `p` is
+nonnegative with total mass `1`, this is the expectation of `f` under `p`.
 
 Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
 Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Section 2, paragraph
@@ -661,7 +407,7 @@ Assumption 2. -/
 noncomputable def pathMoment12 (p : ObsTriple V n → ℝ) (H : Finset V) :
     Matrix (H → Fin n) (H → Fin n) ℝ :=
   of fun a a' => moment p fun x =>
-    (if pathRestrict H x.1 = a then 1 else 0) * (if pathRestrict H x.2.1 = a' then 1 else 0)
+    (if Finset.restrict H x.1 = a then 1 else 0) * (if Finset.restrict H x.2.1 = a' then 1 else 0)
 
 /-- **Path co-occurrence matrix `P^{H,H}_{1,3}`.** Entry `(a, c)` is the weight of
 `x¹|_H = a` and `x³|_H = c`.
@@ -672,7 +418,7 @@ Algorithm 1, line 7. -/
 noncomputable def pathMoment13 (p : ObsTriple V n → ℝ) (H : Finset V) :
     Matrix (H → Fin n) (H → Fin n) ℝ :=
   of fun a c => moment p fun x =>
-    (if pathRestrict H x.1 = a then 1 else 0) * (if pathRestrict H x.2.2 = c then 1 else 0)
+    (if Finset.restrict H x.1 = a then 1 else 0) * (if Finset.restrict H x.2.2 = c then 1 else 0)
 
 /-- **Co-occurrence matrix `P^{u,H}_{2,3}`.** Entry `(b, c)` is the weight of `x²ᵤ = b` and
 `x³|_H = c`.
@@ -683,7 +429,7 @@ Algorithm 1, line 7. -/
 noncomputable def moment23 (p : ObsTriple V n → ℝ) (u : V) (H : Finset V) :
     Matrix (Fin n) (H → Fin n) ℝ :=
   of fun b c => moment p fun x =>
-    (if x.2.1 u = b then 1 else 0) * (if pathRestrict H x.2.2 = c then 1 else 0)
+    (if x.2.1 u = b then 1 else 0) * (if Finset.restrict H x.2.2 = c then 1 else 0)
 
 /-- **Co-occurrence matrix `P^{u,H}_{2,1}`.** Entry `(b, a)` is the weight of `x²ᵤ = b` and
 `x¹|_H = a`.
@@ -694,7 +440,7 @@ Algorithm 1, line 7. -/
 noncomputable def moment21 (p : ObsTriple V n → ℝ) (u : V) (H : Finset V) :
     Matrix (Fin n) (H → Fin n) ℝ :=
   of fun b a => moment p fun x =>
-    (if x.2.1 u = b then 1 else 0) * (if pathRestrict H x.1 = a then 1 else 0)
+    (if x.2.1 u = b then 1 else 0) * (if Finset.restrict H x.1 = a then 1 else 0)
 
 /-- **Co-occurrence matrix `P^{H,u}_{1,2}`.** Entry `(a, b)` is the weight of `x¹|_H = a` and
 `x²ᵤ = b`.
@@ -705,7 +451,7 @@ Algorithm 1, line 8. -/
 noncomputable def moment12 (p : ObsTriple V n → ℝ) (H : Finset V) (u : V) :
     Matrix (H → Fin n) (Fin n) ℝ :=
   of fun a b => moment p fun x =>
-    (if pathRestrict H x.1 = a then 1 else 0) * (if x.2.1 u = b then 1 else 0)
+    (if Finset.restrict H x.1 = a then 1 else 0) * (if x.2.1 u = b then 1 else 0)
 
 /-- **Co-occurrence tensor `P^{H,u,H}_{1,2,3}`.** Entry `(a, b, c)` is the weight of
 `x¹|_H = a`, `x²ᵤ = b` and `x³|_H = c`.
@@ -715,8 +461,8 @@ Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Section 3
 Algorithm 1, line 8. -/
 noncomputable def moment123 (p : ObsTriple V n → ℝ) (H : Finset V) (u : V) :
     (H → Fin n) → Fin n → (H → Fin n) → ℝ :=
-  fun a b c => moment p fun x => (if pathRestrict H x.1 = a then 1 else 0) *
-    (if x.2.1 u = b then 1 else 0) * (if pathRestrict H x.2.2 = c then 1 else 0)
+  fun a b c => moment p fun x => (if Finset.restrict H x.1 = a then 1 else 0) *
+    (if x.2.1 u = b then 1 else 0) * (if Finset.restrict H x.2.2 = c then 1 else 0)
 
 end Moments
 
@@ -833,15 +579,15 @@ Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of La
 Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix C.3,
 Lemma 4. -/
 def pathEmit (H : Finset V) : Matrix (H → Fin n) (H → Fin m) ℝ :=
-  pathKron H M.O
+  finsetKron H M.O
 
 theorem map_parent_eq_pathParentState {u v : V} (hv : v ∈ M.path u) (y : V → Fin m) :
-    (M.parent v).map y = M.pathParentState (M.path u) (pathRestrict (M.path u) y) ⟨v, hv⟩ := by
+    (M.parent v).map y = M.pathParentState (M.path u) (Finset.restrict (M.path u) y) ⟨v, hv⟩ := by
   change (M.parent v).map y = (M.parent v).bind fun w =>
-    if hw : w ∈ M.path u then some (pathRestrict (M.path u) y ⟨w, hw⟩) else none
+    if hw : w ∈ M.path u then some (Finset.restrict (M.path u) y ⟨w, hw⟩) else none
   cases hp : M.parent v with
   | none => rfl
-  | some w => simp [pathRestrict, M.parent_mem_path hv hp]
+  | some w => simp [Finset.restrict, M.parent_mem_path hv hp]
 
 omit [Fintype V] in
 theorem map_parent_update {v w : V} (h : M.depth v ≤ M.depth w) (y : V → Fin m) (b : Fin m) :
@@ -856,8 +602,8 @@ theorem map_parent_update {v w : V} (h : M.depth v ≤ M.depth w) (y : V → Fin
     simp [Function.update_of_ne hpw]
 
 theorem sum_transWeight_fiber (u : V) (z : V → Fin m) (h' : M.path u → Fin m) :
-    ∑ z' ∈ univ.filter (fun z' => pathRestrict (M.path u) z' = h'), M.transWeight z z' =
-      M.pathTrans (M.path u) (pathRestrict (M.path u) z) h' := by
+    ∑ z' ∈ univ.filter (fun z' => Finset.restrict (M.path u) z' = h'), M.transWeight z z' =
+      M.pathTrans (M.path u) (Finset.restrict (M.path u) z) h' := by
   have hsplit : ∀ z', M.transWeight z z' =
       (∏ v ∈ M.path u, M.T v (z v) ((M.parent v).map z') (z' v)) *
         ∏ v ∈ (M.path u)ᶜ, M.T v (z v) ((M.parent v).map z') (z' v) :=
@@ -872,7 +618,7 @@ theorem sum_transWeight_fiber (u : V) (z : V → Fin m) (h' : M.path u → Fin m
   rfl
 
 theorem sum_initWeight_fiber (u : V) (h : M.path u → Fin m) :
-    ∑ z ∈ univ.filter (fun z => pathRestrict (M.path u) z = h), M.initWeight z =
+    ∑ z ∈ univ.filter (fun z => Finset.restrict (M.path u) z = h), M.initWeight z =
       M.pathInit (M.path u) h := by
   have hsplit : ∀ z, M.initWeight z =
       (∏ v ∈ M.path u, M.W v ((M.parent v).map z) (z v)) *
@@ -888,45 +634,46 @@ theorem sum_initWeight_fiber (u : V) (h : M.path u → Fin m) :
   rfl
 
 theorem sum_emitWeight_fiber (u : V) (z : V → Fin m) (a : M.path u → Fin n) :
-    ∑ x ∈ univ.filter (fun x => pathRestrict (M.path u) x = a), M.emitWeight z x =
-      M.pathEmit (M.path u) a (pathRestrict (M.path u) z) := by
+    ∑ x ∈ univ.filter (fun x => Finset.restrict (M.path u) x = a), M.emitWeight z x =
+      M.pathEmit (M.path u) a (Finset.restrict (M.path u) z) := by
   have hsplit : ∀ x, M.emitWeight z x =
       (∏ v ∈ M.path u, M.O v (x v) (z v)) * ∏ v ∈ (M.path u)ᶜ, M.O v (x v) (z v) :=
     fun x => (Finset.prod_mul_prod_compl _ _).symm
   simp_rw [hsplit]
   refine sum_restrict_fiber M.depth (fun v b _ => M.O v b (z v)) (fun v _ => M.sum_O _ _) _
     (fun _ _ _ _ _ _ _ => rfl) (M.mem_path_self u) a _ _ fun y hy => ?_
-  rw [pathEmit, pathKron, of_apply, ← Finset.prod_coe_sort (M.path u), ← hy]
+  rw [pathEmit, finsetKron, of_apply, ← Finset.prod_coe_sort (M.path u), ← hy]
   rfl
 
 theorem sum_emitWeight_mul (u : V) (z : V → Fin m) (φ : (M.path u → Fin n) → ℝ) :
-    ∑ x, M.emitWeight z x * φ (pathRestrict (M.path u) x) =
-      ((M.pathEmit (M.path u))ᵀ *ᵥ φ) (pathRestrict (M.path u) z) := by
-  rw [← Finset.sum_fiberwise univ (pathRestrict (M.path u))]
+    ∑ x, M.emitWeight z x * φ (Finset.restrict (M.path u) x) =
+      ((M.pathEmit (M.path u))ᵀ *ᵥ φ) (Finset.restrict (M.path u) z) := by
+  rw [← Finset.sum_fiberwise univ (Finset.restrict (M.path u))]
   simp only [mulVec, dotProduct, transpose_apply]
   refine Finset.sum_congr rfl fun a _ => ?_
-  have hc : ∀ x ∈ univ.filter (fun x => pathRestrict (M.path u) x = a),
-      M.emitWeight z x * φ (pathRestrict (M.path u) x) = M.emitWeight z x * φ a :=
+  have hc : ∀ x ∈ univ.filter (fun x => Finset.restrict (M.path u) x = a),
+      M.emitWeight z x * φ (Finset.restrict (M.path u) x) = M.emitWeight z x * φ a :=
     fun x hx => by rw [(mem_filter.mp hx).2]
   rw [Finset.sum_congr rfl hc, ← Finset.sum_mul, M.sum_emitWeight_fiber]
 
 theorem sum_transWeight_mul (u : V) (z : V → Fin m) (φ : (M.path u → Fin m) → ℝ) :
-    ∑ z', M.transWeight z z' * φ (pathRestrict (M.path u) z') =
-      (M.pathTrans (M.path u) *ᵥ φ) (pathRestrict (M.path u) z) := by
-  rw [← Finset.sum_fiberwise univ (pathRestrict (M.path u))]
+    ∑ z', M.transWeight z z' * φ (Finset.restrict (M.path u) z') =
+      (M.pathTrans (M.path u) *ᵥ φ) (Finset.restrict (M.path u) z) := by
+  rw [← Finset.sum_fiberwise univ (Finset.restrict (M.path u))]
   simp only [mulVec, dotProduct]
   refine Finset.sum_congr rfl fun h _ => ?_
-  have hc : ∀ z' ∈ univ.filter (fun z' => pathRestrict (M.path u) z' = h),
-      M.transWeight z z' * φ (pathRestrict (M.path u) z') = M.transWeight z z' * φ h :=
+  have hc : ∀ z' ∈ univ.filter (fun z' => Finset.restrict (M.path u) z' = h),
+      M.transWeight z z' * φ (Finset.restrict (M.path u) z') = M.transWeight z z' * φ h :=
     fun z' hz => by rw [(mem_filter.mp hz).2]
   rw [Finset.sum_congr rfl hc, ← Finset.sum_mul, M.sum_transWeight_fiber]
 
 theorem sum_initWeight_mul (u : V) (φ : (M.path u → Fin m) → ℝ) :
-    ∑ z, M.initWeight z * φ (pathRestrict (M.path u) z) = ∑ h, M.pathInit (M.path u) h * φ h := by
-  rw [← Finset.sum_fiberwise univ (pathRestrict (M.path u))]
+    ∑ z, M.initWeight z * φ (Finset.restrict (M.path u) z) =
+      ∑ h, M.pathInit (M.path u) h * φ h := by
+  rw [← Finset.sum_fiberwise univ (Finset.restrict (M.path u))]
   refine Finset.sum_congr rfl fun h _ => ?_
-  have hc : ∀ z ∈ univ.filter (fun z => pathRestrict (M.path u) z = h),
-      M.initWeight z * φ (pathRestrict (M.path u) z) = M.initWeight z * φ h :=
+  have hc : ∀ z ∈ univ.filter (fun z => Finset.restrict (M.path u) z = h),
+      M.initWeight z * φ (Finset.restrict (M.path u) z) = M.initWeight z * φ h :=
     fun z hz => by rw [(mem_filter.mp hz).2]
   rw [Finset.sum_congr rfl hc, ← Finset.sum_mul, M.sum_initWeight_fiber]
 
@@ -940,20 +687,20 @@ Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of La
 Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix C.1,
 Lemma 1 and Corollary 1. -/
 theorem sum_obsLaw_mul (u : V) (α β γ : (M.path u → Fin n) → ℝ) :
-    moment M.obsLaw (fun x => α (pathRestrict (M.path u) x.1) * β (pathRestrict (M.path u) x.2.1) *
-        γ (pathRestrict (M.path u) x.2.2)) =
+    moment M.obsLaw (fun x => α (Finset.restrict (M.path u) x.1) *
+        β (Finset.restrict (M.path u) x.2.1) * γ (Finset.restrict (M.path u) x.2.2)) =
       ∑ h, M.pathInit (M.path u) h * ((M.pathEmit (M.path u))ᵀ *ᵥ α) h *
         (M.pathTrans (M.path u) *ᵥ fun h₂ => ((M.pathEmit (M.path u))ᵀ *ᵥ β) h₂ *
           (M.pathTrans (M.path u) *ᵥ ((M.pathEmit (M.path u))ᵀ *ᵥ γ)) h₂) h := by
   have step : ∀ z₁ z₂ z₃, ∑ x : ObsTriple V n,
       M.initWeight z₁ * M.transWeight z₁ z₂ * M.transWeight z₂ z₃ *
         (M.emitWeight z₁ x.1 * M.emitWeight z₂ x.2.1 * M.emitWeight z₃ x.2.2) *
-        (α (pathRestrict (M.path u) x.1) * β (pathRestrict (M.path u) x.2.1) *
-          γ (pathRestrict (M.path u) x.2.2)) =
+        (α (Finset.restrict (M.path u) x.1) * β (Finset.restrict (M.path u) x.2.1) *
+          γ (Finset.restrict (M.path u) x.2.2)) =
       M.initWeight z₁ * M.transWeight z₁ z₂ * M.transWeight z₂ z₃ *
-        (((M.pathEmit (M.path u))ᵀ *ᵥ α) (pathRestrict (M.path u) z₁) *
-          ((M.pathEmit (M.path u))ᵀ *ᵥ β) (pathRestrict (M.path u) z₂) *
-          ((M.pathEmit (M.path u))ᵀ *ᵥ γ) (pathRestrict (M.path u) z₃)) := by
+        (((M.pathEmit (M.path u))ᵀ *ᵥ α) (Finset.restrict (M.path u) z₁) *
+          ((M.pathEmit (M.path u))ᵀ *ᵥ β) (Finset.restrict (M.path u) z₂) *
+          ((M.pathEmit (M.path u))ᵀ *ᵥ γ) (Finset.restrict (M.path u) z₃)) := by
     intro z₁ z₂ z₃
     rw [← M.sum_emitWeight_mul u z₁ α, ← M.sum_emitWeight_mul u z₂ β,
       ← M.sum_emitWeight_mul u z₃ γ, sum_mul_sum_mul_sum, Finset.mul_sum, Fintype.sum_prod_type]
@@ -963,12 +710,12 @@ theorem sum_obsLaw_mul (u : V) (α β γ : (M.path u → Fin n) → ℝ) :
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun x₃ _ => ?_
     ring
-  have e1 : moment M.obsLaw (fun x => α (pathRestrict (M.path u) x.1) *
-      β (pathRestrict (M.path u) x.2.1) * γ (pathRestrict (M.path u) x.2.2)) =
+  have e1 : moment M.obsLaw (fun x => α (Finset.restrict (M.path u) x.1) *
+      β (Finset.restrict (M.path u) x.2.1) * γ (Finset.restrict (M.path u) x.2.2)) =
       ∑ z₁, ∑ z₂, ∑ z₃, M.initWeight z₁ * M.transWeight z₁ z₂ * M.transWeight z₂ z₃ *
-        (((M.pathEmit (M.path u))ᵀ *ᵥ α) (pathRestrict (M.path u) z₁) *
-          ((M.pathEmit (M.path u))ᵀ *ᵥ β) (pathRestrict (M.path u) z₂) *
-          ((M.pathEmit (M.path u))ᵀ *ᵥ γ) (pathRestrict (M.path u) z₃)) := by
+        (((M.pathEmit (M.path u))ᵀ *ᵥ α) (Finset.restrict (M.path u) z₁) *
+          ((M.pathEmit (M.path u))ᵀ *ᵥ β) (Finset.restrict (M.path u) z₂) *
+          ((M.pathEmit (M.path u))ᵀ *ᵥ γ) (Finset.restrict (M.path u) z₃)) := by
     simp only [moment, obsLaw, Finset.sum_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun z₁ _ => ?_
@@ -981,18 +728,18 @@ theorem sum_obsLaw_mul (u : V) (α β γ : (M.path u → Fin n) → ℝ) :
   set B' := (M.pathEmit (M.path u))ᵀ *ᵥ β
   set C' := (M.pathEmit (M.path u))ᵀ *ᵥ γ
   calc ∑ z₁, ∑ z₂, ∑ z₃, M.initWeight z₁ * M.transWeight z₁ z₂ * M.transWeight z₂ z₃ *
-        (A' (pathRestrict (M.path u) z₁) * B' (pathRestrict (M.path u) z₂) *
-          C' (pathRestrict (M.path u) z₃))
-      = ∑ z₁, M.initWeight z₁ * (A' (pathRestrict (M.path u) z₁) *
-          ∑ z₂, M.transWeight z₁ z₂ * (B' (pathRestrict (M.path u) z₂) *
-            ∑ z₃, M.transWeight z₂ z₃ * C' (pathRestrict (M.path u) z₃))) := by
+        (A' (Finset.restrict (M.path u) z₁) * B' (Finset.restrict (M.path u) z₂) *
+          C' (Finset.restrict (M.path u) z₃))
+      = ∑ z₁, M.initWeight z₁ * (A' (Finset.restrict (M.path u) z₁) *
+          ∑ z₂, M.transWeight z₁ z₂ * (B' (Finset.restrict (M.path u) z₂) *
+            ∑ z₃, M.transWeight z₂ z₃ * C' (Finset.restrict (M.path u) z₃))) := by
         refine Finset.sum_congr rfl fun z₁ _ => ?_
         simp only [Finset.mul_sum]
         refine Finset.sum_congr rfl fun z₂ _ => Finset.sum_congr rfl fun z₃ _ => ?_
         ring
-    _ = ∑ z₁, M.initWeight z₁ * (A' (pathRestrict (M.path u) z₁) *
+    _ = ∑ z₁, M.initWeight z₁ * (A' (Finset.restrict (M.path u) z₁) *
           (M.pathTrans (M.path u) *ᵥ fun h₂ => B' h₂ * (M.pathTrans (M.path u) *ᵥ C') h₂)
-            (pathRestrict (M.path u) z₁)) := by
+            (Finset.restrict (M.path u) z₁)) := by
         refine Finset.sum_congr rfl fun z₁ _ => ?_
         rw [← M.sum_transWeight_mul u z₁]
         refine congrArg _ (congrArg _ (Finset.sum_congr rfl fun z₂ _ => ?_))
@@ -1049,7 +796,7 @@ def nodeEmitPath (u : V) : Matrix (Fin n) (M.path u → Fin m) ℝ :=
 private theorem pathEmit_transpose_mulVec_one (u : V) :
     (M.pathEmit (M.path u))ᵀ *ᵥ (fun _ => 1) = fun _ => 1 := by
   funext h
-  simp only [mulVec, dotProduct, transpose_apply, pathEmit, pathKron, of_apply, mul_one]
+  simp only [mulVec, dotProduct, transpose_apply, pathEmit, finsetKron, of_apply, mul_one]
   rw [← Fintype.prod_sum fun (v : M.path u) b => M.O v b (h v)]
   simp [M.sum_O]
 
@@ -1058,7 +805,7 @@ private theorem pathEmit_transpose_mulVec_node (u : V) (b : Fin n) :
       fun h => M.O u b (h ⟨u, M.mem_path_self u⟩) := by
   funext h
   set u₀ : M.path u := ⟨u, M.mem_path_self u⟩
-  simp only [mulVec, dotProduct, transpose_apply, pathEmit, pathKron, of_apply]
+  simp only [mulVec, dotProduct, transpose_apply, pathEmit, finsetKron, of_apply]
   have e : ∀ a : M.path u → Fin n, (∏ v : M.path u, M.O v (a v) (h v)) *
       (if a u₀ = b then 1 else 0) =
       ∏ v : M.path u, (M.O v (a v) (h v) * if v = u₀ then (if a v = b then 1 else 0) else 1) := by
@@ -1079,9 +826,9 @@ private theorem mulVec_transpose_ite {ι κ : Type*} [Fintype ι] [DecidableEq �
 private theorem pathTrans_mulVec_one (u : V) (h : M.path u → Fin m) :
     (M.pathTrans (M.path u) *ᵥ fun _ => 1) h = 1 := by
   set z : V → Fin m := fun v => if hv : v ∈ M.path u then h ⟨v, hv⟩ else h ⟨u, M.mem_path_self u⟩
-  have hz : pathRestrict (M.path u) z = h := by
+  have hz : Finset.restrict (M.path u) z = h := by
     funext ⟨v, hv⟩
-    simp [z, pathRestrict, hv]
+    simp [z, Finset.restrict, hv]
   rw [← hz, ← M.sum_transWeight_mul u z fun _ => 1]
   have := sum_filter_prod_kernel M.depth (fun v a y => M.T v (z v) ((M.parent v).map y) a)
     (fun v y => M.sum_T _ _ _) univ
@@ -1122,8 +869,8 @@ Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of La
 Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix C.1,
 Corollary 1, and Appendix C.2, proof of Lemma 3. -/
 theorem moment_obsLaw_threeView (u : V) (α β γ : (M.path u → Fin n) → ℝ) :
-    moment M.obsLaw (fun x => α (pathRestrict (M.path u) x.1) * β (pathRestrict (M.path u) x.2.1) *
-        γ (pathRestrict (M.path u) x.2.2)) =
+    moment M.obsLaw (fun x => α (Finset.restrict (M.path u) x.1) *
+        β (Finset.restrict (M.path u) x.2.1) * γ (Finset.restrict (M.path u) x.2.2)) =
       ∑ h, ((M.forwardMatrix u)ᵀ *ᵥ α) h * ((M.pathEmit (M.path u))ᵀ *ᵥ β) h *
         ((M.backwardMatrix u)ᵀ *ᵥ γ) h := by
   rw [M.sum_obsLaw_mul]
@@ -1268,13 +1015,13 @@ Lemma 2, and Appendix E.3, proof of Lemma 8. -/
 theorem isUnit_det_projected (u : V) (U : V → Matrix (Fin n) (Fin m) ℝ)
     (hrank : (pathMoment12 M.obsLaw (M.path u)).rank = Fintype.card (M.path u → Fin m))
     (hU : ∀ v, IsUnit ((U v)ᵀ * M.O v).det) :
-    IsUnit ((pathKron (M.path u) U)ᵀ * M.forwardMatrix u).det ∧
-      IsUnit ((pathKron (M.path u) U)ᵀ * M.backwardMatrix u).det := by
-  have hUO : (pathKron (M.path u) U)ᵀ * M.pathEmit (M.path u) =
-      pathKron (M.path u) fun v => (U v)ᵀ * M.O v := by
-    rw [pathKron_transpose, pathEmit, pathKron_mul_pathKron]
-  have hK : IsUnit (pathKron (M.path u) fun v => (U v)ᵀ * M.O v).det :=
-    isUnit_det_pathKron _ _ hU
+    IsUnit ((finsetKron (M.path u) U)ᵀ * M.forwardMatrix u).det ∧
+      IsUnit ((finsetKron (M.path u) U)ᵀ * M.backwardMatrix u).det := by
+  have hUO : (finsetKron (M.path u) U)ᵀ * M.pathEmit (M.path u) =
+      finsetKron (M.path u) fun v => (U v)ᵀ * M.O v := by
+    rw [finsetKron_transpose, pathEmit, finsetKron_mul_finsetKron]
+  have hK : IsUnit (finsetKron (M.path u) fun v => (U v)ᵀ * M.O v).det :=
+    isUnit_det_finsetKron _ _ hU
   have hB : IsUnit (diagonal (M.pathInit (M.path u)) * M.pathTrans (M.path u)).det := by
     have h1 : (pathMoment12 M.obsLaw (M.path u)).rank ≤
         (diagonal (M.pathInit (M.path u)) * M.pathTrans (M.path u)).rank := by
@@ -1323,8 +1070,8 @@ Lemma 8. -/
 theorem symmetrizedPair_population (u : V) (U : V → Matrix (Fin n) (Fin m) ℝ)
     (hrank : (pathMoment12 M.obsLaw (M.path u)).rank = Fintype.card (M.path u → Fin m))
     (hU : ∀ v, IsUnit ((U v)ᵀ * M.O v).det) :
-    symmetrizedPair (U u) (pathKron (M.path u) U)
-        (symmetrizer1 (U u) (pathKron (M.path u) U) (moment23 M.obsLaw u (M.path u))
+    symmetrizedPair (U u) (finsetKron (M.path u) U)
+        (symmetrizer1 (U u) (finsetKron (M.path u) U) (moment23 M.obsLaw u (M.path u))
           (pathMoment13 M.obsLaw (M.path u))) (moment12 M.obsLaw (M.path u) u) =
       (U u)ᵀ * M.O u * diagonal (M.nodeStateLaw u) * ((U u)ᵀ * M.O u)ᵀ := by
   obtain ⟨hA, hC⟩ := M.isUnit_det_projected u U hrank hU
@@ -1358,10 +1105,10 @@ Lemma 8. -/
 theorem symmetrizedTriple_population (u : V) (U : V → Matrix (Fin n) (Fin m) ℝ)
     (hrank : (pathMoment12 M.obsLaw (M.path u)).rank = Fintype.card (M.path u → Fin m))
     (hU : ∀ v, IsUnit ((U v)ᵀ * M.O v).det) :
-    symmetrizedTriple (U u) (pathKron (M.path u) U)
-        (symmetrizer1 (U u) (pathKron (M.path u) U) (moment23 M.obsLaw u (M.path u))
+    symmetrizedTriple (U u) (finsetKron (M.path u) U)
+        (symmetrizer1 (U u) (finsetKron (M.path u) U) (moment23 M.obsLaw u (M.path u))
           (pathMoment13 M.obsLaw (M.path u)))
-        (symmetrizer3 (U u) (pathKron (M.path u) U) (moment21 M.obsLaw u (M.path u))
+        (symmetrizer3 (U u) (finsetKron (M.path u) U) (moment21 M.obsLaw u (M.path u))
           (pathMoment13 M.obsLaw (M.path u))ᵀ)
         (moment123 M.obsLaw (M.path u) u) =
       tripleProduct ((U u)ᵀ * M.O u * diagonal (M.nodeStateLaw u)) ((U u)ᵀ * M.O u)
@@ -1455,17 +1202,6 @@ def IsTensorOpNormLE {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
   0 ≤ ε ∧ ∀ (x : α → ℝ) (y : β → ℝ) (z : γ → ℝ),
     |∑ a, ∑ b, ∑ c, T a b c * x a * y b * z c| ≤ ε * √(x ⬝ᵥ x) * √(y ⬝ᵥ y) * √(z ⬝ᵥ z)
 
-/-- **Lower bound on a singular value.** `IsSingularLowerBound A k s`: there are `k`
-orthonormal vectors (the columns of `E`, `Eᵀ E = 1`) such that
-`s² (x ⬝ᵥ x) ≤ ‖A E x‖²` for every `x : Fin k → ℝ`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix D,
-Theorem 2 (the quantities `σ₁`, `σ₂`, `σ₃`). -/
-def IsSingularLowerBound (A : Matrix ι κ ℝ) (k : ℕ) (s : ℝ) : Prop :=
-  ∃ E : Matrix κ (Fin k) ℝ, Eᵀ * E = 1 ∧
-    ∀ x : Fin k → ℝ, s ^ 2 * (x ⬝ᵥ x) ≤ (A *ᵥ (E *ᵥ x)) ⬝ᵥ (A *ᵥ (E *ᵥ x))
-
 /-- **Top left singular vectors.** `IsTopLeftSingular P U`: `Uᵀ U = 1`, the columns of `U`
 are eigenvectors of `P Pᵀ` with eigenvalues `s` (`P Pᵀ U = U diag(s)`), and every `x` with
 `Uᵀ x = 0` has `x ⬝ᵥ (P Pᵀ x) ≤ sᵢ (x ⬝ᵥ x)` for every `i`.
@@ -1516,15 +1252,6 @@ def IsRobustDecomposer (td : (μ → μ → μ → ℝ) → μ → μ → ℝ) (
     IsTensorOpNormLE (fun a b c => G a b c - tripleProduct (Vm * diagonal lam) Vm Vm a b c) E →
     ∃ σ : Equiv.Perm μ, ∀ i, IsVecNormLE (fun a => td G (σ i) a - Vm a i) (C₀ * E / lam i)
 
-/-- **Pseudo-inverse of Algorithm 2.** `(Aᵀ A)⁻¹ Aᵀ`; Mathlib's inverse of a singular
-`Aᵀ A` is `0`.
-
-Source: C. Zhang, J. Song, K. C. Chen and K. Chaudhuri, *Spectral Learning of Large
-Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix A,
-Algorithm 2. -/
-noncomputable def leftPinv (A : Matrix ν μ ℝ) : Matrix μ ν ℝ :=
-  (Aᵀ * A)⁻¹ * Aᵀ
-
 end Algorithms
 
 namespace TreeHMM
@@ -1545,13 +1272,13 @@ def IsAlgorithmOneOutput (td : (Fin m → Fin m → Fin m → ℝ) → Fin m →
     (p : ObsTriple V n → ℝ) (Ohat : V → Matrix (Fin n) (Fin m) ℝ) : Prop :=
   ∃ U : V → Matrix (Fin n) (Fin m) ℝ, (∀ v, IsTopLeftSingular (nodeMoment12 p v) (U v)) ∧
     ∀ u, ∃ W : Matrix (Fin m) (Fin m) ℝ,
-      IsWhitening (symmetrizedPair (U u) (pathKron (M.path u) U)
-        (symmetrizer1 (U u) (pathKron (M.path u) U) (moment23 p u (M.path u))
+      IsWhitening (symmetrizedPair (U u) (finsetKron (M.path u) U)
+        (symmetrizer1 (U u) (finsetKron (M.path u) U) (moment23 p u (M.path u))
           (pathMoment13 p (M.path u))) (moment12 p (M.path u) u)) W ∧
-      Ohat u = U u * decompose td W (symmetrizedTriple (U u) (pathKron (M.path u) U)
-        (symmetrizer1 (U u) (pathKron (M.path u) U) (moment23 p u (M.path u))
+      Ohat u = U u * decompose td W (symmetrizedTriple (U u) (finsetKron (M.path u) U)
+        (symmetrizer1 (U u) (finsetKron (M.path u) U) (moment23 p u (M.path u))
           (pathMoment13 p (M.path u)))
-        (symmetrizer3 (U u) (pathKron (M.path u) U) (moment21 p u (M.path u))
+        (symmetrizer3 (U u) (finsetKron (M.path u) U) (moment21 p u (M.path u))
           (pathMoment13 p (M.path u))ᵀ)
         (moment123 p (M.path u) u))
 
