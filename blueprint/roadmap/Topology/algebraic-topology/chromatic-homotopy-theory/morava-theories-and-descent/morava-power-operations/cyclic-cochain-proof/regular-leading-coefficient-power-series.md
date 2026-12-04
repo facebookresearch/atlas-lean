@@ -11,9 +11,9 @@ For a nonzero g with first nonzero coefficient b in degree e, the degree d+e coe
 - [commutative formal group law](../../../../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
 - [lubin tate deformation representability](../../../../../../RingTheory/formal-power-series/lubin-tate-deformation-representability.md)
 
-## Expansion
+## Proof depends on
 
-Coefficientwise p-regularity of W(k)[[u1,...,u_(n-1)]] in the perfect-field Witt/Lubin–Tate model. The generic regular-leading-coefficient proof is complete. Its Morava application requires the actual Witt p-torsion-free input represented in the graph; it is retained explicitly rather than inferred from periodicity.
+- [morava coefficient p regularity](morava-coefficient-p-regularity.md)
 
 ## Sources
 
