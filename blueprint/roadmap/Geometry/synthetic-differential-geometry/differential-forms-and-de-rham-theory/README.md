@@ -13,3 +13,6 @@ values in vector bundles. A comparison that holds only in a particular model nam
 - [Combinatorial differential forms](combinatorial-differential-forms/README.md)
 - [Coboundary and wedge products](coboundary-and-wedge-products/README.md)
 - [Integration of combinatorial forms](integration-of-combinatorial-forms/README.md)
+- [Comparison of combinatorial and classical forms](comparison-of-combinatorial-and-classical-forms/README.md)
+- [Synthetic de Rham theory](synthetic-de-rham-theory/README.md)
+- [Forms with values in bundles](forms-with-values-in-bundles/README.md)
