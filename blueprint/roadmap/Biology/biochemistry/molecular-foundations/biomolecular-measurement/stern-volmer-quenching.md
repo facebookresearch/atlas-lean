@@ -20,7 +20,7 @@ $$\frac{F_0}{F}=\big(1+k_q\tau_0[Q]\big)\big(1+K_S[Q]\big),$$
 
 while the lifetime ratio of the emitting population still equals $1+k_q\tau_0[Q]$. Within this two-factor model the plot of $F_0/F$ against $[Q]$ curves upward exactly when both $k_q\tau_0>0$ and $K_S>0$. Upward curvature in data does not by itself identify both mechanisms: other models also produce it, for example a "sphere of action" in which a fluorophore with a quencher within a fixed volume is dark, giving an exponential factor (discussed by Lakowicz and Weber), or uncorrected absorption artefacts.
 
-3. *Diffusion-controlled limit.* If every encounter quenches and encounters are governed by ordinary three-dimensional radial diffusion to an absorbing contact sphere, $k_q=4\pi aDN'$ with $D$ the sum of the diffusion coefficients and $a$ the sum of the molecular radii. With $a$ in cm, $D$ in cm$^2$ s$^{-1}$ and $N'=N_A/1000$ (molecules per millimole, as in the source, since 1 M is 1 mmol cm$^{-3}$), $k_q$ is in M$^{-1}$s$^{-1}$ and $K_{SV}$, $K_S$ are in M$^{-1}$; in SI units with $a$ in m, $D$ in m$^2$ s$^{-1}$ and $N_A$, $k_q$ is in m$^3$mol$^{-1}$s$^{-1}$ with $[Q]$ in mol m$^{-3}$. This is the rate constant $4\pi DR$ of the [Smoluchowski steady radial current](../../../not-yet-classified/diffusion-limited-rate/current-eq-smoluchowski.md) with $R=a$, expressed in molar units.
+3. *Diffusion-controlled limit.* If every encounter quenches and encounters are governed by ordinary three-dimensional radial diffusion to an absorbing contact sphere, $k_q=4\pi aDN'$ with $D$ the sum of the diffusion coefficients and $a$ the sum of the molecular radii. With $a$ in cm, $D$ in cm$^2$ s$^{-1}$ and $N'=N_A/1000$ (molecules per millimole, as in the source, since 1 M is 1 mmol cm$^{-3}$), $k_q$ is in M$^{-1}$s$^{-1}$ and $K_{SV}$, $K_S$ are in M$^{-1}$; in SI units with $a$ in m, $D$ in m$^2$ s$^{-1}$ and $N_A$, $k_q$ is in m$^3$mol$^{-1}$s$^{-1}$ with $[Q]$ in mol m$^{-3}$. This is the rate constant $4\pi DR$ of the [Smoluchowski steady radial current](../../../biophysics/diffusion-limited-rate/current-eq-smoluchowski.md) with $R=a$, expressed in molar units.
 
 ## Context
 
@@ -30,7 +30,7 @@ Undergraduate to graduate biophysical chemistry. Quenching by oxygen, iodide or 
 
 - [Lifetime of an excited state](../../../../Chemistry/quantum-chemistry-and-spectroscopy/photophysics-of-molecular-emitters/excited-state-lifetime.md)
 - [Quantum yield of a photophysical process](../../../../Chemistry/quantum-chemistry-and-spectroscopy/photophysics-of-molecular-emitters/quantum-yield-of-a-photophysical-process.md)
-- [Smoluchowski's steady radial current](../../../not-yet-classified/diffusion-limited-rate/current-eq-smoluchowski.md)
+- [Smoluchowski's steady radial current](../../../biophysics/diffusion-limited-rate/current-eq-smoluchowski.md)
 
 ## Proof depends on
 

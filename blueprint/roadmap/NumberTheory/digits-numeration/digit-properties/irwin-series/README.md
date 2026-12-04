@@ -19,6 +19,8 @@
 - [Complementary moment recurrence](complementary-moment-recurrence.md)
 - [Base depth of a real number](has-base-depth.md)
 - [Scaled translate of a set](affine-scale-set.md)
+- [Finiteness from summable digit-string weights](is-finite-measure-irwin-measure-of-summa.md)
+- [Integral formula for the ordinary moments](ordinary-moment-eq-integral.md)
 - [Zero has no digits](digit-count-zero.md)
 - [The empty digit string has value zero](string-value-nil.md)
 - [The atom of the empty string is the unit Dirac mass at the origin](string-atom-nil.md)

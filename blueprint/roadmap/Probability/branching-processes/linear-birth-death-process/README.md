@@ -7,6 +7,8 @@
 - [Nonnegativity of Kendall's probabilities](prob-nonneg.md)
 - [Kendall's probabilities sum to one](has-sum-prob.md)
 - [Mean population size of the linear birth–death process](has-sum-mul-prob.md)
+- [The generating function of Kendall's law](has-sum-prob-mul-pow.md)
+- [Kendall's generating function in closed form](has-sum-prob-mul-pow-of-ne.md)
 - [Forward Kolmogorov equation for the empty state](has-deriv-at-prob-zero.md)
 - [Forward Kolmogorov equation for positive states](has-deriv-at-prob-succ.md)
 - [Backward Kolmogorov equation for the extinction probability](has-deriv-at-extinction-prob.md)

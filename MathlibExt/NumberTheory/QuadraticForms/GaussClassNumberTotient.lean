@@ -97,16 +97,19 @@ theorem FormEquiv.trans {F G H : ℤ × ℤ × ℤ} (h₁ : FormEquiv F G) (h₂
   refine ⟨_, _, _, _, ?_, (act_act F p q r s p' q' r' s').symm⟩
   linear_combination (p' * s' - q' * r') * hd + hd'
 
-theorem FormEquiv.symm {F G : ℤ × ℤ × ℤ} (h : FormEquiv F G) : FormEquiv G F := by
-  obtain ⟨p, q, r, s, hd, rfl⟩ := h
-  refine ⟨s, -q, -r, p, by linear_combination hd, ?_⟩
+theorem act_inv {F : ℤ × ℤ × ℤ} {p q r s : ℤ} (hdet : p * s - q * r = 1) :
+    act (act F p q r s) s (-q) (-r) p = F := by
   rw [act_act]
   obtain ⟨a, b, c⟩ := F
   simp only [act, Prod.mk.injEq]
   refine ⟨?_, ?_, ?_⟩
-  · linear_combination (a * (p * s - q * r + 1)) * hd
-  · linear_combination (b * (p * s - q * r + 1)) * hd
-  · linear_combination (c * (p * s - q * r + 1)) * hd
+  · linear_combination (a * (p * s - q * r + 1)) * hdet
+  · linear_combination (b * (p * s - q * r + 1)) * hdet
+  · linear_combination (c * (p * s - q * r + 1)) * hdet
+
+theorem FormEquiv.symm {F G : ℤ × ℤ × ℤ} (h : FormEquiv F G) : FormEquiv G F := by
+  obtain ⟨p, q, r, s, hd, rfl⟩ := h
+  exact ⟨s, -q, -r, p, by linear_combination hd, act_inv hd⟩
 
 theorem FormEquiv.disc_eq {F G : ℤ × ℤ × ℤ} (h : FormEquiv F G) : disc G = disc F := by
   obtain ⟨p, q, r, s, hd, rfl⟩ := h
@@ -255,6 +258,11 @@ theorem val_ge_of_reduced {a b c : ℤ} (h : IsGaussReduced a b c) {x y : ℤ}
     · have := val_ge_of_reduced_of_ne h hx hy
       linarith
 
+/-- The first column `(p, r)` of an integer matrix with `p * s - q * r = 1` is nonzero. -/
+private theorem ne_zero_or_ne_zero_of_det {p q r s : ℤ} (hdet : p * s - q * r = 1) :
+    p ≠ 0 ∨ r ≠ 0 := by
+  by_contra hc; push Not at hc; rw [hc.1, hc.2] at hdet; simp at hdet
+
 /-- `eq_of_equiv_of_reduced` for the coefficient relation `FormEquiv`. -/
 theorem eq_of_formEquiv_of_reduced {F G : ℤ × ℤ × ℤ} (hF : IsGaussReduced F.1 F.2.1 F.2.2)
     (hG : IsGaussReduced G.1 G.2.1 G.2.2) (h : FormEquiv F G) : F = G := by
@@ -280,17 +288,13 @@ theorem eq_of_formEquiv_of_reduced {F G : ℤ × ℤ × ℤ} (hF : IsGaussReduce
   have hbhi' := hG.le_of_abs_le
   simp only [disc, discrim] at hdisc
   -- a' ≥ a
-  have hpr : p ≠ 0 ∨ r ≠ 0 := by
-    by_contra hc; push Not at hc; rw [hc.1, hc.2] at hdet; simp at hdet
-  have h1 : a ≤ a' := hval1 ▸ val_ge_of_reduced hF hpr
+  have h1 : a ≤ a' := hval1 ▸ val_ge_of_reduced hF (ne_zero_or_ne_zero_of_det hdet)
   -- a ≥ a'
   have h2 : a' ≤ a := by
     obtain ⟨p', q', r', s', hdet', hact'⟩ := hsymm
     have hv : a = val (a', b', c') p' r' := by
       have := congrArg Prod.fst hact'; simp only [act, val] at this ⊢; linarith
-    have hpr' : p' ≠ 0 ∨ r' ≠ 0 := by
-      by_contra hc; push Not at hc; rw [hc.1, hc.2] at hdet'; simp at hdet'
-    exact hv ▸ val_ge_of_reduced hG hpr'
+    exact hv ▸ val_ge_of_reduced hG (ne_zero_or_ne_zero_of_det hdet')
   have haa : a' = a := le_antisymm h2 h1
   subst haa
   -- c' from b'
@@ -367,16 +371,6 @@ forms as recalled at `exists_reduced`; Dickson derives it from his Theorem 52, p
 public theorem eq_of_equiv_of_reduced {F G : ℤ × ℤ × ℤ} (hF : IsGaussReduced F.1 F.2.1 F.2.2)
     (hG : IsGaussReduced G.1 G.2.1 G.2.2) (h : ProperlyEquivalent F G) : F = G :=
   eq_of_formEquiv_of_reduced hF hG ((properlyEquivalent_iff_formEquiv F G).1 h)
-
-theorem act_inv {F : ℤ × ℤ × ℤ} {p q r s : ℤ} (hdet : p * s - q * r = 1) :
-    act (act F p q r s) s (-q) (-r) p = F := by
-  rw [act_act]
-  obtain ⟨a, b, c⟩ := F
-  simp only [act, Prod.mk.injEq]
-  refine ⟨?_, ?_, ?_⟩
-  · linear_combination (a * (p * s - q * r + 1)) * hdet
-  · linear_combination (b * (p * s - q * r + 1)) * hdet
-  · linear_combination (c * (p * s - q * r + 1)) * hdet
 
 /-- The content `gcd(a, b, c)` of `F = (a, b, c)`. -/
 def cont (F : ℤ × ℤ × ℤ) : ℕ := Int.gcd (Int.gcd F.1 F.2.1 : ℤ) F.2.2
@@ -812,6 +806,14 @@ theorem star_spec {F : ℤ × ℤ × ℤ} (hF : cont F = 1) {f : ℤ} (hf : f �
     rw [hm]
     exact this
 
+/-- If `F` has positive leading coefficient and negative discriminant, then every form `G`
+properly equivalent to `F` has positive leading coefficient. -/
+private theorem FormEquiv.fst_pos {F G : ℤ × ℤ × ℤ} (h : FormEquiv F G) (ha : 0 < F.1)
+    (hd : disc F < 0) : 0 < G.1 := by
+  obtain ⟨p, q, r, s, hdet, rfl⟩ := h
+  have := val_pos ha hd (ne_zero_or_ne_zero_of_det hdet)
+  simpa [act, val] using this
+
 theorem main_gt4 {D : ℤ} (hD : D < -4) {f : ℕ} (hf : 0 < f) :
     gaussClassNumber D * f.totient ≤ gaussClassNumber ((f : ℤ) ^ 2 * D) := by
   classical
@@ -831,12 +833,8 @@ theorem main_gt4 {D : ℤ} (hD : D < -4) {f : ℕ} (hf : 0 < f) :
     intro F hF
     obtain ⟨hred, hd, hc⟩ := hS F hF
     obtain ⟨hE, hgood⟩ := star_spec hc hfz
-    refine ⟨hE, hgood, by rw [hE.cont_eq, hc], by rw [hE.disc_eq, hd], ?_⟩
-    obtain ⟨p, q, r, s, hdet, hact⟩ := hE
-    have hpr : p ≠ 0 ∨ r ≠ 0 := by
-      by_contra hcon; push Not at hcon; rw [hcon.1, hcon.2] at hdet; simp at hdet
-    have := val_pos hred.pos (by rw [hd]; omega) hpr
-    rw [← hact]; simpa [act, val] using this
+    exact ⟨hE, hgood, by rw [hE.cont_eq, hc], by rw [hE.disc_eq, hd],
+      hE.fst_pos hred.pos (by rw [hd]; omega)⟩
   have hG : ∀ x ∈ ((reducedFormsOfDiscriminant D).filter (fun q => cont q = 1)) ×ˢ
       ((Finset.range f).filter f.Coprime),
       0 < (lift (star x.1 f) x.2 f).1 ∧ disc (lift (star x.1 f) x.2 f) < 0 ∧
@@ -1049,12 +1047,7 @@ theorem main_small {D : ℤ} (hD : D = -3 ∨ D = -4) {f : ℕ} (hf : 0 < f) :
   have hc : cont Fs = 1 := by rw [hE.cont_eq, hF₀c]
   have hd : disc Fs = D := by rw [hE.disc_eq, hF₀d]
   have hDneg : D < 0 := by rcases hD with rfl | rfl <;> norm_num
-  have hpos : 0 < Fs.1 := by
-    obtain ⟨p, q, r, s, hdet, hact⟩ := hE
-    have hpr : p ≠ 0 ∨ r ≠ 0 := by
-      by_contra hcon; push Not at hcon; rw [hcon.1, hcon.2] at hdet; simp at hdet
-    have := val_pos hF₀a (by rw [hF₀d]; exact hDneg) hpr
-    rw [show Fs = act F₀ p q r s from hact.symm]; simpa [act, val] using this
+  have hpos : 0 < Fs.1 := hE.fst_pos hF₀a (by rw [hF₀d]; exact hDneg)
   set K := (Finset.range f).filter f.Coprime
   have hcardK : K.card = f.totient := (Nat.totient_eq_card_coprime f).symm
   have hKcop : ∀ k ∈ K, IsCoprime (val Fs 1 (k : ℤ)) (f : ℤ) := by

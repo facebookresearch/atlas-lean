@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.RingTheory.SimpleModule.Basic
 public import Mathlib.RingTheory.Trace.Basic
 public import Mathlib.RepresentationTheory.Submodule
+import Mathlib.RepresentationTheory.Intertwining
 
 /-!
 # Semisimplicity descends along a finite Galois extension
@@ -34,44 +35,7 @@ namespace Matrix.GeneralLinearGroup
 
 variable {G n : Type*} [Group G] [Fintype n] [DecidableEq n]
 
--- The submodule of the module of a representation given by a stable subspace.
-def subOfStable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
-    (σ : Representation k G V) (W : Submodule k V) (hW : ∀ g, ∀ w ∈ W, σ g w ∈ W) :
-    Submodule (MonoidAlgebra k G) σ.asModule where
-  carrier := σ.asModuleEquiv ⁻¹' W
-  add_mem' {x y} hx hy := by
-    simp only [Set.mem_preimage, map_add] at *
-    exact W.add_mem hx hy
-  zero_mem' := by simp
-  smul_mem' r x hx := by
-    simp only [Set.mem_preimage, Representation.asModuleEquiv_map_smul] at *
-    exact Representation.asAlgebraHom_mem_of_forall_mem σ W hW _ hx r
-
--- A linear map commuting with a representation is linear over the group algebra.
-def homOfComm {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
-    (σ : Representation k G V) (T : V →ₗ[k] V) (hT : ∀ g v, T (σ g v) = σ g (T v)) :
-    σ.asModule →ₗ[MonoidAlgebra k G] σ.asModule where
-  toFun x := σ.asModuleEquiv.symm (T (σ.asModuleEquiv x))
-  map_add' x y := by simp
-  map_smul' r x := by
-    apply σ.asModuleEquiv.injective
-    simp only [RingHom.id_apply, LinearEquiv.apply_symm_apply,
-      Representation.asModuleEquiv_map_smul]
-    induction r using MonoidAlgebra.induction_on generalizing x with
-    | of g =>
-      simp only [MonoidAlgebra.of_apply, Representation.asAlgebraHom_single, one_smul]
-      exact hT g _
-    | add a b ha hb => simp only [map_add, LinearMap.add_apply, ha, hb]
-    | smul c a ha => simp only [map_smul, LinearMap.smul_apply, ha]
-
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
-
-omit [DecidableEq n] in
--- Applying a ring map entrywise commutes with the matrix-vector product.
-theorem map_mulVec_comp (σ : K →+* K) (P : Matrix n n K) (w : n → K) :
-    (P.map σ) *ᵥ (σ ∘ w) = σ ∘ (P *ᵥ w) := by
-  funext i
-  exact (RingHom.map_mulVec σ P w i).symm
 
 omit [Fintype n] [DecidableEq n] in
 -- If `ι ∘ w` lies in the `K`-span of `ι(U)`, then `w ∈ U`.
@@ -118,14 +82,10 @@ extension of fields, `G` a group and `ρ : G → GL_n(k)` a representation. If t
 semisimple), then `ρ` is semisimple (its `k[G]`-module is semisimple). This holds for every finite
 extension of finite fields.
 
-The proof averages a projection over the Galois group without dividing by the degree. For a
-`G`-stable subspace `U ⊆ kⁿ`, take a `G`-equivariant projection `π` of `Kⁿ` onto `K ⊗ U`, and
-`c ∈ K` with `Tr_{K/k}(c) = 1`. The matrix `Σ_σ σ(c) σ(π)` has entries fixed by `Gal(K/k)`, hence
-in `k`, and is a `G`-equivariant projection of `kⁿ` onto `U`.
-
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, Lemme 6.13, p. 523, where the representation realized over the smaller field is
-semisimple. -/
+The proof, worked out here, averages a projection over the Galois group without dividing by the
+degree. For a `G`-stable subspace `U ⊆ kⁿ`, take a `G`-equivariant projection `π` of `Kⁿ` onto
+`K ⊗ U`, and `c ∈ K` with `Tr_{K/k}(c) = 1`. The matrix `Σ_σ σ(c) σ(π)` has entries fixed by
+`Gal(K/k)`, hence in `k`, and is a `G`-equivariant projection of `kⁿ` onto `U`. -/
 theorem isSemisimpleModule_asModule_of_map (ρ : G →* GL n k)
     [IsSemisimpleModule (MonoidAlgebra K G)
       (Representation.asModule ((stdRep n K).comp ((map (algebraMap k K)).comp ρ)))] :
@@ -184,7 +144,11 @@ theorem isSemisimpleModule_asModule_of_map (ρ : G →* GL n k)
     | smul c x _ hx =>
       have h0 : (σ : K →+* K) ∘ (c • x) = σ c • ((σ : K →+* K) ∘ x) := by funext i; simp
       rw [h0]; exact UK.smul_mem _ hx
-  set QK := subOfStable RK UK hUK
+  set QK := RK.mapSubmodule
+    ⟨UK, RK.mem_invtSubmodule.2 fun g ↦ (Module.End.mem_invtSubmodule _).2 fun w hw ↦ hUK g w hw⟩
+  have hQKmem : ∀ x, x ∈ QK → RK.asModuleEquiv x ∈ UK := by
+    rintro x ⟨y, hy, rfl⟩
+    rwa [LinearEquiv.apply_symm_apply]
   obtain ⟨QK', hQK⟩ := ComplementedLattice.exists_isCompl QK
   set eK := RK.asModuleEquiv
   set π : RK.asModule →ₗ[MonoidAlgebra K G] RK.asModule :=
@@ -193,14 +157,12 @@ theorem isSemisimpleModule_asModule_of_map (ρ : G →* GL n k)
     eK.toLinearMap ∘ₗ (π.restrictScalars K) ∘ₗ eK.symm.toLinearMap
   have hP1 : ∀ w ∈ UK, Pl w = w := by
     intro w hw
-    have hx : eK.symm w ∈ QK := by
-      change eK (eK.symm w) ∈ UK
-      rwa [LinearEquiv.apply_symm_apply]
+    have hx : eK.symm w ∈ QK := ⟨w, hw, rfl⟩
     change eK (QK.subtype (QK.projectionOnto QK' hQK (eK.symm w))) = w
     rw [show eK.symm w = ((⟨eK.symm w, hx⟩ : QK) : RK.asModule) from rfl,
       Submodule.projectionOnto_apply_left]
     exact LinearEquiv.apply_symm_apply eK w
-  have hP2 : ∀ w, Pl w ∈ UK := fun w ↦ (QK.projectionOnto QK' hQK (eK.symm w)).2
+  have hP2 : ∀ w, Pl w ∈ UK := fun w ↦ hQKmem _ (QK.projectionOnto QK' hQK (eK.symm w)).2
   have hP3 : ∀ g w, Pl (RK g w) = RK g (Pl w) := by
     intro g w
     have h1 : RK g w = eK (MonoidAlgebra.of K G g • eK.symm w) := by
@@ -227,7 +189,10 @@ theorem isSemisimpleModule_asModule_of_map (ρ : G →* GL n k)
     intro v
     rw [← himg, hmap, Matrix.sum_mulVec]
     refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    rw [Matrix.smul_mulVec, ← hfix σ v, map_mulVec_comp, LinearMap.toMatrix'_mulVec, hfix σ v]
+    rw [Matrix.smul_mulVec]
+    congr 1
+    funext i
+    rw [Function.comp_apply, ← LinearMap.toMatrix'_mulVec, RingHom.map_mulVec, hfix σ v]
   have htr : ∑ σ : K ≃ₐ[k] K, σ c = 1 := by
     rw [← trace_eq_sum_automorphisms, hc, map_one]
   have hinj : ∀ a b : n → k, img a = img b → a = b :=
@@ -254,11 +219,14 @@ theorem isSemisimpleModule_asModule_of_map (ρ : G →* GL n k)
     apply hinj
     rw [hF, ← himg (ρ g : Matrix n n k) v, ← himg (ρ g : Matrix n n k), hF, Matrix.mulVec_sum]
     refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    rw [Matrix.mulVec_smul, ← hRK g (img v), hP3, hRK g (Pl (img v)), ← map_mulVec_comp,
-      hfixM]
+    rw [Matrix.mulVec_smul, ← hRK g (img v), hP3, hRK g (Pl (img v))]
+    congr 1
+    funext i
+    rw [Function.comp_apply, RingHom.map_mulVec, hfixM]
   set T : (n → k) →ₗ[k] (n → k) := (Matrix.of P₀).mulVecLin
   have hT : ∀ g v, T (R g v) = R g (T v) := fun g v ↦ ha g v
-  set f := homOfComm R T hT
+  set f := Representation.IntertwiningMap.equivLinearMapAsModule R R
+    (LinearMap.intertwiningMap_of_isIntertwiningMap R R T hT)
   have hfQ : ∀ x, f x ∈ Q := fun x ↦ by
     rw [← hmemU]
     change e (e.symm (T (e x))) ∈ U

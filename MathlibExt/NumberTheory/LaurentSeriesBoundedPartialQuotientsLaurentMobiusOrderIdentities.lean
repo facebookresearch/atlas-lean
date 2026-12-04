@@ -58,182 +58,6 @@ private theorem order_add_eq_left_of_lt (x y : LaurentSeries K) (hx : x ≠ 0)
   rw [hadd, ← hxTop] at h
   exact WithTop.coe_eq_coe.mp h
 
-private theorem aeval_monomial_single (n : ℕ) (c : K) :
-    (Polynomial.aeval (laurentInvVar K)) (Polynomial.monomial n c) =
-      single (-(n : ℤ)) c := by
-  rw [Polynomial.aeval_monomial, LaurentSeries.algebraMap_apply, C_apply]
-  simp [laurentInvVar, single_pow, single_mul_single]
-
-private theorem coeff_polyToLaurentInv (T : Polynomial K) (m : ℤ) :
-    (polyToLaurentInv T).coeff m = if m ≤ 0 then T.coeff (-m).toNat else 0 := by
-  have hsum : polyToLaurentInv T =
-      ∑ i ∈ Finset.range (T.natDegree + 1), single (-(i : ℤ)) (T.coeff i) := by
-    conv_lhs => rw [Polynomial.as_sum_range T]
-    unfold polyToLaurentInv
-    rw [map_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [aeval_monomial_single]
-  rw [hsum, coeff_sum]
-  by_cases hm : m ≤ 0
-  · have hnonneg : 0 ≤ -m := by omega
-    set k := (-m).toNat with hk
-    have hkm : (-(k : ℤ)) = m := by
-      rw [hk, Int.toNat_of_nonneg hnonneg]
-      omega
-    have hmk : m = (-(k : ℤ)) := hkm.symm
-    rw [Finset.sum_eq_single k]
-    · simp only [coeff_single, hmk, ↓reduceIte]
-      simp [hm, hk]
-    · intro b _ hb
-      simp only [coeff_single]
-      have hne : m ≠ (-(b : ℤ)) := by
-        intro h
-        apply hb
-        have h2 : (b : ℤ) = (k : ℤ) := by omega
-        exact Nat.cast_injective h2
-      simp [hne]
-    · intro hk_mem
-      simp only [coeff_single]
-      have hlt : T.natDegree < k := by
-        simp only [Finset.mem_range, not_lt] at hk_mem
-        omega
-      have hcoeff : T.coeff k = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt hlt
-      simp [hcoeff]
-  · simp only [hm, ↓reduceIte]
-    apply Finset.sum_eq_zero
-    intro i _
-    simp only [coeff_single]
-    have hne : m ≠ (-(i : ℤ)) := by omega
-    simp [hne]
-
-private theorem order_polyToLaurentInv (T : Polynomial K) :
-    (polyToLaurentInv T).order = -(T.natDegree : ℤ) := by
-  by_cases hT : T = 0
-  · subst hT
-    simp [polyToLaurentInv]
-  · have hcoeff : T.coeff T.natDegree ≠ 0 := by
-      rw [Polynomial.coeff_natDegree]
-      exact Polynomial.leadingCoeff_ne_zero.mpr hT
-    have ha0 : (-(T.natDegree : ℤ)) ≤ 0 := by omega
-    have htoNat : (-(-(T.natDegree : ℤ))).toNat = T.natDegree := by
-      simp [Int.toNat_natCast]
-    have hne_coeff : (polyToLaurentInv T).coeff (-(T.natDegree : ℤ)) ≠ 0 := by
-      simp only [coeff_polyToLaurentInv, ha0, ↓reduceIte, htoNat]
-      exact hcoeff
-    have hne : polyToLaurentInv T ≠ 0 := ne_zero_of_coeff_ne_zero hne_coeff
-    apply le_antisymm
-    · exact order_le_of_coeff_ne_zero hne_coeff
-    · by_contra! hlt
-      have hz := coeff_order_eq_zero.not.mpr hne
-      apply hz
-      simp only [coeff_polyToLaurentInv]
-      by_cases hm0 : (polyToLaurentInv T).order ≤ 0
-      · simp only [hm0, ↓reduceIte]
-        apply Polynomial.coeff_eq_zero_of_natDegree_lt
-        have hnonneg : 0 ≤ -((polyToLaurentInv T).order) := by omega
-        have h2 : (((-((polyToLaurentInv T).order)).toNat : ℕ) : ℤ) =
-            -((polyToLaurentInv T).order) := Int.toNat_of_nonneg hnonneg
-        omega
-      · simp [hm0]
-
-private theorem polyToLaurentInv_ne_zero (T : Polynomial K) (hT : T ≠ 0) :
-    polyToLaurentInv T ≠ 0 := by
-  have hcoeff : T.coeff T.natDegree ≠ 0 := by
-    rw [Polynomial.coeff_natDegree]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hT
-  have ha0 : (-(T.natDegree : ℤ)) ≤ 0 := by omega
-  have htoNat : (-(-(T.natDegree : ℤ))).toNat = T.natDegree := by
-    simp [Int.toNat_natCast]
-  have hne_coeff : (polyToLaurentInv T).coeff (-(T.natDegree : ℤ)) ≠ 0 := by
-    simp only [coeff_polyToLaurentInv, ha0, ↓reduceIte, htoNat]
-    exact hcoeff
-  exact ne_zero_of_coeff_ne_zero hne_coeff
-
-private theorem polyToLaurentInv_injective : Function.Injective (polyToLaurentInv (K := K)) := by
-  intro T1 T2 h
-  have hsub : polyToLaurentInv (T1 - T2) = 0 := by
-    unfold polyToLaurentInv at h ⊢
-    rw [map_sub, h, sub_self]
-  have hzero : T1 - T2 = 0 := by
-    by_contra hne
-    exact polyToLaurentInv_ne_zero _ hne hsub
-  exact sub_eq_zero.mp hzero
-
-private theorem exists_polyPart_aux (x : LaurentSeries K) :
-    ∃ B : Polynomial K, polyToLaurentInv B = laurentPolyPart x := by
-  classical
-  refine ⟨∑ i ∈ Finset.Icc x.order 0, Polynomial.monomial (-i).toNat (x.coeff i), ?_⟩
-  unfold polyToLaurentInv
-  rw [map_sum]
-  have hterm (i : ℤ) (hi : i ∈ Finset.Icc x.order 0) :
-      Polynomial.aeval (laurentInvVar K) (Polynomial.monomial (-i).toNat (x.coeff i)) =
-        single i (x.coeff i) := by
-    have hi' := (Finset.mem_Icc.mp hi).2
-    rw [Polynomial.aeval_monomial, LaurentSeries.algebraMap_apply, C_apply]
-    simp [laurentInvVar, single_pow, single_mul_single, Int.toNat_of_nonneg (show 0 ≤ -i by omega)]
-  rw [Finset.sum_congr rfl hterm]
-  ext j
-  simp only [coeff_sum, coeff_single, laurentPolyPart_coeff]
-  by_cases hj : j ≤ 0
-  · rw [Finset.sum_eq_single j]
-    · simp [hj]
-    · intro i _ hij
-      simp [Ne.symm hij]
-    · intro hj'
-      have hlt : j < x.order := by
-        simp only [Finset.mem_Icc, hj, and_true, not_le] at hj'
-        exact hj'
-      simp [coeff_eq_zero_of_lt_order hlt]
-  · rw [Finset.sum_eq_zero]
-    · simp [hj]
-    · intro i hi
-      have hi' := (Finset.mem_Icc.mp hi).2
-      simp [show j ≠ i by omega]
-
-private theorem convNum_in_image (α : LaurentSeries K) (n : ℕ) :
-    ∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α n := by
-  have h2 : ∀ n : ℕ, (∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α n) ∧
-      (∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α (n + 1)) := by
-    intro n
-    induction n with
-    | zero =>
-      constructor
-      · exact ⟨1, by simp [polyToLaurentInv, laurentConvNum]⟩
-      · obtain ⟨B, hB⟩ := exists_polyPart_aux (laurentCompleteQuotient α 0)
-        exact ⟨B, by simpa [laurentConvNum, laurentPartialQuotient] using hB⟩
-    | succ n ih =>
-      obtain ⟨⟨P0, hP0⟩, ⟨P1, hP1⟩⟩ := ih
-      constructor
-      · exact ⟨P1, hP1⟩
-      · obtain ⟨B, hB⟩ := exists_polyPart_aux (laurentCompleteQuotient α (n + 1))
-        refine ⟨B * P1 + P0, ?_⟩
-        unfold polyToLaurentInv at hB hP1 hP0 ⊢
-        rw [map_add, map_mul, hB, hP1, hP0]
-        simp [laurentConvNum, laurentPartialQuotient]
-  exact (h2 n).1
-
-private theorem convDen_in_image (α : LaurentSeries K) (n : ℕ) :
-    ∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α n := by
-  have h2 : ∀ n : ℕ, (∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α n) ∧
-      (∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α (n + 1)) := by
-    intro n
-    induction n with
-    | zero =>
-      constructor
-      · exact ⟨0, by simp [polyToLaurentInv, laurentConvDen]⟩
-      · exact ⟨1, by simp [polyToLaurentInv, laurentConvDen]⟩
-    | succ n ih =>
-      obtain ⟨⟨Q0, hQ0⟩, ⟨Q1, hQ1⟩⟩ := ih
-      constructor
-      · exact ⟨Q1, hQ1⟩
-      · obtain ⟨B, hB⟩ := exists_polyPart_aux (laurentCompleteQuotient α (n + 1))
-        refine ⟨B * Q1 + Q0, ?_⟩
-        unfold polyToLaurentInv at hB hQ1 hQ0 ⊢
-        rw [map_add, map_mul, hB, hQ1, hQ0]
-        simp [laurentConvDen, laurentPartialQuotient]
-  exact (h2 n).1
-
 private theorem convDen_succ_ne_zero (α : LaurentSeries K) (hα : LaurentIsIrrational α)
     (n : ℕ) : laurentConvDen α (n + 1) ≠ 0 := by
   have h3 := (laurentConvergent_properties α hα).2.2.1
@@ -263,7 +87,8 @@ private theorem order_approx_zero_aux (α : LaurentSeries K) (hα : LaurentIsIrr
   have hP1 : laurentConvNum α 1 = laurentPartialQuotient α 0 := by simp [laurentConvNum]
   have hb0 : laurentPartialQuotient α 0 = laurentPolyPart α := rfl
   rw [hQ1, hP1, hb0, div_one, order_one, mul_zero, sub_zero]
-  obtain ⟨B, hB⟩ := exists_polyPart_aux α
+  obtain ⟨B, hB⟩ := exists_polyToLaurentInv_eq_laurentConvNum α 1
+  rw [hP1, hb0] at hB
   have hr : α - laurentPolyPart α ≠ 0 := by
     intro h
     have halpha : α = polyToLaurentInv B := by
@@ -316,8 +141,8 @@ private theorem conv_coprime_aux (α : LaurentSeries K) (hα : LaurentIsIrration
     (hP' : polyToLaurentInv P' = laurentConvNum α (n + 1))
     (hQ' : polyToLaurentInv Q' = laurentConvDen α (n + 1)) :
     IsCoprime P' Q' := by
-  obtain ⟨P'', hP''⟩ := convNum_in_image α n
-  obtain ⟨Q'', hQ''⟩ := convDen_in_image α n
+  obtain ⟨P'', hP''⟩ := exists_polyToLaurentInv_eq_laurentConvNum α n
+  obtain ⟨Q'', hQ''⟩ := exists_polyToLaurentInv_eq_laurentConvDen α n
   have hdet := (laurentConvergent_properties α hα).2.1 n
   rw [← hP', ← hQ', ← hP'', ← hQ''] at hdet
   have hpoly : P' * Q'' - P'' * Q' = (-1 : Polynomial K) ^ (n + 1) := by
@@ -675,8 +500,8 @@ private theorem mobius_order_first_aux [Fintype K] (A B C D : Polynomial K)
   have hS1_id := S1_identity A B C D hΔ α hα hfix P Q hS1
   have hαPQ_ne := alpha_sub_frac_ne_zero α hα P Q hQ
   have hαAC_ne := alpha_sub_frac_ne_zero α hα A C hC
-  obtain ⟨P', hP'⟩ := convNum_in_image α (n + 1)
-  obtain ⟨Q', hQ'⟩ := convDen_in_image α (n + 1)
+  obtain ⟨P', hP'⟩ := exists_polyToLaurentInv_eq_laurentConvNum α (n + 1)
+  obtain ⟨Q', hQ'⟩ := exists_polyToLaurentInv_eq_laurentConvDen α (n + 1)
   have hdegQ : Q.natDegree = Q'.natDegree :=
     degQ_eq_aux α hα n P Q P' Q' hPQ hQ hP' hQ' hconv
   have hQn_ord : (laurentConvDen α (n + 1)).order = -(Q.natDegree : ℤ) := by
@@ -730,8 +555,8 @@ private theorem mobius_order_second_aux [Fintype K] (A B C D : Polynomial K)
   have hS2_id := S2_identity A B C D α hα hfix P Q hS2
   have hαPQ_ne := alpha_sub_frac_ne_zero α hα P Q hQ
   have hαqDC_ne := alpha_pow_frac_ne_zero A B C D α hα hfix hC
-  obtain ⟨P', hP'⟩ := convNum_in_image α (n + 1)
-  obtain ⟨Q', hQ'⟩ := convDen_in_image α (n + 1)
+  obtain ⟨P', hP'⟩ := exists_polyToLaurentInv_eq_laurentConvNum α (n + 1)
+  obtain ⟨Q', hQ'⟩ := exists_polyToLaurentInv_eq_laurentConvDen α (n + 1)
   have hdegQ : Q.natDegree = Q'.natDegree :=
     degQ_eq_aux α hα n P Q P' Q' hPQ hQ hP' hQ' hconv
   have hQn_ord : (laurentConvDen α (n + 1)).order = -(Q.natDegree : ℤ) := by

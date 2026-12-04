@@ -50,4 +50,18 @@ example : wythoffTerminalMove 1 (3, 5) (2, 4) ∧ (2, 4) ∈ wythoffTerminalPSet
   ⟨⟨by decide, Or.inr (Or.inr ⟨1, by decide⟩)⟩,
     Or.inr ⟨0, Or.inl (by simp [wythoffMexA_zero, wythoffMexB_zero])⟩⟩
 
+-- At every positive level the reversed first mex pair is stable, not just at level one.
+example (ℓ : ℕ) (hℓ : 1 ≤ ℓ) (q : ℕ × ℕ)
+    (hm : wythoffTerminalMove ℓ (2 * ℓ + 2, ℓ + 1) q) : q ∉ wythoffTerminalPSet ℓ :=
+  (wythoffTerminal_pPositions ℓ hℓ).1 _ _
+    (Or.inr ⟨0, Or.inr (by rw [wythoffMexA_zero, wythoffMexB_zero])⟩) hm
+
+-- At level three a diagonal step from (2,2) reaches a terminal pair. The first
+-- nonterminal point on this diagonal must therefore lie outside the P-set.
+example : (2, 2) ∉ wythoffTerminalPSet 3 := by
+  intro hp
+  have hm : wythoffTerminalMove 3 (2, 2) (1, 1) :=
+    ⟨by decide, Or.inr (Or.inr ⟨1, by decide⟩)⟩
+  exact (wythoffTerminal_pPositions 3 (by decide)).1 _ _ hp hm (Or.inl (by decide))
+
 end MetaMathlibExt.WythoffTerminalOnePPositionsTest
