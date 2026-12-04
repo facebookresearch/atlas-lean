@@ -175,6 +175,42 @@ example {T : C} : lift (𝟙 (T ⊗ U)) (toUnit _ ≫ zero R) ≫ (α_ T U _).ho
 
 end Derivative
 
+section WithoutMono
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
+  {R : C} [CommRingObj R] [HasEqualizer (𝟙 R * 𝟙 R) (0 : R ⟶ R)]
+  [Closed (firstOrderInfinitesimals R)] [KockLawvere R]
+
+open firstOrderInfinitesimals
+
+/-- The first projection `R ⊗ R ⟶ R` is invariant under addition of `D`, with a translation that
+moves the first coordinate; it need not be a monomorphism, and the translation is not unique. -/
+instance : IsInvariantUnderInfinitesimals (fst R R) :=
+  ⟨⟨lift (fst _ _ ≫ fst R R + snd _ _ ≫ ι R) (fst _ _ ≫ snd R R), by simp⟩⟩
+
+/-- The naturality and comparison statements hold along any chosen translation, here that of the
+first projection, with no monomorphism hypothesis. -/
+example {T T' : C} (q : T' ⟶ T) (F : T ⊗ (R ⊗ R) ⟶ R) :
+    familyDerivative (fst R R) ((q ▷ _) ≫ F) = (q ▷ _) ≫ familyDerivative (fst R R) F :=
+  familyDerivative_whiskerRight_comp q F
+
+example {T : C} (f : R ⊗ R ⟶ R) :
+    familyDerivative (fst R R) (snd T (R ⊗ R) ≫ f) = snd T (R ⊗ R) ≫ derivative (fst R R) f :=
+  familyDerivative_snd_comp f
+
+example (f : R ⊗ R ⟶ R) :
+    derivative (fst R R) f =
+      CartesianMonoidalCategory.lift (toUnit _) (𝟙 _) ≫
+        familyDerivative (fst R R) (snd (𝟙_ C) (R ⊗ R) ≫ f) :=
+  derivative_eq_lift_comp_familyDerivative f
+
+/-- Along the chosen translation of the first projection, the first coordinate has derivative
+`1`, whatever the translation does to the second coordinate. -/
+example : derivative (fst R R) (fst R R) = 1 :=
+  derivative_eq (by rw [translate_comp, MonObj.comp_one, mul_one])
+
+end WithoutMono
+
 section Types
 
 attribute [local instance] SquareZeroTest.typeCommRingObj
@@ -197,6 +233,14 @@ example : translate (𝟙 (ZMod 4)) (1, SquareZeroTest.twoD PUnit.unit) = 3 := b
   change 1 + ι (ZMod 4) (SquareZeroTest.twoD PUnit.unit) = 3
   rw [ι_twoD]
   decide
+
+/-- The first projection of `ZMod 4 × ZMod 4` is invariant under addition of `D` but is not a
+monomorphism, so invariant morphisms need not be subobjects. -/
+example : ¬ Mono (fst (ZMod 4) (ZMod 4)) := by
+  intro h
+  have h' := (mono_iff_injective (fst (ZMod 4) (ZMod 4))).1 h
+  have := h' (a₁ := ((0 : ZMod 4), (0 : ZMod 4))) (a₂ := ((0 : ZMod 4), (1 : ZMod 4))) rfl
+  exact absurd (congrArg Prod.snd this) (by decide)
 
 end Types
 

@@ -23,11 +23,13 @@ of its unique affine expansion `F (t, d) = F (t, 0_D) + d * b t` (`fst_comp_add_
 `slopeOf_eq`). Slopes of sums, products, constants and of `d` itself are computed by
 `slopeOf_add`, `slopeOf_mul`, `slopeOf_fst_comp` and `slopeOf_snd_comp_ι`.
 
-A monomorphism `u : U ⟶ R` is invariant under addition of `D` (`IsInvariantUnderInfinitesimals u`)
-when `(x, d) ↦ u x + d` factors through `u`, by the translation `translate u : U ⊗ D ⟶ U`. The
-derivative `KockLawvere.derivative u f : U ⟶ R` of `f : U ⟶ R` is then the unique morphism with
-`f (x + d) = f x + d * f' x`, an equality of morphisms `U ⊗ D ⟶ R` (`translate_comp_eq`,
-`derivative_eq`). It is the slope of `f^D` along the transpose `τ_U : U ⟶ U^D` of the translation:
+A morphism `u : U ⟶ R` is invariant under addition of `D` (`IsInvariantUnderInfinitesimals u`)
+when `(x, d) ↦ u x + d` factors through `u`; `translate u : U ⊗ D ⟶ U` is a chosen factorization,
+unique when `u` is a monomorphism, that is, for a subobject `U` of `R`. The derivative
+`KockLawvere.derivative u f : U ⟶ R` of `f : U ⟶ R` is the slope of `(x, d) ↦ f (x + d)` along
+that translation. For a monomorphism it is the unique morphism with `f (x + d) = f x + d * f' x`,
+an equality of morphisms `U ⊗ D ⟶ R` (`translate_comp_eq`, `derivative_eq`). It is the slope of
+`f^D` along the transpose `τ_U : U ⟶ U^D` of the translation:
 `f' = τ_U ≫ (ihom D).map f ≫ slope R` (`derivative_eq_transposeTranslate`). For `u = 𝟙 R` this is
 the derivative of every morphism `R ⟶ R`, and `f'` may be differentiated again.
 
@@ -228,8 +230,9 @@ variable {R : C} [CommRingObj R] [HasEqualizer (𝟙 R * 𝟙 R) (0 : R ⟶ R)]
   [Closed (firstOrderInfinitesimals R)] [KockLawvere R] {U : C} (u : U ⟶ R)
   [IsInvariantUnderInfinitesimals u]
 
-/-- Under the Kock–Lawvere axiom, the derivative `f' : U ⟶ R` of a morphism `f : U ⟶ R` on a
-subobject `u : U ⟶ R` invariant under addition of first-order infinitesimals: the slope of
+/-- Under the Kock–Lawvere axiom, the derivative `f' : U ⟶ R` of a morphism `f : U ⟶ R` along the
+chosen translation of `u : U ⟶ R`, a morphism invariant under addition of first-order
+infinitesimals (a subobject of `R` when `u` is a monomorphism): the slope of
 `(x, d) ↦ f (x + d)`, that is `slopeOf (translate u ≫ f)`. -/
 def derivative (f : U ⟶ R) : U ⟶ R :=
   slopeOf (translate u ≫ f)
@@ -289,8 +292,8 @@ theorem comp_derivative {T : C} (q : T ⟶ U) (f : U ⟶ R) :
 
 variable (u) in
 /-- Under the Kock–Lawvere axiom, the derivative of a family `F : T ⊗ U ⟶ R` in its variable
-`x : U`, with parameters `t : T`: the slope of `((t, x), d) ↦ F (t, x + d)`, that is
-`slopeOf ((α_ T U D).hom ≫ (T ◁ translate u) ≫ F)`. -/
+`x : U`, with parameters `t : T`, along the chosen translation of `u`: the slope of
+`((t, x), d) ↦ F (t, x + d)`, that is `slopeOf ((α_ T U D).hom ≫ (T ◁ translate u) ≫ F)`. -/
 def familyDerivative {T : C} (F : T ⊗ U ⟶ R) : T ⊗ U ⟶ R :=
   slopeOf ((α_ T U _).hom ≫ (T ◁ translate u) ≫ F)
 
@@ -326,36 +329,27 @@ theorem familyDerivative_eq {T : C} {F G : T ⊗ U ⟶ R}
 
 /-- The derivative of a family is natural in the parameters: for `q : T' ⟶ T`, the derivative of
 `(q ▷ U) ≫ F` is `(q ▷ U) ≫ ∂F`. -/
-theorem familyDerivative_whiskerRight_comp [Mono u] {T T' : C} (q : T' ⟶ T)
-    (F : T ⊗ U ⟶ R) :
+theorem familyDerivative_whiskerRight_comp {T T' : C} (q : T' ⟶ T) (F : T ⊗ U ⟶ R) :
     familyDerivative u ((q ▷ U) ≫ F) = (q ▷ U) ≫ familyDerivative u F := by
-  apply familyDerivative_eq
   have key : (q ▷ U) ▷ _ ≫ (α_ T U _).hom ≫ (T ◁ translate u) =
       (α_ T' U _).hom ≫ (T' ◁ translate u) ≫ (q ▷ U) := by
     rw [associator_naturality_left_assoc, whisker_exchange]
-  have h := (q ▷ U) ▷ _ ≫= associator_comp_translate_comp_eq (u := u) F
-  rw [AddMonObj.comp_add, MonObj.comp_mul, whiskerRight_fst_assoc, whiskerRight_snd_assoc,
-    whiskerRight_fst_assoc] at h
-  rw [← reassoc_of% key, h]
+  rw [familyDerivative, familyDerivative, comp_slopeOf, ← reassoc_of% key]
 
 /-- On a family `snd ≫ f` that does not depend on the parameters, the derivative of the family is
 the derivative of `f`. -/
 @[simp]
-theorem familyDerivative_snd_comp [Mono u] {T : C} (f : U ⟶ R) :
+theorem familyDerivative_snd_comp {T : C} (f : U ⟶ R) :
     familyDerivative u (snd T U ≫ f) = snd T U ≫ derivative u f := by
-  apply familyDerivative_eq
   have key : (α_ T U _).hom ≫ (T ◁ translate u) ≫ snd T U = (snd T U ▷ _) ≫ translate u := by
     rw [whiskerLeft_snd, ← Category.assoc]
     congr 1
     ext <;> simp
-  have h := (snd T U ▷ _) ≫= translate_comp_eq (u := u) f
-  rw [AddMonObj.comp_add, MonObj.comp_mul, whiskerRight_fst_assoc, whiskerRight_snd_assoc,
-    whiskerRight_fst_assoc] at h
-  rw [reassoc_of% key, h]
+  rw [familyDerivative, derivative, comp_slopeOf, reassoc_of% key]
 
 /-- The derivative of `f` is the derivative of the family `snd ≫ f` with parameters `𝟙_ C`,
 read at the parameter `toUnit U`. -/
-theorem derivative_eq_lift_comp_familyDerivative [Mono u] (f : U ⟶ R) :
+theorem derivative_eq_lift_comp_familyDerivative (f : U ⟶ R) :
     derivative u f = lift (toUnit U) (𝟙 U) ≫ familyDerivative u (snd (𝟙_ C) U ≫ f) := by
   rw [familyDerivative_snd_comp, lift_snd_assoc, Category.id_comp]
 

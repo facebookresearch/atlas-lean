@@ -75,9 +75,15 @@ example {T : C} (f : T ⟶ (ihom U).obj R) (x : T ⟶ U) (d : T ⟶ firstOrderIn
       lift x (𝟙 T) ≫ uncurry f + (d ≫ ι R) * (lift f x ≫ internalDerivative u) :=
   lift_translate_comp_uncurry_eq f x d
 
-/-- The internal derivative is characterized by its uniform identity. -/
-example : internalDerivative u = internalDerivative u :=
-  internalDerivative_eq fun f x d ↦ lift_translate_comp_uncurry_eq f x d
+/-- The internal derivative is the unique morphism satisfying the uniform identity: any candidate
+`Φ` with `f (x + d) = f x + d * Φ (f, x)` at all generalized elements, over all parameter
+objects, is the internal derivative. -/
+example (Φ : (ihom U).obj R ⊗ U ⟶ R)
+    (law : ∀ {T : C} (f : T ⟶ (ihom U).obj R) (x : T ⟶ U) (d : T ⟶ firstOrderInfinitesimals R),
+      lift (lift x d ≫ translate u) (𝟙 T) ≫ uncurry f =
+        lift x (𝟙 T) ≫ uncurry f + (d ≫ ι R) * (lift f x ≫ Φ)) :
+    internalDerivative u = Φ :=
+  internalDerivative_eq law
 
 example {T : C} (F : T ⊗ U ⟶ R) :
     (curry ((β_ U T).hom ≫ F) ▷ U) ≫ internalDerivative u = familyDerivative u F :=
@@ -91,6 +97,22 @@ example (f : U ⟶ R) :
 example [Closed R] :
     lift (toUnit R ≫ curry' (𝟙 R * 𝟙 R)) (𝟙 R) ≫ internalDerivative (𝟙 R) = 𝟙 R + 𝟙 R := by
   rw [lift_curry'_comp_internalDerivative, derivative_mul, derivative_id, one_mul, mul_one]
+
+section WithoutMono
+
+variable {u' : U ⟶ R} [IsInvariantUnderInfinitesimals u']
+
+/-- The comparisons with family derivatives and derivatives hold along any chosen translation,
+with no monomorphism hypothesis. -/
+example {T : C} (F : T ⊗ U ⟶ R) :
+    (curry ((β_ U T).hom ≫ F) ▷ U) ≫ internalDerivative u' = familyDerivative u' F :=
+  whiskerRight_comp_internalDerivative F
+
+example (f : U ⟶ R) :
+    lift (toUnit U ≫ curry' f) (𝟙 U) ≫ internalDerivative u' = derivative u' f :=
+  lift_curry'_comp_internalDerivative f
+
+end WithoutMono
 
 end Internal
 
@@ -107,9 +129,12 @@ example (f : U ⟶ R) :
       snd _ _ ≫ (basePoint τ u ≫ f) + (fst _ _ ≫ ι R) * (snd _ _ ≫ derivativeAlong τ u f) :=
   uncurry_fst_comp_map_eq f
 
-/-- The derivative along `τ` is characterized by its defining identity. -/
-example (f : U ⟶ R) : derivativeAlong τ u f = derivativeAlong τ u f :=
-  derivativeAlong_eq (uncurry_fst_comp_map_eq f)
+/-- The derivative along `τ` is the unique `g` with `f (y d) = f (y 0_D) + d * g`. -/
+example (f : U ⟶ R) (g : pullback ((ihom (firstOrderInfinitesimals R)).map u) τ ⟶ R)
+    (h : uncurry (pullback.fst ((ihom (firstOrderInfinitesimals R)).map u) τ ≫ (ihom _).map f) =
+      snd _ _ ≫ (basePoint τ u ≫ f) + (fst _ _ ≫ ι R) * (snd _ _ ≫ g)) :
+    derivativeAlong τ u f = g :=
+  derivativeAlong_eq h
 
 /-- The sum, product and constant rules along `τ`: for `f * f + r`, the derivative is
 `2 f (y 0_D) ∂f`. -/

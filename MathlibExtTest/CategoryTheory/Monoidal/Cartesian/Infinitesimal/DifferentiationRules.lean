@@ -76,6 +76,28 @@ example (f : R ⟶ R) : derivative u (u ≫ f) = u ≫ derivative (𝟙 R) f := 
 
 end Abstract
 
+section WithoutMono
+
+variable {U : C} {u : U ⟶ R} [IsInvariantUnderInfinitesimals u] {T : C}
+
+/-- The scalar rules and the self-coordinate rule for families hold along any chosen translation,
+with no monomorphism hypothesis. -/
+example (r : 𝟙_ C ⟶ R) (f : U ⟶ R) :
+    derivative u ((toUnit U ≫ r) * f) = (toUnit U ≫ r) * derivative u f :=
+  derivative_toUnit_comp_mul r f
+
+example (r : T ⟶ R) (F : T ⊗ U ⟶ R) :
+    familyDerivative u ((fst T U ≫ r) * F) = (fst T U ≫ r) * familyDerivative u F :=
+  familyDerivative_fst_comp_mul r F
+
+example : familyDerivative u (snd T U ≫ u) = 1 := familyDerivative_snd_comp_self
+
+/-- The family `(t, x) ↦ r t * u x` has derivative `r t`, without a monomorphism hypothesis. -/
+example (r : T ⟶ R) : familyDerivative u ((fst T U ≫ r) * (snd T U ≫ u)) = fst T U ≫ r := by
+  rw [familyDerivative_fst_comp_mul, familyDerivative_snd_comp_self, mul_one]
+
+end WithoutMono
+
 section Line
 
 /-- The chain rule agrees with the product rule on `x ↦ (x * x) * (x * x)`, the composite of
