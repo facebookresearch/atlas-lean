@@ -7,3 +7,9 @@ classical forms, the de Rham complex and de Rham's theorem in a smooth topos, an
 values in vector bundles. A comparison that holds only in a particular model names that model.
 
 ## Topics
+
+- [Classical differential forms](classical-differential-forms/README.md)
+- [Currents and Stokes' theorem](currents-and-stokes-theorem/README.md)
+- [Combinatorial differential forms](combinatorial-differential-forms/README.md)
+- [Coboundary and wedge products](coboundary-and-wedge-products/README.md)
+- [Integration of combinatorial forms](integration-of-combinatorial-forms/README.md)

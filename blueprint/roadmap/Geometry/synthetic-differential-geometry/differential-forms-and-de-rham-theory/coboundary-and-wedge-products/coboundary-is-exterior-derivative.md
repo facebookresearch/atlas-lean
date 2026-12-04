@@ -1,0 +1,24 @@
+# The simplicial and cubical coboundaries of a form agree up to a factor
+
+Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
+KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold, $W$ a KL vector space, $\omega$ a simplicial $W$-valued $k$-form
+on $M$ and $\hat\omega$ the corresponding cubical $k$-form. Then
+
+$$
+\hat d\,\hat\omega=(k+1)\cdot\widehat{d\omega},
+$$
+
+where $\widehat{d\omega}$ is the cubical form corresponding to the simplicial coboundary $d\omega$.
+
+## Depends on
+
+- [The coboundary of combinatorial forms](coboundary-of-a-form.md)
+- [Simplicial, whisker and cubical forms correspond](../combinatorial-differential-forms/simplicial-whisker-cubical-correspondence.md)
+- [Combinatorial differential forms form cochain complexes](exterior-derivative-squares-to-zero.md)
+
+## Proof depends on
+
+## Sources
+
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, §3.2, Theorem 3.2.4 and its proof. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
