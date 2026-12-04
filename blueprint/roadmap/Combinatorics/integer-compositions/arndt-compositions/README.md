@@ -1,11 +1,13 @@
 # Arndt compositions
 
 - [Number of Arndt compositions with parts in a set](arndt-composition-count.md)
+- [Restricting the allowed parts to positive integers](arndt-composition-count-pos-and.md)
 - [Arndt compositions of 6 with two parts](arndt-composition-count-six-two.md)
 - [Arndt compositions of 6 with three parts](arndt-composition-count-six-three.md)
 - [Arndt compositions of 6 with four parts](arndt-composition-count-six-four.md)
 - [Generating function of Arndt compositions with parts in a set](arndt-gf.md)
 - [Coefficients of the generating function of Arndt compositions](coeff-arndt-gf.md)
+- [Weight and length coefficients of the Arndt generating function](coeff-coeff-arndt-gf.md)
 - [Pair decomposition of the Arndt generating function](arndt-gf-mul-one-sub-pairs.md)
 - [Generating function of all Arndt compositions](arndt-gf-univ-mul.md)
 - [Arndt compositions with a given number of parts as a sum of products](arndt-composition-count-eq-sum-prod.md)
@@ -56,6 +58,8 @@
 - [Asymptotics of Arndt compositions with a fixed number of parts](arndt-composition-count-is-equivalent.md)
 - [Arndt compositions are counted by Fibonacci numbers](arndt-composition-total-eq-fib.md)
 - [Leading-pair recurrence for Arndt compositions](arndt-composition-count-add-two.md)
+- [Two-part Arndt compositions](arndt-composition-count-univ-two.md)
+- [Arndt counts depend only on the positive allowed parts](arndt-composition-count-congr.md)
 - [Expected number of parts of an Arndt composition](arndt-composition-expected-parts-is-equi.md)
 - [Generating function of anti-palindromic compositions](bivariate-count-gf-anti-palindromic.md)
 - [Generating function of reduced anti-palindromic compositions](bivariate-count-gf-reduced-anti-palindro.md)

@@ -69,6 +69,15 @@ example (N : ℕ) [NeZero N] {v : Fin 2 → ZMod N} (hv : v ≠ 0) {γ : SL(2, �
 example (N : ℕ) {v : Fin 2 → ZMod N} (h : v 0 ≠ 0) : weierstrassTorsionCoeff N v 0 = 1 / 12 := by
   simp [weierstrassTorsionCoeff, h]
 
+/-- The constant term when the first coordinate of the label is zero: at level `2` and label
+`(0, 1)` it is `1 / 12 + ζ / (1 - ζ) ^ 2 = -1 / 6`, with `ζ = exp (2πi / 2) = -1`. -/
+example : weierstrassTorsionCoeff 2 ![0, 1] 0 = -1 / 6 := by
+  have hζ : cexp (2 * π * I / 2) = -1 := by
+    rw [show 2 * π * I / 2 = π * I by ring]
+    exact Complex.exp_pi_mul_I
+  simp +decide [weierstrassTorsionCoeff, hζ]
+  norm_num
+
 /-- At level `3` and label `(1, 0)`, the coefficient of `q₃` is `1`: the only divisor of `1` is
 `d = 1 ≡ v₀`, which contributes `ζ ^ 0 = 1`. -/
 example : weierstrassTorsionCoeff 3 ![1, 0] 1 = 1 := by
@@ -80,6 +89,23 @@ example (hv : (![1, 0] : Fin 2 → ZMod 3) ≠ 0) :
     (qExpansion 3 (weierstrassTorsionMF 3 hv)).coeff 1 = 1 := by
   have h1 : (1 : ZMod 3) ≠ -1 := by decide
   simpa [weierstrassTorsionCoeff, h1] using coeff_qExpansion_weierstrassTorsionMF 3 hv 1
+
+/-- At level `2` and label `(1, 0)`, the coefficient of `q₂ ^ 2` is `2`: `r / d` multiplies all
+three terms, so the divisor `d = 1` (`d ≡ v₀` and `d ≡ -v₀`) contributes `(2 / 1) (1 + 1)` and
+`d = 2` (`d ≡ 0`) contributes `(2 / 2) (-2)`. -/
+example : weierstrassTorsionCoeff 2 ![1, 0] 2 = 2 := by
+  simp +decide [weierstrassTorsionCoeff, Nat.prime_two.divisors]
+  norm_num
+
+/-- At level `4` and label `(3, 1)`, the coefficient of `q₄` is `-i`: the only divisor `d = 1`
+of `1` has `d ≡ -v₀` but not `d ≡ v₀`, and contributes `ζ ^ (-1) = -i`, with
+`ζ = exp (2πi / 4) = i`. -/
+example : weierstrassTorsionCoeff 4 ![3, 1] 1 = -I := by
+  have hζ : cexp (2 * π * I / 4) = I := by
+    rw [show 2 * π * I / 4 = π / 2 * I by ring]
+    exact Complex.exp_pi_div_two_mul_I
+  have hv : (1 : ZMod 4).val = 1 := rfl
+  simp +decide [weierstrassTorsionCoeff, hζ, hv]
 
 /-- The `q`-expansion as a convergent series, at a concrete label. -/
 example (τ : ℍ) :

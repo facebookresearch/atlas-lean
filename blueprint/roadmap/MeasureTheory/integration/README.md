@@ -28,6 +28,7 @@ The Lebesgue integral and its convergence theorems, modes of convergence of meas
 - [Lusin's theorem](lusin-s-theorem/README.md)
 - [Monotonicity of Lorentzian integrals in the width](lorentzian-width-monotonicity/README.md)
 - [Absolute continuity of finite products of probability measures](pi-absolutely-continuous-fintype.md)
+- [Marginal of a measure with density on a finite product](map-remove-nth-with-density.md)
 
 ## Sources
 
