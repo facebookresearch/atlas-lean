@@ -13,18 +13,22 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
-/-! # Item prices are not divisible allocations
+/-! # Walrasian item prices with indivisible goods
 
-Two worked comparisons using the finite item-price equilibrium of Blumrosen and Nisan,
-*Algorithmic Game Theory* (2007), §11.3.2, Definitions 11.11–11.12. No matching or auction
-mechanism is run: the question is whether the specified item prices can support an allocation.
+With one item valued at `2` by bidder 0 and `1/2` by bidder 1, price `1` supports the
+allocation to the higher-valuing bidder. With two items, the pair-only and unit-demand bidders in
+Blumrosen and Nisan's Example 11.14 admit no Walrasian allocation at any item prices.
+
+Source: L. Blumrosen and N. Nisan, “Combinatorial Auctions,” Chapter 11 of *Algorithmic Game
+Theory*, N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Cambridge University
+Press, 2007, §11.3.2, Definitions 11.11–11.12 (p. 277) and Example 11.14 (p. 278).
 -/
 
 @[expose] public section
 
 open MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
 
-namespace DomainsTest.Economics.Exchange.IndivisibleComparison
+namespace MathlibExtTest.GameTheory.MechanismDesign.WalrasianItemPrices
 
 private theorem one_item (s : Finset (Fin 1)) : s = ∅ ∨ s = Finset.univ := by decide +revert
 
@@ -43,7 +47,8 @@ theorem one_item_equilibrium :
   · intro j hj
     exact False.elim (hj 0 (Finset.mem_univ _))
 
-/-- The first bidder values only the pair; the second values any nonempty bundle at two. -/
+/-- In Blumrosen and Nisan's Example 11.14, bidder 0 (Bob) values only the pair, at three;
+bidder 1 (Alice) values each nonempty bundle at two. Both value the empty bundle at zero. -/
 def values (i : Fin 2) (s : Finset (Fin 2)) : ℝ :=
   if i = 0 then (if s = Finset.univ then 3 else 0) else (if s.Nonempty then 2 else 0)
 
@@ -75,4 +80,4 @@ theorem no_item_equilibrium : ¬ ∃ A p, IsWalrasian values A p := by
     norm_num [e, f, values, U, Finset.sum_pair, Finset.ext_iff, Fin.forall_fin_two]
       at h₀ h₃ h₂₀ h₂₁ h₂ f₀ f₁ <;> linarith
 
-end DomainsTest.Economics.Exchange.IndivisibleComparison
+end MathlibExtTest.GameTheory.MechanismDesign.WalrasianItemPrices
