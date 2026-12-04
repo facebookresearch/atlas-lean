@@ -156,8 +156,8 @@ example (x : Fin 2 → ℝ) (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) (hF : field 
 -- Both monomorphic equilibria satisfy the stability condition, so both are asymptotically stable.
 example : IsLyapunovStable (field r₂ A₂) ![3, 0] ∧ IsLyapunovStable (field r₂ A₂) ![0, 4] := by
   have h := (equilibria_and_stability hr₂ hA₂).2.1
-  have h0 := (h 0 fun j => by fin_cases j <;> norm_num [A₂]).2.2.1
-  have h1 := (h 1 fun j => by fin_cases j <;> norm_num [A₂]).2.2.1
+  have h0 := (h 0 fun j => by fin_cases j <;> norm_num [A₂]).2.2.2.1
+  have h1 := (h 1 fun j => by fin_cases j <;> norm_num [A₂]).2.2.2.1
   have e0 : (Pi.single 0 (A₂ 0 0) : Fin 2 → ℝ) = ![3, 0] := by
     ext i
     fin_cases i <;> simp [A₂]
@@ -257,7 +257,7 @@ example : frequency (![2 / 3, 2 / 3, 2 / 3] : Fin 3 → ℝ) = ![1 / 3, 1 / 3, 1
 -- `E_0 = (4, 0, 0)` is asymptotically stable (`4 > 1`), even locally exponentially stable.
 example : IsLocallyExponentiallyStable (field r₃ A₃) ![4, 0, 0] := by
   have h := ((equilibria_and_stability hr₃ hA₃).2.1 0
-    fun j => by fin_cases j <;> norm_num [A₃]).2.2.2.2
+    fun j => by fin_cases j <;> norm_num [A₃]).2.2.2.2.2
   have e0 : (Pi.single 0 (A₃ 0 0) : Fin 3 → ℝ) = ![4, 0, 0] := by
     ext i
     fin_cases i <;> simp [A₃]

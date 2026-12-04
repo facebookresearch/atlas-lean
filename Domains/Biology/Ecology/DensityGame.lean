@@ -19,6 +19,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Domains.Biology.Dynamics.Logistic
 import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
+import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import MathlibExt.LinearAlgebra.Matrix.DiagonalOutsideRow
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -26,6 +27,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Density games
@@ -53,21 +55,23 @@ convention `x / 0 = 0`; states are compared in the sup norm, and solutions are
      are the same for all positive growth rates;
   2. if `a_ii > a_ji` for every `j ≠ i`, the monomorphic equilibrium `E_i = a_ii e_i` is
      asymptotically stable: every state near `E_i` is the initial state of a forward solution,
-     `E_i` is Lyapunov stable, it attracts every forward solution that starts near it, and it is
-     even locally exponentially stable;
+     those starting in the nonnegative orthant stay in it, `E_i` is Lyapunov stable, it attracts
+     every forward solution that starts near it, and it is even locally exponentially stable;
   3. the origin is an equilibrium and is unstable, already for solutions that stay in the
      nonnegative orthant.
 
-For 2, the Jacobian matrix of the density game at `E_i` (`monomorphicJacobian`) vanishes off the
-diagonal outside row `i`, with diagonal entries `-r_i` and `-r_j (a_ii / a_ji - 1)` for `j ≠ i`;
-so, for `r_j > 0` and `a_ij > 0`, it is Hurwitz exactly when `a_ii > a_ji` for all `j ≠ i`
-(`isHurwitz_monomorphicJacobian_iff`, from `Matrix.isHurwitz_iff_of_offDiag_eq_zero`), and
-Lyapunov's indirect method
+For 2, with `r_j > 0` and `a_ij > 0`, the rows other than row `i` of the Jacobian matrix of the
+density game at `E_i` (`monomorphicJacobian`) vanish off the diagonal, and its diagonal entries
+are `-r_i` and `-r_j (a_ii / a_ji - 1)` for `j ≠ i`; so it is Hurwitz exactly when `a_ii > a_ji`
+for all `j ≠ i` (`isHurwitz_monomorphicJacobian_iff`, from
+`Matrix.isHurwitz_iff_of_offDiag_eq_zero`), and Lyapunov's indirect method
 (`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`, with
 existence of solutions from
 `MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt`) applies.
-For 3, the logistic solutions `s(t) e_k` along an axis start arbitrarily close to the origin and
-tend to `a_kk e_k`.
+When moreover `a_ii > a_ji` for all `j ≠ i`, each coordinate of a forward solution starting near
+`E_i` solves a scalar linear equation with a coefficient that is continuous in time, so it stays
+nonnegative if it starts nonnegative. For 3, the logistic solutions `s(t) e_k` along an axis start
+arbitrarily close to the origin and tend to `a_kk e_k`.
 
 ## References
 
@@ -94,9 +98,10 @@ noncomputable def frequency (x : ι → ℝ) : ι → ℝ :=
   fun j => x j / totalAbundance x
 
 /-- **Carrying capacities of a density game.** For a payoff matrix `A = (a_ij)` and an abundance
-vector `x : ι → ℝ`, the carrying capacity of strategy `i` is its payoff against the strategy
-frequencies: `K_i(x) = ∑_j a_ij y_j` with `y_j = x_j / x_T` and `x_T = ∑_j x_j` (`A *ᵥ y` for
-`y = frequency x`), using Lean's convention `x / 0 = 0` in `y_j`.
+vector `x : ι → ℝ`, the carrying capacity of strategy `i` is `K_i(x) = ∑_j a_ij y_j`, where
+`y_j = x_j / x_T` and `x_T = ∑_j x_j` (so `K = A *ᵥ y` for `y = frequency x`), with Lean's
+convention `x / 0 = 0` in `y_j`. For nonnegative nonzero `x`, the `y_j` are the strategy
+frequencies and `K_i(x)` is the payoff of strategy `i` against the population.
 
 Source: S. Novak, K. Chatterjee and M. A. Nowak, *Density games*, J. Theor. Biol. 334 (2013),
 26–34, Eq. (2b). -/
@@ -106,7 +111,7 @@ noncomputable def carryingCapacity (A : Matrix ι ι ℝ) (x : ι → ℝ) : ι 
 /-- **Density game.** The vector field of the density game with growth rates `r : ι → ℝ` and
 payoff matrix `A = (a_ij)`: for an abundance vector `x : ι → ℝ`,
 `field r A x i = r_i x_i (1 - x_T / K_i(x))`, where `x_T = ∑_j x_j` is the total abundance and
-`K_i(x) = ∑_j a_ij x_j / x_T` is the carrying capacity of strategy `i` (`carryingCapacity`).
+`K_i(x) = ∑_j a_ij (x_j / x_T)` is the carrying capacity of strategy `i` (`carryingCapacity`).
 The model has `r_i > 0`, `a_ij > 0` and `x` in the nonnegative orthant; the definition accepts
 any real inputs, with Lean's convention `x / 0 = 0` for the quotients.
 
@@ -147,8 +152,8 @@ theorem field_eq_zero_iff_of_ne_zero {r r' : ι → ℝ} (hr : ∀ i, r i ≠ 0)
     (A : Matrix ι ι ℝ) (x : ι → ℝ) : field r' A x = 0 ↔ field r A x = 0 := by
   simp only [funext_iff, field, Pi.zero_apply, mul_assoc, mul_eq_zero, hr, hr', false_or]
 
--- At a nonnegative nonzero state, the field vanishes iff every present strategy has
--- carrying capacity equal to the total abundance.
+-- For `r_i > 0` and `a_ij > 0`, at a nonnegative nonzero state the field vanishes iff every
+-- present strategy has carrying capacity equal to the total abundance.
 theorem field_eq_zero_iff {r : ι → ℝ} {A : Matrix ι ι ℝ} (hr : ∀ i, 0 < r i)
     (hA : ∀ i j, 0 < A i j) {x : ι → ℝ} (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) :
     field r A x = 0 ↔ ∀ i, x i ≠ 0 → carryingCapacity A x i = totalAbundance x := by
@@ -183,7 +188,7 @@ theorem totalAbundance_smul_frequency {x : ι → ℝ} (hT : totalAbundance x �
   funext j
   simp [frequency, mul_div_cancel₀ _ hT]
 
--- Scaling a frequency vector `y` (with `∑ y = 1`) by `c ≠ 0` gives total `c` and frequencies `y`.
+-- Scaling `y` with `∑ y = 1` by `c` gives total abundance `c`, and frequencies `y` if `c ≠ 0`.
 theorem totalAbundance_smul {y : ι → ℝ} (hy : ∑ j, y j = 1) (c : ℝ) :
     totalAbundance (c • y) = c := by
   simp [totalAbundance, ← Finset.mul_sum, hy]
@@ -205,8 +210,8 @@ private theorem meanFitness_eq_of_forall {A : Matrix ι ι ℝ} {y : ι → ℝ}
           rw [h i hi]
     _ = c := by rw [← Finset.sum_mul, hy, one_mul]
 
--- The frequency map is a bijection from the non-trivial equilibria onto the replicator rest
--- points in the simplex.
+-- For `r_i > 0` and `a_ij > 0`, the frequency map is a bijection from the non-trivial equilibria
+-- onto the replicator rest points in the simplex.
 theorem bijOn_frequency {r : ι → ℝ} {A : Matrix ι ι ℝ} (hr : ∀ i, 0 < r i)
     (hA : ∀ i j, 0 < A i j) :
     Set.BijOn frequency {x | (∀ j, 0 ≤ x j) ∧ x ≠ 0 ∧ field r A x = 0}
@@ -296,8 +301,8 @@ theorem field_single_self {r : ι → ℝ} {A : Matrix ι ι ℝ} {i : ι} (hAii
   · simp [hk]
 
 -- The Jacobian matrix of the density game at `E_i = a_ii e_i`: row `i` is
--- `-r_i (2 - a_il / a_ii)`, and every other row `k` has the single nonzero entry
--- `-r_k (a_ii / a_ki - 1)`, on the diagonal.
+-- `l ↦ -r_i (2 - a_il / a_ii)`, and every other row `k` vanishes off the diagonal and has the
+-- diagonal entry `-r_k (a_ii / a_ki - 1)`.
 noncomputable def monomorphicJacobian (r : ι → ℝ) (A : Matrix ι ι ℝ) (i : ι) : Matrix ι ι ℝ :=
   Matrix.of fun k l =>
     if k = i then -(r i * (2 - A i l / A i i))
@@ -391,14 +396,82 @@ theorem isHurwitz_monomorphicJacobian_iff {r : ι → ℝ} {A : Matrix ι ι ℝ
       have h1 : 1 < A i i / A k i := (one_lt_div (hA k i)).2 (h k hk)
       nlinarith [hr k]
 
--- Part 2: for `a_ii > a_ji` (`j ≠ i`), `E_i` is an equilibrium, every nearby state starts a
--- forward solution, and `E_i` is Lyapunov stable, locally attracting and locally exponentially
+-- For `r_k > 0`, `a_kl > 0` and `a_ii > a_ji` (`j ≠ i`), forward solutions that start in the
+-- nonnegative orthant near `E_i` stay in it: each coordinate solves `u' = c(t) u` with `c`
+-- continuous along the solution, which stays where no `(A x)_k` vanishes.
+theorem nonneg_of_nonneg_near_single {r : ι → ℝ} {A : Matrix ι ι ℝ} {i : ι} (hr : ∀ k, 0 < r k)
+    (hA : ∀ k l, 0 < A k l) (hinv : ∀ j, j ≠ i → A j i < A i i) :
+    ∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsForwardSolution (field r A) x →
+      ‖x 0 - Pi.single i (A i i)‖ < δ → (∀ j, 0 ≤ x 0 j) → ∀ t, 0 ≤ t → ∀ j, 0 ≤ x t j := by
+  set E : ι → ℝ := Pi.single i (A i i) with hE
+  have hexp : IsLocallyExponentiallyStable (field r A) E :=
+    LinearizedStability.globalSolution_decay_of_hasFDerivAt (field_single_self (hA i i).ne')
+      (hasFDerivAt_field_single fun k => (hA k i).ne')
+      ((isHurwitz_monomorphicJacobian_iff hr hA).2 hinv)
+  obtain ⟨r₀, C, α, hr₀, hC, hα, hdec⟩ := hexp
+  -- A ball around `E` on which no `(A y)_k` vanishes.
+  have hU : ∀ᶠ y in 𝓝 E, ∀ k, (A *ᵥ y) k ≠ 0 := by
+    refine eventually_all.2 fun k => ?_
+    have hcont : Continuous fun y : ι → ℝ => (A *ᵥ y) k :=
+      (continuous_apply k).comp (Continuous.matrix_mulVec continuous_const continuous_id)
+    refine hcont.continuousAt.eventually_ne ?_
+    rw [hE, mulVec_single_apply]
+    exact mul_ne_zero (hA k i).ne' (hA i i).ne'
+  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 hU
+  refine ⟨min r₀ (ρ / (C + 1)), lt_min hr₀ (by positivity), fun x hx hx0 hnn t ht j => ?_⟩
+  -- The solution stays in the ball.
+  have hin : ∀ s, 0 ≤ s → ∀ k, (A *ᵥ x s) k ≠ 0 := by
+    intro s hs
+    apply hball
+    rw [Metric.mem_ball, dist_eq_norm]
+    have h1 := hdec x hx (hx0.trans_le (min_le_left _ _)) s hs
+    have h2 : ‖x 0 - E‖ < ρ / (C + 1) := hx0.trans_le (min_le_right _ _)
+    have hexp1 : Real.exp (-(α * s)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+    have h3 : (C + 1) * ‖x 0 - E‖ < ρ := by
+      rw [lt_div_iff₀ (by linarith)] at h2
+      linarith
+    calc ‖x s - E‖ ≤ C * Real.exp (-(α * s)) * ‖x 0 - E‖ := h1
+      _ ≤ C * 1 * ‖x 0 - E‖ := by gcongr
+      _ < ρ := by nlinarith [norm_nonneg (x 0 - E)]
+  -- Each coordinate solves a scalar linear equation with a continuous coefficient.
+  set c : ℝ → ℝ := fun s => r j * (1 - (∑ l, x s l) ^ 2 / (A *ᵥ x s) j) with hc
+  have hcont : ContinuousOn c (Set.Ici 0) := by
+    intro s hs
+    have hden : (A *ᵥ x s) j ≠ 0 := hin s hs j
+    simp only [mulVec, dotProduct] at hden
+    have hg : ContinuousAt (fun y : ι → ℝ => r j * (1 - (∑ l, y l) ^ 2 / ∑ m, A j m * y m))
+        (x s) := by
+      fun_prop (disch := exact hden)
+    exact (hg.comp (hx s hs).continuousAt).continuousWithinAt
+  have hder : ∀ s ∈ Set.Ici (0 : ℝ), HasDerivAt (fun u => x u j) (c s * x s j) s := by
+    intro s hs
+    have h := hasDerivAt_pi.1 (hx s hs) j
+    rw [field_apply] at h
+    convert h using 1
+    simp only [hc, totalAbundance]
+    ring
+  have hzero := fun s (hs : s ∈ Set.Ici (0 : ℝ)) (hxs : x s j = 0) =>
+    MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Ici hcont hder hs hxs
+  rcases (hnn j).eq_or_lt with h0 | h0
+  · exact (hzero 0 Set.self_mem_Ici h0.symm t ht).ge
+  · by_contra hneg
+    push Not at hneg
+    obtain ⟨s, hs, hs0⟩ : ∃ s ∈ Set.Icc 0 t, x s j = 0 :=
+      intermediate_value_Icc' ht (fun u hu => (hder u hu.1).continuousAt.continuousWithinAt)
+        ⟨hneg.le, h0.le⟩
+    exact h0.ne' (hzero s hs.1 hs0 0 Set.self_mem_Ici)
+
+-- Part 2: for `r_k > 0`, `a_kl > 0` and `a_ii > a_ji` (`j ≠ i`), `E_i` is an equilibrium, every
+-- nearby state starts a forward solution, nearby forward solutions starting in the nonnegative
+-- orthant stay in it, and `E_i` is Lyapunov stable, locally attracting and locally exponentially
 -- stable.
 theorem monomorphic_stability {r : ι → ℝ} {A : Matrix ι ι ℝ} {i : ι} (hr : ∀ k, 0 < r k)
     (hA : ∀ k l, 0 < A k l) (hinv : ∀ j, j ≠ i → A j i < A i i) :
     field r A (Pi.single i (A i i)) = 0 ∧
       (∃ δ > 0, ∀ x₀ : ι → ℝ, ‖x₀ - Pi.single i (A i i)‖ < δ →
         ∃ x : ℝ → ι → ℝ, x 0 = x₀ ∧ IsForwardSolution (field r A) x) ∧
+      (∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsForwardSolution (field r A) x →
+        ‖x 0 - Pi.single i (A i i)‖ < δ → (∀ j, 0 ≤ x 0 j) → ∀ t, 0 ≤ t → ∀ j, 0 ≤ x t j) ∧
       IsLyapunovStable (field r A) (Pi.single i (A i i)) ∧
       (∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsForwardSolution (field r A) x →
         ‖x 0 - Pi.single i (A i i)‖ < δ → Tendsto x atTop (𝓝 (Pi.single i (A i i)))) ∧
@@ -411,7 +484,8 @@ theorem monomorphic_stability {r : ι → ℝ} {A : Matrix ι ι ℝ} {i : ι} (
     LinearizedStability.globalSolution_decay_of_hasFDerivAt h0 hJ hH
   obtain ⟨δ, _C, _α, hδ, -, -, hex⟩ := LinearizedStability.exists_solution_and_decay_of_contDiffAt
     h0 hJ hH (contDiffAt_field_single hA0)
-  refine ⟨h0, ⟨δ, hδ, fun x₀ hx₀ => (hex x₀ hx₀).1⟩, hexp.isLyapunovStable, ?_, hexp⟩
+  refine ⟨h0, ⟨δ, hδ, fun x₀ hx₀ => (hex x₀ hx₀).1⟩, nonneg_of_nonneg_near_single hr hA hinv,
+    hexp.isLyapunovStable, ?_, hexp⟩
   obtain ⟨ρ, C, α, hρ, -, hα, hdec⟩ := hexp
   refine ⟨ρ, hρ, fun x hx hx0 => ?_⟩
   rw [tendsto_iff_norm_sub_tendsto_zero]
@@ -430,8 +504,9 @@ theorem field_zero (r : ι → ℝ) (A : Matrix ι ι ℝ) : field r A 0 = 0 := 
   funext k
   simp [field]
 
--- Part 3: solutions starting arbitrarily close to the origin in the nonnegative orthant, and
--- staying there, reach a fixed distance from it: the logistic solutions `s(t) e_k` along an axis.
+-- Part 3: for `ι` nonempty, `r_k > 0` and `a_kl > 0`, forward solutions that start arbitrarily
+-- close to the origin and stay in the nonnegative orthant reach a fixed distance from it: the
+-- logistic solutions `s(t) e_k` along an axis.
 theorem exists_escape_zero [Nonempty ι] {r : ι → ℝ} {A : Matrix ι ι ℝ}
     (hr : ∀ k, 0 < r k) (hA : ∀ k l, 0 < A k l) :
     ∃ ε > 0, ∀ δ > 0, ∃ x : ℝ → ι → ℝ, IsForwardSolution (field r A) x ∧
@@ -479,7 +554,7 @@ theorem exists_escape_zero [Nonempty ι] {r : ι → ℝ} {A : Matrix ι ι ℝ}
     rw [Pi.norm_single, Real.norm_of_nonneg (hspos t ht0).le]
     exact ht.le
 
--- The origin is not Lyapunov stable.
+-- For `ι` nonempty, `r_k > 0` and `a_kl > 0`, the origin is not Lyapunov stable.
 theorem not_isLyapunovStable_zero [Nonempty ι] {r : ι → ℝ} {A : Matrix ι ι ℝ}
     (hr : ∀ k, 0 < r k) (hA : ∀ k l, 0 < A k l) : ¬ IsLyapunovStable (field r A) 0 := by
   obtain ⟨ε, hε, h⟩ := exists_escape_zero hr hA
@@ -504,16 +579,18 @@ with `a_ij > 0`, and consider the density game `ẋ_i = r_i x_i (1 - x_T / K_i)`
 2. If `a_ii > a_ji` for every `j ≠ i`, the monomorphic equilibrium `E_i = a_ii e_i`
    (`Pi.single i (A i i)`) is asymptotically stable: `field r A E_i = 0`; for some `δ > 0`,
    every state within `δ` of `E_i` is the initial state `x 0` of a forward solution `x`
-   (`IsForwardSolution`: a solution at every time `t ≥ 0`); `E_i` is Lyapunov stable
-   (`IsLyapunovStable`); for some `δ > 0`, every forward solution with `x 0` within `δ` of `E_i`
-   tends to `E_i`; and `E_i` is locally exponentially stable (`IsLocallyExponentiallyStable`).
+   (`IsForwardSolution`: `x` has derivative `field r A (x t)` at every time `t ≥ 0`); for some
+   `δ > 0`, every forward solution with `x 0` in the nonnegative orthant and within `δ` of `E_i`
+   stays in the nonnegative orthant; `E_i` is Lyapunov stable (`IsLyapunovStable`); for some
+   `δ > 0`, every forward solution with `x 0` within `δ` of `E_i` tends to `E_i`; and `E_i` is
+   locally exponentially stable (`IsLocallyExponentiallyStable`).
 3. The origin is an equilibrium (`field r A 0 = 0`) and is not Lyapunov stable. More precisely,
    there is `ε > 0` such that for every `δ > 0` some forward solution with `x t j ≥ 0` for all
    `t ≥ 0` and all `j` has `‖x 0‖ < δ` and `ε ≤ ‖x t‖` for some `t ≥ 0`.
 
 Source: S. Novak, K. Chatterjee and M. A. Nowak, *Density games*, J. Theor. Biol. 334 (2013),
-26–34, Section 2, Eqs. (2)–(4) and Theorem 1 (parts 1 and 2), and Section 1, main result 1 (the
-unstable trivial equilibrium). -/
+26–34, Section 2, Eqs. (2)–(4) and Theorem 1 (i)–(ii), and Section 1, main result 1 (the unstable
+trivial equilibrium). -/
 theorem equilibria_and_stability [Nonempty ι] [DecidableEq ι] {r : ι → ℝ} {A : Matrix ι ι ℝ}
     (hr : ∀ i, 0 < r i) (hA : ∀ i j, 0 < A i j) :
     (Set.BijOn frequency {x | (∀ j, 0 ≤ x j) ∧ x ≠ 0 ∧ field r A x = 0}
@@ -525,6 +602,8 @@ theorem equilibria_and_stability [Nonempty ι] [DecidableEq ι] {r : ι → ℝ}
       field r A (Pi.single i (A i i)) = 0 ∧
       (∃ δ > 0, ∀ x₀ : ι → ℝ, ‖x₀ - Pi.single i (A i i)‖ < δ →
         ∃ x : ℝ → ι → ℝ, x 0 = x₀ ∧ IsForwardSolution (field r A) x) ∧
+      (∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsForwardSolution (field r A) x →
+        ‖x 0 - Pi.single i (A i i)‖ < δ → (∀ j, 0 ≤ x 0 j) → ∀ t, 0 ≤ t → ∀ j, 0 ≤ x t j) ∧
       IsLyapunovStable (field r A) (Pi.single i (A i i)) ∧
       (∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsForwardSolution (field r A) x →
         ‖x 0 - Pi.single i (A i i)‖ < δ → Tendsto x atTop (𝓝 (Pi.single i (A i i)))) ∧
