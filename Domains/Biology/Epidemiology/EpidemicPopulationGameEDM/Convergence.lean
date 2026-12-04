@@ -1268,8 +1268,9 @@ Definition 6, and the consequences stated after it), with the proof in Appendix 
 (Assumption 2), initial states in the state space (15) and the accumulation points of
 `{𝒴(t) | t ≥ 0}`. Not stated in the cited source: dropping the validity condition on `ρ*`, the
 Lipschitz condition on the protocol and the conditions `I(0) ≤ 1` and on `R(0)`; asking for `P`
-Lipschitz only on bounded sets of payoffs; and reading accumulation points as cluster points as
-`t → ∞`. -/
+Lipschitz only on bounded sets of payoffs; the reading of (10a) with a derivative of `S` within
+`𝕏 × ℝⁿ`; requiring `x(t)` to stay in the simplex; and reading accumulation points as cluster
+points as `t → ∞`. -/
 theorem convergence_of_isSolution {D : Data n}
     {T : (Fin n → ℝ) → (Fin n → ℝ) → Fin n → Fin n → ℝ} {S P : (Fin n → ℝ) × (Fin n → ℝ) → ℝ}
     {Tbar : ℝ} (hD : D.IsAdmissible) (hσ : 0 < D.σ) (hγ : 0 < D.γ) (hω : 0 < D.ω)
