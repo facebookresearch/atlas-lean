@@ -24,7 +24,8 @@ the numbering `1, …, H`, and stage `H` (`Fin.last H`) comes after the last one
 A deterministic Markov policy is a map `π : Fin H → S → A`. Started in state `x` at stage `h`, it
 generates the states `x_h = x, x_{h+1}, …, x_H`, where `x_{h'+1}` has law
 `M.trans h' x_{h'} (π h' x_{h'})`. `M.trajectoryLaw π k h hk x`, for `hk : h + k = H`, is the joint
-law of `(x_h, …, x_H)`, built by binding the stage kernels.
+law of `(x_h, …, x_H)`, built by binding the stage kernels. The trajectory law and stationarity are
+defined for every countable type of states.
 
 ## Main definitions
 
@@ -47,6 +48,8 @@ law of `(x_h, …, x_H)`, built by binding the stage kernels.
   `V_H^⋆ ≡ 0`, `Q_h^⋆(x, a) = r_h(x, a) + ∑_y P_h(y | x, a) V_{h+1}^⋆(y)` and
   `V_h^⋆(x) = max_a Q_h^⋆(x, a)`, and every policy greedy for `Q^⋆` at every stage attains
   `V_h^⋆(x)` at every stage `h` and state `x`.
+* `CountableEpisodicMDP.exists_value_eq_optimalValue`: when there is an action, some deterministic
+  Markov policy attains `V_h^⋆(x)` at every stage `h` and state `x`.
 
 ## Implementation notes
 
@@ -56,11 +59,10 @@ every σ-algebra on the states in which singletons are measurable, and `PMF.expe
 their one-step recursion. The optimality proofs run the
 Q-value `qValue`, the Bellman optimality operator `bellman` and the greedy policy `greedy` of the
 Markov decision process `MDP.ofPMF (M.reward h) (M.trans h)` of each stage, undiscounted, with
-`qValue_mono` and `qValue_greedy`. `exists_value_eq_optimalValue` gives a policy optimal at every
-stage when there is an action, `isStationary_iff` says that a process is stationary exactly when
-its rewards and transition probabilities do not depend on the stage, and
-`optimalValue_eq_finiteHorizonValue` identifies the optimal values of a stationary process with the
-finite-horizon values `FiniteHorizon.finiteHorizonValue` of its Markov decision process.
+`qValue_mono` and `qValue_greedy`. `isStationary_iff` says that a process is stationary exactly
+when its rewards and transition probabilities do not depend on the stage, and, when there is an
+action, `optimalValue_eq_finiteHorizonValue` identifies the optimal values of a stationary process
+with the finite-horizon values `FiniteHorizon.finiteHorizonValue` of its Markov decision process.
 
 ## References
 
@@ -81,18 +83,18 @@ open scoped ENNReal
 
 namespace CountableEpisodicMDP
 
-section Stationary
+section Countable
 
 variable {S A : Type*} [Countable S] [Finite A] {H : ℕ} (M : CountableEpisodicMDP S A H)
 
-/-- **Stationary episodic Markov decision process.** Let $M$ be an inhomogeneous episodic Markov
-decision process on a countable set of states $\mathcal{S}$ and a finite set of actions
-$\mathcal{A}$ with horizon $H$, with rewards $r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and
-transition probabilities $P_h(\cdot \mid x, a)$ at its stages $h$. Then $M$ is stationary, or
-time-homogeneous, if one Markov decision process on $\mathcal{S}$ and $\mathcal{A}$, with a reward
-$r(x, a)$ and transition probabilities $P(x, a, y)$ in $\mathbb{R}$, is the Markov decision process
-of every stage: $r_h(x, a) = r(x, a)$ and $P_h(y \mid x, a) = P(x, a, y)$ for every stage $h$, all
-states $x, y$ and every action $a$.
+/-- **Stationary episodic Markov decision process.** Let $M$ be an episodic Markov decision process
+on a countable set of states $\mathcal{S}$ and a finite set of actions $\mathcal{A}$ with horizon
+$H$, whose rewards $r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and transition probabilities
+$P_h(\cdot \mid x, a)$ may depend on the stage $h$. Then $M$ is stationary, or time-homogeneous,
+if one Markov decision process on $\mathcal{S}$ and $\mathcal{A}$, with a reward $r(x, a)$ and
+transition probabilities $P(x, a, y)$ in $\mathbb{R}$, is the Markov decision process of every
+stage: $r_h(x, a) = r(x, a)$ and $P_h(y \mid x, a) = P(x, a, y)$ for every stage $h$, all states
+$x, y$ and every action $a$.
 
 Source: C. Jin, Z. Allen-Zhu, S. Bubeck and M. I. Jordan, *Is Q-learning Provably Efficient?*,
 NeurIPS 2018, footnote 2 ($P_1 = \dots = P_H$); M. G. Azar, I. Osband and R. Munos, *Minimax
@@ -118,15 +120,11 @@ theorem isStationary_iff :
     · refine ⟨MDP.ofPMF (M.reward ⟨0, hH⟩) (M.trans ⟨0, hH⟩), fun h => ?_⟩
       rw [(hs h ⟨0, hH⟩).1, (hs h ⟨0, hH⟩).2]
 
-end Stationary
-
-variable {S A : Type*} [Fintype S] [Finite A] {H : ℕ} (M : CountableEpisodicMDP S A H)
-
-/-- **Trajectory law of a Markov policy in a tabular episodic MDP.** Let $M$ be an inhomogeneous
-episodic Markov decision process on a finite set of states $\mathcal{S}$ and a finite set of
-actions $\mathcal{A}$ with horizon $H$, whose stages $h = 0, \dots, H - 1$ have transition
-probabilities $P_h(\cdot \mid x, a)$, a probability mass function on $\mathcal{S}$ for each pair
-$(x, a)$. Let $\pi = (\pi_0, \dots, \pi_{H-1})$ be a deterministic Markov policy, with
+/-- **Trajectory law of a Markov policy in an episodic MDP.** Let $M$ be an episodic Markov decision
+process on a countable set of states $\mathcal{S}$ and a finite set of actions $\mathcal{A}$ with
+horizon $H$, whose stages $h = 0, \dots, H - 1$ have transition probabilities
+$P_h(\cdot \mid x, a)$, a probability mass function on $\mathcal{S}$ for each pair $(x, a)$. Let
+$\pi = (\pi_0, \dots, \pi_{H-1})$ be a deterministic Markov policy, with
 $\pi_h : \mathcal{S} \to \mathcal{A}$, and let $h, k \in \mathbb{N}$ with $h + k = H$. Started in
 state $x$ at stage $h$, the policy generates the states $x_h = x$ and
 $x_{h'+1} \sim P_{h'}(\cdot \mid x_{h'}, \pi_{h'}(x_{h'}))$ for $h \le h' < H$. The trajectory law
@@ -155,8 +153,39 @@ def trajectoryReturn (π : Fin H → S → A) (k h : ℕ) (hk : h + k = H) (ω :
     ℝ :=
   ∑ i : Fin k, M.reward ⟨h + i, by omega⟩ (ω i.castSucc) (π ⟨h + i, by omega⟩ (ω i.castSucc))
 
-/-- **Value of a Markov policy in a tabular episodic MDP.** Let $M$ be an inhomogeneous episodic
-Markov decision process on a finite set of states $\mathcal{S}$ and a finite set of actions
+section Return
+
+variable {M} (π : Fin H → S → A)
+
+-- The return of `x :: ω` is the reward of `x` at stage `h` plus the return of `ω`.
+theorem trajectoryReturn_cons (k h : ℕ) (hk : h + (k + 1) = H) (x : S) (ω : Fin (k + 1) → S) :
+    M.trajectoryReturn π (k + 1) h hk (Fin.cons x ω) =
+      M.reward ⟨h, by omega⟩ x (π ⟨h, by omega⟩ x) +
+        M.trajectoryReturn π k (h + 1) (by omega) ω := by
+  rw [trajectoryReturn, Fin.sum_univ_succ, trajectoryReturn]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have e : (⟨h + (i.succ : ℕ), by omega⟩ : Fin H) = ⟨h + 1 + i, by omega⟩ :=
+    Fin.ext (by simp; omega)
+  rw [e, ← Fin.succ_castSucc, Fin.cons_succ]
+
+-- The return over `k` stages lies in `[0, k]`, as each reward lies in `[0, 1]`.
+theorem trajectoryReturn_mem_Icc (k h : ℕ) (hk : h + k = H) (ω : Fin (k + 1) → S) :
+    M.trajectoryReturn π k h hk ω ∈ Set.Icc (0 : ℝ) k := by
+  constructor
+  · exact Finset.sum_nonneg fun i _ => (M.reward_mem_Icc _ _ _).1
+  · calc M.trajectoryReturn π k h hk ω ≤ ∑ _i : Fin k, (1 : ℝ) :=
+          Finset.sum_le_sum fun i _ => (M.reward_mem_Icc _ _ _).2
+      _ = k := by simp
+
+end Return
+
+end Countable
+
+variable {S A : Type*} [Fintype S] [Finite A] {H : ℕ} (M : CountableEpisodicMDP S A H)
+
+/-- **Value of a Markov policy in a tabular episodic MDP.** Let $M$ be an episodic Markov decision
+process on a finite set of states $\mathcal{S}$ and a finite set of actions
 $\mathcal{A}$ with horizon $H$, whose stages $h = 0, \dots, H - 1$ have rewards
 $r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and transition probabilities
 $P_h(\cdot \mid x, a)$, and let $\pi = (\pi_0, \dots, \pi_{H-1})$ be a deterministic Markov policy.
@@ -181,8 +210,8 @@ noncomputable def value (π : Fin H → S → A) (h : Fin (H + 1)) (x : S) : ℝ
   ∑ ω, (M.trajectoryLaw π (H - h) h (by omega) x ω).toReal *
     M.trajectoryReturn π (H - h) h (by omega) ω
 
-/-- **Action value of a Markov policy in a tabular episodic MDP.** Let $M$ be an inhomogeneous
-episodic Markov decision process on a finite set of states $\mathcal{S}$ and a finite set of
+/-- **Action value of a Markov policy in a tabular episodic MDP.** Let $M$ be an episodic Markov
+decision process on a finite set of states $\mathcal{S}$ and a finite set of
 actions $\mathcal{A}$ with horizon $H$, whose stages $h = 0, \dots, H - 1$ have rewards
 $r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and transition probabilities
 $P_h(\cdot \mid x, a)$, and let $\pi = (\pi_0, \dots, \pi_{H-1})$ be a deterministic Markov policy.
@@ -208,20 +237,20 @@ noncomputable def actionValue (π : Fin H → S → A) (h : Fin H) (x : S) (a : 
       M.trajectoryLaw π (H - (h + 1)) (h + 1) (by omega) y) ω).toReal *
     M.trajectoryReturn π (H - (h + 1)) (h + 1) (by omega) ω
 
-/-- **Optimal value of a tabular episodic MDP.** Let $M$ be an inhomogeneous episodic Markov
-decision process on a finite set of states $\mathcal{S}$ and a finite set of actions
-$\mathcal{A}$ with horizon $H$ and stages $0, \dots, H - 1$, and write $V_h^\pi(x)$ for the value
-at stage $h \in \{0, \dots, H\}$ and state $x$ of a deterministic Markov policy
-$\pi = (\pi_0, \dots, \pi_{H-1})$, the expected sum of the rewards from stage $h$ on. The optimal
-value is
+/-- **Optimal value of a tabular episodic MDP.** Let $M$ be an episodic Markov decision process on a
+finite set of states $\mathcal{S}$ and a finite set of actions $\mathcal{A}$ with horizon $H$, whose
+rewards and transition probabilities may depend on the stage $h = 0, \dots, H - 1$, and write
+$V_h^\pi(x)$ for the value at stage $h \in \{0, \dots, H\}$ and state $x$ of a deterministic Markov
+policy $\pi = (\pi_0, \dots, \pi_{H-1})$, the expected sum of the rewards from stage $h$ on. The
+optimal value is
 
 $$
 V_h^\star(x) = \sup_\pi V_h^\pi(x),
 $$
 
-the supremum over the finitely many deterministic Markov policies; when there is no such policy
-(a state and a stage, but no action), it is $0$, the value of an empty supremum of real numbers
-in Lean.
+the supremum over the finitely many deterministic Markov policies. When there is no such policy (a
+state and a stage, but no action), it is $0$, by the convention that an empty supremum of real
+numbers is $0$.
 
 Stages are numbered from $0$: $V_h^\star$ here is $V_{h+1}^\star$ when the stages are numbered
 $1, \dots, H$.
@@ -232,13 +261,13 @@ Reinforcement Learning*, ICML 2017, PMLR 70, Section 2, for one transition distr
 noncomputable def optimalValue (h : Fin (H + 1)) (x : S) : ℝ :=
   ⨆ π : Fin H → S → A, M.value π h x
 
-/-- **Optimal action value of a tabular episodic MDP.** Let $M$ be an inhomogeneous episodic Markov
-decision process on a finite set of states $\mathcal{S}$ and a finite set of actions
-$\mathcal{A}$ with horizon $H$ and stages $0, \dots, H - 1$, and write $Q_h^\pi(x, a)$ for the
-action value at stage $h \in \{0, \dots, H - 1\}$, state $x$ and action $a$ of a deterministic
-Markov policy $\pi = (\pi_0, \dots, \pi_{H-1})$: the reward $r_h(x, a)$ plus the expected sum of
-the rewards from stage $h + 1$ on, after action $a$ in state $x$ at stage $h$. The optimal action
-value is
+/-- **Optimal action value of a tabular episodic MDP.** Let $M$ be an episodic Markov decision
+process on a finite set of states $\mathcal{S}$ and a finite set of actions $\mathcal{A}$ with
+horizon $H$, whose rewards and transition probabilities may depend on the stage
+$h = 0, \dots, H - 1$, and write $Q_h^\pi(x, a)$ for the action value at stage
+$h \in \{0, \dots, H - 1\}$, state $x$ and action $a$ of a deterministic Markov policy
+$\pi = (\pi_0, \dots, \pi_{H-1})$: the reward $r_h(x, a)$ plus the expected sum of the rewards
+from stage $h + 1$ on, after action $a$ in state $x$ at stage $h$. The optimal action value is
 
 $$
 Q_h^\star(x, a) = \sup_\pi Q_h^\pi(x, a),
@@ -263,27 +292,6 @@ private noncomputable def pathValue (π : Fin H → S → A) (k h : ℕ) (hk : h
 section Bellman
 
 variable {M} (π : Fin H → S → A)
-
--- The return of `x :: ω` is the reward of `x` at stage `h` plus the return of `ω`.
-theorem trajectoryReturn_cons (k h : ℕ) (hk : h + (k + 1) = H) (x : S) (ω : Fin (k + 1) → S) :
-    M.trajectoryReturn π (k + 1) h hk (Fin.cons x ω) =
-      M.reward ⟨h, by omega⟩ x (π ⟨h, by omega⟩ x) +
-        M.trajectoryReturn π k (h + 1) (by omega) ω := by
-  rw [trajectoryReturn, Fin.sum_univ_succ, trajectoryReturn]
-  congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have e : (⟨h + (i.succ : ℕ), by omega⟩ : Fin H) = ⟨h + 1 + i, by omega⟩ :=
-    Fin.ext (by simp; omega)
-  rw [e, ← Fin.succ_castSucc, Fin.cons_succ]
-
--- The return over `k` stages lies in `[0, k]`, as each reward lies in `[0, 1]`.
-theorem trajectoryReturn_mem_Icc (k h : ℕ) (hk : h + k = H) (ω : Fin (k + 1) → S) :
-    M.trajectoryReturn π k h hk ω ∈ Set.Icc (0 : ℝ) k := by
-  constructor
-  · exact Finset.sum_nonneg fun i _ => (M.reward_mem_Icc _ _ _).1
-  · calc M.trajectoryReturn π k h hk ω ≤ ∑ _i : Fin k, (1 : ℝ) :=
-          Finset.sum_le_sum fun i _ => (M.reward_mem_Icc _ _ _).2
-      _ = k := by simp
 
 -- The value is the expectation `PMF.expect` of the return under the trajectory law, for every
 -- σ-algebra on the states in which singletons are measurable.
@@ -387,8 +395,22 @@ private theorem value_optimalPolicy [Fintype A] [Nonempty A] (h : Fin (H + 1)) (
       (fun y => value_le_optimalValue π h.succ y) x (π h x)).trans
       (Finset.le_sup' _ (Finset.mem_univ _))
 
--- With an action, some policy attains the optimal value at every stage and state.
-theorem exists_value_eq_optimalValue [Nonempty A] :
+/-- **Optimal Markov policies exist in a tabular episodic MDP.** Let $M$ be an episodic Markov
+decision process on a finite set of states $\mathcal{S}$ and a nonempty finite set of actions
+$\mathcal{A}$ with horizon $H$, whose rewards and transition probabilities may depend on the stage
+$h = 0, \dots, H - 1$. Write $V_h^\pi(x)$ for the value at stage $h \in \{0, \dots, H\}$ and
+state $x$ of a deterministic Markov policy $\pi = (\pi_0, \dots, \pi_{H-1})$, the expected sum of
+the rewards from stage $h$ on, and $V_h^\star(x) = \sup_\pi V_h^\pi(x)$ for the optimal value. Then
+some deterministic Markov policy $\pi$ attains the optimal value at every stage and state:
+$V_h^\pi(x) = V_h^\star(x)$ for all $h \in \{0, \dots, H\}$ and $x \in \mathcal{S}$.
+
+Stages are numbered from $0$: $V_h$ here is $V_{h+1}$ when the stages are numbered $1, \dots, H$.
+
+Source: C. Jin, Z. Allen-Zhu, S. Bubeck and M. I. Jordan, *Is Q-learning Provably Efficient?*,
+NeurIPS 2018, Section 2, with stages $1, \dots, H$; M. G. Azar, I. Osband and R. Munos, *Minimax
+Regret Bounds for Reinforcement Learning*, ICML 2017, PMLR 70, Section 2, for one transition
+distribution. Both state it without proof. -/
+theorem exists_value_eq_optimalValue (M : CountableEpisodicMDP S A H) [Nonempty A] :
     ∃ π : Fin H → S → A, ∀ h x, M.value π h x = M.optimalValue h x := by
   have := Fintype.ofFinite A
   exact ⟨optimalPolicy M, value_optimalPolicy⟩
@@ -443,8 +465,9 @@ theorem optimalValue_castSucc_eq_bellman [Fintype A] [Nonempty A] (h : Fin H) (x
     show M.value (optimalPolicy M) h.succ = M.optimalValue h.succ from
       funext (value_optimalPolicy h.succ), optimalPolicy, qValue_greedy]
 
--- For a stationary process whose stages are all the Markov decision process `M₀`, the optimal
--- value at stage `h` is the undiscounted finite-horizon value of `M₀` with `H - h` steps left.
+-- When there is an action, for a stationary process whose stages are all the Markov decision
+-- process `M₀`, the optimal value at stage `h` is the undiscounted finite-horizon value of `M₀`
+-- with `H - h` steps left.
 theorem optimalValue_eq_finiteHorizonValue [Fintype A] [Nonempty A] {M₀ : MDP S A ℝ}
     (hM₀ : ∀ h, MDP.ofPMF (M.reward h) (M.trans h) = M₀) (h : Fin (H + 1)) (x : S) :
     M.optimalValue h x = FiniteHorizon.finiteHorizonValue M₀ 1 (H - h) x := by
@@ -458,13 +481,13 @@ theorem optimalValue_eq_finiteHorizonValue [Fintype A] [Nonempty A] {M₀ : MDP 
 end Optimality
 
 /-- **Bellman equations and value bounds of a Markov policy in a tabular episodic MDP.**
-Let $M$ be an inhomogeneous episodic Markov decision process on a finite set of states
-$\mathcal{S}$ and a finite set of actions $\mathcal{A}$ with horizon $H$, whose stages
-$h = 0, \dots, H - 1$ have rewards $r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and transition
-probabilities $P_h(\cdot \mid x, a)$, and let $\pi = (\pi_0, \dots, \pi_{H-1})$ be a deterministic
-Markov policy, with value $V_h^\pi$ for $h \le H$ and action value $Q_h^\pi$ for $h < H$: the
-expected sums of the rewards from stage $h$ on, under the law of the states that $\pi$
-generates, with the action $a$ at stage $h$ for $Q_h^\pi(x, a)$. Write
+Let $M$ be an episodic Markov decision process on a finite set of states $\mathcal{S}$ and a finite
+set of actions $\mathcal{A}$ with horizon $H$, whose stages $h = 0, \dots, H - 1$ have rewards
+$r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and transition probabilities
+$P_h(\cdot \mid x, a)$, and let $\pi = (\pi_0, \dots, \pi_{H-1})$ be a deterministic Markov
+policy, with value $V_h^\pi$ for $h \le H$ and action value $Q_h^\pi$ for $h < H$: the expected
+sums of the rewards from stage $h$ on, under the law of the states that $\pi$ generates, with the
+action $a$ at stage $h$ for $Q_h^\pi(x, a)$. Write
 $[P_h V](x, a) = \sum_{y \in \mathcal{S}} P_h(y \mid x, a) V(y)$ for
 $V : \mathcal{S} \to \mathbb{R}$. Then:
 
@@ -490,11 +513,11 @@ theorem value_bellman (π : Fin H → S → A) :
   ⟨actionValue_eq π, value_castSucc π, value_last π, value_mem_Icc π⟩
 
 /-- **Bellman optimality recursion and greedy optimal policies in a tabular episodic MDP.**
-Let $M$ be an inhomogeneous episodic Markov decision process on a finite set of states
-$\mathcal{S}$ and a finite set of actions $\mathcal{A}$ with horizon $H$, whose stages
-$h = 0, \dots, H - 1$ have rewards $r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and transition
-probabilities $P_h(\cdot \mid x, a)$. Write $V_h^\pi$ ($h \le H$) and $Q_h^\pi$ ($h < H$) for the
-value and the action value of a deterministic Markov policy $\pi = (\pi_0, \dots, \pi_{H-1})$, and
+Let $M$ be an episodic Markov decision process on a finite set of states $\mathcal{S}$ and a finite
+set of actions $\mathcal{A}$ with horizon $H$, whose stages $h = 0, \dots, H - 1$ have rewards
+$r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and transition probabilities
+$P_h(\cdot \mid x, a)$. Write $V_h^\pi$ ($h \le H$) and $Q_h^\pi$ ($h < H$) for the value and the
+action value of a deterministic Markov policy $\pi = (\pi_0, \dots, \pi_{H-1})$, and
 $V_h^\star(x) = \sup_\pi V_h^\pi(x)$ and $Q_h^\star(x, a) = \sup_\pi Q_h^\pi(x, a)$ for the optimal
 value and the optimal action value, suprema over the finitely many such policies ($V_h^\star(x)$
 is $0$ when there is no policy). Then:
@@ -505,7 +528,7 @@ is $0$ when there is no policy). Then:
    and $a$;
 3. $V_h^\star(x) = \max_{a \in \mathcal{A}} Q_h^\star(x, a)$ for all $h < H$ and $x$, the maximum
    written as the supremum over the finite set $\mathcal{A}$; with no action, both sides are $0$,
-   the value of an empty supremum of real numbers in Lean;
+   by the convention that an empty supremum of real numbers is $0$;
 4. every policy $\pi$ greedy for $Q^\star$ at every stage, that is, with
    $Q_h^\star(x, a) \le Q_h^\star(x, \pi_h(x))$ for all $h < H$, $x$ and $a$, attains the optimal
    value at every stage and state: $V_h^\pi(x) = V_h^\star(x)$ for all $h \le H$ and $x$.
