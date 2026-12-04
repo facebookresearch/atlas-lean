@@ -63,12 +63,12 @@ most two links, `T_G` itself is an eigenvector (`ldOperator_recombinationStep_of
 ## Main results
 
 * `haldane_linearisation_diagonalisation`: for `ρ_k > 0` at every link and `∑_k ρ_k ≤ 1`, the
-  page's statement: the recombinators and their Möbius inversion, the linearisation with
+  source's results: the recombinators and their Möbius inversion, the linearisation with
   `z(∅, ∅) = 1 - ∑_k ρ_k` and its factorisation over the segments, the eigenvalues and their
   strict ordering, the recursions for `c` and `c*`, the diagonalisation, the solution, the
   linkage-disequilibrium operators that are already eigenvectors, and the convergence to linkage
-  equilibrium (the source's Proposition 1, eqs. (2), (3), (10), (11), (14), Theorem 5, eq. (42),
-  Lemma 5, Theorem 6, eq. (46) with Theorem 8, Theorem 7 and Proposition 7).
+  equilibrium (the source's Proposition 1 (composition, eq. (6)), eqs. (2), (3), (10), (11), (14),
+  Theorem 5, eq. (42), Lemma 5, Theorem 6, eq. (46) with Theorem 8, Theorem 7 and Proposition 7).
 
 ## Conventions
 
@@ -146,7 +146,7 @@ theorem recombinator_univ (p : (∀ i, X i) → ℝ) (x : ∀ i, X i) :
 theorem recombinator_eq_subRecombinator (G : Finset (Fin n)) (p : (∀ i, X i) → ℝ) :
     recombinator G p = subRecombinator univ G p := rfl
 
-theorem pairwiseDisjoint_blocks (G : Finset (Fin n)) :
+private theorem pairwiseDisjoint_blocks (G : Finset (Fin n)) :
     ((blocks G : Finset (Finset (Fin (n + 1)))) : Set (Finset (Fin (n + 1)))).PairwiseDisjoint
       id :=
   pairwiseDisjoint_blocksIn univ G
@@ -168,7 +168,7 @@ theorem prod_marginalAt_inter {p : (∀ i, X i) → ℝ} (hp : ∑ y, p y = 1) (
     simp only [mem_blocksIn, mem_image, mem_filter, mem_blocks]
     constructor
     · rintro ⟨i, hi, rfl⟩
-      refine ⟨univ.filter (Joined G i), ⟨⟨i, rfl⟩, i, by simp [hi, joined_refl]⟩, ?_⟩
+      refine ⟨univ.filter (Uncut G i), ⟨⟨i, rfl⟩, i, by simp [hi, uncut_refl]⟩, ?_⟩
       ext j
       simp [and_comm]
     · rintro ⟨B, ⟨⟨j, rfl⟩, i, hi⟩, rfl⟩
@@ -403,9 +403,10 @@ links, `z(G, K) = ∑_{G ⊆ H ⊆ K} (-1)^{|H \ G|} ∏_{C ∈ blocks H} (1 - �
 def linCoeff (ρ : Fin n → ℝ) (G K : Finset (Fin n)) : ℝ :=
   linCoeffIn ρ univ G K
 
-/-- **Eigenvalues.** For a set `G` of links, `λ_G = ∏_{i=0}^{|G|} (1 - ∑_{α ∈ I_i^G} ρ_α)`, the
-product over the blocks of `G` of one minus the total crossover probability of the links inside
-the block (von Wangenheim, Baake and Baake 2010, eq. (42)). -/
+/-- **Eigenvalues.** For a set `G` of links, `λ_G = ∏_{B ∈ blocks G} (1 - ∑_{k ∈ innerCuts B} ρ_k)`,
+the product over the blocks of `G` of one minus the total crossover probability of the links
+inside the block: the source's product over the segments `I_i^G` of `G` (von Wangenheim, Baake
+and Baake 2010, eq. (42)). -/
 def eigenvalue (ρ : Fin n → ℝ) (G : Finset (Fin n)) : ℝ :=
   ∏ B ∈ blocks G, (1 - ∑ k ∈ innerCuts B, ρ k)
 
@@ -434,7 +435,7 @@ theorem ldOperator_recombinationStep {p : (∀ i, X i) → ℝ} (hp : ∑ y, p y
       exact ⟨hGH, hHK⟩
 
 -- Reindexing the sets between `G` and `K` by their differences with `G`.
-theorem sum_filter_powerset_eq_sum_powerset_sdiff {M : Type*} [AddCommMonoid M]
+private theorem sum_filter_powerset_eq_sum_powerset_sdiff {M : Type*} [AddCommMonoid M]
     {G K : Finset (Fin n)} (hGK : G ⊆ K) (f : Finset (Fin n) → M) :
     ∑ H ∈ K.powerset with G ⊆ H, f H = ∑ E ∈ (K \ G).powerset, f (G ∪ E) := by
   refine sum_nbij' (fun H => H \ G) (fun E => G ∪ E) ?_ ?_ ?_ ?_ ?_
@@ -458,7 +459,7 @@ theorem sum_filter_powerset_eq_sum_powerset_sdiff {M : Type*} [AddCommMonoid M]
     rw [union_sdiff_of_subset hH.2]
 
 -- The alternating sum over the sets between `G` and `K`.
-theorem sum_filter_powerset_neg_one_pow (G K : Finset (Fin n)) :
+private theorem sum_filter_powerset_neg_one_pow (G K : Finset (Fin n)) :
     ∑ H ∈ K.powerset with G ⊆ H, (-1 : ℝ) ^ #(H \ G) = if G = K then 1 else 0 := by
   have hIcc : Icc G K = K.powerset.filter (G ⊆ ·) := by
     ext H
@@ -559,17 +560,13 @@ theorem exists_mem_blocks_mem_innerCuts {G : Finset (Fin n)} {β : Fin n} (hβ :
   simpa using h
 
 -- Each factor `1 - ∑_{k ∈ I_B} ρ_k` of an eigenvalue lies in `[0, 1]`.
-theorem sum_innerCuts_le {ρ : Fin n → ℝ} (hρ : ∀ k, 0 ≤ ρ k) (S : Finset (Fin n)) :
-    ∑ k ∈ S, ρ k ≤ ∑ k, ρ k :=
-  sum_le_sum_of_subset_of_nonneg (subset_univ S) fun k _ _ => hρ k
-
 theorem eigenvalue_nonneg {ρ : Fin n → ℝ} (hρ : ∀ k, 0 ≤ ρ k) (hρ1 : ∑ k, ρ k ≤ 1)
     (G : Finset (Fin n)) : 0 ≤ eigenvalue ρ G :=
-  prod_nonneg fun _ _ => sub_nonneg.2 ((sum_innerCuts_le hρ _).trans hρ1)
+  prod_nonneg fun _ _ => sub_nonneg.2 ((sum_le_univ_sum_of_nonneg hρ).trans hρ1)
 
 theorem eigenvalue_le_one {ρ : Fin n → ℝ} (hρ : ∀ k, 0 ≤ ρ k) (hρ1 : ∑ k, ρ k ≤ 1)
     (G : Finset (Fin n)) : eigenvalue ρ G ≤ 1 :=
-  prod_le_one₀ (fun _ _ => sub_nonneg.2 ((sum_innerCuts_le hρ _).trans hρ1))
+  prod_le_one₀ (fun _ _ => sub_nonneg.2 ((sum_le_univ_sum_of_nonneg hρ).trans hρ1))
     fun _ _ => sub_le_self _ (sum_nonneg fun k _ => hρ k)
 
 -- Adding one link to `G` strictly increases the eigenvalue (the step of the source's proof of Lemma
@@ -663,8 +660,10 @@ theorem eigenvalue_lt_one {ρ : Fin n → ℝ} (hρ : ∀ k, 0 < ρ k) (hρ1 : �
     (eigenvalue_le_one (fun k => (hρ k).le) hρ1 _)
 
 
-/-- **Law of one single-crossover event.** In one generation, the crossover falls at link `k`
-with probability `ρ k`, and there is no crossover (`none`) with probability `1 - ∑_k ρ k`. -/
+/-- **Law of one single-crossover event.** For crossover probabilities `ρ k ≥ 0` with
+`∑_k ρ k ≤ 1`, this is a probability law on `Option (Fin n)` (`crossoverLaw_nonneg`,
+`sum_crossoverLaw`): in one generation, the crossover falls at link `k` with probability `ρ k`,
+and there is no crossover (`none`) with probability `1 - ∑_k ρ k`. -/
 def crossoverLaw (ρ : Fin n → ℝ) : Option (Fin n) → ℝ
   | none => 1 - ∑ k, ρ k
   | some k => ρ k
@@ -677,6 +676,19 @@ def Avoids (I : Finset (Fin n)) : Option (Fin n) → Prop
 
 instance (I : Finset (Fin n)) (o : Option (Fin n)) : Decidable (Avoids I o) := by
   cases o <;> unfold Avoids <;> infer_instance
+
+-- For `ρ k ≥ 0` with `∑_k ρ k ≤ 1`, the weights of `crossoverLaw ρ` are nonnegative.
+theorem crossoverLaw_nonneg {ρ : Fin n → ℝ} (hρ : ∀ k, 0 ≤ ρ k) (hρ1 : ∑ k, ρ k ≤ 1)
+    (o : Option (Fin n)) : 0 ≤ crossoverLaw ρ o := by
+  cases o with
+  | none => exact sub_nonneg.2 hρ1
+  | some k => exact hρ k
+
+-- The weights of `crossoverLaw ρ` sum to `1`.
+theorem sum_crossoverLaw (ρ : Fin n → ℝ) : ∑ o, crossoverLaw ρ o = 1 := by
+  rw [Fintype.sum_option]
+  simp only [crossoverLaw]
+  ring
 
 -- The probability that one single-crossover event avoids the links `I` is `1 - ∑_{k ∈ I} ρ_k`.
 theorem sum_crossoverLaw_avoids (ρ : Fin n → ℝ) (I : Finset (Fin n)) :
@@ -702,7 +714,9 @@ theorem eigenvalue_eq_sum (ρ : Fin n → ℝ) (G : Finset (Fin n)) :
 /-- **Coefficients of the diagonalising transformation** (von Wangenheim, Baake and Baake 2010,
 Theorem 6). For crossover probabilities `ρ` and sets `G ⊆ H` of links, `c(G, G) = 1` and, for
 `H ⊋ G`, `c(G, H) = (∑_{H ⊋ K ⊇ G} c(G, K) z(K, H)) / (λ_G - λ_H)`, by recursion on `|H|`;
-`c(G, H) = 0` unless `G ⊆ H`. -/
+`c(G, H) = 0` unless `G ⊆ H`. The quotient uses Lean's convention `x / 0 = 0`; when every
+`ρ_k > 0` and `∑_k ρ_k ≤ 1`, the denominators `λ_G - λ_H` are nonzero
+(`eigenvalue_lt_eigenvalue`). -/
 noncomputable def eigenCoeff (ρ : Fin n → ℝ) (G H : Finset (Fin n)) : ℝ :=
   if H = G then 1
   else if G ⊆ H then
@@ -758,7 +772,7 @@ theorem invCoeff_of_ssubset (ρ : Fin n → ℝ) {G K : Finset (Fin n)} (hGK : G
   exact sum_attach _ (fun H => invCoeff ρ G H * eigenCoeff ρ H K)
 
 -- Splitting off the top term of a sum over the sets between `G` and `K`.
-theorem sum_filter_powerset_eq_add {M : Type*} [AddCommMonoid M] {G K : Finset (Fin n)}
+private theorem sum_filter_powerset_eq_add {M : Type*} [AddCommMonoid M] {G K : Finset (Fin n)}
     (hGK : G ⊆ K) (f : Finset (Fin n) → M) :
     ∑ H ∈ K.powerset with G ⊆ H, f H = f K + ∑ H ∈ K.powerset with G ⊆ H ∧ H ≠ K, f H := by
   rw [← sum_filter_add_sum_filter_not (K.powerset.filter (G ⊆ ·)) (· = K), filter_filter,
@@ -770,7 +784,7 @@ theorem sum_filter_powerset_eq_add {M : Type*} [AddCommMonoid M] {G K : Finset (
     exact ⟨fun h => h.2.2, fun h => by subst h; exact ⟨le_rfl, hGK, rfl⟩⟩, sum_singleton]
 
 -- Exchanging a sum over `H ⊇ G` and a sum over `K ⊇ H`.
-theorem sum_filter_sum_filter_comm {M : Type*} [AddCommMonoid M] (G : Finset (Fin n))
+private theorem sum_filter_sum_filter_comm {M : Type*} [AddCommMonoid M] (G : Finset (Fin n))
     (f : Finset (Fin n) → Finset (Fin n) → M) :
     ∑ H with G ⊆ H, ∑ K with H ⊆ K, f H K = ∑ K with G ⊆ K, ∑ H ∈ K.powerset with G ⊆ H, f H K := by
   refine sum_comm' fun H K => ?_
@@ -861,7 +875,7 @@ theorem eigenOperator_iterate {ρ : Fin n → ℝ} (hρ : ∀ k, 0 < ρ k) (hρ1
       ih, smul_smul, pow_succ, mul_comm]
 
 -- Exchanging a sum over all `K` and `H ⊇ K`.
-theorem sum_sum_filter_comm {M : Type*} [AddCommMonoid M]
+private theorem sum_sum_filter_comm {M : Type*} [AddCommMonoid M]
     (f : Finset (Fin n) → Finset (Fin n) → M) :
     ∑ K, ∑ H with K ⊆ H, f K H = ∑ H, ∑ K ∈ H.powerset, f K H := by
   refine sum_comm' fun K H => ?_
@@ -1091,8 +1105,9 @@ segment of `G`); `λ_G < λ_H` for `G ⊊ H`; the coefficients `c = eigenCoeff �
 the coefficients `c* = invCoeff ρ` of the inverse transformation satisfy `c*(G, G) = 1` and
 `c*(G, K) = -∑_{K ⊋ H ⊇ G} c*(G, H) c(H, K)` for `K ⊋ G`.
 
-These are the source's Proposition 1 and eqs. (2), (3), (10), (11) and (14), Theorem 5,
-eq. (42), Lemma 5, Theorem 6, eq. (46) with Theorem 8, Theorem 7 and Proposition 7. -/
+These are the source's Proposition 1 (composition, eq. (6)) and eqs. (2), (3), (10), (11) and
+(14), Theorem 5, eq. (42), Lemma 5, Theorem 6, eq. (46) with Theorem 8, Theorem 7 and
+Proposition 7. -/
 theorem haldane_linearisation_diagonalisation (ρ : Fin n → ℝ) (hρ : ∀ k, 0 < ρ k)
     (hρ1 : ∑ k, ρ k ≤ 1) :
     (∀ p : (∀ i, X i) → ℝ, (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →

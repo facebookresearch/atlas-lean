@@ -16,7 +16,8 @@ import Mathlib.Tactic
 * the blocks of the points `0, 1, 2` with no cut, one cut and both cuts, and of `0, …, 4` cut at
   `1` and `2`, with their inner cuts, computed by `decide`;
 * the blocks into which a cut divides a set of points that is not a run;
-* the refinement lemma and cutting at one cut, applied.
+* the refinement lemma and cutting at one cut, applied;
+* the blocks within a set of points as the parts of Mathlib's `Finpartition.ofSetSetoid`.
 -/
 
 open Finset
@@ -43,7 +44,7 @@ example : innerCuts ({0, 2} : Finset (Fin 3)) = ∅ := by decide
 
 example : Separates (1 : Fin 3) 0 3 ∧ ¬ Separates (1 : Fin 3) 2 3 := by decide
 
-example : Joined ({0, 2} : Finset (Fin 3)) 1 2 ∧ ¬ Joined ({0, 2} : Finset (Fin 3)) 0 1 := by
+example : Uncut ({0, 2} : Finset (Fin 3)) 1 2 ∧ ¬ Uncut ({0, 2} : Finset (Fin 3)) 0 1 := by
   decide
 
 -- A set of points that is not a run: `{0, 2, 3}` cut at `1` gives `{0}` and `{2, 3}`.
@@ -65,6 +66,14 @@ example (f : Finset (Fin 4) → ℕ) :
 -- The cuts not in `{1}` are the cuts inside its blocks.
 example : (blocks ({1} : Finset (Fin 3))).biUnion innerCuts = {0, 2} := by
   rw [biUnion_innerCuts_blocks]
+  decide
+
+-- The blocks within `B` are the parts of a finpartition of `B`.
+example (B : Finset (Fin 4)) (G : Finset (Fin 3)) :
+    blocksIn B G = (Finpartition.ofSetSetoid (uncutSetoid G) B).parts := rfl
+
+example : (Finpartition.ofSetSetoid (uncutSetoid ({1} : Finset (Fin 3))) {0, 2, 3}).parts =
+    {{0}, {2, 3}} := by
   decide
 
 end MathlibExtTest.Combinatorics.IntervalCuts

@@ -19,9 +19,17 @@ import Mathlib.Tactic
 * the coefficients of the linearisation against the source's examples: for four sites
   `T_∅(Φ(p)) = (1 - ρ_{1/2} - ρ_{3/2} - ρ_{5/2}) T_∅(p) - ρ_{1/2} ρ_{5/2} T_{3/2}(p)` (Section 4),
   that is `z(∅, {1}) = -ρ_0 ρ_2`, and `z(∅, {0}) = 0` for three sites;
-* non-vacuity of the hypotheses `ρ_k > 0`, `∑ ρ_k ≤ 1`, and the main theorem applied to three
-  biallelic sites: `T_∅` is an eigenvector with eigenvalue `1/4`, and the iterates converge
-  exponentially fast to linkage equilibrium.
+* the diagonalising coefficient `c(∅, {3/2}) = ρ_{1/2} ρ_{5/2} / (ρ_{3/2} + ρ_{1/2} ρ_{5/2})` for
+  four sites, and the two-site coefficient functions `a_∅(t) = (1 - ρ)^t`,
+  `a_{1/2}(t) = 1 - (1 - ρ)^t` (the source's eq. (17));
+* the perfectly linked law on three biallelic sites (mass `1/2` on each of the types
+  `(true, true, true)` and `(false, false, false)`), which is not a product: at the type
+  `(true, true, true)`, `R_{1/2}` and `R_{3/2}` give `1/4`, `T_∅` gives `1/8`, and one step of
+  `Φ` with `ρ = (1/4, 1/2)` gives `5/16`, all computed from the definitions;
+* non-vacuity of the hypotheses `ρ_k > 0`, `∑ ρ_k ≤ 1`, and the main theorem applied to the
+  perfectly linked law: `T_∅` is an eigenvector with eigenvalue `1/4`, so that
+  `T_∅(Φ(p)) = 1/32` at `(true, true, true)`, and the iterates converge exponentially fast to
+  linkage equilibrium.
 -/
 
 open Finset
@@ -121,31 +129,136 @@ example (ρ : Fin 2 → ℝ) : linCoeff ρ ∅ {0} = 0 := by
     show innerCuts ({1, 2} : Finset (Fin 3)) \ {0} = {1} by decide]
   simp
 
-/-! ### The main theorem applied to three biallelic sites -/
+/-! ### Coefficients of the diagonalisation and of the solution -/
 
-/-- The uniform population on three biallelic sites. -/
-noncomputable def uniform₃ : (Fin 3 → Bool) → ℝ := fun _ => 1 / 8
+-- Four sites: `c(∅, {3/2}) = ρ_{1/2} ρ_{5/2} / (ρ_{3/2} + ρ_{1/2} ρ_{5/2})`, for every `ρ`.
+example (ρ : Fin 3 → ℝ) : eigenCoeff ρ ∅ {1} = ρ 0 * ρ 2 / (ρ 1 + ρ 0 * ρ 2) := by
+  have hz : linCoeff ρ ∅ {1} = -(ρ 0 * ρ 2) := by
+    have hps : ({1} : Finset (Fin 3)).powerset = {∅, {1}} := by decide
+    rw [linCoeff, linCoeffIn, filter_true_of_mem fun F _ => empty_subset F, hps,
+      sum_insert (by decide), sum_singleton, ← blocks, ← blocks, blocks_empty,
+      show blocks ({1} : Finset (Fin 3)) = {{0, 1}, {2, 3}} by decide, prod_singleton,
+      prod_pair (by decide), show innerCuts (univ : Finset (Fin 4)) \ {1} = {0, 2} by decide,
+      show innerCuts ({0, 1} : Finset (Fin 4)) \ {1} = {0} by decide,
+      show innerCuts ({2, 3} : Finset (Fin 4)) \ {1} = {2} by decide, sum_pair (by decide)]
+    simp
+    ring
+  have h0 : eigenvalue ρ ∅ = 1 - (ρ 0 + ρ 1 + ρ 2) := by
+    rw [eigenvalue, blocks_empty, prod_singleton,
+      show innerCuts (univ : Finset (Fin 4)) = univ by decide, Fin.sum_univ_three]
+  have h1 : eigenvalue ρ {1} = (1 - ρ 0) * (1 - ρ 2) := by
+    rw [eigenvalue, show blocks ({1} : Finset (Fin 3)) = {{0, 1}, {2, 3}} by decide,
+      prod_pair (by decide), show innerCuts ({0, 1} : Finset (Fin 4)) = {0} by decide,
+      show innerCuts ({2, 3} : Finset (Fin 4)) = {2} by decide, sum_singleton, sum_singleton]
+  rw [eigenCoeff_of_ssubset ρ (by decide),
+    show (({1} : Finset (Fin 3)).powerset.filter fun K => ∅ ⊆ K ∧ K ≠ {1}) = {∅} by decide,
+    sum_singleton, eigenCoeff_self, one_mul, hz, h0, h1,
+    show 1 - (ρ 0 + ρ 1 + ρ 2) - (1 - ρ 0) * (1 - ρ 2) = -(ρ 1 + ρ 0 * ρ 2) by ring,
+    neg_div_neg_eq]
 
-theorem uniform₃_nonneg : ∀ x, 0 ≤ uniform₃ x := fun _ => by norm_num [uniform₃]
+-- Two sites: `λ_∅ = 1 - ρ_{1/2}`.
+theorem eigenvalue_empty_two (ρ : Fin 1 → ℝ) : eigenvalue ρ ∅ = 1 - ρ 0 := by
+  rw [eigenvalue, blocks_empty, prod_singleton,
+    show innerCuts (univ : Finset (Fin 2)) = univ by decide, Fin.sum_univ_one]
 
-theorem sum_uniform₃ : ∑ x, uniform₃ x = 1 := by
-  simp [uniform₃]
+-- Two sites: `a_∅(t) = (1 - ρ)^t` (the source's eq. (17)).
+example (ρ : Fin 1 → ℝ) (t : ℕ) : solutionCoeff ρ ∅ t = (1 - ρ 0) ^ t := by
+  simp [solutionCoeff, eigenCoeff_self, invCoeff_self, eigenvalue_empty_two]
+
+-- Two sites: `a_{1/2}(t) = 1 - (1 - ρ)^t` (the source's eq. (17)).
+example (ρ : Fin 1 → ℝ) (t : ℕ) : solutionCoeff ρ univ t = 1 - (1 - ρ 0) ^ t := by
+  have hps : (univ : Finset (Fin 1)).powerset = {∅, univ} := by decide
+  have hne : (∅ : Finset (Fin 1)) ≠ univ := by decide
+  have hu : (univ : Finset (Fin 1)) = {0} := by decide
+  have hc : eigenCoeff ρ ∅ {0} = 0 := hu ▸ eigenCoeff_univ ρ hne
+  have hc' : invCoeff ρ ∅ {0} = 0 := hu ▸ invCoeff_univ ρ hne
+  have hl : eigenvalue ρ {0} = 1 := hu ▸ eigenvalue_univ ρ
+  rw [solutionCoeff]
+  simp only [hps, powerset_empty, sum_pair hne, sum_singleton]
+  simp [eigenCoeff_self, invCoeff_self, hc, hc', hl, eigenvalue_empty_two]
+  ring
+
+/-! ### The perfectly linked law on three biallelic sites -/
+
+/-- Indicator of the types `(true, true, true)` and `(false, false, false)`. -/
+def linkedCount : (Fin 3 → Bool) → ℕ := fun x => if x 0 = x 1 ∧ x 1 = x 2 then 1 else 0
+
+/-- The perfectly linked law on three biallelic sites. -/
+noncomputable def linked₃ : (Fin 3 → Bool) → ℝ := fun x => (linkedCount x : ℝ) / 2
+
+theorem linked₃_nonneg : ∀ x, 0 ≤ linked₃ x := fun x => by
+  unfold linked₃
+  positivity
+
+theorem sum_linked₃ : ∑ x, linked₃ x = 1 := by
+  simp only [linked₃, ← sum_div, ← Nat.cast_sum]
+  rw [show ∑ x, linkedCount x = 2 by decide]
+  norm_num
+
+theorem marginalAt_linked₃ (s : Finset (Fin 3)) (x : Fin 3 → Bool) :
+    marginalAt s linked₃ x = ((marginalAt s linkedCount x : ℕ) : ℝ) / 2 := by
+  simp only [marginalAt, linked₃, Nat.cast_sum, sum_div]
+
+theorem recombinator_zero_linked₃ : recombinator {0} linked₃ (fun _ => true) = 1 / 4 := by
+  rw [recombinator_singleton, marginalAt_linked₃, marginalAt_linked₃,
+    show lowerPart (0 : Fin 2) univ = {0} by decide,
+    show upperPart (0 : Fin 2) univ = {1, 2} by decide,
+    show marginalAt {0} linkedCount (fun _ => true) = 1 by decide,
+    show marginalAt {1, 2} linkedCount (fun _ => true) = 1 by decide]
+  norm_num
+
+theorem recombinator_one_linked₃ : recombinator {1} linked₃ (fun _ => true) = 1 / 4 := by
+  rw [recombinator_singleton, marginalAt_linked₃, marginalAt_linked₃,
+    show lowerPart (1 : Fin 2) univ = {0, 1} by decide,
+    show upperPart (1 : Fin 2) univ = {2} by decide,
+    show marginalAt {0, 1} linkedCount (fun _ => true) = 1 by decide,
+    show marginalAt {2} linkedCount (fun _ => true) = 1 by decide]
+  norm_num
+
+-- Linkage equilibrium: the product of the three one-site marginals, `(1/2)^3`.
+theorem recombinator_univ_linked₃ : recombinator univ linked₃ (fun _ => true) = 1 / 8 := by
+  rw [recombinator_univ, Fin.prod_univ_three, marginalAt_linked₃, marginalAt_linked₃,
+    marginalAt_linked₃, show marginalAt {0} linkedCount (fun _ => true) = 1 by decide,
+    show marginalAt {1} linkedCount (fun _ => true) = 1 by decide,
+    show marginalAt {2} linkedCount (fun _ => true) = 1 by decide]
+  norm_num
+
+-- `T_∅ = R_∅ - R_{1/2} - R_{3/2} + R_{1/2, 3/2}` at `(true, true, true)`.
+theorem ldOperator_empty_linked₃ : ldOperator ∅ linked₃ (fun _ => true) = 1 / 8 := by
+  have hU : (univ.filter fun H : Finset (Fin 2) => ∅ ⊆ H) = {∅, {0}, {1}, univ} := by decide
+  rw [ldOperator, hU, sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
+    sum_singleton]
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, sdiff_empty, recombinator_empty,
+    recombinator_zero_linked₃, recombinator_one_linked₃, recombinator_univ_linked₃]
+  norm_num [linked₃, linkedCount]
+
+-- One step of `Φ` at `(true, true, true)` with `ρ = (1/4, 1/2)`:
+-- `1/2 + ρ_0 (1/4 - 1/2) + ρ_1 (1/4 - 1/2) = 5/16`.
+example : recombinationStep ρ₃ linked₃ (fun _ => true) = 5 / 16 := by
+  simp only [recombinationStep, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, Fin.sum_univ_two,
+    smul_eq_mul]
+  rw [recombinator_zero_linked₃, recombinator_one_linked₃]
+  norm_num [ρ₃, linked₃, linkedCount]
+
+/-! ### The main theorem applied to the perfectly linked law -/
 
 -- For three sites the single segment of `∅` has two links, so `T_∅` is an eigenvector, with
--- eigenvalue `λ_∅ = 1 - ρ_0 - ρ_1 = 1/4`.
-example : ldOperator ∅ (recombinationStep ρ₃ uniform₃) =
-    eigenvalue ρ₃ ∅ • ldOperator ∅ uniform₃ := by
+-- eigenvalue `λ_∅ = 1 - ρ_0 - ρ_1 = 1/4`: `T_∅(Φ(p)) = 1/4 · 1/8` at `(true, true, true)`.
+example : ldOperator ∅ (recombinationStep ρ₃ linked₃) (fun _ => true) = 1 / 32 := by
   obtain ⟨h, -⟩ := haldane_linearisation_diagonalisation (fun _ : Fin 3 => Bool) ρ₃ ρ₃_pos
     sum_ρ₃_le
-  refine (h uniform₃ uniform₃_nonneg sum_uniform₃).2.2.2.2.2.2.2.2.1 ∅ fun B hB => ?_
-  rw [blocks_empty, mem_singleton] at hB
-  subst hB
-  decide
+  have he := (h linked₃ linked₃_nonneg sum_linked₃).2.2.2.2.2.2.2.2.1 ∅ fun B hB => by
+    rw [blocks_empty, mem_singleton] at hB
+    subst hB
+    decide
+  rw [he, Pi.smul_apply, smul_eq_mul, ldOperator_empty_linked₃, eigenvalue, blocks_empty,
+    prod_singleton, show innerCuts (univ : Finset (Fin 3)) = univ by decide]
+  norm_num [ρ₃, Fin.sum_univ_two]
 
 -- The iterates converge exponentially fast to linkage equilibrium.
 example : ∃ C r : ℝ, 0 ≤ r ∧ r < 1 ∧ ∀ t : ℕ,
-    ∑ x, |(recombinationStep ρ₃)^[t] uniform₃ x - recombinator univ uniform₃ x| ≤ C * r ^ t :=
+    ∑ x, |(recombinationStep ρ₃)^[t] linked₃ x - recombinator univ linked₃ x| ≤ C * r ^ t :=
   ((haldane_linearisation_diagonalisation (fun _ : Fin 3 => Bool) ρ₃ ρ₃_pos sum_ρ₃_le).1
-    uniform₃ uniform₃_nonneg sum_uniform₃).2.2.2.2.2.2.2.2.2.2
+    linked₃ linked₃_nonneg sum_linked₃).2.2.2.2.2.2.2.2.2.2
 
 end DomainsTest.Biology.PopulationGenetics.SingleCrossoverDiscrete
