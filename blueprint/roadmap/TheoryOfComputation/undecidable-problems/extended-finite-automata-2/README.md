@@ -3,6 +3,8 @@
 - [Suffix membership by left extension](mem-suffix-closure-iff.md)
 - [Infix membership by two-sided extension](mem-infix-closure-iff.md)
 - [Wordwise density](is-dense-under-iff.md)
+- [Is KSlender](is-kslender.md)
+- [Is Letter Bounded](is-letter-bounded.md)
 - [Mem length Fiber](mem-length-fiber.md)
 - [Count At Length mono](count-at-length-mono.md)
 - [Finite fiber](finite-fiber.md)

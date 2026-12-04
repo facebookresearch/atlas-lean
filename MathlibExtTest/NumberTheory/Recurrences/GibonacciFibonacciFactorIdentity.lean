@@ -12,6 +12,7 @@ import MathlibExt.NumberTheory.Recurrences.GibonacciFibonacciFactorIdentity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.NatFib
 import Mathlib.Tactic.Ring
 
 /-! # Tests for `MathlibExt.NumberTheory.Recurrences.GibonacciFibonacciFactorIdentity` -/
@@ -158,5 +159,27 @@ example :
   simpa [Int.add_neg_eq_sub] using
     alternating_binomial_sum_four_gibonacci_product F L F L fib_add_two lucas_add_two fib_add_two
       lucas_add_two 1 (-1) 0 1 2
+
+-- With k = -2 and r = -1, the products F_(j-2)^3 L_(j-1) at j = 0, …, 5 are
+-- 1, 2, 0, 3, 4, 56. Both the binomial sum and 25 times the shifted difference give 75.
+example :
+    let L : ℤ → ℝ := fun j => (Int.fib (j - 1) + Int.fib (j + 1) : ℝ)
+    (∑ j ∈ Finset.range 6, -(-1 : ℝ) ^ j * (Nat.choose 5 j : ℝ) *
+        (Int.fib ((j : ℤ) - 2) : ℝ) ^ 3 * L ((j : ℤ) - 1)) = 75 ∧
+      25 * ((Int.fib 1 : ℝ) ^ 3 * L 2 - (Int.fib 0 : ℝ) ^ 3 * L 1) = 75 := by
+  intro L
+  have h3 : Int.fib 3 = 2 := by decide
+  norm_num [Finset.sum_range_succ, Nat.choose, L, Int.fib_neg_two, Int.fib_neg_one,
+    Int.fib_zero, Int.fib_one, Int.fib_two, h3]
+
+-- A client can use the identity with a sequence whose seeds differ from Fibonacci's.
+example :
+    let L : ℤ → ℝ := fun j => (Int.fib (j - 1) + Int.fib (j + 1) : ℝ)
+    (∑ j ∈ Finset.range 6, -(-1 : ℝ) ^ j * (Nat.choose 5 j : ℝ) *
+        (Int.fib ((j : ℤ) + (-2)) : ℝ) ^ 3 * L ((j : ℤ) + (-1))) =
+      25 * ((Int.fib 1 : ℝ) ^ 3 * L 2 - (Int.fib 0 : ℝ) ^ 3 * L 1) := by
+  intro L
+  simpa only [Nat.cast_one, pow_one, Int.reduceMul, Int.reduceAdd, Nat.reduceMul, Nat.reduceAdd]
+    using alternating_binomial_sum_fib_cube_mul_gibonacci L lucas_add_two 1 (-2) (-1)
 
 end MetaMathlibExt.gibonacci_mul_add_neg_one_pow_eq_fib_mul.Tests
