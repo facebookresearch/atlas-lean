@@ -1,7 +1,9 @@
 # Cyclic Morava E-cochains are finite free
 
 For the constant coefficient action, $C^*(BC_p;E)$ is a finite-free $E$-module of rank $p^n$, concentrated in even homotopy. With an orientation coordinate $x$,
+
 $$E^0BC_p\cong E_0[[x]]/([p]_F(x)).$$
+
 The quotient has basis $1,x,\ldots,x^{p^n-1}$ over $E_0$.
 
 ## Proof sketch
