@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.MachineLearning.Bayesian.DirichletMultinomial
 public import MathlibExt.Probability.Distributions.BetaMoments
+public import MathlibExt.Probability.Distributions.DirichletMultinomialMarginal
 import Mathlib.Probability.Independence.Integration
 
 /-!
@@ -23,7 +24,8 @@ the two ends of the read and from a fragment-length model; this file takes the n
 and the indicators `E : D → Bool` of the consistent group. The parameters are the proportions
 `α` shared by the consistent samples, the proportions `β d` of each sample and the probability
 `γ` that a sample is consistent; sample `d` has the proportions `α` if `E d` and `β d`
-otherwise.
+otherwise. The Dirichlet–multinomial marginal likelihood `B(λ + k) / B(λ)` of counts `k`, with `B`
+the multivariate Beta function, is MathlibExt's `ProbabilityTheory.dirichletMarginal λ k`.
 
 ## Main definitions
 
@@ -33,7 +35,6 @@ otherwise.
 * `consistencyPrior E γ`: `∏_d γ^{E_d} (1 - γ)^{1 - E_d}`.
 * `ReadData.readLik`, `ReadData.completeLik`: `∏_{d,i} h_{i,Z_i}^{(d)}` and
   `∏_{d,i} h_{i,Z_i}^{(d)} τ^{(d)}_{Z_i}`.
-* `marginalLik λ k = B(λ + k) / B(λ)`, with `B` the multivariate Beta function.
 * `ReadData.pooledCounts`, `ReadData.collapsedLik`, `ReadData.collapsedJoint`: the isoform
   counts of the consistent samples, and the joint probability of the reads, `Z` and `E` given `γ`
   once `α` and every `β d` are integrated out.
@@ -55,9 +56,10 @@ otherwise.
 * The full conditionals: `withDensity_collapsedJoint` (`Beta(a, b)` weighted by the collapsed
   joint probability is a multiple of `Beta(ΣE + a, D - ΣE + b)`), `collapsedJoint_update_div` and
   `consistentConditional_eq` (for `0 < γ < 1` and a nonzero `ReadData.readLik`, `E_d` is
-  Bernoulli with odds `ReadData.consistentOdds`) and `sum_originConditional` with
-  `originConditional_nonneg` (for `0 ≤ γ ≤ 1`, the full conditional of an origin is a probability
-  vector when its normalizer is nonzero).
+  Bernoulli with odds `ReadData.consistentOdds`, which correct the odds printed in the source's
+  (2.3); see below) and `sum_originConditional` with `originConditional_nonneg` (for
+  `0 ≤ γ ≤ 1`, the full conditional of an origin is a probability vector when its normalizer is
+  nonzero).
 * `lintegral_ofReal_mul_jointWeight` and `ofReal_consistentDraw`: for `(Z, E)` of positive
   evidence, `α^{(t)}_j` is the posterior mean of `α_j` given `Z` and `E`, and it is the mean of
   `Dir(λ + pooled counts)`.
@@ -72,6 +74,14 @@ against `paramPrior` or `Beta(a, b)` also assumes `a > 0` and `b > 0`. `ReadData
 reads the product of the `h`, each factor `τ` and the prior of `E` through `ENNReal.ofReal`;
 `ae_jointWeight_eq_ofReal` shows that it equals `ENNReal.ofReal` of `ReadData.completeLik` times
 `consistencyPrior` for `paramPrior`-almost every parameter.
+
+`ReadData.consistentOdds` corrects the closed form of the odds printed in the source's (2.3), which
+uses the Gamma-function quotients `B_1` and `B_0^{(d)}` of Section 2.5, that is `B(λ + k)` without
+the normalization `1 / B(λ)` of the marginal likelihood `B(λ + k) / B(λ)`. These normalizations do
+not cancel in the odds: each sample outside the consistent group contributes one factor
+`1 / B(λ)`, and the number of these samples changes with `E_d`, so the printed odds are the ratio
+of the joint probabilities divided by `B(λ)`. For one sample with one read and `λ = (2, 2)`, the
+odds are `γ / (1 - γ)`, while (2.3) gives `6 γ / (1 - γ)`.
 
 The ergodic theorem for the Gibbs chain, which the source uses for the almost sure convergence of
 averages along the chain, is not proved here: `tendsto_msiqEstimator` takes the convergence of the
@@ -148,19 +158,6 @@ for Accurate Isoform Quantification*, arXiv:1603.05915v3 (2017),
 def consistencyPrior {D : Type*} [Fintype D] (E : D → Bool) (γ : ℝ) : ℝ :=
   ∏ d, if E d then γ else 1 - γ
 
-/-- **Dirichlet–multinomial marginal likelihood.** For parameters `λ` and counts `k`,
-$$\frac{B(\lambda + k)}{B(\lambda)}, \qquad B(\lambda) = \frac{\prod_j \Gamma(\lambda_j)}
-{\Gamma(\sum_j \lambda_j)}.$$
-For positive `λ`, `ofReal_marginalLik` shows that it is the probability of every sequence of
-labels with counts `k` when the label probabilities are drawn from `Dir(λ)`.
-
-Source: W. V. Li, A. Zhao, S. Zhang and J. J. Li, *MSIQ: Joint Modeling of Multiple RNA-seq Samples
-for Accurate Isoform Quantification*, arXiv:1603.05915v3 (2017),
-<https://doi.org/10.48550/arXiv.1603.05915>, Section 2.5, the Dirichlet integral `B(λ)` and the
-Gamma-function quotients `B_1` and `B_0^{(d)}`. -/
-noncomputable def marginalLik {n : ℕ} (lam : Fin (n + 1) → ℝ) (k : Fin (n + 1) → ℕ) : ℝ :=
-  multiBeta (fun j ↦ lam j + k j) / multiBeta lam
-
 /-- **Prior of the parameters.** The law of the parameters `((α, β), γ)`: `α` and every `β d` are
 `Dir(λ)`-distributed and `γ` is `Beta(a, b)`-distributed, all independent.
 
@@ -217,10 +214,9 @@ def pooledCounts (Z : p.Origins) (E : D → Bool) (j : Fin (n + 1)) : ℕ :=
 /-- **Collapsed likelihood.** For `λ`, origins `Z` and indicators `E`,
 $$\prod_{d,i} h^{(d)}_{i, Z^{(d)}_i} \cdot \frac{B(\lambda + n^{E})}{B(\lambda)}
 \cdot \prod_{d : E_d = 0} \frac{B(\lambda + n^{(d)})}{B(\lambda)},$$
-where `n^E` are the pooled counts of the consistent samples and `n^{(d)}` the counts of sample
-`d`. For nonnegative `h` and positive `λ`, `lintegral_jointWeight` shows that it times
-`consistencyPrior E γ` is the integral of the joint density over the Dirichlet priors of `α` and
-of the `β d`.
+where `n^E` are the pooled counts of the consistent samples, `n^{(d)}` the counts of sample `d`,
+and each quotient `B(λ + k) / B(λ)` is the Dirichlet–multinomial marginal likelihood
+`dirichletMarginal λ k`.
 
 Source: W. V. Li, A. Zhao, S. Zhang and J. J. Li, *MSIQ: Joint Modeling of Multiple RNA-seq Samples
 for Accurate Isoform Quantification*, arXiv:1603.05915v3 (2017),
@@ -228,8 +224,8 @@ for Accurate Isoform Quantification*, arXiv:1603.05915v3 (2017),
 the Dirichlet–multinomial marginal likelihoods in place of the Gamma-function quotients `B_1` and
 `B_0^{(d)}`. -/
 noncomputable def collapsedLik (lam : Fin (n + 1) → ℝ) (Z : p.Origins) (E : D → Bool) : ℝ :=
-  p.readLik Z * marginalLik lam (p.pooledCounts Z E) *
-    ∏ d, if E d then 1 else marginalLik lam (counts (Z d))
+  p.readLik Z * dirichletMarginal lam (p.pooledCounts Z E) *
+    ∏ d, if E d then 1 else dirichletMarginal lam (counts (Z d))
 
 /-- **Collapsed joint probability.** `ReadData.collapsedLik` times `consistencyPrior E γ`: the
 joint probability of the reads, `Z` and `E` given `γ` once `α` and every `β d` are integrated out
@@ -304,18 +300,22 @@ noncomputable def posteriorMean [DecidableEq D] (lam : Fin (n + 1) → ℝ) (a b
 `γ`,
 $$\frac{\gamma}{1 - \gamma} \cdot \frac{M(n^{E, d \mapsto 1})}
 {M(n^{E, d \mapsto 0})\, M(n^{(d)})},$$
-where `M = marginalLik λ`, `n^{E, d ↦ b}` are the pooled counts of the consistent samples when
+where `M = dirichletMarginal λ` is the Dirichlet–multinomial marginal likelihood
+`M(k) = B(λ + k) / B(λ)`, `n^{E, d ↦ b}` are the pooled counts of the consistent samples when
 `E d` is set to `b`, and `n^{(d)}` are the counts of sample `d` alone.
 
 Source: W. V. Li, A. Zhao, S. Zhang and J. J. Li, *MSIQ: Joint Modeling of Multiple RNA-seq Samples
 for Accurate Isoform Quantification*, arXiv:1603.05915v3 (2017),
 <https://doi.org/10.48550/arXiv.1603.05915>, Section 2.5, (2.3), the odds of `E_d` as the ratio of
-the joint probabilities with `E_d = 1` and `E_d = 0`. -/
+the joint probabilities with `E_d = 1` and `E_d = 0`. This formula corrects the closed form printed
+in (2.3), which uses the Gamma-function quotients `B_1` and `B_0^{(d)}` in place of `M` and so drops
+the normalizations `1 / B(λ)`; they do not cancel, because the number of samples outside the
+consistent group changes with `E_d`. -/
 noncomputable def consistentOdds [DecidableEq D] (lam : Fin (n + 1) → ℝ) (Z : p.Origins)
     (E : D → Bool) (d : D) (γ : ℝ) : ℝ :=
-  γ / (1 - γ) * (marginalLik lam (p.pooledCounts Z (Function.update E d true)) /
-    (marginalLik lam (p.pooledCounts Z (Function.update E d false)) *
-      marginalLik lam (counts (Z d))))
+  γ / (1 - γ) * (dirichletMarginal lam (p.pooledCounts Z (Function.update E d true)) /
+    (dirichletMarginal lam (p.pooledCounts Z (Function.update E d false)) *
+      dirichletMarginal lam (counts (Z d))))
 
 /-- **Full conditional of a consistency indicator.** For `λ`, origins `Z`, indicators `E`, a
 sample `d` and `γ`, the probability that `E_d = 1` given everything else: the collapsed joint
@@ -439,65 +439,39 @@ theorem sum_consistencyPrior [DecidableEq D] (γ : ℝ) :
   rw [← Fintype.prod_sum fun (_ : D) (e : Bool) ↦ if e then γ else 1 - γ]
   simp
 
-/-- **Positivity of the marginal likelihood.** If `λ_j > 0` for every `j`, then
-`marginalLik λ k > 0` for all counts `k`.
-
-Source: W. V. Li, A. Zhao, S. Zhang and J. J. Li, *MSIQ: Joint Modeling of Multiple RNA-seq Samples
-for Accurate Isoform Quantification*, arXiv:1603.05915v3 (2017),
-<https://doi.org/10.48550/arXiv.1603.05915>, Section 2.5, the Dirichlet integral `B(λ)` for
-`λ_j > 0`. -/
-theorem marginalLik_pos {lam : Fin (n + 1) → ℝ} (hlam : ∀ j, 0 < lam j)
-    (k : Fin (n + 1) → ℕ) : 0 < marginalLik lam k :=
-  div_pos (multiBeta_pos (fun j ↦ by have := hlam j; positivity) (Nat.succ_ne_zero n))
-    (multiBeta_pos hlam (Nat.succ_ne_zero n))
-
-private theorem lintegral_prod_pow_dirichletMeasure {lam : Fin (n + 1) → ℝ}
-    (hlam : ∀ j, 0 < lam j) (k : Fin (n + 1) → ℕ) :
-    ∫⁻ θ, ∏ j, ENNReal.ofReal (θ j) ^ k j ∂dirichletMeasure lam =
-      ENNReal.ofReal (marginalLik lam k) := by
-  have : IsProbabilityMeasure (dirichletMeasure fun j ↦ lam j + k j) :=
-    isProbabilityMeasure_dirichletMeasure fun j ↦ by have := hlam j; positivity
-  have h := congrArg (fun μ : Measure (Fin (n + 1) → ℝ) ↦ μ Set.univ)
-    (withDensity_prod_pow_dirichletMeasure hlam k)
-  simp only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, smul_apply,
-    measure_univ, smul_eq_mul, mul_one] at h
-  rw [h, marginalLik]
-
 /-- **The marginal likelihood is a prior predictive probability.** If `λ_j > 0` for every `j`,
 then for every sequence `s` of `N` labels with counts `n(s)`,
 $$\frac{B(\lambda + n(s))}{B(\lambda)} = P(s),$$
-the probability of `s` when the label probabilities are drawn from `Dir(λ)` and the `N` labels
-are then drawn independently from them (`categoricalSeqKernel n N ∘ₘ dirichletMeasure λ`).
+where the left side is `dirichletMarginal λ n(s)` and `P(s)` is the probability of `s` when the
+label probabilities are drawn from `Dir(λ)` and the `N` labels are then drawn independently from
+them (`categoricalSeqKernel n N ∘ₘ dirichletMeasure λ`).
 
 Source: W. V. Li, A. Zhao, S. Zhang and J. J. Li, *MSIQ: Joint Modeling of Multiple RNA-seq Samples
 for Accurate Isoform Quantification*, arXiv:1603.05915v3 (2017),
 <https://doi.org/10.48550/arXiv.1603.05915>, Section 2.5, the Dirichlet integral used to integrate
 out `τ`. -/
-theorem ofReal_marginalLik {lam : Fin (n + 1) → ℝ} (hlam : ∀ j, 0 < lam j) {N : ℕ}
+theorem ofReal_dirichletMarginal {lam : Fin (n + 1) → ℝ} (hlam : ∀ j, 0 < lam j) {N : ℕ}
     (s : Fin N → Fin (n + 1)) :
-    ENNReal.ofReal (marginalLik lam (counts s)) =
+    ENNReal.ofReal (dirichletMarginal lam (counts s)) =
       (categoricalSeqKernel n N ∘ₘ dirichletMeasure lam) {s} := by
-  have : IsProbabilityMeasure (dirichletMeasure fun j ↦ lam j + counts s j) :=
-    isProbabilityMeasure_dirichletMeasure fun j ↦ by have := hlam j; positivity
-  rw [← withDensity_univ_eq_comp, withDensity_categoricalSeqKernel hlam, smul_apply,
-    measure_univ, smul_eq_mul, mul_one, marginalLik]
+  rw [comp_apply_singleton, ← lintegral_prod_pow_dirichletMeasure hlam]
+  refine lintegral_congr_ae ?_
+  filter_upwards [ae_mem_probVectors lam] with θ hθ
+  rw [categoricalSeqKernel_apply hθ, seqLikelihood_eq_prod_pow]
 
 private theorem lintegral_ofReal_mul_prod_pow {lam : Fin (n + 1) → ℝ} (hlam : ∀ j, 0 < lam j)
     (k : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
     ∫⁻ θ, ENNReal.ofReal (θ j) * ∏ j', ENNReal.ofReal (θ j') ^ k j' ∂dirichletMeasure lam =
-      ENNReal.ofReal (marginalLik lam k) *
+      ENNReal.ofReal (dirichletMarginal lam k) *
         ENNReal.ofReal ((lam j + k j) / ∑ j', (lam j' + k j')) := by
-  have hm : Measurable fun θ : Fin (n + 1) → ℝ ↦ ENNReal.ofReal (θ j) :=
-    ENNReal.measurable_ofReal.comp (measurable_pi_apply j)
-  calc ∫⁻ θ, ENNReal.ofReal (θ j) * ∏ j', ENNReal.ofReal (θ j') ^ k j' ∂dirichletMeasure lam
-      = ∫⁻ θ, ENNReal.ofReal (θ j) ∂(dirichletMeasure lam).withDensity
-          (fun θ ↦ ∏ j', ENNReal.ofReal (θ j') ^ k j') := by
-        rw [lintegral_withDensity_eq_lintegral_mul _ (measurable_prod_ofReal_pow k) hm]
-        simp only [Pi.mul_apply, mul_comm]
-    _ = _ := by
-        rw [withDensity_prod_pow_dirichletMeasure hlam k, lintegral_smul_measure,
-          lintegral_dirichletMeasure_apply (fun j' ↦ by have := hlam j'; positivity), smul_eq_mul,
-          marginalLik]
+  have h : ∀ θ : Fin (n + 1) → ℝ, ENNReal.ofReal (θ j) * ∏ j', ENNReal.ofReal (θ j') ^ k j' =
+      ∏ j', ENNReal.ofReal (θ j') ^ (k j' + if j' = j then 1 else 0) := fun θ ↦ by
+    simp only [pow_add, Finset.prod_mul_distrib, pow_ite, pow_one, pow_zero,
+      Finset.prod_ite_eq', Finset.mem_univ, ↓reduceIte]
+    ring
+  simp_rw [h]
+  rw [lintegral_prod_pow_dirichletMeasure hlam, dirichletMarginal_add_indicator hlam,
+    ENNReal.ofReal_mul (dirichletMarginal_pos hlam k).le, Finset.sum_add_distrib]
 
 /-- **The prior draws proportion vectors.** If `λ_j > 0` for every `j`, `a > 0` and `b > 0`, then
 for `paramPrior λ a b`-almost every parameter `((α, β), γ)`, `α` and every `β d` have positive
@@ -613,7 +587,7 @@ private theorem lintegral_inconsistent {lam : Fin (n + 1) → ℝ} (hlam : ∀ j
     (Z : p.Origins) (E : D → Bool) :
     ∫⁻ β, (∏ d, if E d then 1 else ∏ j, ENNReal.ofReal (β d j) ^ counts (Z d) j)
         ∂Measure.pi (fun _ : D ↦ dirichletMeasure lam) =
-      ∏ d, if E d then 1 else ENNReal.ofReal (marginalLik lam (counts (Z d))) := by
+      ∏ d, if E d then 1 else ENNReal.ofReal (dirichletMarginal lam (counts (Z d))) := by
   have : IsProbabilityMeasure (dirichletMeasure lam) := isProbabilityMeasure_dirichletMeasure hlam
   have hind := iIndepFun_pi (μ := fun _ : D ↦ dirichletMeasure lam)
     (X := fun d β ↦ if E d then (1 : ℝ≥0∞) else ∏ j, ENNReal.ofReal (β j) ^ counts (Z d) j)
@@ -675,7 +649,7 @@ private theorem lintegral_paramPrior_mul {lam : Fin (n + 1) → ℝ} (hlam : ∀
     ∫⁻ θ, F θ.1.1 * p.jointWeight Z E θ ∂paramPrior lam a b =
       ENNReal.ofReal (p.readLik Z) *
         (∫⁻ α, F α * ∏ j, ENNReal.ofReal (α j) ^ p.pooledCounts Z E j ∂dirichletMeasure lam) *
-        (∏ d, if E d then 1 else ENNReal.ofReal (marginalLik lam (counts (Z d)))) *
+        (∏ d, if E d then 1 else ENNReal.ofReal (dirichletMarginal lam (counts (Z d)))) *
         ENNReal.ofReal (beta (a + numConsistent E) (b + numInconsistent E) / beta a b) := by
   have : IsProbabilityMeasure (dirichletMeasure lam) := isProbabilityMeasure_dirichletMeasure hlam
   have : IsProbabilityMeasure (betaMeasure a b) := isProbabilityMeasureBeta ha hb
@@ -708,14 +682,14 @@ private theorem lintegral_paramPrior_mul {lam : Fin (n + 1) → ℝ} (hlam : ∀
 private theorem ofReal_collapsedLik {lam : Fin (n + 1) → ℝ} (hlam : ∀ j, 0 < lam j)
     (hlik : ∀ d i j, 0 ≤ p.lik d i j) (Z : p.Origins) (E : D → Bool) :
     ENNReal.ofReal (p.collapsedLik lam Z E) =
-      ENNReal.ofReal (p.readLik Z) * ENNReal.ofReal (marginalLik lam (p.pooledCounts Z E)) *
-        ∏ d, if E d then 1 else ENNReal.ofReal (marginalLik lam (counts (Z d))) := by
+      ENNReal.ofReal (p.readLik Z) * ENNReal.ofReal (dirichletMarginal lam (p.pooledCounts Z E)) *
+        ∏ d, if E d then 1 else ENNReal.ofReal (dirichletMarginal lam (counts (Z d))) := by
   have hrl : 0 ≤ p.readLik Z :=
     Finset.prod_nonneg fun d _ ↦ Finset.prod_nonneg fun i _ ↦ hlik d i _
-  have hfac : ∀ d, 0 ≤ (if E d then 1 else marginalLik lam (counts (Z d))) := fun d ↦ by
+  have hfac : ∀ d, 0 ≤ (if E d then 1 else dirichletMarginal lam (counts (Z d))) := fun d ↦ by
     split_ifs
-    exacts [zero_le_one, (marginalLik_pos hlam _).le]
-  rw [collapsedLik, ENNReal.ofReal_mul (mul_nonneg hrl (marginalLik_pos hlam _).le),
+    exacts [zero_le_one, (dirichletMarginal_pos hlam _).le]
+  rw [collapsedLik, ENNReal.ofReal_mul (mul_nonneg hrl (dirichletMarginal_pos hlam _).le),
     ENNReal.ofReal_mul hrl, ENNReal.ofReal_prod_of_nonneg fun d _ ↦ hfac d]
   congr 1
   refine Finset.prod_congr rfl fun d _ ↦ ?_
@@ -731,9 +705,9 @@ theorem collapsedLik_nonneg {lam : Fin (n + 1) → ℝ} (hlam : ∀ j, 0 < lam j
     (hlik : ∀ d i j, 0 ≤ p.lik d i j) (Z : p.Origins) (E : D → Bool) :
     0 ≤ p.collapsedLik lam Z E := by
   refine mul_nonneg (mul_nonneg (Finset.prod_nonneg fun d _ ↦ Finset.prod_nonneg fun i _ ↦
-    hlik d i _) (marginalLik_pos hlam _).le) (Finset.prod_nonneg fun d _ ↦ ?_)
+    hlik d i _) (dirichletMarginal_pos hlam _).le) (Finset.prod_nonneg fun d _ ↦ ?_)
   split_ifs
-  exacts [zero_le_one, (marginalLik_pos hlam _).le]
+  exacts [zero_le_one, (dirichletMarginal_pos hlam _).le]
 
 /-- **Integrating out the proportions.** If `λ_j > 0` for every `j` and `h_{i,j}^{(d)} ≥ 0` for
 all `d`, `i`, `j`, then for origins `Z`, indicators `E` and every real `γ`, the integral of
@@ -902,7 +876,8 @@ sample `d`, the collapsed joint probability with `E d` set to `true` divided by 
 
 Source: W. V. Li, A. Zhao, S. Zhang and J. J. Li, *MSIQ: Joint Modeling of Multiple RNA-seq Samples
 for Accurate Isoform Quantification*, arXiv:1603.05915v3 (2017),
-<https://doi.org/10.48550/arXiv.1603.05915>, Section 2.5, (2.3). -/
+<https://doi.org/10.48550/arXiv.1603.05915>, Section 2.5, (2.3), with the odds corrected as stated
+at `ReadData.consistentOdds`. -/
 theorem collapsedJoint_update_div [DecidableEq D] {lam : Fin (n + 1) → ℝ}
     (hlam : ∀ j, 0 < lam j) (Z : p.Origins) (hZ : p.readLik Z ≠ 0) (E : D → Bool) (d : D)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
@@ -912,24 +887,24 @@ theorem collapsedJoint_update_div [DecidableEq D] {lam : Fin (n + 1) → ℝ}
   have hrest : ∀ b : Bool, ∀ (f : Bool → D → ℝ),
       ∏ x ∈ univ.erase d, f (Function.update E d b x) x = ∏ x ∈ univ.erase d, f (E x) x :=
     fun b f ↦ Finset.prod_congr rfl fun x hx ↦ by rw [Function.update_of_ne (ne_of_mem_erase hx)]
-  set R₁ := ∏ x ∈ univ.erase d, (if E x then 1 else marginalLik lam (counts (Z x))) with hR₁
+  set R₁ := ∏ x ∈ univ.erase d, (if E x then 1 else dirichletMarginal lam (counts (Z x))) with hR₁
   set R₂ := ∏ x ∈ univ.erase d, (if E x then γ else 1 - γ) with hR₂
   have hR₁0 : R₁ ≠ 0 := Finset.prod_ne_zero_iff.mpr fun x _ ↦ by
     split_ifs
-    exacts [one_ne_zero, (marginalLik_pos hlam _).ne']
+    exacts [one_ne_zero, (dirichletMarginal_pos hlam _).ne']
   have hR₂0 : R₂ ≠ 0 := Finset.prod_ne_zero_iff.mpr fun x _ ↦ by
     split_ifs
     exacts [hγ0.ne', (sub_pos.mpr hγ1).ne']
   have hsplit : ∀ b : Bool, p.collapsedJoint lam Z (Function.update E d b) γ =
-      p.readLik Z * marginalLik lam (p.pooledCounts Z (Function.update E d b)) *
-        ((if b then 1 else marginalLik lam (counts (Z d))) * R₁) *
+      p.readLik Z * dirichletMarginal lam (p.pooledCounts Z (Function.update E d b)) *
+        ((if b then 1 else dirichletMarginal lam (counts (Z d))) * R₁) *
           ((if b then γ else 1 - γ) * R₂) := fun b ↦ by
     rw [collapsedJoint, collapsedLik, consistencyPrior, ← Finset.mul_prod_erase _ _ (mem_univ d),
       ← Finset.mul_prod_erase _ _ (mem_univ d), Function.update_self,
-      hrest b fun e x ↦ if e then 1 else marginalLik lam (counts (Z x)),
+      hrest b fun e x ↦ if e then 1 else dirichletMarginal lam (counts (Z x)),
       hrest b fun e x ↦ if e then γ else 1 - γ]
-  have h1 := marginalLik_pos hlam (p.pooledCounts Z (Function.update E d false))
-  have h2 := marginalLik_pos hlam (counts (Z d))
+  have h1 := dirichletMarginal_pos hlam (p.pooledCounts Z (Function.update E d false))
+  have h2 := dirichletMarginal_pos hlam (counts (Z d))
   have h3 : (1 - γ) ≠ 0 := (sub_pos.mpr hγ1).ne'
   rw [hsplit, hsplit, consistentOdds]
   simp only [↓reduceIte, Bool.false_eq_true]
@@ -943,7 +918,8 @@ probability that `E_d = 1` given everything else is `o / (1 + o)` with
 
 Source: W. V. Li, A. Zhao, S. Zhang and J. J. Li, *MSIQ: Joint Modeling of Multiple RNA-seq Samples
 for Accurate Isoform Quantification*, arXiv:1603.05915v3 (2017),
-<https://doi.org/10.48550/arXiv.1603.05915>, Section 2.5, (2.3). -/
+<https://doi.org/10.48550/arXiv.1603.05915>, Section 2.5, (2.3), with the odds corrected as stated
+at `ReadData.consistentOdds`. -/
 theorem consistentConditional_eq [DecidableEq D] {lam : Fin (n + 1) → ℝ}
     (hlam : ∀ j, 0 < lam j) (hlik : ∀ d i j, 0 ≤ p.lik d i j) (Z : p.Origins)
     (hZ : p.readLik Z ≠ 0) (E : D → Bool) (d : D) {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
@@ -952,10 +928,10 @@ theorem consistentConditional_eq [DecidableEq D] {lam : Fin (n + 1) → ℝ}
   have hrl : 0 < p.readLik Z := lt_of_le_of_ne
     (Finset.prod_nonneg fun d _ ↦ Finset.prod_nonneg fun i _ ↦ hlik d i _) (Ne.symm hZ)
   have hJ0 : 0 < p.collapsedJoint lam Z (Function.update E d false) γ := by
-    refine mul_pos (mul_pos (mul_pos hrl (marginalLik_pos hlam _))
+    refine mul_pos (mul_pos (mul_pos hrl (dirichletMarginal_pos hlam _))
       (Finset.prod_pos fun x _ ↦ ?_)) (Finset.prod_pos fun x _ ↦ ?_)
     · split_ifs
-      exacts [one_pos, marginalLik_pos hlam _]
+      exacts [one_pos, dirichletMarginal_pos hlam _]
     · split_ifs
       exacts [hγ0, sub_pos.mpr hγ1]
   have h := p.collapsedJoint_update_div hlam Z hZ E d hγ0 hγ1
@@ -964,7 +940,8 @@ theorem consistentConditional_eq [DecidableEq D] {lam : Fin (n + 1) → ℝ}
   have hodds : 0 ≤ p.consistentOdds lam Z E d γ := by
     unfold consistentOdds
     exact mul_nonneg (div_nonneg hγ0.le (sub_pos.mpr hγ1).le) (div_nonneg
-      (marginalLik_pos hlam _).le (mul_pos (marginalLik_pos hlam _) (marginalLik_pos hlam _)).le)
+      (dirichletMarginal_pos hlam _).le
+      (mul_pos (dirichletMarginal_pos hlam _) (dirichletMarginal_pos hlam _)).le)
   field_simp
   ring
 
