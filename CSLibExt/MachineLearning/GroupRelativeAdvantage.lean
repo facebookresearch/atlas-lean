@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.Moments.Variance
 public import MathlibExt.Probability.FiniteProbability
+public import MathlibExt.Probability.Statistics.SampleStandardize
 
 /-!
 # Group-relative advantage
@@ -49,9 +50,11 @@ family through its coercion `⇑κ`.
   `(r i - r̄) / s` of the rewards, with `x / 0 = 0` for a group of equal rewards.
 * `sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage`: for `s² + ε > 0`, with the divisor
   `G - 1` in the empirical variance, the estimate is multiplied by
-  `√((s² + ε) / (G / (G - 1) * s² + ε))`, a factor that depends on `G`, `s` and `ε` only;
-  `sub_div_sqrt_sampleVarUnbiased_eq_mul_groupAdvantage_zero` gives the factor `√((G - 1) / G)`
-  for `ε = 0` and `s > 0`.
+  `√((s² + ε) / (G / (G - 1) * s² + ε))`, a factor that depends on `G`, `s` and `ε` only. For
+  `ε = 0` the estimate with the divisor `G - 1` is the sample z-score `sampleZScore r i`, and
+  `sampleZScore_eq_mul_groupAdvantage_zero` gives the factor `√((G - 1) / G)`, for `s > 0` and,
+  both sides being `0`, for `s = 0`; it rests on
+  `MathlibExt.Probability.FiniteProbability.sampleZScore_eq_mul_standardize`.
 * `integral_populationAdvantage`, `integral_populationAdvantage_sq`: for an integrable reward under
   a probability measure the population advantage has mean `0`. For an a.e.-measurable reward and
   `ε ≥ 0`, the Bochner integral of its square is `σ² / (σ² + ε)`, an identity of totalized values:
@@ -77,7 +80,8 @@ family through its coercion `⇑κ`.
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
-open MathlibExt.Probability.FiniteProbability (sampleMean sampleVar sampleVarUnbiased standardize)
+open MathlibExt.Probability.FiniteProbability (sampleMean sampleVar sampleVarUnbiased standardize
+  sampleZScore)
 
 namespace Cslib.MachineLearning.GroupRelativeAdvantage
 
@@ -213,18 +217,6 @@ theorem groupAdvantage_zero_eq_standardize (r : ι → ℝ) : groupAdvantage r 0
   funext i
   simp [groupAdvantage, standardize]
 
--- The empirical variance with divisor `G - 1` is `G / (G - 1)` times the one with divisor `G`.
-private theorem sampleVarUnbiased_eq_mul_sampleVar (r : ι → ℝ) :
-    sampleVarUnbiased r = Fintype.card ι / (Fintype.card ι - 1) * sampleVar r := by
-  rw [MathlibExt.Probability.FiniteProbability.sampleVarUnbiased_eq_sum_div,
-    MathlibExt.Probability.FiniteProbability.sampleVar]
-  rcases eq_or_ne (Fintype.card ι : ℝ) 0 with hG | hG
-  · have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by exact_mod_cast hG)
-    simp
-  · rw [div_mul_eq_mul_div]
-    congr 1
-    field_simp
-
 -- With the divisor `G - 1` in the empirical variance, the estimate is multiplied by the factor
 -- `√((s² + ε) / (G / (G - 1) * s² + ε))`, which depends on `G`, `s` and `ε` only.
 theorem sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage (r : ι → ℝ) {ε : ℝ}
@@ -232,26 +224,19 @@ theorem sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage (r : ι → ℝ
     (r i - sampleMean r) / √(sampleVarUnbiased r + ε) =
       √((sampleVar r + ε) / (Fintype.card ι / (Fintype.card ι - 1) * sampleVar r + ε)) *
         groupAdvantage r ε i := by
-  rw [groupAdvantage, ← sampleVarUnbiased_eq_mul_sampleVar, Real.sqrt_div hε.le]
+  rw [groupAdvantage,
+    ← MathlibExt.Probability.FiniteProbability.sampleVarUnbiased_eq_mul_sampleVar,
+    Real.sqrt_div hε.le]
   have hs : √(sampleVar r + ε) ≠ 0 := (Real.sqrt_pos.mpr hε).ne'
   field_simp
 
--- For `ε = 0` and `s > 0`, the divisor `G - 1` multiplies the estimate by `√((G - 1) / G)`.
-theorem sub_div_sqrt_sampleVarUnbiased_eq_mul_groupAdvantage_zero (r : ι → ℝ)
-    (hs : 0 < sampleVar r) (i : ι) :
-    (r i - sampleMean r) / √(sampleVarUnbiased r) =
-      √((Fintype.card ι - 1) / Fintype.card ι) * groupAdvantage r 0 i := by
-  have h := sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage r (ε := 0)
-    (by simpa using hs) i
-  rw [add_zero, add_zero, add_zero] at h
-  rw [h]
-  congr 2
-  have : Nonempty ι := ⟨i⟩
-  have hG : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  rcases eq_or_ne ((Fintype.card ι : ℝ) - 1) 0 with h1 | h1
-  · rw [h1]
-    simp
-  · field_simp
+-- For `ε = 0` the estimate with the divisor `G - 1` is the sample z-score `sampleZScore r i`, and
+-- it is `√((G - 1) / G)` times the estimate: exactly that factor for `s > 0`, as the page says,
+-- and also for `s = 0`, where both are `0`.
+theorem sampleZScore_eq_mul_groupAdvantage_zero (r : ι → ℝ) (i : ι) :
+    sampleZScore r i = √((Fintype.card ι - 1) / Fintype.card ι) * groupAdvantage r 0 i := by
+  rw [groupAdvantage_zero_eq_standardize,
+    MathlibExt.Probability.FiniteProbability.sampleZScore_eq_mul_standardize]
 
 end Group
 
