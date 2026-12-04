@@ -32,10 +32,11 @@ at the true request `T`, never at the reported one.
   nothing, zero losing payment, critical winning price.
 * `criticalPrice_nonneg`, `criticalPrice_le_of_mem`: a winning price is nonnegative and at most
   the winning bid.
-* `criticalPrice_le_criticalPrice`: nested thresholds; shrinking a nonempty request never
-  raises its critical price.
-* `mem_winSet_of_criticalPrice_lt`, `notMem_winSet_of_lt_criticalPrice`: strict comparisons
-  with the critical price decide winning and losing.
+* `criticalPrice_le_criticalPrice`: if the original request can win and winning is monotone
+  under shrinking, a nonempty subrequest has no higher critical price.
+* `mem_winSet_of_criticalPrice_lt`, `notMem_winSet_of_lt_criticalPrice`: bidding below the cutoff
+  loses. Bidding strictly above it wins if the request can win and bidding is monotone. A
+  never-winning request has no finite offer; its real-valued infimum is never charged.
 * `utility_le_truthful` (Lehmann, O'Callaghan and Shoham, Theorem 9.6): if winning is
   monotone in the bid and under shrinking a nonempty request, truthful reporting of both the
   request and the value is a dominant strategy. `truthful_utility_nonneg` is individual
