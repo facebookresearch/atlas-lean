@@ -192,15 +192,21 @@ private theorem chosenResolution_isoRightDerivedToHomotopyCategoryObj
     (F : C ⥤ D) [F.Additive] (Y : C) :
     (injectiveResolution Y).isoRightDerivedToHomotopyCategoryObj F = Iso.refl _ := by
   unfold InjectiveResolution.isoRightDerivedToHomotopyCategoryObj
+  let A := (injectiveResolutions C).obj Y
+  let G := F.mapHomotopyCategory (ComplexShape.up ℕ)
+  let φ : G.obj A ⟶ G.obj A :=
+    (F.mapHomotopyCategoryFactors (ComplexShape.up ℕ)).hom.app
+      (injectiveResolution Y).cocomplex
   apply Iso.ext
-  change (F.mapHomotopyCategory (ComplexShape.up ℕ)).map
-      (injectiveResolution Y).iso.hom ≫
-        (F.mapHomotopyCategoryFactors (ComplexShape.up ℕ)).hom.app
-          (injectiveResolution Y).cocomplex = 𝟙 _
-  have hι : (injectiveResolution Y).iso.hom = 𝟙 _ :=
+  change G.map (X := A) (Y := A) ((injectiveResolution Y).iso.hom : A ⟶ A) ≫ φ = 𝟙 _
+  have hι : ((injectiveResolution Y).iso.hom : A ⟶ A) = 𝟙 A :=
     congrArg Iso.hom (chosenResolution_iso_refl Y)
-  rw [hι, Functor.map_id, Category.id_comp]
-  exact Functor.mapHomotopyCategoryFactors_hom_app F (injectiveResolution Y).cocomplex
+  have hmap : G.map (X := A) (Y := A) ((injectiveResolution Y).iso.hom : A ⟶ A) =
+      𝟙 (G.obj A) :=
+    (congrArg (fun f : A ⟶ A => G.map (X := A) (Y := A) f) hι).trans (G.map_id A)
+  exact (congrArg (fun f : G.obj A ⟶ G.obj A => f ≫ φ) hmap).trans
+    ((Category.id_comp φ).trans
+      (Functor.mapHomotopyCategoryFactors_hom_app F (injectiveResolution Y).cocomplex))
 
 private theorem chosenResolution_isoRightDerivedObj
     (F : C ⥤ D) [F.Additive] (Y : C) (n : ℕ) :
@@ -209,15 +215,23 @@ private theorem chosenResolution_isoRightDerivedObj
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
           (injectiveResolution Y).cocomplex) := by
   unfold InjectiveResolution.isoRightDerivedObj
+  let A := F.rightDerivedToHomotopyCategory.obj Y
+  let H := HomotopyCategory.homologyFunctor D (ComplexShape.up ℕ) n
+  let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
+    (injectiveResolution Y).cocomplex
+  let φ : H.obj A ⟶ K.homology n :=
+    (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℕ) n).hom.app K
   apply Iso.ext
-  change (HomotopyCategory.homologyFunctor D (ComplexShape.up ℕ) n).map
-      ((injectiveResolution Y).isoRightDerivedToHomotopyCategoryObj F).hom ≫
-        (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℕ) n).hom.app
-          ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
-            (injectiveResolution Y).cocomplex) = _
-  have hσ : ((injectiveResolution Y).isoRightDerivedToHomotopyCategoryObj F).hom = 𝟙 _ :=
+  change H.map (X := A) (Y := A)
+      (((injectiveResolution Y).isoRightDerivedToHomotopyCategoryObj F).hom : A ⟶ A) ≫ φ = φ
+  have hσ : (((injectiveResolution Y).isoRightDerivedToHomotopyCategoryObj F).hom : A ⟶ A) =
+      𝟙 A :=
     congrArg Iso.hom (chosenResolution_isoRightDerivedToHomotopyCategoryObj F Y)
-  rw [hσ, Functor.map_id, Category.id_comp]
+  have hmap : H.map (X := A) (Y := A)
+      (((injectiveResolution Y).isoRightDerivedToHomotopyCategoryObj F).hom : A ⟶ A) =
+        𝟙 (H.obj A) :=
+    (congrArg (fun f : A ⟶ A => H.map (X := A) (Y := A) f) hσ).trans (H.map_id A)
+  exact (congrArg (fun f : H.obj A ⟶ H.obj A => f ≫ φ) hmap).trans (Category.id_comp φ)
 
 /-- The existing right-derived postcomposition comparison, evaluated on the chosen
 injective resolution, uses its two resolution comparisons and the actual
