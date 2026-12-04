@@ -102,11 +102,12 @@ noncomputable def subadditivePair : CoopGame (Fin 2) where
   empty := by
     simp only [Set.empty_ne_singleton, or_self, ite_false]
 
-theorem subadditivePair_charFun_singleton (i : Fin 2) : subadditivePair.charFun {i} = 1 := by
+private theorem subadditivePair_charFun_singleton (i : Fin 2) :
+    subadditivePair.charFun {i} = 1 := by
   simp only [subadditivePair]
   rcases (by decide : ∀ j : Fin 2, j = 0 ∨ j = 1) i with rfl | rfl <;> simp
 
-theorem subadditivePair_charFun_univ : subadditivePair.charFun Set.univ = 0 := by
+private theorem subadditivePair_charFun_univ : subadditivePair.charFun Set.univ = 0 := by
   have h0 : (Set.univ : Set (Fin 2)) ≠ {0} := fun h => by
     have := h ▸ Set.mem_univ (1 : Fin 2)
     simp at this
@@ -115,8 +116,7 @@ theorem subadditivePair_charFun_univ : subadditivePair.charFun Set.univ = 0 := b
     simp at this
   simp only [subadditivePair, h0, h1, or_self, ite_false]
 
-/-- **The Shapley value of `subadditivePair` is `(0, 0)`**, computed by the two-player formula
-from the worth table. -/
+/-- The Shapley value of `subadditivePair` is `(0, 0)`. -/
 theorem shapleyFormula_subadditivePair : shapleyFormula subadditivePair = 0 := by
   funext i
   rw [shapleyFormula_fin_two, subadditivePair_charFun_singleton,
@@ -124,26 +124,12 @@ theorem shapleyFormula_subadditivePair : shapleyFormula subadditivePair = 0 := b
     subadditivePair_charFun_univ]
   norm_num
 
-/-- **The Shapley value need not be individually rational.** In `subadditivePair` each player is
-paid `0`, below its standalone worth `1`. -/
-theorem shapleyFormula_subadditivePair_lt (i : Fin 2) :
+private theorem shapleyFormula_subadditivePair_lt (i : Fin 2) :
     shapleyFormula subadditivePair i < subadditivePair.charFun {i} := by
   rw [shapleyFormula_subadditivePair, subadditivePair_charFun_singleton]
   norm_num
 
-/-- The singleton weights on two players are balanced. -/
-theorem isBalancedWeights_singletons :
-    IsBalancedWeights (fun S : Finset (Fin 2) => if S.card = 1 then (1 : ℝ) else 0) := by
-  refine ⟨by simp, fun S => by split_ifs <;> norm_num, fun j => ?_⟩
-  rw [← sum_filter]
-  have hc : ((univ.filter (j ∈ ·)).filter fun S : Finset (Fin 2) => S.card = 1).card = 1 := by
-    revert j
-    decide
-  rw [sum_const, hc]
-  norm_num
-
-/-- **The singleton weights give `subadditivePair` the positive balanced gap `2 > 0`.** -/
-theorem subadditivePair_balancedGap :
+private theorem subadditivePair_balancedGap :
     subadditivePair.charFun Set.univ <
       ∑ S : Finset (Fin 2), (if S.card = 1 then (1 : ℝ) else 0) * subadditivePair.charFun ↑S := by
   have hterm (S : Finset (Fin 2)) :
@@ -157,15 +143,16 @@ theorem subadditivePair_balancedGap :
   rw [sum_congr rfl fun S _ => hterm S, ← sum_filter, sum_const, hc, subadditivePair_charFun_univ]
   norm_num
 
-/-- **The core of `subadditivePair` is empty**: its positive balanced gap shows that the game is
-not balanced, so the Bondareva–Shapley theorem rules out a core allocation. -/
+/-- No allocation belongs to the core of `subadditivePair`. -/
 theorem not_exists_isCoreAllocation_subadditivePair :
-    ¬ ∃ x, IsCoreAllocation subadditivePair x := fun h =>
-  absurd ((isBalanced_iff_forall_isBalancedWeights _).1 ((bondareva_shapley _).1 h) _
-    isBalancedWeights_singletons) (not_le.mpr subadditivePair_balancedGap)
+    ¬ ∃ x, IsCoreAllocation subadditivePair x := by
+  intro h
+  let B := univ.filter (fun S : Finset (Fin 2) => S.card = 1)
+  have hw := isBalancedWeights_indicator (B := B) (by decide) (by decide)
+  have hb := (isBalanced_iff_forall_isBalancedWeights _).1 ((bondareva_shapley _).1 h) _ hw
+  exact (not_le.mpr subadditivePair_balancedGap) (by simpa [B] using hb)
 
-/-- **Some game has a Shapley value that is not individually rational**: in `subadditivePair`,
-player `0` receives less than its standalone worth. -/
+/-- Some two-player game's Shapley value pays a player less than its standalone worth. -/
 theorem exists_shapleyFormula_lt_charFun_singleton :
     ∃ (v : CoopGame (Fin 2)) (i : Fin 2), shapleyFormula v i < v.charFun {i} :=
   ⟨subadditivePair, 0, shapleyFormula_subadditivePair_lt 0⟩
