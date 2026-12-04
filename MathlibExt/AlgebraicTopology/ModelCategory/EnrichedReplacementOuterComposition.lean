@@ -139,6 +139,51 @@ private theorem compose_outer {X₀ X Y Z Z₁ : C} (f : X₀ ⟶ X) (g : Z ⟶ 
       rw [← tensorHom_comp_tensorHom_assoc, compose_chart]
     _ = _ := (Category.assoc _ _ _).symm
 
+private theorem compose_target_original (X Y : HC) {Z Z' : C} (g : Z ⟶ Z') :
+    @eComp HV _ _ HC (enrichment q r h) X Y ((γC).obj Z) ≫
+        ((derived q r h).obj (op X)).map ((γC).map g) =
+      (((derived q r h).obj (op X)).obj Y ◁ ((derived q r h).obj (op Y)).map ((γC).map g)) ≫
+        @eComp HV _ _ HC (enrichment q r h) X Y ((γC).obj Z') := by
+  let objects := Localization.Construction.objEquiv (weakEquivalences C)
+  obtain ⟨X, rfl⟩ := objects.surjective X
+  obtain ⟨Y, rfl⟩ := objects.surjective Y
+  have identity (T : C) : src q r h (𝟙 X) T = 𝟙 _ := by
+    dsimp only [src]
+    rw [(γC).map_id]
+    change ((derived q r h).map (𝟙 (op ((γC).obj X)))).app ((γC).obj T) = _
+    rw [(derived q r h).map_id, NatTrans.id_app]
+  have result := compose_outer q r h (Y := Y) (𝟙 X) g
+  rw [identity Z, identity Y] at result
+  have cleaned := (congrArg (compose q r h X Y Z ≫ ·)
+    (Category.id_comp (tgt q r h X g))).symm.trans result
+  rw [id_tensorHom] at cleaned
+  exact cleaned
+
+/-- Chosen composition is natural in the target along every ordinary localized arrow.
+The natural transformation is descended from its checked original-generator equation. -/
+theorem chosenComposition_target (X Y : HC) {Z Z' : HC} (g : Z ⟶ Z') :
+    @eComp HV _ _ HC (enrichment q r h) X Y Z ≫ ((derived q r h).obj (op X)).map g =
+      (((derived q r h).obj (op X)).obj Y ◁ ((derived q r h).obj (op Y)).map g) ≫
+        @eComp HV _ _ HC (enrichment q r h) X Y Z' := by
+  let F := (derived q r h).obj (op Y) ⋙ tensorLeft (((derived q r h).obj (op X)).obj Y)
+  let G := (derived q r h).obj (op X)
+  let component (T : HC) := @eComp HV _ _ HC (enrichment q r h) X Y T
+  let raw : (γC ⋙ F) ⟶ (γC ⋙ G) :=
+    { app := fun T => component ((γC).obj T)
+      naturality := fun _ _ f => (compose_target_original q r h X Y f).symm }
+  let : Localization.Lifting γC (weakEquivalences C) (γC ⋙ F) F := ⟨Iso.refl _⟩
+  let : Localization.Lifting γC (weakEquivalences C) (γC ⋙ G) G := ⟨Iso.refl _⟩
+  let chosen := Localization.liftNatTrans γC (weakEquivalences C) (γC ⋙ F) (γC ⋙ G) F G raw
+  have read (T : HC) : chosen.app T = component T := by
+    obtain ⟨T, rfl⟩ := (Localization.Construction.objEquiv (weakEquivalences C)).surjective T
+    have eq := Localization.liftNatTrans_app γC (weakEquivalences C) (γC ⋙ F) (γC ⋙ G) F G raw T
+    change chosen.app ((γC).obj T) = 𝟙 _ ≫ component ((γC).obj T) ≫ 𝟙 _ at eq
+    rw [Category.id_comp, Category.comp_id] at eq
+    exact eq
+  have eq := (chosen.naturality g).symm
+  rw [read Z, read Z'] at eq
+  exact eq
+
 /-- Sliding the actual middle generator across the chosen composition. The middle arrow is
 arbitrary; invertibility is needed only when using this equation to transport an equality. -/
 theorem chosenComposition_middle (X Z : C) {Y Y' : C} (f : Y ⟶ Y') :
