@@ -8,13 +8,15 @@ $$
 
 where $\chi_{\operatorname{Res}_H^G V}$ is the restriction of $\chi_V$ to $H$. Both sides equal $\dim \operatorname{Hom}_G(V, \operatorname{Ind}_H^G W) = \dim \operatorname{Hom}_H(\operatorname{Res}_H^G V, W)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Coinduced (induced) representation](induced-representation.md), for $\operatorname{Ind}_H^G W$
 - [Character of a representation](../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md), for characters
 - [Class functions on a group](../irreducible-characters-and-class-functions/is-class-function.md), for class functions
 
-## Proof depends on
+Proof prerequisites:
 
 - [Frobenius reciprocity: a linear isomorphism between restriction and coinduction hom spaces](frobenius-reciprocity.md), for the equality of the dimensions of the two spaces of intertwiners, through a $k$-linear isomorphism
 - [Character values at inverses are complex conjugates](../../../RepresentationTheory/finite-group-representations/characters-of-representations/char-inv-eq-conj.md), to pass from the form with $\chi(g^{-1})$ to the Hermitian inner product

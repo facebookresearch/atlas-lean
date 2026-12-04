@@ -16,7 +16,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
-/-! # Exact regressions for Adegoke's Bernstein identity -/
+/-! # Exact regressions for Adegoke's Bernstein and alternating identities -/
 
 open Finset MetaMathlibExt
 open Complex (Gamma I)
@@ -88,6 +88,39 @@ example (x : ℂ) :
   norm_num [Finset.sum_range_succ, gammaBinom_at_zero (-(1 / 4)) (by norm_num [Complex.div_ofNat_re])]
     at h
   exact h
+
+-- At v = 0 the weights are ordinary binomial coefficients.
+private noncomputable def alternatingLhs (n : ℕ) (x : ℂ) : ℂ :=
+  ∑ k ∈ range (n + 1),
+    (-1) ^ (n - k) * (n.choose k : ℂ) / 2 ^ k * gammaBinom (2 * k) ((2 * k) / 2) *
+      (gammaBinom k 0)⁻¹ * (1 - x) ^ (n - k)
+
+-- Compute the degree-two alternating sum independently at x = 0. The last even term survives.
+example : alternatingLhs 2 0 = 1 / 2 := by
+  norm_num [alternatingLhs, Finset.sum_range_succ, gammaBinom, Nat.factorial]
+
+example : alternatingLhs 2 0 = 1 / 2 := by
+  have h := knuth_poly_gammaBinom_one_sub_pow 2 0 (by norm_num) 0
+  simp only [Complex.ofReal_zero, add_zero, zero_div] at h
+  rw [alternatingLhs, h]
+  norm_num [Finset.sum_range_succ, gammaBinom, Nat.factorial]
+
+-- At x = -1 the odd-degree result is x^3 + 3x/2; the alternating sum is -8 + 12 - 9 + 5/2.
+example : alternatingLhs 3 (-1) = -(5 / 2) := by
+  norm_num [alternatingLhs, Finset.sum_range_succ, gammaBinom, Nat.factorial]
+
+example : alternatingLhs 3 (-1) = -(5 / 2) := by
+  have h := knuth_poly_gammaBinom_one_sub_pow 3 0 (by norm_num) (-1)
+  simp only [Complex.ofReal_zero, add_zero, zero_div] at h
+  rw [alternatingLhs, h]
+  norm_num [Finset.sum_range_succ, gammaBinom, Nat.factorial]
+
+-- Dropping the sign would give 8 + 12 + 9 + 5/2, not the odd-degree value.
+example :
+    (∑ k ∈ range (3 + 1),
+      ((3 : ℕ).choose k : ℂ) / 2 ^ k * gammaBinom (2 * k) ((2 * k) / 2) *
+        (gammaBinom k 0)⁻¹ * (1 - (-1 : ℂ)) ^ (3 - k)) ≠ -(5 / 2) := by
+  norm_num [Finset.sum_range_succ, gammaBinom, Nat.factorial]
 
 section WeightedAlternating
 
