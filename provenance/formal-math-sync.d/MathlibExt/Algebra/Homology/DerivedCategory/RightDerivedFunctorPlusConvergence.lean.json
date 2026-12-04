@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusConvergence.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "df3ab98fe6a2d411fbb3316a09cf6864177beff174874e86f03a4262249c5eca",
-      "rationale": "ATLAS adds its copyright notice to the bounded-below truncation sequence support, computed stabilization bound, actual restriction-kernel filtration, and natural infinity-to-graded comparison; finite truncation endpoints are cast after integer arithmetic, the actual adjacent differential indices and restriction-kernel cuts are reduced explicitly, and limit existence is applied to the same native page tower."
+      "published_sha256": "0046bf4e85105c93ddc361709b312c9e92a22508d229785c3499583c5d90d9a1",
+      "rationale": "ATLAS adds its copyright notice to the bounded-below truncation sequence support, computed stabilization bound, actual restriction-kernel filtration, and natural infinity-to-graded comparison. The graded abbreviation uses the same native kernel quotient at the original cuts n-(p+1)+1 and n-p+1, preserving the original cokernel formula while keeping its dependent subobject ambient coherent; the actual maps use those identical cuts, and the native tower starting bound is reduced consistently in the limit naturality proof."
     }
   ]
 }

@@ -61,8 +61,8 @@ theorem rightDerivedFunctorPlusFiltration_antitone (K : DerivedCategory.Plus C) 
 
 /-- The associated graded of the actual cohomology filtration. -/
 abbrev rightDerivedFunctorPlusGraded (K : DerivedCategory.Plus C) (n p : ℤ) : D :=
-  cokernel (Subobject.ofLE _ _
-    (F.rightDerivedFunctorPlusFiltration_antitone K n (show p ≤ p + 1 by omega)))
+  (F.rightDerivedFunctorPlusSpectralObject K).stableIntervalKernelGraded n
+    (show ((n - (p + 1) + 1 : ℤ) : EInt) ≤ ((n - p + 1 : ℤ) : EInt) by simp; omega)
 
 /-- A lower omitted interval vanishes when its upper cut lies below the
 actual cohomological lower bound on `K`. -/
@@ -201,12 +201,7 @@ def rightDerivedFunctorPlusPageGradedIso
     (F.isZero_rightDerivedFunctorPlus_upperInterval K (p + q - 1) (q + r - 1) (by omega))
   have hcut : p + q - p + 1 = q + 1 := by omega
   have hcut' : p + q - (p + 1) + 1 = q := by omega
-  dsimp only [rightDerivedFunctorPlusGraded, rightDerivedFunctorPlusFiltration]
-  rw [hcut', hcut]
-  simpa only [Y, stableIntervalKernelGraded, stableIntervalAbutment, stableIntervalFull,
-    rightDerivedFunctorPlusSpectralObject_H_obj,
-    Triangulated.TStructure.eTruncGE_obj_bot, Triangulated.TStructure.eTruncLT_obj_top,
-    Functor.id_obj] using
+  simpa only [rightDerivedFunctorPlusGraded, stableIntervalKernelGraded, Y, hcut, hcut'] using
     (F.rightDerivedFunctorPlusPageIntervalIso K r hr p q ≪≫ e)
 
 /-- The canonical starting page after all incoming differentials have vanished. -/
@@ -291,13 +286,11 @@ def rightDerivedFunctorPlusPageInfinityGradedIso
 theorem rightDerivedFunctorPlusFiltration_zero
     (K : DerivedCategory.Plus C) (n : ℤ) :
     F.rightDerivedFunctorPlusFiltration K n 0 = ⊤ := by
-  simpa only [rightDerivedFunctorPlusFiltration, sub_zero, stableIntervalAbutment,
-    stableIntervalFull, rightDerivedFunctorPlusSpectralObject_H_obj,
-    Triangulated.TStructure.eTruncGE_obj_bot, Triangulated.TStructure.eTruncLT_obj_top,
-    Functor.id_obj] using
-    (F.rightDerivedFunctorPlusSpectralObject K).stableIntervalKernelFiltration_eq_top
-      n ((n + 1 : ℤ) : EInt)
-      (F.isZero_rightDerivedFunctorPlus_upperInterval K n (n + 1) (by omega))
+  change (F.rightDerivedFunctorPlusSpectralObject K).stableIntervalKernelFiltration
+    n ((n + 1 : ℤ) : EInt) = ⊤
+  exact (F.rightDerivedFunctorPlusSpectralObject K).stableIntervalKernelFiltration_eq_top
+    n ((n + 1 : ℤ) : EInt)
+    (F.isZero_rightDerivedFunctorPlus_upperInterval K n (n + 1) (by omega))
 
 /-- The actual lower bound gives a zero endpoint on every total-degree diagonal. -/
 theorem rightDerivedFunctorPlusFiltration_upperEndpoint
@@ -362,25 +355,19 @@ theorem rightDerivedFunctorPlusFiltrationMap_ordered (f : K ⟶ L) (n p : ℤ) :
       F.rightDerivedFunctorPlusFiltrationMap f n (p + 1) ≫
         Subobject.ofLE _ _ (F.rightDerivedFunctorPlusFiltration_antitone L n
           (show p ≤ p + 1 by omega)) := by
-  have hcut : n - (p + 1) + 1 = n - p := by omega
-  dsimp only [rightDerivedFunctorPlusFiltrationMap, rightDerivedFunctorPlusFiltration]
-  rw [hcut]
-  simpa only [rightDerivedFunctorPlusSpectralObject] using
+  simpa only [rightDerivedFunctorPlusFiltrationMap, rightDerivedFunctorPlusFiltration,
+    rightDerivedFunctorPlusSpectralObject, stableIntervalAbutment, stableIntervalFull,
+    rightDerivedFunctorPlusSpectralObject_H_obj,
+    Triangulated.TStructure.eTruncGE_obj_bot, Triangulated.TStructure.eTruncLT_obj_top,
+    Functor.id_obj] using
     (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f).stableIntervalKernelMap_ordered
-      n (show ((n - p : ℤ) : EInt) ≤ ((n - p + 1 : ℤ) : EInt) by simp)
+      n (show ((n - (p + 1) + 1 : ℤ) : EInt) ≤ ((n - p + 1 : ℤ) : EInt) by simp; omega)
 
 /-- The associated-graded map is induced by those same actual kernel maps. -/
 def rightDerivedFunctorPlusGradedMap (f : K ⟶ L) (n p : ℤ) :
-    F.rightDerivedFunctorPlusGraded K n p ⟶ F.rightDerivedFunctorPlusGraded L n p := by
-  have hcut : n - (p + 1) + 1 = n - p := by omega
-  dsimp only [rightDerivedFunctorPlusGraded, rightDerivedFunctorPlusFiltration]
-  rw [hcut]
-  simpa only [stableIntervalKernelGraded, rightDerivedFunctorPlusSpectralObject,
-    stableIntervalAbutment, stableIntervalFull, rightDerivedFunctorPlusSpectralObject_H_obj,
-    Triangulated.TStructure.eTruncGE_obj_bot, Triangulated.TStructure.eTruncLT_obj_top,
-    Functor.id_obj] using
-    (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f).stableIntervalKernelGradedMap
-      n (show ((n - p : ℤ) : EInt) ≤ ((n - p + 1 : ℤ) : EInt) by simp)
+    F.rightDerivedFunctorPlusGraded K n p ⟶ F.rightDerivedFunctorPlusGraded L n p :=
+  (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f).stableIntervalKernelGradedMap
+    n (show ((n - (p + 1) + 1 : ℤ) : EInt) ≤ ((n - p + 1 : ℤ) : EInt) by simp; omega)
 
 /-- The genuine infinity map is induced by the same native spectral-object morphism. -/
 def rightDerivedFunctorPlusPageInfinityMap (f : K ⟶ L) (b : ℤ)
@@ -491,8 +478,8 @@ theorem rightDerivedFunctorPlusPageInfinityGradedIso_naturality
     (fun k hk => F.rightDerivedFunctorPlusPageTower_outgoing L b p q k hk)
   have hpage := F.rightDerivedFunctorPlusPageGradedIso_naturality
     f b (a + N) (by omega) p q (by omega) (by omega)
-  dsimp only [rightDerivedFunctorPlusPageInfinityMap, rightDerivedFunctorPlusPageInfinityGradedIso]
-  simp only [Iso.trans_hom, Category.assoc]
+  dsimp only [rightDerivedFunctorPlusPageInfinityMap, rightDerivedFunctorPlusPageInfinityGradedIso,
+    rightDerivedFunctorPlusPageTowerStart, Iso.trans_hom]
   rw [← Category.assoc, hlimit, Category.assoc, hpage, ← Category.assoc]
 
 end CategoryTheory.Functor
