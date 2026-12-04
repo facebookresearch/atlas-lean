@@ -82,12 +82,20 @@ Every total bidegree in that degree has horizontal coordinate at most a. -/
 theorem partialTotalEIntFiltrationι_f_isIso_of_nonneg
     (a : ℤ) (ha : 0 ≤ a) (t : ℕ) (ht : t ≤ a.toNat) :
     IsIso ((partialTotalEIntFiltrationι K (a : EInt)).f t) := by
-  change IsIso (((if 0 ≤ a then
-      (horizontalTotalFiltration K).toMonoOver.obj a.toNat
-    else horizontalCompleteFilteredTotalZeroMonoOver K).arrow).f t)
-  rw [ite_eq_left ha]
-  change IsIso ((partialTotalι K a.toNat).f t)
-  exact (partialTotalXIsoOfLE K a.toNat t ht).isIso_hom
+  have hmap : K.partialTotalEIntFiltration.map
+        (homOfLE (show (a : EInt) ≤ ⊤ from le_top)) =
+      CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
+        (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a := by
+    simpa only [partialTotalEIntFiltration] using
+      CategoryTheory.Functor.nonnegativeEIntExtension_map_to_top
+        K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a
+  have hfinite : IsIso ((partialTotalι K a.toNat).f t) :=
+    (partialTotalXIsoOfLE K a.toNat t ht).isIso_hom
+  rw [partialTotalEIntFiltrationι, hmap,
+    CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
+    K.partialTotalToTotal_app, HomologicalComplex.comp_f, HomologicalComplex.comp_f]
+  letI := hfinite
+  infer_instance
 
 /-- For a nonnegative homological bicomplex K in an abelian
 category, i≤j in EInt and t∈ℕ, if both degree-t inclusions
