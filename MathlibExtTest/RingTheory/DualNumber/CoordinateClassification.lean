@@ -111,6 +111,12 @@ example {ι : Type*} (c : ι → B) (φ : B →ₐ[R] A) (d : Derivation.Along �
     Derivation.Along.coordinates c φ d i = d (c i) :=
   Derivation.Along.coordinates_apply c φ d i
 
+-- Cancellation at a fixed dual-valued map needs no data at unrelated reductions.
+example {ι : Type*} (c : ι → B) (φ : B →ₐ[R] DualNumber A)
+    (hder : Function.Injective (Derivation.Along.coordinates c (DualNumber.baseAlgHom φ))) :
+    Function.Injective (Derivation.Along.coordinates c φ) :=
+  Derivation.Along.coordinates_dual_injective c φ hder
+
 -- Scalar extension coefficients and both inverse identities.
 example (a : A) (z : DualNumber R) :
     DualNumber.tensorAlgEquivBaseChange R A (a ⊗ₜ[R] z) = (z.fst • a, z.snd • a) := by
@@ -243,8 +249,8 @@ example (φ : MvPolynomial σ R →ₐ[R] A) :
 -- Uniqueness of derivation coordinates passes to the dual numbers of a ring.
 example (A' : Type uA) [CommRing A'] [Algebra R A'] (φ : MvPolynomial σ R →ₐ[R] DualNumber A') :
     Function.Injective (Derivation.Along.coordinates (MvPolynomial.X (R := R) (σ := σ)) φ) :=
-  Derivation.Along.coordinates_dual_injective _
-    (fun ψ ↦ (polynomial_derivation_coordinates R σ A' ψ).1) φ
+  Derivation.Along.coordinates_dual_injective _ φ
+    (polynomial_derivation_coordinates R σ A' (DualNumber.baseAlgHom φ)).1
 
 -- The tangent-only equivalence uses only derivation coordinates.
 example (F : MvPolynomial σ R →ₐ[R] DualNumber A) :

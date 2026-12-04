@@ -223,20 +223,22 @@ example (F : Functions 2 →ₐ[ℝ] DualNumber (Functions 1)) (t : (1 : Cartesi
 /-! ## Coordinate criteria and their producers -/
 
 -- Both coordinate bijections for the reals and for smooth functions are produced.
-example : HasFunctionalCalculus ℝ ∧ HasCotangentFreeness ℝ :=
-  ⟨real_hasFunctionalCalculus, real_hasCotangentFreeness⟩
+example : HasFunctionalCalculus ℝ ∧ HasBijectiveDerivationCoordinates ℝ :=
+  ⟨real_hasFunctionalCalculus, real_hasBijectiveDerivationCoordinates⟩
 
 example (X : CartesianSpace) :
-    HasFunctionalCalculus (Functions X) ∧ HasCotangentFreeness (Functions X) :=
-  ⟨functions_hasFunctionalCalculus X, functions_hasCotangentFreeness X⟩
+    HasFunctionalCalculus (Functions X) ∧ HasBijectiveDerivationCoordinates (Functions X) :=
+  ⟨functions_hasFunctionalCalculus X, functions_hasBijectiveDerivationCoordinates X⟩
 
 -- Square-zero closure, and its converse using only functional calculus on the base.
-example : HasFunctionalCalculus (DualNumber ℝ) ∧ HasCotangentFreeness (DualNumber ℝ) :=
-  ⟨dualNumber_hasFunctionalCalculus real_hasFunctionalCalculus real_hasCotangentFreeness,
-    dualNumber_hasCotangentFreeness real_hasFunctionalCalculus real_hasCotangentFreeness⟩
+example : HasFunctionalCalculus (DualNumber ℝ) ∧ HasBijectiveDerivationCoordinates (DualNumber ℝ) :=
+  ⟨dualNumber_hasFunctionalCalculus real_hasFunctionalCalculus
+      real_hasBijectiveDerivationCoordinates,
+    dualNumber_hasBijectiveDerivationCoordinates real_hasFunctionalCalculus
+      real_hasBijectiveDerivationCoordinates⟩
 
 example (h : HasFunctionalCalculus (DualNumber (Functions 1))) :
-    HasCotangentFreeness (Functions 1) :=
+    HasBijectiveDerivationCoordinates (Functions 1) :=
   (dualNumber_functionalCalculus_iff (functions_hasFunctionalCalculus 1)).mp h
 
 -- Existence of coordinate derivations from functional calculus alone.
@@ -275,11 +277,11 @@ example (F : Functions 1 →ₐ[ℝ] DualNumber (DualNumber ℝ)) :
 
 example (Y : CartesianSpace) (F : Functions Y →ₐ[ℝ] DualNumber ℝ) :
     (kockLawvereCoordinateEquiv Y (real_hasFunctionalCalculus Y)
-      (real_hasCotangentFreeness Y) F).1 = DualNumber.baseAlgHom F := rfl
+      (real_hasBijectiveDerivationCoordinates Y) F).1 = DualNumber.baseAlgHom F := rfl
 
 example (Y : CartesianSpace) (φ ψ : Functions Y →ₐ[ℝ] ℝ) (i : Fin Y.dimension) :
     (kockLawvereCoordinateEquiv Y (real_hasFunctionalCalculus Y)
-      (real_hasCotangentFreeness Y)).symm (φ, ψ) (coordinate Y i) =
+      (real_hasBijectiveDerivationCoordinates Y)).symm (φ, ψ) (coordinate Y i) =
       (φ (coordinate Y i), ψ (coordinate Y i)) :=
   DualNumber.coordinatePairEquiv_symm_apply _ _ φ ψ i
 
@@ -348,8 +350,9 @@ example : nestedPoint product =
 example : HasFunctionalCalculus ℝ :=
   HasFunctionalCalculus.of_algEquiv functionsZeroAlgEquiv (functions_hasFunctionalCalculus 0)
 
-example : HasCotangentFreeness ℝ :=
-  HasCotangentFreeness.of_algEquiv functionsZeroAlgEquiv (functions_hasCotangentFreeness 0)
+example : HasBijectiveDerivationCoordinates ℝ :=
+  HasBijectiveDerivationCoordinates.of_algEquiv functionsZeroAlgEquiv
+    (functions_hasBijectiveDerivationCoordinates 0)
 
 -- Every dual number is the jet of an actual affine line function.
 example (z : DualNumber ℝ) :

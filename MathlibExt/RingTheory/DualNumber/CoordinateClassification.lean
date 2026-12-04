@@ -250,19 +250,17 @@ variable {R : Type uR} {B : Type uB} {A : Type uA}
   [CommSemiring R] [CommSemiring B] [CommRing A] [Algebra R B] [Algebra R A]
   {ι : Type uι} (c : ι → B)
 
-/-- For a commutative ring `A`, if derivation coordinates on `c` are injective
-along every `ψ : B →ₐ[R] A`, they are injective along every `φ : B →ₐ[R] A[ε]`.
-First coefficients agree by uniqueness over `A`; the difference of second
-coefficients is a derivation along the reduction of `φ` with zero coordinates. -/
-lemma coordinates_dual_injective
-    (hder : ∀ φ : B →ₐ[R] A, Function.Injective (coordinates c φ))
-    (φ : B →ₐ[R] DualNumber A) :
+/-- For a commutative ring `A` and a fixed map `φ : B →ₐ[R] A[ε]`, injectivity
+of derivation coordinates on `c` along `DualNumber.baseAlgHom φ` implies
+injectivity of those coordinates along `φ`. -/
+lemma coordinates_dual_injective (φ : B →ₐ[R] DualNumber A)
+    (hder : Function.Injective (coordinates c (DualNumber.baseAlgHom φ))) :
     Function.Injective (coordinates c φ) := by
   intro d e h
   have hfst : fst d = fst e :=
-    hder _ (funext fun i ↦ congrArg TrivSqZeroExt.fst (congrFun h i))
+    hder (funext fun i ↦ congrArg TrivSqZeroExt.fst (congrFun h i))
   have hq : sndSub d e hfst = 0 := by
-    apply hder (DualNumber.baseAlgHom φ)
+    apply hder
     funext i
     change (d (c i)).snd - (e (c i)).snd = 0
     exact sub_eq_zero.mpr (congrArg TrivSqZeroExt.snd (congrFun h i))

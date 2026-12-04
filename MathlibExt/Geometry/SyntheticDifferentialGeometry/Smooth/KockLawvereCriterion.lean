@@ -15,8 +15,12 @@ public import MathlibExt.RingTheory.DualNumber.CoordinateClassification
 
 For a commutative real algebra `A`, Cartesian functional calculus means that
 `Functions Y →ₐ[ℝ] A` is bijective with arbitrary coordinate tuples, for every
-finite Cartesian space `Y`. Cartesian cotangent freeness means the analogous
-bijection for derivations along every such algebra map. These are
+finite Cartesian space `Y`. `HasBijectiveDerivationCoordinates A` is the
+analogous coordinate bijectivity for derivations along each such algebra map,
+with values in the coefficient algebra `A` itself.
+
+This self-valued property does not classify derivations into arbitrary `A`-modules
+and does not assert ordinary algebraic cotangent freeness. Both predicates are
 properties of literal coordinate maps, not fields carrying desired instances.
 
 The real field and each smooth-function algebra have both properties. In a
@@ -44,11 +48,10 @@ for every finite Cartesian space `Y`, the map
 def HasFunctionalCalculus (A : Type uA) [CommRing A] [Algebra ℝ A] : Prop :=
   ∀ Y : CartesianSpace, Function.Bijective (AlgHom.coordinates ℝ A (coordinate Y))
 
-/-- Cartesian cotangent freeness of a commutative real algebra `A`: for every
-`Y` and `φ : Functions Y →ₐ[ℝ] A`, the map `d ↦ (i ↦ d (coordinate Y i))` from
-derivations along `φ` to `Fin Y.dimension → A` is bijective. The derivations are
-algebraic, with target action restricted along `φ`. -/
-def HasCotangentFreeness (A : Type uA) [CommRing A] [Algebra ℝ A] : Prop :=
+/-- For a commutative real algebra `A`, the property that for every `Y` and
+`φ : Functions Y →ₐ[ℝ] A`, the map `d ↦ (i ↦ d (coordinate Y i))` from
+`A`-valued derivations along `φ` to `Fin Y.dimension → A` is bijective. -/
+def HasBijectiveDerivationCoordinates (A : Type uA) [CommRing A] [Algebra ℝ A] : Prop :=
   ∀ (Y : CartesianSpace) (φ : Functions Y →ₐ[ℝ] A),
     Function.Bijective (Derivation.Along.coordinates (coordinate Y) φ)
 
@@ -59,11 +62,12 @@ lemma HasFunctionalCalculus.of_algEquiv {A : Type uA} {C : Type uB} [CommRing A]
     HasFunctionalCalculus C :=
   fun Y ↦ AlgHom.coordinates_bijective_of_algEquiv _ e (h Y)
 
-/-- Cartesian cotangent freeness transfers along a real-algebra equivalence
-`e : A ≃ₐ[ℝ] C`; the carriers may lie in different universes. -/
-lemma HasCotangentFreeness.of_algEquiv {A : Type uA} {C : Type uB} [CommRing A] [Algebra ℝ A]
-    [CommRing C] [Algebra ℝ C] (e : A ≃ₐ[ℝ] C) (h : HasCotangentFreeness A) :
-    HasCotangentFreeness C :=
+/-- Self-valued derivation-coordinate bijectivity transfers along a real-algebra
+equivalence `e : A ≃ₐ[ℝ] C`; the carriers may lie in different universes. -/
+lemma HasBijectiveDerivationCoordinates.of_algEquiv {A : Type uA} {C : Type uB}
+    [CommRing A] [Algebra ℝ A]
+    [CommRing C] [Algebra ℝ C] (e : A ≃ₐ[ℝ] C) (h : HasBijectiveDerivationCoordinates A) :
+    HasBijectiveDerivationCoordinates C :=
   fun Y φ ↦ Derivation.Along.coordinates_bijective_of_algEquiv _ e φ (h Y _)
 
 /-- Each `Functions X` has Cartesian functional calculus; a tuple `c` is realized
@@ -100,11 +104,11 @@ lemma real_hasFunctionalCalculus : HasFunctionalCalculus ℝ := by
   · intro c
     exact ⟨evaluation (WithLp.toLp 2 c), rfl⟩
 
-/-- Each `Functions X` has Cartesian cotangent freeness. Along `φ`, a tuple `c` is
-realized by the tangent coefficient of
+/-- Each `Functions X` has bijective self-valued derivation coordinates. Along `φ`,
+a tuple `c` is realized by the tangent coefficient of
 `familyJetEval (mapOfAlgHom φ) (mapOfCoordinates X Y c)`. -/
-lemma functions_hasCotangentFreeness (X : CartesianSpace) :
-    HasCotangentFreeness (Functions X) := by
+lemma functions_hasBijectiveDerivationCoordinates (X : CartesianSpace) :
+    HasBijectiveDerivationCoordinates (Functions X) := by
   intro Y φ
   constructor
   · intro d e h
@@ -134,9 +138,9 @@ lemma functions_hasCotangentFreeness (X : CartesianSpace) :
     rw [Derivation.Along.coordinates_apply, Derivation.Along.rebase_apply]
     exact fderiv_coordinate (a x) (v x) i
 
-/-- The real field has Cartesian cotangent freeness. Along `φ`, a tuple `c` is
-realized by `pointDerivative (pointOfCharacter φ) (WithLp.toLp 2 c)`. -/
-lemma real_hasCotangentFreeness : HasCotangentFreeness ℝ := by
+/-- The real field has bijective self-valued derivation coordinates. Along `φ`,
+a tuple `c` is realized by `pointDerivative (pointOfCharacter φ) (WithLp.toLp 2 c)`. -/
+lemma real_hasBijectiveDerivationCoordinates : HasBijectiveDerivationCoordinates ℝ := by
   intro Y φ
   constructor
   · intro d e h
@@ -214,23 +218,24 @@ lemma derivationCoordinates_surjective_of_functionalCalculus
 /-- If `A` has both Cartesian coordinate bijections, `A[ε]` has functional
 calculus by the generic dual coordinate criterion. -/
 lemma dualNumber_hasFunctionalCalculus (hfun : HasFunctionalCalculus A)
-    (hder : HasCotangentFreeness A) : HasFunctionalCalculus (DualNumber A) :=
+    (hder : HasBijectiveDerivationCoordinates A) : HasFunctionalCalculus (DualNumber A) :=
   fun Y ↦ DualNumber.bijective_coordinates (hfun Y) (hder Y)
 
-/-- If `A` has both Cartesian coordinate bijections, `A[ε]` has Cartesian
-cotangent freeness. -/
-lemma dualNumber_hasCotangentFreeness (hfun : HasFunctionalCalculus A)
-    (hder : HasCotangentFreeness A) : HasCotangentFreeness (DualNumber A) := by
+/-- If `A` has both Cartesian coordinate bijections, `A[ε]` has bijective
+self-valued derivation coordinates. -/
+lemma dualNumber_hasBijectiveDerivationCoordinates (hfun : HasFunctionalCalculus A)
+    (hder : HasBijectiveDerivationCoordinates A) :
+    HasBijectiveDerivationCoordinates (DualNumber A) := by
   intro Y φ
-  exact ⟨Derivation.Along.coordinates_dual_injective (coordinate Y)
-      (fun ψ ↦ (hder Y ψ).1) φ,
+  exact ⟨Derivation.Along.coordinates_dual_injective (coordinate Y) φ
+      (hder Y (DualNumber.baseAlgHom φ)).1,
     derivationCoordinates_surjective_of_functionalCalculus
       (dualNumber_hasFunctionalCalculus hfun hder) Y φ⟩
 
-/-- If `A` has Cartesian functional calculus, `A[ε]` has it if and only if `A`
-has Cartesian cotangent freeness. -/
+/-- If `A` has Cartesian functional calculus, `A[ε]` has it if and only if
+`A` has bijective self-valued derivation coordinates. -/
 lemma dualNumber_functionalCalculus_iff (hfun : HasFunctionalCalculus A) :
-    HasFunctionalCalculus (DualNumber A) ↔ HasCotangentFreeness A :=
+    HasFunctionalCalculus (DualNumber A) ↔ HasBijectiveDerivationCoordinates A :=
   ⟨fun h Y ↦ (DualNumber.bijective_coordinates_iff (hfun Y)).mp (h Y),
     dualNumber_hasFunctionalCalculus hfun⟩
 
@@ -241,7 +246,7 @@ reduction and to the map with `coordinate Y i ↦ (F (coordinate Y i)).snd`. -/
 def realKockLawvereEquiv (Y : CartesianSpace) :
     (Functions Y →ₐ[ℝ] DualNumber ℝ) ≃ (Functions Y →ₐ[ℝ] ℝ) × (Functions Y →ₐ[ℝ] ℝ) :=
   DualNumber.coordinatePairEquiv (coordinate Y) (real_hasFunctionalCalculus Y)
-    (real_hasCotangentFreeness Y)
+    (real_hasBijectiveDerivationCoordinates Y)
 
 /-- The equivalence `(Functions Y →ₐ[ℝ] (Functions X)[ε]) ≃
 (Functions Y →ₐ[ℝ] Functions X) × (Functions Y →ₐ[ℝ] Functions X)` given by
@@ -251,7 +256,7 @@ def smoothKockLawvereEquiv (X Y : CartesianSpace) :
     (Functions Y →ₐ[ℝ] DualNumber (Functions X)) ≃
       (Functions Y →ₐ[ℝ] Functions X) × (Functions Y →ₐ[ℝ] Functions X) :=
   DualNumber.coordinatePairEquiv (coordinate Y) (functions_hasFunctionalCalculus X Y)
-    (functions_hasCotangentFreeness X Y)
+    (functions_hasBijectiveDerivationCoordinates X Y)
 
 /-- The equivalence `(Functions Y →ₐ[ℝ] (ℝ[ε])[ε]) ≃
 (Functions Y →ₐ[ℝ] ℝ[ε]) × (Functions Y →ₐ[ℝ] ℝ[ε])` associated to the
@@ -260,8 +265,10 @@ def dualNumberKockLawvereEquiv (Y : CartesianSpace) :
     (Functions Y →ₐ[ℝ] DualNumber (DualNumber ℝ)) ≃
       (Functions Y →ₐ[ℝ] DualNumber ℝ) × (Functions Y →ₐ[ℝ] DualNumber ℝ) :=
   DualNumber.coordinatePairEquiv (coordinate Y)
-    (dualNumber_hasFunctionalCalculus real_hasFunctionalCalculus real_hasCotangentFreeness Y)
-    (dualNumber_hasCotangentFreeness real_hasFunctionalCalculus real_hasCotangentFreeness Y)
+    (dualNumber_hasFunctionalCalculus real_hasFunctionalCalculus
+      real_hasBijectiveDerivationCoordinates Y)
+    (dualNumber_hasBijectiveDerivationCoordinates real_hasFunctionalCalculus
+      real_hasBijectiveDerivationCoordinates Y)
 
 /-- The equivalence `(Functions Y →ₐ[ℝ] A[ε]) ≃
 (Functions Y →ₐ[ℝ] A) × (Functions Y →ₐ[ℝ] A)` associated to the algebra-map and
