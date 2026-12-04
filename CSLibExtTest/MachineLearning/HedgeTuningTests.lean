@@ -55,7 +55,7 @@ example (i : Fin 3) :
 example (η : ℝ) (i : Fin 3) :
     algCost η 5 5 [fun _ : Fin 3 => (5 : ℝ), fun _ => 5] (fun _ => 1) =
       expertLoss i [fun _ : Fin 3 => (5 : ℝ), fun _ => 5] :=
-  algCost_eq_expertLoss_of_forall_eq (by norm_num) _ _ (fun _ => one_pos)
+  algCost_eq_expertLoss_of_forall_eq _ _ (fun _ => one_pos)
     (by intro c hc j; simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
         rcases hc with rfl | rfl <;> rfl) i
 
@@ -98,5 +98,12 @@ example (η : ℝ) :
   simp only [List.map_cons, List.map_nil, hn, h, List.length_cons, List.length_nil]
   push_cast
   ring
+
+/-- The draw probabilities for the two-round example add up to `1` over the four sequences. -/
+example (η : ℝ) :
+    ∑ d : Fin 2 → Fin 2, drawProb η [TwoRounds.loss, TwoRounds.loss] (fun _ => 1) (List.ofFn d) =
+      1 :=
+  sum_drawProb (n := 2) (η := η) (by norm_num) [TwoRounds.loss, TwoRounds.loss] _
+    (fun _ => one_pos)
 
 end CSLibExtTest.HedgeTuning

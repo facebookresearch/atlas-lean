@@ -34,7 +34,9 @@ and Games*, 2006, §2.2, Theorem 2.2). This file derives the consequences used i
 * `algLoss_eq_expertLoss_of_const`: when every round gives all experts the same loss, Hedge's
   loss equals every expert's loss.
 * `drawProb`, `drawLoss`: the probability and the realized loss of a sequence of draws of one
-  expert per round from Hedge's normalized weights.
+  expert per round from Hedge's normalized weights; `drawProb_nonneg`, `sum_drawProb`: for a fixed
+  loss sequence and positive weights on `n > 0` experts, the draw probabilities are a probability
+  distribution on the draw sequences of length `T`.
 * `TwoRounds.regret_eq`: two rounds of losses `(0, 1)`: the regret against the perfect expert is
   `1 / 2 + 1 / (1 + e^η)`; `TwoRounds.realized_gt`: following the bad expert twice has positive
   probability and realized regret above the tuned bound.
@@ -143,8 +145,11 @@ theorem roundLoss_affine {w ℓ : Fin n → ℝ} (hW : total w ≠ 0) (a s : ℝ
 theorem total_pos {w : Fin n → ℝ} (hw : ∀ i, 0 < w i) (hn : 0 < n) : 0 < total w :=
   sum_pos (fun i _ => hw i) ⟨⟨0, hn⟩, mem_univ _⟩
 
-/-- **Rescaling identity for the algorithm.** For `a < b`, positive weights and `T` rounds,
-the cost paid equals `T a + (b - a)` times the Hedge loss on the normalized losses. -/
+/-- **Rescaling identity for the algorithm.** Let `n > 0`, `a < b`, `η` any real, and `w` positive
+initial weights on the `n` experts. For every list of `T` cost vectors, the cost paid by Hedge run
+on the normalized losses (`algCost`) equals `T a + (b - a) L`, where `L` is the Hedge loss on the
+normalized losses `(c - a) / (b - a)`. (With `n = 0` the left side is `0`, so the identity can
+fail when `T a ≠ 0`.) -/
 theorem algCost_eq_algLoss_normalize {η a b : ℝ} (hab : a < b) (hn : 0 < n) :
     ∀ (cs : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ i, 0 < w i) →
       algCost η a b cs w = cs.length * a + (b - a) * algLoss η (cs.map (normalizeLoss a b)) w
@@ -162,7 +167,9 @@ theorem algCost_eq_algLoss_normalize {η a b : ℝ} (hab : a < b) (hn : 0 < n) :
       push_cast
       ring
 
-/-- **Rescaling identity for an expert.** -/
+/-- **Rescaling identity for an expert.** For `a < b`, every expert `i` and every list of `T`
+cost vectors, expert `i`'s total cost equals `T a + (b - a) L_i`, where
+`L_i = ∑_t (c_t(i) - a) / (b - a)` is its total normalized loss. -/
 theorem expertLoss_eq_expertLoss_normalize {a b : ℝ} (hab : a < b) (i : Fin n) :
     ∀ cs : List (Fin n → ℝ),
       expertLoss i cs = cs.length * a + (b - a) * expertLoss i (cs.map (normalizeLoss a b))
@@ -186,8 +193,9 @@ theorem bounded_map_normalizeLoss {a b : ℝ} (hab : a < b) (cs : List (Fin n �
   refine ⟨div_nonneg (by linarith [(hcs c hc i).1]) hba.le, (div_le_one hba).2 ?_⟩
   linarith [(hcs c hc i).2]
 
-/-- **Regret for costs in `[a, b]`**: for `a < b` and `η > 0`, the regret of Hedge run on the
-normalized losses, measured in the original costs, is at most `(b - a) (log n / η + η T / 8)`. -/
+/-- **Regret for costs in `[a, b]`**: let `a < b`, `η > 0`, and let every cost of the `T` rounds
+lie in `[a, b]`. Hedge run on the normalized losses from unit initial weights, with learning rate
+`η`, pays at most `(b - a) (log n / η + η T / 8)` more than every expert `i`. -/
 theorem costRegret_le {η a b : ℝ} (hη : 0 < η) (hab : a < b) (cs : List (Fin n → ℝ))
     (hcs : ∀ c ∈ cs, ∀ i, a ≤ c i ∧ c i ≤ b) (i : Fin n) :
     algCost η a b cs (fun _ => 1) - expertLoss i cs ≤
@@ -200,7 +208,10 @@ theorem costRegret_le {η a b : ℝ} (hη : 0 < η) (hab : a < b) (cs : List (Fi
   have hba : 0 ≤ b - a := (sub_pos.2 hab).le
   nlinarith
 
-/-- **The tuned bound for costs in `[a, b]`**: `(b - a) √(T log n / 2)`. -/
+/-- **The tuned bound for costs in `[a, b]`**: let `a < b`, `n ≥ 2` experts and `T ≥ 1` rounds whose
+costs all lie in `[a, b]`. Hedge run on the normalized losses from unit initial weights, with the
+tuned rate `η = √(8 log n / T)`, pays at most `(b - a) √(T log n / 2)` more than every expert
+`i`. -/
 theorem costRegret_le_sqrt_half {a b : ℝ} (hab : a < b) (cs : List (Fin n → ℝ))
     (hcs : ∀ c ∈ cs, ∀ i, a ≤ c i ∧ c i ≤ b) (hT : 0 < cs.length) (hn : 1 < n) (i : Fin n) :
     algCost (√(8 * log n / cs.length)) a b cs (fun _ => 1) - expertLoss i cs ≤
@@ -224,13 +235,14 @@ theorem roundLoss_const {w ℓ : Fin n → ℝ} (hW : total w ≠ 0) {κ : ℝ} 
 /-- **The degenerate interval `a = b`**: when every cost equals `a`, the algorithm pays exactly
 what every expert pays, for every learning rate and all positive initial weights, because each
 round's weighted average of a constant vector is that constant. -/
-theorem algCost_eq_expertLoss_of_forall_eq {η a : ℝ} (hn : 0 < n) :
+theorem algCost_eq_expertLoss_of_forall_eq {η a : ℝ} :
     ∀ (cs : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ i, 0 < w i) →
       (∀ c ∈ cs, ∀ i, c i = a) → ∀ i, algCost η a a cs w = expertLoss i cs
   | [], _, _, _, _ => by simp [algCost, expertLoss]
   | c :: cs, w, hw, hcs, i => by
+      have hn : 0 < n := Fin.pos i
       have hc : ∀ j, c j = a := hcs c List.mem_cons_self
-      have ih := algCost_eq_expertLoss_of_forall_eq (η := η) hn cs
+      have ih := algCost_eq_expertLoss_of_forall_eq (η := η) cs
         (update η w (normalizeLoss a a c)) (update_pos hw _)
         (fun c' h => hcs c' (List.mem_cons_of_mem _ h)) i
       simp only [algCost, expertLoss, List.map_cons, List.sum_cons] at ih ⊢
@@ -239,12 +251,13 @@ theorem algCost_eq_expertLoss_of_forall_eq {η a : ℝ} (hn : 0 < n) :
 /-- **Constant losses give zero regret exactly**: if in every round all experts suffer the same
 loss, Hedge (from any positive weights, with any learning rate) suffers exactly the loss of every
 expert. -/
-theorem algLoss_eq_expertLoss_of_const {η : ℝ} (hn : 0 < n) :
+theorem algLoss_eq_expertLoss_of_const {η : ℝ} :
     ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ i, 0 < w i) →
       (∀ ℓ ∈ ls, ∀ i j, ℓ i = ℓ j) → ∀ i, algLoss η ls w = expertLoss i ls
   | [], _, _, _, _ => by simp [algLoss, expertLoss]
   | ℓ :: ls, w, hw, hc, i => by
-      have ih := algLoss_eq_expertLoss_of_const (η := η) hn ls (update η w ℓ) (update_pos hw _)
+      have hn : 0 < n := Fin.pos i
+      have ih := algLoss_eq_expertLoss_of_const (η := η) ls (update η w ℓ) (update_pos hw _)
         (fun ℓ' h => hc ℓ' (List.mem_cons_of_mem _ h)) i
       simp only [algLoss, expertLoss, List.map_cons, List.sum_cons] at ih ⊢
       rw [ih, roundLoss_const (total_pos hw hn).ne' (fun j => hc ℓ List.mem_cons_self j i)]
@@ -267,10 +280,12 @@ theorem expertLoss_map_neg (i : Fin n) :
       rw [ih]
       ring
 
-/-- **Regret for gains in `[a, b]`**: gains `g` are run as the costs `-g ∈ [-b, -a]`, that is as
-the normalized losses `(b - g) / (b - a)`. Against every expert `i`, expert `i`'s total gain minus
-the gain collected by the algorithm is at most `(b - a) (log n / η + η T / 8)`; the bound against
-the best expert follows by taking `i` to be that expert. -/
+/-- **Regret for gains in `[a, b]`**: let `a < b`, `η > 0`, and let every gain of the `T` rounds
+lie in `[a, b]`. The gains `g` are run as the costs `-g ∈ [-b, -a]`, that is as the normalized
+losses `(b - g) / (b - a)`, by Hedge from unit initial weights with learning rate `η`. Against
+every expert `i`, expert `i`'s total gain minus the gain collected by the algorithm
+(`algGain`) is at most `(b - a) (log n / η + η T / 8)`; the bound against the best expert
+follows by taking `i` to be that expert. -/
 theorem gainRegret_le {η a b : ℝ} (hη : 0 < η) (hab : a < b) (gs : List (Fin n → ℝ))
     (hgs : ∀ g ∈ gs, ∀ i, a ≤ g i ∧ g i ≤ b) (i : Fin n) :
     expertLoss i gs - algGain η a b gs (fun _ => 1) ≤
@@ -284,7 +299,10 @@ theorem gainRegret_le {η a b : ℝ} (hη : 0 < η) (hab : a < b) (gs : List (Fi
   rw [hneg, List.length_map] at h
   linarith
 
-/-- **The tuned bound for gains in `[a, b]`**: `(b - a) √(T log n / 2)`. -/
+/-- **The tuned bound for gains in `[a, b]`**: let `a < b`, `n ≥ 2` experts and `T ≥ 1` rounds whose
+gains all lie in `[a, b]`. Run as in `gainRegret_le` from unit initial weights with the tuned rate
+`η = √(8 log n / T)`, the algorithm's gain falls short of every expert `i`'s total gain by at most
+`(b - a) √(T log n / 2)`. -/
 theorem gainRegret_le_sqrt_half {a b : ℝ} (hab : a < b) (gs : List (Fin n → ℝ))
     (hgs : ∀ g ∈ gs, ∀ i, a ≤ g i ∧ g i ≤ b) (hT : 0 < gs.length) (hn : 1 < n) (i : Fin n) :
     expertLoss i gs - algGain (√(8 * log n / gs.length)) a b gs (fun _ => 1) ≤
@@ -313,6 +331,36 @@ noncomputable def drawProb (η : ℝ) : List (Fin n → ℝ) → (Fin n → ℝ)
   | ℓ :: ls, w, i :: is => w i / total w * drawProb η ls (update η w ℓ) is
   | _, _, _ => 0
 
+/-- The raw path weights `drawProb` are nonnegative for nonnegative initial weights. (If all
+initial weights are `0`, a nonempty horizon has total mass `0`; `sum_drawProb` assumes positive
+weights.) -/
+theorem drawProb_nonneg {η : ℝ} :
+    ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ i, 0 ≤ w i) → ∀ is, 0 ≤ drawProb η ls w is
+  | [], _, _, [] => by simp [drawProb]
+  | [], _, _, _ :: _ => by simp [drawProb]
+  | _ :: _, _, _, [] => by simp [drawProb]
+  | ℓ :: ls, w, hw, i :: is => by
+      have hW : 0 ≤ total w := sum_nonneg fun j _ => hw j
+      exact mul_nonneg (div_nonneg (hw i) hW)
+        (drawProb_nonneg ls (update η w ℓ) (fun j => mul_nonneg (hw j) (exp_pos _).le) is)
+
+/-- **Draw probabilities form a probability distribution**: for a fixed list of `T` loss vectors
+and positive initial weights on `n > 0` experts, the probabilities of the `n ^ T` draw sequences of
+length `T` (written as `List.ofFn d` for `d : Fin T → Fin n`) add up to `1`. -/
+theorem sum_drawProb {η : ℝ} (hn : 0 < n) :
+    ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ i, 0 < w i) →
+      ∑ d : Fin ls.length → Fin n, drawProb η ls w (List.ofFn d) = 1
+  | [], _, _ => by simp [drawProb]
+  | ℓ :: ls, w, hw => by
+      have ih := sum_drawProb (η := η) hn ls (update η w ℓ) (update_pos hw ℓ)
+      have hW : total w ≠ 0 := (total_pos hw hn).ne'
+      simp only [List.length_cons]
+      rw [← (Fin.consEquiv fun _ : Fin (ls.length + 1) => Fin n).sum_comp, Fintype.sum_prod_type]
+      simp only [Fin.consEquiv_apply, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, drawProb,
+        ← mul_sum, ih, mul_one]
+      simp only [div_eq_mul_inv, ← sum_mul]
+      exact mul_inv_cancel₀ hW
+
 /-- **The realized loss of a sequence of draws**: `∑_t ℓ_t(i_t)`. Lists of different lengths are
 truncated to their common length. -/
 def drawLoss : List (Fin n → ℝ) → List (Fin n) → ℝ
@@ -340,7 +388,8 @@ theorem regret_eq (η : ℝ) :
   field_simp
   ring
 
-/-- The regret `1 / 2 + 1 / (1 + e^η)` obeys the Hoeffding bound `log 2 / η + η / 4`. -/
+/-- For `η > 0`, the regret `1 / 2 + 1 / (1 + e^η)` obeys the Hoeffding bound
+`log 2 / η + η / 4`. -/
 theorem regret_le {η : ℝ} (hη : 0 < η) :
     1 / 2 + 1 / (1 + exp η) ≤ log 2 / η + η * 2 / 8 := by
   have hb : Bounded [loss, loss] := by
