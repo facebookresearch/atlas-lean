@@ -5,6 +5,14 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+/-
+Portions of this file are adapted from:
+
+`Mathlib/AlgebraicGeometry/Sites/Proetale.lean` (Mathlib):
+Copyright (c) 2026 Jiedong Jiang, Christian Merten. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Jiedong Jiang, Christian Merten
+-/
 module
 
 public import Mathlib.AlgebraicGeometry.Sites.Etale
@@ -70,16 +78,13 @@ instance locallyCoverDense_forget :
 instance representablyFlat_forget : RepresentablyFlat (Etale.forget X) :=
   flat_of_preservesFiniteLimits _
 
--- The forgetful functor sends covering sieves of the small étale site to covering sieves.
-lemma coverPreserving_forget :
-    CoverPreserving X.smallEtaleTopology (etaleTopology.over X) (Etale.forget X) :=
-  @Functor.coverPreserving_restrictedTopology _ _ _ _ (Etale.forget X) _
-    (locallyCoverDense_forget X) _ _
-
--- The forgetful functor is continuous, being representably flat and cover preserving.
+-- The forgetful functor is continuous, being representably flat and cover preserving: the small
+-- étale topology is the topology on `X.Etale` restricted from `Over X`.
 instance isContinuous_forget :
     (Etale.forget X).IsContinuous X.smallEtaleTopology (etaleTopology.over X) :=
-  Functor.isContinuous_iff_coverPreserving.mpr (coverPreserving_forget X)
+  Functor.isContinuous_iff_coverPreserving.mpr
+    (@Functor.coverPreserving_restrictedTopology _ _ _ _ (Etale.forget X) _
+      (locallyCoverDense_forget X) _ _)
 
 -- The functor taking an étale `X`-scheme to its underlying scheme is continuous for the small
 -- and the big étale topologies.

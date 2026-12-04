@@ -74,14 +74,10 @@ variable [HasSheafify J (ModuleCat.{max u v} R)]
 noncomputable abbrev extension : Sheaf J (ModuleCat.{max u v} R) :=
   (presheafToSheaf J _).obj T.extensionPresheaf
 
-/-- The counit isomorphism `sheafify M ≅ M`. -/
-noncomputable def sheafifyIso : (presheafToSheaf J (ModuleCat.{max u v} R)).obj M.obj ≅ M :=
-  @asIso _ _ _ _ ((sheafificationAdjunction J (ModuleCat.{max u v} R)).counit.app M)
-    (isIso_sheafificationAdjunction_counit M)
-
-/-- The map `M ⟶ E_P`, sheafifying `m ↦ (m, 0)`. -/
+/-- The map `M ⟶ E_P`, sheafifying `m ↦ (m, 0)`, after the isomorphism `M ≅ sheafify M` of
+`sheafificationIso`. -/
 noncomputable def extensionι : M ⟶ T.extension :=
-  (sheafifyIso (J := J) (M := M)).inv ≫ (presheafToSheaf J _).map T.extensionPresheafι
+  (sheafificationIso M).hom ≫ (presheafToSheaf J _).map T.extensionPresheafι
 
 /-- The map `E_P ⟶ R` to the constant sheaf, sheafifying the augmentation. -/
 noncomputable def extensionπ :
@@ -93,14 +89,18 @@ lemma extensionι_π : T.extensionι ≫ T.extensionπ = 0 := by
   rw [extensionι, extensionπ, Category.assoc, ← Functor.map_comp, T.extensionPresheafι_π,
     Functor.map_zero, comp_zero]
 
-/-- The short complex `M ⟶ E_P ⟶ R` of sheaves of `R`-modules attached to an `M`-torsor `P`. -/
+/-- The short complex `M ⟶ E_P ⟶ R` of sheaves of `R`-modules attached to an `M`-torsor `P`. Its
+first map is the sheafification of `m ↦ [(m, 0)]`, preceded by the isomorphism `M ≅ sheafify M`
+of `sheafificationIso` (the inverse of the counit), and its second map is the sheafification of
+the augmentation `[(m, Σ r_q [q])] ↦ Σ r_q`. -/
 noncomputable def extensionSequence : ShortComplex (Sheaf J (ModuleCat.{max u v} R)) :=
   ShortComplex.mk T.extensionι T.extensionπ T.extensionι_π
 
-/-- The sheafified presheaf sequence is `extensionSequence`, up to `sheafify M ≅ M`. -/
+/-- The sheafified presheaf sequence is `extensionSequence`: the comparison is the inverse of
+`sheafificationIso M` on `M`, and the identity on `E_P` and on `R`. -/
 noncomputable def extensionSequenceIso :
     T.extensionPresheafSequence.map (presheafToSheaf J _) ≅ T.extensionSequence :=
-  ShortComplex.isoMk sheafifyIso (Iso.refl _) (Iso.refl _)
+  ShortComplex.isoMk (sheafificationIso M).symm (Iso.refl _) (Iso.refl _)
     (by simp [extensionSequence, extensionι, extensionPresheafSequence])
     (by simp [extensionSequence, extensionπ, extensionPresheafSequence])
 
