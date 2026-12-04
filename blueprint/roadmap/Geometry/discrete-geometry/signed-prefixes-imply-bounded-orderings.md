@@ -6,7 +6,7 @@ $$
 \max_{0\leq k\leq N}\left\|\sum_{i=1}^k \varepsilon_i x_{\pi(i)}\right\|\leq B.
 $$
 
-Then a permutation $\sigma$ of the indices satisfies
+Then there is a permutation $\sigma$ of the indices with
 
 $$
 \max_{0\leq k\leq N}\left\|\sum_{i=1}^k x_{\sigma(i)}\right\|\leq B.
