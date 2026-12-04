@@ -223,6 +223,13 @@ theorem gradeInvolution_of_mem {i : ZMod 2} {x : A} (hx : x ∈ 𝒜 i) :
     gradeInvolution 𝒜 x = (-1 : ℤˣ) ^ i • x :=
   signProjection_of_mem 𝒜 hx
 
+/-- The grade involution multiplies the native degree-`i` projection by its
+sign `(-1 : ℤˣ)^i`, without any restriction on the scalar characteristic. -/
+theorem gradeInvolution_proj (i : ZMod 2) (x : A) :
+    gradeInvolution 𝒜 (GradedAlgebra.proj 𝒜 i x) =
+      (-1 : ℤˣ) ^ i • GradedAlgebra.proj 𝒜 i x :=
+  gradeInvolution_of_mem 𝒜 (DirectSum.decompose 𝒜 x i).property
+
 /-- The grade involution of an arbitrary native `ZMod 2` grading is involutive,
 including in characteristic two. -/
 theorem gradeInvolution_involutive : Function.Involutive (gradeInvolution 𝒜) := by
