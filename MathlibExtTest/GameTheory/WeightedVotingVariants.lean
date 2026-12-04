@@ -104,7 +104,7 @@ example : IsWinning dictatorGame ↑({0, 2} : Finset (Fin 3)) ∧
   rw [isWinning_dictatorGame_iff, isWinning_dictatorGame_iff]
   decide
 
-/-! ### Capstone checks on `[3; 2, 1, 1]` and `[2; 1, 1, 1]` -/
+/-! ### Further checks on `[3; 2, 1, 1]` and `[2; 1, 1, 1]` -/
 
 -- The coalition `AB` improves on the Shapley allocation `(2/3, 1/6, 1/6)` of `[3; 2, 1, 1]` with
 -- the exact division `(3/4, 1/4)` of its worth `1`: both members gain.

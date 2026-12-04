@@ -18,19 +18,19 @@ import Mathlib.Tactic.NormNum
 # Two more three-player weighted voting games: `[4; 2, 2, 1]` and `[3; 3, 1, 1]`
 
 Players `A = 0`, `B = 1`, `C = 2`, both games built with `weightedGame` from their weights and
-quota.
+quota. Both games are worked examples constructed here; the references supply the definitions.
 
 * `[4; 2, 2, 1]` (`smallVoterGame`): only `AB` and `ABC` win. Player `C` has weight `1` but no
   swing, since the coalitions without `C` weigh `0`, `2` or `4` and none lies in `[3, 4)`. So `C`
   is a null player and has power `0` (`shapleyFormula_smallVoterGame_two`), and the power vector is
   `(1/2, 1/2, 0)`. A positive weight does not give positive power
   (`exists_pos_weight_shapleyFormula_eq_zero`).
-* `[3; 3, 1, 1]` (`dictatorGame`): raising `A`'s weight in the capstone game `[3; 2, 1, 1]` to `3`
-  makes `A` a dictator: a coalition wins exactly when it contains `A`. Now `B` and `C` are null
-  players, the power vector is `(1, 0, 0)`, the core is still the single allocation `(1, 0, 0)`,
-  and, unlike in `[3; 2, 1, 1]`, the Shapley allocation lies in it.
+* `[3; 3, 1, 1]` (`dictatorGame`): raising `A`'s weight in `vetoGame`, the game `[3; 2, 1, 1]`,
+  to `3` makes `A` a dictator: a coalition wins exactly when it contains `A`. Now `B` and `C` are
+  null players, the power vector is `(1, 0, 0)`, the core is still the single allocation
+  `(1, 0, 0)`, and, unlike in `[3; 2, 1, 1]`, the Shapley allocation lies in it.
 
-The file also records the second half of Proposition 6.5 of the course: the core of
+The file also records that a nonempty core need not contain the Shapley value: the core of
 `[3; 2, 1, 1]` is nonempty and does not contain the Shapley value
 (`exists_isCoreAllocation_and_not_isCoreAllocation_shapleyFormula`).
 
@@ -114,8 +114,8 @@ theorem shapleyFormula_smallVoterGame : shapleyFormula smallVoterGame = ![1 / 2,
   rw [smallVoterGame, shapleyFormula_weightedGame, hcount, Fintype.card_fin]
   fin_cases i <;> norm_num [Nat.factorial]
 
-/-- **A positive weight can carry no power** (the second sentence of Proposition 12.7 of the
-course): some weighted voting game gives a player of positive weight Shapley–Shubik power `0`. -/
+/-- **A positive weight can carry no power**: some weighted voting game gives a player of positive
+weight Shapley–Shubik power `0`. -/
 theorem exists_pos_weight_shapleyFormula_eq_zero :
     ∃ (w : Fin 3 → ℕ) (q : ℕ) (hq : 0 < q) (i : Fin 3),
       0 < w i ∧ shapleyFormula (weightedGame w q hq) i = 0 :=
@@ -123,7 +123,7 @@ theorem exists_pos_weight_shapleyFormula_eq_zero :
 
 /-! ### `[3; 3, 1, 1]` -/
 
-/-- **The weighted voting game `[3; 3, 1, 1]`**: the capstone game `[3; 2, 1, 1]` with `A`'s
+/-- **The weighted voting game `[3; 3, 1, 1]`**: the game `[3; 2, 1, 1]` (`vetoGame`) with `A`'s
 weight raised to `3`. -/
 noncomputable def dictatorGame : CoopGame (Fin 3) :=
   weightedGame ![3, 1, 1] 3 (by norm_num)
@@ -197,9 +197,8 @@ theorem isCoreAllocation_shapleyFormula_dictatorGame :
 
 /-! ### A nonempty core without the Shapley value -/
 
-/-- **A nonempty core need not contain the Shapley value** (the second half of Proposition 6.5
-of the course): `[3; 2, 1, 1]` has the core allocation `(1, 0, 0)`, and its Shapley allocation is
-not a core allocation. -/
+/-- **A nonempty core need not contain the Shapley value**: `[3; 2, 1, 1]` has the core allocation
+`(1, 0, 0)`, and its Shapley allocation is not a core allocation. -/
 theorem exists_isCoreAllocation_and_not_isCoreAllocation_shapleyFormula :
     ∃ v : CoopGame (Fin 3),
       (∃ x, IsCoreAllocation v x) ∧ ¬ IsCoreAllocation v (shapleyFormula v) :=
