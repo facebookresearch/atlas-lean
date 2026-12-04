@@ -54,9 +54,20 @@ every repeated `2 × 2` game: `apply_historyCD_eq_apply_historyDC`.
 
 ## Main results
 
-* `apply_historyCD_eq_apply_historyDC`: the condition `p_(C s; D s) = p_(D s; C s)` is invariant.
+* `apply_historyCD_eq_apply_historyDC`: in every repeated `2 × 2` game (any stage payoffs
+  `R, S, T, P`), along every solution of the adaptive dynamics on an interval whose coordinates all
+  lie in `(0, 1)`, the condition `p_(C s; D s) = p_(D s; C s)` holds at every time once it holds at
+  one time.
 
 ## Implementation notes
+
+The selection gradient `selectionGradient A p` of any payoff function `A` on strategies indexed by
+a type `ι`, whose component `k` is the fitness gradient (`fitnessGradient`) of the invasion fitness
+of mutants that differ from the resident `p` only in coordinate `k`, and the interior `IsInterior`
+of `[0, 1]^ι` are stated once here; `adaptiveDynamics` here and
+`MemoryOneAdaptiveDynamics.adaptiveDynamics` are both `selectionGradient` of their long-run payoff.
+With one round of memory (`n = 0`) the chain is `markovMatrix` on the single outcome of each
+history (`transition_comp_apply_zero`).
 
 In the interior, where every coordinate lies in `(0, 1)`, every history follows every other one
 within `n + 1` rounds with positive probability (`transition_isPrimitive`), so the stationary
@@ -87,6 +98,54 @@ open Filter Matrix Set Topology
 open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 open WantedExt.Biology.Ecology.SingularStrategyClassificationWanted
 open MathlibExt.Probability.FiniteMarkovChainConvergence
+
+/-! ### The selection gradient -/
+
+section SelectionGradient
+
+variable {ι : Type*}
+
+-- `p` is an interior strategy: every component lies in `(0, 1)`.
+def IsInterior (p : ι → ℝ) : Prop :=
+  ∀ i, p i ∈ Ioo (0 : ℝ) 1
+
+/- An interior strategy has every component in `[0, 1]`. -/
+theorem mem_Icc_of_isInterior {p : ι → ℝ} (hp : IsInterior p) (i : ι) :
+    p i ∈ Icc (0 : ℝ) 1 :=
+  Ioo_subset_Icc_self (hp i)
+
+variable [DecidableEq ι]
+
+/- Hypotheses: `p` is interior and `y ∈ (0, 1)`. Then `p` with coordinate `k` replaced by `y` is
+interior. -/
+theorem isInterior_update {p : ι → ℝ} (hp : IsInterior p) (k : ι) {y : ℝ}
+    (hy : y ∈ Ioo (0 : ℝ) 1) : IsInterior (Function.update p k y) := fun i => by
+  rcases eq_or_ne i k with rfl | h
+  · simpa using hy
+  · simpa [Function.update_of_ne h] using hp i
+
+-- The invasion fitness `s(x, y) = A(p[k ↦ y], p[k ↦ x]) - A(p[k ↦ x], p[k ↦ x])` for a payoff
+-- function `A` (`A q r` is the payoff of `q` against `r`): mutants whose coordinate `k` is `y` in a
+-- resident population whose coordinate `k` is `x`, all other coordinates being those of `p`.
+noncomputable def coordinateInvasionFitness (A : (ι → ℝ) → (ι → ℝ) → ℝ) (p : ι → ℝ) (k : ι)
+    (x y : ℝ) : ℝ :=
+  A (Function.update p k y) (Function.update p k x) -
+    A (Function.update p k x) (Function.update p k x)
+
+-- The selection gradient of a payoff function `A` at `p`: component `k` is the fitness gradient
+-- (`fitnessGradient`) of `coordinateInvasionFitness A p k` at `x = p_k`.
+noncomputable def selectionGradient (A : (ι → ℝ) → (ι → ℝ) → ℝ) (p : ι → ℝ) : ι → ℝ :=
+  fun k => fitnessGradient (coordinateInvasionFitness A p k) (p k)
+
+/- Component `k` of the selection gradient is the derivative of `y ↦ A(p[k ↦ y], p)` at
+`y = p_k`. -/
+theorem selectionGradient_apply (A : (ι → ℝ) → (ι → ℝ) → ℝ) (p : ι → ℝ) (k : ι) :
+    selectionGradient A p k = deriv (fun y => A (Function.update p k y) p) (p k) := by
+  simp only [selectionGradient, fitnessGradient, coordinateInvasionFitness,
+    Function.update_eq_self]
+  exact deriv_sub_const _
+
+end SelectionGradient
 
 variable {n : ℕ}
 
@@ -130,17 +189,21 @@ def transition (p q : History n → ℝ) : Matrix (History n) (History n) ℝ :=
       ownFactor (p h) (h' (Fin.last n)) * coFactor (q (swapOutcomes h)) (h' (Fin.last n))
     else 0
 
+/- Exchanging the players twice gives back the outcome. -/
 theorem swapOutcome_swapOutcome (o : Fin 4) : swapOutcome (swapOutcome o) = o := by
   fin_cases o <;> rfl
 
+/- Exchanging the players twice gives back the sequence of outcomes. -/
 theorem swapOutcomes_swapOutcomes {m : ℕ} (h : Fin m → Fin 4) :
     swapOutcomes (swapOutcomes h) = h := by
   funext i
   exact swapOutcome_swapOutcome (h i)
 
+/- The focal player's factor of the mirrored outcome is the co-player's factor of the outcome. -/
 theorem ownFactor_swapOutcome (x : ℝ) (o : Fin 4) : ownFactor x (swapOutcome o) = coFactor x o := by
   fin_cases o <;> simp [ownFactor, coFactor, swapOutcome]
 
+/- The co-player's factor of the mirrored outcome is the focal player's factor of the outcome. -/
 theorem coFactor_swapOutcome (x : ℝ) (o : Fin 4) : coFactor x (swapOutcome o) = ownFactor x o := by
   fin_cases o <;> simp [ownFactor, coFactor, swapOutcome]
 
@@ -157,6 +220,7 @@ private theorem sum_ite_init_eq_tail (h : History n) (g : Fin 4 → ℝ) :
   simp only [Fin.snocEquiv_apply, Fin.init_snoc, Fin.snoc_last, Fintype.sum_prod_type]
   simp
 
+/- Hypotheses: the entries of `p` and `q` lie in `[0, 1]`. Then the chain is row-stochastic. -/
 theorem transition_mem_rowStochastic {p q : History n → ℝ} (hp : ∀ x, p x ∈ Icc (0 : ℝ) 1)
     (hq : ∀ x, q x ∈ Icc (0 : ℝ) 1) : transition p q ∈ rowStochastic ℝ (History n) := by
   refine mem_rowStochastic_iff_sum.mpr ⟨fun h h' => ?_, fun h => ?_⟩
@@ -178,18 +242,11 @@ theorem transition_mem_rowStochastic {p q : History n → ℝ} (hp : ∀ x, p x 
 
 /-! ### Primitivity in the interior -/
 
--- `p` is an interior memory-n strategy: every component lies in `(0, 1)`.
-def IsInterior (p : History n → ℝ) : Prop :=
-  ∀ x, p x ∈ Ioo (0 : ℝ) 1
-
-theorem mem_Icc_of_isInterior {p : History n → ℝ} (hp : IsInterior p) (x : History n) :
-    p x ∈ Icc (0 : ℝ) 1 :=
-  Ioo_subset_Icc_self (hp x)
-
 theorem transition_nonneg {p q : History n → ℝ} (hp : ∀ x, p x ∈ Icc (0 : ℝ) 1)
     (hq : ∀ x, q x ∈ Icc (0 : ℝ) 1) (h h' : History n) : 0 ≤ transition p q h h' :=
   (mem_rowStochastic.mp (transition_mem_rowStochastic hp hq)).1 h h'
 
+/- Hypotheses: `p` and `q` are interior. Every allowed step has positive probability. -/
 theorem transition_pos {p q : History n → ℝ} (hp : IsInterior p) (hq : IsInterior q)
     {h h' : History n} (hh : Fin.init h' = Fin.tail h) : 0 < transition p q h h' := by
   simp only [transition, of_apply, hh, ite_true]
@@ -202,19 +259,6 @@ theorem transition_pos {p q : History n → ℝ} (hp : IsInterior p) (hq : IsInt
     split
     · exact (hq _).1
     · exact sub_pos.mpr (hq _).2
-
-theorem pow_transition_nonneg {p q : History n → ℝ} (hp : ∀ x, p x ∈ Icc (0 : ℝ) 1)
-    (hq : ∀ x, q x ∈ Icc (0 : ℝ) 1) (k : ℕ) (h h' : History n) :
-    0 ≤ (transition p q ^ k) h h' := by
-  induction k generalizing h' with
-  | zero =>
-    have h0 : transition p q ^ 0 = (1 : Matrix (History n) (History n) ℝ) := pow_zero _
-    rw [h0, Matrix.one_apply]
-    split <;> norm_num
-  | succ k ih =>
-    have h1 : transition p q ^ (k + 1) = transition p q ^ k * transition p q := pow_succ _ _
-    rw [h1, Matrix.mul_apply]
-    exact Finset.sum_nonneg fun x _ => mul_nonneg (ih x) (transition_nonneg hp hq x h')
 
 /- After `k ≤ n + 1` rounds every history whose first `n + 1 - k` outcomes are the last
 `n + 1 - k` outcomes of `h` is reached from `h` with positive probability. -/
@@ -249,15 +293,27 @@ theorem pow_transition_pos {p q : History n → ℝ} (hp : IsInterior p) (hq : I
     rw [hpow, Matrix.mul_apply]
     exact lt_of_lt_of_le (mul_pos h1 h2)
       (Finset.single_le_sum (f := fun x => (transition p q ^ k) h x * transition p q x h')
-        (fun x _ => mul_nonneg
-          (pow_transition_nonneg (mem_Icc_of_isInterior hp) (mem_Icc_of_isInterior hq) k h x)
+        (fun x _ => mul_nonneg (nonneg_of_mem_rowStochastic (pow_mem
+          (transition_mem_rowStochastic (mem_Icc_of_isInterior hp) (mem_Icc_of_isInterior hq)) k))
           (transition_nonneg (mem_Icc_of_isInterior hp) (mem_Icc_of_isInterior hq) x h'))
         (Finset.mem_univ g))
 
+/- Hypotheses: `p` and `q` are interior. Then the chain is primitive. -/
 theorem transition_isPrimitive {p q : History n → ℝ} (hp : IsInterior p) (hq : IsInterior q) :
     (transition p q).IsPrimitive :=
   ⟨transition_nonneg (mem_Icc_of_isInterior hp) (mem_Icc_of_isInterior hq), n + 1, by omega,
     fun h h' => pow_transition_pos hp hq (n + 1) le_rfl h h' fun i hi => by omega⟩
+
+/- With one round of memory (`n = 0`), the chain of `p ∘ (· 0)` against `q ∘ (· 0)` is the
+memory-one outcome chain `markovMatrix p q` on the single outcome of each history. -/
+theorem transition_comp_apply_zero (p q : Fin 4 → ℝ) (h h' : History 0) :
+    transition (fun x => p (x 0)) (fun x => q (x 0)) h h' = markovMatrix p q (h 0) (h' 0) := by
+  have hinit : Fin.init h' = Fin.tail h := funext fun i => i.elim0
+  have hlast : Fin.last 0 = 0 := rfl
+  simp only [transition, Matrix.of_apply, hinit, ite_true, hlast, swapOutcomes]
+  generalize h 0 = o
+  generalize h' 0 = o'
+  fin_cases o <;> fin_cases o' <;> rfl
 
 /-! ### Stationary distributions, payoffs and the dynamics -/
 
@@ -269,6 +325,8 @@ noncomputable def stationaryVector (p q : History n → ℝ) : History n → ℝ
     Classical.choose (exists_stationary (transition_mem_rowStochastic h.1 h.2))
   else 0
 
+/- Hypotheses: the entries of `p` and `q` lie in `[0, 1]`. Then the chosen vector is a stationary
+distribution. -/
 theorem stationaryVector_spec {p q : History n → ℝ} (hp : ∀ x, p x ∈ Icc (0 : ℝ) 1)
     (hq : ∀ x, q x ∈ Icc (0 : ℝ) 1) :
     (∀ y, 0 ≤ stationaryVector p q y) ∧ ∑ y, stationaryVector p q y = 1 ∧
@@ -303,14 +361,6 @@ distributions and the value outside `[0, 1]` are conventions of this definition.
 noncomputable def longRunPayoff (R S T P : ℝ) (p q : History n → ℝ) : ℝ :=
   stationaryVector p q ⬝ᵥ lastPayoff R S T P
 
--- The invasion fitness `s(x, y) = A(p[k ↦ y], p[k ↦ x]) - A(p[k ↦ x], p[k ↦ x])`, with
--- `A = longRunPayoff R S T P`, of a mutant whose coordinate `k` is `y` in a resident population
--- whose coordinate `k` is `x`, all other coordinates being those of `p`.
-noncomputable def coordinateInvasionFitness (R S T P : ℝ) (p : History n → ℝ) (k : History n)
-    (x y : ℝ) : ℝ :=
-  longRunPayoff R S T P (Function.update p k y) (Function.update p k x) -
-    longRunPayoff R S T P (Function.update p k x) (Function.update p k x)
-
 /-- **Adaptive dynamics of memory-n strategies.** For stage payoffs `R, S, T, P` and a vector `p`
 indexed by histories, the adaptive dynamics vector field has component `h` equal to the local
 fitness gradient (`fitnessGradient`) at `x = p_h` of the invasion fitness
@@ -323,13 +373,7 @@ Source: P. LaPorte, C. Hilbe and M. A. Nowak, PLoS Comput. Biol. 19 (2023), e101
 (memory one) and Methods, "Extensions of the invariance result" (memory `n`); writing each
 component as the fitness gradient of a one-coordinate invasion fitness is this definition's. -/
 noncomputable def adaptiveDynamics (R S T P : ℝ) (p : History n → ℝ) : History n → ℝ :=
-  fun k => fitnessGradient (coordinateInvasionFitness R S T P p k) (p k)
-
-theorem adaptiveDynamics_apply (R S T P : ℝ) (p : History n → ℝ) (k : History n) :
-    adaptiveDynamics R S T P p k =
-      deriv (fun y => longRunPayoff R S T P (Function.update p k y) p) (p k) := by
-  simp only [adaptiveDynamics, fitnessGradient, coordinateInvasionFitness, Function.update_eq_self]
-  exact deriv_sub_const _
+  selectionGradient (longRunPayoff R S T P) p
 
 /-! ### The stationary distribution as the solution of a linear system -/
 
@@ -343,6 +387,8 @@ def refHistory : History n :=
 noncomputable def systemMatrix (p q : History n → ℝ) : Matrix (History n) (History n) ℝ :=
   (1 - transition p q).updateCol refHistory fun _ => 1
 
+/- For every `v`, `v` times the system matrix is `v - v M` with its entry at `refHistory` replaced
+by `∑ v`. -/
 theorem vecMul_systemMatrix (p q : History n → ℝ) (v : History n → ℝ) :
     v ᵥ* systemMatrix p q = Function.update (v - v ᵥ* transition p q) refHistory (∑ y, v y) := by
   rw [systemMatrix, vecMul_updateCol, Matrix.vecMul_sub, Matrix.vecMul_one]
@@ -361,6 +407,7 @@ theorem sum_sub_vecMul_transition {p q : History n → ℝ} (hp : ∀ x, p x ∈
       mul_one]
   simp [Finset.sum_sub_distrib, this]
 
+/- Hypotheses: `p` and `q` are interior. Then the system matrix is invertible. -/
 theorem det_systemMatrix_ne_zero {p q : History n → ℝ} (hp : IsInterior p) (hq : IsInterior q) :
     (systemMatrix p q).det ≠ 0 := by
   intro hdet
@@ -384,6 +431,7 @@ theorem det_systemMatrix_ne_zero {p q : History n → ℝ} (hp : IsInterior p) (
   apply hv0
   simpa using hw
 
+/- Hypotheses: `p` and `q` are interior. Then the determinant of the system matrix is a unit. -/
 theorem isUnit_det_systemMatrix {p q : History n → ℝ} (hp : IsInterior p) (hq : IsInterior q) :
     IsUnit (systemMatrix p q).det :=
   isUnit_iff_ne_zero.mpr (det_systemMatrix_ne_zero hp hq)
@@ -415,11 +463,13 @@ def ownSign (o : Fin 4) : ℝ :=
 def coSign (o : Fin 4) : ℝ :=
   if o = 0 ∨ o = 2 then 1 else -1
 
+/- The focal player's factor is affine in the cooperation probability, with slope `ownSign o`. -/
 theorem ownFactor_eq_add (x y : ℝ) (o : Fin 4) :
     ownFactor y o = ownFactor x o + (y - x) * ownSign o := by
   unfold ownFactor ownSign
   split <;> ring
 
+/- The co-player's factor is affine in the cooperation probability, with slope `coSign o`. -/
 theorem coFactor_sub_coFactor (x y : ℝ) (o : Fin 4) :
     coFactor y o - coFactor x o = (y - x) * coSign o := by
   unfold coFactor coSign
@@ -465,10 +515,7 @@ theorem stationaryVector_update {q : History n → ℝ} (hq : IsInterior q) (h :
   set π := stationaryVector q q with hπ
   set w := rowDerivative q h ᵥ* (systemMatrix q q)⁻¹ with hw
   set σ := (y - q h) * π h / (1 - (y - q h) * w h) with hσ
-  have hint : IsInterior (Function.update q h y) := fun x => by
-    rcases eq_or_ne x h with rfl | hx
-    · simpa using hy
-    · simpa [Function.update_of_ne hx] using hq x
+  have hint : IsInterior (Function.update q h y) := isInterior_update hq h hy
   have hπB : π ᵥ* systemMatrix q q = Pi.single refHistory 1 := by
     rw [hπ, stationaryVector_eq_vecMul_inv hq hq, Matrix.vecMul_vecMul,
       nonsing_inv_mul _ (isUnit_det_systemMatrix hq hq), Matrix.vecMul_one]
@@ -516,16 +563,18 @@ theorem adaptiveDynamics_eq {R S T P : ℝ} {q : History n → ℝ} (hq : IsInte
     simp
   have hd := ((hσd.mul_const (w ⬝ᵥ lastPayoff R S T P)).const_add
     (π ⬝ᵥ lastPayoff R S T P))
-  rw [adaptiveDynamics_apply, hev.deriv_eq, hd.deriv]
+  rw [adaptiveDynamics, selectionGradient_apply, hev.deriv_eq, hd.deriv]
 
 /-! ### Symmetry between the players -/
 
 theorem init_swapOutcomes (h : History n) : Fin.init (swapOutcomes h) = swapOutcomes (Fin.init h) :=
   rfl
 
+/- Exchanging the players commutes with dropping the oldest outcome. -/
 theorem tail_swapOutcomes (h : History n) : Fin.tail (swapOutcomes h) = swapOutcomes (Fin.tail h) :=
   rfl
 
+/- Exchanging the players is injective on sequences of outcomes. -/
 theorem swapOutcomes_injective {m : ℕ} : Function.Injective (swapOutcomes (m := m)) :=
   fun h h' hh => by
     rw [← swapOutcomes_swapOutcomes h, hh, swapOutcomes_swapOutcomes]
@@ -581,6 +630,7 @@ def historyCD (s : Fin n → Bool) : History n :=
 def historyDC (s : Fin n → Bool) : History n :=
   Fin.cons 2 fun i => diagonalOutcome (s i)
 
+/- The co-player sees `(C s; D s)` as `(D s; C s)`. -/
 theorem swapOutcomes_historyCD (s : Fin n → Bool) : swapOutcomes (historyCD s) = historyDC s := by
   funext i
   cases i using Fin.cases with
@@ -589,9 +639,11 @@ theorem swapOutcomes_historyCD (s : Fin n → Bool) : swapOutcomes (historyCD s)
     simp only [swapOutcomes, historyCD, historyDC, Fin.cons_succ, diagonalOutcome]
     cases s j <;> rfl
 
+/- The co-player sees `(D s; C s)` as `(C s; D s)`. -/
 theorem swapOutcomes_historyDC (s : Fin n → Bool) : swapOutcomes (historyDC s) = historyCD s := by
   rw [← swapOutcomes_historyCD, swapOutcomes_swapOutcomes]
 
+/- `(C s; D s)` and `(D s; C s)` agree after their oldest outcome. -/
 theorem tail_historyDC (s : Fin n → Bool) : Fin.tail (historyDC s) = Fin.tail (historyCD s) := by
   simp [historyCD, historyDC]
 
@@ -601,6 +653,8 @@ def signPattern (s : Fin n → Bool) : History n → ℝ :=
   Function.update (fun j => if Fin.init j = Fin.tail (historyCD s) then
     ownSign (j (Fin.last n)) * coSign (j (Fin.last n)) else 0) refHistory 0
 
+/- For all `q`, the row derivatives at `(C s; D s)` and `(D s; C s)` differ by
+`(q_(D s; C s) - q_(C s; D s))` times the sign pattern. -/
 theorem rowDerivative_sub (q : History n → ℝ) (s : Fin n → Bool) :
     rowDerivative q (historyCD s) - rowDerivative q (historyDC s) =
       (q (historyDC s) - q (historyCD s)) • signPattern s := by
@@ -623,6 +677,8 @@ noncomputable def invarianceFactor (R S T P : ℝ) (s : Fin n → Bool) (q : His
   (Pi.single refHistory 1 ᵥ* (systemMatrix q q)⁻¹) (historyCD s) *
     ((signPattern s ᵥ* (systemMatrix q q)⁻¹) ⬝ᵥ lastPayoff R S T P)
 
+/- Hypothesis: `q` is interior. Then
+`ṗ_(C s; D s) - ṗ_(D s; C s) = K(q) (q_(D s; C s) - q_(C s; D s))`. -/
 theorem adaptiveDynamics_sub {R S T P : ℝ} (s : Fin n → Bool) {q : History n → ℝ}
     (hq : IsInterior q) :
     adaptiveDynamics R S T P q (historyCD s) - adaptiveDynamics R S T P q (historyDC s) =
@@ -633,6 +689,7 @@ theorem adaptiveDynamics_sub {R S T P : ℝ} (s : Fin n → Bool) {q : History n
     invarianceFactor, ← stationaryVector_eq_vecMul_inv hq hq]
   ring
 
+/- `q ↦ M(q, q)` is continuous. -/
 theorem continuous_transition_self : Continuous fun q : History n → ℝ => transition q q := by
   refine continuous_matrix fun i j => ?_
   simp only [transition, Matrix.of_apply]
@@ -641,6 +698,7 @@ theorem continuous_transition_self : Continuous fun q : History n → ℝ => tra
     split_ifs <;> fun_prop
   · exact continuous_const
 
+/- `q ↦ B(q, q)`, the system matrix, is continuous. -/
 theorem continuous_systemMatrix_self : Continuous fun q : History n → ℝ => systemMatrix q q := by
   refine continuous_matrix fun i j => ?_
   simp only [systemMatrix, Matrix.updateCol_apply]
@@ -649,6 +707,7 @@ theorem continuous_systemMatrix_self : Continuous fun q : History n → ℝ => s
   · simp only [Matrix.sub_apply]
     exact continuous_const.sub (continuous_transition_self.matrix_elem i j)
 
+/- Hypothesis: `q` is interior. Then the factor `K` is continuous at `q`. -/
 theorem continuousAt_invarianceFactor (R S T P : ℝ) (s : Fin n → Bool) {q : History n → ℝ}
     (hq : IsInterior q) : ContinuousAt (invarianceFactor R S T P s) q := by
   have hinv : ContinuousAt (fun q : History n → ℝ => (systemMatrix q q)⁻¹) q := by

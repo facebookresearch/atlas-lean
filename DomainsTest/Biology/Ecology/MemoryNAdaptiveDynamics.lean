@@ -15,8 +15,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the adaptive dynamics of memory-n strategies
 
-* With one round of memory (`n = 0`) the outcome chain is the memory-one chain `markovMatrix`,
-  read on the single outcome of each history.
+* With one round of memory (`n = 0`), unconditional cooperation against unconditional defection
+  moves from every history to `CD` for sure.
 * The histories `(C s; D s)` and `(D s; C s)` for `s = (C, D)`, and the co-player's view
   exchanging them.
 * Uniformly random play, `p = q = 1/2`, makes every history equally likely; its stationary
@@ -27,21 +27,16 @@ namespace DomainsTest.Biology.Ecology.MemoryNAdaptiveDynamics
 
 open Matrix WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 open Domains.Biology.Ecology.MemoryNAdaptiveDynamics
+open Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 
-/- With one round of memory the chain is `markovMatrix` on the outcome of each history. -/
-example (p q : History 0 → ℝ) (h h' : History 0) :
-    transition p q h h' = markovMatrix (fun o => p fun _ => o) (fun o => q fun _ => o) (h 0)
-      (h' 0) := by
-  have hh : h = fun _ => h 0 := funext fun i => by rw [Fin.fin_one_eq_zero i]
-  have hh' : h' = fun _ => h' 0 := funext fun i => by rw [Fin.fin_one_eq_zero i]
-  rw [hh, hh']
-  have hinit : Fin.init (fun _ : Fin 1 => h' 0) = Fin.tail fun _ : Fin 1 => h 0 :=
-    funext fun i => i.elim0
-  simp only [transition, Matrix.of_apply]
-  rw [ite_eq_left hinit]
+/- With one round of memory, unconditional cooperation against unconditional defection moves to
+`CD` for sure. -/
+example (h h' : History 0) :
+    transition (fun _ => 1) (fun _ => 0) h h' = if h' 0 = 1 then 1 else 0 := by
+  rw [transition_comp_apply_zero (fun _ => 1) (fun _ => 0) h h', markovMatrix_apply]
   generalize h 0 = o
   generalize h' 0 = o'
-  fin_cases o <;> fin_cases o' <;> rfl
+  fin_cases o <;> fin_cases o' <;> norm_num
 
 /- The histories `(C C D; D C D)` and `(D C D; C C D)` of three rounds. -/
 example : historyCD ![true, false] = ![1, 0, 3] ∧ historyDC ![true, false] = ![2, 0, 3] := by
