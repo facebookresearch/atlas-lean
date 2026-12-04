@@ -28,6 +28,7 @@ $(1-Y^2)^{(v-1)/2}$, without needing endpoint regularity. The same moments trans
 polynomial identity (Equation (61)), derived by shifted Legendre reflection, to Proposition 7.
 For natural `n` and real `v > -1`, evaluating the Bernstein form at two gives
 Theorem 17's first weighted alternating sum.
+The alternating expansion of Equation (43) gives Theorem 13 by the same moment transform.
 The even-index sum of Corollary 2 follows by evaluating the Bernstein form at zero.
 For the odd-index sum, set the second index of equation (14) to one and scale by $2^n$.
 For Equation (28), the transform also gives Equation (38) when the left exponents
@@ -38,7 +39,8 @@ have the parity of their indices on the summation interval and `-1 < v.re`.
 * Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*,
   INTEGERS 26 (2026), Article A19, pp. 1–24: Corollary 2, equations (16) and (17) (p. 7);
   Theorem 11, part 2, equation (38) (p. 13), using Lemma 1 (equations (10) and (11));
-  Corollary 3; Theorem 15, equation (50) (p. 17); Theorem 17, first identity (p. 18);
+  Corollary 3; Theorem 13, equation (44) (p. 16);
+  Theorem 15, equation (50) (p. 17); Theorem 17, first identity (p. 18);
   and Proposition 7, equation (62) (p. 23).
   https://math.colgate.edu/~integers/aa19/aa19.pdf.
   For real $v > -1$, the alternating identity of Corollary 3 (p. 15) is the case
@@ -443,6 +445,49 @@ public theorem knuth_poly_gammaBinom_mul_pow (n : ℕ) (v : ℝ) (hv : -1 < v) (
   refine Eq.trans ?_ (h.trans ?_)
   · refine sum_congr rfl fun k _ ↦ ?_
     rw [show (2 * t) / 2 = t by ring, ← shiftedMoment_eq t ht k]
+    simp only [div_eq_mul_inv, one_mul]
+    ac_rfl
+  · refine sum_congr rfl fun k _ ↦ ?_
+    rw [← evenMoment_eq t ht k]
+    ring
+
+/-- **Generalized central binomial polynomial identity, alternating form.** Let $\binom{a}{b}$
+denote the generalized binomial coefficient $\Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$. For every
+natural number $n$, every real $v > -1$ and every complex $x$,
+$$\sum_{k=0}^{n} (-1)^{n-k} \binom{n}{k} 2^{-k} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1}
+(1-x)^{n-k} = \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} 2^{-2k} \binom{2k}{k}
+\binom{(2k+v)/2}{k}^{-1} x^{n-2k}.$$
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Theorem 13 (`integers-2026-A19-thm-13`). -/
+public theorem knuth_poly_gammaBinom_one_sub_pow (n : ℕ) (v : ℝ) (hv : -1 < v)
+    (x : ℂ) :
+    ∑ k ∈ range (n + 1),
+        (-1) ^ (n - k) * (n.choose k : ℂ) / 2 ^ k * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+          (gammaBinom (k + v) (v / 2))⁻¹ * (1 - x) ^ (n - k) =
+      ∑ k ∈ range (n / 2 + 1),
+        (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
+          (gammaBinom ((2 * k + v) / 2) k)⁻¹ * x ^ (n - 2 * k) := by
+  let t : ℂ := (v : ℂ) / 2
+  have ht : -(1 / 2 : ℝ) < t.re := by
+    dsimp [t]
+    rw [Complex.div_ofNat_re, Complex.ofReal_re]
+    linarith
+  have hv' : (v : ℂ) = 2 * t := by dsimp [t]; ring
+  -- Expand the same shifted polynomial in two ways (Adegoke, Equation (43)).
+  have hpoly : C (1 : ℂ) * (1 + X) + C (x - 1) = C (1 : ℂ) * X + C x := by
+    simp only [map_one, one_mul]
+    calc
+      1 + X + C (x - 1) = X + (C 1 + C (x - 1)) := by rw [map_one]; ac_rfl
+      _ = _ := by rw [← map_add, show 1 + (x - 1) = x by ring]
+  have h := congrArg (fun p : ℂ[X] ↦ moment t (p ^ n)) hpoly
+  simp only [moment_binomial, moment_one_add_X_pow t ht, moment_X_pow, one_pow, mul_one] at h
+  rw [sum_even_moments] at h
+  rw [hv']
+  refine Eq.trans ?_ (h.trans ?_)
+  · refine sum_congr rfl fun k _ ↦ ?_
+    rw [show (2 * t) / 2 = t by ring, ← shiftedMoment_eq t ht k,
+      show x - 1 = (-1) * (1 - x) by ring, mul_pow]
     simp only [div_eq_mul_inv, one_mul]
     ac_rfl
   · refine sum_congr rfl fun k _ ↦ ?_

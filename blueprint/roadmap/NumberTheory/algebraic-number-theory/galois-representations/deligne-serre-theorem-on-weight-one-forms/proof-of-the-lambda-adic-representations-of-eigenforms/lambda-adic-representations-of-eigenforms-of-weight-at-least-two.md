@@ -15,13 +15,13 @@ unramified outside $N\ell$, such that
 $$\operatorname{Tr}(F_{\rho_\lambda,p}) = a_p \qquad \text{and} \qquad \det(F_{\rho_\lambda,p}) = \varepsilon(p)\, p^{k-1} \qquad \text{for every prime } p \nmid N\ell,$$
 
 where unramified, $F_{\rho_\lambda,p}$ (the image of the arithmetic Frobenius) and continuity are as on
-[Semisimple Galois representations with the same Frobenius polynomials](../semisimple-galois-representations-with-equal-frobenius-polynomials.md),
+[Semisimple Galois representations with the same Frobenius polynomials](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md),
 $K_\lambda$ carrying its $\lambda$-adic topology. By that lemma these conditions determine $\rho_\lambda$ up to isomorphism.
 
 This is Théorème 6.1 of Deligne–Serre, which they use without proof: in the introduction they ask the reader to accept
 it until a complete proof by Deligne is published. Their Remarque 6.2 says how it is obtained: for an Eisenstein series
 from Hecke's results, taking for $\rho_\lambda$ the direct sum of two representations of degree $1$; for a cusp form it
-is proved in a special case by Deligne [4], and the general case is treated by another method by Langlands [11].
+is proved in a special case by Deligne, and the general case is treated by another method by Langlands.
 
 Proof. By [the dichotomy for eigenforms](eigenforms-are-cuspidal-or-eisenstein.md), either some nonzero cusp form $g$ of
 type $(k, \varepsilon)$ on $\Gamma_0(N)$, an eigenvector of the $T_p$, $p \nmid N$, has the eigenvalues $a_p$, or
@@ -44,7 +44,7 @@ $\psi\psi'(p)\, p^{k-1} = \varepsilon(p)\, p^{k-1}$ there.
 ## Depends on
 
 - [Modular forms of type (k, ε) on Γ₀(N)](../modular-forms-of-type-k-epsilon.md), for forms of type $(k, \varepsilon)$ and the operators $T_p$
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
 
 ## Proof depends on
 
@@ -62,7 +62,3 @@ $\psi\psi'(p)\, p^{k-1} = \varepsilon(p)\, p^{k-1}$ there.
   modulaire de type (k, ε) sur Γ₀(N), non identiquement nulle. On suppose que k ≧ 2 et que f est fonction propre des
   $T_p$, $p \nmid N$, avec pour valeurs propres $a_p$"); Remarque 6.2, p. 521; the introduction, p. 507, on the use of
   results of Deligne without published proof; §3.1 and footnote (1), pp. 512–513.
-- P. Deligne, *Formes modulaires et représentations l-adiques*, Séminaire Bourbaki, exp. 355 (1968/69), Lecture Notes in
-  Math. 179, Springer (1971), 139–172; R. P. Langlands, *Modular forms and l-adic representations*, Lecture Notes in
-  Math. 349, Springer (1973), 361–500; E. Hecke, *Mathematische Werke*, p. 690: each as cited in Deligne–Serre (1974),
-  p. 521; not read.
