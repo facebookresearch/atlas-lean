@@ -29,23 +29,35 @@ all individuals of a generation (systematic risk), so the lineage of a behavior 
 factor `f s * x_a + (1 - f s) * x_b` in each generation (`lineageSize`), and its growth rate is the
 expected log fitness `α(f) = E[log (f(S) x_a + (1 - f(S)) x_b)]` (`growthRate`).
 
-When the state of the environment is stationary and ergodic and the offspring numbers are i.i.d.
-over generations given the states, `(1 / T) log n_T → α(f)` almost surely, so the behavior with the
-largest growth rate takes over. A behavior maximizes `α` exactly when, for almost every observed
-information, it maximizes the expected log fitness under the conditional law of the offspring
-numbers (`expectedLogFitness`), and these maximizers are explicit (`growthOptimalChoices`): `1` if
-`E[x_b / x_a | S] < 1`, `0` if `E[x_a / x_b | S] < 1`, and otherwise the roots of
-`E[(x_a - x_b) / (f x_a + (1 - f) x_b) | S] = 0`. With no information this is the constant
-bet-hedging optimum, and in the river–plateau example it is probability matching. For independent
-generations that are not identically distributed, time-averaged expectations play this role for
-constant behaviors.
+Let the state of the environment be stationary and ergodic, and let the offspring numbers be
+i.i.d. over generations given the states, positive, and with integrable logarithms. Then for every
+measurable behavior `f` with values in `[0, 1]`, almost surely `(1 / N) log n_N → α(f)`, so among
+finitely many behaviors, one whose growth rate is larger than that of every other has a share of
+the population tending to `1`. A behavior maximizes `α`
+exactly when, for almost every observed information, it maximizes the expected log fitness under
+the conditional law of the offspring numbers (`logFitnessIntegral`), and these maximizers are
+explicit (`growthOptimalChoices`): `1` if `E[x_b / x_a | S] < 1`, `0` if `E[x_a / x_b | S] < 1`,
+and otherwise the roots in `[0, 1]` of `E[(x_a - x_b) / (f x_a + (1 - f) x_b) | S] = 0`. With no
+information this is the constant bet-hedging optimum, and in the river–plateau example it is
+probability matching.
+
+For generations that need not be identically distributed, with positive offspring numbers whose
+logarithms are square-integrable, the constant behaviors maximizing the time-averaged expected log
+fitness over `N` generations are explicit in the same way, for the time-averaged law of the
+offspring numbers. If moreover the generations are independent and the second moments of the log
+offspring numbers are bounded by one constant, the log growth of a constant behavior follows its
+time-averaged expected log fitness, and a constant behavior whose time-averaged expected log
+fitness is, from some generation on, larger by at least `δ > 0` than that of another takes over:
+almost surely the ratio of the other lineage to its lineage tends to `0`.
 
 ## Main definitions
 
 * `lineageSize`: the size of a lineage after `T` generations.
 * `growthRate`: the growth rate `α(f)` of a behavior.
-* `expectedLogFitness`: the expected log fitness of a choice under a law of the offspring numbers.
-* `growthOptimalChoices`: the explicit growth-optimal choices for such a law.
+* `logFitnessIntegral`: the integral of the log fitness of a choice against a measure on the pairs
+  of offspring numbers.
+* `growthOptimalChoices`: the set of choices given by the three-case formula, for such a
+  measure.
 
 ## Main results
 
@@ -70,7 +82,8 @@ constant behaviors.
 * The river–plateau example is the two-environment Kelly bet-hedging model with the diagonal
   fitness matrix `c • 1`, whose Kelly fraction is the probability of the first state
   (`Domains.Biology.Ecology.KellyBetHedging.growthRate_two_le_kellyFraction`).
-* For independent generations, the growth rate comes from the strong law for nonnegative,
+* For independent generations whose log offspring numbers have second moments bounded by one
+  constant, the log growth of a constant behavior comes from the strong law for nonnegative,
   non-identically distributed variables, `ProbabilityTheory.ae_tendsto_sum_div_sum_integral`,
   applied to the positive and negative parts of the log fitness.
 
@@ -93,53 +106,63 @@ section Model
 
 variable {Ω 𝒮 : Type*} [MeasurableSpace Ω]
 
-/-- **Lineage size in the binary choice model.** Starting from `n₀` individuals, if the individuals
-of generation `t` (for `t = 0, 1, …`) take action `a` with probability `c t`, and the offspring
-numbers of that generation are `xa t` for action `a` and `xb t` for action `b`, the lineage size
-after `T` generations is `n₀ * ∏_{t < T} (c t * xa t + (1 - c t) * xb t)`.
+/-- **Lineage size in the binary choice model.** For real numbers `n₀`, `c t`, `xa t` and `xb t`
+(`t = 0, 1, …`), the lineage size after `T` generations is
+`n₀ * ∏_{t < T} (c t * xa t + (1 - c t) * xb t)`.
 
-This is the large-population form of the lineage: all individuals of a generation share its
-offspring numbers, and the fraction of them taking action `a` is taken to be `c t`. The source
-obtains the product from the law of large numbers over the individuals of each generation; here it
-is the definition.
+When `n₀` is the initial number of individuals, `c t ∈ [0, 1]` is the probability that an
+individual of generation `t` takes action `a`, and `xa t` and `xb t` are the offspring numbers of
+the actions `a` and `b` in that generation, shared by all its individuals, this is the
+large-population form of the lineage size: the fraction of the individuals of generation `t` that
+take action `a` is taken to be `c t`. The source obtains the product from the law of large numbers
+over the individuals of each generation; here it is the definition.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853, STAR Methods, equations (7) and (10). -/
 noncomputable def lineageSize (n₀ : ℝ) (c xa xb : ℕ → ℝ) (T : ℕ) : ℝ :=
   n₀ * ∏ t ∈ Finset.range T, (c t * xa t + (1 - c t) * xb t)
 
-/-- **Growth rate of a behavior in the binary choice model.** For a measure `μ` on `Ω`, information
-`S : Ω → 𝒮`, offspring numbers `xa xb : Ω → ℝ` of the actions `a` and `b`, and a behavior
-`f : 𝒮 → ℝ`, giving the probability of action `a` for each information, the growth rate is
+/-- **Growth rate of a behavior in the binary choice model.** For a measure `μ` on `Ω` and functions
+`S : Ω → 𝒮`, `xa xb : Ω → ℝ` and `f : 𝒮 → ℝ`, the growth rate is
 `∫ log (f (S ω) * xa ω + (1 - f (S ω)) * xb ω) dμ(ω)`. Mathlib's conventions apply:
 `Real.log 0 = 0`, `Real.log x = Real.log |x|`, and the integral of a non-integrable function is
 `0`.
+
+When `μ` is a probability measure, `S` is the observed information, `xa` and `xb` are the offspring
+numbers of the actions `a` and `b`, and `f`, with values in `[0, 1]`, gives the probability of
+action `a` for each information, this is the expected log fitness
+`α(f) = E[log (f(S) x_a + (1 - f(S)) x_b)]`.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853, equations (1) and (13). -/
 noncomputable def growthRate (μ : Measure Ω) (S : Ω → 𝒮) (xa xb : Ω → ℝ) (f : 𝒮 → ℝ) : ℝ :=
   ∫ ω, Real.log (f (S ω) * xa ω + (1 - f (S ω)) * xb ω) ∂μ
 
-/-- **Expected log fitness of a choice in the binary choice model.** For a measure `κ` on `ℝ × ℝ`,
-standing for the law of the offspring numbers `(x_a, x_b)` of the actions `a` and `b`, and a number
-`c`, standing for the probability of action `a`, it is `∫ log (c * y.1 + (1 - c) * y.2) dκ(y)`.
-Mathlib's conventions apply: `Real.log 0 = 0`, `Real.log x = Real.log |x|`, and the integral of a
-non-integrable function is `0`.
+/-- **Integral of the log fitness in the binary choice model.** For a measure `κ` on `ℝ × ℝ` and a
+number `c`, it is `∫ log (c * y.1 + (1 - c) * y.2) dκ(y)`. Mathlib's conventions apply:
+`Real.log 0 = 0`, `Real.log x = Real.log |x|`, and the integral of a non-integrable function is
+`0`.
+
+When `κ` is a probability measure, the law of the offspring numbers `(x_a, x_b)` of the actions `a`
+and `b`, and `c ∈ [0, 1]` is the probability of action `a`, this is the expected log fitness
+`E[log (c x_a + (1 - c) x_b)]`.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853, STAR Methods, equations (14) and (18). -/
-noncomputable def expectedLogFitness (κ : Measure (ℝ × ℝ)) (c : ℝ) : ℝ :=
+noncomputable def logFitnessIntegral (κ : Measure (ℝ × ℝ)) (c : ℝ) : ℝ :=
   ∫ y, Real.log (c * y.1 + (1 - c) * y.2) ∂κ
 
-/-- **Explicit growth-optimal choices in the binary choice model.** For a measure `κ` on `ℝ × ℝ`,
-standing for the law of the offspring numbers `(x_a, x_b)`, the set is
+/-- **Three-case choice set of the binary choice model.** For a measure `κ` on `ℝ × ℝ`, the set is
 * `{1}` if `∫⁻ ofReal (y.2 / y.1) dκ(y) < 1`;
 * otherwise `{0}` if `∫⁻ ofReal (y.1 / y.2) dκ(y) < 1`;
 * otherwise the set of `c ∈ [0, 1]` at which `y ↦ (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)` is
   `κ`-integrable with integral `0`.
 
 The two lower integrals take values in `[0, ∞]`, `ENNReal.ofReal` sends negative numbers to `0`,
-and Mathlib's convention `x / 0 = 0` applies.
+and Mathlib's convention `x / 0 = 0` applies. When `κ` is the law of the offspring numbers
+`(x_a, x_b)` of the actions `a` and `b`, positive almost surely, the two lower integrals are
+`E[x_b / x_a]` and `E[x_a / x_b]`, and the three cases are those of the source's formula for the
+growth-optimal choice.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853, equations (2) and (3), and STAR Methods, equations (15), (16), (19)
@@ -157,33 +180,25 @@ end Model
 
 section Pointwise
 
--- `c * a + (1 - c) * b ≥ min a b` for `c ∈ [0, 1]`.
-private lemma min_le_mix {a b c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
-    min a b ≤ c * a + (1 - c) * b := by
-  have h1 := mul_le_mul_of_nonneg_left (min_le_left a b) hc0
-  have h2 := mul_le_mul_of_nonneg_left (min_le_right a b) (sub_nonneg.2 hc1)
-  linarith
-
--- `c * a + (1 - c) * b ≤ max a b` for `c ∈ [0, 1]`.
-private lemma mix_le_max {a b c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
-    c * a + (1 - c) * b ≤ max a b := by
-  have h1 := mul_le_mul_of_nonneg_left (le_max_left a b) hc0
-  have h2 := mul_le_mul_of_nonneg_left (le_max_right a b) (sub_nonneg.2 hc1)
-  linarith
-
 -- `c * a + (1 - c) * b > 0` for `a, b > 0` and `c ∈ [0, 1]`.
 private lemma mix_pos {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
     0 < c * a + (1 - c) * b :=
-  lt_of_lt_of_le (lt_min ha hb) (min_le_mix hc0 hc1)
+  lt_of_lt_of_le (lt_min ha hb) (by
+    simpa only [smul_eq_mul] using
+      Convex.min_le_combo a b hc0 (sub_nonneg.2 hc1) (add_sub_cancel c 1))
 
 -- `|log (c * a + (1 - c) * b)| ≤ |log a| + |log b|` for `a, b > 0` and `c ∈ [0, 1]`.
 private lemma abs_log_mix_le {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
     |Real.log (c * a + (1 - c) * b)| ≤ |Real.log a| + |Real.log b| := by
   have hpos := mix_pos ha hb hc0 hc1
   have hlo : Real.log (min a b) ≤ Real.log (c * a + (1 - c) * b) :=
-    Real.log_le_log (lt_min ha hb) (min_le_mix hc0 hc1)
+    Real.log_le_log (lt_min ha hb) (by
+      simpa only [smul_eq_mul] using
+        Convex.min_le_combo a b hc0 (sub_nonneg.2 hc1) (add_sub_cancel c 1))
   have hhi : Real.log (c * a + (1 - c) * b) ≤ Real.log (max a b) :=
-    Real.log_le_log hpos (mix_le_max hc0 hc1)
+    Real.log_le_log hpos (by
+      simpa only [smul_eq_mul] using
+        Convex.combo_le_max a b hc0 (sub_nonneg.2 hc1) (add_sub_cancel c 1))
   have h1 := neg_abs_le (Real.log a)
   have h2 := neg_abs_le (Real.log b)
   have h3 := le_abs_self (Real.log a)
@@ -234,7 +249,7 @@ private lemma log_mix_lt_tangent {a b c c' : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0
   linarith
 
 -- `|(a - b) / (c * a + (1 - c) * b)| ≤ 1 / c + 1 / (1 - c)` for `a, b > 0` and `c ∈ (0, 1)`.
-private lemma abs_mixRatio_le {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 < c) (hc1 : c < 1) :
+private lemma abs_mix_ratio_le {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 < c) (hc1 : c < 1) :
     |(a - b) / (c * a + (1 - c) * b)| ≤ 1 / c + 1 / (1 - c) := by
   have hL : 0 < c * a + (1 - c) * b := mix_pos ha hb hc0.le hc1.le
   have h1c : 0 < 1 - c := sub_pos.2 hc1
@@ -250,7 +265,7 @@ private lemma abs_mixRatio_le {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 <
   constructor <;> linarith
 
 -- `c ↦ (a - b) / (c * a + (1 - c) * b)` is antitone on `[0, 1]`, for `a, b > 0`.
-private lemma mixRatio_antitone {a b c c' : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 ≤ c)
+private lemma mix_ratio_antitone {a b c c' : ℝ} (ha : 0 < a) (hb : 0 < b) (hc0 : 0 ≤ c)
     (hcc : c ≤ c') (hc1 : c' ≤ 1) :
     (a - b) / (c' * a + (1 - c') * b) ≤ (a - b) / (c * a + (1 - c) * b) := by
   have hL := mix_pos ha hb hc0 (hcc.trans hc1)
@@ -280,25 +295,25 @@ private lemma integrable_log_mix (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
 
 -- The marginal ratio `(y.1 - y.2) / (c * y.1 + (1 - c) * y.2)` of each `c ∈ (0, 1)` is
 -- integrable, for a finite measure with coordinates positive almost everywhere.
-private lemma integrable_mixRatio [IsFiniteMeasure κ] (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
+private lemma integrable_mix_ratio [IsFiniteMeasure κ] (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
     {c : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1) :
     Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)) κ := by
   refine Integrable.of_bound (by fun_prop : Measurable fun y : ℝ × ℝ =>
     (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)).aestronglyMeasurable (1 / c + 1 / (1 - c)) ?_
   filter_upwards [hpos] with y hy
   rw [Real.norm_eq_abs]
-  exact abs_mixRatio_le hy.1 hy.2 hc.1 hc.2
+  exact abs_mix_ratio_le hy.1 hy.2 hc.1 hc.2
 
 -- The integrated tangent-line inequality: for `c, c' ∈ [0, 1]` with an integrable marginal ratio
 -- at `c` (hypotheses of `integrable_log_mix`).
-private lemma expectedLogFitness_le_tangent (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
+private lemma logFitnessIntegral_le_tangent (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
     (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ) {c c' : ℝ} (hc : c ∈ Icc (0 : ℝ) 1)
     (hc' : c' ∈ Icc (0 : ℝ) 1)
     (hd : Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)) κ) :
-    expectedLogFitness κ c' ≤ expectedLogFitness κ c +
+    logFitnessIntegral κ c' ≤ logFitnessIntegral κ c +
       (c' - c) * ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ := by
-  unfold expectedLogFitness
+  unfold logFitnessIntegral
   rw [← integral_const_mul, ← integral_add (integrable_log_mix hpos h1 h2 hc) (hd.const_mul _)]
   refine integral_mono_ae (integrable_log_mix hpos h1 h2 hc')
     ((integrable_log_mix hpos h1 h2 hc).add (hd.const_mul _)) ?_
@@ -306,16 +321,16 @@ private lemma expectedLogFitness_le_tangent (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 
   exact log_mix_le_tangent hy.1 hy.2 hc.1 hc.2 hc'.1 hc'.2
 
 -- The integrated tangent-line inequality is strict for `c' ≠ c` when the coordinates differ on
--- a set of positive measure (hypotheses of `expectedLogFitness_le_tangent`).
-private lemma expectedLogFitness_lt_tangent (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
+-- a set of positive measure (hypotheses of `logFitnessIntegral_le_tangent`).
+private lemma logFitnessIntegral_lt_tangent (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
     (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ) {c c' : ℝ} (hc : c ∈ Icc (0 : ℝ) 1)
     (hc' : c' ∈ Icc (0 : ℝ) 1)
     (hd : Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)) κ)
     (hcc : c' ≠ c) (hne : κ {y | y.1 ≠ y.2} ≠ 0) :
-    expectedLogFitness κ c' < expectedLogFitness κ c +
+    logFitnessIntegral κ c' < logFitnessIntegral κ c +
       (c' - c) * ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ := by
-  unfold expectedLogFitness
+  unfold logFitnessIntegral
   have hint1 := integrable_log_mix hpos h1 h2 hc'
   have hint2 : Integrable (fun y : ℝ × ℝ => Real.log (c * y.1 + (1 - c) * y.2) +
       (c' - c) * ((y.1 - y.2) / (c * y.1 + (1 - c) * y.2))) κ :=
@@ -350,11 +365,11 @@ private lemma integrable_ratio_of_lintegral_ne_top {u v : ℝ × ℝ → ℝ} (h
 
 -- When `∫⁻ ofReal (y.2 / y.1) < 1`, the choice `1` beats every other choice in `[0, 1]`
 -- (probability measure with coordinates positive a.e. and integrable logarithms).
-private lemma expectedLogFitness_lt_one [IsProbabilityMeasure κ]
+private lemma logFitnessIntegral_lt_one [IsProbabilityMeasure κ]
     (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2) (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ)
     (hA : ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1)
-    (hc1 : c ≠ 1) : expectedLogFitness κ c < expectedLogFitness κ 1 := by
+    (hc1 : c ≠ 1) : logFitnessIntegral κ c < logFitnessIntegral κ 1 := by
   obtain ⟨hint, heq⟩ := integrable_ratio_of_lintegral_ne_top (u := fun y => y.1)
     (v := fun y => y.2) measurable_fst measurable_snd hpos
     (ne_top_of_lt (hA.trans ENNReal.one_lt_top))
@@ -372,18 +387,18 @@ private lemma expectedLogFitness_lt_one [IsProbabilityMeasure κ]
     rw [integral_congr_ae hd, integral_sub (integrable_const 1) hint]
     simp only [integral_const, probReal_univ, smul_eq_mul, one_mul]
     linarith
-  have htan := expectedLogFitness_le_tangent hpos h1 h2 (c := 1) (c' := c)
+  have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := 1) (c' := c)
     ⟨zero_le_one, le_rfl⟩ hc hdint
   have hc1' : c - 1 < 0 := sub_neg.2 (lt_of_le_of_ne hc.2 hc1)
   nlinarith
 
 -- When `∫⁻ ofReal (y.1 / y.2) < 1`, the choice `0` beats every other choice in `[0, 1]`
--- (hypotheses of `expectedLogFitness_lt_one`).
-private lemma expectedLogFitness_lt_zero [IsProbabilityMeasure κ]
+-- (hypotheses of `logFitnessIntegral_lt_one`).
+private lemma logFitnessIntegral_lt_zero [IsProbabilityMeasure κ]
     (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2) (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ)
     (hC : ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ < 1) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1)
-    (hc0 : c ≠ 0) : expectedLogFitness κ c < expectedLogFitness κ 0 := by
+    (hc0 : c ≠ 0) : logFitnessIntegral κ c < logFitnessIntegral κ 0 := by
   obtain ⟨hint, heq⟩ := integrable_ratio_of_lintegral_ne_top (u := fun y => y.2)
     (v := fun y => y.1) measurable_snd measurable_fst (hpos.mono fun y hy => ⟨hy.2, hy.1⟩)
     (ne_top_of_lt (hC.trans ENNReal.one_lt_top))
@@ -401,18 +416,17 @@ private lemma expectedLogFitness_lt_zero [IsProbabilityMeasure κ]
     rw [integral_congr_ae hd, integral_sub hint (integrable_const 1)]
     simp only [integral_const, probReal_univ, smul_eq_mul, one_mul]
     linarith
-  have htan := expectedLogFitness_le_tangent hpos h1 h2 (c := 0) (c' := c)
+  have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := 0) (c' := c)
     ⟨le_rfl, zero_le_one⟩ hc hdint
   have hc0' : 0 < c - 0 := by rw [sub_zero]; exact lt_of_le_of_ne hc.1 (Ne.symm hc0)
   nlinarith
 
-
--- The expected log fitness is continuous on `[0, 1]` (hypotheses of `integrable_log_mix`).
-private lemma continuousOn_expectedLogFitness (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
+-- The log-fitness integral is continuous on `[0, 1]` (hypotheses of `integrable_log_mix`).
+private lemma continuousOn_logFitnessIntegral (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
     (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ) :
-    ContinuousOn (expectedLogFitness κ) (Icc 0 1) := by
-  unfold expectedLogFitness
+    ContinuousOn (logFitnessIntegral κ) (Icc 0 1) := by
+  unfold logFitnessIntegral
   refine continuousOn_of_dominated (bound := fun y : ℝ × ℝ => |Real.log y.1| + |Real.log y.2|)
     (fun c _ => (by fun_prop : Measurable fun y : ℝ × ℝ =>
       Real.log (c * y.1 + (1 - c) * y.2)).aestronglyMeasurable) (fun c hc => ?_)
@@ -425,7 +439,7 @@ private lemma continuousOn_expectedLogFitness (hpos : ∀ᵐ y ∂κ, 0 < y.1 �
 
 -- The integral of the marginal ratio is continuous at each `c ∈ (0, 1)`, for a finite measure
 -- with coordinates positive almost everywhere.
-private lemma continuousAt_integral_mixRatio [IsFiniteMeasure κ]
+private lemma continuousAt_integral_mix_ratio [IsFiniteMeasure κ]
     (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2) {c : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1) :
     ContinuousAt (fun c' => ∫ y, (y.1 - y.2) / (c' * y.1 + (1 - c') * y.2) ∂κ) c := by
   have hnhds : Ioo (c / 2) ((1 + c) / 2) ∈ 𝓝 c :=
@@ -439,7 +453,7 @@ private lemma continuousAt_integral_mixRatio [IsFiniteMeasure κ]
     have h0 : 0 < c' := by linarith [hc'.1, hc.1]
     have h1 : c' < 1 := by linarith [hc'.2, hc.2]
     rw [Real.norm_eq_abs]
-    refine (abs_mixRatio_le hy.1 hy.2 h0 h1).trans ?_
+    refine (abs_mix_ratio_le hy.1 hy.2 h0 h1).trans ?_
     have h3 : 1 / c' ≤ 2 / c := by
       rw [div_le_div_iff₀ h0 hc.1]
       linarith [hc'.1]
@@ -450,27 +464,27 @@ private lemma continuousAt_integral_mixRatio [IsFiniteMeasure κ]
   · filter_upwards [hpos] with y hy
     exact continuousAt_const.div (by fun_prop) (mix_pos hy.1 hy.2 hc.1.le hc.2.le).ne'
 
--- At a maximizer `c ∈ (0, 1)` of the expected log fitness over `[0, 1]`, the integral of the
+-- At a maximizer `c ∈ (0, 1)` of the log-fitness integral over `[0, 1]`, the integral of the
 -- marginal ratio vanishes (finite measure, hypotheses of `integrable_log_mix`).
-private lemma integral_mixRatio_eq_zero_of_isMaxOn [IsFiniteMeasure κ]
+private lemma integral_mix_ratio_eq_zero_of_isMaxOn [IsFiniteMeasure κ]
     (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2) (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ) {c : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1)
-    (hmax : IsMaxOn (expectedLogFitness κ) (Icc 0 1) c) :
+    (hmax : IsMaxOn (logFitnessIntegral κ) (Icc 0 1) c) :
     ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ = 0 := by
-  have hcont := continuousAt_integral_mixRatio hpos hc
+  have hcont := continuousAt_integral_mix_ratio hpos hc
   have hright : ∀ c' ∈ Ioo c 1, ∫ y, (y.1 - y.2) / (c' * y.1 + (1 - c') * y.2) ∂κ ≤ 0 := by
     intro c' hc'
     have hc'01 : c' ∈ Ioo (0 : ℝ) 1 := ⟨hc.1.trans hc'.1, hc'.2⟩
-    have htan := expectedLogFitness_le_tangent hpos h1 h2 (c := c') (c' := c)
-      (Ioo_subset_Icc_self hc'01) (Ioo_subset_Icc_self hc) (integrable_mixRatio hpos hc'01)
+    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := c') (c' := c)
+      (Ioo_subset_Icc_self hc'01) (Ioo_subset_Icc_self hc) (integrable_mix_ratio hpos hc'01)
     have hm := isMaxOn_iff.1 hmax c' (Ioo_subset_Icc_self hc'01)
     have hlt : c - c' < 0 := sub_neg.2 hc'.1
     nlinarith
   have hleft : ∀ c' ∈ Ioo 0 c, 0 ≤ ∫ y, (y.1 - y.2) / (c' * y.1 + (1 - c') * y.2) ∂κ := by
     intro c' hc'
     have hc'01 : c' ∈ Ioo (0 : ℝ) 1 := ⟨hc'.1, hc'.2.trans hc.2⟩
-    have htan := expectedLogFitness_le_tangent hpos h1 h2 (c := c') (c' := c)
-      (Ioo_subset_Icc_self hc'01) (Ioo_subset_Icc_self hc) (integrable_mixRatio hpos hc'01)
+    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := c') (c' := c)
+      (Ioo_subset_Icc_self hc'01) (Ioo_subset_Icc_self hc) (integrable_mix_ratio hpos hc'01)
     have hm := isMaxOn_iff.1 hmax c' (Ioo_subset_Icc_self hc'01)
     have hlt : 0 < c - c' := sub_pos.2 hc'.2
     nlinarith
@@ -483,7 +497,6 @@ private lemma integral_mixRatio_eq_zero_of_isMaxOn [IsFiniteMeasure κ]
         0 ≤ ∫ y, (y.1 - y.2) / (c' * y.1 + (1 - c') * y.2) ∂κ :=
       Filter.mem_of_superset (Ioo_mem_nhdsLT hc.1) hleft
     exact ge_of_tendsto (hcont.tendsto.mono_left nhdsWithin_le_nhds) hev
-
 
 -- Fatou's lemma at an endpoint: if `∫ v / ((1 - h) * u + h * v) ≤ 1` for every `h ∈ (0, 1)`,
 -- for measurable `u, v` positive almost everywhere under a finite measure, then
@@ -542,20 +555,20 @@ private lemma lintegral_ratio_le_one [IsFiniteMeasure κ] {u v : ℝ × ℝ → 
     _ ≤ liminf (fun n => ∫⁻ y, f n y ∂κ) atTop := lintegral_liminf_le hf_meas
     _ ≤ 1 := liminf_le_of_frequently_le' (Frequently.of_forall hf_int)
 
--- In the third case, a maximizer at `1` satisfies the first-order condition there (probability
--- measure, hypotheses of `integrable_log_mix`).
+-- In the case of the roots, a maximizer at `1` satisfies the first-order condition there
+-- (probability measure, hypotheses of `integrable_log_mix`).
 private lemma foc_one_of_isMaxOn [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
     (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ)
     (hB : 1 ≤ ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ)
-    (hmax : IsMaxOn (expectedLogFitness κ) (Icc 0 1) 1) :
+    (hmax : IsMaxOn (logFitnessIntegral κ) (Icc 0 1) 1) :
     Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (1 * y.1 + (1 - 1) * y.2)) κ ∧
       ∫ y, (y.1 - y.2) / (1 * y.1 + (1 - 1) * y.2) ∂κ = 0 := by
   have hstep : ∀ h ∈ Ioo (0 : ℝ) 1, ∫ y, y.2 / ((1 - h) * y.1 + h * y.2) ∂κ ≤ 1 := by
     intro h hh
     have hc : 1 - h ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hh.2], by linarith [hh.1]⟩
-    have htan := expectedLogFitness_le_tangent hpos h1 h2 (c := 1 - h) (c' := 1)
-      (Ioo_subset_Icc_self hc) ⟨zero_le_one, le_rfl⟩ (integrable_mixRatio hpos hc)
+    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := 1 - h) (c' := 1)
+      (Ioo_subset_Icc_self hc) ⟨zero_le_one, le_rfl⟩ (integrable_mix_ratio hpos hc)
     have hm := isMaxOn_iff.1 hmax (1 - h) (Ioo_subset_Icc_self hc)
     have hcoef : 0 < 1 - (1 - h) := by linarith [hh.1]
     have hD : 0 ≤ ∫ y, (y.1 - y.2) / ((1 - h) * y.1 + (1 - (1 - h)) * y.2) ∂κ := by
@@ -600,20 +613,20 @@ private lemma foc_one_of_isMaxOn [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂�
   rw [integral_congr_ae hd, integral_sub (integrable_const 1) hint, hval]
   simp
 
--- In the third case, a maximizer at `0` satisfies the first-order condition there (hypotheses of
--- `foc_one_of_isMaxOn`).
+-- In the case of the roots, a maximizer at `0` satisfies the first-order condition there
+-- (hypotheses of `foc_one_of_isMaxOn`).
 private lemma foc_zero_of_isMaxOn [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
     (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ)
     (hB : 1 ≤ ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ)
-    (hmax : IsMaxOn (expectedLogFitness κ) (Icc 0 1) 0) :
+    (hmax : IsMaxOn (logFitnessIntegral κ) (Icc 0 1) 0) :
     Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (0 * y.1 + (1 - 0) * y.2)) κ ∧
       ∫ y, (y.1 - y.2) / (0 * y.1 + (1 - 0) * y.2) ∂κ = 0 := by
   have hpos' : ∀ᵐ y ∂κ, 0 < y.2 ∧ 0 < y.1 := hpos.mono fun y hy => ⟨hy.2, hy.1⟩
   have hstep : ∀ h ∈ Ioo (0 : ℝ) 1, ∫ y, y.1 / ((1 - h) * y.2 + h * y.1) ∂κ ≤ 1 := by
     intro h hh
-    have htan := expectedLogFitness_le_tangent hpos h1 h2 (c := h) (c' := 0)
-      (Ioo_subset_Icc_self hh) ⟨le_rfl, zero_le_one⟩ (integrable_mixRatio hpos hh)
+    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := h) (c' := 0)
+      (Ioo_subset_Icc_self hh) ⟨le_rfl, zero_le_one⟩ (integrable_mix_ratio hpos hh)
     have hm := isMaxOn_iff.1 hmax h (Ioo_subset_Icc_self hh)
     have hD : ∫ y, (y.1 - y.2) / (h * y.1 + (1 - h) * y.2) ∂κ ≤ 0 := by
       nlinarith [hh.1]
@@ -656,21 +669,21 @@ private lemma foc_zero_of_isMaxOn [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂
   simp
 
 -- For a probability measure with coordinates positive almost everywhere and integrable
--- logarithms, the maximizers of the expected log fitness over `[0, 1]` are the explicit
--- growth-optimal choices; these are nonempty, a single choice when the coordinates differ on a
--- set of positive measure, and the first and third cases never hold together.
+-- logarithms, the maximizers of the log-fitness integral over `[0, 1]` are the choices of
+-- `growthOptimalChoices`; these are nonempty, a single choice when the coordinates differ on a
+-- set of positive measure, and the conditions of the cases `{1}` and `{0}` never hold together.
 private theorem maximizers_eq_growthOptimalChoices [IsProbabilityMeasure κ]
     (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2) (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ) :
-    {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (expectedLogFitness κ) (Icc 0 1) c} = growthOptimalChoices κ ∧
+    {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (logFitnessIntegral κ) (Icc 0 1) c} = growthOptimalChoices κ ∧
       (growthOptimalChoices κ).Nonempty ∧
       (κ {y | y.1 ≠ y.2} ≠ 0 → (growthOptimalChoices κ).Subsingleton) ∧
       ¬ (∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1 ∧ ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ < 1) := by
   have hexcl : ¬ (∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1 ∧
       ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ < 1) := by
     rintro ⟨hA, hC⟩
-    have h01 := expectedLogFitness_lt_one hpos h1 h2 hA ⟨le_rfl, zero_le_one⟩ zero_ne_one
-    have h10 := expectedLogFitness_lt_zero hpos h1 h2 hC ⟨zero_le_one, le_rfl⟩ one_ne_zero
+    have h01 := logFitnessIntegral_lt_one hpos h1 h2 hA ⟨le_rfl, zero_le_one⟩ zero_ne_one
+    have h10 := logFitnessIntegral_lt_zero hpos h1 h2 hC ⟨zero_le_one, le_rfl⟩ one_ne_zero
     linarith
   unfold growthOptimalChoices
   by_cases hA : ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1
@@ -681,14 +694,14 @@ private theorem maximizers_eq_growthOptimalChoices [IsProbabilityMeasure κ]
     constructor
     · rintro ⟨hc, hmax⟩
       by_contra hc1
-      have h3 := expectedLogFitness_lt_one hpos h1 h2 hA hc hc1
+      have h3 := logFitnessIntegral_lt_one hpos h1 h2 hA hc hc1
       have h4 := isMaxOn_iff.1 hmax 1 ⟨zero_le_one, le_rfl⟩
       linarith
     · rintro rfl
       refine ⟨⟨zero_le_one, le_rfl⟩, isMaxOn_iff.2 fun c hc => ?_⟩
       rcases eq_or_ne c 1 with rfl | hc1
       · exact le_rfl
-      · exact (expectedLogFitness_lt_one hpos h1 h2 hA hc hc1).le
+      · exact (logFitnessIntegral_lt_one hpos h1 h2 hA hc hc1).le
   rw [ite_eq_right hA]
   by_cases hC : ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ < 1
   · rw [ite_eq_left hC]
@@ -698,18 +711,18 @@ private theorem maximizers_eq_growthOptimalChoices [IsProbabilityMeasure κ]
     constructor
     · rintro ⟨hc, hmax⟩
       by_contra hc0
-      have h3 := expectedLogFitness_lt_zero hpos h1 h2 hC hc hc0
+      have h3 := logFitnessIntegral_lt_zero hpos h1 h2 hC hc hc0
       have h4 := isMaxOn_iff.1 hmax 0 ⟨le_rfl, zero_le_one⟩
       linarith
     · rintro rfl
       refine ⟨⟨le_rfl, zero_le_one⟩, isMaxOn_iff.2 fun c hc => ?_⟩
       rcases eq_or_ne c 0 with rfl | hc0
       · exact le_rfl
-      · exact (expectedLogFitness_lt_zero hpos h1 h2 hC hc hc0).le
+      · exact (logFitnessIntegral_lt_zero hpos h1 h2 hC hc hc0).le
   rw [ite_eq_right hC]
   have hB2 : 1 ≤ ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ := not_lt.1 hA
   have hB1 : 1 ≤ ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ := not_lt.1 hC
-  have hiff : ∀ c ∈ Icc (0 : ℝ) 1, IsMaxOn (expectedLogFitness κ) (Icc 0 1) c ↔
+  have hiff : ∀ c ∈ Icc (0 : ℝ) 1, IsMaxOn (logFitnessIntegral κ) (Icc 0 1) c ↔
       (Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)) κ ∧
         ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ = 0) := by
     intro c hc
@@ -721,11 +734,11 @@ private theorem maximizers_eq_growthOptimalChoices [IsProbabilityMeasure κ]
       rcases eq_or_lt_of_le hc.2 with h1' | h1'
       · subst h1'
         exact foc_one_of_isMaxOn hpos h1 h2 hB2 hmax
-      exact ⟨integrable_mixRatio hpos ⟨h0, h1'⟩,
-        integral_mixRatio_eq_zero_of_isMaxOn hpos h1 h2 ⟨h0, h1'⟩ hmax⟩
+      exact ⟨integrable_mix_ratio hpos ⟨h0, h1'⟩,
+        integral_mix_ratio_eq_zero_of_isMaxOn hpos h1 h2 ⟨h0, h1'⟩ hmax⟩
     · rintro ⟨hd, h0⟩
       refine isMaxOn_iff.2 fun c' hc' => ?_
-      have h3 := expectedLogFitness_le_tangent hpos h1 h2 hc hc' hd
+      have h3 := logFitnessIntegral_le_tangent hpos h1 h2 hc hc' hd
       rw [h0, mul_zero, add_zero] at h3
       exact h3
   refine ⟨?_, ?_, ?_, hexcl⟩
@@ -733,30 +746,29 @@ private theorem maximizers_eq_growthOptimalChoices [IsProbabilityMeasure κ]
     simp only [mem_ofPred_eq]
     exact ⟨fun ⟨hc, h⟩ => ⟨hc, (hiff c hc).1 h⟩, fun ⟨hc, h⟩ => ⟨hc, (hiff c hc).2 h⟩⟩
   · obtain ⟨c, hc, hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 zero_le_one)
-      (continuousOn_expectedLogFitness hpos h1 h2)
+      (continuousOn_logFitnessIntegral hpos h1 h2)
     exact ⟨c, hc, (hiff c hc).1 hmax⟩
   · intro hne c hc c' hc'
     by_contra hcc
-    have h3 := expectedLogFitness_lt_tangent hpos h1 h2 hc.1 hc'.1 hc.2.1 (Ne.symm hcc) hne
-    have h4 := expectedLogFitness_lt_tangent hpos h1 h2 hc'.1 hc.1 hc'.2.1 hcc hne
+    have h3 := logFitnessIntegral_lt_tangent hpos h1 h2 hc.1 hc'.1 hc.2.1 (Ne.symm hcc) hne
+    have h4 := logFitnessIntegral_lt_tangent hpos h1 h2 hc'.1 hc.1 hc'.2.1 hcc hne
     rw [hc.2.2, mul_zero, add_zero] at h3
     rw [hc'.2.2, mul_zero, add_zero] at h4
     linarith
 
-
 -- The supremum of the rationals `q ∈ (0, 1)` at which the integral of the marginal ratio is
--- positive (`0` if there is none) maximizes the expected log fitness over `[0, 1]` (probability
+-- positive (`0` if there is none) maximizes the log-fitness integral over `[0, 1]` (probability
 -- measure, hypotheses of `integrable_log_mix`).
 private lemma isMaxOn_iSup_rat [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ, 0 < y.1 ∧ 0 < y.2)
     (h1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) κ)
     (h2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) κ) :
-    IsMaxOn (expectedLogFitness κ) (Icc 0 1)
+    IsMaxOn (logFitnessIntegral κ) (Icc 0 1)
       (⨆ q : ℚ, if 0 < (q : ℝ) ∧ (q : ℝ) < 1 ∧
         0 < ∫ y, (y.1 - y.2) / (q * y.1 + (1 - q) * y.2) ∂κ then (q : ℝ) else 0) := by
   set D : ℝ → ℝ := fun c => ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ with hD
   set t : ℚ → ℝ := fun q => if 0 < (q : ℝ) ∧ (q : ℝ) < 1 ∧ 0 < D q then (q : ℝ) else 0
     with ht
-  change IsMaxOn (expectedLogFitness κ) (Icc 0 1) (⨆ q, t q)
+  change IsMaxOn (logFitnessIntegral κ) (Icc 0 1) (⨆ q, t q)
   set c₀ := ⨆ q, t q with hc₀
   have ht01 : ∀ q, 0 ≤ t q ∧ t q ≤ 1 := by
     intro q
@@ -768,9 +780,9 @@ private lemma isMaxOn_iSup_rat [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ,
   have hc0 : 0 ≤ c₀ := le_ciSup_of_le hbdd 0 (ht01 0).1
   have hc1 : c₀ ≤ 1 := ciSup_le fun q => (ht01 q).2
   have hanti : ∀ c c', 0 < c → c ≤ c' → c' < 1 → D c' ≤ D c := fun c c' h0 hcc h1' =>
-    integral_mono_ae (integrable_mixRatio hpos ⟨h0.trans_le hcc, h1'⟩)
-      (integrable_mixRatio hpos ⟨h0, hcc.trans_lt h1'⟩)
-      (by filter_upwards [hpos] with y hy; exact mixRatio_antitone hy.1 hy.2 h0.le hcc h1'.le)
+    integral_mono_ae (integrable_mix_ratio hpos ⟨h0.trans_le hcc, h1'⟩)
+      (integrable_mix_ratio hpos ⟨h0, hcc.trans_lt h1'⟩)
+      (by filter_upwards [hpos] with y hy; exact mix_ratio_antitone hy.1 hy.2 h0.le hcc h1'.le)
   have hii : ∀ q : ℚ, c₀ < q → (q : ℝ) < 1 → D q ≤ 0 := by
     intro q hq hq1
     by_contra hneg
@@ -787,7 +799,7 @@ private lemma isMaxOn_iSup_rat [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ,
     · have htq : t q' = 0 := ite_eq_right hcond
       rw [htq] at hq'
       linarith
-  have hE := continuousOn_expectedLogFitness hpos h1 h2
+  have hE := continuousOn_logFitnessIntegral hpos h1 h2
   refine isMaxOn_iff.2 fun c hc => ?_
   rcases eq_or_lt_of_le hc0 with h0 | h0
   · -- `c₀ = 0`: the choice `0` is a maximizer.
@@ -800,8 +812,8 @@ private lemma isMaxOn_iSup_rat [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ,
     obtain ⟨q, hq0, hq⟩ := exists_rat_btwn (lt_min hδ hc')
     have hq1 : (q : ℝ) < 1 := (hq.trans_le (min_le_right _ _)).trans_le hc.2
     have hqD := hii q (h0 ▸ hq0) hq1
-    have htan := expectedLogFitness_le_tangent hpos h1 h2 (c := q) (c' := c) ⟨hq0.le, hq1.le⟩ hc
-      (integrable_mixRatio hpos ⟨hq0, hq1⟩)
+    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := q) (c' := c) ⟨hq0.le, hq1.le⟩ hc
+      (integrable_mix_ratio hpos ⟨hq0, hq1⟩)
     have hqc : 0 < c - q := sub_pos.2 (hq.trans_le (min_le_right _ _))
     have hmem : (q : ℝ) ∈ Metric.ball 0 δ ∩ Icc 0 1 := by
       refine ⟨?_, hq0.le, hq1.le⟩
@@ -822,8 +834,8 @@ private lemma isMaxOn_iSup_rat [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ,
     have hqc : c < q := (le_max_left _ _).trans_lt hq0
     have hq0' : 0 < (q : ℝ) := hc.1.trans_lt hqc
     have hqD := hiii q hq0' (h1' ▸ hq)
-    have htan := expectedLogFitness_le_tangent hpos h1 h2 (c := q) (c' := c) ⟨hq0'.le, hq.le⟩ hc
-      (integrable_mixRatio hpos ⟨hq0', hq⟩)
+    have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := q) (c' := c) ⟨hq0'.le, hq.le⟩ hc
+      (integrable_mix_ratio hpos ⟨hq0', hq⟩)
     have hmem : (q : ℝ) ∈ Metric.ball 1 δ ∩ Icc 0 1 := by
       refine ⟨?_, hq0'.le, hq.le⟩
       rw [Metric.mem_ball, Real.dist_eq, abs_lt]
@@ -833,7 +845,7 @@ private lemma isMaxOn_iSup_rat [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ,
     have : (c - q) * D q < 0 := mul_neg_of_neg_of_pos (sub_neg.2 hqc) hqD
     linarith
   -- `0 < c₀ < 1`: the first-order condition holds at `c₀`.
-  have hcont := continuousAt_integral_mixRatio hpos ⟨h0, h1'⟩
+  have hcont := continuousAt_integral_mix_ratio hpos ⟨h0, h1'⟩
   have hDc : D c₀ = 0 := by
     by_contra hne
     rcases lt_or_gt_of_ne hne with hneg | hpos'
@@ -854,8 +866,8 @@ private lemma isMaxOn_iSup_rat [IsProbabilityMeasure κ] (hpos : ∀ᵐ y ∂κ,
         rw [Real.dist_eq, abs_lt]
         constructor <;> linarith [min_le_left (c₀ + δ) 1]
       linarith
-  have htan := expectedLogFitness_le_tangent hpos h1 h2 (c := c₀) (c' := c) ⟨hc0, hc1⟩ hc
-    (integrable_mixRatio hpos ⟨h0, h1'⟩)
+  have htan := logFitnessIntegral_le_tangent hpos h1 h2 (c := c₀) (c' := c) ⟨hc0, hc1⟩ hc
+    (integrable_mix_ratio hpos ⟨h0, h1'⟩)
   have : ∫ y, (y.1 - y.2) / (c₀ * y.1 + (1 - c₀) * y.2) ∂κ = 0 := hDc
   rw [this, mul_zero, add_zero] at htan
   exact htan
@@ -910,10 +922,10 @@ private lemma growthRate_eq_integral (hS : Measurable S) (hxa : Measurable xa)
     (hxb : Measurable xb) (hpos : ∀ᵐ ω ∂μ, 0 < xa ω ∧ 0 < xb ω)
     (h1 : Integrable (fun ω => Real.log (xa ω)) μ) (h2 : Integrable (fun ω => Real.log (xb ω)) μ)
     {f : 𝒮 → ℝ} (hf : Measurable f) (hf01 : ∀ s, f s ∈ Icc (0 : ℝ) 1) :
-    Integrable (fun s => expectedLogFitness (condDistrib (fun ω => (xa ω, xb ω)) S μ s) (f s))
+    Integrable (fun s => logFitnessIntegral (condDistrib (fun ω => (xa ω, xb ω)) S μ s) (f s))
         (μ.map S) ∧
       growthRate μ S xa xb f =
-        ∫ s, expectedLogFitness (condDistrib (fun ω => (xa ω, xb ω)) S μ s) (f s) ∂(μ.map S) := by
+        ∫ s, logFitnessIntegral (condDistrib (fun ω => (xa ω, xb ω)) S μ s) (f s) ∂(μ.map S) := by
   have hY : Measurable fun ω => (xa ω, xb ω) := hxa.prodMk hxb
   have hjoint := compProd_map_condDistrib (μ := μ) hS.aemeasurable hY.aemeasurable
   have hSY : Measurable fun ω => (S ω, (xa ω, xb ω)) := hS.prodMk hY
@@ -938,9 +950,9 @@ private lemma growthRate_eq_integral (hS : Measurable S) (hxa : Measurable xa)
 
 -- The conditional expected log fitness `s ↦ E[log (g s xa + (1 - g s) xb) | S = s]` of a
 -- measurable `g` is measurable.
-private lemma measurable_condExpectedLogFitness {g : 𝒮 → ℝ} (hg : Measurable g) :
+private lemma measurable_logFitnessIntegral_condDistrib {g : 𝒮 → ℝ} (hg : Measurable g) :
     Measurable fun s =>
-      expectedLogFitness (condDistrib (fun ω => (xa ω, xb ω)) S μ s) (g s) :=
+      logFitnessIntegral (condDistrib (fun ω => (xa ω, xb ω)) S μ s) (g s) :=
   (StronglyMeasurable.integral_kernel_prod_right'
     (κ := condDistrib (fun ω => (xa ω, xb ω)) S μ)
     (f := fun p : 𝒮 × (ℝ × ℝ) => Real.log (g p.1 * p.2.1 + (1 - g p.1) * p.2.2))
@@ -954,7 +966,7 @@ private lemma growthRate_le_of_ae_isMaxOn (hS : Measurable S) (hxa : Measurable 
     {f g : 𝒮 → ℝ} (hf : Measurable f) (hf01 : ∀ s, f s ∈ Icc (0 : ℝ) 1) (hg : Measurable g)
     (hg01 : ∀ s, g s ∈ Icc (0 : ℝ) 1)
     (hmax : ∀ᵐ s ∂(μ.map S), IsMaxOn
-      (expectedLogFitness (condDistrib (fun ω => (xa ω, xb ω)) S μ s)) (Icc 0 1) (f s)) :
+      (logFitnessIntegral (condDistrib (fun ω => (xa ω, xb ω)) S μ s)) (Icc 0 1) (f s)) :
     growthRate μ S xa xb g ≤ growthRate μ S xa xb f := by
   obtain ⟨hif, hf'⟩ := growthRate_eq_integral hS hxa hxb hpos h1 h2 hf hf01
   obtain ⟨hig, hg'⟩ := growthRate_eq_integral hS hxa hxb hpos h1 h2 hg hg01
@@ -979,26 +991,26 @@ private lemma exists_rat_mem_Icc_dist_lt {c δ : ℝ} (hc : c ∈ Icc (0 : ℝ) 
 
 -- A growth-optimal behavior maximizes the conditional expected log fitness for almost every
 -- information (hypotheses of `growthRate_eq_integral`).
-private lemma ae_isMaxOn_of_growthOptimal (hS : Measurable S) (hxa : Measurable xa)
+private lemma ae_isMaxOn_of_forall_growthRate_le (hS : Measurable S) (hxa : Measurable xa)
     (hxb : Measurable xb) (hpos : ∀ᵐ ω ∂μ, 0 < xa ω ∧ 0 < xb ω)
     (h1 : Integrable (fun ω => Real.log (xa ω)) μ) (h2 : Integrable (fun ω => Real.log (xb ω)) μ)
     {f : 𝒮 → ℝ} (hf : Measurable f) (hf01 : ∀ s, f s ∈ Icc (0 : ℝ) 1)
     (hopt : ∀ g : 𝒮 → ℝ, Measurable g → (∀ s, g s ∈ Icc (0 : ℝ) 1) →
       growthRate μ S xa xb g ≤ growthRate μ S xa xb f) :
     ∀ᵐ s ∂(μ.map S), IsMaxOn
-      (expectedLogFitness (condDistrib (fun ω => (xa ω, xb ω)) S μ s)) (Icc 0 1) (f s) := by
+      (logFitnessIntegral (condDistrib (fun ω => (xa ω, xb ω)) S μ s)) (Icc 0 1) (f s) := by
   set κ := condDistrib (fun ω => (xa ω, xb ω)) S μ with hκ
   have hq : ∀ q : ℚ, ∀ᵐ s ∂(μ.map S), (q : ℝ) ∈ Icc (0 : ℝ) 1 →
-      expectedLogFitness (κ s) q ≤ expectedLogFitness (κ s) (f s) := by
+      logFitnessIntegral (κ s) q ≤ logFitnessIntegral (κ s) (f s) := by
     intro q
     by_cases hq01 : (q : ℝ) ∈ Icc (0 : ℝ) 1
     swap
     · exact Eventually.of_forall fun s h => absurd h hq01
-    set g : 𝒮 → ℝ := fun s => if expectedLogFitness (κ s) (f s) < expectedLogFitness (κ s) q
+    set g : 𝒮 → ℝ := fun s => if logFitnessIntegral (κ s) (f s) < logFitnessIntegral (κ s) q
       then (q : ℝ) else f s with hg_def
     have hg : Measurable g := Measurable.ite
-      (measurableSet_lt (measurable_condExpectedLogFitness hf)
-        (measurable_condExpectedLogFitness (g := fun _ => (q : ℝ)) measurable_const))
+      (measurableSet_lt (measurable_logFitnessIntegral_condDistrib hf)
+        (measurable_logFitnessIntegral_condDistrib (g := fun _ => (q : ℝ)) measurable_const))
       measurable_const hf
     have hg01 : ∀ s, g s ∈ Icc (0 : ℝ) 1 := by
       intro s
@@ -1010,13 +1022,13 @@ private lemma ae_isMaxOn_of_growthOptimal (hS : Measurable S) (hxa : Measurable 
     have hle := hopt g hg hg01
     rw [hf', hg'] at hle
     have hnn : 0 ≤ᵐ[μ.map S] fun s =>
-        expectedLogFitness (κ s) (g s) - expectedLogFitness (κ s) (f s) := by
+        logFitnessIntegral (κ s) (g s) - logFitnessIntegral (κ s) (f s) := by
       refine Eventually.of_forall fun s => ?_
       simp only [hg_def]
       split_ifs with h
       · exact sub_nonneg.2 h.le
       · simp
-    have hzero : ∫ s, (expectedLogFitness (κ s) (g s) - expectedLogFitness (κ s) (f s))
+    have hzero : ∫ s, (logFitnessIntegral (κ s) (g s) - logFitnessIntegral (κ s) (f s))
         ∂(μ.map S) = 0 := by
       rw [integral_sub hig hif]
       have := integral_nonneg_of_ae hnn
@@ -1033,7 +1045,7 @@ private lemma ae_isMaxOn_of_growthOptimal (hS : Measurable S) (hxa : Measurable 
   filter_upwards [ae_condDistrib_good hS hxa hxb hpos h1 h2, hq] with s hs hqs
   refine isMaxOn_iff.2 fun c hc => ?_
   by_contra hlt
-  have hcont := continuousOn_expectedLogFitness hs.1 hs.2.1 hs.2.2
+  have hcont := continuousOn_logFitnessIntegral hs.1 hs.2.1 hs.2.2
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhdsWithin_iff.1
     ((hcont c hc).eventually (lt_mem_nhds (not_le.1 hlt)))
   obtain ⟨q, hq01, hqc⟩ := exists_rat_mem_Icc_dist_lt hc hδ
@@ -1048,7 +1060,7 @@ private lemma exists_measurable_ae_isMaxOn (hS : Measurable S) (hxa : Measurable
     (hxb : Measurable xb) (hpos : ∀ᵐ ω ∂μ, 0 < xa ω ∧ 0 < xb ω)
     (h1 : Integrable (fun ω => Real.log (xa ω)) μ) (h2 : Integrable (fun ω => Real.log (xb ω)) μ) :
     ∃ f : 𝒮 → ℝ, Measurable f ∧ (∀ s, f s ∈ Icc (0 : ℝ) 1) ∧ ∀ᵐ s ∂(μ.map S), IsMaxOn
-      (expectedLogFitness (condDistrib (fun ω => (xa ω, xb ω)) S μ s)) (Icc 0 1) (f s) := by
+      (logFitnessIntegral (condDistrib (fun ω => (xa ω, xb ω)) S μ s)) (Icc 0 1) (f s) := by
   set κ := condDistrib (fun ω => (xa ω, xb ω)) S μ with hκ
   set t : ℚ → 𝒮 → ℝ := fun q s => if 0 < (q : ℝ) ∧ (q : ℝ) < 1 ∧
     0 < ∫ y, (y.1 - y.2) / (q * y.1 + (1 - q) * y.2) ∂(κ s) then (q : ℝ) else 0 with ht
@@ -1077,8 +1089,8 @@ private lemma exists_measurable_ae_isMaxOn (hS : Measurable S) (hxa : Measurable
 -- offspring numbers (measurable offspring numbers).
 omit [MeasurableSpace 𝒮] [IsProbabilityMeasure μ] in
 private lemma growthRate_const (hxa : Measurable xa) (hxb : Measurable xb) (c : ℝ) :
-    growthRate μ S xa xb (fun _ => c) = expectedLogFitness (μ.map fun ω => (xa ω, xb ω)) c := by
-  unfold growthRate expectedLogFitness
+    growthRate μ S xa xb (fun _ => c) = logFitnessIntegral (μ.map fun ω => (xa ω, xb ω)) c := by
+  unfold growthRate logFitnessIntegral
   rw [integral_map (hxa.prodMk hxb).aemeasurable (by fun_prop : Measurable fun y : ℝ × ℝ =>
     Real.log (c * y.1 + (1 - c) * y.2)).aestronglyMeasurable]
 
@@ -1373,10 +1385,6 @@ private lemma ae_tendsto_avg_sub {Y : ℕ → Ω → ℝ} (hL2 : ∀ t, MemLp (Y
     (hC : ∀ t, ∫ ω, Y t ω ^ 2 ∂P ≤ C) :
     ∀ᵐ ω ∂P, Tendsto (fun N : ℕ => (∑ t ∈ Finset.range N, Y t ω) / N -
       (∑ t ∈ Finset.range N, ∫ ω', Y t ω' ∂P) / N) atTop (𝓝 0) := by
-  have hdec : ∀ y : ℝ, max y 0 - max (-y) 0 = y := fun y => by
-    rcases le_total 0 y with h | h
-    · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h), sub_zero]
-    · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h), zero_sub, neg_neg]
   have h1 := ae_tendsto_avg_comp_sub hL2 hindep hC (φ := fun y => max y 0) (by fun_prop)
     (fun y => le_max_right _ _) (fun y => max_le (le_abs_self y) (abs_nonneg y))
   have h2 := ae_tendsto_avg_comp_sub hL2 hindep hC (φ := fun y => max (-y) 0) (by fun_prop)
@@ -1401,14 +1409,15 @@ private lemma ae_tendsto_avg_sub {Y : ℕ → Ω → ℝ} (hL2 : ∀ t, MemLp (Y
   have hsY : ∑ t ∈ Finset.range N, Y t ω =
       ∑ t ∈ Finset.range N, max (Y t ω) 0 - ∑ t ∈ Finset.range N, max (-Y t ω) 0 := by
     rw [← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun t _ => (hdec _).symm
+    exact Finset.sum_congr rfl fun t _ => (max_zero_sub_max_neg_zero_eq_self _).symm
   have hsI : ∑ t ∈ Finset.range N, ∫ ω', Y t ω' ∂P =
       ∑ t ∈ Finset.range N, ∫ ω', max (Y t ω') 0 ∂P -
         ∑ t ∈ Finset.range N, ∫ ω', max (-Y t ω') 0 ∂P := by
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [← integral_sub (hp t) (hn t)]
-    exact integral_congr_ae (Eventually.of_forall fun ω' => (hdec _).symm)
+    exact integral_congr_ae
+      (Eventually.of_forall fun ω' => (max_zero_sub_max_neg_zero_eq_self _).symm)
   rw [hsY, hsI]
   ring
 
@@ -1498,7 +1507,7 @@ private lemma kellyFraction_diag {c p : ℝ} (hc : 0 < c) (hp0 : 0 ≤ p) (hp1 :
 -- and `c > 0` offspring, the explicit log growth rate of a surviving choice `f ≠ p` (`0 < f` if
 -- `0 < p`, `f < 1` if `p < 1`) is smaller than that of `p`: the Kelly fraction of the diagonal
 -- fitness matrix `c • 1` is `p` (`KellyBetHedging.growthRate_two_le_kellyFraction`).
-private lemma probabilityMatching_lt {c p f : ℝ} (hc : 0 < c) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+private lemma probability_matching_lt {c p f : ℝ} (hc : 0 < c) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hf0 : 0 ≤ f) (hf1 : f ≤ 1) (hv0 : 0 < p → 0 < f) (hv1 : p < 1 → f < 1) (hfp : f ≠ p) :
     p * Real.log (f * c) + (1 - p) * Real.log ((1 - f) * c) <
       p * Real.log (p * c) + (1 - p) * Real.log ((1 - p) * c) := by
@@ -1537,14 +1546,15 @@ private lemma probabilityMatching_lt {c p f : ℝ} (hc : 0 < c) (hp0 : 0 ≤ p) 
   rw [← hlog f hf0 hf1 hv0 hv1, ← hlog p hp0 hp1 id id]
   exact Real.log_lt_log (hGpos f hv0 hv1) hlt
 
-
 -- The river–plateau example along an ergodic state process (probability measure `μX`, measurable
 -- event `E` where action `a` leaves `c > 0` offspring and `b` none, the reverse off `E`): the
 -- growth of the surviving choices, the extinction of the others, and probability matching.
-private lemma riverPlateau (hT : Ergodic T μX) {E : Set X} (hE : MeasurableSet E) {c : ℝ}
+private lemma river_plateau (hT : Ergodic T μX) {E : Set X} (hE : MeasurableSet E) {c : ℝ}
     (hc : 0 < c) :
     (∀ f ∈ Icc (0 : ℝ) 1, (0 < μX.real E → 0 < f) → (μX.real E < 1 → f < 1) →
       ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ x ∂μX,
+        (∀ N, 0 < lineageSize n₀ (fun _ => f) (fun t => E.indicator (fun _ => c) (T^[t] x))
+            (fun t => Eᶜ.indicator (fun _ => c) (T^[t] x)) N) ∧
         Tendsto (fun N : ℕ => Real.log (lineageSize n₀ (fun _ => f)
             (fun t => E.indicator (fun _ => c) (T^[t] x))
             (fun t => Eᶜ.indicator (fun _ => c) (T^[t] x)) N) / N) atTop
@@ -1573,7 +1583,7 @@ private lemma riverPlateau (hT : Ergodic T μX) {E : Set X} (hE : MeasurableSet 
   have hFEc : ∀ f x, x ∉ E → F f x = (1 - f) * c := by
     intro f x hx
     simp [hF, hx]
-  refine ⟨?_, ?_, fun f hf hv0 hv1 hfp => probabilityMatching_lt hc hp0 hp1 hf.1 hf.2 hv0 hv1 hfp⟩
+  refine ⟨?_, ?_, fun f hf hv0 hv1 hfp => probability_matching_lt hc hp0 hp1 hf.1 hf.2 hv0 hv1 hfp⟩
   · intro f hf hv0 hv1 n₀ hn₀
     have hE1 : ∀ᵐ x ∂μX, x ∈ E → 0 < f := by
       by_cases hf0 : 0 < f
@@ -1616,7 +1626,7 @@ private lemma riverPlateau (hT : Ergodic T μX) {E : Set X} (hE : MeasurableSet 
         integral_indicator_const _ hE.compl, hcompl, smul_eq_mul, smul_eq_mul]
     filter_upwards [ae_tendsto_log_lineage hT hFpos hint hn₀] with x hx
     rw [← hval]
-    exact hx.2
+    exact ⟨fun N => mul_pos hn₀ (Finset.prod_pos fun t _ => hx.1 t), hx.2⟩
   · intro f hf hcase n₀
     have hzero : μX {x | F f x = 0} ≠ 0 := by
       rcases hcase with ⟨hp', rfl⟩ | ⟨hp', rfl⟩
@@ -1657,6 +1667,7 @@ private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     (iIndepFun (fun t ω => (ya t ω, yb t ω)) P → ∀ C : ℝ,
       (∀ t, ∫ ω, Real.log (ya t ω) ^ 2 ∂P ≤ C ∧ ∫ ω, Real.log (yb t ω) ^ 2 ∂P ≤ C) →
       (∀ c ∈ Icc (0 : ℝ) 1, ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ ω ∂P,
+        (∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) ∧
         Tendsto (fun N : ℕ => Real.log (lineageSize n₀ (fun _ => c) (fun t => ya t ω)
             (fun t => yb t ω) N) / N -
           (∑ t ∈ Finset.range N, ∫ ω', Real.log (c * ya t ω' + (1 - c) * yb t ω') ∂P) / N)
@@ -1704,7 +1715,7 @@ private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     have hν2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) νbar :=
       hνint _ (by fun_prop) fun t => (hLb t).integrable one_le_two
     have hE : ∀ c' ∈ Icc (0 : ℝ) 1, (∑ t ∈ Finset.range N,
-        ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N = expectedLogFitness νbar c' := by
+        ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N = logFitnessIntegral νbar c' := by
       intro c' hc'
       have hgi : ∀ t, Integrable (fun y : ℝ × ℝ => Real.log (c' * y.1 + (1 - c') * y.2))
           (P.map fun ω => (ya t ω, yb t ω)) := by
@@ -1717,7 +1728,7 @@ private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure
         filter_upwards [hpos t] with ω hω
         rw [Real.norm_eq_abs]
         exact abs_log_mix_le hω.1 hω.2 hc'.1 hc'.2
-      rw [expectedLogFitness, hνbar, integral_smul_measure, integral_finsetSum_measure
+      rw [logFitnessIntegral, hνbar, integral_smul_measure, integral_finsetSum_measure
         fun t _ => hgi t, smul_eq_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast, div_eq_inv_mul]
       congr 1
       exact Finset.sum_congr rfl fun t _ => (integral_map (hY t).aemeasurable
@@ -1784,7 +1795,7 @@ private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure
         ring
       simp_rw [key]
       simpa using (tendsto_const_div_atTop_nhds_zero_nat (Real.log n₀)).add hω
-    refine ⟨fun c hc n₀ hn₀ => (hgrowth c hc n₀ hn₀).mono fun ω hω => hω.2, ?_⟩
+    refine ⟨hgrowth, ?_⟩
     intro c hc c' hc' n₀ n₀' hn₀ hn₀' ⟨δ, hδ, hgap⟩
     filter_upwards [hgrowth c hc n₀ hn₀, hgrowth c' hc' n₀' hn₀'] with ω h1 h2
     set n := fun N => lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N
@@ -1828,24 +1839,26 @@ behavior is a measurable `f : 𝒮 → ℝ` with values in `[0, 1]`; its growth 
 individuals. Write `κ s` for the conditional law `condDistrib` of `(xa, xb)` given the information
 `s`, under `μX ⊗ ν`. Then:
 
-* **Growth rate.** For every behavior `f` and `n₀ > 0`, almost surely `(1 / N) log n^f_N → α(f)`.
+* **Growth rate.** For every behavior `f` and `n₀ > 0`, almost surely `n^f_N > 0` for every `N` and
+  `(1 / N) log n^f_N → α(f)`.
 * **Selection.** For finitely many behaviors `F i`, with initial sizes `n₀ i > 0`, if
   `α(F i) < α(F i₀)` for every `i ≠ i₀`, then almost surely the share
   `n^{F i₀}_N / ∑ i, n^{F i}_N` of `F i₀` tends to `1`.
 * **Conditional maximization.** A behavior `f` maximizes `α` over all behaviors exactly when, for
-  `μX.map S`-almost every `s`, `f s` maximizes `expectedLogFitness (κ s)` over `[0, 1]`; and a
-  behavior maximizing `α` exists.
+  `μX.map S`-almost every `s`, `f s` maximizes the conditional expected log fitness
+  `logFitnessIntegral (κ s)` over `[0, 1]`; and a behavior maximizing `α` exists.
 * **Explicit choices.** For `μX.map S`-almost every `s`, the maximizers of
-  `expectedLogFitness (κ s)` over `[0, 1]` form the nonempty set `growthOptimalChoices (κ s)`,
-  which has at most one point when `κ s {y | y.1 ≠ y.2} ≠ 0`; and `E[x_b / x_a | s] < 1` and
-  `E[x_a / x_b | s] < 1`, the lower integrals against `κ s`, never hold together.
+  `logFitnessIntegral (κ s)` over `[0, 1]` form the nonempty set `growthOptimalChoices (κ s)`,
+  which has at most one point when `κ s {y | y.1 ≠ y.2} ≠ 0`; and the conditions of its cases
+  `{1}` and `{0}`, `E[x_b / x_a | s] < 1` and `E[x_a / x_b | s] < 1` (lower integrals against
+  `κ s`), never hold together.
 * **No information.** The maximizers of `α` over the constant behaviors form the set
   `growthOptimalChoices` of the law of `(xa, xb)` under `μX ⊗ ν`; and if `S` is constant, equal to
   `s₀`, a behavior `f` maximizes `α` exactly when `f s₀` lies in this set.
 * **Probability matching.** Let `E` be a measurable set of states, `p = μX.real E` and `c > 0`, and
   let the offspring numbers in generation `t` be `x_a = c` and `x_b = 0` if `T^[t] x ∈ E`, and
   `x_a = 0` and `x_b = c` otherwise. For a constant behavior `f ∈ [0, 1]` with `0 < f` if `0 < p`
-  and `f < 1` if `p < 1`, and `n₀ > 0`, almost surely
+  and `f < 1` if `p < 1`, and `n₀ > 0`, almost surely `n^f_N > 0` for every `N` and
   `(1 / N) log n^f_N → p log (f c) + (1 - p) log ((1 - f) c)`; if `f = 0` and `0 < p`, or `f = 1`
   and `p < 1`, the lineage is almost surely `0` from some generation on; and among the former
   behaviors, `f = p` alone has the largest limit.
@@ -1857,10 +1870,10 @@ individuals. Write `κ s` for the conditional law `condDistrib` of `(xa, xb)` gi
   `(1 / N) ∑_{t < N} E[log (c ya t + (1 - c) yb t)]` form the nonempty set
   `growthOptimalChoices ν_N`. If moreover the generations are independent and the second moments
   of `log (ya t)` and `log (yb t)` are at most one constant `C`, then for every constant behavior
-  `c` and `n₀ > 0`, almost surely `(1 / N) log n^c_N` minus the time-averaged expected log fitness
-  of `c` tends to `0`; and if from some `N` on the time-averaged expected log fitness of `c'` is at
-  least `δ > 0` below that of `c`, then almost surely `n^{c'}_N / n^c_N → 0`, for any initial sizes
-  `n₀' > 0` of `c'` and `n₀ > 0` of `c`.
+  `c` and `n₀ > 0`, almost surely `n^c_N > 0` for every `N` and `(1 / N) log n^c_N` minus the
+  time-averaged expected log fitness of `c` tends to `0`; and if from some `N` on the time-averaged
+  expected log fitness of `c'` is at least `δ > 0` below that of `c`, then almost surely
+  `n^{c'}_N / n^c_N → 0`, for any initial sizes `n₀' > 0` of `c'` and `n₀ > 0` of `c`.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853: the growth rate and the selection of the behavior with the largest
@@ -1871,9 +1884,9 @@ Proposition 1 and equations (14)–(16); probability matching, the river–plate
 Proposition 1; independent generations, STAR Methods, Proposition 3 and equations (23)–(28), which
 assume α-mixing states and limits of the time averages, stated here for independent generations,
 time averages over each horizon `N` and a uniform bound on the second moments. Derived here: the
-existence of a growth-optimal behavior, the nonemptiness and uniqueness of the explicit choices and
-the exclusion of the first and third cases, and the extinction of the choices `0` and `1` in the
-river–plateau example. -/
+existence of a growth-optimal behavior, the nonemptiness and uniqueness of the explicit choices, the
+fact that the conditions of the cases `{1}` and `{0}` never hold together, and the extinction of the
+choices `0` and `1` in the river–plateau example. -/
 theorem lo_zhang_growth_optimal_behavior
     {X A 𝒮 : Type*} [MeasurableSpace X] [MeasurableSpace A] [MeasurableSpace 𝒮]
     {μX : Measure X} [IsProbabilityMeasure μX] {T : X → X} (hT : Ergodic T μX)
@@ -1884,6 +1897,8 @@ theorem lo_zhang_growth_optimal_behavior
     (hlb : Integrable (fun p => Real.log (xb p)) (μX.prod ν)) :
     (∀ f : 𝒮 → ℝ, Measurable f → (∀ s, f s ∈ Icc (0 : ℝ) 1) → ∀ n₀ : ℝ, 0 < n₀ →
       ∀ᵐ q ∂(μX.prod (Measure.infinitePi fun _ : ℕ => ν)),
+        (∀ N, 0 < lineageSize n₀ (fun t => f (S (T^[t] q.1)))
+            (fun t => xa (T^[t] q.1, q.2 t)) (fun t => xb (T^[t] q.1, q.2 t)) N) ∧
         Tendsto (fun N : ℕ => Real.log (lineageSize n₀ (fun t => f (S (T^[t] q.1)))
             (fun t => xa (T^[t] q.1, q.2 t)) (fun t => xb (T^[t] q.1, q.2 t)) N) / N) atTop
           (𝓝 (growthRate (μX.prod ν) (fun p => S p.1) xa xb f))) ∧
@@ -1901,7 +1916,7 @@ theorem lo_zhang_growth_optimal_behavior
       ((∀ g : 𝒮 → ℝ, Measurable g → (∀ s, g s ∈ Icc (0 : ℝ) 1) →
           growthRate (μX.prod ν) (fun p => S p.1) xa xb g ≤
             growthRate (μX.prod ν) (fun p => S p.1) xa xb f) ↔
-        ∀ᵐ s ∂(μX.map S), IsMaxOn (expectedLogFitness
+        ∀ᵐ s ∂(μX.map S), IsMaxOn (logFitnessIntegral
           (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s)) (Icc 0 1)
           (f s))) ∧
     (∃ f : 𝒮 → ℝ, Measurable f ∧ (∀ s, f s ∈ Icc (0 : ℝ) 1) ∧
@@ -1909,7 +1924,7 @@ theorem lo_zhang_growth_optimal_behavior
         growthRate (μX.prod ν) (fun p => S p.1) xa xb g ≤
           growthRate (μX.prod ν) (fun p => S p.1) xa xb f) ∧
     (∀ᵐ s ∂(μX.map S),
-      {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (expectedLogFitness (condDistrib (fun p => (xa p, xb p))
+      {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (logFitnessIntegral (condDistrib (fun p => (xa p, xb p))
           (fun p => S p.1) (μX.prod ν) s)) (Icc 0 1) c} =
         growthOptimalChoices
           (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) ∧
@@ -1933,6 +1948,8 @@ theorem lo_zhang_growth_optimal_behavior
     (∀ E : Set X, MeasurableSet E → ∀ c : ℝ, 0 < c →
       (∀ f ∈ Icc (0 : ℝ) 1, (0 < μX.real E → 0 < f) → (μX.real E < 1 → f < 1) →
         ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ x ∂μX,
+          (∀ N, 0 < lineageSize n₀ (fun _ => f) (fun t => E.indicator (fun _ => c) (T^[t] x))
+              (fun t => Eᶜ.indicator (fun _ => c) (T^[t] x)) N) ∧
           Tendsto (fun N : ℕ => Real.log (lineageSize n₀ (fun _ => f)
               (fun t => E.indicator (fun _ => c) (T^[t] x))
               (fun t => Eᶜ.indicator (fun _ => c) (T^[t] x)) N) / N) atTop
@@ -1964,6 +1981,7 @@ theorem lo_zhang_growth_optimal_behavior
       (iIndepFun (fun t ω => (ya t ω, yb t ω)) P → ∀ C : ℝ,
         (∀ t, ∫ ω, Real.log (ya t ω) ^ 2 ∂P ≤ C ∧ ∫ ω, Real.log (yb t ω) ^ 2 ∂P ≤ C) →
         (∀ c ∈ Icc (0 : ℝ) 1, ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ ω ∂P,
+          (∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) ∧
           Tendsto (fun N : ℕ => Real.log (lineageSize n₀ (fun _ => c) (fun t => ya t ω)
               (fun t => yb t ω) N) / N -
             (∑ t ∈ Finset.range N, ∫ ω', Real.log (c * ya t ω' + (1 - c) * yb t ω') ∂P) / N)
@@ -1980,8 +1998,9 @@ theorem lo_zhang_growth_optimal_behavior
   have hS1 : Measurable fun p : X × A => S p.1 := hS.comp measurable_fst
   have hmapS := map_info (μX := μX) (ν := ν) hS
   refine ⟨fun f hf hf01 n₀ hn₀ =>
-      (ae_tendsto_log_lineageSize hT hS hxa hxb hpos hla hlb hf hf01 hn₀).mono fun q hq => hq.2,
-    ?_, ?_, ?_, ?_, ?_, fun E hE c hc => riverPlateau hT hE hc,
+      (ae_tendsto_log_lineageSize hT hS hxa hxb hpos hla hlb hf hf01 hn₀).mono fun q hq =>
+        ⟨fun N => mul_pos hn₀ (Finset.prod_pos fun t _ => hq.1 t), hq.2⟩,
+    ?_, ?_, ?_, ?_, ?_, fun E hE c hc => river_plateau hT hE hc,
     fun Ω _ P _ ya yb hya hyb hp hLa hLb => nonstationary_parts hya hyb hp hLa hLb⟩
   · -- the type with the largest growth rate takes over
     intro ι _ F n₀ i₀ hF hF01 hn₀ hlt
@@ -1999,7 +2018,7 @@ theorem lo_zhang_growth_optimal_behavior
   · -- growth-optimal behaviors are the conditional maximizers
     intro f hf hf01
     rw [← hmapS]
-    exact ⟨ae_isMaxOn_of_growthOptimal hS1 hxa hxb hpos hla hlb hf hf01,
+    exact ⟨ae_isMaxOn_of_forall_growthRate_le hS1 hxa hxb hpos hla hlb hf hf01,
       fun hmax g hg hg01 => growthRate_le_of_ae_isMaxOn hS1 hxa hxb hpos hla hlb hf hf01 hg hg01
         hmax⟩
   · -- a growth-optimal behavior exists
@@ -2014,13 +2033,13 @@ theorem lo_zhang_growth_optimal_behavior
     obtain ⟨hprob, hpos₀, h1₀, h2₀⟩ := map_offspring_good hxa hxb hpos hla hlb
     have hset := (maximizers_eq_growthOptimalChoices hpos₀ h1₀ h2₀).1
     have hconst : ∀ c, growthRate (μX.prod ν) (fun p => S p.1) xa xb (fun _ => c) =
-        expectedLogFitness ((μX.prod ν).map fun p => (xa p, xb p)) c :=
+        logFitnessIntegral ((μX.prod ν).map fun p => (xa p, xb p)) c :=
       growthRate_const hxa hxb
     refine ⟨?_, fun s₀ hs₀ f hf hf01 => ?_⟩
     · simp_rw [hconst]
       exact hset
     · have hred : ∀ g : 𝒮 → ℝ, growthRate (μX.prod ν) (fun p => S p.1) xa xb g =
-          expectedLogFitness ((μX.prod ν).map fun p => (xa p, xb p)) (g s₀) := by
+          logFitnessIntegral ((μX.prod ν).map fun p => (xa p, xb p)) (g s₀) := by
         intro g
         rw [← hconst]
         simp only [growthRate, hs₀]

@@ -13,10 +13,10 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the binary choice model of Bayesian behavior
 
-The lineage size over zero and one generations, the growth rate and the expected log fitness under
-a point mass, and the three cases of the explicit growth-optimal choices: offspring numbers that
-always favor action `a` give `{1}`, ones that always favor action `b` give `{0}`, and equal
-offspring numbers make every choice in `[0, 1]` growth-optimal.
+The lineage size over zero, one and two generations, the growth rate and the log-fitness integral
+under a point mass, and the three cases of `growthOptimalChoices`: offspring numbers that always
+favor action `a` give `{1}`, ones that always favor action `b` give `{0}`, and equal offspring
+numbers give every choice in `[0, 1]`.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853, equations (1)–(3).
@@ -43,10 +43,10 @@ example : lineageSize 1 (fun _ => 1 / 2) (fun t => if t = 0 then 2 else 1)
   simp [lineageSize, Finset.prod_range_succ]
   norm_num
 
-/-- Under the point mass at `(2, 1)`, the choice `1 / 2` has expected log fitness
+/-- Under the point mass at `(2, 1)`, the log-fitness integral of the choice `1 / 2` is
 `log (3 / 2)`. -/
-example : expectedLogFitness (Measure.dirac ((2 : ℝ), (1 : ℝ))) (1 / 2) = Real.log (3 / 2) := by
-  rw [expectedLogFitness, integral_dirac]
+example : logFitnessIntegral (Measure.dirac ((2 : ℝ), (1 : ℝ))) (1 / 2) = Real.log (3 / 2) := by
+  rw [logFitnessIntegral, integral_dirac]
   norm_num
 
 /-- With offspring numbers always `(2, 1)`, the constant behavior `1 / 2` has growth rate
@@ -56,14 +56,14 @@ example : growthRate (Measure.dirac ((2 : ℝ), (1 : ℝ))) (fun _ => ()) Prod.f
   rw [growthRate, integral_dirac]
   norm_num
 
-/-- Offspring numbers that always favor action `a` make `1` the only growth-optimal choice. -/
+/-- Offspring numbers that always favor action `a` fall in the case `{1}`. -/
 example : growthOptimalChoices (Measure.dirac ((2 : ℝ), (1 : ℝ))) = {1} := by
   have h : ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂(Measure.dirac ((2 : ℝ), (1 : ℝ))) < 1 := by
     rw [lintegral_dirac, ENNReal.ofReal_lt_one]
     norm_num
   rw [growthOptimalChoices, ite_eq_left h]
 
-/-- Offspring numbers that always favor action `b` make `0` the only growth-optimal choice. -/
+/-- Offspring numbers that always favor action `b` fall in the case `{0}`. -/
 example : growthOptimalChoices (Measure.dirac ((1 : ℝ), (2 : ℝ))) = {0} := by
   have h1 : ¬ ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂(Measure.dirac ((1 : ℝ), (2 : ℝ))) < 1 := by
     rw [lintegral_dirac, ENNReal.ofReal_lt_one]
@@ -73,8 +73,8 @@ example : growthOptimalChoices (Measure.dirac ((1 : ℝ), (2 : ℝ))) = {0} := b
     norm_num
   rw [growthOptimalChoices, ite_eq_right h1, ite_eq_left h2]
 
-/-- Equal offspring numbers for both actions make every choice in `[0, 1]` growth-optimal: the
-first-order condition holds everywhere. -/
+/-- Equal offspring numbers for both actions fall in the case of the roots, and every choice in
+`[0, 1]` is a root: the integrand vanishes. -/
 example : growthOptimalChoices (Measure.dirac ((1 : ℝ), (1 : ℝ))) = Icc 0 1 := by
   have h1 : ¬ ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂(Measure.dirac ((1 : ℝ), (1 : ℝ))) < 1 := by
     rw [lintegral_dirac, ENNReal.ofReal_lt_one]
