@@ -1,7 +1,7 @@
 # Stokes' theorem for combinatorial forms
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Assume moreover the integration axiom for entire functions. Let $M$ be a manifold, $\omega$ a cubical $R$-valued $k$-form on $M$ and $g$ a singular
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Assume moreover the integration axiom for entire functions. Let $M$ be a manifold, $\omega$ a cubical $R$-valued $k$-form on $M$ and $g$ a singular
 $(k+1)$-cube in $M$. Then
 
 $$

@@ -1,7 +1,7 @@
 # The cup product of combinatorial forms is graded-commutative
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold.
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold.
 
 1. If $A$ is a commutative algebra whose underlying vector space is a KL vector space, then for
    $A$-valued simplicial forms $\omega$ of degree $k$ and $\theta$ of degree $l$,

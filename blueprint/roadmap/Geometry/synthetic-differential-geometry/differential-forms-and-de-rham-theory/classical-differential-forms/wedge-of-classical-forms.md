@@ -1,7 +1,7 @@
 # The wedge product of classical forms
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds, and let $M$ be a
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds, and let $M$ be a
 manifold. For classical
 $R$-valued differential forms $\omega$ of degree $k$ and $\theta$ of degree $l$ on $M$, their
 **wedge product** is the classical $(k+l)$-form

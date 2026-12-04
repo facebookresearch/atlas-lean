@@ -1,7 +1,7 @@
 # Top-degree forms on open subsets of R^k
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $N\subseteq R^k$ be open and write $\mathrm{Vol}$ for the volume form,
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $N\subseteq R^k$ be open and write $\mathrm{Vol}$ for the volume form,
 $\mathrm{Vol}(x_0,x_1,\dots,x_k)=\det(x_1-x_0,\dots,x_k-x_0)$.
 
 1. Every simplicial, respectively cubical, $R$-valued $k$-form on $N$ is $g\cdot\mathrm{Vol}$ for a
