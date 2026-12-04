@@ -145,7 +145,8 @@ example : ∃ n, 0 < (Matrix.of (prob half half 2) ^ n) 1 (Fin.last 2) :=
 /-- From the interior state the chain is absorbed at the top state with probability `1/2`. -/
 example : Tendsto (fun n => (Matrix.of (prob half half 2) ^ n) 1 (Fin.last 2)) atTop
     (𝓝 (1 / 2)) := by
-  have h := tendsto_pow_apply_last (a := half) (b := half) (N := 2) (by norm_num) half_le half_interior_pos
+  have h := tendsto_pow_apply_last (a := half) (b := half) (N := 2) (by norm_num) half_le
+    half_interior_pos
     (by norm_num [half]) (by norm_num [half]) (by norm_num [half]) (by norm_num [half]) 1
   norm_num [scale, rho, half, Finset.sum_range_succ, Finset.prod_range_succ] at h
   simpa using h
