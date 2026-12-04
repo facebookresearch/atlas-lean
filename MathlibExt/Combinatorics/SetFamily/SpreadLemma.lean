@@ -990,6 +990,8 @@ end SpreadProof
 namespace Finset
 
 /-- The spread lemma with the constant `134217728` from the finite-sum proof.
+For `k ≥ 2`, `R > 1`, and an `R`-spread law supported on the family, `p ≥ 134217728 * log k / R`
+gives containment probability at least `9 / 10`.
 This form gives an explicit threshold for applications to `setBernoulli`. -/
 theorem spread_containment_of_le {X : Type*} [Finite X]
     (𝒜 : Finset (Finset X)) (k : ℕ) (R : ℝ) (hk : 2 ≤ k) (hR : 1 < R)
@@ -1014,8 +1016,8 @@ theorem spread_containment_of_le {X : Type*} [Finite X]
   exact fun h ↦ by simp [h] at hA
 
 /-- If a family of sets of size at most `k` supports an `R`-spread probability mass
-function, an independent `p`-biased subset contains a member with probability at least
-`9 / 10` whenever `p ≥ C * log k / R` for a universal constant `C`. -/
+function, with `2 ≤ k` and `1 < R`, an independent `p`-biased subset contains a member
+with probability at least `9 / 10` whenever `p ≥ C * log k / R` for a universal constant `C`. -/
 theorem spread_containment :
     ∃ C : ℝ, 0 < C ∧
       ∀ (X : Type*) [Finite X]

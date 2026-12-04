@@ -1035,8 +1035,9 @@ public theorem leading_constant_lt_behrend :
   exact mul_lt_mul_of_pos_left (Real.sqrt_lt_sqrt h₀ h₁) (by norm_num)
 
 /-- The Elsholtz–Hunter–Proske–Sauermann lower bound for the largest size of a
-three-term-progression-free subset of `{0, ..., N - 1}`. For every positive error, the
-bound holds for all sufficiently large positive `N`. -/
+three-term-progression-free subset of `{0, ..., N - 1}`. For every `ε > 0`, the bound holds
+for all sufficiently large positive `N`, namely
+`N * 2 ^ (-(2 * √(log₂ (24 / 7)) + ε) * √(log₂ N)) ≤ rothNumberNat N`. -/
 public theorem roth_lower_bound :
     ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, 1 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N →
       (N : ℝ) * (2 : ℝ) ^ (-(2 * Real.sqrt (Real.logb 2 (24 / 7)) + ε) *

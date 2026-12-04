@@ -70,8 +70,9 @@ private theorem endpoint_lt_iff {V : Type*} {a b p : V → ℝ}
     exact hproper.not_lt (mem_range_self u) (mem_range_self v)
       (Icc_ssubset_Icc_right ((hp v).1.trans (hp v).2) (le_of_not_gt ha) hb)
 
-/-- Three-point condition. If the two outer vertices are adjacent, the middle vertex is adjacent
-to at least one of them. -/
+/-- Three-point condition for a proper representation: every point lies in its own interval,
+no interval contains another, and the points satisfy `p u < p v < p w`. If the two outer
+vertices are adjacent, the middle vertex is adjacent to at least one of them. -/
 theorem pointIntervalGraph_adj_or_adj_of_spanning_edge
     {V : Type*} {a b p : V → ℝ}
     (hp : ∀ v, p v ∈ Icc (a v) (b v))
@@ -86,7 +87,9 @@ theorem pointIntervalGraph_adj_or_adj_of_spanning_edge
     exact Or.inr ((pointIntervalGraph_adj_iff_of_lt hp hvw).mpr
       ⟨ha.trans huv.le, (hp w).2.trans hbwv.le⟩)
 
-/-- Five-point condition for crossing edges. If vertices 1 and 4 are adjacent, 2 and 5 are
+/-- Five-point condition for crossing edges in a proper representation: every point lies in
+its own interval, no interval contains another, and the points are strictly ordered
+`p v₁ < p v₂ < p v₃ < p v₄ < p v₅`. If vertices 1 and 4 are adjacent, 2 and 5 are
 adjacent, and one of the outer consecutive pairs is adjacent, vertex 3 is adjacent to 1 or 5. -/
 theorem pointIntervalGraph_adj_or_adj_of_crossing_edges
     {V : Type*} {a b p : V → ℝ}
@@ -112,7 +115,9 @@ theorem pointIntervalGraph_adj_or_adj_of_crossing_edges
       have hright := (endpoint_lt_iff hp hproper).mp (ha₄.trans_lt (lt_of_not_ge ha₃))
       exact hb₄.trans hright.le
 
-/-- Five-point condition for a two-edge path through vertex 3. If 1 is adjacent to 3 and 3 is
+/-- Five-point condition for a two-edge path through vertex 3 in a proper representation:
+every point lies in its own interval, no interval contains another, and the points are
+strictly ordered `p v₁ < p v₂ < p v₃ < p v₄ < p v₅`. If 1 is adjacent to 3 and 3 is
 adjacent to 5, at least one of the pairs 1–2, 2–4, and 4–5 is adjacent. -/
 theorem pointIntervalGraph_adj_or_adj_or_adj_of_two_step
     {V : Type*} {a b p : V → ℝ}
@@ -135,9 +140,10 @@ theorem pointIntervalGraph_adj_or_adj_or_adj_of_two_step
       exact Or.inr (Or.inl ((pointIntervalGraph_adj_iff_of_lt hp (h₂₃.trans h₃₄)).mpr
         ⟨hleft.le.trans (ha₃.trans h₁₂.le), h₄₅.le.trans (hb₃.trans hright.le)⟩))
 
-/-- Six-point condition. The two-edge paths 1–j–5 and 2–k–6, with both intermediate points
-strictly between points 2 and 5, force an edge in one of the pairs 1–2, 2–5, and 5–6.
-The intermediate vertices may coincide. -/
+/-- Six-point condition for a proper representation: every point lies in its own interval and
+no interval contains another, with `p v₁ < p v₂ < p v₅ < p v₆` and both intermediate points
+strictly between points 2 and 5. The two-edge paths 1–j–5 and 2–k–6 force an edge in one
+of the pairs 1–2, 2–5, and 5–6. The intermediate vertices may coincide. -/
 theorem pointIntervalGraph_adj_or_adj_or_adj_of_overlapping_two_steps
     {V : Type*} {a b p : V → ℝ}
     (hp : ∀ v, p v ∈ Icc (a v) (b v))

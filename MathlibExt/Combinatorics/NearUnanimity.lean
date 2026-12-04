@@ -14,7 +14,8 @@ public import Mathlib.Data.Fintype.EquivFin
 # Sets closed under a near-unanimity operation (Baker–Pixley)
 
 A `k`-ary operation `f` (`k ≥ 3`) is a *near-unanimity operation* if `f x = a` whenever all
-arguments but at most one equal `a`. If `C ⊆ α^ι` is closed under `f` coordinatewise, then membership
+arguments but at most one equal `a`. If `C ⊆ α^ι` is closed under `f` coordinatewise and
+`k - 1 ≤ Fintype.card ι`, then membership
 in `C` is determined by projections onto `(k - 1)`-element sets of coordinates: `v ∈ C` if and only
 if every restriction of `v` to `k - 1` coordinates agrees with some element of `C`.
 
@@ -25,8 +26,10 @@ if every restriction of `v` to `k - 1` coordinates agrees with some element of `
 
 @[expose] public section
 
-/-- **Baker–Pixley**: if `C ⊆ α^ι` is closed under a `k`-ary near-unanimity operation (`k ≥ 3`),
-then `v ∈ C` if and only if on every set of `k - 1` coordinates `v` agrees with some element of `C`. -/
+/-- **Baker–Pixley**: if `C ⊆ α^ι` is closed under a `k`-ary
+near-unanimity operation (`k ≥ 3`) and `k - 1 ≤ Fintype.card ι`,
+then `v ∈ C` if and only if on every set of `k - 1` coordinates
+`v` agrees with some element of `C`. -/
 theorem mem_iff_forall_card_eq_exists_of_nearUnanimity
     {ι α : Type*} [Fintype ι]
     {k : ℕ} (hk : 3 ≤ k)
