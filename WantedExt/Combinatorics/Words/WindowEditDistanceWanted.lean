@@ -15,10 +15,11 @@ public import Mathlib.SetTheory.Cardinal.Finite
 /-!
 # Edit distances between windows of a random word
 
-For a uniformly random word `X` of length `n` over a finite alphabet and windows of length
-`L = L̄ ln n`, Ganguly, Mossel and Rácz show that with probability tending to `1` the edit
-distance between two windows of `X` depends on the shift of their starts in a two-regime way:
-it is exactly twice the shift when the shift is at most `c L`, and at least `2 c L` otherwise.
+For a uniformly random word `X` of length `n` over a finite nonempty alphabet and windows of
+length `L = ⌊L̄ ln n⌋₊`, Ganguly, Mossel and Rácz show that with probability tending to `1` the
+edit distance between two windows of `X` depends on the shift of their starts in a two-regime
+way: it is exactly twice the shift when the shift is at most `c L`, and at least `2 c L`
+otherwise.
 Random words are counted: the probability of a set of words `X : Fin n → α` is the fraction of
 the `Fintype.card (Fin n → α)` words that lie in it. Windows and the edit distance are those of
 `MathlibExt.Combinatorics.Words.EditDistance`, with `0`-based starts.

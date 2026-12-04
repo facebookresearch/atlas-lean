@@ -95,6 +95,14 @@ example : ¬ EditsIn 1 ([0, 1] : List ℕ) [1, 0] := by
   subst h'
   exact not_oneEdit_swap hz
 
+example : ¬ EditsIn 1 ([] : List ℕ) [] := by
+  rintro ⟨z, ⟨u, v, a, b, ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩⟩, h⟩
+  · have h' : z = [] := h
+    subst h'
+    simp at h₂
+  · simp at h₁
+  · simp at h₁
+
 /-! ### Edit distances -/
 
 /-- **The swap of two letters is at edit distance two.** The words `[0, 1]` and `[1, 0]` are
