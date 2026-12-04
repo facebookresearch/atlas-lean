@@ -40,8 +40,8 @@ open Cslib.Bioinformatics.Assembly.PileupPolishing
 
 /-! ### Pileup entries and trimming -/
 
--- An insertion after the second assembly letter and a deletion at the third; the read letter
--- after the last assembly letter joins the last entry.
+-- A deletion at the second assembly letter followed by an insertion, and a substitution at the
+-- third; the read letter after the last assembly letter joins the last entry.
 example : entries [((some 0 : Option (Fin 4)), some 0), (some 1, none), (none, some 2),
     (none, some 3), (some 2, some 1), (some 3, some 3), (none, some 0)] =
     [[0], [2, 3], [1], [3, 0]] := by
