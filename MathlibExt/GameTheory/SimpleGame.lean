@@ -213,9 +213,10 @@ theorem shapleyFormula_nonneg_of_monotone {v : CoopGame Player} (hm : Monotone v
   exact sub_nonneg.mpr (hm (coe_subset.mpr (subset_insert i _)))
 
 /-- **Monotone zero-one games give nonnegative Shapley values.** -/
-theorem shapleyFormula_nonneg {v : CoopGame Player} (_hv : IsZeroOne v)
-    (hm : Monotone v.charFun) (i : Player) : 0 ≤ shapleyFormula v i :=
-  shapleyFormula_nonneg_of_monotone hm i
+theorem shapleyFormula_nonneg {v : CoopGame Player} (hv : IsZeroOne v)
+    (hm : Monotone v.charFun) (i : Player) : 0 ≤ shapleyFormula v i := by
+  rw [shapleyFormula_eq_card_pivotalOrders_div hv hm]
+  positivity
 
 /-- **Positive power exactly at a pivot.** In a monotone `0`/`1`-valued game, the Shapley value
 of player `i` is positive exactly when some order makes `i` pivotal for its predecessors. -/
