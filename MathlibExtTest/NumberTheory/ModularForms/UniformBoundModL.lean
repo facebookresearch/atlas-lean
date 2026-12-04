@@ -19,3 +19,16 @@ example (s : ℝ) (hs : 1 < s) : primeRatio {2} s ≤ primeRatio {2, 3} s :=
 -- The density form of Chebotarev implies the Frobenius form.
 example (h : ChebotarevDensity) : MetaMathlibExt.FrobeniusFillsImage.ChebotarevFrob :=
   chebotarevFrob_of_chebotarevDensity h
+
+-- The empty set has upper density at most `0`.
+example : UpperDensityLE (∅ : Set ℕ) 0 := by
+  intro η' hη'
+  refine Filter.Eventually.of_forall fun s => ?_
+  have : IsEmpty {p : ℕ // p.Prime ∧ p ∈ (∅ : Set ℕ)} := ⟨fun x => x.2.2⟩
+  rw [primeRatio, tsum_empty, zero_div]
+  exact hη'.le
+
+-- `frobPrimes` excludes the primes of `S`.
+example {G : Type*} [Group G] (φ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* G)
+    (C : Set G) (S : Finset ℕ) (p : ℕ) (hp : p ∈ S) : p ∉ frobPrimes φ C S :=
+  fun h => h.1 hp
