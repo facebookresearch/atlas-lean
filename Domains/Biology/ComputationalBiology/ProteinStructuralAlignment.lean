@@ -32,8 +32,8 @@ sets and the two-step scheme are those of `MathlibExt.Analysis.Optimization.LowO
   alignment, where `d` is the distance between corresponding atoms and `n_g` the number of gaps
   (`pairScore`, `gapCount`, `structalScore`). The correspondences of the dynamic-programming
   method (DP-LS) are the alignments of the two index sequences, which are bijective and monotone
-  (`Correspondence`, `dpScores`). A gap is a maximal run of gap columns of one kind, the
-  convention of the affine-gap score `affineScore` with gap-open cost `1` and no extension cost
+  (`Correspondence`, `dpScores`). A gap is a maximal run of gap columns of one kind: `n_g` is
+  minus the affine-gap score `affineScore` with gap-open cost `-1` and gap-extend cost `0`
   (`gapCount_eq_neg_affineScore`).
 * **Non-bijective correspondences** of the NB-LS method: maps from the atoms of `A` to the atoms
   of `B`, scored by the STRUCTAL pair sum (`nbScore`, `nbScores`); `IsNearest` maps each atom of
