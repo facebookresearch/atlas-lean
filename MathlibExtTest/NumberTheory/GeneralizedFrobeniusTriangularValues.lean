@@ -128,7 +128,7 @@ example : ∃ g₀ g₁ g₂ : ℤ,
 example (s : ℕ) : ¬ triangularFrobeniusBound 0 s < 0 := by
   have h0 : Even (0 : ℕ) := ⟨0, rfl⟩
   have hsq : 1 ≤ Nat.sqrt (s + 1) := Nat.le_sqrt.mpr (by omega)
-  simp only [triangularFrobeniusBound, ite_eq_left h0, Nat.cast_zero]
+  simp only [triangularFrobeniusBound, ite_eq_left h0]
   omega
 
 -- Below the bound at `n = 1, s = 1`, `triangularTriple 1 = ![1, 3, 6]` has Frobenius number `2`,
@@ -137,7 +137,8 @@ private theorem triangularTriple_one_level_one :
     IsGenFrobeniusNumber (triangularTriple 1) 1 2 := by
   rw [triangularTriple_one]
   constructor
-  · rw [frobeniusRepCount_triple_eq_card 1 3 6 2 (by decide) (by decide) (by decide),
+  · change frobeniusRepCount ![1, 3, 6] (2 : ℕ) ≤ _
+    rw [frobeniusRepCount_triple_eq_card 1 3 6 2 (by decide) (by decide) (by decide),
       ENat.natCast_le_natCast]
     decide +kernel
   · intro m hm
@@ -147,13 +148,13 @@ private theorem triangularTriple_one_level_one :
     let S : Set (Fin 3 → ℕ) := {x | ∑ i, (x i : ℤ) * (![1, 3, 6] : Fin 3 → ℕ) i = m}
     have hx0 : x0 ∈ S := by
       change ∑ i, (x0 i : ℤ) * (![1, 3, 6] : Fin 3 → ℕ) i = m
-      simp only [Fin.sum_univ_three, x0, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two]
+      rw [Fin.sum_univ_three]
+      change (m.toNat : ℤ) * 1 + (0 : ℤ) * 3 + (0 : ℤ) * 6 = m
       omega
     have hx1 : x1 ∈ S := by
       change ∑ i, (x1 i : ℤ) * (![1, 3, 6] : Fin 3 → ℕ) i = m
-      simp only [Fin.sum_univ_three, x1, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two]
+      rw [Fin.sum_univ_three]
+      change ((m - 3).toNat : ℤ) * 1 + (1 : ℤ) * 3 + (0 : ℤ) * 6 = m
       omega
     have hne : x0 ≠ x1 := by
       intro h
