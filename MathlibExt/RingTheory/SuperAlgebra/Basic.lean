@@ -104,8 +104,10 @@ theorem map_mem_parityPiece (p : A →ₐ[R] A) (q : B →ₐ[R] B) (f : A →�
   · simp only [mem_parityPiece_zero, ← hf, (p.mem_parityPiece_zero x).mp hx]
   · simp only [mem_parityPiece_one, ← hf, (p.mem_parityPiece_one x).mp hx, map_neg]
 
-/-- Regard a parity-commuting algebra map as a native graded algebra map, when the
-two eigenspace families have supplied direct-sum gradings. Its underlying map is `f`. -/
+/-- Regard a parity-commuting algebra map as a native graded map when both
+`±1` eigenspace families have supplied direct-sum gradings. Those gradings
+force both carriers to be two-torsion-free. Its underlying map is `f`; this
+specialization does not replace arbitrary native gradings in characteristic two. -/
 def toParityGradedHom (p : A →ₐ[R] A) (q : B →ₐ[R] B)
     [GradedAlgebra p.parityPiece] [GradedAlgebra q.parityPiece]
     (f : A →ₐ[R] B) (hf : ∀ x, f (p x) = q (f x)) :

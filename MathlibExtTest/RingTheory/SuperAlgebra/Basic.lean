@@ -155,9 +155,23 @@ example : (1 : ZMod 2) * 1 ≠ 0 := by decide
 example : ¬ Nonempty (GradedAlgebra (AlgHom.id (ZMod 2) (ZMod 2)).parityPiece) := by
   rintro ⟨grading⟩
   let := grading
-  have he : (1 : ZMod 2) ∈ (AlgHom.id (ZMod 2) (ZMod 2)).parityPiece 0 := by simp
-  have ho : (1 : ZMod 2) ∈ (AlgHom.id (ZMod 2) (ZMod 2)).parityPiece 1 := by simp
-  have h : (0 : ZMod 2) = 1 := DirectSum.degree_eq_of_mem_mem _ he ho one_ne_zero
-  exact zero_ne_one h
+  have h : (1 : ZMod 2) = 0 :=
+    (AlgHom.id (ZMod 2) (ZMod 2)).cancel_two_of_gradedAlgebra 1 (by
+      rw [show (2 : ZMod 2) = 0 from rfl, zero_smul])
+  exact one_ne_zero h
+
+-- A supplied eigenspace grading in characteristic two forces the entire
+-- carrier to be zero; this replaces the former zero-algebra constructor test.
+example {A : Type*} [Ring A] [Algebra (ZMod 2) A]
+    (p : A →ₐ[ZMod 2] A) [GradedAlgebra p.parityPiece] : Subsingleton A := by
+  refine ⟨fun x y ↦ ?_⟩
+  have hx : x = 0 := p.cancel_two_of_gradedAlgebra x (by
+    rw [show (2 : ZMod 2) = 0 from rfl, zero_smul])
+  have hy : y = 0 := p.cancel_two_of_gradedAlgebra y (by
+    rw [show (2 : ZMod 2) = 0 from rfl, zero_smul])
+  rw [hx, hy]
+
+example : GradedAlgebra.gradeInvolution swapParity.parityPiece = swapParity :=
+  swapParity.gradeInvolution_parityPiece
 
 end MathlibExtTest.SuperCommAlgebra

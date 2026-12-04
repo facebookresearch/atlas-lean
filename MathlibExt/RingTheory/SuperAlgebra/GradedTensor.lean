@@ -631,4 +631,13 @@ def parityHomEquiv (h𝒞 : GradedAlgebra.IsSupercommutative 𝒞) :
 
 end UniversalProperty
 
+/-- Eigenspace specialization of the native tensor-parity formula: for supplied
+`±1` eigenspace gradings, factor grade involutions are the given endomorphisms.
+The supplied gradings force both carriers to be two-torsion-free; no scalar
+inverse of two is additionally required. -/
+theorem parity_tmul_of_eigenspace (p₀ : A →ₐ[R] A) (q₀ : B →ₐ[R] B)
+    [GradedAlgebra p₀.parityPiece] [GradedAlgebra q₀.parityPiece] (a : A) (b : B) :
+    parity p₀.parityPiece q₀.parityPiece (a ᵍ⊗ₜ[R] b) = p₀ a ᵍ⊗ₜ[R] q₀ b := by
+  rw [parity_tmul, p₀.gradeInvolution_parityPiece, q₀.gradeInvolution_parityPiece]
+
 end GradedTensorProduct
