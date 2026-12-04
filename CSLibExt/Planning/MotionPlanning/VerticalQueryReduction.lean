@@ -1371,8 +1371,9 @@ theorem exists_boundedWorkspace {obs : List Poly}
 /-- For pairwise-disjoint obstacle closures whose vertex
 x-coordinates are all distinct, whole-plane connectivity reduces to
 bounded-workspace connectivity: for every pair of query points, free
-or not, some enclosing workspace in general position, with three
-extra vertices, has the same path-connectedness answer. -/
+or not, some enclosing workspace in general position whose holes are
+the obstacles, with three extra vertices, has the same
+path-connectedness answer. -/
 theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
     {qI qG : plane} :
@@ -1395,7 +1396,9 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
 /-- For pairwise-disjoint obstacle closures whose vertex
 x-coordinates are all distinct, and any two query points, whole-plane
 connectivity is decided by reachability between cells of the vertical
-decomposition of an enclosing bounded workspace. -/
+decomposition of an enclosing bounded workspace whose holes are the
+obstacles, with cell and wall count at most
+`8 * (3 + total obstacle vertex count)`. -/
 theorem exists_workspace_reachable_iff {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
     {qI qG : plane} :

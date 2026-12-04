@@ -146,38 +146,28 @@ noncomputable def hole2BoundedWorkspace : Workspace :=
 
 /-- The concrete workspace has the hole obstacle as its holes. -/
 theorem hole2BoundedWorkspace_holes :
-    hole2BoundedWorkspace.holes = [hole2Poly] := by
-  show (boundedWorkspace (δ := 1) hole2_obstaclesDisjoint (by norm_num)
-    (by norm_num) (by norm_num) hole2_vertices_le_four).holes =
-    [hole2Poly]
-  exact boundedWorkspace_holes _ _ _ _ _
+    hole2BoundedWorkspace.holes = [hole2Poly] :=
+  boundedWorkspace_holes _ _ _ _ _
 
 /-- The concrete workspace has six vertices. -/
 theorem hole2BoundedWorkspace_vertexCount :
-    hole2BoundedWorkspace.vertexCount = 6 := by
-  show (boundedWorkspace (δ := 1) hole2_obstaclesDisjoint (by norm_num)
-    (by norm_num) (by norm_num) hole2_vertices_le_four).vertexCount = 6
-  exact boundedWorkspace_vertexCount _ _ _ _ _
+    hole2BoundedWorkspace.vertexCount = 6 :=
+  boundedWorkspace_vertexCount _ _ _ _ _
 
 /-- The origin satisfies the strict triangle inequalities at
 scale 16. -/
 theorem zero_mem_outerTriInterior_16 :
     !₂[0, 0] ∈ outerTriInterior 16 1 := by
-  simp only [outerTriInterior, Set.mem_ofPred_eq]
-  simp
-  norm_num
+  norm_num [outerTriInterior]
 
 /-- The bottom-right vertex at scale 16 lies in the closed region. -/
 theorem triC16_mem_outerTriRegion :
     !₂[48, -32] ∈ outerTriRegion 16 1 := by
-  simp only [outerTriRegion, Set.mem_ofPred_eq]
-  simp
-  norm_num
+  norm_num [outerTriRegion]
 
 /-- The bottom-right vertex at scale 16 is not in the strict region. -/
 theorem triC16_notMem_outerTriInterior :
     !₂[48, -32] ∉ outerTriInterior 16 1 := by
-  simp only [outerTriInterior, Set.mem_ofPred_eq]
   intro h
   obtain ⟨h1, -, -⟩ := h
   norm_num at h1
