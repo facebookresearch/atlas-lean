@@ -13587,3 +13587,4 @@
 {"id": "af_a480d9915375929b302ab499", "subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/topos-theory/shape-and-approximate-fibrations/README.md"}]}
 {"id": "af_ed615dc1dfc3b55759e4716e", "subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/topos-theory/shape-and-approximate-fibrations/classical-approximate-fibration.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}, "org.autoform": {"not_ready": true}}}
 {"id": "af_624c78b691c2cf16589109c4", "subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/topos-theory/shape-and-approximate-fibrations/proper-geometric-morphism.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_ed09fd799ce56987446420d5", "subject": [{"type": "generic", "uri": "../roadmap/CategoryTheory/accessible-and-presentable-categories/infinity-categories/endofunctor-telescope-localization.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}

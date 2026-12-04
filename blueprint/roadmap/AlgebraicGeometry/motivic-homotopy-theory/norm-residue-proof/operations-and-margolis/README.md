@@ -14,3 +14,5 @@ The statements below develop operations and margolis.
 ## Further constructions and comparisons
 
 - [The beta-power and Milnor-operation relation](beta-power-milnor-operation-relation.md)
+
+- [Generated operations](generated-operations/README.md)
