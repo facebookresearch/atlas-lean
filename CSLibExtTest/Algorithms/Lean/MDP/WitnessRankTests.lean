@@ -20,8 +20,8 @@ actions `Bool`, and the initial context `0`. Every reward law is a Dirac mass.
 * The true model `M⋆` (`mTrue`) moves every context to `1` with reward `0`. The candidate `M'`
   (`mCand`) moves every context to `2`, with reward `1` for the action `true` and `0` for
   `false`; so `Q_{M'}(0, true) = 1`, `Q_{M'}(0, false) = 0`, `V_{M'}(0) = 1`, and `Q_{M'}` and
-  `V_{M'}` vanish on the contexts `1, 2`. The policy that always plays `true` is optimal for both
-  models.
+  `V_{M'}` vanish on the contexts `1, 2`, and the initial values are `v_{M'} = 1` and
+  `v_{M⋆} = 0`. The policy that always plays `true` is optimal for both models.
 * With actions from that policy, the average Bellman error of `M'` at step `0` is `1`
   (`Q_{M'}(0, true) - 0 - Q_{M'}(1, true)`), whatever policy chooses the contexts.
 * For the class of all measurable test functions bounded by `1`, the witnessed misfit of `M'` is
@@ -35,7 +35,8 @@ actions `Bool`, and the initial context `0`. Every reward law is a Dirac mass.
   `2`, satisfies Bellman domination for `{M⋆, M'}`, which then has witness rank `1` for
   `κ ∈ (0, 1]` and `β ≥ 1`: every matrix of `𝒩_{κ,0}` has entries at least `κ` in the column of
   `M'`, so it is not `0`, and the matrix with column `M'` equal to `1` and column `M⋆` equal to
-  `0` factors as `(1, 1)ᵀ (0, 1)`, so it attains the witness rank.
+  `0` factors as `(1, 1)ᵀ (0, 1)`, so it attains the witness rank. With horizon `1`, the witness
+  rank over all steps is the same `1`.
 
 A second process has horizon `2`, contexts `0` on the first level, `1, 2` on the second and `3` on
 the third, actions `Bool`, the initial context `0` and Dirac reward laws, so that the context
@@ -48,6 +49,10 @@ move `1` and `2` to `3`.
   step `1` is `1`: the witnessed misfit of `dCand` for the test functions bounded by `1` is `2`
   and its average Bellman error is `1`. With contexts from `π = false`, the context is `2` and
   both are `0`. Contexts drawn in `dCand`, or by `π'`, would reach `2` in the first case.
+* The kernel of `dCand` at `(1, false)` is the Dirac mass at `(r, x') = (1, 3)`, and that of `dTrue`
+  the Dirac mass at `(0, 3)`; with contexts from `π = true` in `dTrue` and actions from
+  `π' = false`, the joint law of `((x_1, a_1), (r, x'))` is the Dirac mass at `((1, false), (1, 3))`
+  under `dCand` and at `((1, false), (0, 3))` under `dTrue`.
 -/
 
 @[expose] public section
@@ -113,6 +118,16 @@ theorem optValue_mCand (x : Fin 3) : mCand.optValue x = if x = 0 then 1 else 0 :
   · refine le_antisymm (ciSup_le fun a => by cases a <;> simp) ?_
     exact le_ciSup_of_le (Set.finite_range _).bddAbove true (by simp)
   · simp
+
+-- `v_{M'} = V_{M'}(0) = 1`, the initial context being `0`; `v_{M⋆} = 0`.
+theorem initialValue_mCand : mCand.initialValue = 1 := by
+  change ∫ x, mCand.optValue x ∂(PMF.pure 0).toMeasure = 1
+  rw [PMF.toMeasure_pure, integral_dirac, optValue_mCand]
+  simp
+
+theorem initialValue_mTrue : mTrue.initialValue = 0 := by
+  change ∫ x, mTrue.optValue x ∂(PMF.pure 0).toMeasure = 0
+  rw [PMF.toMeasure_pure, integral_dirac, optValue_mTrue]
 
 theorem isOptimalPolicy_mTrue : mTrue.IsOptimalPolicy fun _ => true := fun x a => by
   simp [mTrue, optActionValue_testModel]
@@ -340,6 +355,13 @@ theorem boundedFactorizationRank_columnMatrix {κ β : ℝ} (hκ0 : 0 < κ) (hκ
   exact le_antisymm (boundedFactorizationRank_columnMatrix_le hβ)
     (one_le_boundedFactorizationRank_of_mem hκ0 (columnMatrix_mem hκ1))
 
+open Classical in
+-- With horizon `1` the only step is `0`, so the witness rank over all steps is also `1`.
+theorem maxWitnessRank_clipClass {κ β : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hβ : 1 ≤ β) :
+    maxWitnessRank mTrue (fun _ _ => true) {mTrue, mCand} clipClass κ β = 1 := by
+  rw [maxWitnessRank, iSup_unique]
+  exact witnessRank_clipClass hκ0 hκ1 hβ
+
 section StepOne
 
 /-- The levels of a second process, of horizon `2`: context `0` on the first level, `1` and `2` on
@@ -437,6 +459,46 @@ theorem avgBellmanError_step_one_false :
     stepLaw_deepModel]
   rw [integral_dirac, integral_dirac]
   norm_num [optActionValue_dCand]
+
+-- The kernel of the candidate gives `(r, x') = (1, 3)` at `(1, false)`: reward `1` in the context
+-- `1`, then the context `3`; that of the true model gives `(0, 3)`.
+theorem stepKernel_dCand : stepKernel dCand (1, false) = Measure.dirac ((1 : ℝ), (3 : Fin 4)) := by
+  change dCand.stepLaw 1 false = _
+  simp [dCand, stepLaw_deepModel]
+
+theorem stepKernel_dTrue : stepKernel dTrue (1, false) = Measure.dirac ((0 : ℝ), (3 : Fin 4)) := by
+  change dTrue.stepLaw 1 false = _
+  simp [dTrue, stepLaw_deepModel]
+
+-- Running `π = true` in the true model reaches the context `1` at step `1`.
+theorem contextLaw_dTrue_one : dTrue.contextLaw (fun _ => true) 1 = PMF.pure 1 := by
+  rw [dTrue, contextLaw_deepModel_one]
+  simp
+
+-- A Dirac law composed with a kernel.
+private theorem dirac_compProd_eq_map {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [MeasurableSingletonClass α] (a : α) (κ : ProbabilityTheory.Kernel α β)
+    [ProbabilityTheory.IsSFiniteKernel κ] :
+    (Measure.dirac a).compProd κ = (κ a).map (Prod.mk a) := by
+  ext s hs
+  rw [Measure.dirac_compProd_apply hs, Measure.map_apply measurable_prodMk_left hs]
+
+-- With contexts from `π = true` in the true model and actions from `π' = false`, the joint law of
+-- `((x_1, a_1), (r, x'))` under the candidate is the Dirac mass at `((1, false), (1, 3))`, and
+-- under the true model the Dirac mass at `((1, false), (0, 3))`.
+theorem jointLaw_dCand_step_one :
+    jointLaw dTrue (fun _ => true) (fun _ => false) dCand 1 =
+      Measure.dirac (((1 : Fin 4), false), ((1 : ℝ), (3 : Fin 4))) := by
+  rw [jointLaw, contextLaw_dTrue_one]
+  simp only [PMF.pure_map, PMF.toMeasure_pure]
+  rw [dirac_compProd_eq_map, stepKernel_dCand, Measure.map_dirac' measurable_prodMk_left]
+
+theorem jointLaw_dTrue_step_one :
+    jointLaw dTrue (fun _ => true) (fun _ => false) dTrue 1 =
+      Measure.dirac (((1 : Fin 4), false), ((0 : ℝ), (3 : Fin 4))) := by
+  rw [jointLaw, contextLaw_dTrue_one]
+  simp only [PMF.pure_map, PMF.toMeasure_pure]
+  rw [dirac_compProd_eq_map, stepKernel_dTrue, Measure.map_dirac' measurable_prodMk_left]
 
 end StepOne
 
