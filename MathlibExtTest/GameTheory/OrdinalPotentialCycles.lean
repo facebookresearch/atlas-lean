@@ -111,11 +111,93 @@ example : ∃ t, IsPureNash coordCost t := exists_isPureNash_of_isOrdinalPotenti
 example : IsOrdinalPotential coordCost (strictLowerPotential coordCost) :=
   isOrdinalPotential_strictLowerPotential coord_noWeakCycle
 
-/-- Ties receive equal potential: player `false` re-choosing its current strategy is a tie. -/
-example : strictLowerPotential coordCost (Function.update (prof true false) false true) =
-    strictLowerPotential coordCost (prof true false) :=
-  (isOrdinalPotential_strictLowerPotential coord_noWeakCycle).eq_of_cost_eq
-    _ false true rfl
+/-! ## A tie between distinct profiles
+
+Player `false` is indifferent: it pays `0` everywhere. Player `true` pays `0` for playing `true`
+and `1` for playing `false`, so player `true`'s cost is an ordinal potential. Player `false`
+switching from `false` to `true` against `true` is a tie between the distinct profiles
+`prof false true` and `prof true true`. The constructed count potential agrees on them but drops
+strictly along player `true`'s improvement. -/
+
+def indiffCostN : Bool → (Bool → Bool) → ℕ
+  | false, _ => 0
+  | true, s => if s true = true then 0 else 1
+
+noncomputable def indiffCost (i : Bool) (s : Bool → Bool) : ℝ := (indiffCostN i s : ℝ)
+
+theorem indiff_ordinal : IsOrdinalPotential indiffCost (indiffCost true) := by
+  intro s i a
+  cases i
+  · simp [indiffCost, indiffCostN]
+  · exact Iff.rfl
+
+theorem indiff_noWeakCycle : HasNoWeakImprovementCycle indiffCost :=
+  exists_isOrdinalPotential_iff_hasNoWeakImprovementCycle.1 ⟨_, indiff_ordinal⟩
+
+/-- The tied move joins two distinct profiles. -/
+theorem indiff_tie_distinct :
+    Function.update (prof false true) false true = prof true true ∧
+      prof true true ≠ prof false true :=
+  ⟨update_false false true true, fun h => absurd (congrFun h false) (by decide)⟩
+
+/-- The canonical count potential is equal across the tie between distinct profiles. -/
+example : strictLowerPotential indiffCost (prof true true) =
+    strictLowerPotential indiffCost (prof false true) := by
+  have h := (isOrdinalPotential_strictLowerPotential indiff_noWeakCycle).eq_of_cost_eq
+    (prof false true) false true rfl
+  rwa [update_false] at h
+
+/-- The count potential is not constant: it drops along player `true`'s improvement. -/
+example : strictLowerPotential indiffCost (prof false true) <
+    strictLowerPotential indiffCost (prof false false) :=
+  (isOrdinalPotential_strictLowerPotential indiff_noWeakCycle).lt_of_improvingMove
+    ⟨true, true, (update_true false false true).symm, by norm_num [indiffCost, indiffCostN, prof]⟩
+
+/-! ## An all-tie game
+
+With constant costs every move is a tie. Two opposite moves of player `false` form a closed path
+of nonworsening moves through the distinct profiles `prof false false` and `prof true false`.
+No strict improvement exists to insert into it, so the game has no weak improvement cycle, and
+the count potential is zero everywhere. -/
+
+noncomputable def constCost (_ : Bool) (_ : Bool → Bool) : ℝ := 0
+
+theorem const_not_improvingMove (t s : Bool → Bool) : ¬ ImprovingMove constCost t s := by
+  rintro ⟨i, a, -, h⟩
+  exact lt_irrefl _ h
+
+/-- A closed path of two opposite nonworsening moves through distinct profiles. -/
+theorem const_closed_weak_path :
+    ReflTransGen (NonworseningMove constCost) (prof false false) (prof false false) ∧
+      NonworseningMove constCost (prof false false) (prof true false) ∧
+      NonworseningMove constCost (prof true false) (prof false false) ∧
+      prof true false ≠ prof false false := by
+  have h₁ : NonworseningMove constCost (prof false false) (prof true false) :=
+    ⟨false, false, (update_false true false false).symm, le_rfl⟩
+  have h₂ : NonworseningMove constCost (prof true false) (prof false false) :=
+    ⟨false, true, (update_false false false true).symm, le_rfl⟩
+  exact ⟨ReflTransGen.head h₁ (ReflTransGen.single h₂), h₁, h₂,
+    fun h => absurd (congrFun h false) (by decide)⟩
+
+theorem const_noWeakCycle : HasNoWeakImprovementCycle constCost :=
+  fun _ ⟨_, _, _, h, _⟩ => const_not_improvingMove _ _ h
+
+/-- The count potential of the all-tie game is zero everywhere. -/
+theorem const_strictLowerPotential (s : Bool → Bool) : strictLowerPotential constCost s = 0 := by
+  have h : {t | StrictlyBelowByMoves constCost t s} = ∅ :=
+    Set.eq_empty_iff_forall_notMem.2 fun _ ⟨_, _, _, h, _⟩ => const_not_improvingMove _ _ h
+  simp [strictLowerPotential, strictLowerCount, h]
+
+example : IsOrdinalPotential constCost (strictLowerPotential constCost) :=
+  isOrdinalPotential_strictLowerPotential const_noWeakCycle
+
+/-- Equal canonical potential across the tie between distinct profiles, from the general
+theorem. -/
+example : strictLowerPotential constCost (prof true false) =
+    strictLowerPotential constCost (prof false false) := by
+  have h := (isOrdinalPotential_strictLowerPotential const_noWeakCycle).eq_of_cost_eq
+    (prof false false) false true rfl
+  rwa [update_false] at h
 
 /-! ## Matching pennies: no generalized ordinal potential
 
