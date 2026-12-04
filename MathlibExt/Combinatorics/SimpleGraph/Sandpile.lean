@@ -25,7 +25,7 @@ The strongly recurrent case is Theorem 2.11. In the decomposition argument, the 
 the forbidden subconfigurations after the sink-edge subtraction provides the maximal forbidden
 subconfiguration. Connectedness is needed for the constant-one parking function theorem.
 
-The definitions and proofs are promoted from this repository's FormalizedPapers
+The definitions and proofs are promoted from an earlier FormalizedPapers
 formalization of Thomas Selig and Haoyue Zhu's *Prime graphical parking functions and strongly
 recurrent configurations of the Abelian sandpile model* (arXiv:2506.23237v1).
 -/

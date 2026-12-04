@@ -21,7 +21,7 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Simple-path edge partitions and the odd-dimensional hypercube
 
-The proof is promoted from this repository's FormalizedPapers formalization of
+The proof is promoted from an earlier FormalizedPapers formalization of
 *Edge Decompositions of Hypercubes by Paths* by Anick and Ramras (arXiv:1308.4949v1),
 in `FormalizedPapers.Combinatorics.AnickRamras.HypercubePaths.Paths`.
 The hypercube criterion combines Theorems 4 and 5, with the path and graph

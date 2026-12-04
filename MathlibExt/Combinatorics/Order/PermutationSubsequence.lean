@@ -16,7 +16,7 @@ import Mathlib.Data.Fin.VecNotation
 /-!
 # Decreasing subsequences in permutations partitioned into increasing subsequences
 
-The least-unseen result is promoted and generalized from this repository's FormalizedPapers
+The least-unseen result is promoted and generalized from an earlier FormalizedPapers
 formalization, `FormalizedPapers.Combinatorics.Istrate2015.TCPBuffer.Main`. It formalizes the
 least-unseen consequence of Lemma 2 in Gabriel Istrate, *Identifying Almost Sorted Permutations
 from TCP Buffer Dynamics* (2015).

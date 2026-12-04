@@ -17,7 +17,7 @@ import Mathlib.Data.Fintype.BigOperators
 /-!
 # Finite relation covers
 
-This counting proof is promoted from this repository's FormalizedPapers formalization
+This counting proof is promoted from an earlier FormalizedPapers formalization
 `FormalizedPapers.TheoreticalComputerScience.MoserScheder2010.Derandomization.Algorithm`
 of Robin A. Moser and Dominik Scheder's *A Full Derandomization of Schöning's k-SAT Algorithm*
 (arXiv:1008.4067).

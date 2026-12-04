@@ -20,7 +20,7 @@ inclusion probability exceeds a suitable logarithmic threshold.
 
 We use Theorem 1.2 of Elchanan Mossel, Jonathan Niles-Weed, Nike Sun, and Ilias Zadik,
 *A second moment proof of the spread lemma* (arXiv:2209.11347v2). The private finite-sum
-proof is copied from the formalization accompanying that paper in this repository.
+proof is copied from the formalization accompanying that paper.
 
 * `PMF.IsSpread` bounds the probability that a sampled set contains each fixed subset.
 * `Finset.spread_containment` gives the containment probability for `ProbabilityTheory.setBernoulli`.
@@ -990,8 +990,9 @@ end SpreadProof
 namespace Finset
 
 /-- The spread lemma with the constant `134217728` from the finite-sum proof.
-For `k ≥ 2`, `R > 1`, and an `R`-spread law supported on the family, `p ≥ 134217728 * log k / R`
-gives containment probability at least `9 / 10`.
+For `k ≥ 2`, `R > 1`, every member of the family having cardinality at most `k`, and an
+`R`-spread law supported on the family, an independent `p`-biased subset contains a member
+of the family with probability at least `9 / 10` whenever `p ≥ 134217728 * log k / R`.
 This form gives an explicit threshold for applications to `setBernoulli`. -/
 theorem spread_containment_of_le {X : Type*} [Finite X]
     (𝒜 : Finset (Finset X)) (k : ℕ) (R : ℝ) (hk : 2 ≤ k) (hR : 1 < R)

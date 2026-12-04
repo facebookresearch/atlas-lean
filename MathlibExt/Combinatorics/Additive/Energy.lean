@@ -13,7 +13,7 @@ public import Mathlib.Combinatorics.Additive.Energy
 /-!
 # Energy under inversion and negation
 
-The inversion proof is promoted from this repository's formalization of Hanson,
+The inversion proof is promoted from an earlier formalization of Hanson,
 Roche-Newton and Senger, *Convexity, Superquadratic Growth, and Dot Products*
 (arXiv:2109.14177v1)
 in `FormalizedPapers.Combinatorics.HansonRocheNewtonSenger2021.DotProducts.Growth`.

@@ -23,7 +23,7 @@ palette.
 
 This is Theorem 1 of Pawlik, Kozik, Krawczyk, Lasoń, Micek, Trotter and Walczak,
 *Triangle-free intersection graphs of line segments with large chromatic number*,
-arXiv:1209.1595v1. The proof is promoted from this repository's FormalizedPapers
+arXiv:1209.1595v1. The proof is promoted from an earlier FormalizedPapers
 formalization in `FormalizedPapers.Combinatorics.PawlikEtAl2012.SegmentGraphs.Basic`
 and `FormalizedPapers.Combinatorics.PawlikEtAl2012.SegmentGraphs.Construction`.
 

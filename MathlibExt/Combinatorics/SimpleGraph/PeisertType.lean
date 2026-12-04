@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring.RingNF
 Asgarli, Goryainov, Lin and Yip, *The EKR-module property of pseudo-Paley graphs of square
 order*, arXiv:2201.03100v2, Theorem 1.3.
 
-The proof is promoted from this repository's FormalizedPapers formalization in
+The proof is promoted from an earlier FormalizedPapers formalization in
 `FormalizedPapers.Combinatorics.AsgarliEtAl2022.PeisertTypeGraphs.Main`.
 
 The graph is the additive Cayley graph whose connection set is a union of multiplicative

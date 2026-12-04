@@ -16,7 +16,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 A profile is a finset of vertices with opinion 1. A step flips a vertex whose neighbors
 strictly favor the other opinion. In a stable profile every vertex keeps its opinion.
 
-Promoted from this repository's FormalizedPapers formalization of Auletta, Caragiannis,
+Promoted from an earlier FormalizedPapers formalization of Auletta, Caragiannis,
 Ferraioli, Galdi, and Persiano, *Minority Becomes Majority in Social Networks*
 (arXiv:1402.4050v4, Definition 1 and the dynamics in the preliminaries).
 -/

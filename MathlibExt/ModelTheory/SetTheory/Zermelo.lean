@@ -15,7 +15,7 @@ public import Mathlib.ModelTheory.Semantics
 
 The pure membership language has one binary relation symbol. The theory of Zermelo set theory
 uses full separation and membership induction, and Zermelo–Fraenkel set theory adds functional
-replacement. These definitions were promoted from this repository's FormalizedPapers
+replacement. These definitions were promoted from an earlier FormalizedPapers
 formalization of Freire and Hamkins, *Bi-interpretation in weak set theories*, Theorem 23.
 -/
 

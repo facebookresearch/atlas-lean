@@ -18,7 +18,7 @@ import Mathlib.Tactic.LinearCombination
 Daniel Carter, Zach Hunter, and Kevin O'Bryant, *On the Diameter of Finite Sidon Sets*,
 arXiv:2310.20032v1, Theorem 2.1.
 
-Promoted from this repository's formalization in
+Promoted from an earlier formalization in
 `FormalizedPapers.Combinatorics.CarterHunterOBryant2023.SidonDiameter.LowerBound`.
 -/
 

@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 The main result is `SimpleGraph.exists_sparse_union_of_comparability_graphs`, which
 constructs sparse unions with an edge between any two sufficiently large sets of vertices.
-The proof is promoted from this repository's FormalizedPapers formalization in
+The proof is promoted from an earlier FormalizedPapers formalization in
 `FormalizedPapers.Combinatorics.KorandiTomon2018.ComparabilityGraphs.SparseUnion`.
 The disjoint, equal-size case is Theorem 8 of Korándi and Tomon,
 *Improved Ramsey-type results in comparability graphs* (arXiv:1810.00588v1, Section 3).

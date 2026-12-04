@@ -25,7 +25,7 @@ complete-between pairs of four and six vertices is at least
 and then counts distinct images under scaled translations, excluding translations that
 identify vertices across the parts.
 
-The count is promoted from this repository's FormalizedPapers formalization of
+The count is promoted from an earlier FormalizedPapers formalization of
 Bayer, Mészáros, Rónyai and Szabó, *Exploring Projective Norm Graphs* (arXiv:1908.05190v1),
 Theorem 2.
 -/
