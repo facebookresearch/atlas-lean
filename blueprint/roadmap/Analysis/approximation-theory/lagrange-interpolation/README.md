@@ -3,6 +3,7 @@
 - [Evaluated Lagrange basis polynomial](eval-basis.md)
 - [Lebesgue function](lebesgue-function.md)
 - [Lagrange interpolant](eval-interpolant.md)
+- [Evaluation of the Lagrange interpolation polynomial](eval-interpolate-univ-eq-eval-interpolan.md)
 - [Lagrange basis polynomials equal one at their own node](eval-basis-self.md)
 - [Lagrange basis polynomials vanish at the other nodes](eval-basis-of-ne.md)
 - [The Lagrange interpolant matches the function at the nodes](eval-interpolant-at-node.md)

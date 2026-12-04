@@ -27,6 +27,8 @@ open MetaMathlibExt.UniformBoundModL MetaMathlibExt.CongruentForms
 
 namespace MetaMathlibExt.ResidualFamily
 
+local notation "GQ" => (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+
 -- A ring homomorphism from a field to `ZMod ℓ` is bijective.
 theorem bijective_toZMod {F : Type*} [Field F] {ℓ : ℕ} [Fact ℓ.Prime] (ψ : F →+* ZMod ℓ) :
     Function.Bijective ψ :=

@@ -16,6 +16,7 @@
 - [Merca's square recurrence for partitions with distinct even parts](distinct-even-parts-square-recurrence.md)
 - [Overpartitions into odd parts from partitions with distinct odd parts](overpartition-odd-eq-sum-distinct-odd-pa.md)
 - [Evenness of a triangular sum of partition counts with distinct odd parts](distinct-odd-parts-triangular-sum-even.md)
+- [Product for partitions into distinct odd parts](exists-has-prod-odd-distincts.md)
 - [Overpartitions into odd parts from overpartitions and squares](overpartition-odd-eq-sum-overpartition-s.md)
 - [Overpartitions of odd numbers into odd parts](overpartition-odd-odd-eq-two-mul-sum-ove.md)
 - [Overpartitions of even numbers into odd parts](overpartition-odd-even-eq-sum-overpartit.md)

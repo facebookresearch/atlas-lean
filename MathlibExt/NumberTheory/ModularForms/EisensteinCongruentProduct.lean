@@ -20,8 +20,9 @@ public import Mathlib.Data.Int.ModEq
 /-!
 # Eisenstein series congruent to `1` modulo `ℓ`
 
-* `MetaMathlibExt.eisenstein_congruent_mul`: for `ℓ - 1 ∣ n`, `n > 2` even, and a local subring `O`
-  of `ℂ` with `ℓ` in its maximal ideal `𝔪`, `E_n ≡ 1 (mod 𝔪)`, and for a modular form `f` of type
+* `MetaMathlibExt.eisenstein_congruent_mul`: for a prime `ℓ`, an even `n > 2` with `ℓ - 1 ∣ n`, and
+  a local subring `O` of `ℂ` with `ℓ` in its maximal ideal `𝔪`, `E_n ≡ 1 (mod 𝔪)` (its constant term
+  is `1` and its coefficients of positive index lie in `𝔪`), and for a modular form `f` of type
   `(k, ε)` with coefficients in `O`, `f · E_n` has type `(k + n, ε)`, coefficients in `O`, and is
   congruent to `f` modulo `𝔪`.
 
@@ -42,7 +43,9 @@ namespace MetaMathlibExt
 
 variable {N : ℕ} {k : ℤ}
 
--- The product of a form of type `(k, ε)` and a form on `SL₂(ℤ)` has type `(k + n, ε)`.
+/-- Let `f` be a modular form of weight `k` on `Γ₁(N)` of type `(k, ε)`
+(`ModularForm.HasNebentypus ε f`) and `E` a modular form of weight `n` on `SL₂(ℤ)`. Then the product
+`f · E`, with `E` restricted to `Γ₁(N)`, has type `(k + n, ε)`. -/
 theorem hasNebentypus_mul_restrict {ε : DirichletCharacter ℂ N}
     {f : ModularForm ((Gamma1 N).map (Matrix.SpecialLinearGroup.mapGL ℝ)) k}
     (hf : ModularForm.HasNebentypus ε f) {n : ℤ}
@@ -64,7 +67,8 @@ theorem hasNebentypus_mul_restrict {ε : DirichletCharacter ℂ N}
   ring
 
 
--- In a local subring `O` of `ℂ` with `ℓ` in its maximal ideal, an integer prime to `ℓ` is a unit.
+/-- Let `O` be a local subring of `ℂ` and `ℓ` a prime lying in the maximal ideal of `O`. Then every
+natural number `s` not divisible by `ℓ` is a unit of `O`. -/
 theorem isUnit_natCast_of_not_dvd (O : Subring ℂ) [IsLocalRing O] {ℓ : ℕ} (hℓp : ℓ.Prime)
     (hℓ : (ℓ : O) ∈ IsLocalRing.maximalIdeal O) {s : ℕ} (hs : ¬ℓ ∣ s) : IsUnit (s : O) := by
   by_contra h
@@ -81,7 +85,9 @@ theorem isUnit_natCast_of_not_dvd (O : Subring ℂ) [IsLocalRing O] {ℓ : ℕ} 
     exact Ideal.add_mem _ (Ideal.mul_mem_right _ _ hsm) (Ideal.mul_mem_right _ _ hℓ)
   exact (IsLocalRing.maximalIdeal.isMaximal O).ne_top ((Ideal.eq_top_iff_one _).2 h1)
 
--- The coefficients of `E_n`, `ℓ - 1 ∣ n`, of positive index lie in the maximal ideal of `O`.
+/-- Let `O` be a local subring of `ℂ`, `ℓ` a prime lying in the maximal ideal `𝔪` of `O`, and
+`n ≥ 3` even with `ℓ - 1 ∣ n`. Then for every `m > 0` the coefficient of `q^m` in the Eisenstein
+series `E_n` (`ModularForm.E`) is the image in `ℂ` of an element of `𝔪`. -/
 theorem exists_mem_maximalIdeal_coeff_E (O : Subring ℂ) [IsLocalRing O] (ℓ : ℕ) [hℓp : Fact ℓ.Prime]
     (hℓ : (ℓ : O) ∈ IsLocalRing.maximalIdeal O) {n : ℕ} (hn : 3 ≤ n) (hev : Even n)
     (hdvd : ℓ - 1 ∣ n) {m : ℕ} (hm : 0 < m) :

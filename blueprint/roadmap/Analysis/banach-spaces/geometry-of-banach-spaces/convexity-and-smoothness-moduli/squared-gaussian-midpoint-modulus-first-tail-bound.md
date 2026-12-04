@@ -7,6 +7,7 @@ $$0<\tfrac18\Pr(|G|\ge4\sqrt2(2+\sqrt2)/t)\le H(t).$$
 ## Depends on
 
 - The squared-Gaussian product law and the specified averaged cofinite modulus.
+- [Positive midpoint modulus for exponential tree multipliers](exponential-multipliers-positive-midpoint-modulus.md)
 
 ## Proof depends on
 
