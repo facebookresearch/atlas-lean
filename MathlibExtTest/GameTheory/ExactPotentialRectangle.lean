@@ -25,8 +25,8 @@ namespace MathlibExtTest.GameTheory.ExactPotentialRectangle
 
 open MathlibExt.GameTheory.PotentialGame Function
 
-/-- The criterion for finitely many players and finite nonempty action sets, as stated by
-Monderer and Shapley. -/
+/-- The finite-action specialization of Corollary 2.9. The source needs only finitely many
+players, not finitely many actions. -/
 example {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*} [∀ i, Fintype (S i)]
     [∀ i, Nonempty (S i)] (cost : ι → (∀ i, S i) → ℝ) :
     (∃ Φ, IsExactPotential cost Φ) ↔ RectangleCondition cost :=
@@ -74,6 +74,16 @@ theorem costA_exists_isExactPotential :
 example : ∃ s, IsPureNash (fun i s => (costA i s : ℝ)) s := by
   obtain ⟨Φ, hΦ⟩ := costA_exists_isExactPotential
   exact hΦ.exists_isPureNash
+
+/-- On the infinite action space `ℤ`, common squared-distance costs pass the rectangle test;
+no finite-action instance is needed by the criterion. -/
+example : let cost : Fin 2 → (Fin 2 → ℤ) → ℝ := fun _ s => ((s 0 - s 1 : ℤ) : ℝ) ^ 2
+    ∃ Φ, IsExactPotential cost Φ := by
+  intro cost
+  apply exists_isExactPotential_of_rectangleCondition
+  intro s i j hij a b
+  simp only [rectangleSum, cost]
+  ring
 
 /-- The two players' tables really differ. -/
 example : costA 0 ≠ costA 1 := fun h => by

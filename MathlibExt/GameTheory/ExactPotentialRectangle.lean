@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Tactic.FinCases
 public import MathlibExt.GameTheory.PotentialGame
 public import MathlibExt.GameTheory.UnilateralPath
+import Mathlib.Tactic.FinCases
 
 @[expose] public section
 
@@ -25,9 +25,9 @@ whose steps are taken by `i`, `j`, `i` and `j`. Its *rectangle sum* `rectangleSu
 is the oriented sum of the four movers' own cost changes, each taken as the cost after the step
 minus the cost before it.
 
-Monderer and Shapley (1996, §2, Corollary 2.9, deduced from Theorem 2.8) show that a finite game
-has an exact potential if and only if every rectangle sum vanishes. Here the criterion is proved
-directly, for any finite set of players and arbitrary (possibly infinite or empty) action types.
+Monderer and Shapley (1996, §2, Corollary 2.9, deduced from Theorem 2.8) allow finitely many
+players with arbitrary nonempty strategy sets. An exact potential exists if and only if every
+rectangle sum vanishes. The proof here also covers empty action types.
 
 Necessity is a telescoping sum. For sufficiency, fix a base profile `z`; adding the players one at
 a time, a potential `Ψ` that is exact for the players of a finite set `T` is extended to
