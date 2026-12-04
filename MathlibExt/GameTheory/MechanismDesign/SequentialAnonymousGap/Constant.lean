@@ -9,9 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
-import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecificLimits.Basic
 
 @[expose] public section
 
@@ -32,7 +30,10 @@ open MeasureTheory Set Filter Real Topology
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
 export MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
-  (dilog Q cStar integrand)
+  (Q cStar integrand)
+
+open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
+  (Q_lt_neg_log half_neg_log_le_Q hasDerivAt_Q QDeriv)
 
 /-- `R(x) = -x log(1 - x⁻²)`. -/
 noncomputable def Rgap (x : ℝ) : ℝ := -x * log (1 - (x ^ 2)⁻¹)
@@ -40,68 +41,6 @@ noncomputable def Rgap (x : ℝ) : ℝ := -x * log (1 - (x ^ 2)⁻¹)
 /-- The derivative of `R`. -/
 noncomputable def dRgap (x : ℝ) : ℝ := -log (1 - (x ^ 2)⁻¹) - 2 / (x ^ 2 - 1)
 
-section Series
-
-lemma summable_dilog_terms {z : ℝ} (hz : |z| < 1) :
-    Summable fun k : ℕ => z ^ (k + 1) / ((k : ℝ) + 1) ^ 2 := by
-  refine Summable.of_norm_bounded (g := fun k : ℕ => |z| ^ k)
-    (summable_geometric_of_lt_one (abs_nonneg z) hz) (fun k => ?_)
-  rw [Real.norm_eq_abs, abs_div, abs_pow, pow_succ]
-  have h1 : 1 ≤ |((k : ℝ) + 1) ^ 2| := by
-    rw [abs_of_pos (by positivity)]; nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  rw [div_le_iff₀ (by linarith)]
-  have : |z| ^ k * |z| ≤ |z| ^ k := by
-    have := pow_nonneg (abs_nonneg z) k
-    nlinarith [abs_nonneg z]
-  nlinarith [pow_nonneg (abs_nonneg z) k]
-
-lemma hasSum_log_div {z : ℝ} (hz : |z| < 1) (hz0 : z ≠ 0) :
-    HasSum (fun k : ℕ => z ^ k / ((k : ℝ) + 1)) (-log (1 - z) / z) := by
-  have h := (Real.hasSum_pow_div_log_of_abs_lt_one hz).div_const z
-  convert h using 1
-  funext k
-  rw [pow_succ]; field_simp
-
-lemma hasDerivAt_dilog {z : ℝ} (hz : |z| < 1) :
-    HasDerivAt dilog (∑' k : ℕ, z ^ k / ((k : ℝ) + 1)) z := by
-  set r := (1 + |z|) / 2 with hr
-  have hr1 : r < 1 := by rw [hr]; linarith
-  have hzr : |z| < r := by rw [hr]; linarith
-  have hr0' : 0 < r := by rw [hr]; positivity
-  have hr0 : 0 ≤ r := hr0'.le
-  have hmem : z ∈ Ioo (-r) r := ⟨by linarith [neg_abs_le z], lt_of_le_of_lt (le_abs_self z) hzr⟩
-  refine hasDerivAt_tsum_of_isPreconnected (u := fun k : ℕ => r ^ k)
-    (g' := fun k y => y ^ k / ((k : ℝ) + 1))
-    (summable_geometric_of_lt_one hr0 hr1) isOpen_Ioo isPreconnected_Ioo ?_ ?_
-    (y₀ := 0) ⟨by linarith, hr0'⟩ ?_ hmem
-  · intro k y _
-    have := (hasDerivAt_pow (k + 1) y).div_const (((k : ℝ) + 1) ^ 2)
-    convert this using 1
-    push_cast
-    field_simp
-  · intro k y hy
-    rw [Real.norm_eq_abs, abs_div, abs_pow]
-    have hy' : |y| ≤ r := abs_le.2 ⟨hy.1.le, hy.2.le⟩
-    have h1 : (1 : ℝ) ≤ |(k : ℝ) + 1| := by
-      rw [abs_of_pos (by positivity)]; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-    rw [div_le_iff₀ (by linarith)]
-    have := pow_le_pow_left₀ (abs_nonneg y) hy' k
-    nlinarith [pow_nonneg hr0 k]
-  · simp
-
-lemma dilog_nonneg {z : ℝ} (hz0 : 0 ≤ z) : 0 ≤ dilog z :=
-  tsum_nonneg fun k => by positivity
-
-lemma dilog_le_neg_log {z : ℝ} (hz0 : 0 ≤ z) (hz1 : z < 1) : dilog z ≤ -log (1 - z) := by
-  have hz : |z| < 1 := by rwa [abs_of_nonneg hz0]
-  rw [← (Real.hasSum_pow_div_log_of_abs_lt_one hz).tsum_eq]
-  refine Summable.tsum_le_tsum (fun k => ?_) (summable_dilog_terms hz)
-    (Real.hasSum_pow_div_log_of_abs_lt_one hz).summable
-  have hk : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  apply div_le_div_of_nonneg_left (pow_nonneg hz0 _) (by linarith)
-  nlinarith
-
-end Series
 
 section Elementary
 
@@ -142,13 +81,9 @@ lemma Rgap_pos {x : ℝ} (hx : 1 < x) : 0 < Rgap x := by
   have := neg_log_one_sub_inv_sq_pos hx
   nlinarith
 
-lemma Qgap_le {x : ℝ} (hx : 1 < x) : Q x ≤ -log (1 - (x ^ 2)⁻¹) := by
-  unfold Q
-  linarith [dilog_nonneg (inv_sq_pos hx).le]
+lemma Qgap_le {x : ℝ} (hx : 1 < x) : Q x ≤ -log (1 - (x ^ 2)⁻¹) := (Q_lt_neg_log hx).le
 
-lemma half_le_Qgap {x : ℝ} (hx : 1 < x) : -log (1 - (x ^ 2)⁻¹) / 2 ≤ Q x := by
-  unfold Q
-  linarith [dilog_le_neg_log (inv_sq_pos hx).le (inv_sq_lt_one hx)]
+lemma half_le_Qgap {x : ℝ} (hx : 1 < x) : -log (1 - (x ^ 2)⁻¹) / 2 ≤ Q x := half_neg_log_le_Q hx
 
 lemma Qgap_pos {x : ℝ} (hx : 1 < x) : 0 < Q x := by
   linarith [half_le_Qgap hx, neg_log_one_sub_inv_sq_pos hx]
@@ -194,20 +129,10 @@ theorem hasDerivAt_Rgap {x : ℝ} (hx : 1 < x) : HasDerivAt Rgap (dRgap x) x := 
   ring
 
 theorem hasDerivAt_Qgap {x : ℝ} (hx : 1 < x) : HasDerivAt Q (dRgap x / x) x := by
-  have hu := inv_sq_pos hx
-  have hu1 := inv_sq_lt_one hx
-  have habs : |(x ^ 2)⁻¹| < 1 := by rwa [abs_of_pos hu]
-  have hd := (hasDerivAt_dilog habs).comp x (hasDerivAt_inv_sq (by linarith : x ≠ 0))
-  rw [(hasSum_log_div habs hu.ne').tsum_eq] at hd
-  have h := ((hasDerivAt_log_one_sub_inv_sq hx).neg).sub (hd.div_const 2)
-  unfold Q dRgap
-  convert h using 1
-  · funext y; simp only [Pi.sub_apply, Pi.neg_apply, Function.comp_apply]
+  refine (hasDerivAt_Q hx).congr_deriv ?_
   have hx0 : x ≠ 0 := by linarith
   have hx2 : x ^ 2 - 1 ≠ 0 := by nlinarith
-  have hs : 1 - (x ^ 2)⁻¹ = (x ^ 2 - 1) / x ^ 2 := by field_simp
-  generalize log (1 - (x ^ 2)⁻¹) = L
-  rw [hs]
+  unfold QDeriv dRgap
   field_simp
   ring
 
