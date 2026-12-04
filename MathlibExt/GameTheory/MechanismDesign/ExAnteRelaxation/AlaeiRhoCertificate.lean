@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.SpecialFunctions.Dilog
 public import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.AlaeiCanonical
 
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -78,14 +79,20 @@ theorem neg_log_le_sum_range_add :
   exact mul_le_mul_of_nonneg_right (one_div_le_one_div_of_le (by positivity) hk')
     (pow_nonneg hz0 _)
 
+omit N in
+private theorem hasSum_li2 :
+    HasSum (fun k : ℕ => z ^ (k + 1) / ((k : ℝ) + 1) ^ 2) (Real.li2PowerSeries z) := by
+  simpa only [Nat.cast_add, Nat.cast_one] using
+    Real.hasSum_li2PowerSeries (z := z) (by rw [abs_of_nonneg hz0]; exact hz1)
+
 theorem sum_range_le_dilog :
-    ∑ k ∈ range N, z ^ (k + 1) / ((k : ℝ) + 1) ^ 2 ≤ dilog z :=
-  sum_le_hasSum (range N) (fun _ _ => by positivity) (hasSum_dilog hz0 hz1)
+    ∑ k ∈ range N, z ^ (k + 1) / ((k : ℝ) + 1) ^ 2 ≤ Real.li2PowerSeries z :=
+  sum_le_hasSum (range N) (fun _ _ => by positivity) (hasSum_li2 hz0 hz1)
 
 theorem dilog_le_sum_range_add :
-    dilog z ≤ ∑ k ∈ range N, z ^ (k + 1) / ((k : ℝ) + 1) ^ 2 +
+    Real.li2PowerSeries z ≤ ∑ k ∈ range N, z ^ (k + 1) / ((k : ℝ) + 1) ^ 2 +
       1 / ((N : ℝ) + 1) ^ 2 * z ^ (N + 1) / (1 - z) := by
-  refine hasSum_le_sum_range_add (hasSum_dilog hz0 hz1) N hz0 hz1 fun k hk => ?_
+  refine hasSum_le_sum_range_add (hasSum_li2 hz0 hz1) N hz0 hz1 fun k hk => ?_
   have hk' : ((N : ℝ) + 1) ^ 2 ≤ ((k : ℝ) + 1) ^ 2 := by
     have : (N : ℝ) + 1 ≤ (k : ℝ) + 1 := by exact_mod_cast Nat.add_le_add_right hk 1
     nlinarith [N.cast_nonneg (α := ℝ)]
@@ -94,6 +101,12 @@ theorem dilog_le_sum_range_add :
     (pow_nonneg hz0 _)
 
 end Series
+
+/-- Use the same explicit series in the threshold function and the certificate. -/
+private theorem Q_eq_series (p : ℝ) :
+    Q p = -Real.log (1 - (p ^ 2)⁻¹) - Real.li2PowerSeries ((p ^ 2)⁻¹) / 2 := by
+  refine congrArg (fun y : ℝ => -Real.log (1 - (p ^ 2)⁻¹) - y / 2) (tsum_congr fun k : ℕ => ?_)
+  simp
 
 /-- The lower rational point `p₋ = 1.131566658`. -/
 private theorem one_lt_lo : (1 : ℝ) < 1131566658 / 10 ^ 9 := by norm_num
@@ -114,7 +127,7 @@ theorem Q_hi_lt_one : Q (1131566660 / 10 ^ 9) < 1 := by
         < 1 := by
     simp only [sum_range_succ, sum_range_zero]
     norm_num
-  unfold Q
+  rw [Q_eq_series]
   linarith
 
 set_option maxRecDepth 100000 in
@@ -129,7 +142,7 @@ theorem one_lt_Q_lo : 1 < Q (1131566658 / 10 ^ 9) := by
           (1 - ((1131566658 / 10 ^ 9 : ℝ) ^ 2)⁻¹)) / 2 := by
     simp only [sum_range_succ, sum_range_zero]
     norm_num
-  unfold Q
+  rw [Q_eq_series]
   linarith
 
 /-- **The threshold is pinned:** `1.131566658 < p* < 1.131566660`. -/
