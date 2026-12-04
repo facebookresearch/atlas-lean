@@ -1,6 +1,6 @@
 # Total-variation convergence to equilibrium for countable continuous-time chains
 
-Let $Q=(q_{ij})$ be a stable conservative irreducible $Q$-matrix on a nonempty countable set $I$, and assume its [minimal chain](minimal-ctmc-on-a-countable-state-space.md) is non-explosive from every state. If $\pi$ is a probability vector with $\pi Q=0$ coordinatewise, then for every initial state $i$, the time-$t$ law $P(t)(i,\cdot)$ converges to $\pi$ in total variation:
+Let $Q=(q_{ij})$ be a stable conservative irreducible $Q$-matrix on a nonempty countable set $I$, and assume its [minimal chain](jump-and-holding-time-construction-for-minimal-ctmcs.md) is non-explosive from every state. If $\pi$ is a probability vector with $\pi Q=0$ coordinatewise, then for every initial state $i$, the time-$t$ law $P(t)(i,\cdot)$ converges to $\pi$ in total variation:
 
 $$\lim_{t\to\infty}\sup_{A\subseteq I}\big|P(t)(i,A)-\pi(A)\big|=0.$$
 
@@ -12,7 +12,7 @@ Pointwise convergence to a probability vector on a countable set implies total-v
 
 ## Depends on
 
-- [Minimal continuous-time Markov chain on a countable state space](minimal-ctmc-on-a-countable-state-space.md)
+- [Minimal continuous-time Markov chain on a countable state space](jump-and-holding-time-construction-for-minimal-ctmcs.md)
 - [Invariant laws and positive recurrence](positive-recurrence-and-invariance-for-countable-ctmcs.md)
 
 ## Proof depends on
