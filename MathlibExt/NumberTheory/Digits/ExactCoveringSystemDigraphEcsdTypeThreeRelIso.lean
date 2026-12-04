@@ -53,13 +53,6 @@ private theorem negIso (x y : ℤ) :
     constructor <;> simp
   exact ⟨offsets ▸ e⟩
 
-/-- Translating the vertices shifts both offsets by the same multiple of `3`: if `3 ∣ c - x`
-and `d - y = c - x`, then `G(-2n + x, -2n + y)` is isomorphic to `G(-2n + c, -2n + d)`. -/
-private theorem translateIso (x y c d : ℤ) (h : 3 ∣ c - x) (hd : d - y = c - x) :
-    Nonempty (ecsdAdj ![-2, -2] ![x, y] ≃r ecsdAdj ![-2, -2] ![c, d]) := by
-  obtain ⟨t, ht⟩ := h
-  exact transIso x y t c d (by omega) (by omega)
-
 private theorem toZeroForm (x y : ℤ) (hOdd : Odd (x - y)) (hdiv : 3 ∣ x) :
     ∃ a : ℕ, Odd a ∧ Nonempty (ecsdAdj ![-2, -2] ![x, y] ≃r ecsdAdj ![-2, -2] ![0, (a : ℤ)]) := by
   let b : ℤ := y - x
@@ -67,7 +60,7 @@ private theorem toZeroForm (x y : ℤ) (hOdd : Odd (x - y)) (hdiv : 3 ∣ x) :
   have hOddb : Odd b := by
     rw [Int.odd_iff] at hOdd ⊢
     omega
-  obtain ⟨e1⟩ := translateIso x y 0 b (by omega) (by omega)
+  obtain ⟨e1⟩ := transIso x y (-(x / 3)) 0 b (by omega) (by omega)
   by_cases hsign : 0 ≤ b
   · refine ⟨b.natAbs, hOddb.natAbs, ?_⟩
     rw [Int.natAbs_of_nonneg hsign]
@@ -90,7 +83,7 @@ private theorem toOneOrTwoOfModOne (x y : ℤ) (hOdd : Odd (x - y)) (hmod : x % 
     rw [Int.odd_iff] at hOdd
     rw [Int.even_iff]
     omega
-  obtain ⟨e1⟩ := translateIso x y 1 b (by omega) (by omega)
+  obtain ⟨e1⟩ := transIso x y ((1 - x) / 3) 1 b (by omega) (by omega)
   rcases hy12 with hy1 | hy2
   · have hb1 : b % 3 = 1 := by omega
     by_cases hsign : 0 ≤ b
@@ -101,7 +94,7 @@ private theorem toOneOrTwoOfModOne (x y : ℤ) (hOdd : Odd (x - y)) (hmod : x % 
       · rw [Int.natAbs_of_nonneg hsign]
         exact ⟨e1⟩
     · obtain ⟨eswap⟩ := swapIso 1 b
-      obtain ⟨etrans⟩ := translateIso b 1 1 (2 - b) (by omega) (by omega)
+      obtain ⟨etrans⟩ := transIso b 1 ((1 - b) / 3) 1 (2 - b) (by omega) (by omega)
       have hEven2b : Even (2 - b) := by
         rw [Int.even_iff] at hEvenb ⊢
         omega
