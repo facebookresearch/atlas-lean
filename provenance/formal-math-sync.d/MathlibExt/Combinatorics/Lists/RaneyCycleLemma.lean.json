@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Lists/RaneyCycleLemma.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e77f638ce609fc043f5abf62f9e931bdcd7a5bafadb6f4b32f20eaef6dcd3dd6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "81cffd5a4776f540611e1ca94a4f08602cdf702e7cbfdda8f90e557a7af913b8"}
+  ]
+}

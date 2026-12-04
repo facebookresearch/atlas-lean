@@ -13,10 +13,11 @@ import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 namespace MetaMathlibExt.QPochhammer
 
 example (a q : ℂ) :
-    qPochhammerInfRaw a q = ∏' n : ℕ, (1 - a * q ^ n) := rfl
+    qPochhammerInfRaw a q = ∏' n : ℕ, (1 - a * q ^ n) := qPochhammerInfRaw_eq_tprod a q
 
 example (a q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInf a q hq = ∏' n : ℕ, (1 - a * q ^ n) := rfl
+    qPochhammerInf a q hq = ∏' n : ℕ, (1 - a * q ^ n) :=
+  (hasProd_qPochhammerInf a q hq).tprod_eq.symm
 
 example (a : ℂ) :
     HasProd (fun n : ℕ => (1 - a * (0 : ℂ) ^ n))
@@ -38,5 +39,13 @@ example (q : ℂ) (hq : ‖q‖ < 1) :
   hasProd_qPochhammerInf 0 q hq
 
 example : qPochhammerInfRaw 2 1 = 1 := qPochhammerInfRaw_two_one
+
+-- Both products have value 1 at zero, computed independently of their identification.
+example : qPochhammerInfRaw 0 0 = 1 ∧ eulerFunction (0 : ℂ) = 1 := by
+  rw [qPochhammerInfRaw_eq_tprod, eulerFunction_eq_tprod (by simp : ‖(0 : ℂ)‖ < 1)]
+  simp
+
+example (q : ℂ) (hq : ‖q‖ < 1) : qPochhammerInfRaw q q = eulerFunction q :=
+  qPochhammerInfRaw_eq_eulerFunction hq
 
 end MetaMathlibExt.QPochhammer
