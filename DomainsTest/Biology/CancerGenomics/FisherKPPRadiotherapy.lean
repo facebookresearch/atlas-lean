@@ -23,7 +23,8 @@ as a bounded smooth domain, admissible diffusivities (constant and grey/white ma
 spatially homogeneous logistic weak solution and the constant solutions, an explicit adjoint state,
 the log-entropy condition (which excludes data vanishing on a set of positive measure), the
 admissible-dose criterion (8.3) in both directions, the switching-function bounds at their
-equality case, and the threshold theorem for a constant weight.
+equality case, the threshold theorem for a constant weight, and the minimality clause of optimal
+doses (tumour-free initial data, and a total dose above the cap times the cylinder volume).
 -/
 
 @[expose] public section
@@ -254,5 +255,31 @@ example {R : ℝ → E 2 → ℝ}
         ∀ᵐ p ∂(volume.restrict (Ioo 0 1 ×ˢ ball (0 : E 2) 1)), R p.1 p.2 = 0 ∨ R p.1 p.2 = 1) :=
   exists_threshold_of_minimizes (g := fun _ _ => 0) (volume_ball_ne_top 2) hR
     (memLp_top_const 0) (fun R' _ => by simp)
+
+/-! ### Optimal doses -/
+
+/-- The minimality clause of `IsOptimalDose`: for tumour-free initial data `u₀ ≡ 0`, the zero
+state is a weak solution for the optimal dose itself (`isFisherKPPWeakSolution_const`), so an
+optimal state has tumour burden at most `0`. -/
+example (D : E 2 → ℝ) (ρ T M Γ : ℝ) (hT : 0 < T) (R u : ℝ → E 2 → ℝ)
+    (h : IsOptimalDose (ball (0 : E 2) 1) D ρ (fun _ => 0) T M Γ R u) :
+    tumourBurden (ball (0 : E 2) 1) T u ≤ 0 := by
+  have h0 := h.2.2 R (fun _ _ => 0) h.1
+    (isFisherKPPWeakSolution_const measurableSet_ball (volume_ball_ne_top 2) D _ hT (Or.inl rfl))
+  simpa [tumourBurden] using h0
+
+/-- No pair is optimal when the total dose exceeds the cap times the volume of the cylinder,
+`Γ > M T |Ω|`: an optimal dose is admissible, and by (8.3) no dose is then admissible. -/
+example (D : E 2 → ℝ) (ρ T M Γ : ℝ) (u₀ : E 2 → ℝ) (hT : 0 < T) (hM : 0 < M)
+    (hΓ : M * T * volume.real (ball (0 : E 2) 1) < Γ) (R u : ℝ → E 2 → ℝ) :
+    ¬ IsOptimalDose (ball (0 : E 2) 1) D ρ u₀ T M Γ R u := by
+  intro h
+  have hpos : 0 < volume.real (ball (0 : E 2) 1) :=
+    ENNReal.toReal_pos (volume_ball_ne_zero 2) (volume_ball_ne_top 2)
+  have hcap : 0 < M * T * volume.real (ball (0 : E 2) 1) := mul_pos (mul_pos hM hT) hpos
+  have hle := (exists_isAdmissibleDose_iff (volume_ball_ne_zero 2) (volume_ball_ne_top 2) hT hM
+    (hcap.trans hΓ)).1 ⟨R, h.1⟩
+  rw [div_le_iff₀ hM] at hle
+  nlinarith
 
 end DomainsTest.Biology.CancerGenomics.FisherKPPRadiotherapy
