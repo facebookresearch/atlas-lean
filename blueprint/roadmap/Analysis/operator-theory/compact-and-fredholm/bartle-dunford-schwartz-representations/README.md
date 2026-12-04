@@ -24,3 +24,5 @@ Finite-semivariation integration connects bounded operators on continuous functi
 ## Sources
 
 - R. G. Bartle, N. Dunford and J. Schwartz, *Weak Compactness and Vector Measures*, Canadian Journal of Mathematics 7 (1955), 289–305, DOI 10.4153/CJM-1955-032-1. [Source edition](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0008414X00030406).
+- [README](weak-star-factorization/README.md)
+- [README](orlicz-pettis-proof/README.md)

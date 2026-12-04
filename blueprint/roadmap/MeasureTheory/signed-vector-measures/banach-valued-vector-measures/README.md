@@ -11,3 +11,5 @@ Norm countable additivity, variation and indefinite Bochner integration organize
 - [Scalar control measures](control-measures/README.md)
 - [Bounded Bartle integration](bounded-bartle-integration/README.md)
 - [Convergence and naturality of vector integration](bounded-integration-laws/README.md)
+- [README](scalar-compactness-proof/README.md)
+- [README](finite-variation-comparison/README.md)

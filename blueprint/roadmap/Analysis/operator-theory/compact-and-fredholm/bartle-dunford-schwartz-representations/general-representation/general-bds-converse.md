@@ -8,7 +8,7 @@ and \(\lVert T\rVert=\operatorname{sv}_{w^*}(m)\).
 
 ## Proof outline
 
-For fixed f the right-hand functional on E* is weak* continuous. A finite-coordinate factorization of a weak*-continuous linear functional makes it evaluation at a unique vector Tf in E. Real linearity follows by dual separation. The finite semivariation bound gives boundedness. The signed-Riesz norm gives the reverse norm inequality. The source’s scalar weak* continuity is essential to the E-valued construction.
+The finite-evaluation neighborhood and kernel factorization identify the weak*-continuous scalar functional for each continuous integrand with evaluation at a unique vector of E. The existing finite semivariation bound then makes the resulting map bounded, and signed Riesz variation gives the norm identity.
 
 ## Depends on
 
@@ -19,10 +19,7 @@ For fixed f the right-hand functional on E* is weak* continuous. A finite-coordi
 - [Finite dual semivariation of a weak* representing set function](weak-star-semivariation-finite.md)
 - [Exact variation norm of signed integration](../../../../../MeasureTheory/integration/compact-riesz-representations/norm-signed-integral-dual-eq-total-varia.md)
 - [The canonical bidual map preserves norms](../../../../banach-spaces/duality-and-weak-topologies/james-compactness-support/duality/canonical-bidual-isometry.md)
-
-## Expansion
-
-Expose the finite-coordinate factorization of a weak*-continuous real-linear functional on E*: the kernel of finitely many evaluations lies in its kernel, and finite-dimensional linear extension identifies it with evaluation at a vector of E. Keep the norm-dual/weak*-dual distinction explicit.
+- [Weak*-continuous real-linear functionals are vector evaluations](../weak-star-factorization/weak-star-dual-evaluation.md)
 
 ## Sources
 

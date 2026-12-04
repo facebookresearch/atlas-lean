@@ -8,7 +8,7 @@ The supremum of the empty family is interpreted as zero.
 
 ## Proof outline
 
-For necessity, choose a hypothetical violating sequence, extract a weakly convergent subsequence by Eberlein–Šmulian, and use a common scalar control. Signed Radon–Nikodym densities form a closed isometric L1 subspace; the existing finite-measure Dunford–Pettis theorem makes them uniformly integrable, contradicting the decreasing-set violation. For sufficiency, take a common control for an arbitrary sequence, restrict its densities to their countably generated σ-algebra, extract setwise convergence on the countable generating algebra and extend it by a monotone-class argument. The setwise-limit lemma supplies a genuine countably additive absolutely continuous limit. Its RN density and L1-dual testing produce a weak limit; then apply Eberlein–Šmulian.
+For necessity, a violating decreasing-set sequence has a weakly convergent subsequence by the existing Eberlein–Šmulian theorem. Common scalar control and the isometric RN-density map put it in finite L1; Dunford–Pettis uniform integrability contradicts the violation. For sufficiency, uniform scalar countable additivity gives uniform variation continuity, finite control tests and a single finite positive control for the whole bounded family. RN densities then form a uniformly integrable bounded real L1 family. The existing finite-measure Dunford–Pettis theorem gives weakly compact closure, and the continuous indefinite-integral map carries it to a weakly compact set containing the original family. No countably generated hypothesis on the measurable space is introduced.
 
 ## Depends on
 
@@ -26,10 +26,12 @@ For necessity, choose a hypothetical violating sequence, extract a weakly conver
 - [The dual of $L^1$ is $L^\infty$ for a σ-finite measure](../../../lp-spaces/duality-of-lp-spaces/dual-of-l1/l1-dual-sigma-finite.md)
 - [Finite-variation vector measures form a Banach space](../variation-norm-spaces/bounded-variation-completeness.md)
 - [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../../Analysis/operator-theory/bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
-
-## Expansion
-
-Decompose the countably generated sub-σ-algebra reduction, diagonal extraction and monotone-class convergence argument. Supply the L1 inclusion and inverse-Radon–Nikodym norm comparisons. Convergence on indicators must be promoted to a genuine L1 weak limit.
+- [Uniform scalar countable additivity controls variations](../scalar-compactness-proof/uniform-countable-additivity-variation.md)
+- [Uniform variation countable additivity yields uniform scalar absolute continuity](../scalar-compactness-proof/uniform-ac-from-variation-continuity.md)
+- [Uniformly countably additive scalar families admit finite control tests](../scalar-compactness-proof/finite-variation-control-tests.md)
+- [A bounded uniformly additive scalar family has a common uniform control](../scalar-compactness-proof/global-scalar-variation-control.md)
+- [Scalar Radon–Nikodym densities give the variation-norm isometry](../scalar-compactness-proof/scalar-radon-nikodym-isometry.md)
+- [Uniform scalar variation control gives uniformly integrable RN densities](../scalar-compactness-proof/controlled-scalar-densities-uniform-integrability.md)
 
 ## Sources
 

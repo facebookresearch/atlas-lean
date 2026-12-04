@@ -8,7 +8,7 @@ The ordinary integral uses integrability against |μ|; bounded f is integrable h
 
 ## Proof outline
 
-The two constructions agree on measurable finite-range functions. Uniform simple approximation, the Bartle semivariation bound and the ordinary total-variation integral bound give the same norm limit. The finite-total-variation hypothesis belongs to this comparison.
+Finite total variation makes every bounded real integrand ordinarily integrable. The native indicator formula and real linearity identify finite-range integrals. Both ordinary and Bartle integrals preserve uniform limits, so the same simple approximants give the same limit. The finite-total-variation hypothesis is retained in this comparison.
 
 ## Depends on
 
@@ -21,10 +21,10 @@ The two constructions agree on measurable finite-range functions. Uniform simple
 - [Finite measurable representations give the same simple integral](../bounded-bartle-integration/simple-bartle-partition-formula.md)
 - [Localized semivariation bound for bounded Bartle integration](../bounded-bartle-integration/bounded-bartle-semivariation-bound.md)
 - [Uniform measurable simple-function approximation](../../../measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/exists-simple-func-norm-sub-lt.md)
-
-## Expansion
-
-Expose the ordinary vector-measure-integral carrier, its total-variation integrability condition and finite-simple formula as canonical graph inputs. Preserve the finite-total-variation hypothesis in this comparison; the general Bartle construction only uses finite semivariation.
+- [The totalized integral against a vector measure](../finite-variation-comparison/vector-measure-pairing-integral.md)
+- [Vector pairing integration of a scalar indicator](../finite-variation-comparison/pairing-integral-indicator.md)
+- [Finite variation makes bounded real integrands ordinarily integrable](../finite-variation-comparison/bounded-integrable-finite-variation.md)
+- [Ordinary finite-variation integrals preserve uniform limits](../finite-variation-comparison/uniform-continuity-finite-variation-integral.md)
 
 ## Sources
 
