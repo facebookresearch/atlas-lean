@@ -10,3 +10,11 @@ The statements below develop morava power operations.
 - [Rezk's congruence criterion](morava-e-power-operation-congruence-criterion.md)
 
 - [Morava E-modules and completion](e-modules-and-completion/README.md)
+
+- [Module completion and finite freeness](module-completion-and-freeness/README.md)
+
+- [Localized extended powers](localized-extended-powers/README.md)
+
+- [Algebraic approximation to power operations](algebraic-approximation/README.md)
+
+- [Construction of additive power operations](additive-operation-construction/README.md)
