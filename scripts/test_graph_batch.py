@@ -960,13 +960,30 @@ class HeldLists(unittest.TestCase):
                                  ["Reviewed-by: Someone <someone@example.org>"])
                 self.assertEqual((batch.trailers(text), batch.release_trailers(text), batch.held_trailers(text)),
                                  ({}, [], []))
+        # A line is blank to git only when it holds nothing but git's white space: a separator line of U+00A0, U+3000,
+        # a vertical tab or a form feed is text, which joins the last paragraph to the one before, so no line of the
+        # message is a trailer; one of blanks and tabs is blank.
+        separated = {separator: canonical.replace("Text.\n\n", f"Text.\n{separator}\n")
+                     for separator in ("\u00a0", "\u3000", "\v", "\f", " \t ")}
+        for separator, text in separated.items():
+            with self.subTest(separator=separator):
+                read = block.splitlines() if separator == " \t " else []
+                self.assertEqual(batch.trailer_lines(text), read)
+                self.assertEqual(bool(batch.trailers(text)), bool(read))
+                self.assertEqual(batch.held_trailers(text), [two] if read else [])
+        # A value keeps every character git keeps: an id followed by U+00A0 is no article id, never one trimmed.
+        spaced = canonical.replace(f"Graph-sync-held: {two}", f"Graph-sync-held: {two}\u00a0")
+        with self.assertRaisesRegex(batch.BatchError, "Graph-sync-held trailer cannot be read"):
+            batch.held_trailers(spaced)
+        with self.assertRaisesRegex(batch.BatchError, "Graph-sync-release trailer cannot be read"):
+            batch.release_trailers(canonical.replace(release, release + "\u3000"))
         # Git reads the same block from each.
         environment = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
-        for text in (canonical, moved, middle, mixed, alone):
+        for text in (canonical, moved, middle, mixed, alone, spaced, *separated.values()):
             with self.subTest(git=text):
-                parsed = subprocess.run(["git", "interpret-trailers", "--parse"], input=text, text=True,
-                                        capture_output=True, check=True, env=environment).stdout
-                self.assertEqual(parsed.splitlines(), batch.trailer_lines(text))
+                parsed = subprocess.run(["git", "interpret-trailers", "--parse"], input=text.encode(),
+                                        capture_output=True, check=True, env=environment).stdout.decode()
+                self.assertEqual(parsed.split("\n")[:-1], batch.trailer_lines(text))
 
     def test_a_held_page_cannot_be_released(self) -> None:
         article, page = "af_" + "a" * 24, "Algebra/groups/sylow-theorems/held.md"
@@ -3503,6 +3520,44 @@ class Batches(unittest.TestCase):
                     self.assertNotIn("hold list", result.stdout)
                 else:
                     self.assertIn(f"The planned pages on its hold list, so left unlinked: {held}\n", result.stdout)
+
+    def test_a_trailer_block_after_a_line_git_does_not_read_as_blank_is_none(self) -> None:
+        # r33's control: the separator line before a batch's trailers holds only U+00A0, or U+3000, which git reads as
+        # text, so git sees no trailer at all, not even the base and the through: verify refuses the commit, and base,
+        # merged, takes it for no batch. A line of blanks and tabs is blank to git, and the batch stands.
+        held, other, idle = self.held_pages()
+        through = self.git("rev-parse", "HEAD")
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", through)
+        tree = self.git("rev-parse", f"{commit}^{{tree}}")
+        subject = message.split("\n", 1)[0]
+        for number, (separator, batch_too) in enumerate((("\u00a0", False), ("\u3000", False), (" \t ", True),
+                                                          ("subject", False)), 61):
+            with self.subTest(separator=separator):
+                text = message.replace("\n\nGraph-sync-base:", f"\n{separator}\nGraph-sync-base:")
+                if separator == "subject":
+                    # A subject line that goes on past a U+2028, which git reads as one line, is not make's subject.
+                    text = message.replace(subject, subject + "\u2028continued", 1)
+                forged = self.git("commit-tree", tree, "-p", through, "-m", text)
+                self.assertEqual(bool(self.git("log", "-1", "--format=%(trailers:only)", forged)),
+                                 batch_too or separator == "subject")
+                self.assertEqual(bool(batch.trailers(self.git("log", "-1", "--format=%B", forged))),
+                                 batch_too or separator == "subject")
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, 0 if batch_too else 1, result.stdout + result.stderr)
+                if not batch_too:
+                    self.assertIn(f"{forged} is not a batch of this checkout's main", result.stderr)
+                    self.assertNotIn("hold list", result.stdout)
+                self.git("switch", "-q", "-c", f"batch-{number}", forged)
+                self.git("switch", "-q", "main")
+                self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-{number}",
+                         f"batch-{number}")
+                self.bodies[str(number)] = "Graph: batch\n"
+                said = self.tool("base")
+                self.assertEqual(f"The next batch starts from {through}." in said.stdout, batch_too,
+                                 said.stdout + said.stderr)
+                self.git("reset", "-q", "--hard", through)
 
     def test_a_hold_trailer_outside_the_trailer_block_holds_nothing(self) -> None:
         held, other, idle = self.held_pages()
