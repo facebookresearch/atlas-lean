@@ -144,7 +144,7 @@ on `Ω` and `∫_Ω f · D^m φ = (-1)^{m₀ + m₁} ∫_Ω g φ` for every `φ 
 with `D^m φ` the classical derivative `mixedDeriv m φ`.
 
 Source: P. Colli, G. Gilardi, A. Signori, J. Sprekels, arXiv:2407.18162v1 (2024), (2.2) and
-(2.13)–(2.16) (the Sobolev spaces `H^k(Ω)` and `W^{2,4}(Ω)`). -/
+(2.13)–(2.16) (the Sobolev spaces `H^k(Ω)`). -/
 def IsWeakDerivOn (Ω : Set (E 2)) (m : Fin 2 → ℕ) (f g : E 2 → ℝ) : Prop :=
   LocallyIntegrableOn f Ω ∧ LocallyIntegrableOn g Ω ∧
     ∀ φ, IsTestFunctionOn Ω φ →
