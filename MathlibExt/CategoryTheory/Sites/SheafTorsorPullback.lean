@@ -50,8 +50,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 /-- **The pullback of a torsor along a functor of sites.** For a continuous and cocontinuous functor
 `F : D ⥤ C` and an `M`-torsor `P` on `C`, the torsor `P ∘ F` under `M ∘ F`: the sheaf `P ∘ F` on
-`D`, on which `M ∘ F` acts through the action of `M` on `P`. It is locally nonempty because `F` is
-cocontinuous. -/
+`D`, on which `M ∘ F` acts through the action of `M` on `P`. -/
 def comap (T : SheafTorsor M) : SheafTorsor ((F.sheafPushforwardContinuous _ K J).obj M) where
   P := (F.sheafPushforwardContinuous _ K J).obj T.P
   act U p m := T.act (F.op.obj U) p m
@@ -81,21 +80,12 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (F : D ⥤ C) [F.IsContinuous K J]
   [HasSheafify J (ModuleCat.{max u v} R)] [HasSheafify K (ModuleCat.{max u v} R)]
 
--- The restriction along `F` of `X ⟶ sheafify X`.
-private noncomputable def restrictToSheafify (X : Cᵒᵖ ⥤ ModuleCat.{max u v} R) :
-    F.op ⋙ X ⟶ (sheafToPresheaf K _).obj
-      ((F.sheafPushforwardContinuous _ K J).obj ((presheafToSheaf J _).obj X)) :=
-  Functor.whiskerLeft F.op (toSheafify J X)
-
-omit [HasSheafify K (ModuleCat.{max u v} R)] in
-private lemma restrictToSheafify_app (X : Cᵒᵖ ⥤ ModuleCat.{max u v} R) (U : Dᵒᵖ) :
-    (restrictToSheafify (K := K) F X).app U = (toSheafify J X).app (F.op.obj U) := rfl
-
--- The canonical map `sheafify (X ∘ F) ⟶ (sheafify X) ∘ F`, adjoint to `restrictToSheafify`.
+-- The canonical map `sheafify (X ∘ F) ⟶ (sheafify X) ∘ F`, adjoint to the restriction along `F`
+-- of `X ⟶ sheafify X`.
 private noncomputable def sheafifyComap (X : Cᵒᵖ ⥤ ModuleCat.{max u v} R) :
     (presheafToSheaf K _).obj (F.op ⋙ X) ⟶
       (F.sheafPushforwardContinuous _ K J).obj ((presheafToSheaf J _).obj X) :=
-  ((sheafificationAdjunction K _).homEquiv _ _).symm (restrictToSheafify F X)
+  ((sheafificationAdjunction K _).homEquiv _ _).symm (Functor.whiskerLeft F.op (toSheafify J X))
 
 -- `sheafifyComap` is natural in the presheaf.
 private lemma sheafifyComap_naturality {X Y : Cᵒᵖ ⥤ ModuleCat.{max u v} R} (g : X ⟶ Y) :
@@ -104,9 +94,9 @@ private lemma sheafifyComap_naturality {X Y : Cᵒᵖ ⥤ ModuleCat.{max u v} R}
         (F.sheafPushforwardContinuous _ K J).map ((presheafToSheaf J _).map g) := by
   apply ((sheafificationAdjunction K _).homEquiv _ _).injective
   rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
-  simp only [sheafifyComap, Equiv.apply_symm_apply]
+  simp only [sheafifyComap]
+  erw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   ext U : 2
-  simp only [NatTrans.comp_app, Functor.whiskerLeft_app, restrictToSheafify_app]
   have := NatTrans.congr_app (toSheafify_naturality J g) (F.op.obj U)
   simp only [NatTrans.comp_app] at this
   exact this
@@ -125,14 +115,22 @@ private lemma toPushforwardConstantSheaf_eq :
     toPushforwardConstantSheaf (K := K) (J := J) (R := R) F =
       sheafifyComap F ((Functor.const Cᵒᵖ).obj (ModuleCat.of R R)) := rfl
 
--- On a sheaf `M`, `sheafifyComap` is the identity of `M ∘ F` up to the counit isomorphisms.
+-- On a sheaf `M`, `sheafifyComap` is the identity of `M ∘ F` up to the isomorphisms
+-- `sheafificationIso`.
 private lemma sheafifyComap_sheaf :
-    sheafifyComap F M.obj ≫ (F.sheafPushforwardContinuous _ K J).map (sheafifyIso (M := M)).hom =
-      (sheafifyIso (M := (F.sheafPushforwardContinuous _ K J).obj M)).hom := by
+    sheafifyComap F M.obj ≫ (F.sheafPushforwardContinuous _ K J).map (sheafificationIso M).inv =
+      (sheafificationIso ((F.sheafPushforwardContinuous _ K J).obj M)).inv := by
+  have hinv (N : Sheaf K (ModuleCat.{max u v} R)) : (sheafificationIso N).inv =
+      (sheafificationAdjunction K (ModuleCat.{max u v} R)).counit.app N :=
+    ((sheafificationIso N).hom_comp_eq_id.mp (by ext1; simp [isoSheafify_hom])).symm
+  have hinv' : (sheafificationIso M).inv =
+      (sheafificationAdjunction J (ModuleCat.{max u v} R)).counit.app M :=
+    ((sheafificationIso M).hom_comp_eq_id.mp (by ext1; simp [isoSheafify_hom])).symm
+  rw [hinv, hinv']
   apply ((sheafificationAdjunction K (ModuleCat.{max u v} R)).homEquiv _ _).injective
   rw [Adjunction.homEquiv_naturality_right]
-  simp only [sheafifyComap, Equiv.apply_symm_apply]
-  erw [Adjunction.homEquiv_unit]
+  simp only [sheafifyComap]
+  erw [Equiv.apply_symm_apply, Adjunction.homEquiv_unit]
   ext U : 2
   have h1 := NatTrans.congr_app
     ((sheafificationAdjunction J (ModuleCat.{max u v} R)).right_triangle_components M) (F.op.obj U)
@@ -140,7 +138,7 @@ private lemma sheafifyComap_sheaf :
     ((sheafificationAdjunction K (ModuleCat.{max u v} R)).right_triangle_components
       ((F.sheafPushforwardContinuous _ K J).obj M)) U
   simp only [NatTrans.comp_app, NatTrans.id_app, sheafificationAdjunction_unit_app] at h1 h2
-  simp only [NatTrans.comp_app, restrictToSheafify_app, sheafifyIso, asIso_hom]
+  simp only [NatTrans.comp_app]
   exact h1.trans h2.symm
 
 variable [F.IsCocontinuous K J]
@@ -169,11 +167,12 @@ private noncomputable def extensionSequenceComap (T : SheafTorsor M) :
 private lemma extensionSequenceComap_τ₁ (T : SheafTorsor M) :
     (extensionSequenceComap (K := K) F T).τ₁ = 𝟙 _ := by
   have h : (extensionSequenceComap (K := K) F T).τ₁ =
-      (sheafifyIso (M := (F.sheafPushforwardContinuous _ K J).obj M)).inv ≫
+      (sheafificationIso ((F.sheafPushforwardContinuous _ K J).obj M)).hom ≫
         sheafifyComap F M.obj ≫
-          (F.sheafPushforwardContinuous _ K J).map (sheafifyIso (M := M)).hom := rfl
+          (F.sheafPushforwardContinuous _ K J).map (sheafificationIso M).inv := rfl
   rw [h]
-  exact (Iso.inv_comp_eq _).2 ((sheafifyComap_sheaf F).trans (Category.comp_id _).symm)
+  erw [sheafifyComap_sheaf]
+  exact Iso.hom_inv_id _
 
 -- Its last component is `toPushforwardConstantSheaf`.
 private lemma extensionSequenceComap_τ₃ (T : SheafTorsor M) :

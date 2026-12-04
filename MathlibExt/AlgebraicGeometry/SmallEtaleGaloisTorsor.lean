@@ -39,11 +39,6 @@ namespace AlgebraicGeometry.Scheme.Etale
 
 variable {X : Scheme.{u}} {N : Type u}
 
--- A morphism of étale `X`-schemes commutes with the structure morphisms.
-@[reassoc (attr := simp)]
-lemma left_comp_hom {U V : X.Etale} (f : U ⟶ V) : f.left ≫ V.hom = U.hom :=
-  Over.w ((Etale.forget X).map f)
-
 -- Morphisms out of an `X`-scheme agree if they agree on the clopen pieces of a locally constant
 -- function.
 lemma eq_of_fiber_ι {T : Over X} (t : LocallyConstant T.left N) {Z : Scheme.{u}}
@@ -59,11 +54,6 @@ lemma hom_ext_of_fiber {U V : X.Etale} (t : LocallyConstant U.left N) {a b : U �
   MorphismProperty.Over.Hom.ext
     (eq_of_fiber_ι (T := (Etale.forget X).obj U) t fun n ↦ congr_arg (fun f ↦ f.left) (h n))
 
--- A point of a clopen piece lies over the corresponding value.
-lemma apply_fiberHom_left {U : X.Etale} (t : LocallyConstant U.left N) (n : N)
-    (y : (fiberObj U t n).left) : t ((fiberHom U t n).left y) = n :=
-  LocallyConstant.congr_fun (comap_fiberHom U t n) y
-
 variable (X) (M : Type u) [AddCommGroup M]
 
 /-- A **Galois covering** of `X` with group `M`: an étale `X`-scheme `P`, surjective onto `X`,
@@ -78,7 +68,7 @@ structure GaloisCovering where
   act_add : ∀ m m', act (m + m') = act m ≫ act m'
   surjective : Surjective P.hom
   isIso_desc : IsIso (Sigma.desc fun m : M ↦ pullback.lift (𝟙 P.left) (act m).left
-    ((Category.id_comp _).trans (left_comp_hom (act m)).symm))
+    ((Category.id_comp _).trans (MorphismProperty.Over.w (act m)).symm))
 
 variable {X M} (G : GaloisCovering X M)
 
@@ -87,22 +77,15 @@ namespace GaloisCovering
 -- The comparison morphism `∐_{m ∈ M} P ⟶ P ×_X P`.
 noncomputable def desc : (∐ fun _ : M ↦ G.P.left) ⟶ pullback G.P.hom G.P.hom :=
   Sigma.desc fun m : M ↦ pullback.lift (𝟙 G.P.left) (G.act m).left
-    ((Category.id_comp _).trans (left_comp_hom (G.act m)).symm)
+    ((Category.id_comp _).trans (MorphismProperty.Over.w (G.act m)).symm)
 
 instance : IsIso G.desc := G.isIso_desc
-
--- The comparison morphism on the copy indexed by `m`.
-@[reassoc (attr := simp)]
-lemma ι_desc (m : M) :
-    Sigma.ι _ m ≫ G.desc = pullback.lift (𝟙 G.P.left) (G.act m).left
-      ((Category.id_comp _).trans (left_comp_hom (G.act m)).symm) := by
-  simp [desc]
 
 -- Its first component is the codiagonal.
 @[reassoc (attr := simp)]
 lemma desc_fst : G.desc ≫ pullback.fst _ _ = Sigma.desc fun _ : M ↦ 𝟙 G.P.left := by
   ext m
-  simp
+  simp [desc]
 
 -- The underlying morphism of the action of a locally constant function: `p` followed by the
 -- action of `m` on the piece where the function is `m`.
@@ -129,29 +112,28 @@ noncomputable def smul {U : X.Etale} (p : U ⟶ G.P) (s : LocallyConstant U.left
     (eq_of_fiber_ι (T := (Etale.forget X).obj U) s fun m ↦
       (G.ι_smulLeft_assoc (T := (Etale.forget X).obj U) p.left s m G.P.hom).trans (by simp))
 
--- `ι_smulLeft` on the small étale site.
-lemma fiberOpens_ι_smulLeft {U : X.Etale} (p : U ⟶ G.P) (s : LocallyConstant U.left M) (m : M) :
-    (fiberOpens U s m).ι ≫ G.smulLeft (T := (Etale.forget X).obj U) p.left s =
-      (fiberOpens U s m).ι ≫ p.left ≫ (G.act m).left :=
-  G.ι_smulLeft (T := (Etale.forget X).obj U) p.left s m
-
 -- On a piece where `s` is `m`, the action of `s` is the action of `m`.
 @[reassoc]
 lemma comp_smul {U V : X.Etale} (p : U ⟶ G.P) (s : LocallyConstant U.left M) (g : V ⟶ U)
     (m : M) (h : ∀ y, s (g.left y) = m) : g ≫ G.smul p s = g ≫ p ≫ G.act m := by
   refine MorphismProperty.Over.Hom.ext ?_
-  have hr : Set.range g.left ⊆ Set.range (fiberOpens U s m).ι := by
+  have hr : Set.range g.left ⊆
+      Set.range (Scheme.locallyConstantFiber (T := U.toComma) s m).ι := by
     rintro _ ⟨y, rfl⟩
     exact (Scheme.Opens.range_ι _).symm.subset
-      (show g.left y ∈ (fiberOpens U s m : Set U.left) from h y)
+      (show g.left y ∈ (Scheme.locallyConstantFiber (T := U.toComma) s m : Set U.left) from h y)
   have hl := IsOpenImmersion.lift_fac _ _ hr
-  change g.left ≫ G.smulLeft (T := (Etale.forget X).obj U) p.left s =
+  change g.left ≫ G.smulLeft (T := U.toComma) p.left s =
     g.left ≫ p.left ≫ (G.act m).left
-  calc g.left ≫ G.smulLeft (T := (Etale.forget X).obj U) p.left s
-      = (IsOpenImmersion.lift _ _ hr ≫ (fiberOpens U s m).ι) ≫
-          G.smulLeft (T := (Etale.forget X).obj U) p.left s := congrArg (· ≫ _) hl.symm
-    _ = IsOpenImmersion.lift _ _ hr ≫ (fiberOpens U s m).ι ≫ p.left ≫ (G.act m).left :=
-        (Category.assoc _ _ _).trans (congrArg _ (G.fiberOpens_ι_smulLeft p s m))
+  calc g.left ≫ G.smulLeft (T := U.toComma) p.left s
+      = (IsOpenImmersion.lift _ _ hr ≫
+          (Scheme.locallyConstantFiber (T := U.toComma) s m).ι) ≫
+          G.smulLeft (T := U.toComma) p.left s := congrArg (· ≫ _) hl.symm
+    _ = IsOpenImmersion.lift _ _ hr ≫
+          (Scheme.locallyConstantFiber (T := U.toComma) s m).ι ≫ p.left ≫
+            (G.act m).left :=
+        (Category.assoc _ _ _).trans
+          (congrArg _ (G.ι_smulLeft (T := U.toComma) p.left s m))
     _ = g.left ≫ p.left ≫ (G.act m).left :=
         (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) hl)
 
@@ -166,9 +148,10 @@ lemma smul_add {U : X.Etale} (p : U ⟶ G.P) (s s' : LocallyConstant U.left M) :
   let t : LocallyConstant U.left (M × M) :=
     ⟨fun x ↦ (s x, s' x), s.isLocallyConstant.prodMk s'.isLocallyConstant⟩
   refine hom_ext_of_fiber t fun n ↦ ?_
-  have h₁ y : s ((fiberHom U t n).left y) = n.1 := congr_arg Prod.fst (apply_fiberHom_left t n y)
+  have h₁ y : s ((fiberHom U t n).left y) = n.1 :=
+    congr_arg Prod.fst (LocallyConstant.congr_fun (comap_fiberHom U t n) y)
   have h₂ y : s' ((fiberHom U t n).left y) = n.2 :=
-    congr_arg Prod.snd (apply_fiberHom_left t n y)
+    congr_arg Prod.snd (LocallyConstant.congr_fun (comap_fiberHom U t n) y)
   rw [G.comp_smul p _ _ (n.1 + n.2) fun y ↦ by simp [h₁, h₂], G.comp_smul _ _ _ n.2 h₂,
     G.comp_smul_assoc p s _ n.1 h₁, G.act_add]
 
@@ -176,7 +159,9 @@ lemma smul_add {U : X.Etale} (p : U ⟶ G.P) (s s' : LocallyConstant U.left M) :
 lemma comp_smul_eq {U V : X.Etale} (p : U ⟶ G.P) (s : LocallyConstant U.left M) (f : V ⟶ U) :
     f ≫ G.smul p s = G.smul (f ≫ p) (s.comap ⟨f.left, f.left.continuous⟩) := by
   refine hom_ext_of_fiber (s.comap ⟨f.left, f.left.continuous⟩) fun m ↦ ?_
-  have h := apply_fiberHom_left (s.comap ⟨f.left, f.left.continuous⟩) m
+  have h y : (s.comap ⟨f.left, f.left.continuous⟩)
+      ((fiberHom V (s.comap ⟨f.left, f.left.continuous⟩) m).left y) = m :=
+    LocallyConstant.congr_fun (comap_fiberHom V _ m) y
   rw [← Category.assoc, G.comp_smul p s _ m h, G.comp_smul _ _ _ m h]
   simp
 
@@ -187,10 +172,10 @@ lemma eq_of_comp_act {V : X.Etale} (q : V ⟶ G.P) (y : V.left) {m m' : M}
       q.left ≫ Sigma.ι (fun _ : M ↦ G.P.left) m' := by
     rw [← cancel_mono G.desc]
     refine pullback.hom_ext ?_ ?_
-    · simp
+    · simp [desc]
     · have h' : q.left ≫ (G.act m).left = q.left ≫ (G.act m').left :=
         congr_arg (fun f ↦ f.left) h
-      simpa using h'
+      simpa [desc] using h'
   calc m = Scheme.constantIndex G.P.left M (Sigma.ι (fun _ : M ↦ G.P.left) m (q.left y)) :=
         (Scheme.constantIndex_ι m _).symm
     _ = Scheme.constantIndex G.P.left M (Sigma.ι (fun _ : M ↦ G.P.left) m' (q.left y)) := by
@@ -203,12 +188,13 @@ lemma smul_injective {U : X.Etale} (p : U ⟶ G.P) : Function.Injective (G.smul 
   ext x
   let t : LocallyConstant U.left (M × M) :=
     ⟨fun x ↦ (s x, s' x), s.isLocallyConstant.prodMk s'.isLocallyConstant⟩
-  obtain ⟨y, -⟩ := (Scheme.Opens.range_ι (fiberOpens U t (t x))).symm.subset
-    (show x ∈ (fiberOpens U t (t x) : Set U.left) from rfl)
+  obtain ⟨y, -⟩ := (Scheme.Opens.range_ι
+    (Scheme.locallyConstantFiber (T := U.toComma) t (t x))).symm.subset
+    (show x ∈ (Scheme.locallyConstantFiber (T := U.toComma) t (t x) : Set U.left) from rfl)
   have h₁ y : s ((fiberHom U t (t x)).left y) = s x :=
-    congr_arg Prod.fst (apply_fiberHom_left t (t x) y)
+    congr_arg Prod.fst (LocallyConstant.congr_fun (comap_fiberHom U t (t x)) y)
   have h₂ y : s' ((fiberHom U t (t x)).left y) = s' x :=
-    congr_arg Prod.snd (apply_fiberHom_left t (t x) y)
+    congr_arg Prod.snd (LocallyConstant.congr_fun (comap_fiberHom U t (t x)) y)
   refine G.eq_of_comp_act (fiberHom U t (t x) ≫ p) y ?_
   rw [Category.assoc, Category.assoc, ← G.comp_smul p s _ _ h₁, ← G.comp_smul p s' _ _ h₂, hs]
 
@@ -216,23 +202,27 @@ lemma smul_injective {U : X.Etale} (p : U ⟶ G.P) : Function.Injective (G.smul 
 lemma smul_surjective {U : X.Etale} (p : U ⟶ G.P) : Function.Surjective (G.smul p) := by
   intro q
   let g : U.left ⟶ ∐ fun _ : M ↦ G.P.left :=
-    pullback.lift p.left q.left ((left_comp_hom p).trans (left_comp_hom q).symm) ≫ inv G.desc
+    pullback.lift p.left q.left
+      ((MorphismProperty.Over.w p).trans (MorphismProperty.Over.w q).symm) ≫ inv G.desc
   have hg : g ≫ Sigma.desc (fun _ : M ↦ 𝟙 G.P.left) = (Over.mk p.left).hom := by
     rw [← G.desc_fst]
     simp [g, -desc_fst]
   refine ⟨(Scheme.constantIndex G.P.left M).comap ⟨g, g.continuous⟩, ?_⟩
   refine hom_ext_of_fiber ((Scheme.constantIndex G.P.left M).comap ⟨g, g.continuous⟩)
     fun n ↦ ?_
-  rw [G.comp_smul p _ _ n (apply_fiberHom_left _ n)]
+  rw [G.comp_smul p _ _ n (fun y ↦ LocallyConstant.congr_fun (comap_fiberHom U _ n) y)]
   refine MorphismProperty.Over.Hom.ext ?_
-  change (fiberOpens U ((Scheme.constantIndex G.P.left M).comap ⟨g, g.continuous⟩) n).ι ≫
+  change (Scheme.locallyConstantFiber (T := U.toComma)
+        ((Scheme.constantIndex G.P.left M).comap ⟨g, g.continuous⟩) n).ι ≫
       p.left ≫ (G.act n).left =
-    (fiberOpens U ((Scheme.constantIndex G.P.left M).comap ⟨g, g.continuous⟩) n).ι ≫ q.left
+    (Scheme.locallyConstantFiber (T := U.toComma)
+      ((Scheme.constantIndex G.P.left M).comap ⟨g, g.continuous⟩) n).ι ≫ q.left
   have key := Scheme.ι_eq_of_constantIndex (T := Over.mk p.left) g hg n
-    (fiberOpens U ((Scheme.constantIndex G.P.left M).comap ⟨g, g.continuous⟩) n)
+    (Scheme.locallyConstantFiber (T := U.toComma)
+      ((Scheme.constantIndex G.P.left M).comap ⟨g, g.continuous⟩) n)
     (fun _ hx ↦ hx)
   have := congr_arg (· ≫ G.desc ≫ pullback.snd _ _) key
-  simpa [g] using this.symm
+  simpa [g, desc] using this.symm
 
 -- Every étale `X`-scheme `U` is covered by `U ×_X P`, which maps to `P`.
 lemma exists_cover (U : X.Etale) :
@@ -248,9 +238,11 @@ lemma exists_cover (U : X.Etale) :
 
 variable (R : Type (u + 1)) [Ring R] [Module R M]
 
-/-- **A Galois covering is an étale torsor**: for a Galois covering `P` of `X` with group `M`, the
-sheaf `U ↦ Hom_X(U, P)` on the small étale site (lifted to universe `u + 1`) is a torsor under the
-sheaf of locally constant `M`-valued functions, which is the constant sheaf on `M`. -/
+/-- **The torsor of a Galois covering.** For a Galois covering `P` of `X` with group `M` and a ring
+`R` over which `M` is a module, the `M`-torsor on the small étale site of `X` under the sheaf of
+locally constant `M`-valued functions (`locallyConstantModuleSheaf`) whose sheaf of sets is
+`U ↦ ULift Hom_X(U, P)` (the Yoneda sheaf of `P`, lifted to universe `u + 1`), on which a locally
+constant function `s` acts on a point `p` by `GaloisCovering.smul p s`. -/
 noncomputable def torsor : SheafTorsor (locallyConstantModuleSheaf X R M) where
   P := X.smallEtaleTopology.uliftYoneda.{u + 1}.obj G.P
   act _ p s := ULift.up (G.smul p.down s.down)

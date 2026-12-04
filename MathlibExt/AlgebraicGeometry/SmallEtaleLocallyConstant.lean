@@ -25,13 +25,13 @@ Let `X` be a scheme and `M` a type. On the small étale site of `X`:
   which is a sheaf because the small étale site is subcanonical. Unlike
   `AlgebraicGeometry.Scheme.locallyConstantPresheaf` in `ConstantGroupScheme`, a presheaf of
   groups on the category of all `X`-schemes (with no topology, for a multiplicative group), this is
-  the presheaf of locally constant functions on the small étale site, for any type `M`; on objects
-  it is that presheaf composed with `Etale.forget X` and the forgetful functor.
+  the presheaf of locally constant functions on the small étale site, for any type `M`; on objects,
+  when `M` is a group, it is that presheaf composed with `Etale.forget X` and the forgetful functor.
 * `AlgebraicGeometry.Scheme.Etale.constantSheafIsoLocallyConstant`: **the constant sheaf on `M` is
-  the sheaf of locally constant functions**. The inclusion of the constant presheaf is locally
-  injective (an empty `U` is covered by the empty family) and locally surjective (a locally constant
-  function is constant on the clopen pieces where it takes each value), hence becomes an
-  isomorphism after sheafification.
+  the sheaf of locally constant functions**. The canonical map from the constant presheaf, sending
+  a value to its constant function, is locally injective (an empty `U` is covered by the empty
+  family) and locally surjective (a locally constant function is constant on the clopen pieces
+  where it takes each value), hence becomes an isomorphism after sheafification.
 * `AlgebraicGeometry.Scheme.Etale.constantSheafIsoLocallyConstantModule`: the same for sheaves of
   `R`-modules in universe `u + 1`, where an `R`-module `M` gives the sheaf
   `AlgebraicGeometry.Scheme.Etale.locallyConstantModuleSheaf`. For `X : Scheme.{0}` and
@@ -59,39 +59,40 @@ lemma mem_smallEtaleTopology_of_isEmpty (U : X.Etale) [IsEmpty U.left] (S : Siev
   · ext x
     exact isEmptyElim x
 
--- The clopen piece of `U` where a locally constant function takes the value `m`.
-def fiberOpens {M : Type u} (U : X.Etale) (s : LocallyConstant U.left M) (m : M) :
-    U.left.Opens :=
-  ⟨s ⁻¹' {m}, s.isLocallyConstant.isOpen_fiber m⟩
-
--- The same piece, as an étale `X`-scheme.
+-- The clopen piece of `U` where a locally constant function takes the value `m`
+-- (`Scheme.locallyConstantFiber`), as an étale `X`-scheme.
 noncomputable def fiberObj {M : Type u} (U : X.Etale) (s : LocallyConstant U.left M) (m : M) :
     X.Etale :=
-  Etale.mk ((fiberOpens U s m).ι ≫ U.hom)
+  Etale.mk ((Scheme.locallyConstantFiber (T := U.toComma) s m).ι ≫ U.hom)
 
 -- Its inclusion into `U`.
 noncomputable def fiberHom {M : Type u} (U : X.Etale) (s : LocallyConstant U.left M) (m : M) :
     fiberObj U s m ⟶ U :=
-  MorphismProperty.Over.homMk (fiberOpens U s m).ι
+  MorphismProperty.Over.homMk (Scheme.locallyConstantFiber (T := U.toComma) s m).ι
 
 -- The inclusion is the open immersion of the piece.
 lemma fiberHom_left {M : Type u} (U : X.Etale) (s : LocallyConstant U.left M) (m : M) :
-    (fiberHom U s m).left = (fiberOpens U s m).ι := rfl
+    (fiberHom U s m).left = (Scheme.locallyConstantFiber (T := U.toComma) s m).ι :=
+  rfl
 
 -- The clopen pieces cover `U`.
 lemma ofArrows_fiberHom_mem {M : Type u} (U : X.Etale) (s : LocallyConstant U.left M) :
     Sieve.ofArrows _ (fiberHom U s) ∈ X.smallEtaleTopology U := by
   rw [ofArrows_mem_smallEtaleTopology_iff]
   refine Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.mpr ⟨s x, ?_⟩
-  exact (Scheme.Opens.range_ι (fiberOpens U s (s x))).symm.subset (Set.mem_singleton (s x))
+  exact (Scheme.Opens.range_ι
+    (Scheme.locallyConstantFiber (T := U.toComma) s (s x))).symm.subset
+      (Set.mem_singleton (s x))
 
 -- On its piece, the function is constant.
 lemma comap_fiberHom {M : Type u} (U : X.Etale) (s : LocallyConstant U.left M) (m : M) :
     s.comap ⟨(fiberHom U s m).left, (fiberHom U s m).left.continuous⟩ =
       LocallyConstant.const _ m := by
   ext y
-  have : (fiberHom U s m).left y ∈ fiberOpens U s m :=
-    (Scheme.Opens.range_ι (fiberOpens U s m)).subset ⟨y, rfl⟩
+  have : (fiberHom U s m).left y ∈
+      Scheme.locallyConstantFiber (T := U.toComma) s m :=
+    (Scheme.Opens.range_ι (Scheme.locallyConstantFiber (T := U.toComma) s m)).subset
+      ⟨y, rfl⟩
   exact this
 
 section Types
@@ -102,8 +103,8 @@ variable (X) (M : Type u)
 étale site of `X`, with restriction by composition. Unlike
 `AlgebraicGeometry.Scheme.locallyConstantPresheaf` in `ConstantGroupScheme`, a presheaf of groups on
 the category of all `X`-schemes (with no topology, for a multiplicative group), it lives on the
-small étale site and takes any type `M`; on objects it is that presheaf composed with
-`Etale.forget X` and the forgetful functor. -/
+small étale site and takes any type `M`; on objects, when `M` is a group, it is that presheaf
+composed with `Etale.forget X` and the forgetful functor. -/
 @[simps]
 def locallyConstantPresheaf : X.Etaleᵒᵖ ⥤ Type u where
   obj U := LocallyConstant U.unop.left M
@@ -143,11 +144,12 @@ lemma isSheaf_locallyConstantPresheaf :
 def locallyConstantSheaf : Sheaf X.smallEtaleTopology (Type u) :=
   ⟨locallyConstantPresheaf X M, isSheaf_locallyConstantPresheaf X M⟩
 
-/-- The inclusion of the constant presheaf on `M` into the locally constant functions. -/
+/-- The canonical map from the constant presheaf on `M` to the locally constant functions, sending a
+value `m` to the constant function `m`. -/
 def constToLocallyConstant : (Functor.const X.Etaleᵒᵖ).obj M ⟶ locallyConstantPresheaf X M where
   app U := ↾fun m ↦ LocallyConstant.const _ m
 
--- The inclusion is locally injective.
+-- The map is locally injective (not objectwise: all constants agree on an empty `U`).
 instance : Presheaf.IsLocallyInjective X.smallEtaleTopology (constToLocallyConstant X M) where
   equalizerSieve_mem {U} m m' h := by
     rcases isEmpty_or_nonempty U.unop.left with hU | ⟨⟨x⟩⟩
@@ -158,7 +160,7 @@ instance : Presheaf.IsLocallyInjective X.smallEtaleTopology (constToLocallyConst
       ext V f
       simp
 
--- The inclusion is locally surjective.
+-- The map is locally surjective.
 instance : Presheaf.IsLocallySurjective X.smallEtaleTopology (constToLocallyConstant X M) where
   imageSieve_mem {U} s := by
     refine X.smallEtaleTopology.superset_covering ?_ (ofArrows_fiberHom_mem U s)
@@ -209,15 +211,15 @@ lemma isSheaf_locallyConstantModulePresheaf :
 def locallyConstantModuleSheaf : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} R) :=
   ⟨locallyConstantModulePresheaf X R M, isSheaf_locallyConstantModulePresheaf X R M⟩
 
-/-- The inclusion of the constant presheaf of `R`-modules on `M` into the locally constant
-functions. -/
+/-- The canonical map from the constant presheaf of `R`-modules on `M` to the locally constant
+functions, sending a value `m` to the constant function `m`. -/
 def constToLocallyConstantModule :
     (Functor.const X.Etaleᵒᵖ).obj (ModuleCat.of R (ULift.{u + 1} M)) ⟶
       locallyConstantModulePresheaf X R M where
   app U := ModuleCat.ofHom (ULift.moduleEquiv.symm.toLinearMap ∘ₗ LocallyConstant.constₗ R ∘ₗ
     ULift.moduleEquiv.toLinearMap)
 
--- The inclusion is locally injective.
+-- The map is locally injective (not objectwise: all constants agree on an empty `U`).
 instance :
     Presheaf.IsLocallyInjective X.smallEtaleTopology (constToLocallyConstantModule X R M) where
   equalizerSieve_mem {U} m m' h := by
@@ -229,7 +231,7 @@ instance :
       ext V f
       simp
 
--- The inclusion is locally surjective.
+-- The map is locally surjective.
 instance :
     Presheaf.IsLocallySurjective X.smallEtaleTopology (constToLocallyConstantModule X R M) where
   imageSieve_mem {U} s := by
