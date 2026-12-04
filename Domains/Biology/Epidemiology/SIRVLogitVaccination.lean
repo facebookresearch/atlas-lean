@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import MathlibExt.Algebra.Polynomial.RouthHurwitzCubic
 import MathlibExt.Analysis.ODE.ComparisonBounds
+import MathlibExt.Analysis.ODE.LyapunovStability
 import MathlibExt.Analysis.ODE.MaximalSolution
 import MathlibExt.Analysis.SpecialFunctions.LogSumExp
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -900,5 +901,231 @@ private theorem exists_solution_of_total_eq (hA : 0 < p.A) (hd : 0 < p.d) (hq0 :
     exact hc (max c 0) hsI (le_max_left _ _)
       ⟨⟨hs0, (hlt _ hsI).le⟩, hinv _ hsI (max c 0) ⟨hs0, le_rfl⟩⟩
   exact ⟨x, hx0, fun t ht => (hsol t (hI t ht)).2, fun t ht => hinv t (hI t ht) t ⟨ht, le_rfl⟩⟩
+
+/-! ### Theorem 1: the disease-free equilibrium -/
+
+-- At an equilibrium, `N = A / d`.
+theorem total_eq_of_field_eq_zero (hd : 0 < p.d) {y : Fin 4 → ℝ} (hy : field p y = 0) :
+    total y = p.A / p.d := by
+  have h := sum_fieldAt p (total y) y
+  have h' : fieldAt p (total y) y 0 + fieldAt p (total y) y 1 + fieldAt p (total y) y 2 +
+      fieldAt p (total y) y 3 = 0 := by
+    change field p y 0 + field p y 1 + field p y 2 + field p y 3 = 0
+    simp [hy]
+  rw [h'] at h
+  field_simp
+  linarith
+
+-- If `R₀ ≤ 1`, the only equilibrium in `Γ` is `E₀`.
+private theorem eq_dfe_of_field_eq_zero (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k)
+    (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β) (hr : 0 ≤ p.r) (hR : R0 p ≤ 1) {y : Fin 4 → ℝ}
+    (hyΓ : y ∈ region p) (hy : field p y = 0) : y = dfe p := by
+  have hN := total_eq_of_field_eq_zero hd hy
+  have hAd : 0 < p.A / p.d := div_pos hA hd
+  have hQ : 0 < (p.A / p.d) ^ p.q := rpow_pos_of_pos hAd _
+  have hD := dfe_denom_pos (p := p) hd hϕ
+  have h0 : field p y 0 = 0 := by rw [hy]; rfl
+  have h1 : field p y 1 = 0 := by rw [hy]; rfl
+  have h2 : field p y 2 = 0 := by rw [hy]; rfl
+  have h3 : field p y 3 = 0 := by rw [hy]; rfl
+  rw [field_zero_eq, hN] at h0
+  rw [field_one_eq, hN] at h1
+  rw [field_two_eq] at h2
+  rw [field_three_eq, hN] at h3
+  rcases (hyΓ.1 1).eq_or_lt with hI | hI
+  · -- no infection: `y = E₀`
+    have hI' : y 1 = 0 := hI.symm
+    have hpay : payoffAt p (p.A / p.d) y = -p.α := by simp [payoffAt, hI']
+    have hinc : incidenceAt p (p.A / p.d) y = 0 := by simp [incidenceAt, hI']
+    rw [hpay, hinc] at h0
+    rw [hpay] at h3
+    have hy2 : y 2 = 0 := by
+      rw [hI'] at h2
+      have : p.d * y 2 = 0 := by linarith
+      exact (mul_eq_zero.1 this).resolve_left hd.ne'
+    have hy0 : y 0 = p.A / (p.d + p.ϕ * vaccProb p.k (-p.α)) := by
+      field_simp
+      linarith
+    ext i
+    fin_cases i
+    · simpa [dfe] using hy0
+    · simpa [dfe] using hI'
+    · simpa [dfe] using hy2
+    · simp only [dfe, Fin.reduceFinMk, Matrix.cons_val_three, Matrix.head_cons,
+        Matrix.tail_cons]
+      rw [← hy0]
+      field_simp
+      linarith
+  · -- an endemic equilibrium would force `R₀ > 1`
+    exfalso
+    have hc : p.β * y 0 / (p.A / p.d) ^ p.q = p.r + p.d := by
+      have := (mul_eq_zero.1 h1).resolve_right hI.ne'
+      linarith
+    have hrd : 0 < p.r + p.d := by linarith
+    have hy0 : 0 ≤ y 0 := hyΓ.1 0
+    have hβpos : 0 < p.β := by
+      rcases hβ.eq_or_lt with h | h
+      · rw [← h] at hc; simp at hc; linarith
+      · exact h
+    have hσ : vaccProb p.k (-p.α) ≤ vaccProb p.k (payoffAt p (p.A / p.d) y) := by
+      apply vaccProb_mono hk
+      simp only [payoffAt]
+      have : 0 ≤ p.β * y 1 / (p.A / p.d) ^ p.q := by have := hI.le; positivity
+      linarith
+    have hinc : incidenceAt p (p.A / p.d) y = (p.r + p.d) * y 1 := by
+      rw [incidenceAt, ← hc]
+      ring
+    rw [hinc] at h0
+    -- `A = (r + d) I + y₀ (d + ϕ s) > y₀ (d + ϕ s(-α))`
+    have hlt : y 0 * (p.d + p.ϕ * vaccProb p.k (-p.α)) < p.A := by
+      have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hσ hϕ) hy0
+      nlinarith [mul_pos hrd hI]
+    have hy0lt : y 0 < dfe p 0 := by
+      simp only [dfe, Matrix.cons_val_zero]
+      rw [lt_div_iff₀ hD]
+      exact hlt
+    have : 1 < R0 p := by
+      rw [R0_eq_div, lt_div_iff₀ (by positivity), one_mul]
+      calc (p.A / p.d) ^ p.q * (p.r + p.d) = p.β * y 0 := by
+            rw [← hc]; field_simp
+        _ < p.β * dfe p 0 := mul_lt_mul_of_pos_left hy0lt hβpos
+    linarith
+
+-- `F - V < 0` when `R₀ < 1`, by the threshold theorem of the next-generation method.
+private theorem ngm_sub_neg (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
+    (hr : 0 ≤ p.r) (hR : R0 p < 1) :
+    p.β * dfe p 0 / (p.A / p.d) ^ p.q - (p.r + p.d) < 0 := by
+  have hS := dfe_zero_pos hA hd hϕ
+  have hAd : 0 < p.A / p.d := div_pos hA hd
+  have hF : 0 ≤ p.β * dfe p 0 / (p.A / p.d) ^ p.q := by positivity
+  have hR' : MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 (ngmF p) (ngmV p) < 1 := by
+    rw [ngm_R0_eq hA hd hϕ hβ hr]
+    exact hR
+  have hH := (MathlibExt.Biology.Epidemiology.NextGenerationMatrix.isHurwitz_sub_iff_R0_lt_one
+    (MathlibExt.Biology.Epidemiology.NextGenerationMatrix.smul_one_nonneg hF)
+    (Matrix.isNonsingularMMatrix_smul_one (show 0 < p.r + p.d by linarith))).2 hR'
+  have hmem : ((p.β * dfe p 0 / (p.A / p.d) ^ p.q - (p.r + p.d) : ℝ) : ℂ) ∈
+      spectrum ℂ (((p.β * dfe p 0 / (p.A / p.d) ^ p.q) • (1 : Matrix (Fin 1) (Fin 1) ℝ) -
+        (p.r + p.d) • 1).map (algebraMap ℝ ℂ)) := by
+    rw [← sub_smul, Matrix.spectrum_smul_one]
+    rfl
+  simpa using hH _ hmem
+
+-- `E₀` is locally exponentially stable when `R₀ < 1`.
+private theorem dfe_locallyStable (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
+    (hr : 0 ≤ p.r) (hR : R0 p < 1) :
+    ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ x₀ : Fin 4 → ℝ, ‖x₀ - dfe p‖ < δ →
+      (∃ x, x 0 = x₀ ∧ IsSolution p x) ∧
+      ∀ x, IsSolution p x → x 0 = x₀ → ∀ t, 0 ≤ t →
+        ‖x t - dfe p‖ ≤ C * exp (-(μ * t)) * ‖x₀ - dfe p‖ := by
+  have hneg := ngm_sub_neg hA hd hϕ hβ hr hR
+  have htot := total_dfe (p := p) hd hϕ
+  have hAd : 0 < p.A / p.d := div_pos hA hd
+  refine locallyStable_of_isHurwitz (by rw [htot]; exact hAd) (field_dfe hd hϕ)
+    (jac_isHurwitz p _ hd ?_ ?_)
+  all_goals
+    have hinfl : infl p (dfe p) * dfe p 0 = p.β * dfe p 0 / (p.A / p.d) ^ p.q := by
+      rw [infl, htot]; ring
+    have h1 : dfe p 1 = 0 := rfl
+    have hsig : 0 ≤ p.ϕ * sig p (dfe p) := mul_nonneg hϕ (vaccProb_pos _ _).le
+    rw [hinfl, h1]
+  · linarith
+  · simp only [mul_zero, neg_zero, zero_sub, sub_zero]
+    nlinarith
+
+-- `E₀` is unstable when `R₀ > 1`: solutions starting in `Γ` arbitrarily close to `E₀` leave a
+-- fixed neighbourhood of it.
+private theorem dfe_unstable (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q) (hq1 : p.q ≤ 1)
+    (hϕ : 0 ≤ p.ϕ) (hr : 0 ≤ p.r) (hR : 1 < R0 p) :
+    ∃ ε > 0, ∀ δ > 0, ∃ x, IsSolution p x ∧ x 0 ∈ region p ∧ ‖x 0 - dfe p‖ < δ ∧
+      ∃ t, 0 ≤ t ∧ ε ≤ ‖x t - dfe p‖ := by
+  have hAd : 0 < p.A / p.d := div_pos hA hd
+  set Q := (p.A / p.d) ^ p.q with hQdef
+  have hQ : 0 < Q := rpow_pos_of_pos hAd _
+  set S₀ := dfe p 0 with hS₀def
+  have hS₀ : 0 < S₀ := dfe_zero_pos hA hd hϕ
+  have hrd : 0 < p.r + p.d := by linarith
+  have hFV : p.r + p.d < p.β * S₀ / Q := by
+    rw [R0_eq_div, lt_div_iff₀ (by positivity), one_mul] at hR
+    rw [lt_div_iff₀ hQ]
+    linarith
+  have hβpos : 0 < p.β := by
+    by_contra h
+    push Not at h
+    have : p.β * S₀ / Q ≤ 0 := div_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonpos_of_nonneg h hS₀.le) hQ.le
+    linarith
+  set κ := (p.β * S₀ / Q - (p.r + p.d)) / 2 with hκ
+  have hκpos : 0 < κ := by rw [hκ]; linarith
+  set ε := min (κ * Q / p.β) S₀ with hε
+  have hεpos : 0 < ε := lt_min (by positivity) hS₀
+  refine ⟨ε, hεpos, fun δ hδ => ?_⟩
+  set η := min (δ / 2) (min (ε / 2) (S₀ / 2)) with hη
+  have hηpos : 0 < η := by positivity
+  have hηδ : η < δ := (min_le_left _ _).trans_lt (by linarith)
+  have hηε : η < ε := ((min_le_right _ _).trans (min_le_left _ _)).trans_lt (by linarith)
+  have hηS : η ≤ S₀ := ((min_le_right _ _).trans (min_le_right _ _)).trans (by linarith)
+  set x₀ : Fin 4 → ℝ := ![S₀ - η, η, 0, dfe p 3] with hx₀
+  have hdfe3 : 0 ≤ dfe p 3 := (dfe_mem_region hA hd hϕ).1 3
+  have hx₀N : total x₀ = p.A / p.d := by
+    rw [← total_dfe (p := p) hd hϕ]
+    simp [total, hx₀, dfe, hS₀def]
+  have hx₀Γ : x₀ ∈ region p := by
+    refine ⟨fun i => ?_, hx₀N.le⟩
+    fin_cases i <;> simp [hx₀] <;> linarith
+  obtain ⟨x, hx0, hxsol, hxΓ⟩ :=
+    exists_solution_of_total_eq hA hd hq0 hq1 hr hϕ hx₀Γ hx₀N
+  have hdiff : x₀ - dfe p = ![-η, η, 0, 0] := by
+    ext i
+    fin_cases i <;> simp [hx₀, dfe, hS₀def]
+  refine ⟨x, hxsol, hx0 ▸ hx₀Γ, ?_, ?_⟩
+  · rw [hx0, hdiff]
+    refine (pi_norm_lt_iff hδ).2 fun i => ?_
+    fin_cases i <;> simp [abs_of_pos hηpos, hηδ, hδ]
+  · by_contra hcon
+    push Not at hcon
+    -- along `x`, `I' ≥ κ I`, so `I(t) ≥ η e^{κ t}`, which eventually exceeds `ε`
+    have hrate : ∀ t, 0 ≤ t → κ * x t 1 ≤ field p (x t) 1 := by
+      intro t ht
+      have hS : S₀ - ε < x t 0 := by
+        have h1 := (norm_le_pi_norm (x t - dfe p) 0).trans_lt (hcon t ht)
+        rw [Pi.sub_apply, Real.norm_eq_abs, abs_lt] at h1
+        linarith [h1.1]
+      have hI0 : 0 ≤ x t 1 := (hxΓ t ht).1.1 1
+      rw [field_one_eq, (hxΓ t ht).2]
+      have hε' : ε ≤ κ * Q / p.β := min_le_left _ _
+      have hcoef : κ ≤ p.β * x t 0 / Q - (p.r + p.d) := by
+        have h2 : p.β * ε / Q ≤ κ := by
+          rw [div_le_iff₀ hQ]
+          calc p.β * ε ≤ p.β * (κ * Q / p.β) := mul_le_mul_of_nonneg_left hε' hβpos.le
+            _ = κ * Q := by field_simp
+        have h3 : p.β * (S₀ - ε) / Q ≤ p.β * x t 0 / Q := by gcongr
+        have h4 : p.β * (S₀ - ε) / Q = p.β * S₀ / Q - p.β * ε / Q := by ring
+        rw [hκ] at h2 ⊢
+        linarith
+      exact mul_le_mul_of_nonneg_right hcoef hI0
+    have hgrow : ∀ t, 0 ≤ t → η * exp (κ * t) ≤ x t 1 := by
+      intro t ht
+      have h := le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => -x s 1)
+        (u' := fun s => -field p (x s) 1) (a := -κ)
+        (fun s hs => (hasDerivAt_pi.1 (hxsol s hs) 1).neg.hasDerivWithinAt)
+        (fun s hs => by have := hrate s hs; linarith) ht
+      have hx01 : x 0 1 = η := by rw [hx0]; rfl
+      simp only [hx01] at h
+      have : exp (-(-κ) * t) = exp (κ * t) := by ring_nf
+      rw [this] at h
+      linarith
+    set t₁ := ε / (η * κ) with ht₁
+    have ht₁pos : 0 ≤ t₁ := by positivity
+    have hbig : ε < η * exp (κ * t₁) := by
+      have h1 := add_one_le_exp (κ * t₁)
+      have h2 : η * (κ * t₁ + 1) = ε + η := by rw [ht₁]; field_simp
+      nlinarith
+    have hsmall : x t₁ 1 < ε := by
+      have h1 := (norm_le_pi_norm (x t₁ - dfe p) 1).trans_lt (hcon t₁ ht₁pos)
+      rw [Pi.sub_apply, Real.norm_eq_abs, abs_lt] at h1
+      have : dfe p 1 = 0 := rfl
+      linarith [h1.2]
+    linarith [hgrow t₁ ht₁pos]
 
 end Domains.Biology.Epidemiology.SIRVLogitVaccination
