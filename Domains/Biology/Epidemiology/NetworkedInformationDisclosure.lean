@@ -42,14 +42,15 @@ tight at `1`, the smallest expected safety is `𝔼[b(e*_{ι_S}; ι)]`
 and `(b̄_μ(e*(μ)))'' = -2 c 𝓡̃ ((Δb)'/b̄_μ'')²` at `e*(μ)` (`Model.IsUnilateralEffort.deriv2_eq`,
 `Model.IsUnilateralEffort.deriv2_safety_eq`).
 
-The pessimistic safety objective equals `𝔼[b(e*_{ι_S}; ι)]` when some profile has every
-closed-neighbourhood effort equal to the unilateral effort, as a distributed equilibrium does;
-the statements about it assume such a profile (`MathlibExt.GameTheory.NetworkPublicGoods.IsTight`).
+On a graph with at least one vertex, the pessimistic safety objective equals `𝔼[b(e*_{ι_S}; ι)]`
+when some profile has every closed-neighbourhood effort equal to the unilateral effort, as a
+distributed equilibrium does; the statements about it assume both a vertex and such a profile
+(`MathlibExt.GameTheory.NetworkPublicGoods.IsTight`).
 
 ## Main results
 
 * `equilibrium_objectives`: Theorem 1, parts 1–3 (largest aggregate effort `α(G) 𝔼[e*]`, smallest
-  `m(G) 𝔼[e*]`, worst safety `𝔼[b(e*_{ι_S}; ι)]`).
+  `m(G) 𝔼[e*]`, worst safety `𝔼[b(e*_{ι_S}; ι)]` under the hypotheses above).
 * `optimal_disclosure`: Theorem 2, parts 1–3 (no disclosure when the risk index is positive, full
   disclosure when it is negative).
 * `optimal_exaggeration_downplay`: Theorem 3, parts 1–3 (exaggeration or downplay after a single
