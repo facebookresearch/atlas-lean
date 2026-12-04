@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.CyclicImplementability
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Tactic.Linarith
@@ -33,16 +34,20 @@ vanishes at the anchor (`price_self`), lies between minus the return-step gain a
 direct-step gain, and is the greatest implementing price that is zero at the anchor
 (`IsImplementedBy.sub_le_price`).
 
+Rochet's theorem for an arbitrary type set and gross utility,
+`exists_isImplementedBy_iff_isCyclicallyMonotone`, follows: the Rochet price gives sufficiency,
+and summing incentive constraints along a closed walk gives necessity. The deterministic,
+several-agent form with the other reports held fixed is
+`SocialChoiceMonotonicity.isCyclicallyMonotone_iff_exists_dsic`.
+
 For finitely many alternatives `A`, an arbitrary type set `D ⊆ ℝ^A` and a rule `f` assigning
-each report a lottery in `Convexity.StdSimplex ℝ A`, `rochet_wrap` is Rochet's theorem with the
-published cycle condition (3), `∑ᵢ (vᵢ - vᵢ₊₁) · f(vᵢ) ≥ 0` for every `k ≥ 2` and
-`v₁, …, v_k` with `v_{k+1} = v₁`. Its proof encodes each valuation as its expected-value
-function on lotteries and applies the characterization
-`SocialChoiceMonotonicity.isCyclicallyMonotone_iff_exists_dsic` to the resulting single-agent
-rule. `isCyclicallyMonotone_iff_wrap` and `walkGain_eq_sum_source` convert between the
+each report a lottery in `Convexity.StdSimplex ℝ A`, the gross expected utility of type `v`
+reporting `w`, before any payment, is the dot product `v ⬝ᵥ f(w)` (`lotteryUtility`).
+`rochet_wrap` is Rochet's theorem with the published cycle condition (3),
+`∑ᵢ (vᵢ - vᵢ₊₁) ⬝ᵥ f(vᵢ) ≥ 0` for every `k ≥ 2` and `v₁, …, v_k` with `v_{k+1} = v₁`.
+`isCyclicallyMonotone_iff_wrap` and `walkGain_eq_sum_source` convert between the
 destination-valued closed walks used here and the published wrap-around sums; no reversal is
-involved. The cycle algebra does not use that lottery weights are nonnegative or sum to one;
-the encoding uses point-mass lotteries to recover each valuation from its expected values.
+involved. The proofs do not use that lottery weights are nonnegative or sum to one.
 
 ## References
 
@@ -71,10 +76,12 @@ def IsImplementedBy (p : T → ℝ) : Prop := ∀ v w : T, u v w - p w ≤ u v v
 def walkGain {n : ℕ} (c : Fin (n + 1) → T) : ℝ :=
   ∑ k : Fin n, gain u (c k.castSucc) (c k.succ)
 
-/-- Cyclic monotonicity: every closed finite walk has nonnegative total gain. The walk has
-`n` steps and lists its repeated endpoint; types may repeat. Each step is valued by the type at
-its end; `isCyclicallyMonotone_iff_wrap` shows the equivalence with the published form,
-Ashlagi et al. (2010), (3). -/
+/-- Cyclic monotonicity of a gross utility: every closed finite walk has nonnegative total gain.
+The walk has `n` steps and lists its repeated endpoint; types may repeat. Each step is valued by
+the type at its end; `isCyclicallyMonotone_iff_wrap` shows the equivalence with the published
+form, Ashlagi et al. (2010), (3). For a deterministic rule with several agents and the other
+reports held fixed, the analogous condition is
+`SocialChoiceMonotonicity.IsCyclicallyMonotone`. -/
 def IsCyclicallyMonotone : Prop :=
   ∀ (n : ℕ) (c : Fin (n + 1) → T), c (Fin.last n) = c 0 → 0 ≤ walkGain u c
 
@@ -94,16 +101,17 @@ theorem walkGain_snoc {n : ℕ} (c : Fin (n + 1) → T) (x : T) :
   · rw [Fin.snoc_castSucc, Fin.succ_last, Fin.snoc_last]
 
 variable {u} in
-/-- The closed walk `w → v → w` gives the two-type inequality, i.e. weak monotonicity
+/-- A cyclically monotone utility is weakly monotone: `gain u w v + gain u v w ≥ 0`
 (Ashlagi et al. 2010, (2)). -/
 theorem IsCyclicallyMonotone.gain_add_gain_nonneg (hcm : IsCyclicallyMonotone u) (v w : T) :
     0 ≤ gain u w v + gain u v w := by
   simpa [walkGain, Fin.sum_univ_two] using hcm 2 ![w, v, w] rfl
 
-/-- **Destination form equals source form on a closed walk.** For a closed walk, the total
-gain `∑ₖ (u (c (k+1)) (c (k+1)) - u (c (k+1)) (c k))` equals
-`∑ₖ (u (c k) (c k) - u (c (k+1)) (c k))`: the two sums of self-utility terms run over the same
-types once the repeated endpoint is identified. -/
+/-- **Destination form equals source form on a closed walk.** On a closed walk, the total gain
+`∑ₖ (u (c (k+1)) (c (k+1)) - u (c (k+1)) (c k))`, in which the type at the end of each step
+compares its own outcome with the outcome of the report at the start, equals
+`∑ₖ (u (c k) (c k) - u (c (k+1)) (c k))`, in which the outcome of the report at the start is
+evaluated by both the start type and the end type. -/
 theorem walkGain_eq_sum_source {n : ℕ} (c : Fin (n + 1) → T) (hc : c (Fin.last n) = c 0) :
     walkGain u c =
       ∑ k : Fin n, (u (c k.castSucc) (c k.castSucc) - u (c k.succ) (c k.castSucc)) := by
@@ -117,7 +125,7 @@ theorem walkGain_eq_sum_source {n : ℕ} (c : Fin (n + 1) → T) (hc : c (Fin.la
 /-- Cyclic monotonicity in the published wrap-around form (Ashlagi et al. 2010, (3)): for
 every `k ≥ 2` and types `v 0, …, v (k - 1)`, with `v k = v 0`, the sum
 `∑ᵢ (u (v i) (v i) - u (v (i + 1)) (v i))` is nonnegative. Here `finRotate k` sends `i` to
-`i + 1` modulo `k`. For a lottery rule the summand is `(vᵢ - vᵢ₊₁) · f(vᵢ)`. -/
+`i + 1` modulo `k`. For a lottery rule the summand is `(vᵢ - vᵢ₊₁) ⬝ᵥ f(vᵢ)`. -/
 def IsCyclicallyMonotoneWrap : Prop :=
   ∀ k, 2 ≤ k → ∀ v : Fin k → T,
     0 ≤ ∑ i : Fin k, (u (v i) (v i) - u (v (finRotate k i)) (v i))
@@ -139,11 +147,10 @@ private theorem castSucc_finRotate_of_closed {m : ℕ} (c : Fin (m + 1 + 1) → 
   · rw [finRotate_castSucc, Fin.succ_castSucc]
   · rw [finRotate_last, Fin.succ_last, hc, Fin.castSucc_zero]
 
-/-- **The two cycle conventions agree.** The published list `v 0, …, v (k - 1)` is the closed
-walk `v 0, …, v (k - 1), v 0`, and conversely a closed walk with `n` steps drops its repeated
-endpoint. Both forms charge the step `v i → v (i + 1)` to type `v (i + 1)` reporting `v i`, so
-no reversal is needed. Closed walks of length `0` and `1` have total gain `0`, so restricting
-to `k ≥ 2` loses nothing. -/
+/-- **The two cycle conventions agree.** Cyclic monotonicity over closed walks is equivalent to
+the published wrap-around form over `k ≥ 2` types. The list `v 0, …, v (k - 1)` corresponds to
+the closed walk `v 0, …, v (k - 1), v 0`, and both forms charge the step `v i → v (i + 1)` to
+type `v (i + 1)` reporting `v i`. Closed walks of length `0` and `1` have total gain `0`. -/
 theorem isCyclicallyMonotone_iff_wrap : IsCyclicallyMonotone u ↔ IsCyclicallyMonotoneWrap u := by
   constructor
   · intro hcm k hk v
@@ -185,10 +192,11 @@ theorem mem_pathCosts_gain {a v : T} {d : ℝ} :
       ∃ (n : ℕ) (c : Fin (n + 1) → T), c 0 = a ∧ c (Fin.last n) = v ∧ d = walkGain u c :=
   Iff.rfl
 
+/-- The walk with no steps from `a` to itself has total gain `0`. -/
 theorem zero_mem_pathCosts_gain (a : T) : (0 : ℝ) ∈ pathCosts (gain u) a a :=
   ⟨0, fun _ ↦ a, rfl, rfl, by simp⟩
 
-/-- The direct step is a path. -/
+/-- The direct step from `a` to `v` is a walk with total gain `gain u a v`. -/
 theorem gain_mem_pathCosts (a v : T) : gain u a v ∈ pathCosts (gain u) a v := by
   simpa using pathCosts_snoc (c := v) (zero_mem_pathCosts_gain u a)
 
@@ -199,13 +207,13 @@ theorem isGLB_price (hcm : IsCyclicallyMonotone u) (a v : T) :
   isGLB_csInf (pathCosts_nonempty _ a v) (pathCosts_bddBelow hcm a v)
 
 variable {u} in
-/-- The return step bounds the price below. -/
+/-- The return step bounds the price below: `-gain u v a ≤ price u a v`. -/
 theorem neg_gain_le_price (hcm : IsCyclicallyMonotone u) (a v : T) :
     -gain u v a ≤ price u a v :=
   le_csInf (pathCosts_nonempty _ a v) fun _ hd ↦ neg_le_of_mem_pathCosts hcm hd
 
 variable {u} in
-/-- The direct step bounds the price above. -/
+/-- The direct step bounds the price above: `price u a v ≤ gain u a v`. -/
 theorem price_le_gain (hcm : IsCyclicallyMonotone u) (a v : T) : price u a v ≤ gain u a v :=
   csInf_le (pathCosts_bddBelow hcm a v) (gain_mem_pathCosts u a v)
 
@@ -233,8 +241,8 @@ theorem isImplementedBy_price (hcm : IsCyclicallyMonotone u) (a : T) :
   linarith
 
 variable {u} in
-/-- Summing the incentive constraints of `p` along a walk: the price differences telescope to
-`p (c n) - p (c 0)`, which is at most the total gain of the walk. -/
+/-- Along any walk, an implementing price rises by at most the walk's total gain:
+`p (c n) - p (c 0) ≤ walkGain u c`. -/
 theorem IsImplementedBy.sub_le_walkGain {p : T → ℝ} (hp : IsImplementedBy u p) {n : ℕ}
     (c : Fin (n + 1) → T) : p (c (Fin.last n)) - p (c 0) ≤ walkGain u c := by
   have hle : ∑ k : Fin n, (p (c k.succ) - p (c k.castSucc)) ≤ walkGain u c :=
@@ -248,6 +256,13 @@ theorem IsImplementedBy.sub_le_walkGain {p : T → ℝ} (hp : IsImplementedBy u 
   linarith
 
 variable {u} in
+/-- **Rochet's theorem, necessity.** A utility with an implementing price is cyclically
+monotone. -/
+theorem IsImplementedBy.isCyclicallyMonotone {p : T → ℝ} (hp : IsImplementedBy u p) :
+    IsCyclicallyMonotone u := fun n c hc ↦ by
+  simpa [hc] using hp.sub_le_walkGain c
+
+variable {u} in
 /-- **Maximality among normalized implementing prices.** Any implementing price, normalized to
 zero at the anchor `a`, is at most the Rochet price anchored at `a`, which itself implements
 `u` (`isImplementedBy_price`) and is zero at `a` (`price_self`). -/
@@ -257,154 +272,86 @@ theorem IsImplementedBy.sub_le_price {p : T → ℝ} (hp : IsImplementedBy u p) 
   rintro _ ⟨n, c, rfl, rfl, rfl⟩
   exact hp.sub_le_walkGain c
 
+/-- **Rochet's theorem** (Rochet 1987; Ashlagi et al. 2010, Theorem 1) for an arbitrary type set
+and gross utility: `u` has an implementing price exactly when it is cyclically monotone. If `u`
+is cyclically monotone, the Rochet price anchored at any type implements `u`
+(`isImplementedBy_price`). -/
+theorem exists_isImplementedBy_iff_isCyclicallyMonotone :
+    (∃ p : T → ℝ, IsImplementedBy u p) ↔ IsCyclicallyMonotone u := by
+  refine ⟨fun ⟨_, hp⟩ ↦ hp.isCyclicallyMonotone, fun hcm ↦ ?_⟩
+  rcases isEmpty_or_nonempty T with hT | ⟨⟨a⟩⟩
+  · exact ⟨fun _ ↦ 0, fun v ↦ isEmptyElim v⟩
+  · exact ⟨price u a, isImplementedBy_price hcm a⟩
+
 end Price
 
 section Lottery
 
 variable {A : Type*} [Fintype A] {D : Set (A → ℝ)}
 
-/-- The finite dot product `v · q`; for lottery weights `q` it is the expected value of the
-lottery for the valuation `v`. -/
-def expectedValue (v q : A → ℝ) : ℝ := ∑ a, v a * q a
-
-/-- The gross expected utility of true type `v` from the lottery that `f` assigns to the
-report `w`. -/
+/-- The expected gross utility `v ⬝ᵥ f(w)` of true type `v` from the lottery that `f` assigns
+to the report `w`. -/
 def lotteryUtility (f : D → Convexity.StdSimplex ℝ A) (v w : D) : ℝ :=
-  expectedValue (v : A → ℝ) (f w).weights
+  (v : A → ℝ) ⬝ᵥ (f w).weights
 
+/-- The lottery utility as a sum over alternatives: `∑ a, v a * f(w) a`. -/
+theorem lotteryUtility_eq_sum (f : D → Convexity.StdSimplex ℝ A) (v w : D) :
+    lotteryUtility f v w = ∑ a, (v : A → ℝ) a * (f w).weights a :=
+  rfl
+
+/-- The gain of the step `w → v` is `v ⬝ᵥ (f(v) - f(w))`. -/
 theorem gain_lotteryUtility (f : D → Convexity.StdSimplex ℝ A) (w v : D) :
-    gain (lotteryUtility f) w v =
-      ∑ a, (v : A → ℝ) a * ((f v).weights a - (f w).weights a) := by
-  simp [gain, lotteryUtility, expectedValue, mul_sub, Finset.sum_sub_distrib]
+    gain (lotteryUtility f) w v = (v : A → ℝ) ⬝ᵥ (⇑(f v).weights - ⇑(f w).weights) := by
+  rw [dotProduct_sub]
+  rfl
 
-/-- The source-valued step: `u y y - u x y = (y - x) · f(y)` for the lottery utility. -/
+/-- The source-valued step: `u y y - u x y = (y - x) ⬝ᵥ f(y)` for the lottery utility. -/
 theorem lotteryUtility_sub (f : D → Convexity.StdSimplex ℝ A) (x y : D) :
-    lotteryUtility f y y - lotteryUtility f x y =
-      ∑ a, ((y : A → ℝ) a - (x : A → ℝ) a) * (f y).weights a := by
-  simp [lotteryUtility, expectedValue, sub_mul, Finset.sum_sub_distrib]
+    lotteryUtility f y y - lotteryUtility f x y = ((y : A → ℝ) - (x : A → ℝ)) ⬝ᵥ (f y).weights := by
+  rw [sub_dotProduct]
+  rfl
 
 /-- On the same closed sequence `c 0, …, c n = c 0`, the destination-valued sum of
 `IsCyclicallyMonotone (lotteryUtility f)` equals the sum of the published form (3),
-`∑ₖ (c k - c (k+1)) · f(c k)`. -/
+`∑ₖ (c k - c (k+1)) ⬝ᵥ f(c k)`. -/
 theorem lottery_destination_sum_eq_source_sum
     (f : D → Convexity.StdSimplex ℝ A) {n : ℕ} (c : Fin (n + 1) → D)
     (hc : c (Fin.last n) = c 0) :
-    ∑ k : Fin n, ∑ a, (c k.succ : A → ℝ) a *
-        ((f (c k.succ)).weights a - (f (c k.castSucc)).weights a) =
-      ∑ k : Fin n, ∑ a, ((c k.castSucc : A → ℝ) a - (c k.succ : A → ℝ) a) *
-        (f (c k.castSucc)).weights a := by
+    ∑ k : Fin n, (c k.succ : A → ℝ) ⬝ᵥ (⇑(f (c k.succ)).weights - ⇑(f (c k.castSucc)).weights) =
+      ∑ k : Fin n, ((c k.castSucc : A → ℝ) - (c k.succ : A → ℝ)) ⬝ᵥ (f (c k.castSucc)).weights := by
   have h := walkGain_eq_sum_source (lotteryUtility f) c hc
   simpa only [walkGain, gain_lotteryUtility, lotteryUtility_sub] using h
 
 /-- Weak monotonicity of a cyclically monotone lottery rule (Ashlagi et al. 2010, (2)):
-`(v - w) · (f(v) - f(w)) ≥ 0`. -/
+`(v - w) ⬝ᵥ (f(v) - f(w)) ≥ 0`. -/
 theorem lottery_weaklyMonotone {f : D → Convexity.StdSimplex ℝ A}
     (hcm : IsCyclicallyMonotone (lotteryUtility f)) (v w : D) :
-    0 ≤ ∑ a, ((v : A → ℝ) a - (w : A → ℝ) a) * ((f v).weights a - (f w).weights a) := by
+    0 ≤ ((v : A → ℝ) - (w : A → ℝ)) ⬝ᵥ (⇑(f v).weights - ⇑(f w).weights) := by
   have h := hcm.gain_add_gain_nonneg v w
-  rw [gain_lotteryUtility, gain_lotteryUtility, ← Finset.sum_add_distrib] at h
-  refine h.trans_eq (Finset.sum_congr rfl fun a _ ↦ ?_)
-  ring
+  rw [gain_lotteryUtility, gain_lotteryUtility] at h
+  rw [sub_dotProduct]
+  simp only [dotProduct_sub] at h ⊢
+  linarith
 
-/-- A valuation as a function on lotteries: its expected value. -/
-private def toLotteryValuation (v : A → ℝ) (z : Convexity.StdSimplex ℝ A) : ℝ :=
-  expectedValue v z.weights
-
-private theorem toLotteryValuation_injective :
-    Function.Injective (toLotteryValuation (A := A)) := by
-  classical
-  intro x y h
-  funext a
-  let z : Convexity.StdSimplex ℝ A := Convexity.StdSimplex.single a
-  simpa [toLotteryValuation, expectedValue, z, Convexity.StdSimplex.single, Finsupp.single_apply,
-    mul_ite] using congrFun h z
-
-/-- The types of `D` as valuations on lotteries. -/
-private def encodedSet (D : Set (A → ℝ)) : Set (Convexity.StdSimplex ℝ A → ℝ) :=
-  Set.range fun v : D ↦ toLotteryValuation v.val
-
-private noncomputable def encodeEquiv (D : Set (A → ℝ)) : D ≃ encodedSet D :=
-  Equiv.ofInjective _ (toLotteryValuation_injective.comp Subtype.val_injective)
-
-private theorem encodeEquiv_val (v : D) :
-    (encodeEquiv D v).val = toLotteryValuation v.val :=
-  rfl
-
-private theorem val_eq_encodeEquiv_symm (x : encodedSet D) :
-    x.val = toLotteryValuation ((encodeEquiv D).symm x).val := by
-  rw [← encodeEquiv_val, Equiv.apply_symm_apply]
-
-/-- The lottery rule as a single-agent social choice rule on valuations of lotteries. -/
-private noncomputable def encodedRule (f : D → Convexity.StdSimplex ℝ A)
-    (b : Unit → encodedSet D) : Convexity.StdSimplex ℝ A :=
-  f ((encodeEquiv D).symm (b ()))
-
-private theorem unit_update {T : Type*} (b : Unit → T) (r : T) :
-    Function.update b () r = fun _ ↦ r := by
-  funext i
-  cases i
-  exact Function.update_self ..
-
-private theorem isCyclicallyMonotone_encodedRule_iff (f : D → Convexity.StdSimplex ℝ A) :
-    SocialChoiceMonotonicity.IsCyclicallyMonotone (V := fun _ : Unit ↦ encodedSet D)
-        (encodedRule f) ↔ IsCyclicallyMonotone (lotteryUtility f) := by
-  constructor
-  · intro h n c hc
-    have h' := h () (fun _ ↦ encodeEquiv D (c 0)) n (fun j ↦ encodeEquiv D (c j))
-      (congrArg (encodeEquiv D) hc)
-    simpa only [unit_update, encodedRule, Equiv.symm_apply_apply, encodeEquiv_val,
-      toLotteryValuation, walkGain, gain, lotteryUtility] using h'
-  · intro h i b n c hc
-    cases i
-    have h' := h n (fun j ↦ (encodeEquiv D).symm (c j)) (congrArg (encodeEquiv D).symm hc)
-    simp only [walkGain, gain, lotteryUtility] at h'
-    simpa only [unit_update, encodedRule, val_eq_encodeEquiv_symm, toLotteryValuation] using h'
-
-private theorem exists_dsic_encodedRule_iff (f : D → Convexity.StdSimplex ℝ A) :
-    (∃ P : (Unit → encodedSet D) → Unit → ℝ,
-        IsDominantStrategyIncentiveCompatible
-          (Taxation.quasilinearUtility (fun _ (r : encodedSet D) ↦ r.val))
-          (fun b ↦ (encodedRule f b, P b))) ↔
-      ∃ p : D → ℝ, IsImplementedBy (lotteryUtility f) p := by
-  constructor
-  · rintro ⟨P, hP⟩
-    refine ⟨fun v ↦ P (fun _ ↦ encodeEquiv D v) (), fun v w ↦ ?_⟩
-    have h := hP () (fun _ ↦ encodeEquiv D v) (encodeEquiv D w)
-    simpa only [Taxation.quasilinearUtility, unit_update, encodedRule, Equiv.symm_apply_apply,
-      encodeEquiv_val, toLotteryValuation, lotteryUtility] using h
-  · rintro ⟨p, hp⟩
-    refine ⟨fun b _ ↦ p ((encodeEquiv D).symm (b ())), fun i b r ↦ ?_⟩
-    cases i
-    have h := hp ((encodeEquiv D).symm (b ())) ((encodeEquiv D).symm r)
-    simp only [lotteryUtility] at h
-    simpa only [Taxation.quasilinearUtility, encodedRule, Function.update_self,
-      val_eq_encodeEquiv_symm (b ()), toLotteryValuation] using h
-
-/-- **Rochet's theorem for lotteries** (Ashlagi et al. 2010, §2, (1) and Theorem 1), from the
-existing characterization `SocialChoiceMonotonicity.isCyclicallyMonotone_iff_exists_dsic`: a
-lottery rule on an arbitrary type set `D ⊆ ℝ^A` has an implementing price exactly when its
-expected utility is cyclically monotone; `isImplementedBy_price` gives the Rochet price. -/
+/-- **Rochet's theorem for lotteries** (Ashlagi et al. 2010, §2, (1) and Theorem 1): a lottery
+rule on an arbitrary type set `D ⊆ ℝ^A` has an implementing price exactly when its expected
+utility is cyclically monotone; `isImplementedBy_price` gives the Rochet price. -/
 theorem exists_price_iff_isCyclicallyMonotone (f : D → Convexity.StdSimplex ℝ A) :
     (∃ p : D → ℝ, IsImplementedBy (lotteryUtility f) p) ↔
       IsCyclicallyMonotone (lotteryUtility f) :=
-  (exists_dsic_encodedRule_iff f).symm.trans
-    (SocialChoiceMonotonicity.isCyclicallyMonotone_iff_exists_dsic.symm.trans
-      (isCyclicallyMonotone_encodedRule_iff f))
+  exists_isImplementedBy_iff_isCyclicallyMonotone _
 
 /-- **Rochet's theorem for lotteries, published form** (Ashlagi et al. 2010, §2, (1), (3) and
 Theorem 1). A price implementing the lottery rule `f : D → Δ(A)` exists exactly when, for every
-`k ≥ 2` and `v 0, …, v (k - 1) ∈ D` with `v k = v 0`, `∑ᵢ (vᵢ - vᵢ₊₁) · f(vᵢ) ≥ 0`. -/
+`k ≥ 2` and `v 0, …, v (k - 1) ∈ D` with `v k = v 0`, `∑ᵢ (vᵢ - vᵢ₊₁) ⬝ᵥ f(vᵢ) ≥ 0`. -/
 theorem rochet_wrap (f : D → Convexity.StdSimplex ℝ A) :
     (∃ p : D → ℝ, ∀ v w : D,
-        ∑ a, (v : A → ℝ) a * (f w).weights a - p w ≤
-          ∑ a, (v : A → ℝ) a * (f v).weights a - p v) ↔
+        (v : A → ℝ) ⬝ᵥ (f w).weights - p w ≤ (v : A → ℝ) ⬝ᵥ (f v).weights - p v) ↔
       ∀ k, 2 ≤ k → ∀ v : Fin k → D,
-        0 ≤ ∑ i : Fin k, ∑ a, ((v i : A → ℝ) a - (v (finRotate k i) : A → ℝ) a) *
-          (f (v i)).weights a := by
+        0 ≤ ∑ i : Fin k, ((v i : A → ℝ) - (v (finRotate k i) : A → ℝ)) ⬝ᵥ (f (v i)).weights := by
   have h := (exists_price_iff_isCyclicallyMonotone f).trans
     (isCyclicallyMonotone_iff_wrap (lotteryUtility f))
   simp only [IsCyclicallyMonotoneWrap, lotteryUtility_sub] at h
-  simp only [IsImplementedBy, lotteryUtility, expectedValue] at h
   exact h
 
 end Lottery

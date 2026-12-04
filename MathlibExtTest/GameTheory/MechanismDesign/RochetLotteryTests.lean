@@ -30,6 +30,12 @@ example {T : Type*} (u : T → T → ℝ) (p : T → ℝ) (hp : IsImplementedBy 
   simp only [gain]
   linarith
 
+-- The same inequality is the closed walk `x → y → z → x` of the necessity theorem.
+example {T : Type*} (u : T → T → ℝ) (p : T → ℝ) (hp : IsImplementedBy u p) (x y z : T) :
+    0 ≤ gain u x y + gain u y z + gain u z x := by
+  simpa [walkGain, Fin.sum_univ_three, add_assoc] using
+    hp.isCyclicallyMonotone 3 ![x, y, z, x] rfl
+
 /-! ## Repeated nodes -/
 
 -- Cycles with repeated nodes are part of the definition: `x → y → x → y → x`.
@@ -77,11 +83,11 @@ example (v₀ : Fin 2 → ℝ) (f : ({v₀} : Set (Fin 2 → ℝ)) → Convexity
 -- (3) vanishes after reindexing by `finRotate k`.
 example {D : Set (Fin 3 → ℝ)} (q : Convexity.StdSimplex ℝ (Fin 3)) :
     ∃ p : D → ℝ, ∀ v w : D,
-      ∑ a, (v : Fin 3 → ℝ) a * ((fun _ ↦ q) w : Convexity.StdSimplex ℝ (Fin 3)).weights a - p w ≤
-        ∑ a, (v : Fin 3 → ℝ) a * ((fun _ ↦ q) v : Convexity.StdSimplex ℝ (Fin 3)).weights a - p v :=
+      (v : Fin 3 → ℝ) ⬝ᵥ ((fun _ ↦ q) w : Convexity.StdSimplex ℝ (Fin 3)).weights - p w ≤
+        (v : Fin 3 → ℝ) ⬝ᵥ ((fun _ ↦ q) v : Convexity.StdSimplex ℝ (Fin 3)).weights - p v :=
   (rochet_wrap fun _ ↦ q).2 fun k _ v ↦ by
-    have h := Equiv.sum_comp (finRotate k) (fun i ↦ ∑ a, (v i : Fin 3 → ℝ) a * q.weights a)
-    simp only [sub_mul, Finset.sum_sub_distrib, h, sub_self, le_refl]
+    have h := Equiv.sum_comp (finRotate k) (fun i ↦ (v i : Fin 3 → ℝ) ⬝ᵥ q.weights)
+    simp only [sub_dotProduct, Finset.sum_sub_distrib, h, sub_self, le_refl]
 
 /-! ## Pairwise weak monotonicity without cyclic monotonicity
 
@@ -123,7 +129,7 @@ private theorem lotteryUtility_report (s t : Fin 3) :
     lotteryUtility ownLottery (report s) (report t) = reportFn s t := by
   classical
   simp only [lotteryUtility, ownLottery, ownIndex_report]
-  simp [expectedValue, report, Finsupp.single_apply]
+  simp [dotProduct, report, Finsupp.single_apply]
 
 -- Every two-type comparison holds.
 example (v w : domain) :
@@ -155,8 +161,8 @@ example : ¬ ∃ p, IsImplementedBy (lotteryUtility ownLottery) p := by
 
 -- The same failure in the published form (3): `k = 3` and `v = (0, 1, 2)`, wrapping to `0`.
 example : ¬ ∃ p : domain → ℝ, ∀ v w : domain,
-    ∑ a, (v : Fin 3 → ℝ) a * (ownLottery w).weights a - p w ≤
-      ∑ a, (v : Fin 3 → ℝ) a * (ownLottery v).weights a - p v := by
+    (v : Fin 3 → ℝ) ⬝ᵥ (ownLottery w).weights - p w ≤
+      (v : Fin 3 → ℝ) ⬝ᵥ (ownLottery v).weights - p v := by
   rw [rochet_wrap]
   intro h
   have h3 := h 3 (by norm_num) ![report 0, report 1, report 2]
@@ -224,7 +230,7 @@ example : (sellLottery (itemReport 1)).weights 0 = 1 / 2 ∧
 private theorem utility_item (s t : Fin 3) :
     lotteryUtility sellLottery (itemReport s) (itemReport t) = (s : ℕ) * sellProb t := by
   simp only [lotteryUtility, sellLottery, itemIndex_report]
-  simp [expectedValue, itemReport, itemType, Fin.sum_univ_two]
+  simp [dotProduct, itemReport, itemType, Fin.sum_univ_two]
 
 private noncomputable def itemPrice (t : Fin 3) : ℝ := ![0, 1 / 2, 3 / 2] t
 
@@ -238,8 +244,8 @@ private theorem itemPrice_implements :
   fin_cases s <;> fin_cases t <;> norm_num [sellProb, itemPrice]
 
 example : ∃ p : itemTypes → ℝ, ∀ v w : itemTypes,
-    ∑ a, (v : Fin 2 → ℝ) a * (sellLottery w).weights a - p w ≤
-      ∑ a, (v : Fin 2 → ℝ) a * (sellLottery v).weights a - p v :=
+    (v : Fin 2 → ℝ) ⬝ᵥ (sellLottery w).weights - p w ≤
+      (v : Fin 2 → ℝ) ⬝ᵥ (sellLottery v).weights - p v :=
   ⟨_, itemPrice_implements⟩
 
 private theorem isCyclicallyMonotone_sell : IsCyclicallyMonotone (lotteryUtility sellLottery) :=
@@ -247,8 +253,8 @@ private theorem isCyclicallyMonotone_sell : IsCyclicallyMonotone (lotteryUtility
 
 -- Hence the published cycle condition (3) holds for the randomized rule.
 example : ∀ k, 2 ≤ k → ∀ v : Fin k → itemTypes,
-    0 ≤ ∑ i : Fin k, ∑ a, ((v i : Fin 2 → ℝ) a - (v (finRotate k i) : Fin 2 → ℝ) a) *
-      (sellLottery (v i)).weights a :=
+    0 ≤ ∑ i : Fin k, ((v i : Fin 2 → ℝ) - (v (finRotate k i) : Fin 2 → ℝ)) ⬝ᵥ
+      (sellLottery (v i)).weights :=
   (rochet_wrap sellLottery).1 ⟨_, itemPrice_implements⟩
 
 /-! ## The Rochet price
@@ -398,6 +404,10 @@ example : price slackUtility 0 1 = 0 := by
 -- The constructed price still implements the rule.
 example : IsImplementedBy slackUtility (price slackUtility 0) :=
   isImplementedBy_price isCyclicallyMonotone_slack 0
+
+-- Rochet's theorem on the infinite type set `ℕ`, from cyclic monotonicity alone.
+example : ∃ p : ℕ → ℝ, IsImplementedBy slackUtility p :=
+  (exists_isImplementedBy_iff_isCyclicallyMonotone slackUtility).2 isCyclicallyMonotone_slack
 
 -- No walk from `0` to `1` attains it.
 example : ∀ r ∈ SocialChoiceMonotonicity.pathCosts (gain slackUtility) 0 1, 0 < r := by

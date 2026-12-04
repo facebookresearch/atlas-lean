@@ -56,7 +56,8 @@ private theorem sum_snoc_cost {T : Type*} (w : T → T → ℝ) {n : ℕ}
   rw [Fin.sum_univ_castSucc]
   simp only [Fin.snoc_castSucc, Fin.succ_castSucc, Fin.succ_last, Fin.snoc_last]
 
-/-- Appending the edge from `b` to `c` to a path from `a` to `b` adds its cost. -/
+/-- If `d` is the cost of a path from `a` to `b`, then `d + w b c` is the cost of a path from
+`a` to `c`. -/
 theorem pathCosts_snoc {T : Type*} {w : T → T → ℝ} {a b c : T} {d : ℝ}
     (hd : d ∈ pathCosts w a b) : d + w b c ∈ pathCosts w a c := by
   obtain ⟨n, p, hp₀, hp₁, rfl⟩ := hd
@@ -64,14 +65,14 @@ theorem pathCosts_snoc {T : Type*} {w : T → T → ℝ} {a b c : T} {d : ℝ}
   · simpa only [Fin.snoc_apply_zero] using hp₀
   · rw [sum_snoc_cost, hp₁]
 
-/-- The single edge from `a` to `b` is a path, so the path costs are never empty. -/
+/-- The path costs from `a` to `b` are never empty. -/
 theorem pathCosts_nonempty {T : Type*} (w : T → T → ℝ) (a b : T) :
     (pathCosts w a b).Nonempty := by
   have hzero : 0 ∈ pathCosts w a a := ⟨0, fun _ ↦ a, rfl, rfl, by simp⟩
   exact ⟨0 + w a b, pathCosts_snoc hzero⟩
 
-/-- **Return-edge bound.** When every closed path costs at least `0`, closing a path from `a`
-to `b` with the edge back to `a` shows that it costs at least `-w b a`. -/
+/-- **Return-edge bound.** If every closed path costs at least `0`, every path from `a` to `b`
+costs at least `-w b a`, the negative of the cost of the edge from `b` back to `a`. -/
 theorem neg_le_of_mem_pathCosts {T : Type*} {w : T → T → ℝ}
     (h : ∀ (n : ℕ) (c : Fin (n + 1) → T), c (Fin.last n) = c 0 →
       0 ≤ ∑ j : Fin n, w (c j.castSucc) (c j.succ)) {a b : T} {d : ℝ}
@@ -80,16 +81,16 @@ theorem neg_le_of_mem_pathCosts {T : Type*} {w : T → T → ℝ}
   have hw := h n c (hc₁.trans hc₀.symm)
   linarith only [hd', hw]
 
-/-- When every closed path costs at least `0`, the path costs are bounded below. -/
+/-- If every closed path costs at least `0`, the path costs from `a` to `b` are bounded below. -/
 theorem pathCosts_bddBelow {T : Type*} {w : T → T → ℝ}
     (h : ∀ (n : ℕ) (c : Fin (n + 1) → T), c (Fin.last n) = c 0 →
       0 ≤ ∑ j : Fin n, w (c j.castSucc) (c j.succ)) (a b : T) :
     BddBelow (pathCosts w a b) :=
   ⟨-w b a, fun _ hd ↦ neg_le_of_mem_pathCosts h hd⟩
 
-/-- When every closed path costs at least `0`, appending the edge from `b` to `c` shows that
-the infimum of the path costs from `a` to `c` is at most the infimum of the path costs from `a`
-to `b` plus `w b c`. No path attaining either infimum is needed. -/
+/-- If every closed path costs at least `0`, the infimum of the path costs from `a` to `c` is at
+most the infimum of the path costs from `a` to `b` plus `w b c`. Neither infimum need be
+attained. -/
 theorem sInf_pathCosts_le_add {T : Type*} {w : T → T → ℝ}
     (h : ∀ (n : ℕ) (c : Fin (n + 1) → T), c (Fin.last n) = c 0 →
       0 ≤ ∑ j : Fin n, w (c j.castSucc) (c j.succ)) (a b c : T) :
