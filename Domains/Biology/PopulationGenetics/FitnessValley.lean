@@ -50,11 +50,13 @@ approximations of Eqs. (13)–(15) and for `p_K ≈ s`.
 
 Time is measured in units of the death rate `1`; `δ_k`, `μ_k` and `1 - δ_k` are rates per
 individual per unit time, as in the source, not the diffusion-scaled parameters of
-`Domains/Biology/README.md`. Only the values of `δ` and `μ` at `1 ≤ k ≤ K - 1` enter. Each
-`k`-mutant lineage is described by the forward equations of its laws, through
-`MathlibExt.Probability.KilledLinearBirthDeath.killingProb`, as the source's reduction (Eq. (8))
-allows, rather than by a path of the multitype branching process. Each `≈` of the source is stated
-as a two-sided bound whose relative error vanishes in the source's regime.
+`Domains/Biology/README.md`. The source's population is haploid, of `N` individuals; `N` enters
+only through the source's value of `p_K` (item 6 of `successProb_eq_and_bounds`). Only the values
+of `δ` and `μ` at `1 ≤ k ≤ K - 1` enter. Each `k`-mutant lineage is described by the forward
+equations of its laws, through `MathlibExt.Probability.KilledLinearBirthDeath.killingProb`, as the
+source's reduction (Eq. (8)) allows, rather than by a path of the multitype branching process.
+Each `≈` of the source is stated as a two-sided bound whose relative error vanishes in the
+source's regime.
 
 ## References
 
@@ -72,15 +74,16 @@ open MathlibExt.Probability.KilledLinearBirthDeath
 
 namespace Domains.Biology.PopulationGenetics.FitnessValley
 
-/-- **The fitness-valley model** of Weissman, Desai, Fisher and Feldman (2009, Section II and
-Eq. (1)). An asexual population acquires `K` mutations in a fixed order; an individual carrying `k`
-of them has fitness `w_0 = 1`, `w_k = 1 - δ_k` for `1 ≤ k ≤ K - 1` and `w_K = 1 + s`, and mutates
-to the next genotype at rate `μ_k`. While the intermediate genotypes are rare, each `k`-mutant with
-`1 ≤ k ≤ K - 1` independently dies at rate `1`, divides into two `k`-mutants at rate `1 - δ_k` and
-produces a `(k + 1)`-mutant at rate `μ_k`. A mutant is successful if some descendant is a
-`K`-mutant whose lineage establishes, and `pK` is the probability that a `K`-mutant is successful.
-The hypotheses are `K ≥ 2`, `0 ≤ δ_k < 1` and `μ_k ≥ 0` for `1 ≤ k ≤ K - 1`, and `0 ≤ pK ≤ 1`;
-the values of `δ` and `μ` at other indices do not enter. -/
+/-- **Hypotheses of the fitness-valley model** of Weissman, Desai, Fisher and Feldman (2009,
+Section II and Eq. (1)). An asexual population acquires `K` mutations in a fixed order; an
+individual carrying `k` of them has fitness `w_0 = 1`, `w_k = 1 - δ_k` for `1 ≤ k ≤ K - 1` and
+`w_K = 1 + s`, and mutates to the next genotype at rate `μ_k`. While the intermediate genotypes
+are rare, each `k`-mutant with `1 ≤ k ≤ K - 1` independently dies at rate `1`, divides into two
+`k`-mutants at rate `1 - δ_k` and produces a `(k + 1)`-mutant at rate `μ_k`. A mutant is
+successful if some descendant is a `K`-mutant whose lineage establishes, and `pK` is the
+probability that a `K`-mutant is successful. The hypotheses are `K ≥ 2`, `0 ≤ δ_k < 1` and
+`μ_k ≥ 0` for `1 ≤ k ≤ K - 1`, and `0 ≤ pK ≤ 1`; the values of `δ` and `μ` at other indices do
+not enter. -/
 structure IsFitnessValley (K : ℕ) (δ μ : ℕ → ℝ) (pK : ℝ) : Prop where
   /-- At least two mutations, so at least one intermediate genotype. -/
   two_le : 2 ≤ K
@@ -522,8 +525,8 @@ write `y_k = μ_k p_{k+1}` and `g_k = (-δ_k + √(δ_k² + 4 y_k)) / 2`. Then:
    `2 √y_k ≤ η δ_k` for every `1 ≤ k ≤ K - 1`, then `(1 - η) ^ (K - 1) G ≤ p_1 ≤ G`, where
    `G = p_K ∏_{j=1}^{K-1} μ_j / δ_j`;
 6. (`p_K` for `1/N ≪ s ≪ 1`) if `p_K = (1 - e^{-s}) / (1 - e^{-N s})`, the probability that the
-   source takes for the establishment of a `K`-mutant of advantage `s > 0` in a population of
-   `N ≥ 1` individuals (Section III, citing Ewens 2004, p. 99), then
+   source takes, in its haploid model, for the establishment of a `K`-mutant of advantage `s > 0`
+   in a population of `N ≥ 1` haploid individuals (Section III, citing Ewens 2004, p. 99), then
    `s (1 - s) ≤ p_K ≤ s / (1 - e^{-N s})`.
 
 Each approximate formula of the source thus holds up to the factor between the two sides of its
