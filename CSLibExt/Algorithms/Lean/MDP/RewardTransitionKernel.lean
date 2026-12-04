@@ -73,6 +73,9 @@ make every subset of `X` measurable.
 
 These have no pages of their own.
 
+* `toKernel`, `toKernel_apply`: for countable `X` and `A` with measurable singletons, the kernel
+  as a Markov kernel of Mathlib (`ProbabilityTheory.Kernel` with `IsMarkovKernel`) from
+  `X × A` to `ℝ × X`.
 * `rewardMeasure_apply`, `rewardMeasure_univ_eq`, `transitionProb_eq`, `transitionProb_nonneg`,
   `ofReal_transitionProb_ne_zero`, `law_preimage_snd_singleton`, `law_snd_singleton`: the slice of
   `p(· | x, a)` at a next state, and its mass `P(x' | x, a)`, the mass of `{x'}` under the
@@ -147,6 +150,21 @@ namespace RewardTransitionKernel
 attribute [instance] isProbabilityMeasure_law
 
 variable {X A : Type*} [MeasurableSpace X] (κ : RewardTransitionKernel X A)
+
+-- For countable states and actions whose singletons are measurable, the kernel is a Markov
+-- kernel in Mathlib's sense from the state–action pairs to `ℝ × X`.
+noncomputable def toKernel [MeasurableSpace A] [Countable X] [Countable A]
+    [MeasurableSingletonClass X] [MeasurableSingletonClass A] : Kernel (X × A) (ℝ × X) :=
+  Kernel.ofFunOfCountable fun p ↦ κ.law p.1 p.2
+
+theorem toKernel_apply [MeasurableSpace A] [Countable X] [Countable A]
+    [MeasurableSingletonClass X] [MeasurableSingletonClass A] (p : X × A) :
+    κ.toKernel p = κ.law p.1 p.2 :=
+  rfl
+
+instance [MeasurableSpace A] [Countable X] [Countable A] [MeasurableSingletonClass X]
+    [MeasurableSingletonClass A] : IsMarkovKernel κ.toKernel :=
+  ⟨fun p ↦ κ.isProbabilityMeasure_law p.1 p.2⟩
 
 /-! ### The slices at a next state and the transition probabilities -/
 
