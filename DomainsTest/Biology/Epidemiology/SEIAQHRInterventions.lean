@@ -15,7 +15,8 @@ import Domains.Biology.Epidemiology.SEIAQHRInterventions
 
 Two admissible parameter sets, with `R_c = 5 / 8 < 1` and `R_c = 5 / 4 > 1` (non-vacuity of
 `Parameters.IsAdmissible` and of both threshold cases of `control_reproduction_number`); the
-disease-free levels `S* = 2`, `S_q* = 1`; the field at a state; the constant disease-free
+disease-free levels `S* = 2`, `S_q* = 1`; the field, the new-infection and transfer rates and
+the source's Lyapunov function at a state; the constant disease-free
 solution; the spectral radius of the next-generation matrix; the basic reproduction number
 without controls; and the baseline of the source's Table 2, with every transmission route
 active, whose basic reproduction number lies in `(2.2865, 2.2866)`.
@@ -94,6 +95,23 @@ theorem ex_field :
     norm_num [field, forceOfInfection, ex, Parameters.b, Parameters.θ₃, Parameters.g₁,
       Parameters.g₂, Parameters.g₃, Parameters.g₄, Parameters.g₅, Parameters.g₆]
 
+/-- At the same state of `ex 2`, the new-infection rates are `ℱ = (2, 0, 0, 0, 0)`, the other
+transfer rates `𝒱 = (2, 1/2, 3/4, 3/4, 1)`, and the source's Lyapunov function is `L = 5`. -/
+theorem ex_newInfections_transfers_lyapunov :
+    newInfections (ex 2) (fun _ => 1) = ![2, 0, 0, 0, 0] ∧
+      transfers (ex 2) (fun _ => 1) = ![2, 1 / 2, 3 / 4, 3 / 4, 1] ∧
+      lyapunov (ex 2) (fun _ => 1) = 5 := by
+  refine ⟨?_, ?_, ?_⟩
+  · funext i
+    fin_cases i <;> norm_num [newInfections, forceOfInfection, ex, Parameters.b]
+  · funext i
+    fin_cases i <;>
+      norm_num [transfers, ex, Parameters.θ₃, Parameters.g₁, Parameters.g₂, Parameters.g₃,
+        Parameters.g₄, Parameters.g₅, Parameters.g₆]
+  · norm_num [lyapunov, ex, Parameters.a₂, Parameters.a₃, Parameters.a₄, Parameters.a₅,
+      Parameters.b, Parameters.Sstar, Parameters.g₂, Parameters.g₃, Parameters.g₄,
+      Parameters.g₅, Parameters.g₆]
+
 /-- For admissible parameters, the constant disease-free state is a solution (non-vacuity of
 `IsSolution`), and it lies in the feasible region. -/
 theorem dfe_isSolution {p : Parameters} (hp : p.IsAdmissible) :
@@ -115,6 +133,37 @@ theorem ex_two_stable :
   have h := control_reproduction_number _ (ex_isAdmissible (β := 2) (by norm_num))
   exact ⟨h.2.2.2.1.2.1.2 ex_two_Rc_lt_one,
     (h.2.2.2.2.2.2.1 ex_two_Rc_lt_one.le).2⟩
+
+/-- At `R_c = 5 / 8 < 1`, local exponential stability reaches beyond the feasible region: for
+some `h > 0`, the disease-free equilibrium with `S` raised by `h` lies outside the feasible
+region and starts a solution. -/
+theorem ex_two_solution_outside_feasibleRegion :
+    ∃ h > 0, Function.update (dfe (ex 2)) (.inr 0) (dfe (ex 2) (.inr 0) + h) ∉
+        feasibleRegion (ex 2) ∧
+      ∃ x, IsSolution (ex 2) x ∧
+        x 0 = Function.update (dfe (ex 2)) (.inr 0) (dfe (ex 2) (.inr 0) + h) := by
+  obtain ⟨δ, K, α, hδ, hK, hα, h5⟩ :=
+    (control_reproduction_number _ (ex_isAdmissible (β := 2) (by norm_num))).2.2.2.2.1
+      ex_two_Rc_lt_one
+  have hdiff : Function.update (dfe (ex 2)) (.inr 0) (dfe (ex 2) (.inr 0) + δ / 2) - dfe (ex 2) =
+      Pi.single (.inr 0) (δ / 2) := by
+    funext j
+    by_cases hj : j = .inr 0
+    · subst hj; simp
+    · simp [hj]
+  have hnorm : ‖Function.update (dfe (ex 2)) (.inr 0) (dfe (ex 2) (.inr 0) + δ / 2) -
+      dfe (ex 2)‖ < δ := by
+    rw [hdiff, Pi.norm_single, Real.norm_eq_abs, abs_of_pos (half_pos hδ)]
+    linarith
+  refine ⟨δ / 2, half_pos hδ, fun hmem => ?_, (h5 _ hnorm).1⟩
+  have hsum := hmem.2
+  obtain ⟨hS, hSq⟩ := ex_Sstar 2
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_five, Fin.sum_univ_three, Function.update_apply,
+    reduceCtorEq, ite_false, ite_true, dfe, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two] at hsum
+  rw [hS, hSq] at hsum
+  norm_num [ex] at hsum
+  linarith
 
 /-- At `R_c = 5 / 4 > 1` the disease-free equilibrium is unstable in the feasible region. -/
 theorem ex_four_unstable :

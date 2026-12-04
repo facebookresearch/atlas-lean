@@ -18,6 +18,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import MathlibExt.Analysis.ODE.MaximalSolution
 import MathlibExt.Analysis.ODE.InvariantRegions
 import MathlibExt.Analysis.ODE.ComparisonBounds
+import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -65,8 +66,9 @@ numbers (`Parameters`); `Parameters.IsAdmissible` collects the sign conditions.
   equilibrium; the next-generation matrices `F` and `V` are the Jacobians of the new-infection
   and transfer rates; `R_c` is the spectral radius of `F V⁻¹`, which vanishes outside its first
   row; the linearization at the disease-free equilibrium is
-  Hurwitz iff `R_c < 1`; for `R_c < 1`, solutions starting near the equilibrium decay
-  exponentially; the equilibrium is unstable in the feasible region for `R_c > 1`, and
+  Hurwitz iff `R_c < 1`; for `R_c < 1` the equilibrium is locally exponentially stable: every
+  state near it starts a solution, and every such solution decays to it exponentially; the
+  equilibrium is unstable in the feasible region for `R_c > 1`, and
   globally asymptotically stable in the feasible region for `R_c ≤ 1`; solutions starting in
   the feasible region exist and stay in it; and with no controls `R_c` is the basic
   reproduction number `R₀`, the sum of the symptomatic, asymptomatic and hospitalized
@@ -77,9 +79,11 @@ numbers (`Parameters`); `Parameters.IsAdmissible` collects the sign conditions.
 * Only the first row of `F` can be nonzero, so `F V⁻¹` vanishes outside its first row, its
   eigenvalues are its `(0, 0)` entry and `0`, and its spectral radius is that entry, computed
   from the first column of `V⁻¹` (`newInfectionMatrix_mul_inv`, `R0_eq_Rc`).
-* Local stability and the spectral instability come from the threshold theorems of
+* The Hurwitz criterion and the spectral instability come from the threshold theorems of
   `NextGenerationMatrix`, the uninfected block being Hurwitz for `μ > 0` and `ω, ε ≥ 0`
-  (`uninfectedBlock_isHurwitz`).
+  (`uninfectedBlock_isHurwitz`). Local exponential stability for `R_c < 1`, existence of
+  solutions included, follows by Lyapunov's indirect method for the smooth field
+  (`MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt`).
 * On the feasible region `S + S_q ≤ S* + S_q*`, so `S - S* ≤ |S(0) - S*| e^{-(ω + ε + μ) t}`
   along solutions in it (`susceptible_sub_le`, by
   `MathlibExt.Analysis.ODE.ComparisonBounds.le_of_decay`). The source's Lyapunov function
@@ -284,7 +288,7 @@ end Components
 /-- **Disease-free equilibrium of the SEIAQHR model with five interventions** (the source's
 Eq. (6)): the state with no infected or recovered individuals, `S = S* = Λ (ε + μ) /
 (μ (ε + ω + μ))` and `S_q = S_q* = Λ ω / (μ (ε + ω + μ))`, in the coordinates of `field`. For
-`μ ≠ 0` and `ε + ω + μ ≠ 0` it is an equilibrium of `field` (`field_dfe`). -/
+`μ ≠ 0` and `ε + ω + μ ≠ 0`, `field_dfe` proves that it is an equilibrium of `field`. -/
 noncomputable def dfe (p : Parameters) : Fin 5 ⊕ Fin 3 → ℝ :=
   Sum.elim 0 ![p.Sstar, p.Sqstar, 0]
 
@@ -1935,16 +1939,16 @@ Let `p` be admissible (`Parameters.IsAdmissible`: `Λ, β, σ, μ > 0`, the othe
 4. The Jacobian of the field at `x*` is the block lower-triangular matrix
    `jacobian p = [[F - V, 0], [C, D]]`, with `C = crossBlock p` and `D = uninfectedBlock p`; it
    is Hurwitz iff `R_c < 1`, and for `R_c > 1` it has an eigenvalue with positive real part.
-5. If `R_c < 1`, there are `δ, K, α > 0` with `‖x t - x*‖ ≤ K e^{-α t} ‖x 0 - x*‖` for every
-   solution `x` with `‖x 0 - x*‖ < δ` and every `t ≥ 0`.
+5. If `R_c < 1`, `x*` is locally exponentially stable: there are `δ, K, α > 0` such that every
+   state `x₀` with `‖x₀ - x*‖ < δ` starts a solution, and every solution `x` with `x 0 = x₀`
+   satisfies `‖x t - x*‖ ≤ K e^{-α t} ‖x₀ - x*‖` for every `t ≥ 0`.
 6. If `R_c > 1`, `x*` is unstable in the feasible region: for some `ε > 0`, every `δ > 0` has a
    state `x₀` of `feasibleRegion p` with `‖x₀ - x*‖ < δ` from which every solution reaches
    distance at least `ε` from `x*`.
 7. If `R_c ≤ 1`, `x*` is globally asymptotically stable in the feasible region: for every
    `ε > 0` some `δ > 0` keeps every solution starting in `feasibleRegion p` within `δ` of `x*`
    within `ε` of it at all times `t ≥ 0`, and every solution starting in `feasibleRegion p`
-   tends to `x*`. In particular, for `R_c < 1`, `x*` is locally asymptotically stable in the
-   feasible region.
+   tends to `x*`.
 8. Every state of `feasibleRegion p` starts a solution, and every solution starting in
    `feasibleRegion p` stays in it.
 9. With every control set to zero (`Parameters.withoutControls`), the spectral radius of the
@@ -1971,8 +1975,10 @@ theorem control_reproduction_number (p : Parameters) (hp : p.IsAdmissible) :
         (dfe p) ∧
       ((jacobian p).IsHurwitz ↔ Rc p < 1) ∧
       (1 < Rc p → ∃ μ ∈ spectrum ℂ ((jacobian p).map (algebraMap ℝ ℂ)), 0 < μ.re)) ∧
-    (Rc p < 1 → ∃ δ K α : ℝ, 0 < δ ∧ 0 < K ∧ 0 < α ∧ ∀ x, IsSolution p x →
-      ‖x 0 - dfe p‖ < δ → ∀ t, 0 ≤ t → ‖x t - dfe p‖ ≤ K * Real.exp (-(α * t)) * ‖x 0 - dfe p‖) ∧
+    (Rc p < 1 → ∃ δ K α : ℝ, 0 < δ ∧ 0 < K ∧ 0 < α ∧ ∀ x₀, ‖x₀ - dfe p‖ < δ →
+      (∃ x, IsSolution p x ∧ x 0 = x₀) ∧
+      ∀ x, IsSolution p x → x 0 = x₀ → ∀ t, 0 ≤ t →
+        ‖x t - dfe p‖ ≤ K * Real.exp (-(α * t)) * ‖x₀ - dfe p‖) ∧
     (1 < Rc p → ∃ ε > 0, ∀ δ > 0, ∃ x₀ ∈ feasibleRegion p, ‖x₀ - dfe p‖ < δ ∧
       ∀ x, IsSolution p x → x 0 = x₀ → ∃ t, 0 ≤ t ∧ ε ≤ ‖x t - dfe p‖) ∧
     (Rc p ≤ 1 →
@@ -2018,8 +2024,16 @@ theorem control_reproduction_number (p : Parameters) (hp : p.IsAdmissible) :
     exact NextGenerationMatrix.exists_re_pos_jacobian_of_one_lt_R0 (crossBlock p)
       (uninfectedBlock p) hF hV (by rwa [R0_eq_Rc hp])
   · intro hRc
-    exact NextGenerationMatrix.globalSolution_decay_of_R0_lt_one (field_dfe hμ hε)
-      (hasFDerivAt_field_dfe p) hF hV hD (by rwa [R0_eq_Rc hp])
+    have hJ : (jacobian p).IsHurwitz := by
+      rw [jacobian, NextGenerationMatrix.isHurwitz_fromBlocks_zero₁₂_iff, and_iff_left hD,
+        NextGenerationMatrix.isHurwitz_sub_iff_R0_lt_one hF hV, R0_eq_Rc hp]
+      exact hRc
+    obtain ⟨δ, K, α, hδ, hK, hα, h⟩ :=
+      MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt
+        (field_dfe hμ hε) (hasFDerivAt_field_dfe p) hJ (field_contDiff p).contDiffAt
+    refine ⟨δ, K, α, hδ, hK, hα, fun x₀ hx₀ => ⟨?_, (h x₀ hx₀).2⟩⟩
+    obtain ⟨x, hx0, hx⟩ := (h x₀ hx₀).1
+    exact ⟨x, hx, hx0⟩
   · obtain ⟨C, hC, hCx⟩ := exists_norm_sub_dfe_le hp hRc
     intro ε hε0
     refine ⟨ε / (2 * C), by positivity, fun x hx h0 hδ t ht => ?_⟩
