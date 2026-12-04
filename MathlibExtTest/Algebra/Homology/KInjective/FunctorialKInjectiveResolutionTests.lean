@@ -226,7 +226,8 @@ private theorem nonsplitDifferential_sq (n : ℤ) :
     nonsplitDifferential n ≫ nonsplitDifferential (n + 1) = 0 := by
   by_cases h0 : n = 0
   · subst n
-    simpa [nonsplitDifferential, nonsplitTerm, id] using doubleInt_comp_modTwo
+    change doubleInt ≫ modTwo = 0
+    exact doubleInt_comp_modTwo
   by_cases h1 : n = 1
   · subst n
     simp [nonsplitDifferential]
@@ -239,12 +240,12 @@ def nonsplitAcyclicComplex : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
 private theorem nonsplit_d_zero : nonsplitAcyclicComplex.d 0 1 = doubleInt := by
   change CochainComplex.of.d nonsplitTerm nonsplitDifferential 0 (0 + 1) = doubleInt
   rw [CochainComplex.of_d]
-  simp [nonsplitDifferential, id]
+  rfl
 
 private theorem nonsplit_d_one : nonsplitAcyclicComplex.d 1 2 = modTwo := by
   change CochainComplex.of.d nonsplitTerm nonsplitDifferential 1 (1 + 1) = modTwo
   rw [CochainComplex.of_d]
-  simp [nonsplitDifferential, id]
+  rfl
 
 private theorem nonsplit_d_two : nonsplitAcyclicComplex.d 2 3 = 0 := by
   change CochainComplex.of.d nonsplitTerm nonsplitDifferential 2 (2 + 1) = 0
