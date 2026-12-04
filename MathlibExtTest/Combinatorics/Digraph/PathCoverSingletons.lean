@@ -19,8 +19,8 @@ namespace MathlibExtTest.Combinatorics.Digraph.PathCoverSingletons
 open MathlibExt.Combinatorics.Digraph.PathCoverWanted _root_.Digraph
 
 /-- **Maximum-weight matchings exist.** For every digraph on a finite vertex set, some matching
-of `B^ε` has the largest weight among all matchings, so the hypotheses of
-`Digraph.minPathCover_of_maxWeightMatching` can be met. -/
+of `B^ε` has the largest weight among all matchings, so for every finite transitive DAG the
+hypotheses of `Digraph.minPathCover_of_maxWeightMatching` can be met. -/
 private theorem exists_maxWeightMatching {V : Type*} [Fintype V] (D : Digraph V) :
     ∃ M : D.doubleCoverWithSelfEdges.Subgraph, M.IsMatching ∧
       ∀ M' : D.doubleCoverWithSelfEdges.Subgraph, M'.IsMatching →

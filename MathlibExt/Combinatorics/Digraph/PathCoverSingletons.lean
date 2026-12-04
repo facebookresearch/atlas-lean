@@ -31,9 +31,11 @@ components.
 
 O'Neil and Emrich prove that for a maximum-weight matching these components form a minimum path
 cover of `D` that has, among minimum path covers, the most paths with a single vertex. Together
-the `n` light edges weigh less than one arc edge, so a maximum-weight matching uses as many arc
-edges as a maximum matching of the unweighted bipartite graph, which leaves `n` minus that many
-paths; the light edges then isolate as many vertices as possible.
+the `n` light edges `x_l x_r` weigh less than one arc edge, so the arc edges of a maximum-weight
+matching form a maximum matching of the bipartite graph of arc edges, before the edges `x_l x_r`
+are inserted. The number of components is then `n` minus the size of that matching, the fewest
+paths a path cover can have, and the light edges isolate as many vertices as possible among such
+covers.
 
 ## Main definitions
 
@@ -44,9 +46,10 @@ paths; the light edges then isolate as many vertices as possible.
 
 ## Main results
 
-* `Digraph.minPathCover_of_maxWeightMatching`: for a maximum-weight matching of `B^ε`, the
-  contracted components form a path cover of `D` with `minPathCoverSize D` paths, and no path
-  cover with `minPathCoverSize D` paths has more single-vertex paths.
+* `Digraph.minPathCover_of_maxWeightMatching`: for a finite transitive DAG `D` and a
+  maximum-weight matching of `B^ε`, the contracted components form a path cover of `D` with
+  `minPathCoverSize D` paths, and no path cover with `minPathCoverSize D` paths has more
+  single-vertex paths.
 
 ## References
 
@@ -66,9 +69,10 @@ variable {V : Type*}
 /-- **Bipartite graph with light self-edges.** For a digraph $D$ on $V$, the graph $B^\varepsilon$
 on $V \oplus V$ has a left copy $x_l$ (`Sum.inl x`) and a right copy $x_r$ (`Sum.inr x`) of every
 vertex $x$, and joins $x_l$ to $y_r$ when $D$ has an arc $x \to y$ or $x = y$ (O'Neil and Emrich,
-*BMC Genomics* 13 (Suppl 2) (2012) S4, Methods, "Minimum coloring"). Its edges $x_l y_r$ with an
-arc $x \to y$ carry weight $1$ and its edges $x_l x_r$ weight $1 / (n + 1)$
-(`Digraph.matchingWeight`). -/
+*BMC Genomics* 13 (Suppl 2) (2012) S4, Methods, "Minimum coloring"). It therefore has the edge
+$x_l x_r$ for every vertex $x$, and a loop $x \to x$ of $D$ adds no other edge. For finite $V$
+with $n$ elements, `Digraph.matchingWeight` gives weight $1$ to the edges $x_l y_r$ with $x \ne y$
+and weight $1 / (n + 1)$ to the edges $x_l x_r$. -/
 def doubleCoverWithSelfEdges (D : Digraph V) : SimpleGraph (V ⊕ V) where
   Adj
     | .inl u, .inr v => D.Adj u v ∨ u = v
@@ -91,9 +95,9 @@ open Classical in
 /-- **Components of a contracted matching.** For a digraph $D$ on a finite set $V$ and a subgraph
 $M$ of $B^\varepsilon$ (`Digraph.doubleCoverWithSelfEdges`), contracting the two copies $x_l$ and
 $x_r$ of each vertex $x$ gives the graph on $V$ that joins $x \ne y$ when $M$ has the edge
-$x_l y_r$ or the edge $y_l x_r$; this is the family of the vertex sets of its connected
-components (O'Neil and Emrich, *BMC Genomics* 13 (Suppl 2) (2012) S4, Methods, "Minimum
-coloring", Theorem 1). -/
+$x_l y_r$ or the edge $y_l x_r$, and `Digraph.contractedComponents M` is the family of the vertex
+sets of the connected components of that graph (O'Neil and Emrich, *BMC Genomics* 13 (Suppl 2)
+(2012) S4, Methods, "Minimum coloring", Theorem 1). -/
 noncomputable def contractedComponents [Fintype V] {D : Digraph V}
     (M : D.doubleCoverWithSelfEdges.Subgraph) : Finset (Finset V) :=
   Finset.univ.image fun x =>
@@ -166,7 +170,8 @@ private theorem matchingWeight_ofPairs [Fintype V] (F : Finset (V × V))
   simp [ofPairs_adj]
 
 open Classical in
-/-- The weight of a matching splits into its arc edges and its self-edges. -/
+/-- The weight of a subgraph of `B^ε` is the number of its edges `x_l y_r` with `x ≠ y` plus
+`1 / (n + 1)` times the number of its edges `x_l x_r`. -/
 private theorem matchingWeight_eq [Fintype V] (M : D.doubleCoverWithSelfEdges.Subgraph) :
     matchingWeight M =
       ((Finset.univ.filter fun p : V × V => M.Adj (.inl p.1) (.inr p.2) ∧ p.1 ≠ p.2).card : ℚ) +
@@ -214,7 +219,8 @@ private theorem rank_lt [Fintype V] (hD : IsTransitiveDAG D) {u v : V} (h : D.Ad
 
 /-! ### Components of a contracted matching -/
 
-/-- The arc edges of a matching, as a relation on `V`. -/
+/-- The heavy edges of a subgraph of `B^ε`, its edges `x_l y_r` with `x ≠ y`, as a relation on
+`V`. -/
 private def heavy (M : D.doubleCoverWithSelfEdges.Subgraph) (u v : V) : Prop :=
   M.Adj (.inl u) (.inr v) ∧ u ≠ v
 
@@ -231,7 +237,7 @@ private theorem fromRel_adj_iff {M : D.doubleCoverWithSelfEdges.Subgraph} {u v :
     · exact ⟨hne, Or.inl h⟩
     · exact ⟨hne.symm, Or.inr h⟩
 
-/-- Two vertices of one component are joined by a chain of arc edges, in one direction. -/
+/-- Two vertices of one component are joined by a chain of heavy edges, in one direction. -/
 private theorem reflTransGen_of_reachable {M : D.doubleCoverWithSelfEdges.Subgraph}
     (hM : M.IsMatching) {u w : V}
     (h : (SimpleGraph.fromRel fun u v => M.Adj (.inl u) (.inr v)).Reachable u w) :
@@ -319,7 +325,8 @@ private theorem isPathCover_contractedComponents [Fintype V] (hD : IsTransitiveD
     simp
 
 open Classical in
-/-- A matching with `k` arc edges leaves at most `n - k` contracted components. -/
+/-- In a transitive DAG, a matching with `k` heavy edges leaves at most `n - k` contracted
+components. -/
 private theorem card_contractedComponents_add_le [Fintype V] (hD : IsTransitiveDAG D)
     {M : D.doubleCoverWithSelfEdges.Subgraph} (hM : M.IsMatching) :
     (contractedComponents M).card +
