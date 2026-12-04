@@ -1,4 +1,6 @@
 # FitzHugh–Nagumo model
+- [Deterministic noise in Nagumo nerve-fibre models](deterministic-noise-in-nagumo-nerve-fibre-models/README.md)
+- [GnRH pulse and surge generator](gnrh-pulse-and-surge-generator/README.md)
 
 ## The model
 
@@ -62,8 +64,8 @@
 - [Voltage rising after a pulse](is-rising-after-pulse.md)
 - [Voltage falling after a pulse](is-falling-after-pulse.md)
 - [Voltage field after a pulse from the voltage nullcline](v-field-pulse.md)
-- [Lower root of the post-pulse factor](pulse-root-low.md)
-- [Upper root of the post-pulse factor](pulse-root-high.md)
+- [Lower quadratic-formula expression of the post-pulse factor](pulse-root-low.md)
+- [Upper quadratic-formula expression of the post-pulse factor](pulse-root-high.md)
 - [For v² < 4, the two pulse roots are distinct](pulse-root-low-lt-pulse-root-high.md)
 - [On the voltage nullcline with v² ≤ 4, rising pulses form a window](is-rising-after-pulse-iff.md)
 - [On the voltage nullcline with v² ≤ 4, falling pulses avoid the window](is-falling-after-pulse-iff.md)
@@ -109,3 +111,5 @@
 - [For b, ε > 0, periodic orbits with post-pulse factor ≤ 0 are at rest](eq-rest-of-periodic.md)
 - [For b, ε > 0 and vr² ≥ 4, periodic solutions are at rest](eq-rest-of-periodic-of-four-le-sq.md)
 - [For b, ε > 0 and vr² ≤ 4, nonconstant periodic orbits enter the window](exists-mem-pulse-window-of-periodic.md)
+- [Travelling pulses in nerve models](travelling-pulses-in-nerve-models/README.md)
+- [Interspike intervals in the stochastic FitzHugh–Nagumo model](interspike-intervals-in-the-stochastic-fitzhugh-nagumo-model/README.md)

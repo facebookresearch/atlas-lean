@@ -119,11 +119,11 @@
 ## The steady-state current and its derivative
 
 - [Steady-state current–voltage relation I∞](steady-current.md)
-- [Derivative of the steady-state current](steady-current-deriv.md)
+- [Termwise derivative formula of the steady-state current](steady-current-deriv.md)
 
 ## Monotonicity of the squid steady-state current
 
-- [The squid steady-state current has positive slope for −12 ≤ V ≤ 115](steady-current-deriv-squid-pos.md)
+- [The squid I∞ termwise derivative formula is positive for −12 ≤ V ≤ 115](steady-current-deriv-squid-pos.md)
 - [The squid steady-state current increases strictly for −12 ≤ V ≤ 115](strict-mono-on-steady-current-squid.md)
 
 ## Uniqueness of the squid equilibrium
@@ -134,3 +134,5 @@
 - [The squid steady-state current vanishes at rest](steady-current-squid-zero.md)
 - [Rest is the only zero of the squid steady-state current](steady-current-squid-eq-zero-iff.md)
 - [The squid resting state is the only equilibrium](field-squid-eq-zero-iff.md)
+- [Cable theory of dendrites](cable-theory-of-dendrites/README.md)
+- [Hierarchical Markov models of modal gating](hierarchical-markov-models-of-modal-gating/README.md)

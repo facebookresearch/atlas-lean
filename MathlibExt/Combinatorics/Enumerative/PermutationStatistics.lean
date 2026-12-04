@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Classical permutation statistics
@@ -18,6 +19,7 @@ Statistics of a permutation `σ` of `Fin n` in one-line notation.
 
 * Left-to-right and right-to-left maxima and minima: `permLeftToRightMaxCount`,
   `permRightToLeftMaxCount`, `permLeftToRightMinCount`, `permRightToLeftMinCount`.
+* `permDescents` counts descents of adjacent entries.
 * Local statistics of three consecutive entries `σ i`, `σ (i + 1)`, `σ (i + 2)`: double ascents
   `σ i < σ (i + 1) < σ (i + 2)`, double descents `σ i > σ (i + 1) > σ (i + 2)`, peaks
   `σ i < σ (i + 1) > σ (i + 2)` and valleys `σ i > σ (i + 1) < σ (i + 2)`, as position predicates
@@ -27,6 +29,13 @@ Statistics of a permutation `σ` of `Fin n` in one-line notation.
 
 * `permDoubleAscents_add_permDoubleDescents_add_permPeaks_add_permValleys`: every position `i`
   with `i + 2 < n` is exactly one of the four, so the four counts sum to `n - 2`.
+
+## References
+
+* Dan Li and Sergey Kitaev, *King Permutations and Partially Ordered Patterns*,
+  INTEGERS 26 (2026), Article A59, pp. 1–18, Section 1 (extrema statistics).
+* Han, *Joint Distributions of 10 Classical Statistics over Permutations Avoiding Two Patterns of
+  Length 3*, INTEGERS 26 (2026), Article A18, Section 1 (local statistics).
 -/
 
 @[expose] public section
@@ -56,6 +65,21 @@ INTEGERS 26 (2026), Article A59, Section 1 (statistics). -/
 def permRightToLeftMaxCount (σ : Equiv.Perm (Fin n)) : ℕ :=
   (Finset.univ.filter fun i : Fin n => ∀ j : Fin n, i < j → σ j < σ i).card
 
+/-- The number of left-to-right maxima after reversing positions equals the original number of
+right-to-left maxima. -/
+theorem permLeftToRightMaxCount_rev (σ : Equiv.Perm (Fin n)) :
+    permLeftToRightMaxCount (Fin.revPerm.trans σ) = permRightToLeftMaxCount σ := by
+  unfold permLeftToRightMaxCount permRightToLeftMaxCount
+  apply Finset.card_equiv Fin.revPerm
+  intro i
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.trans_apply, Fin.revPerm_apply]
+  constructor
+  · intro h j hj
+    have hj' : j.rev < i := by simpa only [Fin.rev_rev] using Fin.rev_lt_rev.mpr hj
+    simpa only [Fin.rev_rev] using h j.rev hj'
+  · intro h j hj
+    exact h j.rev (Fin.rev_lt_rev.mpr hj)
+
 /-- **Number of left-to-right minima.** For a permutation $\sigma$ of $\{0, 1, \dots, n - 1\}$
 written in one-line notation, $\operatorname{lmin}(\sigma)$ is the number of positions $i$ such
 that $\sigma(i) < \sigma(j)$ for every position $j < i$, that is, the number of entries smaller
@@ -75,6 +99,17 @@ Source: Dan Li and Sergey Kitaev, *King Permutations and Partially Ordered Patte
 INTEGERS 26 (2026), Article A59, Section 1 (statistics). -/
 def permRightToLeftMinCount (σ : Equiv.Perm (Fin n)) : ℕ :=
   (Finset.univ.filter fun i : Fin n => ∀ j : Fin n, i < j → σ i < σ j).card
+
+/-! ### Descents -/
+
+/-- **Descent number of a permutation.** For a permutation $\sigma$ of $\{0, 1, \dots, n - 1\}$,
+$\operatorname{des}(\sigma)$ is the number of positions $i$ with $i + 1 < n$ and
+$\sigma(i + 1) < \sigma(i)$.
+
+Source: Han, *Joint Distributions of 10 Classical Statistics over Permutations
+Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Section 1 (`asc`, `des`). -/
+abbrev permDescents (σ : Equiv.Perm (Fin n)) : ℕ :=
+  (Finset.univ.filter fun i : Fin n => ∃ h : i.val + 1 < n, σ ⟨i.val + 1, h⟩ < σ i).card
 
 /-! ### Double ascents, double descents, peaks and valleys -/
 
