@@ -17,25 +17,31 @@ This file proves the verification half of the one-shot deviation principle for t
 games of `MathlibExt.GameTheory.PublicLotteryRepeatedGame`, with mixed actions, a public lottery
 and arbitrary behavior-strategy deviations.
 
-Fix a player `i`, a bounded function `v` on public histories (a promised value before the
-lottery) and a function `q` of histories and lottery outcomes (a promised value after the
-lottery) with `∑ ω, L ω * q h ω ≤ v h`. `oneShotValue G δ ρ i v h ω` is the expected normalized
-stage payoff of `ρ` at `(h, ω)` plus `δ` times the promised value `v` of the next history. If
-this is at most `q h ω` at every history and outcome, then the actual expected normalized payoff
-of `ρ` after `(h, ω)` is at most `q h ω`. The proof bounds the finite-horizon expectations by
-`v h + δ ^ T * B` by induction on the horizon and passes to the limit; boundedness of `v` gives
-continuity at infinity, so no optimality of `v` is assumed. With equalities in place of the
-inequalities, `v` and `q` are the actual values of `ρ`.
+Throughout, `0 ≤ δ < 1`. Fix a player `i`, a function `v` on public histories (a promised
+value before the lottery) that is bounded below, and a function `q` of histories and lottery
+outcomes (a promised value after the lottery) with `∑ ω, L ω * q h ω ≤ v h`.
+`oneShotValue G δ ρ i v h ω` is the expected normalized stage payoff of `ρ` at `(h, ω)` plus `δ`
+times the promised value `v` of the next history. If this is at most `q h ω` at every history and
+outcome, then the actual expected normalized payoff of `ρ` after `(h, ω)` is at most `q h ω`. The
+proof bounds the finite-horizon expectations by `v h + δ ^ T * B` by induction on the horizon and
+passes to the limit; `δ < 1` and the bound on `v` give continuity at infinity, so no optimality of
+`v` is assumed. With equalities in place of the inequalities and `v` bounded, `v` and `q` are the
+actual values of `ρ`.
+
+The range of `δ` matters: at `δ = 2`, in a game with one action and zero payoffs, the promises
+`-(1/2) ^ n` at histories of length `n` satisfy every hypothesis of the verification bound except
+`δ < 1`. At the empty history the actual payoff is `0`, above the promise `-1`.
 
 ## Main results
 
-* `valueAfter_le_of_oneShotValue_le`: promised values that no one-period choice improves bound
-  the actual expected payoff.
-* `value_eq_and_valueAfter_eq_of_oneShotValue_eq`: promised values that `ρ` attains in one
-  period are its actual expected payoffs.
-* `isSubgamePerfect_of_oneShot`: if a profile attains promised values and no one-period
-  deviation by any player at any history and lottery outcome improves on them, the profile is
-  subgame perfect and its values are the promised ones.
+* `valueAfter_le_of_oneShotValue_le`: for `0 ≤ δ < 1`, a lower bound on the before-draw promises
+  and the one-period inequalities give an upper bound on the actual after-draw payoff.
+* `value_eq_and_valueAfter_eq_of_oneShotValue_eq`: for `0 ≤ δ < 1`, if the before-draw promises
+  are bounded and the lottery-average and one-period equations hold, both promises equal the
+  corresponding payoffs of `ρ`.
+* `isSubgamePerfect_of_oneShot`: for `0 ≤ δ < 1`, suppose the before-draw promises are bounded,
+  both promise equations hold, and no one-period deviation improves the after-draw payoff at any
+  history and outcome. Then the profile is subgame perfect and attains its before-draw promises.
 
 ## References
 
@@ -78,8 +84,8 @@ private theorem horizonValueAfter_sub_oneShotValue (G : StrategicGame ι A) (L :
   refine Finset.sum_congr rfl fun a _ => ?_
   ring
 
-/-- **Verification by one-period bounds.** Let `v` be bounded below by `-B`, let
-`∑ ω, L ω * q h ω ≤ v h`, and suppose that at every history and outcome the one-shot value of
+/-- **Verification by one-period bounds.** Let `0 ≤ δ < 1`, let `v` be bounded below by `-B`,
+let `∑ ω, L ω * q h ω ≤ v h`, and suppose that at every history and outcome the one-shot value of
 `ρ` against `v` is at most `q h ω`. Then the expected normalized payoff of `ρ` after `(h, ω)` is
 at most `q h ω`. -/
 theorem valueAfter_le_of_oneShotValue_le (G : StrategicGame ι A) (L : StdSimplex ℝ Ω)
@@ -115,9 +121,10 @@ theorem valueAfter_le_of_oneShotValue_le (G : StrategicGame ι A) (L : StdSimple
   exact le_of_tendsto_of_tendsto' (tendsto_horizonValueAfter G L hδ0 hδ1 ρ i h ω)
     (tendsto_add_pow_succ_mul hδ0 hδ1 (q h ω) B) fun T => hafter T (hT T) h ω
 
-/-- **Promised values that are attained are the actual values.** If `v` is bounded,
-`∑ ω, L ω * q h ω = v h`, and the one-shot value of `ρ` against `v` equals `q h ω` everywhere,
-then `v` and `q` are the expected normalized payoffs of `ρ` before and after the lottery. -/
+/-- **Promised values that are attained are the actual values.** Let `0 ≤ δ < 1`. If `v` is
+bounded, `∑ ω, L ω * q h ω = v h`, and the one-shot value of `ρ` against `v` equals `q h ω`
+everywhere, then `v` and `q` are the expected normalized payoffs of `ρ` before and after the
+lottery. -/
 theorem value_eq_and_valueAfter_eq_of_oneShotValue_eq (G : StrategicGame ι A)
     (L : StdSimplex ℝ Ω) {δ B : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (ρ : Profile A Ω) (i : ι)
     (v : History A Ω → ℝ) (q : History A Ω → Ω → ℝ) (hv : ∀ h, ∑ ω, L.weights ω * q h ω = v h)
@@ -158,11 +165,12 @@ theorem value_eq_and_valueAfter_eq_of_oneShotValue_eq (G : StrategicGame ι A)
   · exact tendsto_nhds_unique (tendsto_horizonValueAfter G L hδ0 hδ1 ρ i h ω)
       (hlim (q h ω) _ 1 fun T => hafter T (hT T) h ω)
 
-/-- **One-shot verification of subgame perfection.** Suppose that for every player `i` the
-bounded promised values `v i` and `q i` satisfy `∑ ω, L ω * q i h ω = v i h`, that the profile
-`σ` attains them in one period, and that no one-period deviation `update σ i τ` of player `i`
-at any history and lottery outcome beats them. Then `σ` is subgame perfect against arbitrary
-behavior-strategy deviations and `v i` is its expected normalized payoff. -/
+/-- **One-shot verification of subgame perfection.** Let `0 ≤ δ < 1`. Suppose that for every
+player `i` the before-draw promises satisfy `|v i h| ≤ B i` at every history, their after-draw
+counterparts satisfy `∑ ω, L ω * q i h ω = v i h`, the profile `σ` attains `q i h ω` in one
+period, and no one-period deviation by `i` at any history and lottery outcome beats `q i h ω`.
+Then `σ` is subgame perfect against arbitrary behavior-strategy deviations, and `v i h` is its
+expected normalized payoff before the draw at `h`. -/
 theorem isSubgamePerfect_of_oneShot (G : StrategicGame ι A) (L : StdSimplex ℝ Ω) {δ : ℝ}
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (σ : Profile A Ω) (v : ι → History A Ω → ℝ)
     (q : ι → History A Ω → Ω → ℝ) (B : ι → ℝ)
