@@ -461,8 +461,8 @@ variable {Pstar : S × A → Measure S} {Rstar : S × A → Measure unitInterval
   {P : Fin K → S × A → Measure S} {R : Fin K → S × A → Measure unitInterval}
   {φ : S × A → StdSimplex ℝ (Fin d)}
 
--- At a pair `x` and parameters `W, W' ∈ 𝒲₀`, the two total variation norms of the objective move by
--- at most `4 ∑_{k, j} |W_{kj} - W'_{kj}|`.
+-- For base laws that are probability measures, at a pair `x` and parameters `W, W' ∈ 𝒲₀`, the
+-- two total variation norms of the objective move by at most `4 ∑_{k, j} |W_{kj} - W'_{kj}|`.
 private theorem objective_term_le (hP : ∀ k x, IsProbabilityMeasure (P k x))
     (hR : ∀ k x, IsProbabilityMeasure (R k x)) {W W' : Matrix (Fin K) (Fin d) ℝ}
     (hW : W ∈ combinationParams K d) (hW' : W' ∈ combinationParams K d) (x : S × A) :
@@ -498,7 +498,8 @@ private theorem objective_term_le (hP : ∀ k x, IsProbabilityMeasure (P k x))
       (add_le_add le_rfl ((tvDist_sum_smul_le w' w fun k => hR k x).trans hD))
   linarith
 
--- Each term of the objective at `W ∈ 𝒲₀` is at most `4`.
+-- For true and base laws that are probability measures, each term of the objective at `W ∈ 𝒲₀`
+-- is at most `4`.
 private theorem objective_term_le_four (hPstar : ∀ x, IsProbabilityMeasure (Pstar x))
     (hRstar : ∀ x, IsProbabilityMeasure (Rstar x)) (hP : ∀ k x, IsProbabilityMeasure (P k x))
     (hR : ∀ k x, IsProbabilityMeasure (R k x)) {W : Matrix (Fin K) (Fin d) ℝ}
@@ -510,10 +511,13 @@ private theorem objective_term_le_four (hPstar : ∀ x, IsProbabilityMeasure (Ps
   have hR2 : tvDist (Rstar x) (combinedLaw R φ W x) ≤ 2 := tvDist_le_add.trans (by simp; norm_num)
   linarith
 
+-- The objective is nonnegative.
 private theorem combinationObjective_nonneg (W : Matrix (Fin K) (Fin d) ℝ) :
     0 ≤ combinationObjective Pstar Rstar P R φ W :=
   Real.iSup_nonneg fun _ => add_nonneg tvDist_nonneg tvDist_nonneg
 
+-- For true and base laws that are probability measures and `W ∈ 𝒲₀`, each term of the objective
+-- is at most the objective.
 private theorem le_combinationObjective (hPstar : ∀ x, IsProbabilityMeasure (Pstar x))
     (hRstar : ∀ x, IsProbabilityMeasure (Rstar x)) (hP : ∀ k x, IsProbabilityMeasure (P k x))
     (hR : ∀ k x, IsProbabilityMeasure (R k x)) {W : Matrix (Fin K) (Fin d) ℝ}
@@ -525,7 +529,8 @@ private theorem le_combinationObjective (hPstar : ∀ x, IsProbabilityMeasure (P
   rintro _ ⟨y, rfl⟩
   exact objective_term_le_four hPstar hRstar hP hR hW y
 
--- The objective moves by at most `4 ∑_{k, j} |W_{kj} - W'_{kj}|` between `W, W' ∈ 𝒲₀`.
+-- For true and base laws that are probability measures, the objective moves by at most
+-- `4 ∑_{k, j} |W_{kj} - W'_{kj}|` between `W, W' ∈ 𝒲₀`.
 private theorem combinationObjective_le_add (hPstar : ∀ x, IsProbabilityMeasure (Pstar x))
     (hRstar : ∀ x, IsProbabilityMeasure (Rstar x)) (hP : ∀ k x, IsProbabilityMeasure (P k x))
     (hR : ∀ k x, IsProbabilityMeasure (R k x)) {W W' : Matrix (Fin K) (Fin d) ℝ}
@@ -537,7 +542,7 @@ private theorem combinationObjective_le_add (hPstar : ∀ x, IsProbabilityMeasur
   refine (objective_term_le (Pstar := Pstar) (Rstar := Rstar) hP hR hW hW' x).trans ?_
   exact add_le_add (le_combinationObjective hPstar hRstar hP hR hW' x) le_rfl
 
--- The objective is continuous on `𝒲₀`.
+-- For true and base laws that are probability measures, the objective is continuous on `𝒲₀`.
 private theorem continuousOn_combinationObjective (hPstar : ∀ x, IsProbabilityMeasure (Pstar x))
     (hRstar : ∀ x, IsProbabilityMeasure (Rstar x)) (hP : ∀ k x, IsProbabilityMeasure (P k x))
     (hR : ∀ k x, IsProbabilityMeasure (R k x)) :
@@ -597,7 +602,8 @@ theorem exists_isMinOn_combinationObjective [NeZero K]
     combinationParams_nonempty (continuousOn_combinationObjective hPstar hRstar hP hR)
   exact ⟨Wstar, hWstar, hmin, (combinationError_eq_of_isMinOn hWstar hmin).symm⟩
 
--- The objective vanishes at `W ∈ 𝒲₀` exactly when `M* = M(W)`.
+-- For true and base laws that are probability measures, the objective vanishes at `W ∈ 𝒲₀`
+-- exactly when `M* = M(W)`.
 private theorem combinationObjective_eq_zero_iff (hPstar : ∀ x, IsProbabilityMeasure (Pstar x))
     (hRstar : ∀ x, IsProbabilityMeasure (Rstar x)) (hP : ∀ k x, IsProbabilityMeasure (P k x))
     (hR : ∀ k x, IsProbabilityMeasure (R k x)) {W : Matrix (Fin K) (Fin d) ℝ}
