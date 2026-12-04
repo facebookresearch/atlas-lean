@@ -23,10 +23,14 @@ with no auxiliary variables. Species `0` grows logistically and suppresses speci
 `x₁(t) = x₁ eᵗ / (D(t) (D(t) + x₁ (eᵗ - 1)))`. Its ergodic measures are exactly the Dirac masses
 at the equilibria `(0, 0)`, `(1, 0)` and `(0, 1)`, so `𝒮 = {∅, {0}, {1}}`, the sign table is
 `r(∅) = (+, +)`, `r({0}) = (0, -)`, `r({1}) = (+, 0)`, (A3a) and (A3b) hold, and the invasion
-graph has exactly the edges `∅ → {0}`, `∅ → {1}` and `{1} → {0}`. The non-edges `{0} → {1}`
-(the second condition fails), `{0} → ∅` and `{1} → ∅` (the third fails) and the loops (the
-first fails) check each condition of the definition. Finally the edge criterion applies to the
-trajectory along the `x₀`-axis from `(0, 0)` to `(1, 0)`. -/
+graph has exactly the edges `∅ → {0}`, `∅ → {1}` and `{1} → {0}`. Among the non-edges,
+`{0} → {1}` fails the second and the third condition, `{0} → ∅` and `{1} → ∅` fail only the third,
+and the loops fail only the first. Finally the edge criterion applies to the trajectory along the
+`x₀`-axis from `(0, 0)` to `(1, 0)`.
+
+A second community, `still`, in which nothing changes (`f = 0`, `g = 0`, solved by the identity
+semiflow), has a pair `∅ → {0}` of subcommunities that meets the first and the third condition but
+not the second, as `r₀(∅) = 0`; so it is no edge. -/
 
 open MeasureTheory Set Filter Topology MathlibExt.Dynamics.Ergodic Real
 open scoped NNReal ENNReal
@@ -368,25 +372,26 @@ theorem eq_dirac_of_ae_eq {μ : Measure lv.K} [IsProbabilityMeasure μ] {p : lv.
     exact hxp ▸ hx
 
 /-- The increasing function `v ↦ v / (1 + v)` of `v ≥ 0`. -/
-noncomputable def sq (v : ℝ) : ℝ := v / (1 + v)
+noncomputable def squash (v : ℝ) : ℝ := v / (1 + v)
 
-theorem sq_le_sq {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : sq a ≤ sq b := by
-  unfold sq
+theorem squash_le_squash {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : squash a ≤ squash b := by
+  unfold squash
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith
 
-theorem eq_of_sq_eq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : sq a = sq b) : a = b := by
-  unfold sq at h
+theorem eq_of_squash_eq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : squash a = squash b) :
+    a = b := by
+  unfold squash at h
   rw [div_eq_div_iff (by linarith) (by linarith)] at h
   linarith
 
-theorem abs_sq_le_one {a : ℝ} (ha : 0 ≤ a) : |sq a| ≤ 1 := by
-  unfold sq
+theorem abs_squash_le_one {a : ℝ} (ha : 0 ≤ a) : |squash a| ≤ 1 := by
+  unfold squash
   rw [abs_of_nonneg (div_nonneg ha (by linarith)), div_le_one (by linarith)]
   linarith
 
-theorem continuous_sq_comp {h : lv.K → ℝ} (hh : Continuous h) (h0 : ∀ z, 0 ≤ h z) :
-    Continuous fun z => sq (h z) :=
+theorem continuous_squash_comp {h : lv.K → ℝ} (hh : Continuous h) (h0 : ∀ z, 0 ≤ h z) :
+    Continuous fun z => squash (h z) :=
   hh.div (continuous_const.add hh) fun z => by linarith [h0 z]
 
 theorem X0_one_sub_one (x₀ : ℝ) (hx : 0 ≤ x₀) : X0 x₀ 1 - 1 = (x₀ - 1) / D x₀ 1 := by
@@ -410,19 +415,20 @@ theorem abs_X0_sub_one {x₀ : ℝ} (hx : 0 ≤ x₀) :
 theorem species0_eq_one {μ : Measure lv.K} [IsProbabilityMeasure μ]
     (hμ : ∀ t, MeasurePreserving (lvFlow t) μ μ) (hpos : ∀ᵐ z ∂μ, 0 < lv.density 0 z) :
     ∀ᵐ z ∂μ, lv.density 0 z = 1 := by
-  set W : lv.K → ℝ := fun z => sq |lv.density 0 z - 1|
+  set W : lv.K → ℝ := fun z => squash |lv.density 0 z - 1|
   have hW : Continuous W :=
-    continuous_sq_comp (((lv.continuous_density 0).sub continuous_const).abs) fun z => abs_nonneg _
+    continuous_squash_comp (((lv.continuous_density 0).sub continuous_const).abs)
+      fun z => abs_nonneg _
   have hle : ∀ z, W (lvFlow 1 z) ≤ W z := fun z => by
     have hx := lv.density_nonneg 0 z
-    refine sq_le_sq (abs_nonneg _) ?_
+    refine squash_le_squash (abs_nonneg _) ?_
     rw [lvFlow_density0, NNReal.coe_one, abs_X0_sub_one hx]
     exact div_le_self (abs_nonneg _) (one_le_D hx zero_le_one)
-  have heq := ae_eq_of_ae_le (hμ 1) hW (fun z => abs_sq_le_one (abs_nonneg _))
+  have heq := ae_eq_of_ae_le (hμ 1) hW (fun z => abs_squash_le_one (abs_nonneg _))
     (ae_of_all _ hle)
   filter_upwards [heq, hpos] with z hz hzpos
   have hx := lv.density_nonneg 0 z
-  have h1 := eq_of_sq_eq (abs_nonneg _) (abs_nonneg _) hz
+  have h1 := eq_of_squash_eq (abs_nonneg _) (abs_nonneg _) hz
   rw [lvFlow_density0, NNReal.coe_one, abs_X0_sub_one hx] at h1
   have hD := one_lt_D_one hzpos
   have habs : |lv.density 0 z - 1| = 0 := by
@@ -435,9 +441,10 @@ theorem species0_eq_one {μ : Measure lv.K} [IsProbabilityMeasure μ]
 theorem species1_eq_one_of_species0_eq_zero {μ : Measure lv.K} [IsProbabilityMeasure μ]
     (hμ : ∀ t, MeasurePreserving (lvFlow t) μ μ) (h0 : ∀ᵐ z ∂μ, lv.density 0 z = 0)
     (hpos : ∀ᵐ z ∂μ, 0 < lv.density 1 z) : ∀ᵐ z ∂μ, lv.density 1 z = 1 := by
-  set W : lv.K → ℝ := fun z => sq |lv.density 1 z - 1|
+  set W : lv.K → ℝ := fun z => squash |lv.density 1 z - 1|
   have hW : Continuous W :=
-    continuous_sq_comp (((lv.continuous_density 1).sub continuous_const).abs) fun z => abs_nonneg _
+    continuous_squash_comp (((lv.continuous_density 1).sub continuous_const).abs)
+      fun z => abs_nonneg _
   -- on `x₀ = 0` species `1` is logistic
   have hform : ∀ z, lv.density 0 z = 0 →
       |lv.density 1 (lvFlow 1 z) - 1| = |lv.density 1 z - 1| / D (lv.density 1 z) 1 := by
@@ -454,12 +461,12 @@ theorem species1_eq_one_of_species0_eq_zero {μ : Measure lv.K} [IsProbabilityMe
     ring
   have hle : ∀ᵐ z ∂μ, W (lvFlow 1 z) ≤ W z := by
     filter_upwards [h0] with z hz
-    refine sq_le_sq (abs_nonneg _) ?_
+    refine squash_le_squash (abs_nonneg _) ?_
     rw [hform z hz]
     exact div_le_self (abs_nonneg _) (one_le_D (lv.density_nonneg 1 z) zero_le_one)
-  have heq := ae_eq_of_ae_le (hμ 1) hW (fun z => abs_sq_le_one (abs_nonneg _)) hle
+  have heq := ae_eq_of_ae_le (hμ 1) hW (fun z => abs_squash_le_one (abs_nonneg _)) hle
   filter_upwards [heq, hpos, h0] with z hz hzpos hz0
-  have h1 := eq_of_sq_eq (abs_nonneg _) (abs_nonneg _) hz
+  have h1 := eq_of_squash_eq (abs_nonneg _) (abs_nonneg _) hz
   rw [hform z hz0] at h1
   have hD := one_lt_D_one hzpos
   have habs : |lv.density 1 z - 1| = 0 := by
@@ -472,8 +479,8 @@ theorem species1_eq_one_of_species0_eq_zero {μ : Measure lv.K} [IsProbabilityMe
 theorem species1_eq_zero_of_species0_eq_one {μ : Measure lv.K} [IsProbabilityMeasure μ]
     (hμ : ∀ t, MeasurePreserving (lvFlow t) μ μ) (h1 : ∀ᵐ z ∂μ, lv.density 0 z = 1) :
     ∀ᵐ z ∂μ, lv.density 1 z = 0 := by
-  set W : lv.K → ℝ := fun z => sq (lv.density 1 z)
-  have hW : Continuous W := continuous_sq_comp (lv.continuous_density 1) (lv.density_nonneg 1)
+  set W : lv.K → ℝ := fun z => squash (lv.density 1 z)
+  have hW : Continuous W := continuous_squash_comp (lv.continuous_density 1) (lv.density_nonneg 1)
   have he : 1 < exp 1 := one_lt_exp_iff.2 one_pos
   -- on `x₀ = 1`, species `1` decays: `x₁(1) = x₁ / (e + x₁ (e - 1))`
   have hform : ∀ z, lv.density 0 z = 1 →
@@ -488,13 +495,13 @@ theorem species1_eq_zero_of_species0_eq_one {μ : Measure lv.K} [IsProbabilityMe
   have hle : ∀ᵐ z ∂μ, W (lvFlow 1 z) ≤ W z := by
     filter_upwards [h1] with z hz
     have hy := lv.density_nonneg 1 z
-    refine sq_le_sq (by rw [hform z hz]; positivity) ?_
+    refine squash_le_squash (by rw [hform z hz]; positivity) ?_
     rw [hform z hz]
     exact div_le_self hy (by nlinarith)
-  have heq := ae_eq_of_ae_le (hμ 1) hW (fun z => abs_sq_le_one (lv.density_nonneg 1 z)) hle
+  have heq := ae_eq_of_ae_le (hμ 1) hW (fun z => abs_squash_le_one (lv.density_nonneg 1 z)) hle
   filter_upwards [heq, h1] with z hz hz1
   have hy := lv.density_nonneg 1 z
-  have h2 := eq_of_sq_eq (by rw [hform z hz1]; positivity) hy hz
+  have h2 := eq_of_squash_eq (by rw [hform z hz1]; positivity) hy hz
   rw [hform z hz1] at h2
   have hQ : 0 < exp 1 + lv.density 1 z * (exp 1 - 1) := by nlinarith
   rw [div_eq_iff hQ.ne'] at h2
@@ -668,7 +675,8 @@ theorem adj_one_zero : (lv.invasionGraph lvFlow).Adj ⟨{1}, mem_one⟩ ⟨{0}, 
     rw [invasionSign_zero_1]
     decide
 
-/-- No edge `{0} → {1}`: the second condition fails, as `r₁({0}) < 0`. -/
+/-- No edge `{0} → {1}`: the second condition fails, as `r₁({0}) < 0` (the third fails too, as
+`r₀({1}) > 0`). -/
 theorem not_adj_zero_one : ¬ (lv.invasionGraph lvFlow).Adj ⟨{0}, mem_zero⟩ ⟨{1}, mem_one⟩ := by
   rintro ⟨-, h2, -⟩
   have := h2 1 (by decide)
@@ -731,8 +739,6 @@ theorem isCompact_square : IsCompact square :=
     fin_cases i
     · exact continuous_subtype_val.comp continuous_fst
     · exact continuous_subtype_val.comp continuous_snd, continuous_const⟩) _)
-
-
 
 theorem tendsto_exp_neg : Tendsto (fun t : ℝ => exp (-t)) atTop (𝓝 0) :=
   tendsto_exp_atBot.comp tendsto_neg_atTop_atBot
@@ -913,5 +919,68 @@ example : ∃ (hS : (∅ : Finset (Fin 2)) ∈ lv.subcommunities lvFlow)
   · rw [eq_of_mapClusterPt_of_tendsto hp (tendsto_γ zero_le_one tendsto_σ_atTop)]
     intro j
     fin_cases j <;> simp [density_pt0, density_pt1]
+
+/-! ### A community without dynamics: the second condition alone fails -/
+
+/-- A community in which nothing changes: `f₀ = f₁ = 0` and `g = 0`. -/
+noncomputable def still : EcologicalModel 2 E0 where
+  f _ _ := 0
+  g _ := 0
+  Y := univ
+
+/-- The identity semiflow of the state space of `still`. -/
+noncomputable abbrev stillFlow : Flow ℝ≥0 still.K := Flow.id ℝ≥0 still.K
+
+/-- Every state of `still` is at rest, so the identity semiflow solves its equations. -/
+theorem stillFlow_isSolutionSemiflow : still.IsSolutionSemiflow stillFlow := by
+  intro z t _
+  have hfield : still.field (stillFlow t.toNNReal z) = 0 := by
+    refine Prod.ext (funext fun i => ?_) rfl
+    simp [EcologicalModel.field, still]
+  rw [hfield]
+  exact hasDerivWithinAt_const t (Ici 0) (z : (Fin 2 → ℝ) × E0)
+
+/-- The state `(a, b)` of the state space of `still`. -/
+def stillPt (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : still.K :=
+  ⟨(![a, b], 0), fun i _ => by fin_cases i <;> simpa, mem_univ _⟩
+
+theorem still_speciesSupport_dirac {p : still.K} {S : Finset (Fin 2)} (hp : p ∈ still.face S) :
+    still.speciesSupport (Measure.dirac p) = S :=
+  still.speciesSupport_eq_of_measure_face_eq_one
+    (by rw [Measure.dirac_apply' _ (still.measurableSet_face S), indicator_of_mem hp, Pi.one_apply])
+
+theorem still_mem_empty : (∅ : Finset (Fin 2)) ∈ still.subcommunities stillFlow :=
+  ⟨by decide, _, isExtremeInvariant_dirac (fun _ => measurable_id) fun _ => rfl,
+    still_speciesSupport_dirac (p := stillPt 0 0 le_rfl le_rfl) fun j => by
+      fin_cases j <;> simp [stillPt, EcologicalModel.density]⟩
+
+theorem still_mem_zero : ({0} : Finset (Fin 2)) ∈ still.subcommunities stillFlow :=
+  ⟨by decide, _, isExtremeInvariant_dirac (fun _ => measurable_id) fun _ => rfl,
+    still_speciesSupport_dirac (p := stillPt 1 0 zero_le_one le_rfl) fun j => by
+      fin_cases j <;> simp [stillPt, EcologicalModel.density]⟩
+
+theorem still_growthRate (μ : Measure still.K) (i : Fin 2) : still.growthRate μ i = 0 :=
+  integral_zero _ _
+
+/-- Every invasion sign of `still` is `0`, as its growth rates vanish. -/
+theorem still_invasionSign (i : Fin 2) (S : Finset (Fin 2)) :
+    still.invasionSign stillFlow i S = 0 := by
+  unfold EcologicalModel.invasionSign
+  split_ifs <;> simp [still_growthRate]
+
+/-- The pair `∅ → {0}` of `still` meets the first condition (`∅ ≠ {0}`) and the third (no species
+is lost). -/
+example : (∅ : Finset (Fin 2)) ≠ {0} ∧
+    ∀ i ∈ (∅ : Finset (Fin 2)) \ {0}, still.invasionSign stillFlow i {0} < 0 :=
+  ⟨by decide, fun i hi => by simp at hi⟩
+
+/-- No edge `∅ → {0}` in `still`: the second condition fails, as `r₀(∅) = 0`. A definition without
+the second condition, or with `0 ≤ r_j(S)` in place of `0 < r_j(S)`, would have this edge. -/
+theorem still_not_adj_empty_zero :
+    ¬ (still.invasionGraph stillFlow).Adj ⟨∅, still_mem_empty⟩ ⟨{0}, still_mem_zero⟩ := by
+  rintro ⟨-, h2, -⟩
+  have := h2 0 (by decide)
+  rw [still_invasionSign] at this
+  exact lt_irrefl _ this
 
 end DomainsTest.Biology.Dynamics.InvasionGraph
