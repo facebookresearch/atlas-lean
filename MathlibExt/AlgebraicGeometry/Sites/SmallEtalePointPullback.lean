@@ -25,7 +25,7 @@ All abelian coefficients retain the universe `max u w`.
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits Opposite
+open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits Opposite
 
 universe u uA vA
 
@@ -82,8 +82,8 @@ def smallEtaleSkyscraperDirectImageIso.{w} {X Y : Scheme.{u}} {Ω : Type u}
         (smallEtaleBaseChange f).sheafPushforwardContinuous A
           Y.smallEtaleTopology X.smallEtaleTopology ≅
       (coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheafFunctor (A := A) := by
-  let Π : Type (max u w)ᵒᵖ ⥤ A ⥤ A := (piConst (C := A)).flip
-  let E := isoWhiskerRight (smallEtaleCoefficientFiberIso.{u, w} f s).op Π
+  let productFunctor : Type (max u w)ᵒᵖ ⥤ A ⥤ A := (piConst (C := A)).flip
+  let E := isoWhiskerRight (smallEtaleCoefficientFiberIso.{u, w} f s).op productFunctor
   let FF := fullyFaithfulSheafToPresheaf Y.smallEtaleTopology A
   exact (FF.whiskeringRight A).preimageIso
     ((Functor.flipFunctor Y.Etaleᵒᵖ A A).mapIso E)
@@ -98,18 +98,18 @@ theorem smallEtaleSkyscraperDirectImageIso_hom_app_π.{w}
     [HasColimitsOfSize.{max u w, max u w} A] (M : A) (V : Y.Etale)
     (x : (coefficientPointSmallEtale.{u, w} s).fiber.obj
       ((smallEtaleBaseChange f).obj V)) :
-    ((smallEtaleSkyscraperDirectImageIso.{u, w} f s A).hom.app M).hom.app (op V) ≫
+    ((smallEtaleSkyscraperDirectImageIso.{u, uA, vA, w} f s A).hom.app M).hom.app (op V) ≫
         Pi.π (fun (_ : (coefficientPointSmallEtale.{u, w} (s ≫ f)).fiber.obj V) ↦ M)
           ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) =
       Pi.π (fun (_ : (coefficientPointSmallEtale.{u, w} s).fiber.obj
         ((smallEtaleBaseChange f).obj V)) ↦ M) x := by
-  let Π : Type (max u w)ᵒᵖ ⥤ A ⥤ A := (piConst (C := A)).flip
-  let E := isoWhiskerRight (smallEtaleCoefficientFiberIso.{u, w} f s).op Π
+  let productFunctor : Type (max u w)ᵒᵖ ⥤ A ⥤ A := (piConst (C := A)).flip
+  let E := isoWhiskerRight (smallEtaleCoefficientFiberIso.{u, w} f s).op productFunctor
   let FF := fullyFaithfulSheafToPresheaf Y.smallEtaleTopology A
   have h := (FF.whiskeringRight A).map_preimage
     ((Functor.flipFunctor Y.Etaleᵒᵖ A A).mapIso E).hom
   have hV := NatTrans.congr_app (NatTrans.congr_app h M) (op V)
-  change ((smallEtaleSkyscraperDirectImageIso.{u, w} f s A).hom.app M).hom.app (op V) =
+  change ((smallEtaleSkyscraperDirectImageIso.{u, uA, vA, w} f s A).hom.app M).hom.app (op V) =
     Pi.map' ((smallEtaleCoefficientFiberIso.{u, w} f s).inv.app V) (fun _ ↦ 𝟙 M) at hV
   have he : (smallEtaleCoefficientFiberIso.{u, w} f s).inv.app V
       ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) = x := by
@@ -128,12 +128,12 @@ theorem smallEtaleSkyscraperDirectImageIso_inv_app_π.{w}
     [HasColimitsOfSize.{max u w, max u w} A] (M : A) (V : Y.Etale)
     (x : (coefficientPointSmallEtale.{u, w} s).fiber.obj
       ((smallEtaleBaseChange f).obj V)) :
-    ((smallEtaleSkyscraperDirectImageIso.{u, w} f s A).inv.app M).hom.app (op V) ≫
+    ((smallEtaleSkyscraperDirectImageIso.{u, uA, vA, w} f s A).inv.app M).hom.app (op V) ≫
         Pi.π (fun (_ : (coefficientPointSmallEtale.{u, w} s).fiber.obj
           ((smallEtaleBaseChange f).obj V)) ↦ M) x =
       Pi.π (fun (_ : (coefficientPointSmallEtale.{u, w} (s ≫ f)).fiber.obj V) ↦ M)
         ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) := by
-  let e := smallEtaleSkyscraperDirectImageIso.{u, w} f s A
+  let e := smallEtaleSkyscraperDirectImageIso.{u, uA, vA, w} f s A
   have hi : (e.inv.app M).hom.app (op V) ≫ (e.hom.app M).hom.app (op V) = 𝟙 _ := by
     have h := congrArg
       (fun a : (coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheaf M ⟶
@@ -141,7 +141,7 @@ theorem smallEtaleSkyscraperDirectImageIso_inv_app_π.{w}
           a.hom.app (op V)) (e.inv_hom_id_app M)
     exact h
   have h := congrArg (fun a ↦ (e.inv.app M).hom.app (op V) ≫ a)
-    (smallEtaleSkyscraperDirectImageIso_hom_app_π.{w} f s A M V x)
+    (smallEtaleSkyscraperDirectImageIso_hom_app_π.{u, uA, vA, w} f s A M V x)
   rw [← Category.assoc, hi, Category.id_comp] at h
   exact h.symm
 
@@ -156,7 +156,8 @@ def smallEtaleSkyscraperInverseImageMap.{w}
         ((coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheaf M) ⟶
       (coefficientPointSmallEtale.{u, w} s).skyscraperSheaf M :=
   ((smallEtaleInverseImageAbelianAdj.{u, w} f).homEquiv _ _).symm
-    ((smallEtaleSkyscraperDirectImageIso.{u, w} f s AddCommGrpCat.{max u w}).inv.app M)
+    ((smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
+      f s AddCommGrpCat.{max u w}).inv.app M)
 
 /-- The actual inverse-image unit followed by the direct image of this
 transpose is the inverse geometric-skyscraper comparison. -/
@@ -168,10 +169,12 @@ theorem smallEtaleSkyscraperInverseImageMap_unit_fac.{w}
         ((coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheaf M) ≫
         (smallEtaleDirectImageAbelian.{u, w} f).map
           (smallEtaleSkyscraperInverseImageMap.{u, w} f s M) =
-      (smallEtaleSkyscraperDirectImageIso.{u, w} f s AddCommGrpCat.{max u w}).inv.app M := by
+      (smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
+        f s AddCommGrpCat.{max u w}).inv.app M := by
   simpa only [smallEtaleSkyscraperInverseImageMap, Adjunction.homEquiv_apply] using
     ((smallEtaleInverseImageAbelianAdj.{u, w} f).homEquiv _ _).apply_symm_apply
-      ((smallEtaleSkyscraperDirectImageIso.{u, w} f s AddCommGrpCat.{max u w}).inv.app M)
+      ((smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
+        f s AddCommGrpCat.{max u w}).inv.app M)
 
 /-- The adjoint skyscraper map commutes with actual coefficient morphisms. -/
 @[reassoc]
@@ -187,7 +190,8 @@ theorem smallEtaleSkyscraperInverseImageMap_naturality.{w}
   apply ((smallEtaleInverseImageAbelianAdj.{u, w} f).homEquiv _ _).injective
   simp only [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right,
     smallEtaleSkyscraperInverseImageMap, Equiv.apply_symm_apply]
-  exact (smallEtaleSkyscraperDirectImageIso.{u, w} f s AddCommGrpCat.{max u w}).inv.naturality g
+  exact (smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
+    f s AddCommGrpCat.{max u w}).inv.naturality g
 
 /-- Inverse image followed by the geometric stalk is left adjoint to the
 skyscraper at the image point, through the actual direct-image comparison. -/
@@ -201,7 +205,8 @@ def smallEtaleInverseImageStalkAdj.{w} {X Y : Scheme.{u}} {Ω : Type u}
   ((smallEtaleInverseImageAbelianAdj.{u, w} f).comp
     ((coefficientPointSmallEtale.{u, w} s).skyscraperSheafAdjunction
       (A := AddCommGrpCat.{max u w}))).ofNatIsoRight
-    (smallEtaleSkyscraperDirectImageIso.{u, w} f s AddCommGrpCat.{max u w})
+    (smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
+      f s AddCommGrpCat.{max u w})
 
 /-- The stalk of inverse image is the original stalk at the image geometric
 point, obtained from the actual inverse-image and skyscraper adjunctions. -/
@@ -212,10 +217,10 @@ def smallEtaleInverseImageStalkIso.{w} {X Y : Scheme.{u}} {Ω : Type u}
           (A := AddCommGrpCat.{max u w}) ≅
       (coefficientPointSmallEtale.{u, w} (s ≫ f)).sheafFiber
         (A := AddCommGrpCat.{max u w}) :=
-  (smallEtaleInverseImageStalkAdj.{u, w} f s).
-    leftAdjointUniq
-      ((coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheafAdjunction
-        (A := AddCommGrpCat.{max u w}))
+  Adjunction.leftAdjointUniq
+    (smallEtaleInverseImageStalkAdj.{u, w} f s)
+    ((coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheafAdjunction
+      (A := AddCommGrpCat.{max u w}))
 
 /-- The stalk comparison carries the unit of the actual composed
 inverse-image/stalk adjunction to the native stalk unit at the image point. -/
@@ -256,7 +261,8 @@ theorem smallEtaleInverseImageStalkIso_toPresheafFiber.{w}
   let a := smallEtaleInverseImageAbelianAdj.{u, w} f
   let b := Φ.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
   let c := Ψ.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
-  let q := smallEtaleSkyscraperDirectImageIso.{u, w} f s AddCommGrpCat.{max u w}
+  let q := smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
+    f s AddCommGrpCat.{max u w}
   have h := Adjunction.homEquiv_leftAdjointUniq_hom_app
     (smallEtaleInverseImageStalkAdj.{u, w} f s) c F
   have hh : a.homEquiv F _ (b.homEquiv (L.obj F) _ (e.hom.app F)) ≫
