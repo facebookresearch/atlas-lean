@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism
+public import MathlibExt.GameTheory.MechanismDesign.VickreyWinner
 import Mathlib.Tactic.Linarith
 
 @[expose] public section
@@ -26,7 +27,12 @@ and they are different mechanisms.
   Dhangwatnotai, Roughgarden and Yan (2015, §2.2). Discarding is implemented by replacing a
   discarded bid with `-1` (`filteredBid`) and running the existing `vickreyWinner` /
   `vickreyPrice` on the result; `-1` is below every surviving bid only when the reserves are
-  nonnegative, and every theorem about the eager auction below assumes `0 ≤ r`.
+  nonnegative, so the theorems below that rely on filtering (including `eagerWinner_survives`,
+  `price_le_bid`, DSIC, IR, normalization, eager-lazy coincidence, and `revenue_nonneg`) assume
+  `0 ≤ r` (or `0 ≤ ρ`), whereas the structural and definitional lemmas (`eagerReserve_alloc`,
+  `eagerReserve_pay`, `eagerReserve_utility`, `reserve_le_price`, `bid_le_price`,
+  `filteredBid_update_of_ne`, `price_eq_of_wins`, `wins_of_price_lt`, `revenue_eq`,
+  `hasSurvivor_const_iff`, and `anonymousReserve_revenue_ge`) need no sign hypothesis.
 * **Lazy reserves** (`lazyReserve`): run the Vickrey auction on all bids, then sell to the
   Vickrey winner only if it clears its own reserve, at the larger of that reserve and the
   Vickrey price. This is the single-item VCG mechanism with lazy reserves of Dhangwatnotai,
@@ -73,44 +79,11 @@ namespace MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve
 
 open Finset
 
-/-! ### Facts about `vickreyWinner` and `vickreyPrice` -/
+/-! ### Facts about `vickreyPrice` -/
 
 section Vickrey
 
 variable {n : ℕ} [Nonempty (Fin n)]
-
-/-- **Characterization of the Vickrey winner.** `vickreyWinner b = i` iff bidder `i` has a
-highest bid and every lower index bids strictly less (least-index tie-break). -/
-theorem vickreyWinner_eq_iff (b : Fin n → ℝ) (i : Fin n) :
-    vickreyWinner b = i ↔ (∀ j, b j ≤ b i) ∧ ∀ j, j < i → b j < b i := by
-  constructor
-  · rintro rfl
-    refine ⟨vickreyWinner_max b, fun j hj => ?_⟩
-    by_contra hle
-    push Not at hle
-    have hjS : j ∈ Finset.univ.filter (fun k => ∀ l, b l ≤ b k) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ j, fun l => (vickreyWinner_max b l).trans hle⟩
-    have := Finset.min'_le _ _ hjS
-    exact absurd hj (not_lt_of_ge this)
-  · rintro ⟨hmax, hlt⟩
-    have hiS : i ∈ Finset.univ.filter (fun k => ∀ l, b l ≤ b k) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ i, hmax⟩
-    have hle : vickreyWinner b ≤ i := Finset.min'_le _ _ hiS
-    rcases lt_or_eq_of_le hle with h | h
-    · have h1 := hlt _ h
-      have h2 := vickreyWinner_max b i
-      exact absurd h2 (not_le_of_gt h1)
-    · exact h
-
-/-- **A strict maximum wins.** If bidder `i` bids strictly more than every other bidder,
-`i` is the Vickrey winner. -/
-theorem vickreyWinner_eq_of_forall_lt {b : Fin n → ℝ} {i : Fin n}
-    (h : ∀ j, j ≠ i → b j < b i) : vickreyWinner b = i := by
-  rw [vickreyWinner_eq_iff]
-  refine ⟨fun j => ?_, fun j hj => h j (ne_of_lt hj)⟩
-  by_cases hj : j = i
-  · rw [hj]
-  · exact (h j hj).le
 
 /-- Every bid other than the winner's is at most the Vickrey price. -/
 theorem le_vickreyPrice (b : Fin n → ℝ) {j : Fin n} (hj : j ≠ vickreyWinner b) :
