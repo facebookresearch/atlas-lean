@@ -26,16 +26,18 @@ In the interdependent security game `interdependentSecurityGame c L p q`, invest
 `i` the amount `p i * L i * r - c i`, where `r` is the probability that no contagion reaches `i`,
 so investing is a best response exactly when `c i ≤ p i * L i * r`. That probability never falls
 as more peers invest, so the best responses are monotone in the profile (the investment choices
-are strategic complements). Hence the iterated best responses from the all-unprotected profile
-climb to a pure Nash equilibrium, in at most as many rounds as there are players.
+are strategic complements). Hence the simultaneous best-response map `bestResponse`, which invests
+on ties, climbs from the all-unprotected profile to a pure Nash equilibrium, in at most as many
+rounds as there are players.
 
 For identical players with transmission probability `q₀`, the no-contagion probability when `k`
 others do not invest is `(1 - q₀) ^ k`, which gives the range of costs where all-invest and
 none-invest are both equilibria, and shows that, for a positive cost and a positive transmission
 probability, investing stops being dominant once there are enough players. A tax on non-investment
 above every investment cost makes investing strictly dominant, so that all-invest is the only Nash
-equilibrium and its point mass the only coarse correlated equilibrium. A coalition whose investment
-makes investing a best response for everyone else tips the game to all-invest.
+equilibrium and its point mass the only coarse correlated equilibrium. If the members of a
+coalition are held at investment and investing is then a best response for everyone else, the
+others' best responses reach all-invest in one round: the coalition tips the game.
 
 ## Main definitions
 
@@ -383,8 +385,9 @@ private theorem isNash_taxedGame_iff {c L : ι → ℝ≥0} (p : ι → Set.Icc 
     exact StrategicGame.isNash_of_forall_isStrictlyDominant _ _
       (isStrictlyDominant_taxedGame p q hτ)
 
--- Under the tax, a player's deviation to investing saves `0` if it already invests and the
--- positive taxed gain otherwise.
+-- Under a tax `τ`, a player's deviation to investing saves `0` if it already invests and the
+-- taxed gain `p i * L i * r - c i + τ` otherwise; that gain is positive when `c i < τ`
+-- (`taxed_gain_pos`).
 private theorem taxed_cost_sub_update_true (c L : ι → ℝ≥0) (p : ι → Set.Icc (0 : ℝ) 1)
     (q : ι → ι → Set.Icc (0 : ℝ) 1) (τ : ℝ) (i : ι) (s : ι → Bool) :
     (taxedGame c L p q τ).cost i s - (taxedGame c L p q τ).cost i (Function.update s i true) =
