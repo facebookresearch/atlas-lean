@@ -51,7 +51,7 @@ private theorem canonicalScale_native (r : ℤ) (a : ℚᵐᵒᵖ) :
     canonicalScale r a = r • a := by
   apply MulOpposite.unop_injective
   change r • a.unop = (r • a).unop
-  exact (map_zsmul (MulOpposite.opAddEquiv : ℚ ≃+ ℚᵐᵒᵖ).symm a r).symm
+  exact (map_zsmul (MulOpposite.opAddEquiv : ℚ ≃+ ℚᵐᵒᵖ).symm r a).symm
 
 private theorem canonical_tower (r : ℤ) (a : ℚᵐᵒᵖ) (x : U) :
     canonicalAct (canonicalScale r a) x = r • canonicalAct a x := by

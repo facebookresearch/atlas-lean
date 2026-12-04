@@ -52,7 +52,8 @@ theorem eulerianElement_mul_fin (n : ℕ) (i j : Fin (n + 1)) :
   have h := Algebra.finitePowerCombination_coefficients_mul (n + 1)
     (fun i : Fin (n + 1) => eulerianElement n i.val) (by
       intro a b
-      simpa only [Polynomial.finitePowerCombination, ← eulerianLambda_eq_sum] using
+      simpa only [Polynomial.finitePowerCombination,
+        Polynomial.finiteWeightedPowerCombination, ← eulerianLambda_eq_sum] using
         eulerianLambda_mul_nat n a b)
   exact h i j
 
