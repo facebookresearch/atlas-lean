@@ -81,8 +81,8 @@ theorem sum_le_sum_greedyPacking_of_card_eq_one (S : Fin n → Finset α) (v : F
     rw [hgroup, sum_singleton, ← (mem_filter.1 hj).2]
     exact hle j
 
-/-- The greedy allocation on singleton bundles is a packing of the largest value: its value is
-the greatest value of a packing. -/
+/-- If every bundle contains exactly one good and every bid value is nonnegative, the greedy
+packing attains the greatest total value among all feasible packings. -/
 theorem isGreatest_sum_greedyPacking_of_card_eq_one (S : Fin n → Finset α) (v : Fin n → K)
     (hS : ∀ i, (S i).card = 1) (hv : ∀ i, 0 ≤ v i) :
     IsGreatest ((fun T => ∑ j ∈ T, v j) '' {T | IsPacking S T})
@@ -91,7 +91,8 @@ theorem isGreatest_sum_greedyPacking_of_card_eq_one (S : Fin n → Finset α) (v
     rintro _ ⟨T, hT, rfl⟩
     exact sum_le_sum_greedyPacking_of_card_eq_one S v hS hv hT⟩
 
-/-- Optimality for bids `i` that each ask for the single good `g i`. -/
+/-- If bid `i` asks for the single good `g i` and every bid value is nonnegative, every feasible
+packing has total value at most that of the greedy packing. -/
 theorem sum_le_sum_greedyPacking_singleton (g : Fin n → α) (v : Fin n → K) (hv : ∀ i, 0 ≤ v i)
     {T : Finset (Fin n)} (hT : IsPacking (fun i => {g i}) T) :
     ∑ j ∈ T, v j ≤ ∑ w ∈ greedyPacking (fun i => {g i}) v, v w :=
