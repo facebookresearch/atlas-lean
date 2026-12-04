@@ -13,22 +13,23 @@ public import CSLibExt.Bioinformatics.Assembly.PileupPolishing
 /-!
 # Tests for fractional-depth pileup polishing
 
-Concrete checks over the DNA bases `A, C, G, T`, encoded as `0, 1, 2, 3 : Fin 4`. Pileup entries
-of explicit alignment columns (an insertion, a deletion, a leading insertion, an empty column), end
-trimming, covered positions and pileup entries at the boundaries of an alignment, and the read
-depth of a read with two alignments that both cover a position. The rule is checked at position
-`2`, whose assembly call is `C`, on read sets of gapless alignments: seven reads with `A`, one with
-`G` and one trimmed at `2` (the call changes to `A` under the default thresholds; the counts fall
-short of the depth); five reads with `A` (count equal to `n_min`, no change); seven `A` and three
-`G` (`G` between the thresholds blocks the change; with the fractions swapped `G` is both valid and
-invalid and still blocks it); eight `A` and two `G` (a count equal to `φ_inv d` is not invalid);
-seven `A`, two `G` and five trimmed reads (a count equal to `φ_val d` is not valid); sixteen `A`,
-five `G` and nine trimmed reads (counts just above `φ_val d` and just below `φ_inv d`); six reads
-aligned to two identical copies at `0` and `10` (fractional depth `3` at both copies, full count
-`6`, the call changes at both); and six such reads for each of two copies that differ at `2` and
-`12` (two valid entries, no change). Polishing a whole assembly applies an insertion and a
-deletion, changes three positions of another assembly, and leaves an assembly with low counts
-unchanged.
+Concrete checks over the DNA bases `A, C, G, T`, encoded as `0, 1, 2, 3 : Fin 4`. Pileup entries of
+explicit alignment columns (an insertion, a deletion, a leading insertion, an empty column), end
+trimming, covered positions and pileup entries at the boundaries of an alignment, and the read depth
+of a read with two alignments that both cover a position, where a position that trimming drops adds
+no depth. The rule is checked at position `2`, whose assembly call is `C`, on read sets of short
+alignments: seven reads with `A`, one with `G` and one trimmed at `2` (the call changes to `A` under
+the default thresholds; the trimmed read adds neither an entry nor depth, so the counts add up to
+the depth); five reads with `A` (count equal to `n_min`, no change); seven `A` and three `G` (`G`
+between the thresholds blocks the change; with the fractions swapped `G` is both valid and invalid
+and still blocks it; `G` blocks it also when it is the call); eight `A` and two `G` (a count equal
+to `φ_inv d` is not invalid); seven `A`, two `G`, two `T`, two `C` and one deletion (a count equal
+to `φ_val d` is not valid); sixteen `A`, five `G`, five `T` and four `C` (counts just above
+`φ_val d` and just below `φ_inv d`); six reads aligned to two identical copies at `0` and `10`
+(fractional depth `3` at both copies and none where trimming drops both entries, full count `6`, the
+call changes at both); and six such reads for each of two copies that differ at `2` and `12` (two
+valid entries, no change). Polishing a whole assembly applies an insertion and a deletion, changes
+three positions of another assembly, and leaves an assembly with low counts unchanged.
 -/
 
 @[expose] public section
@@ -109,7 +110,10 @@ example : readDepth tandem 2 = 1 := by decide +kernel
 
 example : readDepth tandem 0 = 1 / 2 := by decide +kernel
 
-example : readDepth tandem 7 = 1 / 2 := by decide +kernel
+example : readDepth tandem 5 = 1 / 2 := by decide +kernel
+
+-- The second alignment covers `7`, but trimming drops its entry there: no depth.
+example : readDepth tandem 7 = 0 := by decide +kernel
 
 example : readDepth tandem 8 = 0 := by decide +kernel
 
@@ -133,11 +137,13 @@ example : pileup uniq 2 = [[0], [2]] := by decide
 
 example : count uniq 2 [0] = 7 ∧ count uniq 2 [2] = 1 ∧ count uniq 2 [1] = 0 := by decide
 
-example : depth uniq 2 = 9 := by decide +kernel
+-- The trimmed read adds no depth at `2`.
+example : depth uniq 2 = 8 := by decide +kernel
 
-example : depth uniq 6 = 1 := by decide +kernel
+-- At `4` only `readG` keeps an entry; at `6` it is trimmed too.
+example : depth uniq 4 = 1 ∧ depth uniq 6 = 0 := by decide +kernel
 
--- The counts at `2` add up to `8 < 9 = d`: the trimmed read counts in the depth only.
+-- The counts at `2` add up to the depth `8`.
 example : ((pileup uniq 2).map fun ν => (count uniq 2 ν : ℚ)).sum = 8 := by decide +kernel
 
 example : IsValid .default uniq 2 [0] ∧ ¬IsInvalid .default uniq 2 [0] := by decide +kernel
@@ -172,6 +178,9 @@ example : ¬IsValid .default mid 2 [2] ∧ ¬IsInvalid .default mid 2 [2] := by 
 
 example : polishedCall .default mid 2 [1] = [1] := by decide +kernel
 
+-- The current call `G` is itself between the thresholds, so it is not invalid: no change.
+example : polishedCall .default mid 2 [2] = [2] := by decide +kernel
+
 -- With `φ_val = 1 / 5`, `φ_inv = 1 / 2` and `n_min = 1`, `G` is both valid and invalid: `A` is
 -- not the only valid entry, so the call is kept.
 example : IsValid ⟨1 / 5, 1 / 2, 1⟩ mid 2 [2] ∧ IsInvalid ⟨1 / 5, 1 / 2, 1⟩ mid 2 [2] := by
@@ -191,23 +200,39 @@ example : polishedCall .default edge 2 [1] = [1] := by decide +kernel
 -- With `φ_inv = 1 / 4`, the count `2` of `G` is below `φ_inv d = 5 / 2`.
 example : polishedCall ⟨1 / 2, 1 / 4, 5⟩ edge 2 [1] = [0] := by decide +kernel
 
-/-- Seven reads with `A`, two with `G` and five trimmed at `2`: `φ_val d = 7` exceeds `n_min`. -/
+/-- `G T T C G A` at `0`: entry `T` at `2`. -/
+def readT : List (ReadAlignment (Fin 4)) := [gl 0 [2, 3, 3, 1, 2, 0]]
+
+/-- `G T C C G A` at `0`: entry `C` at `2`. -/
+def readC : List (ReadAlignment (Fin 4)) := [gl 0 [2, 3, 1, 1, 2, 0]]
+
+/-- `G T - C G A` at `0`: the empty entry of a deletion at `2`. -/
+def readDel : List (ReadAlignment (Fin 4)) :=
+  [⟨0, [(some 2, some 2), (some 3, some 3), (some 0, none), (some 1, some 1), (some 2, some 2),
+    (some 0, some 0)]⟩]
+
+/-- Seven reads with `A`, two each with `G`, `T` and `C`, and one with a deletion at `2`:
+`φ_val d = 7` exceeds `n_min`. -/
 def high : List (List (ReadAlignment (Fin 4))) :=
-  List.replicate 7 readA ++ List.replicate 2 readG ++ List.replicate 5 readTrim
+  List.replicate 7 readA ++ List.replicate 2 readG ++ List.replicate 2 readT ++
+    List.replicate 2 readC ++ [readDel]
 
 example : depth high 2 = 14 ∧ count high 2 [0] = 7 := by decide +kernel
 
-example : ¬IsValid .default high 2 [0] ∧ IsInvalid .default high 2 [2] := by decide +kernel
+example : ¬IsValid .default high 2 [0] ∧ IsInvalid .default high 2 [2] ∧
+    IsInvalid .default high 2 [] := by
+  decide +kernel
 
 example : polishedCall .default high 2 [1] = [1] := by decide +kernel
 
 -- With `φ_val = 2 / 5`, the count `7` exceeds `φ_val d = 28 / 5`.
 example : polishedCall ⟨2 / 5, 1 / 5, 5⟩ high 2 [1] = [0] := by decide +kernel
 
-/-- Sixteen reads with `A`, five with `G` and nine trimmed at `2`: `d = 30`, `φ_val d = 15` and
-`φ_inv d = 6`. -/
+/-- Sixteen reads with `A`, five each with `G` and `T`, and four with `C`: `d = 30`,
+`φ_val d = 15` and `φ_inv d = 6`. -/
 def wide : List (List (ReadAlignment (Fin 4))) :=
-  List.replicate 16 readA ++ List.replicate 5 readG ++ List.replicate 9 readTrim
+  List.replicate 16 readA ++ List.replicate 5 readG ++ List.replicate 5 readT ++
+    List.replicate 4 readC
 
 example : depth wide 2 = 30 ∧ count wide 2 [0] = 16 ∧ count wide 2 [2] = 5 := by decide +kernel
 
@@ -231,6 +256,9 @@ example : AlignsOnceToEach repA {2, 12} ∧ ¬AlignsOnceToEach repA {2, 3, 12} :
 example : ¬AlignsOnceToEach readA {2, 12} ∧ ¬AlignsOnceToEach tandem {2, 4} := by decide
 
 example : readDepth repA 2 = 1 / 2 ∧ readDepth repA 12 = 1 / 2 := by decide +kernel
+
+-- Both alignments are trimmed at `4` and at `14`: no entry and no depth there.
+example : ¬AlignsOnceToEach repA {4, 14} ∧ readDepth repA 4 = 0 := by decide +kernel
 
 -- Depth `6 / 2 = 3` at each copy, while each copy counts all six entries.
 example : depth rep 2 = 3 ∧ depth rep 12 = 3 := by decide +kernel
