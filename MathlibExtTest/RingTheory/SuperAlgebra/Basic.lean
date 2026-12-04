@@ -17,7 +17,7 @@ not a supercommutative parity structure. -/
 
 noncomputable section
 
-namespace MathlibExtTest.SuperAlgebra
+namespace MathlibExtTest.SuperCommAlgebra
 
 local instance : Invertible (2 : ℚ) := invertibleOfNonzero (by decide)
 
@@ -112,7 +112,7 @@ example : GradedAlgebra.proj swapParity.parityPiece 0 (2, 6) +
     GradedAlgebra.proj swapParity.parityPiece 1 (2, 6) = (2, 6) :=
   GradedAlgebra.proj_zero_add_proj_one _ _
 
-def scalarParity : SuperAlgebra ℚ ℚ := SuperAlgebra.ofCommRing ℚ ℚ
+def scalarParity : SuperCommAlgebra ℚ ℚ := SuperCommAlgebra.ofCommRing ℚ ℚ
 
 def diagonal : scalarParity.parity.parityPiece →ₐᵍ[ℚ] swapParity.parityPiece :=
   AlgHom.toParityGradedHom scalarParity.parity swapParity (Algebra.ofId ℚ (ℚ × ℚ))
@@ -148,7 +148,7 @@ example {x : ℚ} (he : scalarParity.parity x = x) (ho : scalarParity.parity x =
   have h := congrArg (fun y : ℚ ↦ (⅟ (2 : ℚ)) • y) hz
   simpa only [smul_smul, invOf_mul_self, one_smul, smul_zero] using h
 
-example : (SuperAlgebra.ofCommRing (ZMod 2) (ZMod 2)).parity 1 = -(1 : ZMod 2) := rfl
+example : (SuperCommAlgebra.ofCommRing (ZMod 2) (ZMod 2)).parity 1 = -(1 : ZMod 2) := rfl
 
 example : (1 : ZMod 2) * 1 ≠ 0 := by decide
 
@@ -160,4 +160,4 @@ example : ¬ Nonempty (GradedAlgebra (AlgHom.id (ZMod 2) (ZMod 2)).parityPiece) 
   have h : (0 : ZMod 2) = 1 := DirectSum.degree_eq_of_mem_mem _ he ho one_ne_zero
   exact zero_ne_one h
 
-end MathlibExtTest.SuperAlgebra
+end MathlibExtTest.SuperCommAlgebra

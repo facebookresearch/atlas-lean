@@ -54,10 +54,10 @@ example [Invertible (2 : R)] (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x)
     (δ.augmentationIdealFiltration n).IsHomogeneous p.parityPiece :=
   δ.augmentationIdealFiltration_isHomogeneous p hδ n
 
-example (S : SuperAlgebra R A) (U : SuperAlgebra R B)
+example (S : SuperCommAlgebra R A) (U : SuperCommAlgebra R B)
     [GradedAlgebra S.parity.parityPiece] [GradedAlgebra U.parity.parityPiece] :
-    SuperAlgebra R (S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece) :=
-  GradedTensorProduct.superAlgebra S U
+    SuperCommAlgebra R (S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece) :=
+  GradedTensorProduct.superCommAlgebra S U
 
 variable [GradedAlgebra (AlgHom.id R R).parityPiece]
 
@@ -129,15 +129,15 @@ private def zeroParityGrading :
 local instance : GradedAlgebra (AlgHom.id (ZMod 2) PUnit.{1}).parityPiece := zeroParityGrading
 
 local instance :
-    GradedAlgebra (SuperAlgebra.ofCommRing (ZMod 2) PUnit.{1}).parity.parityPiece := by
+    GradedAlgebra (SuperCommAlgebra.ofCommRing (ZMod 2) PUnit.{1}).parity.parityPiece := by
   change GradedAlgebra (AlgHom.id (ZMod 2) PUnit.{1}).parityPiece
   exact zeroParityGrading
 
-example : SuperAlgebra (ZMod 2)
+example : SuperCommAlgebra (ZMod 2)
     ((AlgHom.id (ZMod 2) PUnit.{1}).parityPiece ᵍ⊗[ZMod 2]
       (AlgHom.id (ZMod 2) PUnit.{1}).parityPiece) :=
-  GradedTensorProduct.superAlgebra (SuperAlgebra.ofCommRing (ZMod 2) PUnit.{1})
-    (SuperAlgebra.ofCommRing (ZMod 2) PUnit.{1})
+  GradedTensorProduct.superCommAlgebra (SuperCommAlgebra.ofCommRing (ZMod 2) PUnit.{1})
+    (SuperCommAlgebra.ofCommRing (ZMod 2) PUnit.{1})
 
 end CharacteristicTwo
 

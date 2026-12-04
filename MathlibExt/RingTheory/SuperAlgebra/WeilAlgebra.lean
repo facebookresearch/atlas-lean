@@ -11,7 +11,7 @@ public import MathlibExt.RingTheory.SuperAlgebra.Basic
 public import Mathlib.RingTheory.Nilpotent.Basic
 
 /-!
-# Finite augmented superalgebra coefficients
+# Finite augmented supercommutative algebra coefficients
 
 A super-Weil coefficient algebra over a field is a finite module with parity,
 a parity-invariant augmentation, and a chosen uniform bound on ordered
@@ -142,12 +142,12 @@ theorem eq_scalarAugmentation_of_nilpotent_ker
 end AlgHom
 
 /-- Additional super-Weil data on an associative unital algebra `A` over a field
-`k`: superalgebra parity, a `k`-algebra augmentation invariant under parity, finite
+`k`: supercommutative algebra parity, a `k`-algebra augmentation invariant under parity, finite
 dimensionality, and a chosen natural `order` for which every ordered product of
 `order+1` augmentation-zero elements is zero. No minimality of the order is asserted. -/
 structure SuperWeilAlgebra (k : Type u) (A : Type v) [Field k] [Ring A] [Algebra k A] where
   /-- Parity and the primitive supercommutativity laws on the existing algebra. -/
-  super : SuperAlgebra k A
+  super : SuperCommAlgebra k A
   /-- The scalar-valued augmentation. -/
   augmentation : A →ₐ[k] k
   /-- Augmentation is invariant under parity. -/

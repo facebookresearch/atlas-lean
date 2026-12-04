@@ -150,7 +150,7 @@ def tensorAugmentation
     have hfa : f.toAlgHom (a : A) ∈ (AlgHom.id R R).parityPiece i := f.map_mem a.property
     have hgb : g.toAlgHom (b : B) ∈ (AlgHom.id R R).parityPiece j := g.map_mem b.property
     simpa only [mul_comm i j] using
-      (SuperAlgebra.ofCommRing R R).mul_comm_of_mem hfa hgb)
+      (SuperCommAlgebra.ofCommRing R R).mul_comm_of_mem hfa hgb)
 
 /-- Over a commutative ring `R` with caller-supplied factor and scalar
 identity-parity eigenspace gradings, tensor augmentation sends a pure tensor

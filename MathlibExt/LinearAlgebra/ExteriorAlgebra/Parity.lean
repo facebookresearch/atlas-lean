@@ -150,11 +150,11 @@ private theorem involute_eq_evenOdd_proj_sub (y : ExteriorAlgebra R M) :
     CliffordAlgebra.involute_eq_of_mem_odd (DirectSum.decompose G y 1).property]
   simp only [sub_eq_add_neg]
 
-/-- Superalgebra data on the native exterior algebra of any module over a
+/-- Supercommutative algebra data on the native exterior algebra of any module over a
 commutative ring `R`, using the native grade involution. Its fixed elements are
 central and its negated elements anticommute; no cancellation of two, inverse
 of two, field or basis is required, including in characteristic two. -/
-def paritySuperAlgebra : SuperAlgebra R (ExteriorAlgebra R M) where
+def paritySuperCommAlgebra : SuperCommAlgebra R (ExteriorAlgebra R M) where
   parity := CliffordAlgebra.involute
   involutive := CliffordAlgebra.involute_involutive
   even_central x hx y := by
