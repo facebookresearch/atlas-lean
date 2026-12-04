@@ -17,18 +17,21 @@ public import MathlibExt.GameTheory.UnconditionalRegretMatching
 
 The game of `CyclicRecommendation` (row payoff `1` on the diagonal, `2` one ahead modulo `3`,
 column player indifferent) after the diagonal history `(0, 0), (1, 1), (2, 2)`. Every external
-regret of the row player is `0`, so unconditional regret matching (Hart and Mas-Colell,
-Econometrica 68 (2000), Theorem B) plays uniformly, while the conditional regret for `2 → 0` is
-`1`, so regret matching ((2.2) of the same paper) with `μ = 9` switches from `2` to `0` with
-probability `1 / 27`.
+regret of the row player is `0`, so the library's unconditional regret matching
+(`UnconditionalRegretMatching.urm`, after Hart and Mas-Colell, Econometrica 68 (2000), Theorem B)
+plays its fallback, the uniform distribution; the source's (4.2b) allows any distribution when no
+regret is positive. The total conditional regret for `2 → 0` is `1` (average `1 / 3`), so regret
+matching ((2.2) of the same paper) with `μ = 9` switches from `2` to `0` with probability
+`1 / 27`.
 
 ## Main results
 
 * `regret_diagonalPlay`: every external regret of the row player is `0`.
-* `condRegret_diagonalPlay_two_zero`, `condRegret_diagonalPlay_two_one`: the conditional regrets
-  from the last action.
+* `condRegret_diagonalPlay_two_zero`, `condRegret_diagonalPlay_two_one`: the total conditional
+  regrets `1` and `-1` from the last action (averages `1 / 3` and `-1 / 3`).
 * `regretMatching_diagonalPlay`: the transition probabilities `1 / 27`, `0`, `26 / 27`.
-* `urm_diagonalPlay`: unconditional regret matching plays each action with probability `1 / 3`.
+* `urm_diagonalPlay`: the library's unconditional regret matching falls back to probability
+  `1 / 3` on each action.
 -/
 
 @[expose] public section
@@ -95,8 +98,9 @@ theorem regretMatching_diagonalPlay :
     rw [hs, sum_pair (by decide), e0, e1]
     norm_num
 
-/-- **Unconditional regret matching stays uniform** on the same history: it reads only the
-external regrets, which are all `0`, so it plays each action with probability `1 / 3`. -/
+/-- **Unconditional regret matching falls back to uniform** on the same history: it reads only
+the external regrets, which are all `0`, so the library's rule plays its fallback, probability
+`1 / 3` on each action. -/
 theorem urm_diagonalPlay (k : Fin 3) :
     UnconditionalRegretMatching.urm
       (WithLp.toLp 2 fun a =>
