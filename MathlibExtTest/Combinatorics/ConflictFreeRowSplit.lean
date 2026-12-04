@@ -95,8 +95,8 @@ example : ¬ (patSplit.submatrix ![1, 2, 3] id).IsRowSplit pat ![0, 1, 2] := by
   intro h
   exact absurd (h 0 0) (by decide)
 
-/-- Two split rows that both cover the first entry of row `1` but leave `(1, 1)` in a split row
-would create a conflict: the trivial split `pat` of itself is a row split, not conflict-free. -/
+/-- The pattern is a row split of itself, each row its own split row, but not a conflict-free
+one. -/
 example : pat.IsRowSplit pat id ∧ ¬ pat.IsConflictFree :=
   ⟨fun i j => by fin_cases i <;> fin_cases j <;> decide,
     fun h => h 0 1 ⟨0, 1, 2, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
@@ -130,11 +130,12 @@ theorem pat_card_irreducibleVertices_bot : #(pat.irreducibleVertices ⊥) = 2 :=
   rw [irreducibleVertices_eq_filter]
   decide
 
-/-- `β = 4` and `ζ = 2` for the pattern. -/
+/-- `β = 4` for the pattern. -/
 theorem pat_minUncoveredPairs : pat.minUncoveredPairs = 4 := by
   obtain ⟨B, hB, hBu⟩ := pat.exists_minUncoveredPairs
   rw [← hBu, (pat_uncoveredPairs hB).1, pat_card_uncoveredPairs_bot]
 
+/-- `ζ = 2` for the pattern. -/
 theorem pat_minIrreducibleVertices : pat.minIrreducibleVertices = 2 := by
   obtain ⟨B, hB, hBi⟩ := pat.exists_minIrreducibleVertices
   rw [← hBi, (pat_uncoveredPairs hB).2, pat_card_irreducibleVertices_bot]
@@ -165,11 +166,13 @@ def v₃ : ex.colSupports := ⟨{0, 2}, by decide⟩
 
 def v₆ : ex.colSupports := ⟨{0, 2, 3}, by decide⟩
 
-/-- The arcs of the source's branching `B₁`, optimal for the number of rows. -/
+/-- The arcs of the branching `B₁` of the source's Figure 3, which the source gives as optimal for
+the number of rows. -/
 def arcs₁ : Finset (Finset (Fin 4) × Finset (Fin 4)) :=
   {({0}, {0, 2}), ({2}, {0, 2}), ({0, 2}, {0, 2, 3}), ({0, 1}, {0, 1, 2})}
 
-/-- The arcs of the source's branching `B₂`, optimal for the number of distinct rows. -/
+/-- The arcs of the branching `B₂` of the source's Figure 3, which the source gives as optimal for
+the number of distinct rows. -/
 def arcs₂ : Finset (Finset (Fin 4) × Finset (Fin 4)) :=
   {({0}, {0, 2}), ({2}, {0, 2}), ({0, 2}, {0, 1, 2}), ({0, 1}, {0, 1, 2})}
 
@@ -236,12 +239,13 @@ example : ((0 : Fin 4), v₃) ∉ ex.uncoveredPairs (ofArcs arcs₁) := by
   rw [uncoveredPairs_eq_filter]
   decide
 
-/-- Entries of the `B₁`-split: the row of `(r₁, v₁)` has `1` in the columns `c₁`, `c₃`, `c₆` of
-the supports `v₁ → v₃ → v₆` reachable from `v₁`, and `0` in the column `c₂` of `v₂ = {r₃}`. -/
+/-- The pair `(r₁, v₁)` is `B₁`-uncovered. -/
 theorem mem₁ : ((0 : Fin 4), v₁) ∈ ex.uncoveredPairs (ofArcs arcs₁) := by
   rw [uncoveredPairs_eq_filter]
   decide
 
+/-- Entries of the `B₁`-split: the row of `(r₁, v₁)` has `1` in the columns `c₁`, `c₃`, `c₆` of
+the supports `v₁ → v₃ → v₆` reachable from `v₁`, and `0` in the column `c₂` of `v₂ = {r₃}`. -/
 example : ex.branchingSplit (ofArcs arcs₁) ⟨_, mem₁⟩ 5 = true := by
   rw [branchingSplit_apply]
   have h₁ : (ofArcs arcs₁).Adj v₁ v₃ := by decide
@@ -265,8 +269,9 @@ example : ex.branchingSplit (ofArcs arcs₁) ⟨_, mem₁⟩ 1 = false := by
   have := ex.subset_of_reflTransGen isBranching_ofArcs₁.le h
   exact absurd this (by decide)
 
-/-- The `B₁`-split is a conflict-free row split of `ex` with `6` rows and `5` distinct rows,
-and the `B₂`-split one with `7` rows and `4` distinct rows (the first part of the theorem). -/
+/-- The `B₁`-split is a conflict-free row split of `ex` with `5` distinct rows (its rows are the
+`6` pairs of `U(B₁)`), and the `B₂`-split one with `4` distinct rows (its rows are the `7` pairs
+of `U(B₂)`): the first part of the theorem, as in the source's Figure 3. -/
 example : (ex.branchingSplit (ofArcs arcs₁)).IsRowSplit ex (fun x => x.1.1) ∧
     (ex.branchingSplit (ofArcs arcs₁)).IsConflictFree ∧
     (ex.branchingSplit (ofArcs arcs₁)).numDistinctRows = 5 := by
@@ -275,7 +280,15 @@ example : (ex.branchingSplit (ofArcs arcs₁)).IsRowSplit ex (fun x => x.1.1) �
   rw [ex.numDistinctRows_branchingSplit isBranching_ofArcs₁.le, irreducibleVertices_eq_filter]
   decide
 
-/-- So `γ(ex) ≤ 6` and `η(ex) ≤ 4` (the source's optima, Figure 3). -/
+example : (ex.branchingSplit (ofArcs arcs₂)).IsRowSplit ex (fun x => x.1.1) ∧
+    (ex.branchingSplit (ofArcs arcs₂)).IsConflictFree ∧
+    (ex.branchingSplit (ofArcs arcs₂)).numDistinctRows = 4 := by
+  refine ⟨ex.branchingSplit_isRowSplit isBranching_ofArcs₂.le,
+    ex.branchingSplit_isConflictFree isBranching_ofArcs₂.rightUnique, ?_⟩
+  rw [ex.numDistinctRows_branchingSplit isBranching_ofArcs₂.le, irreducibleVertices_eq_filter]
+  decide
+
+/-- So `γ(ex) ≤ 6` and `η(ex) ≤ 4`, the values the source's Figure 3 gives as the optima. -/
 example : ex.minConflictFreeSplitRows ≤ 6 ∧ ex.minConflictFreeSplitDistinctRows ≤ 4 := by
   obtain ⟨-, -, hγ, hη⟩ := ex.conflictFreeRowSplit_branching_correspondence
   refine ⟨hγ ▸ (ex.minUncoveredPairs_le isBranching_ofArcs₁).trans_eq ?_,
