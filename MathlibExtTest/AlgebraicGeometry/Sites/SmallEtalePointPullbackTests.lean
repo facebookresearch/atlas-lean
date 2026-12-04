@@ -71,13 +71,14 @@ private def rawUnitClass (V : Y.Etale)
 private theorem raw_three_projection (V : Y.Etale) (x : (Ψ.{u, w} f s).fiber.obj V) :
     rawThree.{u, w} f s V ≫ Pi.π (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ M.{u, w}) x = three.{u, w} := by
   change Pi.lift (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ 𝟙 M.{u, w}) ≫
-    Pi.map (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ three.{u, w}) ≫ Pi.π _ x = three.{u, w}
-  rw [Pi.map_π, ← Category.assoc, Pi.lift_π, Category.id_comp]
+    CategoryTheory.Limits.Pi.map (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ three.{u, w}) ≫ Pi.π _ x = three.{u, w}
+  rw [CategoryTheory.Limits.Pi.map_π, ← Category.assoc,
+    CategoryTheory.Limits.Pi.lift_comp_π, Category.id_comp]
 
 private theorem source_class_reader (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     rawSourceClass.{u, w} f s V x ≫ sourceReader.{u, w} f s = three.{u, w} := by
-  dsimp only [rawSourceClass.{u, w}, sourceReader.{u, w}]
+  dsimp only [rawSourceClass, sourceReader]
   rw [Category.assoc, (Ψ.{u, w} f s).toPresheafFiber_skyscraperSheafAdjunction_counit]
   exact raw_three_projection.{u, w} f s V _
 
@@ -102,19 +103,33 @@ private theorem unit_cocone_reader (V : Y.Etale)
       ((L.{u, w} f).obj (F.{u, w} f s)).obj ≫ independentReader.{u, w} f s =
         q.hom.app (op ((smallEtaleBaseChange f).obj V)) ≫
           Pi.π (fun (_ : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) ↦ M.{u, w}) x := by
-    dsimp only [independentReader.{u, w}]
+    dsimp only [independentReader]
     rw [← Category.assoc]
     change ((Φ.{u, w} s).toPresheafFiber ((smallEtaleBaseChange f).obj V) x
       ((L.{u, w} f).obj (F.{u, w} f s)).obj ≫ (Φ.{u, w} s).presheafFiber.map q.hom) ≫
         (Φ.{u, w} s).skyscraperSheafAdjunction.counit.app M.{u, w} = _
     rw [(Φ.{u, w} s).toPresheafFiber_naturality q.hom, Category.assoc,
       (Φ.{u, w} s).toPresheafFiber_skyscraperSheafAdjunction_counit]
-  rw [hr, ← Category.assoc, hu, smallEtaleSkyscraperDirectImageIso_inv_app_π.{u, (max u w) + 1, max u w, w}]
+  let uV := ((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.app
+    (F.{u, w} f s)).hom.app (op V)
+  let pV := Pi.π (fun (_ : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) ↦
+    M.{u, w}) x
+  have h₁ : uV ≫ (Φ.{u, w} s).toPresheafFiber ((smallEtaleBaseChange f).obj V) x
+      ((L.{u, w} f).obj (F.{u, w} f s)).obj ≫ independentReader.{u, w} f s =
+      (uV ≫ q.hom.app (op ((smallEtaleBaseChange f).obj V))) ≫ pV := by
+    simpa only [Category.assoc] using congrArg (fun k => uV ≫ k) hr
+  have h₂ : (uV ≫ q.hom.app (op ((smallEtaleBaseChange f).obj V))) ≫ pV =
+      ((smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
+        f s AddCommGrpCat.{max u w}).inv.app M.{u, w}).hom.app (op V) ≫ pV :=
+    congrArg (fun k => k ≫ pV) hu
+  have h₃ := smallEtaleSkyscraperDirectImageIso_inv_app_π.{u, (max u w) + 1, max u w, w}
+    f s AddCommGrpCat.{max u w} M.{u, w} V x
+  exact h₁.trans (h₂.trans h₃)
 
 private theorem unit_class_reader (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     rawUnitClass.{u, w} f s V x ≫ independentReader.{u, w} f s = three.{u, w} := by
-  dsimp only [rawUnitClass.{u, w}]
+  dsimp only [rawUnitClass]
   simp only [Category.assoc]
   rw [unit_cocone_reader.{u, w}]
   exact raw_three_projection.{u, w} f s V _
@@ -123,7 +138,7 @@ private theorem actual_stalk_unit (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     rawUnitClass.{u, w} f s V x ≫ (smallEtaleInverseImageStalkIso.{u, w} f s).hom.app
         (F.{u, w} f s) = rawSourceClass.{u, w} f s V x := by
-  dsimp only [rawUnitClass.{u, w}, rawSourceClass.{u, w}]
+  dsimp only [rawUnitClass, rawSourceClass]
   simp only [Category.assoc]
   rw [smallEtaleInverseImageStalkIso_toPresheafFiber]
 
@@ -153,20 +168,23 @@ private theorem actual_naturality (V : Y.Etale)
     change rawThree.{u, w} f s V ≫ ((2 : ℤ) • 𝟙 _) = ((2 : ℤ) • 𝟙 M.{u, w}) ≫ rawThree.{u, w} f s V
     rw [Preadditive.comp_zsmul, Category.comp_id, Preadditive.zsmul_comp,
       Category.id_comp]
-  apply Eq.symm
-  calc
-    targetTwoRoute.{u, w} f s V x = rawThree.{u, w} f s V ≫ a ≫
-        ((L.{u, w} f).map σ).hom.app (op ((smallEtaleBaseChange f).obj V)) ≫ t := by
-      dsimp only [targetTwoRoute.{u, w}, rawUnitClass.{u, w}]
-      simp only [Category.assoc]
-      change rawThree.{u, w} f s V ≫ a ≫ t ≫ (Φ.{u, w} s).presheafFiber.map
-        (((L.{u, w} f).map σ).hom) = _
-      rw [(Φ.{u, w} s).toPresheafFiber_naturality, Category.assoc]
-    _ = rawThree.{u, w} f s V ≫ σ.hom.app (op V) ≫ a ≫ t := by
-      simpa only [Category.assoc] using congrArg (fun k ↦ rawThree.{u, w} f s V ≫ k ≫ t) hu
-    _ = two.{u, w} ≫ rawThree.{u, w} f s V ≫ a ≫ t := by
-      simpa only [Category.assoc] using congrArg (fun k ↦ k ≫ a ≫ t) hraw
-    _ = sourceTwoRoute.{u, w} f s V x := rfl
+  have h₁ : targetTwoRoute.{u, w} f s V x = rawThree.{u, w} f s V ≫ a ≫
+      ((L.{u, w} f).map σ).hom.app (op ((smallEtaleBaseChange f).obj V)) ≫ t := by
+    dsimp only [targetTwoRoute, rawUnitClass]
+    simp only [Category.assoc]
+    change rawThree.{u, w} f s V ≫ a ≫ t ≫ (Φ.{u, w} s).presheafFiber.map
+      (((L.{u, w} f).map σ).hom) = _
+    rw [(Φ.{u, w} s).toPresheafFiber_naturality, Category.assoc]
+  have h₂ : rawThree.{u, w} f s V ≫ a ≫
+      ((L.{u, w} f).map σ).hom.app (op ((smallEtaleBaseChange f).obj V)) ≫ t =
+      rawThree.{u, w} f s V ≫ σ.hom.app (op V) ≫ a ≫ t := by
+    simpa only [Category.assoc] using congrArg (fun k => rawThree.{u, w} f s V ≫ k ≫ t) hu
+  have h₃ : rawThree.{u, w} f s V ≫ σ.hom.app (op V) ≫ a ≫ t =
+      two.{u, w} ≫ rawThree.{u, w} f s V ≫ a ≫ t := by
+    simpa only [Category.assoc] using congrArg (fun k => k ≫ a ≫ t) hraw
+  have h₄ : two.{u, w} ≫ rawThree.{u, w} f s V ≫ a ≫ t =
+      sourceTwoRoute.{u, w} f s V x := rfl
+  exact (h₁.trans (h₂.trans (h₃.trans h₄))).symm
 
 private def read (q : M.{u, w} ⟶ M.{u, w}) : ℤ := (q.hom (ULift.up (1 : ℤ))).down
 
@@ -186,7 +204,8 @@ example : three.{u, w} ≠ 𝟙 M.{u, w} := by
 
 example (V : Y.Etale) (x : (Ψ.{u, w} f s).fiber.obj V) :
     rawOne.{u, w} f s V ≫ Pi.π (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ M.{u, w}) x = 𝟙 M.{u, w} :=
-  Pi.lift_π _ _
+  CategoryTheory.Limits.Pi.lift_comp_π
+    (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ 𝟙 M.{u, w}) x
 
 example (V : Y.Etale) (x : (Ψ.{u, w} f s).fiber.obj V) :
     read.{u, w} (rawThree.{u, w} f s V ≫ Pi.π (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ M.{u, w}) x) = 3 := by
@@ -215,14 +234,14 @@ example (V : Y.Etale) (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj
 
 example (V : Y.Etale) (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     read.{u, w} (sourceTwoRoute.{u, w} f s V x ≫ independentReader.{u, w} f s) = 6 := by
-  dsimp only [sourceTwoRoute.{u, w}]
+  dsimp only [sourceTwoRoute]
   rw [Category.assoc, unit_class_reader.{u, w}]
   exact two_three_value.{u, w}
 
 example (V : Y.Etale) (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     read.{u, w} (targetTwoRoute.{u, w} f s V x ≫ independentReader.{u, w} f s) = 6 := by
   rw [← actual_naturality.{u, w}]
-  dsimp only [sourceTwoRoute.{u, w}]
+  dsimp only [sourceTwoRoute]
   rw [Category.assoc, unit_class_reader.{u, w}]
   exact two_three_value.{u, w}
 
