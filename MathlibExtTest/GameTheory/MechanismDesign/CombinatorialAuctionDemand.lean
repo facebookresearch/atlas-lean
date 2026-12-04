@@ -10,6 +10,8 @@ module
 
 import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionDemand
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 
 /-! Tests for finite bundle demand: ties, zero goods, a genuine complement and its price change. -/
 
@@ -86,5 +88,74 @@ example : ¬ IsGrossSubstitutes pairValue := by
     (by intro j; cases j <;> norm_num [low, high]) _ old_pair
   have hf := hkeep false (by decide) (by norm_num [low, high])
   simp [new_empty T hT] at hf
+
+-- Concrete calls on a mixed-margin market: one strict gain, one tie and one strict loss.
+private def mixedWeight : Fin 3 → ℝ := fun j => if j = 0 then 5 else if j = 1 then 3 else 1
+
+example : IsGrossSubstitutes (fun S : Finset (Fin 3) => ∑ j ∈ S, mixedWeight j) :=
+  isGrossSubstitutes_sum mixedWeight
+
+example (S : Finset (Fin 3)) :
+    S ∈ demand (fun T => ∑ j ∈ T, mixedWeight j) (fun _ => 3) ↔ 0 ∈ S ∧ 2 ∉ S := by
+  rw [mem_demand_sum_iff]
+  constructor
+  · rintro ⟨hi, ho⟩
+    constructor
+    · by_contra hn
+      have h := ho 0 hn
+      norm_num [mixedWeight] at h
+    · intro h₂
+      have h := hi 2 h₂
+      norm_num [mixedWeight] at h
+  · rintro ⟨h₀, h₂⟩
+    constructor <;> intro j hj <;> fin_cases j <;> simp_all [mixedWeight]; norm_num
+
+example : (demand pairValue low).Nonempty := demand_nonempty _ _
+
+example : ∅ ∈ demand (fun _ : Finset Empty => (0 : ℝ)) (fun _ => 0) := by
+  let h : IsWalrasian (fun (_ : Unit) (_ : Finset Empty) => (0 : ℝ)) (fun _ => ∅)
+      (fun _ => 0) := { disjoint := fun i _ j _ hij => (hij (Subsingleton.elim i j)).elim,
+                        price_nonneg := by simp,
+                         demand := by simp, unallocated_price_eq_zero := by simp }
+  exact h.mem_demand ()
+
+-- A normalized nonmonotone valuation can satisfy the nonnegative-price substitutes test while
+-- violating submodularity: at all admissible prices only the empty bundle can maximize surplus.
+private def negativeValue (S : Finset Bool) : ℝ :=
+  if S = ∅ then 0 else if S = {false, true} then -3 else -2
+
+private theorem negative_demand {p : Bool → ℝ} (hp : ∀ j, 0 ≤ p j) (S : Finset Bool) :
+    S ∈ demand negativeValue p ↔ S = ∅ := by
+  have neg : ∀ T : Finset Bool, T ≠ ∅ → negativeValue T < 0 := by
+    intro T hT
+    simp only [negativeValue, hT, ↓reduceIte]
+    split <;> norm_num
+  have cost : ∀ T : Finset Bool, 0 ≤ ∑ j ∈ T, p j :=
+    fun T => Finset.sum_nonneg fun j _ => hp j
+  constructor
+  · intro h
+    by_contra hn
+    have he := h ∅
+    simp [negativeValue] at he
+    have hneg := neg S hn
+    unfold negativeValue at hneg
+    linarith [cost S]
+  · rintro rfl T
+    by_cases he : T = ∅
+    · subst T; exact le_rfl
+    · have hv := neg T he
+      change negativeValue T - _ ≤ negativeValue ∅ - _
+      simp only [show negativeValue ∅ = 0 by simp [negativeValue], Finset.sum_empty, sub_zero]
+      linarith [cost T]
+
+example : IsGrossSubstitutes negativeValue ∧
+    ¬ (negativeValue ({false, true} : Finset Bool) + negativeValue ∅ ≤
+      negativeValue {false} + negativeValue {true}) := by
+  constructor
+  · intro p q hp hpq S hs
+    have hq : ∀ j, 0 ≤ q j := fun j => (hp j).trans (hpq j)
+    rw [(negative_demand hp S).1 hs]
+    exact ⟨∅, (negative_demand hq _).2 rfl, by simp⟩
+  · norm_num [negativeValue, Finset.ext_iff]
 
 end MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
