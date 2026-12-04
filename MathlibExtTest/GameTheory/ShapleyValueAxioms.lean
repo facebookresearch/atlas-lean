@@ -146,7 +146,7 @@ example (x : Fin 3 → ℝ)
   rw [eq_ite_of_smul_unanimity (by decide) (-2) heff hsym hdum i]
   fin_cases i <;> norm_num (config := { decide := true })
 
-/-! ### Möbius coefficients determine a game only on a finite player set -/
+/-! ### A nonzero game on `ℕ` whose Möbius coefficients all vanish -/
 
 open scoped Classical in
 /-- On the infinite player set `ℕ`, the game worth `1` on the grand coalition and `0` on every
@@ -164,8 +164,8 @@ theorem mobiusCoeff_grandOnly (T : Finset ℕ) : mobiusCoeff grandOnly T = 0 := 
   simp [grandOnly, hR]
 
 /-- The coefficient is defined for any player set, but `grandOnly` is a nonzero game all of whose
-coefficients vanish: the expansion `game_expansion` and the uniqueness `mobiusCoeff_unique` need
-a finite player set. -/
+coefficients vanish, so they do not determine it; `game_expansion` and `mobiusCoeff_unique` are
+stated for a finite player set. -/
 example : grandOnly ≠ 0 ∧ ∀ T : Finset ℕ, mobiusCoeff grandOnly T = 0 := by
   refine ⟨fun h => ?_, mobiusCoeff_grandOnly⟩
   have h1 := congrArg (fun v : CoopGame ℕ => v.charFun Set.univ) h
