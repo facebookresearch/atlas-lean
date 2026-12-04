@@ -15,3 +15,10 @@ Definitions and results in finite curve and banach comparisons.
 - [The native closed-path homology-zero predicate](native-closed-path-homology-zero.md)
 - [The native finite subdivision predicate for a path](native-piecewise-c-one-path.md)
 - [The native winding number of a closed path](native-closed-path-winding-number.md)
+
+## Further statements
+
+- [A circle as a closed native path](native-circle-path.md)
+- [Banach circle-path and circle-integral comparison](banach-circle-path-integral-comparison.md)
+- [The existing scalar Cauchy theorem for finite cycles](native-scalar-cauchy-for-cycles.md)
+- [Winding of a circle about an interior point](native-circle-path-interior-winding.md)
