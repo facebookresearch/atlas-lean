@@ -41,3 +41,4 @@ into detail.
 - [teaching/](teaching/): teaching examples, and reading guides that map
   courses, books and papers to the graph.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
+- Stochastic processes and applications: [undergraduate modeling](teaching/stochastic-processes-undergraduate.md) covers random walks, branching, renewals and queues; [graduate theory and applications](teaching/stochastic-processes-graduate.md) covers path-space limits, martingales, stochastic integration and diffusions.
