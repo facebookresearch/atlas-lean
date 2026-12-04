@@ -19,14 +19,6 @@ The parameter acts pointwise and monotonically: $\alpha_{\lambda}(\boldsymbol{x}
 
 The construction uses only that each $p_k$ is a positive density attached to one observation. In the source these come from a Bayesian neural network trained on the observed points, and the surrogate is a Nadaraya–Watson estimate; neither object is needed to state the acquisition function.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A formal development takes a measurable domain of positive finite volume, positive densities, and defines $s$ and $\alpha_{\lambda}$ by the display; well-definedness is positivity of the denominators. Monotonicity in $\lambda$ is differentiation of a quotient affine in $\lambda$. The failure of $\alpha_0 = s$ is the one-observation computation above. Attainment of the minimum is a separate hypothesis: compactness of $\mathcal{X}$ with continuous $p_k$, or the sampled search the source uses, stated as an approximation.
