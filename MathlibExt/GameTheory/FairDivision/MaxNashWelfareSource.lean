@@ -142,10 +142,8 @@ def IsSourceMaxNashWelfare {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     (v : ι → γ → ℝ) (A : γ → ι) : Prop :=
   ∃ S, IsSourceMaxNashWelfareFor v S A
 
-/-- The natural completion of the source solution: a source MNW allocation, or any
-allocation when `∅` is a largest simultaneously positive set. For at least one agent and
-nonnegative item weights, `∅` is largest exactly when every good is worthless to every
-agent (`isLargestPositiveSet_empty_iff`); for signed weights it can be largest otherwise. -/
+/-- The completed rule selects an allocation if it is a source MNW allocation or
+`∅` is a largest simultaneously positive set. -/
 def IsCompletedSourceMaxNashWelfare {ι γ : Type*} [Fintype γ] [DecidableEq ι]
     (v : ι → γ → ℝ) (A : γ → ι) : Prop :=
   IsSourceMaxNashWelfare v A ∨ IsLargestPositiveSet v ∅
