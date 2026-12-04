@@ -97,7 +97,8 @@ theorem eq_of_isWinningStrategy {t : PerfectInfoGame (Fin 2)}
     simp [hne] at h2
   exact hij (hiw.trans hjw.symm)
 
-/-- A player who can force a win leaves the opponent without a winning strategy. -/
+/-- In a finite alternating two-player win-lose tree, if one player can force a win,
+the other player has no winning strategy. -/
 theorem not_isWinningStrategy_of_ne {t : PerfectInfoGame (Fin 2)}
     (h : IsAlternatingWinLose none t) {i j : Fin 2} (hij : i ≠ j) {s : Strategy t i}
     (hs : IsWinningStrategy t i s) (s' : Strategy t j) : ¬ IsWinningStrategy t j s' :=
