@@ -187,6 +187,16 @@ private theorem layerTy_card_succ (d : ℕ) (w : ℕ → ℕ) (i : ℕ) :
   simp only [layerTy]
   rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
 
+/-- Composing the trunk of the first `L + 1` layers with a class `C` on its
+Boolean output whose codomain `β` is finite: the growth is at most that of
+`C` at sample size `min m (2 ^ w L)` times the trunk growth at `m`. -/
+private theorem growthFunctionVec_comp_trunk_le {β : Type} [Fintype β]
+    (d : ℕ) (w : ℕ → ℕ) (L m : ℕ) (C : ConceptClass (layerTy d w (L + 1)) β) :
+    growthFunctionVec (compClass (trunk d w L) C) m ≤
+      growthFunctionVec C (min m (2 ^ w L)) * growthFunctionVec (trunk d w L) m := by
+  have h := growthFunctionVec_comp_le_card (trunk d w L) C m
+  rwa [layerTy_card_succ] at h
+
 /-- Trunk growth is at most the product of the layer growths; each
 layer after the first is capped by the cardinality of its Boolean
 input type (natural-number assembly). -/
@@ -199,11 +209,8 @@ theorem growthFunctionVec_trunk_le (d : ℕ) (w : ℕ → ℕ) (L m : ℕ) :
   | zero =>
     simp [trunk]
   | succ L ih =>
-    have hcomp := growthFunctionVec_comp_le_card (trunk d w L)
-      (layerAt d w (L + 1)) m
+    have hcomp := growthFunctionVec_comp_trunk_le d w L m (layerAt d w (L + 1))
     simp only [trunk] at hcomp ⊢
-    have hcard := layerTy_card_succ d w L
-    rw [hcard] at hcomp
     have hmul := Nat.mul_le_mul_left
       (growthFunctionVec (layerAt d w (L + 1)) (min m (2 ^ w L))) ih
     have hle := hcomp.trans hmul
@@ -285,11 +292,8 @@ theorem growthFunctionVec_networkClass_le (d : ℕ) (w : ℕ → ℕ) (L m : ℕ
     simp only [networkClass, Finset.range_zero, Finset.prod_empty, one_mul]
     exact growthFunctionVec_neuronAt_le_real d w 0 m m le_rfl (hm 0 le_rfl)
   | succ L =>
-    have hcomp := growthFunctionVec_comp_le_card (trunk d w L)
-      (neuronAt d w (L + 1)) m
+    have hcomp := growthFunctionVec_comp_trunk_le d w L m (neuronAt d w (L + 1))
     simp only [networkClass] at hcomp ⊢
-    have hcard := layerTy_card_succ d w L
-    rw [hcard] at hcomp
     have htrunk := growthFunctionVec_trunk_le d w L m
     have hnat : growthFunctionVec (compClass (trunk d w L)
           (neuronAt d w (L + 1))) m ≤
@@ -305,19 +309,7 @@ theorem growthFunctionVec_networkClass_le (d : ℕ) (w : ℕ → ℕ) (L m : ℕ
             ∏ i ∈ Finset.range L,
               ((growthFunctionVec (layerAt d w (i + 1))
                 (min m (2 ^ w i)) : ℕ) : ℝ)) := by
-      calc ((growthFunctionVec (compClass (trunk d w L)
-              (neuronAt d w (L + 1))) m : ℕ) : ℝ)
-          ≤ (((growthFunctionVec (neuronAt d w (L + 1)) (min m (2 ^ w L)) *
-              (growthFunctionVec (layerAt d w 0) m *
-                ∏ i ∈ Finset.range L, growthFunctionVec (layerAt d w (i + 1))
-                  (min m (2 ^ w i))) : ℕ)) : ℝ) := by exact_mod_cast hnat
-        _ = ((growthFunctionVec (neuronAt d w (L + 1)) (min m (2 ^ w L)) : ℕ) :
-              ℝ) *
-            (((growthFunctionVec (layerAt d w 0) m : ℕ) : ℝ) *
-              ∏ i ∈ Finset.range L,
-                ((growthFunctionVec (layerAt d w (i + 1))
-                  (min m (2 ^ w i)) : ℕ) : ℝ)) := by
-            simp [Nat.cast_mul, Nat.cast_prod]
+      exact_mod_cast hnat
     have hN : ((growthFunctionVec (neuronAt d w (L + 1))
           (min m (2 ^ w L)) : ℕ) : ℝ) ≤
         (Real.exp 1 * (m : ℝ) / (fanIn d w (L + 1) + 1 : ℕ)) ^
