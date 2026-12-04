@@ -57,7 +57,8 @@ noncomputable def largePartyGame (m : ℕ) (hm : 0 < m) : CoopGame (Fin (m + 1))
 variable {m : ℕ}
 
 /-- A coalition of small parties holds one seat per member. -/
-private theorem sum_largePartyWeights_of_notMem {P : Finset (Fin (m + 1))} (hP : (0 : Fin (m + 1)) ∉ P) :
+private theorem sum_largePartyWeights_of_notMem {P : Finset (Fin (m + 1))}
+    (hP : (0 : Fin (m + 1)) ∉ P) :
     ∑ j ∈ P, largePartyWeights m j = P.card := by
   rw [card_eq_sum_ones]
   exact sum_congr rfl fun j hj => by
@@ -151,7 +152,8 @@ theorem shapleyFormula_largePartyGame_zero (hm : 0 < m) :
   ring
 
 /-- Swapping two small parties does not change the seats. -/
-private theorem largePartyWeights_swap {i j : Fin (m + 1)} (hi : i ≠ 0) (hj : j ≠ 0) (x : Fin (m + 1)) :
+private theorem largePartyWeights_swap {i j : Fin (m + 1)} (hi : i ≠ 0) (hj : j ≠ 0)
+    (x : Fin (m + 1)) :
     largePartyWeights m (Equiv.swap i j x) = largePartyWeights m x := by
   rcases eq_or_ne x i with rfl | hxi
   · simp [Equiv.swap_apply_left, largePartyWeights, hi, hj]
