@@ -29,8 +29,8 @@ namespace CategoryTheory.MorphismProperty.FunctorialFactorizationData
 
 variable {C : Type uC} [Category.{vC} C] {W₁ W₂ : MorphismProperty C}
 
-/-- Send an arrow `a` to `Arrow.mk (data.i.app a)` and a square `φ` to the square
-with components `φ.left` and `data.Z.map φ`. -/
+/-- Send `a` to `Arrow.mk (data.i.app a)` and `φ` to the square with components `φ.left` and
+`data.Z.map φ`. -/
 def originalLeftFactorFunctor (data : FunctorialFactorizationData W₁ W₂) :
     Arrow C ⥤ Arrow C where
   obj a := Arrow.mk (data.i.app a)
@@ -44,8 +44,8 @@ def originalLeftFactorFunctor (data : FunctorialFactorizationData W₁ W₂) :
     · rfl
     · exact data.Z.map_comp φ ψ
 
-/-- Send an arrow `a` to `Arrow.mk (data.p.app a)` and a square `φ` to the square
-with components `data.Z.map φ` and `φ.right`. -/
+/-- Send `a` to `Arrow.mk (data.p.app a)` and `φ` to the square with components `data.Z.map φ` and
+`φ.right`. -/
 def originalRightFactorFunctor (data : FunctorialFactorizationData W₁ W₂) :
     Arrow C ⥤ Arrow C where
   obj a := Arrow.mk (data.p.app a)
@@ -59,13 +59,15 @@ def originalRightFactorFunctor (data : FunctorialFactorizationData W₁ W₂) :
     · exact data.Z.map_comp φ ψ
     · rfl
 
-/-- Both complete first-factor square maps are the original supplied components. -/
+/-- The left and right components of `data.originalLeftFactorFunctor.map φ` are `φ.left` and
+`data.Z.map φ`. -/
 theorem originalLeftFactorFunctor_map_fields
     (data : FunctorialFactorizationData W₁ W₂) {a b : Arrow C} (φ : a ⟶ b) :
     (data.originalLeftFactorFunctor.map φ).left = φ.left ∧
       (data.originalLeftFactorFunctor.map φ).right = data.Z.map φ := ⟨rfl, rfl⟩
 
-/-- Both complete second-factor square maps are the original supplied components. -/
+/-- The left and right components of `data.originalRightFactorFunctor.map φ` are `data.Z.map φ`
+and `φ.right`. -/
 theorem originalRightFactorFunctor_map_fields
     (data : FunctorialFactorizationData W₁ W₂) {a b : Arrow C} (φ : a ⟶ b) :
     (data.originalRightFactorFunctor.map φ).left = data.Z.map φ ∧

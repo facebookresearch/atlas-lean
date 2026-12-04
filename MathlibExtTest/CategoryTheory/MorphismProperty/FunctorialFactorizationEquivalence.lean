@@ -27,3 +27,7 @@ example (e : C ≌ D)
     [HasFunctorialFactorization (W₁.inverseImage e.functor) (W₂.inverseImage e.functor)] :
     HasFunctorialFactorization W₁ W₂ :=
   (hasFunctorialFactorization_inverseImage_iff e).mp inferInstance
+
+example (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D) (f : Arrow C) :
+    (data.ofEquivalence e).i.app f ≫ (data.ofEquivalence e).p.app f = f.hom :=
+  (data.ofEquivalence e).fac_app

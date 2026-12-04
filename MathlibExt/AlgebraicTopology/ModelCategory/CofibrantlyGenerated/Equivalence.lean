@@ -44,21 +44,21 @@ namespace HomotopicalAlgebra.CofibrantGenerationData.Equivalence
 
 variable {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
 
-/-- The generating family `P.strictMap e.inverse`, without closing it under isomorphism. -/
+/-- The strict image `P.strictMap e.inverse`, with no closure under isomorphisms. -/
 def family (e : C ≌ D) (P : MorphismProperty D) : MorphismProperty C :=
   P.strictMap e.inverse
 
-/-- Literal inverse images of a genuinely small original family remain small. -/
+/-- If `P.IsSmall.{w}`, then `(P.strictMap e.inverse).IsSmall.{w}`. -/
 theorem family_isSmall (e : C ≌ D) (P : MorphismProperty D) [P.IsSmall.{w}] :
     (family e P).IsSmall.{w} :=
   IsSmall.strictMap (inferInstance : P.IsSmall.{w}) e.inverse
 
-/-- The right lifting class of `family e P` is `P.rlp.inverseImage e.functor`. -/
+/-- `(family e P).rlp = P.rlp.inverseImage e.functor` by the inverse–forward adjunction. -/
 theorem family_rlp (e : C ≌ D) (P : MorphismProperty D) :
     (family e P).rlp = P.rlp.inverseImage e.functor :=
   strictMap_rlp_eq_inverseImage_rlp P e.inverse e.functor e.symm.toAdjunction
 
-/-- Mapped-back original generators lie in the original isomorphism saturation. -/
+/-- `(family e P).strictMap e.functor ≤ P.isoClosure`, using the counit to compare arrows. -/
 theorem mapped_family_le_isoClosure (e : C ≌ D) (P : MorphismProperty D) :
     (family e P).strictMap e.functor ≤ P.isoClosure := by
   intro X Y f hf
@@ -73,11 +73,11 @@ theorem mapped_family_le_isoClosure (e : C ≌ D) (P : MorphismProperty D) :
           Arrow.mk_hom] using
           (e.counitIso.inv.naturality _).symm)
 
-/-- The union `P ⊔ (family e P).strictMap e.functor` in the target category. -/
+/-- The union `P ⊔ (family e P).strictMap e.functor`, without taking its isomorphism closure. -/
 def normalizedTarget (e : C ≌ D) (P : MorphismProperty D) : MorphismProperty D :=
   P ⊔ (family e P).strictMap e.functor
 
-/-- The normalized target is genuinely small, without making an isoClosure small. -/
+/-- If `P.IsSmall.{w}`, then `(normalizedTarget e P).IsSmall.{w}` by smallness of both summands. -/
 theorem normalizedTarget_isSmall (e : C ≌ D) (P : MorphismProperty D) [P.IsSmall.{w}] :
     (normalizedTarget e P).IsSmall.{w} := by
   let _ : (family e P).IsSmall.{w} := family_isSmall e P
@@ -90,17 +90,19 @@ theorem normalizedTarget_isSmall (e : C ≌ D) (P : MorphismProperty D) [P.IsSma
     · exact inferInstanceAs (P.IsSmall.{w})
   infer_instance
 
-/-- This normalization retains precisely the original target saturation. -/
+/-- The literal union satisfies `normalizedTarget e P ≤ P.isoClosure`; it need not equal the
+closure. -/
 theorem normalizedTarget_le_isoClosure (e : C ≌ D) (P : MorphismProperty D) :
     normalizedTarget e P ≤ P.isoClosure :=
   sup_le P.le_isoClosure (mapped_family_le_isoClosure e P)
 
-/-- The original inverse-family maps literally into its actual normalized target. -/
+/-- `family e P ≤ (normalizedTarget e P).inverseImage e.functor` by the second summand of the
+union. -/
 theorem family_le_normalized_inverseImage (e : C ≌ D) (P : MorphismProperty D) :
     family e P ≤ (normalizedTarget e P).inverseImage e.functor :=
   fun _ _ f hf => Or.inr (map_mem_strictMap _ _ f hf)
 
-/-- The whole original inverse-family membership keeps the actual original generator arrow. -/
+/-- `family e P f` iff `Arrow.mk f = Arrow.mk (e.inverse.map q.1.hom)` for some `q : P.toSet`. -/
 theorem family_membership (e : C ≌ D) (P : MorphismProperty D) {X Y : C} (f : X ⟶ Y) :
     family e P f ↔ ∃ q : P.toSet,
       CategoryTheory.Arrow.mk f = CategoryTheory.Arrow.mk (e.inverse.map q.1.hom) := by
@@ -114,12 +116,14 @@ theorem family_membership (e : C ≌ D) (P : MorphismProperty D) {X Y : C} (f : 
       hq.symm ▸ h
     exact hq'
 
-/-- Every original target generator Arrow is compared to its literal mapped-back image. -/
+/-- The isomorphism `f ≅ e.functor.mapArrow.obj (e.inverse.mapArrow.obj f)` induced by
+`e.counitIso.symm`. -/
 def originalGeneratorArrowIso (e : C ≌ D) (f : Arrow D) :
     f ≅ e.functor.mapArrow.obj (e.inverse.mapArrow.obj f) :=
   ((Functor.mapArrowFunctor D D).mapIso e.counitIso.symm).app f
 
-/-- The complete recovery isomorphism retains the actual original endpoint counit maps. -/
+/-- At `X = f.left` and `X = f.right`, the forward component is `e.counitIso.inv.app X` and the
+inverse component is `e.counitIso.hom.app X`. -/
 theorem originalGeneratorArrowIso_fields (e : C ≌ D) (f : Arrow D) :
     (originalGeneratorArrowIso e f).hom.left = e.counitIso.inv.app f.left ∧
       (originalGeneratorArrowIso e f).hom.right = e.counitIso.inv.app f.right ∧
@@ -127,12 +131,14 @@ theorem originalGeneratorArrowIso_fields (e : C ≌ D) (f : Arrow D) :
       (originalGeneratorArrowIso e f).inv.right = e.counitIso.hom.app f.right := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-/-- Original source Arrows retain the same unit comparison to forward-then-inverse maps. -/
+/-- The isomorphism `f ≅ e.inverse.mapArrow.obj (e.functor.mapArrow.obj f)` induced by
+`e.unitIso`. -/
 def sourceArrowIso (e : C ≌ D) (f : Arrow C) :
     f ≅ e.inverse.mapArrow.obj (e.functor.mapArrow.obj f) :=
   ((Functor.mapArrowFunctor C C).mapIso e.unitIso).app f
 
-/-- All source recovery components retain the original given unit and its inverse. -/
+/-- At `X = f.left` and `X = f.right`, the forward component is `e.unitIso.hom.app X` and the
+inverse component is `e.unitIso.inv.app X`. -/
 theorem sourceArrowIso_fields (e : C ≌ D) (f : Arrow C) :
     (sourceArrowIso e f).hom.left = e.unitIso.hom.app f.left ∧
       (sourceArrowIso e f).hom.right = e.unitIso.hom.app f.right ∧
@@ -140,7 +146,8 @@ theorem sourceArrowIso_fields (e : C ≌ D) (f : Arrow C) :
       (sourceArrowIso e f).inv.right = e.unitIso.inv.app f.right := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-/-- The entire inverse-family, mapped back by the given functor, has original saturation. -/
+/-- `(family e P).map e.functor = P.isoClosure` for `map`, which closes the strict image under
+isomorphisms. -/
 theorem family_map_eq_isoClosure (e : C ≌ D) (P : MorphismProperty D) :
     (family e P).map e.functor = P.isoClosure := by
   have h : (family e P).map e.functor = (P.map e.inverse).map e.functor := by
@@ -148,7 +155,7 @@ theorem family_map_eq_isoClosure (e : C ≌ D) (P : MorphismProperty D) :
     rw [map_eq_isoClosure P e.inverse, map_isoClosure]
   rw [h, map_map, map_eq_of_iso P e.counitIso, map_id_eq_isoClosure]
 
-/-- The normalized target retains exactly the original complete generator saturation. -/
+/-- Taking the closure gives `(normalizedTarget e P).isoClosure = P.isoClosure`. -/
 theorem normalizedTarget_isoClosure (e : C ≌ D) (P : MorphismProperty D) :
     (normalizedTarget e P).isoClosure = P.isoClosure := by
   apply le_antisymm
@@ -163,23 +170,24 @@ variable (e : C ≌ D) (P : MorphismProperty D)
 
 include e P hP
 
-/-- Actual working-size Homs reflect through the same faithful functor. -/
+/-- Obtain `LocallySmall.{w} C` from `hP.locallySmall` and faithfulness of `e.functor`. -/
 theorem source_locallySmall : LocallySmall.{w} C := by
   let _ : LocallySmall.{w} D := hP.locallySmall
   exact locallySmall_of_faithful e.functor
 
-/-- The original actual pushout shapes transport through the given equivalence. -/
+/-- Transfer `hP.hasPushouts` along `e` to obtain `HasPushouts C`. -/
 theorem source_hasPushouts : HasPushouts C := by
   let _ : HasPushouts D := hP.hasPushouts
   exact Adjunction.hasColimitsOfShape_of_equivalence e.functor
 
-/-- Every actual original working-size coproduct transports through the same inverse. -/
+/-- Transfer `hP.hasCoproducts` along `e` to obtain `HasCoproducts.{w} C`. -/
 theorem source_hasCoproducts : HasCoproducts.{w} C := by
   let _ : HasCoproducts.{w} D := hP.hasCoproducts
   intro J
   exact Adjunction.hasColimitsOfShape_of_equivalence e.functor
 
-/-- Exactly the original ordinal and initial-segment iteration shapes are transported. -/
+/-- Obtain `HasIterationOfShape κ.ord.ToType C` by transferring colimits of that ordinal and of
+`Set.Iio j` at successor-limit stages `j`. -/
 theorem source_hasIteration : HasIterationOfShape κ.ord.ToType C := by
   let _ : HasIterationOfShape κ.ord.ToType D := hP.hasIterationOfShape
   exact
@@ -190,7 +198,8 @@ theorem source_hasIteration : HasIterationOfShape κ.ord.ToType C := by
           hP.hasIterationOfShape.hasColimitsOfShape_of_isSuccLimit j hj
         exact Adjunction.hasColimitsOfShape_of_equivalence e.functor }
 
-/-- The original normalized target has all six fields at exactly the given κ. -/
+/-- If `P.IsCardinalForSmallObjectArgument κ`, then `(normalizedTarget e
+P).IsCardinalForSmallObjectArgument κ`. -/
 theorem normalizedTarget_eligible :
     (normalizedTarget e P).IsCardinalForSmallObjectArgument κ := by
   let _ : P.IsCardinalForSmallObjectArgument κ := hP
@@ -203,7 +212,8 @@ theorem normalizedTarget_eligible :
   exact isCardinalForSmallObjectArgument_of_isoClosure
     (normalizedTarget e P) P κ (normalizedTarget_le_isoClosure e P)
 
-/-- All six source eligibility fields retain the same cardinal, bottom and original chain. -/
+/-- If `P.IsCardinalForSmallObjectArgument κ`, then `(family e P).IsCardinalForSmallObjectArgument
+κ` with the same regularity and ordinal bottom. -/
 theorem family_eligible : (family e P).IsCardinalForSmallObjectArgument κ := by
   let _ : P.IsSmall.{w} := hP.isSmall
   let _ : (family e P).IsSmall.{w} := family_isSmall e P
@@ -223,19 +233,20 @@ section ModelAndData
 
 variable [ModelCategory D]
 
-/-- The actual original weak class transported by the supplied forward functor. -/
+/-- The morphism property `(weakEquivalences D).inverseImage e.functor` on `C`. -/
 def weakProperty (e : C ≌ D) : MorphismProperty C :=
   (weakEquivalences D).inverseImage e.functor
 
-/-- The actual original cofibration class transported by the same forward functor. -/
+/-- The morphism property `(cofibrations D).inverseImage e.functor` on `C`. -/
 def cofibrationProperty (e : C ≌ D) : MorphismProperty C :=
   (cofibrations D).inverseImage e.functor
 
-/-- The actual original fibration class transported by the same forward functor. -/
+/-- The morphism property `(fibrations D).inverseImage e.functor` on `C`. -/
 def fibrationProperty (e : C ≌ D) : MorphismProperty C :=
   (fibrations D).inverseImage e.functor
 
-/-- Use stock transport on exactly the three original inverse-image source classes. -/
+/-- Apply `ModelCategory.transport e` using `cofibrationProperty e`, `fibrationProperty e`, and
+`weakProperty e` as the classes on `C`. -/
 @[instance_reducible]
 def modelCategory (e : C ≌ D) : ModelCategory C := by
   letI : CategoryWithCofibrations C := ⟨cofibrationProperty e⟩
@@ -243,7 +254,9 @@ def modelCategory (e : C ≌ D) : ModelCategory C := by
   letI : CategoryWithWeakEquivalences C := ⟨weakProperty e⟩
   exact ModelCategory.transport e rfl rfl rfl
 
-/-- All five transported model classes retain the original forward map and base properties. -/
+/-- In `modelCategory e`, each class on `C` (weak equivalences, cofibrations, fibrations, and both
+trivial classes) equals its corresponding class on `D` pulled back by `inverseImage
+e.functor`. -/
 theorem model_five_classes (e : C ≌ D) :
     letI : ModelCategory C := modelCategory e
     weakEquivalences C = (weakEquivalences D).inverseImage e.functor ∧
@@ -256,7 +269,8 @@ theorem model_five_classes (e : C ≌ D) :
 variable {κ : Cardinal.{w}} [Fact κ.IsRegular] [OrderBot κ.ord.ToType]
   (e : C ≌ D) (d : CofibrantGenerationData D κ)
 
-/-- The complete source generation record keeps the literal inverse-family maps and κ. -/
+/-- The datum `CofibrantGenerationData C κ` has `I := family e d.I` and `J := family e d.J` in
+`modelCategory e`. -/
 def generationData :
     letI : ModelCategory C := modelCategory e
     CofibrantGenerationData C κ := by
@@ -273,225 +287,257 @@ def generationData :
         rw [family_rlp, d.J_rlp]
         rfl }
 
-/-- The whole original I family is sent by the actual inverse functor without saturation. -/
+/-- `(generationData e d).I = d.I.strictMap e.inverse`. -/
 theorem generationData_I :
     letI : ModelCategory C := modelCategory e
     (generationData e d).I = d.I.strictMap e.inverse := rfl
 
-/-- The whole original J family is sent by the actual inverse functor without saturation. -/
+/-- `(generationData e d).J = d.J.strictMap e.inverse`. -/
 theorem generationData_J :
     letI : ModelCategory C := modelCategory e
     (generationData e d).J = d.J.strictMap e.inverse := rfl
 
-/-- The original full I source dictionary is exactly the proved same-cardinal transfer. -/
+/-- The eligibility field `(generationData e d).I_smallObject` is `family_eligible e d.I κ
+d.I_smallObject`. -/
 theorem generationData_I_smallObject :
     letI : ModelCategory C := modelCategory e
     (generationData e d).I_smallObject = family_eligible e d.I κ d.I_smallObject := rfl
 
-/-- The original full J source dictionary is exactly the proved same-cardinal transfer. -/
+/-- The eligibility field `(generationData e d).J_smallObject` is `family_eligible e d.J κ
+d.J_smallObject`. -/
 theorem generationData_J_smallObject :
     letI : ModelCategory C := modelCategory e
     (generationData e d).J_smallObject = family_eligible e d.J κ d.J_smallObject := rfl
 
-/-- The full original inverse-I right class is the transported trivial-fibration class. -/
+/-- `(generationData e d).I.rlp = trivialFibrations C` in `modelCategory e`. -/
 theorem generationData_I_rlp :
     letI : ModelCategory C := modelCategory e
     (generationData e d).I.rlp = trivialFibrations C := by
   let _ : ModelCategory C := modelCategory e
   exact (generationData e d).I_rlp
 
-/-- The full original inverse-J right class is the transported fibration class. -/
+/-- `(generationData e d).J.rlp = fibrations C` in `modelCategory e`. -/
 theorem generationData_J_rlp :
     letI : ModelCategory C := modelCategory e
     (generationData e d).J.rlp = fibrations C := by
   let _ : ModelCategory C := modelCategory e
   exact (generationData e d).J_rlp
 
-/-- The original inverse-I generated left class is the transported cofibration class. -/
+/-- `(generationData e d).I.rlp.llp = cofibrations C` in `modelCategory e`. -/
 theorem generationData_I_left :
     letI : ModelCategory C := modelCategory e
     (generationData e d).I.rlp.llp = cofibrations C := by
   let _ : ModelCategory C := modelCategory e
   rw [(generationData e d).I_rlp, trivialFibrations_llp]
 
-/-- The original inverse-J generated left class is the transported trivial-cofibration class. -/
+/-- `(generationData e d).J.rlp.llp = trivialCofibrations C` in `modelCategory e`. -/
 theorem generationData_J_left :
     letI : ModelCategory C := modelCategory e
     (generationData e d).J.rlp.llp = trivialCofibrations C := by
   let _ : ModelCategory C := modelCategory e
   rw [(generationData e d).J_rlp, fibrations_llp]
 
-/-- The chosen source I factors are exactly the given target factors through the old transport. -/
+/-- The chosen I factorization on `C` is `d.cofibrantFactorizationData.ofEquivalence e`. -/
 def cofibrantFactorizationData :
     letI : ModelCategory C := modelCategory e
     FunctorialFactorizationData (cofibrations C) (trivialFibrations C) := by
   let _ : ModelCategory C := modelCategory e
   exact d.cofibrantFactorizationData.ofEquivalence e
 
-/-- The chosen source J factors are exactly the same given target J factors through transport. -/
+/-- The chosen J factorization on `C` is `d.fibrantFactorizationData.ofEquivalence e`. -/
 def fibrantFactorizationData :
     letI : ModelCategory C := modelCategory e
     FunctorialFactorizationData (trivialCofibrations C) (fibrations C) := by
   let _ : ModelCategory C := modelCategory e
   exact d.fibrantFactorizationData.ofEquivalence e
 
-/-- The entire chosen source I factor value is the existing original equivalence transport. -/
+/-- `cofibrantFactorizationData e d = d.cofibrantFactorizationData.ofEquivalence e` as full
+factorization records. -/
 theorem cofibrantFactorizationData_eq_original :
     letI : ModelCategory C := modelCategory e
     cofibrantFactorizationData e d = d.cofibrantFactorizationData.ofEquivalence e := rfl
 
-/-- The entire chosen source J factor value is the existing original equivalence transport. -/
+/-- `fibrantFactorizationData e d = d.fibrantFactorizationData.ofEquivalence e` as full
+factorization records. -/
 theorem fibrantFactorizationData_eq_original :
     letI : ModelCategory C := modelCategory e
     fibrantFactorizationData e d = d.fibrantFactorizationData.ofEquivalence e := rfl
 
-/-- The whole original source I middle functor keeps the forward/inverse and target value. -/
+/-- The middle functor of `cofibrantFactorizationData e d` is `(e.functor.mapArrow ⋙
+d.cofibrantFactorizationData.Z ⋙ e.inverse)`. -/
 theorem cofibrantFactorizationData_Z :
     (cofibrantFactorizationData e d).Z =
       e.functor.mapArrow ⋙ d.cofibrantFactorizationData.Z ⋙ e.inverse := rfl
 
-/-- The whole original source J middle functor keeps the forward/inverse and target value. -/
+/-- The middle functor of `fibrantFactorizationData e d` is `(e.functor.mapArrow ⋙
+d.fibrantFactorizationData.Z ⋙ e.inverse)`. -/
 theorem fibrantFactorizationData_Z :
     (fibrantFactorizationData e d).Z =
       e.functor.mapArrow ⋙ d.fibrantFactorizationData.Z ⋙ e.inverse := rfl
 
-/-- The complete I inclusion function retains the actual source unit and given target arrows. -/
+/-- For `F := d.cofibrantFactorizationData` and `a := e.functor.mapArrow.obj f`, the inclusion at
+`f` is `e.unitIso.hom.app f.left ≫ e.inverse.map (F.i.app a)`. -/
 theorem cofibrantFactorizationData_i_function :
     (cofibrantFactorizationData e d).i.app =
       (fun f : Arrow C => e.unitIso.hom.app f.left ≫
         e.inverse.map (d.cofibrantFactorizationData.i.app (e.functor.mapArrow.obj f))) := rfl
 
-/-- The complete I projection function retains the original inverse source unit. -/
+/-- For `F := d.cofibrantFactorizationData` and `a := e.functor.mapArrow.obj f`, the projection at
+`f` is `e.inverse.map (F.p.app a) ≫ e.unitIso.inv.app f.right`. -/
 theorem cofibrantFactorizationData_p_function :
     (cofibrantFactorizationData e d).p.app =
       (fun f : Arrow C =>
         e.inverse.map (d.cofibrantFactorizationData.p.app (e.functor.mapArrow.obj f)) ≫
           e.unitIso.inv.app f.right) := rfl
 
-/-- The complete J inclusion function retains the actual source unit and given target arrows. -/
+/-- For `F := d.fibrantFactorizationData` and `a := e.functor.mapArrow.obj f`, the inclusion at
+`f` is `e.unitIso.hom.app f.left ≫ e.inverse.map (F.i.app a)`. -/
 theorem fibrantFactorizationData_i_function :
     (fibrantFactorizationData e d).i.app =
       (fun f : Arrow C => e.unitIso.hom.app f.left ≫
         e.inverse.map (d.fibrantFactorizationData.i.app (e.functor.mapArrow.obj f))) := rfl
 
-/-- The complete J projection function retains the original inverse source unit. -/
+/-- For `F := d.fibrantFactorizationData` and `a := e.functor.mapArrow.obj f`, the projection at
+`f` is `e.inverse.map (F.p.app a) ≫ e.unitIso.inv.app f.right`. -/
 theorem fibrantFactorizationData_p_function :
     (fibrantFactorizationData e d).p.app =
       (fun f : Arrow C =>
         e.inverse.map (d.fibrantFactorizationData.p.app (e.functor.mapArrow.obj f)) ≫
           e.unitIso.inv.app f.right) := rfl
 
-/-- Every original I middle map is the inverse image of the same target Arrow map. -/
+/-- For `F := d.cofibrantFactorizationData`, the middle map on an Arrow square `a` is
+`e.inverse.map (F.Z.map (e.functor.mapArrow.map a))`. -/
 theorem cofibrantFactorizationData_map {f g : Arrow C} (a : f ⟶ g) :
     (cofibrantFactorizationData e d).Z.map a =
       e.inverse.map (d.cofibrantFactorizationData.Z.map (e.functor.mapArrow.map a)) := rfl
 
-/-- Every original J middle map is the inverse image of the same target Arrow map. -/
+/-- For `F := d.fibrantFactorizationData`, the middle map on an Arrow square `a` is `e.inverse.map
+(F.Z.map (e.functor.mapArrow.map a))`. -/
 theorem fibrantFactorizationData_map {f g : Arrow C} (a : f ⟶ g) :
     (fibrantFactorizationData e d).Z.map a =
       e.inverse.map (d.fibrantFactorizationData.Z.map (e.functor.mapArrow.map a)) := rfl
 
-/-- The actual target counit compares the whole given I middle functor after transport. -/
+/-- The isomorphism `(cofibrantFactorizationData e d).Z ⋙ e.functor ≅ e.functor.mapArrow ⋙
+d.cofibrantFactorizationData.Z`, with component given by the counit at the target middle
+object. -/
 def cofibrantZComparisonIso :
     (cofibrantFactorizationData e d).Z ⋙ e.functor ≅ e.functor.mapArrow ⋙
       d.cofibrantFactorizationData.Z :=
   d.cofibrantFactorizationData.ofEquivalenceZComparisonIso e
 
-/-- The actual target counit compares the whole given J middle functor after transport. -/
+/-- The isomorphism `(fibrantFactorizationData e d).Z ⋙ e.functor ≅ e.functor.mapArrow ⋙
+d.fibrantFactorizationData.Z`, with component given by the counit at the target middle object. -/
 def fibrantZComparisonIso :
     (fibrantFactorizationData e d).Z ⋙ e.functor ≅ e.functor.mapArrow ⋙
       d.fibrantFactorizationData.Z :=
   d.fibrantFactorizationData.ofEquivalenceZComparisonIso e
 
-/-- The entire mapped I inclusion retains its original target value through the actual counit. -/
+/-- Writing `z := (cofibrantZComparisonIso e d).hom.app f` and `a := e.functor.mapArrow.obj f`,
+`e.functor.map ((cofibrantFactorizationData e d).i.app f) ≫ z =
+d.cofibrantFactorizationData.i.app a`. -/
 theorem cofibrant_mapped_i (f : Arrow C) :
     e.functor.map ((cofibrantFactorizationData e d).i.app f) ≫
       (cofibrantZComparisonIso e d).hom.app f =
       d.cofibrantFactorizationData.i.app (e.functor.mapArrow.obj f) :=
   d.cofibrantFactorizationData.ofEquivalence_mapped_i e f
 
-/-- The entire mapped I projection retains its original target value through the actual counit. -/
+/-- Writing `z := (cofibrantZComparisonIso e d).hom.app f` and `a := e.functor.mapArrow.obj f`, `z
+≫ d.cofibrantFactorizationData.p.app a = e.functor.map ((cofibrantFactorizationData e d).p.app
+f)`. -/
 theorem cofibrant_mapped_p (f : Arrow C) :
     (cofibrantZComparisonIso e d).hom.app f ≫
       d.cofibrantFactorizationData.p.app (e.functor.mapArrow.obj f) =
       e.functor.map ((cofibrantFactorizationData e d).p.app f) :=
   d.cofibrantFactorizationData.ofEquivalence_mapped_p e f
 
-/-- The entire mapped J inclusion retains its original target value through the actual counit. -/
+/-- Writing `z := (fibrantZComparisonIso e d).hom.app f` and `a := e.functor.mapArrow.obj f`,
+`e.functor.map ((fibrantFactorizationData e d).i.app f) ≫ z = d.fibrantFactorizationData.i.app
+a`. -/
 theorem fibrant_mapped_i (f : Arrow C) :
     e.functor.map ((fibrantFactorizationData e d).i.app f) ≫
       (fibrantZComparisonIso e d).hom.app f =
       d.fibrantFactorizationData.i.app (e.functor.mapArrow.obj f) :=
   d.fibrantFactorizationData.ofEquivalence_mapped_i e f
 
-/-- The entire mapped J projection retains its original target value through the actual counit. -/
+/-- Writing `z := (fibrantZComparisonIso e d).hom.app f` and `a := e.functor.mapArrow.obj f`, `z ≫
+d.fibrantFactorizationData.p.app a = e.functor.map ((fibrantFactorizationData e d).p.app f)`. -/
 theorem fibrant_mapped_p (f : Arrow C) :
     (fibrantZComparisonIso e d).hom.app f ≫
       d.fibrantFactorizationData.p.app (e.functor.mapArrow.obj f) =
       e.functor.map ((fibrantFactorizationData e d).p.app f) :=
   d.fibrantFactorizationData.ofEquivalence_mapped_p e f
 
-/-- The transported cofibrant middle-object function keeps the actual original inverse. -/
+/-- For `F := d.cofibrantFactorizationData`, the middle object at `f` is `e.inverse.obj (F.Z.obj
+(e.functor.mapArrow.obj f))`. -/
 theorem cofibrantFactorizationData_object_function :
     (fun f : Arrow C => (cofibrantFactorizationData e d).Z.obj f) =
       (fun f : Arrow C => e.inverse.obj
         (d.cofibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f))) := rfl
 
-/-- The cofibrant comparison component is the actual target counit at its old middle object. -/
+/-- `(cofibrantZComparisonIso e d).hom.app f` equals `e.counitIso.hom.app
+(d.cofibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f))`. -/
 theorem cofibrantZComparisonIso_component (f : Arrow C) :
     (cofibrantZComparisonIso e d).hom.app f =
       e.counitIso.hom.app (d.cofibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f)) := rfl
 
-/-- The inverse cofibrant comparison retains the original inverse counit component. -/
+/-- `(cofibrantZComparisonIso e d).inv.app f` equals `e.counitIso.inv.app
+(d.cofibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f))`. -/
 theorem cofibrantZComparisonIso_inverse_component (f : Arrow C) :
     (cofibrantZComparisonIso e d).inv.app f =
       e.counitIso.inv.app (d.cofibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f)) := rfl
 
-/-- The transported fibrant middle-object function keeps the actual original inverse. -/
+/-- For `F := d.fibrantFactorizationData`, the middle object at `f` is `e.inverse.obj (F.Z.obj
+(e.functor.mapArrow.obj f))`. -/
 theorem fibrantFactorizationData_object_function :
     (fun f : Arrow C => (fibrantFactorizationData e d).Z.obj f) =
       (fun f : Arrow C => e.inverse.obj
         (d.fibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f))) := rfl
 
-/-- The fibrant comparison component is the actual target counit at its old middle object. -/
+/-- `(fibrantZComparisonIso e d).hom.app f` equals `e.counitIso.hom.app
+(d.fibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f))`. -/
 theorem fibrantZComparisonIso_component (f : Arrow C) :
     (fibrantZComparisonIso e d).hom.app f =
       e.counitIso.hom.app (d.fibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f)) := rfl
 
-/-- The inverse fibrant comparison retains the original inverse counit component. -/
+/-- `(fibrantZComparisonIso e d).inv.app f` equals `e.counitIso.inv.app
+(d.fibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f))`. -/
 theorem fibrantZComparisonIso_inverse_component (f : Arrow C) :
     (fibrantZComparisonIso e d).inv.app f =
       e.counitIso.inv.app (d.fibrantFactorizationData.Z.obj (e.functor.mapArrow.obj f)) := rfl
 
-/-- Cofibrant replacement uses the chosen transported target I factors. -/
+/-- Apply `CofibrantReplacementData.ofFunctorialFactorization` to `cofibrantFactorizationData e
+d`. -/
 def cofibrantReplacementData :
     letI : ModelCategory C := modelCategory e
     CofibrantReplacementData (C := C) := by
   letI : ModelCategory C := modelCategory e
   exact CofibrantReplacementData.ofFunctorialFactorization (cofibrantFactorizationData e d)
 
-/-- Fibrant replacement uses the chosen transported target J factors. -/
+/-- Apply `FibrantReplacementData.ofFunctorialFactorization` to `fibrantFactorizationData e d`. -/
 def fibrantReplacementData :
     letI : ModelCategory C := modelCategory e
     FibrantReplacementData (C := C) := by
   letI : ModelCategory C := modelCategory e
   exact FibrantReplacementData.ofFunctorialFactorization (fibrantFactorizationData e d)
 
-/-- The cofibrant object is the inverse of the target factor on the actual mapped initial arrow. -/
+/-- `Q.obj X` is `e.inverse.obj (F.Z.obj (e.functor.mapArrow.obj (Arrow.mk (initial.to X))))` for
+`F := d.cofibrantFactorizationData`. -/
 theorem cofibrantReplacementData_Q_obj (X : C) :
     letI : ModelCategory C := modelCategory e
     (cofibrantReplacementData e d).Q.obj X =
       e.inverse.obj (d.cofibrantFactorizationData.Z.obj
         (e.functor.mapArrow.obj (CategoryTheory.Arrow.mk (initial.to X)))) := rfl
 
-/-- The fibrant object is the inverse of the target factor on the actual mapped terminal arrow. -/
+/-- `R.obj X` is `e.inverse.obj (F.Z.obj (e.functor.mapArrow.obj (Arrow.mk (terminal.from X))))`
+for `F := d.fibrantFactorizationData`. -/
 theorem fibrantReplacementData_R_obj (X : C) :
     letI : ModelCategory C := modelCategory e
     (fibrantReplacementData e d).R.obj X =
       e.inverse.obj (d.fibrantFactorizationData.Z.obj
         (e.functor.mapArrow.obj (CategoryTheory.Arrow.mk (terminal.from X)))) := rfl
 
-/-- The complete cofibrant replacement map retains the original mapped source square. -/
+/-- For `φ := Arrow.homMk (𝟙 _) f _` on initial arrows, `Q.map f = e.inverse.map (F.Z.map
+(e.functor.mapArrow.map φ))`, where `F := d.cofibrantFactorizationData`. -/
 theorem cofibrantReplacementData_Q_map {X Y : C} (f : X ⟶ Y) :
     letI : ModelCategory C := modelCategory e
     (cofibrantReplacementData e d).Q.map f =
@@ -499,7 +545,8 @@ theorem cofibrantReplacementData_Q_map {X Y : C} (f : X ⟶ Y) :
         (CategoryTheory.Arrow.homMk (𝟙 (⊥_ C)) f (by
           exact CofibrantReplacementData.initialMap.naturality f)))) := rfl
 
-/-- The complete fibrant replacement map retains the original mapped target square. -/
+/-- For `φ := Arrow.homMk f (𝟙 _) _` on terminal arrows, `R.map f = e.inverse.map (F.Z.map
+(e.functor.mapArrow.map φ))`, where `F := d.fibrantFactorizationData`. -/
 theorem fibrantReplacementData_R_map {X Y : C} (f : X ⟶ Y) :
     letI : ModelCategory C := modelCategory e
     (fibrantReplacementData e d).R.map f =
@@ -507,8 +554,8 @@ theorem fibrantReplacementData_R_map {X Y : C} (f : X ⟶ Y) :
         (CategoryTheory.Arrow.homMk f (𝟙 (⊤_ C)) (by
           exact FibrantReplacementData.terminalMap.naturality f)))) := rfl
 
-/-- The replacement counit uses the original target projection and the actual inverse source unit.
--/
+/-- For `a := e.functor.mapArrow.obj (Arrow.mk (initial.to X))` and `F :=
+d.cofibrantFactorizationData`, `q.app X = e.inverse.map (F.p.app a) ≫ e.unitIso.inv.app X`. -/
 theorem cofibrantReplacementData_q_app (X : C) :
     letI : ModelCategory C := modelCategory e
     (cofibrantReplacementData e d).q.app X =
@@ -516,7 +563,8 @@ theorem cofibrantReplacementData_q_app (X : C) :
         (e.functor.mapArrow.obj (CategoryTheory.Arrow.mk (initial.to X)))) ≫
           e.unitIso.inv.app X := rfl
 
-/-- The replacement unit uses the actual source unit and original target inclusion. -/
+/-- For `a := e.functor.mapArrow.obj (Arrow.mk (terminal.from X))` and `F :=
+d.fibrantFactorizationData`, `r.app X = e.unitIso.hom.app X ≫ e.inverse.map (F.i.app a)`. -/
 theorem fibrantReplacementData_r_app (X : C) :
     letI : ModelCategory C := modelCategory e
     (fibrantReplacementData e d).r.app X =
