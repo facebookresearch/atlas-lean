@@ -99,16 +99,9 @@ public theorem sum_fibStep_mul_sub_two (m n : ℕ) (hm : 3 ≤ m)
   simp only [Nat.sum_antidiagonal_eq_sum_range_succ_mk, coeff_mk, map_sub,
     coeff_X_pow_mul_fibStepGF, coeff_fibStepGF, Nat.sub_sub] at h
   have hzero (s : ℕ) : (fibStep s 0 : ℚ) = 0 := by
-    simpa using (coeff_X_pow_mul_fibStepGF s 1 0).symm
+    simp [show fibStep s 0 = 0 from rfl]
   have hone : (fibStep (m - 2) 1 : ℚ) = 1 := by
-    have h₁ := congrArg (coeff 1 (R := ℚ)) (one_sub_sum_X_pow_mul_fibStepGF (m - 2))
-    simp only [sub_mul, one_mul, sum_mul, map_sub, map_sum, coeff_X_pow_mul_fibStepGF,
-      coeff_fibStepGF, coeff_X, ↓reduceIte] at h₁
-    have hsum : ∑ j ∈ Icc 1 (m - 2), (fibStep (m - 2) (1 - j) : ℚ) = 0 := by
-      apply sum_eq_zero
-      intro j hj
-      rw [Nat.sub_eq_zero_of_le (mem_Icc.mp hj).1, hzero]
-    simpa only [hsum, sub_zero] using h₁
+    simp [show fibStep (m - 2) 1 = 1 from rfl]
   have hsub : n - 1 + 1 = n := by omega
   have hsplit (f : ℕ → ℚ) : ∑ j ∈ range (n + 1), f j =
       (∑ j ∈ range (n - 1), f j) + f (n - 1) + f n := by
