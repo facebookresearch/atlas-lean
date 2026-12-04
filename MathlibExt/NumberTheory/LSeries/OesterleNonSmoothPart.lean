@@ -15,8 +15,8 @@ import Mathlib.NumberTheory.LSeries.Linearity
 /-!
 # The non-smooth part of an Oesterlé Euler product
 
-For an Oesterlé Euler product `G = ∑ g_n n^{-s} = ∏_p G_p` with (C2), `G(s) - G(U, s)` is the
-Dirichlet series of the coefficients at the non-`⌈U⌉`-smooth `n`
+For an Oesterlé Euler product `G = ∑ g_n n^{-s} = ∏_p G_p` with (C2) and for `Re s > 3/2`,
+`G(s) - G(U, s)` is the Dirichlet series of the coefficients at the non-`⌈U⌉`-smooth `n`
 (`MetaMathlibExt.OesterleFundamentalIdentity.lSeries_sub_partialEuler_eq_lSeries_nonSmooth`).
 -/
 
