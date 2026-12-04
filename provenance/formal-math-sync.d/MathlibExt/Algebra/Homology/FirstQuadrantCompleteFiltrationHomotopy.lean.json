@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/FirstQuadrantCompleteFiltrationHomotopy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "050fff2a7029973dbe571451148a8d8e6db5e0886ea581be31478bad32ec0042", "rationale": "Preserves the original signed vertical total homotopy, every finite and completed-stage restriction and its inclusion/transition naturality, and the strict compatible cone homotopy with negative shifted lower component. The stage objects and cell legs use native partialTotal, partialTotalComponent and partialTotalEIntFiltration APIs; finite identity/composition laws reuse the existing native declarations. Original category universes, degree conditions, signs, author and license notices, and options are retained; only proof-level native module compatibility is adapted.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "c094d2025f82bca88478e7b7b2e645051850007130dbac5ba1263d41ce35f085"}
+  ]
+}
