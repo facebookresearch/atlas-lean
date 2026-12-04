@@ -25,11 +25,11 @@ at `θ = 9/10` both terms are clipped, `L^CLIP = 1/5 < 4/5 = L^CPI`,
 `eventually_clipTerm_ratio_eq_and_hasFDerivAt` applies to both terms and
 `hasGradientAt_clipTerm_ratio` to the first, while the two surrogates agree at `θold` and have the
 same derivative there. The
-almost-sure positivity of the old mass or density at sampled actions is checked with the counting
-measure on `Bool`, for a probability mass function on `Bool`, whose law has its masses as density
-with respect to the counting measure, with the standard Gaussian density on `ℝ`, whose law is
-`gaussianReal 0 1`, and for a timestep sampled on the product space itself, where the hypotheses of
-`ae_forall_pos_of_map_eq_compProd` hold.
+almost-sure positivity of the old mass or density at sampled actions,
+`ae_forall_pos_of_map_eq_compProd`, is applied to a timestep sampled on the product space itself,
+where its hypotheses hold, with masses on `Bool` and the counting measure, with a probability mass
+function on `Bool`, whose law has its masses as density with respect to the counting measure, and
+with the standard Gaussian density on `ℝ`, whose law is `gaussianReal 0 1`.
 -/
 
 namespace Cslib.MachineLearning.PPO
@@ -150,38 +150,43 @@ example :
 
 /-! ### Sampled actions -/
 
--- The counting measure on `Bool`: almost every action drawn with the masses `p` has `p > 0`.
-example (p : Bool → ℝ) :
-    ∀ᵐ b ∂(Measure.count.withDensity fun b => ENNReal.ofReal (p b)), 0 < p b :=
-  ae_pos_withDensity (measurable_of_finite p) Measure.count
+-- One timestep sampled on `Unit × A` itself, with the law `μ ⊗ₘ κ` for the constant kernel `κ`
+-- with density `f` with respect to `ν`, the state the first coordinate and the action the second:
+-- the hypotheses of `ae_forall_pos_of_map_eq_compProd` hold, so almost surely `f > 0` at the
+-- sampled action.
+theorem ae_pos_sampled {A : Type*} [MeasurableSpace A] (ν : Measure A) {f : A → ℝ}
+    (hf : Measurable f) (μ : Measure Unit) :
+    ∀ᵐ ω ∂(μ ⊗ₘ Kernel.const Unit (ν.withDensity fun b => ENNReal.ofReal (f b))), 0 < f ω.2 := by
+  have h := ae_forall_pos_of_map_eq_compProd (Ω := Unit × A)
+    (P := μ ⊗ₘ Kernel.const Unit (ν.withDensity fun b => ENNReal.ofReal (f b)))
+    (T := Unit) (π := fun (_ : Unit) (_ : Unit) b => f b) (θold := ()) (hf.comp measurable_snd)
+    (ν := ν) (fun x => Kernel.const_apply _ x) (μ := fun _ => μ) (s := fun _ ω => ω.1)
+    (a := fun _ ω => ω.2) (fun _ => measurable_fst) (fun _ => measurable_snd) (fun _ => by simp)
+  filter_upwards [h] with ω hω using hω ()
 
--- A probability mass function `p` on `Bool` is the law with masses `p b` with respect to the
--- counting measure, so almost every action drawn from `p` has positive mass.
-example (p : PMF Bool) : ∀ᵐ b ∂p.toMeasure, 0 < (p b).toReal := by
+-- The counting measure on `Bool`, with masses `p`.
+example (p : Bool → ℝ) (μ : Measure Unit) :
+    ∀ᵐ ω ∂(μ ⊗ₘ Kernel.const Unit (Measure.count.withDensity fun b => ENNReal.ofReal (p b))),
+      0 < p ω.2 :=
+  ae_pos_sampled Measure.count (measurable_of_finite p) μ
+
+-- A probability mass function `p` on `Bool` has as law the measure with density `p` with respect
+-- to the counting measure, so a policy given by mass functions meets the kernel hypothesis, and the
+-- sampled action has positive mass almost surely.
+example (p : PMF Bool) (μ : Measure Unit) :
+    ∀ᵐ ω ∂(μ ⊗ₘ Kernel.const Unit p.toMeasure), 0 < (p ω.2).toReal := by
   have hp : p.toMeasure = Measure.count.withDensity fun b => ENNReal.ofReal (p b).toReal := by
     ext s hs
     rw [PMF.toMeasure_apply p hs, count_withDensity, Measure.sum_apply _ hs]
     refine tsum_congr fun b => ?_
     by_cases hb : b ∈ s <;> simp [hb, ENNReal.ofReal_toReal (PMF.apply_ne_top p b)]
   rw [hp]
-  exact ae_pos_withDensity (measurable_of_finite _) _
+  exact ae_pos_sampled Measure.count (measurable_of_finite _) μ
 
 -- Lebesgue measure on `ℝ` and the standard Gaussian density, whose law is `gaussianReal 0 1`.
-example : ∀ᵐ x ∂gaussianReal 0 1, 0 < gaussianPDFReal 0 1 x := by
+example (μ : Measure Unit) :
+    ∀ᵐ ω ∂(μ ⊗ₘ Kernel.const Unit (gaussianReal 0 1)), 0 < gaussianPDFReal 0 1 ω.2 := by
   rw [gaussianReal_of_var_ne_zero 0 one_ne_zero]
-  exact ae_pos_withDensity (measurable_gaussianPDFReal 0 1) volume
-
--- One timestep sampled on `Unit × Bool` itself, with the law `μ ⊗ₘ κ`, the state the first
--- coordinate and the action the second: the hypotheses hold, so almost surely `p > 0` at the
--- sampled action.
-example (p : Bool → ℝ) (μ : Measure Unit) :
-    ∀ᵐ ω ∂(μ ⊗ₘ Kernel.const Unit (Measure.count.withDensity fun b => ENNReal.ofReal (p b))),
-      0 < p ω.2 := by
-  have h := ae_forall_pos_of_map_eq_compProd (Ω := Unit × Bool)
-    (P := μ ⊗ₘ Kernel.const Unit (Measure.count.withDensity fun b => ENNReal.ofReal (p b)))
-    (T := Unit) (π := fun (_ : Unit) (_ : Unit) b => p b) (θold := ()) (measurable_of_finite _)
-    (ν := Measure.count) (fun x => Kernel.const_apply _ x) (μ := fun _ => μ) (s := fun _ ω => ω.1)
-    (a := fun _ ω => ω.2) (fun _ => measurable_fst) (fun _ => measurable_snd) (fun _ => by simp)
-  filter_upwards [h] with ω hω using hω ()
+  exact ae_pos_sampled volume (measurable_gaussianPDFReal 0 1) μ
 
 end Cslib.MachineLearning.PPO

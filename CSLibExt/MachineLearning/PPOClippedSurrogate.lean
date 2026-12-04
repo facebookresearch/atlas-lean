@@ -58,8 +58,6 @@ such as `ℝ^d`, for derivatives.
   `r_t(θ) Â_t`, so `L^CLIP ≤ L^CPI`; when every `π_θold(a_t | s_t)` is nonzero, the two agree at
   `θold` and, for `ε > 0` and ratios continuous at `θold`, on a neighbourhood of `θold`, so they
   have the same derivative there.
-* `min_max_eq_projIcc`: for `ε ≥ 0` the clip is Mathlib's projection `Set.projIcc` onto
-  `[1 - ε, 1 + ε]`.
 
 Source: J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, *Proximal Policy
 Optimization Algorithms*, preprint, arXiv:1707.06347v2, 2017, Sections 2.1 and 3, equations (6)
@@ -80,16 +78,11 @@ variable {Θ S A T : Type*}
 /-! ### The terms -/
 
 -- The term `min (r Â) (clip (r, 1 - ε, 1 + ε) Â)` of the clipped surrogate objective, for a
--- ratio `r` and an advantage estimate `Â`, where `clip (u, a, b) = min (max u a) b`.
+-- ratio `r` and an advantage estimate `Â`, where `clip (u, a, b) = min (max u a) b`. For `ε ≥ 0`
+-- the clip is the value of Mathlib's `Set.projIcc` onto `[1 - ε, 1 + ε]`, which needs a proof of
+-- `1 - ε ≤ 1 + ε`; this formula takes any real `ε`.
 def clipTerm (ε r adv : ℝ) : ℝ :=
   min (r * adv) (min (max r (1 - ε)) (1 + ε) * adv)
-
--- For `ε ≥ 0`, the clip `min (max r (1 - ε)) (1 + ε)` is Mathlib's projection `Set.projIcc` of
--- `r` onto `[1 - ε, 1 + ε]`.
-theorem min_max_eq_projIcc {ε : ℝ} (hε : 0 ≤ ε) (r : ℝ) :
-    min (max r (1 - ε)) (1 + ε) = Set.projIcc (1 - ε) (1 + ε) (by linarith) r := by
-  rw [Set.coe_projIcc, max_min_distrib_left, max_eq_right (by linarith : 1 - ε ≤ 1 + ε),
-    min_comm, max_comm]
 
 -- A term is at most the unclipped product `r Â`.
 theorem clipTerm_le_mul (ε r adv : ℝ) : clipTerm ε r adv ≤ r * adv :=
@@ -292,20 +285,13 @@ section Sampling
 
 variable [MeasurableSpace S] [MeasurableSpace A]
 
--- A mass function or a density vanishes only on a set of probability zero: for a measurable
--- `f : A → ℝ` and any measure `ν`, almost every point under the measure with density `f` (its
--- positive part, as an extended real) has `f > 0`.
-theorem ae_pos_withDensity {f : A → ℝ} (hf : Measurable f) (ν : Measure A) :
-    ∀ᵐ b ∂ν.withDensity (fun b => ENNReal.ofReal (f b)), 0 < f b :=
-  (ae_withDensity_iff hf.ennreal_ofReal).2 <|
-    ae_of_all _ fun _ hb => ENNReal.ofReal_pos.1 (pos_iff_ne_zero.2 hb)
-
 -- The setting's almost-sure event. Let `ν` be a reference measure on the actions (the counting
--- measure on a finite set, or Lebesgue measure on `ℝ^m`) and `κ` the policy at `θold` as a kernel,
--- `κ x` having mass function or density `π_θold(· | x)` with respect to `ν`. If, for each `t`, the
--- joint law of the random state and action `(s t, a t)` is a law `μ t` of states composed with
--- `κ`, that is, the action is drawn from `π_θold(· | s_t)`, then almost surely
--- `π_θold(a_t | s_t) > 0` for every `t`.
+-- measure on a finite set, or Lebesgue measure on `ℝ^m`), `(x, b) ↦ π_θold(b | x)` jointly
+-- measurable, and `κ` the policy at `θold` as a kernel, `κ x` having mass function or density
+-- `π_θold(· | x)` with respect to `ν`. If, for each `t` of a countable batch, the measurable random
+-- state and action `(s t, a t)` have as joint law a law `μ t` of states composed with `κ`, that is,
+-- the action is drawn from `π_θold(· | s_t)`, then almost surely `π_θold(a_t | s_t) > 0` for every
+-- `t`.
 theorem ae_forall_pos_of_map_eq_compProd {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [Countable T] {π : Θ → S → A → ℝ} {θold : Θ} (hπ : Measurable (Function.uncurry (π θold)))
     {ν : Measure A} {κ : Kernel S A}
@@ -316,10 +302,13 @@ theorem ae_forall_pos_of_map_eq_compProd {Ω : Type*} [MeasurableSpace Ω] {P : 
   refine ae_all_iff.2 fun t => ?_
   have hset : MeasurableSet {q : S × A | 0 < π θold q.1 q.2} :=
     measurableSet_lt measurable_const hπ
+  -- A mass function or a density vanishes only on a set of probability zero: almost every
+  -- action drawn from `κ x` has `π_θold(· | x) > 0`.
   have hjoint : ∀ᵐ q ∂(μ t ⊗ₘ κ), 0 < π θold q.1 q.2 :=
     Measure.ae_compProd_of_ae_ae hset <| ae_of_all _ fun x => by
       rw [hκ x]
-      exact ae_pos_withDensity hπ.of_uncurry_left ν
+      exact (ae_withDensity_iff hπ.of_uncurry_left.ennreal_ofReal).2 <|
+        ae_of_all _ fun _ hb => ENNReal.ofReal_pos.1 (pos_iff_ne_zero.2 hb)
   rw [← hlaw t] at hjoint
   exact ae_of_ae_map ((hs t).prodMk (ha t)).aemeasurable hjoint
 
