@@ -68,10 +68,12 @@ stochastic and `∅` and `V` are absorbing; when every state other than `∅` an
 positive weight that adds a mutant, every nonempty state reaches `V`
 (`exists_pow_pos_univ`), and the fixation probability is the unique solution of the first-step
 equations with the values `0` at `∅` and `1` at `V` (`fixationProbFrom_replacementMatrix_eq`), by
-the maximum principle `Matrix.limUnder_pow_apply_eq_of_harmonic`. The source computes the fixation
-probability by optional stopping of the martingale `c ^ n`; here `c ^ |S|`, with `c = r⁻¹` under
-Bd and `c = t` under Db updating, solves the first-step equations because on an undirected regular
-graph the two moves across each edge leaving `S` cancel in expectation
+the maximum principle `Matrix.limUnder_pow_apply_eq_of_harmonic`. The source reads the fixation
+probability off the ratio of the probabilities that the mutant count decreases and increases,
+which on an undirected regular graph is `1 / r` under Bd and `t` under Db updating; here
+`c ^ |S|`, with `c = r⁻¹` under Bd (for `r > 0`) and `c = t` under Db updating, solves the
+first-step equations because on an undirected regular graph the two moves across each edge
+leaving `S` cancel in expectation
 (`sum_replacementMatrix_mul_eq_of_cut`, `bd_cut`, `db_cut`). On a connected support some edge of
 positive weight leaves every nonempty proper vertex set
 (`SimpleGraph.Preconnected.exists_adj_of_mem_of_notMem`).
@@ -227,8 +229,8 @@ theorem replacementMatrix_univ_univ (hsum : ∀ S, ∑ u, ∑ v, p S u v = 1) :
     replacementMatrix p univ univ = 1 := by
   simpa [replacementMatrix, replace_univ] using hsum univ
 
--- For nonnegative weights, a pair `(u, v)` with `u ∈ S` moves from `S` to `S ∪ {v}` with
--- probability at least its weight.
+-- For nonnegative weights, the entry at `(S, S ∪ {v})` is at least the weight of a pair `(u, v)`
+-- with `u ∈ S`.
 theorem le_replacementMatrix_insert (hp : ∀ S u v, 0 ≤ p S u v) {S : Finset V} {u : V}
     (hu : u ∈ S) (v : V) : p S u v ≤ replacementMatrix p S (insert v S) := by
   have hterm (u' v' : V) :
@@ -361,8 +363,8 @@ theorem fixationProbFrom_replacementMatrix_eq (hp : ∀ S u v, 0 ≤ p S u v)
     · exact h0
     · exact absurd rfl hb
 
--- A family of mutant sets that no pair of positive weight leaves, and that misses `univ`, has
--- fixation probability `0`.
+-- From a family of mutant sets that no pair of nonzero weight leaves, and that misses `univ`, the
+-- limit `fixationProbFrom` is `0`.
 theorem fixationProbFrom_eq_zero_of_closed {C : Set (Finset V)}
     (hC : ∀ S ∈ C, ∀ u v, p S u v ≠ 0 → replace S u v ∈ C) (hU : univ ∉ C) {S : Finset V}
     (hS : S ∈ C) : fixationProbFrom (replacementMatrix p) S = 0 := by
@@ -433,7 +435,8 @@ theorem bdMatrix_mem_rowStochastic [Nonempty V] (hW : ∀ i j, 0 ≤ W i j) (hr 
   replacementMatrix_mem_rowStochastic (bdWeight_nonneg hW hr) (sum_bdWeight hr hpos)
 
 -- On an undirected regular graph, the two moves of Bd updating across an edge leaving `S` cancel
--- in expectation for the function `S ↦ c ^ |S|` with `c = r⁻¹`, and for `S ↦ |S|` when `r = 1`.
+-- in expectation for the function `S ↦ c ^ |S|` with `c = r⁻¹` when `r > 0`, and for `S ↦ |S|`
+-- when `r = 1`.
 theorem bd_cut (hsymm : W.IsSymm) {α : ℝ} (hrow : ∀ i, ∑ j, W i j = α) (hr : 0 < r)
     {S : Finset V} {u v : V} (hu : u ∈ S) (hv : v ∉ S) :
     bdWeight W r S u v * (r⁻¹ ^ #(insert v S) - r⁻¹ ^ #S) +
@@ -611,10 +614,10 @@ on `V` with an edge `{i, j}` whenever `i ≠ j` and `w_ij > 0` is connected. Let
    `n / N` when `r = 1`);
 5. connectedness cannot be dropped: the weights `twoEdges` of the graph on `{0, 1, 2, 3}` with the
    two disjoint unit-weight edges `{0, 1}` and `{2, 3}` are nonnegative and symmetric with every
-   row sum `1`, their support is not connected, and for every real `r'` and `t'` the limits
-   `fixationProbFrom (bdMatrix twoEdges r') {0, 1}` and `fixationProbFrom (dbMatrix twoEdges t')
-   {0, 1}` vanish, so for positive parameters the mutants on the edge `{0, 1}` fix with
-   probability `0`, while the formula of item 2 with `N = 4`, `n = 2` and `r = 2` gives
+   row sum `1`, their support is not connected, and for every `r' > 0` and `t' > 0` the matrices
+   `bdMatrix twoEdges r'` and `dbMatrix twoEdges t'` are stochastic with `V` absorbing, and the
+   mutants that fill the edge `{0, 1}` fix with probability `0` under both updates, while the
+   formula of item 2 with `N = 4`, `n = 2` and `r = 2` gives
    `(1 - 2⁻¹ ^ 2) / (1 - 2⁻¹ ^ 4) = 4 / 5`.
 
 Source: S. Yagoobi, N. Sharma and A. Traulsen, "Categorizing update mechanisms for
@@ -633,8 +636,10 @@ theorem fixationProbFrom_bd_db_of_isSymm_of_regular {W : Matrix V V ℝ} (hW : �
       fixationProbFrom (bdMatrix W r) S = moranFixation r (Fintype.card V) #S) ∧
     ((∀ i j, 0 ≤ twoEdges i j) ∧ twoEdges.IsSymm ∧ (∀ i, ∑ j, twoEdges i j = 1) ∧
       ¬(SimpleGraph.fromRel fun i j => 0 < twoEdges i j).Connected ∧
-      (∀ r' : ℝ, fixationProbFrom (bdMatrix twoEdges r') {0, 1} = 0) ∧
-      (∀ t' : ℝ, fixationProbFrom (dbMatrix twoEdges t') {0, 1} = 0) ∧
+      (∀ r' : ℝ, 0 < r' → bdMatrix twoEdges r' ∈ Matrix.rowStochastic ℝ (Finset (Fin 4)) ∧
+        bdMatrix twoEdges r' univ univ = 1 ∧ fixationProbFrom (bdMatrix twoEdges r') {0, 1} = 0) ∧
+      (∀ t' : ℝ, 0 < t' → dbMatrix twoEdges t' ∈ Matrix.rowStochastic ℝ (Finset (Fin 4)) ∧
+        dbMatrix twoEdges t' univ univ = 1 ∧ fixationProbFrom (dbMatrix twoEdges t') {0, 1} = 0) ∧
       (1 - (2 : ℝ)⁻¹ ^ #({0, 1} : Finset (Fin 4))) / (1 - (2 : ℝ)⁻¹ ^ Fintype.card (Fin 4)) =
         4 / 5) := by
   have : Nonempty V := hconn.nonempty
@@ -676,11 +681,17 @@ theorem fixationProbFrom_bd_db_of_isSymm_of_regular {W : Matrix V V ℝ} (hW : �
     · have hr1' : r⁻¹ ≠ 1 := fun h => hr1 (inv_eq_one.mp h)
       rw [hdb (inv_pos.mpr hr) hr1' S, hbd hr hr1 S]
       simp [moranFixation, hr1]
-  · refine ⟨fun i j => ?_, Matrix.IsSymm.ext fun i j => ?_, fun i => ?_, fun hconn' => ?_,
-      fun r' => ?_, fun t' => ?_, ?_⟩
+  · have hrow2 (i : Fin 4) : ∑ j, twoEdges i j = 1 := by
+      fin_cases i <;> simp [twoEdges, Fin.sum_univ_four]
+    have hW2 (i j : Fin 4) : 0 ≤ twoEdges i j := by
+      fin_cases i <;> fin_cases j <;> simp [twoEdges]
+    have hpos2 (i : Fin 4) : 0 < ∑ l, twoEdges i l := by rw [hrow2 i]; exact one_pos
+    refine ⟨hW2, Matrix.IsSymm.ext fun i j => ?_, hrow2, fun hconn' => ?_,
+      fun r' hr' => ⟨bdMatrix_mem_rowStochastic hW2 hr' hpos2,
+        replacementMatrix_univ_univ (sum_bdWeight hr' hpos2), ?_⟩,
+      fun t' ht' => ⟨dbMatrix_mem_rowStochastic hW2 ht' hpos2,
+        replacementMatrix_univ_univ (sum_dbWeight ht' hpos2), ?_⟩, ?_⟩
     · fin_cases i <;> fin_cases j <;> simp [twoEdges]
-    · fin_cases i <;> fin_cases j <;> simp [twoEdges]
-    · fin_cases i <;> simp [twoEdges, Fin.sum_univ_four]
     · obtain ⟨x, hx, y, hy, hxy⟩ := hconn'.preconnected.exists_adj_of_mem_of_notMem
         (s := ({0, 1} : Set (Fin 4))) (u := 0) (v := 2) (by simp) (by simp)
       rw [SimpleGraph.fromRel_adj] at hxy

@@ -27,13 +27,11 @@ absorbed at `z`.
 ## Main results
 
 * `Matrix.tendsto_pow_apply_of_absorbing`: for a stochastic matrix `P` and an absorbing state
-  `z`, `Pⁿ(x, z)` converges to `h(x)` as `n → ∞`; it increases with `n`
-  (`Matrix.monotone_pow_apply_of_absorbing`), and `0 ≤ h(x) ≤ 1`.
+  `z`, `Pⁿ(x, z)` converges to `h(x)` as `n → ∞`.
 * `Matrix.limUnder_pow_apply_eq_sum_of_absorbing`: for a stochastic matrix and an absorbing state
   `z`, `h` solves the first-step equations `h(x) = ∑_y P(x, y) h(y)` at every state `x`.
 * `Matrix.pow_apply_of_absorbing`: for a stochastic matrix, the chain started at an absorbing
-  state `z` stays there: `Pⁿ(z, y)` is `1` for `y = z` and `0` otherwise. Hence `h(z) = 1`, and
-  `h(w) = 0` at every absorbing state `w ≠ z`.
+  state `z` stays there: `Pⁿ(z, y)` is `1` for `y = z` and `0` otherwise.
 * `Matrix.pow_apply_eq_zero_of_closed`: for a matrix over any semiring and a set `C` of states
   with `P(x, y) = 0` for `x ∈ C`, `y ∉ C`, also `Pⁿ(x, y) = 0` for `x ∈ C`, `y ∉ C`.
 * `Matrix.nonpos_of_harmonic`: the maximum principle. For a stochastic matrix under which every
@@ -44,10 +42,13 @@ absorbed at `z`.
   absorption probability `h` at `z` is the only function that solves the first-step equations
   outside `B`, takes the value `1` at `z` and vanishes on the rest of `B`.
 
-Supporting results: `Matrix.apply_of_absorbing`, `Matrix.limUnder_pow_apply_nonneg`,
-`Matrix.limUnder_pow_apply_le_one`, `Matrix.limUnder_pow_apply_self_of_absorbing`,
-`Matrix.limUnder_pow_apply_eq_zero_of_absorbing` and the uniqueness of solutions of the
-first-step equations with given values on `B`, `Matrix.eq_of_harmonic`.
+Supporting results, for a stochastic matrix and an absorbing state `z`: `Matrix.apply_of_absorbing`
+(the row of `z` is the indicator of `z`), `Matrix.monotone_pow_apply_of_absorbing` (`Pⁿ(x, z)`
+increases with `n`), `Matrix.limUnder_pow_apply_nonneg` and `Matrix.limUnder_pow_apply_le_one`
+(`0 ≤ h(x) ≤ 1`), `Matrix.limUnder_pow_apply_self_of_absorbing` (`h(z) = 1`) and
+`Matrix.limUnder_pow_apply_eq_zero_of_absorbing` (`h(w) = 0` at every absorbing state `w ≠ z`);
+and, under the hypotheses of the maximum principle, `Matrix.eq_of_harmonic`: two solutions of the
+first-step equations outside `B` that agree on `B` agree everywhere.
 
 ## References
 
