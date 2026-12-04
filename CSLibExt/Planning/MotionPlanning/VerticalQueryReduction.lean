@@ -14,16 +14,16 @@ public import CSLibExt.Planning.MotionPlanning.VerticalCellsConnectivity
 /-!
 # Whole-plane query reduction to a bounded workspace
 
-The construction has two parts. This stage builds the parameterized
-outer triangle: for `0 < S`, `0 < δ`, and `δ < S`, the polygon
-`outerTriPoly S δ` has three vertices with pairwise distinct
-x-coordinates, its region is an explicit intersection of three
-half-planes, and the quarter box `[-S/4, S/4]²` lies in its interior.
-The offset `δ` separates the two left vertex x-coordinates. A later
-stage chooses `S` and `δ` from finitely many polygonal obstacles and
-two query points, so that whole-plane path-connectivity queries reduce
-to the bounded workspace with this outer polygon (LaValle, Planning
-Algorithms, Sec. 6.2.2: the bounded workspace is chosen per query pair).
+Given finitely many pairwise-disjoint closed polygonal obstacles in
+the plane whose vertices have pairwise distinct x-coordinates, and
+two query points, this module encloses the configuration in a large
+triangle whose vertex x-coordinates avoid every obstacle
+x-coordinate (LaValle, Planning Algorithms, Sec. 6.2.2: the bounded
+workspace is chosen per query pair). Path-connectedness in the
+whole-plane free space matches path-connectedness in the bounded
+workspace, so the trapezoidal decomposition of the bounded workspace
+answers whole-plane connectivity queries, with three extra vertices
+of overhead.
 -/
 
 @[expose] public section
@@ -1255,7 +1255,7 @@ theorem exists_boundedWorkspace {obs : List Poly}
         hqG0le hqG1le
     · exact hqG
 
-/-- Clamp a real into the closed interval around 0 of radius c. -/
+/-- For `0 ≤ c`, clamp a real into the closed interval `[-c, c]`. For `c < 0` the value is the constant `-c`. -/
 private def clamp01 (c x : ℝ) : ℝ := max (-c) (min c x)
 
 private theorem continuous_clamp01 (c : ℝ) : Continuous (clamp01 c) := by
@@ -1274,7 +1274,8 @@ private theorem abs_clamp01_le {c x : ℝ} (hc : 0 ≤ c) :
   rw [abs_le]
   exact ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
 
-/-- Clamp a plane point coordinatewise into the square of radius c. -/
+/-- For `0 ≤ c`, clamp a plane point coordinatewise into the square
+`[-c, c]²`. For `c < 0` both coordinates become `-c`. -/
 private def clampPlane (c : ℝ) (p : plane) : plane :=
   !₂[clamp01 c (p 0), clamp01 c (p 1)]
 
@@ -1320,7 +1321,6 @@ private theorem clamp_mem_planeFree {obs : List Poly} {R : ℝ}
     | nil => simp [holeUnion_nil]
     | cons h t ih =>
       rw [holeUnion_cons]
-      simp only [Set.mem_union]
       constructor
       · rintro (hmem | hmem)
         · exact ⟨h, List.mem_cons.mpr (Or.inl rfl), hmem⟩
@@ -1369,9 +1369,9 @@ private theorem clamp_mem_planeFree {obs : List Poly} {R : ℝ}
   have hsub := region_subset_quarterBoxInterior (S := 4 * R + 4) (P := P)
     (fun v hv => by rw [h4]; exact hverts P hPobs v hv)
   obtain ⟨hb0, hb1⟩ := hsub hPreg
-  rw [h4, clampPlane_coord] at hb0 hb1
-  obtain ⟨heq0, hlt0⟩ := hreal hc hb0
-  obtain ⟨heq1, hlt1⟩ := hreal hc hb1
+  rw [h4] at hb0 hb1
+  obtain ⟨-, hlt0⟩ := hreal hc hb0
+  obtain ⟨-, hlt1⟩ := hreal hc hb1
   have hpt : clampPlane (R + 1) p = p :=
     clampPlane_eq_self (le_of_lt hlt0) (le_of_lt hlt1)
   have hmem2 : p ∈ holeUnion obs :=
@@ -1406,8 +1406,7 @@ general position, with three extra vertices, has the same
 path-connectedness answer. -/
 theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
-    {qI qG : plane} (hqI : qI ∈ planeFree obs)
-    (hqG : qG ∈ planeFree obs) :
+    {qI qG : plane} :
     ∃ W : Workspace, W.holes = obs ∧ W.GeneralPosition ∧
       W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
       (JoinedIn (planeFree obs) qI qG ↔ JoinedIn W.freeSpace qI qG) := by
@@ -1422,11 +1421,11 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
     exact ⟨P.vertices, List.mem_map.mpr ⟨P, hP, rfl⟩, hv⟩
   have hmem_x : ∀ P ∈ obs, ∀ v ∈ P.vertices, v 0 ∈ cl := by
     intro P hP v hv
-    rw [hcl, List.mem_append, List.mem_append]
+    rw [List.mem_append, List.mem_append]
     exact Or.inl (Or.inl (List.mem_map.mpr ⟨v, hmem_fl P hP v hv, rfl⟩))
   have hmem_y : ∀ P ∈ obs, ∀ v ∈ P.vertices, v 1 ∈ cl := by
     intro P hP v hv
-    rw [hcl, List.mem_append, List.mem_append]
+    rw [List.mem_append, List.mem_append]
     exact Or.inl (Or.inr (List.mem_map.mpr ⟨v, hmem_fl P hP v hv, rfl⟩))
   have hmem_qI0 : qI 0 ∈ cl := by simp [hcl]
   have hmem_qI1 : qI 1 ∈ cl := by simp [hcl]
@@ -1478,7 +1477,7 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
         ∀ w ∈ (obs.map Poly.vertices).flatten, v 0 ≠ w 0 := by
       intro v hv w hw
       have hw0mem : w 0 ∈ cl := by
-        rw [hcl, List.mem_append, List.mem_append]
+        rw [List.mem_append, List.mem_append]
         exact Or.inl (Or.inl (List.mem_map.mpr ⟨w, hw, rfl⟩))
       have hwb := hR₀ _ hw0mem
       rw [abs_lt] at hwb
@@ -1487,8 +1486,7 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
       · rw [triA_x]; linarith
       · rw [triC_x]; linarith
       · rw [triD_x]; linarith
-    have hGPW := pairwise_xCoords_append htri hGP hcross
-    exact hGPW
+    exact pairwise_xCoords_append htri hGP hcross
   have hcount : (boundedWorkspace hdis hS hδ hδS hverts).vertexCount =
       3 + ((obs.map Poly.vertices).map List.length).sum :=
     boundedWorkspace_vertexCount hdis hS hδ hδS hverts
@@ -1498,17 +1496,10 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
   have hqGfix : clampPlane (R₀ + 1) qG = qG :=
     clampPlane_eq_self (le_trans (le_of_lt hqG0lt) (by linarith))
       (le_trans (le_of_lt hqG1lt) (by linarith))
-  have _hWqI : qI ∈ (boundedWorkspace hdis hS hδ hδS hverts).freeSpace := by
-    have h := clamp_mem_boundedWorkspace hdis hS hδ hδS hverts hqI hpstr
-    rwa [hqIfix] at h
-  have _hWqG : qG ∈ (boundedWorkspace hdis hS hδ hδS hverts).freeSpace := by
-    have h := clamp_mem_boundedWorkspace hdis hS hδ hδS hverts hqG hpstr
-    rwa [hqGfix] at h
   have hsub : (boundedWorkspace hdis hS hδ hδS hverts).freeSpace ⊆
       planeFree obs := by
     intro x hx
     obtain ⟨-, hx2⟩ := hx
-    rw [hWh] at hx2
     exact hx2
   have hiff : JoinedIn (planeFree obs) qI qG ↔
       JoinedIn (boundedWorkspace hdis hS hδ hδS hverts).freeSpace qI qG := by
@@ -1518,7 +1509,6 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
       have hγ' : JoinedIn (boundedWorkspace hdis hS hδ hδS hverts).freeSpace
           (clampPlane (R₀ + 1) qI) (clampPlane (R₀ + 1) qG) :=
         ⟨γ.map (continuous_clampPlane _), fun t => by
-          simp only [Path.map_coe, Function.comp_apply]
           exact clamp_mem_boundedWorkspace hdis hS hδ hδS hverts (hγ t) hpstr⟩
       rwa [hqIfix, hqGfix] at hγ'
     · intro hJ
@@ -1529,8 +1519,7 @@ theorem exists_boundedWorkspace_joinedIn {obs : List Poly}
 the vertical decomposition of an enclosing bounded workspace. -/
 theorem exists_workspace_reachable_iff {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
-    {qI qG : plane} (hqI : qI ∈ planeFree obs)
-    (hqG : qG ∈ planeFree obs) :
+    {qI qG : plane} :
     ∃ (W : Workspace) (hGPW : W.GeneralPosition),
       W.holes = obs ∧
       (VerticalDecomposition.verticalTrapDecomp W hGPW).m +
@@ -1543,7 +1532,7 @@ theorem exists_workspace_reachable_iff {obs : List Poly}
           (VerticalDecomposition.verticalTrapDecomp W hGPW).incidenceGraph.Reachable
             cI cG) := by
   obtain ⟨W, hWh, hGPW, hcount, hiff⟩ :=
-    exists_boundedWorkspace_joinedIn hdis hGP hqI hqG
+    exists_boundedWorkspace_joinedIn hdis hGP
   refine ⟨W, hGPW, hWh, ?_, ?_⟩
   · calc (VerticalDecomposition.verticalTrapDecomp W hGPW).m +
           (VerticalDecomposition.verticalTrapDecomp W hGPW).k
