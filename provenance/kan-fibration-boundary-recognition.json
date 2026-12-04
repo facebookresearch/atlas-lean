@@ -1,0 +1,22 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/ConnectingExactness.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/FibrationSequence.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SSetSquareTransport.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/WFibrationFiber.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/WFibrationBoundaryLifting.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/KanComplexWBoundaryRLP.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/KanComplexBoundaryRLPRecognition.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/KanBoundaryRecognition.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18853",
+  "public_sources": [
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I.",
+    "M. Hovey, Model Categories, Section 3.2."
+  ],
+  "source_credit": "Original simplicial-model formalization contributors; all original licenses and author credits retained.",
+  "proof_scope": "Strict pointed Kan-fibration sequences, functorial fiber maps and full exact segments; constant-base boundary-square transport, contractible fibers of weak-equivalence fibrations, fixed-top boundary lifting, and boundary-RLP recognition with the original Kan/fibration hypotheses.",
+  "validation": "Seven exact original production modules and one importing semantic client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 58 public declaration/structure-field type and axiom readbacks use standard axioms only. Original production source bytes retained. No whole local build or independent local review."
+}
