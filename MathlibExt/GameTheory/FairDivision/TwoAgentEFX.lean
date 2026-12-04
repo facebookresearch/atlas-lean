@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.FairDivision.Indivisible
+import MathlibExt.GameTheory.FairDivision.PositiveGoods
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.FinCases
@@ -35,13 +36,16 @@ The technique has two stages.
 
 ## Source and scope
 
-The choose stage is the cut-and-choose reduction in the two-agent existence theorem of
-Plaut and Roughgarden, *Almost Envy-Freeness with General Valuations*, SIAM Journal on
-Discrete Mathematics 34(2), 2020 (arXiv:1707.04769, §4): if a partition is EFX for two copies
-of the cutter, letting the other agent choose gives an EFX allocation. Their theorem covers
-general monotone valuations and obtains the cutter's partition from a leximin++ argument,
-which this file does not formalize. The sorted greedy partition used here is a separate,
-standard argument that works only for additive (here nonnegative) valuations.
+Plaut and Roughgarden, *Almost Envy-Freeness with General Valuations* (arXiv:1707.04769v3),
+Appendix B, give this construction. Algorithm 4 allocates goods in descending order to an
+unenvied player; Theorem B.1 proves EFX for additive valuations with identical rankings. The
+closing paragraph applies Algorithm 4 to two copies of the cutter, then lets the other player
+choose. For those two copies, an unenvied bundle is one of minimum value to the cutter, and no
+strict envy cycle can occur. The two actual agents need not rank goods alike.
+
+This file proves correctness and existence for that two-agent additive construction. It does
+not formalize the running-time bound in Theorem B.1, the appendix's extension to a fixed order
+of marginal values, or the general monotone-valuation result in §4, Theorem 4.3.
 -/
 
 @[expose] public section
@@ -65,12 +69,13 @@ receives the other bundle. -/
 def cutChooseAlloc (side : γ → Fin 2) (c : Fin 2) : γ → Fin 2 :=
   fun g => if side g = c then 1 else 0
 
-/-- Partition invariant: if agent `0`'s values are nonnegative, the partition of every legal
-sorted greedy run is EFX for two copies of agent `0`. The last good placed in a bundle was
-its least valuable good and was added while that bundle was the poorer one. -/
+/-- If agent `0`'s item values are nonnegative, every legal sorted greedy cut is EFX for two
+copies of agent `0`. -/
 theorem IsSortedGreedyCut.isEFX_cutter {v : Fin 2 → γ → ℝ} {order : Fin m ≃ γ}
     {side : γ → Fin 2} (h : IsSortedGreedyCut v order side) (hv : ∀ g, 0 ≤ v 0 g) :
     IsEFX (fun _ : Fin 2 => v 0) side := by
+  -- The last good placed in the compared bundle is one of its least valuable goods. Just
+  -- before it was placed, that bundle had minimum value among the two prefix bundles.
   intro a b g hg
   change bundleValue v 0 ((bundle side b).erase g) ≤ bundleValue v 0 (bundle side a)
   have hne : ((bundle side b).image order.symm).Nonempty := ⟨_, Finset.mem_image_of_mem _ hg⟩
@@ -104,18 +109,18 @@ theorem IsSortedGreedyCut.isEFX_cutter {v : Fin 2 → γ → ℝ} {order : Fin m
   have h3 := h.2 k a
   have h4 : bundleValue v 0 (Finset.univ.filter fun x => side x = a ∧ order.symm x < k) ≤
       bundleValue v 0 (bundle side a) :=
-    Finset.sum_le_sum_of_subset_of_nonneg hsub fun x _ _ => hv x
+    monotone_bundleValue 0 hv hsub
   rw [← herase] at h3
   unfold bundleValue at *
   linarith
 
 omit [DecidableEq γ] in
-/-- Every order of the goods with nonincreasing `v 0` admits a legal sorted greedy run. The
-run is built one good at a time: placing good `order t` changes no earlier prefix bundle, and
-it goes to a bundle whose current prefix is not more valuable to agent `0`. -/
+/-- Every order of the goods with nonincreasing `v 0` admits a legal sorted greedy cut. -/
 theorem exists_isSortedGreedyCut_of_antitone (v : Fin 2 → γ → ℝ) (order : Fin m ≃ γ)
     (ho : Antitone fun k => v 0 (order k)) : ∃ side, IsSortedGreedyCut v order side := by
   classical
+  -- Extend a legal prefix by placing the next good in a minimum-value bundle. Updating its
+  -- owner preserves all earlier prefix bundles because the order lists each good only once.
   have key : ∀ t ≤ m, ∃ side : γ → Fin 2, ∀ k : Fin m, k.val < t → ∀ b : Fin 2,
       bundleValue v 0 (Finset.univ.filter fun g => side g = side (order k) ∧ order.symm g < k) ≤
         bundleValue v 0 (Finset.univ.filter fun g => side g = b ∧ order.symm g < k) := by
@@ -189,13 +194,11 @@ theorem IsSortedGreedyCut.isEFX_cutChooseAlloc {v : Fin 2 → γ → ℝ} {order
     exact h.isEFX_cutter (fun g => hv 0 g) (1 - c) _ g hg
   · change _ ≤ bundleValue v 1 (bundle side c)
     refine le_trans ?_ (hc (if j = 1 then c else 1 - c))
-    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
-      fun x _ _ => hv 1 x
+    exact monotone_bundleValue 1 (hv 1) (Finset.erase_subset _ _)
 
-/-- Existence by the taught technique: for nonnegative additive valuations of two agents on
-any finite type of goods, there are an order of all goods with nonincreasing `v 0`, a legal
-sorted greedy run on it, and a most-preferred bundle for agent `1`, and the resulting
-allocation is EFX. -/
+/-- For two agents with nonnegative additive valuations on a finite set of goods, there exist a
+nonincreasing order for the cutter, a legal sorted greedy cut, and a maximizing chooser decision
+whose resulting complete allocation is EFX. -/
 theorem exists_sortedGreedyCut_isEFX (v : Fin 2 → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) :
     ∃ (order : Fin (Fintype.card γ) ≃ γ) (side : γ → Fin 2) (c : Fin 2),
       IsSortedGreedyCut v order side ∧
