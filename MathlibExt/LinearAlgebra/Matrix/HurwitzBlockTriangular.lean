@@ -35,8 +35,8 @@ matrix `J` with `J 0 2 = J 1 2 = 0` is Hurwitz (`Matrix.IsHurwitz`) when `J 2 2 
 left `2 × 2` block has negative trace, `J 0 0 + J 1 1 < 0`, and positive determinant,
 `J 0 0 * J 1 1 - J 0 1 * J 1 0 > 0`.
 
-Source: standard; not stated in the cited source. The proof expands `det (z - J)` along its last
-column and applies the Routh–Hurwitz criterion for a monic quadratic. -/
+Source: standard. The proof expands `det (z - J)` along its last column and applies the
+Routh–Hurwitz criterion for a monic quadratic. -/
 theorem isHurwitz_of_col_two_eq_zero (J : Matrix (Fin 3) (Fin 3) ℝ) (h02 : J 0 2 = 0)
     (h12 : J 1 2 = 0) (h22 : J 2 2 < 0) (hτ : J 0 0 + J 1 1 < 0)
     (hΔ : 0 < J 0 0 * J 1 1 - J 0 1 * J 1 0) : J.IsHurwitz := by

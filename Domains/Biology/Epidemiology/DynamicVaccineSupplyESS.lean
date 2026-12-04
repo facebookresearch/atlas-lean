@@ -833,9 +833,9 @@ private theorem contDiffAt_field_zero {y : Fin 3 → ℝ} (hη : y 2 ≠ 0)
   · change ContDiffAt ℝ 1 (fun z : Fin 3 → ℝ => (P.b - P.d) / rate P (z 0) (z 1) - z 2) y
     exact (contDiffAt_const.div hR hϱ).sub (contDiffAt_apply ℝ (fun _ : Fin 3 => ℝ) 2 y)
 
--- The rates as rates of the premature-vaccine game without excess deaths, with `ν = ν_b`. On the
--- face `ψ = 0` the field of a response that vanishes there is that game's field of the
--- non-vaccinating response.
+-- The rates as rates of the premature-vaccine game without excess deaths, with `ν = ν_b`. For
+-- `λ > 0`, on the face `ψ = 0` the field of a response that vanishes there is that game's field
+-- of the non-vaccinating response.
 private def toPrematureParams (P : Params) : PrematureVaccineESS.Params :=
   ⟨P.lam, P.r, P.b, P.d, 0, P.νb⟩
 
