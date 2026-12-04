@@ -104,12 +104,11 @@ theorem negBinomialReal_eq_choose (φ μ : ℝ) (x : ℕ) :
 
 /-! ### The dropout curve -/
 
-/-- **Logistic dropout probability.** The probability that a true count `x` of a gene in a cell of
-a batch drops out, that is, is recorded as zero, is the inverse logit of a linear function of `x`
-with a batch-specific intercept `γ₀` and log-odds ratio `γ₁`:
-`p(x) = σ(γ₀ + γ₁ x) = e^{γ₀ + γ₁ x} / (1 + e^{γ₀ + γ₁ x})` (`dropoutProb_eq`), so that
-`log (p(x) / (1 - p(x))) = γ₀ + γ₁ x` (`logit_dropoutProb`). Every real `γ₀` and `γ₁` is allowed,
-and `0 < p(x) < 1` (`dropoutProb_pos`, `dropoutProb_lt_one`).
+/-- **Logistic dropout probability.** In the source's model, a true count `x` of a gene in a cell
+of a batch drops out, that is, is recorded as zero, with probability `p(x) = σ(γ₀ + γ₁ x)`: the
+logistic function `σ(t) = 1 / (1 + e^{-t})` (`Real.sigmoid`) of a linear function of `x` with a
+batch-specific intercept `γ₀` and log-odds ratio `γ₁`. Every real `γ₀` and `γ₁` is allowed, and
+the count `x` is a natural number, cast to `ℝ`.
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
@@ -177,14 +176,13 @@ theorem dropoutProb_params_eq {γ₀ γ₁ γ₀' γ₁' : ℝ}
 
 /-! ### One observed count given the cell type -/
 
-/-- **Joint mass of the true count and the dropout indicator.** For one gene in one cell of a
-known cell type, the true count `X` is negative binomial with overdispersion (size) `φ` and mean
-`μ`, mass `f_NB(x; μ, φ) = negBinomialReal φ μ x`; given `X = x`, the dropout indicator `Z` is
-Bernoulli with probability `p(x) = σ(γ₀ + γ₁ x)` (`dropoutProb`). Writing `z = true` for a dropout
-(`Z = 1`) and `z = false` for none (`Z = 0`), the joint mass of `(X, Z) = (x, z)` is
-`f_NB(x; μ, φ) p(x)` for `z = true` and `f_NB(x; μ, φ) (1 - p(x))` for `z = false`. On the
-parameter domain `φ > 0`, `μ ≥ 0` it is nonnegative (`latentMass_nonneg`) and sums to one
-(`hasSum_latentMass`).
+/-- **Joint mass of the true count and the dropout indicator.** In the source's model, for one gene
+in one cell of a known cell type, the true count `X` is negative binomial with overdispersion
+(size) `φ` and mean `μ`, and given `X = x` the dropout indicator `Z` is Bernoulli with probability
+`p(x) = σ(γ₀ + γ₁ x)` (`dropoutProb γ₀ γ₁ x`). With `z = true` for a dropout (`Z = 1`) and
+`z = false` for none (`Z = 0`), the formula is `f_NB(x; μ, φ) p(x)` at `(x, true)` and
+`f_NB(x; μ, φ) (1 - p(x))` at `(x, false)`, where `f_NB(x; μ, φ) = negBinomialReal φ μ x`. It is
+defined for all real `φ`, `μ`, `γ₀` and `γ₁`; the model takes `φ > 0` and `μ ≥ 0`.
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
@@ -210,43 +208,44 @@ zero. -/
 @[simp]
 theorem observe_true (x : ℕ) : observe (x, true) = 0 := by simp [observe]
 
-/-- **Joint law of the true count and the dropout indicator.** The measure on `ℕ × Bool` that puts
-mass `latentMass φ μ γ₀ γ₁ (x, z)`, read as `0` where that formula is negative, on each pair
-`(x, z)`. On the parameter domain `φ > 0`, `μ ≥ 0` it is the probability law of `(X, Z)`.
+/-- **Joint law of the true count and the dropout indicator.** The sum of point masses
+`∑_{(x, z)} ENNReal.ofReal (latentMass φ μ γ₀ γ₁ (x, z)) • δ_{(x, z)}` over `ℕ × Bool`, where
+`δ_{(x, z)}` is the Dirac measure at `(x, z)` and `ENNReal.ofReal` reads a negative value of the
+formula as `0`. It is defined for all real `φ`, `μ`, `γ₀` and `γ₁`.
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
 def latentLaw (φ μ γ₀ γ₁ : ℝ) : Measure (ℕ × Bool) :=
   Measure.sum fun xz => ENNReal.ofReal (latentMass φ μ γ₀ γ₁ xz) • Measure.dirac xz
 
-/-- **Law of one observed count given the cell type.** The law of `Y = X (1 - Z)` (`observe`) under
-the joint law `latentLaw φ μ γ₀ γ₁` of the true count and the dropout indicator. For `φ > 0` and
-`μ ≥ 0` it is a probability law (`isProbabilityMeasure_entryLaw`) whose mass at `y` is
-`observedMass φ μ γ₀ γ₁ y` (`entryLaw_real_singleton`).
+/-- **Law of one observed count given the cell type.** The image of `latentLaw φ μ γ₀ γ₁` under the
+observation map `observe : (x, z) ↦ x (1 - z)`, that is, the law of `Y = X (1 - Z)` in the
+source's model. It is defined for all real `φ`, `μ`, `γ₀` and `γ₁`.
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
 def entryLaw (φ μ γ₀ γ₁ : ℝ) : Measure ℕ := (latentLaw φ μ γ₀ γ₁).map observe
 
-/-- **Dropout mass.** The probability `∑_{x ≥ 1} σ(γ₀ + γ₁ x) f_NB(x; μ, φ)` that a gene is
-expressed, with true count `X ≥ 1`, but recorded as zero by a dropout event, written as a sum over
-`x + 1` for `x ≥ 0`. For `φ > 0` and `μ ≥ 0` the series converges; at `μ = 0` it is `0`.
+/-- **Dropout mass.** The series `∑_{x ≥ 1} σ(γ₀ + γ₁ x) f_NB(x; μ, φ)` of the zero mass in
+Eq. (1) of the source, with `f_NB(x; μ, φ) = negBinomialReal φ μ x`, written as a sum over `x + 1`
+for `x ≥ 0`. It is a `tsum`, so its value is `0` when the series is not summable (Mathlib's
+convention).
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, Eq. (1), https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
 def dropoutMass (φ μ γ₀ γ₁ : ℝ) : ℝ :=
   ∑' x : ℕ, dropoutProb γ₀ γ₁ (x + 1) * negBinomialReal φ μ (x + 1)
 
-/-- **Observed count mass given the cell type.** For overdispersion `φ`, mean `μ`, dropout intercept
-`γ₀` and log-odds ratio `γ₁`,
+/-- **Observed count mass given the cell type.** The mass formula of Eq. (1) of the source for an
+observed count `y` given the cell type, with overdispersion `φ`, mean `μ`, dropout intercept `γ₀`
+and log-odds ratio `γ₁`:
 
-`P(Y = 0) = f_NB(0; μ, φ) + ∑_{x ≥ 1} σ(γ₀ + γ₁ x) f_NB(x; μ, φ)` (a biological zero or a dropout),
+`observedMass φ μ γ₀ γ₁ 0 = f_NB(0; μ, φ) + ∑_{x ≥ 1} σ(γ₀ + γ₁ x) f_NB(x; μ, φ)`,
 
-`P(Y = y) = (1 - σ(γ₀ + γ₁ y)) f_NB(y; μ, φ)` for `y > 0`,
+`observedMass φ μ γ₀ γ₁ y = (1 - σ(γ₀ + γ₁ y)) f_NB(y; μ, φ)` for `y > 0`,
 
-with `f_NB(x; μ, φ) = negBinomialReal φ μ x` and the dropout sum `dropoutMass`. On the parameter
-domain `φ > 0`, `μ ≥ 0` it is the mass of `entryLaw φ μ γ₀ γ₁` (`entryLaw_real_singleton`); at
-`μ = 0` it is the point mass at `0` (`observedMass_mean_zero`).
+with `f_NB(x; μ, φ) = negBinomialReal φ μ x` and the series `dropoutMass φ μ γ₀ γ₁` (a `tsum`). It
+is defined for all real `φ`, `μ`, `γ₀` and `γ₁`.
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, Eq. (1), https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
@@ -666,8 +665,8 @@ cell-type proportions `π b k` (nonnegative, summing to one in each batch), base
 `α g`, cell-type effects `β g k`, location batch effects `ν b g`, cell size factors `δ b i`,
 overdispersions `φ b g > 0`, and dropout intercepts `γ₀ b` and log-odds ratios `γ₁ b` (all
 real). The baseline constraints of the source fix the first cell type, `β g 0 = 0`, the first
-(reference) batch, `ν 0 g = 0`, and the first cell of every batch, `δ b 0 = 0`. A batch may have
-no cells; since the proportions of a batch sum to one, `K ≥ 1` as soon as `B ≥ 1`.
+(reference) batch, `ν 0 g = 0`, and the first cell of every batch, `δ b 0 = 0`, each required only
+when that index exists (`K ≥ 1`, `B ≥ 1`, `n b ≥ 1`). A batch may have no cells (`n b = 0`).
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
@@ -775,15 +774,16 @@ theorem effects_eq_of_mean_eq {P P' : Params B K G n} (hB : 0 < B) (hK : 0 < K) 
   linarith
 
 /-- **Observed count law in the model.** The law `entryLaw (φ b g) (μ_{bigk}) (γ₀ b) (γ₁ b)` of the
-observed count of gene `g` in cell `i` of batch `b` given cell type `k`, a probability law.
+observed count of gene `g` in cell `i` of batch `b` given cell type `k`, with the mean
+`μ_{bigk} = exp(α g + β g k + ν b g + δ b i)` (`P.mean b i g k`).
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
 def entry (b : Fin B) (i : Fin (n b)) (g : Fin G) (k : Fin K) : Measure ℕ :=
   entryLaw (P.φ b g) (P.mean b i g k) (P.γ₀ b) (P.γ₁ b)
 
-/-- **Observed count mass in the model.** The mass
-`P(Y_{big} = y | W_{bi} = k, Θ) = observedMass (φ b g) (μ_{bigk}) (γ₀ b) (γ₁ b) y`, with
+/-- **Observed count mass in the model.** The source's mass `P(Y_{big} = y | W_{bi} = k, Θ)` of
+Eq. (1), as the formula `observedMass (φ b g) (μ_{bigk}) (γ₀ b) (γ₁ b) y` with
 `μ_{bigk} = exp(α g + β g k + ν b g + δ b i)`.
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
@@ -821,17 +821,19 @@ theorem entryMass_of_pos (b : Fin B) (i : Fin (n b)) (g : Fin G) (k : Fin K) {y 
   rw [entryMass, observedMass_of_ne_zero _ _ hy.ne']
   rfl
 
-/-- **Cell law: a mixture over cell types.** The law of the observed counts `(Y_{big})_g` of cell
-`i` of batch `b`: its cell type is `k` with probability `π b k`, and given the type the genes are
-independent with laws `P.entry b i g k`. It is a probability law.
+/-- **Cell law: a mixture over cell types.** The mixture
+`∑_k ENNReal.ofReal (π b k) • Measure.pi (fun g => P.entry b i g k)` on the count vectors
+`(Y_{big})_g` of cell `i` of batch `b`: in the source's model the cell type is `k` with
+probability `π b k` and, given the type, the genes are independent with laws `P.entry b i g k`.
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, Eq. (1), https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
 def cellLaw (b : Fin B) (i : Fin (n b)) : Measure (Fin G → ℕ) :=
   ∑ k, ENNReal.ofReal (P.π b k) • Measure.pi fun g => P.entry b i g k
 
-/-- **Cell mass.** The probability `∑_k π b k ∏_g P(Y_{big} = y g | W_{bi} = k)` of the observed
-counts `y` of cell `i` of batch `b`.
+/-- **Cell mass.** The source's mixture formula `∑_k π b k ∏_g P(Y_{big} = y g | W_{bi} = k)` for
+the observed counts `y` of cell `i` of batch `b` (Eq. (1)), with each factor
+`P(Y_{big} = y g | W_{bi} = k)` the formula `P.entryMass b i g k (y g)`.
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, Eq. (1), https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
@@ -864,17 +866,19 @@ theorem cellLaw_real_singleton (b : Fin B) (i : Fin (n b)) (y : Fin G → ℕ) :
   rw [← measureReal_def]
   exact entryLaw_real_singleton (P.φ_pos b g) (P.mean_pos b i g k).le _ _ _
 
-/-- **Observed-data likelihood.** For observed counts `y b i g`,
-`L_o(Θ | y) = ∏_b ∏_i ∑_k π b k ∏_g P(Y_{big} = y b i g | W_{bi} = k, Θ)`; with no batches or no
-cells it is the empty product `1`.
+/-- **Observed-data likelihood.** For observed counts `y b i g`, the source's
+`L_o(Θ | y) = ∏_b ∏_i ∑_k π b k ∏_g P(Y_{big} = y b i g | W_{bi} = k, Θ)` of Eq. (1), as the
+product `∏_b ∏_i P.cellMass b i (y b i)` of cell masses; with no batches or no cells it is the
+empty product `1`.
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, Eq. (1), https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
 def likelihood (y : (b : Fin B) → Fin (n b) → Fin G → ℕ) : ℝ :=
   ∏ b, ∏ i, P.cellMass b i (y b i)
 
-/-- **Law of the whole count array.** Cells are independent, each with its cell law, indexed by
-the pairs `(b, i)` of a batch and a cell of that batch.
+/-- **Law of the whole count array.** The product `Measure.pi (fun c => P.cellLaw c.1 c.2)` of the
+cell laws over the pairs `c = (b, i)` of a batch and a cell of that batch (the source's
+independent cells).
 
 Source: Song, Chan and Wei, *Nature Communications* **11**, 3274 (2020), Methods, “BUSseq
 model”, Eq. (1), https://doi.org/10.1038/s41467-020-16905-2, PMCID PMC7330047. -/
