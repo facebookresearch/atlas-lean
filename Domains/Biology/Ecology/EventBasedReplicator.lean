@@ -12,6 +12,7 @@ public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
 public import Mathlib.Analysis.ODE.Basic
 public import MathlibExt.Dynamics.EquilibriumStability
 
+import Mathlib.Algebra.Order.Field.Pointwise
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -72,7 +73,7 @@ density nullcline `ñ` of Eq. (8) (`Model.nullcline`): a solution with `n(0) > 0
   as in `MathlibExt.Analysis.ODE.ScalarAutonomous`.
 * The frequencies are `q_i = n_i / n`, with `x / 0 = 0`, so all of them vanish when `n = 0`; the
   frequency and size equations are stated at the times with `n ≠ 0`. Likewise `θ = 0` when
-  `τ_F = 0`.
+  `τ_F = 0`, and the juvenile survival `1 - n/K` is `1` when `K = 0`.
 * The source obtains Eq. (1) by letting the events of each type occur as independent Poisson
   processes and adding up their mean outcomes. The model here is the resulting system of
   differential equations, Eq. (3); nothing is proved about the event processes themselves.
@@ -109,7 +110,8 @@ strategy `j`, a strategy-`i` individual survives with probability `s_i(e_j)` and
 produces `W_i(e_j)` newborns (`fertility i j`), where `e_j` is the frequency vector with all
 weight on `j`; `s_i(q)` (`survival q i`) is the survival payoff of strategy `i` at the strategy
 frequencies `q`. Newborns are recruited with the juvenile survival `1 - n / K`, where `n` is the
-population size and `K` (`capacity`) the carrying capacity.
+population size and `K` (`capacity`) the carrying capacity (with `x / 0 = 0`, the juvenile
+survival is `1` when `K = 0`).
 
 These readings are the model's: the fields are arbitrary real numbers, `survival` an arbitrary
 function and `fertility` an arbitrary matrix, and each result states the conditions it needs.
@@ -165,10 +167,9 @@ noncomputable def backgroundMortalityRate : ℝ := M.rateRatio * M.backgroundDea
 
 variable [Fintype ι] [DecidableEq ι]
 
--- The per-capita growth rate of strategy `i` at the abundances `x`, in the time of Eq. (3):
--- focal games at rate `τ_F` yield `V_i(q) (1 - n/K)` recruits and kill with probability
--- `1 - s_i(q)`, background events at rate `τ_B` yield `W_B (1 - n/K)` and kill with probability
--- `d_B`.
+-- The per-capita growth rate of strategy `i` at the abundances `x`, in the time of Eq. (3): the
+-- focal-game rate `τ_F` times the fertility term `V_i(q) (1 - n/K)` minus the mortality term
+-- `1 - s_i(q)`, plus the background rate `τ_B` times `W_B (1 - n/K)` minus `d_B`.
 noncomputable def growthRate (x : ι → ℝ) (i : ι) : ℝ :=
   M.focalRate * ((M.tradeOffMatrix *ᵥ freq x) i * (1 - size x / M.capacity) -
       (1 - M.survival (freq x) i)) +
@@ -181,10 +182,12 @@ noncomputable def field (x : ι → ℝ) : ι → ℝ := fun i => x i * M.growth
 2018, Eq. (3)). `n : ℝ → ι → ℝ` gives the abundances `n_i(t)` of the strategies, and it solves
 `n_i' = n_i [τ_F (V_i(q) (1 - n/K) - (1 - s_i(q))) + τ_B (W_B (1 - n/K) - d_B)]` on `[0, ∞)`: at
 every `t ≥ 0` it has this derivative within `[0, ∞)` (one-sided at `t = 0`). Here
-`n = ∑_i n_i` is the population size, `q_i = n_i / n` are the frequencies (all `0` when `n = 0`,
-as `x / 0 = 0`) and `V_i(q) = ∑_j q_j s_i(e_j) W_i(e_j)`: each strategy grows at the focal-game
-rate times the recruited newborns minus the death probability of a focal game, plus the
-background rate times the same for a background event.
+`n = ∑_i n_i` is the population size, `q_i = n_i / n` are the frequencies and
+`V_i(q) = ∑_j q_j s_i(e_j) W_i(e_j)`; with `x / 0 = 0`, all frequencies are `0` when `n = 0`, and
+`1 - n/K = 1` when `K = 0`. The per-capita rate of strategy `i` is the focal-game rate `τ_F` times
+its fertility term `V_i(q) (1 - n/K)` minus its mortality term `1 - s_i(q)`, plus the background
+rate `τ_B` times the background fertility term `W_B (1 - n/K)` minus the background mortality
+term `d_B`.
 
 Source: K. Argasinski and M. Broom, Theory Biosci. 137 (2018) 33–50, Eqs (1)–(3). -/
 def IsSolution (n : ℝ → ι → ℝ) : Prop := IsIntegralCurveOn n (fun _ => M.field) (Ici 0)
@@ -197,7 +200,8 @@ noncomputable def rescaledField (x : ι → ℝ) : ι → ℝ := fun i =>
 
 /-- **Frequency field of the event-based focal-game model** (Argasinski and Broom 2018,
 Eq. (6)). At the population size `N` and the frequencies `q` it is
-`(1 - N/K) F(q) + G(q)`, where `F` is the replicator field (`replicatorField`) of the trade-off
+`(1 - N/K) F(q) + G(q)` (with `x / 0 = 0`, so `1 - N/K = 1` when `K = 0`), where `F` is the
+replicator field (`replicatorField`) of the trade-off
 matrix `A` with entries `A_{ij} = s_i(e_j) W_i(e_j)`, so that
 `F_i(q) = q_i ((A q)_i - q · A q)`, and `G_i(q) = q_i (s_i(q) - ∑_j q_j s_j(q))`. With
 `V_i(q) = (A q)_i = ∑_j q_j s_i(e_j) W_i(e_j)`, its coordinates are
@@ -212,7 +216,7 @@ noncomputable def frequencyField (N : ℝ) (q : ι → ℝ) : ι → ℝ :=
 the frequencies `q` and the population size `N` it is
 `N [(Φ + ∑_i q_i V_i(q)) (1 - N/K) + ∑_i q_i s_i(q) - 1 - Ψ]`, where
 `V_i(q) = ∑_j q_j s_i(e_j) W_i(e_j)`, `θ = τ_B / τ_F`, `Φ = θ W_B` and `Ψ = θ d_B` (with
-`x / 0 = 0`, `θ = 0` when `τ_F = 0`).
+`x / 0 = 0`, `θ = 0` when `τ_F = 0`, and `1 - N/K = 1` when `K = 0`).
 
 Source: K. Argasinski and M. Broom, Theory Biosci. 137 (2018) 33–50, Eq. (7). -/
 noncomputable def sizeField (q : ι → ℝ) (N : ℝ) : ℝ :=
@@ -261,15 +265,8 @@ theorem field_eq_smul_rescaledField (hτ : M.focalRate ≠ 0) (x : ι → ℝ) :
 -- Eq. (4) on `[0, ∞)`.
 theorem IsSolution.rescale (hτ : 0 < M.focalRate) {n : ℝ → ι → ℝ} (hn : M.IsSolution n) :
     IsIntegralCurveOn (fun t => n (t / M.focalRate)) (fun _ => M.rescaledField) (Ici 0) := by
-  have h := IsIntegralCurveOn.comp_mul hn (M.focalRate)⁻¹
-  have hset : {t : ℝ | t * (M.focalRate)⁻¹ ∈ Ici (0 : ℝ)} = Ici 0 := by
-    ext t
-    simp only [mem_ofPred_eq, mem_Ici]
-    exact ⟨fun h' => by
-      have := mul_nonneg h' hτ.le
-      rwa [mul_assoc, inv_mul_cancel₀ hτ.ne', mul_one] at this,
-      fun h' => mul_nonneg h' (inv_nonneg.2 hτ.le)⟩
-  rw [hset] at h
+  have h := (isIntegralCurveOn_comp_mul_ne_zero (inv_ne_zero hτ.ne')).2 hn
+  rw [inv_inv, LinearOrderedField.smul_Ici hτ, mul_zero] at h
   intro t ht
   convert h t ht using 1
   · funext u
@@ -285,18 +282,19 @@ theorem sum_freq {x : ι → ℝ} (hx : size x ≠ 0) : ∑ i, freq x i = 1 := b
   simp only [freq, ← Finset.sum_div]
   exact div_self hx
 
+-- When `size x ≠ 0`, `n_i = n q_i`.
 omit [DecidableEq ι] in
 theorem size_mul_freq {x : ι → ℝ} (hx : size x ≠ 0) (i : ι) : size x * freq x i = x i := by
   simp only [freq]
   field_simp
 
--- The per-capita rescaled rate of strategy `i`.
+-- The coordinate `i` of the rescaled field, unfolded.
 private theorem rescaledField_eq (x : ι → ℝ) (i : ι) :
     M.rescaledField x i = x i * (((M.tradeOffMatrix *ᵥ freq x) i + M.backgroundFertilityRate) *
       (1 - size x / M.capacity) - (1 - M.survival (freq x) i) - M.backgroundMortalityRate) :=
   rfl
 
--- The rescaled field sums to the size field.
+-- When `size x ≠ 0`, the rescaled field sums to the size field.
 theorem sum_rescaledField {x : ι → ℝ} (hx : size x ≠ 0) :
     ∑ i, M.rescaledField x i = M.sizeField (freq x) (size x) := by
   set q := freq x
@@ -313,7 +311,7 @@ theorem sum_rescaledField {x : ι → ℝ} (hx : size x ≠ 0) :
   simp only [sizeField]
   ring
 
--- The quotient rule for `q_i = n_i / n` gives the frequency field.
+-- When `size x ≠ 0`, the quotient rule for `q_i = n_i / n` gives the frequency field.
 theorem frequencyField_eq_div {x : ι → ℝ} (hx : size x ≠ 0) (i : ι) :
     M.frequencyField (size x) (freq x) i =
       (M.rescaledField x i * size x - x i * ∑ j, M.rescaledField x j) / size x ^ 2 := by
@@ -364,6 +362,8 @@ theorem sizeField_zero (q : ι → ℝ) : M.sizeField q 0 = 0 := by
 
 section Signs
 
+-- Throughout this section `K > 0` and `c = Φ + ∑_i q_i V_i(q) > 0` (the hypotheses `hK`, `hc`).
+
 variable {q : ι → ℝ} (hK : 0 < M.capacity)
   (hc : 0 < M.backgroundFertilityRate + ∑ i, q i * (M.tradeOffMatrix *ᵥ q) i)
 include hK hc
@@ -381,7 +381,7 @@ theorem sizeField_neg {y : ℝ} (hy : 0 < y) (hyn : M.nullcline q < y) : M.sizeF
   rw [sizeField_eq_logistic q hc.ne' hK.ne']
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (mul_pos hy hc) (sub_neg.2 hyn)) hK
 
--- From every `n₀ > 0` the size equation has a solution on `[0, ∞)`.
+-- For `K > 0` and `c > 0`, from every `n₀ > 0` the size equation has a solution on `[0, ∞)`.
 theorem exists_isIntegralCurveOn_sizeField {N₀ : ℝ} (hN₀ : 0 < N₀) :
     ∃ N : ℝ → ℝ, N 0 = N₀ ∧ IsIntegralCurveOn N (fun _ => M.sizeField q) (Ici 0) := by
   have hhi0 : N₀ ≤ max N₀ (M.nullcline q) := le_max_left _ _
@@ -396,7 +396,7 @@ theorem exists_isIntegralCurveOn_sizeField {N₀ : ℝ} (hN₀ : 0 < N₀) :
     (sizeField_zero q).ge hhi 0 (x₀ := N₀) ⟨hN₀.le, hhi0⟩
   exact ⟨N, hN0, fun t ht => (hN t ht).hasDerivWithinAt⟩
 
--- For `ñ > 0`, every solution with `n(0) > 0` tends to `ñ`.
+-- For `K > 0`, `c > 0` and `ñ > 0`, every solution with `n(0) > 0` tends to `ñ`.
 theorem tendsto_nullcline (hpos : 0 < M.nullcline q) {N : ℝ → ℝ}
     (hN : IsIntegralCurveOn N (fun _ => M.sizeField q) (Ici 0)) (hN0 : 0 < N 0) :
     Tendsto N atTop (𝓝 (M.nullcline q)) := by
@@ -406,7 +406,8 @@ theorem tendsto_nullcline (hpos : 0 < M.nullcline q) {N : ℝ → ℝ}
   · exact (tendsto_of_forall_mem_Ioc_neg (locallyLipschitz_sizeField q) hN h
       (sizeField_nullcline hK hc) fun _ hy => sizeField_neg hK hc (hpos.trans hy.1) hy.1).2.2
 
--- For `ñ ≤ 0`, every solution with `n(0) > 0` decreases to `0`, staying in `[0, n(0)]`.
+-- For `K > 0`, `c > 0` and `ñ ≤ 0`, every solution with `n(0) > 0` decreases to `0`, staying in
+-- `[0, n(0)]`.
 theorem tendsto_zero (hnonpos : M.nullcline q ≤ 0) {N : ℝ → ℝ}
     (hN : IsIntegralCurveOn N (fun _ => M.sizeField q) (Ici 0)) (hN0 : 0 < N 0) :
     AntitoneOn N (Ici 0) ∧ (∀ t ∈ Ici (0 : ℝ), N t ∈ Icc 0 (N 0)) ∧
@@ -414,7 +415,8 @@ theorem tendsto_zero (hnonpos : M.nullcline q ≤ 0) {N : ℝ → ℝ}
   tendsto_of_forall_mem_Ioc_neg (locallyLipschitz_sizeField q) hN hN0.le (sizeField_zero q)
     fun _ hy => sizeField_neg hK hc hy.1 (hnonpos.trans_lt hy.1)
 
--- For `ñ > 0`, `ñ` is Lyapunov stable and attracts every solution with `n(0) > 0`.
+-- For `K > 0`, `c > 0` and `ñ > 0`, `ñ` is Lyapunov stable and attracts every solution with
+-- `n(0) > 0`.
 theorem isGloballyStable_nullcline (hpos : 0 < M.nullcline q) :
     IsGloballyStable (fun N => IsIntegralCurveOn N (fun _ => M.sizeField q) (Ici 0))
       (M.nullcline q) (Ioi 0) :=
@@ -424,7 +426,8 @@ theorem isGloballyStable_nullcline (hpos : 0 < M.nullcline q) :
       (fun _ hy => sizeField_neg hK hc (hpos.trans hy.1) hy.1) (Ioi 0)).1,
     fun _ hN hN0 => tendsto_nullcline hK hc hpos hN hN0⟩
 
--- For `ñ ≤ 0`, `0` is Lyapunov stable and attracts every solution with `n(0) > 0`.
+-- For `K > 0`, `c > 0` and `ñ ≤ 0`, `0` is Lyapunov stable and attracts every solution with
+-- `n(0) > 0`.
 theorem isGloballyStable_zero (hnonpos : M.nullcline q ≤ 0) :
     IsGloballyStable (fun N => IsIntegralCurveOn N (fun _ => M.sizeField q) (Ici 0)) 0
       (Ioi 0) := by
@@ -441,8 +444,9 @@ end Signs
 
 /-- **Frequency and size equations of the event-based focal-game model and the size attractor**
 (Argasinski and Broom 2018, Eqs (4)–(8)). Write `V_i(q) = ∑_j q_j s_i(e_j) W_i(e_j)`,
-`θ = τ_B / τ_F` (`0` when `τ_F = 0`, as `x / 0 = 0`), `Φ = θ W_B` and `Ψ = θ d_B`, and let `A`
-be the trade-off matrix, with entries `A_{ij} = s_i(e_j) W_i(e_j)`.
+`θ = τ_B / τ_F`, `Φ = θ W_B` and `Ψ = θ d_B`, and let `A` be the trade-off matrix, with entries
+`A_{ij} = s_i(e_j) W_i(e_j)`. With `x / 0 = 0`, `θ = 0` when `τ_F = 0` and `1 - N/K = 1` when
+`K = 0`.
 
 1. Let `τ_F > 0` and let `n` solve the per-strategy growth equations (`IsSolution`). In the time
    rescaled by `τ_F`, the abundances are `m_i(t) = n_i(t / τ_F)`, the population size is
