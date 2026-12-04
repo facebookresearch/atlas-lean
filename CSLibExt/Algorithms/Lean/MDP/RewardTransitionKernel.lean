@@ -16,6 +16,7 @@ public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Distributions.Cauchy
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Kernel.CondDistrib
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
@@ -39,7 +40,7 @@ make every subset of `X` measurable.
 * `κ.condRewardLaw x a x'`: the conditional reward law `ρ_{x,a,x'} = p(·, x' | x, a) / P(x' | x, a)`
   given the next state, the reward law of `p(· | x, a)` conditioned on the event that the next
   state is `x'` (Mathlib's `ProbabilityTheory.cond`). It is the zero measure when
-  `P(x' | x, a) = 0`, where the page leaves it undefined.
+  `P(x' | x, a) = 0`, a case the model leaves undefined.
 * `κ.rewardMoment q`: the reward moment `M_q = sup_{(x,a)} (∫ |r|^q p(dr, dx' | x, a))^{1/q}` in
   `[0, ∞]`, Mathlib's `eLpNorm'` of the reward coordinate (the model takes `1 ≤ q < ∞`).
 * `κ.meanReward x a`: the mean reward `r̄(x, a) = ∫ r p(dr, dx' | x, a)`, a Bochner integral, so
@@ -73,17 +74,24 @@ make every subset of `X` measurable.
 These have no pages of their own.
 
 * `rewardMeasure_apply`, `rewardMeasure_univ_eq`, `transitionProb_eq`, `transitionProb_nonneg`,
-  `law_preimage_snd_singleton`: the slice of `p(· | x, a)` at a next state, and its mass.
+  `ofReal_transitionProb_ne_zero`, `law_preimage_snd_singleton`, `law_snd_singleton`: the slice of
+  `p(· | x, a)` at a next state, and its mass `P(x' | x, a)`, the mass of `{x'}` under the
+  next-state marginal `P(· | x, a)` (the last for `X` with measurable singletons).
 * `rewardMeasure_eq_smul_condRewardLaw`: `p(·, x' | x, a) = P(x' | x, a) • ρ_{x,a,x'}` for every
   `x'`; `condRewardLaw_real_apply`: `ρ_{x,a,x'}(B) = p(B, x' | x, a) / P(x' | x, a)` in `ℝ`;
-  `condRewardLaw_eq_zero`: the zero-measure convention when `P(x' | x, a) = 0`.
+  `condRewardLaw_eq_zero`: the zero-measure convention when `P(x' | x, a) = 0`;
+  `condRewardLaw_eq_condDistrib`: for `X` with measurable singletons and `P(x' | x, a) ≠ 0`,
+  `ρ_{x,a,x'}` is Mathlib's regular conditional distribution `condDistrib` of the reward given
+  the next state, evaluated at `x'`.
 * `eLpNorm'_le_rewardMoment` and `exists_rewardMoment_eq`: `M_q` bounds every pair's moment and,
   for finite nonempty `X` and `A`, is attained, so the supremum is a maximum;
   `rewardMoment_one_le`: `M_1 ≤ M_q` for `q ≥ 1`;
   `integrable_fst_of_rewardMoment_one_lt_top`: the "only if" half of
   `rewardMoment_one_lt_top_iff`, which needs no finiteness.
-* `rewardMeasure_eq_of_law_eq_prod`: for `X` with measurable singletons and a product kernel
-  `p(· | x, a) = ν ⊗ P(· | x, a)`, `p(·, x' | x, a) = P(x' | x, a) • ν` for every `x'`.
+* `rewardMeasure_eq_of_law_eq_prod` and `condRewardLaw_eq_of_law_eq_prod`: for `X` with
+  measurable singletons and a product kernel `p(· | x, a) = ν ⊗ P(· | x, a)`,
+  `p(·, x' | x, a) = P(x' | x, a) • ν` for every `x'`, and `ρ_{x,a,x'} = ν` when
+  `P(x' | x, a) ≠ 0` (the "only if" half of `law_eq_prod_iff`, which needs no finiteness).
 
 Policies for this model are the stochastic policies `Simplex.StochasticPolicy X A`. The discount
 factor `γ ∈ [0, 1)` of the model plays no role in these definitions and results.
@@ -123,9 +131,9 @@ No condition is imposed on $\mathcal{X}$, $\mathcal{A}$ or the $\sigma$-algebra 
 $\mathcal{X}$: finiteness and the measurability of singletons are hypotheses of the results that
 use them.
 
-Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of
-Categorical Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1,
-which takes $\mathcal{X}$ and $\mathcal{A}$ finite and the kernel
+Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
+Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, which takes
+$\mathcal{X}$ and $\mathcal{A}$ finite and the kernel
 $\mathsf{p} : \mathcal{X} \times \mathcal{A} \to \mathscr{P}(\mathbb{R} \times \mathcal{X})$. -/
 @[ext]
 structure RewardTransitionKernel (X A : Type*) [MeasurableSpace X] where
@@ -152,9 +160,9 @@ $$\mathsf{p}(B, x' \mid x, a) = \mathsf{p}(B \times \{x'\} \mid x, a),$$
 the image under the reward coordinate of the restriction of $\mathsf{p}(\cdot \mid x, a)$ to the
 event that the next state is $x'$.
 
-Source: Rowland, Bellemare, Dabney, Munos and Teh, *An Analysis of Categorical Distributional
-Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.3, equation (3), which
-integrates against $\mathsf{p}(dr, x' \mid x, a)$. -/
+Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
+Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.3, equation (3),
+which integrates against $\mathsf{p}(dr, x' \mid x, a)$. -/
 noncomputable def rewardMeasure (x : X) (a : A) (x' : X) : Measure ℝ :=
   ((κ.law x a).restrict (Prod.snd ⁻¹' {x'})).fst
 
@@ -168,8 +176,8 @@ $$P(x' \mid x, a) = \mathsf{p}(\mathbb{R}, x' \mid x, a)
 the total mass of $\mathsf{p}(\cdot, x' \mid x, a)$.
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
-Learning*, ICML 2017, arXiv:1707.06887v1, Section 2, write $P(\cdot \mid x, a)$ for the
-transition kernel of their MDP; neither cited source derives it from a joint kernel. -/
+Learning*, ICML 2017, arXiv:1707.06887v1, Section 2, write $P(\cdot \mid x, a)$ for the transition
+kernel of their MDP; neither cited source derives it from a joint kernel. -/
 noncomputable def transitionProb (x : X) (a : A) (x' : X) : ℝ :=
   (κ.rewardMeasure x a x').real univ
 
@@ -186,7 +194,10 @@ that is $\rho_{x,a,x'} = \mathsf{p}(\cdot, x' \mid x, a) / P(x' \mid x, a)$. Con
 $P(x' \mid x, a) = 0$, $\rho_{x,a,x'}$ is the zero measure, as conditioning on an event of
 measure zero gives the zero measure.
 
-Source: no cited source defines this law. -/
+Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
+Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, for the
+kernel $\mathsf{p}$; neither it nor M. G. Bellemare, W. Dabney and R. Munos, *A Distributional
+Perspective on Reinforcement Learning*, ICML 2017, arXiv:1707.06887v1 defines this law. -/
 noncomputable def condRewardLaw (x : X) (a : A) (x' : X) : Measure ℝ :=
   ((κ.law x a)[|Prod.snd ⁻¹' {x'}]).fst
 
@@ -202,9 +213,9 @@ where the powers $|r|^q$ and $(\cdot)^{1/q}$ and the integral of the nonnegative
 $|r|^q$ are taken in $[0, \infty]$, with $1/0 = 0$, and the supremum is $0$ when there is no
 pair. The moment conditions take $1 \le q < \infty$.
 
-Source: no cited source defines $M_q$; Bellemare, Dabney and Munos, *A Distributional Perspective
-on Reinforcement Learning*, ICML 2017, arXiv:1707.06887v1, Sections 3.2 and 3.3, take the reward
-in a space of distributions with bounded moments. -/
+Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
+Learning*, ICML 2017, arXiv:1707.06887v1, Sections 3.2 and 3.3, take the reward in a space of
+distributions with bounded moments; neither cited source defines $M_q$. -/
 noncomputable def rewardMoment (q : ℝ) : ℝ≥0∞ :=
   ⨆ (x : X) (a : A), eLpNorm' (fun z : ℝ × X ↦ z.1) q (κ.law x a)
 
@@ -217,8 +228,8 @@ $$\bar r(x, a) = \int_{\mathbb{R} \times \mathcal{X}} r \, \mathsf{p}(dr, dx' \m
 Convention: the integral is the Bochner integral, which is $0$ when the reward $r$ is not
 integrable against $\mathsf{p}(\cdot \mid x, a)$.
 
-Source: Bellemare, Dabney and Munos, *A Distributional Perspective on Reinforcement Learning*,
-ICML 2017, arXiv:1707.06887v1, Section 2.1, use the expected reward function
+Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
+Learning*, ICML 2017, arXiv:1707.06887v1, Section 2.1, use the expected reward function
 $\mathbb{E} R(x, a)$ of their random reward. -/
 noncomputable def meanReward (x : X) (a : A) : ℝ :=
   ∫ z, z.1 ∂(κ.law x a)
@@ -243,6 +254,11 @@ theorem transitionProb_eq (x : X) (a : A) (x' : X) :
 theorem transitionProb_nonneg (x : X) (a : A) (x' : X) : 0 ≤ κ.transitionProb x a x' :=
   measureReal_nonneg
 
+theorem ofReal_transitionProb_ne_zero {x : X} {a : A} {x' : X}
+    (h : κ.transitionProb x a x' ≠ 0) : ENNReal.ofReal (κ.transitionProb x a x') ≠ 0 := by
+  rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
+  exact lt_of_le_of_ne (κ.transitionProb_nonneg x a x') (Ne.symm h)
+
 /-- **Total mass of the reward measures of a reward–transition kernel.** Let $\mathsf{p}$ be a
 reward–transition kernel with states $\mathcal{X}$ and actions $\mathcal{A}$. For every
 state–action pair $(x, a)$ and next state $x'$, $\mathsf{p}(\cdot, x' \mid x, a)$ is a finite
@@ -250,7 +266,9 @@ measure on $\mathbb{R}$ of total mass $P(x' \mid x, a)$:
 
 $$\mathsf{p}(\mathbb{R}, x' \mid x, a) = P(x' \mid x, a) < \infty.$$
 
-Source: no cited source states this result. -/
+Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
+Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, for the
+kernel $\mathsf{p}$, which does not state this result. -/
 theorem rewardMeasure_univ (x : X) (a : A) (x' : X) :
     κ.rewardMeasure x a x' univ = ENNReal.ofReal (κ.transitionProb x a x') := by
   rw [transitionProb, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
@@ -258,6 +276,10 @@ theorem rewardMeasure_univ (x : X) (a : A) (x' : X) :
 theorem law_preimage_snd_singleton (x : X) (a : A) (x' : X) :
     κ.law x a (Prod.snd ⁻¹' {x'}) = ENNReal.ofReal (κ.transitionProb x a x') := by
   rw [← rewardMeasure_univ_eq, rewardMeasure_univ]
+
+theorem law_snd_singleton [MeasurableSingletonClass X] (x : X) (a : A) (x' : X) :
+    (κ.law x a).snd {x'} = ENNReal.ofReal (κ.transitionProb x a x') := by
+  rw [Measure.snd_apply (measurableSet_singleton x'), law_preimage_snd_singleton]
 
 /-- **The transition probabilities of a reward–transition kernel form a stochastic MDP.** Let
 $\mathsf{p}$ be a reward–transition kernel with a finite set of states $\mathcal{X}$, whose
@@ -267,7 +289,11 @@ Markov decision process on $\mathcal{X}$ and $\mathcal{A}$ with real entries, re
 and transition probabilities $P(x' \mid x, a)$ is stochastic: $0 \le P(x' \mid x, a)$ for all
 $x, a, x'$, and $\sum_{x'} P(x' \mid x, a) = 1$ for all $x, a$.
 
-Source: no cited source states this result. -/
+Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
+Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, for the
+kernel $\mathsf{p}$, and M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on
+Reinforcement Learning*, ICML 2017, arXiv:1707.06887v1, Section 2, for an MDP with a transition
+kernel $P(\cdot \mid x, a)$; neither states this result. -/
 theorem transitionProb_stochastic [Fintype X] [MeasurableSingletonClass X] (r : X → A → ℝ) :
     ({ reward := r, prob := κ.transitionProb } : MDP X A ℝ).Stochastic := by
   refine ⟨fun x a x' ↦ κ.transitionProb_nonneg x a x', fun x a ↦ ?_⟩
@@ -288,7 +314,9 @@ $$\rho_{x,a,x'} = \frac{\mathsf{p}(\cdot, x' \mid x, a)}{P(x' \mid x, a)},$$
 as measures on $\mathbb{R}$, with the division taken in $[0, \infty]$: when
 $P(x' \mid x, a) = 0$, both sides are the zero measure.
 
-Source: no cited source states this result. -/
+Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
+Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, for the
+kernel $\mathsf{p}$, which does not state this result. -/
 theorem condRewardLaw_eq_smul (x : X) (a : A) (x' : X) :
     κ.condRewardLaw x a x' =
       (ENNReal.ofReal (κ.transitionProb x a x'))⁻¹ • κ.rewardMeasure x a x' := by
@@ -309,12 +337,14 @@ let $(x, a)$ be a state–action pair and let $x'$ be a next state with $P(x' \m
 that is $P(x' \mid x, a) > 0$. Then the conditional reward law $\rho_{x,a,x'}$ is a probability
 measure on $\mathbb{R}$.
 
-Source: no cited source states this result. -/
+Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
+Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, for the
+kernel $\mathsf{p}$, which does not state this result. -/
 theorem isProbabilityMeasure_condRewardLaw {x : X} {a : A} {x' : X}
     (h : κ.transitionProb x a x' ≠ 0) : IsProbabilityMeasure (κ.condRewardLaw x a x') := by
   have h0 : κ.law x a (Prod.snd ⁻¹' {x'}) ≠ 0 := by
-    rw [law_preimage_snd_singleton, ne_eq, ENNReal.ofReal_eq_zero, not_le]
-    exact lt_of_le_of_ne (κ.transitionProb_nonneg x a x') (Ne.symm h)
+    rw [law_preimage_snd_singleton]
+    exact κ.ofReal_transitionProb_ne_zero h
   have := cond_isProbabilityMeasure (μ := κ.law x a) h0
   unfold condRewardLaw
   infer_instance
@@ -332,6 +362,21 @@ theorem condRewardLaw_eq_zero {x : X} {a : A} {x' : X} (h : κ.transitionProb x 
     rw [cond_eq_zero, law_preimage_snd_singleton, h, ENNReal.ofReal_zero]
     exact Or.inr rfl
   rw [condRewardLaw, h0, Measure.fst_zero]
+
+theorem condRewardLaw_eq_condDistrib [MeasurableSingletonClass X] {x : X} {a : A} {x' : X}
+    (h : κ.transitionProb x a x' ≠ 0) :
+    κ.condRewardLaw x a x' = condDistrib Prod.fst Prod.snd (κ.law x a) x' := by
+  have hmap : (κ.law x a).map Prod.snd {x'} = ENNReal.ofReal (κ.transitionProb x a x') := by
+    rw [Measure.map_apply measurable_snd (measurableSet_singleton x'), law_preimage_snd_singleton]
+  ext B hB
+  rw [condDistrib_apply_of_ne_zero measurable_snd measurable_fst x'
+      (hmap ▸ κ.ofReal_transitionProb_ne_zero h) B, hmap,
+    Measure.map_apply (measurable_snd.prodMk measurable_fst)
+      ((measurableSet_singleton x').prod hB),
+    condRewardLaw_eq_smul, smul_apply, smul_eq_mul, rewardMeasure_apply _ _ _ _ hB]
+  congr 2
+  ext ⟨r, y⟩
+  simp [and_comm]
 
 /-! ### Reward moments and the mean reward -/
 
@@ -355,7 +400,9 @@ $M_q < \infty$ gives $M_1 \le M_q < \infty$. For each pair $(x, a)$ this is Jens
 for the probability measure $\mathsf{p}(\cdot \mid x, a)$ and the convex function
 $t \mapsto t^{q/p}$ on $[0, \infty)$.
 
-Source: no cited source states this result. -/
+Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
+Learning*, ICML 2017, arXiv:1707.06887v1, Sections 3.2 and 3.3, take the reward in a space of
+distributions with bounded moments; neither cited source states this result. -/
 theorem rewardMoment_mono {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) :
     κ.rewardMoment p ≤ κ.rewardMoment q :=
   iSup₂_mono fun _ _ ↦ eLpNorm'_le_eLpNorm'_of_exponent_le hp hpq _
@@ -386,7 +433,9 @@ reward $r$ is integrable against $\mathsf{p}(\cdot \mid x, a)$. So when $M_1 < \
 reward $\bar r(x, a) = \int r \, \mathsf{p}(dr, dx' \mid x, a)$ is the integral of an integrable
 function at every pair, and when $M_1 = \infty$ the reward is not integrable at some pair.
 
-Source: no cited source states this result. -/
+Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
+Learning*, ICML 2017, arXiv:1707.06887v1, Section 2.1, for the expected reward function; neither
+cited source states this result. -/
 theorem rewardMoment_one_lt_top_iff [Finite X] [Finite A] :
     κ.rewardMoment 1 < ∞ ↔ ∀ x a, Integrable (fun z : ℝ × X ↦ z.1) (κ.law x a) := by
   refine ⟨κ.integrable_fst_of_rewardMoment_one_lt_top, fun h ↦ ?_⟩
@@ -453,7 +502,10 @@ $r$ is not integrable against $\mathsf{p}(\cdot \mid x, a)$, so the integral
 $\int r \, \mathsf{p}(dr, dx' \mid x, a)$ is undefined; the Bochner integral defining
 $\bar r(x, a)$ then takes its default value $0$.
 
-Source: no cited source states this result. -/
+Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
+Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, for the
+kernel $\mathsf{p}$; neither it nor M. G. Bellemare, W. Dabney and R. Munos, *A Distributional
+Perspective on Reinforcement Learning*, ICML 2017, arXiv:1707.06887v1 states this result. -/
 theorem rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure {x : X} {a : A} {x₀ : ℝ} {γ : ℝ≥0}
     (hγ : γ ≠ 0) (h : (κ.law x a).fst = cauchyMeasure x₀ γ) :
     κ.rewardMoment 1 = ∞ ∧ ¬ Integrable (fun z : ℝ × X ↦ z.1) (κ.law x a) := by
@@ -477,8 +529,13 @@ theorem rewardMeasure_eq_of_law_eq_prod [MeasurableSingletonClass X] {x : X} {a 
   ext B hB
   rw [rewardMeasure_apply _ _ _ _ hB, smul_apply, smul_eq_mul]
   conv_lhs => rw [h]
-  rw [Measure.prod_prod, Measure.snd_apply (measurableSet_singleton x'),
-    law_preimage_snd_singleton, mul_comm]
+  rw [Measure.prod_prod, law_snd_singleton, mul_comm]
+
+theorem condRewardLaw_eq_of_law_eq_prod [MeasurableSingletonClass X] {x : X} {a : A}
+    {ν : Measure ℝ} (h : κ.law x a = ν.prod (κ.law x a).snd) {x' : X}
+    (hx' : κ.transitionProb x a x' ≠ 0) : κ.condRewardLaw x a x' = ν := by
+  rw [condRewardLaw_eq_smul, κ.rewardMeasure_eq_of_law_eq_prod h, smul_smul,
+    ENNReal.inv_mul_cancel (κ.ofReal_transitionProb_ne_zero hx') ENNReal.ofReal_ne_top, one_smul]
 
 /-- **A reward law that depends on the next state rules out a product kernel.** Let $\mathsf{p}$
 be a reward–transition kernel whose set of states $\mathcal{X}$ has measurable singletons, let
@@ -487,20 +544,16 @@ $P(x_2 \mid x, a) \ne 0$ and $\rho_{x,a,x_1} \ne \rho_{x,a,x_2}$. Then for no me
 $\mathbb{R}$ is $\mathsf{p}(\cdot \mid x, a) = \nu \otimes P(\cdot \mid x, a)$, where
 $P(\cdot \mid x, a)$ is the next-state law $T \mapsto \mathsf{p}(\mathbb{R} \times T \mid x, a)$.
 
-Source: no cited source states this result. -/
+Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
+Learning*, ICML 2017, arXiv:1707.06887v1, Section 3.3, for the independence of the reward and the
+transition; neither cited source states this result. -/
 theorem law_ne_prod_of_condRewardLaw_ne [MeasurableSingletonClass X] {x : X} {a : A}
     {x₁ x₂ : X} (h₁ : κ.transitionProb x a x₁ ≠ 0) (h₂ : κ.transitionProb x a x₂ ≠ 0)
     (hne : κ.condRewardLaw x a x₁ ≠ κ.condRewardLaw x a x₂) (ν : Measure ℝ) :
     κ.law x a ≠ ν.prod (κ.law x a).snd := by
   intro h
-  have key : ∀ x', κ.transitionProb x a x' ≠ 0 → κ.condRewardLaw x a x' = ν := by
-    intro x' hx'
-    have hP : ENNReal.ofReal (κ.transitionProb x a x') ≠ 0 := by
-      rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
-      exact lt_of_le_of_ne (κ.transitionProb_nonneg x a x') (Ne.symm hx')
-    rw [condRewardLaw_eq_smul, κ.rewardMeasure_eq_of_law_eq_prod h, smul_smul,
-      ENNReal.inv_mul_cancel hP ENNReal.ofReal_ne_top, one_smul]
-  exact hne ((key x₁ h₁).trans (key x₂ h₂).symm)
+  exact hne ((κ.condRewardLaw_eq_of_law_eq_prod h h₁).trans
+    (κ.condRewardLaw_eq_of_law_eq_prod h h₂).symm)
 
 /-- **Product reward–transition kernels.** Let $\mathsf{p}$ be a reward–transition kernel with a
 finite set of states $\mathcal{X}$ whose singletons are measurable (so every subset of
@@ -513,18 +566,13 @@ $x'$ with $P(x' \mid x, a) > 0$. In particular, for a product kernel the conditi
 given each such next state is the law of the reward.
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
-Learning*, ICML 2017, arXiv:1707.06887v1, Section 3.3, assume that the reward is independent of
-the transition, which is the product form; neither cited source states the characterization. -/
+Learning*, ICML 2017, arXiv:1707.06887v1, Section 3.3, assume that the reward is independent of the
+transition, which is the product form; neither cited source states the characterization. -/
 theorem law_eq_prod_iff [Finite X] [MeasurableSingletonClass X] (x : X) (a : A)
     (ν : Measure ℝ) :
     κ.law x a = ν.prod (κ.law x a).snd ↔
       ∀ x', κ.transitionProb x a x' ≠ 0 → κ.condRewardLaw x a x' = ν := by
-  refine ⟨fun h x' hx' ↦ ?_, fun h ↦ ?_⟩
-  · have hP : ENNReal.ofReal (κ.transitionProb x a x') ≠ 0 := by
-      rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
-      exact lt_of_le_of_ne (κ.transitionProb_nonneg x a x') (Ne.symm hx')
-    rw [condRewardLaw_eq_smul, κ.rewardMeasure_eq_of_law_eq_prod h, smul_smul,
-      ENNReal.inv_mul_cancel hP ENNReal.ofReal_ne_top, one_smul]
+  refine ⟨fun h x' hx' ↦ κ.condRewardLaw_eq_of_law_eq_prod h hx', fun h ↦ ?_⟩
   cases nonempty_fintype X
   classical
   -- Every slice is a multiple of `ν`: `p(·, x' | x, a) = P(x' | x, a) • ν`.
@@ -557,8 +605,7 @@ theorem law_eq_prod_iff [Finite X] [MeasurableSingletonClass X] (x : X) (a : A)
   have hT' : (κ.law x a).snd T = ∑ x' ∈ T.toFinset, ENNReal.ofReal (κ.transitionProb x a x') := by
     have hcoe : (κ.law x a).snd T = (κ.law x a).snd (↑T.toFinset) := by rw [Set.coe_toFinset]
     rw [hcoe, ← sum_measure_singleton]
-    refine Finset.sum_congr rfl fun x' _ ↦ ?_
-    rw [Measure.snd_apply (measurableSet_singleton x'), law_preimage_snd_singleton]
+    exact Finset.sum_congr rfl fun x' _ ↦ κ.law_snd_singleton x a x'
   rw [hBT, hT', Finset.mul_sum]
   refine Finset.sum_congr rfl fun x' _ ↦ ?_
   rw [← rewardMeasure_apply _ _ _ _ hB, hslice, smul_apply, smul_eq_mul, mul_comm]
@@ -572,8 +619,8 @@ $P(x' \mid x, a) > 0$, the conditional reward law $\rho_{x,a,x'}$ is the law of 
 marginal $B \mapsto \mathsf{p}(B \times \mathcal{X} \mid x, a)$.
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
-Learning*, ICML 2017, arXiv:1707.06887v1, Section 3.3, assume that the reward is independent of
-the transition; neither cited source states this characterization. -/
+Learning*, ICML 2017, arXiv:1707.06887v1, Section 3.3, assume that the reward is independent of the
+transition; neither cited source states this characterization. -/
 theorem indepFun_fst_snd_iff [Finite X] [MeasurableSingletonClass X] (x : X) (a : A) :
     IndepFun Prod.fst Prod.snd (κ.law x a) ↔
       ∀ x', κ.transitionProb x a x' ≠ 0 → κ.condRewardLaw x a x' = (κ.law x a).fst := by

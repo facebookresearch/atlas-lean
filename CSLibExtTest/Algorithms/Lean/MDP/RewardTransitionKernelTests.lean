@@ -80,6 +80,11 @@ example (ν : Measure ℝ) : joint.law false () ≠ ν.prod (joint.law false ())
 example : IsProbabilityMeasure (joint.condRewardLaw true () false) :=
   joint.isProbabilityMeasure_condRewardLaw (by rw [joint_transitionProb]; norm_num)
 
+-- They are Mathlib's regular conditional distribution of the reward given the next state.
+example : joint.condRewardLaw true () true =
+    condDistrib Prod.fst Prod.snd (joint.law true ()) true :=
+  joint.condRewardLaw_eq_condDistrib (by rw [joint_transitionProb]; norm_num)
+
 private theorem integrable_zero_false :
     Integrable (fun z : ℝ × Bool ↦ z.1) (Measure.dirac ((0 : ℝ), false)) :=
   integrable_dirac (by simp)
