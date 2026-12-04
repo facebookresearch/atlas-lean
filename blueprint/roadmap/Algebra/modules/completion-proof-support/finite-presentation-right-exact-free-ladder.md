@@ -4,11 +4,13 @@ Let R be a ring and M a finitely presented left R-module. There exist n,m∈ℕ 
 
 ## Native scope
 
-The exact pinned declaration is `Module.FinitePresentation.exists_fin'`. Its complete signature is:
+The exact pinned declaration is `Module.FinitePresentation.exists_fin'`. Its signature, with the quantified binder types from the source shown explicitly, is:
 
 ```lean
 Module.FinitePresentation.exists_fin'.{u, u_1} (R : Type u) (M : Type u_1) [Ring R] [AddCommGroup M] [Module R M]
-  [fp : Module.FinitePresentation R M] : ∃ n m f g, Function.Surjective ⇑f ∧ Function.Exact ⇑g ⇑f
+  [fp : Module.FinitePresentation R M] :
+  ∃ (n m : ℕ) (f : (Fin n → R) →ₗ[R] M) (g : (Fin m → R) →ₗ[R] (Fin n → R)),
+    Function.Surjective ⇑f ∧ Function.Exact ⇑g ⇑f
 ```
 
 ## Sources

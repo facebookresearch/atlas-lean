@@ -13,7 +13,7 @@
       "path": "blueprint/roadmap/Algebra/modules/completion-proof-support/finite-presentation-right-exact-free-ladder.md",
       "id": "af_0aff535dc25be1ceda845336",
       "native": "Module.FinitePresentation.exists_fin'",
-      "body_sha256": "0f6bf8b8dfc55d0e936dc07e0e5cdf90d5436d077578d6793d0191fc873c9126"
+      "body_sha256": "1bd04fad768b90945076ffe3dd4a1299ab192fe6ff8396cb400ef3f696881bb4"
     },
     {
       "path": "blueprint/roadmap/Algebra/modules/completion-proof-support/tensor-preserves-right-exact-pairs.md",
