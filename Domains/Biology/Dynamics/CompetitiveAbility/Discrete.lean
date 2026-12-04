@@ -35,9 +35,10 @@ the profile `A` is Eq (3),
 
 `℘(A_k; A_{-k}) = (∑ ℓ, |A ℓ|)⁻¹ * ∑ j, A k j * (∑ i < j, ∑ ℓ, A ℓ i - ∑ i > j, ∑ ℓ, A ℓ i)`.
 
-The game is a `MathlibExt.GameTheory.PopulationContest`, with the abundance as mass and the net
-number of encounters won as an alternating advantage form, so its Nash equilibria and its
-equilibrium strategies (Definition 3) are described by the unbeatable strategies.
+The game is a `MathlibExt.GameTheory.PopulationContest`, with the abundance as mass and the
+advantage `∑ j, B j * (∑ i < j, O i - ∑ i > j, O i)` as an alternating bilinear form, so that, for
+`n ≥ 2` species, its Nash equilibria and its equilibrium strategies (Definition 3) are described
+by the strategies that no strategy beats.
 
 ## Main definitions
 
@@ -76,7 +77,7 @@ noncomputable def ability (M : ℕ) (j : Fin (M + 1)) : ℝ := (j : ℝ) / M
 -- The abundance `|B| = ∑ j, B j` of a map `B` giving the weight `B j` of each ability `x_j`.
 def abundance (B : Fin (M + 1) → ℝ) : ℝ := ∑ j, B j
 
-/-- **Mean competitive ability in the discrete competition game.** The mean competitive
+/-- **Mean competitive ability in the discrete competitive-ability game.** The mean competitive
 ability `MCA(B) = (∑ j, x_j B j) / ∑ j, B j` of a map `B` giving the weight `B j` of each
 ability `x_j = j / M`, `j = 0, …, M` (with `x / 0 = 0`, so `x_0 = 0` when `M = 0`).
 
@@ -84,7 +85,7 @@ Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8
 e0254799, Definition 1, Eq (1). -/
 noncomputable def mca (B : Fin (M + 1) → ℝ) : ℝ := (∑ j, ability M j * B j) / abundance B
 
-/-- **Strategy in the discrete competition game.** A map `B` giving the weight `B j` of each
+/-- **Strategy of the discrete competitive-ability game.** A map `B` giving the weight `B j` of each
 ability `x_j = j / M`, `j = 0, …, M`, is a strategy when `B j ≥ 0` for every `j`, its abundance
 `∑ j, B j` is positive, and its mean competitive ability `(∑ j, x_j B j) / ∑ j, B j` is at most
 `1 / 2` (with `x / 0 = 0`, so `x_0 = 0` when `M = 0`).
@@ -97,7 +98,7 @@ def IsStrategy (B : Fin (M + 1) → ℝ) : Prop :=
 -- The set of strategies.
 def strategies (M : ℕ) : Set (Fin (M + 1) → ℝ) := {B | IsStrategy B}
 
-/-- **Payoff in the discrete competition game.** The payoff of species `k` at the profile
+/-- **Payoff in the discrete competitive-ability game.** The payoff of species `k` at the profile
 `A`, where `A ℓ j` is the weight of ability `x_j` in species `ℓ`:
 `(∑ ℓ, |A ℓ|)⁻¹ * ∑ j, A k j * (∑ i < j, ∑ ℓ, A ℓ i - ∑ i > j, ∑ ℓ, A ℓ i)`, with
 `|A ℓ| = ∑ j, A ℓ j` and `x⁻¹ = 0` for `x = 0`. For nonnegative weights it counts the encounters
@@ -112,10 +113,11 @@ noncomputable def payoff {n : ℕ} (A : Fin n → Fin (M + 1) → ℝ) (k : Fin 
 
 /-! ### Linear structure -/
 
--- The net number of encounters that `B` wins against `O`.
+-- The advantage of `B` over `O`: for nonnegative weights, the number of encounters that `B`
+-- wins against `O` minus the number it loses.
 def adv (B O : Fin (M + 1) → ℝ) : ℝ := ∑ j, B j * (∑ i ∈ Iio j, O i - ∑ i ∈ Ioi j, O i)
 
--- Twice the deviation of the total ability of `B` from half its abundance, times `M`.
+-- The tilt `∑ j, B j * (2 j - M)`, which is `2 M (∑ j, x_j B j - |B| / 2)`.
 def tilt (B : Fin (M + 1) → ℝ) : ℝ := ∑ j, B j * (2 * (j : ℝ) - M)
 
 -- The abundance as a linear map.
@@ -260,7 +262,7 @@ lemma isStrategy_add {B C : Fin (M + 1) → ℝ} (hB : IsStrategy B) (hC : IsStr
 
 /-! ### The game -/
 
-/-- **Discrete competition game.** The game of `n` species whose strategies are the
+/-- **Discrete competitive-ability game.** The game of `n` species whose strategies are the
 strategies of the discrete model with abilities `x_j = j / M`, and whose payoffs are `payoff`
 (Eq (3)), as a `StrategicGame`; `StrategicGame.IsNash` is then the source's equilibrium point.
 
@@ -270,7 +272,7 @@ noncomputable def game (M n : ℕ) : StrategicGame (Fin n) fun _ ↦ strategies 
   payoff k σ := payoff (fun ℓ ↦ (σ ℓ : Fin (M + 1) → ℝ)) k
   strategy_nonempty _ := inferInstance
 
-/-- **Equilibrium strategy of the discrete competition game.** A map `B` giving the weight
+/-- **Equilibrium strategy of the discrete competitive-ability game.** A map `B` giving the weight
 `B j` of each ability `x_j` is an equilibrium strategy of the game of `n` species when it is
 the strategy of some species in some equilibrium point (Nash equilibrium) of `game M n`.
 
@@ -359,7 +361,7 @@ lemma gap_top (O : Fin (M + 1) → ℝ) : gap O M = abundance O - ext O M := by
   rw [← sum_range_ext, sum_range_succ]
   simp [gap, hI]
 
--- The weights of `O` sum, through `gap`, to minus its tilt.
+-- The sum of `gap O j` over the indices `j` is minus the tilt of `O`.
 lemma sum_gap (O : Fin (M + 1) → ℝ) : ∑ j : Fin (M + 1), gap O j = -tilt O := by
   have h := adv_swap (fun _ ↦ (1 : ℝ)) O
   rw [adv_const, adv_eq_sum_gap] at h
@@ -424,7 +426,8 @@ def balanced (M : ℕ) : Submodule ℝ (Fin (M + 1) → ℝ) where
 lemma mem_balanced {O : Fin (M + 1) → ℝ} : O ∈ balanced M ↔ IsAlternating O ∧ tilt O = 0 :=
   Iff.rfl
 
--- A balanced map is a nonnegative multiple of `2 x_j - 1` below minus above each index.
+-- For a balanced map `O`, the weight below index `j` minus the weight above it is
+-- `(O 0 + O 1) (2 j - M) / 2`.
 lemma gap_eq_of_mem_balanced {O : Fin (M + 1) → ℝ} (hO : O ∈ balanced M) (j : ℕ)
     (hj : j ≤ M) : gap O j = (ext O 0 + ext O 1) * (2 * j - M) / 2 := by
   have hsum := sum_gap O
@@ -559,21 +562,23 @@ lemma isUnbeatable_iff :
       PopulationContest.IsUnbeatable (strategies M) (advₗ M) O ↔ O ∈ balanced M :=
   fun _ hO ↦ ⟨mem_balanced_of_isUnbeatable hO, isUnbeatable_of_mem_balanced hO⟩
 
--- The equilibrium strategies are exactly the balanced strategies.
+-- For `n ≥ 2` species, the equilibrium strategies are exactly the balanced strategies.
 lemma isEquilibriumStrategy_iff_balanced {n : ℕ} (hn : 2 ≤ n)
     (B : Fin (M + 1) → ℝ) : IsEquilibriumStrategy M n B ↔ IsStrategy B ∧ B ∈ balanced M := by
   rw [isEquilibriumStrategy_iff_contest]
   exact PopulationContest.isEquilibriumStrategy_iff strategies_add_mem abundanceₗ_pos
     advₗ_self (balanced M) isUnbeatable_iff hn B
 
--- A profile is an equilibrium point exactly when all its strategies are balanced.
+-- For `n ≥ 2` species, a profile is an equilibrium point exactly when all its strategies are
+-- balanced.
 lemma isNash_iff_balanced {n : ℕ} (hn : 2 ≤ n) (σ : Fin n → strategies M) :
     (game M n).IsNash σ ↔ ∀ k, (σ k : Fin (M + 1) → ℝ) ∈ balanced M := by
   rw [game_eq]
   exact PopulationContest.isNash_iff_forall_mem strategies_add_mem abundanceₗ_pos advₗ_self
     (balanced M) isUnbeatable_iff hn σ
 
--- With `M = 0` (a single ability `x_0 = 0 / 0 = 0`), every strategy is an equilibrium strategy.
+-- With `M = 0` (a single ability `x_0 = 0 / 0 = 0`), every strategy is an equilibrium strategy
+-- of the game of `n ≥ 2` species.
 lemma isEquilibriumStrategy_of_eq_zero {n : ℕ} (hn : 2 ≤ n) {B : Fin (0 + 1) → ℝ}
     (hB : IsStrategy B) : IsEquilibriumStrategy 0 n B :=
   (isEquilibriumStrategy_iff_balanced hn B).mpr ⟨hB, fun _ hj ↦ by omega, by simp [tilt]⟩
