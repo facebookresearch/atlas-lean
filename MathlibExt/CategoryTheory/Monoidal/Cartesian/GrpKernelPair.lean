@@ -35,20 +35,6 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 
-/-- In a Cartesian monoidal category, the shear `(g, k) ↦ (g * k, g)` of an
-internal group, with inverse `(a, b) ↦ (b, b⁻¹ * a)`. -/
-def shearIso (G : Grp C) : G.X ⊗ G.X ≅ G.X ⊗ G.X where
-  hom := lift (fst G.X G.X * snd G.X G.X) (fst G.X G.X)
-  inv := lift (snd G.X G.X) ((snd G.X G.X)⁻¹ * fst G.X G.X)
-  hom_inv_id := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp
-    · simp [comp_mul, GrpObj.comp_inv]
-  inv_hom_id := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp [comp_mul]
-    · simp
-
 variable {G H : Grp C} (f : G ⟶ H)
 
 /-- The identity fiber of `f : G ⟶ H`, namely the chosen pullback of its
@@ -114,7 +100,7 @@ theorem kernelPairLift_snd (c : PullbackCone f.hom.hom f.hom.hom) :
 /-- With only the identity fiber pullback chosen, `G.X ⊗ homKernel f` and
 its legs `(g * k, g)` form a pullback square of the underlying map of `f`
 along itself. The universal lift has coordinates `(b, b⁻¹ * a)`. -/
-theorem kernelPairIsPullback :
+theorem kernelPair_isPullback :
     IsPullback (kernelPairFst f) (kernelPairSnd f) f.hom.hom f.hom.hom where
   w := kernelPair_condition f
   isLimit' := ⟨PullbackCone.IsLimit.mk (kernelPair_condition f)
@@ -135,21 +121,21 @@ identifies `G.X ⊗ homKernel f` with the chosen kernel pair. Forward coordinate
 are `(g * k, g)` and inverse coordinates are `(b, b⁻¹ * a)`. -/
 def kernelPairIso [HasPullback f.hom.hom f.hom.hom] :
     G.X ⊗ homKernel f ≅ pullback f.hom.hom f.hom.hom :=
-  (kernelPairIsPullback f).isoPullback
+  (kernelPair_isPullback f).isoPullback
 
 /-- The translated kernel-pair comparison's first pullback projection is
 `(g, k) ↦ g * k`. -/
 @[reassoc (attr := simp)]
 theorem kernelPairIso_hom_fst [HasPullback f.hom.hom f.hom.hom] :
     (kernelPairIso f).hom ≫ pullback.fst _ _ = kernelPairFst f :=
-  (kernelPairIsPullback f).isoPullback_hom_fst
+  (kernelPair_isPullback f).isoPullback_hom_fst
 
 /-- The translated kernel-pair comparison's second pullback projection is
 `(g, k) ↦ g`. -/
 @[reassoc (attr := simp)]
 theorem kernelPairIso_hom_snd [HasPullback f.hom.hom f.hom.hom] :
     (kernelPairIso f).hom ≫ pullback.snd _ _ = kernelPairSnd f :=
-  (kernelPairIsPullback f).isoPullback_hom_snd
+  (kernelPair_isPullback f).isoPullback_hom_snd
 
 /-- The inverse translated kernel-pair comparison recovers the second
 pullback leg as its base coordinate. -/

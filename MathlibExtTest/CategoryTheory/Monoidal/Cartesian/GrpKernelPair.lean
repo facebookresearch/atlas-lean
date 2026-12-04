@@ -59,9 +59,6 @@ example [HasPullback f.hom.hom f.hom.hom] :
 example [HasPullback f.hom.hom f.hom.hom] :
     (Grp.kernelPairOverIso f).hom.left = (Grp.kernelPairIso f).hom := rfl
 
-example (G : Grp C) : (Grp.shearIso G).hom ≫ (Grp.shearIso G).inv = 𝟙 _ := by
-  simp
-
 example {W : C} (a b : W ⟶ G.X) (h : a ≫ f.hom.hom = b ≫ f.hom.hom) :
     (b⁻¹ * a) ≫ f.hom.hom = (1 : W ⟶ H.X) := Grp.inv_mul_mem_kernel f a b h
 
@@ -69,7 +66,7 @@ example : Grp.kernelPairFst f ≫ f.hom.hom = Grp.kernelPairSnd f ≫ f.hom.hom 
   Grp.kernelPair_condition f
 
 example : IsPullback (Grp.kernelPairFst f) (Grp.kernelPairSnd f) f.hom.hom f.hom.hom :=
-  Grp.kernelPairIsPullback f
+  Grp.kernelPair_isPullback f
 
 example (c : PullbackCone f.hom.hom f.hom.hom) :
     Grp.kernelPairLift f c ≫ Grp.kernelPairSnd f = c.snd := Grp.kernelPairLift_snd f c
@@ -126,8 +123,8 @@ example (s : H.X ⟶ G.X) (hs : s ≫ f.hom.hom = 𝟙 H.X)
   Grp.lift_one_comp_splitExtensionIso_inv f s hs hone q
 
 example (M : C) [MonObj M] (a : 𝟙_ C ⟶ M) {W : C} (q : W ⟶ M) :
-    q ≫ MonObj.leftTranslationByPoint M a = (toUnit W ≫ a) * q :=
-  MonObj.comp_leftTranslationByPoint M a q
+    q ≫ MonObj.mulLeft M a = (toUnit W ≫ a) * q :=
+  MonObj.comp_mulLeft M a q
 
 end General
 
@@ -139,9 +136,9 @@ variable {C D : Type*} [Category C] [Category D] [CartesianMonoidalCategory C]
 open scoped CategoryTheory.Obj
 
 example (M : C) [MonObj M] (a : 𝟙_ C ⟶ M) :
-    F.map (MonObj.leftTranslationByPoint M a) =
-      MonObj.leftTranslationByPoint (F.obj M) (Functor.LaxMonoidal.ε F ≫ F.map a) :=
-  MonObj.map_leftTranslationByPoint F M a
+    F.map (MonObj.mulLeft M a) =
+      MonObj.mulLeft (F.obj M) (Functor.LaxMonoidal.ε F ≫ F.map a) :=
+  MonObj.map_mulLeft F M a
 
 example (G : Grp C) :
     F.map (toUnit G.X ≫ η[G.X]) = toUnit (F.obj G.X) ≫ η[(F.mapGrp.obj G).X] :=

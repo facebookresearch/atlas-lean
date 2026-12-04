@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.CategoryTheory.Monoidal.Closed.UnitEvaluation
 public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
 
 /-!
@@ -66,29 +65,28 @@ def pointedHomEquiv (A X : C) [Closed A] {P : C} (e : P ≅ 𝟙_ C) :
 
 /-- For closed `A`, the point corresponding to its identity is
 `e.hom ≫ MonoidalClosed.id A`. -/
-@[simp]
 theorem pointedHomEquiv_id (A : C) [Closed A] {P : C} (e : P ≅ 𝟙_ C) :
     pointedHomEquiv A A e (𝟙 A) = e.hom ≫ MonoidalClosed.id A := by
   simp [pointedHomEquiv, Iso.homCongr]
 
-/-- For closed `P` and the tensor unit, the natural comparison `[P, -] ≅ 𝟭 C`
-associated with `e : P ≅ 𝟙_ C`. Its forward component is
-`(pre e.inv).app X ≫ unitNatIso.inv.app X`; its inverse is
-`unitNatIso.hom.app X ≫ (pre e.hom).app X`. -/
-def pointedIhomIso {P : C} [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C) :
-    ihom P ≅ 𝟭 C :=
-  (conjugateIsoEquiv (ihom.adjunction (𝟙_ C)) (ihom.adjunction P)
-    ((tensoringLeft C).mapIso e)).symm ≪≫ unitNatIso.symm
+/-- For a closed `P`, the natural comparison `[P, -] ≅ 𝟭 C` associated with
+`e : P ≅ 𝟙_ C`. It is the adjunction mate of
+`(tensoringLeft C).mapIso e ≪≫ leftUnitorNatIso C : tensorLeft P ≅ 𝟭 C`;
+its inverse component at `X` is the curry of `e.hom ▷ X ≫ (λ_ X).hom`.
+No closed structure on the tensor unit is required. -/
+def pointedIhomIso {P : C} [Closed P] (e : P ≅ 𝟙_ C) : ihom P ≅ 𝟭 C :=
+  (conjugateIsoEquiv (Adjunction.id (C := C)) (ihom.adjunction P)
+    ((tensoringLeft C).mapIso e ≪≫ leftUnitorNatIso C)).symm
 
-/-- With closed `P` and tensor unit, the inverse of the comparison `[P, X] ≅ X`
+/-- With only `P` closed, the inverse of the comparison `[P, X] ≅ X`
 uncurries to `e.hom ▷ X ≫ (λ_ X).hom`. -/
-theorem pointedIhomIso_inv_uncurry {P : C} [Closed P] [Closed (𝟙_ C)]
-    (e : P ≅ 𝟙_ C) (X : C) :
+theorem pointedIhomIso_inv_uncurry {P : C} [Closed P] (e : P ≅ 𝟙_ C) (X : C) :
     uncurry ((pointedIhomIso e).inv.app X) = e.hom ▷ X ≫ (λ_ X).hom := by
-  change uncurry (unitNatIso.hom.app X ≫ (pre e.hom).app X) = _
-  rw [uncurry_pre_app,
-    CategoryTheory.EnrichedAdjunctionHom.UnitValue.unitNatIso_hom_uncurry]
-  rfl
+  have h := conjugateEquiv_counit (Adjunction.id (C := C)) (ihom.adjunction P)
+    ((tensoringLeft C).mapIso e ≪≫ leftUnitorNatIso C).hom X
+  change uncurry ((pointedIhomIso e).inv.app X) =
+    (e.hom ▷ X ≫ (λ_ X).hom) ≫ 𝟙 X at h
+  exact h.trans (Category.comp_id _)
 
 end
 
@@ -96,11 +94,11 @@ section Cartesian
 
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 
-/-- In a Cartesian monoidal category, for closed `P` and tensor unit and
+/-- In a Cartesian monoidal category, for closed `P` and
 `e : P ≅ 𝟙_ C`, the inverse component `X ⟶ [P, X]` is the curry of
 `snd P X : P ⊗ X ⟶ X`. -/
 theorem pointedIhomIso_inv_eq_curry_snd
-    {P : C} [Closed P] [Closed (𝟙_ C)] (e : P ≅ 𝟙_ C) (X : C) :
+    {P : C} [Closed P] (e : P ≅ 𝟙_ C) (X : C) :
     (pointedIhomIso e).inv.app X = curry (CartesianMonoidalCategory.snd P X) := by
   apply uncurry_injective
   rw [pointedIhomIso_inv_uncurry, uncurry_curry]

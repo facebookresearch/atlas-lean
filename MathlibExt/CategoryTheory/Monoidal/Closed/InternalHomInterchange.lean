@@ -171,10 +171,10 @@ theorem uncurry'_ihomInterchange (A B : C) [Closed A] [Closed B] {X : C}
   apply uncurry_injective
   rw [uncurry_uncurry'_ihomInterchange, uncurry_curry]
 
-/-- For closed `A`, `P`, and tensor unit and `e : P ≅ 𝟙_ C`, encoding
+/-- For closed `A`, `P`, and `e : P ≅ 𝟙_ C`, encoding
 `f : A ⟶ X` as a `P`-point and exchanging its source factors has the same
 uncurried value as `f` followed by the inverse comparison `X ⟶ [P, X]`. -/
-theorem pointedBase_uncurry {A P X : C} [Closed A] [Closed P] [Closed (𝟙_ C)]
+theorem pointedBase_uncurry {A P X : C} [Closed A] [Closed P]
     (e : P ≅ 𝟙_ C) (f : A ⟶ X) :
     uncurry (f ≫ (pointedIhomIso e).inv.app X) =
       (β_ A P).inv ≫ uncurry (pointedHomEquiv A X e f) := by
@@ -186,14 +186,14 @@ theorem pointedBase_uncurry {A P X : C} [Closed A] [Closed P] [Closed (𝟙_ C)]
   rw [whisker_exchange_assoc, leftUnitor_naturality]
   simp
 
-/-- For individually closed `A`, `D`, `P`, and tensor unit, and a chosen
+/-- For individually closed `A`, `D`, `P`, and a chosen
 `e : P ≅ 𝟙_ C`, the based families `γ : D ⟶ [A, X]` with
 `z ≫ γ = e.hom ≫ curry' f` are equivalent to families `V : A ⟶ [D, X]`
 with `V ≫ (pre z).app X ≫ (pointedIhomIso e).hom.app X = f`.
 The equivalence is uncurry, inverse braiding, then curry; the reverse
 map uses the inverse bijection. The supplied `z : P ⟶ D` is arbitrary. -/
 def basedPointedInterchangeEquiv (A D X : C) [Closed A] [Closed D]
-    {P : C} [Closed P] [Closed (𝟙_ C)] (z : P ⟶ D) (e : P ≅ 𝟙_ C) (f : A ⟶ X) :
+    {P : C} [Closed P] (z : P ⟶ D) (e : P ≅ 𝟙_ C) (f : A ⟶ X) :
     {γ : D ⟶ (ihom A).obj X // z ≫ γ = pointedHomEquiv A X e f} ≃
       {V : A ⟶ (ihom D).obj X //
         V ≫ (pre z).app X ≫ (pointedIhomIso e).hom.app X = f} :=

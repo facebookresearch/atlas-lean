@@ -33,6 +33,7 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 
+/-- Use the canonical finite-product monoidal structure for the fixed right adjoint `ihom A`. -/
 local instance (A : C) [Closed A] : (ihom A).Monoidal := ihomMonoidal A
 
 /-- For closed `A`, the native group-object functor `Functor.mapGrp` for

@@ -105,7 +105,7 @@ example : (ihom (Bool : Type)).map (limit.isoLimitCone ⟨swappedCone, swappedIs
 category and indexing category have independent universes. -/
 example {J : Type*} [Category J] {C : Type*} [Category C] [MonoidalCategory C]
     {A B : C} [Closed A] [Closed B] (a : A ⟶ B) (K : J ⥤ C)
-    [HasLimit K] [HasLimit (K ⋙ ihom A)] [HasLimit (K ⋙ ihom B)] :
+    [HasLimit K] :
     (pre a).app (limit K) ≫ (preservesLimitIso (ihom A) K).hom =
       (preservesLimitIso (ihom B) K).hom ≫ limMap (Functor.whiskerLeft K (pre a)) :=
   pre_app_comp_preservesLimitIso_hom a K
