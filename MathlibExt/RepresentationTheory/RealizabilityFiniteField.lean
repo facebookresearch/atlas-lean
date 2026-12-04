@@ -37,7 +37,8 @@ set_option autoImplicit false
 
 open Polynomial
 
--- The reversed characteristic polynomial `det (1 - X • M)` commutes with ring homomorphisms.
+/-- The reversed characteristic polynomial `det (1 - X • M)` commutes with a ring homomorphism
+`f : R →+* S` applied to the entries: `(M.map f).charpolyRev = M.charpolyRev.map f`. -/
 theorem Matrix.charpolyRev_map {R S n : Type*} [CommRing R] [CommRing S] [Fintype n]
     [DecidableEq n] (M : Matrix n n R) (f : R →+* S) :
     (M.map f).charpolyRev = M.charpolyRev.map f := by
