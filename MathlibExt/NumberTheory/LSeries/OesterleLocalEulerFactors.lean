@@ -14,16 +14,17 @@ public import MathlibExt.NumberTheory.LSeries.QuadraticZetaQuotientCoefficients
 /-!
 # Local Euler factors at inert and ramified primes
 
-Let `-d` be a fundamental discriminant, `K = ℚ(√-d)` and `G(s) = ∑ g_n n^{-s}` the Euler product of
+Let `D` be a fundamental discriminant, `K = ℚ(√D)` and `G(s) = ∑ g_n n^{-s}` the Euler product of
 Oesterlé's factors `G_p(s)` under conditions (C1) and (C2). Then for `Re s > 1/2`:
 * `G_p(s) = 1` at a prime `p` inert in `K`;
 * `G_p(s) = (1 + a p^{-s})(1 + b p^{-s})`, with each of `a`, `b` one of `α_p`, `β_p` or `0`, at a
   prime `p` ramified in `K`.
 
 Condition (C1) is used in the form `|g_n n^{-1/2}| ≤ ∑_{kl = n} b_k b_l`, for a sequence `b` whose
-values at the powers of `p` are those of `ν_D = |μ| ⋆ χ_D`, the Dirichlet coefficients of
-`ζ_K(s)/ζ(2s)` (`MetaMathlibExt.AbsMoebiusKronecker.nu`). Then the coefficients of `G` at `p^k`
-vanish for `k ≥ 1` (inert `p`) and `k ≥ 3` (ramified `p`). They are the coefficients of `G_p`
+values at the powers of `p` are those of `ν_D = |μ| ⋆ χ_D`
+(`MetaMathlibExt.AbsMoebiusKronecker.nu`); for `D ≠ 1` these are the Dirichlet coefficients of
+`ζ_K(s)/ζ(2s)` (not proved here). Then the coefficients of `G` at `p^k` vanish for `k ≥ 1` (inert
+`p`) and `k ≥ 3` (ramified `p`). They are the coefficients of `G_p`
 (`MetaMathlibExt.OesterleFundamentalIdentity.lSeries_coeff_prime_pow_eq`), which determine its
 shape (`MetaMathlibExt.OesterleFundamentalIdentity.eulerFactor_eq_of_eulerFactorCoeff_eq_zero`).
 
@@ -40,24 +41,14 @@ namespace OesterleFundamentalIdentity
 open AbsMoebiusKronecker
 open scoped LSeries.notation
 
--- The Dirichlet convolution square at a prime power.
-private lemma convolution_self_prime_pow (F : ℕ → ℝ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
-    (F ⍟ F) (p ^ k) = ∑ i ∈ Finset.range (k + 1), F (p ^ i) * F (p ^ (k - i)) := by
-  rw [LSeries.convolution_def]
-  dsimp only
-  rw [Nat.sum_divisorsAntidiagonal (fun a b => F a * F b), Nat.divisors_prime_pow hp,
-    Finset.sum_map]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  rw [Function.Embedding.coeFn_mk, Nat.pow_div (by simpa [Nat.lt_succ_iff] using hi) hp.pos]
-
 /-- **Local Euler factors at inert and ramified primes.** Let `D` be a fundamental discriminant
 and `χ_D(n) = (D/n)` the Kronecker symbol. Let `G(s) = ∑ g_n n^{-s}` converge absolutely for
 `Re s > 3/2` and equal there the Euler product of Oesterlé's factors
 `G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))` (`eulerFactor`).
 Assume `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` (Oesterlé's condition (C2)) and
 `|g_n n^{-1/2}| ≤ ∑_{kl = n} b_k b_l` (Oesterlé's condition (C1)). Let `p` be a prime at whose
-powers `b` agrees with `ν_D = |μ| ⋆ χ_D`, the Dirichlet coefficients of `ζ_K(s)/ζ(2s)` for
-`K = ℚ(√D)` (`AbsMoebiusKronecker.nu`). Then for `Re s > 1/2`:
+powers `b` agrees with `ν_D = |μ| ⋆ χ_D` (`AbsMoebiusKronecker.nu`); for `D ≠ 1` these are the
+Dirichlet coefficients of `ζ_K(s)/ζ(2s)` for `K = ℚ(√D)` (not proved here). Then for `Re s > 1/2`:
 * if `p` is inert in `K` (`χ_D(p) = -1`), then `G_p(s) = 1`;
 * if `p` is ramified in `K` (`χ_D(p) = 0`), then there are `a` and `b`, each one of `α_p`, `β_p` or
   `0` (so `|a|, |b| ≤ √p`), with `G_p(s) = (1 + a p^{-s})(1 + b p^{-s})` for every `s` with
@@ -95,7 +86,7 @@ theorem eulerFactor_shape_of_kroneckerSym {D : ℤ} (hD : IsFundamentalDiscrimin
   -- `(b ⋆ b)(p^k) = 0` when `b` vanishes at `p^i` for `i ≥ m` and `k ≥ 2m - 1`
   have hconv : ∀ m k, (∀ i, m ≤ i → b (p ^ i) = 0) → 2 * m ≤ k + 1 → (b ⍟ b) (p ^ k) = 0 := by
     intro m k hm hk
-    rw [convolution_self_prime_pow b hp]
+    rw [LSeries.convolution_apply_prime_pow b b hp]
     refine Finset.sum_eq_zero fun i hi => ?_
     rw [Finset.mem_range] at hi
     rcases le_or_gt m i with h | h
