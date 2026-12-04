@@ -155,6 +155,8 @@ DIGESTS_PATH = "scripts/wiki-sync.json"
 BASE_TRAILER = "Graph-sync-base"
 THROUGH_TRAILER = "Graph-sync-through"
 TRAILER = re.compile(rf"({BASE_TRAILER}|{THROUGH_TRAILER}): ([0-9a-f]{{40}})")
+# A line of a commit message's trailer block (trailer_lines): a key of letters, digits and `-`, a colon, its value.
+TRAILER_LINE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*:.*")
 RELEASE_TRAILER = "Graph-sync-release"
 # A release, as --release and the `Graph-sync-release:` trailer write it: a planned page's article id, the number of the
 # pull request that narrows the page and links it, the declaration it links the page to (STATING), and the declarations
@@ -338,11 +340,26 @@ def library_module(path: str) -> str | None:
     return None
 
 
+def trailer_lines(message: str) -> list[str]:
+    """The lines of a commit message's trailer block, the one place every batch trailer is read from (trailers,
+    release_trailers, held_trailers): its last paragraph, after a blank line, when each of its lines is a `Key: value`
+    trailer, as make writes it; none when the message has one paragraph or its last one holds anything else. Git reads
+    that block alike (`git interpret-trailers --parse`, `%(trailers)`); a trailer-shaped line anywhere else in the
+    message is prose to both. Git may also read a last paragraph that mixes prose with trailers, when one of them is a
+    trailer git itself writes, such as `Signed-off-by:`: here such a paragraph holds no trailer, so a batch whose
+    trailers it holds is no batch, and verify refuses it."""
+    lines = message.rstrip().split("\n")
+    blank = max((number for number, line in enumerate(lines) if not line.strip()), default=None)
+    block = [line.rstrip() for line in lines[blank + 1:]] if blank is not None else []
+    return block if block and all(TRAILER_LINE.fullmatch(line) for line in block) else []
+
+
 def trailers(message: str) -> dict[str, str]:
-    """The batch trailers a commit message gives, each once, or {} when one is missing or given twice."""
+    """The batch trailers a commit message's trailer block (trailer_lines) gives, each once, or {} when one is missing
+    or given twice."""
     found: dict[str, list[str]] = {}
-    for line in message.splitlines():
-        if match := TRAILER.fullmatch(line.strip()):
+    for line in trailer_lines(message):
+        if match := TRAILER.fullmatch(line):
             found.setdefault(match.group(1), []).append(match.group(2))
     if set(found) != {BASE_TRAILER, THROUGH_TRAILER} or any(len(values) != 1 for values in found.values()):
         return {}
@@ -1256,11 +1273,11 @@ def release_argument(value: str) -> Release:
 
 
 def release_trailers(message: str) -> list[Release]:
-    """The releases that the `Graph-sync-release:` trailers of a commit message write, in order; BatchError for one
-    that writes none."""
+    """The releases that the `Graph-sync-release:` trailers of a commit message's trailer block (trailer_lines) write,
+    in order; BatchError for one that writes none."""
     found = []
-    for line in message.splitlines():
-        key, colon, value = line.strip().partition(":")
+    for line in trailer_lines(message):
+        key, colon, value = line.partition(":")
         if colon and key == RELEASE_TRAILER:
             try:
                 found.append(parse_release(value))
@@ -1288,11 +1305,11 @@ def read_held(path: Path) -> frozenset[str]:
 
 
 def held_trailers(message: str) -> list[str]:
-    """The article ids that the `Graph-sync-held:` trailers of a commit message write, in order; BatchError for one
-    that writes none."""
+    """The article ids that the `Graph-sync-held:` trailers of a commit message's trailer block (trailer_lines) write,
+    in order; BatchError for one that writes none."""
     found = []
-    for line in message.splitlines():
-        key, colon, value = line.strip().partition(":")
+    for line in trailer_lines(message):
+        key, colon, value = line.partition(":")
         if colon and key == HELD_TRAILER:
             if not ARTICLE_ID.fullmatch(value.strip()):
                 raise BatchError(f"the batch's {HELD_TRAILER} trailer cannot be read: `{value.strip()[:80]}` is no "
