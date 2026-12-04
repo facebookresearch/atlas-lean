@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Data.Set.Card
 import Domains.Biology.Dynamics.PlanarStability
+import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.Analysis.ODE.RectangularInvariant
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -54,20 +55,21 @@ States are `z = (p, x)`, stored as `![z 0, z 1]` in `Fin 2 → ℝ` with the sup
 * `field_iife`, `field_iee`, `hasFDerivAt_field_axis`: the IIFE `(0, 0)` and, for `β̄ ≠ 0`, the
   IEE `(1 - δ / β̄, 0)` are equilibria, with explicit Jacobians on the axis `x = 0`.
 * `iife_isLocallyExponentiallyStable`, `iife_not_isLyapunovStable`,
-  `iee_isLocallyExponentiallyStable`, `iee_not_isLyapunovStable_of_lt`,
-  `iee_not_isLyapunovStable_of_betaStar_lt`: the IIFE is locally exponentially stable for
-  `β̄ < δ`, `u_0 < 1`, `τ_x > 0` and unstable for `0 ≤ δ < β̄`; the IEE is unstable for
-  `0 < β̄ < δ`, locally exponentially stable for `0 < δ < β̄ < β̄*`, `k_p + u_0 > 1`,
-  `τ_x > 0`, and unstable for `β̄ > β̄*` when `δ > 0`, `τ_x > 0`, `k_x ≥ 0`, `u_0 < 1`,
-  `k_p + u_0 > 1` (Theorem IV.1 ii)).
+  `iee_isLocallyExponentiallyStable`, `iee_not_isLyapunovStable_of_betaStar_lt`: the IIFE is
+  locally exponentially stable for `β̄ < δ`, `u_0 < 1`, `τ_x > 0` and unstable for `0 ≤ δ < β̄`;
+  the IEE is locally exponentially stable for `0 < δ < β̄ < β̄*`, `k_p + u_0 > 1`, `τ_x > 0`,
+  and unstable for `β̄ > β̄*` when `δ > 0`, `τ_x > 0`, `k_x ≥ 0`, `u_0 < 1`, `k_p + u_0 > 1`
+  (Theorem IV.1 ii)).
+* `iee_not_isLyapunovStable_of_lt`: the IEE is unstable for `0 < β̄ < δ` (the exchange of
+  stability at `β̄ = δ` in Theorem IV.1 iii)).
 * `transcritical_at_delta`: for `δ > 0`, `τ_x > 0`, `0 ≤ u_0 < 1`, `k_p + u_0 > 1`, near
   `(0, 0)` the only equilibria are the IIFE and the IEE, the two branches cross at `β̄ = δ`, and
   they exchange stability there (Theorem IV.1 iii)). `isForwardSolution_sisAxis`: on the axis
   `x = 0` the model is the SIS model with `N = 1`.
-* `field_eq_zero_iff_of_sisRegime`, `exists_sisEquivalence`: for `k_x ≤ 1 / 3`, `u_0 < 1` and
-  `k_p (2 β̄ - δ) ≤ 2 β̄ (1 - u_0)` (with `β̄, δ > 0`, `τ_x ≠ 0`, `k_p ≥ 0`), the only equilibria in
-  `Ω` are the IIFE and the IEE; in particular this holds for `β̄, δ ∈ (0, 1)`, `k_p ∈ [0, 1]`,
-  `k_x ≤ 1 / 3` and `0 ≤ u_0 < δ / 2` (Theorem IV.2).
+* `field_eq_zero_iff_of_sisRegime`, `sisEquivalence_of_lt_half_delta`: for `k_x ≤ 1 / 3`,
+  `u_0 < 1` and `k_p (2 β̄ - δ) ≤ 2 β̄ (1 - u_0)` (with `β̄, δ > 0`, `τ_x ≠ 0`, `k_p ≥ 0`), the
+  only equilibria in `Ω` are the IIFE and the IEE; in particular this holds for `β̄, δ ∈ (0, 1)`,
+  `k_p ∈ [0, 1]`, `k_x ≤ 1 / 3` and `0 ≤ u_0 < δ / 2` (Theorem IV.2).
 * `field_eq_zero_iff_of_ne_zero`: for `β̄, τ_x, k_p ≠ 0`, a state `(p, x)` with `p, x ≠ 0` is an
   equilibrium iff `x ∈ (-1, 1)`, `f₂(x) = 0` and `p = 1 - δ / (β̄ (1 + x))`.
 * `tendsto_rootFunction_zero`, `limit_rootFunction_neg_iff`, `tendsto_rootFunction_one`,
@@ -404,7 +406,8 @@ initial state `z₀ ∈ Ω` there is a forward solution `z` of the NOD-SIS model
 that stays in `Ω` for all `t ≥ 0`.
 
 Source: M. Ordorica Arango, A. Bizyaeva, S. A. Levin and N. E. Leonard (2025),
-arXiv:2410.12993, §III, Theorem III.1 (well-posedness on `Ω`). -/
+arXiv:2410.12993, §III, the well-posedness claim before Theorem III.1, and Theorem III.1
+(positive invariance of `Ω`). -/
 theorem exists_isForwardSolution (P : Params) (hδ : 0 ≤ P.delta) (hτ : 0 < P.tau)
     {z₀ : Fin 2 → ℝ} (hz₀ : z₀ ∈ stateSquare) :
     ∃ z : ℝ → Fin 2 → ℝ, z 0 = z₀ ∧ IsForwardSolution P.field z ∧
@@ -457,7 +460,8 @@ Source: M. Ordorica Arango, A. Bizyaeva, S. A. Levin and N. E. Leonard (2025),
 arXiv:2410.12993, §IV, Theorem IV.1 ii) and Eq. (4). -/
 theorem iife_isLocallyExponentiallyStable (P : Params) (hτ : 0 < P.tau)
     (hβδ : P.beta < P.delta) (hu0 : P.u0 < 1) : IsLocallyExponentiallyStable P.field iife := by
-  refine isLocallyExponentiallyStable_of_hasFDerivAt (field_iife P) (hasFDerivAt_field_axis P 0) ?_
+  refine LinearizedStability.globalSolution_decay_of_hasFDerivAt (field_iife P)
+    (hasFDerivAt_field_axis P 0) ?_
   rw [MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos,
     Matrix.trace_fin_two_of, Matrix.det_fin_two_of]
   have h2 : (P.kp * 0 + P.u0 - 1) / P.tau < 0 := div_neg_of_neg_of_pos (by linarith) hτ
@@ -474,7 +478,7 @@ theorem iee_isLocallyExponentiallyStable (P : Params) (hτ : 0 < P.tau) (hδ : 0
     (hδβ : P.delta < P.beta) (hA : 1 < P.kp + P.u0)
     (hβs : P.beta < P.betaStar) : IsLocallyExponentiallyStable P.field P.iee := by
   have hβ : 0 < P.beta := hδ.trans hδβ
-  refine isLocallyExponentiallyStable_of_hasFDerivAt (field_iee P hβ.ne')
+  refine LinearizedStability.globalSolution_decay_of_hasFDerivAt (field_iee P hβ.ne')
     (hasFDerivAt_field_axis P (1 - P.delta / P.beta)) ?_
   have hpos : 0 < P.kp - 1 + P.u0 := by linarith
   have h1 : P.beta * (P.kp - 1 + P.u0) < P.delta * P.kp := by
@@ -790,7 +794,8 @@ and `k_p + u_0 > 1`. There is `r > 0` such that:
 * for `δ < β̄ < β̄*` the IIFE is unstable and the IEE is locally exponentially stable.
 
 Source: M. Ordorica Arango, A. Bizyaeva, S. A. Levin and N. E. Leonard (2025),
-arXiv:2410.12993, §IV, Theorem IV.1 ii)–iii), as in the SIS model, §II-B. -/
+arXiv:2410.12993, §IV, Theorem IV.1 ii)–iii), and the remark after its proof that the SIS
+model (1) of §II-B has the same exchange of stability at `β̄ = δ`. -/
 theorem transcritical_at_delta (P : Params) (hδ : 0 < P.delta) (hτ : 0 < P.tau)
     (hu0 : 0 ≤ P.u0) (hu1 : P.u0 < 1) (hA : 1 < P.kp + P.u0) :
     ∃ r > 0,
@@ -958,17 +963,17 @@ theorem field_eq_zero_iff_of_sisRegime (P : Params) (hβ : 0 < P.beta) (hδ : 0 
     · exact field_iee P hβ.ne'
 
 /-- **SIS equivalence for small basal urgency.** Let `β̄, δ ∈ (0, 1)`, `τ_x ≠ 0`,
-`k_p ∈ [0, 1]` and `k_x ≤ 1 / 3`. There is `ε > 0` such that for every basal urgency
-`0 ≤ u_0 < ε`, the equilibria in `Ω` are exactly the IIFE `(0, 0)` and the IEE
-`(1 - δ / β̄, 0)`; `ε = δ / 2` works.
+`k_p ∈ [0, 1]` and `k_x ≤ 1 / 3`. For every basal urgency `0 ≤ u_0 < δ / 2`, the equilibria in
+`Ω` are exactly the IIFE `(0, 0)` and the IEE `(1 - δ / β̄, 0)`.
 
 Source: M. Ordorica Arango, A. Bizyaeva, S. A. Levin and N. E. Leonard (2025),
-arXiv:2410.12993, §IV-A, Theorem IV.2. -/
-theorem exists_sisEquivalence (P : Params) (hβ : P.beta ∈ Ioo 0 1) (hδ : P.delta ∈ Ioo 0 1)
-    (hτ : P.tau ≠ 0) (hkp : P.kp ∈ Icc 0 1) (hkx : P.kx ≤ 1 / 3) :
-    ∃ ε > 0, ∀ u, 0 ≤ u → u < ε → ∀ z ∈ stateSquare,
+arXiv:2410.12993, §IV-A, Theorem IV.2, which states this for all sufficiently small `u_0`;
+here the bound `δ / 2` is explicit. -/
+theorem sisEquivalence_of_lt_half_delta (P : Params) (hβ : P.beta ∈ Ioo 0 1)
+    (hδ : P.delta ∈ Ioo 0 1) (hτ : P.tau ≠ 0) (hkp : P.kp ∈ Icc 0 1) (hkx : P.kx ≤ 1 / 3) :
+    ∀ u, 0 ≤ u → u < P.delta / 2 → ∀ z ∈ stateSquare,
       ({ P with u0 := u } : Params).field z = 0 ↔ z = iife ∨ z = P.iee := by
-  refine ⟨P.delta / 2, half_pos hδ.1, fun u hu0 huε z hz => ?_⟩
+  intro u hu0 huε z hz
   have hu1 : u < 1 := by linarith [hδ.2]
   have hreg : P.kp * (2 * P.beta - P.delta) ≤ 2 * P.beta * (1 - u) := by
     rcases le_or_gt (2 * P.beta - P.delta) 0 with h | h
