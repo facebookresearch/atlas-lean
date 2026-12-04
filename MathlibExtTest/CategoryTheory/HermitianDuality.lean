@@ -47,6 +47,10 @@ variable {C : Type u} [Category.{v} C]
 example {f g : X ⟶ Y} (h₁ : f.hom = g.hom) (h₂ : f.adjoint = g.adjoint) : f = g :=
   Hom.ext h₁ h₂
 
+-- Categorical morphism notation must be registered with the extensionality tactic too.
+example {f g : X ⟶ Y} (h₁ : f.hom = g.hom) (h₂ : f.adjoint = g.adjoint) : f = g := by
+  ext <;> assumption
+
 example : (Hom.id X).hom = 𝟙 X.obj := rfl
 
 example : (Hom.id X).adjoint = 𝟙 X.obj := rfl
@@ -70,7 +74,7 @@ example (f : X ⟶ Y) : f.dagger.hom = f.adjoint := Hom.dagger_hom f
 
 example (f : X ⟶ Y) : f.dagger.adjoint = f.hom := Hom.dagger_adjoint f
 
-example (f : X ⟶ Y) : f.dagger.dagger = f := Hom.dagger_involutive f
+example (f : X ⟶ Y) : f.dagger.dagger = f := Hom.dagger_dagger f
 
 example : (𝟙 X : X ⟶ X).dagger = 𝟙 X := Hom.dagger_id X
 
@@ -82,36 +86,50 @@ example [Mono X.form] (f : X.obj ⟶ Y.obj) (a b : Y.obj ⟶ X.obj)
     (hb : b ≫ X.form = Y.form ≫ D.map f.op) : a = b :=
   Hom.adjoint_unique f a b ha hb
 
--- The actual inverse functor is dagger.rightOp, without any property of the ambient D.
-example : (daggerEquivalence D δ).inverse = (daggerFunctor D δ).rightOp := rfl
+-- Both functors simplify to the specified dagger and its right opposite.
+example : (daggerEquivalence D δ).functor = daggerFunctor D δ := by simp
+
+example : (daggerEquivalence D δ).inverse = (daggerFunctor D δ).rightOp := by simp
 
 example (f : X ⟶ Y) : (daggerEquivalence D δ).functor.map f.op = f.dagger := rfl
 
 example (f : X ⟶ Y) : (daggerEquivalence D δ).inverse.map f = f.dagger.op := rfl
 
 example (X : HermitianObject D δ) :
-    (daggerEquivalence D δ).unitIso.hom.app (op X) = 𝟙 (op X) := rfl
+    (daggerEquivalence D δ).unitIso.hom.app (op X) = 𝟙 (op X) := by
+  simp only [daggerEquivalence_unitIso_hom_app]
+  rfl
 
 example (X : HermitianObject D δ) :
-    (daggerEquivalence D δ).counitIso.hom.app X = 𝟙 X := rfl
+    (daggerEquivalence D δ).counitIso.hom.app X = 𝟙 X := by
+  simp only [daggerEquivalence_counitIso_hom_app]
+  rfl
 
 example (X : HermitianObject D δ) :
-    (daggerEquivalence D δ).unitIso.inv.app (op X) = 𝟙 (op X) := rfl
+    (daggerEquivalence D δ).unitIso.inv.app (op X) = 𝟙 (op X) := by
+  simp only [daggerEquivalence_unitIso_inv_app]
+  rfl
 
 example (X : HermitianObject D δ) :
-    (daggerEquivalence D δ).counitIso.inv.app X = 𝟙 X := rfl
+    (daggerEquivalence D δ).counitIso.inv.app X = 𝟙 X := by
+  simp only [daggerEquivalence_counitIso_inv_app]
+  rfl
 
 example (X : HermitianObject D δ) :
-    (daggerBidualIso D δ).hom.app X = 𝟙 X := rfl
+    (daggerBidualIso D δ).hom.app X = 𝟙 X := by
+  simp only [daggerBidualIso_hom_app]
+  rfl
 
 example (X : HermitianObject D δ) :
-    (daggerBidualIso D δ).inv.app X = 𝟙 X := rfl
+    (daggerBidualIso D δ).inv.app X = 𝟙 X := by
+  simp only [daggerBidualIso_inv_app]
+  rfl
 
 example (X : HermitianObject D δ) :
     (daggerFunctor D δ).map ((daggerBidualIso D δ).inv.app X).op ≫
         (daggerBidualIso D δ).inv.app ((daggerFunctor D δ).obj (op X)) =
       𝟙 ((daggerFunctor D δ).obj (op X)) :=
-  dagger_involutiveDual D δ X
+  isInvolutiveDual_daggerFunctor D δ X
 
 example (f : X ⟶ Y) (g : Y ⟶ Z) :
     (daggerEquivalence D δ).functor.map (f ≫ g).op = g.dagger ≫ f.dagger := by

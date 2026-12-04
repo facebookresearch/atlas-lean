@@ -36,6 +36,7 @@ variable {C : Type u} [Category.{v} C]
 The natural isomorphism `𝟭 (HermitianObject D δ) ≅ T.rightOp ⋙ T` has
 `hom.app X = 𝟙 X` and `inv.app X = 𝟙 X`. Naturality is the equation
 `f ≫ 𝟙 Y = 𝟙 X ≫ f.dagger.dagger`. Forward and inverse components compose to identities. -/
+@[simps! hom_app inv_app]
 def daggerBidualIso :
     𝟭 (HermitianObject D δ) ≅ (daggerFunctor D δ).rightOp ⋙ daggerFunctor D δ :=
   NatIso.ofComponents (fun _ => Iso.refl _) (by
@@ -47,7 +48,7 @@ def daggerBidualIso :
 `e = daggerBidualIso D δ`, the involutive-dual triangle is
 `T.map (e.inv.app X).op ≫ e.inv.app (T.obj (op X)) = 𝟙 (T.obj (op X))` for every `X`.
 The ambient map `δ` is not assumed invertible. -/
-theorem dagger_involutiveDual :
+theorem isInvolutiveDual_daggerFunctor :
     Functor.IsInvolutiveDual (daggerFunctor D δ) (daggerBidualIso D δ) := by
   intro X
   change (𝟙 X : X ⟶ X).dagger ≫ 𝟙 X = 𝟙 X
@@ -61,6 +62,40 @@ unit and counit are identities; they satisfy the equivalence triangle identities
 No invertibility or triangle identity is assumed for the ambient `δ`. -/
 def daggerEquivalence : (HermitianObject D δ)ᵒᵖ ≌ HermitianObject D δ :=
   Functor.dualityEquivalence (daggerFunctor D δ) (daggerBidualIso D δ)
-    (dagger_involutiveDual D δ)
+    (isInvolutiveDual_daggerFunctor D δ)
+
+/-- The forward functor of the dagger anti-equivalence is `daggerFunctor D δ`. -/
+@[simp]
+theorem daggerEquivalence_functor :
+    (daggerEquivalence D δ).functor = daggerFunctor D δ := rfl
+
+/-- The inverse functor of the dagger anti-equivalence is `(daggerFunctor D δ).rightOp`. -/
+@[simp]
+theorem daggerEquivalence_inverse :
+    (daggerEquivalence D δ).inverse = (daggerFunctor D δ).rightOp := rfl
+
+/-- For every opposite Hermitian object `X`, the forward unit component of the dagger
+anti-equivalence is `𝟙 X`. -/
+@[simp]
+theorem daggerEquivalence_unitIso_hom_app (X : (HermitianObject D δ)ᵒᵖ) :
+    (daggerEquivalence D δ).unitIso.hom.app X = 𝟙 X := rfl
+
+/-- For every opposite Hermitian object `X`, the inverse unit component of the dagger
+anti-equivalence is `𝟙 X`. -/
+@[simp]
+theorem daggerEquivalence_unitIso_inv_app (X : (HermitianObject D δ)ᵒᵖ) :
+    (daggerEquivalence D δ).unitIso.inv.app X = 𝟙 X := rfl
+
+/-- For every Hermitian object `X`, the forward counit component of the dagger
+anti-equivalence is `𝟙 X`. -/
+@[simp]
+theorem daggerEquivalence_counitIso_hom_app (X : HermitianObject D δ) :
+    (daggerEquivalence D δ).counitIso.hom.app X = 𝟙 X := rfl
+
+/-- For every Hermitian object `X`, the inverse counit component of the dagger
+anti-equivalence is `𝟙 X`. -/
+@[simp]
+theorem daggerEquivalence_counitIso_inv_app (X : HermitianObject D δ) :
+    (daggerEquivalence D δ).counitIso.inv.app X = 𝟙 X := rfl
 
 end CategoryTheory.HermitianDuality.HermitianObject

@@ -152,6 +152,14 @@ instance : Category (HermitianObject D δ) where
   assoc f g h := Hom.ext (Category.assoc f.hom g.hom h.hom)
     (Category.assoc h.adjoint g.adjoint f.adjoint).symm
 
+/-- For Hermitian objects `X` and `Y` in a category with contravariant functor `D` and
+natural bidual map `δ`, equal forward maps and equal adjoints imply equality of categorical
+morphisms `f g : X ⟶ Y`. No monicity or invertibility is assumed. -/
+@[ext]
+theorem hom_ext {X Y : HermitianObject D δ} {f g : X ⟶ Y}
+    (forward : f.hom = g.hom) (backward : f.adjoint = g.adjoint) : f = g :=
+  Hom.ext forward backward
+
 namespace Hom
 
 variable {X Y Z : HermitianObject D δ}
@@ -165,7 +173,7 @@ def dagger (f : X ⟶ Y) : Y ⟶ X where
 
 /-- For an adjointable pair `f`, `f.dagger.dagger = f`. -/
 @[simp]
-theorem dagger_involutive (f : X ⟶ Y) : f.dagger.dagger = f :=
+theorem dagger_dagger (f : X ⟶ Y) : f.dagger.dagger = f :=
   ext rfl rfl
 
 /-- The dagger of the identity pair is the identity pair. -/
