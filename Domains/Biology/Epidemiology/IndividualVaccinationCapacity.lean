@@ -41,9 +41,12 @@ zero, not the improper limit at depletion. The construction uses that limit sepa
 noncomputable def cumulativeCapacity (u : ℝ) (S : ℝ → ℝ) (t : ℝ) : ℝ := ∫ y in 0..t, u / S y
 
 /-- Inputs for (21): `u` is the capacity and `S` the susceptible fraction, not a vaccine stock.
-Extend the continuous nonincreasing curve to negative times by its initial value if needed.
-The last field records the divergence `∫ u / S → ∞` from the proof of Theorem 1 on approach
-to finite depletion through positive `S`. An upper bound on `S` is not needed. -/
+The fields require `0 < u`, `S` continuous and antitone on `ℝ`, `0 < S 0`, `0 ≤ S t` for
+every real `t`, and, at every `z` with `S z = 0`, `cumulativeCapacity u S x → ∞` as `x → z`
+within `{x | 0 < S x}`. Extend the continuous nonincreasing curve to negative times by its
+initial value if needed. The last field records the divergence `∫ u / S → ∞` from the proof
+of Theorem 1 on approach to finite depletion through positive `S`. An upper bound on `S` is
+not needed. -/
 structure CapacityInputs where
   u : ℝ
   positive : 0 < u
@@ -95,8 +98,10 @@ lemma survival_continuous (A : CapacityInputs) : Continuous (capacitySurvival A)
       (deriv_capacity A ht).continuousAt.neg).continuousWithinAt
   · exact continuousOn_const
 
-/-- Construct the capacity clock from the susceptible curve and rate bound. No solution of
-the individual control problem or of the maximal-rate ODE is an input. -/
+/-- Construct the capacity clock from the susceptible curve and rate bound: the `Capacity`
+with `u := A.u`, `S := A.S` and `survival := capacitySurvival A`, whose other fields are
+proved from those of `A`. No solution of the individual control problem or of the
+maximal-rate ODE is an input. -/
 noncomputable def CapacityInputs.toCapacity (A : CapacityInputs) : Capacity where
   u := A.u
   positive := A.positive
@@ -133,10 +138,11 @@ noncomputable def CapacityInputs.toCapacity (A : CapacityInputs) : Capacity wher
     simpa [mul_comm] using (deriv_capacity A hx).neg.exp
 
 /-- For given risk and capacity inputs with `0 < i`, `0 < v` and `v < i*q`, there is
-a unique positive `θ` with residual risk `v/i`. The law stopped at `θ` is admissible
-and is the unique minimizer of (4) in the right-derivative class. Its right derivative is
-`(u/S x)*(1-C x)` for `0 ≤ x < θ` with `S x > 0`, and it schedules no mass after `θ`.
-This variant of Theorem 1c permits a corner, unlike the ordinary derivative in (21). -/
+a unique positive `θ` with residual risk `v/i`. The law stopped at `θ` is right-derivative
+admissible (`BoundedLaw A.u A.S`) and is the unique minimizer of (4) in the right-derivative
+class. Its right derivative is `(u/S x)*(1-C x)` for `0 ≤ x < θ` with `S x > 0`, and it
+schedules no mass after `θ`. This variant of Theorem 1c permits a corner, unlike the
+ordinary derivative in (21). -/
 theorem bounded_optimum_from_pool (R : Risk) (A : CapacityInputs) {i v : ℝ}
     (hi : 0 < i) (hv : 0 < v) (h : v < i * R.q) :
     ∃ θ : ℝ≥0, 0 < θ ∧ (∀ t, residual R t = v / i ↔ t = θ) ∧
