@@ -234,7 +234,8 @@ instance ringObj : RingObj (dualNumberObj R) where
   add_mul := (add_mul_iff _).2 fun T a b c ↦ (homRingEquiv R T).injective (by
     simp only [map_mul, map_add, add_mul])
 
-/-- The dual numbers over a commutative ring object form a commutative ring object. -/
+/-- The commutative ring object structure on the dual numbers over a commutative ring object:
+the ring object `ringObj R`, whose multiplication is commutative by `isCommMonObj R`. -/
 instance commRingObj : CommRingObj (dualNumberObj R) where
 
 /-- The scalar inclusion `inl R : R ⟶ dualNumberObj R`, `r ↦ (r, 0)`, which makes the dual
@@ -249,15 +250,13 @@ theorem comp_inl {T : C} (r : T ⟶ R) : r ≫ inl R = mk r 0 := by
 
 /-- The scalar inclusion `r ↦ (r, 0)` is a ring morphism. -/
 instance : IsRingHom (inl R) :=
-  IsRingHom.of_comp _ (fun _ ↦ by rw [comp_inl, one_eq_mk])
-    (fun _ ↦ by rw [comp_inl, zero_eq_mk])
+  IsRingHom.ofPointLaws _ (fun _ ↦ by rw [comp_inl, one_eq_mk])
     (fun a b ↦ by rw [comp_inl, comp_inl, comp_inl, mk_mul_mk, mul_zero, zero_mul, add_zero])
     (fun a b ↦ by rw [comp_inl, comp_inl, comp_inl, mk_add_mk, add_zero])
 
 /-- The constant coefficient `(a, b) ↦ a` is a ring morphism `dualNumberObj R ⟶ R`. -/
 instance : IsRingHom (fstHom R) :=
-  IsRingHom.of_comp _ (fun _ ↦ by rw [one_eq_mk, mk_fstHom])
-    (fun _ ↦ by rw [zero_eq_mk, mk_fstHom])
+  IsRingHom.ofPointLaws _ (fun _ ↦ by rw [one_eq_mk, mk_fstHom])
     (fun x y ↦ by
       rw [← mk_fstHom_sndHom x, ← mk_fstHom_sndHom y, mk_mul_mk, mk_fstHom, mk_fstHom, mk_fstHom])
     (fun x y ↦ by
@@ -297,13 +296,10 @@ theorem uncurry_mk_comp_kockLawvereHom {T : C} (a b : T ⟶ R) :
 `D`, with no further hypothesis: the term `b * e * d * d` of the pointwise product of
 `d ↦ a + d * b` and `d ↦ c + d * e` vanishes because `d * d = 0`. -/
 instance : IsRingHom (kockLawvereHom R) := by
-  refine IsRingHom.of_comp _ (fun T ↦ ?_) (fun T ↦ ?_) (@fun T x y ↦ ?_) (@fun T x y ↦ ?_)
+  refine IsRingHom.ofPointLaws _ (fun T ↦ ?_) (@fun T x y ↦ ?_) (@fun T x y ↦ ?_)
   · apply uncurry_injective
     rw [one_eq_mk, uncurry_mk_comp_kockLawvereHom, uncurry_one, MonObj.comp_one,
       AddMonObj.comp_zero, mul_zero, add_zero]
-  · apply uncurry_injective
-    rw [zero_eq_mk, uncurry_mk_comp_kockLawvereHom, uncurry_zero, AddMonObj.comp_zero, mul_zero,
-      add_zero]
   · obtain ⟨a, b, rfl⟩ : ∃ a b, mk a b = x := ⟨_, _, mk_fstHom_sndHom x⟩
     obtain ⟨c, e, rfl⟩ : ∃ c e, mk c e = y := ⟨_, _, mk_fstHom_sndHom y⟩
     apply uncurry_injective
@@ -350,9 +346,13 @@ theorem kockLawvereAlgHom_right_hom : (kockLawvereAlgHom R).right.hom = kockLawv
 
 /-- For a commutative ring object `R` in a cartesian monoidal category, with a chosen object of
 first-order infinitesimals `D` carrying a closed structure, the dual numbers are the algebra of
-functions on `D` exactly under the Kock–Lawvere axiom: the morphism of commutative `R`-algebras
-`α : R[ε] ⟶ (ihom D).obj R`, `(a, b) ↦ (d ↦ a + d * b)`, is an isomorphism if and only if `R`
-satisfies the Kock–Lawvere axiom. -/
+functions on `D` exactly under the Kock–Lawvere axiom. Here the dual-number `R`-algebra `R[ε]` is
+`R ⊗ R` with coordinatewise addition, unit `(1, 0)`, multiplication
+`(a, b) * (c, e) = (a * c, a * e + b * c)` and scalar inclusion `r ↦ (r, 0)`, and `(ihom D).obj R`
+is the pointwise commutative ring object, an `R`-algebra by the constant functions. The map
+`α : R[ε] ⟶ (ihom D).obj R`, `(a, b) ↦ (d ↦ a + d * b)`, is a morphism of commutative
+`R`-algebras with no further hypothesis, and it is an isomorphism of `R`-algebras if and only if
+`R` satisfies the Kock–Lawvere axiom. No integer needs to be invertible. -/
 theorem isIso_kockLawvereAlgHom_iff : IsIso (kockLawvereAlgHom R) ↔ KockLawvere R := by
   constructor
   · intro _
@@ -389,13 +389,13 @@ instance : IsRingHom (inv (kockLawvereHom R)) := by
   rw [asIso_inv] at h₁ h₂
   exact {}
 
-/-- The constant coefficient of `α⁻¹` is the constant part. -/
+/-- Under the Kock–Lawvere axiom, the constant coefficient of `α⁻¹` is the constant part. -/
 @[reassoc (attr := simp)]
 theorem inv_kockLawvereHom_comp_fstHom :
     inv (kockLawvereHom R) ≫ fstHom R = KockLawvere.constantPart R :=
   rfl
 
-/-- The coefficient of `ε` of `α⁻¹` is the slope. -/
+/-- Under the Kock–Lawvere axiom, the coefficient of `ε` of `α⁻¹` is the slope. -/
 @[reassoc (attr := simp)]
 theorem inv_kockLawvereHom_comp_sndHom :
     inv (kockLawvereHom R) ≫ sndHom R = KockLawvere.slope R :=
@@ -426,12 +426,12 @@ open dualNumberObj
 variable [BraidedCategory C] {R : C} [CommRingObj R] [HasEqualizer (𝟙 R * 𝟙 R) (0 : R ⟶ R)]
   [Closed (firstOrderInfinitesimals R)] [KockLawvere R]
 
-/-- The constant part of the constant function `r` is `r`. -/
+/-- Under the Kock–Lawvere axiom, the constant part of the constant function `r` is `r`. -/
 @[simp]
 theorem const_comp_constantPart : const _ R ≫ constantPart R = 𝟙 R := by
   rw [← inv_kockLawvereHom_comp_fstHom, const_comp_inv_kockLawvereHom_assoc, inl, mk_fstHom]
 
-/-- The slope of a constant function is zero. -/
+/-- Under the Kock–Lawvere axiom, the slope of a constant function is zero. -/
 @[simp]
 theorem const_comp_slope : const _ R ≫ slope R = 0 := by
   rw [← inv_kockLawvereHom_comp_sndHom, const_comp_inv_kockLawvereHom_assoc, inl, mk_sndHom]
@@ -443,7 +443,7 @@ theorem mul_comp_constantPart {T : C} (f g : T ⟶ (ihom (firstOrderInfinitesima
   conv_lhs => rw [← inv_kockLawvereHom_comp_fstHom, ← Category.assoc]
   rw [MonObj.mul_comp, comp_inv_kockLawvereHom, comp_inv_kockLawvereHom, mk_mul_mk, mk_fstHom]
 
-/-- The product rule for slopes: under the Kock–Lawvere axiom, the slope of `f * g` is
+/-- Under the Kock–Lawvere axiom, slopes satisfy the product rule: the slope of `f * g` is
 `f₀ * g₁ + f₁ * g₀`, where `f₀` and `g₀` are the constant parts and `f₁` and `g₁` the slopes. -/
 theorem mul_comp_slope {T : C} (f g : T ⟶ (ihom (firstOrderInfinitesimals R)).obj R) :
     (f * g) ≫ slope R =

@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.FunctionRing
-public import MathlibExtTest.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZero
+public import MathlibExt.CategoryTheory.Monoidal.Closed.PointwiseRing
 public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mathlib.CategoryTheory.Monoidal.Types.Basic
+public import Mathlib.Data.ZMod.Defs
 
 /-!
 Consumer tests for the pointwise ring object of functions `(ihom X).obj R`. The abstract sections
@@ -20,6 +21,9 @@ uncurry f * uncurry g`. The concrete section computes in `Type` with `X = Bool` 
 `R = ZMod 4`: the function `true ↦ 2, false ↦ 1` squares to `true ↦ 0, false ↦ 1`, evaluation at
 `true` and restriction along the point `true` send it to `2`, and the constant function `3` is
 sent to `3` by evaluation.
+
+The ring objects `typeRingObj S` and `typeCommRingObj S` of `Type` defined here, a ring `S` with
+its operations as morphisms, are reused by other consumer tests.
 -/
 
 @[expose] public section
@@ -32,7 +36,7 @@ universe v u
 
 noncomputable section
 
-namespace FunctionRingTest
+namespace PointwiseRingTest
 
 section Abstract
 
@@ -58,11 +62,16 @@ example : RingObj ((ihom X).obj R) := ringObj X R
 example : MonObj ((ihom X).obj R) := monObj X R
 
 /-- The pointwise monoid is Mathlib's transported monoid for the finite-product monoidal
-structure on `ihom X`. -/
+structure on `ihom X`, and so is the pointwise additive group. -/
 example :
     letI : (ihom X).Monoidal := Functor.Monoidal.ofChosenFiniteProducts (ihom X)
     (Functor.monObjObj (F := ihom X) (X := R) : MonObj ((ihom X).obj R)) = monObj X R :=
-  monObjObj_eq_monObj X R
+  rfl
+
+example :
+    letI : (ihom X).Monoidal := Functor.Monoidal.ofChosenFiniteProducts (ihom X)
+    (Functor.addGrpObjObj (F := ihom X) (G := R) : AddGrpObj ((ihom X).obj R)) = addGrpObj X R :=
+  rfl
 
 example : AddGrpObj ((ihom X).obj R) := addGrpObj X R
 
@@ -108,11 +117,16 @@ example (p : 𝟙_ C ⟶ X) {T : C} (f g : T ⟶ (ihom X).obj R) :
 example (p : 𝟙_ C ⟶ X) {T : C} (r : T ⟶ R) : (r ≫ const X R) ≫ evalAt p R = r := by
   rw [comp_evalAt, uncurry_comp_const, CartesianMonoidalCategory.lift_snd_assoc, Category.id_comp]
 
-/-- `IsRingHom.of_comp` recognizes the composite of constants and evaluation as a ring
-morphism from its action on generalized elements. -/
+/-- `IsRingHom.ofPointLaws` recognizes the composite of constants and evaluation as a ring
+morphism from its action on generalized elements; preservation of zero is derived. -/
 example (p : 𝟙_ C ⟶ X) : IsRingHom (const X R ≫ evalAt p R) :=
-  IsRingHom.of_comp _ (fun _ ↦ by rw [MonObj.one_comp]) (fun _ ↦ by rw [AddMonObj.zero_comp])
+  IsRingHom.ofPointLaws _ (fun _ ↦ by rw [MonObj.one_comp])
     (fun a b ↦ by rw [MonObj.mul_comp]) (fun a b ↦ by rw [AddMonObj.add_comp])
+
+example (p : 𝟙_ C ⟶ X) {T : C} : (0 : T ⟶ R) ≫ const X R ≫ evalAt p R = 0 := by
+  have := IsRingHom.ofPointLaws (const X R ≫ evalAt p R) (fun _ ↦ by rw [MonObj.one_comp])
+    (fun a b ↦ by rw [MonObj.mul_comp]) (fun a b ↦ by rw [AddMonObj.add_comp])
+  exact AddMonObj.zero_comp _
 
 end Abstract
 
@@ -135,7 +149,32 @@ end Commutative
 
 section Types
 
-attribute [local instance] SquareZeroTest.typeCommRingObj
+/-- A ring `S` as a ring object of `Type u`: its operations as morphisms. -/
+@[instance_reducible]
+def typeRingObj (S : Type u) [Ring S] : RingObj (C := Type u) S where
+  zero := ↾fun _ ↦ 0
+  add := ↾fun p ↦ p.1 + p.2
+  neg := ↾fun x ↦ -x
+  one := ↾fun _ ↦ 1
+  mul := ↾fun p ↦ p.1 * p.2
+  zero_add := by ext p; exact _root_.zero_add p.2
+  add_zero := by ext p; exact _root_.add_zero p.1
+  add_assoc := by ext p; exact _root_.add_assoc p.1.1 p.1.2 p.2
+  left_neg := by ext x; exact neg_add_cancel x
+  right_neg := by ext x; exact add_neg_cancel x
+  add_comm := by ext p; exact _root_.add_comm p.2 p.1
+  one_mul := by ext p; exact _root_.one_mul p.2
+  mul_one := by ext p; exact _root_.mul_one p.1
+  mul_assoc := by ext p; exact _root_.mul_assoc p.1.1 p.1.2 p.2
+  mul_add := by ext p; exact _root_.mul_add p.1 p.2.1 p.2.2
+  add_mul := by ext p; exact _root_.add_mul p.1.1 p.1.2 p.2
+
+/-- A commutative ring `S` as a commutative ring object of `Type u`. -/
+@[instance_reducible]
+def typeCommRingObj (S : Type u) [CommRing S] : CommRingObj (C := Type u) S :=
+  { typeRingObj S with mul_comm := by ext p; exact _root_.mul_comm p.2 p.1 }
+
+attribute [local instance] typeCommRingObj
 
 /-- The function `true ↦ 2, false ↦ 1` on `Bool`, a global element of
 `(ihom Bool).obj (ZMod 4)`. -/
@@ -171,4 +210,4 @@ example : uncurry ((↾fun _ ↦ (3 : ZMod 4) : 𝟙_ Type ⟶ ZMod 4) ≫ const
 
 end Types
 
-end FunctionRingTest
+end PointwiseRingTest

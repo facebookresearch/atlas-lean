@@ -190,17 +190,28 @@ example {T : C} (r : T ⟶ R) (f : T ⟶ (ihom (firstOrderInfinitesimals R)).obj
     ((r ≫ const _ R) * f) ≫ KockLawvere.slope R = r * (f ≫ KockLawvere.slope R) :=
   KockLawvere.const_mul_comp_slope r f
 
-/-- The slope of the square of the coordinate function is `2 * 0 * 1 = 0`, and the slope of the
-coordinate function is `1`. -/
-example : (curry' (firstOrderInfinitesimals.ι R) ≫ KockLawvere.slope R) = 1 := by
+/-- The coordinate function `d ↦ d` has constant part `0` and slope `1`. -/
+theorem curry'_ι_comp_constantPart :
+    curry' (firstOrderInfinitesimals.ι R) ≫ KockLawvere.constantPart R = 0 := by
+  rw [← eps_comp_kockLawvereHom, Category.assoc, ← inv_kockLawvereHom_comp_fstHom,
+    IsIso.hom_inv_id_assoc, eps, mk_fstHom]
+
+theorem curry'_ι_comp_slope : curry' (firstOrderInfinitesimals.ι R) ≫ KockLawvere.slope R = 1 := by
   rw [← eps_comp_kockLawvereHom, Category.assoc, ← inv_kockLawvereHom_comp_sndHom,
     IsIso.hom_inv_id_assoc, eps, mk_sndHom]
+
+/-- By the product rule, the square of the coordinate function has slope `0 * 1 + 1 * 0 = 0`. -/
+example :
+    (curry' (firstOrderInfinitesimals.ι R) * curry' (firstOrderInfinitesimals.ι R)) ≫
+      KockLawvere.slope R = 0 := by
+  rw [KockLawvere.mul_comp_slope, curry'_ι_comp_constantPart, curry'_ι_comp_slope, zero_mul,
+    mul_zero, add_zero]
 
 end Map
 
 section Types
 
-attribute [local instance] SquareZeroTest.typeCommRingObj
+attribute [local instance] PointwiseRingTest.typeCommRingObj
 
 /-- In `Type` over `ZMod 4`: `(1 + ε) * (1 + ε) = 1 + 2ε` and `(1 + 2ε) * (1 + 2ε) = 1`. -/
 example : mk (1 : 𝟙_ Type ⟶ ZMod 4) 1 * mk 1 1 = mk 1 SquareZeroTest.two := by
