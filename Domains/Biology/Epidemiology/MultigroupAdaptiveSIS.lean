@@ -23,21 +23,21 @@ import Mathlib.LinearAlgebra.Eigenspace.Matrix
 The multigroup adaptive N-intertwined mean-field approximation (aNIMFA) of Achterberg, Sensi and
 Sottile couples SIS dynamics in `n` communities of equal size to adaptive link densities. With
 `y_i ∈ [0, 1]` the prevalence in community `i` and `z_ij ∈ [0, 1]` the density of active links
-from community `j` to community `i`, it reads
+from community `j` to community `i`, it reads (`Params.prevalenceRate`, `Params.linkRate`)
 
   `ẏ_i = -δ_i y_i + (1 - y_i) ∑_j β_ij y_j z_ij`,
   `ż_ij = -ζ_ij z_ij f^br_ij(y_i, y_j, ȳ) + ξ_ij (1 - z_ij) f^cr_ij(y_i, y_j, ȳ)`,
   `ȳ = (1/n) ∑_j y_j`,
 
-with nonnegative curing rates `δ_i`, infection rates `β_ij` forming an irreducible matrix,
-nonnegative link-breaking and link-creation rates `ζ_ij, ξ_ij`, and awareness functions
+with nonnegative curing rates `δ_i`, nonnegative infection rates `β_ij` forming an irreducible
+matrix, nonnegative link-breaking and link-creation rates `ζ_ij, ξ_ij`, and awareness functions
 `f^br_ij`, `f^cr_ij` nonnegative on `[0, 1]³`. This formalization assumes moreover `δ_i > 0`,
-`ζ_ij, ξ_ij > 0` and `ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` (`Params`, `Params.prevalenceRate`,
-`Params.linkRate`). At zero prevalence the link densities are
-`z^DFE_ij = ξ_ij f^cr_ij(0) / (ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0))` (`Params.zDFE`), the
-next-generation matrix is `F = (β_ij z^DFE_ij / δ_i)` (`Params.nextGenMatrix`), and `R₀` is the
-next-generation number `ρ(M V⁻¹)` of `Domains.Biology.Epidemiology.NextGenerationMatrix` with
-`M_ij = β_ij z^DFE_ij` and `V = diag(δ_i)` (`Params.R0`).
+`ζ_ij, ξ_ij > 0` and `ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` (`Params`). At zero prevalence the
+link densities are `z^DFE_ij = ξ_ij f^cr_ij(0) / (ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0))`
+(`Params.zDFE`), the next-generation matrix is `F = (β_ij z^DFE_ij / δ_i)`
+(`Params.nextGenMatrix`), and `R₀` is the next-generation number `ρ(M V⁻¹)` of
+`Domains.Biology.Epidemiology.NextGenerationMatrix` with `M_ij = β_ij z^DFE_ij` and
+`V = diag(δ_i)` (`Params.R0`).
 
 A solution (`Params.IsSolution`) is a trajectory in the feasible region `[0, 1]^{n + n²}`,
 differentiable at every `t > 0` and right-differentiable at `0`, with derivative given by the model;
@@ -111,8 +111,10 @@ and awareness functions `f^br_ij` (link breaking) and `f^cr_ij` (link creation) 
 `(y_i, y_j, ȳ)` of two local prevalences and the mean prevalence, nonnegative on `[0, 1]³`, with
 `ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` for all `i, j`. Achterberg, Sensi and Sottile (2025,
 Section 2) take the rates `δ_i`, `β_ij`, `ζ_ij`, `ξ_ij` nonnegative, `β` irreducible and the
-awareness functions nonnegative on `[0, 1]³`; the positivity of `δ_i`, `ζ_ij` and `ξ_ij` and the
-condition `ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` are assumptions of this formalization. -/
+awareness functions nonnegative on `[0, 1]³`, and from then on `f^br_ij` non-decreasing and
+`f^cr_ij` non-increasing, which this formalization assumes only in item 6 of
+`reproductionNumber_and_equilibria`; the positivity of `δ_i`, `ζ_ij` and `ξ_ij` and the condition
+`ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0` are assumptions of this formalization. -/
 structure Params (ι : Type*) where
   /-- The curing rate `δ_i` of community `i`. -/
   δ : ι → ℝ
