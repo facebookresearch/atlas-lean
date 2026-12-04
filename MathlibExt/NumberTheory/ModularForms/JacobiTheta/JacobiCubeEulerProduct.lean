@@ -145,16 +145,6 @@ private theorem hasSum_pentSeries_pow (q : ℂ) (hq : ‖q‖ < 1) (k : ℕ) :
     rw [ih.1.tsum_eq, hE.tsum_eq, ← pow_succ, ← pow_succ] at h
     exact h
 
-/-- The square of the Euler function as the evaluation of `E ^ 2`. -/
-private theorem hasSum_pentSeries_sq (q : ℂ) (hq : ‖q‖ < 1) :
-    HasSum (fun n : ℕ =>
-      (((((PowerSeries.pentagonalSeries ℤ ^ 2).coeff n : ℤ)) : ℂ)) * q ^ n)
-      (eulerFunction q * eulerFunction q)
-    ∧ Summable fun n : ℕ =>
-      ‖(((((PowerSeries.pentagonalSeries ℤ ^ 2).coeff n : ℤ)) : ℂ)) * q ^ n‖ := by
-  rw [← sq]
-  exact hasSum_pentSeries_pow q hq 1
-
 /-- The cube of the Euler function as the evaluation of `E ^ 3`. -/
 private theorem hasSum_pentSeries_cube (q : ℂ) (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ =>
