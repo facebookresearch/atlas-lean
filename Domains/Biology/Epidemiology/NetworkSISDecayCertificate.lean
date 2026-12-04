@@ -88,7 +88,7 @@ open Real Set Matrix Filter
 open scoped Topology Matrix
 open MathlibExt.Biology.Ecology MetaMathlibExt.Matrix
 
-namespace MathlibExt.Biology.Epidemiology.NetworkSISDecayCertificate
+namespace Domains.Biology.Epidemiology.NetworkSISDecayCertificate
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -604,4 +604,4 @@ theorem covid_exists_decay_of_forall_re_le [Nonempty ι] {A : Matrix ι ι ℝ}
     exact mul_le_mul_of_nonneg_left (sub_le_sub_right (mul_le_mul_of_nonneg_right
       (hsol.s_le hA.nonneg hβa hβs.le hε.le h0 ht₀ ht i) hforce) _) (hv _).le
 
-end MathlibExt.Biology.Epidemiology.NetworkSISDecayCertificate
+end Domains.Biology.Epidemiology.NetworkSISDecayCertificate

@@ -39,7 +39,7 @@ public import Mathlib.Tactic
 open Real Matrix
 open scoped Matrix
 open MathlibExt.Biology.Ecology MetaMathlibExt.Matrix
-open MathlibExt.Biology.Epidemiology.NetworkSISDecayCertificate
+open Domains.Biology.Epidemiology.NetworkSISDecayCertificate
 
 namespace DomainsTest.Biology.Epidemiology.NetworkSISDecayCertificate
 
