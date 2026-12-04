@@ -786,15 +786,25 @@ theorem genomeCount_eq_allCut : ∀ (N : ℕ) [NeZero N] (S : Finset (ZMod N)),
     rw [← genomeCount_map_subRight S (j + 1), ← hT, ← hTdown, genomeCount_succ_map_up,
       ih (m + 1) (by omega), hcard]
 
+/-- For nonzero `n` with a `Fintype (Genome n)` instance, the number of cosets with cut set `S`,
+counted as a `Finset`, is `genomeCount n S`. -/
+private lemma card_filter_genomeCuts [Fintype (Genome n)] (S : Finset (ZMod n)) :
+    (univ.filter fun q : Genome n => genomeCuts q = S).card = genomeCount n S := by
+  rw [genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+/-- For nonzero `n` with a `Fintype (Genome n)` instance, the number of cosets whose cut set lies
+in the family `t` is `∑ S ∈ t, genomeCount n S`. -/
+private lemma card_filter_genomeCuts_mem [Fintype (Genome n)] (t : Finset (Finset (ZMod n))) :
+    (univ.filter fun q : Genome n => genomeCuts q ∈ t).card = ∑ S ∈ t, genomeCount n S := by
+  rw [← Finset.sum_card_fiberwise_eq_card_filter (univ : Finset (Genome n)) t genomeCuts]
+  exact Finset.sum_congr rfl fun S _ => card_filter_genomeCuts S
+
 theorem sum_choose_mul_allCut :
     ∑ j ∈ range (n + 1), n.choose j * allCut j = Nat.card (Genome n) := by
   classical
   have h1 : Nat.card (Genome n) = ∑ S ∈ (univ : Finset (ZMod n)).powerset, genomeCount n S := by
-    rw [Nat.card_eq_fintype_card, ← Finset.card_univ,
-      Finset.card_eq_sum_card_fiberwise (f := genomeCuts)
-        (t := (univ : Finset (ZMod n)).powerset) (fun q _ => Finset.mem_powerset.2 (subset_univ _))]
-    refine Finset.sum_congr rfl fun S _ => ?_
-    rw [genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
+    rw [← card_filter_genomeCuts_mem, Finset.filter_true_of_mem fun q _ =>
+      Finset.mem_powerset.2 (subset_univ _), Finset.card_univ, Nat.card_eq_fintype_card]
   rw [h1]
   simp_rw [genomeCount_eq_allCut]
   rw [Finset.sum_powerset_apply_card, Finset.card_univ, ZMod.card]
@@ -854,20 +864,8 @@ theorem card_genome_cuts_card (k : ℕ) :
   rw [← allCut_eq_pureOptCount]
   have h : Nat.card {q : Genome n // (genomeCuts q).card = k} =
       ∑ S ∈ (univ : Finset (ZMod n)).powersetCard k, genomeCount n S := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype,
-      Finset.card_eq_sum_card_fiberwise (f := genomeCuts)
-        (t := (univ : Finset (ZMod n)).powersetCard k)]
-    · refine Finset.sum_congr rfl fun S hS => ?_
-      rw [genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
-      congr 1
-      ext q
-      simp only [mem_filter, mem_univ, true_and]
-      constructor
-      · rintro ⟨_, h⟩; exact h
-      · intro h; exact ⟨by rw [h]; exact (Finset.mem_powersetCard.1 hS).2, h⟩
-    · intro q hq
-      rw [Finset.mem_coe, Finset.mem_powersetCard]
-      exact ⟨subset_univ _, (mem_filter.1 (Finset.mem_coe.1 hq)).2⟩
+    rw [← card_filter_genomeCuts_mem, Nat.card_eq_fintype_card, Fintype.card_subtype]
+    simp only [Finset.mem_powersetCard, subset_univ, true_and]
   rw [h, Finset.sum_congr rfl fun S hS => by
     rw [genomeCount_eq_allCut n S, (Finset.mem_powersetCard.1 hS).2]]
   rw [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ, ZMod.card, smul_eq_mul]
@@ -1315,9 +1313,7 @@ lemma transposition_of_cuts (i : ZMod n) {a b : ℕ} (ha : 0 < a) (hab : a < b) 
       · have := congrArg ZMod.val (add_eq_left.mp h.symm)
         rw [ZMod.val_cast_of_lt hb, ZMod.val_zero] at this; omega
   have hF : (univ.filter fun r : Genome n => genomeCuts r = S).card = 4 := by
-    have := genomeCount_eq_allCut n S
-    rw [hcardS, allCut_three, genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype] at this
-    exact this
+    rw [card_filter_genomeCuts, genomeCount_eq_allCut, hcardS, allCut_three]
   set Q : Bool → Bool → Genome n := fun fx fy => Quotient.mk _ (T fx fy)
   set Q4 : Genome n := Quotient.mk _ T4
   have hne : ∀ {β γ : hyperoctahedral n} (u v : ZMod n),
@@ -1560,9 +1556,7 @@ theorem exists_four_cuts_not_blockInterchange (hn : 4 ≤ n) :
     rwa [ZMod.val_cast_of_lt (by omega), ZMod.val_cast_of_lt (by omega)] at this
   set F := univ.filter fun q : Genome n => genomeCuts q = S
   have hF : F.card = 25 := by
-    have := genomeCount_eq_allCut n S
-    rw [hS, allCut_four, genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype] at this
-    exact this
+    rw [card_filter_genomeCuts, genomeCount_eq_allCut, hS, allCut_four]
   -- the block interchanges with cut set `S`, by their parameters
   set g : ZMod n × ℕ × ℕ × ℕ × Bool × Bool → Genome n := fun t =>
     if ht : t.2.1 + t.2.2.1 + t.2.2.2.1 ≤ n then

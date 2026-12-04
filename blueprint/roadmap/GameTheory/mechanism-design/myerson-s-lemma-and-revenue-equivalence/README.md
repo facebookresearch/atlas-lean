@@ -24,6 +24,11 @@ An agent with a value $t \in [a, b]$ who reports $s$ to a single-parameter mecha
 - [The Myerson payment of a zero bid is zero](myerson-payment-zero.md)
 - [Myerson payments make a monotone allocation rule incentive compatible](myerson-payment-dsic.md)
 
+## Myerson payments of step allocation curves
+
+- [Myerson payment of a step allocation curve](myerson-payment-eq-sum-of-step.md)
+- [Myerson Payment eq sum of step of forall](myerson-payment-eq-sum-of-step-of-forall.md)
+
 ## Related topics
 
 - [Revelation principle](../revelation-principle/README.md): why direct, incentive-compatible mechanisms suffice.
