@@ -44,7 +44,8 @@ def refs : Fin 3 → Genome (Fin 5) := ![ref1, ref2, ref3]
 def mixed : Genome (Fin 5) :=
   [⟨[(0, true), (1, false)], false⟩, ⟨[(2, false), (3, true), (4, false)], true⟩]
 
-/-! A genome with every block but block `0` twice, and one with a repeated block. -/
+/-! Two genomes with a repeated block: `twice` has every block, and block `0` a second time;
+`loop` has block `0` twice and no other block. -/
 
 def twice : Genome (Fin 5) :=
   [⟨[(0, true), (1, true), (2, true), (3, true), (4, true), (0, false)], false⟩]
@@ -63,7 +64,8 @@ example : rightEnd ((2 : Fin 5), true) = (2, true) := by decide
 example : rightEnd ((2 : Fin 5), false) = (2, false) := by decide
 
 /-! Adjacencies of chromosomes: the circular `+1 -4 -3 +5` closes with `{5^h, 1^t}`; read
-linearly it does not. A circular chromosome of one block joins its two ends. -/
+linearly it does not. A circular chromosome of one block joins the head and the tail of its
+block. -/
 
 example :
     (⟨[(0, true), (3, false), (2, false), (4, true)], true⟩ : Chromosome (Fin 5)).adjacencies =
@@ -160,7 +162,7 @@ example : ¬ IsFiltered asm ![ref1, twice] := by decide
 example : ¬ IsFiltered twice ![ref1] := by decide
 example : IsFiltered asm ![[]] := by decide
 
-/-! The partner map. -/
+/-! The partner map. In `twice`, `1^h` lies on two adjacencies, and `partner` takes the first. -/
 
 example : partner ref3 (0, true) = (3, true) := by decide
 example : partner ref3 (3, true) = (0, true) := by decide
@@ -169,10 +171,11 @@ example : partner ref1 (0, false) = (4, true) := by decide
 example : partner asm (2, false) = (1, true) := by decide
 example : partner asm (0, true) = (0, true) := by decide
 example : partner loop (0, true) = (0, true) := by decide
+example : partner twice (0, true) = (1, false) := by decide
 
-/-! The theorems on the fixtures: the red edges of the circular `ref1` form a perfect matching, the
-contig end `1^h` of Fig. 1 has no red edge, and `2^h` and `3^t` are adjacent in `ref1` through
-`partner`. -/
+/-! The theorems on the fixtures: the edges of the circular genome `ref1`, which has every block
+once, form a perfect matching, the contig end `1^h` of Fig. 1 has no red edge, and `2^h` and
+`3^t` are adjacent in `ref1` through `partner`. -/
 
 example : (⊤ : (adjGraph ref1).Subgraph).IsPerfectMatching :=
   isPerfectMatching_top (by decide) (by decide)
