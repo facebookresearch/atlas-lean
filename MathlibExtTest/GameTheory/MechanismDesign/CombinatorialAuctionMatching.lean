@@ -87,12 +87,12 @@ example : unitDemandWelfare conflictW swapAllocation = 5 := by
   norm_num [unitDemandWelfare, unitDemand, conflictW, swapAllocation, Fin.sum_univ_two]
 
 /-- Both optima are `5`, each established directly. -/
-example : IsGreatest (unitDemandWelfareValues conflictW) 5 :=
+example : IsGreatest (unitDemandWelfare conflictW '' {A | Set.univ.PairwiseDisjoint A}) 5 :=
   ⟨⟨swapAllocation, swapAllocation_isMatching.1, by
       norm_num [unitDemandWelfare, unitDemand, conflictW, swapAllocation, Fin.sum_univ_two]⟩,
     by rintro _ ⟨A, hA, rfl⟩; exact conflict_welfare_le A hA⟩
 
-example : IsGreatest (matchingWeightValues conflictW) 5 :=
+example : IsGreatest (matchingWeight conflictW '' {B | IsMatching B}) 5 :=
   ⟨⟨swapAllocation, swapAllocation_isMatching, by
       norm_num [matchingWeight, conflictW, swapAllocation, Fin.sum_univ_two]⟩,
     by rintro _ ⟨B, hB, rfl⟩; exact conflict_matchingWeight_le B hB⟩
@@ -124,7 +124,7 @@ example : ∃ B, IsMatching B ∧ (∀ i, B i ⊆ greedyAllocation i) ∧
   norm_num [unitDemandWelfare, unitDemand, conflictW, greedyAllocation, Fin.sum_univ_two]
 
 /-- The theorem transfers the optimum `5` from allocations to matchings. -/
-example : IsGreatest (matchingWeightValues conflictW) 5 :=
+example : IsGreatest (matchingWeight conflictW '' {B | IsMatching B}) 5 :=
   (isGreatest_unitDemandWelfare_iff conflictW 5).1
     ⟨⟨swapAllocation, swapAllocation_isMatching.1, by
       norm_num [unitDemandWelfare, unitDemand, conflictW, swapAllocation, Fin.sum_univ_two]⟩,
@@ -147,7 +147,7 @@ example : matchingWeight negW (fun _ => {0}) < unitDemandWelfare negW (fun _ => 
   norm_num [matchingWeight, unitDemandWelfare, unitDemand, negW]
 
 /-- With only a negative edge, the empty matching is optimal and the optimum is `0`. -/
-example : IsGreatest (matchingWeightValues negW) 0 := by
+example : IsGreatest (matchingWeight negW '' {B | IsMatching B}) 0 := by
   refine ⟨⟨fun _ => ∅, isMatching_empty, by simp [matchingWeight]⟩, ?_⟩
   rintro _ ⟨B, -, rfl⟩
   have : ∀ S : Finset (Fin 1), S = ∅ ∨ S = {0} := by decide
@@ -156,14 +156,15 @@ example : IsGreatest (matchingWeightValues negW) 0 := by
 /-! ### Empty markets -/
 
 /-- No goods: every allocation is empty and the optimum is `0`. -/
-example (w : Fin 3 → Fin 0 → ℝ) : IsGreatest (unitDemandWelfareValues w) 0 := by
-  refine ⟨⟨fun _ => ∅, pairwiseDisjoint_empty, by simp [unitDemandWelfare]⟩, ?_⟩
+example (w : Fin 3 → Fin 0 → ℝ) :
+    IsGreatest (unitDemandWelfare w '' {A | Set.univ.PairwiseDisjoint A}) 0 := by
+  refine ⟨⟨fun _ => ∅, pairwiseDisjoint_const_empty, by simp [unitDemandWelfare]⟩, ?_⟩
   rintro _ ⟨A, -, rfl⟩
   have : ∀ i, A i = ∅ := fun i => Finset.eq_empty_of_isEmpty (A i)
   simp [unitDemandWelfare, this]
 
-/-- No bidders: the welfare is an empty sum, and both optima are `0`. -/
-example (w : Fin 0 → Fin 2 → ℝ) : IsGreatest (matchingWeightValues w) 0 := by
+/-- No bidders: the matching weight is an empty sum, so its maximum is `0`. -/
+example (w : Fin 0 → Fin 2 → ℝ) : IsGreatest (matchingWeight w '' {B | IsMatching B}) 0 := by
   refine ⟨⟨fun _ => ∅, isMatching_empty, by simp [matchingWeight]⟩, ?_⟩
   rintro _ ⟨B, -, rfl⟩
   simp [matchingWeight]
