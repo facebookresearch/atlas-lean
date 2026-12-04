@@ -62,7 +62,7 @@ instance smallEtaleCoefficientStalkFamily_reflectsIsomorphisms.{w} (X : Scheme.{
     obtain ⟨x, hx⟩ := (ObjectProperty.ofObj_iff
       (smallEtaleCoefficientPointAt.{u, w} X) p.obj).mp p.property
     rw [← hx]
-    change IsIso (((evaluation (Discrete X) AddCommGrpCat.{max u w}).obj ⟨x⟩).map
+    change IsIso (((CategoryTheory.evaluation (Discrete X) AddCommGrpCat.{max u w}).obj ⟨x⟩).map
       ((smallEtaleCoefficientStalkFamily.{u, w} X).map a))
     infer_instance
   exact (hP.jointlyReflectIsomorphisms AddCommGrpCat.{max u w}).isIso a

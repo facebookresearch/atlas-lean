@@ -291,7 +291,7 @@ example : GaloisUnits.universeEquiv.{0, 0, 1, 3} ℝ ℂ
 example : (GaloisUnits.down ℝ ℂ
     (GaloisUnits.FieldMap.coefficientAddHom.{0, 0, 3, 0, 0}
       conjugationFieldMap xHeightThree)).val = -Complex.I := by
-  change Complex.conj Complex.I = -Complex.I
+  change (starRingEnd ℂ) Complex.I = -Complex.I
   exact Complex.conj_I
 
 /- Apply the actual restricted automorphism, independently of the coefficient-map control. -/
@@ -299,9 +299,10 @@ example : GaloisUnits.FieldMap.restrictHom conjugationFieldMap conjugation Compl
     -Complex.I := by
   have h := GaloisUnits.FieldMap.restrictHom_comm conjugationFieldMap conjugation Complex.I
   apply Complex.conjAe.injective
-  change Complex.conj (GaloisUnits.FieldMap.restrictHom conjugationFieldMap conjugation Complex.I) =
-    Complex.conj (-Complex.I)
-  exact h.trans (by simp only [map_neg, Complex.conj_I, neg_neg])
+  change (starRingEnd ℂ) (GaloisUnits.FieldMap.restrictHom conjugationFieldMap conjugation Complex.I) =
+    (starRingEnd ℂ) (-Complex.I)
+  have hI : conjugationFieldMap.extension Complex.I = -Complex.I := Complex.conj_I
+  exact h.trans (congrArg (fun z : ℂ => conjugation z) hI)
 
 
 /- The same two specified arrows form a finite covering presieve in the public coverage. -/
