@@ -16,4 +16,4 @@ None.
 
 ## Sources
 
-- Navin Kartik and Olivier Tercieux, "Implementation with Evidence", Theoretical Economics 7(2) (2012), 323–355, doi:10.3982/TE723, Section 3, Proposition 1 and its proof.
+- Navin Kartik and Olivier Tercieux, "Implementation with Evidence", Theoretical Economics 7(2) (2012), 323–355, doi:10.3982/TE723, Section 3, Proposition 1 and its proof (pp. 332–333).

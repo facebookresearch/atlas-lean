@@ -16,8 +16,19 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Optimal auctions for regular distributions](remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
 - [Virtual surplus maximization is monotone](virtual-surplus-maximization-is-monotone.md)
 - [Outside options and the failure of the Coase conjecture](outside-options-and-the-coase-conjecture/README.md)
+- [Sequential veto bargaining](sequential-veto-bargaining/README.md)
+- [Informationally robust multi-good auctions](informationally-robust-multi-good-auctions/README.md)
+- [Auctions with limited commitment](auctions-with-limited-commitment/README.md)
+- [Duality for multi-item revenue maximization](duality-for-multi-item-revenue-maximization/README.md)
+- [Public and private offers in the market for lemons](public-and-private-offers-in-the-market-for-lemons/README.md)
+- [Extreme points of multiple-good monopoly mechanisms](extreme-points-of-multiple-good-monopoly-mechanisms/README.md)
+- [Learning auctions by regret minimization](learning-auctions-by-regret-minimization/README.md)
 
 ## Related topics
 
 - [Myerson's lemma and revenue equivalence](../myerson-s-lemma-and-revenue-equivalence/README.md): the characterization of incentive-compatible mechanisms used here.
 - [Vickrey–Clarke–Groves mechanisms](../vickrey-clarke-groves-mechanisms/README.md): welfare-maximizing rather than revenue-maximizing mechanisms; for symmetric regular bidders the optimal auction is a second-price auction with a reserve price.
+- [Robust auctions with unknown resale](robust-auctions-with-unknown-resale/README.md)
+- [Informationally robust common-value auctions](informationally-robust-common-value-auctions/README.md)
+- [Seller-favorable mechanisms for an additive buyer](seller-favorable-mechanisms-for-an-additive-buyer/README.md)
+- [Pricing mechanisms with unknown demand](pricing-mechanisms-with-unknown-demand/README.md)

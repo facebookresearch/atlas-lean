@@ -13,3 +13,5 @@
 - [Statistically far yet computationally indistinguishable ensembles exist if pseudorandom generators exist](statistically-far-yet-computationally-indistinguishable.md)
 - [Next-bit predictors and distinguishers: exact transfer and the positional sum bound](predictor-distinguisher-correspondence.md)
 - [Yao's next-bit theorem: a generator is pseudorandom iff it is unpredictable](yao-next-bit-theorem.md)
+- [Rational error bounds for statistical indistinguishability](statistically-indistinguishable-iff-exis.md)
+- [Statistical indistinguishability and total variation](statistically-indistinguishable-iff-negl.md)

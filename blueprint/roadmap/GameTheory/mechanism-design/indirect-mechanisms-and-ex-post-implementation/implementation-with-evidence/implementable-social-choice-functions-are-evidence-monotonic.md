@@ -1,6 +1,6 @@
 # Implementable social choice functions are evidence-monotonic
 
-In an environment with evidence, if a mechanism $(M,g)$ implements the social choice function $f$ in pure-strategy Nash equilibrium, with only least-cost evidence submitted in equilibrium, then $f$ is evidence-monotonic. In particular, with evidence available Maskin monotonicity is no longer necessary, but evidence monotonicity is.
+In an environment with evidence, if a mechanism $(M,g)$ implements the social choice function $f$ in pure-strategy Nash equilibrium, with only least-cost evidence submitted in equilibrium, then $f$ is evidence-monotonic.
 
 ## Proof sketch
 
@@ -16,4 +16,4 @@ None.
 
 ## Sources
 
-- Navin Kartik and Olivier Tercieux, "Implementation with Evidence", Theoretical Economics 7(2) (2012), 323–355, doi:10.3982/TE723, Section 3, Theorem 1 and its proof; Example 1 (Maskin monotonicity is not necessary).
+- Navin Kartik and Olivier Tercieux, "Implementation with Evidence", Theoretical Economics 7(2) (2012), 323–355, doi:10.3982/TE723, Section 3, Theorem 1 and its proof (p. 333).

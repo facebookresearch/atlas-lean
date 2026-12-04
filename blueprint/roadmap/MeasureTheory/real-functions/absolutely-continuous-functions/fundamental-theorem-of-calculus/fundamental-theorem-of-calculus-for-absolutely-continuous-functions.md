@@ -4,7 +4,7 @@ Let $f \colon \mathbb{R} \to \mathbb{R}$ and $a, b \in \mathbb{R}$, in either or
 
 $$\int_a^b f'(x)\,dx = f(b) - f(a),$$
 
-where $\int_a^b = -\int_b^a$ when $b < a$. Moreover $f'$ is integrable on that interval, so the left side is an ordinary Lebesgue integral.
+where $\int_a^b = -\int_b^a$ when $b < a$.
 
 ## Proof sketch
 
@@ -12,4 +12,4 @@ The derivative is interval integrable, and the indefinite integral $x \mapsto \i
 
 ## Sources
 
-- Mathlib, `AbsolutelyContinuousOnInterval.integral_deriv_eq_sub` and `AbsolutelyContinuousOnInterval.intervalIntegrable_deriv`, modules `Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun` and `Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable`, at the pinned Mathlib commit.
+- Mathlib, `AbsolutelyContinuousOnInterval.integral_deriv_eq_sub`, module `Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun`, at the pinned Mathlib commit.

@@ -17,4 +17,4 @@ Fix $e^*$ witnessing evidence monotonicity and let each $M_i = \Theta \times A \
 
 ## Sources
 
-- Navin Kartik and Olivier Tercieux, "Implementation with Evidence", Theoretical Economics 7(2) (2012), 323–355, doi:10.3982/TE723, Section 3, Definition 5, Theorem 2 and its proof.
+- Navin Kartik and Olivier Tercieux, "Implementation with Evidence", Theoretical Economics 7(2) (2012), 323–355, doi:10.3982/TE723, Section 3, Definition 5 and Theorem 2 with its proof (pp. 334–336).

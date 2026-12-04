@@ -4,12 +4,16 @@ Models and algorithms from sequencing reads to genomes: Lander–Waterman covera
 
 - [Lander–Waterman coverage model](lander-waterman-coverage-model/README.md)
 - [De Bruijn graph genome assembly](de-bruijn-graph-genome-assembly/README.md)
+- [Haplotype assembly from sequence fragments](haplotype-assembly-from-sequence-fragments/README.md)
+- [Junction-only path fitting](junction-only-path-fitting/README.md)
 - [Omnitigs and safe walks in genome assembly](omnitigs-and-safe-walks-in-genome-assembly/README.md)
 - [k-mer-based assembly evaluation](k-mer-based-assembly-evaluation/README.md)
 - [Shortest common superstring via maximum-overlap Hamiltonian paths](remaining-clauses-of-shortest-common-superstring-via-maximum.md)
 - [FracMinHash sketching](fracminhash-sketching/README.md)
 - [Min-cost flow transcript expression cover](min-cost-flow-transcript-expression-cover/README.md)
 - [Statistical edge scoring in scaffold graphs](statistical-edge-scoring-in-scaffold-graphs/README.md)
+- [Sufficient contig-breaking sets](sufficient-contig-breaking-sets/README.md)
+- [When an erroneous majority defeats minimum error correction](when-an-erroneous-majority-defeats-minimum-error/README.md)
 
 - [Bidirected de Bruijn graph construction](bidirected-de-bruijn-graph-construction/README.md)
 - [De Bruijn superwalk with multiplicities](de-bruijn-superwalk-with-multiplicities/README.md)

@@ -10,6 +10,7 @@
 - [The matroid greedy result is a base](matroid-greedy-is-base.md)
 - [Threshold counts of the matroid greedy result](card-filter-le-matroid-greedy.md)
 - [Optimality of the matroid greedy algorithm](matroid-greedy-optimal.md)
+- [The greedy algorithm finds maximum-weight independent sets for real weights](the-greedy-algorithm-finds-maximum-weight-independent-sets-for-real-weights.md)
 - [Independence system](is-indep-system.md)
 - [A scan inside an independent set keeps everything](matroid-greedy-scan-of-subset.md)
 - [A scan that accepts nothing](matroid-greedy-scan-of-forall-not.md)

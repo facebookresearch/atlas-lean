@@ -8,7 +8,6 @@ Banach algebras and C*- and von Neumann algebras: exponentials and product formu
 - [Kadison–Singer problem](kadison-singer-problem/README.md)
 - [Kaplansky density theorem](kaplansky-density-theorem/README.md)
 - [Von Neumann bicommutant theorem](von-neumann-bicommutant-theorem/README.md)
-- [Gelfand–Naimark theorem](c-star-algebra-gelfand-naimark.md)
 - [Russo–Dye theorem](c-star-algebra-russo-dye.md)
 - [Stinespring dilation theorem](stinespring-dilation.md)
 - [Powers and square roots of positive operators](powers-and-square-roots-of-positive-operators/README.md)
@@ -16,7 +15,6 @@ Banach algebras and C*- and von Neumann algebras: exponentials and product formu
 - [Spectra of elements in C*-algebras](spectra-of-elements-in-c-algebras/README.md)
 - [Completely positive maps](completely-positive-maps/README.md)
 - [Boundary representation of an operator system S ⊆ C\*(S): an irreducible representation of C\*(S) whose restriction to S has a unique completely positive extension](boundary-representation.md)
-- [C*-algebra, not necessarily with an identity element](cstar-algebra.md)
 - [Spectral radius formula in a complex Banach algebra](spectral-radius-formula.md)
 
 - [Bounded recovery from modular spectral averages](bounded-recovery-modular-spectral-averages.md)
@@ -24,6 +22,9 @@ Banach algebras and C*- and von Neumann algebras: exponentials and product formu
 - [Traces, finiteness and regularity](traces-finiteness-and-regularity/README.md)
 - [Pure infiniteness](pure-infiniteness/README.md)
 - [Similarity and representation problems](similarity-and-representation-problems/README.md)
-- [Generation and invariants of finite von Neumann algebras](finite-von-neumann-generation-and-invariants/README.md)
+- [Generation and invariants of finite von Neumann algebras](generation-and-invariants-of-finite-von-neumann/README.md)
 - [Weighted shifts and invariant projections](weighted-shifts-and-invariant-projections/README.md)
 - [Norm estimates, stability and cohomology](norm-estimates-stability-and-cohomology/README.md)
+
+- [C-star algebra](cstar-foundations/README.md)
+- [Operator K-theory and Hilbert-module constructions](operator-k-theory/README.md)
