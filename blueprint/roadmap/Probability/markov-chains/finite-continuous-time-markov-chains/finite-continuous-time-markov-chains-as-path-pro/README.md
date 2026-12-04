@@ -53,7 +53,8 @@
 - [Restart law at a fixed time](ctmc-input-measure-real-ctmc-path-add.md)
 - [Finite-dimensional distributions](ctmc-input-measure-real-ctmc-path-fdd.md)
 
-- [Dynkin martingale of a finite continuous-time Markov chain](dynkin-martingale-for-finite-ctmcs.md)
+- [Conditional expectation of a finite-chain state function](conditional-expectation-of-finite-ctmc-state-function.md)
+- [Compensated-generator martingale of a finite chain](compensated-generator-martingale-of-finite-ctmc.md)
 
 - [Convergence to equilibrium for irreducible non-explosive countable chains with an invariant law](convergence-to-equilibrium-for-irreducible-nonex.md)
 - [Finite interacting particle systems: existence, graphical construction and voter duality](finite-interacting-particle-systems-graphical-co.md)
