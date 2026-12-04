@@ -36,12 +36,7 @@ example :
     (by decide) (by decide) (by decide) (-2 * RatFunc.X)).2
   refine Or.inr ⟨1, by decide, ?_⟩
   change -2 * RatFunc.X = -ι (𝔽[4, 2] (0 + 2)) / (((2 : ℕ) : RatFunc ℚ) * ι (𝔽[4, 2] 1))
-  simp only [generalizedFibonacciPolynomial_add_two, Nat.zero_add,
-    generalizedFibonacciPolynomial_zero, generalizedFibonacciPolynomial_one,
-    Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X,
-    Polynomial.map_zero, Polynomial.map_one, eq_intCast, Int.cast_natCast,
-    map_add, map_mul, map_zero, map_one, RatFunc.algebraMap_C, RatFunc.algebraMap_X,
-    map_natCast]
+  simp [generalizedFibonacciPolynomial]
   have h2 : (2 : RatFunc ℚ) ≠ 0 := two_ne_zero
   field_simp [h2]
   ring
@@ -55,8 +50,8 @@ example :
   refine ⟨-2 * X, ?_⟩
   simp only [Polynomial.map_mul, Polynomial.map_neg, Polynomial.map_ofNat, Polynomial.map_X,
     map_mul, map_neg, map_ofNat, RatFunc.algebraMap_X]
-  have hden : 1 - (4 : RatFunc ℚ) * RatFunc.X * (-2 * RatFunc.X) -
-      (2 : RatFunc ℚ) * (-2 * RatFunc.X) ^ 2 = 1 := by ring
+  have hden : 1 - ((4 : ℕ) : RatFunc ℚ) * RatFunc.X * (-2 * RatFunc.X) -
+      ((2 : ℕ) : RatFunc ℚ) * (-2 * RatFunc.X) ^ 2 = 1 := by ring
   rw [hden, div_one]
 
 -- Negative test for `fibonacciPolyGenFun_mem_intPoly_iff`: `q = 1` does not yield an integer poly.
@@ -67,7 +62,7 @@ example :
   intro h
   obtain ⟨P, hP⟩ := (fibonacciPolyGenFun_mem_intPoly_iff (a := 4) (b := 2)
     (by decide) (by decide) (by decide) 1).2 h
-  have hden : 1 - (4 : RatFunc ℚ) * RatFunc.X * 1 - (2 : RatFunc ℚ) * 1 ^ 2 =
+  have hden : 1 - ((4 : ℕ) : RatFunc ℚ) * RatFunc.X * 1 - ((2 : ℕ) : RatFunc ℚ) * 1 ^ 2 =
       -(4 * RatFunc.X + 1) := by ring
   rw [hden] at hP
   have hne : -(4 * RatFunc.X + 1 : RatFunc ℚ) ≠ 0 := by
@@ -101,10 +96,7 @@ example :
     (by decide) (by decide) (by decide) (-RatFunc.X)).2
   refine Or.inl ⟨0, Or.inr (Or.inr ?_)⟩
   change -RatFunc.X = -ι (𝕃[4, 2] 1) / (((2 : ℕ) : RatFunc ℚ) * ι (𝕃[4, 2] 0))
-  simp only [generalizedFibonacciPolynomial_zero, generalizedFibonacciPolynomial_one,
-    Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X, Polynomial.map_ofNat,
-    eq_intCast, Int.cast_natCast, map_mul, map_ofNat, RatFunc.algebraMap_C,
-    RatFunc.algebraMap_X, map_natCast]
+  simp [generalizedFibonacciPolynomial]
   have h2 : (2 : RatFunc ℚ) ≠ 0 := two_ne_zero
   field_simp [h2]
   ring
@@ -119,7 +111,7 @@ example :
   intro h
   obtain ⟨P, hP⟩ := (lucasPolyGenFun_mem_intPoly_iff (a := 4) (b := 2)
     (by decide) (by decide) (by decide) 1).2 h
-  have hden : 1 - (4 : RatFunc ℚ) * RatFunc.X * 1 - (2 : RatFunc ℚ) * 1 ^ 2 =
+  have hden : 1 - ((4 : ℕ) : RatFunc ℚ) * RatFunc.X * 1 - ((2 : ℕ) : RatFunc ℚ) * 1 ^ 2 =
       -(4 * RatFunc.X + 1) := by ring
   rw [hden] at hP
   have hne : -(4 * RatFunc.X + 1 : RatFunc ℚ) ≠ 0 := by
@@ -183,8 +175,8 @@ example :
   obtain ⟨n, hn⟩ := (lucasGenFun_eval_isInt_iff (a := 4) (b := 2)
     (by decide) (by decide) (by decide) 1).2 h
   norm_num at hn
-  have he : (-2 : ℤ) = n * (-5) := by
-    have hq := (div_eq_iff (by norm_num : (-5 : ℚ) ≠ 0)).mp hn
+  have he : (2 : ℤ) = n * 5 := by
+    have hq := (div_eq_iff (by norm_num : (5 : ℚ) ≠ 0)).mp hn
     exact Int.cast_injective (α := ℚ) (by push_cast; exact hq)
   omega
 
