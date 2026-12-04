@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Topology.Order.OrderClosed
 
 /-!
@@ -38,24 +39,28 @@ displayed equations, `p` is a real function: `p(z, v)` for `z < z_M` is the dens
 `v` to `z`, and the value `p(z_M, v)` is the probability of a boost from `v` to `z_M`. The atom at
 `z = v` is left out, as in the equations, where every boosting contact removes the host from its
 status (the loss term `-r(t, z)`). `BoostingKernel` asks that a boost from `v` lands somewhere:
-`p(z_M, v) + ∫_v^{z_M} p(z, v) dz = 1`. This is exactly the condition under which the boosting
-terms cancel in the balance of the total immune population (Section 2.3 of the source), which
-then satisfies `R' = γ I - g(z_m) r(t, z_m) - d R`. Only values `p(z, v)` with `v ≤ z` are read.
+`p(z_M, v) + ∫_v^{z_M} p(z, v) dz = 1`. With it the boosting terms cancel in the source's
+balance of the total immune population (Section 2.3, equations (5) and (6)), which then satisfies
+`R' = γ I - g(z_m) r(t, z_m) - d R`. Only values `p(z, v)` with `v ≤ z` are read.
 
 ## Weak solutions
 
-A solution of the source's abstract Cauchy problem need not be differentiable when the initial
-density is only integrable, so solutions are taken in the weak sense (`IsWeakSolution`): `S` and
-`I` satisfy the integrated equations, `t ↦ r(t, ·)` is continuous into `L¹(z_m, z_M)`, and for
-every `C¹` test function `f`, writing `B(t)` for the boundary inflow
-`γ I + β (I / N) ∫ p(z_M, v) r(t, v) dv` and `Λ(t)` for the outflow at `z_m`,
+The source's Theorem 1 states a classical solution of its abstract Cauchy problem; the result its
+proof relies on (Pazy 1983, Theorem 6.1.5) gives one for initial data in the domain of the
+generator, and the source notes that the Lipschitz continuity of the nonlinear part gives a unique
+mild solution.
+Solutions are taken here in the weak sense (`IsWeakSolution`): `S` and `I` satisfy the integrated
+equations, `t ↦ r(t, ·)` is continuous into `L¹(z_m, z_M)`, and for every `C¹` test function `f`,
+writing `B(t)` for the boundary inflow `γ I + β (I / N) ∫ p(z_M, v) r(t, v) dv` and `Λ(t)` for
+the outflow at `z_m`,
 
   `∫ f r(t) = ∫ f r(0) + ∫_0^t (B f(z_M) - Λ f(z_m) - ∫ g f' r - d ∫ f r
                 + β (I / N) ∫ f (∫_{z_m}^{z} p(z, v) r(v) dv - r)) ds`,
 
-which is what integrating the equation for `r` against `f` gives, the outflow `Λ` taking the
-place of the term `g(z_m) r(t, z_m)` in the equation for `S`. For a classical solution `Λ` is
-that term. The test functions leave `Λ` determined almost everywhere by `r`.
+the weak form of the equation for `r` with the boundary inflow `B` at `z_M` and the outflow `Λ`
+at `z_m`, where `Λ` also takes the place of the term `g(z_m) r(t, z_m)` in the equation for `S`.
+The test function `1` determines the integrals `∫_0^t Λ`
+(`IsWeakSolutionWithOutflow.integral_outflow_eq`).
 
 ## Conventions
 
@@ -63,8 +68,7 @@ that term. The test functions leave `Λ` determined almost everywhere by `r`.
   integrals over the status are interval integrals from `z_m` to `z_M`.
 * The integrals in the definitions are those of the source, which presuppose that they exist:
   `IsWeakSolution` asks the time integrands to be interval integrable, as Lean reads the integral
-  of a non-integrable function as `0`, and the integrability of the status integrals comes from
-  the hypotheses of the theorems that use them.
+  of a non-integrable function as `0`.
 * The state space of the source is `ℝ × ℝ × L¹(z_m, z_M)` without `0`, with the norm
   `|S| + |I| + ∫ |r|`; `distDiseaseFree` is the distance from `(N*, 0, 0)` in that norm. A weak
   solution has a positive total population at every time, so that the incidence `β S I / N` is
@@ -89,6 +93,8 @@ that term. The test functions leave `Λ` determined almost everywhere by `r`.
   Section 3 and Section 4; preprint arXiv:1411.3195.
 * J. M. Ball, *Strongly continuous semigroups, weak solutions, and the variation of constants
   formula*, Proc. Amer. Math. Soc. 63 (1977), 370–373.
+* A. Pazy, *Semigroups of linear operators and applications to partial differential equations*,
+  Springer (1983), Section 6.1.
 -/
 
 @[expose] public section
@@ -139,7 +145,7 @@ structure BirthRate (b : ℝ → ℝ) (d Nstar : ℝ) : Prop where
   deriv_lt : deriv b Nstar < d
 
 /-- **Waning speed** (Assumption 3 of Barbarossa and Röst 2015): `g` is `C¹` on `[zmin, zmax]`
-and positive there (so it is bounded there by some `K_g < ∞`). -/
+and positive there. -/
 structure WaningSpeed (g : ℝ → ℝ) (zmin zmax : ℝ) : Prop where
   contDiffOn : ContDiffOn ℝ 1 g (Icc zmin zmax)
   pos : ∀ z ∈ Icc zmin zmax, 0 < g z
@@ -207,13 +213,12 @@ noncomputable def susceptibleRate (S I : ℝ) (r : ℝ → ℝ) (Λ : ℝ) : ℝ
 noncomputable def infectiveRate (S I : ℝ) (r : ℝ → ℝ) : ℝ :=
   P.β * S * I / totalPopulation P S I r - (P.γ + P.d + P.dI) * I
 
-/-- The time derivative of `∫_{zmin}^{zmax} f r` along the equation for `r`, at a state
-`(S, I, r)` with outflow `Λ` at `zmin` and test function `f`:
+/-- The right-hand side of the weak form of the equation for `r`, at a state `(S, I, r)` with
+outflow `Λ` at `zmin` and test function `f`:
 `B f(zmax) - Λ f(zmin) - ∫ g f' r - d ∫ f r + β (I / N) ∫ f(z) (G(z) - r(z)) dz`, with
 `G(z) = ∫_{zmin}^{z} p(z, v) r(v) dv` (`boostGain`), `B = boundaryInflow P S I r` and
-`N = totalPopulation P S I r`. It is what integrating
-`∂_t r = ∂_z (g r) - d r + β (I / N) (G - r)` against `f` and integrating by parts gives, with
-`g(zmax) r(zmax) = B` and `g(zmin) r(zmin) = Λ`. -/
+`N = totalPopulation P S I r`. For `f = 1` and `Λ = g(zmin) r(zmin)` it is the right-hand side of
+the equation (5) for `R'` in Barbarossa and Röst (2015), Section 2.3. -/
 noncomputable def immuneRate (S I : ℝ) (r : ℝ → ℝ) (Λ : ℝ) (f : ℝ → ℝ) : ℝ :=
   boundaryInflow P S I r * f P.zmax - Λ * f P.zmin -
       (∫ z in P.zmin..P.zmax, P.g z * deriv f z * r z) - P.d * (∫ z in P.zmin..P.zmax, f z * r z) +
@@ -367,5 +372,34 @@ theorem isEquilibrium_diseaseFree {Nstar : ℝ} (hN : 0 < Nstar) (hb : P.b Nstar
 @[simp]
 theorem distDiseaseFree_self (Nstar : ℝ) : distDiseaseFree P Nstar Nstar 0 0 = 0 := by
   simp [distDiseaseFree]
+
+-- The rate `immuneRate` depends on the outflow `Λ` only through the term `-Λ f(zmin)`.
+theorem immuneRate_eq_sub (S I : ℝ) (r : ℝ → ℝ) (Λ : ℝ) (f : ℝ → ℝ) :
+    immuneRate P S I r Λ f = immuneRate P S I r 0 f - Λ * f P.zmin := by
+  simp only [immuneRate]
+  ring
+
+-- The test function `1` determines the integrals of the outflow: two outflows of the same weak
+-- solution `(S, I, r)` have the same integral over `[0, t]` for every `t ≥ 0`.
+theorem IsWeakSolutionWithOutflow.integral_outflow_eq {S I : ℝ → ℝ} {r : ℝ → ℝ → ℝ}
+    {Λ₁ Λ₂ : ℝ → ℝ} (h₁ : IsWeakSolutionWithOutflow P S I r Λ₁)
+    (h₂ : IsWeakSolutionWithOutflow P S I r Λ₂) {t : ℝ} (ht : 0 ≤ t) :
+    ∫ s in (0 : ℝ)..t, Λ₁ s = ∫ s in (0 : ℝ)..t, Λ₂ s := by
+  set A : ℝ → ℝ := fun s => immuneRate P (S s) (I s) (r s) 0 (fun _ => 1) with hA_def
+  have key : ∀ Λ : ℝ → ℝ, (fun s => immuneRate P (S s) (I s) (r s) (Λ s) (fun _ => 1)) =
+      fun s => A s - Λ s := by
+    intro Λ
+    funext s
+    rw [immuneRate_eq_sub, mul_one]
+  obtain ⟨hi₁, he₁⟩ := h₁.immune (fun _ => 1) contDiff_const t ht
+  obtain ⟨hi₂, he₂⟩ := h₂.immune (fun _ => 1) contDiff_const t ht
+  rw [key] at hi₁ hi₂ he₁ he₂
+  have hΛ₁ := h₁.intervalIntegrable_outflow t ht
+  have hΛ₂ := h₂.intervalIntegrable_outflow t ht
+  have hA : IntervalIntegrable A volume 0 t := by
+    simpa using hi₁.add hΛ₁
+  rw [intervalIntegral.integral_sub hA hΛ₁] at he₁
+  rw [intervalIntegral.integral_sub hA hΛ₂] at he₂
+  linarith
 
 end Domains.Biology.Epidemiology.ImmuneStatusSIRS
