@@ -10,8 +10,8 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice
 
-import Mathlib.Tactic
-
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 open MathlibExt.GameTheory.MechanismDesign SingleItemPricing
 
 /-! ## Incentives and feasibility -/

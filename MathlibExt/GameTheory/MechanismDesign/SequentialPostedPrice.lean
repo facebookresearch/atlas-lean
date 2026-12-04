@@ -10,8 +10,9 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism
 
-import Mathlib.Tactic
-
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 /-!
 # Sequential posted-price mechanisms for one item
 
@@ -36,7 +37,7 @@ otherwise.
   dominant strategy and gives nonnegative utility, for every order and all real prices.
 * `SingleItemPricing.sequentialPostedPrice_isNormalized` and
   `SingleItemPricing.sequentialPostedPrice_pay_nonneg`: with nonnegative prices a bid of `0`
-  pays `0` and no payment is negative. A negative price breaks both.
+  pays `0` and no payment is negative. Allowing negative prices can invalidate these guarantees.
 * `SingleItemPricing.sum_alloc_sequentialPostedPrice`: the item is sold exactly when some
   bidder bids at least its own price, whatever the order.
 * `SingleItemPricing.sum_pay_sequentialPostedPrice_const` and
