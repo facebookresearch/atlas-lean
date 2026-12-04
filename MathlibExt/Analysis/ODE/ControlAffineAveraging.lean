@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalAverage
 public import MathlibExt.Analysis.ODE.GronwallIntegral
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -24,11 +25,13 @@ of Carathéodory: continuous on `[0, ∞)` and equal to `x₀ + ∫₀ᵗ (f₀(
 `t ≥ 0` (`IsSolution`). A family of modulations is admissible for bounds `lo`, `hi` when each
 `βᵢ` is measurable with values in `[lo i, hi i]` (`IsAdmissible`). A set `K` is positively
 invariant when every solution for every admissible family that starts in `K` stays in `K`
-(`IsPositivelyInvariant`). The mean of `b` over a period `T` is `T⁻¹ ∫₀ᵀ b` (`periodMean`).
+(`IsPositivelyInvariant`). The mean of `b` over a period `T` is `T⁻¹ ∫₀ᵀ b` (`periodMean`), which
+is Mathlib's interval average `⨍ s in 0..T, b s` (`periodMean_eq_intervalAverage`).
 The theorems assume `E` complete.
 
 ## Main results
 
+* `periodMean_eq_intervalAverage`: `periodMean T b = ⨍ s in 0..T, b s` for every real `T`.
 * `norm_integral_sub_periodMean_smul_le`: for `T > 0`, a measurable `T`-periodic `b` with values
   in `[lo, hi]` and a curve `φ` continuous on `[0, t]`, bounded by `Φ` and `Λ`-Lipschitz there,
   `‖∫₀ᵗ (b - periodMean T b) φ‖ ≤ (hi - lo) (Φ + Λ t) T`.
@@ -102,11 +105,20 @@ Methods, "Mathematical results", Theorem 1 (the compact positively invariant set
 def IsPositivelyInvariant (f₀ : E → E) (f : ι → E → E) (lo hi : ι → ℝ) (K : Set E) : Prop :=
   ∀ β, IsAdmissible lo hi β → ∀ x₀ ∈ K, ∀ x, IsSolution f₀ f β x₀ x → ∀ t, 0 ≤ t → x t ∈ K
 
-/-- **Mean over one period.** `periodMean T b = T⁻¹ * ∫₀ᵀ b`. For `T = 0` Lean's convention
-`0⁻¹ = 0` gives `0`.
+/-- **Mean over one period.** `periodMean T b = T⁻¹ * ∫₀ᵀ b`, Mathlib's interval average
+`⨍ s in 0..T, b s` (`periodMean_eq_intervalAverage`). For `T = 0` Lean's convention `0⁻¹ = 0`
+gives `0`.
 Source: Bin et al., PLoS Comput. Biol. 17 (2021) e1008604, doi:10.1371/journal.pcbi.1008604,
 Methods, "Mathematical results", Theorem 1 (the averages `(1/Tᵢ) ∫₀^{Tᵢ} βᵢ` in `A`). -/
 noncomputable def periodMean (T : ℝ) (b : ℝ → ℝ) : ℝ := T⁻¹ * ∫ s in (0 : ℝ)..T, b s
+
+/-- **The period mean is the interval average over the period.** For every real `T`,
+`periodMean T b` is Mathlib's interval average `⨍ s in 0..T, b s = (T - 0)⁻¹ • ∫₀ᵀ b`.
+Source: Bin et al., PLoS Comput. Biol. 17 (2021) e1008604, doi:10.1371/journal.pcbi.1008604,
+Methods, "Mathematical results", Theorem 1 (the averages `(1/Tᵢ) ∫₀^{Tᵢ} βᵢ` in `A`). -/
+theorem periodMean_eq_intervalAverage (T : ℝ) (b : ℝ → ℝ) :
+    periodMean T b = ⨍ s in (0 : ℝ)..T, b s := by
+  rw [interval_average_eq, sub_zero, smul_eq_mul, periodMean]
 
 private theorem intervalIntegrable_of_mem_Icc {b : ℝ → ℝ} {lo hi : ℝ} (hb : Measurable b)
     (hmem : ∀ s, b s ∈ Icc lo hi) (a c : ℝ) : IntervalIntegrable b volume a c := by
