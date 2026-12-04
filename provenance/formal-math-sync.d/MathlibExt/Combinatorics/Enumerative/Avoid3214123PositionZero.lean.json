@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Avoid3214123PositionZero.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fbc64658c5f0d3f69cc4acaff69aec9d0e5a8a9923d0f0badbb04ea3fabe8d4f", "rationale": "Move the Formal-Math-derived statement and docstring of Gil–Xu–Zhu Proposition 2 from WantedExt, and prove the counting formula by standardizing the suffix after zero. Also: Use standard Fin and permutation notation and split suffix indices with Fin.addCases."}
+  ]
+}

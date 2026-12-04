@@ -19,12 +19,24 @@ import Mathlib.Tactic.LinearCombination
 
 This module proves the Fibonacci and Lucas cross-product identities and uses them to relate
 consecutive FiboCatalan numbers and consecutive Lucas Catalan numbers. It also proves the
-integrality of a fibonomial quotient.
+integrality of a fibonomial quotient and of the super FiboCatalan numbers.
 -/
 
 public section
 
 namespace MathlibExt.NumberTheory.SuperFibocatalanWanted
+
+/-- For a sequence `u` with `u 0 = 0`, `u 1 = 1` and `u (k + 2) = s * u (k + 1) + t * u k`,
+shifting both pairs of indices by one multiplies the cross product by `-t`:
+`u (n + k) * u (k + 1) - u (n + k + 1) * u k = (-t) ^ k * u n`. -/
+private theorem mul_sub_mul_shift_of_rec {R : Type*} [CommRing R] (s t : R) (u : ℕ → R)
+    (h0 : u 0 = 0) (h1 : u 1 = 1) (hrec : ∀ k, u (k + 2) = s * u (k + 1) + t * u k) (n k : ℕ) :
+    u (n + k) * u (k + 1) - u (n + k + 1) * u k = (-t) ^ k * u n := by
+  induction k with
+  | zero => simp [h0, h1]
+  | succ k ih =>
+    rw [Nat.add_succ n k, pow_succ, hrec k, hrec (n + k)]
+    linear_combination -t * ih
 
 /-- **Fibonacci identity $F_{2n} F_{n+2} - F_{2n+2} F_n = (-1)^n F_n$.** For every natural
 number $n$, the Fibonacci numbers ($F_0 = 0$, $F_1 = 1$, $F_{k+2} = F_{k+1} + F_k$) satisfy
@@ -36,21 +48,38 @@ theorem fib_mul_sub_mul (n : ℕ) :
     (Nat.fib (2 * n) : ℤ) * (Nat.fib (n + 2) : ℤ) -
         (Nat.fib (2 * n + 2) : ℤ) * (Nat.fib n : ℤ) =
       (-1) ^ n * (Nat.fib n : ℤ) := by
-  -- Shifting both pairs of consecutive indices by one negates their determinant.
-  have shift (k : ℕ) :
-      (Nat.fib (n + k) : ℤ) * Nat.fib (k + 1) - (Nat.fib (n + k + 1) : ℤ) * Nat.fib k =
-        (-1) ^ k * (Nat.fib n : ℤ) := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [Nat.add_succ n k, pow_succ, Nat.fib_add_two (n := k), Nat.fib_add_two (n := n + k)]
-      push_cast
-      linear_combination -ih
+  have shift := mul_sub_mul_shift_of_rec 1 1 (fun k => (Nat.fib k : ℤ)) (by simp) (by simp)
+    (fun k => by simp [Nat.fib_add_two, add_comm]) n n
   rw [two_mul, Nat.fib_add_two (n := n), Nat.fib_add_two (n := n + n)]
   push_cast
-  linear_combination shift n
+  linear_combination shift
 
 open MetaMathlibExt
+
+/-- A carry from adding the two remainders forces a carry when at least one is doubled. -/
+private theorem superFibonacciCatalan_floor_le (m n d : ℕ) (hd : 0 < d) :
+    m / d + n / d + (m + n) / d ≤ (2 * m) / d + (2 * n) / d := by
+  rw [two_mul m, two_mul n, Nat.add_div (a := m) (b := n) hd,
+    Nat.add_div (a := m) (b := m) hd, Nat.add_div (a := n) (b := n) hd]
+  split_ifs <;> omega
+
+/-- **Super FiboCatalan numbers are positive integers.** For all natural numbers $m$ and $n$, the
+super FiboCatalan number
+
+$$S(m, n)_F = \frac{F_{2m}!\, F_{2n}!}{F_m!\, F_n!\, F_{m+n}!},$$
+
+where $F_j!$ denotes the Fibonacci factorial, is a positive integer: it equals $k$ for some
+natural number $k \ge 1$.
+
+Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
+Their Lucas Analogues", Corollary 5. -/
+theorem superFibonacciCatalan_isPosInt (m n : ℕ) :
+    ∃ k : ℕ, 0 < k ∧ (k : ℚ) =
+      fibonacciFactorial (2 * m) * fibonacciFactorial (2 * n) /
+        (fibonacciFactorial m * fibonacciFactorial n *
+          fibonacciFactorial (m + n)) :=
+  fibonacciFactorial_ratio_isPosInt_of_floor_le m n (m + n) (2 * m) (2 * n)
+    (superFibonacciCatalan_floor_le m n)
 
 /-- **FiboCatalan numbers.** For a natural number $n$, the FiboCatalan number is the rational
 number $C_{n,F} = F_{2n}!/(F_n! \, F_{n+1}!)$, where $F_j$ is the $j$-th Fibonacci number and
@@ -147,18 +176,9 @@ theorem lucasPoly_mul_sub_mul (n : ℕ) :
     lucasPoly (2 * n) * lucasPoly (n + 2) -
         lucasPoly (2 * n + 2) * lucasPoly n =
       (-1) ^ n * lucasPoly 2 * MvPolynomial.X 1 ^ n * lucasPoly n := by
-  -- Shifting both pairs of indices by one multiplies their determinant by -t.
-  have shift (k : ℕ) :
-      lucasPoly (n + k) * lucasPoly (k + 1) - lucasPoly (n + k + 1) * lucasPoly k =
-        (-1) ^ k * X 1 ^ k * lucasPoly n := by
-    induction k with
-    | zero => simp [lucasPoly]
-    | succ k ih =>
-      rw [Nat.add_succ n k]
-      simp only [lucasPoly, pow_succ]
-      linear_combination -(X 1) * ih
+  have shift := mul_sub_mul_shift_of_rec (X 0) (X 1) lucasPoly rfl rfl (fun _ => rfl) n n
   simp only [two_mul, lucasPoly, mul_one, mul_zero, add_zero]
-  linear_combination X 0 * shift n
+  linear_combination X 0 * shift
 
 /-- **Lucas factorial.** For a natural number $n$, the Lucas factorial $\{n\}!$ is the product
 $\{n\}! = \{1\}\{2\} \cdots \{n\}$ of the Lucas polynomials $\{i\}$ in $s$ and $t$ for

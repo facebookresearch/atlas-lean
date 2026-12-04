@@ -362,7 +362,7 @@ private lemma stopProd_bound (X : ℕ → Ω → ℝ) {K M : ℝ} (hK : 0 ≤ K)
         mul_one]
       refine ⟨fun h => absurd ((qvPrefix_mono X (Nat.le_succ k) ω).trans h) hk, ih2⟩
 
-/-- **Predictable cut bound.** The terms `c k` kept while the running sum `∑_{j ≤ k} c j` stays
+/-- **Predictable cut bound.** The terms `c k`, `k < m`, whose running sum `∑_{j ≤ k} c j` is
 `≤ K` add up to at most `K`. No sign condition on `c` is needed. With `c k = E[X k² | F k]` this
 is the pointwise core of a predictable truncation of the conditional variances. -/
 lemma sum_range_cut_le (c : ℕ → ℝ) {K : ℝ} (hK : 0 ≤ K) (m : ℕ) :
@@ -876,7 +876,7 @@ private lemma maxSq_facts (X : ℕ → Ω → ℝ) (m : ℕ) (hX : ∀ k, Measur
         (fun _ _ => zero_le) hk
   refine ⟨?_, hfin, fun ω j hj => ?_⟩
   · exact Measurable.biSup (↑(range m)) (Set.to_countable _)
-      fun k _ => ((hX k).enorm).pow_const 2
+      fun k _ => ((hX k).eNorm).pow_const 2
   · have h1 : ‖X j ω‖ₑ ^ 2 ≤ ⨆ k ∈ range m, ‖X k ω‖ₑ ^ 2 :=
       le_iSup₂ (f := fun k (_ : k ∈ range m) => ‖X k ω‖ₑ ^ 2) j (mem_range.2 hj)
     have h2 := ENNReal.toReal_mono (hfin ω) h1
@@ -1144,7 +1144,7 @@ private lemma mcLeish_conditions_of_lindeberg [IsProbabilityMeasure μ] (X : ℕ
       intro ω
       refine iSup₂_le fun k hk => ?_
       have he : ‖X n k ω‖ₑ ^ 2 = ENNReal.ofReal (X n k ω ^ 2) := by
-        rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+        rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
       rw [he]
       by_cases h1 : 1 < |X n k ω|
       · have hind : X n k ω ^ 2 * Set.indicator {ω' | 1 < |X n k ω'|} 1 ω = X n k ω ^ 2 := by
@@ -1354,7 +1354,7 @@ private lemma tendstoInDistribution_linComb [IsProbabilityMeasure μ]
       refine iSup₂_le fun k hk => ?_
       have h1 : ‖Y n k ω‖ₑ ^ 2 ≤ ENNReal.ofReal (C ^ 2) * ‖X n k ω‖ₑ ^ 2 := by
         simp only [hY]
-        rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs,
+        rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs,
           ← ENNReal.ofReal_pow (abs_nonneg _), ← ENNReal.ofReal_pow (abs_nonneg _),
           ← ENNReal.ofReal_mul (sq_nonneg _)]
         refine ENNReal.ofReal_le_ofReal ?_
@@ -1405,7 +1405,8 @@ variation `∑_{k < N n s} X n k²` tends to `A s` in probability, then for ever
 times `I` the vector `(S n s)_{s ∈ I}` converges in distribution to `(Z s)_{s ∈ I}`, for any
 process `Z` whose finite-dimensional laws are centered Gaussian with covariance
 `Cov(Z s, Z u) = A (min s u)` (stated through all linear combinations, `hZ`). With `A` the
-identity on `[0,1]`, `Z` is a Brownian motion; in general `Z = W ∘ A`.
+identity on `[0,1]`, `Z` has the finite-dimensional laws of a Brownian motion, and in general those
+of `W ∘ A`; only finite-dimensional laws are compared.
 
 The proof is the Cramér–Wold device (Mathlib's `TendstoInDistribution.of_inner`) applied to
 `tendstoInDistribution_martingale_mcLeish` for the weighted array

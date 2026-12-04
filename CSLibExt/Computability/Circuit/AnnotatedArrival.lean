@@ -145,8 +145,8 @@ theorem Program.wireArrivals_input {σ : Signature.{v}} {inputCount gateCount : 
   rfl
 
 /-- Under delays at most a bound `D ≥ 0` and input arrivals at most `a0 ≥ 0`,
-every wire arrives no later than `a0 + D` times its depth. The delays themselves
-may be negative. -/
+every wire arrives no later than `a0 + D * d`, where `d` is the wire's depth. The delays
+themselves may be negative. -/
 theorem Program.wireArrivals_le_add_mul_wireDepths_of_nonneg_bound {σ : Signature.{v}}
     {inputCount gateCount : Nat} (p : Program σ inputCount gateCount)
     (delay : Fin gateCount → ℝ) (inputArrival : Fin inputCount → ℝ) (a0 D : ℝ)
@@ -193,7 +193,7 @@ theorem Program.wireArrivals_le_add_mul_wireDepths_of_nonneg_bound {σ : Signatu
         exact ih _ (fun k => hdelay_le k.castSucc) (.gate i)
 
 /-- Under delays in `[0, D]` and input arrivals at most `a0 ≥ 0`, every wire
-arrives no later than `a0 + D` times its depth. -/
+arrives no later than `a0 + D * d`, where `d` is the wire's depth. -/
 theorem Program.wireArrivals_le_add_mul_wireDepths {σ : Signature.{v}}
     {inputCount gateCount : Nat} (p : Program σ inputCount gateCount)
     (delay : Fin gateCount → ℝ) (inputArrival : Fin inputCount → ℝ) (a0 D : ℝ)
@@ -210,7 +210,7 @@ theorem Program.wireArrivals_le_add_mul_wireDepths {σ : Signature.{v}}
     | gate j => exact absurd (le_trans (hdelay_nonneg j) (hdelay_le j)) hD
 
 /-- Under delays at most a bound `D ≥ 0` and input arrivals at most `a0 ≥ 0`,
-every designated output arrives no later than `a0 + D` times its depth. -/
+every designated output arrives no later than `a0 + D * d`, where `d` is the output's depth. -/
 theorem Circuit.outputArrivals_le_add_mul_outputDepths_of_nonneg_bound {σ : Signature.{v}}
     {inputCount outputCount : Nat} (c : Circuit σ inputCount outputCount)
     (delay : Fin c.size → ℝ) (inputArrival : Fin inputCount → ℝ) (a0 D : ℝ)
@@ -222,7 +222,10 @@ theorem Circuit.outputArrivals_le_add_mul_outputDepths_of_nonneg_bound {σ : Sig
     a0 D ha0 hinput hD hdelay_le (c.outputs o)
 
 /-- Under the same premises every designated output arrives no later than
-`a0 + D` times the circuit depth. -/
+`a0 + D * d`, where `d` is the circuit's depth. The depth of an input wire is `0`, and the depth
+of a gate is one plus the maximum of `0` and the depths of its input wires (so a gate with no inputs
+has depth `1`); the depth of a circuit is the largest depth of its designated outputs (`0` if there
+are none). -/
 theorem Circuit.outputArrivals_le_add_mul_depth_of_nonneg_bound {σ : Signature.{v}}
     {inputCount outputCount : Nat} (c : Circuit σ inputCount outputCount)
     (delay : Fin c.size → ℝ) (inputArrival : Fin inputCount → ℝ) (a0 D : ℝ)
@@ -237,7 +240,7 @@ theorem Circuit.outputArrivals_le_add_mul_depth_of_nonneg_bound {σ : Signature.
       (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (c.outputDepths_le_depth o)) hD) a0)
 
 /-- Under delays in `[0, D]` and input arrivals at most `a0 ≥ 0`, every
-designated output arrives no later than `a0 + D` times its depth. -/
+designated output arrives no later than `a0 + D * d`, where `d` is the output's depth. -/
 theorem Circuit.outputArrivals_le_add_mul_outputDepths {σ : Signature.{v}}
     {inputCount outputCount : Nat} (c : Circuit σ inputCount outputCount)
     (delay : Fin c.size → ℝ) (inputArrival : Fin inputCount → ℝ) (a0 D : ℝ)
@@ -249,7 +252,10 @@ theorem Circuit.outputArrivals_le_add_mul_outputDepths {σ : Signature.{v}}
     a0 D ha0 hinput hdelay_nonneg hdelay_le (c.outputs o)
 
 /-- Under the same premises every designated output arrives no later than
-`a0 + D` times the circuit depth. -/
+`a0 + D * d`, where `d` is the circuit's depth. The depth of an input wire is `0`, and the depth
+of a gate is one plus the maximum of `0` and the depths of its input wires (so a gate with no inputs
+has depth `1`); the depth of a circuit is the largest depth of its designated outputs (`0` if there
+are none). -/
 theorem Circuit.outputArrivals_le_add_mul_depth {σ : Signature.{v}}
     {inputCount outputCount : Nat} (c : Circuit σ inputCount outputCount)
     (delay : Fin c.size → ℝ) (inputArrival : Fin inputCount → ℝ) (a0 D : ℝ)

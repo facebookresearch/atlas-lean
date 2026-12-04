@@ -42,9 +42,9 @@ Plurality elects the candidates that are ranked first by the largest number of v
 deleting candidates, each voter's preference list is restricted to the remaining candidates, so
 a voter's vote goes to the first remaining candidate of the list. `p` is the unique winner when
 it receives strictly more votes than every other remaining candidate (Bartholdi, Tovey and
-Trick's unique-winner model). Candidates are `0, …, m - 1`; each voter's list contains every
-candidate exactly once, most preferred first; the voters form a list (a multiset). Binary
-encoding of all numbers.
+Trick's unique-winner model). Candidates are `0, …, m - 1`; each voter's list is a permutation
+of them (every candidate exactly once and no other label), most preferred first; the voters form
+a list (a multiset). Binary encoding of all numbers.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -70,8 +70,9 @@ def pluralityScore (V : List (List ℕ)) (S : Finset ℕ) (a : ℕ) : ℕ :=
 def IsUniquePluralityWinner (V : List (List ℕ)) (S : Finset ℕ) (p : ℕ) : Prop :=
   p ∈ S ∧ ∀ a ∈ S, a ≠ p → pluralityScore V S a < pluralityScore V S p
 
-/-- Well-formedness of an instance: `p` is a candidate, and every voter's list contains every
-candidate exactly once. -/
+/-- Well-formedness of an instance: `p` is a candidate, and every voter's list is a permutation
+of `0, …, m - 1` (`List.Perm` of `List.range m`): it lists every candidate exactly once and no
+other label. -/
 def WellFormed (i : PluralityConstructiveControlDeletingCandidatesInstance) : Prop :=
   i.2.1 < i.1 ∧ ∀ l ∈ i.2.2.1, l.Perm (List.range i.1)
 
