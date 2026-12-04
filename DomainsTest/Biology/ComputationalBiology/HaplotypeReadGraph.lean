@@ -115,8 +115,8 @@ example : ¬ (precedenceGraph R1).Adj va vc := by
   change ¬ ra.Precedes rc
   decide
 
-theorem start_lt_of_transGen {x y : IrredundantRead R1}
-    (h : Relation.TransGen (precedenceGraph R1).Adj x y) : x.1.start < y.1.start := by
+theorem start_lt_of_transGen {R : Finset (AlignedRead ℕ)} {x y : IrredundantRead R}
+    (h : Relation.TransGen (precedenceGraph R).Adj x y) : x.1.start < y.1.start := by
   induction h with
   | single h => exact h.1
   | tail _ h ih => exact ih.trans h.1
@@ -318,5 +318,133 @@ example : ¬ (readReachability R1 3).Adj vb va := fun h =>
 /-- Reads starting at the same position are not joined by a path. -/
 example : ¬ (readReachability R1 3).Adj va vc := fun h =>
   absurd (start_lt_of_readGraph h va vc rfl rfl) (by decide)
+
+/-! ### Further checks -/
+
+/-- A read covered by a longer read with the same start that agrees with it is redundant. -/
+example : (⟨0, [1]⟩ : AlignedRead ℕ).IsRedundantIn {⟨0, [1]⟩, ⟨0, [1, 2]⟩} := by decide
+
+/-- Containment is checked at every aligned position: `15` at position `0` agrees with `123` only
+at position `0`. -/
+example : ¬ ContainsRead h123 ⟨0, [1, 5]⟩ := by decide
+
+/-- The haplotype `923` contains `rb`, which lies on every path from the source to the sink, but
+no read starting at position `0`, so it is not completely consistent. -/
+example : ¬ IsCompletelyConsistent R1 3 ![9, 2, 3] := by
+  rintro ⟨p, ⟨⟨hch, hh, hl⟩, -⟩, hc⟩
+  rcases p with _ | ⟨x, rest⟩
+  · simp at hh
+  · simp only [List.head?_cons, Option.some.injEq] at hh
+    subst hh
+    rcases rest with _ | ⟨v, rest⟩
+    · simp at hl
+    · rw [List.isChain_cons_cons] at hch
+      cases v with
+      | source => exact hch.1
+      | sink => exact hch.1
+      | read r =>
+        have hstart : r.1.start = 0 := hch.1
+        have hcr := hc r (by simp)
+        obtain ⟨r, hr⟩ := r
+        have hr3 : r = ra ∨ r = rb ∨ r = rc := by
+          have : r ∈ ({ra, rb, rc} : Finset (AlignedRead ℕ)) := by
+            rw [show ({ra, rb, rc} : Finset (AlignedRead ℕ)) = irredundantReads R1 by decide]
+            exact hr
+          simpa using this
+        rcases hr3 with rfl | rfl | rfl
+        · exact absurd hcr (by change ¬ ContainsRead ![9, 2, 3] ra; decide)
+        · exact absurd hstart (by change ¬ rb.start = 0; decide)
+        · exact absurd hcr (by change ¬ ContainsRead ![9, 2, 3] rc; decide)
+
+/-- The read `1` at position `0`. -/
+def rs : AlignedRead ℕ := ⟨0, [1]⟩
+
+/-- For haplotype length `2` no read of `{rs}` ends at the sink, so no haplotype is completely
+consistent and the size of a smallest explaining set is `0` by convention. -/
+example : minExplainingSetSize ({rs} : Finset (AlignedRead ℕ)) 2 = 0 := by
+  rw [minExplainingSetSize, Nat.sInf_eq_zero]
+  refine Or.inr (Set.eq_empty_iff_forall_notMem.mpr ?_)
+  rintro k ⟨H, hH, hex, -⟩
+  obtain ⟨h, hh, -⟩ := hex rs (Finset.mem_singleton_self _)
+  obtain ⟨p, ⟨⟨hch, hhd, hl⟩, -⟩, -⟩ := hH h hh
+  have hr : ∀ r : IrredundantRead ({rs} : Finset (AlignedRead ℕ)), r.1 = rs := fun r =>
+    Finset.mem_singleton.mp (Finset.mem_filter.mp r.2).1
+  have hout : ∀ (r : IrredundantRead ({rs} : Finset (AlignedRead ℕ))) y,
+      ¬ (readGraph {rs} 2).Adj (.read r) y := by
+    intro r y hy
+    cases y with
+    | source => exact hy
+    | sink =>
+      have h2 : r.1.stop = 2 := hy
+      rw [hr r] at h2
+      exact absurd h2 (by decide)
+    | read r₂ =>
+      have h1 : r.1.start < r₂.1.start := hy.1.1
+      rw [hr r, hr r₂] at h1
+      exact lt_irrefl _ h1
+  rcases p with _ | ⟨x, rest⟩
+  · simp at hhd
+  · simp only [List.head?_cons, Option.some.injEq] at hhd
+    subst hhd
+    rcases rest with _ | ⟨v, rest⟩
+    · simp at hl
+    · rw [List.isChain_cons_cons] at hch
+      cases v with
+      | source => exact hch.1
+      | sink => exact hch.1
+      | read r =>
+        rcases rest with _ | ⟨w, rest⟩
+        · simp at hl
+        · rw [List.isChain_cons_cons] at hch
+          exact hout r w hch.2.1
+
+/-- The read `123` at position `0`. -/
+def r1 : AlignedRead ℕ := ⟨0, [1, 2, 3]⟩
+/-- The read `234` at position `1`. -/
+def r2 : AlignedRead ℕ := ⟨1, [2, 3, 4]⟩
+/-- The read `345` at position `2`. -/
+def r3 : AlignedRead ℕ := ⟨2, [3, 4, 5]⟩
+/-- The read set `{r1, r2, r3}`, in which every read precedes the later ones. -/
+def R2 : Finset (AlignedRead ℕ) := {r1, r2, r3}
+/-- `r1` as an irredundant read of `R2`. -/
+def w1 : IrredundantRead R2 := ⟨r1, by decide⟩
+/-- `r2` as an irredundant read of `R2`. -/
+def w2 : IrredundantRead R2 := ⟨r2, by decide⟩
+/-- `r3` as an irredundant read of `R2`. -/
+def w3 : IrredundantRead R2 := ⟨r3, by decide⟩
+
+theorem adj_w1_w2 : (readGraph R2 5).Adj (.read w1) (.read w2) := by
+  refine ⟨by change r1.Precedes r2; decide, ?_⟩
+  rintro ⟨x, h1, h2⟩
+  have e1 := start_lt_of_transGen h1
+  have e2 := start_lt_of_transGen h2
+  change 0 < x.1.start at e1
+  change x.1.start < 1 at e2
+  omega
+
+theorem adj_w2_w3 : (readGraph R2 5).Adj (.read w2) (.read w3) := by
+  refine ⟨by change r2.Precedes r3; decide, ?_⟩
+  rintro ⟨x, h1, h2⟩
+  have e1 := start_lt_of_transGen h1
+  have e2 := start_lt_of_transGen h2
+  change 1 < x.1.start at e1
+  change x.1.start < 2 at e2
+  omega
+
+/-- The arc `r1 → r3` of the precedence relation is left out of the read graph: the path
+`r1 → r2 → r3` joins its ends. -/
+example : (precedenceGraph R2).Adj w1 w3 ∧ ¬ (readGraph R2 5).Adj (.read w1) (.read w3) := by
+  refine ⟨by change r1.Precedes r3; decide, ?_⟩
+  rintro ⟨-, h⟩
+  exact h ⟨w2, Relation.TransGen.single (by change r1.Precedes r2; decide),
+    Relation.TransGen.single (by change r2.Precedes r3; decide)⟩
+
+/-- Reads joined only through an intermediate read are joined by a path. -/
+example : (readReachability R2 5).Adj w1 w3 :=
+  Relation.TransGen.tail (Relation.TransGen.single adj_w1_w2) adj_w2_w3
+
+/-- No read is joined to itself by a path. -/
+example : ¬ (readReachability R1 3).Adj va va := fun h =>
+  absurd (start_lt_of_readGraph h va va rfl rfl) (lt_irrefl _)
 
 end HaplotypeReadGraphTest
