@@ -26,16 +26,17 @@ Columns are numbered from `0`, so column `j` is the source's column `j + 1`.
 
 ## Main definitions
 
-* `Domains.Biology.ComputationalBiology.AlignmentMatrix`: an alignment matrix of reads.
+* `Domains.Biology.ComputationalBiology.ReadAlignmentMatrix.AlignmentMatrix`: an alignment matrix
+  of reads.
 * `AlignmentMatrix.active`: the active rows `A_j` of a column.
 * `AlignmentMatrix.activeNonterminal`: the active rows `A'_j` of a column that are not terminal.
-* `Domains.Biology.ComputationalBiology.BipartitionsCompatible`: compatibility of two
-  bipartitions.
+* `Domains.Biology.ComputationalBiology.ReadAlignmentMatrix.BipartitionsCompatible`: compatibility
+  of two bipartitions.
 -/
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology
+namespace Domains.Biology.ComputationalBiology.ReadAlignmentMatrix
 
 /-- **Alignment matrix of reads** (Ebler, Haukness, Pesout, Marschall and Paten, *Genome Biology*
 20 (2019) 116, Methods). An $m \times n$ matrix $M$ of reads (rows) against variant sites
@@ -84,4 +85,4 @@ instance {ι : Type*} [DecidableEq ι] (B C : Finset ι × Finset ι) :
   unfold BipartitionsCompatible
   infer_instance
 
-end Domains.Biology.ComputationalBiology
+end Domains.Biology.ComputationalBiology.ReadAlignmentMatrix

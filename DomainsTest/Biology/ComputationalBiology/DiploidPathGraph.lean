@@ -23,7 +23,9 @@ vertices, exactly the bound `2 + 3 · 2`: a vertex for the one bipartition of th
 edge.
 -/
 
-namespace Domains.Biology.ComputationalBiology.AlignmentMatrix
+namespace Domains.Biology.ComputationalBiology.DiploidPathGraph
+
+open Domains.Biology.ComputationalBiology.ReadAlignmentMatrix
 
 /-- Two reads on two sites: read `0` shows `true` at both sites, read `1` shows `false` at the
 second site and has a gap at the first. -/
@@ -62,16 +64,16 @@ def noSites : AlignmentMatrix 0 0 fun _ => Bool where
 
 /-- With no sites, the start and end vertices coincide: the diploid path graph has one vertex and
 no edge, below the vertex bound `2 + (2 · 0 - 1) 2^0 = 2` of `ℕ` subtraction. -/
-example : noSites.diploidPathGraph.1.card = 1 ∧ noSites.diploidPathGraph.2.card = 0 := by
+example : (diploidPathGraph noSites).1.card = 1 ∧ (diploidPathGraph noSites).2.card = 0 := by
   decide
 
 /-- The diploid path graph of `twoReads` has `10` vertices and `12` edges. -/
-example : twoReads.diploidPathGraph.1.card = 10 ∧ twoReads.diploidPathGraph.2.card = 12 := by
+example : (diploidPathGraph twoReads).1.card = 10 ∧ (diploidPathGraph twoReads).2.card = 12 := by
   decide
 
 /-- The diploid path graph of `oneRead` has `8` vertices, which is the bound
 `2 + (2n - 1) 2^maxCov` with `n = 2` and `maxCov = 1`. -/
-example : oneRead.diploidPathGraph.1.card = 8 ∧
+example : (diploidPathGraph oneRead).1.card = 8 ∧
     2 + (2 * 2 - 1) * 2 ^ (Finset.univ.sup fun j : Fin 2 => (oneRead.active j).card) = 8 := by
   decide
 
@@ -80,10 +82,10 @@ bipartitions of the two reads, of which there are `2 ^ 2 = 4`. -/
 example : Set.BijOn (fun D : List (ℕ × Finset (Fin 2) × Finset (Fin 2)) =>
         (D.toFinset.biUnion fun x => x.2.1, D.toFinset.biUnion fun x => x.2.2))
       {D | D.head? = some (0, ∅, ∅) ∧ D.getLast? = some (2 * 2, ∅, ∅) ∧
-        D.IsChain fun x y => (x, y) ∈ twoReads.diploidPathGraph.2}
+        D.IsChain fun x y => (x, y) ∈ (diploidPathGraph twoReads).2}
       {B | B.1 ∪ B.2 = Finset.univ ∧ Disjoint B.1 B.2} ∧
     {B : Finset (Fin 2) × Finset (Fin 2) | B.1 ∪ B.2 = Finset.univ ∧ Disjoint B.1 B.2}.ncard =
       4 :=
   ⟨(diploidPathGraph_spec twoReads).1, (diploidPathGraph_spec twoReads).2.1⟩
 
-end Domains.Biology.ComputationalBiology.AlignmentMatrix
+end Domains.Biology.ComputationalBiology.DiploidPathGraph
