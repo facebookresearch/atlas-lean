@@ -12,7 +12,7 @@ With the [urn-ball probabilities](urn-ball-hiring-and-employment-probabilities.m
 
     holds;
 
-5. for $r + \sigma > 0$ and $\lambda_1 > 0$, the function
+5. for $r > 0$, $\sigma > 0$ and $0 < \lambda_1 < 1$, the function
 
     $$g(a) = \bigl(r + \sigma + \lambda_1 q(a)\bigr) \Bigl( \frac{1}{f(a)} - \frac{1}{h(a)} \Bigr)$$
 

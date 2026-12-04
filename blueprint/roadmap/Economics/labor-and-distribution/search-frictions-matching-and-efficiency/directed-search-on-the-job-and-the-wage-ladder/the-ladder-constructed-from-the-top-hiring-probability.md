@@ -1,7 +1,7 @@
 
 # The ladder constructed from the top hiring probability
 
-Fix parameters $r > 0$, $\sigma \ge 0$, $\lambda_0, \lambda_1 > 0$, a vacancy cost $C > 0$, an application cost $S > 0$, output $y$ and unemployment income $b$, and use the [urn-ball probabilities](urn-ball-hiring-and-employment-probabilities.md) $h$, $q$, $f$ and the maximal queue length $\bar a$. For an integer $M \ge 1$ and a top hiring probability $h_M \in (0, 1)$, the *constructed ladder* is defined from the top down:
+Fix parameters $r > 0$, $\sigma > 0$, $\lambda_0, \lambda_1 \in (0, 1)$, a vacancy cost $C > 0$, an application cost $S > 0$, output $y$ and unemployment income $b$, and use the [urn-ball probabilities](urn-ball-hiring-and-employment-probabilities.md) $h$, $q$, $f$ and the maximal queue length $\bar a$. For an integer $M \ge 1$ and a top hiring probability $h_M \in (0, 1)$, the *constructed ladder* is defined from the top down:
 
 - the top rung has $a_M = -\ln(1 - h_M)$, $q_M = h_M/a_M$, $w_M = y - (r + \sigma) C / h_M$, and $q_{M+1} = 0$;
 - for $i = M, M - 1, \dots, 2$, once $a_M, \dots, a_i > 0$ are defined, with $q_k = q(a_k)$ and $f_k = f(a_k)$,
@@ -27,4 +27,4 @@ A pair $(M, h_M)$ is an *equilibrium pair* if $1 - (1 + \bar a) e^{-\bar a} < h_
 None: this page is a definition and states no result to prove.
 
 ## Sources
-- A. Delacroix and S. Shi, "Directed search on the job and the wage ladder", *International Economic Review* 47(2):651–699, 2006, <https://doi.org/10.1111/j.1468-2354.2006.00392.x> (version read: the typeset journal article): Section 4.3, the top-rung formulas before Proposition 1, the recursion (25)–(29), the gap (36), and condition (24) on $h_M$. The steps above are the source's (25)–(27) with $i = M - j$. With the values of employment of [the rung conditions](the-rung-conditions-determine-the-ladder-from-the-top.md), $\Delta(M, h_M) = J_e(w_1) - J_u - C/f_1$, the rung condition at the lowest rung; the source requires $\Delta = 0$ for the constructed sequence to be an equilibrium.
+- A. Delacroix and S. Shi, "Directed search on the job and the wage ladder", *International Economic Review* 47(2):651–699, 2006, <https://doi.org/10.1111/j.1468-2354.2006.00392.x> (version read: the typeset journal article): Section 4.3, the top-rung formulas before Proposition 1, the recursion (25)–(29), the gap (36), and condition (24) on $h_M$. The steps above are the source's (25)–(27) with $i = M - j$. With the values of employment of [the rung conditions](the-rung-conditions-determine-the-ladder-from-the-top.md), $\Delta(M, h_M) = J_e(w_1) - J_u - C/f_1$, the rung condition at the lowest rung; the source requires $\Delta = 0$ for the constructed sequence to be an equilibrium. The parameter range is the source's (Section 2): $r > 0$, separation probability $\sigma > 0$, application cost $S > 0$, and application probabilities $\lambda_0, \lambda_1 < 1$.
