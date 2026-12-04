@@ -33,8 +33,9 @@ the result (`bucketElim`). The interaction graph is the primal graph of the scop
 
 ## Main results
 
-* `bucketElim_eq_fullMarginal`: for every ordering, bucket elimination computes the full marginal;
-  `prod_pendingAt_eq_marginal`: stopping before the first variable gives its marginal.
+* For a list of well-scoped factors, `bucketElim_eq_fullMarginal`: for every ordering, bucket
+  elimination computes the full marginal; `prod_pendingAt_eq_marginal`: stopping before the first
+  variable gives its marginal.
 * `order_le_of_mem_scope_of_mem_pendingAt`: the bucket of `v` holds the pending factors whose
   highest-ranked variable is `v`; `eq_or_lt_and_adj_of_mem_scope_of_mem_bucket`: its other
   variables are earlier neighbours of `v` in the induced graph.
@@ -42,23 +43,31 @@ the result (`bucketElim`). The interaction graph is the primal graph of the scop
   and its message at most `w*`.
 * `bucketElimM_time`, `bucketElimM_time_le`: the number of semiring operations, exactly and at most
   `(|F| + 2 n) k ^ (w* + 1) + (|F| + n)` when every domain has at most `k` values;
-  `tableEntries_le`: at most `(|F| + n) k ^ (w* + 1)` table entries.
+  `tableEntries_le`: when also `1 ≤ k`, at most `(|F| + n) k ^ (w* + 1)` entries, counting
+  assignments to declared scopes (the table entries of well-scoped factors and their messages).
 
 ## Cost model
 
 The charged primitives are the operations of `R`: one unit for each addition and each
-multiplication. Evaluating a factor at an assignment (a table lookup), updating an assignment,
+multiplication. Evaluating a factor at an assignment, updating an assignment,
 computing scopes and splitting the pending factors into the bucket and the rest are free.
-Eliminating `v` with a bucket of `j` factors tabulates the message: one entry for each assignment
-of its scope `U`, that is `∏ w ∈ U, |D w|` entries, each computed from its definition with
+Eliminating `v` with a bucket of `j` factors charges for tabulating the message over its declared
+scope: one entry for each assignment of that declared scope `U`, that is `∏ w ∈ U, |D w|` entries,
+each computed from its definition with
 `|D v| * (j - 1)` multiplications (one product of the `j` bucket values for each value of `v`) and
 `|D v| - 1` additions, with truncated subtraction, so an empty product or sum is free
-(`entryCost`, `stepCost`). After the last elimination the remaining factors, all with empty scope,
-are multiplied at a cost of one unit fewer than their number. This is the computation of Dechter's
+(`entryCost`, `stepCost`). For well-scoped bucket factors the message is well scoped, so those
+declared-scope entries are its table entries. After the last elimination the remaining factors,
+all with empty scope, are multiplied at a cost of one unit fewer than their number. This is the
+computation of Dechter's
 bucket elimination: the bucket's function is recorded on every tuple of its scope (Section 4.1,
 Eq. (7) and Fig. 17; Section 11, Fig. 31), the quantity Section 4.2 counts as the time of a bucket.
 `entryM` performs exactly these operations for one entry, one tick each, and returns the entry
-(`entryM_ret`, `entryM_time`). Space is counted separately, as table entries (`tableEntries_le`).
+(`entryM_ret`, `entryM_time`); it certifies one entry, not the whole table. The Lean fold in
+`bucketElimM` appends the message as a function and charges `stepCost`; it does not materialize
+the table or call `entryM` for every tuple, so evaluating nested message functions can recompute
+earlier entries. Space is counted separately, as declared-scope table entries
+(`tableEntries_le`).
 
 ## References
 
@@ -145,9 +154,9 @@ variable with $d$ values costs $d (j - 1)$ multiplications and $d - 1$ additions
 subtraction. -/
 def entryCost (d j : ℕ) : ℕ := d * (j - 1) + (d - 1)
 
-/-- **Cost of an elimination step.** Eliminating $v$ from a list $P$ of factors tabulates the
-message of the bucket of $v$ in $P$: one entry for each assignment of the message's scope, each at
-the cost of one entry. -/
+/-- **Cost of an elimination step.** Eliminating $v$ from a list $P$ of factors charges the
+tabulated-message cost over the message's declared scope: one entry for each assignment of that
+declared scope, each at the cost of one entry. -/
 def stepCost (v : V) (P : List (Factor D R)) : ℕ :=
   (∏ w ∈ (message v (P.filter fun f => v ∈ f.scope)).scope, Fintype.card (D w)) *
     entryCost (Fintype.card (D v)) (P.filter fun f => v ∈ f.scope).length
@@ -155,7 +164,8 @@ def stepCost (v : V) (P : List (Factor D R)) : ℕ :=
 /-- **Timed bucket elimination.** Bucket elimination with a counted cost: for each variable, from
 the highest rank to the lowest, it charges the cost of the elimination step and eliminates the
 variable; then it charges one unit fewer than the number of factors left and returns the product of
-their values at the assignment $x$. -/
+their values at the assignment $x$. The charge is the tabulated-message cost of the cost model;
+the fold itself appends message functions rather than materializing their tables. -/
 def bucketElimM (order : V ≃ Fin n) (F : List (Factor D R)) (x : ∀ v, D v) : TimeM ℕ R :=
   TimeM.bind ((List.finRange n).reverse.foldlM
     (fun P i => do
@@ -1266,7 +1276,9 @@ private theorem be_cd_count_run {W : Type*} {E : W → Type*} {S : Type*}
 of factors over $n$ variables whose domains have at most $k$ values each, and let $w^*$ be the
 induced width of an ordering for the primal graph of $F$. For every assignment $x$, the cost of
 timed bucket elimination along the ordering is at most
-$(|F| + 2n) k^{w^* + 1} + (|F| + n)$. Source: Dechter (1999), Theorem 4 (p. 61), made precise under
+$(|F| + 2n) k^{w^* + 1} + (|F| + n)$. The simplified $O((|F| + n) k^{w^* + 1})$ reading is for
+$1 \le k$; the displayed bound, with its additive term, is the general statement. Source: Dechter
+(1999), Theorem 4 (p. 61), made precise under
 the cost model of this file. -/
 theorem bucketElimM_time_le [Fintype V] (order : V ≃ Fin n) (F : List (Factor D R))
     (x : ∀ v, D v) {k : ℕ} (hk : ∀ v, Fintype.card (D v) ≤ k) :
@@ -1423,8 +1435,9 @@ private theorem be_ce_list_sum_le (l : List ℕ) (c : ℕ)
 
 /-- **Bucket elimination uses $O((|F| + n) k^{w^* + 1})$ table entries.** Let $F$ be a list of
 factors over $n$ variables whose domains have at most $k \ge 1$ values each, and let $w^*$ be the
-induced width of an ordering for the primal graph of $F$. The tables of the factors of $F$ and of
-the messages of all buckets have, in total, at most $(|F| + n) k^{w^* + 1}$ entries. -/
+induced width of an ordering for the primal graph of $F$. Counting assignments to the declared
+scopes of the factors of $F$ and of the messages of all buckets gives, in total, at most
+$(|F| + n) k^{w^* + 1}$ entries; for well-scoped factors, these counts are their table entries. -/
 theorem tableEntries_le [Fintype V] (order : V ≃ Fin n) (F : List (Factor D R)) {k : ℕ}
     (hk1 : 1 ≤ k) (hk : ∀ v, Fintype.card (D v) ≤ k) :
     (F.map fun f => ∏ w ∈ f.scope, Fintype.card (D w)).sum +
