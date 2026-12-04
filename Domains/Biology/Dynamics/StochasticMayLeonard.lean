@@ -192,7 +192,7 @@ noncomputable def rateConstants (b d α β Ω : ℝ) : Reaction → ℝ
 
 private theorem prod_descFactorial_single (x : Fin 3 → ℕ) (i : Fin 3) (k : ℕ) :
     ∏ s, ((x s).descFactorial ((Pi.single i k : Fin 3 → ℕ) s) : ℝ) = (x i).descFactorial k := by
-  rw [Finset.prod_eq_single i (fun s _ hs => by simp [Pi.single_apply, hs])
+  rw [Finset.prod_eq_single i (fun s _ hs => by simp [hs])
     (fun h => absurd (Finset.mem_univ i) h)]
   simp
 
@@ -221,7 +221,7 @@ private theorem single_le_iff (x : Fin 3 → ℕ) (i : Fin 3) (k : ℕ) :
   · intro h s
     by_cases hs : s = i
     · subst hs; simpa using h
-    · simp [Pi.single_apply, hs]
+    · simp [hs]
 
 section Propensity
 
@@ -261,10 +261,10 @@ variable (κ : Reaction → ℝ) (p : (Fin 3 → ℕ) → ℝ) (x : Fin 3 → �
 private theorem add_single_apply_self : (x + Pi.single i 1 : Fin 3 → ℕ) i = x i + 1 := by simp
 
 private theorem add_single_apply_add_one : (x + Pi.single i 1 : Fin 3 → ℕ) (i + 1) = x (i + 1) := by
-  simp [Pi.single_apply, add_one_ne i]
+  simp [add_one_ne i]
 
 private theorem add_single_apply_add_two : (x + Pi.single i 1 : Fin 3 → ℕ) (i + 2) = x (i + 2) := by
-  simp [Pi.single_apply, add_two_ne i]
+  simp [add_two_ne i]
 
 private theorem inflow_birth :
     (if network.prod (.birth i) ≤ x then
@@ -278,7 +278,7 @@ private theorem inflow_birth :
       simp only [unfire, ReactionNetwork.unfire, network, Pi.sub_apply]
       by_cases hs : s = i
       · subst hs; simp; omega
-      · simp [Pi.single_apply, hs]
+      · simp [hs]
     rw [ite_eq_left hle, hu, propensity_birth]
     simp
   · have hle : ¬ network.prod (.birth i) ≤ x := fun h' => h ((single_le_iff x i 2).1 h')
@@ -310,7 +310,7 @@ private theorem inflow_homocidal :
       simp only [unfire, ReactionNetwork.unfire, network, Pi.add_apply]
       by_cases hs : s = i
       · subst hs; simp; omega
-      · simp [Pi.single_apply, hs]
+      · simp [hs]
     rw [ite_eq_left hle, hu, propensity_homocidal, add_single_apply_self]
     push_cast
     ring
@@ -329,10 +329,10 @@ private theorem inflow_killedByNext :
       funext s
       simp only [unfire, ReactionNetwork.unfire, network, Pi.add_apply]
       by_cases hs : s = i
-      · subst hs; simp [Pi.single_apply, add_one_ne s]
+      · subst hs; simp
       · by_cases hs' : s = i + 1
-        · subst hs'; simp [Pi.single_apply, hs]; omega
-        · simp [Pi.single_apply, hs, hs']
+        · subst hs'; simp [hs]; omega
+        · simp [hs, hs']
     rw [ite_eq_left hle, hu, propensity_killedByNext, add_single_apply_self,
       add_single_apply_add_one]
     push_cast
@@ -353,10 +353,10 @@ private theorem inflow_killedBySecond :
       funext s
       simp only [unfire, ReactionNetwork.unfire, network, Pi.add_apply]
       by_cases hs : s = i
-      · subst hs; simp [Pi.single_apply, add_two_ne s]
+      · subst hs; simp
       · by_cases hs' : s = i + 2
-        · subst hs'; simp [Pi.single_apply, hs]; omega
-        · simp [Pi.single_apply, hs, hs']
+        · subst hs'; simp [hs]; omega
+        · simp [hs, hs']
     rw [ite_eq_left hle, hu, propensity_killedBySecond, add_single_apply_self,
       add_single_apply_add_two]
     push_cast
@@ -444,11 +444,11 @@ private theorem sub_single_add_single {x : Fin 3 → ℕ} {j : Fin 3} (h : 1 ≤
   funext s
   by_cases hs : s = j
   · subst hs; simp; omega
-  · simp [Pi.single_apply, hs]
+  · simp [hs]
 
 private theorem exists_pos_of_ne_zero {x : Fin 3 → ℕ} (hx : x ≠ 0) : ∃ j, 1 ≤ x j := by
   by_contra h
-  push_neg at h
+  push Not at h
   exact hx (funext fun s => by have := h s; rw [Pi.zero_apply]; omega)
 
 /-- **Stationary distributions of a stochastic May–Leonard network.** For rate constants `κ`, the
@@ -598,7 +598,7 @@ noncomputable def survivorLaw (r Ω : ℝ) (i : Fin 3) : (Fin 3 → ℕ) → ℝ
 theorem survivorLaw_single (r Ω : ℝ) (i : Fin 3) (n : ℕ) :
     survivorLaw r Ω i (Pi.single i n) =
       if 1 ≤ n then (r * Ω) ^ n / (n.factorial * (Real.exp (r * Ω) - 1)) else 0 := by
-  simp [survivorLaw, Pi.single_apply, add_one_ne i, add_two_ne i]
+  simp [survivorLaw, add_one_ne i, add_two_ne i]
 
 theorem survivorLaw_eq_zero {r Ω : ℝ} {i : Fin 3} {x : Fin 3 → ℕ}
     (h : 1 ≤ x (i + 1) ∨ 1 ≤ x (i + 2)) : survivorLaw r Ω i x = 0 := by
@@ -625,8 +625,8 @@ private theorem eq_single_of {x : Fin 3 → ℕ} {i : Fin 3} (h1 : x (i + 1) = 0
   · subst hs; simp
   · have : s = i + 1 ∨ s = i + 2 := by fin_cases i <;> fin_cases s <;> simp_all
     rcases this with rfl | rfl
-    · simp [Pi.single_apply, add_one_ne i, h1]
-    · simp [Pi.single_apply, add_two_ne i, h2]
+    · simp [add_one_ne i, h1]
+    · simp [add_two_ne i, h2]
 
 theorem hasSum_survivorLaw {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
     HasSum (survivorLaw r Ω i) 1 := by
@@ -655,28 +655,28 @@ theorem hasSum_survivorLaw {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
   · intro x hx
     apply survivorLaw_eq_zero (i := i)
     by_contra h
-    push_neg at h
+    push Not at h
     exact hx ⟨x i, (eq_single_of (by omega) (by omega)).symm⟩
 
 private theorem sub_single_apply_of_ne {x : Fin 3 → ℕ} {i j : Fin 3} (h : j ≠ i) :
     (x - Pi.single i 1 : Fin 3 → ℕ) j = x j := by
-  simp [Pi.single_apply, h]
+  simp [h]
 
 private theorem add_single_apply_of_ne {x : Fin 3 → ℕ} {i j : Fin 3} (h : j ≠ i) :
     (x + Pi.single i 1 : Fin 3 → ℕ) j = x j := by
-  simp [Pi.single_apply, h]
+  simp [h]
 
 private theorem single_sub_single (i : Fin 3) (n : ℕ) :
     (Pi.single i n - Pi.single i 1 : Fin 3 → ℕ) = Pi.single i (n - 1) := by
   funext s; by_cases hs : s = i
   · subst hs; simp
-  · simp [Pi.single_apply, hs]
+  · simp [hs]
 
 private theorem single_add_single (i : Fin 3) (n : ℕ) :
     (Pi.single i n + Pi.single i 1 : Fin 3 → ℕ) = Pi.single i (n + 1) := by
   funext s; by_cases hs : s = i
   · subst hs; simp
-  · simp [Pi.single_apply, hs]
+  · simp [hs]
 
 -- The stationary master equation of the minimal model at the state `n e_i`, with the inflow from
 -- the two-species states `n e_i + e_{i+1}` and `n e_i + e_{i+2}` written out.
@@ -690,13 +690,13 @@ theorem master_single {r α β Ω : ℝ} {p : (Fin 3 → ℕ) → ℝ}
   rw [isStationaryMasterSolution_iff] at hm
   have h := hm (Pi.single i n)
   rw [sum_rotate _ i, sum_rotate _ i] at h
-  have e1 : (Pi.single i n : Fin 3 → ℕ) (i + 1) = 0 := by simp [Pi.single_apply, add_one_ne i]
-  have e2 : (Pi.single i n : Fin 3 → ℕ) (i + 2) = 0 := by simp [Pi.single_apply, add_two_ne i]
+  have e1 : (Pi.single i n : Fin 3 → ℕ) (i + 1) = 0 := by simp [add_one_ne i]
+  have e2 : (Pi.single i n : Fin 3 → ℕ) (i + 2) = 0 := by simp [add_two_ne i]
   have e0 : (Pi.single i n : Fin 3 → ℕ) i = n := by simp
   have d0 : deathRate 0 α β Ω (Pi.single i n) i = n * ((n : ℝ) - 1) / Ω := by
     simp only [deathRate, e0, e1, e2]; push_cast; ring
-  have d1 : deathRate 0 α β Ω (Pi.single i n) (i + 1) = 0 := by simp [deathRate, e1]
-  have d2 : deathRate 0 α β Ω (Pi.single i n) (i + 2) = 0 := by simp [deathRate, e2]
+  have d1 : deathRate 0 α β Ω (Pi.single i n) (i + 1) = 0 := by simp [deathRate]
+  have d2 : deathRate 0 α β Ω (Pi.single i n) (i + 2) = 0 := by simp [deathRate]
   have r0 : deathRate 0 α β Ω (Pi.single i n + Pi.single i 1) i = ((n : ℝ) + 1) * n / Ω := by
     rw [deathRate_add_single, e0, e1, e2]; push_cast; ring
   have r1 : deathRate 0 α β Ω (Pi.single i n + Pi.single (i + 1) 1) (i + 1) = β * n / Ω := by
@@ -740,20 +740,20 @@ theorem isStationaryMasterSolution_survivorLaw {r α β Ω : ℝ} (hΩ : 0 < Ω)
     rw [h1, h2]
     simp
   · -- on the axis: `x = n e_i`
-    push_neg at hoff
+    push Not at hoff
     obtain ⟨n, hn⟩ : ∃ n, x i = n := ⟨_, rfl⟩
     have hx : x = Pi.single i n := hn ▸ eq_single_of (by omega) (by omega)
     subst hx
     rw [sum_rotate _ i, sum_rotate _ i]
     have e1 : ∀ m : ℕ, (Pi.single i m : Fin 3 → ℕ) (i + 1) = 0 := fun m => by
-      simp [Pi.single_apply, add_one_ne i]
+      simp [add_one_ne i]
     have e2 : ∀ m : ℕ, (Pi.single i m : Fin 3 → ℕ) (i + 2) = 0 := fun m => by
-      simp [Pi.single_apply, add_two_ne i]
+      simp [add_two_ne i]
     have e0 : ∀ m : ℕ, (Pi.single i m : Fin 3 → ℕ) i = m := fun m => by simp
     have q1 : survivorLaw r Ω i (Pi.single i n + Pi.single (i + 1) 1) = 0 :=
-      survivorLaw_eq_zero (Or.inl (by simp [Pi.single_apply, add_one_ne i]))
+      survivorLaw_eq_zero (Or.inl (by simp [add_one_ne i]))
     have q2 : survivorLaw r Ω i (Pi.single i n + Pi.single (i + 2) 1) = 0 :=
-      survivorLaw_eq_zero (Or.inr (by simp [Pi.single_apply, add_two_ne i]))
+      survivorLaw_eq_zero (Or.inr (by simp [add_two_ne i]))
     rw [e0, e1, e2, q1, q2, single_sub_single, single_add_single, survivorLaw_single,
       survivorLaw_single, survivorLaw_single]
     simp only [deathRate, e0, e1, e2, Nat.zero_sub, Nat.cast_zero, mul_zero, zero_mul,
@@ -767,7 +767,7 @@ theorem isStationaryMasterSolution_survivorLaw {r α β Ω : ℝ} (hΩ : 0 < Ω)
       rcases Nat.eq_zero_or_pos m with hm | hm
       · subst hm
         simp only [show ¬ (1 ≤ 0) from by omega, ite_false, zero_mul, zero_add]
-        simp only [Nat.factorial, Nat.cast_one, Nat.cast_ofNat]
+        simp only [Nat.factorial, Nat.cast_one]
         push_cast
         field_simp
         ring
@@ -890,9 +890,9 @@ private theorem eq_single_add_single {x : Fin 3 → ℕ} {k : Fin 3} (h0 : x k =
     (h2 : x (k + 2) = 0) : x = Pi.single k 1 + Pi.single (k + 1) 1 := by
   funext s
   rcases fin3_cases k s with rfl | rfl | rfl
-  · simp [Pi.single_apply, (add_one_ne s).symm, h0]
-  · simp [Pi.single_apply, add_one_ne k, h1]
-  · simp [Pi.single_apply, add_two_ne k, add_two_ne_add_one k, h2]
+  · simp [(add_one_ne s).symm, h0]
+  · simp [add_one_ne k, h1]
+  · simp [add_two_ne k, add_two_ne_add_one k, h2]
 
 -- For `r, Ω > 0`, `α, β ≥ 0` and `α + β > 0`, a stationary law of the minimal model vanishes at
 -- every state with at least two species present.
@@ -940,7 +940,7 @@ theorem eq_zero_of_isMixed {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ
         exact_mod_cast this
       have : 0 < 0 + ((z j : ℝ) + α * z (j + 1) + β * z (j + 2)) / Ω := by positivity
       positivity
-    · push_neg at hbig
+    · push Not at hbig
       have hk' : x k = 1 := by have := hbig k; omega
       have hk1' : x (k + 1) = 1 := by have := hbig (k + 1); omega
       rcases Nat.eq_zero_or_pos (x (k + 2)) with h2 | h2
@@ -1318,8 +1318,7 @@ private theorem finite_total_le (n : ℕ) : {x : Fin 3 → ℕ | ∑ s, x s ≤ 
   omega
 
 -- Proposition 1 (`b, α, β ≥ 0`, `d, Ω > 0`): the jump chain reaches `(0, 0, 0)` almost surely.
-theorem hitProb_gv_eq_one {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα : 0 ≤ α) (hβ : 0 ≤ β)
-    (hΩ : 0 < Ω) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
+theorem hitProb_gv_eq_one {b d α β Ω : ℝ} (hd : 0 < d) (hα : 0 ≤ α) (hβ : 0 ≤ β) (hΩ : 0 < Ω) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
     hitProb (massAction network (rateConstants b d α β Ω) hκ).jumpPMF 0 x₀ = 1 := by
   set M := massAction network (rateConstants b d α β Ω) hκ
   obtain ⟨m, hm⟩ : ∃ m : ℕ, 3 * (b * Ω + 1) ≤ m := ⟨⌈3 * (b * Ω + 1)⌉₊, Nat.le_ceil _⟩
@@ -1376,11 +1375,11 @@ theorem hitProb_gv_eq_one {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα 
     linarith
 
 -- Proposition 1 (`b, α, β ≥ 0`, `d, Ω > 0`): the path is eventually `(0, 0, 0)` almost surely.
-theorem ae_path_gv_eq_zero {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα : 0 ≤ α)
-    (hβ : 0 ≤ β) (hΩ : 0 < Ω) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
+theorem ae_path_gv_eq_zero {b d α β Ω : ℝ} (hd : 0 < d) (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (hΩ : 0 < Ω) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
     ∀ᵐ ω ∂(massAction network (rateConstants b d α β Ω) hκ).inputMeasure,
       ∃ t₀, ∀ t, t₀ ≤ t → (massAction network (rateConstants b d α β Ω) hκ).path x₀ ω t = 0 := by
-  refine ae_exists_forall_path_eq _ ?_ (hitProb_gv_eq_one hb hd hα hβ hΩ hκ x₀)
+  refine ae_exists_forall_path_eq _ ?_ (hitProb_gv_eq_one hd hα hβ hΩ hκ x₀)
   show ∑ r, propensity network (rateConstants b d α β Ω) r 0 = 0
   rw [sum_propensity]
   simp [deathRate]
@@ -1433,7 +1432,7 @@ theorem extinction_and_persistence {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ 
   · rw [massActionField_eq_meanField, add_sub_cancel_right]
   · rw [massActionField_eq_meanField, sub_zero]
   · exact stationaryLaws_eq_singleton (add_nonneg hr.le hd.le) hd hα hβ hΩ
-  · exact ae_path_gv_eq_zero (add_nonneg hr.le hd.le) hd hα hβ hΩ _ x₀
+  · exact ae_path_gv_eq_zero hd hα hβ hΩ _ x₀
   · exact stationaryLaws_eq_convexHull hr hα hβ hαβ hΩ
   · exact extremePoints_stationaryLaws hr hα hβ hαβ hΩ
   · exact ncard_four hc
