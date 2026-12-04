@@ -30,8 +30,8 @@ move in each situation against a recipient of each reputation; `rule x y z w` is
 hypocritical rule `CDDD`. A second-order social norm `n : Situation → Reputation → Action →
 Reputation` gives an observed donor's new reputation from the situation, the recipient's
 reputation and the donor's action. In situation `s` the new reputation is recorded wrongly, and
-adopted by everyone, with probability `e s`; the source's reduced model, which the page states,
-lets these error rates tend to `0`.
+adopted by everyone, with probability `e s`; the source's reduced model lets these error rates
+tend to `0`.
 
 No player leaves the population (the source's continuation probability `ω` is `1`; its reduced
 model takes `ω → 1`). The fraction of good players among those following `t`, when a fraction
@@ -62,15 +62,19 @@ enough positive error rates.
 
 ## Implementation notes
 
-`mutantPayoff_sub_mutantPayoff` splits the payoff difference between a mutant and the residents
-into one term for each situation and recipient's reputation, each weighted by how often it
-occurs: the donor's cost plus `obs q s · v` times the change in its chance of a good record,
-where `v = marginalValue b p q a` is the source's marginal value of a good reputation. So an
-action rule beats every mutant when each of its moves is the strictly better one in every such
-term (`mutantPayoff_lt_of_forall_lt`), and no mutant beats it only if each of its moves is at
-least as good (`actionValue_le_of_isEvolutionarilyStable`). `reputationDrift_goodFraction` and
-`eq_goodFraction_of_reputationDrift_eq_zero` show that `goodFraction` is the unique rest point of
-the residents' reputation dynamics.
+`reputationDrift_goodFraction` and `eq_goodFraction_of_reputationDrift_eq_zero` show that
+`goodFraction` is the unique rest point of the residents' reputation dynamics, and
+`reputationDrift_eq_zero_iff` gives a mutant's. `mutantPayoff_sub_mutantPayoff` splits the payoff
+difference between a mutant and the residents into one term for each situation and recipient's
+reputation, weighted by how often it occurs: the change in `actionValue`, the donor's cost plus
+`obs q s · v` times the weight of a good record, where `v = marginalValue b p q a` is the source's
+marginal value of a good reputation. So an action rule beats every mutant when each of its moves
+is the strictly better one there (`mutantPayoff_lt_of_forall_lt`,
+`isEvolutionarilyStable_of_forall_lt`, and `isESSUnderRareErrors_of_forall_lt` at rare errors),
+and is evolutionarily stable only if each of its moves is at least as good as the other one
+(`actionValue_le_of_isEvolutionarilyStable`, `actionValue_le_of_isESSUnderRareErrors`).
+`honest_assessment_iff` describes Simple Standing, Stern Judging and Shunning by what they call
+good, and `card_actionRule` and `card_socialNorm` count the rules and the norms.
 
 ## References
 
@@ -198,8 +202,8 @@ action rule `a`, let `I g = p · R inPublic g + (1 - p) q · R inPrivate g` (`go
 `R s g = g · ρ s (n s G (a s G)) + (1 - g) · ρ s (n s B (a s B))` and `ρ s` is `1 - e s` at the
 reputation `G` and `e s` at `B`. With `q̄ = p + (1 - p) q`, `goodFraction p q e n a` is
 `I 0 / (q̄ - (I 1 - I 0))`, where `x / 0 = 0`. When `0 < p < 1`, `0 ≤ q ≤ 1` and each `e s` lies
-in `(0, 1)`, it is read as the fraction of good players among residents following `a`, at the
-rest point of their reputation dynamics `dg/dt = I g - q̄ g`.
+in `(0, 1)`, it is read as the equilibrium fraction of good players among residents following
+`a`, whose reputation dynamics are `dg/dt = I g - q̄ g`.
 
 Source: H. Ohtsuki, Y. Iwasa and M. A. Nowak, PLoS Comput. Biol. 11 (2015), e1004527, S1 Text,
 Section 2.4, eq. (2.3), and Section 5.1, eq. (5.5) (the reputation dynamics and their unique
@@ -250,8 +254,10 @@ observation probability `q` of private ones, the social norm `n` and the action 
 payoff of `t` against `a` is `mutantPayoff b c p q e n t a`.
 
 Source: H. Ohtsuki, Y. Iwasa and M. A. Nowak, PLoS Comput. Biol. 11 (2015), e1004527, S1 Text,
-Section 2.3 (an action rule is an ESS when it is the best response to itself) and Section 4.1,
-Table G (the reduced model: error rates negligibly small but positive). -/
+Section 2.3 (an action rule is an ESS when it is its own best response, the case of several best
+responses left aside) and Section 4.1, Table G (the reduced model: error rates negligibly small
+but positive). Here stability is Maynard Smith and Price's, in the game of a rare mutant's
+payoffs, asked for at every error rate below some `ε > 0`. -/
 def IsESSUnderRareErrors (b c p q : ℝ) (n : SocialNorm) (a : ActionRule) : Prop :=
   ∃ ε > 0, ∀ e : Situation → ℝ, (∀ s, 0 < e s ∧ e s < ε) →
     EvolutionaryGame.IsEvolutionarilyStable (mutantPayoff b c p q e n) a
@@ -312,19 +318,23 @@ section Equilibrium
 
 variable {p q : ℝ} {e : Situation → ℝ} {n : SocialNorm}
 
-theorem goodRecord_pos {x : ℝ} (hx : 0 < x ∧ x < 1) (r : Reputation) : 0 < goodRecord x r := by
+-- For `0 < x < 1`, both weights of a good record are positive.
+private theorem goodRecord_pos {x : ℝ} (hx : 0 < x ∧ x < 1) (r : Reputation) :
+    0 < goodRecord x r := by
   cases r <;> simp <;> linarith [hx.1, hx.2]
 
-theorem goodRecord_lt_one {x : ℝ} (hx : 0 < x ∧ x < 1) (r : Reputation) :
+-- For `0 < x < 1`, both weights of a good record are below `1`.
+private theorem goodRecord_lt_one {x : ℝ} (hx : 0 < x ∧ x < 1) (r : Reputation) :
     goodRecord x r < 1 := by
   cases r <;> simp <;> linarith [hx.1, hx.2]
 
-theorem meanObs_pos (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤ q) : 0 < meanObs p q := by
+-- For `0 < p < 1` and `0 ≤ q`, `q̄ > 0`.
+private theorem meanObs_pos (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤ q) : 0 < meanObs p q := by
   unfold meanObs
   nlinarith
 
--- The rate `goodInflow` is affine in the fraction of good recipients.
-theorem goodInflow_eq (t : ActionRule) (g : ℝ) :
+-- The rate `goodInflow` is affine in the fraction of good recipients (no hypotheses).
+private theorem goodInflow_eq (t : ActionRule) (g : ℝ) :
     goodInflow p q e n t g =
       goodInflow p q e n t 0 + g * (goodInflow p q e n t 1 - goodInflow p q e n t 0) := by
   simp only [goodInflow, recordedGood]
@@ -520,8 +530,8 @@ theorem actionValue_C_sub_D (c q : ℝ) (e : Situation → ℝ) (n : SocialNorm)
   ring
 
 -- Each move of `a` is the strictly better one when cooperating gains where `a` cooperates and
--- loses where `a` defects.
-theorem forall_lt_of_signs {v : ℝ} {a : ActionRule}
+-- loses where `a` defects (no hypotheses).
+private theorem forall_lt_of_signs {v : ℝ} {a : ActionRule}
     (h : ∀ s r, (a s r = .C → 0 < actionValue c q e n v s r .C - actionValue c q e n v s r .D) ∧
       (a s r = .D → actionValue c q e n v s r .C - actionValue c q e n v s r .D < 0)) :
     ∀ s r x, x ≠ a s r → actionValue c q e n v s r x < actionValue c q e n v s r (a s r) := by
@@ -541,15 +551,18 @@ theorem marginalValue_rule (x y z w : Action) :
     marginalValue b p q (rule x y z w) =
       b * (p * (coop x - coop y) + (1 - p) * (coop z - coop w)) / meanObs p q := rfl
 
-theorem abs_coop_sub_le (x y : Action) : |coop x - coop y| ≤ 1 := by
+-- Two cooperation indicators differ by at most `1` (no hypotheses).
+private theorem abs_coop_sub_le (x y : Action) : |coop x - coop y| ≤ 1 := by
   cases x <;> cases y <;> norm_num
 
-theorem abs_goodRecord_sub_le {x : ℝ} (hx : 0 < x ∧ x < 1) (r r' : Reputation) :
+-- For `0 < x < 1`, two weights of a good record differ by at most `1`.
+private theorem abs_goodRecord_sub_le {x : ℝ} (hx : 0 < x ∧ x < 1) (r r' : Reputation) :
     |goodRecord x r - goodRecord x r'| ≤ 1 := by
   rw [abs_le]
   cases r <;> cases r' <;> simp <;> constructor <;> linarith [hx.1, hx.2]
 
-theorem abs_marginalValue_le (hb : 0 ≤ b) (hp : 0 ≤ p) (hp1 : p ≤ 1) (hm : 0 < meanObs p q)
+-- For `b ≥ 0`, `0 ≤ p ≤ 1` and `q̄ > 0`, `|v| ≤ b / q̄`.
+private theorem abs_marginalValue_le (hb : 0 ≤ b) (hp : 0 ≤ p) (hp1 : p ≤ 1) (hm : 0 < meanObs p q)
     (a : ActionRule) : |marginalValue b p q a| ≤ b / meanObs p q := by
   have hX : |p * (coop (a .inPublic .G) - coop (a .inPublic .B)) +
       (1 - p) * (coop (a .inPrivate .G) - coop (a .inPrivate .B))| ≤ 1 := by
@@ -571,7 +584,8 @@ theorem abs_marginalValue_le (hb : 0 ≤ b) (hp : 0 ≤ p) (hp1 : p ≤ 1) (hm :
       ≤ b * 1 / meanObs p q := by gcongr
     _ = b / meanObs p q := by rw [mul_one]
 
-theorem abs_marginalValue_le_of_private (hb : 0 ≤ b) (hp : 0 ≤ p) (hm : 0 < meanObs p q)
+-- For `b ≥ 0`, `p ≥ 0`, `q̄ > 0` and a rule defecting in private, `|v| ≤ b p / q̄`.
+private theorem abs_marginalValue_le_of_private (hb : 0 ≤ b) (hp : 0 ≤ p) (hm : 0 < meanObs p q)
     {a : ActionRule} (hG : a .inPrivate .G = .D) (hB : a .inPrivate .B = .D) :
     |marginalValue b p q a| ≤ b * p / meanObs p q := by
   have hX : |coop (a .inPublic .G) - coop (a .inPublic .B)| ≤ 1 := abs_coop_sub_le _ _
@@ -655,29 +669,34 @@ private def normCDCC : SocialNorm
 
 end Rules
 
-/-- **Honest and hypocritical action rules: thresholds for evolutionary stability.** Let
-`0 < c < b`, `0 < p < 1` and `0 < q ≤ 1`, and `q̄ = p + (1 - p) q`. Read `rule x y z w` as the
-action rule `xyzw` (against a good and a bad recipient in public, then in private), and
-stability as `IsESSUnderRareErrors b c p q n`, under the social norm `n`. Then there are `16`
-action rules and `256` second-order social norms, and:
+/-- **Thresholds for honest and hypocritical rules under public and private indirect reciprocity.**
+Let `0 < c < b`, `0 < p < 1`, `0 < q ≤ 1` and `q̄ = p + (1 - p) q`. Read `rule x y z w` as the
+action rule `xyzw`, which plays `x` against a good and `y` against a bad recipient in public and
+`z` and `w` in private, and stability under a social norm `n` as `IsESSUnderRareErrors b c p q n`
+(evolutionary stability at all small enough positive error rates of recorded reputations). Then
+there are `16` action rules and `256` second-order social norms, and:
 
 * `DDDD` is stable under every norm;
-* if `b/c < q̄/q` and `b/c < q̄/p`, then `DDDD` is the only stable action rule under every norm;
+* if `b/c < q̄/q` and `b/c < q̄/p`, then under every norm `DDDD` is the only stable rule;
 * if `b/c > q̄/p`, then the hypocritical rule `CDDD` is stable under some norm;
-* the honest rule `CDCD` is stable under `n` exactly when `b/c > q̄/q` and, in both situations,
-  `n` assesses by Simple Standing, Stern Judging or Shunning;
+* the honest rule `CDCD` is stable under `n` exactly when `b/c > q̄/q` and `n` assesses, in public
+  and in private, by Simple Standing (cooperation good, defection good only against a bad
+  recipient), Stern Judging (cooperation good only with a good recipient, defection good only
+  against a bad one) or Shunning (only cooperation with a good recipient good), possibly a
+  different one of the three in each situation;
 * if `b/c > q̄/((1 - p) q)`, then `CCCD` is stable under some norm, and if `b/c > q̄/(p q)`, then
   `CDCC` is stable under some norm;
 * if `q < 1`, then `q̄/q = 1 + p (1 - q)/q < 1/q`.
 
-Source: H. Ohtsuki, Y. Iwasa and M. A. Nowak, PLoS Comput. Biol. 11 (2015), e1004527, Results
-and Fig. 2 (the thresholds and the norms that support `CDCD`), with S1 Text, Section 3 (the full
-list of stable rules; `DDDD` stable under every norm, Section 3.1) and Section 4.2, eq. (4.4) and
-Table H (the reduced model, its thresholds and the only-`DDDD` region); the count of rules and
-norms is Fig. 1, and the comparison `q̄/q < 1/q` is the Results' discussion of the earlier
-threshold `1/q`. The proofs, by the payoff split `mutantPayoff_sub_mutantPayoff`, are derived
-here; the source states the reduced model's results only for the error-free limit of its
-conditions. -/
+Source: H. Ohtsuki, Y. Iwasa and M. A. Nowak, PLoS Comput. Biol. 11 (2015), e1004527: the counts
+of rules and norms, Models and Fig. 1; the thresholds and the norms of `CDCD`, Results and
+Fig. 2, and S1 Text, Section 3.4 (the action rules `α`, `β`, `γ` and `ϵ` with their norms) and
+Section 4.2, eq. (4.4) and Table H (the reduced model's thresholds, and `DDDD` alone below both
+`q̄/q` and `q̄/p`); `DDDD` stable under every norm, Results and S1 Text, Section 3.1; `q̄/q` below
+the earlier threshold `1/q`, Results. Derived here: the identity `q̄/q = 1 + p (1 - q)/q`; the
+rules whose good reputation is worth less than a bad one, which the source treats by swapping
+good and bad (S1 Text, Section 3.1); and the proofs, through `mutantPayoff_sub_mutantPayoff`, at
+small positive error rates, where the source takes the limit of its conditions. -/
 theorem honest_and_hypocritical_rules_ess {b c p q : ℝ} (hc : 0 < c) (hcb : c < b) (hp : 0 < p)
     (hp1 : p < 1) (hq : 0 < q) (hq1 : q ≤ 1) :
     Fintype.card ActionRule = 16 ∧ Fintype.card SocialNorm = 256 ∧
@@ -919,6 +938,5 @@ theorem honest_and_hypocritical_rules_ess {b c p q : ℝ} (hc : 0 < c) (hcb : c 
     · rw [div_lt_div_iff_of_pos_right hq]
       unfold meanObs
       nlinarith
-
 
 end Domains.Biology.Ecology.IndirectReciprocityPublicPrivate
