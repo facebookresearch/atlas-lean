@@ -18,7 +18,7 @@ and if $a_G a_R = b_G b_R$, then $\zeta_G = \zeta_R = 1$ and $\rho_A = 1/N$. In 
 
 ## Remarks
 
-Kaveh et al. are "interested in graphs whose chromatic number is 2" (Results), which have an edge and so at least two nodes; their Theorem 1 does not repeat this. Their Theorem 1 gives the formula (Eq. (2)) for all positive fitness values, which at $a_G a_R = b_G b_R$ reads $0/0$, see the Expansion; their identities (28a)–(28b) make $1 - \zeta_G$ and $1 - \zeta_R$ vanish exactly when $a_G a_R = b_G b_R$, and they state in that case that "$\rho_A = 1/N$ if and only if $a_G a_R = b_G b_R$" (Appendix, end of the proof of Theorem 2). Their Eq. (3) prints the $N_R$ term's denominator as $b_G(a_R k_G + a_G k_R)$, where the exchange gives $b_G(b_R k_G + a_G k_R)$ (Results, Eq. (3)); see the Expansion.
+Kaveh et al. are "interested in graphs whose chromatic number is 2" (Results), which have an edge and so at least two nodes; their Theorem 1 does not repeat this. Their Theorem 1 gives the formula (Eq. (2)) for all positive fitness values, which at $a_G a_R = b_G b_R$ reads $0/0$, see the Expansion; their identities (28a)–(28b) make $1 - \zeta_G$ and $1 - \zeta_R$ vanish exactly when $a_G a_R = b_G b_R$, and they state in that case that "$\rho_A = 1/N$ if and only if $a_G a_R = b_G b_R$" (Methods, "Calculating fixation probabilities", "Undirected, unweighted graphs", end of the proof of Theorem 2). Their Eq. (3) prints the $N_R$ term's denominator as $b_G(a_R k_G + a_G k_R)$, where the exchange gives $b_G(b_R k_G + a_G k_R)$ (Results, Eq. (3)); see the Expansion.
 
 ## Expansion
 
@@ -28,4 +28,4 @@ Derived here, not stated in the source: when $a_G a_R = b_G b_R$ the formula rea
 
 ## Sources
 
-- K. Kaveh, A. McAvoy, K. Chatterjee, M. A. Nowak, "The Moran process on 2-chromatic graphs", PLoS Computational Biology 16 (2020) e1008402, Results (graphs "whose chromatic number is 2", Eq. (1), Theorem 1 with Eq. (2), Remark 1) and Appendix (Eqs. (11)–(25), the sentence after Eq. (24), and the proof of Theorem 2 with Eqs. (26)–(28b)), <https://doi.org/10.1371/journal.pcbi.1008402>, PMCID PMC7671562.
+- K. Kaveh, A. McAvoy, K. Chatterjee, M. A. Nowak, "The Moran process on 2-chromatic graphs", PLoS Computational Biology 16 (2020) e1008402, Results (graphs "whose chromatic number is 2", Eq. (1), Theorem 1 with Eq. (2), Remark 1) and Methods, "Calculating fixation probabilities" (Eqs. (11)–(25), the sentence after Eq. (24), and the proof of Theorem 2 with Eqs. (26)–(28b), in its subsections "Directed, weighted graphs" and "Undirected, unweighted graphs"), <https://doi.org/10.1371/journal.pcbi.1008402>, PMCID PMC7671562.
