@@ -122,24 +122,6 @@ public theorem naplesParkInt_example_three :
     naplesParkInt 3 [] [1, 2, 2, 5, 7, 7, 7, 3] = [3, 4, 6, 7, 5, 0, 2, 1] := by
   decide
 
-open Classical in
-/-- **Descending strictly $k$-Naples parking functions and Dyck paths with an early return.**
-For $n \ge 1$ and $k \ge 1$, the number of descending strictly $k$-Naples parking functions of
-length $n$ (descending preferences that are $k$-Naples but not $(k - 1)$-Naples) equals the
-number of Dyck paths of semilength $n + k$, that is, with $2(n + k)$ Up and Down steps, whose
-first $k$ steps are Up, whose last $k + 1$ steps are Down, and whose height after $j$ steps is
-$0$ for some $j$ with $0 < j < 2(n + k)$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Proposition 4. -/
-public theorem_wanted descendingStrictNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n)
-    (hk : 1 ≤ k) :
-    descendingStrictNaplesCount n k = (Finset.univ.filter
-      fun p : {p : DyckWord // p.semilength = n + k} =>
-        List.replicate k DyckStep.U <+: p.1.toList ∧
-          List.replicate (k + 1) DyckStep.D <:+ p.1.toList ∧
-          ∃ j < 2 * (n + k), 0 < j ∧ dyckStepHeight p.1.toList j = 0).card
 
 /-- **Recurrence for ascending $k$-Naples parking functions.** Let $I_{n,k}$ be the number of
 weakly increasing $k$-Naples parking functions of length $n$, let $U_{n,k}$ be the number of

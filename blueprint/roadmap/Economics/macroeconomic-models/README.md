@@ -1,9 +1,9 @@
 # Macroeconomic models
 
-Models of the aggregate economy: Solow growth, the golden rule and growth accounting, overlapping generations, intertemporal consumption and Ricardian equivalence, government debt dynamics, the Keynesian cross and IS–LM, loanable funds, the Phillips curve, the Lucas critique and the stability of linear policy models.
-
 - [Bibliography: macroeconomic, monetary and growth theory, 2001–2026](bibliography-2001-2026-macro.md)
 - [Aggregate fluctuations](aggregate-fluctuations/README.md)
+Models of the aggregate economy: Solow growth, the golden rule and growth accounting, overlapping generations, intertemporal consumption and Ricardian equivalence, government debt dynamics, the Keynesian cross and IS–LM, loanable funds, the Phillips curve, the Lucas critique and the stability of linear policy models.
+
 - [Borrowing constraints and consumption](borrowing-constraints-and-consumption/README.md)
 - [Crowding out in the loanable-funds model](crowding-out-in-the-loanable-funds-model/README.md)
 - [Expectations-augmented Phillips curve](expectations-augmented-phillips-curve/README.md)

@@ -24,3 +24,4 @@
 - [Kinetic proofreading](kinetic-proofreading/README.md)
 - [Persistence of mass-action systems](persistence-of-mass-action-systems/README.md)
 - [Robust Lyapunov functions of biochemical networks](robust-lyapunov-functions-of-biochemical-networks/README.md)
+- [Sign sensitivities of reaction-network steady states](sign-sensitivities-of-reaction-network-steady-states/README.md)

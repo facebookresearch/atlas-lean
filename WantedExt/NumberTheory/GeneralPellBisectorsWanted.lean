@@ -26,6 +26,7 @@ public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormNi
 public import MathlibExt.NumberTheory.GeneralPellBisectorsNegPellFDvdIff
 public import MathlibExt.NumberTheory.NegativePellSequences
 public import MathlibExt.NumberTheory.NegativePellEvenQuotientGcd
+public import MathlibExt.NumberTheory.RationalBisectorParametrization
 
 namespace MetaMathlibExt
 
@@ -92,38 +93,6 @@ public theorem_wanted negPell_addition_formulas (d : ℕ) (hneg : ∃ x y : ℤ,
         (-1) ^ (n + 1) * (negPellF d m * negPellG d n - negPellG d m * negPellF d n) ∧
       negPellF d (2 * n) = negPellF d n ^ 2 + d * negPellG d n ^ 2 ∧
       negPellG d (2 * n) = 2 * negPellF d n * negPellG d n
-
-/-- **Sum and difference formulas for the negative Pell sequences.** Let $d$ be a natural number
-such that $x^2 - d y^2 = -1$ has an integral solution, let $(X, Y)$ be its solution in natural
-numbers with least positive $Y$, and define integers $f_n, g_n$ by
-$(X + Y\sqrt{d})^n = f_n + g_n\sqrt{d}$, computed formally with $(\sqrt{d})^2 = d$. Let $m > n$
-be natural numbers. If $n$ is even, then
-$$f_{m+n} + f_{m-n} = 2 f_m f_n, \qquad f_{m+n} - f_{m-n} = 2 d g_m g_n,$$
-$$g_{m+n} + g_{m-n} = 2 g_m f_n, \qquad g_{m+n} - g_{m-n} = 2 f_m g_n;$$
-if $n$ is odd, then
-$$f_{m+n} + f_{m-n} = 2 d g_m g_n, \qquad f_{m+n} - f_{m-n} = 2 f_m f_n,$$
-$$g_{m+n} + g_{m-n} = 2 f_m g_n, \qquad g_{m+n} - g_{m-n} = 2 g_m f_n.$$
-
-The source also assumes $d > 1$, which is not needed.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 7 (`integers-2024-A111-prop-7`). -/
-public theorem_wanted negPell_sum_difference_formulas (d : ℕ)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hnm : n < m) :
-    negPellF d (m + n) + negPellF d (m - n) =
-        (if n % 2 = 0 then 2 * negPellF d m * negPellF d n
-          else 2 * d * negPellG d m * negPellG d n) ∧
-      negPellF d (m + n) - negPellF d (m - n) =
-        (if n % 2 = 0 then 2 * d * negPellG d m * negPellG d n
-          else 2 * negPellF d m * negPellF d n) ∧
-      negPellG d (m + n) + negPellG d (m - n) =
-        (if n % 2 = 0 then 2 * negPellG d m * negPellF d n
-          else 2 * negPellF d m * negPellG d n) ∧
-      negPellG d (m + n) - negPellG d (m - n) =
-        (if n % 2 = 0 then 2 * negPellF d m * negPellG d n
-          else 2 * negPellG d m * negPellF d n)
-
-
 
 open Classical in
 /-- **Primes with strictly primitive representations.** For an integer $d$, $S(d)$ is the set of
@@ -225,23 +194,6 @@ theorem strictPrimitiveExponent_two_seven : strictPrimitiveExponent 2 7 = 1 := b
   have h2 : Nat.find hp.2 ≤ 1 :=
     Nat.find_min' hp.2 ⟨Nat.one_pos, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
   omega
-
-/-- **Parametric rational solutions of the bisector equation.** Let $l, m, n$ be integers with
-$|l| \ne |m|$, $l m \ne n^2$ and $l m n \ne 0$, and put
-$$a = \frac{l^2 - n^2}{2 l n}, \qquad b = \frac{m^2 - n^2}{2 m n}.$$
-Then each of the rational numbers
-$$c = \frac{l m - n^2}{(l + m) n} \qquad \text{and} \qquad c = -\frac{(l + m) n}{l m - n^2}$$
-satisfies $(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 1, converse
-for (2) (`integers-2024-A111-thm-1`). -/
-public theorem_wanted bisector_equation_form_two (l m n : ℤ) (hlm : |l| ≠ |m|)
-    (hn2 : l * m ≠ n ^ 2) (h0 : l * m * n ≠ 0) :
-    let a : ℚ := ((l : ℚ) ^ 2 - n ^ 2) / (2 * l * n)
-    let b : ℚ := ((m : ℚ) ^ 2 - n ^ 2) / (2 * m * n)
-    ∀ c ∈ ({((l : ℚ) * m - n ^ 2) / ((l + m) * n), -(((l : ℚ) + m) * n) / (l * m - n ^ 2)} :
-        Set ℚ), (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)
 
 /-- **Powers of strictly primitive solutions.** Let $d > 1$ be a square-free integer, $p$ an odd
 prime, and $m, n > 0$ natural numbers. Write elements of $\mathbb{Z}[\sqrt{d}]$ as $u + v\sqrt{d}$

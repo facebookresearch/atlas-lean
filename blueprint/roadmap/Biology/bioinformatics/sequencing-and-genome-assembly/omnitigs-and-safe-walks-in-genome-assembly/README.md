@@ -9,3 +9,5 @@
 - [Omnitig](is-omnitig.md)
 - [Omnitigs are safe walks](is-safe-2.md)
 - [Safe walks are omnitigs](is-omnitig-of-is-safe.md)
+- [Safe paths for minimum flow decomposition](safe-paths-for-minimum-flow-decomposition/README.md)
+- [Safety of flow decompositions](safety-of-flow-decompositions/README.md)

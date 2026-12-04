@@ -109,3 +109,4 @@
 - [TWO-PROCESSOR TASKS, TOTAL WEIGHTED COMPLETION TIME `P2|size_i|Σw_iC_i` belongs to NP](two-processor-task-size-weighted-complet-4-2.md)
 - [SAT reduces to TWO-PROCESSOR TASKS, TOTAL WEIGHTED COMPLETION TIME `P2|size_i|Σw_iC_i`](sat-dec-poly-many-one-red-two-processor-15.md)
 - [TWO-PROCESSOR SCHEDULING WITH TASK SIZES, WEIGHTED COMPLETION TIME is NP-complete](two-processor-task-size-weighted-complet-4.md)
+- [TWO-PROCESSOR SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME](two-processor-scheduling-to-minimize-weighted-co/README.md)

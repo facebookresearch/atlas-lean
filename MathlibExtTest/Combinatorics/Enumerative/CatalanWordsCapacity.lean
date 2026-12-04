@@ -153,3 +153,35 @@ example : (catalanCapacityDist 4 1).eval 0 =
   have h := catalanWords_zero_capacity_count 4 (by decide)
   rw [h.1, h.2, counts_four.1, counts_four.2]
   decide +kernel
+
+-- Reuse the enumerator above, but compute depths independently from the two list segments.
+private def smallPeakCapacity (n : ℕ) : ℕ :=
+  ((smallCatalanWords n).map fun w => ((List.range w.length).map fun i =>
+    min ((w.take i).foldl max 0) ((w.drop (i + 1)).foldl max 0) - w[i]?.getD 0).sum).foldl max 0
+
+#guard ([0, 1, 2, 6, 7, 8].map smallPeakCapacity == [0, 0, 0, 3, 5, 7])
+
+-- Exercise all three residue classes, with the distributions and word sets opaque.
+example : (capacityDist (catalanWords (3 * 2))).natDegree = 3 ∧
+    (capacityDist (catalanWords (3 * 2 + 1))).natDegree = 5 ∧
+      (capacityDist (catalanWords (3 * 2 + 2))).natDegree = 7 := by
+  obtain ⟨h0, h1, h2⟩ := catalanWords_capacity_natDegree (m := 2)
+  exact ⟨h0.trans (by decide), h1.trans (by decide), h2.trans (by decide)⟩
+
+example : (capacityDist (catalanWords (3 * 0))).natDegree = 0 ∧
+    (capacityDist (catalanWords (3 * 0 + 1))).natDegree = 0 ∧
+      (capacityDist (catalanWords (3 * 0 + 2))).natDegree = 0 :=
+  catalanWords_capacity_natDegree (m := 0)
+
+-- Exercise the sharp lower bound and all three length residues.
+example : (capacityDist (catalanWords 4)).leadingCoeff = 1 ∧
+    (capacityDist (catalanWords 5)).leadingCoeff = 1 ∧
+    (capacityDist (catalanWords 6)).leadingCoeff = 2 := by
+  rw [catalanWords_capacity_leadingCoeff 4 (by decide),
+    catalanWords_capacity_leadingCoeff 5 (by decide),
+    catalanWords_capacity_leadingCoeff 6 (by decide)]
+  decide
+
+-- The two distinct ridges at length six both hold three cells.
+example : wordCapacity ![1, 2, 1, 1, 1, 2] = 3 ∧
+    wordCapacity ![1, 2, 3, 1, 2, 3] = 3 := by decide

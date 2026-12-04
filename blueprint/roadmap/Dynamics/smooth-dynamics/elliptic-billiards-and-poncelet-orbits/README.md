@@ -1,5 +1,6 @@
 # Elliptic billiards and Poncelet orbits
 
+- [Why an elliptic billiard is not ergodic](why-an-elliptic-billiard-is-not-ergodic.md)
 - [Even Poncelet orbits: invariance of segment-length products](even-segment-products-invariant.md)
 - [Segment-length products are invariant for even Poncelet billiard orbits](even-segment-products-invariant-holds.md)
 - [Odd Poncelet orbits: invariance of segment-length sums](odd-segment-sums-invariant.md)
