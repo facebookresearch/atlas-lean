@@ -11,6 +11,7 @@ module
 public import Domains.Economics.Exchange.WalrasLaw
 public import Domains.Economics.Exchange.PriceNormalization
 public import MathlibExt.Analysis.Calculus.Bisection
+import Domains.Economics.Consumer.BudgetExhaustion
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FinCases
 
@@ -44,20 +45,28 @@ The root itself comes from `MetaMathlibExt.bisection_approximate_root_with_rate`
   wealth; the limit is a Walrasian equilibrium (`ExchangeEconomy.IsWalrasianEquilibrium`) in
   which both goods clear exactly.
 * `ExchangeEconomy.exists_isWalrasianEquilibrium_of_two_good_sign_change` and
-  `ExchangeEconomy.exists_isWalrasianEquilibrium_of_opposite_signs`: the hypotheses of
-  Osborne and Rubinstein's two-good existence result (Proposition 10.2: two goods, demand
-  selections continuous at all positive prices, exhausted budgets, and excess demand for good 1
-  of opposite strict signs at two relative prices) imply the weaker aggregate sign hypotheses
-  above, so a Walrasian equilibrium strictly between the two prices exists, together with every
-  positive rescaling of its price.
+  `ExchangeEconomy.exists_isWalrasianEquilibrium_of_opposite_signs`: an **aggregate-sign
+  generalization** of Osborne and Rubinstein's two-good existence result. Only the aggregate
+  excess demand for good 1 is required to be strictly positive at one relative price and strictly
+  negative at another, and budget exhaustion is a hypothesis; a Walrasian equilibrium strictly
+  between the two prices exists, together with every positive rescaling of its price.
+* `ExchangeEconomy.exists_isWalrasianEquilibrium_of_individual_signs` and
+  `ExchangeEconomy.exists_isWalrasianEquilibrium_of_individual_signs_of_monotone`: the
+  **source form** of Osborne and Rubinstein, Proposition 10.2. At a common low relative price
+  `q₀` and a common high one `q₁`, *every* consumer's excess demand for good 1 is strictly positive
+  at `q₀` and strictly negative at `q₁`; only each consumer's demand for good 1 is required to be
+  continuous in the relative price; preferences are locally nonsatiated, or monotone in the
+  sense that a bundle larger in every good is strictly preferred (O&R §10.1 assume monotone
+  preferences), and budget exhaustion is derived from this rather than assumed. The individual
+  signs imply the aggregate ones by summing over the finite, nonempty set of consumers.
 
 This is a scalar sign-bracketing method for two goods. It is not a multi-good tâtonnement
-theorem: nothing here says that a price process `p ↦ p + h · z(p)` converges, and the
-continuous-time results for gross substitutes (Algorithmic Game Theory, Theorem 6.10) are neither
-used nor claimed. The bisection only queries the sign of `Z₁`, a sign oracle in the sense of
-Boyd and Vandenberghe's bisection for quasiconvex problems (§4.2.5, Algorithm 4.1); no
-feasibility oracle or monotonicity of `Z₁` is used, and the limit need not be the only
-equilibrium price.
+theorem: nothing here says that a price process `p ↦ p + h · z(p)` converges. Theorem 6.10 of
+Codenotti and Varadarajan (Algorithmic Game Theory, Chapter 6), a discrete, oracle-based,
+polynomial-time guarantee for computing a weak approximate equilibrium, is neither used nor
+claimed. The bisection only queries the sign of `Z₁`, a sign oracle in the sense of Boyd and
+Vandenberghe's bisection for quasiconvex problems (§4.2.5, Algorithm 4.1); no feasibility oracle
+or monotonicity of `Z₁` is used, and the limit need not be the only equilibrium price.
 
 ## References
 
@@ -260,13 +269,58 @@ theorem isWalrasianEquilibrium_of_excessDemand_zero [Fintype I] (E : ExchangeEco
     exact sub_eq_zero.mp hall
   exact ⟨E.isWalrasianEquilibrium_normalizedPrice_of_clear hc hopt hclear, hclear⟩
 
-/-- **Two-good existence from a sign change (Osborne–Rubinstein, Proposition 10.2).** Let `E` be
-a two-good preference-form exchange economy and `x q i` a selection of utility-maximizing bundles
-at endowment wealth for every relative price `q > 0`, each exhausting that wealth and each
-continuous in `q` on the positive reals. If at some relative prices `0 < q₀ < q₁` the first
-good is in strictly positive excess demand at `q₀` and in strictly negative excess demand at
-`q₁`, then some `c` with `q₀ < c < q₁` makes `((c, 1), x c)` a Walrasian equilibrium in which
-both goods clear, and so does `(t • (c, 1), x c)` for every `t > 0`.
+/-- Core of the two-good sign-change theorems: only continuity of the aggregate first-good excess
+demand on `[q₀, q₁]` is used. -/
+private theorem exists_isWalrasianEquilibrium_of_sign_change_aux [Fintype I]
+    (E : ExchangeEconomy I (Fin 2)) (x : ℝ → I → Fin 2 → ℝ)
+    (hopt : ∀ q, 0 < q → ∀ i,
+      _root_.Economics.Consumer.IsMarshallianDemand (E.utility i) {z | 0 ≤ z}
+        (normalizedPrice q) (normalizedPrice q ⬝ᵥ E.endowment i) (x q i))
+    (hexhaust : ∀ q, 0 < q → ∀ i,
+      normalizedPrice q ⬝ᵥ x q i = normalizedPrice q ⬝ᵥ E.endowment i)
+    {q₀ q₁ : ℝ} (hq₀ : 0 < q₀) (hq : q₀ < q₁)
+    (hcontZ : ContinuousOn (fun q => ∑ i, (x q i 0 - E.endowment i 0)) (Set.Icc q₀ q₁))
+    (hlow : 0 < ∑ i, (x q₀ i 0 - E.endowment i 0))
+    (hhigh : ∑ i, (x q₁ i 0 - E.endowment i 0) < 0) :
+    ∃ c, q₀ < c ∧ c < q₁ ∧ E.IsWalrasianEquilibrium (normalizedPrice c) (x c) ∧
+      ∑ i, x c i = ∑ i, E.endowment i ∧
+      ∀ t : ℝ, 0 < t → E.IsWalrasianEquilibrium (t • normalizedPrice c) (x c) := by
+  have hsub : Set.Icc q₀ q₁ ⊆ Set.Ioi 0 := fun q hq' => hq₀.trans_le hq'.1
+  obtain ⟨u, v, huv⟩ := MetaMathlibExt.exists_isBisectionSequence
+    (fun q => -∑ i, (x q i 0 - E.endowment i 0)) q₀ q₁
+  obtain ⟨c, hc, heq, hclear, -, -⟩ :=
+    E.bisection_isWalrasianEquilibrium_with_rate x hq₀ hq.le
+      (fun q hq' => hopt q (hsub hq')) (fun q hq' => hexhaust q (hsub hq')) hcontZ
+      hlow.le hhigh.le u v huv
+  have hZc : ∑ i, (x c i 0 - E.endowment i 0) = 0 := by
+    rw [Finset.sum_sub_distrib, sub_eq_zero]
+    have h := congrFun hclear 0
+    simpa [Finset.sum_apply] using h
+  have hlt0 : q₀ < c := by
+    rcases hc.1.lt_or_eq with h | h
+    · exact h
+    · rw [← h] at hZc
+      linarith
+  have hlt1 : c < q₁ := by
+    rcases hc.2.lt_or_eq with h | h
+    · exact h
+    · rw [h] at hZc
+      linarith
+  exact ⟨c, hlt0, hlt1, heq, hclear, fun t ht =>
+    (E.isWalrasianEquilibrium_smul_iff ht _ _).mpr heq⟩
+
+/-- **Two-good existence from an aggregate sign change.** Let `E` be a two-good preference-form
+exchange economy and `x q i` a selection of utility-maximizing bundles at endowment wealth for
+every relative price `q > 0`, each exhausting that wealth and each continuous in `q` on the
+positive reals. If at some relative prices `0 < q₀ < q₁` the *aggregate* excess demand for the
+first good is strictly positive at `q₀` and strictly negative at `q₁`, then some `c` with
+`q₀ < c < q₁` makes `((c, 1), x c)` a Walrasian equilibrium in which both goods clear, and so does
+`(t • (c, 1), x c)` for every `t > 0`.
+
+This generalizes Osborne and Rubinstein, Proposition 10.2, which asks every consumer's excess
+demand for good 1 to have these signs at common prices and assumes monotone preferences; that
+source form is `exists_isWalrasianEquilibrium_of_individual_signs`. Here only the aggregate signs
+are needed and budget exhaustion is a hypothesis.
 
 These hypotheses imply those of `bisection_isWalrasianEquilibrium_with_rate` on `[q₀, q₁]`:
 continuity of each selection gives continuity of aggregate excess demand, strict signs give the
@@ -292,28 +346,8 @@ theorem exists_isWalrasianEquilibrium_of_two_good_sign_change [Fintype I]
     apply continuousOn_finsetSum Finset.univ
     intro i _
     exact (((continuous_apply 0).comp_continuousOn (hcont i)).mono hsub).sub continuousOn_const
-  obtain ⟨u, v, huv⟩ := MetaMathlibExt.exists_isBisectionSequence
-    (fun q => -∑ i, (x q i 0 - E.endowment i 0)) q₀ q₁
-  obtain ⟨c, hc, heq, hclear, -, -⟩ :=
-    E.bisection_isWalrasianEquilibrium_with_rate x hq₀ hq.le
-      (fun q hq' => hopt q (hsub hq')) (fun q hq' => hexhaust q (hsub hq')) hcontZ
-      hlow.le hhigh.le u v huv
-  have hZc : ∑ i, (x c i 0 - E.endowment i 0) = 0 := by
-    rw [Finset.sum_sub_distrib, sub_eq_zero]
-    have h := congrFun hclear 0
-    simpa [Finset.sum_apply] using h
-  have hlt0 : q₀ < c := by
-    rcases hc.1.lt_or_eq with h | h
-    · exact h
-    · rw [← h] at hZc
-      linarith
-  have hlt1 : c < q₁ := by
-    rcases hc.2.lt_or_eq with h | h
-    · exact h
-    · rw [h] at hZc
-      linarith
-  exact ⟨c, hlt0, hlt1, heq, hclear, fun t ht =>
-    (E.isWalrasianEquilibrium_smul_iff ht _ _).mpr heq⟩
+  exact exists_isWalrasianEquilibrium_of_sign_change_aux E x hopt hexhaust hq₀ hq hcontZ hlow
+    hhigh
 
 /-- **Two-good existence from opposite signs at any two prices.** Under the hypotheses of
 `exists_isWalrasianEquilibrium_of_two_good_sign_change`, the order of the two prices does not
@@ -366,6 +400,103 @@ theorem exists_isWalrasianEquilibrium_of_opposite_signs [Fintype I]
       · rw [h] at hroot
         linarith
     exact ⟨c, by rwa [min_eq_right hgt.le], by rwa [max_eq_left hgt.le], heqm, hclear⟩
+
+/-- **Budget exhaustion from local nonsatiation.** A utility-maximizing bundle of a utility that is
+locally nonsatiated on the nonnegative orthant costs exactly the consumer's wealth. -/
+private theorem dotProduct_eq_of_locallyNonsatiated {L : Type*} [Fintype L] {u : (L → ℝ) → ℝ}
+    (hu : Consumer.LocallyNonsatiated u {z | 0 ≤ z}) {p : L → ℝ} {w : ℝ} {y : L → ℝ}
+    (hy : _root_.Economics.Consumer.IsMarshallianDemand u {z | 0 ≤ z} p w y) : p ⬝ᵥ y = w :=
+  Consumer.dotProduct_eq_of_isMarshallianDemand hu hy
+
+/-- **Monotone utilities are locally nonsatiated.** If on the nonnegative orthant a bundle that is
+larger in every good has strictly higher utility, the utility is locally nonsatiated there: add
+`ε/2` of every good. -/
+theorem locallyNonsatiated_of_lt_of_forall_lt {L : Type*} [Fintype L] {u : (L → ℝ) → ℝ}
+    (hmono : ∀ y y' : L → ℝ, 0 ≤ y → (∀ l, y l < y' l) → u y < u y') :
+    Consumer.LocallyNonsatiated u {z | 0 ≤ z} := by
+  intro y hy ε hε
+  have hy' : ∀ l, 0 ≤ y l := hy
+  refine ⟨y + fun _ => ε / 2, ?_, ?_, hmono y _ hy fun l => ?_⟩
+  · intro l
+    have := hy' l
+    simp only [Pi.zero_apply, Pi.add_apply]
+    linarith
+  · rw [dist_pi_lt_iff hε]
+    intro l
+    rw [Real.dist_eq, Pi.add_apply, add_sub_cancel_left, abs_of_pos (half_pos hε)]
+    linarith
+  · simp only [Pi.add_apply]
+    linarith
+
+/-- **Two-good existence, source form (Osborne–Rubinstein, Proposition 10.2).** Let `E` be a
+two-good preference-form exchange economy with finitely many consumers, at least one, each with a
+utility locally nonsatiated on the nonnegative orthant, and let `x q i` be a selection of
+utility-maximizing bundles at endowment wealth for every relative price `q > 0` (when demand is
+single-valued, as in the source, this is the demand function) whose demand for good 1 is
+continuous in `q` on the positive reals; continuity of the demand for good 2 is not assumed. If
+at common relative prices `0 < q₀ < q₁` *every* consumer's excess demand for good 1 is strictly
+positive at `q₀` and strictly negative at `q₁`, then some `c` with `q₀ < c < q₁` makes
+`((c, 1), x c)` a Walrasian equilibrium in which both goods clear, and so does `(t • (c, 1), x c)`
+for every `t > 0`.
+
+Budget exhaustion is derived from local nonsatiation, and the aggregate signs of
+`exists_isWalrasianEquilibrium_of_two_good_sign_change` from the individual ones by summation. -/
+theorem exists_isWalrasianEquilibrium_of_individual_signs [Fintype I] [Nonempty I]
+    (E : ExchangeEconomy I (Fin 2))
+    (hLNS : ∀ i, Consumer.LocallyNonsatiated (E.utility i) {z | 0 ≤ z})
+    (x : ℝ → I → Fin 2 → ℝ)
+    (hopt : ∀ q, 0 < q → ∀ i,
+      _root_.Economics.Consumer.IsMarshallianDemand (E.utility i) {z | 0 ≤ z}
+        (normalizedPrice q) (normalizedPrice q ⬝ᵥ E.endowment i) (x q i))
+    (hcont0 : ∀ i, ContinuousOn (fun q => x q i 0) (Set.Ioi 0))
+    {q₀ q₁ : ℝ} (hq₀ : 0 < q₀) (hq : q₀ < q₁)
+    (hlow : ∀ i, E.endowment i 0 < x q₀ i 0)
+    (hhigh : ∀ i, x q₁ i 0 < E.endowment i 0) :
+    ∃ c, q₀ < c ∧ c < q₁ ∧ E.IsWalrasianEquilibrium (normalizedPrice c) (x c) ∧
+      ∑ i, x c i = ∑ i, E.endowment i ∧
+      ∀ t : ℝ, 0 < t → E.IsWalrasianEquilibrium (t • normalizedPrice c) (x c) := by
+  have hexhaust : ∀ q, 0 < q → ∀ i,
+      normalizedPrice q ⬝ᵥ x q i = normalizedPrice q ⬝ᵥ E.endowment i :=
+    fun q hq' i => dotProduct_eq_of_locallyNonsatiated (hLNS i) (hopt q hq' i)
+  have hpos : 0 < ∑ i, (x q₀ i 0 - E.endowment i 0) := by
+    have := Finset.sum_lt_sum_of_nonempty (f := fun _ : I => (0 : ℝ))
+      (g := fun i => x q₀ i 0 - E.endowment i 0) Finset.univ_nonempty
+      fun i _ => sub_pos.mpr (hlow i)
+    simpa using this
+  have hneg : ∑ i, (x q₁ i 0 - E.endowment i 0) < 0 := by
+    have := Finset.sum_lt_sum_of_nonempty (g := fun _ : I => (0 : ℝ))
+      (f := fun i => x q₁ i 0 - E.endowment i 0) Finset.univ_nonempty
+      fun i _ => sub_neg.mpr (hhigh i)
+    simpa using this
+  have hcontZ : ContinuousOn (fun q => ∑ i, (x q i 0 - E.endowment i 0)) (Set.Icc q₀ q₁) := by
+    apply continuousOn_finsetSum Finset.univ
+    intro i _
+    have hsub : Set.Icc q₀ q₁ ⊆ Set.Ioi 0 := fun q hq' => hq₀.trans_le hq'.1
+    exact ((hcont0 i).mono hsub).sub continuousOn_const
+  exact exists_isWalrasianEquilibrium_of_sign_change_aux E x hopt hexhaust hq₀ hq hcontZ hpos hneg
+
+/-- **Two-good existence, source form with monotone preferences.** As
+`exists_isWalrasianEquilibrium_of_individual_signs`, with local nonsatiation replaced by
+monotonicity on the nonnegative orthant: a bundle larger in every good is strictly preferred
+(the monotonicity assumed in Osborne and Rubinstein, §10.1, implies this). -/
+theorem exists_isWalrasianEquilibrium_of_individual_signs_of_monotone [Fintype I] [Nonempty I]
+    (E : ExchangeEconomy I (Fin 2))
+    (hmono : ∀ i, ∀ y y' : Fin 2 → ℝ, 0 ≤ y → (∀ l, y l < y' l) →
+      E.utility i y < E.utility i y')
+    (x : ℝ → I → Fin 2 → ℝ)
+    (hopt : ∀ q, 0 < q → ∀ i,
+      _root_.Economics.Consumer.IsMarshallianDemand (E.utility i) {z | 0 ≤ z}
+        (normalizedPrice q) (normalizedPrice q ⬝ᵥ E.endowment i) (x q i))
+    (hcont0 : ∀ i, ContinuousOn (fun q => x q i 0) (Set.Ioi 0))
+    {q₀ q₁ : ℝ} (hq₀ : 0 < q₀) (hq : q₀ < q₁)
+    (hlow : ∀ i, E.endowment i 0 < x q₀ i 0)
+    (hhigh : ∀ i, x q₁ i 0 < E.endowment i 0) :
+    ∃ c, q₀ < c ∧ c < q₁ ∧ E.IsWalrasianEquilibrium (normalizedPrice c) (x c) ∧
+      ∑ i, x c i = ∑ i, E.endowment i ∧
+      ∀ t : ℝ, 0 < t → E.IsWalrasianEquilibrium (t • normalizedPrice c) (x c) :=
+  E.exists_isWalrasianEquilibrium_of_individual_signs
+    (fun i => locallyNonsatiated_of_lt_of_forall_lt (hmono i)) x hopt hcont0 hq₀ hq hlow
+    hhigh
 
 end ExchangeEconomy
 
