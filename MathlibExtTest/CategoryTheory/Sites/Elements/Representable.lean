@@ -15,7 +15,7 @@ import MathlibExt.CategoryTheory.Sites.Elements.Representable
 
 The clients use a representation in a value universe independent of the morphism universe of the
 base, compare the topology with `J.over X`, transport sheaves with values in an arbitrary category,
-and specialize the slice equivalence to the Yoneda sheaf of a subcanonical site, whose fibres are
+and specialize the slice equivalence to the Yoneda sheaf of a subcanonical site, whose fibers are
 read at actual arrows to the base.
 -/
 
@@ -125,7 +125,7 @@ example (F : Sheaf (J.over X) (Type w)) (Y : Cᵒᵖ) :
 
 end Sheaf
 
--- On a subcanonical site the Yoneda sheaf of `X` is represented by the identity, and the fibre of
+-- On a subcanonical site the Yoneda sheaf of `X` is represented by the identity, and the fiber of
 -- `M` over an arrow `f : Y ⟶ X` is the sections of `M.left` over `Y` lying over `f`.
 example [J.Subcanonical] (X : C) :
     Over (J.yoneda.obj X) ≌ Sheaf (J.over X) (Type v) :=

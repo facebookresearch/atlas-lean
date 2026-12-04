@@ -5,6 +5,16 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`Mathlib/CategoryTheory/Sites/Over.lean` (Mathlib):
+Copyright (c) 2023 Joël Riou. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Joël Riou
+-/
+
 module
 
 public import Mathlib.CategoryTheory.Sites.CoverLifting
@@ -28,6 +38,17 @@ the universes is assumed. For a representable `A` this topology corresponds to t
 The projection `(Functor.Elements.π A).leftOp : A.Elementsᵒᵖ ⥤ C` and, for `p : B ⟶ A`,
 `(NatTrans.mapElements p).op` are continuous and cocontinuous, so precomposition along them is
 `Functor.sheafPushforwardContinuous` for sheaves with values in any category.
+
+The sieve comparison, the topology and the lemmas on covers, continuity and cocontinuity follow
+Mathlib's `Sieve.overEquiv`, `GrothendieckTopology.over` and its lemmas for `Over.forget` and
+`Over.map` in `Mathlib/CategoryTheory/Sites/Over.lean`.
+
+## References
+
+* [Stacks Project, Lemma 7.30.3 (Tag 0791)](https://stacks.math.columbia.edu/tag/0791): for a
+  sheaf `F` on a site, the site `C/F` of pairs `(U, s)` with `s ∈ F(U)`, whose coverings are the
+  families whose images are coverings of `C`, and the continuity and cocontinuity of its
+  projection to `C`. This file works with Grothendieck topologies and any presheaf `A`.
 -/
 
 @[expose] public section

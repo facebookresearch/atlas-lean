@@ -20,8 +20,8 @@ so precomposition along it is Mathlib's
 `(NatTrans.mapElements a.hom).op.sheafPushforwardContinuous (Type w) _ _`. Under the equivalences
 `Sheaf.overEquivElements`, this reindexing is the pullback `Over.pullback a : Over A ⥤ Over D`:
 
-* `Sheaf.pullbackFibreEquiv` identifies the fibre of `pullback.snd M.hom a` over `(X, d)` with
-  the fibre of `M.hom` over `(X, a.hom.app X d)` by the first projection;
+* `Sheaf.pullbackFiberEquiv` identifies the fiber of `pullback.snd M.hom a` over `(X, d)` with
+  the fiber of `M.hom` over `(X, a.hom.app X d)` by the first projection;
 * `Sheaf.overPullbackElementsIso a` is the resulting natural isomorphism, and it is coherent with
   Mathlib's `Over.pullbackId` and `Over.pullbackComp` (`Sheaf.overPullbackElementsIso_id` and
   `Sheaf.overPullbackElementsIso_comp`);
@@ -34,6 +34,12 @@ sheaf on the site of elements to its total sheaf.
 
 The universes of `C` and the value universe `w` are independent, and no sheafification or size
 condition is assumed.
+
+## References
+
+* [Stacks Project, Lemma 7.30.6 (Tag 04IR)](https://stacks.math.columbia.edu/tag/04IR): for a
+  morphism of sheaves `s : G → F`, the localization of `Sh(C)/F` at `G → F` sends `H → F` to
+  `H ×_F G → G`, and its left adjoint sends `E → G` to its composite with `s`.
 -/
 
 @[expose] public section
@@ -99,14 +105,16 @@ lemma pullbackObj_ext {z z' : (pullback f g).obj.obj Y}
 
 end PullbackObj
 
+section Pullback
+
 variable (a : D ⟶ A)
 
 /-- For `a : D ⟶ A` in `Sheaf J (Type w)`, `M : Over A` and an element `U = (X, d)` of `D.obj`,
-the bijection between the fibre of `pullback.snd M.hom a` over `(X, d)` and the fibre of `M.hom`
+the bijection between the fiber of `pullback.snd M.hom a` over `(X, d)` and the fiber of `M.hom`
 over `(X, a.hom.app X d)`. It sends `z` to `(pullback.fst M.hom a).hom.app X z`; its inverse sends
 `m` to the point `(pullbackObjEquiv M.hom a X).symm ⟨(m, d), _⟩` of the pullback, whose first and
 second projections are `m` and `d`. -/
-noncomputable def pullbackFibreEquiv (M : Over A) (U : D.obj.Elementsᵒᵖ) :
+noncomputable def pullbackFiberEquiv (M : Over A) (U : D.obj.Elementsᵒᵖ) :
     {z : (pullback M.hom a).obj.obj U.unop.obj //
         (pullback.snd M.hom a).hom.app U.unop.obj z = U.unop.val} ≃
       {m : M.left.obj.obj U.unop.obj //
@@ -120,37 +128,37 @@ noncomputable def pullbackFibreEquiv (M : Over A) (U : D.obj.Elementsᵒᵖ) :
     ((snd_pullbackObjEquiv_symm_apply _ _ _ _).trans z.2.symm))
   right_inv _ := Subtype.ext (fst_pullbackObjEquiv_symm_apply _ _ _ _)
 
-/-- The bijection `pullbackFibreEquiv a M U` sends `z` to `(pullback.fst M.hom a).hom.app X z`. -/
+/-- The bijection `pullbackFiberEquiv a M U` sends `z` to `(pullback.fst M.hom a).hom.app X z`. -/
 @[simp]
-lemma pullbackFibreEquiv_apply_coe (M : Over A) (U : D.obj.Elementsᵒᵖ)
+lemma pullbackFiberEquiv_apply_coe (M : Over A) (U : D.obj.Elementsᵒᵖ)
     (z : {z : (pullback M.hom a).obj.obj U.unop.obj //
       (pullback.snd M.hom a).hom.app U.unop.obj z = U.unop.val}) :
-    (pullbackFibreEquiv a M U z).1 = (pullback.fst M.hom a).hom.app U.unop.obj z.1 :=
+    (pullbackFiberEquiv a M U z).1 = (pullback.fst M.hom a).hom.app U.unop.obj z.1 :=
   rfl
 
-/-- The inverse of `pullbackFibreEquiv a M U` sends `m` to a point of the pullback whose first
+/-- The inverse of `pullbackFiberEquiv a M U` sends `m` to a point of the pullback whose first
 projection is `m`. -/
 @[simp]
-lemma fst_pullbackFibreEquiv_symm_apply_coe (M : Over A) (U : D.obj.Elementsᵒᵖ)
+lemma fst_pullbackFiberEquiv_symm_apply_coe (M : Over A) (U : D.obj.Elementsᵒᵖ)
     (m : {m : M.left.obj.obj U.unop.obj //
       M.hom.hom.app U.unop.obj m = a.hom.app U.unop.obj U.unop.val}) :
-    (pullback.fst M.hom a).hom.app U.unop.obj ((pullbackFibreEquiv a M U).symm m).1 = m.1 :=
+    (pullback.fst M.hom a).hom.app U.unop.obj ((pullbackFiberEquiv a M U).symm m).1 = m.1 :=
   fst_pullbackObjEquiv_symm_apply _ _ _ _
 
-/-- The inverse of `pullbackFibreEquiv a M U` sends `m` to a point of the pullback whose second
+/-- The inverse of `pullbackFiberEquiv a M U` sends `m` to a point of the pullback whose second
 projection is the element `U.unop.val` of `D`. -/
 @[simp]
-lemma snd_pullbackFibreEquiv_symm_apply_coe (M : Over A) (U : D.obj.Elementsᵒᵖ)
+lemma snd_pullbackFiberEquiv_symm_apply_coe (M : Over A) (U : D.obj.Elementsᵒᵖ)
     (m : {m : M.left.obj.obj U.unop.obj //
       M.hom.hom.app U.unop.obj m = a.hom.app U.unop.obj U.unop.val}) :
-    (pullback.snd M.hom a).hom.app U.unop.obj ((pullbackFibreEquiv a M U).symm m).1 =
+    (pullback.snd M.hom a).hom.app U.unop.obj ((pullbackFiberEquiv a M U).symm m).1 =
       U.unop.val :=
   snd_pullbackObjEquiv_symm_apply _ _ _ _
 
 /-- For `a : D ⟶ A` in `Sheaf J (Type w)`, the natural isomorphism
 `Over.pullback a ⋙ (overEquivElements D).functor ≅ (overEquivElements A).functor ⋙ R`, where
 `R = (NatTrans.mapElements a.hom).op.sheafPushforwardContinuous (Type w) _ _` precomposes with
-`(X, d) ↦ (X, a.hom.app X d)`. Its component at `M` and `(X, d)` is `pullbackFibreEquiv a M`:
+`(X, d) ↦ (X, a.hom.app X d)`. Its component at `M` and `(X, d)` is `pullbackFiberEquiv a M`:
 the first projection of the pullback, with inverse given by the pullback point with projections
 `m` and `d`. -/
 noncomputable def overPullbackElementsIso :
@@ -159,7 +167,7 @@ noncomputable def overPullbackElementsIso :
         (Type w) (J.elements D.obj) (J.elements A.obj) :=
   NatIso.ofComponents
     (fun M ↦ ObjectProperty.isoMk _ (NatIso.ofComponents
-      (fun U ↦ (pullbackFibreEquiv a M U.unop).toIso)
+      (fun U ↦ (pullbackFiberEquiv a M U.unop).toIso)
       (fun {U V} g ↦ by
         apply ConcreteCategory.hom_ext
         intro z
@@ -178,15 +186,15 @@ noncomputable def overPullbackElementsIso :
       exact congrArg (fun q ↦ q.hom.app U.unop.unop.obj z.1) h)
 
 /-- The component of `overPullbackElementsIso a` at `M` and `(X, d)` is
-`pullbackFibreEquiv a M (X, d)`. -/
+`pullbackFiberEquiv a M (X, d)`. -/
 lemma overPullbackElementsIso_hom_app_hom_app (M : Over A) (U : D.obj.Elementsᵒᵖ) :
-    ((overPullbackElementsIso a).hom.app M).hom.app (op U) = (pullbackFibreEquiv a M U).toIso.hom :=
+    ((overPullbackElementsIso a).hom.app M).hom.app (op U) = (pullbackFiberEquiv a M U).toIso.hom :=
   rfl
 
 /-- The inverse of `overPullbackElementsIso a` at `M` and `(X, d)` is the inverse of
-`pullbackFibreEquiv a M (X, d)`. -/
+`pullbackFiberEquiv a M (X, d)`. -/
 lemma overPullbackElementsIso_inv_app_hom_app (M : Over A) (U : D.obj.Elementsᵒᵖ) :
-    ((overPullbackElementsIso a).inv.app M).hom.app (op U) = (pullbackFibreEquiv a M U).toIso.inv :=
+    ((overPullbackElementsIso a).inv.app M).hom.app (op U) = (pullbackFiberEquiv a M U).toIso.inv :=
   rfl
 
 /-- Identity law: the component of `overPullbackElementsIso (𝟙 A)` at `M`, followed by Mathlib's
@@ -206,7 +214,29 @@ theorem overPullbackElementsIso_id (M : Over A) :
   apply Subtype.ext
   exact (congrArg (fun q ↦ q.hom.app U.unop.unop.obj z.1) (Over.pullbackId_hom_app_left M)).symm
 
-variable {E : Sheaf J (Type w)} (b : E ⟶ D)
+/-- For `a : D ⟶ A` in `Sheaf J (Type w)`, the adjunction whose right adjoint is the reindexing
+`(NatTrans.mapElements a.hom).op.sheafPushforwardContinuous (Type w) _ _` and whose left adjoint is
+`(overEquivElements D).inverse ⋙ Over.map a ⋙ (overEquivElements A).functor`: a sheaf `F` on the
+site of elements of `D` goes to the fibers over the elements of `A` of the total sheaf of `F` mapped
+to `A` by `a`. It is obtained from `Over.mapPullbackAdj a` through the two equivalences and
+`overPullbackElementsIso a`. -/
+noncomputable def elementsReindexAdjunction :
+    (overEquivElements D).inverse ⋙ Over.map a ⋙ (overEquivElements A).functor ⊣
+      (NatTrans.mapElements a.hom).op.sheafPushforwardContinuous (Type w) (J.elements D.obj)
+        (J.elements A.obj) :=
+  (((overEquivElements D).symm.toAdjunction.comp (Over.mapPullbackAdj a)).comp
+    (overEquivElements A).toAdjunction).ofNatIsoRight
+    (Iso.inverseCompIso (overPullbackElementsIso a))
+
+instance : ((NatTrans.mapElements a.hom).op.sheafPushforwardContinuous (Type w) (J.elements D.obj)
+    (J.elements A.obj)).IsRightAdjoint :=
+  (elementsReindexAdjunction a).isRightAdjoint
+
+end Pullback
+
+section Composition
+
+variable {E : Sheaf J (Type w)} (b : E ⟶ D) (a : D ⟶ A)
 
 /-- Composition law: for `b : E ⟶ D` and `a : D ⟶ A`, the image of
 `(Over.pullbackComp b a).hom.app M` followed by the component of `overPullbackElementsIso b` at
@@ -231,23 +261,7 @@ theorem overPullbackElementsIso_comp (M : Over A) :
   apply Subtype.ext
   exact congrArg (fun q ↦ q.hom.app U.unop.unop.obj z.1) (Over.pullbackComp_hom_app_fst_fst b a M)
 
-/-- For `a : D ⟶ A` in `Sheaf J (Type w)`, the adjunction whose right adjoint is the reindexing
-`(NatTrans.mapElements a.hom).op.sheafPushforwardContinuous (Type w) _ _` and whose left adjoint is
-`(overEquivElements D).inverse ⋙ Over.map a ⋙ (overEquivElements A).functor`: a sheaf `F` on the
-site of elements of `D` goes to the fibres over the elements of `A` of the total sheaf of `F` mapped
-to `A` by `a`. It is obtained from `Over.mapPullbackAdj a` through the two equivalences and
-`overPullbackElementsIso a`. -/
-noncomputable def elementsReindexAdjunction :
-    (overEquivElements D).inverse ⋙ Over.map a ⋙ (overEquivElements A).functor ⊣
-      (NatTrans.mapElements a.hom).op.sheafPushforwardContinuous (Type w) (J.elements D.obj)
-        (J.elements A.obj) :=
-  (((overEquivElements D).symm.toAdjunction.comp (Over.mapPullbackAdj a)).comp
-    (overEquivElements A).toAdjunction).ofNatIsoRight
-    (Iso.inverseCompIso (overPullbackElementsIso a))
-
-instance : ((NatTrans.mapElements a.hom).op.sheafPushforwardContinuous (Type w) (J.elements D.obj)
-    (J.elements A.obj)).IsRightAdjoint :=
-  (elementsReindexAdjunction a).isRightAdjoint
+end Composition
 
 section Restriction
 
