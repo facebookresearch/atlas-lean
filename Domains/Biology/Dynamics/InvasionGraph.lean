@@ -49,6 +49,9 @@ species `i` at `μ` is `r_i(μ) = ∫ f_i dμ` (`growthRate`).
 ## Main definitions
 
 * `EcologicalModel`: the per-capita growth rates `f`, the auxiliary field `g` and the set `Y`.
+* `EcologicalModel.K`, `EcologicalModel.field`, `EcologicalModel.density`,
+  `EcologicalModel.face`, `EcologicalModel.extinctionSet`: the state space `K`, the vector field
+  of the equations, the densities `x_i`, the faces `F(S)` and the extinction set `K₀`.
 * `EcologicalModel.IsSolutionSemiflow`: a semiflow on `K` whose orbits solve the equations.
 * `EcologicalModel.speciesSupport`, `EcologicalModel.growthRate`: the species support `S(μ)` and
   the growth rates `r_i(μ)`.
@@ -124,15 +127,27 @@ namespace EcologicalModel
 
 variable {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (m : EcologicalModel n E)
 
--- The state space `K = [0, ∞)ⁿ × Y`.
+/-- **State space of the ecological equations.** `K = [0, ∞)ⁿ × Y`: the states `z = (x, y)` with
+`x : Fin n → ℝ` having nonnegative coordinates and `y ∈ Y`, as a subset of `(Fin n → ℝ) × E`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.1 (the state
+space `K = [0, ∞)ⁿ × Y`). -/
 def K : Set ((Fin n → ℝ) × E) :=
   (univ.pi fun _ => Ici 0) ×ˢ m.Y
 
--- The vector field `z ↦ ((x_i f_i(z))_i, g(z))` of the ecological equations.
+/-- **Vector field of the ecological equations.** The right-hand side of the equations
+`dx_i/dt = x_i f_i(z)`, `dy/dt = g(z)`: for `z = (x, y)` in `(Fin n → ℝ) × E`,
+`field z = ((x_i f_i(z))_i, g(z))`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.1, model (1). -/
 def field (z : (Fin n → ℝ) × E) : (Fin n → ℝ) × E :=
   (fun i => z.1 i * m.f i z, m.g z)
 
--- The density `x_i` of species `i` at a state `z ∈ K`.
+/-- **Species density in the ecological state space.** The density `x_i` of species `i` at a
+state `z = (x, y) ∈ K`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.1, model (1)
+(the densities `x_i` of the species `i ∈ [n]`). -/
 def density (i : Fin n) (z : m.K) : ℝ :=
   (z : (Fin n → ℝ) × E).1 i
 
@@ -148,11 +163,20 @@ def IsSolutionSemiflow (Φ : Flow ℝ≥0 m.K) : Prop :=
     HasDerivWithinAt (fun s : ℝ => ((Φ s.toNNReal z : m.K) : (Fin n → ℝ) × E))
       (m.field (Φ t.toNNReal z)) (Ici 0) t
 
--- The face `F(S) = {z ∈ K | x_j > 0 ↔ j ∈ S}` of the species set `S`.
+/-- **Face of a species set in the ecological state space.** For `S ⊆ [n]`,
+`F(S) = {z ∈ K | x_j > 0 ↔ j ∈ S}`: the states at which exactly the species of `S` have positive
+density.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 (the open face
+`F(S)` of `K`). -/
 def face (S : Finset (Fin n)) : Set m.K :=
   {z | ∀ j, 0 < m.density j z ↔ j ∈ S}
 
--- The extinction set `K₀ = {z ∈ K | ∏ x_i = 0}`.
+/-- **Extinction set of the ecological equations.** `K₀ = {z ∈ K | ∏ x_i = 0}`: the states at
+which the density of at least one species is zero.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.1 (the extinction
+set `K₀`). -/
 def extinctionSet : Set m.K :=
   {z | ∏ i, m.density i z = 0}
 
