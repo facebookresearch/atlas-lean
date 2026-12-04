@@ -39,14 +39,17 @@ such as `ℝ^d`, for derivatives.
 * `clipTerm_eq_ite`: for `ε ≥ 0`, each term `min (r Â) (clip (r, 1 - ε, 1 + ε) Â)` equals
   `(1 - ε) Â` when `r ≤ 1 - ε` and `Â < 0`, equals `(1 + ε) Â` when `r ≥ 1 + ε` and `Â > 0`, and
   equals `r Â` otherwise.
-* `eventually_clipTerm_ratio_eq_and_hasFDerivAt`: where one of the first two cases holds with
-  strict inequality at `θ₀` and `θ ↦ r_t(θ)` is continuous at `θ₀`, the term is constant near
-  `θ₀`, so its derivative at `θ₀` is zero.
-* `ae_forall_pos_of_map_eq_compProd`: if each action `a_t` is drawn, given the state `s_t`, from
-  the law with mass function or density `π_θold(· | s_t)` with respect to a reference measure
-  (the counting measure on a finite set, or Lebesgue measure on `ℝ^m`), then almost surely
-  `π_θold(a_t | s_t) > 0` for every `t`, since a mass function or a density vanishes only on a set
-  of probability zero.
+* `eventually_clipTerm_ratio_eq_and_hasFDerivAt`: for `ε ≥ 0`, where one of the first two cases
+  holds with strict inequality at `θ₀` and `θ ↦ r_t(θ)` is continuous at `θ₀`, the term is
+  constant near `θ₀`, so it has derivative `0` at `θ₀`.
+* `ae_forall_pos_of_map_eq_compProd`: for a jointly measurable old-policy mass or density
+  `(s, a) ↦ π θold s a`, a reference measure `ν` on the actions (the counting measure on a finite
+  set, or Lebesgue measure on `ℝ^m`) and a kernel `κ` such that `κ s` has density
+  `a ↦ max (π θold s a) 0` with respect to `ν`, if each measurable pair `(s_t, a_t)` has joint law
+  `μ_t ⊗ κ` for a measure `μ_t` on the states (for a probability measure and a Markov kernel, the
+  action is drawn from `π_θold(· | s_t)` given the state), then for almost every outcome
+  `π_θold(a_t | s_t) > 0` for every `t`, since a mass function or a density vanishes only on a null
+  set of the measure it defines.
 
 ## Further results
 
@@ -55,9 +58,10 @@ such as `ℝ^d`, for derivatives.
 * `ratio_self`: `r_t(θold) = 1` when `π_θold(a_t | s_t) ≠ 0`.
 * `clippedSurrogate_le_conservativeSurrogate`, `clippedSurrogate_self`,
   `clippedSurrogate_eventuallyEq` and `hasFDerivAt_clippedSurrogate_iff`: each term is at most
-  `r_t(θ) Â_t`, so `L^CLIP ≤ L^CPI`; when every `π_θold(a_t | s_t)` is nonzero, the two agree at
-  `θold` and, for `ε > 0` and ratios continuous at `θold`, on a neighbourhood of `θold`, so they
-  have the same derivative there.
+  `r_t(θ) Â_t`, so `L^CLIP ≤ L^CPI`. When every `π_θold(a_t | s_t)` is nonzero, the two agree at
+  `θold` for `ε ≥ 0`; for `ε > 0` and ratios continuous at `θold`, they agree on a neighbourhood
+  of `θold`, so that, for every `D`, one has Fréchet derivative `D` at `θold` exactly when the
+  other does.
 
 Source: J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, *Proximal Policy
 Optimization Algorithms*, preprint, arXiv:1707.06347v2, 2017, Sections 2.1 and 3, equations (6)
@@ -134,9 +138,10 @@ theorem clipTerm_eq_ite {ε : ℝ} (hε : 0 ≤ ε) (r adv : ℝ) :
         exact mul_le_mul_of_nonpos_right hr' hadv
       · rw [max_eq_left hr.le, min_eq_left hr'.le]
 
--- Beyond the clipping range, with the matching sign of `Â`, a term is locally constant: if
--- `r : X → ℝ` is continuous at `x₀`, and `r x₀ < 1 - ε` with `Â < 0` or `r x₀ > 1 + ε` with
--- `Â > 0`, then `x ↦ clipTerm ε (r x) Â` takes its value at `x₀` on a neighbourhood of `x₀`.
+-- Beyond the clipping range, with the matching sign of `Â`, a term is locally constant: for
+-- `ε ≥ 0`, if `r : X → ℝ` is continuous at `x₀`, and `r x₀ < 1 - ε` with `Â < 0` or
+-- `r x₀ > 1 + ε` with `Â > 0`, then `x ↦ clipTerm ε (r x) Â` takes its value at `x₀` on a
+-- neighbourhood of `x₀`.
 theorem eventually_clipTerm_eq {X : Type*} [TopologicalSpace X] {r : X → ℝ} {x₀ : X}
     {ε adv : ℝ} (hε : 0 ≤ ε) (hr : ContinuousAt r x₀)
     (h : r x₀ < 1 - ε ∧ adv < 0 ∨ 1 + ε < r x₀ ∧ 0 < adv) :
@@ -221,8 +226,8 @@ theorem clippedSurrogate_eventuallyEq {X : Type*} [TopologicalSpace X] {π : X �
   filter_upwards [eventually_all.2 hlo, eventually_all.2 hhi] with θ h₁ h₂
   exact Finset.expect_congr rfl fun t _ => clipTerm_of_mem_Icc (h₁ t).le (h₂ t).le
 
--- Hence, in a real normed space, the two surrogates have the same derivative at `θold`: one of
--- them has derivative `D` there exactly when the other does.
+-- Hence, under the same hypotheses and in a real normed space, for every `D` one surrogate has
+-- Fréchet derivative `D` at `θold` exactly when the other does; neither need be differentiable.
 theorem hasFDerivAt_clippedSurrogate_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {π : E → S → A → ℝ} {θold : E} {s : T → S} {a : T → A} (adv : T → ℝ) {ε : ℝ} (hε : 0 < ε)
     (h : ∀ t, π θold (s t) (a t) ≠ 0) (hr : ∀ t, ContinuousAt (ratio π θold s a t) θold)
@@ -239,11 +244,11 @@ section Derivative
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **PPO clipped surrogate terms are locally constant beyond the clipping range.** Let $E$ be a
-real normed space, such as $\mathbb{R}^d$, let `π θ s a` be a real function of $\theta \in E$,
-standing for the probability mass or the density $\pi_\theta(a \mid s)$ of a policy, and let
-$\theta_{\mathrm{old}} \in E$, $\epsilon \ge 0$, and $t$ a timestep of a batch, with state $s_t$,
-action $a_t$ and real advantage estimate $\hat A_t$. Write
+/-- **PPO clipped terms are locally constant beyond the clipping range on the advantage's side.**
+Let $E$ be a real normed space, such as $\mathbb{R}^d$, let `π θ s a` be a real function of
+$\theta \in E$, standing for the probability mass or the density $\pi_\theta(a \mid s)$ of a
+policy, and let $\theta_{\mathrm{old}} \in E$, $\epsilon \ge 0$, and $t$ a timestep of a batch,
+with state $s_t$, action $a_t$ and real advantage estimate $\hat A_t$. Write
 $r_t(\theta) = \pi_\theta(a_t \mid s_t) / \pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)$, a quotient by
 $0$ being $0$, and $\ell_t(\theta) = \min(r_t(\theta) \hat A_t, c_t(\theta) \hat A_t)$ with
 $c_t(\theta) = \mathrm{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon)$ and
@@ -255,9 +260,10 @@ $\theta$ in a neighbourhood of $\theta_0$, and $\ell_t$ is differentiable at $\t
 derivative $0$.
 
 Source: Y. Wang, H. He and X. Tan, *Truly Proximal Policy Optimization*, Proceedings of the 35th
-Conference on Uncertainty in Artificial Intelligence (UAI 2019), PMLR 115, Section 4: under the
-clipping condition of equations (7a) and (7b), the gradient of the term with respect to $\theta$
-is zero. -/
+Conference on Uncertainty in Artificial Intelligence (UAI 2019), PMLR 115, Section 4, which states
+that the gradient of the term with respect to $\theta$ is zero under the clipping condition of
+equations (7a) and (7b), whose inequalities on the ratio are not strict; the theorem here takes
+$r_t(\theta_0)$ strictly outside the clipping range, as at an endpoint the term can have a kink. -/
 theorem eventually_clipTerm_ratio_eq_and_hasFDerivAt {π : E → S → A → ℝ} {θold θ₀ : E}
     {s : T → S} {a : T → A} {adv : T → ℝ} {ε : ℝ} {t : T} (hε : 0 ≤ ε)
     (hr : ContinuousAt (ratio π θold s a t) θ₀)
@@ -270,8 +276,9 @@ theorem eventually_clipTerm_ratio_eq_and_hasFDerivAt {π : E → S → A → ℝ
 
 end Derivative
 
--- In a real Hilbert space, such as `ℝ^d` (`EuclideanSpace ℝ (Fin d)`), the same term has
--- gradient `0` at `θ₀`.
+-- Under the same hypotheses (`ε ≥ 0`, `θ ↦ r_t(θ)` continuous at `θ₀`, and `r_t(θ₀) < 1 - ε` with
+-- `Â_t < 0` or `r_t(θ₀) > 1 + ε` with `Â_t > 0`), in a real Hilbert space such as `ℝ^d`
+-- (`EuclideanSpace ℝ (Fin d)`), the term has gradient `0` at `θ₀`.
 theorem hasGradientAt_clipTerm_ratio {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     [CompleteSpace F] {π : F → S → A → ℝ} {θold θ₀ : F} {s : T → S} {a : T → A} {adv : T → ℝ}
     {ε : ℝ} {t : T} (hε : 0 ≤ ε) (hr : ContinuousAt (ratio π θold s a t) θ₀)
@@ -289,15 +296,16 @@ variable [MeasurableSpace S] [MeasurableSpace A]
 $A$ be measurable spaces of states and actions, $\nu$ a measure on $A$ (such as the counting
 measure on a finite set, or Lebesgue measure on $\mathbb{R}^m$), `π θ s a` a real function standing
 for the probability mass or the density $\pi_\theta(a \mid s)$ of a policy, $\theta_{\mathrm{old}}$
-a parameter such that $(s, b) \mapsto \pi_{\theta_{\mathrm{old}}}(b \mid s)$ is measurable, and
-$\kappa$ a kernel from $S$ to $A$ such that, for every state $s$, $\kappa(s)$ is the measure with
-density $b \mapsto \max(\pi_{\theta_{\mathrm{old}}}(b \mid s), 0)$ with respect to $\nu$. Let $P$ be
-a measure on a measurable space $\Omega$ and, for each $t$ of a countable set, let
-$s_t : \Omega \to S$ and $a_t : \Omega \to A$ be measurable maps such that the image of $P$ under
-$\omega \mapsto (s_t(\omega), a_t(\omega))$ is $\mu_t \otimes \kappa$ for a measure $\mu_t$ on $S$,
-that is, the action is drawn from $\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t)$. Then for
-$P$-almost every $\omega$, $\pi_{\theta_{\mathrm{old}}}(a_t(\omega) \mid s_t(\omega)) > 0$ for every
-$t$.
+a parameter such that $(s, b) \mapsto \pi_{\theta_{\mathrm{old}}}(b \mid s)$ is jointly
+measurable, and $\kappa$ a kernel from $S$ to $A$ such that, for every state $s$, $\kappa(s)$ is
+the measure with density $b \mapsto \max(\pi_{\theta_{\mathrm{old}}}(b \mid s), 0)$ with respect
+to $\nu$. Let $P$ be a measure on a measurable space $\Omega$ and, for each $t$ of a countable set,
+let $s_t : \Omega \to S$ and $a_t : \Omega \to A$ be measurable maps such that the image of $P$
+under $\omega \mapsto (s_t(\omega), a_t(\omega))$ is the composition-product $\mu_t \otimes \kappa$
+of a measure $\mu_t$ on $S$ with $\kappa$; when $P$ is a probability measure and $\kappa$ a Markov
+kernel, this says that, given $s_t$, the action $a_t$ is drawn from
+$\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t)$. Then for $P$-almost every $\omega$,
+$\pi_{\theta_{\mathrm{old}}}(a_t(\omega) \mid s_t(\omega)) > 0$ for every $t$.
 
 Source: Y. Wang, H. He and X. Tan, *Truly Proximal Policy Optimization*, Proceedings of the 35th
 Conference on Uncertainty in Artificial Intelligence (UAI 2019), PMLR 115, Section 4, which samples
@@ -313,8 +321,8 @@ theorem ae_forall_pos_of_map_eq_compProd {Ω : Type*} [MeasurableSpace Ω] {P : 
   refine ae_all_iff.2 fun t => ?_
   have hset : MeasurableSet {q : S × A | 0 < π θold q.1 q.2} :=
     measurableSet_lt measurable_const hπ
-  -- A mass function or a density vanishes only on a set of probability zero: almost every
-  -- action drawn from `κ x` has `π_θold(· | x) > 0`.
+  -- A mass function or a density vanishes only on a null set of the measure it defines:
+  -- `κ x`-almost every action `b` has `π_θold(b | x) > 0`.
   have hjoint : ∀ᵐ q ∂(μ t ⊗ₘ κ), 0 < π θold q.1 q.2 :=
     Measure.ae_compProd_of_ae_ae hset <| ae_of_all _ fun x => by
       rw [hκ x]
