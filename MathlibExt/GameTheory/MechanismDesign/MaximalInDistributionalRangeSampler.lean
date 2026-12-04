@@ -142,7 +142,7 @@ independent of the own report. -/
 theorem realizedMechanism_isTruthfulInExpectation {μ : K → PMF A}
     {L : (ι → A → ℝ) → Set.range μ} (hL : IsMaximalInDistributionalRange (Set.range μ) L)
     {h : ι → (ι → A → ℝ) → ℝ} (hh : VCG.IndependentOfOwn h) :
-    (realizedMechanism μ L h).IsTruthfulInExpectation MaximalInRange.utility :=
+    (realizedMechanism μ L h).IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   isTruthfulInExpectation_realizedGroves hL hh _ (realizedMechanism_law μ L h) (by
     intro g hg r i
     rw [realizedMechanism, PMF.support_map] at hg
@@ -169,7 +169,7 @@ theorem expectedMechanism_law (μ : K → PMF A) (L : (ι → A → ℝ) → Set
 theorem expectedMechanism_isTruthfulInExpectation {μ : K → PMF A}
     {L : (ι → A → ℝ) → Set.range μ} (hL : IsMaximalInDistributionalRange (Set.range μ) L)
     {h : ι → (ι → A → ℝ) → ℝ} (hh : VCG.IndependentOfOwn h) :
-    (expectedMechanism μ L h).IsTruthfulInExpectation MaximalInRange.utility :=
+    (expectedMechanism μ L h).IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   isTruthfulInExpectation_expectedGroves hL hh _ (expectedMechanism_law μ L h) (by
     intro g hg r
     rw [expectedMechanism, PMF.support_map] at hg
@@ -210,7 +210,7 @@ noncomputable def argmaxMechanism [Nonempty K] (μ : K → PMF A) (h : ι → (�
 /-- **Every finite nonempty menu has a truthful-in-expectation MIDR sampler.** -/
 theorem argmaxMechanism_isTruthfulInExpectation [Nonempty K] (μ : K → PMF A)
     {h : ι → (ι → A → ℝ) → ℝ} (hh : VCG.IndependentOfOwn h) :
-    (argmaxMechanism μ h).IsTruthfulInExpectation MaximalInRange.utility :=
+    (argmaxMechanism μ h).IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   realizedMechanism_isTruthfulInExpectation (argmaxRule_isMaximalInDistributionalRange μ) hh
 
 end Mechanism
