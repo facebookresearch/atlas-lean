@@ -1,0 +1,22 @@
+{
+  "production_paths": [
+    "MathlibExt/Topology/Category/CGWH/Basic.lean",
+    "MathlibExt/Topology/Category/CGWH/Point.lean",
+    "MathlibExt/Topology/Category/PointedCGWH/Basic.lean",
+    "MathlibExt/Topology/Category/CompactlyGenerated/GeneratedByCounit.lean",
+    "MathlibExt/Topology/Category/CompactlyGenerated/Products.lean",
+    "MathlibExt/Topology/Category/CompactlyGenerated/CartesianClosed.lean",
+    "MathlibExt/Topology/Category/CompactlyGenerated/QuotientProduct.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/Topology/CompactlyGeneratedFoundations.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18676",
+  "public_sources": [
+    "N. P. Strickland, The category of CGWH spaces, notes on compactly generated spaces and products.",
+    "S. Mac Lane, Categories for the Working Mathematician, Chapter VII."
+  ],
+  "source_credit": "Original topological model-category formalization contributors; author credits, native maps and hypotheses retained.",
+  "proof_scope": "Explicit same-carrier-universe products, their compact-generation counit and comparison maps, compact-open internal Homs and quotient products; native weak-Hausdorff carriers, terminal point and pointed undercategory.",
+  "validation": "Focused Lean 4.36 kernel checks for seven production modules and the importing client; 45 full declaration types and axiom readbacks use standard axioms only. One thread, 8GiB, 200k heartbeats. No whole local build or independent local review."
+}
