@@ -17,6 +17,10 @@ Endpoint evaluation is a categorical fibration by the endpoint restriction crite
 - [Categorical fibrations are inner fibrations with equivalence lifting](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/model-structures-and-fibrations/categorical-fibration-criterion.md)
 
 
+## Expansion
+
+- Prove that endpoint restriction D^Δ1→D×D is a categorical fibration, then compare its pullback between Joyal-fibrant objects with the infinity-categorical pullback. The general categorical-fibration criterion is a separate input.
+
 ## Sources
 
 - Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018),203–409; [published article](https://doi.org/10.4310/ACTA.2018.v221.n2.a1) and [checked PDF](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), PropositionII.1.5(i), pp242–243; proof cites HTT Corollaries2.3.2.5 and2.4.6.5.

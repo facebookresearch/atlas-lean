@@ -7,7 +7,7 @@ $$
  =\{f:\Gamma_n\to\Gamma_m\mid f\text{ is nondecreasing and }f(x+1)=f(x)+1\}.
 $$
 
-Identities and composition are those of functions. Using all periodic ordered integer translation sets isomorphic to some $\Gamma_n$ gives an equivalent category. Translation of a morphism is $\sigma(f)=f+1$; it is the central natural automorphism of the identity whose component on each torsor is translation by one.
+Identities and composition are those of functions. Using all periodic ordered integer translation sets isomorphic to some $\Gamma_n$ gives an equivalent category. Translation of a morphism is $\sigma(f)=f+1$; it is the central natural automorphism of the identity whose component on each periodic ordered translation object is translation by one.
 
 ## Construction
 

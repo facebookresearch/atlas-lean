@@ -19,6 +19,10 @@ Mapping into the arrow infinity-category gives a homotopy pullback over the two 
 - [The inserter square is a homotopy pullback](lax-equalizer-homotopy-pullback.md)
 
 
+## Expansion
+
+- Construct the right-mapping-space comparison for the inserter and prove the arrow-endpoint restriction is a Kan fibration. Transfer that actual model pullback to the full derived mapping-space equalizer.
+
 ## Sources
 
 - Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018),203–409; [published article](https://doi.org/10.4310/ACTA.2018.v221.n2.a1) and [checked PDF](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), PropositionII.1.5(ii), pp242–243, complete mapping-space pullback proof.
