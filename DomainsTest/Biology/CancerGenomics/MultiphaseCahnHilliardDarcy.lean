@@ -348,4 +348,68 @@ example (t : ℝ) (x : Fin 1 → ℝ) : 0 ≤ dissipation heteroclinicModel hete
       Matrix.one_apply_eq, one_mul]
     exact mul_self_nonneg _
 
+/-! ### The free energy and the terms of its balance -/
+
+/-- The witness has no source power and no volume-change power. -/
+example (t : ℝ) (x : Fin 1 → ℝ) :
+    sourcePower heteroclinicModel heteroclinicState t x = 0 ∧
+      volumeChangePower heteroclinicModel heteroclinicState t x = 0 := by
+  constructor <;> simp [sourcePower, volumeChangePower, heteroclinicModel]
+
+/-- At the centre of the interface the free-energy density of the witness is
+`Ψ + a = 1/4 + 1/4`. -/
+example (t : ℝ) : energyDensity heteroclinicModel heteroclinicState t 0 = 1 / 2 := by
+  obtain ⟨g0, g1⟩ := spatialGrad_heteroclinic t 0
+  have hr : deriv interfaceProfile 0 ^ 2 = 1 / 2 := by
+    have h := deriv_interfaceProfile_sq 0
+    rw [interfaceProfile_zero, twoPhasePotential] at h
+    norm_num at h
+    linarith
+  simp only [energyDensity, heteroclinicModel, twoPhaseGradientEnergy, Finset.univ_unique,
+    Fin.default_eq_zero, Finset.sum_singleton, g0, g1, Pi.zero_apply]
+  simp only [heteroclinicState, productPotential, twoPhaseState, Pi.zero_apply,
+    interfaceProfile_zero, Matrix.cons_val_zero, Matrix.cons_val_one]
+  linear_combination (1 / 2 : ℝ) * hr
+
+/-- The uniform mixture `φ = (1/2, 1/2)`, with zero velocity, pressure and nutrient and
+`μ = (1, 1)`. -/
+noncomputable def uniformState : State 2 1 1 where
+  v := fun _ _ _ => 0
+  p := fun _ _ => 0
+  φ := fun _ _ => ![1 / 2, 1 / 2]
+  μ := fun _ _ _ => 1
+  σ := fun _ _ _ => 0
+
+/-- The free energy of the uniform mixture on the unit interval is `Ψ(1/2, 1/2) = 1/4`. -/
+example (t : ℝ) : freeEnergy heteroclinicModel uniformState (Set.Icc 0 1) t = 1 / 4 := by
+  have he : ∀ x, energyDensity heteroclinicModel uniformState t x = 1 / 4 := by
+    intro x
+    simp only [energyDensity, heteroclinicModel, uniformState, productPotential,
+      twoPhaseGradientEnergy, spatialGrad, partialDeriv_const', Matrix.cons_val_zero,
+      Matrix.cons_val_one]
+    norm_num
+  simp only [freeEnergy, he, MeasureTheory.setIntegral_const, smul_eq_mul]
+  rw [MeasureTheory.Measure.real, Real.volume_Icc_pi_toReal zero_le_one]
+  norm_num
+
+/-- The model `heteroclinicModel` with chemical energy `σ²/2` and unit nutrient supply
+`S = 1`. -/
+noncomputable def supplyModel : Model 2 1 1 :=
+  { heteroclinicModel with
+    N := twoPhaseChemicalEnergy 1 0
+    S := fun _ _ _ => 1
+    contDiff_N := by
+      unfold twoPhaseChemicalEnergy
+      fun_prop }
+
+/-- The uniform mixture with nutrient density `σ = 2`. -/
+noncomputable def nutrientState : State 2 1 1 := { uniformState with σ := fun _ _ _ => 2 }
+
+/-- With unit supply and `N_σ = σ = 2`, the source power is `+ S · N_σ = 2`. -/
+example (t : ℝ) (x : Fin 1 → ℝ) : sourcePower supplyModel nutrientState t x = 2 := by
+  have h := chemSpecies_twoPhaseChemicalEnergy 1 0 (nutrientState.φ t x) (nutrientState.σ t x)
+  simp only [sourcePower, speciesPot, supplyModel, heteroclinicModel, Finset.univ_unique,
+    Fin.default_eq_zero, Finset.sum_singleton, h, one_mul]
+  simp [nutrientState]
+
 end DomainsTest.Biology.CancerGenomics.MultiphaseCahnHilliardDarcy

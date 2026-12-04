@@ -41,7 +41,9 @@ $\gamma = \int_{-1}^1 \sqrt{2 \tilde\Psi(s)}\,ds$, and the pointwise interface c
 (3.36) and (3.38) on one-sided traces. It proves the reductions of the potential and the
 mobility tensor, the profile equation $\phi'' = \tilde\Psi'(\phi)$ with its limits and
 equipartition, $\gamma = 2\sqrt 2 / 3$, and that the conditions (3.36) for these choices give
-(3.38).
+(3.38). The profile and the value of $\gamma$ are those of the gradient energy
+$a = |\nabla\varphi_1|^2 + |\nabla\varphi_2|^2$ of (2.44); the source's Assumption 3.1 takes
+$a = \frac12 \sum_i |\nabla\varphi_i|^2$ instead.
 
 Phase index `0` is the host phase $H$ (the source's phase 1) and index `1` the tumour phase $T$
 (the source's phase 2); the unit normal points from $H$ into $T$ and a jump is
@@ -286,7 +288,8 @@ $\phi(z) = \tanh(z / \sqrt 2)$ satisfies $\frac12 \phi'(z)^2 = \tilde\Psi(\phi(z
 double well $\tilde\Psi(s) = \frac14 (1 - s^2)^2$.
 
 Source: H. Garcke, K. F. Lam, R. Nürnberg, E. Sitka, Math. Models Methods Appl. Sci. 28 (2018),
-arXiv:1701.06656v1, Section 3.2.1, the equipartition identity before Eq. (3.14). -/
+arXiv:1701.06656v1, Section 3.3 (the computation of $\gamma$); the two-phase form, for the
+gradient energy (2.44), of the equipartition identity before Eq. (3.14). -/
 theorem deriv_interfaceProfile_sq (z : ℝ) :
     deriv interfaceProfile z ^ 2 / 2 = twoPhasePotential (interfaceProfile z) := by
   rw [(hasDerivAt_interfaceProfile z).deriv, twoPhasePotential, div_pow,
@@ -436,6 +439,9 @@ in $T$ and $\tilde\varphi = -1$ in $H$, and $[f]^T_H = f_T - f_H$:
 * $2 (-\mathcal V + v_H \cdot \nu) = [m(\tilde\varphi) \nabla\tilde\mu]^T_H \cdot \nu$;
 * $(-\mathcal V + v_H \cdot \nu) [\sigma]^T_H
   = \chi_\sigma [n(\tilde\varphi)\nabla\sigma]^T_H \cdot \nu$.
+
+With Lean's $x / 0 = 0$, the nutrient jump condition reads $[\sigma]^T_H = 0$ when
+$\chi_\sigma = 0$.
 
 Source: H. Garcke, K. F. Lam, R. Nürnberg, E. Sitka, Math. Models Methods Appl. Sci. 28 (2018),
 arXiv:1701.06656v1, Section 3.3, Eq. (3.38). -/
