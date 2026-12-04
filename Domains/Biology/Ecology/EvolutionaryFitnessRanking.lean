@@ -73,6 +73,10 @@ some neighbourhood of `w`: the source's proof bounds the quotient of presences b
 `α = μstar (O(w))`, which tends to `0` with `ε` only for finite `α`. `isSelected_compl` records the
 selection that the variational principle gives when the total presence does not tend to `0`.
 
+The other public lemmas, `Better.mono`, `better_of_eventually_eq_zero`, `StronglyBetter.better`,
+`StronglyBetter.mono_right`, `stronglyBetter_and_stronglyBetter_iff` and `Better.tendsto_zero`,
+support these proofs.
+
 ## References
 
 * O. Kuzenkov and A. Morozov, "Towards the construction of a mathematically rigorous framework
