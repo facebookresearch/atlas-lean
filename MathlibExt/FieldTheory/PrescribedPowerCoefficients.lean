@@ -47,10 +47,6 @@ private lemma power_add_remainder {R : Type*} [CommRing R] (x y : R) (q : ℕ) :
           simp only [pow_succ, Nat.cast_add, Nat.cast_one]
           ring
 
-private lemma polynomial_coeff_pow_zero {R : Type*} [CommRing R] (f : R[X]) (n : ℕ) :
-    (f ^ n).coeff 0 = f.coeff 0 ^ n :=
-  (Polynomial.constantCoeff (R := R)).map_pow f n
-
 private lemma polynomial_pow_perturb_low {R : Type*} [CommRing R]
     (f : R[X]) (c : R) (d n j : ℕ) (hj : j < d) :
     ((f + C c * X ^ d) ^ n).coeff j = (f ^ n).coeff j := by
@@ -73,7 +69,9 @@ private lemma polynomial_pow_perturb_at {R : Type*} [CommRing R]
     have hshift := coeff_mul_X_pow (((q + 1 : ℕ) : R[X]) * f ^ q * C c) d 0
     rw [zero_add] at hshift
     rw [hshift]
-    simp only [mul_coeff_zero, polynomial_coeff_pow_zero, coeff_C_zero, natCast_coeff_zero]
+    have hpow : (f ^ q).coeff 0 = f.coeff 0 ^ q :=
+      (Polynomial.constantCoeff (R := R)).map_pow f q
+    simp only [mul_coeff_zero, hpow, coeff_C_zero, natCast_coeff_zero]
   have hrem : ((C c * X ^ d) ^ 2 * r).coeff d = 0 := by
     have hdiv : (X : R[X]) ^ (d * 2) ∣ (C c * X ^ d) ^ 2 * r := by
       refine ⟨C c ^ 2 * r, ?_⟩
@@ -92,13 +90,17 @@ private lemma exists_truncated_power_root {E : Type*} [Field E] [IsAlgClosed E]
       intro j hj
       have hj0 : j = 0 := Nat.eq_zero_of_le_zero hj
       subst j
-      simpa only [polynomial_coeff_pow_zero, coeff_C_zero] using hc
+      have hpow : (C c ^ (q + 1)).coeff 0 = (C c).coeff 0 ^ (q + 1) :=
+        (Polynomial.constantCoeff (R := E)).map_pow (C c) (q + 1)
+      simpa only [hpow, coeff_C_zero] using hc
   | succ m ih =>
       obtain ⟨f, hf⟩ := ih
       have hf0 : f.coeff 0 ≠ 0 := by
         intro hzero
         have h := hf 0 (Nat.zero_le m)
-        rw [polynomial_coeff_pow_zero, hzero, zero_pow (Nat.succ_ne_zero q)] at h
+        have hpow : (f ^ (q + 1)).coeff 0 = f.coeff 0 ^ (q + 1) :=
+          (Polynomial.constantCoeff (R := E)).map_pow f (q + 1)
+        rw [hpow, hzero, zero_pow (Nat.succ_ne_zero q)] at h
         exact ha h.symm
       have hden : ((q + 1 : ℕ) : E) * f.coeff 0 ^ q ≠ 0 :=
         mul_ne_zero hq (pow_ne_zero _ hf0)
@@ -125,14 +127,18 @@ private lemma exists_multiple_coeffs_of_cast_ne_zero {E : Type*} [Field E] [IsAl
       intro j hj
       have hj0 : j = 0 := Nat.eq_zero_of_le_zero hj
       subst j
-      simpa only [zero_mul, polynomial_coeff_pow_zero, coeff_C_zero] using hc
+      have hpow : (C c ^ n).coeff 0 = (C c).coeff 0 ^ n :=
+        (Polynomial.constantCoeff (R := E)).map_pow (C c) n
+      simpa only [zero_mul, hpow, coeff_C_zero] using hc
   | succ m ih =>
       by_cases ha : a 0 = 0
       · obtain ⟨g, hg⟩ := ih (fun j => a (j + 1))
         refine ⟨X * g, ?_⟩
         intro j hj
+        have hpow : ((X * g) ^ n).coeff 0 = (X * g).coeff 0 ^ n :=
+          (Polynomial.constantCoeff (R := E)).map_pow (X * g) n
         cases j with
-        | zero => simp [polynomial_coeff_pow_zero, ha, hn.ne']
+        | zero => simp [hpow, ha, hn.ne']
         | succ j =>
             rw [mul_pow, Nat.succ_mul, coeff_X_pow_mul]
             exact hg j (Nat.le_of_succ_le_succ hj)
