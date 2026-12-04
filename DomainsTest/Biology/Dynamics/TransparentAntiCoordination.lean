@@ -108,7 +108,7 @@ theorem has both players insisting blindly with probability `3/4`. -/
 theorem exists_isNash_mixed_simultaneous :
     ∃ x y : unitInterval, (x : ℝ) = 3 / 4 ∧ (y : ℝ) = 3 / 4 ∧
       (game 2 4 3 1 0 0).IsNash ![⟨x, 0, 1⟩, ⟨y, 0, 1⟩] := by
-  obtain ⟨x, y, hx, hy, h⟩ := ((nash_equilibria_and_dominance (R := 2) (S := 4) (T := 3) (P := 1)
+  obtain ⟨x, y, hx, hy, h, -⟩ := ((nash_equilibria_and_dominance (R := 2) (S := 4) (T := 3) (P := 1)
     (by norm_num) (by norm_num) (by norm_num)).2.1 0 0 le_rfl le_rfl (by norm_num)
     le_rfl).2.2.2.2.2.2.2.1 (by norm_num)
   exact ⟨x, y, by rw [hx]; norm_num, by rw [hy]; norm_num, h⟩
