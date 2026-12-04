@@ -37,8 +37,9 @@ which rewrite each library score into a count the kernel evaluates.
 * Exercise 3.1: on three `ABC` and two `BCA` voters the margins are `1, 1, 5`, Copeland gives
   `2, 0, -2` and elects `A`, plurality elects `A` and Borda (`bordaScore`) gives `6, 7, 2` and
   elects `B` (`five_margins`, `five_copeland`, `five_winners`).
-* Exercise 3.2(a) is `ScoreExercises.exists_score_winner`; here the empty set of alternatives has
-  an empty winner set (`winners_fin_zero`). Exercise 3.2(b): no resolute rule is both anonymous
+* Exercise 3.2(a): `exists_score_winner` gives a winner on every nonempty finite set;
+  `winners_fin_zero` shows what happens without alternatives. Exercise 3.2(b): no resolute rule is
+  both anonymous
   and neutral at the Condorcet profile. The capstone's rotation `rot`, `relabel` and
   `relabel_rot_condorcetProfile` send the rotated profile to a relabeling of its voters, and
   `rot` fixes no alternative (`rot_ne`, `not_anonymous_and_neutral_at_cycle`); the resolute
@@ -415,6 +416,14 @@ theorem cycle_maximin :
   exact ⟨h, by rw [h, winners_const_fin3]⟩
 
 /-! ## Exercise 3.2 -/
+
+/-- **A score always has a winner on a nonempty finite set.** The alternatives maximizing an
+integer score form a nonempty set; there need not be a unique maximizer. -/
+theorem exists_score_winner {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
+    (score : X → ℤ) : (winners score).Nonempty := by
+  classical
+  obtain ⟨x, _, hx⟩ := Finset.exists_max_image Finset.univ score Finset.univ_nonempty
+  exact ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ x, fun y => hx y (Finset.mem_univ y)⟩⟩
 
 /-- With no alternatives the winner set is empty. -/
 theorem winners_fin_zero (s : Fin 0 → ℤ) : winners s = ∅ :=
