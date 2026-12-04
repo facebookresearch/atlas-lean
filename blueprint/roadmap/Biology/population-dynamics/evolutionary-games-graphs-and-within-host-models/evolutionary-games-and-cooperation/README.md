@@ -52,7 +52,6 @@ Evolutionary game theory of cooperation: direct and indirect reciprocity, memory
 - [Self-cooperative strategy in a multichannel game](is-self-cooperative.md)
 - [Nash equilibrium of multichannel donation games under rare errors](is-nash.md)
 - [Partner strategy in multichannel donation games](is-partner-2.md)
-- [Linked and unlinked partners in multichannel donation games](linked-multichannel-partners.md)
 - [Long-run cooperation probability between reactive strategies](has-long-run-cooperation.md)
 - [Update of a population of reactive strategies with mutation probability u](population-update.md)
 - [Average of a pairwise function over ordered pairs of distinct players](population-cooperation.md)
