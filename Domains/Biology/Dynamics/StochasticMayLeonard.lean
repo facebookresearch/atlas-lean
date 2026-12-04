@@ -46,8 +46,9 @@ For `Ω > 0`, `r > 0` and `α, β ≥ 0`, this file proves their Propositions 1 
   master equation of its stochastic mass-action chain when `κ ≥ 0`.
 * `extinctionLaw`, `survivorWeight r Ω i`: the point mass at `(0, 0, 0)` and the single-species
   weights `(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1)) δ(N_{i+1}) δ(N_{i+2})`, `N_i ≥ 1`, of species `i`.
-* `deathRate d α β Ω x i`: the rate `x_i (d + (x_i - 1 + α x_{i+1} + β x_{i+2}) / Ω)` at which
-  species `i` loses individuals at the state `x`.
+* `deathRate d α β Ω x i`: `x_i (d + (x_i - 1 + α x_{i+1} + β x_{i+2}) / Ω)`, which with
+  `rateConstants b d α β Ω` is the total propensity, at the state `x`, of the four reactions that
+  remove an individual of species `i`.
 * `meanField r α β Ω`: the right-hand side of the mean-field equations.
 
 ## Main results
@@ -469,9 +470,10 @@ constants `κ`, the functions `π : ℕ³ → ℝ` that are nonnegative, sum to 
 solve the stationary chemical master equation of `network` with the mass-action propensities
 `λ_r(x) = κ_r ∏_s x_s (x_s - 1) ⋯ (x_s - src_s + 1)`
 (`StochasticCRNErgodicity.IsStationaryMasterSolution`): at every state `x`,
-`π(x) ∑_r λ_r(x) = ∑_r π(w_r) λ_r(w_r)`, over the reactions `r` that lead to `x` from a state
-`w_r`. The equation is defined for all real `κ`; it is the master equation of the network's
-stochastic mass-action chain when `κ ≥ 0`.
+`π(x) ∑_r λ_r(x) = ∑_r π(w_r) λ_r(w_r)`, the second sum over the reactions `r` whose product
+complex fits into `x`, with `w_r = x - prod r + src r` the state that `r` moves to `x`. The
+equation is defined for all real `κ`; it is the master equation of the network's stochastic
+mass-action chain when `κ ≥ 0`.
 
 Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Appendix B, Eq. (B1),
 where a stationary distribution solves `dp/dt = 0`. -/
