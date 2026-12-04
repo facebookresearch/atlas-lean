@@ -39,16 +39,18 @@ no edge.
 
 ## Main results
 
-* `Domains.Biology.ComputationalBiology.AlignmentMatrix.diploidPathGraph`: the graph, as its set
+* `Domains.Biology.ComputationalBiology.DiploidPathGraph.diploidPathGraph`: the graph, as its set
   of vertices and its set of edges.
-* `Domains.Biology.ComputationalBiology.AlignmentMatrix.diploidPathGraph_spec`: diploid paths
+* `Domains.Biology.ComputationalBiology.DiploidPathGraph.diploidPathGraph_spec`: diploid paths
   correspond bijectively to the `2 ^ m` bipartitions of the rows (Lemma 1 of the source), and the
   bounds on the numbers of vertices and edges.
 -/
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.AlignmentMatrix
+namespace Domains.Biology.ComputationalBiology.DiploidPathGraph
+
+open Domains.Biology.ComputationalBiology.ReadAlignmentMatrix
 
 variable {m n : ℕ} {α : Fin n → Type*} (M : AlignmentMatrix m n α)
 
@@ -90,20 +92,20 @@ private def rows (k : ℕ) : Finset (Fin m) :=
 /-- The vertices of the diploid path graph. -/
 private def vertices : Finset (ℕ × Finset (Fin m) × Finset (Fin m)) :=
   (Finset.range (2 * n + 1)).biUnion fun k =>
-    (M.rows k).powerset.image fun P => (k, P, M.rows k \ P)
+    (rows M k).powerset.image fun P => (k, P, rows M k \ P)
 
-private lemma diploidPathGraph_eq : M.diploidPathGraph =
-    (M.vertices, (M.vertices ×ˢ M.vertices).filter
+private lemma diploidPathGraph_eq : diploidPathGraph M =
+    (vertices M, (vertices M ×ˢ vertices M).filter
       fun e => e.2.1 = e.1.1 + 1 ∧ BipartitionsCompatible e.1.2 e.2.2) := rfl
 
 /-- Row `i` is in layer `k ≤ 2n` exactly when it has non-gap entries at columns `a` and `b` with
 `2a + 1 ≤ k ≤ 2b + 1`. -/
 private lemma mem_rows {k : ℕ} (hk : k ≤ 2 * n) {i : Fin m} :
-    i ∈ M.rows k ↔ ∃ a b : Fin n, (M.entry i a).isSome ∧ (M.entry i b).isSome ∧
+    i ∈ rows M k ↔ ∃ a b : Fin n, (M.entry i a).isSome ∧ (M.entry i b).isSome ∧
       2 * (a : ℕ) + 1 ≤ k ∧ k ≤ 2 * (b : ℕ) + 1 := by
   unfold rows
   split_ifs with h1 h2
-  · simp only [active, Finset.mem_filter, Finset.mem_univ, true_and]
+  · simp only [AlignmentMatrix.active, Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
     · rintro ⟨⟨a, ha, hsa⟩, b, hb, hsb⟩
       exact ⟨a, b, hsa, hsb, by omega, by omega⟩
@@ -113,29 +115,29 @@ private lemma mem_rows {k : ℕ} (hk : k ≤ 2 * n) {i : Fin m} :
     intro a b _ _ ha hb
     have := b.isLt
     omega
-  · simp only [activeNonterminal, Finset.mem_filter, Finset.mem_univ, true_and]
+  · simp only [AlignmentMatrix.activeNonterminal, Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
     · rintro ⟨⟨a, ha, hsa⟩, b, hb, hsb⟩
       exact ⟨a, b, hsa, hsb, by omega, by omega⟩
     · rintro ⟨a, b, hsa, hsb, ha, hb⟩
       exact ⟨⟨a, by omega, hsa⟩, b, by omega, hsb⟩
 
-private lemma rows_zero : M.rows 0 = ∅ := by simp [rows]
+private lemma rows_zero : rows M 0 = ∅ := by simp [rows]
 
-private lemma rows_two_mul : M.rows (2 * n) = ∅ := by simp [rows]
+private lemma rows_two_mul : rows M (2 * n) = ∅ := by simp [rows]
 
 /-- Every row is in some layer `k ≤ 2n`. -/
-private lemma exists_mem_rows (i : Fin m) : ∃ k ≤ 2 * n, i ∈ M.rows k := by
+private lemma exists_mem_rows (i : Fin m) : ∃ k ≤ 2 * n, i ∈ rows M k := by
   obtain ⟨a, ha⟩ := M.exists_isSome_row i
   have := a.isLt
-  exact ⟨2 * a + 1, by omega, (M.mem_rows (by omega)).2 ⟨a, a, ha, ha, le_rfl, le_rfl⟩⟩
+  exact ⟨2 * a + 1, by omega, (mem_rows M (by omega)).2 ⟨a, a, ha, ha, le_rfl, le_rfl⟩⟩
 
 /-- The layers that hold a row form an interval. -/
 private lemma mem_rows_of_le_of_le {k₁ k k₂ : ℕ} (hk₂ : k₂ ≤ 2 * n) (h₁ : k₁ ≤ k) (h₂ : k ≤ k₂)
-    {i : Fin m} (hi₁ : i ∈ M.rows k₁) (hi₂ : i ∈ M.rows k₂) : i ∈ M.rows k := by
-  obtain ⟨a, -, ha, -, ha', -⟩ := (M.mem_rows (h₁.trans (h₂.trans hk₂))).1 hi₁
-  obtain ⟨-, b, -, hb, -, hb'⟩ := (M.mem_rows hk₂).1 hi₂
-  exact (M.mem_rows (h₂.trans hk₂)).2 ⟨a, b, ha, hb, by omega, by omega⟩
+    {i : Fin m} (hi₁ : i ∈ rows M k₁) (hi₂ : i ∈ rows M k₂) : i ∈ rows M k := by
+  obtain ⟨a, -, ha, -, ha', -⟩ := (mem_rows M (h₁.trans (h₂.trans hk₂))).1 hi₁
+  obtain ⟨-, b, -, hb, -, hb'⟩ := (mem_rows M hk₂).1 hi₂
+  exact (mem_rows M (h₂.trans hk₂)).2 ⟨a, b, ha, hb, by omega, by omega⟩
 
 /-- The number of rows active at a column is at most `maxCov`. -/
 private lemma card_active_le (j : ℕ) :
@@ -144,8 +146,8 @@ private lemma card_active_le (j : ℕ) :
   · exact Finset.le_sup (f := fun j : Fin n => (M.active j).card) (Finset.mem_univ ⟨j, hj⟩)
   · have : M.active j = ∅ := by
       ext i
-      simp only [active, Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
-        iff_false, not_and, not_exists]
+      simp only [AlignmentMatrix.active, Finset.mem_filter, Finset.mem_univ, true_and,
+        Finset.notMem_empty, iff_false, not_and, not_exists]
       intro _ b hb
       have := b.isLt
       omega
@@ -153,26 +155,27 @@ private lemma card_active_le (j : ℕ) :
 
 private lemma activeNonterminal_subset_active (j : ℕ) : M.activeNonterminal j ⊆ M.active j := by
   intro i
-  simp only [activeNonterminal, active, Finset.mem_filter, Finset.mem_univ, true_and]
+  simp only [AlignmentMatrix.activeNonterminal, AlignmentMatrix.active, Finset.mem_filter,
+    Finset.mem_univ, true_and]
   rintro ⟨ha, b, hb, hsb⟩
   exact ⟨ha, b, hb.le, hsb⟩
 
 /-- Every layer holds at most `maxCov` rows. -/
 private lemma card_rows_le (k : ℕ) :
-    (M.rows k).card ≤ Finset.univ.sup fun j : Fin n => (M.active j).card := by
+    (rows M k).card ≤ Finset.univ.sup fun j : Fin n => (M.active j).card := by
   unfold rows
   split_ifs
-  · exact M.card_active_le _
+  · exact card_active_le M _
   · simp
-  · exact (Finset.card_le_card (M.activeNonterminal_subset_active _)).trans (M.card_active_le _)
+  · exact (Finset.card_le_card (activeNonterminal_subset_active M _)).trans (card_active_le M _)
 
 /-- An odd layer holds every row of its two neighbouring layers. -/
 private lemma rows_subset_of_odd {k : ℕ} (hk : k % 2 = 1) (hk' : k < 2 * n) {k' : ℕ}
-    (hk'k : k' + 1 = k ∨ k' = k + 1) : M.rows k' ⊆ M.rows k := by
+    (hk'k : k' + 1 = k ∨ k' = k + 1) : rows M k' ⊆ rows M k := by
   intro i hi
   have hk'' : k' ≤ 2 * n := by omega
-  obtain ⟨a, b, ha, hb, hak, hbk⟩ := (M.mem_rows hk'').1 hi
-  refine (M.mem_rows hk'.le).2 ⟨a, b, ha, hb, ?_, ?_⟩
+  obtain ⟨a, b, ha, hb, hak, hbk⟩ := (mem_rows M hk'').1 hi
+  refine (mem_rows M hk'.le).2 ⟨a, b, ha, hb, ?_, ?_⟩
   · rcases hk'k with h | h
     · omega
     · -- `k' = k + 1` is even and positive, so `2a + 1 ≤ k'` gives `2a + 1 ≤ k`.
@@ -180,7 +183,7 @@ private lemma rows_subset_of_odd {k : ℕ} (hk : k % 2 = 1) (hk' : k < 2 * n) {k
   · rcases hk'k with h | h <;> omega
 
 private lemma mem_vertices {x : ℕ × Finset (Fin m) × Finset (Fin m)} :
-    x ∈ M.vertices ↔ x.1 ≤ 2 * n ∧ x.2.1 ⊆ M.rows x.1 ∧ x.2.2 = M.rows x.1 \ x.2.1 := by
+    x ∈ vertices M ↔ x.1 ≤ 2 * n ∧ x.2.1 ⊆ rows M x.1 ∧ x.2.2 = rows M x.1 \ x.2.1 := by
   obtain ⟨k, P, Q⟩ := x
   simp only [vertices, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image,
     Finset.mem_powerset, Prod.mk.injEq]
@@ -216,10 +219,10 @@ private lemma compatible_iff {ι : Type*} [DecidableEq ι] {A B X Y : Finset ι}
 /-- The diploid path of the bipartition `(S, Sᶜ)`: its vertex in layer `k` puts the rows of
 `S` in the first part. -/
 private def pathOf (S : Finset (Fin m)) : List (ℕ × Finset (Fin m) × Finset (Fin m)) :=
-  (List.range (2 * n + 1)).map fun k => (k, S ∩ M.rows k, M.rows k \ S)
+  (List.range (2 * n + 1)).map fun k => (k, S ∩ rows M k, rows M k \ S)
 
 private lemma mem_vertices_pathOf (S : Finset (Fin m)) {k : ℕ} (hk : k ≤ 2 * n) :
-    (k, S ∩ M.rows k, M.rows k \ S) ∈ M.vertices := by
+    (k, S ∩ rows M k, rows M k \ S) ∈ vertices M := by
   rw [mem_vertices]
   refine ⟨hk, Finset.inter_subset_right, ?_⟩
   ext i
@@ -227,8 +230,8 @@ private lemma mem_vertices_pathOf (S : Finset (Fin m)) {k : ℕ} (hk : k ≤ 2 *
   tauto
 
 private lemma pathOf_isDiploid (S : Finset (Fin m)) :
-    (M.pathOf S).head? = some (0, ∅, ∅) ∧ (M.pathOf S).getLast? = some (2 * n, ∅, ∅) ∧
-      (M.pathOf S).IsChain fun x y => (x, y) ∈ M.diploidPathGraph.2 := by
+    (pathOf M S).head? = some (0, ∅, ∅) ∧ (pathOf M S).getLast? = some (2 * n, ∅, ∅) ∧
+      (pathOf M S).IsChain fun x y => (x, y) ∈ (diploidPathGraph M).2 := by
   refine ⟨?_, ?_, ?_⟩
   · simp [pathOf, List.head?_range, rows_zero]
   · simp [pathOf, List.getLast?_range, rows_two_mul]
@@ -236,10 +239,10 @@ private lemma pathOf_isDiploid (S : Finset (Fin m)) :
     intro k hk
     rw [diploidPathGraph_eq]
     simp only [Finset.mem_filter, Finset.mem_product]
-    refine ⟨⟨M.mem_vertices_pathOf S (by omega), M.mem_vertices_pathOf S (by omega)⟩, by simp, ?_⟩
-    have e₁ : M.rows k \ S = M.rows k \ (S ∩ M.rows k) := by
+    refine ⟨⟨mem_vertices_pathOf M S (by omega), mem_vertices_pathOf M S (by omega)⟩, by simp, ?_⟩
+    have e₁ : rows M k \ S = rows M k \ (S ∩ rows M k) := by
       ext i; simp only [Finset.mem_sdiff, Finset.mem_inter]; tauto
-    have e₂ : M.rows (k + 1) \ S = M.rows (k + 1) \ (S ∩ M.rows (k + 1)) := by
+    have e₂ : rows M (k + 1) \ S = rows M (k + 1) \ (S ∩ rows M (k + 1)) := by
       ext i; simp only [Finset.mem_sdiff, Finset.mem_inter]; tauto
     rw [e₁, e₂, compatible_iff Finset.inter_subset_right Finset.inter_subset_right]
     ext i
@@ -247,8 +250,8 @@ private lemma pathOf_isDiploid (S : Finset (Fin m)) :
     tauto
 
 private lemma bipartition_pathOf (S : Finset (Fin m)) :
-    ((M.pathOf S).toFinset.biUnion fun x => x.2.1) = S ∧
-      ((M.pathOf S).toFinset.biUnion fun x => x.2.2) = Finset.univ \ S := by
+    ((pathOf M S).toFinset.biUnion fun x => x.2.1) = S ∧
+      ((pathOf M S).toFinset.biUnion fun x => x.2.2) = Finset.univ \ S := by
   constructor
   · ext i
     simp only [pathOf, Finset.mem_biUnion, List.mem_toFinset, List.mem_map, List.mem_range]
@@ -256,7 +259,7 @@ private lemma bipartition_pathOf (S : Finset (Fin m)) :
     · rintro ⟨_, ⟨k, -, rfl⟩, hi⟩
       exact (Finset.mem_inter.1 hi).1
     · intro hi
-      obtain ⟨k, hk, hik⟩ := M.exists_mem_rows i
+      obtain ⟨k, hk, hik⟩ := exists_mem_rows M i
       exact ⟨_, ⟨k, by omega, rfl⟩, Finset.mem_inter.2 ⟨hi, hik⟩⟩
   · ext i
     simp only [pathOf, Finset.mem_biUnion, List.mem_toFinset, List.mem_map, List.mem_range,
@@ -265,14 +268,14 @@ private lemma bipartition_pathOf (S : Finset (Fin m)) :
     · rintro ⟨_, ⟨k, -, rfl⟩, hi⟩
       exact (Finset.mem_sdiff.1 hi).2
     · intro hi
-      obtain ⟨k, hk, hik⟩ := M.exists_mem_rows i
+      obtain ⟨k, hk, hik⟩ := exists_mem_rows M i
       exact ⟨_, ⟨k, by omega, rfl⟩, Finset.mem_sdiff.2 ⟨hik, hi⟩⟩
 
 /-- Every diploid path is the diploid path of its bipartition. -/
 private lemma eq_pathOf {D : List (ℕ × Finset (Fin m) × Finset (Fin m))}
     (hhead : D.head? = some (0, ∅, ∅)) (hlast : D.getLast? = some (2 * n, ∅, ∅))
-    (hchain : D.IsChain fun x y => (x, y) ∈ M.diploidPathGraph.2) :
-    D = M.pathOf (D.toFinset.biUnion fun x => x.2.1) := by
+    (hchain : D.IsChain fun x y => (x, y) ∈ (diploidPathGraph M).2) :
+    D = pathOf M (D.toFinset.biUnion fun x => x.2.1) := by
   rw [diploidPathGraph_eq] at hchain
   have hedge := List.isChain_iff_getElem.1 hchain
   simp only [Finset.mem_filter, Finset.mem_product] at hedge
@@ -296,7 +299,7 @@ private lemma eq_pathOf {D : List (ℕ × Finset (Fin m) × Finset (Fin m))}
     have := List.length_pos_iff.2 hne
     omega
   -- Every vertex of the path is a vertex of the graph.
-  have hvert : ∀ k (hk : k < D.length), D[k]'hk ∈ M.vertices := by
+  have hvert : ∀ k (hk : k < D.length), D[k]'hk ∈ vertices M := by
     intro k hk
     by_cases hk' : k + 1 < D.length
     · exact (hedge k hk').1.1
@@ -306,26 +309,26 @@ private lemma eq_pathOf {D : List (ℕ × Finset (Fin m) × Finset (Fin m))}
       subst this
       rw [Option.some.inj hlast', mem_vertices]
       simp [rows_two_mul]
-  have hfst : ∀ k (hk : k < D.length), (D[k]'hk).2.1 ⊆ M.rows k := by
+  have hfst : ∀ k (hk : k < D.length), (D[k]'hk).2.1 ⊆ rows M k := by
     intro k hk
-    have := ((M.mem_vertices).1 (hvert k hk)).2.1
+    have := ((mem_vertices M).1 (hvert k hk)).2.1
     rwa [hlayer k hk] at this
-  have hsnd : ∀ k (hk : k < D.length), (D[k]'hk).2.2 = M.rows k \ (D[k]'hk).2.1 := by
+  have hsnd : ∀ k (hk : k < D.length), (D[k]'hk).2.2 = rows M k \ (D[k]'hk).2.1 := by
     intro k hk
-    have := ((M.mem_vertices).1 (hvert k hk)).2.2
+    have := ((mem_vertices M).1 (hvert k hk)).2.2
     rwa [hlayer k hk] at this
   -- Consecutive vertices agree on their common rows.
   have hagree : ∀ k (hk : k + 1 < D.length),
-      (D[k]'(by omega)).2.1 ∩ M.rows (k + 1) = (D[k + 1]'hk).2.1 ∩ M.rows k := by
+      (D[k]'(by omega)).2.1 ∩ rows M (k + 1) = (D[k + 1]'hk).2.1 ∩ rows M k := by
     intro k hk
     have hc := (hedge k hk).2.2
-    have e₁ : D[k]'(by omega) = (k, (D[k]'(by omega)).2.1, M.rows k \ (D[k]'(by omega)).2.1) := by
+    have e₁ : D[k]'(by omega) = (k, (D[k]'(by omega)).2.1, rows M k \ (D[k]'(by omega)).2.1) := by
       ext
       · exact hlayer k (by omega)
       · rfl
       · rw [hsnd k (by omega)]
     have e₂ : D[k + 1]'hk =
-        (k + 1, (D[k + 1]'hk).2.1, M.rows (k + 1) \ (D[k + 1]'hk).2.1) := by
+        (k + 1, (D[k + 1]'hk).2.1, rows M (k + 1) \ (D[k + 1]'hk).2.1) := by
       ext
       · exact hlayer (k + 1) hk
       · rfl
@@ -334,7 +337,7 @@ private lemma eq_pathOf {D : List (ℕ × Finset (Fin m) × Finset (Fin m))}
     exact (compatible_iff (hfst k (by omega)) (hfst (k + 1) hk)).1 hc
   -- A row in every layer from `k₁` to `k₂` is on the same side at both.
   have hprop : ∀ (i : Fin m) (k₁ d : ℕ) (hd : k₁ + d < D.length),
-      (∀ t, k₁ ≤ t → t ≤ k₁ + d → i ∈ M.rows t) →
+      (∀ t, k₁ ≤ t → t ≤ k₁ + d → i ∈ rows M t) →
         (i ∈ (D[k₁]'(by omega)).2.1 ↔ i ∈ (D[k₁ + d]'hd).2.1) := by
     intro i k₁ d
     induction d with
@@ -347,15 +350,15 @@ private lemma eq_pathOf {D : List (ℕ × Finset (Fin m) × Finset (Fin m))}
       have hi₂ := hrows (k₁ + d + 1) (by omega) (by omega)
       constructor
       · intro hi
-        have : i ∈ (D[k₁ + d]'(by omega)).2.1 ∩ M.rows (k₁ + d + 1) := Finset.mem_inter.2 ⟨hi, hi₂⟩
+        have : i ∈ (D[k₁ + d]'(by omega)).2.1 ∩ rows M (k₁ + d + 1) := Finset.mem_inter.2 ⟨hi, hi₂⟩
         rw [h] at this
         exact (Finset.mem_inter.1 this).1
       · intro hi
-        have : i ∈ (D[k₁ + d + 1]'hd).2.1 ∩ M.rows (k₁ + d) := Finset.mem_inter.2 ⟨hi, hi₁⟩
+        have : i ∈ (D[k₁ + d + 1]'hd).2.1 ∩ rows M (k₁ + d) := Finset.mem_inter.2 ⟨hi, hi₁⟩
         rw [← h] at this
         exact (Finset.mem_inter.1 this).1
   set S := D.toFinset.biUnion fun x => x.2.1 with hS
-  have hpart : ∀ k (hk : k < D.length), (D[k]'hk).2.1 = S ∩ M.rows k := by
+  have hpart : ∀ k (hk : k < D.length), (D[k]'hk).2.1 = S ∩ rows M k := by
     intro k hk
     ext i
     constructor
@@ -366,20 +369,20 @@ private lemma eq_pathOf {D : List (ℕ × Finset (Fin m) × Finset (Fin m))}
       obtain ⟨hiS, hik⟩ := Finset.mem_inter.1 hi
       obtain ⟨x, hx, hix⟩ := Finset.mem_biUnion.1 hiS
       obtain ⟨k', hk', rfl⟩ := List.getElem_of_mem (List.mem_toFinset.1 hx)
-      have hik' : i ∈ M.rows k' := hfst k' hk' hix
+      have hik' : i ∈ rows M k' := hfst k' hk' hix
       rcases le_total k k' with hkk | hkk
       · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hkk
         exact (hprop i k d hk' fun t h₁ h₂ =>
-          M.mem_rows_of_le_of_le (by omega) h₁ h₂ hik hik').2 hix
+          mem_rows_of_le_of_le M (by omega) h₁ h₂ hik hik').2 hix
       · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hkk
         exact (hprop i k' d hk fun t h₁ h₂ =>
-          M.mem_rows_of_le_of_le (by omega) h₁ h₂ hik' hik).1 hix
+          mem_rows_of_le_of_le M (by omega) h₁ h₂ hik' hik).1 hix
   apply List.ext_getElem
   · simp [pathOf, hlen]
   · intro k hk hk'
     simp only [pathOf, List.getElem_map, List.getElem_range]
     refine Prod.ext (hlayer k hk) (Prod.ext (hpart k hk) ?_)
-    change (D[k]'hk).2.2 = M.rows k \ S
+    change (D[k]'hk).2.2 = rows M k \ S
     rw [hsnd k hk, hpart k hk]
     ext i
     simp only [Finset.mem_sdiff, Finset.mem_inter]
@@ -388,22 +391,22 @@ private lemma eq_pathOf {D : List (ℕ × Finset (Fin m) × Finset (Fin m))}
 /-! ### Counting -/
 
 private lemma card_vertices_le :
-    M.vertices.card ≤
+    (vertices M).card ≤
       2 + (2 * n - 1) * 2 ^ (Finset.univ.sup fun j : Fin n => (M.active j).card) := by
   set c := Finset.univ.sup fun j : Fin n => (M.active j).card
-  have hterm : ∀ k, ((M.rows k).powerset.image fun P => (k, P, M.rows k \ P)).card ≤
-      2 ^ (M.rows k).card := fun k => (Finset.card_image_le).trans (Finset.card_powerset _).le
-  calc M.vertices.card
-      ≤ ∑ k ∈ Finset.range (2 * n + 1), 2 ^ (M.rows k).card :=
+  have hterm : ∀ k, ((rows M k).powerset.image fun P => (k, P, rows M k \ P)).card ≤
+      2 ^ (rows M k).card := fun k => (Finset.card_image_le).trans (Finset.card_powerset _).le
+  calc (vertices M).card
+      ≤ ∑ k ∈ Finset.range (2 * n + 1), 2 ^ (rows M k).card :=
         Finset.card_biUnion_le.trans (Finset.sum_le_sum fun k _ => hterm k)
     _ ≤ 2 + (2 * n - 1) * 2 ^ c := by
       rcases Nat.eq_zero_or_pos n with rfl | hn
       · simp [rows_zero]
       obtain ⟨p, hp⟩ : ∃ p, 2 * n = p + 1 := ⟨2 * n - 1, by omega⟩
       rw [hp, Finset.sum_range_succ, Finset.sum_range_succ', ← hp, rows_two_mul, rows_zero]
-      have hsum : ∑ k ∈ Finset.range p, 2 ^ (M.rows (k + 1)).card ≤ p * 2 ^ c := by
-        have := Finset.sum_le_card_nsmul (Finset.range p) (fun k => 2 ^ (M.rows (k + 1)).card)
-          (2 ^ c) fun k _ => Nat.pow_le_pow_right (by norm_num) (M.card_rows_le _)
+      have hsum : ∑ k ∈ Finset.range p, 2 ^ (rows M (k + 1)).card ≤ p * 2 ^ c := by
+        have := Finset.sum_le_card_nsmul (Finset.range p) (fun k => 2 ^ (rows M (k + 1)).card)
+          (2 ^ c) fun k _ => Nat.pow_le_pow_right (by norm_num) (card_rows_le M _)
         simpa using this
       have : p = 2 * n - 1 := by omega
       subst this
@@ -411,11 +414,11 @@ private lemma card_vertices_le :
       omega
 
 private lemma card_edges_le :
-    ((M.vertices ×ˢ M.vertices).filter
+    ((vertices M ×ˢ vertices M).filter
       fun e => e.2.1 = e.1.1 + 1 ∧ BipartitionsCompatible e.1.2 e.2.2).card ≤
       2 * n * 2 ^ (Finset.univ.sup fun j : Fin n => (M.active j).card) := by
   set c := Finset.univ.sup fun j : Fin n => (M.active j).card
-  set E := (M.vertices ×ˢ M.vertices).filter
+  set E := (vertices M ×ˢ vertices M).filter
       fun e => e.2.1 = e.1.1 + 1 ∧ BipartitionsCompatible e.1.2 e.2.2
   -- The vertices of the odd layers, the members of the sets `𝓑_j`.
   set B := (Finset.range n).biUnion fun j =>
@@ -426,12 +429,12 @@ private lemma card_edges_le :
             (Finset.card_image_le).trans (Finset.card_powerset _).le)
       _ ≤ n * 2 ^ c := by
           have := Finset.sum_le_card_nsmul (Finset.range n) (fun j => 2 ^ (M.active j).card)
-            (2 ^ c) fun j _ => Nat.pow_le_pow_right (by norm_num) (M.card_active_le j)
+            (2 ^ c) fun j _ => Nat.pow_le_pow_right (by norm_num) (card_active_le M j)
           simpa using this
-  have hmemB : ∀ x ∈ M.vertices, x.1 % 2 = 1 → x ∈ B := by
+  have hmemB : ∀ x ∈ vertices M, x.1 % 2 = 1 → x ∈ B := by
     intro x hx hodd
-    obtain ⟨hk, hP, hQ⟩ := (M.mem_vertices).1 hx
-    have hrows : M.rows x.1 = M.active (x.1 / 2) := by simp [rows, hodd]
+    obtain ⟨hk, hP, hQ⟩ := (mem_vertices M).1 hx
+    have hrows : rows M x.1 = M.active (x.1 / 2) := by simp [rows, hodd]
     simp only [B, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image, Finset.mem_powerset]
     refine ⟨x.1 / 2, by omega, x.2.1, hrows ▸ hP, ?_⟩
     obtain ⟨k, P, Q⟩ := x
@@ -452,14 +455,14 @@ private lemma card_edges_le :
     · exact Finset.mem_product.2 ⟨hmemB _ h₁ h, Finset.mem_univ _⟩
     · exact Finset.mem_product.2 ⟨hmemB e.2 h₂ (by omega), Finset.mem_univ _⟩
   -- The part of a vertex of a neighbouring layer is determined by the odd-layer vertex.
-  have hdet : ∀ x ∈ M.vertices, ∀ y ∈ M.vertices, x.1 % 2 = 1 → (y.1 + 1 = x.1 ∨ y.1 = x.1 + 1) →
+  have hdet : ∀ x ∈ vertices M, ∀ y ∈ vertices M, x.1 % 2 = 1 → (y.1 + 1 = x.1 ∨ y.1 = x.1 + 1) →
       (BipartitionsCompatible x.2 y.2 ∨ BipartitionsCompatible y.2 x.2) →
-      y.2.1 = x.2.1 ∩ M.rows y.1 := by
+      y.2.1 = x.2.1 ∩ rows M y.1 := by
     intro x hx y hy hodd hxy hc
-    obtain ⟨hxk, hxP, hxQ⟩ := (M.mem_vertices).1 hx
-    obtain ⟨hyk, hyP, hyQ⟩ := (M.mem_vertices).1 hy
-    have hsub : M.rows y.1 ⊆ M.rows x.1 := M.rows_subset_of_odd hodd (by omega) hxy
-    have hagree : x.2.1 ∩ M.rows y.1 = y.2.1 ∩ M.rows x.1 := by
+    obtain ⟨hxk, hxP, hxQ⟩ := (mem_vertices M).1 hx
+    obtain ⟨hyk, hyP, hyQ⟩ := (mem_vertices M).1 hy
+    have hsub : rows M y.1 ⊆ rows M x.1 := rows_subset_of_odd M hodd (by omega) hxy
+    have hagree : x.2.1 ∩ rows M y.1 = y.2.1 ∩ rows M x.1 := by
       obtain ⟨k, P, Q⟩ := x
       obtain ⟨l, P', Q'⟩ := y
       simp only at hxQ hyQ hxP hyP ⊢
@@ -486,8 +489,8 @@ private lemma card_edges_le :
       simp only at e₁ e₂
       have hR : R = R' := by rw [e₁, e₂, hl, hl']
       have hT : T = T' := by
-        have hT₁ : T = M.rows l \ R := ((M.mem_vertices).1 h₂).2.2
-        have hT₂ : T' = M.rows l' \ R' := ((M.mem_vertices).1 h₂').2.2
+        have hT₁ : T = rows M l \ R := ((mem_vertices M).1 h₂).2.2
+        have hT₂ : T' = rows M l' \ R' := ((mem_vertices M).1 h₂').2.2
         rw [hT₁, hT₂, hl, hl', hR]
       simp [hl, hl', hR, hT]
     · simp at hee'
@@ -503,8 +506,8 @@ private lemma card_edges_le :
       subst hk
       have hP : P = P' := by rw [e₁, e₂]
       have hQ : Q = Q' := by
-        have hQ₁ : Q = M.rows k \ P := ((M.mem_vertices).1 h₁).2.2
-        have hQ₂ : Q' = M.rows k \ P' := ((M.mem_vertices).1 h₁').2.2
+        have hQ₁ : Q = rows M k \ P := ((mem_vertices M).1 h₁).2.2
+        have hQ₂ : Q' = rows M k \ P' := ((mem_vertices M).1 h₁').2.2
         rw [hQ₁, hQ₂, hP]
       simp [hP, hQ]
   calc E.card ≤ (B ×ˢ (Finset.univ : Finset Bool)).card := Finset.card_le_card_of_injOn f hf hinj
@@ -526,37 +529,38 @@ $B^1 \cup B^2$ the set of all rows.
 2. There are $2^m$ bipartitions of the rows of $M$.
 3. With $\mathrm{maxCov} = \max_j |A_j|$ the largest number of rows active at a column, $G$ has
 at most $2 + (2n - 1)\,2^{\mathrm{maxCov}}$ vertices and at most $2n\,2^{\mathrm{maxCov}}$
-edges, the subtraction $2n - 1$ being that of `ℕ`: for $n = 0$ the vertex bound reads $2$, while
-$G$ has one vertex, as $\mathrm{start} = \mathrm{end}$, and no edge.
+edges, the subtraction $2n - 1$ being that of `ℕ`, so that for $n = 0$ the vertex bound reads
+$2$. (That $G$ then has one vertex, as $\mathrm{start} = \mathrm{end}$, and no edge follows from
+the definition of `diploidPathGraph` and is not part of this theorem.)
 -/
 theorem diploidPathGraph_spec :
     Set.BijOn (fun D : List (ℕ × Finset (Fin m) × Finset (Fin m)) =>
         (D.toFinset.biUnion fun x => x.2.1, D.toFinset.biUnion fun x => x.2.2))
       {D | D.head? = some (0, ∅, ∅) ∧ D.getLast? = some (2 * n, ∅, ∅) ∧
-        D.IsChain fun x y => (x, y) ∈ M.diploidPathGraph.2}
+        D.IsChain fun x y => (x, y) ∈ (diploidPathGraph M).2}
       {B | B.1 ∪ B.2 = Finset.univ ∧ Disjoint B.1 B.2} ∧
     {B : Finset (Fin m) × Finset (Fin m) | B.1 ∪ B.2 = Finset.univ ∧ Disjoint B.1 B.2}.ncard =
       2 ^ m ∧
-    M.diploidPathGraph.1.card ≤
+    (diploidPathGraph M).1.card ≤
       2 + (2 * n - 1) * 2 ^ (Finset.univ.sup fun j : Fin n => (M.active j).card) ∧
-    M.diploidPathGraph.2.card ≤
+    (diploidPathGraph M).2.card ≤
       2 * n * 2 ^ (Finset.univ.sup fun j : Fin n => (M.active j).card) := by
   have hbip : ∀ S : Finset (Fin m), S ∪ (Finset.univ \ S) = Finset.univ ∧
       Disjoint S (Finset.univ \ S) :=
     fun S => ⟨Finset.union_sdiff_of_subset (Finset.subset_univ S), Finset.disjoint_sdiff⟩
   refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_⟩
   · rintro D ⟨hhead, hlast, hchain⟩
-    obtain ⟨-, h₂⟩ := M.bipartition_pathOf (D.toFinset.biUnion fun x => x.2.1)
-    rw [← M.eq_pathOf hhead hlast hchain] at h₂
+    obtain ⟨-, h₂⟩ := bipartition_pathOf M (D.toFinset.biUnion fun x => x.2.1)
+    rw [← eq_pathOf M hhead hlast hchain] at h₂
     have := hbip (D.toFinset.biUnion fun x => x.2.1)
     rw [← h₂] at this
     exact this
   · rintro D ⟨hhead, hlast, hchain⟩ D' ⟨hhead', hlast', hchain'⟩ h
-    rw [M.eq_pathOf hhead hlast hchain, M.eq_pathOf hhead' hlast' hchain']
-    exact congrArg M.pathOf (Prod.mk.inj h).1
+    rw [eq_pathOf M hhead hlast hchain, eq_pathOf M hhead' hlast' hchain']
+    exact congrArg (pathOf M) (Prod.mk.inj h).1
   · rintro ⟨B₁, B₂⟩ ⟨hunion, hdisj⟩
-    refine ⟨M.pathOf B₁, M.pathOf_isDiploid B₁, ?_⟩
-    simp only [(M.bipartition_pathOf B₁).1, (M.bipartition_pathOf B₁).2, Prod.mk.injEq, true_and]
+    refine ⟨pathOf M B₁, pathOf_isDiploid M B₁, ?_⟩
+    simp only [(bipartition_pathOf M B₁).1, (bipartition_pathOf M B₁).2, Prod.mk.injEq, true_and]
     rw [← hunion, Finset.union_sdiff_left, Finset.sdiff_eq_self_of_disjoint hdisj.symm]
   · have : {B : Finset (Fin m) × Finset (Fin m) | B.1 ∪ B.2 = Finset.univ ∧ Disjoint B.1 B.2} =
         ↑((Finset.univ : Finset (Finset (Fin m))).image fun S => (S, Finset.univ \ S)) := by
@@ -573,8 +577,8 @@ theorem diploidPathGraph_spec :
       Finset.card_image_of_injective _ (fun S T h => (Prod.mk.inj h).1), Finset.card_univ,
       Fintype.card_finset, Fintype.card_fin]
   · rw [diploidPathGraph_eq]
-    exact M.card_vertices_le
+    exact card_vertices_le M
   · rw [diploidPathGraph_eq]
-    exact M.card_edges_le
+    exact card_edges_le M
 
-end Domains.Biology.ComputationalBiology.AlignmentMatrix
+end Domains.Biology.ComputationalBiology.DiploidPathGraph
