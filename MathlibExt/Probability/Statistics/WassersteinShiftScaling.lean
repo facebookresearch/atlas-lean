@@ -82,11 +82,12 @@ the second item, `d_p(R + γU, R + γV) ≤ γ d_p(U, V)`, for a reward `R` and 
 their space of value distributions with bounded moments, with a discount `γ ∈ [0, 1]`.
 J. Gerstenberg, R. Neininger and D. Spiegel, *On solutions of the distributional Bellman
 equation*, Electron. Res. Arch. 31(8) (2023) 4459–4483. Their Remark 3 records, attributing it to
-Bellemare, Dabney and Munos, that for `γ ∈ (0, 1)` and rewards with finite `p`-th moments the
-operator of their Section 1.2, eq. (1.5), is a `γ`-contraction for `W_p` on laws with finite
-`p`-th moments; with one coordinate this operator is `η ↦ ρ ∗ (S_γ)_# η`, so this is the first
-item for such laws and `0 < γ < 1`. Neither source states the bound for laws without finite
-`p`-th moments or for `γ` outside `[0, 1]`. -/
+Bellemare, Dabney and Munos, that for `p ≥ 1`, `γ ∈ (0, 1)` and rewards with finite `p`-th
+moments the operator of their Section 1.2, eq. (1.5), is a `γ`-contraction on `d`-tuples of laws
+with finite `p`-th moments for the maximum of the coordinate distances `W_p`. With `d = 1` the
+operator is `η ↦ ρ ∗ (S_γ)_# η`, so this is the first item for such laws and `0 < γ < 1`.
+Neither source states the bound for laws without finite `p`-th moments or for `γ` outside
+`[0, 1]`. -/
 theorem wasserstein_conv_map_mul_le {p : ℝ} (hp : 1 ≤ p) (γ : ℝ) (ρ ν μ : ProbabilityMeasure ℝ) :
     wasserstein p (conv ρ (ν.map (γ * ·))) (conv ρ (μ.map (γ * ·))) ≤
         ENNReal.ofReal |γ| * wasserstein p ν μ ∧
