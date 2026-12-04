@@ -37,6 +37,11 @@ this series and shows that it equals the value that `RepeatedPrisonersDilemma.Gr
 attaches to the folded state, and `oneShot_grim_iff` turns the one-period test along every
 history into the automaton inequalities `RepeatedPrisonersDilemma.OneShotIncentives`.
 
+For `(T, R, P, S) = (5, 3, 1, 0)` and `0 ≤ δ < 1` the two automaton inequalities are explicit.
+In the cooperative state, defecting once gives `(1 - δ) 5 + δ 1` against `3`, so the test is
+`5 - 4δ ≤ 3`, that is `1/2 ≤ δ`. In the punishment state, cooperating once gives
+`(1 - δ) 0 + δ 1` against `1`, so the test is `δ ≤ 1`, which always holds.
+
 ## Main results
 
 * `GrimTriggerEquilibrium.state_eq_coop_iff`: the folded state is cooperative exactly at the
@@ -51,8 +56,9 @@ history into the automaton inequalities `RepeatedPrisonersDilemma.OneShotIncenti
 * `GrimTriggerEquilibrium.oneShot_grim_iff`: for `0 ≤ δ < 1`, the one-period test along all
   histories is equivalent to the automaton's one-shot incentive inequalities.
 * `GrimTriggerEquilibrium.grim_isSubgamePerfect_iff`: with `S ≤ P` and `0 ≤ δ < 1`, grim
-  trigger is subgame perfect against arbitrary contingent deviations if and only if
-  `T - R ≤ δ (T - P)`.
+  trigger is subgame perfect against arbitrary contingent deviations if and only if the
+  criterion `T - R ≤ δ (T - P)` holds. It is a lower bound on `δ` when `T > P`, an upper bound
+  when `T < P`, and independent of `δ` when `T = P`.
 * `GrimTriggerEquilibrium.grim_isSubgamePerfect_iff_half_le`: for `(T, R, P, S) = (5, 3, 1, 0)`
   and `0 ≤ δ < 1`, grim trigger is subgame perfect if and only if `1/2 ≤ δ`; the threshold is
   attained.
@@ -170,8 +176,8 @@ theorem state_surjective : Function.Surjective state
   | .coop => ⟨[], rfl⟩
   | .punish => ⟨[fun _ => false], rfl⟩
 
-/-- The one-period test at history `h` for player `i` and action `a` is the automaton
-inequality at the folded state of `h`. -/
+/-- For `0 ≤ δ < 1`, the one-period test at history `h` for player `i` and action `a` is the
+automaton inequality at the folded state of `h`. -/
 theorem oneShot_grim_at_iff (g : Payoffs) {δ : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1)
     (h : PDHistory) (i : Fin 2) (a : Bool) :
     ((1 - δ) * (symmetricGame g.stage).payoff i (Function.update (grim h) i a) +
@@ -226,10 +232,11 @@ theorem abs_payoff_le (g : Payoffs) (i : Fin 2) (a : Joint (fun _ : Fin 2 => Boo
   · exact key _ _
   · exact key _ _
 
-/-- **Grim trigger is subgame perfect exactly above the threshold.** If `S ≤ P` and
-`0 ≤ δ < 1`, grim trigger is a subgame-perfect equilibrium of the discounted repeated
-prisoner's dilemma (no player gains from any full contingent deviation after any history)
-if and only if `T - R ≤ δ (T - P)`. -/
+/-- **The subgame-perfection criterion for grim trigger.** If `S ≤ P` and `0 ≤ δ < 1`, grim
+trigger is a subgame-perfect equilibrium of the discounted repeated game (no player gains from
+any full contingent deviation after any history) if and only if `T - R ≤ δ (T - P)`. When
+`T > P` this is the lower bound `(T - R) / (T - P) ≤ δ`; when `T < P` it is an upper bound on
+`δ`; when `T = P` it does not depend on `δ`. -/
 theorem grim_isSubgamePerfect_iff (g : Payoffs) (hPS : g.sucker ≤ g.punishment) {δ : ℝ}
     (hδ : 0 ≤ δ) (h1 : δ < 1) :
     IsSubgamePerfect (symmetricGame g.stage) δ grim ↔
@@ -238,8 +245,7 @@ theorem grim_isSubgamePerfect_iff (g : Payoffs) (hPS : g.sucker ≤ g.punishment
     (oneShot_grim_iff_le g hPS hδ h1)
 
 /-- **Grim trigger in the `(5, 3, 1, 0)` prisoner's dilemma.** For `0 ≤ δ < 1`, grim trigger
-is subgame perfect if and only if `1/2 ≤ δ`: the cooperative test is `5 - 4δ ≤ 3`, and the
-test in punishment holds because `δ ≤ 1`. -/
+is subgame perfect if and only if `1/2 ≤ δ`. -/
 theorem grim_isSubgamePerfect_iff_half_le {δ : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1) :
     IsSubgamePerfect (symmetricGame Payoffs.classic.stage) δ grim ↔ 1 / 2 ≤ δ := by
   rw [grim_isSubgamePerfect_iff Payoffs.classic (by norm_num [Payoffs.classic]) hδ h1]

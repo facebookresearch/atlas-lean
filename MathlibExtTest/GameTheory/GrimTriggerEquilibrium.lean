@@ -18,8 +18,12 @@ threshold, attained) and at `δ = 3/4`, and is not at `δ = 0` or `δ = 1/4`. At
 player gains from the full deviation "defect forever", computed from the actual play, without
 the one-period principle. After a defection followed by mutual cooperation both players still
 defect, for every length of the later cooperation. With temptation `4` instead of `5` the
-threshold moves to `1/3`, attained, and fails at `1/4`. Always cooperating produces the same
-play from the root as grim trigger but is not subgame perfect. -/
+threshold moves to `1/3`, attained, and fails at `1/4`. With `(T, R, P, S) = (1, 2, 3, 0)`, where
+`T < P`, the criterion is the upper bound `δ ≤ 1/2`, attained. Always cooperating produces the
+same play from the root as grim trigger but is not subgame perfect. At `δ = 2`, outside
+`0 ≤ δ < 1`, the realized series diverge and have normalized value `0`: after the dirty history
+the actual one-period inequality holds while the automaton inequality fails, and defecting
+forever has value `0`, not `-3`. -/
 
 @[expose] public section
 
@@ -53,7 +57,8 @@ theorem not_spe_zero : ¬ IsSubgamePerfect (symmetricGame Payoffs.classic.stage)
   rw [grim_isSubgamePerfect_iff_half_le le_rfl (by norm_num)]
   norm_num
 
-/-- The cooperative one-period test at the root is `5 - 4δ ≤ 3`, for both players. -/
+/-- For `0 ≤ δ < 1`, the cooperative one-period test at the root is `5 - 4δ ≤ 3`, for both
+players. -/
 theorem oneShot_root_iff (i : Fin 2) {δ : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1) :
     ((1 - δ) * (symmetricGame Payoffs.classic.stage).payoff i (Function.update (grim []) i false) +
         δ * value (symmetricGame Payoffs.classic.stage) δ grim
@@ -97,7 +102,8 @@ theorem state_defectForever_nil (i : Fin 2) :
   · rfl
   · rfl
 
-/-- The actual value of defecting forever from the root is `(1 - δ) 5 + δ 1`. -/
+/-- For `0 ≤ δ < 1`, the actual value of defecting forever from the root is
+`(1 - δ) 5 + δ 1`. -/
 theorem value_defectForever (i : Fin 2) {δ : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1) :
     value (symmetricGame Payoffs.classic.stage) δ (defectForever i) [] i = (1 - δ) * 5 + δ * 1 := by
   rw [value_rec (symmetricGame Payoffs.classic.stage) hδ h1 _ _ i (abs_payoff_le Payoffs.classic i)]
@@ -176,13 +182,15 @@ theorem dirtyHistory_not_pristine :
   rw [← state_eq_coop_iff, state_dirtyHistory]
   decide
 
-/-- The actual continuation value after the dirty history is the punishment payoff `1`. -/
+/-- For `0 ≤ δ < 1`, the actual continuation value after the dirty history, followed by any
+number of dates of mutual cooperation, is the punishment payoff `1`. -/
 theorem value_after_dirty (k : ℕ) (i : Fin 2) {δ : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1) :
     value (symmetricGame Payoffs.classic.stage) δ grim (cooperation k ++ dirtyHistory) i = 1 := by
   rw [value_grim Payoffs.classic hδ h1, state_append_of_eq_punish _ state_dirtyHistory]
   rfl
 
-/-- On the path from the root both players receive the reward `3`. -/
+/-- For `0 ≤ δ < 1`, the actual value of grim trigger from the root is the reward `3` for both
+players. -/
 theorem value_root (i : Fin 2) {δ : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1) :
     value (symmetricGame Payoffs.classic.stage) δ grim [] i = 3 := by
   rw [value_grim Payoffs.classic hδ h1, state_nil]
@@ -256,5 +264,127 @@ theorem not_spe_alwaysCooperate :
       (Function.update (alwaysCooperate []) 0 false) = 5 := rfl
   rw [hp] at h
   norm_num at h
+
+/-! ### `T < P`: the criterion is an upper bound -/
+
+/-- `(T, R, P, S) = (1, 2, 3, 0)`: `S ≤ P` holds but `T < P`, so this is not a prisoner's
+dilemma. -/
+def reversedPayoffs : Payoffs :=
+  ⟨1, 2, 3, 0⟩
+
+/-- For `0 ≤ δ < 1` the criterion `T - R ≤ δ (T - P)` reads `-1 ≤ -2δ`: grim trigger is subgame
+perfect exactly when `δ ≤ 1/2`. -/
+theorem reversed_spe_iff {δ : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1) :
+    IsSubgamePerfect (symmetricGame reversedPayoffs.stage) δ grim ↔ δ ≤ 1 / 2 := by
+  rw [grim_isSubgamePerfect_iff reversedPayoffs (by norm_num [reversedPayoffs]) hδ h1]
+  simp only [reversedPayoffs]
+  constructor <;> intro h <;> linarith
+
+theorem reversed_spe_quarter :
+    IsSubgamePerfect (symmetricGame reversedPayoffs.stage) (1 / 4) grim :=
+  (reversed_spe_iff (by norm_num) (by norm_num)).2 (by norm_num)
+
+/-- At the bound `δ = 1/2` grim trigger is subgame perfect. -/
+theorem reversed_spe_half :
+    IsSubgamePerfect (symmetricGame reversedPayoffs.stage) (1 / 2) grim :=
+  (reversed_spe_iff (by norm_num) (by norm_num)).2 le_rfl
+
+theorem reversed_not_spe_three_quarters :
+    ¬ IsSubgamePerfect (symmetricGame reversedPayoffs.stage) (3 / 4) grim := by
+  rw [reversed_spe_iff (by norm_num) (by norm_num)]
+  norm_num
+
+/-! ### Outside `0 ≤ δ < 1`: the discount hypothesis is needed -/
+
+private theorem not_summable_two_pow_mul {r : ℕ → ℝ} (hr : ∀ n, 1 ≤ r n) :
+    ¬ Summable fun n => (2 : ℝ) ^ n * r n := by
+  intro hs
+  obtain ⟨n, hn⟩ := (hs.tendsto_atTop_zero.eventually (gt_mem_nhds one_pos)).exists
+  have h2 : (1 : ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
+  have := one_le_mul_of_one_le_of_one_le h2 (hr n)
+  linarith
+
+/-- At `δ = 2` a realized stream bounded below by `1` has a divergent discounted series, so its
+normalized value is `0`. -/
+private theorem value_two_eq_zero {σ : Policy (fun _ : Fin 2 => Bool)} {h : PDHistory}
+    {i : Fin 2}
+    (hr : ∀ n, 1 ≤ (symmetricGame Payoffs.classic.stage).payoff i (σ (historyAt σ h n))) :
+    value (symmetricGame Payoffs.classic.stage) 2 σ h i = 0 := by
+  rw [value, MathlibExt.DiscountedSum.discountedValue,
+    tsum_eq_zero_of_not_summable (not_summable_two_pow_mul hr), mul_zero]
+
+private theorem value_two_grim_of_punish {h : PDHistory} (hp : state h = .punish) (i : Fin 2) :
+    value (symmetricGame Payoffs.classic.stage) 2 grim h i = 0 :=
+  value_two_eq_zero fun n => by
+    rw [payoff_grim_historyAt, hp]
+    norm_num [GrimState.value, Payoffs.classic]
+
+/-- **The actual test at `δ = 2` holds.** After the dirty history a player who cooperates
+against the prescribed defection compares `(1 - 2) 0 + 2 · 0` with `0`. -/
+theorem endpoint_actual_oneShot (i : Fin 2) :
+    (1 - 2) * (symmetricGame Payoffs.classic.stage).payoff i
+          (Function.update (grim dirtyHistory) i true) +
+        2 * value (symmetricGame Payoffs.classic.stage) 2 grim
+          (Function.update (grim dirtyHistory) i true :: dirtyHistory) i ≤
+      value (symmetricGame Payoffs.classic.stage) 2 grim dirtyHistory i := by
+  have hs : (symmetricGame Payoffs.classic.stage).payoff i
+      (Function.update (grim dirtyHistory) i true) = 0 := by
+    obtain rfl | rfl : i = 0 ∨ i = 1 := by fin_cases i <;> simp
+    · rfl
+    · rfl
+  rw [hs, value_two_grim_of_punish state_dirtyHistory,
+    value_two_grim_of_punish (by rw [state_cons, state_dirtyHistory, next_punish])]
+  norm_num
+
+/-- **The automaton test at `δ = 2` fails.** The punishment-state inequality for the same
+change reads `(1 - 2) 0 + 2 · 1 ≤ 1`. -/
+theorem endpoint_state_test_false :
+    ¬ ((1 - 2) * Payoffs.classic.stage true (state dirtyHistory).action +
+          2 * GrimState.value Payoffs.classic
+            ((state dirtyHistory).next true (state dirtyHistory).action) ≤
+        GrimState.value Payoffs.classic (state dirtyHistory)) := by
+  rw [state_dirtyHistory]
+  norm_num [GrimState.action, GrimState.value, Payoffs.stage, Payoffs.classic]
+
+/-- So the equivalence of `oneShot_grim_at_iff` fails at `δ = 2`, for both players. -/
+theorem not_oneShot_grim_at_iff_two (i : Fin 2) :
+    ¬ (((1 - 2) * (symmetricGame Payoffs.classic.stage).payoff i
+            (Function.update (grim dirtyHistory) i true) +
+          2 * value (symmetricGame Payoffs.classic.stage) 2 grim
+            (Function.update (grim dirtyHistory) i true :: dirtyHistory) i ≤
+        value (symmetricGame Payoffs.classic.stage) 2 grim dirtyHistory i) ↔
+      ((1 - 2) * Payoffs.classic.stage true (state dirtyHistory).action +
+          2 * GrimState.value Payoffs.classic
+            ((state dirtyHistory).next true (state dirtyHistory).action) ≤
+        GrimState.value Payoffs.classic (state dirtyHistory))) := fun h =>
+  endpoint_state_test_false (h.1 (endpoint_actual_oneShot i))
+
+private theorem one_le_payoff_defectForever (i : Fin 2) (n : ℕ) :
+    1 ≤ (symmetricGame Payoffs.classic.stage).payoff i
+      (defectForever i (historyAt (defectForever i) [] n)) := by
+  cases n with
+  | zero =>
+    change 1 ≤ (symmetricGame Payoffs.classic.stage).payoff i (defectForever i [])
+    rw [defectForever_nil]
+    obtain rfl | rfl : i = 0 ∨ i = 1 := by fin_cases i <;> simp
+    · norm_num [symmetricGame, Payoffs.stage, Payoffs.classic]
+    · norm_num [symmetricGame, Payoffs.stage, Payoffs.classic]
+  | succ n =>
+    change 1 ≤ (symmetricGame Payoffs.classic.stage).payoff i
+      (defectForever i (historyAt (defectForever i) [defectForever i []] n))
+    rw [historyAt_defectForever i (state_defectForever_nil i),
+      defectForever_of_punish i (by rw [state_historyAt_grim, state_defectForever_nil]),
+      payoff_grim_historyAt, state_defectForever_nil]
+    norm_num [GrimState.value, Payoffs.classic]
+
+/-- **Defecting forever at `δ = 2`.** The realized stream `5, 1, 1, …` has a divergent
+discounted series, so its normalized value is `0`, not the `(1 - 2) 5 + 2 · 1 = -3` of the
+one-period recursion. -/
+theorem value_defectForever_two (i : Fin 2) :
+    value (symmetricGame Payoffs.classic.stage) 2 (defectForever i) [] i = 0 ∧
+      value (symmetricGame Payoffs.classic.stage) 2 (defectForever i) [] i ≠
+        (1 - 2) * 5 + 2 * 1 := by
+  rw [value_two_eq_zero (one_le_payoff_defectForever i)]
+  norm_num
 
 end MathlibExtTest.GameTheory.GrimTriggerEquilibrium
