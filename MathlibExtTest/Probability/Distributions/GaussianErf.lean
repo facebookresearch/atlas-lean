@@ -18,8 +18,10 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 
 The error function is tested from its integral definition: `erf 0 = 0`, the two-sided bounds
 `4 / (3 √π) ≤ erf 1 ≤ π / (2 √π)` (from `1 - t² ≤ e^{-t²} ≤ 1 / (1 + t²)` on `[0, 1]`), hence
-`erf 1 < 1`, and `erf (-1) < 0`. The interval, half-line, sample-mean and positive-part theorems
-are evaluated at the asymmetric parameters `N(1, 4)`, `δ = 3`, `n = 2`, `m = 1`.
+`erf 1 < 1`, and `erf (-1) < 0`. Strict monotonicity, the range `[-1, 1]` and the sign lemmas
+are checked at `-1`, `0`, `1 / 2`, `1` and `3`. The interval, half-line, sample-mean and
+positive-part theorems are evaluated at the asymmetric parameters `N(1, 4)`, `δ = 3`, `n = 2`,
+`m = 1`.
 -/
 
 @[expose] public section
@@ -105,6 +107,22 @@ theorem erf_neg_one_lt_zero : erf (-1) < 0 := by
       (fun t _ => exp_pos _) (by norm_num)
   have : 0 < 2 / √π := by positivity
   nlinarith
+
+/-- Strict monotonicity: `erf (-1) < erf (1 / 2) < erf 1`. -/
+example : erf (-1) < erf (1 / 2) ∧ erf (1 / 2) < erf 1 :=
+  ⟨strictMono_erf (by norm_num), strictMono_erf (by norm_num)⟩
+
+/-- Signs: `0 ≤ erf 0` and `0 < erf (1 / 2)`. -/
+example : 0 ≤ erf 0 ∧ 0 < erf (1 / 2) :=
+  ⟨erf_nonneg_of_nonneg le_rfl, erf_pos_of_pos (by norm_num)⟩
+
+/-- Range: `-1 ≤ erf (-1) < 0` (the strict bound from the definition) and `erf 3 ≤ 1`. -/
+example : -1 ≤ erf (-1) ∧ erf (-1) < 0 ∧ erf 3 ≤ 1 :=
+  ⟨(erf_mem_Icc (-1)).1, erf_neg_one_lt_zero, erf_le_one 3⟩
+
+/-- Negative example: `erf 1 ≤ 0` fails, since `erf` is positive on positive arguments. -/
+example : ¬ erf 1 ≤ 0 :=
+  not_le.mpr (erf_pos_of_pos one_pos)
 
 /-- `N(1, 4)` gives `[-2, 4]` the probability `erf (3 / √8)`. -/
 example : (gaussianReal 1 4).real (Icc (-2) 4) = erf (3 / √8) := by
