@@ -38,7 +38,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.SimpleGraph.RamseyFiveFiveLowerBound
+public import MathlibExt.Combinatorics.SimpleGraph.RamseyFourFour
 public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeFive
+public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeTenLowerBound
 
 @[expose] public section
 
@@ -59,14 +61,6 @@ is containment of `K_s` in `G` or of `K_t` in `Gᶜ`.
 `R(5,5) ≥ 43` is proved in `MathlibExt.Combinatorics.SimpleGraph.RamseyFiveFiveLowerBound`,
 which this module imports.
 -/
-
-/-- **The value of $R(4, 4)$.** The classical Ramsey number $R(4, 4)$ equals $18$.
-
-Source: R. E. Greenwood and A. M. Gleason, *Combinatorial relations and
-chromatic graphs*, Canad. J. Math. 7 (1955), 1–7; S. P. Radziszowski, *Small
-Ramsey Numbers*, Electron. J. Combin. Dynamic Survey DS1;
-listed in leansolving/SqueezeBench `SqueezeBench/Problems/Ramsey/README.md`. -/
-public theorem_wanted graphRamsey_four_four : graphRamsey 4 4 = 18
 
 /-- **The Angeltveit–McKay upper bound for $R(5, 5)$.** The classical Ramsey number
 $R(5, 5)$ is at most $46$.
@@ -107,14 +101,6 @@ Source: Kalbfleisch (1966), op. cit. (lower bound); Grinstead and Roberts
 (1982), op. cit. (upper bound); Radziszowski, DS1; OEIS A000791; listed in
 SqueezeBench `SqueezeBench/Problems/Ramsey3/README.md`. -/
 public theorem_wanted graphRamsey_three_nine : graphRamsey 3 9 = 36
-
-/-- **Exoo's lower bound for $R(3, 10)$.** The classical Ramsey number $R(3, 10)$ is at
-least $40$.
-
-Source: G. Exoo, *On two classical Ramsey numbers of the form R(3,n)*, SIAM
-J. Discrete Math. 2 (1989), 488–490; Radziszowski, DS1; listed in
-SqueezeBench `SqueezeBench/Problems/Ramsey3/README.md`. -/
-public theorem_wanted forty_le_graphRamsey_three_ten : 40 ≤ graphRamsey 3 10
 
 /-- **Angeltveit's upper bound for $R(3, 10)$.** The classical Ramsey number $R(3, 10)$
 is at most $41$.

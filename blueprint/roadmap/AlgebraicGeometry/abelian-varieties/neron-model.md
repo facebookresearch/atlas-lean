@@ -4,7 +4,7 @@ This node is still to be broken down: the statement is precise, but its proof an
 built on it are not.
 
 Let $R$ be a discrete valuation ring with fraction field $K$ and residue field $k$, and let $A$ be an
-[abelian variety](abelian-scheme.md) over $K$. The functor on smooth $R$-schemes
+[abelian variety](abelian-schemes/abelian-scheme.md) over $K$. The functor on smooth $R$-schemes
 
 $$S \longmapsto \operatorname{Hom}_K(S \times_{\operatorname{Spec} R} \operatorname{Spec} K,\ A)$$
 
@@ -35,7 +35,7 @@ A good expansion follows Bosch, Lütkebohmert and Raynaud and has pages for:
   curve $X$ over $R$ with smooth generic fibre is a separated scheme (Conrad, Theorem 7.13), the
   semi-abelian special fibre (Proposition 7.14) and the open immersion criterion of Theorem 4.4;
 - the ingredients of the proof of the
-  [potential good reduction of abelian varieties with complex multiplication](good-reduction-of-cm-abelian-varieties.md),
+  [potential good reduction of abelian varieties with complex multiplication](complex-multiplication/good-reduction-of-cm-abelian-varieties.md),
   following Serre and Tate: the Néron–Ogg–Shafarevich criterion for abelian varieties (good reduction
   if and only if inertia acts trivially on a Tate module $T_\ell A$, $\ell$ prime to the residue
   characteristic; Milne, Theorem IV.3.5, over number fields), its form for potential good reduction,
@@ -43,7 +43,7 @@ A good expansion follows Bosch, Lütkebohmert and Raynaud and has pages for:
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for abelian varieties and abelian schemes
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties and abelian schemes
 
 ## Proof depends on
 
