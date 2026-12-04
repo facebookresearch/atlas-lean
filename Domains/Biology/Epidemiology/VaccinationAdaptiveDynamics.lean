@@ -225,7 +225,9 @@ private theorem persistence_pos {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ :
     have := hpos μ hμ1 y (Ioo_subset_Icc_self hy)
     linarith
 
--- Proof-only: the same with `F₀'(c) ≠ 0`, the derivative there having the sign of `F₀'(c)`.
+-- Proof-only: let `F₀` and `B` be `C¹` with `F₀ c = 0` and `F₀'(c) ≠ 0`. For every `δ₀ > 0` there
+-- are `δ ∈ (0, δ₀]` and `η > 0` such that, for `|μ| < η`, `F₀ - μ B` has exactly one zero in
+-- `(c - δ, c + δ)` and a derivative with the sign of `F₀'(c)` there.
 private theorem persistence {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hF : ContDiff ℝ 1 F₀)
     (hB : ContDiff ℝ 1 B) (h0 : F₀ c = 0) (h1 : deriv F₀ c ≠ 0) :
     ∃ δ, 0 < δ ∧ δ ≤ δ₀ ∧ ∃ η > 0, ∀ μ, |μ| < η →
@@ -457,7 +459,11 @@ private theorem saddleNode_neg {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 
     rw [hzero]
     exact hnone μ ⟨by rw [hGc]; exact hμpos, by rw [hGc]; linarith [le_abs_self μ]⟩
 
--- Proof-only: the same with `F₀''(c) ≠ 0` in place of `F₀''(c) B(c) < 0`.
+-- Proof-only: let `F₀` and `B` be `C²` with `F₀ c = 0`, `F₀'(c) = 0`, `F₀''(c) ≠ 0` and `B c ≠ 0`.
+-- For every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and `η > 0` such that `c` is the only zero of `F₀`
+-- in `(c - δ, c + δ)` and, for `0 < |μ| < η`, `F₀ - μ B` has there exactly two zeros, one on each
+-- side of `c` and with derivatives of opposite signs, when `μ F₀''(c) B(c) > 0`, and none when
+-- `μ F₀''(c) B(c) < 0`.
 private theorem saddleNode {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hF : ContDiff ℝ 2 F₀)
     (hB : ContDiff ℝ 2 B) (h0 : F₀ c = 0) (h1 : deriv F₀ c = 0) (h2 : deriv (deriv F₀) c ≠ 0)
     (hBc : B c ≠ 0) :
