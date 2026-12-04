@@ -891,8 +891,7 @@ private theorem opinion_eq_zero_of_infected_zero {P : Params} (hτ : P.tau ≠ 0
 the steady states are those of the SIS model.
 
 Source: M. Ordorica Arango, A. Bizyaeva, S. A. Levin and N. E. Leonard (2025),
-arXiv:2410.12993, §IV-A, Theorem IV.2 and its proof (nullcline argument with
-`artanh x / x ≥ 1 + x² / 3`). -/
+arXiv:2410.12993, §IV-A, Theorem IV.2 and the nullcline reduction in its proof. -/
 theorem field_eq_zero_iff_of_sisRegime (P : Params) (hβ : 0 < P.beta) (hδ : 0 < P.delta)
     (hτ : P.tau ≠ 0) (hkp : 0 ≤ P.kp) (hkx : P.kx ≤ 1 / 3) (hu1 : P.u0 < 1)
     (hreg : P.kp * (2 * P.beta - P.delta) ≤ 2 * P.beta * (1 - P.u0)) {z : Fin 2 → ℝ}
