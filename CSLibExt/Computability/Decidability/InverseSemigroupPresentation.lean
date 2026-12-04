@@ -234,23 +234,32 @@ def IsPositiveSpecial (rel : Word α → Word α → Prop) : Prop :=
 def wordProblem (rel : Word α → Word α → Prop) (u v : Word α) : Prop :=
   monoidWord rel u = monoidWord rel v
 
+/-- The inverse monoid word problem on two signed lists, allowing the empty word. -/
+def EncodedWordProblem {n : ℕ} (rel : Word (Fin n) → Word (Fin n) → Prop)
+    (p : List (Fin n × Bool) × List (Fin n × Bool)) : Prop :=
+  wordProblem rel (FreeMonoid.ofList p.1) (FreeMonoid.ofList p.2)
+
 /-- The word problem for a finite alphabet as a TM2 decision problem on pairs of lists.
 This predicate does not assert that a decider exists for every presentation. -/
 def HasDecidableWordProblem {n : ℕ} (rel : Word (Fin n) → Word (Fin n) → Prop) : Prop :=
-  TM2Decidable (fun p : List (Fin n × Bool) × List (Fin n × Bool) ↦
-    wordProblem rel (FreeMonoid.ofList p.1) (FreeMonoid.ofList p.2))
+  TM2Decidable (EncodedWordProblem rel)
 
 /-- The inverse semigroup word problem compares the elements represented by two nonempty words. -/
 def semigroupWordProblem (rel : NonemptyWord α → NonemptyWord α → Prop)
     (u v : NonemptyWord α) : Prop := semigroupWord rel u = semigroupWord rel v
 
+/-- The inverse semigroup word problem on two first-letter and tail codes. The first letter
+is retained even when its tail is empty. -/
+def EncodedSemigroupWordProblem {n : ℕ}
+    (rel : NonemptyWord (Fin n) → NonemptyWord (Fin n) → Prop)
+    (p : ((Fin n × Bool) × List (Fin n × Bool)) × ((Fin n × Bool) × List (Fin n × Bool))) : Prop :=
+  semigroupWordProblem rel ⟨p.1.1, p.1.2⟩ ⟨p.2.1, p.2.2⟩
+
 /-- The inverse semigroup word problem on a finite alphabet is decidable if a TM2 machine
 can test equality on pairs of nonempty words, each encoded by its first letter and tail. -/
 def HasDecidableSemigroupWordProblem {n : ℕ}
     (rel : NonemptyWord (Fin n) → NonemptyWord (Fin n) → Prop) : Prop :=
-  let Code := (Fin n × Bool) × List (Fin n × Bool)
-  TM2Decidable (fun p : Code × Code ↦
-    semigroupWordProblem rel ⟨p.1.1, p.1.2⟩ ⟨p.2.1, p.2.2⟩)
+  TM2Decidable (EncodedSemigroupWordProblem rel)
 
 /-- Interpret signed words in the free group, now allowing inverse letters to cancel. -/
 def toFreeGroup : Word α →* FreeGroup α where
