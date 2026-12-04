@@ -16,3 +16,5 @@ Source-grounded spectral-calculus definitions and operator-zeta results.
 - [Canonical kernel repair](kernel-repair/README.md)
 
 - [Analytic phase calculus](phase-calculus/README.md)
+
+- [Even cyclic phase transgressions](phase-transgressions/README.md)
