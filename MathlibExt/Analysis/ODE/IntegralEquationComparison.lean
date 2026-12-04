@@ -20,9 +20,10 @@ import MathlibExt.Analysis.ODE.GronwallIntegral
 # Comparison principles for integral equations
 
 A Carathéodory solution of `y' = f` on `[a, b]` is a continuous function with
-`y(t) = y(a) + ∫ₐᵗ f` for `t ∈ [a, b]`; the integrand `f` is only integrable, so `y` need not be
-differentiable anywhere. This file gives sign and decay estimates for such solutions that use only
-the integral equation and the sign of `f` on the set where the estimate could fail.
+`y(t) = y(a) + ∫ₐᵗ f` for `t ∈ [a, b]`; the integrand `f` is only integrable, so `y` is absolutely
+continuous but need not be differentiable at every point (it is differentiable almost everywhere,
+with `y' = f` there). This file gives sign and decay estimates for such solutions that use only the
+integral equation and the sign of `f` on the set where the estimate could fail.
 
 ## Main results
 
