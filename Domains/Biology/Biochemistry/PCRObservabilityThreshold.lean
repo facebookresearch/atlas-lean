@@ -132,7 +132,7 @@ theorem replicationProb_eq_div (v : ℝ) {K : ℝ} (hK : 0 < K) (z : ℕ) :
   field_simp
 
 /-- **Replication probabilities lie between zero and the efficiency.** For
-`0 ≤ v ≤ 1` and `K > 0`, `0 ≤ replicationProb v K z ≤ v ≤ 1` for every `z`.
+`v ≥ 0` and `K > 0`, `0 ≤ replicationProb v K z ≤ v` for every `z`.
 
 Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, proof of Theorem 2
@@ -407,8 +407,8 @@ private lemma iterate_lower {v y : ℝ} (hv : 0 ≤ v) (hy : 0 ≤ y) (n : ℕ) 
 
 Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, The limit function H(x), The functional
-equation, Eq. (10) and the bound `f_n(x b^{-n}) ≥ x - x^2` after it, and Existence
-(the bound `f_i(x) ≤ b^i x`), https://doi.org/10.1007/s00285-017-1154-1. -/
+equation, after Eq. (10) (the bounds `f_i(x) ≤ b^i x` and `f_n(x b^{-n}) ≥ x - x^2`),
+https://doi.org/10.1007/s00285-017-1154-1. -/
 theorem limitFunction_bounds {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) :
     x - x ^ 2 / (1 + v) ≤ limitFunction v x ∧ limitFunction v x ≤ x := by
   have hb : 0 < 1 + v := by linarith
@@ -437,7 +437,7 @@ theorem limitFunction_bounds {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) :
 /-- **The PCR limit function vanishes at zero.** `limitFunction v 0 = 0` for `v ≥ 0`.
 
 Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
-when does it show?", J. Math. Biol. 76(3) (2018) 679–695, The limit function H(x), Eq. (5),
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eq. (5),
 https://doi.org/10.1007/s00285-017-1154-1. -/
 theorem limitFunction_zero {v : ℝ} (hv : 0 ≤ v) : limitFunction v 0 = 0 := by
   have h := limitFunction_bounds hv le_rfl

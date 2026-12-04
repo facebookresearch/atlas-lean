@@ -30,10 +30,10 @@ probability measure and `0 < v ≤ 1`.
 * `tendsto_linearLimit`: `W(z₀)` is an almost sure limit, square integrable, with mean `z₀` and
   variance `z₀ (1 - v) / (1 + v)`.
 * `laplace_linearLimit`: the Laplace transform `φ s = E exp (-s W(1))` solves
-  `φ (b s) = (1 - v) φ s + v φ s ^ 2` with `φ' (0) = -1`, and is the only Laplace transform of a
-  probability law on `[0, ∞)` with these two properties.
-* `laplace_linearLimit_pow`: `E exp (-s W(z₀)) = (E exp (-s W(1))) ^ z₀`, the Laplace form of
-  `W(z₀) = W_1 + ⋯ + W_{z₀}` with independent copies `W_i` of `W(1)`.
+  `φ (b s) = (1 - v) φ s + v φ s ^ 2` for `s ≥ 0` and has right derivative `-1` at `0`, and it
+  is the only Laplace transform of a probability law on `[0, ∞)` with these two properties.
+* `laplace_linearLimit_pow`: for `s ≥ 0`, `E exp (-s W(z₀)) = (E exp (-s W(1))) ^ z₀`, the
+  Laplace form of `W(z₀) = W_1 + ⋯ + W_{z₀}` with independent copies `W_i` of `W(1)`.
 * `linearLimit_pos_and_atomless`: for `z₀ ≥ 1`, `W(z₀) > 0` almost surely, and for `v < 1` the
   law of `W(z₀)` has no atoms.
 
