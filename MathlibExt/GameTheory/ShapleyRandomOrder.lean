@@ -34,8 +34,8 @@ its side of the specified player and the players on the other side can be ordere
   `card_orders_predecessors_eq_of_mem`: none do when `i ∈ S`.
 * `sum_marginalVector_orderPrefix`, `sum_marginalVector`: the marginal contributions along any
   prefix of any order telescope to the prefix's worth, and in total to `v(N)`.
-* `shapleyFormula_eq_average_marginal`, `shapleyFormula_eq_average_marginalVector`: Shapley's
-  subset formula is the average of the marginal vectors over all orders.
+* `shapleyFormula_eq_average_marginal`: Shapley's subset formula is the average of the marginal
+  contributions over all orders.
 
 ## References
 
@@ -308,16 +308,6 @@ p. 291, before averaging in Definition 291.2; see also Jain and Mahdian, “Cost
 @[expose] public noncomputable def marginalVector (v : CoopGame Player)
     (e : Fin (Fintype.card Player) ≃ Player) (i : Player) : ℝ :=
   v.charFun ↑(insert i (predecessors e i)) - v.charFun ↑(predecessors e i)
-
-/-- **Shapley's formula averages the marginal vectors.** For a normalized real-valued game on
-`n` players, `shapleyFormula v i` is the average over all `n!` orders of the marginal
-contribution of `i` (Osborne and Rubinstein 1994, Definition 291.2; Jain and Mahdian 2007,
-§15.6.1, p. 403). This restates `shapleyFormula_eq_average_marginal` with `marginalVector`. -/
-public theorem shapleyFormula_eq_average_marginalVector (v : CoopGame Player) (i : Player) :
-    shapleyFormula v i =
-      (∑ e : Fin (Fintype.card Player) ≃ Player, marginalVector v e i) /
-        (Fintype.card Player).factorial :=
-  shapleyFormula_eq_average_marginal v i
 
 /-- **Telescoping along a prefix.** For every order `e` and every `k ≤ n`, the marginal
 contributions of the first `k` players in `e` add up to the worth of the coalition they form. No
