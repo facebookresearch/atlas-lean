@@ -103,8 +103,9 @@ private lemma diagonal_marginals :
     simp only [mem_preimage]
 
 /-- The diagonal law with fair marginals is not their product: the entire `Y = 2` atom has
-`X = 2`, though the marginal `X = 2` probability is only one half. So the step of the proof
-that integrates a fixed-`y` bound against the marginal of `X` does not apply to it. -/
+`X = 2`, though the marginal `X = 2` probability is only one half. So the joint expectation
+cannot be rebuilt by averaging, against the marginal of `Y`, fixed-`y` integrals taken under
+the marginal of `X` instead of the conditional law of `X` given `Y = y`. -/
 example : diagonalLaw ({2} ×ˢ {2}) ≠
     (diagonalLaw.map Prod.fst) {2} * (diagonalLaw.map Prod.snd) {2} := by
   rw [diagonal_marginals.1, diagonal_marginals.2, diagonalLaw, lawX,
