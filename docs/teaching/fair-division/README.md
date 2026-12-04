@@ -28,7 +28,7 @@ A student who has not seen measures should read the first chapter of any measure
 | [5](week-05-round-robin.md) | The round-robin draft | Every legal draft is EF1 | [`RoundRobin`](../../../MathlibExt/GameTheory/FairDivision/RoundRobin.lean), [`EnvyCycleElimination`](../../../MathlibExt/GameTheory/FairDivision/EnvyCycleElimination.lean) |
 | [6](week-06-max-nash-welfare.md) | Maximum Nash welfare | Every maximizer is EF1 and Pareto optimal | [`MaxNashWelfare`](../../../MathlibExt/GameTheory/FairDivision/MaxNashWelfare.lean), [`MaxNashWelfareEF1`](../../../MathlibExt/GameTheory/FairDivision/MaxNashWelfareEF1.lean), [`MaxNashWelfareSource`](../../../MathlibExt/GameTheory/FairDivision/MaxNashWelfareSource.lean) |
 | [7](week-07-prices.md) | Efficiency with prices | Walrasian welfare bounds every fractional allocation | [`CombinatorialAuctionLP`](../../../MathlibExt/GameTheory/MechanismDesign/CombinatorialAuctionLP.lean), [`WalrasianWelfare`](../../../MathlibExt/GameTheory/MechanismDesign/WalrasianWelfare.lean) |
-| [8](week-08-efx-frontier.md) | The EFX frontier on 4 December 2026 | With few goods, an injective assignment is EFX | [`PositiveGoods`](../../../MathlibExt/GameTheory/FairDivision/PositiveGoods.lean) |
+| [8](week-08-efx-frontier.md) | The EFX frontier on 4 December 2026 | Few goods, or two additive agents with any finite set of goods | [`PositiveGoods`](../../../MathlibExt/GameTheory/FairDivision/PositiveGoods.lean), [`TwoAgentEFX`](../../../MathlibExt/GameTheory/FairDivision/TwoAgentEFX.lean) |
 | [9](week-09-cake-and-queries.md) | The cake model and Robertson–Webb queries | A least cut point always exists | [`RobertsonWebb`](../../../MathlibExt/GameTheory/FairDivision/RobertsonWebb.lean) |
 | [10](week-10-cut-and-choose.md) | Cut and choose | Envy-free and proportional for two agents | [`CutAndChoose`](../../../MathlibExt/GameTheory/FairDivision/CutAndChoose.lean) |
 | [11](week-11-trimming.md) | Three equal pieces and trimming | Trimming creates a tie for the trimmer | [`SelfridgeConway`](../../../MathlibExt/GameTheory/FairDivision/SelfridgeConway.lean) |
@@ -55,7 +55,7 @@ All weak comparisons allow ties. Fairness notions in Part I are stated for addit
 
 ## What carries proof credit
 
-The Lean theorems linked from each week are kernel-checked statements in this repository; the Lean examples certify single instances. Solutions marked "checked by hand" are mathematics the student must be able to reproduce, not Lean results. The EFX results in week 8 are literature: Atlas proves the small injective case and nothing about EFX existence for three or more agents with many goods.
+The Lean theorems linked from each week are kernel-checked statements in this repository; the Lean examples certify single instances. Solutions marked "checked by hand" are mathematics the student must be able to reproduce, not Lean results. Week 8 distinguishes the literature results from the Lean proofs of two cases: no more goods than agents, and two nonnegative additive agents with arbitrarily many finite goods. Neither establishes unrestricted existence.
 
 ## References
 

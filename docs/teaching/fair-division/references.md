@@ -2,7 +2,7 @@
 
 Locators name the section, definition or theorem the course uses. Preprint entries name the version read for week 8, which records the literature as of 4 December 2026.
 
-Start with the [Handbook table of contents](https://assets.cambridge.org/97811070/60432/frontmatter/9781107060432_frontmatter.pdf), then read the [chapter text](https://archive.org/download/9781107060432arfinal3/9781107060432AR_final3.pdf). Chapters 12 and 13 treat indivisible goods and cake, respectively. For the price result use [Algorithmic Game Theory, chapter 11](https://www.cs.cmu.edu/~sandholm/cs15-892F13/algorithmic-game-theory.pdf). For the separate rent theorem use [Su, §§6–7](https://ranger.uta.edu/~weems/NOTES6319/PAPERSONE/cake.su.pdf). The four-agent result is [Alkassar–Fouz–Mehlhorn, Theorem 1](https://arxiv.org/abs/2608.08590), not an unrestricted existence theorem.
+The [published Handbook](https://doi.org/10.1017/CBO9781107446984) covers indivisible goods and cake in chapters 12 and 13. For prices, read the cited section of *Algorithmic Game Theory*; for rent, read Su, §§6–7. The four-agent result is [Alkassar–Fouz–Mehlhorn, Theorem 1](https://arxiv.org/abs/2608.08590), not an unrestricted existence theorem.
 
 ## Indivisible goods
 

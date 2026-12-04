@@ -10,7 +10,7 @@ Agents `0`, `1`, `2` are the cutter, trimmer and chooser of week 11. Stage 1 sta
 
 **Stage 1.** Agent `2` takes a stage-1 piece it values most. Agent `1` takes a piece it values most among the two left, and must take `T` if it trimmed and `T` is still there. Agent `0` takes the last piece, which is always untrimmed.
 
-**Stage 2.** Of agents `1` and `2`, the one holding `T` is the **recipient** `R` and the other is the **scrap cutter** `C`. Agent `C` trisects the trimmings into three pieces of equal value to itself, with two cut queries from the left end of the trimmings. Then `R` takes a piece it values most, agent `0` takes one it values most of the two left, and `C` gets the last. On a tie at the top in week 11 the trimmings are empty and stage 2 hands out three empty pieces.
+**Stage 2.** If a trim occurred, the member of `{1, 2}` holding `T` is the **recipient** `R`; the other is the **scrap cutter** `C`. When no trim occurred, the protocol sets `R = 2` if the chooser took the named piece and `R = 1` otherwise; the roles do not affect the allocation of empty trimmings. Agent `C` trisects the trimmings into three pieces of equal value to itself, with two cut queries from the left end of the trimmings. Then `R` takes a piece it values most, agent `0` takes one it values most of the two left, and `C` gets the last. On a tie at the top in week 11 the trimmings are empty and stage 2 hands out three empty pieces.
 
 **Cut points.** Two for the trisection, one for the trim, two for the trimmings: at most five.
 

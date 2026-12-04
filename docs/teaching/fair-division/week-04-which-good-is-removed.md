@@ -12,7 +12,7 @@ For agents `i, j` and the bundle `Aⱼ`:
 - **EFX₀** (all goods): *every* `g ∈ Aⱼ` satisfies `vᵢ(Aⱼ \ {g}) ≤ vᵢ(Aᵢ)`.
 - **EFX₊** (positive goods): every `g ∈ Aⱼ` with `vᵢ(g) > 0` satisfies the same inequality.
 
-Lean: EF1 is `IsEF1` and EFX₀ is `IsEFX` in [`Indivisible.lean`](../../../MathlibExt/GameTheory/FairDivision/Indivisible.lean); EFX₊ is `IsEFXPositive` in [`PositiveGoods.lean`](../../../MathlibExt/GameTheory/FairDivision/PositiveGoods.lean). All three quantify over all ordered pairs, including `i = j`. The EF1 bound goes back to Lipton, Markakis, Mossel and Saberi (EC 2004), Theorem 2.1; the two EFX conventions follow Alkassar, Fouz and Mehlhorn, arXiv:2608.08590v1, Definition 1, and Caragiannis et al. (EC 2016), §§2–3.
+Lean: EF1 is `IsEF1` and EFX₀ is `IsEFX` in [`Indivisible.lean`](../../../MathlibExt/GameTheory/FairDivision/Indivisible.lean); EFX₊ is `IsEFXPositive` in [`PositiveGoods.lean`](../../../MathlibExt/GameTheory/FairDivision/PositiveGoods.lean). All three quantify over all ordered pairs, including `i = j`. The EF1 bound goes back to Lipton, Markakis, Mossel and Saberi (EC 2004), Theorem 2.1; the all-goods convention here follows Plaut and Roughgarden (Definition 2.3) and the zero-tolerant definition of Alkassar, Fouz and Mehlhorn (arXiv:2608.08590v1, Definition 1). Caragiannis et al. (EC 2016, §§2–3) test goods of strictly positive value to the comparing agent.
 
 EF1 asks for a witness only when `Aⱼ` is nonempty; an empty bundle cannot be envied when values are nonnegative. EFX₀ is vacuous on an empty bundle. EFX₊ is vacuous on a bundle the observer values at zero item by item.
 
