@@ -71,6 +71,8 @@ MIT subjects are cited by number (for example 8.13, Experimental Physics I), Oxf
 
 ### Statistical physics
 
+For a first course, follow [Statistical mechanics: from microstates to one interacting bond](statistical-mechanics-undergraduate.md). It starts with counting configurations and ends with a four-state calculation before introducing the thermodynamic limit.
+
 | Topic | Where it is taught | What exists | Status |
 |---|---|---|---|
 | Canonical and microcanonical ensembles, ideal gas | MIT 8.044, 8.08; Oxford second year (thermal physics); Berkeley Physics 112 | [`CanonicalEnsemble.partitionFunction`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/StatisticalMechanics/CanonicalEnsemble/Basic.lean#L615) (Physlib)<br>[`CanonicalEnsemble.helmholtzFreeEnergy`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/StatisticalMechanics/CanonicalEnsemble/Basic.lean#L686) (Physlib)<br>[`IdealGas.ideal_gas_law`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/StatisticalMechanics/MicroCanonicalEnsemble/IdealGas.lean#L196) (Physlib) | Covered upstream |
