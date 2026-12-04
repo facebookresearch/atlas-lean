@@ -65,34 +65,30 @@ theorem expectedPayoff_bool (u : Fin 2 → (Fin 2 → Bool) → ℝ) (σ : Fin 2
   simp only [h]
   ring
 
-/-- Payoffs over `Bool` players and `Bool` actions, expanded into the four pure profiles. -/
-theorem expectedPayoff_boolPlayers (u : Bool → (Bool → Bool) → ℝ) (σ : Bool → StdSimplex ℝ Bool)
-    (i : Bool) :
-    expectedPayoff u σ i =
-      (σ true).weights true * (σ false).weights true * u i (fun b => if b then true else true) +
-      (σ true).weights true * (σ false).weights false * u i (fun b => if b then true else false) +
-      ((σ true).weights false * (σ false).weights true * u i (fun b => if b then false else true) +
-      (σ true).weights false * (σ false).weights false *
-        u i (fun b => if b then false else false)) := by
-  unfold expectedPayoff
-  rw [← (Equiv.boolArrowEquivProd Bool).symm.sum_comp, Fintype.sum_prod_type]
-  simp only [Fintype.sum_bool, Fintype.prod_bool, Equiv.boolArrowEquivProd, Equiv.coe_fn_symm_mk,
-    ite_true, Bool.false_eq_true, ite_false]
-  ring
-
 /-! ### Guided calculation: the prisoner's dilemma `(5, 3, 1, 0)` -/
 
 open Payoffs
 
+/-- The prisoner's dilemma stage game of `g`: players `0` and `1`, `true` = cooperate. -/
+local notation "pdGame" g => EvolutionaryGame.symmetricGame (Payoffs.stage g)
+
+theorem pd_payoff_zero (g : Payoffs) (a : Fin 2 → Bool) :
+    (pdGame g).payoff 0 a = g.stage (a 0) (a 1) :=
+  rfl
+
+theorem pd_payoff_one (g : Payoffs) (a : Fin 2 → Bool) :
+    (pdGame g).payoff 1 a = g.stage (a 1) (a 0) :=
+  rfl
+
 /-- Both players' minmax payoffs are `1`, and mutual cooperation pays `3`. -/
-example (i : Bool) : classic.stageGame.minmaxPayoff i = 1 ∧
-    classic.stageGame.payoff i (fun _ => true) = 3 :=
+example (i : Fin 2) : (pdGame classic).minmaxPayoff i = 1 ∧
+    (pdGame classic).payoff i (fun _ => true) = 3 :=
   ⟨classic_minmaxPayoff i, classic_payoff_cooperate i⟩
 
 theorem classic_cooperate_feasible_isStrictlyIndividuallyRational :
-    classic.stageGame.payoffVector (fun _ => true) ∈ classic.stageGame.feasiblePayoffs ∧
-      classic.stageGame.IsStrictlyIndividuallyRational
-        (classic.stageGame.payoffVector fun _ => true) := by
+    (pdGame classic).payoffVector (fun _ => true) ∈ (pdGame classic).feasiblePayoffs ∧
+      (pdGame classic).IsStrictlyIndividuallyRational
+        ((pdGame classic).payoffVector fun _ => true) := by
   refine ⟨payoffVector_mem_feasiblePayoffs _ _, fun i => ?_⟩
   rw [classic_minmaxPayoff]
   simp only [payoffVector, classic_payoff_cooperate]
@@ -100,10 +96,10 @@ theorem classic_cooperate_feasible_isStrictlyIndividuallyRational :
 
 /-- Mutual defection is a Nash equilibrium whose payoff equals the minmax payoff, and mutual
 cooperation strictly dominates it. -/
-theorem classic_defect_nash_eq_minmax_lt_cooperate (i : Bool) :
-    classic.stageGame.IsNash (fun _ => false) ∧
-      classic.stageGame.payoff i (fun _ => false) = classic.stageGame.minmaxPayoff i ∧
-      classic.stageGame.payoff i (fun _ => false) < classic.stageGame.payoff i fun _ => true := by
+theorem classic_defect_nash_eq_minmax_lt_cooperate (i : Fin 2) :
+    (pdGame classic).IsNash (fun _ => false) ∧
+      (pdGame classic).payoff i (fun _ => false) = (pdGame classic).minmaxPayoff i ∧
+      (pdGame classic).payoff i (fun _ => false) < (pdGame classic).payoff i fun _ => true := by
   refine ⟨(classic.stageGame_isNash_iff classic_reward_lt_temptation
     classic_sucker_lt_punishment _).2 rfl, ?_, ?_⟩
   · rw [classic_minmaxPayoff, stageGame_payoff_defect]
@@ -112,91 +108,92 @@ theorem classic_defect_nash_eq_minmax_lt_cooperate (i : Bool) :
     norm_num [classic]
 
 /-- Independent uniform mixing pays each player `(3 + 0 + 5 + 1) / 4 = 9/4`, a feasible point. -/
-theorem classic_uniform_expectedPayoff (i : Bool) :
-    expectedPayoff classic.stageGame.payoff (fun _ => uniform) i = 9 / 4 := by
-  rw [expectedPayoff_boolPlayers]
+theorem classic_uniform_expectedPayoff (i : Fin 2) :
+    expectedPayoff (pdGame classic).payoff (fun _ => uniform) i = 9 / 4 := by
+  rw [expectedPayoff_bool]
   simp only [uniform_weights]
-  cases i <;> norm_num [stageGame, stage, classic]
+  fin_cases i <;> norm_num [pd_payoff_zero, pd_payoff_one, stage, classic]
 
 theorem classic_uniform_feasible :
-    (fun _ : Bool => (9 / 4 : ℝ)) ∈ classic.stageGame.feasiblePayoffs := by
-  have h := classic.stageGame.expectedPayoff_mem_feasiblePayoffs fun _ => uniform
+    (fun _ : Fin 2 => (9 / 4 : ℝ)) ∈ (pdGame classic).feasiblePayoffs := by
+  have h := (pdGame classic).expectedPayoff_mem_feasiblePayoffs fun _ => uniform
   simpa only [classic_uniform_expectedPayoff] using h
 
 /-! ### Boundary: feasible but not individually rational -/
 
-/-- Player `true` cooperates and player `false` defects. -/
-def suckerProfile : Bool → Bool :=
-  fun b => b
+/-- Player `0` cooperates and player `1` defects. -/
+def suckerProfile : Fin 2 → Bool :=
+  ![true, false]
 
-theorem classic_payoffVector_sucker (i : Bool) :
-    classic.stageGame.payoffVector suckerProfile i = if i then 0 else 5 := by
-  cases i <;> rfl
+theorem classic_payoffVector_sucker : (pdGame classic).payoffVector suckerProfile = ![0, 5] := by
+  funext i
+  fin_cases i <;> norm_num [payoffVector, pd_payoff_zero, pd_payoff_one, suckerProfile, stage,
+    classic]
 
-/-- The sucker outcome pays `(0, 5)`: it is feasible, but player `true` gets less than the minmax
+/-- The sucker outcome pays `(0, 5)`: it is feasible, but player `0` gets less than the minmax
 payoff `1`. -/
 theorem classic_sucker_feasible_not_individuallyRational :
-    classic.stageGame.payoffVector suckerProfile ∈ classic.stageGame.feasiblePayoffs ∧
-      ¬ classic.stageGame.IsIndividuallyRational
-        (classic.stageGame.payoffVector suckerProfile) := by
+    (pdGame classic).payoffVector suckerProfile ∈ (pdGame classic).feasiblePayoffs ∧
+      ¬ (pdGame classic).IsIndividuallyRational
+        ((pdGame classic).payoffVector suckerProfile) := by
   refine ⟨payoffVector_mem_feasiblePayoffs _ _, fun h => ?_⟩
-  have h0 := h true
+  have h0 := h 0
   rw [classic_minmaxPayoff, classic_payoffVector_sucker] at h0
   norm_num at h0
 
 /-- A non-pure feasible payoff below a minmax payoff: a fair public coin between the sucker
-outcome and mutual defection pays `1/2` to player `true` and `3` to player `false`. -/
+outcome and mutual defection pays `1/2` to player `0` and `3` to player `1`. -/
 theorem classic_lottery_feasible_not_individuallyRational :
-    (fun i : Bool => if i then (1 / 2 : ℝ) else 3) ∈ classic.stageGame.feasiblePayoffs ∧
-      ¬ classic.stageGame.IsIndividuallyRational fun i => if i then 1 / 2 else 3 := by
+    (![1 / 2, 3] : Fin 2 → ℝ) ∈ (pdGame classic).feasiblePayoffs ∧
+      ¬ (pdGame classic).IsIndividuallyRational ![1 / 2, 3] := by
   refine ⟨?_, fun h => ?_⟩
-  · have hmem := classic.stageGame.convex_feasiblePayoffs
-      (classic.stageGame.payoffVector_mem_feasiblePayoffs suckerProfile)
-      (classic.stageGame.payoffVector_mem_feasiblePayoffs fun _ => false)
+  · have hmem := (pdGame classic).convex_feasiblePayoffs
+      ((pdGame classic).payoffVector_mem_feasiblePayoffs suckerProfile)
+      ((pdGame classic).payoffVector_mem_feasiblePayoffs fun _ => false)
       (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
     convert hmem using 1
     funext i
-    cases i <;> norm_num [payoffVector, suckerProfile, stageGame, stage, classic]
-  · have h0 := h true
+    fin_cases i <;> norm_num [payoffVector, pd_payoff_zero, pd_payoff_one, suckerProfile, stage,
+      classic]
+  · have h0 := h 0
     rw [classic_minmaxPayoff] at h0
     norm_num at h0
 
 /-! ### Transfer: another prisoner's dilemma, and the hypotheses of the minmax theorem -/
 
 /-- Changing the payoffs to `(T, R, P, S) = (4, 3, 2, 1)` changes each minmax payoff to `2`. -/
-theorem transfer_minmaxPayoff (i : Bool) :
-    (⟨4, 3, 2, 1⟩ : Payoffs).stageGame.minmaxPayoff i = 2 :=
+theorem transfer_minmaxPayoff (i : Fin 2) :
+    (pdGame (⟨4, 3, 2, 1⟩ : Payoffs)).minmaxPayoff i = 2 :=
   Payoffs.stageGame_minmaxPayoff _ (by norm_num) (by norm_num) i
 
 /-- Without `S ≤ P` the minmax payoff need not be `P`: with `(T, R, P, S) = (5, 3, 0, 1)`,
 cooperating secures `1 > P = 0` against every opponent strategy. -/
 theorem minmaxPayoff_ne_punishment_of_punishment_lt_sucker :
-    (⟨5, 3, 0, 1⟩ : Payoffs).stageGame.minmaxPayoff true ≠ 0 := by
-  have h : (1 : ℝ) ≤ (⟨5, 3, 0, 1⟩ : Payoffs).stageGame.minmaxPayoff true := by
+    (pdGame (⟨5, 3, 0, 1⟩ : Payoffs)).minmaxPayoff 0 ≠ 0 := by
+  have h : (1 : ℝ) ≤ (pdGame (⟨5, 3, 0, 1⟩ : Payoffs)).minmaxPayoff 0 := by
     refine le_minmaxPayoff _ _ fun σ => le_trans ?_
       (pureExpectedPayoff_le_bestResponseValue _ _ σ true)
     refine le_expectedPayoff_of_forall _ _ _ _ fun a ha => ?_
-    have ha0 : a true = true := by
+    have ha0 : a 0 = true := by
       by_contra hne
-      apply ha true
+      apply ha 0
       simp only [Function.update_self, StdSimplex.weights_single]
       exact Finsupp.single_eq_of_ne hne
-    change (1 : ℝ) ≤ Payoffs.stage _ (a true) (a false)
-    rw [ha0]
-    cases a false <;> norm_num [Payoffs.stage]
+    rw [pd_payoff_zero, ha0]
+    cases a 1 <;> norm_num [Payoffs.stage]
   intro h0
   rw [h0] at h
   norm_num at h
 
 /-- Without `P ≤ T` the minmax payoff need not be `P`: with `(T, R, P, S) = (1, 3, 2, 0)`,
-uniform mixing by the opponent holds player `true` to `3/2 < P = 2`. -/
+uniform mixing by the opponent holds player `0` to `3/2 < P = 2`. -/
 theorem minmaxPayoff_lt_punishment_of_temptation_lt_punishment :
-    (⟨1, 3, 2, 0⟩ : Payoffs).stageGame.minmaxPayoff true < 2 := by
+    (pdGame (⟨1, 3, 2, 0⟩ : Payoffs)).minmaxPayoff 0 < 2 := by
   refine lt_of_le_of_lt (minmaxPayoff_le_bestResponseValue _ _ fun _ => uniform) ?_
   refine lt_of_le_of_lt (sup'_le _ _ fun b _ => ?_) (by norm_num : (3 / 2 : ℝ) < 2)
   unfold pureExpectedPayoff
-  rw [expectedPayoff_boolPlayers]
-  cases b <;> norm_num [uniform_weights, stageGame, stage, Function.update]
+  rw [expectedPayoff_bool]
+  cases b <;> norm_num [uniform_weights, pd_payoff_zero, stage, Function.update]
 
 /-! ### Correlated lotteries versus independent mixing -/
 
