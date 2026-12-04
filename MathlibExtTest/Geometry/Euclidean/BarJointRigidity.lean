@@ -22,16 +22,18 @@ on concrete frameworks on the line `ℝ` or in `ℝ^d`.
   folded positions `0, 1, 0`, but not to `0, 2, 3`.
 * `IsGloballyRigid`: the folded realization shows that this path is not globally rigid on the
   line; the triangle at the same positions and a single edge at `0, 1` are globally rigid.
-* `IsRigid`: a single edge is rigid; two vertices without an edge at `0, 1` are not.
+* `IsRigid`: a single edge is rigid; two vertices without an edge at `0, 1` are not; the path
+  on `ℕ` at positions `0, 1, 2, …` is rigid.
 * `pathPower`: adjacency at distance `2` and `3`, non-adjacency at larger distances and on the
   diagonal.
-* `IsGenericConfiguration`: every configuration in `ℝ^0` is generic; a zero coordinate or two
-  equal coordinates are not.
+* `IsGenericConfiguration`: every configuration in `ℝ^0` is generic; a zero coordinate, two
+  equal coordinates of two points, or two equal coordinates of one point in `ℝ^2` are not.
 * `IsGenericallyGloballyRigid`: the triangle is generically globally `d`-rigid for every `d`,
-  while two vertices without an edge are not generically globally `1`-rigid.
+  while two vertices without an edge are generically globally `0`-rigid but not `1`-rigid.
 * `IsEquilibriumStress` and `stressMatrix`: the triangle at `0, 1, 3` with weights `6, -2, 3`
-  carries an equilibrium stress, wrong weights or a weight on a non-edge do not, and the
-  stress matrix has the expected entries and annihilates the constant and position vectors.
+  carries an equilibrium stress, wrong weights or a weight on a non-edge or on the diagonal
+  do not, and the stress matrix has the expected entries and annihilates the constant and
+  position vectors.
 -/
 
 @[expose] public section
@@ -158,6 +160,36 @@ theorem not_isRigid_bot : ¬ IsRigid (⊥ : SimpleGraph (Fin 2)) ![(0 : ℝ), 1]
       rw [abs_of_pos (by positivity), div_lt_iff₀ hk]
       nlinarith
 
+/-- **The path on `ℕ` is rigid on the line.** The framework of `hasse ℕ` at the positions
+`0, 1, 2, …` in `ℝ` is rigid.
+
+Source: S. Dewar, G. Grasegger, K. Kubjas, F. Mohammadi and A. Nixon, *Single-cell 3D
+genome reconstruction in the haploid setting using rigidity theory*, arXiv:2407.10700
+(2024), Section 2.1 (rigid frameworks). -/
+theorem isRigid_hasse_nat : IsRigid (hasse ℕ) fun n : ℕ ↦ (n : ℝ) := by
+  refine ⟨1 / 2, by norm_num, (Set.finite_singleton fun i j : ℕ ↦ dist (i : ℝ) j).subset ?_⟩
+  rintro _ ⟨q, ⟨hq, he⟩, rfl⟩
+  have key : ∀ n : ℕ, q n = q 0 + n := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have h1 : dist (q n) (q (n + 1)) = dist (n : ℝ) ((n + 1 : ℕ) : ℝ) :=
+        he (by simp [hasse_adj])
+      have h0 := hq 0
+      have h3 := hq (n + 1)
+      simp only [Real.dist_eq, Nat.cast_add, Nat.cast_one, Nat.cast_zero, sub_zero] at h1 h0 h3
+      rw [show (n : ℝ) - (n + 1) = -1 by ring, abs_neg, abs_one] at h1
+      rw [abs_lt] at h0 h3
+      obtain ⟨h0a, h0b⟩ := h0
+      obtain ⟨h3a, h3b⟩ := h3
+      rcases (abs_eq zero_le_one).mp h1 with h | h <;> push_cast <;> linarith
+  funext i j
+  change dist (q i) (q j) = dist (i : ℝ) j
+  rw [key i, key j, Real.dist_eq, Real.dist_eq]
+  congr 1
+  ring
+
 example : (pathPower 5 2).Adj 1 3 := by decide
 example : (pathPower 5 2).Adj 4 2 := by decide
 example : ¬ (pathPower 5 2).Adj 0 3 := by decide
@@ -201,6 +233,21 @@ theorem not_isGenericConfiguration_repeated (c : ℝ) :
   have := MvPolynomial.X_injective h0
   simp at this
 
+/-- **Equal coordinates of one point are not generic**, whatever their common value `c`.
+
+Source: S. Dewar, G. Grasegger, K. Kubjas, F. Mohammadi and A. Nixon, *Single-cell 3D
+genome reconstruction in the haploid setting using rigidity theory*, arXiv:2407.10700
+(2024), Section 2.1 (generic frameworks). -/
+theorem not_isGenericConfiguration_equal_coordinates (c : ℝ) :
+    ¬ IsGenericConfiguration (fun _ : Fin 1 ↦ (WithLp.toLp 2 ![c, c] :
+      EuclideanSpace ℝ (Fin 2))) := by
+  intro h
+  have h0 := h.eq_zero_of_aeval_eq_zero (MvPolynomial.X (0, 0) - MvPolynomial.X (0, 1))
+    (by simp)
+  rw [sub_eq_zero] at h0
+  have := MvPolynomial.X_injective h0
+  simp at this
+
 /-- **The triangle is generically globally rigid in every dimension, by unfolding.**
 
 Source: S. Dewar, G. Grasegger, K. Kubjas, F. Mohammadi and A. Nixon, *Single-cell 3D
@@ -239,6 +286,17 @@ theorem not_isGenericallyGloballyRigid_bot :
       norm_neg, norm_smul, Real.norm_two]
     rw [norm_sub_rev]
   linarith
+
+/-- **Two vertices without an edge are generically globally rigid in `ℝ^0`.**
+
+Source: S. Dewar, G. Grasegger, K. Kubjas, F. Mohammadi and A. Nixon, *Single-cell 3D
+genome reconstruction in the haploid setting using rigidity theory*, arXiv:2407.10700
+(2024), Section 2.1 (global `d`-rigidity of graphs). -/
+theorem isGenericallyGloballyRigid_bot_dim_zero :
+    IsGenericallyGloballyRigid 0 (⊥ : SimpleGraph (Fin 2)) := by
+  intro ρ _ q _
+  refine congruent_iff_dist_eq.mpr fun i j ↦ ?_
+  simp [EuclideanSpace.dist_eq]
 
 /-- **Points `0, 1, 3` for a stressed triangle.** The positions `0, 1, 3` in `ℝ`.
 
@@ -306,6 +364,18 @@ theorem not_isEquilibriumStress_asymmetric :
   rintro ⟨h, -, -⟩
   have h01 := h 0 1
   norm_num at h01
+
+/-- **A weight on the diagonal is not allowed.**
+
+Source: S. Dewar, G. Grasegger, K. Kubjas, F. Mohammadi and A. Nixon, *Single-cell 3D
+genome reconstruction in the haploid setting using rigidity theory*, arXiv:2407.10700
+(2024), Section 4.3 (equilibrium stresses). -/
+theorem not_isEquilibriumStress_diagonal :
+    ¬ IsEquilibriumStress (⊤ : SimpleGraph (Fin 3)) line013
+      ![![1, 0, 0], ![0, 0, 0], ![0, 0, 0]] := by
+  rintro ⟨-, h, -⟩
+  have h00 := h 0 0 (by simp)
+  norm_num at h00
 
 example : stressMatrix triangleStress 0 0 = 4 := by
   simp [stressMatrix, triangleStress, Fin.sum_univ_three]; norm_num

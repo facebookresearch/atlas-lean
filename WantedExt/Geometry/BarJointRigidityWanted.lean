@@ -19,17 +19,18 @@ This module records three established results about generic bar-joint frameworks
 stated with the definitions of `MathlibExt.Geometry.Euclidean.BarJointRigidity`; their proofs
 are deferred.
 
-* `finite_distanceMatrices_strict_iff`: for a generic configuration `ρ`, a graph `G` and
-  bounds `a i j < dist (ρ i) (ρ j) < b i j` in `EReal` for every pair of vertices, the
-  realizations equivalent to `ρ` that also satisfy all these strict inequalities have
-  finitely many distance matrices exactly when all realizations equivalent to `ρ` do.
+* `finite_distanceMatrices_strict_iff`: for a finite vertex type `V`, a generic configuration
+  `ρ : V → ℝ^d`, a graph `G` on `V` and bounds `a i j < dist (ρ i) (ρ j) < b i j` in `EReal`
+  for every pair of vertices, the realizations equivalent to `ρ` that also satisfy all these
+  strict inequalities have finitely many distance matrices exactly when all realizations
+  equivalent to `ρ` do.
 * `le_card_edgeFinset_add_choose_of_isGenericallyGloballyRigid`: for `d ≥ 1`, a generically
-  globally `d`-rigid graph on at least `d + 2` vertices has at least
+  globally `d`-rigid graph on a finite vertex type with at least `d + 2` vertices has at least
   `d |V| - (d + 1).choose 2 + 1` edges.
-* `isGenericallyGloballyRigid_iff_exists_stress`: for `d ≥ 1` and at least `d + 2` vertices,
-  generic global `d`-rigidity holds exactly when some generic configuration, and exactly when
-  every generic configuration, has an equilibrium stress whose stress matrix has rank
-  `|V| - d - 1`.
+* `isGenericallyGloballyRigid_iff_exists_stress`: for `d ≥ 1` and a graph on a finite vertex
+  type with at least `d + 2` vertices, generic global `d`-rigidity holds exactly when some
+  generic configuration, and exactly when every generic configuration, has an equilibrium
+  stress whose stress matrix has rank `|V| - d - 1`.
 
 ## References
 
