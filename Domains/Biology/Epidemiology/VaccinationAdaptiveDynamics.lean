@@ -43,9 +43,10 @@ in `(0, p*)`. For convex `π` it is unique, stable, a Nash equilibrium of the ga
 residents playing it, and decreasing in `r` and increasing in `ε`. If all equilibria are
 non-degenerate, they are odd in number and alternate between stable and unstable. The equilibrium
 set is the rotated graph of `P ↦ π(P) - ε π'(P) (1 - P)` in `r` and, away from the zeros of
-`π'(P) (1 - P)`, of `P ↦ (π(P) - r) / (π'(P) (1 - P))` in `ε`. Equilibria persist where `f' ≠ 0`
-and undergo saddle-node bifurcations where `f' = 0 ≠ f''` (as `ε` varies, also `π' ≠ 0`). When
-`π > 0` on `[0, p*)`, the equilibria tend to `p*` as `r → 0`.
+`π'(P) (1 - P)`, of `P ↦ (π(P) - r) / (π'(P) (1 - P))` in `ε`. When every equilibrium is
+hyperbolic (`f' ≠ 0`), their number does not change for nearby parameters; near one equilibrium,
+it persists where `f' ≠ 0` and undergoes a saddle-node bifurcation where `f' = 0 ≠ f''` (as `ε`
+varies, also `π' ≠ 0`). When `π > 0` on `[0, p*)`, the equilibria tend to `p*` as `r → 0`.
 
 ## Main definitions
 
@@ -57,7 +58,8 @@ and undergo saddle-node bifurcations where `f' = 0 ≠ f''` (as `ε` varies, als
 
 * `equilibria_and_saddleNode_bifurcations`: the equilibria of the adaptive dynamics, their
   stability and Nash property, their dependence on `r` and `ε`, the bifurcation diagrams, the
-  persistence and saddle-node bifurcations of equilibria, and the limits `r → 0` and `r → 1`.
+  persistence of their number when all are hyperbolic, persistence and saddle-node bifurcations
+  near one equilibrium, and the limits `r → 0` and `r → 1`.
 
 ## Implementation notes
 
@@ -515,6 +517,22 @@ private theorem exists_sign_near {f : ℝ → ℝ} {x : ℝ} (h0 : f x = 0) (hne
       rw [sign_pos (sub_pos.2 hlt), sign_eq_one_iff] at hs
       exact ⟨hs.ne', iff_of_true hs hpos⟩
 
+-- Proof-only: if `f` is continuous on `[a, b]` and `f'` is nonzero at each zero of `f` in `[a, b]`,
+-- then `f` has finitely many zeros in `[a, b]`.
+private theorem finite_zeros {f : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Icc a b))
+    (hd : ∀ x ∈ Icc a b, f x = 0 → deriv f x ≠ 0) : {x ∈ Icc a b | f x = 0}.Finite := by
+  have hclosed : IsClosed {x ∈ Icc a b | f x = 0} :=
+    hf.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton
+  have hcpt : IsCompact {x ∈ Icc a b | f x = 0} :=
+    isCompact_Icc.of_isClosed_subset hclosed fun x hx => hx.1
+  refine hcpt.finite (isDiscrete_iff_nhdsNE.2 fun x hx => ?_)
+  have hne := hd x hx.1 hx.2
+  have hev : ∀ᶠ z in 𝓝[≠] x, f z ≠ 0 :=
+    (differentiableAt_of_deriv_ne_zero hne).hasDerivAt.eventually_ne hne
+  rw [inf_principal_eq_bot]
+  filter_upwards [hev] with z hz hzZ
+  exact hz hzZ.2
+
 -- Proof-only: for `a ≤ b`, let `f` be continuous on `[a, b]` with `f a > 0` and `f b < 0`, and
 -- let `f'` be nonzero at each zero of `f` in `[a, b]`. Then `f` has finitely many zeros in
 -- `[a, b]`, an odd number of them, and `f'` is negative at such a zero exactly when an even
@@ -527,16 +545,7 @@ private theorem parity_of_simple_zeros {f : ℝ → ℝ} {a b : ℝ} (hab : a �
         (deriv f x < 0 ↔ Even {y ∈ Icc a b | f y = 0 ∧ y < x}.ncard) := by
   set Z := {x ∈ Icc a b | f x = 0} with hZ
   -- `Z` is finite: it is compact and each of its points is isolated.
-  have hZfin : Z.Finite := by
-    have hclosed : IsClosed Z := hf.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton
-    have hcpt : IsCompact Z := isCompact_Icc.of_isClosed_subset hclosed fun x hx => hx.1
-    refine hcpt.finite (isDiscrete_iff_nhdsNE.2 fun x hx => ?_)
-    have hne := hd x hx.1 hx.2
-    have hev : ∀ᶠ z in 𝓝[≠] x, f z ≠ 0 :=
-      (differentiableAt_of_deriv_ne_zero hne).hasDerivAt.eventually_ne hne
-    rw [inf_principal_eq_bot]
-    filter_upwards [hev] with z hz hzZ
-    exact hz hzZ.2
+  have hZfin : Z.Finite := finite_zeros hf hd
   -- `N x` is the set of zeros below `x`.
   have hNsub : ∀ x, {y ∈ Icc a b | f y = 0 ∧ y < x} ⊆ Z := fun x y hy => ⟨hy.1, hy.2.1⟩
   have hNfin : ∀ x, {y ∈ Icc a b | f y = 0 ∧ y < x}.Finite := fun x => hZfin.subset (hNsub x)
@@ -666,6 +675,116 @@ private theorem parity_of_simple_zeros {f : ℝ → ℝ} {a b : ℝ} (hab : a �
   · obtain ⟨y, hy, -, hy0, hyiff, hNy⟩ := hleft x ⟨hx, hx0⟩
     rw [← hyiff, ← hNy]
     exact hclaim _ y hy hy0 rfl
+
+-- Proof-only: let `F₀` and `B` be `C¹`, with `F₀ 0 ≠ 0`, `F₀ 1 ≠ 0` and `F₀' ≠ 0` at each zero of
+-- `F₀` in `[0, 1]`. Then there is `η > 0` such that, for every real `μ` with `|μ| < η`, `F₀ - μ B`
+-- has a nonzero derivative at each of its zeros in `[0, 1]` and as many zeros in `[0, 1]` as `F₀`.
+private theorem global_persistence {F₀ B : ℝ → ℝ} (hF : ContDiff ℝ 1 F₀) (hB : ContDiff ℝ 1 B)
+    (ha : F₀ 0 ≠ 0) (hb : F₀ 1 ≠ 0)
+    (hnd : ∀ x ∈ Icc (0 : ℝ) 1, F₀ x = 0 → deriv F₀ x ≠ 0) :
+    ∃ η > 0, ∀ μ, |μ| < η →
+      (∀ x ∈ Icc (0 : ℝ) 1, F₀ x - μ * B x = 0 → deriv (fun y => F₀ y - μ * B y) x ≠ 0) ∧
+      {x ∈ Icc (0 : ℝ) 1 | F₀ x - μ * B x = 0}.ncard = {x ∈ Icc (0 : ℝ) 1 | F₀ x = 0}.ncard := by
+  set Z := {x ∈ Icc (0 : ℝ) 1 | F₀ x = 0} with hZ
+  have hZfin : Z.Finite := finite_zeros hF.continuous.continuousOn hnd
+  have hZint : ∀ z ∈ Z, z ∈ Ioo (0 : ℝ) 1 := fun z hz =>
+    ⟨lt_of_le_of_ne hz.1.1 fun h => ha (by have := hz.2; rwa [← h] at this),
+      lt_of_le_of_ne hz.1.2 fun h => hb (by have := hz.2; rwa [h] at this)⟩
+  -- Around each zero `z`: an isolating radius `ρ z`, and the radius `δ z ≤ ρ z / 2` and bound
+  -- `η z` of the persistence of `z`, with `(z - δ z, z + δ z) ⊆ (0, 1)`.
+  have hdata : ∀ z, ∃ ρ δ η : ℝ, z ∈ Z → 0 < ρ ∧ (∀ y, |y - z| < ρ → y ≠ z → F₀ y ≠ 0) ∧
+      0 < δ ∧ δ ≤ ρ / 2 ∧ Ioo (z - δ) (z + δ) ⊆ Ioo 0 1 ∧ 0 < η ∧ ∀ μ, |μ| < η →
+        (∃! x, x ∈ Ioo (z - δ) (z + δ) ∧ F₀ x - μ * B x = 0) ∧
+        ∀ x ∈ Ioo (z - δ) (z + δ), 0 < deriv (fun y => F₀ y - μ * B y) x * deriv F₀ z := by
+    intro z
+    by_cases hz : z ∈ Z
+    · obtain ⟨ρ, hρ, hsign⟩ := exists_sign_near hz.2 (hnd z hz.1 hz.2)
+      have hz' := hZint z hz
+      obtain ⟨δ, hδ, hδle, η, hη, h⟩ := persistence
+        (lt_min (half_pos hρ) (lt_min hz'.1 (sub_pos.2 hz'.2))) hF hB hz.2 (hnd z hz.1 hz.2)
+      have h1 := hδle.trans ((min_le_right _ _).trans (min_le_left _ _))
+      have h2 := hδle.trans ((min_le_right _ _).trans (min_le_right _ _))
+      refine ⟨ρ, δ, η, fun _ => ⟨hρ, fun y hy hne => ?_, hδ, hδle.trans (min_le_left _ _),
+        fun x hx => ⟨by linarith [hx.1], by linarith [hx.2]⟩, hη, h⟩⟩
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · exact ((hsign y hy).1 hlt).1
+      · exact ((hsign y hy).2 hgt).1
+    · exact ⟨1, 1, 1, fun h => absurd h hz⟩
+  choose ρ δ η hdata using hdata
+  -- The intervals around distinct zeros are disjoint.
+  have hdisj : ∀ z ∈ Z, ∀ z' ∈ Z, ∀ x, x ∈ Ioo (z - δ z) (z + δ z) →
+      x ∈ Ioo (z' - δ z') (z' + δ z') → z = z' := by
+    intro z hz z' hz' x hx hx'
+    by_contra hne
+    obtain ⟨-, hρ, -, hδρ, -⟩ := hdata z hz
+    obtain ⟨-, hρ', -, hδρ', -⟩ := hdata z' hz'
+    have hdist : |z' - z| < δ z + δ z' := by
+      rw [abs_lt]; constructor <;> linarith [hx.1, hx.2, hx'.1, hx'.2]
+    rcases le_total (ρ z') (ρ z) with hle | hle
+    · exact hρ z' (by linarith) (Ne.symm hne) hz'.2
+    · exact hρ' z (by rw [abs_sub_comm]; linarith) hne hz.2
+  -- A common bound `e ≤ η z` for all zeros `z`.
+  obtain ⟨e, he, hle⟩ : ∃ e > 0, ∀ z ∈ Z, e ≤ η z := by
+    rcases Z.eq_empty_or_nonempty with h | h
+    · exact ⟨1, one_pos, fun z hz => by rw [h] at hz; exact hz.elim⟩
+    · obtain ⟨z₀, hz₀, hmin⟩ := Set.exists_min_image Z η hZfin h
+      exact ⟨η z₀, (hdata z₀ hz₀).2.2.2.2.2.1, hmin⟩
+  -- Off the intervals, `|F₀| ≥ m > 0` on `[0, 1]`, and `|B| ≤ M` on `[0, 1]`.
+  set U := ⋃ z ∈ Z, Ioo (z - δ z) (z + δ z) with hU
+  have hK : IsCompact (Icc (0 : ℝ) 1 \ U) :=
+    isCompact_Icc.diff (isOpen_biUnion fun z _ => isOpen_Ioo)
+  have hKne : ∀ x ∈ Icc (0 : ℝ) 1 \ U, F₀ x ≠ 0 := by
+    intro x hx h0
+    have hδx := (hdata x ⟨hx.1, h0⟩).2.2.1
+    exact hx.2 (Set.mem_biUnion (⟨hx.1, h0⟩ : x ∈ Z) ⟨by linarith, by linarith⟩)
+  obtain ⟨m, hm, hmK⟩ : ∃ m > 0, ∀ x ∈ Icc (0 : ℝ) 1 \ U, m ≤ |F₀ x| := by
+    rcases (Icc (0 : ℝ) 1 \ U).eq_empty_or_nonempty with h | h
+    · exact ⟨1, one_pos, fun x hx => by rw [h] at hx; exact hx.elim⟩
+    · obtain ⟨x₀, hx₀, hmin⟩ := hK.exists_isMinOn h
+        (continuous_abs.comp hF.continuous).continuousOn
+      exact ⟨|F₀ x₀|, abs_pos.2 (hKne x₀ hx₀), fun x hx => hmin hx⟩
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hB.continuous.continuousOn (s := Icc (0 : ℝ) 1))
+  refine ⟨min e (m / (|M| + 1)), lt_min he (by positivity), fun μ hμ => ?_⟩
+  have hμe : |μ| < e := hμ.trans_le (min_le_left _ _)
+  have hμm : |μ| * (|M| + 1) < m := by
+    have := hμ.trans_le (min_le_right _ _)
+    rwa [lt_div_iff₀ (by positivity)] at this
+  -- Every zero of `F₀ - μ B` in `[0, 1]` lies in the interval around some zero of `F₀`.
+  have hin : ∀ x ∈ Icc (0 : ℝ) 1, F₀ x - μ * B x = 0 →
+      ∃ z ∈ Z, x ∈ Ioo (z - δ z) (z + δ z) := by
+    intro x hx h0
+    have hxU : x ∈ U := by
+      by_contra hxU
+      have h1 := hmK x ⟨hx, hxU⟩
+      have hBx : |B x| ≤ |M| := by
+        have := hM x hx
+        rw [Real.norm_eq_abs] at this
+        exact this.trans (le_abs_self M)
+      have h2 : |μ * B x| ≤ |μ| * |M| := by
+        rw [abs_mul]; exact mul_le_mul_of_nonneg_left hBx (abs_nonneg μ)
+      have h3 : F₀ x = μ * B x := by linarith
+      rw [h3] at h1
+      nlinarith [abs_nonneg μ]
+    obtain ⟨z, hz, hxz⟩ := Set.mem_iUnion₂.1 hxU
+    exact ⟨z, hz, hxz⟩
+  have hex : ∀ z (hz : z ∈ Z), ∃! x, x ∈ Ioo (z - δ z) (z + δ z) ∧ F₀ x - μ * B x = 0 :=
+    fun z hz => ((hdata z hz).2.2.2.2.2.2 μ (hμe.trans_le (hle z hz))).1
+  refine ⟨fun x hx h0 hzero => ?_, (Set.ncard_congr (fun z hz => (hex z hz).exists.choose)
+    (fun z hz => ?_) (fun z z' hz hz' heq => ?_) (fun x hx => ?_)).symm⟩
+  · obtain ⟨z, hz, hxz⟩ := hin x hx h0
+    have := ((hdata z hz).2.2.2.2.2.2 μ (hμe.trans_le (hle z hz))).2 x hxz
+    rw [hzero, zero_mul] at this
+    exact lt_irrefl _ this
+  · obtain ⟨hxB, hx0⟩ := (hex z hz).exists.choose_spec
+    exact ⟨Ioo_subset_Icc_self ((hdata z hz).2.2.2.2.1 hxB), hx0⟩
+  · obtain ⟨hxB, -⟩ := (hex z hz).exists.choose_spec
+    obtain ⟨hxB', -⟩ := (hex z' hz').exists.choose_spec
+    rw [heq] at hxB
+    exact hdisj z hz z' hz' _ hxB hxB'
+  · obtain ⟨z, hz, hxz⟩ := hin x hx.1 hx.2
+    refine ⟨z, hz, ?_⟩
+    exact (hex z hz).unique (hex z hz).exists.choose_spec ⟨hxz, hx.2⟩
 
 -- The fitness gradient of the payoff is `π(Q) - r - ε π'(Q) (1 - Q)` wherever `π` is
 -- differentiable at `Q`.
@@ -847,6 +966,51 @@ theorem saddleNode_ε (hC : ContDiff ℝ 3 π) {εc Pc δ₀ : ℝ} (hδ₀ : 0 
     funext fun y => adaptiveField_sub_ε hd r εc ε y
   rw [heq]
   exact h (ε - εc) hε (sub_ne_zero.2 hne)
+
+-- Item 4, no bifurcation where every equilibrium is hyperbolic, in `r`: for a `C²` function `π`, if
+-- `f_{rc}` is nonzero at `0` and at `1` and has a nonzero derivative at each of its zeros in
+-- `[0, 1]`, then there is `η > 0` such that, for every real `r` with `|r - rc| < η`, `f_r` has a
+-- nonzero derivative at each of its zeros in `[0, 1]` and as many zeros in `[0, 1]` as `f_{rc}`.
+theorem global_persistence_r (hC : ContDiff ℝ 2 π) {rc : ℝ} (h0 : adaptiveField rc ε π 0 ≠ 0)
+    (h1 : adaptiveField rc ε π 1 ≠ 0)
+    (hnd : ∀ P ∈ Icc (0 : ℝ) 1, adaptiveField rc ε π P = 0 →
+      deriv (adaptiveField rc ε π) P ≠ 0) :
+    ∃ η > 0, ∀ r, |r - rc| < η →
+      (∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r ε π P = 0 → deriv (adaptiveField r ε π) P ≠ 0) ∧
+      {P ∈ Icc (0 : ℝ) 1 | adaptiveField r ε π P = 0}.ncard =
+        {P ∈ Icc (0 : ℝ) 1 | adaptiveField rc ε π P = 0}.ncard := by
+  have hd := hC.differentiable two_ne_zero
+  obtain ⟨η, hη, h⟩ := global_persistence (B := fun _ => 1)
+    (contDiff_one_adaptiveField rc ε hC) contDiff_const h0 h1 hnd
+  refine ⟨η, hη, fun r hr => ?_⟩
+  have heq : adaptiveField r ε π = fun y => adaptiveField rc ε π y - (r - rc) * 1 :=
+    funext fun y => by rw [adaptiveField_sub_r hd rc r ε y, mul_one]
+  rw [heq]
+  exact h (r - rc) hr
+
+-- Item 4, no bifurcation where every equilibrium is hyperbolic, in `ε`: for a `C²` function `π`,
+-- if `f_{εc}` is nonzero at `0` and at `1` and has a nonzero derivative at each of its zeros in
+-- `[0, 1]`, then there is `η > 0` such that, for every real `ε` with `|ε - εc| < η`, `f_ε` has a
+-- nonzero derivative at each of its zeros in `[0, 1]` and as many zeros in `[0, 1]` as `f_{εc}`.
+theorem global_persistence_ε (hC : ContDiff ℝ 2 π) {εc : ℝ} (h0 : adaptiveField r εc π 0 ≠ 0)
+    (h1 : adaptiveField r εc π 1 ≠ 0)
+    (hnd : ∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r εc π P = 0 →
+      deriv (adaptiveField r εc π) P ≠ 0) :
+    ∃ η > 0, ∀ ε, |ε - εc| < η →
+      (∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r ε π P = 0 → deriv (adaptiveField r ε π) P ≠ 0) ∧
+      {P ∈ Icc (0 : ℝ) 1 | adaptiveField r ε π P = 0}.ncard =
+        {P ∈ Icc (0 : ℝ) 1 | adaptiveField r εc π P = 0}.ncard := by
+  have hC' : ContDiff ℝ (1 + 1) π := hC
+  have hd := hC.differentiable two_ne_zero
+  have hk : ContDiff ℝ 1 fun P => deriv π P * (1 - P) :=
+    hC'.deriv'.mul (contDiff_const.sub contDiff_id)
+  obtain ⟨η, hη, h⟩ := global_persistence (contDiff_one_adaptiveField r εc hC) hk h0 h1 hnd
+  refine ⟨η, hη, fun ε hε => ?_⟩
+  have heq : adaptiveField r ε π =
+      fun y => adaptiveField r εc π y - (ε - εc) * (deriv π y * (1 - y)) :=
+    funext fun y => adaptiveField_sub_ε hd r εc ε y
+  rw [heq]
+  exact h (ε - εc) hε
 
 -- Item 4, the bifurcation diagram in `r`: for a differentiable `π` and every `ε`, the pairs
 -- `(r, P)` with `0 < r < 1`, `P ∈ [0, 1]` and `f_{r,ε}(P) = 0` are the points `(g(P), P)` with
@@ -1479,8 +1643,16 @@ smooth with `IsRiskFunction π p*`: non-increasing on `[0, 1]`, `π 0 = 1`, `π 
    each `r`, the pairs `(ε, P)` with `0 ≤ ε ≤ 1` and `P` an equilibrium are the points
    `(h(P), P)` with `P ∈ [0, 1]`, `π'(P) (1 - P) ≠ 0` and `0 ≤ h(P) ≤ 1`, where
    `h(P) = (π(P) - r) / (π'(P) (1 - P))`, and the points `(ε, P)` with `0 ≤ ε ≤ 1`,
-   `P ∈ [0, p*)`, `π'(P) = 0` and `π(P) = r`. Let `Pc` be an equilibrium for `rc ∈ (0, 1)` and
-   `εc ∈ [0, 1]`.
+   `P ∈ [0, p*)`, `π'(P) = 0` and `π(P) = r`.
+   * If `f'(P) ≠ 0` at every equilibrium `P` for `rc ∈ (0, 1)` and `εc ∈ [0, 1]`, there is `η > 0`
+     such that, for every real `r` with `|r - rc| < η`, the field for `r` and `εc` has a nonzero
+     derivative at each of its zeros in `[0, 1]` and as many zeros in `[0, 1]` as for `rc`; the
+     same holds, with some `η`, for the field for `rc` and every real `ε` with `|ε - εc| < η`.
+     By item 3, for `r ∈ (0, 1)` and `ε ∈ [0, 1]` the stable and unstable equilibria then
+     alternate in the same order as for `rc` and `εc`.
+
+   Let `Pc` be an equilibrium for `rc ∈ (0, 1)` and `εc ∈ [0, 1]`. The next two statements are
+   local: they describe the zeros of the field near `Pc`.
    * If `f'(Pc) ≠ 0`, there are `δ > 0` with `(Pc - δ, Pc + δ) ⊆ (0, 1)` and `η > 0` such that,
      for every real `r` with `|r - rc| < η`, the field for `r` and `εc` has exactly one zero in
      `(Pc - δ, Pc + δ)` and its derivative has the sign of `f'(Pc)` on that interval; the same
@@ -1503,10 +1675,11 @@ deviating from it is a loss; Lemma 3.4 for item 3; Observation 4.1, Lemma 4.2, O
 and Lemma 4.4 for item 4; Remark 3.2 for the limits and the absence of bounds independent of `r`
 and `ε`, where the limit as `r → 1` is given as `0`, and with `π > 0` on `[0, p*)` in place of the
 source's `0 < π < 1` on `[0, 1]`; Section 4.1 for the equilibria at `r = 1`, which solve
-`π(P) - 1 = ε π'(P) (1 - P)`. Not stated in the cited source: the exponential decay estimate
-(Lyapunov's indirect method), the comparison `E(P₀, P₀) < E(0, P₀)`, the points with `π'(P) = 0`
-in the diagram in `ε`, and the conditions `f'(Pc) ≠ 0`, `f''(Pc) ≠ 0` and `π'(Pc) ≠ 0` for
-persistence and saddle-node bifurcation (standard). -/
+`π(P) - 1 = ε π'(P) (1 - P)`. Standard; not stated in the cited source: the exponential decay
+estimate (Lyapunov's indirect method), the conditions `f'(Pc) ≠ 0`, `f''(Pc) ≠ 0` and
+`π'(Pc) ≠ 0` for persistence and saddle-node bifurcation, and the persistence of the number of
+equilibria when all are hyperbolic. Not stated in the cited source either: the comparison
+`E(P₀, P₀) < E(0, P₀)` and the points with `π'(P) = 0` in the diagram in `ε`. -/
 theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
     (hs : ContDiff ℝ ∞ π) :
     -- 1. At least one equilibrium, and every equilibrium in `[0, 1]` lies in `(0, p*)`.
@@ -1563,6 +1736,12 @@ theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
               (π P - r) / (deriv π P * (1 - P)) ∈ Icc 0 1} ∪
           Icc 0 1 ×ˢ {P ∈ Ico (0 : ℝ) pstar | deriv π P = 0 ∧ π P = r}) ∧
     -- 4. Bifurcations as `r` varies.
+    (∀ ε ∈ Icc (0 : ℝ) 1, ∀ rc ∈ Ioo (0 : ℝ) 1,
+      (∀ P ∈ Icc (0 : ℝ) 1, adaptiveField rc ε π P = 0 → deriv (adaptiveField rc ε π) P ≠ 0) →
+      ∃ η > 0, ∀ r, |r - rc| < η →
+        (∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r ε π P = 0 → deriv (adaptiveField r ε π) P ≠ 0) ∧
+        {P ∈ Icc (0 : ℝ) 1 | adaptiveField r ε π P = 0}.ncard =
+          {P ∈ Icc (0 : ℝ) 1 | adaptiveField rc ε π P = 0}.ncard) ∧
     (∀ ε ∈ Icc (0 : ℝ) 1, ∀ rc ∈ Ioo (0 : ℝ) 1, ∀ Pc ∈ Icc (0 : ℝ) 1,
       adaptiveField rc ε π Pc = 0 →
       (deriv (adaptiveField rc ε π) Pc ≠ 0 →
@@ -1581,6 +1760,12 @@ theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
             ((r - rc) * deriv (deriv (adaptiveField rc ε π)) Pc < 0 →
               {P ∈ Ioo (Pc - δ) (Pc + δ) | adaptiveField r ε π P = 0} = ∅))) ∧
     -- 4. Bifurcations as `ε` varies.
+    (∀ r ∈ Ioo (0 : ℝ) 1, ∀ εc ∈ Icc (0 : ℝ) 1,
+      (∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r εc π P = 0 → deriv (adaptiveField r εc π) P ≠ 0) →
+      ∃ η > 0, ∀ ε, |ε - εc| < η →
+        (∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r ε π P = 0 → deriv (adaptiveField r ε π) P ≠ 0) ∧
+        {P ∈ Icc (0 : ℝ) 1 | adaptiveField r ε π P = 0}.ncard =
+          {P ∈ Icc (0 : ℝ) 1 | adaptiveField r εc π P = 0}.ncard) ∧
     (∀ r ∈ Ioo (0 : ℝ) 1, ∀ εc ∈ Icc (0 : ℝ) 1, ∀ Pc ∈ Icc (0 : ℝ) 1,
       adaptiveField r εc π Pc = 0 →
       (deriv (adaptiveField r εc π) Pc ≠ 0 →
@@ -1628,7 +1813,13 @@ theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
     fun r hr ε hε hnd => hπ.odd_alternating hC1 hr hε.1 hnd,
     fun ε _ => diagram_r hd ε,
     fun r hr => hπ.diagram_ε hd hr,
+    fun ε hε rc hrc hnd => global_persistence_r hC2
+      (hπ.adaptiveField_zero_pos hd hrc.2 hε.1).ne'
+      (by rw [hπ.adaptiveField_of_mem rc ε hd ⟨hπ.pstar_le_one, le_rfl⟩]; linarith [hrc.1]) hnd,
     fun ε hε rc hrc Pc hPc h0 => ⟨fun h1 => ?_, fun h1 h2 => ?_⟩,
+    fun r hr εc hεc hnd => global_persistence_ε hC2
+      (hπ.adaptiveField_zero_pos hd hr.2 hεc.1).ne'
+      (by rw [hπ.adaptiveField_of_mem r εc hd ⟨hπ.pstar_le_one, le_rfl⟩]; linarith [hr.1]) hnd,
     fun r hr εc hεc Pc hPc h0 => ⟨fun h1 => ?_, fun h1 h2 h3 => ?_⟩,
     fun hpos δ hδ => ?_⟩
   · -- 2: the convex case at fixed `r` and `ε`.
