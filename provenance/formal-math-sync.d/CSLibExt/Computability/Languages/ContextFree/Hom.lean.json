@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Languages/ContextFree/Hom.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c28436e3079e6d07aa1e58eb64fe4d6ea89866357bf912d6122b50f43678b4fc", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proves the concatenation and singleton image steps of evalForm_expandForm from CSLib's Language.image_mul and Language.image_singleton, adding the LanguageHom import (quality pass); no statement or docstring changes.", "upstream_sha256": "6f32d3f1f33e5260218b6b1adfa19a79c5f642c8da9721ee65e8ba430d35d5b2"}
+  ]
+}

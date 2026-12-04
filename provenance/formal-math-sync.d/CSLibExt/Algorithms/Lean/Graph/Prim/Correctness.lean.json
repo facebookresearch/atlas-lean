@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Graph/Prim/Correctness.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "939017c28c9cba17075eb57db870531823ec2bd8e8c9a46dd77764fd6c02e061", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "764b7be12ab2d54a32fbbe4ebc73981fd3a9fb3aef5163696e8cd88b864a8728"}
+  ]
+}

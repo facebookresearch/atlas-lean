@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Machines/Turing/MultiTape/Bridge.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5d0ec8d373509e8278ef6d82c3e3400fc54554a7770fd2fdb14cecfcacf66033", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "792093e328dd8fe527916d8abfc56791f3a2ec5142d19800e8dae98173b4062a"}
+  ]
+}
