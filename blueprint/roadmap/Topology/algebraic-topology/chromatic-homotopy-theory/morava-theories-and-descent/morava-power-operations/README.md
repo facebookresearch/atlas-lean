@@ -29,3 +29,5 @@ The statements below develop morava power operations.
 - [Permutation transfer and Sylow proof inputs](permutation-theory-support/README.md)
 - [Rational Hopf and weight models](rational-hopf-models/README.md)
 - [Rational primitive reconstruction proofs](rational-hopf-proof/README.md)
+
+- [Cyclic Morava cochain proof inputs](cyclic-cochain-proof/README.md)
