@@ -4,7 +4,7 @@ Let $R$ be a Dedekind domain, $B$ a commutative domain localization at a submono
 
 ## Proof sketch
 
-The ideal $C$ contains $bR$ and is saturated under multiplication by $S$. If a prime factor $P$ of $C$ met $S$, write $C=PH$. Unique factorization gives $PH\subsetneq H$; choosing $x\in H\setminus C$ and $s\in P\cap S$ would give $sx\in C$, contradicting saturation. Reverse divisibility gives $bR=CD$. Extension-contraction gives $CB=bB$, and extension preserves products. In the Dedekind domain $B$, cancellation of the nonzero ideal $CB$ gives $DB=B$. The prime correspondence forces every factor of $D$ to meet $S$. Thus $C,D$ have no common prime factor and are comaximal.
+The localization map is injective, by cancellation of its nonzero denominators. Thus $C$ and $CB=bB$ are nonzero. The ideal $C$ contains $bR$ and is saturated under multiplication by $S$. If a prime factor $P$ of $C$ met $S$, write $C=PH$ with $H\ne0$. Unique factorization and $P\ne R$ give $PH\subsetneq H$; choosing $x\in H\setminus C$ and $s\in P\cap S$ would give $sx\in C$, contradicting saturation. Reverse divisibility gives $bR=CD$ with $D\ne0$. Extension-contraction gives $CB=bB$, and extension preserves products. In the Dedekind domain $B$, cancel the nonzero ideal $CB$ from $CB=(CB)(DB)$ to obtain $DB=B$. The prime correspondence forces every factor of $D$ to meet $S$. Thus $C,D$ have no common prime factor and are comaximal.
 
 ## Depends on
 

@@ -4,7 +4,7 @@ Let $A$ be a Dedekind domain, $S\subseteq A\setminus\{0\}$ any submonoid, and $B
 
 ## Proof sketch
 
-Pull back a symbol along $A\to B$. To descend a pair $(a',b')$, first handle a unit coordinate by the unit-residue reduction. Otherwise choose $b\in A$ with $b\equiv b'\pmod{a'B}$ using quotient surjectivity, and then $a_0\in A$ with $a_0\equiv a'\pmod{bB}$. Split $bA=CD$ into retained and inverted prime parts. Use the Chinese remainder theorem to choose $a\equiv a_0\pmod C$ and $a\equiv1\pmod D$. Then $(a,b)$ is unimodular over $A$ and its image is elementary-equivalent to $(a',b')$ over $B$. All coefficients are unrestricted because the relative ideal is the unit ideal. MS1 and the trivial pulled-back symbol give the result. No filtered-colimit K1 theorem is used.
+Pull back a symbol along $A\to B$. Handle a pair $(a',b')$ with a unit coordinate by the unit-residue reduction. Otherwise $a'B$ is proper, and $b'$ maps to a unit in the nonzero quotient $B/a'B$. Quotient surjectivity gives $b\in A$ with $b\equiv b'\pmod{a'B}$; this representative is nonzero because its quotient image is a unit. The lower elementary move produces the unimodular pair $(a',b)$. Next choose $a_0\in A$ with $a_0\equiv a'\pmod{bB}$. Split $bA=CD$ into retained and inverted prime parts. The pair $(a_0,b)$ is unimodular over $B$, so $a_0$ avoids every retained prime factor of $C$. Use the Chinese remainder theorem to choose $a\equiv a_0\pmod C$ and $a\equiv1\pmod D$. Then $(a,b)$ is unimodular over $A$ and its image is elementary-equivalent to $(a',b')$ over $B$. Every coefficient is unrestricted because the relative ideal is the unit ideal. MS1 and the trivial pulled-back symbol give the result.
 
 ## Depends on
 
@@ -18,6 +18,8 @@ Pull back a symbol along $A\to B$. To descend a pair $(a',b')$, first handle a u
 - [Chinese remainder theorem as an algebra isomorphism](../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
 - [A unit residue makes a unimodular pair elementary trivial](unit-residue-pair-is-elementarily-trivial.md)
 - [A domain localization of a Dedekind domain is Dedekind](../../dedekind-domains/prime-factorization-of-fractional-ideals/s-integer-localizations/localization-of-a-dedekind-domain.md)
+- [A principal ideal is the unit ideal exactly when its generator is a unit](../../dedekind-domains/prime-factorization-of-fractional-ideals/principal-powers-and-coprime-fractions/principal-unit-ideal-criterion.md)
+- [Elementary pair moves preserve relative unimodularity](elementary-pair-moves-preserve-unimodularity.md)
 
 ## Sources
 
