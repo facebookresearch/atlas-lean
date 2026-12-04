@@ -690,4 +690,11 @@ theorem correlated_noSale :
     rw [this, cdf_uniform 0 ⟨by norm_num, by norm_num⟩]
   · rw [noSaleProb_uniform_const 2 ⟨by norm_num, by norm_num⟩]; norm_num
 
+/-- With zero items, every price vector makes no sale with probability one, not one half. -/
+example (p : Fin 0 → ℝ) :
+    noSaleProb (fun (_ : Fin 0) (_ : ℝ) ↦ 1) (fun _ ↦ 0) (fun _ ↦ 1) p = 1 ∧
+      noSaleProb (fun (_ : Fin 0) (_ : ℝ) ↦ 1) (fun _ ↦ 0) (fun _ ↦ 1) p ≠ 1 / 2 := by
+  rw [(uniformValues (Fin 0)).noSaleProb_eq_prod]
+  norm_num
+
 end MathlibExtTest.UnitDemandPricing

@@ -57,10 +57,10 @@ purchase happens at zero utility, as in the paper's footnote 2.
 * `RegularValues.expectedRevenue_le_three_mul_reservePrice`: Theorem 14; `chk_theorem14` adds
   the paper's nonnegative values.
 * `RegularValues.expectedRevenue_le_three_mul_of_cutoff_half` and
-  `RegularValues.exists_cutoff_noSaleProb_eq_half`: Theorem 14 with a generalized inverse, for
-  every regular instance.
-* `RegularValues.exists_half_and_three_mul_of_strictMono`: `ν₁/₂` exists and Theorem 14 holds
-  outright when the virtual valuations are strictly increasing.
+  `RegularValues.exists_cutoff_noSaleProb_eq_half`: Theorem 14 with a generalized inverse for
+  a nonempty finite item set. On an empty market every pricing has zero revenue.
+* `RegularValues.exists_half_and_three_mul_of_strictMono`: for a nonempty item set, `ν₁/₂`
+  exists when virtual valuations are strictly increasing on the support interiors.
 
 ## References
 
@@ -1466,7 +1466,7 @@ theorem exists_cutoff_noSaleProb_eq_half [Nonempty ι] :
 virtual price `ν₁/₂` with `χ(p) = 1/2`, the clamped rule (`p` when `ν₁/₂ ≥ 0`, else `r(0)`)
 earns at least a third of the revenue of every real price vector. With `p = r(ν₁/₂)` this is
 `expectedRevenue_le_three_mul_reservePrice`; `exists_cutoff_noSaleProb_eq_half` supplies such
-`ν₁/₂` and `p` for every regular instance. -/
+`ν₁/₂` and `p` for every nonempty finite market with regular item values. -/
 theorem expectedRevenue_le_three_mul_of_cutoff_half {ν₁₂ : ℝ} {p : ι → ℝ}
     (hc : IsVirtualCutoff h ν₁₂ p) (hχ : noSaleProb f a b p = 1 / 2) (q : ι → ℝ) :
     expectedRevenue f a b q ≤
