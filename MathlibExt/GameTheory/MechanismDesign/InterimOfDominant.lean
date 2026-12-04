@@ -70,10 +70,10 @@ theorem isIncentiveCompatibleOn_interim_of_isDSIC (M : QuasilinearMechanism ι X
   · filter_upwards [hμ] with t ht
     exact hM i v s t (ha.trans hv.1) (ha.trans hs.1) ht
 
-/-- **Ex-post individual rationality implies interim individual rationality.** Let almost every
-profile under `μ` be nonnegative and the own-report slices of bidder `i` at `v ≥ 0` be
-integrable. If `M` is individually rational, a truthful bidder of value `v` has nonnegative
-interim utility. -/
+/-- **Integrated ex-post individual rationality.** Under any measure `μ` with almost surely
+nonnegative profiles and integrable own-report slices at `v ≥ 0`, ex-post individual
+rationality implies nonnegative integrated truthful utility. When `μ` is a product of
+probability laws, this is interim individual rationality for the bidder of type `v`. -/
 theorem truthfulUtility_interim_nonneg_of_isIndividuallyRational (M : QuasilinearMechanism ι X)
     (hM : M.IsIndividuallyRational) (μ : Measure (ι → ℝ)) (hμ : ∀ᵐ t ∂μ, ∀ j, 0 ≤ t j)
     (i : ι) {v : ℝ} (hv : 0 ≤ v)
