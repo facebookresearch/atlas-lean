@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Languages/LambdaCalculus/HindleyMilner/Completeness.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1671479cde6905a7852a254c97f8247b7455832ac996aaf93157501a6a69a421", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "c00507c5fdca4e60366d19929e3bdeb8d6ddbab9", "upstream_sha256": "7c6f13a98924f308f44c5faf7ba04c7f4502016c5565a08df462cac92ce7f6fe"}
+  ]
+}
