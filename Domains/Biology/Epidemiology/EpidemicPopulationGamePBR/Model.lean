@@ -15,6 +15,8 @@ public import Mathlib.Order.Fin.Basic
 public import Domains.Biology.Epidemiology.SEIRGlobalStability
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
+import MathlibExt.Analysis.ODE.BarrierDissipation
+import MathlibExt.Analysis.Calculus.DotProductGradient
 import Domains.Biology.Epidemiology.SISVaccination
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -40,6 +42,7 @@ namespace Domains.Biology.Epidemiology.EpidemicPopulationGamePBR
 
 open MathlibExt.GameTheory.PerturbedBestResponse
 open MathlibExt.Biology.Epidemiology.SEIRVital
+open MathlibExt.Analysis.ODE.BarrierDissipation
 
 variable {n : ℕ}
 
@@ -125,7 +128,7 @@ noncomputable def payoffBase [NeZero n] : Fin n → ℝ := P.rbar - P.ctilde P.I
 -- The epidemic part of the storage function, in the scaled variables `𝓘 = 𝓑 I`, `𝓡 = 𝓑 R`:
 -- `𝒮 = (𝓘 - 𝓘̂) + 𝓘̂ log (𝓘̂ / 𝓘) + (𝓡 - 𝓡̂)² / (2 γ) + υ² (𝓑 - β̄)² / 2` with
 -- `𝓘̂ = η (𝓑 - σ)` and `𝓡̂ = (1 - η) (𝓑 - σ)` (any real arguments; Lean's conventions).
-noncomputable def epgStorage (I R B : ℝ) : ℝ :=
+private noncomputable def epgStorage (I R B : ℝ) : ℝ :=
   volterra (P.η * (B - P.σ)) (B * I) + 1 / (2 * P.γ) * (B * R - (1 - P.η) * (B - P.σ)) ^ 2 +
     P.υ ^ 2 / 2 * (B - P.βbar) ^ 2
 
@@ -143,47 +146,9 @@ theorem choice_payoff [NeZero n] {Q : (Fin n → ℝ) → ℝ} (hQ : IsAdmissibl
     ring
   rw [h, choice_add_const hQ]
 
--- The identity behind the Lyapunov function: the derivative of `𝒮` along the closed loop, at a
--- state with `I > 0`, `𝓑 > σ`, `𝓑 > 0`, `γ > 0`, `ω > 0` and `κ ≠ 0`, where `Ḃ` is the rate of
--- `𝓑` and `L = log I - log Î`.
-theorem epgStorage_identity {I R B Bdot : ℝ} (hI : 0 < I) (hB : 0 < B) (hBσ : P.σ < B)
-    (hγ : 0 < P.γ) (hω : 0 < P.ω) (hκ : P.κ ≠ 0) :
-    let u := B * I
-    let u' := Bdot * I + B * ((B * (1 - I - R) - P.σ) * I)
-    let a := P.η * (B - P.σ)
-    let a' := P.η * Bdot
-    let v := B * R - (1 - P.η) * (B - P.σ)
-    let v' := Bdot * R + B * (P.γ * I - P.ω * R) - (1 - P.η) * Bdot
-    (u' - a' - (a' * Real.log (u / a) + a * ((u' * a - u * a') / a ^ 2 / (u / a)))) +
-        1 / (2 * P.γ) * (2 * v * v') + P.υ ^ 2 / 2 * (2 * (B - P.βbar) * Bdot) =
-      -(B * I - P.η * (B - P.σ)) ^ 2 -
-        P.ω / P.γ * (B * R - (1 - P.η) * (B - P.σ)) ^ 2 -
-        P.plannerRate I R B / P.κ * Bdot := by
-  intro u u' a a' v v'
-  have hη0 : 0 < P.η := div_pos hω (by linarith)
-  have hBσ' : 0 < B - P.σ := by linarith
-  have ha : 0 < a := mul_pos hη0 hBσ'
-  have hu : 0 < u := mul_pos hB hI
-  have hIhat : P.Ihat B = P.η * (B - P.σ) / B := by
-    simp only [Parameters.Ihat]; field_simp
-  have hRhat : P.Rhat B = (1 - P.η) * (B - P.σ) / B := by
-    simp only [Parameters.Rhat]; field_simp
-  have hlog : Real.log (u / a) = Real.log I - Real.log (P.Ihat B) := by
-    rw [hIhat, Real.log_div hu.ne' ha.ne', Real.log_div ha.ne' hB.ne', Real.log_mul hB.ne' hI.ne']
-    ring
-  have hηrel : P.γ * P.η = P.ω * (1 - P.η) := by
-    simp only [Parameters.η]; field_simp; ring
-  simp only [Parameters.plannerRate]
-  rw [hlog, hIhat, hRhat]
-  simp only [u, u', a, a', v, v']
-  have hωγ : P.ω + P.γ ≠ 0 := by linarith
-  simp only [Parameters.η]
-  field_simp
-  ring
-
 -- The derivative of `𝒮` along the closed loop (any set `s` of times, at a time with `I > 0`,
 -- `𝓑 > 0` and `𝓑 > σ`, for `γ, ω > 0` and `κ ≠ 0`).
-theorem hasDerivWithinAt_epgStorage {I R B : ℝ → ℝ} {Bdot : ℝ} {s : Set ℝ} {t : ℝ}
+private theorem hasDerivWithinAt_epgStorage {I R B : ℝ → ℝ} {Bdot : ℝ} {s : Set ℝ} {t : ℝ}
     (hI : HasDerivWithinAt I ((B t * (1 - I t - R t) - P.σ) * I t) s t)
     (hR : HasDerivWithinAt R (P.γ * I t - P.ω * R t) s t) (hB : HasDerivWithinAt B Bdot s t)
     (hIt : 0 < I t) (hBt : 0 < B t) (hBσ : P.σ < B t) (hγ : 0 < P.γ) (hω : 0 < P.ω)
@@ -225,163 +190,15 @@ theorem hasDerivWithinAt_epgStorage {I R B : ℝ → ℝ} {Bdot : ℝ} {s : Set 
   ring
 
 -- The derivative of `τ ↦ v ⬝ᵥ x τ` for a fixed vector `v`.
-theorem hasDerivWithinAt_dotProduct {x : ℝ → Fin n → ℝ} {x' : Fin n → ℝ} {s : Set ℝ} {t : ℝ}
-    (v : Fin n → ℝ) (hx : HasDerivWithinAt x x' s t) :
+private theorem hasDerivWithinAt_dotProduct {x : ℝ → Fin n → ℝ} {x' : Fin n → ℝ} {s : Set ℝ}
+    {t : ℝ} (v : Fin n → ℝ) (hx : HasDerivWithinAt x x' s t) :
     HasDerivWithinAt (fun τ => v ⬝ᵥ x τ) (v ⬝ᵥ x') s t := by
-  have hxi := hasDerivWithinAt_pi.1 hx
-  have := HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ => (hxi i).const_mul (v i)
-  simpa [dotProduct] using this
-
-/-! ### Two comparison lemmas -/
-
--- A dissipation argument: if `W` is antitone and bounded below on `[t₀, ∞)`, `g ≥ 0` grows at
--- most linearly, and `W` drops at a fixed rate on every interval where `g ≥ ε`, then `g → 0`.
-theorem tendsto_zero_of_dissipation {W g : ℝ → ℝ} {t₀ M m : ℝ}
-    (hW : AntitoneOn W (Ici t₀)) (hWm : ∀ t, t₀ ≤ t → m ≤ W t)
-    (hg0 : ∀ t, t₀ ≤ t → 0 ≤ g t)
-    (hgM : ∀ s t, t₀ ≤ s → s ≤ t → g t - g s ≤ M * (t - s))
-    (hdis : ∀ ε > 0, ∃ δ > 0, ∀ s t, t₀ ≤ s → s ≤ t → (∀ τ ∈ Icc s t, ε ≤ g τ) →
-      W t ≤ W s - δ * (t - s)) :
-    Tendsto g atTop (𝓝 0) := by
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨δ, hδ, hdrop⟩ := hdis (ε / 2) (by linarith)
-  set h : ℝ := ε / (2 * (|M| + 1)) with hh
-  have hhpos : 0 < h := by positivity
-  have hMh : |M| * h ≤ ε / 2 := by
-    rw [hh]
-    have : |M| * (ε / (2 * (|M| + 1))) = ε / 2 * (|M| / (|M| + 1)) := by field_simp
-    rw [this]
-    have : |M| / (|M| + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]; linarith
-    nlinarith
-  -- each late time with `g ≥ ε` ends an interval of length `h` on which `W` drops by `δ h`
-  have hstep : ∀ T, t₀ ≤ T → ∃ T', T ≤ T' ∧ W T' ≤ W T - δ * h := by
-    intro T hT
-    obtain ⟨t, ht, hgt⟩ := hcon (T + h)
-    rw [Real.dist_eq, sub_zero] at hgt
-    have hgt' : ε ≤ g t := by
-      have := hg0 t (by linarith)
-      rwa [abs_of_nonneg this] at hgt
-    have hint : ∀ τ ∈ Icc (t - h) t, ε / 2 ≤ g τ := by
-      intro τ hτ
-      have h1 := hgM τ t (by linarith [hτ.1]) hτ.2
-      have h2 : M * (t - τ) ≤ |M| * h := by
-        have : t - τ ≤ h := by linarith [hτ.1]
-        calc M * (t - τ) ≤ |M| * (t - τ) := by
-              gcongr; · linarith [hτ.2]
-              · exact le_abs_self M
-          _ ≤ |M| * h := by gcongr
-      linarith
-    have hd := hdrop (t - h) t (by linarith) (by linarith) hint
-    have hmono : W (t - h) ≤ W T := hW (by simp only [mem_Ici]; linarith)
-      (by simp only [mem_Ici]; linarith) (by linarith)
-    refine ⟨t, by linarith, ?_⟩
-    have : W t ≤ W (t - h) - δ * h := by
-      have : t - (t - h) = h := by ring
-      rw [this] at hd; exact hd
-    linarith
-  -- iterating, `W` would go below its lower bound
-  have hiter : ∀ k : ℕ, ∃ T, t₀ ≤ T ∧ W T ≤ W t₀ - k * (δ * h) := by
-    intro k
-    induction k with
-    | zero => exact ⟨t₀, le_rfl, by simp⟩
-    | succ k ih =>
-      obtain ⟨T, hT, hWT⟩ := ih
-      obtain ⟨T', hTT', hWT'⟩ := hstep T hT
-      exact ⟨T', hT.trans hTT', by push_cast; linarith⟩
-  obtain ⟨k, hk⟩ := exists_nat_gt ((W t₀ - m) / (δ * h))
-  obtain ⟨T, hT, hWT⟩ := hiter k
-  have := hWm T hT
-  have hk' : W t₀ - m < k * (δ * h) := by
-    rwa [div_lt_iff₀ (by positivity)] at hk
-  linarith
-
--- A barrier argument: if `f' ≤ -c < 0` whenever `f ≥ L` (at times after `t₀`), then
--- eventually `f ≤ L`.
-theorem eventually_le_of_deriv_le {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 < c)
-    (hf : ∀ t, t₀ < t → HasDerivAt f (f' t) t)
-    (hneg : ∀ t, t₀ < t → L ≤ f t → f' t ≤ -c) :
-    ∀ᶠ t in atTop, f t ≤ L := by
-  have hcont : ∀ a b, t₀ < a → ContinuousOn f (Icc a b) := fun a b ha τ hτ =>
-    (hf τ (by linarith [hτ.1])).continuousAt.continuousWithinAt
-  -- some time after `t₀` has `f < L`
-  obtain ⟨t₁, ht₁, hft₁⟩ : ∃ t₁, t₀ < t₁ ∧ f t₁ < L := by
-    by_contra hcon
-    push Not at hcon
-    set a := t₀ + 1
-    have ha : t₀ < a := by linarith
-    obtain ⟨b, hb⟩ := exists_gt (a + (f a - L + 1) / c)
-    have hab : a ≤ b := by
-      have : 0 ≤ (f a - L + 1) / c := div_nonneg (by linarith [hcon a ha]) hc.le
-      linarith
-    have := image_le_of_deriv_right_le_deriv_boundary (hcont a b ha)
-      (fun τ hτ => (hf τ (by linarith [hτ.1])).hasDerivWithinAt)
-      (B := fun τ => f a - c * (τ - a)) (B' := fun _ => -c) (by simp)
-      (by fun_prop) (fun τ _ => by
-        simpa using ((hasDerivAt_id τ).sub_const a).const_mul c |>.const_sub (f a) |>.hasDerivWithinAt)
-      (fun τ hτ => hneg τ (by linarith [hτ.1]) (hcon τ (by linarith [hτ.1])))
-      ⟨hab, le_rfl⟩
-    have hfb := hcon b (by linarith)
-    have : c * (b - a) > f a - L + 1 - 1 + 1 - 1 := by
-      have := (div_lt_iff₀ hc).1 (show (f a - L + 1) / c < b - a by linarith)
-      linarith
-    nlinarith
-  refine eventually_atTop.2 ⟨t₁, fun t ht => ?_⟩
-  exact image_le_of_deriv_right_lt_deriv_boundary' (hcont t₁ t ht₁)
-    (fun τ hτ => (hf τ (by linarith [hτ.1])).hasDerivWithinAt) (B := fun _ => L) (B' := fun _ => 0)
-    hft₁.le continuousOn_const (fun τ _ => hasDerivWithinAt_const τ _ L)
-    (fun τ hτ hfτ => by linarith [hneg τ (by linarith [hτ.1]) hfτ.ge]) ⟨ht, le_rfl⟩
-
--- The mirror image: if `f' ≥ c > 0` whenever `f ≤ L`, then eventually `L ≤ f`.
-theorem eventually_ge_of_deriv_ge {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 < c)
-    (hf : ∀ t, t₀ < t → HasDerivAt f (f' t) t)
-    (hpos : ∀ t, t₀ < t → f t ≤ L → c ≤ f' t) :
-    ∀ᶠ t in atTop, L ≤ f t := by
-  have := eventually_le_of_deriv_le (f := fun t => -f t) (f' := fun t => -f' t) (L := -L) hc
-    (fun t ht => (hf t ht).neg) (fun t ht hft => by linarith [hpos t ht (by linarith)])
-  filter_upwards [this] with t ht
-  linarith
-
--- A point of the open simplex where `v ⬝ᵥ z` exceeds a value below some entry of `v`.
-theorem exists_mem_simplexInterior_lt_dotProduct [NeZero n] (v : Fin n → ℝ) {b : ℝ} {j : Fin n}
-    (hb : b < v j) : ∃ z ∈ simplexInterior (Fin n), b < v ⬝ᵥ z := by
-  have hn : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n)
-  set m : ℝ := (∑ i, v i) / n
-  set s : ℝ := min (1 / 2) ((v j - b) / (2 * (|v j| + |m| + 1))) with hs
-  have hs0 : 0 < s := lt_min (by norm_num) (div_pos (by linarith) (by positivity))
-  have hs1 : s ≤ 1 / 2 := min_le_left _ _
-  have hs2 : s ≤ (v j - b) / (2 * (|v j| + |m| + 1)) := min_le_right _ _
-  set z : Fin n → ℝ := fun i => (1 - s) * (if i = j then 1 else 0) + s / n with hz
-  refine ⟨z, ⟨fun i => ?_, ?_⟩, ?_⟩
-  · simp only [hz]
-    have : 0 ≤ (1 - s) * (if i = j then (1 : ℝ) else 0) := by
-      apply mul_nonneg (by linarith); split_ifs <;> norm_num
-    have : 0 < s / n := div_pos hs0 hn
-    linarith
-  · simp only [hz, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq', Finset.mem_univ,
-      ite_true, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    field_simp
-    ring
-  · have hdot : v ⬝ᵥ z = (1 - s) * v j + s * m := by
-      simp only [hz, dotProduct, mul_add, Finset.sum_add_distrib, mul_ite, mul_one, mul_zero,
-        Finset.sum_ite_eq', Finset.mem_univ, ite_true, m]
-      rw [← Finset.sum_mul]
-      ring_nf
-    rw [hdot]
-    have h1 : s * (|v j| + |m| + 1) ≤ (v j - b) / 2 := by
-      calc s * (|v j| + |m| + 1) ≤ (v j - b) / (2 * (|v j| + |m| + 1)) * (|v j| + |m| + 1) := by
-            gcongr
-        _ = (v j - b) / 2 := by field_simp
-    have h2 : -(s * (|v j| + |m|)) ≤ s * (m - v j) := by
-      have := abs_sub_le m 0 (v j)
-      have h3 : |m - v j| ≤ |v j| + |m| := by
-        rw [abs_sub_comm]; exact (abs_sub _ _)
-      have := neg_abs_le (m - v j)
-      nlinarith
-    nlinarith
+  have h := (Real.hasFDerivAt_dotProduct v (x t)).comp_hasDerivWithinAt t hx
+  rw [Real.dotL_apply] at h
+  convert h using 1
+  · ext τ
+    simp [dotProduct_comm]
+  · rw [dotProduct_comm]
 
 -- The equilibrium planner state: if `β⃗ᵢ < β̄ < β⃗ⱼ` for some `i, j`, then
 -- `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` is strictly increasing and takes the value `β̄`.
@@ -461,32 +278,32 @@ namespace Standing
 variable (h : Standing P Q I R q x Bmin)
 include h
 
-theorem hη : 0 < P.η := div_pos h.hω (by linarith [h.hω, h.hγ])
+private theorem hη : 0 < P.η := div_pos h.hω (by linarith [h.hω, h.hγ])
 
-theorem hη1 : P.η < 1 := by
+private theorem hη1 : P.η < 1 := by
   rw [Parameters.η, div_lt_one (by linarith [h.hω, h.hγ])]; linarith [h.hγ]
 
-theorem x_deriv {t : ℝ} (ht : 0 ≤ t) :
+private theorem x_deriv {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt x (choice Q (q t • P.β + P.payoffBase) - x t) (Ici 0) t := by
   rw [← choice_payoff h.hQ]; exact h.sol.population t ht
 
-theorem continuousOn_I : ContinuousOn I (Ici 0) :=
+private theorem continuousOn_I : ContinuousOn I (Ici 0) :=
   fun t ht => (h.sol.infected t ht).continuousWithinAt
 
-theorem continuousOn_R : ContinuousOn R (Ici 0) :=
+private theorem continuousOn_R : ContinuousOn R (Ici 0) :=
   fun t ht => (h.sol.recovered t ht).continuousWithinAt
 
-theorem continuousOn_q : ContinuousOn q (Ici 0) :=
+private theorem continuousOn_q : ContinuousOn q (Ici 0) :=
   fun t ht => (h.sol.planner t ht).continuousWithinAt
 
-theorem continuousOn_x : ContinuousOn x (Ici 0) :=
+private theorem continuousOn_x : ContinuousOn x (Ici 0) :=
   fun t ht => (h.sol.population t ht).continuousWithinAt
 
-theorem continuousOn_B : ContinuousOn (fun t => P.β ⬝ᵥ x t) (Ici 0) :=
+private theorem continuousOn_B : ContinuousOn (fun t => P.β ⬝ᵥ x t) (Ici 0) :=
   fun _ ht => (hasDerivWithinAt_dotProduct P.β (h.x_deriv ht)).continuousWithinAt
 
 -- Coordinates of `x` sum to one.
-theorem sum_x {t : ℝ} (ht : 0 ≤ t) : ∑ i, x t i = 1 := by
+private theorem sum_x {t : ℝ} (ht : 0 ≤ t) : ∑ i, x t i = 1 := by
   set f : ℝ → ℝ := fun τ => Real.exp τ * (∑ i, x τ i - 1) with hf
   have hderiv : ∀ τ ∈ Ico 0 t, HasDerivWithinAt f 0 (Ici τ) τ := by
     intro τ hτ
@@ -513,7 +330,7 @@ theorem sum_x {t : ℝ} (ht : 0 ≤ t) : ∑ i, x t i = 1 := by
   linarith
 
 -- Coordinates of `x` are positive at positive times.
-theorem x_pos {t : ℝ} (ht : 0 < t) (i : Fin n) : 0 < x t i := by
+private theorem x_pos {t : ℝ} (ht : 0 < t) (i : Fin n) : 0 < x t i := by
   set f : ℝ → ℝ := fun τ => Real.exp τ * x τ i with hf
   have hderiv : ∀ τ ∈ interior (Icc 0 t), HasDerivWithinAt f
       (Real.exp τ * choice Q (q τ • P.β + P.payoffBase) i) (interior (Icc 0 t)) τ := by
@@ -536,20 +353,20 @@ theorem x_pos {t : ℝ} (ht : 0 < t) (i : Fin n) : 0 < x t i := by
   have : Real.exp t * x t i ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos t).le hneg
   linarith
 
-theorem x_nonneg {t : ℝ} (ht : 0 ≤ t) (i : Fin n) : 0 ≤ x t i := by
+private theorem x_nonneg {t : ℝ} (ht : 0 ≤ t) (i : Fin n) : 0 ≤ x t i := by
   rcases ht.eq_or_lt with h0 | h0
   · subst h0; exact h.hx0.1 i
   · exact (h.x_pos h0 i).le
 
-theorem x_mem {t : ℝ} (ht : 0 < t) : x t ∈ simplexInterior (Fin n) :=
+private theorem x_mem {t : ℝ} (ht : 0 < t) : x t ∈ simplexInterior (Fin n) :=
   ⟨h.x_pos ht, h.sum_x ht.le⟩
 
-theorem x_le_one {t : ℝ} (ht : 0 ≤ t) (i : Fin n) : x t i ≤ 1 := by
+private theorem x_le_one {t : ℝ} (ht : 0 ≤ t) (i : Fin n) : x t i ≤ 1 := by
   rw [← h.sum_x ht]
   exact Finset.single_le_sum (fun j _ => h.x_nonneg ht j) (Finset.mem_univ i)
 
 -- The mean transmission rate is positive and bounded.
-theorem B_pos {t : ℝ} (ht : 0 ≤ t) : 0 < P.β ⬝ᵥ x t := by
+private theorem B_pos {t : ℝ} (ht : 0 ≤ t) : 0 < P.β ⬝ᵥ x t := by
   obtain ⟨i, hi⟩ : ∃ i, 0 < x t i := by
     by_contra hcon
     push Not at hcon
@@ -558,15 +375,15 @@ theorem B_pos {t : ℝ} (ht : 0 ≤ t) : 0 < P.β ⬝ᵥ x t := by
   exact Finset.sum_pos' (fun j _ => mul_nonneg (h.hβ j).le (h.x_nonneg ht j))
     ⟨i, Finset.mem_univ i, mul_pos (h.hβ i) hi⟩
 
-theorem B_le {t : ℝ} (ht : 0 ≤ t) : P.β ⬝ᵥ x t ≤ ∑ i, P.β i := by
+private theorem B_le {t : ℝ} (ht : 0 ≤ t) : P.β ⬝ᵥ x t ≤ ∑ i, P.β i := by
   refine Finset.sum_le_sum fun i _ => ?_
   have := h.x_le_one ht i
   nlinarith [h.hβ i, h.x_nonneg ht i]
 
-theorem B_gt {t : ℝ} (ht : 0 ≤ t) : P.σ < P.β ⬝ᵥ x t := h.hσB.trans_le (h.hB t ht)
+private theorem B_gt {t : ℝ} (ht : 0 ≤ t) : P.σ < P.β ⬝ᵥ x t := h.hσB.trans_le (h.hB t ht)
 
 -- The infectious fraction stays positive.
-theorem I_pos {t : ℝ} (ht : 0 ≤ t) : 0 < I t := by
+private theorem I_pos {t : ℝ} (ht : 0 ≤ t) : 0 < I t := by
   have hcB := h.continuousOn_B
   have hne : ∀ τ, 0 ≤ τ → I τ ≠ 0 := by
     intro τ hτ hzero
@@ -591,20 +408,20 @@ theorem I_pos {t : ℝ} (ht : 0 ≤ t) : 0 < I t := by
   obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht hcont ⟨hneg, h.hI0.le⟩
   exact hne s hs.1 hs0
 
-theorem B_ge {t : ℝ} (ht : 0 ≤ t) : Finset.univ.inf' Finset.univ_nonempty P.β ≤ P.β ⬝ᵥ x t := by
+private theorem B_ge {t : ℝ} (ht : 0 ≤ t) : Finset.univ.inf' Finset.univ_nonempty P.β ≤ P.β ⬝ᵥ x t := by
   calc Finset.univ.inf' Finset.univ_nonempty P.β
       = ∑ i, Finset.univ.inf' Finset.univ_nonempty P.β * x t i := by
         rw [← Finset.mul_sum, h.sum_x ht, mul_one]
     _ ≤ ∑ i, P.β i * x t i := Finset.sum_le_sum fun i _ =>
         mul_le_mul_of_nonneg_right (Finset.inf'_le _ (Finset.mem_univ i)) (h.x_nonneg ht i)
 
-theorem βlow_pos : 0 < Finset.univ.inf' Finset.univ_nonempty P.β := by
+private theorem βlow_pos : 0 < Finset.univ.inf' Finset.univ_nonempty P.β := by
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty P.β
   rw [hi]; exact h.hβ i
 
 -- The derivative of the Lyapunov function `W = 𝒮(x, p̃) / κ + 𝒮_EPG(I, R, 𝓑)` at positive times,
 -- with `p̃ = q β⃗ + p₀`.
-theorem hasDerivAt_W {t : ℝ} (ht : 0 < t) :
+private theorem hasDerivAt_W {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun τ => P.κ⁻¹ * storage Q (x τ) (q τ • P.β + P.payoffBase) +
         P.epgStorage (I τ) (R τ) (P.β ⬝ᵥ x τ))
       (-(P.κ⁻¹ * ((choice Q (q t • P.β + P.payoffBase) - x t) ⬝ᵥ (q t • P.β + P.payoffBase) -
@@ -628,14 +445,14 @@ theorem hasDerivAt_W {t : ℝ} (ht : 0 < t) :
   ring
 
 -- The equilibrium planner state, under the standing hypotheses.
-theorem exists_qbar :
+private theorem exists_qbar :
     StrictMono (fun q' : ℝ => P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase)) ∧
       ∃ qbar : ℝ, P.β ⬝ᵥ choice Q (qbar • P.β + P.payoffBase) = P.βbar :=
   exists_qbar_of h.hQ h.hlo h.hhi
 
 omit h in
 -- `|log a - log b| ≤ |a - b| / ℓ` for `a, b ≥ ℓ > 0`.
-theorem abs_log_sub_log_le {a b ℓ : ℝ} (hℓ : 0 < ℓ) (ha : ℓ ≤ a) (hb : ℓ ≤ b) :
+private theorem abs_log_sub_log_le {a b ℓ : ℝ} (hℓ : 0 < ℓ) (ha : ℓ ≤ a) (hb : ℓ ≤ b) :
     |Real.log a - Real.log b| ≤ |a - b| / ℓ := by
   have ha0 : 0 < a := by linarith
   have hb0 : 0 < b := by linarith
@@ -658,7 +475,7 @@ theorem abs_log_sub_log_le {a b ℓ : ℝ} (hℓ : 0 < ℓ) (ha : ℓ ≤ a) (hb
 
 omit h in
 -- A function whose square tends to `0` tends to `0`.
-theorem tendsto_zero_of_sq {f : ℝ → ℝ} (hf : Tendsto (fun t => f t ^ 2) atTop (𝓝 0)) :
+private theorem tendsto_zero_of_sq {f : ℝ → ℝ} (hf : Tendsto (fun t => f t ^ 2) atTop (𝓝 0)) :
     Tendsto f atTop (𝓝 0) := by
   have h1 : Tendsto (fun t => √(f t ^ 2)) atTop (𝓝 0) := by
     simpa using hf.sqrt
@@ -668,7 +485,7 @@ theorem tendsto_zero_of_sq {f : ℝ → ℝ} (hf : Tendsto (fun t => f t ^ 2) at
 -- First stage of the convergence proof: the Lyapunov function forces `𝒮(x, p̃) → 0`,
 -- `I - Î → 0` and `R - R̂ → 0`, and the planner's rate is `κ (υ² (β̄ - 𝓑) + ε₁)` with `ε₁ → 0`.
 set_option maxHeartbeats 1600000 in
-theorem stage1 :
+private theorem stage1 :
     Tendsto (fun t => storage Q (x t) (q t • P.β + P.payoffBase)) atTop (𝓝 0) ∧
       (∃ ε₁ : ℝ → ℝ, Tendsto ε₁ atTop (𝓝 0) ∧
         ∀ t, 0 < t → HasDerivAt q (P.κ * (P.υ ^ 2 * (P.βbar - P.β ⬝ᵥ x t) + ε₁ t)) t) ∧
@@ -1085,7 +902,7 @@ theorem stage1 :
 -- Second stage: the planner's state stays bounded, the population state approaches the choice,
 -- and everything converges.
 set_option maxHeartbeats 800000 in
-theorem stage2
+private theorem stage2
     (hS_lim : Tendsto (fun t => storage Q (x t) (q t • P.β + P.payoffBase)) atTop (𝓝 0))
     {ε₁ : ℝ → ℝ} (hε₁ : Tendsto ε₁ atTop (𝓝 0))
     (hqd : ∀ t, 0 < t → HasDerivAt q (P.κ * (P.υ ^ 2 * (P.βbar - P.β ⬝ᵥ x t) + ε₁ t)) t)
@@ -1369,7 +1186,7 @@ theorem stage2
     fun hq' => hq' ▸ hqbar⟩, hq_lim, hB_lim, hI_lim, hR_lim, hx_lim⟩
 
 -- The global convergence of the closed loop under the standing hypotheses.
-theorem tendsto_all :
+private theorem tendsto_all :
     ∃ qbar : ℝ, (∀ q' : ℝ, P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase) = P.βbar ↔ q' = qbar) ∧
       Tendsto q atTop (𝓝 qbar) ∧ Tendsto (fun t => P.β ⬝ᵥ x t) atTop (𝓝 P.βbar) ∧
       Tendsto I atTop (𝓝 (P.η * (1 - P.σ / P.βbar))) ∧
@@ -1379,6 +1196,20 @@ theorem tendsto_all :
   exact h.stage2 hS hε₁ hqd hIl hRl
 
 end Standing
+
+-- The global convergence theorem (item 1 of `convergence_and_local_rate`).
+theorem tendsto_of_isSolution {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
+    (hQ : IsAdmissiblePerturbation Q) (hβ : ∀ i, 0 < P.β i) (hγ : 0 < P.γ) (hω : 0 < P.ω)
+    (hκ : 0 < P.κ) (hυ : 0 < P.υ) (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j)
+    {I R q : ℝ → ℝ} {x : ℝ → Fin n → ℝ} (hsol : IsSolution P Q I R q x) (hI0 : 0 < I 0)
+    (hx0 : ((∀ i, 0 ≤ x 0 i) ∧ ∑ i, x 0 i = 1)) {Bmin : ℝ} (hσB : P.σ < Bmin)
+    (hB : ∀ t, 0 ≤ t → Bmin ≤ P.β ⬝ᵥ x t) :
+    ∃ qbar : ℝ, (∀ q' : ℝ, P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase) = P.βbar ↔ q' = qbar) ∧
+      Tendsto q atTop (𝓝 qbar) ∧ Tendsto (fun t => P.β ⬝ᵥ x t) atTop (𝓝 P.βbar) ∧
+      Tendsto I atTop (𝓝 (P.η * (1 - P.σ / P.βbar))) ∧
+      Tendsto R atTop (𝓝 ((1 - P.η) * (1 - P.σ / P.βbar))) ∧
+      Tendsto x atTop (𝓝 (choice Q (qbar • P.β + P.payoffBase))) :=
+  Standing.tendsto_all ⟨hQ, hβ, hγ, hω, hκ, hυ, hlo, hhi, hσB, hsol, hI0, hx0, hB⟩
 
 end Convergence
 
