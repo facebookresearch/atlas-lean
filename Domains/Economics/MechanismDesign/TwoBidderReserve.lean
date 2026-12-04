@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.MechanismDesign.ClarkePivotTwoOutcomes
 public import MathlibExt.GameTheory.MechanismDesign.VCGTypeDomain
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Pi
@@ -45,7 +46,7 @@ and VCG is a welfare benchmark, not a revenue optimum by definition.
 ## Main results
 
 * `secondPrice_eq_vcg`: the ordinary second-price auction is the VCG mechanism with Clarke
-  pivot payments on the two-buyer type domain.
+  pivot payments and the winner rule `VCG.welfareChoice 0 1` on the two-buyer type domain.
 * `secondPrice_isDominantStrategyIncentiveCompatible`,
   `secondPrice_isExPostIndividuallyRational`: the ordinary auction is DSIC and ex-post IR.
 * `reserve_isDominantStrategyIncentiveCompatible`, `reserve_isExPostIndividuallyRational`: the
@@ -83,7 +84,7 @@ namespace Value
 
 instance : Fintype Value := ⟨{low, high}, fun x => by cases x <;> simp⟩
 
-/-- **The value of a type.** -/
+/-- **The value of a type**: `low ↦ 1` and `high ↦ 3`. -/
 def toReal : Value → ℝ
   | low => 1
   | high => 3
@@ -92,14 +93,14 @@ def toReal : Value → ℝ
 
 @[simp] theorem toReal_high : high.toReal = 3 := rfl
 
-/-- **Values are nonnegative.** -/
+/-- **Values are nonnegative**: `0 ≤ 1` and `0 ≤ 3`. -/
 theorem toReal_nonneg (x : Value) : 0 ≤ x.toReal := by
   cases x <;> norm_num
 
-/-- **The two types.** -/
+/-- **The type set is `{low, high}`**: the universe of `Value` has exactly these two elements. -/
 theorem univ_eq : (univ : Finset Value) = {low, high} := rfl
 
-/-- **Sum over the two types.** -/
+/-- **Sum over the two types**: `∑ x, g x = g low + g high` for every real function `g`. -/
 theorem sum_univ (g : Value → ℝ) : ∑ x, g x = g low + g high := by
   rw [univ_eq, sum_pair (by decide)]
 
@@ -107,7 +108,7 @@ end Value
 
 open Value
 
-/-- **The other buyer.** -/
+/-- **The other buyer**: `other 0 = 1` and `other 1 = 0`. -/
 def other (i : Fin 2) : Fin 2 := if i = 0 then 1 else 0
 
 @[simp] theorem other_zero : other 0 = 1 := rfl
@@ -118,7 +119,8 @@ def other (i : Fin 2) : Fin 2 := if i = 0 then 1 else 0
 theorem profile_eq (θ : Fin 2 → Value) : θ = ![θ 0, θ 1] := by
   funext j; fin_cases j <;> rfl
 
-/-- **Prior on a type.** Each type has probability `1 / 2`. -/
+/-- **Prior on a type.** Each type, `low` (value `1`) and `high` (value `3`), has probability
+`1 / 2`. -/
 noncomputable def typeProb (_ : Value) : ℝ := 1 / 2
 
 /-- **Independent prior.** The probability of a type profile is the product of the buyers'
@@ -130,10 +132,12 @@ theorem prior_eq (θ : Fin 2 → Value) : prior θ = 1 / 4 := by
   simp only [prior, typeProb, Fin.prod_univ_two]
   norm_num
 
-/-- **Expectation over type profiles.** -/
+/-- **Expectation over type profiles**: `expect g = ∑ θ, prior θ * g θ`, the expected value of
+`g` when the two buyers' values are independent, each `1` or `3` with probability `1 / 2`. -/
 noncomputable def expect (g : (Fin 2 → Value) → ℝ) : ℝ := ∑ θ, prior θ * g θ
 
-/-- **Expectation as an average of the four profiles.** -/
+/-- **Expectation as an average of the four profiles**: each of `(1, 1)`, `(1, 3)`, `(3, 1)` and
+`(3, 3)` has probability `1 / 4`. -/
 theorem expect_eq (g : (Fin 2 → Value) → ℝ) :
     expect g = (g ![low, low] + g ![low, high] + g ![high, low] + g ![high, high]) / 4 := by
   have hs : ∀ q : Value × Value, (finTwoArrowEquiv Value).symm q = ![q.1, q.2] := fun _ => rfl
@@ -142,26 +146,15 @@ theorem expect_eq (g : (Fin 2 → Value) → ℝ) :
   simp only [Fintype.sum_prod_type, Value.sum_univ, prior_eq, hs]
   ring
 
-/-- **The prior is normalized.** -/
+/-- **The prior is normalized**: the four profile probabilities `1 / 4` sum to `1`. -/
 theorem expect_one : expect (fun _ => 1) = 1 := by
   rw [expect_eq]; norm_num
 
 /-! ### The ordinary second-price auction as a VCG mechanism -/
 
 /-- **Single-item valuation of a type.** Buyer `i` of type `x` values the alternative "buyer `a`
-wins" at `x` if `a = i` and at `0` otherwise. -/
+wins" at `x.toReal` (`1` or `3`) if it is the winner, `a = i`, and at `0` if it is not. -/
 def saleValue (i : Fin 2) (x : Value) (a : Fin 2) : ℝ := if a = i then x.toReal else 0
-
-/-- **Welfare-maximizing winner, buyer `0` first in a tie.** Defined for every valuation profile
-over the two alternatives "buyer `0` wins" and "buyer `1` wins". -/
-noncomputable def vcgWinner (v : Fin 2 → Fin 2 → ℝ) : Fin 2 :=
-  if VCG.welfare v 1 ≤ VCG.welfare v 0 then 0 else 1
-
-/-- **`vcgWinner` maximizes welfare** at every valuation profile. -/
-theorem vcgWinner_max (v : Fin 2 → Fin 2 → ℝ) (a : Fin 2) :
-    VCG.welfare v a ≤ VCG.welfare v (vcgWinner v) := by
-  unfold vcgWinner
-  fin_cases a <;> split_ifs with h <;> simp at * <;> linarith
 
 /-- **Ordinary second-price winner.** The higher bidder wins; buyer `0` wins a tie. -/
 noncomputable def secondPriceWinner (θ : Fin 2 → Value) : Fin 2 :=
@@ -176,10 +169,10 @@ the payment vector. -/
 noncomputable def secondPrice (θ : Fin 2 → Value) : Fin 2 × (Fin 2 → ℝ) :=
   (secondPriceWinner θ, secondPricePayment θ)
 
-/-- **Welfare of a winner**: the winner's value. -/
+/-- **Welfare of a winner**: the welfare of "buyer `a` wins" is buyer `a`'s value. -/
 theorem welfare_saleValue (θ : Fin 2 → Value) (a : Fin 2) :
     VCG.welfare (VCG.ofTypes saleValue θ) a = (θ a).toReal := by
-  simp only [VCG.welfare, VCG.ofTypes, saleValue, Fin.sum_univ_two]
+  simp only [VCG.welfare_fin_two, VCG.ofTypes, saleValue]
   fin_cases a <;> simp
 
 /-- **Others' welfare of a winner**: `0` if `i` wins, the winner's value otherwise. -/
@@ -192,8 +185,8 @@ theorem othersWelfare_saleValue (θ : Fin 2 → Value) (i a : Fin 2) :
   · subst ha; linarith
   · linarith
 
-/-- **Maximum over two alternatives.** -/
-theorem sup'_fin_two (g : Fin 2 → ℝ) : univ.sup' univ_nonempty g = max (g 0) (g 1) := by
+/- Maximum over two alternatives, used to evaluate the Clarke pivot term. -/
+private theorem sup'_fin_two (g : Fin 2 → ℝ) : univ.sup' univ_nonempty g = max (g 0) (g 1) := by
   apply le_antisymm
   · refine sup'_le _ _ fun b _ => ?_
     fin_cases b
@@ -202,16 +195,21 @@ theorem sup'_fin_two (g : Fin 2 → ℝ) : univ.sup' univ_nonempty g = max (g 0)
   · exact max_le (le_sup' g (mem_univ 0)) (le_sup' g (mem_univ 1))
 
 /-- **The ordinary second-price auction is VCG with Clarke pivot payments.** On the two-buyer
-type domain, the welfare-maximizing winner is the second-price winner and the Clarke pivot
-payment is the second-price payment. -/
+type domain, the welfare-maximizing winner `VCG.welfareChoice 0 1` (buyer `0` first in a tie)
+is the second-price winner and the Clarke pivot payment is the second-price payment. -/
 theorem secondPrice_eq_vcg :
-    VCG.direct vcgWinner (VCG.grovesPayment vcgWinner VCG.clarkePivot) saleValue =
+    VCG.direct (VCG.welfareChoice 0 1)
+        (VCG.grovesPayment (VCG.welfareChoice 0 1) VCG.clarkePivot) saleValue =
       secondPrice := by
   funext θ
-  have hw : vcgWinner (VCG.ofTypes saleValue θ) = secondPriceWinner θ := by
-    simp only [vcgWinner, secondPriceWinner, welfare_saleValue]
+  have hw : VCG.welfareChoice 0 1 (VCG.ofTypes saleValue θ) = secondPriceWinner θ := by
+    by_cases h : (θ 1).toReal ≤ (θ 0).toReal
+    · rw [VCG.welfareChoice_eq_left (by simpa only [welfare_saleValue] using h)]
+      simp only [secondPriceWinner, h, ↓reduceIte]
+    · rw [VCG.welfareChoice_eq_right (by simpa only [welfare_saleValue] using lt_of_not_ge h)]
+      simp only [secondPriceWinner, h, ↓reduceIte]
   refine Prod.ext hw (funext fun i => ?_)
-  change VCG.grovesPayment vcgWinner VCG.clarkePivot (VCG.ofTypes saleValue θ) i =
+  change VCG.grovesPayment (VCG.welfareChoice 0 1) VCG.clarkePivot (VCG.ofTypes saleValue θ) i =
     secondPricePayment θ i
   rw [profile_eq θ] at hw ⊢
   simp only [VCG.grovesPayment, VCG.clarkePivot, sup'_fin_two, othersWelfare_saleValue, hw,
@@ -223,7 +221,8 @@ theorem (Nisan 2007, Theorem 9.17). -/
 theorem secondPrice_isDominantStrategyIncentiveCompatible :
     IsDominantStrategyIncentiveCompatible (Taxation.quasilinearUtility saleValue) secondPrice := by
   rw [← secondPrice_eq_vcg]
-  exact VCG.isDominantStrategyIncentiveCompatible_groves vcgWinner_max
+  exact VCG.isDominantStrategyIncentiveCompatible_groves
+    (VCG.welfare_le_welfareChoice (Fin.forall_fin_two.2 ⟨Or.inl rfl, Or.inr rfl⟩))
     VCG.clarkePivot_independent saleValue
 
 /-- **The ordinary second-price auction is ex-post IR on the type domain**, from the Clarke
@@ -231,7 +230,8 @@ pivot lemma (Nisan 2007, Lemma 9.20). -/
 theorem secondPrice_isExPostIndividuallyRational :
     IsExPostIndividuallyRational (Taxation.quasilinearUtility saleValue) secondPrice := by
   rw [← secondPrice_eq_vcg]
-  refine VCG.isExPostIndividuallyRational_clarke vcgWinner_max fun i x a => ?_
+  refine VCG.isExPostIndividuallyRational_clarke
+    (VCG.welfare_le_welfareChoice (Fin.forall_fin_two.2 ⟨Or.inl rfl, Or.inr rfl⟩)) fun i x a => ?_
   simp only [saleValue]
   split_ifs
   · exact toReal_nonneg _
@@ -239,7 +239,9 @@ theorem secondPrice_isExPostIndividuallyRational :
 
 /-! ### The second-price auction with a reserve price -/
 
-/-- **Valuation of a type over sale outcomes.** `none` means the item is not sold. -/
+/-- **Valuation of a type over sale outcomes.** Buyer `i` of type `x` values the outcome `o` at
+`x.toReal` (`1` or `3`) if it wins, `o = some i`, and at `0` if the other buyer wins or the item
+is not sold (`o = none`). -/
 def reserveValue (i : Fin 2) (x : Value) (o : Option (Fin 2)) : ℝ :=
   if o = some i then x.toReal else 0
 
@@ -249,7 +251,8 @@ noncomputable def reserveWinner (r : ℝ) (θ : Fin 2 → Value) : Option (Fin 2
   if (θ 1).toReal ≤ (θ 0).toReal then (if r ≤ (θ 0).toReal then some 0 else none)
   else (if r ≤ (θ 1).toReal then some 1 else none)
 
-/-- **Reserve payment.** The winner pays the larger of the reserve price and the other bid. -/
+/-- **Reserve payment.** The winner pays `max r (other bid)`, the larger of the reserve price and
+the other bid; a buyer who does not win, and every buyer when the item is not sold, pays `0`. -/
 noncomputable def reservePayment (r : ℝ) (θ : Fin 2 → Value) (i : Fin 2) : ℝ :=
   if reserveWinner r θ = some i then max r (θ (other i)).toReal else 0
 
@@ -297,8 +300,8 @@ noncomputable def reserveWelfare (r : ℝ) (θ : Fin 2 → Value) : ℝ :=
 /-- **Realized revenue of the reserve auction**: the sum of the payments. -/
 noncomputable def reserveRevenue (r : ℝ) (θ : Fin 2 → Value) : ℝ := ∑ i, reservePayment r θ i
 
-/-- **Payoffs in the ordinary auction.** The winner keeps its value minus the other bid; the
-loser gets `0`. -/
+/-- **Payoffs in the ordinary auction.** For two buyers with values `1` or `3`, the winner keeps
+its value minus the other bid, and the loser gets `0`. -/
 theorem payoff_secondPrice (θ : Fin 2 → Value) (i : Fin 2) :
     Taxation.quasilinearUtility saleValue i (θ i) (secondPrice θ) =
       if secondPriceWinner θ = i then (θ i).toReal - (θ (other i)).toReal else 0 := by
@@ -307,52 +310,60 @@ theorem payoff_secondPrice (θ : Fin 2 → Value) (i : Fin 2) :
     norm_num [Taxation.quasilinearUtility, secondPrice, saleValue, secondPriceWinner,
       secondPricePayment]
 
-/-- **The reserve price `3` leaves the buyers nothing.** Every buyer's payoff is `0` at every
-profile. -/
+/-- **The reserve price `3` leaves the buyers nothing.** For two buyers with values `1` or `3`,
+every buyer's payoff is `0` at every profile: a buyer of value `3` who wins pays `3`, and a buyer
+who does not win, including every buyer of value `1`, pays nothing. -/
 theorem payoff_reserve_three (θ : Fin 2 → Value) (i : Fin 2) :
     Taxation.quasilinearUtility reserveValue i (θ i) (reserve 3 θ) = 0 := by
   rw [profile_eq θ]
   fin_cases i <;> cases θ 0 <;> cases θ 1 <;>
     norm_num [Taxation.quasilinearUtility, reserve, reserveValue, reserveWinner, reservePayment]
 
-/-- **Expected buyer surplus of the ordinary auction is `1`**, the gap between its expected
-welfare `5 / 2` and its expected revenue `3 / 2`. -/
+/-- **Expected buyer surplus of the ordinary auction is `1`.** For two buyers with independent
+values, each `1` or `3` with probability `1 / 2`, this is the gap between the expected welfare
+`5 / 2` and the expected revenue `3 / 2`. -/
 theorem expectedSurplus_secondPrice :
     expect (fun θ => ∑ i, Taxation.quasilinearUtility saleValue i (θ i) (secondPrice θ)) = 1 := by
   simp only [payoff_secondPrice, expect_eq, Fin.sum_univ_two]
   norm_num [secondPriceWinner]
 
-/-- **Expected revenue of the ordinary auction is `3 / 2`.** -/
+/-- **Expected revenue of the ordinary auction is `3 / 2`** for two buyers with independent
+values, each `1` or `3` with probability `1 / 2`. -/
 theorem expectedRevenue_secondPrice : expect secondPriceRevenue = 3 / 2 := by
   rw [expect_eq]
   simp [secondPriceRevenue, secondPricePayment, secondPriceWinner]
   norm_num
 
-/-- **Expected revenue of the reserve price `3` is `9 / 4`.** -/
+/-- **Expected revenue of the reserve price `3` is `9 / 4`** for two buyers with independent
+values, each `1` or `3` with probability `1 / 2`. -/
 theorem expectedRevenue_reserve_three : expect (reserveRevenue 3) = 9 / 4 := by
   rw [expect_eq]
   simp [reserveRevenue, reservePayment, reserveWinner]
   norm_num
 
-/-- **Expected welfare of the ordinary auction is `5 / 2`.** -/
+/-- **Expected welfare of the ordinary auction is `5 / 2`** for two buyers with independent
+values, each `1` or `3` with probability `1 / 2`. -/
 theorem expectedWelfare_secondPrice : expect secondPriceWelfare = 5 / 2 := by
   rw [expect_eq]
   simp [secondPriceWelfare, secondPriceWinner]
   norm_num
 
-/-- **Expected welfare of the reserve price `3` is `9 / 4`.** -/
+/-- **Expected welfare of the reserve price `3` is `9 / 4`** for two buyers with independent
+values, each `1` or `3` with probability `1 / 2`. -/
 theorem expectedWelfare_reserve_three : expect (reserveWelfare 3) = 9 / 4 := by
   rw [expect_eq]
   simp [reserveWelfare, reserveWinner]
   norm_num
 
-/-- **The reserve price raises strictly more revenue**: `3 / 2 < 9 / 4`. This compares two
-mechanisms; it does not claim that the reserve price `3` is revenue-optimal. -/
+/-- **The reserve price raises strictly more revenue**: `3 / 2 < 9 / 4` for two buyers with
+independent values, each `1` or `3` with probability `1 / 2`. This compares two mechanisms; it
+does not claim that the reserve price `3` is revenue-optimal. -/
 theorem revenue_secondPrice_lt_reserve :
     expect secondPriceRevenue < expect (reserveRevenue 3) := by
   rw [expectedRevenue_secondPrice, expectedRevenue_reserve_three]; norm_num
 
-/-- **The ordinary auction is strictly more efficient**: `9 / 4 < 5 / 2`. -/
+/-- **The ordinary auction is strictly more efficient**: `9 / 4 < 5 / 2` for two buyers with
+independent values, each `1` or `3` with probability `1 / 2`. -/
 theorem welfare_reserve_lt_secondPrice :
     expect (reserveWelfare 3) < expect secondPriceWelfare := by
   rw [expectedWelfare_secondPrice, expectedWelfare_reserve_three]; norm_num
