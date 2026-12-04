@@ -769,20 +769,11 @@ private theorem betaAbel_eq_mellin (s : ℂ) (hs : 0 < s.re) :
   rw [hDeq, hMell]
   ring
 
-/-- Abel summation for the beta coefficients: the `Icc` partial sums converge
-to an integral limit for `0 < s.re`. -/
-private theorem betaIcc_abel_limit (s : ℂ) (hs : 0 < s.re) :
-    Tendsto (fun M : ℕ => ∑ n ∈ Finset.Icc 0 M, ((((n : ℝ)) : ℂ) ^ (-s)) * betaCoeff n)
-      atTop (𝓝 (0 - ∫ t : ℝ in Set.Ioi 1,
-        deriv (fun y : ℝ => ((((y : ℝ)) : ℂ) ^ (-s))) t *
-          ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, betaCoeff k)) :=
-  betaIcc_tendsto_raw s hs
-
 /-- The Mellin-side function agrees with `β` for `1 < s.re`. -/
 private theorem betaMellin_eq_beta_of_one_lt_re (s : ℂ) (hs : 1 < s.re) :
     betaMellinFunc s = chapter7DirichletBeta s := by
   have hs0 : 0 < s.re := by linarith
-  have habel := betaIcc_abel_limit s hs0
+  have habel := betaIcc_tendsto_raw s hs0
   rw [betaAbel_eq_mellin s hs0] at habel
   exact tendsto_nhds_unique (betaPartialSum_tendsto_of_Icc habel)
     (beta_tendsto_of_one_lt_re s hs)
@@ -833,7 +824,7 @@ theorem ramanujan_part1_ch7_entry17_bernoullipolysymmetry :
   refine ⟨betaDirichletEntire, ?_, eulerStar_mero, entry17Left_mero, entry17Right_mero,
     entry17_eventual⟩
   intro s hs
-  have habel := betaIcc_abel_limit s hs
+  have habel := betaIcc_tendsto_raw s hs
   rw [betaAbel_eq_mellin s hs] at habel
   rw [betaMellin_eq_beta s hs] at habel
   exact betaPartialSum_tendsto_of_Icc habel
