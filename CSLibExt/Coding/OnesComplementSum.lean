@@ -316,8 +316,7 @@ theorem updateChecksum_eq_checksum (pre post : List Nat) (m m' : Nat)
     normalize_eq_of_ne_zero _ _ (by unfold complement; omega) (by omega) (by omega) (by unfold complement; omega)
   rw [this]
 
-/-- For an all-zero replacement list of 16-bit words, with the replacement word also fitting in 16 bits, the RFC 1624 update returns positive zero while
-recomputation returns negative zero (`0xFFFF`). -/
+/-- Starting from a list of 16-bit words, if replacing one word makes the entire list zero, the RFC 1624 update returns `0`, whereas recomputing the checksum returns `65535`. -/
 theorem updateChecksum_all_zero (pre post : List Nat) (m m' : Nat)
     (h : Words16 (pre ++ m :: post)) (hm' : m' < 65536)
     (hz : (pre ++ m' :: post).sum = 0) :
