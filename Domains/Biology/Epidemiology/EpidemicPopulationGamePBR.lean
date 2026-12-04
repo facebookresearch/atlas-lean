@@ -15,6 +15,7 @@ public import Mathlib.Order.Fin.Basic
 public import Domains.Biology.Epidemiology.SEIRGlobalStability
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
+import Domains.Biology.Epidemiology.SISVaccination
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
@@ -344,6 +345,44 @@ theorem eventually_ge_of_deriv_ge {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 
   filter_upwards [this] with t ht
   linarith
 
+-- A point of the open simplex where `v ⬝ᵥ z` exceeds a value below some entry of `v`.
+theorem exists_mem_simplexInterior_lt_dotProduct [NeZero n] (v : Fin n → ℝ) {b : ℝ} {j : Fin n}
+    (hb : b < v j) : ∃ z ∈ simplexInterior (Fin n), b < v ⬝ᵥ z := by
+  have hn : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n)
+  set m : ℝ := (∑ i, v i) / n
+  set s : ℝ := min (1 / 2) ((v j - b) / (2 * (|v j| + |m| + 1))) with hs
+  have hs0 : 0 < s := lt_min (by norm_num) (div_pos (by linarith) (by positivity))
+  have hs1 : s ≤ 1 / 2 := min_le_left _ _
+  have hs2 : s ≤ (v j - b) / (2 * (|v j| + |m| + 1)) := min_le_right _ _
+  set z : Fin n → ℝ := fun i => (1 - s) * (if i = j then 1 else 0) + s / n with hz
+  refine ⟨z, ⟨fun i => ?_, ?_⟩, ?_⟩
+  · simp only [hz]
+    have : 0 ≤ (1 - s) * (if i = j then (1 : ℝ) else 0) := by
+      apply mul_nonneg (by linarith); split_ifs <;> norm_num
+    have : 0 < s / n := div_pos hs0 hn
+    linarith
+  · simp only [hz, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq', Finset.mem_univ,
+      ite_true, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp
+    ring
+  · have hdot : v ⬝ᵥ z = (1 - s) * v j + s * m := by
+      simp only [hz, dotProduct, mul_add, Finset.sum_add_distrib, mul_ite, mul_one, mul_zero,
+        Finset.sum_ite_eq', Finset.mem_univ, ite_true, m]
+      rw [← Finset.sum_mul]
+      ring_nf
+    rw [hdot]
+    have h1 : s * (|v j| + |m| + 1) ≤ (v j - b) / 2 := by
+      calc s * (|v j| + |m| + 1) ≤ (v j - b) / (2 * (|v j| + |m| + 1)) * (|v j| + |m| + 1) := by
+            gcongr
+        _ = (v j - b) / 2 := by field_simp
+    have h2 : -(s * (|v j| + |m|)) ≤ s * (m - v j) := by
+      have := abs_sub_le m 0 (v j)
+      have h3 : |m - v j| ≤ |v j| + |m| := by
+        rw [abs_sub_comm]; exact (abs_sub _ _)
+      have := neg_abs_le (m - v j)
+      nlinarith
+    nlinarith
+
 /-! ### Standing hypotheses and invariants -/
 
 section Convergence
@@ -537,6 +576,55 @@ theorem hasDerivAt_W {t : ℝ} (ht : 0 < t) :
   have hκ := h.hκ.ne'
   field_simp
   ring
+
+-- The equilibrium planner state: `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` is strictly increasing and takes the
+-- value `β̄`.
+theorem exists_qbar :
+    StrictMono (fun q' : ℝ => P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase)) ∧
+      ∃ qbar : ℝ, P.β ⬝ᵥ choice Q (qbar • P.β + P.payoffBase) = P.βbar := by
+  obtain ⟨i, hi⟩ := h.hlo
+  obtain ⟨j, hj⟩ := h.hhi
+  have hmono := strictMono_dotProduct_choice h.hQ ⟨i, j, by linarith⟩ P.payoffBase
+  refine ⟨hmono, ?_⟩
+  set φ : ℝ → ℝ := fun q' => P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase) with hφ
+  have hφc : Continuous φ :=
+    continuous_const.dotProduct ((continuous_choice h.hQ).comp
+      (show Continuous fun q' : ℝ => q' • P.β + P.payoffBase by fun_prop))
+  obtain ⟨zp, hzp, hzpb⟩ := exists_mem_simplexInterior_lt_dotProduct P.β hj
+  obtain ⟨zm, hzm, hzmb⟩ := exists_mem_simplexInterior_lt_dotProduct (-P.β) (j := i)
+    (b := -P.βbar) (by simp only [Pi.neg_apply]; linarith)
+  rw [neg_dotProduct] at hzmb
+  obtain ⟨Kp, hKp, -⟩ := dotProduct_choice_bounds h.hQ P.β P.payoffBase hzp
+  obtain ⟨Km, -, hKm⟩ := dotProduct_choice_bounds h.hQ P.β P.payoffBase hzm
+  set dp := P.β ⬝ᵥ zp - P.βbar with hdp_def
+  set dm := P.βbar - P.β ⬝ᵥ zm with hdm_def
+  have hdp : 0 < dp := by simp only [dp]; linarith
+  have hdm : 0 < dm := by simp only [dm]; linarith
+  set qp : ℝ := 2 * |Kp| / dp + 1
+  set qm : ℝ := -(2 * |Km| / dm + 1)
+  have hqp : 0 < qp := by positivity
+  have hqm : qm < 0 := by
+    have : 0 ≤ 2 * |Km| / dm := by positivity
+    simp only [qm]; linarith
+  have hφp : P.βbar < φ qp := by
+    have h1 := hKp qp hqp
+    have h2 : Kp / qp < dp := by
+      rw [div_lt_iff₀ hqp]
+      have : dp * qp = 2 * |Kp| + dp := by simp only [qp]; field_simp
+      rw [this]; linarith [le_abs_self Kp, abs_nonneg Kp]
+    simp only [φ]; linarith
+  have hφm : φ qm < P.βbar := by
+    have h1 := hKm qm hqm
+    have h2 : Km / |qm| < dm := by
+      have habs : |qm| = 2 * |Km| / dm + 1 := by
+        rw [abs_of_neg hqm]; simp only [qm]; ring
+      rw [habs, div_lt_iff₀ (by positivity)]
+      have : dm * (2 * |Km| / dm + 1) = 2 * |Km| + dm := by field_simp
+      rw [this]; linarith [le_abs_self Km, abs_nonneg Km]
+    simp only [φ]; linarith
+  have hle : qm ≤ qp := by linarith
+  obtain ⟨qbar, -, hq⟩ := intermediate_value_Icc hle hφc.continuousOn ⟨hφm.le, hφp.le⟩
+  exact ⟨qbar, hq⟩
 
 end Standing
 
