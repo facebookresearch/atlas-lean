@@ -76,6 +76,10 @@ Auxiliary notation: `rate` (`ϱ`), `region`, `IsSolution`, `infectionRisk` (`p_I
   (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
 * `p_I(θ) = λ θ / (λ θ + ν)` is the source's Eq. (12), and `c_{v_2} / 0` is read as `∞`, as the
   source's value of `h_m` requires.
+* `MathlibExt.Dynamics.EquilibriumStability` states the stability notions for scalar equations,
+  and `MathlibExt.Dynamics.DelayEquilibriumStability` measures initial data on a history, so
+  `IsAttractor` states them for this state space; like them, it quantifies over the solutions
+  that exist.
 * ESS-AS is a population notion; Maynard Smith's evolutionary stability of a strategy of a
   symmetric game is `MathlibExt.GameTheory.EvolutionaryGame.IsEvolutionarilyStable`.
 
@@ -338,7 +342,8 @@ theorem eq_of_bestResponses_eq_singleton {θ ψ q : ℝ} (h : bestResponses P C 
 
 /-! ### The vector field near an equilibrium -/
 
--- `ϱ ≥ b + d > 0` on the state region for nonnegative rates.
+-- For `λ, r, ν, d_e ≥ 0` and `b + d > 0`, `ϱ > 0` (indeed `ϱ ≥ b + d`) when `θ ≥ 0` and
+-- `φ = 1 - θ - ψ ≥ 0`.
 theorem rate_pos (hlam : 0 ≤ P.lam) (hr : 0 ≤ P.r) (hν : 0 ≤ P.ν) (hde : 0 ≤ P.de)
     (hbd : 0 < P.b + P.d) {θ ψ : ℝ} (hθ : 0 ≤ θ) (hφ : 0 ≤ 1 - θ - ψ) : 0 < rate P θ ψ := by
   unfold rate
@@ -379,8 +384,8 @@ private noncomputable def jac (c : ℝ) (x : Fin 3 → ℝ) : Matrix (Fin 3) (Fi
         (P.lam * (1 - x 0 - x 1) - P.lam * x 0 - P.ν + P.r),
       -(rate P (x 0) (x 1) ^ 2)⁻¹ * (P.b - P.d) * (-(P.lam * x 0) - P.ν), -1]
 
--- The field of a constant response `c` has the Jacobian `jac c x` at an equilibrium `x`
--- (`d_e = 0`, `η ϱ ≠ 0`).
+-- For `d_e = 0`, the field of a constant response `c` has the Jacobian `jac c x` at a state `x`
+-- with `η ≠ 0` and `ϱ ≠ 0` where the numerators of the `θ`- and `ψ`-components vanish.
 private theorem hasFDerivAt_field_const (hde : P.de = 0) (c : ℝ) {x : Fin 3 → ℝ}
     (hη : x 2 ≠ 0) (hϱ : rate P (x 0) (x 1) ≠ 0)
     (h1 : x 0 * ((1 - x 0 - x 1) * P.lam - P.r - P.b) = 0)
@@ -564,8 +569,9 @@ private theorem field_two (hde : P.de = 0) (q : ℝ → ℝ → ℝ) (x : Fin 3 
     field P q x 2 = (P.b - P.d) / rate P (x 0) (x 1) - x 2 := by
   simp [field, hde]
 
--- An equilibrium `x` in the state region of a response that is constant, equal to `c`, near
--- `x` is an attractor when `θ ≥ 0`, `A = φ λ - r - b ≤ 0` and one of them strictly.
+-- Under the standing hypotheses, an equilibrium `x` in the state region of a response equal to
+-- a constant `c ≥ 0` near `x` is an attractor when `A = φ λ - r - b ≤ 0`, with `A < 0` or
+-- `θ > 0`.
 private theorem isAttractor_of_const (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
     (hbd : P.d < P.b) (hν : 0 < P.ν) (hde : P.de = 0) {c : ℝ} (hc : 0 ≤ c) {x : Fin 3 → ℝ}
     (hx : x ∈ region) (h1 : x 0 * ((1 - x 0 - x 1) * P.lam - P.r - P.b) = 0)
@@ -849,14 +855,16 @@ private theorem sideEffectCost_pos (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) {ψ
   · exact hcvBar
   · exact lt_min hcvBar (div_pos hcv2 (lt_of_le_of_ne hψ (Ne.symm h)))
 
--- At `θ = 0` there is no infection risk, so the incentive is positive.
+-- At `θ = 0` there is no infection risk, so the incentive at `ψ ≥ 0` is positive for
+-- `c_{v_1} ≥ 0` and `c_{v_2}, c̄_{v_2} > 0`.
 private theorem incentive_zero_pos (hcv1 : 0 ≤ C.cv1) (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar)
     {ψ : ℝ} (hψ : 0 ≤ ψ) : 0 < incentive P C 0 ψ := by
   have := sideEffectCost_pos hcv2 hcvBar hψ
   simp only [incentive, infectionCost, infectionRisk, mul_zero, zero_div, zero_mul, sub_zero]
   linarith
 
--- The perceived side-effect cost is continuous within `[0, ∞)` for `c_{v_2}, c̄_{v_2} > 0`.
+-- The perceived side-effect cost is continuous within `[0, ∞)` at every `ψ₀ ≥ 0`, for
+-- `c_{v_2}, c̄_{v_2} > 0`.
 private theorem continuousWithinAt_sideEffectCost (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar)
     {ψ₀ : ℝ} (hψ₀ : 0 ≤ ψ₀) : ContinuousWithinAt (sideEffectCost C) (Ici 0) ψ₀ := by
   rcases hψ₀.eq_or_lt with h | h
@@ -882,8 +890,8 @@ private theorem continuousWithinAt_sideEffectCost (hcv2 : 0 < C.cv2) (hcvBar : 0
       continuousAt_const.min (continuousAt_const.div continuousAt_id h.ne')
     exact (hc.congr_of_eventuallyEq hev).continuousWithinAt
 
--- Along states tending to `x` with `θ(x) ≥ 0`, `ψ(x) ≥ 0` and `ψ ≥ 0`, the incentive tends to
--- that at `x`.
+-- For `λ ≥ 0`, `ν > 0` and `c_{v_2}, c̄_{v_2} > 0`, along states with `ψ ≥ 0` that tend to `x`
+-- with `θ(x), ψ(x) ≥ 0`, the incentive tends to that at `x`.
 private theorem tendsto_incentive (hlam : 0 ≤ P.lam) (hν : 0 < P.ν) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) {l : Filter ℝ} {y : ℝ → Fin 3 → ℝ} {x : Fin 3 → ℝ}
     (hy : Tendsto y l (𝓝 x)) (hy1 : ∀ᶠ ε in l, 0 ≤ y ε 1) (hx0 : 0 ≤ x 0) (hx1 : 0 ≤ x 1) :
@@ -900,7 +908,7 @@ private theorem tendsto_incentive (hlam : 0 ≤ P.lam) (hν : 0 < P.ν) (hcv2 : 
       continuousAt_const) hden).mul (continuousAt_const.add (continuousAt_id.const_mul _))
   exact (tendsto_const_nhds.add hside).sub (hcost.tendsto.comp h0)
 
--- Where `β s > 1`, the response `min {β s, 1}` is `1` nearby.
+-- For a continuous shape `s`, where `β s > 1` the response `min {β s, 1}` is `1` nearby.
 private theorem eventually_response_eq_one {s : ℝ → ℝ → ℝ} (hs : Continuous (Function.uncurry s))
     {β : ℝ} {x : Fin 3 → ℝ} (hx : 1 < β * s (x 0) (x 1)) :
     ∀ᶠ y in 𝓝 x, response s β (y 0) (y 1) = 1 := by
@@ -1027,7 +1035,7 @@ private theorem isESSAS_zero_of_hm_pos (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd :
 
 /-! ### Vaccinating policies -/
 
--- `θ_E > 0` exactly when `μ ρ > μ + 1`.
+-- For `ρ, μ > 0`, `θ_E > 0` exactly when `μ ρ > μ + 1`.
 private theorem thetaE_pos_iff (hρ : 0 < rho P) (hμ : 0 < mu P) :
     0 < thetaE P ↔ mu P + 1 < mu P * rho P := by
   have hμρ : 0 < mu P * rho P := mul_pos hμ hρ
