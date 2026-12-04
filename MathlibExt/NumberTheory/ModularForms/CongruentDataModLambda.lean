@@ -27,6 +27,9 @@ namespace MetaMathlibExt.DeligneSerre67
 
 open CongruentForms
 
+-- The absolute Galois group of `ℚ`, with its Krull topology.
+local notation "GQ" => (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+
 variable {O : Subring ℂ} [IsLocalRing O] {N ℓ : ℕ}
 
 -- A datum over `O` is a datum over a larger `O'` with `𝔪' ∩ O = 𝔪`.

@@ -66,9 +66,9 @@ namespace MetaMathlibExt.DeligneSerre67
 
 open CongruentForms
 
-/-- The absolute Galois group `Gal(ℚ̄/ℚ)`, as the `ℚ`-algebra automorphisms of `AlgebraicClosure ℚ`,
-with its Krull topology. -/
-abbrev GQ := AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
+-- The absolute Galois group `Gal(ℚ̄/ℚ)`, as the `ℚ`-algebra automorphisms of `AlgebraicClosure ℚ`,
+-- with its Krull topology (the type of Mathlib's `Field.absoluteGaloisGroup ℚ`).
+local notation "GQ" => (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
 
 variable (O : Subring ℂ) [IsLocalRing O] (N ℓ : ℕ)
 
