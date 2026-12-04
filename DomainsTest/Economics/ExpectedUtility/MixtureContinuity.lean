@@ -10,7 +10,7 @@ module
 
 import Domains.Economics.ExpectedUtility.AffineTransformations
 import Domains.Economics.ExpectedUtility.Allais
-import Domains.Economics.ExpectedUtility.MixtureContinuity
+public import Domains.Economics.ExpectedUtility.MixtureContinuity
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -39,21 +39,23 @@ namespace MathlibExt.Economics.ExpectedUtility.MixtureContinuityTest
 open Convexity MathlibExt.Economics MathlibExt.Economics.ExpectedUtility
 
 /-- The degenerate lottery at prize `i`. -/
-noncomputable def δ {n : ℕ} (i : Fin n) : StdSimplex ℝ (Fin n) := StdSimplex.single i
+@[expose] public noncomputable def δ {n : ℕ} (i : Fin n) : StdSimplex ℝ (Fin n) :=
+  StdSimplex.single i
 
 @[simp] theorem expectedUtility_δ {n : ℕ} (v : Fin n → ℝ) (i : Fin n) :
     expectedUtility v (δ i) = v i :=
   expectedUtility_single v i
 
 /-- Bernoulli utilities `0, 1, 2` on the prizes of `Fin 3`. -/
-noncomputable def u3 : Fin 3 → ℝ := ![0, 1, 2]
+@[expose] public noncomputable def u3 : Fin 3 → ℝ := ![0, 1, 2]
 
 @[simp] theorem u3_zero : u3 0 = 0 := rfl
 @[simp] theorem u3_one : u3 1 = 1 := rfl
 @[simp] theorem u3_two : u3 2 = 2 := rfl
 
 /-- The preference on lotteries over `Fin 3` induced by `u3`. -/
-noncomputable abbrev P3 : Preference (StdSimplex ℝ (Fin 3)) := Preference.ofExpectedUtility u3
+public noncomputable abbrev P3 : Preference (StdSimplex ℝ (Fin 3)) :=
+  Preference.ofExpectedUtility u3
 
 theorem hu3 : IsExpectedUtilityRepresentation P3.R u3 :=
   Preference.isExpectedUtilityRepresentation_ofExpectedUtility u3
@@ -76,7 +78,7 @@ example (p q r : StdSimplex ℝ (Fin 3)) (α : ℝ) (h0 : 0 < α) (h1 : α < 1) 
 
 /-- Zero mixing weight erases a strict comparison: prize `2` is strictly preferred to prize `0`,
 but both zero-weight mixtures with prize `1` are prize `1`, hence indifferent. -/
-theorem zero_weight_loses_strict :
+public theorem zero_weight_loses_strict :
     P3.StrictPref (δ 2) (δ 0) ∧
       P3.Indiff (mix 0 le_rfl zero_le_one (δ 2) (δ 1))
         (mix 0 le_rfl zero_le_one (δ 0) (δ 1)) := by
@@ -98,7 +100,7 @@ theorem not_independence_at_zero :
 /-! ### A closed contour with a cutoff -/
 
 /-- The weights `α` with `α ⬝ prize 2 + (1 - α) ⬝ prize 0 ≿ prize 1` form `[1/2, 1]`. -/
-theorem upperMixtureContour_cutoff :
+public theorem upperMixtureContour_cutoff :
     upperMixtureContour P3.R (δ 2) (δ 0) (δ 1) = Set.Icc (1 / 2) 1 := by
   rw [hu3.upperMixtureContour_eq]
   ext α
@@ -111,7 +113,7 @@ theorem upperMixtureContour_cutoff :
     exact ⟨⟨by linarith, h1⟩, by linarith⟩
 
 /-- The weights `α` with `prize 1 ≿ α ⬝ prize 2 + (1 - α) ⬝ prize 0` form `[0, 1/2]`. -/
-theorem lowerMixtureContour_cutoff :
+public theorem lowerMixtureContour_cutoff :
     lowerMixtureContour P3.R (δ 2) (δ 0) (δ 1) = Set.Icc 0 (1 / 2) := by
   rw [hu3.lowerMixtureContour_eq]
   ext α
@@ -133,7 +135,7 @@ example : (1 / 2 : ℝ) ∈ upperMixtureContour P3.R (δ 2) (δ 0) (δ 1) ∧
 
 /-- The middle prize is indifferent to exactly one mixture of the best and worst prizes, the one
 with weight `1/2` on the best. -/
-theorem middle_calibration (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) :
+public theorem middle_calibration (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) :
     P3.Indiff (mix α h0 h1 (δ 2) (δ 0)) (δ 1) ↔ α = 1 / 2 := by
   unfold Preference.Indiff
   rw [hu3, hu3, expectedUtility_mix]
@@ -176,7 +178,7 @@ example (p q : StdSimplex ℝ (Fin 3)) : ¬ StrictPref flatR p q := fun h => h.2
 
 /-- Without a strict comparison the affine transformation is not identified: both `(1, 0)` and
 `(2, 0)` relate the zero representation of the flat order to itself. -/
-theorem flat_not_unique :
+public theorem flat_not_unique :
     ¬ ∃! ab : ℝ × ℝ, 0 < ab.1 ∧ ∀ x, (0 : Fin 3 → ℝ) x = ab.1 * (0 : Fin 3 → ℝ) x + ab.2 := by
   rintro ⟨ab, -, huniq⟩
   have h1 := huniq (1, 0) ⟨one_pos, fun _ => by simp⟩
@@ -262,9 +264,9 @@ example : ¬ IsExpectedUtilityRepresentation P3.R (fun x => - u3 x) := by
 /-! ### Independence without continuity: a lexicographic order -/
 
 /-- Indicator utilities of prizes `0` and `1` on `Fin 3`. -/
-noncomputable def e0 : Fin 3 → ℝ := ![1, 0, 0]
+@[expose] public noncomputable def e0 : Fin 3 → ℝ := ![1, 0, 0]
 
-noncomputable def e1 : Fin 3 → ℝ := ![0, 1, 0]
+@[expose] public noncomputable def e1 : Fin 3 → ℝ := ![0, 1, 0]
 
 @[simp] theorem e0_zero : e0 0 = 1 := rfl
 @[simp] theorem e0_one : e0 1 = 0 := rfl
@@ -274,12 +276,12 @@ noncomputable def e1 : Fin 3 → ℝ := ![0, 1, 0]
 @[simp] theorem e1_two : e1 2 = 0 := rfl
 
 /-- Lexicographic comparison: first by the probability of prize `0`, then by that of prize `1`. -/
-def lexR (p q : StdSimplex ℝ (Fin 3)) : Prop :=
+@[expose] public def lexR (p q : StdSimplex ℝ (Fin 3)) : Prop :=
   expectedUtility e0 q < expectedUtility e0 p ∨
     (expectedUtility e0 q = expectedUtility e0 p ∧ expectedUtility e1 q ≤ expectedUtility e1 p)
 
 /-- The lexicographic order is a complete transitive preference. -/
-noncomputable def lexPref : Preference (StdSimplex ℝ (Fin 3)) where
+@[expose] public noncomputable def lexPref : Preference (StdSimplex ℝ (Fin 3)) where
   R := lexR
   complete p q := by
     rcases lt_trichotomy (expectedUtility e0 p) (expectedUtility e0 q) with h | h | h
@@ -295,7 +297,7 @@ noncomputable def lexPref : Preference (StdSimplex ℝ (Fin 3)) where
     · exact Or.inl (by linarith)
     · exact Or.inr ⟨by linarith, by linarith⟩
 
-theorem lex_independence : SatisfiesIndependence lexPref.R := by
+public theorem lex_independence : SatisfiesIndependence lexPref.R := by
   intro p q r α h0 h1
   change lexR p q ↔ lexR _ _
   simp only [lexR, expectedUtility_mix]
@@ -322,7 +324,7 @@ theorem lex_upperMixtureContour :
     linarith
 
 /-- The lexicographic order fails mixture continuity: `(0, 1]` is not closed. -/
-theorem lex_not_continuity : ¬ SatisfiesMixtureContinuity lexPref.R := by
+public theorem lex_not_continuity : ¬ SatisfiesMixtureContinuity lexPref.R := by
   intro h
   have hcl := (h (δ 0) (δ 2) (δ 1)).1
   rw [lex_upperMixtureContour] at hcl
@@ -341,21 +343,22 @@ example : SatisfiesIndependence lexPref.R ∧
 /-! ### Continuity without independence: a quadratic order on `Fin 2` -/
 
 /-- Indicator utility of prize `0` on `Fin 2`. -/
-noncomputable def w2 : Fin 2 → ℝ := ![1, 0]
+@[expose] public noncomputable def w2 : Fin 2 → ℝ := ![1, 0]
 
 @[simp] theorem w2_zero : w2 0 = 1 := rfl
 @[simp] theorem w2_one : w2 1 = 0 := rfl
 
 /-- Squared distance of the probability of prize `0` from `1/2`. -/
-noncomputable def V (p : StdSimplex ℝ (Fin 2)) : ℝ := (expectedUtility w2 p - 1 / 2) ^ 2
+@[expose] public noncomputable def V (p : StdSimplex ℝ (Fin 2)) : ℝ :=
+  (expectedUtility w2 p - 1 / 2) ^ 2
 
 /-- Rank lotteries on `Fin 2` by `V`. -/
-noncomputable def quadPref : Preference (StdSimplex ℝ (Fin 2)) where
+@[expose] public noncomputable def quadPref : Preference (StdSimplex ℝ (Fin 2)) where
   R p q := V q ≤ V p
   complete _ _ := le_total _ _
   trans hpq hqr := hqr.trans hpq
 
-theorem quad_continuity : SatisfiesMixtureContinuity quadPref.R := by
+public theorem quad_continuity : SatisfiesMixtureContinuity quadPref.R := by
   intro p q r
   have hU : upperMixtureContour quadPref.R p q r = Set.Icc 0 1 ∩
       {α | V r ≤ (α * expectedUtility w2 p + (1 - α) * expectedUtility w2 q - 1 / 2) ^ 2} := by
@@ -387,7 +390,7 @@ theorem quad_continuity : SatisfiesMixtureContinuity quadPref.R := by
   exact ⟨isClosed_Icc.inter (isClosed_le continuous_const (by fun_prop)),
     isClosed_Icc.inter (isClosed_le (by fun_prop) continuous_const)⟩
 
-theorem quad_not_independence : ¬ SatisfiesIndependence quadPref.R := by
+public theorem quad_not_independence : ¬ SatisfiesIndependence quadPref.R := by
   intro h
   have hpq : quadPref.R (δ 0) (δ 1) := by
     change V _ ≤ V _
