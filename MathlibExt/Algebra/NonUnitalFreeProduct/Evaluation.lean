@@ -61,10 +61,15 @@ def factorMap (s : Bool) : F s →ₙₐ[R] C := by
 
 /-- Ordered evaluation of every nonempty tensor word through the two given maps. -/
 def wordMap : (s : Bool) → (n : ℕ) → W s n →ₗ[R] C
-  | s, 0 => (factorMap R A B C alpha beta s).toLinearMap
+  | s, 0 =>
+      { toFun := factorMap R A B C alpha beta s
+        map_add' := map_add (factorMap R A B C alpha beta s)
+        map_smul' := map_smul (factorMap R A B C alpha beta s) }
   | s, n+1 => TensorProduct.lift
       (((LinearMap.mul R C).comp
-        (factorMap R A B C alpha beta s).toLinearMap).compl₂
+        ({ toFun := factorMap R A B C alpha beta s
+           map_add' := map_add (factorMap R A B C alpha beta s)
+           map_smul' := map_smul (factorMap R A B C alpha beta s) } : F s →ₗ[R] C)).compl₂
         (wordMap (!s) n))
 theorem wordMap_tmul (s : Bool) (n : ℕ)
     (x : F s) (y : W (!s) n) :
@@ -90,7 +95,7 @@ private theorem word_prependSame (s : Bool) (n : ℕ) (x : F s) (y : W s n) :
       | tmul z w =>
           rw [prependSame_tmul,wordMap_tmul,map_mul,
             wordMap_tmul,mul_assoc]
-      | add u v hu hv => simp only [tmul_add,map_add,mul_add,hu,hv]
+      | add u v hu hv => simp only [TensorProduct.tmul_add,map_add,mul_add,hu,hv]
 
 private theorem dense_prepend (s t : Bool) (n : ℕ) (x : F s) (y : W t n) :
     liftLinear R A B C alpha beta (prepend R A B s t n (x ⊗ₜ[R] y)) =
