@@ -1259,6 +1259,67 @@ variable [DecidableEq X]
 noncomputable def avgDist (d : X → X → ℝ) (C D : Finset X) : ℝ :=
   (∑ x ∈ C, ∑ y ∈ D, d x y) / (C.card * D.card : ℝ)
 
+omit [Fintype X] in
+/-- **Merging two clusters averages their rows**: for disjoint clusters `A` and `B` and any
+cluster `C`, the average linkage from `A ∪ B` to `C` is the average of those from `A` and from
+`B`, weighted by the sizes of `A` and `B` (both sides are `0` when `A` and `B` are empty). So
+replacing the rows of two merged clusters by their size-weighted average gives the rows of their
+union. -/
+theorem avgDist_union_left (d : X → X → ℝ) {A B : Finset X} (C : Finset X)
+    (hAB : Disjoint A B) :
+    avgDist d (A ∪ B) C =
+      (A.card * avgDist d A C + B.card * avgDist d B C) / (A.card + B.card) := by
+  unfold avgDist
+  rw [Finset.sum_union hAB, Finset.card_union_of_disjoint hAB]
+  push_cast
+  rcases C.eq_empty_or_nonempty with rfl | hC
+  · simp
+  have hC' : (C.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hC.card_pos.ne'
+  rcases A.eq_empty_or_nonempty with rfl | hA
+  · rcases B.eq_empty_or_nonempty with rfl | hB
+    · simp
+    have hB' : (B.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.card_pos.ne'
+    simp only [Finset.sum_empty, Finset.card_empty, Nat.cast_zero, zero_mul, zero_div, zero_add]
+    field_simp
+  have hA' : (A.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hA.card_pos.ne'
+  rcases B.eq_empty_or_nonempty with rfl | hB
+  · simp only [Finset.sum_empty, Finset.card_empty, Nat.cast_zero, zero_mul, zero_div, add_zero]
+    field_simp
+  have hB' : (B.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.card_pos.ne'
+  field_simp
+
+omit [Fintype X] in
+/-- **Merging two clusters averages their columns**: for disjoint clusters `A` and `B` and any
+cluster `C`, the average linkage from `C` to `A ∪ B` is the average of those to `A` and to `B`,
+weighted by the sizes of `A` and `B` (both sides are `0` when `A` and `B` are empty). So
+replacing the columns of two merged clusters by their size-weighted average gives the columns of
+their union. -/
+theorem avgDist_union_right (d : X → X → ℝ) {A B : Finset X} (C : Finset X)
+    (hAB : Disjoint A B) :
+    avgDist d C (A ∪ B) =
+      (A.card * avgDist d C A + B.card * avgDist d C B) / (A.card + B.card) := by
+  unfold avgDist
+  simp_rw [Finset.sum_union hAB]
+  rw [Finset.sum_add_distrib, Finset.card_union_of_disjoint hAB]
+  push_cast
+  rcases C.eq_empty_or_nonempty with rfl | hC
+  · simp
+  have hC' : (C.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hC.card_pos.ne'
+  rcases A.eq_empty_or_nonempty with rfl | hA
+  · rcases B.eq_empty_or_nonempty with rfl | hB
+    · simp
+    have hB' : (B.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.card_pos.ne'
+    simp only [Finset.sum_empty, Finset.sum_const_zero, Finset.card_empty, Nat.cast_zero,
+      mul_zero, zero_div, zero_add]
+    field_simp
+  have hA' : (A.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hA.card_pos.ne'
+  rcases B.eq_empty_or_nonempty with rfl | hB
+  · simp only [Finset.sum_empty, Finset.sum_const_zero, Finset.card_empty, Nat.cast_zero,
+      mul_zero, zero_div, add_zero]
+    field_simp
+  have hB' : (B.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.card_pos.ne'
+  field_simp
+
 /-- The states reachable by **UPGMA** (Sokal & Michener 1958) on `d`: a partition `P` of the
 taxa into blocks and the heights `c x y` recorded so far. It starts from the singletons; each
 step merges two distinct blocks `C`, `D` of least average linkage (ties broken arbitrarily) and

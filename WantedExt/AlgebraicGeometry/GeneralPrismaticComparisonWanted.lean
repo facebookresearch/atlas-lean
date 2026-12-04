@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import MathlibExt.AlgebraicGeometry.FormalDeRhamModels
+public import MathlibExt.AlgebraicGeometry.GeneralPrismaticComparisonIdealBaseChange
 
 /-!
 # General bounded-prism and formal de Rham construction requests
@@ -26,8 +27,10 @@ Bhatt--Scholze, arXiv:1905.08229v4, Theorem 1.8(3), requested for quasi-compact 
 quasi-separated formal schemes, since it extends scalars through global sections. Its
 algebra/unit/cup
 enhancement is a separate normalized interface; a module isomorphism is
-not labelled a commutative-algebra comparison. The rigidity request is
-Lemma 3.5. Formal hypermodels use the actual ordinary de Rham source and
+not labelled a commutative-algebra comparison. The rigidity statement,
+Lemma 3.5, is proved in
+`MathlibExt.AlgebraicGeometry.GeneralPrismaticComparisonIdealBaseChange`.
+Formal hypermodels use the actual ordinary de Rham source and
 the injective comparison construction of Stacks, Tag 070A.
 -/
 
@@ -44,23 +47,26 @@ open MathlibExt.AlgebraicGeometry.RelativePrismaticCohomology
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Actual bounded-prism maps identify the base-changed Cartier ideal. -/
-public theorem_wanted idealBaseChange
-    (p : ℕ) [Fact p.Prime] (P Q : Prism.{0} p) (f : P ⟶ Q) :
-    P.ideal.map f.hom = Q.ideal
-
-/-- Normalize ordinary form hypermodels and their actual restriction
-maps on the specified formal nilpotent presentation. -/
+/-- Normalized de Rham hypermodels of a formal scheme: for a prime $p$, a bounded prism $(A, I)$ and
+a $p$-adic formal scheme $X$ over $A/I$, given by its levels $X_n$ over $A/(I + (p)^{n+1})$, a
+`System` for $X$: for each level, a de Rham complex of $X_n$ over $A/I$ with a quasi-isomorphism to
+a hypermodel that computes derived global sections (it maps to a termwise injective resolution by a
+quasi-isomorphism that stays one on global sections), with exact inverse images along the
+transitions, and restriction maps between consecutive levels that are fixed on the local generators
+$a\,db_1 ∧ ⋯ ∧ db_i$ and compatible, up to homotopy, with the comparison maps of the hypermodels. -/
 public def_wanted formalDeRhamModels
     (p : ℕ) [Fact p.Prime] (P : Prism.{0} p)
     (X : FormalScheme p P.ring P.ideal) : System p P X
 
-/-- The underlying derived-module comparison along the actual phi_A
-quotient map, for an arbitrary bounded prism and a smooth, quasi-compact and quasi-separated
-formal scheme (Bhatt–Scholze, Thm. 1.8(3)). The scalar extension is applied to global sections,
-so the qcqs hypothesis is needed: for a countable disjoint union of copies of the base over a
-square-zero crystalline prism it creates a nonzero `H⁻¹`, which de Rham cohomology does not
-have. -/
+/-- The de Rham comparison of prismatic cohomology, as derived modules (Bhatt–Scholze, Theorem
+1.8(3)): let $p$ be a prime, $(A, I)$ a bounded prism and $X$ a $p$-adic formal scheme over $A/I$
+whose levels $X_n$ are smooth, quasi-compact and quasi-separated over $A/(I + (p)^{n+1})$. Assume
+that derived global sections on its prismatic site and derived base change along $A → A/I$,
+$a ↦ φ(a) \bmod I$, exist (`HasDerivedSections`, `HasExtension`), and let `C` be a chosen derived
+$p$-completion on $A/I$-modules and `S` a system of de Rham hypermodels of $X$. Then the
+$p$-completed derived base change of the prismatic cohomology of $X$ along this map is isomorphic to
+the formal de Rham complex of `S`. The base change is applied to global sections, which is why $X$
+is assumed quasi-compact and quasi-separated. -/
 public theorem_wanted deRhamModuleComparison
     (p : ℕ) [Fact p.Prime] (P : Prism.{0} p)
     (X : FormalScheme p P.ring P.ideal)

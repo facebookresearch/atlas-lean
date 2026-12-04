@@ -1,0 +1,15 @@
+# Matrix domination
+
+- [Upper Triangular](upper-triangular.md)
+- [The decision problem MATRIX DOMINATION for upper triangular matrices](matrix-domination-upper-triangular-dec.md)
+- [MATRIX DOMINATION belongs to NP for upper triangular matrices](matrix-domination-upper-triangular-mem-n.md)
+- [SAT reduces to MATRIX DOMINATION for upper triangular matrices](sat-dec-poly-many-one-red-matrix-dominat.md)
+- [MATRIX DOMINATION for upper triangular matrices is NP-complete](matrix-domination-upper-triangular-np-co.md)
+- [Instances of MATRIX DOMINATION](matrix-domination-instance.md)
+- [Well-formed MATRIX DOMINATION instances](well-formed.md)
+- [Entry](entry.md)
+- [Feasible MATRIX DOMINATION instances](matrix-domination-feasible.md)
+- [The decision problem MATRIX DOMINATION](matrix-domination-dec.md)
+- [MATRIX DOMINATION belongs to NP](matrix-domination-mem-np.md)
+- [SAT reduces to MATRIX DOMINATION](sat-dec-poly-many-one-red-matrix-dominat-2.md)
+- [MATRIX DOMINATION is NP-complete](matrix-domination-np-complete.md)

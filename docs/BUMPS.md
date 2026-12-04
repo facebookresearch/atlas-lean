@@ -47,6 +47,8 @@ Each release has one bump owner: a maintainer, or an agent working for one, on
 a machine that keeps a warm build of the bump branch. A cold build of every
 library takes about 45 minutes on 48 cores, and an incremental one after a
 merge of main a few minutes. A maintainer decides when to queue the bump.
+Auto-merge queues a ready bump as soon as it is approved, so keep the bump a
+draft, or hold a change request on it, until step 6.
 
 ## Steps
 
@@ -67,7 +69,12 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
 3. **Open the bump** when every pinned dependency has tagged `vX.Y.Z`. Commit
    the output of `python3 scripts/bump/pinned_bump.py prepare vX.Y.Z` unchanged,
    so that `guard` accepts it. Put the remaining fixes in separate commits after
-   it.
+   it. A bump is a Lean pull request and runs no wiki sync, but when it renames,
+   moves or removes a declaration it updates the links, `held` markers and
+   `duplicates` entries that name it, and the rows of the Mathlib-credited
+   pages whose Mathlib declarations it moves
+   ([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph),
+   [Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages)).
 
 4. **Keep it close to main.** Merge main in, never rebase, so the first commit
    stays exactly what `pinned_bump.py` produced:
@@ -96,9 +103,27 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
    the manifest): once you edit a file, `git add` it when it is resolved.
 
    For a domain-sharded ledger, stage the affected JSON shards as well as the
-   resolved Lean files. Do not start an automatic bump merge across the one-time
-   layout cutover. For a manual merge, keep the sharded layout and both parents'
-   records, then stage the result and validate it without committing:
+   resolved Lean files. A row lives in its legacy shard or in its own module
+   file, and an edit moves it to its module file when that path is free, so the
+   two sides can keep one row in different files. When a ledger file conflicts,
+   or both sides changed the ledger, `merge-main` therefore merges the whole
+   ledger by path, not file by file: a row goes to its module file if either
+   side keeps it there, and leaves the legacy shard on the side that still has
+   it, so no row ever moves back to a legacy shard. If that would put one
+   ledger file inside another's path, which takes a source directory named like
+   a ledger file, it stops and leaves the merge to you. It then rewrites,
+   creates or deletes each ledger file that this changes, conflicted or not, as
+   long as the file is as `git merge` left it or as the tool last wrote it and
+   no other version of it is staged (staging the file as it is, as `git add -A`
+   does, is fine), and saves any file it deletes. It refuses to start while the
+   ledger directory has untracked files, ignored ones included, since
+   `git merge` writes over an ignored file.
+   A bump branch whose tools predate module files must first take main's
+   `scripts/check_formal_math_sync.py` and `scripts/bump/` (check them out from
+   main and commit them) before it merges a main that has module files: the
+   old checker rejects them. Do not start an automatic bump merge across the
+   one-time layout cutover. For a manual merge, keep the sharded layout and both
+   parents' records, then stage the result and validate it without committing:
 
    ```sh
    python3 scripts/bump/bump_branch.py resolve-manifest --check-only
@@ -113,7 +138,8 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
    2. Run `bump_branch.py resolve-manifest`. If it lists rows to finish (a file
       you resolved by hand needs its own rationale), record each with
       `python3 scripts/check_formal_math_sync.py --record-divergence PATH
-      --rationale TEXT --backport pending`, `git add` the manifest, and run
+      --rationale TEXT --backport pending`, run `git add -A provenance/` (a
+      module file is a new file, and an emptied shard is a deletion), and run
       `resolve-manifest` again.
 
    Then re-run any fixer the bump needs, such as a rename script: files main
@@ -138,10 +164,10 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
    build and rebuild only what changed since.
 
    It runs on a 64-core runner, which GitHub bills at about $0.16 a minute:
-   about $8 for a cold build. The bump's own CI stays on the standard runner:
-   a run of it whose "Restore local build" step found no build on the new pins
-   is a cold build of several hours, so re-run it once the warm-up reports
-   `Saved`.
+   about $8 for a cold build. The bump's own pull request CI stays on the
+   standard runner: a run of it whose "Restore local build" step found no build
+   on the new pins is a cold build of several hours, so re-run it once the
+   warm-up reports `Saved`.
 
    - Dispatch first as soon as the bump's head passes the guard. That run is a
      cold build, about 50 minutes, and nobody needs to wait for it. A run that
@@ -192,9 +218,9 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
    Pull request runs of Blueprint Pages never save the Mathlib graph; a run on
    main does, and later pull request runs restore what it saved. The cache key
    includes the pins, so after a bump every Blueprint Pages run builds the
-   graph again until a run on main has saved it. Without a dispatch, that is
-   the daily build at 03:17 UTC. Like the daily build, a dispatched run on main
-   also publishes the site when Pages publishing is enabled.
+   graph again until a run on main has saved it. Without a dispatch, the next
+   scheduled run is at 03:17, 09:17, 15:17 or 21:17 UTC. Both scheduled and
+   dispatched runs on main publish the site when Pages publishing is enabled.
 
    The queue removes any pull request whose merge group fails on the new
    toolchain, and its timeline says why. Its author merges main, fixes it, and
