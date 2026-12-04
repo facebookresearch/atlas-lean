@@ -138,7 +138,7 @@ def IsWeakTimeDeriv (Ω : Set (E 3)) (T : ℝ) (y yt : ℝ → E 3 → ℝ) : Pr
 `v, w ∈ L²(Ω)`, `v` has weak partial derivatives `Dᵢv ∈ L²(Ω)` on `Ω`
 (`IsWeakPartialDerivOn`), and `∫_Ω ∑ᵢ Dᵢv ∂ᵢψ = -∫_Ω w ψ` for every `C^∞` compactly supported
 `ψ : ℝ³ → ℝ`. Here `w` plays `Δv`; the test functions need not vanish on `∂Ω`, as the source's
-tests `v ∈ V = H¹(Ω)` need not, which imposes the homogeneous Neumann condition `∂ₙv = 0`.
+tests `v ∈ V = H¹(Ω)` need not.
 
 Source: J. Sprekels and F. Tröltzsch, ESAIM Control Optim. Calc. Var. 30 (2024) 13,
 arXiv:2306.06389v1, Section 1, (1.10) (the space `W₀ = {v ∈ H²(Ω) : ∂ₙv = 0 on Γ}`), and
@@ -291,8 +291,8 @@ structure SystemData where
 derivative (A2); `P` is `C³`, nonnegative, with `P, P', P'', P'''` bounded on `ℝ`, and `h` is
 essentially bounded and nonnegative almost everywhere on `Q` (A3); `μ₀, σ₀ ∈ H¹(Ω) ∩ L^∞(Ω)`
 (`MemH1On`), `φ₀` has a Neumann Laplacian in `L²(Ω)` (`IsNeumannLaplacian`), and
-`a ≤ φ₀ ≤ b` almost everywhere on `Ω` for some `-1 < a ≤ b < 1` (A4); and `uLow i < uHigh i`
-(A5).
+`a ≤ φ₀ ≤ b` almost everywhere on `Ω` for some `a` and `b` with `-1 < a` and `b < 1` (A4); and
+`uLow i < uHigh i` (A5).
 
 Source: J. Sprekels and F. Tröltzsch, ESAIM Control Optim. Calc. Var. 30 (2024) 13,
 arXiv:2306.06389v1, Section 2, assumptions (A1)–(A5), (2.2) and (2.3). -/
@@ -525,9 +525,8 @@ everywhere on `Q`
 and, for every `C^∞` compactly supported `ψ : ℝ × ℝ³ → ℝ` with support in `(0, ∞) × ℝ³`,
 `∬_Q [(p + β q) ∂ₜψ + Dq · ∇ₓψ + (χ lr + F''(φ) q - P'(φ) G (p - r) + χ P(φ) (p - r)
 - b₁ (φ - φ̂_Q)) ψ] = ∫_Ω b₂ (φ(T) - φ̂_Ω) ψ(T, ·)`, where `G = σ + χ (1 - φ) - μ`,
-`P' = deriv P` and `F'' = deriv (deriv (F₁ + F₂))`. The last identity encodes the first adjoint
-equation (3.1), its Neumann condition and the terminal condition
-`(p + β q)(T) = b₂ (φ(T) - φ̂_Ω)` after integration by parts in time and space.
+`P' = deriv P` and `F'' = deriv (deriv (F₁ + F₂))`. The test functions need not vanish on `∂Ω` or
+at `t = T`, and the right-hand side carries the source's terminal datum `b₂ (φ(T) - φ̂_Ω)`.
 
 Source: J. Sprekels and F. Tröltzsch, ESAIM Control Optim. Calc. Var. 30 (2024) 13,
 arXiv:2306.06389v1, Section 3, adjoint system (3.1)–(3.5), regularity (3.6)–(3.9) and weak form
