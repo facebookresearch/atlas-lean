@@ -39,3 +39,7 @@ Multilinear and alternating maps, tensor products of modules and of families of 
 - [The Hodge star of a perfect bilinear form](hodge-star-of-a-perfect-bilinear-form.md)
 - [The Euclidean Hodge star in an oriented orthonormal coframe](euclidean-hodge-star-on-covectors.md)
 - [The Hodge star under orthogonal pullback](hodge-star-under-orthogonal-pullback.md)
+
+## Constructions and comparisons
+
+- [Exterior algebra](exterior-algebra/README.md)

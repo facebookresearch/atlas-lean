@@ -33,3 +33,7 @@ Homological algebra studies abelian categories through projective resolutions an
 - [Hochschild and cyclic homology](hochschild-and-cyclic-homology/README.md)
 
 - [Module spectral sequences](module-spectral-sequences/README.md)
+
+## Constructions and comparisons
+
+- [Differential graded algebras](differential-graded-algebras/README.md)
