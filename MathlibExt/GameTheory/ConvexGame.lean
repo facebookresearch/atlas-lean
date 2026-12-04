@@ -74,7 +74,8 @@ public theorem IsConvex.isSupermodularOn {v : CoopGame Player} (hv : v.IsConvex)
   rw [hu, hi] at h
   linarith
 
--- Adding the same new players to a smaller coalition gains at most as much.
+-- With increasing marginal contributions, adding the same new players gains at least as much
+-- for the larger coalition.
 private theorem gain_le_of_isSupermodularOn {v : CoopGame Player}
     (hv : IsSupermodularOn v.charFun Set.univ) {A S : Set Player} (hA : A ⊆ S) :
     ∀ D : Finset Player, Disjoint (D : Set Player) S →
@@ -116,9 +117,8 @@ variable [Fintype Player] [DecidableEq Player]
 
 /-- **Supermodular worths are covered by every marginal vector.** If `v` has increasing marginal
 contributions, then for every order `e` and every coalition `S`, the marginal contributions of
-the members of `S` add up to at least `v(S)`. Each member's contribution to its predecessors in
-`e` is at least its contribution to its predecessors within `S`, and the latter telescope to
-`v(S)`. No monotonicity of `v` is needed. -/
+the members of `S` to their predecessors in `e` add up to at least `v(S)`. No monotonicity of
+`v` is needed. -/
 public theorem worth_le_sum_marginalVector {v : CoopGame Player}
     (hv : IsSupermodularOn v.charFun Set.univ) (e : Fin (Fintype.card Player) ≃ Player)
     (S : Finset Player) : v.charFun ↑S ≤ ∑ i ∈ S, marginalVector v e i := by
@@ -172,13 +172,15 @@ public theorem isCoreAllocation_shapleyFormula_of_isSupermodularOn {v : CoopGame
       (Fintype.card Player).factorial := by
     rw [Fintype.card_equiv ((Fintype.equivFin Player).symm), Fintype.card_fin]
   have hpos : (0 : ℝ) < (Fintype.card Player).factorial := by positivity
-  simp_rw [shapleyFormula_eq_average_marginalVector, ← sum_div]
+  have havg (i : Player) : shapleyFormula v i =
+      (∑ e : Fin (Fintype.card Player) ≃ Player, marginalVector v e i) /
+        (Fintype.card Player).factorial := shapleyFormula_eq_average_marginal v i
+  simp_rw [havg, ← sum_div]
   rw [le_div_iff₀ hpos, sum_comm, ← hcard, mul_comm, ← nsmul_eq_mul, ← card_univ, ← sum_const]
   exact sum_le_sum fun e _ => worth_le_sum_marginalVector hv e S
 
 /-- **The Shapley value of a convex game is in the core** (Osborne and Rubinstein, *A Course in
-Game Theory* (1994), Exercise 295.5). It averages the marginal vectors, each of which is in the
-core by `IsConvex.isCoreAllocation_marginalVector`, and the core is convex. -/
+Game Theory* (1994), Exercise 295.5). -/
 public theorem IsConvex.isCoreAllocation_shapleyFormula {v : CoopGame Player}
     (hv : v.IsConvex) : IsCoreAllocation v (shapleyFormula v) :=
   isCoreAllocation_shapleyFormula_of_isSupermodularOn hv.isSupermodularOn

@@ -130,7 +130,7 @@ theorem selectedWeight_ret_le (w : List ℕ) (i : Fin w.length) (c : Fin w.lengt
     (js : List (Fin w.length)) (hjs : js.Nodup) :
     (selectedWeight w i c js).ret ≤ w.sum := by
   rw [selectedWeight_ret, ← List.sum_toFinset _ (hjs.filter _)]
-  exact sum_le_sum_list w _
+  exact List.sum_getElem_le_sum w _
 
 theorem swingCheck_ret_iff (w : List ℕ) (q : ℕ) (i : Fin w.length) (c : Fin w.length → Bool) :
     (swingCheck w q i c).ret = true ↔
