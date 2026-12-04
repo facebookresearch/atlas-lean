@@ -37,6 +37,8 @@ into detail.
 
 ## Records and guides
 
+- [Fair division](teaching/fair-division/README.md): a fourteen-week course on indivisible goods, cake and rent, with worked examples and a runnable Lean capstone.
+
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
 - [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
 
