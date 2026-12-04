@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Assembly.DeBruijn
-public import MathlibExt.Combinatorics.Words.VariableOrderDeBruijn
+public import CSLibExt.Bioinformatics.Assembly.VariableOrderDeBruijn
 
 import Mathlib.Data.Finset.Prod
 
@@ -18,8 +18,8 @@ import Mathlib.Data.Finset.Prod
 
 A BOSS matrix of a DNA de Bruijn graph is written over the four bases together with a sentinel
 `$`, ordered `$ < A < C < G < T` (`Symbol`). This file specializes the variable-order BOSS
-development of `MathlibExt.Combinatorics.Words.VariableOrderDeBruijn` to that alphabet and connects
-it with the de Bruijn multigraph of a read (`Cslib.Bioinformatics.Assembly.DeBruijn`).
+development of `CSLibExt.Bioinformatics.Assembly.VariableOrderDeBruijn` to that alphabet and
+connects it with the de Bruijn multigraph of a read (`Cslib.Bioinformatics.Assembly.DeBruijn`).
 
 ## Main results
 
@@ -31,8 +31,9 @@ it with the de Bruijn multigraph of a read (`Cslib.Bioinformatics.Assembly.DeBru
   follows the de Bruijn edge `kmerEdge w` of `w`.
 * `forward_shorter_deBruijnEdges`: if the matrix contains the row of every `(K + 1)`-mer of every
   read, the reads contain no sentinel, and every base `a` satisfies `HasTargets M a`, then every
-  edge `(p, q)` of the de Bruijn multigraph of order `K + 1` of a read gives, for every `k ≤ K`, an
-  edge of the order-`k` graph of the matrix from `shorter p k` to `shorter q k`.
+  edge `(p, q)` of the de Bruijn multigraph of the `(K + 1)`-mers of a read (vertices of length `K`)
+  gives, for every `k ≤ K`, an edge of the order-`k` graph of the matrix from `shorter p k` to
+  `shorter q k`.
 
 ## References
 
@@ -46,7 +47,7 @@ it with the de Bruijn multigraph of a read (`Cslib.Bioinformatics.Assembly.DeBru
 
 namespace Domains.Biology.ComputationalBiology.VariableOrderBOSS
 
-open MetaMathlibExt.VariableOrderBOSS Cslib.Bioinformatics.Assembly.DeBruijn
+open Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn Cslib.Bioinformatics.Assembly.DeBruijn
 open scoped List
 
 /-- **Sentinel-extended DNA alphabet.** The symbols of a DNA BOSS matrix: the sentinel `$`
@@ -155,18 +156,6 @@ theorem length_le_four_mul {K : ℕ} {M : List (List Symbol × Symbol)} (hM : Is
   · simp only [h, ↓reduceIte, B, Finset.mem_insert, Finset.mem_singleton]
     cases hr2 : r.2 <;> simp_all
 
-private theorem length_rtake' (l : List Symbol) (k : ℕ) :
-    (l.rtake k).length = min k l.length := by
-  rw [List.rtake, List.length_drop]
-  omega
-
-private theorem rtake_suffix' (l : List Symbol) (k : ℕ) : l.rtake k <:+ l :=
-  List.drop_suffix _ _
-
-private theorem dropLast_append_getLast' {w : List Symbol} (hw : w ≠ []) :
-    w.dropLast ++ [w.getLast hw] = w :=
-  List.dropLast_append_getLast hw
-
 /-- **`forward` follows the de Bruijn edge of a `(K + 1)`-mer.** Let `w` be a nonempty word over
 `Symbol` with last letter `a` such that the row `(w.dropLast, a)` belongs to the matrix `M` and
 `w.tail` labels a node of `M`. Then, writing `kmerEdge w = (w.dropLast, w.tail)` for the de Bruijn
@@ -178,7 +167,7 @@ theorem forward_kmerEdge {M : List (List Symbol × Symbol)} {w : List Symbol} (h
     (hrow : (w.dropLast, w.getLast hw) ∈ M) (htail : IsNode M w.tail) :
     forward M (kmerEdge w).1 (w.getLast hw) = some (kmerEdge w).2 := by
   have htgt : (w.dropLast ++ [w.getLast hw]).rtake w.dropLast.length = w.tail := by
-    rw [dropLast_append_getLast' hw, List.length_dropLast, List.rtake, ← List.drop_one]
+    rw [List.dropLast_append_getLast hw, List.length_dropLast, List.rtake, ← List.drop_one]
     congr 1
     have : 0 < w.length := List.length_pos_iff.mpr hw
     omega
@@ -225,7 +214,7 @@ theorem forward_shorter_deBruijnEdges {M : List (List Symbol × Symbol)} {K : �
     intro h
     exact hsent s hs (h ▸ hws a (List.getLast_mem hwne))
   obtain ⟨t, ht, htw⟩ := htgt a ha_ne _ hrow rfl
-  have hdl : w.dropLast ++ [a] = w := dropLast_append_getLast' hwne
+  have hdl : w.dropLast ++ [a] = w := List.dropLast_append_getLast hwne
   have htw' : t.1 = w.tail := by
     rw [htw, hdl, ← List.drop_one]
   refine ⟨a, ?_⟩
@@ -234,32 +223,32 @@ theorem forward_shorter_deBruijnEdges {M : List (List Symbol × Symbol)} {K : �
     rw [List.length_dropLast, hwlen]
     omega
   have hx : (shorter w.dropLast k).length = k := by
-    rw [shorter, length_rtake', hlenD]
+    rw [shorter, List.rtake, List.length_drop, hlenD]
     omega
   have heq : (shorter w.dropLast k ++ [a]).rtake (shorter w.dropLast k).length =
       shorter w.tail k := by
     have h1 : (shorter w.dropLast k ++ [a]).rtake (shorter w.dropLast k).length <:+ w := by
-      refine (rtake_suffix' _ _).trans ?_
-      obtain ⟨p, hp⟩ := rtake_suffix' w.dropLast k
+      refine (List.drop_suffix _ _).trans ?_
+      obtain ⟨p, hp⟩ : w.dropLast.rtake k <:+ w.dropLast := List.drop_suffix _ _
       exact ⟨p, by rw [shorter, ← List.append_assoc, hp, hdl]⟩
     have h2 : shorter w.tail k <:+ w :=
-      (rtake_suffix' _ _).trans (List.tail_suffix w)
+      (List.drop_suffix _ _).trans (List.tail_suffix w)
     have hl : ((shorter w.dropLast k ++ [a]).rtake (shorter w.dropLast k).length).length =
         (shorter w.tail k).length := by
       have e1 : ((shorter w.dropLast k ++ [a]).rtake (shorter w.dropLast k).length).length = k := by
-        rw [length_rtake', hx]
+        rw [List.rtake, List.length_drop, hx]
         simp only [List.length_append, List.length_singleton, hx]
         omega
       have e2 : (shorter w.tail k).length = k := by
-        rw [shorter, length_rtake', List.length_tail, hwlen]
+        rw [shorter, List.rtake, List.length_drop, List.length_tail, hwlen]
         omega
       rw [e1, e2]
     exact (List.suffix_of_suffix_length_le h1 h2 hl.le).eq_of_length hl
   have hc : HasEdge M (shorter w.dropLast k) a ∧
       IsNode M ((shorter w.dropLast k ++ [a]).rtake (shorter w.dropLast k).length) := by
-    refine ⟨⟨_, hrow, rtake_suffix' _ _, rfl⟩, ⟨t, ht, ?_⟩⟩
+    refine ⟨⟨_, hrow, List.drop_suffix _ _, rfl⟩, ⟨t, ht, ?_⟩⟩
     rw [heq, htw']
-    exact rtake_suffix' _ _
+    exact List.drop_suffix _ _
   change forward M (shorter w.dropLast k) a = some (shorter w.tail k)
   unfold forward
   exact (ite_eq_left_iff.mpr fun h => absurd hc h).trans (congrArg some heq)

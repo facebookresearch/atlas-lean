@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Words.VariableOrderDeBruijn
+public import CSLibExt.Bioinformatics.Assembly.VariableOrderDeBruijn
 
 /-!
 # Tests for variable-order navigation in a BOSS de Bruijn graph
@@ -22,8 +22,9 @@ examples, and the worked examples of Sections 3 and 4 of the source are reproduc
 
 @[expose] public section
 
-namespace MetaMathlibExt.VariableOrderBOSS.Test
+namespace CSLibExtTest.Bioinformatics.Assembly.VariableOrderDeBruijn
 
+open Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn
 open scoped List
 
 /-- The BOSS matrix of Figure 1 of the source, with `$, A, C, G, T` written `0, 1, 2, 3, 4`. -/
@@ -237,4 +238,4 @@ example : ((longer fig [2, 3] 3).biUnion fun w =>
 example : fig.length ≤ 5 * (fig.map Prod.fst).toFinset.card := by decide
 example : (fig.map Prod.fst).toFinset.card = 11 := by decide
 
-end MetaMathlibExt.VariableOrderBOSS.Test
+end CSLibExtTest.Bioinformatics.Assembly.VariableOrderDeBruijn
