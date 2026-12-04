@@ -186,12 +186,11 @@ public theorem isGenFrobeniusNumber_triangularTriple (n s : ℕ)
     let B := r0 * r0 + r0
     have hsz : (s : ℤ) = (B : ℤ) + i := by
       dsimp [B]
-      exact_mod_cast (by omega : r0 * r0 + r0 + i = s)
+      exact_mod_cast (by omega : s = r0 * r0 + r0 + i)
     have hBz : (Nat.sqrt s : ℤ) * Nat.sqrt s + Nat.sqrt s = B := by
       change (r0 : ℤ) * r0 + r0 = B
       dsimp [B]
       push_cast
-      ring
     by_cases he : Even n
     · have hx : triangularFrobeniusX n r0 i = i := by
         simp only [triangularFrobeniusX, ite_eq_left he, ite_eq_left hik]
@@ -253,7 +252,7 @@ public theorem isGenFrobeniusNumber_triangularTriple (n s : ℕ)
       exact_mod_cast h
     rw [ite_eq_right hδz]
     let B := k * (k + 1)
-    have hsz : (s : ℤ) = (B : ℤ) + i := by dsimp [B]; exact_mod_cast hs
+    have hsz : (s : ℤ) = (B : ℤ) + i := by dsimp [B]; exact_mod_cast hs.symm
     have hBz : (Nat.sqrt s : ℤ) * Nat.sqrt s = (B : ℤ) + k + 1 := by
       change (r0 : ℤ) * r0 = (B : ℤ) + k + 1
       dsimp [B]
@@ -412,7 +411,7 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
   have hexp : (r + 1) * (r + 1) = r * r + 2 * r + 1 := by ring
   rcases lt_trichotomy (s + 1) (r * r + r) with hlt | heq | hgt
   · have hr1 : Nat.sqrt (s + 1) = r :=
-      Nat.eq_sqrt.mpr ⟨by omega, by rw [hexp]; omega⟩
+      (Nat.eq_sqrt.mpr ⟨by omega, by rw [hexp]; omega⟩).symm
     have hδ0 : ¬ ((Nat.sqrt s : ℤ) * Nat.sqrt s + Nat.sqrt s ≤ s) := by
       change ¬ ((r : ℤ) * r + r ≤ s)
       intro h
@@ -446,7 +445,7 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
       · rw [h] at heq; omega
       · exact h
     have hr1 : Nat.sqrt (s + 1) = r :=
-      Nat.eq_sqrt.mpr ⟨by omega, by rw [hexp]; omega⟩
+      (Nat.eq_sqrt.mpr ⟨by omega, by rw [hexp]; omega⟩).symm
     have hδ0 : ¬ ((Nat.sqrt s : ℤ) * Nat.sqrt s + Nat.sqrt s ≤ s) := by
       change ¬ ((r : ℤ) * r + r ≤ s)
       intro h
@@ -464,7 +463,7 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
     · exfalso
       exact (h r hr_pos).2 (by rw [heq]; ring)
     · rcases hk with hk | hk
-      · exact absurd (heq.trans hk) (mul_succ_ne_sq hr_pos)
+      · exact absurd (heq.symm.trans hk) (mul_succ_ne_sq hr_pos)
       · have hk_eq : k = r := eq_of_mul_succ_eq_mul_succ (hk.symm.trans heq)
         rw [ite_eq_left he] at hform0 hform1
         rw [hk_eq]
@@ -472,7 +471,7 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
           4 * (g' - g) = 4 * (g' + 1) - 4 * (g + 1) := by ring
           _ = ((n : ℤ) - 6 * r + 6) * ((n + 1) * (n + 2)) := by
             rw [hform1, hform0]; push_cast; rw [hsz]; dsimp only [r]; ring
-    · exact absurd (heq.trans hk) (mul_succ_ne_sq hr_pos)
+    · exact absurd (heq.symm.trans hk) (mul_succ_ne_sq hr_pos)
     · have hk_eq : k = r := eq_of_mul_succ_eq_mul_succ (hk.symm.trans heq)
       rw [ite_eq_right he] at hform0 hform1
       rw [hk_eq]
@@ -483,8 +482,9 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
   · have hδ0 : (Nat.sqrt s : ℤ) * Nat.sqrt s + Nat.sqrt s ≤ s := by
       change (r : ℤ) * r + r ≤ s
       exact_mod_cast (by omega : r * r + r ≤ s)
-    rcases lt_or_eq_of_le (Nat.succ_le_of_lt hr_lt) with hlt' | heq'
-    · have hr1 : Nat.sqrt (s + 1) = r := Nat.eq_sqrt.mpr ⟨by omega, hlt'⟩
+    have hle' : s + 1 ≤ (r + 1) * (r + 1) := Nat.succ_le_of_lt hr_lt
+    rcases lt_or_eq_of_le hle' with hlt' | heq'
+    · have hr1 : Nat.sqrt (s + 1) = r := (Nat.eq_sqrt.mpr ⟨by omega, hlt'⟩).symm
       have hδ1 : (Nat.sqrt (s + 1) : ℤ) * Nat.sqrt (s + 1) + Nat.sqrt (s + 1) ≤ (s + 1 : ℕ) := by
         rw [hr1]
         exact_mod_cast (by omega : r * r + r ≤ s + 1)
@@ -526,7 +526,7 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
             4 * (g' - g) = 4 * (g' + 1) - 4 * (g + 1) := by ring
             _ = ((n : ℤ) - 6 * ((r + 1 : ℕ) : ℤ) + 6) * ((n + 1) * (n + 2)) := by
               rw [hform1, hform0]; push_cast; rw [hsz]; dsimp only [r]; ring
-        · exact absurd (heq'.trans hk) sq_ne_mul_succ
+        · exact absurd (heq'.symm.trans hk) sq_ne_mul_succ
       · have hk_eq : k = r + 1 := eq_of_sq_eq_sq (hk.symm.trans heq')
         rw [ite_eq_right he] at hform0 hform1
         rw [hk_eq]
@@ -534,6 +534,6 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
           4 * (g' - g) = 4 * (g' + 1) - 4 * (g + 1) := by ring
           _ = ((n : ℤ) - 6 * ((r + 1 : ℕ) : ℤ) + 9) * ((n + 1) * (n + 2)) := by
             rw [hform1, hform0]; push_cast; rw [hsz]; dsimp only [r]; ring
-      · exact absurd (heq'.trans hk) sq_ne_mul_succ
+      · exact absurd (heq'.symm.trans hk) sq_ne_mul_succ
 
 end MetaMathlibExt
