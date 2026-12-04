@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.PopulationGenetics.Diffusion.GeneralDiffusion
 public import Domains.Biology.PopulationGenetics.Diffusion.Generator
 public import MathlibExt.Probability.BranchingProcess.LogisticTwoType
 import Mathlib.Tactic.FieldSimp
@@ -35,6 +36,10 @@ fall on a lineage at rate `θ / 2`, one time unit of the Gillespie–Wright–Fi
 `m + v` units of `selectionMutationGenerator`, which is how `α`, `θ₁` and `θ₂` relate to the
 parameters `sp - sm`, `θp` and `θm` of the branching process.
 
+With coalescence rate `1` and killing rate `0`, the generator `dualGenerator 1 0 σ` of the dual
+chain is the generator `asgGenerator σ` of the line-counting process of the ancestral selection
+graph (`dualGenerator_one_zero`).
+
 ## References
 
 * M. Dai Pra and J. Kern, *Multi-type logistic branching processes with selection: frequency
@@ -49,7 +54,7 @@ parameters `sp - sm`, `θp` and `θm` of the branching process.
 namespace Domains.Biology.PopulationGenetics.Diffusion.LogisticBranchingFrequency
 
 open MathlibExt.Probability.LogisticBranching
-open MathlibExt.Biology.PopulationGenetics.Diffusion (selectionMutationGenerator)
+open MathlibExt.Biology.PopulationGenetics.Diffusion (asgGenerator selectionMutationGenerator)
 
 /-- **Equal offspring variances give the Wright–Fisher diffusion with selection and mutation.**
 For `m + v ≠ 0`, the Gillespie–Wright–Fisher generator with competition parameter `m`, selection
@@ -64,6 +69,13 @@ theorem gillespieWrightFisherGenerator_eq_selectionMutationGenerator (m sp sm v 
         (2 * θm / (m + v)) f w := by
   rw [gillespieWrightFisherGenerator, selectionMutationGenerator]
   field_simp
+  ring
+
+/-- With coalescence rate `1` and killing rate `0`, the generator `dualGenerator 1 0 σ` is
+`asgGenerator σ`: `dualGenerator 1 0 σ f n = asgGenerator σ f n` for every `σ`, `f` and `n`. -/
+theorem dualGenerator_one_zero (σ : ℝ) (f : ℕ → ℝ) (n : ℕ) :
+    dualGenerator 1 0 σ f n = asgGenerator σ f n := by
+  rw [dualGenerator, asgGenerator]
   ring
 
 end Domains.Biology.PopulationGenetics.Diffusion.LogisticBranchingFrequency

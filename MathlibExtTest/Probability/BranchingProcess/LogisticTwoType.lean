@@ -278,6 +278,22 @@ example (m sp sm vp vm θp θm : ℝ) (x : ℝ × ℝ) :
   simp only [slowGenerator, lineDeriv_fst_fst, lineDeriv_fst_snd]
   simp [lineDeriv]
 
+/-- On the first coordinate the drift of order `K` is `m (1 - (x₊ + x₋)) x₊`, read off the
+definition. -/
+example (m : ℝ) (x : ℝ × ℝ) : fastDrift m (fun y => y.1) x = m * (1 - (x.1 + x.2)) * x.1 := by
+  simp only [fastDrift, lineDeriv_fst_fst, lineDeriv_fst_snd]
+  ring
+
+/-- At `(1 / 3, 1 / 2)`, off the line `x₊ + x₋ = 1`, the drift of order `K` with `m = 1` moves the
+first coordinate, at rate `(1 - 5 / 6) · (1 / 3) = 1 / 18`, but not the squared fraction of type
+`-` (`fastDrift_frequency`). -/
+example : fastDrift 1 (fun y => y.1) (1 / 3, 1 / 2) = 1 / 18 ∧
+    fastDrift 1 (fun x => frequency x ^ 2) (1 / 3, 1 / 2) = 0 := by
+  constructor
+  · simp only [fastDrift, lineDeriv_fst_fst, lineDeriv_fst_snd]
+    norm_num
+  · exact fastDrift_frequency 1 (φ := fun y => y ^ 2) (by fun_prop) (by norm_num)
+
 /-- Katzenberger's computation for `φ (y) = y ^ 2` at `(1 / 2, 1 / 2)`, with the parameters of
 `gwf_sq`: the operator of order `1` applied to the squared frequency is `1`. -/
 example : slowGenerator 1 1 0 3 1 0 0 (fun x => frequency x ^ 2) (1 / 2, 1 / 2) = 1 := by

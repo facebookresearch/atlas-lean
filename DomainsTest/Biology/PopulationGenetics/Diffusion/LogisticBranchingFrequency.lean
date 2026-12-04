@@ -11,11 +11,12 @@ module
 public import Domains.Biology.PopulationGenetics.Diffusion.LogisticBranchingFrequency
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
-/-! Tests for the equal-variance case of the Gillespie–Wright–Fisher generator: an instance of
-`gillespieWrightFisherGenerator_eq_selectionMutationGenerator` with both sides computed by hand. -/
+/-! Tests for the equal-variance case of the Gillespie–Wright–Fisher generator and for the dual
+generator: instances of `gillespieWrightFisherGenerator_eq_selectionMutationGenerator` and of
+`dualGenerator_one_zero` with both sides computed by hand. -/
 
 open MathlibExt.Probability.LogisticBranching
-open MathlibExt.Biology.PopulationGenetics.Diffusion (selectionMutationGenerator)
+open MathlibExt.Biology.PopulationGenetics.Diffusion (asgGenerator selectionMutationGenerator)
 
 namespace DomainsTest.Biology.PopulationGenetics.Diffusion.LogisticBranchingFrequency
 
@@ -43,5 +44,18 @@ example : selectionMutationGenerator (-1 / 2) 1 0 (fun y => y ^ 2) (1 / 2) = 3 /
     norm_num
   refine ⟨h, ?_⟩
   rw [gillespieWrightFisherGenerator_eq_selectionMutationGenerator 1 1 0 1 1 0 (by norm_num)]
+
+/-- With `σ = 2`, `n = 2` and `f k = (1 / 2) ^ k`, both generators give `-1 / 4`:
+`dualGenerator 1 0 2` gives `(1 + 0) (1 / 2 - 1 / 4) + 2 · 2 (1 / 8 - 1 / 4)` and `asgGenerator 2`
+gives `2 · 2 (1 / 8 - 1 / 4) + 1 · (1 / 2 - 1 / 4)`. -/
+example : dualGenerator 1 0 2 (fun k => (1 / 2 : ℝ) ^ k) 2 = -1 / 4 ∧
+    asgGenerator 2 (fun k => (1 / 2 : ℝ) ^ k) 2 = -1 / 4 ∧
+    dualGenerator 1 0 2 (fun k => (1 / 2 : ℝ) ^ k) 2 =
+      asgGenerator 2 (fun k => (1 / 2 : ℝ) ^ k) 2 := by
+  refine ⟨?_, ?_, dualGenerator_one_zero 2 _ 2⟩
+  · simp [dualGenerator]
+    norm_num
+  · simp [asgGenerator]
+    norm_num
 
 end DomainsTest.Biology.PopulationGenetics.Diffusion.LogisticBranchingFrequency
