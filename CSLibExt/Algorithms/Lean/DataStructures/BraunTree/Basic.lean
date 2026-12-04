@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`src/HOL/Data_Structures/Braun_Tree.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow. All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow
+-/
+
 module
 
 public import Mathlib.Data.List.Basic
@@ -114,7 +123,10 @@ def minHeight : Tree α → ℕ
 @[simp] theorem minHeight_node (l : Tree α) (x : α) (r : Tree α) :
     minHeight (Tree.Node l x r) = min (minHeight l) (minHeight r) + 1 := rfl
 
-/-- `braun t`: `t` is a Braun tree (book §11.2). -/
+/-- `braun t`: `t` is a Braun tree. `Leaf` is Braun; a node is Braun
+when its children are Braun and their sizes satisfy
+`size l = size r ∨ size l = size r + 1` (the left child has as many
+elements as the right, or one more). -/
 def braun : Tree α → Prop
   | .Leaf => True
   | .Node l _ r =>
@@ -125,9 +137,7 @@ are almost complete and one of: the heights are equal; the left child is
 one taller and the right child is perfect (`minHeight r = height r`);
 the right child is one taller and the left child is perfect. This is the
 (height, minHeight) characterisation of "all leaves lie at the two
-deepest levels": the old (height-diff ≤ 1 ∧ minHeight-diff ≤ 1) form is
-too weak — e.g. children of shape `(h, mh) = (3, 2)` and `(2, 1)` satisfy
-it, yet their parent has leaves at depths 2 and 4. -/
+deepest levels". -/
 def acomplete : Tree α → Prop
   | .Leaf => True
   | .Node l _ r =>
@@ -327,55 +337,46 @@ theorem acomplete_iff {t : Tree α} :
     acomplete t ↔ height t ≤ minHeight t + 1 :=
   ⟨fun h => (acomplete_minHeight_le_height h).2, acomplete_of_height_le⟩
 
-/-- An almost-complete tree has at most `2 ^ height - 1` elements. -/
-theorem acomplete_size_upper {t : Tree α} (h : acomplete t) :
-    size t + 1 ≤ 2 ^ height t := by
+/-- Every tree has at most `2 ^ height - 1` elements. -/
+theorem size_add_one_le_pow_height {t : Tree α} : size t + 1 ≤ 2 ^ height t := by
   induction t with
   | Leaf => simp
   | Node l x r ihl ihr =>
-    have hc := acomplete_node.mp h
-    obtain ⟨hcl, hcr, -⟩ := hc
-    have h1 := ihl hcl
-    have h2 := ihr hcr
     simp only [size_node, height_node]
-    have e1 : 2 ^ height l ≤ 2 ^ max (height l) (height r) :=
+    have hsucc : (2 : ℕ) ^ (max (height l) (height r) + 1)
+        = 2 * 2 ^ max (height l) (height r) := by rw [pow_succ']
+    rw [hsucc]
+    have h2 : (2 : ℕ) ^ height l ≤ 2 ^ max (height l) (height r) :=
       Nat.pow_le_pow_right (by norm_num) (Nat.le_max_left _ _)
-    have e2 : 2 ^ height r ≤ 2 ^ max (height l) (height r) :=
+    have h3 : (2 : ℕ) ^ height r ≤ 2 ^ max (height l) (height r) :=
       Nat.pow_le_pow_right (by norm_num) (Nat.le_max_right _ _)
-    have e3 : 2 ^ (max (height l) (height r) + 1) = 2 * 2 ^ max (height l) (height r) := by
-      rw [pow_succ']
     omega
 
-/-- An almost-complete tree has at least `2 ^ minHeight - 1` elements. -/
-theorem acomplete_size_lower {t : Tree α} (h : acomplete t) :
+/-- Every tree has at least `2 ^ minHeight - 1` elements. -/
+theorem pow_minHeight_le_size_add_one {t : Tree α} :
     2 ^ minHeight t ≤ size t + 1 := by
   induction t with
   | Leaf => simp
   | Node l x r ihl ihr =>
-    have hc := acomplete_node.mp h
-    obtain ⟨hcl, hcr, -⟩ := hc
-    have h1 := ihl hcl
-    have h2 := ihr hcr
-    simp only [size_node, minHeight_node]
-    have e1 : 2 ^ min (minHeight l) (minHeight r) ≤ 2 ^ minHeight l :=
+    simp only [minHeight_node, size_node]
+    have hsucc : (2 : ℕ) ^ (min (minHeight l) (minHeight r) + 1)
+        = 2 * 2 ^ min (minHeight l) (minHeight r) := by rw [pow_succ']
+    rw [hsucc]
+    have h2 : (2 : ℕ) ^ min (minHeight l) (minHeight r) ≤ 2 ^ minHeight l :=
       Nat.pow_le_pow_right (by norm_num) (Nat.min_le_left _ _)
-    have e2 : 2 ^ min (minHeight l) (minHeight r) ≤ 2 ^ minHeight r :=
+    have h3 : (2 : ℕ) ^ min (minHeight l) (minHeight r) ≤ 2 ^ minHeight r :=
       Nat.pow_le_pow_right (by norm_num) (Nat.min_le_right _ _)
-    have e3 : 2 ^ (min (minHeight l) (minHeight r) + 1)
-        = 2 * 2 ^ min (minHeight l) (minHeight r) := by
-      rw [pow_succ']
     omega
 
-/-- An almost-complete tree with the maximal size is perfect. -/
-theorem perfect_complete {t : Tree α} (h : acomplete t)
+/-- A tree with the maximal size is perfect: maximal size forces
+`minHeight t = height t`. -/
+theorem perfect_complete {t : Tree α}
     (hp : size t + 1 = 2 ^ height t) : minHeight t = height t := by
   induction t with
   | Leaf => rfl
   | Node l x r ihl ihr =>
-    have hc := acomplete_node.mp h
-    obtain ⟨hcl, hcr, -⟩ := hc
-    have up1 := acomplete_size_upper hcl
-    have up2 := acomplete_size_upper hcr
+    have up1 := size_add_one_le_pow_height (t := l)
+    have up2 := size_add_one_le_pow_height (t := r)
     simp only [size_node, height_node] at hp
     have e5 : (2 : ℕ) ^ (max (height l) (height r) + 1)
         = 2 * 2 ^ max (height l) (height r) := by rw [pow_succ']
@@ -400,12 +401,12 @@ theorem perfect_complete {t : Tree α} (h : acomplete t)
         Nat.pow_lt_pow_right (by norm_num) (by omega)
       omega
     have hml : minHeight l = height l :=
-      ihl hcl (by
+      ihl (by
         have e : (2 : ℕ) ^ height l = 2 ^ max (height l) (height r) :=
           congrArg (2 ^ ·) hhl
         omega)
     have hmr : minHeight r = height r :=
-      ihr hcr (by
+      ihr (by
         have e : (2 : ℕ) ^ height r = 2 ^ max (height l) (height r) :=
           congrArg (2 ^ ·) hhr
         omega)
@@ -480,10 +481,10 @@ theorem acomplete_node_of_size {l r : Tree α} {x : α}
     acomplete (Tree.Node l x r) := by
   have hb1 := acomplete_minHeight_le_height hcl
   have hb2 := acomplete_minHeight_le_height hcr
-  have up1 := acomplete_size_upper hcl
-  have up2 := acomplete_size_upper hcr
-  have lo1 := acomplete_size_lower hcl
-  have lo2 := acomplete_size_lower hcr
+  have up1 := size_add_one_le_pow_height (t := l)
+  have up2 := size_add_one_le_pow_height (t := r)
+  have lo1 := pow_minHeight_le_size_add_one (t := l)
+  have lo2 := pow_minHeight_le_size_add_one (t := r)
   -- height bounds: hr ≤ hl ≤ hr + 1
   have hle1 : height r ≤ height l := by
     by_contra hcon
@@ -522,7 +523,7 @@ theorem acomplete_node_of_size {l r : Tree α} {x : α}
               rw [hsub]
           _ ≤ size l := hsharp
       have hsr : size r + 1 = 2 ^ height r := by omega
-      exact perfect_complete hcr hsr
+      exact perfect_complete hsr
     exact acomplete_node.mpr ⟨hcl, hcr, Or.inr (Or.inl ⟨hhl, hmr⟩)⟩
 
 /-- Braun trees of the same size have the same height and min-height
@@ -531,7 +532,7 @@ in `Braun_Tree.thy`). Proved by strong induction on the size: the
 children's sizes are forced by `braun` (the two children differ by at
 most one, summing to `size - 1`), so the induction hypothesis applies
 to each pair of children. -/
-theorem braun_height_minHeight_unique_aux :
+private theorem braun_height_minHeight_unique_aux :
     ∀ n : ℕ, ∀ t t' : Tree α, size t = n → braun t → size t' = n → braun t' →
       height t = height t' ∧ minHeight t = minHeight t' := by
   intro n
@@ -702,7 +703,7 @@ theorem braun_height_bound {t : Tree α} (h : braun t) :
 /-- **Lemma 4.7** (Chapter 4): for a non-empty almost-complete tree, the
 height is `⌊log₂ |t|⌋ + 1`, i.e. the book's `⌈log₂ (|t| + 1)⌉`. Proved
 from the two-sided size bounds `2 ^ (h - 1) ≤ |t|`
-(`acomplete_size_sharp`) and `|t| + 1 ≤ 2 ^ h` (`acomplete_size_upper`),
+(`acomplete_size_sharp`) and `|t| + 1 ≤ 2 ^ h` (`size_add_one_le_pow_height`),
 via `Nat.log2_eq_iff`. -/
 theorem acomplete_height_log {t : Tree α} (h : acomplete t) (hne : t ≠ .Leaf) :
     height t = Nat.log2 (size t) + 1 := by
@@ -712,7 +713,7 @@ theorem acomplete_height_log {t : Tree α} (h : acomplete t) (hne : t ≠ .Leaf)
     have hz : height t = 0 := by omega
     exact hne (height_eq_zero_iff.mp hz)
   have hsharp := acomplete_size_sharp h hne
-  have hupper := acomplete_size_upper h
+  have hupper : size t + 1 ≤ 2 ^ height t := size_add_one_le_pow_height
   have hmsize : size t ≠ 0 := by
     intro hz
     exact hne (size_eq_zero_iff.mp hz)
@@ -764,12 +765,13 @@ theorem acomplete_minHeight_log {t : Tree α} (h : acomplete t) :
         constructor <;> omega
       omega
     · have hsharp := acomplete_size_sharp h (by simp)
-      have hupper := acomplete_size_upper h
+      have hupper : size (Tree.Node l x r) + 1 ≤ 2 ^ height (Tree.Node l x r) :=
+        size_add_one_le_pow_height
       have hlt : size (Tree.Node l x r) + 1 < 2 ^ height (Tree.Node l x r) := by
         rcases lt_or_eq_of_le hupper with hlt | heq
         · exact hlt
         · have hper : minHeight (Tree.Node l x r) = height (Tree.Node l x r) :=
-            perfect_complete h heq
+            perfect_complete heq
           omega
       have hsize_ne : size (Tree.Node l x r) + 1 ≠ 0 := by omega
       have hlog : Nat.log2 (size (Tree.Node l x r) + 1)
@@ -801,7 +803,7 @@ theorem braun_height_children {l r : Tree α} {x : α} (h : braun (Tree.Node l x
     · obtain ⟨hhr, hml⟩ := h3
       have hper : size l + 1 = 2 ^ height l := perfect_size hml
       have hb2 := acomplete_minHeight_le_height (braun_acomplete hbr)
-      have lo2 := acomplete_size_lower (braun_acomplete hbr)
+      have lo2 := pow_minHeight_le_size_add_one (t := r)
       have e : (2 : ℕ) ^ height l ≤ size r + 1 := by
         calc (2 : ℕ) ^ height l ≤ 2 ^ minHeight r :=
               Nat.pow_le_pow_right (by norm_num) (by omega : height l ≤ minHeight r)
@@ -841,7 +843,9 @@ theorem inorder_length {t : Tree α} : (inorder t).length = size t := by
     simp only [inorder, size_node, List.length_append, List.length_cons, ihl, ihr]
     omega
 
-/-- `complete t`: all leaves at the same depth (Chapter 4). -/
+/-- `complete t`: all leaves at the same depth. `Leaf` is complete;
+a node is complete when its children have equal height and are both
+complete. -/
 def complete : Tree α → Prop
   | .Leaf => True
   | .Node l _ r => height l = height r ∧ complete l ∧ complete r
@@ -851,37 +855,6 @@ theorem complete_node {l r : Tree α} {x : α} :
     complete (Tree.Node l x r) ↔
       height l = height r ∧ complete l ∧ complete r :=
   Iff.rfl
-
-/-- Every tree has at most `2 ^ height - 1` elements. -/
-theorem size_add_one_le_pow_height {t : Tree α} : size t + 1 ≤ 2 ^ height t := by
-  induction t with
-  | Leaf => simp
-  | Node l x r ihl ihr =>
-    simp only [size_node, height_node]
-    have hsucc : (2 : ℕ) ^ (max (height l) (height r) + 1)
-        = 2 * 2 ^ max (height l) (height r) := by rw [pow_succ']
-    rw [hsucc]
-    have h2 : (2 : ℕ) ^ height l ≤ 2 ^ max (height l) (height r) :=
-      Nat.pow_le_pow_right (by norm_num) (Nat.le_max_left _ _)
-    have h3 : (2 : ℕ) ^ height r ≤ 2 ^ max (height l) (height r) :=
-      Nat.pow_le_pow_right (by norm_num) (Nat.le_max_right _ _)
-    omega
-
-/-- Every tree has at least `2 ^ minHeight - 1` elements. -/
-theorem pow_minHeight_le_size_add_one {t : Tree α} :
-    2 ^ minHeight t ≤ size t + 1 := by
-  induction t with
-  | Leaf => simp
-  | Node l x r ihl ihr =>
-    simp only [minHeight_node, size_node]
-    have hsucc : (2 : ℕ) ^ (min (minHeight l) (minHeight r) + 1)
-        = 2 * 2 ^ min (minHeight l) (minHeight r) := by rw [pow_succ']
-    rw [hsucc]
-    have h2 : (2 : ℕ) ^ min (minHeight l) (minHeight r) ≤ 2 ^ minHeight l :=
-      Nat.pow_le_pow_right (by norm_num) (Nat.min_le_left _ _)
-    have h3 : (2 : ℕ) ^ min (minHeight l) (minHeight r) ≤ 2 ^ minHeight r :=
-      Nat.pow_le_pow_right (by norm_num) (Nat.min_le_right _ _)
-    omega
 
 /-- **Lemma 4.1** (Chapter 4): a complete tree has `mh t = h t`. -/
 theorem complete_minHeight_eq_height {t : Tree α} (h : complete t) :

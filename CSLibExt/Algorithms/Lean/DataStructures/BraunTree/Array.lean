@@ -6,6 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`src/HOL/Data_Structures/Array_Braun.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow, with contributions by Thomas Sewell.
+All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow, with contributions by Thomas Sewell
+
+`src/HOL/Data_Structures/Braun_Tree.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow. All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow
+
+`src/HOL/Data_Structures/Array_Specs.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow. All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
@@ -38,8 +58,9 @@ running-time bounds for the §11.3.2 sketches (`Tlookup1`, `Tupdate1`,
 `lookup1` returns `Option α` (`none` outside the range) whereas the
 book / Isabelle version is total (arbitrary outside the range);
 (11.1) / (11.2) are therefore stated with `some` on the Lean side.
-`update1`'s `Leaf` case creates a `Node`, which is what `add_hi` /
-`adds` need. `log2_mono` /
+`update1`'s `Leaf` case creates a `Node`: this is the book's own first
+equation, `update1 _ x ⟨⟩ = ⟨⟨⟩, x, ⟨⟩⟩` (§11.3), not a deviation; it
+is what `add_hi` / `adds` need. `log2_mono` /
 `log2_succ_le` are general `Nat.log2` lemmas, kept in this module
 rather than moved to `MathlibExt`.
 
@@ -89,7 +110,10 @@ theorem list_length {t : Tree α} : (list t).length = size t := by
 holds even indices, right child odd ones). Argument order `(i, t)`
 differs from the book/Isabelle `(t, i)`. Returns `Option α` (`none`
 outside range); the book/Isabelle version returns `'a` (total, arbitrary
-outside range) — see `list_eq_map_lookup1` for the (11.2) rendering. -/
+outside range) — see `list_eq_map_lookup1` for the (11.2) rendering.
+The index layout matches the list order only on Braun trees: on a
+non-Braun tree an index can address a node that is not at that list
+position (see `lookup1_list`, which needs `braun`). -/
 def lookup1 : ℕ → Tree α → Option α
   | _, .Leaf => none
   | i, .Node l x r =>
@@ -99,7 +123,10 @@ def lookup1 : ℕ → Tree α → Option α
 
 /-- `update1 x i t`: replace the element at 1-based index `i` by `x`; if
 `i = |t| + 1`, append `x` (11.5); the `Leaf` case creates the new node.
-Argument order `(x, i, t)` differs from the book/Isabelle `(i, x, t)`. -/
+Argument order `(x, i, t)` differs from the book/Isabelle `(i, x, t)`.
+Both the in-range replacement and the append need the Braun hypothesis
+(see `list_update1`, `list_add_hi`): on a non-Braun tree `update1` at
+`|t| + 1` can overwrite an existing node instead of appending. -/
 def update1 : α → ℕ → Tree α → Tree α
   | x, _, .Leaf => .Node .Leaf x .Leaf
   | x, i, .Node l a r =>
@@ -439,9 +466,10 @@ def adds : List α → ℕ → Tree α → Tree α
   | [], _, t => t
   | x :: xs, n, t => adds xs (n + 1) (update1 x (n + 1) t)
 
-/-- `adds` appends, preserving Braunness and size, when started at the
-correct index `n = |t|`. The induction maintains `n = |t|` at each step
-(via `size_add_hi`): the tree grows by one, and so does the index. -/
+/-- `adds` appends, preserving Braunness and adding `xs.length` to the
+size, when started at the correct index `n = |t|`. The induction
+maintains `n = |t|` at each step (via `size_add_hi`): the tree grows
+by one, and so does the index. -/
 theorem adds_spec_gen (xs : List α) (t : Tree α) (h : braun t) (n : ℕ)
     (hn : n = size t) :
     list (adds xs n t) = list t ++ xs ∧ braun (adds xs n t)
@@ -466,17 +494,20 @@ theorem adds_spec_gen (xs : List α) (t : Tree α) (h : braun t) (n : ℕ)
       rw [hs, hs1]
       simp [List.length_cons]; omega
 
-/-- `list_adds`. -/
+/-- For a Braun tree `t`, appending `xs` concatenates the lists:
+    `list (adds xs (size t) t) = list t ++ xs`. -/
 theorem list_adds (xs : List α) {t : Tree α} (h : braun t) :
     list (adds xs (size t) t) = list t ++ xs :=
   (adds_spec_gen xs t h (size t) rfl).1
 
-/-- `braun_adds` (Braun part). -/
+/-- For a Braun tree `t`, appending `xs` keeps the tree Braun:
+    `braun (adds xs (size t) t)`. -/
 theorem braun_adds (xs : List α) {t : Tree α} (h : braun t) :
     braun (adds xs (size t) t) :=
   (adds_spec_gen xs t h (size t) rfl).2.1
 
-/-- `size_adds` (size part). -/
+/-- For a Braun tree `t`, appending `xs` adds their length to the
+    size: `size (adds xs (size t) t) = size t + xs.length`. -/
 theorem size_adds (xs : List α) {t : Tree α} (h : braun t) :
     size (adds xs (size t) t) = size t + xs.length :=
   (adds_spec_gen xs t h (size t) rfl).2.2
@@ -489,7 +520,8 @@ element. -/
 def ofListAux : Tree α → List α → Tree α
   | t, xs => adds xs (size t) t
 
-/-- For a Braun tree `t`, `ofListAux` appends, preserving Braunness and size. -/
+/-- For a Braun tree `t`, `ofListAux` appends, preserving Braunness
+and adding `xs.length` to the size. -/
 theorem ofListAux_spec {t : Tree α} (h : braun t) (xs : List α) :
     list (ofListAux t xs) = list t ++ xs ∧ braun (ofListAux t xs)
       ∧ size (ofListAux t xs) = size t + xs.length :=
@@ -577,7 +609,9 @@ theorem Array.ofList_eq_adds (xs : List α) :
 theorem Array.invar_len {a : Array α} (h : a.invar) : a.n = (a.toList).length :=
   h.2.trans list_length.symm
 
-/-- (lookup) for an arbitrary invariant array. -/
+/-- (lookup) for an arbitrary invariant array: `a.lookup i` is the
+`i`-th element of the array's list, or `none` out of range:
+`a.lookup i = (a.toList)[i]?`. -/
 theorem array_lookup_spec_invar {a : Array α} (h : a.invar) (i : ℕ) :
     a.lookup i = (a.toList)[i]? := by
   change lookup1 (i + 1) a.tree = (list a.tree)[i]?
@@ -599,7 +633,8 @@ theorem array_update_spec_invar {a : Array α} (h : a.invar) (i : ℕ) (x : α)
     exact ⟨braun_update1 hb (by omega) hn2 x,
       by rw [size_update1 hb (by omega) hn2 x]; exact hsz⟩
 
-/-- (lookup) The lookup specification for the array implementation. -/
+/-- (lookup) The lookup specification for the array implementation:
+    `(Array.ofList xs).lookup i = xs[i]?`. -/
 theorem array_lookup_spec (xs : List α) (i : ℕ) :
     (Array.ofList xs).lookup i = xs[i]? := by
   change lookup1 (i + 1) (ofList xs) = xs[i]?
@@ -607,7 +642,8 @@ theorem array_lookup_spec (xs : List α) (i : ℕ) :
   simp only [Nat.add_sub_cancel]
 
 /-- (update) The update specification for the array implementation
-(for in-range indices). -/
+(for in-range indices): updating position `i` to `x` gives the list
+with position `i` set to `x`. -/
 theorem array_update_spec (xs : List α) (i : ℕ) (x : α) (hi : i < xs.length) :
     ((Array.ofList xs).update i x).toList = xs.set i x := by
   change list (update1 x (i + 1) (ofList xs)) = xs.set i x

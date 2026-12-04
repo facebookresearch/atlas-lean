@@ -54,8 +54,8 @@ Module map:
   `size_fast`.
 * `BraunTree.Balance` — `bal` (balanced-tree construction, with the
   almost-completeness result) and its linear running time.
-* `BraunTree.Complete` — `size1` and the `Nat.clog 2` closed form of
-  the height of an almost-complete tree, from `Basic`.
+* `BraunTree.Complete` — the `Nat.clog 2` closed form of the height
+  of an almost-complete tree, from `Basic`.
 * `BraunTree.PriorityQueue` — min-priority queues on Braun trees
   (`insert`, `delLeft`, `siftDown`, `delMin`, `getMin`, `isEmpty`),
   their correctness, and the priority-queue ADT discharge.
@@ -80,4 +80,15 @@ distribution's `HOL-Data_Structures` theories (`Braun_Tree.thy`,
 priority-queue and sorting developments are the Archive of Formal
 Proofs entry `Priority_Queue_Braun` (`Priority_Queue_Braun.thy`,
 `Priority_Queue_Braun2.thy`, `Sorting_Braun.thy`).
+
+## Provenance
+
+The priority-queue and sorting modules were written directly from the
+Archive of Formal Proofs theories above; each carries an attribution
+block for the theory it adapts. The array modules (`Basic`, `Splice`,
+`Array`, `FlexibleArray`, `OfList`, `ToList`, `Size`, `Balance`) follow
+the author's earlier Chapter 11 Lean conversion (unpublished, namespace
+`FDSA11`), which formalises the same development from the book and the
+Isabelle theories; the portions adapted from the Isabelle theories are
+credited in each module's attribution block.
 -/

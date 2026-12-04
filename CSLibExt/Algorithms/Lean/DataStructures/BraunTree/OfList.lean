@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`src/HOL/Data_Structures/Array_Braun.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow, with contributions by Thomas Sewell.
+All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow, with contributions by Thomas Sewell
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
@@ -70,31 +80,32 @@ def take_nths : ℕ → ℕ → List α → List α
   | 0, k, x :: xs => x :: take_nths (2 ^ k - 1) k xs
   | (i + 1), k, _ :: xs => take_nths i k xs
 
-/-- Taking from a cons with index 0. -/
+/-- `take_nths 0 k (x :: xs) = x :: take_nths (2 ^ k - 1) k xs`. -/
 theorem take_nths_0_cons (x : α) (xs : List α) (k : ℕ) :
     take_nths 0 k (x :: xs) = x :: take_nths (2 ^ k - 1) k xs := rfl
 
-/-- Taking from a cons with a successor index. -/
+/-- `take_nths (i + 1) k (x :: xs) = take_nths i k xs`. -/
 theorem take_nths_succ_cons (i : ℕ) (x : α) (xs : List α) (k : ℕ) :
     take_nths (i + 1) k (x :: xs) = take_nths i k xs := rfl
 
-/-- Taking the evens from a two-element cons. -/
+/-- `take_nths 0 1 (x :: y :: xs) = x :: take_nths 0 1 xs`. -/
 theorem take_nths_0_cons_cons (x y : α) (xs : List α) :
     take_nths 0 1 (x :: y :: xs) = x :: take_nths 0 1 xs := rfl
 
-/-- Taking the odds from a two-element cons. -/
+/-- `take_nths 1 1 (x :: y :: xs) = y :: take_nths 1 1 xs`. -/
 theorem take_nths_1_cons_cons (x y : α) (xs : List α) :
     take_nths 1 1 (x :: y :: xs) = y :: take_nths 1 1 xs := rfl
 
-/-- Taking the odds from a cons. -/
+/-- `take_nths 1 1 (x :: xs) = take_nths 0 1 xs`. -/
 theorem take_nths_1_cons (x : α) (xs : List α) :
     take_nths 1 1 (x :: xs) = take_nths 0 1 xs := rfl
 
-/-- Taking from a cons with index 2. -/
+/-- `take_nths 2 1 (x :: xs) = take_nths 1 1 xs`. -/
 theorem take_nths_2_cons (x : α) (xs : List α) :
     take_nths 2 1 (x :: xs) = take_nths 1 1 xs := rfl
 
-/-- (11.7) `take_nths_drop`. -/
+/-- (11.7) `take_nths_drop`: `take_nths i k (xs.drop j) =
+    take_nths (i + j) k xs`. -/
 theorem take_nths_drop (i k : ℕ) : ∀ (j : ℕ) (xs : List α),
     take_nths i k (xs.drop j) = take_nths (i + j) k xs := by
   intro j
@@ -109,7 +120,7 @@ theorem take_nths_drop (i k : ℕ) : ∀ (j : ℕ) (xs : List α),
       have e2 : i + (j + 1) = (i + j) + 1 := by omega
       rw [e1, e2, take_nths_succ_cons, ih xs]
 
-/-- (11.8) `take_nths_00`. -/
+/-- (11.8) `take_nths_00`: `take_nths 0 0 xs = xs`. -/
 theorem take_nths_00 (xs : List α) : take_nths 0 0 xs = xs := by
   induction xs with
   | nil => rfl
@@ -117,7 +128,8 @@ theorem take_nths_00 (xs : List α) : take_nths 0 0 xs = xs := by
     change x :: take_nths (2 ^ 0 - 1) 0 xs = x :: xs
     rw [show (2 : ℕ) ^ 0 - 1 = 0 from by norm_num, ih]
 
-/-- (11.9) `take_nths_01_interleave`. -/
+/-- (11.9) `take_nths_01_interleave`: interleaving the even and
+    odd subsequences recovers the list. -/
 theorem take_nths_01_interleave (xs : List α) :
     List.interleave (take_nths 0 1 xs) (take_nths 1 1 xs) = xs := by
   have key : ∀ (n : ℕ) (xs : List α), xs.length = n →
@@ -167,7 +179,8 @@ theorem take_nths_eq_nil {i k : ℕ} {xs : List α} (h : xs.length ≤ i) :
       rw [take_nths_succ_cons]
       exact ih (i := j) hj
 
-/-- (11.11) `take_nths_empty`. -/
+/-- (11.11) `take_nths_empty`: `take_nths i k xs = [] ↔
+    xs.length ≤ i`. -/
 theorem take_nths_empty (i k : ℕ) (xs : List α) :
     take_nths i k xs = [] ↔ xs.length ≤ i := by
   constructor
@@ -178,7 +191,9 @@ theorem take_nths_empty (i k : ℕ) (xs : List α) :
   · intro h
     exact take_nths_eq_nil h
 
-/-- (11.14) `length_take_nths_00`: the two halves differ by at most one. -/
+/-- (11.14) `length_take_nths`: the even and odd halves differ by
+    at most one: their lengths are equal, or the even half has one
+    more. -/
 theorem length_take_nths (xs : List α) :
     (take_nths 0 1 xs).length = (take_nths 1 1 xs).length ∨
     (take_nths 0 1 xs).length = (take_nths 1 1 xs).length + 1 := by
@@ -204,7 +219,8 @@ theorem length_take_nths (xs : List α) :
           omega
   exact key _ xs rfl
 
-/-- (11.10) `take_nths_take_nths`. -/
+/-- (11.10) `take_nths_take_nths`: `take_nths i m (take_nths j n
+    xs) = take_nths (i * 2 ^ n + j) (m + n) xs`. -/
 theorem take_nths_take_nths (i m j n : ℕ) (xs : List α) :
     take_nths i m (take_nths j n xs) = take_nths (i * 2 ^ n + j) (m + n) xs := by
   have hp : (2 : ℕ) ^ m * 2 ^ n = 2 ^ (m + n) := (pow_add 2 m n).symm
@@ -283,14 +299,17 @@ theorem take_nths_01_interleave' {xs ys : List α}
       rw [take_nths_1_cons, h1]
 
 /-- `braun_list t xs`: `t` is the Braun tree with list `xs`
-(book §11.5.3). -/
+(book §11.5.3). `Leaf` relates only to `[]`; a node relates to a
+nonempty list whose head is the root and whose even/odd
+subsequences relate to the children. -/
 def braun_list : Tree α → List α → Prop
   | .Leaf, xs => xs = []
   | .Node l x r, xs =>
       xs ≠ [] ∧ xs.head? = some x ∧ braun_list l (take_nths 1 1 xs)
         ∧ braun_list r (take_nths 2 1 xs)
 
-/-- The `braun_list` relation at a leaf. -/
+/-- The `braun_list` relation at a leaf: `braun_list Leaf xs ↔
+    xs = []`. -/
 theorem braun_list_leaf {xs : List α} : braun_list (Tree.Leaf : Tree α) xs ↔ xs = [] :=
   Iff.rfl
 
@@ -357,8 +376,10 @@ theorem braun_list_of_braun {t : Tree α} (h : braun t) {ys : List α}
       rw [e, take_nths_2_cons]
       exact h2.symm
 
-/-- `nodes ls xs rs`: the list of trees obtained by zipping `ls`, `xs`,
-`rs` (book §11.5.3). -/
+/-- `nodes ls xs rs`: the list of trees obtained by zipping `ls`,
+`xs`, `rs` (book §11.5.3), padding a missing left or right child
+with `Leaf` (`head?.getD Leaf`): `nodes [] [x] []` has length one.
+Its length is `xs.length`. -/
 def nodes : List (Tree α) → List α → List (Tree α) → List (Tree α)
   | _, [], _ => []
   | ls, x :: xs, rs =>
@@ -373,7 +394,8 @@ theorem length_nodes (ls : List (Tree α)) (xs : List α) (rs : List (Tree α)) 
     change (nodes ls.tail xs rs.tail).length + 1 = xs.length + 1
     rw [ih]
 
-/-- `nthOrLeaf ts i`: the `i`-th tree of `ts`, or `Leaf` if out of range. -/
+/-- `nthOrLeaf ts i`: the `i`-th tree of `ts`, or `Leaf` if out of
+range: `(ts[i]?).getD Leaf`. -/
 def nthOrLeaf (ts : List (Tree α)) (i : ℕ) : Tree α := (ts[i]?).getD .Leaf
 
 /-- (11.16) `nth_nodes`. The book/Isabelle statement uses `xs ! i` (total `nth`,
@@ -424,7 +446,8 @@ decreasing_by
   have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
   omega
 
-/-- (11.17) `length_brauns`. -/
+/-- (11.17) `length_brauns`: `(brauns k xs).length =
+    min xs.length (2 ^ k)`. -/
 theorem brauns_length (k : ℕ) (xs : List α) :
     (brauns k xs).length = min xs.length (2 ^ k) := by
   have key : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length = n →
@@ -471,7 +494,7 @@ for `i < 2^k`, the `i`-th tree of `nodes ts ys (drop 2^k ts)` has root
 `xs[i]` and children `ts[i]` / `ts[i + 2^k]` (or `Leaf` when the index is
 out of range), and the induction hypothesis gives the `braun_list`
 statements for them. -/
-theorem brauns_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length = n →
+private theorem brauns_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length = n →
     ∀ {i : ℕ}, i < min xs.length (2 ^ k) →
     ∃ t, (brauns k xs)[i]? = some t ∧ braun_list t (take_nths i k xs) := by
   intro n

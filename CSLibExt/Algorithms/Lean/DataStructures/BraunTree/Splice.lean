@@ -46,7 +46,9 @@ namespace BraunTree
 variable {α : Type u}
 
 /-- Induction principle for `List.interleave`: the recursive call swaps
-the two lists, so ordinary list induction does not apply. -/
+the two lists, so ordinary list induction does not apply. It suffices
+to prove the base case `P [] ys` for all `ys`, and the swapped-cons
+case `P ys xs → P (x :: xs) ys`. -/
 theorem interleave_ind {α : Type u} {P : List α → List α → Prop}
     (hnil : ∀ (ys : List α), P [] ys)
     (hcons : ∀ (x : α) (xs ys : List α), P ys xs → P (x :: xs) ys)
@@ -92,7 +94,11 @@ theorem interleave_getElem? {xs ys : List α}
         have hd : (m + 1) / 2 = m / 2 + 1 := by omega
         rw [ite_eq_right hm, ite_eq_left h1, hd, List.getElem?_cons_succ]
 
-/-- Interleaving two constant lists is a constant list. -/
+/-- Interleaving two constant lists with the same repeated value `x`
+is the constant list of `x`s: `List.interleave (List.replicate a x)
+(List.replicate b x) = List.replicate (a + b) x`. The same value on
+both sides is essential: interleaving `[1, 1]` with `[2, 2]` is not
+constant. -/
 theorem interleave_replicate {a b : ℕ} (x : α) :
     List.interleave (List.replicate a x) (List.replicate b x) = List.replicate (a + b) x := by
   refine interleave_ind (P := fun xs ys =>

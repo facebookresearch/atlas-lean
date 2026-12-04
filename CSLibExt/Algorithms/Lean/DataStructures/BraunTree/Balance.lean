@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`src/HOL/Data_Structures/Balance.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow. All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
@@ -27,8 +36,10 @@ content plus Braunness), `bal_braun` (Exercise 11.4),
 ## Cost model
 
 `Tbal` counts one unit per call and matches on `bal`'s result, as
-the book's recurrence does: a call with parameter `n + 1` spawns
-calls at `(n+1)/2` and `n - (n+1)/2`, whose parameters sum to `n`.
+the book's recurrence does: a call with parameter `n + 1` spawns at
+most two calls, at `(n+1)/2` and `n - (n+1)/2` (whose parameters sum
+to `n`); the second call is skipped when the first exhausts the
+input, matching `bal`.
 The counter measures calls of this function, not allocation,
 traversal, or total runtime.
 
@@ -51,9 +62,12 @@ namespace BraunTree
 
 variable {α : Type u}
 
-/-- `bal n xs` (Chapter 4, §4.3.1). Both recursive calls decrease `n`
-(`(n+1)/2 < n+1` and `n - (n+1)/2 < n+1`), so `omega` discharges both
-decreasing goals. -/
+/-- `bal n xs` (Chapter 4, §4.3.1): returns the pair `(t, zs)` where
+`t` is built from the first `n` elements of `xs` and `zs` is the
+remainder. If the left recursive call exhausts the input it returns
+`(l, [])` and the second recursive call is skipped. Both recursive
+calls decrease `n` (`(n+1)/2 < n+1` and `n - (n+1)/2 < n+1`), so
+`omega` discharges both decreasing goals. -/
 def bal : ℕ → List α → Tree α × List α
   | 0, xs => (.Leaf, xs)
   | n + 1, xs =>
@@ -70,7 +84,9 @@ def bal : ℕ → List α → Tree α × List α
 `zs = drop n xs`, and `|t| = n`. Proved by induction on `n`. In the step,
 the two recursive calls give Braun trees `l`, `r` with `|l| = (n+1)/2`
 and `|r| = n - (n+1)/2`; the size disjunction for `braun ⟨l; y; r⟩` is the
-parity of `n + 1` (even: `|l| = |r| + 1`; odd: `|l| = |r|`). -/
+parity of `n + 1` (even: `|l| = |r| + 1`; odd: `|l| = |r|`). If the
+left recursive call returns `[]`, `bal` returns the left tree and `[]`
+without the second call. -/
 theorem bal_spec {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
     {t : Tree α} {zs : List α} (h : bal n xs = (t, zs)) :
     braun t ∧ inorder t = List.take n xs ∧ zs = List.drop n xs ∧ size t = n := by
@@ -237,8 +253,9 @@ def Tbal : ℕ → List α → ℕ
 
 /-- **Exercise 4.9.** `bal` runs in linear time in its first argument:
 `Tbal n xs ≤ 4 * n + 1`. (The constant 4 counts calls: each call with
-parameter `n + 1` spawns calls at `(n+1)/2` and `n - (n+1)/2`, whose
-parameters sum to `n`.) -/
+parameter `n + 1` spawns at most calls at `(n+1)/2` and
+`n - (n+1)/2`, whose parameters sum to `n`; the second is skipped
+when the first exhausts the input.) -/
 theorem Tbal_le (n : ℕ) (xs : List α) : Tbal n xs ≤ 4 * n + 1 := by
   induction n using Nat.strong_induction_on generalizing xs with
   | _ n ih =>

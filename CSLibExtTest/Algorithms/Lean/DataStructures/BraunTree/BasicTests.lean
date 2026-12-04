@@ -17,7 +17,7 @@ Concrete empty, singleton, and small trees for `size` / `height` /
 `minHeight` / `inorder`, the `braun` / `acomplete` / `complete`
 predicates, and the left-height `lh`, plus restatements of the
 headline shape theorems. The non-Braun tree `lbad` violates the
-size condition (`|l| = 3` against `|r| = 0`).
+size condition (`|l| = 2` against `|r| = 0`).
 -/
 
 @[expose] public section
@@ -55,7 +55,7 @@ private def t7 : Tree Nat :=
   .Node (.Node (.Node .Leaf 4 .Leaf) 2 (.Node .Leaf 5 .Leaf)) 1
     (.Node (.Node .Leaf 6 .Leaf) 3 (.Node .Leaf 7 .Leaf))
 
-/-- Not Braun: the left subtree has three elements, the right none. -/
+/-- Not Braun: the left subtree has two elements, the right none. -/
 private def lbad : Tree Nat :=
   .Node (.Node (.Node .Leaf 4 .Leaf) 2 .Leaf) 1 .Leaf
 

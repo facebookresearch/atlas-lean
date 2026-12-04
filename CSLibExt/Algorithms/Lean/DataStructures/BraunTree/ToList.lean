@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`src/HOL/Data_Structures/Array_Braun.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow, with contributions by Thomas Sewell.
+All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow, with contributions by Thomas Sewell
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
@@ -33,14 +43,19 @@ and its corollary) and `Tlist_fast_rec` (Theorem 11.9).
 `list_fast_rec` and `Tlist_fast_rec` use explicit-fuel structural
 recursion (`list_fast_rec_go` / `Tlist_fast_rec_go`) with proved
 one-step unfolding equations, rather than well-founded recursion on
-the filtered child list: the book's recursion is on the filtered
-child list, whose termination argument does not transfer directly.
+the filtered child list. The termination argument is the same total
+size: `children_sum_lt` shows the filtered children's total size
+strictly decreases whenever a non-`Leaf` tree is present. The fuelled
+form is kept so the unfolding equations hold by `rfl`, with the fuel
+bound proved sufficient from `children_sum_lt`.
 
 ## Cost model
 
 `Tlist_fast_rec` follows the book's closed form: `|ts| + 1 +
 5 * (|us| + 1) + Tlist_fast_rec children`, plus one for the call,
-where `us` is the filtered (non-`Leaf`) child list. The counter
+where `us` is the filtered (non-`Leaf`) child list. At each level the
+counter charges for the current list's length and for the number of
+surviving (non-`Leaf`) roots, not just one per recursive call. The counter
 measures calls of this function, not allocation, traversal, or total
 runtime.
 
@@ -73,7 +88,9 @@ namespace BraunTree
 
 variable {α : Type u}
 
-/-- `bleft`/`bright`: children of a tree (`Leaf` for `Leaf`). -/
+/-- `bleft`/`bright`: children of a tree (`Leaf` for `Leaf`):
+    `bleft Leaf = Leaf`, `bleft (Node l _ _) = l`, and similarly
+    for `bright`. -/
 def bleft : Tree α → Tree α
   | .Leaf => .Leaf
   | .Node l _ _ => l
@@ -83,7 +100,8 @@ def bright : Tree α → Tree α
   | .Leaf => .Leaf
   | .Node _ _ r => r
 
-/-- `bvalue t`: the root value of `t`, if any. -/
+/-- `bvalue t`: the root value of `t`, if any: `bvalue Leaf = none`
+    and `bvalue (Node _ x _) = some x`. -/
 def bvalue : Tree α → Option α
   | .Leaf => none
   | .Node _ x _ => some x
@@ -100,7 +118,8 @@ theorem isNonLeaf_eq_true {t : Tree α} : isNonLeaf t = true ↔ t ≠ .Leaf := 
   | Leaf => simp [isNonLeaf]
   | Node l x r => simp [isNonLeaf]
 
-/-- A nonempty list is not empty. -/
+/-- A nonempty list is not empty: if `l ≠ []` then `l.isEmpty ≠
+    true` (the contrapositive of `List.isEmpty_iff`). -/
 theorem isEmpty_ne_of_ne {l : List (Tree α)} (h : l ≠ []) : ¬ l.isEmpty = true := by
   cases l with
   | nil => exact absurd rfl h
@@ -151,7 +170,9 @@ theorem filter_eq_nil_of_sum_zero {ts : List (Tree α)}
     simp [isNonLeaf, ih h2]
 
 /-- The children of the non-`Leaf` trees in `ts` have strictly smaller
-total size (the termination argument for `list_fast_rec`). -/
+total size (the termination argument for `list_fast_rec`), provided
+at least one tree is non-`Leaf` (`ts.filter isNonLeaf ≠ []`): an
+all-`Leaf` list has total size 0 on both sides. -/
 theorem children_sum_lt {ts : List (Tree α)} (hne : ts.filter isNonLeaf ≠ []) :
     (((ts.filter isNonLeaf).map bleft ++ (ts.filter isNonLeaf).map bright).map
         size).sum < (ts.map size).sum := by
@@ -225,7 +246,10 @@ theorem list_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (Tree α)),
         rw [ite_eq_right hneg, ite_eq_right hneg,
           ih m (by omega) _ hchild_le_m, ih s (by omega) _ hchild_le_s]
 
-/-- The one-step unfolding equation for `list_fast_rec`. -/
+/-- The one-step unfolding equation for `list_fast_rec`:
+    `list_fast_rec ts = []` when no tree in `ts` is non-`Leaf`;
+    otherwise it is the roots of the non-`Leaf` trees followed by
+    `list_fast_rec` of their children. -/
 theorem list_fast_rec_eq (ts : List (Tree α)) :
     list_fast_rec ts = if (ts.filter isNonLeaf).isEmpty then []
       else (ts.filter isNonLeaf).filterMap bvalue ++
@@ -423,7 +447,7 @@ theorem braun_list_node_of_ne {t : Tree α} {i k : ℕ} {xs : List α}
 
 /-- **Theorem 11.8** (`list_fast_rec_correct` in `Array_Braun.thy`),
 by strong induction on `|xs|`. -/
-theorem list_fast_rec_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}
+private theorem list_fast_rec_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}
     {ts : List (Tree α)}, xs.length = n → ts.length = 2 ^ k →
     (∀ i (hi : i < ts.length), braun_list (ts[i]'hi) (take_nths i k xs)) →
     list_fast_rec ts = xs := by
@@ -647,7 +671,7 @@ def Tlist_fast_rec (ts : List (Tree α)) : ℕ :=
   Tlist_fast_rec_go ((ts.map size).sum + 2) ts
 
 /-- With enough fuel, the fuelled running time agrees with `Tlist_fast_rec`. -/
-theorem Tlist_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (Tree α)),
+private theorem Tlist_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (Tree α)),
     (ts.map size).sum + 2 ≤ fuel → Tlist_fast_rec_go fuel ts = Tlist_fast_rec ts := by
   intro fuel
   induction fuel using Nat.strong_induction_on with
@@ -691,7 +715,10 @@ theorem Tlist_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (Tree α)),
         rw [ite_eq_right hneg, ite_eq_right hneg, ih m (by omega) _ hchild_m,
           ih (s + 2) (by omega) _ hchild_s]
 
-/-- The one-step unfolding equation for `Tlist_fast_rec`. -/
+/-- The one-step unfolding equation for `Tlist_fast_rec`: the charged
+    cost of one level (length, filter and surviving-root work, plus
+    one) plus the cost of the children's level, or just the length
+    charge when no tree is non-`Leaf`. -/
 theorem Tlist_fast_rec_eq (ts : List (Tree α)) :
     Tlist_fast_rec ts = (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
       else 5 * ((ts.filter isNonLeaf).length + 1) +

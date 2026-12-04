@@ -6,6 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`src/HOL/Data_Structures/Array_Braun.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow, with contributions by Thomas Sewell.
+All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow, with contributions by Thomas Sewell
+
+`src/HOL/Data_Structures/Braun_Tree.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow. All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow
+
+`src/HOL/Data_Structures/Array_Specs.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow. All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
@@ -159,7 +179,9 @@ theorem merge_spec {l r : Tree α} {x : α} (h : braun (Tree.Node l x r)) :
           = size (Tree.Node l1 a r1) + size r
       rw [hs1]; simp only [size_node]; omega
 
-/-- `list_del_lo` + `braun_del_lo`: deleting the first element. -/
+/-- `list_del_lo` + `braun_del_lo`: deleting the first element of
+a Braun tree keeps it Braun, gives the tail of the list, and drops
+the size by one. -/
 theorem del_lo_spec {t : Tree α} (h : braun t) :
     braun (del_lo t) ∧ list (del_lo t) = (list t).tail
       ∧ size (del_lo t) = size t - 1 := by
@@ -176,7 +198,8 @@ theorem del_lo_spec {t : Tree α} (h : braun t) :
     · change size (merge l r) = size (Tree.Node l a r) - 1
       rw [hs]; simp only [size_node]; omega
 
-/-- `list_add_lo` + `braun_add_lo`: prepending. -/
+/-- `list_add_lo` + `braun_add_lo`: prepending to a Braun tree
+keeps it Braun, gives `x :: list t`, and grows the size by one. -/
 theorem add_lo_spec {t : Tree α} (h : braun t) (x : α) :
     braun (add_lo x t) ∧ list (add_lo x t) = x :: list t
       ∧ size (add_lo x t) = size t + 1 := by
@@ -196,7 +219,9 @@ theorem add_lo_spec {t : Tree α} (h : braun t) (x : α) :
     · change size (add_lo a r) + size l + 1 = size (Tree.Node l a r) + 1
       rw [hs1]; simp only [size_node]; omega
 
-/-- **(11.6)** `braun_del_hi` + `list_del_hi`: deleting the last element. -/
+/-- **(11.6)** `braun_del_hi` + `list_del_hi`: deleting the last
+element of a Braun tree keeps it Braun, gives `dropLast` of the
+list, and drops the size by one. -/
 theorem del_hi_spec {t : Tree α} (h : braun t) :
     braun (del_hi (size t) t) ∧ list (del_hi (size t) t) = (list t).dropLast
       ∧ size (del_hi (size t) t) = size t - 1 := by
@@ -272,21 +297,27 @@ theorem del_hi_spec {t : Tree α} (h : braun t) :
             ite_eq_right (by rw [list_length, list_length]; omega)]
         · simp only [size_node]; omega
 
-/-- Flexible-array operations on `Array` (book Fig. 11.5). -/
+/-- Prepend `x` to a flexible array: the tree is `add_lo` and the
+cached size grows by one. -/
 def Array.add_lo (a : Array α) (x : α) : Array α :=
   ⟨BraunTree.add_lo x a.tree, a.n + 1⟩
 
-/-- Delete the first element of an array. -/
+/-- Delete the first element of an array: the tree is `del_lo`
+and the cached size drops by one. -/
 def Array.del_lo (a : Array α) : Array α := ⟨BraunTree.del_lo a.tree, a.n - 1⟩
 
-/-- Append an element to an array. -/
+/-- Append an element to an array: the tree is `update1` at the
+end index and the cached size grows by one. -/
 def Array.add_hi (a : Array α) (x : α) : Array α :=
   ⟨update1 x (a.n + 1) a.tree, a.n + 1⟩
 
-/-- Delete the last element of an array. -/
+/-- Delete the last element of an array: the tree is `del_hi`
+and the cached size drops by one. -/
 def Array.del_hi (a : Array α) : Array α := ⟨BraunTree.del_hi a.n a.tree, a.n - 1⟩
 
-/-- (add_lo), (add_lo-inv): flexible-array prepend. -/
+/-- (add_lo), (add_lo-inv): flexible-array prepend on an array
+built from a list: the list becomes `x :: xs` and the invariant
+(Braun tree, cached size) is preserved. -/
 theorem flex_add_lo (xs : List α) (x : α) :
     ((Array.ofList xs).add_lo x).toList = x :: xs ∧
     braun (((Array.ofList xs).add_lo x).tree) ∧
@@ -336,7 +367,8 @@ theorem flex_del_hi (xs : List α) :
   rw [ofList_list] at hl
   exact ⟨hl, hb, hs⟩
 
-/-- (add_lo), (add_lo-inv) for an arbitrary invariant array. -/
+/-- (add_lo), (add_lo-inv) for an arbitrary invariant array:
+prepending gives `x :: a.toList` and preserves the invariant. -/
 theorem flex_add_lo_invar {a : Array α} (h : a.invar) (x : α) :
     ((a.add_lo x).toList = x :: a.toList) ∧ (a.add_lo x).invar := by
   obtain ⟨hb, hsz⟩ := h
@@ -347,7 +379,9 @@ theorem flex_add_lo_invar {a : Array α} (h : a.invar) (x : α) :
   · change braun (add_lo x a.tree) ∧ a.n + 1 = size (add_lo x a.tree)
     exact ⟨hb', by omega⟩
 
-/-- (del_lo), (del_lo-inv) for an arbitrary invariant array. -/
+/-- (del_lo), (del_lo-inv) for an arbitrary invariant array:
+deleting the first element gives `a.toList.tail` and preserves the
+invariant. -/
 theorem flex_del_lo_invar {a : Array α} (h : a.invar) :
     (a.del_lo.toList = a.toList.tail) ∧ (a.del_lo).invar := by
   obtain ⟨hb, hsz⟩ := h
@@ -358,7 +392,8 @@ theorem flex_del_lo_invar {a : Array α} (h : a.invar) :
   · change braun (del_lo a.tree) ∧ a.n - 1 = size (del_lo a.tree)
     exact ⟨hb', by omega⟩
 
-/-- (add_hi), (add_hi-inv) for an arbitrary invariant array. -/
+/-- (add_hi), (add_hi-inv) for an arbitrary invariant array:
+appending gives `a.toList ++ [x]` and preserves the invariant. -/
 theorem flex_add_hi_invar {a : Array α} (h : a.invar) (x : α) :
     ((a.add_hi x).toList = a.toList ++ [x]) ∧ (a.add_hi x).invar := by
   obtain ⟨hb, hsz⟩ := h
@@ -372,7 +407,9 @@ theorem flex_add_hi_invar {a : Array α} (h : a.invar) (x : α) :
     rw [h1]
     exact ⟨hb', by omega⟩
 
-/-- (del_hi), (del_hi-inv) for an arbitrary invariant array. -/
+/-- (del_hi), (del_hi-inv) for an arbitrary invariant array:
+deleting the last element gives `a.toList.dropLast` and preserves
+the invariant. -/
 theorem flex_del_hi_invar {a : Array α} (h : a.invar) :
     (a.del_hi.toList = a.toList.dropLast) ∧ (a.del_hi).invar := by
   obtain ⟨hb, hsz⟩ := h
@@ -395,7 +432,7 @@ termination_by t => size t
 decreasing_by simp only [size]; omega
 
 /-- Auxiliary: `del_lo2` agrees with `del_lo` on trees of a given size. -/
-theorem del_lo2_eq_aux : ∀ (n : ℕ) (t : Tree α), size t = n → del_lo2 t = del_lo t := by
+private theorem del_lo2_eq_aux : ∀ (n : ℕ) (t : Tree α), size t = n → del_lo2 t = del_lo t := by
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>

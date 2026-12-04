@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`src/HOL/Data_Structures/Array_Braun.thy` (Isabelle distribution):
+Copyright (c) Tobias Nipkow, with contributions by Thomas Sewell.
+All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow, with contributions by Thomas Sewell
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
@@ -31,8 +41,9 @@ import Mathlib.Tactic.Push
 
 ## Cost model
 
-`Tdiff` counts one unit per call and descends along a single path
-(`Tdiff_le_height`). `Tsize_fast` counts one unit plus `Tsize_fast r`
+`Tdiff` counts one unit per recursive descent and descends along a
+single path (`Tdiff_le_height`); the base cases (`Leaf`, `n = 0`)
+count 0, not one per call. `Tsize_fast` counts one unit plus `Tsize_fast r`
 plus `Tdiff l (size_fast r)`. `Tsize_fast` is quadratic in the
 height (`size_fast_time_le`). The counters measure calls of these
 functions, not allocation, traversal, or total runtime.
@@ -75,7 +86,8 @@ def size_fast : Tree α → ℕ
       let n := size_fast r
       1 + 2 * n + diff l n
 
-/-- The `diff` correctness lemma (book §11.5.1). -/
+/-- The `diff` correctness lemma (book §11.5.1): for a Braun tree
+with `size t = n` or `size t = n + 1`, `diff t n = size t - n`. -/
 theorem diff_spec {t : Tree α} (n : ℕ) (h : braun t)
     (hs : size t = n ∨ size t = n + 1) : diff t n = size t - n := by
   induction t generalizing n with
@@ -142,7 +154,9 @@ decreasing_by
     omega
 
 /-- `braun2_of` correctness (the book's "more general statements":
-`braun2_of_replicate` and `braun2_of_size_braun`). -/
+`braun2_of_replicate` and `braun2_of_size_braun`): the two trees have
+sizes `n` and `n + 1`, are both Braun, and have lists `List.replicate
+n x` and `List.replicate (n + 1) x`. -/
 theorem braun2_of_spec (x : α) (n : ℕ) :
     size (braun2_of x n).1 = n ∧ size (braun2_of x n).2 = n + 1 ∧
     braun (braun2_of x n).1 ∧ braun (braun2_of x n).2 ∧
@@ -276,7 +290,8 @@ theorem braun_of_naive_list (x : α) (n : ℕ) :
         have hnn : n' / 2 + 1 + n' / 2 = n' := by omega
         rw [hnn, List.replicate_succ]
 
-/-- **Exercise 11.8.** `Tdiff`: running time of `diff` (0 in the base cases). -/
+/-- **Exercise 11.8.** `Tdiff`: running time of `diff`, counting one
+per recursive descent (0 in the base cases: `Leaf`, or `n = 0`). -/
 def Tdiff : Tree α → ℕ → ℕ
   | .Leaf, _ => 0
   | .Node l _ r, n =>
