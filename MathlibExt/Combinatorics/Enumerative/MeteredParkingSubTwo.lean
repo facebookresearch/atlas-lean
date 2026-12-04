@@ -802,7 +802,7 @@ private theorem exists_unique_shuffle_of_head {r n : ℕ} (hrn : r + 1 ≤ n)
   have heq_l := (firstEntrySet_eq_iff_isParkingShuffle hrn hl w).mpr hsh_l
   have hset := heq.symm.trans heq_l
   by_contra hne
-  rcases lt_or_gt_of_ne hne.symm with hlt | hgt
+  rcases lt_or_gt_of_ne (Ne.symm hne) with hlt | hgt
   · have hmem : (⟨k, lt_of_lt_of_le hlt (Finset.mem_Icc.mp hl).2⟩ : Fin n) ∈
         Finset.univ.filter (fun b : Fin n => b.val < l) :=
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
@@ -1064,7 +1064,6 @@ private theorem shufflePartsEquiv_filter {m' n k : ℕ} (hk : 0 < k) (hkn : k �
     rw [Finset.card_compl, Fintype.card_fin, s.property]
   let e := (s.valᶜ : Finset (Fin m')).orderIsoOfFin hc
   have ha_eq (j : Fin (m' - (n - k))) : (w (e j : Fin m') : ℕ) = (a.val j : ℕ) := by
-    change (Fin.val _) = _
     rw [hw_eq]
     have hnc : (e j : Fin m') ∉ s.val := Finset.mem_compl.mp (e j).property
     simp only [shuffleJoin, dite_eq_right hnc]
@@ -1073,13 +1072,11 @@ private theorem shufflePartsEquiv_filter {m' n k : ℕ} (hk : 0 < k) (hkn : k �
   have hw_mem (i : Fin m') : i ∈ (s.valᶜ : Finset (Fin m')) ↔ (w i : ℕ) + 1 < k := by
     by_cases hi : i ∈ s.val
     · have hw_ge : k ≤ (w i : ℕ) := by
-        change k ≤ (Fin.val _)
         rw [hw_eq]
         simp only [shuffleJoin, dite_eq_left hi]
         exact Nat.le_add_right k _
       simp [Finset.mem_compl, hi, show ¬ (w i : ℕ) + 1 < k by omega]
     · have hw_lt : (w i : ℕ) < k - 1 := by
-        change (Fin.val _) < k - 1
         rw [hw_eq]
         simp only [shuffleJoin, dite_eq_right hi]
         exact (a.val _).isLt
@@ -1551,8 +1548,10 @@ private theorem count_sub_two_case_lt {r n : ℕ} (hmn' : r + 3 ≤ n) :
         rw [ite_eq_left htle]
         have hval0 : (t : ℕ) = 0 := ht0
         rw [hval0, Nat.sub_zero]
-        have hle := (Finset.card_filter_le Finset.univ _).trans
-          (by rw [Finset.card_univ, Fintype.card_fin])
+        have hle : (Finset.univ.filter fun i : Fin (r + 1 - (n - k)) =>
+            t ≤ a i).card ≤ r + 1 - (n - k) :=
+          (Finset.card_filter_le (Finset.univ : Finset (Fin (r + 1 - (n - k)))) _).trans
+            (by rw [Finset.card_univ, Fintype.card_fin])
         omega
       · have hnt : ¬ t ≤ ⟨0, by omega⟩ := fun h => ht0 (Nat.le_zero.mp h)
         rw [ite_eq_right hnt, zero_add]
