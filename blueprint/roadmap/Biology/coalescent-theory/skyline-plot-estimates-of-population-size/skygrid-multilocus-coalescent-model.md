@@ -6,23 +6,31 @@ $$N_e(t) = e^{\gamma_k} \ \text{ for } t \in (x_{k-1}, x_k], \quad k = 1, \dots,
 
 with $x_0 = 0$ and log-sizes $\boldsymbol\gamma = (\gamma_1, \dots, \gamma_{M+1})$.
 
-**Likelihood.** Split each genealogy at grid points and at its sampling and coalescent times into intervals on which $N_e$ and the number $n$ of lineages are constant. By the variable-population coalescent of Griffiths and Tavaré, an interval of length $\Delta$ with $n$ lineages, ending in a coalescence ($\delta = 1$) or not ($\delta = 0$), contributes
+**Likelihood.** Split each genealogy at grid points and at its sampling and coalescent times into intervals on which $N_e$ and the number $n$ of lineages are constant. An interval of length $\Delta$ with $n$ lineages, ending in a coalescence ($\delta = 1$) or not ($\delta = 0$), contributes
 
 $$\Bigl(\frac{\binom n2}{N_e}\Bigr)^{\delta} \exp\Bigl(-\binom n2 \frac{\Delta}{N_e}\Bigr),$$
 
-and the likelihood of $\mathbf g$ is the product over intervals and over loci, the loci being conditionally independent given $\boldsymbol\gamma$. Grouping by grid cell, the log-likelihood is $\sum_{k} \bigl(-c_k \gamma_k - \beta_k e^{-\gamma_k}\bigr)$ up to constants, where $c_k$ counts coalescences in cell $k$ over all loci and $\beta_k \ge 0$ sums $\binom n2 \Delta$ over the corresponding intervals.
+and the likelihood of $\mathbf g$ is the product over intervals and over loci.
 
-**Prior.** A first-order Gaussian Markov random field on $\boldsymbol\gamma$ with precision $\tau$,
+**Prior and posterior.** The prior on $\boldsymbol\gamma$ is the first-order Gaussian Markov random field with precision $\tau$,
 
-$$p(\boldsymbol\gamma \mid \tau) \propto \tau^{M/2} \exp\Bigl(-\frac\tau2 \sum_{k=1}^{M} (\gamma_{k+1} - \gamma_k)^2\Bigr) = \tau^{M/2}\exp\Bigl(-\frac\tau2\, \boldsymbol\gamma^\top Q \boldsymbol\gamma\Bigr),$$
+$$p(\boldsymbol\gamma \mid \tau) \propto \tau^{M/2} \exp\Bigl(-\frac\tau2 \sum_{k=1}^{M} (\gamma_{k+1} - \gamma_k)^2\Bigr),$$
 
-with $Q$ the tridiagonal random-walk structure matrix, and a gamma prior on $\tau$ (shape and rate $0.001$ in the source examples, prior mean $1$ and variance $1000$). The posterior of $(\boldsymbol\gamma, \tau)$ given $\mathbf g$ is proportional to the product of the multilocus likelihood and these priors; jointly with sequence data, the genealogies are latent and the coalescent acts as their prior.
+and $\tau$ has a gamma prior with shape $a > 0$ and rate $b > 0$. The posterior density of $(\boldsymbol\gamma, \tau)$ given $\mathbf g$ is proportional to the product of the multilocus likelihood, $p(\boldsymbol\gamma \mid \tau)$ and the gamma density of $\tau$.
 
-The prior is improper in the overall level of $\boldsymbol\gamma$ ($Q\mathbf 1 = 0$): it controls the smoothness of the trajectory, not its height. The log-likelihood is concave in each $\gamma_k$ (second derivative $-\beta_k e^{-\gamma_k} \le 0$), which underlies the Gaussian (Newton–Raphson) proposals used for block updates.
+## Remarks
+
+Gill, Lemey, Faria, Rambaut, Shapiro and Suchard estimate the effective population size "as a piecewise constant function that changes values at pre-specified times called grid points", constant between grid points and beyond the cutoff, and "assume a priori that the genealogies are independent given" the trajectory; the interval factor is their likelihood of an interval, after Griffiths and Tavaré (1994) (New Approaches; Materials and Methods, Eqs. (6)–(12)). The GMRF prior "posits that differences between adjacent elements of" $\boldsymbol\gamma$ "are normally distributed with mean" $0$ and precision $\tau$ (Eqs. (13)–(15)); they write it with a square matrix "with entries" given in the text (Eq. (14)), as $\tau^{M/2}\exp(-\frac\tau2\boldsymbol\gamma^{\mathsf T}Q\boldsymbol\gamma)$, stated in [matrix form of the first-order random-walk prior](../../../Probability/linear-models-multivariate/gaussian-graphical-models/random-walk-prior-density-eq-lap-matrix.md), and the posterior is their Eq. (16).
+
+They note that "the GMRF prior does not inform the overall level of the estimated effective population size, just the smoothness of the trajectory" (see [the first-order random-walk prior ignores the overall level](../../../Probability/linear-models-multivariate/gaussian-graphical-models/random-walk-prior-density-add-const.md)), the smoothness being determined by $\tau$, and choose for $\tau$ a relatively uninformative gamma prior with "a prior mean of 1 and variance of 1,000" (Materials and Methods, after Eq. (16)); their sensitivity analysis varies one of its two parameters over $0.001, 0.002, 0.005, 0.01, 0.1$, which gives prior means $1, 2, 5, 10, 100$ (Results). Their block-updating sampler proposes $\boldsymbol\gamma$ from a Gaussian approximation of its full conditional density, centred at a point "obtained iteratively by the Newton–Raphson method" (Eqs. (17)–(23)). Jointly with sequence data, the genealogies are latent and "the coalescent acts as a prior for the genealogies" (Eq. (24)).
+
+They write the likelihood with the number of coalescent events and "appropriate constants" of each interval, rewrite it in terms of $\boldsymbol\gamma$ and multiply over the genealogies (Eqs. (8)–(12)); this grouped form, $\sum_k (-c_k\gamma_k - \beta_k e^{-\gamma_k})$ up to constants, is stated in [the skygrid likelihood grouped by grid cell](likelihood-eq-coal-constant-mul-exp.md) and [the skygrid log-likelihood grouped by grid cell](log-likelihood-eq-add-sum.md), and its joint concavity, which they do not state, in [joint concavity of the skygrid log-likelihood](concave-on-log-likelihood.md).
 
 ## Expansion
 
 The interval factor is the density (or survival probability) of an exponential waiting time with rate $\binom n2/N_e$. Writing $N_e = e^{\gamma_k}$ turns each factor into $\exp(-\delta\gamma_k - \binom n2 \Delta e^{-\gamma_k})$ up to the constant $\binom n2^{\delta}$, which is linear plus convex in $-\gamma_k$; products over loci simply add the counts $c_k$ and exposures $\beta_k$.
+
+The following is derived here, not stated in the source. The second derivative of the grouped log-likelihood in $\gamma_k$ is $-\beta_k e^{-\gamma_k} \le 0$, so it is concave in each $\gamma_k$. Since the matrix $Q$ of their Eq. (14) has $Q\mathbf 1 = 0$, the prior is improper in the overall level of $\boldsymbol\gamma$ (see [the first-order random-walk prior is improper](../../../Probability/linear-models-multivariate/gaussian-graphical-models/not-integrable-random-walk-prior-density.md)). A gamma prior with mean $1$ and variance $1{,}000$ has shape and rate $0.001$.
 
 ## Sources
 
