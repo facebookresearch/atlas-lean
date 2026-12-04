@@ -44,8 +44,9 @@ section Constraints
 
 variable {κ : Type*} [Fintype κ]
 
-theorem prod_one_sub_le_one_sub [DecidableEq κ] {s : κ → ℝ} (hs : ∀ i, s i ∈ Icc (0 : ℝ) 1)
+theorem prod_one_sub_le_one_sub {s : κ → ℝ} (hs : ∀ i, s i ∈ Icc (0 : ℝ) 1)
     (i : κ) : ∏ j, (1 - s j) ≤ 1 - s i := by
+  classical
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
   have h1 : ∏ j ∈ Finset.univ.erase i, (1 - s j) ≤ 1 :=
     Finset.prod_le_one₀ (fun j _ => sub_nonneg.2 (hs j).2) fun j _ => by linarith [(hs j).1]
