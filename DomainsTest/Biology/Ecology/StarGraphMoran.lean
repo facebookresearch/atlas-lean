@@ -16,13 +16,12 @@ import Mathlib.Tactic.NormNum
 # Tests for the fixation probability on the star graph
 
 * The constants and the star formula: on `S_3` with `r = 2`, `h_c = 5/8` and `h_l = 2/5`, and the
-  formula gives `7/12`; on `S_4` with `r = 3/2` it gives `253/567 ≈ 0.4462`. Exact first-step
-  solves over all `2^N` mutant sets agree with the formula for `N = 1, …, 7` and several rational
-  `r`.
+  formula gives `7/12`; on `S_4` with `r = 3/2` it gives `253/567 ≈ 0.4462`.
 * On `S_3` with `r = 2`, a mutant on a leaf fixes with probability `2/3` and one on the centre
-  with probability `5/12`: `(2 · 2/3 + 5/12) / 3 = 7/12`.
+  with probability `5/12`: `(2 · 2/3 + 5/12) / 3 = 7/12`, more than `ρ(2, K_3) = 4/7`.
 * The star with one vertex: the single mutant has fixed already, and the formula gives `1`.
 * The star with two vertices is the clique `K_2`, with `ρ(r, S_2) = r / (1 + r)`.
+* The neutral case on the star with five vertices, centred at `2`: `ρ(1, S_5) = 1/5`.
 * The cycle on five vertices is regular of degree `2`, so its fixation probability from `n`
   mutants is that of the well-mixed Moran process.
 -/
