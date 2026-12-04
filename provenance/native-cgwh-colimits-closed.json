@@ -1,0 +1,21 @@
+{
+  "production_paths": [
+    "MathlibExt/Topology/Category/CGWH/Colimits.lean",
+    "MathlibExt/Topology/Category/CGWH/CartesianMonoidal.lean",
+    "MathlibExt/Topology/Category/CGWH/CartesianMonoidalComputations.lean",
+    "MathlibExt/Topology/Category/CGWH/GeneratedHom.lean",
+    "MathlibExt/Topology/Category/CGWH/CartesianClosed.lean",
+    "MathlibExt/Topology/Category/CGWH/Limits.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/Topology/CGWHColimitsClosed.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18699",
+  "public_sources": [
+    "N. P. Strickland, The category of CGWH spaces, notes on colimits and closed structure.",
+    "S. Mac Lane, Categories for the Working Mathematician, Chapter VII."
+  ],
+  "source_credit": "Original topological model-category formalization contributors; author credits, native choices and hypotheses retained.",
+  "proof_scope": "Native reflected colimits and their ordinary-space comparisons, coproduct and closed-pushout comparison isomorphisms, selected cartesian tensor computations, generated mapping carriers and internal-Hom adjunction; opt-in same-carrier-universe limits.",
+  "validation": "Six production modules and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 58 full public type and axiom readbacks use standard axioms only; no whole local build or independent local review."
+}
