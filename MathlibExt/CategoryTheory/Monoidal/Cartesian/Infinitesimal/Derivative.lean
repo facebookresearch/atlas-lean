@@ -130,7 +130,8 @@ variable {R : C} [CommRingObj R] [HasEqualizer (𝟙 R * 𝟙 R) (0 : R ⟶ R)]
 def slopeOf (F : T ⊗ firstOrderInfinitesimals R ⟶ R) : T ⟶ R :=
   curry ((β_ (firstOrderInfinitesimals R) T).hom ≫ F) ≫ slope R
 
-/-- Every family `F : T ⊗ D ⟶ R` is `F (t, d) = F (t, 0_D) + d * slopeOf F t`. -/
+/-- Under the Kock–Lawvere axiom, every family `F : T ⊗ D ⟶ R` is
+`F (t, d) = F (t, 0_D) + d * slopeOf F t`. -/
 theorem fst_comp_add_slopeOf (F : T ⊗ firstOrderInfinitesimals R ⟶ R) :
     fst T _ ≫ (lift (𝟙 T) (toUnit T ≫ firstOrderInfinitesimals.zero R) ≫ F) +
       (snd T _ ≫ firstOrderInfinitesimals.ι R) * (fst T _ ≫ slopeOf F) = F := by
@@ -150,7 +151,7 @@ theorem fst_comp_add_slopeOf (F : T ⊗ firstOrderInfinitesimals R ⟶ R) :
     braiding_hom_snd_assoc, braiding_hom_fst_assoc, braiding_hom_snd_assoc] at h'
   exact h'.symm
 
-/-- The slope is the second coefficient of any affine expansion: if
+/-- Under the Kock–Lawvere axiom, the slope is the second coefficient of any affine expansion: if
 `F (t, d) = a t + d * b t`, then `slopeOf F = b`. -/
 theorem slopeOf_eq {F : T ⊗ firstOrderInfinitesimals R ⟶ R} {a b : T ⟶ R}
     (h : fst T _ ≫ a + (snd T _ ≫ firstOrderInfinitesimals.ι R) * (fst T _ ≫ b) = F) :
@@ -158,8 +159,8 @@ theorem slopeOf_eq {F : T ⊗ firstOrderInfinitesimals R ⟶ R} {a b : T ⟶ R}
   obtain ⟨p, -, hu⟩ := (kockLawvere_iff R).1 inferInstance T F
   exact congrArg (·.2) ((hu (_, slopeOf F) (fst_comp_add_slopeOf F)).trans (hu (a, b) h).symm)
 
-/-- The slope of a family `F` is natural in the parameters: `q ≫ slopeOf F` is the slope of
-`(q ▷ D) ≫ F` for every `q : T' ⟶ T`. -/
+/-- Under the Kock–Lawvere axiom, the slope of a family `F` is natural in the parameters:
+`q ≫ slopeOf F` is the slope of `(q ▷ D) ≫ F` for every `q : T' ⟶ T`. -/
 theorem comp_slopeOf {T' : C} (q : T' ⟶ T) (F : T ⊗ firstOrderInfinitesimals R ⟶ R) :
     q ≫ slopeOf F = slopeOf ((q ▷ _) ≫ F) := by
   refine (slopeOf_eq
@@ -167,7 +168,7 @@ theorem comp_slopeOf {T' : C} (q : T' ⟶ T) (F : T ⊗ firstOrderInfinitesimals
   conv_rhs => rw [← fst_comp_add_slopeOf F]
   exact (whiskerRight_comp_affine q _ _).symm
 
-/-- The slope of a sum of families is the sum of their slopes. -/
+/-- Under the Kock–Lawvere axiom, the slope of a sum of families is the sum of their slopes. -/
 @[simp]
 theorem slopeOf_add (F G : T ⊗ firstOrderInfinitesimals R ⟶ R) :
     slopeOf (F + G) = slopeOf F + slopeOf G := by
@@ -177,8 +178,8 @@ theorem slopeOf_add (F G : T ⊗ firstOrderInfinitesimals R ⟶ R) :
   simp only [AddMonObj.comp_add]
   ring
 
-/-- The product rule for slopes: the slope of `F * G` is `F₀ * slopeOf G + slopeOf F * G₀`,
-where `F₀ t = F (t, 0_D)` and `G₀ t = G (t, 0_D)`. -/
+/-- Under the Kock–Lawvere axiom, the product rule for slopes: the slope of `F * G` is
+`F₀ * slopeOf G + slopeOf F * G₀`, where `F₀ t = F (t, 0_D)` and `G₀ t = G (t, 0_D)`. -/
 theorem slopeOf_mul (F G : T ⊗ firstOrderInfinitesimals R ⟶ R) :
     slopeOf (F * G) =
       (lift (𝟙 T) (toUnit T ≫ firstOrderInfinitesimals.zero R) ≫ F) * slopeOf G +
@@ -190,33 +191,37 @@ theorem slopeOf_mul (F G : T ⊗ firstOrderInfinitesimals R ⟶ R) :
   simp only [AddMonObj.comp_add, MonObj.comp_mul]
   linear_combination (-((fst T _ ≫ slopeOf F) * (fst T _ ≫ slopeOf G))) * hd
 
-/-- A family that does not depend on the infinitesimal has slope zero. -/
+/-- Under the Kock–Lawvere axiom, a family that does not depend on the infinitesimal has slope zero.
+-/
 @[simp]
 theorem slopeOf_fst_comp (a : T ⟶ R) : slopeOf (fst T (firstOrderInfinitesimals R) ≫ a) = 0 :=
   slopeOf_eq (a := a) (by rw [AddMonObj.comp_zero, mul_zero, add_zero])
 
-/-- The family `(t, d) ↦ d` has slope one. -/
+/-- Under the Kock–Lawvere axiom, the family `(t, d) ↦ d` has slope one. -/
 @[simp]
 theorem slopeOf_snd_comp_ι :
     slopeOf (snd T (firstOrderInfinitesimals R) ≫ firstOrderInfinitesimals.ι R) = 1 :=
   slopeOf_eq (a := 0) (by rw [AddMonObj.comp_zero, MonObj.comp_one, mul_one, zero_add])
 
-/-- Multiplying a family by a function of the parameters alone multiplies its slope. -/
+/-- Under the Kock–Lawvere axiom, multiplying a family by a function of the parameters alone
+multiplies its slope. -/
 theorem slopeOf_fst_comp_mul (r : T ⟶ R) (F : T ⊗ firstOrderInfinitesimals R ⟶ R) :
     slopeOf ((fst T _ ≫ r) * F) = r * slopeOf F := by
   rw [slopeOf_mul, slopeOf_fst_comp, zero_mul, add_zero, lift_fst_assoc, Category.id_comp]
 
-/-- The slope of the zero family is zero. -/
+/-- Under the Kock–Lawvere axiom, the slope of the zero family is zero. -/
 @[simp]
 theorem slopeOf_zero : slopeOf (0 : T ⊗ firstOrderInfinitesimals R ⟶ R) = 0 := by
   rw [← AddMonObj.comp_zero (fst T (firstOrderInfinitesimals R)), slopeOf_fst_comp]
 
-/-- The slope of the negative of a family is the negative of its slope. -/
+/-- Under the Kock–Lawvere axiom, the slope of the negative of a family is the negative of its
+slope. -/
 @[simp]
 theorem slopeOf_neg (F : T ⊗ firstOrderInfinitesimals R ⟶ R) : slopeOf (-F) = -slopeOf F :=
   eq_neg_of_add_eq_zero_left (by rw [← slopeOf_add, neg_add_cancel, slopeOf_zero])
 
-/-- The slope of a difference of families is the difference of their slopes. -/
+/-- Under the Kock–Lawvere axiom, the slope of a difference of families is the difference of their
+slopes. -/
 @[simp]
 theorem slopeOf_sub (F G : T ⊗ firstOrderInfinitesimals R ⟶ R) :
     slopeOf (F - G) = slopeOf F - slopeOf G := by
@@ -239,22 +244,23 @@ def derivative (f : U ⟶ R) : U ⟶ R :=
 
 variable {u}
 
-/-- The defining identity of the derivative: `f (x + d) = f x + d * f' x`, as an equality of
-morphisms `U ⊗ D ⟶ R`. -/
+/-- Under the Kock–Lawvere axiom, the defining identity of the derivative:
+`f (x + d) = f x + d * f' x`, as an equality of morphisms `U ⊗ D ⟶ R`. -/
 theorem translate_comp_eq [Mono u] (f : U ⟶ R) :
     translate u ≫ f = fst U _ ≫ f +
       (snd U _ ≫ firstOrderInfinitesimals.ι R) * (fst U _ ≫ derivative u f) := by
   conv_lhs => rw [← fst_comp_add_slopeOf (translate u ≫ f)]
   rw [lift_zero_comp_translate_assoc, derivative]
 
-/-- The derivative is the unique morphism `g : U ⟶ R` with `f (x + d) = f x + d * g x`. -/
+/-- Under the Kock–Lawvere axiom, the derivative is the unique morphism `g : U ⟶ R` with
+`f (x + d) = f x + d * g x`. -/
 theorem derivative_eq {f g : U ⟶ R}
     (h : translate u ≫ f = fst U _ ≫ f +
       (snd U _ ≫ firstOrderInfinitesimals.ι R) * (fst U _ ≫ g)) : derivative u f = g :=
   slopeOf_eq h.symm
 
-/-- The defining identity at generalized elements `x : T ⟶ U` and `d : T ⟶ D`:
-`f (x + d) = f x + d * f' x`. -/
+/-- Under the Kock–Lawvere axiom, the defining identity at generalized elements `x : T ⟶ U` and
+`d : T ⟶ D`: `f (x + d) = f x + d * f' x`. -/
 theorem lift_comp_translate_comp_eq [Mono u] {T : C} (f : U ⟶ R) (x : T ⟶ U)
     (d : T ⟶ firstOrderInfinitesimals R) :
     lift x d ≫ translate u ≫ f =
@@ -268,8 +274,8 @@ infinitesimal path `d ↦ x + d`: `curry ((β_ D U).hom ≫ translate u)`. -/
 def transposeTranslate : U ⟶ (ihom (firstOrderInfinitesimals R)).obj U :=
   curry ((β_ (firstOrderInfinitesimals R) U).hom ≫ translate u)
 
-/-- The derivative is the slope of `f^D` along the infinitesimal paths `d ↦ x + d`:
-`f' = τ_U ≫ (ihom D).map f ≫ slope R`. -/
+/-- Under the Kock–Lawvere axiom, the derivative is the slope of `f^D` along the infinitesimal paths
+`d ↦ x + d`: `f' = τ_U ≫ (ihom D).map f ≫ slope R`. -/
 theorem derivative_eq_transposeTranslate (f : U ⟶ R) :
     derivative u f = transposeTranslate u ≫ (ihom _).map f ≫ slope R := by
   rw [derivative, slopeOf, transposeTranslate, ← Category.assoc (curry _),
@@ -284,8 +290,8 @@ theorem transposeTranslate_comp_evalAt [Mono u] :
   convert lift_zero_comp_translate u using 2
   ext <;> simp
 
-/-- The derivative of `f` restricts along precomposition with every `q : T ⟶ U`:
-`(x, d) ↦ f (q t + d)` has slope `q ≫ f'`. -/
+/-- Under the Kock–Lawvere axiom, the derivative of `f` restricts along precomposition with every
+`q : T ⟶ U`: `(x, d) ↦ f (q t + d)` has slope `q ≫ f'`. -/
 theorem comp_derivative {T : C} (q : T ⟶ U) (f : U ⟶ R) :
     q ≫ derivative u f = slopeOf ((q ▷ _) ≫ translate u ≫ f) :=
   comp_slopeOf q _
@@ -312,23 +318,23 @@ theorem lift_zero_comp_associator_comp_whiskerLeft_translate [Mono u] {T : C} :
       ← Category.assoc, h, Category.assoc, lift_zero_comp_translate, Category.comp_id,
       Category.id_comp]
 
-/-- The defining identity of the derivative of a family: `F (t, x + d) = F (t, x) + d * ∂F (t, x)`,
-an equality of morphisms `(T ⊗ U) ⊗ D ⟶ R`. -/
+/-- Under the Kock–Lawvere axiom, the defining identity of the derivative of a family:
+`F (t, x + d) = F (t, x) + d * ∂F (t, x)`, an equality of morphisms `(T ⊗ U) ⊗ D ⟶ R`. -/
 theorem associator_comp_translate_comp_eq [Mono u] {T : C} (F : T ⊗ U ⟶ R) :
     (α_ T U _).hom ≫ (T ◁ translate u) ≫ F = fst _ _ ≫ F +
       (snd _ _ ≫ firstOrderInfinitesimals.ι R) * (fst _ _ ≫ familyDerivative u F) := by
   conv_lhs => rw [← fst_comp_add_slopeOf ((α_ T U _).hom ≫ (T ◁ translate u) ≫ F)]
   rw [lift_zero_comp_associator_comp_whiskerLeft_translate_assoc, familyDerivative]
 
-/-- The derivative of a family is the unique `G : T ⊗ U ⟶ R` with
+/-- Under the Kock–Lawvere axiom, the derivative of a family is the unique `G : T ⊗ U ⟶ R` with
 `F (t, x + d) = F (t, x) + d * G (t, x)`. -/
 theorem familyDerivative_eq {T : C} {F G : T ⊗ U ⟶ R}
     (h : (α_ T U _).hom ≫ (T ◁ translate u) ≫ F = fst _ _ ≫ F +
       (snd _ _ ≫ firstOrderInfinitesimals.ι R) * (fst _ _ ≫ G)) : familyDerivative u F = G :=
   slopeOf_eq h.symm
 
-/-- The derivative of a family is natural in the parameters: for `q : T' ⟶ T`, the derivative of
-`(q ▷ U) ≫ F` is `(q ▷ U) ≫ ∂F`. -/
+/-- Under the Kock–Lawvere axiom, the derivative of a family is natural in the parameters: for
+`q : T' ⟶ T`, the derivative of `(q ▷ U) ≫ F` is `(q ▷ U) ≫ ∂F`. -/
 theorem familyDerivative_whiskerRight_comp {T T' : C} (q : T' ⟶ T) (F : T ⊗ U ⟶ R) :
     familyDerivative u ((q ▷ U) ≫ F) = (q ▷ U) ≫ familyDerivative u F := by
   have key : (q ▷ U) ▷ _ ≫ (α_ T U _).hom ≫ (T ◁ translate u) =
@@ -336,8 +342,8 @@ theorem familyDerivative_whiskerRight_comp {T T' : C} (q : T' ⟶ T) (F : T ⊗ 
     rw [associator_naturality_left_assoc, whisker_exchange]
   rw [familyDerivative, familyDerivative, comp_slopeOf, ← reassoc_of% key]
 
-/-- On a family `snd ≫ f` that does not depend on the parameters, the derivative of the family is
-the derivative of `f`. -/
+/-- Under the Kock–Lawvere axiom, on a family `snd ≫ f` that does not depend on the parameters, the
+derivative of the family is the derivative of `f`. -/
 @[simp]
 theorem familyDerivative_snd_comp {T : C} (f : U ⟶ R) :
     familyDerivative u (snd T U ≫ f) = snd T U ≫ derivative u f := by
@@ -347,8 +353,8 @@ theorem familyDerivative_snd_comp {T : C} (f : U ⟶ R) :
     ext <;> simp
   rw [familyDerivative, derivative, comp_slopeOf, reassoc_of% key]
 
-/-- The derivative of `f` is the derivative of the family `snd ≫ f` with parameters `𝟙_ C`,
-read at the parameter `toUnit U`. -/
+/-- Under the Kock–Lawvere axiom, the derivative of `f` is the derivative of the family `snd ≫ f`
+with parameters `𝟙_ C`, read at the parameter `toUnit U`. -/
 theorem derivative_eq_lift_comp_familyDerivative (f : U ⟶ R) :
     derivative u f = lift (toUnit U) (𝟙 U) ≫ familyDerivative u (snd (𝟙_ C) U ≫ f) := by
   rw [familyDerivative_snd_comp, lift_snd_assoc, Category.id_comp]

@@ -220,16 +220,18 @@ section Summary
 variable {U V : C} (u : U ⟶ R) (v : V ⟶ R) [Mono u] [Mono v] [IsInvariantUnderInfinitesimals u]
   [IsInvariantUnderInfinitesimals v]
 
-/-- The bundled rules: the chain rule clause and the parameterized scalar clause. -/
+/-- The bundled rules: the chain rule clause, the parameterized scalar clause, the identity of `R`
+and the self-coordinate clauses. -/
 example (T : C) (g : V ⟶ U) (f : U ⟶ R) (r : T ⟶ R) (F : T ⊗ U ⟶ R) :
     derivative v (g ≫ f) = (g ≫ derivative u f) * derivative v (g ≫ u) ∧
-      familyDerivative u ((fst T U ≫ r) * F) = (fst T U ≫ r) * familyDerivative u F :=
-  ⟨(rules_of_differentiation u v T).2.2.2.1 g f,
-    (rules_of_differentiation u v T).2.2.2.2.2.2.2.1 r F⟩
+      familyDerivative u ((fst T U ≫ r) * F) = (fst T U ≫ r) * familyDerivative u F := by
+  obtain ⟨-, -, -, hchain, -, -, -, -, hscalar, -⟩ := rules_of_differentiation u v T
+  exact ⟨hchain g f, hscalar r F⟩
 
-example (T : C) : derivative u u = 1 ∧ familyDerivative u (snd T U ≫ u) = 1 :=
-  ⟨(rules_of_differentiation u v T).2.2.2.2.1,
-    (rules_of_differentiation u v T).2.2.2.2.2.2.2.2.2.2.1⟩
+example (T : C) :
+    derivative u u = 1 ∧ derivative (𝟙 R) (𝟙 R) = 1 ∧ familyDerivative u (snd T U ≫ u) = 1 := by
+  obtain ⟨-, -, -, -, hself, hid, -, -, -, -, -, hfself, -⟩ := rules_of_differentiation u v T
+  exact ⟨hself, hid, hfself⟩
 
 end Summary
 
