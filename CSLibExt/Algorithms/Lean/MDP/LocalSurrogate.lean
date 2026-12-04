@@ -14,7 +14,8 @@ public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import MathlibExt.Probability.MarkovMixing
 public import MathlibExt.Probability.TotalVariationDistance
 import MathlibExt.InformationTheory.FiniteEntropy
-import MathlibExt.InformationTheory.MeasurePinsker
+import MathlibExt.Probability.FiniteTransport
+import MathlibExt.Probability.MarkovChain.PermutationTupleKernel
 
 /-!
 # Local surrogate of the expected return
@@ -50,9 +51,9 @@ A supremum over an empty set of states is `0`.
 * `hasSum_policyObjective`: for a reward `r(s)` of the state alone,
   `η(π) = ∑ₜ γᵗ ∑ s, (∑ s₀, μ(s₀) (P^π)ᵗ(s₀, s)) r(s)`, the expected discounted reward
   `∑ₜ γᵗ E[r(sₜ)]` for a probability vector `μ`.
-* `tvDist_eq_totalVariationDist`: for probability vectors `p` and `q` on a finite nonempty set `A`
-  whose singletons are measurable, `D_TV(p ‖ q) = sup_{B ⊆ A} |p(B) - q(B)|`, the total variation
-  distance `totalVariationDist` of their laws.
+* `tvDist_eq_totalVariationDist`: for probability vectors `p` and `q` on a finite set `A` whose
+  singletons are measurable, `D_TV(p ‖ q) = sup_{B ⊆ A} |p(B) - q(B)|`, the total variation distance
+  `totalVariationDist` of their laws.
 * `klDiv_stdSimplexMeasure`: for such `p` and `q`, `KL(p ‖ q) = ∑ a, p(a) log (p(a) / q(a))` when
   `q(a) = 0` implies `p(a) = 0`, and `KL(p ‖ q) = ∞` otherwise.
 * `localSurrogate_self`: `L_π(π) = η(π)`.
@@ -63,14 +64,15 @@ A supremum over an empty set of states is `0`.
 
 ## Other results
 
-* `sum_visitationFrequency_mul` and `policyObjective_eq_sum_visitationFrequency_mul`: averages
-  against `ρ_π` are discounted sums along the chain, and `η(π) = ∑ s, ρ_π(s) r^π(s)` with the
-  one-step reward `r^π(s) = ∑ a, π(a | s) r(s, a)` (`policyReward`).
+* `sum_visitationFrequency_mul` and `policyObjective_eq_sum_visitationFrequency_mul`: sums weighted
+  by `ρ_π` are discounted sums along the chain, and `η(π) = ∑ s, ρ_π(s) r^π(s)` with the one-step
+  reward `r^π(s) = ∑ a, π(a | s) r(s, a)` (`policyReward`).
 * `policyObjective_eq_add_sum_visitationFrequency`: the performance difference lemma
   `η(π') = η(π) + ∑ s, ρ_{π'}(s) ∑ a, π'(a | s) A^π(s, a)`, from
   `performance_difference_initial`; the surrogate replaces `ρ_{π'}` by `ρ_π`.
-* `tvDist_le_maxTVDist`, `exists_maxTVDist_eq`, `klDiv_le_maxKLDiv` and `exists_maxKLDiv_eq`: over
-  a finite nonempty set of states the two suprema are maxima.
+* `tvDist_le_maxTVDist` and `klDiv_le_maxKLDiv`: each state's distance is at most the maximal one;
+  `exists_maxTVDist_eq` and `exists_maxKLDiv_eq`: over a finite nonempty set of states the two
+  suprema are attained, so they are maxima.
 
 ## References
 
@@ -145,7 +147,7 @@ noncomputable def localSurrogate (μ : S → ℝ) (π π' : StochasticPolicy S A
 
 include hM hγ0 hγ1
 
--- Averages against `ρ_π` are discounted sums along the chain:
+-- Sums weighted by `ρ_π` are discounted sums along the chain:
 -- `∑ s, ρ_π(s) f(s) = ∑ s₀, μ(s₀) V_f(s₀)`, where `V_f` is the value of the reward `f` in the
 -- chain `P^π`.
 theorem sum_visitationFrequency_mul (μ : S → ℝ) (π : StochasticPolicy S A) (f : S → ℝ) :
@@ -164,7 +166,8 @@ theorem sum_visitationFrequency_mul (μ : S → ℝ) (π : StochasticPolicy S A)
         refine Finset.sum_congr rfl fun s₀ _ => ?_
         rw [key, inv_mul_cancel_left₀ h1]
 
--- The return is the average of the one-step reward `r^π` against `ρ_π`.
+-- The return is the sum of the one-step reward `r^π` weighted by `ρ_π`:
+-- `η(π) = ∑ s, ρ_π(s) r^π(s)`.
 theorem policyObjective_eq_sum_visitationFrequency_mul (μ : S → ℝ) (π : StochasticPolicy S A) :
     policyObjective hM hγ0 hγ1 μ π =
       ∑ s, visitationFrequency hM hγ0 hγ1 μ π s * policyReward M π s :=
@@ -337,11 +340,14 @@ and, for its finite set of states, $D^{\max}_{\mathrm{TV}}(\pi, \tilde\pi) =
 noncomputable def maxTVDist (π π' : StochasticPolicy S A) : ℝ :=
   ⨆ s, MathlibExt.Probability.MarkovMixing.tvDist (π.prob s) (π'.prob s)
 
--- Each state's total variation distance is at most the maximal one, over finitely many states.
-theorem tvDist_le_maxTVDist [Finite S] (π π' : StochasticPolicy S A) (s : S) :
+-- Each state's total variation distance is at most the maximal one; the distances are at most `1`.
+theorem tvDist_le_maxTVDist (π π' : StochasticPolicy S A) (s : S) :
     MathlibExt.Probability.MarkovMixing.tvDist (π.prob s) (π'.prob s) ≤ maxTVDist π π' :=
   le_ciSup (f := fun s => MathlibExt.Probability.MarkovMixing.tvDist (π.prob s) (π'.prob s))
-    (Set.finite_range _).bddAbove s
+    ⟨1, by
+      rintro _ ⟨s, rfl⟩
+      exact MathlibExt.Probability.FiniteTransport.tvDist_le_one ⟨π.prob_nonneg s, π.sum_prob s⟩
+        ⟨π'.prob_nonneg s, π'.sum_prob s⟩⟩ s
 
 -- Over a finite nonempty set of states, the maximal total variation distance is attained.
 theorem exists_maxTVDist_eq [Finite S] [Nonempty S] (π π' : StochasticPolicy S A) :
@@ -388,15 +394,9 @@ private theorem stdSimplexMeasure_apply (p : Convexity.StdSimplex ℝ A) (B : Se
   conv_lhs => rw [← Set.Finite.coe_toFinset (Set.toFinite B), ← sum_measure_singleton]
   exact Finset.sum_congr rfl fun a _ => stdSimplexMeasure_singleton p a
 
--- The same mass, as a real number.
-private theorem stdSimplexMeasure_real (p : Convexity.StdSimplex ℝ A) (B : Set A) :
-    (stdSimplexMeasure p).real B = ∑ a ∈ (Set.toFinite B).toFinset, p.weights a := by
-  rw [measureReal_def, stdSimplexMeasure_apply, ENNReal.toReal_sum fun _ _ => ENNReal.ofReal_ne_top]
-  exact Finset.sum_congr rfl fun a _ => ENNReal.toReal_ofReal (p.nonneg a)
-
 /-- **Total variation distance of probability vectors as a supremum over events.** Let $A$ be a
-finite nonempty set with a σ-algebra in which every singleton is measurable, and let $p$ and $q$
-be probability vectors on $A$. Then
+finite set with a σ-algebra in which every singleton is measurable, and let $p$ and $q$ be
+probability vectors on $A$. Then
 
 $$D_{\mathrm{TV}}(p \,\|\, q) = \frac12 \sum_{a \in A} |p(a) - q(a)| = \sup_{B \subseteq A}
 |p(B) - q(B)|,$$
@@ -410,50 +410,16 @@ Source: J. Schulman, S. Levine, P. Moritz, M. I. Jordan and P. Abbeel, *Trust Re
 Optimization*, arXiv:1502.05477v5, Section 3, defines
 $D_{\mathrm{TV}}(p \,\|\, q) = \frac12 \sum_i |p_i - q_i|$ for discrete probability distributions;
 it does not state the supremum form. -/
-theorem tvDist_eq_totalVariationDist [Nonempty A] (p q : Convexity.StdSimplex ℝ A) :
+theorem tvDist_eq_totalVariationDist (p q : Convexity.StdSimplex ℝ A) :
     MathlibExt.Probability.MarkovMixing.tvDist p.weights q.weights =
       totalVariationDist (stdSimplexMeasure p) (stdSimplexMeasure q) := by
-  classical
-  set μ := stdSimplexMeasure p
-  set ν := stdSimplexMeasure q
-  set s : Set A := {a | p.weights a ≤ q.weights a}
-  have hs : MeasurableSet s := (Set.toFinite s).measurableSet
-  -- On subsets of `s`, `μ ≤ ν`; on subsets of its complement, `ν ≤ μ`.
-  have hle : ∀ t : Set A, t ⊆ s → μ t ≤ ν t := fun t ht => by
-    simp only [μ, ν, stdSimplexMeasure_apply]
-    exact Finset.sum_le_sum fun a ha =>
-      ENNReal.ofReal_le_ofReal (ht ((Set.Finite.mem_toFinset _).1 ha))
-  have hge : ∀ t : Set A, t ⊆ sᶜ → ν t ≤ μ t := fun t ht => by
-    simp only [μ, ν, stdSimplexMeasure_apply]
-    refine Finset.sum_le_sum fun a ha => ENNReal.ofReal_le_ofReal ?_
-    have : ¬p.weights a ≤ q.weights a := ht ((Set.Finite.mem_toFinset _).1 ha)
-    exact (not_le.1 this).le
-  have hH : IsHahnDecomposition μ ν s :=
-    { measurableSet := hs
-      le_on := Measure.le_iff'.2 fun t => by
-        rw [Measure.restrict_apply' hs, Measure.restrict_apply' hs]
-        exact hle _ Set.inter_subset_right
-      ge_on_compl := Measure.le_iff'.2 fun t => by
-        rw [Measure.restrict_apply' hs.compl, Measure.restrict_apply' hs.compl]
-        exact hge _ Set.inter_subset_right }
-  -- Mathlib's total variation norm `tvDist μ ν` is twice the supremum over events.
-  have h2 := MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist μ ν
-  rw [hH.tvDist_eq] at h2
-  -- `ν(s) - μ(s) + (μ(sᶜ) - ν(sᶜ)) = ∑ a, |p(a) - q(a)|`.
-  have hsplit : ν.real s - μ.real s + (μ.real sᶜ - ν.real sᶜ) =
-      ∑ a, |p.weights a - q.weights a| := by
-    simp only [μ, ν, stdSimplexMeasure_real, ← Finset.sum_sub_distrib]
-    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (· ∈ s)]
-    congr 1
-    · refine Finset.sum_congr (by ext; simp [s]) fun a ha => ?_
-      have : p.weights a ≤ q.weights a := by simpa [s] using ha
-      rw [abs_of_nonpos (by linarith)]
-      ring
-    · refine Finset.sum_congr (by ext; simp [s]) fun a ha => ?_
-      have : q.weights a < p.weights a := by simpa [s] using ha
-      rw [abs_of_pos (by linarith)]
-  rw [MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two, ← hsplit, h2]
-  ring
+  -- The laws are those of probability mass functions, for which this is
+  -- `MathlibExt.Probability.PermutationTupleKernel.totalVariationDist_toMeasure_eq_tvDist`.
+  have : Nonempty A := p.nonempty
+  have h := MathlibExt.Probability.PermutationTupleKernel.totalVariationDist_toMeasure_eq_tvDist
+    (stdSimplexMeasure p).toPMF (stdSimplexMeasure q).toPMF
+  simp only [Measure.toPMF_toMeasure, Measure.toPMF_apply, stdSimplexMeasure_singleton] at h
+  simpa [ENNReal.toReal_ofReal, p.nonneg, q.nonneg] using h.symm
 
 /-- **Kullback–Leibler divergence of probability vectors on a finite set.** Let $A$ be a finite set
 with a σ-algebra in which every singleton is measurable, and let $p$ and $q$ be probability

@@ -19,12 +19,15 @@ A two-state chain with states `false` and `true`, a reward `1` in `true` and `0`
 reward of the state alone), and two actions: from `false` the action chooses the next state, and
 from `true` every action leads back to `false`. With `γ = 1/2` and the start state `false`, the
 policy `stay` (always the action `false`) has return `0`, unnormalized visitation `ρ(false) = 2`,
-`ρ(true) = 0` and advantage `1/2` for the action `true` in `false`, so the surrogate of the policy
-`go` (always the action `true`) around `stay` is `1`, while the return of `go` is `2/3`: the
-surrogate ignores how the visitation changes with the policy, and is exact only at `stay` itself.
+`ρ(true) = 0` and advantage `1/2` for the action `true` in `false`. The mixture of `stay` and `go`
+(always the action `true`) that takes the action `true` with probability `α` has surrogate `α`
+around `stay` and return `2α / (2 + α)`, so the two agree exactly when `α = 0`: at `go` the
+surrogate around `stay` is `1`, while the return of `go` is `2/3`, since the surrogate ignores how
+the visitation changes with the policy; it is exact at `stay` itself.
 The distance checks compare a Dirac vector with the uniform vector on `Bool`: their total variation
-distance is `1/2`, their divergence is `log 2` one way and `∞` the other, and two Dirac policies
-with different actions in every state are at maximal distance `1` and maximal divergence `∞`.
+distance is `1/2`, and their divergence is `log 2` one way and `∞` the other. The maximal
+distances are checked on pairs of policies whose distances differ between the two states, where
+they are the larger of the two values, and on an empty set of states, where they are `0`.
 -/
 
 set_option autoImplicit false
@@ -104,7 +107,7 @@ private theorem return_go : policyObjective chain_stochastic h₀ h₁ start go 
   simp only [policyObjective, go_value, Fintype.sum_bool, start]
   norm_num
 
--- The surrogate is not the return away from the policy it is built around.
+-- At `go`, the surrogate around `stay` is not the return of `go`.
 example : localSurrogate chain_stochastic h₀ h₁ start stay go ≠
     policyObjective chain_stochastic h₀ h₁ start go := by
   rw [surrogate_stay_go, return_go]
@@ -115,6 +118,48 @@ example : localSurrogate chain_stochastic h₀ h₁ start stay stay = 0 := by
   rw [localSurrogate_self]
   simp only [policyObjective, stay_value, Fintype.sum_bool, start]
   norm_num
+
+-- The mixture of `stay` and `go` that takes the action `true` with probability `α`.
+private noncomputable def between (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) :
+    StochasticPolicy Bool Bool :=
+  mix α h0 h1 stay go
+
+private theorem between_prob {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) (s a : Bool) :
+    (between α h0 h1).prob s a = if a then α else 1 - α := by
+  cases a <;> simp [between, mix_prob, stay, go, ofDet_prob]
+
+private theorem between_value {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) :
+    stochValue chain (1 / 2) chain_stochastic h₀ h₁ (between α h0 h1) =
+      fun s => if s then (2 + 2 * α) / (2 + α) else 2 * α / (2 + α) := by
+  have h2 : (2 + α) ≠ 0 := by linarith
+  symm
+  refine eq_stochValue chain_stochastic h₀ h₁ _ fun s => ?_
+  cases s <;> norm_num [between_prob, Fintype.sum_bool, qValue, chain] <;> field_simp <;> ring
+
+-- `L_stay(between α) = α`.
+private theorem surrogate_stay_between {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) :
+    localSurrogate chain_stochastic h₀ h₁ start stay (between α h0 h1) = α := by
+  simp only [localSurrogate, policyObjective, stay_value, stay_visitation, stay_advantage,
+    Fintype.sum_bool, start, between_prob]
+  norm_num
+  ring
+
+-- `η(between α) = 2α / (2 + α)`.
+private theorem return_between {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) :
+    policyObjective chain_stochastic h₀ h₁ start (between α h0 h1) = 2 * α / (2 + α) := by
+  simp only [policyObjective, between_value, Fintype.sum_bool, start]
+  norm_num
+
+-- Along these mixtures, the surrogate around `stay` is the return exactly at `stay`, `α = 0`.
+example {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) :
+    localSurrogate chain_stochastic h₀ h₁ start stay (between α h0 h1) =
+      policyObjective chain_stochastic h₀ h₁ start (between α h0 h1) ↔ α = 0 := by
+  rw [surrogate_stay_between, return_between, eq_div_iff (by linarith)]
+  constructor
+  · intro h
+    exact mul_self_eq_zero.1 (by linear_combination h)
+  · rintro rfl
+    ring
 
 -- The return of `go` as a discounted series of expected rewards.
 example : HasSum (fun t => (1 / 2 : ℝ) ^ t *
@@ -176,8 +221,9 @@ example : totalVariationDist (stdSimplexMeasure (StdSimplex.single (R := ℝ) tr
   norm_num
 
 -- `KL(δ_true ‖ uniform) = log 2`.
-example : klDiv (stdSimplexMeasure (StdSimplex.single (R := ℝ) true)) (stdSimplexMeasure half) =
-    ENNReal.ofReal (Real.log 2) := by
+private theorem klDiv_single_half :
+    klDiv (stdSimplexMeasure (StdSimplex.single (R := ℝ) true)) (stdSimplexMeasure half) =
+      ENNReal.ofReal (Real.log 2) := by
   rw [klDiv_stdSimplexMeasure]
   split_ifs with h
   · simp only [single_weights, half_weights, Fintype.sum_bool]
@@ -193,21 +239,58 @@ example : klDiv (stdSimplexMeasure half) (stdSimplexMeasure (StdSimplex.single (
     norm_num [half_weights] at this
   · rfl
 
--- Two Dirac policies with different actions in every state are at maximal distance `1`.
-example : maxTVDist (ofDet (id : Bool → Bool)) (ofDet not) = 1 := by
-  have h : ∀ s : Bool, MathlibExt.Probability.MarkovMixing.tvDist ((ofDet id).prob s)
-      ((ofDet not).prob s) = 1 := fun s => by
-    cases s <;> norm_num [MathlibExt.Probability.MarkovMixing.tvDist, ofDet_prob, Fintype.sum_bool]
-  simp only [maxTVDist, h, ciSup_const]
+-- `go` against the policy that plays `δ_true` in `false` and the uniform vector in `true`: the
+-- distances are `0` in `false` and `1/2` in `true`, the divergences `0` and `log 2`.
+private noncomputable def goOrHalf : StochasticPolicy Bool Bool :=
+  fun s => if s then half else StdSimplex.single true
 
--- Their maximal divergence is infinite.
-example : maxKLDiv (ofDet (id : Bool → Bool)) (ofDet not) = ⊤ := by
+private theorem tvDist_go_goOrHalf (s : Bool) :
+    MathlibExt.Probability.MarkovMixing.tvDist (go.prob s) (goOrHalf.prob s) =
+      if s then 1 / 2 else 0 := by
+  cases s <;> norm_num [MathlibExt.Probability.MarkovMixing.tvDist, go, goOrHalf, ofDet,
+    StochasticPolicy.prob, half_weights, single_weights, Fintype.sum_bool]
+
+-- The maximal total variation distance is the larger value, `1/2`.
+example : maxTVDist go goOrHalf = 1 / 2 := by
+  refine le_antisymm (ciSup_le fun s => ?_) ?_
+  · rw [tvDist_go_goOrHalf]
+    split_ifs <;> norm_num
+  · simpa [tvDist_go_goOrHalf] using tvDist_le_maxTVDist go goOrHalf true
+
+-- The maximal divergence is the larger value, `log 2`.
+example : maxKLDiv go goOrHalf = ENNReal.ofReal (Real.log 2) := by
+  have htrue : klDiv (stdSimplexMeasure (go true)) (stdSimplexMeasure (goOrHalf true)) =
+      ENNReal.ofReal (Real.log 2) := klDiv_single_half
+  have hfalse : klDiv (stdSimplexMeasure (go false)) (stdSimplexMeasure (goOrHalf false)) = 0 :=
+    klDiv_self _
+  rw [maxKLDiv, iSup_bool_eq, htrue, hfalse]
+  exact max_eq_left zero_le
+
+-- Two Dirac policies that differ only in `true`: the maximal distance is `1` and the maximal
+-- divergence `∞`, their values in `true`.
+example : maxTVDist (ofDet (id : Bool → Bool)) (ofDet fun _ => false) = 1 := by
+  have h : ∀ s : Bool, MathlibExt.Probability.MarkovMixing.tvDist ((ofDet id).prob s)
+      ((ofDet fun _ => false).prob s) = if s then 1 else 0 := fun s => by
+    cases s <;> norm_num [MathlibExt.Probability.MarkovMixing.tvDist, ofDet_prob, Fintype.sum_bool]
+  refine le_antisymm (ciSup_le fun s => ?_) ?_
+  · rw [h]
+    split_ifs <;> norm_num
+  · simpa [h] using tvDist_le_maxTVDist (ofDet id) (ofDet fun _ => false) true
+
+example : maxKLDiv (ofDet (id : Bool → Bool)) (ofDet fun _ => false) = ⊤ := by
   refine top_le_iff.1 ((top_le_iff.2 ?_).trans (klDiv_le_maxKLDiv _ _ true))
   rw [klDiv_stdSimplexMeasure]
   split_ifs with h
   · have := h true (by simp [ofDet])
     simp [ofDet] at this
   · rfl
+
+-- Over an empty set of states, both maximal distances are `0`.
+example (π π' : StochasticPolicy Empty Bool) : maxTVDist π π' = 0 := by
+  simp [maxTVDist]
+
+example (π π' : StochasticPolicy Empty Bool) : maxKLDiv π π' = 0 := by
+  simp [maxKLDiv]
 
 #print axioms hasSum_visitationFrequency
 #print axioms hasSum_policyObjective
