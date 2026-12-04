@@ -36,7 +36,7 @@ $$
 
 At the boundary the second branch gives zero. Below it, extending the power formula would give nonsense: at $n=2$ and $x=-\log 4$ it gives $1$, although the event is impossible. For each **fixed** real $x$, eventually $n>e^{-x}$. The second branch then applies, and $(1+t/n)^n\to e^t$ with $t=-e^{-x}$ gives the pointwise limit $\exp(-e^{-x})$. It is continuous, so this is [convergence in distribution](../../../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md).
 
-At $x=0$, the exact value for $n=2$ is $(1-1/2)^2=1/4$; the limiting value is $e^{-1}\approx0.367879$. These are probabilities at the same normalized cutoff, not two estimates of one finite-sample probability.
+At $x=0$, the exact value for $n=2$ is $(1-1/2)^2=1/4$; the limiting value is $e^{-1}\approx0.367879$. These are probabilities at the same normalized cutoff, not two estimates of one finite-sample probability. For another occurrence of the limit, see [the slowest of independent first-passage times](../../../../Biology/systems-biology/stochastic-biochemical-dynamics/slowest-first-passage-times/gumbel-type-limit-of-the-slowest-first-passage-times.md): the largest of unit-rate exponentials is its case $k=p=0$ and $A=\lambda=1$. The direct calculation here needs none of that result's machinery.
 
 ## Contrast: a bounded parent
 
