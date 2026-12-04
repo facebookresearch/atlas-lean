@@ -28,14 +28,15 @@ prices; nothing is said at the boundary of the orthant.
 
 GS implies WGS, but not conversely: the zero excess demand function (a no-trade economy) has WGS,
 fails GS as soon as there are two goods, and clears every market at every price, so WGS does not
-make equilibrium prices unique. Both conditions are preserved by aggregation over consumers, and
-the excess demand of an economy has GS if every consumer's demand has WGS and some consumer's has
-GS.
+make equilibrium prices unique. This separates the definition in §6.1.4 from the remark there
+attributing uniqueness to WGS alone. Weak inequalities are preserved by aggregation; the excess
+demand of an economy has GS if every consumer's demand has WGS and some consumer's has GS.
 
 The equal-share (Cobb–Douglas) demand `xₗ(p) = αₗ (p · e) / pₗ` with positive shares and a
-strictly positive endowment has GS. With two goods, GS forces at most one normalized equilibrium
-price `(c, 1)`, so every run of the bracketed bisection of
-`Domains.Economics.Exchange.BracketedPriceAdjustment` converges to that same price.
+strictly positive endowment has GS. With two goods, GS gives at most one positive relative price
+`(c, 1)` that clears both markets. If a positive price bracket, continuity, endpoint signs and
+budget exhaustion hold as in `bisection_unique_of_isGrossSubstitutes`, the midpoints of every
+valid bisection sequence for that bracket converge to this price.
 
 Nothing here is a tâtonnement convergence theorem.
 
