@@ -14,8 +14,16 @@ import CSLibExt.Algorithms.Lean.DynamicProgramming.KnapsackBinarySize
 
 open Cslib.Algorithms.Lean.TimeM.Knapsack MetaMathlibExt.BitstringEncoding
 
--- Capacity eight needs four binary digits; its unary materialization has eight entries.
-example : (Computability.encodeNat 8).length = 4 ∧ (List.replicate 8 false).length = 8 := by
+-- An empty input list at capacity zero needs only the capacity's delimiter.
+example : encodeInstance [] 0 = [false] ∧
+    bitDecode (encodeInstance [] 0) = some (0, ([] : List (ℕ × ℕ))) := by decide +kernel
+
+-- A missing capacity delimiter and an unfinished frame are rejected.
+example : bitDecode (α := ℕ × List (ℕ × ℕ)) [] = none ∧
+    bitDecode (α := ℕ × List (ℕ × ℕ)) [true] = none := by decide +kernel
+
+-- The smallest power-of-two witness is a fitting item with positive weight and value.
+example : (encodeInstance [⟨1, 1⟩] 1).length = 12 ∧ (solve [⟨1, 1⟩] 1).time = 3 := by
   decide +kernel
 
 -- The representation retains positions and separates weights from values.

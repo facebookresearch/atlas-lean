@@ -19,8 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 We encode a capacity and an explicit list of (weight, value) pairs using the existing framed
 binary codecs. Even with one fixed item, the table-cell and reconstruction count of `solve`
 is not bounded by a polynomial in that word length. This is about this implementation, not a
-lower bound for all knapsack algorithms. The same binary numeral can describe the length of a
-succinct constant word whose explicit materialization is exponentially longer.
+lower bound for all knapsack algorithms.
 
 Sources: Dasgupta, Papadimitriou and Vazirani, *Algorithms*, §6.4; Williamson and Shmoys,
 *The Design of Approximation Algorithms*, §3.1 (pseudopolynomial time).
@@ -32,8 +31,8 @@ namespace Cslib.Algorithms.Lean.TimeM.Knapsack
 
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding
 
-/-- The course wire format: capacity first, then the explicit list of weight/value pairs.
-The product codec delimits its first component and the list codec delimits each entry. -/
+/-- Binary encoding of a knapsack instance: capacity first, then the explicit list of weight/value
+pairs. The product codec delimits its first component and the list codec delimits each entry. -/
 def encodeInstance (items : List Item) (capacity : ℕ) : List Bool :=
   bitEncode (capacity, items.map fun i => (i.weight, i.value))
 
@@ -51,13 +50,6 @@ theorem length_encodeInstance_unit_pow (k : ℕ) :
   change 2 * (k + 1) + 1 + 9 = _
   omega
 
-/-- Reading a binary run count is not expanding the run. For count `2^k`, the numeral has
-`k+1` bits, while materializing the indicated constant word takes `2^k` output positions. -/
-theorem binary_run_lengths (b : Bool) (k : ℕ) :
-    (Computability.encodeNat (2 ^ k)).length = k + 1 ∧
-      (List.replicate (2 ^ k) b).length = 2 ^ k := by
-  simp [BinaryNatEncoding.length_encodeNat, Nat.size_pow]
-
 /-- For the singleton unit item at capacity `2^k`, the table computes `2^k+1` cells and
 inspects one row to reconstruct the solution. -/
 theorem solve_time_unit_pow (k : ℕ) :
@@ -73,20 +65,28 @@ private theorem eventually_mul_pow_lt_two_pow (C d : ℕ) :
   rw [← mul_div_assoc, div_lt_iff₀ (by positivity), one_mul] at hk
   exact_mod_cast hk
 
-/-- No polynomially bounded function of the encoded length bounds the counted execution of
-this dense DP on every instance. The failure already occurs on the one-item family. -/
-theorem not_polynomiallyBounded_solve_time :
-    ¬ ∃ f : ℕ → ℕ, Cslib.PolynomiallyBounded f ∧ ∀ (items : List Item) (W : ℕ),
-        (solve items W).time ≤ f (encodeInstance items W).length := by
+/-- Already for one item with weight and value one and capacities `2^k`, no polynomially bounded
+function of the encoded bit length bounds the dense solver's cell and reconstruction ticks. -/
+theorem not_polynomiallyBounded_solve_time_unit_pow :
+    ¬ ∃ f : ℕ → ℕ, Cslib.PolynomiallyBounded f ∧ ∀ k : ℕ,
+      (solve [⟨1, 1⟩] (2 ^ k)).time ≤ f (encodeInstance [⟨1, 1⟩] (2 ^ k)).length := by
   rintro ⟨f, hf, htime⟩
   obtain ⟨c, d, hbound⟩ := Cslib.polynomiallyBounded_iff_le.mp hf
   obtain ⟨k, hk, hlarge⟩ := (Filter.eventually_ge_atTop 1 |>.and
     (eventually_mul_pow_lt_two_pow (c * 15 ^ d) d)).exists
-  have ht := (htime [⟨1, 1⟩] (2 ^ k)).trans (hbound _)
+  have ht := (htime k).trans (hbound _)
   rw [solve_time_unit_pow, length_encodeInstance_unit_pow] at ht
   have hsize : 2 * k + 12 + 1 ≤ 15 * k := by omega
   have hu := Nat.mul_le_mul_left c (Nat.pow_le_pow_left hsize d)
   rw [mul_pow, ← Nat.mul_assoc] at hu
   omega
+
+/-- No polynomially bounded function of the encoded length bounds the counted execution of
+this dense DP on every instance. -/
+theorem not_polynomiallyBounded_solve_time :
+    ¬ ∃ f : ℕ → ℕ, Cslib.PolynomiallyBounded f ∧ ∀ (items : List Item) (W : ℕ),
+        (solve items W).time ≤ f (encodeInstance items W).length := by
+  rintro ⟨f, hf, htime⟩
+  exact not_polynomiallyBounded_solve_time_unit_pow ⟨f, hf, fun k => htime _ (2 ^ k)⟩
 
 end Cslib.Algorithms.Lean.TimeM.Knapsack
