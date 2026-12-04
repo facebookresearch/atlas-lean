@@ -1356,7 +1356,6 @@ private theorem clamp_mem_planeFree {obs : List Poly} {R : ℝ}
         unfold clamp01 at h
         rw [hmin, hmax, abs_of_nonneg hc] at h
         exact absurd h (lt_irrefl c)
-  unfold planeFree
   intro hmem
   obtain ⟨P, hPobs, hPreg⟩ := (hmem_iff obs _).mp hmem
   have h4 : (4 * R + 4) / 4 = R + 1 := by ring
