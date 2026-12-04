@@ -29,7 +29,8 @@ breakpoint along paths of even rank) turns this into a Büchi condition.
 
 * `Cslib.Automata.NA.Buchi.RankState`: the states of the complement for a rank bound `N`: a
   support, an obligation set and a level ranking with values in `{0, …, N}`.
-* `Cslib.Automata.NA.Buchi.rankComplement`: the complement automaton for a rank bound `N`.
+* `Cslib.Automata.NA.Buchi.rankComplement`: the complement automaton for a rank bound `N` (a
+  complement of `a` when the states of `a` form a finite type with `n` elements and `2 * n ≤ N`).
 
 ## Main results
 
@@ -47,12 +48,13 @@ so they are eventually constant, and the constant is even if the run visits acce
 infinitely often; the run then stays in the obligation sets from the next breakpoint on, so no
 later breakpoint is reached.
 
-If `a` rejects the word, the ranks come from Kupferman and Vardi's pruning of the run DAG
-(vertices `(q, l)`, a state reachable at time `l`): it removes alternately the finite vertices
-(all vertices they reach lie below some level) and the safe ones (they reach no accepting vertex),
-and the rank of a vertex is the step at which it is removed. A vertex that is not finite has a
-successor that is not finite (a finitely branching König step), so if vertices remain after
-removing the finite ones but none of them is safe, `a` accepts the word. Hence, while vertices
+If `a`, with finitely many states, rejects the word, the ranks come from Kupferman and Vardi's
+pruning of the run DAG (vertices `(q, l)`, a state reachable at time `l`): it removes alternately
+the finite vertices (all vertices they reach lie below some level) and the safe ones (they reach
+no accepting vertex), and the rank of a vertex is the step at which it is removed. A vertex that
+is not finite has a successor that is not finite (König's step, as there are finitely many
+states), so if vertices remain after removing the finite ones but none of them is safe, `a`
+accepts the word. Hence, while vertices
 remain, each round of two steps removes a vertex from every level beyond some point, and ranks
 `0, …, 2n` suffice. The ranks and the induced obligation sets form an accepting run of the
 complement: if the obligation sets were eventually never empty, the largest rank in them would be
@@ -100,7 +102,7 @@ instance {N : ℕ} [Fintype State] [DecidableEq State] : Fintype (RankState Stat
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
--- The number of states of the complement: `2 ^ n * 2 ^ n * (N + 1) ^ n`.
+-- The number of states of the complement: `2 ^ n * 2 ^ n * (N + 1) ^ n` for `n` states.
 theorem card_rankState [Fintype State] [DecidableEq State] (N : ℕ) :
     Fintype.card (RankState State N) =
       2 ^ Fintype.card State * 2 ^ Fintype.card State * (N + 1) ^ Fintype.card State := by
@@ -211,9 +213,10 @@ namespace RankComplement
 
 variable (a : Buchi State Symbol) (xs : ωSequence Symbol)
 
--- The vertex `(q, l)` of the run DAG of `a` on `xs`: some run prefix is at `q` at time `l`.
+-- The vertex `(q, l)` of the run DAG of `a` on `xs`: the first `l` letters of `xs` lead from a
+-- start state to `q`.
 private def Reachable (v : State × ℕ) : Prop :=
-  ∃ p : ℕ → State, p 0 ∈ a.start ∧ (∀ i < v.2, a.Tr (p i) (xs i) (p (i + 1))) ∧ p v.2 = v.1
+  ∃ s ∈ a.start, a.MTr s (xs.extract 0 v.2) v.1
 
 -- An edge of the run DAG between two vertices of `G`.
 private def Edge (G : Set (State × ℕ)) (u v : State × ℕ) : Prop :=
@@ -223,8 +226,9 @@ private def Edge (G : Set (State × ℕ)) (u v : State × ℕ) : Prop :=
 private abbrev Reach (G : Set (State × ℕ)) : State × ℕ → State × ℕ → Prop :=
   Relation.ReflTransGen (Edge a xs G)
 
--- Kupferman and Vardi's finite (endangered) vertices: all vertices reachable inside `G` lie
--- below some level.
+-- Finite vertices: all vertices reachable inside `G` lie below some level. For finitely many
+-- states these are Kupferman and Vardi's endangered vertices, which reach only finitely many
+-- vertices inside `G`.
 private def IsFin (G : Set (State × ℕ)) (v : State × ℕ) : Prop :=
   ∃ L, ∀ u, Reach a xs G v u → u.2 < L
 
@@ -248,18 +252,11 @@ variable {a xs}
 
 private theorem Reachable.succ {v : State × ℕ} (hv : Reachable a xs v) {q' : State}
     (h : a.Tr v.1 (xs v.2) q') : Reachable a xs (q', v.2 + 1) := by
-  obtain ⟨p, hp0, hpt, hpv⟩ := hv
-  refine ⟨Function.update p (v.2 + 1) q', ?_, fun i hi => ?_, by simp⟩
-  · rw [Function.update_of_ne (by omega)]
-    exact hp0
-  · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
-      exact hpt i hi
-    · rw [Function.update_of_ne (by omega), Function.update_self, hpv]
-      exact h
+  obtain ⟨s, hs, hm⟩ := hv
+  exact ⟨s, hs, by rw [ωSequence.extract_succ_right (Nat.zero_le _)]; exact LTS.MTr.stepR _ hm h⟩
 
 private theorem reachable_zero {q : State} (hq : q ∈ a.start) : Reachable a xs (q, 0) :=
-  ⟨fun _ => q, hq, fun _ hi => absurd hi (Nat.not_lt_zero _), rfl⟩
+  ⟨q, hq, by rw [ωSequence.extract_eq_nil]; exact LTS.MTr.refl⟩
 
 private theorem Reach.mem {G : Set (State × ℕ)} {u v : State × ℕ} (hu : u ∈ G)
     (h : Reach a xs G u v) : v ∈ G := by
@@ -330,8 +327,8 @@ private theorem exists_reach_pruneFin [Finite State] {G : Set (State × ℕ)} {v
     obtain ⟨w, hw⟩ := exists_edge_pruneFin (Reach.mem hv hvu)
     exact ⟨w, hvu.tail hw, by rw [hw.2.2.1, hu]; omega⟩
 
--- If every vertex of `H` has a successor in `H` and reaches an accepting vertex inside `H`,
--- then `a` accepts `xs`.
+-- If `H` is a nonempty set of vertices of the run DAG, each with a successor in `H` and reaching
+-- an accepting vertex inside `H`, then `a` accepts `xs`.
 private theorem mem_language_of_forall_not_isFree {H : Set (State × ℕ)}
     (hH : ∀ v ∈ H, Reachable a xs v) (hsucc : ∀ v ∈ H, ∃ w, Edge a xs H v w)
     (hnf : ∀ v ∈ H, ¬IsFree a xs H v) {v₀ : State × ℕ} (hv₀ : v₀ ∈ H) : xs ∈ language a := by
@@ -394,45 +391,22 @@ private theorem mem_language_of_forall_not_isFree {H : Set (State × ℕ)}
       · exact ⟨j, le_rfl, hdist0 _ (hseq_mem j) h0⟩
       · obtain ⟨j', hj', hacc⟩ := ih (j + 1) (by rw [hseq_succ]; omega)
         exact ⟨j', by omega, hacc⟩
-  -- prepend a run prefix reaching `v₀`
-  obtain ⟨p, hp0, hpt, hpv⟩ := hH v₀ hv₀
-  let rs : ℕ → State := fun i => if i < v₀.2 then p i else (seq (i - v₀.2)).1
-  refine ⟨⟨rs⟩, ⟨?_, fun i => ?_⟩, ?_⟩
-  · change rs 0 ∈ a.start
-    by_cases h : 0 < v₀.2
-    · rw [show rs 0 = p 0 from ite_eq_left h]
-      exact hp0
-    · have h0 : v₀.2 = 0 := by omega
-      rw [show rs 0 = (seq (0 - v₀.2)).1 from ite_eq_right h, Nat.zero_sub]
-      change v₀.1 ∈ a.start
-      rw [← hpv, h0]
-      exact hp0
-  · change a.Tr (rs i) (xs i) (rs (i + 1))
-    by_cases h1 : i + 1 < v₀.2
-    · rw [show rs i = p i from ite_eq_left (show i < v₀.2 by omega),
-        show rs (i + 1) = p (i + 1) from ite_eq_left h1]
-      exact hpt i (by omega)
-    · by_cases h2 : i + 1 = v₀.2
-      · have hri1 : rs (i + 1) = p (i + 1) := by
-          rw [show rs (i + 1) = (seq (i + 1 - v₀.2)).1 from ite_eq_right h1,
-            show i + 1 - v₀.2 = 0 by omega, h2, hpv]
-          rfl
-        rw [show rs i = p i from ite_eq_left (show i < v₀.2 by omega), hri1]
-        exact hpt i (by omega)
-      · rw [show rs i = (seq (i - v₀.2)).1 from ite_eq_right (show ¬i < v₀.2 by omega),
-          show rs (i + 1) = (seq (i + 1 - v₀.2)).1 from ite_eq_right h1]
-        have e := (hseq_edge (i - v₀.2)).2.2.2
-        rw [hseq_level, show v₀.2 + (i - v₀.2) = i by omega,
-          show i - v₀.2 + 1 = i + 1 - v₀.2 by omega] at e
-        exact e
-  · rw [Filter.frequently_atTop]
-    intro i
-    obtain ⟨j', hj', hacc⟩ := hseq_acc _ i le_rfl
-    refine ⟨v₀.2 + j', by omega, ?_⟩
-    change rs (v₀.2 + j') ∈ a.accept
-    rw [show rs (v₀.2 + j') = (seq (v₀.2 + j' - v₀.2)).1 from
-      ite_eq_right (show ¬v₀.2 + j' < v₀.2 by omega), Nat.add_sub_cancel_left]
-    exact hacc
+  -- prepend a run prefix reaching `v₀` (`LTS.OmegaExecution.append`)
+  obtain ⟨s, hs, hm⟩ := hH v₀ hv₀
+  have htail : a.OmegaExecution (⟨fun j => (seq j).1⟩ : ωSequence State) (xs.drop v₀.2) := by
+    intro j
+    have e := (hseq_edge j).2.2.2
+    rw [hseq_level] at e
+    simpa [ωSequence.get_drop] using e
+  obtain ⟨ss, hss, hss0, -, hssd⟩ := LTS.OmegaExecution.append hm htail rfl
+  rw [ωSequence.append_extract_drop] at hss
+  refine ⟨ss, ⟨hss0 ▸ hs, hss⟩, Filter.frequently_atTop.2 fun i => ?_⟩
+  obtain ⟨j', hj', hacc⟩ := hseq_acc _ i le_rfl
+  refine ⟨v₀.2 + j', by omega, ?_⟩
+  have h := congrArg (fun t : ωSequence State => t j') hssd
+  simp only [ωSequence.get_drop, ωSequence.length_extract, Nat.sub_zero] at h
+  rw [h]
+  exact hacc
 
 -- The states of level `l` of a set of vertices.
 open Classical in
@@ -465,8 +439,9 @@ private theorem reachable_of_mem_stage {r : ℕ} {v : State × ℕ} (hv : v ∈ 
     Reachable a xs v :=
   stage_antitone (Nat.zero_le r) hv
 
--- For a set `G` of vertices of the run DAG: if `a` rejects `xs` and some vertex of `G` is not
--- finite in `G`, then some vertex that is not finite in `G` is safe in the dag of those vertices.
+-- For finitely many states, and a set `G` of vertices of the run DAG: if `a` rejects `xs` and some
+-- vertex of `G` is not finite in `G`, then some vertex that is not finite in `G` is safe in the dag
+-- of those vertices.
 private theorem exists_isFree [Finite State] (hrej : xs ∉ language a) {G : Set (State × ℕ)}
     (hG : ∀ v ∈ G, Reachable a xs v) {v : State × ℕ} (hv : v ∈ pruneFin a xs G) :
     ∃ u ∈ pruneFin a xs G, IsFree a xs (pruneFin a xs G) u := by
@@ -475,8 +450,8 @@ private theorem exists_isFree [Finite State] (hrej : xs ∉ language a) {G : Set
   exact hrej (mem_language_of_forall_not_isFree (fun u (hu : u ∈ pruneFin a xs G) => hG u hu.1)
     (fun u hu => exists_edge_pruneFin hu) hcon hv)
 
--- Kupferman and Vardi's Lemma 3.2: if `a` rejects `xs`, then beyond some level the levels of
--- `G_{2i}` have at most `n - i` vertices.
+-- For finitely many states, `n` of them: if `a` rejects `xs`, then beyond some level the levels
+-- of `G_{2i}` have at most `n - i` vertices (Kupferman and Vardi's Lemma 3.2).
 private theorem card_level_stage_le [Fintype State] (hrej : xs ∉ language a) (i : ℕ) :
     ∃ l₀, ∀ l ≥ l₀, (level (stage a xs (2 * i)) l).card ≤ Fintype.card State - i := by
   induction i with
@@ -516,7 +491,8 @@ private theorem card_level_stage_le [Fintype State] (hrej : xs ∉ language a) (
         exact fun h => hne _ h.1
       simp [this]
 
--- Kupferman and Vardi's Corollary 3.3: if `a` rejects `xs`, then `G_{2n+1}` is empty.
+-- For finitely many states, `n` of them: if `a` rejects `xs`, then `G_{2n+1}` is empty (Kupferman
+-- and Vardi's Corollary 3.3).
 private theorem stage_eq_empty [Fintype State] (hrej : xs ∉ language a) :
     stage a xs (2 * Fintype.card State + 1) = ∅ := by
   obtain ⟨l₀, hl₀⟩ := card_level_stage_le hrej (Fintype.card State)
@@ -575,7 +551,8 @@ private theorem rank_le [Fintype State] (hrej : xs ∉ language a) (v : State ×
   rw [rank, dite_eq_left h]
   exact Nat.find_min' h (by rw [stage_eq_empty hrej]; exact Set.notMem_empty v)
 
--- If `a` rejects `xs`, odd ranks go to safe vertices, which are not accepting.
+-- For finitely many states: if `a` rejects `xs`, odd ranks go to safe vertices, which are not
+-- accepting.
 private theorem notMem_accept_of_not_even_rank [Finite State] (hrej : xs ∉ language a)
     {v : State × ℕ} (hv : Reachable a xs v) (hodd : ¬Even (rank a xs v)) : v.1 ∉ a.accept := by
   have h1 := mem_stage_of_le_rank hrej hv le_rfl
@@ -586,7 +563,7 @@ private theorem notMem_accept_of_not_even_rank [Finite State] (hrej : xs ∉ lan
     exact h2 ⟨h1, hnf⟩
   exact hfree v Relation.ReflTransGen.refl
 
--- If `a` rejects `xs`, a vertex of even rank `r` is finite in `G_r`.
+-- For finitely many states: if `a` rejects `xs`, a vertex of even rank `r` is finite in `G_r`.
 private theorem isFin_of_even_rank [Finite State] (hrej : xs ∉ language a)
     {v : State × ℕ} (hv : Reachable a xs v) (heven : Even (rank a xs v)) :
     IsFin a xs (stage a xs (rank a xs v)) v := by
@@ -596,7 +573,8 @@ private theorem isFin_of_even_rank [Finite State] (hrej : xs ∉ language a)
   by_contra hnf
   exact h2 ⟨h1, hnf⟩
 
--- Kupferman and Vardi's Lemma 3.5: if `a` rejects `xs`, ranks never increase along edges.
+-- For finitely many states: if `a` rejects `xs`, ranks never increase along edges (Kupferman and
+-- Vardi's Lemma 3.5).
 private theorem rank_succ_le [Finite State] (hrej : xs ∉ language a) {v : State × ℕ}
     (hv : Reachable a xs v) {q' : State} (h : a.Tr v.1 (xs v.2) q') :
     rank a xs (q', v.2 + 1) ≤ rank a xs v := by
@@ -634,9 +612,10 @@ private theorem mem_owingSeq_succ [Fintype State] {l : ℕ} {q' : State} :
       (owingSeq a xs l = ∅ ∨ ∃ q ∈ owingSeq a xs l, a.Tr q (xs l) q') := by
   simp [owingSeq]
 
--- If `a` rejects `xs`, the obligation sets become empty infinitely often: otherwise the largest
--- rank `μ` in them is eventually constant and even, and the vertices of rank `μ` form arbitrarily
--- long chains inside `G_μ` from finitely many vertices that are finite in `G_μ`.
+-- For finitely many states: if `a` rejects `xs`, the obligation sets become empty infinitely
+-- often. Otherwise the largest rank `μ` in them is eventually constant and even, and the vertices
+-- of rank `μ` form arbitrarily long chains inside `G_μ` from finitely many vertices that are finite
+-- in `G_μ`.
 private theorem frequently_owingSeq_eq_empty [Fintype State] (hrej : xs ∉ language a) :
     ∃ᶠ l in atTop, owingSeq a xs l = ∅ := by
   classical
