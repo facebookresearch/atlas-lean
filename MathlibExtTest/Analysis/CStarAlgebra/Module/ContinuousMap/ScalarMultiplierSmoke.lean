@@ -44,8 +44,8 @@ example {X : Type uX} [TopologicalSpace X] [CompactSpace X]
     {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [SMul (C(X, B))ᵐᵒᵖ E] [CStarModule (C(X, B))ᵐᵒᵖ E] [CompleteSpace E] (x : E) :
     starAlgHom (B := B) (E := E) (1 : C(X, ℂ)) x = x := by
-  change operator (1 : C(X, ℂ)) x = x
-  rw [operator_apply, apply_one]
+  change operator (B := B) (1 : C(X, ℂ)) x = x
+  rw [operator_apply (B := B), apply_one (B := B)]
 
 /-- The concrete two-point base has its discrete topology. -/
 private instance twoPointTopology : TopologicalSpace (Fin 2) := ⊥
@@ -79,58 +79,58 @@ private def scalars : C(Fin 2, ℂ) := pair Complex.I 2
 /-- In the canonical self-module, the constructed action has its expected pointwise value. -/
 private theorem operator_apply_at {X : Type uX} [TopologicalSpace X] [CompactSpace X]
     {B : Type uB} [NonUnitalCStarAlgebra B] (f : C(X, ℂ)) (v : C(X, B)) (s : X) :
-    operator f v s = f s • v s := by
-  rw [operator_apply]
-  suffices h : apply f v = coefficientWeight f v by
-    simpa only [coefficientWeight_apply] using congrArg (fun w : C(X, B) => w s) h
+    operator (B := B) f v s = f s • v s := by
+  rw [operator_apply (B := B)]
+  suffices h : apply (B := B) f v = coefficientWeight (B := B) f v by
+    simpa only [coefficientWeight_apply (B := B)] using congrArg (fun w : C(X, B) => w s) h
   apply CStarModule.ext_rightInner (B := C(X, B))
   intro z
   apply _root_.ContinuousMap.ext
   intro t
-  rw [rightInner_apply]
+  rw [rightInner_apply (B := B)]
   simp only [CStarModule.Right.rightInner_self, _root_.ContinuousMap.mul_apply,
-    _root_.ContinuousMap.star_apply, coefficientWeight_apply]
+    _root_.ContinuousMap.star_apply, coefficientWeight_apply (B := B)]
   exact (mul_smul_comm _ _ _).symm
 
 -- This accepts every nonunital coefficient algebra, with no separability assumption.
 example {B : Type uB} [NonUnitalCStarAlgebra B] (b c : B) :
-    operator scalars (pair b c) 0 = Complex.I • b ∧
-      operator scalars (pair b c) 1 = (2 : ℂ) • c := by
-  constructor <;> rw [operator_apply_at] <;> simp [scalars, pair]
+    operator (B := B) scalars (pair b c) 0 = Complex.I • b ∧
+      operator (B := B) scalars (pair b c) 1 = (2 : ℂ) • c := by
+  constructor <;> rw [operator_apply_at (B := B)] <;> simp [scalars, pair]
 
 -- The actual star of the represented operator conjugates I, rather than leaving it fixed.
 example :
     (star (starAlgHom (B := ℂ) (E := C(Fin 2, ℂ)) scalars)) (pair (1 + Complex.I) 2) 0 =
       1 - Complex.I ∧
     (star (starAlgHom (B := ℂ) (E := C(Fin 2, ℂ)) scalars)) (pair (1 + Complex.I) 2) 1 = 4 := by
-  change (star (operator scalars)) (pair (1 + Complex.I) (2 : ℂ)) 0 = 1 - Complex.I ∧
-    (star (operator scalars)) (pair (1 + Complex.I) (2 : ℂ)) 1 = 4
-  rw [operator_star]
-  constructor <;> rw [operator_apply_at] <;>
+  change (star (operator (B := ℂ) scalars)) (pair (1 + Complex.I) (2 : ℂ)) 0 = 1 - Complex.I ∧
+    (star (operator (B := ℂ) scalars)) (pair (1 + Complex.I) (2 : ℂ)) 1 = 4
+  rw [operator_star (B := ℂ)]
+  constructor <;> rw [operator_apply_at (B := ℂ)] <;>
     norm_num [scalars, pair, smul_eq_mul, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
 
 -- Compute the Gram values from the actual output vectors, not from a supplied Gram law.
 example :
     CStarModule.rightInner (B := C(Fin 2, ℂ))
-        (operator scalars (pair (1 + Complex.I) 2))
-        (operator scalars (pair (1 + Complex.I) 2)) 0 = 2 ∧
+        (operator (B := ℂ) scalars (pair (1 + Complex.I) 2))
+        (operator (B := ℂ) scalars (pair (1 + Complex.I) 2)) 0 = 2 ∧
       CStarModule.rightInner (B := C(Fin 2, ℂ))
-        (operator scalars (pair (1 + Complex.I) 2))
-        (operator scalars (pair (1 + Complex.I) 2)) 1 = 16 := by
+        (operator (B := ℂ) scalars (pair (1 + Complex.I) 2))
+        (operator (B := ℂ) scalars (pair (1 + Complex.I) 2)) 1 = 16 := by
   constructor <;>
     simp only [CStarModule.Right.rightInner_self, _root_.ContinuousMap.mul_apply,
-      _root_.ContinuousMap.star_apply, operator_apply_at] <;>
+      _root_.ContinuousMap.star_apply, operator_apply_at (B := ℂ)] <;>
     norm_num [scalars, pair, smul_eq_mul, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
 
 -- The unchanged supremum norm sees the second point and gives exactly 2.
-example : ‖operator scalars (pair (1 : ℂ) Complex.I)‖ = 2 := by
+example : ‖operator (B := ℂ) scalars (pair (1 : ℂ) Complex.I)‖ = 2 := by
   apply le_antisymm
   · apply (_root_.ContinuousMap.norm_le _ (by norm_num : (0 : ℝ) ≤ 2)).2
     intro s
-    rw [operator_apply_at]
+    rw [operator_apply_at (B := ℂ)]
     fin_cases s <;> norm_num [scalars, pair, norm_smul, Complex.norm_I]
-  · have h := (operator scalars (pair (1 : ℂ) Complex.I)).norm_coe_le_norm (1 : Fin 2)
-    rw [operator_apply_at] at h
+  · have h := (operator (B := ℂ) scalars (pair (1 : ℂ) Complex.I)).norm_coe_le_norm (1 : Fin 2)
+    rw [operator_apply_at (B := ℂ)] at h
     simpa [scalars, pair, norm_smul, Complex.norm_I] using h
 
 /-- Standard matrix units in the stock operator-norm C-star matrix algebra. -/
@@ -139,18 +139,20 @@ private def matrixUnit (i j : Fin 2) : CStarMatrix (Fin 2) (Fin 2) ℂ :=
 
 -- e01·e10 is e00, whereas reversing the product gives e11.
 example :
-    operator scalars (pair (matrixUnit 0 1) (matrixUnit 1 0) <•
+    operator (B := CStarMatrix (Fin 2) (Fin 2) ℂ) scalars (pair (matrixUnit 0 1) (matrixUnit 1 0) <•
         pair (matrixUnit 1 0) (matrixUnit 0 1)) 0 0 0 = Complex.I ∧
-      operator scalars (pair (matrixUnit 0 1) (matrixUnit 1 0) <•
+      operator (B := CStarMatrix (Fin 2) (Fin 2) ℂ) scalars
+        (pair (matrixUnit 0 1) (matrixUnit 1 0) <•
         pair (matrixUnit 1 0) (matrixUnit 0 1)) 0 1 1 = 0 ∧
-      operator scalars (pair (matrixUnit 0 1) (matrixUnit 1 0) <•
+      operator (B := CStarMatrix (Fin 2) (Fin 2) ℂ) scalars
+        (pair (matrixUnit 0 1) (matrixUnit 1 0) <•
         pair (matrixUnit 1 0) (matrixUnit 0 1)) 1 1 1 = 2 := by
   constructor
-  · rw [operator_apply_at]
+  · rw [operator_apply_at (B := CStarMatrix (Fin 2) (Fin 2) ℂ)]
     norm_num [CStarModule.Right.right_smul_self, _root_.ContinuousMap.mul_apply,
       scalars, pair, matrixUnit, CStarMatrix.smul_apply, CStarMatrix.mul_apply,
       Matrix.single_apply, Fin.sum_univ_two]
-  · constructor <;> rw [operator_apply_at] <;>
+  · constructor <;> rw [operator_apply_at (B := CStarMatrix (Fin 2) (Fin 2) ℂ)] <;>
       norm_num [CStarModule.Right.right_smul_self, _root_.ContinuousMap.mul_apply,
         scalars, pair, matrixUnit, CStarMatrix.smul_apply, CStarMatrix.mul_apply,
         Matrix.single_apply, Fin.sum_univ_two]
@@ -170,23 +172,24 @@ private def c0Spike : C₀(ℕ, ℂ) where
     exact tendsto_const_nhds.congr' heq.symm
 
 example :
-    operator scalars (pair c0Spike ((2 : ℂ) • c0Spike)) 0 0 = Complex.I ∧
-      operator scalars (pair c0Spike ((2 : ℂ) • c0Spike)) 1 0 = 4 ∧
-      operator scalars (pair c0Spike ((2 : ℂ) • c0Spike)) 0 1 = 0 := by
+    operator (B := C₀(ℕ, ℂ)) scalars (pair c0Spike ((2 : ℂ) • c0Spike)) 0 0 = Complex.I ∧
+      operator (B := C₀(ℕ, ℂ)) scalars (pair c0Spike ((2 : ℂ) • c0Spike)) 1 0 = 4 ∧
+      operator (B := C₀(ℕ, ℂ)) scalars (pair c0Spike ((2 : ℂ) • c0Spike)) 0 1 = 0 := by
   constructor
-  · rw [operator_apply_at]
+  · rw [operator_apply_at (B := C₀(ℕ, ℂ))]
     norm_num [scalars, pair, c0Spike, smul_eq_mul]
-  · constructor <;> rw [operator_apply_at] <;> norm_num [scalars, pair, c0Spike, smul_eq_mul]
+  · constructor <;> rw [operator_apply_at (B := C₀(ℕ, ℂ))] <;>
+      norm_num [scalars, pair, c0Spike, smul_eq_mul]
 
 -- The coefficient algebra of bounded sequences has no finite-dimensional or separability input.
 example :
-    operator scalars
+    operator (B := ℕ →ᵇ ℂ) scalars
         (_root_.ContinuousMap.const (Fin 2) (BoundedContinuousFunction.const ℕ Complex.I))
         0 100 = -1 ∧
-      operator scalars
+      operator (B := ℕ →ᵇ ℂ) scalars
         (_root_.ContinuousMap.const (Fin 2) (BoundedContinuousFunction.const ℕ Complex.I)) 1 100 =
         2 * Complex.I := by
-  constructor <;> rw [operator_apply_at] <;>
+  constructor <;> rw [operator_apply_at (B := ℕ →ᵇ ℂ)] <;>
     norm_num [scalars, pair, smul_eq_mul, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
 
 -- Zero coefficients support the unital scalar representation on their zero self-module.

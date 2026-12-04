@@ -42,45 +42,47 @@ variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- The scalar-function operator with the conjugated function as its adjoint. -/
 def operator (f : C(X, ℂ)) : CStarModule.AdjointableOperator.End (C(X, B)) E where
-  toContinuousLinearMap := continuousLinearMap f
-  adjoint := continuousLinearMap (star f)
+  toContinuousLinearMap := continuousLinearMap (B := B) f
+  adjoint := continuousLinearMap (B := B) (star f)
   isAdjointPair' := (CStarModule.AdjointableOperator.isAdjointPair_iff_adjoint_inner _ _).2 (by
     intro x y
     apply _root_.ContinuousMap.ext
     intro s
-    exact (rightInner_apply_left f x y s).trans (rightInner_apply (star f) y x s).symm)
+    exact (rightInner_apply_left (B := B) f x y s).trans (rightInner_apply (B := B)
+      (star f) y x s).symm)
 
 /-- The operator acts by the factorization-independent scalar-function action. -/
-theorem operator_apply (f : C(X, ℂ)) (x : E) : operator f x = apply f x := rfl
+theorem operator_apply (f : C(X, ℂ)) (x : E) : operator (B := B) f x = apply (B := B) f x := rfl
 
 /-- The operator commutes with the given right coefficient action. -/
 theorem operator_right_smul (f : C(X, ℂ)) (x : E) (b : (C(X, B))) :
-    operator f (x <• b) = operator f x <• b := apply_right_smul f x b
+    operator (B := B) f (x <• b) = operator (B := B) f x <• b := apply_right_smul (B := B) f x b
 
 /-- The operator satisfies the scalar-function supremum-norm bound on each vector. -/
-theorem operator_vector_norm_le (f : C(X, ℂ)) (x : E) : ‖operator f x‖ ≤ ‖f‖ * ‖x‖ :=
-  norm_apply_le f x
+theorem operator_vector_norm_le (f : C(X, ℂ)) (x : E) : ‖operator (B := B) f x‖ ≤ ‖f‖ * ‖x‖ :=
+  norm_apply_le (B := B) f x
 
 /-- The adjoint operator corresponds to scalar-function conjugation. -/
-theorem operator_star (f : C(X, ℂ)) : star (operator (E := E) f) = operator (E := E) (star f) := by
+theorem operator_star (f : C(X, ℂ)) : star (operator (B := B) (E := E) f) = operator
+  (B := B) (E := E) (star f) := by
   ext x
   rfl
 
 /-- The scalar-function representation on the given right module. -/
 def starAlgHom : C(X, ℂ) →⋆ₐ[ℂ] CStarModule.AdjointableOperator.End (C(X, B)) E where
-  toFun := operator
+  toFun := operator (B := B)
   map_zero' := by
     ext x
-    change apply (0 : C(X, ℂ)) x = 0
+    change apply (B := B) (0 : C(X, ℂ)) x = 0
     simpa only [zero_smul] using
-      (apply_function_smul (E := E) (0 : ℂ) (1 : C(X, ℂ)) x)
-  map_one' := by ext x; exact apply_one x
-  map_mul' f g := by ext x; exact apply_function_mul f g x
-  map_add' f g := by ext x; exact apply_function_add f g x
-  map_star' f := (operator_star f).symm
+      (apply_function_smul (B := B) (E := E) (0 : ℂ) (1 : C(X, ℂ)) x)
+  map_one' := by ext x; exact apply_one (B := B) x
+  map_mul' f g := by ext x; exact apply_function_mul (B := B) f g x
+  map_add' f g := by ext x; exact apply_function_add (B := B) f g x
+  map_star' f := (operator_star (B := B) f).symm
   commutes' c := by
     ext x
-    rw [operator_apply, CStarModule.AdjointableOperator.algebraMap_apply]
-    rw [Algebra.algebraMap_eq_smul_one, apply_function_smul, apply_one]
+    rw [operator_apply (B := B), CStarModule.AdjointableOperator.algebraMap_apply]
+    rw [Algebra.algebraMap_eq_smul_one, apply_function_smul (B := B), apply_one (B := B)]
 
 end CStarModule.ContinuousMap.ScalarMultiplier

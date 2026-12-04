@@ -41,30 +41,52 @@ private def binaryBoundFactorSeminorm : ∀ i, Seminorm 𝕜 (BinaryFactors E F 
   | .inl _ => p.comp (ULift.moduleEquiv : ULift.{uF} E ≃ₗ[𝕜] E).toLinearMap
   | .inr _ => q.comp (ULift.moduleEquiv : ULift.{uE} F ≃ₗ[𝕜] F).toLinearMap
 
-private instance binaryBoundFactorGroup :
+private def binaryBoundFactorGroup :
     ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) := fun i =>
   AddGroupSeminorm.toSeminormedAddCommGroup
     (binaryBoundFactorSeminorm 𝕜 E F p q i).toAddGroupSeminorm
-attribute [local instance] binaryBoundFactorGroup
 
-private instance binaryBoundFactorSpace : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) := fun i =>
-  { toModule := binaryFactorsModule 𝕜 E F i
-    norm_smul_le := fun c v => (map_smul_eq_mul (binaryBoundFactorSeminorm 𝕜 E F p q i) c v).le }
-attribute [local instance] binaryBoundFactorSpace
+private def binaryBoundFactorSpace :
+    letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
+      binaryBoundFactorGroup 𝕜 E F p q
+    ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) := by
+  letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
+    binaryBoundFactorGroup 𝕜 E F p q
+  exact fun i =>
+    { toModule := binaryFactorsModule 𝕜 E F i
+      norm_smul_le := fun c v =>
+        (map_smul_eq_mul (binaryBoundFactorSeminorm 𝕜 E F p q i) c v).le }
 
 private theorem binaryBound_norm_product (m : ∀ i, BinaryFactors E F i) :
+    letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
+      binaryBoundFactorGroup 𝕜 E F p q
     (∏ i, ‖m i‖) = p (m (.inl ())).down * q (m (.inr ())).down := by
+  letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
+    binaryBoundFactorGroup 𝕜 E F p q
   rw [Fintype.prod_sum_type]
   change (∏ u : Unit, p (m (.inl u)).down) * (∏ u : Unit, q (m (.inr u)).down) = _
   simp only [Fintype.prod_unique]
 
 private theorem binaryBound_seminorm_eq_norm (z : E ⊗[𝕜] F) :
-    seminorm 𝕜 E F p q z = ‖binaryPiEquiv 𝕜 E F z‖ := rfl
+    letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
+      binaryBoundFactorGroup 𝕜 E F p q
+    letI : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) :=
+      binaryBoundFactorSpace 𝕜 E F p q
+    seminorm 𝕜 E F p q z = ‖binaryPiEquiv 𝕜 E F z‖ := by
+  letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
+    binaryBoundFactorGroup 𝕜 E F p q
+  letI : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) :=
+    binaryBoundFactorSpace 𝕜 E F p q
+  rfl
 
 /-- For a nontrivially normed field, arbitrary modules E,F and seminorms p,q,
 the projective seminorm of a pure tensor is at most p(a)q(b). -/
 theorem seminorm_tmul_le (a : E) (b : F) :
     seminorm 𝕜 E F p q (a ⊗ₜ[𝕜] b) ≤ p a * q b := by
+  letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
+    binaryBoundFactorGroup 𝕜 E F p q
+  letI : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) :=
+    binaryBoundFactorSpace 𝕜 E F p q
   let m : ∀ i, BinaryFactors E F i := fun
     | .inl _ => ULift.up a
     | .inr _ => ULift.up b
@@ -84,6 +106,10 @@ theorem seminorm_le_of_tmul_bound
     (r : Seminorm 𝕜 (E ⊗[𝕜] F)) (C : ℝ≥0)
     (h : ∀ a b, r (a ⊗ₜ[𝕜] b) ≤ (C : ℝ) * p a * q b) :
     r ≤ C • seminorm 𝕜 E F p q := by
+  letI : ∀ i, SeminormedAddCommGroup (BinaryFactors E F i) :=
+    binaryBoundFactorGroup 𝕜 E F p q
+  letI : ∀ i, NormedSpace 𝕜 (BinaryFactors E F i) :=
+    binaryBoundFactorSpace 𝕜 E F p q
   let M : Module 𝕜 (E ⊗[𝕜] F) := inferInstance
   letI : SeminormedAddCommGroup (E ⊗[𝕜] F) :=
     AddGroupSeminorm.toSeminormedAddCommGroup r.toAddGroupSeminorm
