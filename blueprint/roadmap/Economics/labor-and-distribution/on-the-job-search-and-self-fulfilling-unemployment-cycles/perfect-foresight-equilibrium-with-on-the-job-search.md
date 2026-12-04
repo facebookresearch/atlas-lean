@@ -2,6 +2,7 @@
 # Perfect foresight equilibrium with endogenous on-the-job search
 
 In the [two-rung job ladder with a choice of search intensity](two-rung-job-ladder-with-on-the-job-search-choice.md), given a path $\{\Omega_t\}_{t \ge 0}$ of aggregate search behavior, a *perfect foresight equilibrium* is a path of values $U_t, \underline E_t, \bar E_t, V_t, \underline J_t, \bar J_t$, tightness $\theta_t$, stocks $u_t, \gamma_t, \xi_t$, wages $\underline w_t, \bar w_t$ and individual choices $\omega_t$ such that for all $t \ge 0$:
+
 1. the values satisfy the Bellman equations;
 2. $\omega_t = \Omega_t$ maximizes $\underline E_t$;
 3. free entry holds: $V_t = 0$;

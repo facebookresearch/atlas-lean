@@ -4,7 +4,11 @@ A contracting map of a nonempty complete metric space, one with $\operatorname{d
 
 ## Idea
 
-The iterates $x_n = f^{n}(x_0)$ satisfy $\operatorname{dist}(x_{n+1}, x_n) \le K^{n} \operatorname{dist}(x_1, x_0)$, so they form a Cauchy sequence, which converges by completeness; continuity of $f$ makes the limit a fixed point, and two fixed points $x, y$ would satisfy $\operatorname{dist}(x, y) \le K \operatorname{dist}(x, y)$, forcing $x = y$. Summing the geometric series gives the error bound $K^{n} \operatorname{dist}(x_0, x_1)/(1 - K)$. The principle proves the Picard–Lindelöf theorem and the inverse function theorem, and in economics Blackwell's monotonicity and discounting conditions supply the contraction step in proofs that Bellman equations with discounting have unique solutions.
+The iterates $x_n = f^{n}(x_0)$ satisfy
+
+$$\operatorname{dist}(x_{n+1}, x_n) \le K^{n} \operatorname{dist}(x_1, x_0),$$
+
+so they form a Cauchy sequence, which converges by completeness; continuity of $f$ makes the limit a fixed point, and two fixed points $x, y$ would satisfy $\operatorname{dist}(x, y) \le K \operatorname{dist}(x, y)$, forcing $x = y$. Summing the geometric series gives the error bound $K^{n} \operatorname{dist}(x_0, x_1)/(1 - K)$. The principle proves the Picard–Lindelöf theorem and the inverse function theorem, and in economics Blackwell's monotonicity and discounting conditions supply the contraction step in proofs that Bellman equations with discounting have unique solutions.
 
 ## Statements
 
