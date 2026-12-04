@@ -44,9 +44,9 @@ $s$ is $P(C \mid s) = \sum_x P(C \mid X = x)\, P(X = x \mid s)$ (`likelihood`). 
 trajectory on which the allele, once absent going back in time, stays absent, the factor of
 epoch $i < n$ depends only on $X_i$ and on whether $X_{i+1} > 0$ (`treeLikelihood_freqPath_eq`).
 When the chain gives weight $0$ to every other move (`AbsenceAbsorbing`: the allele arises once),
-each term $P(C \mid X = x)\, P(X = x \mid s)$ is a path weight for the step weights `stepWeight`,
-so the likelihood is computed by recursions that marginalize one epoch at a time, and the
-posterior marginal of the frequency in epoch $i$ is
+each term $P(C \mid X = x)\, P(X = x \mid s)$ is a path weight for the step weights `stepWeight`
+times the mixed factor of epoch $n$, so the likelihood is computed by recursions that marginalize
+one epoch at a time, and the posterior marginal of the frequency in epoch $i$ is
 $P(X_i = y \mid C, s) = b_i(y) f_i(y) / \sum_{y'} b_i(y') f_i(y')$.
 
 ## Main definitions
@@ -132,7 +132,8 @@ methods, Eqs. (3) and (8). -/
 noncomputable def coalescentTime (Δt z : ℝ) : ℝ := Δt / (2 * z)
 
 /-- **Tavaré's factor for the lineages of a class.** Tavaré's formula for the probability that
-$a$ lineages leave $b$ ancestors after coalescent time $\Delta\tau$, written as in the source:
+$a$ lineages leave $b \ge 1$ ancestors after coalescent time $\Delta\tau$, written as in the
+source (at $b = 0$ it is $1$, not a probability):
 
 $$P(b \mid a) = \sum_{k=b}^{a} e^{-\binom k2 \Delta\tau}\,
   \frac{(2k-1)(-1)^{k-b}}{b!\,(k-b)!\,(k+b-1)} \prod_{l=0}^{k-1} \frac{(b+l)(a-l)}{a+l}.$$
@@ -260,12 +261,15 @@ noncomputable def treeLikelihood (D : LineageData) (K : ℕ) (X : ℕ → ℝ) :
 
 /-- **Markov chain of the frequency trajectory.** On a set $\sigma$ of frequency states, the law
 `init` of the state in epoch $0$ (the present) and the transition weights `trans i y z` from
-state $y$ in epoch $i$ to state $z$ in the older epoch $i + 1$. In the source they come from a
-discretized Wright–Fisher model and depend on the selection coefficient $s$.
+state $y$ in epoch $i$ to state $z$ in the older epoch $i + 1$. The source writes the law of
+the trajectory from $X_K = 0$ forward in time, with the transition probabilities
+$P(X_i \mid X_{i+1}, s)$ of a discretized Wright–Fisher model; written from the present, the
+same law has `init` the law of $X_0$ and `trans i y z` the probability of $X_{i+1} = z$ given
+$X_i = y$.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, Materials and
 methods, "Marginalizing the hidden allele frequency states" ($P(X \mid s)$), and S1 Text,
-Section 1.2. -/
+Sections 1.2 and 1.3. -/
 structure TrajectoryChain (σ : Type*) where
   /-- The law of the state in epoch $0$. -/
   init : σ → ℝ
@@ -350,7 +354,9 @@ noncomputable def stepWeight (D : LineageData) (freq : σ → ℝ) (c : Trajecto
 
 /-- **Backward message.** For lineage data $D$, state frequencies `freq`, a trajectory chain $c$
 and an epoch $i$, $b_i$ = `forwardVec` of the initial law and the step weights at step $i$: the
-recursion runs backward in time, from the present (epoch $0$) to epoch $i$.
+recursion runs backward in time, from the present (epoch $0$) to epoch $i$. The source's $b_i$
+runs the same recursion from $1$ instead of `init`, with $P(X_j = z \mid X_{j+1} = y, s)$ in place
+of `trans j z y`.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, S1 Text,
 Section 1.3, Eqs. (1)–(2) (the backward recursion for $b_i$). -/
@@ -361,7 +367,9 @@ noncomputable def backwardMsg (D : LineageData) (freq : σ → ℝ) (c : Traject
 /-- **Forward message.** For lineage data $D$, state frequencies `freq`, a trajectory chain $c$,
 $n + 1$ epochs and an epoch $i \le n$, $f_i$ = `backwardVec` of the step weights for the
 $n - i$ steps from epoch $i$, ending with the mixed factor of epoch $n$: the recursion runs
-forward in time, from the oldest epoch $n$ to epoch $i$.
+forward in time, from the oldest epoch $n$ to epoch $i$. The source's $f_i$ runs the same
+recursion with $P(X_j = y \mid X_{j+1} = z, s)$ in place of `trans j y z`, from
+$f_{K-1}(y) = P(X_{K-1} = y \mid X_K = 0, s)$ instead of the mixed factor.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, S1 Text,
 Section 1.3, Eqs. (4)–(5) (the forward recursion for $f_i$). -/
@@ -374,7 +382,7 @@ noncomputable def forwardMsg (D : LineageData) (freq : σ → ℝ) (c : Trajecto
 /-- **Start of the backward recursion.** $b_0$ is the law of the state in epoch $0$.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, S1 Text,
-Section 1.3, Eq. (1). -/
+Section 1.3, Eq. (1) (whose recursion starts from $1$ instead; see `backwardMsg`). -/
 theorem backwardMsg_zero (D : LineageData) (freq : σ → ℝ) (c : TrajectoryChain σ) :
     backwardMsg D freq c 0 = c.init := rfl
 
@@ -392,7 +400,8 @@ theorem backwardMsg_succ (D : LineageData) (freq : σ → ℝ) (c : TrajectoryCh
 `freq y`.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, S1 Text,
-Section 1.3, Eq. (4). -/
+Section 1.3, Eq. (4) (whose recursion starts instead from $P(X_{K-1} \mid X_K = 0, s)$; see
+`forwardMsg`). -/
 theorem forwardMsg_self (D : LineageData) (freq : σ → ℝ) (c : TrajectoryChain σ) (n : ℕ)
     (y : σ) : forwardMsg D freq c n n y = D.classFactor .mix n (freq y) := by
   simp [forwardMsg, backwardVec]
@@ -535,7 +544,8 @@ theorem likelihood_eq_sum_backwardMsg (D : LineageData) {freq : σ → ℝ} {c :
 
 /-- **The forward recursion computes the likelihood.** For lineage data $D$, state frequencies
 `freq` and a trajectory chain $c$ along which the allele stays absent once absent,
-$P(C \mid s) = \sum_y \mathrm{init}(y)\, f_0(y)$ over the $n + 1$ epochs.
+$P(C \mid s) = \sum_y \mathrm{init}(y)\, f_0(y)$ over the $n + 1$ epochs (the source's Eq. (6)
+has no factor $\mathrm{init}(y)$, as its $f_0$ starts from the oldest epoch).
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, Materials and
 methods, Eq. (9) and "Marginalizing the hidden allele frequency states", and S1 Text,

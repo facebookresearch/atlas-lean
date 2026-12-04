@@ -200,7 +200,8 @@ $$\sum_{x \in S^{n+1}} \mu(x_0) \prod_{t < n} K_t(x_t, x_{t+1})\, g(x_n)
 
 Source: C. M. Bishop, Pattern Recognition and Machine Learning (2006), Section 13.2.2 (the
 likelihood from the backward values); A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15
-(2019) e1008384, S1 Text, Section 1.3, Eq. (6). -/
+(2019) e1008384, S1 Text, Section 1.3, Eq. (6) (there the forward algorithm, as its steps run
+forward in time). -/
 theorem sum_pathWeight_mul_eq_sum_mul_backwardVec (μ : S → R) (K : ℕ → S → S → R) (g : S → R)
     (n : ℕ) :
     ∑ x : Fin (n + 1) → S, pathWeight μ K n x * g (x (Fin.last n)) =
