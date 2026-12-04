@@ -27,15 +27,14 @@ universe v
 
 namespace MathlibExtTest.DiscreteDivisible
 
--- Use the module structures that `M.ρ` and its restriction are linear for, as the module does.
-attribute [local instance high] TopRep.hV2 Submodule.module
-
 variable {G : Type v} [Group G] [TopologicalSpace G] (M : TopRep.{v} ℤ G) (m : ℕ)
 
 example (y : M) (hy : m • y = 0) :
-    (M.torsionByι m).hom
-      ⟨y, (Submodule.mem_torsionBy_iff _ _).2 ((Nat.cast_smul_eq_nsmul ℤ m y).trans hy)⟩ = y :=
+    (M.torsionByι m).hom ⟨y, (M.mem_torsionBy_iff_nsmul_eq_zero m).2 hy⟩ = y :=
   rfl
+
+example (y : M.torsionBy m) : m • (M.torsionByι m).hom y = 0 :=
+  (M.mem_torsionBy_iff_nsmul_eq_zero m).1 y.2
 
 example : M.torsionByι m ≫ (m • 𝟙 M) = 0 :=
   (M.kummerShortComplex m).zero
