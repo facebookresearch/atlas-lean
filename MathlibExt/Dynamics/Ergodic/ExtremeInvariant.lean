@@ -297,6 +297,30 @@ theorem IsExtremeInvariant.measure_eq_zero_or_one {Φ : τ → X → X} {μ : Me
   rw [hcond] at this
   exact h0' this
 
+/- The Dirac mass at a common fixed point of measurable maps is an extreme invariant measure. -/
+theorem isExtremeInvariant_dirac [MeasurableSingletonClass X] {Φ : τ → X → X}
+    (hΦ : ∀ t, Measurable (Φ t)) {p : X} (hp : ∀ t, Φ t p = p) :
+    IsExtremeInvariant Φ (Measure.dirac p) := by
+  refine ⟨⟨fun t => ⟨hΦ t, by rw [Measure.map_dirac' (hΦ t), hp t]⟩, inferInstance⟩, ?_⟩
+  rintro ν₁ ⟨-, hν₁⟩ ν₂ ⟨-, -⟩ ⟨a, b, ha, -, -, hsum⟩
+  have hle : a • ν₁ ≤ Measure.dirac p := hsum ▸ Measure.le_add_right le_rfl
+  have h0 : ν₁ {p}ᶜ = 0 := by
+    have h := Measure.le_iff'.1 hle {p}ᶜ
+    rw [smul_apply, smul_eq_mul, Measure.dirac_apply' p (measurableSet_singleton p).compl,
+      indicator_of_notMem (by simp), nonpos_iff_eq_zero, mul_eq_zero] at h
+    exact h.resolve_left ha.ne'
+  ext s hs
+  rw [Measure.dirac_apply' p hs]
+  by_cases hps : p ∈ s
+  · rw [indicator_of_mem hps, Pi.one_apply]
+    refine le_antisymm prob_le_one ?_
+    calc (1 : ℝ≥0∞) = ν₁ {p} := ((prob_compl_eq_zero_iff (measurableSet_singleton p)).1 h0).symm
+      _ ≤ ν₁ s := measure_mono (singleton_subset_iff.2 hps)
+  · rw [indicator_of_notMem hps]
+    refine measure_mono_null (show s ⊆ {p}ᶜ from fun x hx hxp => hps ?_) h0
+    rw [mem_singleton_iff] at hxp
+    exact hxp ▸ hx
+
 /-- The invariant probability measures carried by a set `A` form an extreme subset (a face) of
 the invariant probability measures. -/
 theorem isExtreme_setOf_measure_eq_one (Φ : τ → X → X) (A : Set X) :
