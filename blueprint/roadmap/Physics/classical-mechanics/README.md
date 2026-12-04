@@ -19,3 +19,4 @@ structures are under Elasticity and structural mechanics.
 - [Grasping and contact](grasping-and-contact/README.md)
 - [Hamiltonian and Lagrangian mechanics](hamiltonian-and-lagrangian-mechanics/README.md)
 - [Special relativity](special-relativity/README.md)
+- [Mathematics of mechatronics](mechatronics/README.md)
