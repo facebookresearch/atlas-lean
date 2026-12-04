@@ -32,7 +32,10 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
   vanish, `s = 5 - 12 t`, `i = 2` (extended by `0` to negative times) without vaccination and,
   for `p = 1`, `s = 5` until `T₀` and `0` afterwards with `i = 0`, are solutions; so is a pair
   along the state `3/2` until `T₀` and `0` afterwards. Pairs that fail one named clause of
-  `Params.IsLinearizedSolution` follow the same pattern.
+  `Params.IsLinearizedSolution` follow the same pattern, and further pairs fail a clause only at or
+  after the first pulse time `T₀`: the equation for `s` or for `i` on `(T₀, 2 T₀)`, the right
+  continuity of `s` at `T₀`, the pulse of `s` at `2 T₀` (for `p = 1/2`) and the continuity of `i`
+  at `2 T₀`.
 -/
 
 @[expose] public section
@@ -732,5 +735,83 @@ example : ¬ P.IsLinearizedSolution T₀ 0 0 0 (fun t => if t ≤ T₀ / 2 then 
         fun y hy => by simp [not_le.2 (mem_Ioi.1 hy)])
   exact not_continuousAt_of_right hr (by simp)
     (h.hasDerivAt_i 0 (T₀ / 2) half_mem).continuousAt
+
+/-- Along the constant state `3/2`, `s = max t T₀` (constant up to `T₀`, with slope `1` after it)
+with `i = 0` solves the variational equation on `(0, T₀)` but fails the equation for `s` on the
+later intervals, for instance at `3 T₀ / 2`. -/
+example : ¬ P.IsLinearizedSolution T₀ 0 (fun _ => 3 / 2) (fun t => max t T₀) 0 := by
+  intro h
+  have hT := T₀_pos
+  have h1 := h.hasDerivAt_s 1 (3 * T₀ / 2) (by
+    simp only [Nat.cast_one, one_mul]
+    constructor <;> linarith)
+  have h2 : HasDerivAt (fun t : ℝ => max t T₀) 1 (3 * T₀ / 2) :=
+    (hasDerivAt_id _).congr_of_eventuallyEq (Filter.eventuallyEq_of_mem
+      (Ioi_mem_nhds (by linarith : T₀ < 3 * T₀ / 2)) fun y hy => max_eq_left (mem_Ioi.1 hy).le)
+  have := h1.unique h2
+  norm_num [P] at this
+
+/-- Along the state `0`, `i = e^{-6 min (t, T₀)}` (decaying up to `T₀`, constant after it) with
+`s = 0` solves the variational equation on `(0, T₀)` but fails the equation for `i` on the later
+intervals, for instance at `3 T₀ / 2`. -/
+example : ¬ P.IsLinearizedSolution T₀ 0 0 0 (fun t => exp (-6 * min t T₀)) := by
+  intro h
+  have hT := T₀_pos
+  have h1 := h.hasDerivAt_i 1 (3 * T₀ / 2) (by
+    simp only [Nat.cast_one, one_mul]
+    constructor <;> linarith)
+  have h2 : HasDerivAt (fun t : ℝ => exp (-6 * min t T₀)) 0 (3 * T₀ / 2) :=
+    (hasDerivAt_const _ (exp (-6 * T₀))).congr_of_eventuallyEq (Filter.eventuallyEq_of_mem
+      (Ioi_mem_nhds (by linarith : T₀ < 3 * T₀ / 2)) fun y hy => by
+        simp [min_eq_right (mem_Ioi.1 hy).le])
+  have := h1.unique h2
+  norm_num [P] at this
+
+/-- Along the constant state `3/2`, `s = 5` up to `T₀` and `0` after it, with `i = 0`, fails
+right continuity of `s` at `T₀`. -/
+example : ¬ P.IsLinearizedSolution T₀ 0 (fun _ => 3 / 2) (fun t => if t ≤ T₀ then 5 else 0) 0 := by
+  intro h
+  have h1 := h.right_s 1
+  simp only [Nat.cast_one, one_mul] at h1
+  have h2 : Tendsto (fun t : ℝ => if t ≤ T₀ then (5 : ℝ) else 0) (𝓝[>] T₀) (𝓝 0) :=
+    tendsto_const_nhds.congr' (Filter.eventuallyEq_of_mem self_mem_nhdsWithin
+      fun y hy => by simp [not_le.2 (mem_Ioi.1 hy)])
+  have := tendsto_nhds_unique (h1.mono Ioi_subset_Ici_self).tendsto h2
+  norm_num at this
+
+/-- Along the constant state `3/2` with `p = 1/2`, `s = 5` before `T₀` and `5/2` from `T₀` on, with
+`i = 0`, satisfies the pulse at `T₀` but fails it at `2 T₀` (and at every later pulse). -/
+example : ¬ P.IsLinearizedSolution T₀ (1 / 2) (fun _ => 3 / 2)
+    (fun t => if t < T₀ then 5 else 5 / 2) 0 := by
+  intro h
+  have hT := T₀_pos
+  obtain ⟨L, hL, hs⟩ := h.pulse_s 1
+  simp only [Nat.cast_one] at hL hs
+  have h2 : Tendsto (fun t : ℝ => if t < T₀ then (5 : ℝ) else 5 / 2) (𝓝[<] ((1 + 1) * T₀))
+      (𝓝 (5 / 2)) :=
+    tendsto_const_nhds.congr' (Filter.eventuallyEq_of_mem
+      (Ioo_mem_nhdsLT (by linarith : T₀ < (1 + 1) * T₀)) fun y hy => by
+        simp [not_lt.2 hy.1.le])
+  have := tendsto_nhds_unique hL h2
+  subst this
+  have h3 : ¬ (1 + 1) * T₀ < T₀ := by linarith
+  simp only [h3, ↓reduceIte] at hs
+  norm_num at hs
+
+/-- Along the constant state `3/2`, `i` jumping from `0` to `5` at `2 T₀`, with
+`s = -30 (t - 2 T₀)` after `2 T₀`, fails the continuity of `i` at the second pulse only. -/
+example : ¬ P.IsLinearizedSolution T₀ 0 (fun _ => 3 / 2)
+    (fun t => if t < 2 * T₀ then 0 else -(30 * (t - 2 * T₀)))
+    (fun t => if t < 2 * T₀ then 0 else 5) := by
+  intro h
+  have h1 := h.pulse_i 1
+  have e : ((((1 : ℕ) : ℝ) + 1) * T₀) = 2 * T₀ := by push_cast; ring
+  rw [e] at h1
+  simp only [lt_irrefl, ↓reduceIte] at h1
+  have h2 : Tendsto (fun t : ℝ => if t < 2 * T₀ then (0 : ℝ) else 5) (𝓝[<] (2 * T₀)) (𝓝 0) :=
+    tendsto_const_nhds.congr' (Filter.eventuallyEq_of_mem self_mem_nhdsWithin
+      fun y hy => by simp [mem_Iio.1 hy])
+  have := tendsto_nhds_unique h1 h2
+  norm_num at this
 
 end DomainsTest.Biology.Epidemiology.PulseVaccinationLogisticSI
