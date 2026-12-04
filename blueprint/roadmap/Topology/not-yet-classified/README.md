@@ -348,3 +348,11 @@ Topics added since this subject's fields were last revised.
 - [Anodyne Fixed Bottom](has-lifting-property-fixed-bot-of-simpli.md)
 - [Prod Std Simplex Compat](mem-of-simplex-obj-iff.md)
 - [Pi Zero Connected Cofan](is-colimit-map-cocone-of-is-colimit-of-c.md)
+
+- [Subdivision of singular chains](operators/README.md)
+
+- [Small singular chain complexes](small-chains/README.md)
+
+- [Affine support and mesh after subdivision](geometry/README.md)
+
+- [A geometric diameter bound for an open cover](compact-cover/README.md)

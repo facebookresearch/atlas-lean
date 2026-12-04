@@ -10,7 +10,7 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 - [Eilenberg-Zilber theorem: the singular chain complex of X × Y is chain homotopy equivalent to C(X) ⊗ C(Y)](eilenberg-zilber-theorem.md)
 - [Singular chain complex functor](singular-chain-complex-functor.md)
 - [Singular homology functor](singular-homology-functor.md)
-- [Small singular chains for a cover](small-singular-chains.md)
+- [Small singular chains for a cover](singular-cohomology/subdivision-and-small-cochains/support-preserving-small-chain-retraction.md)
 - [Excision in relative singular homology](excision.md)
 - [The singular homology Mayer–Vietoris sequence](mayer-vietoris.md)
 - [The cellular chain complex of a CW complex](cellular-chain-complex.md)
@@ -31,3 +31,5 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 
 
 - [Cohomology and products](cohomology-and-products/README.md)
+
+- [Singular cohomology](singular-cohomology/README.md)
