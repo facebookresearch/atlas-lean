@@ -28,3 +28,7 @@ Domains, resolvents, reducing subspaces, spectral integration and functional cal
 - [Compact resolvents](compact-resolvents/README.md)
 
 - [Full spectral Hilbert scales](full-spectral-hilbert-scales/README.md)
+
+## Further results
+
+- [Bounded transforms and Fredholm comparisons](bounded-transforms-and-fredholm-comparisons/README.md)
