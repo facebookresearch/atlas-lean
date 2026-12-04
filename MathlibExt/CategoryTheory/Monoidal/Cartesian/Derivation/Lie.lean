@@ -27,7 +27,9 @@ With the pointwise `A`-module structure and the evaluation anchor `(δ, a) ↦ �
 For every internal Lie–Rinehart algebra `L` over `i`, the anchor corresponds to an `A`-linear arrow
 `L ⟶ derivations i A` that preserves brackets and anchors
 (`IsLieRinehartAlgebra.anchorDerivations`); for the derivations themselves it is the identity.
-At every stage this is Mathlib's `LieRinehartAlgebra.anchor`.
+These constructions need only a ring object `R`. When `R` is commutative, at every stage `T` the
+anchor map is Mathlib's `LieRinehartAlgebra.anchor` of the stage-wise Lie–Rinehart algebra over
+`T ⟶ R` (`IsLieRinehartAlgebra.lieRinehartAlgebra_anchor_apply`).
 
 ## References
 
@@ -308,7 +310,8 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCat
   {L : C} [ModuleObj A L] {bracket : L ⊗ L ⟶ L} {anchor : L ⊗ A ⟶ A}
   (hA : IsLieRinehartAlgebra i L bracket anchor)
 
-/-- At every stage `T`, Mathlib's anchor of the stage-wise Lie–Rinehart algebra is the anchor map:
+/-- For a commutative ring object `R`, at every stage `T`, Mathlib's anchor of the stage-wise
+Lie–Rinehart algebra over `T ⟶ R` is the anchor map:
 `(LieRinehartAlgebra.anchor _ _ _ x) a = derivationValue a (x ≫ hA.anchorDerivations)`. -/
 lemma lieRinehartAlgebra_anchor_apply {T : C} (x : hA.Sections T) (a : hA.Functions T) :
     LieRinehartAlgebra.anchor (T ⟶ R) (hA.Functions T) (hA.Sections T) x a =

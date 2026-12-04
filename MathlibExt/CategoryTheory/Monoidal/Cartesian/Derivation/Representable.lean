@@ -31,9 +31,9 @@ A family is determined by its values after all substitutions of parameters (`der
 `R`-linear and satisfy the Leibniz rule in their first argument
 (`derivationFamiliesRepresentableBy`).
 
-For an internal ring map `φ : A ⟶ B` and `X = B`, an `A`-module through `φ`, these are the
-`R`-derivations relative to `φ`, with `δ (x * y) = δ x * φ(y) + φ(x) * δ y`
-(`isLeibnizEvaluation_relative_iff`).
+For an internal ring map `φ : A ⟶ B` into a commutative ring object `B` and `X = B`, an
+`A`-module through `φ`, these are the `R`-derivations relative to `φ`, with
+`δ (x * y) = δ x * φ(y) + φ(x) * δ y` (`isLeibnizEvaluation_relative_iff`).
 
 ## References
 
@@ -100,9 +100,9 @@ section Relative
 
 variable {B : C} [CommRingObj B] (φ : A ⟶ B) [IsRingHom φ]
 
-/-- **Derivations relative to an algebra map.** For an internal ring map `φ : A ⟶ B`, make `B` an
-`A`-module through `φ` (`x • b = φ(x) * b`; then `R` acts on `B` through `i ≫ φ`). An arrow
-`ev : A ⊗ P ⟶ B` satisfies the Leibniz rule for this module iff
+/-- **Derivations relative to an algebra map.** For an internal ring map `φ : A ⟶ B` into a
+commutative ring object `B`, make `B` an `A`-module through `φ` (`x • b = φ(x) * b`; then `R` acts
+on `B` through `i ≫ φ`). An arrow `ev : A ⊗ P ⟶ B` satisfies the Leibniz rule for this module iff
 `ev (x * y, p) = ev (x, p) * φ(y) + φ(x) * ev (y, p)` at all generalized arguments. -/
 lemma isLeibnizEvaluation_relative_iff {P : C} (ev : A ⊗ P ⟶ B) :
     letI := ModuleObj.regular B

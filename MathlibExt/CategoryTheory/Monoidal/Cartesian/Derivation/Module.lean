@@ -24,8 +24,8 @@ objects `A`, `A ⊗ A`, `R ⊗ A` and the two equalizers defining the derivation
 Restricting along `i` gives the `R`-module object `restrictedModule i (derivations i X)`. For a
 commutative `R`, its inclusion into the pointwise `R`-module of linear maps
 `linearHomModule (algebraModule i) (restrictedModule i X)` preserves addition and the `R`-action
-(`derivationsModuleι`). For `X = B` an `A`-module through an internal ring map `φ : A ⟶ B`, this is
-the `R`-module object of derivations relative to `φ`.
+(`derivationsModuleι`). For `X = B` an `A`-module through an internal ring map `φ : A ⟶ B` into a
+commutative ring object `B`, this is the `R`-module object of derivations relative to `φ`.
 -/
 
 @[expose] public section
@@ -325,10 +325,10 @@ variable {R A : C} [CommRingObj R] [CommRingObj A] {i : R ⟶ A} [IsRingHom i] {
     (lawRhs (algebraModule i) (restrictedModule i X))]
   [HasEqualizer (leibnizLhs i X) (leibnizRhs i X)]
 
-/-- The inclusion `derivationsι i X` as a morphism of internal `R`-modules, from the `R`-module
-object of derivations `restrictedModule i (derivations i X)`, the restriction along `i` of their
-`A`-module with action `r • δ = (r ≫ i) • δ`, to the pointwise internal `R`-module of linear maps
-`linearHomModule (algebraModule i) (restrictedModule i X)`. -/
+/-- For a commutative ring object `R`, the inclusion `derivationsι i X` as a morphism of internal
+`R`-modules, from the `R`-module object of derivations `restrictedModule i (derivations i X)`, the
+restriction along `i` of their `A`-module with action `r • δ = (r ≫ i) • δ`, to the pointwise
+internal `R`-module of linear maps `linearHomModule (algebraModule i) (restrictedModule i X)`. -/
 def derivationsModuleι :
     restrictedModule i (derivations i X) ⟶
       linearHomModule (algebraModule i) (restrictedModule i X) :=
@@ -354,7 +354,8 @@ def derivationsModuleι :
       rw [ModObj.comp_smul, Mod.scalarRestriction_point_smul, Category.assoc]
       exact derivationValue_derivation_smul v (q ≫ r ≫ i) (q ≫ d))
 
-/-- The carrier of `derivationsModuleι` is the inclusion `derivationsι i X`. -/
+/-- For a commutative ring object `R`, the carrier of `derivationsModuleι` is the inclusion
+`derivationsι i X`. -/
 @[simp]
 lemma derivationsModuleι_hom : (derivationsModuleι (i := i) (X := X)).hom = derivationsι i X :=
   rfl
