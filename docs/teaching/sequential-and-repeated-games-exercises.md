@@ -260,7 +260,7 @@ The entry game: an entrant chooses Out, which ends the game with payoffs (1, 3) 
 
 **E10.2 (transfer).** In matching pennies, the row player wins 1 from the column player if their coins match and loses 1 otherwise. Compute the row player's pure and mixed minmax values. Which one is her payoff in the unique Nash equilibrium?
 
-*Check.* Partly Lean-checked: the two minmax values by `MathlibExtTest.GameTheory.PayoffGeometry.pennies_pureMinmaxPayoff` and `MathlibExtTest.GameTheory.PayoffGeometry.pennies_minmaxPayoff`; the equilibrium payoff is worked.
+*Check.* Partly Lean-checked: the two minmax values by `MathlibExtTest.GameTheory.PayoffGeometry.matchingPennies_pureMinmaxPayoff` and `MathlibExtTest.GameTheory.PayoffGeometry.matchingPennies_minmaxPayoff`; the equilibrium payoff is worked.
 
 **E10.3 (boundary).** (a) Show that (0, 5) is a feasible payoff vector of the prisoner's dilemma but gives player 1 less than her minmax value. (b) Is (2, 2) feasible? Is (4, 4)? (c) Give a profile that holds player 1 to her minmax value but is not a Nash equilibrium.
 
