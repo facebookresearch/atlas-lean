@@ -74,7 +74,8 @@ def channelDist (σ τ : Strategy m) (t : ℕ) (k : Fin m) (o : Fin 4) : ℝ :=
 `T = b k`, `P = 0`. When player I uses `σ` and player II uses `τ`, `payoffTwo b c σ τ t` is player
 II's expected payoff in round `t`, summed over the games: `∑ k, v_k · (R, T, S, P)`, where
 `v_k` is the distribution of the outcome of game `k` in round `t` (`CC, CD, DC, DD`, seen from
-player I) and `(R, T, S, P)` is player II's payoff vector `payoffY`.
+player I), a marginal of the probability distribution `outcomeDist σ τ t`, and `(R, T, S, P)` is
+player II's payoff vector `payoffY`.
 
 Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, Nature Communications 11 (2020), 3885,
 Methods, "Multichannel games", and Supplementary Note 2, Eqs. (12)–(13). -/
@@ -94,9 +95,10 @@ noncomputable def avgCoopOne (σ τ : Strategy m) (k : Fin m) (n : ℕ) : ℝ :=
 every game when, for every game `k` and every `η > 0`, there is `ε₀ > 0` such that for every error
 rate `0 < ε < ε₀` the average cooperation rate in game `k` of a player using `σ` against a player
 using `σ`, both with implementation errors at rate `ε` (`withErrors`), over the first `n` rounds is
-at least `1 - η` for all large `n`. As these rates are at most `1`, this says that the cooperation
-rate of `σ` against itself in every game, the limit of its averages over the rounds, tends to `1`
-as `ε → 0`; the lower limit is used, so the condition makes sense for every strategy.
+at least `1 - η` for all large `n`. As these rates are at most `1`, this says that the lower and
+upper limits, over the rounds, of the average cooperation rate of `σ` against itself in every game
+tend to `1` as `ε → 0`: the cooperation rate against itself, a limit of averages, approaches `1`
+in the limit of no errors. Lower limits make the condition meaningful for every strategy.
 
 Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, Nature Communications 11 (2020), 3885,
 Methods, "Analytical results for reactive strategies", and Supplementary Note 3. -/
