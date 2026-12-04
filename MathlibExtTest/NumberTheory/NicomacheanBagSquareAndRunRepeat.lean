@@ -31,7 +31,8 @@ example :
       (t (m + 2) - 2 * t (m + 1) + t m)) atTop (𝓝 0) := by
   intro t ρ
   rcases nicomachean_bagSquare_root_secondDifference_tendsto with ⟨ht, _, hρ⟩
-  simpa using hρ.sub ht
+  have h0 := hρ.sub ht
+  rwa [sub_self] at h0
 
 -- Edge-case test: at `m = 1`, `ρ 1 = 0` whereas `t 1 = -1`, so `ρ` matches `t` only eventually.
 example :
@@ -53,6 +54,7 @@ example :
     refine IsGreatest.csSup_eq ⟨?_, ?_⟩
     · change nicomacheanNu _ = 0
       rw [hlist, nicomacheanNu]
+      simp only [List.sum_cons, List.sum_nil, add_zero, List.map_cons, List.map_nil]
       norm_num
     · intro x hx
       change nicomacheanNu _ = 0 at hx
