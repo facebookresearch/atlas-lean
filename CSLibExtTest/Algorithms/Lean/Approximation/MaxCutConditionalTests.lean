@@ -64,6 +64,18 @@ example : (conditionalCut (⊤ : SimpleGraph (Fin 2)) edgeW [0, 1]).trace = [5 /
 example : (conditionalCut (⊤ : SimpleGraph (Fin 2)) edgeW [0, 1]).assignment = ![false, true] := by
   decide +kernel
 
+/-- With an empty vertex order, the score is still the initial mean. Unvisited vertices default
+to `false`, so the returned assignment cuts nothing and fails the certificate check. -/
+example : let c := conditionalCut (⊤ : SimpleGraph (Fin 2)) edgeW []
+    c.trace = [5 / 2] ∧ cutWeight ⊤ edgeW c.assignment = 0 ∧ c.check ⊤ edgeW = false := by
+  decide +kernel
+
+/-- On a repeated free endpoint the formula returns one half, although no assignment can
+separate a vertex from itself. Its probability interpretation requires distinct endpoints. -/
+example : pairScore (R := ℚ) (fun _ : Fin 1 => none) 0 0 = 1 / 2 ∧
+    (Finset.univ.filter fun x : Fin 1 → Bool => x 0 ≠ x 0).card = 0 := by
+  decide +kernel
+
 /-- A negative weight: the run still reaches half the total weight, here by cutting nothing. -/
 example : (conditionalCut (⊤ : SimpleGraph (Fin 2)) (fun _ => (-1 : ℚ)) [0, 1]).trace =
     [-1 / 2, -1 / 2, 0] := by
