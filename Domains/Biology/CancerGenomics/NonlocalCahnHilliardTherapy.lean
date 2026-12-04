@@ -39,7 +39,8 @@ nutrient `σ`, with a cytotoxic control `u` and a nutrient control `v`:
 
 with `∂ₙμ = ∂ₙ(σ - χφ) = 0` on `∂Ω`, where `(J ∗ f)(x) = ∫_Ω J(x - y) f(y) dy` and `a = J ∗ 1`.
 
-This module defines the model data (`Model`), the hypotheses A1–A7, B1–B7 of the source, the
+This module defines the model data (`Model`), the hypotheses A1–A7, B1–B4, B7 and C1–C4 of the
+source (B5, B6 and C5 enter as hypotheses on the controls and initial data), the
 Sobolev, Sobolev–Slobodeckij, weighted maximal-regularity, strong and weak regularity classes,
 the variational, strong and maximal regular solutions of the state system, the linearised and
 adjoint systems, the tracking cost `cost`, the box-constrained admissible controls
@@ -57,9 +58,8 @@ therapy. The deferred well-posedness, differentiability and optimality theorems 
   against `cylinder Ω τ`, the product of Lebesgue measure on `(0, τ)` and on `Ω`.
 * Weak derivatives are tested with smooth compactly supported functions. Variational equations
   test with smooth compactly supported functions on `ℝᴺ` that need not vanish on `∂Ω`, which is
-  how the homogeneous Neumann conditions enter; the source tests with `ζ ∈ H¹(Ω)`, and smooth
-  functions are dense in `H¹(Ω)` for Lipschitz domains. Time derivatives are tested against
-  `θ ∈ C_c^∞(0, τ)`.
+  how the homogeneous Neumann conditions enter; the source tests with `ζ ∈ H¹(Ω)`. Time
+  derivatives are tested against `θ ∈ C_c^∞(0, τ)`.
 * A `C²` boundary is given by a `C²` defining function `ρ` with `Ω = {ρ < 0}` and `∇ρ ≠ 0` on
   `{ρ = 0}`; normal derivatives are taken along `∇ρ`.
 * Derivative fields (gradients, Hessians, time derivatives) are carried as data and constrained
@@ -72,8 +72,9 @@ therapy. The deferred well-posedness, differentiability and optimality theorems 
 
 * M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard tumour
   growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204: hypotheses
-  A1–A9, B1–B7, C1–C5, Definitions 3.4 and 3.6, Theorems 2.1, 3.10, 4.7, 4.8, 4.11, 5.2, 5.4,
-  5.5, 5.7, 5.9, Propositions 4.1, 4.4, 4.5 and the remark after Theorem 5.9.
+  A1–A9, B1–B7, C1–C5, Definitions 3.4 and 3.6, Theorems 2.1, 3.10, 4.7, 4.8, 4.11, 5.2, 5.3,
+  5.5, 5.7, 5.9, Propositions 4.1, 4.4, 4.5 and Remarks 5.8 and 5.10; equations (1.1)–(1.6),
+  (2.3)–(2.5), (4.12)–(4.14), (5.2)–(5.6), (5.23)–(5.30) and (5.34).
 -/
 
 open MeasureTheory Set Filter Topology Function
@@ -144,7 +145,7 @@ def IsW2With (p : ℝ≥0∞) (U : Set (ℝ^N)) (f : (ℝ^N) → ℝ) (G : (ℝ^
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, system
-(1.1). -/
+(1.2)–(1.6). -/
 noncomputable def laplacian (H : (ℝ^N) → (ℝ^N) → ℝ^N) (x : ℝ^N) : ℝ :=
   ∑ i : Fin N, ⟪H x (EuclideanSpace.single i 1), EuclideanSpace.single i 1⟫
 
@@ -224,12 +225,12 @@ def HasZeroNormalTrace (Ω : Set (ℝ^N)) (ρ : (ℝ^N) → ℝ) (G : (ℝ^N) �
 
 /-- **Vanishing normal derivative in Green form.** For `f ∈ H²(Ω)` with gradient `G` and Hessian
 field `H`: for every test function `ζ` on `ℝᴺ`, `x ↦ Δf(x) ζ(x) + ⟪G x, ∇ζ(x)⟫` is integrable on
-`Ω` with integral `0`: the boundary term `∫_{∂Ω} ∂ₙf ζ` of Green's formula, written as an
-integral over `Ω`, vanishes for every `ζ`.
+`Ω` with integral `0`; it is the form in which the conditions `∂ₙf = 0` of (4.12) and C5 are
+stated.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-condition (4.6) and hypothesis C5. -/
+condition (4.12) and hypothesis C5. -/
 def HasZeroNormalDerivGreen (Ω : Set (ℝ^N)) (G : (ℝ^N) → ℝ^N) (H : (ℝ^N) → (ℝ^N) → ℝ^N) :
     Prop :=
   ∀ ζ : (ℝ^N) → ℝ, IsTestFunction ζ →
@@ -276,7 +277,7 @@ docstring.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-system (1.1) and Section 2. -/
+system (1.2)–(1.6) and Section 2. -/
 structure Model (N : ℕ) where
   /-- the spatial domain -/
   Ω : Set (ℝ^N)
@@ -304,8 +305,8 @@ variable (M : Model N)
 /-- **Non-local convolution over the domain.** `(J ∗ f)(x) = ∫_Ω J(x - y) f(y) dy`.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, system
-(1.1) and hypothesis A2. -/
+tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
+equation (1.3) and hypothesis A2. -/
 noncomputable def convolve (f : (ℝ^N) → ℝ) (x : ℝ^N) : ℝ :=
   ∫ y in M.Ω, M.J (x - y) * f y
 
@@ -320,16 +321,16 @@ noncomputable def kernelMass (x : ℝ^N) : ℝ :=
 /-- **Chemical potential.** `μ = A F'(φ) + B a φ - B J ∗ φ - χ σ`.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, second
-equation of (1.1). -/
+tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
+equation (1.3). -/
 noncomputable def chemicalPotential (φ σ : (ℝ^N) → ℝ) (x : ℝ^N) : ℝ :=
   M.A * deriv M.F (φ x) + M.B * M.kernelMass x * φ x - M.B * M.convolve φ x - M.χ * σ x
 
 /-- **Proliferation flux.** `P(φ)(σ + χ(1 - φ) - μ)` at the values `φ, σ, μ`.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, first
-and third equations of (1.1). -/
+tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
+equations (1.2) and (1.4). -/
 def flux (φ σ μ : ℝ) : ℝ :=
   M.P φ * (σ + M.χ * (1 - φ) - μ)
 
@@ -477,7 +478,7 @@ noncomputable def cylinder (Ω : Set (ℝ^N)) (τ : ℝ) : Measure (ℝ × ℝ^N
   (volume.restrict (Ioo 0 τ)).prod (volume.restrict Ω)
 
 /-- **Time-weighted cylinder measure.** The product of `t^{p(1-ρ)} dt` on `(0, τ)` and Lebesgue
-measure on `Ω`; `Lᵖ` of this measure stands for `Lᵖ_ρ(0, τ; Lᵖ(Ω))`.
+measure on `Ω`, so that `∫ |f|ᵖ` against it is `∫_0^τ t^{p(1-ρ)} ∫_Ω |f(t, x)|ᵖ dx dt`.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
@@ -553,7 +554,7 @@ def IsStrongClass (Ω : Set (ℝ^N)) (τ : ℝ) (p : ℝ≥0∞) (f : SpaceTimeF
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-estimate (4.7). -/
+estimate (4.13). -/
 noncomputable def strongNorm (Ω : Set (ℝ^N)) (τ : ℝ) (p : ℝ≥0∞) (f : SpaceTimeField N) :
     ℝ≥0∞ :=
   eLpNorm (uncurry f.val) p (cylinder Ω τ) + eLpNorm (uncurry f.dt) p (cylinder Ω τ) +
@@ -569,7 +570,7 @@ noncomputable def strongNorm (Ω : Set (ℝ^N)) (τ : ℝ) (p : ℝ≥0∞) (f :
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Theorem 4.11 (the norms on the left of (4.8)). -/
+Theorem 4.11 (the norms on the left of (4.14)). -/
 noncomputable def yNorm (Ω : Set (ℝ^N)) (τ : ℝ) (f : SpaceTimeField N) : ℝ≥0∞ :=
   eLpNorm (uncurry f.val) 2 (cylinder Ω τ) + eLpNorm (uncurry f.dt) 2 (cylinder Ω τ) +
     essSup (fun t => eLpNorm (f.val t) 2 (volume.restrict Ω) +
@@ -608,7 +609,7 @@ noncomputable def timeDerivDualNorm (Ω : Set (ℝ^N)) (τ : ℝ) (f : ℝ → (
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Theorems 2.1, 5.4 and 5.7. -/
+Theorems 2.1, 5.3 and 5.7. -/
 def IsWeakClass (Ω : Set (ℝ^N)) (τ : ℝ) (f : ℝ → (ℝ^N) → ℝ) (Df : ℝ → (ℝ^N) → ℝ^N) : Prop :=
   MemLp (uncurry f) 2 (cylinder Ω τ) ∧ MemLp (uncurry Df) 2 (cylinder Ω τ) ∧
     (∀ᵐ t ∂(volume.restrict (Ioo 0 τ)), IsWeakGradientOn Ω (f t) (Df t)) ∧
@@ -622,7 +623,7 @@ of `f t` on `Ω` for a.e. `t ∈ (0, τ)`, and `ess sup_{t∈(0,τ)} ‖f t‖_{
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Theorem 5.4 (the regularity of `η`). -/
+Theorem 5.3 (the regularity of `η`). -/
 def IsLinftyL2Class (Ω : Set (ℝ^N)) (τ : ℝ) (f : ℝ → (ℝ^N) → ℝ) (Df : ℝ → (ℝ^N) → ℝ^N) :
     Prop :=
   MemLp (uncurry f) 2 (cylinder Ω τ) ∧ MemLp (uncurry Df) 2 (cylinder Ω τ) ∧
@@ -634,7 +635,7 @@ def IsLinftyL2Class (Ω : Set (ℝ^N)) (τ : ℝ) (f : ℝ → (ℝ^N) → ℝ) 
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Section 5.3 (the norm of the first and third factors of `𝕎`). -/
+Section 5.2 (the norm of the first and third factors of `𝕎`). -/
 noncomputable def weakNorm (Ω : Set (ℝ^N)) (τ : ℝ) (f : ℝ → (ℝ^N) → ℝ)
     (Df : ℝ → (ℝ^N) → ℝ^N) : ℝ≥0∞ :=
   timeDerivDualNorm Ω τ f + (⨆ t ∈ Icc 0 τ, eLpNorm (f t) 2 (volume.restrict Ω)) +
@@ -645,7 +646,7 @@ noncomputable def weakNorm (Ω : Set (ℝ^N)) (τ : ℝ) (f : ℝ → (ℝ^N) �
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Section 5.3 (the norm of the second factor of `𝕎`). -/
+Section 5.2 (the norm of the second factor of `𝕎`). -/
 noncomputable def linftyL2Norm (Ω : Set (ℝ^N)) (τ : ℝ) (f : ℝ → (ℝ^N) → ℝ)
     (Df : ℝ → (ℝ^N) → ℝ^N) : ℝ≥0∞ :=
   essSup (fun t => eLpNorm (f t) 2 (volume.restrict Ω)) (volume.restrict (Ioo 0 τ)) +
@@ -687,7 +688,7 @@ data `φ₀, σ₀`, the fields `φ, μ, σ` with spatial gradient fields `Dφ, 
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Theorem 2.1, formulation (2.1)–(2.3). -/
+Theorem 2.1, formulation (2.3)–(2.5). -/
 def IsStateSolution (τ : ℝ) (u v : ℝ → (ℝ^N) → ℝ) (φ₀ σ₀ : (ℝ^N) → ℝ)
     (φ μ σ : ℝ → (ℝ^N) → ℝ) (Dφ Dμ Dσ : ℝ → (ℝ^N) → ℝ^N) : Prop :=
   (∀ᵐ t ∂(volume.restrict (Ioo 0 τ)), IsWeakGradientOn M.Ω (φ t) (Dφ t) ∧
@@ -739,7 +740,8 @@ def IsStrongSolution (u v : ℝ → (ℝ^N) → ℝ) (φ₀ σ₀ : (ℝ^N) → 
 /-- **Compatible initial data in `M^{s,p}`.** `φ₀, σ₀ ∈ W^{s,p}(Ω)` with gradients `Gφ, Gσ`
 (`IsWspWith`), the potential `μ₀ = A F'(φ₀) + B a φ₀ - B J ∗ φ₀ - χ σ₀` has a weak gradient on
 `Ω` whose normal component vanishes on `∂Ω` (`HasZeroNormalTrace`), and the normal component
-of `Gσ - χ Gφ` vanishes on `∂Ω`: `∂ₙμ₀ = ∂ₙ(σ₀ - χφ₀) = 0`, the source's `𝓑(x, ψ₀) = 0`.
+of `Gσ - χ Gφ` vanishes on `∂Ω`; these are the conditions `∂ₙμ₀ = ∂ₙ(σ₀ - χφ₀) = 0` of
+Definition 3.4.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
@@ -757,7 +759,7 @@ potential `μ₀ = A F'(φ₀) + B a φ₀ - B J ∗ φ₀ - χ σ₀` lies in `
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-condition (4.6) and hypothesis C5 (stated there with `χ = 0`). -/
+condition (4.12) and hypothesis C5 (stated there with `χ = 0`). -/
 def IsCompatibleH2 (φ₀ σ₀ : (ℝ^N) → ℝ) (Gφ : (ℝ^N) → ℝ^N) (Hφ : (ℝ^N) → (ℝ^N) → ℝ^N)
     (Gσ : (ℝ^N) → ℝ^N) (Hσ : (ℝ^N) → (ℝ^N) → ℝ^N) : Prop :=
   IsW2With 2 M.Ω φ₀ Gφ Hφ ∧ IsW2With 2 M.Ω σ₀ Gσ Hσ ∧ HasZeroNormalDerivGreen M.Ω Gσ Hσ ∧
@@ -797,7 +799,7 @@ function `θ` on `(0, T)` and test function `ζ`, with
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-system (5.8)–(5.12) and Theorem 5.4. -/
+system (5.2)–(5.6) and Theorem 5.3. -/
 def IsLinearizedSolution (ub φb μb σb du dv ξ η ϱ : ℝ → (ℝ^N) → ℝ)
     (Dξ Dη Dϱ : ℝ → (ℝ^N) → ℝ^N) : Prop :=
   IsWeakClass M.Ω M.T ξ Dξ ∧ IsLinftyL2Class M.Ω M.T η Dη ∧ IsWeakClass M.Ω M.T ϱ Dϱ ∧
@@ -834,19 +836,19 @@ the adjoint variable `q` is tested in the first adjoint equation.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-formulation (5.23) and the remark after Theorem 5.7. -/
+formulation (5.28) and Remark 5.8. -/
 noncomputable def adjointWeight (φ w : (ℝ^N) → ℝ) (x : ℝ^N) : ℝ :=
   (M.A * iteratedDeriv 2 M.F (φ x) + M.B * M.kernelMass x) * w x - M.B * M.convolve w x
 
 /-! ### Structural properties of the model -/
 
-/-- **Symmetry of the non-local operator** (Fornoni, remark after Theorem 5.7). If `J` is even,
+/-- **Symmetry of the non-local operator** (Fornoni, Remark 5.8). If `J` is even,
 `J(-z) = J(z)`, and `(x, y) ↦ J(x - y) f(y) g(x)` is integrable on `Ω × Ω`, then
 `∫_Ω (J ∗ f) g = ∫_Ω f (J ∗ g)`.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, remark
-after Theorem 5.7. -/
+tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, Remark
+5.8. -/
 theorem integral_convolve_mul_comm (hJ : ∀ z, M.J (-z) = M.J z) {f g : (ℝ^N) → ℝ}
     (hint : Integrable (fun z : (ℝ^N) × ℝ^N => M.J (z.1 - z.2) * f z.2 * g z.1)
       ((volume.restrict M.Ω).prod (volume.restrict M.Ω))) :
@@ -860,7 +862,7 @@ theorem integral_convolve_mul_comm (hJ : ∀ z, M.J (-z) = M.J z) {f g : (ℝ^N)
         congr 1; ext y; rw [← integral_const_mul]; congr 1; ext x
         rw [show x - y = -(y - x) by abel, hJ]; ring
 
-/-- **Non-local interaction energy identity** (Fornoni, free energy (1.2)). If `J` is even and
+/-- **Non-local interaction energy identity** (Fornoni, free energy (1.1)). If `J` is even and
 `(x, y) ↦ J(x - y) f(x)²`, `J(x - y) f(y) f(x)` and `J(x - y) f(y)²` are integrable on `Ω × Ω`,
 then `∫_Ω (a f - J ∗ f) f = ½ ∫∫_{Ω×Ω} J(x - y) (f(x) - f(y))²`, with `a = J ∗ 1`: the non-local
 part `B(aφ - J ∗ φ)` of the chemical potential pairs with `φ` to twice the interaction energy
@@ -868,7 +870,7 @@ part `B(aφ - J ∗ φ)` of the chemical potential pairs with `φ` to twice the 
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, free
-energy (1.2). -/
+energy (1.1). -/
 theorem nonlocal_energy_identity (hJ : ∀ z, M.J (-z) = M.J z) {f : (ℝ^N) → ℝ}
     (h1 : Integrable (fun z : (ℝ^N) × ℝ^N => M.J (z.1 - z.2) * f z.1 ^ 2)
       ((volume.restrict M.Ω).prod (volume.restrict M.Ω)))
@@ -967,8 +969,8 @@ def admissible {X : Type*} [MeasurableSpace X] (μ : Measure X) (lo hi : X → �
 /-- **Pointwise projection onto a box.** `projectBox lo hi y = min{hi, max{y, lo}}`.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, remark
-after Theorem 5.9. -/
+tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, Remark
+5.10. -/
 def projectBox (lo hi y : ℝ) : ℝ := min hi (max y lo)
 
 private theorem projectBox_mem {lo hi : ℝ} (h : lo ≤ hi) (y : ℝ) :
@@ -1011,14 +1013,14 @@ theorem lower_mem_admissible {X : Type*} [MeasurableSpace X] {μ : Measure X} {l
     (hlo : MemLp lo ⊤ μ) (hle : ∀ᵐ z ∂μ, lo z ≤ hi z) : lo ∈ admissible μ lo hi :=
   ⟨hlo, by filter_upwards [hle] with z hz using ⟨le_rfl, hz⟩⟩
 
-/-- **Variational inequality as a pointwise projection** (Fornoni, remark after Theorem 5.9).
+/-- **Variational inequality as a pointwise projection** (Fornoni, Remark 5.10).
 On a finite measure space, let `α > 0`, `g ∈ L²(μ)`, `lo, hi ∈ L^∞(μ)` with `lo ≤ hi` a.e., and
 `ū ∈ admissible μ lo hi`. Then `∫ (g + α ū)(u - ū) dμ ≥ 0` for every `u ∈ admissible μ lo hi`
 if and only if `ū = projectBox lo hi (-g/α)` a.e., i.e. `ū = min{hi, max{-g/α, lo}}` a.e.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, remark
-after Theorem 5.9. -/
+tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, Remark
+5.10. -/
 theorem vi_iff_ae_eq_projectBox {X : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsFiniteMeasure μ] {lo hi g ub : X → ℝ} {α : ℝ} (hα : 0 < α) (hg : MemLp g 2 μ)
     (hlo : MemLp lo ⊤ μ) (hhi : MemLp hi ⊤ μ) (hle : ∀ᵐ z ∂μ, lo z ≤ hi z)
@@ -1198,18 +1200,18 @@ def IsOptimalControl (φ₀ σ₀ : (ℝ^N) → ℝ) (ub vb : ℝ → (ℝ^N) �
 
 /-- **Adjoint system, weak solution.** Around `(φ̄, μ̄, σ̄)` with control `ū`, the adjoint fields
 `p, r` with gradient fields `Dp, Dr` lie in the weak class, and, with `q` eliminated through
-(5.25), `⟨q, z⟩ = ⟪∇p, ∇z⟫ + (P(φ̄)(p - r), z)`:
+(5.24) and (5.29), `⟨q, z⟩ = ⟪∇p, ∇z⟫ + (P(φ̄)(p - r), z)`:
 * for every test function `w`, the adjoint weight `z_w = adjointWeight φ̄(t) w` has a weak
   gradient `Z t` on `Ω` for a.e. `t`, and for every time test function `θ` the integrand
   `p w θ' + (⟪∇p, Z⟫ + P(φ̄)(p - r) z_w - P'(φ̄)(σ̄ - μ̄)(p - r) w + p h'(φ̄) ū w -
-  α_Q(φ̄ - φ_Q) w) θ` is integrable on `Q_T` with integral `0` (equation (5.23));
+  α_Q(φ̄ - φ_Q) w) θ` is integrable on `Q_T` with integral `0` (equations (5.23) and (5.28));
 * for all `θ, w`, `r w θ' + (⟪∇r, ∇w⟫ - P(φ̄)(p - r) w - β_Q(σ̄ - σ_Q) w) θ` is integrable on `Q_T`
-  with integral `0` (equation (5.26));
+  with integral `0` (equations (5.25) and (5.30));
 * `p(T) = α_Ω(φ̄(T) - φ_Ω)` and `r(T) = β_Ω(σ̄(T) - σ_Ω)` a.e. on `Ω`.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-system (5.19)–(5.22) and Theorem 5.7. -/
+system (5.23)–(5.27), formulation (5.28)–(5.30) and Theorem 5.7. -/
 def IsAdjointSolution (ub φb μb σb p r : ℝ → (ℝ^N) → ℝ) (Dp Dr : ℝ → (ℝ^N) → ℝ^N) : Prop :=
   IsWeakClass M.Ω M.T p Dp ∧ IsWeakClass M.Ω M.T r Dr ∧
     (∀ w : (ℝ^N) → ℝ, IsTestFunction w → ∃ Z : ℝ → (ℝ^N) → ℝ^N,
@@ -1243,7 +1245,7 @@ def IsAdjointSolution (ub φb μb σb p r : ℝ → (ℝ^N) → ℝ) (Dp Dr : �
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-inequality (5.30). -/
+inequality (5.34). -/
 def OptimalityVI (ub vb φb p r : ℝ → (ℝ^N) → ℝ) : Prop :=
   ∀ u ∈ C.Uad M, ∀ v ∈ C.Vad M,
     0 ≤ ∫ z, (-(M.h (φb z.1 z.2) * p z.1 z.2) + C.αu * ub z.1 z.2) * (u z.1 z.2 - ub z.1 z.2)
@@ -1268,15 +1270,15 @@ theorem cost_nonneg (hC : C.C1) (φ σ u v : ℝ → (ℝ^N) → ℝ) : 0 ≤ C.
   have := i (cylinder M.Ω M.T) (fun z => v z.1 z.2)
   positivity
 
-/-- **Optimal therapy as a projection** (Fornoni, remark after Theorem 5.9). Let `Ω` have finite
+/-- **Optimal therapy as a projection** (Fornoni, Remark 5.10). Let `Ω` have finite
 measure, C3 hold, `α_u > 0`, `β_v > 0`, `(ū, v̄) ∈ 𝒰_ad × 𝒱_ad`, `h(φ̄) p ∈ L²(Q_T)` and
-`r ∈ L²(Q_T)`. Then the variational inequality (5.30) (`OptimalityVI`) holds if and only if
+`r ∈ L²(Q_T)`. Then the variational inequality (5.34) (`OptimalityVI`) holds if and only if
 `ū = min{u_max, max{α_u⁻¹ h(φ̄) p, u_min}}` and `v̄ = min{v_max, max{-β_v⁻¹ r, v_min}}` a.e. on
 `Q_T`.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, remark
-after Theorem 5.9. -/
+tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, Remark
+5.10. -/
 theorem optimalityVI_iff_projection (hΩ : volume M.Ω ≠ ⊤) (hC3 : C.C3 M) (hαu : 0 < C.αu)
     (hβv : 0 < C.βv) {ub vb φb p r : ℝ → (ℝ^N) → ℝ} (hub : ub ∈ C.Uad M) (hvb : vb ∈ C.Vad M)
     (hp : MemLp (fun z : ℝ × ℝ^N => M.h (φb z.1 z.2) * p z.1 z.2) 2 (cylinder M.Ω M.T))

@@ -30,8 +30,9 @@ import Mathlib.Tactic.Positivity
   `A = B = 1` and any chemotaxis coefficient `0 ≤ χ < 1` satisfy A1–A7, B1 (through
   `J ∈ W^{2,1}_loc`), B2, B3–B4, B7 and C4. Here `a(x) ≥ 2` on the disc, so
   `A F''(s) + B a(x) = 3s² - 1 + a(x) ≥ 1 > χ²` although `F''` is negative near `0`.
-* Constant initial data `φ₀ = 1/2`, `σ₀ = 1` are compatible both in `H²` (condition (4.6)) and in
-  `M^{s,p}` (Definition 3.4), so the hypotheses of every wanted theorem hold together, with
+* Constant initial data `φ₀ = 1/2`, `σ₀ = 1` are compatible in `H²` (condition (4.12)), in
+  `M^{s,p}` (Definition 3.4) and in `M^{5/3,6}` with finite `W^{5/3,6}` norms, so the hypotheses
+  of every wanted theorem hold together, with
   bounded controls and a control problem with box bounds `0 ≤ u, v ≤ 1`, weights `1` and zero
   targets satisfying C1–C3.
 * The pointwise projection `projectBox` clips to the box, and the structural theorems apply.
@@ -362,6 +363,19 @@ instance (χ : ℝ) :
     isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   infer_instance
 
+theorem wspNorm_const_lt_top (c : ℝ) :
+    wspNorm (5 / 3) 6 disc (fun _ => c) (fun _ => (0 : E2)) < ⊤ := by
+  have h6 : (6 : ℝ) ≠ 0 := by norm_num
+  have hg : ∀ z, gagliardo 2 (5 / 3) 6 (fun _ => (0 : E2)) z = 0 := fun z => by
+    simp [gagliardo, Real.zero_rpow h6]
+  have h1 : ∫⁻ _ in disc, ENNReal.ofReal (|c| ^ (6 : ℝ)) < ⊤ := by
+    rw [setLIntegral_const]
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top
+  unfold wspNorm
+  refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) ?_
+  simp only [norm_zero, Real.zero_rpow h6, ENNReal.ofReal_zero, lintegral_zero, hg, add_zero]
+  exact h1.ne
+
 /-- The witness control problem: weights `1`, zero targets, box `0 ≤ u, v ≤ 1`. -/
 noncomputable def problem : ControlProblem 2 where
   αΩ := 1
@@ -388,7 +402,8 @@ theorem problem_hypotheses (χ : ℝ) :
 
 /-- The hypotheses of all the wanted theorems hold together for the witness model with `χ = 0`:
 domain, A1–A7, B1–B4, B7, C1–C4, bounded controls `u = v = 1/2`, initial data compatible in
-`H²` and in `M^{s,p}` for `p = 5 > N + 2`, `ρ = 1`, `s = 2 - 2/p`. -/
+`H²`, in `M^{s,p}` for `p = 5 > N + 2`, `ρ = 1`, `s = 2 - 2/p`, and in `M^{5/3,6}` with finite
+`W^{5/3,6}` norms. -/
 theorem wanted_hypotheses_nonvacuous :
     IsC2Domain (model 0).Ω discρ ∧ 0 < (model 0).T ∧ (model 0).StandingHypotheses ∧
       (model 0).B1 ∧ (model 0).B2 ∧ (model 0).B34 ∧ (model 0).B7 ∧ (model 0).C4 ∧
@@ -398,11 +413,16 @@ theorem wanted_hypotheses_nonvacuous :
       (model 0).IsCompatibleH2 (fun _ => 1 / 2) (fun _ => 1) (fun _ => 0) (fun _ _ => 0)
         (fun _ => 0) (fun _ _ => 0) ∧
       (model 0).IsCompatibleWsp discρ (2 - 2 / 5) 5 (fun _ => 1 / 2) (fun _ => 1) (fun _ => 0)
-        (fun _ => 0) := by
+        (fun _ => 0) ∧
+      (model 0).IsCompatibleWsp discρ (5 / 3) 6 (fun _ => 1 / 2) (fun _ => 1) (fun _ => 0)
+        (fun _ => 0) ∧
+      wspNorm (5 / 3) 6 (model 0).Ω (fun _ => 1 / 2) (fun _ => 0) < ⊤ ∧
+      wspNorm (5 / 3) 6 (model 0).Ω (fun _ => 1) (fun _ => 0) < ⊤ := by
   obtain ⟨b1, b2, b34, b7, c4⟩ := B_hypotheses 0
   obtain ⟨c1, c2, c3⟩ := problem_hypotheses 0
   exact ⟨disc_isC2Domain, one_pos, standingHypotheses le_rfl one_pos, b1, b2, b34, b7, c4, rfl,
-    c1, c2, c3, memLp_top_const _, compatibleH2 0, compatibleWsp 0 _ 5 (by norm_num)⟩
+    c1, c2, c3, memLp_top_const _, compatibleH2 0, compatibleWsp 0 _ 5 (by norm_num),
+    compatibleWsp 0 _ 6 (by norm_num), wspNorm_const_lt_top _, wspNorm_const_lt_top _⟩
 
 /-- With chemotaxis `χ = 1/2` the hypotheses of the local maximal-regularity theorem hold too. -/
 theorem chemotaxis_hypotheses_nonvacuous :
