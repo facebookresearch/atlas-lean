@@ -20,6 +20,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Order.UpperLower
 import Mathlib.Topology.Order.MonotoneConvergence
+public import MathlibExt.Analysis.Control.NonIdealRelay
 import MathlibExt.Analysis.ODE.ComparisonBounds
 
 /-!
@@ -36,8 +37,8 @@ of a continuous Preisach operator driven by `I`:
 on when `I` reaches `α₂`, off when `I` falls to `α₁`, and otherwise keeps its state. The density
 `q` is measurable, positive and bounded on `Π`. With `R₀ = β μ / (δ (μ + vNat))`, the
 infection-free equilibrium is `(0, μ / (μ + vNat))` with all relays off, and the endemic
-equilibria are the pairs of `I* = μ / δ - (μ + v⁰) / β` and a relay state `ν` compatible with
-`I*`, where `v⁰ = vNat + ∬_Π ν q`; all of them have `S = δ / β`.
+equilibria are the pairs of `I* = μ / δ - (μ + v⁰) / β > 0` and an initial state `ν` compatible
+with `I*` (`IsInitialState`), where `v⁰ = vNat + ∬_Π ν q`; all of them have `S = δ / β`.
 
 ## Main definitions
 
@@ -314,6 +315,41 @@ theorem relay_of_antitoneOn {I : ℝ → ℝ} {α : ℝ × ℝ} {ν₀ T t : ℝ
     · refine hon ⟨T, ⟨hT, le_rfl⟩, h1.trans (hI ⟨le_rfl, hTt⟩ ⟨hsT.le, hs.2⟩ hsT.le),
         fun τ hτ => absurd hτ.2 (not_le.2 hτ.1)⟩
   simp only [relay, hoff', hon', hoff, hon, ↓reduceIte]
+
+open Classical in
+/-- **The relay as a non-ideal relay.** If `α₁ < α₂`, `ν₀ ∈ {0, 1}` and the input is continuous on
+`[0, t]`, the relay state at `t` is `1` when the non-ideal relay
+`MathlibExt.Analysis.Control.NonIdealRelay.IsOn` with thresholds `α₁ < α₂` and initial state on
+exactly when `ν₀ = 1` is on at `t`, and `0` otherwise.
+
+Source: J. Kopfová, P. Nábělková, D. Rachinskii and S. C. Rouf, *Dynamics of SIR model with
+vaccination and heterogeneous behavioral response of individuals modeled by the Preisach operator*,
+J. Math. Biol. 83 (2021), article 11, eq. (7). -/
+theorem relay_eq_ite_isOn {I : ℝ → ℝ} {α : ℝ × ℝ} {ν₀ t : ℝ} (hα : α.1 < α.2)
+    (hν : ν₀ = 0 ∨ ν₀ = 1) (hI : ContinuousOn I (Icc 0 t)) :
+    relay I α ν₀ t =
+      if MathlibExt.Analysis.Control.NonIdealRelay.IsOn α.1 α.2 (decide (ν₀ = 1)) I t then 1
+      else 0 := by
+  open MathlibExt.Analysis.Control.NonIdealRelay in
+  have hiff := not_isOn_iff (r₀ := decide (ν₀ = 1)) hα hI
+  by_cases hoff : ∃ s ∈ Icc 0 t, I s ≤ α.1 ∧ ∀ τ ∈ Ioc s t, I τ < α.2
+  · have hn : ¬ IsOn α.1 α.2 (decide (ν₀ = 1)) I t := hiff.2 (Or.inl hoff)
+    simp only [relay, hoff, hn, ↓reduceIte]
+  by_cases hon : ∃ s ∈ Icc 0 t, α.2 ≤ I s ∧ ∀ τ ∈ Ioc s t, α.1 < I τ
+  · have hy : IsOn α.1 α.2 (decide (ν₀ = 1)) I t := Or.inl hon
+    simp only [relay, hoff, hon, hy, ↓reduceIte]
+  rcases hν with rfl | rfl
+  · have hn : ¬ IsOn α.1 α.2 (decide ((0 : ℝ) = 1)) I t := by
+      rintro (h | ⟨h, -⟩)
+      · exact hon h
+      · norm_num at h
+    simp only [relay, hoff, hon, hn, ↓reduceIte]
+  · have hy : IsOn α.1 α.2 true I t := by
+      by_contra hn
+      rcases hiff.1 (by simpa using hn) with h | ⟨h, -⟩
+      · exact hoff h
+      · norm_num at h
+    simp only [relay, hoff, hon, ↓reduceIte, decide_true, hy]
 
 /-- **Measurability of the Preisach plane.** The plane `Π` is a measurable set.
 
@@ -710,9 +746,10 @@ J. Math. Biol. 83 (2021), article 11, eq. (28). -/
 noncomputable def stateRate (P : Params) (ν : ℝ × ℝ → ℝ) : ℝ :=
   P.vNat + ∫ α in plane, P.q α * ν α
 
-/-- **Endemic equilibrium.** A pair `(x, ν)` of an infected density `x > 0` and a state `ν` of the
-Preisach operator compatible with `x` such that `x = μ / δ - (μ + v⁰) / β`, where
-`v⁰ = stateRate P ν`; the susceptible density at the equilibrium is `δ / β`.
+/-- **Endemic equilibrium.** A pair `(x, ν)` of an infected density `x > 0` and an initial state `ν`
+of the Preisach operator compatible with `x` (`IsInitialState`) such that
+`x = μ / δ - (μ + v⁰) / β`, where `v⁰ = stateRate P ν`; the susceptible density at the
+equilibrium is `δ / β`.
 
 Source: J. Kopfová, P. Nábělková, D. Rachinskii and S. C. Rouf, *Dynamics of SIR model with
 vaccination and heterogeneous behavioral response of individuals modeled by the Preisach operator*,
