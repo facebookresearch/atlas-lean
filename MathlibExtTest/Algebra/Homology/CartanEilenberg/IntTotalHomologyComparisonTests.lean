@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalHomologyComparison
+public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalCoefficientComparison
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalLocalizedComparison
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalComparisonLeftDerived
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
@@ -403,8 +404,83 @@ example [HasDerivedCategory C] [EnoughProjectives C] :
     (model 1 (-3)) (model three (-3)) (-4) (-3)
     original_zero_below_minus_four (original_zero_below (-3))
 
+/-- An actual additive coefficient functor, with two rational coordinates. -/
+private def doublingFunctor : C ⥤ C where
+  obj X := X ⊞ X
+  map f := biprod.map f f
+  map_id X := by
+    apply biprod.hom_ext <;> simp
+  map_comp f g := by
+    apply biprod.hom_ext <;> simp [Category.assoc]
+
+private instance doublingFunctor_additive : doublingFunctor.Additive where
+  map_add f g := by
+    apply biprod.hom_ext <;>
+      simp [doublingFunctor, Preadditive.add_comp, Preadditive.comp_add]
+
+/-- Projection to the first coordinate followed by its injection is a genuine
+noninvertible coefficient natural transformation. -/
+private def coefficientProjection : doublingFunctor ⟶ doublingFunctor where
+  app X := biprod.fst X X ≫ biprod.inl X X
+  naturality {X Y} f := by
+    dsimp [doublingFunctor]
+    simp [Category.assoc]
+
+example : biprod.inl V V ≫ coefficientProjection.app V ≫ biprod.fst V V = 𝟙 V := by
+  simp [coefficientProjection, Category.assoc]
+
+example : biprod.inr V V ≫ coefficientProjection.app V = 0 := by
+  simp [coefficientProjection, Category.assoc]
+
+example : ¬ IsIso (coefficientProjection.app V) := by
+  intro h
+  letI := h
+  have hi : (biprod.inr V V : V ⟶ V ⊞ V) = 0 := by
+    apply (cancel_mono (coefficientProjection.app V)).1
+    simp [coefficientProjection, Category.assoc]
+  have hV : (𝟙 V) = 0 := by
+    calc
+      (𝟙 V) = biprod.inr V V ≫ biprod.snd V V := by simp
+      _ = 0 := by rw [hi, zero_comp]
+  have hv := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hV
+  norm_num at hv
+
+/-- Native counit naturality computes the actual noninvertible coefficient map
+on a constructed scalar-three CE model. -/
+example [HasDerivedCategory C] [EnoughProjectives C] :
+    coefficientProjection.leftDerivedFunctorMinus.app
+        ((DerivedCategory.Minus.Q C).obj
+          (originalCochainMinus (original (-3)) (-3) (original_zero_below (-3)))) ≫
+        ((model three (-3)).leftDerivedTotalModelIso doublingFunctor
+          (-3) (original_zero_below (-3))).hom =
+      ((model three (-3)).leftDerivedTotalModelIso doublingFunctor
+        (-3) (original_zero_below (-3))).hom ≫
+        (DerivedCategory.Minus.Q C).map
+          (coefficientProjection.mapCochainComplexMinus.app
+            ((model three (-3)).totalCochainMinus (-3) (original_zero_below (-3)))) :=
+  (model three (-3)).leftDerivedTotalModelIso_coefficient_naturality
+    coefficientProjection (-3) (original_zero_below (-3))
+
+/-- The two actual normalized models and independent bounds give comparison
+naturality for the noninvertible first-coordinate coefficient projection. -/
+example [HasDerivedCategory C] [EnoughProjectives C] :
+    (mappedTotalModelComparisonIso doublingFunctor (model 1 (-3)) (model three (-3))
+      (-4) original_zero_below_minus_four).hom ≫
+        (DerivedCategory.Minus.Q C).map
+          (coefficientProjection.mapCochainComplexMinus.app
+            ((model three (-3)).totalCochainMinus (-3) (original_zero_below (-3)))) =
+      (DerivedCategory.Minus.Q C).map
+          (coefficientProjection.mapCochainComplexMinus.app
+            ((model 1 (-3)).totalCochainMinus (-4) original_zero_below_minus_four)) ≫
+        (mappedTotalModelComparisonIso doublingFunctor (model 1 (-3)) (model three (-3))
+          (-4) original_zero_below_minus_four).hom :=
+  mappedTotalModelComparisonIso_coefficient_naturality
+    (model 1 (-3)) (model three (-3)) coefficientProjection (-4) (-3)
+    original_zero_below_minus_four (original_zero_below (-3))
+
 #print axioms CategoryTheory.CartanEilenbergResolutionInt.totalHomologyComparisonIso_naturality
 #print axioms CategoryTheory.CartanEilenbergResolutionInt.localizedTotalComparisonIso_naturality
 #print axioms CategoryTheory.CartanEilenbergResolutionInt.localizedTotalComparisonIso_leftDerivedFunctorMinus
+#print axioms CategoryTheory.CartanEilenbergResolutionInt.mappedTotalModelComparisonIso_coefficient_naturality
 
 end MathlibExtTest.CartanEilenbergIntTotalHomologyComparison
