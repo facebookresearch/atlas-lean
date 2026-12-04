@@ -12,7 +12,7 @@ public import MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue
 public import MathlibExt.GameTheory.MechanismDesign.MeasurableSellingMechanism
 
 /-!
-# Finite support bounds the menu size of an optimal selling rule
+# Finite-support revenue equals bounded-menu revenue
 
 For one additive buyer, an expected allocation is the vector of item marginals in `[0,1]`.
 Every feasible lottery has such marginals, and any vector in this box is feasible: independently
@@ -218,10 +218,11 @@ private theorem supportOffers_card_le {ι : Type*} [Fintype ι]
   unfold supportOffers
   exact (Finset.card_erase_le).trans (Finset.card_image_le.trans (Finset.card_filter_le _ _))
 
-/-- For a finite set of types, there is a realized menu with at most one non-outside offer
-per type that weakly increases each supported type's payment. The input mechanism need not
-have finite range or nonnegative payments. The menu's selector is measurable on the full
-report space, not only on the given finite set. -/
+/-- For any measurable, truthful, individually rational direct rule for one additive buyer
+and any finite set `S` of types, a realized menu with at most `S.card` non-outside offers
+weakly increases the payment of each type in `S`. The direct rule may have infinite range
+and negative transfers. The menu's seller-favored selector is measurable on the full report
+space, not only on `S`. -/
 theorem exists_menu_dominating_payment_on {ι : Type*} [Fintype ι]
     (M : MeasurableSellingMechanism (additiveValue (ι := ι))) (support : Finset (Valuation ι)) :
     ∃ N : Menu ι, N.offers.card ≤ support.card ∧
@@ -230,8 +231,10 @@ theorem exists_menu_dominating_payment_on {ι : Type*} [Fintype ι]
   exact ⟨N, hN ▸ supportOffers_card_le M support, fun _ hv =>
     payment_le_selected_price M support N hN hv⟩
 
-/-- For a prior concentrated on a finite set, the unrestricted optimum equals the existing
-size-restricted menu supremum at the cardinality of that set. No independence is needed. -/
+/-- If a measure is concentrated on a finite set `S` of types for one additive buyer,
+the supremum of positive-part revenues over all measurable, truthful, individually rational
+direct rules equals the supremum over menus with at most `S.card` non-outside offers.
+The direct rules have no menu-size restriction. No independence is needed. -/
 theorem optimalRevenue_eq_menuRevenue_of_ae_mem {ι : Type*} [Fintype ι] (μ : Measure (Valuation ι))
     (support : Finset (Valuation ι)) (hμ : ∀ᵐ v ∂μ, v ∈ support) :
     MeasurableSellingMechanism.optimalRevenue additiveValue μ = menuRevenue μ support.card := by
@@ -247,9 +250,12 @@ theorem optimalRevenue_eq_menuRevenue_of_ae_mem {ι : Type*} [Fintype ι] (μ : 
     exact le_iSup (fun M : MeasurableSellingMechanism (additiveValue (ι := ι)) =>
       M.positiveRevenue μ) N.toMeasurableSellingMechanism
 
-/-- The supremum of actual signed expected transfers, including mechanisms with subsidies,
-is the size-restricted menu benchmark. Equality is about the suprema, not the payment of
-an individual direct rule. -/
+/-- If a measure is concentrated on a finite set `S` of types for one additive buyer,
+the supremum of signed revenues over all measurable, truthful, individually rational direct
+rules equals the supremum over menus with at most `S.card` non-outside offers.
+Signed revenue is the `EReal` difference of the integrals of the positive and negative parts,
+with `⊤ - ⊤ = ⊥` when both are infinite. The equality concerns suprema, not attainment or
+payment equality for individual rules. -/
 theorem iSup_expectedRevenue_eq_menuRevenue_of_ae_mem {ι : Type*} [Fintype ι]
     (μ : Measure (Valuation ι))
     (support : Finset (Valuation ι)) (hμ : ∀ᵐ v ∂μ, v ∈ support) :
@@ -259,7 +265,10 @@ theorem iSup_expectedRevenue_eq_menuRevenue_of_ae_mem {ι : Type*} [Fintype ι]
     additiveValue_nonneg (allocOf none)]
   rw [optimalRevenue_eq_menuRevenue_of_ae_mem μ support hμ]
 
-/-- The existing menu-size bound now applies to unrestricted selling at a finite-support prior. -/
+/-- If a measure is concentrated on a finite set `S` of types for one additive buyer,
+the supremum of positive-part revenues over measurable, truthful, individually rational direct
+rules with no menu-size restriction is at most `S.card` times the supremal posted-price revenue
+for the grand bundle. -/
 theorem optimalRevenue_le_card_mul_bundleRevenue {ι : Type*} [Fintype ι] (μ : Measure (Valuation ι))
     (support : Finset (Valuation ι)) (hμ : ∀ᵐ v ∂μ, v ∈ support) :
     MeasurableSellingMechanism.optimalRevenue additiveValue μ ≤
