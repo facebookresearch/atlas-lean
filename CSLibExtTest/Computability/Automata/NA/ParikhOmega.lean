@@ -46,6 +46,80 @@ example : machine.Accepts .asyncReach word := by
   refine ⟨increments, states, run, ⟨⟨0, by decide⟩, ⟨1, ?_⟩⟩⟩
   exact ⟨⟨one, []⟩, by simp [machine], [], rfl, rfl⟩
 
+-- Every prefix has the zero increment sum, including the empty prefix.
+private def zeroIncrements : Nat → Counts 1 := fun _ => 0
+
+private theorem prefixZero (n : Nat) : prefixSum zeroIncrements n = 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp [prefixSum, ih, zeroIncrements]
+
+private def zeroPiece : LinearPiece 1 := ⟨0, []⟩
+
+private theorem zero_mem : (0 : Counts 1) ∈ constraint [zeroPiece] :=
+  ⟨zeroPiece, by simp, [], rfl, rfl⟩
+
+private def zeroLoop : Automaton 0 1 0 where
+  initial := 0
+  accepting := [0]
+  weights := [0]
+  edges := [(0, (0, 0), 0)]
+  weights_cover := by decide
+  pieces := [zeroPiece]
+
+example : zeroLoop.Accepts .safety word := by
+  refine ⟨zeroIncrements, fun _ => 0, ⟨rfl, ?_⟩, ?_⟩
+  · intro n
+    simp [Automaton.toFinAcc, zeroLoop, word, zeroIncrements]
+  · intro n
+    exact ⟨by simp [zeroLoop], by simpa [prefixZero, zeroLoop] using zero_mem⟩
+
+-- The only accepting state occurs at position zero, before reading the first letter.
+private def emptyHit : Automaton 1 1 0 :=
+  { machine with pieces := [zeroPiece], semilinear := constraint_isSemilinear _ }
+
+example : emptyHit.Accepts .syncReach word := by
+  refine ⟨increments, states, run, 0, by decide, ?_⟩
+  exact zero_mem
+
+private def alternating : Automaton 1 1 0 where
+  initial := 0
+  accepting := [0]
+  weights := [0]
+  edges := [(0, (0, 0), 1), (1, (0, 0), 0)]
+  weights_cover := by decide
+  pieces := [zeroPiece]
+
+private def parityStates (n : Nat) : Fin 2 := if n % 2 = 0 then 0 else 1
+
+private theorem alternatingRun : alternating.IsRun word zeroIncrements parityStates where
+  start := by rfl
+  trans := by
+    intro n
+    by_cases h : n % 2 = 0
+    · have hs : (n + 1) % 2 ≠ 0 := by omega
+      simp [Automaton.toFinAcc, alternating, word, zeroIncrements, parityStates, h, hs]
+    · have hs : (n + 1) % 2 = 0 := by omega
+      simp [Automaton.toFinAcc, alternating, word, zeroIncrements, parityStates, h, hs]
+
+-- Both tests succeed together at every even position, but not at the next odd position.
+example : alternating.Accepts .syncBuchi word := by
+  refine ⟨zeroIncrements, parityStates, alternatingRun, Filter.frequently_atTop.2 ?_⟩
+  intro bound
+  have he : (2 * bound) % 2 = 0 := by omega
+  refine ⟨2 * bound, by omega, ?_, ?_⟩
+  · simp [alternating, parityStates, he]
+  · simpa [prefixZero, alternating] using zero_mem
+
+example : ¬ alternating.Accepts .coBuchi word := by
+  rintro ⟨vs, ss, hrun, hc⟩
+  obtain ⟨b, hb⟩ := Filter.eventually_atTop.1 hc
+  have h₀ := (hb b le_rfl).1
+  have h₁ := (hb (b + 1) (Nat.le_succ b)).1
+  have ht := hrun.trans b
+  simp [alternating] at h₀ h₁
+  simp [Automaton.toFinAcc, alternating, h₀, h₁] at ht
+
 example : ¬ Acceptance.safety.Holds (fun n => 0 < n) (fun _ => True) := by
   intro h
   exact Nat.lt_irrefl _ (h 0).1
@@ -117,19 +191,19 @@ example : empty.encode = b1 ++ b1 ++ b1 ++ b0 ++ b0 ++ b0 ++ b0 ++ b0 := by deci
 private def b2 : List Bool := [true, false, true, true, false]
 private def b3 : List Bool := [true, true, true, true, false]
 
--- Three states and two letters; the edge's source index 2 differs from its letter 1.
+-- Three states, two letters, and an increment distinct from all the edge's indices.
 private def full : Automaton 2 2 0 where
   initial := 1
   accepting := [0]
-  weights := [two]
-  edges := [(2, (1, two), 0)]
+  weights := [fun _ => 3]
+  edges := [(2, (1, fun _ => 3), 0)]
   weights_cover := by decide
   pieces := [⟨one, [two]⟩]
 
 example : full.encode =
     b3 ++ b2 ++ b1 ++ b1 ++ -- state count, alphabet, dimension, initial state
-    b1 ++ b0 ++ b1 ++ b2 ++ -- singleton accepting and increment lists
-    b1 ++ b2 ++ b1 ++ b2 ++ b0 ++ -- one edge
+    b1 ++ b0 ++ b1 ++ b3 ++ -- singleton accepting and increment lists
+    b1 ++ b2 ++ b1 ++ b3 ++ b0 ++ -- one edge
     b1 ++ b1 ++ b1 ++ b2 := -- one linear piece with one period
   by decide +kernel
 
