@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Logics/Modal/MuCalculusGame.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b92a6ae8d928f01de61e3f4765cdff9b4d56e8ddddf653a0f28fae159693daa0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: blank lines removed that linter.style.emptyLine flags. Also: cite the proved positional determinacy of finite parity games (CSLibExt/Computability/Games/ParityDeterminacy.lean), which replaces the WantedExt statement.", "upstream_commit": "27479a6bac79eb033d50de18380f93d3306ed2f8", "upstream_sha256": "5938d5d6830430cce00e9e3fa6fa8da112e18ecce4dcf11e4817b016bc674910"}
+  ]
+}
