@@ -100,13 +100,14 @@ theorem alSlash_eq_neg_smul (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
   rw [neg_smul]
   exact (neg_eq_of_add_eq_zero_right key.symm).symm
 
--- `W_p` is an involution on `S₂(Γ₀(N))`, as `!![p a, b; N, p]² = p · alSqSL W` with
--- `alSqSL W ∈ Γ₀(N)` (`AtkinLehnerSquare`).
+-- `W_p` is an involution on `S₂(Γ₀(N))`, as `!![p a, b; N, p]² = p · W.sqSL` with
+-- `W.sqSL ∈ Γ₀(N)` (`ModularForm.AtkinLehnerDatum.alGL_mul_alGL`,
+-- `ModularForm.AtkinLehnerDatum.sqSL_mem`).
 private lemma alSlash_alSlash {p : ℕ} (W : AtkinLehnerDatum N p)
     (g : CuspForm (Gamma0 N) 2) : alSlash W 2 (alSlash W 2 ⇑g) = ⇑g := by
-  rw [alSlash_def, alSlash_def, ← SlashAction.slash_mul, alGL_mul_alGL W,
+  rw [alSlash_def, alSlash_def, ← SlashAction.slash_mul, W.alGL_mul_alGL,
     SlashAction.slash_mul, slash_scalar_natCast,
-    SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ (alSqSL_mem W)),
+    SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ W.sqSL_mem),
     sub_self, zpow_zero, one_smul]
 
 -- For the normalized newform `f` and a prime `p` with `p ∥ N`, `a_p = ±1`, given an Atkin–Lehner
