@@ -34,9 +34,17 @@ hence `d ((4x - p) z - p x) = p² x²`; since `p ∤ x` and `p ∤ y`, also `p �
 divides `4e + 1`. If `2x ≥ p + 2`, then `x ≤ y` gives `d ≥ 4x`, so `4e + 1 ≤ x + 1 < 4x - p`, a
 contradiction; hence `x ≤ ⌈p/2⌉`.
 
-For type II (`p ∣ y`), `erdosStraus_typeII_exists_dvd_sq` proves Proposition 4. Writing `y = p k`
-gives `d = (4x - p) k - x` with `d z = x y`. Thus `0 < d ≤ x < p`, so the factor of `p` can be
+For type II, `erdosStraus_typeII_exists_dvd_sq` (Proposition 4) starts with an ordered solution
+in positive integers `x ≤ y ≤ z` for a prime `p` with `p ∣ y`. Writing `y = p k` gives
+`d = (4x - p) k - x` with `d z = x y`. Thus `0 < d ≤ x < p`, so the factor of `p` can be
 cancelled from `d ∣ p x²`.
+
+## References
+
+* Kyle Bradford, *Elementary Patterns from the Erdős-Straus Conjecture*, INTEGERS 25 (2025),
+  Article A54, pp. 1–10, Propositions 1, 3 and 4 (Proposition 4 on p. 3).
+* Kyle Bradford, *A Note on the Erdős-Straus Conjecture*, INTEGERS 21 (2021), Article A24,
+  pp. 1–3; prior work cited in the published proof of Proposition 3.
 -/
 
 namespace MetaMathlibExt
