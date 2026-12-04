@@ -528,4 +528,32 @@ private theorem stable_of_isHurwitz {β γ μ δ p ξ c q ν S₀ I₀ x₀ : �
     filter_upwards [eventually_ge_atTop 0] with t ht
     exact key S I x h h0 t ht
 
+-- Proof-only: a real upper triangular `3 × 3` matrix (zero `(0, 2)`, `(1, 2)` entries) with
+-- negative diagonal entries `d₁, d₂, d₃` is Hurwitz.
+private theorem isHurwitz_triangular {d₁ d₂ d₃ u : ℝ} (h₁ : d₁ < 0) (h₂ : d₂ < 0) (h₃ : d₃ < 0) :
+    (!![d₁, u, 0; 0, d₂, 0; 0, 0, d₃] : Matrix (Fin 3) (Fin 3) ℝ).IsHurwitz := by
+  apply isHurwitz_of_routhHurwitz <;>
+    simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val', Matrix.cons_val_fin_one,
+      Matrix.head_cons, Matrix.tail_cons, Matrix.head_fin_const]
+  · linarith
+  · nlinarith [mul_pos (mul_pos_of_neg_of_neg h₁ h₂) (neg_pos.2 h₃)]
+  · nlinarith [mul_pos (mul_pos_of_neg_of_neg (add_neg h₁ h₂) (add_neg h₁ h₃)) (neg_pos.2 (add_neg h₂ h₃))]
+
+-- Proof-only: the matrix `[[-a - m, -g, e], [a, 0, -e], [0, f, -h]]` with `a, g, e, f, h > 0` and
+-- `m ≥ 0` (the Jacobian at a partial-adherence equilibrium) is Hurwitz.
+private theorem isHurwitz_partial {a m g e f h : ℝ} (ha : 0 < a) (hm : 0 ≤ m) (hg : 0 < g)
+    (he : 0 < e) (hf : 0 < f) (hh : 0 < h) :
+    (!![-a - m, -g, e; a, 0, -e; 0, f, -h] : Matrix (Fin 3) (Fin 3) ℝ).IsHurwitz := by
+  apply isHurwitz_of_routhHurwitz <;>
+    simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val', Matrix.cons_val_fin_one,
+      Matrix.head_cons, Matrix.tail_cons, Matrix.head_fin_const]
+  · linarith
+  · nlinarith [mul_nonneg (mul_nonneg hm he.le) hf.le, mul_pos (mul_pos ha hg) hh]
+  · nlinarith [mul_pos (mul_pos ha he) hf, mul_pos (mul_pos ha ha) hh,
+      mul_nonneg (mul_nonneg ha.le hm) hh.le, mul_pos (mul_pos ha ha) hg,
+      mul_nonneg (mul_nonneg hm hm) hh.le, mul_nonneg (mul_nonneg ha.le hm) hg.le,
+      mul_pos (mul_pos hh he) hf, mul_pos (mul_pos ha hh) hh, mul_nonneg (mul_nonneg hm hh.le) hh.le]
+
 end Domains.Biology.Epidemiology.NPIAdherence
