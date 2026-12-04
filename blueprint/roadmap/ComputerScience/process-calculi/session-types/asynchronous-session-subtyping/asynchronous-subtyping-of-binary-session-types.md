@@ -23,14 +23,6 @@ with output selection $\oplus$, input branching $\&$, recursion $\mu \mathbf{t}.
 
 $T$ is an asynchronous subtype of $S$, written $T \le S$, if $(T, S) \in \mathcal{R}$ for some subtyping relation $\mathcal{R}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Clause 2 is output anticipation: the supertype $\&\{l_1 : \oplus\{l : T_1\}, l_2 : \oplus\{l : T_2\}\}$ has the subtype $\oplus\{l : \&\{l_1 : T_1, l_2 : T_2\}\}$, with input context $\&\{l_1 : [\,]^1, l_2 : [\,]^2\}$. Outputs are covariant ($I \subseteq J_k$) and inputs contravariant ($J \subseteq I$). Requiring $\mathcal{A} = [\,]^1$ in clause 2 gives synchronous subtyping in the style of Gay and Hole. The relation follows Mostrous and Yoshida, with input contexts as in Chen, Dezani-Ciancaglini and Yoshida (PPDP 2014).
