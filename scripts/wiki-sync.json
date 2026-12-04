@@ -105444,6 +105444,7 @@
 "MathlibExt.Probability.MarkovChainContraction.tvDist": "6904092fbb7f5923",
 "MathlibExt.Probability.MarkovChainContraction.tvDist_bind_le": "b7201ebf12fcdff6",
 "MathlibExt.Probability.MarkovChainContraction.tvDist_chainDist_mono": "2da1fd874b3eb007",
+"MathlibExt.Probability.MarkovChainDynkin.IsMarkovChain.martingale_dynkin": "4b6bec66bef13f33",
 "MathlibExt.Probability.MarkovChainFDD.comap_inter_preimage": "85d0ff9ff067d2ab",
 "MathlibExt.Probability.MarkovChainFDD.comap_sigma_mono": "8574070e0441122d",
 "MathlibExt.Probability.MarkovChainFDD.lintegral_measurable_extension": "5f345af88f40fd1a",
