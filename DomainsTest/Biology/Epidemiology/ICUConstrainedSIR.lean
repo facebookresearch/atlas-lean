@@ -12,10 +12,10 @@ public import Domains.Biology.Epidemiology.ICUConstrainedSIR
 
 /-! Tests for the ICU-constrained SIR model with `β = 3`, `γ = 1`, `uMax = 1`, `i_M = 1/10`:
 the thresholds are `σ₀ = 1/3 < σ_max = 1/2`; `Φ₀ < Φ_max` past `σ₀`; the state `(1/2, 1/10)`
-is viable but not safe (no control breaches `i_M`, the maximal control does not); the state
-`(4/5, 1/10)`, which starts at the capacity, is not viable (every admissible control breaches
-it later); a non-constant admissible control; the uncontrolled epidemic crosses the
-herd-immunity threshold; uniqueness of trajectories. -/
+is viable but not safe (without control the trajectory breaches `i_M`; under the maximal
+control it does not); the state `(4/5, 1/10)`, which starts at the capacity, is not viable
+(every admissible control breaches it later); a non-constant admissible control; the
+uncontrolled epidemic crosses the herd-immunity threshold; uniqueness of trajectories. -/
 
 @[expose] public section
 

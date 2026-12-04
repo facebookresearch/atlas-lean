@@ -62,8 +62,9 @@ Existence of a trajectory for a non-constant measurable control is deferred to
 ## References
 
 * L. Freddi and D. Goreac, *Infinite horizon optimal control of a SIR epidemic under an ICU
-  constraint*, arXiv:2306.10513: Theorem 2.1, Lemma 2.3, Proposition 2.4, Theorem 2.6,
-  Definition 3.1 and Theorems 3.2–3.3.
+  constraint*, Journal of Convex Analysis 31(2) (2024), 525–562; numbering from the preprint
+  arXiv:2306.10513: Theorem 2.1, Lemma 2.3, Proposition 2.4, Theorem 2.6, Definition 3.1 and
+  Theorems 3.2–3.3.
 -/
 
 @[expose] public section
@@ -109,8 +110,9 @@ Theorem 2.1. -/
 def triangle : Set (ℝ × ℝ) := {x | x.1 ∈ Ioc 0 1 ∧ x.2 ∈ Ioc 0 1 ∧ x.1 + x.2 ≤ 1}
 
 /-- **Immunity threshold under a constant control.** `σ_c = γ / (β - c)`: under the constant
-control `c < β`, `i` grows exactly while `s > σ_c`; `σ₀ = γ / β` is the herd-immunity threshold.
-For `c = β`, Lean's convention `γ / 0 = 0` applies; the results assume `c < β`.
+control `c < β` and for `i > 0`, `i` grows exactly while `s > σ_c`; `σ₀ = γ / β` is the
+herd-immunity threshold. For `c = β`, Lean's convention `γ / 0 = 0` applies; the results
+assume `c < β`.
 Source: Freddi and Goreac, arXiv:2306.10513, Section 2 (the herd-immunity threshold `γ / β`) and
 Section 3 (the maximum points `γ / (β - c)` of the trajectories of constant controls). -/
 noncomputable def threshold (β γ c : ℝ) : ℝ := γ / (β - c)
@@ -124,8 +126,9 @@ Source: Freddi and Goreac, arXiv:2306.10513, Section 3 (the curves `Φ₀` and `
 noncomputable def boundary (σ iM s : ℝ) : ℝ :=
   if s < σ then iM else σ + iM - s + σ * log (s / σ)
 
-/-- **First integral of the SIR system.** `V_σ(s, i) = s + i - σ log s`; for `σ = σ_c` it is
-conserved along trajectories of the constant control `c`. It is used only for `s > 0`.
+/-- **First integral of the SIR system.** `V_σ(s, i) = s + i - σ log s`. For `σ = σ_c` with
+`0 ≤ c < β`, it is conserved along trajectories of the constant control `c` that start with
+`s(0) > 0` (see `IsSolution.firstIntegral_eq_of_const`). It is used only for `s > 0`.
 Source: Freddi and Goreac, arXiv:2306.10513, eq. (2.6). -/
 noncomputable def firstIntegral (σ s i : ℝ) : ℝ := s + i - σ * log s
 
@@ -457,12 +460,14 @@ theorem i_eq_mul_exp (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i) {t 
   refine intervalIntegral.integral_congr fun r _ => ?_
   ring
 
-/-- **Positivity of susceptibles.** If `s(0) > 0`, then `s(t) > 0` for all `t ≥ 0`. -/
+/-- **Positivity of susceptibles.** Along a trajectory of an admissible control, if `s(0) > 0`,
+then `s(t) > 0` for all `t ≥ 0`. -/
 theorem s_pos (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i) (hs0 : 0 < s 0) {t : ℝ}
     (ht : 0 ≤ t) : 0 < s t := by
   rw [h.s_eq_mul_exp hu ht]; positivity
 
-/-- **Positivity of infectives.** If `i(0) > 0`, then `i(t) > 0` for all `t ≥ 0`. -/
+/-- **Positivity of infectives.** Along a trajectory of an admissible control, if `i(0) > 0`,
+then `i(t) > 0` for all `t ≥ 0`. -/
 theorem i_pos (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i) (hi0 : 0 < i 0) {t : ℝ}
     (ht : 0 ≤ t) : 0 < i t := by
   rw [h.i_eq_mul_exp hu ht]; positivity
@@ -481,8 +486,8 @@ theorem add_eq (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i) {t : ℝ}
     intervalIntegral.integral_const_mul]
   ring
 
-/-- **Susceptibles never increase.** For `uMax ≤ β`, `s(0) ≥ 0` and `i(0) ≥ 0`, `s(t) ≤ s(0)`
-for all `t ≥ 0`. -/
+/-- **Susceptibles never increase.** Along a trajectory of an admissible control with bound
+`uMax ≤ β`, if `s(0) ≥ 0` and `i(0) ≥ 0`, then `s(t) ≤ s(0)` for all `t ≥ 0`. -/
 theorem s_le (hu : IsAdmissible uMax u) (huβ : uMax ≤ β) (h : IsSolution β γ u s i)
     (hs0 : 0 ≤ s 0) (hi0 : 0 ≤ i 0) {t : ℝ} (ht : 0 ≤ t) : s t ≤ s 0 := by
   rw [h.s_eq_mul_exp hu ht]
@@ -532,9 +537,9 @@ private theorem coeff_eq {c : ℝ} (hcβ : c < β) (v : ℝ) :
   field_simp
   ring
 
-/-- **Laminar-flow comparison, controls at most `c`.** If `u ≤ c < β` everywhere and `γ ≥ 0`,
-then along a trajectory with `s(0) > 0`, `i(0) ≥ 0`, the first integral `s + i - σ_c log s` is
-non-decreasing on `[0, ∞)`. -/
+/-- **Laminar-flow comparison, controls at most `c`.** If `u` is an admissible control with
+`u ≤ c < β` everywhere and `γ ≥ 0`, then along a trajectory of `u` with `s(0) > 0`, `i(0) ≥ 0`,
+the first integral `s + i - σ_c log s` is non-decreasing on `[0, ∞)`. -/
 theorem monotoneOn_firstIntegral (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i)
     (hs0 : 0 < s 0) (hi0 : 0 ≤ i 0) (hγ : 0 ≤ γ) {c : ℝ} (hcβ : c < β) (huc : ∀ t, u t ≤ c) :
     MonotoneOn (fun t => firstIntegral (threshold β γ c) (s t) (i t)) (Ici 0) :=
@@ -547,9 +552,9 @@ theorem monotoneOn_firstIntegral (hu : IsAdmissible uMax u) (h : IsSolution β �
       exact mul_nonneg (div_nonneg (mul_nonneg hγ (sub_nonneg.2 (huc t))) (sub_pos.2 hcβ).le)
         (h.i_nonneg hu hi0 ht))
 
-/-- **Laminar-flow comparison, controls at least `c`.** If `c ≤ u` everywhere, `c < β` and
-`γ ≥ 0`, then along a trajectory with `s(0) > 0`, `i(0) ≥ 0`, the first integral
-`s + i - σ_c log s` is non-increasing on `[0, ∞)`. -/
+/-- **Laminar-flow comparison, controls at least `c`.** If `u` is an admissible control with
+`c ≤ u` everywhere, `c < β` and `γ ≥ 0`, then along a trajectory of `u` with `s(0) > 0`,
+`i(0) ≥ 0`, the first integral `s + i - σ_c log s` is non-increasing on `[0, ∞)`. -/
 theorem antitoneOn_firstIntegral (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i)
     (hs0 : 0 < s 0) (hi0 : 0 ≤ i 0) (hγ : 0 ≤ γ) {c : ℝ} (hcβ : c < β) (hcu : ∀ t, c ≤ u t) :
     AntitoneOn (fun t => firstIntegral (threshold β γ c) (s t) (i t)) (Ici 0) :=
@@ -584,7 +589,7 @@ theorem antitoneOn_firstIntegral_zero (hu : IsAdmissible uMax u) (hβ : 0 < β)
   h.antitoneOn_firstIntegral hu hs0 hi0 hγ hβ hu.nonneg
 
 /-- **Conservation law under a constant control.** Along a trajectory of the constant control
-`c` with `c < β` and `s(0) > 0`, `s + i - σ_c log s` (`σ_c = γ / (β - c)`) is constant on
+`c` with `0 ≤ c < β` and `s(0) > 0`, `s + i - σ_c log s` (`σ_c = γ / (β - c)`) is constant on
 `[0, ∞)`. Source: Freddi and Goreac, arXiv:2306.10513, eq. (2.6). -/
 theorem firstIntegral_eq_of_const {c : ℝ} (hc0 : 0 ≤ c) (hcβ : c < β)
     (h : IsSolution β γ (fun _ => c) s i) (hs0 : 0 < s 0) {t : ℝ} (ht : 0 ≤ t) :
