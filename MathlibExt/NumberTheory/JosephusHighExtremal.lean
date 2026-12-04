@@ -11,22 +11,27 @@ module
 import Mathlib.Tactic.Ring
 public import MathlibExt.Combinatorics.Enumerative.JosephusFunction
 import MathlibExt.NumberTheory.JosephusJosephusAddEqOfLe
+import MathlibExt.NumberTheory.JosephusLinearStepBound
 import MathlibExt.NumberTheory.JosephusWrapAround
 
 /-!
-# Linear growth of the Josephus function after a high extremal point
+# Linear growth and extremal points of the Josephus function
 
 For $k \ge 2$ and a high extremal point $n_e \ge 2k - 3$, the Josephus function $J_k$
 increases by $k$ per step from $n_e+1$ through the next high extremal point. The formulas
 below identify that point and its survivor, and evaluate $J_k$ throughout this interval.
+For $k \ge 2$ and a low extremal point $n_e \ge 2k - 3$, the first wrap-around gives the
+next low extremal point and its survivor.
 
 ## References
 
 * Yunier Bello-Cruz and Roy Quintero-Contreras, *Analytical Study and Efficient Evaluation
   of the Josephus Function*, Journal of Integer Sequences 27 (2024), Article 24.3.8,
-  pp. 1–19, Corollary 10 (pp. 11–12). The proof uses Theorem 9(a) (p. 9), Lemma 6(a)
-  (p. 6), and the single-wrap case of Theorem 2 (p. 3).
+  pp. 1–19, Corollary 10 (pp. 11–12) and Corollary 11, equations (17)–(18) (p. 12).
+  The proofs use Theorem 9(a) (p. 9), Lemma 6 (p. 6), and the single-wrap case of Theorem 2 (p. 3).
   https://cs.uwaterloo.ca/journals/JIS/VOL27/Cruz/cruz4.pdf
+* The low-extremal proof uses the same quotient and borrow calculation as
+  `josephus_next_high_extremal` in this module, but starts from the low point itself.
 * Leonhard Euler, *Observationes circa novum et singulare progressionum genus*, Novi
   Commentarii academiae scientiarum Petropolitanae 20 (1776), pp. 123–139, especially
   pp. 130–131. Bello-Cruz and Quintero-Contreras credit Euler for the recurrence in Theorem 2.
@@ -50,6 +55,35 @@ def IsLowExtremal (k m : ℕ) : Prop :=
 $m$ is a high extremal point of the Josephus function $J_k$ if $m + 1$ is a low extremal point
 of $J_k$, that is, if $1 \le J_k(m + 1) \le k - 1$. -/
 def IsHighExtremal (k m : ℕ) : Prop := IsLowExtremal k (m + 1)
+
+/-- **Low extremality from an upper bound.** For $k \ge 2$ and $m \ge 1$, the Josephus
+range bound makes $m$ low extremal exactly when $J_k(m) \le k - 1$. -/
+theorem isLowExtremal_iff_le {k m : ℕ} (hk : 2 ≤ k) (hm : 1 ≤ m) :
+    IsLowExtremal k m ↔ MetaMathlibExt.josephus k m ≤ k - 1 :=
+  ⟨fun h => h.2, fun h => ⟨(MetaMathlibExt.josephus_range k m hk hm).1, h⟩⟩
+
+open MetaMathlibExt in
+/-- **High extremality and wrap-around.** For $k \ge 2$ and $m \ge 2k - 3$, the point $m$
+is high extremal exactly when adding $k$ to $J_k(m)$ crosses the new circle size $m+1$. -/
+theorem isHighExtremal_iff_lt_add {k m : ℕ} (hk : 2 ≤ k) (hm : 2 * k - 3 ≤ m) :
+    IsHighExtremal k m ↔ m + 1 < josephus k m + k := by
+  have hmpos : 1 ≤ m := by omega
+  change IsLowExtremal k (m + 1) ↔ _
+  rw [isLowExtremal_iff_le hk (Nat.succ_pos m)]
+  constructor
+  · intro hj
+    by_contra! h
+    have hno := josephus_add_eq_of_le k m 1 hk hmpos (by simpa only [Nat.mul_one] using h)
+    rw [hno, Nat.mul_one] at hj
+    omega
+  · intro h
+    have hle := (josephus_range k m hk hmpos).2
+    have hwrap : 1 * (m + 1) + 1 ≤ josephus k m + k ∧
+        josephus k m + k ≤ (1 + 1) * (m + 1) := by
+      simp only [Nat.one_mul, Nat.reduceAdd]
+      omega
+    rw [josephus_succ_eq_sub k m 1 hk hmpos hwrap, Nat.one_mul]
+    omega
 
 /-- **Linear growth of the Josephus function after a high extremal point.** Let $k \ge 2$ and
 $n_e \ge 2k - 3$ be natural numbers such that $n_e$ is a high extremal point of the Josephus
@@ -76,6 +110,28 @@ theorem josephus_add_eq_of_high (k ne m : ℕ)
     rw [Nat.add_succ, MetaMathlibExt.josephus_succ k _ hk (by omega), ih (by omega),
       Nat.mul_succ, Nat.mod_eq_of_lt (by omega)]
     omega
+
+-- Subtracting at most one divisor reduces the quotient precisely when the remainder is too small.
+private lemma sub_div_eq_div_sub_ite_mod_lt {n d a : ℕ} (hd : 0 < d) (hq : 1 ≤ n / d)
+    (ha : a ≤ d) : (n - a) / d = n / d - (if n % d < a then 1 else 0) := by
+  have hqr : n % d + (n / d) * d = n := by
+    rw [Nat.mul_comm (n / d) d]
+    exact Nat.mod_add_div n d
+  have han : a ≤ n := ha.trans (by
+    simpa only [Nat.one_mul] using (Nat.le_div_iff_mul_le hd).1 hq)
+  have hr : n % d < d := Nat.mod_lt n hd
+  by_cases hb : n % d < a
+  · rw [ite_eq_left hb]
+    apply Nat.div_eq_of_lt_le
+    · rw [Nat.sub_mul, Nat.one_mul]
+      omega
+    · rw [Nat.sub_add_cancel hq]
+      omega
+  · rw [ite_eq_right hb, Nat.sub_zero]
+    apply Nat.div_eq_of_lt_le
+    · omega
+    · rw [Nat.add_mul, Nat.one_mul]
+      omega
 
 open MetaMathlibExt in
 /-- **Corollary 10**: for a high extremal point `n_e ≥ 2k - 3`, with
@@ -109,12 +165,7 @@ theorem josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3
   have hne₁ : 1 ≤ ne := by omega
   have hj : 1 ≤ j ∧ j ≤ d := hh
   obtain ⟨hj₁, hjd⟩ := hj
-  have hcross : ne + 1 < josephus k ne + k := by
-    by_contra! h
-    have hno := josephus_add_eq_of_le k ne 1 hk hne₁ (by simpa using h)
-    simp only [Nat.mul_one] at hno
-    change j = josephus k ne + k at hno
-    omega
+  have hcross := (isHighExtremal_iff_lt_add hk hne).1 hh
   have hstart : j = josephus k ne + k - (ne + 1) := by
     have hupper := (josephus_range k ne hk hne₁).2
     simpa only [Nat.one_mul] using josephus_succ_eq_sub k ne 1 hk hne₁ (by
@@ -159,7 +210,6 @@ theorem josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3
   -- precisely when that remainder is smaller than j - 1.
   let q := ne / d
   have hqr : r + d * q = ne := Nat.mod_add_div ne d
-  have hr : r < d := Nat.mod_lt ne hd
   have hq : 1 ≤ q := (Nat.le_div_iff_mul_le hd).2 (by simpa only [Nat.one_mul] using
     (show d ≤ ne by omega))
   have hc : c = if r < j - 1 then 1 else 0 := by
@@ -167,24 +217,7 @@ theorem josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3
     simp only [c, htest]
   have hm : m = q - c := by
     rw [hc]
-    change a / d = _
-    by_cases hb : r < j - 1
-    · rw [ite_eq_left hb]
-      apply Nat.div_eq_of_lt_le
-      · rw [Nat.sub_mul, Nat.one_mul, Nat.mul_comm q d]
-        dsimp [a]
-        omega
-      · rw [Nat.sub_add_cancel hq, Nat.mul_comm q d]
-        dsimp [a]
-        omega
-    · rw [ite_eq_right hb, Nat.sub_zero]
-      apply Nat.div_eq_of_lt_le
-      · rw [Nat.mul_comm q d]
-        dsimp [a]
-        omega
-      · rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm q d]
-        dsimp [a]
-        omega
+    exact sub_div_eq_div_sub_ite_mod_lt hd hq (show j - 1 ≤ d by omega)
   have hcq : c ≤ q := by
     rw [hc]
     split
@@ -217,5 +250,99 @@ theorem josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3
     dsimp only [N]
     push_cast [Nat.cast_sub hn]
     ring
+
+open MetaMathlibExt in
+/-- **Corollary 11** (first two formulas): for `k ≥ 2` and a low extremal point `ň ≥ 2k - 3`, with
+`ř = ň mod (k - 1)` and `č = 1` if `ř < J_k(ň)`, else `0`, the next low extremal
+point is `ň' = (kň - ř)/(k - 1) - č + 1`, with
+`J_k(ň') = k - ň' + J_k(ň) + k⌊(ň - J_k(ň))/(k - 1)⌋`. The corollary's last
+formula is omitted: false as printed (`k = 2`, `ň = 1`, `n = 2`).
+
+Source: Yunier Bello-Cruz and Roy Quintero-Contreras,
+"Analytical Study and Efficient Evaluation of the Josephus
+Function", Journal of Integer Sequences 27 (2024), Article
+24.3.8, Corollary 11. -/
+theorem josephus_next_low_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3 ≤ ne)
+    (hl : IsLowExtremal k ne) :
+    let r := ne % (k - 1)
+    let c : ℕ := if r < MetaMathlibExt.josephus k ne then 1 else 0
+    let ne' := (k * ne - r) / (k - 1) - c + 1
+    ne < ne' ∧ IsLowExtremal k ne' ∧ (∀ m, ne < m → m < ne' → ¬ IsLowExtremal k m) ∧
+      (MetaMathlibExt.josephus k ne' : ℤ) =
+        (k : ℤ) - ne' + MetaMathlibExt.josephus k ne +
+          k * (((ne : ℤ) - MetaMathlibExt.josephus k ne) / ((k : ℤ) - 1)) := by
+  intro r c ne'
+  let d := k - 1
+  let j := josephus k ne
+  let q := (ne - j) / d
+  let s := (ne - j) % d
+  let N := ne + (q + 1)
+  have hd : 0 < d := by dsimp only [d]; omega
+  have hdne : d ≤ ne := by dsimp only [d]; omega
+  have hn : 1 ≤ ne := by omega
+  obtain ⟨hjpos, hjne⟩ : 1 ≤ j ∧ j ≤ ne := josephus_range k ne hk hn
+  have hjd : j ≤ d := (isLowExtremal_iff_le hk hn).1 hl
+  have hs : s < d := Nat.mod_lt _ hd
+  have hqs : s + d * q = ne - j := Nat.mod_add_div _ _
+  have hmul (t : ℕ) : k * t = d * t + t := by
+    rw [show k = d + 1 by dsimp only [d]; omega, Nat.add_mul, Nat.one_mul]
+  -- The linear steps stay within the circle up to q, then overshoot by d - s.
+  have hbefore (t : ℕ) (ht : t ≤ q) : j + k * t ≤ ne + t := by
+    have hsucc : ne - 1 + 1 = ne := Nat.sub_add_cancel hn
+    have hsub : ne - 1 - (j - 1) = ne - j := by omega
+    have hjd' : josephus k (ne - 1 + 1) ≤ d := hsucc.symm ▸ hjd
+    have h := (shift_le_iff_le_div k (ne - 1) hk hjd').1 t
+    rw [hsucc] at h
+    change _ ↔ t ≤ (ne - 1 - (j - 1)) / d at h
+    rw [hsub] at h
+    exact h.2 ht
+  have hcross : j + k * (q + 1) = N + (d - s) := by
+    dsimp only [N]
+    rw [hmul, Nat.mul_succ]
+    omega
+  have hdN : d ≤ N := hdne.trans (Nat.le_add_right ne (q + 1))
+  have hcross' : N < j + k * (q + 1) := by
+    rw [hcross]
+    omega
+  have hvalue : josephus k N = j + k * (q + 1) - N :=
+    josephus_add_eq_sub_of_minimal k ne (q + 1) hk hn
+      ⟨fun t ht => hbefore t (Nat.le_of_lt_succ ht), hcross'⟩ (by
+        change j + k * (q + 1) ≤ 2 * N
+        rw [hcross]
+        omega)
+  have hNlow : IsLowExtremal k N :=
+    (isLowExtremal_iff_le hk (by dsimp only [N]; omega)).2 (by rw [hvalue, hcross]; omega)
+  have hleast (m : ℕ) (hm : ne < m) (hmN : m < N) : ¬ IsLowExtremal k m := by
+    intro h
+    have ht : m - ne ≤ q := by dsimp only [N] at hmN; omega
+    have hJ := josephus_add_eq_of_le k ne (m - ne) hk hn (hbefore (m - ne) ht)
+    rw [show ne + (m - ne) = m by omega] at hJ
+    have hstep : k ≤ k * (m - ne) := by
+      simpa only [Nat.mul_one] using Nat.mul_le_mul_left k (show 1 ≤ m - ne by omega)
+    have hlow := (isLowExtremal_iff_le hk (hn.trans hm.le)).1 h
+    change josephus k m ≤ d at hlow
+    omega
+  -- In the paper's quotient, subtracting the starting survivor borrows iff r < j.
+  let p := ne / d
+  have hrp : r + d * p = ne := Nat.mod_add_div ne d
+  have hp : 1 ≤ p := (Nat.le_div_iff_mul_le hd).2 (by simpa only [Nat.one_mul] using hdne)
+  have hq : q = p - c := sub_div_eq_div_sub_ite_mod_lt hd hp hjd
+  have hc : c ≤ p := by dsimp only [c]; split <;> omega
+  have hquot : (k * ne - r) / d = ne + p := by
+    apply Nat.div_eq_of_eq_mul_right hd
+    rw [hmul, Nat.mul_add]
+    omega
+  have hindex : ne' = N := by
+    change (k * ne - r) / d - c + 1 = ne + (q + 1)
+    rw [hquot, hq, Nat.add_sub_assoc hc, Nat.add_assoc]
+  have hquotZ : ((ne : ℤ) - j) / ((k : ℤ) - 1) = (q : ℤ) := by
+    have hdZ : (k : ℤ) - 1 = (d : ℤ) := by dsimp only [d]; omega
+    rw [← Nat.cast_sub hjne, hdZ, ← Int.natCast_ediv]
+  rw [hindex]
+  refine ⟨by dsimp only [N]; omega, hNlow, hleast, ?_⟩
+  change (josephus k N : ℤ) = (k : ℤ) - N + j + k * (((ne : ℤ) - j) / ((k : ℤ) - 1))
+  rw [hquotZ, hvalue, Nat.cast_sub hcross'.le, Nat.mul_succ]
+  push_cast
+  ring
 
 end MathlibExt.NumberTheory.JosephusWanted

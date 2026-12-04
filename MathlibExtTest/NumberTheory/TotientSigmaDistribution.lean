@@ -45,4 +45,28 @@ example : ((Finset.Icc 1 ⌊(3 / 2 : ℝ)⌋₊).filter fun n : ℕ =>
   · intro n hn
     rw [Finset.mem_singleton.mp hn, ArithmeticFunction.sigma_one, Nat.totient_one]
 
+/-- The fixed-threshold estimate specializes to `c = 3/2` with coefficient `π²/9`. -/
+example : ∃ C : ℝ, ∀ᶠ x in atTop,
+    (((Finset.Icc 1 ⌊x⌋₊).filter fun n : ℕ => (3 / 2 : ℝ) * n ≤
+      (Nat.totient (ArithmeticFunction.sigma 1 n) : ℝ)).card : ℝ) ≤
+      Real.pi ^ 2 * x / (9 * Real.log (Real.log (Real.log (Real.log x)))) +
+        C * (x * Real.log (Real.log (Real.log x)) /
+          (Real.log x ^ (1 / Real.log (Real.log (Real.log x))) *
+            Real.log (Real.log (Real.log (Real.log x))))) := by
+  convert MetaMathlibExt.card_totient_sigma_ge_mul_le (3 / 2) (by norm_num) using 1
+  norm_num
+
+/-- Below `9/2`, only `n = 4` attains the threshold `3n/2`; equality must count. -/
+example : ((Finset.Icc 1 ⌊(9 / 2 : ℝ)⌋₊).filter fun n : ℕ => (3 / 2 : ℝ) * n ≤
+    (Nat.totient (ArithmeticFunction.sigma 1 n) : ℝ)) = {4} := by
+  have hf : ⌊(9 / 2 : ℝ)⌋₊ = 4 := (Nat.floor_eq_iff (by norm_num)).mpr (by norm_num)
+  rw [hf]
+  have hh (n : ℕ) : (3 / 2 : ℝ) * n ≤ (Nat.totient (ArithmeticFunction.sigma 1 n) : ℝ) ↔
+      3 * n ≤ 2 * Nat.totient (ArithmeticFunction.sigma 1 n) := by
+    rw [← Nat.cast_le (α := ℝ)]
+    push_cast
+    constructor <;> intro h <;> linarith
+  simp_rw [hh]
+  decide +kernel
+
 end MathlibExtTest.NumberTheory.TotientSigmaDistribution
