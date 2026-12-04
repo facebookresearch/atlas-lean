@@ -40,7 +40,7 @@ private theorem pftt : pair false true ≠ pair true true := by decide
 private theorem pttt : pair true false ≠ pair true true := by decide
 
 private noncomputable def priorWeight (r : R) : ℝ := if r false = r true then 3 / 8 else 1 / 8
-private noncomputable def prior : StdSimplex ℝ R := lotteryOfRow priorWeight
+private noncomputable def prior : StdSimplex ℝ R := StdSimplex.ofWeights priorWeight
   (fun r => by unfold priorWeight; split <;> norm_num)
   (by rw [allProfiles]; norm_num [priorWeight, pair, pff, pft, ptt, ptf, pftt, pttt])
 
@@ -107,8 +107,22 @@ example :
     let hq : ∀ o, 0 ≤ q o := fun o => by cases o <;> norm_num [q]
     let h1 : ∑ o, q o = 1 := by norm_num [q, Fintype.sum_bool]
     payoff (T := fun _ : Unit => Bool) (fun _ s o => if s && o then 8 else 0)
-      () true (lotteryOfRow q hq h1, fun _ => -1) = 3 := by
+      () true (StdSimplex.ofWeights q hq h1, fun _ => -1) = 3 := by
   norm_num [payoff, Fintype.sum_bool]
+
+/-- Decoding two distinct mixed rows retains both the allocation at the selected report and
+its signed charge: a subsidy at the Boolean report `true` and a positive charge at `false`. -/
+example :
+    let q : Reports (fun _ : Unit => Bool) → Bool → ℝ := fun r o =>
+      if r () then (if o then 1 / 4 else 3 / 4) else (if o then 2 / 3 else 1 / 3)
+    let t : Reports (fun _ : Unit => Bool) → Unit → ℝ := fun r _ => if r () then -2 else 3
+    let hn : ∀ r o, 0 ≤ q r o := fun r o => by cases h : r () <;> cases o <;> norm_num [q, h]
+    let hs : ∀ r, ∑ o, q r o = 1 := fun r => by
+      cases h : r () <;> norm_num [q, h, Fintype.sum_bool]
+    let f := ruleOfRows q t hn hs
+    (f (fun _ => true)).1.weights true = 1 / 4 ∧ (f (fun _ => true)).2 () = -2 ∧
+      (f (fun _ => false)).1.weights true = 2 / 3 ∧ (f (fun _ => false)).2 () = 3 := by
+  simp [ruleOfRows]
 
 /-- A lottery may be normalized but nevertheless select a forbidden outcome. -/
 example : ¬ Respects (T := Types) (fun _ o => o = false)
