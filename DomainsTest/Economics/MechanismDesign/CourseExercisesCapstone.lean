@@ -10,6 +10,9 @@ module
 
 public import Domains.Economics.MechanismDesign.TwoValueBuyerCertificate
 meta import Domains.Economics.MechanismDesign.TwoValueBuyerCertificate
+public import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 
@@ -29,7 +32,7 @@ namespace DomainsTest.Economics.MechanismDesign.CourseExercisesCapstone
 
 open MathlibExt.Economics.Screening MathlibExt.Economics.TwoValueBuyer
 open MathlibExt.Economics.TwoValueBuyerCertificate
-open MathlibExt.GameTheory.MechanismDesign.SingleBuyerLP
+open Matrix
 
 /-- **Exercise 2.2 (monotonicity).** Both cross incentive inequalities force `q_L ≤ q_H`. -/
 theorem ex2_2_monotone (m : Menu) (hic : IncentiveCompatible 1 3 m) : m.qL ≤ m.qH := by
@@ -85,42 +88,126 @@ theorem ex11_indep_attained (θL θH : ℝ) (_h0 : 0 ≤ θL) (hlt : θL < θH) 
   refine ⟨⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩, ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩⟩ <;> linarith
 
 /-- The optimal dual at incentive weight `s`: `1/2 + s` on low participation, `1/2 - s` on high
-participation, `s` on the high type's row against reporting low, `3/2` on the high allocation
-bound. -/
-def dualAt (s : ℚ) : Fin (numRows 2) → ℚ :=
-  dualQ ![0, 3 / 2] ![1 / 2 + s, 1 / 2 - s] ![![0, 0], ![s, 0]]
+participation, `s` on the high type's row against reporting low, `3/2` on the high upper
+normalization row. All lower normalization and unused row weights are zero. -/
+def dualAt (s : ℚ) : Fin (FinEnum.card
+    (MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP.Row T1 (Fin 2))) → ℚ :=
+  dual ![0, 3 / 2] 0 ![1 / 2 + s, 1 / 2 - s] ![![0, 0], ![s, 0]]
 
 /-- **Exercise 12.5 (upper endpoint).** At `s = 1/2` the family member is the capstone dual. -/
 theorem ex12_5_endpoint_half : dualAt (1 / 2) = dualThree := by decide +kernel
 
 /-- **Exercise 12.5 (lower endpoint, interior point).** `s = 1/4` and `s = 1/3` are accepted
 at gap `0` with the posted price `3`. -/
-theorem ex12_5_quarter : checks values prior primalThree (dualAt (1 / 4)) 0 = true := by
+theorem ex12_5_quarter : checks prior primalThree (dualAt (1 / 4)) 0 = true := by
   decide +kernel
 
-theorem ex12_5_interior : checks values prior primalThree (dualAt (1 / 3)) 0 = true := by
+theorem ex12_5_interior : checks prior primalThree (dualAt (1 / 3)) 0 = true := by
   decide +kernel
 
 /-- **Exercise 12.5 (non-uniqueness).** Two different duals certify the same optimum. -/
 theorem ex12_5_not_unique :
-    dualAt (1 / 4) ≠ dualThree ∧ checks values prior primalThree (dualAt (1 / 4)) 0 = true ∧
-      checks values prior primalThree dualThree 0 = true :=
+    dualAt (1 / 4) ≠ dualThree ∧ checks prior primalThree (dualAt (1 / 4)) 0 = true ∧
+      checks prior primalThree dualThree 0 = true :=
   ⟨by decide +kernel, ex12_5_quarter, certificate_accepted⟩
 
-/-- **Exercise 12.5 (below the family).** At `s = 1/5` the low allocation bound needs weight
-`1/10`; the pair then has gap `1/10`, so it is rejected at `0` and accepted at `1/10`. -/
+/-- **Exercise 12.5 (below the family).** At `s = 1/5` the low upper normalization row needs
+weight `1/10`; the pair then has gap `1/10`, so it is rejected at `0` and accepted at `1/10`. -/
 theorem ex12_5_below :
-    checks values prior primalThree (dualAt (1 / 5)) 0 = false ∧
-      checks values prior primalThree
-        (dualQ ![1 / 10, 3 / 2] ![7 / 10, 3 / 10] ![![0, 0], ![1 / 5, 0]]) 0 = false ∧
-      checks values prior primalThree
-        (dualQ ![1 / 10, 3 / 2] ![7 / 10, 3 / 10] ![![0, 0], ![1 / 5, 0]]) (1 / 10) = true := by
+    checks prior primalThree (dualAt (1 / 5)) 0 = false ∧
+      checks prior primalThree
+        (dual ![1 / 10, 3 / 2] 0 ![7 / 10, 3 / 10] ![![0, 0], ![1 / 5, 0]]) 0 = false ∧
+      checks prior primalThree
+        (dual ![1 / 10, 3 / 2] 0 ![7 / 10, 3 / 10] ![![0, 0], ![1 / 5, 0]]) (1 / 10) = true := by
   decide +kernel
 
 /-- **Exercise 12.2 (corrupted incentive row).** Same primal; the dual with the weight on the
 high-to-low incentive row set to `0` is rejected (the high charge column is uncovered). -/
 theorem ex12_2_corrupted_ic :
-    checks values prior primalThree (dualQ ![0, 3 / 2] ![1, 0] ![![0, 0], ![0, 0]]) 0 = false := by
+    checks prior primalThree (dual ![0, 3 / 2] 0 ![1, 0] ![![0, 0], ![0, 0]]) 0 = false := by
   decide +kernel
+
+section ReducedWorksheet
+
+open MathlibExt.Analysis.Convex.RationalLPCertificate
+
+/-- The fixed six-by-six worksheet in exercises 12.6–12.7, not the generic compiler matrix.
+Columns are sale probabilities at `L,H`, then the two charge parts for `L` and for `H`.
+Rows are the two sale bounds, IR at `L,H`, then deviations `H → L` and `L → H`. -/
+def reducedA : Matrix (Fin 6) (Fin 6) ℚ :=
+  !![1, 0, 0, 0, 0, 0; 0, 1, 0, 0, 0, 0; -1, 0, 1, -1, 0, 0;
+     0, -3, 0, 0, 1, -1; 3, -3, -1, 1, 1, -1; -1, 1, 1, -1, -1, 1]
+
+def reducedB : Fin 6 → ℚ := ![1, 1, 0, 0, 0, 0]
+def reducedC : Fin 6 → ℚ := ![0, 0, 1 / 2, -(1 / 2), 1 / 2, -(1 / 2)]
+def reducedPriceThree : Fin 6 → ℚ := ![0, 1, 0, 0, 3, 0]
+def reducedPriceOne : Fin 6 → ℚ := ![1, 1, 1, 0, 1, 0]
+def reducedDual : Fin 6 → ℚ := ![0, 3 / 2, 1, 0, 1 / 2, 0]
+def reducedNegative : Fin 6 → ℚ := ![-(1 / 2), 2, 1, 0, 1 / 2, 0]
+
+/-- A real worksheet vector specifies a sale probability and a net charge for each report.
+Probability is not assumed merely because the vector has six entries. -/
+def reducedMenu (z : Fin 6 → ℝ) : Menu := ⟨z 0, z 2 - z 3, z 1, z 4 - z 5⟩
+
+/-- **Exercise 12.6.** For a nonnegative vector, the six hand-written rows hold exactly when the
+sale probabilities are in `[0,1]` and the decoded real menu meets both IR and both cross-IC
+constraints. The omitted keep probabilities are `1 - q`; the diagonal IC rows are reflexive. -/
+theorem ex12_6_reduced_rows (z : Fin 6 → ℝ) (hz : ∀ i, 0 ≤ z i) :
+    (∀ j, ((reducedA.map (fun a : ℚ => (a : ℝ))) *ᵥ z) j ≤ (reducedB j : ℝ)) ↔
+      ProbabilityMenu (reducedMenu z) ∧ IndividuallyRational 1 3 (reducedMenu z) ∧
+        IncentiveCompatible 1 3 (reducedMenu z) := by
+  have rows (j : Fin 6) : ((reducedA.map (fun a : ℚ => (a : ℝ))) *ᵥ z) j =
+      ![z 0, z 1, -z 0 + z 2 - z 3, -3 * z 1 + z 4 - z 5,
+        3 * z 0 - 3 * z 1 - z 2 + z 3 + z 4 - z 5,
+        -z 0 + z 1 + z 2 - z 3 - z 4 + z 5] j := by
+    fin_cases j <;> norm_num [reducedA, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;> ring
+  simp only [rows]
+  simp only [ProbabilityMenu, IndividuallyRational, IncentiveCompatible, reducedMenu, utility]
+  constructor
+  · intro h
+    have h0 := h 0; have h1 := h 1; have h2 := h 2; have h3 := h 3
+    have h4 := h 4; have h5 := h 5
+    norm_num [reducedB] at h0 h1 h2 h3 h4 h5
+    exact ⟨⟨hz 0, h0, hz 1, h1⟩, ⟨by linarith, by linarith⟩, by linarith, by linarith⟩
+  · rintro ⟨⟨_, h0, _, h1⟩, ⟨h2, h3⟩, h4, h5⟩ j
+    fin_cases j <;> norm_num [reducedB] <;> linarith
+
+/-- Once the keep columns have been eliminated, nonnegative complementary probabilities exist
+exactly when the two sale probabilities do not exceed one. Their values are forced. -/
+theorem ex12_6_keep_elimination (qL qH : ℝ) :
+    (∃ kL kH : ℝ, 0 ≤ kL ∧ 0 ≤ kH ∧ qL + kL = 1 ∧ qH + kH = 1) ↔
+      qL ≤ 1 ∧ qH ≤ 1 := by
+  constructor
+  · rintro ⟨kL, kH, hL, hH, eL, eH⟩
+    exact ⟨by linarith, by linarith⟩
+  · rintro ⟨hL, hH⟩
+    exact ⟨1 - qL, 1 - qH, sub_nonneg.mpr hL, sub_nonneg.mpr hH, by ring, by ring⟩
+
+/-- The reduced price-3 primal and the corresponding six row multipliers pass at zero gap;
+both objectives equal `3/2`. -/
+theorem ex12_6_reduced_certificate :
+    checksLPGap 6 6 reducedA reducedB reducedC reducedPriceThree reducedDual 0 = true ∧
+      dotProduct reducedC reducedPriceThree = 3 / 2 ∧ dotProduct reducedB reducedDual = 3 / 2 := by
+  decide +kernel
+
+/-- **Exercise 12.7(a).** Price one is primal feasible, has gap `1/2` against the stated dual,
+and is rejected at zero gap but accepted at a gap budget of `1/2`. -/
+theorem ex12_7_reduced_gap :
+    (∀ i, 0 ≤ reducedPriceOne i) ∧ (∀ j, (reducedA *ᵥ reducedPriceOne) j ≤ reducedB j) ∧
+      dotProduct reducedB reducedDual - dotProduct reducedC reducedPriceOne = 1 / 2 ∧
+      checksLPGap 6 6 reducedA reducedB reducedC reducedPriceOne reducedDual 0 = false ∧
+      checksLPGap 6 6 reducedA reducedB reducedC reducedPriceOne reducedDual (1 / 2) = true := by
+  decide +kernel
+
+/-- **Exercise 12.7(b).** The negative low-bound multiplier is invalid despite covering every
+column and giving the correct dual value. The checker rejects that certificate. -/
+theorem ex12_7_reduced_negative :
+    reducedNegative 0 = -(1 / 2) ∧
+      (∀ i, reducedC i ≤ (reducedA.transpose *ᵥ reducedNegative) i) ∧
+      dotProduct reducedB reducedNegative = 3 / 2 ∧
+      checksLPGap 6 6 reducedA reducedB reducedC reducedPriceThree reducedNegative 0 = false := by
+  decide +kernel
+
+end ReducedWorksheet
 
 end DomainsTest.Economics.MechanismDesign.CourseExercisesCapstone
