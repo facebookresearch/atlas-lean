@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.MvPolynomial.Stable
+public import MathlibExt.Combinatorics.MonotoneColumnPermanent
 public import Mathlib.LinearAlgebra.Matrix.Permanent
 
 import Mathlib.Data.Fin.Tuple.Sort
@@ -633,48 +634,12 @@ theorem isRealStable_permanent_add_column_vars_of_antitone {n : ℕ} (A : Matrix
 
 /-- The monotone column permanent theorem. If each column of a real square matrix `A` is
 weakly increasing, the permanent of the polynomial matrix `A + X J`, with `J` the
-all-ones matrix, has only real roots. -/
+all-ones matrix, has only real roots. This is the fixed-`n` instance of `monotoneColumnPermanentConjecture_holds`. -/
 theorem isRealRooted_permanent_add_X_of_monotone {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : ∀ j, Monotone (fun i => A i j)) :
     (((A.map Polynomial.C + Matrix.of fun _ _ => Polynomial.X).permanent :
       Polynomial ℝ).map (algebraMap ℝ ℂ)).IsRealRooted := by
-  let B := A.submatrix Fin.revPerm id
-  have hB : ∀ j, Antitone (fun i => B i j) :=
-    fun j _ _ hij => hA j (Fin.rev_le_rev.mpr hij)
-  let p : MvPolynomial (Fin n) ℂ := MvPolynomial.map (algebraMap ℝ ℂ)
-    (Matrix.permanent (fun i j => MvPolynomial.X j + MvPolynomial.C (B i j)))
-  have hp : p.IsRealStable := isRealStable_permanent_add_column_vars_of_antitone B hB
-  let M : Matrix (Fin n) (Fin n) (Polynomial ℝ) :=
-    B.map Polynomial.C + Matrix.of fun _ _ => Polynomial.X
-  let q := M.permanent.map (algebraMap ℝ ℂ)
-  have heval (z : ℂ) : q.eval z = MvPolynomial.eval (fun _ => z) p := by
-    dsimp only [q, p]
-    rw [Polynomial.eval_map, ← MvPolynomial.eval₂_eq_eval_map]
-    change Polynomial.eval₂RingHom (algebraMap ℝ ℂ) z M.permanent =
-      MvPolynomial.eval₂Hom (algebraMap ℝ ℂ) (fun _ => z) _
-    rw [permanent_map (Polynomial.eval₂RingHom (algebraMap ℝ ℂ) z) M,
-      permanent_map (MvPolynomial.eval₂Hom (algebraMap ℝ ℂ) (fun _ => z))
-        (fun i j => MvPolynomial.X j + MvPolynomial.C (B i j))]
-    congr 1
-    ext i j
-    simp [M, add_comm]
-  have hnonvanishing (z : ℂ) (hz : 0 < z.im) : q.eval z ≠ 0 := by
-    rw [heval]
-    exact hp.2 (fun _ => z) (fun _ => hz)
-  have hq0 : q ≠ 0 := by
-    intro h
-    exact hnonvanishing Complex.I (by simp) (by simp [h])
-  have hreal : q.map (starRingEnd ℂ) = q := by
-    rw [show q = M.permanent.map (algebraMap ℝ ℂ) from rfl, Polynomial.map_map]
-    congr 1
-    ext x
-    simp
-  have hq : q.IsRealRooted := Polynomial.isRealRooted_of_map_star_eq_self_of_roots_im_nonpos
-    q hq0 hreal (fun z hz => le_of_not_gt fun him =>
-      hnonvanishing z him ((Polynomial.mem_roots hq0).mp hz))
-  change (M.permanent.map (algebraMap ℝ ℂ)).IsRealRooted at hq
-  have hM : M = (A.map Polynomial.C + Matrix.of fun _ _ => Polynomial.X).submatrix
-      Fin.revPerm id := rfl
-  rwa [hM, Matrix.permanent_permute_cols] at hq
+  exact MathlibExt.Combinatorics.MonotoneColumnPermanentAMR156Problem0025Wanted.monotoneColumnPermanentConjecture_holds
+    n A (fun i i' j hij => hA j hij)
 
 end Matrix
