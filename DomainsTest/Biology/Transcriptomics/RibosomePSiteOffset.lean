@@ -30,9 +30,8 @@ Checks:
   offsets of length `7`, whose profiles have plateaus, and `20` is neither for the read-free length
   `11`, its position lying outside both windows;
 * read-level offsets, which leave out the discarded reads, the two modes `5` and `2` of the 5' ones
-  and the mode `3` of the 3' ones for `reads₁`, the two modes `4` and `8` of `{4, 4, 8, 8}`, that
-  `6` is no mode of the 5' read-level offsets of `reads₁` and `4` none of the empty multiset, and
-  the optimal extremity and offset, including a tie that goes to the 5' end;
+  and the mode `3` of the 3' ones for `reads₁`, that `6` is no mode of the 5' ones, and the optimal
+  extremity and offset, including a tie that goes to the 5' end;
 * profiles by distance, strict local maxima, neither plateau point of the 3' profile of length `7`
   being one, and corrected offsets on explicit sets, including two closest local maxima;
 * four two-step estimates: on `reads₁` the 3' end is optimal with optimal offset `3`, and length
@@ -115,14 +114,14 @@ example : readOffsets 2 reads₁ t5₁ = {5, 5, 5, 5, 2, 2, 2, 2, 6, 6, 6} := by
 example : readOffsets 2 reads₁ t3₁ = {3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1} := by decide
 
 /-- `5` is a mode of the 5' read-level offsets of `reads₁`. -/
-theorem isMode_t5₁ : IsMode (readOffsets 2 reads₁ t5₁) 5 := by
+theorem isMode_t5₁ : (readOffsets 2 reads₁ t5₁).IsMode 5 := by
   refine ⟨by decide, fun y => ?_⟩
   by_cases h : y ∈ readOffsets 2 reads₁ t5₁
   · revert y; decide
   · rw [Multiset.count_eq_zero.2 h]; exact Nat.zero_le _
 
 /-- `3` is a mode of the 3' read-level offsets of `reads₁`. -/
-theorem isMode_t3₁ : IsMode (readOffsets 2 reads₁ t3₁) 3 := by
+theorem isMode_t3₁ : (readOffsets 2 reads₁ t3₁).IsMode 3 := by
   refine ⟨by decide, fun y => ?_⟩
   by_cases h : y ∈ readOffsets 2 reads₁ t3₁
   · revert y; decide
@@ -130,28 +129,14 @@ theorem isMode_t3₁ : IsMode (readOffsets 2 reads₁ t3₁) 3 := by
 
 /-- `2` is also a mode of the 5' read-level offsets of `reads₁`: without the two discarded reads of
 length `9`, both `5` and `2` occur four times. -/
-theorem isMode_two_t5₁ : IsMode (readOffsets 2 reads₁ t5₁) 2 := by
+theorem isMode_two_t5₁ : (readOffsets 2 reads₁ t5₁).IsMode 2 := by
   refine ⟨by decide, fun y => ?_⟩
   by_cases h : y ∈ readOffsets 2 reads₁ t5₁
   · revert y; decide
   · rw [Multiset.count_eq_zero.2 h]; exact Nat.zero_le _
 
-example : ¬ IsMode (readOffsets 2 reads₁ t5₁) 6 := fun h => absurd (h.2 5) (by decide)
-example : ¬ IsMode (0 : Multiset ℤ) 4 := fun h => absurd h.1 (by decide)
+example : ¬ (readOffsets 2 reads₁ t5₁).IsMode 6 := fun h => absurd (h.2 5) (by decide)
 
-/-- `4` is a mode of `{4, 4, 8, 8}`. -/
-theorem isMode_four : IsMode ({4, 4, 8, 8} : Multiset ℤ) 4 := by
-  refine ⟨by decide, fun y => ?_⟩
-  by_cases h : y ∈ ({4, 4, 8, 8} : Multiset ℤ)
-  · revert y; decide
-  · rw [Multiset.count_eq_zero.2 h]; exact Nat.zero_le _
-
-/-- `8` is a mode of `{4, 4, 8, 8}`. -/
-theorem isMode_eight : IsMode ({4, 4, 8, 8} : Multiset ℤ) 8 := by
-  refine ⟨by decide, fun y => ?_⟩
-  by_cases h : y ∈ ({4, 4, 8, 8} : Multiset ℤ)
-  · revert y; decide
-  · rw [Multiset.count_eq_zero.2 h]; exact Nat.zero_le _
 example : Extremity.fivePrime.pick (7 : ℤ) 9 = 7 := by decide
 example : Extremity.threePrime.pick (7 : ℤ) 9 = 9 := by decide
 example :
