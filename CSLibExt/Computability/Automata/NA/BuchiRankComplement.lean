@@ -25,9 +25,14 @@ word is rejected by `a` exactly when such a ranking exists in which every infini
 trapped in an odd rank, and a breakpoint construction (the states reached since the last
 breakpoint along paths of even rank) turns this into a Büchi condition.
 
+## Main definitions
+
 * `Cslib.Automata.NA.Buchi.RankState`: the states of the complement for a rank bound `N`: a
   support, an obligation set and a level ranking with values in `{0, …, N}`.
 * `Cslib.Automata.NA.Buchi.rankComplement`: the complement automaton for a rank bound `N`.
+
+## Main results
+
 * `Cslib.Automata.NA.Buchi.language_rankComplement`: if the states of `a` form a finite type
   with `n` elements and `2 * n ≤ N`, then `rankComplement a N` accepts exactly the infinite words
   that `a` rejects.
@@ -285,7 +290,8 @@ private theorem IsFree.of_reach {G : Set (State × ℕ)} {v w : State × ℕ} (h
     (h : Reach a xs G v w) : IsFree a xs G w :=
   fun u hu => hv u (h.trans hu)
 
--- König's step: a vertex that is not finite has a successor that is not finite.
+-- König's step, for finitely many states: a vertex that is not finite in `G` has a successor in
+-- `G` that is not finite in `G`.
 private theorem exists_edge_not_isFin [Finite State] {G : Set (State × ℕ)} {v : State × ℕ}
     (h : ¬IsFin a xs G v) : ∃ w, Edge a xs G v w ∧ ¬IsFin a xs G w := by
   have := Fintype.ofFinite State
@@ -312,7 +318,8 @@ private theorem exists_edge_pruneFin [Finite State] {G : Set (State × ℕ)} {v 
   obtain ⟨w, hvw, hw⟩ := exists_edge_not_isFin hv.2
   exact ⟨w, hv, ⟨hvw.2.1, hw⟩, hvw.2.2⟩
 
--- A vertex that is not finite has descendants at every later level.
+-- For finitely many states, a vertex that is not finite in `G` has descendants at every later
+-- level among the vertices that are not finite in `G`.
 private theorem exists_reach_pruneFin [Finite State] {G : Set (State × ℕ)} {v : State × ℕ}
     (hv : v ∈ pruneFin a xs G) (k : ℕ) :
     ∃ u, Reach a xs (pruneFin a xs G) v u ∧ u.2 = v.2 + k := by
@@ -468,8 +475,8 @@ private theorem exists_isFree [Finite State] (hrej : xs ∉ language a) {G : Set
   exact hrej (mem_language_of_forall_not_isFree (fun u (hu : u ∈ pruneFin a xs G) => hG u hu.1)
     (fun u hu => exists_edge_pruneFin hu) hcon hv)
 
--- Kupferman and Vardi's Lemma 3.2: beyond some level, the levels of `G_{2i}` have at most
--- `n - i` vertices.
+-- Kupferman and Vardi's Lemma 3.2: if `a` rejects `xs`, then beyond some level the levels of
+-- `G_{2i}` have at most `n - i` vertices.
 private theorem card_level_stage_le [Fintype State] (hrej : xs ∉ language a) (i : ℕ) :
     ∃ l₀, ∀ l ≥ l₀, (level (stage a xs (2 * i)) l).card ≤ Fintype.card State - i := by
   induction i with
@@ -509,7 +516,7 @@ private theorem card_level_stage_le [Fintype State] (hrej : xs ∉ language a) (
         exact fun h => hne _ h.1
       simp [this]
 
--- Kupferman and Vardi's Corollary 3.3: `G_{2n+1}` is empty.
+-- Kupferman and Vardi's Corollary 3.3: if `a` rejects `xs`, then `G_{2n+1}` is empty.
 private theorem stage_eq_empty [Fintype State] (hrej : xs ∉ language a) :
     stage a xs (2 * Fintype.card State + 1) = ∅ := by
   obtain ⟨l₀, hl₀⟩ := card_level_stage_le hrej (Fintype.card State)
@@ -530,7 +537,7 @@ private theorem stage_eq_empty [Fintype State] (hrej : xs ∉ language a) :
   rintro ⟨hv, hfin⟩
   exact hfin ⟨l₀, fun u hu => hlow u (Reach.mem hv hu)⟩
 
--- The rank of a vertex: the least `r` with `v ∉ G_{r+1}`.
+-- The rank of a vertex: the least `r` with `v ∉ G_{r+1}` (`0` if there is none).
 variable (a xs) in
 open Classical in
 private noncomputable def rank (v : State × ℕ) : ℕ :=
@@ -568,7 +575,7 @@ private theorem rank_le [Fintype State] (hrej : xs ∉ language a) (v : State ×
   rw [rank, dite_eq_left h]
   exact Nat.find_min' h (by rw [stage_eq_empty hrej]; exact Set.notMem_empty v)
 
--- Odd ranks go to safe vertices, which are not accepting.
+-- If `a` rejects `xs`, odd ranks go to safe vertices, which are not accepting.
 private theorem notMem_accept_of_not_even_rank [Finite State] (hrej : xs ∉ language a)
     {v : State × ℕ} (hv : Reachable a xs v) (hodd : ¬Even (rank a xs v)) : v.1 ∉ a.accept := by
   have h1 := mem_stage_of_le_rank hrej hv le_rfl
@@ -579,7 +586,7 @@ private theorem notMem_accept_of_not_even_rank [Finite State] (hrej : xs ∉ lan
     exact h2 ⟨h1, hnf⟩
   exact hfree v Relation.ReflTransGen.refl
 
--- Even ranks go to finite vertices.
+-- If `a` rejects `xs`, a vertex of even rank `r` is finite in `G_r`.
 private theorem isFin_of_even_rank [Finite State] (hrej : xs ∉ language a)
     {v : State × ℕ} (hv : Reachable a xs v) (heven : Even (rank a xs v)) :
     IsFin a xs (stage a xs (rank a xs v)) v := by
@@ -589,7 +596,7 @@ private theorem isFin_of_even_rank [Finite State] (hrej : xs ∉ language a)
   by_contra hnf
   exact h2 ⟨h1, hnf⟩
 
--- Kupferman and Vardi's Lemma 3.5: ranks never increase along edges.
+-- Kupferman and Vardi's Lemma 3.5: if `a` rejects `xs`, ranks never increase along edges.
 private theorem rank_succ_le [Finite State] (hrej : xs ∉ language a) {v : State × ℕ}
     (hv : Reachable a xs v) {q' : State} (h : a.Tr v.1 (xs v.2) q') :
     rank a xs (q', v.2 + 1) ≤ rank a xs v := by
@@ -627,9 +634,9 @@ private theorem mem_owingSeq_succ [Fintype State] {l : ℕ} {q' : State} :
       (owingSeq a xs l = ∅ ∨ ∃ q ∈ owingSeq a xs l, a.Tr q (xs l) q') := by
   simp [owingSeq]
 
--- The obligation sets become empty infinitely often: otherwise the largest rank `μ` in them is
--- eventually constant and even, and the vertices of rank `μ` form arbitrarily long chains inside
--- `G_μ` from finitely many vertices that are finite in `G_μ`.
+-- If `a` rejects `xs`, the obligation sets become empty infinitely often: otherwise the largest
+-- rank `μ` in them is eventually constant and even, and the vertices of rank `μ` form arbitrarily
+-- long chains inside `G_μ` from finitely many vertices that are finite in `G_μ`.
 private theorem frequently_owingSeq_eq_empty [Fintype State] (hrej : xs ∉ language a) :
     ∃ᶠ l in atTop, owingSeq a xs l = ∅ := by
   classical
@@ -714,7 +721,7 @@ private theorem frequently_owingSeq_eq_empty [Fintype State] (hrej : xs ∉ lang
   simp only at h1
   omega
 
--- If the automaton rejects a word, the complement accepts it.
+-- For finitely many states `n` and `2 * n ≤ N`: if `a` rejects `xs`, the complement accepts it.
 private theorem mem_language_rankComplement [Fintype State] {N : ℕ}
     (hN : 2 * Fintype.card State ≤ N) (hrej : xs ∉ language a) :
     xs ∈ language (a.rankComplement N) := by
