@@ -2102,9 +2102,9 @@ theorem isESSS_cases (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd :
 
 /-! ### The number of vaccinated influencers -/
 
--- For `c_{v_2}, c̄_{v_2} > 0`, `ψ ≥ 0` and `M ≥ 1`, the net cost of vaccinating is strictly antitone
--- in `k` when `c_f` is monotone: the side-effect term `(1 - k / M) min {c̄_{v_2}, c_{v_2} / ψ}`
--- strictly decreases.
+-- For `c_{v_2}, c̄_{v_2} > 0`, `ψ ≥ 0` and `M ≥ 1`, the net cost of vaccinating is strictly
+-- antitone in `k` when `c_f` is monotone: the side-effect term
+-- `(1 - k / M) min {c̄_{v_2}, c_{v_2} / ψ}` strictly decreases.
 theorem incentive_strictAnti (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) {θ ψ : ℝ} (hψ : 0 ≤ ψ)
     (hM : 0 < C.M) (hcf : Monotone C.cf) : StrictAnti fun k => incentive P C k θ ψ := by
   intro k k' hkk'
