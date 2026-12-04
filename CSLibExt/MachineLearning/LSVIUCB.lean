@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.MachineLearning.LinearBandit.EllipticalPotential
 public import CSLibExt.MachineLearning.Regression.RecursiveLeastSquares
 public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.List.MinMax
+import Mathlib.Data.List.GetD
 
 /-!
 # LSVI-UCB
@@ -33,28 +35,32 @@ process.
 
 ## Main definitions
 
-* `gramMatrix φ lam ω k h`: the Gram matrix `Λ^k_h = λ I + ∑_{τ<k} φ^τ_h (φ^τ_h)ᵀ`.
+* `gramMatrix φ lam ω k h`: the Gram matrix `Λ^k_h = λ I + ∑_{τ<k} φ^τ_h (φ^τ_h)ᵀ`, the
+  `ellipticalGram` of the features started at `λ I`.
 * `weight φ r lam β ω k h`: the weights `w^k_h`.
 * `qValue φ r lam β ω k h`: the optimistic action values `Q^k_h`.
 * `IsRun φ r lam β ω K`: `ω` is a run of LSVI-UCB for `K` episodes, its actions greedy for the
-  values `Q^k_h`; `run` builds one for given initial states and transitions.
-* `runT φ r lam β ω K`: LSVI-UCB in Cslib's cost monad `TimeM`, with Sherman–Morrison updates of
-  the inverse Gram matrices and a memory of the feature vectors of all actions at the visited
+  values `Q^k_h`.
+* `runT φ r lam β ω K`: LSVI-UCB in Cslib's cost monad `TimeM`, replaying `ω`, with
+  Sherman–Morrison updates of the inverse Gram matrices and a finite memory: `H` matrices, `H`
+  weight vectors and one record per episode of the feature vectors of all actions at the visited
   states, the actions taken and the rewards.
 
 ## Main results
 
-* `sweep_spec`: in the first episode `Λ^0_h = λ I` and `w^0_h = 0`; for `λ > 0`, `Λ^k_h` is
-  positive definite and `w^k_h` is the ridge estimate (`ridgeEstimate`) of the targets, the
-  unique minimizer of the ridge objective (`ridge`); the values `Q^k_h` need not be linear in the
-  features; they depend only on the episodes before `k`, so not on the initial state of episode
-  `k`; and they depend on the history only through the stored feature vectors, actions and
-  rewards.
-* `runT_spec`: the exact operation count of `runT`, at most `25 d² |A| (k + 1)` for step `h` of
-  episode `k` and `1 + 25 d² |A| K T` for `K` episodes (`T = KH`), whatever the states; for
-  `λ > 0` the program keeps the inverse Gram matrices and chooses the greedy actions; its memory
-  holds at most `3 (d² H + d |A| T)` numbers; and runs exist for all initial states and
-  transitions.
+* `sweep_spec`: in the first episode `Λ^0_h = λ I` and `w^0_h = 0`; `Λ^k_h = Xᵀ X + λ I` and
+  `w^k_h` is the ridge estimate (`ridgeEstimate`) of the targets; for `λ > 0`, `Λ^k_h` is positive
+  definite and `w^k_h` is the unique minimizer of the ridge objective (`ridge`); the values
+  `Q^k_h` need not be linear in the features; they depend only on the episodes before `k`, so not
+  on the initial state of episode `k`; and they depend on the history only through the stored
+  feature vectors, actions and rewards.
+* `runT_spec`: the exact operation count of `runT`; for `d ≥ 1` and `|A| ≥ 1`, at most
+  `25 d² |A| (k + 1)` for step `h` of episode `k` and `1 + 25 d² |A| K T` for `K` episodes
+  (`T = KH`), whatever the states; the memory's matrices are the Sherman–Morrison iterates, and
+  for `λ > 0` the inverse Gram matrices, and the program chooses the greedy actions; after `K`
+  episodes the memory holds `K` records and `H d² + H d + K H (|A| d + 2)` cells, at most
+  `3 (d² H + d |A| T)` for `d ≥ 1` and `|A| ≥ 1`; and runs exist for all initial states and
+  transitions (`run`).
 
 ## Cost model
 
@@ -64,9 +70,12 @@ writing stored numbers, receiving states and rewards, choosing branches and loop
 free. Vector operations are charged their scalar operations: `2d` for a dot product (`d`
 multiplications and `d` additions into a running sum), `2d²` for a product of a `d × d` matrix and
 a vector, `2d` for adding a multiple of a vector to a running sum; the maximum and the greedy
-choice among `|A|` computed values cost those computations and `|A| - 1` comparisons. Space is
-counted as the number of stored real numbers and actions. The counts are of operations, not of
-bits or wall time.
+choice among `|A|` computed values cost those computations and `|A| - 1` comparisons. The program
+computes at the stages `h < H` only. Space is the number of cells of the program's memory, one per
+stored real number and per stored action (`Store.cells`), counted from the memory the program
+returns: `H d²` for the inverse Gram matrices, `H d` for the weights and `H (|A| d + 2)` for each
+record. The transient values of a step (a running sum, a matrix-vector product) are not counted.
+The counts are of operations and cells, not of bits or wall time.
 
 ## Implementation notes
 
@@ -75,10 +84,14 @@ bits or wall time.
   negative number), which `λ > 0` makes irrelevant.
 * The greedy action of a run built here (`greedy`) is the first maximizer in the list
   `Finset.univ.toList`; `IsRun` allows any maximizer.
-* The Sherman–Morrison update is the matrix step `rlsStep` of recursive least squares
+* The Gram matrices are `ellipticalGram` (`CSLibExt.MachineLearning.LinearBandit`). The
+  Sherman–Morrison update is the matrix step `rlsStep` of recursive least squares
   (`MathlibExt.Analysis.Control.RecursiveLeastSquares`), whose iterates are the inverses of the
-  Gram matrices (`rls_snd_eq_inv`). The ridge facts use `ridge`, `ridgeEstimate`, `posDef_ridge`
-  and `designMatrix` (`CSLibExt.MachineLearning.Regression`).
+  Gram matrices (`rls_snd_eq_inv`). The ridge facts use `ridge`, `ridgeEstimate`,
+  `ridge_le_ridgeEstimate`, `eq_ridgeEstimate_of_ridge_le` and `designMatrix`
+  (`CSLibExt.MachineLearning.Regression`).
+* `run`, which builds a run for given initial states and transitions, has no page of its own;
+  `runT_spec` states what it does.
 * `TimeM` binds values of a single universe, so the program takes actions and feature indices in
   `Type`.
 
@@ -101,6 +114,7 @@ universe u
 namespace Cslib.MachineLearning.LSVIUCB
 
 open Cslib.MachineLearning.LeastSquares Cslib.MachineLearning.RecursiveLeastSquares
+  Cslib.MachineLearning.LinearBandit
 
 section Sweep
 
@@ -116,12 +130,14 @@ here are episode $\tau + 1$ and step $h + 1$ of the source). The Gram matrix of 
 episode $k$ is
 
 $$\Lambda^k_h = \lambda I + \sum_{\tau < k} \phi^\tau_h (\phi^\tau_h)^{\mathsf T},
-  \qquad \phi^\tau_h = \phi(x^\tau_h, a^\tau_h).$$
+  \qquad \phi^\tau_h = \phi(x^\tau_h, a^\tau_h),$$
+
+the Gram matrix `ellipticalGram` of the vectors $\phi^\tau_h$ started at $\lambda I$.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning
 with Linear Function Approximation*, arXiv:1907.05388v2, Algorithm 1, line 4. -/
 noncomputable def gramMatrix (k h : ℕ) : Matrix ι ι ℝ :=
-  lam • 1 + ∑ τ ∈ range k, vecMulVec (φ (ω τ h)).ofLp (φ (ω τ h)).ofLp
+  ellipticalGram (lam • 1) (fun τ => (φ (ω τ h)).ofLp) k
 
 /-- **Optimistic action values of LSVI-UCB.** Let $H$ be the horizon, $\phi : S \times A \to
 \mathbb{R}^\iota$ a feature map into the Euclidean space of a finite type $\iota$, $r_h : S \times
@@ -167,8 +183,9 @@ $$w^k_h = (\Lambda^k_h)^{-1} \sum_{\tau < k} y^k_h(\tau) \, \phi^\tau_h, \qquad
   y^k_h(\tau) = r_h(x^\tau_h, a^\tau_h) + \sup_{b \in A} Q^k_{h+1}(x^\tau_{h+1}, b),$$
 
 with the Gram matrix $\Lambda^k_h = \lambda I + \sum_{\tau < k} \phi^\tau_h
-(\phi^\tau_h)^{\mathsf T}$, $\phi^\tau_h = \phi(x^\tau_h, a^\tau_h)$ and $Q^k_H = 0$; the inverse
-of a singular matrix is $0$.
+(\phi^\tau_h)^{\mathsf T}$, $\phi^\tau_h = \phi(x^\tau_h, a^\tau_h)$ and $Q^k_H = 0$. Lean's
+conventions apply: the supremum over the actions is their maximum when they are finitely many and
+at least one, and $0$ when there is none; the inverse of a singular matrix is $0$.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning
 with Linear Function Approximation*, arXiv:1907.05388v2, Algorithm 1, line 5. -/
@@ -199,8 +216,9 @@ $$Q^k_h(x^k_h, b) \le Q^k_h(x^k_h, a^k_h) \qquad \text{for every action } b,$$
 
 where $Q^k_h$ comes from the backward sweep over the episodes $\tau < k$ of $\omega$. The
 definition constrains only the actions: the initial states $x^k_0$ are arbitrary, as when an
-adversary chooses them, and the next states $x^k_{h+1}$ are the ones the environment returns, in
-an episodic Markov decision process draws from its transition kernel at $(x^k_h, a^k_h)$.
+adversary chooses them, and the next states $x^k_{h+1}$ are the ones the environment returns,
+which an episodic Markov decision process draws from its transition kernel at
+$(x^k_h, a^k_h)$.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning
 with Linear Function Approximation*, arXiv:1907.05388v2, Section 2 (the protocol) and
@@ -209,25 +227,20 @@ def IsRun (K : ℕ) : Prop :=
   ∀ k < K, ∀ h < H, ∀ b : A,
     qValue φ r lam β ω k h ((ω k h).1, b) ≤ qValue φ r lam β ω k h (ω k h)
 
-omit [Fintype ι] in
-theorem gramMatrix_zero (h : ℕ) : gramMatrix φ lam ω 0 h = lam • 1 := by
-  simp [gramMatrix]
+theorem gramMatrix_zero (h : ℕ) : gramMatrix φ lam ω 0 h = lam • 1 :=
+  ellipticalGram_zero _ _
 
 theorem weight_zero (h : Fin H) : weight φ r lam β ω 0 h = 0 := by
   simp [weight]
 
-omit [Fintype ι] in
 theorem gramMatrix_eq (k h : ℕ) :
     gramMatrix φ lam ω k h = (designMatrix (fun τ => (φ (ω τ h)).ofLp) k)ᵀ *
       designMatrix (fun τ => (φ (ω τ h)).ofLp) k + lam • 1 := by
-  rw [designMatrix_transpose_mul, gramMatrix, add_comm]
+  rw [designMatrix_transpose_mul, gramMatrix, ellipticalGram, add_comm]
 
-omit [Fintype ι] in
-theorem gramMatrix_posDef [Finite ι] {lam : ℝ} (hlam : 0 < lam) (k h : ℕ) :
-    (gramMatrix φ lam ω k h).PosDef := by
-  have := Fintype.ofFinite ι
-  rw [gramMatrix_eq]
-  exact posDef_ridge _ hlam
+theorem gramMatrix_posDef {lam : ℝ} (hlam : 0 < lam) (k h : ℕ) :
+    (gramMatrix φ lam ω k h).PosDef :=
+  ellipticalGram_posDef (PosDef.one.smul hlam) _ k
 
 theorem weight_eq_ridgeEstimate (k : ℕ) (h : Fin H) :
     weight φ r lam β ω k h = ridgeEstimate (designMatrix (fun τ => (φ (ω τ h)).ofLp) k)
@@ -263,8 +276,8 @@ theorem qValue_congr_features {S' : Type*} {φ' : S' × A → EuclideanSpace ℝ
         _ = φ ((ω τ j).1, (ω' τ j).2) := hφ τ (mem_range.1 hτ) j hh _
         _ = φ (ω τ j) := by rw [ha τ (mem_range.1 hτ) j hh]
     have hg : gramMatrix φ' lam ω' k j = gramMatrix φ lam ω k j := by
-      unfold gramMatrix
-      exact congrArg _ (sum_congr rfl fun τ hτ => by rw [hfeat τ hτ])
+      unfold gramMatrix ellipticalGram
+      exact congrArg _ (sum_congr rfl fun τ hτ => by beta_reduce; rw [hfeat τ hτ])
     have ht : ∀ τ ∈ range k, target φ' r' lam β ω' k j τ = target φ r lam β ω k j τ :=
       fun τ hτ => by
         unfold target
@@ -290,12 +303,6 @@ theorem qValue_congr_past {ω' : ℕ → ℕ → S × A} {k : ℕ} (hω : ∀ τ
     (fun τ hτ h _ b => by rw [hω τ hτ]) (fun τ hτ h _ => by rw [hω τ hτ])
     (fun τ hτ h => by rw [hω τ hτ]) h rfl
 
--- `(λ I)⁻¹ = λ⁻¹ I`.
-private theorem inv_smul_one {lam : ℝ} (hlam : lam ≠ 0) :
-    (lam • (1 : Matrix ι ι ℝ))⁻¹ = lam⁻¹ • 1 := by
-  apply inv_eq_right_inv
-  rw [smul_mul_smul_comm, Matrix.one_mul, mul_inv_cancel₀ hlam, one_smul]
-
 theorem qValue_zero_not_linear {lam : ℝ} (hlam : 0 < lam) (hβ : 0 < β 0) (h : Fin H)
     {xa₁ xa₂ : S × A} (h₁ : φ xa₁ ≠ 0) (h₂ : φ xa₂ = -φ xa₁) :
     ¬ ∃ θ : EuclideanSpace ℝ ι, ∀ xa, qValue φ r lam β ω 0 h xa = ⟪φ xa, θ⟫_ℝ := by
@@ -304,7 +311,10 @@ theorem qValue_zero_not_linear {lam : ℝ} (hlam : 0 < lam) (hβ : 0 < β 0) (h 
   have hv : v ≠ 0 := fun h0 => h₁ (by simpa [v] using congrArg (WithLp.toLp 2) h0)
   have hq : ∀ xa, qValue φ r lam β ω 0 h xa =
       min (β 0 * √(lam⁻¹ * ((φ xa).ofLp ⬝ᵥ (φ xa).ofLp))) H := fun xa => by
-    rw [qValue_eq, weight_zero, gramMatrix_zero, inv_smul_one hlam.ne', zero_dotProduct, zero_add,
+    have hinv : (lam • (1 : Matrix ι ι ℝ))⁻¹ = lam⁻¹ • 1 := by
+      let _ := invertibleOfNonzero hlam.ne'
+      rw [Matrix.inv_smul _ lam (by simp), inv_one, invOf_eq_inv]
+    rw [qValue_eq, weight_zero, gramMatrix_zero, hinv, zero_dotProduct, zero_add,
       smul_mulVec, one_mulVec, dotProduct_smul, smul_eq_mul]
   have hpos : 0 < qValue φ r lam β ω 0 h xa₁ := by
     rw [hq]
@@ -330,12 +340,13 @@ stages are numbered from $0$.
 
 1. In the first episode the sums are empty: $\Lambda^0_h = \lambda I$ and $w^0_h = 0$ for every
    stage $h < H$.
-2. Let $\lambda > 0$, and let $X$ be the matrix with the rows $(\phi^\tau_h)^{\mathsf T}$,
-   $\tau < k$. Then $\Lambda^k_h = X^{\mathsf T} X + \lambda I$ is positive definite, and $w^k_h$ is
-   the ridge estimate $(X^{\mathsf T} X + \lambda I)^{-1} X^{\mathsf T} y$ for the responses
-   $y_\tau = y^k_h(\tau)$: it is the unique minimizer over $w \in \mathbb{R}^\iota$ of the ridge
-   objective $\sum_{\tau < k} (y^k_h(\tau) - w^{\mathsf T} \phi^\tau_h)^2 + \lambda \lVert w
-   \rVert_2^2$.
+2. Let $X$ be the matrix with the rows $(\phi^\tau_h)^{\mathsf T}$, $\tau < k$, and
+   $y_\tau = y^k_h(\tau)$. For every $\lambda$, $\Lambda^k_h = X^{\mathsf T} X + \lambda I$, the
+   weights $w^k_h$ are the ridge estimate $(X^{\mathsf T} X + \lambda I)^{-1} X^{\mathsf T} y$ (the
+   inverse of a singular matrix being $0$), and the ridge objective is
+   $R(w) = \sum_{\tau < k} (y^k_h(\tau) - w^{\mathsf T} \phi^\tau_h)^2 + \lambda \lVert w
+   \rVert_2^2$. If $\lambda > 0$, then $\Lambda^k_h$ is positive definite and $w^k_h$ is the unique
+   minimizer of $R$ over $w \in \mathbb{R}^\iota$.
 3. The optimistic action values need not be linear in the features: if $\lambda > 0$,
    $\beta_0 > 0$, $h < H$ and $\phi(x', a') = -\phi(x, a) \ne 0$ for two pairs, then no
    $\theta \in \mathbb{R}^\iota$ has $Q^0_h(z) = \langle \phi(z), \theta \rangle$ for all pairs $z$.
@@ -355,16 +366,17 @@ $w_h$ solves the regularized least-squares problem), and the remark after Theore
 the algorithm stores. -/
 theorem sweep_spec :
     (∀ h : Fin H, gramMatrix φ lam ω 0 h = lam • 1 ∧ weight φ r lam β ω 0 h = 0) ∧
-    (0 < lam → ∀ (k : ℕ) (h : Fin H),
+    (∀ (k : ℕ) (h : Fin H),
       let X := designMatrix (fun τ => (φ (ω τ h)).ofLp) k
       let y := fun τ : Fin k => target φ r lam β ω k h τ
-      gramMatrix φ lam ω k h = Xᵀ * X + lam • 1 ∧ (gramMatrix φ lam ω k h).PosDef ∧
+      gramMatrix φ lam ω k h = Xᵀ * X + lam • 1 ∧
       weight φ r lam β ω k h = ridgeEstimate X y lam ∧
       (∀ w, ridge X y lam w =
         ∑ τ ∈ range k, (target φ r lam β ω k h τ - w ⬝ᵥ (φ (ω τ h)).ofLp) ^ 2 + lam * (w ⬝ᵥ w)) ∧
-      (∀ w, ridge X y lam (weight φ r lam β ω k h) ≤ ridge X y lam w) ∧
-      ∀ w, ridge X y lam w ≤ ridge X y lam (weight φ r lam β ω k h) →
-        w = weight φ r lam β ω k h) ∧
+      (0 < lam → (gramMatrix φ lam ω k h).PosDef ∧
+        (∀ w, ridge X y lam (weight φ r lam β ω k h) ≤ ridge X y lam w) ∧
+        ∀ w, ridge X y lam w ≤ ridge X y lam (weight φ r lam β ω k h) →
+          w = weight φ r lam β ω k h)) ∧
     (0 < lam → 0 < β 0 → ∀ (h : Fin H) (z z' : S × A), φ z ≠ 0 → φ z' = -φ z →
       ¬ ∃ θ : EuclideanSpace ℝ ι, ∀ z'', qValue φ r lam β ω 0 h z'' = ⟪φ z'', θ⟫_ℝ) ∧
     (∀ (k : ℕ) (ω' : ℕ → ℕ → S × A), (∀ τ < k, ω' τ = ω τ) →
@@ -376,16 +388,16 @@ theorem sweep_spec :
       (∀ τ < k, ∀ h : Fin H, r' h (ω' τ h) = r h (ω τ h)) →
       ∀ (h : ℕ) (z : S × A) (z' : S' × A), φ' z' = φ z →
         qValue φ' r' lam β ω' k h z' = qValue φ r lam β ω k h z := by
-  refine ⟨fun h => ⟨gramMatrix_zero φ lam ω h, weight_zero φ r lam β ω h⟩, fun hlam k h => ?_,
+  refine ⟨fun h => ⟨gramMatrix_zero φ lam ω h, weight_zero φ r lam β ω h⟩, fun k h => ?_,
     fun hlam hβ h z z' hz hz' => qValue_zero_not_linear φ r β ω hlam hβ h hz hz',
     fun k ω' hω => funext fun h => qValue_congr_past φ r lam β ω hω h,
     fun S' φ' r' ω' k hφ ha hr h z z' hzz' =>
       qValue_congr_features φ r lam β ω hφ ha hr h hzz'⟩
   intro X y
   have hw := weight_eq_ridgeEstimate φ r lam β ω k h
-  refine ⟨gramMatrix_eq φ lam ω k h, gramMatrix_posDef φ ω hlam k h, hw,
-    fun w => ridge_eq_sum φ lam ω k h _ w, fun w => hw ▸ ridge_le_ridgeEstimate X y hlam w,
-    fun w hle => hw ▸ eq_ridgeEstimate_of_ridge_le X y hlam (hw ▸ hle)⟩
+  refine ⟨gramMatrix_eq φ lam ω k h, hw, fun w => ridge_eq_sum φ lam ω k h _ w,
+    fun hlam => ⟨gramMatrix_posDef φ ω hlam k h, fun w => hw ▸ ridge_le_ridgeEstimate X y hlam w,
+      fun w hle => hw ▸ eq_ridgeEstimate_of_ridge_le X y hlam (hw ▸ hle)⟩⟩
 
 end Sweep
 
@@ -455,7 +467,7 @@ theorem isRun_run (K : ℕ) : IsRun φ r lam β (run φ r lam β init env) K := 
 
 end Run
 
-/-! ### Operation counts -/
+/-! ### Operation counts and memory -/
 
 section Cost
 
@@ -465,14 +477,20 @@ open Cslib.Algorithms.Lean MathlibExt.Analysis.Control.RecursiveLeastSquares
 -- `Type` here.
 variable {S : Type*} {A ι : Type} [Fintype ι] [DecidableEq ι] {H : ℕ}
 
--- The memory of the program: `feat τ h b` is the feature vector of the action `b` at the state of
--- stage `h` of episode `τ`, `act τ h` the action taken there, `rew τ h` the reward received, and
--- `inv h` the current inverse Gram matrix of stage `h`.
-structure Store (A ι : Type) where
-  feat : ℕ → ℕ → A → ι → ℝ
-  act : ℕ → ℕ → A
-  rew : ℕ → ℕ → ℝ
-  inv : ℕ → Matrix ι ι ℝ
+-- The memory of the program, finite data: `invs h` is the current inverse Gram matrix of stage
+-- `h < H`, `weights h` the weights of stage `h` from the last sweep, and `records` holds one record
+-- per past episode, which gives at each stage `h < H` the feature vectors of all actions at the
+-- state, the action taken and the reward received.
+structure Store (A ι : Type) (H : ℕ) where
+  invs : Fin H → Matrix ι ι ℝ
+  weights : Fin H → ι → ℝ
+  records : List (Fin H → (A → ι → ℝ) × A × ℝ)
+
+-- The number of cells of the memory, one per real number and per action: `H d²` for the inverse
+-- Gram matrices, `H d` for the weights, and `H (|A| d + 2)` for each record.
+def Store.cells [Fintype A] (st : Store A ι H) : ℕ :=
+  H * Fintype.card ι ^ 2 + H * Fintype.card ι +
+    st.records.length * (H * (Fintype.card A * Fintype.card ι + 2))
 
 -- The dot product of two vectors of length `d`: `d` multiplications and `d` additions.
 noncomputable def dotT (u v : ι → ℝ) : TimeM ℕ ℝ := ⟨u ⬝ᵥ v, 2 * Fintype.card ι⟩
@@ -490,9 +508,9 @@ noncomputable def vecMulT (v : ι → ℝ) (M : Matrix ι ι ℝ) : TimeM ℕ (�
 noncomputable def sumT (k : ℕ) (y : ℕ → TimeM ℕ ℝ) (v : ℕ → ι → ℝ) : TimeM ℕ (ι → ℝ) :=
   ⟨∑ τ ∈ range k, (y τ).ret • v τ, ∑ τ ∈ range k, ((y τ).time + 2 * Fintype.card ι)⟩
 
--- Running one computation at each of the stages `0, …, H - 1`.
-noncomputable def stagesT {X : Type*} (H : ℕ) (f : ℕ → TimeM ℕ X) : TimeM ℕ (ℕ → X) :=
-  ⟨fun h => (f h).ret, ∑ h ∈ range H, (f h).time⟩
+-- Running one computation at each of the stages `0, …, H - 1`, and at no other stage.
+noncomputable def stagesT {X : Type} (H : ℕ) (f : ℕ → TimeM ℕ X) : TimeM ℕ (Fin H → X) :=
+  ⟨fun h => (f h).ret, ∑ h : Fin H, (f h).time⟩
 
 -- The value `min (wᵀ v + c (vᵀ M v)^{1/2}, H)` at the feature vector `v`: two dot products, a
 -- matrix-vector product, a square root, a multiplication, an addition and a minimum.
@@ -547,6 +565,24 @@ theorem updateT_ret (M : Matrix ι ι ℝ) (v : ι → ℝ) (y : ℝ) (θ : ι �
 
 variable [Fintype A] [Nonempty A]
 
+-- Reading the memory, which costs nothing: the record of episode `τ` (zeros for an episode with no
+-- record), and in it the features, the action and the reward of stage `h`, and the inverse Gram
+-- matrix of stage `h` (`0` for `h ≥ H`).
+noncomputable def Store.record (st : Store A ι H) (τ : ℕ) : Fin H → (A → ι → ℝ) × A × ℝ :=
+  st.records.getD τ fun _ => (0, Classical.arbitrary A, 0)
+
+noncomputable def Store.feat (st : Store A ι H) (τ h : ℕ) (b : A) : ι → ℝ :=
+  if hh : h < H then (st.record τ ⟨h, hh⟩).1 b else 0
+
+noncomputable def Store.act (st : Store A ι H) (τ h : ℕ) : A :=
+  if hh : h < H then (st.record τ ⟨h, hh⟩).2.1 else Classical.arbitrary A
+
+noncomputable def Store.rew (st : Store A ι H) (τ h : ℕ) : ℝ :=
+  if hh : h < H then (st.record τ ⟨h, hh⟩).2.2 else 0
+
+noncomputable def Store.inv (st : Store A ι H) (h : ℕ) : Matrix ι ι ℝ :=
+  if hh : h < H then st.invs ⟨h, hh⟩ else 0
+
 -- Computing the feature vectors of the `|A|` actions at a state: one evaluation of the feature map
 -- each.
 noncomputable def featuresT (φ : S × A → EuclideanSpace ℝ ι) (s : S) : TimeM ℕ (A → ι → ℝ) :=
@@ -563,7 +599,7 @@ noncomputable def argmaxT (f : A → TimeM ℕ ℝ) : TimeM ℕ A :=
 
 -- The regression target of past episode `τ` at stage `h`, from the stored rewards and features
 -- and the weights `wn` of stage `h + 1`; the values of stage `H` are `0`.
-noncomputable def targetT (st : Store A ι) (c : ℝ) (H h : ℕ) (wn : ι → ℝ) (τ : ℕ) :
+noncomputable def targetT (st : Store A ι H) (c : ℝ) (h : ℕ) (wn : ι → ℝ) (τ : ℕ) :
     TimeM ℕ ℝ := do
   let m ← if h + 1 < H then maxT fun b => evalT c H wn (st.inv (h + 1)) (st.feat τ (h + 1) b)
     else pure 0
@@ -571,16 +607,17 @@ noncomputable def targetT (st : Store A ι) (c : ℝ) (H h : ℕ) (wn : ι → �
   pure (st.rew τ h + m)
 
 -- Stage `h` of the backward sweep of episode `k`: the weights `M ∑_{τ<k} y_τ φ^τ_h`.
-noncomputable def stageT (st : Store A ι) (c : ℝ) (H k h : ℕ) (wn : ι → ℝ) :
+noncomputable def stageT (st : Store A ι H) (c : ℝ) (k h : ℕ) (wn : ι → ℝ) :
     TimeM ℕ (ι → ℝ) := do
-  let b ← sumT k (targetT st c H h wn) fun τ => st.feat τ h (st.act τ h)
+  let b ← sumT k (targetT st c h wn) fun τ => st.feat τ h (st.act τ h)
   mulVecT (st.inv h) b
 
--- The backward sweep from stage `h`: the weights of the stages `h, …, H - 1`.
-noncomputable def sweepT (st : Store A ι) (c : ℝ) (H k h : ℕ) : TimeM ℕ (ℕ → ι → ℝ) :=
+-- The backward sweep from stage `h`: the weights of the stages `h, …, H - 1` (and the zero vector,
+-- computed by nothing, at the other stages).
+noncomputable def sweepT (st : Store A ι H) (c : ℝ) (k h : ℕ) : TimeM ℕ (ℕ → ι → ℝ) :=
   if hh : h < H then do
-    let wts ← sweepT st c H k (h + 1)
-    let w ← stageT st c H k h (wts (h + 1))
+    let wts ← sweepT st c k (h + 1)
+    let w ← stageT st c k h (wts (h + 1))
     pure (Function.update wts h w)
   else pure fun _ => 0
 termination_by H - h
@@ -588,57 +625,61 @@ termination_by H - h
 -- Step `h` of episode `k` after the sweep: the features of the actions at the current state, the
 -- greedy action, and the Sherman–Morrison update of the inverse Gram matrix of stage `h` with the
 -- feature vector of the action taken.
-noncomputable def stepT (φ : S × A → EuclideanSpace ℝ ι) (ω : ℕ → ℕ → S × A) (st : Store A ι)
-    (c : ℝ) (H k : ℕ) (wts : ℕ → ι → ℝ) (h : ℕ) :
+noncomputable def stepT (φ : S × A → EuclideanSpace ℝ ι) (ω : ℕ → ℕ → S × A) (st : Store A ι H)
+    (c : ℝ) (k : ℕ) (wts : ℕ → ι → ℝ) (h : ℕ) :
     TimeM ℕ ((A → ι → ℝ) × A × Matrix ι ι ℝ) := do
   let f ← featuresT φ (ω k h).1
   let a ← argmaxT fun b => evalT c H (wts h) (st.inv h) (f b)
   let M ← updateT (st.inv h) (f (ω k h).2)
   pure (f, a, M)
 
--- Episode `k`: the backward sweep, then the steps `0, …, H - 1`; the memory records the features,
--- the actions taken, the rewards and the updated inverses.
+-- Episode `k`: the backward sweep, then the steps `0, …, H - 1`. The memory keeps the updated
+-- inverses and the weights of the sweep, and appends the record of the episode: at each stage the
+-- feature vectors, the action taken and the reward.
 noncomputable def episodeT (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ) (β : ℕ → ℝ)
-    (ω : ℕ → ℕ → S × A) (st : Store A ι) (k : ℕ) : TimeM ℕ (Store A ι × (ℕ → A)) := do
-  let wts ← sweepT st (β k) H k 0
-  let out ← stagesT H (stepT φ ω st (β k) H k wts)
-  pure (⟨Function.update st.feat k fun h => (out h).1,
-      Function.update st.act k fun h => (ω k h).2,
-      Function.update st.rew k fun h => if hh : h < H then r ⟨h, hh⟩ (ω k h) else 0,
-      fun h => if h < H then (out h).2.2 else st.inv h⟩, fun h => (out h).2.1)
+    (ω : ℕ → ℕ → S × A) (st : Store A ι H) (k : ℕ) : TimeM ℕ (Store A ι H × (Fin H → A)) := do
+  let wts ← sweepT st (β k) k 0
+  let out ← stagesT H (stepT φ ω st (β k) k wts)
+  pure (⟨fun h => (out h).2.2, fun h => wts h,
+      st.records ++ [fun h => ((out h).1, (ω k h).2, r h (ω k h))]⟩, fun h => (out h).2.1)
 
 /-- **LSVI-UCB with operation counts.** LSVI-UCB as a computation in Cslib's cost monad
-`TimeM`, run on a history $\omega(k, h) = (x^k_h, a^k_h)$ for $K$ episodes, with feature map
-$\phi$, rewards $r_h$, $\lambda$ and bonus multipliers $\beta_k$. It charges one unit for each
-addition, subtraction, multiplication, reciprocal, square root and comparison of real numbers and
-for each evaluation of $\phi$, and $2d$ for a dot product of vectors of length $d = |\iota|$ and
-$2d^2$ for a product of a $d \times d$ matrix with a vector; reading and writing stored numbers,
-receiving states and rewards, and bookkeeping are free. It starts with $M_h = \lambda^{-1} I$ for
-every stage $h$ (one reciprocal). In episode $k$:
+`TimeM`, replaying a history $\omega(k, h) = (x^k_h, a^k_h)$ for $K$ episodes, with feature map
+$\phi$, rewards $r_h$, $\lambda \in \mathbb{R}$ and bonus multipliers $\beta_k$. It charges one
+unit for each addition, subtraction, multiplication, reciprocal, square root and comparison of real
+numbers and for each evaluation of $\phi$, and $2d$ for a dot product of vectors of length
+$d = |\iota|$ and $2d^2$ for a product of a $d \times d$ matrix with a vector; reading and writing
+stored numbers, receiving states and rewards, and bookkeeping are free. Its memory holds, for each
+stage $h < H$, a matrix $M_h$ and a weight vector, and one record per past episode, which gives at
+each stage $h < H$ the feature vectors of all actions at the state, the action taken and the
+reward. It starts with $M_h = \lambda^{-1} I$ (one reciprocal), zero weights and no record. In
+episode $k$:
 
 1. for $h = H - 1, \dots, 0$ it computes the weights
-   $w_h = M_h \sum_{\tau < k} y_\tau \phi(x^\tau_h, a^\tau_h)$ from the stored data, with
+   $w_h = M_h \sum_{\tau < k} y_\tau \phi(x^\tau_h, a^\tau_h)$ from the records, with
    $y_\tau = r_h(x^\tau_h, a^\tau_h) + \max_b q_{h+1}(\phi(x^\tau_{h+1}, b))$ for $h < H - 1$
    and $y_\tau = r_h(x^\tau_h, a^\tau_h)$ for $h = H - 1$, where
    $q_h(v) = \min\{w_h^{\mathsf T} v + \beta_k (v^{\mathsf T} M_h v)^{1/2}, H\}$;
 2. at each stage $h < H$ it evaluates $\phi$ at the actions at $x^k_h$, chooses the greedy action
-   for $q_h$ (the first maximizer in a fixed enumeration of the actions), stores the feature
-   vectors, the action $a^k_h$ taken and the reward $r_h(x^k_h, a^k_h)$, and replaces $M_h$ by the
+   for $q_h$ (the first maximizer in a fixed enumeration of the actions), and replaces $M_h$ by the
    Sherman–Morrison update $M_h - (M_h v)(v^{\mathsf T} M_h) / (1 + v^{\mathsf T} M_h v)$ with
-   $v = \phi(x^k_h, a^k_h)$.
+   $v = \phi(x^k_h, a^k_h)$, the feature vector of the action $a^k_h$ that $\omega$ records;
+3. it keeps the weights $w_h$ and appends the record of episode $k$.
 
-It returns its memory and the actions it chose. The states and the actions taken are read from
-$\omega$, as the environment reveals them.
+It returns its memory and the actions it chose. The program replays $\omega$: it takes the states
+and the actions from $\omega$, whatever actions it chooses, so it runs LSVI-UCB exactly when the
+actions of $\omega$ are the ones it chooses. Lean's conventions apply: $\lambda^{-1} = 0$ for
+$\lambda = 0$, the square root of a negative number is $0$, and $(1 + v^{\mathsf T} M_h v)^{-1} = 0$
+when $1 + v^{\mathsf T} M_h v = 0$.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning
 with Linear Function Approximation*, arXiv:1907.05388v2, Algorithm 1 and the remark after
 Theorem 3.1 (storage and the Sherman–Morrison formula). -/
 noncomputable def runT (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ) (lam : ℝ)
-    (β : ℕ → ℝ) (ω : ℕ → ℕ → S × A) : ℕ → TimeM ℕ (Store A ι × (ℕ → ℕ → A))
+    (β : ℕ → ℝ) (ω : ℕ → ℕ → S × A) : ℕ → TimeM ℕ (Store A ι H × (ℕ → Fin H → A))
   | 0 => do
       TimeM.tick 1
-      pure (⟨fun _ _ _ => 0, fun _ _ => Classical.arbitrary A, fun _ _ => 0,
-        fun _ => lam⁻¹ • 1⟩, fun _ _ => Classical.arbitrary A)
+      pure (⟨fun _ => lam⁻¹ • 1, fun _ => 0, []⟩, fun _ _ => Classical.arbitrary A)
   | K + 1 => do
       let p ← runT φ r lam β ω K
       let q ← episodeT φ r β ω p.1 K
@@ -651,42 +692,42 @@ def targetCost (d n H h : ℕ) : ℕ := (if h + 1 < H then n * evalCost d + (n -
 def stepCost (d n H k h : ℕ) : ℕ :=
   k * (targetCost d n H h + 2 * d) + 2 * d ^ 2 + (n + n * evalCost d + (n - 1) + updateCost d)
 
-omit [DecidableEq ι] [Nonempty A] in
-theorem targetT_ret (st : Store A ι) (c : ℝ) (H h : ℕ) (wn : ι → ℝ) (τ : ℕ) :
-    (targetT st c H h wn τ).ret = st.rew τ h + if h + 1 < H then
+omit [DecidableEq ι] in
+theorem targetT_ret (st : Store A ι H) (c : ℝ) (h : ℕ) (wn : ι → ℝ) (τ : ℕ) :
+    (targetT st c h wn τ).ret = st.rew τ h + if h + 1 < H then
       ⨆ b, (evalT c H wn (st.inv (h + 1)) (st.feat τ (h + 1) b)).ret else 0 := by
   unfold targetT
   split_ifs <;> rfl
 
-omit [DecidableEq ι] [Nonempty A] in
-theorem targetT_time (st : Store A ι) (c : ℝ) (H h : ℕ) (wn : ι → ℝ) (τ : ℕ) :
-    (targetT st c H h wn τ).time = targetCost (Fintype.card ι) (Fintype.card A) H h := by
+omit [DecidableEq ι] in
+theorem targetT_time (st : Store A ι H) (c : ℝ) (h : ℕ) (wn : ι → ℝ) (τ : ℕ) :
+    (targetT st c h wn τ).time = targetCost (Fintype.card ι) (Fintype.card A) H h := by
   unfold targetT targetCost
   split_ifs <;>
     simp [maxT, evalT_time, TimeM.time_bind, TimeM.time_tick, sum_const, card_univ]
 
-omit [DecidableEq ι] [Nonempty A] in
-theorem stageT_time (st : Store A ι) (c : ℝ) (H k h : ℕ) (wn : ι → ℝ) :
-    (stageT st c H k h wn).time = k * (targetCost (Fintype.card ι) (Fintype.card A) H h +
+omit [DecidableEq ι] in
+theorem stageT_time (st : Store A ι H) (c : ℝ) (k h : ℕ) (wn : ι → ℝ) :
+    (stageT st c k h wn).time = k * (targetCost (Fintype.card ι) (Fintype.card A) H h +
       2 * Fintype.card ι) + 2 * Fintype.card ι ^ 2 := by
   simp [stageT, sumT, mulVecT, targetT_time, TimeM.time_bind, sum_const]
 
-omit [DecidableEq ι] [Nonempty A] in
-theorem sweepT_time (st : Store A ι) (c : ℝ) (H k h : ℕ) :
-    (sweepT st c H k h).time = ∑ j ∈ Ico h H, (k * (targetCost (Fintype.card ι)
+omit [DecidableEq ι] in
+theorem sweepT_time (st : Store A ι H) (c : ℝ) (k h : ℕ) :
+    (sweepT st c k h).time = ∑ j ∈ Ico h H, (k * (targetCost (Fintype.card ι)
       (Fintype.card A) H j + 2 * Fintype.card ι) + 2 * Fintype.card ι ^ 2) := by
   by_cases hh : h < H
   · rw [sweepT, dite_eq_left hh, sum_eq_sum_Ico_succ_bot hh]
-    simp only [TimeM.time_bind, TimeM.time_pure, stageT_time, sweepT_time st c H k (h + 1)]
+    simp only [TimeM.time_bind, TimeM.time_pure, stageT_time, sweepT_time st c k (h + 1)]
     ring
   · rw [sweepT, dite_eq_right hh, Ico_eq_empty (by omega)]
     rfl
 termination_by H - h
 
 omit [DecidableEq ι] in
-theorem stepT_time (φ : S × A → EuclideanSpace ℝ ι) (ω : ℕ → ℕ → S × A) (st : Store A ι)
-    (c : ℝ) (H k : ℕ) (wts : ℕ → ι → ℝ) (h : ℕ) :
-    (stepT φ ω st c H k wts h).time = Fintype.card A + Fintype.card A * evalCost (Fintype.card ι) +
+theorem stepT_time (φ : S × A → EuclideanSpace ℝ ι) (ω : ℕ → ℕ → S × A) (st : Store A ι H)
+    (c : ℝ) (k : ℕ) (wts : ℕ → ι → ℝ) (h : ℕ) :
+    (stepT φ ω st c k wts h).time = Fintype.card A + Fintype.card A * evalCost (Fintype.card ι) +
       (Fintype.card A - 1) + updateCost (Fintype.card ι) := by
   simp [stepT, featuresT, argmaxT, evalT_time, updateT_time, TimeM.time_bind, sum_const,
     card_univ, add_assoc]
@@ -700,16 +741,17 @@ theorem runT_time (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A 
   | succ K ih =>
     rw [runT, sum_range_succ]
     simp only [TimeM.time_bind, TimeM.time_pure, ih, episodeT, stagesT, sweepT_time, stepT_time,
-      stepCost, ← range_eq_Ico, sum_add_distrib]
+      stepCost, ← range_eq_Ico, sum_add_distrib, sum_const, card_univ, Fintype.card_fin,
+      card_range, smul_eq_mul]
     ring
 
 theorem sweepT_ret (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ) (lam : ℝ)
-    (β : ℕ → ℝ) (ω : ℕ → ℕ → S × A) (st : Store A ι) (k : ℕ)
+    (β : ℕ → ℝ) (ω : ℕ → ℕ → S × A) (st : Store A ι H) (k : ℕ)
     (hfeat : ∀ τ < k, ∀ h < H, ∀ b, st.feat τ h b = (φ ((ω τ h).1, b)).ofLp)
     (hact : ∀ τ < k, ∀ h < H, st.act τ h = (ω τ h).2)
     (hrew : ∀ τ < k, ∀ h : Fin H, st.rew τ h = r h (ω τ h))
     (hinv : ∀ h < H, st.inv h = (gramMatrix φ lam ω k h)⁻¹) (h j : ℕ) (hj : j < H) (hhj : h ≤ j) :
-    (sweepT st (β k) H k h).ret j = weight φ r lam β ω k ⟨j, hj⟩ := by
+    (sweepT st (β k) k h).ret j = weight φ r lam β ω k ⟨j, hj⟩ := by
   have hh : h < H := lt_of_le_of_lt hhj hj
   rw [sweepT, dite_eq_left hh]
   simp only [TimeM.ret_bind, TimeM.ret_pure]
@@ -742,59 +784,99 @@ theorem rls_snd_eq_gramMatrix_inv (φ : S × A → EuclideanSpace ℝ ι) {lam :
     (ω : ℕ → ℕ → S × A) (k h : ℕ) (y : ℕ → ℝ) :
     (rls (fun τ => (φ (ω τ h)).ofLp) y 0 (lam⁻¹ • (1 : Matrix ι ι ℝ)) k).2 =
       (gramMatrix φ lam ω k h)⁻¹ := by
-  rw [rls_snd_eq_inv (PosDef.one.smul (inv_pos.mpr hlam)), rlsInformation,
-    inv_smul_one (inv_ne_zero hlam.ne'), inv_inv, gramMatrix]
+  have hinv : (lam⁻¹ • (1 : Matrix ι ι ℝ))⁻¹ = lam • 1 := by
+    let _ := invertibleOfNonzero (inv_ne_zero hlam.ne')
+    rw [Matrix.inv_smul _ lam⁻¹ (by simp), inv_one, invOf_eq_inv, inv_inv]
+  rw [rls_snd_eq_inv (PosDef.one.smul (inv_pos.mpr hlam)), rlsInformation, hinv, gramMatrix,
+    ellipticalGram]
+
+omit [Fintype ι] [DecidableEq ι] [Fintype A] in
+-- Reading the record of episode `τ` after a record is appended to the records of the episodes
+-- before `τ`, or before `τ + 1`.
+private theorem record_append_of_lt (st : Store A ι H) (l : List (Fin H → (A → ι → ℝ) × A × ℝ))
+    (x) {τ : ℕ} (hτ : τ < l.length) (hl : st.records = l ++ [x]) :
+    st.record τ = l.getD τ fun _ => (0, Classical.arbitrary A, 0) := by
+  rw [Store.record, hl, List.getD_append _ _ _ _ hτ]
+
+omit [Fintype ι] [DecidableEq ι] [Fintype A] in
+private theorem record_append_self (st : Store A ι H) (l : List (Fin H → (A → ι → ℝ) × A × ℝ))
+    (x) (hl : st.records = l ++ [x]) : st.record l.length = x := by
+  rw [Store.record, hl, List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.getD_cons_zero]
 
 theorem runT_ret (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ) (lam : ℝ) (β : ℕ → ℝ)
     (ω : ℕ → ℕ → S × A) (K : ℕ) :
+    (runT φ r lam β ω K).ret.1.records.length = K ∧
     (∀ τ < K, ∀ h < H, ∀ b, (runT φ r lam β ω K).ret.1.feat τ h b = (φ ((ω τ h).1, b)).ofLp) ∧
-    (∀ τ < K, ∀ h, (runT φ r lam β ω K).ret.1.act τ h = (ω τ h).2) ∧
+    (∀ τ < K, ∀ h < H, (runT φ r lam β ω K).ret.1.act τ h = (ω τ h).2) ∧
     (∀ τ < K, ∀ h : Fin H, (runT φ r lam β ω K).ret.1.rew τ h = r h (ω τ h)) ∧
-    (∀ h < H, (runT φ r lam β ω K).ret.1.inv h =
+    (∀ h : Fin H, (runT φ r lam β ω K).ret.1.invs h =
       (rls (fun τ => (φ (ω τ h)).ofLp) (fun _ => 0) 0 (lam⁻¹ • 1) K).2) ∧
-    (0 < lam → ∀ k < K, ∀ h < H, (runT φ r lam β ω K).ret.2 k h =
-      greedy fun b => qValue φ r lam β ω k h ((ω k h).1, b)) := by
+    (0 < lam → ∀ k < K, ∀ h : Fin H, (runT φ r lam β ω K).ret.2 k h =
+      greedy fun b => qValue φ r lam β ω k h ((ω k h).1, b)) ∧
+    (0 < lam → 0 < K → ∀ h : Fin H,
+      (runT φ r lam β ω K).ret.1.weights h = weight φ r lam β ω (K - 1) h) := by
   induction K with
   | zero =>
-    refine ⟨fun τ hτ => absurd hτ (Nat.not_lt_zero _), fun τ hτ => absurd hτ (Nat.not_lt_zero _),
-      fun τ hτ => absurd hτ (Nat.not_lt_zero _), fun h _ => rfl,
-      fun _ k hk => absurd hk (Nat.not_lt_zero _)⟩
+    refine ⟨rfl, fun τ hτ => absurd hτ (Nat.not_lt_zero _),
+      fun τ hτ => absurd hτ (Nat.not_lt_zero _), fun τ hτ => absurd hτ (Nat.not_lt_zero _),
+      fun h => rfl, fun _ k hk => absurd hk (Nat.not_lt_zero _),
+      fun _ hK => absurd hK (lt_irrefl 0)⟩
   | succ K ih =>
-    obtain ⟨hfeat, hact, hrew, hinv, hgreedy⟩ := ih
+    obtain ⟨hlen, hfeat, hact, hrew, hinv, hgreedy, -⟩ := ih
     set p := (runT φ r lam β ω K).ret with hp
-    have hret : (runT φ r lam β ω (K + 1)).ret = ((episodeT φ r β ω p.1 K).ret.1,
-        Function.update p.2 K (episodeT φ r β ω p.1 K).ret.2) := rfl
+    set q := episodeT φ r β ω p.1 K with hq
+    have hret : (runT φ r lam β ω (K + 1)).ret = (q.ret.1, Function.update p.2 K q.ret.2) := rfl
+    -- The records after the episode, and the inverses before it.
+    set x : Fin H → (A → ι → ℝ) × A × ℝ := fun h =>
+      ((stepT φ ω p.1 (β K) K (sweepT p.1 (β K) K 0).ret h).ret.1, (ω K h).2, r h (ω K h)) with hx
+    have hrec : q.ret.1.records = p.1.records ++ [x] := rfl
+    have hxK : q.ret.1.record K = x := hlen ▸ record_append_self _ _ x hrec
+    have hinv' : ∀ h < H, p.1.inv h = (gramMatrix φ lam ω K h)⁻¹ ∨ ¬ 0 < lam := fun h hh => by
+      by_cases hlam : 0 < lam
+      · left
+        rw [Store.inv, dite_eq_left hh, hinv ⟨h, hh⟩, rls_snd_eq_gramMatrix_inv φ hlam]
+      · exact Or.inr hlam
+    have hw : 0 < lam → ∀ j (hj : j < H), (sweepT p.1 (β K) K 0).ret j =
+        weight φ r lam β ω K ⟨j, hj⟩ := fun hlam j hj =>
+      sweepT_ret φ r lam β ω p.1 K hfeat hact hrew
+        (fun h hh => (hinv' h hh).resolve_right (not_not.2 hlam)) 0 j hj (Nat.zero_le _)
     rw [hret]
-    refine ⟨fun τ hτ h hh b => ?_, fun τ hτ h => ?_, fun τ hτ h => ?_, fun h hh => ?_,
-      fun hlam k hk h hh => ?_⟩
+    refine ⟨by rw [hrec, List.length_append, hlen, List.length_singleton], fun τ hτ h hh b => ?_,
+      fun τ hτ h hh => ?_, fun τ hτ h => ?_, fun h => ?_, fun hlam k hk h => ?_,
+      fun hlam _ h => ?_⟩
     · rcases (Nat.lt_succ_iff_lt_or_eq.1 hτ) with hτ | rfl
-      · simp only [episodeT, TimeM.ret_bind, TimeM.ret_pure, Function.update_of_ne hτ.ne]
-        exact hfeat τ hτ h hh b
-      · simp [episodeT, stagesT, stepT, featuresT]
+      · have := hfeat τ hτ h hh b
+        rw [Store.feat, dite_eq_left hh] at this ⊢
+        rwa [record_append_of_lt _ _ x (hlen ▸ hτ) hrec, ← Store.record]
+      · rw [Store.feat, dite_eq_left hh, hxK]
+        rfl
     · rcases (Nat.lt_succ_iff_lt_or_eq.1 hτ) with hτ | rfl
-      · simp only [episodeT, TimeM.ret_bind, TimeM.ret_pure, Function.update_of_ne hτ.ne]
-        exact hact τ hτ h
-      · simp [episodeT]
+      · have := hact τ hτ h hh
+        rw [Store.act, dite_eq_left hh] at this ⊢
+        rwa [record_append_of_lt _ _ x (hlen ▸ hτ) hrec, ← Store.record]
+      · rw [Store.act, dite_eq_left hh, hxK]
     · rcases (Nat.lt_succ_iff_lt_or_eq.1 hτ) with hτ | rfl
-      · simp only [episodeT, TimeM.ret_bind, TimeM.ret_pure, Function.update_of_ne hτ.ne]
-        exact hrew τ hτ h
-      · simp [episodeT, h.2]
-    · simp only [episodeT, TimeM.ret_bind, TimeM.ret_pure, stagesT, stepT, featuresT,
-        ite_eq_left hh]
+      · have := hrew τ hτ h
+        rw [Store.rew, dite_eq_left h.2] at this ⊢
+        rwa [record_append_of_lt _ _ x (hlen ▸ hτ) hrec, ← Store.record]
+      · rw [Store.rew, dite_eq_left h.2, hxK]
+    · simp only [hq, episodeT, TimeM.ret_bind, TimeM.ret_pure, stagesT, stepT, featuresT]
       rw [updateT_ret _ _ 0 (rls (fun τ => (φ (ω τ h)).ofLp) (fun _ => 0) 0 (lam⁻¹ • 1) K).1,
-        hinv h hh]
+        Store.inv, dite_eq_left h.2, hinv h]
       rfl
-    · rcases (Nat.lt_succ_iff_lt_or_eq.1 hk) with hk | rfl
-      · simp only [episodeT, TimeM.ret_bind, TimeM.ret_pure, Function.update_of_ne hk.ne]
-        exact hgreedy hlam k hk h hh
-      · simp only [episodeT, TimeM.ret_bind, TimeM.ret_pure, Function.update_self, stagesT,
-          stepT, argmaxT, featuresT]
+    · dsimp only
+      rcases (Nat.lt_succ_iff_lt_or_eq.1 hk) with hk | rfl
+      · rw [Function.update_of_ne hk.ne]
+        exact hgreedy hlam k hk h
+      · rw [Function.update_self]
+        simp only [hq, episodeT, TimeM.ret_bind, TimeM.ret_pure, stagesT, stepT, argmaxT,
+          featuresT]
         congr 1
         funext b
-        rw [evalT_ret, sweepT_ret φ r lam β ω p.1 k hfeat (fun τ hτ h _ => hact τ hτ h) hrew
-          (fun h hh => by rw [hinv h hh, rls_snd_eq_gramMatrix_inv φ hlam]) 0 h hh (Nat.zero_le _),
-          hinv h hh, rls_snd_eq_gramMatrix_inv φ hlam]
-        exact (qValue_eq φ r lam β ω k ⟨h, hh⟩ _).symm
+        rw [evalT_ret, hw hlam h h.2, (hinv' h h.2).resolve_right (not_not.2 hlam)]
+        exact (qValue_eq φ r lam β ω k h _).symm
+    · simp only [hq, episodeT, TimeM.ret_bind, TimeM.ret_pure, Nat.add_sub_cancel]
+      exact hw hlam h h.2
 
 theorem stepCost_le {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (H k h : ℕ) :
     stepCost d n H k h ≤ 25 * d ^ 2 * n * (k + 1) := by
@@ -813,25 +895,24 @@ theorem stepCost_le {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (H k h : ℕ) :
   unfold stepCost
   nlinarith
 
-theorem storage_le {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (H K : ℕ) :
-    H * d ^ 2 + H * d + K * H + K * H * n * d + K * H ≤ 3 * (d ^ 2 * H + d * n * (K * H)) := by
+theorem cells_le {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (H K : ℕ) :
+    H * d ^ 2 + H * d + K * H * (n * d + 2) ≤ 3 * (d ^ 2 * H + d * n * (K * H)) := by
   have hd2 : d ≤ d ^ 2 := by nlinarith
-  have h1 : K * H ≤ K * H * n * d := by
-    calc K * H = K * H * 1 * 1 := by ring
-      _ ≤ K * H * n * d := by gcongr
+  have hnd : 1 ≤ n * d := one_le_mul hn hd
+  have h1 : K * H * 2 ≤ K * H * (2 * (n * d)) := Nat.mul_le_mul_left _ (by omega)
+  have h2 : H * d ≤ H * d ^ 2 := Nat.mul_le_mul_left _ hd2
   nlinarith
 
-
-/-- **Running time of LSVI-UCB.** Count operations in Cslib's cost monad `TimeM`: one unit for
-each addition, subtraction, multiplication, reciprocal, square root and comparison of real numbers
-and for each evaluation of the feature map; reading and writing stored numbers, receiving states
-and rewards, and bookkeeping are free, and vector operations cost their scalar operations
+/-- **Running time and memory of LSVI-UCB.** Count operations in Cslib's cost monad `TimeM`: one
+unit for each addition, subtraction, multiplication, reciprocal, square root and comparison of real
+numbers and for each evaluation of the feature map; reading and writing stored numbers, receiving
+states and rewards, and bookkeeping are free, and vector operations cost their scalar operations
 ($2d$ for a dot product of vectors of length $d$, $2d^2$ for a product of a $d \times d$ matrix and
-a vector). Let $d = |\iota| \ge 1$ be the dimension of the features, $n = |A| \ge 1$ the number of
+a vector). Let $d = |\iota|$ be the dimension of the features, $n = |A| \ge 1$ the number of
 actions, $H$ the horizon, $\lambda \in \mathbb{R}$, $(\beta_k)_k$ bonus multipliers, $\omega$ a
-history, $\omega(k, h) = (x^k_h, a^k_h)$, and $K$ a number of episodes. Run LSVI-UCB on $\omega$
-with Sherman–Morrison updates of the inverse Gram matrices, storing the feature vectors of all
-actions at the visited states, the actions taken and the rewards (`runT`).
+history, $\omega(k, h) = (x^k_h, a^k_h)$, and $K$ a number of episodes, and replay $\omega$ for $K$
+episodes with LSVI-UCB with Sherman–Morrison updates of the inverse Gram matrices (`runT`), whose
+memory holds $H$ matrices of size $d \times d$, $H$ weight vectors and one record per episode.
 
 1. The run performs $1 + \sum_{k < K} \sum_{h < H} c(k, h)$ operations, where
    $c(k, h) = k (t_h + 2d) + 2d^2 + n + n e + (n - 1) + u$ is the cost of step $h$ of episode $k$:
@@ -841,21 +922,22 @@ actions at the visited states, the actions taken and the rewards (`runT`).
    evaluations of the feature map at the current state, the $n$ evaluations of the optimistic
    value, of cost $e = 2d^2 + 4d + 4$ each, the $n - 1$ comparisons of the greedy choice and the
    Sherman–Morrison update, of cost $u = 6d^2 + 3d + 2$.
-2. Each step costs $c(k, h) \le 25 d^2 n (k + 1)$, so at most $25 d^2 n K$ in a run of $K$
-   episodes.
-3. The $K$ episodes cost at most $1 + 25 d^2 n K T$ operations, with $T = KH$ steps. The bounds
-   do not involve the states.
-4. If $\lambda > 0$, the run computes LSVI-UCB: after $K$ episodes its matrix of stage $h < H$ is
-   the iterate of the recursive least-squares (Sherman–Morrison) updates from $\lambda^{-1} I$,
-   equal to $(\Lambda^K_h)^{-1}$; at stage $h < H$ of episode $k < K$ it chooses the greedy action
-   (`greedy`, the first maximizer in a fixed enumeration of the actions) for $Q^k_h$ at $x^k_h$;
-   and a history whose actions are the ones it chooses is a run of LSVI-UCB.
-5. After $K$ episodes its memory holds, at the stages $h < H$ of the episodes $\tau < K$, the
-   feature vectors $\phi(x^\tau_h, b)$ of all actions $b$, the actions $a^\tau_h$ and the rewards
-   $r_h(x^\tau_h, a^\tau_h)$. Counting one cell per number or action, these entries, the $H$
-   matrices of size $d \times d$ and the $H$ weight vectors of a sweep take
-   $Hd^2 + Hd + KH + KHnd + KH \le 3 (d^2 H + d n T)$ cells.
-6. For all initial states $x^k_0 = \mathrm{init}(k)$ and transitions
+2. If $d \ge 1$, each step costs $c(k, h) \le 25 d^2 n (k + 1)$, so at most $25 d^2 n K$ in the
+   episodes $k < K$, and the run costs at most $1 + 25 d^2 n K T$ operations, with $T = KH$ steps.
+   The bounds do not involve the states.
+3. After $K$ episodes its matrix of stage $h < H$ is the iterate of the recursive least-squares
+   (Sherman–Morrison) updates from $\lambda^{-1} I$. If $\lambda > 0$, it equals
+   $(\Lambda^K_h)^{-1}$; for $K \ge 1$ the weights in the memory are those of episode $K - 1$; at
+   stage $h < H$ of episode $k < K$ the run chooses the greedy action (`greedy`, the first
+   maximizer in a fixed enumeration of the actions) for $Q^k_h$ at $x^k_h$; and a history whose
+   actions are the ones it chooses is a run of LSVI-UCB.
+4. After $K$ episodes its memory holds $K$ records, which give, at the stages $h < H$ of the
+   episodes $\tau < K$, the feature vectors $\phi(x^\tau_h, b)$ of all actions $b$, the actions
+   $a^\tau_h$ and the rewards $r_h(x^\tau_h, a^\tau_h)$. Counting one cell per stored real number
+   and per stored action ($d^2$ for each of the $H$ matrices, $d$ for each of the $H$ weight
+   vectors and $H (n d + 2)$ for each record), the memory takes $H d^2 + H d + K H (n d + 2)$
+   cells, at most $3 (d^2 H + d n T)$ if $d \ge 1$.
+5. For all initial states $x^k_0 = \mathrm{init}(k)$ and transitions
    $x^k_{h+1} = \mathrm{env}(k, h, x^k_h, a^k_h)$ there is a run of LSVI-UCB (`run`), and for
    $\lambda > 0$ the program chooses its actions.
 
@@ -864,44 +946,52 @@ with Linear Function Approximation*, arXiv:1907.05388v2, the remark after Theore
 algorithm stores $\Lambda_h$, $w_h$, the rewards and $\{\phi(x^k_h, a)\}_{a \in A}$, in
 $O(d^2 H + d A T)$ space, and with the Sherman–Morrison formula takes $O(d^2 A K)$ time per step,
 $O(d^2 A K T)$ in total. -/
-theorem runT_spec [Nonempty ι] (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ)
-    (lam : ℝ) (β : ℕ → ℝ) (ω : ℕ → ℕ → S × A) (K : ℕ) :
+theorem runT_spec (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ) (lam : ℝ) (β : ℕ → ℝ)
+    (ω : ℕ → ℕ → S × A) (K : ℕ) :
     (runT φ r lam β ω K).time =
         1 + ∑ k ∈ range K, ∑ h ∈ range H, stepCost (Fintype.card ι) (Fintype.card A) H k h ∧
-    (∀ k h, stepCost (Fintype.card ι) (Fintype.card A) H k h ≤
-      25 * Fintype.card ι ^ 2 * Fintype.card A * (k + 1)) ∧
-    (runT φ r lam β ω K).time ≤ 1 + 25 * Fintype.card ι ^ 2 * Fintype.card A * K * (K * H) ∧
+    (1 ≤ Fintype.card ι →
+      (∀ k h, stepCost (Fintype.card ι) (Fintype.card A) H k h ≤
+        25 * Fintype.card ι ^ 2 * Fintype.card A * (k + 1)) ∧
+      (∀ k < K, ∀ h, stepCost (Fintype.card ι) (Fintype.card A) H k h ≤
+        25 * Fintype.card ι ^ 2 * Fintype.card A * K) ∧
+      (runT φ r lam β ω K).time ≤ 1 + 25 * Fintype.card ι ^ 2 * Fintype.card A * K * (K * H)) ∧
+    (∀ h : Fin H, (runT φ r lam β ω K).ret.1.invs h =
+      (rls (fun τ => (φ (ω τ h)).ofLp) (fun _ => 0) 0 (lam⁻¹ • 1) K).2) ∧
     (0 < lam →
-      (∀ h < H, (runT φ r lam β ω K).ret.1.inv h =
-          (rls (fun τ => (φ (ω τ h)).ofLp) (fun _ => 0) 0 (lam⁻¹ • 1) K).2 ∧
-        (runT φ r lam β ω K).ret.1.inv h = (gramMatrix φ lam ω K h)⁻¹) ∧
-      (∀ k < K, ∀ h < H, (runT φ r lam β ω K).ret.2 k h =
+      (∀ h : Fin H, (runT φ r lam β ω K).ret.1.invs h = (gramMatrix φ lam ω K h)⁻¹) ∧
+      (0 < K → ∀ h : Fin H, (runT φ r lam β ω K).ret.1.weights h = weight φ r lam β ω (K - 1) h) ∧
+      (∀ k < K, ∀ h : Fin H, (runT φ r lam β ω K).ret.2 k h =
         greedy fun b => qValue φ r lam β ω k h ((ω k h).1, b)) ∧
-      ((∀ k < K, ∀ h < H, (ω k h).2 = (runT φ r lam β ω K).ret.2 k h) →
+      ((∀ k < K, ∀ h : Fin H, (ω k h).2 = (runT φ r lam β ω K).ret.2 k h) →
         IsRun φ r lam β ω K)) ∧
+    (runT φ r lam β ω K).ret.1.records.length = K ∧
     (∀ τ < K, ∀ h < H, ∀ b, (runT φ r lam β ω K).ret.1.feat τ h b = (φ ((ω τ h).1, b)).ofLp) ∧
-    (∀ τ < K, ∀ h, (runT φ r lam β ω K).ret.1.act τ h = (ω τ h).2) ∧
+    (∀ τ < K, ∀ h < H, (runT φ r lam β ω K).ret.1.act τ h = (ω τ h).2) ∧
     (∀ τ < K, ∀ h : Fin H, (runT φ r lam β ω K).ret.1.rew τ h = r h (ω τ h)) ∧
-    H * Fintype.card ι ^ 2 + H * Fintype.card ι + K * H +
-        K * H * Fintype.card A * Fintype.card ι + K * H ≤
-      3 * (Fintype.card ι ^ 2 * H + Fintype.card ι * Fintype.card A * (K * H)) ∧
+    (runT φ r lam β ω K).ret.1.cells = H * Fintype.card ι ^ 2 + H * Fintype.card ι +
+      K * H * (Fintype.card A * Fintype.card ι + 2) ∧
+    (1 ≤ Fintype.card ι → (runT φ r lam β ω K).ret.1.cells ≤
+      3 * (Fintype.card ι ^ 2 * H + Fintype.card ι * Fintype.card A * (K * H))) ∧
     ∀ (init : ℕ → S) (env : ℕ → ℕ → S × A → S),
       IsRun φ r lam β (run φ r lam β init env) K ∧ (∀ k, (run φ r lam β init env k 0).1 = init k) ∧
       (∀ k h, (run φ r lam β init env k (h + 1)).1 = env k h (run φ r lam β init env k h)) ∧
-      (0 < lam → ∀ k < K, ∀ h < H,
+      (0 < lam → ∀ k < K, ∀ h : Fin H,
         (runT φ r lam β (run φ r lam β init env) K).ret.2 k h =
           (run φ r lam β init env k h).2) := by
-  have hd : 1 ≤ Fintype.card ι := Fintype.card_pos
   have hn : 1 ≤ Fintype.card A := Fintype.card_pos
-  obtain ⟨hfeat, hact, hrew, hinv, hgreedy⟩ := runT_ret φ r lam β ω K
-  have hgr : 0 < lam → ∀ k < K, ∀ h < H, (runT φ r lam β ω K).ret.2 k h =
-      greedy fun b => qValue φ r lam β ω k h ((ω k h).1, b) := hgreedy
-  refine ⟨runT_time φ r lam β ω K, fun k h => stepCost_le hd hn H k h, ?_,
-    fun hlam => ⟨fun h hh =>
-      ⟨hinv h hh, (hinv h hh).trans (rls_snd_eq_gramMatrix_inv φ hlam ω K h _)⟩,
-      hgr hlam, fun hω k hk h hh b => ?_⟩, hfeat, hact, hrew, storage_le hd hn H K,
+  obtain ⟨hlen, hfeat, hact, hrew, hinv, hgreedy, hweights⟩ := runT_ret φ r lam β ω K
+  have hcells : (runT φ r lam β ω K).ret.1.cells = H * Fintype.card ι ^ 2 + H * Fintype.card ι +
+      K * H * (Fintype.card A * Fintype.card ι + 2) := by
+    rw [Store.cells, hlen]
+    ring
+  refine ⟨runT_time φ r lam β ω K, fun hd => ⟨fun k h => stepCost_le hd hn H k h,
+    fun k hk h => (stepCost_le hd hn H k h).trans (Nat.mul_le_mul_left _ hk), ?_⟩, hinv,
+    fun hlam => ⟨fun h => (hinv h).trans (rls_snd_eq_gramMatrix_inv φ hlam ω K h _),
+      hweights hlam, hgreedy hlam, fun hω k hk h hh b => ?_⟩, hlen, hfeat, hact, hrew, hcells,
+    fun hd => hcells ▸ ?_,
     fun init env => ⟨isRun_run φ r lam β init env K, run_init φ r lam β init env,
-      run_succ φ r lam β init env, fun hlam k hk h hh => ?_⟩⟩
+      run_succ φ r lam β init env, fun hlam k hk h => ?_⟩⟩
   · rw [runT_time]
     have hsum : ∑ k ∈ range K, ∑ h ∈ range H, stepCost (Fintype.card ι) (Fintype.card A) H k h ≤
         ∑ k ∈ range K, ∑ h ∈ range H, 25 * Fintype.card ι ^ 2 * Fintype.card A * K := by
@@ -910,11 +1000,14 @@ theorem runT_spec [Nonempty ι] (φ : S × A → EuclideanSpace ℝ ι) (r : Fin
     simp only [sum_const, card_range, smul_eq_mul] at hsum
     nlinarith
   · have e : ω k h = ((ω k h).1, greedy fun b => qValue φ r lam β ω k h ((ω k h).1, b)) :=
-      Prod.ext rfl ((hω k hk h hh).trans (hgr hlam k hk h hh))
+      Prod.ext rfl ((hω k hk ⟨h, hh⟩).trans (hgreedy hlam k hk ⟨h, hh⟩))
     conv_rhs => rw [e]
     exact le_greedy (fun b => qValue φ r lam β ω k h ((ω k h).1, b)) b
-  · rw [(runT_ret φ r lam β (run φ r lam β init env) K).2.2.2.2 hlam k hk h hh, run_eq φ r lam β
-      init env k h]
+  · have := cells_le hd hn H K
+    rw [mul_comm (Fintype.card A) (Fintype.card ι)]
+    linarith [this]
+  · rw [(runT_ret φ r lam β (run φ r lam β init env) K).2.2.2.2.2.1 hlam k hk h,
+      run_eq φ r lam β init env k h]
 
 end Cost
 

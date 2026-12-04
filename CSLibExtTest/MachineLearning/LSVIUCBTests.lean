@@ -10,32 +10,43 @@ module
 
 public import CSLibExt.MachineLearning.LSVIUCB
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Tests for LSVI-UCB
 
-One state, two actions `true` and `false`, `λ = 1` and the bonus multiplier `β_k = β`.
+Two actions `true` and `false` and `λ = 1`.
 
-* In dimension `1` the features of `true` and `false` are `3/4` and `1/2`, the rewards are `1`
-  for `true` and `0` for `false`, the horizon is `2`, and the first episode took `true` at both
-  stages.
+* One state, dimension `1`: the features of `true` and `false` are `3/4` and `1/2`, the rewards
+  are `1` for `true` and `0` for `false`, the horizon is `2`, and every episode takes `true` at
+  both stages.
   - First episode: `Λ = 1`, `w = 0`, and the values are the bonus alone: `3/4` and `1/2` for
-    `β = 1` (the cap `2` does not bind), `2` and `2` for `β = 4` (it binds).
+    `β = 1` (the cap `2` does not bind), `2` and `2` for `β = 5` (it binds for both actions).
   - Second episode: `Λ = 1 + (3/4)² = 25/16`; for `β = 1` the weights are `12/25` at stage `1`
     and `588/625` at stage `0`, with values `24/25`, `16/25` at stage `1` and `816/625`,
     `544/625` at stage `0`, so the greedy action is `true`; for `β = 3` the stage-`1` values
     are `2` (cap binding) and `36/25` (not binding). The ridge objective at the weight
     `12/25` is `16/25`.
+  - Bonus multipliers that depend on the episode, `β₀ = 4` and `β₁ = 1`: the stage-`1` value of
+    `true` is `2` in the first episode and `24/25` in the second.
   - With the reward `-1` for `true` and `β = 0`, the stage-`1` value of `true` is `-9/25`: the
     cap does not make the values nonnegative.
-* In dimension `2`, after one episode with the feature `(3/4, 0)` and reward `1` (horizon `1`),
-  the features `(3/4, 0)` of `true` and `(0, 1)` of `false` have the values `9/25` and `0` for
-  `β = 0` but `24/25` and `1` for `β = 1`: the bonus turns the greedy action from `true` to the
-  unexplored direction `false`.
+  - Taking `true` in the first two episodes is a run for `β = 1`.
+* One state, dimension `2`: after one episode with the feature `(3/4, 0)` and reward `1` (horizon
+  `1`), the features `(3/4, 0)` of `true` and `(0, 1)` of `false` have the values `9/25` and `0`
+  for `β = 0` but `24/25` and `1` for `β = 1`: the bonus turns the greedy action from `true` to
+  the unexplored direction `false`. In the first episode the values are `3/4` and `1`, so taking
+  `true` is not a run.
+* Two states, dimension `1`, `β = 1`, horizon `2`: every episode takes `true` at the state `false`
+  and then `false`, which is not greedy there, at the state `true`. In the second episode the
+  stage-`0` target is `1 + 16/15 = 31/15`, the maximum over the actions at the next state; the
+  action taken there, or the current state, would give `8/5`. The stage-`0` weight is `124/125`.
 * The features `1` and `-1` give first-episode values that are not linear in the features.
 * For `d = 1`, two actions and horizon `2`, the program performs `73` operations in one episode
-  and `172` in two.
+  and `172` in two, chooses `true` at stage `0` of the second episode, and keeps `2` records and
+  `20` cells after two episodes.
 -/
 
 @[expose] public section
@@ -48,19 +59,16 @@ open scoped InnerProductSpace
 namespace Cslib.MachineLearning.LSVIUCBTests
 
 open Cslib.MachineLearning.LSVIUCB Cslib.MachineLearning.LeastSquares
-  Cslib.MachineLearning.RecursiveLeastSquares
+  Cslib.MachineLearning.RecursiveLeastSquares Cslib.MachineLearning.LinearBandit
 
-theorem sqrt_four : √(4 : ℝ) = 2 := by
-  rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-
-theorem sqrt_nine : √(9 : ℝ) = 3 := by
-  rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-
-theorem sqrt_sixteen : √(16 : ℝ) = 4 := by
-  rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-
-theorem sqrt_twentyfive : √(25 : ℝ) = 5 := by
-  rw [show (25 : ℝ) = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+-- The bonus term `(φᵀ (c I) φ)^{1/2}` of a one-dimensional feature vector `φ = (x)`.
+theorem sqrt_bonus_one (x c : ℝ) (hc : 0 ≤ c) :
+    √((WithLp.toLp 2 ![x] : EuclideanSpace ℝ (Fin 1)).ofLp ⬝ᵥ
+      ((c • (1 : Matrix (Fin 1) (Fin 1) ℝ)) *ᵥ (WithLp.toLp 2 ![x]).ofLp)) = √c * |x| := by
+  rw [show (WithLp.toLp 2 ![x] : EuclideanSpace ℝ (Fin 1)).ofLp ⬝ᵥ
+      ((c • (1 : Matrix (Fin 1) (Fin 1) ℝ)) *ᵥ (WithLp.toLp 2 ![x]).ofLp) = c * x ^ 2 by
+    simp [dotProduct, smul_mulVec]
+    ring, Real.sqrt_mul hc, Real.sqrt_sq_eq_abs]
 
 -- The supremum of two real numbers indexed by `Bool`.
 theorem ciSup_bool (f : Bool → ℝ) : ⨆ b, f b = max (f true) (f false) :=
@@ -80,30 +88,31 @@ noncomputable def r₁ : Fin 2 → Unit × Bool → ℝ := fun _ z => if z.2 the
 def ω₁ : ℕ → ℕ → Unit × Bool := fun _ _ => ((), true)
 
 theorem gram₁_zero (h : ℕ) : gramMatrix φ₁ 1 ω₁ 0 h = 1 := by
-  simp [gramMatrix]
+  simp [gramMatrix, ellipticalGram]
 
 theorem weight₁_zero (h : Fin 2) : weight φ₁ r₁ 1 (fun _ => 1) ω₁ 0 h = 0 :=
   ((sweep_spec φ₁ r₁ 1 (fun _ => 1) ω₁).1 h).2
 
 -- First episode, `β = 1`: the values `3/4` and `1/2` are the bonus alone; the cap does not bind.
-theorem qValue₁_zero (h : Fin 2) (b : Bool) :
+theorem qValue₁_zero {h : ℕ} (hh : h < 2) (b : Bool) :
     qValue φ₁ r₁ 1 (fun _ => 1) ω₁ 0 h ((), b) = if b then 3 / 4 else 1 / 2 := by
-  rw [qValue_eq, weight₁_zero, gram₁_zero, inv_one, one_mulVec, zero_dotProduct, zero_add]
+  rw [qValue_of_lt φ₁ r₁ 1 _ ω₁ hh, weight₁_zero, gram₁_zero, inv_one, one_mulVec, zero_dotProduct,
+    zero_add]
   cases b <;> simp [φ₁, dotProduct] <;>
-    norm_num [sqrt_four, sqrt_nine, sqrt_sixteen, sqrt_twentyfive]
+    norm_num
 
--- First episode, `β = 4`: the cap `2` binds for both actions.
-theorem qValue₁_zero_cap (h : Fin 2) (b : Bool) :
-    qValue φ₁ r₁ 1 (fun _ => 4) ω₁ 0 h ((), b) = 2 := by
-  rw [qValue_eq, ((sweep_spec φ₁ r₁ 1 (fun _ => 4) ω₁).1 h).2, gram₁_zero, inv_one, one_mulVec,
-    zero_dotProduct, zero_add]
+-- First episode, `β = 5`: the cap `2` binds for both actions (the bonuses are `15/4` and `5/2`).
+theorem qValue₁_zero_cap {h : ℕ} (hh : h < 2) (b : Bool) :
+    qValue φ₁ r₁ 1 (fun _ => 5) ω₁ 0 h ((), b) = 2 := by
+  rw [qValue_of_lt φ₁ r₁ 1 _ ω₁ hh, ((sweep_spec φ₁ r₁ 1 (fun _ => 5) ω₁).1 ⟨h, hh⟩).2, gram₁_zero,
+    inv_one, one_mulVec, zero_dotProduct, zero_add]
   cases b <;> simp [φ₁, dotProduct] <;>
-    norm_num [sqrt_four, sqrt_nine, sqrt_sixteen, sqrt_twentyfive]
+    norm_num
 
 theorem gram₁_one (h : ℕ) : gramMatrix φ₁ 1 ω₁ 1 h = (25 / 16 : ℝ) • 1 := by
   ext i j
   fin_cases i; fin_cases j
-  simp [gramMatrix, ω₁, φ₁]
+  simp [gramMatrix, ellipticalGram, ω₁, φ₁]
   norm_num
 
 theorem gram₁_one_inv (h : ℕ) : (gramMatrix φ₁ 1 ω₁ 1 h)⁻¹ = (16 / 25 : ℝ) • 1 := by
@@ -122,8 +131,9 @@ theorem sqrt₁ (b : Bool) : √((φ₁ ((), b)).ofLp ⬝ᵥ
     cases b <;> simp [φ₁, dotProduct, smul_mulVec, one_mulVec] <;> norm_num
   rw [hq, Real.sqrt_sq (by cases b <;> norm_num)]
 
--- Second episode, stage `1`, for any `β`: the weight `12/25` and the values
--- `min (9/25 + 3β/5, 2)` and `min (6/25 + 2β/5, 2)`.
+-- Second episode, stage `1`, for any bonus multipliers: the weight `12/25` and the values
+-- `min (9/25 + 3β₁/5, 2)` and `min (6/25 + 2β₁/5, 2)`, with the multiplier `β₁` of the second
+-- episode.
 theorem weight₁_one_one (β : ℕ → ℝ) : weight φ₁ r₁ 1 β ω₁ 1 ⟨1, by norm_num⟩ = ![12 / 25] := by
   rw [weight, gram₁_one_inv, sum_range_one]
   have ht : target φ₁ r₁ 1 β ω₁ 1 ⟨1, by norm_num⟩ 0 = 1 := by
@@ -134,9 +144,9 @@ theorem weight₁_one_one (β : ℕ → ℝ) : weight φ₁ r₁ 1 β ω₁ 1 �
   simp [φ₁, ω₁, mulVec, dotProduct]
   norm_num
 
-theorem qValue₁_one_one (β : ℝ) (b : Bool) :
-    qValue φ₁ r₁ 1 (fun _ => β) ω₁ 1 1 ((), b) =
-      if b then min (9 / 25 + 3 / 5 * β) 2 else min (6 / 25 + 2 / 5 * β) 2 := by
+theorem qValue₁_one_one (β : ℕ → ℝ) (b : Bool) :
+    qValue φ₁ r₁ 1 β ω₁ 1 1 ((), b) =
+      if b then min (9 / 25 + 3 / 5 * β 1) 2 else min (6 / 25 + 2 / 5 * β 1) 2 := by
   rw [qValue_of_lt φ₁ r₁ 1 _ ω₁ (by norm_num), weight₁_one_one, gram₁_one_inv, sqrt₁]
   cases b <;> simp [φ₁, dotProduct] <;> ring_nf
 
@@ -152,6 +162,20 @@ theorem qValue₁_one_one_beta_three :
       qValue φ₁ r₁ 1 (fun _ => 3) ω₁ 1 1 ((), false) = 36 / 25 := by
   rw [qValue₁_one_one, qValue₁_one_one]
   norm_num
+
+-- Bonus multipliers that depend on the episode, `β₀ = 4` and `β₁ = 1`: the stage-`1` value of
+-- `true` is `2` in the first episode (cap binding, the bonus is `3`) and `24/25` in the second.
+theorem qValue₁_beta_per_episode :
+    qValue φ₁ r₁ 1 (fun k => if k = 0 then 4 else 1) ω₁ 0 1 ((), true) = 2 ∧
+      qValue φ₁ r₁ 1 (fun k => if k = 0 then 4 else 1) ω₁ 1 1 ((), true) = 24 / 25 := by
+  constructor
+  · rw [qValue_of_lt φ₁ r₁ 1 _ ω₁ (by norm_num),
+      ((sweep_spec φ₁ r₁ 1 _ ω₁).1 ⟨1, by norm_num⟩).2, gram₁_zero, inv_one, one_mulVec,
+      zero_dotProduct, zero_add]
+    simp [φ₁, dotProduct]
+    norm_num
+  · rw [qValue₁_one_one]
+    norm_num
 
 -- Second episode, stage `0`, `β = 1`: the target `1 + 24/25`, the weight `588/625` and the values
 -- `816/625` and `544/625`.
@@ -216,7 +240,8 @@ noncomputable def r₂ : Fin 1 → Unit × Bool → ℝ := fun _ _ => 1
 theorem gram₂_one_inv (h : ℕ) : (gramMatrix φ₂ 1 ω₁ 1 h)⁻¹ = !![16 / 25, 0; 0, 1] := by
   apply inv_eq_right_inv
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [gramMatrix, ω₁, φ₂, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;>
+    simp [gramMatrix, ellipticalGram, ω₁, φ₂, Matrix.mul_apply, Fin.sum_univ_two]
   norm_num
 
 -- The bonus terms: `(φᵀ Λ⁻¹ φ)^{1/2}` is `3/5` for `true` and `1` for `false`.
@@ -263,6 +288,101 @@ theorem greedy₂ :
     rw [hne, qValue₂, qValue₂] at h
     norm_num at h
 
+/-! ### Runs -/
+
+-- Taking `true` at every stage of the first two episodes is a run for `β = 1`: `true` is greedy
+-- for the values `3/4 > 1/2` (first episode), `24/25 > 16/25` (stage `1`) and
+-- `816/625 > 544/625` (stage `0`) of the second.
+theorem isRun₁ : IsRun φ₁ r₁ 1 (fun _ => 1) ω₁ 2 := by
+  intro k hk h hh b
+  have hω : ∀ k h, ω₁ k h = ((), true) := fun _ _ => rfl
+  rw [hω]
+  interval_cases k <;> interval_cases h
+  · rw [qValue₁_zero (by norm_num), qValue₁_zero (by norm_num)]
+    cases b <;> norm_num
+  · rw [qValue₁_zero (by norm_num), qValue₁_zero (by norm_num)]
+    cases b <;> norm_num
+  · rw [qValue₁_one_zero, qValue₁_one_zero]
+    cases b <;> norm_num
+  · rw [qValue₁_one_one_beta_one, qValue₁_one_one_beta_one]
+    cases b <;> norm_num
+
+-- In dimension `2` the first-episode values are `3/4` for `true` and `1` for `false`, so taking
+-- `true` is not a run.
+theorem not_isRun₂ : ¬ IsRun φ₂ r₂ 1 (fun _ => 1) ω₁ 1 := by
+  intro hrun
+  have h := hrun 0 (by norm_num) 0 (by norm_num) false
+  have hq : ∀ b, qValue φ₂ r₂ 1 (fun _ => 1) ω₁ 0 0 ((), b) =
+      min √((φ₂ ((), b)).ofLp ⬝ᵥ (φ₂ ((), b)).ofLp) 1 := fun b => by
+    rw [qValue_of_lt φ₂ r₂ 1 _ ω₁ (by norm_num), ((sweep_spec φ₂ r₂ 1 _ ω₁).1 ⟨0, by norm_num⟩).2,
+      gramMatrix_zero, one_smul, inv_one, one_mulVec, zero_dotProduct, zero_add, one_mul,
+      Nat.cast_one]
+  rw [show ω₁ 0 0 = ((), true) from rfl, hq, hq] at h
+  simp [φ₂, dotProduct, Fin.sum_univ_two] at h
+  norm_num at h
+
+/-! ### Two states: the targets use the next state and the maximum over its actions -/
+
+-- Features on the states `false` and `true`: `3/4` and `1/2` for the actions `true` and `false`
+-- at `false`, and `4/3` and `3/4` at `true`.
+noncomputable def φ₃ : Bool × Bool → EuclideanSpace ℝ (Fin 1) :=
+  fun z => WithLp.toLp 2 ![if z.1 then (if z.2 then 4 / 3 else 3 / 4)
+    else (if z.2 then 3 / 4 else 1 / 2)]
+
+-- Rewards `1` for the action `true` and `0` for `false`, at both stages.
+noncomputable def r₃ : Fin 2 → Bool × Bool → ℝ := fun _ z => if z.2 then 1 else 0
+
+-- Every episode takes `true` at the state `false` in stage `0` and then `false` at the state `true`
+-- in stage `1`; at stage `1` of the second episode, `false` is not the greedy action at `true`.
+def ω₃ : ℕ → ℕ → Bool × Bool := fun _ h => if h = 1 then (true, false) else (false, true)
+
+theorem gram₃_one_inv (h : ℕ) (hh : h < 2) : (gramMatrix φ₃ 1 ω₃ 1 h)⁻¹ = (16 / 25 : ℝ) • 1 := by
+  have hg : gramMatrix φ₃ 1 ω₃ 1 h = (25 / 16 : ℝ) • 1 := by
+    ext i j
+    fin_cases i; fin_cases j
+    interval_cases h <;> simp [gramMatrix, ellipticalGram, ω₃, φ₃] <;> norm_num
+  rw [hg]
+  apply inv_eq_right_inv
+  rw [smul_mul_smul_comm, Matrix.one_mul]
+  norm_num
+
+-- Stage `1` of the second episode: the target is the reward `0` of `false`, so the weight is `0`,
+-- and the values are the bonuses `4|φ|/5`: `16/15` and `3/5` at `true`, `3/5` and `2/5` at
+-- `false`.
+theorem qValue₃_one_one (s b : Bool) :
+    qValue φ₃ r₃ 1 (fun _ => 1) ω₃ 1 1 (s, b) =
+      if s then (if b then 16 / 15 else 3 / 5) else (if b then 3 / 5 else 2 / 5) := by
+  have hw : weight φ₃ r₃ 1 (fun _ => 1) ω₃ 1 ⟨1, by norm_num⟩ = 0 := by
+    rw [weight, sum_range_one]
+    have ht : target φ₃ r₃ 1 (fun _ => 1) ω₃ 1 ⟨1, by norm_num⟩ 0 = 0 := by
+      simp [target, qValue_of_le, r₃, ω₃]
+    rw [ht, zero_smul, mulVec_zero]
+  rw [qValue_of_lt φ₃ r₃ 1 _ ω₃ (by norm_num), hw, gram₃_one_inv 1 (by norm_num)]
+  cases s <;> cases b <;> simp only [φ₃, Bool.false_eq_true, ↓reduceIte] <;>
+    rw [sqrt_bonus_one _ _ (by norm_num)] <;> simp <;> norm_num
+
+-- Stage `0` of the second episode: the target is `1 + max_b Q(true, b) = 1 + 16/15 = 31/15`, with
+-- the next state `true` and its maximizing action `true`; the action `false` taken there would
+-- give `1 + 3/5 = 8/5`, and so would the current state `false`. The weight is `124/125` and the
+-- values are `168/125` and `112/125`.
+theorem target₃ : target φ₃ r₃ 1 (fun _ => 1) ω₃ 1 ⟨0, by norm_num⟩ 0 = 31 / 15 := by
+  simp only [target, zero_add, ω₃]
+  rw [ciSup_bool]
+  simp only [↓reduceIte, qValue₃_one_one, r₃]
+  norm_num
+
+theorem qValue₃_one_zero (b : Bool) :
+    qValue φ₃ r₃ 1 (fun _ => 1) ω₃ 1 0 (false, b) = if b then 168 / 125 else 112 / 125 := by
+  have hw : weight φ₃ r₃ 1 (fun _ => 1) ω₃ 1 ⟨0, by norm_num⟩ = ![124 / 125] := by
+    rw [weight, sum_range_one, target₃, gram₃_one_inv 0 (by norm_num)]
+    ext i
+    fin_cases i
+    simp [φ₃, ω₃, mulVec, dotProduct]
+    norm_num
+  rw [qValue_of_lt φ₃ r₃ 1 _ ω₃ (by norm_num), hw, gram₃_one_inv 0 (by norm_num)]
+  cases b <;> simp only [φ₃, Bool.false_eq_true, ↓reduceIte] <;>
+    rw [sqrt_bonus_one _ _ (by norm_num)] <;> simp [dotProduct] <;> norm_num
+
 /-! ### Values that are not linear in the features -/
 
 theorem not_linear :
@@ -294,7 +414,15 @@ theorem runT_time_values :
 
 -- The program chooses `true` at stage `0` of the second episode, as LSVI-UCB does.
 theorem runT_action : (runT φ₁ r₁ 1 (fun _ => 1) ω₁ 2).ret.2 1 0 = true := by
-  rw [((runT_spec φ₁ r₁ 1 (fun _ => 1) ω₁ 2).2.2.2.1 one_pos).2.1 1 (by norm_num) 0 (by norm_num)]
+  rw [((runT_spec φ₁ r₁ 1 (fun _ => 1) ω₁ 2).2.2.2.1 one_pos).2.2.1 1 (by norm_num) 0]
   exact greedy₁
+
+-- After two episodes the memory holds two records and `2 + 2 + 2 · 2 · (2 + 2) = 20` cells.
+theorem runT_memory : (runT φ₁ r₁ 1 (fun _ => 1) ω₁ 2).ret.1.records.length = 2 ∧
+    (runT φ₁ r₁ 1 (fun _ => 1) ω₁ 2).ret.1.cells = 20 := by
+  have h := runT_spec φ₁ r₁ 1 (fun _ => 1) ω₁ 2
+  refine ⟨h.2.2.2.2.1, ?_⟩
+  rw [h.2.2.2.2.2.2.2.2.1]
+  simp
 
 end Cslib.MachineLearning.LSVIUCBTests
