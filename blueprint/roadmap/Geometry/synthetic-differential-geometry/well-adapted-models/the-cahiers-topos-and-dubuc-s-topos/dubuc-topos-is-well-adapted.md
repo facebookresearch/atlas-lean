@@ -27,11 +27,12 @@ germ-determined C∞-rings. In particular this is a fully well-adapted model.
 
 ## Proof depends on
 
-- [Smooth functions embed manifolds](../c-infinity-rings/smooth-functions-embed-manifolds.md)
-- [Smooth functions preserve transversal pullbacks](../c-infinity-rings/smooth-functions-preserve-transversal-pullbacks.md)
+- [Algebra maps to and from Weil algebras](../c-infinity-rings/weil-algebras-and-weil-determined-rings/algebra-maps-and-weil-algebras.md)
+- [Smooth functions embed manifolds](../c-infinity-rings/smooth-functions-on-manifolds/smooth-functions-embed-manifolds.md)
+- [Smooth functions preserve transversal pullbacks](../c-infinity-rings/smooth-functions-on-manifolds/smooth-functions-preserve-transversal-pullbacks.md)
 - [Subcanonicity of the open-cover topology](open-cover-topology-is-subcanonical.md)
-- [Weil algebras as C∞-rings](../c-infinity-rings/weil-algebras-are-c-infinity-rings.md)
-- [Stability under Weil extension](../c-infinity-rings/weil-extension-preserves-germ-determinacy.md)
+- [Weil algebras as C∞-rings](../c-infinity-rings/weil-algebras-and-weil-determined-rings/weil-algebras-are-c-infinity-rings.md)
+- [Stability under Weil extension](../c-infinity-rings/weil-algebras-and-weil-determined-rings/weil-extension-preserves-germ-determinacy.md)
 
 ## Sources
 

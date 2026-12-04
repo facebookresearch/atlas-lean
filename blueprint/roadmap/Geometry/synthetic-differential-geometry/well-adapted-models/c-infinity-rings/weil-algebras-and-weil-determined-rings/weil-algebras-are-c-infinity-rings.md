@@ -28,13 +28,13 @@ In particular, every Weil algebra over ℝ is finitely presented as a C∞-ring.
 
 ## Depends on
 
-- [C∞-ring](c-infinity-ring.md)
-- [Finite presentation and germ-determinacy](finitely-generated-and-germ-determined-c-infinity-rings.md)
-- [Weil algebras](../../kock-lawvere-axiom/spectra-of-weil-algebras/spectrum-of-a-weil-algebra.md)
+- [C∞-ring](../c-infinity-ring.md)
+- [Finitely presented C∞-rings](../finitely-presented-c-infinity-ring.md)
+- [Weil algebras](../../../kock-lawvere-axiom/spectra-of-weil-algebras/spectrum-of-a-weil-algebra.md)
 
 ## Proof depends on
 
-- [Free C∞-rings](free-c-infinity-rings.md)
+- [Free C∞-rings](../free-c-infinity-rings.md)
 
 ## Sources
 

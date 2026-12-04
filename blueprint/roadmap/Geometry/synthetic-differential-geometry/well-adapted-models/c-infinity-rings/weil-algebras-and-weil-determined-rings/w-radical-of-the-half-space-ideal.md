@@ -22,14 +22,14 @@ C∞-homomorphism into a Weil algebra that annihilates I.
 
 ## Depends on
 
-- [W-determined C∞-rings](w-determined-c-infinity-rings.md)
-- [Products of manifolds and coproducts of C∞-rings](products-of-manifolds-and-coproducts.md)
-- [Quotients of C∞-rings](quotients-of-c-infinity-rings.md)
+- [W-radical of an ideal](w-radical.md)
+- [Coproducts of C∞-rings](../coproducts-of-c-infinity-rings.md)
+- [Quotients of C∞-rings](../quotients-of-c-infinity-rings.md)
 
 ## Proof depends on
 
 - [Homomorphisms into Weil algebras are differential operators](maps-to-weil-algebras-are-differential-operators.md)
-- [Hadamard's lemma](../../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/exists-cont-diff-on-eq-add-sum-basis.md)
+- [Hadamard's lemma](../../../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/exists-cont-diff-on-eq-add-sum-basis.md)
 - [Weil algebras as C∞-rings](weil-algebras-are-c-infinity-rings.md)
 
 ## Sources

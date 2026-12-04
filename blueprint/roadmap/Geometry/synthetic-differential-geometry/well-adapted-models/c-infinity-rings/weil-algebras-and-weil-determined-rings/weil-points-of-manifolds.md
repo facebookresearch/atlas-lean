@@ -21,14 +21,14 @@ all the unital ℝ-algebra maps in the statement are already C∞-homomorphisms.
 ## Depends on
 
 - [Weil algebras as C∞-rings](weil-algebras-are-c-infinity-rings.md)
-- [Germ algebras of a manifold](germ-algebras-of-manifolds.md)
-- [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
+- [Germ algebras of a manifold](../germ-determined-rings/germ-algebras-of-manifolds.md)
+- [C^n manifolds with corners](../../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 
 ## Proof depends on
 
-- [Real points of C∞(M) are evaluations](real-points-of-smooth-function-rings.md)
+- [Real points of C∞(M) are evaluations](../smooth-functions-on-manifolds/real-points-of-smooth-function-rings.md)
 - [Algebra maps and Weil algebras](algebra-maps-and-weil-algebras.md)
-- [Free C∞-rings](free-c-infinity-rings.md)
+- [Free C∞-rings](../free-c-infinity-rings.md)
 
 ## Sources
 

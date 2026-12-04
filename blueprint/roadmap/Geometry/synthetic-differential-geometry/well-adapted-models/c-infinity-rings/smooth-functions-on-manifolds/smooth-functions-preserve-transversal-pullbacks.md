@@ -27,16 +27,20 @@ Pullbacks that are not transversal need not be preserved.
 
 ## Depends on
 
-- [Finite generation and germ-determinacy](finitely-generated-and-germ-determined-c-infinity-rings.md)
+- [The category B](../germ-determined-rings/category-of-germ-determined-rings.md)
+- [Finitely generated C∞-rings](../finitely-generated-c-infinity-ring.md)
+- [Finitely presented C∞-rings](../finitely-presented-c-infinity-ring.md)
+- [Finite colimits in B](../germ-determined-rings/finite-colimits-of-germ-determined-rings.md)
 - [Products of manifolds and coproducts of C∞-rings](products-of-manifolds-and-coproducts.md)
-- [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
+- [Transverse inverse images of submanifolds](../../../../differential-topology/regular-level-sets/transverse-inverse-images.md)
+- [C^n manifolds with corners](../../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 
 ## Proof depends on
 
 - [Regular level sets as smooth quotients](regular-level-sets-as-smooth-quotients.md)
 - [Open subsets correspond to smooth localizations](open-subsets-as-smooth-localizations.md)
 - [Rings of smooth functions are finitely presented](smooth-function-rings-are-finitely-presented.md)
-- [Subcanonicity of the open-cover topology](../the-cahiers-topos-and-dubuc-s-topos/open-cover-topology-is-subcanonical.md)
+- [Subcanonicity of the open-cover topology](../../the-cahiers-topos-and-dubuc-s-topos/open-cover-topology-is-subcanonical.md)
 
 ## Sources
 

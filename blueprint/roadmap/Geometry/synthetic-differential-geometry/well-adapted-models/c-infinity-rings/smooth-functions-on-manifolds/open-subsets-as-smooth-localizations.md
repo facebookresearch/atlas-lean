@@ -18,14 +18,15 @@ of an open inclusion along any smooth map.
 
 ## Depends on
 
-- [Smooth localization](smooth-localization.md)
-- [Finite generation and germ-determinacy](finitely-generated-and-germ-determined-c-infinity-rings.md)
-- [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
+- [Smooth localization](../smooth-localization.md)
+- [Finitely presented C∞-rings](../finitely-presented-c-infinity-ring.md)
+- [C^n manifolds with corners](../../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 
 ## Proof depends on
 
 - [Regular level sets as smooth quotients](regular-level-sets-as-smooth-quotients.md)
-- [Existence of smooth partitions of unity](../../../differential-topology/partition-of-unity-existence.md)
+- [Presentation of a principal smooth localization](../principal-smooth-localization-presentation.md)
+- [Existence of smooth partitions of unity](../../../../differential-topology/partition-of-unity-existence.md)
 
 ## Sources
 

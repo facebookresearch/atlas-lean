@@ -17,16 +17,17 @@ M = ℝⁿ, the C∞-ring C∞(H) is finitely presented.
 
 ## Depends on
 
-- [Quotients of C∞-rings](quotients-of-c-infinity-rings.md)
-- [Finite generation and germ-determinacy](finitely-generated-and-germ-determined-c-infinity-rings.md)
-- [Regular level sets are manifolds](../../../differential-topology/regular-level-sets/is-manifold.md)
+- [Quotients of C∞-rings](../quotients-of-c-infinity-rings.md)
+- [Finitely presented C∞-rings](../finitely-presented-c-infinity-ring.md)
+- [Transverse inverse images of submanifolds](../../../../differential-topology/regular-level-sets/transverse-inverse-images.md)
+- [C^n manifolds with corners](../../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 
 ## Proof depends on
 
-- [Finitely generated smooth ideals have local character](finitely-generated-smooth-ideals-have-local-character.md)
-- [Hadamard's lemma](../../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/exists-cont-diff-on-eq-add-sum-basis.md)
-- [Existence of smooth partitions of unity](../../../differential-topology/partition-of-unity-existence.md)
-- [Free C∞-rings](free-c-infinity-rings.md)
+- [Finitely generated smooth ideals have local character](../germ-determined-rings/finitely-generated-smooth-ideals-have-local-character.md)
+- [Hadamard's lemma](../../../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/exists-cont-diff-on-eq-add-sum-basis.md)
+- [Existence of smooth partitions of unity](../../../../differential-topology/partition-of-unity-existence.md)
+- [Free C∞-rings](../free-c-infinity-rings.md)
 
 ## Sources
 

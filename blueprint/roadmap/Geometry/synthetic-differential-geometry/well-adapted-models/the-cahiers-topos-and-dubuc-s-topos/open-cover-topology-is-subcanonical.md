@@ -21,7 +21,7 @@ generated C∞-rings.
 
 ## Proof depends on
 
-- [Finitely generated smooth ideals have local character](../c-infinity-rings/finitely-generated-smooth-ideals-have-local-character.md)
+- [Finitely generated smooth ideals have local character](../c-infinity-rings/germ-determined-rings/finitely-generated-smooth-ideals-have-local-character.md)
 - [Existence of smooth partitions of unity](../../../differential-topology/partition-of-unity-existence.md)
 
 ## Sources

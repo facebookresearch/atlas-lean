@@ -34,7 +34,7 @@ finitely presented rings or the manifold–Weil rings of the Cahiers site.
 
 - [Open-cover topology](open-cover-topology.md)
 - [Subcanonicity of the open-cover topology](open-cover-topology-is-subcanonical.md)
-- [Rings of smooth functions are finitely presented](../c-infinity-rings/smooth-function-rings-are-finitely-presented.md)
+- [Rings of smooth functions are finitely presented](../c-infinity-rings/smooth-functions-on-manifolds/smooth-function-rings-are-finitely-presented.md)
 - [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 - [Grothendieck topology](../../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md)
 

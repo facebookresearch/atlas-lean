@@ -18,12 +18,12 @@ factors through the germ algebra of C∞(ℝᵐ) at p.
 ## Depends on
 
 - [Weil algebras as C∞-rings](weil-algebras-are-c-infinity-rings.md)
-- [Free C∞-rings](free-c-infinity-rings.md)
-- [Real points of C∞(M)](real-points-of-smooth-function-rings.md)
+- [Free C∞-rings](../free-c-infinity-rings.md)
+- [Real points of C∞(M)](../smooth-functions-on-manifolds/real-points-of-smooth-function-rings.md)
 
 ## Proof depends on
 
-- [Smooth functions embed manifolds](smooth-functions-embed-manifolds.md)
+- [Smooth functions embed manifolds](../smooth-functions-on-manifolds/smooth-functions-embed-manifolds.md)
 
 ## Sources
 

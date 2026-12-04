@@ -35,16 +35,16 @@ all germ-determined C∞-rings.
 
 - [Open-cover topology](open-cover-topology.md)
 - [Subcanonicity of the open-cover topology](open-cover-topology-is-subcanonical.md)
-- [Weil algebras as C∞-rings](../c-infinity-rings/weil-algebras-are-c-infinity-rings.md)
-- [Stability under Weil extension](../c-infinity-rings/weil-extension-preserves-germ-determinacy.md)
-- [Rings of smooth functions are finitely presented](../c-infinity-rings/smooth-function-rings-are-finitely-presented.md)
+- [Weil algebras as C∞-rings](../c-infinity-rings/weil-algebras-and-weil-determined-rings/weil-algebras-are-c-infinity-rings.md)
+- [Stability under Weil extension](../c-infinity-rings/weil-algebras-and-weil-determined-rings/weil-extension-preserves-germ-determinacy.md)
+- [Rings of smooth functions are finitely presented](../c-infinity-rings/smooth-functions-on-manifolds/smooth-function-rings-are-finitely-presented.md)
 - [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 - [Grothendieck topology](../../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md)
 
 ## Proof depends on
 
-- [Weil-valued smooth functions](../c-infinity-rings/weil-valued-smooth-functions.md)
-- [Open subsets as smooth localizations](../c-infinity-rings/open-subsets-as-smooth-localizations.md)
+- [Weil-valued smooth functions](../c-infinity-rings/weil-algebras-and-weil-determined-rings/weil-valued-smooth-functions.md)
+- [Open subsets as smooth localizations](../c-infinity-rings/smooth-functions-on-manifolds/open-subsets-as-smooth-localizations.md)
 - [Free C∞-rings](../c-infinity-rings/free-c-infinity-rings.md)
 
 ## Sources

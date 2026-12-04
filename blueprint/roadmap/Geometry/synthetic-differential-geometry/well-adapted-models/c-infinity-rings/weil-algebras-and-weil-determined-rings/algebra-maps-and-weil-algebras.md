@@ -16,11 +16,11 @@ hypothesis is added.
 ## Depends on
 
 - [Weil algebras as C∞-rings](weil-algebras-are-c-infinity-rings.md)
-- [C∞-ring](c-infinity-ring.md)
+- [C∞-ring](../c-infinity-ring.md)
 
 ## Proof depends on
 
-- [Hadamard's lemma](../../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/exists-cont-diff-on-eq-add-sum-basis.md)
+- [Hadamard's lemma](../../../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/exists-cont-diff-on-eq-add-sum-basis.md)
 
 ## Sources
 

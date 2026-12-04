@@ -18,14 +18,16 @@ finitely presented algebra is finitely presented.
 
 ## Depends on
 
-- [Finite generation and germ-determinacy](finitely-generated-and-germ-determined-c-infinity-rings.md)
-- [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
+- [Finitely presented C∞-rings](../finitely-presented-c-infinity-ring.md)
+- [Germ-determined C∞-rings](../germ-determined-rings/germ-determined-ring.md)
+- [The category B](../germ-determined-rings/category-of-germ-determined-rings.md)
+- [C^n manifolds with corners](../../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 
 ## Proof depends on
 
 - [Open subsets correspond to smooth localizations](open-subsets-as-smooth-localizations.md)
-- [Smooth retraction onto a closed embedded manifold](../../../differential-topology/tubular-smooth-retraction.md)
-- [Finitely generated smooth ideals have local character](finitely-generated-smooth-ideals-have-local-character.md)
+- [Smooth retraction onto a closed embedded manifold](../../../../differential-topology/tubular-smooth-retraction.md)
+- [Finitely generated smooth ideals have local character](../germ-determined-rings/finitely-generated-smooth-ideals-have-local-character.md)
 
 ## Sources
 

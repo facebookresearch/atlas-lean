@@ -11,12 +11,15 @@ A → A_p, over all C∞-homomorphisms p: A → ℝ, is jointly injective.
 
 ## Depends on
 
-- [Finite presentation and germ-determinacy](finitely-generated-and-germ-determined-c-infinity-rings.md)
-- [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
+- [Germ-determined ideals](germ-determined-ideal.md)
+- [Germ-determined C∞-rings](germ-determined-ring.md)
+- [Germ algebra at a point](germ-algebra.md)
+- [Finitely presented C∞-rings](../finitely-presented-c-infinity-ring.md)
+- [C^n manifolds with corners](../../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 
 ## Proof depends on
 
-- [Existence of smooth partitions of unity](../../../differential-topology/partition-of-unity-existence.md)
+- [Existence of smooth partitions of unity](../../../../differential-topology/partition-of-unity-existence.md)
 
 ## Sources
 

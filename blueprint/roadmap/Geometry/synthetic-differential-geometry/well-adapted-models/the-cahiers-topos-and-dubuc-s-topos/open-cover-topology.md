@@ -29,9 +29,11 @@ from the open-cover topology on all finitely generated C∞-rings.
 
 ## Depends on
 
-- [Finite generation and germ-determinacy](../c-infinity-rings/finitely-generated-and-germ-determined-c-infinity-rings.md)
+- [The category B](../c-infinity-rings/germ-determined-rings/category-of-germ-determined-rings.md)
+- [Germ-determined reflection](../c-infinity-rings/germ-determined-rings/germ-determined-reflection.md)
+- [Points of a C∞-ring](../c-infinity-rings/point-of-c-infinity-ring.md)
 - [Smooth localization](../c-infinity-rings/smooth-localization.md)
-- [Open subsets as smooth localizations](../c-infinity-rings/open-subsets-as-smooth-localizations.md)
+- [Open subsets as smooth localizations](../c-infinity-rings/smooth-functions-on-manifolds/open-subsets-as-smooth-localizations.md)
 - [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 - [Grothendieck topology](../../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md)
 

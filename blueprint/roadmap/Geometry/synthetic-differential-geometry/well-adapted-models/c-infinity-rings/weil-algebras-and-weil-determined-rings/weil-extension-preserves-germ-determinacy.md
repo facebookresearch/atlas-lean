@@ -13,7 +13,8 @@ C∞-coproducts is asserted.
 
 ## Depends on
 
-- [Finite presentation and germ-determinacy](finitely-generated-and-germ-determined-c-infinity-rings.md)
+- [The category B](../germ-determined-rings/category-of-germ-determined-rings.md)
+- [Coproducts of C∞-rings](../coproducts-of-c-infinity-rings.md)
 - [Weil algebras as C∞-rings](weil-algebras-are-c-infinity-rings.md)
 
 ## Proof depends on

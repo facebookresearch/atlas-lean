@@ -22,6 +22,7 @@ of Axioms A, B and C; it does not assume Axiom D or full faithfulness of i.
 - [Well-adapted model](well-adapted-model.md)
 - [First-order infinitesimals](../../kock-lawvere-axiom/the-kock-lawvere-axiom/first-order-infinitesimals.md)
 - [The Kock–Lawvere axiom](../../kock-lawvere-axiom/the-kock-lawvere-axiom/kock-lawvere-axiom.md)
+- [The classical tangent bundle](../../../differential-topology/tangent-spaces-and-point-derivations/tangent-bundle.md)
 - [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 
 ## Proof depends on

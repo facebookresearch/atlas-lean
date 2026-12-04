@@ -16,10 +16,10 @@ product. Consequently C∞(M,W) is the coproduct C∞(M) ⊗∞ W.
 
 ## Depends on
 
-- [C∞-ring](c-infinity-ring.md)
+- [C∞-ring](../c-infinity-ring.md)
 - [Weil algebras as C∞-rings](weil-algebras-are-c-infinity-rings.md)
 - [Stability under Weil extension](weil-extension-preserves-germ-determinacy.md)
-- [C^n manifolds with corners](../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
+- [C^n manifolds with corners](../../../../differential-topology/smooth-manifolds-with-boundary-and-corners/is-manifold.md)
 
 ## Proof depends on
 
