@@ -270,11 +270,18 @@ private lemma countP_eq_sum {α : Type*} (l : List α) (p : α → Bool) :
     rw [List.countP_cons, List.map_cons, List.sum_cons, Nat.cast_add, ih]
     cases p I <;> simp [add_comm]
 
-/-- **Grouping the skygrid likelihood by grid cell**: the multilocus likelihood is
-`likelihood x g γ = coalConstant g * exp (∑_k (-(c_k γ_k) - β_k exp (-γ_k)))`, where `c_k` is the
-number of coalescences in the grid cell `k` over all loci (`coalCount`), `β_k` the sum of
-`C(n, 2) Δ` over the parts of the intervals in that cell (`exposure`), and `coalConstant g` the
-product of `C(n, 2)` over the intervals that end in a coalescence. -/
+/-- **Grouping the skygrid likelihood by grid cell**:
+`likelihood x g γ = coalConstant g * exp (∑_k (-(c_k γ_k) - β_k exp (-γ_k)))`. Here the cell of a
+time `t` is the number of grid points `x i < t`; `likelihood x g γ` is the multilocus likelihood,
+the product, over the loci `j`, the intervals `I` of the genealogy `g j` and the grid cells `l`, of
+the factors `(C(n, 2) / exp (γ l)) ^ δ * exp (-C(n, 2) Δ / exp (γ l))`, where `n` is the number of
+lineages of `I`, `Δ` the length of the part of `(I.start, I.stop]` in the cell `l`, and `δ = 1` if
+`I` ends in a coalescence and `I.stop` lies in the cell `l`, `δ = 0` otherwise;
+`c_k = coalCount x g k` is the number of intervals `I` of all loci that end in a coalescence and
+whose end `I.stop` lies in the cell `k`; `β_k = exposure x g k` is the sum, over the intervals `I`
+of all loci, of `C(n, 2)` times the length of the part of `(I.start, I.stop]` in the cell `k`, `n`
+being the number of lineages of `I`; and `coalConstant g` is the product of `C(n, 2)` over the
+intervals of all loci that end in a coalescence, `n` being their number of lineages. -/
 theorem likelihood_eq_coalConstant_mul_exp (x : Fin M → ℝ) (g : Fin J → List LineageInterval)
     (γ : Fin (M + 1) → ℝ) :
     likelihood x g γ = coalConstant g *
@@ -296,7 +303,10 @@ theorem likelihood_eq_coalConstant_mul_exp (x : Fin M → ℝ) (g : Fin J → Li
   simp only [countP_eq_sum]
 
 
-/-- **The exposures are nonnegative**: `0 ≤ exposure x g k` for every grid cell `k`. -/
+/-- **The exposures are nonnegative**: `0 ≤ exposure x g k` for every grid cell `k`, where the
+exposure `exposure x g k` is the sum of `C(n, 2) Δ` over the intervals `I` of all loci, `n` being
+the number of lineages of `I` and `Δ` the length of the part of `(I.start, I.stop]` in the cell `k`;
+the cell of a time `t` is the number of grid points `x i < t`. -/
 lemma exposure_nonneg (x : Fin M → ℝ) (g : Fin J → List LineageInterval) (k : Fin (M + 1)) :
     0 ≤ exposure x g k := by
   unfold exposure
@@ -304,15 +314,18 @@ lemma exposure_nonneg (x : Fin M → ℝ) (g : Fin J → List LineageInterval) (
   obtain ⟨I, -, rfl⟩ := List.mem_map.mp hy
   exact mul_nonneg (Nat.cast_nonneg _) measureReal_nonneg
 
-/-- The constant factor `coalConstant g` of the likelihood is nonnegative. -/
+/-- The constant factor `coalConstant g` of the likelihood is nonnegative. Here `coalConstant g` is
+the product of `C(n, 2)` over the intervals of all loci that end in a coalescence, `n` being their
+number of lineages. -/
 lemma coalConstant_nonneg (g : Fin J → List LineageInterval) : 0 ≤ coalConstant g := by
   unfold coalConstant
   refine prod_nonneg fun j _ => List.prod_nonneg fun y hy => ?_
   obtain ⟨I, -, rfl⟩ := List.mem_map.mp hy
   split_ifs <;> positivity
 
-/-- The constant factor `coalConstant g` of the likelihood is positive when every interval that
-ends in a coalescence has at least two lineages. -/
+/-- The constant factor `coalConstant g` of the likelihood is positive when every interval that ends
+in a coalescence has at least two lineages. Here `coalConstant g` is the product of `C(n, 2)` over
+the intervals of all loci that end in a coalescence, `n` being their number of lineages. -/
 lemma coalConstant_pos {g : Fin J → List LineageInterval}
     (hg : ∀ j, ∀ I ∈ g j, I.coalescence = true → 2 ≤ I.lineages) : 0 < coalConstant g := by
   unfold coalConstant
@@ -369,9 +382,14 @@ private lemma concaveOn_add_neg_mul_sub_mul_exp_neg (A c β : ℝ) (hβ : 0 ≤ 
   have hA : A = a * A + b * A := by rw [← add_mul, hab, one_mul]
   nlinarith
 
-/-- **Concavity of the skygrid log-likelihood in each log population size**: for every grid
-cell `k`, the log-likelihood `t ↦ log (likelihood x g (Function.update γ k t))`, with the other
-log sizes fixed, is concave on `ℝ`. -/
+/-- **Concavity of the skygrid log-likelihood in each log population size**: for every grid cell
+`k`, the log-likelihood `t ↦ log (likelihood x g (Function.update γ k t))`, with the other log sizes
+fixed, is concave on `ℝ`. Here the cell of a time `t` is the number of grid points `x i < t`, and
+`likelihood x g γ` is the multilocus likelihood, the product, over the loci `j`, the intervals `I`
+of the genealogy `g j` and the grid cells `l`, of the factors
+`(C(n, 2) / exp (γ l)) ^ δ * exp (-C(n, 2) Δ / exp (γ l))`, where `n` is the number of lineages of
+`I`, `Δ` the length of the part of `(I.start, I.stop]` in the cell `l`, and `δ = 1` if `I` ends in a
+coalescence and `I.stop` lies in the cell `l`, `δ = 0` otherwise. -/
 theorem concaveOn_log_likelihood_update (x : Fin M → ℝ) (g : Fin J → List LineageInterval)
     (γ : Fin (M + 1) → ℝ) (k : Fin (M + 1)) :
     ConcaveOn ℝ Set.univ fun t => log (likelihood x g (Function.update γ k t)) := by
@@ -384,16 +402,30 @@ theorem concaveOn_log_likelihood_update (x : Fin M → ℝ) (g : Fin J → List 
     exact concaveOn_add_neg_mul_sub_mul_exp_neg _ _ _ (exposure_nonneg x g k)
 
 /-- **The skygrid log-likelihood, grouped by grid cell**: if `coalConstant g ≠ 0`, then
-`log (likelihood x g γ) = log (coalConstant g) + ∑_k (-(c_k γ_k) - β_k exp (-γ_k))`, where
-`c_k = coalCount x g k` and `β_k = exposure x g k`. -/
+`log (likelihood x g γ) = log (coalConstant g) + ∑_k (-(c_k γ_k) - β_k exp (-γ_k))`. Here the cell
+of a time `t` is the number of grid points `x i < t`; `likelihood x g γ` is the multilocus
+likelihood, the product, over the loci `j`, the intervals `I` of the genealogy `g j` and the grid
+cells `l`, of the factors `(C(n, 2) / exp (γ l)) ^ δ * exp (-C(n, 2) Δ / exp (γ l))`, where `n` is
+the number of lineages of `I`, `Δ` the length of the part of `(I.start, I.stop]` in the cell `l`,
+and `δ = 1` if `I` ends in a coalescence and `I.stop` lies in the cell `l`, `δ = 0` otherwise;
+`c_k = coalCount x g k` is the number of intervals `I` of all loci that end in a coalescence and
+whose end `I.stop` lies in the cell `k`; `β_k = exposure x g k` is the sum, over the intervals `I`
+of all loci, of `C(n, 2)` times the length of the part of `(I.start, I.stop]` in the cell `k`, `n`
+being the number of lineages of `I`; and `coalConstant g` is the product of `C(n, 2)` over the
+intervals of all loci that end in a coalescence, `n` being their number of lineages. -/
 lemma log_likelihood_eq_add_sum (x : Fin M → ℝ) (g : Fin J → List LineageInterval)
     (γ : Fin (M + 1) → ℝ) (hC : coalConstant g ≠ 0) :
     log (likelihood x g γ) = log (coalConstant g) +
       ∑ k, (-((coalCount x g k : ℝ) * γ k) - exposure x g k * exp (-γ k)) := by
   rw [likelihood_eq_coalConstant_mul_exp, log_mul hC (exp_pos _).ne', log_exp]
 
-/-- **Joint concavity of the skygrid log-likelihood**: `γ ↦ log (likelihood x g γ)` is concave
-on `Fin (M + 1) → ℝ`. -/
+/-- **Joint concavity of the skygrid log-likelihood**: `γ ↦ log (likelihood x g γ)` is concave on
+`Fin (M + 1) → ℝ`. Here the cell of a time `t` is the number of grid points `x i < t`, and
+`likelihood x g γ` is the multilocus likelihood, the product, over the loci `j`, the intervals `I`
+of the genealogy `g j` and the grid cells `l`, of the factors
+`(C(n, 2) / exp (γ l)) ^ δ * exp (-C(n, 2) Δ / exp (γ l))`, where `n` is the number of lineages of
+`I`, `Δ` the length of the part of `(I.start, I.stop]` in the cell `l`, and `δ = 1` if `I` ends in a
+coalescence and `I.stop` lies in the cell `l`, `δ = 0` otherwise. -/
 theorem concaveOn_log_likelihood (x : Fin M → ℝ) (g : Fin J → List LineageInterval) :
     ConcaveOn ℝ Set.univ fun γ => log (likelihood x g γ) := by
   by_cases hC : coalConstant g = 0
@@ -443,9 +475,16 @@ private lemma hasDerivAt_neg_add_mul_exp_neg (c β t : ℝ) :
   ring
 
 /-- **Second derivative of the skygrid log-likelihood in one log population size**: if every
-interval that ends in a coalescence has at least two lineages, then for every grid cell `k`
-the second derivative of `t ↦ log (likelihood x g (Function.update γ k t))` at `t` is
-`-(β_k exp (-t))`, where `β_k` is the exposure of the cell `k` (`exposure`). -/
+interval that ends in a coalescence has at least two lineages, then for every grid cell `k` the
+second derivative of `t ↦ log (likelihood x g (Function.update γ k t))` at `t` is `-(β_k exp (-t))`.
+Here the cell of a time `t` is the number of grid points `x i < t`; `likelihood x g γ` is the
+multilocus likelihood, the product, over the loci `j`, the intervals `I` of the genealogy `g j` and
+the grid cells `l`, of the factors `(C(n, 2) / exp (γ l)) ^ δ * exp (-C(n, 2) Δ / exp (γ l))`, where
+`n` is the number of lineages of `I`, `Δ` the length of the part of `(I.start, I.stop]` in the cell
+`l`, and `δ = 1` if `I` ends in a coalescence and `I.stop` lies in the cell `l`, `δ = 0` otherwise;
+and `β_k = exposure x g k` is the sum, over the intervals `I` of all loci, of `C(n, 2)` times the
+length of the part of `(I.start, I.stop]` in the cell `k`, `n` being the number of lineages of `I`.
+-/
 theorem deriv_deriv_log_likelihood_update (x : Fin M → ℝ) {g : Fin J → List LineageInterval}
     (hg : ∀ j, ∀ I ∈ g j, I.coalescence = true → 2 ≤ I.lineages) (γ : Fin (M + 1) → ℝ)
     (k : Fin (M + 1)) (t : ℝ) :
@@ -513,11 +552,12 @@ private lemma cell_eq_iff_forall {x : Fin M → ℝ} (hx : Monotone x) {t : ℝ}
     have := i.isLt
     omega
 
-/-- **Grid cells of a nondecreasing grid**: if the grid points `x 0 ≤ ⋯ ≤ x (M - 1)` are
-nondecreasing, the time `t` lies in the cell `k` exactly when the grid point `x (k - 1)` before
-the cell is below `t` (for `k > 0`) and the grid point `x k` is at least `t` (for `k < M`). So,
-for `M ≥ 1`, the cell `0` is `t ≤ x 0`, the cell `k` with `0 < k < M` is `x (k - 1) < t ≤ x k`,
-and the cell `M` is `t > x (M - 1)`; for `M = 0`, every time lies in the cell `0`. -/
+/-- **Grid cells of a nondecreasing grid**: the cell `cell x t` of the time `t` is the number of
+grid points `x i < t`. If the grid points `x 0 ≤ ⋯ ≤ x (M - 1)` are nondecreasing, the time `t` lies
+in the cell `k` exactly when the grid point `x (k - 1)` before the cell is below `t` (for `k > 0`)
+and the grid point `x k` is at least `t` (for `k < M`). So, for `M ≥ 1`, the cell `0` is `t ≤ x 0`,
+the cell `k` with `0 < k < M` is `x (k - 1) < t ≤ x k`, and the cell `M` is `t > x (M - 1)`; for
+`M = 0`, every time lies in the cell `0`. -/
 theorem cell_eq_iff {x : Fin M → ℝ} (hx : Monotone x) {t : ℝ} {k : Fin (M + 1)} :
     cell x t = k ↔
       (∀ i : Fin M, (i : ℕ) + 1 = k → x i < t) ∧ ∀ i : Fin M, (i : ℕ) = k → t ≤ x i := by
@@ -533,7 +573,8 @@ theorem cell_eq_iff {x : Fin M → ℝ} (hx : Monotone x) {t : ℝ} {k : Fin (M 
     have hk : (k : ℕ) < M := lt_of_le_of_lt hi i.isLt
     exact (h.2 ⟨k, hk⟩ rfl).trans (hx (Fin.le_iff_val_le_val.mpr hi))
 
-/-- The grid cell `cell x t` is a measurable function of the time `t`. -/
+/-- The grid cell `cell x t` of the time `t`, the number of grid points `x i < t`, is a measurable
+function of `t`. -/
 lemma measurable_cell (x : Fin M → ℝ) : Measurable (cell x) := by
   refine measurable_to_countable' fun k => ?_
   have hset : cell x ⁻¹' {k} =
@@ -547,7 +588,9 @@ lemma measurable_cell (x : Fin M → ℝ) : Measurable (cell x) := by
     Measurable.ite measurableSet_Ioi measurable_const measurable_const) (measurableSet_singleton _)
 
 /-- **The parts of an interval add up to it**: for any grid, the lengths of the parts of the
-interval `I` in the grid cells sum to `max (I.stop - I.start) 0`. -/
+interval `(I.start, I.stop]` in the grid cells sum to `max (I.stop - I.start) 0`. Here the part in
+the cell `k` is the set of times `t` in `(I.start, I.stop]` whose cell is `k`, and the cell of a
+time `t` is the number of grid points `x i < t`. -/
 lemma sum_cellLength (x : Fin M → ℝ) (I : LineageInterval) :
     ∑ k, cellLength x I k = max (I.stop - I.start) 0 := by
   unfold cellLength
@@ -570,10 +613,14 @@ lemma sum_cellLength (x : Fin M → ℝ) (I : LineageInterval) :
 
 /-! ### The variable-size coalescent form -/
 
-/-- **The skygrid factor of an interval in the variable-size coalescent form**: for an interval
-`I` with `I.start ≤ I.stop` and `n` lineages, the product of the factors of its parts in the
-grid cells is `(C(n, 2) / N_e(I.stop)) ^ δ * exp (-C(n, 2) ∫_{I.start}^{I.stop} dt / N_e(t))`,
-where `N_e = popSize x γ` and `δ` is `1` if `I` ends in a coalescence and `0` otherwise. -/
+/-- **The skygrid factor of an interval in the variable-size coalescent form**: for an interval `I`
+with `I.start ≤ I.stop` and `n` lineages, the product `intervalLikelihood x γ I`, over the grid
+cells `k`, of the factors `(C(n, 2) / exp (γ k)) ^ δ_k * exp (-C(n, 2) Δ_k / exp (γ k))` is
+`(C(n, 2) / N_e(I.stop)) ^ δ * exp (-C(n, 2) ∫_{I.start}^{I.stop} dt / N_e(t))`. Here the cell of a
+time `t` is the number of grid points `x i < t`; `Δ_k` is the length of the part of
+`(I.start, I.stop]` in the cell `k`; `δ_k = 1` if `I` ends in a coalescence and `I.stop` lies in the
+cell `k`, `δ_k = 0` otherwise; `N_e(t) = popSize x γ t = exp (γ (cell x t))`; and `δ` is `1` if `I`
+ends in a coalescence and `0` otherwise. -/
 theorem intervalLikelihood_eq_integral (x : Fin M → ℝ) (γ : Fin (M + 1) → ℝ)
     {I : LineageInterval} (hI : I.start ≤ I.stop) :
     intervalLikelihood x γ I =
