@@ -81,7 +81,7 @@ theorem primalObjective_le_seven_halves {x : Fin 2 → Finset (Fin 2) → ℝ}
     (hx : x ∈ (configurationLP noWalrasianValue).primalFeasible) :
     (configurationLP noWalrasianValue).primalObjective x ≤ 7 / 2 :=
   noWalrasianDual_objective ▸
-    primalObjective_le_dualObjective noWalrasianValue hx noWalrasianDual_mem_dualFeasible
+    primalObjective_le_dualObjective (v := noWalrasianValue) hx noWalrasianDual_mem_dualFeasible
 
 /-- **The half-half point is LP optimal.** -/
 theorem noWalrasianFractional_isPrimalOptimal :
@@ -94,6 +94,6 @@ theorem noWalrasianFractional_isPrimalOptimal :
 theorem noWalrasianDual_isDualOptimal : IsDualOptimal noWalrasianValue noWalrasianDual :=
   ⟨noWalrasianDual_mem_dualFeasible, fun up hup => by
     rw [noWalrasianDual_objective, ← noWalrasianFractional_objective]
-    exact primalObjective_le_dualObjective noWalrasianValue noWalrasianFractional_feasible hup⟩
+    exact primalObjective_le_dualObjective (v := noWalrasianValue) noWalrasianFractional_feasible hup⟩
 
 end MathlibExtTest.GameTheory.MechanismDesign.CombinatorialAuctionNoWalrasianDual
