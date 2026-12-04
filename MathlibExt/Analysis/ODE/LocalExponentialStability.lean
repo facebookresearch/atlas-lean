@@ -9,14 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
-public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import MathlibExt.Analysis.ODE.LinearizedStability
 
 /-!
 # Lyapunov and local exponential stability of equilibria
@@ -33,8 +28,10 @@ the elementary links between them.
 * `IsLocallyExponentiallyStable f x⋆`: there are `r, C, α > 0` such that every forward solution
   with `‖x(0) - x⋆‖ < r` satisfies `‖x(t) - x⋆‖ ≤ C e^{-α t} ‖x(0) - x⋆‖` for all `t ≥ 0`.
 
-As in Khalil's remark after Definition 4.1, both notions quantify over solutions defined for all
-`t ≥ 0`; they do not assert that such solutions exist.
+Both notions are relative to forward solutions, which are defined for all `t ≥ 0` (Khalil's remark
+after Definition 4.1): they do not assert that such solutions exist, and they say nothing about
+solutions that blow up in finite time. When every initial state near `x⋆` has a forward solution,
+they agree with Khalil's definitions.
 
 ## Main results
 
@@ -42,17 +39,18 @@ As in Khalil's remark after Definition 4.1, both notions quantify over solutions
   stability.
 * `not_isLyapunovStable_of_escape`: an escaping family of forward solutions starting arbitrarily
   close to `x⋆` makes `x⋆` unstable.
-* `isLocallyExponentiallyStable_of_hasFDerivAt`: an equilibrium of `f : ℝⁿ → ℝⁿ` whose Jacobian
-  is Hurwitz is locally exponentially stable (Lyapunov's indirect method, from
-  `MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`).
 * `mul_exp_le_of_hasDerivAt`: if `u(0) > 0` and `u' ≥ k u` wherever `u > 0`, then
   `u(t) ≥ u(0) e^{k t}` for `t ≥ 0`.
+
+Lyapunov's indirect method in this form is
+`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`: for
+`f : ℝⁿ → ℝⁿ` with a Hurwitz Jacobian at an equilibrium `x⋆`, its conclusion is
+`IsLocallyExponentiallyStable f x⋆` unfolded.
 
 ## References
 
 * H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §3.4, Lemma 3.4 (p. 102),
-  §4.1, Definition 4.1 (p. 112), §4.3, Theorem 4.7, and §4.5, Definition 4.5 and Eq. (4.21)
-  (p. 150).
+  §4.1, Definition 4.1 (p. 112), and §4.5, Definition 4.5 and Eq. (4.21) (p. 150).
 -/
 
 @[expose] public section
@@ -75,6 +73,10 @@ def IsForwardSolution (f : E → E) (x : ℝ → E) : Prop :=
 forward solution `x` of `x' = f(x)` with `‖x 0 - xs‖ < r` satisfies `‖x t - xs‖ < ε` for all
 `t ≥ 0`. A point is *unstable* when this fails.
 
+The condition is relative to forward solutions, which are defined on all of `[0, ∞)`; it says
+nothing about solutions that blow up in finite time. When every initial state near `xs` has a
+forward solution, it agrees with Khalil's definition.
+
 Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.1, Definition 4.1
 (p. 112), with the equilibrium shifted from the origin to `xs`. -/
 def IsLyapunovStable (f : E → E) (xs : E) : Prop :=
@@ -84,6 +86,10 @@ def IsLyapunovStable (f : E → E) (xs : E) : Prop :=
 /-- **Local exponential stability of a point.** There are `r, C, α > 0` such that every
 forward solution `x` of `x' = f(x)` with `‖x 0 - xs‖ < r` satisfies
 `‖x t - xs‖ ≤ C * exp (-(α * t)) * ‖x 0 - xs‖` for all `t ≥ 0`.
+
+The condition is relative to forward solutions, which are defined on all of `[0, ∞)`; it says
+nothing about solutions that blow up in finite time. When every initial state near `xs` has a
+forward solution, it agrees with Khalil's definition.
 
 Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.5, Definition 4.5,
 Eq. (4.21) (p. 150), for an autonomous system with initial time `0` and the equilibrium shifted
@@ -129,21 +135,6 @@ theorem not_isLyapunovStable_of_escape {f : E → E} {xs : E} {ε : ℝ} (hε : 
   obtain ⟨r, hr, hstab⟩ := hs ε hε
   obtain ⟨x, hx, hx0, t, ht, hesc⟩ := h r hr
   exact absurd (hstab x hx hx0 t ht) (not_lt.2 hesc)
-
-/-- **Lyapunov's indirect method, local exponential stability form.** Let `f : ℝⁿ → ℝⁿ` vanish
-at `xs` and be Fréchet differentiable there with Jacobian matrix `A`. If `A` is Hurwitz, then
-`xs` is locally exponentially stable for `x' = f(x)` (in the sup norm).
-
-Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.3, Theorem 4.7,
-here only assuming differentiability at `xs` and quantifying over forward solutions, as in
-`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`. -/
-theorem isLocallyExponentiallyStable_of_hasFDerivAt {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {f : (ι → ℝ) → ι → ℝ} {xs : ι → ℝ} {A : Matrix ι ι ℝ} (hf : f xs = 0)
-    (hfA : HasFDerivAt f (LinearMap.toContinuousLinearMap (Matrix.toLin' A)) xs)
-    (hA : A.IsHurwitz) : IsLocallyExponentiallyStable f xs := by
-  obtain ⟨r, C, α, hr, hC, hα, h⟩ :=
-    LinearizedStability.globalSolution_decay_of_hasFDerivAt hf hfA hA
-  exact ⟨r, C, α, hr, hC, hα, fun x hx => h x hx⟩
 
 /-- **Exponential lower bound from a one-sided growth condition.** Let `u` have derivative
 `u' t` at every `t ≥ 0`, with `0 < u 0`. If `k * u t ≤ u' t` at every `t ≥ 0` with `0 < u t`,
