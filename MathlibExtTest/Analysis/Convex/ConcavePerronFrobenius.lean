@@ -12,6 +12,7 @@ import MathlibExt.Analysis.Convex.ConcavePerronFrobenius
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Algebra.Order.Pi
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -24,6 +25,9 @@ import Mathlib.Tactic.NormNum
 * The identity map is a homogeneous concave self-map of the cone, continuous, that fails
   condition C2 and has eigenvectors in the cone that are not proportional: condition C2 cannot be
   dropped from uniqueness.
+* In dimension one, `F = 0` is a continuous homogeneous concave self-map of the cone that satisfies
+  condition C2 but has no eigenvector with positive entries and a positive eigenvalue: the theorem
+  needs at least two coordinates.
 * The two-layer network with both layers complete on two nodes is M-connected; on three nodes,
   the cycle `0 → 1 → 2 → 0` in one layer and the reverse cycle in the other give two strongly
   connected layers that are not M-connected.
@@ -101,6 +105,26 @@ example : (fun x : Fin 2 → ℝ => x) ![1, 0] = (1 : ℝ) • ![1, 0] ∧
   refine ⟨by simp, by simp, fun t h => ?_⟩
   have := congr_fun h 0
   simp at this
+
+/-! ### Dimension one -/
+
+/-- In dimension one, `F = 0` is a continuous homogeneous concave self-map of the cone that
+satisfies condition C2, but no eigenvector with positive entries has a positive eigenvalue. -/
+example : IsConcaveHomogeneous (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) ∧
+    SatisfiesC2 (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) ∧
+    ContinuousOn (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) (Set.Ici 0) ∧
+    ¬ ∃ z : Fin 1 → ℝ, ∃ μ : ℝ, (∀ i, 0 < z i) ∧ (0 : Fin 1 → ℝ) = μ • z ∧ 0 < μ := by
+  refine ⟨⟨fun _ _ => le_rfl, fun _ _ _ _ => by simp,
+    ⟨convex_Ici 0, fun _ _ _ _ _ _ _ _ _ => by simp⟩⟩, ?_, continuousOn_const, ?_⟩
+  · intro J hJ hJu
+    obtain ⟨j, hj⟩ := hJ
+    exact absurd (Finset.eq_univ_of_forall fun u => by rwa [Subsingleton.elim u j]) hJu
+  · rintro ⟨z, μ, hz, hFz, hμ⟩
+    have := congr_fun hFz 0
+    simp at this
+    rcases this with h | h
+    · linarith
+    · linarith [hz 0]
 
 /-! ### M-connectivity -/
 

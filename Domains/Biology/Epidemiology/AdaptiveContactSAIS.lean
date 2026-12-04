@@ -85,8 +85,7 @@ def alertRate (wS wA : Matrix ι ι ℝ) (β κ : ℝ) (p q : ι → ℝ) : ι �
   fun i => κ * (1 - q i - p i) * (wS *ᵥ p) i - β * q i * (wA *ᵥ p) i
 
 /-- **States of the mean-field AC-SAIS model.** `p` and `q` are the probabilities of being
-infected and alert: `p i ≥ 0`, `q i ≥ 0` and
-`p i + q i ≤ 1` for every node `i`. -/
+infected and alert: `p i ≥ 0`, `q i ≥ 0` and `p i + q i ≤ 1` for every node `i`. -/
 def IsState (p q : ι → ℝ) : Prop :=
   ∀ i, 0 ≤ p i ∧ 0 ≤ q i ∧ p i + q i ≤ 1
 
