@@ -32,6 +32,13 @@ Three elementary tools for the long-time behaviour of solutions of differential 
   on every interval where `g ≥ ε`, and `g ≥ 0` grows at most linearly, then `g → 0`.
 * `hasDerivAt_extend`: a curve with derivatives within `[0, ∞)` on `[0, ∞)`, continued linearly
   to negative times, has two-sided derivatives on `[0, ∞)`.
+
+## References
+
+* S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed best
+  response dynamics*, IEEE Transactions on Automatic Control 70 (2025), 6036–6049;
+  arXiv:2401.15475 (version 3), Appendix B, Part 2 (the argument behind
+  `tendsto_zero_of_dissipation`).
 -/
 
 @[expose] public section
@@ -101,7 +108,11 @@ theorem eventually_ge_of_deriv_ge {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 
 with `W t ≤ W s - δ (t - s)` whenever `t₀ ≤ s ≤ t` and `g ≥ ε` on `[s, t]`. Then `g t → 0` as
 `t → ∞`.
 
-Source: derived here. -/
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix B,
+Part 2, whose proof of the limit (31), equations (34)–(42), combines a uniform decrease of the
+Lyapunov function on the set where the quantity exceeds `ε / 2` with a linear growth bound. The
+general form stated here is not stated in the cited source. -/
 theorem tendsto_zero_of_dissipation {W g : ℝ → ℝ} {t₀ M m : ℝ}
     (hW : AntitoneOn W (Ici t₀)) (hWm : ∀ t, t₀ ≤ t → m ≤ W t)
     (hg0 : ∀ t, t₀ ≤ t → 0 ≤ g t)

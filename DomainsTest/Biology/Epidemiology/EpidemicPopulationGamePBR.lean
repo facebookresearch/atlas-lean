@@ -23,7 +23,8 @@ Witnesses for `convergence_and_local_rate`, with two strategies of transmission 
 * the constant state `(I, R, q, x) = (1/3, 1/3, 0, (1/2, 1/2))` is a solution, with `𝓑 = 3`; it
   satisfies every hypothesis of item 1 (with `𝓑_min = 2`), so item 1 applies to it;
 * every population state `x` in the simplex has `𝓑 = β⃗ ⬝ᵥ x ≥ 2 = β⃗₁ > σ`;
-* `(β*, r*, I*) = (3, 0, 1/3)` is feasible with budget `c* = 0`, so item 2 applies;
+* `(β*, r*, I*) = (3, 0, 1/3)` is feasible with budget `c* = 0`, so item 2 applies, with the
+  long-run average reward tending to `0`;
 * item 3 applies with `μ = 1`, and `q̄ = 0` solves `β̄ = β⃗ ⬝ᵥ C(q̄ β⃗ + p₀)`;
 * with the target `β̄ = 3/2` below both rates instead, no `q̄` solves that equation, which is why
   the theorem asks for `β⃗ᵢ < β̄` for some `i`.
@@ -183,10 +184,12 @@ private theorem isFeasible_epg :
 example : IsFeasible epgParams (entropyPerturbation 1) 0 3 0 (1 / 3) := isFeasible_epg
 
 /-- Item 2 applies to the constant solution with the feasible design `(3, 0, 1/3)`: it gives
-`r(t) → r* = 0`. -/
+`r(t) → r* = 0` and the long-run average reward `r(t) ⬝ᵥ x(t) → 0 ⬝ᵥ C(0 - c̃(1/3)) = 0`. -/
 example : Tendsto (fun t => epgParams.reward ((fun _ : ℝ => (1 / 3 : ℝ)) t)
-    ((fun _ : ℝ => (0 : ℝ)) t)) atTop (𝓝 0) := by
-  obtain ⟨-, -, hr, -⟩ := (convergence_and_local_rate (n := 2)).2.1 epgParams
+      ((fun _ : ℝ => (0 : ℝ)) t)) atTop (𝓝 0) ∧
+    Tendsto (fun t => epgParams.reward ((fun _ : ℝ => (1 / 3 : ℝ)) t)
+      ((fun _ : ℝ => (0 : ℝ)) t) ⬝ᵥ (fun _ : ℝ => ![(1 / 2 : ℝ), 1 / 2]) t) atTop (𝓝 0) := by
+  obtain ⟨-, -, hr, havg, -⟩ := (convergence_and_local_rate (n := 2)).2.1 epgParams
     (entropyPerturbation 1) (isAdmissiblePerturbation_entropy one_pos)
     (fun i => by fin_cases i <;> norm_num [epgParams]) (by norm_num [epgParams])
     (by rw [epgParams_ω]; norm_num) (by norm_num [epgParams]) (by norm_num [epgParams])
@@ -194,7 +197,8 @@ example : Tendsto (fun t => epgParams.reward ((fun _ : ℝ => (1 / 3 : ℝ)) t)
     (by norm_num) ⟨fun i => by fin_cases i <;> norm_num, by norm_num [Fin.sum_univ_two]⟩ 2
     (by rw [epgParams_σ]; norm_num) (fun t _ => by
       norm_num [epgParams, dotProduct, Fin.sum_univ_two])
-  exact hr
+  rw [zero_dotProduct] at havg
+  exact ⟨hr, havg⟩
 
 /-- Item 3 applies with `μ = 1` (it gives an equilibrium planner state and a threshold `υ₀`),
 and `q̄ = 0` solves `β̄ = β⃗ ⬝ᵥ C(q̄ β⃗ + p₀)`. -/

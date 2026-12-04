@@ -489,13 +489,8 @@ private theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < �
     · simpa [Z, reducedField] using hsol.infected s hs
     · simpa [Z, reducedField] using hsol.recovered s hs
     · simpa [Z, reducedField] using hsol.planner s hs
-    · have h1 : HasDerivWithinAt (fun τ => P.β ⬝ᵥ x τ) (P.β ⬝ᵥ (g (q s) - x s)) (Ici 0) s := by
-        have h2 := (Real.hasFDerivAt_dotProduct P.β (x s)).comp_hasDerivWithinAt s (hxd s hs)
-        rw [Real.dotL_apply] at h2
-        convert h2 using 1
-        · ext τ
-          simp [dotProduct_comm]
-        · rw [dotProduct_comm]
+    · have h1 : HasDerivWithinAt (fun τ => P.β ⬝ᵥ x τ) (P.β ⬝ᵥ (g (q s) - x s)) (Ici 0) s :=
+        Real.hasDerivWithinAt_dotProduct P.β (hxd s hs)
       have e : reducedField P μ (Z s) 3 = P.β ⬝ᵥ (g (q s) - x s) := by
         change P.β ⬝ᵥ Real.softmax (fun i => (q s * P.β i + P.payoffBase i) / μ) -
           P.β ⬝ᵥ x s = _

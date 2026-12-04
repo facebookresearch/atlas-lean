@@ -16,6 +16,7 @@ public import Domains.Biology.Epidemiology.SEIRGlobalStability
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import MathlibExt.Analysis.ODE.BarrierDissipation
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 import MathlibExt.Analysis.Calculus.DotProductGradient
 import Domains.Biology.Epidemiology.SISVaccination
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -52,17 +53,17 @@ planner sets the rewards `r = q β⃗ + r̄ + c̃(I) - c̃(Ī)` through the stat
 `Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.convergence_and_local_rate`. Its proof
 follows the source's Lyapunov function, the δ-storage function of the population dynamics over
 `κ` plus the storage function of the epidemic part in the variables `𝓑 I`, `𝓑 R` and `𝓑`; under
-the hypotheses of item 1 it is nonincreasing along solutions at positive times. A dissipation
-argument (`tendsto_zero_of_dissipation`) then gives `I - Î → 0`, `R - R̂ → 0` and the
-convergence of the δ-storage to `0`, and barrier arguments (`eventually_le_of_deriv_le`) bound
-`q` and give `q → q̄`. LaSalle's invariance
-principle is not used, and neither does the source's proof (Appendix B) use it.
+the hypotheses of item 1 it is nonincreasing along solutions at positive times. The source's
+Appendix B, Part 2 argument, in the abstract form `tendsto_zero_of_dissipation`, then gives
+`I - Î → 0`, `R - R̂ → 0` and the convergence of the δ-storage to `0`, and barrier arguments
+(`eventually_le_of_deriv_le`) bound `q` and give `q → q̄`. LaSalle's invariance principle is
+not used, and neither does the source's proof (Appendix B) use it.
 
 ## References
 
 * S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed best
   response dynamics*, IEEE Transactions on Automatic Control 70 (2025), 6036–6049;
-  arXiv:2401.15475 (version 3), Sections 1 and 3, Theorem 1 and Appendix B.
+  arXiv:2401.15475 (version 3), Sections I and III, Theorem 1 and Appendix B.
 -/
 
 @[expose] public section
@@ -88,10 +89,10 @@ inherent costs `c(I) = (c₁(I), …, cₙ(I))` of the strategies as functions o
 fraction `I`. No signs, orderings or continuity are imposed.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Sections 1.1
-and 1.3 (the transmission rates `β⃗` and the costs `c`), Section 1.2 (the rates `γ`, `ψ`, `θ` of
-the model (EPGa,b)) and Section 3 (the constants `κ`, `υ`, `β̄` and `r̄` of the payoff
-mechanism). -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Sections I-A
+and I-C (the transmission rates `β⃗` and the costs `c`), Section I-B (the rates `γ`, `ψ`, `θ` of
+the model (EPGa,b)) and Section III (the constants `κ`, `υ`, `β̄` and `r̄` of the payoff
+mechanism (12a)–(12b)). -/
 structure Parameters (n : ℕ) where
   /-- The transmission rates `β⃗ᵢ` of the strategies. -/
   β : Fin n → ℝ
@@ -160,10 +161,10 @@ perturbation `Q`, functions `I R q : ℝ → ℝ` and `x : ℝ → Fin n → ℝ
 `log (-a) = log a`), and division by `0` gives `0`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2
-(the model (EPGa)–(EPGd) and the dynamics (PBR EDM)), Sections 1.1 and 1.3 (the payoff
-`p = r - c(I)` and the differentials `c̃`) and Section 3 (the functions `G` and `H` of the
-payoff mechanism). -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B
+(the model (EPGa)–(EPGd) and the dynamics (PBR EDM)), Sections I-A and I-C (the payoff
+`p = r - c(I)` of (1) and the differentials `c̃` of (8)) and Section III (the functions `G` and
+`H` of the payoff mechanism, (12a)–(12b)). -/
 structure IsSolution [NeZero n] (P : Parameters n) (Q : (Fin n → ℝ) → ℝ) (I R q : ℝ → ℝ)
     (x : ℝ → Fin n → ℝ) : Prop where
   /-- `İ = (𝓑 (1 - I - R) - σ) I` with `𝓑 = β⃗ ⬝ᵥ x`. -/
@@ -248,17 +249,6 @@ private theorem hasDerivWithinAt_epgStorage {I R B : ℝ → ℝ} {Bdot : ℝ} {
   norm_num
   field_simp
   ring
-
--- The derivative of `τ ↦ v ⬝ᵥ x τ` for a fixed vector `v`.
-private theorem hasDerivWithinAt_dotProduct {x : ℝ → Fin n → ℝ} {x' : Fin n → ℝ} {s : Set ℝ}
-    {t : ℝ} (v : Fin n → ℝ) (hx : HasDerivWithinAt x x' s t) :
-    HasDerivWithinAt (fun τ => v ⬝ᵥ x τ) (v ⬝ᵥ x') s t := by
-  have h := (Real.hasFDerivAt_dotProduct v (x t)).comp_hasDerivWithinAt t hx
-  rw [Real.dotL_apply] at h
-  convert h using 1
-  · ext τ
-    simp [dotProduct_comm]
-  · rw [dotProduct_comm]
 
 -- The equilibrium planner state: for an admissible perturbation, if `β⃗ᵢ < β̄ < β⃗ⱼ` for some
 -- `i, j`, then `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` is strictly increasing and takes the value `β̄`.
@@ -375,7 +365,7 @@ private theorem continuousOn_x : ContinuousOn x (Ici 0) :=
   fun t ht => (h.sol.population t ht).continuousWithinAt
 
 private theorem continuousOn_B : ContinuousOn (fun t => P.β ⬝ᵥ x t) (Ici 0) :=
-  fun _ ht => (hasDerivWithinAt_dotProduct P.β (h.x_deriv ht)).continuousWithinAt
+  fun _ ht => (Real.hasDerivWithinAt_dotProduct P.β (h.x_deriv ht)).continuousWithinAt
 
 -- Under the standing hypotheses, the coordinates of `x t` sum to one for `t ≥ 0`.
 private theorem sum_x {t : ℝ} (ht : 0 ≤ t) : ∑ i, x t i = 1 := by
@@ -383,7 +373,7 @@ private theorem sum_x {t : ℝ} (ht : 0 ≤ t) : ∑ i, x t i = 1 := by
   have hderiv : ∀ τ ∈ Ico 0 t, HasDerivWithinAt f 0 (Ici τ) τ := by
     intro τ hτ
     have hx := (h.x_deriv hτ.1).mono (Ici_subset_Ici.2 hτ.1)
-    have hs := hasDerivWithinAt_dotProduct (fun _ => (1 : ℝ)) hx
+    have hs := Real.hasDerivWithinAt_dotProduct (fun _ => (1 : ℝ)) hx
     have := (Real.hasDerivAt_exp τ).hasDerivWithinAt.mul (hs.sub_const 1)
     convert this using 1
     · ext σ; simp [f, dotProduct]
@@ -508,7 +498,7 @@ private theorem hasDerivAt_W {t : ℝ} (ht : 0 < t) :
   have hq := h.sol.planner t ht.le
   have hp := (hq.smul_const P.β).add_const P.payoffBase
   have hS := hasDerivWithinAt_storage h.hQ hx hp (h.x_mem ht)
-  have hBd := hasDerivWithinAt_dotProduct P.β hx
+  have hBd := Real.hasDerivWithinAt_dotProduct P.β hx
   have hE := hasDerivWithinAt_epgStorage (P := P) (B := fun τ => P.β ⬝ᵥ x τ)
     (h.sol.infected t ht.le) (h.sol.recovered t ht.le) hBd (h.I_pos ht.le) (h.B_pos ht.le)
     (h.B_gt ht.le) h.hγ h.hω h.hκ.ne'
@@ -526,38 +516,6 @@ private theorem exists_qbar :
       ∃ qbar : ℝ, P.β ⬝ᵥ choice Q (qbar • P.β + P.payoffBase) = P.βbar :=
   exists_qbar_of h.hQ h.hlo h.hhi
 
-omit h in
--- `|log a - log b| ≤ |a - b| / ℓ` for `a, b ≥ ℓ > 0`.
-private theorem abs_log_sub_log_le {a b ℓ : ℝ} (hℓ : 0 < ℓ) (ha : ℓ ≤ a) (hb : ℓ ≤ b) :
-    |Real.log a - Real.log b| ≤ |a - b| / ℓ := by
-  have ha0 : 0 < a := by linarith
-  have hb0 : 0 < b := by linarith
-  have key : ∀ u v : ℝ, ℓ ≤ u → ℓ ≤ v → Real.log v - Real.log u ≤ |u - v| / ℓ := by
-    intro u v hu hv
-    have hu0 : 0 < u := by linarith
-    have hv0 : 0 < v := by linarith
-    have h1 : Real.log v - Real.log u ≤ (v - u) / u := by
-      rw [← Real.log_div hv0.ne' hu0.ne', sub_div, div_self hu0.ne']
-      exact Real.log_le_sub_one_of_pos (div_pos hv0 hu0)
-    have h2 : (v - u) / u ≤ |u - v| / ℓ := by
-      calc (v - u) / u ≤ |u - v| / u := by
-            gcongr; rw [abs_sub_comm]; exact le_abs_self _
-        _ ≤ |u - v| / ℓ := div_le_div_of_nonneg_left (abs_nonneg _) hℓ hu
-    linarith
-  rw [abs_le]
-  constructor
-  · have := key a b ha hb; linarith
-  · have := key b a hb ha; rw [abs_sub_comm] at this; linarith
-
-omit h in
--- A function whose square tends to `0` at `∞` tends to `0` there.
-private theorem tendsto_zero_of_sq {f : ℝ → ℝ} (hf : Tendsto (fun t => f t ^ 2) atTop (𝓝 0)) :
-    Tendsto f atTop (𝓝 0) := by
-  have h1 : Tendsto (fun t => √(f t ^ 2)) atTop (𝓝 0) := by
-    simpa using hf.sqrt
-  refine squeeze_zero_norm' (Eventually.of_forall fun t => ?_) h1
-  rw [Real.sqrt_sq_eq_abs, Real.norm_eq_abs]
-
 -- First stage of the convergence proof: the Lyapunov function forces `𝒮(x, p̃) → 0`,
 -- `I - Î → 0` and `R - R̂ → 0`, and the planner's rate is `κ (υ² (β̄ - 𝓑) + ε₁)` with `ε₁ → 0`.
 set_option maxHeartbeats 1600000 in
@@ -568,6 +526,13 @@ private theorem stage1 :
         ∀ t, 0 < t → HasDerivAt q (P.κ * (P.υ ^ 2 * (P.βbar - P.β ⬝ᵥ x t) + ε₁ t)) t) ∧
       Tendsto (fun t => I t - P.Ihat (P.β ⬝ᵥ x t)) atTop (𝓝 0) ∧
       Tendsto (fun t => R t - P.Rhat (P.β ⬝ᵥ x t)) atTop (𝓝 0) := by
+  -- a function whose square tends to `0` tends to `0`
+  have tendsto_zero_of_sq : ∀ f : ℝ → ℝ, Tendsto (fun t => f t ^ 2) atTop (𝓝 0) →
+      Tendsto f atTop (𝓝 0) := by
+    intro f hf
+    have h1 : Tendsto (fun t => √(f t ^ 2)) atTop (𝓝 0) := by simpa using hf.sqrt
+    refine squeeze_zero_norm' (Eventually.of_forall fun t => ?_) h1
+    rw [Real.sqrt_sq_eq_abs, Real.norm_eq_abs]
   set p₀ := P.payoffBase with hp₀
   set B : ℝ → ℝ := fun t => P.β ⬝ᵥ x t with hB
   set y : ℝ → Fin n → ℝ := fun t => choice Q (q t • P.β + p₀) with hy
@@ -700,7 +665,7 @@ private theorem stage1 :
   -- `𝓑` is Lipschitz in time
   set Lβ := ∑ i, |P.β i| with hLβ
   have hBd : ∀ t, 0 ≤ t → HasDerivWithinAt B (P.β ⬝ᵥ (y t - x t)) (Ici 0) t :=
-    fun t ht => hasDerivWithinAt_dotProduct P.β (h.x_deriv ht)
+    fun t ht => Real.hasDerivWithinAt_dotProduct P.β (h.x_deriv ht)
   have hBdb : ∀ t, 0 ≤ t → |P.β ⬝ᵥ (y t - x t)| ≤ Lβ := by
     intro t ht
     have hy1 := (choice_spec h.hQ (q t • P.β + p₀)).1
@@ -838,7 +803,7 @@ private theorem stage1 :
   have hY_lim : Tendsto Y atTop (𝓝 0) := by
     have hlim : Tendsto (fun t => 2 * P.γ * g t) atTop (𝓝 0) := by
       have h' := hg_lim.const_mul (2 * P.γ); rwa [mul_zero] at h'
-    refine tendsto_zero_of_sq (squeeze_zero' (g := fun t => 2 * P.γ * g t)
+    refine tendsto_zero_of_sq _ (squeeze_zero' (g := fun t => 2 * P.γ * g t)
       (Eventually.of_forall fun t => sq_nonneg (Y t)) (hev1.mono fun t ht => ?_) hlim)
     have h1 : 0 ≤ P.κ⁻¹ * S t := mul_nonneg hκi.le (hS0 t (by linarith))
     have h3 := hVt0 t (by linarith)
@@ -851,7 +816,7 @@ private theorem stage1 :
   have hX_lim : Tendsto X atTop (𝓝 0) := by
     have hlim : Tendsto (fun t => 2 * M₁ * Vt t) atTop (𝓝 0) := by
       have h' := hVt_lim.const_mul (2 * M₁); rwa [mul_zero] at h'
-    refine tendsto_zero_of_sq (squeeze_zero' (g := fun t => 2 * M₁ * Vt t)
+    refine tendsto_zero_of_sq _ (squeeze_zero' (g := fun t => 2 * M₁ * Vt t)
       (Eventually.of_forall fun t => sq_nonneg (X t)) (hev1.mono fun t ht => ?_) hlim)
     have ht0 : (0 : ℝ) ≤ t := by linarith
     exact sq_le_volterra (ha0 t ht0) (hu0 t ht0) ((hahat t ht0).2.trans (le_max_right _ _))
@@ -907,7 +872,7 @@ private theorem stage1 :
     refine squeeze_zero_norm' (a := fun t => |I t - P.Ihat (B t)| / ℓ)
       (hev1.mono fun t ht => ?_) hlim
     rw [Real.norm_eq_abs]
-    exact abs_log_sub_log_le hℓ0 (hIℓ t ht) (hIhatℓ t ht)
+    exact Real.abs_log_sub_log_le hℓ0 (hIℓ t ht) (hIhatℓ t ht)
   -- `R` is bounded
   set Rb := (2 * P.γ * α + 1 + (Bsup + |P.σ|)) / βlow with hRb
   have hRb : ∀ t, 1 ≤ t → |R t| ≤ Rb := by
