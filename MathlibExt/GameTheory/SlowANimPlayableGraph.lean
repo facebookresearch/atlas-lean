@@ -21,6 +21,12 @@ positions form a set of P-positions for the adjusted moves, and the token count 
 The proofs use `slowANim_isP_iff_reduction` from `MathlibExt.GameTheory.SlowANimReductionOutcome`
 and `slowANimReduction_eq_min` from `MathlibExt.GameTheory.SlowANimReductionCap`.
 
+Supporting lemmas: for $A \subseteq \{1, \dots, n\}$, the reduction of every position is reduced
+(`slowANimReduced_slowANimReduction`); for every finite set $A$, a reduced position is its own
+reduction (`slowANimReduction_eq_self_of_reduced`), and every move of the playable graph lowers
+the total number of tokens, so the graph has no infinite play
+(`slowANimReducedGraphMove_wellFounded`).
+
 ## References
 
 * Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
@@ -30,8 +36,10 @@ and `slowANimReduction_eq_min` from `MathlibExt.GameTheory.SlowANimReductionCap`
 
 namespace MetaMathlibExt
 
-private theorem reduction_reduced {n : ℕ} {A : Finset ℕ} (hA : A ⊆ Finset.Icc 1 n)
-    (p : Fin n → ℕ) : SlowANimReduced A (slowANimReduction A p) := by
+-- For `A ⊆ {1, …, n}`, the reduction of every position is reduced: by
+-- `slowANimReduction_eq_min`, it chops the position at the largest height whose chop is reduced.
+public theorem slowANimReduced_slowANimReduction {n : ℕ} {A : Finset ℕ}
+    (hA : A ⊆ Finset.Icc 1 n) (p : Fin n → ℕ) : SlowANimReduced A (slowANimReduction A p) := by
   classical
   let caps := (Finset.Iic (Finset.univ.sup p)).filter fun m =>
     SlowANimReduced A (fun i => min (p i) m)
@@ -43,6 +51,26 @@ private theorem reduction_reduced {n : ℕ} {A : Finset ℕ} (hA : A ⊆ Finset.
   · intro k hk htop hkreduced
     exact (not_le_of_gt hk) (Finset.le_max' caps k
       (Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr htop, hkreduced⟩))
+
+-- A reduced position is its own reduction: every stack can be emptied by some play.
+public theorem slowANimReduction_eq_self_of_reduced {n : ℕ} {A : Finset ℕ} {p : Fin n → ℕ}
+    (hp : SlowANimReduced A p) : slowANimReduction A p = p := by
+  funext i
+  obtain ⟨t, hpt, -, hti⟩ := hp i
+  have hreserve := sub_slowANimReduction_le_of_reflTransGen hpt i
+  have hle := slowANimReduction_le A p i
+  omega
+
+-- Every move of the playable graph lowers the total number of tokens, so no play is infinite.
+public theorem slowANimReducedGraphMove_wellFounded {n : ℕ} (A : Finset ℕ) :
+    WellFounded fun y x : {p : Fin n → ℕ // SlowANimReduced A p} =>
+      SlowANimReducedGraphMove A x y :=
+  (measure fun x : {p : Fin n → ℕ // SlowANimReduced A p} => ∑ i, x.1 i).wf.mono (by
+    rintro y x ⟨v, hv, heq⟩
+    change (∑ i, y.1 i) < ∑ i, x.1 i
+    rw [heq]
+    exact (Finset.sum_le_sum fun i _ => slowANimReduction_le A v i).trans_lt
+      (sum_lt_of_mem_slowANimMoves A x.1 v hv))
 
 /-- **A kernel for the playable Slow $A$-Nim graph.** For $A \subseteq \{1, \dots, n\}$, the
 reduced positions which are P-positions in ordinary Slow $A$-Nim form a set of P-positions
@@ -68,7 +96,7 @@ public theorem slowANimReducedGraph_isPPositionSet (n : ℕ) (A : Finset ℕ)
     have hnone := mt (SpragueGrundy.isP_iff (slowANimGame n A) p.1).mpr hnot
     push Not at hnone
     obtain ⟨v, hv, hvp⟩ := hnone
-    exact ⟨⟨slowANimReduction A v, reduction_reduced hA v⟩,
+    exact ⟨⟨slowANimReduction A v, slowANimReduced_slowANimReduction hA v⟩,
       ⟨v, hv, rfl⟩,
       slowANimIsP_iff.mpr ((slowANim_isP_iff_reduction A v).mp hvp)⟩
 
@@ -88,15 +116,9 @@ public theorem slowANim_isP_iff_reduction_mem (n : ℕ) (A : Finset ℕ)
     (hP : IsPPositionSet (SlowANimReducedGraphMove A) P) (p : Fin n → ℕ) :
     SpragueGrundy.IsP (slowANimGame n A) p ↔ ∃ q ∈ P, q.1 = slowANimReduction A p := by
   let r : {q : Fin n → ℕ // SlowANimReduced A q} :=
-    ⟨slowANimReduction A p, reduction_reduced hA p⟩
-  have hwf : WellFounded (fun y x => SlowANimReducedGraphMove A x y) :=
-    (measure (fun x : {q : Fin n → ℕ // SlowANimReduced A q} => ∑ i, x.1 i)).wf.mono (by
-      rintro y x ⟨v, hv, heq⟩
-      change (∑ i, y.1 i) < ∑ i, x.1 i
-      rw [heq]
-      exact (Finset.sum_le_sum fun i _ => slowANimReduction_le A v i).trans_lt
-        (sum_lt_of_mem_slowANimMoves A x.1 v hv))
-  have heq := hP.eq hwf (slowANimReducedGraph_isPPositionSet n A hA)
+    ⟨slowANimReduction A p, slowANimReduced_slowANimReduction hA p⟩
+  have heq := hP.eq (slowANimReducedGraphMove_wellFounded A)
+    (slowANimReducedGraph_isPPositionSet n A hA)
   refine (slowANim_isP_iff_reduction A p).trans (slowANimIsP_iff.symm.trans ?_)
   have hr : SlowANimIsP A (slowANimReduction A p) ↔ r ∈ P := by rw [heq]; rfl
   exact hr.trans ⟨fun h => ⟨r, h, rfl⟩, by
