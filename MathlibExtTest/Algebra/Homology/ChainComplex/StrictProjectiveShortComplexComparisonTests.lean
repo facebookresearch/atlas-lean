@@ -18,6 +18,7 @@ module
 
 import MathlibExt.Algebra.Homology.ChainComplex.ProjectiveShortComplexComparison
 import MathlibExt.Algebra.Homology.ChainComplex.ProjectiveRelativeComparisonHomotopy
+import MathlibExt.Algebra.Homology.ChainComplex.ProjectiveEndpointComparisonClass
 import Mathlib.Algebra.Homology.HomologicalComplexBiprod
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
 import Mathlib.Algebra.Category.ModuleCat.Projective
@@ -800,5 +801,44 @@ example : upperComparison.τ₁ = lowerComparison.τ₁ ∧
   exact ⟨rfl, rfl, comparisons_augmentation, comparisons_distinct,
     positiveKernel_relative_exists.choose_spec.1, positiveKernel_relative_exists.choose_spec.2,
     positiveKernelHomotopy_nonzero, positiveKernelHomotopy_raw_value⟩
+
+/- The raw middle maps remain distinct, although the actual augmentation-fixed
+endpoint comparison class is unique. The class equality below is earned from
+the source/target data, rather than supplied as a homotopy or value premise. -/
+private lemma endpointComparison_class_equal :
+    (ShortComplex.endpointHomotopyQuotient C (ComplexShape.down ℕ)).map upperComparison =
+      (ShortComplex.endpointHomotopyQuotient C (ComplexShape.down ℕ)).map lowerComparison := by
+  have hsub := ChainComplex.subsingleton_augmentedEndpointComparisonClasses
+    S kernelRow S_shortExact kernel_exact retraction inclusion_retraction
+    kernelLeftAug three kernelMiddleAug kernel_augmentation
+    upperComparison.τ₁ upperComparison.τ₃ (upperComparison.τ₂ ≫ kernelMiddleAug)
+  have hupper :
+      (ShortComplex.endpointHomotopyQuotient C (ComplexShape.down ℕ)).map upperComparison ∈
+        ChainComplex.augmentedEndpointComparisonClasses S kernelRow
+          upperComparison.τ₁ upperComparison.τ₃ kernelMiddleAug
+          (upperComparison.τ₂ ≫ kernelMiddleAug) :=
+    ⟨upperComparison, rfl, rfl, rfl, rfl⟩
+  have hlower :
+      (ShortComplex.endpointHomotopyQuotient C (ComplexShape.down ℕ)).map lowerComparison ∈
+        ChainComplex.augmentedEndpointComparisonClasses S kernelRow
+          upperComparison.τ₁ upperComparison.τ₃ kernelMiddleAug
+          (upperComparison.τ₂ ≫ kernelMiddleAug) :=
+    ⟨lowerComparison, rfl, rfl, comparisons_augmentation.symm, rfl⟩
+  exact congrArg Subtype.val (hsub.allEq ⟨_, hupper⟩ ⟨_, hlower⟩)
+
+/-- The theorem-constructed four/identity comparison and its lower-cross
+perturbation have the same relative comparison class. Their raw disk values
+at the original right unit are zero and minus one, so the middle maps are
+not literally equal. No comparison class or raw value is an input. -/
+example : upperComparison.τ₂ ≠ lowerComparison.τ₂ ∧
+    (ShortComplex.endpointHomotopyQuotient C (ComplexShape.down ℕ)).map upperComparison =
+      (ShortComplex.endpointHomotopyQuotient C (ComplexShape.down ℕ)).map lowerComparison ∧
+    (upperComparison.τ₂.f 0 ≫ middleDiskReader 0).hom rawRight = 0 ∧
+    (lowerComparison.τ₂.f 0 ≫ middleDiskReader 0).hom rawRight = -1 := by
+  refine ⟨comparisons_distinct, endpointComparison_class_equal, ?_, ?_⟩
+  · rw [upperComparison_zero_reader]
+    rfl
+  · rw [lowerComparison_zero_reader]
+    rfl
 
 end StrictProjectiveShortComplexComparisonTests

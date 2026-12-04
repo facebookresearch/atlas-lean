@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Source credits for strict augmented projective comparisons and relative comparison homotopies.",
+  "description": "Source credits for augmented strict projective comparisons, their relative endpoint homotopy category, canonical augmentation-fixed comparison class, and genuine nonsplit/positive-kernel clients.",
   "mathlib": {
     "repository": "https://github.com/leanprover-community/mathlib4",
     "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -84,10 +84,39 @@
       "has_imported_legacy_origin_row": false
     },
     {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/EndpointHomotopyCategory.lean",
+      "published_sha256": "3ea9d0446486eda37648e0e13d3e0229a1300188687e59b84cab2389d5354dcf",
+      "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveEndpointComparisonClass.lean",
+      "published_sha256": "687f03aa82b55c0a9f2675c3118550713d0e4c8375524b89afa507062984f103",
+      "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
       "path": "MathlibExtTest/Algebra/Homology/ChainComplex/StrictProjectiveShortComplexComparisonTests.lean",
-      "published_sha256": "fee62583d9ac110474df6b14857d759fe41af91336bba6f7b1f11df14726607f",
+      "published_sha256": "862e6d34d7f2aa6a75ef6d881b0e243f0ed68313c07d2c32ae2f540d173dc54b",
       "classification": "authored concrete strict/relative comparison client; adapted augmentation QI portions retain the authentic Mathlib notice",
       "has_imported_legacy_origin_row": false
+    }
+  ],
+  "native_api_reuse": [
+    {
+      "path": "Mathlib/CategoryTheory/Quotient.lean",
+      "license": "Apache-2.0",
+      "scope": "native category quotient, soundness, and exact congruence equality criterion"
+    },
+    {
+      "path": "Mathlib/Algebra/Homology/Homotopy.lean",
+      "license": "Apache-2.0",
+      "scope": "native homotopy symmetry, transitivity and composition; additional endpoint-zero proofs are authored"
+    },
+    {
+      "path": "Mathlib/Algebra/Homology/ShortComplex/Basic.lean",
+      "license": "Apache-2.0",
+      "scope": "native strict maps, endpoint fields and composition squares"
     }
   ]
 }
