@@ -17,9 +17,9 @@ import Mathlib.Tactic.Linarith
 
 A principal commits to a wage schedule on outcomes, not on actions. A risk-neutral agent
 chooses an action after seeing that schedule. A best response maximizes the agent's utility;
-selection among best responses in favor of the principal is a separate predicate. Participation
-is separate too: a zero-cost action guarantees participation at outside utility zero, but need
-not do so at a positive outside utility.
+selection among best responses in favor of the principal is a separate predicate. Under limited
+liability a zero-cost alternative guarantees participation of a best response at outside utility
+zero, but need not do so at a positive outside utility.
 
 Source: Dütting, Feldman and Talgam-Cohen, *Algorithmic Contract Theory: A Survey*, §2;
 Dütting, Roughgarden and Talgam-Cohen, *Simple versus Optimal Contracts*, §2.
