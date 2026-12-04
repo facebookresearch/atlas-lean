@@ -150,8 +150,8 @@ def createsCosplitEqualizer (P : EilenbergMooreCopresentation U)
     compCreatesLimit P.equivalence.functor P.comonad.forget
   exact createsLimitOfNatIso P.forgetIso
 
-/-- A comonadic left adjoint has an explicit copresentation given by its native
-comparison equivalence and the native carrier comparison. -/
+/-- A comonadic left adjoint has the copresentation given by Mathlib's comparison
+equivalence `Comonad.comparison` and its carrier isomorphism `Comonad.comparisonForget`. -/
 def ofComonadicLeftAdjoint (U : D ⥤ C) [ComonadicLeftAdjoint U] :
     EilenbergMooreCopresentation U where
   comonad := (comonadicAdjunction U).toComonad
@@ -172,7 +172,7 @@ def createsCosplitEqualizers (P : EilenbergMooreCopresentation U') :
   out := P.createsCosplitEqualizer
 
 /-- With a common morphism universe, the carrier functor of a copresentation is
-comonadic in the native comparison-functor sense, by Beck's creation theorem. -/
+comonadic in Mathlib's comparison-functor sense, by Beck's creation theorem. -/
 @[implicit_reducible]
 def comonadicLeftAdjoint (P : EilenbergMooreCopresentation U') :
     ComonadicLeftAdjoint U' := by

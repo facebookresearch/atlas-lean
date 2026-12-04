@@ -9,13 +9,17 @@ module
 
 import MathlibExt.CategoryTheory.Monad.EilenbergMooreCopresentation
 import MathlibExt.CategoryTheory.Monad.EilenbergMooreDoctrine
+import Mathlib.CategoryTheory.SingleObj
+import Mathlib.Algebra.Group.Int.Defs
 
 /-!
 # Coalgebra transport and monad bicategory consumers
 
 Tests cover independent carrier universes, noncommuting transformations, parity coalgebras
 for the environment comonad, both directions of strong base-change squares, and the unit
-and counit components of lifted adjunctions.
+and counit components of lifted adjunctions. A shift by a non-involutive automorphism of the
+identity functor on `SingleObj (Multiplicative ℤ)` distinguishes forward and inverse
+square components.
 -/
 
 open CategoryTheory
@@ -119,7 +123,7 @@ example {G : Comonad C} {H : Comonad D} {F : C ⥤ D} {Q : D ⥤ C}
 
 end CoEilenbergMooreTests.Generic
 
-namespace CoEMBehavior
+namespace CoEilenbergMooreTests.Behavior
 
 open CategoryTheory.Comonad
 
@@ -165,7 +169,7 @@ example (b : Bool) : ((CoEMBaseChange.TwoCell.id changeConst).lift.app boolCoalg
   rw [CoEMBaseChange.TwoCell.lift_id]
   rfl
 
-end CoEMBehavior
+end CoEilenbergMooreTests.Behavior
 
 namespace CoEilenbergMooreTests.Copresentation
 
@@ -179,8 +183,11 @@ private def literal (G : Comonad C) : EilenbergMooreCopresentation G.forget wher
   forgetIso := Functor.leftUnitor _
 
 example (G : Comonad C) : G.forget.Faithful := (literal G).faithful
+
 example (G : Comonad C) : G.forget.ReflectsIsomorphisms := (literal G).reflectsIsomorphisms
+
 example (G : Comonad C) : G.forget.IsLeftAdjoint := (literal G).isLeftAdjoint
+
 example (G : Comonad C) : G.forget ⊣ (literal G).cofree := (literal G).adjunction
 
 example (G : Comonad C) {A B : G.Coalgebra} (f g : A ⟶ B)
@@ -228,7 +235,7 @@ open CategoryTheory.Monad CategoryTheory.Monad.EMDoctrine
 
 open scoped Bicategory.LaxTrans.MonadBicat Lax.LaxTrans Lax.LaxTrans.LaxFunctor
 
--- Native lax transformations recover ordinary comparison data.
+-- Lax transformations recover ordinary comparison data.
 example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
     (T : Monad C) (S : Monad D) (F : C ⥤ D) (M : EMBaseChange T S F) (A : C) :
     (OneCell.baseChange (OneCell.ofBaseChange M)).comparison.app A = M.comparison.app A := rfl
@@ -276,7 +283,7 @@ example {B : Type} [Bicategory.{0, 0} B] (D : IndexedDoctrine.{0, 0, 0, v₁, u�
     ((algebraSemantics D.toPseudofunctor).obj b : Type _) =
       (Object.monad (D.toPseudofunctor.obj b)).Algebra := rfl
 
--- The lifted doctrinal adjunction's unit is the evaluated semantic unit.
+-- The lifted adjunction's unit is the evaluated semantic unit.
 example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g : Y ⟶ X}
     (A : Bicategory.Adjunction f g) (B : (Object.monad X).Algebra) :
     ((liftAdjunction A).unit.app B).f =
@@ -290,18 +297,33 @@ example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g
       (((semantics.mapComp g f).inv ≫ semantics.map₂ A.counit ≫
         (semantics.mapId Y).hom).toNatTrans.app B).f := rfl
 
--- The identity native adjunction lifts to an adjunction on algebra categories.
+-- The lifted unit and counit have the carrier components of the bicategorical unit and counit.
+example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g : Y ⟶ X}
+    (A : Bicategory.Adjunction f g) (B : (Object.monad X).Algebra) :
+    ((liftAdjunction A).unit.app B).f = (TwoCell.carrier A.unit).app B.A := by
+  change 𝟙 _ ≫ (TwoCell.carrier A.unit).app B.A ≫ 𝟙 _ = _
+  rw [Category.id_comp, Category.comp_id]
+
+example {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}} {f : X ⟶ Y} {g : Y ⟶ X}
+    (A : Bicategory.Adjunction f g) (B : (Object.monad Y).Algebra) :
+    ((liftAdjunction A).counit.app B).f = (TwoCell.carrier A.counit).app B.A := by
+  change 𝟙 _ ≫ (TwoCell.carrier A.counit).app B.A ≫ 𝟙 _ = _
+  rw [Category.id_comp, Category.comp_id]
+
+-- The identity bicategorical adjunction lifts to an adjunction on algebra categories.
 example (X : Bicategory.LaxTrans.MonadBicat Cat.{v₁, u₁}) :
     OneCell.lift (𝟙 X) ⊣ OneCell.lift (𝟙 X) :=
   liftAdjunction (Bicategory.Adjunction.id X)
 
 end CoEilenbergMooreTests.MonadSemantics
 
-namespace CoEMEnvironmentTests
+namespace CoEilenbergMooreTests.Environment
 open CategoryTheory.Comonad
+
 private def envFunctor : Type ⥤ Type where
   obj X := Bool × X
   map f := ↾fun p => (p.1, f p.2)
+
 private def env : Comonad Type where
   toFunctor := envFunctor
   ε := { app X := ↾fun p => p.2, naturality _ _ f := by ext x; rfl }
@@ -309,18 +331,23 @@ private def env : Comonad Type where
   coassoc X := by ext p; rfl
   left_counit X := by ext p; rfl
   right_counit X := by ext p; rfl
+
 private def parity : env.Coalgebra where
   A := ℕ
   a := ↾fun n => (n % 2 == 0, n)
   counit := by ext n; rfl
   coassoc := by ext n; rfl
+
 private def flipChange : CoEMBaseChange env env (𝟭 Type) where
   comparison := { app X := ↾fun p => (!p.1, p.2)
                   naturality _ _ f := by ext p; rfl }
   counit_app X := by ext p; rfl
   comultiplication_app X := by ext p; rfl
+
 example : (flipChange.lift.obj parity).a (3 : ℕ) = (true, (3 : ℕ)) := rfl
+
 example : (flipChange.lift.obj parity).a (4 : ℕ) = (false, (4 : ℕ)) := rfl
+
 private def flipIso : env.toFunctor ⋙ (𝟭 Type) ≅ (𝟭 Type) ⋙ env.toFunctor :=
   NatIso.ofComponents
     (fun X => { hom := ↾fun p => (!p.1, p.2)
@@ -355,29 +382,177 @@ private def square : EilenbergMooreCopresentation.StrongBaseChange
 example : (square.comonadComparison.lift.obj parity).a (3 : ℕ) = (true, (3 : ℕ)) := rfl
 
 example : (square.carrierIso.hom.app parity) (3 : ℕ) = (3 : ℕ) := rfl
+
 example : (square.carrierIso.inv.app parity) (3 : ℕ) = (3 : ℕ) := rfl
 
 example : (square.inverseLiftIso.hom.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+
 example : (square.inverseLiftIso.inv.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
 
 example : (square.cofreeIso.hom.app ℕ).f (true, (3 : ℕ)) = (false, (3 : ℕ)) := rfl
+
 example : (square.cofreeIso.inv.app ℕ).f (false, (3 : ℕ)) = (true, (3 : ℕ)) :=
   congrArg (fun φ => φ.f (true, (3 : ℕ))) (square.cofreeIso.hom_inv_id_app ℕ)
 
 -- Two non-identity changes compose to restore the original environment.
 example : ((square.comp square).comonadComparison.lift.obj parity).a (3 : ℕ) =
     (false, (3 : ℕ)) := rfl
+
 example : ((square.comp square).liftIso.hom.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+
 example : ((square.comp square).liftIso.inv.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+
 example : ((square.comp square).carrierIso.hom.app parity) (3 : ℕ) = (3 : ℕ) := rfl
+
 example : ((square.comp square).carrierIso.inv.app parity) (3 : ℕ) = (3 : ℕ) := rfl
+
 example : ((square.comp square).cofreeIso.hom.app ℕ).f (true, (3 : ℕ)) =
     (true, (3 : ℕ)) := rfl
 
 example : ((square.comp square).cofreeIso.inv.app ℕ).f (true, (3 : ℕ)) =
     (true, (3 : ℕ)) :=
   congrArg (fun φ => φ.f (true, (3 : ℕ))) ((square.comp square).cofreeIso.hom_inv_id_app ℕ)
+
 example : ((square.comp square).inverseLiftIso.hom.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
+
 example : ((square.comp square).inverseLiftIso.inv.app parity).f (3 : ℕ) = (3 : ℕ) := rfl
 
-end CoEMEnvironmentTests
+end CoEilenbergMooreTests.Environment
+
+-- Multiplication by `ofAdd 1` is a non-involutive automorphism of the identity functor, so
+-- forward and inverse square components are distinguished.
+namespace CoEilenbergMooreTests.CarrierTwist
+open CategoryTheory.Comonad CategoryTheory.EilenbergMooreCopresentation
+
+private abbrev C := SingleObj (Multiplicative ℤ)
+
+private abbrev G := Comonad.id C
+
+private def P : EilenbergMooreCopresentation G.forget where
+  comonad := G
+  equivalence := CategoryTheory.Equivalence.refl
+  forgetIso := Functor.leftUnitor _
+
+private def shift : G.Coalgebra ⥤ G.Coalgebra := 𝟭 _
+
+private def shiftIso : shift ≅ 𝟭 G.Coalgebra :=
+  NatIso.ofComponents
+    (fun A => Comonad.Coalgebra.isoMk
+      { hom := Multiplicative.ofAdd 1
+        inv := Multiplicative.ofAdd (-1)
+        hom_inv_id := by rfl
+        inv_hom_id := by rfl }
+      (by exact mul_comm (G := Multiplicative ℤ) _ _))
+    (by
+      intro A B f
+      apply Comonad.Coalgebra.Hom.ext
+      exact mul_comm (G := Multiplicative ℤ) _ _)
+
+private def R : StrongBaseChange P P (𝟭 C) shift where
+  comonadComparison := StrongCoEMBaseChange.id G
+  liftIso := Functor.rightUnitor shift ≪≫ shiftIso ≪≫
+    (CoEMBaseChange.liftIdIso G).symm ≪≫ (Functor.leftUnitor _).symm
+
+private def A : G.Coalgebra where
+  A := SingleObj.star _
+  a := 𝟙 _
+
+example : R.carrierIso.hom.app A = Multiplicative.ofAdd (1 : ℤ) := rfl
+
+example : R.carrierIso.inv.app A = Multiplicative.ofAdd (-1 : ℤ) := rfl
+
+example : (R.inverseLiftIso.hom.app A).f = Multiplicative.ofAdd (1 : ℤ) := rfl
+
+example : (R.inverseLiftIso.inv.app A).f = Multiplicative.ofAdd (-1 : ℤ) := rfl
+
+example : (R.cofreeIso.hom.app (SingleObj.star _)).f =
+    Multiplicative.ofAdd (1 : ℤ) := rfl
+
+example : (R.cofreeIso.inv.app (SingleObj.star _)).f =
+    Multiplicative.ofAdd (-1 : ℤ) := by
+  have h := (G.forget.mapIso (R.cofreeIso.app (SingleObj.star _))).eq_inv_comp
+    (f := 𝟙 _) (g := Multiplicative.ofAdd (-1 : ℤ))
+  have h' := h.mpr rfl
+  exact (h'.trans (Category.comp_id _)).symm
+
+example : (R.comp R).carrierIso.hom.app A = Multiplicative.ofAdd (2 : ℤ) := rfl
+
+example : (R.comp R).carrierIso.inv.app A = Multiplicative.ofAdd (-2 : ℤ) := rfl
+
+example : ((R.comp R).liftIso.hom.app A).f = Multiplicative.ofAdd (2 : ℤ) := rfl
+
+example : ((R.comp R).liftIso.inv.app A).f = Multiplicative.ofAdd (-2 : ℤ) := rfl
+
+example : ((R.comp R).inverseLiftIso.hom.app A).f = Multiplicative.ofAdd (2 : ℤ) := rfl
+
+example : ((R.comp R).inverseLiftIso.inv.app A).f = Multiplicative.ofAdd (-2 : ℤ) := rfl
+
+example : ((R.comp R).cofreeIso.hom.app (SingleObj.star _)).f =
+    Multiplicative.ofAdd (2 : ℤ) := rfl
+
+example : ((R.comp R).cofreeIso.inv.app (SingleObj.star _)).f =
+    Multiplicative.ofAdd (-2 : ℤ) := by
+  have h := (G.forget.mapIso ((R.comp R).cofreeIso.app (SingleObj.star _))).eq_inv_comp
+    (f := 𝟙 _) (g := Multiplicative.ofAdd (-2 : ℤ))
+  exact ((h.mpr rfl).trans (Category.comp_id _)).symm
+
+-- An adjunction of identity functors can have non-identity unit and counit. These opposite
+-- shifts distinguish the two components of both lifted adjunctions.
+private def shiftAdjunction : (𝟭 C) ⊣ (𝟭 C) where
+  unit :=
+    { app _ := Multiplicative.ofAdd 1
+      naturality _ _ f := mul_comm (G := Multiplicative ℤ) _ _ }
+  counit :=
+    { app _ := Multiplicative.ofAdd (-1)
+      naturality _ _ f := mul_comm (G := Multiplicative ℤ) _ _ }
+  left_triangle_components _ := by rfl
+  right_triangle_components _ := by rfl
+
+private def coalgebraAdjunction : (CoEMBaseChange.id G).lift ⊣ (CoEMBaseChange.id G).lift :=
+  CoEMBaseChange.liftAdjunction (CoEMBaseChange.id G) (CoEMBaseChange.id G) shiftAdjunction
+    (by intro X; simp [CoEMBaseChange.id, CoEMBaseChange.comp, G, Comonad.id])
+    (by intro X; simp [CoEMBaseChange.id, CoEMBaseChange.comp, G, Comonad.id])
+
+example : (coalgebraAdjunction.unit.app A).f = Multiplicative.ofAdd (1 : ℤ) := rfl
+
+example : (coalgebraAdjunction.counit.app A).f = Multiplicative.ofAdd (-1 : ℤ) := rfl
+
+open CategoryTheory.Monad.EMDoctrine
+open scoped Bicategory.LaxTrans.MonadBicat Lax.LaxTrans Lax.LaxTrans.LaxFunctor
+
+private def monadObject : Bicategory.LaxTrans.MonadBicat Cat.{0, 0} :=
+  Object.ofMonad C (Monad.id C)
+
+private def algebra : (Object.monad monadObject).Algebra where
+  A := SingleObj.star (Multiplicative ℤ)
+  a := 𝟙 (SingleObj.star (Multiplicative ℤ))
+  unit := rfl
+  assoc := rfl
+
+private def monadAdjunction : Bicategory.Adjunction (𝟙 monadObject) (𝟙 monadObject) where
+  unit.as :=
+    { app _ := shiftAdjunction.unit.toCatHom₂
+      naturality _ := by apply Cat.Hom₂.ext; ext X; rfl }
+  counit.as :=
+    { app _ := shiftAdjunction.counit.toCatHom₂
+      naturality _ := by apply Cat.Hom₂.ext; ext X; rfl }
+  left_triangle := by
+    apply Lax.LaxTrans.homCategory.ext
+    intro a
+    apply Cat.Hom₂.ext
+    ext X
+    rfl
+  right_triangle := by
+    apply Lax.LaxTrans.homCategory.ext
+    intro a
+    apply Cat.Hom₂.ext
+    ext X
+    rfl
+
+example : ((liftAdjunction monadAdjunction).unit.app algebra).f =
+    Multiplicative.ofAdd (1 : ℤ) := rfl
+
+example : ((liftAdjunction monadAdjunction).counit.app algebra).f =
+    Multiplicative.ofAdd (-1 : ℤ) := rfl
+
+end CoEilenbergMooreTests.CarrierTwist

@@ -45,12 +45,9 @@ universe w₀ v₀ u₀ v u
 
 namespace Bicategory.LaxTrans
 
--- The three bicategory universes enter the size of the bundled functor together.
-set_option linter.checkUnivs false in
 /-- Monads in a bicategory `B`, represented by lax functors from the trivial bicategory
 `LocallyDiscrete (Discrete PUnit)` to `B`. With the `MonadBicat` scope open, 1-morphisms
 are lax transformations and 2-morphisms are modifications. -/
-@[implicit_reducible]
 def MonadBicat (B : Type u₀) [Bicategory.{w₀, v₀} B] :=
   LaxFunctor (LocallyDiscrete (Discrete PUnit.{1})) B
 
@@ -82,7 +79,7 @@ private theorem context_hom_eq
     (f g : (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1})) ⟶ ⟨⟨PUnit.unit⟩⟩) :
     f = g := Discrete.ext (Subsingleton.elim _ _)
 
-private theorem map₂_app (X : (Bicategory.LaxTrans.MonadBicat Cat.{v, u}))
+private theorem map₂_app (X : Bicategory.LaxTrans.MonadBicat Cat.{v, u})
     {f g : (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1})) ⟶ ⟨⟨PUnit.unit⟩⟩}
     (η : f ⟶ g) (A : carrier X) :
     (X.map₂ η).toNatTrans.app A = eqToHom (by rw [context_hom_eq f g]) := by
@@ -92,7 +89,7 @@ private theorem map₂_app (X : (Bicategory.LaxTrans.MonadBicat Cat.{v, u}))
 
 /-- The ordinary monad of a monad in `Cat` has endofunctor `X.map id`, unit `X.mapId`,
 and multiplication `X.mapComp id id`. -/
-def monad (X : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})) : Monad (carrier X) where
+def monad (X : Bicategory.LaxTrans.MonadBicat Cat.{v, u}) : Monad (carrier X) where
   toFunctor := (X.map (𝟙 (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1})))).toFunctor
   η := (X.mapId ⟨⟨PUnit.unit⟩⟩).toNatTrans
   μ := (X.mapComp (𝟙 _) (𝟙 _)).toNatTrans
@@ -152,7 +149,7 @@ abbrev carrier {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y) :
 /-- Evaluation of a lax transformation gives `λ : F ⋙ S ⟶ T ⋙ F`, satisfying
 `η^S_(F A) ≫ λ_A = F(η^T_A)` and
 `μ^S_(F A) ≫ λ_A = S(λ_A) ≫ λ_(T A) ≫ F(μ^T_A)`. -/
-def baseChange {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} (M : X ⟶ Y) :
+def baseChange {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y) :
     EMBaseChange (Object.monad X) (Object.monad Y) (carrier M) where
   comparison :=
     (M.naturality (𝟙 (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1})))).toNatTrans
@@ -166,7 +163,7 @@ def baseChange {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} (M : X ⟶ Y)
 
 /-- A lax transformation acts on algebras by `(A,a) ↦ (F A,λ_A ≫ F(a))`, and on
 morphisms by the image of their carrier morphisms under `F`. -/
-def lift {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} (M : X ⟶ Y) :
+def lift {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y) :
     (Object.monad X).Algebra ⥤ (Object.monad Y).Algebra :=
   (baseChange M).lift
 
@@ -202,12 +199,12 @@ end OneCell
 namespace TwoCell
 
 /-- The carrier transformation of a modification is its component at the unique context. -/
-abbrev carrier {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} {M N : X ⟶ Y} (α : M ⟶ N) :
+abbrev carrier {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} {M N : X ⟶ Y} (α : M ⟶ N) :
     OneCell.carrier M ⟶ OneCell.carrier N := (α.as.app ⟨⟨PUnit.unit⟩⟩).toNatTrans
 
 /-- Evaluation of a modification gives the square
 `S(α_A) ≫ N.λ_A = M.λ_A ≫ α_(T A)` for the evaluated monad comparisons. -/
-def baseChange {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} {M N : X ⟶ Y} (α : M ⟶ N) :
+def baseChange {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} {M N : X ⟶ Y} (α : M ⟶ N) :
     EMBaseChange.TwoCell (OneCell.baseChange M) (OneCell.baseChange N) where
   carrier := carrier α
   compatibility_app A := by
@@ -216,20 +213,20 @@ def baseChange {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} {M N : X ⟶ 
     exact h A
 
 /-- A modification acts on algebras with carrier component `α.carrier.app A.A`. -/
-def lift {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} {M N : X ⟶ Y} (α : M ⟶ N) :
+def lift {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} {M N : X ⟶ Y} (α : M ⟶ N) :
     OneCell.lift M ⟶ OneCell.lift N :=
   (baseChange α).lift
 
 /-- Algebra semantics sends the identity modification to the identity transformation. -/
 @[simp]
-theorem lift_id {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} (M : X ⟶ Y) :
+theorem lift_id {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y) :
     lift (𝟙 M) = 𝟙 (OneCell.lift M) := by
   ext A
   rfl
 
 /-- Algebra semantics preserves composition of modifications in its given order. -/
 @[simp]
-theorem lift_comp {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} {M N P : X ⟶ Y}
+theorem lift_comp {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} {M N P : X ⟶ Y}
     (α : M ⟶ N) (β : N ⟶ P) : lift (α ≫ β) = lift α ≫ lift β := by
   ext A
   rfl
@@ -257,7 +254,7 @@ private theorem identity_comparison (X : Bicategory.LaxTrans.MonadBicat Cat.{v, 
   change 𝟙 _ ≫ 𝟙 _ = 𝟙 _
   exact Category.id_comp _
 
-private theorem composite_comparison {X Y Z : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})}
+private theorem composite_comparison {X Y Z : Bicategory.LaxTrans.MonadBicat Cat.{v, u}}
     (M : X ⟶ Y) (N : Y ⟶ Z) (A : Object.carrier X) :
     (baseChange (M ≫ N)).comparison.app A =
       (baseChange N).comparison.app ((carrier M).obj A) ≫
@@ -284,7 +281,7 @@ def liftIdIso (X : Bicategory.LaxTrans.MonadBicat Cat.{v, u}) :
 
 /-- Composition of lax transformations acts as the composite algebra transports up to
 an isomorphism with identity forward and inverse carrier components. -/
-def liftCompIso {X Y Z : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} (M : X ⟶ Y) (N : Y ⟶ Z) :
+def liftCompIso {X Y Z : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y) (N : Y ⟶ Z) :
     lift (M ≫ N) ≅ lift M ⋙ lift N :=
   NatIso.ofComponents
     (fun A => Monad.Algebra.isoMk (Iso.refl _) (by
@@ -305,7 +302,7 @@ def liftCompIso {X Y Z : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} (M : X ⟶
 
 /-- A lax transformation with invertible evaluated comparison gives a strong monad
 comparison with the same unit and multiplication equations. -/
-def strongBaseChange {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} (M : X ⟶ Y)
+def strongBaseChange {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} (M : X ⟶ Y)
     [IsIso (baseChange M).comparison] :
     StrongEMBaseChange (Object.monad X) (Object.monad Y) (carrier M) where
   toEMBaseChange := baseChange M
@@ -374,7 +371,7 @@ def semantics : Pseudofunctor (Bicategory.LaxTrans.MonadBicat Cat.{v, u}) Cat.{v
 adjunction of algebra transports. The unit is
 `semantics.mapId.inv ≫ semantics.map₂ unit ≫ semantics.mapComp.hom`, and the counit is
 `semantics.mapComp.inv ≫ semantics.map₂ counit ≫ semantics.mapId.hom`, evaluated in `Cat`. -/
-def liftAdjunction {X Y : (Bicategory.LaxTrans.MonadBicat Cat.{v, u})} {f : X ⟶ Y} {g : Y ⟶ X}
+def liftAdjunction {X Y : Bicategory.LaxTrans.MonadBicat Cat.{v, u}} {f : X ⟶ Y} {g : Y ⟶ X}
     (A : Bicategory.Adjunction f g) : OneCell.lift f ⊣ OneCell.lift g :=
   CategoryTheory.Adjunction.ofCat (semantics.mapAdjunction A)
 
