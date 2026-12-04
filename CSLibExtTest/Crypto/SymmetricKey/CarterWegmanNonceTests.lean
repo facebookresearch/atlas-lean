@@ -388,7 +388,7 @@ theorem winProb_macStrongGame_randomFunction_silentNonceForger :
   simp [Fintype.card_prod, ZMod.card]
   norm_num
 
-/-- **The random-function bound for a hash that is not a statistical DUF.** For a forger without
+/-- **The random-function bound for a hash that is not a `1 / 2`-DUF.** For a forger without
 queries, the bound `DUFadv[B_H, H] + 1 / |T|` gives `1 / 3` against `k + m` over `ZMod 3`, which is
 not a `1 / 2`-DUF. -/
 theorem winProb_macStrongGame_randomFunction_silentNonceForger_le :
@@ -568,7 +568,7 @@ theorem not_winProb_macStrongGame_zeroF_biasedNonceForger_le_differenceGame :
 /-- **Respecting nonces on the scheme's runs is not enough.** Against `linHash3` with the
 identically zero keyed function, the sneaky forger, which repeats no nonce on any run of that
 scheme, wins with probability `1`; against a truly random function it wins with probability
-`7 / 9`, so `PRFadv[B_F, F] = 2 / 9`, and `B_H` wins with probability `1 / 3`. The bound
+`7 / 9`, so `PRFadv[B_F, F] = 2 / 9`, and `B_H` wins with probability at most `1 / 3`. The bound
 `2 / 9 + 1 / 3 + 1 / 3 = 8 / 9` of Theorem 7.10 fails. -/
 theorem not_winProb_macStrongGame_zeroF_sneakyForger_le_differenceGame :
     ¬ winProb (macStrongGame (nonceCarterWegman linHash3 PRFTests.zeroF) sneakyForger) ≤
