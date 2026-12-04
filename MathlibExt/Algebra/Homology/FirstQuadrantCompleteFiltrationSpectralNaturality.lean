@@ -99,7 +99,7 @@ noncomputable def horizontalCompleteFiltrationMappingConeNatTrans
   naturality X Y φ := by
     let η := horizontalCompleteFiltrationCochainDiagramNatTrans f
     dsimp [HomotopyCategory.composableArrowsFunctor]
-    rw [← CochainComplex.mappingCone.map_comp,
+    erw [← CochainComplex.mappingCone.map_comp,
       ← CochainComplex.mappingCone.map_comp]
     congr 1
     · exact η.naturality (φ.app 0)

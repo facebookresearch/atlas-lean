@@ -59,6 +59,7 @@ theorem horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal
   erw [hmap, htop, Category.comp_id,
     CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
     K.partialTotalToTotal_app]
+  rfl
 
 /-- The same finite-stage chart intertwines the actual bicomplex map. -/
 theorem horizontalCompleteFilteredTotalComplexFiniteIso_naturality
@@ -67,10 +68,21 @@ theorem horizontalCompleteFilteredTotalComplexFiniteIso_naturality
         K.partialTotalHom f a.toNat =
       horizontalCompleteFilteredTotalComplexMapOfBicomplex f (a : EInt) ≫
         (horizontalCompleteFilteredTotalComplexFiniteIso L a ha).hom := by
-  dsimp only [horizontalCompleteFilteredTotalComplexMapOfBicomplex,
-    horizontalCompleteFilteredTotalComplexMapOfBicomplexData]
-  simp only [WithBotTop.rec_coe, dif_pos ha, horizontalCompleteFilteredTotalComplexFiniteIso,
-    Category.assoc, Iso.inv_hom_id_assoc]
+  apply (cancel_mono (L.partialTotalι a.toNat)).1
+  calc
+    ((horizontalCompleteFilteredTotalComplexFiniteIso K a ha).hom ≫
+        K.partialTotalHom f a.toNat) ≫ L.partialTotalι a.toNat =
+      (horizontalCompleteFilteredTotalComplexFiniteIso K a ha).hom ≫
+        (K.partialTotalι a.toNat ≫ total.map f (ComplexShape.down ℕ)) := by
+      rw [Category.assoc, K.partialTotalHom_ι_naturality]
+    _ = partialTotalEIntFiltrationι K (a : EInt) ≫
+        total.map f (ComplexShape.down ℕ) := by
+      rw [← Category.assoc, horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal]
+    _ = (horizontalCompleteFilteredTotalComplexMapOfBicomplex f (a : EInt) ≫
+        (horizontalCompleteFilteredTotalComplexFiniteIso L a ha).hom) ≫
+          L.partialTotalι a.toNat := by
+      rw [Category.assoc, horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal,
+        horizontalCompleteFilteredTotalComplexMapOfBicomplex_toTotal]
 
 /-- Finite transitions agree through the existing integer-extension coordinate charts. -/
 theorem horizontalCompleteFilteredTotalComplexFiniteIso_transition
