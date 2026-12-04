@@ -129,7 +129,8 @@ private theorem isCoreAllocation_veto : IsCoreAllocation veto ![1, 0, 0] := by
 -- half-pair family meets it with equality.
 example : ∀ w : Finset (Fin 3) → ℝ, IsBalancedWeights w →
     ∑ S : Finset (Fin 3), w S * veto.charFun ↑S ≤ veto.charFun Set.univ :=
-  (exists_isCoreAllocation_iff_forall_isBalancedWeights veto).1 ⟨_, isCoreAllocation_veto⟩
+  (isBalanced_iff_forall_isBalancedWeights veto).1 ((bondareva_shapley veto).1
+    ⟨_, isCoreAllocation_veto⟩)
 
 example : ∑ S : Finset (Fin 3), halfPairs S * veto.charFun ↑S = veto.charFun Set.univ := by
   rw [sum_halfPairs_veto, veto_univ]
