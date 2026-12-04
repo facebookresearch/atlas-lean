@@ -227,7 +227,7 @@ private lemma hist_eq_oneRead_iff {N : ℕ} (x : Fin N → Read 2) :
       simp [hne, hab]
 
 /-- One read covering the pair with calls `(false, true)` has probability
-`exp (-log 2) · log 2 · 41/200`: one Poisson read, of the agreeing type. -/
+`exp (-log 2) · log 2 · 41/100`: one Poisson read, of the agreeing type. -/
 private theorem obsLaw_oneRead :
     obsLaw (1 / 10) 1 2 ![false, true] {oneRead} = ENNReal.ofReal (Real.log 2 * 41 / 200) := by
   have h2 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
@@ -263,7 +263,7 @@ private theorem obsLaw_oneRead :
     rw [hpre, measure_empty, zero_mul]
 
 /-- The same single read under a disagreeing parity pattern `![false, false]` has probability
-`exp (-log 2) · log 2 · 9/200`. -/
+`exp (-log 2) · log 2 · 9/100`. -/
 private theorem obsLaw_oneRead_disagree :
     obsLaw (1 / 10) 1 2 ![false, false] {oneRead} = ENNReal.ofReal (Real.log 2 * 9 / 200) := by
   have h2 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
