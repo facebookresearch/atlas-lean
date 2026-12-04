@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.EulerianTurningCostDecision
 
 import Mathlib.Tactic.FinCases
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.NormNum
 
 @[expose] public section
@@ -60,6 +61,15 @@ abbrev instLoop : TurningCostInstance := (2, [(0, 0)], [], 0, 1)
 /-- Nine parallel edges between two vertices. -/
 abbrev instNine : TurningCostInstance := (2, List.replicate 9 (0, 1), [], 0, 1)
 
+/-- Eight parallel edges between two vertices. -/
+abbrev instEight : TurningCostInstance := (2, List.replicate 8 (0, 1), [], 0, 1)
+
+/-- Two parallel edges, the pairing `{0, 1}` at vertex `0` costs `1`, bound `0`. -/
+abbrev instBad : TurningCostInstance := (2, [(0, 1), (0, 1)], [(0, 0, 1, 1, 1)], 0, 1)
+
+/-- Two parallel edges, the pairing `{0, 1}` at vertex `0` costs `1 / 2`, bound `1 / 2`. -/
+abbrev instHalf : TurningCostInstance := (2, [(0, 1), (0, 1)], [(0, 0, 1, 1, 2)], 1, 2)
+
 theorem inst2_valid : inst2.EdgesValid := by decide
 
 theorem inst0_valid : inst0.EdgesValid := by decide
@@ -67,6 +77,10 @@ theorem inst0_valid : inst0.EdgesValid := by decide
 theorem instOdd_valid : instOdd.EdgesValid := by decide
 
 theorem instNine_valid : instNine.EdgesValid := by decide
+
+theorem instEight_valid : instEight.EdgesValid := by decide
+
+theorem instBad_wellFormed : instBad.WellFormed := by decide
 
 example : ¬ instLoop.EdgesValid := by decide
 
@@ -103,6 +117,18 @@ example : inst2.bound = 1 := by
 example : inst0.bound = 0 := by
   simp [TurningCostInstance.bound]
 
+example : instHalf.pairCost 0 0 1 = 1 / 2 := by
+  simp [TurningCostInstance.pairCost]
+
+example : instHalf.pairCost 0 1 0 ≠ 1 := by
+  simp [TurningCostInstance.pairCost]
+
+example : instHalf.bound = 1 / 2 := by
+  simp [TurningCostInstance.bound]
+
+example : instHalf.bound ≠ 1 ∧ instHalf.bound ≠ 2 := by
+  norm_num [TurningCostInstance.bound]
+
 theorem inst0_zeroOne : inst0.IsZeroOne := by decide
 
 example : ¬ inst2.IsZeroOne := by decide
@@ -127,6 +153,18 @@ instance (h : instOdd.EdgesValid) (v : Fin 2) :
 theorem inst0_maxDegree : inst0.MaxDegreeLeEight := by
   refine ⟨inst0_valid, Finset.sup_le fun v _ => ?_⟩
   rw [← (inst0.multigraph inst0_valid).filter_inc_card v]
+  fin_cases v <;> decide
+
+instance (v : Fin 2) : DecidablePred fun e => (instEight.multigraph instEight_valid).Inc v e :=
+  fun e => inferInstanceAs (Decidable (v ∈ (instEight.multigraph instEight_valid).ends e))
+
+example : (instEight.multigraph instEight_valid).degree 0 = 8 := by
+  rw [← (instEight.multigraph instEight_valid).filter_inc_card 0]
+  decide
+
+example : instEight.MaxDegreeLeEight := by
+  refine ⟨instEight_valid, Finset.sup_le fun v _ => ?_⟩
+  rw [← (instEight.multigraph instEight_valid).filter_inc_card v]
   fin_cases v <;> decide
 
 example : ¬ instNine.MaxDegreeLeEight := by
@@ -215,6 +253,38 @@ theorem inst0_isYes : inst0.IsYes := by
     rw [IndexedWalk.turningCost, this]
     simp [TurningCostInstance.costs, TurningCostInstance.pairCost, TurningCostInstance.bound,
       inst0]
+
+theorem instBad_zeroOne : instBad.IsZeroOne := by decide
+
+theorem instBad_costs (e f : Fin 2) (hne : e ≠ f) : instBad.costs 0 s(e, f) = 1 := by
+  fin_cases e <;> fin_cases f
+  · exact absurd rfl hne
+  · simp [TurningCostInstance.costs, TurningCostInstance.pairCost]
+  · simp [TurningCostInstance.costs, TurningCostInstance.pairCost]
+  · exact absurd rfl hne
+
+theorem instBad_not_isYes : ¬ instBad.IsYes := by
+  rintro ⟨h, -, u, p, hp, hcost⟩
+  obtain rfl : h = instBad_wellFormed := rfl
+  have hT := isTransitionSystem_transitionSystem hp 0
+  obtain ⟨s, ⟨hs, -⟩, -⟩ := hT.2 0 ((inc_iff _ _ _).mpr (by decide))
+  obtain ⟨e, f, rfl, hne, -, -⟩ := hT.1 s hs
+  have h1 : instBad.costs 0 s(e, f) ≤ ∑ s ∈ p.transitionSystem 0, instBad.costs 0 s :=
+    Finset.single_le_sum (f := fun s => instBad.costs 0 s) (fun _ _ => by simp) hs
+  have h2 : ∑ s ∈ p.transitionSystem 0, instBad.costs 0 s ≤
+      ∑ v, ∑ s ∈ p.transitionSystem v, instBad.costs v s :=
+    Finset.single_le_sum (f := fun v => ∑ s ∈ p.transitionSystem v, instBad.costs v s)
+      (fun _ _ => by simp) (Finset.mem_univ _)
+  rw [instBad_costs e f hne] at h1
+  rw [turningCost_eq_sum_transitionSystem instBad.costs hp] at hcost
+  have h3 := (h1.trans h2).trans hcost
+  simp [TurningCostInstance.bound] at h3
+
+example : zeroOneEulerianTurningCostDec (bitEncode instBad) = false := by
+  simp only [zeroOneEulerianTurningCostDec, bitDecode_bitEncode, decide_eq_false_iff_not]
+  exact fun h => instBad_not_isYes h.2
+
+example : eulerianTurningCostDec [] = false := rfl
 
 example : eulerianTurningCostDec (bitEncode inst2) = true := by
   simp [eulerianTurningCostDec, inst2_isYes]
@@ -330,6 +400,45 @@ theorem quadPlane_isYes : quadPlane.IsYes := by
       quadPlane]
 
 example : ¬ quadTorus.IsYes := fun h => quadTorus_not_isPlane h.2.2.1
+
+/-- `quadPlane` with cost `1` on the four pairings consecutive at vertex `0` and bound `0`. -/
+abbrev quadCross : PlaneTurningCostInstance :=
+  ((2, [(0, 1), (0, 1), (0, 1), (0, 1)],
+    [(0, 0, 1, 1, 1), (0, 1, 2, 1, 1), (0, 2, 3, 1, 1), (0, 3, 0, 1, 1)], 0, 1),
+    [[0, 1, 2, 3], [3, 2, 1, 0]])
+
+theorem quadCross_wellFormed : quadCross.1.WellFormed := by decide
+
+theorem quadCross_costs (v : Fin 2) (a b : Fin 4) (hv : v = 0)
+    (h : quadCross.AdjacentAt v a b) : quadCross.1.costs v s(a, b) = 1 := by
+  subst hv
+  fin_cases a <;> fin_cases b <;>
+    first
+    | exact absurd h (by decide)
+    | simp [TurningCostInstance.costs, TurningCostInstance.pairCost]
+
+theorem quadCross_not_isYes : ¬ quadCross.IsYes := by
+  rintro ⟨h, -, -, -, u, p, hp, hadj, hcost⟩
+  obtain rfl : h = quadCross_wellFormed := rfl
+  have hT := isTransitionSystem_transitionSystem hp 0
+  obtain ⟨s, ⟨hs, -⟩, -⟩ := hT.2 0 ((inc_iff _ _ _).mpr (by decide))
+  have hs' := hs
+  simp only [IndexedWalk.transitionSystem, List.mem_toFinset, List.mem_map, List.mem_filter,
+    decide_eq_true_eq] at hs'
+  obtain ⟨t, ⟨ht, ht0⟩, rfl⟩ := hs'
+  obtain ⟨a, b, hab, hadj'⟩ := hadj t ht
+  have hc := quadCross_costs t.1 a b ht0 hadj'
+  rw [ht0, ← hab] at hc
+  have h1 : quadCross.1.costs 0 t.2 ≤ ∑ s ∈ p.transitionSystem 0, quadCross.1.costs 0 s :=
+    Finset.single_le_sum (f := fun s => quadCross.1.costs 0 s) (fun _ _ => by simp) hs
+  have h2 : ∑ s ∈ p.transitionSystem 0, quadCross.1.costs 0 s ≤
+      ∑ v, ∑ s ∈ p.transitionSystem v, quadCross.1.costs v s :=
+    Finset.single_le_sum (f := fun v => ∑ s ∈ p.transitionSystem v, quadCross.1.costs v s)
+      (fun _ _ => by simp) (Finset.mem_univ _)
+  rw [hc] at h1
+  rw [turningCost_eq_sum_transitionSystem quadCross.1.costs hp] at hcost
+  have h3 := (h1.trans h2).trans hcost
+  simp [TurningCostInstance.bound] at h3
 
 example : planeATrailTurningCostDec (bitEncode quadPlane) = true := by
   simp [planeATrailTurningCostDec, quadPlane_isYes]
