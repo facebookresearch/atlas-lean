@@ -25,7 +25,8 @@ headline: point masses (regular, linear curve), the uniform law on `[0, 1]` (reg
 `R q = q * (1 - q)`), an irregular two-atom law (both the chord bound and the price-`E / 2`
 conclusion fail, so regularity cannot be dropped), the endpoint `q = 1` where the lower
 quantile convention differs, heterogeneous non-identical bidders with an irrational
-threshold, and zero revenue. -/
+threshold, zero revenue, and sign controls showing that the finite threshold and product steps
+need their price to be nonnegative, respectively positive. -/
 
 open Set MeasureTheory
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
@@ -354,6 +355,21 @@ example : exAnteRevenue hetero (fun _ => 0) = 0 := by
 example : exAnteRevenue (fun _ : Fin 0 => unif) (fun _ => 0) ≤ 4 * 0 :=
   exAnteRevenue_le_four_mul (fun _ : Fin 0 => unif) (fun i => i.elim0) (fun i => i.elim0)
     (fun i => i.elim0) (by simp) (fun p _ => by simp)
+
+/-! ### Sign controls for the finite steps -/
+
+/-- The threshold step `sum_filter_le_mul_le` needs `p ≥ 0`: at `p = -1`, one term with `q = 0`
+and `R = -1/2` passes the filter `R ≤ p * q`, and the filtered sum `-1/2` exceeds `p`. -/
+example : (-1 : ℝ) < ∑ i ∈ (Finset.univ : Finset (Fin 1)) with
+    (fun _ : Fin 1 => (-1 / 2 : ℝ)) i ≤ -1 * (fun _ : Fin 1 => (0 : ℝ)) i,
+      (fun _ : Fin 1 => (-1 / 2 : ℝ)) i := by
+  rw [Finset.sum_filter]
+  norm_num
+
+/-- `prod_mul_add_sum_le` needs `p > 0`: at `p = -1`, two terms with `a i = 2` and `r i = 1/2`
+satisfy `a i * (p + r i) ≤ p`, but `(∏ a) * (p + ∑ r) = 0 > p`. -/
+example : (2 : ℝ) * (-1 + 1 / 2) ≤ -1 ∧ ¬ ((2 : ℝ) * 2 * (-1 + (1 / 2 + 1 / 2)) ≤ -1) := by
+  norm_num
 
 /-! ### Axioms -/
 

@@ -66,8 +66,10 @@ section FiniteAlgebra
 
 variable {ι : Type*}
 
-/-- Refusal probabilities `a i ∈ [0, 1]` with `a i * (p + r i) ≤ p` and `r i ≥ 0` satisfy
-`(∏ a i) * (p + ∑ r i) ≤ p`: everyone refuses with probability at most `p / (p + ∑ r)`. -/
+/-- Let `p > 0`, and for every `i ∈ s` let `a i ≥ 0` and `r i ≥ 0` satisfy
+`a i * (p + r i) ≤ p` (which forces `a i ≤ 1`). Then `(∏ i ∈ s, a i) * (p + ∑ i ∈ s, r i) ≤ p`.
+For refusal probabilities `a i` of independent bidders, everyone refuses with probability at
+most `p / (p + ∑ r)`. -/
 theorem prod_mul_add_sum_le (s : Finset ι) {a r : ι → ℝ} {p : ℝ} (hp : 0 < p)
     (ha : ∀ i ∈ s, 0 ≤ a i) (hr : ∀ i ∈ s, 0 ≤ r i)
     (h : ∀ i ∈ s, a i * (p + r i) ≤ p) :
@@ -91,8 +93,9 @@ theorem prod_mul_add_sum_le (s : Finset ι) {a r : ι → ℝ} {p : ℝ} (hp : 0
     nlinarith [mul_le_mul_of_nonneg_left ih' haj, mul_le_mul_of_nonneg_left hA1
       (mul_nonneg haj hrj)]
 
-/-- Threshold step: terms whose revenue is at most `p` times their quantile contribute at
-most `p` in total, when the quantiles are nonnegative and sum to at most one. -/
+/-- Threshold step. Let `p ≥ 0`, and let `q i ≥ 0` for `i ∈ s` with `∑ i ∈ s, q i ≤ 1`. Then the
+terms with `R i ≤ p * q i` sum to at most `p`: `∑ i ∈ s with R i ≤ p * q i, R i ≤ p`. The
+values `R i` may have any sign. -/
 theorem sum_filter_le_mul_le (s : Finset ι) {R q : ι → ℝ} {p : ℝ} (hp : 0 ≤ p)
     (hq0 : ∀ i ∈ s, 0 ≤ q i) (hq : ∑ i ∈ s, q i ≤ 1) :
     ∑ i ∈ s with R i ≤ p * q i, R i ≤ p := by
@@ -235,7 +238,8 @@ theorem acceptProb_le_one (p : ℝ) : acceptProb μ p ≤ 1 := by
   rw [measureReal_def]
   exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using prob_le_one)
 
-/-- The strict lower tail (strict CDF) and acceptance at a price are complementary. -/
+/-- For a probability law `μ`, the strict lower tail at `p` (the left limit of the CDF) and
+acceptance at `p` are complementary: `μ(Iio p) = 1 - acceptProb μ p`. -/
 theorem real_Iio_eq_one_sub_acceptProb (p : ℝ) : μ.real (Iio p) = 1 - acceptProb μ p := by
   rw [acceptProb, ← compl_Ici, probReal_compl_eq_one_sub measurableSet_Ici]
 
@@ -332,9 +336,9 @@ theorem revenueCurve_mul_refusal_le (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) 
     hp (le_acceptProb_of_lt_quantilePrice h0 hq1 hpq) (acceptProb_le_one p)
     (fun _ hts hs1 => quantilePrice_le_of_acceptProb_lt h0 hs1 hts)
 
-/-- Chord bound in the form used by the product formula: the strict lower tail at `p` of a
-regular nonnegative law satisfies `μ(Iio p) * (p + R q) ≤ p` whenever `p ≥ 0` is below the
-price of the positive quantile `q`. -/
+/-- Chord bound in the form used by the product formula. Let `μ` be a probability law with
+`μ (Iio 0) = 0` and `IsRegular μ`, let `0 < q ≤ 1`, and let `0 ≤ p < quantilePrice μ q`. Then the
+strict lower tail at `p` satisfies `μ(Iio p) * (p + revenueCurve μ q) ≤ p`. -/
 theorem real_Iio_mul_le_of_isRegular (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {q p : ℝ}
     (hq0 : 0 < q) (hq1 : q ≤ 1) (hp : 0 ≤ p) (hpq : p < quantilePrice μ q) :
     μ.real (Iio p) * (p + revenueCurve μ q) ≤ p := by
@@ -343,7 +347,8 @@ theorem real_Iio_mul_le_of_isRegular (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
   rw [real_Iio_eq_one_sub_acceptProb]
   nlinarith [mul_nonneg (mul_nonneg hq0.le hp) ht0]
 
-/-- The ordinary lower quantile at level `1 - q` is at most the price of quantile `q`. -/
+/-- For a probability law `μ` and `0 < q < 1`, the ordinary lower quantile at level `1 - q` is at
+most the price of quantile `q`: `cdfQuantile μ (1 - q) ≤ quantilePrice μ q`. -/
 theorem cdfQuantile_one_sub_le_quantilePrice {q : ℝ} (hq0 : 0 < q)
     (hq1 : q < 1) : ProbabilityTheory.cdfQuantile μ (1 - q) ≤ quantilePrice μ q := by
   have hu : 1 - q ∈ Ioo (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
@@ -359,10 +364,12 @@ theorem cdfQuantile_one_sub_le_quantilePrice {q : ℝ} (hq0 : 0 < q)
     le_csSup (bddAbove_setOf_le_acceptProb hq0) (show q ≤ acceptProb μ x by linarith)
   linarith
 
-/-- The chord bound also holds for the lower-quantile curve `q ↦ q * cdfQuantile μ (1 - q)`.
-Its value at `q = 1` is `0` by the convention of `cdfQuantile`, so no nonnegativity of the
-law is needed here; that convention understates the curve at `q = 1` for a law bounded away
-from zero. -/
+/-- **Chord bound for the lower-quantile curve.** Let `μ` be a probability law whose curve
+`q ↦ q * cdfQuantile μ (1 - q)` is concave on `(0, 1]`, let `0 < q ≤ 1`, and let
+`0 ≤ p < cdfQuantile μ (1 - q)`. Then
+`q * cdfQuantile μ (1 - q) * (1 - acceptProb μ p) ≤ (1 - q) * p * acceptProb μ p`. The curve is
+`0` at `q = 1` by the convention `cdfQuantile μ 0 = 0`, so no nonnegativity of the law is
+needed; that convention understates the curve at `q = 1` for a law bounded away from zero. -/
 theorem cdfQuantile_curve_mul_refusal_le
     (hreg : ConcaveOn ℝ (Ioc (0 : ℝ) 1)
       (fun q => q * ProbabilityTheory.cdfQuantile μ (1 - q))) {q p : ℝ}
@@ -408,9 +415,10 @@ noncomputable def exAnteRevenue (μ : ι → Measure ℝ) (q : ι → ℝ) : ℝ
   ∑ i, revenueCurve (μ i) (q i)
 
 /-- **Constructive anonymous-pricing bound.** For finitely many independent bidders with
-regular nonnegative value laws, not necessarily identical, and an ex ante feasible quantile
-vector `q` with positive objective `E`, the common price `E / 2` sells with probability at
-least one half: `E / 4 ≤ (E / 2) * (1 - ∏ i, μ i (Iio (E / 2)))`. -/
+regular value laws on `[0, ∞)` (`μ i (Iio 0) = 0` and `IsRegular (μ i)`), not necessarily
+identical, and an ex ante feasible quantile vector `q` (`q i ≥ 0`, `∑ i, q i ≤ 1`) with positive
+objective `E = exAnteRevenue μ q`, the common price `E / 2` sells with probability at least one
+half: `E / 4 ≤ (E / 2) * (1 - ∏ i, μ i (Iio (E / 2)))`. -/
 theorem quarter_exAnteRevenue_le_anonymousPrice (μ : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (μ i)) {q : ι → ℝ} (hq0 : ∀ i, 0 ≤ q i) (hq : ∑ i, q i ≤ 1)
@@ -460,9 +468,9 @@ end AnonymousPricing
 
 section RawCurveBridge
 
-/-- Bridge from a given raw revenue curve: if the price `v` is accepted with probability
-exactly `q`, every higher price with probability below `q`, and `R q = v * q`, then the
-law's own revenue curve equals `R` at `q`. -/
+/-- Bridge from a given raw revenue curve. For a probability law `μ`, if the price `v` is
+accepted with probability exactly `q`, every higher price with probability below `q`, and
+`R q = v * q`, then the law's own revenue curve equals `R` at `q`. -/
 theorem revenueCurve_eq_of_acceptProb_eq {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {R : ℝ → ℝ} {q v : ℝ} (hv : acceptProb μ v = q)
     (hlt : ∀ w, v < w → acceptProb μ w < q) (hR : R q = v * q) :
