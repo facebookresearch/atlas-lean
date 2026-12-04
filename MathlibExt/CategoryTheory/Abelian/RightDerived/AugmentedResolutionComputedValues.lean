@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionComparisonArrows
+public import Mathlib.Algebra.Category.Grp.Abelian
 
 /-!
 # Values of augmented cohomology comparisons

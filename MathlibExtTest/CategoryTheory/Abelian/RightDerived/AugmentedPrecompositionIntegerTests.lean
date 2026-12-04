@@ -71,7 +71,8 @@ private instance : IsIso ρ := by
 private theorem augmentation_equation : ρ ≫ e.hom = κ := by
   change (singleComparison.inv ≫ (U.mapHomologicalComplex (ComplexShape.up ℕ)).map (𝟙 I)) ≫
     (singleComparison.hom ≫ kMinus.hom) = kMinus.hom
-  rw [Functor.map_id, Category.comp_id, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  rw [CategoryTheory.Functor.map_id, Category.comp_id, ← Category.assoc,
+    Iso.inv_hom_id, Category.id_comp]
 
 private def zeroCoordinate : K.homology 0 ≅ U.obj V :=
   singleObjHomologySelfIso (ComplexShape.up ℕ) 0 (U.obj V)
