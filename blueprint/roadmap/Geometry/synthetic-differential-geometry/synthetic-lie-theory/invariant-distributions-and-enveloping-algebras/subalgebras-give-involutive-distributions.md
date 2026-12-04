@@ -17,8 +17,10 @@ No global connected subgroup or unrestricted iff is asserted by this local resul
 
 - [Left-invariant distributions on a group](left-invariant-distribution.md)
 - [The Lie algebra of a microlinear group](../groups-and-their-lie-algebras/lie-algebra-of-a-group.md)
-- [Internal module objects](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [Module Obj](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/module-obj.md)
 - [Enveloping KL algebras of groups](../groups-and-their-lie-algebras/enveloping-kl-algebra.md)
+- [Kock manifolds have Property W](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/manifolds-have-property-w.md)
+- [Tangent spaces of an n-dimensional manifold are n-dimensional vector spaces](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-of-manifolds.md)
 
 ## Proof depends on
 

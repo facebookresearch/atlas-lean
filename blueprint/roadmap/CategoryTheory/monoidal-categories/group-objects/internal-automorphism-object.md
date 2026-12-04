@@ -13,6 +13,7 @@ It is not the external set of global automorphisms.
 
 - [Units of internal monoid objects](internal-units.md)
 - [Monoidal closed category](../monoidal-closed-category.md)
+- [End Mon](../closed-monoidal-categories-and-internal-homs/end-mon.md)
 
 ## Proof depends on
 

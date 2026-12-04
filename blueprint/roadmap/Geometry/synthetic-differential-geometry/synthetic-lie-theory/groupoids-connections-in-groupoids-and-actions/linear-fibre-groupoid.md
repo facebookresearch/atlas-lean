@@ -15,7 +15,7 @@ Its gauge bundle has fibres $GL(E_x)$.
 
 - [Locally trivial KL vector bundles](../groups-and-their-lie-algebras/kl-vector-bundle.md)
 - [The groupoid of fibre isomorphisms](../../../../CategoryTheory/regular-and-extensive-categories/groupoid-actions-and-bundles/fibre-isomorphism-groupoid.md)
-- [Internal objects of linear maps](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-linear-hom.md)
+- [Linear Hom](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/linear-hom.md)
 - [The gauge group bundle of an internal groupoid](../../../../CategoryTheory/regular-and-extensive-categories/groupoid-actions-and-bundles/gauge-group-bundle.md)
 
 ## Proof depends on

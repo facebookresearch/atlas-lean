@@ -13,7 +13,7 @@ transport and the KL principal-part construction give the assertion.
 ## Depends on
 
 - [Lie derivative as a first-jet bundle map](lie-derivative-first-jets.md)
-- [Internal module objects](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [Module Obj](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/module-obj.md)
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
 
 ## Proof depends on

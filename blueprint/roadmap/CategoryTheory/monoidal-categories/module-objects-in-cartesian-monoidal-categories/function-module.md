@@ -9,7 +9,7 @@ multiplication. No smoothness, order or integration assumption is needed.
 
 ## Depends on
 
-- [Internal module objects](internal-module-object.md)
+- [Module Obj](module-obj.md)
 - [Monoidal closed category](../monoidal-closed-category.md)
 
 ## Proof depends on

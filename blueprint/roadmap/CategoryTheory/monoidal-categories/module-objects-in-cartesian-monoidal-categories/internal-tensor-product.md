@@ -11,8 +11,10 @@ product is substituted for this internal universal property.
 
 ## Depends on
 
-- [Internal module objects](internal-module-object.md)
-- [Internal objects of linear maps](internal-linear-hom.md)
+- [Module Obj](module-obj.md)
+- [Linear Hom](linear-hom.md)
+- [Is Module Obj Hom](is-module-obj-hom.md)
+- [Pointwise modules of internal linear maps](pointwise-linear-hom-module.md)
 
 ## Proof depends on
 

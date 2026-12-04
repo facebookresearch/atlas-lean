@@ -13,8 +13,9 @@ $A(\Phi)\to TM$ is fibrewise linear by tangent functoriality.
 
 - [Déplacements in groupoids](../deplacements.md)
 - [Microlinearity in the MR R-colimit formulation](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-microlinear-object.md)
-- [Internal module objects](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [Module Obj](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/module-obj.md)
 - [The generalized KL property for finite polynomial loci](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-generalized-kl.md)
+- [Is Module Obj Hom](../../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/is-module-obj-hom.md)
 
 ## Proof depends on
 

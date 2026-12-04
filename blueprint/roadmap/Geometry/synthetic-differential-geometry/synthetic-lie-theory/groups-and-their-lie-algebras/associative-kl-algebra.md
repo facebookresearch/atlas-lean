@@ -13,8 +13,9 @@ are unital linear morphisms preserving multiplication.
 
 ## Depends on
 
-- [Internal module objects](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/internal-module-object.md)
+- [Module Obj](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/module-obj.md)
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
+- [Is Module Obj Hom](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/is-module-obj-hom.md)
 
 ## Proof depends on
 

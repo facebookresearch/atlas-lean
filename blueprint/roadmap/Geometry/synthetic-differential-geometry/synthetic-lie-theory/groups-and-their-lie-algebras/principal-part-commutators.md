@@ -22,6 +22,9 @@ principle proves injectivity and transfers the algebra identity.
 - [The Lie algebra of a microlinear group](lie-algebra-of-a-group.md)
 - [The logarithm of a neighbour](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
 - [Enveloping KL algebras of groups](enveloping-kl-algebra.md)
+- [Kock manifolds have Property W](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/manifolds-have-property-w.md)
+- [Tangent spaces of an n-dimensional manifold are n-dimensional vector spaces](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-of-manifolds.md)
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
 
 ## Proof depends on
 
