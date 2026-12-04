@@ -60,7 +60,8 @@ make every subset of `X` measurable.
 * `rewardMoment_one_lt_top_iff`: for finite `X` and `A`, `M_1 < ∞` if and only if the reward is
   integrable against every `p(· | x, a)`, so that `r̄(x, a)` is then the integral of an integrable
   function; `rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure`: if the reward has a Cauchy law
-  with a positive scale at some pair, then `M_1 = ∞` and the reward is not integrable there.
+  with a positive scale at some pair, then `M_1 = ∞`, the reward is not integrable there, and
+  `r̄` takes there the Bochner integral's default value `0`.
 * `law_eq_prod_iff`: for finite `X` with measurable singletons, `p(· | x, a) = ν ⊗ P(· | x, a)`
   (a product kernel at `(x, a)`, with `P(· | x, a)` the next-state marginal) if and only if
   `ρ_{x,a,x'} = ν` for every `x'` with `P(x' | x, a) ≠ 0`; `indepFun_fst_snd_iff` is the same
@@ -130,9 +131,8 @@ each state–action pair $(x, a) \in \mathcal{X} \times \mathcal{A}$ a probabili
 $\mathsf{p}(\cdot \mid x, a)$ on $\mathbb{R} \times \mathcal{X}$, the joint law of the immediate
 reward and the next state.
 
-No condition is imposed on $\mathcal{X}$, $\mathcal{A}$ or the $\sigma$-algebra of
-$\mathcal{X}$: finiteness and the measurability of singletons are hypotheses of the results that
-use them.
+Neither $\mathcal{X}$ nor $\mathcal{A}$ need be finite, and the $\sigma$-algebra of $\mathcal{X}$
+is arbitrary.
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
 Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, which takes
@@ -468,39 +468,39 @@ theorem rewardMoment_one_lt_top_iff [Finite X] [Finite A] :
 
 -- Cauchy laws with a positive scale have an infinite first absolute moment: on `(R, ∞)`, for
 -- `R` large, the integrand `|t|` times the density is at least a positive multiple of `1 / t`.
-private theorem not_integrable_id_cauchyMeasure (x₀ : ℝ) {γ : ℝ≥0} (hγ : γ ≠ 0) :
-    ¬ Integrable (fun t : ℝ ↦ t) (cauchyMeasure x₀ γ) := by
-  rw [cauchyMeasure_of_scale_ne_zero x₀ hγ, integrable_withDensity_iff (measurable_cauchyPDF x₀ γ)
+private theorem not_integrable_id_cauchyMeasure (x₀ : ℝ) {s : ℝ≥0} (hs : s ≠ 0) :
+    ¬ Integrable (fun t : ℝ ↦ t) (cauchyMeasure x₀ s) := by
+  rw [cauchyMeasure_of_scale_ne_zero x₀ hs, integrable_withDensity_iff (measurable_cauchyPDF x₀ s)
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   intro h
-  have hγ0 : (0 : ℝ) < γ := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hγ)
-  set R : ℝ := max 1 (|x₀| + γ) with hR
+  have hs0 : (0 : ℝ) < s := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hs)
+  set R : ℝ := max 1 (|x₀| + s) with hR
   have hR0 : 0 < R := lt_of_lt_of_le one_pos (le_max_left _ _)
-  set c : ℝ := γ / (5 * Real.pi) with hc
-  have hc0 : 0 < c := div_pos hγ0 (by positivity)
-  have hbound : ∀ t ∈ Ioi R, ‖c * t ^ (-1 : ℝ)‖ ≤ ‖t * (cauchyPDF x₀ γ t).toReal‖ := by
+  set c : ℝ := s / (5 * Real.pi) with hc
+  have hc0 : 0 < c := div_pos hs0 (by positivity)
+  have hbound : ∀ t ∈ Ioi R, ‖c * t ^ (-1 : ℝ)‖ ≤ ‖t * (cauchyPDF x₀ s t).toReal‖ := by
     intro t ht
     have ht0 : 0 < t := hR0.trans ht
-    have htx : |x₀| + γ < t := lt_of_le_of_lt (le_max_right _ _) ht
-    rw [cauchyPDF, ENNReal.toReal_ofReal (cauchyPDF_pos x₀ hγ t).le, cauchyPDFReal_def,
+    have htx : |x₀| + s < t := lt_of_le_of_lt (le_max_right _ _) ht
+    rw [cauchyPDF, ENNReal.toReal_ofReal (cauchyPDF_pos x₀ hs t).le, cauchyPDFReal_def,
       Real.rpow_neg_one]
-    have hpos : 0 < (t - x₀) ^ 2 + (γ : ℝ) ^ 2 := by positivity
-    have hle : (t - x₀) ^ 2 + (γ : ℝ) ^ 2 ≤ 5 * t ^ 2 := by
+    have hpos : 0 < (t - x₀) ^ 2 + (s : ℝ) ^ 2 := by positivity
+    have hle : (t - x₀) ^ 2 + (s : ℝ) ^ 2 ≤ 5 * t ^ 2 := by
       have h1 : |t - x₀| ≤ 2 * t := by
         calc |t - x₀| ≤ |t| + |x₀| := abs_sub _ _
         _ = t + |x₀| := by rw [abs_of_pos ht0]
         _ ≤ 2 * t := by linarith [abs_nonneg x₀]
-      have h2 : (γ : ℝ) ≤ t := by linarith [abs_nonneg x₀]
+      have h2 : (s : ℝ) ≤ t := by linarith [abs_nonneg x₀]
       have h3 : (t - x₀) ^ 2 ≤ (2 * t) ^ 2 := by
         rw [← sq_abs (t - x₀)]
         exact pow_le_pow_left₀ (abs_nonneg _) h1 2
-      have h4 : (γ : ℝ) ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ hγ0.le h2 2
+      have h4 : (s : ℝ) ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ hs0.le h2 2
       nlinarith
     rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-    have hinv : (5 * t ^ 2)⁻¹ ≤ ((t - x₀) ^ 2 + (γ : ℝ) ^ 2)⁻¹ := inv_anti₀ hpos hle
-    calc γ / (5 * Real.pi) * t⁻¹ = t * (Real.pi⁻¹ * γ * (5 * t ^ 2)⁻¹) := by
+    have hinv : (5 * t ^ 2)⁻¹ ≤ ((t - x₀) ^ 2 + (s : ℝ) ^ 2)⁻¹ := inv_anti₀ hpos hle
+    calc s / (5 * Real.pi) * t⁻¹ = t * (Real.pi⁻¹ * s * (5 * t ^ 2)⁻¹) := by
           field_simp
-      _ ≤ t * (Real.pi⁻¹ * γ * ((t - x₀) ^ 2 + (γ : ℝ) ^ 2)⁻¹) := by gcongr
+      _ ≤ t * (Real.pi⁻¹ * s * ((t - x₀) ^ 2 + (s : ℝ) ^ 2)⁻¹) := by gcongr
   have h1 : IntegrableOn (fun t : ℝ ↦ c * t ^ (-1 : ℝ)) (Ioi R) := by
     refine Integrable.mono' h.norm.integrableOn ?_ ?_
     · exact (by fun_prop : Measurable fun t : ℝ ↦ c * t ^ (-1 : ℝ)).aestronglyMeasurable
@@ -514,26 +514,27 @@ private theorem not_integrable_id_cauchyMeasure (x₀ : ℝ) {γ : ℝ≥0} (hγ
 $\mathsf{p}$ be a reward–transition kernel with states $\mathcal{X}$ and actions $\mathcal{A}$,
 and let $(x, a)$ be a state–action pair at which the reward has a Cauchy law: the reward marginal
 $B \mapsto \mathsf{p}(B \times \mathcal{X} \mid x, a)$ is the Cauchy distribution with location
-$x_0 \in \mathbb{R}$ and scale $\gamma > 0$, of density
-$t \mapsto \gamma / \bigl(\pi ((t - x_0)^2 + \gamma^2)\bigr)$. Then $M_1 = \infty$, and the reward
-$r$ is not integrable against $\mathsf{p}(\cdot \mid x, a)$, so the integral
-$\int r \, \mathsf{p}(dr, dx' \mid x, a)$ is undefined; the Bochner integral defining
-$\bar r(x, a)$ then takes its default value $0$.
+$x_0 \in \mathbb{R}$ and scale $s > 0$, of density
+$t \mapsto s / \bigl(\pi ((t - x_0)^2 + s^2)\bigr)$. Then $M_1 = \infty$, the reward $r$ is not
+integrable against $\mathsf{p}(\cdot \mid x, a)$, so the integral
+$\int r \, \mathsf{p}(dr, dx' \mid x, a)$ is undefined, and $\bar r(x, a) = 0$, the default
+value of the Bochner integral that defines it.
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
 Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 2.1, for the
 kernel $\mathsf{p}$; neither it nor M. G. Bellemare, W. Dabney and R. Munos, *A Distributional
 Perspective on Reinforcement Learning*, ICML 2017, arXiv:1707.06887v1 states this result. -/
-theorem rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure {x : X} {a : A} {x₀ : ℝ} {γ : ℝ≥0}
-    (hγ : γ ≠ 0) (h : (κ.law x a).fst = cauchyMeasure x₀ γ) :
-    κ.rewardMoment 1 = ∞ ∧ ¬ Integrable (fun z : ℝ × X ↦ z.1) (κ.law x a) := by
+theorem rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure {x : X} {a : A} {x₀ : ℝ} {s : ℝ≥0}
+    (hs : s ≠ 0) (h : (κ.law x a).fst = cauchyMeasure x₀ s) :
+    κ.rewardMoment 1 = ∞ ∧ ¬ Integrable (fun z : ℝ × X ↦ z.1) (κ.law x a) ∧
+      κ.meanReward x a = 0 := by
   have hint : ¬ Integrable (fun z : ℝ × X ↦ z.1) (κ.law x a) := by
     intro hi
-    refine not_integrable_id_cauchyMeasure x₀ hγ ?_
+    refine not_integrable_id_cauchyMeasure x₀ hs ?_
     rw [← h, Measure.fst, integrable_map_measure (g := fun t : ℝ ↦ t) aestronglyMeasurable_id
       measurable_fst.aemeasurable]
     exact hi
-  refine ⟨top_unique ?_, hint⟩
+  refine ⟨top_unique ?_, hint, integral_undef hint⟩
   have htop : eLpNorm' (fun z : ℝ × X ↦ z.1) 1 (κ.law x a) = ∞ := by
     by_contra hne
     exact hint ((κ.eLpNorm'_one_lt_top_iff x a).1 (lt_top_iff_ne_top.2 hne))
