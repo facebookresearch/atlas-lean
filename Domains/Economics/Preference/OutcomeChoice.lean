@@ -13,9 +13,6 @@ public import Domains.Economics.ExpectedUtility.VonNeumannMorgenstern
 public import MathlibExt.GameTheory.NormalForm
 public import MathlibExt.GameTheory.FairDivision.Indivisible
 public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum.Basic
-import Mathlib.Tactic.FinCases
 
 @[expose] public section
 
@@ -44,13 +41,9 @@ that person's preference unchanged but can reverse the welfare ranking. Osborne 
 coalitional games with transferable payoff (§13.1) assume a common unit in which payoffs can be
 added; ordinal preferences alone do not provide one.
 
-The worked example (`OutcomeChoice.Example`) uses a single preference family `P` on allocations of
-two indivisible goods to two people, with additive valuations (`FairDivision.Indivisible.value`).
-In a claiming game each person claims a good; distinct claims are granted and a clash gives both
-goods to person `0`. Person `1`'s best reply changes with person `0`'s claim and the game has no
-pure Nash equilibrium. Among the allocations that give each person one good, the two people choose
-differently; utilitarian welfare ranks them one way and, after tripling person `1`'s utility, the
-other way, and a one-third/two-thirds lottery between them lies strictly between in both scales.
+Worked examples live in the mirrored test module `DomainsTest.Economics.Preference.OutcomeChoice`:
+a two-good claiming game and allocation problem sharing one preference family, and a one-good
+allocation between two competing people.
 
 ## Main definitions
 
@@ -251,9 +244,9 @@ theorem sum_apply_update (g : ∀ j, S j → ℝ) (σ : (i : ι) → S i) (i : �
     ∑ j, g j (update σ i t j) = ∑ j, g j (σ j) - g i (σ i) + g i t := by
   have hfun : (fun j => g j (update σ i t j)) = update (fun j => g j (σ j)) i (g i t) :=
     funext fun j => apply_update g σ i t j
-  have hsplit := Finset.add_sum_erase Finset.univ (fun j => g j (σ j)) (Finset.mem_univ i)
-  rw [hfun, Finset.sum_update_of_mem (Finset.mem_univ i), Finset.sdiff_singleton_eq_erase]
-  linarith
+  rw [hfun, Finset.sum_update_of_mem (Finset.mem_univ i), Finset.sdiff_singleton_eq_erase,
+    ← Finset.add_sum_erase Finset.univ (fun j => g j (σ j)) (Finset.mem_univ i),
+    add_sub_cancel_left, add_comm]
 
 omit [DecidableEq ι] in
 /-- **Finite change of an additive aggregate.** If `τ` agrees with `σ` outside the finite set `D`
@@ -289,8 +282,7 @@ theorem expectedUtility_welfare [Fintype X] (w : ι → ℝ) (u : ι → X → �
     expectedUtility (welfare w u) p = ∑ i, w i * expectedUtility (u i) p := by
   simp only [welfare, expectedUtility, Finset.mul_sum]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => ?_
-  ring
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => mul_left_comm _ _ _
 
 /-- With unit weights, welfare of an allocation is `FairDivision.Indivisible.socialWelfare`. -/
 theorem welfare_one_value {γ : Type*} [Fintype γ] [DecidableEq ι] (v : ι → γ → ℝ) (A : γ → ι) :
@@ -300,193 +292,6 @@ theorem welfare_one_value {γ : Type*} [Fintype γ] [DecidableEq ι] (v : ι →
 
 end Welfare
 
-/-! ### Worked example: one preference family for a game and an allocation problem -/
-
-namespace OutcomeChoice.Example
-
-open FairDivision.Indivisible
-
-/-- Additive valuations of two goods by two people: person `0` values good `0` at `3` and good `1`
-at `1`; person `1` values good `0` at `2` and good `1` at `1`. -/
-def val : Fin 2 → Fin 2 → ℝ :=
-  ![![3, 1], ![2, 1]]
-
-/-- An outcome is an allocation of the two goods: good `g` goes to person `A g`. -/
-abbrev Alloc : Type :=
-  Fin 2 → Fin 2
-
-/-- Person `i`'s utility of an allocation: the additive value of `i`'s own bundle. -/
-def util (i : Fin 2) (A : Alloc) : ℝ :=
-  value val A i
-
-/-- The preference family used in both domains: person `i` ranks allocations by `util i`. -/
-def pref (i : Fin 2) : Preference Alloc :=
-  ofUtility (util i)
-
-theorem pref_represents (i : Fin 2) : (pref i).Represents (util i) :=
-  represents_ofUtility _
-
-theorem util_apply (i : Fin 2) (A : Alloc) :
-    util i A = (if A 0 = i then val i 0 else 0) + (if A 1 = i then val i 1 else 0) := by
-  simp [util, value, bundleValue, bundle, Finset.sum_filter, Fin.sum_univ_two]
-
-/-- Good `0` to person `0` and good `1` to person `1`. -/
-def allocKeep : Alloc :=
-  ![0, 1]
-
-/-- Good `0` to person `1` and good `1` to person `0`. -/
-def allocSwap : Alloc :=
-  ![1, 0]
-
-/-- Both goods to person `0`. -/
-def allocClash : Alloc :=
-  fun _ => 0
-
-theorem util_allocKeep : util 0 allocKeep = 3 ∧ util 1 allocKeep = 1 := by
-  simp [util_apply, allocKeep, val]
-
-theorem util_allocSwap : util 0 allocSwap = 1 ∧ util 1 allocSwap = 2 := by
-  simp [util_apply, allocSwap, val]
-
-theorem util_allocClash : util 0 allocClash = 4 ∧ util 1 allocClash = 0 := by
-  simp [util_apply, allocClash, val]
-  norm_num
-
-/-- The claiming rule: person `i` claims good `σ i`. Distinct claims are granted; when both claim
-the same good, person `0` receives both goods. -/
-def claimOutcome (σ : Fin 2 → Fin 2) : Alloc :=
-  fun g => if σ 0 = σ 1 then 0 else if g = σ 0 then 0 else 1
-
-/-- The claiming game: payoffs are the utilities of the claimed allocation. -/
-def claimGame : StrategicGame (Fin 2) (fun _ => Fin 2) :=
-  ofOutcome util claimOutcome fun _ => ⟨0⟩
-
-theorem claimGame_isBestResponse_iff (i : Fin 2) (σ : Fin 2 → Fin 2) (s : Fin 2) :
-    claimGame.IsBestResponse i σ s ↔ IsOutcomeBestResponse pref claimOutcome i σ s :=
-  isBestResponse_iff_isOutcomeBestResponse pref_represents (fun _ _ => rfl) i σ s
-
-private theorem fin_two_cases (a : Fin 2) : a = 0 ∨ a = 1 := by
-  fin_cases a <;> simp
-
-/-- Person `1`'s best reply avoids person `0`'s claim. -/
-theorem bestResponses_one {σ : Fin 2 → Fin 2} {a : Fin 2} (h : σ 0 = a) :
-    bestResponsesOn pref claimOutcome 1 σ Set.univ = {1 - a} := by
-  rw [bestResponsesOn_eq_utilityChoice (pref_represents 1)]
-  ext s
-  simp only [utilityChoice, Set.mem_univ, true_and, forall_const, Set.mem_ofPred_eq,
-    Set.mem_singleton_iff]
-  rcases fin_two_cases a with rfl | rfl <;> rcases fin_two_cases s with rfl | rfl <;>
-    simp [util_apply, claimOutcome, h, val, Fin.forall_fin_two]
-
-/-- Person `0`'s best reply matches person `1`'s claim. -/
-theorem bestResponses_zero {σ : Fin 2 → Fin 2} {b : Fin 2} (h : σ 1 = b) :
-    bestResponsesOn pref claimOutcome 0 σ Set.univ = {b} := by
-  rw [bestResponsesOn_eq_utilityChoice (pref_represents 0)]
-  ext s
-  simp only [utilityChoice, Set.mem_univ, true_and, forall_const, Set.mem_ofPred_eq,
-    Set.mem_singleton_iff]
-  rcases fin_two_cases b with rfl | rfl <;> rcases fin_two_cases s with rfl | rfl <;>
-    simp [util_apply, claimOutcome, h, val, Fin.forall_fin_two]
-
-/-- The claiming game has no pure Nash equilibrium. -/
-theorem claimGame_not_isNash (σ : Fin 2 → Fin 2) : ¬ claimGame.IsNash σ := by
-  rw [isNash_iff_forall_isOutcomeBestResponse pref_represents (fun _ _ => rfl)]
-  intro hN
-  have h0 := (isOutcomeBestResponse_iff_mem_bestResponsesOn _ _ _ _ _).1 (hN 0)
-  have h1 := (isOutcomeBestResponse_iff_mem_bestResponsesOn _ _ _ _ _).1 (hN 1)
-  rw [bestResponses_zero rfl, Set.mem_singleton_iff] at h0
-  rw [bestResponses_one rfl, Set.mem_singleton_iff] at h1
-  rcases fin_two_cases (σ 0) with h | h <;> rw [h] at h0 h1 <;> rw [h1] at h0 <;> simp at h0
-
-/-- Feasible allocations when each person must receive exactly one good. -/
-def oneEach : Set Alloc :=
-  {A | ∀ i, (bundle A i).card = 1}
-
-theorem oneEach_eq : oneEach = {allocKeep, allocSwap} := by
-  ext A
-  simp only [oneEach, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-  revert A
-  decide
-
-/-- Interpersonal scales that triple person `1`'s utility. -/
-def scale : Fin 2 → ℝ :=
-  ![1, 3]
-
-/-- A lottery giving `allocKeep` with probability `1/3` and `allocSwap` with probability `2/3`. -/
-noncomputable def lottery : StdSimplex ℝ Alloc :=
-  mix (1 / 3) (by norm_num) (by norm_num) (StdSimplex.single allocKeep)
-    (StdSimplex.single allocSwap)
-
-theorem expectedUtility_util_lottery :
-    expectedUtility (util 0) lottery = 5 / 3 ∧ expectedUtility (util 1) lottery = 5 / 3 := by
-  simp only [lottery, expectedUtility_mix, expectedUtility_single, util_allocKeep.1,
-    util_allocKeep.2, util_allocSwap.1, util_allocSwap.2]
-  constructor <;> norm_num
-
-/-- **The two people choose differently from the feasible menu**, and person `0`'s overall best
-allocation is infeasible. -/
-theorem choice_oneEach :
-    (pref 0).choice oneEach = {allocKeep} ∧ (pref 1).choice oneEach = {allocSwap} ∧
-      allocClash ∉ oneEach ∧ ∀ A ∈ oneEach, util 0 A < util 0 allocClash := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [(pref_represents 0).choice_eq_utilityChoice, oneEach_eq]
-    ext A
-    simp only [utilityChoice, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq,
-      forall_eq_or_imp, forall_eq, util_allocKeep.1, util_allocSwap.1]
-    constructor
-    · rintro ⟨rfl | rfl, h, -⟩
-      · rfl
-      · rw [util_allocSwap.1] at h
-        norm_num at h
-    · rintro rfl
-      rw [util_allocKeep.1]
-      norm_num
-  · rw [(pref_represents 1).choice_eq_utilityChoice, oneEach_eq]
-    ext A
-    simp only [utilityChoice, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq,
-      forall_eq_or_imp, forall_eq, util_allocKeep.2, util_allocSwap.2]
-    constructor
-    · rintro ⟨rfl | rfl, -, h⟩
-      · rw [util_allocKeep.2] at h
-        norm_num at h
-      · rfl
-    · rintro rfl
-      rw [util_allocSwap.2]
-      norm_num
-  · rw [oneEach_eq]
-    decide
-  · rw [oneEach_eq]
-    rintro A (rfl | rfl) <;> norm_num [util_allocKeep.1, util_allocSwap.1, util_allocClash.1]
-
-/-- **Welfare ranking reversal by interpersonal scale.** Both `util i` and `scale i * util i`
-represent `pref i`, so no person's ranking changes. Unit-weight welfare ranks `allocSwap` below the
-lottery and the lottery below `allocKeep`; with `scale`, the order is reversed. The expected
-welfares are the weighted sums of individual expected utilities, `10/3` and `20/3`. -/
-theorem welfare_ranking_reverses :
-    (∀ i, (pref i).Represents (util i) ∧ (pref i).Represents fun A => scale i * util i A) ∧
-      expectedUtility (welfare 1 util) lottery = 10 / 3 ∧
-      expectedUtility (welfare scale util) lottery = 20 / 3 ∧
-      welfare 1 util allocSwap < expectedUtility (welfare 1 util) lottery ∧
-      expectedUtility (welfare 1 util) lottery < welfare 1 util allocKeep ∧
-      welfare scale util allocKeep < expectedUtility (welfare scale util) lottery ∧
-      expectedUtility (welfare scale util) lottery < welfare scale util allocSwap := by
-  have hpos : ∀ i, 0 < scale i := by
-    intro i
-    rcases fin_two_cases i with rfl | rfl <;> norm_num [scale]
-  have e1 : expectedUtility (welfare 1 util) lottery = 10 / 3 := by
-    rw [expectedUtility_welfare, Fin.sum_univ_two, expectedUtility_util_lottery.1,
-      expectedUtility_util_lottery.2]
-    norm_num
-  have e2 : expectedUtility (welfare scale util) lottery = 20 / 3 := by
-    rw [expectedUtility_welfare, Fin.sum_univ_two, expectedUtility_util_lottery.1,
-      expectedUtility_util_lottery.2]
-    norm_num [scale]
-  refine ⟨fun i => ⟨pref_represents i, (pref_represents i).const_mul (hpos i)⟩, e1, e2, ?_⟩
-  simp only [e1, e2, welfare, Fin.sum_univ_two, util_allocKeep.1, util_allocKeep.2,
-    util_allocSwap.1, util_allocSwap.2]
-  norm_num [scale]
-
-end OutcomeChoice.Example
 
 end Preference
 
