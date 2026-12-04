@@ -11,3 +11,7 @@
 - [Slices of a subgradient of the time-directional sparsity functional](ae-slice-norm-le-one-and-integral-mul-eq.md)
 - [Explicit slices of a subgradient of the time-directional sparsity functional](ae-eq-div-slice-norm.md)
 - [Directional sparsity in time for a box-constrained variational inequality](ae-slice-norm-eq-zero-iff.md)
+
+## Further constructions and comparisons
+
+- [Sum rules and qualification](sum-rules-and-qualification/README.md)
