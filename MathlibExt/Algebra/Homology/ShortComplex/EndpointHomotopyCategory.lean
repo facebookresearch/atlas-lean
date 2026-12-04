@@ -62,10 +62,10 @@ instance endpointHomotopic_congruence : Congruence (endpointHomotopic C c) where
       refine ⟨rfl, rfl, _root_.Homotopy.refl a.τ₂, ?_, ?_⟩
       · intro i j
         change S.f.f i ≫ 0 = 0
-        exact comp_zero _
+        exact CategoryTheory.Limits.comp_zero
       · intro i j
         change 0 ≫ T.g.f j = 0
-        exact zero_comp _
+        exact CategoryTheory.Limits.zero_comp
     · rintro a b ⟨h₁, h₃, h, hl, hr⟩
       refine ⟨h₁.symm, h₃.symm, h.symm, ?_, ?_⟩
       · intro i j

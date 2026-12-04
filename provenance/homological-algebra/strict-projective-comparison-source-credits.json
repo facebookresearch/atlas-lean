@@ -85,7 +85,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/ShortComplex/EndpointHomotopyCategory.lean",
-      "published_sha256": "3ea9d0446486eda37648e0e13d3e0229a1300188687e59b84cab2389d5354dcf",
+      "published_sha256": "c1defb87b7dbe848b54141bc49c280da8a791a601198e0214afec0eafa1860fa",
       "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
       "has_imported_legacy_origin_row": false
     },
