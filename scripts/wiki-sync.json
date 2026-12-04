@@ -105501,6 +105501,7 @@
 "MathlibExt.Probability.MarkovSemigroupProjective.orderMeasurableEquiv": "1de43f7c9d83bdba",
 "MathlibExt.Probability.MarkovSemigroupProjective.orderRestriction": "cb9ea482537ef300",
 "MathlibExt.Probability.MarkovSemigroupProjective.pathMeasure": "fbcdaf2f73b939eb",
+"MathlibExt.Probability.MarkovWordCollision.squaredTransition_pow_mulVec_one_bounds": "7a2d27916fa9b745",
 "MathlibExt.Probability.Martingale.AldousCondition": "f9407434fd0d7a2b",
 "MathlibExt.Probability.Martingale.SkorokhodSpace": "c1224f52d9a7c750",
 "MathlibExt.Probability.Martingale.SkorokhodSpace.constMul": "6c1fa71aac61281a",
