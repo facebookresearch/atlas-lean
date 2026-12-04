@@ -88,6 +88,16 @@ theorem generatedAugmentationAtZero (X : C) :
       (FibrantReplacementData.fromGeneration d).r.app X ≫ (rightZeroIso (fib d)).hom.app X :=
   ⟨augmentation_zero (cof d) X, coaugmentation_zero (fib d) X⟩
 
+-- Functor composition recovers the original Q and R maps without endpoint-specific lemmas.
+example {X Y : C} (f : X ⟶ Y) :
+    (FrameEndpoints.originalLeft (cof d)).map f =
+      FramingEndpoints.leftFree.map ((CofibrantReplacementData.fromGeneration d).Q.map f) ∧
+    (FrameEndpoints.originalRight (fib d)).map f =
+      (SimplicialObject.CofreeMatching.cofree 0).map
+        ((FibrantReplacementData.fromGeneration d).R.map f) := by
+  simp only [FrameEndpoints.originalLeft, FrameEndpoints.originalRight, Functor.comp_map]
+  exact ⟨rfl, rfl⟩
+
 -- Both full factor equations hold at every original coefficient and every degree.
 example (X : C) (n : SimplexCategory) :
     ((leftFactor (cof d)).i.app n).app X ≫ ((leftFactor (cof d)).p.app n).app X =
