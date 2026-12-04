@@ -39,8 +39,15 @@ and `z`. The information set after `a` has histories `(high, a)` and `(low, a)` 
 probabilities `1/4` and `1/6`; the unique Bayes-consistent belief there gives `(high, a)` weight
 `3/5` (the exercise: prior `1/3`, likelihoods `3/4` versus `1/4`). After `b` the weight on
 `(high, b)` is `1/7`. Message `z` is an impossible signal: its information set has zero reach,
-the Bayes condition is silent there, and the totalized quotient is not a belief. The assessment
-is a weak PBE exactly when the off-path belief at `z` gives `(high, z)` weight at most `1/2`.
+the Bayes condition is silent there, and the totalized quotient is not a belief. The receiver's
+response after `z` is prescribed by `rho` (reject), and Bayes' rule says nothing about the belief
+there; the assessment is a weak PBE exactly when the off-path belief at `z` gives `(high, z)`
+weight at most `1/2`, which is what makes the prescribed response optimal.
+
+Regressions at the end show what the sender-row hypothesis buys: unit-sum but signed rows can
+cancel to zero weight with no consistent assignment, or give positive evidence whose normalized
+update is not a distribution; and the perturbation helpers, which are total functions, can leave
+the probability range outside `0 < δ ≤ 1`, as at `δ = 3` with `q = (1, 0)`.
 -/
 
 @[expose] public section
@@ -48,6 +55,7 @@ is a weak PBE exactly when the off-path belief at `z` gives `(high, z)` weight a
 namespace MathlibExtTest.GameTheory.SignalingBeliefs
 
 open MathlibExt.GameTheory MathlibExt.Probability.Statistics.Bayesian SignalingGame
+open MathlibExt.Probability.FiniteDist
 
 /-- Each type's value of being accepted. -/
 noncomputable def acceptValue : Fin 2 → ℝ := ![3, 2]
@@ -169,7 +177,7 @@ theorem not_isBayesConsistentAt_a_prior : ¬ game.IsBayesConsistentAt sigma 0 ga
 
 /-- At `z` the totalized quotient is the zero function, not a belief. -/
 theorem not_isBelief_finitePosterior_z :
-    ¬ IsBelief (finitePosterior game.prior fun t => sigma t 2) :=
+    ¬ IsDist (finitePosterior game.prior fun t => sigma t 2) :=
   game.not_isBelief_finitePosterior_of_cellReach_eq_zero sigma cellReach_z
 
 /-- At `z` the Bayes condition is silent: a belief with full weight on `(high, z)` is
@@ -179,7 +187,7 @@ theorem isBayesConsistentAt_z (μ : Fin 2 → ℝ) : game.IsBayesConsistentAt si
 
 /-- The impossible signal has no Bayes posterior: consistent beliefs at `z` are not unique. -/
 theorem not_existsUnique_belief_z :
-    ¬ ∃! μ : Fin 2 → ℝ, IsBelief μ ∧ game.IsBayesConsistentAt sigma 2 μ := by
+    ¬ ∃! μ : Fin 2 → ℝ, IsDist μ ∧ game.IsBayesConsistentAt sigma 2 μ := by
   rintro ⟨μ, -, huniq⟩
   have h0 := huniq ![1, 0]
     ⟨⟨by intro t; fin_cases t <;> norm_num, by norm_num [Fin.sum_univ_two]⟩,
@@ -232,8 +240,9 @@ theorem receiver_z (q : Fin 2 → ℝ) : game.receiverValue (beliefs q 2) 2 0 = 
 /-! ### The equilibrium and its off-path boundary -/
 
 /-- The assessment is a weak PBE exactly when the off-path belief at `z` gives `(high, z)`
-weight at most `1/2`. -/
-theorem isWeakPBE_iff (q : Fin 2 → ℝ) (hq : IsBelief q) :
+weight at most `1/2`. Bayes' rule leaves the belief at `z` free; the bound is what makes the
+response prescribed there, reject, optimal. -/
+theorem isWeakPBE_iff (q : Fin 2 → ℝ) (hq : IsDist q) :
     game.IsWeakPBE sigma rho (beliefs q) ↔ q 0 ≤ 1 / 2 := by
   have hq1 : q 0 + q 1 = 1 := by simpa [Fin.sum_univ_two] using hq.2
   constructor
@@ -298,11 +307,12 @@ theorem high_no_mixed_deviation (σ' : Fin 2 → Fin 3 → ℝ)
 /-! ### On-path consistency versus limits of completely mixed strategies -/
 
 /-- **Likelihood identity.** For any `ε > 0` and any belief `q`, likelihoods proportional to
-`ε * q t / prior t` have Bayes posterior `q`. This is an algebraic identity: it does not say these
-numbers are probabilities (`tremble_weight_lt_one` needs `ε < 1/3`), an exact completely mixed
-tremble also needs `q` positive, and a boundary belief such as `(1, 0)` arises only as a limit
-(`trembleSigma` below). -/
-theorem finitePosterior_likelihood_div_prior (q : Fin 2 → ℝ) (hq : IsBelief q) (ε : ℝ)
+`ε * q t / prior t` have Bayes posterior `q`. This is an algebraic identity and says nothing about
+whether these numbers are probabilities; `tremble_weight_lt_one` guarantees that for
+`0 < ε < 1/3`. It does not by itself supply a sequence of completely mixed strategies:
+`trembleSigma` below builds one whose posteriors at `z` converge to `q`, boundary beliefs such as
+`(1, 0)` included. -/
+theorem finitePosterior_likelihood_div_prior (q : Fin 2 → ℝ) (hq : IsDist q) (ε : ℝ)
     (hε : 0 < ε) : (finitePosterior game.prior fun t => ε * (q t / game.prior t)) = q := by
   have hq1 : q 0 + q 1 = 1 := by simpa [Fin.sum_univ_two] using hq.2
   have hE : finiteEvidence game.prior (fun t => ε * (q t / game.prior t)) = ε := by
@@ -326,7 +336,7 @@ theorem sigma_pos_ab (t : Fin 2) : 0 < sigma t 0 ∧ 0 < sigma t 1 := by
   fin_cases t <;> norm_num [sigma]
 
 /-- With `0 < ε < 1/3` every likelihood `ε * q t / prior t` lies in `[0, 1)`. -/
-theorem tremble_weight_lt_one (q : Fin 2 → ℝ) (hq : IsBelief q) {ε : ℝ} (hε : 0 < ε)
+theorem tremble_weight_lt_one (q : Fin 2 → ℝ) (hq : IsDist q) {ε : ℝ} (hε : 0 < ε)
     (hε3 : ε < 1 / 3) (t : Fin 2) :
     0 ≤ ε * (q t / game.prior t) ∧ ε * (q t / game.prior t) < 1 := by
   have hp := prior_ge_third t
@@ -340,21 +350,24 @@ theorem tremble_weight_lt_one (q : Fin 2 → ℝ) (hq : IsBelief q) {ε : ℝ} (
   have := mul_le_mul_of_nonneg_left hdiv hε.le
   linarith
 
-/-- The positive mixture of an off-path belief `q` with the uniform belief. -/
+/-- The mixture `(1 - δ) q + δ · uniform`. This is a total function of any `q` and `δ`; it is
+guaranteed to be a positive belief when `q` is a belief and `0 < δ ≤ 1` (`isBelief_mixBelief`). -/
 noncomputable def mixBelief (q : Fin 2 → ℝ) (δ : ℝ) (t : Fin 2) : ℝ :=
   (1 - δ) * q t + δ / 2
 
-/-- The probability with which type `t` trembles to `z`. -/
+/-- The weight with which type `t` trembles to `z`. A total function; it is guaranteed to be a
+probability in `(0, 1)` when `q` is a belief and `0 < δ ≤ 1` (`trembleZ_pos_lt`). -/
 noncomputable def trembleZ (q : Fin 2 → ℝ) (δ : ℝ) (t : Fin 2) : ℝ :=
   δ / 4 * (mixBelief q δ t / game.prior t)
 
-/-- A completely mixed perturbation of `sigma`: type `t` sends `z` with probability
-`trembleZ q δ t` and otherwise follows `sigma`. -/
+/-- A perturbation of `sigma`: type `t` sends `z` with weight `trembleZ q δ t` and otherwise
+follows `sigma`. A total function; it is guaranteed to be a completely mixed sender strategy
+when `q` is a belief and `0 < δ ≤ 1` (`trembleSigma_completelyMixed`). -/
 noncomputable def trembleSigma (q : Fin 2 → ℝ) (δ : ℝ) (t : Fin 2) (m : Fin 3) : ℝ :=
   if m = 2 then trembleZ q δ t else (1 - trembleZ q δ t) * sigma t m
 
-theorem isBelief_mixBelief {q : Fin 2 → ℝ} (hq : IsBelief q) {δ : ℝ} (hδ : 0 < δ)
-    (hδ1 : δ ≤ 1) : IsBelief (mixBelief q δ) ∧ ∀ t, 0 < mixBelief q δ t := by
+theorem isBelief_mixBelief {q : Fin 2 → ℝ} (hq : IsDist q) {δ : ℝ} (hδ : 0 < δ)
+    (hδ1 : δ ≤ 1) : IsDist (mixBelief q δ) ∧ ∀ t, 0 < mixBelief q δ t := by
   have hq1 : q 0 + q 1 = 1 := by simpa [Fin.sum_univ_two] using hq.2
   have hpos : ∀ t, 0 < mixBelief q δ t := fun t => by
     unfold mixBelief; nlinarith [hq.1 t]
@@ -362,7 +375,7 @@ theorem isBelief_mixBelief {q : Fin 2 → ℝ} (hq : IsBelief q) {δ : ℝ} (hδ
   simp only [mixBelief, Fin.sum_univ_two]
   linear_combination (1 - δ) * hq1
 
-theorem trembleZ_pos_lt {q : Fin 2 → ℝ} (hq : IsBelief q) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+theorem trembleZ_pos_lt {q : Fin 2 → ℝ} (hq : IsDist q) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (t : Fin 2) : 0 < trembleZ q δ t ∧ trembleZ q δ t < 1 := by
   obtain ⟨hb, hpos⟩ := isBelief_mixBelief hq hδ hδ1
   have hw := tremble_weight_lt_one (mixBelief q δ) hb (ε := δ / 4) (by positivity)
@@ -371,7 +384,7 @@ theorem trembleZ_pos_lt {q : Fin 2 → ℝ} (hq : IsBelief q) {δ : ℝ} (hδ : 
   exact ⟨mul_pos (by positivity) (div_pos (hpos t) hp0), hw.2⟩
 
 /-- For `0 < δ ≤ 1` the perturbation is a completely mixed sender strategy. -/
-theorem trembleSigma_completelyMixed {q : Fin 2 → ℝ} (hq : IsBelief q) {δ : ℝ} (hδ : 0 < δ)
+theorem trembleSigma_completelyMixed {q : Fin 2 → ℝ} (hq : IsDist q) {δ : ℝ} (hδ : 0 < δ)
     (hδ1 : δ ≤ 1) : IsSenderStrategy (trembleSigma q δ) ∧ ∀ t m, 0 < trembleSigma q δ t m := by
   have hpos : ∀ t m, 0 < trembleSigma q δ t m := by
     intro t m
@@ -388,7 +401,7 @@ theorem trembleSigma_completelyMixed {q : Fin 2 → ℝ} (hq : IsBelief q) {δ :
   fin_cases t <;> simp [trembleSigma, sigma, Fin.sum_univ_three] <;> ring
 
 /-- Bayes' rule at `z` under the perturbation gives exactly the positive mixture. -/
-theorem finitePosterior_trembleSigma_z {q : Fin 2 → ℝ} (hq : IsBelief q) {δ : ℝ} (hδ : 0 < δ)
+theorem finitePosterior_trembleSigma_z {q : Fin 2 → ℝ} (hq : IsDist q) {δ : ℝ} (hδ : 0 < δ)
     (hδ1 : δ ≤ 1) :
     (finitePosterior game.prior fun t => trembleSigma q δ t 2) = mixBelief q δ := by
   simpa [trembleSigma, trembleZ] using
@@ -409,7 +422,7 @@ theorem tendsto_trembleSigma (q : Fin 2 → ℝ) (t : Fin 2) (m : Fin 3) :
 /-- The Bayes posteriors at `z` along the perturbations converge to the off-path belief `q`,
 including a boundary belief such as `(1, 0)`. Only the posterior at `z` and the strategies are
 shown to converge here; the on-path posteriors are not treated. -/
-theorem tendsto_finitePosterior_trembleSigma_z {q : Fin 2 → ℝ} (hq : IsBelief q) (t : Fin 2) :
+theorem tendsto_finitePosterior_trembleSigma_z {q : Fin 2 → ℝ} (hq : IsDist q) (t : Fin 2) :
     Filter.Tendsto (fun δ => finitePosterior game.prior (fun t => trembleSigma q δ t 2) t)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (q t)) := by
   have hev : ∀ᶠ δ in nhdsWithin 0 (Set.Ioi 0),
@@ -421,7 +434,8 @@ theorem tendsto_finitePosterior_trembleSigma_z {q : Fin 2 → ℝ} (hq : IsBelie
   exact Filter.Tendsto.congr' (Filter.EventuallyEq.symm hev)
     (h0 ▸ (hc.tendsto 0).mono_left nhdsWithin_le_nhds)
 
-/-- A game with a zero-prior type: type `1` has prior `0`, and message `1` is never sent. -/
+/-- A game with a zero-prior type: type `1` has prior `0`. It fixes the prior and payoffs only;
+the sender strategy is `zeroPriorSender`. -/
 noncomputable def zeroPriorGame : SignalingGame (Fin 2) (Fin 2) Unit where
   prior := ![1, 0]
   prior_nonneg := by intro t; fin_cases t <;> norm_num
@@ -429,7 +443,8 @@ noncomputable def zeroPriorGame : SignalingGame (Fin 2) (Fin 2) Unit where
   senderPayoff _ _ _ := 0
   receiverPayoff _ _ _ := 0
 
-/-- Both types send message `0`. -/
+/-- A sender strategy for `zeroPriorGame`: both types send message `0`, so message `1` is never
+sent. -/
 noncomputable def zeroPriorSender : Fin 2 → Fin 2 → ℝ := fun _ m => if m = 0 then 1 else 0
 
 theorem zeroPriorSender_isSenderStrategy : IsSenderStrategy zeroPriorSender :=
@@ -442,7 +457,7 @@ theorem zeroPrior_cellReach_one : zeroPriorGame.cellReach zeroPriorSender 1 = 0 
 
 /-- On-path consistency admits full weight on the zero-prior history `(1, 1)`. -/
 theorem zeroPrior_offPath_full_weight :
-    IsBelief ![0, 1] ∧ zeroPriorGame.IsBayesConsistentAt zeroPriorSender 1 ![0, 1] :=
+    IsDist ![0, 1] ∧ zeroPriorGame.IsBayesConsistentAt zeroPriorSender 1 ![0, 1] :=
   ⟨⟨by intro t; fin_cases t <;> norm_num, by norm_num [Fin.sum_univ_two]⟩,
     zeroPriorGame.isBayesConsistentAt_of_cellReach_eq_zero zeroPriorSender_isSenderStrategy
       zeroPrior_cellReach_one _⟩
@@ -455,5 +470,99 @@ theorem zeroPrior_completelyMixed_posterior (σ' : Fin 2 → Fin 2 → ℝ)
   have h0 := hpos 0 1
   funext t
   fin_cases t <;> simp [finitePosterior, finiteEvidence, zeroPriorGame, Fin.sum_univ_two, h0.ne']
+
+/-! ### Regressions: signed sender rows and a parameter outside the guaranteed range -/
+
+/-- Equal prior on two types, two messages, trivial payoffs; used with signed sender rows. -/
+noncomputable def signedGame : SignalingGame (Fin 2) (Fin 2) Unit where
+  prior := ![1 / 2, 1 / 2]
+  prior_nonneg := by intro t; fin_cases t <;> norm_num
+  sum_prior := by norm_num [Fin.sum_univ_two]
+  senderPayoff _ _ _ := 0
+  receiverPayoff _ _ _ := 0
+
+@[simp] theorem signedGame_prior : signedGame.prior = ![1 / 2, 1 / 2] := rfl
+
+/-- Rows `(1, 0)` and `(-1, 2)`: each sums to `1`, but the second has a negative entry. -/
+noncomputable def cancelRows : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![-1, 2]]
+
+theorem cancelRows_sum (t : Fin 2) : ∑ m, cancelRows t m = 1 := by
+  fin_cases t <;> norm_num [cancelRows, Fin.sum_univ_two]
+
+theorem not_isSenderStrategy_cancelRows : ¬ IsSenderStrategy cancelRows := fun h => by
+  have := (h 1).1 0
+  norm_num [cancelRows] at this
+
+/-- Signed cancellation: under the signed rows `cancelRows`, message `0` has total weight `0`. -/
+theorem cellReach_cancelRows : signedGame.cellReach cancelRows 0 = 0 := by
+  rw [cellReach_eq_finiteEvidence]
+  norm_num [finiteEvidence, cancelRows, Fin.sum_univ_two]
+
+/-- Under the signed rows `cancelRows`, the history `(0, 0)` has nonzero weight `1/2`, although
+its information set has total weight `0`. -/
+theorem reach_cancelRows : signedGame.reach cancelRows (0, 0) = 1 / 2 := by
+  norm_num [SignalingGame.reach, cancelRows]
+
+/-- Under the signed rows `cancelRows`, no assignment is Bayes consistent after message `0`, whose
+total weight is `0`: the silence of the zero-weight case needs valid sender rows. -/
+theorem not_exists_isBayesConsistentAt_cancelRows :
+    ¬ ∃ μ, signedGame.IsBayesConsistentAt cancelRows 0 μ := by
+  rintro ⟨μ, h⟩
+  have := h (0, 0) (mem_infoSet.2 rfl)
+  rw [cellReach_cancelRows, mul_zero, reach_cancelRows] at this
+  norm_num at this
+
+/-- Rows `(2, -1)` and `(-1, 2)`: each sums to `1`; the column of message `0` is `(2, -1)`. -/
+noncomputable def signedColumnRows : Fin 2 → Fin 2 → ℝ := ![![2, -1], ![-1, 2]]
+
+theorem signedColumnRows_sum (t : Fin 2) : ∑ m, signedColumnRows t m = 1 := by
+  fin_cases t <;> norm_num [signedColumnRows, Fin.sum_univ_two]
+
+/-- Message `0` has positive weight `1/2`. -/
+theorem cellReach_signedColumn : signedGame.cellReach signedColumnRows 0 = 1 / 2 := by
+  rw [cellReach_eq_finiteEvidence]
+  norm_num [finiteEvidence, signedColumnRows, Fin.sum_univ_two]
+
+theorem finitePosterior_signedColumn :
+    (finitePosterior signedGame.prior fun t => signedColumnRows t 0) = ![2, -1] := by
+  funext t
+  fin_cases t <;> norm_num [finitePosterior, finiteEvidence, signedColumnRows, Fin.sum_univ_two]
+
+/-- Positive evidence, but the normalized update is not a distribution. -/
+theorem not_isDist_finitePosterior_signedColumn :
+    ¬ IsDist (finitePosterior signedGame.prior fun t => signedColumnRows t 0) := by
+  rw [finitePosterior_signedColumn]
+  intro h
+  have := h.1 1
+  norm_num at this
+
+/-- The algebraic uniqueness still holds: `(2, -1)` is the only consistent assignment. -/
+theorem isBayesConsistentAt_signedColumn_iff (μ : Fin 2 → ℝ) :
+    signedGame.IsBayesConsistentAt signedColumnRows 0 μ ↔ μ = ![2, -1] := by
+  rw [isBayesConsistentAt_iff_eq_finitePosterior _ _ (by rw [cellReach_signedColumn]; norm_num),
+    finitePosterior_signedColumn]
+
+/-- An example outside `0 < δ ≤ 1`: at `δ = 3` and `q = (1, 0)` the mixture is `(-1/2, 3/2)`. -/
+theorem mixBelief_three : mixBelief ![1, 0] 3 = ![-1 / 2, 3 / 2] := by
+  funext t
+  fin_cases t <;> norm_num [mixBelief]
+
+/-- At `δ = 3` and `q = (1, 0)` the mixture is not a belief. -/
+theorem not_isDist_mixBelief_three : ¬ IsDist (mixBelief ![1, 0] 3) := by
+  rw [mixBelief_three]
+  intro h
+  have := h.1 0
+  norm_num at this
+
+/-- At `δ = 3` and `q = (1, 0)` the tremble weight of `high` is `-9/8`. -/
+theorem trembleZ_three : trembleZ ![1, 0] 3 0 = -9 / 8 := by
+  norm_num [trembleZ, mixBelief]
+
+/-- At `δ = 3` and `q = (1, 0)` the perturbation is not a sender strategy. -/
+theorem not_isSenderStrategy_trembleSigma_three : ¬ IsSenderStrategy (trembleSigma ![1, 0] 3) :=
+  fun h => by
+    have := (h 0).1 2
+    simp only [trembleSigma, ↓reduceIte, trembleZ_three] at this
+    norm_num at this
 
 end MathlibExtTest.GameTheory.SignalingBeliefs
