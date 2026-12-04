@@ -42,9 +42,9 @@ standing domain.
   changing any worth.
 * `shapleyFormula_eq_of_areInterchangeable`, `shapleyFormula_of_isDummy`: Shapley's formula
   satisfies the symmetry and dummy axioms.
-* `mobiusCoeff_unique`, `mobiusCoeff_unanimity`, `linearIndependent_unanimity`: the unanimity
-  games of the nonempty coalitions form a basis; the coefficients of `game_expansion` are
-  unique.
+* `mobiusCoeff_unique`, `mobiusCoeff_unanimity`, `linearIndependent_unanimity`: on a finite
+  player set, the unanimity games of the nonempty coalitions form a basis; the coefficients of
+  `game_expansion` are unique.
 * `eq_ite_of_smul_unanimity`: the payoffs of a scaled unanimity game are forced by efficiency,
   symmetry and the dummy axiom for that game alone.
 * `eq_shapleyFormula_of_additive`, `shapley_additive_characterization`: Proposition 293.1 of
@@ -80,8 +80,7 @@ variable {Player : Type*}
 
 /-- **Dummy player** (Osborne and Rubinstein 1994, p. 292). Player `i` is a dummy in the game
 `v` if its marginal contribution `v(S ∪ {i}) − v(S)` to every coalition `S` not containing `i`
-equals its standalone worth `v({i})`. Unlike a null player, a dummy may have nonzero standalone
-worth. -/
+equals its standalone worth `v({i})`. -/
 def IsDummy (v : CoopGame Player) (i : Player) : Prop :=
   ∀ S : Set Player, i ∉ S → v.charFun (insert i S) - v.charFun S = v.charFun {i}
 
@@ -250,11 +249,10 @@ theorem eq_of_sum_powerset_eq {f g : Finset Player → ℝ}
     rw [hrest] at hS
     exact add_right_cancel hS
 
-/-- **Uniqueness of unanimity coefficients.** If a game is a combination
-`∑_{T ≠ ∅} β_T • u_T` of the unanimity games of the nonempty coalitions, then each coefficient
-`β_T` is the Möbius coefficient of the game at `T`. Together with `game_expansion` this shows
-that the unanimity games of the nonempty coalitions form a basis of the space of games
-(Osborne and Rubinstein 1994, proof of Proposition 293.1). -/
+/-- **Uniqueness of unanimity coefficients.** On a finite player set, if a game is a combination
+`∑_{T ≠ ∅} β_T • u_T` of the unanimity games of the nonempty coalitions, then at every nonempty
+coalition `T` the coefficient `β_T` is the Möbius coefficient of the game at `T` (Osborne and
+Rubinstein 1994, proof of Proposition 293.1). -/
 theorem mobiusCoeff_unique {v : CoopGame Player} {β : Finset Player → ℝ}
     (h : v = ∑ T ∈ univ.powerset.filter (fun T => T ≠ ∅), β T • unanimity T)
     {T : Finset Player} (hT : T ≠ ∅) : β T = mobiusCoeff v T := by
@@ -539,8 +537,7 @@ theorem shapley_additive_characterization :
 /-- **Proposition 293.1 on cohesive games.** Osborne and Rubinstein assume throughout that games
 are cohesive. If the efficiency, SYM, DUM and additivity axioms are only required of cohesive
 games (additivity for pairs of cohesive games), a map from games to payoff profiles still agrees
-with Shapley's formula on every cohesive game. Shapley's formula satisfies these axioms, since
-it satisfies them on all games. -/
+with Shapley's formula on every cohesive game. -/
 theorem eq_shapleyFormula_of_additive_on_cohesive {ψ : CoopGame Player → Player → ℝ}
     (heff : ∀ v, IsCohesive v → ∑ i, ψ v i = v.charFun Set.univ)
     (hsym : ∀ v, IsCohesive v → ∀ i j, AreInterchangeable v i j → ψ v i = ψ v j)
