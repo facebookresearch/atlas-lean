@@ -202,7 +202,8 @@ theorem measurable_virtualPrize (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn
 theorem integrable_virtualPrize (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) (i : Fin n) :
     Integrable (virtualPrize f h hf1 i) (Measure.pi (valueLaw f (fun _ => 0) h)) := by
-  have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
+  have : ∀ j, IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) := fun j =>
+    isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1 j)
   obtain ⟨C, hC⟩ := exists_abs_score_le (hf1 := hf1) hh hfc hfpos i
   refine Integrable.of_bound (measurable_virtualPrize hh hfc hfpos i).aestronglyMeasurable C
     (ae_of_all _ fun t => ?_)
@@ -213,7 +214,8 @@ theorem integrable_virtualPrize (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn
 theorem iIndepFun_virtualPrize (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) :
     iIndepFun (virtualPrize f h hf1) (Measure.pi (valueLaw f (fun _ => 0) h)) := by
-  have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
+  have : ∀ j, IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) := fun j =>
+    isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1 j)
   exact iIndepFun_pi (X := fun i z => max (score f h hf1 i z) 0) fun i =>
     ((continuous_score hh hfc hfpos i).measurable.max measurable_const).aemeasurable
 
@@ -311,9 +313,11 @@ theorem integrable_sequentialPostedPrice_alloc_update (hh : ∀ i, 0 < h i)
     (i : Fin n) (s : ℝ) :
     Integrable (fun t => (sequentialPostedPrice σ p).alloc (update t i s) i)
       (Measure.pi (valueLaw f (fun _ => 0) h)) := by
-  have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
+  have : ∀ j, IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) := fun j =>
+    isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1 j)
+  have hu : Measurable fun t : Fin n → ℝ => update t i s := measurable_update_left
   refine Integrable.of_bound ((measurable_sequentialPostedPrice_alloc σ p i).comp
-    (measurable_update_const i s)).aestronglyMeasurable 1 (ae_of_all _ fun t => ?_)
+    hu).aestronglyMeasurable 1 (ae_of_all _ fun t => ?_)
   have hz := sequentialPostedPrice_alloc_mem_Icc σ p (update t i s) i
   rw [Real.norm_eq_abs]
   exact abs_le.2 ⟨by linarith [hz.1], hz.2⟩
@@ -325,9 +329,11 @@ theorem integrable_sequentialPostedPrice_pay_update (hh : ∀ i, 0 < h i)
     (i : Fin n) (s : ℝ) :
     Integrable (fun t => (sequentialPostedPrice σ p).pay (update t i s) i)
       (Measure.pi (valueLaw f (fun _ => 0) h)) := by
-  have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
+  have : ∀ j, IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) := fun j =>
+    isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1 j)
+  have hu : Measurable fun t : Fin n → ℝ => update t i s := measurable_update_left
   refine Integrable.of_bound ((measurable_sequentialPostedPrice_pay (σ := σ) (p := p) (i := i)).comp
-    (measurable_update_const i s)).aestronglyMeasurable |p i| (ae_of_all _ fun t => ?_)
+    hu).aestronglyMeasurable |p i| (ae_of_all _ fun t => ?_)
   rw [Real.norm_eq_abs]
   exact abs_sequentialPostedPrice_pay_le σ p (update t i s) i
 
@@ -397,7 +403,8 @@ theorem isFeasibleBICIR_sequentialPostedPrice (hh : ∀ i, 0 < h i)
   alloc_mem t := solidSimplex_eq_feasibleSet ▸
     sequentialPostedPrice_alloc_mem (σ := σ) (p := p) (b := t)
   integrable_pay := by
-    have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
+    have : ∀ j, IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) := fun j =>
+      isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1 j)
     exact integrable_sequentialPostedPrice_pay (valueLaw f (fun _ => 0) h) (σ := σ) (p := p)
   integrable_pay_update i s _ :=
     integrable_sequentialPostedPrice_pay_update hh hfc hfpos hf1 σ p i s
@@ -508,7 +515,8 @@ theorem half_integral_sum_optimalPay_le_sequentialPostedPriceRevenue (hh : ∀ i
     (σ : Equiv.Perm (Fin n)) :
     (∫ t, ∑ i, optimalPay f h hf1 t i ∂(Measure.pi (valueLaw f (fun _ => 0) h))) / 2 ≤
       sequentialPostedPriceRevenue (valueLaw f (fun _ => 0) h) σ (prophetPrice f h hf1) := by
-  have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
+  have : ∀ j, IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) := fun j =>
+    isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1 j)
   have hrev0 : 0 ≤ sequentialPostedPriceRevenue (valueLaw f (fun _ => 0) h) σ
       (prophetPrice f h hf1) :=
     sequentialPostedPriceRevenue_nonneg _ (σ := σ) (prophetPrice_nonneg hh)

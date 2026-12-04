@@ -182,7 +182,8 @@ private theorem virtualPrize_fH_le (i : Fin 2) (t : Fin 2 → ℝ) :
 private theorem prophetCutoff_fH_mem :
     (∫ t, Finset.univ.sup' Finset.univ_nonempty (fun i => virtualPrize fH hH fH_one i t)
       ∂(Measure.pi (valueLaw fH (fun _ => 0) hH))) / 2 ∈ Icc (0 : ℝ) 1 := by
-  have := isProbabilityMeasure_valueLaw_zero fH hH hH_pos fH_cont fH_pos fH_one
+  have : ∀ j, IsProbabilityMeasure (valueLaw fH (fun _ => 0) hH j) := fun j =>
+    isProbabilityMeasure_valueLaw (hH_pos j) (fH_cont j) (fH_pos j) (fH_one j)
   have h0 : 0 ≤ ∫ t, Finset.univ.sup' Finset.univ_nonempty (fun i => virtualPrize fH hH fH_one i t)
       ∂(Measure.pi (valueLaw fH (fun _ => 0) hH)) :=
     integral_nonneg fun t => (le_max_right _ _).trans
