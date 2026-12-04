@@ -8,17 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Algebra.BigOperators.Ring.List
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Algebra.Order.Field.Basic
-public import Mathlib.Data.Finset.Max
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Field.Defs
+public import Mathlib.Algebra.Order.Ring.Defs
 public import Mathlib.Data.Fintype.Powerset
-public import Mathlib.Tactic.GCongr
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.Ring.List
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Finset.Max
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -41,18 +45,23 @@ The candidates are `0` and the values themselves, scanned in list order, ties ke
 candidate (`bestPrice`); `itemRevenue_le_bestPrice` shows the result beats every price, not just
 every candidate. Both orientations, `S` and its complement, are priced this way, and the one
 with higher revenue on the whole market is returned, `S` on a tie (`chosenPrices`). The cut is
-uniform over all subsets of `V`, the law of independent fair coins; `card_filter_mem_mul_two`
-and `card_filter_mem_not_mem_mul_four` are the probabilities `1/2` and `1/4` the proof uses.
+uniform over all subsets of `V`, the law of independent fair coins; the probabilities `1/2` and
+`1/4` the proof uses appear in `sum_localShare_single_mul_two` and `sum_localShare_pair_mul_four`.
 
-`revenue_le_four_mul_expectedRevenue` proves that for every nonnegative item price vector `q`,
-`revenue q ≤ 4 * E[revenue of the returned prices]`. It is a revenue guarantee against every
+`revenue_le_four_mul_expectedRevenue`, a variant of the source's Theorem 3.1, proves that for
+every nonnegative item price vector `q`, `revenue q ≤ 4 * E[revenue of the returned prices]`.
+The variant fixes choices the source leaves open or makes differently: `0` is a candidate price
+and ties go to the earlier candidate in list order, and the orientation is selected by revenue on
+the whole market, edges with both ends on one side included, whereas the source ignores those
+edges when it runs its bipartite algorithm. It is a revenue guarantee against every
 item price vector, hence against an optimal one, assumed neither to exist nor to be known. It
 says nothing about welfare, and the algorithm prices known values: it is not a truthful
 mechanism when the values are reports.
 
 M.-F. Balcan and A. Blum, “Approximation algorithms and online mechanisms for item pricing”,
 *Theory of Computing* 3 (2007), 179–195, §2 (model) and §3, Theorem 3.1 (graph vertex pricing:
-a random partition into a priced side and a zero-price side gives a factor-4 approximation).
+a random partition into a priced side and a zero-price side gives a factor-4 approximation);
+footnote 4 and §5 for nonnegative prices.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing
@@ -171,7 +180,7 @@ end Algorithm
 
 /-! ### Sums over lists -/
 
-theorem finset_sum_list_comm {α β M : Type*} [AddCommMonoid M] (s : Finset α) (l : List β)
+private theorem finset_sum_list_comm {α β M : Type*} [AddCommMonoid M] (s : Finset α) (l : List β)
     (F : α → β → M) :
     ∑ a ∈ s, (l.map (F a)).sum = (l.map fun b ↦ ∑ a ∈ s, F a b).sum := by
   induction l with
@@ -190,26 +199,26 @@ theorem itemPayment_nonneg {x : K} (v : K) (hx : 0 ≤ x) : 0 ≤ itemPayment x 
   · exact hx
   · exact le_rfl
 
-theorem itemRevenue_le_bestStep_left (vs : List K) (b x : K) :
+private theorem itemRevenue_le_bestStep_left (vs : List K) (b x : K) :
     itemRevenue vs b ≤ itemRevenue vs (bestStep vs b x) := by
   unfold bestStep
   split_ifs with h
   · exact h.le
   · exact le_rfl
 
-theorem itemRevenue_le_bestStep_right (vs : List K) (b x : K) :
+private theorem itemRevenue_le_bestStep_right (vs : List K) (b x : K) :
     itemRevenue vs x ≤ itemRevenue vs (bestStep vs b x) := by
   unfold bestStep
   split_ifs with h
   · exact le_rfl
   · exact not_lt.1 h
 
-theorem le_foldl_bestStep (vs : List K) :
+private theorem le_foldl_bestStep (vs : List K) :
     ∀ (l : List K) (b : K), itemRevenue vs b ≤ itemRevenue vs (l.foldl (bestStep vs) b)
   | [], _ => le_rfl
   | x :: l, b => (itemRevenue_le_bestStep_left vs b x).trans (le_foldl_bestStep vs l _)
 
-theorem mem_le_foldl_bestStep (vs : List K) :
+private theorem mem_le_foldl_bestStep (vs : List K) :
     ∀ (l : List K) (b : K), ∀ x ∈ l, itemRevenue vs x ≤ itemRevenue vs (l.foldl (bestStep vs) b)
   | [], _, x, hx => by simp at hx
   | y :: l, b, x, hx => by
@@ -217,7 +226,7 @@ theorem mem_le_foldl_bestStep (vs : List K) :
     · exact (itemRevenue_le_bestStep_right vs b x).trans (le_foldl_bestStep vs l _)
     · exact mem_le_foldl_bestStep vs l _ x hx
 
-theorem foldl_bestStep_mem (vs : List K) :
+private theorem foldl_bestStep_mem (vs : List K) :
     ∀ (l : List K) (b : K), l.foldl (bestStep vs) b = b ∨ l.foldl (bestStep vs) b ∈ l
   | [], _ => Or.inl rfl
   | x :: l, b => by
@@ -233,7 +242,7 @@ theorem foldl_bestStep_mem (vs : List K) :
 theorem bestPrice_eq_zero_or_mem (vs : List K) : bestPrice vs = 0 ∨ bestPrice vs ∈ vs :=
   foldl_bestStep_mem vs vs 0
 
-theorem itemRevenue_zero (vs : List K) : itemRevenue vs 0 = 0 := by
+private theorem itemRevenue_zero (vs : List K) : itemRevenue vs 0 = 0 := by
   have h : itemPayment (0 : K) = fun _ ↦ 0 := by
     funext v
     simp [itemPayment]
@@ -241,27 +250,19 @@ theorem itemRevenue_zero (vs : List K) : itemRevenue vs 0 = 0 := by
 
 variable [IsStrictOrderedRing K]
 
-theorem list_sum_map_le {α : Type*} {l : List α} {f g : α → K} (h : ∀ a ∈ l, f a ≤ g a) :
-    (l.map f).sum ≤ (l.map g).sum := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.map_cons, List.sum_cons]
-    exact add_le_add (h a (by simp)) (ih fun b hb ↦ h b (by simp [hb]))
-
 theorem itemRevenue_nonneg (vs : List K) {x : K} (hx : 0 ≤ x) : 0 ≤ itemRevenue vs x := by
   unfold itemRevenue
   exact List.sum_nonneg fun y hy ↦ by
     obtain ⟨v, -, rfl⟩ := List.mem_map.1 hy
     exact itemPayment_nonneg v hx
 
-theorem itemRevenue_le_zero_price (vs : List K) {x : K} (hx : x ≤ 0) :
+private theorem itemRevenue_le_zero_price (vs : List K) {x : K} (hx : x ≤ 0) :
     itemRevenue vs x ≤ itemRevenue vs 0 :=
-  list_sum_map_le fun v _ ↦ by
+  List.sum_le_sum fun v _ ↦ by
     unfold itemPayment
     split_ifs <;> linarith
 
-theorem foldl_bestStep_nonneg (vs : List K) :
+private theorem foldl_bestStep_nonneg (vs : List K) :
     ∀ (l : List K) (b : K), 0 ≤ b → 0 ≤ l.foldl (bestStep vs) b
   | [], _, hb => hb
   | x :: l, b, hb => by
@@ -293,7 +294,7 @@ theorem itemRevenue_le_bestPrice (vs : List K) (q : K) :
     have hm : m ∈ s := Finset.min'_mem s hs
     simp only [s, Finset.mem_filter, List.mem_toFinset] at hm
     have hle : itemRevenue vs q ≤ itemRevenue vs m := by
-      apply list_sum_map_le
+      apply List.sum_le_sum
       intro v hv
       unfold itemPayment
       by_cases hqv : q ≤ v
@@ -306,7 +307,7 @@ theorem itemRevenue_le_bestPrice (vs : List K) (q : K) :
         · exact le_rfl
     exact hle.trans (mem_le_foldl_bestStep vs vs 0 m hm.1)
   · have hz : itemRevenue vs q ≤ itemRevenue vs 0 := by
-      apply list_sum_map_le
+      apply List.sum_le_sum
       intro v hv
       have hqv : ¬q ≤ v := fun hqv ↦ hs ⟨v, by simp [s, hv, hqv]⟩
       simp [itemPayment, hqv]
@@ -321,18 +322,18 @@ section Cut
 variable {V : Type*} [DecidableEq V]
 
 /-- Flip membership of `x`. -/
-def toggle (x : V) (S : Finset V) : Finset V :=
+private def toggle (x : V) (S : Finset V) : Finset V :=
   if x ∈ S then S.erase x else insert x S
 
-theorem mem_toggle_self (x : V) (S : Finset V) : x ∈ toggle x S ↔ x ∉ S := by
+private theorem mem_toggle_self (x : V) (S : Finset V) : x ∈ toggle x S ↔ x ∉ S := by
   unfold toggle
   split_ifs with h <;> simp [h]
 
-theorem mem_toggle_of_ne {x y : V} (h : y ≠ x) (S : Finset V) : y ∈ toggle x S ↔ y ∈ S := by
+private theorem mem_toggle_of_ne {x y : V} (h : y ≠ x) (S : Finset V) : y ∈ toggle x S ↔ y ∈ S := by
   unfold toggle
   split_ifs <;> simp [h]
 
-theorem toggle_toggle (x : V) (S : Finset V) : toggle x (toggle x S) = S := by
+private theorem toggle_toggle (x : V) (S : Finset V) : toggle x (toggle x S) = S := by
   ext y
   by_cases h : y = x
   · subst h
@@ -342,7 +343,7 @@ theorem toggle_toggle (x : V) (S : Finset V) : toggle x (toggle x S) = S := by
 variable [Fintype V]
 
 /-- Half of the sets satisfying a toggle-invariant predicate contain `x`, half do not. -/
-theorem card_filter_toggle (P : Finset V → Prop) [DecidablePred P] (x : V)
+private theorem card_filter_toggle (P : Finset V → Prop) [DecidablePred P] (x : V)
     (hP : ∀ S, P (toggle x S) ↔ P S) :
     #(univ.filter fun S ↦ P S ∧ x ∈ S) * 2 = #(univ.filter P) ∧
       #(univ.filter fun S ↦ P S ∧ x ∉ S) * 2 = #(univ.filter P) := by
@@ -363,13 +364,13 @@ theorem card_filter_toggle (P : Finset V → Prop) [DecidablePred P] (x : V)
   omega
 
 /-- A uniform cut contains a given vertex with probability `1/2`. -/
-theorem card_filter_mem_mul_two (x : V) :
+private theorem card_filter_mem_mul_two (x : V) :
     #(univ.filter fun S : Finset V ↦ x ∈ S) * 2 = 2 ^ Fintype.card V := by
   have h := (card_filter_toggle (fun _ : Finset V ↦ True) x (fun _ ↦ Iff.rfl)).1
   simpa [Finset.filter_true, Fintype.card_finset] using h
 
 /-- A uniform cut puts `x` inside and `y ≠ x` outside with probability `1/4`. -/
-theorem card_filter_mem_not_mem_mul_four {x y : V} (hxy : x ≠ y) :
+private theorem card_filter_mem_not_mem_mul_four {x y : V} (hxy : x ≠ y) :
     #(univ.filter fun S : Finset V ↦ x ∈ S ∧ y ∉ S) * 4 = 2 ^ Fintype.card V := by
   have h := (card_filter_toggle (fun S : Finset V ↦ x ∈ S) y
     (fun S ↦ mem_toggle_of_ne hxy S)).2
@@ -413,7 +414,7 @@ theorem localShare_pair (S : Finset V) (p : V → K) {x y : V} (hxy : x ≠ y) (
     Finset.sum_ite_eq]
   by_cases hx : x ∈ S <;> by_cases hy : y ∈ S <;> simp [hx, hy]
 
-theorem itemRevenue_localValues (I : List (Customer V K)) (S : Finset V) (u : V) (x : K) :
+private theorem itemRevenue_localValues (I : List (Customer V K)) (S : Finset V) (u : V) (x : K) :
     itemRevenue (localValues I S u) x =
       (I.map fun c ↦ if isLocal S u c then itemPayment x c.value else 0).sum := by
   induction I with
@@ -431,7 +432,7 @@ theorem itemRevenue_localValues (I : List (Customer V K)) (S : Finset V) (u : V)
       rw [hl, ih]
       simp [h]
 
-theorem sum_itemRevenue_localValues (I : List (Customer V K)) (S : Finset V) (p : V → K) :
+private theorem sum_itemRevenue_localValues (I : List (Customer V K)) (S : Finset V) (p : V → K) :
     ∑ u ∈ S, itemRevenue (localValues I S u) (p u) = (I.map (localShare S p)).sum := by
   simp only [itemRevenue_localValues]
   exact finset_sum_list_comm S I fun u c ↦ if isLocal S u c then itemPayment (p u) c.value else 0
@@ -446,15 +447,52 @@ theorem revenue_sidePrices_le_cutRevenue (I : List (Customer V K)) (S : Finset V
   · exact le_rfl
 
 omit [LinearOrder K] in
-theorem sum_univ_ite_mem_not_mem (x y : V) (a : K) :
+private theorem sum_univ_ite_mem_not_mem (x y : V) (a : K) :
     ∑ S : Finset V, (if x ∈ S ∧ y ∉ S then a else 0) =
       #(univ.filter fun S : Finset V ↦ x ∈ S ∧ y ∉ S) * a := by
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
 
 omit [LinearOrder K] in
-theorem sum_univ_ite_mem (x : V) (a : K) :
+private theorem sum_univ_ite_mem (x : V) (a : K) :
     ∑ S : Finset V, (if x ∈ S then a else 0) = #(univ.filter fun S : Finset V ↦ x ∈ S) * a := by
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+
+/-- Summed over all cuts, a singleton customer is credited exactly its payment at the price of
+its item on half of them. -/
+theorem sum_localShare_single_mul_two (q : V → K) (x : V) (v : K) :
+    (∑ S : Finset V, localShare S q ⟨.single x, v⟩) * 2 =
+      2 ^ Fintype.card V * itemPayment (q x) v := by
+  simp only [localShare_single, sum_univ_ite_mem]
+  have hc : (#(univ.filter fun S : Finset V ↦ x ∈ S) : K) * 2 = 2 ^ Fintype.card V := by
+    have h := congrArg (fun n : ℕ ↦ (n : K)) (card_filter_mem_mul_two (V := V) x)
+    push_cast at h
+    exact h
+  rw [← hc]
+  ring
+
+/-- Summed over all cuts, an edge customer is credited the single-item payment at each
+endpoint's price on a quarter of them. -/
+theorem sum_localShare_pair_mul_four (q : V → K) {x y : V} (hxy : x ≠ y) (v : K) :
+    (∑ S : Finset V, localShare S q ⟨.pair x y hxy, v⟩) * 4 =
+      2 ^ Fintype.card V * (itemPayment (q x) v + itemPayment (q y) v) := by
+  simp only [localShare_pair, Finset.sum_add_distrib, sum_univ_ite_mem_not_mem]
+  have h1 : (#(univ.filter fun S : Finset V ↦ x ∈ S ∧ y ∉ S) : K) * 4 =
+      2 ^ Fintype.card V := by
+    have h := congrArg (fun n : ℕ ↦ (n : K)) (card_filter_mem_not_mem_mul_four (V := V) hxy)
+    push_cast at h
+    exact h
+  have h2 : (#(univ.filter fun S : Finset V ↦ y ∈ S ∧ x ∉ S) : K) * 4 =
+      2 ^ Fintype.card V := by
+    have h := congrArg (fun n : ℕ ↦ (n : K))
+      (card_filter_mem_not_mem_mul_four (V := V) (Ne.symm hxy))
+    push_cast at h
+    exact h
+  calc ((#(univ.filter fun S : Finset V ↦ x ∈ S ∧ y ∉ S) : K) * itemPayment (q x) v +
+        (#(univ.filter fun S : Finset V ↦ y ∈ S ∧ x ∉ S) : K) * itemPayment (q y) v) * 4
+      = (#(univ.filter fun S : Finset V ↦ x ∈ S ∧ y ∉ S) : K) * 4 * itemPayment (q x) v +
+          (#(univ.filter fun S : Finset V ↦ y ∈ S ∧ x ∉ S) : K) * 4 * itemPayment (q y) v := by
+        ring
+    _ = _ := by rw [h1, h2]; ring
 
 /-- The expectation is the average over the uniform law on cuts. -/
 theorem expectedRevenue_eq_sum (I : List (Customer V K)) :
@@ -527,7 +565,7 @@ theorem sum_localShare_le_revenue_sidePrices (I : List (Customer V K)) (S : Fins
           exact itemRevenue_le_bestPrice _ _
     _ = (I.map (localShare S (sidePrices I S))).sum := sum_itemRevenue_localValues ..
     _ ≤ revenue I (sidePrices I S) :=
-        list_sum_map_le fun c _ ↦ localShare_le_payment (sidePrices_nonneg I S)
+        List.sum_le_sum fun c _ ↦ localShare_le_payment (sidePrices_nonneg I S)
           (fun _ hu ↦ sidePrices_of_not_mem I hu) c
 
 variable [Fintype V]
@@ -546,60 +584,52 @@ theorem pow_mul_payment_le_sum_localShare {q : V → K} (hq : ∀ u, 0 ≤ q u) 
   obtain ⟨d, v⟩ := c
   cases d with
   | single x =>
-    simp only [localShare_single, sum_univ_ite_mem]
-    have hcK : (#(univ.filter fun S : Finset V ↦ x ∈ S) : K) * 2 = 2 ^ Fintype.card V := by
-      exact_mod_cast card_filter_mem_mul_two (V := V) x
+    have h := sum_localShare_single_mul_two q x v
     have hpay : payment q ⟨.single x, v⟩ = itemPayment (q x) v := rfl
+    have hnn := mul_nonneg hpow (itemPayment_nonneg v (hq x))
     rw [hpay]
-    have hnn := itemPayment_nonneg v (hq x)
-    nlinarith
+    linarith
   | pair x y hxy =>
-    simp only [localShare_pair, Finset.sum_add_distrib, sum_univ_ite_mem_not_mem]
-    have h1K : (#(univ.filter fun S : Finset V ↦ x ∈ S ∧ y ∉ S) : K) * 4 =
-        2 ^ Fintype.card V := by
-      exact_mod_cast card_filter_mem_not_mem_mul_four (V := V) hxy
-    have h2K : (#(univ.filter fun S : Finset V ↦ y ∈ S ∧ x ∉ S) : K) * 4 =
-        2 ^ Fintype.card V := by
-      exact_mod_cast card_filter_mem_not_mem_mul_four (V := V) (Ne.symm hxy)
+    have h := sum_localShare_pair_mul_four q hxy v
     have hpay : payment q ⟨.pair x y hxy, v⟩ ≤ itemPayment (q x) v + itemPayment (q y) v := by
       change (if q x + q y ≤ v then q x + q y else 0) ≤ _
       unfold itemPayment
       split_ifs <;> linarith [hq x, hq y]
     have hmul := mul_le_mul_of_nonneg_left hpay hpow
-    have e : 4 * ((#(univ.filter fun S : Finset V ↦ x ∈ S ∧ y ∉ S) : K) * itemPayment (q x) v +
-        (#(univ.filter fun S : Finset V ↦ y ∈ S ∧ x ∉ S) : K) * itemPayment (q y) v) =
-        (#(univ.filter fun S : Finset V ↦ x ∈ S ∧ y ∉ S) : K) * 4 * itemPayment (q x) v +
-          (#(univ.filter fun S : Finset V ↦ y ∈ S ∧ x ∉ S) : K) * 4 * itemPayment (q y) v := by
-      ring
-    rw [e, h1K, h2K]
     linarith
 
-/-- Summed over all `2 ^ |V|` cuts: `2 ^ |V| * revenue q ≤ 4 * ∑ S, cutRevenue S`. -/
-theorem pow_mul_revenue_le_four_mul_sum_cutRevenue (I : List (Customer V K)) {q : V → K}
-    (hq : ∀ u, 0 ≤ q u) :
-    2 ^ Fintype.card V * revenue I q ≤ 4 * ∑ S : Finset V, cutRevenue I S := by
-  calc 2 ^ Fintype.card V * revenue I q
-      = (I.map fun c ↦ 2 ^ Fintype.card V * payment q c).sum := by
-        rw [revenue, List.sum_map_mul_left]
-    _ ≤ (I.map fun c ↦ 4 * ∑ S : Finset V, localShare S q c).sum :=
-        list_sum_map_le fun c _ ↦ pow_mul_payment_le_sum_localShare hq c
-    _ = 4 * ∑ S : Finset V, (I.map (localShare S q)).sum := by
-        rw [List.sum_map_mul_left, finset_sum_list_comm]
-    _ ≤ 4 * ∑ S : Finset V, cutRevenue I S := by
-        gcongr with S
-        exact (sum_localShare_le_revenue_sidePrices I S q).trans
-          (revenue_sidePrices_le_cutRevenue I S)
-
-/-- **Balcan–Blum, Theorem 3.1.** For every nonnegative item price vector `q`, in particular an
-optimal one, the expected revenue of the random-cut algorithm is at least a quarter of the
-revenue of `q`. -/
-theorem revenue_le_four_mul_expectedRevenue (I : List (Customer V K)) {q : V → K}
-    (hq : ∀ u, 0 ≤ q u) : revenue I q ≤ 4 * expectedRevenue I := by
-  have h := pow_mul_revenue_le_four_mul_sum_cutRevenue I hq
+/-- The averaging step behind the guarantee: if, for every customer, `a` times its credited
+shares summed over all cuts covers `2 ^ |V|` times its payment under `q`, then the expected
+revenue is at least `revenue q / a`. -/
+theorem revenue_le_mul_expectedRevenue_of_credit (I : List (Customer V K)) {q : V → K} {a : K}
+    (ha : 0 ≤ a)
+    (h : ∀ c ∈ I, 2 ^ Fintype.card V * payment q c ≤ a * ∑ S : Finset V, localShare S q c) :
+    revenue I q ≤ a * expectedRevenue I := by
+  have hsum : 2 ^ Fintype.card V * revenue I q ≤ a * ∑ S : Finset V, cutRevenue I S := by
+    calc 2 ^ Fintype.card V * revenue I q
+        = (I.map fun c ↦ 2 ^ Fintype.card V * payment q c).sum := by
+          rw [revenue, List.sum_map_mul_left]
+      _ ≤ (I.map fun c ↦ a * ∑ S : Finset V, localShare S q c).sum := List.sum_le_sum h
+      _ = a * ∑ S : Finset V, (I.map (localShare S q)).sum := by
+          rw [List.sum_map_mul_left, finset_sum_list_comm]
+      _ ≤ a * ∑ S : Finset V, cutRevenue I S := by
+          gcongr with S
+          exact (sum_localShare_le_revenue_sidePrices I S q).trans
+            (revenue_sidePrices_le_cutRevenue I S)
   have hpos : (0 : K) < 2 ^ Fintype.card V := by positivity
   unfold expectedRevenue
   rw [mul_div_assoc', le_div_iff₀ hpos]
   linarith
+
+/-- **A variant of Balcan–Blum, Theorem 3.1.** For every nonnegative item price vector `q`, in
+particular an optimal one, the expected revenue of the random-cut algorithm is at least a
+quarter of the revenue of `q`. The algorithm adds the candidate `0`, breaks ties toward the
+earlier candidate, and selects the orientation by revenue on the whole market, edges inside one
+side included; the source ignores those edges when running its bipartite algorithm. -/
+theorem revenue_le_four_mul_expectedRevenue (I : List (Customer V K)) {q : V → K}
+    (hq : ∀ u, 0 ≤ q u) : revenue I q ≤ 4 * expectedRevenue I :=
+  revenue_le_mul_expectedRevenue_of_credit I (by norm_num) fun c _ ↦
+    pow_mul_payment_le_sum_localShare hq c
 
 /-- The guarantee in the form `revenue q / 4 ≤ E[revenue]`. -/
 theorem revenue_div_four_le_expectedRevenue (I : List (Customer V K)) {q : V → K}
