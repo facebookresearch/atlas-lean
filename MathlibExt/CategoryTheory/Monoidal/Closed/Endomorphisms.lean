@@ -31,7 +31,7 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
 /-- For a closed object `X`, the monoid object `[X, X]` with unit
 `MonoidalClosed.id X` and multiplication `MonoidalClosed.comp X X X`. -/
-@[simps X]
+@[simps X, implicit_reducible]
 def endMon (X : C) [Closed X] : Mon C where
   X := (ihom X).obj X
   mon :=

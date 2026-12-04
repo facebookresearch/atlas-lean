@@ -8,9 +8,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Monoidal.Closed.Endomorphisms
+public import MathlibExt.CategoryTheory.Monoidal.Closed.InternalHomCoordinates
 public import MathlibExt.CategoryTheory.Monoidal.Internal.FunctorCategoryGrp
 public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
 public import Mathlib.Algebra.Category.Grp.Adjunctions
+public import Mathlib.CategoryTheory.Sites.Subcanonical
 
 /-!
 # Units of internal monoid sheaves and automorphism sheaves
@@ -19,7 +21,14 @@ For any site `J` and value universe `w`, the units of a monoid sheaf form a
 sheaf of groups. Taking units of the internal endomorphism monoid gives the
 sheaf of invertible generalized endomorphisms. The latter requires only the
 chosen closed structure of its one object; callers with `MonoidalClosed`
-on their sheaf category can use it directly. No subcanonicity is used.
+on their sheaf category can use it directly. No subcanonicity is used except
+in the explicit Yoneda-coordinate section.
+
+The monoidal structure is the full-subcategory structure
+`ObjectProperty.fullMonoidalSubcategory` used by Mathlib's `Sites/CartesianClosed`.
+`cartesianMonoidal` retains Mathlib's chosen terminal object, products, and
+projections and gives this same monoidal superclass to the Cartesian structure
+needed by native group objects. No alternative internal Hom is selected.
 -/
 
 @[expose] public section
@@ -35,8 +44,14 @@ universe w v u
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-local instance : MonoidalCategory (Sheaf J (Type w)) :=
-  (inferInstance : CartesianMonoidalCategory (Sheaf J (Type w))).toMonoidalCategory
+/-- On `Sheaf J (Type w)`, retain the native chosen terminal object, products,
+and projections, with monoidal superclass `ObjectProperty.fullMonoidalSubcategory`,
+the structure used by the chosen closed internal Homs. -/
+abbrev cartesianMonoidal : CartesianMonoidalCategory (Sheaf J (Type w)) :=
+  { (inferInstance : CartesianMonoidalCategory (Sheaf J (Type w))) with
+    toMonoidalCategory := ObjectProperty.fullMonoidalSubcategory (Presheaf.IsSheaf J) }
+
+attribute [local instance] cartesianMonoidal
 
 local instance : (sheafToPresheaf J (Type w)).Monoidal :=
   ObjectProperty.monoidalι _
@@ -44,6 +59,7 @@ local instance : (sheafToPresheaf J (Type w)).Monoidal :=
 /-- For an internal monoid `M` in `Sheaf J (Type w)`, the monoid-valued
 presheaf with carrier `M.X.obj`, whose multiplication and unit are the
 components of the internal monoid operations. -/
+@[implicit_reducible]
 def monoidPoints (M : Mon (Sheaf J (Type w))) : Cᵒᵖ ⥤ MonCat.{w} :=
   (Monoidal.monFunctorCategoryEquivalence Cᵒᵖ (Type w)).functor.obj
     ((sheafToPresheaf J (Type w)).mapMon.obj M) ⋙ MonTypeEquivalenceMon.functor
@@ -104,6 +120,11 @@ theorem unitsInclusion_mul (M : Mon (Sheaf J (Type w))) :
   ext U x
   rfl
 
+/-- The units inclusion of an internal monoid sheaf is a monoid homomorphism. -/
+instance unitsInclusion_isMonHom (M : Mon (Sheaf J (Type w))) :
+    IsMonHom (unitsInclusion J M) :=
+  ⟨unitsInclusion_one J M, unitsInclusion_mul J M⟩
+
 /-- The units inclusion is a monomorphism: equality of the values of two
 unit sections implies equality of their inverse witnesses as well. -/
 instance unitsInclusion_mono (M : Mon (Sheaf J (Type w))) : Mono (unitsInclusion J M) :=
@@ -147,16 +168,63 @@ theorem automorphismInclusion_mul (X : Sheaf J (Type w)) [Closed X] :
 instance automorphismInclusion_mono (X : Sheaf J (Type w)) [Closed X] :
     Mono (automorphismInclusion J X) := unitsInclusion_mono J (MonoidalClosed.endMon X)
 
-/-- Mathlib equips `Sheaf J (Type w)` both with the monoidal structure of the
-monoidal full subcategory `ObjectProperty.fullMonoidalSubcategory` and with its
-Cartesian monoidal structure; their tensor functors agree. A chosen closed
-structure on `X` for the former, such as one supplied by an ambient
-`MonoidalClosed (Sheaf J (Type w))`, is one for the Cartesian structure used
-above, with the same internal Hom and adjunction. -/
-abbrev closedOfFullMonoidal (X : Sheaf J (Type w))
-    [h : @Closed _ _ (ObjectProperty.fullMonoidalSubcategory (Presheaf.IsSheaf J)) X] :
-    Closed X where
-  rightAdj := @ihom _ _ _ X h
-  adj := @ihom.adjunction _ _ _ X h
+section YonedaCoordinates
+
+variable [J.Subcanonical]
+
+/-- On a subcanonical site, lifted Yoneda evaluation preserves multiplication
+of generalized elements of a monoid sheaf `M : Mon (Sheaf J (Type (max v w)))`.
+The value universe is exactly that of the lifted Yoneda object. -/
+theorem monoidPoints_uliftYonedaEquiv_mul
+    (M : Mon (Sheaf J (Type (max v w)))) (U : C)
+    (f g : (GrothendieckTopology.uliftYoneda.{w} J).obj U ⟶ M.X) :
+    GrothendieckTopology.uliftYonedaEquiv.{w} J (lift f g ≫ μ[M.X]) =
+      (show (monoidPoints J M).obj (Opposite.op U) from
+        GrothendieckTopology.uliftYonedaEquiv.{w} J f) *
+      (show (monoidPoints J M).obj (Opposite.op U) from
+        GrothendieckTopology.uliftYonedaEquiv.{w} J g) := rfl
+
+/-- On a subcanonical site, the inverse lifted Yoneda equivalence sends
+multiplication of probe sections of `M` to the internal multiplication
+`lift (e.symm f) (e.symm g) ≫ μ[M.X]`. -/
+theorem monoidPoints_uliftYonedaEquiv_symm_mul
+    (M : Mon (Sheaf J (Type (max v w)))) (U : C)
+    (f g : (monoidPoints J M).obj (Opposite.op U)) :
+    let e := GrothendieckTopology.uliftYonedaEquiv.{w} (X := U) (F := M.X) J
+    e.symm (f * g) = lift (e.symm f) (e.symm g) ≫ μ[M.X] := by
+  let e : ((GrothendieckTopology.uliftYoneda.{w} J).obj U ⟶ M.X) ≃
+      (monoidPoints J M).obj (Opposite.op U) := GrothendieckTopology.uliftYonedaEquiv.{w} J
+  change e.symm (f * g) = lift (e.symm f) (e.symm g) ≫ μ[M.X]
+  apply e.injective
+  have hm : e (lift (e.symm f) (e.symm g) ≫ μ[M.X]) =
+      e (e.symm f) * e (e.symm g) :=
+    monoidPoints_uliftYonedaEquiv_mul J M U _ _
+  rw [hm, e.apply_symm_apply, e.apply_symm_apply, e.apply_symm_apply]
+
+/-- On a subcanonical site, for a closed sheaf `X` with values in `Type (max v w)`,
+uncurrying a product of probe-valued endomorphisms gives first `f`, then `g`,
+with the represented probe retained as the second coordinate in both evaluations. -/
+theorem endomorphismPoints_uncurry_mul
+    (X : Sheaf J (Type (max v w))) [Closed X] (U : C)
+    (f g : (monoidPoints J (MonoidalClosed.endMon X)).obj (Opposite.op U)) :
+    let A := (GrothendieckTopology.uliftYoneda.{w} J).obj U
+    let e : (A ⟶ (ihom X).obj X) ≃
+        (monoidPoints J (MonoidalClosed.endMon X)).obj (Opposite.op U) :=
+      GrothendieckTopology.uliftYonedaEquiv.{w} J
+    let ev : (A ⟶ (ihom X).obj X) → (X ⊗ A ⟶ X) := MonoidalClosed.uncurry
+    ev (e.symm (f * g)) = lift (ev (e.symm f)) (snd X A) ≫ ev (e.symm g) := by
+  let A := (GrothendieckTopology.uliftYoneda.{w} J).obj U
+  let e : (A ⟶ (ihom X).obj X) ≃
+      (monoidPoints J (MonoidalClosed.endMon X)).obj (Opposite.op U) :=
+    GrothendieckTopology.uliftYonedaEquiv.{w} J
+  change MonoidalClosed.uncurry (e.symm (f * g)) =
+    lift (MonoidalClosed.uncurry (e.symm f)) (snd X A) ≫
+      MonoidalClosed.uncurry (e.symm g)
+  have hm : e.symm (f * g) = lift (e.symm f) (e.symm g) ≫ MonoidalClosed.comp X X X :=
+    monoidPoints_uliftYonedaEquiv_symm_mul J (MonoidalClosed.endMon X) U f g
+  rw [hm]
+  exact MonoidalClosed.uncurry_lift_comp (e.symm f) (e.symm g)
+
+end YonedaCoordinates
 
 end CategoryTheory.Sheaf

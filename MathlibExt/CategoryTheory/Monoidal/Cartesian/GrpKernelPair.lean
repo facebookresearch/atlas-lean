@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 /-!
@@ -274,6 +273,59 @@ theorem hom_ext_of_splitCoordinates {W : C} {a b : W ⟶ G.X}
     a = b := by
   apply (cancel_mono (splitExtensionIso f s hs).hom).1
   apply CartesianMonoidalCategory.hom_ext <;> simp [hbase, hkernel]
+
+/-- Given underlying sections `s₁`, `s₂` of internal group homomorphisms
+`f₁`, `f₂`, a group map `p` and a base map `q` commuting with the projections
+and sections, split-kernel coordinates commute with any `k` between the
+chosen identity fibers satisfying the inclusion equation
+`pullback.fst f₁ η ≫ p = k ≫ pullback.fst f₂ η`. Only these two fibers are needed. -/
+@[reassoc]
+theorem splitKernelCoordinate_natural
+    {G₁ H₁ G₂ H₂ : Grp C} (f₁ : G₁ ⟶ H₁) (f₂ : G₂ ⟶ H₂)
+    [HasPullback f₁.hom.hom η[H₁.X]] [HasPullback f₂.hom.hom η[H₂.X]]
+    (s₁ : H₁.X ⟶ G₁.X) (hs₁ : s₁ ≫ f₁.hom.hom = 𝟙 H₁.X)
+    (s₂ : H₂.X ⟶ G₂.X) (hs₂ : s₂ ≫ f₂.hom.hom = 𝟙 H₂.X)
+    (p : G₁ ⟶ G₂) (q : H₁.X ⟶ H₂.X)
+    (hprojection : p.hom.hom ≫ f₂.hom.hom = f₁.hom.hom ≫ q)
+    (hsection : q ≫ s₂ = s₁ ≫ p.hom.hom)
+    (k : homKernel f₁ ⟶ homKernel f₂)
+    (hkernel : pullback.fst f₁.hom.hom η[H₁.X] ≫ p.hom.hom =
+      k ≫ pullback.fst f₂.hom.hom η[H₂.X]) :
+    p.hom.hom ≫ splitKernelCoordinate f₂ s₂ hs₂ =
+      splitKernelCoordinate f₁ s₁ hs₁ ≫ k := by
+  apply pullback.hom_ext
+  · rw [Category.assoc, splitKernelCoordinate_fst,
+      Category.assoc _ k _, ← hkernel, ← Category.assoc,
+      splitKernelCoordinate_fst, comp_mul, GrpObj.comp_inv,
+      MonObj.mul_comp, GrpObj.inv_comp, Category.comp_id, Category.id_comp]
+    congr 2
+    rw [← Category.assoc, hprojection, Category.assoc, hsection, Category.assoc]
+  · exact toUnit_unique _ _
+
+/-- If the underlying section `s` is a monoid homomorphism, left multiplication
+by a probe-dependent section element leaves the translated kernel coordinate
+unchanged. Only the identity fiber pullback is required; no commutativity is used. -/
+theorem mul_section_comp_splitKernelCoordinate [IsMonHom s] {W : C}
+    (a : W ⟶ H.X) (q : W ⟶ G.X) :
+    ((a ≫ s) * q) ≫ splitKernelCoordinate f s hs =
+      q ≫ splitKernelCoordinate f s hs := by
+  apply pullback.hom_ext
+  · simp only [Category.assoc, comp_splitKernelCoordinate_fst, MonObj.mul_comp]
+    simp only [← Category.assoc, hs, Category.comp_id]
+    simp
+  · exact toUnit_unique _ _
+
+/-- For an identity-preserving underlying section `s` of `f`, the inverse
+split presentation sends a trivial-base point and a kernel point to that
+kernel point. Identity preservation is the only additional law of `s` used. -/
+theorem lift_one_comp_splitExtensionIso_inv
+    (hone : η[H.X] ≫ s = η[G.X]) {W : C} (k : W ⟶ homKernel f) :
+    lift (1 : W ⟶ H.X) k ≫ (splitExtensionIso f s hs).inv =
+      k ≫ pullback.fst f.hom.hom η[H.X] := by
+  change lift (1 : W ⟶ H.X) k ≫ splitExtensionInv f s = _
+  rw [splitExtensionInv, comp_mul, lift_fst_assoc, lift_snd_assoc,
+    Hom.one_def, Category.assoc, hone]
+  exact _root_.one_mul _
 
 end Split
 
