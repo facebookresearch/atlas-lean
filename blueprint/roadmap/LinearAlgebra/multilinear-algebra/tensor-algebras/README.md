@@ -17,3 +17,5 @@
 - [Lift](lift.md)
 - [Lift apply](lift-apply.md)
 - [Lift ι](lift-2.md)
+
+- [Exterior algebra](exterior-algebra/README.md)
