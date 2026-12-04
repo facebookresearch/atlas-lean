@@ -37,7 +37,7 @@ One-at-a-time, simultaneous and arbitrary batch deletions are special cases. Eac
 every self-justifying family, keeps every player's survivor set nonempty, and has at most
 `∑ i, (|S i| - 1)` steps. A best reply among all original actions to a belief supported on a
 reachable state is never deleted, so on a reachable state a best reply among surviving own actions
-is a best reply among all actions (`isBestReplyToBelief_of_reflTransGen`). Hence a terminal
+is a best reply among all actions (`isBestResponseToBelief_of_reflTransGen`). Hence a terminal
 reachable state in which every survivor is a best reply among survivors is exactly the set of
 rationalizable actions. The finite alternative of Osborne and Rubinstein, Lemma 60.1, imported from
 `MathlibExt.GameTheory.BestReplyAlternative`, says that an undominated survivor of a terminal
@@ -243,13 +243,13 @@ variable {ι : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [∀ j, F
 Joint beliefs, opponent profiles and expected payoffs are those of
 `MathlibExt.GameTheory.BestReplyAlternative`: a belief of player `i` is a point of
 `StdSimplex ℝ (OpponentProfile S i)`, and a best reply among all original actions is
-`G.IsBestReplyToBelief i μ Set.univ a`. -/
+`G.IsBestResponseToBelief i μ Set.univ a`. -/
 
 /-- The best-reply operator: for each player, the actions that are best replies among all of that
 player's actions to some joint belief supported on the opponents' sets in `X`. It is monotone. -/
 def bestReplySet (G : StrategicGame ι S) : (∀ j, Set (S j)) →o (∀ j, Set (S j)) where
   toFun X i := {a | ∃ μ : StdSimplex ℝ (OpponentProfile S i),
-    IsBeliefWithin μ X ∧ G.IsBestReplyToBelief i μ Set.univ a}
+    IsBeliefWithin μ X ∧ G.IsBestResponseToBelief i μ Set.univ a}
   monotone' _ _ h _ := fun _ ⟨μ, hμ, ha⟩ ↦ ⟨μ, fun τ hτ j ↦ h j (hμ τ hτ j), ha⟩
 
 /-- **Self-justifying family** (Osborne and Rubinstein, Definition 55.1): every action in the
@@ -257,7 +257,7 @@ family is a best reply among all actions to a joint belief supported on the oppo
 the family. -/
 def IsSelfJustifying (G : StrategicGame ι S) (X : ∀ j, Set (S j)) : Prop :=
   ∀ i, ∀ a ∈ X i, ∃ μ : StdSimplex ℝ (OpponentProfile S i),
-    IsBeliefWithin μ X ∧ G.IsBestReplyToBelief i μ Set.univ a
+    IsBeliefWithin μ X ∧ G.IsBestResponseToBelief i μ Set.univ a
 
 theorem isSelfJustifying_iff_le (G : StrategicGame ι S) (X : ∀ j, Set (S j)) :
     G.IsSelfJustifying X ↔ X ≤ G.bestReplySet X :=
@@ -290,8 +290,8 @@ theorem IsSelfJustifying.le_rationalizableSet {G : StrategicGame ι S} {X : ∀ 
   fun _ _ ha ↦ ⟨X, hX, ha⟩
 
 /-- Every finite belief has a best reply among all actions. -/
-theorem exists_isBestReplyToBelief (G : StrategicGame ι S) (i : ι)
-    (μ : StdSimplex ℝ (OpponentProfile S i)) : ∃ a, G.IsBestReplyToBelief i μ Set.univ a := by
+theorem exists_isBestResponseToBelief (G : StrategicGame ι S) (i : ι)
+    (μ : StdSimplex ℝ (OpponentProfile S i)) : ∃ a, G.IsBestResponseToBelief i μ Set.univ a := by
   have := G.strategy_nonempty i
   obtain ⟨a, -, ha⟩ := Finset.exists_max_image Finset.univ (G.beliefPayoff i μ)
     Finset.univ_nonempty
@@ -302,7 +302,7 @@ them. -/
 theorem bestReplySet_nonempty (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
     (hX : ∀ j, (X j).Nonempty) (i : ι) : (G.bestReplySet X i).Nonempty := by
   let τ : OpponentProfile S i := fun j ↦ (hX j.1).some
-  obtain ⟨a, ha⟩ := G.exists_isBestReplyToBelief i (StdSimplex.single τ)
+  obtain ⟨a, ha⟩ := G.exists_isBestResponseToBelief i (StdSimplex.single τ)
   refine ⟨a, StdSimplex.single τ, fun τ' hτ' j ↦ ?_, ha⟩
   have : τ' = τ := by
     by_contra hne
@@ -321,7 +321,7 @@ def neverBestReplyIter (G : StrategicGame ι S) (n : ℕ) : ∀ i, Set (S i) :=
 theorem neverBestReplyIter_succ (G : StrategicGame ι S) (n : ℕ) (i : ι) :
     G.neverBestReplyIter (n + 1) i = {a ∈ G.neverBestReplyIter n i |
       ∃ μ : StdSimplex ℝ (OpponentProfile S i),
-        IsBeliefWithin μ (G.neverBestReplyIter n) ∧ G.IsBestReplyToBelief i μ Set.univ a} :=
+        IsBeliefWithin μ (G.neverBestReplyIter n) ∧ G.IsBestResponseToBelief i μ Set.univ a} :=
   rfl
 
 /-- No round deletes every action of a player. -/
@@ -400,14 +400,14 @@ theorem exists_beliefPayoff_lt_of_isStrictlyDominatedByMixed (G : StrategicGame 
     {a : S i} {q : StdSimplex ℝ (S i)} {X : ∀ j, Set (S j)}
     (hdom : G.IsStrictlyDominatedByMixed i a q X) {μ : StdSimplex ℝ (OpponentProfile S i)}
     (hμ : IsBeliefWithin μ X) : ∃ b, G.beliefPayoff i μ a < G.beliefPayoff i μ b := by
-  set u : OpponentProfile S i → S i → ℝ := fun τ b ↦ G.payoff i (withAction τ b)
+  set u : OpponentProfile S i → S i → ℝ := fun τ b ↦ G.payoff i ((Equiv.piSplitAt i S).symm (b, τ))
   have hpt : ∀ τ, μ.weights τ ≠ 0 → u τ a < ∑ b, q.weights b * u τ b := by
     intro τ hτ
-    have h := hdom (withAction τ a) fun j hj ↦ by
+    have h := hdom ((Equiv.piSplitAt i S).symm (a, τ)) fun j hj ↦ by
       have hji : j ≠ i := Finset.ne_of_mem_erase hj
-      rw [withAction_of_ne τ a hji]
-      exact hμ τ hτ ⟨j, hji⟩
-    simp only [update_withAction, mul_neg, Finset.sum_neg_distrib, neg_lt_neg_iff] at h
+      simpa [Equiv.piSplitAt, hji] using hμ τ hτ ⟨j, hji⟩
+    simp only [update_eq_piSplitAt_symm, Equiv.apply_symm_apply, mul_neg,
+      Finset.sum_neg_distrib, neg_lt_neg_iff] at h
     exact h
   have hswap : ∑ b, q.weights b * G.beliefPayoff i μ b =
       ∑ τ, μ.weights τ * ∑ b, q.weights b * u τ b := by
@@ -431,10 +431,10 @@ theorem exists_beliefPayoff_lt_of_isStrictlyDominatedByMixed (G : StrategicGame 
 
 /-- A strictly dominated action is not a best reply to any belief supported on the comparison
 sets. -/
-theorem not_isBestReplyToBelief_of_isStrictlyDominatedByMixed (G : StrategicGame ι S) {i : ι}
+theorem not_isBestResponseToBelief_of_isStrictlyDominatedByMixed (G : StrategicGame ι S) {i : ι}
     {a : S i} {q : StdSimplex ℝ (S i)} {X : ∀ j, Set (S j)}
     (hdom : G.IsStrictlyDominatedByMixed i a q X) {μ : StdSimplex ℝ (OpponentProfile S i)}
-    (hμ : IsBeliefWithin μ X) : ¬ G.IsBestReplyToBelief i μ Set.univ a := by
+    (hμ : IsBeliefWithin μ X) : ¬ G.IsBestResponseToBelief i μ Set.univ a := by
   intro hbest
   obtain ⟨b, hb⟩ := G.exists_beliefPayoff_lt_of_isStrictlyDominatedByMixed hdom hμ
   exact (hbest b (Set.mem_univ b)).not_gt hb
@@ -446,7 +446,7 @@ theorem IsRationalizable.not_isStrictlyDominatedByMixed {G : StrategicGame ι S}
     (q : StdSimplex ℝ (S i)) : ¬ G.IsStrictlyDominatedByMixed i a q X := by
   intro hdom
   obtain ⟨μ, hμ, hbest⟩ := G.isSelfJustifying_rationalizableSet i a ha
-  exact G.not_isBestReplyToBelief_of_isStrictlyDominatedByMixed hdom
+  exact G.not_isBestResponseToBelief_of_isStrictlyDominatedByMixed hdom
     (fun τ hτ j ↦ hX j.1 (hμ τ hτ j)) hbest
 
 /-- An action with the largest payoff among the surviving own actions against one surviving
@@ -527,7 +527,7 @@ theorem IsSelfJustifying.le_of_isStrictDeletionStep {G : StrategicGame ι S}
   by_contra haY
   obtain ⟨q, -, hdom⟩ := hstep.dominated i a (hZX i ha) haY
   obtain ⟨μ, hμ, hbest⟩ := hZ i a ha
-  exact G.not_isBestReplyToBelief_of_isStrictlyDominatedByMixed hdom
+  exact G.not_isBestResponseToBelief_of_isStrictlyDominatedByMixed hdom
     (fun τ hτ j ↦ hZX j.1 (hμ τ hτ j)) hbest
 
 /-- Every legal schedule keeps every rationalizable action. -/
@@ -594,10 +594,10 @@ theorem exists_reflTransGen_isStrictDeletionTerminal (G : StrategicGame ι S)
 
 /-- **Finite restriction lemma.** A best reply among all original actions to a belief supported
 on a state reached by a legal schedule is never deleted along that schedule. -/
-theorem mem_of_reflTransGen_of_isBestReplyToBelief (G : StrategicGame ι S)
+theorem mem_of_reflTransGen_of_isBestResponseToBelief (G : StrategicGame ι S)
     {X : ∀ j, Set (S j)} (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X) {i : ι}
     {μ : StdSimplex ℝ (OpponentProfile S i)} (hμ : IsBeliefWithin μ X) {b : S i}
-    (hb : G.IsBestReplyToBelief i μ Set.univ b) : b ∈ X i := by
+    (hb : G.IsBestResponseToBelief i μ Set.univ b) : b ∈ X i := by
   suffices ∀ W, Relation.ReflTransGen G.IsStrictDeletionStep ⊤ W → X ≤ W → b ∈ W i from
     this X h le_rfl
   intro W hW
@@ -608,19 +608,19 @@ theorem mem_of_reflTransGen_of_isBestReplyToBelief (G : StrategicGame ι S)
     have hbV := ih (hXW.trans hstep.le)
     by_contra hbW
     obtain ⟨q, -, hdom⟩ := hstep.dominated i b hbV hbW
-    exact G.not_isBestReplyToBelief_of_isStrictlyDominatedByMixed hdom
+    exact G.not_isBestResponseToBelief_of_isStrictlyDominatedByMixed hdom
       (fun τ hτ j ↦ (hXW.trans hstep.le) j.1 (hμ τ hτ j)) hb
 
 /-- On a state reached by a legal schedule, a best reply among the surviving own actions to a
 belief supported on the survivors is a best reply among all original actions. -/
-theorem isBestReplyToBelief_of_reflTransGen (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
+theorem isBestResponseToBelief_of_reflTransGen (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
     (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X) {i : ι}
     {μ : StdSimplex ℝ (OpponentProfile S i)} (hμ : IsBeliefWithin μ X) {a : S i}
-    (ha : G.IsBestReplyToBelief i μ (X i) a) :
-    G.IsBestReplyToBelief i μ Set.univ a := by
-  obtain ⟨b, hb⟩ := G.exists_isBestReplyToBelief i μ
+    (ha : G.IsBestResponseToBelief i μ (X i) a) :
+    G.IsBestResponseToBelief i μ Set.univ a := by
+  obtain ⟨b, hb⟩ := G.exists_isBestResponseToBelief i μ
   exact fun c _ ↦ (hb c (Set.mem_univ c)).trans
-    (ha b (G.mem_of_reflTransGen_of_isBestReplyToBelief h hμ hb))
+    (ha b (G.mem_of_reflTransGen_of_isBestResponseToBelief h hμ hb))
 
 /-- If every survivor of a reached state is a best reply among survivors to a belief supported on
 the survivors, then the state is exactly the set of rationalizable actions. Terminal states of
@@ -629,12 +629,12 @@ Lemma 60.1. -/
 theorem eq_rationalizableSet_of_reflTransGen (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
     (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X)
     (hbr : ∀ i, ∀ a ∈ X i, ∃ μ : StdSimplex ℝ (OpponentProfile S i),
-      IsBeliefWithin μ X ∧ G.IsBestReplyToBelief i μ (X i) a) :
+      IsBeliefWithin μ X ∧ G.IsBestResponseToBelief i μ (X i) a) :
     X = G.rationalizableSet := by
   refine le_antisymm (IsSelfJustifying.le_rationalizableSet fun i a ha ↦ ?_)
     (G.rationalizableSet_le_of_reflTransGen h)
   obtain ⟨μ, hμ, hmax⟩ := hbr i a ha
-  exact ⟨μ, hμ, G.isBestReplyToBelief_of_reflTransGen h hμ hmax⟩
+  exact ⟨μ, hμ, G.isBestResponseToBelief_of_reflTransGen h hμ hmax⟩
 
 /-- **Survivor-supported dominators suffice on reached states** (exercise on restricted games).
 Let `X` be reached from the whole game by a legal schedule and `a ∈ X i`. If some mixture of
@@ -647,9 +647,9 @@ theorem isStrictlyDominatedIn_of_isStrictlyDominatedByMixed_of_reflTransGen
     G.IsStrictlyDominatedIn X i a := by
   by_contra hnd
   obtain ⟨μ, hμ, hbest⟩ :=
-    (G.exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed i (X i) X ha).2 hnd
-  exact G.not_isBestReplyToBelief_of_isStrictlyDominatedByMixed hq hμ
-    (G.isBestReplyToBelief_of_reflTransGen h hμ hbest)
+    (G.exists_isBestResponseToBelief_iff_not_exists_isStrictlyDominatedByMixed i (X i) X ha).2 hnd
+  exact G.not_isBestResponseToBelief_of_isStrictlyDominatedByMixed hq hμ
+    (G.isBestResponseToBelief_of_reflTransGen h hμ hbest)
 
 /-- On a state reached by a legal schedule, strict dominance of a survivor by a mixture with
 unrestricted own support is equivalent to strict dominance by a mixture supported on the surviving
@@ -667,11 +667,11 @@ theorem isStrictlyDominatedIn_iff_exists_isStrictlyDominatedByMixed_of_reflTrans
 /-- In a terminal state every survivor is a best reply among the surviving own actions to a joint
 belief supported on the opponents' survivors. This is Osborne and Rubinstein, Lemma 60.1, applied
 to the restricted game, with mixtures supported on surviving own actions. -/
-theorem IsStrictDeletionTerminal.exists_isBestReplyToBelief {G : StrategicGame ι S}
+theorem IsStrictDeletionTerminal.exists_isBestResponseToBelief {G : StrategicGame ι S}
     {X : ∀ j, Set (S j)} (hX : G.IsStrictDeletionTerminal X) {i : ι} {a : S i} (ha : a ∈ X i) :
     ∃ μ : StdSimplex ℝ (OpponentProfile S i),
-      IsBeliefWithin μ X ∧ G.IsBestReplyToBelief i μ (X i) a :=
-  (G.exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed i (X i) X ha).2
+      IsBeliefWithin μ X ∧ G.IsBestResponseToBelief i μ (X i) a :=
+  (G.exists_isBestResponseToBelief_iff_not_exists_isStrictlyDominatedByMixed i (X i) X ha).2
     (hX i a ha)
 
 /-- **Terminal strict deletion computes rationalizability** (Osborne and Rubinstein,
@@ -681,7 +681,7 @@ actions. -/
 theorem eq_rationalizableSet_of_isStrictDeletionTerminal (G : StrategicGame ι S)
     {X : ∀ j, Set (S j)} (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X)
     (hX : G.IsStrictDeletionTerminal X) : X = G.rationalizableSet :=
-  G.eq_rationalizableSet_of_reflTransGen h fun _ _ ha ↦ hX.exists_isBestReplyToBelief ha
+  G.eq_rationalizableSet_of_reflTransGen h fun _ _ ha ↦ hX.exists_isBestResponseToBelief ha
 
 /-- **Order independence of strict deletion by mixtures.** Any two terminal states of legal
 schedules from the whole game coincide. -/
