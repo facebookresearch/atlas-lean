@@ -25,5 +25,5 @@ The minimal polynomial of $\alpha$ over $\mathbb Q$ is $X^3-2$, irreducible by E
 
 ## Sources
 
-- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions-conc.html), §8.7.1 “Doubling the Cube and Squaring the Circle”, paragraph “Doubling the cube is impossible”.
+- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions-conc.html), remixed by Oscar Levin, Annual Remixed Edition 2020, §8.7.1 “Doubling the Cube and Squaring the Circle”, paragraph “Doubling the cube is impossible”.
 - Joseph Lipman, [*Notes and Exercises on Constructibility*](https://www.math.purdue.edu/~jlipman/553-F09/constructibility-notes.pdf), Purdue MA 553, Fall 2009, p. 2, Theorem 2 and its degree corollary.
