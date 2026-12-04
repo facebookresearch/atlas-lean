@@ -12,19 +12,25 @@ public import MathlibExt.GameTheory.ExtensiveFormBeliefs
 public import MathlibExtTest.GameTheory.SignalingBeliefs
 
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum.Basic
 
 /-!
 # Beliefs from actual reach probabilities in extensive-form trees
 
-The week's signaling game is built as an `ExtensiveFormGame`: chance draws the type, the sender
+A fixture tree recreates the prior, the sender's behavior law and the receiver's information
+cells of the week's signaling game as an `ExtensiveFormGame`: chance draws the type, the sender
 moves at the information set labeled by its type, and the receiver moves at the information set
-labeled by the message. The reach probability of each receiver occurrence, computed from the
-actual terminal-history law, is the prior times the sender's behavior probability, so the
-receiver's Bayes belief over the occurrences of its cell is the signaling-game posterior: `3/5`
-on the high type after `a`. The cell after `z` has zero reach. A second tree, with one cell
+labeled by the message. It is not that game: the receiver has three dummy actions and every
+terminal payoff is zero, so no game or incentive equivalence is claimed. The reach probability
+of each receiver occurrence, computed from the actual terminal-history law, is the prior times
+the sender's behavior probability, so for every message the tree's posterior weights on the
+occurrences of the receiver's cell are the signaling-game posterior weights: `3/5` on the high
+type after `a`. These weights form a belief only where the message has positive weight; the cell
+after `z` has zero reach and its posterior weights are all zero. A second tree, with one cell
 repeated along a single path, shows that without the no-absentmindedness hypothesis the reach
-probabilities of a cell's occurrences can add up to more than `1`.
+probabilities of a cell's occurrences can add up to more than `1`, so that the cell's reach
+weight differs from the probability of entering it.
 -/
 
 @[expose] public section
@@ -64,7 +70,8 @@ noncomputable def senderLaw : Fin 3 → PMF (Fin 3) :=
 noncomputable def profile : ∀ i, BehaviorStrategy Act i :=
   fun i h => if i = 0 then senderLaw h else PMF.pure 0
 
-/-- The signaling tree. -/
+/-- The fixture tree: the signaling game's prior, sender law and receiver cells, with three dummy
+receiver actions and zero terminal payoffs. -/
 noncomputable def tree : ExtensiveFormGame (Fin 2) Info Act :=
   .chance typeLaw fun t => .decision 0 t.castSucc fun m => .decision 1 m fun _ => .terminal 0
 
@@ -119,8 +126,9 @@ theorem cellReach_recv (m : Fin 3) :
     Finset.sum_map, SignalingGame.cellReach_eq_finiteEvidence]
   exact Finset.sum_congr rfl fun t _ => occurrenceReachReal_recvOcc t m
 
-/-- **Bridge**: the receiver's Bayes belief over the occurrences of its cell in the tree is the
-signaling-game posterior over types. -/
+/-- **Bridge**: for every message `m`, the tree's posterior weights on the occurrences of the
+receiver's cell are the signaling-game posterior weights over types. They form a belief only when
+`m` has positive weight. -/
 theorem cellPosterior_recv (t : Fin 2) (m : Fin 3) :
     tree.cellPosterior profile ⟨1, m⟩ (recvOcc t m) =
       finitePosterior game.prior (fun t => sigma t m) t := by
@@ -170,6 +178,21 @@ theorem isBayesConsistentAt_recv_z (μ : tree.Occurrence → ℝ) :
     tree.IsBayesConsistentAt profile ⟨1, 2⟩ μ :=
   isBayesConsistentAt_of_cellReach_eq_zero profile tree cellReach_recv_z μ
 
+/-- Normalization where the cell is reached: after `a` the posterior weights sum to `1`. -/
+theorem sum_cellPosterior_recv_a : ∑ o, tree.cellPosterior profile ⟨1, 0⟩ o = 1 :=
+  isBeliefAt_recv_a.2.2
+
+/-- After `z`, whose cell has zero reach, every posterior weight is zero. -/
+theorem cellPosterior_recv_z : tree.cellPosterior profile ⟨1, 2⟩ = fun _ => 0 := by
+  funext o
+  exact finitePosterior_eq_zero_of_finiteEvidence_eq_zero cellReach_recv_z o
+
+/-- No normalization where the cell is not reached: after `z` the posterior weights do not sum
+to `1`. -/
+theorem sum_cellPosterior_recv_z_ne_one : ∑ o, tree.cellPosterior profile ⟨1, 2⟩ o ≠ 1 := by
+  rw [cellPosterior_recv_z]
+  simp
+
 /-! ### Boundary: a cell repeated along one path -/
 
 /-- A tree whose only information cell is visited twice along the same path. -/
@@ -196,20 +219,23 @@ theorem occurrenceReach_second : driver.occurrenceReach driverProfile second = 1
   erw [occurrenceReach_decision_some, occurrenceReach_root]
   simp [driverProfile]
 
+open scoped Classical in
+/-- Both visits are occurrences of the repeated cell. -/
+theorem pair_subset_cellOccurrences_driver :
+    ({driver.root, second} : Finset driver.Occurrence) ⊆ driver.cellOccurrences ⟨0, 0⟩ := by
+  intro o ho
+  simp only [Finset.mem_insert, Finset.mem_singleton] at ho
+  rcases ho with rfl | rfl
+  · exact mem_cellOccurrences.2 inCell_driver_root
+  · exact mem_cellOccurrences.2 inCell_second
+
 /-- Without no-absentmindedness the reach probabilities of a cell's occurrences can add up to
-more than `1`: node masses are not a probability law. -/
+more than `1`: node masses need not form a probability distribution. -/
 theorem one_lt_sum_occurrenceReach_driver :
     1 < ∑ o ∈ driver.cellOccurrences ⟨0, 0⟩, driver.occurrenceReach driverProfile o := by
   classical
-  have hsub : ({driver.root, second} : Finset driver.Occurrence) ⊆
-      driver.cellOccurrences ⟨0, 0⟩ := by
-    intro o ho
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ho
-    rcases ho with rfl | rfl
-    · exact mem_cellOccurrences.2 inCell_driver_root
-    · exact mem_cellOccurrences.2 inCell_second
-  have h2 :=
-    Finset.sum_le_sum_of_subset (f := fun o => driver.occurrenceReach driverProfile o) hsub
+  have h2 := Finset.sum_le_sum_of_subset (f := fun o => driver.occurrenceReach driverProfile o)
+    pair_subset_cellOccurrences_driver
   rw [Finset.sum_pair root_ne_second, occurrenceReach_root, occurrenceReach_second,
     one_add_one_eq_two] at h2
   exact lt_of_lt_of_le ENNReal.one_lt_two h2
@@ -219,5 +245,31 @@ theorem sum_occurrenceReach_driver_ne_enterProb :
       driver.enterProb driverProfile ⟨0, 0⟩ :=
   fun h => absurd (h ▸ enterProb_le_one driverProfile driver ⟨0, 0⟩)
     (not_le.2 one_lt_sum_occurrenceReach_driver)
+
+/-- Play enters the repeated cell with probability `1`: it starts there. -/
+theorem enterProb_driver : driver.enterProb driverProfile ⟨0, 0⟩ = 1 := by
+  rw [enterProb, PMF.toOuterMeasure_apply_eq_one_iff]
+  intro l _
+  exact ⟨driver.root, inCell_driver_root, driver.isBelow_root _⟩
+
+/-- The reach weight of the repeated cell is at least `2`: both visits have reach `1`. -/
+theorem two_le_cellReach_driver : 2 ≤ driver.cellReach driverProfile ⟨0, 0⟩ := by
+  classical
+  rw [cellReach_eq_sum]
+  have h2 := Finset.sum_le_sum_of_subset_of_nonneg pair_subset_cellOccurrences_driver
+    fun o _ _ => occurrenceReachReal_nonneg driverProfile driver o
+  rw [Finset.sum_pair root_ne_second] at h2
+  have hr : driver.occurrenceReachReal driverProfile driver.root = 1 := by
+    simp [occurrenceReachReal, occurrenceReach_root]
+  have hs : driver.occurrenceReachReal driverProfile second = 1 := by
+    simp [occurrenceReachReal, occurrenceReach_second]
+  linarith
+
+/-- With repeated visits the reach weight of a cell differs from the probability of entering it:
+here `cellReach ≥ 2` while `enterProb = 1`. -/
+theorem cellReach_driver_ne_enterProb :
+    driver.cellReach driverProfile ⟨0, 0⟩ ≠ (driver.enterProb driverProfile ⟨0, 0⟩).toReal := by
+  rw [enterProb_driver, ENNReal.toReal_one]
+  linarith [two_le_cellReach_driver]
 
 end MathlibExtTest.GameTheory.ExtensiveFormBeliefs
