@@ -50,20 +50,30 @@ hit probabilities lie in `[0, 1]` exactly when `0 ≤ u₀ ≤ 1`.
   `IsPairTransitionFamily.survival_eq_exp_neg_integral_survivalMGF` give, with
   `Z_t = D_t / (4θ²)` and `𝓜_t(s) = E[e^{-s Z_t} 𝟙{T₀ > t}]`,
   `Pr(T₀ > t) = 1 - π θ² u₀² λ ∫_0^t 𝓜_u(1) du = exp(-π θ² u₀² λ ∫_0^t 𝓜_u(1) / 𝓜_u(0) du)`;
-  the generic `ProbabilityTheory.survivalMGF` lemmas give `Pr(T₀ ≤ t) = 1 - 𝓜_t(0)` and
-  `∂_s^k 𝓜_t(0) / 𝓜_t(0) = E[(-Z_t)^k | T₀ > t]`.
+  the generic `ProbabilityTheory.survivalMGF` lemmas give `Pr(T₀ ≤ t) = 1 - 𝓜_t(0)`, and
+  `∂_s^k 𝓜_t(0) / 𝓜_t(0) = E[(-Z_t)^k | T₀ > t]` when `Z_t` has an exponential moment on
+  `{T₀ > t}`. The squared distance after a Poisson number of Gaussian jumps has none, so for the
+  SLFV pair the identity is read with derivatives from the right at `s = 0`, as stated in
+  `WantedExt`. With exactly Gaussian parental jumps,
+  `IsPairTransitionFamily.hasDerivAt_survivalMGF` is the exact equation
+  `∂_t 𝓜_t(s) = 2Δλ (𝓜_t(s/(1+s))/(1+s) - 𝓜_t(s) - 2u₀ 𝓜_t(1+s/(3s+4))/(3s+4))
+  + (Δλu₀/2) 𝓜_t(1+s)`, `Δ = 2π θ² u₀`.
 * `nonCoalescingGenerator` and `IsNonCoalescingPairProcess`: the first stage of the Cox
-  description, in which events hitting both lineages are discarded. That the Cox description
-  has the law of the SLFV coalescence time is stated in `WantedExt`.
+  description, in which events hitting both lineages are discarded. `WantedExt` states the
+  page's identities for the SLFV lineage pair together, including that the Cox description has
+  the law of its coalescence time.
 
 Conventions. The pair process is started from positions `x₀, y₀`; on `ℝ²` the coalescence rate
 depends on them only through `d₀ = ‖x₀ - y₀‖²`, and the source conditions on `d₀`. The squared
 distance of the coalesced state is `0`, as in the source (`D_t = 0` for `T₀ ≤ t`). The source
 sets `u₀ = 1` from its Section 4 on; the statements here keep `u₀`. The transition laws and the
 non-coalescing process are characterized, not constructed: the tests exhibit them for `λ = 0`, and
-their existence for `λ > 0` is not proved here. The closed form of
-`∂_t 𝓜_t(s)`, its moment equations and their large-time closures, and the large-time
-approximation on a bounded habitat are approximations in the source and are not formalized.
+their existence for `λ > 0` is not proved here. With exactly Gaussian
+parental jumps the closed form of `∂_t 𝓜_t(s)` (source Eqs. (36)–(37)) is proved
+(`IsPairTransitionFamily.hasDerivAt_survivalMGF`); the moment equations obtained from it by
+differentiating in `s` (Eqs. (48)–(49)) need unbounded test functions and are stated in
+`WantedExt`. The large-time closures (Eqs. (50)–(58)) and the large-time approximation on a
+bounded habitat (Eqs. (27)–(29)) are approximations and are not formalized.
 
 Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
 Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
@@ -77,7 +87,12 @@ open scoped ENNReal NNReal Topology
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.SpatialLFVPairwiseCoalescence
 
-/-- **The Euclidean plane.** `ℝ²` with its Euclidean norm and Lebesgue measure. -/
+/-- **The Euclidean plane.** `ℝ²` with its Euclidean norm and Lebesgue measure.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Definition 1 (the habitat `H = ℝ²`). -/
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
 /-! ### Gaussian kernels and the pair coalescence rate -/
@@ -131,7 +146,12 @@ private lemma sq_norm_sub_add_sq_norm_sub (x y z : Plane) :
   ring
 
 /-- **The Gaussian parental density is a probability density.** For `θ ≠ 0`,
-`∫_{ℝ²} (2πθ²)⁻¹ exp(-‖z - w‖² / (2θ²)) dw = 1`. -/
+`∫_{ℝ²} (2πθ²)⁻¹ exp(-‖z - w‖² / (2θ²)) dw = 1`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Definition 1(2). -/
 theorem integral_parentalDensity {θ : ℝ} (hθ : θ ≠ 0) (z : Plane) :
     ∫ w, parentalDensity θ z w = 1 := by
   have hb : 0 < (2 * θ ^ 2)⁻¹ := by positivity
@@ -222,7 +242,12 @@ noncomputable def discImpact (u R : ℝ) (x z : Plane) : ℝ :=
 probabilities over event centres gives `u²` times the area of the intersection of the two discs
 of radius `R` around the lineages:
 `∫_{ℝ²} p_R(x, z) p_R(y, z) dz = u² |B(x, R) ∩ B(y, R)|`, so two lineages coalesce at rate
-`λ u² |B(x, R) ∩ B(y, R)|` in the disc model. -/
+`λ u² |B(x, R) ∩ B(y, R)|` in the disc model.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Definition 1(1) (disc-based events, for a given radius). -/
 theorem integral_discImpact_mul_discImpact (u R : ℝ) (x y : Plane) :
     ∫ z, discImpact u R x z * discImpact u R y z =
       u ^ 2 * volume.real (Metric.ball x R ∩ Metric.ball y R) := by
@@ -238,7 +263,12 @@ theorem integral_discImpact_mul_discImpact (u R : ℝ) (x y : Plane) :
     mul_comm]
 
 /-- **Distant lineages are never hit by the same ball-shaped event.** If `2R ≤ ‖x - y‖`, the two
-discs are disjoint and the overlap kernel vanishes. -/
+discs are disjoint and the overlap kernel vanishes.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Definition 1(1) (disc-based events, for a given radius). -/
 theorem discOverlap_eq_zero {R : ℝ} {x y : Plane} (h : 2 * R ≤ dist x y) :
     volume.real (Metric.ball x R ∩ Metric.ball y R) = 0 := by
   rw [(Metric.ball_disjoint_ball (by linarith)).inter_eq, measureReal_empty]
@@ -248,7 +278,8 @@ theorem discOverlap_eq_zero {R : ℝ} {x y : Plane} (h : 2 * R ≤ dist x y) :
 /-- **Per-event probability that both lineages are hit, for a uniform event centre.** On a
 habitat `A` of finite positive area, an event centre `Z` uniform on `A` hits the lineages at `x`
 and `y` simultaneously with probability
-`E[u₀² exp(-(‖x - Z‖² + ‖y - Z‖²) / (2θ²))]` (`volume[|A]` is the uniform law on `A`).
+`E[u₀² exp(-(‖x - Z‖² + ‖y - Z‖²) / (2θ²))]` (`volume[|A]` is the uniform law on `A`). When
+`|A| = 0` or `|A| = ∞`, `volume[|A]` is the zero measure and the value is `0`.
 
 Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
 Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
@@ -260,7 +291,7 @@ noncomputable def uniformPairHitProbability (u₀ θ : ℝ) (A : Set Plane) (x y
 /-- **Coalescence rate on a bounded habitat.** Events on `A` occur at total rate `λ|A|`, so the
 pair coalescence rate is the event rate times the per-event probability, which is `λ` times the
 integral of the hit-probability product over `A`:
-`λ|A| E[u₀² exp(-(‖x - Z‖² + ‖y - Z‖²)/(2θ²))] = λ ∫_A p(x, z) p(y, z) dz`, for a measurable
+`λ|A| E[u₀² exp(-(‖x - Z‖² + ‖y - Z‖²)/(2θ²))] = λ ∫_A p(x, z) p(y, z) dz`, for a
 habitat `A` with `0 < |A| < ∞` (the source's habitat is a rectangle).
 
 Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
@@ -285,7 +316,12 @@ theorem lam_mul_area_mul_uniformPairHitProbability (lam u₀ θ : ℝ) {A : Set 
   field_simp
 
 /-- **The uniform-centre hit probability is positive.** For `u₀ ≠ 0` and a habitat of finite
-positive area. -/
+positive area.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 2, Eq. (8). -/
 theorem uniformPairHitProbability_pos {u₀ : ℝ} (hu : u₀ ≠ 0) (θ : ℝ) {A : Set Plane}
     (h0 : volume A ≠ 0) (htop : volume A ≠ ∞) (x y : Plane) :
     0 < uniformPairHitProbability u₀ θ A x y := by
@@ -344,7 +380,12 @@ noncomputable def slfvIntensity (lam u₀ θ : ℝ) (δ : 𝒴 → ℝ → ℝ) 
 /-- **The Gaussian SLFV intensity defines a Cox construction.** If the squared-distance path is
 jointly measurable and nonnegative, `λ ≥ 0`, and the clock `E` is a standard exponential
 variable independent of the path, the intensity `ρ*(δ)` satisfies the standing hypotheses with
-bound `π θ² u₀² λ`. -/
+bound `π θ² u₀² λ`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.2, Eqs. (22)–(23). -/
 theorem isCoxConstruction_slfvIntensity {μ : Measure Ω} {Y : Ω → 𝒴} {E : Ω → ℝ}
     {δ : 𝒴 → ℝ → ℝ} {lam u₀ θ : ℝ} (hY : Measurable Y) (hE : Measurable E)
     (hind : IndepFun Y E μ) (htail : ∀ a, 0 ≤ a → μ {ω | a < E ω} = ENNReal.ofReal (exp (-a)))
@@ -369,9 +410,10 @@ theorem isCoxConstruction_slfvIntensity {μ : Measure Ω} {Y : Ω → 𝒴} {E :
     have h2 : 0 ≤ π * θ ^ 2 * u₀ ^ 2 * lam := by positivity
     simpa using mul_le_mul_of_nonneg_left h1 h2
 
-/-- **Cox description of the Gaussian SLFV pair coalescence time.** Place potential coalescence
-events as a Poisson process with intensity `ρ(u) = π θ² u₀² λ exp(-δ(u) / (4θ²))` along the
-random squared-distance path `δ` of the non-coalescing lineages; the first such event `T₀`
+/-- **Distribution of the first point of a Cox process with the Gaussian SLFV intensity.**
+Place potential coalescence events as a Poisson process with intensity
+`ρ(u) = π θ² u₀² λ exp(-δ(u) / (4θ²))` along an arbitrary random squared-distance path `δ`
+(independent of the exponential clock); the first such event `T₀`
 satisfies, for `t ≥ 0`, `Pr(T₀ ≤ t) = 1 - E[exp(-∫_0^t ρ(u) du)]`.
 
 Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
@@ -386,8 +428,9 @@ theorem slfvCox_measureReal_le {μ : Measure Ω} [IsProbabilityMeasure μ] {Y : 
         π * θ ^ 2 * u₀ ^ 2 * lam * exp (-δ (Y ω) u / (4 * θ ^ 2))) ∂μ :=
   h.measureReal_le ht
 
-/-- **Hazard representation of the Gaussian SLFV pair coalescence time.** For the Cox
-coalescence time `T₀` with intensity `ρ*(δ)`, standardized distance `Z_u = δ(u) / (4θ²)` and
+/-- **Hazard form for the first point of a Cox process with the Gaussian SLFV intensity.**
+For the first point `T₀` of a Cox process with intensity `ρ*(δ)` along an arbitrary random
+squared-distance path `δ`, standardized distance `Z_u = δ(u) / (4θ²)` and
 `𝓜_u(s) = E[e^{-s Z_u} 𝟙{T₀ > u}]`, for `t ≥ 0`
 `Pr(T₀ > t) = exp(-π θ² u₀² λ ∫_0^t 𝓜_u(1) / 𝓜_u(0) du)`,
 where `𝓜_u(1) / 𝓜_u(0) = E[e^{-Z_u} | T₀ > u]`: the conditional coalescence hazard at time `u`
@@ -429,7 +472,12 @@ end Cox
 /-! ### The Gaussian SLFV pair process -/
 
 /-- **State of a pair of lineages.** `Sum.inl (x, y)`: two lineages at `x` and `y` that have not
-coalesced; `Sum.inr ()`: the lineages have coalesced (an absorbing cemetery state). -/
+coalesced; `Sum.inr ()`: the lineages have coalesced (an absorbing cemetery state).
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Definition 2(1)–(2). -/
 abbrev PairState := (Plane × Plane) ⊕ Unit
 
 /-- **Squared distance of a pair state.** `D = ‖x - y‖²` before coalescence and `0` after it
@@ -442,16 +490,32 @@ Definition 2(3). -/
 noncomputable def pairSqDist : PairState → ℝ :=
   Sum.elim (fun p => ‖p.1 - p.2‖ ^ 2) fun _ => 0
 
-/-- **Not-yet-coalesced pair states.** The event `{T₀ > t}` is `{X_t ∈ notCoalesced}`. -/
+/-- **Not-yet-coalesced pair states.** The event `{T₀ > t}` is `{X_t ∈ notCoalesced}`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Definition 2(2). -/
 def notCoalesced : Set PairState :=
   Set.range Sum.inl
 
 /-- **Gaussian parental-location law.** The law of the parental location of an event centred at
-`z`: the measure on `ℝ²` with density `parentalDensity θ z`. -/
+`z`: the measure on `ℝ²` with density `parentalDensity θ z` (a probability measure for `θ ≠ 0`;
+the zero measure for `θ = 0`, where the density is `0`).
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Definition 1(2) and Section 2. -/
 noncomputable def gaussianParentLaw (θ : ℝ) (z : Plane) : Measure Plane :=
   volume.withDensity fun w => ENNReal.ofReal (parentalDensity θ z w)
 
-/-- **The Gaussian parental-location law is a probability measure** (for `θ ≠ 0`). -/
+/-- **The Gaussian parental-location law is a probability measure** (for `θ ≠ 0`).
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Definition 1(2). -/
 theorem isProbabilityMeasure_gaussianParentLaw {θ : ℝ} (hθ : θ ≠ 0) (z : Plane) :
     IsProbabilityMeasure (gaussianParentLaw θ z) := by
   have hint : Integrable (parentalDensity θ z) := by
@@ -472,7 +536,7 @@ states,
 `L f(x, y) = λ ∫ [p(x,z)(1 - p(y,z)) (∫ f(w, y) parent_z(dw) - f(x, y))`
 `  + (1 - p(x,z)) p(y,z) (∫ f(x, w) parent_z(dw) - f(x, y))`
 `  + p(x,z) p(y,z) (f(∂) - f(x, y))] dz`, and `L f(∂) = 0`. With `parent = gaussianParentLaw θ`
-the jumps are exactly Gaussian with mean `z` and covariance `θ² I` (the high-density limit).
+the parental location has the Gaussian density of mean `z` and covariance `θ² I`.
 
 Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
 Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
@@ -491,7 +555,12 @@ noncomputable def pairGenerator (lam u₀ θ : ℝ) (parent : Plane → Measure 
 /-- **Transition laws of a pair process.** `κ t` is the law at time `t ≥ 0` of a pair process
 with generator `L` started from `s₀`: every `κ t` is a probability measure, and Dynkin's formula
 `∫ f dκ_t = f(s₀) + ∫_0^t ∫ L f dκ_u du` (the integrated Kolmogorov forward equation) holds for
-every bounded measurable `f` with `L f` measurable, the time integrand being integrable. -/
+every bounded measurable `f` with `L f` measurable, the time integrand being integrable.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Sections 2 and 3.1 (the lineage pair and its coalescence time). -/
 structure IsPairTransitionFamily (L : (PairState → ℝ) → PairState → ℝ) (s₀ : PairState)
     (κ : ℝ → Measure PairState) : Prop where
   /-- Each transition law is a probability measure. -/
@@ -680,6 +749,367 @@ theorem IsPairTransitionFamily.survival_eq_exp_neg_integral_survivalMGF {lam u�
   refine intervalIntegral.integral_congr fun u _ => ?_
   rw [setIntegral_rate_eq_survivalMGF, survivalMGF_zero, mul_div_assoc]
 
+/-! ### The exact equation for the survival-restricted Laplace transform -/
+
+/-- **Two-centre Gaussian integrand.** `exp(-A ‖z - a‖² - B ‖z - b‖²)`. -/
+private noncomputable def gaussPair (A B : ℝ) (a b z : Plane) : ℝ :=
+  exp (-A * ‖z - a‖ ^ 2 - B * ‖z - b‖ ^ 2)
+
+private lemma integral_gaussPair {A B : ℝ} (hB : 0 ≤ B) (h : 0 < A + B)
+    (a b : Plane) :
+    ∫ z, gaussPair A B a b z = π / (A + B) * exp (-(A * B / (A + B)) * ‖a - b‖ ^ 2) := by
+  set m : Plane := a + (B / (A + B)) • (b - a)
+  have key : ∀ z : Plane, gaussPair A B a b z =
+      exp (-(A + B) * ‖z - m‖ ^ 2) * exp (-(A * B / (A + B)) * ‖a - b‖ ^ 2) := by
+    intro z
+    rw [gaussPair, ← exp_add]
+    congr 1
+    have e1 : z - b = (z - a) - (b - a) := by abel
+    have e2 : z - m = (z - a) - (B / (A + B)) • (b - a) := by simp only [m]; abel
+    have e3 : a - b = -(b - a) := by abel
+    rw [e1, e2, e3, norm_neg, norm_sub_sq_real (z - a) (b - a),
+      norm_sub_sq_real (z - a) ((B / (A + B)) • (b - a)), norm_smul, inner_smul_right,
+      Real.norm_eq_abs, abs_of_nonneg (div_nonneg hB h.le)]
+    field_simp
+    ring
+  simp_rw [key]
+  rw [integral_mul_const, integral_exp_neg_mul_sq_norm_sub h m]
+
+private lemma integrable_gaussPair {A B : ℝ} (hB : 0 ≤ B) (h : 0 < A + B)
+    (a b : Plane) : Integrable (gaussPair A B a b) := by
+  by_contra hni
+  have h1 := integral_undef hni
+  rw [integral_gaussPair hB h] at h1
+  have : 0 < π / (A + B) * exp (-(A * B / (A + B)) * ‖a - b‖ ^ 2) := by positivity
+  linarith
+
+private lemma integral_gaussianParentLaw_exp {θ : ℝ} (hθ : θ ≠ 0) {s : ℝ} (hs : 0 ≤ s)
+    (z y : Plane) :
+    ∫ w, exp (-s * (‖w - y‖ ^ 2 / (4 * θ ^ 2))) ∂gaussianParentLaw θ z =
+      2 / (2 + s) * exp (-(s / (2 * θ ^ 2 * (2 + s))) * ‖z - y‖ ^ 2) := by
+  have hθ2 : 0 < θ ^ 2 := by positivity
+  rw [gaussianParentLaw, integral_withDensity_eq_integral_toReal_smul₀
+    (by unfold parentalDensity; fun_prop) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+  have hpt : ∀ w, (ENNReal.ofReal (parentalDensity θ z w)).toReal •
+      exp (-s * (‖w - y‖ ^ 2 / (4 * θ ^ 2))) =
+      (2 * π * θ ^ 2)⁻¹ * gaussPair (2 * θ ^ 2)⁻¹ (s / (4 * θ ^ 2)) z y w := by
+    intro w
+    rw [ENNReal.toReal_ofReal (by unfold parentalDensity; positivity), smul_eq_mul,
+      parentalDensity, gaussPair, mul_assoc, ← exp_add, norm_sub_rev z w]
+    congr 2
+    field_simp
+    ring
+  simp_rw [hpt]
+  rw [integral_const_mul, integral_gaussPair (by positivity) (by positivity)]
+  rw [show (2 * θ ^ 2)⁻¹ * (s / (4 * θ ^ 2)) / ((2 * θ ^ 2)⁻¹ + s / (4 * θ ^ 2)) =
+    s / (2 * θ ^ 2 * (2 + s)) by field_simp; ring]
+  field_simp
+  ring
+
+private lemma integral_gaussianParentLaw_exp' {θ : ℝ} (hθ : θ ≠ 0) {s : ℝ} (hs : 0 ≤ s)
+    (z x : Plane) :
+    ∫ w, exp (-s * (‖x - w‖ ^ 2 / (4 * θ ^ 2))) ∂gaussianParentLaw θ z =
+      2 / (2 + s) * exp (-(s / (2 * θ ^ 2 * (2 + s))) * ‖z - x‖ ^ 2) := by
+  simp_rw [norm_sub_rev x]
+  exact integral_gaussianParentLaw_exp hθ hs z x
+
+/-- **Survival-restricted exponential test function.** `f_s = e^{-s Z} 𝟙{not coalesced}` with
+`Z = D / (4θ²)`; its integral against the law at time `t` is `𝓜_t(s)`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eq. (30). -/
+noncomputable def laplaceTest (θ s : ℝ) : PairState → ℝ :=
+  notCoalesced.indicator fun st => exp (-s * (pairSqDist st / (4 * θ ^ 2)))
+
+/-- **Generator of the Gaussian SLFV pair on the exponential test functions.** With exactly
+Gaussian parental jumps (`gaussianParentLaw θ`), `θ ≠ 0`, `s ≥ 0` and `Δ = 2π θ² u₀`,
+`L f_s = 2Δλ (f_{s/(1+s)} / (1+s) - f_s - 2u₀ f_{1+s/(3s+4)} / (3s+4)) + (Δλu₀/2) f_{1+s}`
+on every pair state (both sides vanish at the coalesced state).
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eqs. (36)–(37) and Appendix, with `u₀` kept general. -/
+theorem pairGenerator_gaussianParentLaw_laplaceTest (lam u₀ : ℝ) {θ : ℝ} (hθ : θ ≠ 0) {s : ℝ}
+    (hs : 0 ≤ s) :
+    pairGenerator lam u₀ θ (gaussianParentLaw θ) (laplaceTest θ s) = fun st =>
+      2 * (2 * π * θ ^ 2 * u₀) * lam *
+          (laplaceTest θ (s / (1 + s)) st / (1 + s) - laplaceTest θ s st -
+            2 * u₀ * laplaceTest θ (1 + s / (3 * s + 4)) st / (3 * s + 4)) +
+        2 * π * θ ^ 2 * u₀ * lam * u₀ / 2 * laplaceTest θ (1 + s) st := by
+  have hin : ∀ p : Plane × Plane, (Sum.inl p : PairState) ∈ notCoalesced := fun p => ⟨p, rfl⟩
+  have hout : (Sum.inr () : PairState) ∉ notCoalesced := by rintro ⟨p, hp⟩; cases hp
+  have hθ2 : 0 < θ ^ 2 := by positivity
+  funext st
+  rcases st with ⟨x, y⟩ | ⟨⟩
+  swap
+  · simp [pairGenerator, laplaceTest, Set.indicator_of_notMem hout]
+  simp only [pairGenerator, laplaceTest, Set.indicator_of_mem (hin _), Set.indicator_of_notMem hout,
+    pairSqDist, Sum.elim_inl, integral_gaussianParentLaw_exp hθ hs,
+    integral_gaussianParentLaw_exp' hθ hs]
+  set α : ℝ := (2 * θ ^ 2)⁻¹ with hα
+  set γ : ℝ := s / (2 * θ ^ 2 * (2 + s)) with hγ
+  set c : ℝ := 2 / (2 + s) with hc
+  set f : ℝ := exp (-s * (‖x - y‖ ^ 2 / (4 * θ ^ 2))) with hf
+  have hα0 : 0 < α := by positivity
+  have hγ0 : 0 ≤ γ := by positivity
+  have hpt : ∀ z, gaussianImpact u₀ θ x z * (1 - gaussianImpact u₀ θ y z) *
+        (c * exp (-γ * ‖z - y‖ ^ 2) - f) +
+      (1 - gaussianImpact u₀ θ x z) * gaussianImpact u₀ θ y z *
+        (c * exp (-γ * ‖z - x‖ ^ 2) - f) +
+      gaussianImpact u₀ θ x z * gaussianImpact u₀ θ y z * (0 - f) =
+      u₀ * c * gaussPair α γ x y z - u₀ ^ 2 * c * gaussPair α (α + γ) x y z +
+        u₀ * c * gaussPair α γ y x z - u₀ ^ 2 * c * gaussPair α (α + γ) y x z -
+        f * u₀ * gaussPair α 0 x x z - f * u₀ * gaussPair α 0 y y z +
+        f * u₀ ^ 2 * gaussPair α α x y z := by
+    intro z
+    have ex : gaussianImpact u₀ θ x z = u₀ * exp (-α * ‖z - x‖ ^ 2) := by
+      rw [gaussianImpact, norm_sub_rev x z, hα]; congr 2; field_simp
+    have ey : gaussianImpact u₀ θ y z = u₀ * exp (-α * ‖z - y‖ ^ 2) := by
+      rw [gaussianImpact, norm_sub_rev y z, hα]; congr 2; field_simp
+    have g1 : gaussPair α γ x y z = exp (-α * ‖z - x‖ ^ 2) * exp (-γ * ‖z - y‖ ^ 2) := by
+      rw [gaussPair, ← exp_add]; ring_nf
+    have g2 : gaussPair α (α + γ) x y z =
+        exp (-α * ‖z - x‖ ^ 2) * exp (-α * ‖z - y‖ ^ 2) * exp (-γ * ‖z - y‖ ^ 2) := by
+      rw [gaussPair, ← exp_add, ← exp_add]; ring_nf
+    have g3 : gaussPair α γ y x z = exp (-α * ‖z - y‖ ^ 2) * exp (-γ * ‖z - x‖ ^ 2) := by
+      rw [gaussPair, ← exp_add]; ring_nf
+    have g4 : gaussPair α (α + γ) y x z =
+        exp (-α * ‖z - y‖ ^ 2) * exp (-α * ‖z - x‖ ^ 2) * exp (-γ * ‖z - x‖ ^ 2) := by
+      rw [gaussPair, ← exp_add, ← exp_add]; ring_nf
+    have g5 : gaussPair α 0 x x z = exp (-α * ‖z - x‖ ^ 2) := by
+      rw [gaussPair]; ring_nf
+    have g6 : gaussPair α 0 y y z = exp (-α * ‖z - y‖ ^ 2) := by
+      rw [gaussPair]; ring_nf
+    have g7 : gaussPair α α x y z = exp (-α * ‖z - x‖ ^ 2) * exp (-α * ‖z - y‖ ^ 2) := by
+      rw [gaussPair, ← exp_add]; ring_nf
+    rw [ex, ey, g1, g2, g3, g4, g5, g6, g7]
+    ring
+  simp_rw [hpt]
+  have h1 : 0 < α + γ := by linarith
+  have h2 : 0 ≤ α + γ := h1.le
+  have h3 : 0 < α + (α + γ) := by linarith
+  have h4 : 0 < α + 0 := by linarith
+  have h5 : 0 < α + α := by linarith
+  have i1 := (integrable_gaussPair hγ0 h1 x y).const_mul (u₀ * c)
+  have i2 := (integrable_gaussPair h2 h3 x y).const_mul (u₀ ^ 2 * c)
+  have i3 := (integrable_gaussPair hγ0 h1 y x).const_mul (u₀ * c)
+  have i4 := (integrable_gaussPair h2 h3 y x).const_mul (u₀ ^ 2 * c)
+  have i5 := (integrable_gaussPair le_rfl h4 x x).const_mul (f * u₀)
+  have i6 := (integrable_gaussPair le_rfl h4 y y).const_mul (f * u₀)
+  have i7 := (integrable_gaussPair hα0.le h5 x y).const_mul (f * u₀ ^ 2)
+  set T1 : Plane → ℝ := fun z => u₀ * c * gaussPair α γ x y z
+  set T2 : Plane → ℝ := fun z => u₀ ^ 2 * c * gaussPair α (α + γ) x y z
+  set T3 : Plane → ℝ := fun z => u₀ * c * gaussPair α γ y x z
+  set T4 : Plane → ℝ := fun z => u₀ ^ 2 * c * gaussPair α (α + γ) y x z
+  set T5 : Plane → ℝ := fun z => f * u₀ * gaussPair α 0 x x z
+  set T6 : Plane → ℝ := fun z => f * u₀ * gaussPair α 0 y y z
+  set T7 : Plane → ℝ := fun z => f * u₀ ^ 2 * gaussPair α α x y z
+  have j2 : Integrable fun z => T1 z - T2 z := i1.sub i2
+  have j3 : Integrable fun z => T1 z - T2 z + T3 z := j2.add i3
+  have j4 : Integrable fun z => T1 z - T2 z + T3 z - T4 z := j3.sub i4
+  have j5 : Integrable fun z => T1 z - T2 z + T3 z - T4 z - T5 z := j4.sub i5
+  have j6 : Integrable fun z => T1 z - T2 z + T3 z - T4 z - T5 z - T6 z := j5.sub i6
+  have hsplit : ∫ z, (T1 z - T2 z + T3 z - T4 z - T5 z - T6 z + T7 z) =
+      (∫ z, T1 z) - (∫ z, T2 z) + (∫ z, T3 z) - (∫ z, T4 z) - (∫ z, T5 z) - (∫ z, T6 z) +
+        ∫ z, T7 z := by
+    rw [integral_add j6 i7, integral_sub j5 i6, integral_sub j4 i5, integral_sub j3 i4,
+      integral_add j2 i3, integral_sub i1 i2]
+  rw [hsplit]
+  simp only [T1, T2, T3, T4, T5, T6, T7, integral_const_mul]
+  rw [integral_gaussPair hγ0 h1, integral_gaussPair h2 h3, integral_gaussPair hγ0 h1 y x,
+    integral_gaussPair h2 h3 y x, integral_gaussPair le_rfl h4, integral_gaussPair le_rfl h4 y y,
+    integral_gaussPair hα0.le h5, norm_sub_rev y x]
+  have k1 : α * γ / (α + γ) = s / (1 + s) / (4 * θ ^ 2) := by
+    rw [hα, hγ]; field_simp; ring
+  have k2 : α * (α + γ) / (α + (α + γ)) = (1 + s / (3 * s + 4)) / (4 * θ ^ 2) := by
+    rw [hα, hγ]; field_simp; ring
+  have k3 : α * α / (α + α) = 1 / (4 * θ ^ 2) := by
+    rw [hα]; field_simp; ring
+  have hfe : f * exp (-(1 / (4 * θ ^ 2)) * ‖x - y‖ ^ 2) =
+      exp (-(1 + s) * (‖x - y‖ ^ 2 / (4 * θ ^ 2))) := by
+    rw [hf, ← exp_add]; congr 1; ring
+  rw [k1, k2, k3]
+  simp only [mul_zero, zero_div, neg_zero, zero_mul, exp_zero, mul_one, add_zero]
+  rw [show exp (-(s / (1 + s) / (4 * θ ^ 2)) * ‖x - y‖ ^ 2) =
+      exp (-(s / (1 + s)) * (‖x - y‖ ^ 2 / (4 * θ ^ 2))) by congr 1; ring,
+    show exp (-((1 + s / (3 * s + 4)) / (4 * θ ^ 2)) * ‖x - y‖ ^ 2) =
+      exp (-(1 + s / (3 * s + 4)) * (‖x - y‖ ^ 2 / (4 * θ ^ 2))) by congr 1; ring,
+    show f * u₀ ^ 2 * (π / (α + α) * exp (-(1 / (4 * θ ^ 2)) * ‖x - y‖ ^ 2)) =
+      u₀ ^ 2 * (π / (α + α)) * (f * exp (-(1 / (4 * θ ^ 2)) * ‖x - y‖ ^ 2)) by ring, hfe]
+  rw [hα, hγ, hc]
+  field_simp
+  ring
+
+private lemma pairSqDist_nonneg (st : PairState) : 0 ≤ pairSqDist st := by
+  rcases st with p | _ <;> simp [pairSqDist]
+
+private lemma measurable_laplaceTest (θ s : ℝ) : Measurable (laplaceTest θ s) :=
+  (Real.measurable_exp.comp ((measurable_pairSqDist.div_const _).const_mul (-s))).indicator
+    measurableSet_notCoalesced
+
+private lemma abs_laplaceTest_le (θ : ℝ) {s : ℝ} (hs : 0 ≤ s) (st : PairState) :
+    |laplaceTest θ s st| ≤ 1 := by
+  unfold laplaceTest
+  by_cases h : st ∈ notCoalesced
+  · rw [Set.indicator_of_mem h, abs_of_pos (exp_pos _), exp_le_one_iff]
+    have : 0 ≤ pairSqDist st / (4 * θ ^ 2) := div_nonneg (pairSqDist_nonneg st) (by positivity)
+    nlinarith
+  · simp [Set.indicator_of_notMem h]
+
+private lemma integral_laplaceTest (θ s : ℝ) (ν : Measure PairState) :
+    ∫ st, laplaceTest θ s st ∂ν =
+      survivalMGF ν (fun st => pairSqDist st / (4 * θ ^ 2)) notCoalesced s := by
+  rw [laplaceTest, integral_indicator measurableSet_notCoalesced, survivalMGF_eq]
+
+/-- **Right-hand side of the exact Laplace-transform equation.** For a function `M` of `s` and
+`Δ = 2π θ² u₀`: `2Δλ (M(s/(1+s)) / (1+s) - M(s) - 2u₀ M(1 + s/(3s+4)) / (3s+4)) + (Δλu₀/2) M(1+s)`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eqs. (36)–(37), with `u₀` kept general. -/
+noncomputable def laplaceRHS (lam u₀ θ : ℝ) (M : ℝ → ℝ) (s : ℝ) : ℝ :=
+  2 * (2 * π * θ ^ 2 * u₀) * lam *
+      (M (s / (1 + s)) / (1 + s) - M s - 2 * u₀ * M (1 + s / (3 * s + 4)) / (3 * s + 4)) +
+    2 * π * θ ^ 2 * u₀ * lam * u₀ / 2 * M (1 + s)
+
+private lemma integral_pairGenerator_laplaceTest (lam u₀ : ℝ) {θ : ℝ} (hθ : θ ≠ 0) {s : ℝ}
+    (hs : 0 ≤ s) (ν : Measure PairState) [IsProbabilityMeasure ν] :
+    ∫ st, pairGenerator lam u₀ θ (gaussianParentLaw θ) (laplaceTest θ s) st ∂ν =
+      laplaceRHS lam u₀ θ
+        (survivalMGF ν (fun st => pairSqDist st / (4 * θ ^ 2)) notCoalesced) s := by
+  have hI : ∀ r, 0 ≤ r → Integrable (laplaceTest θ r) ν := fun r hr =>
+    Integrable.of_bound (measurable_laplaceTest θ r).aestronglyMeasurable 1
+      (ae_of_all _ fun st => by simpa [Real.norm_eq_abs] using abs_laplaceTest_le θ hr st)
+  have h1 : 0 ≤ s / (1 + s) := by positivity
+  have h3 : 0 ≤ 1 + s / (3 * s + 4) := by positivity
+  have h4 : 0 ≤ 1 + s := by positivity
+  set a := s / (1 + s)
+  set b := 1 + s / (3 * s + 4)
+  have e1 : Integrable (fun st => laplaceTest θ a st / (1 + s) - laplaceTest θ s st) ν :=
+    ((hI a h1).div_const _).sub (hI s hs)
+  have e2 : Integrable (fun st => 2 * u₀ * laplaceTest θ b st / (3 * s + 4)) ν :=
+    ((hI b h3).const_mul _).div_const _
+  have e3 : Integrable (fun st => laplaceTest θ a st / (1 + s) - laplaceTest θ s st -
+      2 * u₀ * laplaceTest θ b st / (3 * s + 4)) ν := e1.sub e2
+  rw [pairGenerator_gaussianParentLaw_laplaceTest lam u₀ hθ hs,
+    integral_add (e3.const_mul _) ((hI _ h4).const_mul _), integral_const_mul, integral_const_mul,
+    integral_sub e1 e2, integral_sub ((hI a h1).div_const _) (hI s hs), integral_div,
+    integral_div, integral_const_mul]
+  simp only [integral_laplaceTest, laplaceRHS, a, b]
+
+/-- **Exact Laplace-transform equation of the Gaussian SLFV pair, integrated form.** Let `κ` be
+the transition laws of the lineage pair with exactly Gaussian parental jumps
+(`gaussianParentLaw θ`, `θ ≠ 0`) started from `x₀, y₀`, and `𝓜_t(s) = E[e^{-s Z_t} 𝟙{T₀ > t}]`
+with `Z = D / (4θ²)`. For `s ≥ 0` and `t ≥ 0`,
+`𝓜_t(s) = e^{-s ‖x₀ - y₀‖² / (4θ²)} + ∫_0^t laplaceRHS(𝓜_u)(s) du`, where
+`laplaceRHS(M)(s) = 2Δλ (M(s/(1+s))/(1+s) - M(s) - 2u₀ M(1+s/(3s+4))/(3s+4)) + (Δλu₀/2) M(1+s)`
+and `Δ = 2π θ² u₀`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eqs. (30) and (36)–(37), with `u₀` kept general. -/
+theorem IsPairTransitionFamily.survivalMGF_eq_add_integral {lam u₀ θ : ℝ} (hθ : θ ≠ 0)
+    {x₀ y₀ : Plane} {κ : ℝ → Measure PairState}
+    (hκ : IsPairTransitionFamily (pairGenerator lam u₀ θ (gaussianParentLaw θ)) (.inl (x₀, y₀)) κ)
+    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
+    survivalMGF (κ t) (fun st => pairSqDist st / (4 * θ ^ 2)) notCoalesced s =
+      exp (-s * (‖x₀ - y₀‖ ^ 2 / (4 * θ ^ 2))) + ∫ u in 0..t,
+        laplaceRHS lam u₀ θ (survivalMGF (κ u) (fun st => pairSqDist st / (4 * θ ^ 2))
+          notCoalesced) s := by
+  have hLm : Measurable (pairGenerator lam u₀ θ (gaussianParentLaw θ) (laplaceTest θ s)) := by
+    rw [pairGenerator_gaussianParentLaw_laplaceTest lam u₀ hθ hs]
+    have := measurable_laplaceTest θ
+    fun_prop
+  have h := (hκ.dynkin _ (measurable_laplaceTest θ s) ⟨1, abs_laplaceTest_le θ hs⟩ hLm t ht).2
+  have hpt : ∀ u, ∫ st, pairGenerator lam u₀ θ (gaussianParentLaw θ) (laplaceTest θ s) st ∂κ u =
+      laplaceRHS lam u₀ θ (survivalMGF (κ u) (fun st => pairSqDist st / (4 * θ ^ 2))
+        notCoalesced) s := fun u => by
+    have := hκ.isProbabilityMeasure u
+    exact integral_pairGenerator_laplaceTest lam u₀ hθ hs (κ u)
+  simp only [hpt, integral_laplaceTest] at h
+  rw [h]
+  simp [laplaceTest, Set.indicator_of_mem (show (Sum.inl (x₀, y₀) : PairState) ∈ notCoalesced
+    from ⟨_, rfl⟩), pairSqDist]
+
+private lemma IsPairTransitionFamily.intervalIntegrable_laplaceRHS {lam u₀ θ : ℝ} (hθ : θ ≠ 0)
+    {x₀ y₀ : Plane} {κ : ℝ → Measure PairState}
+    (hκ : IsPairTransitionFamily (pairGenerator lam u₀ θ (gaussianParentLaw θ)) (.inl (x₀, y₀)) κ)
+    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
+    IntervalIntegrable (fun u => laplaceRHS lam u₀ θ (survivalMGF (κ u)
+      (fun st => pairSqDist st / (4 * θ ^ 2)) notCoalesced) s) volume 0 t := by
+  have hLm : Measurable (pairGenerator lam u₀ θ (gaussianParentLaw θ) (laplaceTest θ s)) := by
+    rw [pairGenerator_gaussianParentLaw_laplaceTest lam u₀ hθ hs]
+    have := measurable_laplaceTest θ
+    fun_prop
+  have h := (hκ.dynkin _ (measurable_laplaceTest θ s) ⟨1, abs_laplaceTest_le θ hs⟩ hLm t ht).1
+  refine h.congr fun u _ => ?_
+  have := hκ.isProbabilityMeasure u
+  exact integral_pairGenerator_laplaceTest lam u₀ hθ hs (κ u)
+
+private lemma IsPairTransitionFamily.continuousAt_survivalMGF {lam u₀ θ : ℝ} (hθ : θ ≠ 0)
+    {x₀ y₀ : Plane} {κ : ℝ → Measure PairState}
+    (hκ : IsPairTransitionFamily (pairGenerator lam u₀ θ (gaussianParentLaw θ)) (.inl (x₀, y₀)) κ)
+    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 < t) :
+    ContinuousAt (fun u => survivalMGF (κ u) (fun st => pairSqDist st / (4 * θ ^ 2))
+      notCoalesced s) t := by
+  have hI := hκ.intervalIntegrable_laplaceRHS hθ hs (t := t + 1) (by linarith)
+  have hprim := intervalIntegral.continuousOn_primitive_interval' hI left_mem_uIcc
+  rw [uIcc_of_le (by linarith)] at hprim
+  have hc := (hprim.continuousAt (Icc_mem_nhds ht (by linarith))).const_add
+    (exp (-s * (‖x₀ - y₀‖ ^ 2 / (4 * θ ^ 2))))
+  refine hc.congr ?_
+  filter_upwards [Ioi_mem_nhds ht] with u hu
+  exact (hκ.survivalMGF_eq_add_integral hθ hs (le_of_lt hu)).symm
+
+/-- **Exact Laplace-transform equation of the Gaussian SLFV pair.** Under the hypotheses of
+`IsPairTransitionFamily.survivalMGF_eq_add_integral`, for `s ≥ 0` and `t > 0`,
+`∂_t 𝓜_t(s) = 2Δλ (𝓜_t(s/(1+s))/(1+s) - 𝓜_t(s) - 2u₀ 𝓜_t(1+s/(3s+4))/(3s+4)) + (Δλu₀/2) 𝓜_t(1+s)`
+with `Δ = 2π θ² u₀`.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 4, Eqs. (36)–(37), with `u₀` kept general. -/
+theorem IsPairTransitionFamily.hasDerivAt_survivalMGF {lam u₀ θ : ℝ} (hθ : θ ≠ 0)
+    {x₀ y₀ : Plane} {κ : ℝ → Measure PairState}
+    (hκ : IsPairTransitionFamily (pairGenerator lam u₀ θ (gaussianParentLaw θ)) (.inl (x₀, y₀)) κ)
+    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 < t) :
+    HasDerivAt (fun u => survivalMGF (κ u) (fun st => pairSqDist st / (4 * θ ^ 2)) notCoalesced s)
+      (laplaceRHS lam u₀ θ (survivalMGF (κ t) (fun st => pairSqDist st / (4 * θ ^ 2))
+        notCoalesced) s) t := by
+  set Z : PairState → ℝ := fun st => pairSqDist st / (4 * θ ^ 2)
+  have hcont : ∀ r, 0 ≤ r → ∀ t', 0 < t' →
+      ContinuousAt (fun u => survivalMGF (κ u) Z notCoalesced r) t' := fun r hr t' ht' =>
+    hκ.continuousAt_survivalMGF hθ hr ht'
+  have h1 : 0 ≤ s / (1 + s) := by positivity
+  have h3 : 0 ≤ 1 + s / (3 * s + 4) := by positivity
+  have h4 : 0 ≤ 1 + s := by positivity
+  have hRHS : ∀ t', 0 < t' →
+      ContinuousAt (fun u => laplaceRHS lam u₀ θ (survivalMGF (κ u) Z notCoalesced) s) t' := by
+    intro t' ht'
+    have c1 := hcont _ h1 t' ht'
+    have c2 := hcont _ hs t' ht'
+    have c3 := hcont _ h3 t' ht'
+    have c4 := hcont _ h4 t' ht'
+    unfold laplaceRHS
+    exact (((c1.div_const _).sub c2).sub ((c3.const_mul _).div_const _)).const_mul _ |>.add
+      (c4.const_mul _)
+  have hmeas : StronglyMeasurableAtFilter
+      (fun u => laplaceRHS lam u₀ θ (survivalMGF (κ u) Z notCoalesced) s) (𝓝 t) :=
+    ContinuousOn.stronglyMeasurableAtFilter isOpen_Ioi
+      (fun t' ht' => (hRHS t' ht').continuousWithinAt) t ht
+  have hd := (intervalIntegral.integral_hasDerivAt_right
+    (hκ.intervalIntegrable_laplaceRHS hθ hs ht.le) hmeas (hRHS t ht)).const_add
+    (exp (-s * (‖x₀ - y₀‖ ^ 2 / (4 * θ ^ 2))))
+  refine hd.congr_of_eventuallyEq ?_
+  filter_upwards [Ioi_mem_nhds ht] with u hu
+  exact hκ.survivalMGF_eq_add_integral hθ hs (le_of_lt hu)
+
 /-! ### Bounded habitats: the pair process -/
 
 /-- **Generator of the SLFV lineage pair on a habitat.** As `pairGenerator`, with event centres
@@ -715,7 +1145,12 @@ noncomputable def habitatPairRate (A : Set Plane) (lam u₀ θ : ℝ) : PairStat
 
 /-- **The habitat generator kills the pair at the habitat coalescence rate.** For probability
 parental laws, `L_A 𝟙{not coalesced} = -ρ_A` on the not-yet-coalesced states and `0` at the
-cemetery. -/
+cemetery.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 2, Eqs. (5), (8) and (10). -/
 theorem pairGeneratorOn_indicator_notCoalesced (A : Set Plane) (lam u₀ θ : ℝ)
     {parent : Plane → Measure Plane} (hparent : ∀ z, IsProbabilityMeasure (parent z)) :
     pairGeneratorOn A lam u₀ θ parent (notCoalesced.indicator 1) = fun s =>
@@ -822,8 +1257,7 @@ theorem IsPairTransitionFamily.log_survival_eq_neg_integral_habitat {A : Set Pla
 
 /-- **Generator of the non-coalescing lineage pair.** The first stage of the source's two-stage
 description: the pair moves by the single-lineage jumps of `pairGenerator` only, events hitting
-both lineages being discarded, so that every retained event moves exactly one lineage (its new
-position has the source's conditional density for "hit, the other not hit"):
+both lineages being discarded, so that every retained event moves exactly one lineage:
 `L₀ f(x, y) = λ ∫ [p(x,z)(1 - p(y,z)) (∫ f(w, y) parent_z(dw) - f(x, y))`
 `  + (1 - p(x,z)) p(y,z) (∫ f(x, w) parent_z(dw) - f(x, y))] dz`.
 
@@ -846,7 +1280,12 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- **Non-coalescing lineage pair process.** `Y_t ∈ ℝ² × ℝ²` is jointly measurable in time and
 outcome, adapted to `ℱ`, starts from `(x₀, y₀)`, and solves the martingale problem of
 `nonCoalescingGenerator`: for every bounded measurable `f` with `L₀ f` measurable and
-`0 ≤ s ≤ t`, `E[f(Y_t) - ∫_s^t L₀ f(Y_u) du | ℱ_s] = f(Y_s)` almost surely. -/
+`0 ≤ s ≤ t`, `E[f(Y_t) - ∫_s^t L₀ f(Y_u) du | ℱ_s] = f(Y_s)` almost surely.
+
+Source: J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
+Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
+doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
+Section 3.2 (first stage). -/
 structure IsNonCoalescingPairProcess (lam u₀ θ : ℝ) (parent : Plane → Measure Plane)
     (x₀ y₀ : Plane) (μ : Measure Ω) (ℱ : Filtration ℝ mΩ) (Y : ℝ → Ω → Plane × Plane) :
     Prop where

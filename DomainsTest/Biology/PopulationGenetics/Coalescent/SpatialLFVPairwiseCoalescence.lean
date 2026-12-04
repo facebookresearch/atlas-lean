@@ -20,7 +20,8 @@ coincident lineages, the normalization of the parental density, the disc overlap
 (positive for coincident lineages, zero at distance `2R`), the habitat-area factor on a disc of
 area `π`, the generator on the not-yet-coalesced indicator, a witness that the transition-law
 characterization is satisfiable (`λ = 0`), a proof that constant laws are not transition laws when
-`λ > 0`, and a witness for the non-coalescing pair process (`λ = 0`).
+`λ > 0`, the exact Laplace-transform equation at `s = 0` and the Gaussian generator on `f_1` at
+coincident lineages (`-15π/7`), and a witness for the non-coalescing pair process (`λ = 0`).
 -/
 
 @[expose] public section
@@ -177,6 +178,35 @@ example (A : Set Plane) (u₀ θ : ℝ) (parent : Plane → Measure Plane) (s₀
       rcases s with ⟨x, y⟩ | _ <;> simp [pairGeneratorOn]
     simp only [h0, Pi.zero_apply, integral_zero, intervalIntegral.integral_zero, add_zero]
     exact ⟨intervalIntegrable_const, integral_dirac' f s₀ hf.stronglyMeasurable⟩
+
+/-- At `s = 0` the right-hand side of the exact Laplace-transform equation is
+`-π θ² u₀² λ 𝓜(1)`, the source's Eq. (38) (here for any function `M`). -/
+example (lam u₀ θ : ℝ) (M : ℝ → ℝ) :
+    laplaceRHS lam u₀ θ M 0 = -(π * θ ^ 2 * u₀ ^ 2 * lam * M 1) := by
+  simp only [laplaceRHS]
+  norm_num
+  ring
+
+private lemma laplaceTest_inl_self (θ r : ℝ) (x : Plane) :
+    laplaceTest θ r (.inl (x, x)) = 1 := by
+  simp [laplaceTest, Set.indicator_of_mem (show (Sum.inl (x, x) : PairState) ∈ notCoalesced from
+    ⟨_, rfl⟩), pairSqDist]
+
+/-- The Gaussian generator on `f_1` at coincident lineages (`θ = u₀ = λ = 1`): `4π (1/2 - 1 - 2/7)
++ π = -15π/7`, from the jump terms at `s/(1+s) = 1/2` and `1 + s/(3s+4) = 8/7`. -/
+example (x : Plane) :
+    pairGenerator 1 1 1 (gaussianParentLaw 1) (laplaceTest 1 1) (.inl (x, x)) = -(15 * π / 7) := by
+  rw [pairGenerator_gaussianParentLaw_laplaceTest 1 1 one_ne_zero zero_le_one]
+  simp only [laplaceTest_inl_self]
+  ring
+
+/-- At `s = 0` the Gaussian generator on `f_0 = 𝟙{not coalesced}` recovers the coalescence rate
+`π θ² u₀² λ` at coincident lineages (here `π` for `θ = u₀ = λ = 1`). -/
+example (x : Plane) :
+    pairGenerator 1 1 1 (gaussianParentLaw 1) (laplaceTest 1 0) (.inl (x, x)) = -π := by
+  rw [pairGenerator_gaussianParentLaw_laplaceTest 1 1 one_ne_zero le_rfl]
+  simp only [laplaceTest_inl_self]
+  ring
 
 /-- Non-vacuity of `IsNonCoalescingPairProcess`: with no events (`λ = 0`) the constant process
 solves the martingale problem. -/
