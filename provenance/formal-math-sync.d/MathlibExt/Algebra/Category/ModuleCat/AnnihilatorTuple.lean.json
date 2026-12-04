@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Category/ModuleCat/AnnihilatorTuple.lean", "published_sha256": "8b0a4789d1bbfa1c2d1a29d4ef645552c97cfc120a789208c89a5ee2a9ec96db", "rationale": "Extract the common-annihilator factor bounds used by the finite-projective Hom and product comparison proofs into shared lemmas. The three bounds follow from the existing annihilator-of-product formula and lattice projections, retaining the original commutative-ring and module-carrier worlds. No scalar-action factory or output-isomorphism premise is introduced.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ce97f4611de7545d3b61b216b617eec31b2ba0dfe5157579fa276ea6d8554169"}
+  ]
+}

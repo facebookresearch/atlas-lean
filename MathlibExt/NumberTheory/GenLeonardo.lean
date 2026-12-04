@@ -86,6 +86,9 @@ public def genLeonardo (k : ℤ) : ℕ → ℤ
   | 1 => 1
   | n + 2 => genLeonardo k (n + 1) + genLeonardo k n + k
 
+/- Defining value of the generalized Leonardo sequence at index zero. -/
+public theorem genLeonardo_zero (k : ℤ) : genLeonardo k 0 = 1 := rfl
+
 /-- **Generalized Leonardo number of index two.** For every integer $k$, the generalized
 Leonardo number $L_{k,2}$ equals $2 + k$.
 
@@ -115,8 +118,7 @@ Quarterly (2024). -/
 public theorem genLeonardoCompanion_one (k : ℤ) :
     genLeonardoCompanion k 1 = 3 + k := by
   change genLeonardo k 0 + genLeonardo k 2 = 3 + k
-  have h0 : genLeonardo k 0 = 1 := rfl
-  rw [h0, genLeonardo_two]
+  rw [genLeonardo_zero, genLeonardo_two]
   ring
 
 end
@@ -269,8 +271,7 @@ public theorem genLeonardo_mul_companion (k : ℤ) (n : ℕ) :
     rw [show n + 1 + (n + 2) = 2 * (n + 1) + 1 by omega,
       show 2 * (n + 1) + 1 - (n + 2) - 1 = n by omega,
       Nat.sub_self, show n + 2 - 1 = n + 1 by omega] at h
-    have h₀ : genLeonardo k 0 = 1 := rfl
-    rw [h₀] at h
+    rw [genLeonardo_zero] at h
     rw [hM]
     linear_combination h + k * hL
 
