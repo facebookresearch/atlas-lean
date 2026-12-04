@@ -48,8 +48,10 @@ cumulative score is the same as best responding to the empirical frequency since
   `IsBimatrixNash` sense) is the uniform pair.
 * `one_sixth_lt_dist`, `one_sixth_lt_infDist_nashSet`: along every fictitious-play path and at
   every time `t ≥ 1`, the empirical marginal pair is at sup-distance more than `1/6` from the
-  Nash set; `not_tendsto_infDist_nashSet`: so the empirical marginals do not converge to the
-  Nash set (the analogue of Robinson's zero-sum theorem fails).
+  Nash set. Shapley states only that play keeps "a finite distance away"; the constant `1/6` is
+  derived here for this scoring. `not_tendsto_infDist_nashSet`: so the empirical marginals do not
+  converge to the Nash set; the general-sum analogue of J. Robinson's zero-sum theorem
+  (*An Iterative Method of Solving a Game*, Ann. of Math. (2) 54 (1951), 296–301) fails.
 * `not_tendsto_empirical`: the empirical marginal pair has no limit at all (any limit of
   fictitious play is a Nash equilibrium, `complementary_of_tendsto_*`).
 * `one_eighteenth_lt_dist_product`: the product of the empirical marginals stays more than
@@ -60,12 +62,13 @@ cumulative score is the same as best responding to the empirical frequency since
 ## Proof
 
 Not Shapley's run-length estimate but a discrete Lyapunov argument. After the forced opening (from
-`t = 1` on; at `t = 0` all scores are zero), `step` shows by a finite case analysis that the counts
-stay in the region `CycleInvariant` describing the six phases
+`t = 1` on; at `t = 0` all scores are zero), `cycleInvariant_bump_and_paySum_eq_three` shows by a
+finite case analysis that the counts stay in the region `CycleInvariant` describing the six phases
 `(0,0) → (0,2) → (2,2) → (2,1) → (1,1) → (1,0)` of Shapley's cycle, ties included, and that every
 round realizes outcome `A` or `B`, whose payoffs sum to `3`. Hence the sum of the two players'
-best cumulative scores grows by at least `3` per round (`invariant`), so the normalized best
-payoffs sum to more than `3`; near the uniform pair they sum to at most `2 + 6δ`.
+best cumulative scores grows by at least `3` per round
+(`cycleInvariant_counts_and_bestScoreSum_ge`), so the normalized best payoffs sum to more than `3`;
+near the uniform pair they sum to at most `2 + 6δ`.
 -/
 
 namespace MathlibExt.GameTheory.ShapleyFictitiousPlay
@@ -222,8 +225,11 @@ def CycleInvariant (X Y : Fin 3 → ℕ) : Prop :=
   PhaseInvariant (rowScore Y 0) (rowScore Y 1) (rowScore Y 2)
     (colScore X 0) (colScore X 1) (colScore X 2)
 
-/-- One round of best responses preserves the phase invariant and realizes outcome `A` or `B`. -/
-theorem step {X Y : Fin 3 → ℕ} {i j : Fin 3} (h : CycleInvariant X Y)
+/-- If row counts `X` and column counts `Y` satisfy the phase invariant, `i` is a pure best response
+of player I to `Y` and `j` one of player II to `X`, then the counts after the round `(i, j)` satisfy
+it too, and `(i, j)` has outcome `A` or `B` (payoff sum `3`). -/
+theorem cycleInvariant_bump_and_paySum_eq_three {X Y : Fin 3 → ℕ} {i j : Fin 3}
+    (h : CycleInvariant X Y)
     (hi : ∀ k, rowScore Y k ≤ rowScore Y i) (hj : ∀ k, colScore X k ≤ colScore X j) :
     CycleInvariant (bump X i) (bump Y j) ∧ rowPay i j + colPay i j = 3 := by
   have h0 := hi 0
@@ -237,9 +243,10 @@ theorem step {X Y : Fin 3 → ℕ} {i j : Fin 3} (h : CycleInvariant X Y)
   fin_cases i <;> fin_cases j <;>
     simp [bump, rowPay, colPay, outcome, rowUtil, colUtil] at h0 h1 h2 g0 g1 g2 ⊢ <;> omega
 
-/-- **Lyapunov bound.** For `t ≥ 1` the counts satisfy the phase invariant and the two players'
-best cumulative scores sum to at least `3 t + 1`. -/
-theorem invariant {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) :
+/-- **Lyapunov bound.** Along every fictitious-play path `r, c` and at every time `t ≥ 1`, the
+counts of rounds `0, …, t - 1` satisfy the phase invariant, and the two players' best cumulative
+scores (those of the actions `r t` and `c t`) sum to at least `3 t + 1`. -/
+theorem cycleInvariant_counts_and_bestScoreSum_ge {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) :
     ∀ t, 1 ≤ t → CycleInvariant (counts r t) (counts c t) ∧
       3 * t + 1 ≤ rowScore (counts c t) (r t) + colScore (counts r t) (c t) := by
   intro t ht
@@ -256,7 +263,8 @@ theorem invariant {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) :
       omega
   | succ t ht ih =>
     obtain ⟨hinv, hly⟩ := ih
-    obtain ⟨hinv', hpay⟩ := step hinv (h.row_best t ht) (h.col_best t ht)
+    obtain ⟨hinv', hpay⟩ :=
+      cycleInvariant_bump_and_paySum_eq_three hinv (h.row_best t ht) (h.col_best t ht)
     have hr := h.row_best (t + 1) (Nat.succ_pos t) (r t)
     have hc := h.col_best (t + 1) (Nat.succ_pos t) (c t)
     simp only [counts_succ] at hr hc ⊢
@@ -264,13 +272,15 @@ theorem invariant {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) :
     simp only [rowScore_bump, colScore_bump] at hr hc ⊢
     omega
 
-/-- Every round of fictitious play realizes outcome `A` or `B`. -/
+/-- Along every fictitious-play path, every round `t` realizes outcome `A` or `B`. -/
 theorem pay_sum_eq_three {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) (t : ℕ) :
     rowPay (r t) (c t) + colPay (r t) (c t) = 3 := by
   rcases Nat.eq_zero_or_pos t with rfl | ht
   · rw [h.opening.1, h.opening.2]; decide
-  · exact (step (invariant h t ht).1 (h.row_best t ht) (h.col_best t ht)).2
+  · exact (cycleInvariant_bump_and_paySum_eq_three
+      (cycleInvariant_counts_and_bestScoreSum_ge h t ht).1 (h.row_best t ht) (h.col_best t ht)).2
 
+/-- Along every fictitious-play path, no round realizes outcome `C`. -/
 theorem outcome_ne_C {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) (t : ℕ) :
     outcome (r t) (c t) ≠ .C :=
   (outcome_ne_C_iff _ _).2 (pay_sum_eq_three h t)
@@ -357,10 +367,11 @@ theorem empirical_sum (a : ℕ → Fin 3) {t : ℕ} (ht : 1 ≤ t) :
 theorem empirical_nonneg (a : ℕ → Fin 3) (t : ℕ) (i : Fin 3) : 0 ≤ empirical a t i := by
   unfold empirical; positivity
 
-/-- **Finite distance from the equilibrium.** Along every fictitious-play path, at every time
-`t ≥ 1`, the pair of empirical marginal frequencies is at sup-distance more than `1/6` from the
-uniform pair. The bound is strict because the best scores are `2` and `2` at `t = 1`, so their
-sum is at least `3 t + 1` (`invariant`). -/
+/-- **Distance from the equilibrium.** Along every fictitious-play path, at every time `t ≥ 1`, the
+pair of empirical marginal frequencies is at sup-distance more than `1/6` from the uniform pair. The
+constant is derived here for this scoring (Shapley states only a finite distance). The bound is
+strict because the best scores are `2` and `2` at `t = 1`, so their sum is at least `3 t + 1`
+(`cycleInvariant_counts_and_bestScoreSum_ge`). -/
 theorem one_sixth_lt_dist {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) {t : ℕ} (ht : 1 ≤ t) :
     1 / 6 < dist (empirical r t, empirical c t) (uniform, uniform) := by
   by_contra hle
@@ -378,7 +389,7 @@ theorem one_sixth_lt_dist {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) {t : 
   rw [Prod.dist_eq, max_le_iff] at hle
   have hR := rowScore_le _ t (bound c hle.2) (r t)
   have hC := colScore_le _ t (bound r hle.1) (c t)
-  have hL := (invariant h t ht).2
+  have hL := (cycleInvariant_counts_and_bestScoreSum_ge h t ht).2
   omega
 
 /-! ### The Nash equilibria -/
@@ -499,7 +510,9 @@ noncomputable def uniformS : StdSimplex ℝ (Fin 3) :=
 @[simp] theorem uniformS_weights : ⇑uniformS.weights = uniform := by
   funext i; simp [uniformS]
 
-/-- **Uniqueness of the equilibrium** (Shapley §5.2: completely mixed, hence unique). -/
+/-- A mixed pair is a Nash equilibrium (`IsBimatrixNash`) of Shapley's game iff both weight vectors
+are uniform. In particular the equilibrium is unique; Shapley (§5.2) observes that every
+equilibrium of this class of games is completely mixed. -/
 theorem isBimatrixNash_iff (x y : StdSimplex ℝ (Fin 3)) :
     IsBimatrixNash rowPayR colPayR x y ↔ ⇑x.weights = uniform ∧ ⇑y.weights = uniform := by
   constructor
@@ -543,14 +556,17 @@ theorem nashSet_eq : nashSet = {(uniform, uniform)} := by
   · rintro rfl
     exact ⟨uniformS, uniformS, isBimatrixNash_uniform, by simp⟩
 
-/-- **Shapley's non-approach theorem.** Along every fictitious-play path the empirical marginal
-pair stays at distance more than `1/6` from the Nash set at every time `t ≥ 1`. -/
+/-- **Distance from the Nash set.** Along every fictitious-play path the empirical marginal
+pair stays at distance more than `1/6` from the Nash set at every time `t ≥ 1`. This is a
+quantitative form, derived here for this scoring, of Shapley's statement that play keeps "a finite
+distance away" from the equilibrium; the constant `1/6` is not Shapley's. -/
 theorem one_sixth_lt_infDist_nashSet {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) {t : ℕ}
     (ht : 1 ≤ t) : 1 / 6 < Metric.infDist (empirical r t, empirical c t) nashSet := by
   rw [nashSet_eq, Metric.infDist_singleton]
   exact one_sixth_lt_dist h ht
 
-/-- The empirical marginals do not converge to the Nash set. -/
+/-- Along every fictitious-play path, the distance of the empirical marginal pair to the Nash set
+does not tend to `0` as `t → ∞`. -/
 theorem not_tendsto_infDist_nashSet {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) :
     ¬ Tendsto (fun t => Metric.infDist (empirical r t, empirical c t) nashSet) atTop (𝓝 0) := by
   intro hlim
@@ -578,8 +594,9 @@ theorem empirical_tendsto_zero_of_stable (a : ℕ → Fin 3) (i : Fin 3) (T : �
   filter_upwards [eventually_ge_atTop T] with t ht
   rw [empirical, counts_stable a i T hne t ht]
 
-/-- Along a convergent fictitious-play path, player I's limit strategy only uses pure best
-responses to player II's limit strategy. -/
+/-- Along a fictitious-play path whose two empirical marginals both converge as `t → ∞` (to `x` and
+`y`; not convergence of the actions or along a subsequence), player I's limit strategy `x` only
+uses pure best responses to player II's limit strategy `y`. -/
 theorem complementary_of_tendsto_row {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c)
     {x y : Fin 3 → ℝ} (hx : ∀ i, Tendsto (fun t => empirical r t i) atTop (𝓝 (x i)))
     (hy : ∀ j, Tendsto (fun t => empirical c t j) atTop (𝓝 (y j))) :
@@ -612,8 +629,9 @@ theorem complementary_of_tendsto_row {r c : ℕ → Fin 3} (h : IsFictitiousPlay
     exact absurd h3 (by exact_mod_cast not_le.2 h2)
   exact tendsto_nhds_unique (hx i) (empirical_tendsto_zero_of_stable r i _ hne)
 
-/-- Along a convergent fictitious-play path, player II's limit strategy only uses pure best
-responses to player I's limit strategy. -/
+/-- Along a fictitious-play path whose two empirical marginals both converge as `t → ∞` (to `x` and
+`y`; not convergence of the actions or along a subsequence), player II's limit strategy `y` only
+uses pure best responses to player I's limit strategy `x`. -/
 theorem complementary_of_tendsto_col {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c)
     {x y : Fin 3 → ℝ} (hx : ∀ i, Tendsto (fun t => empirical r t i) atTop (𝓝 (x i)))
     (hy : ∀ j, Tendsto (fun t => empirical c t j) atTop (𝓝 (y j))) :
@@ -647,7 +665,7 @@ theorem complementary_of_tendsto_col {r c : ℕ → Fin 3} (h : IsFictitiousPlay
   exact tendsto_nhds_unique (hy j) (empirical_tendsto_zero_of_stable c j _ hne)
 
 /-- **No limit.** Along every fictitious-play path the pair of empirical marginal frequencies
-does not converge, to any point. -/
+does not converge to any point as `t → ∞`. -/
 theorem not_tendsto_empirical {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c)
     (p : (Fin 3 → ℝ) × (Fin 3 → ℝ)) :
     ¬ Tendsto (fun t => (empirical r t, empirical c t)) atTop (𝓝 p) := by
@@ -681,8 +699,10 @@ theorem not_tendsto_empirical {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c)
 noncomputable def productEmpirical (r c : ℕ → Fin 3) (t : ℕ) (p : Fin 3 × Fin 3) : ℝ :=
   empirical r t p.1 * empirical c t p.2
 
-/-- The product of the empirical marginals stays more than `1/18` away from the equilibrium
-product law `uniform ⊗ uniform` (mass `1/9` on each profile). -/
+/-- Along every fictitious-play path and at every time `t ≥ 1`, the product of the empirical
+marginals stays more than `1/18` away (sup metric) from the equilibrium product law
+`uniform ⊗ uniform` (mass `1/9` on each profile). The constant is derived here for this
+scoring. -/
 theorem one_eighteenth_lt_dist_product {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c) {t : ℕ}
     (ht : 1 ≤ t) : 1 / 18 < dist (productEmpirical r c t) (fun _ => 1 / 9) := by
   by_contra hle
@@ -724,7 +744,9 @@ realized joint law. -/
 def jointCount (r c : ℕ → Fin 3) (t : ℕ) (i j : Fin 3) : ℕ :=
   ((range t).filter fun s => r s = i ∧ c s = j).card
 
-/-- The realized joint law never charges an outcome-`C` cell. -/
+/-- Along every fictitious-play path, the count of rounds `s < t` realizing an outcome-`C` cell is
+zero for every `t` (including `t = 0`); hence for `t ≥ 1` the empirical joint law assigns such a
+cell zero mass. -/
 theorem jointCount_eq_zero_of_outcome_eq_C {r c : ℕ → Fin 3} (h : IsFictitiousPlay r c)
     {i j : Fin 3} (hC : outcome i j = .C) (t : ℕ) : jointCount r c t i j = 0 := by
   rw [jointCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff]

@@ -1,6 +1,6 @@
 # Where fictitious play stops: Shapley's game
 
-Robinson's theorem (previous unit) says that in a finite two-player zero-sum game, discrete fictitious play drives the normalized upper and lower brackets to the value. The natural general-sum guess is that the empirical frequencies of play approach the set of Nash equilibria. Shapley refuted it with a three-by-three game. This unit states his counterexample exactly and links each claim to a checked Lean declaration in [`MathlibExt/GameTheory/ShapleyFictitiousPlay.lean`](../../../MathlibExt/GameTheory/ShapleyFictitiousPlay.lean).
+J. Robinson, *An Iterative Method of Solving a Game*, Annals of Mathematics (2) 54 (1951), 296–301, proved that in a finite two-player zero-sum game, discrete fictitious play drives the normalized upper and lower brackets to the value of the game. The natural general-sum guess is that the empirical frequencies of play approach the set of Nash equilibria. Shapley refuted it with a three-by-three game. This unit states his counterexample exactly and links each claim to a checked Lean declaration in [`MathlibExt/GameTheory/ShapleyFictitiousPlay.lean`](../../../MathlibExt/GameTheory/ShapleyFictitiousPlay.lean).
 
 **Source.** L. S. Shapley, *Some Topics in Two-Person Games*, Advances in Game Theory, Annals of Mathematics Studies 52 (1964), 1–28: the Introduction (outcome table and the claim that play stays "a finite distance away" from the equilibrium) and §5.2 (simultaneous moves, first choice pair `11`, any tie-breaking rule).
 
@@ -26,8 +26,8 @@ The object is the pair of **empirical marginal frequencies** `(empirical r t, em
 
 | Claim | Declaration |
 |---|---|
-| For every `t ≥ 1`, the marginal pair is more than `1/6` from the uniform pair in the sup metric | `one_sixth_lt_dist` |
-| For every `t ≥ 1`, its distance to the Nash set exceeds `1/6` | `one_sixth_lt_infDist_nashSet` |
+| For every `t ≥ 1`, the marginal pair is more than `1/6` from the uniform pair in the sup metric (constant derived here for these scores) | `one_sixth_lt_dist` |
+| For every `t ≥ 1`, its distance to the Nash set exceeds `1/6`: a quantitative form of Shapley's "finite distance away", not his constant | `one_sixth_lt_infDist_nashSet` |
 | The distance to the Nash set does not tend to 0 | `not_tendsto_infDist_nashSet` |
 | The marginal pair has no limit at all | `not_tendsto_empirical` |
 | The product of the marginals stays more than `1/18` from the equilibrium product law | `one_eighteenth_lt_dist_product` |
@@ -37,12 +37,12 @@ Shapley's §5.2 also proves that run lengths grow at least exponentially and sta
 
 ## Proof method
 
-1. **Phases.** From `t = 1` on (the opening is forced, and at `t = 0` all scores are zero), the six cumulative scores (three per player) stay in a region describing the cycle `(0,0) → (0,2) → (2,2) → (2,1) → (1,1) → (1,0)`, where only the one challenger may tie the leader. Any pair of best responses keeps them there and realizes outcome `A` or `B` (`step`, a finite case analysis).
-2. **Lyapunov bound.** So the sum of the two best cumulative scores grows by at least 3 a round. After the opening both best scores are 2, so the sum is at least `3t + 1` (`invariant`), and the normalized best payoffs sum to strictly more than 3.
+1. **Phases.** From `t = 1` on (the opening is forced, and at `t = 0` all scores are zero), the six cumulative scores (three per player) stay in a region describing the cycle `(0,0) → (0,2) → (2,2) → (2,1) → (1,1) → (1,0)`, where only the one challenger may tie the leader. Any pair of best responses keeps them there and realizes outcome `A` or `B` (`cycleInvariant_bump_and_paySum_eq_three`, a finite case analysis).
+2. **Lyapunov bound.** So the sum of the two best cumulative scores grows by at least 3 a round. After the opening both best scores are 2, so the sum is at least `3t + 1` (`cycleInvariant_counts_and_bestScoreSum_ge`), and the normalized best payoffs sum to strictly more than 3.
 3. **Distance.** Within sup-distance `δ` of the uniform pair each best payoff is at most `1 + 3δ`, so `2 + 6δ > 3` and `δ > 1/6`.
 4. **No limit.** A limit of fictitious play uses only pure best responses to the other limit: a strictly worse action is eventually never played, so its frequency tends to 0 (`complementary_of_tendsto_row`, `complementary_of_tendsto_col`). Such a pair is the uniform pair (`uniform_of_complementary`), which step 3 excludes.
 
-Compare with Robinson: in a zero-sum game the row player's best normalized payoff is the upper bracket and the negative of the column player's best normalized payoff is the lower bracket, so the sum of the two players' best normalized payoffs is the bracket gap, which tends to 0. Here the same sum stays above 3, while at the equilibrium it is 2.
+Compare with Robinson's theorem: in a zero-sum game the row player's best normalized payoff is the upper bracket and the negative of the column player's best normalized payoff is the lower bracket, so the sum of the two players' best normalized payoffs is the bracket gap, which tends to 0. Here the same sum stays above 3, while at the equilibrium it is 2.
 
 ## Exercise and diagnostics
 
