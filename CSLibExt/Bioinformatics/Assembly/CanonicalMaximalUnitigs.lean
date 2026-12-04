@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Assembly.CompactedDeBruijn
+public import CSLibExt.Bioinformatics.Assembly.KmerEvaluation
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Fintype.Vector
 public import Mathlib.Data.List.DropRight
@@ -50,7 +51,7 @@ members are forced steps, maximal for extension at either end.
   internal nodes of a unitig in the source.
 * `isMaximalUnitigSet_iff`: for `k ≥ 2` and `a ≥ 1`, `U` satisfies `IsMaximalUnitigSet k a R U`
   exactly when no unitig of `solidKmers k a R` is circular and `U` is the set of strings spelled by
-  its unitigs.
+  its unitigs. The clause on circular unitigs corrects the source, which overlooks isolated cycles.
 * `occ_eq_one_of_isMaximalUnitigSet`: such a `U` contains every solid `k`-mer exactly once.
 * `eq_of_isMaximalUnitigSet`: at most one set satisfies the conditions.
 * `exists_mem_kmers_iff_of_isCanonicalMaximalUnitigSet`: under Definition 1, a `k`-mer or its
@@ -62,6 +63,8 @@ members are forced steps, maximal for extension at either end.
 * The alphabet is any finite type with decidable equality, and the complement any map `c`; the
   reverse complement `(x.map c).reverse` is `BidirectedDeBruijn.rc c x`, written out here so that
   this module does not import the bidirected construction.
+* Occurrences are counted in the multiset of `k`-mers `KmerEvaluation.kmerMultiset`, the
+  windows `DeBruijn.kmers` of the strings with multiplicity.
 * The comparison of Definition 1 with the bidirected de Bruijn graph and the GGCAT construction
   algorithm are not formalized here.
 
@@ -74,7 +77,7 @@ members are forced steps, maximal for extension at either end.
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.CanonicalMaximalUnitigs
+namespace Cslib.Bioinformatics.Assembly.CanonicalMaximalUnitigs
 
 open Cslib.Bioinformatics.Assembly.DeBruijn Cslib.Bioinformatics.Assembly.CompactedDeBruijn
 
@@ -120,16 +123,16 @@ end Helpers
 variable [DecidableEq α]
 
 /-- **Number of occurrences of a string in a multiset of strings.** For a string `x` and a
-multiset `R` of strings, `occ x R` is the number of pairs of a string `s` of `R` (counted with
-multiplicity) and a position `i` with `(s.drop i).take |x| = x` and `i + |x| ≤ |s|`: the number of
-length-`|x|` windows of the strings of `R` equal to `x`, overlapping occurrences counted
-separately.
+multiset `R` of strings, `occ x R` is the multiplicity of `x` in
+`KmerEvaluation.kmerMultiset |x| R`, the multiset of the windows `(s.drop i).take |x|` with
+`i + |x| ≤ |s|` of the strings `s` of `R` (counted with multiplicity): the number of occurrences
+of `x` in the strings of `R`, overlapping occurrences counted separately.
 
 Source: A. Cracco, A. I. Tomescu, "Extremely fast construction and querying of compacted and
 colored de Bruijn graphs with GGCAT", Genome Research 33(7) (2023) 1198-1207, Methods,
 Preliminaries (`occ(x, R)`). -/
 def occ (x : List α) (R : Multiset (List α)) : ℕ :=
-  (R.map fun s => (kmers x.length s).count x).sum
+  (KmerEvaluation.kmerMultiset x.length R).count x
 
 /-- **Canonical number of occurrences.** For a complement map `c` of the alphabet, a string `x`
 and a multiset `R` of strings, `occCn c x R` is `occ x R + occ x⁻¹ R` when the reverse complement
@@ -159,8 +162,8 @@ Preliminaries (`app_cn(x, R)`). -/
 def appCn (c : α → α) (x : List α) (R : Multiset (List α)) : ℕ := min 1 (occCn c x R)
 
 /-- **Prefixes and suffixes of a set of strings.** For a natural number `j` and a finite set `U`
-of strings, `ends j U` is the set of the length-`j` prefixes `x.take j` and the length-`j` suffixes
-`x.rtake j` of the strings `x ∈ U`.
+of strings, `ends j U` is the set of the prefixes `x.take j` and the suffixes `x.rtake j` of the
+strings `x ∈ U`, of length `j` when `j ≤ |x|`.
 
 Source: A. Cracco, A. I. Tomescu, "Extremely fast construction and querying of compacted and
 colored de Bruijn graphs with GGCAT", Genome Research 33(7) (2023) 1198-1207, Methods,
@@ -250,17 +253,28 @@ instance [Fintype α] (c : α → α) (k a : ℕ) (R : Multiset (List α)) (U : 
   infer_instance
 
 /-- **Solid `k`-mers of a multiset of strings.** For natural numbers `k` and `a` and a multiset
-`R` of strings, `solidKmers k a R` is the finite set of the `k`-mers `q` of the strings of `R` with
-`a ≤ occ q R`; for `a = 1` it is the set of all `k`-mers of `R`, the edges of its de Bruijn graph.
+`R` of strings, `solidKmers k a R` is the finite set of the `k`-mers `q` of the strings of `R` (the
+elements of `KmerEvaluation.kmerMultiset k R`) with `a ≤ occ q R`; for `a = 1` it is the set of all
+`k`-mers of `R`, the edges of its de Bruijn graph.
 
 Source: A. Cracco, A. I. Tomescu, "Extremely fast construction and querying of compacted and
 colored de Bruijn graphs with GGCAT", Genome Research 33(7) (2023) 1198-1207, Methods,
 Preliminaries (the edges of the de Bruijn graph are the `k`-mers of `R`) and Definition 1
 (abundance threshold). -/
 def solidKmers (k a : ℕ) (R : Multiset (List α)) : Finset (List α) :=
-  (R.toFinset.biUnion fun s => (kmers k s).toFinset).filter fun q => a ≤ occ q R
+  (KmerEvaluation.kmerMultiset k R).toFinset.filter fun q => a ≤ occ q R
 
 section Occurrences
+
+private theorem occ_eq_sum (x : List α) (R : Multiset (List α)) :
+    occ x R = (R.map fun s => (kmers x.length s).count x).sum := by
+  simp only [occ, KmerEvaluation.kmerMultiset, Multiset.count_bind, Multiset.coe_count]
+  congr 1
+  refine Multiset.map_congr rfl fun s _ => ?_
+  simp only [List.count, List.countP_eq_length_filter]
+  congr 2
+  funext w
+  simp
 
 private def occSet (q : List α) (U : Finset (List α)) : Finset ((_ : List α) × ℕ) :=
   U.sigma fun x => (Finset.range (x.length + 1 - q.length)).filter
@@ -276,7 +290,7 @@ private theorem mem_occSet {q x : List α} {U : Finset (List α)} {i : ℕ} :
 
 private theorem occ_val (q : List α) (U : Finset (List α)) :
     occ q U.val = (occSet q U).card := by
-  rw [occ, ← Finset.sum_eq_multiset_sum, occSet, Finset.card_sigma]
+  rw [occ_eq_sum, ← Finset.sum_eq_multiset_sum, occSet, Finset.card_sigma]
   exact Finset.sum_congr rfl fun x _ => count_kmers q x
 
 private theorem two_le_occ {q x y : List α} {U : Finset (List α)} {i j : ℕ}
@@ -317,9 +331,9 @@ private theorem one_le_occ_iff {q : List α} {U : Finset (List α)} :
 private theorem occ_pos_iff {q : List α} {R : Multiset (List α)} :
     0 < occ q R ↔ ∃ s ∈ R, q ∈ kmers q.length s := by
   induction R using Multiset.induction_on with
-  | empty => simp [occ]
+  | empty => simp [occ_eq_sum]
   | cons s R ih =>
-    simp only [occ, Multiset.map_cons, Multiset.sum_cons, Multiset.mem_cons] at ih ⊢
+    simp only [occ_eq_sum, Multiset.map_cons, Multiset.sum_cons, Multiset.mem_cons] at ih ⊢
     rw [Nat.add_pos_iff_pos_or_pos, ih, List.count_pos_iff]
     constructor
     · rintro (h | ⟨t, ht, h⟩)
@@ -331,8 +345,8 @@ private theorem occ_pos_iff {q : List α} {R : Multiset (List α)} :
 
 private theorem mem_solidKmers {k a : ℕ} (ha : 1 ≤ a) {R : Multiset (List α)} {q : List α} :
     q ∈ solidKmers k a R ↔ q.length = k ∧ a ≤ occ q R := by
-  simp only [solidKmers, Finset.mem_filter, Finset.mem_biUnion, Multiset.mem_toFinset,
-    List.mem_toFinset]
+  simp only [solidKmers, Finset.mem_filter, Multiset.mem_toFinset, KmerEvaluation.kmerMultiset,
+    Multiset.mem_bind, Multiset.mem_coe]
   constructor
   · rintro ⟨⟨s, -, hs⟩, h⟩
     exact ⟨length_of_mem_kmers hs, h⟩
@@ -864,9 +878,16 @@ of `k`-mers of `R` that occur at least `a` times (`solidKmers k a R`; all `k`-me
 (`IsMaximalUnitigSet k a R U`) exactly when no unitig of the de Bruijn graph of `K` is circular and
 `U` is the set of strings spelled by the unitigs of `K` (`CompactedDeBruijn.unitigs`).
 
+This statement is derived here, not taken from the source. The source asserts that its
+string-centric conditions describe exactly the maximal unitigs, without the clause that no unitig
+is circular. That overlooks isolated cycles, cycles of nodes of in- and out-degree one: at the ends
+of a string covering one, condition 3 fails, so then no set satisfies the conditions. The clause
+corrects the source's claim.
+
 Source: A. Cracco, A. I. Tomescu, "Extremely fast construction and querying of compacted and
 colored de Bruijn graphs with GGCAT", Genome Research 33(7) (2023) 1198-1207, Methods,
-Preliminaries (maximal unitigs and their string-centric definition) and Definition 1. -/
+Preliminaries (maximal unitigs and their string-centric definition, the claim corrected here) and
+Definition 1. -/
 theorem isMaximalUnitigSet_iff (hk : 2 ≤ k) (ha : 1 ≤ a) :
     IsMaximalUnitigSet k a R U ↔
       (∀ p, IsUnitig (solidKmers k a R) p → ¬IsCircular (solidKmers k a R) p) ∧
@@ -963,4 +984,4 @@ theorem exists_mem_kmers_iff_of_isCanonicalMaximalUnitigSet {c : α → α}
 
 end MainResults
 
-end Domains.Biology.ComputationalBiology.CanonicalMaximalUnitigs
+end Cslib.Bioinformatics.Assembly.CanonicalMaximalUnitigs

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.CanonicalMaximalUnitigs
+public import CSLibExt.Bioinformatics.Assembly.CanonicalMaximalUnitigs
 
 /-!
 # Tests for canonical maximal unitigs
@@ -21,9 +21,7 @@ string-centric definitions, with one set failing exactly one condition for each 
 
 @[expose] public section
 
-namespace DomainsTest.Biology.ComputationalBiology.CanonicalMaximalUnitigs
-
-open Domains.Biology.ComputationalBiology.CanonicalMaximalUnitigs
+namespace Cslib.Bioinformatics.Assembly.CanonicalMaximalUnitigs
 
 /-! ### Occurrence counts -/
 
@@ -175,4 +173,4 @@ example : ¬IsCanonicalMaximalUnitigSet Fin.rev 3 1 ({[0, 0, 1, 1]} : Multiset (
     {[0, 0, 1], [0, 1, 1]} := by
   decide
 
-end DomainsTest.Biology.ComputationalBiology.CanonicalMaximalUnitigs
+end Cslib.Bioinformatics.Assembly.CanonicalMaximalUnitigs
