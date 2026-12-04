@@ -14,18 +14,27 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the iterated survival game
 
-Compute survival probabilities from the one-step recursion of the joint state law, without the
-closed form: games of one step, which fix the orientation of the survival table, and games of two
-and three steps with rational survival probabilities, on both sides of `i = j`. Check the closed
-form and the formula against `S_0` at the same values; show that when `a₀ = a²` the geometric sums
-cannot be replaced by the quotients read with `x / 0 = 0`; and check that the survival
-probability against `S_0` does not depend on `d`, while against `S_1` it does.
+Check the moves of the switching strategies. Compute survival probabilities from the one-step
+recursion of the joint state law, without the closed form: games of one step, which fix the
+orientation of the survival table, and games of two and three steps with rational survival
+probabilities, on both sides of `i = j`. Check the closed form and the formula against `S_0` at
+the same values; show that when `a₀ = a²` the geometric sums cannot be replaced by the quotients
+read with `x / 0 = 0`; and check that the survival probability against `S_0` does not depend on
+`d`, while against `S_1` it does.
 -/
 
 namespace DomainsTest.Biology.Ecology.IteratedSurvivalGame
 
 open Finset unitInterval
 open Domains.Biology.Ecology.IteratedSurvivalGame
+
+/- In a game of five steps, `S_2` cooperates in the first three steps and defects in the last
+two. -/
+example : (List.range 5).map (switchStrategy 5 2) = [.C, .C, .C, .D, .D] := by decide
+
+/- `S_0` cooperates and `S_n` defects at every step of a game of `n` steps. -/
+example (n k : ℕ) (hk : k < n) : switchStrategy n 0 k = .C ∧ switchStrategy n n k = .D := by
+  simp [switchStrategy, hk]
 
 /- In a game of one step, `S_0` against `S_0` survives with probability `a`, `S_1` against `S_0`
 (defecting against a cooperator) with `c`, `S_0` against `S_1` with `b`, and `S_1` against `S_1`
