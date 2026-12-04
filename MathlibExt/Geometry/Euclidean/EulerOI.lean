@@ -54,8 +54,8 @@ private theorem sqrt_eq_of_sq_eq (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (h : 
   rw [hy2] at hrr
   exact hrr
 
-/-- In a real inner product space,
-$\|a x + b y\|^2 = a^2 \langle x, x \rangle + 2ab \langle x, y \rangle + b^2 \langle y, y \rangle$. -/
+/-- In a real inner product space, $\|a x + b y\|^2 = a^2 \langle x, x \rangle +
+2ab \langle x, y \rangle + b^2 \langle y, y \rangle$. -/
 private theorem norm_smul_add_smul_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (a b : ℝ) (x y : E) :
     ‖a • x + b • y‖ ^ 2 = a ^ 2 * ⟪x, x⟫_ℝ + 2 * a * b * ⟪x, y⟫_ℝ + b ^ 2 * ⟪y, y⟫_ℝ := by
