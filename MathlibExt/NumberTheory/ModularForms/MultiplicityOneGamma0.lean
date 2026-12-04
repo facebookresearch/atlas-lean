@@ -42,12 +42,6 @@ namespace CuspForm
 
 variable {N : ℕ} {k : ℤ}
 
-private lemma qCoeff_sub' (F G : CuspForm (Gamma0 N) k) (n : ℕ) :
-    qCoeff ⇑(F - G) n = qCoeff ⇑F n - qCoeff ⇑G n := by
-  rw [FunLike.coe_sub]
-  simp only [qCoeff]
-  rw [ModularForm.qExpansion_sub one_pos (one_mem_strictPeriods_Gamma0 N), map_sub]
-
 -- An eigenform of the `T_ℓ`, `ℓ ∤ N`, with `a₁ = 0` has `a_n = 0` for every `n` prime to `N`.
 private lemma qCoeff_eq_zero_of_coprime [NeZero N] {g : CuspForm (Gamma0 N) k} (c : ℕ → ℂ)
     (hg : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N), heckeTLin k hℓ hℓN g = c ℓ • g)
@@ -101,7 +95,11 @@ theorem IsGamma0Newform.eq_smul_of_mem_newSubmoduleGamma0_of_heckeTLin_eq [NeZer
     rw [hh, map_sub, map_smul, hT ℓ hℓ hℓN, hf.2.2 ℓ hℓ hℓN, smul_sub,
       smul_comm (qCoeff ⇑g 1) (qCoeff ⇑f ℓ) f]
   have h1 : qCoeff ⇑h 1 = 0 := by
-    rw [hh, qCoeff_sub', qCoeff_smul, hf.2.1, mul_one, sub_self]
+    rw [hh, FunLike.coe_sub, ModularFormClass.qCoeff_sub
+      (ModularFormClass.analyticAt_cuspFunction_zero g one_pos (one_mem_strictPeriods_Gamma0 N))
+      (ModularFormClass.analyticAt_cuspFunction_zero (qCoeff ⇑g 1 • f) one_pos
+        (one_mem_strictPeriods_Gamma0 N)),
+      qCoeff_smul, hf.2.1, mul_one, sub_self]
   have hold : h ∈ oldSubmoduleGamma0 N 2 :=
     iSup_range_rescaleLin_prime_le_oldSubmoduleGamma0
       (mem_iSup_range_rescaleLin_of_qCoeff_eq_zero (qCoeff_eq_zero_of_coprime _ hTh h1))
