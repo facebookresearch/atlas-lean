@@ -16,7 +16,8 @@
     ],
     "dependency_pr": "https://github.com/facebookresearch/atlas-lean/pull/18006",
     "compiler": "Shared bounded SDK36 compiler: one thread, 8192 MiB, kernel checking, hasSorry rejected, warnings treated as errors.",
-    "full_build": "Delegated to Atlas CI."
+    "full_build": "Delegated to Atlas CI.",
+    "new_source_compilation": "Twelve affected production receivers and the original public client requalified on the corrected canonical Comap parent; three exact-source unaffected producer receipts retained."
   },
   "sources": [
     {
