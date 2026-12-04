@@ -68,9 +68,10 @@ each countdown event costs one and each subset-sum or final event costs `size (2
 event's operands are, while each capping comparison costs `size wⱼ + size q`, which depends on the
 weight `wⱼ` compared. Following list cells and the address arithmetic behind them are not charged.
 The bound is on charges in this stated model, composed from proved event counts, not a
-Turing-machine running time. It is linear in the value `q`, and `q < 2 ^ size q`, where the largest
-quota of bit width `b ≥ 1` is `2 ^ b - 1`; on the powers-of-two family the underlying procedure
-makes at least `2 ^ k - 1` counted events (`positivePower_time_ge_powers_of_two`).
+Turing-machine running time. Its term `29 n q · size q` involves the value `q`, and
+`q < 2 ^ size q`, where the largest quota of bit width `b ≥ 1` is `2 ^ b - 1`; on the powers-of-two
+family the underlying procedure makes at least `2 ^ k - 1` counted events
+(`positivePower_time_ge_powers_of_two`).
 
 ## References
 
