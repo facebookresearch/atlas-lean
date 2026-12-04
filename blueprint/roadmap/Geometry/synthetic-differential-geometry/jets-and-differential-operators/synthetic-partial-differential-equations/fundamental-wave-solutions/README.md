@@ -8,3 +8,4 @@
 - [Divergence for period-normalized sphere quantities](sphere-divergence.md)
 - [Time derivative of a diluted sphere quantity](sphere-time-derivative.md)
 - [Time derivatives of scaled ball quantities](ball-time-derivative.md)
+- [Normalization of the collapsed sphere quantities](collapsed-sphere-normalization.md)

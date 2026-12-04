@@ -36,6 +36,7 @@ No order or concrete smooth model is assumed.
 - [Time derivatives of scaled ball quantities](fundamental-wave-solutions/ball-time-derivative.md)
 - [Orthogonal projection commutes with the quantity Laplacian](fundamental-wave-solutions/projection-laplacian.md)
 - [Time differentiation commutes with linear transposition](quantity-calculus/transpose-time-differentiation.md)
+- [Normalization of the collapsed sphere quantities](fundamental-wave-solutions/collapsed-sphere-normalization.md)
 
 ## Sources
 
