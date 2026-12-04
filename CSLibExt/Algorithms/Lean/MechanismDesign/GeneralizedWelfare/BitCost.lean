@@ -20,8 +20,8 @@ import Mathlib.Tactic.Ring
 # Bit-operation cost of the generalized-welfare mechanism
 
 `GeneralizedWelfare` counts comparisons and ring operations at unit cost. This file prices the
-same procedure on binary-encoded rationals, so that Conitzer and Sandholm's "constructed in
-polynomial time" (2003, §6, Theorem 3) holds for bit cost and not merely for operation counts.
+same construction from explicit utility and silent-value tables on binary-encoded rationals.
+It bounds arithmetic cost in a random-access model with free table access.
 
 ## Cost model
 
@@ -56,6 +56,8 @@ reduced, so the length of the expected-value accumulator grows linearly in the n
 
 ## Scope
 
+The input already supplies the decomposition into utility and silent-value tables. Reconstructing
+the silent values from an objective table is not costed in this module.
 The bound counts bit operations of a program in which reading a table entry, indexing and
 building results are free (a random-access bit-operation model). It is not a step count of a
 Turing machine: moving entries across a tape adds a polynomial overhead that is not formalized
