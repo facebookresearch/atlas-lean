@@ -14,9 +14,9 @@ $x\mapsto\sum_{|\alpha|\leq k}x^\alpha w_\alpha$ with $w_\alpha\in W$. An $R$-mo
   submatrices of $x$, including the empty one, whose determinant is $1$, and $a_S\in W$.
 
 The ring $R$ satisfies the **KL axioms for $D_k(V)$ and $\tilde D(m,n)$** if the $R$-module $R$ is a KL
-vector space. For a commutative $k$-algebra object $R$ with $\mathbb Q\subseteq k$, these axioms are
-instances of the general Kock–Lawvere axiom: the case of the Weil algebras whose spectra are the
-$D_k(n)$ and the $\tilde D(m,n)$. Being a KL vector space is invariant under linear isomorphism; if
+vector space. For a commutative $k_0$-algebra object $R$, where $k_0$ is a commutative ring with
+$\mathbb Q\subseteq k_0$, these axioms are instances of the general Kock–Lawvere axiom: the case of the
+Weil algebras whose spectra are the $D_k(n)$ and the $\tilde D(m,n)$. Being a KL vector space is invariant under linear isomorphism; if
 $R$ satisfies these axioms, every $R^n$, hence every finite-dimensional vector space, is a KL vector
 space. For a KL vector space $W$ and a map $t:D\to W$ there is a unique $w\in W$, the *principal
 part* of $t$, with $t(d)=t(0)+d\cdot w$ for all $d\in D$; and if $d\cdot w_1=d\cdot w_2$ for all
