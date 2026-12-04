@@ -118,8 +118,8 @@ example : densityOrder items₄ 0 = [] ∧ fracValue items₄ (fracGreedy items�
 /-- The empty item list. -/
 example : fracValue ([] : List Item) (fracGreedy [] ℚ 5) = 0 := by decide +kernel
 
-/-- Equal densities `2` listed heavier first keep index order: item `0` is taken whole, half of
-item `1`, and the lighter item `2` of density `1/4` comes last. -/
+/-- The first two items have equal density `2`, so the heavier one stays first by input order.
+At capacity `4` both fit whole, leaving room for one quarter of item `2` (density `1/4`). -/
 def ties : List Item := [⟨2, 4⟩, ⟨1, 2⟩, ⟨4, 1⟩]
 
 example : densityOrder ties 4 = [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩] ∧
