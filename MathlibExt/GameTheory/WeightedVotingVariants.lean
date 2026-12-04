@@ -84,7 +84,7 @@ theorem shapleyFormula_smallVoterGame_two : shapleyFormula smallVoterGame 2 = 0 
     rw [smallVoterGame, shapleyFormula_weightedGame_pos_iff_exists_coalition]
     exact not_exists_swing_smallVoterGame_two
   exact le_antisymm (not_lt.mp hpos)
-    (shapleyFormula_nonneg isZeroOne_weightedGame monotone_weightedGame 2)
+    (shapleyFormula_nonneg_of_monotone monotone_weightedGame 2)
 
 /-- **`C` is a null player in `[4; 2, 2, 1]`**: adding `C` to a coalition never changes its
 worth. -/
