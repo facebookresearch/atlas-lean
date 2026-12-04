@@ -52,25 +52,12 @@ def SstrD (p q : ℕ × ℕ) : ℤ := if p = (0, 5) then -20 else 13 + q.1 - 3 *
 /-- A loop score that depends on the contents of both loop regions. -/
 def Sseq (u v : List ℕ) : ℤ := 3 * (u.sum : ℤ) - (v.sum : ℤ) - 1
 
-/-- The sorted cut points from a list that is strictly increasing in its first coordinates and
-lists exactly the cut points; proved here from the definition of `cuts`. -/
-theorem cuts_eq {𝒜 : Finset ((ℕ × ℕ) × (ℕ × ℕ))} {l : List (ℕ × ℕ)}
-    (hl : l.Pairwise (fun x y => x.1 < y.1)) (hset : cutSet 𝒜 = (l.map toLex).toFinset) :
-    cuts 𝒜 = l := by
-  have hp : (l.map toLex).Pairwise (fun x y => x < y) :=
-    List.pairwise_map.2 (hl.imp fun h => Prod.Lex.toLex_lt_toLex.2 (Or.inl h))
-  have hs : ((l.map toLex).toFinset).sort = l.map toLex :=
-    (List.toFinset_sort _ (hp.imp ne_of_lt)).2 (hp.imp le_of_lt)
-  unfold cuts
-  rw [hset, hs, List.map_map]
-  exact List.map_id l
-
 /-- Evaluates `score` on an explicit alignment whose sorted cut points are the given list. -/
 syntax "score_eval " term : tactic
 
 macro_rules
   | `(tactic| score_eval $l) =>
-    `(tactic| (rw [score, cuts_eq (l := $l) (by decide) (by decide)]; decide))
+    `(tactic| (rw [score, cuts_eq_of_pairwise (l := $l) (by decide) (by decide)]; decide))
 
 /-- A region score from an explicit list of the alignments of the regions; proved here from
 the definition of `regionScore`. -/
@@ -147,8 +134,8 @@ theorem regionAlignments_1526 : regionAlignments PA PB 1 5 2 6 = {∅, {((1, 4),
 example : cutSet {((0, 5), (0, 6)), ((1, 4), (2, 5))} =
     {toLex (0, 0), toLex (1, 2), toLex (4, 5), toLex (5, 6)} := by decide
 example : cuts {((0, 5), (0, 6)), ((1, 4), (2, 5))} = [(0, 0), (1, 2), (4, 5), (5, 6)] :=
-  cuts_eq (by decide) (by decide)
-example : cuts {((1, 4), (0, 6))} = [(1, 0), (4, 6)] := cuts_eq (by decide) (by decide)
+  cuts_eq_of_pairwise (by decide) (by decide)
+example : cuts {((1, 4), (0, 6))} = [(1, 0), (4, 6)] := cuts_eq_of_pairwise (by decide) (by decide)
 example : loopScore Sseq a b [(1, 2), (4, 5)] 0 7 0 7 = 24 := by decide
 example : loopScore Sseq a b [] 2 4 3 5 = 8 := by decide
 example : score Sstr Sseq a b 0 7 0 7 {((0, 5), (0, 6)), ((1, 4), (2, 5))} = 35 := by
@@ -196,44 +183,44 @@ theorem regionScore_0626 : regionScore Sstr Sseq a b PA PB 0 6 2 6 = 33 := by
 theorem regionScore_1516 (Str : ℕ × ℕ → ℕ × ℕ → ℤ) (h : Str (1, 4) (2, 5) = 12) :
     regionScore Str Sseq a b PA PB 1 5 1 6 = 15 := by
   refine regionScore_eq Str regionAlignments_1516 ⟨{((1, 4), (2, 5))}, by decide, ?_⟩ ?_
-  · rw [score, cuts_eq (l := [(1, 2), (4, 5)]) (by decide) (by decide),
+  · rw [score, cuts_eq_of_pairwise (l := [(1, 2), (4, 5)]) (by decide) (by decide),
       Finset.sum_singleton, h]
     decide
   · intro 𝒜 h'
     simp only [Finset.mem_insert, Finset.mem_singleton] at h'
     rcases h' with rfl | rfl
-    · rw [score, cuts_eq (l := []) (by decide) (by decide), Finset.sum_empty]
+    · rw [score, cuts_eq_of_pairwise (l := []) (by decide) (by decide), Finset.sum_empty]
       decide
-    · rw [score, cuts_eq (l := [(1, 2), (4, 5)]) (by decide) (by decide),
+    · rw [score, cuts_eq_of_pairwise (l := [(1, 2), (4, 5)]) (by decide) (by decide),
         Finset.sum_singleton, h]
       decide
 
 theorem regionScore_1526 (Str : ℕ × ℕ → ℕ × ℕ → ℤ) (h : Str (1, 4) (2, 5) = 12) :
     regionScore Str Sseq a b PA PB 1 5 2 6 = 18 := by
   refine regionScore_eq Str regionAlignments_1526 ⟨{((1, 4), (2, 5))}, by decide, ?_⟩ ?_
-  · rw [score, cuts_eq (l := [(1, 2), (4, 5)]) (by decide) (by decide),
+  · rw [score, cuts_eq_of_pairwise (l := [(1, 2), (4, 5)]) (by decide) (by decide),
       Finset.sum_singleton, h]
     decide
   · intro 𝒜 h'
     simp only [Finset.mem_insert, Finset.mem_singleton] at h'
     rcases h' with rfl | rfl
-    · rw [score, cuts_eq (l := []) (by decide) (by decide), Finset.sum_empty]
+    · rw [score, cuts_eq_of_pairwise (l := []) (by decide) (by decide), Finset.sum_empty]
       decide
-    · rw [score, cuts_eq (l := [(1, 2), (4, 5)]) (by decide) (by decide),
+    · rw [score, cuts_eq_of_pairwise (l := [(1, 2), (4, 5)]) (by decide) (by decide),
         Finset.sum_singleton, h]
       decide
 
 theorem regionScore_1526_tie (Str : ℕ × ℕ → ℕ × ℕ → ℤ) (h : Str (1, 4) (2, 5) = 3) :
     regionScore Str Sseq a b PA PB 1 5 2 6 = 11 := by
   refine regionScore_eq Str regionAlignments_1526 ⟨∅, by decide, ?_⟩ ?_
-  · rw [score, cuts_eq (l := []) (by decide) (by decide), Finset.sum_empty]
+  · rw [score, cuts_eq_of_pairwise (l := []) (by decide) (by decide), Finset.sum_empty]
     decide
   · intro 𝒜 h'
     simp only [Finset.mem_insert, Finset.mem_singleton] at h'
     rcases h' with rfl | rfl
-    · rw [score, cuts_eq (l := []) (by decide) (by decide), Finset.sum_empty]
+    · rw [score, cuts_eq_of_pairwise (l := []) (by decide) (by decide), Finset.sum_empty]
       decide
-    · rw [score, cuts_eq (l := [(1, 2), (4, 5)]) (by decide) (by decide),
+    · rw [score, cuts_eq_of_pairwise (l := [(1, 2), (4, 5)]) (by decide) (by decide),
         Finset.sum_singleton, h]
       decide
 
@@ -241,12 +228,12 @@ theorem regionScore_empty (Str : ℕ × ℕ → ℕ × ℕ → ℤ) {s t s' t' :
     (hS : regionAlignments PA PB s t s' t' = {∅}) :
     regionScore Str Sseq a b PA PB s t s' t' = Sseq (a.extract s t) (b.extract s' t') := by
   refine regionScore_eq Str hS ⟨∅, Finset.mem_singleton_self _, ?_⟩ ?_
-  · rw [score, cuts_eq (l := []) (by decide) (by decide)]
+  · rw [score, cuts_eq_of_pairwise (l := []) (by decide) (by decide)]
     simp [loopScore]
   · intro 𝒜 h
     rw [Finset.mem_singleton] at h
     subst h
-    rw [score, cuts_eq (l := []) (by decide) (by decide)]
+    rw [score, cuts_eq_of_pairwise (l := []) (by decide) (by decide)]
     simp [loopScore]
 
 example : matchedScore Sstr Sseq a b PA PB (0, 5) (0, 6) = 28 := by
