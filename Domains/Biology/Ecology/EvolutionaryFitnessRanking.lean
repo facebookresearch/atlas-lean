@@ -119,7 +119,7 @@ def StronglyBetter (μ : ι → Measure V) (A B : Set V) : Prop :=
 
 variable {μ : ι → Measure V}
 
-/-- Being better is eventual domination: for every `ε > 0`, eventually `μ t B ≤ ε * μ t A`. -/
+-- Being better is eventual domination: for every `ε > 0`, eventually `μ t B ≤ ε * μ t A`.
 theorem better_iff_eventually_le {A B : Set V} :
     Better μ A B ↔ ∀ ε : ℝ≥0, 0 < ε → ∀ᶠ t in atTop, μ t B ≤ ε * μ t A := by
   rw [Better, ENNReal.tendsto_nhds_zero]
@@ -146,7 +146,7 @@ theorem Better.trans {A B D : Set V} (hAB : Better μ A B) (hBD : Better μ B D)
   rw [ENNReal.coe_one, one_mul] at h₁
   exact h₂.trans (mul_le_mul_right h₁ _)
 
-/-- Being better is monotone: a larger first set and a smaller second set keep it. -/
+-- Being better is monotone: a larger first set and a smaller second set keep it.
 theorem Better.mono {A A' B B' : Set V} (h : Better μ A B) (hA : A ⊆ A') (hB : B' ⊆ B) :
     Better μ A' B' := by
   rw [better_iff_eventually_le] at *
@@ -154,7 +154,7 @@ theorem Better.mono {A A' B B' : Set V} (h : Better μ A B) (hA : A ⊆ A') (hB 
   filter_upwards [h ε hε] with t ht
   exact (measure_mono hB).trans (ht.trans (mul_le_mul_right (measure_mono hA) _))
 
-/-- Every set is better than a set whose presence is eventually zero. -/
+-- Every set is better than a set whose presence is eventually zero.
 theorem better_of_eventually_eq_zero {A B : Set V} (h : ∀ᶠ t in atTop, μ t B = 0) :
     Better μ A B :=
   better_iff_eventually_le.2 fun _ _ ↦ by
@@ -169,8 +169,8 @@ private lemma eq_zero_of_le_mul_self {x : ℝ≥0∞} {c : ℝ≥0} (hx : x ≠ 
   by_contra h0
   exact (mul_lt_of_lt_one_left (pos_iff_ne_zero.2 h0) hc).not_ge h
 
-/-- For finite presence measures, `A` and `B` are each better than the other exactly when both
-presences are eventually zero. -/
+-- For finite presence measures, `A` and `B` are each better than the other exactly when both
+-- presences are eventually zero.
 theorem better_and_better_iff [∀ t, IsFiniteMeasure (μ t)] {A B : Set V} :
     Better μ A B ∧ Better μ B A ↔ ∀ᶠ t in atTop, μ t A = 0 ∧ μ t B = 0 := by
   refine ⟨fun ⟨hAB, hBA⟩ ↦ ?_, fun h ↦
@@ -201,7 +201,7 @@ theorem isStrictOrder_better [∀ t, IsFiniteMeasure (μ t)] :
     exact ht ht'.1
   trans _ _ _ := Better.trans
 
-/-- A set strongly better than another is better than it. -/
+-- A set strongly better than another is better than it.
 theorem StronglyBetter.better {A B : Set V} (h : StronglyBetter μ A B) : Better μ A B := h.1
 
 /-- **Transitivity of the strong ranking order of sets.** For a family `μ : ι → Measure V` of
@@ -214,13 +214,13 @@ theorem StronglyBetter.trans {A B D : Set V} (hAB : StronglyBetter μ A B)
     (hBD : StronglyBetter μ B D) : StronglyBetter μ A D :=
   ⟨hAB.1.trans hBD.1, fun A' hA' hm hpos ↦ (hAB.2 A' hA' hm hpos).trans hBD.1⟩
 
-/-- Being strongly better is kept when the second set shrinks. -/
+-- Being strongly better is kept when the second set shrinks.
 theorem StronglyBetter.mono_right {A B B' : Set V} (h : StronglyBetter μ A B) (hB : B' ⊆ B) :
     StronglyBetter μ A B' :=
   ⟨h.1.mono subset_rfl hB, fun A' hA' hm hpos ↦ (h.2 A' hA' hm hpos).mono subset_rfl hB⟩
 
-/-- For finite presence measures, `A` and `B` are each strongly better than the other exactly
-when both presences are eventually zero. -/
+-- For finite presence measures, `A` and `B` are each strongly better than the other exactly
+-- when both presences are eventually zero.
 theorem stronglyBetter_and_stronglyBetter_iff [∀ t, IsFiniteMeasure (μ t)] {A B : Set V} :
     StronglyBetter μ A B ∧ StronglyBetter μ B A ↔ ∀ᶠ t in atTop, μ t A = 0 ∧ μ t B = 0 := by
   refine ⟨fun h ↦ better_and_better_iff.1 ⟨h.1.better, h.2.better⟩, fun h ↦ ?_⟩
@@ -255,16 +255,16 @@ private lemma tendsto_zero_of_eventually_le_mul {f : ι → ℝ≥0∞} {C : ℝ
   filter_upwards [h ε hε] with t ht
   exact ht.trans hεC.le
 
-/-- If `A` is better than `B` and the presence of `A` is bounded by a constant, the presence of
-`B` tends to `0`. -/
+-- If `A` is better than `B` and the presence of `A` is bounded by a constant, the presence of
+-- `B` tends to `0`.
 theorem Better.tendsto_zero {A B : Set V} {c : ℝ≥0} (hA : ∀ t, μ t A ≤ c) (h : Better μ A B) :
     Tendsto (fun t ↦ μ t B) atTop (𝓝 0) :=
   tendsto_zero_of_eventually_le_mul ENNReal.coe_ne_top fun ε hε ↦ by
     filter_upwards [better_iff_eventually_le.1 h ε hε] with t ht
     exact ht.trans (mul_le_mul_right (hA t) _)
 
-/-- If the presence of `A` tends to `0` and the total presence does not, the complement of `A` is
-selected. -/
+-- If the presence of `A` tends to `0` and the total presence does not, the complement of `A` is
+-- selected.
 theorem isSelected_compl {A : Set V} (hA : Tendsto (fun t ↦ μ t A) atTop (𝓝 0))
     (hV : ¬Tendsto (fun t ↦ μ t univ) atTop (𝓝 0)) : IsSelected μ Aᶜ := by
   refine ⟨by simpa using hA, fun hAc ↦ hV ?_⟩
@@ -296,8 +296,8 @@ Source: O. Kuzenkov and A. Morozov, Bull. Math. Biol. 81 (2019), 4675–4700, De
 def IsEvolutionaryFitness (μ : ι → Measure V) (J : V → ℝ) : Prop :=
   ∀ v w, J w < J v → StrategyBetter μ v w
 
-/-- The ranking order of strategies is transitive through a strategy `w` every measurable
-neighbourhood of which has nonzero presence at some time. -/
+-- The ranking order of strategies is transitive through a strategy `w` every measurable
+-- neighbourhood of which has nonzero presence at some time.
 theorem StrategyBetter.trans {v w u : V} (hw : ∀ O ∈ 𝓝 w, MeasurableSet O → ∃ t, μ t O ≠ 0)
     (hvw : StrategyBetter μ v w) (hwu : StrategyBetter μ w u) : StrategyBetter μ v u := by
   obtain ⟨Ov, hOv, W₁, hW₁, hOvm, hW₁m, h₁⟩ := hvw
@@ -308,9 +308,9 @@ theorem StrategyBetter.trans {v w u : V} (hw : ∀ O ∈ 𝓝 w, MeasurableSet O
       fun A' hA' hm hpos ↦ h₂.2 A' (hA'.trans inter_subset_right) hm hpos⟩
   exact ⟨Ov, hOv, Ou, hOu, hOvm, hOum, (h₁.mono_right inter_subset_left).trans hW⟩
 
-/-- For finite presence measures, the ranking order of strategies is asymmetric at strategies `v`
-and `w` such that every measurable neighbourhood of `v` has presence not eventually zero and every
-measurable neighbourhood of `w` has nonzero presence at some time. -/
+-- For finite presence measures, the ranking order of strategies is asymmetric at strategies `v`
+-- and `w` such that every measurable neighbourhood of `v` has presence not eventually zero and
+-- every measurable neighbourhood of `w` has nonzero presence at some time.
 theorem StrategyBetter.asymm [∀ t, IsFiniteMeasure (μ t)] {v w : V}
     (hv : ∀ O ∈ 𝓝 v, MeasurableSet O → ∃ᶠ t in atTop, μ t O ≠ 0)
     (hw : ∀ O ∈ 𝓝 w, MeasurableSet O → ∃ t, μ t O ≠ 0) (hvw : StrategyBetter μ v w) :
