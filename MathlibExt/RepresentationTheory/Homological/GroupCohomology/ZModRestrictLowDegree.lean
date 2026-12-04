@@ -12,7 +12,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RepresentationTheory.Rep.ZModRestrict
-public import Mathlib.Algebra.Module.TransferInstance
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 
 /-!
@@ -25,8 +24,10 @@ agree under the pointwise coefficient comparison.
 
 The resulting H¹ and H² comparisons are additive and preserve
 cocycle representatives. Their inverses return the same cochains.
-Transporting each ZMod n-action to its integral cohomology group
-gives linear versions of the comparisons. The case n=0 is included.
+Applying Mathlib's `AddEquiv.module` and `AddEquiv.linearEquiv` to the
+inverses of `H1ZModRestrictIntAddEquiv` and `H2ZModRestrictIntAddEquiv`
+supplies the transported scalar structures and linear comparisons.
+The case n=0 is included.
 -/
 
 @[expose] public section
@@ -57,10 +58,11 @@ noncomputable def cocycles₁ZModRestrictIntEquiv
     change z (g * h) = A.ρ g (z h) + z g
     exact (mem_cocycles₁_iff z).mp z.property g h⟩
   invFun z := ⟨(fun g => z g : G → A), by
+    let zA : G → A := fun g => z g
     refine (mem_cocycles₁_iff (A := A) _).mpr ?_
     intro g h
     have hz := (mem_cocycles₁_iff z).mp z.property g h
-    change (z (g * h) : A) = A.ρ g (z h : A) + (z g : A) at hz ⊢
+    change zA (g * h) = A.ρ g (zA h) + zA g at hz ⊢
     exact hz⟩
   left_inv z := by
     apply cocycles₁_ext
@@ -103,11 +105,12 @@ noncomputable def cocycles₂ZModRestrictIntEquiv
     change z (g * h, j) + z (g, h) = A.ρ g (z (h, j)) + z (g, h * j)
     exact (mem_cocycles₂_iff z).mp z.property g h j⟩
   invFun z := ⟨(fun gh => z gh : G × G → A), by
+    let zA : G × G → A := fun gh => z gh
     refine (mem_cocycles₂_iff (A := A) _).mpr ?_
     intro g h j
     have hz := (mem_cocycles₂_iff z).mp z.property g h j
-    change (z (g * h, j) : A) + (z (g, h) : A) =
-      A.ρ g (z (h, j) : A) + (z (g, h * j) : A) at hz ⊢
+    change zA (g * h, j) + zA (g, h) =
+      A.ρ g (zA (h, j)) + zA (g, h * j) at hz ⊢
     exact hz⟩
   left_inv z := by
     apply cocycles₂_ext
@@ -147,11 +150,11 @@ theorem mem_coboundaries₁_zmodRestrictInt_iff
     change A.ρ g (x : A) - (x : A) = f g
     exact hxg
   · rintro ⟨x, hx⟩
-    refine ⟨(show A from x), ?_⟩
+    let xA : A := x
+    refine ⟨xA, ?_⟩
     funext g
     have hxg := congrFun hx g
-    change A.ρ g (x : A) - (x : A) = f g at hxg
-    change A.ρ g (x : A) - (x : A) = f g
+    change A.ρ g xA - xA = f g at hxg ⊢
     exact hxg
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
@@ -175,13 +178,11 @@ theorem mem_coboundaries₂_zmodRestrictInt_iff
       (x gh.1 : A) = f gh
     exact hxgh
   · rintro ⟨x, hx⟩
-    refine ⟨(fun g => x g : G → A), ?_⟩
+    let xA : G → A := fun g => x g
+    refine ⟨xA, ?_⟩
     funext gh
     have hxgh := congrFun hx gh
-    change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) +
-      (x gh.1 : A) = f gh at hxgh
-    change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) +
-      (x gh.1 : A) = f gh
+    change A.ρ gh.1 (xA gh.2) - xA (gh.1 * gh.2) + xA gh.1 = f gh at hxgh ⊢
     exact hxgh
 
 /-!
@@ -292,15 +293,14 @@ theorem H1ZModRestrictIntInvToFun_H1π
       (H1Representative_spec (Rep.zmodRestrictInt n A)
         (H1π (Rep.zmodRestrictInt n A) z))
   rcases hsource with ⟨x, hx⟩
-  refine ⟨(show A from x), ?_⟩
+  let xA : A := x
+  let rA : G → A := fun g => H1Representative (Rep.zmodRestrictInt n A)
+    (H1π (Rep.zmodRestrictInt n A) z) g
+  let zA : G → A := fun g => z g
+  refine ⟨xA, ?_⟩
   funext g
   have hxg := congrFun hx g
-  change A.ρ g (x : A) - (x : A) =
-    (H1Representative (Rep.zmodRestrictInt n A)
-      (H1π (Rep.zmodRestrictInt n A) z) g : A) - (z g : A) at hxg
-  change A.ρ g (x : A) - (x : A) =
-    (H1Representative (Rep.zmodRestrictInt n A)
-      (H1π (Rep.zmodRestrictInt n A) z) g : A) - (z g : A)
+  change A.ρ g xA - xA = rA g - zA g at hxg ⊢
   exact hxg
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
@@ -471,15 +471,15 @@ theorem H2ZModRestrictIntInvToFun_H2π
       (H2Representative_spec (Rep.zmodRestrictInt n A)
         (H2π (Rep.zmodRestrictInt n A) z))
   rcases hsource with ⟨x, hx⟩
-  refine ⟨(fun g => x g : G → A), ?_⟩
+  let xA : G → A := fun g => x g
+  let rA : G × G → A := fun gh => H2Representative (Rep.zmodRestrictInt n A)
+    (H2π (Rep.zmodRestrictInt n A) z) gh
+  let zA : G × G → A := fun gh => z gh
+  refine ⟨xA, ?_⟩
   funext gh
   have hxgh := congrFun hx gh
-  change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) + (x gh.1 : A) =
-    (H2Representative (Rep.zmodRestrictInt n A)
-      (H2π (Rep.zmodRestrictInt n A) z) gh : A) - (z gh : A) at hxgh
-  change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) + (x gh.1 : A) =
-    (H2Representative (Rep.zmodRestrictInt n A)
-      (H2π (Rep.zmodRestrictInt n A) z) gh : A) - (z gh : A)
+  change A.ρ gh.1 (xA gh.2) - xA (gh.1 * gh.2) + xA gh.1 =
+    rA gh - zA gh at hxgh ⊢
   exact hxgh
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
