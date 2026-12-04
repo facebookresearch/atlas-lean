@@ -25,7 +25,8 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
   decomposition, which differs in both embeddings.
 * The dimension: a decomposition of dimension `2` gives one of dimension `5`; padding appends a zero
   coordinate to the features; the uniform law from every pair has a decomposition of dimension `1`,
-  so its transition laws span a space of dimension at most `1`, and one of dimension `2`.
+  so its transition laws span a space of dimension at most `1`, and a decomposition of dimension
+  `2`.
 * The normalizations: the features `(2, 0)` with `(δ_false / 2, 0)` factor `δ_false` but have norm
   `2`; the features `(3/5, 2/5)` and `(2/5, 3/5)` with `3 δ_false - 2 δ_true` and
   `3 δ_true - 2 δ_false` factor the laws `δ_x` but fail the integrated normalization.
@@ -37,6 +38,8 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
   `1/10`-accurate; Lemma 1 for the exact model and the indicator of `{false}`, with `θ = (1, 0)`.
 * Realizability by singleton classes, and its failure with an empty class.
 * A tabular process on two states and two actions is a low-rank MDP of dimension `4`.
+* The states of the lower bound: the bijection `equivSum` on `State 2`, its five elements, and the
+  reward.
 * The two-stage protocol of the lower bound: an observation of probability `1/2`, and a policy of
   value `1/2`.
 -/
@@ -114,7 +117,8 @@ theorem rot_apply (v : EuclideanSpace ℝ (Fin 2)) : rot v = WithLp.toLp 2 ![-v 
 
 -- The rotated pair is a low-rank decomposition of `T₀` with a negative coordinate: the feature
 -- `(3/5, 2/5)` becomes `(-2/5, 3/5)`.
-example : IsLowRankDecomposition T₀ (fun xa => rot (φ₀ xa)) (rotateMeasures rot μ₀) :=
+example : IsLowRankDecomposition T₀ (fun xa => rot (φ₀ xa))
+    (SignedMeasure.mapVector (rot : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) μ₀) :=
   isLowRankDecomposition₀.rotate rot
 
 example : rot (φ₀ (false, true)) = WithLp.toLp 2 ![-2 / 5, 3 / 5] := by
@@ -122,9 +126,13 @@ example : rot (φ₀ (false, true)) = WithLp.toLp 2 ![-2 / 5, 3 / 5] := by
 
 -- The rotated measures are `-δ_true` and `δ_false`.
 example (B : Set Bool) (hB : MeasurableSet B) :
-    rotateMeasures rot μ₀ 0 B = -(Measure.dirac true).real B ∧
-      rotateMeasures rot μ₀ 1 B = (Measure.dirac false).real B := by
-  simp [rotateMeasures_apply, rot_apply, μ₀, Measure.toSignedMeasure_apply_measurable hB]
+    SignedMeasure.mapVector (rot : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2))
+        μ₀ 0 B = -(Measure.dirac true).real B ∧
+      SignedMeasure.mapVector (rot : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2))
+        μ₀ 1 B = (Measure.dirac false).real B := by
+  simp only [SignedMeasure.mapVector_apply]
+  change rot _ 0 = _ ∧ rot _ 1 = _
+  simp [rot_apply, μ₀, Measure.toSignedMeasure_apply_measurable hB]
 
 -- The pair `(-φ₀, -μ₀)`, from the orthogonal map `-1`, is a second decomposition, and it differs
 -- from `(φ₀, μ₀)` in both embeddings.
@@ -132,7 +140,7 @@ example : IsLowRankDecomposition T₀ (-φ₀) (-μ₀) ∧ -φ₀ ≠ φ₀ ∧
   ⟨isLowRankDecomposition₀.not_unique.2.1,
     isLowRankDecomposition₀.not_unique.2.2 (false, false) inferInstance⟩
 
-example : rotateMeasures (LinearIsometryEquiv.neg ℝ) μ₀ = -μ₀ := rotateMeasures_neg μ₀
+example : SignedMeasure.mapVector (-LinearMap.id) μ₀ = -μ₀ := SignedMeasure.mapVector_neg_id μ₀
 
 /-! ### The dimension -/
 
@@ -257,7 +265,7 @@ example : (∀ xa B, MeasurableSet B → (Tx xa).real B = ∑ i, φx xa i * μba
 -- The model transition `(δ_false + δ_true) / 2`, with `c = (1/2, 1/2)` and `μ = (δ_false, δ_true)`,
 -- against the law `δ_false`, for `V` the indicator of `{false}`: `θ = (1, 0)`, the model's backup
 -- `⟪θ, c⟫ = 1/2` is `1/2` away from the backup `1` under `δ_false`, and the total variation
--- distance is `1/2` too, so the bound of `eNorm_inner_sub_integral_le` is attained.
+-- distance is `1/2` too, so the bound of `SignedMeasure.eNorm_inner_sub_integral_le` is attained.
 theorem backup_tight :
     ‖⟪(WithLp.toLp 2 fun i => ∫ᵛ x, ({false} : Set Bool).indicator (fun _ => (1 : ℝ)) x ∂<•μ₀ i :
         EuclideanSpace ℝ (Fin 2)), WithLp.toLp 2 ![1 / 2, 1 / 2]⟫_ℝ -
@@ -290,7 +298,7 @@ theorem backup_tight :
 example : VectorMeasure.etvDist
     (∑ i, (WithLp.toLp 2 ![1 / 2, 1 / 2] : EuclideanSpace ℝ (Fin 2)) i • μ₀ i)
       (Measure.dirac false).toSignedMeasure = 1 := by
-  rw [← (iSup_eNorm_sum_sub_le_etvDist (Measure.dirac false) _ μ₀).2 inferInstance
+  rw [← (SignedMeasure.iSup_eNorm_sum_sub_le_etvDist (Measure.dirac false) _ μ₀).2 inferInstance
     (by simp [μ₀, Fin.sum_univ_two]; norm_num), backup_tight.2]
   norm_num [ENNReal.ofReal_div_of_pos two_pos]
   exact ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top
@@ -410,6 +418,26 @@ example (P : Fin 3 → Kernel (Bool × Bool) Bool) [∀ h, IsMarkovKernel (P h)]
   obtain ⟨-, hL, hst⟩ := isLinearMDP_tabular P r hrm hr
   exact (hL.isLowRankMDP fun h => ⟨_, _, hst h,
     integratedNormalization_of_isProbabilityMeasure fun xa => P h xa⟩).1
+
+/-! ### The states of the lower bound -/
+
+-- `State 2` has the five states `start`, `mid 0`, `mid 1`, `good` and `bad`, which `equivSum` sends
+-- to `inr 0`, `inl 0`, `inl 1`, `inr 1` and `inr 2`; the reward is `1` at `good` and `0` at `bad`,
+-- at `start` and at the states `mid j`.
+example : LowRankLowerBound.State.equivSum (.start : LowRankLowerBound.State 2) = .inr 0 ∧
+    LowRankLowerBound.State.equivSum (.mid 0 : LowRankLowerBound.State 2) = .inl 0 ∧
+    LowRankLowerBound.State.equivSum (.mid 1 : LowRankLowerBound.State 2) = .inl 1 ∧
+    LowRankLowerBound.State.equivSum (.good : LowRankLowerBound.State 2) = .inr 1 ∧
+    LowRankLowerBound.State.equivSum (.bad : LowRankLowerBound.State 2) = .inr 2 :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+example : Fintype.card (LowRankLowerBound.State 2) = 5 := by
+  rw [Fintype.card_congr LowRankLowerBound.State.equivSum]
+  simp
+
+example : LowRankLowerBound.reward 2 .good = 1 ∧ LowRankLowerBound.reward 2 .bad = 0 ∧
+    LowRankLowerBound.reward 2 .start = 0 ∧ LowRankLowerBound.reward 2 (.mid 1) = 0 := by
+  simp [LowRankLowerBound.reward]
 
 /-! ### The two-stage protocol of the lower bound -/
 
