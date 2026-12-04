@@ -1,7 +1,9 @@
 # The full twisted graded Gamma-module equivalence
 
 Let Mod_Gamma* be the omega-twisted parity category of right Gamma-modules. There is a symmetric monoidal equivalence
+
 $$V^*:\operatorname{Mod}_\Gamma^*\simeq\operatorname{Mod}_{\widetilde U^*E_*}^{\mathbb Z}.$$
+
 It extends the even functor V(M)^(2i)=M⊗U-tilde^(2i)E*, with odd components0, and sends the formal odd square root of omega to eta(1).
 
 ## Proof sketch
