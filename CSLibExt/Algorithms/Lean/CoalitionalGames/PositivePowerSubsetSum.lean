@@ -21,8 +21,9 @@ Input: a binary weighted voting game `[q; w]` (`w` a list of `n` natural-number 
 `q > 0`) and a player `i`. `positivePower` removes `i`'s weight from the list, runs CSLib's exact
 subset-sum procedure `exactSubsetSum` on the rest with target `q - 1`, obtaining the largest
 coalition weight `r` below the quota among coalitions without `i`, and answers whether
-`q ≤ r + wᵢ`. That is the test "some subset sum lies in `[q - wᵢ, q)`": the largest sum
-below `q` is in that interval exactly when some sum is.
+`q ≤ r + wᵢ`. For `q > 0` that is the test "some subset sum lies in `[q - wᵢ, q)`": the largest
+sum below `q` is in that interval exactly when some sum is. (For `q = 0` the procedure answers
+`true`, although `[0, 0)` holds no sum; the correctness theorems assume `0 < q`.)
 
 ## Main results
 
@@ -33,10 +34,14 @@ below `q` is in that interval exactly when some sum is.
 * `positivePower_time_le`: at most `2 n + 3 + (7 n + 1) · min(q, ∑ w + 1)` counted events, from
   CSLib's `exactSubsetSum_time_le_numeric`; `positivePower_time_le_mul`: at most
   `2 n + 3 + (7 n + 1) q`, polynomial in `n` and the **value** `q`.
-* `positivePower_time_ge_powers_of_two`: on `[2 ^ k; 1, 1, 2, 4, …, 2 ^ (k - 1)]` the procedure
-  makes at least `2 ^ k - 1` counted events, while every number in the input has at most `k + 1`
-  bits. So the bound is pseudo-polynomial and the procedure is not polynomial in the binary
-  input length.
+* `positivePower_time_ge_powers_of_two`: on `[2 ^ k; 1, 1, 2, 4, …, 2 ^ (k - 1)]`, asking about
+  the first player, this implementation makes at least `2 ^ k - 1` counted events.
+
+A separate calculation, not a theorem here: in ordinary binary the numbers of that family take
+`k (k + 1) / 2 + k + 2` bits (the weights `2 ^ j` take `j + 1` bits each), so on this family the
+count is exponential in `k` and in the quota's bit length, and superpolynomial, though not
+exponential, in the total binary input length. No input length is defined or quantified over in
+this file.
 
 ## Cost model and units
 
@@ -59,7 +64,10 @@ open MathlibExt.GameTheory.ShapleyValue
 open MathlibExt.GameTheory.WeightedVoting
 
 /-- **Timed removal of one position.** Walk the list with a countdown from `k`: each visited
-position is one counted counter test. Returns the removed entry and the remaining list. -/
+position is one counted counter test. For `k < w.length` it returns the entry at `k` and the list
+with that entry removed, after `k + 1` counted steps (`removeAt_ret`, `removeAt_time`). For
+`k ≥ w.length` nothing is removed: it walks the whole list and returns the junk value `(0, w)`
+(`removeAt_of_length_le`). -/
 def removeAt : List ℕ → ℕ → TimeM ℕ (ℕ × List ℕ)
   | [], _ => pure (0, [])
   | x :: xs, 0 => do
@@ -94,9 +102,25 @@ theorem removeAt_time (w : List ℕ) (k : ℕ) (hk : k < w.length) :
       rw [ih k (by simpa using hk)]
       omega
 
-/-- **Positive power by subset sums, at a position.** Remove entry `k`, run the exact subset-sum
-procedure on the rest with target `q - 1`, then one counted addition `r + wₖ` and one counted
-comparison with `q`. -/
+/-- **Out of range, `removeAt` removes nothing.** For `w.length ≤ k` it returns `(0, w)` after
+`w.length` counted steps. -/
+theorem removeAt_of_length_le (w : List ℕ) (k : ℕ) (hk : w.length ≤ k) :
+    (removeAt w k).ret = (0, w) ∧ (removeAt w k).time = w.length := by
+  induction w generalizing k with
+  | nil => exact ⟨rfl, rfl⟩
+  | cons x xs ih =>
+    cases k with
+    | zero => simp at hk
+    | succ k =>
+      obtain ⟨h1, h2⟩ := ih k (by simpa using hk)
+      simp only [removeAt, TimeM.ret_bind, TimeM.ret_pure, TimeM.time_bind, TimeM.time_tick,
+        TimeM.time_pure, h1, h2, List.length_cons]
+      refine ⟨trivial, by omega⟩
+
+/-- **Positive power by subset sums, at a position.** For `k < w.length`: remove entry `k`, run the
+exact subset-sum procedure on the rest with target `q - 1`, then one counted addition `r + wₖ` and
+one counted comparison with `q`. For `k ≥ w.length`, `removeAt` removes nothing and the junk entry
+`0` is used. -/
 def positivePowerAt (w : List ℕ) (q k : ℕ) : TimeM ℕ Bool := do
   let r ← removeAt w k
   let best ← exactSubsetSum r.2 (q - 1)
@@ -105,8 +129,9 @@ def positivePowerAt (w : List ℕ) (q k : ℕ) : TimeM ℕ Bool := do
   TimeM.tick 1
   pure (decide (q ≤ total))
 
-/-- **Positive power by subset sums.** `true` when some coalition without `i` has weight in
-`[q - wᵢ, q)`. -/
+/-- **Positive power by subset sums.** For a quota `q > 0`, `true` exactly when some coalition
+without `i` has weight in `[q - wᵢ, q)` (`positivePower_ret_iff_exists`). For `q = 0` it returns
+`true` (`positivePower_ret_of_quota_zero`). -/
 def positivePower (w : List ℕ) (q : ℕ) (i : Fin w.length) : TimeM ℕ Bool :=
   positivePowerAt w q i.val
 
@@ -115,6 +140,12 @@ theorem positivePower_ret (w : List ℕ) (q : ℕ) (i : Fin w.length) :
       decide (q ≤ (exactSubsetSum (otherWeights w i) (q - 1)).ret + w.get i) := by
   simp only [positivePower, positivePowerAt, TimeM.ret_bind, TimeM.ret_pure,
     removeAt_ret w i i.isLt, otherWeights_eq_eraseIdx, List.get_eq_getElem]
+
+/-- **The degenerate quota.** For `q = 0` the procedure answers `true`, whatever the weights. -/
+theorem positivePower_ret_of_quota_zero (w : List ℕ) (i : Fin w.length) :
+    (positivePower w 0 i).ret = true := by
+  rw [positivePower_ret]
+  simp
 
 /-- **The answer is a swing test.** For a positive quota, `positivePower` answers `true`
 exactly when some coalition `S` without `i` has `w(S) < q ≤ w(S) + wᵢ`. -/
@@ -143,7 +174,7 @@ theorem positivePower_ret_of_sum_lt (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : F
     (hW : w.sum < q) : (positivePower w q i).ret = false := by
   rw [← Bool.not_eq_true, positivePower_ret_iff_exists w q hq]
   rintro ⟨S, hiS, -, hge⟩
-  have h := sum_le_sum_list w (insert i S)
+  have h : ∑ j ∈ insert i S, w.get j ≤ w.sum := List.sum_getElem_le_sum w (insert i S)
   rw [sum_insert hiS] at h
   omega
 
@@ -183,23 +214,12 @@ def powersOfTwo (k : ℕ) : List ℕ := (List.range k).map (2 ^ ·)
 
 theorem otherWeights_cons_zero (a : ℕ) (ws : List ℕ) :
     otherWeights (a :: ws) ⟨0, Nat.succ_pos _⟩ = ws := by
-  have hf : (List.finRange (ws.length + 1)).filter (· ≠ (0 : Fin (ws.length + 1))) =
-      (List.finRange ws.length).map Fin.succ := by
-    rw [List.finRange_succ, List.filter_cons_of_neg (by simp), List.filter_eq_self.2]
-    intro j hj
-    obtain ⟨k, -, rfl⟩ := List.mem_map.1 hj
-    simp
-  change ((List.finRange (ws.length + 1)).filter (· ≠ (0 : Fin (ws.length + 1)))).map
-    (a :: ws).get = ws
-  rw [hf, List.map_map]
-  have : ((a :: ws).get ∘ Fin.succ) = ws.get := by
-    funext k
-    simp
-  rw [this, map_get_finRange]
+  rw [otherWeights_eq_eraseIdx]
+  rfl
 
-/-- **The pseudo-polynomial bound cannot be replaced by a polynomial in the bit length.** On the
-game `[2 ^ k; 1, 1, 2, 4, …, 2 ^ (k - 1)]`, asking about the first player, `positivePower` makes
-at least `2 ^ k - 1` counted events, although every input number is at most `2 ^ k`. -/
+/-- **At least `2 ^ k - 1` counted events on the powers-of-two family.** On the game
+`[2 ^ k; 1, 1, 2, 4, …, 2 ^ (k - 1)]`, asking about the first player, this implementation of
+`positivePower` makes at least `2 ^ k - 1` counted events. -/
 theorem positivePower_time_ge_powers_of_two (k : ℕ) :
     2 ^ k - 1 ≤ (positivePower (1 :: powersOfTwo k) (2 ^ k) ⟨0, Nat.succ_pos _⟩).time := by
   rw [positivePower_time, otherWeights_cons_zero]
