@@ -235,9 +235,9 @@ theorem pos_of_hasDerivWithinAt_eq_mul {d g : ℝ → ℝ} (hg : ContinuousOn g 
   obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht (hcont.mono Icc_subset_Ici_self) ⟨hneg, h0.le⟩
   exact hne s hs.1 hs0
 
-/-- **A uniform bound on derivatives within `[0, ∞)` gives a linear drop.** Let `f w : ℝ → ℝ` and
-`c s t : ℝ` with `0 ≤ s ≤ t`. If `f` has derivative `w τ` within `[0, ∞)` at every `τ ≥ 0`, and
-`w τ ≤ -c` for `τ ∈ [s, t]`, then `f t ≤ f s - c (t - s)`.
+/-- **A uniform bound on derivatives on the nonnegative half-line gives a linear drop.** Let
+`f w : ℝ → ℝ` and `c s t : ℝ` with `0 ≤ s ≤ t`. If `f` has derivative `w τ` within `[0, ∞)` at every
+`τ ≥ 0`, and `w τ ≤ -c` for `τ ∈ [s, t]`, then `f t ≤ f s - c (t - s)`.
 
 Source: derived here (a case of Mathlib's `image_le_of_deriv_right_le_deriv_boundary`). -/
 theorem le_sub_of_deriv_le {f w : ℝ → ℝ} {c s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t)
@@ -255,9 +255,10 @@ theorem le_sub_of_deriv_le {f w : ℝ → ℝ} {c s t : ℝ} (hs : 0 ≤ s) (hst
     (fun τ hτ => hb τ ⟨hτ.1, hτ.2.le⟩) ⟨hst, le_rfl⟩
   simpa using this
 
-/-- **A bound on derivatives within `[0, ∞)` gives a Lipschitz bound in time.** Let `E` be a real
-normed space, `f f' : ℝ → E` and `M s t : ℝ` with `0 ≤ s ≤ t`. If `f` has derivative `f' τ` within
-`[0, ∞)` at every `τ ≥ 0`, and `‖f' τ‖ ≤ M` for `τ ≥ 0`, then `‖f t - f s‖ ≤ M (t - s)`.
+/-- **A bound on derivatives on the nonnegative half-line gives a Lipschitz bound in time.** Let `E`
+be a real normed space, `f f' : ℝ → E` and `M s t : ℝ` with `0 ≤ s ≤ t`. If `f` has derivative
+`f' τ` within `[0, ∞)` at every `τ ≥ 0`, and `‖f' τ‖ ≤ M` for `τ ≥ 0`, then
+`‖f t - f s‖ ≤ M (t - s)`.
 
 Source: derived here (a case of Mathlib's `norm_image_sub_le_of_norm_deriv_right_le_segment`). -/
 theorem norm_sub_le_of_deriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

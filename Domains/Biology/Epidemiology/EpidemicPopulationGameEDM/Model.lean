@@ -275,9 +275,8 @@ namespace Data
 variable [NeZero n] (D : Data n)
 
 -- The supporting-line argument: if `β k + λ c̃ k ≥ g₀` for every `k`, for some `λ > 0`, with
--- equality exactly on
--- `Sp`, and `x̂` is the only state supported on `Sp` with `c̃ ⬝ᵥ x̂ = c*`, then `x̂` is the unique
--- state attaining the optimal endemic transmission rate.
+-- equality exactly on `Sp`, and `x̂` is the only state supported on `Sp` with `c̃ ⬝ᵥ x̂ = c*`,
+-- then `x̂` is the unique state attaining the optimal endemic transmission rate.
 private theorem isOptimal_unique {lam g₀ : ℝ} {Sp : Fin n → Prop} {xh : Fin n → ℝ}
     (hlam : 0 < lam) (hg : ∀ k, g₀ ≤ D.β k + lam * D.ctilde k)
     (hgeq : ∀ k, D.β k + lam * D.ctilde k = g₀ → Sp k)

@@ -297,6 +297,64 @@ theorem ipcPotential_sub_le_mul {j : ι} {a b α : ℝ} (hab : a ≤ b) (hα : 1
 
 end Potential
 
+/-! ### The storage function -/
+
+section Storage
+
+variable [Fintype ι] {φ : ι → ℝ → ℝ} {Tbar : ℝ}
+
+/-- **The storage function of an impartial pairwise comparison protocol is nonnegative.** For
+admissible switching rates `φ`, `x ≥ 0` and `p`, `𝒮(x, p) ≥ 0`.
+
+Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
+dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4. -/
+theorem ipcStorage_nonneg (hφ : IsIPCRates φ Tbar) {x : ι → ℝ} (hx : ∀ k, 0 ≤ x k)
+    (p : ι → ℝ) : 0 ≤ ipcStorage φ (x, p) :=
+  Finset.sum_nonneg fun i _ =>
+    mul_nonneg (hx i) (Finset.sum_nonneg fun j _ => ipcPotential_nonneg hφ j _)
+
+/-- **Derivative of the storage function of an impartial pairwise comparison protocol.** For
+admissible switching rates `φ` and `x p : ι → ℝ`, the storage function has a Fréchet derivative
+`D` at `(x, p)` with
+`D (v, u) = ∑ᵢ vᵢ ∑ⱼ ∫₀^{pⱼ - pᵢ} φⱼ [s]₊ ds + ∑ᵢ xᵢ ∑ⱼ φⱼ [pⱼ - pᵢ]₊ (uⱼ - uᵢ)`.
+
+Source: derived here. -/
+theorem hasFDerivAt_ipcStorage (hφ : IsIPCRates φ Tbar) (x p : ι → ℝ) :
+    ∃ D : (ι → ℝ) × (ι → ℝ) →L[ℝ] ℝ, HasFDerivAt (ipcStorage φ) D (x, p) ∧
+      ∀ v u : ι → ℝ, D (v, u) = ∑ i, v i * ∑ j, ipcPotential φ j (p j - p i) +
+        ∑ i, x i * ∑ j, φ j (max (p j - p i) 0) * (u j - u i) := by
+  let ℓ : ι → ι → (ι → ℝ) × (ι → ℝ) →L[ℝ] ℝ := fun i j =>
+    ((ContinuousLinearMap.proj j : (ι → ℝ) →L[ℝ] ℝ) - ContinuousLinearMap.proj i).comp
+      (ContinuousLinearMap.snd ℝ (ι → ℝ) (ι → ℝ))
+  let c : ι → (ι → ℝ) × (ι → ℝ) →L[ℝ] ℝ := fun i =>
+    (ContinuousLinearMap.proj i).comp (ContinuousLinearMap.fst ℝ (ι → ℝ) (ι → ℝ))
+  have hterm : ∀ i, HasFDerivAt
+      (fun z : (ι → ℝ) × (ι → ℝ) => z.1 i * ∑ j, ipcPotential φ j (z.2 j - z.2 i))
+      (c i (x, p) • ∑ j, φ j (max (p j - p i) 0) • ℓ i j +
+        (∑ j, ipcPotential φ j (p j - p i)) • c i) (x, p) := by
+    intro i
+    have hj : ∀ j, HasFDerivAt
+        (fun z : (ι → ℝ) × (ι → ℝ) => ipcPotential φ j (z.2 j - z.2 i))
+        (φ j (max (p j - p i) 0) • ℓ i j) (x, p) := fun j =>
+      (hasDerivAt_ipcPotential hφ j ((ℓ i j) (x, p))).comp_hasFDerivAt (x, p)
+        (ℓ i j).hasFDerivAt
+    have hsum : HasFDerivAt
+        (fun z : (ι → ℝ) × (ι → ℝ) => ∑ j, ipcPotential φ j (z.2 j - z.2 i))
+        (∑ j, φ j (max (p j - p i) 0) • ℓ i j) (x, p) :=
+      HasFDerivAt.fun_sum fun j _ => hj j
+    exact (c i).hasFDerivAt.mul hsum
+  refine ⟨∑ i, (c i (x, p) • ∑ j, φ j (max (p j - p i) 0) • ℓ i j +
+      (∑ j, ipcPotential φ j (p j - p i)) • c i), HasFDerivAt.fun_sum fun i _ => hterm i,
+    fun v u => ?_⟩
+  simp only [sum_apply, add_apply, smul_apply, smul_eq_mul, ℓ, c,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+    sub_apply, ContinuousLinearMap.proj_apply, Finset.sum_add_distrib]
+  rw [add_comm]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+end Storage
+
 /-! ### Rest points, the storage function and the dissipation function -/
 
 section Dynamics
@@ -415,16 +473,6 @@ theorem isNashStationary_ipcProtocol (hφ : IsIPCRates φ Tbar) :
   · intro hb
     exact meanDynamic_ipcProtocol_eq_zero hφ hx.1 (mem_bestResponses_iff.1 hb).2
 
-/-- **The storage function of an impartial pairwise comparison protocol is nonnegative.** For
-admissible switching rates `φ`, `x ≥ 0` and `p`, `𝒮(x, p) ≥ 0`.
-
-Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
-dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4. -/
-theorem ipcStorage_nonneg (hφ : IsIPCRates φ Tbar) {x : Fin n → ℝ} (hx : ∀ k, 0 ≤ x k)
-    (p : Fin n → ℝ) : 0 ≤ ipcStorage φ (x, p) :=
-  Finset.sum_nonneg fun i _ =>
-    mul_nonneg (hx i) (Finset.sum_nonneg fun j _ => ipcPotential_nonneg hφ j _)
-
 /-- **Storage functions of impartial pairwise comparison protocols vanish at rest points.** For
 admissible switching rates `φ`, a state `x` in the simplex and a payoff `p`,
 `𝒮(x, p) = 0` exactly when the mean dynamic of `ipcProtocol φ` vanishes at `(x, p)`.
@@ -526,46 +574,6 @@ end Dynamics
 section Passivity
 
 variable {n : ℕ} {φ : Fin n → ℝ → ℝ} {Tbar : ℝ}
-
-/-- **Derivative of the storage function of an impartial pairwise comparison protocol.** For
-admissible switching rates `φ` and `x p : Fin n → ℝ`, the storage function has a Fréchet derivative
-`D` at `(x, p)` with
-`D (v, u) = ∑ᵢ vᵢ ∑ⱼ ∫₀^{pⱼ - pᵢ} φⱼ [s]₊ ds + ∑ᵢ xᵢ ∑ⱼ φⱼ [pⱼ - pᵢ]₊ (uⱼ - uᵢ)`.
-
-Source: derived here. -/
-theorem hasFDerivAt_ipcStorage (hφ : IsIPCRates φ Tbar) (x p : Fin n → ℝ) :
-    ∃ D : (Fin n → ℝ) × (Fin n → ℝ) →L[ℝ] ℝ, HasFDerivAt (ipcStorage φ) D (x, p) ∧
-      ∀ v u : Fin n → ℝ, D (v, u) = ∑ i, v i * ∑ j, ipcPotential φ j (p j - p i) +
-        ∑ i, x i * ∑ j, φ j (max (p j - p i) 0) * (u j - u i) := by
-  let ℓ : Fin n → Fin n → (Fin n → ℝ) × (Fin n → ℝ) →L[ℝ] ℝ := fun i j =>
-    ((ContinuousLinearMap.proj j : (Fin n → ℝ) →L[ℝ] ℝ) - ContinuousLinearMap.proj i).comp
-      (ContinuousLinearMap.snd ℝ (Fin n → ℝ) (Fin n → ℝ))
-  let c : Fin n → (Fin n → ℝ) × (Fin n → ℝ) →L[ℝ] ℝ := fun i =>
-    (ContinuousLinearMap.proj i).comp (ContinuousLinearMap.fst ℝ (Fin n → ℝ) (Fin n → ℝ))
-  have hterm : ∀ i, HasFDerivAt
-      (fun z : (Fin n → ℝ) × (Fin n → ℝ) => z.1 i * ∑ j, ipcPotential φ j (z.2 j - z.2 i))
-      (c i (x, p) • ∑ j, φ j (max (p j - p i) 0) • ℓ i j +
-        (∑ j, ipcPotential φ j (p j - p i)) • c i) (x, p) := by
-    intro i
-    have hj : ∀ j, HasFDerivAt
-        (fun z : (Fin n → ℝ) × (Fin n → ℝ) => ipcPotential φ j (z.2 j - z.2 i))
-        (φ j (max (p j - p i) 0) • ℓ i j) (x, p) := fun j =>
-      (hasDerivAt_ipcPotential hφ j ((ℓ i j) (x, p))).comp_hasFDerivAt (x, p)
-        (ℓ i j).hasFDerivAt
-    have hsum : HasFDerivAt
-        (fun z : (Fin n → ℝ) × (Fin n → ℝ) => ∑ j, ipcPotential φ j (z.2 j - z.2 i))
-        (∑ j, φ j (max (p j - p i) 0) • ℓ i j) (x, p) :=
-      HasFDerivAt.fun_sum fun j _ => hj j
-    exact (c i).hasFDerivAt.mul hsum
-  refine ⟨∑ i, (c i (x, p) • ∑ j, φ j (max (p j - p i) 0) • ℓ i j +
-      (∑ j, ipcPotential φ j (p j - p i)) • c i), HasFDerivAt.fun_sum fun i _ => hterm i,
-    fun v u => ?_⟩
-  simp only [sum_apply, add_apply, smul_apply, smul_eq_mul, ℓ, c,
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-    sub_apply, ContinuousLinearMap.proj_apply, Finset.sum_add_distrib]
-  rw [add_comm]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- **The `δ`-passivity identity of an impartial pairwise comparison protocol.** For switching-rate
 functions `φ` and `x p u : Fin n → ℝ`, with `V` the mean dynamic of `ipcProtocol φ` at `(x, p)`,
