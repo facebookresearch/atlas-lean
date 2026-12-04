@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.ComputationalBiology.EpsilonMatchCores
+import Mathlib.Data.List.Sublists
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for error-free cores of ε-matches and q-hits
 
-The parameters are those of the source's examples, `ε = 1/10` and `n₀ = 20`.
+Most examples use the parameters of the examples of the source, `ε = 1/10` and `n₀ = 20`.
 -/
 
 @[expose] public section
@@ -42,6 +43,9 @@ def a22 : List Column :=
 /-- An alignment of length `28` with `3` error columns. -/
 def a28 : List Column := a22 ++ List.replicate 5 .«match» ++ [.deletion]
 
+/-- An alignment of length `30` with `3` error columns. -/
+def a30 : List Column := a28 ++ List.replicate 2 .«match»
+
 /-- An error-free alignment of length `19`. -/
 def a19 : List Column := List.replicate 19 .«match»
 
@@ -61,6 +65,22 @@ example : ¬ IsEpsMatch (1 / 10) 20 a28 := by
   rintro ⟨-, h⟩
   rw [h1, h2] at h
   norm_num at h
+
+/-- The boundary case `n = n₀ = 30` with `3 = ε n` error columns. -/
+example : IsEpsMatch (1 / 10) 30 a30 := by
+  have h1 : errorCount a30 = 3 := by decide
+  have h2 : a30.length = 30 := by decide
+  refine ⟨by omega, ?_⟩
+  rw [h1, h2]
+  norm_num
+
+/-- The error bound scales with the length `30`, not with `n₀ = 20`. -/
+example : IsEpsMatch (1 / 10) 20 a30 := by
+  have h1 : errorCount a30 = 3 := by decide
+  have h2 : a30.length = 30 := by decide
+  refine ⟨by omega, ?_⟩
+  rw [h1, h2]
+  norm_num
 
 /-- Too short: `19 < 20`. -/
 example : ¬ IsEpsMatch (1 / 10) 20 a19 := by
@@ -99,6 +119,24 @@ example : ¬ HasEpsXDrop (1 / 10) 3 [.substitution, .substitution] := by
   norm_num [score, errorCount, errorScore, List.countP_replicate, Column.isError] at hs
   have : (u.length : ℝ) ≤ 2 := by exact_mod_cast hlen
   linarith
+
+/-- An ε-X-drop is a run of consecutive columns: `S M S` has no drop worth two errors, although
+its two error columns, which are not consecutive, would score `-18`. -/
+example : ¬ HasEpsXDrop (1 / 10) 2 [.substitution, .«match», .substitution] := by
+  rintro ⟨u, hu, hne, hs⟩
+  have key : ∀ v ∈ [Column.substitution, .«match», .substitution].sublists,
+      v <:+: [Column.substitution, .«match», .substitution] → v ≠ [] →
+        9 * errorCount v < v.countP (fun c => !c.isError) + 18 := by decide
+  have h := key u (List.mem_sublists.mpr hu.sublist) hu hne
+  have h' : (9 : ℝ) * errorCount u < u.countP (fun c => !c.isError) + 18 := by exact_mod_cast h
+  have hp : (1 : ℝ) - 1 / (1 / 10) = -9 := by norm_num
+  rw [score, errorScore, hp] at hs
+  linarith
+
+/-- An ε-X-drop is nonempty: the empty alignment has none, even for `X = 0`. -/
+example : ¬ HasEpsXDrop (1 / 10) 0 [] := by
+  rintro ⟨u, hu, hne, -⟩
+  exact hne (List.infix_nil.mp hu)
 
 /-! ### Seed lengths -/
 
@@ -185,6 +223,15 @@ example : ¬ IsEpsCore (1 / 10) 20 a22 (List.replicate 5 .«match») := by
   rintro ⟨-, h⟩
   rw [sMin_20] at h
   norm_num [score, errorCount, List.countP_replicate, Column.isError] at h
+
+/-- An ε-core is a run of consecutive columns: six matches split by an error column are not
+an ε-core, although their score is `6`. -/
+example : ¬ IsEpsCore (1 / 10) 20
+    (List.replicate 3 .«match» ++ [.substitution] ++ List.replicate 3 .«match»)
+    (List.replicate 6 .«match») := by
+  rintro ⟨h, -⟩
+  revert h
+  decide
 
 /-- A segment that is not part of the alignment is not an ε-core of it. -/
 example : ¬ IsEpsCore (1 / 10) 20 a19 (List.replicate 6 .«match» ++ [.substitution]) := by

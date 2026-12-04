@@ -52,7 +52,8 @@ theorem of the verification algorithm are not formalized here.
 
 * `seedLength_le_seedLength_of_floor_eq`, `monotone_seedLength_ceil_div`,
   `not_monotone_seedLength`: `l(·, ε)` is nondecreasing between consecutive error counts, its
-  values at the first lengths allowing `k` errors are nondecreasing in `k` for `ε ≤ 1`, and it
+  values at the first lengths allowing `k` errors are nondecreasing in `k` for `0 < ε ≤ 1`, and
+  it
   is not monotone for `ε = 1/10`.
 * `isLeast_nextLength`, `isLeast_sMin`: `n₁` is the least such length and `s_min` is the
   minimum of `l(n, ε)` over `n ≥ n₀`.
@@ -341,7 +342,7 @@ theorem monotone_seedLength_ceil_div {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
   exact monotone_bnd_ceil_div ε hab
 
 /-- **The seed length is not monotone.** For $\varepsilon = 1/10$ the seed length
-$n \mapsto l(n, \varepsilon)$ is not monotone: $l(29, 1/10) = 9 > 7 = l(30, 1/10)$.
+$n \mapsto l(n, \varepsilon)$ is not monotone.
 
 Source: B. Kehr, D. Weese, K. Reinert, "STELLAR: fast and exact local alignments", BMC
 Bioinformatics 12 (Suppl. 9) (2011) S15, Methods, section "Definition and existence of
@@ -651,8 +652,7 @@ theorem exists_errorFree_infix_of_qHits {ε : ℝ} {n₀ : ℕ} {I M : List Colu
 /-! ### ε-X-drops -/
 
 /-- **A run of $X$ error columns is an ε-X-drop.** Let $\varepsilon$ be a real, $x$ an error
-column and $X > 0$ a natural number. Then the alignment of $X$ copies of $x$ has an ε-X-drop: its
-score is exactly $X p$.
+column and $X > 0$ a natural number. Then the alignment of $X$ copies of $x$ has an ε-X-drop.
 
 Source: B. Kehr, D. Weese, K. Reinert, "STELLAR: fast and exact local alignments", BMC
 Bioinformatics 12 (Suppl. 9) (2011) S15, Methods, section "Definitions and overview of
