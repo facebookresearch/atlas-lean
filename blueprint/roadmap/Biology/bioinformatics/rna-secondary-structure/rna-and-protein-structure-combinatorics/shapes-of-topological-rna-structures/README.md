@@ -1,4 +1,16 @@
 # Shapes of topological RNA structures
 
+- [Facial Cycle](facial-cycle.md)
+- [Vertex Perm](vertex-perm.md)
+- [Is Pairing](is-pairing.md)
+- [Vertex Count](vertex-count.md)
+- [Rooted Unicellular Count](rooted-unicellular-count.md)
+- [Glue Data Valid](glue-data-valid.md)
+- [Glue Factor](glue-factor.md)
+- [Coeff A](coeff-a.md)
+- [Kappa](kappa.md)
+- [One Sub Four XInv](one-sub-four-xinv.md)
+- [One Sub Four XSqrt Inv](one-sub-four-xsqrt-inv.md)
+- [Genus GF](genus-gf.md)
 - [Generating function of unicellular maps of genus g](unicellular-map-generating-function-of-genus-g.md)
 - [Shape polynomial of genus-g topological RNA structures](shape-polynomial-of-genus-g-rna-structures.md)
