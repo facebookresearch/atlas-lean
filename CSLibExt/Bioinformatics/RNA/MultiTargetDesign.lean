@@ -18,6 +18,7 @@ public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Topology.Order.LocalExtr
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import CSLibExt.MachineLearning.Discriminative.ExponentialFamily
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -88,7 +89,11 @@ for a decomposition of width `w` (`sampling_cost_stackingModel`).
   `Z_π` and the samples, and costs at most `2 ^ (w + 1) 2 ^ c (|F| + n)` (in the stacking model
   `4 n k 2 ^ (w + 1) 2 ^ c`) when the bags carry at most `c ≤ w + 1` component labels
   (`card_image_comp_normalize_bag_le`).
-* `convexOn_calibrationObjective`, `expectedFeature_eq_iff_isMinOn`: the weights with
+* `calibrationObjective_eq_logPartition`, `designProb_exp_eq_density`,
+  `expectedFeature_exp_eq_neg_mean`: in the log-weights `ln π`, the design distribution is the
+  exponential family of `CSLibExt/MachineLearning/Discriminative/ExponentialFamily.lean` with base
+  measure the indicator of the valid designs and sufficient statistic `−F`;
+  `convexOn_calibrationObjective`, `expectedFeature_eq_iff_isMinOn`: so the weights with
   `𝔼(F_ℓ ∣ π) = E⋆_ℓ` for all `ℓ` are the minimizers of a convex function of `ln π`.
 * `hasDerivAt_expectedFeature`, `antitoneOn_expectedFeature`, `strictAntiOn_expectedFeature`:
   `∂ 𝔼(F_ℓ ∣ π) / ∂ π_ℓ = −Var(F_ℓ ∣ π) / π_ℓ`, so `𝔼(F_ℓ ∣ π)` decreases in `π_ℓ`.
@@ -112,7 +117,10 @@ of the children; the cost counts the tabulated computation of Algorithm 1.
 Positions are `Fin n`; structures are finite sets of pairs of positions. The validity
 constraint is encoded by functions with values in `{0, 1}` rather than contributions with values
 in `ℝ ∪ {+∞}`. The forest of a tree decomposition is given by parent pointers, with every parent
-numbered after its children.
+numbered after its children. `Contribution` and `Contribution.IsLocal` are the `Factor` and
+`Factor.WellScoped` of `CSLibExt/MachineLearning/GraphicalModels/BucketElimination.lean` over the
+positions, the nucleotides and `ℝ`; that file eliminates along a variable ordering, while this one
+runs cluster tree elimination on a given tree decomposition and adds stochastic backtracking.
 
 ## References
 
@@ -2160,7 +2168,8 @@ noncomputable def featureVariance (R : Fin k → Finset (Fin n × Fin n))
   ∑ S, designProb R F π S * ((F ℓ).value S - expectedFeature R F π ℓ) ^ 2
 
 /-- **Calibration objective.** In the log-weights `θ_ℓ = ln π_ℓ`, the function
-`Φ(θ) = ln Z_{exp θ} + ∑_ℓ θ_ℓ E⋆_ℓ` of the targets `E⋆`; it is convex
+`Φ(θ) = ln Z_{exp θ} + ∑_ℓ θ_ℓ E⋆_ℓ` of the targets `E⋆`, an exponential-family log-partition
+function plus a linear term (`calibrationObjective_eq_logPartition`); it is convex
 (`convexOn_calibrationObjective`), and its minimizers are exactly the log-weights with
 `𝔼(F_ℓ ∣ π) = E⋆_ℓ` for every `ℓ` (`expectedFeature_eq_iff_isMinOn`).
 
@@ -2187,9 +2196,91 @@ private theorem designProb_nonneg {π : Fin (k + 1) → ℝ} (hπ : ∀ ℓ, 0 <
   · exact div_nonneg (boltzmannWeight_pos hπ S).le (partitionFunction_pos hπ hS).le
   · exact le_rfl
 
+private theorem dotProduct_negFeatures (θ : Fin (k + 1) → ℝ) (S : Fin n → Nucleotide) :
+    (θ ⬝ᵥ fun ℓ => -(F ℓ).value S) = -∑ ℓ, θ ℓ * (F ℓ).value S := by
+  simp [dotProduct, mul_neg, sum_neg_distrib]
+
+private theorem partitionFunction_exp_eq_sum (θ : Fin (k + 1) → ℝ) :
+    partitionFunction R F (fun ℓ => Real.exp (θ ℓ)) =
+      ∑ S, (if IsValidDesign R S then (1 : ℝ) else 0) *
+        Real.exp (θ ⬝ᵥ fun ℓ => -(F ℓ).value S) := by
+  unfold partitionFunction
+  rw [sum_filter]
+  refine sum_congr rfl fun S _ => ?_
+  split_ifs
+  · rw [one_mul, boltzmannWeight_exp, dotProduct_negFeatures]
+  · rw [zero_mul]
+
+private theorem validMass_nonneg (S : Fin n → Nucleotide) :
+    0 ≤ (if IsValidDesign R S then (1 : ℝ) else 0) := by
+  split_ifs <;> norm_num
+
+private theorem validMass_pos (hS : ∃ S, IsValidDesign R S) :
+    0 < ∑ S, (if IsValidDesign R S then (1 : ℝ) else 0) := by
+  obtain ⟨S, hS⟩ := hS
+  exact lt_of_lt_of_le (by simp [hS])
+    (single_le_sum (fun T _ => validMass_nonneg (R := R) T) (mem_univ S))
+
+/-- **The calibration objective is an exponential-family log-partition function.** In the
+log-weights `θ`, `Φ(θ)` is the log-partition function `ExponentialFamily.logPartition h T θ` of
+`CSLibExt/MachineLearning/Discriminative/ExponentialFamily.lean` on the sequences, with base measure
+`h` equal to `1` on the valid designs and `0` elsewhere and sufficient statistic `T(S) = −F(S)`,
+plus `θ ⬝ᵥ E⋆`.
+
+Source: S. Hammer, W. Wang, S. Will and Y. Ponty, "Fixed-parameter tractable sampling for RNA design
+with multiple target structures", BMC Bioinformatics 20 (2019), 209, Methods, "Extension to
+multidimensional Boltzmann sampling" (restatement as a convex
+optimization problem). -/
+theorem calibrationObjective_eq_logPartition (E θ : Fin (k + 1) → ℝ) :
+    calibrationObjective R F E θ =
+      Cslib.MachineLearning.ExponentialFamily.logPartition
+        (fun S => if IsValidDesign R S then (1 : ℝ) else 0) (fun S ℓ => -(F ℓ).value S) θ +
+        θ ⬝ᵥ E := by
+  unfold calibrationObjective Cslib.MachineLearning.ExponentialFamily.logPartition
+  rw [partitionFunction_exp_eq_sum]
+  rfl
+
+/-- **The design distribution is the exponential-family density.** When some valid design exists,
+`ℙ(S ∣ exp θ)` is the density `ExponentialFamily.density h T θ S` of the family of
+`calibrationObjective_eq_logPartition`.
+
+Source: S. Hammer, W. Wang, S. Will and Y. Ponty, "Fixed-parameter tractable sampling for RNA design
+with multiple target structures", BMC Bioinformatics 20 (2019), 209, Methods, "Extension to
+multidimensional Boltzmann sampling". -/
+theorem designProb_exp_eq_density (hS : ∃ S, IsValidDesign R S) (θ : Fin (k + 1) → ℝ)
+    (S : Fin n → Nucleotide) :
+    designProb R F (fun ℓ => Real.exp (θ ℓ)) S =
+      Cslib.MachineLearning.ExponentialFamily.density
+        (fun S => if IsValidDesign R S then (1 : ℝ) else 0) (fun S ℓ => -(F ℓ).value S) θ S := by
+  rw [Cslib.MachineLearning.ExponentialFamily.density_eq (fun T => validMass_nonneg (R := R) T)
+    (validMass_pos hS), ← partitionFunction_exp_eq_sum]
+  unfold designProb
+  split_ifs
+  · rw [one_mul, boltzmannWeight_exp, dotProduct_negFeatures]
+  · rw [zero_mul, zero_div]
+
+/-- **Expected features are minus the exponential-family mean.** When some valid design exists,
+`𝔼(F_ℓ ∣ exp θ)` is minus the coordinate `ℓ` of the mean `ExponentialFamily.mean h T θ` of the
+statistic `T = −F` of `calibrationObjective_eq_logPartition`.
+
+Source: S. Hammer, W. Wang, S. Will and Y. Ponty, "Fixed-parameter tractable sampling for RNA design
+with multiple target structures", BMC Bioinformatics 20 (2019), 209, Methods, "Extension to
+multidimensional Boltzmann sampling". -/
+theorem expectedFeature_exp_eq_neg_mean (hS : ∃ S, IsValidDesign R S) (θ : Fin (k + 1) → ℝ)
+    (ℓ : Fin (k + 1)) :
+    expectedFeature R F (fun ℓ => Real.exp (θ ℓ)) ℓ =
+      -Cslib.MachineLearning.ExponentialFamily.mean
+        (fun S => if IsValidDesign R S then (1 : ℝ) else 0) (fun S ℓ => -(F ℓ).value S) θ ℓ := by
+  unfold expectedFeature Cslib.MachineLearning.ExponentialFamily.mean
+  rw [Finset.sum_apply, ← Finset.sum_neg_distrib]
+  refine sum_congr rfl fun S _ => ?_
+  rw [designProb_exp_eq_density hS θ S, Pi.smul_apply, smul_eq_mul]
+  ring
+
 /-- **Gibbs inequality** (first-order convexity of the calibration objective). When some valid
 design exists, for all log-weights `θ` and `μ`,
-`Φ(μ) ≥ Φ(θ) + ∑_ℓ (μ_ℓ − θ_ℓ) (E⋆_ℓ − 𝔼(F_ℓ ∣ exp θ))`.
+`Φ(μ) ≥ Φ(θ) + ∑_ℓ (μ_ℓ − θ_ℓ) (E⋆_ℓ − 𝔼(F_ℓ ∣ exp θ))`: the supporting-hyperplane inequality
+`ExponentialFamily.logPartition_sub_ge` through `calibrationObjective_eq_logPartition`.
 
 Source: S. Hammer, W. Wang, S. Will and Y. Ponty, "Fixed-parameter tractable sampling for RNA design
 with multiple target structures", BMC Bioinformatics 20 (2019), 209, Methods, "Extension to
@@ -2198,100 +2289,32 @@ theorem calibrationObjective_ge (hS : ∃ S, IsValidDesign R S) (E θ μ : Fin (
     calibrationObjective R F E θ + ∑ ℓ, (μ ℓ - θ ℓ) *
         (E ℓ - expectedFeature R F (fun ℓ => Real.exp (θ ℓ)) ℓ) ≤
       calibrationObjective R F E μ := by
-  set π : Fin (k + 1) → ℝ := fun ℓ => Real.exp (θ ℓ) with hπdef
-  have hπ : ∀ ℓ, 0 < π ℓ := fun ℓ => Real.exp_pos _
-  have hZ := partitionFunction_pos (F := F) hπ hS
-  have hP0 := designProb_nonneg (F := F) hπ hS
-  have hP1 := sum_designProb (F := F) hπ hS
-  set x : (Fin n → Nucleotide) → ℝ := fun S => -∑ ℓ, (μ ℓ - θ ℓ) * (F ℓ).value S with hx
-  set m := ∑ S, designProb R F π S * x S with hm
-  set Z := partitionFunction R F π with hZdef
-  have hZμ : partitionFunction R F (fun ℓ => Real.exp (μ ℓ)) =
-      Z * ∑ S, designProb R F π S * Real.exp (x S) := by
-    rw [mul_sum]
-    unfold partitionFunction
-    rw [sum_filter]
-    refine sum_congr rfl fun S _ => ?_
-    unfold designProb
-    rw [← hZdef]
-    split_ifs with hv
-    · rw [boltzmannWeight_exp, hπdef, boltzmannWeight_exp]
-      have hZ' : Z ≠ 0 := hZ.ne'
-      have h' : ∀ a b : ℝ, Z * (Real.exp a / Z * Real.exp b) = Real.exp (a + b) := by
-        intro a b
-        rw [Real.exp_add]
-        field_simp
-      rw [h']
-      congr 1
-      simp only [hx, sub_mul, sum_sub_distrib]
-      ring
-    · simp
-  have hexp : Real.exp m ≤ ∑ S, designProb R F π S * Real.exp (x S) := by
-    have hpt : ∀ S, Real.exp m * (1 + (x S - m)) ≤ Real.exp (x S) := fun S => by
-      have h1 := Real.add_one_le_exp (x S - m)
-      calc Real.exp m * (1 + (x S - m)) ≤ Real.exp m * Real.exp (x S - m) :=
-            mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos m).le
-        _ = Real.exp (x S) := by rw [← Real.exp_add]; ring_nf
-    have hsum : ∑ S, designProb R F π S * (Real.exp m * (1 + (x S - m))) = Real.exp m := by
-      have : ∑ S, designProb R F π S * (Real.exp m * (1 + (x S - m))) =
-          Real.exp m * (∑ S, designProb R F π S + (∑ S, designProb R F π S * x S) -
-            m * ∑ S, designProb R F π S) := by
-        rw [mul_sub, mul_add, mul_sum, mul_sum, mul_sum, mul_sum, ← sum_add_distrib,
-          ← sum_sub_distrib]
-        refine sum_congr rfl fun S _ => ?_
-        ring
-      rw [this, hP1, ← hm]
-      ring
-    rw [← hsum]
-    exact sum_le_sum fun S _ => mul_le_mul_of_nonneg_left (hpt S) (hP0 S)
-  have hpos : 0 < ∑ S, designProb R F π S * Real.exp (x S) :=
-    lt_of_lt_of_le (Real.exp_pos m) hexp
-  have hlog : Real.log Z + m ≤
-      Real.log (partitionFunction R F fun ℓ => Real.exp (μ ℓ)) := by
-    rw [hZμ, Real.log_mul hZ.ne' hpos.ne']
-    exact add_le_add le_rfl ((Real.le_log_iff_exp_le hpos).mpr hexp)
-  have hm' : m = -∑ ℓ, (μ ℓ - θ ℓ) * expectedFeature R F π ℓ := by
-    simp only [hm, hx, expectedFeature, mul_neg, sum_neg_distrib, mul_sum]
-    rw [sum_comm]
-    refine congrArg Neg.neg (sum_congr rfl fun ℓ _ => sum_congr rfl fun S _ => ?_)
-    ring
-  unfold calibrationObjective
-  have hlin : ∑ ℓ, θ ℓ * E ℓ + ∑ ℓ, (μ ℓ - θ ℓ) * (E ℓ - expectedFeature R F π ℓ) =
-      ∑ ℓ, μ ℓ * E ℓ - ∑ ℓ, (μ ℓ - θ ℓ) * expectedFeature R F π ℓ := by
-    rw [← sum_add_distrib, ← sum_sub_distrib]
-    refine sum_congr rfl fun ℓ _ => ?_
-    ring
+  have key := Cslib.MachineLearning.ExponentialFamily.logPartition_sub_ge
+    (fun T => validMass_nonneg (R := R) T) (validMass_pos hS) (fun S ℓ => -(F ℓ).value S) θ μ
+  rw [calibrationObjective_eq_logPartition, calibrationObjective_eq_logPartition]
+  simp only [expectedFeature_exp_eq_neg_mean hS θ, sub_neg_eq_add, mul_add, sum_add_distrib]
+  simp only [dotProduct, Pi.sub_apply] at key ⊢
+  have h1 : ∑ ℓ, (μ ℓ - θ ℓ) * E ℓ = ∑ ℓ, μ ℓ * E ℓ - ∑ ℓ, θ ℓ * E ℓ := by
+    rw [← sum_sub_distrib]
+    exact sum_congr rfl fun ℓ _ => by ring
   linarith
 
 /-- **The calibration problem is convex.** When some valid design exists, the calibration objective
-is convex in the log-weights.
+is convex in the log-weights: `ExponentialFamily.convexOn_logPartition` plus a linear term.
 
 Source: S. Hammer, W. Wang, S. Will and Y. Ponty, "Fixed-parameter tractable sampling for RNA design
 with multiple target structures", BMC Bioinformatics 20 (2019), 209, Methods, "Extension to
 multidimensional Boltzmann sampling". -/
 theorem convexOn_calibrationObjective (hS : ∃ S, IsValidDesign R S) (E : Fin (k + 1) → ℝ) :
     ConvexOn ℝ Set.univ (calibrationObjective R F E) := by
-  refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
-  set z := a • x + b • y with hzdef
-  have hx := calibrationObjective_ge (F := F) hS E z x
-  have hy := calibrationObjective_ge (F := F) hS E z y
-  have hz : ∀ ℓ, z ℓ = a * x ℓ + b * y ℓ := fun ℓ => by simp [hzdef]
-  have key : a * ∑ ℓ, (x ℓ - z ℓ) *
-        (E ℓ - expectedFeature R F (fun ℓ => Real.exp (z ℓ)) ℓ) +
-      b * ∑ ℓ, (y ℓ - z ℓ) * (E ℓ - expectedFeature R F (fun ℓ => Real.exp (z ℓ)) ℓ) = 0 := by
-    rw [mul_sum, mul_sum, ← sum_add_distrib]
-    refine sum_eq_zero fun ℓ _ => ?_
-    rw [hz ℓ]
-    have hb' : b = 1 - a := by linarith
-    subst hb'
-    ring
-  simp only [smul_eq_mul]
-  have h1 := mul_le_mul_of_nonneg_left hx ha
-  have h2 := mul_le_mul_of_nonneg_left hy hb
-  rw [mul_add] at h1 h2
-  have h3 : a * calibrationObjective R F E z + b * calibrationObjective R F E z =
-      calibrationObjective R F E z := by rw [← add_mul, hab, one_mul]
-  linarith
+  have hlin : ConvexOn ℝ Set.univ fun θ : Fin (k + 1) → ℝ => θ ⬝ᵥ E :=
+    ⟨convex_univ, fun x _ y _ a b _ _ _ => le_of_eq (by simp [add_dotProduct, smul_dotProduct])⟩
+  have h := (Cslib.MachineLearning.ExponentialFamily.convexOn_logPartition
+    (fun T => validMass_nonneg (R := R) T) (validMass_pos hS) (fun S ℓ => -(F ℓ).value S)).add hlin
+  convert h using 1
+  funext θ
+  rw [Pi.add_apply]
+  exact calibrationObjective_eq_logPartition E θ
 
 private theorem sum_line (θ c : Fin (k + 1) → ℝ) (t : ℝ) (ℓ : Fin (k + 1)) :
     ∑ ℓ', (θ + t • (Pi.single ℓ 1 : Fin (k + 1) → ℝ)) ℓ' * c ℓ' = ∑ ℓ', θ ℓ' * c ℓ' + t * c ℓ := by
@@ -2327,7 +2350,8 @@ private theorem featureVariance_exp (θ : Fin (k + 1) → ℝ) (ℓ : Fin (k + 1
   split_ifs <;> simp [boltzmannWeight_exp, div_mul_eq_mul_div]
 
 /-- **Gradient of the calibration objective.** When some valid design exists, along the coordinate
-line `θ + t eₗ` the calibration objective has derivative `E⋆_ℓ − 𝔼(F_ℓ ∣ exp θ)` at `t = 0`.
+line `θ + t eₗ` the calibration objective has derivative `E⋆_ℓ − 𝔼(F_ℓ ∣ exp θ)` at `t = 0`: the
+gradient `ExponentialFamily.hasDerivAt_logPartition_line` of the log-partition function is its mean.
 
 Source: S. Hammer, W. Wang, S. Will and Y. Ponty, "Fixed-parameter tractable sampling for RNA design
 with multiple target structures", BMC Bioinformatics 20 (2019), 209, Methods, "Extension to
@@ -2336,32 +2360,22 @@ theorem hasDerivAt_calibrationObjective (hS : ∃ S, IsValidDesign R S)
     (E θ : Fin (k + 1) → ℝ) (ℓ : Fin (k + 1)) :
     HasDerivAt (fun t : ℝ => calibrationObjective R F E (θ + t • (Pi.single ℓ 1 : Fin (k + 1) → ℝ)))
       (E ℓ - expectedFeature R F (fun ℓ => Real.exp (θ ℓ)) ℓ) 0 := by
-  set V := univ.filter (IsValidDesign R) with hV
-  set a : (Fin n → Nucleotide) → ℝ := fun S => ∑ ℓ', θ ℓ' * (F ℓ').value S with ha
-  set b : (Fin n → Nucleotide) → ℝ := fun S => (F ℓ).value S with hb
-  have hfun : (fun t : ℝ => calibrationObjective R F E
-      (θ + t • (Pi.single ℓ 1 : Fin (k + 1) → ℝ))) = fun t =>
-      Real.log (∑ S ∈ V, Real.exp (-(a S + t * b S))) + (∑ ℓ', θ ℓ' * E ℓ' + t * E ℓ) := by
-    funext t
-    unfold calibrationObjective
-    rw [partitionFunction_exp, sum_line]
-    congr 2
-    refine sum_congr rfl fun S _ => ?_
-    rw [sum_line]
-  have hZ := partitionFunction_pos (F := F) (fun ℓ => Real.exp_pos (θ ℓ)) hS
-  rw [partitionFunction_exp] at hZ
-  have hg : HasDerivAt (fun t => ∑ S ∈ V, Real.exp (-(a S + t * b S)))
-      (∑ S ∈ V, Real.exp (-(a S + 0 * b S)) * -(1 * b S)) 0 := by
-    apply HasDerivAt.fun_sum
-    intro S _
-    exact (((hasDerivAt_id (0 : ℝ)).mul_const (b S)).const_add (a S)).neg.exp
-  have hg0 : (∑ S ∈ V, Real.exp (-(a S + 0 * b S))) ≠ 0 := by simpa using hZ.ne'
+  have hA := Cslib.MachineLearning.ExponentialFamily.hasDerivAt_logPartition_line
+    (fun T => validMass_nonneg (R := R) T) (validMass_pos hS) (fun S ℓ => -(F ℓ).value S) θ
+    (Pi.single ℓ 1)
   have hlin : HasDerivAt (fun t : ℝ => ∑ ℓ', θ ℓ' * E ℓ' + t * E ℓ) (1 * E ℓ) 0 :=
     ((hasDerivAt_id (0 : ℝ)).mul_const (E ℓ)).const_add _
-  rw [hfun]
-  convert (hg.log hg0).add hlin using 1
-  rw [expectedFeature_exp, partitionFunction_exp]
-  simp only [zero_mul, add_zero, one_mul, mul_neg, sum_neg_distrib, neg_div]
+  have hfun : (fun t : ℝ => calibrationObjective R F E
+      (θ + t • (Pi.single ℓ 1 : Fin (k + 1) → ℝ))) = fun t =>
+      Cslib.MachineLearning.ExponentialFamily.logPartition
+        (fun S => if IsValidDesign R S then (1 : ℝ) else 0) (fun S ℓ => -(F ℓ).value S)
+        (θ + t • Pi.single ℓ 1) + (∑ ℓ', θ ℓ' * E ℓ' + t * E ℓ) := by
+    funext t
+    rw [calibrationObjective_eq_logPartition]
+    exact congrArg _ (sum_line θ E t ℓ)
+  rw [hfun, expectedFeature_exp_eq_neg_mean hS θ ℓ]
+  convert hA.add hlin using 1
+  rw [single_dotProduct]
   ring
 
 /-- **Calibration is a convex optimization.** For positive weights `π` and structures with a valid
@@ -2558,7 +2572,8 @@ theorem strictAntiOn_expectedFeature {π : Fin (k + 1) → ℝ} (hπ : ∀ ℓ, 
 
 /-- **Within tolerance.** A sequence `S` is accepted for the targets `E⋆` with tolerance `ε ≥ 0` if
 every feature satisfies `|F_ℓ(S) − E⋆_ℓ| ≤ ε |E⋆_ℓ|`, that is, lies between `E⋆_ℓ (1 − ε)` and
-`E⋆_ℓ (1 + ε)`.
+`E⋆_ℓ (1 + ε)`. The source states the window for the energies `F₁, …, F_k` of the structures;
+this predicate bounds `F₀` as well.
 
 Source: S. Hammer, W. Wang, S. Will and Y. Ponty, "Fixed-parameter tractable sampling for RNA design
 with multiple target structures", BMC Bioinformatics 20 (2019), 209, Methods, "Extension to
