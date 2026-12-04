@@ -12,3 +12,5 @@ Local norm-residue symbols and prime approximation give the arithmetic unit-idea
 - [Prime approximation inputs](prime-approximation-inputs/README.md)
 
 - [Period and power reduction](period-and-power-reduction/README.md)
+
+- [Topology inputs for local reciprocity](reciprocity-topology-inputs/README.md)
