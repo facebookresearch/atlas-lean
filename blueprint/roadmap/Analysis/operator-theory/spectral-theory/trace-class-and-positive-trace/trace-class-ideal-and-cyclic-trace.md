@@ -16,7 +16,7 @@ No separability assumption is made on $H$, and $B$ need not be trace class.
 
 ## Proof depends on
 
-- [Cauchy–Schwarz](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Cauchy–Schwarz](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Proof outline
 

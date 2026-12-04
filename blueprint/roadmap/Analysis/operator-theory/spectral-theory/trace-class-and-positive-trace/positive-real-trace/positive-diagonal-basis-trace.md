@@ -18,9 +18,9 @@ applies to diagonal tails and to a tail whose coefficients are all zero.
 
 ## Proof depends on
 
-- [Bounded diagonal operators](../../integral-and-multiplication/diagonal-operators/diagonal-operator.md)
-- [Series formula for a diagonal operator](../../integral-and-multiplication/diagonal-operators/diagonal-operator-eq-tsum.md)
-- [Finite Bessel inequality](../../../hilbert-spaces/finite-bessel-inequality.md)
+- [Bounded diagonal operators](../../../integral-and-multiplication/diagonal-operators/diagonal-operator.md)
+- [Series formula for a diagonal operator](../../../integral-and-multiplication/diagonal-operators/diagonal-operator-eq-tsum.md)
+- [Finite Bessel inequality](../../../../hilbert-spaces/finite-bessel-inequality.md)
 
 ## Proof sketch
 

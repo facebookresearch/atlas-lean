@@ -26,9 +26,7 @@ Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spe
 - [Separable unbounded spectral multiplication](separable-unbounded-spectral-multiplication.md)
 - [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
 - [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
-- [Trace-class operators](trace-class-operators.md)
-- [Trace-class ideal and cyclic trace](trace-class-ideal-and-cyclic-trace.md)
-- [Positive trace on real Hilbert spaces](positive-real-trace/README.md)
+- [Trace class and positive trace](trace-class-and-positive-trace/README.md)
 
 ## Scope and reading conventions
 

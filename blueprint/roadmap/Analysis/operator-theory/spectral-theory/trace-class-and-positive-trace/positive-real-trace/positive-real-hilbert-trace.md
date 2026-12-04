@@ -25,8 +25,8 @@ operators in Hairer's series construction in Proposition 4.17.
 
 ## Depends on
 
-- [Real and complex Hilbert spaces](../../../hilbert-spaces/hilbert-space.md)
-- [Positive operators](../../bounded-operators/positive-operator-hilbert.md)
+- [Real and complex Hilbert spaces](../../../../hilbert-spaces/hilbert-space.md)
+- [Positive operators](../../../bounded-operators/positive-operator-hilbert.md)
 
 ## Sources
 

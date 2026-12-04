@@ -8,9 +8,9 @@ An operator is trace class when this sum is finite for some orthonormal basis. T
 
 ## Depends on
 
-- [Bounded Hilbert adjoints](../bounded-operators/hilbert-adjoint-operator.md)
-- [Existence of bounded positive square roots](../../operator-algebras/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
-- [Uniqueness of bounded positive square roots](../../operator-algebras/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
+- [Bounded Hilbert adjoints](../../bounded-operators/hilbert-adjoint-operator.md)
+- [Existence of bounded positive square roots](../../../operator-algebras/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
+- [Uniqueness of bounded positive square roots](../../../operator-algebras/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
 
 ## Sources
 
