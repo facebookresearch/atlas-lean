@@ -23,7 +23,7 @@ We define the discrete Dirac operator with a uniformly bounded potential on
 `ℓ²(ℤ, ℂ²)` and give the enclosure (1.9) for a summable sequence of potential
 operator norms and a nonnegative mass.
 
-The enclosure proof is copied from this repository's formalization of
+The enclosure proof is copied from a prior formalization of
 B. Cassano, O. O. Ibrogimov, D. Krejčiřík and F. Štampach's paper
 *Location of eigenvalues of non-self-adjoint discrete Dirac operators*,
 arXiv:1910.10710v1, Theorem 1
@@ -63,7 +63,8 @@ def discreteDirac (m : ℝ) (V : ℤ → EuclideanSpace ℂ (Fin 2) →L[ℂ] Eu
     mapCLM 2 V ((norm_nonneg _).trans (hV 0)) hV
 
 /-- Coordinate `0` of the real-mass discrete Dirac operator on `ℓ²(ℤ, ℂ²)` with uniformly bounded
-potential `V`. The value at site `n` uses the second coordinate at site `n - 1`. -/
+potential `V`. With `ψₙ = (aₙ, bₙ)`, the value at site `n` is
+`-m * aₙ + bₙ - bₙ₋₁ + (Vₙ ψₙ)₀`, using the second coordinate at site `n - 1`. -/
 theorem discreteDirac_apply_zero (m : ℝ)
     (V : ℤ → EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) {C : ℝ}
     (hV : ∀ n, ‖V n‖ ≤ C) (ψ : lp (fun _ : ℤ ↦ EuclideanSpace ℂ (Fin 2)) 2) (n : ℤ) :
@@ -72,7 +73,8 @@ theorem discreteDirac_apply_zero (m : ℝ)
   simp [discreteDirac, mapCLM_apply_coe, coordinateMap]
 
 /-- Coordinate `1` of the real-mass discrete Dirac operator on `ℓ²(ℤ, ℂ²)` with uniformly bounded
-potential `V`. The value at site `n` uses the first coordinate at site `n + 1`. -/
+potential `V`. With `ψₙ = (aₙ, bₙ)`, the value at site `n` is
+`aₙ + m * bₙ - aₙ₊₁ + (Vₙ ψₙ)₁`, using the first coordinate at site `n + 1`. -/
 theorem discreteDirac_apply_one (m : ℝ)
     (V : ℤ → EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) {C : ℝ}
     (hV : ∀ n, ‖V n‖ ≤ C) (ψ : lp (fun _ : ℤ ↦ EuclideanSpace ℂ (Fin 2)) 2) (n : ℤ) :
@@ -486,8 +488,10 @@ private lemma dirac_green_identity (m : ℝ) (z k : ℂ) (hk0 : k ≠ 0) (hk : �
     simpa only [es, add_comm] using h.trans e1
 
 /-- The enclosure (1.9) for the coordinatewise point spectrum of the discrete Dirac operator on
-`ℓ²(ℤ, ℂ²)`, with nonnegative mass `m` and summable potential operator norms. The two coordinate
-equations defining the operator are given in `discreteDiracPointSpectrum`. -/
+`ℓ²(ℤ, ℂ²)`, with nonnegative mass `m` and summable potential operator norms: every `z` in the
+point spectrum satisfies
+`|z² - m²| * |z² - m² - 4| ≤ (|z + m| + |z - m|)² * (∑ₙ ‖Vₙ‖)²`.
+The two coordinate equations defining the operator are given in `discreteDiracPointSpectrum`. -/
 theorem discreteDirac_eigenvalue_bound_of_mem_pointSpectrum (m : ℝ) (_hm : 0 ≤ m)
     (V : ℤ → EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
     (hV : Summable (fun n : ℤ => ‖V n‖)) :
@@ -563,7 +567,8 @@ theorem discreteDirac_eigenvalue_bound_of_mem_pointSpectrum (m : ℝ) (_hm : 0 �
   rw [← root_gap_id m z k hk0 heq]
   simpa only [mul_pow] using hsq
 
-/-- The enclosure (1.9) for an eigenvalue of the discrete Dirac operator on `ℓ²(ℤ, ℂ²)`.
+/-- The enclosure (1.9) for an eigenvalue `z` of the discrete Dirac operator on `ℓ²(ℤ, ℂ²)`:
+`|z² - m²| * |z² - m² - 4| ≤ (|z + m| + |z - m|)² * (∑ₙ ‖Vₙ‖)²`.
 The mass `m` is nonnegative, `hBound` is a uniform bound on the potential operator norms,
 and those norms are summable. The sitewise operator formula is given by
 `discreteDirac_apply_zero` and `discreteDirac_apply_one`. -/

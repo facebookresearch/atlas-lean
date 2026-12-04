@@ -21,7 +21,7 @@ import Mathlib.RingTheory.Jacobson.Ring
 # Lattice refinements for weighted translational tilings
 
 We prove Theorem 1.6 of Bochen Liu's paper *Periodic structure of translational multi-tilings in
-the plane* (arXiv:1809.03440v2). The proof is adapted from this repository's formalization of
+the plane* (arXiv:1809.03440v2). The proof is adapted from a prior formalization of
 Liu's paper in `FormalizedPapers/Analysis/Liu2019/TranslationalMultitilings/LatticeTiling.lean`.
 The producer of the original Lean proof is unverified.
 -/

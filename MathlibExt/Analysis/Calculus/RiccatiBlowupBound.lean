@@ -23,7 +23,8 @@ up at `t = -1 / f 0`, shows that `f` cannot survive that long.
 
 namespace Real
 
-/-- If `f 0 < 0` and `f' ≤ -f²` on `(0, T)` with `f` continuous on `[0, T]`, then `T < -1 / f 0`. -/
+/-- For `T > 0`, if `f 0 < 0` and `f' ≤ -f²` on `(0, T)` with `f` continuous on `[0, T]` and
+differentiable on `(0, T)`, then `T < -1 / f 0`. -/
 theorem lt_neg_one_div_of_deriv_le_neg_sq (T : ℝ) (f : ℝ → ℝ) (hT : 0 < T)
     (hcont : ContinuousOn f (Set.Icc 0 T))
     (hdiff : DifferentiableOn ℝ f (Set.Ioo 0 T))

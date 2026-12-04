@@ -24,7 +24,7 @@ A positive `C¹` weak supersolution of `-Δₚu - Δ_qu ≥ uˢ |∇u|ᵐ` on `�
 in the subcritical range. The weak inequality is tested against every nonnegative
 compactly supported `C¹` function using Lebesgue volume.
 
-This proof is copied from this repository's formalization of Bhakta, Biswas, and Filippucci's
+This proof is copied from a prior formalization of Bhakta, Biswas, and Filippucci's
 paper *Liouville properties for differential inequalities with (p, q) Laplacian operator*
 (arXiv:2510.13576v2), Theorem 1.9.
 See `FormalizedPapers/Analysis/BhaktaBiswasFilippucci2025/PQLaplacianLiouville/Main.lean`.

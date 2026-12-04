@@ -18,7 +18,7 @@ public import Mathlib.Tactic.Linarith
 
 Let `f : ℝ → ℝ` be twice differentiable. If the first-order Taylor remainder is symmetric,
 `f x - f y - f' y (x - y) = f y - f x - f' x (y - x)` for all `x`, `y` (that is, the Bregman divergence of `f`
-is symmetric), then `f''` is constant, so `f` is a quadratic polynomial.
+is symmetric), then `f''` is constant, so `f` is a polynomial of degree at most two.
 
 ## Main declarations
 

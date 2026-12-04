@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 /-!
 # Affine extension of a convex and concave function
 
-The proof is promoted from this repository's formalization in
+The proof is promoted from a prior formalization in
 `FormalizedPapers.GameTheory.LahrNiemeyer2024.Monopoly.Screening`, supporting Patrick Lahr
 and Axel Niemeyer's *Extreme Points in Multi-Dimensional Screening* (arXiv:2412.00649v1).
 -/

@@ -33,9 +33,9 @@ open Finset
 
 namespace Real
 
-/-- For `P` nonnegative with column sums `1` and positive `p`, `V` (with `(P p) j > 0`),
-`∑ i, p i * log (V i / p i) ≤ ∑ j, (P p) j * log ((P V) j / (P p) j)` where
-`(P p) j = ∑ i, P j i * p i`. -/
+/-- For `P` nonnegative with column sums `1` and positive `p`, `V`, with positive output row masses
+`(P p) j > 0`, `∑ i, p i * log (V i / p i) ≤ ∑ j, (P p) j * log ((P V) j / (P p) j)` where
+`(P p) j = ∑ i, P j i * p i`. The rowwise Jensen argument needs each output row mass positive. -/
 theorem sum_mul_log_div_le_sum_mul_log_div_of_stochastic {ι κ : Type*} [Fintype ι] [Fintype κ]
     (P : κ → ι → ℝ) (p V : ι → ℝ)
     (hP_nonneg : ∀ j i, 0 ≤ P j i)

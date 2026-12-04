@@ -14,12 +14,14 @@ public import Mathlib.Analysis.InnerProductSpace.Positive
 # Preconditioned Landweber iteration and the discrepancy principle
 
 A preconditioned Landweber iteration for a continuous linear operator on a real inner product
-space can be stopped when the residual first falls to the discrepancy threshold. Under the
-finite-rank and step-size assumptions in the convergence theorem, the discrepancy index is
-unique and the stopped iterates converge to the exact solution orthogonal to the kernel as
-the noise bound tends to zero from above.
+space can be stopped when the residual first falls to the discrepancy threshold. Under all the
+hypotheses of the convergence theorem — finite rank, the kernel condition `ker (P ∘ A) = ker A`,
+positivity, step-size bounds, the discrepancy factor range, the noise bound, and a strictly
+above-threshold initial residual — the discrepancy index is unique and the stopped iterates
+converge to the exact solution orthogonal to the kernel as the noise bound tends to zero from
+above.
 
-Adapted from this repository's formalization of N. S. Hoang and A. G. Ramm's paper
+Adapted from a prior formalization of N. S. Hoang and A. G. Ramm's paper
 *Dynamical systems method for solving linear finite-rank operator equations*,
 arXiv:0803.4022v1, Theorem 5 and equations (41)–(43), in
 `FormalizedPapers/Analysis/HoangRamm2008/DiscreteDSMDiscrepancy/Main.lean`.

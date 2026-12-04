@@ -126,7 +126,8 @@ private theorem UniformConvexOn.uniformMidpointGap {E : Type*}
     mul_nonneg (mul_nonneg hb₁ ha₁) hφR.le
   linarith
 
-/-- Continuity at a feasible point and a uniform midpoint gap give a global lower bound. -/
+/-- Continuity at a feasible point and a uniform midpoint gap give a global lower bound on a convex
+feasible set. -/
 private theorem UniformMidpointGap.bddBelow {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {s : Set E} {f : E → ℝ} (hgap : UniformMidpointGap s f)
     (hconv : Convex ℝ s) (hne : s.Nonempty) (hcont : ContinuousOn f s) : BddBelow (f '' s) := by

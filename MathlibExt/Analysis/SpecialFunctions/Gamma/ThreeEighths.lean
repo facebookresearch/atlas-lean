@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 The value of `Γ(3/8)` in terms of `Γ(1/4)` and `Γ(1/8)`, in product and solved forms.
 
-The proofs are copied from this repository's formalization of Vidūnas's paper
+The proofs are copied from a prior formalization of Vidūnas's paper
 *Expressions for values of the gamma function* (arXiv:math/0403510v1, p. 3),
 `FormalizedPapers/Analysis/Vidunas2004/GammaValues/ThreeEighths.lean`.
 -/

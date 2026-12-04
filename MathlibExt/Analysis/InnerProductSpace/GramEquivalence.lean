@@ -15,9 +15,9 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Families with equal Gram matrices are unitarily equivalent
 
-If two families `v w : Fin n → V` in a finite-dimensional complex inner product space have the same
-Gram matrix (`⟪v i, v j⟫ = ⟪w i, w j⟫`), then some linear isometry equivalence of `V` maps each
-`v i` to `w i`.
+If two finite families `v w : Fin n → V` in the same finite-dimensional complex inner product space
+have the same Gram matrix (`⟪v i, v j⟫ = ⟪w i, w j⟫`), then some linear isometry equivalence of
+`V` maps each `v i` to `w i`.
 
 The map `∑ cᵢ vᵢ ↦ ∑ cᵢ wᵢ` is a well-defined isometry from the span of the `v i` onto the span of
 the `w i`; it extends to all of `V` by `LinearIsometry.extend`.
@@ -34,8 +34,9 @@ open Submodule LinearMap
 
 namespace LinearIsometryEquiv
 
-/-- Families `v`, `w` with `⟪v i, v j⟫ = ⟪w i, w j⟫` for all `i`, `j` are related by a linear
-isometry equivalence `U` with `U (v i) = w i`. -/
+/-- Two finite families `v`, `w` in the same finite-dimensional complex inner product space, with
+`⟪v i, v j⟫ = ⟪w i, w j⟫` for all `i`, `j`, are related by a linear isometry equivalence `U`
+with `U (v i) = w i`. -/
 theorem exists_apply_eq_of_inner_eq {n : ℕ} {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℂ V]
     [FiniteDimensional ℂ V] (v w : Fin n → V)

@@ -30,7 +30,7 @@ periodic solution when the forcing stays strictly above the critical value. When
 strictly below that value, there are three periodic solutions and the middle one is
 asymptotically stable.
 
-The proof is copied from this repository's formalization of Chen and Li's paper,
+The proof is copied from a prior formalization of Chen and Li's paper,
 `FormalizedPapers/Dynamics/ChenLi2007/DuffingExactMultiplicity/Main.lean`.
 The legacy Lean producer is unknown.
 

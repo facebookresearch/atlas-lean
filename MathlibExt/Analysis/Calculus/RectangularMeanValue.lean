@@ -13,10 +13,14 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # A mean value theorem for mixed second differences
 
-For `f : ℝ → ℝ → ℝ` on a rectangle `[a, b] × [c, d]`, the mixed second difference
-`f b d - f b c - (f a d - f a c)` equals `(b - a) (d - c) f_xy (x₀, y₀)` for some interior point,
-where `f_xy` is a derivative in `y` of the partial derivative `∂f/∂x`. Apply the mean value theorem
-to `x ↦ f x d - f x c` and then to `y ↦ ∂f/∂x (x₀, y)`.
+For `f : ℝ → ℝ → ℝ` on a rectangle `[a, b] × [c, d]` with `a < b` and `c < d`, the mixed second
+difference `f b d - f b c - (f a d - f a c)` equals `(b - a) (d - c) f_xy (x₀, y₀)` for some
+interior point, where `f_xy` is a derivative in `y` of the partial derivative `∂f/∂x`. This needs
+continuity of the edge difference `x ↦ f x d - f x c` on `[a, b]`, continuity of
+`y ↦ ∂f/∂x (x, y)` on `[c, d]` for each interior `x`, the interior derivative conditions for both,
+and the compatibility of the edge-difference derivative with the difference of the partial
+derivatives at the edges. Apply the mean value theorem to `x ↦ f x d - f x c` and then to
+`y ↦ ∂f/∂x (x₀, y)`.
 
 ## Main results
 
@@ -38,7 +42,9 @@ private theorem rectangular_mvt_aux
   obtain ⟨x₀, hx₀, heq⟩ := hmvt
   exact ⟨x₀, hx₀, by field_simp [ne_of_gt (sub_pos.mpr hab)] at heq ⊢; linarith⟩
 
-/-- Under differentiability hypotheses on `x ↦ f x d - f x c` and on `y ↦ ∂f/∂x (x, y)`,
+/-- With `a < b` and `c < d`, continuity of the edge difference `x ↦ f x d - f x c` on `[a, b]`,
+continuity of `y ↦ ∂f/∂x (x, y)` on `[c, d]` for each `x ∈ (a, b)`, interior differentiability
+of both maps, and the edge-difference compatibility `g' x = ∂f/∂x (x, d) - ∂f/∂x (x, c)`,
 `f b d - f b c - (f a d - f a c) = (b - a) * (d - c) * fxy x₀ y₀` for some `x₀ ∈ (a, b)` and
 `y₀ ∈ (c, d)`. -/
 theorem exists_sub_sub_sub_eq_mul_mul_deriv

@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Distance from one under complex powers
 
-This file copies Theorem 1 from this repository's formalization of Radoš Bakić's paper
+This file copies Theorem 1 from a prior formalization of Radoš Bakić's paper
 *On inequality |zⁿ − 1| ≥ |z − 1|*, arXiv:1406.1166v1 (4 June 2014),
 in `FormalizedPapers/Analysis/Bakic2014/PowerInequality/Main.lean`.
 -/

@@ -16,7 +16,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # A planar set with Lipschitz section lengths in every direction
 
-This copies the construction from this repository's formalization of Jonas Azzam,
+This copies the construction from a prior formalization of Jonas Azzam,
 Jonathan Hickman and Sean Li's paper *Some remarks on the Lipschitz regularity
 of Radon transforms* (arXiv:1609.06619v1, Theorem 1, p. 1),
 `FormalizedPapers/Analysis/AzzamHickmanLi2016/RadonRegularity/Existence.lean`.

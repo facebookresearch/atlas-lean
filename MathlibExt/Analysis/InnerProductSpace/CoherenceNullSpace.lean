@@ -27,8 +27,9 @@ sparse recovery.
 
 open Finset
 
-/-- If unit vectors `a i` have pairwise inner products bounded by `M > 0` in absolute value and
-`∑ i, v i • a i = 0`, then `(1 + 1 / M) * |v k| ≤ ∑ i, |v i|` for every `k`. -/
+/-- If a finite real family of unit vectors `a i` in a real inner product space has pairwise inner
+products bounded by `M > 0` in absolute value and `∑ i, v i • a i = 0`, then
+`(1 + 1 / M) * |v k| ≤ ∑ i, |v i|` for every `k`. -/
 theorem abs_mul_one_add_inv_le_sum_abs_of_sum_smul_eq_zero {ι : Type*} [Fintype ι]
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (a : ι → E) (ha_unit : ∀ i, ‖a i‖ = 1) (M : ℝ) (hM : 0 < M)

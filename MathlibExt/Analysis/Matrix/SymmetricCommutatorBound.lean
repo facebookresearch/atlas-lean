@@ -18,7 +18,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 
 This is the DDVV inequality, Conjecture 2 in Zhiqin Lu,
 *Proof of the Normal Scalar Curvature Conjecture* (arXiv:0711.3510v1).
-The proof is adapted from `FormalizedPapers/LinearAlgebra/Lu2007/DDVVMatrixInequality.lean`.
+The proof is adapted from a prior formalization in `FormalizedPapers/LinearAlgebra/Lu2007/DDVVMatrixInequality.lean`.
 -/
 
 open scoped BigOperators Matrix Matrix.Norms.Frobenius

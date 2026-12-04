@@ -26,8 +26,9 @@ Let `e 0, …, e t` be vectors in a real inner product space with `⟪e t, e i�
 
 open scoped BigOperators
 
-/-- If `⟪e (last t), e i⟫ = ⟪e (last t), e (last t)⟫` for all `i`, then every affine combination
-`v = ∑ ζ i • e i` (`∑ ζ i = 1`) satisfies `⟪e (last t), e (last t)⟫ ≤ ⟪v, v⟫`. -/
+/-- In a real inner product space, if `⟪e (last t), e i⟫ = ⟪e (last t), e (last t)⟫` for all
+`i`, then every affine combination `v = ∑ ζ i • e i` (`∑ ζ i = 1`) satisfies
+`⟪e (last t), e (last t)⟫ ≤ ⟪v, v⟫`. -/
 theorem inner_self_le_inner_sum_smul_of_inner_last_eq
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (t : ℕ) (e : Fin (t + 1) → E)

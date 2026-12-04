@@ -15,7 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 This module gives the non-strict form of (3.4) in Theorem 3.1 of Tsung-Ming Huang,
 Zhongxiao Jia and Wen-Wei Lin, *On the Convergence of Ritz Pairs and Refined Ritz Vectors
-for Quadratic Eigenvalue Problems* (arXiv:1109.6426v4), adapted from this repository's
+for Quadratic Eigenvalue Problems* (arXiv:1109.6426v4), adapted from a prior
 formalization of the paper in
 `FormalizedPapers/LinearAlgebra/HuangJiaLin2015/RefinedRitzQEP/Main.lean`.
 The block decomposition of the companion pencil is supplied as data.
@@ -49,24 +49,27 @@ def quadraticCompanionB {n : ℕ} (M : State n →L[ℂ] State n) :
     Companion n →L[ℂ] Companion n :=
   onL2Product ((M.comp (fst ℂ (State n) (State n))).prod (snd ℂ (State n) (State n)))
 
-/-- Application of the first companion operator in product coordinates. -/
+/-- Application of the first companion operator in product coordinates:
+`A (u, v) = (-D u - K v, u)`. -/
 @[simp] theorem quadraticCompanionA_apply {n : ℕ} (D K : State n →L[ℂ] State n)
     (v : Companion n) : quadraticCompanionA D K v = WithLp.toLp 2 (-D v.fst - K v.snd, v.fst) := by
   unfold quadraticCompanionA onL2Product
   rfl
 
-/-- Application of the second companion operator in product coordinates. -/
+/-- Application of the second companion operator in product coordinates:
+`B (u, v) = (M u, v)`. -/
 @[simp] theorem quadraticCompanionB_apply {n : ℕ} (M : State n →L[ℂ] State n)
     (v : Companion n) : quadraticCompanionB M v = WithLp.toLp 2 (M v.fst, v.snd) := by
   unfold quadraticCompanionB onL2Product
   rfl
 
-/-- The quadratic residual operator evaluated at the spectral parameter `μ`. -/
+/-- The quadratic residual operator evaluated at the spectral parameter `μ`:
+`Q (μ) x = μ² • M x + μ • D x + K x`. -/
 def quadraticResidual {n : ℕ} (M D K : State n →L[ℂ] State n) (μ : ℂ) :
     State n →L[ℂ] State n :=
   μ ^ 2 • M + μ • D + K
 
-/-- Application of the quadratic residual operator. -/
+/-- Application of the quadratic residual operator: `Q (μ) x = μ² • M x + μ • D x + K x`. -/
 @[simp] theorem quadraticResidual_apply {n : ℕ} (M D K : State n →L[ℂ] State n)
     (μ : ℂ) (x : State n) : quadraticResidual M D K μ x = μ ^ 2 • M x + μ • D x + K x := by
   unfold quadraticResidual
@@ -174,8 +177,10 @@ private theorem projection_distance_mul_separation_le {n : ℕ}
 /-- The refined Ritz bound (3.4) in orthogonal-projection form. The normalized companion eigenvector
 determines the first block of the supplied decomposition. If `z` has residual no larger than
 any unit vector in the trial subspace `S`, its distance from the eigenvector line is controlled
-by the eigenvalue error, the distance of `x` from `S`, and the separation of the lower pencil.
-For a unit `z` this distance is the sine of the angle with the line. -/
+by the eigenvalue error, the distance of `x` from `S`, and the separation of the lower pencil,
+divided by `‖P_S x‖ * sep`, where `‖P_S x‖ > 0` and the separation `sep = 1 / ‖R⁻¹‖` is
+positive because the lower block `R` is invertible. For a unit `z` this distance is the sine of
+the angle with the line. -/
 theorem refined_ritz_projection_bound {n : ℕ}
     (M D K : State n →L[ℂ] State n) (S : Submodule ℂ (State n))
     (lam μ α β : ℂ) (x z : State n)

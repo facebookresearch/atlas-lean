@@ -45,6 +45,7 @@ def bilateralReindexSeq (e : ℤ ≃ ℤ)
   fun n ↦ x (e n)
 
 omit hG in
+/-- Reindexing an `ℓ²(ℤ, G)` vector along an equivalence of `ℤ` stays in `ℓ²`. -/
 theorem bilateralReindexSeq_mem (e : ℤ ≃ ℤ)
     (x : lp (fun _ : ℤ ↦ G) 2) :
     Memℓp (bilateralReindexSeq e x) 2 := by
@@ -95,6 +96,7 @@ def bilateralReindexLinear (e : ℤ ≃ ℤ) :
     simp only [bilateralReindexSeq, lp.coeFn_smul, Pi.smul_apply, RingHom.id_apply]
 
 omit hG in
+/-- The linear reindexing map is norm-preserving. -/
 theorem bilateralReindexLinear_norm (e : ℤ ≃ ℤ)
     (x : lp (fun _ : ℤ ↦ G) 2) :
     ‖bilateralReindexLinear (𝕜 := 𝕜) e x‖ = ‖x‖ :=
@@ -127,6 +129,7 @@ private theorem bilateralShiftInverseLinear_apply
   rfl
 
 omit hG in
+/-- The forward/right translation is norm-preserving. -/
 theorem bilateralShiftLinear_norm
     (x : lp (fun _ : ℤ ↦ G) 2) :
     ‖bilateralShiftLinear (𝕜 := 𝕜) x‖ = ‖x‖ :=
@@ -168,14 +171,15 @@ private noncomputable def bilateralShiftEquiv :
 
 /-! ## Public bilateral-shift API -/
 
-/-- The forward/right bilateral shift on `ℓ²(ℤ, G)`. -/
+/-- The forward/right bilateral shift on `ℓ²(ℤ, G)`, with coordinate formula
+`(S x) n = x (n - 1)`. -/
 noncomputable def bilateralShift :
     lp (fun _ : ℤ ↦ G) 2 →L[𝕜] lp (fun _ : ℤ ↦ G) 2 :=
   bilateralShiftLinear.mkContinuous 1 fun x ↦ by
     rw [bilateralShiftLinear_norm, one_mul]
 
 omit hG in
-/-- Coordinate formula for the forward/right bilateral shift. -/
+/-- Coordinate formula for the forward/right bilateral shift: `(S x) n = x (n - 1)`. -/
 @[simp]
 theorem bilateralShift_apply
     (x : lp (fun _ : ℤ ↦ G) 2) (n : ℤ) :

@@ -29,8 +29,9 @@ The lower bound is the triangle inequality and the Cauchy–Schwarz inequality f
 
 open Finset
 
-/-- For `f : Fin K → E` with `K > 0`, `K⁻¹ * ‖∑ i, f i‖ ^ 2` is the least value of
-`∑ i, ‖f i - g i‖ ^ 2` over `g` with `∑ i, g i = 0`, attained at `g i = f i - K⁻¹ • ∑ j, f j`. -/
+/-- In a real or complex normed space, for `f : Fin K → E` with `K > 0`,
+`K⁻¹ * ‖∑ i, f i‖ ^ 2` is the least value of `∑ i, ‖f i - g i‖ ^ 2` over `g` with
+`∑ i, g i = 0`, attained at `g i = f i - K⁻¹ • ∑ j, f j`. -/
 theorem isLeast_sum_norm_sub_sq_of_sum_eq_zero {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (K : ℕ) (hK : 0 < K) (f : Fin K → E) :
     IsLeast

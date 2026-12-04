@@ -40,7 +40,7 @@ analytic orders. The exponential-type dichotomy
 per radius or a unit exponential representation under its Taylor coefficient and
 growth hypotheses.
 
-The dichotomy copies Theorem 3 (printed page 6) from this repository's formalization of
+The dichotomy copies Theorem 3 (printed page 6) from a prior formalization of
 Lior Hadassi and Mikhail Sodin's paper *Taylor coefficients and zeroes of entire
 functions of exponential type* (arXiv:2504.13104v1, 2025),
 `FormalizedPapers/Analysis/HadassiSodin2025/ZeroDensity/ZeroDensity.lean`.

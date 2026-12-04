@@ -34,7 +34,7 @@ Together with continuity and positivity, the growth condition bounds `f`. On a c
 domain this makes the Bochner integral finite. The gradient is Mathlib's total
 `gradient`; concave functions are differentiable almost everywhere on the convex body.
 
-Adapted from this repository's formalization of Alexander Plakhov's paper
+Adapted from a prior formalization of Alexander Plakhov's paper
 *A note on Newton's problem of minimal resistance for convex bodies*,
 arXiv:1908.01042v2, Theorem 1, in
 `FormalizedPapers/Analysis/Plakhov2019/NewtonMinimalResistance/BoundaryVanishing.lean`.
@@ -89,7 +89,8 @@ def MinimizesNewtonResistance (Ω : Set ℂ) (M : ℝ) (f : ℂ → ℝ) (u : �
   IsNewtonResistanceAdmissible Ω M u ∧
     IsMinOn (newtonResistance Ω f) {v | IsNewtonResistanceAdmissible Ω M v} u
 
-/-- Admissibility consists of concavity on the domain and mapping it to the height interval. -/
+/-- Admissibility holds iff the profile is concave on the domain and maps it to the height
+interval: concavity and the range condition give admissibility, and admissibility gives both. -/
 theorem isNewtonResistanceAdmissible_iff {Ω : Set ℂ} {M : ℝ} {u : ℂ → ℝ} :
     IsNewtonResistanceAdmissible Ω M u ↔ ConcaveOn ℝ Ω u ∧ MapsTo u Ω (Icc 0 M) :=
   Iff.rfl
@@ -100,8 +101,8 @@ theorem isUnitSupportNormal_iff {Ω : Set ℂ} {p n : ℂ} :
     IsUnitSupportNormal Ω p n ↔ ‖n‖ = 1 ∧ IsMaxOn (fun x => ⟪n, x⟫) Ω p := by
   simp only [IsUnitSupportNormal, isMaxOn_iff, inner_sub_right, sub_nonpos]
 
-/-- An admissible profile minimizes Newton resistance if its cost is no greater than that of every
-admissible competitor. -/
+/-- An admissible profile minimizes Newton resistance iff it is admissible and its cost is no
+greater than that of every admissible competitor; both directions are the definition. -/
 theorem minimizesNewtonResistance_iff {Ω : Set ℂ} {M : ℝ} {f u : ℂ → ℝ} :
     MinimizesNewtonResistance Ω M f u ↔ IsNewtonResistanceAdmissible Ω M u ∧
       ∀ v, IsNewtonResistanceAdmissible Ω M v → newtonResistance Ω f u ≤ newtonResistance Ω f v :=

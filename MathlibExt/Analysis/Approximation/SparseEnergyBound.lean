@@ -15,10 +15,10 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 The upper restricted isometry inequality on sparse vectors controls the action of a complex
 matrix on arbitrary vectors, with a correction term involving the sum of the coordinate norms.
-The Atlas module `Atlas.MathlibExt.Analysis.Approximation.SparseRestrictedIsometry`
+The module `MathlibExt.Analysis.Approximation.SparseRestrictedIsometry`
 studies the two-sided squared inequality for real matrices.
 
-The proof is copied from this repository's formalization of D. Needell and J. A. Tropp's paper
+The proof is copied from a prior formalization of D. Needell and J. A. Tropp's paper
 *CoSaMP: Iterative signal recovery from incomplete and inaccurate samples*, arXiv:0803.2392v2,
 Proposition 3.5 (`FormalizedPapers/Analysis/NeedellTropp2008/EnergyBound/Main.lean`).
 -/
@@ -286,8 +286,8 @@ private lemma blockNormSum_le
     exact add_le_add hhead_norm htail_bound
 
 /-- If a complex matrix satisfies the upper restricted isometry inequality on vectors supported
-on at most `r` coordinates, its action on any vector is bounded by the same factor times
-the sum of the Euclidean norm and the coordinate norm sum divided by `√r`. -/
+on at most `r` coordinates, with `r > 0`, its action on any vector is bounded by the same factor
+times the sum of the Euclidean norm and the coordinate norm sum divided by `√r`. -/
 public theorem norm_toEuclideanLin_le_of_sparse {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (A : Matrix m n ℂ) (r : ℕ) (hr : 0 < r) (δ : ℝ) (_hδ : 0 ≤ δ)
     (hA : ∀ S : Finset n, S.card ≤ r → ∀ z : EuclideanSpace ℂ n,

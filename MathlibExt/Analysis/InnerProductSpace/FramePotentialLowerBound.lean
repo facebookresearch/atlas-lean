@@ -15,7 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 # The frame-potential lower bound
 
 For vectors `v 1, …, v N` in `ℝ^d`, `(∑ ‖v i‖²)² ≤ d ∑_{i,j} ⟪v i, v j⟫²` (the Benedetto–Fickus lower bound for
-the frame potential; equality holds exactly for tight frames).
+the frame potential).
 
 ## Main declarations
 

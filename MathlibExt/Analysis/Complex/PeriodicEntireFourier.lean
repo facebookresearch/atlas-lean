@@ -26,8 +26,9 @@ open scoped Real Topology
 
 namespace Complex
 
-/-- The `n`-th Fourier coefficient of a `1`-periodic entire function with
-`‖f z‖ ≤ C exp (c π |Im z|)` vanishes when `c < 2 |n|`. -/
+/-- The `n`-th Fourier coefficient of a `1`-periodic entire function with `c ≥ 0` and
+`‖f z‖ ≤ C exp (c π |Im z|)` vanishes when `c < 2 |n|`. The factor for the translated
+coefficient is `e^{∓ 2π n t}`, while the shifted kernel grows only like `e^{c π t}`. -/
 theorem intervalIntegral_mul_exp_eq_zero_of_periodic_of_norm_le (f : ℂ → ℂ) (c C : ℝ)
     (hf : Differentiable ℂ f)
     (hper : Function.Periodic f 1)

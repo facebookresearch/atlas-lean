@@ -160,7 +160,8 @@ private theorem schur_test_aux
     _ ≤ r * (c * ∑' j, ‖x j‖ ^ 2) := mul_le_mul_of_nonneg_left hinner_sum hr0
     _ = r * c * ∑' j, ‖x j‖ ^ 2 := by ring
 
-/-- Schur test: with row sums of `‖A p q‖` at most `r` and column sums at most `c`,
+/-- Schur test: with the row and column norm series summable, row sums of `‖A p q‖` at most `r`
+and column sums at most `c`,
 `∑' p, ‖∑' q, A p q (x q)‖² ≤ r * c * ∑' q, ‖x q‖²` for square-summable `x`. -/
 theorem tsum_norm_tsum_apply_sq_le_of_schur_test
     {𝕜 : Type*} [RCLike 𝕜]

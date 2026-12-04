@@ -15,8 +15,10 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 For a nonempty finite family of reals `a : ι → ℝ`, consider the scaled log-mean-exp
 `γ ↦ -(1 / γ) * log ((∑ i, exp (-γ * a i)) / |ι|)`. As `γ → 0` (with `γ ≠ 0`) it tends to the
-arithmetic mean of the `a i`, as `γ → +∞` to their minimum, and as `γ → -∞` to their maximum. The
-mean is the derivative at `0` of `γ ↦ log ((∑ i, exp (-γ * a i)) / |ι|)`, and the extreme limits
+arithmetic mean of the `a i`, as `γ → +∞` to their minimum, and as `γ → -∞` to their maximum.
+Minus the mean is the derivative at `0` of the unscaled
+`γ ↦ log ((∑ i, exp (-γ * a i)) / |ι|)`; it is the outer minus in the scaled expression that
+makes the limit plus the mean. The extreme limits
 follow from the bounds `min a ≤ f γ ≤ min a + log |ι| / γ` for `γ > 0` (and their mirror images for
 `γ < 0`).
 -/

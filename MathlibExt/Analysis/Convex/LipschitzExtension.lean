@@ -24,7 +24,7 @@ The proof is adapted from the formalization of Srebro, Sridharan, and Tewari’s
 open scoped NNReal
 
 /-- The infimum over `y ∈ s` of `f y + K * ‖x - y‖` gives a convex, `K`-Lipschitz extension
-of a nonnegative convex `K`-Lipschitz function on a nonempty set. It is continuous and preserves
+of a nonnegative convex `K`-Lipschitz function on a nonempty convex set `s`. It is continuous and preserves
 every lower bound of `f` on `s`. The constant `K` may be zero. -/
 public theorem ConvexOn.lipschitz_extension {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {s : Set E} {f : E → ℝ} {K : ℝ≥0} (hf : ConvexOn ℝ s f) (hs : s.Nonempty)

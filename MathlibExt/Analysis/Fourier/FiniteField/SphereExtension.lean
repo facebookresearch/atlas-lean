@@ -22,7 +22,7 @@ For the sphere of quadratic radius `g`, the Fourier extension of `f` is the aver
 `χ (m ⬝ᵥ x) * f x` over sphere points `x`. This file proves the uniform extension estimate
 from normalized `Lᵖ` on the sphere to counting `L⁴` on the ambient vector space.
 
-Adapted from this repository's formalization of Doowon Koh, Thang Pham and Le Anh Vinh's paper
+Adapted from a prior formalization of Doowon Koh, Thang Pham and Le Anh Vinh's paper
 *Extension theorems and a connection to the Erdős–Falconer distance problem over finite fields*,
 arXiv:1809.08699v9, Theorem 1.10, in
 `FormalizedPapers/Analysis/KohPhamVinh2018/FiniteFieldExtension/PrimitiveSpheres.lean`.

@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 
 The unit-disc injectivity theorem generalizes Proposition 1 of Jimmy Dillies,
 *Univalence of a certain quartic function* (arXiv:1803.03098v3), by adapting the
-factorization in this repository's formalization of Dillies's paper,
+factorization in a prior formalization of Dillies's paper,
 `FormalizedPapers/Analysis/Dillies2018/QuarticUnivalence/Main.lean`.
 -/
 
@@ -36,7 +36,9 @@ At `c = -2` the totalized division gives the zero function. -/
     normalizedQuarticComposition c 0 = 0 := by
   simp [normalizedQuarticComposition]
 
-/-- The complex derivative of the normalized quartic composition at any point. -/
+/-- The complex derivative of the normalized quartic composition at `z` is
+`2 * (z + 1) * (2 * (z + 1) ^ 2 + c) / (4 + 2 * c)`, for real `c` and complex `z`, with the
+totalised convention (value `0`) at `c = -2`. -/
 public theorem hasDerivAt_normalizedQuarticComposition (c : ℝ) (z : ℂ) :
     HasDerivAt (normalizedQuarticComposition c)
       (2 * (z + 1) * (2 * (z + 1) ^ 2 + (c : ℂ)) / (4 + 2 * (c : ℂ))) z := by

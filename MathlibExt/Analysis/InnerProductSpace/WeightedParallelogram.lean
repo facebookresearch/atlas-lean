@@ -15,7 +15,8 @@ import Mathlib.Algebra.Order.Star.Real
 # A weighted parallelogram lower bound
 
 For `a, b > 0` and vectors `z`, `w` in a real inner product space,
-`a ‖z + w‖ ^ 2 + b ‖z‖ ^ 2 ≥ a b / (a + b) ‖w‖ ^ 2`, with equality at `z = -a / (a + b) • w`.
+`a ‖z + w‖ ^ 2 + b ‖z‖ ^ 2 ≥ a b / (a + b) ‖w‖ ^ 2`, with equality attained at
+`z = -a / (a + b) • w` (an equality example, not an equality classification).
 
 ## Main results
 
