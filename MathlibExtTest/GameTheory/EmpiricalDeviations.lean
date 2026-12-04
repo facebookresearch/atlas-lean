@@ -16,7 +16,7 @@ open MathlibExt.GameTheory.NoRegretDynamics
 open MathlibExt.GameTheory.CorrelatedEquilibrium
 open MathlibExt.GameTheory.Regret
 
-namespace MathlibExtTest.EmpiricalDeviations
+namespace MathlibExtTest.GameTheory.EmpiricalDeviations
 
 /-! ### A two-round history of a matching game
 
@@ -247,4 +247,4 @@ example : ∀ σ : Fin 2 → Fin 2 → ℝ, empirical mism ≠ productDist σ :=
   · rw [h, zero_mul] at h2; norm_num at h2
   · rw [h, mul_zero] at h3; norm_num at h3
 
-end MathlibExtTest.EmpiricalDeviations
+end MathlibExtTest.GameTheory.EmpiricalDeviations
