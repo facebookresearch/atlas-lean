@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.FunctionRing
+public import MathlibExt.CategoryTheory.Monoidal.Closed.PointwiseRing
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZero
 
 /-!
@@ -229,26 +229,28 @@ the second coordinate of the inverse of `α`. -/
 def slope : (ihom (firstOrderInfinitesimals R)).obj R ⟶ R :=
   inv (affineMap (firstOrderInfinitesimals.ι R)) ≫ snd R R
 
-/-- The inverse of `α` is the pair of the constant part and the slope. -/
+/-- Under the Kock–Lawvere axiom, the inverse of `α` is the pair of the constant part and the
+slope. -/
 theorem lift_constantPart_slope :
     lift (constantPart R) (slope R) = inv (affineMap (firstOrderInfinitesimals.ι R)) :=
   lift_comp_fst_snd _
 
-/-- The constant part of the affine function `d ↦ a + d * b` is `a`. -/
+/-- Under the Kock–Lawvere axiom, the constant part of the affine function `d ↦ a + d * b` is `a`.
+-/
 @[reassoc (attr := simp)]
 theorem affineMap_comp_constantPart :
     affineMap (firstOrderInfinitesimals.ι R) ≫ constantPart R = fst R R := by
   rw [constantPart, IsIso.hom_inv_id_assoc]
 
-/-- The slope of the affine function `d ↦ a + d * b` is `b`. -/
+/-- Under the Kock–Lawvere axiom, the slope of the affine function `d ↦ a + d * b` is `b`. -/
 @[reassoc (attr := simp)]
 theorem affineMap_comp_slope :
     affineMap (firstOrderInfinitesimals.ι R) ≫ slope R = snd R R := by
   rw [slope, IsIso.hom_inv_id_assoc]
 
 variable {R} in
-/-- Every function family `f : T ⟶ (ihom D).obj R` is the affine family of its constant part
-and its slope. -/
+/-- Under the Kock–Lawvere axiom, every function family `f : T ⟶ (ihom D).obj R` is the affine
+family of its constant part and its slope. -/
 @[reassoc (attr := simp)]
 theorem lift_comp_constantPart_slope_comp_affineMap {T : C}
     (f : T ⟶ (ihom (firstOrderInfinitesimals R)).obj R) :
@@ -256,8 +258,9 @@ theorem lift_comp_constantPart_slope_comp_affineMap {T : C}
   rw [← comp_lift, lift_constantPart_slope, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
 
 variable {R} in
-/-- Every function family `f : T ⟶ (ihom D).obj R` is, as a morphism `D ⊗ T ⟶ R`, the function
-`(d, t) ↦ a t + d * b t` with `a = f ≫ constantPart R` and `b = f ≫ slope R`. -/
+/-- Under the Kock–Lawvere axiom, every function family `f : T ⟶ (ihom D).obj R` is, as a
+morphism `D ⊗ T ⟶ R`, the function `(d, t) ↦ a t + d * b t` with `a = f ≫ constantPart R` and
+`b = f ≫ slope R`. -/
 theorem uncurry_eq_constantPart_add_slope {T : C}
     (f : T ⟶ (ihom (firstOrderInfinitesimals R)).obj R) :
     uncurry f = snd _ T ≫ (f ≫ constantPart R) +
@@ -273,8 +276,9 @@ theorem constantPart_eq_evalAt : constantPart R = evalAt (firstOrderInfinitesima
     Category.id_comp, firstOrderInfinitesimals.toUnit_zero_ι, zero_mul, add_zero]
 
 variable {R} in
-/-- Cancellation of infinitesimals: if `d * b₁ = d * b₂` for all first-order infinitesimals `d`,
-uniformly in the parameters, as morphisms `T ⊗ D ⟶ R`, then `b₁ = b₂`. -/
+/-- Under the Kock–Lawvere axiom, first-order infinitesimals cancel: if `d * b₁ = d * b₂` for all
+first-order infinitesimals `d`, uniformly in the parameters, as morphisms `T ⊗ D ⟶ R`, then
+`b₁ = b₂`. -/
 theorem eq_of_ι_mul_eq {T : C} {b₁ b₂ : T ⟶ R}
     (h : (snd T _ ≫ firstOrderInfinitesimals.ι R) * (fst T _ ≫ b₁) =
       (snd T _ ≫ firstOrderInfinitesimals.ι R) * (fst T _ ≫ b₂)) : b₁ = b₂ := by
