@@ -68,3 +68,17 @@ example : ((toOriginal d).app p).right =
         (CofibrantReplacementData.fromGeneration d).q.app p.right := by
   simp only [toOriginal_right]
   rfl
+
+example : ((cellApproximation d).obj p).right = d.cofibrantFactorizationData.Z.obj
+    ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.obj p) := by
+  simp
+
+example {a b : Arrow C} (φ : a ⟶ b) :
+    ((cellApproximation d).map φ).right = d.cofibrantFactorizationData.Z.map
+      ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.map φ) := by
+  simp
+
+-- The component simp lemmas must expose the two factors in the same vocabulary.
+example : ((cellApproximation d).obj p).hom ≫ ((toOriginal d).app p).right =
+    (CofibrantReplacementData.fromGeneration d).q.app p.left ≫ p.hom := by
+  simp
