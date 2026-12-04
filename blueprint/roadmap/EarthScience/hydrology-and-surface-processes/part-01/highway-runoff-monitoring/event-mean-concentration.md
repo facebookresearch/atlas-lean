@@ -2,13 +2,21 @@
 
 Two samples collected an hour apart do not necessarily represent equal amounts of water. Event-mean concentration gives each unit of runoff the same weight, rather than each sample or hour.
 
-For one runoff event at one outlet, let $M$ be its [sediment load](event-sediment-load.md) in kg and $V>0$ its runoff volume in m³ over the same interval. For a finite partition, write $V_i$ for each interval's volume and $c_i$ for the flow-weighted concentration on each positive-volume interval. The **event-mean concentration** (EMC), in kg/m³, is
+**Definition.** For one runoff event at one outlet, let $M$ be its [sediment load](event-sediment-load.md) in kg and $V>0$ its runoff volume in m³ over the same interval. For a finite partition, write $V_i$ for each interval's volume and $c_i$ for the flow-weighted concentration on each positive-volume interval. The **event-mean concentration** (EMC), in kg/m³, is
 
 $$
-C_{\mathrm{event}}=\frac{M}{V}=\sum_{i:V_i>0}\frac{V_i}{V}\,c_i,\qquad V=\sum_i V_i.
+C_{\mathrm{event}}=\frac{M}{V}.
 $$
 
-The sum follows by substituting the interval expression for the load. Zero-volume intervals have no weight; if the whole event has zero volume, its concentration is undefined, not zero. If only part of an event was measured, the ratio for that part is not by itself the EMC for the whole event.
+## Volume weighting
+
+**Remark.** With $V=\sum_i V_i$, substituting the interval expression for the load gives
+
+$$
+C_{\mathrm{event}}=\sum_{i:V_i>0}\frac{V_i}{V}\,c_i.
+$$
+
+Zero-volume intervals have no weight; if the whole event has zero volume, its concentration is undefined, not zero. If only part of an event was measured, the ratio for that part is not by itself the EMC for the whole event.
 
 ## A time average that gives the wrong load
 
