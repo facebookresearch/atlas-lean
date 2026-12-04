@@ -17,6 +17,10 @@ For a finite cell subcomplex F, the published base-change and basis-lifting inpu
 - [b n finite spectrum base change](../../chromatic-localization-and-calculation/chromatic-methods/finite-spectra-and-height-support/b-n-finite-spectrum-base-change.md)
 - [Canonical finite-spectrum compactness](../../../stable-homotopy-theory/duality-and-compactness/finite-spectrum-compactness.md)
 
+## Expansion
+
+The finite-spectrum base-change and natural-surjectivity dependency retains its operation/model proof frontier. Supply a settled proof of that comparison; an arbitrary algebraic basis lift is insufficient.
+
 ## Sources
 
 - D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414. — [checked source](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem 2.1(a), and the finite-fiber/basis-lifting proof, printed p. 361.
