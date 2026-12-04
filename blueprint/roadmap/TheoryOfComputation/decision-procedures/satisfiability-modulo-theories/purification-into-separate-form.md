@@ -4,7 +4,7 @@ Let $\mathcal{T}_1, \dots, \mathcal{T}_n$ be first-order theories with equality 
 
 The *separation procedure* turns an sCNF $\Sigma$-formula $\varphi$ into a conjunction $\ddot\varphi = \varphi_1 \wedge \cdots \wedge \varphi_n$ with each $\varphi_i$ an $i$-pure sCNF formula (the empty conjunction when no $i$-symbol occurs):
 
-1. *variable abstraction*: recursively replace each alien predicate argument or alien subterm $t$ by a new variable $z$ and add the equation $z = t$; replace each equation $t_1 = t_2$ in which neither side is a variable by $z = t_1$ and $z = t_2$ for a new variable $z$, purifying $t_1$ and $t_2$ in turn;
+1. *variable abstraction*: recursively replace each alien predicate argument or alien subterm $t$ by a new variable $z$ and add the equation $z = t$; in a literal $t_1 = t_2$ or $\neg(t_1 = t_2)$ whose sides are nonvariable terms with top symbols in different signatures, replace one side $t_k$, chosen arbitrarily, by a new variable $z$ and add the equation $z = t_k$, purifying the new literals in turn;
 2. *partition*: group the resulting literals into blocks of $i$-pure literals, placing equations between variables in any block.
 
 Then $\varphi$ is logically equivalent to $\exists \tilde z\, \ddot\varphi$, where $\tilde z$ are the new variables, and so $\varphi$ is satisfiable if and only if its separate form $\ddot\varphi$ is.
@@ -12,3 +12,4 @@ Then $\varphi$ is logically equivalent to $\exists \tilde z\, \ddot\varphi$, whe
 ## Sources
 
 - C. Tinelli and M. Harandi, "A new correctness proof of the Nelson–Oppen combination procedure", in *Frontiers of Combining Systems (FroCoS 1996)*, <https://homepage.cs.uiowa.edu/~tinelli/papers/TinHar-FROCOS-96.pdf>, Section 2 and Proposition 2.1
+- C. Tinelli and M. Harandi, "Constraint logic programming over unions of constraint theories", *The Journal of Functional and Logic Programming* 1998, Article 6, Section 3 (the definitions of $i$-terms, alien subterms and pure atoms) and Section 3.1 ("The Separation Procedure", Figure 2 and Proposition 1, for two theories, with the extension to $n \ge 2$ theories after Theorem 1), <https://homepage.cs.uiowa.edu/~tinelli/papers/TinHar-JFLP-98.pdf>

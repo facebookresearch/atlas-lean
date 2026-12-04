@@ -53,6 +53,17 @@ public def naplesPark (n k : ℕ) : List ℕ → List ℕ → Option (List ℕ)
   | occ, [] => some occ
   | occ, a :: as => (naplesSpot n k occ a).bind fun s => naplesPark n k (s :: occ) as
 
+/-- **Naples parking on concatenated lists.** On spots $1,\dots,n$, run the $k$-Naples rule
+from the initial occupied list on the first list of preferences. If it succeeds, run it on the
+second list starting from the resulting occupied list. The final result is the same as running
+on the concatenation, including failure if either run fails. -/
+public theorem naplesPark_append (n k : ℕ) (old as bs : List ℕ) :
+    naplesPark n k old (as ++ bs) =
+      (naplesPark n k old as).bind (fun occ => naplesPark n k occ bs) := by
+  induction as generalizing old with
+  | nil => rfl
+  | cons a as ih => simp [naplesPark, Option.bind_assoc, ih]
+
 /-- **$k$-Naples parking function.** A preference $\alpha = (a_1, \dots, a_n)$ of length $n$
 is a $k$-Naples parking function if $1 \le a_i \le n$ for every $i$ and all $n$ cars park on
 the spots $1, \dots, n$ when they arrive in order and follow the $k$-Naples rule: car $i$ takes
@@ -201,13 +212,6 @@ private theorem park_of_matches {n k k' : ℕ} (hk : k ≤ k') (prefs : List ℕ
         simpa only [naplesPark, hs', Option.bind_some] using
           ih (matches_cons hk hm hx hy) (fun t ht => ha t (List.mem_cons_of_mem _ ht)) hrun
 
-private theorem park_append (n k : ℕ) (old as bs : List ℕ) :
-    naplesPark n k old (as ++ bs) =
-      (naplesPark n k old as).bind (fun occ => naplesPark n k occ bs) := by
-  induction as generalizing old with
-  | nil => rfl
-  | cons a as ih => simp [naplesPark, Option.bind_assoc, ih]
-
 /-- Read the occupied list of a successful run as its initial list preceded by one
 new spot per preference, in reverse arrival order. -/
 private theorem park_result {n k : ℕ} (prefs : List ℕ) {old final : List ℕ}
@@ -259,6 +263,33 @@ private theorem matches_set {n l q : ℕ} {ds : List ℕ} (hl : l < ds.length)
 end naplesPark_drop_set_isSome
 
 open naplesPark_drop_set_isSome in
+/-- **Selection by the finite Naples rule.** Let $k$ be the backward search limit, let $O$ be
+an occupied list, and suppose the preferred spot satisfies $1 \le a \le n$. If the car parks
+at $s$, then $s$ is vacant ($s \notin O$), $1 \le s \le n$, and $a - k \le s$. For each
+vacant spot $t$ with $1 \le t \le n$ and $a - k \le t \le a$, we have $t \le s \le a$.
+For each vacant spot $t$ with $a < t \le n$, we have $s \le t$. If the car cannot park,
+then every vacant spot $t$ with $1 \le t \le n$ satisfies $t < a - k$.
+
+Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
+*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
+Article A44, Section 1. -/
+public theorem naplesSpot_spec {n a : ℕ} (k : ℕ) (occ : List ℕ) (ha : 1 ≤ a ∧ a ≤ n) :
+    match naplesSpot n k occ a with
+    | some s => (1 ≤ s ∧ s ≤ n ∧ s ∉ occ) ∧ a - k ≤ s ∧
+        (∀ t, 1 ≤ t → t ≤ n → t ∉ occ → a - k ≤ t → t ≤ a → t ≤ s ∧ s ≤ a) ∧
+        (∀ t, 1 ≤ t → t ≤ n → t ∉ occ → a < t → s ≤ t)
+    | none => ∀ t, 1 ≤ t → t ≤ n → t ∉ occ → t < a - k := by
+  have h := spot_spec (k := k) occ ha
+  cases hspot : naplesSpot n k occ a with
+  | none =>
+    rw [hspot] at h
+    exact fun t hp hn hf => h t ⟨hp, hn, hf⟩
+  | some s =>
+    rw [hspot] at h
+    exact ⟨h.free, h.reach, fun t hp hn hf => h.back t ⟨hp, hn, hf⟩,
+      fun t hp hn hf => h.forward t ⟨hp, hn, hf⟩⟩
+
+open naplesPark_drop_set_isSome in
 /-- **Remaining cars still park after moving a car to an earlier spot.** Let $(a_1, \dots, a_n)$
 be a parking preference with $1 \le a_j \le n$ for every $j$, with which all $n$ cars, arriving in
 order into an empty lot, park under the $k$-Naples rule on the spots $1, \dots, n$, car $j$ in
@@ -280,7 +311,7 @@ public theorem naplesPark_drop_set_isSome {n k i l q : ℕ} {α : Fin n → ℕ}
     obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
     exact hα j
   change naplesPark n k [] prefs = some d.reverse at hd
-  rw [← List.take_append_drop i prefs, park_append] at hd
+  rw [← List.take_append_drop i prefs, naplesPark_append] at hd
   obtain ⟨occ, hstart, htail⟩ := Option.bind_eq_some_iff.mp hd
   obtain ⟨ds, hlen, hocc, hn, hb⟩ := park_result (prefs.take i)
     (fun a ha => hvalid a (List.mem_of_mem_take ha)) hstart (by simp) (by simp)
