@@ -38,9 +38,9 @@ With the Hamiltonian `H_i`, the running cost `αI I_i - αR R_i + A / 2 * u_i ^ 
 `ζ₁ S_{i+1} + ζ₂ I_{i+1} + ζ₃ R_{i+1}`, the costates run backward from `ζ_T = (0, αI, -αR)` by
 `ζ_i = ∂H_i / ∂(S, I, R)` (`costate`, `adjointStep`). The derivative of `J` in the single
 control `u_i` is `∂H_i / ∂u_i = A u_i - (ζ₁ - ζ₃) S_i`, with the costates of time `i + 1`
-(`hasDerivAt_cost_update`, `hasDerivAt_hamiltonian_control`). An optimal control is therefore
-the projection `min (max uMin ((ζ₁ - ζ₃) S_i / A)) uMax` of the stationary point, and it
-minimizes `H_i` over `[uMin, uMax]`.
+(`hasDerivAt_cost_update`, `hasDerivAt_hamiltonian_control`). For `A > 0` an optimal control is
+therefore the projection `min (max uMin ((ζ₁ - ζ₃) S_i / A)) uMax` of the stationary point, and
+it minimizes `H_i` over `[uMin, uMax]`.
 
 ## Main definitions
 
