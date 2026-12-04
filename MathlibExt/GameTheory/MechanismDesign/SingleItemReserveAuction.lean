@@ -13,28 +13,33 @@ import Mathlib.Topology.Order.IntermediateValue
 
 @[expose] public section
 
-/-! # The second-price auction with a reserve: optimality under a common value law
+/-! # The second-price auction with a reserve: optimality for identically distributed values
 
-All bidders have one common value law with a continuous positive density `g` on `[0, H]`,
-`H > 0`, normalized to mass one, and the seller's value is `0`. The second-price auction with
+The bidders' values are independent and identically distributed, with a continuous, strictly
+positive density `g` of mass one on `[0, H]`, `H > 0`, and the seller's value is `0`; `φ` denotes
+the virtual value of `g`. The second-price auction with
 reserve `r` (`reserveAlloc`, `reservePay`) is the score auction
 `SingleItemOptimalAuction.scoreAlloc` for the scores `z - r`: the highest report strictly
-above `r` wins, the least index among equal highest reports, and the winner pays
-`max r (highest other report)` when `r` and its own report are nonnegative
-(`reservePay_eq_reservePrice_mul`). A report equal to `r` does not sell. For every reserve the
-mechanism is DSIC, ex-post individually rational and normalized on nonnegative reports.
+above `r` wins, the least index among equal highest reports, and the winner pays the maximum
+of `r` and all other reports (so a lone winner pays `r`) when `r` and its own report are
+nonnegative (`reservePay_eq_reservePrice_mul`). A report equal to `r` does not sell; in contrast,
+`SingleItemPricing.reserveAllocation` (`UniformTwoReserve`) also sells when the highest report
+equals `r`. For every reserve the mechanism is DSIC, ex-post individually rational and normalized
+on nonnegative reports.
 
-* **Weak regularity** (`integral_sum_pay_le_reserve`). If the common virtual value is
-  nondecreasing on `[0, H]`, nonpositive up to `r` and nonnegative above `r` (such an `r`
-  exists, `exists_reserve`), the reserve auction maximizes virtual surplus at every profile of
-  the support, so no feasible Bayesian incentive-compatible, interim individually rational
-  mechanism with integrable payments earns more. It raises the same revenue as the
+* **Weak regularity** (`integral_sum_pay_le_reserve`). If `φ` is nondecreasing on `[0, H]`,
+  nonpositive on `[0, r]` and nonnegative on `(r, H]` (such an `r` exists, `exists_reserve`), the
+  reserve auction maximizes virtual surplus at every profile of the support, so no mechanism in
+  the benchmark class `IsFeasibleBICIR` (measurable allocations feasible at every profile,
+  Bayesian incentive compatibility, interim individual rationality, and payments integrable
+  jointly and at every legal fixed own report)
+  earns more expected revenue. It raises the same revenue as the
   virtual-score auction `optimalAlloc` (`integral_sum_reservePay_eq_optimal`), but the two
   allocations can differ where the virtual value is flat: the reserve auction breaks a tie of
   virtual scores by the raw reports, the virtual-score auction by the least index.
-* **Strict regularity** (`optimalAlloc_eq_reserveAlloc`, `optimalPay_eq_reservePay`). If the
-  common virtual value is strictly increasing on `[0, H]` and `r` is its zero
-  (`exists_virtualValue_eq_zero`), the virtual-score auction is the reserve auction at every
+* **Strict regularity** (`optimalAlloc_eq_reserveAlloc`, `optimalPay_eq_reservePay`). If `φ` is
+  strictly increasing on `[0, H]` and `r ∈ [0, H]` is its zero (a zero exists,
+  `exists_virtualValue_eq_zero`), the virtual-score auction is the reserve auction at every
   profile of the support, allocation and payment, with the least-index tie policy.
 
 ## References
@@ -68,7 +73,8 @@ noncomputable def reserveAlloc (r : ℝ) (t : Fin n → ℝ) (i : Fin n) : ℝ :
 noncomputable def reservePay (r : ℝ) (t : Fin n → ℝ) (i : Fin n) : ℝ :=
   scorePay (reserveScore r) t i
 
-/-- **Reserve price** faced by bidder `i`: the larger of `r` and the highest other report. -/
+/-- **Reserve price** faced by bidder `i`: the maximum of `r` and all other reports (`r` when
+there is no other bidder). -/
 noncomputable def reservePrice (r : ℝ) (t : Fin n → ℝ) (i : Fin n) : ℝ :=
   (Finset.univ.erase i).fold max r t
 
@@ -76,22 +82,31 @@ noncomputable def reservePrice (r : ℝ) (t : Fin n → ℝ) (i : Fin n) : ℝ :
 noncomputable def reserveMechanism (r : ℝ) : QuasilinearMechanism (Fin n) (feasibleSet (Fin n)) :=
   scoreMechanism (reserveScore r)
 
+/-- The reserve score `z ↦ z - r` is measurable. -/
 theorem measurable_reserveScore (r : ℝ) (j : Fin n) : Measurable (reserveScore r j) :=
   measurable_id.sub_const r
 
+/-- The reserve score `z ↦ z - r` is monotone. -/
 theorem monotone_reserveScore (r : ℝ) (j : Fin n) : Monotone (reserveScore r j) :=
   fun _ _ hab => sub_le_sub_right hab r
 
+/-- For every reserve the auction is dominant-strategy incentive compatible on nonnegative
+values and bids (`QuasilinearMechanism.IsDSIC`). -/
 theorem reserveMechanism_isDSIC (r : ℝ) : (reserveMechanism (n := n) r).IsDSIC :=
   scoreMechanism_isDSIC (monotone_reserveScore r)
 
+/-- For every reserve the auction is ex-post individually rational on nonnegative values and
+bids. -/
 theorem reserveMechanism_isIndividuallyRational (r : ℝ) :
     (reserveMechanism (n := n) r).IsIndividuallyRational :=
   scoreMechanism_isIndividuallyRational
 
+/-- For every reserve the auction is normalized: a bid of `0` pays `0` against nonnegative
+other bids. -/
 theorem reserveMechanism_isNormalized (r : ℝ) : (reserveMechanism (n := n) r).IsNormalized :=
   scoreMechanism_isNormalized
 
+/-- Bidder `i` wins with any own report strictly above its reserve price `reservePrice r t i`. -/
 theorem reserveAlloc_update_of_lt {r : ℝ} {t : Fin n → ℝ} {i : Fin n} {z : ℝ}
     (hz : reservePrice r t i < z) : reserveAlloc r (update t i z) i = 1 := by
   have hc := (Finset.fold_max_lt _).1 hz
@@ -109,6 +124,7 @@ theorem reserveAlloc_update_of_lt {r : ℝ} {t : Fin n → ℝ} {i : Fin n} {z :
     rw [update_of_ne hji]
     linarith [hc.2 j (Finset.mem_erase.2 ⟨hji, Finset.mem_univ j⟩)]
 
+/-- Bidder `i` does not win with an own report strictly below `reservePrice r t i`. -/
 theorem reserveAlloc_update_of_gt {r : ℝ} {t : Fin n → ℝ} {i : Fin n} {z : ℝ}
     (hz : z < reservePrice r t i) : reserveAlloc r (update t i z) i = 0 := by
   apply scoreWinAlloc_of_not_isScoreWinner
@@ -122,7 +138,8 @@ theorem reserveAlloc_update_of_gt {r : ℝ} {t : Fin n → ℝ} {i : Fin n} {z :
     rw [update_of_ne hji] at this
     linarith
 
-/-- Integral of a monotone step from `0` to `1` at `c`. -/
+/-- **Integral of a monotone step.** If `x` is monotone, `0` on `[0, c)` and `1` on `(c, v]`,
+with `0 ≤ c` and `0 ≤ v`, then `∫₀^v x = max (v - c) 0`. -/
 theorem integral_step_eq {x : ℝ → ℝ} (hx : Monotone x) {c v : ℝ} (hv : 0 ≤ v)
     (h0 : ∀ z, 0 ≤ z → z < c → x z = 0) (h1 : ∀ z, c < z → z ≤ v → x z = 1) (hc : 0 ≤ c) :
     ∫ z in (0 : ℝ)..v, x z = max (v - c) 0 := by
@@ -150,8 +167,8 @@ theorem integral_step_eq {x : ℝ → ℝ} (hx : Monotone x) {c v : ℝ} (hv : 0
       mul_one, zero_add]
 
 /-- **Second-price-with-reserve payment.** For a nonnegative reserve and a nonnegative own
-report, Myerson's payment of the reserve auction is `max r (highest other report)` for the
-winner and `0` otherwise. -/
+report, Myerson's payment of the reserve auction is `reservePrice r t i`, the maximum of `r`
+and all other reports, for the winner and `0` otherwise. -/
 theorem reservePay_eq_reservePrice_mul {r : ℝ} (hr : 0 ≤ r) (t : Fin n → ℝ) (i : Fin n)
     (hti : 0 ≤ t i) : reservePay r t i = reservePrice r t i * reserveAlloc r t i := by
   have hc0 : 0 ≤ reservePrice r t i := hr.trans ((Finset.le_fold_max _).2 (Or.inl le_rfl))
@@ -171,9 +188,13 @@ theorem reservePay_eq_reservePrice_mul {r : ℝ} (hr : 0 ≤ r) (t : Fin n → �
 
 variable {g : ℝ → ℝ} {H : ℝ} {hg1 : ∫ t in (0 : ℝ)..H, g t = 1}
 
-/-- **Optimality of the reserve auction under weak regularity.** With a common value law on
-`[0, H]` whose virtual value is nondecreasing, nonpositive up to `r` and nonnegative above
-`r`, no mechanism in the benchmark class earns more than the reserve auction. -/
+/-- **Optimality of the reserve auction under weak regularity.** For independent, identically
+distributed values with a continuous, strictly positive density `g` of mass one on `[0, H]`,
+`H > 0`, whose virtual value is nondecreasing on `[0, H]`, nonpositive on `[0, r]` and
+nonnegative on `(r, H]`, no mechanism in `IsFeasibleBICIR` (measurable allocations feasible at
+every profile, Bayesian incentive compatibility, interim individual rationality, and payments
+integrable jointly and at every legal fixed own report) earns more expected revenue than the
+reserve auction. -/
 theorem integral_sum_pay_le_reserve (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
     (hgpos : ∀ t ∈ Icc 0 H, 0 < g t)
     (hreg : MonotoneOn (virtualValue g 0 H hg1) (Icc 0 H)) {r : ℝ}
@@ -218,8 +239,10 @@ theorem integral_sum_pay_le_reserve (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H)
     exact Finset.sum_nonpos fun j _ =>
       mul_nonpos_of_nonpos_of_nonneg (hneg _ (ht j) (hall j)) (hq.1 j)
 
-/-- **Reserve and virtual-score auctions raise the same optimal revenue** under weak
-regularity, although their allocations may differ on flat virtual intervals. -/
+/-- **Reserve and virtual-score auctions raise the same expected revenue** for independent,
+identically distributed values with a continuous, strictly positive density `g` of mass one on
+`[0, H]`, `H > 0`, whose virtual value is nondecreasing on `[0, H]`, nonpositive on `[0, r]` and
+nonnegative on `(r, H]`. Their allocations may differ where the virtual value is flat. -/
 theorem integral_sum_reservePay_eq_optimal (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
     (hgpos : ∀ t ∈ Icc 0 H, 0 < g t)
     (hreg : MonotoneOn (virtualValue g 0 H hg1) (Icc 0 H)) {r : ℝ}
@@ -236,8 +259,8 @@ theorem integral_sum_reservePay_eq_optimal (hH : 0 < H) (hgc : ContinuousOn g (I
     (integral_sum_pay_le_reserve hH hgc hgpos hreg hneg hpos
       (isFeasibleBICIR_optimal (fun _ => hH) (fun _ => hgc) (fun _ => hgpos) (fun _ => hreg)))
 
-/-- **The common virtual value has a zero** in `(0, H)`: it is `-1 / g 0 < 0` at `0` and `H` at
-`H`. -/
+/-- **The virtual value of `g` has a zero** in `(0, H)` when `g` is continuous and strictly
+positive on `[0, H]`, `H > 0`, with mass one: it is `-1 / g 0 < 0` at `0` and `H` at `H`. -/
 theorem exists_virtualValue_eq_zero (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
     (hgpos : ∀ t ∈ Icc 0 H, 0 < g t) : ∃ r ∈ Ioo 0 H, virtualValue g 0 H hg1 r = 0 := by
   have hg0 := hgpos 0 ⟨le_rfl, hH.le⟩
@@ -257,9 +280,10 @@ theorem exists_virtualValue_eq_zero (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H)
   obtain ⟨r, hr, hr0⟩ := intermediate_value_Ioo hH.le hφc ⟨h0, by rw [hHv]; exact hH⟩
   exact ⟨r, hr, hr0⟩
 
-/-- **A reserve for weak regularity**: under a nondecreasing common virtual value, its zero `r`
-separates the nonpositive values (up to `r`) from the nonnegative ones (above `r`), as required
-by `integral_sum_pay_le_reserve`. -/
+/-- **A reserve for weak regularity.** If `g` is continuous and strictly positive on `[0, H]`,
+`H > 0`, with mass one, and its virtual value is nondecreasing on `[0, H]`, some `r ∈ (0, H)`
+makes the virtual value nonpositive on `[0, r]` and nonnegative on `(r, H]`, as
+`integral_sum_pay_le_reserve` requires. The proof takes `r` to be a zero of the virtual value. -/
 theorem exists_reserve (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
     (hgpos : ∀ t ∈ Icc 0 H, 0 < g t) (hreg : MonotoneOn (virtualValue g 0 H hg1) (Icc 0 H)) :
     ∃ r ∈ Ioo 0 H, (∀ t ∈ Icc 0 H, t ≤ r → virtualValue g 0 H hg1 t ≤ 0) ∧
@@ -271,8 +295,8 @@ theorem exists_reserve (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
   · exact h0.symm.trans_le (hreg hrI ht hrt.le)
 
 /-- **Strict regularity: the virtual-score auction is the reserve auction** at every profile
-of the support box, with the least-index tie policy, when `r` is the zero of the strictly
-increasing common virtual value (Myerson 1981, §5). -/
+of the support box `[0, H]ⁿ`, with the least-index tie policy, when the virtual value of `g` is
+strictly increasing on `[0, H]` and `r ∈ [0, H]` is its zero (Myerson 1981, §5). -/
 theorem optimalAlloc_eq_reserveAlloc (hstrict : StrictMonoOn (virtualValue g 0 H hg1) (Icc 0 H))
     {r : ℝ} (hr : r ∈ Icc 0 H) (hφr : virtualValue g 0 H hg1 r = 0) {t : Fin n → ℝ}
     (ht : ∀ j, t j ∈ Icc 0 H) :
@@ -306,8 +330,9 @@ theorem optimalAlloc_eq_reserveAlloc (hstrict : StrictMonoOn (virtualValue g 0 H
   · rw [scoreWinAlloc_of_not_isScoreWinner (fun h => hw (hiff.1 h)),
       scoreWinAlloc_of_not_isScoreWinner hw]
 
-/-- **Strict regularity: the virtual-score payment is the reserve payment**, that is
-`max r (highest other report)` for the winner, at every profile of the support box. -/
+/-- **Strict regularity: the virtual-score payment is the reserve payment** at every profile of
+the support box `[0, H]ⁿ`, when the virtual value of `g` is strictly increasing on `[0, H]` and
+`r ∈ [0, H]` is its zero. -/
 theorem optimalPay_eq_reservePay (hstrict : StrictMonoOn (virtualValue g 0 H hg1) (Icc 0 H))
     {r : ℝ} (hr : r ∈ Icc 0 H) (hφr : virtualValue g 0 H hg1 r = 0) {t : Fin n → ℝ}
     (ht : ∀ j, t j ∈ Icc 0 H) (i : Fin n) :
@@ -332,6 +357,10 @@ theorem optimalPay_eq_reservePay (hstrict : StrictMonoOn (virtualValue g 0 H hg1
   beta_reduce
   rw [hcurve (t i) (ht i), hint]
 
+/-- **Strict regularity: the virtual-score payment is `reservePrice r t i`**, the maximum of `r`
+and all other reports, for the winner and `0` for every other bidder, at every profile of the
+support box `[0, H]ⁿ`, when the virtual value of `g` is strictly increasing on `[0, H]` and
+`r ∈ [0, H]` is its zero. -/
 theorem optimalPay_eq_reservePrice_mul (hstrict : StrictMonoOn (virtualValue g 0 H hg1) (Icc 0 H))
     {r : ℝ} (hr : r ∈ Icc 0 H) (hφr : virtualValue g 0 H hg1 r = 0) {t : Fin n → ℝ}
     (ht : ∀ j, t j ∈ Icc 0 H) (i : Fin n) :
