@@ -16,6 +16,8 @@ distribution in the source's coordinate sense.
 
 - [Left-invariant distributions on a group](left-invariant-distribution.md)
 - [Geometric distributions](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/geometric-distribution.md)
+- [The neighbour relations of a manifold](../../synthetic-differential-topology/open-inclusions-and-manifolds/neighbour-relations-of-a-manifold.md)
+- [Linear subsets of first monads](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/definitions/linear-submonad.md)
 
 ## Proof depends on
 
