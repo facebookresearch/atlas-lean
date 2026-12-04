@@ -31,6 +31,11 @@ import Mathlib.Analysis.Calculus.Deriv.Abs
   `(0, 2)` but not in `(0, 3)`; and two non-solutions that satisfy every balance equation with
   Lean's junk derivative `0` at one point but are not differentiable there, once in time and once
   in space.
+* The predicate constrains only times strictly between `0` and `T` and points of the domain:
+  transport whose speed is `0` only for times in `(0, 1)`, a profile whose fluxes are not
+  differentiable off the domain `{(0, 1)}`, a scaled jump that is constant in time on the domain
+  `{0}`, and relaxation by turning on the open half-plane `x₀ > 0`, whose boundary has no turning,
+  are solutions; the jump is no solution on the domain `{0}` either.
 -/
 
 @[expose] public section
@@ -477,5 +482,141 @@ example : ¬ IsSolution (transportModel 1) {0} 1 vee := by
   rw [flux_eq, unitVector_two_zero] at hd
   exact not_differentiableAt_vee 1 one_ne_zero
     (by simpa [vee, transportModel] using differentiableAt_pi.1 hd 0)
+
+/-! ### Endpoints of the time interval and points outside the domain -/
+
+/-- Transport whose speed is `0` for times in `(0, 1)` and `1` at every other time, with one
+disease state. -/
+noncomputable def switchModel : Model 2 (Fin 1) where
+  speed _ t _ := if 0 < t ∧ t < 1 then 0 else 1
+  envRate _ := 0
+  encounterRate _ := 0
+  turn _ _ _ := 0
+  kernel _ _ _ _ _ _ _ _ _ := 0
+
+theorem flux_switchModel {t : ℝ} (ht : t ∈ Ioo 0 1) (i : Fin 2) (j : Fin 1) :
+    flux switchModel vee i j t = fun _ => 0 := by
+  funext y
+  simp [flux, Model.velocity, switchModel, ht.1, ht.2]
+
+/-- `|x₀|` solves the switched transport for times in `(0, 1)`, where the speed is `0`. At the
+times `0` and `1` the flux `|x₀| (1, 0)` of the direction `0` is not differentiable at the origin
+and has divergence `1` at `(1, 0)`, so the endpoints of the time interval are not part of the
+predicate. -/
+theorem isSolution_switch : IsSolution switchModel univ 1 vee where
+  differentiableAt_time t _ x _ i j := differentiableAt_const _
+  differentiableAt_flux t ht x _ i j := by
+    rw [flux_switchModel ht]
+    exact differentiableAt_const _
+  balance t ht x _ i j := by
+    have hi : interaction switchModel vee i j t x = 0 := by
+      simp [interaction, envTerm, encounterTerm, switchModel]
+    rw [flux_switchModel ht, hi, show (fun s => vee i j s x) = fun _ => |x 0| from rfl,
+      deriv_const, zero_add]
+    simp [MathlibExt.Probability.FokkerPlanck.divergence,
+      MathlibExt.Probability.FokkerPlanck.pderiv]
+
+/-- `|x₁|` with speed `1`. -/
+noncomputable def ridge : Distribution 2 (Fin 1) := fun _ _ _ x => |x 1|
+
+theorem hasFDerivAt_ridge :
+    HasFDerivAt (fun y : Fin 2 → ℝ => |y 1|)
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 1) ![0, 1] := by
+  refine (hasFDerivAt_apply 1 _).congr_of_eventuallyEq ?_
+  filter_upwards [((continuous_apply 1).isOpen_preimage _ isOpen_Ioi).mem_nhds
+    (show (![0, 1] : Fin 2 → ℝ) ∈ (fun y : Fin 2 → ℝ => y 1) ⁻¹' Ioi 0 by simp)] with y hy
+  exact abs_of_pos hy
+
+/-- On the domain `{(0, 1)}` the fluxes `|x₁| (cos θᵢ, sin θᵢ) = (±|x₁|, 0)` are differentiable
+with divergence `0`, so `ridge` is a solution there although its fluxes are not differentiable at
+the origin. -/
+theorem isSolution_ridge : IsSolution (transportModel 1) {![0, 1]} 1 ridge where
+  differentiableAt_time t _ x _ i j := differentiableAt_const _
+  differentiableAt_flux t _ x hx i j := by
+    obtain rfl := hx
+    rw [flux_eq]
+    have e : (fun y => ridge i j t y * (transportModel 1).speed (density ridge) t y) =
+        fun y => |y 1| := by
+      funext y
+      simp [ridge, transportModel]
+    exact (e ▸ hasFDerivAt_ridge.differentiableAt).smul_const _
+  balance t _ x hx i j := by
+    obtain rfl := hx
+    have e : (fun y => ridge i j t y * (transportModel 1).speed (density ridge) t y) =
+        fun y => |y 1| := by
+      funext y
+      simp [ridge, transportModel]
+    rw [divergence_flux _ _ _ _ _ (e ▸ hasFDerivAt_ridge.differentiableAt), e,
+      hasFDerivAt_ridge.fderiv, interaction_transportModel,
+      show (fun s => ridge i j s ![0, 1]) = fun _ => |(![0, 1] : Fin 2 → ℝ) 1| from rfl,
+      deriv_const]
+    fin_cases i <;> simp [unitVector, direction_two_zero, direction_two_one]
+
+/-- A unit jump at time `1` scaled by `x₀`, so constant in time at the origin. -/
+noncomputable def scaledJump : Distribution 2 (Fin 1) := fun _ _ t x => if t < 1 then 0 else x 0
+
+/-- On the domain `{0}` the scaled jump is constant in time, so it is a solution there although
+its time slice at `(1, 0)` is not differentiable at time `1`. -/
+theorem isSolution_scaledJump : IsSolution (transportModel 0) {0} 2 scaledJump where
+  differentiableAt_time t _ x hx i j := by
+    obtain rfl := hx
+    simp [scaledJump]
+  differentiableAt_flux t _ x _ i j := by
+    rw [flux_eq]
+    exact (by simp [transportModel] :
+      DifferentiableAt ℝ
+        (fun y => scaledJump i j t y * (transportModel 0).speed (density scaledJump) t y)
+        x).smul_const _
+  balance t _ x hx i j := by
+    obtain rfl := hx
+    have e : (fun y => scaledJump i j t y * (transportModel 0).speed (density scaledJump) t y) =
+        fun _ => 0 := by
+      funext y
+      simp [transportModel]
+    rw [divergence_flux _ _ _ _ _ (e ▸ differentiableAt_const _), e, interaction_transportModel,
+      show (fun s => scaledJump i j s 0) = fun _ => (0 : ℝ) by funext s; simp [scaledJump],
+      deriv_const]
+    simp
+
+/-- The jump is no solution on the domain `{0}` either: its time slice at the origin is not
+differentiable at time `1`. -/
+example : ¬ IsSolution (transportModel 0) {0} 2 jump := fun h =>
+  not_differentiableAt_jump (by
+    simpa [jump] using h.differentiableAt_time 1 ⟨one_pos, one_lt_two⟩ 0 rfl 0 0)
+
+/-- Uniform turning probabilities `1/2` at the points with `x₀ > 0` and `0` elsewhere, at rate
+`1`, with one disease state and speed `0`. -/
+noncomputable def halfPlaneTurningModel : Model 2 (Fin 1) where
+  speed _ _ _ := 0
+  envRate _ := 1
+  encounterRate _ := 0
+  turn x _ _ := if 0 < x 0 then 1 / 2 else 0
+  kernel _ _ _ _ _ _ _ _ _ := 0
+
+/-- `relax` solves the equation on the open half-plane `x₀ > 0`; on its boundary line `x₀ = 0`
+the turning probabilities are `0` and the equation fails. -/
+theorem isSolution_relax_halfPlane :
+    IsSolution halfPlaneTurningModel {x | 0 < x 0} 1 relax where
+  differentiableAt_time t _ x _ i j := by
+    unfold relax
+    fun_prop
+  differentiableAt_flux t _ x _ i j := by
+    rw [flux_eq]
+    exact (by unfold relax halfPlaneTurningModel; fun_prop :
+      DifferentiableAt ℝ
+        (fun y => relax i j t y * halfPlaneTurningModel.speed (density relax) t y) x).smul_const _
+  balance t _ x hx i j := by
+    have e : (fun y => relax i j t y * halfPlaneTurningModel.speed (density relax) t y) =
+        fun _ => 0 := by
+      funext y
+      simp [halfPlaneTurningModel]
+    have hd : HasDerivAt (fun s => relax i j s x)
+        ((1 - 2 * ((i : ℕ) : ℝ)) * (exp (-t) * (-1))) t :=
+      (((hasDerivAt_neg t).exp).const_mul _).const_add 1
+    rw [divergence_flux _ _ _ _ _ (e ▸ differentiableAt_const _), e, hd.deriv]
+    have hx' : 0 < x 0 := hx
+    fin_cases i <;>
+      simp [interaction, envTerm, encounterTerm, halfPlaneTurningModel, relax, hx',
+        Fin.sum_univ_two] <;> ring
 
 end DomainsTest.Biology.Epidemiology.KineticCrowdContagion
