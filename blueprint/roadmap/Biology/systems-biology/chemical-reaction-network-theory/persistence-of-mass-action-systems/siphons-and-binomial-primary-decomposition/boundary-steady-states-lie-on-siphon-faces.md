@@ -17,7 +17,7 @@ If $c_a=0$ for all $a\in Z$, then a species in $Z$ can only be produced by react
 
 ## Depends on
 
-- [Is Siphon](../../../../not-yet-classified/siphon-prime-decomposition/is-siphon.md)
+- [Is Siphon](siphon-prime-decomposition/is-siphon.md)
 
 ## Sources
 
