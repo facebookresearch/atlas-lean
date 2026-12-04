@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.MDP.ImportanceSamplingEstimators
-import CSLibExt.Algorithms.Lean.MDP.HistoryPolicyStationary
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -30,8 +29,9 @@ One state, actions `Bool`, the fair-coin behavior policy and the target policy t
   estimate.
 
 A ratio with zero behavior probability is `0`. For the value: with `0` steps it is `0`, with one
-step it is the `μ`- and `π`-average of the mean reward, and a constant mean reward `c` has value
-`c * ∑_{t < H} γ ^ t`.
+step it is the `μ`- and `π`-average of the mean reward, a constant mean reward `c` has value
+`c * ∑_{t < H} γ ^ t`, and trajectories whose rewards equal their means have it as expected
+discounted return.
 -/
 
 set_option autoImplicit false
@@ -194,14 +194,8 @@ private theorem sum_toReal_pmf {α : Type} [Fintype α] (p : PMF α) : ∑ a, (p
 private theorem hStepValue_const {S A : Type} [Fintype S] [Fintype A] [DecidableEq S]
     (M : MDP S A ℝ) (hM : M.Stochastic) (c : ℝ) (hc : ∀ s a, M.reward s a = c) (γ : ℝ)
     (μ : PMF S) (π : StochasticPolicy S A) (H : ℕ) :
-    hStepValue M hM γ μ π H = c * ∑ t ∈ Finset.range H, γ ^ t := by
-  have hE (s : S) (t : ℕ) : HistoryPolicy.expectedReward M hM π.toHistoryPolicy s t = c := by
-    unfold HistoryPolicy.expectedReward
-    simp_rw [hc, ← Finset.sum_mul]
-    change (∑ h : History S A (t + 1),
-      (HistoryPolicy.law M hM π.toHistoryPolicy s (t + 1) h).toReal) * c = c
-    rw [sum_toReal_pmf, one_mul]
-  simp only [hStepValue, hE]
+    hStepValue M hM γ μ π H = c * ∑ t : Fin H, γ ^ (t : ℕ) := by
+  simp only [hStepValue, hc]
   rw [← Finset.sum_mul, sum_toReal_pmf, one_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun t _ => mul_comm _ _
 
@@ -209,25 +203,27 @@ private theorem hStepValue_const {S A : Type} [Fintype S] [Fintype A] [Decidable
 private theorem hStepValue_one {S A : Type} [Fintype S] [Fintype A] [DecidableEq S]
     (M : MDP S A ℝ) (hM : M.Stochastic) (γ : ℝ) (μ : PMF S) (π : StochasticPolicy S A) :
     hStepValue M hM γ μ π 1 = ∑ s, (μ s).toReal * ∑ a, π.prob s a * M.reward s a := by
-  simp only [hStepValue, Finset.sum_range_one, pow_zero, one_mul]
+  simp only [hStepValue, trajectoryLaw_toReal_apply, Fin.prod_univ_one, Fin.sum_univ_one,
+    Fin.val_zero, pow_zero, one_mul]
+  rw [Fintype.sum_prod_type,
+    ← (finTwoArrowEquiv S).symm.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun s _ => ?_
-  congr 1
-  have h := HistoryPolicy.sum_law_succ_mul M hM π.toHistoryPolicy s 0
-    (fun h a _ => M.reward (History.last 0 h) a)
-  unfold HistoryPolicy.expectedReward
-  rw [h]
-  have hlaw (x : History S A 0) :
-      (HistoryPolicy.law M hM π.toHistoryPolicy s 0 x).toReal = if x = s then 1 else 0 := by
-    rw [HistoryPolicy.law_toReal_apply]
-    by_cases hx : x = s <;>
-      simp [HistoryPolicy.weight, HistoryPolicy.factors, History.origin, hx]
-  simp only [hlaw, ite_mul, one_mul, zero_mul]
-  change (∑ x : S, if x = s then _ else 0) = _
-  rw [Finset.sum_ite_eq' Finset.univ s]
-  simp only [Finset.mem_univ, ite_true]
+  rw [Finset.sum_comm, ← (Equiv.funUnique (Fin 1) A).symm.sum_comp, Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [StochasticPolicy.toHistoryPolicy_actionLaw_toReal, ← Finset.sum_mul]
-  simp [History.last, hM.2 s a]
+  have ha : (Equiv.funUnique (Fin 1) A).symm a 0 = a := rfl
+  simp only [finTwoArrowEquiv_symm_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Fin.castSucc_zero, Fin.succ_zero_eq_one, ha]
+  rw [← Finset.sum_mul, ← Finset.mul_sum, ← Finset.mul_sum, hM.2 s a, mul_one]
+  ring
+
+/-- The value of trajectories drawn from `(μ, π)` with rewards equal to their means. -/
+example {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] [MeasurableSpace S]
+    [MeasurableSingletonClass S] [MeasurableSpace A] [MeasurableSingletonClass A]
+    (M : MDP S A ℝ) (hM : M.Stochastic) (γ : ℝ) (μ : PMF S) (π : StochasticPolicy S A) (H : ℕ) :
+    ∃ ν : MeasureTheory.Measure (Trajectory S A H),
+      ∫ τ, discountedReturn γ τ ∂ν = hStepValue M hM γ μ π H := by
+  obtain ⟨ν, hpath, hint, hmean⟩ := exists_measure_trajectory (H := H) M hM μ π
+  exact ⟨ν, integral_discountedReturn_eq_hStepValue M hM γ μ π ν hpath hint hmean⟩
 
 /-! ### The record -/
 
@@ -241,8 +237,7 @@ private theorem constMDP_stochastic : constMDP.Stochastic := by
 example : (importanceSamplingEstimates constMDP constMDP_stochastic (1 / 2) (PMF.pure ())
     alwaysTrue coin D) = ⟨3, 5, 5, 5 / 2, 5 / 2⟩ := by
   have hv : hStepValue constMDP constMDP_stochastic (1 / 2) (PMF.pure ()) alwaysTrue 2 = 3 := by
-    rw [hStepValue_const constMDP constMDP_stochastic 2 (fun _ _ => rfl)]
-    simp [Finset.sum_range_succ]
+    rw [hStepValue_const constMDP constMDP_stochastic 2 (fun _ _ => rfl), Fin.sum_univ_two]
     norm_num
   simp only [importanceSamplingEstimates, hv, Fin.sum_univ_two, trajectoryWIS_zero,
     trajectoryWIS_one, stepWIS_zero, stepWIS_one]
