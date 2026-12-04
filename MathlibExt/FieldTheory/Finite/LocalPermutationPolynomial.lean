@@ -43,10 +43,6 @@ private noncomputable def moment {K : Type u} [Field K] [Fintype K]
     {n : ℕ} (f : (Fin n → K) → K) : K :=
   ∑ a : Fin n → K, (∏ i, a i) * f a
 
-private lemma sum_id {K : Type u} [Field K] [Fintype K]
-    (hq : 3 < Fintype.card K) : ∑ x : K, x = 0 := by
-  simpa using FiniteField.sum_pow_lt_card_sub_one K 1 (by omega)
-
 private lemma simultaneous_difference {K : Type u} {α : Type*} (u v : α → K)
     (hu : ∃ a b, u a ≠ u b) (hv : ∃ a b, v a ≠ v b) :
     ∃ a b, u a ≠ u b ∧ v a ≠ v b := by
@@ -201,7 +197,10 @@ private lemma exists_latin_function {K : Type u} [Field K] [Fintype K]
       calc
         (∑ t, u t * t) = ∑ t, u 0 * t :=
           Finset.sum_congr rfl (fun t _ => congrArg (fun z => z * t) (h t 0))
-        _ = 0 := by rw [← Finset.mul_sum, sum_id hq, mul_zero]
+        _ = 0 := by
+          have h0 : ∑ x : K, x = 0 := by
+            simpa using FiniteField.sum_pow_lt_card_sub_one K 1 (by omega)
+          rw [← Finset.mul_sum, h0, mul_zero]
     obtain ⟨e, he⟩ := exists_pairing u v hu hnon
     let F : (Fin (n + 1 + 1) → K) → K := fun a => g (e (f (Fin.tail a))) (a 0)
     refine ⟨F, ?_, ?_⟩

@@ -158,7 +158,7 @@ private lemma integrated_numerical_range_bound
 
 namespace MeasureTheory
 
-/-- For a family of operators on `ℂ^d` with `‖A x‖ ≤ M` and `m ‖ξ‖² ≤ Re ⟪A x ξ, ξ⟫`, the integral
+/-- For a family of operators on `ℂ^d` with `0 < m`, `‖A x‖ ≤ M` and `m ‖ξ‖² ≤ Re ⟪A x ξ, ξ⟫`, and with the scalar integrand integrable, the integral
 `I = ∫ ⟪A x (g x), g x⟫` satisfies `|Im I| ≤ √((M/m)² - 1) · Re I`. -/
 theorem abs_im_integral_inner_le_of_coercive
     {X d : Type*} [MeasurableSpace X] [Fintype d] [Nonempty d]

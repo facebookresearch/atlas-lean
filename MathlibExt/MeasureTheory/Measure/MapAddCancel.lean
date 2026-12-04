@@ -28,7 +28,7 @@ open MeasureTheory Measure Set
 
 namespace MeasureTheory.Measure
 
-/-- If `μ₁ + μm = μ₂ + μp` with `μ₂`, `μm` finite, then `map f μ₁ = map f μ₂ ↔ map f μp = map f μm`. -/
+/-- If `μ₁ + μm = μ₂ + μp` with `μ₂`, `μm` finite, and `f` measurable, then `map f μ₁ = map f μ₂ ↔ map f μp = map f μm`. -/
 theorem map_eq_map_iff_map_eq_map_of_add_eq_add {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β]
     (μ₁ μ₂ μp μm : Measure α) [IsFiniteMeasure μ₂] [IsFiniteMeasure μm]

@@ -14,7 +14,7 @@ import Mathlib.Data.Finsupp.Weight
 /-!
 # Partial derivatives of multivariate polynomials
 
-The results come from this repository's formalization of Yang, Yu and Zhu's paper *Nonrational
+The results come from the upstream formalization of Yang, Yu and Zhu's paper *Nonrational
 varieties with unirational parametrizations of coprime degrees* (arXiv:2508.03623v2),
 `FormalizedPapers/AlgebraicGeometry/YangYuZhu/CoprimeCubicFamily/Construction.lean`.
 -/
@@ -71,8 +71,8 @@ theorem pderiv_all_eq_zero_iff {K ι : Type*} [CommRing K] [IsDomain K] [CharZer
     exact (mul_eq_zero.mp hh).resolve_right hz
   simp [ht, Ne.symm hd]
 
-/-- Chain rule for substituting a finite family of multivariate polynomials into a polynomial.
-A complex-coefficient version appears in this repository's formalization of Fan, Huang, Bao,
+/-- Chain rule for substituting a finite family of multivariate polynomials into a polynomial: the derivative in `j` of `q(P)` is the sum over `i` of the substituted `i`th derivative of `q` times the `j`th derivative of `P i`.
+A complex-coefficient version appears in the upstream formalization of Fan, Huang, Bao,
 Zhuan-Sun and Li's paper *The spectral symmetry of weakly irreducible nonnegative tensors and
 connected hypergraphs* (arXiv:1704.08799v3),
 `FormalizedPapers/LinearAlgebra/FanEtAl2017/TensorSpectralSymmetry/Main.lean`. -/

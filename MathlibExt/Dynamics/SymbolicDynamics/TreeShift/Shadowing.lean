@@ -85,20 +85,20 @@ def NoIsolatedPoints {S A : Type*} (X : Set (FreeMonoid S → A)) : Prop :=
   ∀ t : X, ∀ n : ℕ, ∃ s : X, s ≠ t ∧
     PrefixClose n (s : FreeMonoid S → A) (t : FreeMonoid S → A)
 
-/-- A finite `[n]`-pseudo-orbit of order `N` in `X` (Definition 4.4). -/
+/-- A finite `[n]`-pseudo-orbit of order `N` in `X` (Definition 4.4): the tree at a parent word, shifted by a generator, agrees with the tree at the child word down to depth `< n`. -/
 def FinitePseudoOrbit {S A : Type*} (X : Set (FreeMonoid S → A)) (n N : ℕ)
     (T : {w : List S // w.length < N} → X) : Prop :=
   ∀ (w : List S) (hw : w.length < N - 1) (i : S) (u : List S), u.length < n →
     (T ⟨w, lt_of_lt_of_le hw (Nat.sub_le N 1)⟩ : FreeMonoid S → A) (ofList (i :: u)) =
       (T ⟨w ++ [i], by simpa using Nat.add_lt_of_lt_sub hw⟩ : FreeMonoid S → A) (ofList u)
 
-/-- `t` `[m]`-traces the finite family `T` (Definition 4.5). -/
+/-- `t` `[m]`-traces the finite family `T` (Definition 4.5): `t(w ++ u) = T(w)(u)` for all words `w` of length `< N` and `u` of length `< m`. -/
 def FiniteTracing {S A : Type*} (X : Set (FreeMonoid S → A)) (m N : ℕ)
     (T : {w : List S // w.length < N} → X) (t : X) : Prop :=
   ∀ (w : List S) (hw : w.length < N) (u : List S), u.length < m →
     (t : FreeMonoid S → A) (ofList (w ++ u)) = (T ⟨w, hw⟩ : FreeMonoid S → A) (ofList u)
 
-/-- The finite pseudo-orbit-tracing property (Definition 4.6). -/
+/-- The finite pseudo-orbit-tracing property (Definition 4.6): for all `m > 0` there is `n > 0` such that for all `N > 0` and every `[n]`-pseudo-orbit `T` of order `N`, some `t` `[m]`-traces `T`. -/
 def FinitePseudoOrbitTracing {S A : Type*} (X : Set (FreeMonoid S → A)) : Prop :=
   ∀ m > 0, ∃ n > 0, ∀ N > 0, ∀ T : {w : List S // w.length < N} → X,
     FinitePseudoOrbit X n N T → ∃ t : X, FiniteTracing X m N T t

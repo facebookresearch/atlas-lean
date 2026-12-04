@@ -29,7 +29,7 @@ open MeasureTheory
 namespace MeasureTheory
 
 /-- For an eigenfunction `ψ ≥ 0` of `H` with eigenvalue `E` and a positive test function `φ` with
-`∫ ψ H φ = ∫ H ψ φ` and `∫ ψ φ > 0`, `inf (H φ / φ) ≤ E ≤ sup (H φ / φ)`. -/
+`∫ ψ H φ = ∫ H ψ φ` and `∫ ψ φ > 0`, with the weight and `H`-weighted integrals integrable and the (real) range of `H φ / φ` bounded above and below, `sInf (H φ / φ) ≤ E ≤ sSup (H φ / φ)`. -/
 theorem sInf_ratio_le_and_le_sSup_ratio_of_eigen
     {α : Type*} [MeasurableSpace α] {μ : Measure α}
     (H : (α → ℝ) → α → ℝ)

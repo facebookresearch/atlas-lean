@@ -34,7 +34,7 @@ open scoped ENNReal NNReal
 
 namespace MeasureTheory
 
-/-- **Schur test.** If `∫⁻ x, K x y ∂μ ≤ C` for all `y` and `∫⁻ y, K x y ∂ν ≤ C` for all `x`, then
+/-- **Schur test.** With `K` jointly measurable and `f` measurable, both taking nonnegative values, if `∫⁻ x, K x y ∂μ ≤ C` for all `y` and `∫⁻ y, K x y ∂ν ≤ C` for all `x`, then
 `∫⁻ y, (∫⁻ x, K x y * f x ∂μ) ^ 2 ∂ν ≤ C ^ 2 * ∫⁻ x, f x ^ 2 ∂μ`. -/
 theorem lintegral_lintegral_mul_sq_le_of_kernel_bound
     {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]

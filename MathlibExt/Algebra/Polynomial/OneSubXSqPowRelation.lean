@@ -23,7 +23,7 @@ If polynomials `V₀, …, Vₘ ∈ ℚ[X]` satisfy `Vⱼ(1) = 1` and `∑ⱼ c�
 
 namespace Polynomial
 
-/-- If `Vⱼ(1) = 1` for `j ≤ m` and `∑ⱼ cⱼ (1 - X²)^(m-j) Vⱼ = 0`, then every `cⱼ` is zero. -/
+/-- If `Vⱼ(1) = 1` for `j ≤ m` and `∑ⱼ cⱼ (1 - X²)^(m-j) Vⱼ = 0`, then every `cⱼ` with `j ≤ m` is zero. -/
 theorem eq_zero_of_sum_C_mul_one_sub_X_sq_pow_mul_eq_zero
     (m : ℕ)
     (V : ℕ → Polynomial ℚ)
