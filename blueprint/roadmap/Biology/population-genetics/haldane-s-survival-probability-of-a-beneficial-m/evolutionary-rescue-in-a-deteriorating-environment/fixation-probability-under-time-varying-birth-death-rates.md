@@ -14,7 +14,11 @@ Mutants are few when they arise, so while $N_M \ll N_W$ a mutant lineage is a li
 
 $$p_{\mathrm{fix}}(t_0) = \frac{1}{1 + g_M \int_{t_0}^{\infty} e^{\rho(t)}\, dt}, \qquad \rho(t) = \int_{t_0}^{t} \Bigl[g_M - f_M(u)\Bigl(1 - \frac{N_W(u)}{K}\Bigr)\Bigr] du .$$
 
-If the wild type is still present but about to vanish, $p_{\mathrm{fix}} \to 1 - g_M/f_M$ for a mutant of constant fitness $f_M$.
+If $f_W(t) \to 0$ as $t \to \infty$ while $g_W > 0$, so that $N_W(t) \to 0$, then for a mutant of constant fitness $f_M > 0$ with $f_M \ge g_M$, $p_{\mathrm{fix}}(t_0) \to 1 - g_M/f_M$ as $t_0 \to \infty$.
+
+## Remarks
+
+The source states this limit for its generalist mutants, of constant fitness $f_G = 0.5$ and death rate $g_G = 0.1$, as the limit of $p_{\mathrm{fix}}$ for large $t_0$ while the wild type is not yet extinct, and reads it as the survival of a mutant lineage that escapes early stochastic extinction; it leaves the condition $f_M \ge g_M$ implicit. Without it the limit fails: if $f_M < g_M$, the mutant birth rate is at most $f_M$, so $\rho(t) \ge (g_M - f_M)(t - t_0)$, the integral diverges and $p_{\mathrm{fix}}(t_0) = 0$ for every $t_0$. For example, $f_W = 0$, $g_W = 1$, $K = 1$, $N_W(t) = e^{-t}/2$, $f_M = 1$ and $g_M = 2$ give $p_{\mathrm{fix}}(t_0) = 0$, not $1 - g_M/f_M = -1$ (derived here, not stated in the source).
 
 ## Expansion
 
@@ -22,4 +26,4 @@ Let $\varphi(z,t) = \sum_i z^i P(i, t \mid 1, t_0)$ be the generating function o
 
 ## Sources
 
-- L. Marrec and A.-F. Bitbol, "Adapt or Perish: Evolutionary Rescue in a Gradually Deteriorating Environment", *Genetics* (2020), <https://doi.org/10.1534/genetics.120.303624> (PMC7536851; Equations (1), (3), (4) and (5)).
+- L. Marrec and A.-F. Bitbol, "Adapt or Perish: Evolutionary Rescue in a Gradually Deteriorating Environment", *Genetics* (2020), <https://doi.org/10.1534/genetics.120.303624> (PMC7536851; Equations (1), (3), (4) and (5); Results, "Fixation probability of mutants: on the importance of good timing", the paragraph on large $t_0$; Models and Methods, the generalist mutants' fitness $f_G = 0.5$, with $g_G = 0.1$ in the figure captions).
