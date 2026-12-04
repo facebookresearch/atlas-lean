@@ -47,11 +47,11 @@ private abbrev M : C := ModuleCat.of ℤ (ZMod 4)
 private theorem hN : IsKilledBy N 2 := by
   change 2 • (𝟙 N : N ⟶ N) = 0
   ext x
-  change 2 • x = (0 : ZMod 2)
-  fin_cases x <;> norm_num
+  change (2 : ℕ) • x = (0 : ZMod 2)
+  rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 private def inclusionAdd : ZMod 2 →+ ZMod 4 :=
-  ZMod.lift 2 ⟨2 • Int.castAddHom (ZMod 4), by norm_num⟩
+  ZMod.lift 2 ⟨2 • Int.castAddHom (ZMod 4), by decide⟩
 
 private def inclusion : N ⟶ M := ModuleCat.ofHom inclusionAdd.toIntLinearMap
 
@@ -61,36 +61,68 @@ private def quotient : M ⟶ N :=
 private theorem inclusion_one : inclusion.hom (1 : ZMod 2) = (2 : ZMod 4) := by
   change inclusionAdd (1 : ZMod 2) = (2 : ZMod 4)
   rw [show (1 : ZMod 2) = ((1 : ℤ) : ZMod 2) from rfl, inclusionAdd, ZMod.lift_coe]
-  norm_num
+  decide
 
 private theorem quotient_one : quotient.hom (1 : ZMod 4) = (1 : ZMod 2) := by
   change ZMod.castHom (by norm_num : 2 ∣ 4) (ZMod 2) (1 : ZMod 4) = 1
   exact map_one _
 
+private theorem quotient_two : quotient.hom (2 : ZMod 4) = (0 : ZMod 2) := by
+  change ZMod.castHom (by norm_num : 2 ∣ 4) (ZMod 2) (2 : ZMod 4) = 0
+  decide
+
+private theorem quotient_three : quotient.hom (3 : ZMod 4) = (1 : ZMod 2) := by
+  change ZMod.castHom (by norm_num : 2 ∣ 4) (ZMod 2) (3 : ZMod 4) = 1
+  decide
+
+private theorem quotient_eq_zero_of_two_nsmul (z : ZMod 4)
+    (hz : (2 : ℕ) • z = 0) : quotient.hom z = 0 := by
+  fin_cases z
+  · exact quotient.hom.map_zero
+  · exact False.elim ((by decide : (2 : ℕ) • (1 : ZMod 4) ≠ 0) hz)
+  · exact quotient_two
+  · exact False.elim ((by decide : (2 : ℕ) • (3 : ZMod 4) ≠ 0) hz)
+
 private instance : Mono inclusion :=
   (ModuleCat.mono_iff_injective inclusion).mpr (by
     intro x y h
-    fin_cases x <;> fin_cases y <;> norm_num [inclusion_one] at h ⊢)
+    fin_cases x <;> fin_cases y
+    · rfl
+    · have h' : (0 : ZMod 4) = 2 := by
+        simpa only [map_zero, inclusion_one] using h
+      exact False.elim ((by decide : (0 : ZMod 4) ≠ 2) h')
+    · have h' : (2 : ZMod 4) = 0 := by
+        simpa only [map_zero, inclusion_one] using h
+      exact False.elim ((by decide : (2 : ZMod 4) ≠ 0) h')
+    · rfl)
 
 private instance : Epi quotient :=
   (ModuleCat.epi_iff_surjective quotient).mpr (ZMod.castHom_surjective (by norm_num : 2 ∣ 4))
 
 private def S : ShortComplex C := ShortComplex.mk inclusion quotient (by
   ext x
-  fin_cases x <;> norm_num [ModuleCat.hom_comp, inclusion_one, quotient_one])
-
-private theorem hS : S.ShortExact := by
-  refine ⟨?_, inferInstance, inferInstance⟩
-  rw [S.exact_iff_of_hasForget]
-  intro x hx
-  change quotient.hom x = 0 at hx
-  change ∃ y : ZMod 2, inclusion.hom y = x
+  change quotient.hom (inclusion.hom x) = (0 : ZMod 2)
   fin_cases x
-  · exact ⟨0, inclusion.hom.map_zero⟩
-  · norm_num [quotient_one] at hx
-  · exact ⟨1, inclusion_one⟩
-  · change ZMod.castHom (by norm_num : 2 ∣ 4) (ZMod 2) (3 : ZMod 4) = 0 at hx
-    norm_num at hx
+  · simp only [map_zero]
+  · rw [inclusion_one, quotient_two])
+
+private theorem hS : S.ShortExact where
+  exact := by
+    rw [S.exact_iff_of_hasForget]
+    intro x hx
+    change quotient.hom x = 0 at hx
+    change ∃ y : ZMod 2, inclusion.hom y = x
+    fin_cases x
+    · exact ⟨0, inclusion.hom.map_zero⟩
+    · exact False.elim ((by decide : (1 : ZMod 2) ≠ 0) (quotient_one.symm.trans hx))
+    · exact ⟨1, inclusion_one⟩
+    · exact False.elim ((by decide : (1 : ZMod 2) ≠ 0) (quotient_three.symm.trans hx))
+  mono_f := by
+    change Mono inclusion
+    infer_instance
+  epi_g := by
+    change Epi quotient
+    infer_instance
 
 private def sequence : ShortComplex.ShortExactSequences C := ⟨S, hS⟩
 
@@ -101,18 +133,18 @@ example : quotient.hom (1 : ZMod 4) = (1 : ZMod 2) := quotient_one
 example : ¬ IsKilledBy M 2 := by
   intro h
   have hv := congrArg (fun f : M ⟶ M => f.hom (1 : ZMod 4)) h
-  change 2 • (1 : ZMod 4) = 0 at hv
-  norm_num at hv
+  change (2 : ℕ) • (1 : ZMod 4) = 0 at hv
+  exact (by decide : (2 : ℕ) • (1 : ZMod 4) ≠ 0) hv
 
 example : ¬ ∃ s : N ⟶ M, s ≫ quotient = 𝟙 N := by
   rintro ⟨s, hs⟩
   have hk : 2 • s = 0 := hN.nsmul_hom_source s
   have h2 := congrArg (fun f : N ⟶ M => f.hom (1 : ZMod 2)) hk
   have hv := congrArg (fun f : N ⟶ N => f.hom (1 : ZMod 2)) hs
-  change 2 • s.hom (1 : ZMod 2) = 0 at h2
+  change (2 : ℕ) • s.hom (1 : ZMod 2) = 0 at h2
   change quotient.hom (s.hom (1 : ZMod 2)) = (1 : ZMod 2) at hv
-  generalize s.hom (1 : ZMod 2) = z at h2 hv
-  fin_cases z <;> norm_num [quotient_one] at h2 hv
+  have hz := quotient_eq_zero_of_two_nsmul (s.hom (1 : ZMod 2)) h2
+  exact (by decide : (0 : ZMod 2) ≠ 1) (hz.symm.trans hv)
 
 private abbrev E : C ⥤ C := 𝟭 C
 private def I : InjectiveResolution N := InjectiveResolution.of N
@@ -165,10 +197,9 @@ private abbrev F : C ⥤ AddCommGrpCat.{0} := preadditiveCoyoneda.obj (op N)
 private theorem hom_quotient_zero (f : N ⟶ M) : f ≫ quotient = 0 := by
   ext x
   have h2 := congrArg (fun g : N ⟶ M => g.hom x) (hN.nsmul_hom_source f)
-  change 2 • f.hom x = 0 at h2
+  change (2 : ℕ) • f.hom x = 0 at h2
   change quotient.hom (f.hom x) = 0
-  generalize f.hom x = z at h2 ⊢
-  fin_cases z <;> norm_num [quotient_one] at h2 ⊢
+  exact quotient_eq_zero_of_two_nsmul (f.hom x) h2
 
 private theorem mapped_quotient_zero : F.map quotient = 0 := by
   apply AddCommGrpCat.ext
@@ -210,21 +241,23 @@ private theorem identityClass_nonzero : identityClass ≠ 0 := by
   intro h
   have hv := congrArg (F.rightDerivedZeroIsoSelf.hom.app N) h
   have hi : (F.rightDerivedZeroIsoSelf.hom.app N) identityClass = (𝟙 N : N ⟶ N) :=
-    AddCommGrpCat.hom_inv_apply (F.rightDerivedZeroIsoSelf.app N) (𝟙 N : N ⟶ N)
-  have hz : (𝟙 N : N ⟶ N) = 0 := hi.symm.trans (hv.trans (map_zero _))
+    congrArg (fun f : F.obj N ⟶ F.obj N => f (𝟙 N : N ⟶ N))
+      (F.rightDerivedZeroIsoSelf.app N).inv_hom_id
+  have hz : (𝟙 N : N ⟶ N) = 0 := hi.symm.trans
+    (hv.trans (F.rightDerivedZeroIsoSelf.hom.app N).hom.map_zero)
   have h1 := congrArg (fun f : N ⟶ N => f.hom (1 : ZMod 2)) hz
   change (1 : ZMod 2) = 0 at h1
   exact (by decide : (1 : ZMod 2) ≠ 0) h1
 
 private theorem higher_boundary_nonzero : boundaryClass ≠ 0 := by
   intro h
-  exact identityClass_nonzero (boundary_injective (h.trans (map_zero δ).symm))
+  exact identityClass_nonzero (boundary_injective (h.trans δ.hom.map_zero.symm))
 
 example : boundaryClass ≠ 0 := higher_boundary_nonzero
 
 example : (-δ) identityClass = boundaryClass := by
   have hs := F.rightDerivedConnecting_sign_of_twoTorsion sequence hN 0
-  have he : -δ = δ := by simpa only [pow_one, neg_one_zsmul] using hs
+  have he : -δ = δ := by simpa only [zero_add, pow_one, neg_one_zsmul, δ] using hs
   exact congrArg (fun f => f identityClass) he
 
 example :
@@ -247,14 +280,18 @@ example : F.augmentedResolutionToRightDerivedHom I.cocomplex I.ι 1 acyclicBound
     boundaryClass := by
   have hi := F.augmentedResolutionToRightDerivedHom_eq_retained_inv_of_twoTorsion
     hN I.cocomplex I.ι hIF 1
-  exact (congrArg (fun f => f acyclicBoundary) hi).trans
-    (AddCommGrpCat.inv_hom_apply higherComparison boundaryClass)
+  have hc : higherComparison.inv acyclicBoundary = boundaryClass :=
+    congrArg (fun f : (F.rightDerived 1).obj N ⟶ (F.rightDerived 1).obj N => f boundaryClass)
+      higherComparison.hom_inv_id
+  exact (congrArg (fun f => f acyclicBoundary) hi).trans hc
 
 example : acyclicBoundary ≠ 0 := by
   intro h
-  have hi := AddCommGrpCat.inv_hom_apply higherComparison boundaryClass
+  have hi : higherComparison.inv acyclicBoundary = boundaryClass :=
+    congrArg (fun f : (F.rightDerived 1).obj N ⟶ (F.rightDerived 1).obj N => f boundaryClass)
+      higherComparison.hom_inv_id
   exact higher_boundary_nonzero (hi.symm.trans
-    ((congrArg higherComparison.inv h).trans (map_zero higherComparison.inv)))
+    ((congrArg higherComparison.inv h).trans higherComparison.inv.hom.map_zero))
 
 example : IsKilledBy
     (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homology 1) 2 :=

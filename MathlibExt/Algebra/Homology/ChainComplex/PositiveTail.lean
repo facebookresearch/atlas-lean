@@ -69,7 +69,7 @@ theorem positiveTailMap_id (K : ChainComplex C ℕ) : positiveTailMap (𝟙 K) =
 
 theorem positiveTailMap_comp {K L M : ChainComplex C ℕ} (f : K ⟶ L) (g : L ⟶ M) :
     positiveTailMap (f ≫ g) = positiveTailMap f ≫ positiveTailMap g :=
-  HomologicalComplex.restrictionMap_comp f g kernelTailEmbedding
+  rfl
 
 end
 
@@ -208,7 +208,8 @@ def positiveTailCyclesIso (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (n : ℕ) 
   | 0 => (positiveTail K).cyclesIsoSc' 1 0 0 (by simp) (by simp) ≪≫
       positiveTailExplicitCyclesIso K hK 0 ≪≫
         (K.cyclesIsoSc' 2 1 0 (by simp) (by simp)).symm
-  | n + 1 => K.restrictionCyclesIso kernelTailEmbedding (n + 1) n
+  | n + 1 => K.restrictionCyclesIso (j' := n + 2) (k' := n + 1)
+      kernelTailEmbedding (n + 1) n
       (by simp) (by rfl) (by rfl) (by simp)
 
 /-- Let C be an abelian category and K a natural-number-indexed chain complex in C with d_K,1,0 = 0.
@@ -220,7 +221,8 @@ def positiveTailHomologyIso (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (n : ℕ
   | 0 => (positiveTail K).homologyIsoSc' 1 0 0 (by simp) (by simp) ≪≫
       positiveTailExplicitHomologyIso K hK 0 ≪≫
         (K.homologyIsoSc' 2 1 0 (by simp) (by simp)).symm
-  | n + 1 => K.restrictionHomologyIso kernelTailEmbedding (n + 2) (n + 1) n
+  | n + 1 => K.restrictionHomologyIso (i' := n + 3) (j' := n + 2) (k' := n + 1)
+      kernelTailEmbedding (n + 2) (n + 1) n
       (by simp) (by simp) (by rfl) (by rfl) (by rfl)
       (by simp [Nat.add_assoc]) (by simp)
 
@@ -232,10 +234,12 @@ theorem positiveTailCyclesIso_i (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (n :
   cases n with
   | zero =>
       simp only [positiveTailCyclesIso, Iso.trans_hom, Iso.symm_hom, Category.assoc]
-      rw [HomologicalComplex.cyclesIsoSc'_inv_iCycles, positiveTailExplicitCyclesIso_i]
-      exact HomologicalComplex.cyclesIsoSc'_hom_iCycles _ _ _ _ _ _
+      rw [K.cyclesIsoSc'_inv_iCycles 2 1 0 (by simp) (by simp),
+        positiveTailExplicitCyclesIso_i]
+      exact (positiveTail K).cyclesIsoSc'_hom_iCycles 1 0 0 (by simp) (by simp)
   | succ n =>
-      exact (K.restrictionCyclesIso_hom_iCycles kernelTailEmbedding (n + 1) n
+      exact (K.restrictionCyclesIso_hom_iCycles (j' := n + 2) (k' := n + 1)
+        kernelTailEmbedding (n + 1) n
         (by simp) (by rfl) (by rfl) (by simp)).trans (Category.comp_id _)
 
 /-- Let C be an abelian category and K a natural-number-indexed chain complex in C with d_K,1,0 = 0.
@@ -247,10 +251,14 @@ theorem positiveTailHomologyIso_π (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (
   cases n with
   | zero =>
       let T := positiveTail K
-      let eC₀ := T.cyclesIsoSc' 1 0 0 (by simp) (by simp)
-      let eH₀ := T.homologyIsoSc' 1 0 0 (by simp) (by simp)
-      let eC₁ := K.cyclesIsoSc' 2 1 0 (by simp) (by simp)
-      let eH₁ := K.homologyIsoSc' 2 1 0 (by simp) (by simp)
+      let eC₀ : T.cycles 0 ≅ (T.sc' 1 0 0).cycles :=
+        T.cyclesIsoSc' 1 0 0 (by simp) (by simp)
+      let eH₀ : T.homology 0 ≅ (T.sc' 1 0 0).homology :=
+        T.homologyIsoSc' 1 0 0 (by simp) (by simp)
+      let eC₁ : K.cycles 1 ≅ (K.sc' 2 1 0).cycles :=
+        K.cyclesIsoSc' 2 1 0 (by simp) (by simp)
+      let eH₁ : K.homology 1 ≅ (K.sc' 2 1 0).homology :=
+        K.homologyIsoSc' 2 1 0 (by simp) (by simp)
       let rC := positiveTailExplicitCyclesIso K hK 0
       let rH := positiveTailExplicitHomologyIso K hK 0
       change (eC₀.hom ≫ rC.hom ≫ eC₁.inv) ≫ K.homologyπ 1 =
@@ -264,9 +272,12 @@ theorem positiveTailHomologyIso_π (K : ChainComplex C ℕ) (hK : K.d 1 0 = 0) (
         ← HomologicalComplex.π_homologyIsoSc'_hom T 1 0 0 (by simp) (by simp)]
       simp only [Category.assoc]
   | succ n =>
-      exact (K.homologyπ_restrictionHomologyIso_hom kernelTailEmbedding (n + 2) (n + 1) n
-        (by simp) (by simp) (by rfl) (by rfl) (by rfl)
-        (by simp [Nat.add_assoc]) (by simp)).symm
+      simpa only [positiveTailCyclesIso, positiveTailHomologyIso, positiveTail] using
+        (K.homologyπ_restrictionHomologyIso_hom
+          (i' := n + 3) (j' := n + 2) (k' := n + 1)
+          kernelTailEmbedding (n + 2) (n + 1) n
+          (by simp) (by simp) (by rfl) (by rfl) (by rfl)
+          (by simp [Nat.add_assoc]) (by simp)).symm
 
 
 /-- Let C be abelian, f : K → L a map of nonnegative chain complexes, and assume d_K,1,0 = d_L,1,0 =
