@@ -43,7 +43,11 @@ example : (overEquivalence A).inverse = totalFunctor A := rfl
 
 -- The fibre of `M` at `(X, a)` is the subtype of `M.left.obj X` over `a`.
 example (M : Over A) (X : C) (a : A.obj X) :
-    (fibre M).obj (A.elementsMk X a) = {x : M.left.obj X // M.hom.app X x = a} := rfl
+    (fibre M).obj (A.elementsMk X a) = {x : M.left.obj X // M.hom.app X x = a} :=
+  fibre_obj M _
+
+example (M : Over A) : (fibreFunctor A).obj M = fibre M :=
+  fibreFunctor_obj M
 
 -- The restriction of a fibre along an arrow of elements is the original component map.
 example (M : Over A) {e e' : A.Elements} (f : e ⟶ e') (x : (fibre M).obj e) :
@@ -107,6 +111,45 @@ example (N : A.Elements ⥤ Type w) (e : A.Elements) (n : N.obj e) :
 example (N : A.Elements ⥤ Type w) {X : C} (a : A.obj X) (n : N.obj (A.elementsMk X a)) :
     ((overEquivalence A).counitIso.hom.app N).app (A.elementsMk X a) ⟨⟨a, n⟩, rfl⟩ = n := by
   rw [overEquivalence_counitIso_hom_app, fibreTotalIso_hom_app_apply]
+
+-- The `@[simp]` lemmas compute fibre maps, total maps and the components of `isoTotalFibre` and
+-- `fibreTotalIso`.
+example {M M' : Over A} (φ : M ⟶ M') {e e' : A.Elements} (f : e ⟶ e') (x : (fibre M).obj e) :
+    (((fibreFunctor A).map φ).app e' ((fibre M).map f x)).1 =
+      M'.left.map f.hom (φ.left.app e.obj x.1) := by
+  simp
+
+example (M : Over A) {e e' e'' : A.Elements} (f : e ⟶ e') (g : e' ⟶ e'') (x : (fibre M).obj e) :
+    ((fibre M).map g ((fibre M).map f x)).1 = M.left.map (f.hom ≫ g.hom) x.1 := by
+  simp
+
+example (N : A.Elements ⥤ Type w) {X Y : C} (f : X ⟶ Y) (a : A.obj X)
+    (n : N.obj (A.elementsMk X a)) :
+    (totalπ N).app Y ((total N).map f ⟨a, n⟩) = A.map f a := by
+  simp
+
+example {N N' : A.Elements ⥤ Type w} (τ : N ⟶ N') {X : C} (a : A.obj X)
+    (n : N.obj (A.elementsMk X a)) :
+    ((totalFunctor A).map τ).left.app X ⟨a, n⟩ = ⟨a, τ.app (A.elementsMk X a) n⟩ := by
+  simp
+
+example (M : Over A) (X : C) (x : M.left.obj X) :
+    ((isoTotalFibre M).hom.left.app X x).2.1 = x := by
+  simp
+
+example (M : Over A) (X : C) (x : M.left.obj X) :
+    (isoTotalFibre M).inv.left.app X ((isoTotalFibre M).hom.left.app X x) = x := by
+  simp
+
+example (N : A.Elements ⥤ Type w) {X : C} (a : A.obj X) (n : N.obj (A.elementsMk X a)) :
+    ((fibreTotalIso N).inv.app (A.elementsMk X a) n).1 = ⟨a, n⟩ := by
+  simp
+
+example (N : A.Elements ⥤ Type w) {X : C} (a : A.obj X) (n : N.obj (A.elementsMk X a))
+    (τ : N ⟶ N) :
+    τ.app (A.elementsMk X a) ((fibreTotalIso N).hom.app (A.elementsMk X a) ⟨⟨a, n⟩, rfl⟩) =
+      τ.app (A.elementsMk X a) n := by
+  rw [fibreTotalIso_hom_app_apply]
 
 -- The two triangle identities.
 example (M : Over A) :

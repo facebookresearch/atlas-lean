@@ -46,7 +46,7 @@ namespace Functor.Elements
 /-- For `A : C ⥤ Type w` and `M : Over A`, the functor `A.Elements ⥤ Type w` of fibres of `M`.
 It sends an element `(X, a)` to `{x : M.left.obj X // M.hom.app X x = a}` and an arrow
 `f : (X, a) ⟶ (Y, b)` to `x ↦ M.left.map f.hom x`. -/
-@[implicit_reducible, simps obj]
+@[implicit_reducible]
 def fibre (M : Over A) : A.Elements ⥤ Type w where
   obj e := {x : M.left.obj e.obj // M.hom.app e.obj x = e.val}
   map {e e'} f := ↾fun x ↦ ⟨M.left.map f.hom x.1, by
@@ -60,6 +60,12 @@ def fibre (M : Over A) : A.Elements ⥤ Type w where
     intro x
     exact Subtype.ext (M.left.map_comp_apply f.hom g.hom x.1)
 
+/-- The fibre of `M : Over A` at an element `(X, a)` is `{x : M.left.obj X // M.hom.app X x = a}`.
+-/
+lemma fibre_obj (M : Over A) (e : A.Elements) :
+    (fibre M).obj e = {x : M.left.obj e.obj // M.hom.app e.obj x = e.val} :=
+  rfl
+
 /-- The fibre map of `M : Over A` along `f : (X, a) ⟶ (Y, b)` acts by `M.left.map f.hom`. -/
 @[simp]
 lemma fibre_map_apply_coe (M : Over A) {e e' : A.Elements} (f : e ⟶ e')
@@ -69,7 +75,7 @@ lemma fibre_map_apply_coe (M : Over A) {e e' : A.Elements} (f : e ⟶ e')
 /-- For `A : C ⥤ Type w`, the functor `Over A ⥤ (A.Elements ⥤ Type w)` sending `M` to
 `fibre M` and `φ : M ⟶ M'` to the transformation whose component at `(X, a)` is
 `x ↦ φ.left.app X x`. -/
-@[implicit_reducible, simps obj]
+@[implicit_reducible]
 def fibreFunctor (A : C ⥤ Type w) : Over A ⥤ (A.Elements ⥤ Type w) where
   obj := fibre
   map {M M'} φ :=
@@ -82,6 +88,10 @@ def fibreFunctor (A : C ⥤ Type w) : Over A ⥤ (A.Elements ⥤ Type w) where
         change φ.left.app e'.obj (M.left.map f.hom x.1) =
           M'.left.map f.hom (φ.left.app e.obj x.1)
         exact NatTrans.naturality_apply φ.left f.hom x.1 }
+
+/-- The functor `fibreFunctor A` sends `M : Over A` to `fibre M`. -/
+lemma fibreFunctor_obj (M : Over A) : (fibreFunctor A).obj M = fibre M :=
+  rfl
 
 /-- The fibre transformation of `φ : M ⟶ M'` acts by `φ.left.app X` on the fibre at `(X, a)`. -/
 @[simp]
@@ -159,12 +169,10 @@ def totalFunctor (A : C ⥤ Type w) : (A.Elements ⥤ Type w) ⥤ Over A where
             (y := A.elementsMk Y (A.map f a)) f rfl) n) }
 
 /-- The underlying functor of `(totalFunctor A).obj N` is `total N`. -/
-@[simp]
 lemma totalFunctor_obj_left : ((totalFunctor A).obj N).left = total N :=
   rfl
 
 /-- The structure map of `(totalFunctor A).obj N` is `totalπ N`. -/
-@[simp]
 lemma totalFunctor_obj_hom : ((totalFunctor A).obj N).hom = totalπ N :=
   rfl
 
@@ -218,7 +226,6 @@ lemma fibreTotalIso_inv_app_apply (e : A.Elements) (n : N.obj e) :
   rfl
 
 /-- The isomorphism `fibreTotalIso N` sends `⟨⟨a, n⟩, rfl⟩` to `n`. -/
-@[simp]
 lemma fibreTotalIso_hom_app_apply {X : C} (a : A.obj X) (n : N.obj (A.elementsMk X a)) :
     (fibreTotalIso N).hom.app (A.elementsMk X a) ⟨⟨a, n⟩, rfl⟩ = n :=
   rfl

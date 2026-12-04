@@ -59,6 +59,18 @@ example (f : Over X) : (e.elementsOpEquivalence.counitIso.hom.app f).left = 𝟙
   rfl
 
 example (U : A.Elementsᵒᵖ) :
+    (e.elementsOpEquivalence.unitIso.inv.app U).unop.hom = 𝟙 _ :=
+  rfl
+
+example (f : Over X) : (e.elementsOpEquivalence.counitIso.inv.app f).left = 𝟙 _ :=
+  rfl
+
+example (f : Over X) :
+    e.elementsOpEquivalence.unitIso.hom.app (e.elementsOpEquivalence.inverse.obj f) ≫
+      e.elementsOpEquivalence.inverse.map (e.elementsOpEquivalence.counitIso.hom.app f) = 𝟙 _ :=
+  e.elementsOpEquivalence.unit_inverse_comp f
+
+example (U : A.Elementsᵒᵖ) :
     e.elementsOpEquivalence.functor.map (e.elementsOpEquivalence.unitIso.hom.app U) ≫
       e.elementsOpEquivalence.counitIso.hom.app (e.elementsOpEquivalence.functor.obj U) = 𝟙 _ :=
   e.elementsOpEquivalence.functor_unit_comp U
