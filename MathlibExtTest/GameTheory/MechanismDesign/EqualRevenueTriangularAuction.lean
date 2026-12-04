@@ -15,13 +15,15 @@ import Mathlib.Tactic.NormNum
 
 /-! # Clients and limiting-vs-finite tests for `EqualRevenueTriangularAuction`
 
-1. Concrete Stieltjes construction `erLaw` of `TRI(∞)` (`c = 1`), proving
-   `IsEqualRevenueLaw erLaw 1` and `¬ IsFiniteTriangularLaw erLaw`.
+1. Concrete Stieltjes construction `erLaw` of the shifted equal-revenue law `TRI(∞)` (`c = 1`,
+   CDF `p / (p + 1)` on `[0, ∞)`), proving `IsEqualRevenueLaw erLaw 1`,
+   `¬ IsFiniteTriangularLaw erLaw`, and comparing price-`1` (`1/2`) vs price-`2` (`2/3`)
+   receipts (strictly increasing to `1`, unlike the Pareto law `1 / p` on `[1, ∞)`).
 2. Three-buyer environment `Fin.cons erLaw ![TRI(4, q = 1/2), Measure.dirac 2]`:
    - `IsLUB` over both `IsSupportAdmissible` and `IsBayesianAdmissible` mechanisms is `4 = 1 + 3`,
    - `sequentialPostedPriceBenchmark = ENNReal.ofReal 4`,
    - finite price `H = 99` earns `99 / 25 < 4`.
-3. Single equal-revenue buyer (`n = 0`, `Fin.cons erLaw Fin.elim0`):
+3. Single shifted equal-revenue buyer (`n = 0`, `Fin.cons erLaw Fin.elim0`):
    - `IsLUB = 1`, `sequentialPostedPriceBenchmark = ENNReal.ofReal 1`, `H = 9` earns `9 / 10`.
 4. `#guard_msgs` axiom checks confirming `[propext, Classical.choice, Quot.sound]` only.
 -/
@@ -80,6 +82,24 @@ private theorem isEqualRevenueLaw_erLaw : IsEqualRevenueLaw erLaw 1 := by
 /-- **Finite vs limiting separation:** `erLaw` is not a finite-parameter triangular law. -/
 theorem erLaw_not_finiteTriangular : ¬ IsFiniteTriangularLaw erLaw :=
   isEqualRevenueLaw_erLaw.not_isFiniteTriangularLaw
+
+/-- **Shifted vs Pareto equal-revenue distinction (`c = 1`):** for `erLaw` (`TRI(∞)`, CDF
+`p / (p + 1)`), posting price `1` earns `1 / 2` and posting price `2` earns `2 / 3`:
+strictly increasing and strictly below `1`, tending to `1` as `p → ∞`, unlike the Pareto
+law with tail `1 / p` on `[1, ∞)` whose posted revenue is constantly `1`. -/
+theorem erLaw_postedRevenue_one_lt_two :
+    (1 : ℝ) * acceptProb erLaw 1 = 1 / 2 ∧
+      (2 : ℝ) * acceptProb erLaw 2 = 2 / 3 ∧
+      (1 : ℝ) * acceptProb erLaw 1 < (2 : ℝ) * acceptProb erLaw 2 ∧
+      (1 : ℝ) * acceptProb erLaw 1 ≠ (2 : ℝ) * acceptProb erLaw 2 ∧
+      Tendsto (fun p => p * acceptProb erLaw p) atTop (𝓝 1) := by
+  have h1 : (1 : ℝ) * acceptProb erLaw 1 = 1 / 2 := by
+    rw [isEqualRevenueLaw_erLaw.postedRevenue_eq (by norm_num)]; norm_num
+  have h2 : (2 : ℝ) * acceptProb erLaw 2 = 2 / 3 := by
+    rw [isEqualRevenueLaw_erLaw.postedRevenue_eq (by norm_num)]; norm_num
+  refine ⟨h1, h2, ?_, ?_, isEqualRevenueLaw_erLaw.tendsto_postedRevenue_atTop⟩
+  · rw [h1, h2]; norm_num
+  · rw [h1, h2]; norm_num
 
 private def θ4 : TriParam := ⟨4, 4, by norm_num, by norm_num⟩
 private noncomputable def νFin2 : Fin 2 → Measure ℝ := ![triLaw θ4, Measure.dirac 2]
@@ -164,6 +184,18 @@ theorem equalRevenue_single_buyer :
     norm_num
 
 /-! ### Axiom guards -/
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsEqualRevenueLaw.strictMonoOn_postedRevenue' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms IsEqualRevenueLaw.strictMonoOn_postedRevenue
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsEqualRevenueLaw.tendsto_postedRevenue_atTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms IsEqualRevenueLaw.tendsto_postedRevenue_atTop
 
 /--
 info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsEqualRevenueLaw.not_isFiniteTriangularLaw' depends on axioms: [propext, Classical.choice, Quot.sound]

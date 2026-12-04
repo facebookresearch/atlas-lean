@@ -14,20 +14,27 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! # Optimal auctions with an independent equal-revenue buyer and finite triangular buyers
+/-! # Optimal auctions with an independent shifted equal-revenue buyer and finite triangular buyers
 
 Isolated limiting extension of J Lemma 1 (Jin, Lu, Tang and Xiao, *SIAM J. Comput.* 49(5)
-(2020), 927–958; arXiv:1804.00480v2, §2.2 & Appendix A) to an environment `Fin.cons μ₀ ν`
-combining one equal-revenue buyer `TRI(∞)` of scale `c > 0` (`IsEqualRevenueLaw μ₀ c`,
-`acceptProb μ₀ p = c / (p + c)` for `p ≥ 0`) with `n` independent finite-parameter triangular
-or point-mass buyers (`IsFiniteTriangularLawWith (ν i) (v i) (q i)`).
+(2020), 927–958; arXiv:1804.00480v2, §2.1 (triangular laws and `TRI(∞)`), §2.2 Lemma 1, proved
+in Appendix B) to an environment `Fin.cons μ₀ ν` combining one shifted equal-revenue buyer
+`IsEqualRevenueLaw μ₀ c` (`c > 0`, matching `TRI(∞)` at `c = 1`) with `n` independent
+finite-parameter triangular or point-mass buyers (`IsFiniteTriangularLawWith (ν i) (v i) (q i)`).
 
-## Finite versus limiting distinction
+## Shifted equal-revenue law and finite versus limiting distinction
 
-An equal-revenue law `IsEqualRevenueLaw μ₀ c` has infinite mean, raw revenue curve `c (1 - u)`,
-nonzero endpoint mass `limitAtZero = c > 0` at infinity, and strictly negative right slope
-`-c` on `(0, 1)`. It is strictly disjoint from finite-parameter triangular laws
-(`IsEqualRevenueLaw.not_isFiniteTriangularLaw`).
+`IsEqualRevenueLaw μ₀ c` is the shifted form of the equal-revenue law: its CDF is `p / (p + c)`
+and its tail acceptance probability is `c / (p + c)` on `[0, ∞)` (at `c = 1`, Jin et al. §2.1's
+`TRI(∞)` with limitation CDF `p / (p + 1)`). Posting any finite price `p ≥ 0` earns
+`p * c / (p + c) < c`, which strictly increases to `c` as `p → ∞` without reaching `c`
+(`IsEqualRevenueLaw.postedRevenue_lt`, `IsEqualRevenueLaw.strictMonoOn_postedRevenue`,
+`IsEqualRevenueLaw.tendsto_postedRevenue_atTop`). It is not the standard Pareto equal-revenue
+law with tail `c / p` on `[c, ∞)`, whose posted-price revenue is constantly `c`.
+
+Its raw revenue curve is `c * (1 - u)`, with nonzero endpoint mass `limitAtZero = c > 0` at
+infinity and strictly negative right slope `-c` on `(0, 1)`. It is strictly disjoint from
+finite-parameter triangular laws (`IsEqualRevenueLaw.not_isFiniteTriangularLaw`).
 
 Accordingly, for `Fin.cons μ₀ ν`:
 * Every support-admissible (and hence every Bayesian-admissible) mechanism earns at most
@@ -36,13 +43,15 @@ Accordingly, for `Fin.cons μ₀ ν`:
   (`integral_sum_payment_le_equalRevenue_add_descendingSPM_support`,
   `ofReal_integral_sum_payment_le_equalRevenue_add_sum_one`).
 * Offering buyer `0` a finite price `H ≥ 0` first (`consOrder σ`) and then offering `ν` their
-  top values in descending order earns `(H / (H + c)) * (c + S)`
+  top values in descending order earns `(H / (H + c)) * (c + S) < c + S`
   (`sequentialPostedPriceRevenue_equalRevenue_cons`), approaching `c + S` within any `ε > 0`
   as `H → ∞` (`exists_finitePrice_spm_ge_equalRevenue_add_descendingSPM`).
-* Therefore `c + S` is the exact `IsLUB` over admissible mechanisms (without claiming
-  attainment by a finite price) and equals `sequentialPostedPriceBenchmark (Fin.cons μ₀ ν)`
+* Therefore `c + S` is the exact `IsLUB` over admissible mechanisms and equals
+  `sequentialPostedPriceBenchmark (Fin.cons μ₀ ν)`
   (`isLUB_equalRevenue_cons_supportOptimalRevenue`, `isLUB_equalRevenue_cons_optimalRevenue`,
-  `sequentialPostedPriceBenchmark_equalRevenue_cons`).
+  `sequentialPostedPriceBenchmark_equalRevenue_cons`). The exhibited finite-price sequential
+  schedule approaches `c + S` without attaining it for any finite `H ≥ 0`; no universal
+  nonattainment over all admissible mechanisms is claimed here.
 -/
 
 @[expose] public section
@@ -56,9 +65,12 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 /-! ### Equal-revenue law `TRI(∞)` of scale `c > 0` -/
 
-/-- **Equal-revenue law `TRI(∞)` of scale `c > 0`** (`c = 1` for Jin et al.'s `TRI(∞)`):
-a probability law on `[0, ∞)` with `acceptProb μ p = c / (p + c)` for all `p ≥ 0`. This law has
-infinite mean and endpoint revenue mass `c` at infinity; it is strictly separate from
+/-- **Shifted equal-revenue law of scale `c > 0`** (matching Jin et al. §2.1's `TRI(∞)` at
+`c = 1`): a probability law on `[0, ∞)` with CDF `p / (p + c)` and tail acceptance
+`acceptProb μ p = c / (p + c)` for all `p ≥ 0`. Posting any finite price `p ≥ 0` earns
+`p * c / (p + c) < c`, which strictly increases to `c` without reaching `c`; this is not the
+standard Pareto equal-revenue law with tail `c / p` on `[c, ∞)`, whose posted revenue is
+constantly `c`. It has endpoint revenue mass `c` at infinity and is strictly separate from
 finite-parameter triangular laws. -/
 structure IsEqualRevenueLaw (μ : Measure ℝ) (c : ℝ) : Prop where
   isProbabilityMeasure : IsProbabilityMeasure μ
@@ -75,6 +87,40 @@ theorem acceptProb_of_nonpos {p : ℝ} (hp : p ≤ 0) : acceptProb μ p = 1 := b
   have := h.isProbabilityMeasure
   exact le_antisymm (acceptProb_le_one p)
     ((acceptProb_zero h.measure_Iio_zero).symm.trans_le (acceptProb_antitone hp))
+
+/-- Posted-price revenue at `p ≥ 0` is `p * c / (p + c)`. -/
+theorem postedRevenue_eq {p : ℝ} (hp : 0 ≤ p) : p * acceptProb μ p = p * c / (p + c) := by
+  rw [h.acceptProb_eq p hp, mul_div_assoc]
+
+/-- Every finite price `p ≥ 0` earns strictly less than `c` under the shifted equal-revenue law. -/
+theorem postedRevenue_lt {p : ℝ} (hp : 0 ≤ p) : p * acceptProb μ p < c := by
+  rw [h.postedRevenue_eq hp, div_lt_iff₀ (by linarith [h.c_pos])]
+  nlinarith [h.c_pos]
+
+/-- Posted-price revenue `p ↦ p * acceptProb μ p` is strictly increasing on `[0, ∞)`. -/
+theorem strictMonoOn_postedRevenue : StrictMonoOn (fun p => p * acceptProb μ p) (Ici 0) := by
+  intro p₁ hp₁ p₂ hp₂ hlt
+  dsimp only
+  rw [h.postedRevenue_eq hp₁, h.postedRevenue_eq hp₂]
+  have h1 : 0 < p₁ + c := by linarith [h.c_pos, mem_Ici.mp hp₁]
+  have h2 : 0 < p₂ + c := by linarith [h.c_pos, mem_Ici.mp hp₂]
+  rw [div_lt_div_iff₀ h1 h2]
+  nlinarith [sq_pos_of_pos h.c_pos]
+
+/-- Posted-price revenue `p * acceptProb μ p` tends to `c` as `p → ∞`. -/
+theorem tendsto_postedRevenue_atTop : Tendsto (fun p => p * acceptProb μ p) atTop (𝓝 c) := by
+  have hlim : Tendsto (fun p : ℝ => c * (1 + c / p)⁻¹) atTop (𝓝 c) := by
+    have hinv : Tendsto (fun p : ℝ => c / p) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    have hadd : Tendsto (fun p : ℝ => 1 + c / p) atTop (𝓝 1) := by
+      simpa using tendsto_const_nhds.add hinv
+    simpa using (hadd.inv₀ one_ne_zero).const_mul c
+  refine hlim.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp
+  rw [h.postedRevenue_eq hp.le]
+  have hden : p + c ≠ 0 := by linarith [h.c_pos]
+  have hp0 : p ≠ 0 := hp.ne'
+  field_simp
 
 /-- An equal-revenue law is never a finite-parameter triangular or point-mass law, because its
 acceptance probability stays strictly positive at every finite price. -/
@@ -532,9 +578,10 @@ theorem exists_finitePrice_spm_ge_equalRevenue_add_descendingSPM {n : ℕ}
     ring
   linarith
 
-/-- **Least upper bound over support-admissible mechanisms with an independent equal-revenue
-buyer.** `c + sequentialPostedPriceRevenue ν σ v` is the exact `IsLUB` (approached by
-finite-price sequential posted prices; attainment by a finite price is not claimed). -/
+/-- **Least upper bound over support-admissible mechanisms with an independent shifted
+equal-revenue buyer.** `c + sequentialPostedPriceRevenue ν σ v` is the exact `IsLUB`; the
+exhibited finite-price sequential schedule approaches `c + S` without attaining it for any
+finite `H ≥ 0` (no universal nonattainment over all admissible mechanisms is claimed). -/
 theorem isLUB_equalRevenue_cons_supportOptimalRevenue {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) {v q : Fin n → ℝ}
