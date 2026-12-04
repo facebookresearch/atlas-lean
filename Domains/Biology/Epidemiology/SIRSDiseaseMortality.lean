@@ -64,9 +64,11 @@ sign. Each lemma below states the hypotheses it uses.
   `[0, 1] × [0, ∞)` (`exists_isSolution`, through
   `MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
 
-The scalar Volterra function `g(a, x) = x - a - a log (x / a)` and its bounds come from
-`MathlibExt.Biology.Epidemiology.SEIRVital` (`V = g(Î, I) + (a / 2) (R - R̂)²`) and
-`MathlibExt.Biology.Epidemiology.SISVaccination.volterra_le_sq_div`.
+The scalar Volterra function `g(a, x) = x - a - a log (x / a)` and its bounds come from the
+namespace `MathlibExt.Biology.Epidemiology.SEIRVital` of the module
+`Domains.Biology.Epidemiology.SEIRGlobalStability` (`V = g(Î, I) + (a / 2) (R - R̂)²`) and from
+`MathlibExt.Biology.Epidemiology.SISVaccination.volterra_le_sq_div` in the module
+`Domains.Biology.Epidemiology.SISVaccination`.
 
 ## Main results
 
@@ -353,8 +355,7 @@ The definition takes any real parameters and `𝓑`, and does not require `I` or
 Source: J. Certório, N. C. Martins and R. J. La, *Epidemic population games with nonnegligible
 disease death rate*, IEEE Control Systems Letters 6 (2022), 3229–3234; arXiv:2204.00953,
 Section III.A, the model (7a)–(7b), with `S = 1 - I - R` for the fractions of the population.
-The time domain `t ≥ 0` and the right derivative at `t = 0` are not stated in the cited
-source. -/
+The right derivative at `t = 0` is not stated in the cited source. -/
 structure IsSolution (I R : ℝ → ℝ) : Prop where
   /-- The infectious fraction changes at rate `(𝓑 S + δ I - σ) I`, with `S = 1 - I - R`. -/
   infected : ∀ t, 0 ≤ t →
@@ -367,8 +368,8 @@ structure IsSolution (I R : ℝ → ℝ) : Prop where
 -- (with `x / 0 = 0`).
 noncomputable def lyapunovWeight : ℝ := 𝓑 / (P.γ + P.δ * endemicR P 𝓑)
 
-/-- **Lyapunov function of the normalized SIRS model with disease mortality.** For parameters `P`
-and a transmission rate `𝓑`, with `Î = endemicI P 𝓑`, `R̂ = endemicR P 𝓑` and
+/-- **Candidate Lyapunov function of the normalized SIRS model with disease mortality.** For
+parameters `P` and a transmission rate `𝓑`, with `Î = endemicI P 𝓑`, `R̂ = endemicR P 𝓑` and
 `a = 𝓑 / (γ + δ R̂)` (`lyapunovWeight`), `V(I, R) = (I - Î) + Î log (Î / I) + (a / 2) (R - R̂)²`.
 The definition takes any real `I` and `R`, with Lean's conventions `x / 0 = 0`, `log 0 = 0` and
 `log x = log |x|`.
