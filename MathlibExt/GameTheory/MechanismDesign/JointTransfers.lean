@@ -87,7 +87,7 @@ induces the outcome marginal of each report. This payment-free rule has the same
 utilities as sampling that rule and running it. -/
 noncomputable def marginals (m : RandomizedMechanism S A) : Rule S A := by
   classical
-  let q := lotteryOfRow (fun f => (m f).toReal) (fun _ => ENNReal.toReal_nonneg)
+  let q := StdSimplex.ofWeights (fun f => (m f).toReal) (fun _ => ENNReal.toReal_nonneg)
     (by rw [← ENNReal.toReal_sum (fun f _ => m.apply_ne_top f),
            ← tsum_fintype (L := SummationFilter.unconditional _) m, m.tsum_coe, ENNReal.toReal_one])
   exact fun r => compress q (fun f => f r) (fun _ _ => 0)
@@ -99,7 +99,7 @@ theorem hasExpectedUtility_marginals (m : RandomizedMechanism S A)
     m.HasExpectedUtility v i s r (payoff v i s (marginals m r)) := by
   classical
   unfold marginals
-  simp only [payoff_compress, lotteryOfRow_apply, sub_zero]
+  simp only [payoff_compress, StdSimplex.ofWeights_weights, sub_zero]
   exact hasSum_fintype _
 
 /-- The finite marginal table is dominant-strategy truthful for its lottery-valued contracts if

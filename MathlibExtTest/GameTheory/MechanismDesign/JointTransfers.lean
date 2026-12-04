@@ -27,7 +27,7 @@ private def outcome (d : Fin 3) : Bool := d == 2
 private noncomputable def bills (d : Fin 3) (_ : Unit) : ℝ :=
   if d = 0 then -1 else if d = 1 then 3 else 2
 private noncomputable def law : StdSimplex ℝ (Fin 3) :=
-  lotteryOfRow (fun d => if d = 2 then 1 / 2 else 1 / 4)
+  StdSimplex.ofWeights (fun d => if d = 2 then 1 / 2 else 1 / 4)
     (fun d => by split <;> norm_num) (by norm_num [Fin.sum_univ_succ])
 private noncomputable def value : ∀ _ : Unit, Unit → Bool → ℝ :=
   fun _ _ o => if o then 9 else 1
