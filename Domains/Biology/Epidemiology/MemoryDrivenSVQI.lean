@@ -800,7 +800,7 @@ theorem endemicCubic_twoEquilibriaParams_eval (x : ℝ) :
   ring
 
 /-- **Two endemic equilibria.** For `twoEquilibriaParams` the set of endemic equilibria has
-exactly two elements, the endemic states at `1/5` and at `13/40`.
+exactly two elements.
 
 Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 3, Fig. 3. -/
 theorem encard_setOf_isEndemicEquilibrium_twoEquilibriaParams :
