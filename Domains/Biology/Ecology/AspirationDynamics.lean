@@ -50,13 +50,15 @@ chosen uniformly at random obtains its payoff `π_i` and switches strategy with 
   `k` only (`payoff_eq_of_forall_le`). Regularity is used only there.
 * The selection intensity may be any real number. The source's hypothesis `g_i(0) > 0` follows
   from `g_i : ℝ → (0, 1)`.
-* Supporting results: `transitionMatrix_mem_rowStochastic` (the matrix is stochastic when each
-  `g i` takes values in `[0, 1]`), `transitionMatrix_apply_self_pos`,
-  `transitionMatrix_apply_self_lt_one` and `isPrimitive_transitionMatrix` (for values in `(0, 1)`:
-  the chain moves from `s` to `t` in `N` steps, one individual at a time),
-  `transitionMatrix_relabel` (relabelling `A ↔ B` turns the matrix for `π` into the one for
-  `π ∘ relabel`), `transitionMatrix_beta_zero` (at `β = 0` the payoffs do not enter), and
-  `averageAbundance_comp_relabel` (relabelling turns `⟨x_A⟩` into `1 - ⟨x_A⟩`).
+* Supporting results, for `N ≥ 1`: `transitionMatrix_mem_rowStochastic` (the matrix is
+  stochastic when each `g i` takes values in `[0, 1]`); `transitionMatrix_apply_self_pos` and
+  `transitionMatrix_apply_self_lt_one` (`0 < P s s` when each `g i` is below `1`, and `P s s < 1`
+  when each `g i` is positive); `isPrimitive_transitionMatrix` (the matrix is primitive for values
+  in `(0, 1)`: the chain moves from `s` to `t` in `N` steps, one individual at a time); and
+  `averageAbundance_comp_relabel` (for weights of total `1`, relabelling `A ↔ B` turns `⟨x_A⟩` into
+  `1 - ⟨x_A⟩`). For every `N`: `transitionMatrix_relabel` (relabelling turns the matrix for `π`
+  into the one for `π ∘ relabel`) and `transitionMatrix_beta_zero` (at `β = 0` the payoffs do not
+  enter).
 * In both cases of the main result the relabelling `A ↔ B` maps the transition matrix to itself,
   so `κ ∘ relabel` is stationary as well; the stationary distribution is unique
   (`MathlibExt.Probability.FiniteMarkovChainConvergence.stationary_unique`), so `κ ∘ relabel = κ`
@@ -367,8 +369,8 @@ Source: B. Wu and L. Zhou, PLoS Comput. Biol. 14(9) (2018), e1006035. Its Models
 the model, that the chain has no absorbing state and is ergodic, and `⟨x_A⟩`; its subsection "An
 equivalent condition that strategy A is favored" states `⟨x_A⟩ = 1/2` for `β = 0`, and its
 Lemma 2 the equal-payoff case, both proved in S1 File through the two-state chain of each
-individual. The proofs here of stochasticity, ergodicity and uniqueness, and of both abundance
-statements by relabelling `A ↔ B`, are derived here. -/
+individual. The proofs of stochasticity, ergodicity and uniqueness, and the proofs of both
+abundance statements by relabelling `A ↔ B`, are derived here. -/
 theorem averageAbundance_eq_half (hN : 0 < N) (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
     {d : ℕ} (hG : G.IsRegularOfDegree (d - 1)) (a b : ℕ → ℝ) (e : Fin N → ℝ)
     (g : Fin N → ℝ → ℝ) (hg : ∀ i x, g i x ∈ Set.Ioo 0 1) (β : ℝ) :
