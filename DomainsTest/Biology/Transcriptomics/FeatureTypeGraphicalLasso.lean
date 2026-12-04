@@ -38,6 +38,7 @@ namespace DomainsTest.Biology.Transcriptomics.FeatureTypeGraphicalLasso
 open Matrix Real Finset
 open Domains.Biology.Transcriptomics.FeatureTypeGraphicalLasso
 open MathlibExt.Probability.Statistics.GraphicalLasso
+open Cslib.MachineLearning.GraphicalModels.PoissonMarkovNetwork (markovGraph)
 
 /-! ### Total expression, isoform ratios and features -/
 
@@ -355,9 +356,8 @@ theorem isEstimate_edge :
   · ext i j
     fin_cases i <;> fin_cases j <;> norm_num [S₂]
 
-/-- The zero matrix minimizes `-log det Θ + 2 tr Θ` over all `1 × 1` matrices (`-log 0 = 0` is
-below the positive definite minimum `1 + log 2`), but it is not positive definite, so it is not an
-estimate. -/
+/-- The zero matrix has objective `-log 0 + 2 tr 0 = 0` (Lean's `log 0 = 0`), below the positive
+definite minimum `1 + log 2`, but it is not positive definite, so it is not an estimate. -/
 example : ¬ IsEstimate (!![2] : Matrix (Fin 1) (Fin 1) ℝ) 0 0 := fun h => by
   simpa using h.1.det_pos
 
@@ -385,21 +385,21 @@ example : IsEstimate (!![2] : Matrix (Fin 1) (Fin 1) ℝ) 0 !![1 / 2] := by
 
 /-! ### The network and partial correlations -/
 
-example : (network !![12 / 23, -2 / 23; -2 / 23, 8 / 23] : SimpleGraph (Fin 2)).Adj 0 1 := by
-  rw [network, SimpleGraph.fromRel_adj]
+example : (markovGraph !![12 / 23, -2 / 23; -2 / 23, 8 / 23] : SimpleGraph (Fin 2)).Adj 0 1 := by
+  rw [markovGraph, SimpleGraph.fromRel_adj]
   norm_num
 
-example : ¬ (network !![1 / 2, 0; 0, 1 / 3] : SimpleGraph (Fin 2)).Adj 0 1 := by
-  rw [network, SimpleGraph.fromRel_adj]
+example : ¬ (markovGraph !![1 / 2, 0; 0, 1 / 3] : SimpleGraph (Fin 2)).Adj 0 1 := by
+  rw [markovGraph, SimpleGraph.fromRel_adj]
   norm_num
 
-/-- `network` joins `r` and `c` when either `Θ r c` or `Θ c r` is nonzero. -/
-example : (network !![1, 0; 5, 1] : SimpleGraph (Fin 2)).Adj 0 1 := by
-  rw [network, SimpleGraph.fromRel_adj]
+/-- `markovGraph` joins `r` and `c` when either `Θ r c` or `Θ c r` is nonzero. -/
+example : (markovGraph !![1, 0; 5, 1] : SimpleGraph (Fin 2)).Adj 0 1 := by
+  rw [markovGraph, SimpleGraph.fromRel_adj]
   norm_num
 
-example : ¬ (network !![1, 5; 5, 1] : SimpleGraph (Fin 2)).Adj 1 1 := by
-  rw [network, SimpleGraph.fromRel_adj]
+example : ¬ (markovGraph !![1, 5; 5, 1] : SimpleGraph (Fin 2)).Adj 1 1 := by
+  rw [markovGraph, SimpleGraph.fromRel_adj]
   norm_num
 
 /-- `-(-2) / √(4 · 9) = 1/3`; the entry `Θ₁₀ = -3` is not read. -/
@@ -424,7 +424,7 @@ example : |(!![12 / 23, -2 / 23; -2 / 23, 8 / 23] : Matrix (Fin 2) (Fin 2) ℝ)�
     penaltyMatrix gene2 type2 ⟨0, 13, 17, 1 / 2, 19⟩ 0 1 :=
   isEstimate_edge.abs_inv_sub_eq_of_adj (by norm_num [Penalties.Nonneg])
     (IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl)
-    ((network_adj_iff_partialCorr_ne_zero isEstimate_edge.1).2 ⟨by decide, by
+    ((markovGraph_adj_iff_partialCorr_ne_zero isEstimate_edge.1).2 ⟨by decide, by
       simp only [partialCorr, of_apply, cons_val', cons_val_zero, cons_val_one, empty_val',
         cons_val_fin_one]
       have : 0 < √((12 / 23 : ℝ) * (8 / 23)) := sqrt_pos.2 (by norm_num)
