@@ -20,14 +20,6 @@ be read this way. In confinement the adsorbate need not behave like the bulk liq
 
 Undergraduate level. Pore volumes of frameworks quoted from N2 uptake at high relative pressure use this rule.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The rule is a stipulated conversion, not a derived result.
