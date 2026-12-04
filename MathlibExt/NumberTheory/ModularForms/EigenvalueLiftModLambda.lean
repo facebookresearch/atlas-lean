@@ -60,7 +60,7 @@ theorem heckeT_sub_smul_mem {T : ℕ → ModularForm (Gamma1 N) (k : ℤ) →ₗ
   have hTf := (hT p hp (mt (fun hd => dvd_mul_of_dvd_left hd ℓ) hpN) f hf.2.2.1).2 n
   refine ⟨y - c * z, ?_, ?_⟩
   · rw [← IsLocalRing.residue_eq_zero_iff, map_sub, map_mul, hyz, hc, sub_self]
-  · rw [Submodule.coe_sub, Submodule.coe_smul, qCoeff_sub]
+  · rw [Submodule.coe_sub, Submodule.coe_smul, DeligneSerre67.qCoeff_sub]
     change _ = qCoeff (T p f) n - qCoeff ⇑((c : ℂ) • f) n
     rw [qCoeff_smul, hTf, ← hy, ← hz]
     push_cast
