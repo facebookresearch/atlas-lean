@@ -44,39 +44,13 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import MathlibExt.Probability.MarkovChain.PatternOccurrenceMean
 
 @[expose] public section
 
 namespace WantedExt.Biology.ComputationalBiology.PatternOccurrenceMomentsWanted
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
-
-/-- `O_n(H)(w)`: the number of positions `i` with `i + m ≤ n` at which the word `w` of length `n`
-reads `H`. -/
-def occurrences {n m : ℕ} (H : Fin m → V) (w : Fin n → V) : ℕ :=
-  ((Finset.range (n + 1 - m)).filter fun i =>
-    ∀ j : Fin m, ∀ hj : i + j < n, w ⟨i + j, hj⟩ = H j).card
-
-/-- `(π, P)` is a **stationary Markov chain** on `V`: `P` is a row-stochastic matrix and `π` a
-probability vector with `π P = π`. -/
-structure IsStationaryChain (π : V → ℝ) (P : V → V → ℝ) : Prop where
-  /-- The transition matrix is row stochastic: its entries are nonnegative and each row sums to `1`
-  (`Matrix.mem_rowStochastic_iff_sum`). -/
-  stochastic : Matrix.of P ∈ Matrix.rowStochastic ℝ V
-  /-- The initial law is nonnegative. -/
-  pi_nonneg : ∀ a, 0 ≤ π a
-  /-- The initial law has total mass `1`. -/
-  pi_sum : ∑ a, π a = 1
-  /-- The initial law is stationary. -/
-  stationary : ∀ b, ∑ a, π a * P a b = π b
-
-/-- **Chain weight of a word.** `π(w_0) ∏_{i + 1 < n} P(w_i, w_{i+1})` for a word `w` of length
-`n ≥ 1`, and `1` for the empty word, for any real weights `π` and `P`. When `π` is a probability
-vector and `P` a stochastic matrix (as under `IsStationaryChain π P`), it is the probability of
-`w` under the chain started from `π`. -/
-def markovProb (π : V → ℝ) (P : V → V → ℝ) : ∀ {n : ℕ}, (Fin n → V) → ℝ
-  | 0, _ => 1
-  | _ + 1, w => π (w 0) * ∏ i : Fin _, P (w i.castSucc) (w i.succ)
 
 /-- **Product weight of a word.** `∏_i q(w_i)` for any real weights `q`. When `q` is a probability
 vector (`q ≥ 0`, total mass `1`), it is the probability of `w` under i.i.d. letters with law `q`. -/
@@ -103,16 +77,6 @@ def autocorrAt1 (q : V → ℝ) {m : ℕ} (H : Fin m → V) : ℝ :=
 `A'(1) = ∑_{k ∈ HH} (m - k) P(h_{k+1} … h_m)`, with the tail weights `tailProb q H k`. -/
 def autocorrDerivAt1 (q : V → ℝ) {m : ℕ} (H : Fin m → V) : ℝ :=
   ∑ k ∈ autocorrSet H, ((m - k : ℕ) : ℝ) * tailProb q H k
-
-/-- **Exact mean in a stationary Markov text** (Régnier and Szpankowski 1998, Theorem 2.2 (i),
-equation (13)): for a stationary Markov chain `(π, P)` on a finite alphabet, a pattern `H` of
-length `m ≥ 1` and `n ≥ m`,
-`∑_{w} P(w) O_n(H)(w) = P(H) (n - m + 1)` with `P(H) = π(h_1) ∏_{j < m} P(h_j, h_{j+1})`.
-
-Source: Régnier and Szpankowski (1998), Theorem 2.2 (i). -/
-public theorem_wanted expected_occurrences_markov (π : V → ℝ) (P : V → V → ℝ)
-    (hc : IsStationaryChain π P) (m : ℕ) (hm : 1 ≤ m) (H : Fin m → V) (n : ℕ) (hn : m ≤ n) :
-    ∑ w : Fin n → V, markovProb π P w * occurrences H w = markovProb π P H * (n - m + 1)
 
 /-- **Exact variance in a Bernoulli text** (Régnier and Szpankowski 1998, Theorem 2.2 (i),
 equations (14)–(16) with `E_1 = E_2 = 0`): for i.i.d. letters with law `q` (`q ≥ 0`, total mass
