@@ -10,9 +10,10 @@ module
 
 public import Domains.Biology.CancerGenomics.BirthDeathTumourTree
 public import MathlibExt.Probability.Process.PoissonProcess
+public import MathlibExt.Probability.InfinitelyDivisible
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Probability.Distributions.Bernoulli
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
@@ -42,8 +43,9 @@ All processes are deterministic functions of one noise `ω : Noise` with law `no
 * `τ_n = inf {t ≥ 0 : A(t) ≥ n}` and `σ_n = inf {t ≥ 0 : A(t) + B(t) ≥ n}` are
   `wildHittingTime` and `totalHittingTime`, and `W` and `V` are the limits of
   `e^{-λA t} A(t)` and `e^{-λB t} B(t)` (`wildLimit`, `mutantLimit`);
-* `wildLimitLaw p A₀` is the `A₀`-fold convolution of the image of `Bernoulli(p) ⊗ Exp(p)`
-  under `(χ, ψ) ↦ χ ψ`.
+* `wildLimitLaw p A₀` is the convolution power `Measure.convPow` of order `A₀` of the image of
+  `Bernoulli(p) ⊗ Exp(p)` under `(χ, ψ) ↦ χ ψ`, with Mathlib's `bernoulliMeasure` for the
+  Bernoulli factor.
 
 ## Main results
 
@@ -62,9 +64,9 @@ All processes are deterministic functions of one noise `ω : Noise` with law `no
 * `totalHittingTime_le_wildHittingTime`: `σ_n ≤ τ_n` whenever `A` reaches `n`.
 * `mutationCount_eq`: `K(t) = k` when `Λ(t)` lies between the `k`-th and `(k + 1)`-th arrival
   times of the clock.
-* `wildLimitFactorLaw_eq`, `wildLimitFactorLaw_singleton_zero`: for `p > 0` the law of
+* `wildLimitFactorLaw_eq`, `wildLimitFactorLaw_singleton_zero`: for `0 < p ≤ 1` the law of
   `χ ψ` is `(1 - p) δ₀ + p Exp(p)`, with mass `1 - p` at `0`;
-  `isProbabilityMeasure_wildLimitLaw`: for `0 < p ≤ 1` the law of `W` is a probability measure.
+  `isProbabilityMeasure_wildLimitLaw`: for `p > 0` the law of `W` is a probability measure.
 
 The almost-sure limits themselves are stated in
 `WantedExt.Biology.CancerGenomics.TwoTypeBirthDeathWanted`.
@@ -205,30 +207,25 @@ arXiv:1710.09783v2, Section 3, Theorem 3.2. -/
 noncomputable def mutantLimit (A₀ : ℕ) (αA βA αB βB ν : ℝ) (ω : Noise) : ℝ :=
   limUnder atTop fun t ↦ Real.exp (-(αB - βB) * t) * mutantSize A₀ αA βA αB βB ν t ω
 
-/-- **Bernoulli law on the reals.** `Bernoulli(p) = (1 - p) δ₀ + p δ₁`, with the weights taken
-through `ENNReal.ofReal` (so negative weights become `0`).
-
-Source: D. Cheek and T. Antal, *Mutation frequencies in a birth–death branching process*,
-arXiv:1710.09783v2, Section 3, after Eq. (1). -/
-noncomputable def bernoulliLaw (p : ℝ) : Measure ℝ :=
-  ENNReal.ofReal (1 - p) • Measure.dirac 0 + ENNReal.ofReal p • Measure.dirac 1
-
-/-- **Law of one summand of the wildtype limit.** The image of `Bernoulli(p) ⊗ Exp(p)` under
-`(χ, ψ) ↦ χ ψ`, where `Exp(p)` is `expMeasure p`.
+/-- **Law of one summand of the wildtype limit.** The image of `Ber(1, 0, q) ⊗ Exp(p)` under
+`(χ, ψ) ↦ χ ψ`, where `Ber(1, 0, q)` is `bernoulliMeasure 1 0 q` (mass `q` at `1`, mass `1 - q`
+at `0`), `q = Set.projIcc 0 1 zero_le_one p` is `p` clipped to `[0, 1]`, and `Exp(p)` is
+`expMeasure p`.
 
 Source: D. Cheek and T. Antal, *Mutation frequencies in a birth–death branching process*,
 arXiv:1710.09783v2, Section 3, after Eq. (1). -/
 noncomputable def wildLimitFactorLaw (p : ℝ) : Measure ℝ :=
-  ((bernoulliLaw p).prod (expMeasure p)).map fun x ↦ x.1 * x.2
+  ((bernoulliMeasure (1 : ℝ) 0 (Set.projIcc 0 1 zero_le_one p)).prod (expMeasure p)).map
+    fun x ↦ x.1 * x.2
 
-/-- **Law of the wildtype limit.** `wildLimitLaw p n` is the `n`-fold convolution of
-`wildLimitFactorLaw p`; for `n = 0` it is `δ₀`.
+/-- **Law of the wildtype limit.** `wildLimitLaw p n` is the convolution power
+`(wildLimitFactorLaw p).convPow n`: `δ₀` for `n = 0`, and
+`wildLimitLaw p n ∗ wildLimitFactorLaw p` for `n + 1`.
 
 Source: D. Cheek and T. Antal, *Mutation frequencies in a birth–death branching process*,
 arXiv:1710.09783v2, Section 3, after Eq. (1). -/
-noncomputable def wildLimitLaw (p : ℝ) : ℕ → Measure ℝ
-  | 0 => Measure.dirac 0
-  | n + 1 => Measure.conv (wildLimitLaw p n) (wildLimitFactorLaw p)
+noncomputable def wildLimitLaw (p : ℝ) (n : ℕ) : Measure ℝ :=
+  (wildLimitFactorLaw p).convPow n
 
 /-- **The clock gaps are nonnegative.** Every gap `-log U_k` of the mutation clock is
 nonnegative, as `U_k ∈ [0, 1]`.
@@ -267,12 +264,19 @@ theorem totalHittingTime_le_wildHittingTime {A₀ : ℕ} {αA βA αB βB ν : �
     totalHittingTime A₀ αA βA αB βB ν n ω ≤ wildHittingTime A₀ αA βA n ω :=
   csInf_le_csInf ⟨0, fun _ ht ↦ ht.1⟩ h fun _ ht ↦ ⟨ht.1, le_add_right ht.2⟩
 
-/-- **Mixture form of the summand law.** For `p > 0`, the law of `χ ψ` with
+private lemma bernoulliMeasure_projIcc {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    bernoulliMeasure (1 : ℝ) 0 (Set.projIcc 0 1 zero_le_one p) =
+      ENNReal.ofReal (1 - p) • Measure.dirac 0 + ENNReal.ofReal p • Measure.dirac 1 := by
+  rw [bernoulliMeasure_def, Set.projIcc_of_mem _ ⟨hp0, hp1⟩, ENNReal.smul_def, ENNReal.smul_def,
+    add_comm, ENNReal.ofReal_eq_coe_nnreal (sub_nonneg.2 hp1), ENNReal.ofReal_eq_coe_nnreal hp0]
+  rfl
+
+/-- **Mixture form of the summand law.** For `0 < p ≤ 1`, the law of `χ ψ` with
 independent `χ ~ Bernoulli(p)` and `ψ ~ Exp(p)` is `(1 - p) δ₀ + p Exp(p)`.
 
 Source: D. Cheek and T. Antal, *Mutation frequencies in a birth–death branching process*,
 arXiv:1710.09783v2, Section 3, after Eq. (1). -/
-theorem wildLimitFactorLaw_eq {p : ℝ} (hp : 0 < p) :
+theorem wildLimitFactorLaw_eq {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) :
     wildLimitFactorLaw p =
       ENNReal.ofReal (1 - p) • Measure.dirac 0 + ENNReal.ofReal p • expMeasure p := by
   have := isProbabilityMeasure_expMeasure hp
@@ -283,57 +287,39 @@ theorem wildLimitFactorLaw_eq {p : ℝ} (hp : 0 < p) :
   have h1 : ((fun x : ℝ × ℝ ↦ x.1 * x.2) ∘ Prod.mk (1 : ℝ)) = id := by
     funext x
     simp
-  unfold wildLimitFactorLaw bernoulliLaw
-  rw [Measure.add_prod, Measure.prod_smul_left, Measure.prod_smul_left, Measure.dirac_prod,
+  unfold wildLimitFactorLaw
+  rw [bernoulliMeasure_projIcc hp.le hp1, Measure.add_prod, Measure.prod_smul_left,
+    Measure.prod_smul_left, Measure.dirac_prod,
     Measure.dirac_prod, Measure.map_add _ _ hm, Measure.map_smul, Measure.map_smul,
     Measure.map_map hm measurable_prodMk_left, Measure.map_map hm measurable_prodMk_left, h0, h1,
     Measure.map_const, Measure.map_id, measure_univ, one_smul]
   all_goals exact hm.aemeasurable
 
-/-- **The atom of one summand of the wildtype limit.** For `p > 0`, the law of `χ ψ` with
+/-- **The atom of one summand of the wildtype limit.** For `0 < p ≤ 1`, the law of `χ ψ` with
 independent `χ ~ Bernoulli(p)` and `ψ ~ Exp(p)` gives mass `1 - p` to `0`.
 
 Source: D. Cheek and T. Antal, *Mutation frequencies in a birth–death branching process*,
 arXiv:1710.09783v2, Section 3, after Eq. (1). -/
-theorem wildLimitFactorLaw_singleton_zero {p : ℝ} (hp : 0 < p) :
+theorem wildLimitFactorLaw_singleton_zero {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) :
     wildLimitFactorLaw p {0} = ENNReal.ofReal (1 - p) := by
   have hE : expMeasure p {0} = 0 := by
     simp only [expMeasure, gammaMeasure]
     exact withDensity_absolutelyContinuous _ _ Real.volume_singleton
-  simp [wildLimitFactorLaw_eq hp, hE]
+  simp [wildLimitFactorLaw_eq hp hp1, hE]
 
-/-- **The Bernoulli law is a probability measure.** For `0 ≤ p ≤ 1`, `(1 - p) δ₀ + p δ₁` is a
-probability measure.
-
-Source: D. Cheek and T. Antal, *Mutation frequencies in a birth–death branching process*,
-arXiv:1710.09783v2, Section 3, after Eq. (1). -/
-theorem isProbabilityMeasure_bernoulliLaw {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    IsProbabilityMeasure (bernoulliLaw p) := by
-  refine ⟨?_⟩
-  simp only [bernoulliLaw, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
-    measure_univ, smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_add (by linarith) hp0, sub_add_cancel, ENNReal.ofReal_one]
-
-/-- **The law of the wildtype limit is a probability measure.** For `0 < p ≤ 1` and every `n`,
-the law of `∑_{i=1}^{n} χ_i ψ_i` with independent `χ_i ~ Bernoulli(p)` and `ψ_i ~ Exp(p)` is a
-probability measure.
+/-- **The law of the wildtype limit is a probability measure.** For `p > 0` and every `n`, the
+convolution power `wildLimitLaw p n` of the law of `χ ψ`, with independent `χ ~ Ber(1, 0, q)`
+(`q` the clipping of `p` to `[0, 1]`) and `ψ ~ Exp(p)`, is a probability measure.
 
 Source: D. Cheek and T. Antal, *Mutation frequencies in a birth–death branching process*,
 arXiv:1710.09783v2, Section 3, after Eq. (1). -/
-theorem isProbabilityMeasure_wildLimitLaw {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (n : ℕ) :
+theorem isProbabilityMeasure_wildLimitLaw {p : ℝ} (hp : 0 < p) (n : ℕ) :
     IsProbabilityMeasure (wildLimitLaw p n) := by
-  have := isProbabilityMeasure_expMeasure hp0
-  have := isProbabilityMeasure_bernoulliLaw hp0.le hp1
+  have := isProbabilityMeasure_expMeasure hp
   have : IsProbabilityMeasure (wildLimitFactorLaw p) := by
     unfold wildLimitFactorLaw
     infer_instance
-  induction n with
-  | zero =>
-    simp only [wildLimitLaw]
-    infer_instance
-  | succ n ih =>
-    simp only [wildLimitLaw]
-    infer_instance
+  exact Measure.isProbabilityMeasure_convPow n
 
 section Transfer
 
