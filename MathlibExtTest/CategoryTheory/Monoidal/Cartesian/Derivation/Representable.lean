@@ -14,10 +14,10 @@ public import Mathlib.CategoryTheory.Limits.Types.Equalizers
 public import Mathlib.Algebra.Polynomial.Derivation
 
 /-!
-Consumers for internal derivations as a subobject of internal linear maps. The first section
-assumes only the closed objects and the two equalizers that the construction uses. The type
-examples classify the derivative of polynomials over `ℚ` and the derivative at `0`, a derivation
-relative to evaluation at `0`.
+Consumers for internal derivations as a subobject of internal linear maps. The first section, over
+commutative ring objects `R` and `A`, assumes only the closed objects and the two equalizers that
+the construction uses. The type examples classify the derivative of polynomials over `ℚ` and the
+derivative at `0`, a derivation relative to evaluation at `0`.
 -/
 
 noncomputable section
@@ -292,8 +292,8 @@ example :
   change (derivative (Polynomial.X ^ 2 : ℚ[X])).eval 0 = 0
   simp
 
-/-- The relative Leibniz rule `δ (x * y) = δ x * φ(y) + φ(x) * δ y` for the classified relative
-derivation, at every generalized pair of polynomials. -/
+/-- The relative Leibniz rule `δ (x * y) = δ x * φ(y) + φ(x) * δ y` for the arrow
+`(f, ⋆) ↦ f′(0)` that `derivativeAtZero` classifies, at every generalized pair of polynomials. -/
 example {T : Type} (x y : T ⟶ ℚ[X]) (q : T ⟶ PUnit) :
     linearEvaluationValue (↾fun p : ℚ[X] × PUnit ↦ (derivative p.1).eval 0) (x * y) q =
       linearEvaluationValue (↾fun p : ℚ[X] × PUnit ↦ (derivative p.1).eval 0) x q * (y ≫ φ0) +

@@ -14,9 +14,9 @@ public import Mathlib.CategoryTheory.Limits.Types.Equalizers
 public import Mathlib.Algebra.Polynomial.Derivation
 
 /-!
-Consumers for the module structures on internal derivations. The first sections assume only the
-closed objects and equalizers that the constructions use. The type examples add and scale the
-classified derivative of polynomials over `ℚ`.
+Consumers for the module structures on internal derivations. The first sections, over commutative
+ring objects `R` and `A`, assume only the closed objects and equalizers that the constructions use.
+The type examples add and scale the classified derivative of polynomials over `ℚ`.
 -/
 
 noncomputable section
