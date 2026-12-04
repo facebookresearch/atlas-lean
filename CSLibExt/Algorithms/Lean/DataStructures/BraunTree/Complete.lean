@@ -21,7 +21,6 @@ The tree definitions and bounds themselves live in `BraunTree.Basic`
 their height / size / logarithm bounds). This module adds only what
 the sorting bounds need beyond `Basic`:
 
-* `size1`, the number of leaves (`size1 t = size t + 1`);
 * `height_acomplete`: for an almost-complete tree, the height is the
   ceiling base-2 logarithm of `size t + 1` (`Nat.clog 2 (size t + 1)`,
   the discrete form of the book's `⌈log₂ (|t| + 1)⌉`), proved from
@@ -45,22 +44,11 @@ open BraunTree
 
 variable {α : Type u}
 
-/-- `size1`, the number of leaves: `size1 t = size t + 1`. -/
-def size1 : Tree α → ℕ
-  | .Leaf => 1
-  | .Node l _ r => size1 l + size1 r
-
-/-- `size1 t = size t + 1`. -/
-theorem size1_size (t : Tree α) : size1 t = size t + 1 := by
-  induction t with
-  | Leaf => rfl
-  | Node l _ r ihl ihr => simp only [size1, size, ihl, ihr]; omega
-
 /-- The closed form for the height of an almost-complete tree:
     `height t = Nat.clog 2 (size t + 1)`. For a non-empty tree this is
     `Basic`'s `acomplete_height_log` (`height t = Nat.log2 (size t) + 1`)
     in ceiling-logarithm form, via the two-sided size bounds
-    (`acomplete_size_upper`, `acomplete_size_sharp`) and the
+    (`size_add_one_le_pow_height`, `acomplete_size_sharp`) and the
     `Nat.clog` characterisation lemmas; the empty tree is checked
     directly. -/
 theorem height_acomplete {t : Tree α} (h : acomplete t) :
@@ -68,7 +56,7 @@ theorem height_acomplete {t : Tree α} (h : acomplete t) :
   by_cases hleaf : t = Tree.Leaf
   · subst hleaf
     simp
-  · have hup := acomplete_size_upper h
+  · have hup : size t + 1 ≤ 2 ^ height t := size_add_one_le_pow_height
     have hsh := acomplete_size_sharp h hleaf
     have hpos : 0 < height t := by
       cases t with

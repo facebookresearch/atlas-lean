@@ -55,11 +55,14 @@ needs.
 ## Totality
 
 The `merge` equations do not cover `(Leaf, Node …)`; this
-development totalises it as `merge Leaf r = r`. The `Node Leaf` case
-is totalised as
-`replaceMin x (Node Leaf _ r) = Node Leaf x r`. Both totalisations
-are unreachable on the inputs the lemmas use (the `braun` hypothesis
-forces `l = Leaf → r = Leaf`), and no lemma depends on them. Note
+development totalises it as `merge Leaf r = r`. That totalisation is
+reachable on arbitrary inputs, but not on the inputs the lemmas use:
+the `braun` parent hypothesis forces `r = Leaf` when `l = Leaf`.
+The `Node Leaf` case is totalised as
+`replaceMin x (Node Leaf _ r) = Node Leaf x r`; the singleton case is
+used (e.g. in `replaceMin_siftDown`), and only its use with a
+non-`Leaf` right child is excluded by the `braun` parent hypothesis
+(which forces `r = Leaf` when `l = Leaf`). Note
 Sorting's `merge` (in `BraunTree.Sorting`) is a *different* function
 (classic heap merge); the two are distinguished by namespace
 (`BraunTree.ReplaceMin.merge` vs `BraunTree.Sorting.merge`).
@@ -91,17 +94,6 @@ omit [LinearOrder α] in
 theorem braun_node_root_irrel {l r : Tree α} {a b : α} :
     braun (Tree.Node l a r) ↔ braun (Tree.Node l b r) :=
   Iff.rfl
-
-/-- `leRoot` tests whether `a` is `≤` the root of `t`, vacuously
-    true on the empty tree. -/
-def leRoot (a : α) : Tree α → Bool
-  | .Leaf => true
-  | .Node _ b _ => decide (a ≤ b)
-
-theorem leRoot_leaf (a : α) : leRoot a (Tree.Leaf : Tree α) = true := rfl
-
-theorem leRoot_node (a b : α) (l r : Tree α) :
-    leRoot a (Tree.Node l b r) = decide (a ≤ b) := rfl
 
 /-- Replace the root of a tree by `x` and
     sift `x` down. The original root is discarded (hence `_` in the
@@ -409,15 +401,6 @@ theorem heap_merge {l : Tree α} {a : α} {r : Tree α}
       rw [hdl'] at hdl
       contradiction
 
-/-- `delLeft` preserves `braun` and removes exactly one element: the
-    conjunction of `delLeft_braun` and `delLeft_size`, packaged for
-    `delMin2`'s merge arguments. The `t ≠ Leaf` hypothesis is not
-    needed, since `delLeft t = some …` already implies it. -/
-theorem delLeft_braun_size {t : Tree α} {x : α} {t' : Tree α}
-    (h : delLeft t = some (x, t')) (ht : braun t) :
-    braun t' ∧ size t = size t' + 1 :=
-  ⟨delLeft_braun h ht, delLeft_size h⟩
-
 /-- The merge of a `braun` node's children is `braun`, with size the sum of the sizes: if `braun
     (Node l a r)` then `braun (merge l r)` and `size (merge l r) = size l + size r`. -/
 theorem braun_size_merge {l : Tree α} {a : α} {r : Tree α}
@@ -529,8 +512,13 @@ theorem mset_delMin2 {l : Tree α} {a : α} {r : Tree α}
   rw [show ({a} + msetTree l + msetTree r) = {a} + (msetTree l + msetTree r) from by ac_rfl]
   rw [add_tsub_cancel_left]
 
-/-- The second priority-queue ADT discharge, with `delMin` replaced by
-    `delMin2`; includes the `isEmpty` emptiness test. -/
+/-- The second priority-queue ADT laws, with `delMin` replaced by
+    `delMin2`: the empty tree has empty multiset and satisfies `braun`
+    and `Heap`; insertion adds one occurrence and preserves `braun` /
+    `Heap`; deletion on a `braun` heap node removes the root occurrence
+    and preserves `braun` / `Heap`; on a non-empty `braun` heap,
+    `getMin` is the minimum of the multiset; the root of a heap node
+    is `≤` every element; and `isEmpty t = true ↔ msetTree t = 0`. -/
 theorem pq_spec2 :
     msetTree (Tree.Leaf : Tree α) = 0 ∧
     (braun (Tree.Leaf : Tree α) ∧ Heap (Tree.Leaf : Tree α)) ∧

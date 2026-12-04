@@ -33,7 +33,7 @@ open BraunTree
 example : insert 1 (Tree.Leaf : Tree ℕ) =
     Tree.Node Tree.Leaf 1 Tree.Leaf := by decide
 
-/-- `insert` preserves the multiset (theorem application). -/
+/-- `insert` adds one occurrence to the multiset (theorem application). -/
 example : msetTree (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) =
     ({1, 2} : Multiset ℕ) := by
   decide
