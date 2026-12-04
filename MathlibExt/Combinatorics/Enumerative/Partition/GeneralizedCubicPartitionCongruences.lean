@@ -42,9 +42,9 @@ $p \equiv 3, 7 \pmod{8}$.
 The proof reduces $1/(f_1 f_2^{p-7})$ modulo $p$ to $(f_2^7 / f_1) / f_{2p}$ and expands its
 $3$-dilated numerator $f_6^7 / f_3$ via the cubic eta-quotient identity
 $f_3 f_6^4 f_{12} = f_4^3 f_9^3 - q^3 f_1^3 f_{36}^3$. Substituting $q \mapsto -q$ turns
-$f_6^7 / f_3$ into a sum of products of Jacobi cubes, whose quadratic exponent forms
-$(4u+2)^2 + (6v+3)^2$ and $(2u+1)^2 + (12v+6)^2$ have only the trivial zero modulo $p$ when
-$p \equiv 3 \pmod{4}$.
+$f_6^7 / f_3$ into a sum of products of Jacobi cubes with quadratic exponent forms
+$(4u+2)^2 + (6v+3)^2$ and $(2u+1)^2 + (12v+6)^2$. For a prime $p \equiv 3 \pmod{4}$, either sum
+can vanish modulo $p$ only if both quantities being squared are zero modulo $p$.
 -/
 
 open PowerSeries
