@@ -53,7 +53,8 @@ private theorem gtft_mem : ∀ k x, gtft k x ∈ Set.Icc (0 : ℝ) 1 := by
   fin_cases k <;> cases x <;> norm_num [gtft]
 
 private theorem gtft_isPartner (p₀ : Fin 2 → ℝ) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1) :
-    IsPartner bEx cEx (reactive (fun k a => gtft k (a k)) p₀ (fun k a => gtft_mem k (a k)) hp₀) := by
+    IsPartner bEx cEx
+      (reactive (fun k a => gtft k (a k)) p₀ (fun k a => gtft_mem k (a k)) hp₀) := by
   have hsc : IsSelfCooperative (reactive (fun k a => gtft k (a k)) p₀
       (fun k a => gtft_mem k (a k)) hp₀) :=
     isSelfCooperative_of_generous (fun k => by simp [gtft]) (x := 1 / 3) (by norm_num)
