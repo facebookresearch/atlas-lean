@@ -8,18 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.DiagonalMatrixGame
+import MathlibExt.GameTheory.DiagonalTwoOneGame
 
 /-! # Checks for a certified two-by-two zero-sum game -/
 
-open MathlibExt.GameTheory MathlibExt.GameTheory.DiagonalMatrixGame
+open MathlibExt.GameTheory MathlibExt.GameTheory.DiagonalTwoOneGame
 open Convexity Matrix
 
 -- A uniform row and column pair is not a Nash equilibrium for this payoff matrix.
 example : ¬ LemkeHowsonWanted.IsBimatrixNash payoff (-payoff)
     (TwoByTwo.firstProbEquiv.symm ⟨1 / 2, by constructor <;> norm_num⟩)
     (TwoByTwo.firstProbEquiv.symm ⟨1 / 2, by constructor <;> norm_num⟩) := by
-  rw [DiagonalMatrixGame.isBimatrixNash_iff]
+  rw [DiagonalTwoOneGame.isBimatrixNash_iff]
   norm_num
 
 -- In the same numerical table with two maximizers, the top-left cell is now an equilibrium.
