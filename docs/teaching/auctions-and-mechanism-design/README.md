@@ -50,27 +50,27 @@ Read each declaration's hypotheses before using it. Several differ from the text
 
 ## Checking the Lean exercises
 
-Each worked solution ends with **Checked in Lean**, which links the exact checks of that exercise: a line of a Lean file in this directory, a library test, or a file in a pending pull request (marked as such, pinned to a commit, and not part of the library at the revision these pages pin). These files are not modules of the library, and the repository's continuous integration does not build them.
+Each worked solution ends with **Checked in Lean**, which links the exact checks of that exercise: a line of a Lean file in this directory, a library test, a library file at a later revision of `main` (for results merged after the revision these pages pin; marked with that revision), or a file in a pending pull request (marked as such, pinned to a commit, and not part of the library at the revision these pages pin). These files are not modules of the library, and the repository's continuous integration does not build them.
 
-**Status.** Every Lean file in this directory imports at least one library module that is not in `main` at revision [`6f0b82b`](https://github.com/facebookresearch/atlas-lean/tree/6f0b82b3c2de2822f29aa2343786e5ae1a3f0201) (December 4, 2026), so on that `main` none of them compiles yet; they compile on a checkout that also contains the pull requests adding those modules:
+**Status.** At revision [`f3aa83b`](https://github.com/facebookresearch/atlas-lean/tree/f3aa83babca2b4c0762efdf0ff18a245ec7b8901) (December 4, 2026) of `main`, four of these files compile with `main` alone. Each of the others still needs library modules from open pull requests, listed below; it compiles on a checkout that also contains those pull requests:
 
-| Lean file | Library modules it needs that are not in `main` at `6f0b82b` |
-| --- | --- |
-| [Capstone.lean](Capstone.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` |
-| [CapstoneDerivations.lean](CapstoneDerivations.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve` |
-| [CommonReserve.lean](CommonReserve.lean) | `MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve`, `MathlibExt.GameTheory.MechanismDesign.VickreyWinner` |
-| [ContinuousRochetExercise.lean](ContinuousRochetExercise.lean) | `MathlibExt.GameTheory.MechanismDesign.RochetLottery` |
-| [FiniteExpectations.lean](FiniteExpectations.lean) | `MathlibExt.GameTheory.MechanismDesign.RochetLottery` |
-| [FormatExercises.lean](FormatExercises.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats` |
-| [Foundations.lean](Foundations.lean) | `MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve` |
-| [Heterogeneous.lean](Heterogeneous.lean) | `MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction`, `MathlibExt.GameTheory.MechanismDesign.SingleItemReserveAuction`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve`, `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPriceRevenue` |
-| [Participation.lean](Participation.lean) | `MathlibExt.GameTheory.MechanismDesign.InformationTiming` |
-| [PublicDecision.lean](PublicDecision.lean) | `MathlibExt.GameTheory.MechanismDesign.GrovesParticipation` |
-| [ReserveVirtual.lean](ReserveVirtual.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` |
-| [ThirdBidderVirtual.lean](ThirdBidderVirtual.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats`, `MathlibExt.GameTheory.MechanismDesign.BulowKlemperer` |
-| [Thresholds.lean](Thresholds.lean) | `MathlibExt.GameTheory.MechanismDesign.CriticalBid` |
-| [WelfareAndRevenue.lean](WelfareAndRevenue.lean) | `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice` |
-| [WorkedDetails.lean](WorkedDetails.lean) | `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction`, `MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction` |
+| Lean file | With `main` at `f3aa83b` | Still needed from open pull requests |
+| --- | --- | --- |
+| [Capstone.lean](Capstone.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats` (#19272), `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` (#19196) |
+| [CapstoneDerivations.lean](CapstoneDerivations.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats` (#19272) |
+| [CommonReserve.lean](CommonReserve.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve` (#19176) |
+| [ContinuousRochetExercise.lean](ContinuousRochetExercise.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.RochetLottery` (#19291) |
+| [FiniteExpectations.lean](FiniteExpectations.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.RochetLottery` (#19291) |
+| [FormatExercises.lean](FormatExercises.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats` (#19272) |
+| [Foundations.lean](Foundations.lean) | compiles | none |
+| [Heterogeneous.lean](Heterogeneous.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction` (#19309), `MathlibExt.GameTheory.MechanismDesign.SingleItemReserveAuction` (#19310), `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPriceRevenue` (#19192, which builds on the personalized posted prices of #19091) |
+| [Participation.lean](Participation.lean) | compiles | none |
+| [PublicDecision.lean](PublicDecision.lean) | compiles | none |
+| [ReserveVirtual.lean](ReserveVirtual.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats` (#19272), `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` (#19196) |
+| [ThirdBidderVirtual.lean](ThirdBidderVirtual.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats` (#19272), `MathlibExt.GameTheory.MechanismDesign.BulowKlemperer` (#19323) |
+| [Thresholds.lean](Thresholds.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.CriticalBid` (#19129) |
+| [WelfareAndRevenue.lean](WelfareAndRevenue.lean) | compiles | none |
+| [WorkedDetails.lean](WorkedDetails.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` (#19196), `MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction` (#19309) |
 
 To check the files, run from the repository root of such a checkout, after the usual setup that makes `lake build` work:
 

@@ -20,21 +20,23 @@ lottery on the two legal types, not just every posted price.
 
 namespace AtlasTeaching.Auctions.WelfareAndRevenue
 
-open MathlibExt.GameTheory.MechanismDesign SingleItemPricing
+open MathlibExt.GameTheory.MechanismDesign
 
 private def value (high : Bool) : ℝ := if high then 100 else 1
 private noncomputable def mean (g : Bool → ℝ) : ℝ := (9 * g false + g true) / 10
-private noncomputable abbrev offer (p : ℝ) := sequentialPostedPrice (1 : Equiv.Perm (Fin 1))
-  (fun _ ↦ p)
+private noncomputable abbrev offer (p : ℝ) :=
+  SequentialPostedPrice.mechanism (ι := Fin 1) p (Set.Ici p)
 private noncomputable def q (p : ℝ) (t : Bool) := (offer p).alloc (fun _ ↦ value t) 0
 private noncomputable def charge (p : ℝ) (t : Bool) := (offer p).pay (fun _ ↦ value t) 0
 private noncomputable def cutoff := mean value / 2
 
 private lemma q_eq (p : ℝ) (t : Bool) : q p t = if p ≤ value t then 1 else 0 := by
-  simp [q, offer, sequentialPostedPrice_alloc, isFirstAcceptor_one_iff]
+  simp [q, offer, SequentialPostedPrice.mechanism, SequentialPostedPrice.alloc_eq_ite,
+    SequentialPostedPrice.Accepts]
 
 private lemma charge_eq (p : ℝ) (t : Bool) : charge p t = if p ≤ value t then p else 0 := by
-  simp [charge, offer, sequentialPostedPrice_pay, isFirstAcceptor_one_iff]
+  simp [charge, offer, SequentialPostedPrice.mechanism, SequentialPostedPrice.pay,
+    SequentialPostedPrice.alloc_eq_ite, SequentialPostedPrice.Accepts, mul_ite]
 
 example : mean value = 109/10 ∧ cutoff = 109/20 ∧
     mean (fun t ↦ value t * q cutoff t) = 10 ∧ mean (charge cutoff) = 109/200 := by
