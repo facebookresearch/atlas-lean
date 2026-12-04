@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/Riha.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53a0ad23152dca7dd27f4adbdad39f36a62066b4d1d73ec5205805307eda9213", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a7030ddd49d064386a8897d7914e37cc6a3f41297e0c1de2a65f45417d97e162"}
+  ]
+}

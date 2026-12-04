@@ -7,6 +7,7 @@ Allocations that are envy-free up to one good also come from envy-cycle eliminat
 - [Hamilton apportionment has the Alabama paradox](alabama-paradox-of-hamilton-apportionment.md)
 - [Round Robin Allocation](round-robin-allocation.md)
 - [Is Round Robin Draft](is-round-robin-draft.md)
+- [Exists round Robin Draft](exists-round-robin-draft.md)
 - [Lower Quota](lower-quota.md)
 - [Remainder Numerator](remainder-numerator.md)
 - [Is Award Set](is-award-set.md)
