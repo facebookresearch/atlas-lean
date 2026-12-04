@@ -1,7 +1,7 @@
 # Observables are the integrals of forms
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Assume moreover the integration axiom for entire functions. Let $M$ be a manifold.
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Assume moreover the integration axiom for entire functions. Let $M$ be a manifold.
 
 1. A $k$-dimensional observable on $M$ that vanishes on all infinitesimal $k$-dimensional
    parallelepipeda is $0$.

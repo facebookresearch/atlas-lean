@@ -1,7 +1,7 @@
 # Simplicial, whisker and cubical differential forms
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $W$ a KL vector space.
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $W$ a KL vector space.
 
 - A **simplicial differential $k$-form** on $M$ with values in $W$ is a map
   $\omega:M_{\langle k\rangle}\to W$ with $\omega(x_0,\dots,x_k)=0$ whenever two of the $x_i$ are
@@ -19,7 +19,7 @@ A map $f:N\to M$ of manifolds pulls each kind of form back: $f^*(\omega)(x_0,\do
 ## Depends on
 
 - [The infinitesimal simplicial and cubical complexes of a manifold](infinitesimal-simplices.md)
-- [Kock–Lawvere vector spaces and the KL axiom scheme](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
 
 ## Proof depends on
 

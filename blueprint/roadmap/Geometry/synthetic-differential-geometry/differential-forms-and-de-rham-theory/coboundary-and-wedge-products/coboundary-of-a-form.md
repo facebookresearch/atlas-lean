@@ -1,7 +1,7 @@
 # The coboundary of combinatorial forms
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $W$ a KL vector space. The **simplicial coboundary** of a
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $W$ a KL vector space. The **simplicial coboundary** of a
 $W$-valued simplicial $k$-cochain $\omega:M_{\langle k\rangle}\to W$ is the $(k+1)$-cochain
 
 $$

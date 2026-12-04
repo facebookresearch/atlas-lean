@@ -2,8 +2,13 @@
 
 First-order and higher-order infinitesimal objects of a commutative ring object, the Kock–Lawvere
 axioms, synthetic differentiation and Taylor formulae, Weil spectra, and the vector form of the
-axiom for module objects. Statements use a cartesian category with finite limits, with cartesian
-closure where exponentials occur, and the additional algebraic hypotheses of each result.
+axiom for module objects; Kock's comprehensive axiom with its consequences for affine schemes;
+nilpotent infinitesimals, the infinitesimal spaces and neighbour relations of finite-dimensional
+vector spaces and Kock–Lawvere vector spaces; and the incompatibility of the Kock–Lawvere axiom
+with excluded middle. Statements use a cartesian category with finite limits, with cartesian
+closure where exponentials occur, and the additional hypotheses of each result. Some assume a
+topos, for vector spaces and the internal logic, and the pages on the object $D_\infty$ of nilpotent
+infinitesimals assume a topos with countable coproducts.
 
 ## Topics
 

@@ -1,7 +1,7 @@
 # Simplicial differential forms are alternating
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $W$ a KL vector space.
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $W$ a KL vector space.
 
 1. Every simplicial differential $k$-form $\omega$ on $M$ is $S_{k+1}$-alternating:
    $\omega(x_{s(0)},\dots,x_{s(k)})=\mathrm{sign}(s)\,\omega(x_0,\dots,x_k)$ for every permutation $s$

@@ -1,7 +1,7 @@
 # The integral of a form along a singular cube
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Assume moreover the integration axiom for entire functions. By the description of top-degree forms on $R^k$, every $R$-valued $k$-form $\theta$
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Assume moreover the integration axiom for entire functions. By the description of top-degree forms on $R^k$, every $R$-valued $k$-form $\theta$
 on $R^k$ is $\tilde\theta\cdot\mathrm{Vol}$ for a unique $\tilde\theta:R^k\to R$; define
 
 $$

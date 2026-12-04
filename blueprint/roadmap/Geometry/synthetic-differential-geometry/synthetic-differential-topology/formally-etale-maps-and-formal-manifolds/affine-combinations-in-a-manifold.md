@@ -1,7 +1,7 @@
 # Affine combinations of mutual neighbours in a manifold
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $(x_0,x_1,\dots,x_k)$ a $(k+1)$-tuple of mutual neighbours in $M$.
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $(x_0,x_1,\dots,x_k)$ a $(k+1)$-tuple of mutual neighbours in $M$.
 For scalars $t_0,\dots,t_k$ with $\sum t_i=1$, the affine combination $\sum_it_i\,x_i$ is well defined
 in $M$: computed in any coordinate chart around $x_0$ (through the bijection of the monad
 $\mathfrak M(x_0)$ with $D(V)$ that it induces), it does not depend on the chart. As a function of

@@ -1,7 +1,7 @@
 # The simplicial and cubical coboundaries of a form agree up to a factor
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold, $W$ a KL vector space, $\omega$ a simplicial $W$-valued $k$-form
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold, $W$ a KL vector space, $\omega$ a simplicial $W$-valued $k$-form
 on $M$ and $\hat\omega$ the corresponding cubical $k$-form. Then
 
 $$
