@@ -30,16 +30,18 @@ independently across bidders.
   bidder (virtual value monotone on `[a, b]`) the virtual value is nonnegative exactly from this
   point on (`virtualValue_nonneg_of_monopolyReserve_le`,
   `monopolyReserve_le_of_virtualValue_nonneg`).
-* `integral_revenue_le_two_mul_eagerReserve`: every Bayesian incentive-compatible mechanism that
-  is interim individually rational at the lowest types and sells at most one unit (in
-  expectation-free form: allocation probabilities with `∑ᵢ pᵢ(t) ≤ 1` at every profile) earns at
-  most twice the expected revenue of `eagerReserve` with the monopoly reserves.
+* `integral_revenue_le_two_mul_eagerReserve` gives the comparison under explicit reserve and
+  virtual-value conditions. `integral_revenue_le_two_mul_monopolyReserve` discharges those
+  conditions for the personalized monopoly reserves. The comparison is against any measurable,
+  interim incentive-compatible mechanism with integrable payments, interim individual rationality
+  at the lowest types, and single-item allocation constraints almost everywhere.
 * `integral_revenue_le_two_mul_anonymousReserve`: for identically distributed bidders the
   monopoly reserves coincide, and the bound holds for the anonymous reserve auction.
 
-The proof follows Hartline and Roughgarden. Both revenues are expected virtual surpluses
-(`SingleParameter.integral_sum_payment_eq`); the eager auction leaves no rent to the lowest
-types because its reserves are at least `a i`. Pointwise, if some bidder `i` has a positive
+The proof follows Hartline and Roughgarden. Myerson's identity subtracts each mechanism's
+lowest-type rents from its expected virtual surplus (`SingleParameter.integral_sum_payment_eq`).
+Those rents are nonnegative for the comparison mechanism and zero in the eager auction,
+whose reserves are at least `a i`. Pointwise, if some bidder `i` has a positive
 virtual value, it clears its reserve, so the eager auction sells: either to `i`, contributing
 `φᵢ(tᵢ)` to its virtual surplus, or to another bidder, whose price is then at least
 `tᵢ ≥ φᵢ(tᵢ)`. Hence the optimal mechanism's virtual surplus is at most the eager auction's
