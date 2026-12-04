@@ -10,14 +10,14 @@ module
 
 public meta import CSLibExt.Algorithms.Lean.CoalitionalGames.PositivePowerBinaryCountdown
 
-/-! Runtime fixtures for the capped decision with a binary countdown. CSLib's `exactSubsetSum`
-does not expose its body to the kernel, so, as in `PositivePowerSubsetSumRuntimeTests`, these run
-the compiled executor and fail the build on a wrong answer, a wrong counted-event total or a
-violated bound. Each case checks the answer against `positivePowerCapped`, the event total
-against `positivePowerCapped`'s total with the unary countdown `i + 1` replaced by
-`size i + 3 i + 1 - ones(i)` (countdown totals from an independent simulation of the counter),
-the charge against `bitCharge` with `(i + 1) · size n` replaced by the same countdown total, and
-both proved bounds. -/
+/-! Runtime fixtures for the capped decision with a binary countdown. The repository's
+`exactSubsetSum` does not expose its body to the kernel, so, as in
+`PositivePowerSubsetSumRuntimeTests`, these run the compiled executor and fail the build on a wrong
+answer, a wrong counted-event total or a violated bound. Each case checks the answer against
+`positivePowerCapped`, the event total against `positivePowerCapped`'s total with the unary
+countdown `i + 1` replaced by `size i + 3 i + 1 - ones(i)` (countdown totals from an independent
+simulation of the counter), the charge against `bitCharge` with `(i + 1) · size n` replaced by the
+same countdown total, and both proved bounds. -/
 
 public meta section
 

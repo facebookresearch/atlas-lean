@@ -388,7 +388,8 @@ theorem removeAtBin_toBin_ret (w : List ℕ) (k : ℕ) (hk : k < w.length) :
   have h := removeAtBin_ret w _ (toBinTimed_canonical k) (by rw [binVal_toBinTimed]; exact hk)
   rw [h, binVal_toBinTimed, removeAt_ret w k hk]
 
-/-- **Same answer as `positivePowerCapped`.** -/
+/-- **Same answer as `positivePowerCapped`.** For every quota `q`, `positivePowerCappedBin w q i`
+returns what `positivePowerCapped w q i` returns. -/
 theorem positivePowerCappedBin_ret (w : List ℕ) (q : ℕ) (i : Fin w.length) :
     (positivePowerCappedBin w q i).ret = (positivePowerCapped w q i).ret := by
   have hi : i.val < (capWeights w q).length := by rw [length_capWeights]; exact i.isLt
@@ -397,7 +398,8 @@ theorem positivePowerCappedBin_ret (w : List ℕ) (q : ℕ) (i : Fin w.length) :
     removeAtBin_toBin_ret _ _ hi, removeAt_ret _ _ hi]
 
 /-- **Correctness**: the capped binary-countdown procedure decides positive Shapley–Shubik
-power. -/
+power. For a positive quota `q`, `positivePowerCappedBin w q i` returns `true` exactly when player
+`i` has positive Shapley–Shubik power in the weighted voting game `[q; w]`. -/
 theorem positivePowerCappedBin_ret_iff (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length) :
     (positivePowerCappedBin w q i).ret = true ↔
       0 < shapleyFormula (weightedGame w.get q hq) i := by
