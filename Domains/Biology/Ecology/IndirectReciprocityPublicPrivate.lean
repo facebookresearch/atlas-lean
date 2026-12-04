@@ -58,7 +58,7 @@ enough positive error rates.
   is stable under some norm when `b/c > q̄/p`; the honest rule `CDCD` is stable under a norm
   exactly when `b/c > q̄/q` and the norm assesses by Simple Standing, Stern Judging or Shunning in
   each situation; `CCCD` and `CDCC` are stable under some norm when `b/c > q̄/((1 - p) q)` and
-  `b/c > q̄/(p q)`; and `q̄/q = 1 + p (1 - q)/q < 1/q` for `q < 1`.
+  `b/c > q̄/(p q)` respectively; and `q̄/q = 1 + p (1 - q)/q < 1/q` for `q < 1`.
 
 ## Implementation notes
 
@@ -80,7 +80,7 @@ good, and `card_actionRule` and `card_socialNorm` count the rules and the norms.
 
 * H. Ohtsuki, Y. Iwasa and M. A. Nowak, "Reputation effects in public and private interactions",
   PLoS Comput. Biol. 11(11) (2015), e1004527, Models and Results, Figs. 1–3, and S1 Text,
-  Sections 1–4; <https://doi.org/10.1371/journal.pcbi.1004527>.
+  Sections 1–5; <https://doi.org/10.1371/journal.pcbi.1004527>.
 -/
 
 @[expose] public section
@@ -340,7 +340,8 @@ private theorem goodInflow_eq (t : ActionRule) (g : ℝ) :
   simp only [goodInflow, recordedGood]
   ring
 
--- The denominator of `goodFraction` exceeds its numerator, which is positive.
+-- For `0 < p < 1`, `0 ≤ q` and error rates `e s` in `(0, 1)`, the denominator of `goodFraction`
+-- exceeds its numerator, which is positive.
 private theorem goodFraction_bounds (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤ q)
     (he : ∀ s, 0 < e s ∧ e s < 1) (a : ActionRule) :
     0 < goodInflow p q e n a 0 ∧
