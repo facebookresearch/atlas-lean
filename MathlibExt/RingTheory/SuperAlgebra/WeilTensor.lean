@@ -9,9 +9,7 @@ module
 
 public import MathlibExt.RingTheory.SuperAlgebra.WeilAlgebra
 public import MathlibExt.RingTheory.SuperAlgebra.GradedTensor
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Submodule
-public import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Augmentation filtrations on Koszul tensor products

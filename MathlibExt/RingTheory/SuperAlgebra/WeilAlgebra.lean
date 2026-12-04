@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RingTheory.SuperAlgebra.Grading
-public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.RingTheory.Ideal.Operations
 public import Mathlib.RingTheory.Nilpotent.Basic
 
