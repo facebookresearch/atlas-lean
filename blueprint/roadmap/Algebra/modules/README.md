@@ -26,3 +26,5 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Tensor products](tensor-products/README.md)
 
 - [Finite presentations and tensor products](finite-presentations-and-tensor-products/README.md)
+
+- [Coherence and products of modules](coherence-and-products/README.md)

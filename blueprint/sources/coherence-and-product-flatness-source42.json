@@ -1,0 +1,24 @@
+{
+  "parent": "01a8322c6ec675befe3abc14728a465c496eba46",
+  "source_packet_sha256": "3952c506837737bfdfc6c9e8e1bfd6acc20efef95f915261edd027da7514605c",
+  "statements": 42,
+  "native": 15,
+  "planned": 27,
+  "new_navigation": 4,
+  "all46_new_IDs_assigned_by_stock_sync_wiki_ids": true,
+  "hand_minted_IDs": 0,
+  "stock_allocator_observed_stdout": "46 annotations got an article id\n",
+  "stock_allocator_observed_real_exit": 0,
+  "existing_semiring_definition": {
+    "id": "af_524e22cf4ac1f86cd89e5385",
+    "path": "blueprint/roadmap/Algebra/modules/coherence-and-products/coherent-rings/coherent-ring.md",
+    "body_sha256": "9113083e6ce03dfa223bc1b823d36cd75d68c487b53ce58bd23a24ee988a3133"
+  },
+  "genuine_baseline_move_fragment": "scripts/card-moves.d/20261204T215208Z-coherent-modules-and-product-flatness.jsonl",
+  "move_row": {
+    "page": "GroupTheory/presentations-and-decision-problems/coherence-of-one-relator-groups/coherent-2",
+    "to": "Algebra/modules/coherence-and-products/coherent-rings/coherent-ring",
+    "article_id": "af_524e22cf4ac1f86cd89e5385"
+  },
+  "no_parent_native_kind_status_or_hold_changes": true
+}
