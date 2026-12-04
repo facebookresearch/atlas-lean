@@ -3,7 +3,7 @@
 Let $E$ be a compact metric space and $\mu$ a finite kernel on $E$ such that $x\mapsto\mu(x,\cdot)$ is weakly continuous and $\lambda=\sup_x\mu(x,E)<\infty$ ($\lambda=0$, the zero kernel, is allowed). Then:
 
 - $Bf(x)=\int_E\bigl(f(y)-f(x)\bigr)\,\mu(x,dy)$ is a bounded operator on $C(E)$ with domain $D(B)=C(E)$, and $T_t=e^{tB}$ is a Feller semigroup on $C(E)$;
-- put $\Lambda=1+\lambda>0$ and $K(x,\cdot)=\bigl(\mu(x,\cdot)+(\Lambda-\mu(x,E))\,\delta_x\bigr)/\Lambda$, a weakly continuous probability kernel (since $x\mapsto\mu(x,E)$ is continuous). Running $K$ on the jumps of a Poisson clock of rate $\Lambda$, as in [the uniformized pure-jump process](../construction-of-markov-chains/uniformized-pure-jump-markov-process-on-a-polish.md), gives a càdlàg Markov process $X$ with $T_tf(x)=\mathbb E_xf(X_t)$, and for every $f\in C(E)$
+- put $\Lambda=1+\lambda>0$ and $K(x,\cdot)=\bigl(\mu(x,\cdot)+(\Lambda-\mu(x,E))\,\delta_x\bigr)/\Lambda$, a weakly continuous probability kernel (since $x\mapsto\mu(x,E)$ is continuous). Running $K$ on the jumps of a Poisson clock of rate $\Lambda$, as in [the uniformized pure-jump process](../construction-of-markov-chains/poissonized-markov-chain-semigroup.md), gives a càdlàg Markov process $X$ with $T_tf(x)=\mathbb E_xf(X_t)$, and for every $f\in C(E)$
 
 $$f(X_t)-f(X_0)-\int_0^tBf(X_s)\,ds$$
 
@@ -13,7 +13,7 @@ For $\mu=0$: $\Lambda=1$, $K(x,\cdot)=\delta_x$, $B=0$ and $X_t=X_0$ for all $t$
 
 ## Depends on
 
-- [A Markov kernel run on a Poisson clock is a pure-jump Markov process](../construction-of-markov-chains/uniformized-pure-jump-markov-process-on-a-polish.md)
+- [Semigroup and generator of a Markov chain on a Poisson clock](../construction-of-markov-chains/poissonized-markov-chain-semigroup.md)
 
 ## Proof depends on
 
