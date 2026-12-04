@@ -14,6 +14,8 @@ The regular bar resolves a diagram by its extra-degeneracy contraction. Co-Yoned
 
 ## Depends on
 
+- [Enriched diagram replacement](../../../Topology/homotopical-algebra/model-and-enriched-tensor-foundations/enriched-diagram-left-deformation.md)
+- [Reedy realization input](../../../Topology/homotopical-algebra/model-and-enriched-tensor-foundations/reedy-cofibrant-simplicial-input.md)
 - [Enriched bar in tensored category](enriched-bar-in-tensored-category.md)
 - [Enriched bar cofibrancy hypotheses](enriched-bar-cofibrancy-hypotheses.md)
 

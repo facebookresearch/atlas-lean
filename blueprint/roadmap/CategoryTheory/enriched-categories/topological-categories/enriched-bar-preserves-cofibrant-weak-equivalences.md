@@ -8,6 +8,7 @@ The unit cofibrations and cofibrant hom-objects make each simplicial bar latchin
 
 ## Depends on
 
+- [Reedy realization input](../../../Topology/homotopical-algebra/model-and-enriched-tensor-foundations/reedy-cofibrant-simplicial-input.md)
 - [Enriched bar in tensored category](enriched-bar-in-tensored-category.md)
 - [Enriched bar cofibrancy hypotheses](enriched-bar-cofibrancy-hypotheses.md)
 

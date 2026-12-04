@@ -4,6 +4,9 @@ For the enriched bar derived-functor theorem, supply a closed monoidal model cat
 
 ## Depends on
 
+- [Closed monoidal model datum](../../../Topology/homotopical-algebra/model-and-enriched-tensor-foundations/closed-monoidal-model-datum.md)
+- [Enriched model tensor datum](../../../Topology/homotopical-algebra/model-and-enriched-tensor-foundations/enriched-model-tensor-cotensor-hom.md)
+- [Enriched diagram replacement](../../../Topology/homotopical-algebra/model-and-enriched-tensor-foundations/enriched-diagram-left-deformation.md)
 - [Enriched bar in tensored category](enriched-bar-in-tensored-category.md)
 
 ## Expansion

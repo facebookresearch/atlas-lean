@@ -11,6 +11,8 @@ is a Serre fibration of spaces. It is an acyclic Serre fibration when either $i$
 
 ## Depends on
 
+- [Ordinary model-category structure](../../../Topology/homotopical-algebra/model-and-enriched-tensor-foundations/ordinary-model-category.md)
+- [Tensors and enriched model axioms](../../../Topology/homotopical-algebra/model-and-enriched-tensor-foundations/enriched-model-tensor-cotensor-hom.md)
 - [Tensored cotensored topological category](tensored-cotensored-topological-category.md)
 
 ## Expansion
