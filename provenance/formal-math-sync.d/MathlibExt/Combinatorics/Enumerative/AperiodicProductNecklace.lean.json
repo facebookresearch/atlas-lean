@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/AperiodicProductNecklace.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "99e83ae7aac5bd3b4da47feee0cf95f9ae57abc1443e74f0ef5cbb0a2e46b324", "rationale": "Moved aperiodic_productInNecklace_count from WantedExt/Combinatorics/Enumerative/IdentityProductNecklaceWanted.lean when it was proved, with the same name, statement and docstring. Also: Use the shared rotation-period lemmas and correct the source locators without changing the theorem statement or docstring. Also: Prove aperiodic_identityProductNecklace_count by specializing the product-set formula to the singleton identity. Also: Prove the exact-period identity-product necklace formula by sharing the orbit-fiber count and Möbius inversion with the aperiodic case. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
