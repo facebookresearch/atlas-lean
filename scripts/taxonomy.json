@@ -23553,6 +23553,7 @@
   "WantedExt/ComputerScience/MaxDiCutBetaWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
   "WantedExt/ComputerScience/MaxTwoSatRelaxationWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},
+  "WantedExt/ComputerScience/MuAsmLeakageWanted": {"to": "ComputerScience/computer-security", "title": "Speculative noninterference"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
