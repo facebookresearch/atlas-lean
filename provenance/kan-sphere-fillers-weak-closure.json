@@ -1,0 +1,18 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/KanSphereFiller.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/KanComplexWColimits.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/KanComplexWHomotopy.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/KanSphereFillersWeakClosure.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18830",
+  "public_sources": [
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I.",
+    "M. Hovey, Model Categories, Section 3.2."
+  ],
+  "source_credit": "Original simplicial-model formalization contributors; all original license, documentation and author credits retained.",
+  "proof_scope": "All-degree boundary filling for a pointed Kan complex with subsingleton homotopy groups; filtered-colimit stability at the original object/morphism universe bounds, no-max well-ordered transfinite composition, and weak-equivalence invariance under actual simplicial homotopies and homotopy inverses.",
+  "validation": "Three production modules, two unchanged public providers and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 65 public type/axiom readbacks, including providers, use standard axioms only. The filtered closure client applies the public instance with explicit universe parameters. No whole local build or independent local review."
+}
