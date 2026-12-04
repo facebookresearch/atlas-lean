@@ -17,6 +17,7 @@ M. Formann and F. Wagner, "A packing problem with applications to lettering of m
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -46,11 +47,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the points, each coordinate an integer as `(positive part, negative part)`, and
@@ -71,7 +70,9 @@ def WellFormed (i : MapLabelingFourPositionInstance) : Prop :=
 /-- `|d| ≥ p`. -/
 def AtLeast (p : ℕ) (d : ℤ) : Prop := (p : ℤ) ≤ d ∨ d ≤ -(p : ℤ)
 
-/-- Some choice of corners `(a, b) ∈ {0, 1}²` gives pairwise non-overlapping labels. -/
+/-- Some choice of corners `(a, b) ∈ {0, 1}²` satisfies the displayed integer inequalities for
+every two distinct points. For `p, q > 0`, as well-formedness requires, this says the labels,
+squares of side `p / q`, pairwise do not overlap. -/
 def MapLabelingFourPositionFeasible (i : MapLabelingFourPositionInstance) : Prop :=
   ∃ a b : Fin (points i).length → Fin 2, ∀ j k : Fin (points i).length, j ≠ k →
     AtLeast i.2.1 ((i.2.2 : ℤ) * ((points i)[j].1 - (points i)[k].1) -
@@ -88,11 +89,17 @@ noncomputable def mapLabelingFourPositionDec :
   | some i => decide (WellFormed i ∧ MapLabelingFourPositionFeasible i)
   | none => false
 
-/-- **MAP LABELING WITH FOUR POSITIONS is NP-complete.** Source: Formann and Wagner (1991). -/
-public theorem_wanted mapLabelingFourPosition_npComplete :
-    mapLabelingFourPositionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mapLabelingFourPositionDec
+/-- **MAP LABELING WITH FOUR POSITIONS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted mapLabelingFourPosition_mem_NP :
+    mapLabelingFourPositionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAP LABELING WITH FOUR POSITIONS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Formann and Wagner (1991). -/
+public theorem_wanted satDec_polyManyOneRed_mapLabelingFourPosition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mapLabelingFourPositionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MapLabelingFourPosition

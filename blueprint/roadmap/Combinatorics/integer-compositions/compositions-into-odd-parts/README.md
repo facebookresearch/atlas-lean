@@ -22,6 +22,7 @@
 - [Cyclic compositions with an even or odd number of parts](cyclic-composition-count-mod-two-eq-sum.md)
 - [Compositions as differences of circular composition counts](composition-count-mod-univ-eq-circular-s.md)
 - [Compositions of n and circular compositions of n − 1](composition-count-mod-univ-eq-circular-p.md)
+- [Binomial count for unrestricted linear compositions](composition-count-mod-univ-succ-eq-sum-c.md)
 - [Cosine formula for compositions with a part count in a residue class](composition-count-mod-univ-eq-cos-sum.md)
 - [Cosine formula for circular compositions with a part count in a residue class](circular-composition-count-mod-univ-eq-c.md)
 - [Compositions with parts at most N and an even or odd number of parts](composition-count-mod-icc-two.md)

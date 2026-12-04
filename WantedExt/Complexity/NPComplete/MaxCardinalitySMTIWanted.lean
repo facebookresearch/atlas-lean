@@ -21,6 +21,7 @@ doi:10.1007/3-540-48523-6_41.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -51,11 +52,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number `n` of men and of women, the men's preference lists, the women's
@@ -67,12 +66,13 @@ abbrev MaxCardinalitySMTIInstance :=
 def Acceptable (L : List (List ℕ)) (p : ℕ) : Prop :=
   ∃ t ∈ L, p ∈ t
 
-/-- The position of the tie containing `p` on the list `L` (`L.length` if `p` is not on it). -/
+/-- The position of the first tie containing `p` on the list `L` (`L.length` if `p` is not on
+it). -/
 def tieIndex (L : List (List ℕ)) (p : ℕ) : ℕ :=
   L.findIdx fun t => p ∈ t
 
-/-- The owner of the list `L` strictly prefers `p` to `p'`: `p` is on `L`, in an earlier tie
-than `p'`. -/
+/-- The owner of the list `L` strictly prefers `p` to `p'`: `p` is on `L`, and either `p'` is
+not on `L` or the first tie containing `p'` comes after the first tie containing `p`. -/
 def StrictlyPrefers (L : List (List ℕ)) (p p' : ℕ) : Prop :=
   Acceptable L p ∧ tieIndex L p < tieIndex L p'
 
@@ -119,12 +119,18 @@ noncomputable def maxCardinalitySMTIDec :
   | some i => decide (WellFormed i ∧ MaxCardinalitySMTIFeasible i)
   | none => false
 
-/-- **MAX CARDINALITY SMTI is NP-complete.** Source: Manlove, Irving, Iwama, Miyazaki, and
-Morita (2002), Lemma 2.1; Iwama, Manlove, Miyazaki, and Morita (1999). -/
-public theorem_wanted maxCardinalitySMTI_npComplete :
-    maxCardinalitySMTIDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxCardinalitySMTIDec
+/-- **MAX CARDINALITY SMTI belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted maxCardinalitySMTI_mem_NP :
+    maxCardinalitySMTIDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAX CARDINALITY SMTI.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Manlove, Irving, Iwama, Miyazaki, and Morita (2002), Lemma
+2.1; Iwama, Manlove, Miyazaki, and Morita (1999). -/
+public theorem_wanted satDec_polyManyOneRed_maxCardinalitySMTI :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxCardinalitySMTIDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCardinalitySMTI

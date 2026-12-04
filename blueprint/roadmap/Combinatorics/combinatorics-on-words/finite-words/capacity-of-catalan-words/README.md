@@ -10,6 +10,7 @@
 - [Characterization of Catalan words](mem-catalan-words-iff.md)
 - [Characterization of smooth words](mem-smooth-words-iff.md)
 - [Restricted smooth words](restricted-smooth-words.md)
+- [Characterization of restricted smooth words](mem-restricted-smooth-words-iff.md)
 - [Words ending in a given letter](words-ending-in.md)
 - [Words with all letters at most a bound](words-bounded-by.md)
 - [Capacity distribution](capacity-dist.md)

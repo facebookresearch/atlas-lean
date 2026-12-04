@@ -24,6 +24,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Logic.Relation
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -54,11 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the `n × n` board row by row, `true` for a hole with a peg. -/
@@ -74,9 +73,11 @@ def InLine (x y z : ℕ × ℕ) : Prop :=
     (x.2 = y.2 ∧ y.2 = z.2 ∧
       ((x.1 + 1 = y.1 ∧ y.1 + 1 = z.1) ∨ (z.1 + 1 = y.1 ∧ y.1 + 1 = x.1)))
 
-/-- One jump on the `n × n` board from the position `P` to the position `Q`: the peg on `x`
-jumps over the peg on `y` to the empty hole `z` of the board, and the peg on `y` is
-removed. -/
+/-- One jump on the `n × n` board from the position `P` to the position `Q`: for coordinates
+`x`, `y`, `z` that are consecutive in one row or one column, in this order (`InLine`), where `x`
+and `y` are occupied coordinates of `P` and `z` is an empty in-bounds coordinate (`z.1 < n`,
+`z.2 < n` and `z ∉ P`), the peg on `x` jumps over the peg on `y` to `z`, and the peg on `y` is
+removed. Only `z` is checked against the board bounds. -/
 def Jump (n : ℕ) (P Q : Finset (ℕ × ℕ)) : Prop :=
   ∃ x y z, InLine x y z ∧ z.1 < n ∧ z.2 < n ∧ x ∈ P ∧ y ∈ P ∧ z ∉ P ∧
     Q = insert z ((P.erase x).erase y)
@@ -103,12 +104,18 @@ noncomputable def pegSolitaireDec :
   | some i => decide (WellFormed i ∧ PegSolitaireFeasible i)
   | none => false
 
-/-- **PEG SOLITAIRE (GENERALIZED HI-Q) is NP-complete.** Source: Uehara and Iwata (1990), as
-recorded by Demaine and Hearn (2009), Section 5.10. -/
-public theorem_wanted pegSolitaire_npComplete :
-    pegSolitaireDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pegSolitaireDec
+/-- **PEG SOLITAIRE (GENERALIZED HI-Q) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pegSolitaire_mem_NP :
+    pegSolitaireDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PEG SOLITAIRE (GENERALIZED HI-Q).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Uehara and Iwata (1990), as recorded by Demaine and Hearn
+(2009), Section 5.10. -/
+public theorem_wanted satDec_polyManyOneRed_pegSolitaire :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pegSolitaireDec
 
 end MetaMathlibExt.Complexity.NPComplete.PegSolitaire

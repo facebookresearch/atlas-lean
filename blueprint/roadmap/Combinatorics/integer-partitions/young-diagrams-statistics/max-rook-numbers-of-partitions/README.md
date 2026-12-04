@@ -16,6 +16,8 @@
 - [Quasi-polynomial formula for partitions with max-rook number 3](max-rook-partition-count-three-formula.md)
 - [Periodicity of $R_3(n)$ modulo $p$](max-rook-partition-count-three-mod-eq.md)
 - [Asymptotic growth of $R_3(n)$](max-rook-partition-count-three-is-equiva.md)
+- [Three-step difference for $R_3(n)$](max-rook-partition-count-three-add-three.md)
+- [Initial values for the three residue classes of $R_3(n)$](max-rook-partition-count-three-initial.md)
 - [Quasi-polynomial formula for partitions with max-rook number 4](max-rook-partition-count-four-formula.md)
 - [A congruence for partitions with max-rook number 4](max-rook-partition-count-four-mod-eq.md)
 - [Asymptotics of partitions with max-rook number 4](max-rook-partition-count-four-is-equival.md)

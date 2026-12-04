@@ -53,6 +53,10 @@ Aumann (1987) derived correlated equilibrium from Bayesian decision theory: in a
 - [Conditional expectation given a partition](cond-exp-cell.md)
 - [Bayes rationality without normalisation](is-bayes-rational-iff-sum.md)
 
+## A correlated equilibrium of Chicken outside the Nash hull
+
+- [Correlated equilibria](chicken-ce-separates-mixed-nash.md)
+
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): mixed Nash equilibria, the product correlated equilibria.

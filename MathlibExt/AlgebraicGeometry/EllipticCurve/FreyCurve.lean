@@ -58,7 +58,10 @@ def WeierstrassCurve.IsSemistableModel (W : WeierstrassCurve ℤ) : Prop :=
   ∀ p : ℕ, p.Prime → (p : ℤ) ∣ W.Δ → ¬ (p : ℤ) ∣ W.c₄
 
 /-- A Weierstrass curve over `ℚ` is *peu ramifiée* at `ℓ` with respect to
-`p` when `p` divides the `ℓ`-adic valuation of its discriminant. -/
+`p` when `p` divides `padicValRat ℓ` of its discriminant: the multiplicity of `ℓ` in the
+numerator minus that in the denominator. This integer is `0` when the discriminant is `0` and
+when `ℓ` is `0` or `1`; it agrees with the `ℓ`-adic valuation only for prime `ℓ` and nonzero
+discriminant. -/
 def WeierstrassCurve.IsPeuRamifieeAt (W : WeierstrassCurve ℚ) (p ℓ : ℕ) : Prop :=
   (p : ℤ) ∣ padicValRat ℓ W.Δ
 
@@ -149,7 +152,7 @@ private theorem freyCurveInt_map (P : FreyPackage) :
           _ ∣ P.b ^ P.p := pow_dvd_pow P.b (by linarith [P.hp5])
       · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).1
         push_cast
-        rw [P.ha4, show (3 : ZMod 4) = -1 from rfl, neg_one_pow_eq_ite, if_neg]
+        rw [P.ha4, show (3 : ZMod 4) = -1 from rfl, neg_one_pow_eq_ite, ite_eq_right]
         · norm_num
         · rw [Nat.Prime.even_iff P.pp]
           linarith [P.hp5]

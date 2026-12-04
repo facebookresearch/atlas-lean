@@ -32,6 +32,7 @@ module
 public import Mathlib.RingTheory.Valuation.RamificationGroup
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import MathlibExt.RingTheory.Valuation.LiesOverPrime
+public import MathlibExt.RingTheory.Valuation.InertiaSubgroupIn
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Int.GCD
 
@@ -46,19 +47,6 @@ group of the field, fixes every root of unity whose order is prime to `q`.
 @[expose] public section
 
 open scoped Pointwise
-
-namespace ValuationSubring
-
-variable {L : Type*} [Field L]
-
-variable (K : Type*) [Field K] [Algebra K L]
-
-/-- The inertia subgroup of a valuation subring, viewed as a subgroup of
-the full `K`-algebra automorphism group of `L`. -/
-noncomputable def inertiaSubgroupIn (A : ValuationSubring L) : Subgroup (L ≃ₐ[K] L) :=
-  (A.inertiaSubgroup K).map (A.decompositionSubgroup K).subtype
-
-end ValuationSubring
 
 namespace InertiaRootsOfUnity
 
@@ -120,6 +108,32 @@ end InertiaRootsOfUnity
 
 variable {K L : Type*} [Field K] [Field L] [Algebra K L]
 
+/-- **An element of a valuation subring that is a root of unity of order a unit of the subring and
+is `1` modulo its maximal ideal is `1`.** Let `L` be a field, `A` a valuation subring of `L`, and
+`n` a natural number that is a unit of `A` (`(n : L) ∉ A.nonunits`). If `e : A` satisfies
+`e ^ n = 1` and its residue is `1`, then `e = 1`. This is the step shared by the action of inertia
+(`ValuationSubring.apply_eq_self_of_pow_eq_one_of_mem_inertiaSubgroupIn_of_not_mem_nonunits`) and of
+Frobenius elements on roots of unity. -/
+public theorem ValuationSubring.eq_one_of_pow_eq_one_of_residue_eq_one {A : ValuationSubring L}
+    {n : ℕ} (hnA : (n : L) ∉ A.nonunits) {e : A} (hen : e ^ n = 1)
+    (hres : IsLocalRing.residue A e = 1) : e = 1 := by
+  rcases mul_eq_zero.mp (show (∑ i ∈ Finset.range n, e ^ i) * (e - 1) = 0 by
+      rw [geom_sum_mul, hen, sub_self]) with hsum | he1
+  · exfalso
+    apply hnA
+    have hresn : IsLocalRing.residue A (n : A) = 0 := by
+      have h := congrArg (IsLocalRing.residue A) hsum
+      rw [map_sum, _root_.map_zero] at h
+      simp only [map_pow, hres, one_pow, Finset.sum_const, Finset.card_range,
+        nsmul_eq_mul, mul_one] at h
+      rw [map_natCast]
+      exact h
+    have hmem : (n : A) ∈ IsLocalRing.maximalIdeal A :=
+      Ideal.Quotient.eq_zero_iff_mem.mp hresn
+    have h := ValuationSubring.coe_mem_nonunits_iff.mpr hmem
+    simpa using h
+  · exact sub_eq_zero.mp he1
+
 /-- An element of the inertia subgroup of a valuation subring fixes every
 root of unity whose order is nonzero and is not a nonunit of the subring. -/
 public theorem
@@ -154,27 +168,13 @@ public theorem
     rw [← (IsLocalRing.residue A).map_one]
     apply Ideal.Quotient.eq.mpr
     exact ValuationSubring.coe_mem_nonunits_iff.mp hη1
-  rcases mul_eq_zero.mp (show (∑ i ∈ Finset.range n, e ^ i) * (e - 1) = 0 by
-      rw [geom_sum_mul, hen, sub_self]) with hsum | he1
-  · exfalso
-    apply hnA
-    have hresn : IsLocalRing.residue A (n : A) = 0 := by
-      have h := congrArg (IsLocalRing.residue A) hsum
-      rw [map_sum, _root_.map_zero] at h
-      simp only [map_pow, hres1, one_pow, Finset.sum_const, Finset.card_range,
-        nsmul_eq_mul, mul_one] at h
-      rw [map_natCast]
-      exact h
-    have hmem : (n : A) ∈ IsLocalRing.maximalIdeal A :=
-      Ideal.Quotient.eq_zero_iff_mem.mp hresn
-    have h := ValuationSubring.coe_mem_nonunits_iff.mpr hmem
-    simpa using h
-  · have h1 : σ ζ * ζ⁻¹ = 1 := by
-      have h := congrArg (fun t : A => (t : L)) (sub_eq_zero.mp he1)
-      simpa [he] using h
-    calc
-      σ ζ = σ ζ * ζ⁻¹ * ζ := by rw [mul_assoc, inv_mul_cancel₀ hζ0, mul_one]
-      _ = ζ := by rw [h1, one_mul]
+  have h1 : σ ζ * ζ⁻¹ = 1 := by
+    have h := congrArg (fun t : A => (t : L))
+      (ValuationSubring.eq_one_of_pow_eq_one_of_residue_eq_one hnA hen hres1)
+    simpa [he] using h
+  calc
+    σ ζ = σ ζ * ζ⁻¹ * ζ := by rw [mul_assoc, inv_mul_cancel₀ hζ0, mul_one]
+    _ = ζ := by rw [h1, one_mul]
 
 /-- An element of the inertia subgroup at a place above a prime `q` fixes
 every root of unity whose order is not divisible by `q`. -/

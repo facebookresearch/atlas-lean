@@ -21,12 +21,13 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class "hamilt
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import WantedExt.Complexity.NPComplete.GraphColoringWanted
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 
@@ -50,7 +51,7 @@ count `n`, edge list, bound `K`), the graph (`GraphColoring.Graph`, the edge-lis
 (`CliqueClawFreeWanted`, `CliqueBOneVPGWanted`): a `Finset` of at least `K` vertices whose
 coercion is Mathlib's `SimpleGraph.IsClique`. Well-formedness adds `0 < K ≤ |V|` ([GT19]'s
 instance class) and Hamiltonicity: at least 3 vertices and Mathlib's `SimpleGraph.IsHamiltonian`
-(a Hamiltonian cycle exists), as in `HamiltonianCycleUndirectedWanted`; the bound excludes the
+(a Hamiltonian cycle exists), as in `HamiltonianCycleUndirectedDefs`; the bound excludes the
 one-vertex graph, which Mathlib counts as Hamiltonian although it has no simple cycle.
 The Hamiltonian cycle is not part of the instance; membership in NP takes the clique together
 with a Hamiltonian cycle as the certificate.
@@ -67,11 +68,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from CLIQUE (`Cslib.Complexity.Karp.cliqueDec`).
 -/
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
@@ -92,12 +91,18 @@ noncomputable def cliqueHamiltonianDec :
   | some i => decide (WellFormed i ∧ CliqueHamiltonianFeasible i)
   | none => false
 
-/-- **CLIQUE on Hamiltonian graphs is NP-complete.** Source: Cavallaro (2019), Theorem 6.2;
-Garey and Johnson (1979), [GT19] (parent problem). -/
-public theorem_wanted cliqueHamiltonian_npComplete :
-    cliqueHamiltonianDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueHamiltonianDec
+/-- **CLIQUE on Hamiltonian graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cliqueHamiltonian_mem_NP :
+    cliqueHamiltonianDec ∈ Cslib.Complexity.NP
+
+/-- **CLIQUE reduces to CLIQUE on Hamiltonian graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cavallaro (2019), Theorem 6.2; Garey and Johnson (1979),
+[GT19] (parent problem). -/
+public theorem_wanted cliqueDec_polyManyOneRed_cliqueHamiltonian :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.cliqueDec cliqueHamiltonianDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueHamiltonian

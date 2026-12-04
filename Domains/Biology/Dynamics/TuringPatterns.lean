@@ -393,6 +393,24 @@ theorem two_mul_sqrt_lt_iff {J : Matrix (Fin 2) (Fin 2) ℝ} {du dv : ℝ} :
     have := (Real.sqrt_lt' (x := du * dv * J.det) (half_pos hS)).2 (by nlinarith)
     linarith
 
+/-- For `d_u, d_v > 0`, the dispersion polynomial is negative at the critical squared
+wavenumber iff `4 d_u d_v det J < S²`, where `S = d_v f_u + d_u g_v`. -/
+private theorem dispersionDet_criticalWavenumberSq_neg_iff {J : Matrix (Fin 2) (Fin 2) ℝ}
+    {du dv : ℝ} (hdu : 0 < du) (hdv : 0 < dv) :
+    dispersionDet J du dv (criticalWavenumberSq J du dv) < 0 ↔
+      4 * du * dv * J.det < (dv * J 0 0 + du * J 1 1) ^ 2 := by
+  rw [dispersionDet_criticalWavenumberSq hdu hdv, sub_neg, lt_div_iff₀' (by positivity)]
+
+/-- If `d_u, d_v ≥ 0` and `0 < det J`, negativity of the dispersion polynomial at some `q ≥ 0`
+forces `0 < d_v f_u + d_u g_v`. -/
+private theorem sum_pos_of_dispersionDet_neg {J : Matrix (Fin 2) (Fin 2) ℝ} {du dv q : ℝ}
+    (hdu : 0 ≤ du) (hdv : 0 ≤ dv) (hdet : 0 < J.det) (hq : 0 ≤ q)
+    (h : dispersionDet J du dv q < 0) : 0 < dv * J 0 0 + du * J 1 1 := by
+  unfold dispersionDet at h
+  by_contra hc
+  push Not at hc
+  nlinarith [mul_nonneg (mul_nonneg hdu hdv) (sq_nonneg q), mul_nonpos_of_nonpos_of_nonneg hc hq]
+
 /-- For `d_u, d_v > 0` and `0 < det J`, the dispersion polynomial is negative at some
 `q ≥ 0` iff `2 √(d_u d_v det J) < d_v f_u + d_u g_v`. -/
 theorem exists_dispersionDet_neg_iff {J : Matrix (Fin 2) (Fin 2) ℝ} {du dv : ℝ}
@@ -400,38 +418,14 @@ theorem exists_dispersionDet_neg_iff {J : Matrix (Fin 2) (Fin 2) ℝ} {du dv : �
     (∃ q, 0 ≤ q ∧ dispersionDet J du dv q < 0) ↔
       2 * Real.sqrt (du * dv * J.det) < dv * J 0 0 + du * J 1 1 := by
   rw [two_mul_sqrt_lt_iff]
-  let A := du * dv
-  let S := dv * J 0 0 + du * J 1 1
-  let C := J.det
-  have hA : 0 < A := mul_pos hdu hdv
-  change (∃ q, 0 ≤ q ∧ A * q ^ 2 - S * q + C < 0) ↔
-    0 < S ∧ 4 * du * dv * C < S ^ 2
-  have hC : 0 < C := hdet
   constructor
   · rintro ⟨q, hq, hneg⟩
-    have hS : 0 < S := by
-      by_contra h
-      have hprod := mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt h) hq
-      have hquad := mul_nonneg hA.le (sq_nonneg q)
-      nlinarith
-    have hid : 4 * A * (A * q ^ 2 - S * q + C) =
-        (2 * A * q - S) ^ 2 - (S ^ 2 - 4 * A * C) := by ring
-    have hmul := mul_neg_of_pos_of_neg (show 0 < 4 * A by positivity) hneg
-    refine ⟨hS, ?_⟩
-    dsimp [A] at hid hmul
-    nlinarith only [hid, hmul, sq_nonneg (2 * A * q - S)]
+    exact ⟨sum_pos_of_dispersionDet_neg hdu.le hdv.le hdet hq hneg,
+      (dispersionDet_criticalWavenumberSq_neg_iff hdu hdv).1
+      ((dispersionDet_criticalWavenumberSq_le hdu hdv q).trans_lt hneg)⟩
   · rintro ⟨hS, hsq⟩
-    have hden : 0 < 2 * A := by positivity
-    have hden4 : 0 < 4 * A := by positivity
-    refine ⟨S / (2 * A), (div_pos hS hden).le, ?_⟩
-    have hid : A * (S / (2 * A)) ^ 2 - S * (S / (2 * A)) + C =
-        (4 * A * C - S ^ 2) / (4 * A) := by
-      field_simp
-      ring
-    rw [hid]
-    apply div_neg_of_neg_of_pos _ hden4
-    dsimp [A] at hA ⊢
-    nlinarith only [hsq]
+    refine ⟨criticalWavenumberSq J du dv, by unfold criticalWavenumberSq; positivity, ?_⟩
+    exact (dispersionDet_criticalWavenumberSq_neg_iff hdu hdv).2 hsq
 
 /-- **Turing's criterion.** If the steady state is stable without diffusion
 (`tr J < 0`, `0 < det J`) and `d_u, d_v > 0`, some Fourier mode is unstable iff
@@ -461,9 +455,8 @@ theorem isUnstableMode_sqrt_criticalWavenumberSq {J : Matrix (Fin 2) (Fin 2) ℝ
     unfold criticalWavenumberSq
     positivity
   refine ⟨hq, (isUnstableMode_iff_dispersionDet_neg htr hdu.le hdv.le _).2 ?_⟩
-  rw [Real.sq_sqrt hq.le, dispersionDet_criticalWavenumberSq hdu hdv, sub_neg,
-    lt_div_iff₀ (by positivity)]
-  linarith
+  rw [Real.sq_sqrt hq.le]
+  exact (dispersionDet_criticalWavenumberSq_neg_iff hdu hdv).2 hsq
 
 /-- At the bifurcation threshold `d_v f_u + d_u g_v = 2 √(d_u d_v det J)` the critical
 squared wavenumber is `k_c² = √(det J / (d_u d_v))` and `h(k_c²) = 0`. -/
@@ -490,12 +483,8 @@ private theorem sum_pos_of_exists_isUnstableMode {J : Matrix (Fin 2) (Fin 2) ℝ
     (htr : J.trace < 0) (hdet : 0 < J.det) (hdu : 0 ≤ du) (hdv : 0 ≤ dv)
     (h : ∃ k, IsUnstableMode J du dv k) : 0 < dv * J 0 0 + du * J 1 1 := by
   obtain ⟨k, hk⟩ := h
-  have h' := (isUnstableMode_iff_dispersionDet_neg htr hdu hdv k).1 hk
-  unfold dispersionDet at h'
-  by_contra hc
-  push Not at hc
-  nlinarith [mul_nonneg (mul_nonneg hdu hdv) (sq_nonneg (k ^ 2)),
-    mul_nonpos_of_nonpos_of_nonneg hc (sq_nonneg k)]
+  exact sum_pos_of_dispersionDet_neg hdu hdv hdet (sq_nonneg k)
+    ((isUnstableMode_iff_dispersionDet_neg htr hdu hdv k).1 hk)
 
 /-- **`f_u` and `g_v` have opposite signs.** If the steady state is stable without diffusion
 and `d_u, d_v ≥ 0`, diffusion-driven instability forces `f_u g_v < 0`. -/

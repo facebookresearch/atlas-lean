@@ -27,6 +27,7 @@ its link to PARTITION).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -61,11 +62,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
 
 /-- An instance: the sequence `(a₁, ..., aₙ)`, each integer as a pair (positive part,
@@ -92,12 +91,21 @@ noncomputable def cosineProductIntegrationNonzeroDec :
   | some i => decide (WellFormed i ∧ CosineProductIntegrationNonzeroFeasible i)
   | none => false
 
-/-- **COSINE PRODUCT INTEGRATION (nonzero form) is NP-complete.** Source: Garey and Johnson
-(1979), [AN14] (the `= 0` form); Plaisted (1976); Karp (1972); Rass (2017). -/
-public theorem_wanted cosineProductIntegrationNonzero_npComplete :
-    cosineProductIntegrationNonzeroDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cosineProductIntegrationNonzeroDec
+/-- **COSINE PRODUCT INTEGRATION (nonzero form) belongs to NP.** A certificate is a sign vector
+$\varepsilon \in \{\pm 1\}^n$ with $\sum_i \varepsilon_i a_i = 0$. Writing
+$\cos x = (e^{ix} + e^{-ix})/2$ and using $\int_0^{2\pi} \cos(k\theta)\,d\theta = 2\pi\,[k = 0]$
+for an integer $k$, the integral equals $2\pi \cdot 2^{-n}$ times the number of such sign
+vectors, so it is nonzero exactly when one exists. -/
+public theorem_wanted cosineProductIntegrationNonzero_mem_NP :
+    cosineProductIntegrationNonzeroDec ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to COSINE PRODUCT INTEGRATION (nonzero form).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN14] (the `= 0` form); Plaisted
+(1976); Karp (1972); Rass (2017). -/
+public theorem_wanted partitionDec_polyManyOneRed_cosineProductIntegrationNonzero :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec cosineProductIntegrationNonzeroDec
 
 end MetaMathlibExt.Complexity.NPComplete.CosineProductIntegration

@@ -55,6 +55,13 @@ private theorem exp_im_add_pi (φ : ℝ) :
     ring
   rw [h, Complex.exp_add_pi_mul_I]
 
+/-- Scaling a vector by a unit complex number does not change `⟪A v, v⟫`. -/
+private theorem inner_map_smul_of_norm_eq_one
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (A : E →L[ℂ] E) {c : ℂ}
+    (hc : ‖c‖ = 1) (v : E) : inner (𝕜 := ℂ) (A (c • v)) (c • v) = inner (𝕜 := ℂ) (A v) v := by
+  rw [map_smul, inner_smul_left, inner_smul_right, ← mul_assoc, RCLike.conj_mul, hc]
+  norm_num
+
 /-- **Toeplitz–Hausdorff theorem without completeness.** The numerical range of a bounded linear
 operator on a complex inner product space is convex. Completeness of the space is not needed. -/
 theorem toeplitz_hausdorff_general
@@ -179,15 +186,7 @@ theorem toeplitz_hausdorff_general
         have e : ‖y‖ = ‖μ‖ * ‖x‖ := by rw [hμ, norm_smul]
         rw [hy1, hx1, mul_one] at e
         exact e.symm
-      have e : inner (𝕜 := ℂ) (A (μ • x)) (μ • x)
-          = (starRingEnd ℂ) μ * (μ * p) := by
-        rw [map_smul, inner_smul_left, inner_smul_right, hpx]
-      have hμμ : (starRingEnd ℂ) μ * μ = 1 := by
-        rw [RCLike.conj_mul, hμ1]
-        norm_num
-      have h2 : (starRingEnd ℂ) μ * (μ * p) = p := by
-        rw [← mul_assoc, hμμ, one_mul]
-      rw [hμ, e, h2] at hqy
+      rw [hμ, inner_map_smul_of_norm_eq_one A hμ1, hpx] at hqy
       exact absurd hqy hval
     · -- Independent case: build a curve of unit vectors.
       have hx0 : x ≠ 0 := by
@@ -467,8 +466,7 @@ theorem toeplitz_hausdorff_general
           rw [eN0, ez, e1, one_smul]
         have eV : V (Real.pi / 2) = q := by
           simp only [hV]
-          rw [ew, map_smul, inner_smul_left, inner_smul_right, hqy]
-          linear_combination q * hαconj φ₀
+          rw [ew, inner_map_smul_of_norm_eq_one A (hαnorm φ₀), hqy]
         have eqm : q - m = -d := by linear_combination hqm
         have eud : u⁻¹ * (q - m) = -((rv : ℝ) : ℂ) := by
           rw [eqm, mul_neg, hu_inv]
