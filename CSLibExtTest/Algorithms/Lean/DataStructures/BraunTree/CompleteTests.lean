@@ -14,9 +14,9 @@ public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.PriorityQueue
 /-!
 # Complete / almost-complete tree tests
 
-Concrete computations for `size1`, `minHeight`, `complete`, and
-`acomplete` (all from `BraunTree.Basic`), plus the bridge theorems
-in `BraunTree.Complete` (`height_acomplete`) and `Basic`
+Concrete computations for `minHeight`, `complete`, and
+`acomplete` (all from `BraunTree.Basic`), plus the bridge theorem in
+`BraunTree.Complete` (`height_acomplete`) and the `Basic` theorems
 (`braun_acomplete`, `acomplete_height_optimal`,
 `acomplete_minHeight_log`) applied to small trees.
 -/
@@ -29,16 +29,6 @@ namespace Cslib.Algorithms.Lean.BraunTree.CompleteTests
 
 open BraunTree
 open BraunTree.Complete
-
-/-- `size1` counts leaves. -/
-example : size1 (Tree.Node Tree.Leaf 1 Tree.Leaf) = 2 := by decide
-
-/-- `size1 t = size t + 1`. -/
-example : size1 (Tree.Node Tree.Leaf 1
-    (Tree.Node Tree.Leaf 2 Tree.Leaf)) =
-    size (Tree.Node Tree.Leaf 1
-      (Tree.Node Tree.Leaf 2 Tree.Leaf)) + 1 :=
-  size1_size _
 
 /-- `minHeight` of a single-node tree and of a chain. -/
 example : minHeight (Tree.Node Tree.Leaf 1 Tree.Leaf) = 1 := by decide

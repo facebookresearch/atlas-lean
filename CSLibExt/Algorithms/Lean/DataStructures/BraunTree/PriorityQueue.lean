@@ -44,9 +44,11 @@ preserves `braun` and `Heap` (`braun_insert`, `heap_insert`); `delLeft`,
 when it returns `some (x, t')`, removes one occurrence of `x`
 (`delLeft_mset`), drops the size by one, preserves `Heap` / `braun` of
 the remainder under the corresponding hypotheses on `t`, and does not
-increase the height; `siftDown l a r` rebuilds a tree with the same
-multiset and size, and is a `braun` heap when `Node l a r` is `braun`
-and `l`, `r` are heaps; `delMin` on a non-empty `braun` tree removes
+increase the height; for a `braun` parent `Node l a r`, `siftDown l a r` rebuilds a tree
+with the same multiset and size, and is a `braun` heap when `l`, `r`
+are heaps (without the `braun` parent hypothesis the claims need not
+hold: `siftDown Leaf a (Node Leaf b Leaf)` returns the singleton `a`,
+dropping the right child); `delMin` on a non-empty `braun` tree removes
 one occurrence of the root (`mset_delMin`), preserves `braun` / `Heap`,
 and drops the size by one; `getMin` on a non-empty heap is the minimum
 of the multiset (`getMin_eq_Min_mset`); and `isEmpty t = true ↔
@@ -75,8 +77,10 @@ has `size l ≥ 2`. The gap cases are proved by contradiction from
 ## Cost model
 
 `BraunTree.T_insert`, `BraunTree.T_delLeft`, `BraunTree.T_siftDown` and
-`BraunTree.T_delMin` count recursive-call steps: one per equation of
-the recursive function, zero for non-recursive helpers. The bounds
+`BraunTree.T_delMin` count recursive-call steps: one per recursive
+equation (the empty-tree equations count as their definitions state:
+`T_insert` / `T_siftDown` count 1 on `Leaf`, `T_delLeft` / `T_delMin`
+count 0), zero for non-recursive helpers. The bounds
 (`T_insert_le`, `T_delLeft_le`, `T_siftDown_le`, `T_delMin_le`) are in
 terms of `height`. Size computations, comparisons, allocation, and all
 other overhead are excluded.
@@ -203,7 +207,12 @@ omit [LinearOrder α] in
 theorem delLeft_node_leaf (x : α) (r : Tree α) :
     delLeft (Tree.Node Tree.Leaf x r) = some (x, r) := rfl
 
-/-- Sift down. Well-founded recursion on `size l + size r`
+/-- Sift the element `a` down through the children `l`, `r`: if `a`
+    is `≤` both child roots, keep `Node l a r`; otherwise swap `a`
+    with the smaller child root and recurse into that child. The
+    result is defined for arbitrary `l`, `r` (see the totalisation
+    note below); its correctness needs the `braun` parent hypothesis
+    (`siftDown_spec`). Well-founded recursion on `size l + size r`
     (the tighter measure `max (height l) (height r)` is used
     for the running-time bound in `T_siftDown_le` below). -/
 def siftDown : Tree α → α → Tree α → Tree α
@@ -835,7 +844,7 @@ theorem heap_delMin {t : Tree α} (hheap : Heap t) (hbraun : braun t) :
     the root is removed. The root form (quantified over `l`, `a`, `r` with
     `t = Node l a r`) lets `mset_delMin_getMin` identify the removed
     element with `getMin t`. -/
-theorem mset_delMin {t : Tree α} (hbraun : braun t) (ht : t ≠ Tree.Leaf) :
+theorem mset_delMin {t : Tree α} (hbraun : braun t) :
     ∀ l a r, t = Tree.Node l a r →
       msetTree (delMin t) = msetTree t - {a} := by
   intro l a r hteq
@@ -883,7 +892,7 @@ theorem mset_delMin_getMin {t : Tree α} (hbraun : braun t) (ht : t ≠ Tree.Lea
   cases t with
   | Leaf => exact absurd rfl ht
   | Node l a r =>
-      exact ⟨a, rfl, mset_delMin hbraun ht l a r rfl⟩
+      exact ⟨a, rfl, mset_delMin hbraun l a r rfl⟩
 
 /-- `delMin` removes exactly one element: `size (delMin t) = size t - 1` when `t` is `braun`. No
     non-emptiness hypothesis is needed: on `Leaf` both sides are `0`. -/
@@ -926,18 +935,24 @@ theorem size_delMin {t : Tree α} (hbraun : braun t) :
 
 /-! ### Running-time functions -/
 
-/-- Step-counting version of `insert`. -/
+/-- Step-counting version of `insert`: 1 on `Leaf`; on a node, 1 plus
+    the step count of the recursive insertion into the right child. -/
 def T_insert (a : α) : Tree α → ℕ
   | .Leaf => 1
   | .Node _ x r => (if a < x then T_insert x r else T_insert a r) + 1
 
-/-- Step-counting version of `delLeft`. -/
+/-- Step-counting version of `delLeft`: 0 on `Leaf`, 1 on a node with a
+    `Leaf` left child, and 1 plus the step count of the recursive call
+    otherwise. -/
 def T_delLeft : Tree α → ℕ
   | .Leaf => 0
   | .Node .Leaf _ _ => 1
   | .Node (.Node l₁ x₁ r₁) _ _ => T_delLeft (Tree.Node l₁ x₁ r₁) + 1
 
-/-- Step-counting version of `siftDown` (with the same totalisation case as `siftDown`). -/
+/-- Step-counting version of `siftDown` (with the same totalisation
+    case as `siftDown`): 1 when `a` stays at the root or the inputs
+    are leaves, otherwise 1 plus the step count of the recursive
+    sift-down into one child. -/
 def T_siftDown : Tree α → α → Tree α → ℕ
   | .Leaf, _, _ => 1
   | .Node .Leaf _ _, _, .Leaf => 1
@@ -952,7 +967,10 @@ decreasing_by
   all_goals simp only [size]
   all_goals omega
 
-/-- Step-counting version of `delMin`. -/
+/-- Step-counting version of `delMin`: 0 on `Leaf` and on a node with
+    a `Leaf` left child; otherwise `T_delLeft` of the left child plus
+    `T_siftDown` of the sift-down step (or 0 when `delLeft` returns
+    `none`). -/
 def T_delMin : Tree α → ℕ
   | .Leaf => 0
   | .Node .Leaf _ _ => 0
@@ -962,9 +980,11 @@ def T_delMin : Tree α → ℕ
          | some (y, l') => T_siftDown r y l'
          | none => 0)
 
-/-- The defining equation of
-    `T_delMin` on a non-empty left subtree. (For `l = Leaf`,
-    `T_delMin (Node Leaf x r) = 0` by definition.) -/
+/-- The defining equation of `T_delMin` on a node whose left child is
+    non-empty: `T_delMin (Node l x r) = T_delLeft l + (match delLeft l
+    with some (y, l') => T_siftDown r y l' | none => 0)` when
+    `l ≠ Leaf`. (For `l = Leaf`, `T_delMin (Node Leaf x r) = 0` by
+    definition.) -/
 theorem T_delMin_eq {l : Tree α} {x : α} {r : Tree α} (hl : l ≠ Tree.Leaf) :
     T_delMin (Tree.Node l x r) = T_delLeft l +
       (match delLeft l with
@@ -1132,11 +1152,14 @@ theorem T_delMin_le {t : Tree α} (hbraun : braun t) :
 
 /-! ### The ADT discharge: Braun trees *are* priority queues -/
 
-/-- The priority-queue ADT, discharged for Braun trees: the empty tree,
-    the emptiness test, insertion under the `braun` / `Heap` hypotheses,
-    deletion under the `braun` / `Heap` hypotheses, the root-is-minimum
-    property for non-empty multisets, the heap root bound, and the
-    `isEmpty` emptiness test. -/
+/-- The priority-queue ADT laws, discharged for Braun trees: the empty
+    tree has empty multiset and satisfies `braun` and `Heap`;
+    insertion adds one occurrence and preserves `braun` / `Heap`;
+    deletion on a `braun` heap node removes the root occurrence and
+    preserves `braun` / `Heap`; on a non-empty `braun` heap, `getMin`
+    is the minimum of the multiset; the root of a heap node is `≤`
+    every element of the tree; and `isEmpty t = true ↔
+    msetTree t = 0`. -/
 theorem pq_spec :
     msetTree (Tree.Leaf : Tree α) = 0 ∧
     (braun (Tree.Leaf : Tree α) ∧ Heap (Tree.Leaf : Tree α)) ∧
@@ -1156,7 +1179,7 @@ theorem pq_spec :
   · intro a t h
     exact ⟨mset_insert a t, braun_insert a h.1, heap_insert a h.2⟩
   · intro l a r h
-    exact ⟨mset_delMin h.1 (by simp) l a r rfl, braun_delMin h.1,
+    exact ⟨mset_delMin h.1 l a r rfl, braun_delMin h.1,
       heap_delMin h.2 h.1⟩
   · intro t h hm
     exact getMin_eq_Min_mset h.2 (by

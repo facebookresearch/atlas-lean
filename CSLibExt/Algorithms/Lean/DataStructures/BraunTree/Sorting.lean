@@ -21,6 +21,7 @@ module
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Complete
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.PriorityQueue
+public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.ReplaceMin
 import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Common
 import Mathlib.Tactic.Linarith
@@ -66,6 +67,11 @@ Reference: T. Nipkow (ed.), *Functional Data Structures and Algorithms*
   `tSiftDown (Node Leaf x Leaf) a Leaf = 2` (vs `T_siftDown = 1`)
   and `tDelLeft` counts 2 per level (vs `T_delLeft` 1). They are
   defined here as `tSiftDown`, `tDelLeft`, `tDelMin`.
+  The counters in this module are intentionally different from
+  `PriorityQueue`'s: `tSiftDown` charges 2 for a singleton left child,
+  `tDelLeft` charges 2 per level, and `T_heapOfB` adds `xs.length`
+  for the `heapify` input scan. Bounds are stated for the counter
+  defined in this module.
   `tSiftDown`'s two remaining uncovered inputs
   (`Node Leaf x₁ r₁, a, Leaf` with `r₁` a `Node`, and the
   `Node (Node …) …, a, Leaf` gap) are totalised to `1`; both are
@@ -151,10 +157,6 @@ theorem height_insert_ge {t : Tree α} (x : α) :
       · have h1 : height r ≤ height (insert x r) := ihr x
         simp only [height]
         omega
-
-/-- The insertion step count is `T_insert`, bounded by the height plus one. -/
-theorem t_insert_height (x : α) (t : Tree α) : T_insert x t ≤ height t + 1 :=
-  T_insert_le x t
 
 /-- Time of building a heap by repeated `insert`, summed over the
     list, counting `T_insert` at each step. -/
@@ -252,7 +254,7 @@ theorem heapify_snd : ∀ (n : ℕ) (xs : List α), n ≤ xs.length →
 /-- Tuple form of `heapify_snd`: if `heapify n xs = (t, ys)` and
     `n ≤ xs.length`, then `ys = xs.drop n`. Used only inside this
     module's induction proofs. -/
-theorem heapify_snd_tup {n : ℕ} {xs : List α} {t : Tree α} {ys : List α}
+private theorem heapify_snd_tup {n : ℕ} {xs : List α} {t : Tree α} {ys : List α}
     (h : heapify n xs = (t, ys)) (hn : n ≤ xs.length) : ys = xs.drop n := by
   have h2 := heapify_snd n xs hn
   rw [h] at h2
@@ -329,7 +331,10 @@ theorem heapify_correct : ∀ (n : ℕ) (xs : List α),
                             {x} + ((xs'.take n') : Multiset α) := by simp
                         rw [hrhs, ← htake]
 
-/-- The heap built by `heapify` satisfies the Braun invariant. -/
+/-- The heap built by `heapify` satisfies the Braun invariant, when
+    `n ≤ xs.length`: `heapify n xs` takes the first `n` elements of
+    `xs`. Without the premise the claim is false (e.g. `heapify 4
+    [1, 2, 3]` builds a left-heavy tree). -/
 theorem braun_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     braun (heapify n xs).1 := by
   cases h : heapify n xs with
@@ -337,7 +342,7 @@ theorem braun_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
       have hc := heapify_correct n xs hn t ys h
       exact hc.2.2.1
 
-/-- The heap built by `heapify` satisfies the heap invariant. -/
+/-- The heap built by `heapify` satisfies the heap invariant, when `n ≤ xs.length`. -/
 theorem heap_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     Heap (heapify n xs).1 := by
   cases h : heapify n xs with
@@ -345,7 +350,9 @@ theorem heap_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
       have hc := heapify_correct n xs hn t ys h
       exact hc.2.1
 
-/-- The heap built by `heapify` contains exactly the elements taken from the list. -/
+/-- The heap built by `heapify` contains exactly the elements taken
+    from the list: `msetTree (heapify n xs).1` is the multiset of
+    `xs.take n`, when `n ≤ xs.length`. -/
 theorem mset_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     msetTree (heapify n xs).1 = (xs.take n : Multiset α) := by
   cases h : heapify n xs with
@@ -355,11 +362,6 @@ theorem mset_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
 
 /-! ### Phase 1, Algorithm B: running time of `heapify` -/
 
-omit [LinearOrder α] in
-/-- `braun (Node l a r)` does not mention the root `a`. -/
-theorem braun_node_root {l r : Tree α} {a b : α} :
-    braun (Tree.Node l a r) ↔ braun (Tree.Node l b r) :=
-  Iff.rfl
 
 /-- Step-counting sift-down (Sorting version; see header). The extra
     fourth equation (`Node Leaf x₁ r₁, a, Leaf -> 1`) totalises an input
@@ -389,7 +391,7 @@ theorem tSiftDown_height {l : Tree α} {x : α} {r : Tree α}
   | case4 l₁ x₁ r₁ a_elem l₂ x₂ r₂ hle h12 ih =>
       have hbraun1 : braun (Tree.Node l₁ a_elem r₁) := by
         obtain ⟨_, hbl, _⟩ := hb
-        exact braun_node_root.mp hbl
+        exact ReplaceMin.braun_node_root_irrel.mp hbl
       have h1 := ih hbraun1
       simp only [tSiftDown, hle, h12, ite_false, ite_true]
       simp only [height] at h1 ⊢
@@ -397,7 +399,7 @@ theorem tSiftDown_height {l : Tree α} {x : α} {r : Tree α}
   | case5 l₁ x₁ r₁ a_elem l₂ x₂ r₂ hle h12 ih =>
       have hbraun2 : braun (Tree.Node l₂ a_elem r₂) := by
         obtain ⟨_, _, hbr⟩ := hb
-        exact braun_node_root.mp hbr
+        exact ReplaceMin.braun_node_root_irrel.mp hbr
       have h1 := ih hbraun2
       simp only [tSiftDown, hle, h12, ite_false]
       simp only [height] at h1 ⊢
@@ -475,7 +477,9 @@ theorem T_heapOfA_log_bound (xs : List α) :
     exact h
   rw [hheight] at hbound
   exact hbound
-/-- Time of `heapify`: the step count of building a heap bottom-up. -/
+/-- Time of `heapify`: 1 for the base cases, otherwise 1 plus the
+    step counts of the two recursive `heapify` calls plus the
+    `tSiftDown` cost of the sift-down step. -/
 def tHeapify : ℕ → List α → ℕ
   | 0, _ => 1
   | (_ + 1), [] => 1
@@ -682,8 +686,10 @@ theorem merge_heap {l r : Tree α} (hl : Heap l) (hr : Heap r) :
             rw [show msetTree (Tree.Node l₂ a₂ r₂) = {a₂} + msetTree l₂ + msetTree r₂ from rfl]
             exact (Multiset.mem_add).mpr (Or.inr hy1))
 
-/-- extract by repeatedly merging children.
-    Well-founded on `size t`, since `size (merge l r) = size l + size r`. -/
+/-- Extract by repeatedly merging children: `listOfA Leaf = []` and
+    `listOfA (Node l a r) = a :: listOfA (merge l r)` — emit the root,
+    merge the children, and repeat. Well-founded on `size t`, since
+    `size (merge l r) = size l + size r`. -/
 def listOfA : Tree α → List α
   | .Leaf => []
   | .Node l a r => a :: listOfA (merge l r)
@@ -695,8 +701,9 @@ theorem listOfA_node (l : Tree α) (a : α) (r : Tree α) :
     listOfA (Tree.Node l a r) = a :: listOfA (merge l r) := by
   simp [listOfA]
 
-/-- Extraction by repeated merging, at the level of element sets, by
-    strong induction on `size t`. Stated as an `Iff` over `List.Mem`
+/-- Extraction by repeated merging, at the level of element sets:
+    `y ∈ listOfA t ↔ y ∈ setTree t`, for every `t`, proved by strong
+    induction on `size t`. Stated as an `Iff` over `List.Mem`
     (the List→Set coercion is not in scope with this file's narrow
     imports). -/
 theorem set_listOfA : ∀ (t : Tree α) (y : α),
@@ -814,7 +821,9 @@ theorem merge_height_display (l r : Tree α) (x : α) :
   rw [hH]
   exact h
 
-/-- Step count of `merge`. -/
+/-- Step count of `merge`: 0 when either argument is `Leaf`,
+    otherwise 1 plus the step count of the recursive merge into one
+    child. -/
 def tMerge : Tree α → Tree α → ℕ
   | .Leaf, _ => 0
   | _, .Leaf => 0
@@ -823,7 +832,9 @@ def tMerge : Tree α → Tree α → ℕ
 termination_by l r => size l + size r
 decreasing_by all_goals simp only [size]; omega
 
-/-- Step count of extraction by merging, well-founded on `size t`. -/
+/-- Step count of extraction by merging: 0 on `Leaf`, otherwise
+    1 plus the `tMerge` cost plus the step count of extracting from
+    the merged children. Well-founded on `size t`. -/
 def tListOfA : Tree α → ℕ
   | .Leaf => 0
   | .Node l a r => 1 + tMerge l r + tListOfA (merge l r)
@@ -890,9 +901,11 @@ theorem tListOfA_bound (t : Tree α) :
     tListOfA t ≤ 2 * height t * size t :=
   tListOfA_induct t (height t) le_rfl
 
-/-- Logarithmic step-count bound for extraction by merging on `braun`
-    trees: `tListOfA t ≤ 2 * Nat.clog 2 (size t + 1) * size t` when
-    `braun t`, via `height_acomplete`. -/
+/-- `O(n log n)` step-count bound for whole extraction by merging on
+    `braun` trees: `tListOfA t ≤ 2 * Nat.clog 2 (size t + 1) * size t`
+    when `braun t`, via `height_acomplete`. The bound is linearithmic
+    in `size t`, not logarithmic: it charges at least one step per
+    emitted element. -/
 theorem tListOfA_log_bound (t : Tree α) (hb : braun t) :
     tListOfA t ≤ 2 * Nat.clog 2 (size t + 1) * size t := by
   have hbound := tListOfA_bound t
@@ -936,7 +949,9 @@ def listOfB : ℕ → Tree α → List α
 /-- `listOfB'` of a tree, with fuel `size t`. -/
 def listOfB' (t : Tree α) : List α := listOfB (size t) t
 
-/-- Unfolding equation for `listOfB'` on a Braun node. -/
+/-- Unfolding equation for `listOfB'` on a Braun node:
+    `listOfB' (Node l a r) = a :: listOfB' (delMin (Node l a r))`
+    when `braun (Node l a r)`. -/
 theorem listOfB'_node {l : Tree α} {a : α} {r : Tree α}
     (hb : braun (Tree.Node l a r)) :
     listOfB' (Tree.Node l a r) = a :: listOfB' (delMin (Tree.Node l a r)) := by
@@ -972,7 +987,7 @@ theorem mset_listOfB : ∀ (t : Tree α), braun t →
             (delMin (Tree.Node l a r)) rfl (braun_delMin hb)
           have hdelm : msetTree (delMin (Tree.Node l a r)) =
               msetTree (Tree.Node l a r) - {a} :=
-            mset_delMin hb (by simp) l a r rfl
+            mset_delMin hb l a r rfl
           have hcoe : ((a :: listOfB' (delMin (Tree.Node l a r)) : List α) : Multiset α) =
               {a} + ((listOfB' (delMin (Tree.Node l a r)) : List α) : Multiset α) := by simp
           have hle : ({a} : Multiset α) ≤ msetTree (Tree.Node l a r) :=
@@ -1008,7 +1023,7 @@ theorem set_listOfB : ∀ (t : Tree α), braun t →
               have hy_le : y ∈ msetTree (Tree.Node l a r) := by
                 have hdelm : msetTree (delMin (Tree.Node l a r)) =
                     msetTree (Tree.Node l a r) - {a} :=
-                  mset_delMin hb (by simp) l a r rfl
+                  mset_delMin hb l a r rfl
                 rw [hdelm] at hy_mset
                 exact Multiset.mem_of_le (Multiset.sub_le_self _ _) hy_mset
               exact mem_setTree.mpr hy_le
@@ -1028,7 +1043,7 @@ theorem set_listOfB : ∀ (t : Tree α), braun t →
                 mem_setTree.mp hy
               have hdelm : msetTree (delMin (Tree.Node l a r)) =
                   msetTree (Tree.Node l a r) - {a} :=
-                mset_delMin hb (by simp) l a r rfl
+                mset_delMin hb l a r rfl
               rw [mem_setTree, hdelm]
               have hcount : (msetTree (Tree.Node l a r) - {a}).count y =
                   (msetTree (Tree.Node l a r)).count y := by
@@ -1068,7 +1083,7 @@ theorem sorted_listOfB : ∀ (t : Tree α), braun t → Heap t →
           have hb_le : b ∈ msetTree (Tree.Node l a r) := by
             have hdelm : msetTree (delMin (Tree.Node l a r)) =
                 msetTree (Tree.Node l a r) - {a} :=
-              mset_delMin hb (by simp) l a r rfl
+              mset_delMin hb l a r rfl
             rw [hdelm] at hb_mset
             exact Multiset.mem_of_le (Multiset.sub_le_self _ _) hb_mset
           exact heap_root_le htNode b hb_le
@@ -1098,7 +1113,10 @@ theorem size_heapOfB (xs : List α) : size (heapOfB xs) = xs.length := by
 
 /-! ### Phase 2, Algorithm B: running time -/
 
-/-- Step count of deleting the leftmost element. -/
+/-- Step count of deleting the leftmost element: 0 on `Leaf`, 1 on
+    a node with a `Leaf` left child, otherwise 2 plus the step count
+    of deleting from the left child (charged whether or not `delLeft`
+    succeeds). -/
 def tDelLeft : Tree α → ℕ
   | .Leaf => 0
   | .Node .Leaf _ _ => 1
@@ -1107,7 +1125,10 @@ def tDelLeft : Tree α → ℕ
       | some (_, _) => 2 + tDelLeft (Tree.Node l₁ x₁ r₁)
       | none => 2 + tDelLeft (Tree.Node l₁ x₁ r₁)
 
-/-- Step count of deleting the minimum. -/
+/-- Step count of deleting the minimum: 0 on `Leaf` and on a node
+    with a `Leaf` left child; otherwise the `tDelLeft` cost plus the
+    `tSiftDown` cost when `delLeft` succeeds (the `tDelLeft` cost
+    alone when it returns `none`). -/
 def tDelMin : Tree α → ℕ
   | .Leaf => 0
   | .Node .Leaf _ _ => 0
@@ -1127,7 +1148,9 @@ def tListOfB : ℕ → Tree α → ℕ
 /-- `tListOfB'` of a tree, with fuel `size t`. -/
 def tListOfB' (t : Tree α) : ℕ := tListOfB (size t) t
 
-/-- Unfolding equation for `tListOfB'` on a Braun node. -/
+/-- Unfolding equation for `tListOfB'` on a Braun node:
+    `tListOfB' (Node l a r) = 1 + tDelMin (Node l a r) + tListOfB' (delMin (Node l a r))`
+    when `braun (Node l a r)`. -/
 theorem tListOfB'_node {l : Tree α} {a : α} {r : Tree α}
     (hb : braun (Tree.Node l a r)) :
     tListOfB' (Tree.Node l a r) =
@@ -1173,43 +1196,6 @@ theorem tDelLeft_bound {t : Tree α} (ht : t ≠ Tree.Leaf) :
               rw [hT]
               omega
 
-omit [LinearOrder α] in
-/-- Height bound for the tree left after deleting the leftmost element: `height t' ≤ height t`
-    when `delLeft t = some (y, t')`; the `t ≠ Leaf` hypothesis is redundant (implied by `some`)
-    but kept for the induction. -/
-theorem delLeft_height {t : Tree α} {y : α} {t' : Tree α}
-    (h : delLeft t = some (y, t')) (ht : t ≠ Tree.Leaf) :
-    height t' ≤ height t := by
-  induction t generalizing y t' with
-  | Leaf =>
-      simp only [delLeft] at h
-      cases h
-  | Node l c r ih =>
-      cases l with
-      | Leaf =>
-          simp only [delLeft] at h
-          obtain ⟨rfl, rfl⟩ := h
-          simp only [height]
-          omega
-      | Node l₁ x₁ r₁ =>
-          cases hdl : delLeft (Tree.Node l₁ x₁ r₁) with
-          | none =>
-              obtain ⟨z, l'', hdl'⟩ := delLeft_some_of_ne_leaf
-                (show (Tree.Node l₁ x₁ r₁ : Tree α) ≠ Tree.Leaf by simp)
-              rw [hdl'] at hdl; contradiction
-          | some q =>
-              obtain ⟨z, l''⟩ := q
-              have h1 : delLeft (Tree.Node l₁ x₁ r₁) = some (z, l'') := hdl
-              have h2 := ih h1 (by simp)
-              simp only [delLeft, hdl] at h
-              obtain ⟨rfl, rfl⟩ := h
-              have hmax : max (height r) (height l'') ≤
-                  max (height (Tree.Node l₁ x₁ r₁)) (height r) := by
-                simp only [max_def]
-                split_ifs
-                all_goals omega
-              exact Nat.add_le_add_right hmax 1
-
 /-- Step-count bound for `tDelMin`: `tDelMin t ≤ 3 * height t` when `braun t`. -/
 theorem tDelMin_bound {t : Tree α} (hb : braun t) :
     tDelMin t ≤ 3 * height t := by
@@ -1239,7 +1225,7 @@ theorem tDelMin_bound {t : Tree α} (hb : braun t) :
                 tSiftDown_height hbr
               have h3 : height (Tree.Node r y l') ≤
                   height (Tree.Node (Tree.Node l₁ x₁ r₁) c r) := by
-                have hh1 := delLeft_height hdl' (by simp)
+                have hh1 := delLeft_height hdl'
                 simp only [height] at *
                 omega
               have ha : height (Tree.Node l₁ x₁ r₁) ≤
@@ -1275,7 +1261,7 @@ theorem delMin_height {t : Tree α} (hb : braun t) :
                 siftDown_height hbr
               have h2 : height (Tree.Node r y l') ≤
                   height (Tree.Node (Tree.Node l₁ x₁ r₁) c r) := by
-                have hh1 := delLeft_height hdl' (by simp)
+                have hh1 := delLeft_height hdl'
                 simp only [height] at *
                 omega
               have hsd : delMin (Tree.Node (Tree.Node l₁ x₁ r₁) c r)
@@ -1328,9 +1314,11 @@ theorem tListOfB_bound (t : Tree α) (hb : braun t) :
     tListOfB' t ≤ 3 * (height t + 1) * size t :=
   tListOfB_induct t (height t) hb le_rfl
 
-/-- Logarithmic step-count bound for extraction by repeated deletion on
-    `braun` trees: `tListOfB' t ≤ 3 * (Nat.clog 2 (size t + 1) + 1) * size t`
-    when `braun t`, via `height_acomplete`. -/
+/-- `O(n log n)` step-count bound for whole extraction by repeated
+    deletion on `braun` trees: `tListOfB' t ≤ 3 * (Nat.clog 2 (size t + 1) + 1) * size t`
+    when `braun t`, via `height_acomplete`. The bound is linearithmic
+    in `size t`, not logarithmic: it charges at least one step per
+    emitted element. -/
 theorem tListOfB_log_bound (t : Tree α) (hb : braun t) :
     tListOfB' t ≤ 3 * (Nat.clog 2 (size t + 1) + 1) * size t := by
   have hbound := tListOfB_bound t hb
