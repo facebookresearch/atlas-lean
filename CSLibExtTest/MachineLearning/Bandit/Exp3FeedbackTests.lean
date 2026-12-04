@@ -74,7 +74,23 @@ example : ¬∃ f : (Fin 1 → Fin 2 × ℝ) → ℝ, f (history xTab playZero) 
 /-- Two rounds: the tables agree on arm `0` in round one and differ everywhere else. -/
 example (π : Policy 2) :
     actionLaw π ![![1 / 2, 0], ![0, 1]] ![0, 1] = actionLaw π ![![1 / 2, 1], ![1, 0]] ![0, 1] :=
-  SameFeedback.actionLaw_apply_eq_of_firstReward_eq π ![![1 / 2, 0], ![0, 1]] ![![1 / 2, 1], ![1, 0]]
-    (by simp) ![0, 1] rfl
+  SameFeedback.actionLaw_apply_eq_of_firstReward_eq π ![![1 / 2, 0], ![0, 1]]
+    ![![1 / 2, 1], ![1, 0]] 0 (by simp) ![0, 1] rfl
+
+/-- Three arms: two tables that agree on arm `2` in round one and differ everywhere else give
+every policy the same probability for the path `(2, 0)`. -/
+example (π : Policy 3) :
+    actionLaw π ![![0, 0, 1 / 4], ![1, 0, 0]] ![2, 0] =
+      actionLaw π ![![1, 1, 1 / 4], ![0, 1, 1]] ![2, 0] :=
+  SameFeedback.actionLaw_apply_eq_of_firstReward_eq π _ _ 2 (by simp) ![2, 0] rfl
+
+/-- A client check of the recurrence `exp3Est_succ` on the one-round history `(2, 3 / 4)` with four
+arms; its value `3` is checked by the `exp3Est_one` examples above. -/
+example (γ : ℝ) :
+    exp3Est γ 1 (fun _ => ((2 : Fin 4), 3 / 4)) 2 =
+      exp3Est γ 0 (Fin.init fun _ => ((2 : Fin 4), (3 / 4 : ℝ))) 2 +
+        importanceEstimate 2 (fun _ => 3 / 4) (exp3Prob γ (exp3Est γ 0 (Fin.init fun _ =>
+          ((2 : Fin 4), (3 / 4 : ℝ))))) 2 :=
+  exp3Est_succ γ _ 2
 
 end CSLibExtTest.Exp3Feedback
