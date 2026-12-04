@@ -390,6 +390,7 @@ theorem play_exploiter_self (k : ℕ) : play (exploiter k) (exploiter k) = fun _
       simp
   exact outcome_eq_three hne (by rw [hsw]; exact hne)
 
+/- `allC` cooperates after every history. -/
 theorem allC_coop (t : ℕ) (h : Fin t → Fin 4) : allC.coop t h = 1 :=
   ofAction_coop_eq_one_iff.2 trivial
 
@@ -532,15 +533,19 @@ and mutual cooperation from round `k` on. -/
 def grimOutcome (k t : ℕ) : Fin 4 :=
   if k ≤ t then 0 else 3
 
+/- `delayedGrim k` against itself ends every round in mutual cooperation or mutual defection. -/
 theorem grimOutcome_mem (k t : ℕ) : grimOutcome k t = 0 ∨ grimOutcome k t = 3 := by
   unfold grimOutcome
   split_ifs <;> simp
 
+/- In round `t` of `delayedGrim k` against itself, the co-player cooperates exactly when
+`k ≤ t`. -/
 theorem grimOutcome_coop_iff (k t : ℕ) :
     (grimOutcome k t = 0 ∨ grimOutcome k t = 2) ↔ k ≤ t := by
   unfold grimOutcome
   split_ifs with h <;> simp [h]
 
+/- The history of `delayedGrim k` against itself reads the same from both sides. -/
 theorem swap_comp_grimOutcome (k t : ℕ) :
     Equiv.swap 1 2 ∘ (fun i : Fin t => grimOutcome k i) = fun i : Fin t => grimOutcome k i :=
   swap_comp_eq_self fun i => grimOutcome_mem k i
@@ -723,6 +728,7 @@ noncomputable def allD : Strategy :=
 noncomputable def alternator : Strategy :=
   ofAction fun t _ => t % 2 = 1
 
+/- Tit-for-tat cooperates in round `0`. -/
 theorem tft_coop_zero (h : Fin 0 → Fin 4) : tft.coop 0 h = 1 :=
   rfl
 
@@ -734,6 +740,7 @@ theorem tft_coop_succ_eq_one_iff (t : ℕ) (h : Fin (t + 1) → Fin 4) :
   generalize h (Fin.last t) = o
   fin_cases o <;> simp
 
+/- Tit-for-tat is pure. -/
 theorem isPure_tft : IsPure tft := by
   intro t h
   cases t with
@@ -743,6 +750,7 @@ theorem isPure_tft : IsPure tft := by
     generalize h (Fin.last t) = o
     fin_cases o <;> simp
 
+/- `allD` defects after every history. -/
 theorem allD_coop_ne_one (t : ℕ) (h : Fin t → Fin 4) : allD.coop t h ≠ 1 := by
   rw [allD, Ne, ofAction_coop_eq_one_iff]
   exact id
@@ -781,6 +789,7 @@ theorem payoff_of_play_const {δ : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) {a
   rw [payoff_eq hδ₀ hδ₁, h]
   exact discounted_const hδ₀ hδ₁
 
+/- A history of mutual cooperation reads the same from both sides. -/
 private theorem swap_comp_const_zero (n : ℕ) :
     (Equiv.swap (1 : Fin 4) 2 ∘ fun _ : Fin n => (0 : Fin 4)) = fun _ => 0 :=
   swap_comp_eq_self fun _ => Or.inl rfl
@@ -791,6 +800,7 @@ theorem tft_coop_const_zero (t : ℕ) : tft.coop t (fun _ => 0) = 1 := by
   | zero => exact tft_coop_zero _
   | succ t => exact (tft_coop_succ_eq_one_iff _ _).2 (Or.inl rfl)
 
+/- `allC` and tit-for-tat cooperate in every round, in either role and against themselves. -/
 theorem play_allC_tft : play allC tft = fun _ => 0 :=
   play_eq_of_forall fun t => outcome_eq_zero (allC_coop _ _)
     (by rw [swap_comp_const_zero]; exact tft_coop_const_zero t)
@@ -802,9 +812,11 @@ theorem play_tft_self : play tft tft = fun _ => 0 :=
   play_eq_of_forall fun t => outcome_eq_zero (tft_coop_const_zero t)
     (by rw [swap_comp_const_zero]; exact tft_coop_const_zero t)
 
+/- `allD` exploits `allC` in every round. -/
 theorem play_allD_allC : play allD allC = fun _ => 2 :=
   play_eq_of_forall fun _ => outcome_eq_two (allD_coop_ne_one _ _) (allC_coop _ _)
 
+/- `allD` exploits tit-for-tat in round `0`; afterwards both defect. -/
 theorem play_allD_tft : play allD tft = fun t => if t = 0 then 2 else 3 :=
   play_eq_of_forall fun t => by
     cases t with
@@ -815,6 +827,8 @@ theorem play_allD_tft : play allD tft = fun t => if t = 0 then 2 else 3 :=
       simp only [Function.comp_apply, Fin.val_last]
       split_ifs <;> decide
 
+/- Against tit-for-tat, `alternator` exploits it in the even rounds and is exploited in the odd
+ones. -/
 theorem play_alternator_tft : play alternator tft = fun t => if t % 2 = 0 then 2 else 1 := by
   refine play_eq_of_forall fun t => ?_
   have halt : ∀ t (h : Fin t → Fin 4), alternator.coop t h = 1 ↔ t % 2 = 1 := fun t h => by
