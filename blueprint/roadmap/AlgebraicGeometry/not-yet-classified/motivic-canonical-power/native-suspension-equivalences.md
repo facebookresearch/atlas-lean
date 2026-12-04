@@ -14,4 +14,4 @@ The simplicial suspension is the normalized-chain tensor with Z[1]. For the toru
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Theorem2.4, equation(2.9), Lemma2.5 and Proposition2.6.
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Theorem 2.4, equation(2.9), Lemma 2.5 and Proposition 2.6.

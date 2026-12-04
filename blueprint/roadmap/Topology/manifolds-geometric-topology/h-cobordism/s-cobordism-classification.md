@@ -16,4 +16,4 @@ component-level parametrized classification.
 
 ## Sources
 
-- Charles Weibel, The K-book, GSM 145, AMS 2013, ChapterIII — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.III.pdf), §1, Example 1.9, high-dimensional s-cobordism theorem.
+- Charles Weibel, The K-book, GSM 145, AMS 2013, Chapter III — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.III.pdf), §1, Example 1.9, high-dimensional s-cobordism theorem.

@@ -19,5 +19,5 @@ theorem identifies the map as a weak equivalence.
 
 ## Sources
 
-- J. Peter May, E∞ Ring Spaces and E∞ Ring Spectra, Lecture Notes in Math. 577, Springer, 1977 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/e_infty.pdf), ChapterVII §3, Theorem 3.1 and group-completion comparison.
+- J. Peter May, E∞ Ring Spaces and E∞ Ring Spectra, Lecture Notes in Math. 577, Springer, 1977 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/e_infty.pdf), Chapter VII §3, Theorem 3.1 and group-completion comparison.
 - J. Peter May, E∞ Ring Spaces and E∞ Ring Spectra, Lecture Notes in Math. 577, Springer, 1977 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/e_infty.pdf), Chapter VII §1, pp168–169, group completion over every commutative coefficient ring.
