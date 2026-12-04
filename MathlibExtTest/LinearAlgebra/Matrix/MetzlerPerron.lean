@@ -80,7 +80,7 @@ example : ∀ μ ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)), μ ≠ ((0 : ℝ
 
 -- `0` and `-2` are the eigenvalues.
 example : ((0 : ℝ) : ℂ) ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)) :=
-  mem_spectrum_of_mulVec_eq_smul hpos hWv
+  mem_spectrum_of_mulVec_eq_smul (fun h => by simpa using congrFun h 0) hWv
 
 example : (-2 : ℂ) ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)) := by
   rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,

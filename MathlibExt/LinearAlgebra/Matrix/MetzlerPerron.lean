@@ -314,17 +314,15 @@ theorem IsSupportIrreducible.re_lt_of_mem_spectrum [DecidableEq ι]
   have hre : μ.re = r := by nlinarith
   exact hne (Complex.ext (by simpa using hre) (by simpa using him))
 
-/-- **An eigenvalue with a positive eigenvector lies in the spectrum.** Let `W` be a real square
-matrix on a nonempty finite index type. If `v` has positive entries and `W v = r v`, then `r` lies
-in the complex spectrum of `W` (the spectrum of its complexification). -/
-theorem mem_spectrum_of_mulVec_eq_smul [DecidableEq ι] [Nonempty ι] {r : ℝ} {v : ι → ℝ}
-    (hv : ∀ i, 0 < v i) (hWv : W *ᵥ v = r • v) : (r : ℂ) ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)) := by
+/-- **An eigenvalue with a real eigenvector lies in the complex spectrum.** Let `W` be a real
+square matrix on a finite index type. If `v ≠ 0` and `W v = r v`, then `r` lies in the complex
+spectrum of `W` (the spectrum of its complexification). -/
+theorem mem_spectrum_of_mulVec_eq_smul [DecidableEq ι] {r : ℝ} {v : ι → ℝ} (hv : v ≠ 0)
+    (hWv : W *ᵥ v = r • v) : (r : ℂ) ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)) := by
   rw [mem_spectrum_iff_det, ← Matrix.exists_mulVec_eq_zero_iff]
-  refine ⟨fun i => (v i : ℂ), fun h => ?_, ?_⟩
-  · obtain ⟨i⟩ := ‹Nonempty ι›
-    have := congrFun h i
-    simp only [Pi.zero_apply, Complex.ofReal_eq_zero] at this
-    exact (hv i).ne' this
+  refine ⟨fun i => (v i : ℂ), fun h => hv (funext fun i => ?_), ?_⟩
+  · have := congrFun h i
+    simpa using this
   · have hmap : W.map Complex.ofReal *ᵥ (fun i => (v i : ℂ)) = fun i => ((W *ᵥ v) i : ℂ) := by
       funext i
       simp [Matrix.mulVec, dotProduct]
