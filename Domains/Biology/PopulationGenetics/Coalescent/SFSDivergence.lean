@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.SFSClassLength
+public import MathlibExt.Probability.WeightLaw
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 
 /-!
@@ -24,7 +25,8 @@ within-tree fraction, nor a law on count vectors from a fixed number of sites.
 
 The analytic domain `Admissible`, the occupation integrals `epochMean`, the class lengths
 `classLength` and the first-wait coefficients `classWeight` are those of `SFSClassLength`,
-which the spectrum-geometry module `PiecewiseSpectra` also builds on.
+which the spectrum-geometry module `PiecewiseSpectra` also builds on. The one-site law is the
+finite law `MathlibExt.Probability.weightLaw` of the normalized class lengths.
 -/
 
 @[expose] public noncomputable section
@@ -47,11 +49,12 @@ total makes every mass zero. No sign of the class lengths is assumed or proved h
 def siteMass (η : ℝ → ℝ) (n : ℕ) (b : Fin (n - 1)) : ℝ :=
   classLength η n (b.val + 1) / totalLength η n
 
-/-- The discrete measure `∑_b ofReal (q_b) • δ_b` on `Fin (n - 1)`, with
-`q_b = siteMass η n b`; `ENNReal.ofReal` sends a negative mass to zero. It is a probability
-measure when `n ≥ 2` and every class length is positive (`isProbabilityMeasure_siteLaw_of_pos`). -/
+/-- The finite law `weightLaw (siteMass η n)`, that is `∑_b ofReal (q_b) • δ_b` on
+`Fin (n - 1)` with `q_b = siteMass η n b`; `ENNReal.ofReal` sends a negative mass to zero. It is
+a probability measure when `n ≥ 2` and every class length is positive
+(`isProbabilityMeasure_siteLaw_of_pos`). -/
 def siteLaw (η : ℝ → ℝ) (n : ℕ) : Measure (Fin (n - 1)) :=
-  ∑ b, ENNReal.ofReal (siteMass η n b) • Measure.dirac b
+  MathlibExt.Probability.weightLaw (siteMass η n)
 
 /-- Summing the site masses gives one whenever the total length is nonzero. -/
 theorem sum_siteMass {η : ℝ → ℝ} {n : ℕ} (h : totalLength η n ≠ 0) :
@@ -64,7 +67,7 @@ theorem sum_siteMass {η : ℝ → ℝ} {n : ℕ} (h : totalLength η n ≠ 0) :
 theorem siteLaw_singleton (η : ℝ → ℝ) (n : ℕ) (b : Fin (n - 1)) :
     siteLaw η n {b} = ENNReal.ofReal (siteMass η n b) := by
   classical
-  simp [siteLaw, Measure.dirac_apply', Set.indicator_apply]
+  simp [siteLaw, MathlibExt.Probability.weightLaw, Measure.dirac_apply', Set.indicator_apply]
 
 /-- For `n ≥ 2`, if every class length `classLength η n (b + 1)` is positive, then
 `siteLaw η n` is a probability measure: no negative mass is clipped. -/
@@ -74,9 +77,7 @@ theorem isProbabilityMeasure_siteLaw_of_pos {η : ℝ → ℝ} {n : ℕ} (hn : 2
   let b : Fin (n - 1) := ⟨0, by omega⟩
   have ht : 0 < totalLength η n := sum_pos' (fun i _ => (hc i).le) ⟨b, mem_univ b, hc b⟩
   have hq (i : Fin (n - 1)) : 0 ≤ siteMass η n i := (div_pos (hc i) ht).le
-  constructor
-  simpa [siteLaw, ← ENNReal.ofReal_sum_of_nonneg (fun i _ => hq i)] using
-    congrArg ENNReal.ofReal (sum_siteMass ht.ne')
+  exact MathlibExt.Probability.isProbabilityMeasure_weightLaw _ hq (sum_siteMass ht.ne')
 
 /-- `classLength η 2 1 = 2 * firstCoalMean η 2`: in a two-leaf tree both branches subtend one
 leaf and last until the first coalescence. -/
