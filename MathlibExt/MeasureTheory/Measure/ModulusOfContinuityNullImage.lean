@@ -3145,20 +3145,12 @@ private lemma modulus_scale_strictMono {ω : ℝ → ℝ} (hm : StrictMonoOn ω 
   intro x hx y hy hxy
   exact mul_lt_mul_of_pos_left (hm hx hy hxy) hc
 
-private lemma modulus_scale_convex {ω : ℝ → ℝ} (hconv : ConvexOn ℝ (Ici 0) ω) {c : ℝ} (hc : 0 ≤ c) :
-    ConvexOn ℝ (Ici 0) (fun r => c * ω r) := by
-  exact hconv.smul hc
-
 private lemma modulus_scale_ratio {d : ℕ} {ω : ℝ → ℝ}
     (hanti : AntitoneOn (fun r => ω r / r ^ d) (Ioi 0)) {c : ℝ} (hc : 0 ≤ c) :
     AntitoneOn (fun r => (c * ω r) / r ^ d) (Ioi 0) := by
   intro x hx y hy hxy
   simp only [mul_div_assoc]
   exact mul_le_mul_of_nonneg_left (hanti hx hy hxy) hc
-
-private lemma inverseRoot_scale {d : ℕ} {ω : ℝ → ℝ} {c r : ℝ} (hc : 0 ≤ c) (hr : 0 ≤ ω r) :
-    inverseRoot d (fun r => c * ω r) r = c ^ (-(d : ℝ)⁻¹) * inverseRoot d ω r := by
-  exact Real.mul_rpow hc hr
 
 private lemma integral_scale_top {d : ℕ} {ω : ℝ → ℝ}
     (hm : StrictMonoOn ω (Ici 0)) (hz : ω 0 = 0) {c : ℝ} (hc : 0 < c)
@@ -3170,7 +3162,10 @@ private lemma integral_scale_top {d : ℕ} {ω : ℝ → ℝ}
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     apply lintegral_congr_ae
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with r hr
-    rw [inverseRoot_scale hc.le (modulus_pos hm hz hr.1).le, ENNReal.ofReal_mul hp.le]
+    have hscale : inverseRoot d (fun r => c * ω r) r =
+        c ^ (-(d : ℝ)⁻¹) * inverseRoot d ω r :=
+      Real.mul_rpow hc.le (modulus_pos hm hz hr.1).le
+    rw [hscale, ENNReal.ofReal_mul hp.le]
   rw [heq,hi,ENNReal.mul_top (ENNReal.ofReal_ne_zero_iff.mpr hp)]
 
 private lemma bounded_modulus_image_null {d : ℕ} (hd : 2 ≤ d) {ω : ℝ → ℝ}
@@ -3188,12 +3183,13 @@ private lemma bounded_modulus_image_null {d : ℕ} (hd : 2 ≤ d) {ω : ℝ → 
   suffices hnull : volume (g '' closure A) = 0 from measure_mono_null hsub hnull
   by_contra hpos
   obtain ⟨c,F,hcpos,hFb,hF⟩ := compact_image_to_interval hA.isCompact_closure hg hmod hpos
+  have hconv' : ConvexOn ℝ (Ici 0) (fun r => c * ω r) := ConvexOn.smul hcpos.le hc
   have hs := interval_embedding_dyadic_summable hd (hct.const_mul c)
-    (modulus_scale_strictMono hm hcpos) (modulus_scale_convex hc hcpos.le) (by simp [hz])
+    (modulus_scale_strictMono hm hcpos) hconv' (by simp [hz])
     (modulus_scale_ratio hanti hcpos.le) hF hFb
   have hint := integral_scale_top hm hz hcpos hi
   have hns := (integral_criterion_iff_series (by omega : 0 < d) (hct.const_mul c)
-    (modulus_scale_strictMono hm hcpos) (modulus_scale_convex hc hcpos.le) (by simp [hz])).mp hint
+    (modulus_scale_strictMono hm hcpos) hconv' (by simp [hz])).mp hint
   exact hns hs
 
 private lemma arbitrary_modulus_image_null {d : ℕ} (hd : 2 ≤ d) {ω : ℝ → ℝ}
