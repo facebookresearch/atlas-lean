@@ -10,6 +10,7 @@ module
 
 import CSLibExt.Computability.Complexity.Karp.SubsetSumDynamicProgramming
 meta import CSLibExt.Computability.Complexity.Karp.SubsetSumDynamicProgramming
+import CSLibExt.Computability.Complexity.Consequences
 import Mathlib.Data.List.Sublists
 
 /-! # Binary SUBSET-SUM: recognition, certificates, and malformed inputs -/
@@ -41,5 +42,14 @@ example : subsetSumDP (encodeSS [0, 4] 0) = true := by rw [eq_enumeration]; deci
 
 -- No target frame is not the same word as the encoded empty, zero-target instance.
 example : SSVerify.decodeSS [] = none ∧ subsetSumDP [] = false := by decide +kernel
+-- One unpaired marker after the target is a truncated item, not an absent item.
+example : subsetSumDP (encodeSS [] 0 ++ [true]) = false := by decide +kernel
+-- A zero bit as a numeral payload is noncanonical: the canonical encoding of zero is empty.
+example : subsetSumDP [true, false, false] = false := by decide +kernel
+
+-- The canonical class consequence uses a machine for the language, not the DP's tick count.
+example (h : subsetSumDP ∈ MetaMathlibExt.ComplexityTheory.P) :
+    MetaMathlibExt.ComplexityTheory.P = MetaMathlibExt.ComplexityTheory.NP :=
+  Cslib.Complexity.NPComplete.P_eq_NP subsetSumDP_npComplete h
 example : subsetSumDP (encodeSS [2, 3, 8, 11] 13) = true := by rw [eq_enumeration]; decide
 example : subsetSumDP (encodeSS [2, 3, 8, 11] 7) = false := by rw [eq_enumeration]; decide

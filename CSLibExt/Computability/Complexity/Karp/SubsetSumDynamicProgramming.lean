@@ -10,7 +10,6 @@ module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.ExactSubsetSum
 public import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # An executable recognizer for binary SUBSET-SUM
@@ -72,13 +71,5 @@ many-one reductions, with the canonical bit encodings and multi-stack machine mo
 theorem subsetSumDP_npComplete : Cslib.Complexity.NPComplete subsetSumDP := by
   rw [subsetSumDP_eq_subsetSumDec]
   exact subsetSumDec_npComplete
-
-/-- A polynomial-time machine for this language would put every language in NP in P.
-No polynomial-time machine or separation is assumed to exist. -/
-theorem np_subset_p_of_subsetSumDP_mem_p (h : subsetSumDP ∈ P) : NP ⊆ P := by
-  intro L hL
-  obtain ⟨f, hf, he⟩ := subsetSumDP_npComplete.2 L hL
-  have hcomp : subsetSumDP ∘ f ∈ P := comp_mem_P h hf
-  exact (show L = subsetSumDP ∘ f from funext he) ▸ hcomp
 
 end Cslib.Complexity.Karp
