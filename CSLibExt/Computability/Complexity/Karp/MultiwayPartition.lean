@@ -1826,13 +1826,11 @@ private theorem pad_correct (x : List Bool) :
     rfl
   have hb : bitDecode (α := MultiwayPartitionInstance) (pad x) =
       (bitDecode (α := List ℕ) x).map (fun as => (0 :: 0 :: as, 2)) := by
-    rw [show pad x = delimit (false :: false :: x) ++ bitEncode (2 : ℕ) from rfl]
-    have hn := bitDecode_bitEncode (2 : ℕ)
-    have ha' := ha (false :: x)
-    have ha₀ := ha x
-    simp only [bitDecode, BitstringEncoding.toEncoding, undelimit_delimit] at hn ha' ha₀ ⊢
-    rw [ha', ha₀, hn]
-    cases (undelimitBlocks x).bind (List.mapM (bitDecode (α := ℕ))) <;> rfl
+    have hn : decodeNat (bitEncode (2 : ℕ)) = 2 := Option.some.inj (bitDecode_bitEncode (2 : ℕ))
+    rw [Verifier.decode_instance, pad, undelimit_delimit, Option.bind_some]
+    dsimp only
+    rw [ha, ha, hn]
+    cases bitDecode (α := List ℕ) x <;> rfl
   simp only [Partition.partitionDec, multiwayPartitionDec, hb]
   cases bitDecode (α := List ℕ) x with
   | none => rfl

@@ -102,24 +102,10 @@ whose only block is $s$ when $s$ is nonempty). Then every block $B$ of $P$ satis
 $|B| < |s|$. -/
 theorem card_lt_of_ne_top (P : Finpartition s) (h_ne_top : P ≠ ⊤)
     {B : Finset α} (hB : B ∈ P.parts) : B.card < s.card := by
-  by_cases hs : s = ⊥
-  · have h_parts_empty : P.parts = ∅ := parts_eq_empty_iff.mpr hs
-    rw [h_parts_empty] at hB
-    exact absurd hB (notMem_empty B)
-  · by_contra h_not_lt
-    have h_le : s.card ≤ B.card := Nat.le_of_not_lt h_not_lt
-    have h_B_sub : B ⊆ s := P.subset hB
-    have h_B_le : B.card ≤ s.card := card_le_card h_B_sub
-    have h_eq_card : B.card = s.card := Nat.le_antisymm h_B_le h_le
-    have h_eq : B = s :=
-      eq_of_subset_of_card_le h_B_sub (le_of_eq h_eq_card.symm)
-    have h_parts_eq : P.parts = {s} := parts_eq_singleton_of_mem_eq_carrier P hB h_eq
-    have h_top_parts : (⊤ : Finpartition s).parts = {s} :=
-      top_parts_eq_singleton_of_ne_bot hs
-    have h_ext : P = ⊤ := by
-      apply Finpartition.ext
-      rw [h_parts_eq, h_top_parts]
-    exact h_ne_top h_ext
+  by_contra h_not_lt
+  have h_le : s.card ≤ B.card := Nat.le_of_not_lt h_not_lt
+  have h_eq : B = s := eq_of_subset_of_card_le (P.subset hB) h_le
+  exact h_ne_top (eq_top_of_mem_eq_s P hB h_eq)
 
 /-- **Recognizing the one-block partition.** If $P$ is a partition of a nonempty finite set
 $s$, then $P$ is the coarsest partition $\top$ of $s$, whose only block is $s$, if and only if
