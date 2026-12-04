@@ -38,7 +38,7 @@ namespace ProbabilityTheory.ProbabilityRaising
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {A B : Set Ω}
 
-private theorem condReal_apply (hA : MeasurableSet A) :
+theorem condReal_apply (hA : MeasurableSet A) :
     (P[|A]).real B = P.real (A ∩ B) / P.real A := by
   simp only [Measure.real, cond_apply hA, ENNReal.toReal_mul, ENNReal.toReal_inv,
     div_eq_inv_mul]

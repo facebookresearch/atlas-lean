@@ -1,6 +1,7 @@
 # Wolstenholme's theorem
 
 - [Carlitz's block harmonic congruence](carlitz-sum-inv-block-ico-eq-zero-of-fiv.md)
+- [Pairing the two halves of a product](prod-ico-pair.md)
 - [Wolstenholme's theorem](wolstenholme.md)
 - [Wolstenholme's congruence for odd powers](wolstenholme-harmonic-power-sum.md)
 - [Coefficients of $(x + 1)^{jp} (x^p + 1)^{n-j}$](coeff-add-one-pow-mul-x-pow-add-one-pow.md)
