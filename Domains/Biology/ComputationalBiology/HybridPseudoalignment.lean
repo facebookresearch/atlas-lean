@@ -122,13 +122,9 @@ private theorem IsInfix.rc {comp : α → α} {x s : List α} (h : x <:+: s) :
     rc comp x <:+: rc comp s :=
   List.reverse_infix.2 (h.map comp)
 
-/-- **`k`-mers of a reverse complement.** For an involutive complement, `x` is a `k`-mer of the
-reverse complement `rc comp s` of `s` exactly when `rc comp x` is a `k`-mer of `s`.
-
-Source: J. N. Alanko, J. Vuohtoniemi, T. Mäklin and S. J. Puglisi, *Themisto: a scalable colored
-k-mer index for sensitive pseudoalignment against hundreds of thousands of bacterial genomes*,
-Bioinformatics 39 (Supplement 1) (2023) i260–i269, Section 3.3. -/
-theorem mem_kmers_rc {comp : α → α} (hc : Function.Involutive comp) {k : ℕ} {s x : List α} :
+-- For an involutive complement, `x` is a `k`-mer of the reverse complement `rc comp s` of `s`
+-- exactly when `rc comp x` is a `k`-mer of `s`.
+private theorem mem_kmers_rc {comp : α → α} (hc : Function.Involutive comp) {k : ℕ} {s x : List α} :
     x ∈ kmers k (rc comp s) ↔ rc comp x ∈ kmers k s := by
   simp only [mem_kmers_iff]
   have hlen : (rc comp x).length = x.length := by simp [rc]
@@ -524,8 +520,7 @@ private theorem isWalkToKey_cons_cons {v u : List α} {p : List (List α)} :
   tauto
 
 /-- **Forward walks to key `k`-mers exist.** From every node `v` of the de Bruijn graph of `D`
-there is a forward walk to a key `k`-mer that starts at `v`: following a sequence through an
-occurrence of `v` reaches a key `k`-mer at the latest at the last `k`-mer of that sequence.
+there is a forward walk to a key `k`-mer that starts at `v`.
 
 Source: J. N. Alanko, J. Vuohtoniemi, T. Mäklin and S. J. Puglisi, *Themisto: a scalable colored
 k-mer index for sensitive pseudoalignment against hundreds of thousands of bacterial genomes*,
@@ -662,7 +657,7 @@ variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing �
 
 Source: J. N. Alanko, J. Vuohtoniemi, T. Mäklin and S. J. Puglisi, *Themisto: a scalable colored
 k-mer index for sensitive pseudoalignment against hundreds of thousands of bacterial genomes*,
-Bioinformatics 39 (Supplement 1) (2023) i260–i269, Section 3.2. -/
+Bioinformatics 39 (Supplement 1) (2023) i260–i269, definitions from Section 3.2. -/
 theorem hitCount_foundKmers {Q : List α} {i : ι} :
     hitCount k D (foundKmers k D Q) i = hitCount k D (kmers k Q) i := by
   simp only [hitCount, foundKmers, List.countP_filter]
@@ -670,8 +665,9 @@ theorem hitCount_foundKmers {Q : List α} {i : ι} :
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_iff_left_iff_imp]
   exact fun hi => ⟨i, hi⟩
 
-/-- **The hybrid method with `τ = 1` is the intersection method.** With threshold `1`, the hybrid
-method reports exactly the references the intersection method reports.
+/-- **The hybrid method with `τ = 1` is the intersection method.** With threshold `1` in a
+linearly ordered field `𝕜` (such as `ℝ`), the hybrid method reports exactly the references the
+intersection method reports.
 
 Source: J. N. Alanko, J. Vuohtoniemi, T. Mäklin and S. J. Puglisi, *Themisto: a scalable colored
 k-mer index for sensitive pseudoalignment against hundreds of thousands of bacterial genomes*,
@@ -700,12 +696,13 @@ theorem setOf_intersectionReports {Q : List α} :
   ext i
   simp [IntersectionReports, foundKmers]
 
-/-- **The hybrid method reports every reference the threshold method reports.** For `τ ≥ 0`,
-ignoring the `k`-mers of `Q` found in no reference never removes a reported reference.
+/-- **The hybrid method reports every reference the threshold method reports.** For a threshold
+`τ ≥ 0` in a linearly ordered field `𝕜` (such as `ℝ`), ignoring the `k`-mers of `Q` found in no
+reference never removes a reported reference.
 
 Source: J. N. Alanko, J. Vuohtoniemi, T. Mäklin and S. J. Puglisi, *Themisto: a scalable colored
 k-mer index for sensitive pseudoalignment against hundreds of thousands of bacterial genomes*,
-Bioinformatics 39 (Supplement 1) (2023) i260–i269, Section 3.2. -/
+Bioinformatics 39 (Supplement 1) (2023) i260–i269, definitions from Section 3.2. -/
 theorem HybridReports.of_thresholdReports {τ : 𝕜} (hτ : 0 ≤ τ) {Q : List α} {i : ι}
     (h : ThresholdReports k D τ Q i) : HybridReports k D τ Q i := by
   unfold HybridReports PresenceAtLeast
