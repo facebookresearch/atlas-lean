@@ -3623,6 +3623,75 @@ class Batches(unittest.TestCase):
                                   "refresh of a batch of main", result.stderr)
                 self.git("reset", "-q", "--hard", "HEAD^")
 
+    def land_head(self, number: int, message: str, text: str = "Documentation update.\n") -> tuple[str, str]:
+        """Land a one-parent pull request that changes README.md, its head's message *message*: (its head, its
+        merge)."""
+        self.git("switch", "-q", "-c", f"topic-{number}")
+        self.write("README.md", text)
+        self.git("add", "README.md")
+        self.git("commit", "-q", "--cleanup=verbatim", "-m", message)
+        head = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}", head)
+        self.bodies[str(number)] = "Graph: none\n"
+        return head, self.git("rev-parse", "HEAD")
+
+    def test_a_claim_is_its_messages_first_line_as_stored(self) -> None:
+        # The review's cases: git's %s joins a message's first paragraph, but a claim is the stored first line alone.
+        claim = "whose message is a refresh's, but its re-check fails"
+        for mode in ("claim then a line", "subject over two lines", "refresh then a line"):
+            with self.subTest(mode=mode):
+                self.setUp()
+                commit, _ = self.batch_on_main()
+                main = self.graph_pr(9, self.cosets)
+                refreshed, _ = self.refresh(commit)
+                subject = batch.refresh_subject(commit, main)
+                if mode == "refresh then a line":
+                    # A refresh's tree and parents, with a line after its subject: refused before it lands, and after.
+                    head = self.git("commit-tree", self.git("rev-parse", f"{refreshed}^{{tree}}"), "-p", commit, "-p",
+                                    main, "-m", subject + "\nContinued on the second line.\n")
+                    result = self.tool("verify", head)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f"{head} is not the refresh of the batch {commit} with main at {main} that refresh "
+                                  "writes: its message differs from the one refresh writes", result.stderr)
+                    self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", head)
+                    merge = self.git("rev-parse", "HEAD")
+                elif mode == "claim then a line":
+                    head, merge = self.land_head(10, subject + "\nExplaining the change on the next line.\n")
+                else:
+                    head, merge = self.land_head(10, subject.replace(" with main at ", "\nwith main at ") + "\n")
+                # git's %s folds the first paragraph: a whole subject when it is split, a longer line when one follows.
+                folded = self.git("log", "-1", "--format=%s", head)
+                self.assertEqual(folded == subject, mode == "subject over two lines")
+                base, verify = self.tool("base"), self.tool("verify", commit)
+                if mode == "subject over two lines":
+                    # No claim: an ordinary pull request, which neither base nor the open batch's verify minds.
+                    self.assertIn("No batch on this branch yet", base.stdout)
+                    self.assertNotIn(claim, base.stderr)
+                    self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+                else:
+                    for result in (base, verify):
+                        self.assertEqual(result.returncode, 1, result.stdout)
+                        self.assertIn(f"{merge} merged {head}, {claim}", result.stderr)
+                self.doCleanups()
+
+    def test_base_rechecks_the_heads_merged_after_the_batch_it_returns(self) -> None:
+        # The review's case: a claim that is no refresh lands while a batch made before it is open, and the batch then
+        # lands. base, make and verify all stop on the claim, though the batch landed after it.
+        commit, through = self.batch_on_main()
+        bad, merge = self.land_head(10, batch.refresh_subject(commit, through) + "\n", "Unrelated docs.\n")
+        refusal = f"{merge} merged {bad}, whose message is a refresh's, but its re-check fails"
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(refusal, result.stderr)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", commit)
+        self.bodies["11"] = "Graph: batch\n"
+        self.merge(12, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_unresolved"))
+        for args in (("base",), ("verify", commit), ("make",)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(refusal, result.stderr)
+
     def test_a_merged_refresh_is_rechecked_once_and_older_ones_not_at_all(self) -> None:
         # The re-check merges whole trees, so make runs it once a refresh, and not for a batch whose range ends before
         # the new one's base.

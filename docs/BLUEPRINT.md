@@ -1036,18 +1036,22 @@ refresh of a refresh, also a digest that the batch and `main` had changed alike
 by the head's own refresh and that `main` changes after it, and a tree other
 than the one the head's own merge into `main` gives: make a new batch then.
 `verify` on the new head checks the batch as before, checks that each refresh
-is exactly what `refresh` writes, computed by the same function, and runs the
-scoped check on the newest refresh, or on its merge into a newer `main`. A
-batch merged through such a refresh counts as merged; `make` and `verify` stop
-on a merged refresh that fails that check, naming its merge, until a maintainer
-resolves it. **Publishing a refresh:** its first parent is the pull request's
-current head, so pushing it to the pull request's branch is a fast-forward that
-needs no force; its second parent is the commit of `main` it merges, so the
-pull request, whose changes GitHub shows from its merge base with `main`, shows
-only the batch's changes and the regenerated digests. Its author and committer
-are whoever runs `refresh`, as for `make`. The comment that `--keys-file` writes
-goes with the push. The push dismisses the approvals: the code owner approves the new head
-once its reviewer has run `verify` on it and read the digests taken from `main`.
+is exactly what `refresh` writes, tree and message, computed by the same
+function, and runs the scoped check on the newest refresh, or on its merge into
+a newer `main`. A batch merged through such a refresh counts as merged. A merged
+head whose message's first line is a refresh's subject, `Refresh the graph-sync
+batch <12 hex> with main at <12 hex>`, but that fails that check stops `base`,
+`make` and `verify`, naming its merge, until a maintainer resolves it, wherever
+it lands after the last batch's `Graph-sync-through:` commit. **Publishing a
+refresh:** its first parent is the pull request's current head, so pushing it
+to the pull request's branch is a fast-forward that needs no force; its second
+parent is the commit of `main` it merges, so the pull request, whose changes
+GitHub shows from its merge base with `main`, shows only the batch's changes and
+the regenerated digests. Push it as `refresh` wrote it: a refresh whose message
+was edited is refused. Its author and committer are whoever runs `refresh`, as
+for `make`. The comment that `--keys-file` writes goes with the push. The push
+dismisses the approvals: the code owner approves the new head once its reviewer
+has run `verify` on it and read the digests taken from `main`.
 
 ### Mathlib-credited pages
 
