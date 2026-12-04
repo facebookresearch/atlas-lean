@@ -328,6 +328,54 @@ theorem isHurwitz_reducedJac {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ)
     rw [e₃]
     linarith
 
+-- The threshold is positive.
+theorem weightThresholdSq_pos {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ) (hω : 0 < P.ω)
+    (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar) (hβbar : 0 < P.βbar) (hf : 0 < slope P μ qbar) :
+    0 < weightThresholdSq P μ qbar := by
+  have hη0 : 0 < P.η := div_pos hω (by linarith)
+  have hη1 : P.η < 1 := by
+    rw [Parameters.η, div_lt_one (by linarith)]; linarith
+  have hβσ : 0 < P.βbar - P.σ := by linarith
+  set k := P.η * (P.βbar - P.σ) with hk
+  set m := P.σ * P.η * (P.βbar - P.σ) / P.βbar ^ 2 with hm
+  set g₁ := P.κ * P.σ / (P.βbar - P.σ) with hg₁
+  set E₀ := P.κ * (P.σ ^ 2 / P.βbar ^ 2) * (P.η / (P.βbar - P.σ) + (1 - P.η) ^ 2 / P.γ)
+    with hE₀
+  set f := slope P μ qbar with hfdef
+  have hk0 : 0 < k := mul_pos hη0 hβσ
+  have hωγ : P.ω + P.γ ≠ 0 := by linarith
+  have iden₂ : E₀ * (k + P.ω) - m * g₁ = P.κ * (P.σ ^ 2 / P.βbar ^ 2) *
+      (P.η * P.ω / (P.βbar - P.σ) + P.η * (P.βbar - P.σ) * (1 - P.η) ^ 2 / P.γ) := by
+    simp only [E₀, k, m, g₁, Parameters.η]
+    field_simp
+    ring
+  have hpos₂ : 0 ≤ E₀ * (k + P.ω) - m * g₁ := by
+    rw [iden₂]; positivity
+  have hm0 : 0 ≤ m * g₁ := by
+    simp only [m, g₁]
+    have e : P.σ * P.η * (P.βbar - P.σ) / P.βbar ^ 2 * (P.κ * P.σ / (P.βbar - P.σ)) =
+        P.κ * P.η * P.σ ^ 2 / P.βbar ^ 2 := by field_simp
+    rw [e]; positivity
+  have hE₀0 : 0 ≤ E₀ := by
+    simp only [E₀]
+    have : 0 ≤ (1 - P.η) ^ 2 / P.γ := by positivity
+    have : 0 ≤ P.η / (P.βbar - P.σ) := by positivity
+    positivity
+  have hc₃₀ : 0 < k * (P.ω + P.γ) + f * E₀ * (k + P.ω) - f * m * g₁ := by
+    have : 0 ≤ f * (E₀ * (k + P.ω) - m * g₁) := mul_nonneg hf.le hpos₂
+    have e : k * (P.ω + P.γ) + f * E₀ * (k + P.ω) - f * m * g₁ =
+        k * (P.ω + P.γ) + f * (E₀ * (k + P.ω) - m * g₁) := by ring
+    rw [e]; positivity
+  have hD₀ : 0 < (k + P.ω) * (k * (P.ω + P.γ) + k + P.ω) + (k + P.ω) + f * E₀ + f * m * g₁ := by
+    have : 0 ≤ f * E₀ := mul_nonneg hf.le hE₀0
+    have : 0 ≤ f * m * g₁ := by rw [mul_assoc]; exact mul_nonneg hf.le hm0
+    positivity
+  have hden : 0 < (1 + k + P.ω) ^ 2 * f * P.κ * k * (P.ω + P.γ) := by
+    have : 0 < P.ω + P.γ := by linarith
+    have : 0 < 1 + k + P.ω := by positivity
+    positivity
+  exact div_pos (mul_pos hc₃₀ hD₀) hden
+
 -- The slope `f` is positive when `β⃗` is not constant: it is a variance over `μ`.
 theorem slope_pos {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hnc : ∃ i j, P.β i ≠ P.β j) :
     0 < slope P μ qbar := by

@@ -383,6 +383,56 @@ theorem exists_mem_simplexInterior_lt_dotProduct [NeZero n] (v : Fin n → ℝ) 
       nlinarith
     nlinarith
 
+-- The equilibrium planner state: if `β⃗ᵢ < β̄ < β⃗ⱼ` for some `i, j`, then
+-- `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` is strictly increasing and takes the value `β̄`.
+theorem exists_qbar_of [NeZero n] {Q : (Fin n → ℝ) → ℝ} (hQ : IsAdmissiblePerturbation Q)
+    (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j) :
+    StrictMono (fun q' : ℝ => P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase)) ∧
+      ∃ qbar : ℝ, P.β ⬝ᵥ choice Q (qbar • P.β + P.payoffBase) = P.βbar := by
+  obtain ⟨i, hi⟩ := hlo
+  obtain ⟨j, hj⟩ := hhi
+  have hmono := strictMono_dotProduct_choice hQ ⟨i, j, by linarith⟩ P.payoffBase
+  refine ⟨hmono, ?_⟩
+  set φ : ℝ → ℝ := fun q' => P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase) with hφ
+  have hφc : Continuous φ :=
+    continuous_const.dotProduct ((continuous_choice hQ).comp
+      (show Continuous fun q' : ℝ => q' • P.β + P.payoffBase by fun_prop))
+  obtain ⟨zp, hzp, hzpb⟩ := exists_mem_simplexInterior_lt_dotProduct P.β hj
+  obtain ⟨zm, hzm, hzmb⟩ := exists_mem_simplexInterior_lt_dotProduct (-P.β) (j := i)
+    (b := -P.βbar) (by simp only [Pi.neg_apply]; linarith)
+  rw [neg_dotProduct] at hzmb
+  obtain ⟨Kp, hKp, -⟩ := dotProduct_choice_bounds hQ P.β P.payoffBase hzp
+  obtain ⟨Km, -, hKm⟩ := dotProduct_choice_bounds hQ P.β P.payoffBase hzm
+  set dp := P.β ⬝ᵥ zp - P.βbar with hdp_def
+  set dm := P.βbar - P.β ⬝ᵥ zm with hdm_def
+  have hdp : 0 < dp := by simp only [dp]; linarith
+  have hdm : 0 < dm := by simp only [dm]; linarith
+  set qp : ℝ := 2 * |Kp| / dp + 1
+  set qm : ℝ := -(2 * |Km| / dm + 1)
+  have hqp : 0 < qp := by positivity
+  have hqm : qm < 0 := by
+    have : 0 ≤ 2 * |Km| / dm := by positivity
+    simp only [qm]; linarith
+  have hφp : P.βbar < φ qp := by
+    have h1 := hKp qp hqp
+    have h2 : Kp / qp < dp := by
+      rw [div_lt_iff₀ hqp]
+      have : dp * qp = 2 * |Kp| + dp := by simp only [qp]; field_simp
+      rw [this]; linarith [le_abs_self Kp, abs_nonneg Kp]
+    simp only [φ]; linarith
+  have hφm : φ qm < P.βbar := by
+    have h1 := hKm qm hqm
+    have h2 : Km / |qm| < dm := by
+      have habs : |qm| = 2 * |Km| / dm + 1 := by
+        rw [abs_of_neg hqm]; simp only [qm]; ring
+      rw [habs, div_lt_iff₀ (by positivity)]
+      have : dm * (2 * |Km| / dm + 1) = 2 * |Km| + dm := by field_simp
+      rw [this]; linarith [le_abs_self Km, abs_nonneg Km]
+    simp only [φ]; linarith
+  have hle : qm ≤ qp := by linarith
+  obtain ⟨qbar, -, hq⟩ := intermediate_value_Icc hle hφc.continuousOn ⟨hφm.le, hφp.le⟩
+  exact ⟨qbar, hq⟩
+
 /-! ### Standing hypotheses and invariants -/
 
 section Convergence
@@ -577,54 +627,11 @@ theorem hasDerivAt_W {t : ℝ} (ht : 0 < t) :
   field_simp
   ring
 
--- The equilibrium planner state: `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` is strictly increasing and takes the
--- value `β̄`.
+-- The equilibrium planner state, under the standing hypotheses.
 theorem exists_qbar :
     StrictMono (fun q' : ℝ => P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase)) ∧
-      ∃ qbar : ℝ, P.β ⬝ᵥ choice Q (qbar • P.β + P.payoffBase) = P.βbar := by
-  obtain ⟨i, hi⟩ := h.hlo
-  obtain ⟨j, hj⟩ := h.hhi
-  have hmono := strictMono_dotProduct_choice h.hQ ⟨i, j, by linarith⟩ P.payoffBase
-  refine ⟨hmono, ?_⟩
-  set φ : ℝ → ℝ := fun q' => P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase) with hφ
-  have hφc : Continuous φ :=
-    continuous_const.dotProduct ((continuous_choice h.hQ).comp
-      (show Continuous fun q' : ℝ => q' • P.β + P.payoffBase by fun_prop))
-  obtain ⟨zp, hzp, hzpb⟩ := exists_mem_simplexInterior_lt_dotProduct P.β hj
-  obtain ⟨zm, hzm, hzmb⟩ := exists_mem_simplexInterior_lt_dotProduct (-P.β) (j := i)
-    (b := -P.βbar) (by simp only [Pi.neg_apply]; linarith)
-  rw [neg_dotProduct] at hzmb
-  obtain ⟨Kp, hKp, -⟩ := dotProduct_choice_bounds h.hQ P.β P.payoffBase hzp
-  obtain ⟨Km, -, hKm⟩ := dotProduct_choice_bounds h.hQ P.β P.payoffBase hzm
-  set dp := P.β ⬝ᵥ zp - P.βbar with hdp_def
-  set dm := P.βbar - P.β ⬝ᵥ zm with hdm_def
-  have hdp : 0 < dp := by simp only [dp]; linarith
-  have hdm : 0 < dm := by simp only [dm]; linarith
-  set qp : ℝ := 2 * |Kp| / dp + 1
-  set qm : ℝ := -(2 * |Km| / dm + 1)
-  have hqp : 0 < qp := by positivity
-  have hqm : qm < 0 := by
-    have : 0 ≤ 2 * |Km| / dm := by positivity
-    simp only [qm]; linarith
-  have hφp : P.βbar < φ qp := by
-    have h1 := hKp qp hqp
-    have h2 : Kp / qp < dp := by
-      rw [div_lt_iff₀ hqp]
-      have : dp * qp = 2 * |Kp| + dp := by simp only [qp]; field_simp
-      rw [this]; linarith [le_abs_self Kp, abs_nonneg Kp]
-    simp only [φ]; linarith
-  have hφm : φ qm < P.βbar := by
-    have h1 := hKm qm hqm
-    have h2 : Km / |qm| < dm := by
-      have habs : |qm| = 2 * |Km| / dm + 1 := by
-        rw [abs_of_neg hqm]; simp only [qm]; ring
-      rw [habs, div_lt_iff₀ (by positivity)]
-      have : dm * (2 * |Km| / dm + 1) = 2 * |Km| + dm := by field_simp
-      rw [this]; linarith [le_abs_self Km, abs_nonneg Km]
-    simp only [φ]; linarith
-  have hle : qm ≤ qp := by linarith
-  obtain ⟨qbar, -, hq⟩ := intermediate_value_Icc hle hφc.continuousOn ⟨hφm.le, hφp.le⟩
-  exact ⟨qbar, hq⟩
+      ∃ qbar : ℝ, P.β ⬝ᵥ choice Q (qbar • P.β + P.payoffBase) = P.βbar :=
+  exists_qbar_of h.hQ h.hlo h.hhi
 
 omit h in
 -- `|log a - log b| ≤ |a - b| / ℓ` for `a, b ≥ ℓ > 0`.
