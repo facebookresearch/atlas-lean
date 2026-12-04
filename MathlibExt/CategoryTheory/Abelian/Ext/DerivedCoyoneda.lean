@@ -15,6 +15,7 @@ module
 
 public import Mathlib.Algebra.Homology.ComplexShape
 public import Mathlib.Algebra.Category.Grp.Kernels
+public import Mathlib.Algebra.Group.Subgroup.Map
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.Homology
 public import Mathlib.Algebra.Homology.ShortComplex.LeftHomology
@@ -149,8 +150,19 @@ noncomputable def cocycleIsKernel :
       rw [hg] at hf
       have h : f ≫ R.cocomplex.d n ((ComplexShape.up ℕ).next n) = 0 := hf
       rwa [hn] at h
-  simpa only [cocycleInclusion, cocyclesObj, hker, AddCommGrpCat.kernelCone] using
-    AddCommGrpCat.kernelIsLimit ((mappedCocomplex X R).sc n).g
+  let e : cocyclesObj X R n ≅
+      AddCommGrpCat.of (((mappedCocomplex X R).sc n).g.hom.ker) :=
+    (AddEquiv.addSubgroupCongr hker).toAddCommGrpIso
+  have he : e.hom ≫ (AddCommGrpCat.kernelCone ((mappedCocomplex X R).sc n).g).ι =
+      cocycleInclusion X R n := by
+    ext c
+    change (AddEquiv.addSubgroupCongr hker c).val = c.val
+    rfl
+  let ef : KernelFork.ofι (cocycleInclusion X R n) (cocycle_wi X R n) ≅
+      AddCommGrpCat.kernelCone ((mappedCocomplex X R).sc n).g :=
+    Fork.ext e he
+  exact IsLimit.ofIsoLimit
+    (AddCommGrpCat.kernelIsLimit ((mappedCocomplex X R).sc n).g) ef
 
 variable [HasExt.{v} C]
 
@@ -483,7 +495,7 @@ noncomputable def gammaCyclesMap {Y' : C} (R' : InjectiveResolution Y')
         refine Subtype.ext ?_
         simp [Preadditive.add_comp] }
 
-omit [HasExt C] in
+omit [HasInjectiveResolutions C] [HasExt C] in
 /-- Let `C` be abelian with hom-set universe `v`, let `X : C`, and let `I,I′` be supplied
 injective resolutions of `Y,Y′`. For a resolution lift `φ : I → I′` over `g : Y → Y′`,
 postcomposition on cocycles commutes with their inclusions into

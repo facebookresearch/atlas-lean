@@ -470,8 +470,9 @@ theorem homSingleShiftHomologyIso_cocycleClassMap (Z : C)
     ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
   have hn' : (ComplexShape.up ℤ).next (q + a) = q + a + 1 :=
     ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
-  let σ := (CochainComplex.ShiftSequence.shiftIso AddCommGrpCat.{v}
-    a q (q + a) (by omega)).app A
+  let σ : (A⟦a⟧).homology q ≅ A.homology (q + a) :=
+    (CochainComplex.ShiftSequence.shiftIso AddCommGrpCat.{v}
+      a q (q + a) (by omega)).app A
   have hτ : ((CochainComplex.shiftShortComplexFunctorIso AddCommGrpCat.{v}
       a q (q + a) (by omega)).hom.app A).τ₂ =
       (A.shiftFunctorObjXIso a q (q + a) rfl).hom := by
@@ -487,9 +488,7 @@ theorem homSingleShiftHomologyIso_cocycleClassMap (Z : C)
     rfl
   rw [hσ] at hp₀
   have hp := congrArg (fun t => t ≫ σ.hom) hp₀
-  simp only [HomologicalComplex.liftCycles, Category.assoc,
-    Iso.inv_hom_id, Category.comp_id] at hp
-  rw [← hτ] at hp
+  simp only [HomologicalComplex.liftCycles, Category.assoc] at hp
   have h := (Category.assoc
     (CochainComplex.HomComplex.cocycleClassMap _ (K⟦a⟧) q)
     (HomologicalComplex.homologyMap (homSingleShiftIso Z K a).inv q)
@@ -523,6 +522,29 @@ theorem homSingleShiftHomologyIso_cocycleClassMap (Z : C)
         (AddCommGrpCat.ofHom (CochainComplex.HomComplex.Cocycle.toCochainAddMonoidHom _ K (q + a)))
         (A.sc (q + a)).g).trans
           ((congrArg (fun morphism => rmap ≫ morphism) hc).trans comp_zero))
+  have hnative : (u ≫ (A.shiftFunctorObjXIso a q (q + a) rfl).hom) ≫
+      (A.sc (q + a)).g = 0 :=
+    (congrArg (fun m => (u ≫ m) ≫ (A.sc (q + a)).g) hτ).symm.trans hinc
+  have hcycles : (A.sc (q + a)).liftCycles
+      (u ≫ (A.shiftFunctorObjXIso a q (q + a) rfl).hom) hnative =
+      (A.sc (q + a)).liftCycles inc hinc := by
+    apply (cancel_mono (A.sc (q + a)).iCycles).1
+    simp only [ShortComplex.liftCycles_i]
+    exact (congrArg (fun m => u ≫ m) hτ).symm
+  have hbridge : (A.sc (q + a)).liftCycles
+      (u ≫ (A.shiftFunctorObjXIso a q (q + a) rfl).hom) hnative ≫
+        A.homologyπ (q + a) =
+      (A.sc (q + a)).liftCycles inc hinc ≫ A.homologyπ (q + a) :=
+    congrArg (fun m => m ≫ A.homologyπ (q + a)) hcycles
+  let c := (A.sc (q + a)).liftCycles
+    (u ≫ (A.shiftFunctorObjXIso a q (q + a) rfl).hom) hnative
+  have hcancel : (c ≫ A.homologyπ (q + a) ≫ σ.inv) ≫ σ.hom =
+      c ≫ A.homologyπ (q + a) :=
+    (congrArg (fun m => m ≫ σ.hom)
+      (Category.assoc c (A.homologyπ (q + a)) σ.inv).symm).trans
+        ((Category.assoc (c ≫ A.homologyπ (q + a)) σ.inv σ.hom).trans
+          ((congrArg (fun m => (c ≫ A.homologyπ (q + a)) ≫ m)
+            σ.inv_hom_id).trans (Category.comp_id _)))
   have hr : rmap ≫ CochainComplex.HomComplex.cocycleClassMap _ K (q + a) =
       (A.sc (q + a)).liftCycles
         (homSingleShiftCycleInclusion Z K a q ≫
@@ -543,7 +565,7 @@ theorem homSingleShiftHomologyIso_cocycleClassMap (Z : C)
     exact (Category.assoc _ _ _).symm.trans (congrArg (fun t => t ≫ A.homologyπ (q + a)) hcy)
   simpa only [homSingleShiftHomologyIso, Iso.trans_hom, Functor.mapIso_hom,
     Iso.symm_hom, HomologicalComplex.homologyFunctor_map, AddCommGrpCat.comp_apply,
-    rmap, R] using! (ConcreteCategory.congr_hom (h.trans hr.symm) z)
+    rmap, R] using! (ConcreteCategory.congr_hom (((h.trans hcancel).trans hbridge).trans hr.symm) z)
 
 
 end CategoryTheory.DerivedCoyoneda
