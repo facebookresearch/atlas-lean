@@ -40,10 +40,14 @@ some assembler does so from coverage `c + ε`.
 * `isOptimalCoverage_optimalCoverage`: for `0 ≤ p ≤ 1` with `p ≠ 1/2`, the optimal coverage is
   `1 / (1 - 2 √(θ (1 - θ)))` with `θ = 2 p (1 - p)`.
 * `exp_neg_halfDivergence`: for `0 < θ < 1`, `exp (-D(1/2 ‖ θ)) = 2 √(θ (1 - θ))`.
+* `optimal_coverage_adjacent_snp`: for `0 ≤ p ≤ 1` with `p ≠ 1/2`, the optimal coverage is
+  `1 / (1 - e^{-D(θ)})`, which is `1` at `p = 0` and `p = 1`, where `D(θ) = ∞`.
 * `not_suffices_half`: at `p = 1/2`, for every coverage `c` and every `ε < 1`, for all large
-  `n`, no assembler reconstructs every haplotype with probability at least `1 - ε`.
-* `optimal_coverage_adjacent_snp`: the coverage `1 / (1 - e^{-D(θ)})` for `0 < p < 1`,
-  `p ≠ 1/2`, the noiseless value `1` at `p = 0`, and the failure at `p = 1/2`.
+  `n`, no assembler reconstructs every haplotype with probability at least `1 - ε`. It is
+  derived here, not the source's.
+
+The noiseless statement of the source's Section II, about exactly `c (n - 1) log (n - 1)`
+reads, is not formalised here.
 
 Source: G. M. Kamath, E. Şaşoğlu, D. Tse, *Optimal haplotype assembly from high-throughput
 mate-pair reads*, arXiv:1502.01975 (2015), Section II (noiseless reads) and Section III
@@ -1022,8 +1026,9 @@ theorem exp_neg_halfDivergence {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) :
 /-- **No finite coverage suffices at `p = 1/2`.** For every coverage `c` and every `ε < 1`,
 for all large `n`, no assembler reconstructs every haplotype with probability at least `1 - ε`.
 
-Source: G. M. Kamath, E. Şaşoğlu, D. Tse, *Optimal haplotype assembly from high-throughput
-mate-pair reads*, arXiv:1502.01975 (2015), Section III, Theorem 3.1. -/
+Derived here, not the source's: G. M. Kamath, E. Şaşoğlu and D. Tse, arXiv:1502.01975 (2015),
+state nothing at `p = 1/2`, where `θ = 1/2`, `D(θ) = 0` and their formula
+`1 / (1 - e^{-D(θ)})` has no finite value. -/
 theorem not_suffices_half (c : ℝ) {ε : ℝ} (hε : ε < 1) :
     ∀ᶠ n in atTop, ¬ Suffices (1 / 2) c n ε := by
   refine eventually_not_suffices (by norm_num) (by norm_num) ?_ hε
@@ -1033,20 +1038,19 @@ theorem not_suffices_half (c : ℝ) {ε : ℝ} (hε : ε < 1) :
   rw [this]
   norm_num
 
-/-- **Optimal coverage for haplotype assembly from adjacent-SNP mate-pairs.** For
-`0 < p < 1` with `p ≠ 1/2`, the optimal coverage is `1 / (1 - e^{-D(θ)})` with
-`θ = 2 p (1 - p)` and `D(θ) = D(1/2 ‖ θ)`; for noiseless reads (`p = 0`) it is `1`; and for
-`p = 1/2`, for every coverage `c` and every `ε` with `0 < ε < 1`, for all large `n`, no
-assembler reconstructs every haplotype with probability at least `1 - ε`.
+/-- **Optimal coverage for haplotype assembly from adjacent-SNP mate-pairs.** For `0 ≤ p ≤ 1`
+with `p ≠ 1/2`, the optimal coverage, for every `ε` with `0 < ε < 1` (`IsOptimalCoverage`), is
+`1 / (1 - e^{-D(θ)})` with `θ = 2 p (1 - p)` and `D(θ) = D(1/2 ‖ θ)` in nats: written with
+`halfDivergence` for `0 < p < 1`, and `1` for `p = 0` and `p = 1`, where `θ = 0`, `D(θ) = ∞`
+and `e^{-D(θ)} = 0` (`halfDivergence` has a junk value at `θ = 0`).
 
 Source: G. M. Kamath, E. Şaşoğlu, D. Tse, *Optimal haplotype assembly from high-throughput
-mate-pair reads*, arXiv:1502.01975 (2015), Section II and Section III, Theorem 3.1. -/
+mate-pair reads*, arXiv:1502.01975 (2015), Section III, Theorem 3.1. -/
 theorem optimal_coverage_adjacent_snp :
     (∀ p : ℝ, 0 < p → p < 1 → p ≠ 1 / 2 →
       IsOptimalCoverage p (1 / (1 - exp (-halfDivergence (theta p))))) ∧
-    IsOptimalCoverage 0 1 ∧
-    ∀ c ε : ℝ, 0 < ε → ε < 1 → ∀ᶠ n in atTop, ¬ Suffices (1 / 2) c n ε := by
-  refine ⟨fun p hp0 hp1 hp => ?_, ?_, fun c ε _ hε => not_suffices_half c hε⟩
+    IsOptimalCoverage 0 1 ∧ IsOptimalCoverage 1 1 := by
+  refine ⟨fun p hp0 hp1 hp => ?_, ?_, ?_⟩
   · have ht0 : 0 < theta p := by
       unfold theta
       have : 0 < 1 - p := by linarith
@@ -1056,6 +1060,9 @@ theorem optimal_coverage_adjacent_snp :
     exact isOptimalCoverage_optimalCoverage hp0.le hp1.le hp
   · have h := isOptimalCoverage_optimalCoverage (p := 0) le_rfl zero_le_one (by norm_num)
     have h1 : optimalCoverage 0 = 1 := by norm_num [optimalCoverage, theta]
+    rwa [h1] at h
+  · have h := isOptimalCoverage_optimalCoverage (p := 1) zero_le_one le_rfl (by norm_num)
+    have h1 : optimalCoverage 1 = 1 := by norm_num [optimalCoverage, theta]
     rwa [h1] at h
 
 end Domains.Biology.ComputationalBiology.HaplotypeAssemblyCoverage
