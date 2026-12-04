@@ -158,22 +158,24 @@ type `k` fixes, starting from `x` (`α`, `β` and `γ` for `k = 0, 1, 2`). -/
 noncomputable def fixationProb (k : Fin 3) (x : State N) : ℝ :=
   limUnder atTop fun n => (transition φ N ^ n) x (vertex N k)
 
-/-- **Up-step probability of a type count.** `upProb φ N k x = ∑_{l ≠ k} p^{kl}(x)`, the total
-weight of the steps from the counts `x` that raise the number of individuals of type `k`; for
-`k = 0` it is `Z⁺ = p^{AB} + p^{AC}`. When `PositiveFitness φ N` holds and `x` is a state, it is
-the probability that one step raises that number (`sum_filter_transition_up`). -/
+/-- **Up-step probability in the three-strategy Moran process.**
+`upProb φ N k x = ∑_{l ≠ k} p^{kl}(x)`, the total weight of the steps from the counts `x` that raise
+the number of individuals of type `k`; for `k = 0` it is `Z⁺ = p^{AB} + p^{AC}`. When
+`PositiveFitness φ N` holds and `x` is a state, it is the probability that one step raises that
+number (`sum_filter_transition_up`). -/
 noncomputable def upProb (k : Fin 3) (x : Fin 3 → ℕ) : ℝ :=
   ∑ l ∈ univ.erase k, replaceProb φ N x k l
 
-/-- **Down-step probability of a type count.** `downProb φ N k x = ∑_{l ≠ k} p^{lk}(x)`, the total
-weight of the steps from the counts `x` that lower the number of individuals of type `k`; for
-`k = 0` it is `Z⁻ = p^{BA} + p^{CA}`. When `PositiveFitness φ N` holds and `x` is a state, it is
-the probability that one step lowers that number (`sum_filter_transition_down`). -/
+/-- **Down-step probability in the three-strategy Moran process.**
+`downProb φ N k x = ∑_{l ≠ k} p^{lk}(x)`, the total weight of the steps from the counts `x` that
+lower the number of individuals of type `k`; for `k = 0` it is `Z⁻ = p^{BA} + p^{CA}`. When
+`PositiveFitness φ N` holds and `x` is a state, it is the probability that one step lowers that
+number (`sum_filter_transition_down`). -/
 noncomputable def downProb (k : Fin 3) (x : Fin 3 → ℕ) : ℝ :=
   ∑ l ∈ univ.erase k, replaceProb φ N x l k
 
-/-- **Positive fitnesses in mixed populations.** The fitness functions `φ` are positive for every
-type present in a state of `N` individuals in which at least two types are present. -/
+/-- **Positive fitnesses of a three-strategy Moran process.** The fitness functions `φ` are positive
+for every type present in a state of `N` individuals in which at least two types are present. -/
 def PositiveFitness : Prop :=
   ∀ x : State N, ∀ k l : Fin 3, k ≠ l → 0 < x.1 k → 0 < x.1 l → 0 < φ k x
 
@@ -633,11 +635,11 @@ theorem fixationProb_of_absent (hN : N ≠ 0) {k : Fin 3} {x : State N} (hx : x.
 
 /-! ### Well-posedness and the maximum principle -/
 
-/-- **Uniqueness of the fixation probabilities.** Let `PositiveFitness φ N` hold, `N ≠ 0`, and
-let `k` be a type. The linear system `u(x) = ∑_y P(x, y) u(y)` at every state `x` other than
-`vertex N k` in which type `k` is present, with `u(vertex N k) = 1` and `u(x) = 0` wherever type `k`
-is absent, has exactly one solution `u`, the fixation probability `fixationProb φ N k` of
-type `k`; here `P = transition φ N`.
+/-- **Uniqueness of the three-strategy Moran fixation probabilities.** Let `PositiveFitness φ N`
+hold, `N ≠ 0`, and let `k` be a type. The linear system `u(x) = ∑_y P(x, y) u(y)` at every state `x`
+other than `vertex N k` in which type `k` is present, with `u(vertex N k) = 1` and `u(x) = 0`
+wherever type `k` is absent, has exactly one solution `u`, the fixation probability
+`fixationProb φ N k` of type `k`; here `P = transition φ N`.
 
 Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
 Theorem 1 (uniqueness of `α`, `β` and `γ`), for this system written on the whole of `Λ_N`; derived
@@ -681,10 +683,10 @@ theorem eq_fixationProb_of_boundary (hφ : PositiveFitness φ N) (k : Fin 3)
   refine ⟨n, vertex N k, ⟨k + 1, vertex_apply_of_ne ?_⟩, hn⟩
   fin_cases k <;> decide
 
-/-- **Interior points of a region of the three-strategy mesh.** A state `x` is an interior point
-of a set `R` of states when all three types are present in `x` and each of its six neighbours on
-the mesh `Λ_N`, the states `x_{k ← l}` (`k ≠ l`) reached when an offspring of type `k` replaces an
-individual of type `l`, lies in `R`; the other states of `R` are its border points. -/
+/-- **Interior points of a region of the three-strategy Moran mesh.** A state `x` is an interior
+point of a set `R` of states when all three types are present in `x` and each of its six neighbours
+on the mesh `Λ_N`, the states `x_{k ← l}` (`k ≠ l`) reached when an offspring of type `k` replaces
+an individual of type `l`, lies in `R`; the other states of `R` are its border points. -/
 def IsMeshInterior (R : Set (State N)) (x : State N) : Prop :=
   (∀ m, 0 < x.1 m) ∧ ∀ k l : Fin 3, k ≠ l → moveTo x k l ∈ R
 
@@ -779,9 +781,9 @@ theorem exists_border_ge (hφ : PositiveFitness φ N) (R : Set (State N)) {u : S
     exact hu y hy hyi) hx
   exact ⟨b, hb, hbi, by linarith⟩
 
-/-- **The three fixation probabilities add up to one.** If `PositiveFitness φ N` holds and
-`N ≠ 0`, then `fixationProb φ N 0 x + fixationProb φ N 1 x + fixationProb φ N 2 x = 1` at every
-state `x`: one of the three types fixes with probability one.
+/-- **The three-strategy Moran fixation probabilities add up to one.** If `PositiveFitness φ N`
+holds and `N ≠ 0`, then `fixationProb φ N 0 x + fixationProb φ N 1 x + fixationProb φ N 2 x = 1` at
+every state `x`: one of the three types fixes with probability one.
 
 Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
 Section 2.3 and the proof of Corollary 1; derived here from `Matrix.eq_of_harmonic`. -/
@@ -1031,11 +1033,11 @@ theorem downProb_eq_mul (x : State N) (k : Fin 3) (hS : totalFitness φ x ≠ 0)
   unfold downProb replaceProb
   rw [← sum_mul, ← sum_div, hs, sub_div, div_self hS]
 
-/-- **The extremizing states of `Z⁺` and `Z⁻` coincide.** If `PositiveFitness φ N` holds, then for
-two states `x`, `y` with the same number of individuals of type `k`,
-`upProb φ N k x ≤ upProb φ N k y` exactly when `downProb φ N k y ≤ downProb φ N k x`. So, among
-the states with a given count of type `k`, the states minimizing `Z⁺` are those maximizing `Z⁻`,
-and the states maximizing `Z⁺` are those minimizing `Z⁻`.
+/-- **Three-strategy Moran extremizers of `Z⁺` and `Z⁻` coincide.** If `PositiveFitness φ N` holds,
+then for two states `x`, `y` with the same number of individuals of type `k`,
+`upProb φ N k x ≤ upProb φ N k y` exactly when `downProb φ N k y ≤ downProb φ N k x`. So, among the
+states with a given count of type `k`, the states minimizing `Z⁺` are those maximizing `Z⁻`, and the
+states maximizing `Z⁺` are those minimizing `Z⁻`.
 
 Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
 Proposition 2, from `Z⁺ = u (N - i) / N` and `Z⁻ = (1 - u) i / N` with `u = i f_{ij} / S_{ij}`. -/
@@ -1083,21 +1085,21 @@ theorem upProb_le_upProb_iff (hφ : PositiveFitness φ N) {k : Fin 3} {x y : Sta
 noncomputable def lowUp (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
   ⨅ x : {x : State N // x.1 k = i}, upProb φ N k x
 
-/-- **Down-steps of the lower comparison chain.** For a type `k` and `i ∈ ℕ`, `lowDown φ N k i` is
-the maximum of `downProb φ N k x` over the states `x` with `x k = i` (for `k = 0`:
-`b_i^low = max_j Z⁻_{ij}`), and `0` when there is no such state. -/
+/-- **Down-steps of the lower three-strategy Moran comparison chain.** For a type `k` and `i ∈ ℕ`,
+`lowDown φ N k i` is the maximum of `downProb φ N k x` over the states `x` with `x k = i` (for
+`k = 0`: `b_i^low = max_j Z⁻_{ij}`), and `0` when there is no such state. -/
 noncomputable def lowDown (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
   ⨆ x : {x : State N // x.1 k = i}, downProb φ N k x
 
-/-- **Up-steps of the upper comparison chain.** For a type `k` and `i ∈ ℕ`, `highUp φ N k i` is
-the maximum of `upProb φ N k x` over the states `x` with `x k = i` (for `k = 0`:
+/-- **Up-steps of the upper three-strategy Moran comparison chain.** For a type `k` and `i ∈ ℕ`,
+`highUp φ N k i` is the maximum of `upProb φ N k x` over the states `x` with `x k = i` (for `k = 0`:
 `a_i^up = max_j Z⁺_{ij}`), and `0` when there is no such state. -/
 noncomputable def highUp (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
   ⨆ x : {x : State N // x.1 k = i}, upProb φ N k x
 
-/-- **Down-steps of the upper comparison chain.** For a type `k` and `i ∈ ℕ`, `highDown φ N k i`
-is the minimum of `downProb φ N k x` over the states `x` with `x k = i` (for `k = 0`:
-`b_i^up = min_j Z⁻_{ij}`), and `0` when there is no such state. -/
+/-- **Down-steps of the upper three-strategy Moran comparison chain.** For a type `k` and `i ∈ ℕ`,
+`highDown φ N k i` is the minimum of `downProb φ N k x` over the states `x` with `x k = i` (for
+`k = 0`: `b_i^up = min_j Z⁻_{ij}`), and `0` when there is no such state. -/
 noncomputable def highDown (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ) (k : Fin 3) (i : ℕ) : ℝ :=
   ⨅ x : {x : State N // x.1 k = i}, downProb φ N k x
 
@@ -1179,12 +1181,12 @@ theorem isAbsorbingChain_comparison (hφ : PositiveFitness φ N) (k : Fin 3) :
   · rw [← hyd]; exact downProb_nonneg hφ k y
   · rw [← hyu, ← hyd]; exact upProb_add_downProb_le_one hφ k y
 
-/-- **Birth–death bounds from the extreme up- and down-step probabilities.** If
-`PositiveFitness φ N` holds and `N ≠ 0`, then for every type `k` and state `x`,
+/-- **Three-strategy Moran bounds by the extreme comparison chains.** If `PositiveFitness φ N` holds
+and `N ≠ 0`, then for every type `k` and state `x`,
 `π^low (x k) ≤ fixationProb φ N k x ≤ π^up (x k)`, where `π^low` and `π^up` are the fixation
 probabilities (`BirthDeathChain.fixationProb`) of the comparison chains
-`(lowUp φ N k, lowDown φ N k)` and `(highUp φ N k, highDown φ N k)`. This holds for every
-population size `N ≥ 1`.
+`(lowUp φ N k, lowDown φ N k)` and `(highUp φ N k, highDown φ N k)`. This holds for every population
+size `N ≥ 1`.
 
 Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
 Theorem 5, for large enough `N`; derived here for every `N ≥ 1`, from
@@ -1249,13 +1251,12 @@ theorem downProb_edgeState (hφ : PositiveFitness φ N) {k l : Fin 3} (hkl : k �
     rw [eq_vertex_of_apply_eq hek, downProb_vertex]
     simp
 
-/-- **The edges of the triangle are two-strategy Moran processes.** Let `PositiveFitness φ N`
-hold, `N ≠ 0`, and let `k`, `l`, `m` be the three types. On the edge where type `m` is absent, the
-fixation probability of type `k` is that of the birth–death chain with up-step probabilities
-`a i = upProb φ N k (edgeState N k l i)` and down-step probabilities
-`b i = downProb φ N k (edgeState N k l i)`, the two-strategy Moran process of the types `k` and
-`l` (`upProb_edgeState`, `downProb_edgeState`), started from the number of individuals of type
-`k`.
+/-- **Edges of the three-strategy Moran triangle are two-strategy processes.** Let
+`PositiveFitness φ N` hold, `N ≠ 0`, and let `k`, `l`, `m` be the three types. On the edge where
+type `m` is absent, the fixation probability of type `k` is that of the birth–death chain with
+up-step probabilities `a i = upProb φ N k (edgeState N k l i)` and down-step probabilities
+`b i = downProb φ N k (edgeState N k l i)`, the two-strategy Moran process of the types `k` and `l`
+(`upProb_edgeState`, `downProb_edgeState`), started from the number of individuals of type `k`.
 
 Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
 (25) and (26); derived here from `BirthDeathChain.IsAbsorbingChain.eq_fixationProb_of_up_pos`. -/
@@ -1358,12 +1359,12 @@ private theorem moran_fractions {ck cl : ℝ} (hk : 0 < ck) (hl : 0 < cl) {N i :
     field_simp
     ring
 
-/-- **Lower bound for frequency-independent fitnesses.** Let the types have constant fitnesses
-`c k > 0`, `N ≠ 0`, and let `l` be a type at least as fit as every type other than `k`:
+/-- **Three-strategy Moran lower bound for constant fitnesses.** Let the types have constant
+fitnesses `c k > 0`, `N ≠ 0`, and let `l` be a type at least as fit as every type other than `k`:
 `c m ≤ c l` for every `m ≠ k`. Then
-`moranFixation (c k / c l) N (x k) ≤ fixationProb (constFitness c) N k x` at every state `x`:
-type `k` fixes at least as often as in a population of `x k` individuals of type `k` and
-`N - x k` of type `l`.
+`moranFixation (c k / c l) N (x k) ≤ fixationProb (constFitness c) N k x` at every state `x`: type
+`k` fixes at least as often as in a population of `x k` individuals of type `k` and `N - x k` of
+type `l`.
 
 Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
 Theorem 4, for `c 0 > c 1 > c 2`; derived here from `bdFixationProb_le_fixationProb` and
@@ -1401,12 +1402,12 @@ theorem moranFixation_le_fixationProb_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 <
   · exact mul_le_mul_of_nonneg_right hfrac (div_nonneg hNk hNpos.le)
   · exact mul_le_mul_of_nonneg_right (by linarith) (div_nonneg hk'.le hNpos.le)
 
-/-- **Upper bound for frequency-independent fitnesses.** Let the types have constant fitnesses
-`c k > 0`, `N ≠ 0`, and let `l` be a type at most as fit as every type other than `k`:
+/-- **Three-strategy Moran upper bound for constant fitnesses.** Let the types have constant
+fitnesses `c k > 0`, `N ≠ 0`, and let `l` be a type at most as fit as every type other than `k`:
 `c l ≤ c m` for every `m ≠ k`. Then
-`fixationProb (constFitness c) N k x ≤ moranFixation (c k / c l) N (x k)` at every state `x`:
-type `k` fixes at most as often as in a population of `x k` individuals of type `k` and
-`N - x k` of type `l`.
+`fixationProb (constFitness c) N k x ≤ moranFixation (c k / c l) N (x k)` at every state `x`: type
+`k` fixes at most as often as in a population of `x k` individuals of type `k` and `N - x k` of type
+`l`.
 
 Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
 Theorem 4, for `c 0 > c 1 > c 2`; derived here from `fixationProb_le_bdFixationProb` and
@@ -1450,8 +1451,8 @@ theorem moranFixation_eq_zpow {r : ℝ} (hr : r ≠ 1) (N i : ℕ) :
     Moran.moranFixation r N i = (1 - r ^ (-(i : ℤ))) / (1 - r ^ (-(N : ℤ))) := by
   simp [Moran.moranFixation, hr, zpow_neg, zpow_natCast, inv_pow]
 
-/-- **Bounds for frequency-independent fitnesses `f > g > h > 0`.** If the types A, B and C have
-the constant fitnesses `f > g > h > 0` and `N ≠ 0`, then at every state `x = (i, j, N - i - j)`
+/-- **Three-strategy Moran bounds for constant fitnesses `f > g > h > 0`.** If the types A, B and C
+have the constant fitnesses `f > g > h > 0` and `N ≠ 0`, then at every state `x = (i, j, N - i - j)`
 
 * `(1 - (f/g)^{-i}) / (1 - (f/g)^{-N}) ≤ α ≤ (1 - (f/h)^{-i}) / (1 - (f/h)^{-N})`,
 * `(1 - (g/f)^{-j}) / (1 - (g/f)^{-N}) ≤ β ≤ (1 - (g/h)^{-j}) / (1 - (g/h)^{-N})`,
@@ -1527,10 +1528,10 @@ theorem one_sub_pow_le_moranFixation {r : ℝ} (hr : 1 < r) (hN : N ≠ 0) (i : 
   rw [Moran.moranFixation, ite_eq_right hr.ne']
   exact le_div_self hnum hden hden1
 
-/-- **The fittest type fixes in large populations.** Let the types A, B and C have the constant
-fitnesses `f > g > h > 0`, and for each population size `N` let `x N` be a state whose fraction
-`(x N) 0 / N` of A individuals tends to `a > 0`. Then, as `N → ∞`, the fixation probability of A
-from `x N` tends to `1`, and those of B and C tend to `0`.
+/-- **The fittest type fixes in large three-strategy Moran populations.** Let the types A, B and C
+have the constant fitnesses `f > g > h > 0`, and for each population size `N` let `x N` be a state
+whose fraction `(x N) 0 / N` of A individuals tends to `a > 0`. Then, as `N → ∞`, the fixation
+probability of A from `x N` tends to `1`, and those of B and C tend to `0`.
 
 Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
 Corollary 1, for the states `([N x], [N y])`; derived here, for any states with these fractions,
@@ -1597,9 +1598,9 @@ noncomputable def payoffFitness (M : Matrix (Fin 3) (Fin 3) ℝ) (w : ℝ) (N : 
     Fin 3 → (Fin 3 → ℕ) → ℝ :=
   fun k x => 1 - w + w * (∑ l, M k l * ((x l : ℝ) - if l = k then 1 else 0)) / ((N : ℝ) - 1)
 
-/-- **Pay-off fitnesses are positive.** If all pay-offs `M k l` are positive and `0 ≤ w ≤ 1`, the
-pay-off fitnesses satisfy `PositiveFitness (payoffFitness M w N) N`: every type present in a mixed
-state has positive fitness.
+/-- **Three-strategy Moran pay-off fitnesses are positive.** If all pay-offs `M k l` are positive
+and `0 ≤ w ≤ 1`, the pay-off fitnesses satisfy `PositiveFitness (payoffFitness M w N) N`: every type
+present in a mixed state has positive fitness.
 
 Source: derived here. -/
 theorem positiveFitness_payoff {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : ∀ k l, 0 < M k l) {w : ℝ}
