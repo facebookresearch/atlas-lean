@@ -2,6 +2,8 @@
 
 Homological algebra studies abelian categories through projective resolutions and the derived functors they define, such as Tor, together with their additivity.
 
+## Further constructions and comparisons
+
 - [Complexes and homology](complexes-and-homology/README.md)
 - [Homotopy and derived categories](homotopy-and-derived-categories/README.md)
 - [Resolutions and derived functors](resolutions-and-derived-functors/README.md)
@@ -62,7 +64,6 @@ Homological algebra studies abelian categories through projective resolutions an
 - [Addition of degree-one co-Leibniz cochains](dg-total-co-leibniz-combination.md)
 - [Addition of degree-one Leibniz cochains](dg-total-leibniz-combination.md)
 
-## Further constructions and comparisons
 
 - [Tensor triangulated categories](tensor-triangulated-categories/README.md)
 
