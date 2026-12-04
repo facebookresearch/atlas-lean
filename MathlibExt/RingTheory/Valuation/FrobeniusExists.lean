@@ -154,36 +154,50 @@ private theorem smul_eq_of_smul_center_eq {q : ℕ} (hq : q.Prime) {A : Valuatio
   · exact le_of_forall_notMem_nonunits hq hgA fun s hs => fun h => hs ((key s).mpr h)
   · exact le_of_forall_notMem_nonunits hq hA fun s hs => fun h => hs ((key s).mp h)
 
-private theorem exists_frobenius_algEquiv {q : ℕ} (hq : q.Prime) {A : ValuationSubring ℚ̄}
-    [(center A).LiesOver (Ideal.span {(q : ℤ)})] :
-    ∃ f : (ℤ̄ ⧸ center A) ≃ₐ[ℤ ⧸ Ideal.span {(q : ℤ)}] (ℤ̄ ⧸ center A),
-      ∀ b : ℤ̄, f (Ideal.Quotient.mk (center A) b) = (Ideal.Quotient.mk (center A) b) ^ q := by
+end ValuationSubring.FrobeniusExistsAux
+
+namespace AlgebraicClosure
+
+local notation "ℚ̄" => AlgebraicClosure ℚ
+
+local notation "ℤ̄" => integralClosure ℤ (AlgebraicClosure ℚ)
+
+-- The Frobenius `x ↦ x ^ q` is an automorphism over `𝔽_q` of `ℤ̄ ⧸ Q`, for a prime `Q` of the
+-- integral closure `ℤ̄` of `ℤ` in `ℚ̄` lying over a rational prime `q`.
+-- (Generalized from the center of a valuation subring to any such prime, and made public.)
+public theorem exists_algEquiv_quotient_frobenius {q : ℕ} (hq : q.Prime)
+    (Q : Ideal (ℤ̄)) [Q.IsPrime]
+    [Q.LiesOver (Ideal.span {(q : ℤ)})] :
+    ∃ f : (ℤ̄ ⧸ Q) ≃ₐ[ℤ ⧸ Ideal.span {(q : ℤ)}]
+        (ℤ̄ ⧸ Q),
+      ∀ b : ℤ̄,
+        f (Ideal.Quotient.mk Q b) = (Ideal.Quotient.mk Q b) ^ q := by
   classical
   have : Fact q.Prime := ⟨hq⟩
-  have hqmem : ((q : ℤ) : ℤ̄) ∈ center A := by
-    have := (Ideal.mem_of_liesOver (center A) (Ideal.span {(q : ℤ)}) (q : ℤ)).mp
+  have hqmem : ((q : ℤ) : ℤ̄) ∈ Q := by
+    have := (Ideal.mem_of_liesOver Q (Ideal.span {(q : ℤ)}) (q : ℤ)).mp
       (Ideal.mem_span_singleton_self _)
     simpa using this
-  have : CharP (ℤ̄ ⧸ center A) q := by
+  have : CharP (ℤ̄ ⧸ Q) q := by
     rw [CharP.charP_iff_prime_eq_zero hq]
-    have : ((q : ℕ) : ℤ̄ ⧸ center A) = Ideal.Quotient.mk (center A) ((q : ℤ) : ℤ̄) := by
+    have : ((q : ℕ) : ℤ̄ ⧸ Q) = Ideal.Quotient.mk Q ((q : ℤ) : ℤ̄) := by
       simp
     rw [this]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hqmem
-  let fr : (ℤ̄ ⧸ center A) →+* (ℤ̄ ⧸ center A) := frobenius (ℤ̄ ⧸ center A) q
-  let fa : (ℤ̄ ⧸ center A) →ₐ[ℤ ⧸ Ideal.span {(q : ℤ)}] (ℤ̄ ⧸ center A) :=
+  let fr : (ℤ̄ ⧸ Q) →+* (ℤ̄ ⧸ Q) := frobenius (ℤ̄ ⧸ Q) q
+  let fa : (ℤ̄ ⧸ Q) →ₐ[ℤ ⧸ Ideal.span {(q : ℤ)}] (ℤ̄ ⧸ Q) :=
     { fr with
       commutes' := fun r => by
         obtain ⟨n, rfl⟩ := Ideal.Quotient.mk_surjective r
         rw [Ideal.Quotient.algebraMap_mk_of_liesOver]
-        change fr (Ideal.Quotient.mk (center A) (algebraMap ℤ ℤ̄ n)) =
-          Ideal.Quotient.mk (center A) (algebraMap ℤ ℤ̄ n)
+        change fr (Ideal.Quotient.mk Q (algebraMap ℤ ℤ̄ n)) =
+          Ideal.Quotient.mk Q (algebraMap ℤ ℤ̄ n)
         rw [eq_intCast, map_intCast, map_intCast] }
   have fa_apply : ∀ y, fa y = y ^ q := fun y => rfl
   have hinj : Function.Injective fa := by
     intro y₁ y₂ h
     rw [fa_apply, fa_apply] at h
-    exact frobenius_inj (ℤ̄ ⧸ center A) q h
+    exact frobenius_inj (ℤ̄ ⧸ Q) q h
   have hsurj : Function.Surjective fa := by
     intro y
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
@@ -191,23 +205,20 @@ private theorem exists_frobenius_algEquiv {q : ℕ} (hq : q.Prime) {A : Valuatio
     have hcint : IsIntegral ℤ c := by
       refine IsIntegral.of_pow hq.pos ?_
       rw [hc]; exact b.2
-    refine ⟨Ideal.Quotient.mk (center A) ⟨c, hcint⟩, ?_⟩
+    refine ⟨Ideal.Quotient.mk Q ⟨c, hcint⟩, ?_⟩
     rw [fa_apply, ← map_pow]
     congr 1
     exact Subtype.ext hc
   exact ⟨AlgEquiv.ofBijective fa ⟨hinj, hsurj⟩, fun b => rfl⟩
 
-end ValuationSubring.FrobeniusExistsAux
-
-namespace ValuationSubring
-
-open FrobeniusExistsAux
-
-/-- Every valuation subring of `AlgebraicClosure ℚ` lying over a rational
-prime `q` admits an automorphism over `ℚ` that is Frobenius at `q` for it. -/
-public theorem exists_isFrobeniusAt_of_liesOverPrime {q : ℕ} (hq : q.Prime)
-    (A : ValuationSubring (AlgebraicClosure ℚ)) (hA : A.LiesOverPrime q) :
-    ∃ φ : (AlgebraicClosure ℚ) ≃ₐ[ℚ] (AlgebraicClosure ℚ), A.IsFrobeniusAt φ q := by
+-- `Gal(ℚ̄/ℚ)` acts continuously on `ℤ̄` (with the discrete topology) with invariants `ℤ`, so the
+-- stabilizer of a prime `Q` of `ℤ̄` over `q` surjects onto `Aut((ℤ̄ ⧸ Q)/(ℤ ⧸ q))`.
+-- (Extracted from the proof of `ValuationSubring.exists_isFrobeniusAt_of_liesOverPrime`.)
+public theorem stabilizerHom_surjective_rat (q : ℕ)
+    (Q : Ideal (integralClosure ℤ (AlgebraicClosure ℚ))) [Q.IsPrime]
+    [Q.LiesOver (Ideal.span {(q : ℤ)})] :
+    Function.Surjective (Ideal.Quotient.stabilizerHom Q (Ideal.span {(q : ℤ)})
+      (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)) := by
   classical
   have : IsGalois ℚ (AlgebraicClosure ℚ) := by
     have h : @IsGalois ℚ _ (AlgebraicClosure ℚ) _ (AlgebraicClosure.instAlgebra ℚ) :=
@@ -253,10 +264,24 @@ public theorem exists_isFrobeniusAt_of_liesOverPrime {q : ℕ} (hq : q.Prime)
       integralClosure ℤ (AlgebraicClosure ℚ)) : AlgebraicClosure ℚ) = b
     rw [← hr, ← hn]
     simp⟩
+  exact Ideal.Quotient.stabilizerHom_surjective_of_profinite
+    (G := AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) (Ideal.span {(q : ℤ)}) Q
+
+end AlgebraicClosure
+
+namespace ValuationSubring
+
+open FrobeniusExistsAux
+
+/-- Every valuation subring of `AlgebraicClosure ℚ` lying over a rational
+prime `q` admits an automorphism over `ℚ` that is Frobenius at `q` for it. -/
+public theorem exists_isFrobeniusAt_of_liesOverPrime {q : ℕ} (hq : q.Prime)
+    (A : ValuationSubring (AlgebraicClosure ℚ)) (hA : A.LiesOverPrime q) :
+    ∃ φ : (AlgebraicClosure ℚ) ≃ₐ[ℚ] (AlgebraicClosure ℚ), A.IsFrobeniusAt φ q := by
+  classical
   have : (center A).LiesOver (Ideal.span {(q : ℤ)}) := ⟨(center_under hq hA).symm⟩
-  obtain ⟨f, hf⟩ := exists_frobenius_algEquiv (A := A) hq
-  obtain ⟨g, hg⟩ := Ideal.Quotient.stabilizerHom_surjective_of_profinite
-    (G := AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) (Ideal.span {(q : ℤ)}) (center A) f
+  obtain ⟨f, hf⟩ := AlgebraicClosure.exists_algEquiv_quotient_frobenius hq (center A)
+  obtain ⟨g, hg⟩ := AlgebraicClosure.stabilizerHom_surjective_rat q (center A) f
   have hgQ : (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • center A = center A := g.2
   have hgA : (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) • A = A :=
     smul_eq_of_smul_center_eq hq hA hgQ
