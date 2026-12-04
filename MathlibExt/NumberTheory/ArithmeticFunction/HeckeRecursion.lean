@@ -21,7 +21,7 @@ A normalized arithmetic function satisfying the Hecke recursion at every prime i
 multiplicative. If the correction factors come from a multiplicative monoid homomorphism,
 the product at arbitrary positive arguments is a sum over their common divisors.
 
-The proofs are adapted from the Formal-Math repository's formalization of Nicolas Templier,
+The proofs are adapted from an earlier formalization of Nicolas Templier,
 *Large values of modular forms* (2013), arXiv:1207.6134v4.
 -/
 

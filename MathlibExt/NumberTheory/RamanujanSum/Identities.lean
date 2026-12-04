@@ -17,7 +17,7 @@ We evaluate the sum of the primitive complex roots of unity and derive its Raman
 counterpart. We also prove invariance under multiplication by a unit, the divisor evaluation,
 the gcd bound, and the sum of squared norms over a complete residue system.
 
-The proofs are adapted from the Formal-Math repository's finite Fourier formalization of Fan Ge's
+The proofs are adapted from an earlier finite Fourier formalization of Fan Ge's
 index-conjecture result, *Solution to the index conjecture in zero-sum theory* (2020).
 -/
 

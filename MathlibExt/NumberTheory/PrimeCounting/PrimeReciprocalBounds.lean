@@ -22,7 +22,7 @@ sum on a dyadic interval, and hence estimates for initial sums and for real inte
 For short integer intervals, a binomial coefficient gives a bound that depends on the
 interval length.
 
-The proofs are adapted from the Formal-Math repository's formalization of A. Granville,
+The proofs are adapted from an earlier formalization of A. Granville,
 D. Koukoulopoulos, and K. Matomäki, *When the sieve works* (2012), arXiv:1205.0413.
 -/
 

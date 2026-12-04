@@ -17,7 +17,7 @@ import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 /-!
 # Quantitative Arrow stability
 
-Copied from the Formal-Math repository's formalization of Elchanan Mossel's paper
+Copied from an earlier formalization of Elchanan Mossel's paper
 *A Quantitative Arrow Theorem* (arXiv:0903.2574v4),
 `FormalizedPapers/Probability/Mossel2009/QuantitativeArrow/Stability.lean`.
 -/

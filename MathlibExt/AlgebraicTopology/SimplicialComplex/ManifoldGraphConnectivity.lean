@@ -17,7 +17,7 @@ import all MathlibExt.AlgebraicTopology.SimplicialComplex.ManifoldGraphConnectiv
 /-!
 # Vertex connectivity of a normal simplicial pseudomanifold
 
-The rank-two connectivity lemmas and Theorem 1.1, promoted from the Formal-Math repository's
+The rank-two connectivity lemmas and Theorem 1.1, promoted from an earlier
 FormalizedPapers formalization of Anders Björner and Kathrin Vorwerk,
 *On the connectivity of manifold graphs*, arXiv:1207.5381v3.
 

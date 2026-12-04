@@ -14,7 +14,7 @@ public import Mathlib.Data.Nat.Log
 # The natural-number iterated logarithm
 
 `Nat.iteratedLog b n` counts how many applications of the floor logarithm `Nat.log b` take `n`
-to at most one. The base-two definition and bounds were promoted from the Formal-Math repository's FormalizedPapers
+to at most one. The base-two definition and bounds were promoted from an earlier FormalizedPapers
 formalization of Balliu et al., *Asynchronous Fault-Tolerant Distributed Proper Coloring of
 Graphs* (arXiv:2408.10971).
 -/

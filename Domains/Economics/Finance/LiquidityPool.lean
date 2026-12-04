@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring.RingNF
 A two-asset liquidity pool specifies states, legal trades and trader payoffs. It develops
 the no-arbitrage price band for a proportional fee, the optimality of greedy trades,
 and deterministic volume and profit-and-loss comparisons over a finite sequence of blocks.
-The model and proofs come from the Formal-Math repository's formalization of Alan Guo's paper
+The model and proofs come from an earlier formalization of Alan Guo's paper
 *Invariance properties of maximal extractable value* (arXiv:2304.11010),
 `FormalizedPapers/Probability/Guo2023/MEVInvariance/Basic.lean` and
 `FormalizedPapers/Probability/Guo2023/MEVInvariance/Main.lean`.

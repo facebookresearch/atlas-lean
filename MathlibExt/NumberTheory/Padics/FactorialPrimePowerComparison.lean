@@ -16,13 +16,13 @@ import Mathlib.Tactic.NormNum.Prime
 /-!
 # Comparing prime-power divisors of factorials
 
-The proofs are adapted from the Formal-Math repository's formalization of D. Levy,
+The proofs are adapted from an earlier formalization of D. Levy,
 *On the sizes of the maximal prime powers divisors of factorials* (2026), arXiv:2601.03414v3.
 
 Levy proved eventual dominance for each smaller prime uniformly over all larger
 primes, the corollary for the prime 2, and the sharp threshold for twin primes.
 The explicit cutoff for arbitrary ordered prime pairs and the exact bad-set
-characterization are extensions proved in the Formal-Math repository formalization.
+characterization are extensions proved in an earlier formalization.
 -/
 
 public section

@@ -18,7 +18,7 @@ the elements of that complement and its `numericalSemigroupMultiplicity` is its 
 Its integer-valued Frobenius number is its greatest gap, with value `-1` for the full
 submonoid. At natural numbers it agrees with Mathlib's `FrobeniusNumber` predicate.
 
-Adapted from the Formal-Math repository's formalization of M. A. Moreno-Frías and J. C. Rosales,
+Adapted from an earlier formalization of M. A. Moreno-Frías and J. C. Rosales,
 *The ratio-covariety of numerical semigroups with fixed multiplicity and Frobenius number*
 (2023), arXiv:2305.02070.
 -/

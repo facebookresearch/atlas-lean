@@ -17,7 +17,7 @@ For a nonzero modulus, the sum of the Möbius function over common divisors
 is the coprimality indicator. Summing over a finite set counts the elements
 coprime to the modulus by inclusion–exclusion.
 
-The proofs are adapted from the Formal-Math repository's formalization of O. Baraskar and
+The proofs are adapted from an earlier formalization of O. Baraskar and
 I. Vukusic, “Bounds for Sets of Remainders,” Journal of Integer Sequences 29
 (2026), Article 26.1.4.
 -/

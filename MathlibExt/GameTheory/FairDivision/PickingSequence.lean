@@ -21,7 +21,7 @@ remaining good, using a fixed priority to resolve ties. The prefix counts charac
 every run for nonnegative additive valuations produces a weighted envy-free allocation with
 parameters `x` and `1 - x`.
 
-The characterization and proof are promoted from the Formal-Math repository's FormalizedPapers
+The characterization and proof are promoted from an earlier FormalizedPapers
 formalization of Chakraborty, Segal-Halevi and Suksompong,
 *Weighted fairness notions for indivisible items revisited*, Theorem 3.4.
 -/

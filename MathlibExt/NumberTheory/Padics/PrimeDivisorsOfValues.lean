@@ -19,7 +19,7 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Prime divisors and p-adic roots of integer polynomials
 
-The proofs are adapted from the Formal-Math repository's formalization of Bo-Hae Im and Michael Larsen,
+The proofs are adapted from an earlier formalization of Bo-Hae Im and Michael Larsen,
 *Open conditions for infinite multiplicity eigenvalues on elliptic curves* (2005), arXiv:math/0503156v1.
 -/
 

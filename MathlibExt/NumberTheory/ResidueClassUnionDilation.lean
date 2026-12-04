@@ -21,7 +21,7 @@ import Mathlib.Data.ZMod.Basic
 In one period of a finite family of residue classes, multiplying the residues by zero
 minimizes the size of their union, and multiplying them by a unit maximizes it.
 
-The proof is adapted from the Formal-Math repository's formalization of Omkar Baraskar, Prashant Gokhale,
+The proof is adapted from an earlier formalization of Omkar Baraskar, Prashant Gokhale,
 Sarvagya Jain, and Adam Kieżun, *Asymptotic Behavior of Iterated Sets of Remainders* (2026),
 arXiv:2609.24412v1, Lemma 4.1.
 -/
