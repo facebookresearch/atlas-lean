@@ -121,6 +121,15 @@ private theorem post_move (b : Joint Acts) (h : History Acts) :
     value_after_prescription]
   cases hb : b false <;> norm_num [investment, policy, hb]
 
+-- Both players originally play false at the root and true thereafter. Only player false
+-- switches to the opposite plan, both at the root and after the resulting first move.
+example :
+    let σ : Policy Acts := fun h _ => !h.isEmpty
+    let τ := deviate σ false (fun h => h.isEmpty)
+    let h := historyAt τ [] 1
+    τ [] false = true ∧ τ [] true = false ∧ τ h false = false ∧ τ h true = true :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
 -- Investing costs one today. It is profitable only because the opponent pays five tomorrow.
 example : ¬ IsSubgamePerfect investment (1 / 2) policy := by
   intro hs
