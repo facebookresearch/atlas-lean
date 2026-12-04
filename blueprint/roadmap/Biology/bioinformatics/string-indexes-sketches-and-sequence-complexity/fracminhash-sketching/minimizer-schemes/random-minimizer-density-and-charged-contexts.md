@@ -6,13 +6,17 @@ A **context** is a string of length $w + k$, i.e. two consecutive windows (equiv
 
 **Lemma (charged contexts).** A context is charged if and only if the minimizer picks the first $k$-mer of the first window or the last $k$-mer of the last window.
 
-Because selections can only move forward, counting selected positions in a string is the same as counting its charged contexts, so the density equals the probability that a uniformly random context $c \in \Sigma^{w+k}$ is charged.
+Because selections can only move forward, the number of selected positions in a string with at least one window is $1$ plus the number of its charged contexts, so the density equals the probability that a uniformly random context $c \in \Sigma^{w+k}$ is charged.
 
 **Theorem (density of random minimizers).** If $k > (3 + \epsilon) \log_\sigma (w + 1)$ for some fixed $\epsilon > 0$, the expected density of a random minimizer, over both the random string and the random order, is
 
 $$\frac{2}{w + 1} + o\!\left(\frac{1}{w}\right) \qquad (w \to \infty).$$
 
 This recovers, without the earlier heuristic independence assumptions on the string, the classical estimate $2/(w+1)$ for winnowing and minimizer schemes.
+
+## Remarks
+
+Zheng, Kingsford and Marçais write that "counting picked $k$-mers in a string is equivalent to counting charged contexts (in other words, only charged contexts contribute to the density)" (Section 2.1). Read as an equality of the two counts, this fails by one, see the Expansion; their conclusion is that the density equals the probability that a uniformly random context is charged.
 
 ## Expansion
 
@@ -21,6 +25,8 @@ This recovers, without the earlier heuristic independence assumptions on the str
 *Theorem.* Let $I(c)$ be the event that the $w + 1$ $k$-mers of $c$ are not all distinct. Under the stated growth of $k$, a random context has $P(I(c)) = o(1/w)$. If all $k$-mers are distinct, then under a uniformly random order each of the $w + 1$ $k$-mers is the minimum with probability exactly $1/(w+1)$; by the lemma the context is charged exactly when the minimum is the first or the last $k$-mer, two disjoint events, so $P_O(c \text{ charged} \mid \overline{I(c)}) = 2/(w+1)$. Hence
 
 $$\Big(1 - o(1/w)\Big)\frac{2}{w+1} \le P_{c,O}(c \text{ charged}) \le P(I(c)) + \frac{2}{w+1} = \frac{2}{w+1} + o(1/w).$$
+
+Derived here, not stated in the source: in a string with at least one window, the positions picked by consecutive windows never decrease, since a window's pick is still the smallest $k$-mer of the next window unless it has left it or the new last $k$-mer is smaller. So a context is charged exactly when its last window picks a position to the right of every earlier pick, a position no earlier window selected, and an uncharged context selects nothing new. The selected positions are therefore the first window's pick and one new position for each charged context: their number is $1$ plus the number of charged contexts. For $w = 2$, $k = 1$, the dictionary order and $S = 010$, the windows $01$ and $10$ pick positions $0$ and $2$, so two positions are selected, while the only context, $010$, is the one charged context. The extra $1$ does not affect the density: in a uniformly random string of length $n \ge w + k$, each of the $n - w - k + 1$ contexts is uniformly random, so the expected fraction of selected positions is $\bigl(1 + (n - w - k + 1)\,p\bigr)/(n - k + 1)$, with $p$ the probability that a uniformly random context is charged, and this tends to $p$ as $n \to \infty$.
 
 ## Sources
 
