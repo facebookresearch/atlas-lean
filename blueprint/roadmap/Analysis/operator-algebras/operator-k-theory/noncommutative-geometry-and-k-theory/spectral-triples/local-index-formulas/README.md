@@ -10,3 +10,5 @@ Source-grounded spectral-calculus definitions and operator-zeta results.
 ## Further results
 
 - [Residue cocycles](residue-cocycles/README.md)
+
+- [Dirac insertion and scaling](dirac-insertion-and-scaling/README.md)
