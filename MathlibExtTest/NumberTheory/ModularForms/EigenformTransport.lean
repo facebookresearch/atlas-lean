@@ -15,7 +15,7 @@ open CongruenceSubgroup ModularFormClass MetaMathlibExt.DeligneSerre67
 /-- The `q`-coefficients of a difference of modular forms on `Γ₁(5)`. -/
 example (f g : ModularForm (Gamma1 5) 2) (n : ℕ) :
     qCoeff ⇑(f - g) n = qCoeff f n - qCoeff g n :=
-  qCoeff_sub f g n
+  MetaMathlibExt.DeligneSerre67.qCoeff_sub f g n
 
 /-- `qCoeffLin` evaluates the `q`-coefficients. -/
 example (f : ModularForm (Gamma1 5) 2) (n : Fin 3) : qCoeffLin 5 2 3 f n = qCoeff f n := rfl
