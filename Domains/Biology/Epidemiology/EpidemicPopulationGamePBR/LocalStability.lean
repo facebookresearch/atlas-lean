@@ -18,6 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Local exponential stability of the SIRS epidemic population game under the logit rule
@@ -327,6 +328,334 @@ theorem isHurwitz_reducedJac {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ)
     rw [e₃]
     linarith
 
+-- The slope `f` is positive when `β⃗` is not constant: it is a variance over `μ`.
+theorem slope_pos {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hnc : ∃ i j, P.β i ≠ P.β j) :
+    0 < slope P μ qbar := by
+  set s := Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) with hsdef
+  have hs : ∀ i, 0 < s i := Real.softmax_pos _
+  have hs1 : ∑ i, s i = 1 := Real.sum_softmax _
+  set mβ := ∑ i, P.β i * s i with hmβ
+  have hvar : ∑ i, P.β i ^ 2 * s i - mβ ^ 2 = ∑ i, s i * (P.β i - mβ) ^ 2 := by
+    have e : ∑ i, s i * (P.β i - mβ) ^ 2 =
+        ∑ i, P.β i ^ 2 * s i - 2 * mβ * ∑ i, P.β i * s i + mβ ^ 2 * ∑ i, s i := by
+      have h : ∀ i, s i * (P.β i - mβ) ^ 2 =
+          P.β i ^ 2 * s i - 2 * mβ * (P.β i * s i) + mβ ^ 2 * s i := fun i => by ring
+      simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    rw [e, hs1]; ring
+  obtain ⟨i, j, hij⟩ := hnc
+  obtain ⟨l, hl⟩ : ∃ l, P.β l ≠ mβ := by
+    by_contra h
+    push Not at h
+    exact hij (by rw [h i, h j])
+  have hl' : 0 < (P.β l - mβ) ^ 2 := by
+    have := sub_ne_zero.2 hl
+    positivity
+  have hpos : 0 < ∑ i, s i * (P.β i - mβ) ^ 2 :=
+    Finset.sum_pos' (fun i _ => mul_nonneg (hs i).le (sq_nonneg _))
+      ⟨l, Finset.mem_univ _, mul_pos (hs l) hl'⟩
+  have e : slope P μ qbar = (∑ i, P.β i ^ 2 * s i - mβ ^ 2) / μ := rfl
+  rw [e, hvar]
+  exact div_pos hpos hμ
+
 end Reduced
+
+/-! ### Local exponential stability -/
+
+-- A curve with right derivatives on `[0, ∞)` extended linearly to negative times has
+-- two-sided derivatives on `[0, ∞)`.
+theorem hasDerivAt_extend {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {X F : ℝ → E}
+    (hX : ∀ t, 0 ≤ t → HasDerivWithinAt X (F t) (Ici 0) t) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (fun s => if 0 ≤ s then X s else X 0 + s • F 0) (F t) t := by
+  rcases ht.eq_or_lt with h0 | hpos
+  · subst h0
+    have h1 : HasDerivWithinAt (fun s => if 0 ≤ s then X s else X 0 + s • F 0) (F 0) (Ici 0) 0 :=
+      (hX 0 le_rfl).congr (fun s hs => if_pos hs) (if_pos le_rfl)
+    have hlin : HasDerivAt (fun s : ℝ => X 0 + s • F 0) (F 0) 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (F 0)).const_add (X 0)
+    have h2 : HasDerivWithinAt (fun s => if 0 ≤ s then X s else X 0 + s • F 0) (F 0) (Iic 0) 0 := by
+      refine hlin.hasDerivWithinAt.congr (fun s hs => ?_) (by simp)
+      by_cases h : 0 ≤ s
+      · have : s = 0 := le_antisymm hs h
+        subst this; simp
+      · simp [h]
+    have := h2.union h1
+    rw [Set.Iic_union_Ici, hasDerivWithinAt_univ] at this
+    exact this
+  · refine ((hX t ht).hasDerivAt (Ici_mem_nhds hpos)).congr_of_eventuallyEq ?_
+    filter_upwards [lt_mem_nhds hpos] with s hs
+    simp [hs.le]
+
+section Local
+
+variable {n : ℕ} [NeZero n]
+
+-- The logit choice along the ramp `q ↦ q β⃗ + p₀` is Lipschitz near every point.
+theorem exists_lipschitz_softmax (β p₀ : Fin n → ℝ) (μ q₀ : ℝ) :
+    ∃ K ρ : ℝ, 0 ≤ K ∧ 0 < ρ ∧ ∀ q, |q - q₀| < ρ →
+      ‖Real.softmax (fun i => (q * β i + p₀ i) / μ) -
+        Real.softmax (fun i => (q₀ * β i + p₀ i) / μ)‖ ≤ K * |q - q₀| := by
+  have hc : ContDiff ℝ 1 fun q : ℝ => Real.softmax (fun i => (q * β i + p₀ i) / μ) := by
+    refine contDiff_pi.2 fun i => ?_
+    simp only [Real.softmax]
+    refine (Real.contDiff_exp.comp (by fun_prop)).div
+      (ContDiff.sum fun j _ => Real.contDiff_exp.comp (by fun_prop)) fun q => ?_
+    exact (Finset.sum_pos (fun j _ => Real.exp_pos _) Finset.univ_nonempty).ne'
+  obtain ⟨K, U, hU, hK⟩ := hc.contDiffAt.exists_lipschitzOnWith (x := q₀)
+  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 hU
+  refine ⟨K, ρ, K.2, hρ, fun q hq => ?_⟩
+  have h1 : q ∈ U := hball (by rwa [Metric.mem_ball, Real.dist_eq])
+  have h2 : q₀ ∈ U := hball (Metric.mem_ball_self hρ)
+  have := hK.dist_le_mul q h1 q₀ h2
+  rwa [dist_eq_norm, Real.dist_eq] at this
+
+-- The distance of a state of the closed loop from the equilibrium `(Ī, R̄, q̄, x̄)`, with
+-- `x̄ = softmax ((q̄ β⃗ + p₀) / μ)` (sup norm on `x`).
+noncomputable def eqDist (P : Parameters n) (μ qbar : ℝ) (I R q : ℝ → ℝ) (x : ℝ → Fin n → ℝ)
+    (t : ℝ) : ℝ :=
+  max (max |I t - P.Ibar| |R t - (1 - P.η) * (1 - P.σ / P.βbar)|)
+    (max |q t - qbar| ‖x t - Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ)‖)
+
+-- Local exponential stability of the closed loop with the logit rule, for small `υ`.
+set_option maxHeartbeats 1000000 in
+theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ : ∀ i, 0 < P.β i)
+    (hγ : 0 < P.γ) (hω : 0 < P.ω) (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar)
+    (hnc : ∃ i j, P.β i ≠ P.β j)
+    (hqbar : P.β ⬝ᵥ Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) = P.βbar)
+    (hυ : 0 < P.υ) (hυ₀ : P.υ ^ 2 < weightThresholdSq P μ qbar) :
+    ∃ δ C α : ℝ, 0 < δ ∧ 0 < C ∧ 0 < α ∧ ∀ I R q : ℝ → ℝ, ∀ x : ℝ → Fin n → ℝ,
+      IsSolution P (entropyPerturbation μ) I R q x → eqDist P μ qbar I R q x 0 < δ →
+        ∀ t, 0 ≤ t → eqDist P μ qbar I R q x t ≤
+          C * Real.exp (-(α * t)) * eqDist P μ qbar I R q x 0 := by
+  set p₀ := P.payoffBase with hp₀
+  set g : ℝ → Fin n → ℝ := fun q' => Real.softmax (fun i => (q' * P.β i + p₀ i) / μ) with hg
+  set xbar := g qbar with hxbar
+  set Zbar := reducedEq P qbar with hZbar
+  have hβbar : 0 < P.βbar := by
+    rw [← hqbar]
+    exact Finset.sum_pos (fun i _ => mul_pos (hβ i) (Real.softmax_pos _ i)) Finset.univ_nonempty
+  have hη0 : 0 < P.η := div_pos hω (by linarith)
+  have hβσ : 0 < P.βbar - P.σ := by linarith
+  have hωγ : P.ω + P.γ ≠ 0 := by linarith
+  -- the equilibrium is a rest point of the reduced field
+  have hf0 : reducedField P μ Zbar = 0 := by
+    ext i
+    fin_cases i
+    · have e : reducedField P μ Zbar 0 = (P.βbar * (1 - P.Ibar - (1 - P.η) *
+          (1 - P.σ / P.βbar)) - P.σ) * P.Ibar := rfl
+      have h : P.βbar * (1 - P.Ibar - (1 - P.η) * (1 - P.σ / P.βbar)) - P.σ = 0 := by
+        simp only [Parameters.Ibar, Parameters.η]; field_simp; ring
+      show reducedField P μ Zbar 0 = 0
+      rw [e, h, zero_mul]
+    · have e : reducedField P μ Zbar 1 = P.γ * P.Ibar - P.ω * ((1 - P.η) *
+          (1 - P.σ / P.βbar)) := rfl
+      show reducedField P μ Zbar 1 = 0
+      rw [e]
+      simp only [Parameters.Ibar, Parameters.η]
+      field_simp
+      ring
+    · simp only [reducedField, Zbar, reducedEq, Parameters.plannerRate, Parameters.Ihat,
+        Parameters.Rhat, Parameters.Ibar]
+      simp
+    · show P.β ⬝ᵥ Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) - P.βbar = 0
+      rw [sub_eq_zero]
+      exact hqbar
+  have hfA := hasFDerivAt_reducedField (qbar := qbar) hμ.ne' hγ hω hσβ hβbar
+  have hA := isHurwitz_reducedJac hγ hω hκ hσβ hβbar (slope_pos hμ hnc) hυ hυ₀
+  obtain ⟨δ₀, C₀, α₀, hδ₀, hC₀, hα₀, hdecay⟩ :=
+    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hf0 hfA hA
+  obtain ⟨K, ρ, hK, hρ, hKl⟩ := exists_lipschitz_softmax P.β p₀ μ qbar
+  set Lβ := ∑ i, |P.β i| with hLβ
+  have hLβ0 : 0 ≤ Lβ := Finset.sum_nonneg fun i _ => abs_nonneg _
+  set α := min α₀ (1 / 2) with hα
+  have hα0 : 0 < α := lt_min hα₀ (by norm_num)
+  have hαle : α ≤ α₀ := min_le_left _ _
+  have hαhalf : α ≤ 1 / 2 := min_le_right _ _
+  set c₀ := C₀ * (1 + Lβ) with hc₀
+  have hc₀0 : 0 < c₀ := by positivity
+  set δ := min (δ₀ / (1 + Lβ)) (ρ / c₀) with hδ
+  have hδ0 : 0 < δ := lt_min (by positivity) (by positivity)
+  refine ⟨δ, max c₀ (1 + 2 * K * c₀), α, hδ0, lt_max_of_lt_left hc₀0, hα0, ?_⟩
+  intro I R q x hsol hd0 t ht
+  set d0 := eqDist P μ qbar I R q x 0 with hd0def
+  have hd00 : 0 ≤ d0 := (abs_nonneg _).trans ((le_max_left _ _).trans (le_max_left _ _))
+  -- the population equation with the logit choice
+  have hxd : ∀ s, 0 ≤ s → HasDerivWithinAt x (g (q s) - x s) (Ici 0) s := by
+    intro s hs
+    have := hsol.population s hs
+    rw [choice_payoff (isAdmissiblePerturbation_entropy hμ), choice_entropy hμ] at this
+    convert this using 2
+  -- the reduced curve
+  set Z : ℝ → Fin 4 → ℝ := fun s => ![I s, R s, q s, P.β ⬝ᵥ x s] with hZ
+  have hZd : ∀ s, 0 ≤ s → HasDerivWithinAt Z (reducedField P μ (Z s)) (Ici 0) s := by
+    intro s hs
+    refine hasDerivWithinAt_pi.2 fun i => ?_
+    fin_cases i
+    · simpa [Z, reducedField] using hsol.infected s hs
+    · simpa [Z, reducedField] using hsol.recovered s hs
+    · simpa [Z, reducedField] using hsol.planner s hs
+    · have h1 := hasDerivWithinAt_dotProduct P.β (hxd s hs)
+      have e : reducedField P μ (Z s) 3 = P.β ⬝ᵥ (g (q s) - x s) := by
+        show P.β ⬝ᵥ Real.softmax (fun i => (q s * P.β i + P.payoffBase i) / μ) -
+          P.β ⬝ᵥ x s = _
+        rw [dotProduct_sub]
+      exact h1.congr_deriv e.symm
+  set Zt : ℝ → Fin 4 → ℝ := fun s => if 0 ≤ s then Z s else Z 0 + s • reducedField P μ (Z 0)
+    with hZt
+  have hZtd : ∀ s, 0 ≤ s → HasDerivAt Zt (reducedField P μ (Zt s)) s := by
+    intro s hs
+    have := hasDerivAt_extend hZd hs
+    simpa [Zt, hs] using this
+  have hZt0 : Zt 0 = Z 0 := by simp [Zt]
+  -- the reduced initial distance
+  have hβx : ∀ s, P.β ⬝ᵥ x s - P.βbar = P.β ⬝ᵥ (x s - xbar) := by
+    intro s
+    rw [dotProduct_sub, ← hqbar]
+  have hdotle : ∀ v : Fin n → ℝ, |P.β ⬝ᵥ v| ≤ Lβ * ‖v‖ := by
+    intro v
+    calc |P.β ⬝ᵥ v| ≤ ∑ i, |P.β i * v i| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i, |P.β i| * ‖v‖ := by
+        refine Finset.sum_le_sum fun i _ => ?_
+        rw [abs_mul]
+        exact mul_le_mul_of_nonneg_left (by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm v i)
+          (abs_nonneg _)
+      _ = Lβ * ‖v‖ := by rw [← Finset.sum_mul]
+  have hZ0le : ‖Zt 0 - Zbar‖ ≤ (1 + Lβ) * d0 := by
+    rw [hZt0, pi_norm_le_iff_of_nonneg (by positivity)]
+    have hI0 : |I 0 - P.Ibar| ≤ d0 := (le_max_left _ _).trans (le_max_left _ _)
+    have hR0 : |R 0 - (1 - P.η) * (1 - P.σ / P.βbar)| ≤ d0 :=
+      (le_max_right _ _).trans (le_max_left _ _)
+    have hq0 : |q 0 - qbar| ≤ d0 := (le_max_left _ _).trans (le_max_right _ _)
+    have hx0 : ‖x 0 - xbar‖ ≤ d0 := (le_max_right _ _).trans (le_max_right _ _)
+    have hd1 : d0 ≤ (1 + Lβ) * d0 := by nlinarith
+    intro i
+    fin_cases i
+    · simpa [Z, Zbar, reducedEq] using hI0.trans hd1
+    · simpa [Z, Zbar, reducedEq] using hR0.trans hd1
+    · simpa [Z, Zbar, reducedEq] using hq0.trans hd1
+    · rw [Pi.sub_apply, Real.norm_eq_abs]
+      show |P.β ⬝ᵥ x 0 - P.βbar| ≤ (1 + Lβ) * d0
+      rw [hβx]
+      calc |P.β ⬝ᵥ (x 0 - xbar)| ≤ Lβ * ‖x 0 - xbar‖ := hdotle _
+        _ ≤ Lβ * d0 := by gcongr
+        _ ≤ (1 + Lβ) * d0 := by nlinarith
+  have hZsmall : ‖Zt 0 - Zbar‖ < δ₀ := by
+    calc ‖Zt 0 - Zbar‖ ≤ (1 + Lβ) * d0 := hZ0le
+      _ < (1 + Lβ) * (δ₀ / (1 + Lβ)) := by
+          gcongr; exact hd0.trans_le (min_le_left _ _)
+      _ = δ₀ := by field_simp
+  have hZdec := hdecay Zt hZtd hZsmall
+  -- the reduced coordinates decay
+  have hZs : ∀ s, 0 ≤ s → ‖Z s - Zbar‖ ≤ c₀ * Real.exp (-(α₀ * s)) * d0 := by
+    intro s hs
+    have h1 := hZdec s hs
+    have hZts : Zt s = Z s := by simp [Zt, hs]
+    rw [hZts] at h1
+    calc ‖Z s - Zbar‖ ≤ C₀ * Real.exp (-(α₀ * s)) * ‖Zt 0 - Zbar‖ := h1
+      _ ≤ C₀ * Real.exp (-(α₀ * s)) * ((1 + Lβ) * d0) := by gcongr
+      _ = c₀ * Real.exp (-(α₀ * s)) * d0 := by rw [hc₀]; ring
+  have hcomp : ∀ s, 0 ≤ s → ∀ j : Fin 4, |Z s j - Zbar j| ≤ c₀ * Real.exp (-(α₀ * s)) * d0 := by
+    intro s hs j
+    calc |Z s j - Zbar j| = ‖(Z s - Zbar) j‖ := by rw [Pi.sub_apply, Real.norm_eq_abs]
+      _ ≤ ‖Z s - Zbar‖ := norm_le_pi_norm _ j
+      _ ≤ _ := hZs s hs
+  have hexp : ∀ s, 0 ≤ s → Real.exp (-(α₀ * s)) ≤ Real.exp (-(α * s)) := by
+    intro s hs
+    exact Real.exp_le_exp.2 (by nlinarith)
+  -- `q` stays in the Lipschitz neighbourhood
+  have hqρ : ∀ s, 0 ≤ s → |q s - qbar| < ρ := by
+    intro s hs
+    have h1 := hcomp s hs 2
+    simp only [Z, Zbar, reducedEq] at h1
+    simp only [Matrix.cons_val_two, Matrix.cons_val_succ, Matrix.cons_val_zero] at h1
+    have h2 : Real.exp (-(α₀ * s)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+    have h3 : d0 < ρ / c₀ := hd0.trans_le (min_le_right _ _)
+    calc |q s - qbar| ≤ c₀ * Real.exp (-(α₀ * s)) * d0 := h1
+      _ ≤ c₀ * 1 * d0 := by gcongr
+      _ < c₀ * 1 * (ρ / c₀) := by gcongr
+      _ = ρ := by field_simp
+  -- the population state decays coordinatewise
+  set xt : ℝ → Fin n → ℝ := fun s => if 0 ≤ s then x s else x 0 + s • (g (q 0) - x 0) with hxt
+  have hxtd : ∀ s, 0 ≤ s → HasDerivAt xt (g (q s) - x s) s := fun s hs => hasDerivAt_extend hxd hs
+  have hxbound : ∀ i, |x t i - xbar i| ≤ (1 + 2 * K * c₀) * Real.exp (-(α * t)) * d0 := by
+    intro i
+    set w : ℝ → ℝ := fun s => Real.exp (α * s) * (xt s i - xbar i) with hw
+    set G := K * c₀ * d0 with hG
+    have hwd : ∀ s, 0 ≤ s → HasDerivAt w (-(1 - α) * w s +
+        Real.exp (α * s) * (g (q s) i - xbar i)) s := by
+      intro s hs
+      have h1 := (hasDerivAt_pi.1 (hxtd s hs)) i
+      have h2 : HasDerivAt (fun s => Real.exp (α * s)) (Real.exp (α * s) * α) s := by
+        simpa using ((hasDerivAt_id s).const_mul α).exp
+      have h3 := h2.mul (h1.sub_const (xbar i))
+      refine h3.congr_deriv ?_
+      have hxts : xt s = x s := by simp [xt, hs]
+      simp only [w, hxts, Pi.sub_apply]
+      ring
+    have hgb : ∀ s, 0 ≤ s → |Real.exp (α * s) * (g (q s) i - xbar i)| ≤ G := by
+      intro s hs
+      have h1 : |g (q s) i - xbar i| ≤ K * |q s - qbar| := by
+        calc |g (q s) i - xbar i| = ‖(g (q s) - g qbar) i‖ := by
+              rw [Pi.sub_apply, Real.norm_eq_abs]
+          _ ≤ ‖g (q s) - g qbar‖ := norm_le_pi_norm _ i
+          _ ≤ K * |q s - qbar| := hKl (q s) (hqρ s hs)
+      have h2 := hcomp s hs 2
+      simp only [Z, Zbar, reducedEq] at h2
+      simp only [Matrix.cons_val_two, Matrix.cons_val_succ, Matrix.cons_val_zero] at h2
+      rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+      calc Real.exp (α * s) * |g (q s) i - xbar i|
+          ≤ Real.exp (α * s) * (K * (c₀ * Real.exp (-(α₀ * s)) * d0)) := by
+            gcongr; exact h1.trans (mul_le_mul_of_nonneg_left h2 hK)
+        _ = K * c₀ * d0 * (Real.exp (α * s) * Real.exp (-(α₀ * s))) := by ring
+        _ ≤ K * c₀ * d0 * 1 := by
+            gcongr
+            rw [← Real.exp_add]
+            exact Real.exp_le_one_iff.2 (by nlinarith)
+        _ = G := by rw [hG]; ring
+    have hlam : (0 : ℝ) < 1 / 2 := by norm_num
+    have hdec := MathlibExt.Analysis.ODE.ComparisonBounds.abs_le_of_decay hlam hwd
+      (fun s _ => by linarith) hgb ht
+    have hw0 : |w 0| ≤ d0 := by
+      simp only [w, xt, le_refl, if_true, mul_zero, Real.exp_zero, one_mul]
+      calc |x 0 i - xbar i| = ‖(x 0 - xbar) i‖ := by rw [Pi.sub_apply, Real.norm_eq_abs]
+        _ ≤ ‖x 0 - xbar‖ := norm_le_pi_norm _ i
+        _ ≤ d0 := (le_max_right _ _).trans (le_max_right _ _)
+    have hwt : w t = Real.exp (α * t) * (x t i - xbar i) := by simp [w, xt, ht]
+    have hG0 : 0 ≤ G := by positivity
+    have h1 : |w t| ≤ d0 + 2 * G := by
+      have : Real.exp (-(1 / 2) * t) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+      calc |w t| ≤ |w 0| * Real.exp (-(1 / 2) * t) + G / (1 / 2) := hdec
+        _ ≤ d0 * 1 + G / (1 / 2) := by gcongr
+        _ = d0 + 2 * G := by ring
+    rw [hwt, abs_mul, abs_of_pos (Real.exp_pos _)] at h1
+    have h2 : |x t i - xbar i| ≤ Real.exp (-(α * t)) * (d0 + 2 * G) := by
+      rw [← le_div_iff₀' (Real.exp_pos _)] at h1
+      calc |x t i - xbar i| ≤ (d0 + 2 * G) / Real.exp (α * t) := h1
+        _ = Real.exp (-(α * t)) * (d0 + 2 * G) := by rw [Real.exp_neg]; field_simp
+    calc |x t i - xbar i| ≤ Real.exp (-(α * t)) * (d0 + 2 * G) := h2
+      _ = (1 + 2 * K * c₀) * Real.exp (-(α * t)) * d0 := by rw [hG]; ring
+  -- assemble
+  have hC1 : c₀ ≤ max c₀ (1 + 2 * K * c₀) := le_max_left _ _
+  have hC2 : 1 + 2 * K * c₀ ≤ max c₀ (1 + 2 * K * c₀) := le_max_right _ _
+  have hE := Real.exp_pos (-(α * t))
+  have hfin : ∀ j : Fin 4, j ≠ 3 → |Z t j - Zbar j| ≤
+      max c₀ (1 + 2 * K * c₀) * Real.exp (-(α * t)) * d0 := by
+    intro j _
+    calc |Z t j - Zbar j| ≤ c₀ * Real.exp (-(α₀ * t)) * d0 := hcomp t ht j
+      _ ≤ max c₀ (1 + 2 * K * c₀) * Real.exp (-(α * t)) * d0 := by
+          gcongr
+  have hxfin : ‖x t - xbar‖ ≤ max c₀ (1 + 2 * K * c₀) * Real.exp (-(α * t)) * d0 := by
+    rw [pi_norm_le_iff_of_nonneg (by positivity)]
+    intro i
+    rw [Pi.sub_apply, Real.norm_eq_abs]
+    calc |x t i - xbar i| ≤ (1 + 2 * K * c₀) * Real.exp (-(α * t)) * d0 := hxbound i
+      _ ≤ _ := by gcongr
+  have hIfin := hfin 0 (by decide)
+  have hRfin := hfin 1 (by decide)
+  have hqfin := hfin 2 (by decide)
+  simp only [Z, Zbar, reducedEq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_succ] at hIfin hRfin hqfin
+  exact max_le (max_le hIfin hRfin) (max_le hqfin hxfin)
+
+end Local
 
 end Domains.Biology.Epidemiology.EpidemicPopulationGamePBR
