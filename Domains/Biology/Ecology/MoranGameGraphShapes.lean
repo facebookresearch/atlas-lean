@@ -940,7 +940,7 @@ theorem increments_strictMono_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
       < fixation N a b c d w (j + 2) - fixation N a b c d w (j + 1) := step j (by omega)
     _ ≤ fixation N a b c d w (k + 1) - fixation N a b c d w k :=
         MathlibExt.Order.SequenceChord.increments_le_of_step_le
-          (π := fun n => fixation N a b c d w n) (m := 0) (N := N)
+          (π := fun n => fixation N a b c d w n) (lo := 0) (N := N)
           (fun l _ hl => (step l hl).le) (Nat.zero_le _) (by omega) hk
 
 -- In the dominance scenario `B →→ A` the increments strictly decrease: the graph is concave.
@@ -957,10 +957,516 @@ theorem increments_strictAnti_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
   calc fixation N a b c d w (k + 1) - fixation N a b c d w k
       ≤ fixation N a b c d w (j + 2) - fixation N a b c d w (j + 1) :=
         MathlibExt.Order.SequenceChord.increments_le_of_step_ge
-          (π := fun n => fixation N a b c d w n) (m := N - 1)
-          (fun l hl => (step l (by omega)).le) (by omega) (by omega)
+          (π := fun n => fixation N a b c d w n) (lo := 0) (hi := N - 1)
+          (fun l _ hl => (step l (by omega)).le) (Nat.zero_le _) (by omega) (by omega)
     _ < fixation N a b c d w (j + 1) - fixation N a b c d w j := step j (by omega)
 
+-- The increments of the fixation probability in terms of its values.
+omit hN ha hb hc hd hw0 hw1 in
+theorem increment_eq (i : ℕ) :
+    increment N a b c d w i = fixation N a b c d w i - fixation N a b c d w (i - 1) := rfl
+
+omit hN ha hb hc hd hw0 hw1 in
+theorem increment_succ_eq (i : ℕ) :
+    increment N a b c d w (i + 1) = fixation N a b c d w (i + 1) - fixation N a b c d w i := rfl
+
+-- In the dominance scenario `B ←← A` the graph lies strictly below the neutral line `i / N`.
+theorem fixation_lt_div_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
+    (h2 : ratio N a b c d w (N - 1) < 1) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
+    fixation N a b c d w i < (i : ℝ) / N := by
+  have hNpos : (0 : ℝ) < N := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_strictMono
+    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero
+    (fun j k hjk hk => increments_strictMono_of_dominance_B hN ha hb hc hd hw0 hw1 h1 h2 hjk hk)
+    hi0 hiN
+  rw [fixation_last hN ha hb hc hd hw0 hw1, mul_one] at hchord
+  rw [lt_div_iff₀ hNpos]
+  linarith
+
+-- In the dominance scenario `B →→ A` the graph lies strictly above the neutral line `i / N`.
+theorem div_lt_fixation_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
+    (h2 : 1 < ratio N a b c d w (N - 1)) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
+    (i : ℝ) / N < fixation N a b c d w i := by
+  have hNpos : (0 : ℝ) < N := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_strictAnti
+    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero
+    (fun j k hjk hk => increments_strictAnti_of_dominance_A hN ha hb hc hd hw0 hw1 h1 h2 hjk hk)
+    hi0 hiN
+  rw [fixation_last hN ha hb hc hd hw0 hw1, mul_one] at hchord
+  rw [div_lt_iff₀ hNpos]
+  linarith
+
+-- In the coexistence case the increments first decrease and then increase: they form a valley
+-- with pivot `m - 1`, where `m` is the first interior state with `r m ≤ 1`.
+theorem increments_valley_of_coexistence {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
+    (hlt : ∀ i, 1 ≤ i → i < m → 1 < ratio N a b c d w i) (hle : ratio N a b c d w m ≤ 1)
+    (hgt : ∀ i, m < i → i < N → ratio N a b c d w i < 1) :
+    (∀ p q, p ≤ q → q ≤ m - 1 → fixation N a b c d w (q + 1) - fixation N a b c d w q ≤
+        fixation N a b c d w (p + 1) - fixation N a b c d w p) ∧
+      (∀ p q, m - 1 ≤ p → p ≤ q → q < N → fixation N a b c d w (p + 1) - fixation N a b c d w p ≤
+        fixation N a b c d w (q + 1) - fixation N a b c d w q) := by
+  constructor
+  · refine fun p q hpq hq => MathlibExt.Order.SequenceChord.increments_le_of_step_ge
+      (π := fun n => fixation N a b c d w n) (lo := 0) (hi := m - 1) (fun l _ hl => ?_)
+      (Nat.zero_le _) hpq hq
+    have := increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega)
+      (by omega) (hlt (l + 1) (by omega) (by omega))
+    simpa using this.le
+  · refine fun p q hmp hpq hq => MathlibExt.Order.SequenceChord.increments_le_of_step_le
+      (π := fun n => fixation N a b c d w n) (lo := m - 1) (N := N) (fun l hl hlN => ?_)
+      hmp hpq hq
+    have hr : ratio N a b c d w (l + 1) ≤ 1 := by
+      rcases Nat.lt_or_ge m (l + 1) with hml | hml
+      · exact (hgt (l + 1) hml (by omega)).le
+      · have : l + 1 = m := by omega
+        rw [this]
+        exact hle
+    have := le_increment_of_ratio_le_one hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega)
+      (by omega) hr
+    simpa using this
+
+-- In the coordination case the increments first increase and then decrease: they form a hill
+-- with pivot `m - 1`, where `m` is the first interior state with `r m ≥ 1`.
+theorem increments_hill_of_coordination {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
+    (hlt : ∀ i, 1 ≤ i → i < m → ratio N a b c d w i < 1) (hle : 1 ≤ ratio N a b c d w m)
+    (hgt : ∀ i, m < i → i < N → 1 < ratio N a b c d w i) :
+    (∀ p q, p ≤ q → q ≤ m - 1 → fixation N a b c d w (p + 1) - fixation N a b c d w p ≤
+        fixation N a b c d w (q + 1) - fixation N a b c d w q) ∧
+      (∀ p q, m - 1 ≤ p → p ≤ q → q < N → fixation N a b c d w (q + 1) - fixation N a b c d w q ≤
+        fixation N a b c d w (p + 1) - fixation N a b c d w p) := by
+  constructor
+  · refine fun p q hpq hq => MathlibExt.Order.SequenceChord.increments_le_of_step_le
+      (π := fun n => fixation N a b c d w n) (lo := 0) (N := m) (fun l _ hl => ?_)
+      (Nat.zero_le _) hpq (by omega)
+    have := lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega)
+      (by omega) (hlt (l + 1) (by omega) (by omega))
+    simpa using this.le
+  · refine fun p q hmp hpq hq => MathlibExt.Order.SequenceChord.increments_le_of_step_ge
+      (π := fun n => fixation N a b c d w n) (lo := m - 1) (hi := N - 1) (fun l hl hlN => ?_)
+      hmp hpq (by omega)
+    have hr : 1 ≤ ratio N a b c d w (l + 1) := by
+      rcases Nat.lt_or_ge m (l + 1) with hml | hml
+      · exact (hgt (l + 1) hml (by omega)).le
+      · have hlm : l + 1 = m := by omega
+        rw [hlm]
+        exact hle
+    have := increment_le_of_one_le_ratio hN ha hb hc hd hw0 hw1 (i := l + 1) (by omega)
+      (by omega) hr
+    simpa using this
+
+-- The neutral line crossed at most once, downwards, in the coexistence case.
+theorem fixation_lt_div_of_coexistence (h1 : 1 < ratio N a b c d w 1)
+    (h2 : ratio N a b c d w (N - 1) < 1) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
+    (hlt : fixation N a b c d w j < (j : ℝ) / N) : fixation N a b c d w k < (k : ℝ) / N := by
+  have hNpos : (0 : ℝ) < N := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
+    exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
+  obtain ⟨hdec, hinc⟩ :=
+    increments_valley_of_coexistence hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
+  have hlast := fixation_last hN ha hb hc hd hw0 hw1
+  have hstart : (N : ℝ) * fixation N a b c d w j < j * fixation N a b c d w N := by
+    rw [hlast, mul_one]
+    rw [lt_div_iff₀ hNpos] at hlt
+    linarith
+  have := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_valley
+    (π := fun n => fixation N a b c d w n) (N := N) (m := m - 1) fixation_zero hdec hinc
+    hj hjk hk hstart
+  rw [hlast, mul_one] at this
+  rw [lt_div_iff₀ hNpos]
+  linarith
+
+theorem fixation_le_div_of_coexistence (h1 : 1 < ratio N a b c d w 1)
+    (h2 : ratio N a b c d w (N - 1) < 1) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
+    (hle : fixation N a b c d w j ≤ (j : ℝ) / N) : fixation N a b c d w k ≤ (k : ℝ) / N := by
+  have hNpos : (0 : ℝ) < N := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
+    exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
+  obtain ⟨hdec, hinc⟩ :=
+    increments_valley_of_coexistence hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
+  have hlast := fixation_last hN ha hb hc hd hw0 hw1
+  have hstart : (N : ℝ) * fixation N a b c d w j ≤ j * fixation N a b c d w N := by
+    rw [hlast, mul_one]
+    rw [le_div_iff₀ hNpos] at hle
+    linarith
+  have := MathlibExt.Order.SequenceChord.mul_le_mul_of_increments_valley
+    (π := fun n => fixation N a b c d w n) (N := N) (m := m - 1) fixation_zero hdec hinc
+    hj hjk hk hstart
+  rw [hlast, mul_one] at this
+  rw [le_div_iff₀ hNpos]
+  linarith
+
+-- The neutral line crossed at most once, upwards, in the coordination case.
+theorem div_lt_fixation_of_coordination (h1 : ratio N a b c d w 1 < 1)
+    (h2 : 1 < ratio N a b c d w (N - 1)) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
+    (hlt : (j : ℝ) / N < fixation N a b c d w j) : (k : ℝ) / N < fixation N a b c d w k := by
+  have hNpos : (0 : ℝ) < N := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
+    exists_pivot_coordination hN hc hd hw0 hw1 h1 h2
+  obtain ⟨hinc, hdec⟩ :=
+    increments_hill_of_coordination hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
+  have hlast := fixation_last hN ha hb hc hd hw0 hw1
+  have hstart : (j : ℝ) * fixation N a b c d w N < N * fixation N a b c d w j := by
+    rw [hlast, mul_one]
+    rw [div_lt_iff₀ hNpos] at hlt
+    linarith
+  have := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_hill
+    (π := fun n => fixation N a b c d w n) (N := N) (m := m - 1) fixation_zero hinc hdec
+    hj hjk hk hstart
+  rw [hlast, mul_one] at this
+  rw [div_lt_iff₀ hNpos]
+  linarith
+
+theorem div_le_fixation_of_coordination (h1 : ratio N a b c d w 1 < 1)
+    (h2 : 1 < ratio N a b c d w (N - 1)) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
+    (hle : (j : ℝ) / N ≤ fixation N a b c d w j) : (k : ℝ) / N ≤ fixation N a b c d w k := by
+  have hNpos : (0 : ℝ) < N := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
+    exists_pivot_coordination hN hc hd hw0 hw1 h1 h2
+  obtain ⟨hinc, hdec⟩ :=
+    increments_hill_of_coordination hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
+  have hlast := fixation_last hN ha hb hc hd hw0 hw1
+  have hstart : (j : ℝ) * fixation N a b c d w N ≤ N * fixation N a b c d w j := by
+    rw [hlast, mul_one]
+    rw [div_le_iff₀ hNpos] at hle
+    linarith
+  have := MathlibExt.Order.SequenceChord.mul_le_mul_of_increments_hill
+    (π := fun n => fixation N a b c d w n) (N := N) (m := m - 1) fixation_zero hinc hdec
+    hj hjk hk hstart
+  rw [hlast, mul_one] at this
+  rw [div_le_iff₀ hNpos]
+  linarith
+
+/-! ### The theorem -/
+
+/-- **Graph shapes of the fixation probability in each evolutionary scenario of the two-strategy
+Moran game.** A population of `N ≥ 2` individuals of types `A` and `B` plays the game with
+positive pay-off matrix `!![a, b; c, d]` at intensity of selection `w ∈ [0, 1]`. Write `r` for
+the relative fitness `ratio N a b c d w`, `π` for `fixation N a b c d w`, `dπ` for its increments
+`increment N a b c d w`, and `ρ_A = π 1`, `ρ_B = 1 - π (N-1)` for the fixation probabilities of
+single mutants, whose neutral value is `1 / N`. Then, in the order of the conjuncts:
+
+1. `π i` is the probability that `A` fixes from `i` individuals: the probability that the chain
+   `gameMatrix N a b c d w` started at `i` is at the state `N` after `n` steps converges to
+   `π i`; moreover `π 0 = 0`, `π N = 1`, and `dπ (i+1) = r i⁻¹ dπ i` for `1 ≤ i < N`.
+2. `ρ_A = (1 + ∑_{j=1}^{N-1} ∏_{k=1}^{j} r k⁻¹)⁻¹`.
+3. In the neutral case `w = 0`, `π i = i / N` for every `i ≤ N`.
+4. With frequency-independent fitness, `a = b` and `c = d`, and `r 1 ≠ 1`, `ρ_A` is the fixation
+   probability `(1 - r 1⁻¹) / (1 - r 1⁻¹ ^ N)` of a single mutant of relative fitness `r 1` in
+   the Moran process with constant fitness.
+5. Of the sixteen combinations of the signs of `r 1 - 1`, `r (N-1) - 1`, `ρ_A - 1/N` and
+   `ρ_B - 1/N` only eight occur: `r 1 > 1` with `r (N-1) > 1` forces `ρ_A > 1/N` and
+   `ρ_B < 1/N`; `r 1 < 1` with `r (N-1) < 1` forces `ρ_A < 1/N` and `ρ_B > 1/N`; `r 1 > 1` with
+   `r (N-1) < 1` excludes `ρ_A < 1/N` together with `ρ_B < 1/N`; and `r 1 < 1` with
+   `r (N-1) > 1` excludes `ρ_A > 1/N` together with `ρ_B > 1/N`.
+6. In the dominance scenarios, `π i < i / N` for `1 ≤ i < N` and `dπ` increases when `r 1 < 1`
+   and `r (N-1) < 1` (a convex graph), and `π i > i / N` with `dπ` decreasing when `r 1 > 1` and
+   `r (N-1) > 1` (a concave graph).
+7. If `r 1 > 1 > r (N-1)` (the coexistence scenarios) there is exactly one `i*` with
+   `1 ≤ i* < N`, `dπ (i+1) < dπ i` for `i < i*`, `dπ i < dπ (i+1)` for `i* < i < N` and
+   `dπ i* ≤ dπ (i*+1)`: the graph is concave and then convex. With `ρ_A > 1/N` and
+   `ρ_B > 1/N` there is moreover exactly one `ī` with `2 ≤ ī < N`, `π i ≥ i / N` for `i < ī` and
+   `π i < i / N` for `ī ≤ i < N`; with `ρ_A > 1/N` and `ρ_B < 1/N`, `π i > i / N` throughout,
+   and with `ρ_A < 1/N` and `ρ_B > 1/N`, `π i < i / N` throughout.
+8. If `r 1 < 1 < r (N-1)` (the coordination scenarios) the mirror statements hold: exactly one
+   `i*` with `dπ i < dπ (i+1)` for `i < i*`, `dπ (i+1) < dπ i` for `i* < i < N` and
+   `dπ (i*+1) ≤ dπ i*`; with `ρ_A < 1/N` and `ρ_B < 1/N` exactly one `ī` with `2 ≤ ī < N`,
+   `π i ≤ i / N` for `i < ī` and `π i > i / N` for `ī ≤ i < N`; with `ρ_A > 1/N` and
+   `ρ_B < 1/N`, `π i > i / N` throughout, and with `ρ_A < 1/N` and `ρ_B > 1/N`, `π i < i / N`
+   throughout.
+9. Without its last condition the inflection point need not be unique: if `dπ (i+1) < dπ i` for
+   `i ≤ j` and `dπ i < dπ (i+1)` for `i > j`, both `j` and `j + 1` satisfy the first two
+   conditions of item 7.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2 (the model, the recursion, Eqs. (11)–(13) and
+Theorem 1, which is Theorem 1 of C. Taylor, D. Fudenberg, A. Sasaki and M. A. Nowak, "Evolutionary
+game dynamics in finite populations", Bull. Math. Biol. 66 (2004), 1621–1644) and Section 3
+(Propositions 1–4), with Appendix A for the proofs; the range of `ī` is `{2, …, N-1}`, where the
+source prints `{2, …, N-2}`. -/
+theorem moranGame_fixation_graph_shapes :
+    (∀ i : Fin (N + 1), Tendsto (fun n => (gameMatrix N a b c d w ^ n) i (Fin.last N)) atTop
+        (𝓝 (fixation N a b c d w i))) ∧
+      fixation N a b c d w 0 = 0 ∧ fixation N a b c d w N = 1 ∧
+      (∀ i, 1 ≤ i → i < N →
+        increment N a b c d w (i + 1) = (ratio N a b c d w i)⁻¹ * increment N a b c d w i) ∧
+    fixation N a b c d w 1 =
+      (1 + ∑ j ∈ Finset.Icc 1 (N - 1), ∏ k ∈ Finset.Icc 1 j, (ratio N a b c d w k)⁻¹)⁻¹ ∧
+    (w = 0 → ∀ i, i ≤ N → fixation N a b c d w i = (i : ℝ) / N) ∧
+    (a = b → c = d → ratio N a b c d w 1 ≠ 1 → fixation N a b c d w 1 =
+      WantedExt.Biology.Ecology.IsothermalTheoremWanted.moranFixation
+        (ratio N a b c d w 1) N) ∧
+    (1 < ratio N a b c d w 1 → 1 < ratio N a b c d w (N - 1) →
+      1 / (N : ℝ) < fixation N a b c d w 1 ∧ 1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ)) ∧
+    (ratio N a b c d w 1 < 1 → ratio N a b c d w (N - 1) < 1 →
+      fixation N a b c d w 1 < 1 / (N : ℝ) ∧ 1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1)) ∧
+    (1 < ratio N a b c d w 1 → ratio N a b c d w (N - 1) < 1 →
+      ¬(fixation N a b c d w 1 < 1 / (N : ℝ) ∧
+        1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ))) ∧
+    (ratio N a b c d w 1 < 1 → 1 < ratio N a b c d w (N - 1) →
+      ¬(1 / (N : ℝ) < fixation N a b c d w 1 ∧
+        1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1))) ∧
+    (ratio N a b c d w 1 < 1 → ratio N a b c d w (N - 1) < 1 →
+      (∀ i, 1 ≤ i → i < N → fixation N a b c d w i < (i : ℝ) / N) ∧
+        ∀ i, 1 ≤ i → i < N → increment N a b c d w i < increment N a b c d w (i + 1)) ∧
+    (1 < ratio N a b c d w 1 → 1 < ratio N a b c d w (N - 1) →
+      (∀ i, 1 ≤ i → i < N → (i : ℝ) / N < fixation N a b c d w i) ∧
+        ∀ i, 1 ≤ i → i < N → increment N a b c d w (i + 1) < increment N a b c d w i) ∧
+    (1 < ratio N a b c d w 1 → ratio N a b c d w (N - 1) < 1 →
+      (∃! istar, 1 ≤ istar ∧ istar < N ∧
+          (∀ i, 1 ≤ i → i < istar →
+            increment N a b c d w (i + 1) < increment N a b c d w i) ∧
+          (∀ i, istar < i → i < N →
+            increment N a b c d w i < increment N a b c d w (i + 1)) ∧
+          increment N a b c d w istar ≤ increment N a b c d w (istar + 1)) ∧
+        (1 / (N : ℝ) < fixation N a b c d w 1 →
+          1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1) →
+          ∃! ibar, 2 ≤ ibar ∧ ibar < N ∧
+            (∀ i, 1 ≤ i → i < ibar → (i : ℝ) / N ≤ fixation N a b c d w i) ∧
+            ∀ i, ibar ≤ i → i < N → fixation N a b c d w i < (i : ℝ) / N) ∧
+        (1 / (N : ℝ) < fixation N a b c d w 1 →
+          1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ) →
+          ∀ i, 1 ≤ i → i < N → (i : ℝ) / N < fixation N a b c d w i) ∧
+        (fixation N a b c d w 1 < 1 / (N : ℝ) →
+          1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1) →
+          ∀ i, 1 ≤ i → i < N → fixation N a b c d w i < (i : ℝ) / N)) ∧
+    (ratio N a b c d w 1 < 1 → 1 < ratio N a b c d w (N - 1) →
+      (∃! istar, 1 ≤ istar ∧ istar < N ∧
+          (∀ i, 1 ≤ i → i < istar →
+            increment N a b c d w i < increment N a b c d w (i + 1)) ∧
+          (∀ i, istar < i → i < N →
+            increment N a b c d w (i + 1) < increment N a b c d w i) ∧
+          increment N a b c d w (istar + 1) ≤ increment N a b c d w istar) ∧
+        (fixation N a b c d w 1 < 1 / (N : ℝ) →
+          1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ) →
+          ∃! ibar, 2 ≤ ibar ∧ ibar < N ∧
+            (∀ i, 1 ≤ i → i < ibar → fixation N a b c d w i ≤ (i : ℝ) / N) ∧
+            ∀ i, ibar ≤ i → i < N → (i : ℝ) / N < fixation N a b c d w i) ∧
+        (1 / (N : ℝ) < fixation N a b c d w 1 →
+          1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ) →
+          ∀ i, 1 ≤ i → i < N → (i : ℝ) / N < fixation N a b c d w i) ∧
+        (fixation N a b c d w 1 < 1 / (N : ℝ) →
+          1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1) →
+          ∀ i, 1 ≤ i → i < N → fixation N a b c d w i < (i : ℝ) / N)) ∧
+    ∀ j, 1 ≤ j → j + 1 < N →
+      (∀ i, 1 ≤ i → i ≤ j → increment N a b c d w (i + 1) < increment N a b c d w i) →
+      (∀ i, j < i → i < N → increment N a b c d w i < increment N a b c d w (i + 1)) →
+      ((∀ i, 1 ≤ i → i < j → increment N a b c d w (i + 1) < increment N a b c d w i) ∧
+          ∀ i, j < i → i < N → increment N a b c d w i < increment N a b c d w (i + 1)) ∧
+        (∀ i, 1 ≤ i → i < j + 1 → increment N a b c d w (i + 1) < increment N a b c d w i) ∧
+          ∀ i, j + 1 < i → i < N →
+            increment N a b c d w i < increment N a b c d w (i + 1) := by
+  have hNpos : (0 : ℝ) < N := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  have hcastN : ((N - 1 : ℕ) : ℝ) / N = 1 - 1 / N := by
+    rw [cast_pred hN]
+    field_simp
+  have hcast1 : ((1 : ℕ) : ℝ) / N = 1 / N := by norm_num
+  -- the shapes in the dominance scenarios
+  have hdomB : ∀ _ : ratio N a b c d w 1 < 1, ∀ _ : ratio N a b c d w (N - 1) < 1,
+      (∀ i, 1 ≤ i → i < N → fixation N a b c d w i < (i : ℝ) / N) ∧
+        ∀ i, 1 ≤ i → i < N → increment N a b c d w i < increment N a b c d w (i + 1) := by
+    intro h1 h2
+    refine ⟨fun i hi0 hiN => fixation_lt_div_of_dominance_B hN ha hb hc hd hw0 hw1 h1 h2 hi0 hiN,
+      fun i hi0 hiN => ?_⟩
+    exact lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 hi0 hiN
+      (ratio_lt_one_of_ends hN hc hd hw0 hw1 h1 h2 hi0 hiN)
+  have hdomA : ∀ _ : 1 < ratio N a b c d w 1, ∀ _ : 1 < ratio N a b c d w (N - 1),
+      (∀ i, 1 ≤ i → i < N → (i : ℝ) / N < fixation N a b c d w i) ∧
+        ∀ i, 1 ≤ i → i < N → increment N a b c d w (i + 1) < increment N a b c d w i := by
+    intro h1 h2
+    refine ⟨fun i hi0 hiN => div_lt_fixation_of_dominance_A hN ha hb hc hd hw0 hw1 h1 h2 hi0 hiN,
+      fun i hi0 hiN => ?_⟩
+    exact increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 hi0 hiN
+      (one_lt_ratio_of_ends hN hc hd hw0 hw1 h1 h2 hi0 hiN)
+  refine ⟨fun i => tendsto_pow_gameMatrix_last hN ha hb hc hd hw0 hw1 i, fixation_zero,
+    fixation_last hN ha hb hc hd hw0 hw1,
+    fun i hi0 hiN => increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN,
+    fixation_one_eq hN ha hb hc hd hw0 hw1,
+    fun hw i hi => fixation_eq_of_neutral hN ha hb hc hd hw0 hw1 hw hi,
+    fun hab hcd hr => fixation_one_eq_moranFixation hN ha hb hc hd hw0 hw1 hab hcd hr,
+    ?_, ?_, ?_, ?_, hdomB, hdomA, ?_, ?_, ?_⟩
+  · -- `B →→ A` forces `ρ_A > 1/N` and `ρ_B < 1/N`
+    intro h1 h2
+    obtain ⟨habove, -⟩ := hdomA h1 h2
+    have hone := habove 1 le_rfl (by omega)
+    have hlast := habove (N - 1) (by omega) (by omega)
+    rw [hcast1] at hone
+    rw [hcastN] at hlast
+    exact ⟨hone, by linarith⟩
+  · -- `B ←← A` forces `ρ_A < 1/N` and `ρ_B > 1/N`
+    intro h1 h2
+    obtain ⟨hbelow, -⟩ := hdomB h1 h2
+    have hone := hbelow 1 le_rfl (by omega)
+    have hlast := hbelow (N - 1) (by omega) (by omega)
+    rw [hcast1] at hone
+    rw [hcastN] at hlast
+    exact ⟨hone, by linarith⟩
+  · -- the coexistence invasion scenario excludes `ρ_A < 1/N` with `ρ_B < 1/N`
+    rintro h1 h2 ⟨hA, hB⟩
+    have hstart : fixation N a b c d w 1 < ((1 : ℕ) : ℝ) / N := by rw [hcast1]; exact hA
+    have := fixation_lt_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
+      le_rfl (by omega) (by omega) hstart
+    rw [hcastN] at this
+    linarith
+  · -- the coordination invasion scenario excludes `ρ_A > 1/N` with `ρ_B > 1/N`
+    rintro h1 h2 ⟨hA, hB⟩
+    have hstart : ((1 : ℕ) : ℝ) / N < fixation N a b c d w 1 := by rw [hcast1]; exact hA
+    have := div_lt_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
+      le_rfl (by omega) (by omega) hstart
+    rw [hcastN] at this
+    linarith
+  · -- the coexistence scenarios
+    intro h1 h2
+    obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ := exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
+    have hpivot : ∀ i, 1 ≤ i → i < m →
+        increment N a b c d w (i + 1) < increment N a b c d w i := fun i hi0 him =>
+      increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 hi0 (by omega) (hmlt i hi0 him)
+    have hpivot' : ∀ i, m < i → i < N →
+        increment N a b c d w i < increment N a b c d w (i + 1) := fun i hmi hiN =>
+      lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 (by omega) hiN (hmgt i hmi hiN)
+    have hpivot'' : increment N a b c d w m ≤ increment N a b c d w (m + 1) :=
+      le_increment_of_ratio_le_one hN ha hb hc hd hw0 hw1 (by omega) hmN hmle
+    refine ⟨⟨m, ⟨hm1, hmN, hpivot, hpivot', hpivot''⟩, ?_⟩, ?_, ?_, ?_⟩
+    · -- the inflection point is unique
+      rintro y ⟨hy1, hyN, hydec, hyinc, hymid⟩
+      by_contra hne
+      rcases Nat.lt_or_ge y m with hlt | hge
+      · exact absurd hymid (not_le.2 (hpivot y hy1 hlt))
+      · have hgt : m < y := by omega
+        exact absurd hpivot'' (not_le.2 (hydec m hm1 hgt))
+    · -- scenario `⇒⇐`: the graph crosses the neutral line exactly once
+      intro hA hB
+      classical
+      have hBlast : fixation N a b c d w (N - 1) < ((N - 1 : ℕ) : ℝ) / N := by
+        rw [hcastN]; linarith
+      have hex : ∃ i, 1 ≤ i ∧ i < N ∧ fixation N a b c d w i < (i : ℝ) / N :=
+        ⟨N - 1, by omega, by omega, hBlast⟩
+      obtain ⟨hf1, hfN, hflt⟩ := Nat.find_spec hex
+      have hne1 : Nat.find hex ≠ 1 := by
+        intro h
+        rw [h, hcast1] at hflt
+        linarith
+      have hbelow : ∀ i, Nat.find hex ≤ i → i < N → fixation N a b c d w i < (i : ℝ) / N :=
+        fun i hi hiN =>
+          fixation_lt_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 hf1 hi hiN hflt
+      have habove : ∀ i, 1 ≤ i → i < Nat.find hex → (i : ℝ) / N ≤ fixation N a b c d w i := by
+        intro i hi0 hi
+        by_contra hcon
+        push Not at hcon
+        exact Nat.find_min hex hi ⟨hi0, by omega, hcon⟩
+      refine ⟨Nat.find hex, ⟨by omega, hfN, habove, hbelow⟩, ?_⟩
+      rintro y ⟨hy2, hyN, hyabove, hybelow⟩
+      by_contra hne
+      rcases Nat.lt_or_ge y (Nat.find hex) with hlt | hge
+      · exact absurd (hybelow y le_rfl hyN) (not_lt.2 (habove y (by omega) hlt))
+      · have hgt : Nat.find hex < y := by omega
+        exact absurd (hbelow (Nat.find hex) le_rfl hfN)
+          (not_lt.2 (hyabove (Nat.find hex) hf1 hgt))
+    · -- scenario `⇒⇒`: the graph stays above the neutral line
+      intro hA hB i hi0 hiN
+      by_contra hcon
+      push Not at hcon
+      have := fixation_le_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 (j := i) (k := N - 1)
+        hi0 (by omega) (by omega) hcon
+      rw [hcastN] at this
+      linarith
+    · -- scenario `⇐⇐`: the graph stays below the neutral line
+      intro hA hB i hi0 hiN
+      have hstart : fixation N a b c d w 1 < ((1 : ℕ) : ℝ) / N := by rw [hcast1]; exact hA
+      exact fixation_lt_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) le_rfl
+        hi0 hiN hstart
+  · -- the coordination scenarios
+    intro h1 h2
+    obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ := exists_pivot_coordination hN hc hd hw0 hw1 h1 h2
+    have hpivot : ∀ i, 1 ≤ i → i < m →
+        increment N a b c d w i < increment N a b c d w (i + 1) := fun i hi0 him =>
+      lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 hi0 (by omega) (hmlt i hi0 him)
+    have hpivot' : ∀ i, m < i → i < N →
+        increment N a b c d w (i + 1) < increment N a b c d w i := fun i hmi hiN =>
+      increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 (by omega) hiN (hmgt i hmi hiN)
+    have hpivot'' : increment N a b c d w (m + 1) ≤ increment N a b c d w m :=
+      increment_le_of_one_le_ratio hN ha hb hc hd hw0 hw1 (by omega) hmN hmle
+    refine ⟨⟨m, ⟨hm1, hmN, hpivot, hpivot', hpivot''⟩, ?_⟩, ?_, ?_, ?_⟩
+    · rintro y ⟨hy1, hyN, hyinc, hydec, hymid⟩
+      by_contra hne
+      rcases Nat.lt_or_ge y m with hlt | hge
+      · exact absurd hymid (not_le.2 (hpivot y hy1 hlt))
+      · have hgt : m < y := by omega
+        exact absurd hpivot'' (not_le.2 (hyinc m hm1 hgt))
+    · -- scenario `⇐⇒`: the graph crosses the neutral line exactly once, from below
+      intro hA hB
+      classical
+      have hBlast : ((N - 1 : ℕ) : ℝ) / N < fixation N a b c d w (N - 1) := by
+        rw [hcastN]; linarith
+      have hex : ∃ i, 1 ≤ i ∧ i < N ∧ (i : ℝ) / N < fixation N a b c d w i :=
+        ⟨N - 1, by omega, by omega, hBlast⟩
+      obtain ⟨hf1, hfN, hflt⟩ := Nat.find_spec hex
+      have hne1 : Nat.find hex ≠ 1 := by
+        intro h
+        rw [h, hcast1] at hflt
+        linarith
+      have habove : ∀ i, Nat.find hex ≤ i → i < N → (i : ℝ) / N < fixation N a b c d w i :=
+        fun i hi hiN =>
+          div_lt_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 hf1 hi hiN hflt
+      have hbelow : ∀ i, 1 ≤ i → i < Nat.find hex → fixation N a b c d w i ≤ (i : ℝ) / N := by
+        intro i hi0 hi
+        by_contra hcon
+        push Not at hcon
+        exact Nat.find_min hex hi ⟨hi0, by omega, hcon⟩
+      refine ⟨Nat.find hex, ⟨by omega, hfN, hbelow, habove⟩, ?_⟩
+      rintro y ⟨hy2, hyN, hybelow, hyabove⟩
+      by_contra hne
+      rcases Nat.lt_or_ge y (Nat.find hex) with hlt | hge
+      · exact absurd (hyabove y le_rfl hyN) (not_lt.2 (hbelow y (by omega) hlt))
+      · have hgt : Nat.find hex < y := by omega
+        exact absurd (habove (Nat.find hex) le_rfl hfN)
+          (not_lt.2 (hybelow (Nat.find hex) hf1 hgt))
+    · -- scenario `⇒⇒`: the graph stays above the neutral line
+      intro hA hB i hi0 hiN
+      have hstart : ((1 : ℕ) : ℝ) / N < fixation N a b c d w 1 := by rw [hcast1]; exact hA
+      exact div_lt_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) le_rfl
+        hi0 hiN hstart
+    · -- scenario `⇐⇐`: the graph stays below the neutral line
+      intro hA hB i hi0 hiN
+      by_contra hcon
+      push Not at hcon
+      have := div_le_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 (j := i) (k := N - 1)
+        hi0 (by omega) (by omega) hcon
+      rw [hcastN] at this
+      linarith
+  · -- the first two conditions alone do not determine the inflection point
+    intro j hj1 hjN hdec hinc
+    exact ⟨⟨fun i hi0 hij => hdec i hi0 (by omega), hinc⟩,
+      fun i hi0 hij => hdec i hi0 (by omega), fun i hij hiN => hinc i (by omega) hiN⟩
+
 end Scenarios
+
+/-! ### An example where the graph crosses the neutral line at `N - 1` -/
+
+-- With `N = 3`, `w = 1` and the pay-off matrix `!![23/4, 33/4; 10, 1]` the invasion scenario is
+-- `B →← A` with `ρ_A > 1/N` and `ρ_B > 1/N`, and the graph crosses the neutral line at
+-- `N - 1 = 2`: the crossing index of item 7 of `moranGame_fixation_graph_shapes` can be `N - 1`,
+-- which the source's range `{2, …, N-2}` excludes.
+theorem crossing_at_pred_example :
+    1 < ratio 3 (23 / 4) (33 / 4) 10 1 1 1 ∧ ratio 3 (23 / 4) (33 / 4) 10 1 1 2 < 1 ∧
+      1 / (3 : ℝ) < fixation 3 (23 / 4) (33 / 4) 10 1 1 1 ∧
+      1 / (3 : ℝ) < 1 - fixation 3 (23 / 4) (33 / 4) 10 1 1 2 ∧
+      fixation 3 (23 / 4) (33 / 4) 10 1 1 2 < 2 / (3 : ℝ) := by
+  norm_num [ratio, fixation, scale, rho, up, down, fitA, fitB, Finset.sum_range_succ,
+    Finset.prod_range_succ]
 
 end Domains.Biology.Ecology.MoranGameGraphShapes
