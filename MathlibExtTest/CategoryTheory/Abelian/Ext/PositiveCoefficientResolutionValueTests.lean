@@ -188,10 +188,19 @@ private abbrev twoFifths : Z5 ⟶ QZ := fifth + fifth
 
 private theorem fifth_value : fifth.hom (1 : ZMod 5) = ((1 / 5 : ℚ) : AddCircle (1 : ℚ)) := by
   change fifthCharacter (1 : ZMod 5) = ((1 / 5 : ℚ) : AddCircle (1 : ℚ))
-  simpa only [fifthCharacter, CharacterModule.int.divByNat, Int.cast_one,
-    LinearMap.toSpanSingleton_apply_one, one_div] using
+  have hlift : fifthCharacter (1 : ZMod 5) = CharacterModule.int.divByNat 5 (1 : ℤ) := by
+    simpa only [fifthCharacter, Int.cast_one] using
       ZMod.lift_coe 5
         ⟨CharacterModule.int.divByNat 5, CharacterModule.int.divByNat_self 5⟩ (1 : ℤ)
+  have hvalue : CharacterModule.int.divByNat 5 (1 : ℤ) =
+      ((1 / 5 : ℚ) : AddCircle (1 : ℚ)) := by
+    dsimp only [CharacterModule.int.divByNat]
+    change (LinearMap.toSpanSingleton ℤ (AddCircle (1 : ℚ))
+      (((5 : ℚ)⁻¹ : ℚ) : AddCircle (1 : ℚ))) 1 = _
+    simpa only [one_div] using
+      LinearMap.toSpanSingleton_apply_one ℤ (AddCircle (1 : ℚ))
+        (((5 : ℚ)⁻¹ : ℚ) : AddCircle (1 : ℚ))
+  exact hlift.trans hvalue
 
 private theorem twoFifths_value :
     twoFifths.hom (1 : ZMod 5) = ((2 / 5 : ℚ) : AddCircle (1 : ℚ)) := by
@@ -496,6 +505,8 @@ private theorem inImage_retraction : inImage.r ≫ firstCoordinateIso.hom =
     ShortComplex.mapNatIso, ShortComplex.mapNatTrans, NatSplits, NatSplit,
     ShortComplex.Splitting.ofHasBinaryBiproduct,
     ComplexShape.Embedding.extendFunctorCompEvalIso]
+  simp only [Iso.symm_hom, Iso.symm_inv, hn]
+  dsimp only [NatIso.ofComponents]
   change (middleCoordinateIso.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 ≫
     firstCoordinateIso.inv) ≫ firstCoordinateIso.hom = _
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -513,6 +524,8 @@ private theorem inImage_section : inImage.s ≫ middleCoordinateIso.hom =
     ShortComplex.mapNatIso, ShortComplex.mapNatTrans, NatSplits, NatSplit,
     ShortComplex.Splitting.ofHasBinaryBiproduct,
     ComplexShape.Embedding.extendFunctorCompEvalIso]
+  simp only [Iso.symm_hom, Iso.symm_inv, hn]
+  dsimp only [NatIso.ofComponents]
   change (firstCoordinateIso.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫
     middleCoordinateIso.inv) ≫ middleCoordinateIso.hom = _
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -526,7 +539,7 @@ example : inImage.s ≫ middleCoordinateIso.hom =
 example : ((biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ middleCoordinateIso.inv ≫
     inImage.r ≫ firstCoordinateIso.hom).hom (1 : ℤ) = (1 : ℤ) := by
   have h : (biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ middleCoordinateIso.inv ≫
-      inImage.r ≫ firstCoordinateIso.hom = 𝟙 Z := by
+      inImage.r ≫ firstCoordinateIso.hom = 𝟙 (NatU.X 0) := by
     have hr := congrArg
       (fun m => (biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ middleCoordinateIso.inv ≫ m)
       inImage_retraction
@@ -535,12 +548,14 @@ example : ((biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ middleCoordinateIso.inv
       by simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
         HomologicalComplex.congr_hom (biprod.inl_fst (X := NatU) (Y := NatU)) 0
     simpa only [Category.assoc, Iso.inv_hom_id_assoc, hb] using hr
-  simpa only [ConcreteCategory.id_apply] using ConcreteCategory.congr_hom h (1 : ℤ)
+  have hv := ConcreteCategory.congr_hom h (1 : ℤ)
+  change _ = (𝟙 (NatU.X 0)).hom (1 : ℤ) at hv
+  simpa only [ModuleCat.id_apply] using hv
 
 example : (firstCoordinateIso.inv ≫ inImage.s ≫ middleCoordinateIso.hom ≫
     (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0).hom (1 : ℤ) = (1 : ℤ) := by
   have h : firstCoordinateIso.inv ≫ inImage.s ≫ middleCoordinateIso.hom ≫
-      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 Z := by
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 (NatU.X 0) := by
     have hs := congrArg
       (fun m => firstCoordinateIso.inv ≫ m ≫ (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0)
       inImage_section
@@ -549,7 +564,9 @@ example : (firstCoordinateIso.inv ≫ inImage.s ≫ middleCoordinateIso.hom ≫
       by simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
         HomologicalComplex.congr_hom (biprod.inr_snd (X := NatU) (Y := NatU)) 0
     simpa only [Category.assoc, Iso.inv_hom_id_assoc, hb] using hs
-  simpa only [ConcreteCategory.id_apply] using ConcreteCategory.congr_hom h (1 : ℤ)
+  have hv := ConcreteCategory.congr_hom h (1 : ℤ)
+  change _ = (𝟙 (NatU.X 0)).hom (1 : ℤ) at hv
+  simpa only [ModuleCat.id_apply] using hv
 
 #print axioms fifthExt_ne_zero
 #print axioms comparison_derivedSeed
