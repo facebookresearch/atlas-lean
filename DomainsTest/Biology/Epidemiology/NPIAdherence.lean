@@ -29,8 +29,9 @@ satisfiable, with `γ = μ = 1`, `δ = 2`, `p = 1/2` and `ξ = 1`:
   no-adherence endemic equilibrium `(1/4, 3/8, 0)` and the partial-adherence equilibrium
   `(5/16, 5/16, 2/5)`.
 
-Also: a feasible solution from `exists_isSolution`, the replicator form of a constant adherence
-share at a rest point of the game, and the ratio `c / ξ`.
+Also: a feasible solution from `exists_isSolution`, the equal payoffs `π_N = π_A = -2` at the
+partial-adherence equilibrium, the replicator form of a constant adherence share at a rest point of
+the game, and the dependence on `c / ξ` only.
 -/
 
 open Set Filter Topology
@@ -47,6 +48,14 @@ example : ∃ S I x : ℝ → ℝ, S 0 = 1 / 2 ∧ I 0 = 1 / 4 ∧ x 0 = 1 / 2 �
     ∀ t, 0 ≤ t → 0 ≤ S t ∧ 0 ≤ I t ∧ S t + I t ≤ 1 ∧ 0 ≤ x t ∧ x t ≤ 1 :=
   exists_isSolution (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl
     (by norm_num) le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+/-- At the partial-adherence equilibrium `(3/7, 3/7, 5/6)` for `β = 8`, `ξ = c = 1`, `p = 1/2`,
+transmission is scaled by `b(5/6) = 7/12` and both strategies earn `-2`:
+`π_N = -β I ξ b(x) = -2` and `π_A = p π_N - c = -2`. -/
+example : transmissionFactor (1 / 2) (5 / 6) = 7 / 12 ∧
+    payoffNonadherent 8 1 (1 / 2) (3 / 7) (5 / 6) = -2 ∧
+    payoffAdherent 8 1 (1 / 2) 1 (3 / 7) (5 / 6) = -2 := by
+  norm_num [transmissionFactor, payoffAdherent, payoffNonadherent]
 
 /-- The partial-adherence equilibrium `(3/7, 3/7, 5/6)` for `β = 8`, `γ = μ = 1`, `δ = 2`,
 `p = 1/2`, `ξ = c = 1` is a constant solution: there `b(x) = 7/12`, `b β S = γ + μ = 2` and the
