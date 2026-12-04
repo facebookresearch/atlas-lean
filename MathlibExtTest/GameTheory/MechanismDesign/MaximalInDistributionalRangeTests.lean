@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange
+import MathlibExt.Probability.FiniteProbability
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -21,14 +22,15 @@ open MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange
 
 /-! ### Normalization -/
 
-example : ∑ a, (fairLaw a).toReal = 1 := sum_toReal fairLaw
+example : ∑ a, (fairLaw a).toReal = 1 :=
+  MathlibExt.Probability.FiniteProbability.sum_toReal_eq_one fairLaw
 
 example (a : Bool) : (fairLaw a).toReal = 1 / 2 := fairLaw_apply a
 
 -- Unit weights on both outcomes sum to 2, so they are not the masses of any law.
 example : ¬ ∃ μ : PMF Bool, ∀ a, (μ a).toReal = 1 := by
   rintro ⟨μ, hμ⟩
-  have h := sum_toReal μ
+  have h := MathlibExt.Probability.FiniteProbability.sum_toReal_eq_one μ
   simp only [hμ, Finset.sum_const, Finset.card_univ, Fintype.card_bool] at h
   norm_num at h
 
@@ -294,5 +296,88 @@ example : (seedRule false truth).2 0 = -3 ∧ (seedRule true truth).2 0 = 0 ∧
   · simp only [expectedGrovesPayment, expectedOthersWelfare, truth_law, expectation_fairLaw,
       others_zero]
     norm_num [truth]
+
+/-! ### Hypothesis controls: own-report-independent pivot and MIDR maximality -/
+
+-- On the singleton range `{PMF.pure true}`, the constant law `constTrueLaw` is MIDR and
+-- `ownPivotMech` satisfies the marginal-law, support-charging, and mean-payment =
+-- `expectedGrovesPayment` premises for the report-dependent pivot `h () r = r () true`, yet
+-- truthfulness in expectation fails: `highTrue` gets utility 0 truthfully and 1 by bidding 0.
+private noncomputable def singletonRange : Set (PMF Bool) := {PMF.pure true}
+
+private noncomputable def constTrueLaw (_ : Unit → Bool → ℝ) : singletonRange :=
+  ⟨PMF.pure true, rfl⟩
+
+private def ownPivot (_ : Unit) (r : Unit → Bool → ℝ) : ℝ := r () true
+
+private noncomputable def ownPivotMech :
+    RandomizedMechanism (fun _ : Unit ↦ Bool → ℝ) (Bool × (Unit → ℝ)) :=
+  PMF.pure fun r ↦ (true, fun _ ↦ r () true)
+
+example : IsMaximalInDistributionalRange singletonRange constTrueLaw := by
+  intro v μ
+  rw [Set.mem_singleton_iff.1 μ.2]
+  exact le_rfl
+
+example (r : Unit → Bool → ℝ) : ownPivotMech.map (fun g ↦ (g r).1) = constTrueLaw r := by
+  simp [ownPivotMech, constTrueLaw, PMF.map]
+
+example : ∀ g ∈ ownPivotMech.support, ∀ r i, (g r).2 i = (fun _ ↦ r () true) (g r).1 := by
+  intro g hg r i
+  rw [ownPivotMech, PMF.support_pure, Set.mem_singleton_iff] at hg
+  rw [hg]
+
+example (r : Unit → Bool → ℝ) :
+    expectation (constTrueLaw r : PMF Bool) (fun _ ↦ r () true) =
+      expectedGrovesPayment (fun u ↦ (constTrueLaw u : PMF Bool)) ownPivot r () := by
+  simp [constTrueLaw, expectedGrovesPayment, expectedOthersWelfare, expectation_pure, ownPivot,
+    VCG.othersWelfare]
+
+example : ¬ VCG.IndependentOfOwn ownPivot := by
+  intro h
+  have h0 := h () MaximalInRange.highTrue (fun _ ↦ 0)
+  simp [ownPivot, MaximalInRange.highTrue] at h0
+
+example : ¬ ownPivotMech.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) := by
+  intro ht
+  obtain ⟨e₁, e₂, h₁, h₂, hle⟩ := ht () MaximalInRange.highTrue (fun _ ↦ 0)
+  rw [ownPivotMech, RandomizedMechanism.hasExpectedUtility_pure_iff] at h₁ h₂
+  simp only [Taxation.quasilinearUtility, MaximalInRange.highTrue, Function.update_self,
+    ite_true] at h₁ h₂
+  linarith
+
+-- Membership in a fixed range alone does not imply the deviation welfare bound: choosing the
+-- less-valued point mass in `{PMF.pure false, PMF.pure true}` gives a strictly higher welfare
+-- under the original profile when the reported ranking is reversed.
+private noncomputable def twoPointRange : Set (PMF Bool) := {PMF.pure false, PMF.pure true}
+
+private noncomputable def minPointRule (v : Unit → Bool → ℝ) : twoPointRange := by
+  classical
+  exact if v () false ≤ v () true then ⟨PMF.pure false, Or.inl rfl⟩ else ⟨PMF.pure true, Or.inr rfl⟩
+
+private def highFalse (_ : Unit) (a : Bool) : ℝ := if a then 0 else 1
+
+private theorem minPointRule_welfare_lt :
+    expectedWelfare MaximalInRange.highTrue (minPointRule MaximalInRange.highTrue : PMF Bool) <
+      expectedWelfare MaximalInRange.highTrue (minPointRule highFalse : PMF Bool) := by
+  classical
+  have h1 : (minPointRule MaximalInRange.highTrue : PMF Bool) = PMF.pure false := by
+    have : MaximalInRange.highTrue () false ≤ MaximalInRange.highTrue () true := by
+      norm_num [MaximalInRange.highTrue]
+    simp [minPointRule, this]
+  have h2 : (minPointRule highFalse : PMF Bool) = PMF.pure true := by
+    have : ¬ highFalse () false ≤ highFalse () true := by
+      norm_num [highFalse]
+    simp [minPointRule, this]
+  rw [h1, h2, expectedWelfare, expectedWelfare, expectation_pure, expectation_pure]
+  norm_num [VCG.welfare, MaximalInRange.highTrue]
+
+example : expectedWelfare MaximalInRange.highTrue (minPointRule MaximalInRange.highTrue : PMF Bool) <
+    expectedWelfare MaximalInRange.highTrue (minPointRule highFalse : PMF Bool) :=
+  minPointRule_welfare_lt
+
+example : ¬ IsMaximalInDistributionalRange twoPointRange minPointRule :=
+  fun h ↦ not_le_of_gt minPointRule_welfare_lt
+    (h.expectedWelfare_le MaximalInRange.highTrue highFalse)
 
 end MathlibExtTest.GameTheory.MechanismDesign.MaximalInDistributionalRange
