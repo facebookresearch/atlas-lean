@@ -19,7 +19,7 @@ Here $b = \mu\,b(\cdot;h) + (1-\mu)\,b(\cdot;l)$ and $\Delta b$ are the function
 
 ## Remarks
 
-Pathak and Kulkarni state part 3 without that condition: the worst equilibrium value of the safety objective "$= \mathbb{E}_{\iota,\iota_S}[b(e^\ast_{\iota_S};\iota)]$", and "Whenever distributed equilibria exist, they attain this value of the objective" (Theorem 1, part 3); their Theorem 2, part 3, on the pessimistic safety objective, rests on it. Their proof of part 3 cites their Lemma 2, by which every equilibrium has aggregate benefit at least $n\,b(e^\ast)$, with equality at a distributed equilibrium "whenever a distributed equilibrium exists" (Appendix A.1 and A.2). Without a distributed equilibrium the value can fail; see the Expansion.
+In arXiv:2207.11578v1, Pathak and Kulkarni state part 3 without that condition: the worst equilibrium value of the safety objective "$= \mathbb{E}_{\iota,\iota_S}[b(e^\ast_{\iota_S};\iota)]$", and "Whenever distributed equilibria exist, they attain this value of the objective" (Theorem 1, part 3); their Theorem 2, part 3, on the pessimistic safety objective, rests on it. Their proof of part 3 cites their Lemma 2, by which every equilibrium has aggregate benefit at least $n\,b(e^\ast)$, with equality at a distributed equilibrium "whenever a distributed equilibrium exists" (Appendix A.1 and A.2). Without a distributed equilibrium the value can fail; see the Expansion.
 
 ## Expansion
 
@@ -29,5 +29,5 @@ Derived here, not stated in the source: every equilibrium has $\mathcal{E}_k \ge
 
 ## Sources
 
-- Shraddha Pathak, Ankur A. Kulkarni, "A scalable Bayesian persuasion framework for epidemic containment on heterogeneous networks", Journal of Mathematical Economics 119 (2025), 103134, <https://doi.org/10.1016/j.jmateco.2025.103134>. Published version of arXiv:2207.11578, cited next; locators there refer to the arXiv version.
-- Shraddha Pathak, Ankur A. Kulkarni, "A Scalable Bayesian Persuasion Framework for Epidemic Containment on Heterogeneous Networks", arXiv:2207.11578v1 (2022), its only version, Section 3 (Definitions 1–3, Equation for $e^\ast$), Theorem 1, Lemma 1, Theorem 2, Theorem 3, Appendix A.1 (Lemma 2), Appendix A.2 (the proof of Theorem 1) and Appendix A.3 (the proof of Theorem 2), <https://doi.org/10.48550/arXiv.2207.11578>.
+- Shraddha Pathak, Ankur A. Kulkarni, "A scalable Bayesian persuasion framework for epidemic containment on heterogeneous networks", Journal of Mathematical Economics 119 (2025), 103134, <https://doi.org/10.1016/j.jmateco.2025.103134>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:2207.11578v1.
+- Shraddha Pathak, Ankur A. Kulkarni, "A Scalable Bayesian Persuasion Framework for Epidemic Containment on Heterogeneous Networks", arXiv:2207.11578v1 (2022), Section 3 (Definitions 1–3, Equation for $e^\ast$), Theorem 1, Lemma 1, Theorem 2, Theorem 3, Appendix A.1 (Lemma 2), Appendix A.2 (the proof of Theorem 1) and Appendix A.3 (the proof of Theorem 2), <https://doi.org/10.48550/arXiv.2207.11578>.
