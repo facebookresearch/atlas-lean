@@ -9,49 +9,55 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Approximation.MaxCutConditional
+public import MathlibExt.Probability.Combinatorics.FairRandomSubset
 public import MathlibExt.Probability.HoeffdingBounded
-public import Mathlib.Probability.UniformOn
-import Mathlib.Probability.Independence.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
 # Weighted MAX-CUT: the random cut as a random variable
 
-This file reads the finite statements of `MaxCutConditional` under a probability law. The cut
-weight of a random assignment `X : V → Ω → Bool` is a random variable, and by linearity of
-expectation its mean is the weight of each edge times the probability that the edge is cut
-(`integral_cutWeight`), for any law of the bits: linearity needs no independence. When the two
-endpoints of each edge are independent and fair, every edge is cut with probability one half, so
-the mean cut weight is half the total weight (`integral_cutWeight_of_pairwise`), and hence at
-least `OPT / 2` for nonnegative weights. This is a statement about the mean: a single run can
-cut nothing, and bits that are fair but equal cut nothing at all (`integral_cutWeight_const`).
+This file reads the finite statements of `MaxCutConditional` under a measure. Let `P` be a finite
+measure on `Ω` and `X : V → Ω → Bool` measurable bits at the vertices of a finite simple graph
+with real edge weights `w`. By linearity of the integral, the integral of the cut weight of
+`fun v => X v ω` is the sum over all edges `e` of `w e` times the `P`-mass of the event that `e`
+is cut (`integral_cutWeight`); no independence is assumed. When `P` is a probability measure this
+is the expected cut weight, and the masses are probabilities. If the two endpoints of every edge
+are independent and every bit is fair, each edge is cut with probability `1 / 2`, so the expected
+cut weight is half the total weight `W = ∑ w` (`integral_cutWeight_of_pairwise`), hence at least
+`OPT / 2` for nonnegative weights. This is a statement about the mean: a single run can cut
+nothing, and bits that are fair but all equal cut nothing at all (`integral_cutWeight_const`).
 
-`fairBits V` is the uniform law on assignments; it is the product of fair coins at the vertices
-(`fairBits_eq_pi`), so its bits are independent and fair. For every partial assignment `p`, the
-event that the bits fixed by `p` take their values has positive probability, the law conditioned
-on it is uniform on the completions of `p`, and `condAvg f p` is the conditional expectation of
-`f` given it (`condAvg_eq_integral_cond`, `cutScore_eq_integral_cond`).
+The fair law on assignments is `MathlibExt.Probability.Combinatorics.RandomSubset.fairLaw V`,
+defined for a finite vertex type `V` as the product of independent fair coins; it equals the
+uniform law on `V → Bool`. For every partial assignment `p`, the event that the bits fixed by `p`
+take their values has positive probability under it, the fair law conditioned on that event is
+the uniform law on the completions of `p`, and `condAvg f p` is the conditional expectation of `f`
+given the event (`condAvg_eq_integral_cond`, `cutScore_eq_integral_cond`).
 
-For `k` independent runs, Hoeffding's inequality for averages of bounded independent variables
-bounds the probability that every run cuts at most `(∑ w) / 2 - t` by
-`exp (-2 k t² / (∑ w)²)` (`measureReal_forall_cutWeight_le_le`), and the probability that the
-average of the runs is at least `t` away from `(∑ w) / 2` by twice that
-(`measureReal_abs_avg_cutWeight_sub_ge_le`). `measureReal_fairRuns_forall_cutWeight_le_le`
-instantiates the first bound with independent uniform runs.
+Fix `k ≥ 1`, nonnegative edge weights with total `W`, and `t ≥ 0`, and let `k` runs be
+independent measurable random assignments, each with expected cut weight `W / 2`. By Hoeffding's
+inequality, the probability that every run cuts at most `W / 2 - t` is at most
+`exp (-2 k t² / W²)` (`measureReal_forall_cutWeight_le_le`), and the probability that the average
+cut weight of the runs is at least `t` away from `W / 2` is at most `2 exp (-2 k t² / W²)`
+(`measureReal_abs_avg_cutWeight_sub_ge_le`). The tests show how the lower-tail bound can fail
+for `t < 0`, for a negative weight, or for independent runs with the wrong mean.
+`measureReal_fairRuns_forall_cutWeight_le_le` proves the first bound for independent runs drawn
+from the fair law, which have the required mean.
 
 ## Main results
 
-* `integral_cutWeight`: linearity of expectation for the cut weight, for any law of the bits.
-* `measureReal_ne_eq_half`: two independent bits, one of them fair, differ with probability `1/2`.
-* `integral_cutWeight_of_pairwise`, `integral_cutWeight_of_iIndepFun`: the mean cut weight is
-  half the total weight.
-* `maxCutWeight_le_two_mul_integral`: for nonnegative weights, `OPT ≤ 2 E[cut weight]`.
-* `integral_cutWeight_fairBits`: the same for the uniform law on assignments.
-* `condAvg_eq_integral_uniformOn`, `fairBits_real_completions_pos`, `fairBits_cond_completions`,
+* `integral_cutWeight`: the integral of the cut weight is the sum over the edges of the weight
+  times the mass of the event that the edge is cut, for any finite measure.
+* `integral_cutWeight_of_pairwise`, `integral_cutWeight_of_iIndepFun`: for independent fair bits
+  the expected cut weight is half the total weight.
+* `maxCutWeight_le_two_mul_integral`: for nonnegative weights and pairwise independent fair bits,
+  `OPT ≤ 2 E[cut weight]`.
+* `integral_cutWeight_fairLaw`: the expected cut weight under the fair law is `W / 2`.
+* `condAvg_eq_integral_uniformOn`, `fairLaw_real_completions_pos`, `fairLaw_cond_completions`,
   `condAvg_eq_integral_cond`, `cutScore_eq_integral_cond`: the finite conditional averages are
-  conditional expectations under the uniform law, for every partial assignment.
-* `measureReal_forall_cutWeight_le_le`, `measureReal_abs_avg_cutWeight_sub_ge_le`: tails for
-  independent repetitions.
+  conditional expectations under the fair law, for every partial assignment.
+* `measureReal_forall_cutWeight_le_le`, `measureReal_abs_avg_cutWeight_sub_ge_le`,
+  `measureReal_fairRuns_forall_cutWeight_le_le`: tails for independent repetitions.
 
 ## References
 
@@ -66,7 +72,7 @@ instantiates the first bound with independent uniform runs.
 
 namespace Cslib.Algorithms.Lean.MaxCut
 
-open MeasureTheory ProbabilityTheory Real Finset
+open MeasureTheory ProbabilityTheory Real Finset MathlibExt.Probability.Combinatorics.RandomSubset
 
 variable {V : Type*} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
@@ -74,8 +80,12 @@ section Expectation
 
 variable [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ)
 
-/-- Linearity of expectation: the mean cut weight of a random assignment is the weight of each
-edge times the probability that it is cut. No independence is assumed. -/
+/-- **Linearity for the random cut weight.** Let `P` be a finite measure on `Ω` and
+`X : V → Ω → Bool` measurable bits at the vertices of `G`. The integral over `P` of the cut weight
+of `fun v => X v ω` is the sum over all edges `e` of `G` of `w e` times the `P`-mass of the event
+that `X` cuts `e`. No independence is assumed. For a probability measure, this says that the
+expected cut weight is the sum over the edges of the weight times the probability that the edge is
+cut. -/
 theorem integral_cutWeight [IsFiniteMeasure P] {X : V → Ω → Bool} (hX : ∀ v, Measurable (X v)) :
     ∫ ω, cutWeight G w (fun v => X v ω) ∂P =
       ∑ e ∈ G.edgeFinset, w e * P.real {ω | cutsEdge (fun v => X v ω) e} := by
@@ -91,55 +101,13 @@ theorem integral_cutWeight [IsFiniteMeasure P] {X : V → Ω → Bool} (hX : ∀
   refine sum_congr rfl fun e _ => ?_
   rw [hind e, integral_indicator_const _ (hset e), smul_eq_mul, mul_comm]
 
-/-- Two independent bits, the first of them fair, differ with probability one half. -/
-theorem measureReal_ne_eq_half [IsProbabilityMeasure P] {Y Z : Ω → Bool} (hY : Measurable Y)
-    (hZ : Measurable Z) (hind : IndepFun Y Z P) (hfair : P.real {ω | Y ω = true} = 1 / 2) :
-    P.real {ω | Y ω ≠ Z ω} = 1 / 2 := by
-  have hT : MeasurableSet {ω | Y ω = true} := hY (measurableSet_singleton true)
-  have hZT : MeasurableSet {ω | Z ω = true} := hZ (measurableSet_singleton true)
-  have hYF : P.real {ω | Y ω = false} = 1 / 2 := by
-    have h := measureReal_compl (μ := P) hT
-    rw [probReal_univ, hfair] at h
-    have hc : {ω | Y ω = false} = {ω | Y ω = true}ᶜ := by
-      ext ω
-      simp
-    rw [hc, h]
-    norm_num
-  have hZF : P.real {ω | Z ω = false} = 1 - P.real {ω | Z ω = true} := by
-    rw [← probReal_univ (μ := P), ← measureReal_compl hZT]
-    congr 1
-    ext ω
-    simp
-  have hmul : ∀ b c : Bool,
-      P.real ({ω | Y ω = b} ∩ {ω | Z ω = c}) = P.real {ω | Y ω = b} * P.real {ω | Z ω = c} :=
-    fun b c => by
-      simp only [measureReal_def]
-      rw [← ENNReal.toReal_mul]
-      exact congrArg ENNReal.toReal
-        (hind.measure_inter_preimage_eq_mul {b} {c} (measurableSet_singleton b)
-          (measurableSet_singleton c))
-  have hsplit : {ω | Y ω ≠ Z ω} =
-      ({ω | Y ω = true} ∩ {ω | Z ω = false}) ∪ ({ω | Y ω = false} ∩ {ω | Z ω = true}) := by
-    ext ω
-    cases hy : Y ω <;> cases hz : Z ω <;> simp [hy, hz]
-  have hdisj : Disjoint ({ω | Y ω = true} ∩ {ω | Z ω = false})
-      ({ω | Y ω = false} ∩ {ω | Z ω = true}) := by
-    rw [Set.disjoint_left]
-    intro ω h1 h2
-    have ht : Y ω = true := h1.1
-    have hf : Y ω = false := h2.1
-    rw [ht] at hf
-    exact Bool.noConfusion hf
-  have hm2 : MeasurableSet ({ω | Y ω = false} ∩ {ω | Z ω = true}) :=
-    (hY (measurableSet_singleton false)).inter hZT
-  rw [hsplit, measureReal_union hdisj hm2, hmul, hmul, hfair, hYF, hZF]
-  ring
-
 variable {G w}
 
-/-- If the two endpoints of every pair of distinct vertices are independent and every bit is
-fair, the mean cut weight is half the total weight. Pairwise independence suffices; the edge
-indicators need not be independent. -/
+/-- **Expected cut weight of pairwise independent fair bits.** Let `P` be a probability measure
+and `X : V → Ω → Bool` measurable bits such that `X a` and `X b` are independent for all distinct
+vertices `a` and `b`, and every bit is `true` with probability `1 / 2`. Then the expected cut
+weight of `fun v => X v ω` is half the total edge weight of `G`. The edge indicators need not be
+independent. -/
 theorem integral_cutWeight_of_pairwise [IsProbabilityMeasure P] {X : V → Ω → Bool}
     (hX : ∀ v, Measurable (X v)) (hind : Pairwise fun a b => IndepFun (X a) (X b) P)
     (hfair : ∀ v, P.real {ω | X v ω = true} = 1 / 2) :
@@ -156,15 +124,18 @@ theorem integral_cutWeight_of_pairwise [IsProbabilityMeasure P] {X : V → Ω �
     rw [hset, measureReal_ne_eq_half (hX a) (hX b) (hind hab) (hfair a)]
     ring
 
-/-- The same for mutually independent fair bits. -/
+/-- **Expected cut weight of independent fair bits.** Let `P` be a probability measure and
+`X : V → Ω → Bool` mutually independent measurable bits, each `true` with probability `1 / 2`.
+Then the expected cut weight of `fun v => X v ω` is half the total edge weight of `G`. -/
 theorem integral_cutWeight_of_iIndepFun [IsProbabilityMeasure P] {X : V → Ω → Bool}
     (hX : ∀ v, Measurable (X v)) (hind : iIndepFun X P)
     (hfair : ∀ v, P.real {ω | X v ω = true} = 1 / 2) :
     ∫ ω, cutWeight G w (fun v => X v ω) ∂P = totalWeight G w / 2 :=
   integral_cutWeight_of_pairwise hX (fun _ _ hab => hind.indepFun hab) hfair
 
-/-- For nonnegative weights and independent fair bits, the optimum is at most twice the mean cut
-weight. -/
+/-- **The random cut is a 1/2-approximation in expectation.** For nonnegative edge weights, a
+probability measure `P` and measurable, pairwise independent fair bits `X : V → Ω → Bool`, the
+maximum cut weight of `G` is at most twice the expected cut weight of `fun v => X v ω`. -/
 theorem maxCutWeight_le_two_mul_integral [DecidableEq V] [IsProbabilityMeasure P]
     {X : V → Ω → Bool} (hw : ∀ e ∈ G.edgeFinset, 0 ≤ w e) (hX : ∀ v, Measurable (X v))
     (hind : Pairwise fun a b => IndepFun (X a) (X b) P)
@@ -173,65 +144,38 @@ theorem maxCutWeight_le_two_mul_integral [DecidableEq V] [IsProbabilityMeasure P
   rw [integral_cutWeight_of_pairwise hX hind hfair]
   linarith [maxCutWeight_le_totalWeight hw]
 
-/-- Bits that are all equal cut nothing, whatever their law: fair marginals alone do not give the
-mean `(∑ w) / 2`. -/
+/-- **Equal bits cut nothing.** If every vertex receives the same bit `Y ω`, the integral of the
+cut weight is `0` for any measure `P`, whatever the law of `Y`. Under a probability law, giving
+every vertex the same fair bit produces fair marginals but cuts nothing. On a unit edge the mean
+is then `0` rather than half the total weight. -/
 theorem integral_cutWeight_const (Y : Ω → Bool) :
     ∫ ω, cutWeight G w (fun _ => Y ω) ∂P = 0 := by
   simp [cutWeight_const]
 
 end Expectation
 
-/-! ### The uniform law on assignments -/
+/-! ### The fair law on assignments -/
 
-section Uniform
+section FairLaw
 
-variable (V)
+variable [Fintype V]
 
-/-- The uniform law on the assignments `V → Bool`. -/
-noncomputable def fairBits : Measure (V → Bool) :=
-  uniformOn Set.univ
-
-instance [Finite V] : IsProbabilityMeasure (fairBits V) := by
-  unfold fairBits
-  infer_instance
-
-/-- The uniform law on assignments is the product of fair coins at the vertices. -/
-theorem fairBits_eq_pi [Fintype V] :
-    fairBits V = Measure.pi fun _ : V => uniformOn (Set.univ : Set Bool) := by
-  rw [fairBits, ← uniformOn_pi, Set.pi_univ]
-
-theorem iIndepFun_fairBits [Finite V] :
-    iIndepFun (fun v (x : V → Bool) => x v) (fairBits V) := by
-  have := Fintype.ofFinite V
-  rw [fairBits_eq_pi]
-  exact iIndepFun_pi (X := fun _ => id) fun _ => measurable_id.aemeasurable
-
-theorem fairBits_real_eval_eq_true [Finite V] (v : V) :
-    (fairBits V).real {x | x v = true} = 1 / 2 := by
-  have := Fintype.ofFinite V
-  rw [fairBits_eq_pi]
-  have h := (measurePreserving_eval (fun _ : V => uniformOn (Set.univ : Set Bool)) v
-    ).measure_preimage (s := ({true} : Set Bool))
-      (measurableSet_singleton true).nullMeasurableSet
-  have hset : {x : V → Bool | x v = true} = Function.eval v ⁻¹' ({true} : Set Bool) := rfl
-  rw [measureReal_def, hset, h, uniformOn_univ]
-  simp
-
-variable {V} [Fintype V]
-
-/-- Under the uniform law, the mean cut weight is half the total weight. -/
-theorem integral_cutWeight_fairBits (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ) :
-    ∫ x, cutWeight G w x ∂fairBits V = totalWeight G w / 2 :=
+/-- **Expected cut weight under the fair law.** For a finite vertex type `V`, the expected cut
+weight of an assignment drawn from `fairLaw V`, the law of independent fair coins at the vertices,
+is half the total edge weight of `G`. -/
+theorem integral_cutWeight_fairLaw (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ) :
+    ∫ x, cutWeight G w x ∂fairLaw V = totalWeight G w / 2 :=
   integral_cutWeight_of_iIndepFun (X := fun v (x : V → Bool) => x v)
-    (fun v => measurable_pi_apply v) (iIndepFun_fairBits V) (fairBits_real_eval_eq_true V)
+    (fun v => measurable_pi_apply v) iIndepFun_fairLaw fairLaw_real_eval_eq_true
 
-/-- The mean under the uniform law is the finite average over all `2 ^ |V|` assignments. -/
-theorem integral_cutWeight_fairBits_eq_avg [DecidableEq V] (G : SimpleGraph V)
+/-- **The fair expectation is the finite average.** For a finite vertex type `V`, the expected cut
+weight under `fairLaw V` equals the average of the cut weight over all `2 ^ |V|` assignments. -/
+theorem integral_cutWeight_fairLaw_eq_avg [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (w : Sym2 V → ℝ) :
-    ∫ x, cutWeight G w x ∂fairBits V = (∑ x, cutWeight G w x) / 2 ^ Fintype.card V := by
-  rw [integral_cutWeight_fairBits, avg_cutWeight]
+    ∫ x, cutWeight G w x ∂fairLaw V = (∑ x, cutWeight G w x) / 2 ^ Fintype.card V := by
+  rw [integral_cutWeight_fairLaw, avg_cutWeight]
 
-end Uniform
+end FairLaw
 
 /-! ### Conditioning on a partial assignment -/
 
@@ -254,48 +198,59 @@ private lemma integral_uniformOn_finset {α : Type*} [Finite α] [MeasurableSpac
   rw [sum_div]
   exact sum_congr rfl fun x _ => by ring
 
-/-- `condAvg f p` is the mean of `f` under the uniform law on the completions of `p`. -/
+/-- **Conditional averages are uniform means.** For a partial assignment `p` and a real function
+`f` on assignments, `condAvg f p`, the average of `f` over the completions of `p`, is the integral
+of `f` against the uniform law on the finite set of completions. -/
 theorem condAvg_eq_integral_uniformOn (f : (V → Bool) → ℝ) (p : V → Option Bool) :
     condAvg f p = ∫ x, f x ∂uniformOn (completions p : Set (V → Bool)) := by
   rw [integral_uniformOn_finset, condAvg]
 
-/-- The event that the bits fixed by `p` take their values has probability
-`|completions p| / 2 ^ |V|` under the uniform law on assignments. -/
-theorem fairBits_real_completions (p : V → Option Bool) :
-    (fairBits V).real (completions p : Set (V → Bool)) =
+/-- **Probability of the completions.** For a partial assignment `p`, the set of completions of
+`p` (the event that every bit fixed by `p` takes its value) has probability
+`|completions p| / 2 ^ |V|` under the fair law `fairLaw V`. -/
+theorem fairLaw_real_completions (p : V → Option Bool) :
+    (fairLaw V).real (completions p : Set (V → Bool)) =
       (completions p).card / 2 ^ Fintype.card V := by
-  rw [measureReal_def, fairBits, uniformOn_univ, Measure.count_apply_finset, Fintype.card_fun,
-    Fintype.card_bool]
+  rw [measureReal_def, fairLaw_eq_uniformOn, uniformOn_univ, Measure.count_apply_finset,
+    Fintype.card_fun, Fintype.card_bool]
   simp
 
-/-- That event has positive probability, so conditioning on it is meaningful. -/
-theorem fairBits_real_completions_pos (p : V → Option Bool) :
-    0 < (fairBits V).real (completions p : Set (V → Bool)) := by
-  rw [fairBits_real_completions]
+/-- **The completions have positive probability.** For every partial assignment `p`, the set of
+completions of `p` has positive probability under the fair law `fairLaw V`, so conditioning the
+fair law on it is meaningful. -/
+theorem fairLaw_real_completions_pos (p : V → Option Bool) :
+    0 < (fairLaw V).real (completions p : Set (V → Bool)) := by
+  rw [fairLaw_real_completions]
   have := card_completions_pos p
   positivity
 
-/-- The uniform law on assignments conditioned on the completions of `p` is the uniform law on
-the completions. -/
-theorem fairBits_cond_completions (p : V → Option Bool) :
-    (fairBits V)[|(completions p : Set (V → Bool))] =
+/-- **Conditioning the fair law on a partial assignment.** For a partial assignment `p`, the fair
+law `fairLaw V` conditioned on the set of completions of `p` is the uniform law on that set. -/
+theorem fairLaw_cond_completions (p : V → Option Bool) :
+    (fairLaw V)[|(completions p : Set (V → Bool))] =
       uniformOn (completions p : Set (V → Bool)) := by
-  rw [fairBits, uniformOn, cond_cond_eq_cond_inter' MeasurableSet.univ
+  rw [fairLaw_eq_uniformOn, uniformOn, cond_cond_eq_cond_inter' MeasurableSet.univ
     (Set.toFinite _).measurableSet (Measure.count_apply_lt_top.2 Set.finite_univ).ne,
     Set.univ_inter, uniformOn]
 
-/-- For every partial assignment `p`, `condAvg f p` is the conditional expectation of `f` under
-the uniform law on assignments, given the event that the bits fixed by `p` take their values. -/
+/-- **Conditional averages are conditional expectations.** For every partial assignment `p` and
+real function `f` on assignments, `condAvg f p` is the conditional expectation of `f` under the
+fair law `fairLaw V`, given the event that every bit fixed by `p` takes its value. -/
 theorem condAvg_eq_integral_cond (f : (V → Bool) → ℝ) (p : V → Option Bool) :
-    condAvg f p = ∫ x, f x ∂(fairBits V)[|{x | ∀ v d, p v = some d → x v = d}] := by
-  rw [← coe_completions, fairBits_cond_completions, condAvg_eq_integral_uniformOn]
+    condAvg f p = ∫ x, f x ∂(fairLaw V)[|{x | ∀ v d, p v = some d → x v = d}] := by
+  rw [← coe_completions, fairLaw_cond_completions, condAvg_eq_integral_uniformOn]
 
 omit [DecidableEq V] in
-/-- The closed-form score is the conditional expected cut weight given the fixed bits. -/
+/-- **The closed-form score is a conditional expectation under the fair law.** For every partial
+assignment `p`, `cutScore G w p` is the conditional expected cut weight of an assignment drawn
+from the fair law `fairLaw V` (independent fair coins at the vertices), given the event that every
+bit fixed by `p` takes its value. Under another law the conditional expectation can differ: with
+nothing fixed, a unit edge scores `1 / 2`, but a law supported on constant assignments gives it
+expected cut weight `0`. -/
 theorem cutScore_eq_integral_cond (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ)
     (p : V → Option Bool) :
     cutScore G w p =
-      ∫ x, cutWeight G w x ∂(fairBits V)[|{x | ∀ v d, p v = some d → x v = d}] := by
+      ∫ x, cutWeight G w x ∂(fairLaw V)[|{x | ∀ v d, p v = some d → x v = d}] := by
   classical
   rw [cutScore_eq_condAvg, condAvg_eq_integral_cond]
 
@@ -322,8 +277,11 @@ private lemma avg_mean_eq {k : ℕ} (hk : 0 < k) {runs : Fin k → Ω → V → 
   have : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
   field_simp
 
-/-- For `k ≥ 1` independent runs whose mean cut weight is `(∑ w) / 2`, the probability that every
-run cuts at most `(∑ w) / 2 - t` is at most `exp (-2 k t² / (∑ w)²)`. -/
+/-- **Lower tail of the best of `k` independent runs.** Let `P` be a probability measure, `k ≥ 1`,
+the edge weights nonnegative with total `W`, and `t ≥ 0`. Let `runs : Fin k → Ω → V → Bool` be
+mutually independent measurable random assignments, each with expected cut weight `W / 2`. Then
+the probability that every run cuts at most `W / 2 - t` is at most `exp (-2 k t² / W²)`.
+Independence alone does not give the mean: independent constant runs cut nothing. -/
 theorem measureReal_forall_cutWeight_le_le [IsProbabilityMeasure P] {k : ℕ} (hk : 0 < k)
     {runs : Fin k → Ω → V → Bool} (hmeas : ∀ i, Measurable (runs i)) (hind : iIndepFun runs P)
     (hmean : ∀ i, ∫ ω, cutWeight G w (runs i ω) ∂P = totalWeight G w / 2)
@@ -347,7 +305,11 @@ theorem measureReal_forall_cutWeight_le_le [IsProbabilityMeasure P] {k : ℕ} (h
     linarith
   linarith
 
-/-- The two-sided tail for the average of `k` independent runs. -/
+/-- **Two-sided tail of the average of `k` independent runs.** Let `P` be a probability measure,
+`k ≥ 1`, the edge weights nonnegative with total `W`, and `t ≥ 0`. Let
+`runs : Fin k → Ω → V → Bool` be mutually independent measurable random assignments, each with
+expected cut weight `W / 2`. Then `P(|average cut weight of the runs - W / 2| ≥ t)` is at most
+`2 exp (-2 k t² / W²)`. -/
 theorem measureReal_abs_avg_cutWeight_sub_ge_le [IsProbabilityMeasure P] {k : ℕ} (hk : 0 < k)
     {runs : Fin k → Ω → V → Bool} (hmeas : ∀ i, Measurable (runs i)) (hind : iIndepFun runs P)
     (hmean : ∀ i, ∫ ω, cutWeight G w (runs i ω) ∂P = totalWeight G w / 2)
@@ -361,24 +323,26 @@ theorem measureReal_abs_avg_cutWeight_sub_ge_le [IsProbabilityMeasure P] {k : �
     (fun i => ((Measurable.of_discrete (f := cutWeight G w)).comp (hmeas i)).aemeasurable) hZ ht
   rwa [sub_zero, avg_mean_eq hk hmean] at h
 
-/-- Independent uniform runs: the probability that each of `k ≥ 1` runs cuts at most
-`(∑ w) / 2 - t` is at most `exp (-2 k t² / (∑ w)²)`. -/
+/-- **Lower tail for independent fair runs.** Let `k ≥ 1`, the edge weights nonnegative with total
+`W`, and `t ≥ 0`. Under the product of `k` copies of the fair law `fairLaw V`, that is, for `k`
+independent assignments of independent fair coins, the probability that every run cuts at most
+`W / 2 - t` is at most `exp (-2 k t² / W²)`. -/
 theorem measureReal_fairRuns_forall_cutWeight_le_le {k : ℕ} (hk : 0 < k)
     (hw : ∀ e ∈ G.edgeFinset, 0 ≤ w e) {t : ℝ} (ht : 0 ≤ t) :
-    (Measure.pi fun _ : Fin k => fairBits V).real
+    (Measure.pi fun _ : Fin k => fairLaw V).real
         {ω | ∀ i, cutWeight G w (ω i) ≤ totalWeight G w / 2 - t} ≤
       exp (-2 * k * t ^ 2 / totalWeight G w ^ 2) := by
   have hind : iIndepFun (fun (i : Fin k) (ω : Fin k → V → Bool) => ω i)
-      (Measure.pi fun _ : Fin k => fairBits V) :=
+      (Measure.pi fun _ : Fin k => fairLaw V) :=
     iIndepFun_pi (X := fun _ => id) fun _ => measurable_id.aemeasurable
   have hmean : ∀ i, ∫ ω, cutWeight G w ((fun (j : Fin k) (ω : Fin k → V → Bool) => ω j) i ω)
-      ∂(Measure.pi fun _ : Fin k => fairBits V) = totalWeight G w / 2 := by
+      ∂(Measure.pi fun _ : Fin k => fairLaw V) = totalWeight G w / 2 := by
     intro i
-    have hmap := (measurePreserving_eval (fun _ : Fin k => fairBits V) i).map_eq
-    have h := integral_map (μ := Measure.pi fun _ : Fin k => fairBits V)
+    have hmap := (measurePreserving_eval (fun _ : Fin k => fairLaw V) i).map_eq
+    have h := integral_map (μ := Measure.pi fun _ : Fin k => fairLaw V)
       (measurable_pi_apply i).aemeasurable
       (Measurable.of_discrete (f := cutWeight G w)).aestronglyMeasurable
-    rw [hmap, integral_cutWeight_fairBits] at h
+    rw [hmap, integral_cutWeight_fairLaw] at h
     exact h.symm
   exact measureReal_forall_cutWeight_le_le hk (fun i => measurable_pi_apply i) hind hmean hw ht
 
