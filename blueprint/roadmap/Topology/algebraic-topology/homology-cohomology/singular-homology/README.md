@@ -15,3 +15,5 @@
 - [The rational Hopf homology of a loop space](loop-homology-hopf-algebra.md)
 
 - [The integral absolute and relative induced-map dictionary](integral-native-model-comparisons/README.md)
+
+- [The natural full relative homology sequence comparison](relative-boundary-and-sequence-comparisons/README.md)
