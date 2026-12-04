@@ -26,6 +26,12 @@ Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU de
 - [Singular values](singular-values/README.md)
 - [Pseudoinverse](pseudoinverse/README.md)
 - [Complex iwasawa](complex-iwasawa/README.md)
+- [Optimal spectral polynomial factor for GMRES](spectral-polynomial-factor.md)
+- [Gram–Schmidt diagonal identity](inner-gram-schmidt-eq-norm-sq.md)
+- [Rank-sized orthonormal row factorization](exists-orthonormal-row-factorization.md)
+- [Householder Matrix](householder-matrix.md)
+- [Is Householder Run](is-householder-run.md)
+- [Householder Update Cost](householder-update-cost.md)
 
 ## Related topics
 

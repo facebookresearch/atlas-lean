@@ -2,6 +2,7 @@
 
 ## B.1. The one-dimensional integral balance
 
+- [Discrete Balance apply](discrete-balance-apply.md)
 - [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md)
 
 ## B.2. Divergence-form diffusion with variable diffusivity

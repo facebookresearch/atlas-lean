@@ -30,6 +30,11 @@ and these transition probabilities do not depend on $n$ (as long as $n \ge |\mat
 
 Practical schemes replace the unknown ratio by approximations: the Lambda-Griffiths–Tavaré proposal, which uses the forward rates directly (removing a singleton mutation, or merging $k$ lineages of type $i$ with weight $\binom{n}{k}\lambda_{n,k}\frac{n_i-k+1}{n-k+1}$); the Lambda-Stephens–Donnelly proposal, which chooses a lineage uniformly and, for a merger, the number $k$ merging in proportion to the block-counting rate from $n$ to $n-k+1$; and proposals based on exact probabilities of compressed genetrees with one or two segregating sites, extending the approach of Hobolth, Uyenoyama and Wiuf.
 
+## Depends on
+
+- [Pitman's merger rate](../../coalescents/merger-rate.md)
+- [Generator of the Λ-coalescent block-counting process](../../coalescents/block-counting-generator.md)
+
 ## Expansion
 
 The sampling probability equals the probability that the forward history visits $(\mathbf t,\mathbf n)$ and then the next event, at size $n$, is the stopping time of sampling rather than a mutation; this gives the factor $\tilde q_n/(nr + \tilde q_n)$, and for smaller sizes the expected time spent at size $n'$ enters through $g(n,n')$. The optimal proposal is obtained by Bayes' rule on the history: reversing the Markov chain $\mathbb{P}_{\theta,n}$ conditioned to hit the observed sample is a Doob $h$-transform with $h = G^{(n)}$, and the Green function factors cancel in the ratio, which makes the transitions independent of $n$. Each proposal then yields an unbiased estimator of $p(\mathbf t,\mathbf n)$ by weighting simulated histories by the likelihood ratio.
