@@ -80,7 +80,8 @@ theorem bimodal_pos (t : ℝ) : 0 < bimodal t := by
   unfold bimodal
   positivity
 
-/-- The distribution function of the bimodal density. -/
+/-- A primitive of the bimodal density from `0`, valid for every real `v`; on `[0, 1]` it is the
+distribution function. -/
 theorem bimodalCDF (v : ℝ) :
     ∫ t in (0 : ℝ)..v, bimodal t = 2 * (v - 1 / 2) ^ 3 + 1 / 4 + v / 2 := by
   unfold bimodal
