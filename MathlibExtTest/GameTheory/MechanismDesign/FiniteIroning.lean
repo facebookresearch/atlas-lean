@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.MechanismDesign.FiniteIroning
+import MathlibExt.GameTheory.MechanismDesign.FiniteIroningAuction
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.Tuple.Reflection
 import Mathlib.Tactic.FinCases
@@ -294,5 +294,191 @@ example : ∑ i, prior128.mass i * (![-5 / 2, -5 / 2, 8] : Fin 3 → ℝ) i *
       (prior128.value 0 * (![0, 0, 1] : Fin 3 → ℝ) 0 - (![0, 0, 8] : Fin 3 → ℝ) 0) = 8 / 3 := by
   rw [Fin.sum_univ_three]
   norm_num [prior128]
+
+/-! ### Two bidders -/
+
+open MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction
+  (IsScoreWinner scoreWinAlloc scoreWinAlloc_of_not_isScoreWinner)
+
+/-- Two bidders with independent values `(1, 2, 8)`, each with probability `1/3`. -/
+noncomputable def twoBidders : Fin 2 → FiniteValuePrior 2 := fun _ ↦ prior128
+
+theorem ironedSlope_twoBidders (i : Fin 2) :
+    (twoBidders i).ironedSlope = ![-5 / 2, -5 / 2, 8] := ironedSlope_prior128
+
+theorem value_twoBidders (i : Fin 2) : (twoBidders i).value = ![1, 2, 8] := rfl
+
+theorem mass_twoBidders (i : Fin 2) (k : Fin 3) : (twoBidders i).mass k = 1 / 3 := rfl
+
+/-- The ironed auction for two bidders is dominant-strategy incentive compatible. -/
+example : MathlibExt.GameTheory.MechanismDesign.IsDominantStrategyIncentiveCompatible
+    (Θ := fun _ : Fin 2 ↦ Fin 3)
+    (bidderUtility twoBidders) (ironedAuction twoBidders) :=
+  ironedAuction_isDominantStrategyIncentiveCompatible twoBidders
+
+/-- When both values are `8`, the tie goes to bidder `0`. -/
+example : (ironedAuction twoBidders ![2, 2]).1 = ![1, 0] := by
+  funext i
+  fin_cases i <;>
+    simp [ironedAuction, finiteScoreMechanism, finiteScoreAlloc, IsScoreWinner, scoreWinAlloc,
+      ironedSlope_twoBidders,
+      Fin.forall_fin_two]
+
+/-- The pooled low values never win: values `1` and `2` both have ironed value `-5/2`. -/
+example : (ironedAuction twoBidders ![0, 1]).1 = ![0, 0] := by
+  funext i
+  fin_cases i <;>
+    simp [ironedAuction, finiteScoreMechanism, finiteScoreAlloc, IsScoreWinner, scoreWinAlloc,
+      ironedSlope_twoBidders,
+      Fin.forall_fin_two]
+
+/-- The winner with value `8` pays `8`: no lower value of its own would have won. -/
+example : (ironedAuction twoBidders ![1, 2]).2 1 = 8 := by
+  simp [ironedAuction, finiteScoreMechanism, finiteScorePayment, finiteScoreAlloc, IsScoreWinner,
+      scoreWinAlloc, ironedSlope_twoBidders,
+    value_twoBidders, Fin.forall_fin_two, Finset.sum_filter, Fin.sum_univ_two]
+  norm_num
+
+/-- **Optimality on the example.** Every Bayesian incentive-compatible mechanism for the two
+bidders with feasible allocations and interim-individually-rational lowest types earns at most
+the ironed auction. -/
+example (f : (∀ _ : Fin 2, Fin 3) → (Fin 2 → ℝ) × (Fin 2 → ℝ))
+    (hf : MathlibExt.GameTheory.MechanismDesign.IsBayesIncentiveCompatible (productMass twoBidders)
+      (productMass_nonneg twoBidders) (sum_productMass twoBidders)
+      (fun i θ ↦ bidderUtility twoBidders i (θ i)) f)
+    (hfeas0 : ∀ θ i, 0 ≤ (f θ).1 i) (hfeas1 : ∀ θ, ∑ i, (f θ).1 i ≤ 1)
+    (hIR : ∀ i, 0 ≤ MathlibExt.GameTheory.MechanismDesign.interimUtility (productMass twoBidders)
+      (fun i θ ↦ bidderUtility twoBidders i (θ i)) i 0 f) :
+    ∑ θ, productMass twoBidders θ * ∑ i, (f θ).2 i ≤
+      ∑ θ, productMass twoBidders θ * ∑ i, (ironedAuction twoBidders θ).2 i :=
+  revenue_le_revenue_ironedAuction twoBidders f hf hfeas0 hfeas1 hIR
+
+/-- **Expected revenue of the ironed auction for two bidders**: the item sells at price `8`
+exactly when some value is `8`, which has probability `5/9`. -/
+theorem revenue_ironedAuction_twoBidders :
+    ∑ θ, productMass twoBidders θ * ∑ i, (ironedAuction twoBidders θ).2 i = 40 / 9 := by
+  rw [revenue_ironedAuction, ← (piFinTwoEquiv fun _ ↦ Fin 3).symm.sum_comp,
+    Fintype.sum_prod_type]
+  simp [Fin.sum_univ_three, productMass, Fin.sum_univ_two, ironedAuction,
+    finiteScoreMechanism, finiteScoreAlloc, IsScoreWinner,
+      scoreWinAlloc, ironedSlope_twoBidders, Fin.forall_fin_two, mass_twoBidders]
+  norm_num
+
+open MathlibExt.GameTheory.MechanismDesign in
+/-- The ironed auction belongs to the optimality class: it is Bayesian incentive compatible... -/
+example : IsBayesIncentiveCompatible (productMass twoBidders) (productMass_nonneg twoBidders)
+      (sum_productMass twoBidders) (fun i θ ↦ bidderUtility twoBidders i (θ i))
+      (ironedAuction twoBidders) :=
+  isBayesIncentiveCompatible_of_isDominantStrategyIncentiveCompatible
+    (ironedAuction_isDominantStrategyIncentiveCompatible twoBidders) _ _
+
+/-- ... its allocations are feasible ... -/
+example (θ : ∀ _ : Fin 2, Fin 3) : (ironedAuction twoBidders θ).1 ∈
+    MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction.feasibleSet (Fin 2) :=
+  finiteScoreAlloc_mem_feasibleSet θ
+
+/-- ... and its lowest types have nonnegative interim utility. -/
+example (i : Fin 2) : 0 ≤ MathlibExt.GameTheory.MechanismDesign.interimUtility
+      (productMass twoBidders) (fun i θ ↦ bidderUtility twoBidders i (θ i)) i 0
+      (ironedAuction twoBidders) := by
+  unfold MathlibExt.GameTheory.MechanismDesign.interimUtility
+  exact Finset.sum_nonneg fun θ _ ↦ mul_nonneg (productMass_nonneg _ θ)
+    (bidderUtility_finiteScoreMechanism_nonneg θ i)
+
+/-- The pooled values `1` and `2` never win. -/
+example (θ : ∀ _ : Fin 2, Fin 3) (i : Fin 2) (h : θ i ≠ 2) :
+    (ironedAuction twoBidders θ).1 i = 0 := by
+  have hb : (twoBidders i).ironedSlope (θ i) ≤ 0 := by
+    rw [ironedSlope_twoBidders]
+    generalize θ i = k at h ⊢
+    fin_cases k <;> simp_all <;> norm_num
+  exact scoreWinAlloc_of_not_isScoreWinner (fun hw ↦ absurd hw.1 (not_lt.mpr hb))
+
+/-- The pooled block `{1, 2}`: its common ironed value is the chord slope `-5/2` of the revenue
+curve between quantiles `1/3` and `1`. -/
+example : prior128.ironedSlope 0 = (prior128.revenueKnot 0 - prior128.revenueKnot 2) /
+    (prior128.tailQuantile 0 - prior128.tailQuantile 2) :=
+  prior128.ironedSlope_eq_of_block (s := 0) (t := 1) (by omega) (by omega)
+    (by
+      change prior128.ironingMajorant (prior128.tailQuantile 0) = prior128.revenueKnot 0
+      have hE := majorant128_isLeast.eqOn_ironingMajorant revenue128_isRevenueCurve
+      rw [quantile0, ← hE (by norm_num [Set.mem_Icc] : (1 : ℝ) ∈ Set.Icc 0 1), knot0]
+      norm_num [majorant128, min_def])
+    gap_middle.2
+    (fun k hk ↦ by
+      obtain rfl : k = 1 := by omega
+      exact gap_middle.1) 0 ⟨le_rfl, by omega⟩
+
+/-- The single-buyer bridge to dominant-strategy incentive compatibility, at the price `8`. -/
+example : MathlibExt.GameTheory.MechanismDesign.IsDominantStrategyIncentiveCompatible
+    (Θ := fun _ : Unit ↦ Fin 3) prior128.buyerUtility
+    (FiniteValuePrior.directMechanism ![0, 0, 1] ![0, 0, 8]) :=
+  (prior128.isIncentiveCompatible_iff_isDominantStrategyIncentiveCompatible _ _).mp postedPrice8_ic
+
+/-- Binding downward constraints give incentive compatibility, for the price `8`. -/
+example : prior128.IsIncentiveCompatible ![0, 0, 1] ![0, 0, 8] :=
+  prior128.isIncentiveCompatible_of_monotone_of_binding
+    (by
+      intro a b hab
+      fin_cases a <;> fin_cases b <;> first | (exfalso; revert hab; decide) | norm_num)
+    (by intro i; fin_cases i <;> norm_num [prior128])
+
+/-! ### Always selling by raw virtual value
+
+Two bidders draw from `prior128`, whose knots, raw slopes and pooled ironed values are computed
+above. The second bidder has value `2`, whose raw
+virtual value is `-4`. Always selling to the higher raw virtual value, with ties to the second
+bidder, serves the first bidder at value `1` but not at value `2`. With ironed values the
+comparison is monotone, and the raw rule has no truthful payments. -/
+
+/-- Always sell to the first bidder when its score is strictly higher, and otherwise to the
+second bidder. -/
+noncomputable def alwaysSell (s : Fin 3 → ℝ) (θ : ∀ _ : Fin 2, Fin 3) : Fin 2 → ℝ :=
+  if s (θ 1) < s (θ 0) then ![1, 0] else ![0, 1]
+
+/-- Against value `2`, the raw rule serves the first bidder at value `1`. -/
+theorem rawAlwaysSell_one_wins : alwaysSell prior128.rawSlope ![0, 1] 0 = 1 := by
+  norm_num [alwaysSell, rawSlope_prior128]
+
+/-- Against value `2`, the raw rule does not serve the first bidder at value `2`: the tie goes to
+the second bidder. -/
+theorem rawAlwaysSell_two_loses : alwaysSell prior128.rawSlope ![1, 1] 0 = 0 := by
+  norm_num [alwaysSell, rawSlope_prior128]
+
+/-- With ironed values, the first bidder's allocation is nondecreasing in its own value against
+each opponent value. -/
+theorem monotone_ironedAlwaysSell (k : Fin 3) :
+    Monotone fun j : Fin 3 ↦ alwaysSell prior128.ironedSlope ![j, k] 0 := by
+  rw [ironedSlope_prior128]
+  intro a b hab
+  fin_cases k <;> fin_cases a <;> fin_cases b <;>
+    first | (exfalso; revert hab; decide) | norm_num [alwaysSell]
+
+private theorem update_zero_one :
+    Function.update (![0, 1] : ∀ _ : Fin 2, Fin 3) 0 1 = ![1, 1] := by
+  funext j
+  fin_cases j <;> rfl
+
+private theorem update_one_one :
+    Function.update (![1, 1] : ∀ _ : Fin 2, Fin 3) 0 0 = ![0, 1] := by
+  funext j
+  fin_cases j <;> rfl
+
+/-- **The raw rule has no truthful payments.** For every payment rule, the raw always-sell rule
+is not dominant-strategy incentive compatible for the two bidders: the first bidder of value
+`2` would report `1`, or the first bidder of value `1` would report `2`. -/
+theorem not_truthful_rawAlwaysSell (p : (∀ _ : Fin 2, Fin 3) → Fin 2 → ℝ) :
+    ¬ MathlibExt.GameTheory.MechanismDesign.IsDominantStrategyIncentiveCompatible
+      (Θ := fun _ : Fin 2 ↦ Fin 3) (bidderUtility twoBidders)
+      (fun θ ↦ (alwaysSell prior128.rawSlope θ, p θ)) := by
+  intro h
+  have h1 := h 0 ![0, 1] 1
+  have h2 := h 0 ![1, 1] 0
+  rw [update_zero_one] at h1
+  rw [update_one_one] at h2
+  simp only [bidderUtility, value_twoBidders] at h1 h2
+  rw [rawAlwaysSell_one_wins, rawAlwaysSell_two_loses] at h1 h2
+  norm_num at h1 h2
+  linarith
 
 end MathlibExtTest.GameTheory.MechanismDesign.FiniteIroning
