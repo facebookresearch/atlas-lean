@@ -24,6 +24,7 @@ doi:10.1006/jcss.2000.1729, p. 292: deciding `F → (G, H)` is coNP-complete for
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -61,11 +62,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- The edges split into two parts neither of which contains `K_k`: a subgraph `G₁ ≤ G` such that
@@ -82,12 +81,18 @@ noncomputable def monochromaticCliqueFixedKDec (k : ℕ) :
   | some i => decide (MonochromaticTriangle.WellFormed i ∧ MonochromaticCliqueFeasible k i)
   | none => false
 
-/-- **MONOCHROMATIC K_k is NP-complete for every fixed `k ≥ 4`.** Source: Garey and Johnson
-(1979), [GT6], comment (Burr, 1976); Burr (1990). -/
-public theorem_wanted monochromaticCliqueFixedK_npComplete (k : ℕ) (_hk : 4 ≤ k) :
-    monochromaticCliqueFixedKDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (monochromaticCliqueFixedKDec k)
+/-- **MONOCHROMATIC K_k belongs to NP for every fixed `k ≥ 4`.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted monochromaticCliqueFixedK_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
+    monochromaticCliqueFixedKDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MONOCHROMATIC K_k for every fixed `k ≥ 4`.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT6], comment (Burr, 1976); Burr
+(1990). -/
+public theorem_wanted satDec_polyManyOneRed_monochromaticCliqueFixedK (k : ℕ) (_hk : 4 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (monochromaticCliqueFixedKDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.MonochromaticCliqueFixedK

@@ -82,7 +82,6 @@ theorem HorseshoeData.extended_shortExact (H : HorseshoeData S hS) :
   apply HomologicalComplex.shortExact_of_degreewise_shortExact
   exact fun q => (H.extendedSplitting q).shortExact
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`. The three zero-extended coaugmentations give a
 morphism from
@@ -93,10 +92,17 @@ def HorseshoeData.extendedAugmentation (H : HorseshoeData S hS) :
   τ₁ := H.res₁.ι'
   τ₂ := H.res₂.ι'
   τ₃ := H.res₃.ι'
-  comm₁₂ := H.leftResolutionHom.ι'_comp_hom'
-  comm₂₃ := H.rightResolutionHom.ι'_comp_hom'
+  comm₁₂ := by
+    have h : H.res₁.ι' ≫ H.leftResolutionHom.hom' =
+        (CochainComplex.singleFunctor C 0).map S.f ≫ H.res₂.ι' :=
+      H.leftResolutionHom.ι'_comp_hom'
+    exact h
+  comm₂₃ := by
+    have h : H.res₂.ι' ≫ H.rightResolutionHom.hom' =
+        (CochainComplex.singleFunctor C 0).map S.g ≫ H.res₃.ι' :=
+      H.rightResolutionHom.ι'_comp_hom'
+    exact h
 
-set_option backward.isDefEq.respectTransparency false in
 omit [HasInjectiveResolutions C] in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`. Suppose `C` has a derived category and write
@@ -125,7 +131,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 variable [HasExt.{v} C] [HasDerivedCategory C]
 variable {S : ShortComplex C} {hS : S.ShortExact}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`. Suppose `C` has a derived category and Ext at
 its hom-set
@@ -139,7 +144,6 @@ theorem HorseshoeData.original_extClass_boundary (H : HorseshoeData S hS) :
   rw [hS.extClass_hom]
   exact H.original_single_boundary
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `H` be compatible injective
 horseshoe data for short exact `S : X₁ → X₂ → X₃`. Suppose `C` has a derived category and Ext at
 its hom-set
@@ -150,7 +154,19 @@ theorem HorseshoeData.original_extClass_normalized (H : HorseshoeData S hS) :
     CategoryTheory.inv (DerivedCategory.Q.map H.res₃.ι') ≫ hS.extClass.hom ≫
       (DerivedCategory.Q.map H.res₁.ι')⟦(1 : ℤ)⟧' =
       DerivedCategory.triangleOfSESδ H.extended_shortExact := by
-  rw [H.original_extClass_boundary, IsIso.inv_hom_id_assoc]
+  have h := congrArg (fun f => CategoryTheory.inv (DerivedCategory.Q.map H.res₃.ι') ≫ f)
+    H.original_extClass_boundary
+  have hi : CategoryTheory.inv (DerivedCategory.Q.map H.res₃.ι') ≫
+      DerivedCategory.Q.map H.res₃.ι' = 𝟙 _ :=
+    IsIso.inv_hom_id (DerivedCategory.Q.map H.res₃.ι')
+  have hd : CategoryTheory.inv (DerivedCategory.Q.map H.res₃.ι') ≫
+      DerivedCategory.Q.map H.res₃.ι' ≫
+        DerivedCategory.triangleOfSESδ H.extended_shortExact =
+          DerivedCategory.triangleOfSESδ H.extended_shortExact :=
+    (Category.assoc _ _ _).symm.trans
+      ((congrArg (fun k => k ≫ DerivedCategory.triangleOfSESδ H.extended_shortExact) hi).trans
+        (Category.id_comp _))
+  exact h.trans hd
 
 end CategoryTheory.Functor.RightDerived
 

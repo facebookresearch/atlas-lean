@@ -38,11 +38,14 @@ namespace HomologicalComplex
 variable (R : Type w) [Ring R]
 variable (C : Type u) [Category.{v} C] [Preadditive C] [Linear R C]
 
+/-- For fixed coefficient G, linear Hom sends a chain complex K to Hom_C(K_n,G),
+contravariantly in K, with the differential given by precomposition. -/
 noncomputable def linearHomCochainComplexFunctor (G : C) :
     (ChainComplex C ℕ)ᵒᵖ ⥤ CochainComplex (ModuleCat.{v} R) ℕ :=
   HomologicalComplex.opFunctor C (ComplexShape.down ℕ) ⋙
     ((linearYoneda R C).obj G).mapHomologicalComplex (ComplexShape.up ℕ)
 
+/-- Fixed-coefficient chain Hom is additive in its contravariant complex variable. -/
 noncomputable instance linearHomCochainComplexFunctor_additive (G : C) :
     (linearHomCochainComplexFunctor R C G).Additive := by
   change (HomologicalComplex.opFunctor C (ComplexShape.down ℕ) ⋙
@@ -95,6 +98,8 @@ noncomputable instance
     (HomologicalComplex.opFunctor C (ComplexShape.down ℕ))
     (((linearYoneda R C).obj G).mapHomologicalComplex
       (ComplexShape.up ℕ)) hOp hMap
+/-- Linear chain Hom is covariant in its coefficient object and contravariant in its chain
+complex. Coefficient maps act by degreewise postcomposition. -/
 noncomputable def linearHomCochainComplexBifunctor :
     C ⥤ ((ChainComplex C ℕ)ᵒᵖ ⥤
       CochainComplex (ModuleCat.{v} R) ℕ) where
@@ -104,6 +109,7 @@ noncomputable def linearHomCochainComplexBifunctor :
     (NatTrans.mapHomologicalComplex
       ((linearYoneda R C).map f) (ComplexShape.up ℕ))
 
+/-- Degree n of fixed-coefficient chain Hom is the module Hom_C(K_n,G). -/
 @[simp]
 lemma linearHomCochainComplexFunctor_obj_X (G : C)
     (K : ChainComplex C ℕ) (n : ℕ) :

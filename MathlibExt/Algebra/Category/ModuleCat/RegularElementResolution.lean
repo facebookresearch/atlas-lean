@@ -24,8 +24,10 @@ public import Mathlib.Algebra.Regular.Defs
 
 For an arbitrary ring R, left multiplication by a on the regular right module
 is right-linear. Its injectivity is exactly left-regularity of a. The cokernel
-is the right module R/aR, and a left-regular element gives a projective resolution
-with one regular module in each of degrees zero and one and zero higher terms.
+is the right module R/aR. For a left-regular element, `finiteResolution` constructs
+a finite resolution from the short exact presentation and `projectiveResolution`
+constructs a projective presentation resolution. Each has regular terms in degrees
+zero and one; they are separate constructions.
 
 The regular right module is represented by ULift(Rᵐᵒᵖ). Taking unop coordinates
 identifies its differential with x ↦ a*x and its image with aR. Ring and module
@@ -137,7 +139,9 @@ theorem sequence_shortExact (a : R) (ha : IsLeftRegular a) :
     (leftMultiplication_mono_iff.{u, v} R a).mpr ha
   exact ShortComplex.shortExact_cokernelSequence (leftMultiplication.{u, v} R a)
 
-/-- The regular-module presentation gives a finite two-term resolution. -/
+/-- For a left-regular element a, the regular-module presentation gives a finite two-term
+resolution of R/aR under the identity functor. It is constructed with
+`FiniteResolution.ofShortExact` and a single-object finite resolution. -/
 def finiteResolution (a : R) (ha : IsLeftRegular a) :
     CategoryTheory.Abelian.FiniteResolution
       (𝟭 (ModuleCat.{max u v} Rᵐᵒᵖ)) (quotient.{u, v} R a) :=
@@ -149,26 +153,27 @@ def finiteResolution (a : R) (ha : IsLeftRegular a) :
     (CategoryTheory.Abelian.FiniteResolution.single
       (𝟭 (ModuleCat.{max u v} Rᵐᵒᵖ)) (rightRegular.{u, v} R))
 
-/-- The resolution has support bound one. -/
+/-- For left-regular a, the finite resolution of R/aR has support bound one. -/
 @[simp]
 theorem finiteResolution_bound (a : R) (ha : IsLeftRegular a) :
     (finiteResolution.{u, v} R a ha).bound = 1 :=
   rfl
 
-/-- The degree-zero resolving object is the regular right module. -/
+/-- For left-regular a, degree zero of the finite resolution is the regular right module. -/
 @[simp]
 theorem finiteResolution_X_zero (a : R) (ha : IsLeftRegular a) :
     (finiteResolution.{u, v} R a ha).mappedComplex.X 0 = rightRegular.{u, v} R :=
   rfl
 
-/-- The degree-one resolving object is the regular right module. -/
+/-- For left-regular a, degree one of the finite resolution is the regular right module. -/
 @[simp]
 theorem finiteResolution_X_one (a : R) (ha : IsLeftRegular a) :
     (finiteResolution.{u, v} R a ha).mappedComplex.X 1 = rightRegular.{u, v} R :=
   rfl
 
-/-- The constructed finite resolution is degreewise projective, using the two
-free regular modules and the zero objects in every higher degree. -/
+/-- For a left-regular element a, the presentation gives a two-term projective resolution
+of R/aR. `ProjectiveResolution.ofPresentation` uses the two free regular modules and
+zero objects in higher degrees. This is separate from `finiteResolution`. -/
 def projectiveResolution (a : R) (ha : IsLeftRegular a) :
     ProjectiveResolution (quotient.{u, v} R a) := by
   letI : Projective (sequence.{u, v} R a).X₁ := by
@@ -180,14 +185,14 @@ def projectiveResolution (a : R) (ha : IsLeftRegular a) :
   exact ProjectiveResolution.ofPresentation (sequence.{u, v} R a)
     (sequence_shortExact.{u, v} R a ha)
 
-/-- The differential of the projective resolution is the original right-linear
-left multiplication map. -/
+/-- For left-regular a, the degree-one differential of the presentation projective
+resolution is the original right-linear left multiplication map. -/
 theorem projectiveResolution_d_one_zero (a : R) (ha : IsLeftRegular a) :
     (projectiveResolution.{u, v} R a ha).complex.d 1 0 =
       leftMultiplication.{u, v} R a :=
   ProjectiveResolution.presentationComplex_d_zero (sequence.{u, v} R a)
 
-/-- Every term above degree one in the projective resolution is zero. -/
+/-- For left-regular a, every term above degree one in its projective resolution is zero. -/
 theorem projectiveResolution_isZero_above (a : R) (ha : IsLeftRegular a)
     (n : ℕ) (hn : 1 < n) :
     IsZero ((projectiveResolution.{u, v} R a ha).complex.X n) := by
@@ -199,10 +204,8 @@ theorem projectiveResolution_isZero_above (a : R) (ha : IsLeftRegular a)
 
 /-- Multiplication by a on a left coefficient is additive, without any centrality
 or coefficient-flatness condition. -/
-def coefficientAction (a : R) (N : ModuleCat.{w} R) : N →+ N where
-  toFun n := a • n
-  map_zero' := smul_zero a
-  map_add' := smul_add a
+abbrev coefficientAction (a : R) (N : ModuleCat.{w} R) : N →+ N :=
+  DistribSMul.toAddMonoidHom N a
 
 /-- The additive group of coefficients annihilated by a. -/
 abbrev annihilatorGroup (a : R) (N : ModuleCat.{w} R) : AddCommGrpCat.{w} :=
