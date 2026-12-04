@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.WeightedVotingVariants
+import MathlibExt.GameTheory.WeightedVotingExamples
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
@@ -36,6 +37,26 @@ example : smallVoterGame.charFun ↑({0, 1} : Finset (Fin 3)) = 1 ∧
     smallVoterGame.charFun ↑({1, 2} : Finset (Fin 3)) = 0 := by
   simp only [smallVoterGame_charFun]
   refine ⟨?_, ?_, ?_⟩ <;> simp (config := { decide := true })
+
+-- The quota is attainable and the powerless voter holds a positive weight.
+example : 4 ≤ ∑ j, (![2, 2, 1] : Fin 3 → ℕ) j ∧
+    0 < (![2, 2, 1] : Fin 3 → ℕ) 2 ∧ shapleyFormula smallVoterGame 2 = 0 :=
+  ⟨by decide +kernel, by decide +kernel, shapleyFormula_smallVoterGame_two⟩
+
+-- An unreachable quota no longer qualifies as a witness.
+example : ¬ 4 ≤ ∑ j, (![1, 1, 1] : Fin 3 → ℕ) j := by decide +kernel
+
+example : ∃ (w : Fin 3 → ℕ) (q : ℕ) (hq : 0 < q) (i : Fin 3),
+    q ≤ ∑ j, w j ∧ 0 < w i ∧ shapleyFormula (weightedGame w q hq) i = 0 :=
+  exists_pos_weight_shapleyFormula_eq_zero
+
+-- In each order, the later of the two weight-2 players is pivotal.
+example (e : Fin (Fintype.card (Fin 3)) ≃ Fin 3) (i : Fin 3) :
+    IsPivotal smallVoterGame ↑(predecessors e i) i ↔
+      (i = 0 ∧ e.symm 1 < e.symm 0) ∨ (i = 1 ∧ e.symm 0 < e.symm 1) := by
+  rw [smallVoterGame, isPivotal_weightedGame_coe_iff_of_notMem (notMem_predecessors_self e i)]
+  revert e i
+  decide +kernel
 
 -- The power vector is efficient.
 example : ∑ i, shapleyFormula smallVoterGame i = 1 := by
@@ -89,7 +110,8 @@ example : IsCoreAllocation dictatorGame ![1, 0, 0] ∧ IsCoreAllocation vetoGame
 
 example : IsCoreAllocation dictatorGame (shapleyFormula dictatorGame) ∧
     ¬ IsCoreAllocation vetoGame (shapleyFormula vetoGame) :=
-  ⟨isCoreAllocation_shapleyFormula_dictatorGame, not_isCoreAllocation_shapleyFormula_vetoGame⟩
+  ⟨(isCoreAllocation_dictatorGame_iff _).2 shapleyFormula_dictatorGame,
+    not_isCoreAllocation_shapleyFormula_vetoGame⟩
 
 -- The equal split is rejected.
 example : ¬ IsCoreAllocation dictatorGame ![1 / 3, 1 / 3, 1 / 3] := by
@@ -101,8 +123,8 @@ example : ¬ IsCoreAllocation dictatorGame ![1 / 3, 1 / 3, 1 / 3] := by
 -- Winning is the same as containing the dictator.
 example : IsWinning dictatorGame ↑({0, 2} : Finset (Fin 3)) ∧
     ¬ IsWinning dictatorGame ↑({1, 2} : Finset (Fin 3)) := by
-  rw [isWinning_dictatorGame_iff, isWinning_dictatorGame_iff]
-  decide
+  simp only [IsWinning, dictatorGame_charFun]
+  simp (config := { decide := true })
 
 /-! ### Further checks on `[3; 2, 1, 1]` and `[2; 1, 1, 1]` -/
 

@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.WeightedVotingExamples
+public import MathlibExt.GameTheory.WeightedVoting
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -25,14 +26,10 @@ quota. Both games are worked examples constructed here; the references supply th
   is a null player and has power `0` (`shapleyFormula_smallVoterGame_two`), and the power vector is
   `(1/2, 1/2, 0)`. A positive weight does not give positive power
   (`exists_pos_weight_shapleyFormula_eq_zero`).
-* `[3; 3, 1, 1]` (`dictatorGame`): raising `A`'s weight in `vetoGame`, the game `[3; 2, 1, 1]`,
+* `[3; 3, 1, 1]` (`dictatorGame`): raising `A`'s weight in the game `[3; 2, 1, 1]`
   to `3` makes `A` a dictator: a coalition wins exactly when it contains `A`. Now `B` and `C` are
   null players, the power vector is `(1, 0, 0)`, the core is still the single allocation
   `(1, 0, 0)`, and, unlike in `[3; 2, 1, 1]`, the Shapley allocation lies in it.
-
-The file also records that a nonempty core need not contain the Shapley value: the core of
-`[3; 2, 1, 1]` is nonempty and does not contain the Shapley value
-(`exists_isCoreAllocation_and_not_isCoreAllocation_shapleyFormula`).
 
 ## References
 
@@ -51,7 +48,6 @@ open MathlibExt.GameTheory.ShapleyValue
 open MathlibExt.GameTheory.BondarevaShapleyWanted
 open MathlibExt.GameTheory.SimpleGame
 open MathlibExt.GameTheory.WeightedVoting
-open MathlibExt.GameTheory.WeightedVotingExamples
 
 /-! ### `[4; 2, 2, 1]` -/
 
@@ -77,7 +73,7 @@ theorem isSimple_smallVoterGame : IsSimple smallVoterGame := by
 
 /-- **`C` has no swing in `[4; 2, 2, 1]`**: no coalition `S` without `C` has
 `w(S) < 4 ≤ w(S) + 1`. -/
-theorem not_exists_swing_smallVoterGame_two :
+private theorem not_exists_swing_smallVoterGame_two :
     ¬ ∃ S : Finset (Fin 3), 2 ∉ S ∧ ∑ j ∈ S, (![2, 2, 1] : Fin 3 → ℕ) j < 4 ∧
       4 ≤ ∑ j ∈ S, (![2, 2, 1] : Fin 3 → ℕ) j + (![2, 2, 1] : Fin 3 → ℕ) 2 := by
   decide
@@ -112,12 +108,13 @@ theorem shapleyFormula_smallVoterGame : shapleyFormula smallVoterGame = ![1 / 2,
   rw [smallVoterGame, shapleyFormula_weightedGame, hcount, Fintype.card_fin]
   fin_cases i <;> norm_num [Nat.factorial]
 
-/-- **A positive weight can carry no power**: some weighted voting game gives a player of positive
-weight Shapley–Shubik power `0`. -/
+/-- **A positive weight can carry no power.** There is a weighted voting game with a positive
+quota that the grand coalition reaches, in which a positive-weight player has Shapley–Shubik
+power `0`. -/
 theorem exists_pos_weight_shapleyFormula_eq_zero :
     ∃ (w : Fin 3 → ℕ) (q : ℕ) (hq : 0 < q) (i : Fin 3),
-      0 < w i ∧ shapleyFormula (weightedGame w q hq) i = 0 :=
-  ⟨![2, 2, 1], 4, by norm_num, 2, by decide, shapleyFormula_smallVoterGame_two⟩
+      q ≤ ∑ j, w j ∧ 0 < w i ∧ shapleyFormula (weightedGame w q hq) i = 0 :=
+  ⟨![2, 2, 1], 4, by norm_num, 2, by decide, by decide, shapleyFormula_smallVoterGame_two⟩
 
 /-! ### `[3; 3, 1, 1]` -/
 
@@ -133,12 +130,6 @@ theorem dictatorGame_charFun (S : Finset (Fin 3)) :
   have key : ∀ S : Finset (Fin 3), 3 ≤ ∑ i ∈ S, (![3, 1, 1] : Fin 3 → ℕ) i ↔ 0 ∈ S := by decide
   rw [dictatorGame, weightedGame_charFun_coe]
   exact if_congr (key S) rfl rfl
-
-/-- **`A` is a dictator in `[3; 3, 1, 1]`**: a coalition wins exactly when it contains `A`. -/
-theorem isWinning_dictatorGame_iff (S : Finset (Fin 3)) :
-    IsWinning dictatorGame ↑S ↔ 0 ∈ S := by
-  rw [IsWinning, dictatorGame_charFun]
-  split_ifs with h <;> simp [h]
 
 /-- **`[3; 3, 1, 1]` is a simple game**: every coalition is worth `0` or `1`, and the grand
 coalition wins. -/
@@ -187,20 +178,5 @@ theorem isCoreAllocation_dictatorGame_iff (x : Fin 3 → ℝ) :
     refine ⟨fun i => ?_, by norm_num, fun i hi => ?_⟩
     · fin_cases i <;> simp
     · fin_cases i <;> simp_all
-
-/-- **The Shapley allocation of `[3; 3, 1, 1]` is a core allocation.** -/
-theorem isCoreAllocation_shapleyFormula_dictatorGame :
-    IsCoreAllocation dictatorGame (shapleyFormula dictatorGame) :=
-  (isCoreAllocation_dictatorGame_iff _).2 shapleyFormula_dictatorGame
-
-/-! ### A nonempty core without the Shapley value -/
-
-/-- **A nonempty core need not contain the Shapley value**: some three-player game has a core
-allocation, and its Shapley allocation is not a core allocation. -/
-theorem exists_isCoreAllocation_and_not_isCoreAllocation_shapleyFormula :
-    ∃ v : CoopGame (Fin 3),
-      (∃ x, IsCoreAllocation v x) ∧ ¬ IsCoreAllocation v (shapleyFormula v) :=
-  ⟨vetoGame, ⟨_, (isCoreAllocation_vetoGame_iff _).2 rfl⟩,
-    not_isCoreAllocation_shapleyFormula_vetoGame⟩
 
 end MathlibExt.GameTheory.WeightedVotingVariants
