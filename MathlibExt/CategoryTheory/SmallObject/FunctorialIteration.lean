@@ -36,7 +36,7 @@ For an endofunctor `F : D ⥤ D` and a natural transformation `η : 𝟭 D ⟶ F
 with successor map `Functor.whiskerLeft G η`. Its transfinite iteration takes
 colimits in the functor category, so these colimits are computed at each object.
 
-The native iterate is the colimit of this tower indexed by `κ.ord.ToType`.
+`(SuccStruct.ofNatTrans η).iteration κ.ord.ToType` is the colimit of this tower.
 It requires colimits of size `(w, w)` in `D` and a bottom element of `κ.ord.ToType`.
 The composite successor of `M` and `N` uses
 `F := M ⋙ N` and `η := composeFunctorialInclusions M N ηM ηN`, whose component
@@ -90,11 +90,11 @@ theorem ofNatTrans_prop_le_inverseImage {D : Type*} [Category D] {F : D ⥤ D}
 
 end SuccStruct
 
-/-- In a Grothendieck abelian category, whose colimits have size `(w, w)`,
+/-- In a Grothendieck abelian category,
 the inclusion into the transfinite iterate is monic at `X` if every component
 of `η` is monic. The indexing order `κ.ord.ToType` must have a bottom element;
 regularity of `κ` is not required for this monicity statement. -/
-theorem iterateFunctorialStepInclusion_mono
+theorem SuccStruct.mono_ofNatTrans_ιIteration_app
     {D : Type*} [Category D] [Abelian D] [IsGrothendieckAbelian.{w} D]
     (F : D ⥤ D) (η : 𝟭 D ⟶ F) (hη : ∀ X, Mono (η.app X))
     (κ : Cardinal.{w}) [OrderBot κ.ord.ToType] (X : D) :
@@ -110,11 +110,11 @@ theorem iterateFunctorialStepInclusion_mono
   change Mono (((SuccStruct.ofNatTrans η).ιIteration κ.ord.ToType).app X)
   simpa [E, S, CategoryTheory.SmallObject.SuccStruct.ofNatTrans] using hmono
 
-/-- In a Grothendieck abelian category, whose colimits have size `(w, w)`, every
+/-- In a Grothendieck abelian category, every
 transition `i ⟶ j` of the transfinite iteration is monic after evaluation at `X`
 if every component of `η` is monic. The indexing order `κ.ord.ToType` must have
 a bottom element. -/
-theorem iterateFunctorialStepMap_mono
+theorem SuccStruct.mono_ofNatTrans_iterationFunctor_map_app
     {D : Type*} [Category D] [Abelian D] [IsGrothendieckAbelian.{w} D]
     (F : D ⥤ D) (η : 𝟭 D ⟶ F) (hη : ∀ X, Mono (η.app X))
     (κ : Cardinal.{w}) [OrderBot κ.ord.ToType]
@@ -131,12 +131,12 @@ theorem iterateFunctorialStepMap_mono
   change Mono (E.map ((S.iterationFunctor κ.ord.ToType).map f)) at hmono
   simpa [E] using hmono
 
-/-- Let `D` be a Grothendieck abelian category, supplying colimits of size `(w, w)`,
+/-- Let `D` be a Grothendieck abelian category,
 and assume every component of `η` is monic. If `κ` is regular,
 `κ.ord.ToType` has a bottom element and is `κ`-filtered, and
 `HasCardinalLT (Subobject X) κ`, then each map from `X` to the iterate at `Y`
 factors through one stage. The equation uses that stage's actual colimit inclusion. -/
-theorem factor_through_iterateFunctorialStep
+theorem SuccStruct.exists_factor_ofNatTrans_iterationCocone
     {D : Type*} [Category D] [Abelian D] [IsGrothendieckAbelian.{w} D]
     (F : D ⥤ D) (η : 𝟭 D ⟶ F) (hη : ∀ X, Mono (η.app X))
     (κ : Cardinal.{w}) [Fact κ.IsRegular] [OrderBot κ.ord.ToType]
@@ -156,7 +156,7 @@ theorem factor_through_iterateFunctorialStep
   have hmono : ∀ (i j : κ.ord.ToType) (u : i ⟶ j), Mono (T.map u) := by
     intro i j u
     dsimp [T, E]
-    exact iterateFunctorialStepMap_mono F η hη κ i j u Y
+    exact SuccStruct.mono_ofNatTrans_iterationFunctor_map_app F η hη κ i j u Y
   have hF : ∀ (i j : κ.ord.ToType) (u : i ⟶ j), Mono (T.map u) := hmono
   let : ∀ (i j : κ.ord.ToType) (u : i ⟶ j), Mono (T.map u) := hF
   let : IsGrothendieckAbelian.{w} D := inferInstance

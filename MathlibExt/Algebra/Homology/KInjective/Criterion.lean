@@ -185,18 +185,6 @@ private lemma acyclicSubobjectExtension_strict (M : CochainComplex C ℤ) (hM : 
   exact d.nonzero (IsZero.of_iso hTzero (Subobject.underlyingIso d.f).symm)
 
 omit [IsGrothendieckAbelian.{w, v, u} C] in
-private lemma homComplexMap_id_apply {K L I : CochainComplex C ℤ}
-    (f : K ⟶ L) (d : ℤ) (z : CochainComplex.HomComplex.Cochain L I d) :
-    ConcreteCategory.hom ((CochainComplex.HomComplex.map f (𝟙 I)).f d) z =
-      (CochainComplex.HomComplex.Cochain.ofHom f).comp z (zero_add d) := by
-  change CochainComplex.HomComplex.mapLinear f (𝟙 I) d z =
-    (CochainComplex.HomComplex.Cochain.ofHom f).comp z (zero_add d)
-  ext p q hpq
-  simp only [CochainComplex.HomComplex.mapLinear_v, HomologicalComplex.id_f,
-    Category.comp_id, CochainComplex.HomComplex.Cochain.zero_cochain_comp_v,
-    CochainComplex.HomComplex.Cochain.ofHom_v]
-
-omit [IsGrothendieckAbelian.{w, v, u} C] in
 private lemma homComplexMap_precomp_surjective {K L I : CochainComplex C ℤ}
     (f : K ⟶ L) (hf : ∀ n, Mono (f.f n)) (hI : ∀ n, Injective (I.X n)) (d : ℤ) :
     Function.Surjective (ConcreteCategory.hom ((CochainComplex.HomComplex.map f (𝟙 I)).f d)) := by
@@ -242,8 +230,9 @@ private lemma homotopyZero_of_shortExact
   let zB : Cochain S.X₂ I (-1) := z
   have hz' : (Cochain.ofHom S.f).comp zB (zero_add (-1)) =
       Cochain.ofHomotopy H₁ := by
-    have hzNative := homComplexMap_id_apply S.f (-1) z
-    exact hzNative.symm.trans hz
+    change ((Cochain.ofHom S.f).comp z (zero_add (-1))).comp
+      (Cochain.ofHom (𝟙 I)) (add_zero (-1)) = Cochain.ofHomotopy H₁ at hz
+    simpa only [Cochain.comp_id] using hz
   have hdefC : δ 0 1 (Cochain.ofHom f - δ (-1) 0 zB) = 0 := by
     simp only [Int.reduceNeg, δ_sub, δ_ofHom, zero_sub, neg_eq_zero]
     exact δ_δ (-1) 0 1 zB

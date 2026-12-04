@@ -240,7 +240,7 @@ open MorphismProperty in
 /-- If both successor units are objectwise quasi-isomorphisms, the initial-to-colimit
 unit of their composite transfinite iteration is a quasi-isomorphism. The stage order has
 bottom and the required ordinal colimits; exact filtered colimits control limit stages. -/
-theorem iterateCompositeFunctorInclusion_quasiIso
+theorem quasiIso_ofNatTrans_composeFunctorialInclusions_ιIteration_app
     (M N : CochainComplex C ℤ ⥤ CochainComplex C ℤ)
     (ηM : 𝟭 (CochainComplex C ℤ) ⟶ M)
     (ηN : 𝟭 (CochainComplex C ℤ) ⟶ N)
@@ -480,15 +480,6 @@ theorem mappingConeInr_quasiIso_of_acyclic (K : CochainComplex C ℤ)
     (HomologicalComplex.acyclic_of_homotopy_id_zero
       (CochainComplex.mappingCone.homotopyToZeroOfId K))
 
-/-- The successor of `max ℵ₀ (max lam mu)` is regular and strictly exceeds both
-cardinals. This is the only cardinal input used by the unbounded resolution tower. -/
-private theorem exists_regular_cardinal_gt (lam mu : Cardinal.{w}) :
-    ∃ κ : Cardinal.{w}, κ.IsRegular ∧ lam < κ ∧ mu < κ := by
-  let β := max Cardinal.aleph0 (max lam mu)
-  refine ⟨Order.succ β, Cardinal.isRegular_succ (le_max_left _ _), ?_, ?_⟩
-  · exact lt_of_le_of_lt ((le_max_left _ _).trans (le_max_right _ _)) (Order.lt_succ β)
-  · exact lt_of_le_of_lt ((le_max_right _ _).trans (le_max_right _ _)) (Order.lt_succ β)
-
 /-- Attach the coproduct of identity-cone cells `K i → Cone(𝟙 (K i))`, indexed by all
 maps `K i → X`, to `X` by the native pushout small-object construction (Stacks Tag 079M). -/
 noncomputable def killMapsObjectFunctor (I : Type w)
@@ -680,7 +671,7 @@ private theorem iterateCompositeFunctor_term_injective
     intro i j f
     dsimp [F, E, T]
     have hmono : Mono (((S.iterationFunctor κ.ord.ToType).map f).app Base) :=
-      iterateFunctorialStepMap_mono (M ⋙ N) η
+      SuccStruct.mono_ofNatTrans_iterationFunctor_map_app (M ⋙ N) η
         (fun Z => composeFunctorialInclusions_mono M N ηM ηN hM
           (fun Z => functorialInjectiveStepInclusion_mono_complex C Z) Z)
         κ i j f Base
@@ -934,8 +925,15 @@ theorem exists_functorial_quasiIso_isKInjective :
     exists_small_boundedAbove_acyclic_representatives (C := C) κ₀
   let U := separator C
   have hU : IsSeparator U := isSeparator_separator C
-  obtain ⟨κ, hκreg, hlam, hUcard⟩ :=
-    exists_regular_cardinal_gt lam (Cardinal.mk (Shrink.{w} (Subobject U)))
+  let μ : Cardinal.{w} := Cardinal.mk (Shrink.{w} (Subobject U))
+  obtain ⟨κ, hκreg, hmax⟩ :
+      ∃ κ : Cardinal.{w}, κ.IsRegular ∧ HasCardinalLT (max lam μ).out κ :=
+    HasCardinalLT.exists_regular_cardinal _
+  have hmax' : max lam μ < κ := by
+    simpa only [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_out] using hmax
+  have hlam : lam < κ := lt_of_le_of_lt (le_max_left lam μ) hmax'
+  have hUcard : Cardinal.mk (Shrink.{w} (Subobject U)) < κ :=
+    lt_of_le_of_lt (le_max_right lam μ) hmax'
   let F := killMapsObjectFunctor C I K
   let ηF := killMapsObjectInclusion C I K
   let N := functorialInjectiveStep C
@@ -958,9 +956,10 @@ theorem exists_functorial_quasiIso_isKInjective :
   have hFqi (X : CochainComplex C ℤ) : QuasiIso ((ηF.app X)) := by
     exact killMapsObjectInclusion_quasiIso C I K (fun i => (hK i).1) X
   have hTqi (X : CochainComplex C ℤ) : QuasiIso ((ηT.app X)) := by
-    simpa [ηT] using iterateCompositeFunctorInclusion_quasiIso C F N ηF ηN hFqi hNqi κ X
+    simpa [ηT] using
+      quasiIso_ofNatTrans_composeFunctorialInclusions_ιIteration_app C F N ηF ηN hFqi hNqi κ X
   have hTmono (X : CochainComplex C ℤ) : Mono ((ηT.app X)) := by
-    simpa [ηT] using iterateFunctorialStepInclusion_mono (F ⋙ N)
+    simpa [ηT] using SuccStruct.mono_ofNatTrans_ιIteration_app (F ⋙ N)
       (composeFunctorialInclusions F N ηF ηN)
       (fun Y => composeFunctorialInclusions_mono F N ηF ηN hFmono hNmono Y) κ X
   have hterm (X : CochainComplex C ℤ) (n : ℤ) : Injective ((T.obj X).X n) := by
@@ -975,7 +974,7 @@ theorem exists_functorial_quasiIso_isKInjective :
     let g : K i ⟶ T.obj X := e.hom ≫ f
     have hKi : HasCardinalLT (Subobject (K i)) κ :=
       subobject_hasCardinalLT_of_bounded_cardinality C (K i) κ lam (hK i).2 hlam
-    obtain ⟨j, g₀, hg₀⟩ := factor_through_iterateFunctorialStep (F ⋙ N)
+    obtain ⟨j, g₀, hg₀⟩ := SuccStruct.exists_factor_ofNatTrans_iterationCocone (F ⋙ N)
       (composeFunctorialInclusions F N ηF ηN)
       (fun Y => composeFunctorialInclusions_mono F N ηF ηN hFmono hNmono Y)
       κ (K i) X hKi g
