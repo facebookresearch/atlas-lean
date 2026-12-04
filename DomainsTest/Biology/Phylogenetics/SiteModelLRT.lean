@@ -342,4 +342,51 @@ example : ![1 / 2, 1, 2, 3] ∈ (m8 10).space ∧ ![1 / 2, 1, 2, 1] ∉ (m8 10).
 example : m0.dim = 1 ∧ m1a.dim = 2 ∧ m2a.dim = 4 ∧ (m7 10).dim = 2 ∧ (m8 10).dim = 4 :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
+/-- A vanishing codon frequency is admissible. -/
+example : ({ leafData with freq := ![0, 1] } :
+    CodonModelData Unit (Fin 2) (Fin 2)).IsAdmissible := by
+  refine ⟨trivial, fun i => ?_, by simp [Fin.sum_univ_two], by norm_num [leafData]⟩
+  fin_cases i <;> simp
+
+/-- The transition/transversion ratio `κ = 0` is admissible. -/
+example : ({ leafData with κ := 0 } : CodonModelData Unit (Fin 2) (Fin 2)).IsAdmissible := by
+  refine ⟨trivial, fun i => ?_, by simp [leafData, Fin.sum_univ_two]; norm_num, by norm_num⟩
+  fin_cases i <;> norm_num [leafData]
+
+/-- M1a contains the end points `p₀ = 0` and `p₀ = 1` and excludes `ω₀ = 0`. -/
+example : ![0, 1 / 2] ∈ m1a.space ∧ ![1, 1 / 2] ∈ m1a.space ∧ ![1 / 2, 0] ∉ m1a.space := by
+  refine ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num⟩,
+    ⟨by norm_num, by norm_num, by norm_num, by norm_num⟩, ?_⟩
+  rintro ⟨-, -, h, -⟩
+  norm_num at h
+
+/-- M2a contains `p₀ = p₁ = 0` and `p₂ = 0`, and excludes `ω₀ = 0`, `ω₀ = 1` and
+`p₀ + p₁ > 1`. -/
+example : ![0, 0, 1 / 2, 3] ∈ m2a.space ∧ ![1 / 4, 3 / 4, 1 / 2, 3] ∈ m2a.space ∧
+    ![1 / 4, 1 / 4, 0, 3] ∉ m2a.space ∧ ![1 / 4, 1 / 4, 1, 3] ∉ m2a.space ∧
+    ![3 / 4, 1 / 2, 1 / 2, 3] ∉ m2a.space := by
+  refine ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩,
+    ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩, ?_, ?_, ?_⟩
+  · rintro ⟨-, -, -, h, -, -⟩
+    norm_num at h
+  · rintro ⟨-, -, -, -, h, -⟩
+    norm_num at h
+  · rintro ⟨-, -, h, -, -, -⟩
+    norm_num at h
+
+/-- M7 excludes `q = 0`. -/
+example : ![1, 0] ∉ (m7 10).space := by
+  rintro ⟨-, h⟩
+  norm_num at h
+
+/-- M8 contains the end points `p₀ = 0` and `p₀ = 1` and excludes `p = 0` and `q = 0`. -/
+example : ![0, 1, 2, 3] ∈ (m8 10).space ∧ ![1, 1, 2, 3] ∈ (m8 10).space ∧
+    ![1 / 2, 0, 2, 3] ∉ (m8 10).space ∧ ![1 / 2, 1, 0, 3] ∉ (m8 10).space := by
+  refine ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩,
+    ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩, ?_, ?_⟩
+  · rintro ⟨-, -, h, -, -⟩
+    norm_num at h
+  · rintro ⟨-, -, -, h, -⟩
+    norm_num at h
+
 end DomainsTest.Biology.Phylogenetics.SiteModelLRT
