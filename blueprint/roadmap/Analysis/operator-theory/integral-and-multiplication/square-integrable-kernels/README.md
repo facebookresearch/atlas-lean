@@ -23,8 +23,7 @@ $$
 
 Indeed $\int_0^s t|f(t)|\,dt\le (s/\sqrt{2})\|f\|_{L^2((0,s),t\,dt)}$; thus the interchange is absolutely integrable even at $r=0$. This also gives a continuous representative with $y'(r)\to0$ at the centre. The boundary data are **zero flux at the centre and zero value at the rim**, not zero value at both ends. Using the same integral identity in the quadratic form gives
 
-$$
--\langle Tf,f\rangle=\int_0^1 |F(s)|^2\,\frac{ds}{s}.
+$$-\langle Tf,f\rangle=\int_0^1 |F(s)|^2\,\frac{ds}{s}.
 $$
 
 The bound above justifies this interchange too, with $|f|$ in place of $f$. Vanishing forces the continuous function $F$ to vanish, hence $rf(r)=F'(r)=0$ almost everywhere. Thus $T$ is injective and strictly negative in quadratic form, **not** bounded away from zero.
